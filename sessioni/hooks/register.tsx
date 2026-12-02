@@ -164,10 +164,10 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.5.2'
+export const VERSIONE = '0.5.3'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
-const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/ynoy'
+const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
 const RAMO = 'main'
 const CARTELLA_FONTE = 'sessioni' // dove sta il pannello dentro la fonte
 const CARTELLA = '.claude/skills/sessioni' // dove sta la copia dell'utente, sotto la sua casa
