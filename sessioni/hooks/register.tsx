@@ -54,6 +54,9 @@ const scheda = atom({ plugin: 'sessioni', key: 'scheda' } as const, { periodo: '
 const rinvii = atom({ plugin: 'sessioni', key: 'rinvii' } as const, {} as Record<string, string>)
 // v0.6.5 (pezzo 3): sezioni chiuse con un clic sul titolo («fare», «lavorano», «chat») e «mostra tutte» di «Da fare».
 const sezioni = atom({ plugin: 'sessioni', key: 'sezioni' } as const, { chiuse: [], lunga: false } as Sezioni)
+// v0.6.6 «🕳 Forse perse»: chat vecchia (superata) → le cose del suo ultimo messaggio ([] = niente). Copia nel negozio,
+// una chiave per chat: «persa:<id>».
+const perse = atom({ plugin: 'sessioni', key: 'perse' } as const, {} as Record<string, Cosa[]>)
 
 // ── «Questa chat ti chiede» (C560 tappa 2, passo D3; Mario 01/12: «clic alla domanda») ──
 // In testa al pannello la domanda che QUESTA chat ha fatto a Mario e che aspetta ancora, senza risalire la chat.
@@ -184,7 +187,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.6.5'
+export const VERSIONE = '0.7.1'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -474,6 +477,12 @@ export const azzeraPasso = (): void => {
   passo = 100
   urgentiViste = null
   chatViste = new Set()
+  giroPerse = -Infinity
+  passataAlle = -Infinity
+  perseNelNegozio = new Set()
+  tutteLette = false
+  salvatoAlle = -Infinity
+  salvaInAttesa = false
 }
 
 // 📌: aggiunge o toglie una chat dalle fissate; resta anche nelle altre chat (negozio del plugin).
@@ -724,10 +733,11 @@ function primeRighe(testo: string): string {
 
 // Le cose di UNA chat: i blocchi del suo ultimo messaggio e le domande coi tasti; se non c'è niente (o, con la chat
 // ferma, solo controlli e voci di altre chat), almeno una riga di riserva: così una chat ferma compare SEMPRE.
+const nomeNelTitolo = (s: Sessione) => /^(\p{L}[\p{L}'’]*\s+\d+)/u.exec(s.titolo.replace(/^[^\p{L}]*/u, ''))?.[1] ?? ''
+
 export function coseDi(s: Sessione, m: string | Messaggio): Cosa[] {
   const mess: Messaggio = typeof m === 'string' ? { ...NIENTE, testo: m } : m
-  const questa = /^(\p{L}[\p{L}'’]*\s+\d+)/u.exec(s.titolo.replace(/^[^\p{L}]*/u, ''))?.[1] ?? ''
-  const pezzi = [...mess.tasti, ...estraiCose(mess.testo, questa)]
+  const pezzi = [...mess.tasti, ...estraiCose(mess.testo, nomeNelTitolo(s))]
   const ferma = /BLOCKED/.test(s.secchio)
   if (ferma && CHIEDE_PERMESSO.test(s.chiede) && !pezzi.some(p => p.tipo === 'permesso')) {
     pezzi.unshift({ tipo: 'permesso', titolo: s.chiede.slice(0, 160), testo: s.chiede, rif: '' })
@@ -739,6 +749,12 @@ export function coseDi(s: Sessione, m: string | Messaggio): Cosa[] {
     const frase = righe || s.chiede || s.cosa || (ferma ? 'La chat è ferma e aspetta te: aprila.' : 'Aspetta una tua risposta: apri la chat.')
     pezzi.push({ tipo: 'domanda', titolo: frase.slice(0, 200), testo: (mess.testo || frase).slice(0, TETTO_TESTO), rif: '' })
   }
+
+  return comeCose(s, pezzi, mess)
+}
+
+// I pezzi di un messaggio diventano cose della chat (stesso id, stessa chiave del «fatto» per tutte le sezioni).
+function comeCose(s: Sessione, pezzi: readonly Pezzo[], mess: Messaggio): Cosa[] {
   const visti = new Set<string>()
 
   return pezzi
@@ -790,6 +806,109 @@ export function coseDaMostrare(lette: Record<string, { cose: Cosa[] }>, tutte: r
   return senzaDoppioni(scelte.flatMap(s => lette[s.id]?.cose ?? coseDi(s, '')), scelte)
 }
 
+// ── v0.6.6 · «🕳 Forse perse» (pezzo 3b del piano; Mario 02/12 sera: «funzioni mai fatte perché aspettavano una mia
+// risposta devono tornare a galla») ──
+// Il pezzo 1 nasconde le chat superate: giusto contro il rumore, ma una domanda vecchia mai ripresa dalla chat nuova
+// sparirebbe. Una passata lenta legge UNA volta l'ultimo messaggio delle superate che finivano con qualcosa per Mario;
+// quello che non torna fra le cose di oggi dello stesso progetto sta in una sezione a parte, mai contata in «Da fare».
+const PERSE_PER_GIRO = 40 // chat vecchie lette dal server per giro
+const OGNI_PERSE_MS = 5 * 60_000 // un giro ogni 5 minuti, finché non sono finite
+const TETTO_PERSA = 1500 // caratteri tenuti di ogni cosa persa (il negozio è uno solo per tutte: 4 MiB in tutto)
+const COSE_PER_PERSA = 5
+
+// Le superate da controllare: non chiuse, non prove, dell'ultimo anno, che finivano con qualcosa per Mario.
+export function daControllare(tutte: readonly Sessione[], adesso: Date): Sessione[] {
+  const via = superate(tutte)
+
+  return tutte.filter(s =>
+    via.has(s.id) && !chiusa(s.titolo) && !PROVA.test(s.titolo) &&
+    !(adesso.getTime() - Date.parse(s.aggiornata || s.creata) > GIORNI_COSE * 86_400_000) &&
+    (/BLOCKED/.test(s.secchio) || domande(s.titolo) > 0 || coloreDelTitolo(s.titolo) === 'giallo' || !!s.chiede))
+}
+
+// Le cose di una chat vecchia: solo blocchi del kit e domande coi tasti, senza controlli né voci di altre chat. Niente
+// riga di riserva: se l'ultimo messaggio non ha una domanda o un passo riconoscibile, la chat non dà niente.
+export function cosePerse(s: Sessione, mess: Messaggio): Cosa[] {
+  const pezzi = [...mess.tasti, ...estraiCose(mess.testo, nomeNelTitolo(s))].filter(p => p.tipo !== 'controllo' && !p.rif)
+
+  return comeCose(s, pezzi, mess).slice(0, COSE_PER_PERSA).map(c => ({ ...c, testo: c.testo.slice(0, TETTO_PERSA) }))
+}
+
+// Codici del kit (D60, C248, B168, K48): una o due lettere maiuscole e 2–4 cifre, parola intera.
+const CODICE = /(?<![\p{L}\p{N}])[A-Z]{1,2}\d{2,4}(?![\p{L}\p{N}])/gu
+const codici = (c: Cosa) => new Set(`${c.titolo}\n${c.testo}`.match(CODICE) ?? [])
+// Stessa cosa: stesso progetto e stesso testo (come i doppioni) oppure un codice in comune.
+function equivalenti(a: Cosa, b: Cosa): boolean {
+  if (a.progetto !== b.progetto) return false
+  if (senzaSegni(a.titolo) === senzaSegni(b.titolo)) return true
+  const ca = codici(a)
+  for (const k of codici(b)) if (ca.has(k)) return true
+
+  return false
+}
+
+// Le forse perse: cose lette dalle chat da controllare ADESSO (una chiusa dopo non vale più), senza quelle che tornano
+// fra le cose di oggi (`oggi` = coseDaMostrare, fatte e rimandate comprese), senza doppioni fra loro (resta la più
+// recente), dalla più recente.
+export function forsePerse(lette: Record<string, Cosa[]>, oggi: readonly Cosa[], tutte: readonly Sessione[], adesso: Date): Cosa[] {
+  const fuori: Cosa[] = []
+  const tutteLe = daControllare(tutte, adesso).flatMap(s => lette[s.id] ?? [])
+  for (const c of [...tutteLe].sort((a, b) => b.quando.localeCompare(a.quando))) {
+    if (oggi.some(o => equivalenti(o, c)) || fuori.some(o => equivalenti(o, c))) continue
+    fuori.push(c)
+  }
+
+  return fuori
+}
+
+const buonaCosa = (x: any): x is Cosa =>
+  !!x && typeof x.id === 'string' && typeof x.sessione === 'string' && typeof x.titolo === 'string' &&
+  typeof x.testo === 'string' && typeof x.quando === 'string' && typeof x.progetto === 'string' && x.tipo in URGENZA
+
+let perseInCorso = false
+let giroPerse = -Infinity // ora dell'ultimo giro che ha letto dal server
+let passataAlle = -Infinity // ora dell'ultima passata (anche senza letture): al massimo una al minuto
+let perseNelNegozio = new Set<string>() // chat già cercate nel negozio in questo avvio (non si richiedono)
+// Una passata: prima il negozio (esiti di un avvio di prima), poi al server al massimo 40 chat, 5 insieme, un giro ogni
+// 5 minuti. L'esito (anche «niente») va nel negozio, chiave «persa:<id chat>», e nello stato: non si rilegge mai più.
+async function passataPerse($: EngineInterface): Promise<void> {
+  if (perseInCorso) return
+  perseInCorso = true
+  try {
+    const ora = await $.clock.now()
+    // Le cose di oggi si leggono a ogni giro (15 secondi): la passata delle vecchie no, basta una volta al minuto.
+    if (ora - passataAlle < 60_000) return
+    passataAlle = ora
+    const prima = await read($, perse)
+    const mancano = daControllare(await read($, elenco), new Date(ora)).filter(s => !(s.id in prima))
+    if (mancano.length === 0) return
+    const daCercare = mancano.filter(s => !perseNelNegozio.has(s.id))
+    const salvati = await aGruppi(daCercare, INSIEME_NEGOZIO, s => $.store.get('persa:' + s.id).catch(() => undefined))
+    const trovate: Record<string, Cosa[]> = {}
+    daCercare.forEach((s, i) => {
+      perseNelNegozio.add(s.id)
+      const v = salvati[i]
+      if (Array.isArray(v)) trovate[s.id] = v.filter(buonaCosa)
+    })
+    const giro = mancano.filter(s => !trovate[s.id]).slice(0, PERSE_PER_GIRO)
+    if (giro.length > 0 && ora - giroPerse >= OGNI_PERSE_MS) {
+      giroPerse = ora
+      await aGruppi(giro, INSIEME, async s => {
+        try {
+          const esito = cosePerse(s, await ultimoMessaggio($, s.id))
+          trovate[s.id] = esito
+          await $.store.set('persa:' + s.id, esito).catch(() => undefined)
+        } catch {
+          // non letta: si riprova al giro dopo
+        }
+      })
+    }
+    if (Object.keys(trovate).length > 0) await update($, perse, p => ({ ...p, ...trovate }))
+  } finally {
+    perseInCorso = false
+  }
+}
+
 // v0.6.3 (punto 4): si rilegge quando cambia quello che il server dice della chat, non quando qualcuno la apre
 // (`updated_at` cambia anche così), più una volta ogni 30 minuti.
 const chiaveLettura = (s: Sessione) => [s.secchio, s.titolo, s.chiede, s.cosa].join('|')
@@ -821,6 +940,8 @@ async function aggiornaCose($: EngineInterface): Promise<void> {
       Object.keys(nuovo).every(k => prima[k]?.agg === nuovo[k]?.agg && prima[k]?.letta === nuovo[k]?.letta)
     if (!uguali) await update($, cose, () => nuovo)
     await avvisaNuove($, nuovo, adesso)
+    // v0.6.6: dopo le cose di oggi, in sottofondo, le chat vecchie (poche per giro; mai dentro un clic né un disegno).
+    void passataPerse($).catch(() => undefined)
   } finally {
     coseInCorso = false
   }
@@ -996,22 +1117,124 @@ const CAMPI = ['id', 'titolo', 'creata', 'aggiornata', 'secchio', 'progetto', 'c
 const unita = (s: Sessione, prima: Sessione | undefined): Sessione => ({ ...s, progetto: s.progetto || prima?.progetto || '' })
 
 // Vero se l'unione non cambierebbe niente: ogni riga appena letta c'è già, uguale campo per campo.
-function giaUguali(vecchie: readonly Sessione[], righe: readonly Sessione[]): boolean {
+// v0.7.0: con `come` le due righe si confrontano dopo averle passate da lì (lettura a differenza: com'è nel salvato).
+function giaUguali(vecchie: readonly Sessione[], righe: readonly Sessione[], come: (s: Sessione) => Sessione = s => s): boolean {
   if (righe.length === 0) return true
   const mappa = new Map(vecchie.map(s => [s.id, s] as const))
   return righe.every(s => {
     const prima = mappa.get(s.id)
-    const u = unita(s, prima)
+    if (!prima) return false
+    const u = come(unita(s, prima))
+    const p = come(prima)
 
-    return !!prima && CAMPI.every(c => prima[c] === u[c])
+    return CAMPI.every(c => p[c] === u[c])
   })
+}
+
+// ── v0.7.0 · Partenza veloce (pezzo 4 del piano): l'elenco salvato nel negozio e la lettura a differenza ──
+// All'avvio la colonna mostra SUBITO l'elenco salvato, poi legge le pagine dalla più nuova e si ferma alla prima pagina
+// tutta già nota e uguale. Con la guardia del kit vecchio (4 righe per volta) erano ~400 chiamate a ogni avvio.
+// Peso misurato il 02/12 con 1.600 chat finte realistiche (id veri, titoli del kit, date coi decimali, riassunti
+// italiani; le stesse della prova in veloce.test.tsx, che lo rimisura a ogni giro): forma intera 670.021 caratteri,
+// troppo (tetto scelto: 400.000; il negozio intero sta in 4 MiB, con le chiavi «repo:» e «persa:»). Forma ridotta:
+// titolo al massimo 120 caratteri, `cosa` e `chiede` tolti per le chat chiuse o ferme da più di 30 giorni, secchio senza
+// «SESSION_STATUS_BUCKET_» → 412.263, ancora troppo; in più il padre scritto come numero di riga → 387.877.
+// Di `chiede` tolto resta il segno «?» (diventa la frase fissa): serve a sapere che quella chat aspettava Mario
+// (`daLeggere`, «Forse perse»), il testo vero torna con la prima lettura completa («⟳ Aggiorna»).
+const SALVATO = 'elenco-salvato'
+const FORMA = 'elenco-1' // cambiare quando cambia la forma: un salvato con un altro segno si ignora
+const SALVA_OGNI_MS = 60_000 // al massimo una scrittura al minuto
+const TITOLO_SALVATO = 120
+const RIDOTTA_MS = 30 * 86_400_000
+const BUCKET = 'SESSION_STATUS_BUCKET_'
+const CHIEDE_RIDOTTO = 'Ti chiede una cosa: apri la chat.'
+
+// La riga com'è dopo essere passata dal salvato (la lettura a differenza confronta così le righe vecchie).
+const ridotta = (s: Sessione, adesso: Date) => chiusa(s.titolo) || adesso.getTime() - Date.parse(s.aggiornata || s.creata) > RIDOTTA_MS
+export function comeSalvata(s: Sessione, adesso: Date): Sessione {
+  return ridotta(s, adesso)
+    ? { ...s, titolo: s.titolo.slice(0, TITOLO_SALVATO), cosa: '', chiede: s.chiede ? CHIEDE_RIDOTTO : '' }
+    : { ...s, titolo: s.titolo.slice(0, TITOLO_SALVATO) }
+}
+
+export function compatta(lista: readonly Sessione[], adesso: Date): { forma: string; righe: string[][] } {
+  const posto = new Map(lista.map((x, i) => [x.id, i] as const))
+
+  return {
+    forma: FORMA,
+    righe: lista.map(x => {
+      const s = comeSalvata(x, adesso)
+      const secchio = s.secchio.startsWith(BUCKET) ? s.secchio.slice(BUCKET.length) : '=' + s.secchio
+      const chiede = ridotta(x, adesso) && s.chiede ? '?' : s.chiede
+
+      // Il padre che sta nell'elenco si scrive come «#numero della riga» (un id intero costa 32 caratteri).
+      const padre = posto.has(s.padre) ? '#' + posto.get(s.padre) : s.padre
+
+      return [s.id, s.titolo, s.creata, s.aggiornata, secchio, s.progetto, s.cosa, chiede, padre]
+    }),
+  }
+}
+
+// Il salvato torna elenco; con un altro segno (forma vecchia) o rovinato: null. Le righe strane si saltano.
+export function scompatta(v: unknown): Sessione[] | null {
+  const o = v as { forma?: unknown; righe?: unknown } | null
+  if (!o || typeof o !== 'object' || o.forma !== FORMA || !Array.isArray(o.righe)) return null
+  const fuori: Sessione[] = []
+  const id0 = (r: unknown) => (Array.isArray(r) && typeof r[0] === 'string' ? r[0] : '')
+  for (const r of o.righe) {
+    if (!Array.isArray(r) || r.length !== 9 || !r.every(x => typeof x === 'string') || !r[0]) continue
+    const [id, titolo, creata, aggiornata, secchio, progetto, cosa, chiede, scritto] = r as string[]
+    const padre = /^#\d+$/.test(scritto!) ? id0(o.righe[Number(scritto!.slice(1))]) : scritto
+    fuori.push({
+      id: id!, titolo: titolo!, creata: creata!, aggiornata: aggiornata!,
+      secchio: secchio!.startsWith('=') ? secchio!.slice(1) : BUCKET + secchio,
+      progetto: progetto!, cosa: cosa!, chiede: chiede === '?' ? CHIEDE_RIDOTTO : chiede!, padre: padre ?? '',
+    })
+  }
+
+  return fuori
+}
+
+let salvatoAlle = -Infinity
+let salvaInAttesa = false // c'è una novità non ancora salvata (arrivata prima del minuto)
+// Si salva solo un elenco intero (dopo una lettura completa o a differenza riuscita in questo avvio): un salvato a metà
+// farebbe fermare la lettura a differenza prima delle chat mancanti. Al massimo una volta al minuto: una novità più
+// fitta resta in attesa e si scrive al primo giro dopo il minuto (i giri passano ogni 15 secondi). Niente timer.
+async function salvaElenco($: EngineInterface): Promise<void> {
+  if (!tutteLette) return
+  const ora = await $.clock.now()
+  if (ora - salvatoAlle < SALVA_OGNI_MS) {
+    salvaInAttesa = true
+    return
+  }
+  salvatoAlle = ora
+  salvaInAttesa = false
+  await $.store.set(SALVATO, compatta(await read($, elenco), new Date(ora)))
+}
+
+// All'avvio sul PC: con l'elenco vuoto e un salvato buono, subito il salvato e poi la lettura a differenza; senza, tutto.
+async function partenza($: EngineInterface): Promise<void> {
+  if ((await read($, elenco)).length === 0) {
+    const salvato = scompatta(await $.store.get(SALVATO).catch(() => undefined))
+    if (salvato && salvato.length > 0) {
+      await update($, elenco, () => salvato.sort((a, b) => b.creata.localeCompare(a.creata)))
+      await scriviStato($, 'Mostro l\'elenco salvato…')
+      await carica($, false, true)
+      // v0.7.1 (controllo di Fable): il server dà le chat per data di NASCITA, non di ultima novità. Una chat vecchia che
+      // si è fermata ad aspettare Mario sta in fondo: fermarsi alla prima pagina nota la perderebbe. Quindi subito le
+      // novità in cima (veloce), poi comunque la lettura completa in sottofondo (l'elenco è già a schermo).
+      await carica($, true)
+      return
+    }
+  }
+  await carica($, true)
 }
 
 // Unisce le righe all'elenco (stessa unione e stesso ordine di prima). Se non cambia niente non si scrive: ogni scrittura
 // ridisegna il pannello (a 15 secondi, quasi sempre la prima pagina è uguale a quella di prima).
-async function unisci($: EngineInterface, righe: readonly Sessione[]): Promise<void> {
+async function unisci($: EngineInterface, righe: readonly Sessione[]): Promise<boolean> {
   const prima = await read($, elenco)
-  if (giaUguali(prima, righe)) return
+  if (giaUguali(prima, righe)) return false
   // v0.6.4: niente più fumetto per ogni chat che si ferma (era della v0.5.5): ora solo per una cosa nuova 🔐 o 🛑, vedi
   // `avvisaNuove`.
   await update($, elenco, vecchie => {
@@ -1020,6 +1243,8 @@ async function unisci($: EngineInterface, righe: readonly Sessione[]): Promise<v
 
     return [...mappa.values()].sort((a, b) => b.creata.localeCompare(a.creata))
   })
+
+  return true
 }
 
 // Lo stato si riscrive solo se il testo cambia (stesso motivo: niente ridisegni a vuoto).
@@ -1068,24 +1293,32 @@ async function progetti($: EngineInterface, nuove: readonly Sessione[]): Promise
   return trovate
 }
 
-async function carica($: EngineInterface, tutte: boolean): Promise<void> {
+// `tutte`: lettura completa (tutte le pagine; v0.7.0: alla fine toglie le chat che il server non dà più).
+// `differenza` (v0.7.0, avvio con l'elenco salvato): pagine dalla più nuova finché una è tutta nota e uguale; non toglie
+// mai niente. Altrimenti il giro veloce: solo la prima pagina (5 con la guardia del kit).
+async function carica($: EngineInterface, tutte: boolean, differenza = false): Promise<void> {
   if (inCorso) return
   inCorso = true
-  const complete = tutte || !tutteLette
+  const complete = tutte || (!tutteLette && !differenza)
+  const aDifferenza = differenza && !complete
   const nuove: Sessione[] = []
   let scritte = 0 // quante di `nuove` sono già nell'elenco
+  let cambiato = false
   const scriviLette = async () => {
     const pezzo = nuove.slice(scritte)
     scritte = nuove.length
-    await unisci($, pezzo)
+    if (await unisci($, pezzo)) cambiato = true
   }
   try {
     // Il giro veloce (solo la prima pagina) non scrive «Aggiorno…»: resta «Aggiornato …» finché cambia davvero.
     if (complete) await scriviStato($, 'Aggiorno…')
+    const ora = new Date(await $.clock.now())
+    const note = aDifferenza ? await read($, elenco) : []
     let dopo: string | undefined
+    let finite = false // il server ha dato l'ultima pagina
     // Con pagine piccole (guardia del kit): il giro veloce legge 5 pagine e si scrive ogni 25 pagine.
     const piccole = () => passo < 100
-    const pagine = () => (complete ? Math.ceil((PAGINE_TUTTE * 100) / passo) : piccole() ? 5 : 1)
+    const pagine = () => (complete || aDifferenza ? Math.ceil((PAGINE_TUTTE * 100) / passo) : piccole() ? 5 : 1)
     for (let p = 0; p < pagine(); p++) {
       const args = (limit: number) => ({ limit, mine: true, ...(dopo ? { after_id: dopo } : {}) })
       let j: any
@@ -1098,9 +1331,13 @@ async function carica($: EngineInterface, tutte: boolean): Promise<void> {
         j = await chiama($, 'list_sessions', args(passo))
       }
       const righe: any[] = Array.isArray(j?.data) ? j.data : []
-      for (const r of righe) if (r?.id) nuove.push(daRiga(r))
+      const lette = righe.filter(r => r?.id).map(daRiga)
+      nuove.push(...lette)
       dopo = j?.last_id
-      if (!j?.has_more || !dopo || righe.length === 0 || p === pagine() - 1) break
+      finite = !j?.has_more || !dopo || righe.length === 0
+      // Lettura a differenza: questa pagina è tutta già nota e uguale (com'è nel salvato) → le più vecchie pure.
+      if (aDifferenza && lette.length > 0 && giaUguali(note, lette, x => comeSalvata(x, ora))) break
+      if (finite || p === pagine() - 1) break
       // Altre pagine in arrivo: la prima si mostra subito, poi ogni SCRIVI_OGNI pagine.
       if (p % (piccole() ? 25 : SCRIVI_OGNI) === 0) {
         await scriviLette()
@@ -1110,8 +1347,19 @@ async function carica($: EngineInterface, tutte: boolean): Promise<void> {
     await scriviLette()
 
     // I progetti dopo la lista: non la fanno mai aspettare.
-    await unisci($, await progetti($, nuove))
-    if (complete) tutteLette = true
+    if (await unisci($, await progetti($, nuove))) cambiato = true
+    // v0.7.0: dopo una lettura COMPLETA arrivata fino all'ultima pagina, le chat che il server non dà più (cancellate)
+    // escono dall'elenco. Mai nelle letture a differenza né nei giri veloci: lì manca per forza qualcosa.
+    if (complete && finite) {
+      const viste = new Set(nuove.map(x => x.id))
+      if ((await read($, elenco)).some(x => !viste.has(x.id))) {
+        await update($, elenco, l => l.filter(x => viste.has(x.id)))
+        cambiato = true
+      }
+    }
+    if (complete || aDifferenza) tutteLette = true
+    // v0.7.0: l'elenco intero nel negozio (al massimo una volta al minuto), per la partenza veloce della prossima chat.
+    if (complete || aDifferenza || cambiato || salvaInAttesa) void salvaElenco($).catch(() => undefined)
     // Dopo la lista, mai dentro un clic; rilegge solo le chat cambiate (le altre costano zero chiamate).
     void aggiornaCose($).catch(() => undefined)
     const adesso = new Date(await $.clock.now())
@@ -1237,7 +1485,8 @@ export const register: Register = on => {
     })
     if (await suPc($)) {
       void apri($)
-      void carica($, true)
+      // v0.7.0: con l'elenco salvato, subito quello e poi la lettura a differenza; senza, tutto come prima.
+      void partenza($).catch(() => undefined)
     }
     const salvate = await $.store.get('fissate')
     if (Array.isArray(salvate)) await update($, fissate, () => salvate.filter((x): x is string => typeof x === 'string'))
@@ -1421,7 +1670,13 @@ export const register: Register = on => {
     const det = await read($, dettagli)
     // Solo le chat da leggere adesso (mai una superata), senza doppioni; le non ancora lette con una riga dal server.
     // v0.6.5: solo quelle del progetto scelto in cima (con «Tutti», tutte).
-    const tutteCose = coseDaMostrare(await read($, cose), tutte, adesso).filter(c => delScelto(c.progetto))
+    const coseOggi = coseDaMostrare(await read($, cose), tutte, adesso)
+    const tutteCose = coseOggi.filter(c => delScelto(c.progetto))
+    // v0.6.6 «🕳 Forse perse»: confronto con le cose di oggi di TUTTI i progetti (ognuna col suo), poi il selettore.
+    const lettePerse = await read($, perse)
+    const vecchieDaControllare = daControllare(tutte, adesso)
+    const controllate = vecchieDaControllare.filter(s => s.id in lettePerse).length
+    const perseTutte = forsePerse(lettePerse, coseOggi, tutte, adesso).filter(c => delScelto(c.progetto))
     const fatta = (c: Cosa) => via.has(chiaveFatta(c))
     const dopoQuesta = (c: Cosa) => !fatta(c) && rinviata(rimandate, c, adesso)
     const daFare = tutteCose.filter(c => !fatta(c) && !rinviata(rimandate, c, adesso))
@@ -1429,13 +1684,16 @@ export const register: Register = on => {
     const adessoCose = daFare.filter(c => c.tipo !== 'controllo' && recente(c, adesso))
     const daUnGiorno = adessoCose.filter(c => adesso.getTime() - Date.parse(c.quando) > GIORNO_MS).length
     const vecchie = daFare.filter(c => c.tipo !== 'controllo' && !recente(c, adesso)).length
-    const quanteFatte = tutteCose.filter(fatta).length
-    const quanteDopo = tutteCose.filter(dopoQuesta).length
+    // Le perse fatte o rimandate stanno negli stessi cassetti («✓ Fatte», «⏰ Più tardi»): da lì si rimettono.
+    const neiCassetti = [...tutteCose, ...perseTutte]
+    const quanteFatte = neiCassetti.filter(fatta).length
+    const quanteDopo = neiCassetti.filter(dopoQuesta).length
+    const perseQui = perseTutte.filter(c => !fatta(c) && !rinviata(rimandate, c, adesso))
     const cassetto = sk.cassetto
     const nelCassetto = cassetto === 'fatte'
-      ? tutteCose.filter(fatta)
+      ? neiCassetti.filter(fatta)
       : cassetto === 'dopo'
-        ? tutteCose.filter(dopoQuesta)
+        ? neiCassetti.filter(dopoQuesta)
         : sk.periodo === 'tutte' ? daFare : daFare.filter(c => recente(c, adesso))
     const delProgetto = nelCassetto
     const contaTipo = (t: Tipo) => delProgetto.filter(c => c.tipo === t).length
@@ -1572,6 +1830,30 @@ export const register: Register = on => {
         </Box>
       )
     }
+    // v0.6.6: una riga per cosa persa (non per chat: sono domande vecchie, ognuna la sua). Stessi tasti e cassetti del
+    // pezzo 2; la riga «finta» ha come chat 'persa|' + id della cosa, così aperta e «⏰» non si confondono con le altre.
+    const rigaPersa = (c: Cosa) => {
+      const r: RigaChat = { sessione: 'persa|' + c.id, chat: c.chat, progetto: c.progetto, cose: [c] }
+      const apertaQui = aperto === r.sessione
+      const chat = c.chat.length > CHAT_IN_RIGA ? c.chat.slice(0, CHAT_IN_RIGA - 1) + '…' : c.chat
+
+      return (
+        <Box key={'pe-' + c.id} flexDirection="column">
+          <Text maxLines={2}>{`${ICONA[c.tipo]} ${c.titolo}`}</Text>
+          <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
+            <Text dimColor size="footnote">{`   ${colore(c.progetto)}${scelto ? '' : ` ${c.progetto}`} ·`}</Text>
+            <Link href={`https://claude.ai/code/${c.sessione}`} label={chat} />
+            <Text dimColor size="footnote">{fa(c.quando, adesso)}</Text>
+            <Button key={'pv-' + c.id} label={apertaQui ? '▴ chiudi' : '▾ leggi'} plain onPress={() => update($, aperta, x => (x === r.sessione ? '' : r.sessione))} />
+            <Button key={'pf-' + c.id} label="✓ fatto" plain onPress={() => void segnaFatte($, [chiaveFatta(c)], false)} />
+            <Button key={'pd-' + c.id} label="⏰ più tardi" plain onPress={() => apriDopo(r)} />
+          </Box>
+          {sk.rimanda === r.sessione ? scegliDopo(r, 'p') : null}
+          {apertaQui ? testoRiga(r, 'p') : null}
+        </Box>
+      )
+    }
+
     // «▶ Una alla volta» (contro il muro di 50 righe): solo la riga più urgente, col testo intero.
     const esci = () => update($, scheda, (x): Scheda => ({ ...x, una: false, salta: [], rimanda: '' }))
     const unaAllaVolta = () => {
@@ -1751,6 +2033,29 @@ export const register: Register = on => {
             </Box>
           )}
         </Box>
+        {/* v0.6.6 «🕳 Forse perse»: chiusa all'avvio, mai contata in «Da fare per te». */}
+        {vecchieDaControllare.length > 0 ? (
+          <Box key="perse" flexDirection="column" gap={1}>
+            <Button
+              key="sez-perse"
+              label={`${sez.perse ? '▾' : '▸'} 🕳 Forse perse · ${perseQui.length}`}
+              plain
+              onPress={() => update($, sezioni, x => ({ ...x, perse: !x.perse }))}
+            />
+            {sez.perse ? (
+              <Box key="perse-dentro" flexDirection="column" gap={1}>
+                <Text dimColor size="footnote">
+                  Domande vecchie mai riprese dalle chat nuove. Non so se le hai già risolte altrove: per questo stanno qui a parte.
+                </Text>
+                {controllate < vecchieDaControllare.length ? (
+                  <Text dimColor size="footnote">{`controllate ${controllate} chat vecchie su ${vecchieDaControllare.length}`}</Text>
+                ) : null}
+                {perseQui.length === 0 ? <Text dimColor>Nessuna domanda vecchia rimasta indietro.</Text> : perseQui.slice(0, IN_COSE_TUTTE).map(rigaPersa)}
+                {perseQui.length > IN_COSE_TUTTE ? <Text dimColor>{`… e altre ${perseQui.length - IN_COSE_TUTTE}`}</Text> : null}
+              </Box>
+            ) : null}
+          </Box>
+        ) : null}
         <Box key="lavorano" flexDirection="column">
           <Button
             key="sez-lavorano"

@@ -43,7 +43,8 @@ export type Filtri = { tipo: string; ordine: string; controlli: boolean }
 // una = «▶ Una alla volta» acceso; salta = chat saltate in «Una alla volta»; rimanda = chat con le scelte di «⏰» aperte.
 export type Scheda = { periodo: 'recenti' | 'tutte'; cassetto: '' | 'fatte' | 'dopo'; una: boolean; salta: string[]; rimanda: string }
 // v0.6.5: sezioni della colonna chiuse («fare», «lavorano», «chat»); lunga = «Da fare» mostra tutte le righe, non 6.
-export type Sezioni = { chiuse: string[]; lunga: boolean }
+// v0.6.6: perse = «🕳 Forse perse» aperta (al contrario delle altre: chiusa all'avvio; un valore vecchio senza il campo = chiusa).
+export type Sezioni = { chiuse: string[]; lunga: boolean; perse?: boolean }
 
 declare module 'claude-code' {
   interface PluginState {
@@ -68,6 +69,9 @@ declare module 'claude-code' {
       // v0.6.4 «⏰ più tardi»: chiave della cosa (id@msg) → scadenza ISO. Copia nel negozio, chiave «dopo».
       rinvii: Record<string, string>
       sezioni: Sezioni
+      // v0.6.6 «🕳 Forse perse»: id della chat vecchia → cose del suo ultimo messaggio ([] = niente). Copia nel negozio,
+      // chiave «persa:<id>»: ogni chat si legge una volta sola.
+      perse: Record<string, Cosa[]>
     }
   }
 }
