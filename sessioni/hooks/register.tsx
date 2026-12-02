@@ -5,7 +5,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Cosa, Domanda, Filtri, Sessione, Tipo } from '../types'
+import type { Cosa, Domanda, Filtri, Scheda, Sessione, Sezioni, Tipo } from '../types'
 
 const PANE = 'sessioni'
 const TITOLO = 'Sessioni'
@@ -43,10 +43,17 @@ const CATENE_TASTI = 5 // catene mostrate come tasti; le altre nella tendina
 // v0.6.0 «Da fare per te» (Mario 02/12 sera: «mi perdo domande, passi a mano, permessi… la chat si ferma, io mi
 // dimentico e nascono problemi»; «1-1, 2-1, 3-1»; «mettimi dei filtri: urgenza, priorità, progetti»).
 const cose = atom({ plugin: 'sessioni', key: 'cose' } as const, {} as Record<string, { agg: string; letta: string; cose: Cosa[] }>)
-const filtri = atom({ plugin: 'sessioni', key: 'filtri' } as const, { tipo: '', progetto: '', ordine: 'urgenza', controlli: false, fatte: false } as Filtri)
+// v0.6.5: il progetto non sta più qui (un solo selettore, `vista.progetto`); un valore vecchio salvato non si legge più.
+const filtri = atom({ plugin: 'sessioni', key: 'filtri' } as const, { tipo: '', ordine: 'urgenza', controlli: false } as Filtri)
 const fatte = atom({ plugin: 'sessioni', key: 'fatte' } as const, [] as string[])
+// v0.6.4: la chat (riga) aperta con «▾ leggi»; prima era la cosa. Un valore vecchio non trova nessuna riga: tutte chiuse.
 const aperta = atom({ plugin: 'sessioni', key: 'aperta' } as const, '')
 const dettagli = atom({ plugin: 'sessioni', key: 'dettagli' } as const, {} as Record<string, string>)
+// v0.6.4 (pezzo 2 del piano, regole dei professionisti): recenti/tutte, cassetti, «Una alla volta», «⏰ più tardi».
+const scheda = atom({ plugin: 'sessioni', key: 'scheda' } as const, { periodo: 'recenti', cassetto: '', una: false, salta: [], rimanda: '' } as Scheda)
+const rinvii = atom({ plugin: 'sessioni', key: 'rinvii' } as const, {} as Record<string, string>)
+// v0.6.5 (pezzo 3): sezioni chiuse con un clic sul titolo («fare», «lavorano», «chat») e «mostra tutte» di «Da fare».
+const sezioni = atom({ plugin: 'sessioni', key: 'sezioni' } as const, { chiuse: [], lunga: false } as Sezioni)
 
 // ── «Questa chat ti chiede» (C560 tappa 2, passo D3; Mario 01/12: «clic alla domanda») ──
 // In testa al pannello la domanda che QUESTA chat ha fatto a Mario e che aspetta ancora, senza risalire la chat.
@@ -177,7 +184,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.6.3'
+export const VERSIONE = '0.6.5'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -186,7 +193,7 @@ const CARTELLA_FONTE = 'sessioni' // dove sta il pannello dentro la fonte
 const CARTELLA = '.claude/skills/sessioni' // dove sta la copia dell'utente, sotto la sua casa
 const MANIFESTO = '.claude-plugin/plugin.json'
 const MODULO = 'hooks/register.tsx'
-const OGNI_MS = 6 * 60 * 60 * 1000 // oltre all'avvio di ogni chat: ogni 6 ore
+const OGNI_MS = 60 * 60 * 1000 // oltre all'avvio di ogni chat e a «⟳ Aggiorna»: ogni ora (v0.6.5; prima 6 ore)
 const TETTO_FILE = 200_000 // caratteri: un file più grande non è il pannello
 // Solo file del pannello, dentro la sua cartella: mai «..», mai un percorso che parte da «/».
 const PERCORSO_BUONO = /^(?:\.claude-plugin\/plugin\.json|hooks\/[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9]+)*\.(?:json|tsx?)|types\/[a-z0-9][a-z0-9_-]*\.d\.ts)$/
@@ -462,8 +469,11 @@ export function passoDaRifiuto(messaggio: string): number {
 
   return n >= 1 && n < passo ? n : 0
 }
+// Nelle prove riparte tutto quello che il modulo ricorda fra una chat e l'altra (v0.6.4: anche i fumetti già dati).
 export const azzeraPasso = (): void => {
   passo = 100
+  urgentiViste = null
+  chatViste = new Set()
 }
 
 // 📌: aggiunge o toglie una chat dalle fissate; resta anche nelle altre chat (negozio del plugin).
@@ -810,31 +820,134 @@ async function aggiornaCose($: EngineInterface): Promise<void> {
     const uguali = Object.keys(nuovo).length === Object.keys(prima).length &&
       Object.keys(nuovo).every(k => prima[k]?.agg === nuovo[k]?.agg && prima[k]?.letta === nuovo[k]?.letta)
     if (!uguali) await update($, cose, () => nuovo)
-    await promemoria($, adesso)
+    await avvisaNuove($, nuovo, adesso)
   } finally {
     coseInCorso = false
   }
 }
 
-// Promemoria una volta al giorno (DOMANDA 3 «1»): «N cose ti aspettano da più di un giorno», solo sul PC.
-async function promemoria($: EngineInterface, adesso: Date): Promise<void> {
-  const r = roma(adesso)
-  const oggi = `${r.getUTCFullYear()}-${due(r.getUTCMonth() + 1)}-${due(r.getUTCDate())}`
-  if ((await $.store.get('promemoria')) === oggi) return
+// v0.6.4: il fumetto giornaliero «N cose ti aspettano» si toglie (col negozio per chat scattava in ogni chat nuova): al suo
+// posto la riga gialla in cima alla sezione. Il fumetto «✋ Ti aspetta» resta SOLO per una cosa NUOVA che ferma il lavoro
+// (🔐 permesso o 🛑 decisiva) in una chat già conosciuta: non per ogni chat che si ferma. Senza `key` (v0.6.1).
+let urgentiViste: Set<string> | null = null // chiavi (id@msg) dei 🔐 e 🛑 già visti; null = primo giro, niente fumetti
+let chatViste = new Set<string>() // chat dell'elenco al giro di prima
+async function avvisaNuove($: EngineInterface, lette: Record<string, { cose: Cosa[] }>, adesso: Date): Promise<void> {
+  const tutte = await read($, elenco)
   const via = new Set(await read($, fatte))
-  const vecchie = coseDaMostrare(await read($, cose), await read($, elenco), adesso)
-    .filter(c => !via.has(chiaveFatta(c)) && c.tipo !== 'controllo' && adesso.getTime() - Date.parse(c.quando) > 86_400_000)
-  if (vecchie.length === 0) return
-  await $.store.set('promemoria', oggi)
-  void $.ui.toast(`⏰ ${vecchie.length} ${vecchie.length === 1 ? 'cosa ti aspetta' : 'cose ti aspettano'} da più di un giorno: guarda «Da fare per te»`)
+  const rimandate = await read($, rinvii)
+  const urgenti = coseDaMostrare(lette, tutte, adesso).filter(c =>
+    (c.tipo === 'permesso' || c.tipo === 'decisiva') && !via.has(chiaveFatta(c)) && !rinviata(rimandate, c, adesso))
+  const prima = urgentiViste
+  const note = chatViste
+  urgentiViste = new Set([...(prima ?? []), ...urgenti.map(chiaveFatta)])
+  chatViste = new Set(tutte.map(s => s.id))
+  if (!prima) return
+  const nuove = urgenti.filter(c => !prima.has(chiaveFatta(c)) && note.has(c.sessione))
+  const c = nuove[0]
+  if (!c) return
+  const altre = nuove.length > 1 ? ` (e altre ${nuove.length - 1})` : ''
+  void $.ui.toast(`✋ Ti aspetta: ${ICONA[c.tipo]} ${c.titolo.slice(0, 80)} · ${c.chat}${altre}`)
 }
 
-// Clic su ▾: il testo completo. Per una voce di «Aspettano te» (cosa di un'altra chat) si legge QUELLA chat: lì la
-// domanda è scritta per intero la prima volta (Mario: «poi quando me lo ricorda è riassuntiva»).
-async function apriCosa($: EngineInterface, c: Cosa): Promise<void> {
+// ── v0.6.4 · una riga per chat, «⏰ più tardi», recenti e vecchie (pezzo 2 del piano) ──
+const GIORNO_MS = 86_400_000
+const RECENTI_MS = 7 * GIORNO_MS // «Recenti» = cose degli ultimi 7 giorni (per l'ora del messaggio)
+
+// Una riga per chat (regola 1 dei professionisti): dentro, le sue cose.
+export type RigaChat = { sessione: string; chat: string; progetto: string; cose: Cosa[] }
+
+// Ordine dentro la riga: prima le cose della chat stessa (🔐 🛑 ❓ 👉), poi le voci che ricordano altre chat (`rif`), in
+// fondo i controlli. Il titolo della riga è la prima: quello che la chat chiede a Mario, non un promemoria di un'altra.
+const pesoInChat = (c: Cosa) => (c.tipo === 'controllo' ? 2 : c.rif ? 1 : 0)
+export function perChat(lista: readonly Cosa[]): RigaChat[] {
+  const mappa = new Map<string, RigaChat>()
+  for (const c of lista) {
+    const r = mappa.get(c.sessione) ?? { sessione: c.sessione, chat: c.chat, progetto: c.progetto, cose: [] }
+    r.cose.push(c)
+    mappa.set(c.sessione, r)
+  }
+  const righe = [...mappa.values()]
+  for (const r of righe) {
+    r.cose.sort((a, b) => pesoInChat(a) - pesoInChat(b) || URGENZA[a.tipo] - URGENZA[b.tipo] || a.quando.localeCompare(b.quando))
+  }
+
+  return righe
+}
+
+const daQuando = (r: RigaChat) => r.cose.map(c => c.quando).sort()[0] ?? ''
+const urgenza = (r: RigaChat) => URGENZA[r.cose[0]!.tipo]
+export function ordinaRighe(righe: readonly RigaChat[], ordine: string): RigaChat[] {
+  return [...righe].sort((a, b) =>
+    ordine === 'progetto'
+      ? a.progetto.localeCompare(b.progetto) || urgenza(a) - urgenza(b) || daQuando(a).localeCompare(daQuando(b))
+      : ordine === 'vecchie'
+        ? daQuando(a).localeCompare(daQuando(b))
+        : urgenza(a) - urgenza(b) || daQuando(a).localeCompare(daQuando(b)),
+  )
+}
+
+// Recente = il messaggio è degli ultimi 7 giorni. Un'ora che non si legge conta come recente: meglio vista che persa.
+export const recente = (c: Cosa, adesso: Date): boolean => !(adesso.getTime() - Date.parse(c.quando) > RECENTI_MS)
+// Rimandata = «⏰ più tardi» con la scadenza ancora davanti. Il messaggio nuovo della chat cambia la chiave: torna da sola.
+const rinviata = (r: Record<string, string>, c: Cosa, adesso: Date): boolean => {
+  const t = Date.parse(r[chiaveFatta(c)] ?? '')
+
+  return Number.isFinite(t) && t > adesso.getTime()
+}
+
+// «⏰ più tardi»: fra 4 ore, domani mattina alle 8 (ora italiana), fra una settimana.
+export type Rinvio = '4ore' | 'domani' | 'settimana'
+export function scadenza(scelta: Rinvio, adesso: Date): string {
+  if (scelta === '4ore') return new Date(adesso.getTime() + 4 * 3_600_000).toISOString()
+  if (scelta === 'settimana') return new Date(adesso.getTime() + 7 * GIORNO_MS).toISOString()
+  const r = roma(adesso)
+  // Di notte (prima delle 5) «domani mattina» è la mattina che viene, non quella dopo.
+  const otto = Date.UTC(r.getUTCFullYear(), r.getUTCMonth(), r.getUTCDate() + (r.getUTCHours() < 5 ? 0 : 1), 8)
+  // Le 8 italiane sono le 7 o le 6 UTC (ora solare o legale): vale quella che, riportata a Roma, fa le 8.
+  for (const ore of [1, 2]) {
+    const t = otto - ore * 3_600_000
+    if (roma(new Date(t)).getUTCHours() === 8) return new Date(t).toISOString()
+  }
+
+  return new Date(otto - 3_600_000).toISOString()
+}
+
+const RINVII: readonly [Rinvio, string][] = [['4ore', '4 ore'], ['domani', 'domani alle 8'], ['settimana', 'fra 7 giorni']]
+async function rimanda($: EngineInterface, chiavi: readonly string[], scelta: Rinvio | null): Promise<void> {
+  const ora = await $.clock.now()
+  const fino = scelta ? scadenza(scelta, new Date(ora)) : null
+  await update($, rinvii, d => {
+    // Le scadute si tolgono qui: il negozio non cresce per sempre.
+    const n = Object.fromEntries(Object.entries(d).filter(([, v]) => Date.parse(v) > ora))
+    for (const k of chiavi) {
+      if (fino) n[k] = fino
+      else delete n[k]
+    }
+
+    return n
+  })
+  await update($, scheda, (x): Scheda => (x.rimanda ? { ...x, rimanda: '' } : x))
+  await $.store.set('dopo', await read($, rinvii))
+}
+
+// Clic su ▾ della riga: si apre con tutte le cose della chat, testo completo. Per una voce di «Aspettano te» (cosa di
+// un'altra chat) si legge QUELLA chat (Mario: «poi quando me lo ricorda è riassuntiva»): su un timer, mai dentro il clic.
+async function apriRiga($: EngineInterface, r: RigaChat): Promise<void> {
   const ora = await read($, aperta)
-  await update($, aperta, () => (ora === c.id ? '' : c.id))
-  if (ora === c.id || !c.rif || (await read($, dettagli))[c.id]) return
+  await update($, aperta, () => (ora === r.sessione ? '' : r.sessione))
+  if (ora !== r.sessione) leggiRif($, r)
+}
+
+function leggiRif($: EngineInterface, r: RigaChat | undefined): void {
+  const voci = r?.cose.filter(c => c.rif) ?? []
+  if (voci.length === 0) return
+  $.clock.after(0, () => void (async () => {
+    for (const c of voci) await leggiDettaglio($, c)
+  })().catch(() => undefined))
+}
+
+async function leggiDettaglio($: EngineInterface, c: Cosa): Promise<void> {
+  if ((await read($, dettagli))[c.id]) return
   const tutte = await read($, elenco)
   const fonte = tutte.find(s => nomeProgetto(s.progetto) === c.progetto && haRif(s.titolo, c.rif))
   let testo = ''
@@ -857,9 +970,10 @@ async function apriCosa($: EngineInterface, c: Cosa): Promise<void> {
 // Mario 02/12: «deve essere effettivamente fatto». Il segno vale solo per QUEL messaggio della chat (chiave = cosa +
 // uuid del messaggio, v0.6.3): quando la chat scrive un messaggio nuovo, se la cosa c'è ancora torna fra le da fare; se
 // Mario l'ha fatta davvero, la chat non la chiede più e sparisce da sola. Aprire la chat (cambia solo `updated_at`) no.
+// v0.6.4: il tasto sta sulla riga della chat e vale per tutte le cose mostrate in quella riga.
 export const chiaveFatta = (c: Cosa) => `${c.id}@${c.msg ?? ''}`
-async function segnaFatta($: EngineInterface, id: string): Promise<void> {
-  await update($, fatte, l => (l.includes(id) ? l.filter(x => x !== id) : [id, ...l].slice(0, 500)))
+async function segnaFatte($: EngineInterface, chiavi: readonly string[], rimetti: boolean): Promise<void> {
+  await update($, fatte, l => (rimetti ? l.filter(x => !chiavi.includes(x)) : [...chiavi.filter(k => !l.includes(k)), ...l].slice(0, 500)))
   await $.store.set('fatte', await read($, fatte))
 }
 
@@ -898,15 +1012,8 @@ function giaUguali(vecchie: readonly Sessione[], righe: readonly Sessione[]): bo
 async function unisci($: EngineInterface, righe: readonly Sessione[]): Promise<void> {
   const prima = await read($, elenco)
   if (giaUguali(prima, righe)) return
-  // v0.5.5 (Mario 02/12: «mi perdo le domande»): una chat che ADESSO si è fermata ad aspettarti → fumetto (solo sul PC,
-  // solo se la conoscevo già: niente valanga di fumetti al primo caricamento).
-  const vecchia = new Map(prima.map(s => [s.id, s] as const))
-  for (const s of righe) {
-    const v = vecchia.get(s.id)
-    if (v && /BLOCKED/.test(s.secchio) && !/BLOCKED/.test(v.secchio)) {
-      void $.ui.toast(`✋ Ti aspetta: ${senzaDomande(s.titolo) || 'una chat'}`)
-    }
-  }
+  // v0.6.4: niente più fumetto per ogni chat che si ferma (era della v0.5.5): ora solo per una cosa nuova 🔐 o 🛑, vedi
+  // `avvisaNuove`.
   await update($, elenco, vecchie => {
     const mappa = new Map(vecchie.map(s => [s.id, s] as const))
     for (const s of righe) mappa.set(s.id, unita(s, mappa.get(s.id)))
@@ -1045,6 +1152,7 @@ function quando(iso: string, adesso: Date): string {
   const hm = `${due(r.getUTCHours())}:${due(r.getUTCMinutes())}`
   if (giorno(r) === giorno(o)) return `oggi ${hm}`
   if (giorno(r) === giorno(new Date(o.getTime() - 86_400_000))) return `ieri ${hm}`
+  if (giorno(r) === giorno(new Date(o.getTime() + 86_400_000))) return `domani ${hm}` // v0.6.4: «⏰ torna domani 08:00»
 
   return `${due(r.getUTCDate())}/${due(r.getUTCMonth() + 1)} ${hm}`
 }
@@ -1076,7 +1184,10 @@ function segno(s: Sessione, ultima: boolean): Stato | null {
 }
 
 const IN_QUADRO = 8 // righe per gruppo del quadro
-const IN_COSE = 30 // righe di «Da fare per te»; oltre, i filtri
+// v0.6.5 (pezzo 3, colonna più corta): «Da fare per te» mostra 6 righe, poi «mostra tutte (N)»; con tutte, al massimo 60.
+const IN_COSE = 6
+const IN_COSE_TUTTE = 60
+const CHAT_IN_RIGA = 28 // caratteri del nome della chat nella riga di una cosa (pannello stretto, ~60 colonne)
 
 async function leggiSeGuardato($: EngineInterface): Promise<void> {
   try {
@@ -1114,7 +1225,7 @@ async function controllaVersione($: EngineInterface): Promise<void> {
     )
     if (nuova) await update($, scaricata, () => nuova)
   } catch {
-    // zitto: resta la versione che c'è, si riprova fra 6 ore o alla prossima chat
+    // zitto: resta la versione che c'è, si riprova fra un'ora o alla prossima chat
   }
 }
 
@@ -1132,6 +1243,11 @@ export const register: Register = on => {
     if (Array.isArray(salvate)) await update($, fissate, () => salvate.filter((x): x is string => typeof x === 'string'))
     const giaFatte = await $.store.get('fatte')
     if (Array.isArray(giaFatte)) await update($, fatte, () => giaFatte.filter((x): x is string => typeof x === 'string'))
+    const giaRimandate = await $.store.get('dopo')
+    if (giaRimandate && typeof giaRimandate === 'object' && !Array.isArray(giaRimandate)) {
+      const buone = Object.entries(giaRimandate as Record<string, unknown>).filter((x): x is [string, string] => typeof x[1] === 'string')
+      await update($, rinvii, () => Object.fromEntries(buone))
+    }
     $.clock.every(OGNI_COSE_MS, () => void (async () => {
       if (await suPc($)) await aggiornaCose($)
     })().catch(() => undefined))
@@ -1139,7 +1255,7 @@ export const register: Register = on => {
     $.clock.every(VELOCE_MS, () => void (async () => {
       if (await suPc($)) await carica($, false)
     })())
-    // Mai dentro l'avvio né dentro un clic: su un timer, poi ogni 6 ore (una chat può restare aperta giorni).
+    // Mai dentro l'avvio né dentro un clic: su un timer, poi ogni ora (una chat può restare aperta giorni).
     $.clock.after(0, () => void controllaVersione($))
     $.clock.every(OGNI_MS, () => void controllaVersione($))
 
@@ -1254,12 +1370,17 @@ export const register: Register = on => {
     const errori = tutte.filter(s => nelQuadro(s) === 'errore')
 
     const v = await read($, vista)
-    const scelto = gruppi.has(v.progetto) ? v.progetto : (nomi[0] ?? '')
+    // v0.6.5 (pezzo 3): UN solo selettore di progetto per tutta la colonna; '' = «Tutti» (prima: il primo progetto).
+    const scelto = v.progetto && gruppi.has(v.progetto) ? v.progetto : ''
+    const delScelto = (progetto: string) => !scelto || progetto === scelto
+    const lavoranoQui = lavorano.filter(s => delScelto(nomeProgetto(s.progetto)))
+    const erroriQui = errori.filter(s => delScelto(nomeProgetto(s.progetto)))
     const parola = (await read($, cerca)).trim().toLowerCase()
     const mostraChiuse = await read($, conChiuse)
     const fisse = await read($, fissate)
     // Con una parola cercata: tutte le chat di tutti i progetti che la hanno nel titolo.
-    const base = parola ? tutte.filter(s => s.titolo.toLowerCase().includes(parola)) : (gruppi.get(scelto) ?? [])
+    // Con «Tutti»: le chat di tutti i progetti.
+    const base = parola ? tutte.filter(s => s.titolo.toLowerCase().includes(parola)) : scelto ? (gruppi.get(scelto) ?? []) : tutte
     const quanteChiuse = base.filter(s => chiusa(s.titolo)).length
     const lista = mostraChiuse ? base : base.filter(s => !chiusa(s.titolo))
     const fissateOra = fisse.map(id => tutte.find(s => s.id === id)).filter((s): s is Sessione => !!s)
@@ -1267,7 +1388,7 @@ export const register: Register = on => {
     const viste = new Set<string>()
     const ultime: Sessione[] = []
     for (const s of lista) {
-      const k = catenaKit(s.titolo) ?? s.id
+      const k = nomeProgetto(s.progetto) + '|' + (catenaKit(s.titolo) ?? s.id) // con «Tutti» due progetti possono avere lo stesso nome di catena
       if (!viste.has(k)) {
         viste.add(k)
         ultime.push(s)
@@ -1281,36 +1402,53 @@ export const register: Register = on => {
       const c = catenaKit(s.titolo)
       if (c) conti.set(c, (conti.get(c) ?? 0) + 1)
     }
-    const nomiCatene = parola ? [] : ultime.map(s => catenaKit(s.titolo)).filter((c): c is string => !!c && conti.has(c))
+    // Le catene sono di un progetto: con «Tutti» niente tasti delle catene (colonna più corta).
+    const nomiCatene = parola || !scelto ? [] : ultime.map(s => catenaKit(s.titolo)).filter((c): c is string => !!c && conti.has(c))
     const stessoProgetto = scelto === v.progetto
-    const sceltaCatena = stessoProgetto && conti.has(v.catena) ? v.catena : ''
+    const sceltaCatena = scelto && stessoProgetto && conti.has(v.catena) ? v.catena : ''
     const mostrate = sceltaCatena ? lista.filter(s => catenaKit(s.titolo) === sceltaCatena) : lista
     const inCima = sceltaCatena || parola ? [] : ultime.slice(0, IN_CIMA)
     const righe = Math.max(8, (e.viewport?.rows ?? 32) - inCima.length - 12)
     const pagine = Math.max(1, Math.ceil(mostrate.length / righe))
     const p = stessoProgetto ? Math.min(v.pagina, pagine - 1) : 0
     const pezzo = mostrate.slice(p * righe, (p + 1) * righe)
-    // «Da fare per te»: le cose lette, meno le fatte, coi filtri di Mario (tipo, progetto, ordine).
+    // «Da fare per te» (v0.6.4): una riga per chat; cassetti da fare, «✓ Fatte», «⏰ Più tardi»; recenti (7 giorni) e vecchie.
     const f = await read($, filtri)
+    const sk = await read($, scheda)
     const via = new Set(await read($, fatte))
+    const rimandate = await read($, rinvii)
     const aperto = await read($, aperta)
     const det = await read($, dettagli)
     // Solo le chat da leggere adesso (mai una superata), senza doppioni; le non ancora lette con una riga dal server.
-    const tutteCose = coseDaMostrare(await read($, cose), tutte, adesso)
-    const daFare = tutteCose.filter(c => (f.fatte ? via.has(chiaveFatta(c)) : !via.has(chiaveFatta(c))))
-    const delProgetto = daFare.filter(c => !f.progetto || c.progetto === f.progetto)
+    // v0.6.5: solo quelle del progetto scelto in cima (con «Tutti», tutte).
+    const tutteCose = coseDaMostrare(await read($, cose), tutte, adesso).filter(c => delScelto(c.progetto))
+    const fatta = (c: Cosa) => via.has(chiaveFatta(c))
+    const dopoQuesta = (c: Cosa) => !fatta(c) && rinviata(rimandate, c, adesso)
+    const daFare = tutteCose.filter(c => !fatta(c) && !rinviata(rimandate, c, adesso))
+    // Il numero in alto conta solo «Adesso»: recenti, non rimandate, non fatte, non controlli (regola 3 dei professionisti).
+    const adessoCose = daFare.filter(c => c.tipo !== 'controllo' && recente(c, adesso))
+    const daUnGiorno = adessoCose.filter(c => adesso.getTime() - Date.parse(c.quando) > GIORNO_MS).length
+    const vecchie = daFare.filter(c => c.tipo !== 'controllo' && !recente(c, adesso)).length
+    const quanteFatte = tutteCose.filter(fatta).length
+    const quanteDopo = tutteCose.filter(dopoQuesta).length
+    const cassetto = sk.cassetto
+    const nelCassetto = cassetto === 'fatte'
+      ? tutteCose.filter(fatta)
+      : cassetto === 'dopo'
+        ? tutteCose.filter(dopoQuesta)
+        : sk.periodo === 'tutte' ? daFare : daFare.filter(c => recente(c, adesso))
+    const delProgetto = nelCassetto
     const contaTipo = (t: Tipo) => delProgetto.filter(c => c.tipo === t).length
-    const scelteCose = delProgetto
-      .filter(c => (f.tipo ? c.tipo === f.tipo : c.tipo !== 'controllo' || f.controlli))
-      .sort((a, b) =>
-        f.ordine === 'progetto'
-          ? a.progetto.localeCompare(b.progetto) || URGENZA[a.tipo] - URGENZA[b.tipo] || a.quando.localeCompare(b.quando)
-          : f.ordine === 'vecchie'
-            ? a.quando.localeCompare(b.quando)
-            : URGENZA[a.tipo] - URGENZA[b.tipo] || a.quando.localeCompare(b.quando),
-      )
-    const progettiCose = [...new Set(daFare.map(c => c.progetto))].sort()
-    const quanteFatte = tutteCose.filter(c => via.has(chiaveFatta(c))).length
+    const scelteCose = delProgetto.filter(c => (f.tipo ? c.tipo === f.tipo : c.tipo !== 'controllo' || f.controlli))
+    const righeCose = ordinaRighe(perChat(scelteCose), f.ordine)
+    // «▶ Una alla volta»: le righe da fare che si vedono, dalla più urgente, senza le saltate.
+    const fila = cassetto === '' ? ordinaRighe(righeCose, 'urgenza').filter(r => !sk.salta.includes(r.sessione)) : []
+    const saltate = righeCose.filter(r => sk.salta.includes(r.sessione)).length
+    const sez = await read($, sezioni)
+    const aprile = (k: string) => !sez.chiuse.includes(k)
+    const giraSezione = (k: string) => update($, sezioni, x => ({ ...x, chiuse: x.chiuse.includes(k) ? x.chiuse.filter(y => y !== k) : [...x.chiuse, k] }))
+    // Titoletti colorati di «per progetto» solo con «Tutti» (con un progetto scelto sono tutte dello stesso).
+    const titoletti = f.ordine === 'progetto' && !scelto
     const testoStato = await read($, stato)
     const arrivata = await read($, scaricata)
     const chiesta = await read($, domanda)
@@ -1367,6 +1505,115 @@ export const register: Register = on => {
       </Box>
     )
 
+
+    // ── righe di «Da fare per te» (v0.6.4) ──
+    // Il testo completo di tutte le cose di una riga (aperta con ▾, o in «Una alla volta»). `pre` tiene uniche le chiavi.
+    const testoRiga = (r: RigaChat, pre: string) => (
+      <Box key={pre + 'x-' + r.sessione} flexDirection="column">
+        {r.cose.map(c => (
+          <Box key={`${pre}y-${c.id}`} flexDirection="column">
+            <Text key={`${pre}i-${c.id}`} weight="semibold">{`${ICONA[c.tipo]} ${c.titolo}`}</Text>
+            {(c.rif ? det[c.id] ?? 'Leggo la domanda completa…' : c.testo).split('\n').map((x, k) => (
+              <Text key={`${pre}t-${c.id}-${k}`} size="footnote">{x || ' '}</Text>
+            ))}
+          </Box>
+        ))}
+      </Box>
+    )
+    // Le tre scelte di «⏰ più tardi», nella riga stessa. `poi` = la riga che viene dopo (in «Una alla volta»).
+    const scegliDopo = (r: RigaChat, pre: string, poi?: RigaChat) => (
+      <Box key={pre + 'sd-' + r.sessione} flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
+        <Text dimColor>{'   ⏰'}</Text>
+        {RINVII.map(([k, nome]) => (
+          <Button
+            key={`${pre}d${k}-${r.sessione}`}
+            label={nome}
+            plain
+            onPress={() => { leggiRif($, poi); return rimanda($, r.cose.map(chiaveFatta), k) }}
+          />
+        ))}
+        <Button key={`${pre}dx-${r.sessione}`} label="annulla" plain onPress={() => update($, scheda, (x): Scheda => ({ ...x, rimanda: '' }))} />
+      </Box>
+    )
+    const apriDopo = (r: RigaChat) => update($, scheda, (x): Scheda => ({ ...x, rimanda: x.rimanda === r.sessione ? '' : r.sessione }))
+    // v0.6.5: ogni riga sta in 2 righe: il testo; sotto, +N · progetto · chat · da quanto · leggi · fatto · più tardi.
+    const rigaCose = (r: RigaChat, i: number, lista: readonly RigaChat[]) => {
+      const capo = r.cose[0]!
+      const altre = r.cose.length - 1
+      const titoletto = titoletti && (i === 0 || lista[i - 1]!.progetto !== r.progetto)
+      const vecchia = adesso.getTime() - Date.parse(daQuando(r)) > GIORNO_MS
+      const chiavi = r.cose.map(chiaveFatta)
+      const aperta = aperto === r.sessione
+      const torna = cassetto === 'dopo' ? chiavi.map(k => rimandate[k] ?? '').filter(Boolean).sort()[0] : ''
+      const davanti = [altre > 0 ? `+${altre}` : '', scelto || titoletti ? '' : `${colore(r.progetto)} ${r.progetto}`].filter(Boolean).join(' · ')
+      const chat = r.chat.length > CHAT_IN_RIGA ? r.chat.slice(0, CHAT_IN_RIGA - 1) + '…' : r.chat
+
+      return (
+        <Box key={'co-' + r.sessione} flexDirection="column">
+          {titoletto ? <Text weight="semibold">{`${colore(r.progetto)} ${r.progetto}`}</Text> : null}
+          <Text maxLines={2}>{`${ICONA[capo.tipo]} ${capo.titolo}`}</Text>
+          <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
+            <Text dimColor size="footnote">{davanti ? `   ${davanti} ·` : '  '}</Text>
+            <Link href={`https://claude.ai/code/${r.sessione}`} label={chat} />
+            <Text color={vecchia ? 'warning' : undefined} dimColor={!vecchia} size="footnote">{fa(daQuando(r), adesso)}</Text>
+            {torna ? <Text dimColor size="footnote">{`· torna ${quando(torna, adesso)}`}</Text> : null}
+            <Button key={'cv-' + r.sessione} label={aperta ? '▴ chiudi' : '▾ leggi'} plain onPress={() => void apriRiga($, r)} />
+            {cassetto === 'fatte' ? (
+              <Button key={'cf-' + r.sessione} label="↺ rimetti" plain onPress={() => void segnaFatte($, chiavi, true)} />
+            ) : cassetto === 'dopo' ? (
+              <Button key={'cr-' + r.sessione} label="↺ rimetti" plain onPress={() => void rimanda($, chiavi, null)} />
+            ) : (
+              <Button key={'cf-' + r.sessione} label="✓ fatto" plain onPress={() => void segnaFatte($, chiavi, false)} />
+            )}
+            {cassetto === '' ? <Button key={'cd-' + r.sessione} label="⏰ più tardi" plain onPress={() => apriDopo(r)} /> : null}
+          </Box>
+          {cassetto === '' && sk.rimanda === r.sessione ? scegliDopo(r, 'c') : null}
+          {aperta ? testoRiga(r, 'c') : null}
+        </Box>
+      )
+    }
+    // «▶ Una alla volta» (contro il muro di 50 righe): solo la riga più urgente, col testo intero.
+    const esci = () => update($, scheda, (x): Scheda => ({ ...x, una: false, salta: [], rimanda: '' }))
+    const unaAllaVolta = () => {
+      const r = fila[0]
+      const poi = fila[1]
+      if (!r) {
+        return (
+          <Box key="una" flexDirection="column">
+            <Text>{saltate > 0 ? `Le hai viste tutte (${saltate} saltate).` : 'Niente ti aspetta. 🎉'}</Text>
+            <Box flexDirection="row" gap={2}>
+              {saltate > 0 ? <Button key="u-capo" label="↺ Da capo" plain onPress={() => update($, scheda, (x): Scheda => ({ ...x, salta: [] }))} /> : null}
+              <Button key="u-esci" label="✕ Esci" plain onPress={esci} />
+            </Box>
+          </Box>
+        )
+      }
+      const chiavi = r.cose.map(chiaveFatta)
+
+      return (
+        <Box key="una" flexDirection="column">
+          <Text weight="semibold">{`▶ Una alla volta · ${fila.length === 1 ? 'è l\'ultima' : `ne restano ${fila.length}`}`}</Text>
+          <Text dimColor size="footnote">{`${colore(r.progetto)} ${r.progetto} · ${r.chat} · ${fa(daQuando(r), adesso)}`}</Text>
+          {testoRiga(r, 'u')}
+          <Box flexDirection="row" flexWrap="wrap" gap={2}>
+            <Link href={`https://claude.ai/code/${r.sessione}`} label="Apri la chat" />
+            <Button key="u-fatto" label="✓ fatto" plain onPress={() => { leggiRif($, poi); return segnaFatte($, chiavi, false) }} />
+            <Button key="u-dopo" label="⏰ più tardi" plain onPress={() => apriDopo(r)} />
+          </Box>
+          {sk.rimanda === r.sessione ? scegliDopo(r, 'u', poi) : null}
+          <Box flexDirection="row" gap={2}>
+            <Button
+              key="u-salta"
+              label="Salta ▸"
+              plain
+              onPress={() => { leggiRif($, poi); return update($, scheda, (x): Scheda => ({ ...x, salta: [...x.salta, r.sessione], rimanda: '' })) }}
+            />
+            <Button key="u-esci" label="✕ Esci" plain onPress={esci} />
+          </Box>
+        </Box>
+      )
+    }
+
     return (
       <Box flexDirection="column" gap={1}>
         {chiesta.id !== '' && (
@@ -1379,104 +1626,17 @@ export const register: Register = on => {
             ))}
           </Box>
         )}
-        <Box flexDirection="column" gap={1}>
-          <Text size="heading" weight="bold">Quadro di tutti i progetti</Text>
-          <Text color="warning" weight="bold">{`✋ Da fare per te: ${daFare.filter(c => c.tipo !== 'controllo').length}`}</Text>
-          <Box flexDirection="row" flexWrap="wrap" gap={1}>
-            <Button
-              key="ft-tutte"
-              label={`Tutte · ${delProgetto.filter(c => c.tipo !== 'controllo').length}`}
-              variant={f.tipo === '' ? 'primary' : 'secondary'}
-              onPress={() => update($, filtri, x => ({ ...x, tipo: '' }))}
-            />
-            {TIPI.filter(t => contaTipo(t.tipo) > 0 || f.tipo === t.tipo).map(t => (
-              <Button
-                key={'ft-' + t.tipo}
-                label={`${t.icona} ${t.nome} · ${contaTipo(t.tipo)}`}
-                variant={f.tipo === t.tipo ? 'primary' : 'secondary'}
-                onPress={() => update($, filtri, x => ({ ...x, tipo: x.tipo === t.tipo ? '' : t.tipo }))}
-              />
-            ))}
-          </Box>
-          <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
-            {progettiCose.length > 1 || f.progetto ? (
-              <Select
-                key="fp"
-                label="Progetto"
-                value={f.progetto}
-                options={[
-                  { value: '', label: `tutti · ${daFare.length}` },
-                  ...progettiCose.map(n => ({ value: n, label: `${colore(n)} ${n} · ${daFare.filter(c => c.progetto === n).length}` })),
-                ]}
-                onSelect={n => void update($, filtri, x => ({ ...x, progetto: n }))}
-              />
-            ) : null}
-            <Select
-              key="fo"
-              label="Ordine"
-              value={f.ordine}
-              options={[
-                { value: 'urgenza', label: 'per urgenza' },
-                { value: 'progetto', label: 'per progetto' },
-                { value: 'vecchie', label: 'le più vecchie prima' },
-              ]}
-              onSelect={o => void update($, filtri, x => ({ ...x, ordine: o }))}
-            />
-            {quanteFatte > 0 || f.fatte ? (
-              <Button
-                key="ff"
-                label={f.fatte ? '← Da fare' : `✓ Fatte · ${quanteFatte}`}
-                plain
-                onPress={() => update($, filtri, x => ({ ...x, fatte: !x.fatte }))}
-              />
-            ) : null}
-          </Box>
-          {scelteCose.length === 0 ? (
-            <Text dimColor>{f.fatte ? 'Nessuna cosa segnata fatta.' : 'Niente ti aspetta. 🎉'}</Text>
-          ) : (
-            scelteCose.slice(0, IN_COSE).map((c, i) => {
-              const titoletto = f.ordine === 'progetto' && (i === 0 || scelteCose[i - 1]!.progetto !== c.progetto)
-              const vecchia = adesso.getTime() - Date.parse(c.quando) > 86_400_000
-
-              return (
-                <Box key={'co-' + c.id} flexDirection="column">
-                  {titoletto ? <Text weight="semibold">{`${colore(c.progetto)} ${c.progetto}`}</Text> : null}
-                  <Text maxLines={aperto === c.id ? undefined : 2}>{`${ICONA[c.tipo]} ${c.titolo}`}</Text>
-                  <Box flexDirection="row" flexWrap="wrap" gap={1}>
-                    <Text dimColor size="footnote">{`   ${f.ordine === 'progetto' ? '' : colore(c.progetto) + ' ' + c.progetto + ' · '}`}</Text>
-                    <Link href={`https://claude.ai/code/${c.sessione}`} label={c.chat} />
-                    <Text color={vecchia ? 'warning' : undefined} dimColor={!vecchia} size="footnote">{fa(c.quando, adesso)}</Text>
-                  </Box>
-                  <Box flexDirection="row" gap={2}>
-                    <Text> </Text>
-                    <Button key={'cv-' + c.id} label={aperto === c.id ? '▴ chiudi' : '▾ leggi'} plain onPress={() => void apriCosa($, c)} />
-                    <Button key={'cf-' + c.id} label={f.fatte ? '↺ rimetti' : '✓ fatto'} plain onPress={() => void segnaFatta($, chiaveFatta(c))} />
-                  </Box>
-                  {aperto === c.id ? (
-                    <Box flexDirection="column">
-                      {(c.rif ? det[c.id] ?? 'Leggo la domanda completa…' : c.testo).split('\n').map((r, k) => (
-                        <Text key={`ct-${c.id}-${k}`} size="footnote">{r || ' '}</Text>
-                      ))}
-                    </Box>
-                  ) : null}
-                </Box>
-              )
-            })
-          )}
-          {scelteCose.length > IN_COSE ? <Text dimColor>{`… e altre ${scelteCose.length - IN_COSE}: usa i filtri`}</Text> : null}
-          {!f.tipo && contaTipo('controllo') > 0 ? (
-            <Button
-              key="fc"
-              label={f.controlli ? 'Nascondi controlli' : `🔎 Mostra controlli · ${contaTipo('controllo')}`}
-              plain
-              onPress={() => update($, filtri, x => ({ ...x, controlli: !x.controlli }))}
-            />
-          ) : null}
-          {gruppo('▶ Lavorano adesso', 'success', lavorano, 'ql-', 'Nessuna chat sta lavorando.')}
-          {errori.length > 0 ? gruppo('⚠ Errori o bloccate', 'error', errori, 'qe-', '') : null}
-        </Box>
-        <Text size="heading" weight="bold">Per progetto</Text>
-        <Box flexDirection="row" flexWrap="wrap" gap={1}>
+        {/* v0.6.5 (pezzo 3): UN solo selettore di progetto per tutta la colonna, in cima: filtra «Da fare», «Lavorano»
+            e le chat. C560 (Colonna 6, 30/11): il clic su «⟳ Aggiorna» aspettava la lettura intera e il motore lo saltava
+            (oltre 10 s, «ui.press hook skipped»): la lettura parte su un timer, il clic finisce subito. v0.6.5: sullo
+            stesso timer anche il controllo della versione nuova. */}
+        <Box key="progetti" flexDirection="row" flexWrap="wrap" gap={1}>
+          <Button
+            key="p-tutti"
+            label={`Tutti · ${tutte.length}`}
+            variant={scelto === '' ? 'primary' : 'secondary'}
+            onPress={() => update($, vista, () => ({ progetto: '', catena: '', pagina: 0 }))}
+          />
           {nomi.map(n => (
             <Button
               key={'p-' + n}
@@ -1485,108 +1645,232 @@ export const register: Register = on => {
               onPress={() => update($, vista, () => ({ progetto: n, catena: '', pagina: 0 }))}
             />
           ))}
-          {/* C560 (Colonna 6, 30/11): il clic aspettava la lettura intera e il motore lo saltava (oltre 10 s, «ui.press hook
-              skipped»). La lettura parte su un timer (guida dei mod: il lavoro lungo va su `$.clock`), il clic finisce subito. */}
-          <Button key="aggiorna" label="⟳ Aggiorna" plain onPress={() => { $.clock.after(0, () => void carica($, true)) }} />
-        </Box>
-        {nomiCatene.length > 1 && (
-          <Box flexDirection="row" flexWrap="wrap" gap={1}>
-            <Button
-              key="c-tutte"
-              label={`Tutte · ${lista.length}`}
-              variant={sceltaCatena === '' ? 'primary' : 'secondary'}
-              onPress={() => update($, vista, () => ({ progetto: scelto, catena: '', pagina: 0 }))}
-            />
-            {nomiCatene.slice(0, CATENE_TASTI).map(c => (
-              <Button
-                key={'c-' + c}
-                label={`${c} · ${conti.get(c)}`}
-                variant={c === sceltaCatena ? 'primary' : 'secondary'}
-                onPress={() => update($, vista, () => ({ progetto: scelto, catena: c, pagina: 0 }))}
-              />
-            ))}
-            {nomiCatene.length > CATENE_TASTI && (
-              <Select
-                key="c-altre"
-                label="Altre catene"
-                value={nomiCatene.slice(CATENE_TASTI).includes(sceltaCatena) ? sceltaCatena : ''}
-                options={[
-                  { value: '', label: `scegli (${nomiCatene.length - CATENE_TASTI})` },
-                  ...[...nomiCatene.slice(CATENE_TASTI)].sort((a, b) => a.localeCompare(b)).map(c => ({ value: c, label: `${c} · ${conti.get(c)}` })),
-                ]}
-                onSelect={c => void update($, vista, () => ({ progetto: scelto, catena: c, pagina: 0 }))}
-              />
-            )}
-          </Box>
-        )}
-        <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
-          <Input
-            key="cerca"
-            placeholder="🔍 Cerca nei titoli…"
-            value={parola}
-            submitLabel="cerca"
-            onInput={t => void update($, cerca, () => t)}
-            onSubmit={t => void update($, cerca, () => t)}
+          <Button
+            key="aggiorna"
+            label="⟳ Aggiorna"
+            plain
+            onPress={() => { $.clock.after(0, () => { void carica($, true); void controllaVersione($) }) }}
           />
-          {parola ? <Button key="cerca-via" label="✕ Togli ricerca" plain onPress={() => void update($, cerca, () => '')} /> : null}
-          {quanteChiuse > 0 || mostraChiuse ? (
-            <Button
-              key="chiuse"
-              label={mostraChiuse ? 'Nascondi chiuse' : `Mostra chiuse · ${quanteChiuse}`}
-              plain
-              onPress={() => void update($, conChiuse, x => !x)}
-            />
+        </Box>
+        {/* Sezioni che si chiudono con un clic sul titolo; lo stato resta (atomo «sezioni»). */}
+        <Box key="fare" flexDirection="column" gap={1}>
+          <Button key="sez-fare" label={`${aprile('fare') ? '▾' : '▸'} Da fare per te · ${adessoCose.length}`} plain onPress={() => giraSezione('fare')} />
+          {aprile('fare') && daUnGiorno > 0 ? (
+            <Text color="warning">{`⏰ ${daUnGiorno} ${daUnGiorno === 1 ? 'aspetta' : 'aspettano'} da più di un giorno`}</Text>
+          ) : null}
+          {!aprile('fare') ? null : sk.una && cassetto === '' ? unaAllaVolta() : (
+            <Box key="cose" flexDirection="column" gap={1}>
+              {cassetto === '' && fila.length > 0 ? (
+                <Button
+                  key="una"
+                  label="▶ Una alla volta"
+                  onPress={() => { leggiRif($, fila[0]); return update($, scheda, (x): Scheda => ({ ...x, una: true, salta: [], rimanda: '' })) }}
+                />
+              ) : null}
+              <Box flexDirection="row" flexWrap="wrap" gap={1}>
+                <Button
+                  key="ft-tutte"
+                  label={`Tutte · ${delProgetto.filter(c => c.tipo !== 'controllo').length}`}
+                  variant={f.tipo === '' ? 'primary' : 'secondary'}
+                  onPress={() => update($, filtri, x => ({ ...x, tipo: '' }))}
+                />
+                {TIPI.filter(t => contaTipo(t.tipo) > 0 || f.tipo === t.tipo).map(t => (
+                  <Button
+                    key={'ft-' + t.tipo}
+                    label={`${t.icona} ${t.nome} · ${contaTipo(t.tipo)}`}
+                    variant={f.tipo === t.tipo ? 'primary' : 'secondary'}
+                    onPress={() => update($, filtri, x => ({ ...x, tipo: x.tipo === t.tipo ? '' : t.tipo }))}
+                  />
+                ))}
+              </Box>
+              <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
+                <Select
+                  key="fo"
+                  label="Ordine"
+                  value={f.ordine}
+                  options={[
+                    { value: 'urgenza', label: 'per urgenza' },
+                    { value: 'progetto', label: 'per progetto' },
+                    { value: 'vecchie', label: 'le più vecchie prima' },
+                  ]}
+                  onSelect={o => void update($, filtri, x => ({ ...x, ordine: o }))}
+                />
+              </Box>
+              {cassetto !== '' ? <Text weight="semibold">{cassetto === 'fatte' ? '✓ Fatte' : '⏰ Più tardi'}</Text> : null}
+              {righeCose.length === 0 ? (
+                <Text dimColor>
+                  {cassetto === 'fatte'
+                    ? 'Nessuna cosa segnata fatta.'
+                    : cassetto === 'dopo'
+                      ? 'Niente rimandato.'
+                      : vecchie > 0 && sk.periodo === 'recenti' ? 'Niente negli ultimi 7 giorni.' : 'Niente ti aspetta. 🎉'}
+                </Text>
+              ) : (
+                righeCose.slice(0, sez.lunga ? IN_COSE_TUTTE : IN_COSE).map((r, i) => rigaCose(r, i, righeCose))
+              )}
+              {righeCose.length > IN_COSE ? (
+                <Button
+                  key="cose-tutte"
+                  label={sez.lunga ? 'mostra meno' : `mostra tutte (${righeCose.length})`}
+                  plain
+                  onPress={() => update($, sezioni, x => ({ ...x, lunga: !x.lunga }))}
+                />
+              ) : null}
+              {sez.lunga && righeCose.length > IN_COSE_TUTTE ? <Text dimColor>{`… e altre ${righeCose.length - IN_COSE_TUTTE} chat: usa i filtri`}</Text> : null}
+              {cassetto === '' && (vecchie > 0 || sk.periodo === 'tutte') ? (
+                <Button
+                  key="periodo"
+                  label={sk.periodo === 'tutte' ? '◂ Solo le recenti (7 giorni)' : `⏳ altre ${vecchie} più vecchie di 7 giorni ▸`}
+                  plain
+                  onPress={() => update($, scheda, (x): Scheda => ({ ...x, periodo: x.periodo === 'tutte' ? 'recenti' : 'tutte' }))}
+                />
+              ) : null}
+              {!f.tipo && contaTipo('controllo') > 0 ? (
+                <Button
+                  key="fc"
+                  label={f.controlli ? 'Nascondi controlli' : `🔎 Mostra controlli · ${contaTipo('controllo')}`}
+                  plain
+                  onPress={() => update($, filtri, x => ({ ...x, controlli: !x.controlli }))}
+                />
+              ) : null}
+              {quanteFatte > 0 || quanteDopo > 0 || cassetto !== '' ? (
+                <Box key="cassetti" flexDirection="column">
+                  <Box flexDirection="row" flexWrap="wrap" gap={2}>
+                    {cassetto !== '' ? <Button key="fx" label="← Da fare" plain onPress={() => update($, scheda, (x): Scheda => ({ ...x, cassetto: '' }))} /> : null}
+                    {cassetto !== 'fatte' && quanteFatte > 0 ? (
+                      <Button key="ff" label={`✓ Fatte · ${quanteFatte}`} plain onPress={() => update($, scheda, (x): Scheda => ({ ...x, cassetto: 'fatte', una: false }))} />
+                    ) : null}
+                    {cassetto !== 'dopo' && quanteDopo > 0 ? (
+                      <Button key="fd" label={`⏰ Più tardi · ${quanteDopo}`} plain onPress={() => update($, scheda, (x): Scheda => ({ ...x, cassetto: 'dopo', una: false }))} />
+                    ) : null}
+                  </Box>
+                  {/* Il negozio è per chat (piano, «Fatti verificati»): fino alla memoria comune (pezzo 5) va detto. */}
+                  <Text dimColor size="footnote">Fatte e Più tardi valgono in questa chat.</Text>
+                </Box>
+              ) : null}
+            </Box>
+          )}
+        </Box>
+        <Box key="lavorano" flexDirection="column">
+          <Button
+            key="sez-lavorano"
+            label={`${aprile('lavorano') ? '▾' : '▸'} Lavorano adesso · ${lavoranoQui.length}`}
+            plain
+            onPress={() => giraSezione('lavorano')}
+          />
+          {!aprile('lavorano') ? null : lavoranoQui.length === 0 ? (
+            <Text dimColor>Nessuna chat sta lavorando.</Text>
+          ) : (
+            lavoranoQui.slice(0, IN_QUADRO).map(s => rigaQuadro(s, 'ql-'))
+          )}
+          {aprile('lavorano') && lavoranoQui.length > IN_QUADRO ? <Text dimColor>{`… e altre ${lavoranoQui.length - IN_QUADRO}`}</Text> : null}
+        </Box>
+        {erroriQui.length > 0 ? gruppo('⚠ Errori o bloccate', 'error', erroriQui, 'qe-', '') : null}
+        <Box key="chat" flexDirection="column" gap={1}>
+          <Button key="sez-chat" label={`${aprile('chat') ? '▾' : '▸'} Chat · ${lista.length}`} plain onPress={() => giraSezione('chat')} />
+          {aprile('chat') ? (
+            <Box key="chat-dentro" flexDirection="column" gap={1}>
+            {nomiCatene.length > 1 && (
+              <Box flexDirection="row" flexWrap="wrap" gap={1}>
+                <Button
+                  key="c-tutte"
+                  label={`Tutte · ${lista.length}`}
+                  variant={sceltaCatena === '' ? 'primary' : 'secondary'}
+                  onPress={() => update($, vista, () => ({ progetto: scelto, catena: '', pagina: 0 }))}
+                />
+                {nomiCatene.slice(0, CATENE_TASTI).map(c => (
+                  <Button
+                    key={'c-' + c}
+                    label={`${c} · ${conti.get(c)}`}
+                    variant={c === sceltaCatena ? 'primary' : 'secondary'}
+                    onPress={() => update($, vista, () => ({ progetto: scelto, catena: c, pagina: 0 }))}
+                  />
+                ))}
+                {nomiCatene.length > CATENE_TASTI && (
+                  <Select
+                    key="c-altre"
+                    label="Altre catene"
+                    value={nomiCatene.slice(CATENE_TASTI).includes(sceltaCatena) ? sceltaCatena : ''}
+                    options={[
+                      { value: '', label: `scegli (${nomiCatene.length - CATENE_TASTI})` },
+                      ...[...nomiCatene.slice(CATENE_TASTI)].sort((a, b) => a.localeCompare(b)).map(c => ({ value: c, label: `${c} · ${conti.get(c)}` })),
+                    ]}
+                    onSelect={c => void update($, vista, () => ({ progetto: scelto, catena: c, pagina: 0 }))}
+                  />
+                )}
+              </Box>
+            )}
+            <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
+              <Input
+                key="cerca"
+                placeholder="🔍 Cerca nei titoli…"
+                value={parola}
+                submitLabel="cerca"
+                onInput={t => void update($, cerca, () => t)}
+                onSubmit={t => void update($, cerca, () => t)}
+              />
+              {parola ? <Button key="cerca-via" label="✕ Togli ricerca" plain onPress={() => void update($, cerca, () => '')} /> : null}
+              {quanteChiuse > 0 || mostraChiuse ? (
+                <Button
+                  key="chiuse"
+                  label={mostraChiuse ? 'Nascondi chiuse' : `Mostra chiuse · ${quanteChiuse}`}
+                  plain
+                  onPress={() => void update($, conChiuse, x => !x)}
+                />
+              ) : null}
+            </Box>
+            {fissateOra.length > 0 && (
+              <Box flexDirection="column">
+                <Text weight="semibold">📌 Fissate</Text>
+                {fissateOra.map(s => riga(s, 'p-'))}
+              </Box>
+            )}
+            {lista.length === 0 && <Text dimColor>Nessuna sessione ancora.</Text>}
+            {inCima.length > 0 && (
+              <Box flexDirection="column">
+                <Text weight="semibold">In cima: l'ultima di ogni catena</Text>
+                {inCima.map(s => riga(s, 'u-'))}
+              </Box>
+            )}
+            {mostrate.length > 0 && (
+              <Box flexDirection="column">
+                <Text weight="semibold">
+                  {parola ? `Cerca «${parola}»: ${mostrate.length}` : sceltaCatena ? `${sceltaCatena}, dalla più nuova` : 'Tutte, dalla più nuova'}
+                </Text>
+                {pezzo.flatMap((s, i) => {
+                  const g = periodo(s.creata, adesso)
+                  const titoletto = i === 0 || periodo(pezzo[i - 1]!.creata, adesso) !== g
+                  return titoletto
+                    ? [<Text key={'g-' + s.id} dimColor weight="semibold">{`— ${g} —`}</Text>, riga(s, 't-')]
+                    : [riga(s, 't-')]
+                })}
+              </Box>
+            )}
+            {pagine > 1 && (
+              <Box flexDirection="row" gap={1} alignItems="center">
+                <Button
+                  key="piu-nuove"
+                  label="◀ Più nuove"
+                  plain
+                  onPress={() => update($, vista, () => ({ progetto: scelto, catena: sceltaCatena, pagina: Math.max(0, p - 1) }))}
+                />
+                <Text dimColor>
+                  pagina {p + 1} di {pagine}
+                </Text>
+                <Button
+                  key="piu-vecchie"
+                  label="Più vecchie ▶"
+                  plain
+                  onPress={() => update($, vista, () => ({ progetto: scelto, catena: sceltaCatena, pagina: Math.min(pagine - 1, p + 1) }))}
+                />
+              </Box>
+            )}
+            </Box>
           ) : null}
         </Box>
-        {fissateOra.length > 0 && (
-          <Box flexDirection="column">
-            <Text weight="semibold">📌 Fissate</Text>
-            {fissateOra.map(s => riga(s, 'p-'))}
-          </Box>
-        )}
         <Text dimColor size="footnote">
           {testoStato || 'Carico…'} · {tutte.length} sessioni in tutto
         </Text>
-        {lista.length === 0 && <Text dimColor>Nessuna sessione ancora.</Text>}
-        {inCima.length > 0 && (
-          <Box flexDirection="column">
-            <Text weight="semibold">In cima: l'ultima di ogni catena</Text>
-            {inCima.map(s => riga(s, 'u-'))}
-          </Box>
-        )}
-        {mostrate.length > 0 && (
-          <Box flexDirection="column">
-            <Text weight="semibold">
-              {parola ? `Cerca «${parola}»: ${mostrate.length}` : sceltaCatena ? `${sceltaCatena}, dalla più nuova` : 'Tutte, dalla più nuova'}
-            </Text>
-            {pezzo.flatMap((s, i) => {
-              const g = periodo(s.creata, adesso)
-              const titoletto = i === 0 || periodo(pezzo[i - 1]!.creata, adesso) !== g
-              return titoletto
-                ? [<Text key={'g-' + s.id} dimColor weight="semibold">{`— ${g} —`}</Text>, riga(s, 't-')]
-                : [riga(s, 't-')]
-            })}
-          </Box>
-        )}
-        {pagine > 1 && (
-          <Box flexDirection="row" gap={1} alignItems="center">
-            <Button
-              key="piu-nuove"
-              label="◀ Più nuove"
-              plain
-              onPress={() => update($, vista, () => ({ progetto: scelto, catena: sceltaCatena, pagina: Math.max(0, p - 1) }))}
-            />
-            <Text dimColor>
-              pagina {p + 1} di {pagine}
-            </Text>
-            <Button
-              key="piu-vecchie"
-              label="Più vecchie ▶"
-              plain
-              onPress={() => update($, vista, () => ({ progetto: scelto, catena: sceltaCatena, pagina: Math.min(pagine - 1, p + 1) }))}
-            />
-          </Box>
-        )}
         {/* Serve a vedere se la versione nuova è arrivata senza rincollare lo script (C560). */}
         <Text dimColor size="footnote">
           {`Sessioni v${VERSIONE}${arrivata && arrivata !== VERSIONE ? ` · v${arrivata} scaricata, parte fra poco` : ''}`}

@@ -1,1 +1,1 @@
-{ "name": "sessioni", "version": "0.6.3", "description": "Pannello Sessioni: per ogni progetto le ultime in alto, poi tutte in fila; un clic apre la sessione.", "types": "./types/index.d.ts" }
+{ "name": "sessioni", "version": "0.6.5", "description": "Pannello Sessioni: per ogni progetto le ultime in alto, poi tutte in fila; un clic apre la sessione.", "types": "./types/index.d.ts" }

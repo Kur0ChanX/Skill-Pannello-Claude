@@ -36,7 +36,14 @@ export type Cosa = {
   rif: string
   msg: string
 }
-export type Filtri = { tipo: string; progetto: string; ordine: string; controlli: boolean; fatte: boolean }
+// v0.6.4: «fatte» è passato in `Scheda.cassetto`; v0.6.5: «progetto» è passato in `vista.progetto` (un solo selettore).
+// Un valore vecchio salvato coi campi in più non fa niente.
+export type Filtri = { tipo: string; ordine: string; controlli: boolean }
+// v0.6.4: com'è la sezione «Da fare per te». periodo = ultimi 7 giorni o tutte; cassetto = da fare, fatte o più tardi;
+// una = «▶ Una alla volta» acceso; salta = chat saltate in «Una alla volta»; rimanda = chat con le scelte di «⏰» aperte.
+export type Scheda = { periodo: 'recenti' | 'tutte'; cassetto: '' | 'fatte' | 'dopo'; una: boolean; salta: string[]; rimanda: string }
+// v0.6.5: sezioni della colonna chiuse («fare», «lavorano», «chat»); lunga = «Da fare» mostra tutte le righe, non 6.
+export type Sezioni = { chiuse: string[]; lunga: boolean }
 
 declare module 'claude-code' {
   interface PluginState {
@@ -57,6 +64,10 @@ declare module 'claude-code' {
       fatte: string[]
       aperta: string
       dettagli: Record<string, string>
+      scheda: Scheda
+      // v0.6.4 «⏰ più tardi»: chiave della cosa (id@msg) → scadenza ISO. Copia nel negozio, chiave «dopo».
+      rinvii: Record<string, string>
+      sezioni: Sezioni
     }
   }
 }
