@@ -1,0 +1,14 @@
+{
+  "name": "ynoy",
+  "owner": { "name": "YNOY" },
+  "metadata": {
+    "description": "Strumenti di Mario per tutte le chat di Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "sessioni",
+      "source": "./sessioni",
+      "description": "Colonna «Sessioni»: l'elenco delle chat accanto alla conversazione"
+    }
+  ]
+}
