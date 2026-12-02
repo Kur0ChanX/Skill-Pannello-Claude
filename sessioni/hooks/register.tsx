@@ -164,7 +164,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.5.3'
+export const VERSIONE = '0.5.4'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -401,6 +401,20 @@ function daRiga(r: any): Sessione {
   }
 }
 
+// v0.5.4 (Mario 02/12, Jona Ordini · Principale 150): nei progetti col kit la guardia del progetto (E23) rifiuta
+// `list_sessions` con più di 4 righe («Guardia: list_sessions solo con limit 4 o meno»). Allora la colonna chiede quante
+// ne dice la guardia, pagina dopo pagina, e se lo ricorda fino al ricarico. Zero token: il modello non c'entra.
+let passo = 100
+export function passoDaRifiuto(messaggio: string): number {
+  const m = /limit\D{0,12}(\d{1,2})(?!\d)/i.exec(messaggio)
+  const n = m ? Number(m[1]) : 0
+
+  return n >= 1 && n < passo ? n : 0
+}
+export const azzeraPasso = (): void => {
+  passo = 100
+}
+
 let inCorso = false
 let tutteLette = false // la prima lettura riuscita prende tutte le pagine, le altre solo la prima (riparte a ogni ricarico)
 
@@ -504,19 +518,26 @@ async function carica($: EngineInterface, tutte: boolean): Promise<void> {
     // Il giro veloce (solo la prima pagina) non scrive «Aggiorno…»: resta «Aggiornato …» finché cambia davvero.
     if (complete) await scriviStato($, 'Aggiorno…')
     let dopo: string | undefined
-    const pagine = complete ? PAGINE_TUTTE : 1
-    for (let p = 0; p < pagine; p++) {
-      const j = await chiama($, 'list_sessions', {
-        limit: 100,
-        mine: true,
-        ...(dopo ? { after_id: dopo } : {}),
-      })
+    // Con pagine piccole (guardia del kit): il giro veloce legge 5 pagine e si scrive ogni 25 pagine.
+    const piccole = () => passo < 100
+    const pagine = () => (complete ? Math.ceil((PAGINE_TUTTE * 100) / passo) : piccole() ? 5 : 1)
+    for (let p = 0; p < pagine(); p++) {
+      const args = (limit: number) => ({ limit, mine: true, ...(dopo ? { after_id: dopo } : {}) })
+      let j: any
+      try {
+        j = await chiama($, 'list_sessions', args(passo))
+      } catch (err) {
+        const n = passoDaRifiuto(String((err as Error)?.message ?? err))
+        if (!n) throw err
+        passo = n
+        j = await chiama($, 'list_sessions', args(passo))
+      }
       const righe: any[] = Array.isArray(j?.data) ? j.data : []
       for (const r of righe) if (r?.id) nuove.push(daRiga(r))
       dopo = j?.last_id
-      if (!j?.has_more || !dopo || righe.length === 0 || p === pagine - 1) break
+      if (!j?.has_more || !dopo || righe.length === 0 || p === pagine() - 1) break
       // Altre pagine in arrivo: la prima si mostra subito, poi ogni SCRIVI_OGNI pagine.
-      if (p % SCRIVI_OGNI === 0) {
+      if (p % (piccole() ? 25 : SCRIVI_OGNI) === 0) {
         await scriviLette()
         await scriviStato($, VECCHIE)
       }
