@@ -177,7 +177,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.6.1'
+export const VERSIONE = '0.6.2'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -482,7 +482,8 @@ const URGENZA: Record<Tipo, number> = { permesso: 0, decisiva: 1, domanda: 2, pa
 const ICONA: Record<Tipo, string> = { permesso: '🔐', decisiva: '🛑', domanda: '❓', passo: '👉', controllo: '🔎' }
 const OGNI_COSE_MS = 5 * 60_000 // lettura delle cose da fare: ogni 5 minuti
 const PAGINE_EVENTI = 6 // pagine da 100 eventi lette a ritroso per trovare l'ultimo messaggio della chat
-const GIORNI_COSE = 30 // chat ferme da più di 30 giorni: fuori
+// Mario 02/12 21:2x: «anche le domande vecchie, non solo le nuove, sennò sono perse»: un anno intero (le chiuse no).
+const GIORNI_COSE = 365
 const TETTO_TESTO = 3000
 
 const testa = (r: string) => r.replace(/^[\s#>*_`]+/u, '')
@@ -1081,6 +1082,7 @@ export const register: Register = on => {
     // le domande alla nuova (foto di Mario 30/11 13:47: «Aspettano te: 55» con Gameplay 8 e 9 mentre la 10 lavora).
     // Sessioni fuori dalle catene del kit ed errori: solo se toccate nelle ultime 48 ore (sennò un «⛔» del 22/11 per sempre).
     const nelQuadro = (s: Sessione): 'aspetta' | 'lavora' | 'errore' | null => {
+      if (chiusa(s.titolo)) return null // «✗ DOPPIONE · non usare», «✓ CHIUSA»: mai nel quadro (foto di Mario 02/12 21:1x)
       const ultima = ultimaDi.has(s.id)
       const st = segno(s, ultima)
       if (st?.chiave === 'lavora') return 'lavora'
@@ -1288,14 +1290,14 @@ export const register: Register = on => {
               return (
                 <Box key={'co-' + c.id} flexDirection="column">
                   {titoletto ? <Text weight="semibold">{`${colore(c.progetto)} ${c.progetto}`}</Text> : null}
-                  <Box flexDirection="row" flexWrap="wrap" gap={1}>
-                    <Text weight="semibold">{ICONA[c.tipo]}</Text>
-                    <Text>{c.titolo}</Text>
-                  </Box>
+                  <Text maxLines={aperto === c.id ? undefined : 2}>{`${ICONA[c.tipo]} ${c.titolo}`}</Text>
                   <Box flexDirection="row" flexWrap="wrap" gap={1}>
                     <Text dimColor size="footnote">{`   ${f.ordine === 'progetto' ? '' : colore(c.progetto) + ' ' + c.progetto + ' · '}`}</Text>
                     <Link href={`https://claude.ai/code/${c.sessione}`} label={c.chat} />
                     <Text color={vecchia ? 'warning' : undefined} dimColor={!vecchia} size="footnote">{fa(c.quando, adesso)}</Text>
+                  </Box>
+                  <Box flexDirection="row" gap={2}>
+                    <Text> </Text>
                     <Button key={'cv-' + c.id} label={aperto === c.id ? '▴ chiudi' : '▾ leggi'} plain onPress={() => void apriCosa($, c)} />
                     <Button key={'cf-' + c.id} label={f.fatte ? '↺ rimetti' : '✓ fatto'} plain onPress={() => void segnaFatta($, chiaveFatta(c))} />
                   </Box>
