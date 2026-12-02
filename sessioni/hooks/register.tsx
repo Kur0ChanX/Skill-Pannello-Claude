@@ -177,7 +177,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.6.0'
+export const VERSIONE = '0.6.1'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -670,7 +670,7 @@ async function promemoria($: EngineInterface, adesso: Date): Promise<void> {
     .filter(c => !via.has(chiaveFatta(c)) && c.tipo !== 'controllo' && adesso.getTime() - Date.parse(c.quando) > 86_400_000)
   if (vecchie.length === 0) return
   await $.store.set('promemoria', oggi)
-  void $.ui.toast(`⏰ ${vecchie.length} ${vecchie.length === 1 ? 'cosa ti aspetta' : 'cose ti aspettano'} da più di un giorno: guarda «Da fare per te»`, { key: 'promemoria' })
+  void $.ui.toast(`⏰ ${vecchie.length} ${vecchie.length === 1 ? 'cosa ti aspetta' : 'cose ti aspettano'} da più di un giorno: guarda «Da fare per te»`)
 }
 
 // Clic su ▾: il testo completo. Per una voce di «Aspettano te» (cosa di un'altra chat) si legge QUELLA chat: lì la
@@ -748,7 +748,7 @@ async function unisci($: EngineInterface, righe: readonly Sessione[]): Promise<v
   for (const s of righe) {
     const v = vecchia.get(s.id)
     if (v && /BLOCKED/.test(s.secchio) && !/BLOCKED/.test(v.secchio)) {
-      void $.ui.toast(`✋ Ti aspetta: ${senzaDomande(s.titolo) || 'una chat'}`, { key: 'aspetta-' + s.id })
+      void $.ui.toast(`✋ Ti aspetta: ${senzaDomande(s.titolo) || 'una chat'}`)
     }
   }
   await update($, elenco, vecchie => {
