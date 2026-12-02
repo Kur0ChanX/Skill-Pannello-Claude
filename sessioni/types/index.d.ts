@@ -28,6 +28,9 @@ declare module 'claude-code' {
       scaricata: string
       domanda: Domanda
       automatici: string[]
+      cerca: string
+      conChiuse: boolean
+      fissate: string[]
     }
   }
 }

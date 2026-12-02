@@ -34,6 +34,12 @@ const chiuso = atom({ plugin: 'sessioni', key: 'chiuso' } as const, false)
 // Versione appena scaricata dal pannello stesso ('' = nessuna). Lo stato resta al ricarico: quando parte il codice nuovo
 // è uguale a VERSIONE e la nota in fondo al pannello sparisce da sola.
 const scaricata = atom({ plugin: 'sessioni', key: 'scaricata' } as const, '')
+// v0.5.5 (Mario 02/12: «3000 tasti… mettile tutte»): parola cercata, chiuse mostrate sì/no, chat fissate (📌; restano
+// fra una chat e l'altra nel negozio del plugin, chiave «fissate»).
+const cerca = atom({ plugin: 'sessioni', key: 'cerca' } as const, '')
+const conChiuse = atom({ plugin: 'sessioni', key: 'conChiuse' } as const, false)
+const fissate = atom({ plugin: 'sessioni', key: 'fissate' } as const, [] as string[])
+const CATENE_TASTI = 5 // catene mostrate come tasti; le altre nella tendina
 
 // ── «Questa chat ti chiede» (C560 tappa 2, passo D3; Mario 01/12: «clic alla domanda») ──
 // In testa al pannello la domanda che QUESTA chat ha fatto a Mario e che aspetta ancora, senza risalire la chat.
@@ -164,7 +170,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.5.4'
+export const VERSIONE = '0.5.5'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -297,6 +303,23 @@ function domande(titolo: string): number {
 
 const senzaDomande = (titolo: string) => titolo.replace(DOMANDE, '')
 
+// Chat finite: «✓ CHIUSA …», «✗ DOPPIONE · non usare», «… · si può cancellare».
+export const chiusa = (titolo: string): boolean =>
+  /^\s*[✓✔✗✘]|\bCHIUSA\b|DOPPIONE|non usare|si può cancellare/iu.test(titolo)
+
+// Titoletto del giorno nell'elenco (ora italiana come `quando`).
+export function periodo(iso: string, adesso: Date): string {
+  const t = Date.parse(iso)
+  if (!Number.isFinite(t)) return 'Prima'
+  const g = (d: number) => Math.floor(roma(new Date(d)).getTime() / 86_400_000)
+  const diff = g(adesso.getTime()) - g(t)
+  if (diff <= 0) return 'Oggi'
+  if (diff === 1) return 'Ieri'
+  if (diff < 7) return 'Questa settimana'
+
+  return 'Prima'
+}
+
 // Catena per i tasti: solo coi titoli del kit (icona del progetto), così «Fix 2 bug» non diventa una catena.
 const catenaKit = (titolo: string) => (progettoDaTitolo(titolo) ? catena(titolo) : null)
 
@@ -312,8 +335,10 @@ function coloreDelTitolo(titolo: string): 'giallo' | 'nero' | '' {
   return ''
 }
 
+// v0.5.5 (foto di Mario 02/12 20:50: 80 tasti «giro», «al», «di»…): il «Nome numero» vale solo all'inizio del titolo,
+// dopo le icone; prima si prendeva in qualunque punto («… giro 3, GitHub» → catena «giro»).
 function catena(titolo: string): string | null {
-  const m = titolo.match(/(\p{L}[\p{L}'’]*)\s+\d+/u)
+  const m = titolo.replace(/^[^\p{L}]*/u, '').match(/^(\p{L}[\p{L}'’]*)\s+\d+(?![\d/.,:])/u)
 
   return m?.[1] ?? null
 }
@@ -415,6 +440,12 @@ export const azzeraPasso = (): void => {
   passo = 100
 }
 
+// 📌: aggiunge o toglie una chat dalle fissate; resta anche nelle altre chat (negozio del plugin).
+async function fissa($: EngineInterface, id: string): Promise<void> {
+  await update($, fissate, l => (l.includes(id) ? l.filter(x => x !== id) : [id, ...l].slice(0, 20)))
+  await $.store.set('fissate', await read($, fissate))
+}
+
 let inCorso = false
 let tutteLette = false // la prima lettura riuscita prende tutte le pagine, le altre solo la prima (riparte a ogni ricarico)
 
@@ -448,7 +479,17 @@ function giaUguali(vecchie: readonly Sessione[], righe: readonly Sessione[]): bo
 // Unisce le righe all'elenco (stessa unione e stesso ordine di prima). Se non cambia niente non si scrive: ogni scrittura
 // ridisegna il pannello (a 15 secondi, quasi sempre la prima pagina è uguale a quella di prima).
 async function unisci($: EngineInterface, righe: readonly Sessione[]): Promise<void> {
-  if (giaUguali(await read($, elenco), righe)) return
+  const prima = await read($, elenco)
+  if (giaUguali(prima, righe)) return
+  // v0.5.5 (Mario 02/12: «mi perdo le domande»): una chat che ADESSO si è fermata ad aspettarti → fumetto (solo sul PC,
+  // solo se la conoscevo già: niente valanga di fumetti al primo caricamento).
+  const vecchia = new Map(prima.map(s => [s.id, s] as const))
+  for (const s of righe) {
+    const v = vecchia.get(s.id)
+    if (v && /BLOCKED/.test(s.secchio) && !/BLOCKED/.test(v.secchio)) {
+      void $.ui.toast(`✋ Ti aspetta: ${senzaDomande(s.titolo) || 'una chat'}`, { key: 'aspetta-' + s.id })
+    }
+  }
   await update($, elenco, vecchie => {
     const mappa = new Map(vecchie.map(s => [s.id, s] as const))
     for (const s of righe) mappa.set(s.id, unita(s, mappa.get(s.id)))
@@ -667,6 +708,8 @@ export const register: Register = on => {
       void apri($)
       void carica($, true)
     }
+    const salvate = await $.store.get('fissate')
+    if (Array.isArray(salvate)) await update($, fissate, () => salvate.filter((x): x is string => typeof x === 'string'))
     void aggiornaDomanda($) // chat già avviata (motore ripartito): la domanda rimasta aperta si ritrova da qui
     $.clock.every(VELOCE_MS, () => void (async () => {
       if (await suPc($)) await carica($, false)
@@ -735,7 +778,7 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button, Link } = $.ui.resolve(e)
+    const { Box, Text, Button, Link, Select, Input } = $.ui.resolve(e)
     if (e.surface === 'mobile') {
       return <Text dimColor>Il pannello «Sessioni» si usa dal PC.</Text>
     }
@@ -787,7 +830,14 @@ export const register: Register = on => {
 
     const v = await read($, vista)
     const scelto = gruppi.has(v.progetto) ? v.progetto : (nomi[0] ?? '')
-    const lista = gruppi.get(scelto) ?? []
+    const parola = (await read($, cerca)).trim().toLowerCase()
+    const mostraChiuse = await read($, conChiuse)
+    const fisse = await read($, fissate)
+    // Con una parola cercata: tutte le chat di tutti i progetti che la hanno nel titolo.
+    const base = parola ? tutte.filter(s => s.titolo.toLowerCase().includes(parola)) : (gruppi.get(scelto) ?? [])
+    const quanteChiuse = base.filter(s => chiusa(s.titolo)).length
+    const lista = mostraChiuse ? base : base.filter(s => !chiusa(s.titolo))
+    const fissateOra = fisse.map(id => tutte.find(s => s.id === id)).filter((s): s is Sessione => !!s)
 
     const viste = new Set<string>()
     const ultime: Sessione[] = []
@@ -806,11 +856,11 @@ export const register: Register = on => {
       const c = catenaKit(s.titolo)
       if (c) conti.set(c, (conti.get(c) ?? 0) + 1)
     }
-    const nomiCatene = ultime.map(s => catenaKit(s.titolo)).filter((c): c is string => !!c && conti.has(c))
+    const nomiCatene = parola ? [] : ultime.map(s => catenaKit(s.titolo)).filter((c): c is string => !!c && conti.has(c))
     const stessoProgetto = scelto === v.progetto
     const sceltaCatena = stessoProgetto && conti.has(v.catena) ? v.catena : ''
     const mostrate = sceltaCatena ? lista.filter(s => catenaKit(s.titolo) === sceltaCatena) : lista
-    const inCima = sceltaCatena ? [] : ultime.slice(0, IN_CIMA)
+    const inCima = sceltaCatena || parola ? [] : ultime.slice(0, IN_CIMA)
     const righe = Math.max(8, (e.viewport?.rows ?? 32) - inCima.length - 12)
     const pagine = Math.max(1, Math.ceil(mostrate.length / righe))
     const p = stessoProgetto ? Math.min(v.pagina, pagine - 1) : 0
@@ -831,6 +881,12 @@ export const register: Register = on => {
           <Link href={`https://claude.ai/code/${s.id}`} label={senzaDomande(s.titolo) || '(senza titolo)'} />
           {seg && <Text color={seg.colore}>{seg.testo}</Text>}
           {q > 0 && <Text color="warning">{`❓ ${q} ${q === 1 ? 'domanda' : 'domande'}`}</Text>}
+          <Button
+            key={'f-' + prima + s.id}
+            label={fisse.includes(s.id) ? '✕' : '📌'}
+            plain
+            onPress={() => void fissa($, s.id)}
+          />
         </Box>
       )
     }
@@ -905,7 +961,7 @@ export const register: Register = on => {
               variant={sceltaCatena === '' ? 'primary' : 'secondary'}
               onPress={() => update($, vista, () => ({ progetto: scelto, catena: '', pagina: 0 }))}
             />
-            {nomiCatene.map(c => (
+            {nomiCatene.slice(0, CATENE_TASTI).map(c => (
               <Button
                 key={'c-' + c}
                 label={`${c} · ${conti.get(c)}`}
@@ -913,6 +969,43 @@ export const register: Register = on => {
                 onPress={() => update($, vista, () => ({ progetto: scelto, catena: c, pagina: 0 }))}
               />
             ))}
+            {nomiCatene.length > CATENE_TASTI && (
+              <Select
+                key="c-altre"
+                label="Altre catene"
+                value={nomiCatene.slice(CATENE_TASTI).includes(sceltaCatena) ? sceltaCatena : ''}
+                options={[
+                  { value: '', label: `scegli (${nomiCatene.length - CATENE_TASTI})` },
+                  ...[...nomiCatene.slice(CATENE_TASTI)].sort((a, b) => a.localeCompare(b)).map(c => ({ value: c, label: `${c} · ${conti.get(c)}` })),
+                ]}
+                onSelect={c => void update($, vista, () => ({ progetto: scelto, catena: c, pagina: 0 }))}
+              />
+            )}
+          </Box>
+        )}
+        <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
+          <Input
+            key="cerca"
+            placeholder="🔍 Cerca nei titoli…"
+            value={parola}
+            submitLabel="cerca"
+            onInput={t => void update($, cerca, () => t)}
+            onSubmit={t => void update($, cerca, () => t)}
+          />
+          {parola ? <Button key="cerca-via" label="✕ Togli ricerca" plain onPress={() => void update($, cerca, () => '')} /> : null}
+          {quanteChiuse > 0 || mostraChiuse ? (
+            <Button
+              key="chiuse"
+              label={mostraChiuse ? 'Nascondi chiuse' : `Mostra chiuse · ${quanteChiuse}`}
+              plain
+              onPress={() => void update($, conChiuse, x => !x)}
+            />
+          ) : null}
+        </Box>
+        {fissateOra.length > 0 && (
+          <Box flexDirection="column">
+            <Text weight="semibold">📌 Fissate</Text>
+            {fissateOra.map(s => riga(s, 'p-'))}
           </Box>
         )}
         <Text dimColor size="footnote">
@@ -927,8 +1020,16 @@ export const register: Register = on => {
         )}
         {mostrate.length > 0 && (
           <Box flexDirection="column">
-            <Text weight="semibold">{sceltaCatena ? `${sceltaCatena}, dalla più nuova` : 'Tutte, dalla più nuova'}</Text>
-            {pezzo.map(s => riga(s, 't-'))}
+            <Text weight="semibold">
+              {parola ? `Cerca «${parola}»: ${mostrate.length}` : sceltaCatena ? `${sceltaCatena}, dalla più nuova` : 'Tutte, dalla più nuova'}
+            </Text>
+            {pezzo.flatMap((s, i) => {
+              const g = periodo(s.creata, adesso)
+              const titoletto = i === 0 || periodo(pezzo[i - 1]!.creata, adesso) !== g
+              return titoletto
+                ? [<Text key={'g-' + s.id} dimColor weight="semibold">{`— ${g} —`}</Text>, riga(s, 't-')]
+                : [riga(s, 't-')]
+            })}
           </Box>
         )}
         {pagine > 1 && (
