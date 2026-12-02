@@ -21,7 +21,7 @@ const REPO_PER_GIRO = 25 // sessioni senza icona: progetto letto dal server, poc
 
 // Cambiare il segno quando cambiano i campi di Sessione: scarta l'elenco salvato prima.
 const elenco = atom({ plugin: 'sessioni', key: 'elenco' } as const, [] as Sessione[], {
-  shape: 'sessioni-2',
+  shape: 'sessioni-3', // v0.6.3: campo `padre`
 })
 // Progetto, catena e pagina in un valore solo: un clic = un ridisegno (Mario 30/11: «ci mette un po' quando passo da un tasto all'altro»).
 // catena '' = tutte; le catene sono il «Nome» del titolo (Bacheca, NZXT, Risparmio…; Mario 30/11: «dividerle anche per ramo»).
@@ -42,7 +42,7 @@ const fissate = atom({ plugin: 'sessioni', key: 'fissate' } as const, [] as stri
 const CATENE_TASTI = 5 // catene mostrate come tasti; le altre nella tendina
 // v0.6.0 «Da fare per te» (Mario 02/12 sera: «mi perdo domande, passi a mano, permessi… la chat si ferma, io mi
 // dimentico e nascono problemi»; «1-1, 2-1, 3-1»; «mettimi dei filtri: urgenza, priorità, progetti»).
-const cose = atom({ plugin: 'sessioni', key: 'cose' } as const, {} as Record<string, { agg: string; cose: Cosa[] }>)
+const cose = atom({ plugin: 'sessioni', key: 'cose' } as const, {} as Record<string, { agg: string; letta: string; cose: Cosa[] }>)
 const filtri = atom({ plugin: 'sessioni', key: 'filtri' } as const, { tipo: '', progetto: '', ordine: 'urgenza', controlli: false, fatte: false } as Filtri)
 const fatte = atom({ plugin: 'sessioni', key: 'fatte' } as const, [] as string[])
 const aperta = atom({ plugin: 'sessioni', key: 'aperta' } as const, '')
@@ -177,7 +177,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.6.2'
+export const VERSIONE = '0.6.3'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -432,7 +432,10 @@ function daRiga(r: any): Sessione {
   const richiesta = typeof dopoTurno.needs_action === 'string' ? dopoTurno.needs_action.trim() : ''
   // C560 (Colonna 6, 30/11): anche «cosa chiede» segue la lingua del ragionamento della chat (prova della Colonna 5).
   // In inglese non si nasconde: dice che la chat aspetta Mario. Al suo posto una frase fissa in italiano.
-  const chiede = richiesta && inglese(richiesta) ? 'Ti chiede una cosa: apri la chat.' : richiesta
+  // v0.6.3: un permesso chiesto in inglese («Approve …», «Allow …») resta un permesso: frase fissa che comincia con «Approva».
+  const chiede = richiesta && inglese(richiesta)
+    ? (CHIEDE_PERMESSO.test(richiesta) ? 'Approva il permesso che ti chiede: apri la chat.' : 'Ti chiede una cosa: apri la chat.')
+    : richiesta
   const frasi = [r?.task_summary, dopoTurno.recent_action].map(f => (typeof f === 'string' ? f.trim() : ''))
 
   return {
@@ -445,6 +448,7 @@ function daRiga(r: any): Sessione {
     // Cosa sta facendo (riassunto del server, solo se in italiano) e, se c'è, cosa chiede a Mario dopo l'ultimo turno.
     cosa: frasi.find(f => f && !inglese(f)) ?? '',
     chiede,
+    padre: String(r?.parent_session_id ?? ''),
   }
 }
 
@@ -487,9 +491,14 @@ const GIORNI_COSE = 365
 const TETTO_TESTO = 3000
 
 const testa = (r: string) => r.replace(/^[\s#>*_`]+/u, '')
-const PERMESSO = /permess|approv|consent|autorizz|accett|permission|approve|allow/i
+// v0.6.3 (punto 6): la parola «permesso» in mezzo alla frase non basta più (falsi 🔐: «scegli la modalità che chiede il
+// permesso»). Sonda del 02/12: negli eventi delle chat ferme non c'è una richiesta di permesso riconoscibile (vedi il
+// piano), quindi vale la regola di riserva: 🔐 solo se la chat è ferma e «cosa chiede» COMINCIA con la richiesta.
+const CHIEDE_PERMESSO = /^[\s"'«*_`>#-]*(?:approva|consenti|autorizza|dai\s+(?:il\s+|un\s+)?permess|approve|allow|authori[sz]e|grant|give\s+(?:the\s+|a\s+)?permission)/iu
+const RILEGGI_MS = 30 * 60_000 // v0.6.3 (punto 4): anche senza novità, una chat da fare si rilegge ogni 30 minuti
 
-type Pezzo = { tipo: Tipo; titolo: string; testo: string; rif: string }
+// `msg` e `quando`: il messaggio da cui viene il pezzo, se non è quello del testo letto (domande coi tasti dell'app).
+type Pezzo = { tipo: Tipo; titolo: string; testo: string; rif: string; msg?: string; quando?: string }
 
 // Prima riga utile di un blocco, senza segni di Markdown né «A cosa serve».
 function primaRiga(righe: readonly string[]): string {
@@ -560,34 +569,126 @@ export function estraiCose(testo: string, questaChat = ''): Pezzo[] {
   return fuori
 }
 
-// Testo dell'ultimo messaggio scritto della chat (eventi «assistant», letti a ritroso a pagine da 100).
-export async function ultimoTesto($: EngineInterface, sessione: string): Promise<string> {
+// L'ultimo messaggio della chat letto dal server: testo, uuid e ora dell'evento, domande coi tasti ancora aperte.
+export type Messaggio = { testo: string; msg: string; quando: string; tasti: Pezzo[] }
+const NIENTE: Messaggio = { testo: '', msg: '', quando: '', tasti: [] }
+
+// v0.6.3 (punto 5): le chat senza kit chiedono coi tasti dell'app (strumento `AskUserQuestion`). Una domanda per riga ❓,
+// col testo e le scelte numerate come quelle del kit.
+export function domandeDaTasti(parti: readonly any[], msg = '', quando = ''): Pezzo[] {
+  const fuori: Pezzo[] = []
+  for (const b of parti) {
+    if (b?.type !== 'tool_use' || b?.name !== 'AskUserQuestion') continue
+    const domande: any[] = Array.isArray(b?.input?.questions) ? b.input.questions : []
+    for (const q of domande) {
+      const domanda = typeof q?.question === 'string' ? q.question.trim() : ''
+      if (!domanda) continue
+      const scelte = (Array.isArray(q?.options) ? q.options : [])
+        .map((o: any, i: number) => {
+          const nome = typeof o?.label === 'string' ? o.label.trim() : ''
+          const spiega = typeof o?.description === 'string' && o.description.trim() ? ` — ${o.description.trim()}` : ''
+          return nome ? `${i + 1} · ${nome}${spiega}` : ''
+        })
+        .filter(Boolean)
+      const capo = typeof q?.header === 'string' && q.header.trim() ? `❓ ${q.header.trim()}` : '❓ Domanda coi tasti dell\'app'
+      fuori.push({ tipo: 'domanda', titolo: domanda.replace(/\s+/g, ' ').slice(0, 160), testo: [capo, domanda, ...scelte].join('\n').slice(0, TETTO_TESTO), rif: '', msg, quando })
+    }
+  }
+
+  return fuori
+}
+
+// Eventi «assistant» letti a ritroso a pagine da 100. Il testo è quello dell'ultimo messaggio scritto; le domande coi
+// tasti contano solo se stanno nell'ULTIMO messaggio con contenuto (testo o strumento): dopo, la chat è andata avanti
+// e quindi Mario ha risposto (le risposte sono eventi «user», che qui non si leggono).
+export async function ultimoMessaggio($: EngineInterface, sessione: string): Promise<Messaggio> {
   let prima: string | undefined
+  let tasti: Pezzo[] | null = null
   for (let p = 0; p < PAGINE_EVENTI; p++) {
     const j = await chiama($, 'list_events', { session_id: sessione, kinds: ['assistant'], limit: 100, ...(prima ? { before_id: prima } : {}) })
     const eventi: any[] = Array.isArray(j?.data) ? j.data : []
     for (let i = eventi.length - 1; i >= 0; i--) {
-      const msg = eventi[i]?.assistant?.internal_anthropic_catchall?.message ?? eventi[i]?.assistant?.message
+      const ev = eventi[i]
+      const msg = ev?.assistant?.internal_anthropic_catchall?.message ?? ev?.assistant?.message
       const parti: any[] = Array.isArray(msg?.content) ? msg.content : []
       const testo = parti.map(b => (b?.type === 'text' && typeof b.text === 'string' ? b.text : '')).join('\n').trim()
-      if (testo) return testo
+      const strumenti = parti.some(b => b?.type === 'tool_use')
+      if (!testo && !strumenti) continue // pensieri vuoti e simili
+      const uuid = String(ev?.assistant?.uuid ?? ev?.uuid ?? msg?.id ?? '')
+      const ora = typeof ev?.created_at === 'string' ? ev.created_at : ''
+      if (tasti === null) tasti = domandeDaTasti(parti, uuid, ora)
+      if (testo) return { testo, msg: uuid, quando: ora, tasti }
     }
     prima = j?.first_id
     if (!j?.has_more || !prima) break
   }
 
-  return ''
+  return { ...NIENTE, tasti: tasti ?? [] }
 }
 
-// Le chat da leggere: l'ultima di ogni catena che aspetta Mario (server fermo, ❓, titolo giallo o «cosa chiede»).
+// Solo il testo (per «▾ leggi» di una voce di un'altra chat).
+export const ultimoTesto = async ($: EngineInterface, sessione: string): Promise<string> => (await ultimoMessaggio($, sessione)).testo
+
+// ── v0.6.3 (punto 1): chi è superata ──
+// Una chat è superata (non si legge e le sue cose non si mostrano) se c'è una chat più nuova dello STESSO progetto che
+// (a) è della stessa catena del kit con numero più alto, oppure (b) è sua figlia (`padre`) e non è una prova né chiusa,
+// oppure (c) ha lo stesso nome con «#numero» più alto (kit vecchio: «ATTIVA · #19 · Fornitori · da v0.10»).
+const PROVA = /(?:^|[^\p{L}])(?:prov[ae]|sond[ae])(?!\p{L})|si può cancellare/iu
+
+// Catena del kit con il suo numero. Basta un'icona davanti (anche di un progetto che la colonna non conosce: «👨🏻‍🍳»).
+function anello(titolo: string): { nome: string; n: number } | null {
+  const prefisso = /^[^\p{L}]*/u.exec(titolo)?.[0] ?? ''
+  if (!progettoDaTitolo(titolo) && !/\p{Extended_Pictographic}/u.test(prefisso)) return null
+  const m = titolo.slice(prefisso.length).match(/^(\p{L}[\p{L}'’]*)\s+(\d+)(?![\d/.,:])/u)
+
+  return m ? { nome: m[1]!.toLowerCase(), n: Number(m[2]) } : null
+}
+
+// Kit vecchio: «… #19 · Fornitori · …» → nome «fornitori» (il pezzo dopo il numero; se manca, quello prima).
+function conCancelletto(titolo: string): { nome: string; n: number } | null {
+  const m = /#(\d{1,5})(?!\d)/u.exec(titolo)
+  if (!m) return null
+  const pulisci = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+  const dopo = pulisci(titolo.slice(m.index + m[0].length).split('·').find(x => x.trim()) ?? '')
+  const prima = pulisci(titolo.slice(0, m.index).split('·').filter(x => x.trim()).pop() ?? '')
+  const nome = dopo || prima
+
+  return nome ? { nome, n: Number(m[1]) } : null
+}
+
+export function superate(tutte: readonly Sessione[]): Set<string> {
+  const via = new Set<string>()
+  // (a) e (c): per ogni nome la chat col numero più alto (a parità, la più nuova); tutte le altre sono superate.
+  for (const [chiave, di] of [['k', anello], ['#', conCancelletto]] as const) {
+    const migliore = new Map<string, { s: Sessione; n: number }>()
+    const membri: [string, Sessione][] = []
+    for (const s of tutte) {
+      const a = di(s.titolo)
+      if (!a) continue
+      const k = `${chiave}|${nomeProgetto(s.progetto)}|${a.nome}`
+      membri.push([k, s])
+      const ora = migliore.get(k)
+      if (!ora || a.n > ora.n || (a.n === ora.n && s.creata > ora.s.creata)) migliore.set(k, { s, n: a.n })
+    }
+    for (const [k, s] of membri) if (migliore.get(k)?.s.id !== s.id) via.add(s.id)
+  }
+  // (b): una figlia vera (non prova, non chiusa), più nuova e dello stesso progetto.
+  const perId = new Map(tutte.map(s => [s.id, s] as const))
+  for (const f of tutte) {
+    const p = f.padre ? perId.get(f.padre) : undefined
+    if (!p || PROVA.test(f.titolo) || chiusa(f.titolo) || f.creata <= p.creata) continue
+    if (nomeProgetto(f.progetto) === nomeProgetto(p.progetto)) via.add(p.id)
+  }
+
+  return via
+}
+
+// Le chat da leggere: quelle non superate che aspettano Mario (server fermo, ❓, titolo giallo o «cosa chiede»).
 export function daLeggere(tutte: readonly Sessione[], adesso: Date): Sessione[] {
-  const viste = new Set<string>()
+  const via = superate(tutte)
   const fuori: Sessione[] = []
   for (const s of tutte) {
-    const k = nomeProgetto(s.progetto) + '|' + (catenaKit(s.titolo) ?? s.id)
-    if (viste.has(k)) continue
-    viste.add(k)
-    if (chiusa(s.titolo)) continue
+    if (via.has(s.id) || chiusa(s.titolo)) continue
     if (adesso.getTime() - Date.parse(s.aggiornata || s.creata) > GIORNI_COSE * 86_400_000) continue
     if (/BLOCKED/.test(s.secchio) || domande(s.titolo) > 0 || coloreDelTitolo(s.titolo) === 'giallo' || s.chiede) fuori.push(s)
   }
@@ -600,18 +701,33 @@ const nomeChat = (s: Sessione) => {
   return t.length > 60 ? t.slice(0, 59) + '…' : t
 }
 
-// Le cose di UNA chat: i blocchi del suo ultimo messaggio; se la chat è ferma e non c'è niente, almeno «cosa chiede».
-export function coseDi(s: Sessione, testo: string): Cosa[] {
+// v0.6.3 (punto 7): riga di riserva = le prime 2 righe dell'ultimo messaggio, senza segni di Markdown né righe di stacco.
+function primeRighe(testo: string): string {
+  return testo
+    .split('\n')
+    .map(r => r.replace(/[*_`>#]/g, '').trim())
+    .filter(r => r && !/^[─━—-]{3,}$/u.test(r))
+    .slice(0, 2)
+    .join(' ')
+    .slice(0, 200)
+}
+
+// Le cose di UNA chat: i blocchi del suo ultimo messaggio e le domande coi tasti; se non c'è niente (o, con la chat
+// ferma, solo controlli e voci di altre chat), almeno una riga di riserva: così una chat ferma compare SEMPRE.
+export function coseDi(s: Sessione, m: string | Messaggio): Cosa[] {
+  const mess: Messaggio = typeof m === 'string' ? { ...NIENTE, testo: m } : m
   const questa = /^(\p{L}[\p{L}'’]*\s+\d+)/u.exec(s.titolo.replace(/^[^\p{L}]*/u, ''))?.[1] ?? ''
-  const pezzi = estraiCose(testo, questa)
+  const pezzi = [...mess.tasti, ...estraiCose(mess.testo, questa)]
   const ferma = /BLOCKED/.test(s.secchio)
-  if (ferma && s.chiede && PERMESSO.test(s.chiede) && !pezzi.some(p => p.tipo === 'permesso')) {
+  if (ferma && CHIEDE_PERMESSO.test(s.chiede) && !pezzi.some(p => p.tipo === 'permesso')) {
     pezzi.unshift({ tipo: 'permesso', titolo: s.chiede.slice(0, 160), testo: s.chiede, rif: '' })
   }
-  if (pezzi.length === 0) {
-    // Nessun blocco del kit letto (ancora): almeno una riga dallo stato del server, così niente si perde.
-    const frase = s.chiede || s.cosa || (ferma ? 'La chat è ferma e aspetta te: aprila.' : 'Aspetta una tua risposta: apri la chat.')
-    pezzi.push({ tipo: PERMESSO.test(frase) ? 'permesso' : 'domanda', titolo: frase.slice(0, 160), testo: frase, rif: '' })
+  // Le voci di altre chat (`rif`) non bastano: come doppioni possono sparire (punto 2), e la chat sparirebbe con loro.
+  if (pezzi.length === 0 || (ferma && !pezzi.some(p => p.tipo !== 'controllo' && !p.rif))) {
+    // Nessun blocco del kit: le prime righe del messaggio; senza messaggio letto (ancora), lo stato del server.
+    const righe = primeRighe(mess.testo)
+    const frase = righe || s.chiede || s.cosa || (ferma ? 'La chat è ferma e aspetta te: aprila.' : 'Aspetta una tua risposta: apri la chat.')
+    pezzi.push({ tipo: 'domanda', titolo: frase.slice(0, 200), testo: (mess.testo || frase).slice(0, TETTO_TESTO), rif: '' })
   }
   const visti = new Set<string>()
 
@@ -624,11 +740,49 @@ export function coseDi(s: Sessione, testo: string): Cosa[] {
       tipo: p.tipo,
       titolo: p.titolo,
       testo: p.testo,
-      quando: s.aggiornata || s.creata,
+      // v0.6.3 (punto 3): «da quanto» è l'ora del messaggio, non l'ultima volta che la chat è stata aperta.
+      quando: p.quando || mess.quando || s.aggiornata || s.creata,
       rif: p.rif,
+      msg: p.msg ?? mess.msg,
     }))
     .filter(c => (visti.has(c.id) ? false : (visti.add(c.id), true)))
 }
+
+// v0.6.3 (punto 2): la voce di «⚠️ Aspettano te» che indica una chat letta di suo (una chat del suo progetto con quel
+// «Nome numero» nel titolo) si butta: vale il blocco completo di quella chat.
+const haRif = (titolo: string, rif: string) =>
+  new RegExp(`(^|[^\\p{L}])${rif.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\d)`, 'u').test(titolo)
+const senzaSegni = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+
+// Doppioni: ogni chat del kit ripete le cose delle altre. Una riga sola per progetto + testo (senza segni, minuscolo).
+// Le cose della chat stessa non si buttano mai (una chat ferma deve comparire): si buttano solo le voci col `rif`.
+export function senzaDoppioni(lista: readonly Cosa[], lette: readonly Sessione[]): Cosa[] {
+  const proprie = lista.filter(c => !c.rif)
+  const visti = new Set(proprie.map(c => `${c.progetto}|${senzaSegni(c.titolo)}`))
+  const fuori = [...proprie]
+  for (const c of lista) {
+    if (!c.rif) continue
+    if (lette.some(s => s.id !== c.sessione && nomeProgetto(s.progetto) === c.progetto && haRif(s.titolo, c.rif))) continue
+    const k = `${c.progetto}|${senzaSegni(c.titolo)}`
+    if (visti.has(k)) continue
+    visti.add(k)
+    fuori.push(c)
+  }
+
+  return fuori
+}
+
+// Le cose da mostrare: solo delle chat da leggere adesso (mai di una superata, anche se letta prima), senza doppioni.
+// Una chat non ancora letta ha subito una riga dallo stato del server (poi arriva il testo vero).
+export function coseDaMostrare(lette: Record<string, { cose: Cosa[] }>, tutte: readonly Sessione[], adesso: Date): Cosa[] {
+  const scelte = daLeggere(tutte, adesso)
+
+  return senzaDoppioni(scelte.flatMap(s => lette[s.id]?.cose ?? coseDi(s, '')), scelte)
+}
+
+// v0.6.3 (punto 4): si rilegge quando cambia quello che il server dice della chat, non quando qualcuno la apre
+// (`updated_at` cambia anche così), più una volta ogni 30 minuti.
+const chiaveLettura = (s: Sessione) => [s.secchio, s.titolo, s.chiede, s.cosa].join('|')
 
 let coseInCorso = false
 // Legge le cose da fare: solo le chat cambiate dall'ultima lettura (chiave = data dell'ultima novità), 5 insieme.
@@ -639,20 +793,22 @@ async function aggiornaCose($: EngineInterface): Promise<void> {
     const adesso = new Date(await $.clock.now())
     const scelte = daLeggere(await read($, elenco), adesso)
     const prima = await read($, cose)
-    const nuovo: Record<string, { agg: string; cose: Cosa[] }> = {}
+    const nuovo: Record<string, { agg: string; letta: string; cose: Cosa[] }> = {}
     const daFare = scelte.filter(s => {
       const v = prima[s.id]
-      if (v && v.agg === s.aggiornata) nuovo[s.id] = v
-      return !(v && v.agg === s.aggiornata)
+      const fresca = !!v && v.agg === chiaveLettura(s) && adesso.getTime() - Date.parse(v.letta) < RILEGGI_MS
+      if (fresca) nuovo[s.id] = v
+      return !fresca
     })
     await aGruppi(daFare, INSIEME, async s => {
       try {
-        nuovo[s.id] = { agg: s.aggiornata, cose: coseDi(s, await ultimoTesto($, s.id)) }
+        nuovo[s.id] = { agg: chiaveLettura(s), letta: adesso.toISOString(), cose: coseDi(s, await ultimoMessaggio($, s.id)) }
       } catch {
-        nuovo[s.id] = prima[s.id] ?? { agg: '', cose: coseDi(s, '') }
+        nuovo[s.id] = prima[s.id] ?? { agg: '', letta: '', cose: coseDi(s, '') }
       }
     })
-    const uguali = Object.keys(nuovo).length === Object.keys(prima).length && Object.keys(nuovo).every(k => prima[k]?.agg === nuovo[k]?.agg)
+    const uguali = Object.keys(nuovo).length === Object.keys(prima).length &&
+      Object.keys(nuovo).every(k => prima[k]?.agg === nuovo[k]?.agg && prima[k]?.letta === nuovo[k]?.letta)
     if (!uguali) await update($, cose, () => nuovo)
     await promemoria($, adesso)
   } finally {
@@ -666,8 +822,7 @@ async function promemoria($: EngineInterface, adesso: Date): Promise<void> {
   const oggi = `${r.getUTCFullYear()}-${due(r.getUTCMonth() + 1)}-${due(r.getUTCDate())}`
   if ((await $.store.get('promemoria')) === oggi) return
   const via = new Set(await read($, fatte))
-  const vecchie = Object.values(await read($, cose))
-    .flatMap(v => v.cose)
+  const vecchie = coseDaMostrare(await read($, cose), await read($, elenco), adesso)
     .filter(c => !via.has(chiaveFatta(c)) && c.tipo !== 'controllo' && adesso.getTime() - Date.parse(c.quando) > 86_400_000)
   if (vecchie.length === 0) return
   await $.store.set('promemoria', oggi)
@@ -681,7 +836,7 @@ async function apriCosa($: EngineInterface, c: Cosa): Promise<void> {
   await update($, aperta, () => (ora === c.id ? '' : c.id))
   if (ora === c.id || !c.rif || (await read($, dettagli))[c.id]) return
   const tutte = await read($, elenco)
-  const fonte = tutte.find(s => nomeProgetto(s.progetto) === c.progetto && new RegExp(`(^|[^\\p{L}])${c.rif.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\d)`, 'u').test(s.titolo))
+  const fonte = tutte.find(s => nomeProgetto(s.progetto) === c.progetto && haRif(s.titolo, c.rif))
   let testo = ''
   try {
     if (fonte) {
@@ -698,11 +853,11 @@ async function apriCosa($: EngineInterface, c: Cosa): Promise<void> {
   await update($, dettagli, d => ({ ...d, [c.id]: testo }))
 }
 
-// ✓ Fatto (DOMANDA 2 «1»): la toglie a mano; «↺» la rimette. Resta fra le chat (negozio, chiave «fatte»).
+// ✓ Fatto (DOMANDA 2 «1»): la toglie a mano; «↺» la rimette. Resta nel negozio di questa chat (chiave «fatte»).
 // Mario 02/12: «deve essere effettivamente fatto». Il segno vale solo per QUEL messaggio della chat (chiave = cosa +
-// ora dell'ultima novità): quando la chat scrive di nuovo, se la cosa c'è ancora torna fra le da fare; se Mario l'ha
-// fatta davvero, la chat non la chiede più e sparisce da sola.
-export const chiaveFatta = (c: Cosa) => `${c.id}@${c.quando}`
+// uuid del messaggio, v0.6.3): quando la chat scrive un messaggio nuovo, se la cosa c'è ancora torna fra le da fare; se
+// Mario l'ha fatta davvero, la chat non la chiede più e sparisce da sola. Aprire la chat (cambia solo `updated_at`) no.
+export const chiaveFatta = (c: Cosa) => `${c.id}@${c.msg ?? ''}`
 async function segnaFatta($: EngineInterface, id: string): Promise<void> {
   await update($, fatte, l => (l.includes(id) ? l.filter(x => x !== id) : [id, ...l].slice(0, 500)))
   await $.store.set('fatte', await read($, fatte))
@@ -721,7 +876,7 @@ const INSIEME = 5 // letture dei progetti dal server fatte insieme
 const INSIEME_NEGOZIO = 25 // letture del negozio fatte insieme
 const VECCHIE = 'Carico le più vecchie…'
 
-const CAMPI = ['id', 'titolo', 'creata', 'aggiornata', 'secchio', 'progetto', 'cosa', 'chiede'] as const
+const CAMPI = ['id', 'titolo', 'creata', 'aggiornata', 'secchio', 'progetto', 'cosa', 'chiede', 'padre'] as const
 
 // La riga come la scrive l'unione: il progetto già saputo resta se quella appena letta non lo dice.
 const unita = (s: Sessione, prima: Sessione | undefined): Sessione => ({ ...s, progetto: s.progetto || prima?.progetto || '' })
@@ -1140,12 +1295,8 @@ export const register: Register = on => {
     const via = new Set(await read($, fatte))
     const aperto = await read($, aperta)
     const det = await read($, dettagli)
-    // Chat che aspettano ma non ancora lette: subito una riga dallo stato del server (poi arriva il testo vero).
-    const lette = await read($, cose)
-    const tutteCose = [
-      ...Object.values(lette).flatMap(x => x.cose),
-      ...daLeggere(tutte, adesso).filter(s => !lette[s.id]).flatMap(s => coseDi(s, '')),
-    ]
+    // Solo le chat da leggere adesso (mai una superata), senza doppioni; le non ancora lette con una riga dal server.
+    const tutteCose = coseDaMostrare(await read($, cose), tutte, adesso)
     const daFare = tutteCose.filter(c => (f.fatte ? via.has(chiaveFatta(c)) : !via.has(chiaveFatta(c))))
     const delProgetto = daFare.filter(c => !f.progetto || c.progetto === f.progetto)
     const contaTipo = (t: Tipo) => delProgetto.filter(c => c.tipo === t).length

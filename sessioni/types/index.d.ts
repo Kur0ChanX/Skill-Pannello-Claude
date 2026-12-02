@@ -7,6 +7,8 @@ export type Sessione = {
   progetto: string
   cosa: string
   chiede: string
+  // v0.6.3: la chat che l'ha aperta (`parent_session_id` del server; '' = nessuna). Serve a capire chi è superata.
+  padre: string
 }
 
 // La domanda che QUESTA chat ha fatto a Mario e che aspetta ancora (C560 tappa 2, passo D3). `id` = uuid della riga
@@ -19,6 +21,8 @@ export type Domanda = {
 }
 
 // v0.6.0 «Da fare per te»: una cosa che aspetta Mario, letta dall'ultimo messaggio di una chat (zero token).
+// v0.6.3: `msg` = uuid dell'evento (messaggio) da cui viene ('' = solo dallo stato del server); `quando` = ora di
+// quel messaggio. «✓ fatto» vale per cosa + messaggio, così aprire la chat non la fa tornare.
 export type Tipo = 'permesso' | 'decisiva' | 'domanda' | 'passo' | 'controllo'
 export type Cosa = {
   id: string
@@ -30,6 +34,7 @@ export type Cosa = {
   testo: string
   quando: string
   rif: string
+  msg: string
 }
 export type Filtri = { tipo: string; progetto: string; ordine: string; controlli: boolean; fatte: boolean }
 
@@ -46,7 +51,8 @@ declare module 'claude-code' {
       cerca: string
       conChiuse: boolean
       fissate: string[]
-      cose: Record<string, { agg: string; cose: Cosa[] }>
+      // agg = chiave della lettura (secchio|titolo|chiede|cosa); letta = ora dell'ultima lettura (ISO)
+      cose: Record<string, { agg: string; letta: string; cose: Cosa[] }>
       filtri: Filtri
       fatte: string[]
       aperta: string
