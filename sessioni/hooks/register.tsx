@@ -5,7 +5,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Domanda, Sessione } from '../types'
+import type { Cosa, Domanda, Filtri, Sessione, Tipo } from '../types'
 
 const PANE = 'sessioni'
 const TITOLO = 'Sessioni'
@@ -40,6 +40,13 @@ const cerca = atom({ plugin: 'sessioni', key: 'cerca' } as const, '')
 const conChiuse = atom({ plugin: 'sessioni', key: 'conChiuse' } as const, false)
 const fissate = atom({ plugin: 'sessioni', key: 'fissate' } as const, [] as string[])
 const CATENE_TASTI = 5 // catene mostrate come tasti; le altre nella tendina
+// v0.6.0 «Da fare per te» (Mario 02/12 sera: «mi perdo domande, passi a mano, permessi… la chat si ferma, io mi
+// dimentico e nascono problemi»; «1-1, 2-1, 3-1»; «mettimi dei filtri: urgenza, priorità, progetti»).
+const cose = atom({ plugin: 'sessioni', key: 'cose' } as const, {} as Record<string, { agg: string; cose: Cosa[] }>)
+const filtri = atom({ plugin: 'sessioni', key: 'filtri' } as const, { tipo: '', progetto: '', ordine: 'urgenza', controlli: false, fatte: false } as Filtri)
+const fatte = atom({ plugin: 'sessioni', key: 'fatte' } as const, [] as string[])
+const aperta = atom({ plugin: 'sessioni', key: 'aperta' } as const, '')
+const dettagli = atom({ plugin: 'sessioni', key: 'dettagli' } as const, {} as Record<string, string>)
 
 // ── «Questa chat ti chiede» (C560 tappa 2, passo D3; Mario 01/12: «clic alla domanda») ──
 // In testa al pannello la domanda che QUESTA chat ha fatto a Mario e che aspetta ancora, senza risalire la chat.
@@ -170,7 +177,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.5.5'
+export const VERSIONE = '0.6.0'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -275,6 +282,21 @@ const ORDINE = ['RVC', 'pronti-in-tavola', 'DisneylandParis-Guida']
 const ALTRE = 'Altre'
 
 const norma = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+// Colore di ogni progetto sul suo tasto (Mario 02/12 sera: RVC verde, Pronti in Tavola beige, Disneyland blu, Jona
+// Ordini marroncino; «e così via»). I tasti dell'app non hanno colori propri: un quadratino colorato davanti al nome.
+// Il beige non esiste fra i quadratini: il più vicino è il giallo.
+const COLORI: Record<string, string> = { rvc: '🟩', prontiintavola: '🟨', disneylandparisguida: '🟦', jonaordini: '🟫' }
+const ALTRI_COLORI = ['🟪', '🟧', '🟥', '⬜']
+export function colore(progetto: string): string {
+  const n = norma(progetto)
+  if (COLORI[n]) return COLORI[n]!
+  if (progetto === ALTRE || !n) return '⬛'
+  let h = 0
+  for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0
+
+  return ALTRI_COLORI[h % ALTRI_COLORI.length]!
+}
 
 function nomeProgetto(p: string): string {
   if (!p) return ALTRE
@@ -446,6 +468,245 @@ async function fissa($: EngineInterface, id: string): Promise<void> {
   await $.store.set('fissate', await read($, fissate))
 }
 
+
+// ── «Da fare per te» (v0.6.0) ──
+// Ordine di urgenza deciso con Mario (02/12, DOMANDA 1 «1»): prima quello che FERMA la chat.
+export const TIPI: readonly { tipo: Tipo; icona: string; nome: string }[] = [
+  { tipo: 'permesso', icona: '🔐', nome: 'Permessi' },
+  { tipo: 'decisiva', icona: '🛑', nome: 'Decisive' },
+  { tipo: 'domanda', icona: '❓', nome: 'Domande' },
+  { tipo: 'passo', icona: '👉', nome: 'Passi a mano' },
+  { tipo: 'controllo', icona: '🔎', nome: 'Controlli' },
+]
+const URGENZA: Record<Tipo, number> = { permesso: 0, decisiva: 1, domanda: 2, passo: 3, controllo: 4 }
+const ICONA: Record<Tipo, string> = { permesso: '🔐', decisiva: '🛑', domanda: '❓', passo: '👉', controllo: '🔎' }
+const OGNI_COSE_MS = 5 * 60_000 // lettura delle cose da fare: ogni 5 minuti
+const PAGINE_EVENTI = 6 // pagine da 100 eventi lette a ritroso per trovare l'ultimo messaggio della chat
+const GIORNI_COSE = 30 // chat ferme da più di 30 giorni: fuori
+const TETTO_TESTO = 3000
+
+const testa = (r: string) => r.replace(/^[\s#>*_`]+/u, '')
+const PERMESSO = /permess|approv|consent|autorizz|accett|permission|approve|allow/i
+
+type Pezzo = { tipo: Tipo; titolo: string; testo: string; rif: string }
+
+// Prima riga utile di un blocco, senza segni di Markdown né «A cosa serve».
+function primaRiga(righe: readonly string[]): string {
+  for (const r of righe) {
+    const t = r.replace(/[*_`>#]/g, '').replace(/^\s*(?:\d+[.)]|[-•·])\s*/u, '').trim()
+    if (t && !/^A cosa serve/i.test(t)) return t.slice(0, 160)
+  }
+
+  return ''
+}
+
+// Le cose che aspettano Mario nel testo di UN messaggio, coi blocchi fissi del kit: «DOMANDA N» (🛑 = decisiva),
+// «👉 DA FARE TU», «🔎 DA PROVARE», «⚠️ Aspettano te» (cose di altre chat della catena, una per riga: `rif`).
+export function estraiCose(testo: string, questaChat = ''): Pezzo[] {
+  const fuori: Pezzo[] = []
+  let ora: { tipo: Tipo | 'elenco'; testa: string; righe: string[] } | null = null
+  const chiudi = () => {
+    if (!ora) return
+    if (ora.tipo !== 'elenco') {
+      const corpo = ora.righe.join('\n').trim()
+      const titolo = ora.tipo === 'decisiva' || ora.tipo === 'domanda'
+        ? primaRiga([ora.testa.replace(/^.*?DOMANDA\s+\d{1,2}(?:[\s*_`:\u2013\u2014-]|\u{1F6D1}|\uFE0F)*/u, ''), ...ora.righe])
+        : primaRiga(ora.righe)
+      if (titolo) fuori.push({ tipo: ora.tipo, titolo, testo: [ora.testa, corpo].join('\n').trim().slice(0, TETTO_TESTO), rif: '' })
+    }
+    ora = null
+  }
+  for (const riga of testo.split('\n')) {
+    const t = testa(riga)
+    const domanda = UNA_DOMANDA.exec(riga)
+    if (domanda) {
+      chiudi()
+      ora = { tipo: /🛑/u.test(riga) ? 'decisiva' : 'domanda', testa: riga.trim(), righe: [] }
+      continue
+    }
+    if (/^👉\s*DA FARE/u.test(t)) {
+      chiudi()
+      ora = { tipo: 'passo', testa: riga.trim(), righe: [] }
+      continue
+    }
+    if (/^🔎\s*DA PROVARE/u.test(t)) {
+      chiudi()
+      ora = { tipo: 'controllo', testa: riga.trim(), righe: [] }
+      continue
+    }
+    if (/^⚠️?\s*Aspettano/u.test(t)) {
+      chiudi()
+      ora = { tipo: 'elenco', testa: '', righe: [] }
+      continue
+    }
+    if (FINE_BLOCCO.test(riga) || /^(?:✅|💡|📌\s*Di cosa)/u.test(t) && ora?.tipo === 'elenco') {
+      chiudi()
+      continue
+    }
+    if (ora?.tipo === 'elenco') {
+      const m = /^\s*(?:[-•·*]|\d+[.)])\s+(.+)$/u.exec(riga)
+      if (!m) continue
+      const voce = m[1]!.replace(/[*_`]/g, '').trim()
+      const rif = /^(?:[^\p{L}]*)(\p{L}[\p{L}'’]*\s+\d+)/u.exec(voce)?.[1] ?? ''
+      if (rif && questaChat && rif === questaChat) continue // la chat stessa: le sue cose sono già nei suoi blocchi
+      fuori.push({ tipo: /🛑/u.test(voce) ? 'decisiva' : 'domanda', titolo: voce.slice(0, 160), testo: voce, rif })
+      continue
+    }
+    if (ora) ora.righe.push(riga)
+  }
+  chiudi()
+
+  return fuori
+}
+
+// Testo dell'ultimo messaggio scritto della chat (eventi «assistant», letti a ritroso a pagine da 100).
+export async function ultimoTesto($: EngineInterface, sessione: string): Promise<string> {
+  let prima: string | undefined
+  for (let p = 0; p < PAGINE_EVENTI; p++) {
+    const j = await chiama($, 'list_events', { session_id: sessione, kinds: ['assistant'], limit: 100, ...(prima ? { before_id: prima } : {}) })
+    const eventi: any[] = Array.isArray(j?.data) ? j.data : []
+    for (let i = eventi.length - 1; i >= 0; i--) {
+      const msg = eventi[i]?.assistant?.internal_anthropic_catchall?.message ?? eventi[i]?.assistant?.message
+      const parti: any[] = Array.isArray(msg?.content) ? msg.content : []
+      const testo = parti.map(b => (b?.type === 'text' && typeof b.text === 'string' ? b.text : '')).join('\n').trim()
+      if (testo) return testo
+    }
+    prima = j?.first_id
+    if (!j?.has_more || !prima) break
+  }
+
+  return ''
+}
+
+// Le chat da leggere: l'ultima di ogni catena che aspetta Mario (server fermo, ❓, titolo giallo o «cosa chiede»).
+export function daLeggere(tutte: readonly Sessione[], adesso: Date): Sessione[] {
+  const viste = new Set<string>()
+  const fuori: Sessione[] = []
+  for (const s of tutte) {
+    const k = nomeProgetto(s.progetto) + '|' + (catenaKit(s.titolo) ?? s.id)
+    if (viste.has(k)) continue
+    viste.add(k)
+    if (chiusa(s.titolo)) continue
+    if (adesso.getTime() - Date.parse(s.aggiornata || s.creata) > GIORNI_COSE * 86_400_000) continue
+    if (/BLOCKED/.test(s.secchio) || domande(s.titolo) > 0 || coloreDelTitolo(s.titolo) === 'giallo' || s.chiede) fuori.push(s)
+  }
+
+  return fuori
+}
+
+const nomeChat = (s: Sessione) => {
+  const t = senzaDomande(s.titolo).replace(/^[^\p{L}✓✗]*/u, '')
+  return t.length > 60 ? t.slice(0, 59) + '…' : t
+}
+
+// Le cose di UNA chat: i blocchi del suo ultimo messaggio; se la chat è ferma e non c'è niente, almeno «cosa chiede».
+export function coseDi(s: Sessione, testo: string): Cosa[] {
+  const questa = /^(\p{L}[\p{L}'’]*\s+\d+)/u.exec(s.titolo.replace(/^[^\p{L}]*/u, ''))?.[1] ?? ''
+  const pezzi = estraiCose(testo, questa)
+  const ferma = /BLOCKED/.test(s.secchio)
+  if (ferma && s.chiede && PERMESSO.test(s.chiede) && !pezzi.some(p => p.tipo === 'permesso')) {
+    pezzi.unshift({ tipo: 'permesso', titolo: s.chiede.slice(0, 160), testo: s.chiede, rif: '' })
+  }
+  if (pezzi.length === 0) {
+    // Nessun blocco del kit letto (ancora): almeno una riga dallo stato del server, così niente si perde.
+    const frase = s.chiede || s.cosa || (ferma ? 'La chat è ferma e aspetta te: aprila.' : 'Aspetta una tua risposta: apri la chat.')
+    pezzi.push({ tipo: PERMESSO.test(frase) ? 'permesso' : 'domanda', titolo: frase.slice(0, 160), testo: frase, rif: '' })
+  }
+  const visti = new Set<string>()
+
+  return pezzi
+    .map(p => ({
+      id: `${s.id}|${p.tipo}|${p.titolo.slice(0, 60)}`,
+      sessione: s.id,
+      progetto: nomeProgetto(s.progetto),
+      chat: nomeChat(s),
+      tipo: p.tipo,
+      titolo: p.titolo,
+      testo: p.testo,
+      quando: s.aggiornata || s.creata,
+      rif: p.rif,
+    }))
+    .filter(c => (visti.has(c.id) ? false : (visti.add(c.id), true)))
+}
+
+let coseInCorso = false
+// Legge le cose da fare: solo le chat cambiate dall'ultima lettura (chiave = data dell'ultima novità), 5 insieme.
+async function aggiornaCose($: EngineInterface): Promise<void> {
+  if (coseInCorso) return
+  coseInCorso = true
+  try {
+    const adesso = new Date(await $.clock.now())
+    const scelte = daLeggere(await read($, elenco), adesso)
+    const prima = await read($, cose)
+    const nuovo: Record<string, { agg: string; cose: Cosa[] }> = {}
+    const daFare = scelte.filter(s => {
+      const v = prima[s.id]
+      if (v && v.agg === s.aggiornata) nuovo[s.id] = v
+      return !(v && v.agg === s.aggiornata)
+    })
+    await aGruppi(daFare, INSIEME, async s => {
+      try {
+        nuovo[s.id] = { agg: s.aggiornata, cose: coseDi(s, await ultimoTesto($, s.id)) }
+      } catch {
+        nuovo[s.id] = prima[s.id] ?? { agg: '', cose: coseDi(s, '') }
+      }
+    })
+    const uguali = Object.keys(nuovo).length === Object.keys(prima).length && Object.keys(nuovo).every(k => prima[k]?.agg === nuovo[k]?.agg)
+    if (!uguali) await update($, cose, () => nuovo)
+    await promemoria($, adesso)
+  } finally {
+    coseInCorso = false
+  }
+}
+
+// Promemoria una volta al giorno (DOMANDA 3 «1»): «N cose ti aspettano da più di un giorno», solo sul PC.
+async function promemoria($: EngineInterface, adesso: Date): Promise<void> {
+  const r = roma(adesso)
+  const oggi = `${r.getUTCFullYear()}-${due(r.getUTCMonth() + 1)}-${due(r.getUTCDate())}`
+  if ((await $.store.get('promemoria')) === oggi) return
+  const via = new Set(await read($, fatte))
+  const vecchie = Object.values(await read($, cose))
+    .flatMap(v => v.cose)
+    .filter(c => !via.has(chiaveFatta(c)) && c.tipo !== 'controllo' && adesso.getTime() - Date.parse(c.quando) > 86_400_000)
+  if (vecchie.length === 0) return
+  await $.store.set('promemoria', oggi)
+  void $.ui.toast(`⏰ ${vecchie.length} ${vecchie.length === 1 ? 'cosa ti aspetta' : 'cose ti aspettano'} da più di un giorno: guarda «Da fare per te»`, { key: 'promemoria' })
+}
+
+// Clic su ▾: il testo completo. Per una voce di «Aspettano te» (cosa di un'altra chat) si legge QUELLA chat: lì la
+// domanda è scritta per intero la prima volta (Mario: «poi quando me lo ricorda è riassuntiva»).
+async function apriCosa($: EngineInterface, c: Cosa): Promise<void> {
+  const ora = await read($, aperta)
+  await update($, aperta, () => (ora === c.id ? '' : c.id))
+  if (ora === c.id || !c.rif || (await read($, dettagli))[c.id]) return
+  const tutte = await read($, elenco)
+  const fonte = tutte.find(s => nomeProgetto(s.progetto) === c.progetto && new RegExp(`(^|[^\\p{L}])${c.rif.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\d)`, 'u').test(s.titolo))
+  let testo = ''
+  try {
+    if (fonte) {
+      const tutto = await ultimoTesto($, fonte.id)
+      const pezzi = estraiCose(tutto).filter(p => p.tipo !== 'controllo' && !p.rif)
+      testo = (pezzi.length ? pezzi.map(p => p.testo).join('\n\n') : tutto).slice(0, TETTO_TESTO)
+      testo = `Da «${nomeChat(fonte)}»:\n${testo}`
+    } else {
+      testo = `Non trovo la chat «${c.rif}» nell'elenco: apri la chat qui sotto.`
+    }
+  } catch (err) {
+    testo = `Non riesco a leggerla adesso: ${String((err as Error)?.message ?? err).slice(0, 100)}`
+  }
+  await update($, dettagli, d => ({ ...d, [c.id]: testo }))
+}
+
+// ✓ Fatto (DOMANDA 2 «1»): la toglie a mano; «↺» la rimette. Resta fra le chat (negozio, chiave «fatte»).
+// Mario 02/12: «deve essere effettivamente fatto». Il segno vale solo per QUEL messaggio della chat (chiave = cosa +
+// ora dell'ultima novità): quando la chat scrive di nuovo, se la cosa c'è ancora torna fra le da fare; se Mario l'ha
+// fatta davvero, la chat non la chiede più e sparisce da sola.
+export const chiaveFatta = (c: Cosa) => `${c.id}@${c.quando}`
+async function segnaFatta($: EngineInterface, id: string): Promise<void> {
+  await update($, fatte, l => (l.includes(id) ? l.filter(x => x !== id) : [id, ...l].slice(0, 500)))
+  await $.store.set('fatte', await read($, fatte))
+}
+
 let inCorso = false
 let tutteLette = false // la prima lettura riuscita prende tutte le pagine, le altre solo la prima (riparte a ogni ricarico)
 
@@ -588,6 +849,8 @@ async function carica($: EngineInterface, tutte: boolean): Promise<void> {
     // I progetti dopo la lista: non la fanno mai aspettare.
     await unisci($, await progetti($, nuove))
     if (complete) tutteLette = true
+    // Dopo la lista, mai dentro un clic; rilegge solo le chat cambiate (le altre costano zero chiamate).
+    void aggiornaCose($).catch(() => undefined)
     const adesso = new Date(await $.clock.now())
     await scriviStato($, `Aggiornato ${quando(adesso.toISOString(), adesso)}`)
   } catch (err) {
@@ -657,6 +920,7 @@ function segno(s: Sessione, ultima: boolean): Stato | null {
 }
 
 const IN_QUADRO = 8 // righe per gruppo del quadro
+const IN_COSE = 30 // righe di «Da fare per te»; oltre, i filtri
 
 async function leggiSeGuardato($: EngineInterface): Promise<void> {
   try {
@@ -710,6 +974,11 @@ export const register: Register = on => {
     }
     const salvate = await $.store.get('fissate')
     if (Array.isArray(salvate)) await update($, fissate, () => salvate.filter((x): x is string => typeof x === 'string'))
+    const giaFatte = await $.store.get('fatte')
+    if (Array.isArray(giaFatte)) await update($, fatte, () => giaFatte.filter((x): x is string => typeof x === 'string'))
+    $.clock.every(OGNI_COSE_MS, () => void (async () => {
+      if (await suPc($)) await aggiornaCose($)
+    })().catch(() => undefined))
     void aggiornaDomanda($) // chat già avviata (motore ripartito): la domanda rimasta aperta si ritrova da qui
     $.clock.every(VELOCE_MS, () => void (async () => {
       if (await suPc($)) await carica($, false)
@@ -824,7 +1093,6 @@ export const register: Register = on => {
 
       return null
     }
-    const aspettano = tutte.filter(s => nelQuadro(s) === 'aspetta')
     const lavorano = tutte.filter(s => nelQuadro(s) === 'lavora')
     const errori = tutte.filter(s => nelQuadro(s) === 'errore')
 
@@ -865,6 +1133,31 @@ export const register: Register = on => {
     const pagine = Math.max(1, Math.ceil(mostrate.length / righe))
     const p = stessoProgetto ? Math.min(v.pagina, pagine - 1) : 0
     const pezzo = mostrate.slice(p * righe, (p + 1) * righe)
+    // «Da fare per te»: le cose lette, meno le fatte, coi filtri di Mario (tipo, progetto, ordine).
+    const f = await read($, filtri)
+    const via = new Set(await read($, fatte))
+    const aperto = await read($, aperta)
+    const det = await read($, dettagli)
+    // Chat che aspettano ma non ancora lette: subito una riga dallo stato del server (poi arriva il testo vero).
+    const lette = await read($, cose)
+    const tutteCose = [
+      ...Object.values(lette).flatMap(x => x.cose),
+      ...daLeggere(tutte, adesso).filter(s => !lette[s.id]).flatMap(s => coseDi(s, '')),
+    ]
+    const daFare = tutteCose.filter(c => (f.fatte ? via.has(chiaveFatta(c)) : !via.has(chiaveFatta(c))))
+    const delProgetto = daFare.filter(c => !f.progetto || c.progetto === f.progetto)
+    const contaTipo = (t: Tipo) => delProgetto.filter(c => c.tipo === t).length
+    const scelteCose = delProgetto
+      .filter(c => (f.tipo ? c.tipo === f.tipo : c.tipo !== 'controllo' || f.controlli))
+      .sort((a, b) =>
+        f.ordine === 'progetto'
+          ? a.progetto.localeCompare(b.progetto) || URGENZA[a.tipo] - URGENZA[b.tipo] || a.quando.localeCompare(b.quando)
+          : f.ordine === 'vecchie'
+            ? a.quando.localeCompare(b.quando)
+            : URGENZA[a.tipo] - URGENZA[b.tipo] || a.quando.localeCompare(b.quando),
+      )
+    const progettiCose = [...new Set(daFare.map(c => c.progetto))].sort()
+    const quanteFatte = tutteCose.filter(c => via.has(chiaveFatta(c))).length
     const testoStato = await read($, stato)
     const arrivata = await read($, scaricata)
     const chiesta = await read($, domanda)
@@ -935,7 +1228,97 @@ export const register: Register = on => {
         )}
         <Box flexDirection="column" gap={1}>
           <Text size="heading" weight="bold">Quadro di tutti i progetti</Text>
-          {gruppo('✋ Aspettano te', 'warning', aspettano, 'qa-', 'Nessuna chat ti aspetta.')}
+          <Text color="warning" weight="bold">{`✋ Da fare per te: ${daFare.filter(c => c.tipo !== 'controllo').length}`}</Text>
+          <Box flexDirection="row" flexWrap="wrap" gap={1}>
+            <Button
+              key="ft-tutte"
+              label={`Tutte · ${delProgetto.filter(c => c.tipo !== 'controllo').length}`}
+              variant={f.tipo === '' ? 'primary' : 'secondary'}
+              onPress={() => update($, filtri, x => ({ ...x, tipo: '' }))}
+            />
+            {TIPI.filter(t => contaTipo(t.tipo) > 0 || f.tipo === t.tipo).map(t => (
+              <Button
+                key={'ft-' + t.tipo}
+                label={`${t.icona} ${t.nome} · ${contaTipo(t.tipo)}`}
+                variant={f.tipo === t.tipo ? 'primary' : 'secondary'}
+                onPress={() => update($, filtri, x => ({ ...x, tipo: x.tipo === t.tipo ? '' : t.tipo }))}
+              />
+            ))}
+          </Box>
+          <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
+            {progettiCose.length > 1 || f.progetto ? (
+              <Select
+                key="fp"
+                label="Progetto"
+                value={f.progetto}
+                options={[
+                  { value: '', label: `tutti · ${daFare.length}` },
+                  ...progettiCose.map(n => ({ value: n, label: `${colore(n)} ${n} · ${daFare.filter(c => c.progetto === n).length}` })),
+                ]}
+                onSelect={n => void update($, filtri, x => ({ ...x, progetto: n }))}
+              />
+            ) : null}
+            <Select
+              key="fo"
+              label="Ordine"
+              value={f.ordine}
+              options={[
+                { value: 'urgenza', label: 'per urgenza' },
+                { value: 'progetto', label: 'per progetto' },
+                { value: 'vecchie', label: 'le più vecchie prima' },
+              ]}
+              onSelect={o => void update($, filtri, x => ({ ...x, ordine: o }))}
+            />
+            {quanteFatte > 0 || f.fatte ? (
+              <Button
+                key="ff"
+                label={f.fatte ? '← Da fare' : `✓ Fatte · ${quanteFatte}`}
+                plain
+                onPress={() => update($, filtri, x => ({ ...x, fatte: !x.fatte }))}
+              />
+            ) : null}
+          </Box>
+          {scelteCose.length === 0 ? (
+            <Text dimColor>{f.fatte ? 'Nessuna cosa segnata fatta.' : 'Niente ti aspetta. 🎉'}</Text>
+          ) : (
+            scelteCose.slice(0, IN_COSE).map((c, i) => {
+              const titoletto = f.ordine === 'progetto' && (i === 0 || scelteCose[i - 1]!.progetto !== c.progetto)
+              const vecchia = adesso.getTime() - Date.parse(c.quando) > 86_400_000
+
+              return (
+                <Box key={'co-' + c.id} flexDirection="column">
+                  {titoletto ? <Text weight="semibold">{`${colore(c.progetto)} ${c.progetto}`}</Text> : null}
+                  <Box flexDirection="row" flexWrap="wrap" gap={1}>
+                    <Text weight="semibold">{ICONA[c.tipo]}</Text>
+                    <Text>{c.titolo}</Text>
+                  </Box>
+                  <Box flexDirection="row" flexWrap="wrap" gap={1}>
+                    <Text dimColor size="footnote">{`   ${f.ordine === 'progetto' ? '' : colore(c.progetto) + ' ' + c.progetto + ' · '}`}</Text>
+                    <Link href={`https://claude.ai/code/${c.sessione}`} label={c.chat} />
+                    <Text color={vecchia ? 'warning' : undefined} dimColor={!vecchia} size="footnote">{fa(c.quando, adesso)}</Text>
+                    <Button key={'cv-' + c.id} label={aperto === c.id ? '▴ chiudi' : '▾ leggi'} plain onPress={() => void apriCosa($, c)} />
+                    <Button key={'cf-' + c.id} label={f.fatte ? '↺ rimetti' : '✓ fatto'} plain onPress={() => void segnaFatta($, chiaveFatta(c))} />
+                  </Box>
+                  {aperto === c.id ? (
+                    <Box flexDirection="column">
+                      {(c.rif ? det[c.id] ?? 'Leggo la domanda completa…' : c.testo).split('\n').map((r, k) => (
+                        <Text key={`ct-${c.id}-${k}`} size="footnote">{r || ' '}</Text>
+                      ))}
+                    </Box>
+                  ) : null}
+                </Box>
+              )
+            })
+          )}
+          {scelteCose.length > IN_COSE ? <Text dimColor>{`… e altre ${scelteCose.length - IN_COSE}: usa i filtri`}</Text> : null}
+          {!f.tipo && contaTipo('controllo') > 0 ? (
+            <Button
+              key="fc"
+              label={f.controlli ? 'Nascondi controlli' : `🔎 Mostra controlli · ${contaTipo('controllo')}`}
+              plain
+              onPress={() => update($, filtri, x => ({ ...x, controlli: !x.controlli }))}
+            />
+          ) : null}
           {gruppo('▶ Lavorano adesso', 'success', lavorano, 'ql-', 'Nessuna chat sta lavorando.')}
           {errori.length > 0 ? gruppo('⚠ Errori o bloccate', 'error', errori, 'qe-', '') : null}
         </Box>
@@ -944,7 +1327,7 @@ export const register: Register = on => {
           {nomi.map(n => (
             <Button
               key={'p-' + n}
-              label={`${n} · ${gruppi.get(n)?.length ?? 0}`}
+              label={`${colore(n)} ${n} · ${gruppi.get(n)?.length ?? 0}`}
               variant={n === scelto ? 'primary' : 'secondary'}
               onPress={() => update($, vista, () => ({ progetto: n, catena: '', pagina: 0 }))}
             />

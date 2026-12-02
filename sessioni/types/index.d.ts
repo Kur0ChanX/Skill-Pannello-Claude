@@ -18,6 +18,21 @@ export type Domanda = {
   quante: number
 }
 
+// v0.6.0 «Da fare per te»: una cosa che aspetta Mario, letta dall'ultimo messaggio di una chat (zero token).
+export type Tipo = 'permesso' | 'decisiva' | 'domanda' | 'passo' | 'controllo'
+export type Cosa = {
+  id: string
+  sessione: string
+  progetto: string
+  chat: string
+  tipo: Tipo
+  titolo: string
+  testo: string
+  quando: string
+  rif: string
+}
+export type Filtri = { tipo: string; progetto: string; ordine: string; controlli: boolean; fatte: boolean }
+
 declare module 'claude-code' {
   interface PluginState {
     sessioni: {
@@ -31,6 +46,11 @@ declare module 'claude-code' {
       cerca: string
       conChiuse: boolean
       fissate: string[]
+      cose: Record<string, { agg: string; cose: Cosa[] }>
+      filtri: Filtri
+      fatte: string[]
+      aperta: string
+      dettagli: Record<string, string>
     }
   }
 }
