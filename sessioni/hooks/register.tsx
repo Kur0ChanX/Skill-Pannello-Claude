@@ -190,7 +190,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.8.0'
+export const VERSIONE = '0.8.1'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -542,9 +542,13 @@ const RILEGGI_MS = 30 * 60_000 // v0.6.3 (punto 4): anche senza novità, una cha
 type Pezzo = { tipo: Tipo; titolo: string; testo: string; rif: string; msg?: string; quando?: string }
 
 // Prima riga utile di un blocco, senza segni di Markdown né «A cosa serve».
+// «[📌 Bacheca](https://…)» → «📌 Bacheca»: nel pannello e nella pagina un indirizzo in mezzo al testo è solo rumore.
+export const senzaLink = (t: string): string => t.replace(/\[([^\]]*)\]\((?:https?:\/\/|#)[^)\s]*\)/g, '$1')
+const RIASSUNTO = /^(?:poi\s+altr[ei]\s+\d+|e\s+altr[ei]\s+\d+|(?:🔎\s*)?Da provare:\s*\d+)/iu
+
 function primaRiga(righe: readonly string[]): string {
   for (const r of righe) {
-    const t = r.replace(/[*_`>#]/g, '').replace(/^\s*(?:\d+[.)]|[-•·])\s*/u, '').trim()
+    const t = senzaLink(r).replace(/[*_`>#]/g, '').replace(/^\s*(?:\d+[.)]|[-•·])\s*/u, '').trim()
     if (t && !/^A cosa serve/i.test(t)) return t.slice(0, 160)
   }
 
@@ -597,7 +601,10 @@ export function estraiCose(testo: string, questaChat = ''): Pezzo[] {
     if (ora?.tipo === 'elenco') {
       const m = /^\s*(?:[-•·*]|\d+[.)])\s+(.+)$/u.exec(riga)
       if (!m) continue
-      const voce = m[1]!.replace(/[*_`]/g, '').trim()
+      // v0.8.1 (dati veri del 03/12): i link «[testo](indirizzo)» si leggono come «testo»; le righe di riassunto del
+      // kit («poi altre 29: …», «🔎 Da provare: 10 …») non sono cose da fare.
+      const voce = senzaLink(m[1]!).replace(/[*_`]/g, '').trim()
+      if (RIASSUNTO.test(voce)) continue
       const rif = /^(?:[^\p{L}]*)(\p{L}[\p{L}'’]*\s+\d+)/u.exec(voce)?.[1] ?? ''
       if (rif && questaChat && rif === questaChat) continue // la chat stessa: le sue cose sono già nei suoi blocchi
       fuori.push({ tipo: /🛑/u.test(voce) ? 'decisiva' : 'domanda', titolo: voce.slice(0, 160), testo: voce, rif })
