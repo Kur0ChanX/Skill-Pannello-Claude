@@ -5,7 +5,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Cosa, Domanda, Filtri, Scheda, Sessione, Sezioni, Tipo } from '../types'
+import type { Comune, Cosa, Domanda, Filtri, Foto, Memoria, RigaFoto, Scheda, Sessione, Sezioni, Tipo } from '../types'
 
 const PANE = 'sessioni'
 const TITOLO = 'Sessioni'
@@ -57,6 +57,9 @@ const sezioni = atom({ plugin: 'sessioni', key: 'sezioni' } as const, { chiuse: 
 // v0.6.6 «🕳 Forse perse»: chat vecchia (superata) → le cose del suo ultimo messaggio ([] = niente). Copia nel negozio,
 // una chiave per chat: «persa:<id>».
 const perse = atom({ plugin: 'sessioni', key: 'perse' } as const, {} as Record<string, Cosa[]>)
+// v0.8.0 (pezzo 5): come va la memoria comune (il quaderno della pagina). '' = non ancora saputo, 'ok' = ha risposto,
+// 'spento' = rifiutato o 3 errori di fila: la colonna lavora solo col negozio di questa chat, come prima.
+const comune = atom({ plugin: 'sessioni', key: 'comune' } as const, '' as Comune)
 
 // ── «Questa chat ti chiede» (C560 tappa 2, passo D3; Mario 01/12: «clic alla domanda») ──
 // In testa al pannello la domanda che QUESTA chat ha fatto a Mario e che aspetta ancora, senza risalire la chat.
@@ -187,7 +190,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.7.1'
+export const VERSIONE = '0.8.0'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -377,7 +380,11 @@ function catena(titolo: string): string | null {
 
 // Il server risponde con del testo attorno al JSON: prendo il primo oggetto intero.
 function primoJson(testo: string): any {
-  const i = testo.indexOf('{"ccr"') >= 0 ? testo.indexOf('{"ccr"') : testo.indexOf('{')
+  return jsonDa(testo, testo.indexOf('{"ccr"') >= 0 ? testo.indexOf('{"ccr"') : testo.indexOf('{'))
+}
+
+// v0.8.0: il primo oggetto JSON intero che comincia alla posizione `i` (anche per il testo del quaderno).
+function jsonDa(testo: string, i: number): any {
   if (i < 0) return null
   let livello = 0
   let inStringa = false
@@ -483,12 +490,27 @@ export const azzeraPasso = (): void => {
   tutteLette = false
   salvatoAlle = -Infinity
   salvaInAttesa = false
+  // v0.8.0: memoria comune e fotografia (si riprova a ogni avvio)
+  quadernoSpento = false
+  erroriDiFila = 0
+  fila = Promise.resolve()
+  clicInAttesa = []
+  memoriaInFila = false
+  fotoAlle = -Infinity
+  fotoScritta = ''
+  fotoVersione = null
+  fotoInFila = false
+  leggeroAlle = -Infinity
+  questaCoda = null
 }
 
-// 📌: aggiunge o toglie una chat dalle fissate; resta anche nelle altre chat (negozio del plugin).
+// 📌: aggiunge o toglie una chat dalle fissate, nel negozio di questa chat; v0.8.0: poi, su un timer, nella memoria
+// comune (così vale in tutte le chat). Al massimo 40 (prima 20): come nella memoria comune.
 async function fissa($: EngineInterface, id: string): Promise<void> {
-  await update($, fissate, l => (l.includes(id) ? l.filter(x => x !== id) : [id, ...l].slice(0, 20)))
+  const giaFissata = (await read($, fissate)).includes(id)
+  await update($, fissate, l => (l.includes(id) ? l.filter(x => x !== id) : [id, ...l].slice(0, 40)))
   await $.store.set('fissate', await read($, fissate))
+  mandaMemoria($, [{ k: id, cosa: giaFissata ? 'sfissa' : 'fissa', alle: new Date(await $.clock.now()).toISOString() }])
 }
 
 
@@ -940,6 +962,8 @@ async function aggiornaCose($: EngineInterface): Promise<void> {
       Object.keys(nuovo).every(k => prima[k]?.agg === nuovo[k]?.agg && prima[k]?.letta === nuovo[k]?.letta)
     if (!uguali) await update($, cose, () => nuovo)
     await avvisaNuove($, nuovo, adesso)
+    // v0.8.0: la fotografia per la pagina (solo se cambiata, al massimo ogni 3 minuti; su un'altra fila).
+    await mandaFoto($, nuovo, adesso).catch(() => undefined)
     // v0.6.6: dopo le cose di oggi, in sottofondo, le chat vecchie (poche per giro; mai dentro un clic né un disegno).
     void passataPerse($).catch(() => undefined)
   } finally {
@@ -963,6 +987,8 @@ async function avvisaNuove($: EngineInterface, lette: Record<string, { cose: Cos
   urgentiViste = new Set([...(prima ?? []), ...urgenti.map(chiaveFatta)])
   chatViste = new Set(tutte.map(s => s.id))
   if (!prima) return
+  // v0.8.0: senza l'app del PC (giro leggero per la pagina) niente fumetti: quelle letture non disegnano niente.
+  if (!(await suPc($))) return
   const nuove = urgenti.filter(c => !prima.has(chiaveFatta(c)) && note.has(c.sessione))
   const c = nuove[0]
   if (!c) return
@@ -1049,6 +1075,9 @@ async function rimanda($: EngineInterface, chiavi: readonly string[], scelta: Ri
   })
   await update($, scheda, (x): Scheda => (x.rimanda ? { ...x, rimanda: '' } : x))
   await $.store.set('dopo', await read($, rinvii))
+  // v0.8.0: poi nella memoria comune (su un timer, mai dentro il clic). «↺ rimetti» = tolta (non rinasce dall'unione).
+  const alle = new Date(ora).toISOString()
+  mandaMemoria($, chiavi.map((k): Clic => (fino ? { k, cosa: 'dopo', alle, fino } : { k, cosa: 'tolta', alle })))
 }
 
 // Clic su ▾ della riga: si apre con tutte le cose della chat, testo completo. Per una voce di «Aspettano te» (cosa di
@@ -1096,6 +1125,9 @@ export const chiaveFatta = (c: Cosa) => `${c.id}@${c.msg ?? ''}`
 async function segnaFatte($: EngineInterface, chiavi: readonly string[], rimetti: boolean): Promise<void> {
   await update($, fatte, l => (rimetti ? l.filter(x => !chiavi.includes(x)) : [...chiavi.filter(k => !l.includes(k)), ...l].slice(0, 500)))
   await $.store.set('fatte', await read($, fatte))
+  // v0.8.0: poi nella memoria comune (su un timer, mai dentro il clic).
+  const alle = new Date(await $.clock.now()).toISOString()
+  mandaMemoria($, chiavi.map((k): Clic => ({ k, cosa: rimetti ? 'tolta' : 'fatta', alle })))
 }
 
 let inCorso = false
@@ -1477,6 +1509,417 @@ async function controllaVersione($: EngineInterface): Promise<void> {
   }
 }
 
+// ── v0.8.0 · Memoria comune e fotografia per la pagina (pezzo 5 DECISO del piano; Mario 03/12: «strada capiente») ──
+// Il quaderno è il `db` della pagina «Da fare per Mario» (artefatto privato di Mario). La colonna ci parla con lo
+// strumento `ArtifactData` (`$.tool.call`): niente modello, niente token (sonde del 03/12: nessuna finestra di permesso,
+// ~0,4 s a chiamata). Due documenti: `memoria/stato` (✓ fatte, ⏰ più tardi, 📌, uguali in tutte le chat) e
+// `quadro/adesso` (la fotografia delle cose, che la pagina mostra anche con tutte le chat spente).
+// Regole: mai dentro un disegno; i clic rispondono subito col negozio di questa chat (come prima) e il quaderno viene
+// dopo, su un timer; una chiamata alla volta; se il quaderno non risponde la colonna lavora ESATTAMENTE come prima.
+// Quello che arriva dal quaderno lo scrive anche la pagina (cioè chi la apre): sono DATI, controllati campo per campo.
+export const PAGINA = 'https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy'
+const MEMORIA = { collection: 'memoria', doc_id: 'stato' } as const
+const QUADRO = { collection: 'quadro', doc_id: 'adesso' } as const
+const ERRORI_MAX = 3 // errori di fila prima di spegnere il quaderno (fino al prossimo avvio)
+const TETTO_FATTE = 400
+const TETTO_DOPO = 200
+const TETTO_FISSATE = 40
+const TETTO_TOLTE = 400
+const TOLTE_MS = 7 * GIORNO_MS // un «↺ rimetti» si ricorda 7 giorni
+const TETTO_CHIAVE = 400 // caratteri di una chiave (id + tipo + 60 di titolo + msg: ben sotto)
+const FOTO_COSE = 80
+const FOTO_PERSE = 40
+const FOTO_LAVORANO = 20
+const FOTO_TETTO = 200_000 // caratteri della fotografia (un documento del quaderno sta in 256 KiB)
+const FOTO_MIN_MS = 3 * 60_000 // la fotografia cambiata: al massimo una scrittura ogni 3 minuti
+const FOTO_RINFRESCA_MS = 30 * 60_000 // anche uguale: ogni 30 minuti (per «aggiornato alle…» della pagina)
+const LEGGERO_MS = 15 * 60_000 // senza PC: giro leggero a fine turno al massimo ogni 15 minuti
+const FISSATA = 'fissata:'
+
+// Esito di una chiamata al quaderno. `dati` = il documento letto (oggetto, non ancora controllato).
+export type Esito = {
+  ok: boolean
+  dati: Record<string, unknown> | null
+  versione: number | null
+  assente: boolean
+  rifiutato: boolean
+  conflitto: boolean
+}
+const FALLITO: Esito = { ok: false, dati: null, versione: null, assente: false, rifiutato: false, conflitto: false }
+
+let quadernoSpento = false
+let erroriDiFila = 0
+// Una chiamata al quaderno alla volta: ogni lavoro si mette in fila dietro al precedente.
+let fila: Promise<unknown> = Promise.resolve()
+function inFila<T>(fai: () => Promise<T>): Promise<T> {
+  const p = fila.then(fai, fai)
+  fila = p.catch(() => undefined)
+
+  return p
+}
+
+// Un rifiuto di permesso (in una chat con un'altra modalità di permessi): si smette subito, niente insistenze.
+const RIFIUTO = /permission|not permitted|not allowed|denied|requires approval|permess|rifiutat|non consentit/i
+const oggetto = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+const numero = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null)
+
+// Il documento letto dal testo della risposta: il campo `data` del risultato arriva VUOTO (sonda del 03/12); quello
+// vero sta nel testo, nel primo oggetto JSON dopo la riga che comincia con «=== BEGIN ARTIFACT DB».
+export function docDalTesto(testo: string): { data: Record<string, unknown>; version: number | null } | null {
+  const riga = testo.search(/^=== BEGIN ARTIFACT DB/m)
+  if (riga < 0) return null
+  const capo = testo.indexOf('\n', riga)
+  if (capo < 0) return null
+  const j = jsonDa(testo, testo.indexOf('{', capo))
+  if (!oggetto(j) || !oggetto(j.data)) return null
+
+  return { data: j.data, version: numero(j.version) }
+}
+
+function spegni($: EngineInterface): void {
+  quadernoSpento = true
+  void scriviComune($, 'spento').catch(() => undefined)
+}
+
+async function scriviComune($: EngineInterface, v: Comune): Promise<void> {
+  if ((await read($, comune)) !== v) await update($, comune, () => v)
+}
+
+// La sola porta verso il quaderno. Non lancia mai: risponde con un Esito.
+export async function quaderno(
+  $: EngineInterface,
+  args: { action: 'get' | 'set'; collection: string; doc_id: string; data?: Record<string, unknown>; if_version?: number },
+): Promise<Esito> {
+  if (quadernoSpento) return { ...FALLITO, rifiutato: true }
+  const sbaglio = (): Esito => {
+    if (++erroriDiFila >= ERRORI_MAX) spegni($)
+    return FALLITO
+  }
+  let r: any
+  try {
+    r = await $.tool.call({ tool: 'ArtifactData', url: PAGINA, ...args })
+  } catch {
+    return sbaglio()
+  }
+  if (!oggetto(r)) return sbaglio()
+  if (typeof r.deny === 'string') {
+    spegni($)
+    return { ...FALLITO, rifiutato: true }
+  }
+  const testo = typeof r.text === 'string' ? r.text : ''
+  if (r.isError) {
+    // Scrittura su un documento cambiato nel frattempo: «… it is now at version N …». Non è un guasto.
+    if (/version_mismatch/.test(testo)) {
+      erroriDiFila = 0
+      const n = /now at version\s+(\d{1,12})/i.exec(testo)
+
+      return { ...FALLITO, conflitto: true, versione: n ? Number(n[1]) : null }
+    }
+    if (RIFIUTO.test(testo)) {
+      spegni($)
+      return { ...FALLITO, rifiutato: true }
+    }
+
+    return sbaglio()
+  }
+  const res = oggetto(r.result) ? r.result : {}
+  if (args.action === 'set') {
+    const w = oggetto(res.db_write) ? res.db_write : {}
+    if (w.committed === false) return sbaglio()
+    erroriDiFila = 0
+
+    return { ...FALLITO, ok: true, versione: numero(w.version) }
+  }
+  const lettura = oggetto(res.db_read) ? res.db_read : {}
+  if (lettura.found === false) {
+    erroriDiFila = 0
+    return { ...FALLITO, ok: true, assente: true }
+  }
+  const doc = docDalTesto(testo)
+  const primo: unknown = Array.isArray(lettura.docs) ? lettura.docs[0] : undefined
+  const versione = doc?.version ?? (oggetto(primo) ? numero(primo.version) : null)
+  // Se un giorno `data` arriva pieno nel risultato, va bene lo stesso.
+  const dati = doc?.data ?? (oggetto(primo) && oggetto(primo.data) && Object.keys(primo.data).length > 0 ? primo.data : null)
+  if (!dati || versione === null) return sbaglio()
+  erroriDiFila = 0
+
+  return { ...FALLITO, ok: true, dati, versione }
+}
+
+// ── memoria/stato ──
+const VUOTA: Memoria = { fatte: {}, dopo: {}, tolte: {}, fissate: [], agg: '' }
+const buonaData = (v: unknown): v is string => typeof v === 'string' && v.length <= 40 && Number.isFinite(Date.parse(v))
+const buonaChiave = (k: string) => k.length > 0 && k.length <= TETTO_CHIAVE
+const buonId = (v: unknown): v is string => typeof v === 'string' && /^[\w-]{1,100}$/.test(v)
+
+function mappaDate(v: unknown, tetto: number): Record<string, string> {
+  if (!oggetto(v)) return {}
+  const buone = Object.entries(v).filter((x): x is [string, string] => buonaChiave(x[0]) && buonaData(x[1]))
+
+  // Più voci del tetto (scritte da chissà chi): si tengono le più recenti.
+  return Object.fromEntries(buone.sort((a, b) => Date.parse(b[1]) - Date.parse(a[1])).slice(0, tetto))
+}
+
+// Quello che arriva dal quaderno, ripulito: campi coi tipi giusti, lunghezze tagliate, il resto ignorato.
+export function pulisciMemoria(v: unknown): Memoria {
+  if (!oggetto(v)) return { ...VUOTA }
+  const fissate = Array.isArray(v.fissate) ? [...new Set(v.fissate.filter(buonId))].slice(0, TETTO_FISSATE) : []
+
+  return {
+    fatte: mappaDate(v.fatte, TETTO_FATTE),
+    dopo: mappaDate(v.dopo, TETTO_DOPO),
+    tolte: mappaDate(v.tolte, TETTO_TOLTE),
+    fissate,
+    agg: buonaData(v.agg) ? v.agg : '',
+  }
+}
+
+// Un clic di questa chat non ancora scritto nel quaderno. `fino` = scadenza di «⏰ più tardi».
+export type Clic = { k: string; cosa: 'fatta' | 'dopo' | 'tolta' | 'fissa' | 'sfissa'; alle: string; fino?: string }
+export type Locale = { fatte: readonly string[]; rinvii: Readonly<Record<string, string>>; fissate: readonly string[] }
+
+// UNIONE fra il quaderno e il negozio di questa chat, poi i clic di questa chat non ancora scritti (vincono loro: sono
+// i più nuovi). Per una chiave presente da due parti vince la data più recente. Le fatte del negozio non hanno data:
+// valgono «da sempre», quindi un «↺ rimetti» scritto nel quaderno (`tolte`) le batte e la cosa non rinasce.
+export function unisciMemoria(r: Memoria, l: Locale, clic: readonly Clic[], ora: number): Memoria {
+  const adessoIso = new Date(ora).toISOString()
+  const tolte: Record<string, string> = Object.fromEntries(Object.entries(r.tolte).filter(([, t]) => ora - Date.parse(t) <= TOLTE_MS))
+  const fatte: Record<string, string> = { ...r.fatte }
+  for (const k of l.fatte) if (buonaChiave(k) && !(k in fatte) && !(k in tolte)) fatte[k] = adessoIso
+  const dopo: Record<string, string> = { ...r.dopo }
+  for (const [k, fino] of Object.entries(l.rinvii)) {
+    if (!buonaChiave(k) || !buonaData(fino) || k in tolte) continue
+    if (!dopo[k] || Date.parse(fino) > Date.parse(dopo[k]!)) dopo[k] = fino
+  }
+  let fissate = [...new Set([...l.fissate.filter(buonId), ...r.fissate])].filter(id => !(FISSATA + id in tolte))
+  for (const c of clic) {
+    if (c.cosa === 'fatta') {
+      fatte[c.k] = c.alle
+      delete tolte[c.k]
+    } else if (c.cosa === 'dopo' && c.fino) {
+      dopo[c.k] = c.fino
+      delete tolte[c.k]
+    } else if (c.cosa === 'tolta') {
+      delete fatte[c.k]
+      delete dopo[c.k]
+      tolte[c.k] = c.alle
+    } else if (c.cosa === 'fissa') {
+      fissate = [c.k, ...fissate.filter(x => x !== c.k)]
+      delete tolte[FISSATA + c.k]
+    } else if (c.cosa === 'sfissa') {
+      fissate = fissate.filter(x => x !== c.k)
+      tolte[FISSATA + c.k] = c.alle
+    }
+  }
+  // Una «rimessa» batte la fatta e il rinvio più vecchi; le scadenze passate da più di un giorno si tolgono.
+  for (const [k, t] of Object.entries(fatte)) if (tolte[k] && Date.parse(tolte[k]!) >= Date.parse(t)) delete fatte[k]
+  for (const [k, fino] of Object.entries(dopo)) if (tolte[k] || ora - Date.parse(fino) > GIORNO_MS) delete dopo[k]
+  const piuNuove = (m: Record<string, string>, tetto: number) =>
+    Object.fromEntries(Object.entries(m).sort((a, b) => Date.parse(b[1]) - Date.parse(a[1])).slice(0, tetto))
+
+  return {
+    fatte: piuNuove(fatte, TETTO_FATTE),
+    dopo: piuNuove(dopo, TETTO_DOPO),
+    tolte: piuNuove(tolte, TETTO_TOLTE),
+    fissate: fissate.slice(0, TETTO_FISSATE),
+    agg: adessoIso,
+  }
+}
+
+// Stesso contenuto (senza `agg` e senza badare all'ordine delle chiavi).
+const ordinata = (m: Record<string, string>) => Object.entries(m).sort((a, b) => a[0].localeCompare(b[0]))
+const stessaMemoria = (a: Memoria, b: Memoria) =>
+  JSON.stringify([ordinata(a.fatte), ordinata(a.dopo), ordinata(a.tolte), a.fissate]) ===
+  JSON.stringify([ordinata(b.fatte), ordinata(b.dopo), ordinata(b.tolte), b.fissate])
+
+let clicInAttesa: Clic[] = []
+let memoriaInFila = false // c'è già un giro della memoria in fila che non è partito: prenderà anche i clic nuovi
+
+// Dopo un clic (o all'avvio, o ogni 5 minuti): il giro della memoria parte su un timer, mai dentro il clic.
+function mandaMemoria($: EngineInterface, nuovi: readonly Clic[] = []): void {
+  if (quadernoSpento) return
+  clicInAttesa.push(...nuovi)
+  if (memoriaInFila) return
+  memoriaInFila = true
+  $.clock.after(0, () => void inFila(async () => {
+    memoriaInFila = false
+    await giroMemoria($)
+  }).catch(() => undefined))
+}
+
+async function locale($: EngineInterface): Promise<Locale> {
+  return { fatte: await read($, fatte), rinvii: await read($, rinvii), fissate: await read($, fissate) }
+}
+
+// Il risultato dell'unione nel negozio di questa chat (solo quello che cambia: ogni scrittura ridisegna).
+async function applicaLocale($: EngineInterface, m: Memoria): Promise<void> {
+  const nuoveFatte = Object.entries(m.fatte).sort((a, b) => Date.parse(b[1]) - Date.parse(a[1])).map(x => x[0])
+  const prima = await locale($)
+  if (JSON.stringify([...prima.fatte].sort()) !== JSON.stringify([...nuoveFatte].sort())) {
+    await update($, fatte, () => nuoveFatte)
+    await $.store.set('fatte', nuoveFatte)
+  }
+  if (JSON.stringify(ordinata({ ...prima.rinvii })) !== JSON.stringify(ordinata(m.dopo))) {
+    await update($, rinvii, () => ({ ...m.dopo }))
+    await $.store.set('dopo', { ...m.dopo })
+  }
+  if (JSON.stringify(prima.fissate) !== JSON.stringify(m.fissate)) {
+    await update($, fissate, () => [...m.fissate])
+    await $.store.set('fissate', [...m.fissate])
+  }
+}
+
+// get → unione → set con la versione letta (senza, se il documento non c'è); su version_mismatch si rilegge e si
+// riprova UNA volta. Poi il risultato va nel negozio di questa chat.
+async function giroMemoria($: EngineInterface): Promise<void> {
+  let letto = await quaderno($, { action: 'get', ...MEMORIA })
+  for (let prova = 0; prova < 2 && letto.ok; prova++) {
+    await scriviComune($, 'ok')
+    const remota = letto.assente ? VUOTA : pulisciMemoria(letto.dati)
+    const usati = [...clicInAttesa]
+    const ora = await $.clock.now()
+    const unita = unisciMemoria(remota, await locale($), usati, ora)
+    const vuota = !unita.fissate.length && ![unita.fatte, unita.dopo, unita.tolte].some(m => Object.keys(m).length)
+    const daScrivere = letto.assente ? !vuota : !stessaMemoria(remota, unita)
+    if (daScrivere) {
+      const scritto = await quaderno($, {
+        action: 'set', ...MEMORIA, data: unita, ...(letto.assente || letto.versione === null ? {} : { if_version: letto.versione }),
+      })
+      if (scritto.conflitto && prova === 0) {
+        letto = await quaderno($, { action: 'get', ...MEMORIA })
+        continue
+      }
+      if (!scritto.ok) return
+    }
+    clicInAttesa = clicInAttesa.filter(c => !usati.includes(c))
+    // I clic arrivati mentre si scriveva restano in attesa (li prende il prossimo giro) ma valgono già qui.
+    await applicaLocale($, unisciMemoria(unita, await locale($), clicInAttesa, ora))
+
+    return
+  }
+}
+
+// ── quadro/adesso: la fotografia per la pagina ──
+const tagliaTesto = (t: string, n: number) => (t.length > n ? t.slice(0, n - 1) + '…' : t)
+function rigaFoto(c: Cosa): RigaFoto {
+  return {
+    k: chiaveFatta(c),
+    tipo: c.tipo,
+    icona: ICONA[c.tipo],
+    titolo: tagliaTesto(c.titolo, 200),
+    testo: tagliaTesto(c.testo, 1200),
+    progetto: c.progetto,
+    colore: colore(c.progetto),
+    chat: c.chat,
+    link: `https://claude.ai/code/${c.sessione}`,
+    quando: c.quando,
+  }
+}
+
+// Le cose come le mostra la colonna (stesse di `coseDaMostrare`: senza doppioni né superate), TUTTE, non solo le
+// recenti (la pagina filtra da sé); senza le fatte e le rimandate non scadute. Le più urgenti e più nuove prima.
+export function fotografia(
+  lette: Record<string, { cose: Cosa[] }>,
+  lettePerse: Record<string, Cosa[]>,
+  tutte: readonly Sessione[],
+  via: ReadonlySet<string>,
+  rimandate: Readonly<Record<string, string>>,
+  adesso: Date,
+  da: string,
+): Foto {
+  const oggi = coseDaMostrare(lette, tutte, adesso)
+  const libera = (c: Cosa) => !via.has(chiaveFatta(c)) && !rinviata({ ...rimandate }, c, adesso)
+  const ordine = (a: Cosa, b: Cosa) =>
+    Number(a.tipo === 'controllo') - Number(b.tipo === 'controllo') || URGENZA[a.tipo] - URGENZA[b.tipo] || b.quando.localeCompare(a.quando)
+
+  return {
+    da,
+    cose: oggi.filter(libera).sort(ordine).slice(0, FOTO_COSE).map(rigaFoto),
+    perse: forsePerse(lettePerse, oggi, tutte, adesso).filter(libera).slice(0, FOTO_PERSE).map(rigaFoto),
+    lavorano: tutte
+      .filter(s => s.secchio.endsWith('WORKING') && !chiusa(s.titolo))
+      .slice(0, FOTO_LAVORANO)
+      .map(s => ({ titolo: tagliaTesto(nomeChat(s), 200), link: `https://claude.ai/code/${s.id}`, progetto: nomeProgetto(s.progetto) })),
+  }
+}
+
+// Il nome di QUESTA chat (per «aggiornato da…»): l'id del server è nella variabile della chat cloud, «cse_…» = «session_…».
+// La variabile si legge una volta sola per avvio.
+let questaCoda: string | null = null
+async function nomeQuesta($: EngineInterface, tutte: readonly Sessione[]): Promise<string> {
+  if (questaCoda === null) {
+    const id = String((await $.env.get('CLAUDE_CODE_REMOTE_SESSION_ID').catch(() => undefined)) ?? '')
+    questaCoda = /^[\w-]{1,100}$/.test(id) && id.includes('_') ? id.slice(id.indexOf('_') + 1) : ''
+  }
+  const coda = questaCoda
+  const s = coda ? tutte.find(x => x.id.endsWith('_' + coda)) : undefined
+
+  return s ? nomeChat(s) : 'una chat'
+}
+
+let fotoAlle = -Infinity // ultima prova di scrittura
+let fotoScritta = '' // contenuto dell'ultima scrittura riuscita
+let fotoVersione: number | null = null
+let fotoInFila = false
+
+// Alla fine di `aggiornaCose`: la fotografia si scrive solo se è cambiata (al massimo una volta ogni 3 minuti) e
+// comunque ogni 30 minuti, per rinfrescare «aggiornato alle…».
+async function mandaFoto($: EngineInterface, lette: Record<string, { cose: Cosa[] }>, adesso: Date): Promise<void> {
+  if (quadernoSpento || fotoInFila) return
+  const ora = adesso.getTime()
+  const passato = ora - fotoAlle
+  if (passato < FOTO_MIN_MS) return
+  const tutte = await read($, elenco)
+  const foto = fotografia(lette, await read($, perse), tutte, new Set(await read($, fatte)), await read($, rinvii), adesso, await nomeQuesta($, tutte))
+  // Troppo grande (testi lunghi con tanti accenti): via prima le perse in fondo, poi le cose in fondo.
+  while (JSON.stringify(foto).length > FOTO_TETTO && (foto.perse.length || foto.cose.length)) {
+    if (foto.perse.length) foto.perse.pop()
+    else foto.cose.pop()
+  }
+  const contenuto = JSON.stringify(foto)
+  if (contenuto === fotoScritta && passato < FOTO_RINFRESCA_MS) return
+  fotoAlle = ora
+  fotoInFila = true
+  void inFila(async () => {
+    fotoInFila = false
+    await scriviFoto($, { aggiornato: adesso.toISOString(), ...foto }, contenuto)
+  }).catch(() => undefined)
+}
+
+// set con la versione dell'ultima scrittura; su version_mismatch la versione nuova è scritta nell'errore (se no si
+// rilegge) e si riprova UNA volta. La fotografia è di chi scrive per ultimo: niente unione.
+async function scriviFoto($: EngineInterface, dati: Record<string, unknown>, contenuto: string): Promise<void> {
+  let versione = fotoVersione
+  for (let prova = 0; prova < 2; prova++) {
+    const w = await quaderno($, { action: 'set', ...QUADRO, data: dati, ...(versione === null ? {} : { if_version: versione }) })
+    if (w.ok) {
+      fotoVersione = w.versione
+      fotoScritta = contenuto
+      await scriviComune($, 'ok')
+      return
+    }
+    if (!w.conflitto) return
+    versione = w.versione
+    if (versione === null) {
+      const g = await quaderno($, { action: 'get', ...QUADRO })
+      if (!g.ok) return
+      versione = g.versione
+    }
+  }
+}
+
+// Senza l'app del PC (telefono): a fine turno, al massimo ogni 15 minuti, il giro leggero (prima pagina delle chat +
+// `aggiornaCose`) SOLO per tenere fresca la fotografia della pagina. Mario non voleva letture «per il pannello» sul
+// telefono: queste non disegnano niente, servono alla pagina. Solo se il quaderno ha già risposto (sennò a che serve).
+let leggeroAlle = -Infinity
+async function giroLeggero($: EngineInterface): Promise<void> {
+  if (quadernoSpento || (await read($, comune)) !== 'ok' || (await suPc($))) return
+  const ora = await $.clock.now()
+  if (ora - leggeroAlle < LEGGERO_MS) return
+  leggeroAlle = ora
+  await carica($, false)
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -1497,8 +1940,13 @@ export const register: Register = on => {
       const buone = Object.entries(giaRimandate as Record<string, unknown>).filter((x): x is [string, string] => typeof x[1] === 'string')
       await update($, rinvii, () => Object.fromEntries(buone))
     }
+    // v0.8.0: la memoria comune all'avvio (anche senza PC), poi ogni 5 minuti col PC collegato. Sempre su un timer.
+    mandaMemoria($)
     $.clock.every(OGNI_COSE_MS, () => void (async () => {
-      if (await suPc($)) await aggiornaCose($)
+      if (await suPc($)) {
+        mandaMemoria($)
+        await aggiornaCose($)
+      }
     })().catch(() => undefined))
     void aggiornaDomanda($) // chat già avviata (motore ripartito): la domanda rimasta aperta si ritrova da qui
     $.clock.every(VELOCE_MS, () => void (async () => {
@@ -1538,7 +1986,10 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     void leggiSeGuardato($)
-    if (e.agentId === undefined) void aggiornaDomanda($) // solo la chat, non i suoi aiutanti
+    if (e.agentId === undefined) {
+      void aggiornaDomanda($) // solo la chat, non i suoi aiutanti
+      void giroLeggero($).catch(() => undefined) // v0.8.0: senza PC, solo per la fotografia della pagina
+    }
 
     return next(e)
   })
@@ -1710,6 +2161,7 @@ export const register: Register = on => {
     const testoStato = await read($, stato)
     const arrivata = await read($, scaricata)
     const chiesta = await read($, domanda)
+    const memoria = await read($, comune)
 
     const riga = (s: Sessione, prima: string) => {
       const seg = segno(s, nuove.has(s.id))
@@ -2026,8 +2478,13 @@ export const register: Register = on => {
                       <Button key="fd" label={`⏰ Più tardi · ${quanteDopo}`} plain onPress={() => update($, scheda, (x): Scheda => ({ ...x, cassetto: 'dopo', una: false }))} />
                     ) : null}
                   </Box>
-                  {/* Il negozio è per chat (piano, «Fatti verificati»): fino alla memoria comune (pezzo 5) va detto. */}
-                  <Text dimColor size="footnote">Fatte e Più tardi valgono in questa chat.</Text>
+                  {/* Il negozio è per chat (piano, «Fatti verificati»). v0.8.0: con la memoria comune che risponde la frase
+                      si toglie (valgono in tutte le chat); spenta, resta e dice perché. */}
+                  {memoria === 'ok' ? null : (
+                    <Text dimColor size="footnote">
+                      {memoria === 'spento' ? 'Fatte e Più tardi valgono in questa chat (memoria comune non raggiungibile).' : 'Fatte e Più tardi valgono in questa chat.'}
+                    </Text>
+                  )}
                 </Box>
               ) : null}
             </Box>
@@ -2177,9 +2634,13 @@ export const register: Register = on => {
           {testoStato || 'Carico…'} · {tutte.length} sessioni in tutto
         </Text>
         {/* Serve a vedere se la versione nuova è arrivata senza rincollare lo script (C560). */}
-        <Text dimColor size="footnote">
-          {`Sessioni v${VERSIONE}${arrivata && arrivata !== VERSIONE ? ` · v${arrivata} scaricata, parte fra poco` : ''}`}
-        </Text>
+        <Box key="piede" flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
+          <Text dimColor size="footnote">
+            {`Sessioni v${VERSIONE}${arrivata && arrivata !== VERSIONE ? ` · v${arrivata} scaricata, parte fra poco` : ''}`}
+          </Text>
+          {/* v0.8.0: la pagina col quaderno comune, che si apre anche dal telefono e con tutte le chat spente. */}
+          <Link key="pagina" href={PAGINA} label="📄 Pagina sempre accesa" />
+        </Box>
       </Box>
     )
   })

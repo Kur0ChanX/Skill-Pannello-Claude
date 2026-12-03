@@ -46,6 +46,39 @@ export type Scheda = { periodo: 'recenti' | 'tutte'; cassetto: '' | 'fatte' | 'd
 // v0.6.6: perse = «🕳 Forse perse» aperta (al contrario delle altre: chiusa all'avvio; un valore vecchio senza il campo = chiusa).
 export type Sezioni = { chiuse: string[]; lunga: boolean; perse?: boolean }
 
+// v0.8.0 · Pezzo 5 (docs/PIANO-COLONNA.md): memoria comune fra le chat, nel quaderno della pagina «Da fare per Mario».
+// '' = non ancora saputo; 'ok' = il quaderno ha risposto; 'spento' = rifiutato o 3 errori di fila (solo negozio locale).
+export type Comune = '' | 'ok' | 'spento'
+// Documento `memoria/stato`. Chiavi = quelle del «fatto» (id@msg). fatte e tolte: chiave → ora del clic (ISO);
+// dopo: chiave → scadenza (ISO); tolte = «↺ rimetti» (tenute 7 giorni, così l'unione non fa rinascere la cosa);
+// per le 📌 la chiave in `tolte` è «fissata:<id della chat>».
+export type Memoria = {
+  fatte: Record<string, string>
+  dopo: Record<string, string>
+  tolte: Record<string, string>
+  fissate: string[]
+  agg: string
+}
+// Documento `quadro/adesso`: la fotografia che la pagina mostra.
+export type RigaFoto = {
+  k: string
+  tipo: Tipo
+  icona: string
+  titolo: string
+  testo: string
+  progetto: string
+  colore: string
+  chat: string
+  link: string
+  quando: string
+}
+export type Foto = {
+  da: string
+  cose: RigaFoto[]
+  perse: RigaFoto[]
+  lavorano: { titolo: string; link: string; progetto: string }[]
+}
+
 declare module 'claude-code' {
   interface PluginState {
     sessioni: {
@@ -72,6 +105,8 @@ declare module 'claude-code' {
       // v0.6.6 «🕳 Forse perse»: id della chat vecchia → cose del suo ultimo messaggio ([] = niente). Copia nel negozio,
       // chiave «persa:<id>»: ogni chat si legge una volta sola.
       perse: Record<string, Cosa[]>
+      // v0.8.0: stato della memoria comune (solo in memoria: si rifà a ogni avvio).
+      comune: Comune
     }
   }
 }
