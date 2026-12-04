@@ -190,7 +190,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.8.1'
+export const VERSIONE = '0.9.0'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -1927,6 +1927,246 @@ async function giroLeggero($: EngineInterface): Promise<void> {
   await carica($, false)
 }
 
+// ── v0.9.0 · Il postino (Mario 04/12, scheda D12: 1; docs/PIANO-DOMANDE.md «Il postino») ──
+// Nella pagina il collegamento «Claude Code Remote» non si carica: la pagina scrive le richieste in `richieste/<id>` e
+// la colonna, in ogni chat dove gira, le porta. Zero token (solo codice). Mai due invii uguali: si «prende» la
+// richiesta con `if_version` e chi arriva secondo trova il conflitto e salta.
+const POSTA = 'richieste'
+const POSTINO_MS = 3 * 60_000
+const PRESA_MS = 10 * 60_000
+const TENTATIVI_MAX = 5
+const PER_GIRO = 5
+const PAGINE_ORIGINE = 30
+export type Richiesta = {
+  id: string
+  versione: number
+  dati: Record<string, unknown>
+  tipo: 'messaggio' | 'origine'
+  stato: string
+  testo: string
+  a: { chat_id: string; chat_titolo: string; catena: string; repo: string }
+  schede: string[]
+  scheda: string
+  cerca: string
+  tentativi: number
+  presa: string
+  creata: string
+}
+
+// Tutti i documenti di una lettura (list/query): uno per riga fra «=== BEGIN ARTIFACT DB» e «=== END ARTIFACT DB».
+export function docsDalTesto(testo: string): { id: string; data: Record<string, unknown>; version: number | null }[] {
+  const inizio = testo.search(/^=== BEGIN ARTIFACT DB/m)
+  if (inizio < 0) return []
+  const resto = testo.slice(inizio)
+  const fine = resto.search(/^=== END ARTIFACT DB/m)
+  const out: { id: string; data: Record<string, unknown>; version: number | null }[] = []
+  for (const l of (fine < 0 ? resto : resto.slice(0, fine)).split('\n').slice(1)) {
+    const t = l.trim()
+    if (!t.startsWith('{')) continue
+    try {
+      const j = JSON.parse(t)
+      if (oggetto(j) && typeof j.id === 'string' && oggetto(j.data)) out.push({ id: j.id, data: j.data, version: numero(j.version) })
+    } catch {
+      // riga rotta: saltata
+    }
+  }
+
+  return out
+}
+
+const corto = (v: unknown, n: number): string => (typeof v === 'string' ? v.slice(0, n) : '')
+export function pulisciRichiesta(id: string, d: Record<string, unknown>, versione: number | null): Richiesta | null {
+  if (!buonId(id) || versione === null || (d.tipo !== 'messaggio' && d.tipo !== 'origine')) return null
+  const a = oggetto(d.a) ? d.a : {}
+  const r: Richiesta = {
+    id,
+    versione,
+    dati: d,
+    tipo: d.tipo,
+    stato: corto(d.stato, 20),
+    testo: corto(d.testo, 60_000),
+    a: { chat_id: corto(a.chat_id, 100), chat_titolo: corto(a.chat_titolo, 160), catena: corto(a.catena, 80), repo: corto(a.repo, 160) },
+    schede: Array.isArray(d.schede) ? d.schede.filter(buonId).slice(0, 50) : [],
+    scheda: buonId(d.scheda) ? d.scheda : '',
+    cerca: corto(d.cerca, 120),
+    tentativi: numero(d.tentativi) ?? 0,
+    presa: buonaData(d.presa) ? d.presa : '',
+    creata: buonaData(d.creata) ? d.creata : '',
+  }
+  if (r.tipo === 'messaggio' && !r.testo) return null
+  if (r.tipo === 'origine' && (!r.scheda || !r.cerca)) return null
+
+  return r
+}
+
+type Risposta = { ok: boolean; testo: string; versione: number | null; conflitto: boolean; rifiutato: boolean }
+const NO: Risposta = { ok: false, testo: '', versione: null, conflitto: false, rifiutato: false }
+// La porta del postino verso la pagina: come `quaderno`, ma i suoi errori non spengono la memoria comune.
+async function posta($: EngineInterface, args: Record<string, unknown>): Promise<Risposta> {
+  let r: any
+  try {
+    r = await $.tool.call({ tool: 'ArtifactData', url: PAGINA, ...args })
+  } catch {
+    return NO
+  }
+  if (!oggetto(r)) return NO
+  if (typeof r.deny === 'string') return { ...NO, rifiutato: true }
+  const testo = typeof r.text === 'string' ? r.text : ''
+  if (r.isError) return { ...NO, testo, conflitto: /version_mismatch/.test(testo), rifiutato: !/version_mismatch/.test(testo) && RIFIUTO.test(testo) }
+  const res = oggetto(r.result) ? r.result : {}
+  const w = oggetto(res.db_write) ? res.db_write : null
+  if (w && w.committed === false) return NO
+
+  return { ok: true, testo, versione: w ? numero(w.version) : null, conflitto: false, rifiutato: false }
+}
+
+// Una scheda della pagina con dei campi cambiati: rilegge, unisce, scrive con la versione letta (2 prove).
+async function cambiaScheda($: EngineInterface, id: string, campi: Record<string, unknown>): Promise<boolean> {
+  for (let prova = 0; prova < 2; prova++) {
+    const g = await posta($, { action: 'get', collection: 'domande', doc_id: id })
+    const doc = g.ok ? docDalTesto(g.testo) : null
+    if (!doc || doc.version === null) return false
+    const w = await posta($, { action: 'set', collection: 'domande', doc_id: id, data: { ...doc.data, ...campi }, if_version: doc.version })
+    if (w.ok) return true
+    if (!w.conflitto) return false
+  }
+
+  return false
+}
+
+const ultimoPezzo = (repo: string): string => (repo.replace(/\.git$/, '').split('/').pop() ?? '').toLowerCase()
+// La chat a cui portare: l'ultima della catena (numero più alto) dello stesso repo, fra quelle che la colonna conosce;
+// se no la chat scritta nella scheda. Per l'origine: la chat scritta (o quella col titolo uguale), mai l'ultima.
+export async function destinatario($: EngineInterface, a: Richiesta['a'], ultima: boolean): Promise<{ id: string; titolo: string } | null> {
+  const tutte = (await read($, elenco)).filter(s => !chiusa(s.titolo) && !/DOPPIONE/.test(s.titolo))
+  const repo = ultimoPezzo(a.repo)
+  const stessoRepo = async (s: Sessione): Promise<boolean> => {
+    if (!repo) return true
+    let r = (await $.store.get('repo:' + s.id)) as string | undefined
+    if (r === undefined) {
+      r = await repoDalServer($, s.id)
+      await $.store.set('repo:' + s.id, r)
+    }
+    return ultimoPezzo(r) === repo
+  }
+  if (ultima && a.catena) {
+    const re = new RegExp('(^|\\s)' + a.catena.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+(\\d+)(?=\\s|$)')
+    const candidati = tutte.map(s => ({ s, m: re.exec(s.titolo) })).filter(x => x.m).sort((x, y) => Number(y.m![2]) - Number(x.m![2])).slice(0, 6)
+    for (const c of candidati) if (await stessoRepo(c.s)) return { id: c.s.id, titolo: c.s.titolo.slice(0, 80) }
+  }
+  if (/^session_[A-Za-z0-9]{8,64}$/.test(a.chat_id)) {
+    const s = tutte.find(x => x.id === a.chat_id)
+    return { id: a.chat_id, titolo: (s?.titolo ?? a.chat_titolo).slice(0, 80) }
+  }
+  if (a.chat_titolo) {
+    for (const s of tutte.filter(x => x.titolo.includes(a.chat_titolo))) if (await stessoRepo(s)) return { id: s.id, titolo: s.titolo.slice(0, 80) }
+  }
+
+  return null
+}
+
+// Il PRIMO messaggio della chat che contiene la parola (non i richiami dopo): lettura all'indietro, al massimo 30 pagine.
+export async function cercaNellaChat($: EngineInterface, id: string, chiave: string): Promise<{ testo: string; quando: string } | null> {
+  let prima: { testo: string; quando: string } | null = null
+  let prima_id = ''
+  for (let pagine = 0; pagine < PAGINE_ORIGINE; pagine++) {
+    const c = await chiama($, 'list_events', { session_id: id, kinds: ['assistant'], limit: 100, ...(prima_id ? { before_id: prima_id } : {}) })
+    const dati: any[] = Array.isArray(c?.data) ? c.data : []
+    for (const ev of dati) {
+      const blocchi = ev?.assistant?.internal_anthropic_catchall?.message?.content
+      for (const b of Array.isArray(blocchi) ? blocchi : []) {
+        if (b?.type === 'text' && typeof b.text === 'string' && b.text.includes(chiave)) {
+          const q = String(ev.created_at ?? '')
+          if (!prima || q < prima.quando) prima = { testo: b.text.slice(0, 12_000), quando: q }
+        }
+      }
+    }
+    if (!c?.has_more || typeof c?.first_id !== 'string') break
+    prima_id = c.first_id
+  }
+
+  return prima
+}
+
+let postinoSpento = false
+let postinoAlle = -Infinity
+let postinoInCorso = false
+export const azzeraPostino = (): void => {
+  postinoSpento = false
+  postinoAlle = -Infinity
+  postinoInCorso = false
+}
+
+async function giroPostino($: EngineInterface): Promise<void> {
+  if (postinoSpento || postinoInCorso || quadernoSpento) return
+  const ora = await $.clock.now()
+  if (ora - postinoAlle < POSTINO_MS) return
+  postinoAlle = ora
+  postinoInCorso = true
+  try {
+    const l = await posta($, { action: 'list', collection: POSTA, query: { limit: 50 } })
+    if (!l.ok) {
+      if (l.rifiutato) postinoSpento = true
+      return
+    }
+    const da = docsDalTesto(l.testo)
+      .map(d => pulisciRichiesta(d.id, d.data, d.version))
+      .filter((r): r is Richiesta => !!r && (r.stato === 'nuova' || (r.stato === 'presa' && !(ora - Date.parse(r.presa) < PRESA_MS))))
+      .sort((x, y) => x.creata.localeCompare(y.creata))
+      .slice(0, PER_GIRO)
+    const chi = await nomeQuesta($, await read($, elenco))
+    for (const r of da) {
+      if (postinoSpento) return
+      await porta($, r, new Date(ora).toISOString(), chi)
+    }
+  } finally {
+    postinoInCorso = false
+  }
+}
+
+async function porta($: EngineInterface, r: Richiesta, adesso: string, chi: string): Promise<void> {
+  // 1. La prendo (se un'altra chat l'ha presa prima: conflitto, salto).
+  const presa = { ...r.dati, stato: 'presa', presa: adesso, da: chi }
+  const p = await posta($, { action: 'set', collection: POSTA, doc_id: r.id, data: presa, if_version: r.versione })
+  if (!p.ok || p.versione === null) {
+    if (p.rifiutato) postinoSpento = true
+    return
+  }
+  const lascia = async (errore: string, conta: boolean): Promise<void> => {
+    const tentativi = r.tentativi + (conta ? 1 : 0)
+    const finita = tentativi >= TENTATIVI_MAX
+    await posta($, { action: 'set', collection: POSTA, doc_id: r.id, data: { ...presa, stato: finita ? 'non-riuscita' : 'nuova', tentativi, errore: errore.slice(0, 300) }, if_version: p.versione })
+    if (finita && r.tipo === 'messaggio') {
+      for (const s of r.schede) await cambiaScheda($, s, { consegna: { stato: 'non-riuscita', quando: adesso, errore: 'Il postino non è riuscito a portarla (' + errore.slice(0, 120) + '): usa «Copia il messaggio».' } })
+    }
+    if (finita && r.tipo === 'origine') await cambiaScheda($, r.scheda, { origine: { testo: '', nota: 'Il postino non è riuscito a leggere la chat (' + errore.slice(0, 120) + ').', cerca: r.cerca, quando: adesso } })
+  }
+  try {
+    const dest = await destinatario($, r.a, r.tipo === 'messaggio')
+    if (!dest) return await lascia('non trovo la chat fra quelle che conosco', true)
+    if (r.tipo === 'messaggio') {
+      await chiama($, 'send_message', { session_id: dest.id, message: r.testo })
+      for (const s of r.schede) await cambiaScheda($, s, { consegna: { stato: 'fatta', quando: adesso, errore: '', a: dest.titolo, da: 'postino' } })
+    } else {
+      const trovato = await cercaNellaChat($, dest.id, r.cerca)
+      await cambiaScheda($, r.scheda, {
+        origine: trovato
+          ? { testo: trovato.testo, quando: trovato.quando, chat: dest.titolo, cerca: r.cerca }
+          : { testo: '', nota: 'In «' + dest.titolo + '» non trovo un messaggio con «' + r.cerca + '».', cerca: r.cerca, quando: adesso },
+      })
+    }
+    await posta($, { action: 'delete', collection: POSTA, doc_id: r.id, if_version: p.versione })
+  } catch (e) {
+    const m = e instanceof Error ? e.message : String(e)
+    // Un rifiuto di permesso in QUESTA chat: il postino qui si spegne, la richiesta torna libera per un'altra chat.
+    if (RIFIUTO.test(m)) {
+      postinoSpento = true
+      return await lascia('permesso rifiutato in ' + chi, false)
+    }
+    await lascia(m || 'errore', true)
+  }
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -1962,6 +2202,8 @@ export const register: Register = on => {
     // Mai dentro l'avvio né dentro un clic: su un timer, poi ogni ora (una chat può restare aperta giorni).
     $.clock.after(0, () => void controllaVersione($))
     $.clock.every(OGNI_MS, () => void controllaVersione($))
+    // v0.9.0: il postino, anche senza PC (le risposte di Mario arrivano dal telefono).
+    $.clock.every(POSTINO_MS, () => void giroPostino($).catch(() => undefined))
 
     return next(e)
   })
@@ -1996,6 +2238,7 @@ export const register: Register = on => {
     if (e.agentId === undefined) {
       void aggiornaDomanda($) // solo la chat, non i suoi aiutanti
       void giroLeggero($).catch(() => undefined) // v0.8.0: senza PC, solo per la fotografia della pagina
+      void giroPostino($).catch(() => undefined) // v0.9.0: al massimo ogni 3 minuti
     }
 
     return next(e)
