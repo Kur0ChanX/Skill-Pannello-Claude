@@ -190,7 +190,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.9.1'
+export const VERSIONE = '0.9.2'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -1944,7 +1944,8 @@ export type Richiesta = {
   tipo: 'messaggio' | 'origine'
   stato: string
   testo: string
-  a: { chat_id: string; chat_titolo: string; catena: string; repo: string; tutta_catena: boolean }
+  a: { chat_id: string; chat_titolo: string; catena: string; repo: string; tutta_catena: boolean; nata: string }
+  provata_da: string[]
   schede: string[]
   scheda: string
   cerca: string
@@ -1985,7 +1986,8 @@ export function pulisciRichiesta(id: string, d: Record<string, unknown>, version
     tipo: d.tipo,
     stato: corto(d.stato, 20),
     testo: corto(d.testo, 60_000),
-    a: { chat_id: corto(a.chat_id, 100), chat_titolo: corto(a.chat_titolo, 160), catena: corto(a.catena, 80), repo: corto(a.repo, 160), tutta_catena: a.tutta_catena === true },
+    a: { chat_id: corto(a.chat_id, 100), chat_titolo: corto(a.chat_titolo, 160), catena: corto(a.catena, 80), repo: corto(a.repo, 160), tutta_catena: a.tutta_catena === true, nata: buonaData(a.nata) ? a.nata : '' },
+    provata_da: Array.isArray(d.provata_da) ? d.provata_da.filter((x): x is string => typeof x === 'string').map(x => x.slice(0, 80)).slice(0, 20) : [],
     schede: Array.isArray(d.schede) ? d.schede.filter(buonId).slice(0, 50) : [],
     scheda: buonId(d.scheda) ? d.scheda : '',
     cerca: corto(d.cerca, 120),
@@ -2054,6 +2056,9 @@ async function anelli($: EngineInterface, tutte: Sessione[], a: Richiesta['a'], 
 async function stessoRepo($: EngineInterface, s: Sessione, repo: string): Promise<boolean> {
   const voluto = ultimoPezzo(repo)
   if (!voluto) return true
+  // v0.9.2: il progetto dall'icona del titolo (🍝 = pronti-in-tavola) basta, senza chiedere al server: nelle chat col
+  // kit la guardia può rifiutare get_session e il repo restava '' per sempre (B35 di Pronti, 04/12 11:35, mai portata).
+  if (s.progetto) return norma(s.progetto) === norma(voluto)
   let r = (await $.store.get('repo:' + s.id)) as string | undefined
   if (r === undefined) {
     r = await repoDalServer($, s.id)
@@ -2085,13 +2090,17 @@ export async function destinatario($: EngineInterface, a: Richiesta['a'], ultima
 // le ANELLI_ORIGINE-1 prima di lei nella catena (chiuse comprese, non i doppioni, stesso repo; senza chat scritta: le
 // ultime); vince il messaggio PIÙ VECCHIO con la parola, non il primo trovato (i richiami vengono dopo).
 const ANELLI_ORIGINE = 12
-const PAGINE_PER_ANELLO = 10
+const PAGINE_ANELLI = 150 // v0.9.2: in tutto, per tutta la catena (10 per chat non bastavano: prova vera D5, 04/12 13:08)
+const MARGINE_NATA = 10 * 60_000
 export async function chatDaCercare($: EngineInterface, a: Richiesta['a']): Promise<{ id: string; titolo: string }[]> {
   if (a.tutta_catena && a.catena) {
     const tutte = (await read($, elenco)).filter(s => !/DOPPIONE/.test(s.titolo))
-    let catena = await anelli($, tutte, a, 400, false)
+    let catena = await anelli($, tutte, a, 400)
     const qui = catena.findIndex(s => s.id === a.chat_id)
     if (qui > 0) catena = catena.slice(qui)
+    // v0.9.2: il messaggio d'origine non può stare in una chat nata DOPO la scheda (`nata` della scheda).
+    const nata = Date.parse(a.nata)
+    if (Number.isFinite(nata)) catena = catena.filter(s => !(Date.parse(s.creata) > nata + MARGINE_NATA))
     if (catena.length) return catena.slice(0, ANELLI_ORIGINE).map(s => ({ id: s.id, titolo: s.titolo.slice(0, 80) }))
   }
   const d = await destinatario($, a, false)
@@ -2103,10 +2112,11 @@ export const haParola = (testo: string, chiave: string): boolean =>
   new RegExp('(^|[^\\p{L}\\p{N}])' + chiave.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'u').test(testo)
 
 // Il PRIMO messaggio della chat che contiene la parola (non i richiami dopo): lettura all'indietro, al massimo 30 pagine.
-export async function cercaNellaChat($: EngineInterface, id: string, chiave: string, maxPagine = PAGINE_ORIGINE): Promise<{ testo: string; quando: string } | null> {
+export async function cercaNellaChat($: EngineInterface, id: string, chiave: string, maxPagine = PAGINE_ORIGINE, usata?: () => void): Promise<{ testo: string; quando: string } | null> {
   let prima: { testo: string; quando: string } | null = null
   let prima_id = ''
   for (let pagine = 0; pagine < maxPagine; pagine++) {
+    usata?.()
     const c = await chiama($, 'list_events', { session_id: id, kinds: ['assistant'], limit: 100, ...(prima_id ? { before_id: prima_id } : {}) })
     const dati: any[] = Array.isArray(c?.data) ? c.data : []
     for (const ev of dati) {
@@ -2146,12 +2156,13 @@ async function giroPostino($: EngineInterface): Promise<void> {
       if (l.rifiutato) postinoSpento = true
       return
     }
+    const chi = await nomeQuesta($, await read($, elenco))
     const da = docsDalTesto(l.testo)
       .map(d => pulisciRichiesta(d.id, d.data, d.version))
       .filter((r): r is Richiesta => !!r && (r.stato === 'nuova' || (r.stato === 'presa' && !(ora - Date.parse(r.presa) < PRESA_MS))))
+      .filter(r => !r.provata_da.includes(questaCoda || chi))
       .sort((x, y) => x.creata.localeCompare(y.creata))
       .slice(0, PER_GIRO)
-    const chi = await nomeQuesta($, await read($, elenco))
     for (const r of da) {
       if (postinoSpento) return
       await porta($, r, new Date(ora).toISOString(), chi)
@@ -2169,27 +2180,38 @@ async function porta($: EngineInterface, r: Richiesta, adesso: string, chi: stri
     if (p.rifiutato) postinoSpento = true
     return
   }
-  const lascia = async (errore: string, conta: boolean): Promise<void> => {
+  const lascia = async (errore: string, conta: boolean, soloSchede = false): Promise<void> => {
     const tentativi = r.tentativi + (conta ? 1 : 0)
-    const finita = tentativi >= TENTATIVI_MAX
-    await posta($, { action: 'set', collection: POSTA, doc_id: r.id, data: { ...presa, stato: finita ? 'non-riuscita' : 'nuova', tentativi, errore: errore.slice(0, 300) }, if_version: p.versione })
+    const finita = soloSchede || tentativi >= TENTATIVI_MAX
+    if (!soloSchede) await posta($, { action: 'set', collection: POSTA, doc_id: r.id, data: { ...presa, stato: finita ? 'non-riuscita' : 'nuova', tentativi, errore: errore.slice(0, 300) }, if_version: p.versione })
     if (finita && r.tipo === 'messaggio') {
       for (const s of r.schede) await cambiaScheda($, s, { consegna: { stato: 'non-riuscita', quando: adesso, errore: 'Il postino non è riuscito a portarla (' + errore.slice(0, 120) + '): usa «Copia il messaggio».' } })
     }
     if (finita && r.tipo === 'origine') await cambiaScheda($, r.scheda, { origine: { testo: '', nota: 'Il postino non è riuscito a leggere la chat (' + errore.slice(0, 120) + ').', cerca: r.cerca, quando: adesso } })
   }
+  // v0.9.2: «non trovo la chat» dipende da quante chat conosce QUESTA colonna: conta una volta sola per chat, così la
+  // prova un'altra chat (prima: 5 tentativi nella stessa chat in 4 minuti e la risposta di Mario restava ferma).
+  const nonTrovo = async (): Promise<void> => {
+    const provata_da = [...new Set([...r.provata_da, questaCoda || chi])].slice(-20)
+    const finita = provata_da.length >= TENTATIVI_MAX
+    await posta($, { action: 'set', collection: POSTA, doc_id: r.id, data: { ...presa, stato: finita ? 'non-riuscita' : 'nuova', tentativi: provata_da.length, provata_da, errore: 'non trovo la chat fra quelle che conosco' }, if_version: p.versione })
+    if (finita) await lascia('non trovo la chat in ' + provata_da.length + ' colonne diverse', false, true)
+  }
   try {
     if (r.tipo === 'messaggio') {
       const dest = await destinatario($, r.a, true)
-      if (!dest) return await lascia('non trovo la chat fra quelle che conosco', true)
+      if (!dest) return await nonTrovo()
       await chiama($, 'send_message', { session_id: dest.id, message: r.testo })
       for (const s of r.schede) await cambiaScheda($, s, { consegna: { stato: 'fatta', quando: adesso, errore: '', a: dest.titolo, da: 'postino' } })
     } else {
       const dove = await chatDaCercare($, r.a)
-      if (!dove.length) return await lascia('non trovo la chat fra quelle che conosco', true)
+      if (!dove.length) return await nonTrovo()
       let trovato: { testo: string; quando: string; chat: string } | null = null
-      for (const c of dove) {
-        const t = await cercaNellaChat($, c.id, r.cerca, dove.length > 1 ? PAGINE_PER_ANELLO : PAGINE_ORIGINE)
+      let restano = dove.length > 1 ? PAGINE_ANELLI : PAGINE_ORIGINE
+      for (const [i, c] of dove.entries()) {
+        if (restano < 1) break
+        const parte = Math.max(Math.floor(restano / (dove.length - i)), Math.min(60, restano))
+        const t = await cercaNellaChat($, c.id, r.cerca, parte, () => (restano -= 1))
         if (t && (!trovato || t.quando < trovato.quando)) trovato = { ...t, chat: c.titolo }
       }
       const nomi = dove.length > 1 ? 'Nelle ' + dove.length + ' chat della catena «' + r.a.catena + '»' : 'In «' + dove[0]!.titolo + '»'
