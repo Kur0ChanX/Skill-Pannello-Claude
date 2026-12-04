@@ -190,7 +190,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.9.2'
+export const VERSIONE = '0.9.3'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -1977,13 +1977,17 @@ export function docsDalTesto(testo: string): { id: string; data: Record<string, 
 
 const corto = (v: unknown, n: number): string => (typeof v === 'string' ? v.slice(0, n) : '')
 export function pulisciRichiesta(id: string, d: Record<string, unknown>, versione: number | null): Richiesta | null {
-  if (!buonId(id) || versione === null || (d.tipo !== 'messaggio' && d.tipo !== 'origine')) return null
+  // v0.9.3: la pagina chiede l'origine con «origine2»: le colonne fino alla 0.9.2 non la conoscono e la lasciano stare
+  // (04/12 17:55: una colonna vecchia, ancora accesa in un'altra chat, ha preso la prova e cercato nella chat sbagliata).
+  // In `dati` resta «origine2», così anche dopo un errore la richiesta torna libera solo per le colonne nuove.
+  const tipo = d.tipo === 'origine2' ? 'origine' : d.tipo
+  if (!buonId(id) || versione === null || (tipo !== 'messaggio' && tipo !== 'origine')) return null
   const a = oggetto(d.a) ? d.a : {}
   const r: Richiesta = {
     id,
     versione,
     dati: d,
-    tipo: d.tipo,
+    tipo: tipo as Richiesta['tipo'],
     stato: corto(d.stato, 20),
     testo: corto(d.testo, 60_000),
     a: { chat_id: corto(a.chat_id, 100), chat_titolo: corto(a.chat_titolo, 160), catena: corto(a.catena, 80), repo: corto(a.repo, 160), tutta_catena: a.tutta_catena === true, nata: buonaData(a.nata) ? a.nata : '' },
