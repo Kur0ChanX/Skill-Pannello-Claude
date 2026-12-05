@@ -35,6 +35,10 @@ export type Cosa = {
   quando: string
   rif: string
   msg: string
+  // v0.10.0: le cose che vengono da una scheda della pagina. link = dove porta il tocco (ultima chat della catena, o
+  // la chat della scheda, o la pagina); vecchia = scheda importata (con `fonte`, senza `chat_nata`): sta fra le vecchie.
+  link?: string
+  vecchia?: boolean
 }
 // v0.6.4: «fatte» è passato in `Scheda.cassetto`; v0.6.5: «progetto» è passato in `vista.progetto` (un solo selettore).
 // Un valore vecchio salvato coi campi in più non fa niente.

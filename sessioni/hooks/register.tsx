@@ -190,7 +190,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.9.3'
+export const VERSIONE = '0.10.0'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -492,6 +492,10 @@ export const azzeraPasso = (): void => {
   salvaInAttesa = false
   // v0.8.0: memoria comune e fotografia (si riprova a ogni avvio)
   quadernoSpento = false
+  // v0.10.0: le schede della pagina (si riprova a ogni avvio)
+  schedeSpente = false
+  schedeAlle = -Infinity
+  schedeInCorso = false
   erroriDiFila = 0
   fila = Promise.resolve()
   clicInAttesa = []
@@ -1041,7 +1045,10 @@ export function ordinaRighe(righe: readonly RigaChat[], ordine: string): RigaCha
 }
 
 // Recente = il messaggio è degli ultimi 7 giorni. Un'ora che non si legge conta come recente: meglio vista che persa.
-export const recente = (c: Cosa, adesso: Date): boolean => !(adesso.getTime() - Date.parse(c.quando) > RECENTI_MS)
+// v0.10.0: una scheda importata vecchia (`vecchia`) sta sempre fra le vecchie, qualunque data abbia.
+export const recente = (c: Cosa, adesso: Date): boolean => !c.vecchia && !(adesso.getTime() - Date.parse(c.quando) > RECENTI_MS)
+// Dove porta il tocco su una riga: la chat (di solito) o quello che dice la scheda (v0.10.0).
+const linkRiga = (r: RigaChat): string => r.cose[0]?.link || `https://claude.ai/code/${r.sessione}`
 // Rimandata = «⏰ più tardi» con la scadenza ancora davanti. Il messaggio nuovo della chat cambia la chiave: torna da sola.
 const rinviata = (r: Record<string, string>, c: Cosa, adesso: Date): boolean => {
   const t = Date.parse(r[chiaveFatta(c)] ?? '')
@@ -2237,6 +2244,119 @@ async function porta($: EngineInterface, r: Richiesta, adesso: string, chi: stri
   }
 }
 
+// ── v0.10.0 · La colonna mostra le schede della pagina (Mario 05/12 ~02:20, DOMANDA 1 = 1; docs/PIANO-DOMANDE.md in
+// fondo) ── Mario usa la pagina dal telefono e la colonna dal PC: erano due elenchi separati. La colonna LEGGE le schede
+// aperte (zero token: ArtifactData, la stessa porta del postino) all'avvio, al massimo ogni 10 minuti e con «⟳ Aggiorna»;
+// mai nel clic né nel disegno. Una scheda risposta/chiusa sparisce al giro dopo. Errore: si tiene l'ultima lettura;
+// rifiuto (guardia del kit): si spegne solo questa parte, la colonna lavora come prima.
+const SCHEDE_MS = 10 * 60_000
+const STATI_APERTI = ['aperta', 'sospesa', 'verifica']
+const TIPI_BUONI = new Set<Tipo>(['permesso', 'decisiva', 'domanda', 'passo', 'controllo'])
+const schede = atom({ plugin: 'sessioni', key: 'schede' } as const, [] as Cosa[])
+let schedeSpente = false
+let schedeAlle = -Infinity
+let schedeInCorso = false
+
+// Il codice di una scheda («rvc--B242» → «B242»; «C31-2» → «C31»); '' per gli id senza codice (h14b90bff).
+export function codiceScheda(id: string): string {
+  const c = (id.split('--')[1] ?? '').replace(/-\d+$/, '')
+  return /^[A-Z]{1,2}\d{1,4}$/.test(c) ? c : ''
+}
+
+// Una scheda della pagina → una cosa di «Da fare per te» (senza dove porta: lo mette `leggiSchede`).
+export function cosaDaScheda(id: string, d: Record<string, unknown>): Cosa | null {
+  if (!buonId(id) || !STATI_APERTI.includes(String(d.stato))) return null
+  const titolo = corto(d.titolo, 300) || corto(d.domanda, 300)
+  if (!titolo) return null
+  const tipo = TIPI_BUONI.has(d.tipo as Tipo) ? (d.tipo as Tipo) : 'domanda'
+  const scelte = Array.isArray(d.scelte)
+    ? d.scelte.filter(oggetto).map(s => `${typeof s.n === 'number' ? s.n + '. ' : '• '}${corto(s.testo, 300)}`).filter(s => s.length > 3)
+    : []
+  const consiglio = oggetto(d.consiglio) && typeof d.consiglio.n === 'number' ? `Consiglio: ${d.consiglio.n}${d.consiglio.perche ? ' · ' + corto(d.consiglio.perche, 400) : ''}` : ''
+  const testo = [corto(d.domanda, 2000), scelte.join('\n'), consiglio, corto(d.contesto, 2000)].filter(Boolean).join('\n\n').slice(0, TETTO_TESTO)
+  const chat = oggetto(d.chat) ? d.chat : {}
+  const nata = buonaData(d.nata) ? d.nata : buonaData(d.aggiornata) ? d.aggiornata : ''
+
+  return {
+    id: 'scheda:' + id,
+    sessione: 'scheda|' + id,
+    progetto: corto(d.progetto, 80),
+    chat: corto(chat.titolo, 80) || 'pagina «Da fare»',
+    tipo,
+    titolo: (d.priorita === 1 ? '🧱 ' : '') + titolo,
+    testo: testo || titolo,
+    quando: nata,
+    rif: '',
+    msg: buonaData(d.aggiornata) ? d.aggiornata : '',
+    link: typeof chat.link === 'string' && chat.link.startsWith('https://claude.ai/') ? chat.link : PAGINA,
+    // Importata da un file vecchio (con `fonte`) e non scritta da una chat (senza `chat_nata`): fra le vecchie.
+    vecchia: oggetto(d.fonte) && !oggetto(d.chat_nata),
+  }
+}
+
+// Doppioni: una cosa trovata nella chat e una scheda con lo stesso codice nello stesso progetto sono una riga sola:
+// vince la scheda. Il codice si cerca nel titolo e nella prima riga del testo («👉 DA FARE TU (scheda B197)»).
+export function conSchede(lista: readonly Cosa[], sch: readonly Cosa[]): Cosa[] {
+  if (sch.length === 0) return [...lista]
+  const codici = sch
+    .map(s => ({ p: norma(s.progetto), c: codiceScheda(s.sessione.slice('scheda|'.length)) }))
+    .filter(x => x.c)
+  const doppia = (c: Cosa) => {
+    const dove = `${c.titolo}\n${c.testo.split('\n')[0] ?? ''}`
+    return codici.some(x => x.p === norma(c.progetto) && haParola(dove, x.c))
+  }
+
+  return [...lista.filter(c => !doppia(c)), ...sch]
+}
+
+async function leggiSchede($: EngineInterface, subito = false): Promise<void> {
+  if (schedeSpente || schedeInCorso || quadernoSpento) return
+  const ora = await $.clock.now()
+  if (!subito && ora - schedeAlle < SCHEDE_MS) return
+  schedeAlle = ora
+  schedeInCorso = true
+  try {
+    // In fila col quaderno (una chiamata alla volta); quaderno spento (rifiuto o muto) = niente lettura.
+    const l = await inFila(async () => (quadernoSpento ? null : await posta($, { action: 'query', collection: 'domande', query: { where: [['stato', 'in', STATI_APERTI]], limit: 1000 } })))
+    if (!l) return
+    if (!l.ok) {
+      if (l.rifiutato) {
+        schedeSpente = true
+        await update($, schede, () => [])
+      } else if (!l.conflitto && ++erroriDiFila >= ERRORI_MAX) spegni($) // un quaderno muto è muto per tutti
+      return
+    }
+    erroriDiFila = 0
+    const tutte = (await read($, elenco)).filter(s => !chiusa(s.titolo) && !/DOPPIONE/.test(s.titolo))
+    const gruppi = new Map(tutte.map(s => [norma(nomeProgetto(s.progetto)), nomeProgetto(s.progetto)]))
+    const dove = new Map<string, { id: string; titolo: string } | null>()
+    const fuori: Cosa[] = []
+    for (const doc of docsDalTesto(l.testo)) {
+      const c = cosaDaScheda(doc.id, doc.data)
+      if (!c) continue
+      const d = doc.data
+      const fonte = oggetto(d.fonte) ? d.fonte : {}
+      const chat = oggetto(d.chat) ? d.chat : {}
+      const repo = corto(fonte.repo, 160) || c.progetto
+      // Il progetto col nome della colonna (i tasti in cima): dal repo, se no dal nome scritto nella scheda.
+      c.progetto = gruppi.get(norma(ultimoPezzo(repo))) ?? gruppi.get(norma(c.progetto)) ?? nomeProgetto(ultimoPezzo(repo) || c.progetto)
+      // Il tocco porta all'ULTIMA chat della catena (come il postino), se no alla chat della scheda, se no alla pagina.
+      const a: Richiesta['a'] = { chat_id: corto(chat.id, 100), chat_titolo: corto(chat.titolo, 160), catena: corto(d.catena, 80), repo, tutta_catena: false, nata: '' }
+      const k = [a.catena, a.repo, a.chat_id, a.chat_titolo].join('|')
+      if (!dove.has(k)) dove.set(k, a.catena || a.chat_id || a.chat_titolo ? await destinatario($, a, true).catch(() => null) : null)
+      const dest = dove.get(k)
+      if (dest) {
+        c.link = `https://claude.ai/code/${dest.id}`
+        c.chat = dest.titolo
+      }
+      fuori.push(c)
+    }
+    await update($, schede, () => fuori)
+  } finally {
+    schedeInCorso = false
+  }
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -2263,6 +2383,7 @@ export const register: Register = on => {
       if (await suPc($)) {
         mandaMemoria($)
         await aggiornaCose($)
+        await leggiSchede($) // v0.10.0: al massimo ogni 10 minuti
       }
     })().catch(() => undefined))
     void aggiornaDomanda($) // chat già avviata (motore ripartito): la domanda rimasta aperta si ritrova da qui
@@ -2271,6 +2392,10 @@ export const register: Register = on => {
     })())
     // Mai dentro l'avvio né dentro un clic: su un timer, poi ogni ora (una chat può restare aperta giorni).
     $.clock.after(0, () => void controllaVersione($))
+    // v0.10.0: le schede della pagina, all'avvio (col PC), su un timer
+    $.clock.after(0, () => void (async () => {
+      if (await suPc($)) await leggiSchede($)
+    })().catch(() => undefined))
     $.clock.every(OGNI_MS, () => void controllaVersione($))
     // v0.9.0: il postino, anche senza PC (le risposte di Mario arrivano dal telefono).
     $.clock.every(POSTINO_MS, () => void giroPostino($).catch(() => undefined))
@@ -2284,6 +2409,7 @@ export const register: Register = on => {
       void apri($)
       void carica($, false) // apri la chat sul PC → elenco di adesso
       void aggiornaDomanda($)
+      $.clock.after(0, () => void leggiSchede($).catch(() => undefined)) // v0.10.0
     }
 
     return next(e)
@@ -2441,7 +2567,8 @@ export const register: Register = on => {
     const det = await read($, dettagli)
     // Solo le chat da leggere adesso (mai una superata), senza doppioni; le non ancora lette con una riga dal server.
     // v0.6.5: solo quelle del progetto scelto in cima (con «Tutti», tutte).
-    const coseOggi = coseDaMostrare(await read($, cose), tutte, adesso)
+    // v0.10.0: più le schede della pagina (una cosa della chat con lo stesso codice di una scheda: vince la scheda).
+    const coseOggi = conSchede(coseDaMostrare(await read($, cose), tutte, adesso), await read($, schede))
     const tutteCose = coseOggi.filter(c => delScelto(c.progetto))
     // v0.6.6 «🕳 Forse perse»: confronto con le cose di oggi di TUTTI i progetti (ognuna col suo), poi il selettore.
     const lettePerse = await read($, perse)
@@ -2454,7 +2581,8 @@ export const register: Register = on => {
     // Il numero in alto conta solo «Adesso»: recenti, non rimandate, non fatte, non controlli (regola 3 dei professionisti).
     const adessoCose = daFare.filter(c => c.tipo !== 'controllo' && recente(c, adesso))
     const daUnGiorno = adessoCose.filter(c => adesso.getTime() - Date.parse(c.quando) > GIORNO_MS).length
-    const vecchie = daFare.filter(c => c.tipo !== 'controllo' && !recente(c, adesso)).length
+    // v0.10.0: coi controlli mostrati contano anche loro (le schede importate sono quasi tutte controlli vecchi).
+    const vecchie = daFare.filter(c => (c.tipo !== 'controllo' || f.controlli) && !recente(c, adesso)).length
     // Le perse fatte o rimandate stanno negli stessi cassetti («✓ Fatte», «⏰ Più tardi»): da lì si rimettono.
     const neiCassetti = [...tutteCose, ...perseTutte]
     const quanteFatte = neiCassetti.filter(fatta).length
@@ -2584,7 +2712,7 @@ export const register: Register = on => {
           <Text maxLines={2}>{`${ICONA[capo.tipo]} ${capo.titolo}`}</Text>
           <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
             <Text dimColor size="footnote">{davanti ? `   ${davanti} ·` : '  '}</Text>
-            <Link href={`https://claude.ai/code/${r.sessione}`} label={chat} />
+            <Link href={linkRiga(r)} label={chat} />
             <Text color={vecchia ? 'warning' : undefined} dimColor={!vecchia} size="footnote">{fa(daQuando(r), adesso)}</Text>
             {torna ? <Text dimColor size="footnote">{`· torna ${quando(torna, adesso)}`}</Text> : null}
             <Button key={'cv-' + r.sessione} label={aperta ? '▴ chiudi' : '▾ leggi'} plain onPress={() => void apriRiga($, r)} />
@@ -2650,7 +2778,7 @@ export const register: Register = on => {
           <Text dimColor size="footnote">{`${colore(r.progetto)} ${r.progetto} · ${r.chat} · ${fa(daQuando(r), adesso)}`}</Text>
           {testoRiga(r, 'u')}
           <Box flexDirection="row" flexWrap="wrap" gap={2}>
-            <Link href={`https://claude.ai/code/${r.sessione}`} label="Apri la chat" />
+            <Link href={linkRiga(r)} label={r.cose[0]?.link === PAGINA ? 'Apri la pagina' : 'Apri la chat'} />
             <Button key="u-fatto" label="✓ fatto" plain onPress={() => { leggiRif($, poi); return segnaFatte($, chiavi, false) }} />
             <Button key="u-dopo" label="⏰ più tardi" plain onPress={() => apriDopo(r)} />
           </Box>
@@ -2703,7 +2831,7 @@ export const register: Register = on => {
             key="aggiorna"
             label="⟳ Aggiorna"
             plain
-            onPress={() => { $.clock.after(0, () => { void carica($, true); void controllaVersione($) }) }}
+            onPress={() => { $.clock.after(0, () => { void carica($, true); void controllaVersione($); void leggiSchede($, true).catch(() => undefined) }) }}
           />
         </Box>
         {/* Sezioni che si chiudono con un clic sul titolo; lo stato resta (atomo «sezioni»). */}
