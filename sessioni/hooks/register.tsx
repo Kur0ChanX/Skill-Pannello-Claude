@@ -190,7 +190,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.10.0'
+export const VERSIONE = '0.10.1'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -2340,7 +2340,20 @@ async function leggiSchede($: EngineInterface, subito = false): Promise<void> {
       const repo = corto(fonte.repo, 160) || c.progetto
       // Il progetto col nome della colonna (i tasti in cima): dal repo, se no dal nome scritto nella scheda.
       c.progetto = gruppi.get(norma(ultimoPezzo(repo))) ?? gruppi.get(norma(c.progetto)) ?? nomeProgetto(ultimoPezzo(repo) || c.progetto)
-      // Il tocco porta all'ULTIMA chat della catena (come il postino), se no alla chat della scheda, se no alla pagina.
+      // v0.10.1 (Mario 08/12 14:13: «mi dice la sessione sbagliata, dentro non ci sono domande»): con `chat_nata` il
+      // tocco apre la chat dove la domanda è NATA (lì si legge). `chat` la catena la sposta a ogni passaggio di consegne:
+      // serve al postino, non a leggere.
+      const nataIn = oggetto(d.chat_nata) && /^session_[A-Za-z0-9]{8,64}$/.test(String(d.chat_nata.id)) ? d.chat_nata : null
+      if (nataIn) {
+        const id = String(nataIn.id)
+        const nota = tutte.find(s => s.id === id)?.titolo ?? (await read($, elenco)).find(s => s.id === id)?.titolo ?? corto(nataIn.titolo, 80)
+        c.link = `https://claude.ai/code/${id}`
+        c.chat = ('nata in ' + (nota || 'chat d\'origine')).slice(0, 80)
+        fuori.push(c)
+        continue
+      }
+      // Senza `chat_nata` (schede importate): l'ULTIMA chat della catena (come il postino), se no la chat della scheda,
+      // se no la pagina.
       const a: Richiesta['a'] = { chat_id: corto(chat.id, 100), chat_titolo: corto(chat.titolo, 160), catena: corto(d.catena, 80), repo, tutta_catena: false, nata: '' }
       const k = [a.catena, a.repo, a.chat_id, a.chat_titolo].join('|')
       if (!dove.has(k)) dove.set(k, a.catena || a.chat_id || a.chat_titolo ? await destinatario($, a, true).catch(() => null) : null)
