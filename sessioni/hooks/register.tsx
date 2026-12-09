@@ -190,7 +190,7 @@ async function apri($: EngineInterface): Promise<void> {
 // motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.10.1'
+export const VERSIONE = '0.11.0'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -1033,7 +1033,10 @@ export function perChat(lista: readonly Cosa[]): RigaChat[] {
 }
 
 const daQuando = (r: RigaChat) => r.cose.map(c => c.quando).sort()[0] ?? ''
-const urgenza = (r: RigaChat) => URGENZA[r.cose[0]!.tipo]
+// v0.11.0 (Mario 08/12 17:29: «dai le giuste priorità»): prima 🔐 e 🛑, poi la priorità della scheda (1 blocca, 2, 3),
+// poi il tipo. Una cosa senza priorità vale 2. La riga vale quanto la sua cosa più urgente.
+const rango = (c: Cosa) => (c.tipo === 'permesso' ? 0 : c.tipo === 'decisiva' ? 10 : 10 * (1 + (c.priorita ?? 2))) + URGENZA[c.tipo]
+const urgenza = (r: RigaChat) => Math.min(...r.cose.map(rango))
 export function ordinaRighe(righe: readonly RigaChat[], ordine: string): RigaChat[] {
   return [...righe].sort((a, b) =>
     ordine === 'progetto'
@@ -2291,6 +2294,7 @@ export function cosaDaScheda(id: string, d: Record<string, unknown>): Cosa | nul
     link: typeof chat.link === 'string' && chat.link.startsWith('https://claude.ai/') ? chat.link : PAGINA,
     // Importata da un file vecchio (con `fonte`) e non scritta da una chat (senza `chat_nata`): fra le vecchie.
     vecchia: oggetto(d.fonte) && !oggetto(d.chat_nata),
+    ...(d.priorita === 1 || d.priorita === 2 || d.priorita === 3 ? { priorita: d.priorita } : {}),
   }
 }
 
@@ -2595,7 +2599,7 @@ export const register: Register = on => {
     const adessoCose = daFare.filter(c => c.tipo !== 'controllo' && recente(c, adesso))
     const daUnGiorno = adessoCose.filter(c => adesso.getTime() - Date.parse(c.quando) > GIORNO_MS).length
     // v0.10.0: coi controlli mostrati contano anche loro (le schede importate sono quasi tutte controlli vecchi).
-    const vecchie = daFare.filter(c => (c.tipo !== 'controllo' || f.controlli) && !recente(c, adesso)).length
+    const vecchie = daFare.filter(c => c.tipo !== 'controllo' && !recente(c, adesso)).length
     // Le perse fatte o rimandate stanno negli stessi cassetti («✓ Fatte», «⏰ Più tardi»): da lì si rimettono.
     const neiCassetti = [...tutteCose, ...perseTutte]
     const quanteFatte = neiCassetti.filter(fatta).length
@@ -2609,7 +2613,9 @@ export const register: Register = on => {
         : sk.periodo === 'tutte' ? daFare : daFare.filter(c => recente(c, adesso))
     const delProgetto = nelCassetto
     const contaTipo = (t: Tipo) => delProgetto.filter(c => c.tipo === t).length
-    const scelteCose = delProgetto.filter(c => (f.tipo ? c.tipo === f.tipo : c.tipo !== 'controllo' || f.controlli))
+    const scelteCose = delProgetto.filter(c => (f.tipo ? c.tipo === f.tipo : c.tipo !== 'controllo'))
+    // v0.11.0: i 🔎 in un cassetto «🔎 Da provare · N» in fondo a «Da fare per te», chiuso all'avvio (`f.controlli` = aperto).
+    const righeProva = f.tipo ? [] : ordinaRighe(perChat(delProgetto.filter(c => c.tipo === 'controllo')), f.ordine)
     const righeCose = ordinaRighe(perChat(scelteCose), f.ordine)
     // «▶ Una alla volta»: le righe da fare che si vedono, dalla più urgente, senza le saltate.
     const fila = cassetto === '' ? ordinaRighe(righeCose, 'urgenza').filter(r => !sk.salta.includes(r.sessione)) : []
@@ -2647,7 +2653,7 @@ export const register: Register = on => {
     }
 
     // Riga del quadro: prima lo stato, poi il titolo e da quanto; sotto, in piccolo, cosa chiede o cosa fa.
-    const rigaQuadro = (s: Sessione, prima: string) => {
+    const rigaQuadro = (s: Sessione, prima: string, normale = false) => {
       const seg = segno(s, ultimaDi.has(s.id))
       const q = ultimaDi.has(s.id) ? domande(s.titolo) : 0
       const sotto = s.chiede || s.cosa
@@ -2661,7 +2667,7 @@ export const register: Register = on => {
             <Text dimColor>{fa(s.aggiornata, adesso)}</Text>
           </Box>
           {sotto ? (
-            <Text dimColor size="footnote" maxLines={2}>
+            <Text dimColor={!normale} size={normale ? undefined : 'footnote'} maxLines={2}>
               {`   ${sotto}`}
             </Text>
           ) : null}
@@ -2708,7 +2714,7 @@ export const register: Register = on => {
     )
     const apriDopo = (r: RigaChat) => update($, scheda, (x): Scheda => ({ ...x, rimanda: x.rimanda === r.sessione ? '' : r.sessione }))
     // v0.6.5: ogni riga sta in 2 righe: il testo; sotto, +N · progetto · chat · da quanto · leggi · fatto · più tardi.
-    const rigaCose = (r: RigaChat, i: number, lista: readonly RigaChat[]) => {
+    const rigaCose = (r: RigaChat, i: number, lista: readonly RigaChat[], pre = '') => {
       const capo = r.cose[0]!
       const altre = r.cose.length - 1
       const titoletto = titoletti && (i === 0 || lista[i - 1]!.progetto !== r.progetto)
@@ -2720,7 +2726,7 @@ export const register: Register = on => {
       const chat = r.chat.length > CHAT_IN_RIGA ? r.chat.slice(0, CHAT_IN_RIGA - 1) + '…' : r.chat
 
       return (
-        <Box key={'co-' + r.sessione} flexDirection="column">
+        <Box key={pre + 'co-' + r.sessione} flexDirection="column">
           {titoletto ? <Text weight="semibold">{`${colore(r.progetto)} ${r.progetto}`}</Text> : null}
           <Text maxLines={2}>{`${ICONA[capo.tipo]} ${capo.titolo}`}</Text>
           <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
@@ -2728,18 +2734,18 @@ export const register: Register = on => {
             <Link href={linkRiga(r)} label={chat} />
             <Text color={vecchia ? 'warning' : undefined} dimColor={!vecchia} size="footnote">{fa(daQuando(r), adesso)}</Text>
             {torna ? <Text dimColor size="footnote">{`· torna ${quando(torna, adesso)}`}</Text> : null}
-            <Button key={'cv-' + r.sessione} label={aperta ? '▴ chiudi' : '▾ leggi'} plain onPress={() => void apriRiga($, r)} />
+            <Button key={pre + 'cv-' + r.sessione} label={aperta ? '▴ chiudi' : '▾ leggi'} plain onPress={() => void apriRiga($, r)} />
             {cassetto === 'fatte' ? (
-              <Button key={'cf-' + r.sessione} label="↺ rimetti" plain onPress={() => void segnaFatte($, chiavi, true)} />
+              <Button key={pre + 'cf-' + r.sessione} label="↺ rimetti" plain onPress={() => void segnaFatte($, chiavi, true)} />
             ) : cassetto === 'dopo' ? (
-              <Button key={'cr-' + r.sessione} label="↺ rimetti" plain onPress={() => void rimanda($, chiavi, null)} />
+              <Button key={pre + 'cr-' + r.sessione} label="↺ rimetti" plain onPress={() => void rimanda($, chiavi, null)} />
             ) : (
-              <Button key={'cf-' + r.sessione} label="✓ fatto" plain onPress={() => void segnaFatte($, chiavi, false)} />
+              <Button key={pre + 'cf-' + r.sessione} label="✓ fatto" plain onPress={() => void segnaFatte($, chiavi, false)} />
             )}
-            {cassetto === '' ? <Button key={'cd-' + r.sessione} label="⏰ più tardi" plain onPress={() => apriDopo(r)} /> : null}
+            {cassetto === '' ? <Button key={pre + 'cd-' + r.sessione} label="⏰ più tardi" plain onPress={() => apriDopo(r)} /> : null}
           </Box>
-          {cassetto === '' && sk.rimanda === r.sessione ? scegliDopo(r, 'c') : null}
-          {aperta ? testoRiga(r, 'c') : null}
+          {cassetto === '' && sk.rimanda === r.sessione ? scegliDopo(r, pre + 'c') : null}
+          {aperta ? testoRiga(r, pre + 'c') : null}
         </Box>
       )
     }
@@ -2847,6 +2853,22 @@ export const register: Register = on => {
             onPress={() => { $.clock.after(0, () => { void carica($, true); void controllaVersione($); void leggiSchede($, true).catch(() => undefined) }) }}
           />
         </Box>
+        {/* v0.11.0 (Mario 08/12: «chi lavora ora è piccolo e in fondo»): errori in cima, poi chi lavora, poi «Da fare». */}
+        {erroriQui.length > 0 ? gruppo('⚠ Errori o bloccate', 'error', erroriQui, 'qe-', '') : null}
+        <Box key="lavorano" flexDirection="column">
+          <Button
+            key="sez-lavorano"
+            label={`${aprile('lavorano') ? '▾' : '▸'} Lavorano adesso · ${lavoranoQui.length}`}
+            plain
+            onPress={() => giraSezione('lavorano')}
+          />
+          {!aprile('lavorano') ? null : lavoranoQui.length === 0 ? (
+            <Text dimColor>Nessuna chat sta lavorando.</Text>
+          ) : (
+            lavoranoQui.slice(0, IN_QUADRO).map(s => rigaQuadro(s, 'ql-', true))
+          )}
+          {aprile('lavorano') && lavoranoQui.length > IN_QUADRO ? <Text dimColor>{`… e altre ${lavoranoQui.length - IN_QUADRO}`}</Text> : null}
+        </Box>
         {/* Sezioni che si chiudono con un clic sul titolo; lo stato resta (atomo «sezioni»). */}
         <Box key="fare" flexDirection="column" gap={1}>
           <Button key="sez-fare" label={`${aprile('fare') ? '▾' : '▸'} Da fare per te · ${adessoCose.length}`} plain onPress={() => giraSezione('fare')} />
@@ -2920,13 +2942,16 @@ export const register: Register = on => {
                   onPress={() => update($, scheda, (x): Scheda => ({ ...x, periodo: x.periodo === 'tutte' ? 'recenti' : 'tutte' }))}
                 />
               ) : null}
-              {!f.tipo && contaTipo('controllo') > 0 ? (
-                <Button
-                  key="fc"
-                  label={f.controlli ? 'Nascondi controlli' : `🔎 Mostra controlli · ${contaTipo('controllo')}`}
-                  plain
-                  onPress={() => update($, filtri, x => ({ ...x, controlli: !x.controlli }))}
-                />
+              {cassetto === '' && righeProva.length > 0 ? (
+                <Box key="prova" flexDirection="column" gap={1}>
+                  <Button
+                    key="fc"
+                    label={`${f.controlli ? '▾' : '▸'} 🔎 Da provare · ${contaTipo('controllo')}`}
+                    plain
+                    onPress={() => update($, filtri, x => ({ ...x, controlli: !x.controlli }))}
+                  />
+                  {f.controlli ? righeProva.slice(0, IN_COSE_TUTTE).map((r, i) => rigaCose(r, i, righeProva, 'k')) : null}
+                </Box>
               ) : null}
               {quanteFatte > 0 || quanteDopo > 0 || cassetto !== '' ? (
                 <Box key="cassetti" flexDirection="column">
@@ -2974,21 +2999,6 @@ export const register: Register = on => {
             ) : null}
           </Box>
         ) : null}
-        <Box key="lavorano" flexDirection="column">
-          <Button
-            key="sez-lavorano"
-            label={`${aprile('lavorano') ? '▾' : '▸'} Lavorano adesso · ${lavoranoQui.length}`}
-            plain
-            onPress={() => giraSezione('lavorano')}
-          />
-          {!aprile('lavorano') ? null : lavoranoQui.length === 0 ? (
-            <Text dimColor>Nessuna chat sta lavorando.</Text>
-          ) : (
-            lavoranoQui.slice(0, IN_QUADRO).map(s => rigaQuadro(s, 'ql-'))
-          )}
-          {aprile('lavorano') && lavoranoQui.length > IN_QUADRO ? <Text dimColor>{`… e altre ${lavoranoQui.length - IN_QUADRO}`}</Text> : null}
-        </Box>
-        {erroriQui.length > 0 ? gruppo('⚠ Errori o bloccate', 'error', erroriQui, 'qe-', '') : null}
         <Box key="chat" flexDirection="column" gap={1}>
           <Button key="sez-chat" label={`${aprile('chat') ? '▾' : '▸'} Chat · ${lista.length}`} plain onPress={() => giraSezione('chat')} />
           {aprile('chat') ? (

@@ -39,6 +39,8 @@ export type Cosa = {
   // la chat della scheda, o la pagina); vecchia = scheda importata (con `fonte`, senza `chat_nata`): sta fra le vecchie.
   link?: string
   vecchia?: boolean
+  // v0.11.0: la priorità della scheda (1 blocca, 2 normale, 3 poco urgente): ordina «Da fare per te» dopo le 🛑.
+  priorita?: number
 }
 // v0.6.4: «fatte» è passato in `Scheda.cassetto`; v0.6.5: «progetto» è passato in `vista.progetto` (un solo selettore).
 // Un valore vecchio salvato coi campi in più non fa niente.
@@ -111,6 +113,8 @@ declare module 'claude-code' {
       perse: Record<string, Cosa[]>
       // v0.8.0: stato della memoria comune (solo in memoria: si rifà a ogni avvio).
       comune: Comune
+      // v0.10.0: le schede aperte della pagina «Da fare» (dichiarata solo dalla 0.11.0: prima mancava, validate rosso).
+      schede: Cosa[]
     }
   }
 }
