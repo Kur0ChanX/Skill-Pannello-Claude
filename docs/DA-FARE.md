@@ -2,12 +2,11 @@
 
 | N | Cosa | Chi | Urgenza |
 |---|---|---|---|
-| C1 | Mod Sforzo + kit Ynoy: prova nell'app, poi unione su `main` (piano: `docs/lavori-in-corso/C1-sforzo-e-kit.md`). 👁 Lo vedi: sul telefono, sotto la risposta a «grazie», «🧠 Sforzo: resta Extra · chat vicina al riassunto» (in una chat corta «Basso invece di Extra») · prova: foto di Mario | Mario, poi Claude | alta |
+| C1 | Mod Sforzo + kit Ynoy: riga sul telefono FATTA (v0.4.1, foto di Mario 12/12 09:15 `archivio/C1/mario-2026-12-12-0915-telefono-riga-ok.jpg`). Resta: unione su `main` col sì di Mario (piano: `docs/lavori-in-corso/C1-sforzo-e-kit.md`). 👁 Lo vedi: dal negozio delle mod la voce «sforzo» v0.4.1 · prova: `main` contiene `sforzo/` | Mario, poi Claude | media |
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 12/12 · 🟡 Principale r1 · (scheda B1 da scrivere: in questa chat manca lo strumento della pagina «Da fare») · 📌 Di cosa parliamo: la mod Sforzo ora scrive una riga sotto la risposta (scelta 1 di Mario). Prova: scrivi «grazie» e manda la foto della riga. Poi: 1 · Unisci tutto su main · 2 · Aspetto.
-- 12/12 · 🟡 Principale r2 · (scheda B2 da scrivere: in questa chat manca lo strumento della pagina «Da fare») · 📌 Di cosa parliamo: mod Sforzo v0.4.0, la riga «🧠 Sforzo» ora è dentro la risposta (scelta 1 di Mario 12/12). Prova: a lavoro finito scrivere «grazie» e mandare la foto: atteso in fondo alla risposta «🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie».
+- 12/12 · 🟡 Principale r2 · (scheda B3 da scrivere: in questa chat manca lo strumento della pagina «Da fare») · 📌 Di cosa parliamo: pubblicare nel negozio delle mod (ramo `main`) il kit di questo progetto e la mod Sforzo «in prova». 🛑 Domanda: 1 · pubblica adesso · 2 · un giorno di uso vero qui, poi pubblico. Consiglio 2.
 
 ## 1. Claude da solo
 

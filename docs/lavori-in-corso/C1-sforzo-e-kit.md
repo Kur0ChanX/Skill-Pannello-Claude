@@ -13,8 +13,8 @@
 - Mario 12/12 ~09:05 «1 dentro la risposta»: v0.4.0, la mod aggiunge «_🧠 Sforzo: …_» in fondo all'ultima risposta del turno (pezzo di testo in `turn.step`, prima del pezzo `stop` con `end_turn`, una volta per turno); se il turno finisce senza testo resta la nota sotto. 16 prove su 16, validate e tsc puliti. Copia di prima: `scratchpad/register-0.3.0.tsx`.
 - 09:09 primo «grazie» con v0.4.0: nessuna riga nel testo salvato. Messa una DIAGNOSI temporanea nella copia viva (`register.tsx`, righe «DIAGNOSI», scrive `scratchpad/sforzo-diagnosi.jsonl`; NON nel repo). 09:11 la diagnosi funziona: il flusso è engine, thinking…, text<n>, stop:<motivo>, engine (dopo lo stop c'è ancora un pezzo engine).
 - 09:12 causa PROVATA dal registro: la mod mandava la riga (scritta=true) ma dopo il pezzo «engine» che chiude il blocco di testo, e il motore la perdeva. v0.4.1: i pezzi «engine» dopo il testo si tengono da parte e la riga entra prima di loro. Le prove non possono fingere i pezzi «engine» (il banco di prova li rifiuta): la conferma è solo dal vivo.
+- 09:15 FATTO: foto di Mario, sul telefono la riga in corsivo in fondo alla risposta («🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie»), e nel testo salvato c'è. Diagnosi tolta dalla copia viva (= repo).
 
 ## Punto esatto e prossimo passo
-1. Kit fatto (51 prove verdi, pushato).
-2. Mario: «grazie» SENZA foto (con una foto la mod lascia il livello della chat, niente riga: 09:14) → v0.4.1 dal vivo: guardare il testo salvato della risposta (registro della chat) e la foto di Mario. Poi togliere la DIAGNOSI dalla copia viva (il repo è già senza).
-3. Poi chiedere «1 · Unisci tutto su main · 2 · Aspetto» (su `main` andrebbero kit + Sforzo in prova + README).
+1. Riga sul telefono fatta (v0.4.1).
+2. Domanda a Mario: 1 · pubblica su `main` adesso · 2 · un giorno di uso vero, poi pubblico (consiglio 2). Su `main` andrebbero kit + Sforzo in prova + README; prima il giro di prove in locale (`.claude/progetto.json` giro locale) e la skill `pr`.
