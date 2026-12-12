@@ -8,6 +8,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 12/12 · 🛑 · 🟡 Principale r3 · 📮 B2 (scheda non scritta: pagina «Da fare» 404) · 📌 Di cosa parliamo: chat nuova invece del riassunto (C3) e mod Sforzo spenta nelle chat nuove (E5). 🛑 Domanda: posso correggere i file del kit in `.claude/`? 1 · sì, la rete del riassunto e la mod riaccesa da sola · 2 · solo la rete del riassunto · 3 · no. Consiglio 1.
 
 ## 1. Claude da solo
 
