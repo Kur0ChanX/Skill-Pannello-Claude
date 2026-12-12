@@ -1,11 +1,13 @@
-# Ultima risposta di Claude (12/12/2026 09:19 ora italiana)
+# Ultima risposta di Claude (12/12/2026 09:35 ora italiana)
 
-Ho capito: scelta 2, Sforzo resta in prova qui per un giorno e poi la pubblico.
+Ho capito: vuoi che la mod cambi anche il modello, ma solo verso il basso. Haiku per «grazie» e «ok», Sonnet per le cose semplici.
 
-✅ **FATTO**
-- Domanda chiusa. Il piano è scritto in «Da fare» e salvato su GitHub.
-- Ho messo una **sveglia** (un promemoria automatico che riapre questa chat) per **domani, 13/12, alle 19:00**. A quell'ora rileggo come si è comportata la mod durante il giorno. Se non ci sono problemi la pubblico nel negozio delle mod e te lo dico. Se trovo problemi, li correggo e ti chiedo prima di pubblicare.
+💡 **PARERE, con i prezzi ufficiali di oggi** (listino Anthropic del 09/11/2026)
+- **Hai ragione su un punto**: la mod il modello lo può cambiare, l'ho verificato nelle istruzioni per chi scrive le mod.
+- **Il punto delicato è la rilettura.** A ogni messaggio il modello rilegge tutta la chat, sempre: senza la chat non sa di cosa parliamo. Opus però la tiene in **cache** (memoria veloce) e rileggerla gli costa pochissimo. Haiku e Sonnet non possono usare la cache …
 
-───
-💡 **PARERE**
-Perché la prova serva, oggi e domani usa questa chat per cose vere: un «rapido», un bug, un …
+## Domande a Mario
+
+❓ **DOMANDE** 🛑 (sostituisce quella di prima)
+📌 Quali migliorie fare alla mod Sforzo:
+1 · Haiku per saluti e «ok» solo nelle chat corte · 2 · parole tue + impara dai «pensaci bene» · 3 · conto del risparmio · 4 · tutte e tre ← consiglio · 5 · niente
