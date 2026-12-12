@@ -55,3 +55,6 @@ Mi torna utile se mi cambia il motore solo però verso il basso, ad esempio in S
 
 ## 2026-12-12 10:48 · 01Rwcxc48Y5h
 si rvc ha fatto il progetto su un altro account
+
+## 2026-12-12 13:17 · 01Rwcxc48Y5h
+cerca di imparare sempre dagli errori Allenati per perfezionarti e migliorarti mangenendo la luccidità e risparmiando Token
