@@ -4,6 +4,12 @@
 // - lavori difficili (bug, piano, «spiegami», «pensaci bene», testi lunghi) → ragiona di più;
 // - nessun segnale chiaro → resta il livello della chat (nessun rischio di peggiorare le risposte).
 // Mai «massimo» da sola: costa molto, solo se Mario lo fissa a mano. I sotto-agenti non si toccano.
+// Col kit Ynoy (v0.2.0, Mario 12/12 «vedere abbinato al kit come si comporta»): gli hook del kit vedono sempre il livello
+// della chat (provato: «effort» degli hook e CLAUDE_EFFORT restano quelli della chat). Il riassunto della Compattazione
+// Ynoy non passa di qui (provato con un /compact vero: nessuna richiesta nella mod), quindi è sempre al livello pieno.
+// Mai abbassare, invece: nella zona dei preavvisi del kit (dal 2° preavviso di .claude/riassunto.json, sennò 270k),
+// nel primo messaggio dopo un riassunto (si rilegge il ponte), nelle consegne (parole o skill/script/create_session),
+// e dopo un controllo del kit che fa ripartire Claude a fine risposta (Stop bloccato: si corregge a livello pieno).
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
@@ -24,6 +30,12 @@ const scelta = atom({ plugin: 'sforzo', key: 'scelta' } as const, NESSUNA, { sha
 const usato = atom({ plugin: 'sforzo', key: 'usato' } as const, null as Usato | null, { shape: 'usato-1' })
 // Fisso vale solo per questa chat: una chat nuova riparte da «auto» (così non resta «basso» per sempre per sbaglio).
 const modo = atom({ plugin: 'sforzo', key: 'modo' } as const, 'auto' as Modo)
+// Quanto è lunga la chat (token dell'ultima richiesta) e se si è appena riassunta: restano anche quando la mod si ricarica.
+const contesto = atom({ plugin: 'sforzo', key: 'contesto' } as const, 0)
+const dopoRiassunto = atom({ plugin: 'sforzo', key: 'dopoRiassunto' } as const, false)
+
+// Zona dei preavvisi del kit: da qui in su mai abbassare. Se il progetto ha .claude/riassunto.json vale il suo ultimo preavviso.
+const ZONA_BASE = 270_000
 
 // ---------- le regole (funzione pura: la provano i test) ----------
 
@@ -42,8 +54,14 @@ const pulisci = (t: string): string => {
 const parole = (elenco: string): RegExp => new RegExp(`(^|[^a-z0-9])(${elenco})(?=[^a-z0-9]|$)`, 'g')
 
 const A_FONDO = parole(
-  'ragiona bene|ragionaci|pensaci bene|pensa bene|con calma|a fondo|attentamente|con attenzione|ultrathink|massima attenzione|fallo bene|senza fretta',
+  [
+    'ragiona bene', 'ragionaci', 'pensaci bene', 'pensa bene', 'con calma', 'a fondo', 'attentamente', 'con attenzione',
+    'ultrathink', 'massima attenzione', 'massima cura', 'cura e attenzione', 'massimo ragionamento', 'genialita',
+    'genialità', 'fallo bene', 'senza fretta',
+  ].join('|'),
 )
+// Passaggio di consegne (la «rete» del kit quando il riassunto non parte): sempre al livello della chat.
+const CONSEGNE = parole('consegne|passaggio di consegne|passa le consegne|handoff|sessione nuova|nuova sessione|chat nuova|nuova chat')
 const RAPIDO = parole('rapido|veloce|al volo|in breve|breve|ferma|stop')
 const SALUTI = /^(grazie( mille| tante)?|ciao|buongiorno|buonasera|buonanotte|notte|a dopo|a domani)[\s.!,]*(ciao|grazie)?[\s.!]*$/
 const SCELTA_NUMERO = /^\s*\d{1,2}\s*[.)]?\s*$/
@@ -65,6 +83,7 @@ export const scegli = (testo: string, conFoto = false): Scelta => {
 
   const fondo = conta(A_FONDO, s)
   if (fondo.length > 0) return { livello: 'xhigh', verso: 'su', motivo: `hai scritto «${fondo[0]}»` }
+  if (conta(CONSEGNE, s).length > 0) return { livello: null, verso: null, motivo: 'passaggio di consegne: livello della chat' }
 
   const difficili = [...new Set(conta(DIFFICILE, s))]
   const codice = /```|traceback|exception|\bat [\w.$]+ ?\(.*:\d+/.test(testo)
@@ -94,6 +113,35 @@ export const scegli = (testo: string, conFoto = false): Scelta => {
   if (s.length <= 60 && s.endsWith('?')) return { livello: 'medium', verso: 'giu', motivo: 'domanda breve' }
 
   return { livello: null, verso: null, motivo: 'nessun segnale: livello della chat' }
+}
+
+/** Le difese per il kit: una scelta che abbassa diventa «livello della chat» quando abbassare è rischioso. */
+export const proteggi = (s: Scelta, p: { contesto: number; zona: number; dopoRiassunto: boolean }): Scelta => {
+  if (s.verso !== 'giu') return s
+  if (p.dopoRiassunto) return { livello: null, verso: null, motivo: 'chat appena riassunta: riparte al livello della chat' }
+  if (p.contesto >= p.zona) return { livello: null, verso: null, motivo: 'chat vicina al riassunto del kit: livello della chat' }
+
+  return s
+}
+
+/** Una chiamata che vuol dire «sto facendo le consegne»: skill o script delle consegne, o una sessione nuova. */
+export const tocca_consegne = (tool: string, x: Record<string, unknown>): boolean =>
+  (tool === 'Skill' && /consegne/i.test(String(x.skill ?? ''))) ||
+  (tool === 'Bash' && /consegne\.py/.test(String(x.command ?? ''))) ||
+  (tool === 'Read' && /skills\/consegne\//.test(String(x.file_path ?? ''))) ||
+  tool.endsWith('create_session')
+
+/** L'ultimo preavviso di .claude/riassunto.json del kit; ZONA_BASE se non c'è o non torna. */
+export const zonaDalKit = (testo: string | null): number => {
+  try {
+    const d = JSON.parse(testo ?? '') as { preavvisi?: unknown }
+    const n = Array.isArray(d.preavvisi) ? d.preavvisi.filter((x): x is number => typeof x === 'number') : []
+    const z = n.length ? Math.max(...n) : 0
+
+    return z >= 50_000 && z <= 1_000_000 ? z : ZONA_BASE
+  } catch {
+    return ZONA_BASE
+  }
 }
 
 /** Il livello da mandare, dato quello della chat (`attuale`). undefined = non cambiare niente. */
@@ -149,12 +197,18 @@ const riassunto = async ($: EngineInterface): Promise<string> => {
 export const register: Register = on => {
   // La scelta del messaggio in corso; null = il turno non viene da un messaggio di Mario (resta tutto com'è).
   let corrente: Scelta | null = null
+  let zona = ZONA_BASE
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'sforzo',
       description: 'Quanto far ragionare Claude: /sforzo auto | basso | medio | alto | molto alto | massimo',
     })
+    try {
+      zona = zonaDalKit(await $.fs.read('.claude/riassunto.json'))
+    } catch {
+      zona = ZONA_BASE // progetto senza kit o senza riassunto.json
+    }
 
     return next(e)
   })
@@ -167,7 +221,13 @@ export const register: Register = on => {
       } else if (AUTOMATICI.has(e.origin.kind)) {
         corrente = null // avvisi di lavori in sottofondo, compiti programmati, altre chat: livello della chat
       } else {
-        const s = scegli(e.text, (e.attachments?.length ?? 0) > 0)
+        const dopo = await read($, dopoRiassunto)
+        const s = proteggi(scegli(e.text, (e.attachments?.length ?? 0) > 0), {
+          contesto: await read($, contesto),
+          zona,
+          dopoRiassunto: dopo,
+        })
+        if (dopo) await update($, dopoRiassunto, () => false) // protegge un messaggio solo
         corrente = s
         await update($, scelta, () => s)
       }
@@ -184,14 +244,52 @@ export const register: Register = on => {
     const attuale = e.effort
     let nuovo: Livello | undefined
     try {
+      // La chat è entrata nella zona del riassunto durante il turno: da qui in poi niente abbassamenti.
+      if (corrente?.verso === 'giu' && (await read($, contesto)) >= zona) corrente = null
       nuovo = decidi(await read($, modo), corrente, attuale)
       if (e.index === 0 || nuovo) await update($, usato, () => ({ da: attuale, a: nuovo ?? attuale }))
     } catch {
       nuovo = undefined // in caso di guasto la richiesta parte com'era
     }
 
-    return yield* next(nuovo ? { ...e, effort: nuovo } : e)
+    const r = yield* next(nuovo ? { ...e, effort: nuovo } : e)
+    try {
+      const u = r.usage
+      if (u) await update($, contesto, () => u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens)
+    } catch {
+      // la misura manca: resta quella di prima
+    }
+
+    return r
   })
+
+  // Consegne in corso (skill, script, sessione nuova): il resto del turno al livello della chat.
+  on('tool.call', ($, e, next) => {
+    if (corrente?.verso === 'giu' && tocca_consegne(e.tool, e as unknown as Record<string, unknown>)) corrente = null
+
+    return next(e)
+  }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai il kit né la chat
+
+  // Un controllo del kit a fine risposta (cancello-fatto, lingua, domande…) blocca e fa ripartire Claude:
+  // la correzione si fa al livello della chat, non a quello abbassato.
+  on('classic.Stop', async ($, e, next) => {
+    const r = await next(e)
+    if (r.block && corrente?.verso === 'giu') corrente = null
+
+    return r
+  }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai il kit né la chat
+
+  // Riassunto della chat (Compattazione Ynoy, /compact o automatico): il resto del turno e il messaggio dopo a livello pieno.
+  on('session.compact', async ($, e, next) => {
+    const r = await next(e)
+    if (e.agentId === undefined && !('skip' in r && r.skip)) {
+      if (corrente?.verso === 'giu') corrente = null
+      await update($, dopoRiassunto, () => true)
+      await update($, contesto, () => 0)
+    }
+
+    return r
+  }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai il kit né la chat
 
   on('turn.complete', async ($, e, next) => {
     if (e.agentId === undefined) corrente = null

@@ -18,6 +18,6 @@ export type Modo = 'auto' | Livello
 
 declare module 'claude-code' {
   interface PluginState {
-    sforzo: { scelta: Shaped<Scelta>; usato: Shaped<Usato | null>; modo: Modo }
+    sforzo: { scelta: Shaped<Scelta>; usato: Shaped<Usato | null>; modo: Modo; contesto: number; dopoRiassunto: boolean }
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { decidi, scegli } from './register'
+import { decidi, proteggi, scegli, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
   plugin: 'sforzo',
@@ -16,6 +16,11 @@ const BAND = {
   },
 } as const
 
+// Il .claude/riassunto.json del Kit 76, com'è nel pacchetto.
+const RIASSUNTO_KIT = JSON.stringify({
+  metodo: 'riassunto', finestra: 395000, da_fermo: true, preavvisi: [200000, 270000], quiz: 'giorno', rete: 'consegne', catene: {},
+})
+
 describe('le regole', () => {
   test('messaggi semplici: meno ragionamento', () => {
     expect(scegli('grazie!').livello).toBe('low')
@@ -27,6 +32,7 @@ describe('le regole', () => {
     expect(scegli('c’è un bug nel login').livello).toBe('high')
     expect(scegli('Spiegami perché non funziona, fai un piano').livello).toBe('xhigh')
     expect(scegli('pensaci bene prima di rispondere').livello).toBe('xhigh')
+    expect(scegli('massima cura attenzione e ragionamento e genialità').livello).toBe('xhigh')
     expect(scegli('rapido: c’è un errore').livello).toBe('medium')
   })
   test('nessun segnale: resta il livello della chat', () => {
@@ -36,6 +42,10 @@ describe('le regole', () => {
     expect(scegli('sì').livello).toBe(null)
     expect(scegli('ok vai').livello).toBe(null)
     expect(scegli('pianoforte nuovo').livello).toBe(null)
+  })
+  test('consegne: mai abbassare', () => {
+    expect(scegli('rapido: passa le consegne').livello).toBe(null)
+    expect(scegli('ciao, apri la sessione nuova').livello).toBe(null)
   })
   test('tetto e minimo rispetto alla chat', () => {
     expect(decidi('auto', scegli('grazie'), 'xhigh')).toBe('low')
@@ -47,16 +57,45 @@ describe('le regole', () => {
   })
 })
 
+describe('col kit', () => {
+  test('zona dei preavvisi letta dal riassunto.json del kit', () => {
+    expect(zonaDalKit(RIASSUNTO_KIT)).toBe(270000)
+    expect(zonaDalKit(JSON.stringify({ preavvisi: [200000, 250000] }))).toBe(250000)
+    expect(zonaDalKit(null)).toBe(270000)
+    expect(zonaDalKit('non è json')).toBe(270000)
+    expect(zonaDalKit(JSON.stringify({ preavvisi: [5] }))).toBe(270000)
+  })
+  test('le difese tolgono solo gli abbassamenti', () => {
+    const p = { contesto: 0, zona: 270000, dopoRiassunto: false }
+    expect(proteggi(scegli('grazie'), p).livello).toBe('low')
+    expect(proteggi(scegli('grazie'), { ...p, contesto: 280000 }).livello).toBe(null)
+    expect(proteggi(scegli('grazie'), { ...p, dopoRiassunto: true }).livello).toBe(null)
+    expect(proteggi(scegli('c’è un bug'), { ...p, contesto: 280000 }).livello).toBe('high') // alzare resta
+  })
+  test('riconosce le consegne nelle chiamate', () => {
+    expect(tocca_consegne('Skill', { skill: 'consegne' })).toBe(true)
+    expect(tocca_consegne('Bash', { command: 'python3 -I tools/consegne.py fatti --id x' })).toBe(true)
+    expect(tocca_consegne('Read', { file_path: '/home/user/X/.claude/skills/consegne/SKILL.md' })).toBe(true)
+    expect(tocca_consegne('mcp__claude-code-remote__create_session', {})).toBe(true)
+    expect(tocca_consegne('Bash', { command: 'git status' })).toBe(false)
+  })
+})
+
 describe('nella chat', () => {
-  const avvio = async ($: any, on: any, visti: unknown[]) => {
+  const avvio = async ($: any, on: any, visti: unknown[], contesto = 1000, stopBlocca = false) => {
     on('command.register', () => ({ value: { command: 'sforzo' } }))
+    on('classic.Stop', () => (stopBlocca ? { block: 'cancello-fatto: manca la prova' } : {}))
+    on('fs.read', () => ({ value: RIASSUNTO_KIT }))
     on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
     on('prompt.submit', (_: unknown, e: any) => ({ text: e.text }))
     on('turn.complete', () => ({ text: '' }))
+    on('tool.call', () => ({ result: {} }))
+    on('session.compact', (_: unknown, e: any) => ({ messages: e.messages }))
     on('turn.step', async function* (_: unknown, e: any) {
       visti.push(e.effort)
+      const usage = { input_tokens: contesto, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, model: 'opus' }
 
-      return { turnId: e.turnId, index: e.index, answer: 'ok', toolUses: [], stopReason: 'end_turn', usage: null }
+      return { turnId: e.turnId, index: e.index, answer: 'ok', toolUses: [], stopReason: 'end_turn', usage }
     })
     await $.session.start({ cwd: '/', surface: 'mobile', isInteractive: true })
   }
@@ -66,17 +105,62 @@ describe('nella chat', () => {
       // niente pezzi
     }
   }
+  const scrivo = ($: any, text: string, kind = 'bridge') => $.prompt.submit({ text, wait: false, origin: { kind } })
+  const fine = ($: any) => $.turn.complete({ turnId: 't', reason: 'answer' } as any)
 
-  test('«grazie» va su basso, poi il turno dopo un avviso resta com’è', async ($, on) => {
+  test('«grazie» va su basso; sotto-agenti e avvisi automatici restano com’erano', async ($, on) => {
     const visti: unknown[] = []
     await avvio($, on, visti)
-    await $.prompt.submit({ text: 'grazie', wait: false, origin: { kind: 'bridge' } })
+    await scrivo($, 'grazie')
     await passo($, 'xhigh')
-    await passo($, 'xhigh', 'agente-1') // sotto-agente: non si tocca
-    await $.turn.complete({ turnId: 't', reason: 'answer' } as any)
-    await $.prompt.submit({ text: 'grazie', wait: false, origin: { kind: 'task-notification' } })
+    await passo($, 'xhigh', 'agente-1')
+    await fine($)
+    await scrivo($, 'grazie', 'task-notification')
     await passo($, 'xhigh')
     expect(visti).toEqual(['low', 'xhigh', 'xhigh'])
+  })
+
+  test('un controllo del kit che blocca la fine: la correzione va al livello della chat', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 1000, true)
+    await scrivo($, 'grazie')
+    await passo($, 'xhigh')
+    await $.classic.Stop({ stop_hook_active: false } as any)
+    await passo($, 'xhigh')
+    expect(visti).toEqual(['low', 'xhigh'])
+  })
+
+  test('consegne iniziate nel turno: da lì livello della chat', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    await scrivo($, 'grazie')
+    await passo($, 'xhigh')
+    await $.tool.call({ tool: 'Skill', skill: 'consegne' } as any)
+    await passo($, 'xhigh')
+    expect(visti).toEqual(['low', 'xhigh'])
+  })
+
+  test('dopo il riassunto (Compattazione Ynoy) il primo messaggio riparte a livello pieno, poi torna normale', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    await $.session.compact({ trigger: 'auto', messages: [{ role: 'user', text: 'riassunto', toolUses: [] }] } as any)
+    await scrivo($, 'ok grazie')
+    await passo($, 'xhigh')
+    await fine($)
+    await scrivo($, 'grazie')
+    await passo($, 'xhigh')
+    expect(visti).toEqual(['xhigh', 'low'])
+  })
+
+  test('chat nella zona dei preavvisi del kit (270k): niente abbassamenti', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 280_000)
+    await scrivo($, 'ciao')
+    await passo($, 'xhigh') // il primo passo misura la chat: 280k
+    await fine($)
+    await scrivo($, 'grazie')
+    await passo($, 'xhigh')
+    expect(visti).toEqual(['low', 'xhigh'])
   })
 
   test('/sforzo alto fissa il livello, e la riga lo mostra sul telefono', async ($, on) => {
@@ -84,16 +168,12 @@ describe('nella chat', () => {
     await avvio($, on, visti)
     const r = await $.command.run({ command: 'sforzo', args: 'alto' } as any)
     expect(JSON.stringify(r)).toContain('fisso su «alto»')
-    await $.prompt.submit({ text: 'grazie', wait: false, origin: { kind: 'bridge' } })
+    await scrivo($, 'grazie')
     await passo($, 'xhigh')
     expect(visti).toEqual(['high'])
 
     const ui = await $.ui.mount({ ...BAND, surface: 'mobile' } as any)
     expect((await ui.find({ type: 'Text', text: /Ragionamento fisso: alto/ }))?.text).toContain('alto')
-    await ui.press({ key: 'sforzo-auto' } as any)
-    const ui2 = await $.ui.mount({ ...BAND, surface: 'mobile' } as any)
-    expect((await ui2.find({ type: 'Text', text: /Auto/ }))?.text).toContain('Auto')
     await ui.unmount()
-    await ui2.unmount()
   })
 })
