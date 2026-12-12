@@ -8,8 +8,9 @@
 - v0.3.0 (Mario 12/12 08:48 «grazie» + foto: dal telefono la riga sopra la casella non si vede, E1): scelta 1 di Mario = **riga sotto la risposta** (`rigaSotto()` in turn.complete), solo quando la mod cambia o protegge il livello. Nomi come nel selettore «Impegno» dell'app (Mario 08:52 «guarda che i modelli e pensiero sono questi»): Basso, Medio, Alto, Extra, Max. 15 prove su 15 verdi, `claude plugin validate` passa.
 - Ultracode (Mario 08:54 «c'è alche ultracod e»): la mod non lo tocca e non abbassa gli aiutanti. Nessun lavoro.
 - 12/12 ~08:56 riassunto automatico (Compattazione Ynoy): la chat continua come «Principale r2», niente consegne.
+- 08:58 foto di Mario (`archivio/C1/mario-2026-12-12-0858-telefono-riga-*.jpg`): nessuna riga. Causa provata dal registro: il «grazie» era in coda dentro il mio turno, la mod non l'ha visto come messaggio nuovo (E2). Ancora da sapere: se la riga sotto la risposta arriva al telefono.
 
 ## Punto esatto e prossimo passo
 1. Kit fatto (51 prove verdi, pushato).
-2. Mario: foto della riga sotto la risposta dopo «grazie» (attesa: «🧠 Sforzo: resta Extra · chat vicina al riassunto»; dopo il riassunto la chat è leggera, la riga può non comparire più: va bene, compare solo quando la mod cambia o protegge).
+2. Mario: «grazie» mandato a turno finito + foto. Atteso: «🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie». Se non c'è: la riga di turn.complete non arriva al telefono → cercare un'altra strada.
 3. Poi chiedere «1 · Unisci tutto su main · 2 · Aspetto» (su `main` andrebbero kit + Sforzo in prova + README).
