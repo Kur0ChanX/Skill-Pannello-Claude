@@ -40,21 +40,21 @@ Motore: **claude-opus-5-5** (Opus 5.5) · impegno **Extra** (`xhigh`, dal regist
 
 ## Messaggi di Mario di questa sessione
 Scritti dallo script (C469): dopo «→» cosa ne è stato (C…, file, commit o «risposta alla domanda N»).
-- 2026-12-12 08:36 · Mod Claude 🧩 → 
-- 2026-12-12 08:48 · grazie → 
-- 2026-12-12 08:52 · riga sotto la risposta guarda che i modelli e pensiero sono questi → 
-- 2026-12-12 08:54 · c'è alche ultracod e → 
-- 2026-12-12 08:55 · grazie → 
-- 2026-12-12 09:01 · grazie → 
-- 2026-12-12 09:05 · 1 dentro la risposta → 
-- 2026-12-12 09:10 · grazie → 
-- 2026-12-12 09:12 · grazie → 
-- 2026-12-12 09:14 · grazie → 
-- 2026-12-12 09:15 · Ecco la foto della riga → 
-- 2026-12-12 09:16 · Spiegami come si comporta lui può solo scendere come potenza e poi il modore non… → 
-- 2026-12-12 09:19 · 2 dopo un giorno di uso vero → 
-- 2026-12-12 09:33 · si può migliorare questa skill? → 
-- 2026-12-12 09:34 · Mi torna utile se mi cambia il motore solo però verso il basso, ad esempio in So… → 
+- 2026-12-12 08:36 · Mod Claude 🧩 → nome del progetto nel kit (fatto, CLAUDE.md)
+- 2026-12-12 08:48 · grazie → prova riga: arrivato in coda (E2)
+- 2026-12-12 08:52 · riga sotto la risposta guarda che i modelli e pensiero sono questi → v0.3.0 riga sotto + nomi del selettore (fatto)
+- 2026-12-12 08:54 · c'è alche ultracod e → risposta: la mod non tocca Ultracode
+- 2026-12-12 08:55 · grazie → prova in coda (E2)
+- 2026-12-12 09:01 · grazie → prova: nota non visibile sul telefono → domanda
+- 2026-12-12 09:05 · 1 dentro la risposta → v0.4.0/0.4.1 riga dentro la risposta (fatto)
+- 2026-12-12 09:10 · grazie → prova v0.4.0: riga persa → diagnosi
+- 2026-12-12 09:12 · grazie → diagnosi: causa trovata → v0.4.1
+- 2026-12-12 09:14 · grazie → con foto: niente riga (giusto)
+- 2026-12-12 09:15 · Ecco la foto della riga → riga vista sul telefono (C1 fatta)
+- 2026-12-12 09:16 · Spiegami come si comporta lui può solo scendere come potenza e poi il modore non… → spiegato; E4 corretto (v0.4.2)
+- 2026-12-12 09:19 · 2 dopo un giorno di uso vero → C1 + sveglia 13/12 19:00
+- 2026-12-12 09:33 · si può migliorare questa skill? → domanda migliorie (aperta)
+- 2026-12-12 09:34 · Mi torna utile se mi cambia il motore solo però verso il basso, ad esempio in So… → conti dei prezzi + domanda migliorie 1-5 (aperta)
 
 Ultimo, intero:
 > Mi torna utile se mi cambia il motore solo però verso il basso, ad esempio in Sonnet, oppure se rispondo, cosa ne so, grazie, ok, mi va in Haiku se mi fa domande molto semplici, perché a volte non per forza richiede sempre la rilettura di tutta la chat. E poi il programma lo sponsorizzano questo come che cambia anche il motore, quindi se l'hanno fatto cambiare anche il motore ci sarà un beneficio. Non penso che l'abbiano fatto contando che rilegge tutto ed c'è un esubero di token, se no non avrebbe senso la nascita di questa skill.
