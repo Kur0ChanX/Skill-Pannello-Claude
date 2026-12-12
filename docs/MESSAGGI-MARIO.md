@@ -49,3 +49,6 @@ Mi torna utile se mi cambia il motore solo però verso il basso, ad esempio in S
 
 ## 2026-12-12 09:47 · 01Rwcxc48Y5h
 4 tutte e tre perché chat nuova?!?!?!?!? se abbiamo la compattazione Ynoy........
+
+## 2026-12-12 10:14 · 01Rwcxc48Y5h
+1 sì, correggi rete del riassunto e mod all'avvio

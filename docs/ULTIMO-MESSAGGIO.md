@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (12/12/2026 09:47 ora italiana)
+# Ultimo messaggio di Mario (12/12/2026 10:14 ora italiana)
 
-4 tutte e tre perché chat nuova?!?!?!?!? se abbiamo la compattazione Ynoy........
+1 sì, correggi rete del riassunto e mod all'avvio
