@@ -202,7 +202,7 @@ export const stimaRisparmio = (u: Consumo): number => {
 }
 
 /** La riga sotto la risposta (Mario 12/12: dal telefono la riga sopra la casella non si vede). '' = nessuna riga:
- *  compare solo quando la mod ha cambiato il livello o ha impedito di abbassarlo. Claude non la legge: zero token. */
+ *  a ogni risposta a un messaggio di Mario (scelta 1 del 12/12), anche senza cambi. Claude non la legge: zero token. */
 export const rigaSotto = (p: {
   da: Livello; a: Livello; motivo: string; protetta: string; poi: string; fisso: boolean
   motore?: { da: string; a: string; poi: boolean }; nota?: string
@@ -222,7 +222,11 @@ export const rigaSotto = (p: {
   }
   if (p.protetta) return `🧠 Sforzo: resta ${NOMI[p.da]} · ${p.protetta}${nota}`
 
-  return p.nota ? `🧠 Sforzo: ${p.nota}` : ''
+  if (p.nota) return `🧠 Sforzo: ${p.nota}`
+  // Mario 12/12 (scelta 1): la riga a ogni risposta, anche senza cambi, così si vede che la mod è accesa.
+  const chi = m ? `${nomeMotore(m.da)} · ` : ''
+
+  return `🧠 Sforzo: ${chi}${NOMI[p.da]} · nessun cambio`
 }
 
 /** Detto a Claude in ogni richiesta (12/12: una volta ha scritto da solo una riga copiata, e sbagliata). */

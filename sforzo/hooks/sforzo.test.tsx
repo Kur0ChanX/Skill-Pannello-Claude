@@ -63,7 +63,8 @@ describe('la riga sotto la risposta', () => {
     expect(rigaSotto({ ...base, a: 'low', motivo: 'solo un saluto o un grazie' })).toBe('🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie')
     expect(rigaSotto({ ...base, protetta: 'chat vicina al riassunto' })).toBe('🧠 Sforzo: resta Extra · chat vicina al riassunto')
     expect(rigaSotto({ ...base, a: 'high', fisso: true })).toBe('🧠 Sforzo: Alto invece di Extra (fisso da te)')
-    expect(rigaSotto({ ...base, motivo: 'nessun segnale: livello della chat' })).toBe('')
+    expect(rigaSotto({ ...base, motivo: 'nessun segnale: livello della chat' })).toBe('🧠 Sforzo: Extra · nessun cambio')
+    expect(rigaSotto({ ...base, motore: { da: 'claude-opus-5-5', a: 'claude-opus-5-5', poi: false } })).toBe('🧠 Sforzo: Opus · Extra · nessun cambio')
   })
 })
 
@@ -314,7 +315,8 @@ describe('nella chat', () => {
     expect(visti.at(-1)).toBe('xhigh')
     expect(await giro($, 'ok')).toContain('Basso invece di Extra · «ok» (parola tua)')
     expect(await cmd('togli ok')).toContain('Tolta')
-    expect(await giro($, 'ok')).toBe('ok')
+    // tolta la parola: niente cambio, ma la riga c'è lo stesso (Mario 12/12, scelta 1)
+    expect(await giro($, 'ok')).toBe('ok\n\n_🧠 Sforzo: Opus · Extra · nessun cambio_')
     expect(await cmd('alto')).toContain('fisso su «Alto»') // i livelli funzionano come prima
   })
 })
