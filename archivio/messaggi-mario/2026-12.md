@@ -7,3 +7,12 @@ Mod Claude 🧩
 
 ## 2026-12-12 08:48 · 01Rwcxc3w2Hs
 grazie
+
+## 2026-12-12 08:52 · 01Rwcxc3w2Hs
+riga sotto la risposta guarda che i modelli e pensiero sono questi
+
+## 2026-12-12 08:54 · 01Rwcxc3w2Hs
+c'è alche ultracod e
+
+## 2026-12-12 08:55 · 01Rwcxc3w2Hs
+grazie
