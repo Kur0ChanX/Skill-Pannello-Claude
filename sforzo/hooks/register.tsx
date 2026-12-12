@@ -86,6 +86,9 @@ export const pulisciParola = (t: string): string => senzaSegni(pulisci(t))
 /** Sceglie il livello di un messaggio. `conFoto`: il messaggio ha immagini o file. */
 const IMPARATA = 'mi avevi corretto su questo messaggio: livello della chat'
 const DELICATA = 'parola delicata'
+const RISPOSTA = 'rispondi alla mia domanda: livello della chat'
+// Un messaggio alleggerito che diventa un lavoro lungo torna al livello della chat (idea dai forum, 12/12).
+export const PASSI_LUNGO = 10
 // Cose che costano care se sbagliate: dati, soldi, chiavi, cose che non si annullano.
 const DELICATE = /(^|[^a-z0-9])(cancell\w*|elimin\w*|password|chiav[ei]|segret\w*|soldi|pagament\w*|pubblic\w*|unisci|merge|push|reset|dati veri|irreversibil\w*|sicurezza|database|migrazion\w*)(?=[^a-z0-9]|$)/
 
@@ -302,7 +305,7 @@ const gruppo = (g: unknown): Gruppo => {
   const x = (g ?? {}) as Partial<Gruppo>
   const n = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
 
-  return { n: n(x.n), uscita: n(x.uscita) }
+  return { n: n(x.n), uscita: n(x.uscita), letti: n(x.letti) }
 }
 
 const leggiConto = async ($: EngineInterface): Promise<Conto> => {
@@ -323,19 +326,24 @@ const leggiConto = async ($: EngineInterface): Promise<Conto> => {
 /** Il testo di /sforzo conto. */
 export const testoConto = (c: Conto): string => {
   const { bassi, pieni } = c.misura
-  const media = (g: Gruppo): number => (g.n ? Math.round(g.uscita / g.n) : 0)
   const virgola = (x: number): string => x.toFixed(1).replace('.', ',')
-  const tok = Math.max(0, media(pieni) - media(bassi)) * bassi.n
-  const risparmio = pieni.n >= MIN_CONFRONTO && bassi.n >= MIN_CONFRONTO
-    ? `· Ragionamento più basso: circa ${tok} token scritti in meno ≈ ${virgola((tok * PREZZI.opusUscita) / 10_000)} centesimi di dollaro (stima)`
-    : `· Ragionamento più basso: la cifra arriva con almeno ${MIN_CONFRONTO} messaggi per gruppo (ora ${bassi.n} alleggeriti e ${pieni.n} pieni)`
+  // Centesimi per messaggio: scritto + riletto dalla memoria (idea dai forum, 12/12: il grosso della spesa è rileggere la chat).
+  // Stima: senza la scrittura della memoria, uguale nei due gruppi.
+  const cent = (g: Gruppo): number => (g.n ? (g.uscita * PREZZI.opusUscita + g.letti * PREZZI.opusLettura) / 10_000 / g.n : 0)
+  const tok = (g: Gruppo): number => (g.n ? Math.round(g.uscita / g.n) : 0)
+  const pronti = pieni.n >= MIN_CONFRONTO && bassi.n >= MIN_CONFRONTO
+  const esito = !pronti
+    ? `· Ragionamento più basso: la cifra arriva con almeno ${MIN_CONFRONTO} messaggi per gruppo (ora ${bassi.n} alleggeriti e ${pieni.n} pieni)`
+    : cent(bassi) > cent(pieni)
+      ? '· Attenzione: i messaggi alleggeriti costano più di quelli pieni (rifanno lavoro): la mod va rivista'
+      : `· Ragionamento più basso: circa ${virgola((cent(pieni) - cent(bassi)) * bassi.n)} centesimi di dollaro risparmiati (stima)`
 
   return [
     `🧠 Conto della mod Sforzo (dal ${c.dal})`,
     `· Messaggi alleggeriti: ${c.alleggeriti}`,
     `· Risposte con Haiku: ${c.haiku} · risparmio stimato ${virgola(c.cent)} centesimi di dollaro`,
-    `· Prova di confronto (1 messaggio semplice su ${QUOTA_CONFRONTO} resta pieno): alleggeriti ${bassi.n}, media ${media(bassi)} token scritti · pieni ${pieni.n}, media ${media(pieni)}`,
-    risparmio,
+    `· Prova di confronto (1 messaggio semplice su ${QUOTA_CONFRONTO} resta pieno): alleggeriti ${bassi.n}, in media ${tok(bassi)} token scritti e ${virgola(cent(bassi))} centesimi · pieni ${pieni.n}, ${tok(pieni)} token e ${virgola(cent(pieni))} centesimi`,
+    esito,
   ].join('\n')
 }
 
@@ -423,6 +431,10 @@ export const register: Register = on => {
   let uscitaTurno = 0 // token scritti nel turno (conversazione principale)
   // Un turno nato da un messaggio di Mario è in corso: un altro suo messaggio arrivato intanto entra nello stesso turno.
   let inCorso = false
+  // L'ultima mia risposta finiva con una domanda o delle scelte: il «sì grazie» che segue è un via, non un saluto
+  // (idea dai forum, 12/12: «ok vai» dopo un piano grosso non deve scendere).
+  let chiedeva = false
+  let lettiTurno = 0 // token riletti dalla memoria nel turno, per la prova di confronto
   // Il messaggio di Mario di prima: se era stato alleggerito e ora chiede «pensaci bene», la mod impara.
   let ultimo: { testo: string; abbassato: boolean } | null = null
   // La riga del turno, se c'è: solo per un messaggio di Mario, quando la mod ha cambiato o protetto il livello.
@@ -484,13 +496,15 @@ export const register: Register = on => {
           }
         }
         testoTurno = senzaSegni(pulisci(e.text))
-        let s = proteggi(grezza, {
+        const risposta = chiedeva && grezza.verso === 'giu' && pulisci(e.text).length <= 40
+        let s = proteggi(risposta ? { livello: null, verso: null, motivo: RISPOSTA } : grezza, {
           contesto: await read($, contesto),
           zona,
           dopoRiassunto: dopo,
         })
         confronto = false
         uscitaTurno = 0
+        lettiTurno = 0
         if (s.verso === 'giu' && s.livello !== null && !grezza.motore && (await read($, modo)) === 'auto') {
           semplici += 1
           if (semplici % QUOTA_CONFRONTO === 0) {
@@ -507,7 +521,7 @@ export const register: Register = on => {
         scritta = false
         motivoTurno = s.motivo
         inCorso = true
-        protetta = (grezza.verso === 'giu' && s.livello === null) || grezza.motivo === IMPARATA || grezza.motivo.startsWith(DELICATA) || confronto ? s.motivo : ''
+        protetta = (grezza.verso === 'giu' && s.livello === null) || grezza.motivo === IMPARATA || grezza.motivo.startsWith(DELICATA) || risposta || confronto ? s.motivo : ''
         poi = ''
         await update($, scelta, () => s)
       }
@@ -527,6 +541,7 @@ export const register: Register = on => {
     try {
       // La chat è entrata nella zona del riassunto durante il turno: da qui in poi niente abbassamenti.
       if (corrente?.verso === 'giu' && (await read($, contesto)) >= zona) rialza('chat vicina al riassunto')
+      if (corrente?.verso === 'giu' && e.index >= PASSI_LUNGO) rialza('lavoro più lungo del previsto')
       const m = await read($, modo)
       nuovo = decidi(m, corrente, attuale)
       const primoPasso = daMario && !primo
@@ -597,7 +612,10 @@ export const register: Register = on => {
       const u = r.usage
       if (u) await update($, contesto, () => u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens)
       if (u && motore) risparmio += stimaRisparmio(u)
-      if (u) uscitaTurno += u.output_tokens || 0
+      if (u) {
+        uscitaTurno += u.output_tokens || 0
+        lettiTurno += u.cache_read_input_tokens || 0
+      }
     } catch {
       // la misura manca: resta quella di prima
     }
@@ -651,6 +669,8 @@ export const register: Register = on => {
       riga = '' // la riga è solo un avviso: mai un guasto per lei
     }
     if (daMario) {
+      const fine = String((e as { answer?: unknown }).answer ?? '').trim().slice(-1200)
+      chiedeva = /❓|rispondi col numero|\?$/i.test(fine)
       const p = primo
       const haiku = !!motoreTurno && motoreTurno.a !== motoreTurno.da
       const abbassato = haiku || (!!p && eLivello(p.da) && eLivello(p.a) && ORDINE.indexOf(p.a) < ORDINE.indexOf(p.da))
@@ -659,7 +679,7 @@ export const register: Register = on => {
         try {
           const c = await leggiConto($)
           const { bassi, pieni } = c.misura
-          const piu = (g: Gruppo): Gruppo => ({ n: g.n + 1, uscita: g.uscita + uscitaTurno })
+          const piu = (g: Gruppo): Gruppo => ({ n: g.n + 1, uscita: g.uscita + uscitaTurno, letti: g.letti + lettiTurno })
           await $.store.set('conto', {
             ...c,
             alleggeriti: c.alleggeriti + (abbassato ? 1 : 0),
