@@ -2,9 +2,9 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-12",
-"turni": 11,
-"peso": 3321991,
-"uscita": 128943,
+"turni": 13,
+"peso": 3594622,
+"uscita": 144943,
 "contesto_max": 298945,
 "anomalie": [
 "28k token scritti in un turno",
@@ -12,26 +12,27 @@
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 0,
-"strumenti": 123,
+"strumenti": 139,
 "motori": {
-"opus": 3321991
+"opus": 3594622
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-212,
-20062854,
-536624,
+234,
+21680458,
+561303,
 0,
-128943
+144943
 ]
 },
-"costo": 10.8853,
+"costo": 11.7264,
 "blocchi": {
 "Stop 16 · There are uncommitted changes in": 1,
-"Stop 8 · Il turno finisce con una": 2,
+"Stop 8 · Il turno finisce con una": 3,
 "Stop 7 · Posto da aprire senza collegamento": 1,
-"Stop 8 · Segno delle domande nel titolo": 1
+"Stop 8 · Segno delle domande nel titolo": 2,
+"Stop 7 · Domanda a Mario poco chiara": 1
 },
 "esempi_blocchi": {
 "Stop 16 · There are uncommitted changes in": [
@@ -39,13 +40,18 @@
 ],
 "Stop 8 · Il turno finisce con una": [
 "09:40 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 🧩 Principale r3 ❓1 · scegli migliorie»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo qu",
-"13:22 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r4 · Sforzo in uso»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo m"
+"13:22 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r4 · Sforzo in uso»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo m",
+"13:52 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 🧩 Principale r4 ❓2 · riga Sforzo»): il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga di oggi in «## 0. "
 ],
 "Stop 7 · Posto da aprire senza collegamento": [
 "10:49 · Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti i progetti»): «1. Entra con l'altro account e apri la chat che cura il kit (progetto ». Su quel"
 ],
 "Stop 8 · Segno delle domande nel titolo": [
-"10:49 · Segno delle domande nel titolo «🟡 🧩 Principale r3 ❓1 · passo nel kit» (era «🟡 🧩 Principale r3 · passo nel kit»; C454, « ❓N»): rinomina SOLO col titolo «🟡 🧩 Principale r3 ❓1 · passo nel kit» (set_sessi"
+"10:49 · Segno delle domande nel titolo «🟡 🧩 Principale r3 ❓1 · passo nel kit» (era «🟡 🧩 Principale r3 · passo nel kit»; C454, « ❓N»): rinomina SOLO col titolo «🟡 🧩 Principale r3 ❓1 · passo nel kit» (set_sessi",
+"13:49 · Segno delle domande nel titolo «🟡 🧩 Principale r4 ❓1 · messaggio al kit» (era «🟡 🧩 Principale r4 · messaggio al kit»; C454, « ❓N»): rinomina SOLO col titolo «🟡 🧩 Principale r4 ❓1 · messaggio al kit» ("
+],
+"Stop 7 · Domanda a Mario poco chiara": [
+"13:52 · Domanda a Mario poco chiara («❓ DOMANDE 🛑 Quando vuoi vedere la riga «🧠 Sforzo»? 1. **A og», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce"
 ]
 },
 "costo_fredde": 2.3456,
