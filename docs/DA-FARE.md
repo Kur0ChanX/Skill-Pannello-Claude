@@ -7,6 +7,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 12/12 · 🛑 · 🟡 Principale r4 · ❓ 📌 Di cosa parliamo: il progetto Mod Claude su GitHub è pubblico (messaggi e foto leggibili) · 1 · resta pubblico · 2 · privato, sistemando prima pannello Sessioni e sveglia del kit con una chiave di sola lettura (consiglio).
 
 ## 1. Claude da solo
 
