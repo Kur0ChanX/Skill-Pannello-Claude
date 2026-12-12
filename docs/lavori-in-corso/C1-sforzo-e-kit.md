@@ -16,5 +16,5 @@
 
 ## Punto esatto e prossimo passo
 1. Kit fatto (51 prove verdi, pushato).
-2. Mario: «grazie» → v0.4.1 dal vivo: guardare il testo salvato della risposta (registro della chat) e la foto di Mario. Poi togliere la DIAGNOSI dalla copia viva (il repo è già senza).
+2. Mario: «grazie» SENZA foto (con una foto la mod lascia il livello della chat, niente riga: 09:14) → v0.4.1 dal vivo: guardare il testo salvato della risposta (registro della chat) e la foto di Mario. Poi togliere la DIAGNOSI dalla copia viva (il repo è già senza).
 3. Poi chiedere «1 · Unisci tutto su main · 2 · Aspetto» (su `main` andrebbero kit + Sforzo in prova + README).
