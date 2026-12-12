@@ -13,7 +13,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, TurnStepChunk } from 'claude-code'
 
-import type { Livello, Modo, Scelta, Usato } from '../types'
+import type { Conto, Livello, Mie, Modo, Scelta, Usato } from '../types'
 
 const ORDINE: Livello[] = ['low', 'medium', 'high', 'xhigh', 'max']
 const NOMI: Record<Livello, string> = {
@@ -63,7 +63,8 @@ const A_FONDO = parole(
 // Passaggio di consegne (la «rete» del kit quando il riassunto non parte): sempre al livello della chat.
 const CONSEGNE = parole('consegne|passaggio di consegne|passa le consegne|handoff|sessione nuova|nuova sessione|chat nuova|nuova chat')
 const RAPIDO = parole('rapido|veloce|al volo|in breve|breve|ferma|stop')
-const SALUTI = /^(grazie( mille| tante)?|ciao|buongiorno|buonasera|buonanotte|notte|a dopo|a domani)[\s.!,]*(ciao|grazie)?[\s.!]*$/
+// «ok grazie» sì, «ok» da solo no: spesso vuol dire «procedi» (Mario 12/12, scelta 4: Haiku solo per i saluti).
+const SALUTI = /^((ok|okay|perfetto|ottimo|va bene)[\s,.!]*)?(grazie( mille| tante)?|ciao|buongiorno|buonasera|buonanotte|notte|a dopo|a domani)[\s.!,]*(ciao|grazie)?[\s.!]*$/
 const SCELTA_NUMERO = /^\s*\d{1,2}\s*[.)]?\s*$/
 const DIFFICILE = parole(
   [
@@ -75,14 +76,34 @@ const DIFFICILE = parole(
 )
 
 const conta = (re: RegExp, s: string): string[] => [...s.matchAll(re)].map(m => m[2] ?? '')
+const esc = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const senzaSegni = (t: string): string => t.replace(/[^a-z0-9àèéìòù ]+/g, ' ').replace(/\s+/g, ' ').trim()
+const NESSUNE: Mie = { su: [], giu: [], imparate: [] }
+
+/** Pulisce una parola di Mario come i messaggi (minuscole, senza accenti né segni). */
+export const pulisciParola = (t: string): string => senzaSegni(pulisci(t))
 
 /** Sceglie il livello di un messaggio. `conFoto`: il messaggio ha immagini o file. */
-export const scegli = (testo: string, conFoto = false): Scelta => {
+const IMPARATA = 'mi avevi corretto su questo messaggio: livello della chat'
+
+export const scegli = (testo: string, conFoto = false, mie: Mie = NESSUNE): Scelta => {
+  const r = scegliBase(testo, conFoto, mie)
+  // Mario aveva corretto un abbassamento su questo stesso messaggio: non si abbassa più.
+  if (r.verso === 'giu' && mie.imparate.includes(senzaSegni(pulisci(testo)))) {
+    return { livello: null, verso: null, motivo: IMPARATA }
+  }
+
+  return r
+}
+
+const scegliBase = (testo: string, conFoto: boolean, mie: Mie): Scelta => {
   const s = pulisci(testo)
   if (s === '' && !conFoto) return NESSUNA
 
   const fondo = conta(A_FONDO, s)
-  if (fondo.length > 0) return { livello: 'xhigh', verso: 'su', motivo: `hai scritto «${fondo[0]}»` }
+  if (fondo.length > 0) return { livello: 'xhigh', verso: 'su', motivo: `hai scritto «${fondo[0]}»`, correzione: true }
+  const tua = mie.su.find(w => w && conta(parole(esc(w)), senzaSegni(s)).length > 0)
+  if (tua) return { livello: 'xhigh', verso: 'su', motivo: `hai scritto «${tua}» (parola tua)`, correzione: true }
   if (conta(CONSEGNE, s).length > 0) return { livello: null, verso: null, motivo: 'passaggio di consegne: livello della chat' }
 
   const difficili = [...new Set(conta(DIFFICILE, s))]
@@ -108,7 +129,9 @@ export const scegli = (testo: string, conFoto = false): Scelta => {
     return { livello: 'high', verso: 'su', motivo: `lavoro da pensare (${perche})` }
   }
   if (conFoto) return { livello: null, verso: null, motivo: 'c’è una foto o un file: livello della chat' }
-  if (SALUTI.test(s)) return { livello: 'low', verso: 'giu', motivo: 'solo un saluto o un grazie' }
+  if (SALUTI.test(s)) return { livello: 'low', verso: 'giu', motivo: 'solo un saluto o un grazie', motore: 'haiku' }
+  const tuaGiu = mie.giu.find(w => w && w === senzaSegni(s))
+  if (tuaGiu) return { livello: 'low', verso: 'giu', motivo: `«${tuaGiu}» (parola tua)` }
   if (SCELTA_NUMERO.test(s)) return { livello: null, verso: null, motivo: 'risposta con un numero: livello della chat' }
   if (s.length <= 60 && s.endsWith('?')) return { livello: 'medium', verso: 'giu', motivo: 'domanda breve' }
 
@@ -144,18 +167,62 @@ export const zonaDalKit = (testo: string | null): number => {
   }
 }
 
+/** Sotto questa misura della chat Haiku costa meno di Opus anche rileggendo tutto (conti del 12/12:
+ *  la memoria veloce è per motore; sopra ~80k Haiku costa 2-3 volte di più, sopra 100k il suo prezzo sale). */
+export const HAIKU_FINO = 80_000
+
+/** Il motore per questo passo: 'haiku' solo per un saluto, chat corta, primo passo del turno, modo automatico. */
+export const motoreDa = (s: Scelta | null, p: { modo: Modo; contesto: number; primoPasso: boolean; modello: string }): string | undefined => {
+  if (!s || s.motore !== 'haiku' || p.modo !== 'auto' || !p.primoPasso) return undefined
+  if (p.contesto <= 0 || p.contesto >= HAIKU_FINO || /haiku/i.test(p.modello)) return undefined
+
+  return 'haiku'
+}
+
+/** Il nome del motore come lo dice l'app. */
+export const nomeMotore = (id: string): string => {
+  for (const n of ['Opus', 'Sonnet', 'Haiku', 'Fable']) if (id.toLowerCase().includes(n.toLowerCase())) return n
+
+  return id
+}
+
+// Prezzi per milione di token, in dollari: listino Anthropic del 09/11/2026, controllato il 12/12/2026.
+const PREZZI = { opusLettura: 0.2, opusUscita: 20, haikuEntrata: 0.1, haikuScrittura: 0.125, haikuLettura: 0.01, haikuUscita: 0.5 }
+type Consumo = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }
+
+/** Quanto ha fatto risparmiare una richiesta a Haiku, in centesimi di dollaro (stima prudente: Opus con la memoria veloce già
+ *  pronta e con le stesse parole in uscita; Opus ne scriverebbe di più, pensando). */
+export const stimaRisparmio = (u: Consumo): number => {
+  const tutto = u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens
+  const opus = tutto * PREZZI.opusLettura + u.output_tokens * PREZZI.opusUscita
+  const haiku = u.input_tokens * PREZZI.haikuEntrata + u.cache_creation_input_tokens * PREZZI.haikuScrittura +
+    u.cache_read_input_tokens * PREZZI.haikuLettura + u.output_tokens * PREZZI.haikuUscita
+
+  return Math.max(0, (opus - haiku) / 10_000)
+}
+
 /** La riga sotto la risposta (Mario 12/12: dal telefono la riga sopra la casella non si vede). '' = nessuna riga:
  *  compare solo quando la mod ha cambiato il livello o ha impedito di abbassarlo. Claude non la legge: zero token. */
-export const rigaSotto = (p: { da: Livello; a: Livello; motivo: string; protetta: string; poi: string; fisso: boolean }): string => {
+export const rigaSotto = (p: {
+  da: Livello; a: Livello; motivo: string; protetta: string; poi: string; fisso: boolean
+  motore?: { da: string; a: string; poi: boolean }; nota?: string
+}): string => {
+  const nota = p.nota ? ` · ${p.nota}` : ''
+  const m = p.motore
+  if (m && m.a !== m.da) {
+    const dopo = m.poi ? ` · poi ${nomeMotore(m.da)}` : ''
+
+    return `🧠 Sforzo: ${nomeMotore(m.a)} invece di ${nomeMotore(m.da)}${p.motivo ? ` · ${p.motivo}` : ''}${dopo}${nota}`
+  }
   if (p.a !== p.da) {
     const perche = p.fisso ? ' (fisso da te)' : p.motivo ? ` · ${p.motivo}` : ''
     const dopo = p.poi ? ` · poi ${NOMI[p.da]}: ${p.poi}` : ''
 
-    return `🧠 Sforzo: ${NOMI[p.a]} invece di ${NOMI[p.da]}${perche}${dopo}`
+    return `🧠 Sforzo: ${NOMI[p.a]} invece di ${NOMI[p.da]}${perche}${dopo}${nota}`
   }
-  if (p.protetta) return `🧠 Sforzo: resta ${NOMI[p.da]} · ${p.protetta}`
+  if (p.protetta) return `🧠 Sforzo: resta ${NOMI[p.da]} · ${p.protetta}${nota}`
 
-  return ''
+  return p.nota ? `🧠 Sforzo: ${p.nota}` : ''
 }
 
 /** Detto a Claude in ogni richiesta (12/12: una volta ha scritto da solo una riga copiata, e sbagliata). */
@@ -193,6 +260,88 @@ const DA_PAROLA: Record<string, Modo> = {
   massimo: 'max', max: 'max',
 }
 
+const lista = (x: unknown): string[] => (Array.isArray(x) ? x.filter((w): w is string => typeof w === 'string' && w !== '') : [])
+
+/** Le parole di Mario e i messaggi imparati, da $.store; in caso di guasto nessuna (la mod va avanti con le sue). */
+const leggiMie = async ($: EngineInterface): Promise<Mie> => {
+  try {
+    const p = ((await $.store.get('parole')) ?? {}) as { su?: unknown; giu?: unknown }
+
+    return { su: lista(p.su), giu: lista(p.giu), imparate: lista(await $.store.get('imparate')) }
+  } catch {
+    return NESSUNE
+  }
+}
+
+const oggi = (): string => {
+  try {
+    const d = new Date()
+
+    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
+  } catch {
+    return ''
+  }
+}
+
+const leggiConto = async ($: EngineInterface): Promise<Conto> => {
+  const c = ((await $.store.get('conto')) ?? {}) as Partial<Conto>
+  const n = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x) ? x : 0)
+
+  return { dal: typeof c.dal === 'string' && c.dal ? c.dal : oggi(), alleggeriti: n(c.alleggeriti), haiku: n(c.haiku), cent: n(c.cent) }
+}
+
+/** Il testo di /sforzo conto. */
+export const testoConto = (c: Conto): string =>
+  [
+    `🧠 Conto della mod Sforzo (dal ${c.dal})`,
+    `· Messaggi alleggeriti: ${c.alleggeriti}`,
+    `· Risposte con Haiku: ${c.haiku} · risparmio stimato ${c.cent.toFixed(1).replace('.', ',')} centesimi di dollaro`,
+    '· Il ragionamento più basso fa rispondere prima, ma quanto fa risparmiare non si può contare: nel conto ci sono solo i soldi di Haiku.',
+  ].join('\n')
+
+const corta = (t: string): string => (t.length > 30 ? `${t.slice(0, 29)}…` : t)
+
+/** /sforzo su|giu|togli <parole>, parole, dimentica, conto. '' = non è uno di questi (allora è un livello). */
+const comandoParole = async ($: EngineInterface, testo: string): Promise<string> => {
+  const [primaParola = '', ...resto] = testo.split(' ')
+  const w = pulisciParola(resto.join(' '))
+  const mie = await leggiMie($)
+  const salva = (su: string[], giu: string[]) => $.store.set('parole', { su, giu })
+  if (primaParola === 'su' || primaParola === 'giu') {
+    if (!w) return `Scrivi le parole dopo, es.: /sforzo ${primaParola} pensaci bene`
+    const su = mie.su.filter(x => x !== w)
+    const giu = mie.giu.filter(x => x !== w)
+    await salva(primaParola === 'su' ? [...su, w] : su, primaParola === 'giu' ? [...giu, w] : giu)
+
+    return primaParola === 'su'
+      ? `🧠 Parola tua «${w}»: quando la scrivi, Claude ragiona di più (Extra).`
+      : `🧠 Parola tua «${w}»: se il messaggio è solo questo, Claude ragiona di meno (Basso, stesso motore).`
+  }
+  if (primaParola === 'togli') {
+    if (!mie.su.includes(w) && !mie.giu.includes(w)) return `«${w}» non è fra le tue parole. Elenco: /sforzo parole`
+    await salva(mie.su.filter(x => x !== w), mie.giu.filter(x => x !== w))
+
+    return `🧠 Tolta «${w}».`
+  }
+  if (primaParola === 'parole') {
+    const elenco = (x: string[]) => (x.length ? x.map(y => `«${y}»`).join(', ') : 'nessuna')
+
+    return [
+      `🧠 Parole tue che alzano: ${elenco(mie.su)}`,
+      `🧠 Parole tue che abbassano (solo se sono tutto il messaggio): ${elenco(mie.giu)}`,
+      `🧠 Messaggi che non alleggerisco più (imparati): ${elenco(mie.imparate)}`,
+    ].join('\n')
+  }
+  if (primaParola === 'dimentica') {
+    await $.store.set('imparate', [])
+
+    return `🧠 Dimenticati ${mie.imparate.length} messaggi imparati.`
+  }
+  if (primaParola === 'conto') return testoConto(await leggiConto($))
+
+  return ''
+}
+
 const nomeModo = (m: Modo): string => (m === 'auto' ? 'automatico' : `fisso su «${NOMI[m]}» (solo questa chat)`)
 
 const riassunto = async ($: EngineInterface): Promise<string> => {
@@ -224,12 +373,19 @@ export const register: Register = on => {
   let poi = ''
   // La riga è già dentro la risposta di questo turno (una volta sola per turno).
   let scritta = false
+  // Motore del turno (Haiku per un saluto): da quale a quale, e se dopo il primo passo è tornato quello della chat.
+  let motoreTurno: { da: string; a: string; poi: boolean } | null = null
+  let nota = '' // «imparato: …», detto nella riga
+  let testoTurno = '' // il messaggio di Mario, pulito, per imparare dal prossimo
+  let risparmio = 0 // centesimi risparmiati con Haiku in questo turno
+  // Il messaggio di Mario di prima: se era stato alleggerito e ora chiede «pensaci bene», la mod impara.
+  let ultimo: { testo: string; abbassato: boolean } | null = null
   // La riga del turno, se c'è: solo per un messaggio di Mario, quando la mod ha cambiato o protetto il livello.
   const rigaTurno = (fisso: boolean): string => {
     const p = primo
     if (!daMario || !p || !eLivello(p.da) || !eLivello(p.a)) return ''
 
-    return rigaSotto({ da: p.da, a: p.a, motivo: motivoTurno, protetta, poi, fisso })
+    return rigaSotto({ da: p.da, a: p.a, motivo: motivoTurno, protetta, poi, fisso, motore: motoreTurno ?? undefined, nota })
   }
   // Torna al livello della chat per il resto del turno (consegne, controlli del kit, riassunto).
   const rialza = (perche: string) => {
@@ -241,7 +397,7 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'sforzo',
-      description: 'Quanto far ragionare Claude: /sforzo auto | basso | medio | alto | extra | max',
+      description: 'Quanto far ragionare Claude: /sforzo auto|basso|medio|alto|extra|max · su/giu/togli <parole> · parole · dimentica · conto',
     })
     try {
       zona = zonaDalKit(await $.fs.read('.claude/riassunto.json'))
@@ -261,7 +417,19 @@ export const register: Register = on => {
         corrente = null // avvisi di lavori in sottofondo, compiti programmati, altre chat: livello della chat
       } else {
         const dopo = await read($, dopoRiassunto)
-        const grezza = scegli(e.text, (e.attachments?.length ?? 0) > 0)
+        const mie = await leggiMie($)
+        const grezza = scegli(e.text, (e.attachments?.length ?? 0) > 0, mie)
+        nota = ''
+        // Impara (Mario 12/12, scelta 4): il messaggio di prima era stato alleggerito e ora chiede di pensarci di più.
+        if (grezza.correzione && ultimo?.abbassato && ultimo.testo && !mie.imparate.includes(ultimo.testo)) {
+          try {
+            await $.store.set('imparate', [...mie.imparate, ultimo.testo].slice(-30))
+            nota = `imparato: «${corta(ultimo.testo)}» non lo alleggerisco più (/sforzo dimentica per annullare)`
+          } catch {
+            nota = ''
+          }
+        }
+        testoTurno = senzaSegni(pulisci(e.text))
         const s = proteggi(grezza, {
           contesto: await read($, contesto),
           zona,
@@ -271,9 +439,11 @@ export const register: Register = on => {
         corrente = s
         daMario = true
         primo = null
+        motoreTurno = null
+        risparmio = 0
         scritta = false
         motivoTurno = s.motivo
-        protetta = grezza.verso === 'giu' && s.livello === null ? s.motivo : ''
+        protetta = (grezza.verso === 'giu' && s.livello === null) || grezza.motivo === IMPARATA ? s.motivo : ''
         poi = ''
         await update($, scelta, () => s)
       }
@@ -289,19 +459,29 @@ export const register: Register = on => {
     if (e.agentId !== undefined || !eLivello(e.effort)) return yield* next(e)
     const attuale = e.effort
     let nuovo: Livello | undefined
+    let motore: string | undefined
     try {
       // La chat è entrata nella zona del riassunto durante il turno: da qui in poi niente abbassamenti.
       if (corrente?.verso === 'giu' && (await read($, contesto)) >= zona) rialza('chat vicina al riassunto')
-      nuovo = decidi(await read($, modo), corrente, attuale)
-      if (daMario && !primo) primo = { da: attuale, a: nuovo ?? attuale }
+      const m = await read($, modo)
+      nuovo = decidi(m, corrente, attuale)
+      const primoPasso = daMario && !primo
+      motore = motoreDa(corrente, { modo: m, contesto: await read($, contesto), primoPasso, modello: e.model })
+      if (primoPasso) {
+        primo = { da: attuale, a: nuovo ?? attuale }
+        motoreTurno = { da: e.model, a: motore ?? e.model, poi: false }
+      } else if (motoreTurno && motoreTurno.a !== motoreTurno.da) motoreTurno.poi = true
       if (e.index === 0 || nuovo) await update($, usato, () => ({ da: attuale, a: nuovo ?? attuale }))
     } catch {
       nuovo = undefined // in caso di guasto la richiesta parte com'era
+      motore = undefined
     }
 
     // La riga va in fondo all'ultima risposta del turno, dentro il testo: così la vede anche il telefono
     // (Mario 12/12, scelta 1: le note sotto la risposta il telefono non le mostra).
-    const flusso = next(nuovo ? { ...e, effort: nuovo } : e)
+    const comeChat = nuovo ? { ...e, effort: nuovo } : e
+    // Haiku per un saluto (Mario 12/12, scelta 4): solo questo passo; i passi dopo tornano al motore della chat.
+    let flusso = next(motore ? { ...comeChat, model: motore } : comeChat)
     let ultimoTesto = -1
     let strumenti = false
     // Dopo il testo il motore manda pezzi suoi («engine»: fra questi la chiusura del blocco). Un pezzo di testo
@@ -309,34 +489,50 @@ export const register: Register = on => {
     // risposta, e la riga entra PRIMA di loro, dentro il blocco ancora aperto. L'ordine degli altri non cambia.
     const tenuti: TurnStepChunk[] = []
     let dopoTesto = false
-    for await (const c of flusso) {
-      if (c.kind === 'engine' && dopoTesto) {
-        tenuti.push(c)
-        continue
-      }
-      if (c.kind === 'text') ultimoTesto = c.index
-      else if (c.kind === 'tool') strumenti = true
-      else if (c.kind === 'stop' && c.stopReason === 'end_turn' && !strumenti && ultimoTesto >= 0 && !scritta) {
-        let riga = ''
-        try {
-          riga = rigaTurno((await read($, modo)) !== 'auto')
-        } catch {
-          riga = '' // la riga è solo un avviso: mai un guasto per lei
+    let dato = false
+    const passa = async function* (f: typeof flusso): AsyncGenerator<TurnStepChunk, void, unknown> {
+      for await (const c of f) {
+        dato = true
+        if (c.kind === 'engine' && dopoTesto) {
+          tenuti.push(c)
+          continue
         }
-        if (riga) {
-          scritta = true
-          yield { kind: 'text', index: ultimoTesto, text: `\n\n_${riga}_` }
+        if (c.kind === 'text') ultimoTesto = c.index
+        else if (c.kind === 'tool') strumenti = true
+        else if (c.kind === 'stop' && c.stopReason === 'end_turn' && !strumenti && ultimoTesto >= 0 && !scritta) {
+          let riga = ''
+          try {
+            riga = rigaTurno((await read($, modo)) !== 'auto')
+          } catch {
+            riga = '' // la riga è solo un avviso: mai un guasto per lei
+          }
+          if (riga) {
+            scritta = true
+            yield { kind: 'text', index: ultimoTesto, text: `\n\n_${riga}_` }
+          }
         }
+        yield* tenuti.splice(0)
+        dopoTesto = c.kind === 'text'
+        yield c
       }
-      yield* tenuti.splice(0)
-      dopoTesto = c.kind === 'text'
-      yield c
+    }
+    try {
+      yield* passa(flusso)
+    } catch (err) {
+      // Haiku non ha risposto (motore non disponibile, richiesta rifiutata) prima di dare qualcosa: la stessa richiesta
+      // riparte col motore della chat. Dopo il primo pezzo no: Mario vedrebbe due risposte.
+      if (!motore || dato) throw err
+      if (motoreTurno) motoreTurno = { ...motoreTurno, a: motoreTurno.da }
+      motore = undefined
+      flusso = next(comeChat)
+      yield* passa(flusso)
     }
     yield* tenuti.splice(0)
     const r = await flusso.result
     try {
       const u = r.usage
       if (u) await update($, contesto, () => u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens)
+      if (u && motore) risparmio += stimaRisparmio(u)
     } catch {
       // la misura manca: resta quella di prima
     }
@@ -389,9 +585,31 @@ export const register: Register = on => {
     } catch {
       riga = '' // la riga è solo un avviso: mai un guasto per lei
     }
+    if (daMario) {
+      const p = primo
+      const haiku = !!motoreTurno && motoreTurno.a !== motoreTurno.da
+      const abbassato = haiku || (!!p && eLivello(p.da) && eLivello(p.a) && ORDINE.indexOf(p.a) < ORDINE.indexOf(p.da))
+      ultimo = { testo: testoTurno, abbassato }
+      if (abbassato) {
+        try {
+          const c = await leggiConto($)
+          await $.store.set('conto', {
+            ...c,
+            alleggeriti: c.alleggeriti + 1,
+            haiku: c.haiku + (haiku ? 1 : 0),
+            cent: Math.round((c.cent + risparmio) * 1000) / 1000,
+          })
+        } catch {
+          // il conto è solo un'informazione: mai un guasto per lui
+        }
+      }
+    }
     corrente = null
     daMario = false
     primo = null
+    motoreTurno = null
+    risparmio = 0
+    nota = ''
     scritta = false
 
     return riga ? { ...r, text: riga } : r
@@ -400,8 +618,12 @@ export const register: Register = on => {
   on('command.run', { command: 'sforzo' }, async ($, e) => {
     const parola = pulisci(e.args)
     if (parola === '') return { text: await riassunto($) }
+    const altro = await comandoParole($, parola)
+    if (altro) return { text: altro }
     const m = DA_PAROLA[parola] ?? DA_PAROLA[parola.replace(/\s+/g, '')]
-    if (!m) return { text: `Non conosco «${e.args.trim()}». Scrivi: /sforzo auto, basso, medio, alto, extra o max.` }
+    if (!m) {
+      return { text: `Non conosco «${e.args.trim()}». Scrivi: /sforzo auto, basso, medio, alto, extra o max; /sforzo su, giu o togli <parole>; /sforzo parole, dimentica o conto.` }
+    }
     await update($, modo, () => m)
 
     return { text: `🧠 Ragionamento ${nomeModo(m)}.` }

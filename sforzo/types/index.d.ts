@@ -8,7 +8,17 @@ export type Scelta = {
   livello: Livello | null
   verso: 'giu' | 'su' | null
   motivo: string
+  // 'haiku' = messaggio così semplice che può rispondere Haiku (solo nelle chat corte, solo il primo passo).
+  motore?: 'haiku' | null
+  // true = Mario ha chiesto di ragionare di più («pensaci bene» o una sua parola): la mod impara dal messaggio prima.
+  correzione?: boolean
 }
+
+// Le parole di Mario (in $.store: valgono in tutte le chat). `giu` vale solo se è tutto il messaggio.
+export type Mie = { su: string[]; giu: string[]; imparate: string[] }
+
+// Il conto della mod (in $.store). `cent` = risparmio stimato con Haiku, in centesimi di dollaro.
+export type Conto = { dal: string; alleggeriti: number; haiku: number; cent: number }
 
 // Il livello davvero mandato all'ultima richiesta: `da` = quello della chat, `a` = quello usato.
 export type Usato = { da: string; a: string }
