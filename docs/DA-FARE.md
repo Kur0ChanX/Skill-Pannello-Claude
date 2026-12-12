@@ -7,7 +7,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 12/12 · 🟡 Principale r4 · 🔎 guardare se sotto le mie risposte c'è la riga «🧠 Sforzo»; se manca, una foto.
+- 12/12 · 🔎 · 🟡 Principale r4 · guardare se sotto le mie risposte c'è la riga «🧠 Sforzo»; se manca, una foto.
 
 ## 1. Claude da solo
 
