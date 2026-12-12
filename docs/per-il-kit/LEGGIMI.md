@@ -27,3 +27,10 @@ Si applicano con: `git apply docs/per-il-kit/2026-12-12-rete-e-mod.patch` (file 
 - **Cosa manca**: i blocchi degli hook erano contati in archivio/consumo ma mai detti: un conflitto fra regole poteva ripetersi per giorni.
 - **Correzione**: all'avvio, una volta al giorno, «ERRORI CHE SI RIPETONO»: i blocchi uguali (numeri dentro il nome uniti) ≥ 4 volte in 7 giorni, i primi 3, con l'invito a correggere la causa. Prove in `tools/test-spreco-token.py` (104 ok). Dal vivo sui dati veri ha trovato il caso del punto 4.
 - Patch: `2026-12-12-errori-ripetuti.patch`.
+
+## 6 · Idee dalle skill Northstar (Mario 13/12 «solo se migliorano senza consumare troppi token»)
+- Fonte: github.com/Memnoc/northstar (licenza MIT, da Matt Pocock: citarli). Lette per intero debug, crosscheck, harden.
+- **6a · skill nuova `debug`**: testo pronto in `docs/per-il-kit/2026-12-13-skill-debug.md` → `.claude/skills/debug/SKILL.md`. Costo: la sola riga della descrizione in ogni chat; il resto (~1,2k token) solo davanti a un guasto difficile. Perché: nel kit non c'è un metodo per i guasti, solo regole sparse; caso vero E9/E10 di Mod Claude.
+- **6b · skill `pr`, una riga**: prima del push, «fa quello che ha chiesto Mario?»: rileggo le sue parole in `docs/lavori-in-corso/<C>.md` e segno cosa manca, cosa non era chiesto, cosa è fatto male, con la sua frase accanto. Senza aiutanti (crosscheck ne usa 2 a ogni revisione: troppi token).
+- **6c · skill `nuova-funzione`, una riga**: alla fine una tabella, una riga per ogni cosa chiesta: passa (visto funzionare) · non passa · non verificabile (cosa manca). Leggere il codice vale solo come ultima strada, e si scrive.
+- Scartati: crosscheck e harden interi (aiutanti, ticket di Northstar), fullstack-mentor (Mario: «insegnante non mi serve»), le altre 22 skill (doppioni del kit).
