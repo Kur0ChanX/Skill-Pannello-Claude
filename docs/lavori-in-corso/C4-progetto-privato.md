@@ -14,3 +14,6 @@ Parole di Mario: «Cosa significa pubblicare sforzo nel negozio delle mod? … N
 
 ## Punto esatto
 Domanda 🛑 a Mario: strada 1 o 2. Poi: passi a mano per cambiare visibilità (Settings → General → Danger Zone → Change visibility).
+
+## 12/12 dopo
+Mario: «A me serve un posto dove io possa accedere da qualsiasi tipo di account mio.» → strada 3: privato + l'altro account GitHub invitato come collaboratore (la chat del kit legge col suo collegamento GitHub, niente chiavi). Prossimo passo: nome utente GitHub dell'altro account, poi passi a mano: invito (Settings → Collaborators), accetta dall'altro account, prova di lettura dalla chat del kit, SOLO dopo cambio di visibilità.

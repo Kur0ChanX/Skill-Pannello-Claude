@@ -7,7 +7,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 12/12 · 🛑 · 🟡 Principale r4 · ❓ 📌 Di cosa parliamo: come rendere privato Mod Claude (C4) · 1 · tutto privato + chiave di sola lettura per la chat del kit (consiglio) · 2 · due cassetti: privato + vetrina pubblica col solo codice.
+- 12/12 · 🛑 · 🟡 Principale r4 · ❓ 📌 Di cosa parliamo: progetto privato ma aperto a tutti i tuoi account (C4) · serve il nome utente GitHub dell'altro account, da invitare come collaboratore.
 
 ## 1. Claude da solo
 
