@@ -2,41 +2,53 @@
 "account": "cba507",
 "sessione": "2421403c138f",
 "giorno": "2026-12-12",
-"turni": 3,
-"peso": 1442297,
-"uscita": 26557,
+"turni": 11,
+"peso": 3670557,
+"uscita": 88565,
 "contesto_max": 323744,
 "anomalie": [],
 "remota": "01Rwcxc3w2Hs",
 "aiutanti": 0,
-"strumenti": 31,
+"strumenti": 103,
 "motori": {
-"opus": 1442297
+"opus": 3670557
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-61,
-9752309,
-267376,
+211,
+23924533,
+668053,
 0,
-26557
+88565
 ]
 },
-"costo": 4.6209,
-"costo_fredde": 1.7788,
-"memoria_scaduta": 1,
-"ricreati": 222354,
+"costo": 11.9016,
+"costo_fredde": 3.9378,
+"memoria_scaduta": 2,
+"ricreati": 492230,
 "fredde": [
 [
 278,
 147,
 0
+],
+[
+269,
+7,
+0
 ]
 ],
 "blocchi": {
 "Stop · errore": 2,
-"Stop 10 · Promessa a Mario senza voce": 1
+"Stop 10 · Promessa a Mario senza voce": 1,
+"Stop 11 · 📸 Foto o video di": 1,
+"Stop 7 · Domanda a Mario poco chiara": 2,
+"Stop 8 · Il turno finisce con una": 1,
+"Stop 11 · 📮 1 righe di oggi": 2,
+"Stop 8 · Segno delle domande nel titolo": 2,
+"Stop 15 · Ti fermi ad aspettare Mario": 1,
+"Stop 11 · 📮 2 righe di oggi": 5
 },
 "esempi_blocchi": {
 "Stop · errore": [
@@ -45,6 +57,32 @@
 ],
 "Stop 10 · Promessa a Mario senza voce": [
 "08:41 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Il «» lo vedrai in una chat corta o dopo il riassunto, al secondo messaggio semplice.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <do"
+],
+"Stop 11 · 📸 Foto o video di": [
+"08:50 · 📸 Foto o video di questa sessione in archivio/, non mandati a Mario e senza riga in «## 0. Aspetta Mario» (C516, E498): archivio/C1/ (2 file). Per Mario → mandali ORA con la domanda, oppure scrivi sub"
+],
+"Stop 7 · Domanda a Mario poco chiara": [
+"08:50 · Domanda a Mario poco chiara («❓ **DOMANDE** 🛑 (cambia quello che vedi nell'app) Come ti mo», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce",
+"09:03 · Domanda a Mario poco chiara («❓ **DOMANDE** 🛑 📌 Di cosa parliamo: dove far vedere la riga », C233, E145): mancano le scelte numerate «1 · … · 2 · …». NON riscrivere la domanda intera: Mario l'ha già l"
+],
+"Stop 8 · Il turno finisce con una": [
+"08:50 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi ad aspettare Ma"
+],
+"Stop 11 · 📮 1 righe di oggi": [
+"08:54 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · 📌 Di cosa parliamo: la mod Sforzo ora scri») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"08:57 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · (scheda B1 da scrivere: in questa chat man») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+],
+"Stop 8 · Segno delle domande nel titolo": [
+"08:54 · Segno delle domande nel titolo «🟡 🧩 Principale r1 ❓1 · foto riga Sforzo» (era «🟡 🧩 Principale r1 · foto riga Sforzo»; C454, « ❓N»): rinomina SOLO col titolo «🟡 🧩 Principale r1 ❓1 · foto riga Sforzo» (",
+"08:57 · Segno delle domande nel titolo «🟡 🧩 Principale r2 · foto riga Sforzo» (era «🟡 🧩 Principale r2 ❓1 · foto riga Sforzo»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in"
+],
+"Stop 15 · Ti fermi ad aspettare Mario": [
+"08:55 · Ti fermi ad aspettare Mario con il contesto a 328k (oltre 180k, C455): fai PRIMA le consegne (skill consegne, tutte le fasi; nella sessione nuova la riga in «Aspetta Mario» e le sue domande). NON risc"
+],
+"Stop 11 · 📮 2 righe di oggi": [
+"09:03 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · (scheda B1 da scrivere: in questa chat man») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"09:08 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · (scheda B1 da scrivere: in questa chat man») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"09:09 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · (scheda B1 da scrivere: in questa chat man») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ]
 }
 }
