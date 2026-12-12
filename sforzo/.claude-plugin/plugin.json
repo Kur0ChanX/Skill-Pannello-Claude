@@ -1,1 +1,1 @@
-{ "name": "sforzo", "version": "0.4.2", "description": "Sforzo automatico: a ogni messaggio sceglie quanto far ragionare Claude (veloce per le cose semplici, di più per quelle difficili).", "types": "./types/index.d.ts" }
+{ "name": "sforzo", "version": "0.5.0", "description": "Sforzo automatico: a ogni messaggio sceglie quanto far ragionare Claude (veloce per le cose semplici, di più per quelle difficili).", "types": "./types/index.d.ts" }

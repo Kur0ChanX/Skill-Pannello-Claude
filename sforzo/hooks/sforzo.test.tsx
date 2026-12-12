@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { decidi, proteggi, rigaSotto, scegli, tocca_consegne, zonaDalKit } from './register'
+import { decidi, HAIKU_FINO, motoreDa, proteggi, rigaSotto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
   plugin: 'sforzo',
@@ -91,7 +91,46 @@ describe('col kit', () => {
   })
 })
 
+describe('migliorie 12/12 (Mario: «4 tutte e tre»)', () => {
+  const mie = (x: Partial<{ su: string[]; giu: string[]; imparate: string[] }>) => ({ su: [], giu: [], imparate: [], ...x })
+  test('Haiku solo per i saluti, «ok» da solo no', () => {
+    expect(scegli('grazie').motore).toBe('haiku')
+    expect(scegli('ok grazie!').motore).toBe('haiku')
+    expect(scegli('ok').livello).toBe(null)
+    expect(scegli('quanto costa?').motore).toBeUndefined()
+  })
+  test('parole tue e messaggi imparati', () => {
+    expect(scegli('pensaci tu', false, mie({ su: ['pensaci tu'] }))).toMatchObject({ livello: 'xhigh', correzione: true })
+    expect(scegli('Ok!', false, mie({ giu: ['ok'] }))).toMatchObject({ livello: 'low', verso: 'giu' })
+    expect(scegli('Ok!', false, mie({ giu: ['ok'] })).motore).toBeUndefined()
+    expect(scegli('ok procedi', false, mie({ giu: ['ok'] })).livello).toBe(null)
+    expect(scegli('grazie!', false, mie({ imparate: ['grazie'] })).livello).toBe(null)
+    expect(scegli('c’è un bug', false, mie({ imparate: ['c e un bug'] })).livello).toBe('high') // alzare resta
+  })
+  test('motore: chat corta, primo passo, modo automatico', () => {
+    const s = scegli('grazie')
+    const p = { modo: 'auto' as const, contesto: 30_000, primoPasso: true, modello: 'claude-opus-5-5' }
+    expect(motoreDa(s, p)).toBe('haiku')
+    expect(motoreDa(s, { ...p, contesto: HAIKU_FINO })).toBeUndefined()
+    expect(motoreDa(s, { ...p, contesto: 0 })).toBeUndefined() // misura che manca: niente Haiku
+    expect(motoreDa(s, { ...p, primoPasso: false })).toBeUndefined()
+    expect(motoreDa(s, { ...p, modo: 'high' })).toBeUndefined()
+    expect(motoreDa(scegli('ok'), p)).toBeUndefined()
+  })
+  test('riga col motore e stima del risparmio', () => {
+    const base = { da: 'xhigh' as const, a: 'low' as const, motivo: 'solo un saluto o un grazie', protetta: '', poi: '', fisso: false }
+    expect(rigaSotto({ ...base, motore: { da: 'claude-opus-5-5', a: 'haiku', poi: true } }))
+      .toBe('🧠 Sforzo: Haiku invece di Opus · solo un saluto o un grazie · poi Opus')
+    expect(rigaSotto({ ...base, a: 'xhigh', nota: 'imparato: «grazie» non lo alleggerisco più' }))
+      .toBe('🧠 Sforzo: imparato: «grazie» non lo alleggerisco più')
+    const c = stimaRisparmio({ input_tokens: 10, output_tokens: 300, cache_read_input_tokens: 0, cache_creation_input_tokens: 30_000 })
+    expect(c > 0.7 && c < 0.9).toBe(true) // ~0,81 centesimi
+  })
+})
+
 describe('nella chat', () => {
+  let modelli: string[] = []
+  let rompiHaiku = false
   const avvio = async ($: any, on: any, visti: unknown[], contesto = 1000, stopBlocca = false) => {
     on('command.register', () => ({ value: { command: 'sforzo' } }))
     on('classic.Stop', () => (stopBlocca ? { block: 'cancello-fatto: manca la prova' } : {}))
@@ -101,8 +140,19 @@ describe('nella chat', () => {
     on('turn.complete', (_: unknown, e: any) => ({ text: e.answer }))
     on('tool.call', () => ({ result: {} }))
     on('session.compact', (_: unknown, e: any) => ({ messages: e.messages }))
+    modelli = []
+    rompiHaiku = false
+    const archivio = new Map<string, unknown>() // $.store finto, in memoria
+    on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key) }))
+    on('store.set', (_: unknown, e: any) => {
+      archivio.set(e.key, JSON.parse(JSON.stringify(e.value)))
+
+      return { value: undefined }
+    })
     on('turn.step', async function* (_: unknown, e: any) {
+      if (rompiHaiku && e.model === 'haiku') throw new Error('modello non disponibile')
       visti.push(e.effort)
+      modelli.push(e.model)
       const usage = { input_tokens: contesto, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, model: 'opus' }
       if (e.messageCount === 2) yield { kind: 'tool', index: 1, id: 'x', name: 'Bash' } // un passo che chiama uno strumento
       // I pezzi «engine» (apertura e chiusura del blocco) li manda solo il motore vero: qui non si possono finti.
@@ -212,5 +262,59 @@ describe('nella chat', () => {
     const ui = await $.ui.mount({ ...BAND, surface: 'mobile' } as any)
     expect((await ui.find({ type: 'Text', text: /Ragionamento fisso: Alto/ }))?.text).toContain('Alto')
     await ui.unmount()
+  })
+  const giro = async ($: any, testo: string) => {
+    await scrivo($, testo)
+    const t = await passo($, 'xhigh')
+    await fine($)
+
+    return t
+  }
+
+  test('chat corta: «grazie» va su Haiku, poi impara da «pensaci bene», e il conto lo conta', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 20_000)
+    await giro($, 'prova questo') // prima misura della chat
+    expect(await giro($, 'grazie')).toBe('ok\n\n_🧠 Sforzo: Haiku invece di Opus · solo un saluto o un grazie_')
+    expect(modelli).toEqual(['opus', 'haiku'])
+    expect(await giro($, 'pensaci bene')).toContain('imparato: «grazie» non lo alleggerisco più')
+    expect(await giro($, 'grazie')).toBe('ok\n\n_🧠 Sforzo: resta Extra · mi avevi corretto su questo messaggio: livello della chat_')
+    expect(modelli.at(-1)).toBe('opus')
+    const conto = JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))
+    expect(conto).toContain('Messaggi alleggeriti: 1')
+    expect(conto).toContain('Risposte con Haiku: 1')
+    await $.command.run({ command: 'sforzo', args: 'dimentica' } as any)
+    await giro($, 'grazie')
+    expect(modelli.at(-1)).toBe('haiku')
+  })
+  test('chat lunga: niente Haiku, solo ragionamento più basso', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 100_000)
+    await giro($, 'prova questo')
+    expect(await giro($, 'grazie')).toBe('ok\n\n_🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie_')
+    expect(modelli).toEqual(['opus', 'opus'])
+  })
+  test('Haiku che non risponde: la stessa richiesta riparte col motore della chat', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 20_000)
+    await giro($, 'prova questo')
+    rompiHaiku = true
+    expect(await giro($, 'grazie')).toBe('ok\n\n_🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie_')
+    expect(modelli).toEqual(['opus', 'opus'])
+  })
+  test('/sforzo su, giu, togli, parole', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 100_000)
+    const cmd = async (args: string) => JSON.stringify(await $.command.run({ command: 'sforzo', args } as any))
+    expect(await cmd('su Pensaci tu!')).toContain('«pensaci tu»')
+    expect(await cmd('giù ok')).toContain('«ok»')
+    expect(await cmd('parole')).toContain('«pensaci tu»')
+    await giro($, 'prova questo')
+    await giro($, 'pensaci tu')
+    expect(visti.at(-1)).toBe('xhigh')
+    expect(await giro($, 'ok')).toContain('Basso invece di Extra · «ok» (parola tua)')
+    expect(await cmd('togli ok')).toContain('Tolta')
+    expect(await giro($, 'ok')).toBe('ok')
+    expect(await cmd('alto')).toContain('fisso su «Alto»') // i livelli funzionano come prima
   })
 })
