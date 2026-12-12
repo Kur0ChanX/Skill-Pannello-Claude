@@ -11,8 +11,9 @@
 - 08:58 foto di Mario (`archivio/C1/mario-2026-12-12-0858-telefono-riga-*.jpg`): nessuna riga. Causa provata dal registro: il «grazie» era in coda dentro il mio turno, la mod non l'ha visto come messaggio nuovo (E2). Ancora da sapere: se la riga sotto la risposta arriva al telefono.
 - 09:01 prova valida (foto `archivio/C1/mario-2026-12-12-0901-telefono-riga-prova2.jpg`): la mod HA scritto la riga (registro 08:01:37 UTC, record `system`/`informational`: «🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie · poi Extra: correzione chiesta da un controllo»), ma il telefono non mostra quel tipo di riga. Strada possibile (dai tipi delle mod: «What leaves the outermost hook is what is shown and recorded»): la mod aggiunge un pezzo di testo in fondo alla mia risposta in `turn.step`, così fa parte del messaggio. Domanda a Mario: 1 dentro la risposta · 2 solo PC · 3 niente.
 - Mario 12/12 ~09:05 «1 dentro la risposta»: v0.4.0, la mod aggiunge «_🧠 Sforzo: …_» in fondo all'ultima risposta del turno (pezzo di testo in `turn.step`, prima del pezzo `stop` con `end_turn`, una volta per turno); se il turno finisce senza testo resta la nota sotto. 16 prove su 16, validate e tsc puliti. Copia di prima: `scratchpad/register-0.3.0.tsx`.
+- 09:09 primo «grazie» con v0.4.0: nessuna riga nel testo salvato. Messa una DIAGNOSI temporanea nella copia viva (`register.tsx`, righe «DIAGNOSI», scrive `scratchpad/sforzo-diagnosi.jsonl`; NON nel repo). 09:11 la diagnosi funziona: il flusso è engine, thinking…, text<n>, stop:<motivo>, engine (dopo lo stop c'è ancora un pezzo engine).
 
 ## Punto esatto e prossimo passo
 1. Kit fatto (51 prove verdi, pushato).
-2. Mario: «grazie» a lavoro finito + foto (v0.4.0 si carica a fine turno). Se la risposta esce rotta: tornare a v0.3.0 (git) e dirlo.
+2. Mario: un altro «grazie» (niente foto) → leggere `scratchpad/sforzo-diagnosi.jsonl`: c'è `stop:end_turn` con `ultimoTesto` ≥ 0 e `scritta` vera? Da lì la causa. Finito: togliere la DIAGNOSI dalla copia viva.
 3. Poi chiedere «1 · Unisci tutto su main · 2 · Aspetto» (su `main` andrebbero kit + Sforzo in prova + README).
