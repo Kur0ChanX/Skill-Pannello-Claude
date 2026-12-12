@@ -1,0 +1,16 @@
+# C4 · Progetto Mod Claude privato (Mario 12/12 «2»)
+Parole di Mario: «Cosa significa pubblicare sforzo nel negozio delle mod? … No, è solo mio privato. Giusto?» → scelta «2» (privato, prima sistemo chi legge senza chiave).
+
+## Fatti (controllati 12/12)
+- Repo `Kur0ChanX/Skill-Pannello-Claude` pubblico (`gh api repos/...` → private false). Dentro: docs/MESSAGGI-MARIO.md, archivio/ (foto), nomi dei progetti. Nessuna password.
+- Leggono senza chiave: pannello Sessioni (`sessioni/hooks/register.tsx:196`, aggiornamento da solo: con 404 resta la sua versione, non si rompe); sveglia notturna della chat del kit (docs/per-il-kit/LEGGIMI.md via raw).
+- `tools/scegli-giro.py` e `.claude/conta-minuti.py` usano `gh api`: vanno anche da privato.
+- Da privato i minuti di GitHub Actions contano nel tetto di 2000 al mese (oggi `"giro": "locale"`: quasi zero).
+- Non verificato: se un ambiente può avere due chiavi per raw.githubusercontent.com (quella del kit c'è già negli ambienti dei progetti).
+
+## Strade
+1. Tutto privato + chiave di sola lettura (solo questo repo) nell'ambiente della chat del kit → la sveglia legge ancora. Il pannello smette di aggiornarsi da solo finché non trovo un'altra via.
+2. Due cassetti: privato per il lavoro + piccolo repo pubblico «vetrina» con solo codice delle mod e note per il kit, copiato da GitHub a ogni salvataggio di quelle cartelle. Non si rompe niente; serve una chiave in GitHub (scrive solo nella vetrina).
+
+## Punto esatto
+Domanda 🛑 a Mario: strada 1 o 2. Poi: passi a mano per cambiare visibilità (Settings → General → Danger Zone → Change visibility).
