@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (12/12/2026 08:48 ora italiana)
+# Ultimo messaggio di Mario (12/12/2026 09:16 ora italiana)
 
-grazie
+Spiegami come si comporta lui può solo scendere come potenza e poi il modore non lo cambia?!?
