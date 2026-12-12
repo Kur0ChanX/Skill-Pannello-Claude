@@ -1,3 +1,6 @@
 {
-  "giro": "locale"
+  "giro": "locale",
+  "mod_in_prova": [
+    "sforzo"
+  ]
 }

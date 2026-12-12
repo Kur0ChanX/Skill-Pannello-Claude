@@ -536,5 +536,36 @@ with open(av2.PONTE, "w", encoding="utf-8") as f:
 controlla(av2.consegne_superate("miamiamia001") == "RIGA superate miamiamia001", "E2: avvio chiede al ponte «superate <mia>» e ne passa la riga")
 av2.PONTE = os.path.join(_finto, "non-esiste.py")
 controlla(av2.consegne_superate("miamiamia001") == "", "E2: ponte mancante → muto, avvio intero")
+# E5 Mod Claude (12/12): le mod in prova di .claude/progetto.json › "mod_in_prova" tornano nella cartella dei mod della chat nuova.
+with tempfile.TemporaryDirectory() as tmp:
+    repo, conf = os.path.join(tmp, "repo"), os.path.join(tmp, "conf")
+    os.makedirs(os.path.join(repo, ".claude"))
+    os.makedirs(os.path.join(repo, "sforzo", ".claude-plugin", "types"))
+    os.makedirs(os.path.join(repo, "sforzo", "hooks"))
+    open(os.path.join(repo, "sforzo", ".claude-plugin", "plugin.json"), "w").write('{"name": "sforzo"}\n')
+    open(os.path.join(repo, "sforzo", ".claude-plugin", "types", "x.d.ts"), "w").write("// del motore\n")
+    open(os.path.join(repo, "sforzo", "hooks", "register.tsx"), "w").write("// mod\n")
+    vecchio, vecchia_conf = av.CWD, os.environ.get("CLAUDE_CONFIG_DIR")
+    av.CWD = repo
+    os.environ["CLAUDE_CONFIG_DIR"] = conf
+    sid = "65300bd8-ec0a-5656-80c6-f50dc6138a2e"
+    controlla(av.mod_in_prova({"session_id": sid}) == "", "E5: senza .claude/progetto.json → muto")
+    open(os.path.join(repo, ".claude", "progetto.json"), "w").write('{"giro": "locale", "mod_in_prova": ["sforzo"]}\n')
+    r = av.mod_in_prova({"session_id": sid})
+    dest = os.path.join(conf, "dev-mods", sid, "sforzo")
+    controlla(r.startswith("MOD IN PROVA DA ACCENDERE (E5)") and "plugin-authoring" in r, "E5: chat nuova → mod copiata e avviso")
+    controlla(os.path.isfile(os.path.join(dest, "hooks", "register.tsx")) and not os.path.exists(os.path.join(dest, ".claude-plugin", "types")),
+              "E5: copiata senza i tipi del motore")
+    open(os.path.join(dest, "hooks", "register.tsx"), "w").write("// prova a metà\n")
+    controlla(av.mod_in_prova({"session_id": sid}) == "", "E5: già lì (riavvio della stessa chat) → muto")
+    controlla(open(os.path.join(dest, "hooks", "register.tsx")).read() == "// prova a metà\n", "E5: la copia già lì non si tocca")
+    controlla(av.mod_in_prova({}).startswith("MOD IN PROVA SPENTE (E5)"), "E5: numero della sessione ignoto → dice come fare")
+    open(os.path.join(repo, ".claude", "progetto.json"), "w").write('{"mod_in_prova": ["manca"]}\n')
+    controlla(av.mod_in_prova({"session_id": sid}).startswith("ATTENZIONE mod in prova"), "E5: mod tolta dal repo → avviso")
+    av.CWD = vecchio
+    if vecchia_conf is None:
+        os.environ.pop("CLAUDE_CONFIG_DIR", None)
+    else:
+        os.environ["CLAUDE_CONFIG_DIR"] = vecchia_conf
 print(f"ERRORI: {errori}")
 sys.exit(1 if errori else 0)

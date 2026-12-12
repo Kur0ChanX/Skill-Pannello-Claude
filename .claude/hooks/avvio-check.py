@@ -292,6 +292,50 @@ def pannelli_arrivati(prima, dati):
             "(strumento Skill, nient'altro): a fine turno si accendono. Non ricopiarli.")
 
 
+def mod_in_prova(dati):
+    """E5 Mod Claude (12/12, Mario 10:3x «1 sì, correggi … mod all'avvio»): una mod in prova vive nella cartella dei mod
+    della sessione (`~/.claude/dev-mods/<id locale>/`), nel contenitore e non su GitHub: una chat nuova non l'ha più e la
+    prova si ferma in silenzio. Le cartelle in `.claude/progetto.json` › "mod_in_prova" (percorsi dal repo, ognuna col suo
+    `.claude-plugin/plugin.json`) si copiano lì se mancano; si accendono caricando la skill `plugin-authoring` (la cartella
+    col manifesto conta come prima scrittura, come in pannelli_arrivati). Una copia già lì non si tocca (può avere prove a metà)."""
+    try:
+        with open(os.path.join(CWD or ".", ".claude", "progetto.json"), encoding="utf-8") as f:
+            elenco = json.load(f).get("mod_in_prova") or []
+    except (OSError, ValueError, AttributeError):
+        return ""
+    elenco = [x.strip("/") for x in elenco if isinstance(x, str) and x.strip("/")] if isinstance(elenco, list) else []
+    if not elenco:
+        return ""
+    mancano = [r for r in elenco if not os.path.isfile(os.path.join(CWD or ".", r, ".claude-plugin", "plugin.json"))]
+    if mancano:
+        return f"ATTENZIONE mod in prova (E5): {', '.join(mancano)} senza `.claude-plugin/plugin.json` nel repo: togli la voce da «mod_in_prova» di .claude/progetto.json o rimetti la mod."
+    sid = dati.get("session_id") if isinstance(dati, dict) else ""
+    if not re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", sid or ""):
+        return (f"MOD IN PROVA SPENTE (E5): {', '.join(elenco)} non sono nella cartella dei mod e non so il numero della "
+                "sessione: carica la skill `plugin-authoring` e copia ogni cartella (senza `.claude-plugin/types/`) nella "
+                "cartella dei mod che la skill indica.")
+    import shutil
+    base = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), "dev-mods", sid)
+
+    def salta(cartella_ora, nomi):  # i tipi li scrive il motore quando carica il mod (guida: mai copiarli)
+        return {"types", ".gitignore"} & set(nomi) if os.path.basename(cartella_ora) == ".claude-plugin" else set()
+
+    copiati = []
+    for r in elenco:
+        nome = os.path.basename(r)
+        if os.path.isfile(os.path.join(base, nome, ".claude-plugin", "plugin.json")):
+            continue
+        try:
+            shutil.copytree(os.path.join(CWD or ".", r), os.path.join(base, nome), ignore=salta, dirs_exist_ok=True)
+            copiati.append(nome)
+        except OSError as e:
+            return f"ATTENZIONE mod in prova (E5): copia di {nome} in {base} fallita ({e}). Avvisa Mario."
+    if not copiati:
+        return ""
+    return (f"MOD IN PROVA DA ACCENDERE (E5): {', '.join(copiati)} copiate in {base} (la chat nuova non le aveva). Nel primo "
+            "turno carica la skill `plugin-authoring` (strumento Skill, nient'altro): a fine turno si accendono. Non ricopiarle.")
+
+
 FILE_MSG = {"principale": "docs/ULTIMO-MESSAGGIO.md", "parallela": "docs/ULTIMO-MESSAGGIO-PARALLELA.md"}
 
 
@@ -995,6 +1039,7 @@ if __name__ == "__main__":
         prima = git("rev-parse", "HEAD")  # C560: i file che il motore ha visto partendo (per pannelli_arrivati)
         avvisi.append(fase("ramo", ripara))
         avvisi.append(pannelli_arrivati(prima, dati))
+        avvisi.append(mod_in_prova(dati))  # E5 Mod Claude
         avvisi.append(attributi_mancanti())  # C511 p.25
         avvisi.append(fase("scorte", controlla_scorta, mia))
         avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
