@@ -55,3 +55,15 @@ Mi torna utile se mi cambia il motore solo però verso il basso, ad esempio in S
 
 ## 2026-12-12 10:48 · 01Rwcxc48Y5h
 si rvc ha fatto il progetto su un altro account
+
+## 2026-12-12 13:17 · 01Rwcxc48Y5h
+cerca di imparare sempre dagli errori Allenati per perfezionarti e migliorarti mangenendo la luccidità e risparmiando Token
+
+## 2026-12-12 13:18 · 01Rwcxc48Y5h
+in ogni sezione devi sempre migliorarti risparmiando token ma mantenendo la luccidità e lavoro ottimale
+
+## 2026-12-12 13:19 · 01Rwcxc48Y5h
+Monitora i conflitti o problemi e cerca SEMPRE soluzioni geniali e ottimali per risolvere i problemi e miglilrarti
+
+## 2026-12-12 13:47 · 01Rwcxc48Y5h
+Scusa, ma non possiamo mettere il kit? Scusa, se io devo leggere, ti faccio un esempio. Se il kit deve andare su tutti e due gli account e deve essere sempre uguale e aggiornato, che senso ha creare un API token, un segreto di sola lettura? Scusa, se tu hai una modifica da fare, devo passare all'altro account e comunicarlo. Se l'altro account non ha token non posso aggiornare il kit. Cioè, non possiamo metterlo lettura e scrittura.
