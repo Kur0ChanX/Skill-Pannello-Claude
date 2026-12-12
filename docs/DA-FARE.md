@@ -6,6 +6,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 12/12 · 🟡 Principale r2 · (scheda B1 da scrivere: in questa chat manca lo strumento della pagina «Da fare») · 📌 Di cosa parliamo: migliorare la mod Sforzo. 🛑 Domanda: 1 · parole tue + impara dai «pensaci bene» · 2 · conto del risparmio · 3 · tutte e due · 4 · niente per ora. Consiglio 3.
 
 ## 1. Claude da solo
 
