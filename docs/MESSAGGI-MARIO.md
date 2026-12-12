@@ -102,3 +102,6 @@ la riga Sforzo si vede sul telefono fai una ricerca accurata per idee migliorie 
 
 ## 2026-12-12 14:39 · 01Rwcxc48Y5h
 ok cosa ci manca?
+
+## 2026-12-12 14:40 · 01Rwcxc48Y5h
+Cosa significa pubblicare sforzo nel negozio delle mod? Cosa significa? Che lo devo dare agli altri? No, è solo mio privato. Giusto? O non ho capito qualcosa?
