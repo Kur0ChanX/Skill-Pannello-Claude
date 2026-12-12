@@ -240,6 +240,29 @@ export const rigaSotto = (p: {
   return `🧠 Sforzo: ${chi}${NOMI[p.da]} · nessun cambio`
 }
 
+/** Inizio del pezzo che la mod aggiunge alla risposta: una copia più esterna lo riconosce e non ne aggiunge un altro. */
+export const INIZIO_RIGA = '\n\n_🧠 Sforzo: '
+export const rigaGiaDentro = (t: unknown): boolean => typeof t === 'string' && t.startsWith(INIZIO_RIGA)
+
+// Guasto del 12/12 (E10): la mod girava in 2-3 copie insieme (3 righe in una sola risposta, e una diceva «Medio» con la
+// chat su Extra). Le copie non si vedono fra loro (provato: nemmeno da globalThis), ma leggono lo stesso archivio:
+// ogni caricamento ci scrive il suo segno e solo l'ultima copia caricata sceglie e scrive; le altre lasciano passare tutto.
+export const COPIA = 'copia-attiva'
+export const nuovoSegno = (): string => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+// Se l'archivio non risponde la copia lavora: meglio una riga in più che una mod ferma.
+const copiaAttiva = async ($: EngineInterface, mio: string): Promise<boolean> => {
+  try {
+    const c = await $.store.get(COPIA)
+
+    return typeof c !== 'string' || c === mio
+  } catch {
+    return true
+  }
+}
+
+// Un turno senza la sua fine (chat interrotta, contenitore riavviato) non deve bloccare la mod per sempre su «a metà turno».
+export const MAX_TURNO_MS = 60 * 60_000
+
 /** Detto a Claude in ogni richiesta (12/12: una volta ha scritto da solo una riga copiata, e sbagliata). */
 export const REGOLA_RIGA =
   'Le righe in corsivo «🧠 Sforzo: …» in fondo alle risposte le aggiunge la mod Sforzo, non tu: non scriverle mai, non copiarle.'
@@ -322,6 +345,7 @@ const leggiConto = async ($: EngineInterface): Promise<Conto> => {
     haiku: n(c.haiku),
     cent: n(c.cent),
     misura: { bassi: gruppo(m.bassi), pieni: gruppo(m.pieni) },
+    doppie: n(c.doppie),
   }
 }
 
@@ -346,6 +370,7 @@ export const testoConto = (c: Conto): string => {
     `· Risposte con Haiku: ${c.haiku} · risparmio stimato ${virgola(c.cent)} centesimi di dollaro`,
     `· Prova di confronto (1 messaggio semplice su ${QUOTA_CONFRONTO} resta pieno): alleggeriti ${bassi.n}, in media ${tok(bassi)} token scritti e ${virgola(cent(bassi))} centesimi · pieni ${pieni.n}, ${tok(pieni)} token e ${virgola(cent(pieni))} centesimi`,
     esito,
+    ...(c.doppie ? [`· ⚠️ Mod caricata più volte insieme: ${c.doppie} risposte (la riga doppia è stata tolta)`] : []),
   ].join('\n')
 }
 
@@ -412,6 +437,7 @@ const riassunto = async ($: EngineInterface): Promise<string> => {
 // ---------- gli agganci ----------
 
 export const register: Register = on => {
+  const mio = nuovoSegno()
   // La scelta del messaggio in corso; null = il turno non viene da un messaggio di Mario (resta tutto com'è).
   let corrente: Scelta | null = null
   let zona = ZONA_BASE
@@ -423,6 +449,8 @@ export const register: Register = on => {
   let poi = ''
   // La riga è già dentro la risposta di questo turno (una volta sola per turno).
   let scritta = false
+  let doppia = false // in questo turno un'altra copia della mod aveva già scritto la riga
+  let inizioTurno = 0
   // Motore del turno (Haiku per un saluto): da quale a quale, e se dopo il primo passo è tornato quello della chat.
   let motoreTurno: { da: string; a: string; poi: boolean } | null = null
   let nota = '' // «imparato: …», detto nella riga
@@ -455,6 +483,11 @@ export const register: Register = on => {
   }
 
   on('session.start', async ($, e, next) => {
+    try {
+      await $.store.set(COPIA, mio) // da ora la copia attiva è questa
+    } catch {
+      // senza archivio: lavorano tutte, le righe doppie le toglie comunque turn.step
+    }
     await $.command.register({
       name: 'sforzo',
       description: 'Quanto far ragionare Claude: /sforzo auto|basso|medio|alto|extra|max · su/giu/togli <parole> · parole · dimentica · conto',
@@ -470,12 +503,13 @@ export const register: Register = on => {
 
   on('prompt.submit', async ($, e, next) => {
     // Mai bloccare un messaggio: se qualcosa qui va storto, il messaggio passa lo stesso, al livello della chat.
+    if (!(await copiaAttiva($, mio))) return next(e)
     try {
       if (e.command || e.isMeta) {
         // un comando (/sforzo, /compact…) o un testo che Mario non vede: niente da scegliere
       } else if (AUTOMATICI.has(e.origin.kind)) {
         corrente = null // avvisi di lavori in sottofondo, compiti programmati, altre chat: livello della chat
-      } else if (inCorso) {
+      } else if (inCorso && Date.now() - inizioTurno < MAX_TURNO_MS) {
         // Guasto del 12/12: «se è meglio prendi tutto automode…?» arrivato mentre lavoravo ha abbassato a Medio il resto
         // del lavoro e scritto una seconda riga. Un messaggio a metà turno può solo alzare, mai abbassare.
         const g = scegli(e.text, (e.attachments?.length ?? 0) > 0, await leggiMie($))
@@ -525,6 +559,7 @@ export const register: Register = on => {
         scritta = false
         motivoTurno = s.motivo
         inCorso = true
+        inizioTurno = Date.now()
         protetta = (grezza.verso === 'giu' && s.livello === null) || grezza.motivo === IMPARATA || grezza.motivo.startsWith(DELICATA) || risposta || confronto ? s.motivo : ''
         poi = ''
         await update($, scelta, () => s)
@@ -538,7 +573,7 @@ export const register: Register = on => {
 
   on('turn.step', async function* ($, e, next) {
     // Solo la conversazione principale; un livello a numero o assente (modello senza livelli) non si tocca.
-    if (e.agentId !== undefined || !eLivello(e.effort)) return yield* next(e)
+    if (e.agentId !== undefined || !eLivello(e.effort) || !(await copiaAttiva($, mio))) return yield* next(e)
     const attuale = e.effort
     let nuovo: Livello | undefined
     let motore: string | undefined
@@ -579,6 +614,11 @@ export const register: Register = on => {
         if (c.kind === 'engine' && dopoTesto) {
           tenuti.push(c)
           continue
+        }
+        if (c.kind === 'text' && rigaGiaDentro(c.text)) {
+          // un'altra copia della mod, più vicina al motore, l'ha già scritta: niente seconda riga
+          if (!scritta) doppia = true
+          scritta = true
         }
         if (c.kind === 'text') ultimoTesto = c.index
         else if (c.kind === 'tool') strumenti = true
@@ -630,13 +670,14 @@ export const register: Register = on => {
   // Claude non deve mai scrivere la riga da sé: la scrive solo la mod, col livello vero.
   on('prompt.compose', async ($, e, next) => {
     const r = await next(e)
+    if (r.sections.some(x => x.id === 'sforzo:riga') || !(await copiaAttiva($, mio))) return r
 
     return { sections: [...r.sections, { id: 'sforzo:riga', text: REGOLA_RIGA, scope: 'session' as const }] }
   }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai la chat
 
   // Consegne in corso (skill, script, sessione nuova): il resto del turno al livello della chat.
-  on('tool.call', ($, e, next) => {
-    if (tocca_consegne(e.tool, e as unknown as Record<string, unknown>)) rialza('consegne')
+  on('tool.call', async ($, e, next) => {
+    if (tocca_consegne(e.tool, e as unknown as Record<string, unknown>) && (await copiaAttiva($, mio))) rialza('consegne')
 
     return next(e)
   }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai il kit né la chat
@@ -645,7 +686,7 @@ export const register: Register = on => {
   // la correzione si fa al livello della chat, non a quello abbassato.
   on('classic.Stop', async ($, e, next) => {
     const r = await next(e)
-    if (r.block) rialza('correzione chiesta da un controllo')
+    if (r.block && (await copiaAttiva($, mio))) rialza('correzione chiesta da un controllo')
 
     return r
   }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai il kit né la chat
@@ -653,7 +694,7 @@ export const register: Register = on => {
   // Riassunto della chat (Compattazione Ynoy, /compact o automatico): il resto del turno e il messaggio dopo a livello pieno.
   on('session.compact', async ($, e, next) => {
     const r = await next(e)
-    if (e.agentId === undefined && !('skip' in r && r.skip)) {
+    if (e.agentId === undefined && !('skip' in r && r.skip) && (await copiaAttiva($, mio))) {
       rialza('riassunto della chat')
       await update($, dopoRiassunto, () => true)
       await update($, contesto, () => 0)
@@ -664,7 +705,7 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     const r = await next(e)
-    if (e.agentId !== undefined) return r
+    if (e.agentId !== undefined || !(await copiaAttiva($, mio))) return r
     let riga = ''
     try {
       // Già scritta dentro la risposta: niente nota doppia. Sennò (turno finito senza testo) la nota sotto.
@@ -701,6 +742,15 @@ export const register: Register = on => {
         }
       }
     }
+    if (doppia) {
+      try {
+        const c = await leggiConto($)
+        await $.store.set('conto', { ...c, doppie: (c.doppie ?? 0) + 1 })
+      } catch {
+        // il conto è solo un'informazione
+      }
+    }
+    doppia = false
     corrente = null
     daMario = false
     inCorso = false

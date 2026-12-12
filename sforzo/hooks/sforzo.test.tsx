@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { decidi, HAIKU_FINO, motoreDa, proteggi, rigaSotto,
+import { decidi, HAIKU_FINO, COPIA, INIZIO_RIGA, motoreDa, proteggi, rigaGiaDentro, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -66,6 +66,11 @@ describe('la riga sotto la risposta', () => {
     expect(rigaSotto({ ...base, a: 'high', fisso: true })).toBe('🧠 Sforzo: Alto invece di Extra (fisso da te)')
     expect(rigaSotto({ ...base, motivo: 'nessun segnale: livello della chat' })).toBe('🧠 Sforzo: Extra · nessun cambio')
     expect(rigaSotto({ ...base, motore: { da: 'claude-opus-5-5', a: 'claude-opus-5-5', poi: false } })).toBe('🧠 Sforzo: Opus · Extra · nessun cambio')
+  })
+  test('riconosce la riga di un\'altra copia, non una frase di Claude che la cita', () => {
+    expect(rigaGiaDentro(`${INIZIO_RIGA}Opus · Extra · nessun cambio_`)).toBe(true)
+    expect(rigaGiaDentro('la riga «🧠 Sforzo: Opus» compare tre volte')).toBe(false)
+    expect(rigaGiaDentro(undefined)).toBe(false)
   })
 })
 
@@ -152,6 +157,8 @@ describe('migliorie 12/12 (Mario: «4 tutte e tre»)', () => {
 describe('nella chat', () => {
   let modelli: string[] = []
   let rompiHaiku = false
+  let copiaSotto = false
+  let archivio = new Map<string, unknown>() // $.store finto, in memoria // finge un'altra copia della mod più vicina al motore, che scrive già la sua riga
   const avvio = async ($: any, on: any, visti: unknown[], contesto = 1000, stopBlocca = false) => {
     on('command.register', () => ({ value: { command: 'sforzo' } }))
     on('classic.Stop', () => (stopBlocca ? { block: 'cancello-fatto: manca la prova' } : {}))
@@ -163,7 +170,8 @@ describe('nella chat', () => {
     on('session.compact', (_: unknown, e: any) => ({ messages: e.messages }))
     modelli = []
     rompiHaiku = false
-    const archivio = new Map<string, unknown>() // $.store finto, in memoria
+    copiaSotto = false
+    archivio = new Map<string, unknown>()
     on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key) }))
     on('store.set', (_: unknown, e: any) => {
       archivio.set(e.key, JSON.parse(JSON.stringify(e.value)))
@@ -179,6 +187,7 @@ describe('nella chat', () => {
       // I pezzi «engine» (apertura e chiusura del blocco) li manda solo il motore vero: qui non si possono finti.
       // Che la riga entri prima della chiusura lo prova la chat dal vivo (registro della chat, 12/12).
       yield { kind: 'text', index: 0, text: 'ok' }
+      if (copiaSotto && e.messageCount !== 2) yield { kind: 'text', index: 0, text: `${INIZIO_RIGA}Opus · Medio · nessun cambio_` }
       yield { kind: 'stop', stopReason: e.messageCount === 2 ? 'tool_use' : 'end_turn', usage }
 
       return { turnId: e.turnId, index: e.index, answer: 'ok', toolUses: [], stopReason: 'end_turn', usage }
@@ -388,5 +397,24 @@ describe('nella chat', () => {
     // tolta la parola: niente cambio, ma la riga c'è lo stesso (Mario 12/12, scelta 1)
     expect(await giro($, 'ok')).toBe('ok\n\n_🧠 Sforzo: Opus · Extra · nessun cambio_')
     expect(await cmd('alto')).toContain('fisso su «Alto»') // i livelli funzionano come prima
+  })
+
+  // E10 (12/12): la mod girava in 2-3 copie insieme e ognuna scriveva la sua riga (foto di Mario delle 23:50).
+  test('una copia sotto ha già scritto la riga: niente seconda riga, e il conto lo segna', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    copiaSotto = true
+    const t = await giro($, 'prova questo')
+    expect(t.split('🧠 Sforzo').length - 1).toBe(1)
+    expect(t).toContain('Medio · nessun cambio') // resta quella più vicina al motore: dice il livello davvero mandato
+    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('Mod caricata più volte insieme: 1 risposte')
+  })
+  test('una copia vecchia lascia passare tutto: niente riga, livello e motore com’erano', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 20_000)
+    archivio.set(COPIA, 'segno-di-una-copia-caricata-dopo')
+    expect(await giro($, 'grazie')).toBe('ok') // da sola andrebbe su Haiku con la riga
+    expect(visti).toEqual(['xhigh'])
+    expect(modelli).toEqual(['opus'])
   })
 })
