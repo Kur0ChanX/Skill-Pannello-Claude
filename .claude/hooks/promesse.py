@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Promesse a Mario dentro `docs/DA-FARE.md` (hook Stop, C331, E206, E207; Mario 29/10: «perché fai le cose a metà …
+risolvi il problema dalla base per tutto claude senza futuri conflitti», poi «è diverso o mezzo doppione?»).
+
+Una promessa è una voce di Da fare con «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>».
+La voce va in `docs/DA-FARE-FATTE.md` solo con «👁 Visto da Mario: <data> · <foto in archivio/, lettura o commit>».
+Tre modi:
+  (nessun argomento) hook Stop: se il messaggio finale promette a Mario qualcosa al futuro («caricherò», «lo metto»,
+      «vedrai», «entra nella v100», «diventano interi appena…») e la frase non parla di una voce con 👁 (almeno 2 parole
+      in comune col titolo in grassetto o col «Lo vedi»), blocca la fine del turno UNA volta (uscita 2, una riga su stderr).
+      Non contano: blocchi ```, testo fra «», righe delle domande (❓ … ───) e dei passi di Mario (👉 … ───),
+      righe che finiscono con «?», scelte «1 · …», frasi negate («non lo metto») o legate a una risposta di Mario
+      («se dici sì…»). La stessa frase blocca una volta sola (.git/promesse-viste.json).
+  --aperte     le voci con 👁, una per riga (avvio, consegne, prima di ogni versione); --breve: una riga sola.
+  --lotto [N]  le N più vecchie (di base 10) pronte per il lotto a Mario (skill domande «Lavori aperti e chat», C469 B5).
+  --controlla  ogni voce con 👁 ha «Lo vedi» e «prova»; ogni voce finita con 👁 ha «Visto da Mario» con la prova.
+Secondo giro (`stop_hook_active`), progetto senza Da fare, qualunque errore: silenzio, uscita 0.
+Prova: python3 -I tools/test-promesse.py
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+
+DA_FARE = os.path.join('docs', 'DA-FARE.md')
+FATTE = os.path.join('docs', 'DA-FARE-FATTE.md')
+SEGNO = re.compile(r'👁\s*Lo vedi', re.I)  # 👁 da solo può avere altri significati (es. Visione)
+SEGNO_FINITA = re.compile(r'👁\s*(?:Lo vedi|Visto)', re.I)
+
+VERBI = (r'caricher|metter|far|porter|aggiunger|sistemer|corregger|pubblicher|mander|finir|rifar|preparer|rilancer'
+         r'|completer|mostrer|accender|cambier|sposter|unir|verificher|rimetter|importer|riempir|diventer'
+         r'|(?<!mi )arriver|comparir|entrer')  # Risparmio 25: «mi arriverà l'avviso» arriva a Claude, non a Mario
+PRESENTE = r'carico|metto|porto|aggiungo|sistemo|correggo|pubblico|mando|mostro|accendo|importo|rimetto|completo'
+PROMESSE = [
+    re.compile(rf"\b(?:{VERBI})(?:ò|emo|à|anno)\b", re.I),
+    re.compile(r"\b(?:vedrai|vedrete|troverai|potrai)\b", re.I),
+    re.compile(r"\bsar(?:à|anno)\s+(?:pront|online|caricat|visibil|nell|in\s+app|attiv|fatt|complet)", re.I),
+    re.compile(rf"\b(?:lo|la|li|le|ne|l'|ti)\s?(?:{PRESENTE})\b", re.I),  # Risparmio 29: «ti mando le foto» (P1)
+    re.compile(rf"\b(?:poi|dopo|appena\s+\S+|subito|stasera|stanotte|domani|fra\s+poco|tra\s+poco|entro\s+\S+)\s+"
+               rf"(?:{PRESENTE})\b", re.I),
+    # Risparmio 29 (C455 P1, Mario 18/11 «1»): via «entra nella vN»: stato delle versioni, già nel nastro di Da fare
+    # Risparmio 25 (blocchi falsi del 12/11): «mi arriva l'avviso» è di Claude, non una promessa; la finestra non passa
+    # il «|» (due celle di tabella: «la spunta arriva tardi | scritto 10 secondi dopo»)
+    re.compile(r"(?<!mi )\b(?:arriva|arrivano|diventa|diventano|compare|compaiono)\b[^.!?\n|]{0,60}"
+               r"\b(?:appena|dopo|stasera|domani|entro|(?:fra|tra)\s+(?:circa\s+)?(?:poco|pochi|qualche|un|una|mezz\w*|\d)|con\s+la\s+v\d+|nella\s+v\d+|alle\s+\d|verso)\b", re.I),
+    re.compile(r"\b(?:appena|dopo|stasera|domani|entro|con\s+la\s+v\d+)\b[^.!?\n|]{0,60}?"
+               r"(?<!mi )\b(?:arriva|arrivano|diventa|diventano|compare|compaiono)\b", re.I),
+]
+CODICE = re.compile(r'```.*?```', re.S)
+CITAZIONE = re.compile(r'«[^»\n]*»')
+INIZIO_SALTO = re.compile(r'^[\s>*#_]*(?:❓|👉)')
+FINE_SALTO = re.compile(r'^\s*─{3,}')
+SEPARATORE = re.compile(r'^\s*\|?\s*:?-{3,}')
+SCELTA = re.compile(r'^[\s>*_-]*\d+\s*·')
+# Risparmio 25 (blocchi falsi del 12/11): righe non mie, che ripetono parole d'altri: «Ho capito: …» (la domanda di
+# Mario) e il blocco «⚠️ Aspettano te: N» con le righe «- …» sotto (domande delle catene)
+HO_CAPITO = re.compile(r'^[\s>*_]*Ho capito\s*:', re.I)
+ASPETTANO = re.compile(r'^[\s>*_]*(?:[⚠⏳]️?\s*)?Aspettano te\s*(?::|$)', re.I)  # intestazione, non una frase
+VOCE_ELENCO = re.compile(r'^[ \t]*[-·•]')
+SE_MARIO = re.compile(r'\bse\s+(?:mi\s+)?(?:dici|rispondi|scegli|confermi|vuoi|preferisci|dai|approvi)\b', re.I)
+CONDIZIONE = re.compile(r'^[\s>*_]*se\s', re.I)  # Risparmio 29 (C455 P3): «Se succede, lo correggo» è una condizione
+NEGATA = re.compile(r'\bnon\b[^.!?\n]{0,18}$', re.I)
+# Risparmio 41 (C455, B236 = 1; 31 dei 79 blocchi del 26/11-04/12): «te lo mando», «ti mostro le foto», «ti scrivo» =
+# una consegna in chat, non una cosa che Mario vede nell'app (la 👁 si chiude solo lì): niente voce. Foto e video non
+# mandati li ferma già foto-chieste.py alle consegne. Con un segno dell'app (vedrai, versione, online…) o un tempo oltre la
+# sessione (stasera, domani, entro…) blocca come prima.
+IN_CHAT = re.compile(r'\b(?:ti|te\s+(?:lo|la|li|le|ne))\s+(?:mando|mostro|porto|scrivo|rimetto|mander[òo]|mostrer[òo]|porter[òo]|scriver[òo])\b', re.I)
+DELL_APP = re.compile(r"\b(?:vedrai|vedrete|troverai|potrai|versione|online|pubblic\w*|nell'app|stasera|stanotte|domani|dopodomani|settimana|entro)\b|\bv\d+\b", re.I)
+PERCORSO_DA = 558  # E574: le promesse dalla C558 col percorso passo passo; le vecchie si riscrivono via via
+FACILI_DA = 591  # E682: dalla C591 ogni voce 🔴 o 🟠 ha la sua frase in atlante/atlante.json › lavoriFacili
+LO_VEDI = re.compile(r'👁\s*Lo vedi:\s*(?P<dove>[^|]+?)\s*·\s*prova:\s*(?P<prova>[^|]+)', re.I)
+VISTO = re.compile(r'👁\s*Visto da Mario:[^|]*?(?:archivio/\S+|\blettura\b|\b[0-9a-f]{8,40}\b)', re.I)
+TITOLO = re.compile(r'\*\*(.+?)\*\*')
+PAROLA = re.compile(r'[a-zà-ù]{4,}', re.I)
+VUOTE = {'nella', 'della', 'dalla', 'delle', 'degli', 'nelle', 'sulla', 'questo', 'questa', 'quello', 'quella', 'prima',
+         'sempre', 'ancora', 'anche', 'tutti', 'tutte', 'tutto', 'mario', 'adesso', 'subito', 'sono', 'come', 'dopo',
+         'ogni', 'fino', 'dove', 'solo', 'oggi', 'alle', 'dalle', 'nelle', 'quando', 'appena', 'verso', 'entro', 'tuoi',
+         'tuo', 'vedi', 'prova', 'foto', 'dati', 'veri', 'sito'}
+
+
+def righe_tabelle(testo):
+    """Righe di tutte le tabelle del file (senza intestazione e separatore) → liste di caselle."""
+    righe = []
+    for riga in (testo or '').splitlines():
+        if not riga.lstrip().startswith('|'):
+            continue
+        caselle = [c.strip() for c in riga.strip().strip('|').split('|')]
+        if all(re.fullmatch(r':?-{3,}:?', c) for c in caselle if c) or caselle[:1] in (['N'], ['N.']):
+            continue
+        righe.append(caselle)
+    return righe
+
+
+def leggi(progetto, rel):
+    try:
+        with open(os.path.join(progetto, rel), encoding='utf-8') as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+def aperte(progetto):
+    """Voci di Da fare con 👁: dict con n, titolo, dove, prova, chi."""
+    voci = []
+    for c in righe_tabelle(leggi(progetto, DA_FARE)):
+        cosa = c[1] if len(c) > 1 else ''
+        if not SEGNO.search(cosa):
+            continue
+        t, v = TITOLO.search(cosa), LO_VEDI.search(cosa)
+        voci.append({'n': c[0], 'titolo': (t.group(1) if t else cosa[:70]).strip(), 'dove': v.group('dove') if v else '',
+                     'prova': v.group('prova').strip() if v else '', 'chi': c[2] if len(c) > 2 else ''})
+    return voci
+
+
+def numero_voce(v):
+    """Numero della voce (C312 → 312) per l'ordine dalla più vecchia; senza numero in fondo."""
+    cifre = ''.join(ch for ch in v['n'] if ch.isdigit())
+    return int(cifre) if cifre else 10**9
+
+
+def controlla(progetto):
+    if leggi(progetto, DA_FARE) is None:
+        return [f'manca {DA_FARE}']
+    difetti = [f'{v["n"]}: con 👁 servono «Lo vedi: <dove la vede Mario> · prova: <foto o lettura>»'
+               for v in aperte(progetto) if not v['dove'] or not v['prova']]
+    # 🧭 E574 (Mario 29/11 12:10 «non mi trovo»): dalla C558 «Lo vedi» è un percorso dall'apertura, almeno 2 passi «→»
+    # coi nomi scritti sullo schermo (es. «Apri l'app → in basso «Gruppi» → ⚙️ → «Minuti per tipo di camera»»).
+    difetti += [f'{v["n"]}: «Lo vedi» senza percorso: almeno 2 passi «→» dall\'apertura, coi nomi dello schermo (E574)'
+                for v in aperte(progetto) if v['dove'] and numero_voce(v) < 10**9 and numero_voce(v) >= PERCORSO_DA
+                and v['dove'].count('→') + v['dove'].count('›') < 2]
+    # 🧭 E682 (C590 Concierge 152, C591 Principale 678, prima E333): voce nuova 🔴 o 🟠 senza la sua frase semplice in
+    # `atlante/atlante.json` › `lavoriFacili` = `tests/atlante.test.js` «lavori per stato» rossa sul ramo. Solo dalla
+    # C591 in su (le vecchie le giudica la prova, che sa quali servono); solo nei progetti con l'Atlante.
+    facili = os.path.join(progetto, 'atlante', 'atlante.json')
+    if os.path.isfile(facili):
+        try:
+            with open(facili, encoding='utf-8') as f:
+                chiavi = json.load(f).get('lavoriFacili', {})
+        except Exception:  # noqa: BLE001
+            chiavi = None
+        if chiavi is not None:
+            for c in righe_tabelle(leggi(progetto, DA_FARE)):
+                n = c[0].strip()
+                cifre = ''.join(ch for ch in n if ch.isdigit())
+                if (n.startswith('C') and cifre and int(cifre) >= FACILI_DA and len(c) > 1
+                        and c[1].lstrip().startswith(('🔴', '🟠')) and n not in chiavi):
+                    difetti.append(f'{n}: manca la frase semplice in atlante/atlante.json › lavoriFacili '
+                                   f'(sennò tests/atlante.test.js «lavori per stato» è rossa, E682)')
+    for c in righe_tabelle(leggi(progetto, FATTE)):
+        cosa = ' '.join(c[1:2])
+        if SEGNO_FINITA.search(cosa) and not VISTO.search(cosa):
+            difetti.append(f'{c[0]} finita senza «👁 Visto da Mario: <data> · <foto in archivio/, lettura o commit>»')
+    return difetti
+
+
+def frasi_promesse(testo):
+    """Frasi del messaggio che promettono qualcosa a Mario (esclusi codice, citazioni, domande, passi di Mario)."""
+    testo = CITAZIONE.sub('«»', CODICE.sub('', testo or ''))
+    trovate, salto, aspettano = [], False, False
+    righe = testo.splitlines()
+    # Risparmio 22 (blocchi falsi dell'11/11): l'intestazione di una tabella è fatta di nomi di colonna, non promette
+    # («| Domanda | Cosa farà l'app |» fermava il turno); le righe sotto si controllano come sempre.
+    testate = {i for i in range(len(righe) - 1)
+               if righe[i].lstrip().startswith('|') and SEPARATORE.match(righe[i + 1])}
+    for i, riga in enumerate(righe):
+        if i in testate:
+            continue
+        aspettano = bool(ASPETTANO.match(riga)) or (aspettano and bool(VOCE_ELENCO.match(riga)))
+        if aspettano:
+            continue
+        if HO_CAPITO.match(riga):  # la prima frase ripete Mario; il resto (il parere) si controlla come sempre
+            fine = re.search(r'[.;!?](?:\s|$)', riga)
+            riga = riga[fine.end():] if fine else ''
+        if FINE_SALTO.match(riga):
+            salto = False
+            continue
+        if INIZIO_SALTO.match(riga):
+            salto = True
+        if salto or not riga.strip() or riga.rstrip().endswith('?') or SCELTA.match(riga) or SE_MARIO.search(riga):
+            continue
+        for modello in PROMESSE:
+            frase = None
+            for m in modello.finditer(riga):
+                if NEGATA.search(riga[:m.start()]):
+                    continue
+                inizio = riga.rfind('. ', 0, m.start())
+                inizio = inizio + 2 if inizio >= 0 else 0
+                fine = riga.find('. ', m.end())
+                f = riga[inizio:fine if fine > 0 else len(riga)].strip(' *_>-·|')
+                if not CONDIZIONE.match(f) and not (IN_CHAT.search(f) and not DELL_APP.search(f)):
+                    frase = f[:140]
+                    break
+            if frase:
+                trovate.append(frase)
+                break
+    return trovate
+
+
+def parole(testo):
+    return {p.lower() for p in PAROLA.findall(testo)} - VUOTE
+
+
+def gia_aperta(frase, voci):
+    mie = parole(frase)
+    return any(len(mie & parole(v['titolo'] + ' ' + v['dove'])) >= 2 for v in voci)
+
+
+def ultimo_testo(percorso):
+    finale = []
+    with open(percorso, encoding='utf-8') as f:
+        for riga in f:
+            try:
+                d = json.loads(riga)
+            except Exception:
+                continue
+            c = (d.get('message') or {}).get('content')
+            if d.get('type') == 'user':
+                finale = []
+            elif d.get('type') == 'assistant' and isinstance(c, list):
+                finale += [b.get('text', '') for b in c if isinstance(b, dict) and b.get('type') == 'text']
+    return '\n'.join(finale)
+
+
+def gia_vista(progetto, frase):
+    """True se la frase ha già bloccato una volta; sennò la segna."""
+    cartella = os.path.join(progetto, '.git')
+    if not os.path.isdir(cartella):
+        return False
+    file = os.path.join(cartella, 'promesse-viste.json')
+    chiave = hashlib.sha1(re.sub(r'\W+', ' ', frase.lower()).strip().encode()).hexdigest()[:16]
+    try:
+        with open(file, encoding='utf-8') as f:
+            viste = json.load(f)
+    except Exception:
+        viste = []
+    if chiave in viste:
+        return True
+    with open(file, 'w', encoding='utf-8') as f:
+        json.dump((viste + [chiave])[-200:], f)
+    return False
+
+
+def stop(dati):
+    if dati.get('stop_hook_active'):
+        return 0
+    progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+    percorso = dati.get('transcript_path') or ''
+    if leggi(progetto, DA_FARE) is None:
+        return 0
+    finale = dati.get('last_assistant_message') or (ultimo_testo(percorso) if os.path.isfile(percorso) else '')
+    voci = aperte(progetto)
+    frasi = [f for f in frasi_promesse(finale) if not gia_aperta(f, voci)]
+    if not frasi or gia_vista(progetto, frasi[0]):
+        return 0
+    print(f'Promessa a Mario senza voce 👁 in {DA_FARE} (C331): «{frasi[0]}». Nella sua voce (o in una nuova) scrivi '
+          '«👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>», commit e push; poi chiudi il turno '
+          'con UNA riga che non ripete il messaggio. Se non è una promessa, chiudi con una riga sola.', file=sys.stderr)
+    return 2
+
+
+def main():
+    progetto = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+    if '--controlla' in sys.argv:
+        difetti = controlla(progetto)
+        for d in difetti:
+            print('PROMESSE:', d)
+        if not difetti:
+            print(f'PROMESSE: in ordine ({len(aperte(progetto))} voci con 👁 in {DA_FARE})')
+        return 1 if difetti else 0
+    if '--lotto' in sys.argv:
+        dopo = sys.argv[sys.argv.index('--lotto') + 1:]
+        quante = int(dopo[0]) if dopo and dopo[0].isdigit() else 10
+        voci = aperte(progetto)
+        scelte = sorted(voci, key=numero_voce)[:quante]
+        print(f'LOTTO «👁» per Mario: le {len(scelte)} più vecchie di {len(voci)}. Per ognuna: foto o prova, poi '
+              '«1 va · 2 non va (cosa) · 3 non serve più»; 1 e 3 la chiudono, 2 la riapre col difetto.')
+        for i, v in enumerate(scelte, 1):
+            print(f'{i}. {v["n"]} · {v["titolo"]} · lo vedi: {v["dove"]} · prova: {v["prova"]} · {v["chi"]}')
+        return 0
+    if '--aperte' in sys.argv:
+        voci = aperte(progetto)
+        if '--breve' in sys.argv:
+            if voci:
+                # C434: all'avvio solo il numero e le 5 più vecchie (l'elenco intero costava ~1.600 token a ogni avvio).
+                num = numero_voce
+                # Mario 03/11 «4 consiglio»: anche le 5 più nuove (numero C più alto), senza doppioni.
+                ordinate = sorted(voci, key=num)
+                vecchie = ordinate[:5]
+                nuove = [v for v in ordinate if num(v) < 10**9 and v not in vecchie][-5:][::-1]
+                riga = lambda vs: '; '.join(f'{v["n"]} {v["titolo"][:60]} [{v["chi"]}]' for v in vs)
+                print(f'PROMESSE APERTE a Mario: {len(voci)} (voci con 👁 in {DA_FARE}); le 5 più vecchie: '
+                      + riga(vecchie)
+                      + (f'. Le 5 più nuove: {riga(nuove)}' if nuove else '')
+                      + '. Elenco intero: python3 -I .claude/hooks/promesse.py --aperte. Chiudile con la prova come le vede Mario PRIMA di lavoro nuovo e diglielo nel primo messaggio.')
+            return 0
+        for v in voci:
+            print(f'{v["n"]} · {v["titolo"]} · lo vedi: {v["dove"]} · prova: {v["prova"]} · {v["chi"]}')
+        return 0
+    try:
+        dati = json.load(sys.stdin)
+    except Exception:
+        return 0
+    return stop(dati)
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except Exception:
+        sys.exit(0)

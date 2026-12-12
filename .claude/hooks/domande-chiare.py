@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""Domande a Mario chiare e col contesto (hook Stop, C233, E145; Mario 22/10: «metti la regola di farmi le domande piú
+chiare possibili e farmi capire il contesto che magari non lo ricordo»).
+
+Guarda solo il blocco delle domande del messaggio finale: dalla riga che comincia con «❓» alla riga «───» dopo (o alla
+fine). Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se nel blocco:
+  - manca la riga del contesto «📌 Di cosa parliamo: …»;
+  - mancano le scelte numerate «1 · …» e «2 · …»;
+  - c'è una sigla di lavoro che Mario può non ricordare (C200, E140, P18, M9, #263): va detta a parole.
+Le versioni dell'app (v67) si vedono nell'app e vanno bene. Il testo fra `…` conta, quello nei blocchi ``` no.
+Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): se la stessa domanda (testo simile) è già
+comparsa e Mario non ha scritto dopo (lo dice .git/scorta-msg.md di scorta.py, riscritto a ogni suo messaggio), blocca:
+la domanda si toglie, resta scritta nelle consegne. L'ultima domanda mostrata sta in .git/domande-ultime.json.
+Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata … risolvere per
+sempre»): blocca UNA volta anche se nel turno lo strumento dei file (SendUserFile) non ha mandato
+  - un video, e la domanda parla di una cosa che si muove (animazione, onda, sfumatura, transizione, scorrimento…);
+  - le foto o i video (file veri in `archivio/`) delle righe della propria catena (session_id nella tabella
+    «## Catene» di docs/CHI-FA-COSA.md) in «## 0. Aspetta Mario» che il messaggio ricorda («Scorte 70»), o i file
+    citati nel blocco della domanda.
+«👉 DA FARE TU» senza la riga «A cosa serve» nel suo blocco: blocca UNA volta (kit 37.2).
+Posto da aprire senza collegamento (kit 55, E562; Mario 27/11 «quando mi dici vai lì, vai là, mandami il collegamento
+sempre, in tutti i progetti»): una riga che dice a Mario «apri …» o «vai in/su/a …» senza un link http(s) sulla stessa
+riga blocca UNA volta. Non contano: blocchi ```, righe citate (>), «Ho capito:», il blocco «Aspettano te» (copia di
+righe d'altri, E414).
+Scelta al posto di Mario (kit 56, B123; Mario 27/11 01:10 «se non rispondo scegli tu, a me non mi va bene», 22:52
+«togli la regola che scegli tu»): una riga che dice che senza risposta la chat sceglie («⏭ vado col 1 (consiglio)
+finché…», «se non rispondi, vado col 2», «senza risposta scelgo io») blocca UNA volta. Non contano: blocchi ```,
+righe citate (>), testo fra «…» (la regola tolta, citata), il blocco «Aspettano te».
+Il turno parte dall'ultimo messaggio che non è del sistema (transcript_path).
+Secondo giro (`stop_hook_active`), niente blocco delle domande, qualunque errore: silenzio, uscita 0.
+Prova: python3 -I tools/test-domande-chiare.py
+"""
+import difflib
+import json
+import os
+import re
+import subprocess
+import sys
+
+BLOCCHI_CODICE = re.compile(r'```.*?```', re.S)
+INIZIO = re.compile(r'^[\s>*#_]*❓', re.M)
+FINE = re.compile(r'^\s*─{3,}', re.M)
+SIGLE = re.compile(r'(?<![\w/.#-])(?:[CEPM]\d{1,3}|#\d{2,3})(?![\w])')
+SCELTA = lambda n: re.compile(rf'(?<![\d.]){n}\s*·')
+MOVIMENTO = re.compile(r'animazion|animat|video|\bonda\b|sfum|transizion|scorriment|si muove|movimento|effetto wow',
+                       re.I)
+MEDIA = re.compile(r'archivio/[\w./+-]+\.(?:mp4|webm|mov|gif|png|jpe?g)', re.I)
+VIDEO = ('.mp4', '.webm', '.mov', '.gif')
+RIGA_CATENA = re.compile(r"^-\s*\d{2}/\d{2}\s*·\s*\S+\s+([^\W\d][\w']*)\s+(\d+|r[1-9]\d*)(?:\s*→\s*(\d+))?\s*·")
+# C469 fase 2 (rodato dal vivo): la riga corta in fondo a ogni messaggio non ripete la domanda; la foto va con quella intera
+# kit 38.27 (Mario 11/11 19:3x): il promemoria è un blocco: la riga «Aspettano te: N» più le righe «- …» sotto
+RIGA_CORTA = re.compile(r'^[\s>*_]*(?:⚠️\s*)?Aspettano te\s*:.*$(?:\n[ \t]*[-·•].*$)*', re.M)
+
+
+def blocco(testo):
+    """→ il testo del blocco delle domande, o None se il messaggio non ne ha."""
+    pulito = BLOCCHI_CODICE.sub(' ', testo)
+    inizio = INIZIO.search(pulito)
+    if not inizio:
+        return None
+    resto = pulito[inizio.start():]
+    fine = FINE.search(resto)
+    # 10/11 (rodato dal vivo): la riga corta «⚠️ Aspettano te» attaccata senza «───» non fa parte delle domande
+    return RIGA_CORTA.sub('', resto[:fine.start()] if fine else resto)
+
+
+DA_FARE = re.compile(r'^[\s>*#_]*👉[^\n]*DA FARE TU', re.M)
+
+
+def manca_a_cosa_serve(testo):
+    """kit 37.2 (Pronti in Tavola, Mario «regola per tutti i progetti ed account»): il blocco «👉 DA FARE TU» (fino a
+    «───» o alla fine) parte da «A cosa serve: …». → True se manca."""
+    pulito = BLOCCHI_CODICE.sub(' ', testo)
+    m = DA_FARE.search(pulito)
+    if not m:
+        return False
+    resto = pulito[m.start():]
+    fine = FINE.search(resto)
+    return not re.search(r'a cosa serve', resto[:fine.start()] if fine else resto, re.I)
+
+
+# kit 55 (E562): «Apri l'Atlante», «vai in «📌 Bacheca»», «vai su Settings»: il posto si apre da un link. Solo le forme
+# rivolte a Mario: «apri» + articolo o «vai» + preposizione di luogo («la apri tu», «vai col consiglio» non contano).
+# «(?<!«)»: un «Apri l'Atlante» fra virgolette basse è una citazione, non un posto da aprire (falso del 27/11, E414).
+VAI_LI = re.compile(r"(?<![\w'’«])(?:apri\s+(?:l['’]|la\s|il\s|lo\s|le\s|i\s|gli\s|«)|vai\s+(?:(?:in|su|a|al|alla|allo|ai|"
+                    r"alle|nella|nel|nello|negli|nelle|sulla|sul|sullo|sui|sulle)\s|(?:all|nell|sull)['’]))", re.I)
+LINK = re.compile(r'https?://\S')
+# Come RIGA_CORTA, anche col titolo in grassetto («⚠️ **Aspettano te: 34**», forma vera del 27/11).
+ASPETTANO = re.compile(r'^[\s>*_]*(?:⚠️\s*)?[*_]*Aspettano te\b.*$(?:\n[ \t]*[-·•].*$)*', re.M)
+
+
+def posti_senza_link(testo):
+    """→ le righe (corte) che mandano Mario in un posto senza il suo link sulla stessa riga o sulla riga dopo."""
+    pulito = ASPETTANO.sub('', BLOCCHI_CODICE.sub(' ', testo))
+    piene = [r.strip() for r in pulito.splitlines() if r.strip()]
+    righe = []
+    for i, r in enumerate(piene):
+        if r.startswith('>') or re.match(r'[*_]*Ho capito\s*:', r, re.I):
+            continue
+        dopo = piene[i + 1] if i + 1 < len(piene) else ''
+        # Sul PC di Mario (icona, cartella) un indirizzo non c'è: lo dice la riga (7 casi veri su 231, 27/11).
+        locale = re.search(r"senza link|niente link|sul desktop|dall['’]icona|sul tuo (?:PC|computer)", r, re.I)
+        # Riconto del 03/12 (C455, Risparmio 35): ~20 dei 38 blocchi del 26/11-03/12 erano falsi. Un indirizzo non c'è
+        # per un menu dell'app Claude, «in questa chat», un file mandato in chat; la riga che nomina «il link» rimanda a un
+        # link già dato (sopra o segreto, es. la pagina dei giri); «se vai in…» descrive, non manda Mario da nessuna parte.
+        altrove = re.search(r"\bmenu\b|\b(?:in|qui in) questa chat\b|\bqui in chat\b|\bil file\b|\blink\b|\bcollegamento\b"
+                            r"|\bse\s+(?:\w+\s+)?vai\b", r, re.I)
+        if VAI_LI.search(r) and not LINK.search(r) and not LINK.match(dopo.lstrip('-*•<( ')) and not locale and not altrove:
+            righe.append(' '.join(r.split())[:70])
+    return righe
+
+
+
+# Kit 56 (B123): ogni scelta chiesta aspetta Mario; il silenzio non è mai un «sì» al consiglio.
+VERBO_SCELGO = r"(?:(?:vado|parto|procedo)\s+(?:col|colla|con\s+(?:il|la|lo)|sul|sulla)\b|(?:scelgo|decido)\s+(?:io\b|(?:il|la)\s|\d))"
+SCELGO_IO = re.compile(r"⏭\s*vado\b"
+                       r"|\bvado\s+col(?:la)?\s*(?:\d+\s*)?\(?\s*(?:il\s+)?(?:mio\s+)?consiglio\b[^.\n]{0,30}\bfinch[eé]\b"
+                       r"|\b(?:se\s+non\s+(?:mi\s+)?rispondi|senza\s+(?:la\s+)?(?:tua\s+)?risposta)\b[^.\n]{0,40}?\b" + VERBO_SCELGO,
+                       re.I)
+CITATO = re.compile(r'«[^»\n]*»')
+
+
+def scelte_al_posto_di_mario(testo):
+    """→ le righe (corte) che dicono a Mario che senza la sua risposta la chat va avanti con una scelta."""
+    pulito = ASPETTANO.sub('', BLOCCHI_CODICE.sub(' ', testo))
+    righe = []
+    for r in pulito.splitlines():
+        r = r.strip()
+        if r and not r.startswith('>') and SCELGO_IO.search(CITATO.sub(' ', r)):
+            righe.append(' '.join(r.split())[:70])
+    return righe
+
+# Risparmio 25 (blocco falso del 12/11 14:38): «❓ Resta la DOMANDA 1 del messaggio di prima: …» ricorda una domanda
+# già fatta (contesto e scelte sono là): non è una domanda nuova. Con le scelte «1 ·» invece è una domanda vera.
+PROMEMORIA_NUMERO = re.compile(r'\bdomand[ae]\s+\d', re.I)
+PROMEMORIA_PAROLE = re.compile(r'\b(?:resta|restano|di prima|già fatta|già fatte|ancora aperta|ancora aperte)\b', re.I)
+
+
+def promemoria(b):
+    return bool(PROMEMORIA_NUMERO.search(b) and PROMEMORIA_PAROLE.search(b) and not SCELTA(1).search(b))
+
+
+def difetti(testo):
+    """→ elenco dei difetti del blocco delle domande (vuoto = va bene)."""
+    b = blocco(testo)
+    if b is None:
+        return []
+    if promemoria(b):
+        return []
+    out = []
+    if '📌' not in b:
+        out.append('manca la riga «📌 Di cosa parliamo:» (cos\'è, dove si vede, perché serve adesso)')
+    if not (SCELTA(1).search(b) and SCELTA(2).search(b)):
+        out.append('mancano le scelte numerate «1 · … · 2 · …»')
+    sigle = sorted(set(SIGLE.findall(b)))
+    if sigle:
+        out.append('sigle da dire a parole: ' + ', '.join(sigle[:6]))
+    return out
+
+
+def normale(testo):
+    return ' '.join(re.sub(r'[^\w\s]', ' ', testo.lower()).split())
+
+
+def simile(a, b):
+    a, b = normale(a), normale(b)
+    if not a or not b:
+        return False
+    pa, pb = set(a.split()), set(b.split())
+    return difflib.SequenceMatcher(None, a, b).ratio() >= 0.5 or len(pa & pb) / len(pa | pb) >= 0.4
+
+
+def cartella_git():
+    try:
+        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, timeout=10,
+                           cwd=os.environ.get('CLAUDE_PROJECT_DIR') or None)
+        return r.stdout.strip() if r.returncode == 0 else ''
+    except Exception:
+        return ''
+
+
+def segno_mario(gitdir):
+    """→ quando Mario ha scritto l'ultima volta (data del file di scorta.py), 0 se non si sa."""
+    try:
+        return os.path.getmtime(os.path.join(gitdir, 'scorta-msg.md'))
+    except OSError:
+        return 0
+
+
+def mandati_nel_turno(percorso):
+    """→ percorsi mandati con SendUserFile dopo l'ultimo messaggio che non è del sistema (inizio del turno)."""
+    try:
+        with open(percorso, encoding='utf-8') as f:
+            righe = f.readlines()
+    except OSError:
+        return []
+    out = []
+    for riga in reversed(righe):
+        try:
+            d = json.loads(riga)
+        except ValueError:
+            continue
+        c = (d.get('message') or {}).get('content')
+        if d.get('type') == 'user' and not d.get('isMeta') and (
+                isinstance(c, str) or (isinstance(c, list) and c and c[0].get('type') == 'text')):
+            break
+        if d.get('type') == 'assistant' and isinstance(c, list):
+            for b in c:
+                if isinstance(b, dict) and b.get('type') == 'tool_use' and b.get('name') == 'SendUserFile':
+                    out += [str(x) for x in ((b.get('input') or {}).get('files') or [])]
+    return out
+
+
+def catena_della_sessione(progetto, sessione):
+    """→ nome della catena di questa sessione (tabella «## Catene» di docs/CHI-FA-COSA.md), '' se non c'è.
+    C469 fase 2 (rapporto 14 voce 1): in cloud l'ingresso dell'hook ha l'id locale, mai nella tabella; quello della
+    tabella è `session_` + la parte dopo `cse_` di CLAUDE_CODE_REMOTE_SESSION_ID. Si prova prima quello."""
+    remoto = os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or ''
+    if '_' in remoto and sessione != 'session_' + remoto.split('_', 1)[1]:
+        trovata = catena_della_sessione(progetto, 'session_' + remoto.split('_', 1)[1])
+        if trovata:
+            return trovata
+    if not sessione:
+        return ''
+    try:
+        with open(os.path.join(progetto, 'docs', 'CHI-FA-COSA.md'), encoding='utf-8') as f:
+            for riga in f:
+                celle = [c.strip() for c in riga.split('|')]
+                if len(celle) > 5 and sessione in riga and celle[1] not in ('Catena', ''):
+                    return celle[1]
+    except OSError:
+        pass
+    return ''
+
+
+def file_aspetta_mario(progetto, finale, catena):
+    """→ file veri di foto e video delle righe della propria catena in «## 0. Aspetta Mario» che il messaggio
+    finale ricorda (quelle delle altre catene le rimanda la loro chat: niente doppioni)."""
+    if not catena:
+        return []
+    try:
+        with open(os.path.join(progetto, 'docs', 'DA-FARE.md'), encoding='utf-8') as f:
+            testo = f.read()
+    except OSError:
+        return []
+    m = re.search(r'^## 0\. Aspetta Mario\n(.*?)(?=^## )', testo, re.S | re.M)
+    out = []
+    for riga in (m.group(1).splitlines() if m else []):
+        c = RIGA_CATENA.match(riga.strip())
+        if not c or c.group(1) != catena:
+            continue
+        resto = RIGA_CORTA.sub('', finale)
+        if not any(re.search(rf'\b{re.escape(c.group(1))}\s+{n}\b', resto) for n in (c.group(2), c.group(3)) if n):
+            continue
+        out += [f for f in MEDIA.findall(riga) if os.path.isfile(os.path.join(progetto, f))]
+    return out
+
+
+def media_mancanti(finale, mandati, progetto, sessione=''):
+    """→ difetti di foto e video non mandati nel turno (E240, E247); vuoto = va bene."""
+    nomi = {os.path.basename(x) for x in mandati}
+    out = []
+    b = blocco(finale)
+    if b is not None and MOVIMENTO.search(b) and not any(x.lower().endswith(VIDEO) for x in mandati):
+        out.append('la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo con '
+                   '`tests/e2e/video.js` (skill `foto`, «Video») e mandalo con lo strumento dei file')
+    citati = (MEDIA.findall(b) if b is not None else []) + file_aspetta_mario(
+        progetto, finale, catena_della_sessione(progetto, sessione))
+    manca = sorted({f for f in citati if os.path.basename(f) not in nomi})
+    if manca:
+        out.append('foto o video da rimandare con lo strumento dei file, nello stesso messaggio: ' + ', '.join(manca[:4]))
+    return out
+
+
+def main():
+    try:
+        dati = json.load(sys.stdin)
+    except Exception:
+        return 0
+    finale = dati.get('last_assistant_message')
+    if not isinstance(finale, str) or not finale.strip():
+        return 0
+    if not dati.get('stop_hook_active'):
+        progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+        mancano = media_mancanti(finale, mandati_nel_turno(dati.get('transcript_path') or ''), progetto,
+                                 str(dati.get('session_id') or ''))
+        if mancano:
+            print('Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»): '
+                  + '; '.join(mancano) + '. Mandali, poi chiudi il turno riscrivendo solo la parte che li riguarda (domanda o riga).',
+                  file=sys.stderr)
+            return 2
+        if manca_a_cosa_serve(finale):
+            print('«👉 DA FARE TU» senza «A cosa serve» (kit 37.2, Mario: «regola per tutti i progetti»): prima riga del '
+                  'blocco «A cosa serve: …» (cosa ottiene Mario, l\'app o il lavoro). Riscrivi solo quel blocco.',
+                  file=sys.stderr)
+            return 2
+        senza = posti_senza_link(finale)
+        if senza:
+            print('Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti '
+                  'i progetti»): «' + '» · «'.join(senza[:3]) + '». Su quella riga il link intero e cliccabile (mai in un '
+                  'riquadro di codice; con l\'indirizzo diretto della pagina se c\'è, es. la pagina «Da fare per Mario»). Cosa sul PC di Mario senza '
+                  'indirizzo: scrivi dove sta («sul desktop», «sul tuo PC, senza link»). Riscrivi solo quelle righe.',
+                  file=sys.stderr)
+            return 2
+        scelte = scelte_al_posto_di_mario(finale)
+        if scelte:
+            print('Scelta al posto di Mario (kit 56, B123; Mario 27/11: «togli la regola che scegli tu»): «'
+                  + '» · «'.join(scelte[:3]) + '». Ogni scelta chiesta aspetta Mario: il lavoro che ne dipende si ferma, il '
+                  'resto va avanti, la domanda resta in «Aspettano te». Riscrivi solo quelle righe.', file=sys.stderr)
+            return 2
+    b = blocco(finale)
+    if b is None:
+        return 0
+    gitdir = cartella_git()
+    stato = os.path.join(gitdir, 'domande-ultime.json') if gitdir else ''
+    segno = segno_mario(gitdir) if gitdir else 0
+    if not dati.get('stop_hook_active'):
+        try:
+            with open(stato, encoding='utf-8') as f:
+                prima = json.load(f)
+        except Exception:
+            prima = {}
+        if prima.get('segno') == segno and simile(prima.get('testo', ''), b):
+            print('Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l\'hai già fatta e Mario '
+                  'non ha scritto dopo. Togli il blocco «❓» da questo messaggio: la domanda resta nelle consegne e si '
+                  'rifà solo se Mario scrive d\'altro.', file=sys.stderr)
+            return 2
+        d = difetti(finale)
+        if d:
+            # Risparmio 29 (C455 D1): l'inizio della domanda nei primi 200 caratteri, che spreco-token.py salva negli esempi
+            print('Domanda a Mario poco chiara («' + ' '.join(str(b).split())[:60] + '», C233, E145): ' + '; '.join(d) + '. NON riscrivere la domanda intera: Mario l\'ha già letta '
+              '(E255, E393; Mario 11/11 «non dare risposte uguali una dietro l\'altra»). In chat UNA riga con la sola correzione '
+              '(es. «P4 = far ripartire il PC da solo»), e correggi la riga in docs/DA-FARE.md. La prossima volta: questo '
+              'controllo PRIMA del messaggio (📌 Di cosa parliamo, scelte «1 · … · 2 · …», niente sigle).', file=sys.stderr)
+            return 2  # la domanda giusta è quella riscritta: si segna al secondo giro
+    if stato:
+        with open(stato, 'w', encoding='utf-8') as f:
+            json.dump({'testo': b, 'segno': segno}, f, ensure_ascii=False)
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except Exception:
+        sys.exit(0)
