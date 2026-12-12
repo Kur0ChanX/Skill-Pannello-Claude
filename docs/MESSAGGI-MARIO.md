@@ -52,3 +52,6 @@ Mi torna utile se mi cambia il motore solo però verso il basso, ad esempio in S
 
 ## 2026-12-12 10:14 · 01Rwcxc48Y5h
 1 sì, correggi rete del riassunto e mod all'avvio
+
+## 2026-12-12 10:48 · 01Rwcxc48Y5h
+si rvc ha fatto il progetto su un altro account
