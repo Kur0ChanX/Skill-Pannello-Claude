@@ -1,0 +1,45 @@
+{
+"account": "cba507",
+"sessione": "2421403c138f",
+"giorno": "2026-12-12",
+"turni": 2,
+"peso": 1026955,
+"uscita": 17067,
+"contesto_max": 309125,
+"anomalie": [],
+"remota": "01Rwcxc3w2Hs",
+"aiutanti": 0,
+"strumenti": 20,
+"motori": {
+"opus": 1026955
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+41,
+6252991,
+253024,
+0,
+17067
+]
+},
+"costo": 3.6163,
+"costo_fredde": 1.7788,
+"memoria_scaduta": 1,
+"ricreati": 222354,
+"fredde": [
+[
+278,
+147,
+0
+]
+],
+"blocchi": {
+"Stop · errore": 1
+},
+"esempi_blocchi": {
+"Stop · errore": [
+"08:36"
+]
+}
+}
