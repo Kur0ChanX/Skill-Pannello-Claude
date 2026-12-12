@@ -287,21 +287,51 @@ const oggi = (): string => {
   }
 }
 
+// Prova di confronto (Mario 12/12 «fai quello che vuoi», idea da AutoMode): 1 messaggio semplice su QUOTA_CONFRONTO resta al
+// livello pieno; i token scritti dei due gruppi dicono quanto fa risparmiare davvero il ragionamento più basso.
+export const QUOTA_CONFRONTO = 4
+export const MIN_CONFRONTO = 5 // messaggi per gruppo prima di dare una cifra
+
+const gruppo = (g: unknown): Gruppo => {
+  const x = (g ?? {}) as Partial<Gruppo>
+  const n = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
+
+  return { n: n(x.n), uscita: n(x.uscita) }
+}
+
 const leggiConto = async ($: EngineInterface): Promise<Conto> => {
   const c = ((await $.store.get('conto')) ?? {}) as Partial<Conto>
   const n = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x) ? x : 0)
 
-  return { dal: typeof c.dal === 'string' && c.dal ? c.dal : oggi(), alleggeriti: n(c.alleggeriti), haiku: n(c.haiku), cent: n(c.cent) }
+  const m = (c.misura ?? {}) as Partial<Conto['misura']>
+
+  return {
+    dal: typeof c.dal === 'string' && c.dal ? c.dal : oggi(),
+    alleggeriti: n(c.alleggeriti),
+    haiku: n(c.haiku),
+    cent: n(c.cent),
+    misura: { bassi: gruppo(m.bassi), pieni: gruppo(m.pieni) },
+  }
 }
 
 /** Il testo di /sforzo conto. */
-export const testoConto = (c: Conto): string =>
-  [
+export const testoConto = (c: Conto): string => {
+  const { bassi, pieni } = c.misura
+  const media = (g: Gruppo): number => (g.n ? Math.round(g.uscita / g.n) : 0)
+  const virgola = (x: number): string => x.toFixed(1).replace('.', ',')
+  const tok = Math.max(0, media(pieni) - media(bassi)) * bassi.n
+  const risparmio = pieni.n >= MIN_CONFRONTO && bassi.n >= MIN_CONFRONTO
+    ? `· Ragionamento più basso: circa ${tok} token scritti in meno ≈ ${virgola((tok * PREZZI.opusUscita) / 10_000)} centesimi di dollaro (stima)`
+    : `· Ragionamento più basso: la cifra arriva con almeno ${MIN_CONFRONTO} messaggi per gruppo (ora ${bassi.n} alleggeriti e ${pieni.n} pieni)`
+
+  return [
     `🧠 Conto della mod Sforzo (dal ${c.dal})`,
     `· Messaggi alleggeriti: ${c.alleggeriti}`,
-    `· Risposte con Haiku: ${c.haiku} · risparmio stimato ${c.cent.toFixed(1).replace('.', ',')} centesimi di dollaro`,
-    '· Il ragionamento più basso fa rispondere prima, ma quanto fa risparmiare non si può contare: nel conto ci sono solo i soldi di Haiku.',
+    `· Risposte con Haiku: ${c.haiku} · risparmio stimato ${virgola(c.cent)} centesimi di dollaro`,
+    `· Prova di confronto (1 messaggio semplice su ${QUOTA_CONFRONTO} resta pieno): alleggeriti ${bassi.n}, media ${media(bassi)} token scritti · pieni ${pieni.n}, media ${media(pieni)}`,
+    risparmio,
   ].join('\n')
+}
 
 const corta = (t: string): string => (t.length > 30 ? `${t.slice(0, 29)}…` : t)
 
@@ -382,6 +412,9 @@ export const register: Register = on => {
   let nota = '' // «imparato: …», detto nella riga
   let testoTurno = '' // il messaggio di Mario, pulito, per imparare dal prossimo
   let risparmio = 0 // centesimi risparmiati con Haiku in questo turno
+  let confronto = false // questo messaggio semplice resta pieno per la prova di confronto
+  let semplici = 0 // messaggi che la mod alleggerirebbe, per sceglierne 1 su QUOTA_CONFRONTO
+  let uscitaTurno = 0 // token scritti nel turno (conversazione principale)
   // Il messaggio di Mario di prima: se era stato alleggerito e ora chiede «pensaci bene», la mod impara.
   let ultimo: { testo: string; abbassato: boolean } | null = null
   // La riga del turno, se c'è: solo per un messaggio di Mario, quando la mod ha cambiato o protetto il livello.
@@ -434,11 +467,20 @@ export const register: Register = on => {
           }
         }
         testoTurno = senzaSegni(pulisci(e.text))
-        const s = proteggi(grezza, {
+        let s = proteggi(grezza, {
           contesto: await read($, contesto),
           zona,
           dopoRiassunto: dopo,
         })
+        confronto = false
+        uscitaTurno = 0
+        if (s.verso === 'giu' && s.livello !== null && !grezza.motore && (await read($, modo)) === 'auto') {
+          semplici += 1
+          if (semplici % QUOTA_CONFRONTO === 0) {
+            confronto = true
+            s = { ...s, livello: null, verso: null, motivo: 'prova di confronto (1 messaggio semplice su 4 resta pieno, per misurare)' }
+          }
+        }
         if (dopo) await update($, dopoRiassunto, () => false) // protegge un messaggio solo
         corrente = s
         daMario = true
@@ -447,7 +489,7 @@ export const register: Register = on => {
         risparmio = 0
         scritta = false
         motivoTurno = s.motivo
-        protetta = (grezza.verso === 'giu' && s.livello === null) || grezza.motivo === IMPARATA ? s.motivo : ''
+        protetta = (grezza.verso === 'giu' && s.livello === null) || grezza.motivo === IMPARATA || confronto ? s.motivo : ''
         poi = ''
         await update($, scelta, () => s)
       }
@@ -537,6 +579,7 @@ export const register: Register = on => {
       const u = r.usage
       if (u) await update($, contesto, () => u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens)
       if (u && motore) risparmio += stimaRisparmio(u)
+      if (u) uscitaTurno += u.output_tokens || 0
     } catch {
       // la misura manca: resta quella di prima
     }
@@ -594,14 +637,18 @@ export const register: Register = on => {
       const haiku = !!motoreTurno && motoreTurno.a !== motoreTurno.da
       const abbassato = haiku || (!!p && eLivello(p.da) && eLivello(p.a) && ORDINE.indexOf(p.a) < ORDINE.indexOf(p.da))
       ultimo = { testo: testoTurno, abbassato }
-      if (abbassato) {
+      if (abbassato || confronto) {
         try {
           const c = await leggiConto($)
+          const { bassi, pieni } = c.misura
+          const piu = (g: Gruppo): Gruppo => ({ n: g.n + 1, uscita: g.uscita + uscitaTurno })
           await $.store.set('conto', {
             ...c,
-            alleggeriti: c.alleggeriti + 1,
+            alleggeriti: c.alleggeriti + (abbassato ? 1 : 0),
             haiku: c.haiku + (haiku ? 1 : 0),
             cent: Math.round((c.cent + risparmio) * 1000) / 1000,
+            // Haiku a parte: i suoi soldi sono già contati, e i suoi token scritti non si confrontano con Opus.
+            misura: { bassi: abbassato && !haiku ? piu(bassi) : bassi, pieni: confronto ? piu(pieni) : pieni },
           })
         } catch {
           // il conto è solo un'informazione: mai un guasto per lui
@@ -610,6 +657,7 @@ export const register: Register = on => {
     }
     corrente = null
     daMario = false
+    confronto = false
     primo = null
     motoreTurno = null
     risparmio = 0
