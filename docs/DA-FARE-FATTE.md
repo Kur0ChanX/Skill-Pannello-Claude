@@ -4,3 +4,4 @@
 - 12/12 · B2 ok per correggere il kit → Mario 10:3x «1 sì, correggi rete del riassunto e mod all'avvio» (C3, E5 fatti).
 - 12/12 · B4 a quale chat mandare le correzioni → Mario «si rvc ha fatto il progetto su un altro account» (pacchetto in docs/per-il-kit/).
 - 12/12 13:04 · C3 + B5: la chat del kit (RVC, altro account) ha messo nel kit rete 355k e mod all'avvio, prove 91/91 e 50/50 (foto archivio/C1/mario-2026-12-12-1304-kit-corretto-*.jpg).
+- 12/12 13:14 · B3 controllo: /sforzo conto e /sforzo parole si vedono sul telefono (foto archivio/C1/mario-2026-12-12-1314-sforzo-conto-telefono.jpg).
