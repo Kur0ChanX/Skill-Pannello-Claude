@@ -1,3 +1,5 @@
-# Ultima risposta di Claude (12/12/2026 08:41 ora italiana)
+# Ultima risposta di Claude (12/12/2026 09:15 ora italiana)
 
-Ho aggiunto in «Da fare» (C1) la promessa del «basso»: dove lo vedrai e con quale prova. È salvata su GitHub.
+Ricevuto. Guarda in fondo a questo messaggio e mandami la foto a parte.
+
+_🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie_
