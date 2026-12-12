@@ -6,7 +6,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 12/12 · 🟡 Principale r2 · (scheda B1 da scrivere: in questa chat manca lo strumento della pagina «Da fare») · 📌 Di cosa parliamo: migliorare la mod Sforzo (anche il cambio di modello chiesto da Mario). 🛑 Domanda: 1 · Haiku per saluti e «ok» solo nelle chat corte · 2 · parole tue + impara dai «pensaci bene» · 3 · conto del risparmio · 4 · tutte e tre · 5 · niente. Consiglio 4.
+- 12/12 · 🟡 Principale r2 · 📮 B1 (scheda non scritta: la pagina «Da fare» da questo account risponde 404, 12/12 09:41) · 📌 Di cosa parliamo: migliorare la mod Sforzo (anche il cambio di modello chiesto da Mario). 🛑 Domanda: 1 · Haiku per saluti e «ok» solo nelle chat corte · 2 · parole tue + impara dai «pensaci bene» · 3 · conto del risparmio · 4 · tutte e tre · 5 · niente. Consiglio 4.
 
 ## 1. Claude da solo
 
