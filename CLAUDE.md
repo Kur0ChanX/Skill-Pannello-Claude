@@ -10,9 +10,9 @@ Se il contesto viene compresso, conserva: l'ultimo messaggio di Mario parola per
 
 ---
 # Mod Claude
-Le mod di Mario per Claude Code (aggiunte all'app: pannelli, righe sopra la casella, comandi), in un negozio di plugin «ynoy».
+Le mod di Mario per Claude Code, nel negozio di plugin «ynoy».
 - Negozio = ramo `main` (`.claude-plugin/marketplace.json`): pubblicare una mod = unirla su `main`, solo col sì di Mario. Il lavoro si fa sul ramo unico.
 - `sessioni/`: pannello Sessioni (chat divise per progetto; zero token). Si aggiorna da solo da `main` con `sessioni/pubblicata.json`.
-- `sforzo/`: mod Sforzo, in prova: a ogni messaggio sceglie quanto far ragionare Claude. Col kit non abbassa mai vicino al riassunto, dopo il riassunto, nelle consegne, nelle correzioni chieste dai controlli.
+- `sforzo/`: mod Sforzo, in prova: sceglie quanto far ragionare Claude a ogni messaggio (col kit: `docs/lavori-in-corso/C1-sforzo-e-kit.md`).
 - `ambiente/avvio.sh`: righe che lo script d'avvio degli ambienti lancia prima della chat.
-- Prove di una mod: `claude plugin validate <cartella>` e `claude plugin test <cartella>`. In prova nella chat: copia in `~/.claude/dev-mods/<sessione>/<mod>/` (si ricarica da sola).
+- Prove di una mod: `claude plugin validate <cartella>`, `claude plugin test <cartella>`; dal vivo da `~/.claude/dev-mods/<sessione>/<mod>/`.
