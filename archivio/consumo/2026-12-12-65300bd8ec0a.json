@@ -1,0 +1,27 @@
+{
+"account": "cba507",
+"sessione": "65300bd8ec0a",
+"giorno": "2026-12-12",
+"turni": 1,
+"peso": 216666,
+"uscita": 13925,
+"contesto_max": 139452,
+"anomalie": [],
+"remota": "01Rwcxc48Y5h",
+"aiutanti": 0,
+"strumenti": 9,
+"motori": {
+"opus": 216666
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+18,
+1176014,
+23537,
+0,
+13925
+]
+},
+"costo": 0.7021
+}
