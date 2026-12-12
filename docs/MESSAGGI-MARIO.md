@@ -117,3 +117,14 @@ Alla fine il mio GitHub va bene per tutti i progetti, non ho dei limiti di memor
 
 ## 2026-12-12 23:44 · 01Rwcxc48Y5h
 hanno tutte e 2 gli account lo stesso git hub
+
+## 2026-12-12 23:47 · 01Rwcxc48Y5h
+non  ha token l'altro account
+
+
+un amico peogrammatore mi ha detto di guardare le sue skill che se mi servono di usarle  eccole
+
+https://github.com/Memnoc/northstar
+
+## 2026-12-12 23:48 · 01Rwcxc48Y5h
+fammi sapere cosa ne pensi
