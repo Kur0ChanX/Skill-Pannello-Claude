@@ -13,7 +13,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, TurnStepChunk } from 'claude-code'
 
-import type { Livello, Modo, Scelta, Usato } from '../types'
+import type { Conto, Livello, Mie, Modo, Scelta, Usato } from '../types'
 
 const ORDINE: Livello[] = ['low', 'medium', 'high', 'xhigh', 'max']
 const NOMI: Record<Livello, string> = {
@@ -63,7 +63,8 @@ const A_FONDO = parole(
 // Passaggio di consegne (la «rete» del kit quando il riassunto non parte): sempre al livello della chat.
 const CONSEGNE = parole('consegne|passaggio di consegne|passa le consegne|handoff|sessione nuova|nuova sessione|chat nuova|nuova chat')
 const RAPIDO = parole('rapido|veloce|al volo|in breve|breve|ferma|stop')
-const SALUTI = /^(grazie( mille| tante)?|ciao|buongiorno|buonasera|buonanotte|notte|a dopo|a domani)[\s.!,]*(ciao|grazie)?[\s.!]*$/
+// «ok grazie» sì, «ok» da solo no: spesso vuol dire «procedi» (Mario 12/12, scelta 4: Haiku solo per i saluti).
+const SALUTI = /^((ok|okay|perfetto|ottimo|va bene)[\s,.!]*)?(grazie( mille| tante)?|ciao|buongiorno|buonasera|buonanotte|notte|a dopo|a domani)[\s.!,]*(ciao|grazie)?[\s.!]*$/
 const SCELTA_NUMERO = /^\s*\d{1,2}\s*[.)]?\s*$/
 const DIFFICILE = parole(
   [
@@ -75,14 +76,32 @@ const DIFFICILE = parole(
 )
 
 const conta = (re: RegExp, s: string): string[] => [...s.matchAll(re)].map(m => m[2] ?? '')
+const esc = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const senzaSegni = (t: string): string => t.replace(/[^a-z0-9àèéìòù ]+/g, ' ').replace(/\s+/g, ' ').trim()
+const NESSUNE: Mie = { su: [], giu: [], imparate: [] }
+
+/** Pulisce una parola di Mario come i messaggi (minuscole, senza accenti né segni). */
+export const pulisciParola = (t: string): string => senzaSegni(pulisci(t))
 
 /** Sceglie il livello di un messaggio. `conFoto`: il messaggio ha immagini o file. */
-export const scegli = (testo: string, conFoto = false): Scelta => {
+export const scegli = (testo: string, conFoto = false, mie: Mie = NESSUNE): Scelta => {
+  const r = scegliBase(testo, conFoto, mie)
+  // Mario aveva corretto un abbassamento su questo stesso messaggio: non si abbassa più.
+  if (r.verso === 'giu' && mie.imparate.includes(senzaSegni(pulisci(testo)))) {
+    return { livello: null, verso: null, motivo: 'mi avevi corretto su questo messaggio: livello della chat' }
+  }
+
+  return r
+}
+
+const scegliBase = (testo: string, conFoto: boolean, mie: Mie): Scelta => {
   const s = pulisci(testo)
   if (s === '' && !conFoto) return NESSUNA
 
   const fondo = conta(A_FONDO, s)
-  if (fondo.length > 0) return { livello: 'xhigh', verso: 'su', motivo: `hai scritto «${fondo[0]}»` }
+  if (fondo.length > 0) return { livello: 'xhigh', verso: 'su', motivo: `hai scritto «${fondo[0]}»`, correzione: true }
+  const tua = mie.su.find(w => w && conta(parole(esc(w)), senzaSegni(s)).length > 0)
+  if (tua) return { livello: 'xhigh', verso: 'su', motivo: `hai scritto «${tua}» (parola tua)`, correzione: true }
   if (conta(CONSEGNE, s).length > 0) return { livello: null, verso: null, motivo: 'passaggio di consegne: livello della chat' }
 
   const difficili = [...new Set(conta(DIFFICILE, s))]
@@ -108,7 +127,9 @@ export const scegli = (testo: string, conFoto = false): Scelta => {
     return { livello: 'high', verso: 'su', motivo: `lavoro da pensare (${perche})` }
   }
   if (conFoto) return { livello: null, verso: null, motivo: 'c’è una foto o un file: livello della chat' }
-  if (SALUTI.test(s)) return { livello: 'low', verso: 'giu', motivo: 'solo un saluto o un grazie' }
+  if (SALUTI.test(s)) return { livello: 'low', verso: 'giu', motivo: 'solo un saluto o un grazie', motore: 'haiku' }
+  const tuaGiu = mie.giu.find(w => w && w === senzaSegni(s))
+  if (tuaGiu) return { livello: 'low', verso: 'giu', motivo: `«${tuaGiu}» (parola tua)` }
   if (SCELTA_NUMERO.test(s)) return { livello: null, verso: null, motivo: 'risposta con un numero: livello della chat' }
   if (s.length <= 60 && s.endsWith('?')) return { livello: 'medium', verso: 'giu', motivo: 'domanda breve' }
 
@@ -144,18 +165,62 @@ export const zonaDalKit = (testo: string | null): number => {
   }
 }
 
+/** Sotto questa misura della chat Haiku costa meno di Opus anche rileggendo tutto (conti del 12/12:
+ *  la memoria veloce è per motore; sopra ~80k Haiku costa 2-3 volte di più, sopra 100k il suo prezzo sale). */
+export const HAIKU_FINO = 80_000
+
+/** Il motore per questo passo: 'haiku' solo per un saluto, chat corta, primo passo del turno, modo automatico. */
+export const motoreDa = (s: Scelta | null, p: { modo: Modo; contesto: number; primoPasso: boolean; modello: string }): string | undefined => {
+  if (!s || s.motore !== 'haiku' || p.modo !== 'auto' || !p.primoPasso) return undefined
+  if (p.contesto <= 0 || p.contesto >= HAIKU_FINO || /haiku/i.test(p.modello)) return undefined
+
+  return 'haiku'
+}
+
+/** Il nome del motore come lo dice l'app. */
+export const nomeMotore = (id: string): string => {
+  for (const n of ['Opus', 'Sonnet', 'Haiku', 'Fable']) if (id.toLowerCase().includes(n.toLowerCase())) return n
+
+  return id
+}
+
+// Prezzi per milione di token, in dollari: listino Anthropic del 09/11/2026, controllato il 12/12/2026.
+const PREZZI = { opusLettura: 0.2, opusUscita: 20, haikuEntrata: 0.1, haikuScrittura: 0.125, haikuLettura: 0.01, haikuUscita: 0.5 }
+type Consumo = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }
+
+/** Quanto ha fatto risparmiare una richiesta a Haiku, in centesimi di dollaro (stima prudente: Opus con la memoria veloce già
+ *  pronta e con le stesse parole in uscita; Opus ne scriverebbe di più, pensando). */
+export const stimaRisparmio = (u: Consumo): number => {
+  const tutto = u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens
+  const opus = tutto * PREZZI.opusLettura + u.output_tokens * PREZZI.opusUscita
+  const haiku = u.input_tokens * PREZZI.haikuEntrata + u.cache_creation_input_tokens * PREZZI.haikuScrittura +
+    u.cache_read_input_tokens * PREZZI.haikuLettura + u.output_tokens * PREZZI.haikuUscita
+
+  return Math.max(0, (opus - haiku) / 10_000)
+}
+
 /** La riga sotto la risposta (Mario 12/12: dal telefono la riga sopra la casella non si vede). '' = nessuna riga:
  *  compare solo quando la mod ha cambiato il livello o ha impedito di abbassarlo. Claude non la legge: zero token. */
-export const rigaSotto = (p: { da: Livello; a: Livello; motivo: string; protetta: string; poi: string; fisso: boolean }): string => {
+export const rigaSotto = (p: {
+  da: Livello; a: Livello; motivo: string; protetta: string; poi: string; fisso: boolean
+  motore?: { da: string; a: string; poi: boolean }; nota?: string
+}): string => {
+  const nota = p.nota ? ` · ${p.nota}` : ''
+  const m = p.motore
+  if (m && m.a !== m.da) {
+    const dopo = m.poi ? ` · poi ${nomeMotore(m.da)}` : ''
+
+    return `🧠 Sforzo: ${nomeMotore(m.a)} invece di ${nomeMotore(m.da)}${p.motivo ? ` · ${p.motivo}` : ''}${dopo}${nota}`
+  }
   if (p.a !== p.da) {
     const perche = p.fisso ? ' (fisso da te)' : p.motivo ? ` · ${p.motivo}` : ''
     const dopo = p.poi ? ` · poi ${NOMI[p.da]}: ${p.poi}` : ''
 
-    return `🧠 Sforzo: ${NOMI[p.a]} invece di ${NOMI[p.da]}${perche}${dopo}`
+    return `🧠 Sforzo: ${NOMI[p.a]} invece di ${NOMI[p.da]}${perche}${dopo}${nota}`
   }
-  if (p.protetta) return `🧠 Sforzo: resta ${NOMI[p.da]} · ${p.protetta}`
+  if (p.protetta) return `🧠 Sforzo: resta ${NOMI[p.da]} · ${p.protetta}${nota}`
 
-  return ''
+  return p.nota ? `🧠 Sforzo: ${p.nota}` : ''
 }
 
 /** Detto a Claude in ogni richiesta (12/12: una volta ha scritto da solo una riga copiata, e sbagliata). */
