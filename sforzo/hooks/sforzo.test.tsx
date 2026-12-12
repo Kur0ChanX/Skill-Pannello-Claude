@@ -209,6 +209,20 @@ describe('nella chat', () => {
     expect((await fine($)).text).toBe('🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie')
   })
 
+  test('messaggio arrivato a metà lavoro: mai abbassare, una riga sola (guasto 12/12)', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    await scrivo($, 'scrivi la funzione nuova e prova tutto')
+    await passo($, 'xhigh', undefined, true)
+    await scrivo($, 'se è meglio prendi tutto automode no?')
+    await passo($, 'xhigh', undefined, true)
+    expect(visti.at(-1)).toBe('xhigh')
+    const r = await passo($, 'xhigh')
+    expect(r.match(/🧠 Sforzo/g)?.length).toBe(1)
+    expect(r).not.toContain('Medio')
+    await fine($)
+  })
+
   test('un controllo del kit che blocca la fine: la correzione va al livello della chat', async ($, on) => {
     const visti: unknown[] = []
     await avvio($, on, visti, 1000, true)

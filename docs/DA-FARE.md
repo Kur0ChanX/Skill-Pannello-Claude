@@ -7,7 +7,6 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 12/12 · 🛑 · 🟡 Principale r4 · ❓ 📌 Di cosa parliamo: passare ad AutoMode · 1 · tengo Sforzo e prendo le idee (consiglio) · 2 · provo AutoMode in una chat a parte, poi decidi · 3 · sostituisco Sforzo con AutoMode.
 - 12/12 · 🔎 · 🟡 Principale r4 · guardare se sotto le mie risposte c'è la riga «🧠 Sforzo»; se manca, una foto.
 
 ## 1. Claude da solo

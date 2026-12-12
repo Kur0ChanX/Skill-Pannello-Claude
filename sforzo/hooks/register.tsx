@@ -57,7 +57,7 @@ const A_FONDO = parole(
   [
     'ragiona bene', 'ragionaci', 'pensaci bene', 'pensa bene', 'con calma', 'a fondo', 'attentamente', 'con attenzione',
     'ultrathink', 'massima attenzione', 'massima cura', 'cura e attenzione', 'massimo ragionamento', 'genialita',
-    'genialità', 'fallo bene', 'senza fretta',
+    'genialità', 'fallo bene', 'senza fretta', 'in modo accurato', 'accuratamente', 'approfondita', 'approfondito',
   ].join('|'),
 )
 // Passaggio di consegne (la «rete» del kit quando il riassunto non parte): sempre al livello della chat.
@@ -415,6 +415,8 @@ export const register: Register = on => {
   let confronto = false // questo messaggio semplice resta pieno per la prova di confronto
   let semplici = 0 // messaggi che la mod alleggerirebbe, per sceglierne 1 su QUOTA_CONFRONTO
   let uscitaTurno = 0 // token scritti nel turno (conversazione principale)
+  // Un turno nato da un messaggio di Mario è in corso: un altro suo messaggio arrivato intanto entra nello stesso turno.
+  let inCorso = false
   // Il messaggio di Mario di prima: se era stato alleggerito e ora chiede «pensaci bene», la mod impara.
   let ultimo: { testo: string; abbassato: boolean } | null = null
   // La riga del turno, se c'è: solo per un messaggio di Mario, quando la mod ha cambiato o protetto il livello.
@@ -452,6 +454,15 @@ export const register: Register = on => {
         // un comando (/sforzo, /compact…) o un testo che Mario non vede: niente da scegliere
       } else if (AUTOMATICI.has(e.origin.kind)) {
         corrente = null // avvisi di lavori in sottofondo, compiti programmati, altre chat: livello della chat
+      } else if (inCorso) {
+        // Guasto del 12/12: «se è meglio prendi tutto automode…?» arrivato mentre lavoravo ha abbassato a Medio il resto
+        // del lavoro e scritto una seconda riga. Un messaggio a metà turno può solo alzare, mai abbassare.
+        const g = scegli(e.text, (e.attachments?.length ?? 0) > 0, await leggiMie($))
+        if (g.verso === 'su' && g.livello) {
+          corrente = { ...g, motore: null }
+          motivoTurno = g.motivo
+          await update($, scelta, () => corrente)
+        }
       } else {
         const dopo = await read($, dopoRiassunto)
         const mie = await leggiMie($)
@@ -489,6 +500,7 @@ export const register: Register = on => {
         risparmio = 0
         scritta = false
         motivoTurno = s.motivo
+        inCorso = true
         protetta = (grezza.verso === 'giu' && s.livello === null) || grezza.motivo === IMPARATA || confronto ? s.motivo : ''
         poi = ''
         await update($, scelta, () => s)
@@ -657,6 +669,7 @@ export const register: Register = on => {
     }
     corrente = null
     daMario = false
+    inCorso = false
     confronto = false
     primo = null
     motoreTurno = null

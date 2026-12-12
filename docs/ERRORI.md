@@ -38,4 +38,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E6** (12/12, C3) Ho provato a mano `mod_in_prova` sulla cartella vera dei mod: ha creato una cartella finta che non ho potuto togliere. Difesa: le prove a mano di una funzione che scrive file solo con cartelle temporanee (`CLAUDE_CONFIG_DIR` in `tmp`), come fanno le prove.
 - **E7** (12/12) Pagina «Da fare» dell'altro account: 404, e il controllo 📮 mi ha fermato 13 volte (conflitto fra regole). Difesa: `.claude/progetto.json` › `"pagina_da_fare": "altro account"`; domande in chat e in «0. Aspetta Mario»; i blocchi ripetuti li segnala l'avvio.
 - **E8** (12/12) Turni da 28-30k token: tanti file letti, codice scritto a pezzi, messaggi lunghi. Difesa: leggo solo le righe che servono, scrivo il codice in un colpo solo e provo subito, messaggio finale corto (solo il nuovo).
-
+- **E9** (12/12) Sforzo: un messaggio di Mario arrivato a metà turno («…automode no?», domanda breve) ha abbassato a Medio il resto del lavoro e scritto due righe. Causa provata (prova rossa senza correzione). Difesa: a metà turno la mod può solo alzare (`inCorso`), prova in `sforzo.test.tsx`.
