@@ -7,6 +7,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 12/12 · 🟡 Principale r4 · ❓ 📌 Di cosa parliamo: migliorare Sforzo · 1 · misura vera del risparmio + idee da AutoMode (consiglio) · 2 · anche giudizio con Haiku · 3 · lascio così fino al 13/12 sera.
 - 12/12 · 🔎 · 🟡 Principale r4 · guardare se sotto le mie risposte c'è la riga «🧠 Sforzo»; se manca, una foto.
 
 ## 1. Claude da solo
