@@ -69,6 +69,15 @@ describe('la riga sotto la risposta', () => {
   })
 })
 
+describe('parole delicate (idea da Reddit, 12/12)', () => {
+  test('una domanda breve con una parola delicata non si abbassa', () => {
+    expect(scegli('posso cancellare il ramo?').livello).toBe(null)
+    expect(scegli('posso cancellare il ramo?').motivo).toBe('parola delicata «cancellare»')
+    expect(scegli('che ore sono?').livello).toBe('medium')
+    expect(scegli('grazie').livello).toBe('low')
+  })
+})
+
 describe('prova di confronto (12/12)', () => {
   test('il conto dà la cifra solo con abbastanza messaggi', () => {
     const c = { dal: '12/12/2026', alleggeriti: 5, haiku: 0, cent: 0, misura: { bassi: { n: 5, uscita: 1000 }, pieni: { n: 5, uscita: 3000 } } }

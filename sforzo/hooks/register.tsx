@@ -85,6 +85,9 @@ export const pulisciParola = (t: string): string => senzaSegni(pulisci(t))
 
 /** Sceglie il livello di un messaggio. `conFoto`: il messaggio ha immagini o file. */
 const IMPARATA = 'mi avevi corretto su questo messaggio: livello della chat'
+const DELICATA = 'parola delicata'
+// Cose che costano care se sbagliate: dati, soldi, chiavi, cose che non si annullano.
+const DELICATE = /(^|[^a-z0-9])(cancell\w*|elimin\w*|password|chiav[ei]|segret\w*|soldi|pagament\w*|pubblic\w*|unisci|merge|push|reset|dati veri|irreversibil\w*|sicurezza|database|migrazion\w*)(?=[^a-z0-9]|$)/
 
 export const scegli = (testo: string, conFoto = false, mie: Mie = NESSUNE): Scelta => {
   const r = scegliBase(testo, conFoto, mie)
@@ -92,6 +95,9 @@ export const scegli = (testo: string, conFoto = false, mie: Mie = NESSUNE): Scel
   if (r.verso === 'giu' && mie.imparate.includes(senzaSegni(pulisci(testo)))) {
     return { livello: null, verso: null, motivo: IMPARATA }
   }
+  // Idea da Reddit (12/12): «lo sforzo segue quanto costa sbagliare». Parola delicata → mai abbassare, anche se breve.
+  const delicata = r.verso === 'giu' ? pulisci(testo).match(DELICATE) : null
+  if (delicata) return { livello: null, verso: null, motivo: `${DELICATA} «${delicata[0].trim()}»` }
 
   return r
 }
@@ -501,7 +507,7 @@ export const register: Register = on => {
         scritta = false
         motivoTurno = s.motivo
         inCorso = true
-        protetta = (grezza.verso === 'giu' && s.livello === null) || grezza.motivo === IMPARATA || confronto ? s.motivo : ''
+        protetta = (grezza.verso === 'giu' && s.livello === null) || grezza.motivo === IMPARATA || grezza.motivo.startsWith(DELICATA) || confronto ? s.motivo : ''
         poi = ''
         await update($, scelta, () => s)
       }
