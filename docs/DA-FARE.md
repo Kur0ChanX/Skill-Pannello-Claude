@@ -7,6 +7,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 12/12 · Principale r4 · ❓ riga «🧠 Sforzo» a ogni risposta (1, consiglio) o solo quando la mod cambia qualcosa (2, com'è ora).
 - 12/12 · Principale r4 · 👉 alla chat del kit (altro account), una volta sola: applicare LEGGIMI.md punti 3-5 + patch del 12/12 sera, e attività notturna che legge da sola docs/per-il-kit/ (repo pubblico) → poi Mario non fa più da postino.
 
 ## 1. Claude da solo
