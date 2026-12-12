@@ -1,0 +1,189 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index 74ce58c..83517f7 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -292,6 +292,50 @@ def pannelli_arrivati(prima, dati):
+             "(strumento Skill, nient'altro): a fine turno si accendono. Non ricopiarli.")
+ 
+ 
++def mod_in_prova(dati):
++    """E5 Mod Claude (12/12, Mario 10:3x «1 sì, correggi … mod all'avvio»): una mod in prova vive nella cartella dei mod
++    della sessione (`~/.claude/dev-mods/<id locale>/`), nel contenitore e non su GitHub: una chat nuova non l'ha più e la
++    prova si ferma in silenzio. Le cartelle in `.claude/progetto.json` › "mod_in_prova" (percorsi dal repo, ognuna col suo
++    `.claude-plugin/plugin.json`) si copiano lì se mancano; si accendono caricando la skill `plugin-authoring` (la cartella
++    col manifesto conta come prima scrittura, come in pannelli_arrivati). Una copia già lì non si tocca (può avere prove a metà)."""
++    try:
++        with open(os.path.join(CWD or ".", ".claude", "progetto.json"), encoding="utf-8") as f:
++            elenco = json.load(f).get("mod_in_prova") or []
++    except (OSError, ValueError, AttributeError):
++        return ""
++    elenco = [x.strip("/") for x in elenco if isinstance(x, str) and x.strip("/")] if isinstance(elenco, list) else []
++    if not elenco:
++        return ""
++    mancano = [r for r in elenco if not os.path.isfile(os.path.join(CWD or ".", r, ".claude-plugin", "plugin.json"))]
++    if mancano:
++        return f"ATTENZIONE mod in prova (E5): {', '.join(mancano)} senza `.claude-plugin/plugin.json` nel repo: togli la voce da «mod_in_prova» di .claude/progetto.json o rimetti la mod."
++    sid = dati.get("session_id") if isinstance(dati, dict) else ""
++    if not re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", sid or ""):
++        return (f"MOD IN PROVA SPENTE (E5): {', '.join(elenco)} non sono nella cartella dei mod e non so il numero della "
++                "sessione: carica la skill `plugin-authoring` e copia ogni cartella (senza `.claude-plugin/types/`) nella "
++                "cartella dei mod che la skill indica.")
++    import shutil
++    base = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), "dev-mods", sid)
++
++    def salta(cartella_ora, nomi):  # i tipi li scrive il motore quando carica il mod (guida: mai copiarli)
++        return {"types", ".gitignore"} & set(nomi) if os.path.basename(cartella_ora) == ".claude-plugin" else set()
++
++    copiati = []
++    for r in elenco:
++        nome = os.path.basename(r)
++        if os.path.isfile(os.path.join(base, nome, ".claude-plugin", "plugin.json")):
++            continue
++        try:
++            shutil.copytree(os.path.join(CWD or ".", r), os.path.join(base, nome), ignore=salta, dirs_exist_ok=True)
++            copiati.append(nome)
++        except OSError as e:
++            return f"ATTENZIONE mod in prova (E5): copia di {nome} in {base} fallita ({e}). Avvisa Mario."
++    if not copiati:
++        return ""
++    return (f"MOD IN PROVA DA ACCENDERE (E5): {', '.join(copiati)} copiate in {base} (la chat nuova non le aveva). Nel primo "
++            "turno carica la skill `plugin-authoring` (strumento Skill, nient'altro): a fine turno si accendono. Non ricopiarle.")
++
++
+ FILE_MSG = {"principale": "docs/ULTIMO-MESSAGGIO.md", "parallela": "docs/ULTIMO-MESSAGGIO-PARALLELA.md"}
+ 
+ 
+@@ -995,6 +1039,7 @@ if __name__ == "__main__":
+         prima = git("rev-parse", "HEAD")  # C560: i file che il motore ha visto partendo (per pannelli_arrivati)
+         avvisi.append(fase("ramo", ripara))
+         avvisi.append(pannelli_arrivati(prima, dati))
++        avvisi.append(mod_in_prova(dati))  # E5 Mod Claude
+         avvisi.append(attributi_mancanti())  # C511 p.25
+         avvisi.append(fase("scorte", controlla_scorta, mia))
+         avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
+diff --git a/.claude/hooks/handoff-check.py b/.claude/hooks/handoff-check.py
+index 51dded5..0494f23 100644
+--- a/.claude/hooks/handoff-check.py
++++ b/.claude/hooks/handoff-check.py
+@@ -77,10 +77,17 @@ def metodo_della_catena(base, righe, mio, oggi):
+     PROVA["senza_consegne"] = True
+     if c.get("rete", rj.get("rete")) == "consegne":  # C575 B301 (Mario 10/12 «non voglio rompere nulla»): catena passata al riassunto fuori
+         PROVA["rete"] = "consegne"  # dalla prova. Se il riassunto a ~300k non parte (finestra letta solo dalla ripartenza della
+-        return 350000               # macchina), dai 320k il metodo di prima: preavviso e consegne a 350k, mai «/compact» a mano.
++        return RETE_DA              # macchina), il metodo di prima: consegne da RETE_DA, mai «/compact» a mano.
+     return int(0.8 * (fin - 20000) + 25000)
+ 
+ 
++# C3 Mod Claude (Mario 12/12 09:47 «perché chat nuova?!?!»; ok 10:3x «1 sì, correggi rete del riassunto»): la rete partiva
++# a 320k (350k − 30k), ma il motore può riassumere più tardi: get_session della Principale r2 diceva «autocompact_state.threshold»
++# 345000 con la finestra 395000 (r3: 300000). Ferma in giallo a ~330k, la rete l'ha mandata alle consegne PRIMA del riassunto.
++# Ora la rete parte solo da RETE_DA (345k visti + 10k di margine), con le consegne subito: ~20k di consegne stanno nei 395k.
++RETE_DA = 355000
++
++
+ def soglia_consegne_corta(base):
+     """C575 P2 (Mario 10/12 «tutte le sessioni con compattazione ottimizzata»): con la finestra di .claude/settings.json
+     a 395000, cioè riassunto automatico a 0,8 × (395000 − 20000) = 300000. Una catena tornata alle consegne (sorveglianza,
+@@ -291,7 +298,7 @@ T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra circa 30k token la chat si rias
+         "sottofondo aperti e cosa aspetti da ognuno; 3) niente aiutanti nuovi né lavori lunghi nuovi fino al riassunto. "
+         "Poi continua.")
+ PV = PROVA.get("preavvisi") or []
+-RETE = PROVA.get("rete") == "consegne" and ctx >= SOGLIA_TOKENS - 30000  # B301: riassunto non partito → metodo di prima
++RETE = PROVA.get("rete") == "consegne" and ctx >= SOGLIA_TOKENS  # B301: riassunto non partito → metodo di prima (C3: da RETE_DA)
+ if SENZA and not RETE and len(PV) == 2 and evento in ("UserPromptSubmit", "PostToolUse") and ctx < SOGLIA_TOKENS:
+     avviso = None
+     if ctx >= PV[1] and not st.get("p2"):
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index d6645dc..9460c6b 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -536,5 +536,36 @@ with open(av2.PONTE, "w", encoding="utf-8") as f:
+ controlla(av2.consegne_superate("miamiamia001") == "RIGA superate miamiamia001", "E2: avvio chiede al ponte «superate <mia>» e ne passa la riga")
+ av2.PONTE = os.path.join(_finto, "non-esiste.py")
+ controlla(av2.consegne_superate("miamiamia001") == "", "E2: ponte mancante → muto, avvio intero")
++# E5 Mod Claude (12/12): le mod in prova di .claude/progetto.json › "mod_in_prova" tornano nella cartella dei mod della chat nuova.
++with tempfile.TemporaryDirectory() as tmp:
++    repo, conf = os.path.join(tmp, "repo"), os.path.join(tmp, "conf")
++    os.makedirs(os.path.join(repo, ".claude"))
++    os.makedirs(os.path.join(repo, "sforzo", ".claude-plugin", "types"))
++    os.makedirs(os.path.join(repo, "sforzo", "hooks"))
++    open(os.path.join(repo, "sforzo", ".claude-plugin", "plugin.json"), "w").write('{"name": "sforzo"}\n')
++    open(os.path.join(repo, "sforzo", ".claude-plugin", "types", "x.d.ts"), "w").write("// del motore\n")
++    open(os.path.join(repo, "sforzo", "hooks", "register.tsx"), "w").write("// mod\n")
++    vecchio, vecchia_conf = av.CWD, os.environ.get("CLAUDE_CONFIG_DIR")
++    av.CWD = repo
++    os.environ["CLAUDE_CONFIG_DIR"] = conf
++    sid = "65300bd8-ec0a-5656-80c6-f50dc6138a2e"
++    controlla(av.mod_in_prova({"session_id": sid}) == "", "E5: senza .claude/progetto.json → muto")
++    open(os.path.join(repo, ".claude", "progetto.json"), "w").write('{"giro": "locale", "mod_in_prova": ["sforzo"]}\n')
++    r = av.mod_in_prova({"session_id": sid})
++    dest = os.path.join(conf, "dev-mods", sid, "sforzo")
++    controlla(r.startswith("MOD IN PROVA DA ACCENDERE (E5)") and "plugin-authoring" in r, "E5: chat nuova → mod copiata e avviso")
++    controlla(os.path.isfile(os.path.join(dest, "hooks", "register.tsx")) and not os.path.exists(os.path.join(dest, ".claude-plugin", "types")),
++              "E5: copiata senza i tipi del motore")
++    open(os.path.join(dest, "hooks", "register.tsx"), "w").write("// prova a metà\n")
++    controlla(av.mod_in_prova({"session_id": sid}) == "", "E5: già lì (riavvio della stessa chat) → muto")
++    controlla(open(os.path.join(dest, "hooks", "register.tsx")).read() == "// prova a metà\n", "E5: la copia già lì non si tocca")
++    controlla(av.mod_in_prova({}).startswith("MOD IN PROVA SPENTE (E5)"), "E5: numero della sessione ignoto → dice come fare")
++    open(os.path.join(repo, ".claude", "progetto.json"), "w").write('{"mod_in_prova": ["manca"]}\n')
++    controlla(av.mod_in_prova({"session_id": sid}).startswith("ATTENZIONE mod in prova"), "E5: mod tolta dal repo → avviso")
++    av.CWD = vecchio
++    if vecchia_conf is None:
++        os.environ.pop("CLAUDE_CONFIG_DIR", None)
++    else:
++        os.environ["CLAUDE_CONFIG_DIR"] = vecchia_conf
+ print(f"ERRORI: {errori}")
+ sys.exit(1 if errori else 0)
+diff --git a/tools/test-handoff-check.py b/tools/test-handoff-check.py
+index 279cefa..2ddf4b0 100644
+--- a/tools/test-handoff-check.py
++++ b/tools/test-handoff-check.py
+@@ -82,14 +82,14 @@ prova("C455: strumento in una chiusa: avviso della soglia come prima", "OBBLIGAT
+ o = lancia("pv", 325_000, "tool")
+ prova("C455: preavviso a 325k (soglia 350k − 30k)", "PREAVVISO" in testo(o))
+ prova("C455: preavviso una volta sola", lancia("pv", 326_000, "tool") is None)
+-def stop_t(titolo, token, sid, attivo=False):
++def stop_t(titolo, token, sid, attivo=False, remota=""):
+     p = os.path.join(casa, f"s{sid}.jsonl")
+     v = [{"message": {"content": [{"type": "tool_use", "id": "t1", "name": "mcp__claude-code-remote__set_session_title", "input": {"title": titolo}}]}},
+          {"message": {"usage": {"input_tokens": 10, "cache_read_input_tokens": token}}}]
+     with open(p, "w", encoding="utf-8") as f:
+         f.write("\n".join(json.dumps(x, ensure_ascii=False) for x in v) + "\n")
+     amb = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_REMOTE_SESSION_ID", "CTX_SOGLIA")}
+-    amb.update(HOME=casa, CLAUDE_PROJECT_DIR=progetto)
++    amb.update(HOME=casa, CLAUDE_PROJECT_DIR=progetto, **({"CLAUDE_CODE_REMOTE_SESSION_ID": remota} if remota else {}))
+     return subprocess.run([sys.executable, "-I", HOOK, "stop"], input=json.dumps({"session_id": sid, "transcript_path": p,
+                                                                                    "stop_hook_active": attivo}),
+                           capture_output=True, text=True, env=amb)
+@@ -271,21 +271,25 @@ scrivi_prova({"catena": "Principale", "soglia": 350000})
+ o = lancia("p3", 201_000, remota=R)
+ prova("D2: i preavvisi vanno nel contesto, niente systemMessage", o is not None and "systemMessage" not in o)
+ # C575 B301 (Mario 10/12 «non voglio rompere nulla»): catena col riassunto e «rete»: «consegne» → mai «/compact» a mano;
+-# se il riassunto non parte, dai 320k il metodo di prima (preavviso, consegne a 350k).
++# se il riassunto non parte, dai 355k il metodo di prima (consegne subito; C3: prima partiva a 320k, prima del riassunto a 345k).
+ scrivi_rj({"Principale": {"metodo": "riassunto", "fino_al": "2099-12-31", "quiz": "giorno", "rete": "consegne"}})
+ scrivi_locale({"altra": 1})
+ prova("B301: 201k → 1° avviso del riassunto e finestra 395000 scritta",
+       "1° avviso" in testo(lancia("b1", 201_000, remota=R)) and json.load(open(locale)).get("autoCompactWindow") == 395000)
+ prova("B301: 326k → niente «/compact», niente consegne", (lambda t: "/compact" not in t and "OBBLIGATORIO" not in t)(testo(lancia("b2", 326_000, remota=R))))
+-prova("B301: 321k → preavviso delle consegne a 350k", "PREAVVISO DELLA SOGLIA" in testo(lancia("b3", 321_000, remota=R)))
+-t = testo(lancia("b4", 351_000, remota=R))
+-prova("B301: 351k → consegne come prima, niente «/compact»", "OBBLIGATORIO" in t and "/compact" not in t)
++prova("C3: 344k (riassunto della r2 a 345k) → niente preavviso né consegne", (lambda t: "PREAVVISO" not in t and "OBBLIGATORIO" not in t)(testo(lancia("b3", 344_000, remota=R))))
++t = testo(lancia("b4", 356_000, remota=R))
++prova("B301: 356k → consegne come prima, niente «/compact»", "OBBLIGATORIO" in t and "/compact" not in t)
+ prova("B301: dopo il riassunto → T-DOPO (niente consegne)", testo(lancia("b5", 15_000, "compact", remota=R)) == T_DOPO)
+ # C575 P2 (Mario 10/12 «tutte le sessioni con compattazione ottimizzata»): riassunto e «rete» in cima valgono per tutte
+ scrivi_rj({}, metodo="riassunto", quiz="giorno", rete="consegne")
+ prova("P2: rete in cima, 326k → niente «/compact», niente consegne", (lambda t: "/compact" not in t and "OBBLIGATORIO" not in t)(testo(lancia("c1", 326_000, remota=R))))
+-t = testo(lancia("c2", 351_000, remota=R))
+-prova("P2: rete in cima, 351k → consegne come prima", "OBBLIGATORIO" in t and "/compact" not in t)
++t = testo(lancia("c2", 356_000, remota=R))
++prova("P2: rete in cima, 356k → consegne come prima", "OBBLIGATORIO" in t and "/compact" not in t)
++prova("C3: rete in cima, ferma in giallo a 340k → niente consegne (il riassunto può essere a 345k)",
++      stop_t("🟡 Principale 9 ❓1 · scegli", 340_000, "c3", remota=R).returncode == 0)
++prova("C3: rete in cima, ferma in giallo a 356k → consegne prima di fermarsi (riassunto davvero non partito)",
++      stop_t("🟡 Principale 9 ❓1 · scegli", 356_000, "c4", remota=R).returncode == 2)
+ # Catena tornata alle consegne con la finestra corta di settings.json (395000 → riassunto a 300k): mano passata a 200k
+ imp = os.path.join(progetto, ".claude", "settings.json")
+ with open(imp, "w", encoding="utf-8") as f:

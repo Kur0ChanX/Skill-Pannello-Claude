@@ -1,0 +1,16 @@
+# Per la chat che cura il kit (progetto RVC, altro account)
+
+Da Mod Claude 🧩, Principale r3, 12/12/2026. Mario ha detto sì a tutte e due (12/12 «1 sì, correggi rete del riassunto e mod all'avvio»). Nel progetto Mod Claude sono già dentro e provate; se il kit non le prende, il prossimo aggiornamento le cancella.
+
+Si applicano con: `git apply docs/per-il-kit/2026-12-12-rete-e-mod.patch` (file di questo repo, cartella `docs/per-il-kit/`).
+
+## 1 · Rete del riassunto troppo presto (`.claude/hooks/handoff-check.py`)
+- **Cosa è successo**: la chat Principale r2 si è fermata in giallo a ~330k ed è passata a una chat nuova, invece di riassumersi. Mario: «perché chat nuova?!?! se abbiamo la compattazione Ynoy».
+- **Causa (dai numeri)**: `get_session` di r2 diceva `autocompact_state.threshold` = **345000** con la finestra 395000 (r3, stessa finestra: 300000). La rete «consegne» partiva a 350k − 30k = **320k**, prima del riassunto vero; da lì il giallo oltre 180k (C455) chiede le consegne.
+- **Correzione**: `RETE_DA = 355000` (345k visti + 10k di margine) e `RETE` da `SOGLIA_TOKENS` senza il −30k; le consegne partono subito da 355k (~20k di consegne stanno nei 395k).
+- **Prove** (`tools/test-handoff-check.py`, 91/91): 344k niente preavviso né consegne; ferma in giallo a 340k → niente consegne (con l'hook vecchio: rossa); 356k → consegne; giallo a 356k → consegne prima di fermarsi. `stop_t` ora accetta `remota`.
+
+## 2 · Mod in prova perse nella chat nuova (`.claude/hooks/avvio-check.py`)
+- **Cosa è successo**: la mod in prova vive in `~/.claude/dev-mods/<id locale>/`, nel contenitore: la chat nuova non l'aveva e la prova si sarebbe fermata in silenzio (errore E5 di Mod Claude).
+- **Correzione**: `mod_in_prova(dati)`: le cartelle in `.claude/progetto.json` › `"mod_in_prova"` (es. `["sforzo"]`) si copiano nella cartella dei mod della sessione se mancano (senza i tipi del motore), con l'avviso «MOD IN PROVA DA ACCENDERE (E5)» → caricare la skill `plugin-authoring`. Una copia già lì non si tocca. Chiamata subito dopo `pannelli_arrivati`.
+- **Prove** (`tools/test-avvio-check.py`, 0 errori): senza progetto.json muto; chat nuova → copia e avviso; riavvio → muto e copia intatta; numero ignoto → istruzioni; mod tolta dal repo → avviso.
