@@ -7,7 +7,7 @@
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
 - 12/12 · 🟡 Principale r1 · (scheda B1 da scrivere: in questa chat manca lo strumento della pagina «Da fare») · 📌 Di cosa parliamo: la mod Sforzo ora scrive una riga sotto la risposta (scelta 1 di Mario). Prova: scrivi «grazie» e manda la foto della riga. Poi: 1 · Unisci tutto su main · 2 · Aspetto.
-- 12/12 · 🟡 Principale r2 · (scheda B2 da scrivere: in questa chat manca lo strumento della pagina «Da fare») · 📌 Di cosa parliamo: la riga «🧠 Sforzo» sotto la risposta. La prova di prima non valeva (il «grazie» è arrivato mentre lavoravo, E2). Rifare: quando ho finito (niente cerchio che gira) scrivere «grazie» e mandare la foto: atteso «🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie».
+- 12/12 · 🟡 Principale r2 · (scheda B2 da scrivere: in questa chat manca lo strumento della pagina «Da fare») · 📌 Di cosa parliamo: la riga «🧠 Sforzo». La mod la scrive, ma il telefono non mostra quel tipo di riga. 🛑 Domanda: 1 · la mod la mette in fondo alla mia risposta (si vede ovunque, pochi token) · 2 · solo sul PC · 3 · niente riga. Consiglio 1.
 
 ## 1. Claude da solo
 

@@ -9,8 +9,9 @@
 - Ultracode (Mario 08:54 «c'è alche ultracod e»): la mod non lo tocca e non abbassa gli aiutanti. Nessun lavoro.
 - 12/12 ~08:56 riassunto automatico (Compattazione Ynoy): la chat continua come «Principale r2», niente consegne.
 - 08:58 foto di Mario (`archivio/C1/mario-2026-12-12-0858-telefono-riga-*.jpg`): nessuna riga. Causa provata dal registro: il «grazie» era in coda dentro il mio turno, la mod non l'ha visto come messaggio nuovo (E2). Ancora da sapere: se la riga sotto la risposta arriva al telefono.
+- 09:01 prova valida (foto `archivio/C1/mario-2026-12-12-0901-telefono-riga-prova2.jpg`): la mod HA scritto la riga (registro 08:01:37 UTC, record `system`/`informational`: «🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie · poi Extra: correzione chiesta da un controllo»), ma il telefono non mostra quel tipo di riga. Strada possibile (dai tipi delle mod: «What leaves the outermost hook is what is shown and recorded»): la mod aggiunge un pezzo di testo in fondo alla mia risposta in `turn.step`, così fa parte del messaggio. Domanda a Mario: 1 dentro la risposta · 2 solo PC · 3 niente.
 
 ## Punto esatto e prossimo passo
 1. Kit fatto (51 prove verdi, pushato).
-2. Mario: «grazie» mandato a turno finito + foto. Atteso: «🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie». Se non c'è: la riga di turn.complete non arriva al telefono → cercare un'altra strada.
+2. Mario sceglie dove va la riga (1 dentro la risposta · 2 solo PC · 3 niente).
 3. Poi chiedere «1 · Unisci tutto su main · 2 · Aspetto» (su `main` andrebbero kit + Sforzo in prova + README).
