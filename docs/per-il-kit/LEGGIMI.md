@@ -18,3 +18,12 @@ Si applicano con: `git apply docs/per-il-kit/2026-12-12-rete-e-mod.patch` (file 
 ## 3 · Quiz di lucidità che non c'è (12/12 13:18)
 - **Cosa è successo**: dopo il riassunto `ponte-riassunto.py` (riga 359) chiede come PRIMA azione `python3 -I tools/quiz-riassunto.py prepara`, ma in Mod Claude `tools/quiz-riassunto.py` non esiste: il comando fallisce e il quiz salta.
 - **Da fare nel kit**: mettere `tools/quiz-riassunto.py` fra i file che il kit copia, oppure far tacere la riga del ponte quando il file manca.
+
+## 4 · Schede 📮 con la pagina su un altro account (`.claude/hooks/foto-chieste.py`)
+- **Cosa è successo**: la pagina «Da fare per Mario» è dell'account del kit; da qui 404. Il controllo 📮 ha fermato la chat 13 volte in un giorno.
+- **Correzione**: `pagina_raggiungibile(progetto)`: con `.claude/progetto.json` › `"pagina_da_fare": "altro account"` il controllo 📮 tace; senza chiave (o `true`) resta. Prove in `tools/test-foto-chieste.py` (242 ok).
+
+## 5 · Errori che si ripetono (`.claude/hooks/spreco-token.py avvio`, Mario 12/12 «monitora i conflitti o problemi»)
+- **Cosa manca**: i blocchi degli hook erano contati in archivio/consumo ma mai detti: un conflitto fra regole poteva ripetersi per giorni.
+- **Correzione**: all'avvio, una volta al giorno, «ERRORI CHE SI RIPETONO»: i blocchi uguali (numeri dentro il nome uniti) ≥ 4 volte in 7 giorni, i primi 3, con l'invito a correggere la causa. Prove in `tools/test-spreco-token.py` (104 ok). Dal vivo sui dati veri ha trovato il caso del punto 4.
+- Patch: `2026-12-12-errori-ripetuti.patch`.

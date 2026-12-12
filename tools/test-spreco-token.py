@@ -295,6 +295,15 @@ controlla("spesa a listino per motore: Fable 66%, Opus 33%" in out, "A3 caso 6: 
 out = avvio_in(settimana([PAG] * 6 + [{k: v for k, v in PAG.items() if k != "bilancia"}]))
 controlla("token per motore: Opus 75%, Fable 25%" in out, "A3 caso 7: un totale senza bilancia → pagella in token", out)
 
+# Mario 12/12: stesso blocco di un hook ripetuto nella settimana → una riga all'avvio (numeri dentro il nome uniti).
+RIP = [{"blocchi": {"Stop 11 · 📮 2 righe di oggi": 2}}, {"blocchi": {"Stop 11 · 📮 1 righe di oggi": 2}}] + [{}] * 5
+cart = settimana(RIP)
+out = avvio_in(cart, "2026-11-10")
+controlla("ERRORI CHE SI RIPETONO" in out and "«Stop 11 · 📮 N righe di oggi» 4 volte in 2 sessioni" in out,
+          "ripetuti: 2+2 dello stesso blocco → una riga", out)
+controlla("ERRORI CHE SI RIPETONO" not in avvio_in(cart, "2026-11-10"), "ripetuti: seconda accensione del giorno → muta")
+controlla("ERRORI CHE SI RIPETONO" not in avvio_in(settimana(RIP[1:] + [{}]), "2026-11-10"), "ripetuti: 2 volte → muta")
+
 # C497 B2: guardiano degli strumenti nuovi (elenco in .claude/strumenti-noti.txt; senza elenco tace).
 def hook_in(cart, modo, voci=None, giorno="2026-11-03", sess="g1"):
     percorso = os.path.join(cart, "t.jsonl")

@@ -7,6 +7,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 12/12 · Principale r4 · 👉 alla chat del kit (altro account): «leggi docs/per-il-kit/LEGGIMI.md punti 3-5 di Mod Claude e applica la patch del 12/12 sera».
 
 ## 1. Claude da solo
 

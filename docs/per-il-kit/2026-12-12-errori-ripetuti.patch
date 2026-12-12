@@ -1,0 +1,135 @@
+diff --git a/.claude/hooks/foto-chieste.py b/.claude/hooks/foto-chieste.py
+index 679433f..c2356cb 100644
+--- a/.claude/hooks/foto-chieste.py
++++ b/.claude/hooks/foto-chieste.py
+@@ -309,12 +309,23 @@ def oggi_roma():
+     return d.day, d.month
+ 
+ 
++def pagina_raggiungibile(progetto):
++    """E7 di Mod Claude (12/12): la pagina «Da fare per Mario» è di un altro account → da qui 404, nessuna scheda
++    possibile e il controllo bloccava a vuoto (13 fermate in un giorno, o un «📮 B<n>» finto). Il progetto lo dichiara
++    in .claude/progetto.json › "pagina_da_fare": "altro account"; senza la chiave (o con true) il controllo resta."""
++    try:
++        with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
++            return json.load(f).get('pagina_da_fare', True) is True
++    except Exception:  # noqa: BLE001 (senza file o file rotto: il controllo resta acceso)
++        return True
++
++
+ def senza_scheda(progetto):
+     """C572 P4c (Kit 75, al posto di `bacheca.mjs --controlla`): le righe di OGGI in «## 0. Aspetta Mario» senza
+     «📮 B<n>» (la loro scheda nella pagina «Da fare per Mario»). Solo quelle di oggi: le più vecchie hanno la scheda
+     della vecchia Bacheca o le rivede la scrematura. → una riga per la fermata; None se va tutto bene o senza sezione."""
+     testo = sezione_zero(progetto)
+-    if not testo:
++    if not testo or not pagina_raggiungibile(progetto):
+         return None
+     oggi = oggi_roma()
+     fuori = [x.group(3).strip() for x in map(RIGA_DATA.match, testo.splitlines())
+diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
+index 08d8d26..df14def 100644
+--- a/.claude/hooks/spreco-token.py
++++ b/.claude/hooks/spreco-token.py
+@@ -55,6 +55,8 @@ CAMBIO_ADESSO = 100_000   # oltre questo contesto, cambiare motore a metà chat
+ PAGELLA_LEGGERI = 5       # turni Fable leggeri in 7 giorni oltre cui la pagella parla
+ ESTENSIONI_CODICE = ('.js', '.mjs', '.cjs', '.ts', '.py', '.css', '.html', '.rules', '.sql', '.sh')
+ CODICE_MOTORE = 'C454'
++RIPETUTI_VOLTE = 4        # stesso blocco di un hook in 7 giorni oltre cui l'avvio lo segnala (Mario 12/12)
++CODICE_RIPETUTI = 'Mod Claude 12/12'
+ 
+ 
+ def progetto():
+@@ -717,6 +719,13 @@ def consumo_del_ramo():
+         return {}
+ 
+ 
++def blocco_normale(n):
++    """Mario 12/12 («monitora i conflitti o problemi»): «Stop 11 · 📮 2 righe di oggi» e «… 📮 1 righe …» sono lo
++    stesso errore → i numeri dopo il nome dell'hook diventano «N», così le ripetizioni si sommano."""
++    testa, _, resto = str(n).partition(' · ')
++    return f'{testa} · {re.sub(r"[0-9]+", "N", resto)}' if resto else testa
++
++
+ def avvio(_dati):
+     ieri = (datetime.date.fromisoformat(oggi()) - datetime.timedelta(days=1)).isoformat()
+     per_acc, motori, leggeri = {}, {}, 0
+@@ -732,7 +741,7 @@ def avvio(_dati):
+     if any(n.startswith(oggi()) and n[11:-5] not in di_ieri for n in nomi):
+         return 0
+     nomi.update({os.path.basename(n): n for n in glob.glob(os.path.join(cartella_consumo(), '*.json'))})
+-    sessioni, pesanti = {}, {}
++    sessioni, pesanti, ripetuti, chat_b = {}, {}, {}, {}
+     for base, nome in nomi.items():
+         giorno = base[:10]
+         if giorno > ieri or giorno < (datetime.date.fromisoformat(ieri) - datetime.timedelta(days=7)).isoformat():
+@@ -754,6 +763,10 @@ def avvio(_dati):
+         for n, p in (t.get('motori') or {}).items():
+             motori[n] = motori.get(n, 0) + int(p or 0)
+         totali += 1
++        for n, k in (t.get('blocchi') or {}).items():
++            nb = blocco_normale(n)
++            ripetuti[nb] = ripetuti.get(nb, 0) + int(k or 0)
++            chat_b.setdefault(nb, set()).add(t.get('sessione') or base[11:-5])
+         if t.get('bilancia') == 2:  # C497: totale con token veri e dollari di listino
+             b2 += 1
+             costo += float(t.get('costo') or 0)
+@@ -809,6 +822,20 @@ def avvio(_dati):
+                 open(segno_f, 'w').close()
+         except Exception:
+             pass
++    segno_r = os.path.join(cartella_consumo(), f'ripetuti-{oggi()}')
++    spesso = sorted(((v, n) for n, v in ripetuti.items() if v >= RIPETUTI_VOLTE), reverse=True)[:3]
++    if spesso and not os.path.exists(segno_r):
++        elenco_r = '; '.join(f'«{n}» {v} volte in {len(chat_b.get(n) or ())} ' + ('sessione' if len(chat_b.get(n) or ()) == 1 else 'sessioni') for v, n in spesso)
++        testo.append(f'ERRORI CHE SI RIPETONO ({CODICE_RIPETUTI}): negli ultimi 7 giorni i controlli hanno fermato la chat '
++                     f'sempre per lo stesso motivo: {elenco_r}. Per ognuno la causa vera (spesso un conflitto fra regole '
++                     'o un controllo che blocca a vuoto: si corregge quello, non si aggiunge una regola) e la difesa in '
++                     'docs/ERRORI.md; una riga a Mario nel primo messaggio, con l\'effetto (turni rifatti, token).')
++        try:
++            if not a_mano():
++                os.makedirs(cartella_consumo(), exist_ok=True)
++                open(segno_r, 'w').close()
++        except Exception:
++            pass
+     noti = strumenti_noti()
+     nuovi = sorted(nuovi - noti) if noti is not None else []
+     if nuovi:  # C497: ieri visti da qualche chat e non ancora nell'elenco; si ripete ogni mattina finché non ci sono
+diff --git a/tools/test-foto-chieste.py b/tools/test-foto-chieste.py
+index e109582..53d5b27 100644
+--- a/tools/test-foto-chieste.py
++++ b/tools/test-foto-chieste.py
+@@ -280,6 +280,13 @@ try:
+     codice, errore, _ = hook(prog, reg, oggi="18/11")
+     controlla(codice == 2 and "📮" in errore and "📸" in errore and len(errore.splitlines()) == 2,
+               "pagina e foto insieme → una fermata, due righe")
++    # E7 di Mod Claude: pagina su un altro account → il 📮 tace, le foto restano controllate.
++    scrivi(prog, ".claude/progetto.json", '{"pagina_da_fare": "altro account"}\n')
++    codice, errore, _ = hook(prog, reg, oggi="18/11")
++    controlla(codice == 2 and "📮" not in errore and "📸" in errore,
++              f"pagina di un altro account → niente 📮, foto sì ({errore[:80]})")
++    scrivi(prog, ".claude/progetto.json", '{"pagina_da_fare": true}\n')
++    controlla("📮" in hook(prog, reg, oggi="18/11")[1], "pagina_da_fare true → il 📮 torna")
+ 
+     # 10 · Tempo: l'hook gira a ogni fine turno (E224).
+     prog, reg = progetto_nuovo(base, "f")
+diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
+index cb6e4bf..dde3e16 100644
+--- a/tools/test-spreco-token.py
++++ b/tools/test-spreco-token.py
+@@ -295,6 +295,15 @@ controlla("spesa a listino per motore: Fable 66%, Opus 33%" in out, "A3 caso 6:
+ out = avvio_in(settimana([PAG] * 6 + [{k: v for k, v in PAG.items() if k != "bilancia"}]))
+ controlla("token per motore: Opus 75%, Fable 25%" in out, "A3 caso 7: un totale senza bilancia → pagella in token", out)
+ 
++# Mario 12/12: stesso blocco di un hook ripetuto nella settimana → una riga all'avvio (numeri dentro il nome uniti).
++RIP = [{"blocchi": {"Stop 11 · 📮 2 righe di oggi": 2}}, {"blocchi": {"Stop 11 · 📮 1 righe di oggi": 2}}] + [{}] * 5
++cart = settimana(RIP)
++out = avvio_in(cart, "2026-11-10")
++controlla("ERRORI CHE SI RIPETONO" in out and "«Stop 11 · 📮 N righe di oggi» 4 volte in 2 sessioni" in out,
++          "ripetuti: 2+2 dello stesso blocco → una riga", out)
++controlla("ERRORI CHE SI RIPETONO" not in avvio_in(cart, "2026-11-10"), "ripetuti: seconda accensione del giorno → muta")
++controlla("ERRORI CHE SI RIPETONO" not in avvio_in(settimana(RIP[1:] + [{}]), "2026-11-10"), "ripetuti: 2 volte → muta")
++
+ # C497 B2: guardiano degli strumenti nuovi (elenco in .claude/strumenti-noti.txt; senza elenco tace).
+ def hook_in(cart, modo, voci=None, giorno="2026-11-03", sess="g1"):
+     percorso = os.path.join(cart, "t.jsonl")
