@@ -30,3 +30,4 @@ Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `d
 Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md` del kit.
 
 ## Errori di questo progetto
+- **E1** (12/12, C1) Promessa «la riga della mod la vedi sopra la casella» senza controllare dove la vede Mario: dal telefono le righe delle mod non compaiono (foto `archivio/C1/2026-12-12-0848-telefono-senza-riga.jpg`; il pannello Sessioni lo sapeva già: disegna solo col PC). Difesa: prima di un «👁 Lo vedi» su una mod, scrivo su quale app si vede (PC o telefono) e, per il telefono, uso solo cose che il telefono mostra davvero, provate con una foto.
