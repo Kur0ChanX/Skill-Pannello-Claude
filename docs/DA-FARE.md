@@ -8,8 +8,8 @@
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
 - 12/12 · 🟡 Principale r4 · 👉 C4: con l'altro account collegare GitHub (claude.ai/connect-github, accesso a Skill-Pannello-Claude), poi il testo alla chat del kit e foto; solo dopo rendere privato.
-- 12/12 · 🟡 Principale r5 · ❓ 📌 Di cosa parliamo: cosa prendere dalle skill Northstar · 1 · al kit la skill debug intera (tradotta e accorciata) + le idee di crosscheck e harden (consiglio) · 2 · solo le tre idee piccole · 3 · niente.
-- 12/12 · 🔎 · 🟡 Principale r5 · Sforzo E10: dopo il prossimo riavvio del contenitore, una sola riga «🧠 Sforzo» per risposta.
+- 13/12 · 🟡 Principale r5 · ❓ 📌 Di cosa parliamo: cosa prendere dalle skill Northstar · 1 · al kit la skill debug intera (tradotta e accorciata) + le idee di crosscheck e harden (consiglio) · 2 · solo le tre idee piccole · 3 · niente.
+- 13/12 · 🔎 · 🟡 Principale r5 · Sforzo E10: dopo il prossimo riavvio del contenitore, una sola riga «🧠 Sforzo» per risposta.
 
 ## 1. Claude da solo
 
