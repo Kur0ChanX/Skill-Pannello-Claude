@@ -11,7 +11,7 @@
 // nel primo messaggio dopo un riassunto (si rilegge il ponte), nelle consegne (parole o skill/script/create_session),
 // e dopo un controllo del kit che fa ripartire Claude a fine risposta (Stop bloccato: si corregge a livello pieno).
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { EngineInterface, Register, TurnStepChunk } from 'claude-code'
 
 import type { Livello, Modo, Scelta, Usato } from '../types'
 
@@ -300,7 +300,16 @@ export const register: Register = on => {
     const flusso = next(nuovo ? { ...e, effort: nuovo } : e)
     let ultimoTesto = -1
     let strumenti = false
+    // Dopo il testo il motore manda pezzi suoi («engine»: fra questi la chiusura del blocco). Un pezzo di testo
+    // mandato dopo la chiusura si perde (provato 12/12 09:12): li tengo da parte finché non so se è l'ultima
+    // risposta, e la riga entra PRIMA di loro, dentro il blocco ancora aperto. L'ordine degli altri non cambia.
+    const tenuti: TurnStepChunk[] = []
+    let dopoTesto = false
     for await (const c of flusso) {
+      if (c.kind === 'engine' && dopoTesto) {
+        tenuti.push(c)
+        continue
+      }
       if (c.kind === 'text') ultimoTesto = c.index
       else if (c.kind === 'tool') strumenti = true
       else if (c.kind === 'stop' && c.stopReason === 'end_turn' && !strumenti && ultimoTesto >= 0 && !scritta) {
@@ -315,8 +324,11 @@ export const register: Register = on => {
           yield { kind: 'text', index: ultimoTesto, text: `\n\n_${riga}_` }
         }
       }
+      yield* tenuti.splice(0)
+      dopoTesto = c.kind === 'text'
       yield c
     }
+    yield* tenuti.splice(0)
     const r = await flusso.result
     try {
       const u = r.usage

@@ -105,6 +105,8 @@ describe('nella chat', () => {
       visti.push(e.effort)
       const usage = { input_tokens: contesto, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, model: 'opus' }
       if (e.messageCount === 2) yield { kind: 'tool', index: 1, id: 'x', name: 'Bash' } // un passo che chiama uno strumento
+      // I pezzi «engine» (apertura e chiusura del blocco) li manda solo il motore vero: qui non si possono finti.
+      // Che la riga entri prima della chiusura lo prova la chat dal vivo (registro della chat, 12/12).
       yield { kind: 'text', index: 0, text: 'ok' }
       yield { kind: 'stop', stopReason: e.messageCount === 2 ? 'tool_use' : 'end_turn', usage }
 
