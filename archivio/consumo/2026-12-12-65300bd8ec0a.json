@@ -1,0 +1,39 @@
+{
+"account": "cba507",
+"sessione": "65300bd8ec0a",
+"giorno": "2026-12-12",
+"turni": 2,
+"peso": 250750,
+"uscita": 14719,
+"contesto_max": 144380,
+"anomalie": [],
+"remota": "01Rwcxc48Y5h",
+"aiutanti": 0,
+"strumenti": 10,
+"motori": {
+"opus": 250750
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+22,
+1463049,
+24662,
+0,
+14719
+]
+},
+"costo": 0.7844,
+"blocchi": {
+"Stop 16 · There are uncommitted changes in": 1,
+"Stop 8 · Il turno finisce con una": 1
+},
+"esempi_blocchi": {
+"Stop 16 · There are uncommitted changes in": [
+"09:40 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 8 · Il turno finisce con una": [
+"09:40 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 🧩 Principale r3 ❓1 · scegli migliorie»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo qu"
+]
+}
+}
