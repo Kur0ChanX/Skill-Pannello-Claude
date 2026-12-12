@@ -1,11 +1,10 @@
-# Ultima risposta di Claude (12/12/2026 17:30 ora italiana)
+# Ultima risposta di Claude (13/12/2026 00:02 ora italiana)
 
-Ho capito: vuoi sapere se il tuo account GitHub basta anche per altri progetti, o se ci sono limiti di spazio o di altro.
+✅ FATTO
+La versione corretta di Sforzo (0.7.1) è stata ricaricata. Nei dati della mod c'è il suo segno di «copia attiva», quindi da ora il livello lo sceglie solo lei.
 
-Sì, va bene per tutti i tuoi progetti. Ricerca di oggi, 12/12:
+───
+⚠️ ATTENZIONE
+Il turno di prima ha scritto 62 mila token, perché ho cercato il guasto delle righe e letto le tre skill. Da ora lavoro nel modo che consuma meno.
 
-| Cosa | Limite con l'account gratuito |
-|---|---|
-| Numero di progetti, anche privati | Nessun limite. |
-| Persone o account invitati nei progetti privati | Nessun limite secondo la guida di GitHub, ma la pagina che l'ho trovata è vecchia e non l'ho ricontrollata su una recente. |
-| Spazio per progetto | La ricerca di oggi non l'ha confermato. Da quello che so, GitHub consiglia di stare sotto 1 GB e blocca …
+Aspetto il tuo numero su Northstar.
