@@ -20,7 +20,8 @@ export type Mie = { su: string[]; giu: string[]; imparate: string[] }
 // Il conto della mod (in $.store). `cent` = risparmio stimato con Haiku, in centesimi di dollaro.
 // Prova di confronto (idea presa da AutoMode, 12/12): token scritti dai messaggi semplici alleggeriti e da quelli lasciati pieni.
 export type Gruppo = { n: number; uscita: number; letti: number }
-export type Conto = { dal: string; alleggeriti: number; haiku: number; cent: number; misura: { bassi: Gruppo; pieni: Gruppo } }
+// doppie: risposte in cui una copia della mod ha trovato la riga già scritta da un'altra copia (E10, 12/12).
+export type Conto = { dal: string; alleggeriti: number; haiku: number; cent: number; misura: { bassi: Gruppo; pieni: Gruppo }; doppie?: number }
 
 // Il livello davvero mandato all'ultima richiesta: `da` = quello della chat, `a` = quello usato.
 export type Usato = { da: string; a: string }

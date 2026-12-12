@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { decidi, HAIKU_FINO, motoreDa, proteggi, rigaSotto,
+import { decidi, HAIKU_FINO, INIZIO_RIGA, motoreDa, proteggi, register, rigaGiaDentro, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -152,6 +152,7 @@ describe('migliorie 12/12 (Mario: «4 tutte e tre»)', () => {
 describe('nella chat', () => {
   let modelli: string[] = []
   let rompiHaiku = false
+  let copiaSotto = false // finge un'altra copia della mod più vicina al motore, che scrive già la sua riga
   const avvio = async ($: any, on: any, visti: unknown[], contesto = 1000, stopBlocca = false) => {
     on('command.register', () => ({ value: { command: 'sforzo' } }))
     on('classic.Stop', () => (stopBlocca ? { block: 'cancello-fatto: manca la prova' } : {}))
@@ -163,6 +164,7 @@ describe('nella chat', () => {
     on('session.compact', (_: unknown, e: any) => ({ messages: e.messages }))
     modelli = []
     rompiHaiku = false
+    copiaSotto = false
     const archivio = new Map<string, unknown>() // $.store finto, in memoria
     on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key) }))
     on('store.set', (_: unknown, e: any) => {
@@ -179,6 +181,7 @@ describe('nella chat', () => {
       // I pezzi «engine» (apertura e chiusura del blocco) li manda solo il motore vero: qui non si possono finti.
       // Che la riga entri prima della chiusura lo prova la chat dal vivo (registro della chat, 12/12).
       yield { kind: 'text', index: 0, text: 'ok' }
+      if (copiaSotto && e.messageCount !== 2) yield { kind: 'text', index: 0, text: `${INIZIO_RIGA}Opus · Medio · nessun cambio_` }
       yield { kind: 'stop', stopReason: e.messageCount === 2 ? 'tool_use' : 'end_turn', usage }
 
       return { turnId: e.turnId, index: e.index, answer: 'ok', toolUses: [], stopReason: 'end_turn', usage }
@@ -388,5 +391,25 @@ describe('nella chat', () => {
     // tolta la parola: niente cambio, ma la riga c'è lo stesso (Mario 12/12, scelta 1)
     expect(await giro($, 'ok')).toBe('ok\n\n_🧠 Sforzo: Opus · Extra · nessun cambio_')
     expect(await cmd('alto')).toContain('fisso su «Alto»') // i livelli funzionano come prima
+  })
+
+  // E10 (12/12): la mod girava in 2-3 copie insieme e ognuna scriveva la sua riga (foto di Mario delle 23:50).
+  test('una copia sotto ha già scritto la riga: niente seconda riga, e il conto lo segna', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    copiaSotto = true
+    const t = await giro($, 'prova questo')
+    expect(t.split('🧠 Sforzo').length - 1).toBe(1)
+    expect(t).toContain('Medio · nessun cambio') // resta quella più vicina al motore: dice il livello davvero mandato
+    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('Mod caricata più volte insieme: 1 risposte')
+  })
+  // Ultima del file: carica una seconda copia, che da qui in poi è l'unica attiva.
+  test('una seconda copia caricata dopo: una riga sola e un solo livello mandato', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    register(on as any)
+    const t = await giro($, 'prova questo')
+    expect(t.split('🧠 Sforzo').length - 1).toBe(1)
+    expect(visti).toEqual(['xhigh'])
   })
 })
