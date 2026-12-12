@@ -218,6 +218,15 @@ export const register: Register = on => {
   let motivoTurno = ''
   let protetta = ''
   let poi = ''
+  // La riga è già dentro la risposta di questo turno (una volta sola per turno).
+  let scritta = false
+  // La riga del turno, se c'è: solo per un messaggio di Mario, quando la mod ha cambiato o protetto il livello.
+  const rigaTurno = (fisso: boolean): string => {
+    const p = primo
+    if (!daMario || !p || !eLivello(p.da) || !eLivello(p.a)) return ''
+
+    return rigaSotto({ da: p.da, a: p.a, motivo: motivoTurno, protetta, poi, fisso })
+  }
   // Torna al livello della chat per il resto del turno (consegne, controlli del kit, riassunto).
   const rialza = (perche: string) => {
     if (corrente?.verso !== 'giu') return
@@ -258,6 +267,7 @@ export const register: Register = on => {
         corrente = s
         daMario = true
         primo = null
+        scritta = false
         motivoTurno = s.motivo
         protetta = grezza.verso === 'giu' && s.livello === null ? s.motivo : ''
         poi = ''
@@ -285,7 +295,29 @@ export const register: Register = on => {
       nuovo = undefined // in caso di guasto la richiesta parte com'era
     }
 
-    const r = yield* next(nuovo ? { ...e, effort: nuovo } : e)
+    // La riga va in fondo all'ultima risposta del turno, dentro il testo: così la vede anche il telefono
+    // (Mario 12/12, scelta 1: le note sotto la risposta il telefono non le mostra).
+    const flusso = next(nuovo ? { ...e, effort: nuovo } : e)
+    let ultimoTesto = -1
+    let strumenti = false
+    for await (const c of flusso) {
+      if (c.kind === 'text') ultimoTesto = c.index
+      else if (c.kind === 'tool') strumenti = true
+      else if (c.kind === 'stop' && c.stopReason === 'end_turn' && !strumenti && ultimoTesto >= 0 && !scritta) {
+        let riga = ''
+        try {
+          riga = rigaTurno((await read($, modo)) !== 'auto')
+        } catch {
+          riga = '' // la riga è solo un avviso: mai un guasto per lei
+        }
+        if (riga) {
+          scritta = true
+          yield { kind: 'text', index: ultimoTesto, text: `\n\n_${riga}_` }
+        }
+      }
+      yield c
+    }
+    const r = await flusso.result
     try {
       const u = r.usage
       if (u) await update($, contesto, () => u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens)
@@ -329,16 +361,15 @@ export const register: Register = on => {
     if (e.agentId !== undefined) return r
     let riga = ''
     try {
-      const p = primo
-      if (daMario && p && eLivello(p.da) && eLivello(p.a)) {
-        riga = rigaSotto({ da: p.da, a: p.a, motivo: motivoTurno, protetta, poi, fisso: (await read($, modo)) !== 'auto' })
-      }
+      // Già scritta dentro la risposta: niente nota doppia. Sennò (turno finito senza testo) la nota sotto.
+      if (!scritta) riga = rigaTurno((await read($, modo)) !== 'auto')
     } catch {
       riga = '' // la riga è solo un avviso: mai un guasto per lei
     }
     corrente = null
     daMario = false
     primo = null
+    scritta = false
 
     return riga ? { ...r, text: riga } : r
   }).catch(($, e, next) => next(e))

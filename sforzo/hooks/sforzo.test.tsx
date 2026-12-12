@@ -104,16 +104,21 @@ describe('nella chat', () => {
     on('turn.step', async function* (_: unknown, e: any) {
       visti.push(e.effort)
       const usage = { input_tokens: contesto, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, model: 'opus' }
+      if (e.messageCount === 2) yield { kind: 'tool', index: 1, id: 'x', name: 'Bash' } // un passo che chiama uno strumento
+      yield { kind: 'text', index: 0, text: 'ok' }
+      yield { kind: 'stop', stopReason: e.messageCount === 2 ? 'tool_use' : 'end_turn', usage }
 
       return { turnId: e.turnId, index: e.index, answer: 'ok', toolUses: [], stopReason: 'end_turn', usage }
     })
     await $.session.start({ cwd: '/', surface: 'mobile', isInteractive: true })
   }
-  const passo = async ($: any, effort: string, agentId?: string) => {
-    const stream = $.turn.step({ turnId: 't', index: 0, model: 'opus', effort, messageCount: 1, ...(agentId ? { agentId } : {}) })
-    for await (const _ of stream) {
-      // niente pezzi
-    }
+  // Ritorna il testo della risposta come lo vede Mario (anche sul telefono). conStrumento = passo che chiama uno strumento.
+  const passo = async ($: any, effort: string, agentId?: string, conStrumento = false) => {
+    const stream = $.turn.step({ turnId: 't', index: 0, model: 'opus', effort, messageCount: conStrumento ? 2 : 1, ...(agentId ? { agentId } : {}) })
+    let testo = ''
+    for await (const c of stream) if (c.kind === 'text') testo += c.text
+
+    return testo
   }
   const scrivo = ($: any, text: string, kind = 'bridge') => $.prompt.submit({ text, wait: false, origin: { kind } })
   const fine = ($: any) => $.turn.complete({ turnId: 't', reason: 'answer', answer: 'ok' } as any)
@@ -122,13 +127,24 @@ describe('nella chat', () => {
     const visti: unknown[] = []
     await avvio($, on, visti)
     await scrivo($, 'grazie')
-    await passo($, 'xhigh')
-    await passo($, 'xhigh', 'agente-1')
-    expect((await fine($)).text).toBe('🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie')
+    expect(await passo($, 'xhigh', undefined, true)).toBe('ok') // passo con uno strumento: niente riga
+    expect(await passo($, 'xhigh', 'agente-1')).toBe('ok') // sotto-agente: niente riga
+    // ultima risposta: la riga dentro il testo (il telefono la vede), una volta sola, e niente nota doppia
+    expect(await passo($, 'xhigh')).toBe('ok\n\n_🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie_')
+    expect(await passo($, 'xhigh')).toBe('ok')
+    expect((await fine($)).text).toBe('ok')
     await scrivo($, 'grazie', 'task-notification')
-    await passo($, 'xhigh')
-    expect((await fine($)).text).toBe('ok') // avviso automatico: nessuna riga, resta la risposta
-    expect(visti).toEqual(['low', 'xhigh', 'xhigh'])
+    expect(await passo($, 'xhigh')).toBe('ok') // avviso automatico: nessuna riga
+    expect((await fine($)).text).toBe('ok')
+    expect(visti).toEqual(['low', 'xhigh', 'low', 'low', 'xhigh'])
+  })
+
+  test('turno finito senza testo: la riga resta come nota sotto', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    await scrivo($, 'grazie')
+    await passo($, 'xhigh', undefined, true)
+    expect((await fine($)).text).toBe('🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie')
   })
 
   test('un controllo del kit che blocca la fine: la correzione va al livello della chat', async ($, on) => {
@@ -139,7 +155,7 @@ describe('nella chat', () => {
     await $.classic.Stop({ stop_hook_active: false } as any)
     await passo($, 'xhigh')
     expect(visti).toEqual(['low', 'xhigh'])
-    expect((await fine($)).text).toContain('poi Extra: correzione chiesta da un controllo')
+    expect((await fine($)).text).toBe('ok') // la riga era già nella prima risposta
   })
 
   test('consegne iniziate nel turno: da lì livello della chat', async ($, on) => {
@@ -171,9 +187,8 @@ describe('nella chat', () => {
     await passo($, 'xhigh') // il primo passo misura la chat: 280k
     await fine($)
     await scrivo($, 'grazie')
-    await passo($, 'xhigh')
+    expect(await passo($, 'xhigh')).toBe('ok\n\n_🧠 Sforzo: resta Extra · chat vicina al riassunto_')
     expect(visti).toEqual(['low', 'xhigh'])
-    expect((await fine($)).text).toBe('🧠 Sforzo: resta Extra · chat vicina al riassunto')
   })
 
   test('/sforzo alto fissa il livello, e la riga lo mostra sul telefono', async ($, on) => {
