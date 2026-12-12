@@ -8,6 +8,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 12/12 · 🟡 Principale r3 · 📮 B5 (scheda non scritta: pagina «Da fare» dell'altro account) · 👉 Nell'altro account, nella chat che cura il kit (RVC), incollare la riga che dice di leggere `docs/per-il-kit/LEGGIMI.md` di questo repo e applicare la patch. Se non apre il link → lo metto sul Drive.
 - 12/12 · 🔎 · 🟡 Principale r3 · 📮 B3 (scheda non scritta: pagina «Da fare» 404) · 📌 Mod Sforzo v0.5.0: scrivi in chat `/sforzo conto` e poi `/sforzo parole`, foto di cosa compare sul telefono. 1 · va · 2 · non va.
 
 ## 1. Claude da solo
