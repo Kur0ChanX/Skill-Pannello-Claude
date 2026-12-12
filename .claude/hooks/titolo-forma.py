@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Forma dei titoli delle sessioni (hook PreToolUse, kit 30.7; Mario 1/11 00:15 «titoli definitivi»).
+
+Su `set_session_title` e `create_session` (strumenti di claude-code-remote) controlla il titolo:
+    <segno della catena> <icona progetto> <Nome> <numero> · <cosa fa>
+- segno = catena (forma) + stato (colore): Principale 🟢 lavora · 🟡 tocca a Mario · 🔴 chiusa · ⚫ bloccata;
+  Dov'è 🟩 🟨 🟥 ⬛; Scorte 💚 💛 ❤️ 🖤; Atlante ✳️ ✴️ ❌ ✖️; catena nuova (riserva) 📗 📒 📕 📓;
+- icona del progetto (quella scritta nel suo CLAUDE.md): una emoji, senza lettere né numeri;
+- Nome della catena in una parola, fisso (Principale, Dov'è, Scorte, Atlante), spazio, numero senza # né P; mai in fondo;
+  con la Compattazione Ynoy (.claude/riassunto.json) al posto del numero la versione «r<N>» del contatore (B311);
+- cosa fa: al massimo 3 parole e ~24 caratteri.
+- C454 (Mario 04/11 16:5x «io nelle sessioni non vedo nessun punto di domanda»; prima C423): subito dopo il numero,
+  facoltativo, « ❓N» = N risposte che Mario deve dare alle domande di QUESTA sessione (righe in «## 0. Aspetta Mario»
+  con il suo nome e numero), su verde e giallo; mai sulle chiuse (rosso o nero), mai «→ NN» (B48, Mario 20/11 00:22
+  «risolvimi i punti di domanda falsi … [solo quando] qualcuno mi ha fatto una domanda»). Mai il «❔».
+- C536 (Mario 22/11, la Controllo 12 appena aperta con «❓1»): `create_session` mai col «❓»: la sessione nuova non ha
+  ancora chiesto niente (le domande di prima restano in «⚠️ Aspettano te»).
+I cerchi sono solo della catena «Principale». Se `docs/CHI-FA-COSA.md` ha la tabella «## Catene» (| Catena | Forma | …),
+il segno deve essere della forma di quella catena.
+Eccezione: i titoli che cominciano con «✗ DOPPIONE» (E44).
+Titolo sbagliato → nega lo strumento col motivo e un esempio giusto. Qualunque errore del controllo: silenzio.
+Prova: python3 -I tools/test-titolo-forma.py
+"""
+import json
+import os
+import re
+import sys
+
+FORME = {
+    'cerchi': ('🟢', '🟡', '🔴', '⚫'),
+    'quadrati': ('🟩', '🟨', '🟥', '⬛'),
+    'cuori': ('💚', '💛', '❤️', '🖤'),
+    'stelle': ('✳️', '✴️', '❌', '✖️'),
+    'libri': ('📗', '📒', '📕', '📓'),
+}
+PRINCIPALE = 'principale'
+TETTO_COSA = 24
+STRUMENTO = re.compile(r'(?:^|__)(set_session_title|create_session)$')
+ESEMPI = ('«🟢 <icona> Principale 466 · colori Planner» · «🟨 <icona> Dov\'è 8 · foto da ridare» · «❤️ <icona> Scorte 67 · v118 online» '
+          '· con domande di questa sessione «🟢 <icona> Principale 535 ❓2 · minibar» · chiusa «🔴 <icona> Principale 534 · consegne»')
+
+
+def forma_di(segno):
+    for nome, segni in FORME.items():
+        if segno in segni:
+            return nome
+    return None
+
+
+def linee(progetto):
+    """→ {nome della catena (minuscolo): forma} dalla tabella «## Catene» di docs/CHI-FA-COSA.md; {} se manca."""
+    try:
+        with open(os.path.join(progetto, 'docs', 'CHI-FA-COSA.md'), encoding='utf-8') as f:
+            testo = f.read()
+    except Exception:
+        return {}
+    dentro, uscita = False, {}
+    for riga in testo.split('\n'):
+        if riga.startswith('## '):
+            dentro = riga.strip() in ('## Catene', '## Linee')
+        elif dentro and riga.startswith('|'):
+            celle = [c.strip().strip('*') for c in riga.strip().strip('|').split('|')]
+            # C469 rapporto 15 voce 5: «libri (riserva)» = libri (prima le catene coi libri non avevano il controllo)
+            forma = (celle[1].lower().split() or [''])[0] if len(celle) >= 2 else ''
+            if forma in FORME:
+                uscita[celle[0].lower()] = forma
+    return uscita
+
+
+def controlla(titolo, tabella=None, nuova=False, versione=None):
+    """→ '' se il titolo va bene, sennò il motivo (una riga). `versione` = la «r<N>» che la chat deve avere (catena con la
+    Compattazione Ynoy, B311 dalla radice), None = catena coi numeri."""
+    t = ' '.join(str(titolo or '').split())
+    if t.startswith('✗ DOPPIONE'):
+        return ''
+    parti = t.split(' ', 2)
+    if len(parti) < 3:
+        return 'manca qualcosa: servono segno, icona, nome della catena col numero, « · » e cosa fa'
+    segno, icona, resto = parti
+    forma = forma_di(segno)
+    if not forma:
+        return f'«{segno}» non è un segno: il primo pezzo è il segno della catena col colore dello stato'
+    if re.search(r'[\w#·⭐]', icona) or forma_di(icona):
+        return f'«{icona}» non è l\'icona del progetto (una emoji, quella del CLAUDE.md)'
+    if ' · ' not in resto:
+        return 'manca « · » fra il nome della catena col numero e cosa fa'
+    catena, cosa = resto.split(' · ', 1)
+    if re.search(r'[#⭐]|\bP\d', catena):
+        return 'il numero va senza #, ⭐ né P, subito dopo il nome della catena (Principale 466, Dov\'è 8)'
+    if re.search(r'[❔❓]', catena) and not re.search(r' ❓[1-9]\d*(?: → \d+)?$', catena):
+        return ('il segno delle domande è « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande di QUESTA '
+                'sessione (Principale 535 ❓2); mai il «❔» (C454)')
+    # B311 (Mario 10/12: «solo concierge e r», «diamogli un nome e una versione»; 20:1x «perché ti chiami ancora con il
+    # numero correggi il problema dalla radice»): catena con la Compattazione Ynoy → la versione «r<N>» al posto del numero
+    # da quando la chat nasce (+1 a ogni riassunto e a ogni chat nuova, mai indietro; contatore in ponte-riassunto.py).
+    m = re.fullmatch(r"([^\W\d_][\w'’]*) (\d+|r[1-9]\d*)(?: ❓(\d+)(?: → (\d+))?)?", catena)
+    if not m:
+        return (f'«{catena}»: serve il nome della catena in una parola, spazio, numero (Principale 466, Scorte 68) '
+                'o, dopo un riassunto, la versione «r<N>» (Concierge r3)')
+    if versione is not None and not m.group(2).startswith('r'):
+        return (f'Compattazione Ynoy (B311, Mario 10/12 «perché ti chiami ancora con il numero»): niente numero della sessione, '
+                f'al suo posto la versione della chat «{m.group(1)} r{versione}»')
+    if versione is not None and m.group(2) != f'r{versione}':
+        return f'versione sbagliata: questa chat è «{m.group(1)} r{versione}» (contatore .claude/riassunti/{m.group(1)}.json)'
+    if nuova and versione is None and m.group(2).startswith('r'):
+        return 'sessione nuova: il numero della catena (Concierge 159); la versione «r<N>» arriva col primo riassunto'
+    nome = m.group(1).lower()
+    stato = FORME[forma].index(segno)  # 0 verde · 1 giallo · 2 rosso · 3 nero
+    if m.group(4):
+        return '«→ NN» non si usa più (B48): le domande di una sessione chiusa restano nella pagina «Da fare per Mario» e in «⚠️ Aspettano te»'
+    if m.group(3) and nuova:
+        return ('sessione nuova: niente «❓», non ha ancora chiesto niente a Mario; le domande della sessione di prima '
+                'restano in «⚠️ Aspettano te» (C536)')
+    if m.group(3) and stato >= 2:
+        return 'sessione chiusa (rosso o nero): niente «❓» (B48, Mario 20/11: il «❓» solo sulla chat che aspetta la risposta)'
+    if nome == PRINCIPALE and forma != 'cerchi':
+        return 'la catena Principale usa i cerchi: 🟢 lavora · 🟡 tocca a Mario · 🔴 chiusa · ⚫ bloccata'
+    if nome != PRINCIPALE and forma == 'cerchi':
+        return 'i cerchi (🟢🟡🔴⚫) sono solo della catena Principale: le altre usano la forma scritta in docs/CHI-FA-COSA.md'
+    attesa = (tabella or {}).get(nome)
+    if attesa and attesa != forma:
+        return f'la catena «{m.group(1)}» ha i segni {" ".join(FORME[attesa])} in docs/CHI-FA-COSA.md, non {segno}'
+    if '·' in cosa or re.search(r'(?:#|\bP)\d+\s*$', cosa):
+        return 'il numero va dopo il nome della catena, mai in fondo'
+    parole = cosa.split()
+    if not parole:
+        return 'manca cosa fa (al massimo 3 parole)'
+    if len(parole) > 3 or len(cosa) > TETTO_COSA:
+        return f'cosa fa «{cosa}»: al massimo 3 parole e ~20 caratteri'
+    return ''
+
+
+def versione_attesa(titolo, progetto, nuova, bersaglio):
+    """B311 dalla radice: catena con la Compattazione Ynoy (.claude/riassunto.json) → la «r<N>» che il titolo deve avere
+    (contatore in ponte-riassunto.py: la mia, o la prossima per una chat nuova); None = catena coi numeri, titolo di
+    un'altra sessione o qualunque errore."""
+    try:
+        m = re.match(r"\S+ \S+ ([^\W\d_][\w'’]*) ", ' '.join(str(titolo).split()))
+        sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
+        if not m or not sid or (not nuova and bersaglio and str(bersaglio).split('_', 1)[-1] != sid):
+            return None
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('ponte_titolo', os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                                                  'ponte-riassunto.py'))
+        pr = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(pr)
+        pr.DIR = progetto
+        if not pr.metodo_riassunto(m.group(1)):
+            return None
+        if not nuova:
+            return pr.versione_chat(m.group(1), sid)[0]
+        mia, dentro = '', False  # la mia catena: riga della tabella «## Catene» con la mia sessione
+        for r in open(os.path.join(progetto, 'docs', 'CHI-FA-COSA.md'), encoding='utf-8'):
+            dentro = r.strip() == '## Catene' if r.startswith('## ') else dentro
+            if dentro and r.startswith('| ') and f'session_{sid}' in r:
+                mia = r.split('|')[1].strip()
+                break
+        return pr.riserva_prossima(m.group(1), sid, mia)[0]
+    except Exception:
+        return None
+
+
+def main():
+    try:
+        dati = json.load(sys.stdin)
+    except Exception:
+        return 0
+    strumento = STRUMENTO.search(str(dati.get('tool_name', '')))
+    if not strumento:
+        return 0
+    titolo = (dati.get('tool_input') or {}).get('title')
+    if titolo is None:
+        return 0
+    progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+    nuova = strumento.group(1) == 'create_session'
+    motivo = controlla(titolo, linee(progetto), nuova=nuova,
+                       versione=versione_attesa(titolo, progetto, nuova, (dati.get('tool_input') or {}).get('session_id')))
+    if not motivo:
+        return 0
+    print(json.dumps({'hookSpecificOutput': {
+        'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
+        'permissionDecisionReason': f'Titolo «{titolo}»: {motivo}. Forma: <segno della catena> <icona> <Nome> <numero> · <cosa fa>, '
+                                    f'con la Compattazione Ynoy <Nome> r<N> al posto del numero (Principale r1) '
+                                    f'(REGOLE.md «Titoli», skill consegne fase 6). Esempi: {ESEMPI}.'}}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except Exception:
+        sys.exit(0)

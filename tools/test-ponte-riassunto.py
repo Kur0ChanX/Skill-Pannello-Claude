@@ -1,0 +1,398 @@
+#!/usr/bin/env python3
+"""Prova di .claude/hooks/ponte-riassunto.py (C575 fase 2): chat e repo finti. Uso: python3 -I tools/test-ponte-riassunto.py"""
+import datetime as dt, json, os, pathlib, shutil, subprocess, sys, tempfile, time
+
+QUI = pathlib.Path(__file__).resolve().parent
+HOOK = pathlib.Path(os.environ.get('PONTE_HOOK') or QUI.parent / '.claude' / 'hooks' / 'ponte-riassunto.py')  # PONTE_HOOK: controprova su un hook vecchio
+errori = 0
+
+
+def controlla(cond, nome):
+    global errori
+    print(('ok   ' if cond else 'ERR  ') + nome)
+    errori += 0 if cond else 1
+
+
+d = pathlib.Path(tempfile.mkdtemp())
+(d / 'tools').mkdir(); shutil.copy(QUI / 'cerca-chat.py', d / 'tools' / 'cerca-chat.py')
+(d / '.claude' / 'rules').mkdir(parents=True)
+(d / '.claude' / 'rules' / 'codice.md').write_text('---\npaths:\n  - "app/**"\n---\nRegole del codice\n', encoding='utf-8')
+(d / '.claude' / 'rules' / 'pocket.md').write_text('---\npaths:\n  - "tools/pocket/**"\n---\nPocket\n', encoding='utf-8')
+(d / 'docs' / 'lavori-in-corso').mkdir(parents=True)
+(d / 'docs' / 'lavori-in-corso' / 'C1-mio.md').write_text('# C1\n' + 'riga vecchia\n' * 300 + 'ULTIMA RIGA DEL LAVORO\n', encoding='utf-8')
+(d / 'docs' / 'lavori-in-corso' / 'C2-altra-chat.md').write_text('# C2 di un\'altra chat\n', encoding='utf-8')
+(d / 'app').mkdir(); (d / 'app' / 'a.js').write_text('x\n', encoding='utf-8')
+G = ['git', '-C', str(d), '-c', 'user.name=t', '-c', 'user.email=t@t']
+subprocess.run(G[:3] + ['init', '-q'], check=True)
+subprocess.run(G + ['add', '-A'], check=True)
+subprocess.run(G + ['commit', '-qm', 'vecchio, prima della chat'], check=True, env={**os.environ, 'GIT_COMMITTER_DATE': '2026-12-01T10:00:00Z', 'GIT_AUTHOR_DATE': '2026-12-01T10:00:00Z'})
+for msg in ('C1: pezzo mio\n\nClaude-Session: https://claude.ai/code/session_ABC123DEF456GHI', 'C2: pezzo di un\'altra chat\n\nClaude-Session: https://claude.ai/code/session_ZZZ999'):
+    (d / 'app' / 'a.js').write_text(msg, encoding='utf-8')
+    subprocess.run(G + ['commit', '-qam', msg], check=True)
+(d / 'app' / 'a.js').write_text('non salvato\n', encoding='utf-8')
+
+T = lambda m: f'2026-12-08T{m}:00Z'
+lungo = 'parola ' * 3000
+righe = [
+    {'type': 'user', 'timestamp': T('09:00'), 'message': {'content': 'primo messaggio di Mario'}},
+    {'type': 'user', 'timestamp': T('09:01'), 'message': {'content': 'secondo messaggio'}},
+    {'type': 'assistant', 'timestamp': T('09:02'), 'message': {'content': [
+        {'type': 'tool_use', 'id': 'a', 'name': 'Edit', 'input': {'file_path': str(d / 'app' / 'a.js'), 'old_string': 'x', 'new_string': 'y'}},
+        {'type': 'tool_use', 'id': 'b', 'name': 'Bash', 'input': {'command': 'git add docs/lavori-in-corso/C1-mio.md && git commit -m x'}}]}},
+    {'compactMetadata': {'trigger': 'auto'}, 'timestamp': T('09:03')},
+    {'type': 'assistant', 'timestamp': T('09:04'), 'message': {'stop_reason': 'end_turn', 'content': [{'type': 'text', 'text': 'RISPOSTA A MARIO: tabella e parere'}]}},
+    {'type': 'assistant', 'timestamp': T('09:04'), 'message': {'content': [{'type': 'tool_use', 'id': 'c', 'name': 'Read', 'input': {'file_path': str(d / 'app' / 'a.js')}}]}},
+    {'type': 'user', 'timestamp': T('09:05'), 'message': {'content': '<system-reminder>testo di un hook</system-reminder>'}},
+    {'type': 'user', 'timestamp': T('09:06'), 'message': {'content': 'terzo messaggio'}},
+    {'type': 'user', 'timestamp': T('09:07'), 'message': {'content': 'QUARTO ' + lungo}},
+    {'type': 'assistant', 'timestamp': T('09:08'), 'message': {'content': [{'type': 'text', 'text': 'nota: sto lavorando'}]}},
+    {'compactMetadata': {'trigger': 'auto'}, 'timestamp': T('09:09')},
+]
+reg = d / 'chat.jsonl'
+reg.write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in righe) + '\n', encoding='utf-8')
+# Dritta 4: casa finta, così copie, stato.json e ponte-pronto.json delle prove non finiscono in ~/.claude/registri-chat/ vero
+AMB = {**os.environ, 'CLAUDE_PROJECT_DIR': str(d), 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ABC123DEF456GHI', 'HOME': str(d / 'casa')}
+COPIE = d / 'casa' / '.claude' / 'registri-chat'
+
+
+def lancia(modo, ingresso):
+    """C575 B1: «dopo» = parti A e B insieme (dopo + dopo2), come arrivano in chat; «dopoA» e «dopo2» una parte sola."""
+    if modo == 'dopo':
+        rc1, o1 = lancia('dopoA', ingresso)
+        rc2, o2 = lancia('dopo2', ingresso)
+        if not (o1.strip() and o2.strip()):
+            return rc1 or rc2, o1 + o2
+        a, b = (json.loads(o)['hookSpecificOutput']['additionalContext'] for o in (o1, o2))
+        return rc1 or rc2, json.dumps({'hookSpecificOutput': {'additionalContext': a + '\n\n' + b}}, ensure_ascii=False)
+    r = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo' if modo == 'dopoA' else modo], input=ingresso,
+                       capture_output=True, text=True, env=AMB, cwd=d)
+    return r.returncode, r.stdout
+
+
+rc, out = lancia('prima', '{}')
+controlla(rc == 0 and all(x in out for x in ('ogni fatto UNA volta', 'ULTIMA RICHIESTA', 'Se il ponte manca', 'VERSO a parole')) and len(out.strip()) <= 2900,
+          f'B4: `prima` stampa le istruzioni nuove (T-ISTR), al massimo 2.900 caratteri ({len(out.strip())})')
+rc, out = lancia('dopo', json.dumps({'transcript_path': str(reg), 'source': 'compact'}))
+t = json.loads(out)['hookSpecificOutput']['additionalContext']
+if os.environ.get('VEDI'): print(t)
+controlla(rc == 0 and all(len(x) <= 9500 for x in t.split('\n\nPONTE DEL RIASSUNTO n.')), f'dopo: ogni parte sotto il tetto anche con un messaggio lunghissimo ({len(t)})')
+controlla('secondo messaggio' in t and 'terzo messaggio' in t and 'QUARTO' in t and 'primo messaggio' not in t, 'le ultime 3 parole di Mario, intere; il messaggio di un tratto vecchio no')
+controlla('PARZIALE' in t and 'MANCA: «Aspettano te»' in t, 'senza catena: ponte PARZIALE e la riga MANCA col comando')
+controlla('testo di un hook' not in t, 'i testi degli hook non sono parole di Mario')
+controlla('RISPOSTA A MARIO' in t and "MIO ULTIMO MESSAGGIO ALL'UTENTE" in t and 'nota: sto lavorando' in t, 'mio ultimo messaggio e nota del lavoro in corso')
+controlla('C1: pezzo mio' in t and 'altra chat' not in t.split('SALVATAGGI')[1].split('\n\n')[0], 'salvataggi: solo quelli con la firma di questa chat')
+controlla('ULTIMA RIGA DEL LAVORO' in t and 'C2-altra-chat' not in t, 'coda del file del lavoro di questa chat, non di altre')
+controlla('.claude/rules/codice.md' in t and 'pocket.md' not in t, 'regole di zona: solo quelle dei file toccati')
+controlla('non salvati: app/a.js' in t, 'file non salvati')
+controlla('cerca-chat.py' in t, 'come cercare un dettaglio vecchio')
+rc, out = lancia('dopo', json.dumps({'agent_id': 'x', 'transcript_path': str(reg)}))
+controlla(rc == 0 and out == '', 'aiutanti: silenzio')
+rc, out = lancia('dopo', 'non è json')
+controlla(rc == 0, 'ingresso rotto: mai un blocco')
+rc, out = lancia('dopo', json.dumps({'transcript_path': '/non/esiste.jsonl'}))
+controlla(rc == 0 and 'cerca-chat.py' in out, 'registro mancante: almeno la regola della ricerca')
+# Caso peggiore (collaudo Fable, buco 3): tutto pieno → sotto il tetto, regole e «cerca prima» sempre dentro
+for k in range(15):
+    (d / 'app' / 'a.js').write_text(f'giro {k}', encoding='utf-8')
+    subprocess.run(G + ['commit', '-qam', f'C1: pezzo {k} ' + 'x' * 150 + '\n\nClaude-Session: https://claude.ai/code/session_ABC123DEF456GHI'], check=True)
+(d / 'docs' / 'lavori-in-corso' / 'C1-mio.md').write_text('lungo ' * 3000, encoding='utf-8')
+pieno = righe[:4] + [{'type': 'user', 'timestamp': T('09:04'), 'origin': {'kind': 'human'}, 'message': {'content': f'messaggio {i} ' + lungo}} for i in range(9)] + \
+    [{'type': 'user', 'timestamp': T('09:05'), 'origin': {'kind': 'peer'}, 'message': {'content': 'PAROLE DI UN AIUTANTE'}},
+     {'type': 'assistant', 'timestamp': T('09:06'), 'message': {'content': [{'type': 'text', 'text': 'MIO ' + lungo}]}},
+     {'type': 'user', 'timestamp': T('09:07'), 'origin': {'kind': 'human'}, 'message': {'content': 'ULTIMA ' + lungo}},
+     {'compactMetadata': {'trigger': 'auto'}, 'timestamp': T('09:09')}]
+reg.write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in pieno) + '\n', encoding='utf-8')
+rc, out = lancia('dopo', json.dumps({'transcript_path': str(reg)}))
+t = json.loads(out)['hookSpecificOutput']['additionalContext']
+controlla(all(len(x) <= 9500 for x in t.split('\n\nPONTE DEL RIASSUNTO n.')) and 'DETTAGLI (numero' in t and 'MANCA' in t, f'tutto pieno: ogni parte sotto il tetto, parti fisse dentro ({len(t)})')
+controlla('ULTIMA' in t and 'PAROLE DI UN AIUTANTE' not in t and 'CONTROLLO DA FARE' in t, 'tutto pieno: ultima parola di Mario sì, aiutante no, gli altri nel controllo «Da fare» (B5)')
+controlla('e altri ' in t or 'tagliato per spazio' in t, 'tutto pieno: quello che non ci sta è detto, non sparisce')
+# C575 A3: tagli giusti (parole dell'utente 4.000 + 700 + 700; mio ultimo messaggio di fine turno, senza «Aspettano te»)
+def ponte_di(corpo):
+    tutte = [{'compactMetadata': {'trigger': 'auto'}, 'timestamp': T('10:00')}] + corpo + [{'compactMetadata': {'trigger': 'auto'}, 'timestamp': T('10:59')}]
+    (d / 'a3.jsonl').write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in tutte) + '\n', encoding='utf-8')
+    rc, out = lancia('dopo', json.dumps({'transcript_path': str(d / 'a3.jsonl')}))
+    return json.loads(out)['hookSpecificOutput']['additionalContext'] if out.strip() else ''
+
+
+U = lambda m, testo, chi='human': {'type': 'user', 'timestamp': T(m), 'origin': {'kind': chi}, 'message': {'content': testo}}
+IO = lambda m, testo, fine=True: {'type': 'assistant', 'timestamp': T(m), 'message': {**({'stop_reason': 'end_turn'} if fine else {}), 'content': [{'type': 'text', 'text': testo}]}}
+t = ponte_di([U('10:01', 'TREMILA' + 'a' * 2993)])
+controlla('TREMILA' + 'a' * 2993 + '»' in t and 'tagliato:' not in t, 'A3: messaggio dell\'utente da 3.000 → intero')
+t = ponte_di([U('10:01', 'X' * 4000 + 'QZ' * 500)])
+controlla('X' * 4000 in t and 'QZ' not in t and '(tagliato: 1000 caratteri; intero: python3 -I tools/cerca-chat.py --chi mario --tratto)' in t and len(t) <= 9500,
+          f'A3: messaggio dell\'utente da 5.000 → 4.000 e la riga del taglio ({len(t)})')
+mio = 'TESTAMIA ' + 'b' * 2980 + ' CODAMIA\n\n───\n⚠️ **Aspettano te: 21**\n- RIGA-ASPETTANO'
+t = ponte_di([U('10:01', 'vai'), IO('10:02', mio)])
+controlla('TESTAMIA' in t and 'CODAMIA' in t and 'Aspettano te: 21' not in t and 'RIGA-ASPETTANO' not in t and 'tagliati' in t,
+          'A3: mio messaggio da 3.000 → testa e coda, senza il blocco «Aspettano te»')
+t = ponte_di([U('10:01', 'vai'), IO('10:02', 'solo una nota a metà turno', fine=False)])
+controlla("MIO ULTIMO MESSAGGIO ALL'UTENTE" not in t, 'A3: nessun mio messaggio di fine turno → la sezione non c\'è')
+t = ponte_di([U('10:01', 'PAROLA VERA'), U('10:02', 'PAROLA DI AIUTANTE', 'peer'), U('10:03', 'AVVISO DI COMPITO', 'task-notification')])
+controlla('PAROLA VERA' in t and 'PAROLA DI AIUTANTE' not in t and 'AVVISO DI COMPITO' not in t, 'A3: aiutanti e avvisi non sono parole dell\'utente')
+# C575 B5: controllo «Da fare» del tratto (T-FARE), al posto di «Altri messaggi dell'utente»
+msg = lambda n: [U('10:%02d' % (i + 1), f'MSG{i} uno due tre quattro cinque sei sette otto nove dieci undici DODICI{i}') for i in range(n)]
+t = ponte_di(msg(2))
+controlla('CONTROLLO DA FARE' not in t and 'Altri messaggi' not in t, 'B5 caso 1: 2 messaggi → niente riga')
+t = ponte_di(msg(6))
+controlla("l'utente ha scritto 6 messaggi: qui gli ultimi 3 interi e 3 in breve. Ognuno ha il suo esito" in t and 'gli altri' not in t
+          and all(f'MSG{i} uno' in t for i in range(6)) and 'DODICI0' not in t and 'Altri messaggi' not in t,
+          'B5 caso 2: 6 messaggi → «3 in breve» (prime 12 parole), senza la frase fra quadre')
+t = ponte_di(msg(15))
+controlla('ha scritto 15 messaggi: qui gli ultimi 3 interi e 8 in breve; gli altri 4: `python3 -I tools/cerca-chat.py --chi mario --tratto`. Ognuno' in t
+          and 'MSG3 uno' not in t and 'MSG4 uno' in t, 'B5 caso 3: 15 messaggi → «8 in breve; gli altri 4: …»')
+# C575 A4: orologio (oltre 20 s restano testa e parole dell'utente, il resto è una riga MANCA) e fetch che fallisce
+(d / 'a4.jsonl').write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in righe) + '\n', encoding='utf-8')
+t = '\n\n'.join(json.loads(subprocess.run([sys.executable, '-I', str(HOOK), modo], input=json.dumps({'transcript_path': str(d / 'a4.jsonl')}),
+                    capture_output=True, text=True, env={**AMB, 'PONTE_PASSATI': '21'}, cwd=d).stdout)['hookSpecificOutput']['additionalContext']
+                for modo in ('dopo', 'dopo2'))
+controlla("ULTIME PAROLE DELL'UTENTE" in t and 'SALVATAGGI' not in t and 'CODA DI' not in t and 'MIO ULTIMO MESSAGGIO' not in t
+          and t.count('(tempo) →') >= 6 and 'PARZIALE' in t, f'A4: orologio a 21 s → testa, parole e righe MANCA ({t.count("(tempo) →")})')
+rc, out = lancia('dopo', json.dumps({'transcript_path': str(d / 'a4.jsonl')}))
+controlla('MANCA: stato di origin → git fetch origin' in out, 'A4: fetch che fallisce (nessun origin) → riga MANCA, il ponte continua')
+# C575 A5: catena solo da «## Catene»; avviso del file del lavoro solo con almeno 20 chiamate nel tratto
+(d / 'docs' / 'CHI-FA-COSA.md').write_text('# Chi fa cosa\n| Lavoro C9 | `session_ABC123DEF456GHI` | — |\n## Catene\n'
+                                          '| NZXT | libri | 📗 | 132 | `session_ABC123DEF456GHI` | — |\n## Altro\n', encoding='utf-8')
+r5 = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
+                     'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.catena([]))', str(HOOK)],
+                    capture_output=True, text=True, env=AMB, cwd=d)
+controlla(r5.stdout.strip() == 'NZXT', f'A5: catena solo dalla sezione «## Catene» ({r5.stdout.strip()!r})')
+(d / 'docs' / 'CHI-FA-COSA.md').unlink()
+chiamate = lambda k: [{'type': 'assistant', 'timestamp': T('10:%02d' % (i + 1)), 'message': {'content': [
+    {'type': 'tool_use', 'id': f'z{i}', 'name': 'Bash', 'input': {'command': 'ls'}}]}} for i in range(k)]
+t = ponte_di(chiamate(5))
+controlla('nessun file di docs/lavori-in-corso/' not in t, 'A5: tratto con 5 chiamate → niente avviso del file del lavoro')
+t = ponte_di(chiamate(20))
+controlla('nessun file di docs/lavori-in-corso/' in t, 'A5: tratto con 20 chiamate e nessun file del lavoro → avviso')
+# C575 B1: ponte preparato da `prima` (a memoria piena) e letto da `dopo`; ripiego; arrivati; tetti; aiutanti
+def scrivi(nome, corpo):
+    (d / nome).write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in corpo) + '\n', encoding='utf-8')
+
+
+def testo_di(out):
+    return json.loads(out)['hookSpecificOutput']['additionalContext'] if out.strip() else ''
+
+
+ING = lambda nome, **k: json.dumps({'transcript_path': str(d / nome), 'session_id': 's', **k})
+CONF = lambda m: {'compactMetadata': {'trigger': 'auto'}, 'timestamp': T(m)}
+RIPIEGO = '`prima` non era partito'
+tratto1 = [CONF('10:00'), U('10:01', 'TESTO VECCHIO DI MARIO'), IO('10:02', 'ok'), U('10:03', 'altro'), IO('10:04', 'fatto')]
+scrivi('b1.jsonl', tratto1)
+rc, out = lancia('prima', ING('b1.jsonl'))
+controlla(rc == 0 and (COPIE / 'b1' / 'ponte-pronto.json').exists(), 'B1: `prima` scrive ponte-pronto.json (nella casa finta)')
+spia = [dict(r, message={'content': 'TESTO NUOVO SPIA'}) if (r.get('message') or {}).get('content') == 'TESTO VECCHIO DI MARIO' else r for r in tratto1]
+scrivi('b1.jsonl', spia + [CONF('10:59')])
+rc, out = lancia('dopo', ING('b1.jsonl'))
+t1 = testo_di(out)
+controlla('TESTO VECCHIO DI MARIO' in t1 and 'TESTO NUOVO SPIA' not in t1 and RIPIEGO not in t1,
+          'B1 caso 1: `prima` poi `dopo` → usa il ponte preparato (il testo cambiato dopo `prima` non esce)')
+try:  # C575 C3: `prima` e `dopo` scrivono la loro riga nel diario dei riassunti
+    ev = [json.loads(x) for x in open(COPIE / 'b1' / 'riassunti.jsonl', encoding='utf-8')]
+except (OSError, ValueError):
+    ev = []
+fasi = {e.get('evento'): e for e in ev}
+controlla({'confine', 'prima', 'dopo'} <= set(fasi) and fasi['prima'].get('versione') == fasi['dopo'].get('versione') == 'v3.0'
+          and fasi['prima'].get('pronto') is True and fasi['dopo'].get('pronto') is True and isinstance(fasi['dopo'].get('caratteri'), int),
+          f'C3: `prima` e `dopo` scrivono la loro riga nel diario dei riassunti ({sorted(fasi)})')
+scrivi('b2.jsonl', tratto1 + [CONF('10:59')])
+(COPIE / 'b2').mkdir(parents=True, exist_ok=True)
+(COPIE / 'b2' / 'ponte-pronto.json').write_text(json.dumps({'da': T('08:00'), 'a': T('09:00'), 'utente': [[T('08:30'), 'PRONTO VECCHIO']]}), encoding='utf-8')
+t = testo_di(lancia('dopo', ING('b2.jsonl'))[1])
+controlla(RIPIEGO in t and 'PRONTO VECCHIO' not in t and 'TESTO VECCHIO DI MARIO' in t, 'B1 caso 2: ponte preparato di un altro tratto → ricalcolato, con la riga di ripiego')
+scrivi('b3.jsonl', tratto1 + [CONF('10:59')])
+t = testo_di(lancia('dopo', ING('b3.jsonl'))[1])
+controlla(RIPIEGO in t and 'TESTO VECCHIO DI MARIO' in t, 'B1 caso 3: nessun ponte preparato → ricalcolato, con la riga di ripiego')
+scrivi('b4.jsonl', tratto1)
+lancia('prima', ING('b4.jsonl'))
+fra_poco = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=1)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
+scrivi('b4.jsonl', tratto1 + [CONF('10:59'), {'type': 'user', 'timestamp': fra_poco, 'origin': {'kind': 'human'}, 'message': {'content': 'SCRITTO DURANTE IL RIASSUNTO'}}])
+t = testo_di(lancia('dopo', ING('b4.jsonl'))[1])
+controlla('ARRIVATO DURANTE IL RIASSUNTO' in t and 'SCRITTO DURANTE IL RIASSUNTO' in t, 'B1 caso 4: messaggio dell\'utente dopo `a` → sezione «ARRIVATO»')
+enorme = [CONF('10:00')] + [x for i in range(1500) for x in (U('10:30', f'domanda {i} ' + 'p' * 900), IO('10:31', f'risposta {i} ' + 'q' * 900))] + \
+    [{'type': 'assistant', 'timestamp': T('10:40'), 'message': {'content': [{'type': 'tool_use', 'id': f'e{i}', 'name': 'Edit', 'input': {
+        'file_path': str(d / 'app' / (f'file-{i:03d}-' + 'n' * 60 + '.js')), 'old_string': 'a', 'new_string': 'b'}}]}} for i in range(80)] + \
+    [U('10:41', 'U1 ' + 'u' * 6000), IO('10:42', 'IO1 ' + 'i' * 6000), U('10:43', 'U2 ' + 'v' * 6000), IO('10:44', 'NOTA ' + 'n' * 6000, fine=False)]
+scrivi('b5.jsonl', enorme)
+inizio = time.monotonic()
+lancia('prima', ING('b5.jsonl'))
+scrivi('b5.jsonl', enorme + [CONF('11:59')])
+t = testo_di(lancia('dopo', ING('b5.jsonl'))[1])
+parti = t.split('\n\nPONTE DEL RIASSUNTO n.')
+controlla(len(parti) == 2 and all(len(x) <= 9500 for x in parti),
+          f'B1 caso 5: tratto enorme (3.000 righe, coda piena) → parti A e B ognuna ≤ 9.500 ({[len(x) for x in parti]}, {time.monotonic() - inizio:.1f} s)')
+scrivi('b6.jsonl', tratto1)
+uscite = [lancia(m, ING('b6.jsonl', agent_id='x'))[1] for m in ('prima', 'dopoA', 'dopo2')]
+controlla(uscite == ['', '', ''] and not (COPIE / 'b6' / 'ponte-pronto.json').exists(),
+          'B1 caso 6: aiutante (agent_id) → nessuna uscita in prima, dopo e dopo2, e nessun ponte preparato')
+# C575 B2: indice nella parte B, subito dopo la testa; pronto senza indice → riga MANCA
+b1 = t1.split('\n\nPONTE DEL RIASSUNTO n.')[-1]
+controlla('INDICE DEL TRATTO' in b1 and "USO: l'indice dice DI COSA" in b1 and b1.index('INDICE DEL TRATTO') < b1.index('SALVATAGGI'),
+          'B2: indice nella parte B, prima dei SALVATAGGI, con la riga USO')
+scrivi('b7.jsonl', tratto1 + [CONF('10:59')])
+(COPIE / 'b7').mkdir(parents=True, exist_ok=True)
+(COPIE / 'b7' / 'ponte-pronto.json').write_text(json.dumps({'da': T('10:00'), 'a': T('10:30'), 'utente': [[T('10:01'), 'x']]}), encoding='utf-8')
+t = testo_di(lancia('dopo', ING('b7.jsonl'))[1])
+controlla('MANCA: indice → `python3 -I tools/cerca-chat.py --indice`' in t and 'INDICE DEL TRATTO' not in t, 'B2: ponte preparato senza indice → riga MANCA col comando')
+# C575 B3: parti nuove (in sospeso nella parte A; errori nuovi, skill e altri miei messaggi nella parte B)
+CHB = lambda m, i, nome, inp: {'type': 'assistant', 'timestamp': T(m), 'message': {'content': [{'type': 'tool_use', 'id': i, 'name': nome, 'input': inp}]}}
+b8 = [CONF('10:00'), U('10:01', 'vai'),
+      IO('10:02', 'PRIMO MIO uno due tre quattro cinque sei sette otto nove dieci undici DODICI TREDICI'),
+      CHB('10:03', 'bg1', 'Bash', {'command': 'lunga', 'description': 'PROVA LUNGA IN SOTTOFONDO', 'run_in_background': True}),
+      CHB('10:04', 'bg2', 'Bash', {'command': 'altra', 'description': 'FINITA CON AVVISO', 'run_in_background': True}),
+      U('10:05', '<task-notification>\n<task-id>x</task-id>\n<tool-use-id>bg2</tool-use-id>\n<status>completed</status>', 'task-notification'),
+      CHB('10:06', 'ag1', 'Agent', {'subagent_type': 'correttore', 'description': 'AIUTANTE SENZA ESITO', 'prompt': 'x'}),
+      CHB('10:07', 'ag2', 'Agent', {'subagent_type': 'correttore', 'description': 'AIUTANTE IN PRIMO PIANO', 'prompt': 'x', 'run_in_background': False}),
+      CHB('10:08', 'sk1', 'Skill', {'skill': 'consegne'}),
+      IO('10:09', 'SECONDO MIO messaggio'),
+      IO('10:10', 'TERZO MIO ultimo messaggio'), CONF('10:59')]
+scrivi('b8.jsonl', b8)
+(d / 'docs' / 'ERRORI.md').write_text('# Errori\n- E001 RIGA VECCHIA\n', encoding='utf-8')
+subprocess.run(G + ['add', 'docs/ERRORI.md'], check=True)
+subprocess.run(G + ['commit', '-qm', 'errori vecchi'], check=True, env={**os.environ, 'GIT_COMMITTER_DATE': '2026-12-01T10:00:00Z', 'GIT_AUTHOR_DATE': '2026-12-01T10:00:00Z'})
+(d / 'docs' / 'ERRORI.md').write_text('# Errori\n- E001 RIGA VECCHIA\n- E900 RIGA NUOVA del diario\n', encoding='utf-8')
+subprocess.run(G + ['commit', '-qam', 'errore nuovo'], check=True)
+t8 = testo_di(lancia('dopo', ING('b8.jsonl'))[1])
+a8, b8t = (t8.split('\n\nPONTE DEL RIASSUNTO n.') + [''])[:2]
+controlla('IN SOSPESO (lanciati e senza esito visto)' in a8 and 'PROVA LUNGA IN SOTTOFONDO' in a8 and 'AIUTANTE SENZA ESITO' in a8
+          and 'FINITA CON AVVISO' not in a8 and 'AIUTANTE IN PRIMO PIANO' not in a8, 'B3 caso 1: in sospeso nella parte A (senza avviso sì, finiti e in primo piano no)')
+controlla('ERRORI NUOVI nel diario dal riassunto prima (anche di altre chat):' in b8t and 'E900 RIGA NUOVA' in b8t and 'E001' not in b8t,
+          'B3 caso 2: errori nuovi del diario nella parte B (solo le righe aggiunte dopo `da`)')
+controlla('consegne (rileggila prima di rifarne i passi)' in b8t, 'B3 caso 3: skill usate nel tratto, con «rileggila», nella parte B')
+controlla("ALTRI MIEI MESSAGGI" in b8t and 'PRIMO MIO uno due tre quattro cinque sei sette otto nove dieci' in b8t
+          and 'undici' not in b8t and 'SECONDO MIO' in b8t and 'TERZO MIO' not in b8t, 'B3 caso 4: altri miei messaggi nella parte B (prime 12 parole; l\'ultimo no)')
+riga = next((x for x in t1.split('\n') if x.startswith('SALVATAGGI')), '')
+controlla('non si rifà' in riga, f'B1 caso 7: il titolo dei SALVATAGGI dice che un passo già salvato non si rifà ({riga[:60]!r})')
+# C575 F2: riga T-QUIZ subito dopo la testa della parte A, solo col quiz «sempre» (e metodo riassunto)
+(d / '.claude').mkdir(exist_ok=True)
+for quiz_, metodo_, atteso in (('sempre', 'riassunto', True), ('mai', 'riassunto', False), ('sempre', 'consegne', False)):
+    (d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': metodo_, 'quiz': quiz_}), encoding='utf-8')
+    rc, out = lancia('dopoA', json.dumps({'transcript_path': str(reg)}))
+    ctx = json.loads(out)['hookSpecificOutput']['additionalContext'] if out.strip() else ''
+    pezzi_a = ctx.split('\n\n')
+    controlla((len(pezzi_a) > 1 and pezzi_a[1].startswith('QUIZ DI LUCIDITÀ previsto')) == atteso and ctx.count('QUIZ DI LUCIDITÀ') == int(atteso),
+              f'F2: quiz «{quiz_}», metodo {metodo_} → T-QUIZ {"seconda riga" if atteso else "assente"}')
+# C575 B301: quiz «giorno» (sorveglianza): quiz solo se nella tabella della catena non c'è una riga con la data di oggi
+def previsto(nome):
+    r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
+                        'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.quiz_previsto(sys.argv[2]))', str(HOOK), nome],
+                       capture_output=True, text=True, env=AMB, cwd=d)
+    return r.stdout.strip()
+
+
+(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'consegne', 'quiz': 'mai', 'catene': {
+    'Cucina Due': {'metodo': 'riassunto', 'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
+tab = d / 'docs' / 'misure' / 'c575-serie-cucina-due.md'
+tab.parent.mkdir(parents=True, exist_ok=True)
+if tab.exists():
+    tab.unlink()
+controlla(previsto('Cucina Due') == 'True', 'B301: quiz «giorno» senza tabella → quiz')
+oggi = dt.datetime.now(__import__('zoneinfo').ZoneInfo('Europe/Rome'))
+ieri = (oggi - dt.timedelta(days=1)).strftime('%d/%m')
+testa_t = '| n | data | M | R | inv. M | inv. R | trappola | ricerche | ponte | pausa | codice | stato |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n'
+tab.write_text(testa_t + f'| 1 | {ieri} | 9 | 10 | 0 | 0 | giusta | 3 | intero | no | no | valido |\n', encoding='utf-8')
+controlla(previsto('Cucina Due') == 'True', 'B301: riga solo di ieri → quiz')
+tab.write_text(testa_t + f'| 2 | {oggi.strftime("%d/%m")} | — | — | — | — | — | — | intero | no | no | ANNULLATO (x) |\n', encoding='utf-8')
+controlla(previsto('Cucina Due') == 'False', 'B301: riga di oggi (anche annullata) → niente secondo quiz oggi')
+controlla(previsto('Altra') == 'False', 'B301: catena non scritta (metodo consegne in cima) → niente quiz')
+# B311 (Mario 10/12 «diamogli un nome e una versione»): versione «r<N>» della chat, che non torna mai a 1 nella catena
+def versione(nome, n, sid):
+    r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
+                        'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); v=m.versione_r(sys.argv[2], sys.argv[3]); '
+                        'print(v[0] if v else None, m.metodo_riassunto(sys.argv[2]))', str(HOOK), nome, str(n)],
+                       capture_output=True, text=True, env=dict(AMB, CLAUDE_CODE_REMOTE_SESSION_ID=sid), cwd=d)
+    return r.stdout.strip() or r.stderr[-300:]
+
+
+(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'consegne', 'catene': {
+    'Cucina': {'metodo': 'riassunto', 'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
+vfile = d / '.claude' / 'riassunti' / 'Cucina.json'
+if vfile.exists():
+    vfile.unlink()
+controlla(versione('Cucina', 1, 'cse_A') == '1 True', 'B311: primo riassunto della catena → r1')
+controlla(versione('Cucina', 3, 'cse_A') == '3 True', 'B311: stessa sessione, riassunto 3 → r3')
+controlla(versione('Cucina', 3, 'cse_A') == '3 True', 'B311: lo stesso riassunto rifatto → ancora r3')
+controlla(versione('Cucina', 1, 'cse_B') == '4 True', 'B311: sessione nuova della catena → riparte da r4, mai da r1')
+controlla(json.loads(vfile.read_text(encoding='utf-8')) == {'r': 4, 'prossima': None, 'sessioni': {'A': {'base': 0, 'r': 3}, 'B': {'base': 3, 'r': 4}}},
+          'B311: contatore salvato nel file della catena')
+# B311 dalla radice (Mario 10/12 «perché ti chiami ancora con il numero»): la versione c'è da quando la chat nasce
+def funz(chiamata, sid):
+    r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
+                        'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); v=eval(sys.argv[2]); print(v[0] if v else None)',
+                        str(HOOK), chiamata], capture_output=True, text=True, env=dict(AMB, CLAUDE_CODE_REMOTE_SESSION_ID=sid), cwd=d)
+    return r.stdout.strip() or r.stderr[-300:]
+
+
+controlla(funz("m.versione_chat('Cucina')", 'cse_B') == '4', 'B311 radice: chat che c\'è già → la sua versione (r4)')
+controlla(funz("m.versione_chat('Cucina')", 'cse_C') == '5', 'B311 radice: chat nata col numero, senza versione → l\'ultima + 1 (r5)')
+controlla(funz("m.versione_chat('Cucina')", 'cse_C') == '5', 'B311 radice: chiesta di nuovo → stessa versione')
+controlla(funz("m.riserva_prossima('Cucina', None, 'Cucina')", 'cse_D') == '7', 'B311 radice: chi apre (D, nuova anche lei: r6) riserva la prossima r7')
+controlla(funz("m.riserva_prossima('Cucina', None, 'Cucina')", 'cse_D') == '7', 'B311 radice: riserva rifatta → la stessa r7')
+controlla(funz("m.versione_chat('Cucina')", 'cse_D') == '6', 'B311 radice: chi ha aperto resta r6 (non si prende la prossima)')
+controlla(funz("m.versione_chat('Cucina')", 'cse_E') == '7', 'B311 radice: la chat nuova prende la riservata r7')
+controlla(versione('Cucina', 1, 'cse_E') == '8 True', 'B311 radice: dopo il suo primo riassunto la chat r7 diventa r8')
+controlla(funz("m.riserva_prossima('Cucina', None, 'Altra')", 'cse_F') == '9'
+          and json.loads(vfile.read_text(encoding='utf-8'))['prossima'] == 9, 'B311 radice: chat di un\'altra catena apre una Cucina → r9 riservata')
+controlla(versione('Cucina', 2, 'cse_G') == '11 True', 'B311 radice: chat nuova senza titolo al riassunto 2 → prende la riservata (9 + 2)')
+vfile.write_text(json.dumps({'sessione': 'X', 'base': 0, 'r': 20}), encoding='utf-8')
+controlla(funz("m.versione_chat('Cucina')", 'cse_X') == '20' and funz("m.versione_chat('Cucina')", 'cse_Y') == '21',
+          'B311 radice: file di prima {sessione, base, r} letto (X resta r20, nuova r21)')
+controlla(versione('Altra', 1, 'cse_A') == '1 False', 'B311: catena alle consegne → metodo_riassunto falso (niente riga del titolo)')
+controlla(versione('../x', 1, 'cse_A').startswith('None'), 'B311: nome strano → nessun file')
+vfile.unlink()
+tab.unlink()
+(d / '.claude' / 'riassunto.json').unlink()
+AMB.pop('CLAUDE_CODE_REMOTE_SESSION_ID')
+rc, out = lancia('dopo', json.dumps({'transcript_path': str(reg)}))
+controlla('forse anche di altre chat' in out, 'fuori dal cloud (senza firma): salvataggi dai file toccati, con l\'avviso')
+# C575 E2: «erede <catena>» per chi continua una catena col riassunto (solo da GitHub, senza registro)
+(d / 'docs' / 'CHI-FA-COSA.md').write_text('# Chi fa cosa\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n'
+                                          '|---|---|---|---|---|---|\n| Prova | libri | 📗 📒 📕 📓 | 5 | `session_ABC123DEF456GHI` | — |\n\n## Lavori\n', encoding='utf-8')
+(d / 'docs' / 'lavori-in-corso' / 'C1-mio.md').write_text('# C1\n' + 'riga vecchia\n' * 300 + 'PUNTO ESATTO DELL\'EREDE\n', encoding='utf-8')
+subprocess.run(G + ['add', '-A'], check=True)
+subprocess.run(G + ['commit', '-qm', 'C1: punto esatto\n\nClaude-Session: https://claude.ai/code/session_ABC123DEF456GHI'], check=True)
+ramo_t = subprocess.run(G + ['rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True).stdout.strip()
+subprocess.run(['git', 'init', '--bare', '-q', str(d / 'o.git')], check=True)
+subprocess.run(G + ['remote', 'add', 'origin', str(d / 'o.git')], check=True)
+subprocess.run(G + ['push', '-q', 'origin', f'HEAD:refs/heads/{ramo_t}'], check=True, capture_output=True)
+rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+controlla(rc_e.stdout.startswith('EREDE di Prova') and 'C1: punto esatto' in rc_e.stdout and 'PUNTO ESATTO DELL\'EREDE' in rc_e.stdout
+          and 'SCORTA' not in rc_e.stdout and len(rc_e.stdout) < 9500, 'E2: erede → testa, commit della catena e coda del lavoro, sotto 9.500')
+scorta_t = f'scorta-parallela-20261209-ABC123DE/{ramo_t}'
+subprocess.run(G + ['checkout', '-qb', scorta_t], check=True)
+(d / 'app' / 'a.js').write_text('lavoro nella scorta', encoding='utf-8')
+subprocess.run(G + ['commit', '-qam', 'scorta: lavoro a metà'], check=True)
+subprocess.run(G + ['push', '-q', 'origin', f'HEAD:refs/heads/{scorta_t}'], check=True, capture_output=True)
+subprocess.run(G + ['checkout', '-q', ramo_t], check=True)
+subprocess.run(G + ['branch', '-qD', scorta_t], check=True)
+rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+controlla(f'SCORTA con lavoro non unito: {scorta_t}' in rc_e.stdout, 'E2: erede con una scorta non unita → riga SCORTA')
+rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Nessuna'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+controlla(rc_e.returncode == 1 and 'non trovata' in rc_e.stdout, 'E2: erede di una catena che non c\'è → «non trovata»')
+# C575 E2: «superate <mia>» (righe CONSEGNE SUPERATE per avvio-check)
+(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'consegne', 'catene': {'Prova': {'metodo': 'riassunto'}}}), encoding='utf-8')
+sup = lambda mia: subprocess.run([sys.executable, '-I', str(HOOK), 'superate', mia], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d).stdout
+s1 = sup('altrachat001')
+controlla(s1.startswith('CONSEGNE SUPERATE (Prova)') and 'ferme al mai' in s1 and 'erede Prova' in s1, f'E2: commit più nuovi delle consegne → riga ({s1[:60]!r})')
+controlla(sup('ABC123DEF456') == '', 'E2: sessione già nella riga della catena → muto')
+(d / 'docs' / 'CONSEGNE-PARALLELA-PROVA.md').write_text('# consegne\n', encoding='utf-8')
+subprocess.run(G + ['add', '-A'], check=True)
+subprocess.run(G + ['commit', '-qm', 'consegne della Prova'], check=True, env={**os.environ, 'GIT_COMMITTER_DATE': '2030-01-01T10:00:00Z', 'GIT_AUTHOR_DATE': '2030-01-01T10:00:00Z'})
+controlla(sup('altrachat001') == '', 'E2: consegne più nuove dei commit della catena → muto')
+(d / '.claude' / 'riassunto.json').unlink()
+controlla(sup('altrachat001') == '', 'E2: senza riassunto.json → muto')
+# E503 (11/12): chat CHIUSA della sua catena che si riassume → niente ponte, contatore, titolo né quiz
+(d / 'docs').mkdir(exist_ok=True)
+(d / 'docs' / 'CHI-FA-COSA.md').write_text('## Catene\n| Catena | Cosa | Segni | Numero | Sessioni | Chiusa il |\n|---|---|---|---|---|---|\n'
+                                          '| Cucina | x | 🟢 | r3 | session_ZZZ999YYY888XX session_ABC123DEF456GHI | — |\n', encoding='utf-8')
+cont = {p_.name: p_.read_text(encoding='utf-8') for p_ in (d / '.claude' / 'riassunti').glob('*.json')} if (d / '.claude' / 'riassunti').exists() else {}
+r9 = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': ''}), capture_output=True, text=True,
+                    env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ABC123DEF456GHI'}, cwd=d)
+dopo9 = {p_.name: p_.read_text(encoding='utf-8') for p_ in (d / '.claude' / 'riassunti').glob('*.json')} if (d / '.claude' / 'riassunti').exists() else {}
+controlla(r9.returncode == 0 and 'SEI CHIUSA (E503)' in r9.stdout and 'ZZZ999YYY888' in r9.stdout and 'QUIZ' not in r9.stdout and dopo9 == cont,
+          f'E503: chat chiusa → solo l\'avviso, contatore intatto ({r9.stdout[:90]!r})')
+r9b = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': ''}), capture_output=True, text=True,
+                     env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999YYY888XX'}, cwd=d)
+controlla('SEI CHIUSA' not in r9b.stdout and 'PONTE' in r9b.stdout, 'E503: la sessione aperta della catena ha il suo ponte')
+shutil.rmtree(d)
+print(f'ERRORI: {errori}')
+sys.exit(1 if errori else 0)

@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+# Prova della guardia (.claude/hooks/guardia.py): python3 -I tools/test-guardia.py
+import json, os, subprocess, sys
+
+QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GUARDIA = os.path.join(QUI, ".claude", "hooks", "guardia.py")
+
+
+def decide(nome, ingresso, corpo="", uso="", **finti):
+    # CORPO_PR_PROVA: corpo finto della PR, così le prove dell'unione non chiedono niente a GitHub.
+    # uso: tool_use_id della chiamata («toolu_plugin_…» = un mod, C560).
+    dati = {"tool_name": nome, "tool_input": ingresso, **({"tool_use_id": uso} if uso else {})}
+    r = subprocess.run([sys.executable, "-I", GUARDIA], input=json.dumps(dati),
+                       capture_output=True, text=True, timeout=10, cwd=QUI,
+                       env={**os.environ, "CLAUDE_PROJECT_DIR": QUI, "CORPO_PR_PROVA": corpo, **finti})
+    if r.returncode != 0:
+        return "errore:" + r.stderr.strip()[-200:]
+    if not r.stdout.strip():
+        return "passa"
+    return json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"]
+
+
+BASH = [
+    # (comando, atteso)
+    ("git push -f origin x", "deny"), ("git push --force-with-lease", "deny"), ("git push origin x --force", "deny"),
+    ("git push origin +main", "deny"), ("git push -u origin +HEAD:x", "deny"),
+    ("cd app && git push -f", "deny"), ("git fetch && git reset --hard origin/x", "deny"), ("git clean -fd", "deny"),
+    ("rm -rf node_modules", "deny"), ("rm -Rf x", "deny"), ("rm -r -f x", "deny"), ("rm --recursive --force x", "deny"),
+    ("ls; kill 123", "deny"), ("pkill -f node", "deny"), ("sudo killall node", "deny"), ("echo $(kill 1)", "deny"),
+    ("npm run prove > f.log 2>&1; git commit -m x", "deny"), ("npm run prove | grep ok && git commit -m x", "deny"),
+    ("flock /tmp/rvc-prove.lock npm run prove:e2e && git commit -qm x", "deny"),
+    ("npx firebase emulators:exec --only firestore \"npx vitest run\" && git commit -m x", "deny"),
+    ("npm run prove:e2e -- --grep fruga", "deny"), ("npx playwright install chromium", "deny"),
+    ("CLAUDE_CODE_EFFORT_LEVEL=xhigh claude", "deny"),
+    # devono passare
+    ("git push -u origin claude/rvc-ramo-definitivo", "passa"), ("git push origin feature-fix", "passa"),
+    ("git push -q -u origin x && git fetch -q origin x", "passa"), ("git commit -m 'kill the bug'", "passa"),
+    ("grep -n \"git reset --hard\" CLAUDE.md", "passa"), ("grep -n 'rm -rf' docs/ERRORI.md", "passa"),
+    ("rm -r /tmp/x", "passa"), ("rm -f file.txt", "passa"), ("npm run prove > /tmp/p.log 2>&1; echo $?", "passa"),
+    ("git add -A && git commit -m 'prove verdi'", "passa"), ("ps aux | grep node", "passa"),
+    ("curl -X POST http://127.0.0.1:8080/shutdown", "passa"), ("npm run build && npm run prove:e2e > f 2>&1", "passa"),
+    ("git log --follow -- x", "passa"), ("echo skill", "passa"),
+    ("export CLAUDE_CODE_EFFORT_LEVEL=high", "deny"),
+    ("grep -n 'CLAUDE_CODE_EFFORT_LEVEL' CLAUDE.md", "passa"),
+    ("cat >> docs/x.md <<'FINE'\n- mai la variabile `CLAUDE_CODE_EFFORT_LEVEL`\nFINE", "passa"),
+    # 5stelle Pocket (C97 A): solo dal lettore guardato
+    ("curl -s \"$POCKET_URL\"", "deny"), ("curl https://app.pc211.hotelcinquestelle.cloud/receptionMobile/UIDL/", "deny"),
+    ("wget -q https://app.pc211.hotelcinquestelle.cloud/", "deny"), ("python3 -c \"import os;print(os.environ['POCKET_URL'])\"", "deny"),
+    ("node -e \"fetch(process.env.POCKET_URL)\"", "deny"), ("echo $POCKET_PASSWORD", "deny"), ("printenv POCKET_UTENTE", "deny"),
+    ("env", "deny"), ("env | grep POCKET", "deny"), ("printenv", "deny"), ("set | grep -i pass", "deny"), ("export -p", "deny"),
+    ("node tools/pocket/lettore.mjs osserva --uscita /tmp/x; curl $POCKET_URL", "deny"),
+    ("node tools/pocket/lettore.mjs sblocca", "ask"),
+    ("echo $CLOUDFLARE_LETTURA", "deny"), ("curl -H \"Authorization: Bearer $CLOUDFLARE_LETTURA\" https://api.cloudflare.com/client/v4/accounts", "deny"),
+    ("node tools/cloudflare/lettore.mjs verifica; echo $CLOUDFLARE_LETTURA", "deny"),
+    ("node tools/cloudflare/lettore.mjs verifica", "passa"), ("cd /home/user/RVC && node tools/cloudflare/lettore.mjs errori 2>&1", "passa"),
+    ("node tools/pocket/lettore.mjs osserva --uscita /tmp/claude-0/x/pocket", "passa"),
+    ("cd /home/user/RVC && node tools/pocket/lettore.mjs osserva --uscita /tmp/p > /tmp/p.log 2>&1", "passa"),
+    ("grep -n hotelcinquestelle docs/DA-FARE.md", "passa"), ("[ -n \"$POCKET_URL\" ] && echo sì", "passa"),
+    ("env CI=1 npm run prove > /tmp/p.log 2>&1", "passa"), ("set -e; npm ci", "passa"),
+    ("git commit -m 'Pocket: guardia di hotelcinquestelle'", "passa"),
+    # F04: mai «[skip ci]» nei commit (i workflow su push hanno già `paths`; nello squash GitHub lo incolla e main non pubblica)
+    ("git commit -m 'Consegne 510: tetto delle parole [skip ci]'", "deny"), ("git add -A && git commit -qm 'Catene: x [skip ci]'", "deny"),
+    ("git commit -m '[CI SKIP] nastro'", "deny"), ("git commit -am 'x' -m 'skip-checks: true'", "deny"),
+    ("git commit -m 'Guardia: niente skip ci nei commit'", "passa"), ("grep -n 'skip ci' .claude/hooks/guardia.py", "passa"),
+    ("git log -1 --format=%s origin/versione-v142 | grep -c '\\[skip ci\\]'", "passa"),
+    # E627 (B233): file di sistema del contenitore; leggerli e /dev/null restano liberi
+    ("rm -f -- /dev/null", "deny"), ("rm /dev/null", "deny"), ("rm -f \"/dev/null\"", "deny"), ("sudo rm -f /etc/hosts", "deny"),
+    ("ls && rm -f /usr/bin/python3", "deny"), ("mv x /dev/null", "deny"), ("unlink /dev/null", "deny"),
+    ("chmod 000 /dev/null", "deny"), ("echo x > /dev/sda", "deny"), ("echo x>>/etc/profile", "deny"),
+    ("cat f >| /etc/hosts", "deny"), ("echo 3 > /proc/sys/vm/drop_caches", "deny"), ("cp a /dev/sda", "deny"),
+    ("cp -r x /etc/", "deny"), ("dd if=/dev/zero of=/dev/sda bs=1M", "deny"), ("echo x | sudo tee -a /etc/hosts", "deny"),
+    ("install -m 755 x /usr/bin/x", "deny"), ("echo x > /dev/nullx", "deny"),
+    ("ls > /dev/null", "passa"), ("npm ci 2>/dev/null", "passa"), ("git fetch -q > /dev/null 2>&1", "passa"),
+    ("npm ci &> /dev/null", "passa"), ("cp a /dev/null", "passa"), ("rm -f x 2> /dev/null", "passa"),
+    ("rm -f /tmp/x 2>/dev/null || true", "passa"), ("echo x > /dev/stderr", "passa"), ("cat /etc/os-release", "passa"),
+    ("cp /etc/hosts /tmp/h", "passa"), ("ls -l /dev/null /proc/cpuinfo", "passa"), ("chmod +x /usr/local/bin/x", "passa"),
+    ("mv x /usr/local/bin/", "passa"), ("ln -s /usr/bin/python3 py", "passa"), ("echo x | tee /dev/null", "passa"),
+    ("dd if=/dev/zero of=/tmp/x bs=1k count=1", "passa"), ("rm -f build/dev/x", "passa"), ("echo x > /dev/shm/prova", "passa"),
+    ("grep -n 'rm -f /dev/null' docs/ERRORI.md", "passa"), ("git commit -m 'guardia: niente rm su /dev'", "passa"),
+    ("node -e 'x => /etc/y'", "passa"),
+]
+ALTRI = [
+    ("mcp__claude-code-remote__list_sessions", {"limit": 4}, "passa"),
+    ("mcp__claude-code-remote__list_sessions", {"limit": 20}, "deny"),
+    ("mcp__claude-code-remote__list_sessions", {}, "deny"),
+    ("mcp__claude-code-remote__add_repo", {"owner": "Kur0ChanX", "repo": "Skill-Pannello-Claude"}, "passa"),
+    ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo", "access": "read"}, "ask"),
+    ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo"}, "ask"),  # C511 p.16
+    ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo", "access": "push"}, "deny"),
+    # C511 p.17: maiuscole o un altro valore non scavalcano il «solo lettura»; senza «access» vale read (chiede)
+    ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo", "access": "PUSH"}, "deny"),
+    ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo", "access": "write"}, "deny"),
+    ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo"}, "ask"),
+    ("Read", {"file_path": "/x"}, "passa"),
+    # E132: lo squash senza messaggio incolla i «[skip ci]» delle consegne e main non pubblica
+    ("mcp__github__merge_pull_request", {"pullNumber": 60, "merge_method": "squash"}, "deny"),
+    ("mcp__github__merge_pull_request", {"pullNumber": 60, "commit_title": "v63 (#60)", "commit_message": "  "}, "deny"),
+    ("mcp__github__merge_pull_request", {"pullNumber": 60, "commit_title": "v63 (#60)",
+                                         "commit_message": "Permessi.\n\nConsegne #247 [skip ci]"}, "deny"),
+    ("mcp__github__merge_pull_request", {"pullNumber": 60, "commit_title": "v63 [CI SKIP]", "commit_message": "x"}, "deny"),
+    ("mcp__github__merge_pull_request", {"pullNumber": 60, "commit_title": "v63 (#60)",
+                                         "commit_message": "Permessi per profilo modificabili dall'app."}, "passa"),
+    ("WebFetch", {"url": "https://app.pc211.hotelcinquestelle.cloud/receptionMobile/", "prompt": "x"}, "deny"),
+    ("WebFetch", {"url": "https://firebase.google.com/docs", "prompt": "x"}, "passa"),
+    ("mcp__github__push_files", {"branch": "x", "message": "Consegne [skip ci]", "files": []}, "deny"),
+    ("mcp__github__create_or_update_file", {"path": "a.md", "message": "nota [skip ci]", "content": "x", "branch": "x"}, "deny"),
+    ("mcp__github__push_files", {"branch": "x", "message": "Consegne 512", "files": []}, "passa"),
+]
+
+errori = 0
+for cmd, atteso in BASH:
+    avuto = decide("Bash", {"command": cmd})
+    if avuto != atteso:
+        errori += 1
+        print(f"✗ Bash «{cmd}»: atteso {atteso}, avuto {avuto}")
+for nome, ingresso, atteso in ALTRI:
+    avuto = decide(nome, ingresso)
+    if avuto != atteso:
+        errori += 1
+        print(f"✗ {nome} {ingresso}: atteso {atteso}, avuto {avuto}")
+# C560: il pannello «sessioni» (un mod) legge 100 sessioni per volta; il modello resta a 4 (E23).
+MOD = [
+    ({"limit": 100, "mine": True}, "toolu_plugin_ff20d20e103c447791d889452f50783d", "passa"),
+    ({"limit": 100, "mine": True}, "toolu_016qodH1cqffX2WNA3PGPSu6", "deny"),
+    ({"limit": 20}, "toolu_01plugin_finto", "deny"),
+    ({"limit": 4}, "toolu_016qodH1cqffX2WNA3PGPSu6", "passa"),
+]
+for ingresso, uso, atteso in MOD:
+    avuto = decide("mcp__claude-code-remote__list_sessions", ingresso, uso=uso)
+    if avuto != atteso:
+        errori += 1
+        print(f"✗ list_sessions {ingresso} da {uso}: atteso {atteso}, avuto {avuto}")
+# Pubblicità di Blacksmith nel corpo della PR (Mario #295): l'unione si ferma finché non è tolta.
+BUONA = {"pullNumber": 75, "commit_title": "v78 (#75)", "commit_message": "Errori dei telefoni a Sentry."}
+CORPI = [
+    ("## Cosa cambia\n- x\n\n---\n_Generated by Claude Code_", "passa"),
+    ("## Cosa cambia\n\n<!-- codesmith:footer -->\n---\n<a href=\"https://app.blacksmith.sh/org/codesmith/repo/pr/75\">", "deny"),
+    ("testo <a href=\"https://app.blacksmith.sh/org/codesmith/repo/pr/75?autoLogin=true\">", "deny"),
+    ("Prove su Blacksmith: https://app.blacksmith.sh/runs/123", "passa"),
+]
+for corpo, atteso in CORPI:
+    avuto = decide("mcp__github__merge_pull_request", BUONA, corpo)
+    if avuto != atteso:
+        errori += 1
+        print(f"✗ unione con corpo «{corpo[:50]}»: atteso {atteso}, avuto {avuto}")
+# C413 (Mario «si» 02/11, E257): PR non in bozza o segnata pronta con «[skip ci]» in cima al ramo di partenza = nessun giro.
+REPO = {"owner": "Kur0ChanX", "repo": "Skill-Pannello-Claude"}
+SALTA, VERO = "v141 online: nastro [skip ci]", "v142: Porter in fila, chi c'è al desk"
+PR = [
+    ("mcp__github__create_pull_request", {**REPO, "title": "v142", "head": "versione-v142", "base": "main", "draft": False}, SALTA, "", "deny"),
+    ("mcp__github__create_pull_request", {**REPO, "title": "v142", "head": "versione-v142", "base": "main"}, SALTA, "", "deny"),
+    ("mcp__github__create_pull_request", {**REPO, "title": "v142", "head": "versione-v142", "base": "main", "draft": True}, SALTA, "", "passa"),
+    ("mcp__github__create_pull_request", {**REPO, "title": "v142", "head": "versione-v142", "base": "main", "draft": False}, VERO, "", "passa"),
+    ("mcp__github__update_pull_request", {**REPO, "pullNumber": 136, "draft": False}, SALTA, "versione-v142", "deny"),
+    ("mcp__github__update_pull_request", {**REPO, "pullNumber": 136, "draft": False}, VERO, "versione-v142", "passa"),
+    ("mcp__github__update_pull_request", {**REPO, "pullNumber": 136, "title": "v142 · Porter"}, SALTA, "versione-v142", "passa"),
+    ("mcp__github__update_pull_request", {**REPO, "pullNumber": 136, "draft": True}, SALTA, "versione-v142", "passa"),
+]
+for nome, ingresso, messaggio, ramo, atteso in PR:
+    avuto = decide(nome, ingresso, MESSAGGIO_HEAD_PROVA=messaggio, RAMO_PR_PROVA=ramo)
+    if avuto != atteso:
+        errori += 1
+        print(f"✗ {nome} {ingresso} con «{messaggio}»: atteso {atteso}, avuto {avuto}")
+# E310: prove + push nello stesso comando; E286: script + commit con un merge a metà (MERGE_HEAD).
+A_META = [
+    ("npm run prove > f.log 2>&1; git push -u origin x", "0", "deny"), ("npx vitest run && git push", "0", "deny"),
+    ("npm run build && git push -u origin x", "0", "passa"), ("git push -u origin x && npm run prove > f 2>&1", "0", "deny"),
+    ("python3 -I tools/risolvi.py && git add -A && git commit -qm x", "1", "deny"),
+    ("node tools/sistema.mjs; git commit -am x", "1", "deny"),
+    ("python3 -I tools/risolvi.py && git add -A && git commit -qm x", "0", "passa"),
+    ("git add -A && git commit -qm 'merge finito'", "1", "passa"), ("python3 -I tools/risolvi.py", "1", "passa"),
+]
+for comando, meta, atteso in A_META:
+    avuto = decide("Bash", {"command": comando}, MERGE_A_META_PROVA=meta)
+    if avuto != atteso:
+        errori += 1
+        print(f"✗ «{comando}» (merge a metà {meta}): atteso {atteso}, avuto {avuto}")
+# Il matcher della guardia in .claude/settings.json deve mandarle TUTTI gli strumenti che controlla (C469 B7: C413 era spento).
+impostazioni = json.load(open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8"))
+matcher = "|".join(h.get("matcher", "") for h in impostazioni["hooks"]["PreToolUse"]
+                   if any("guardia.py" in x.get("command", "") for x in h["hooks"]))
+STRUMENTI = ["Bash", "WebFetch", "mcp__claude-code-remote__add_repo", "mcp__claude-code-remote__list_sessions",
+             "mcp__github__merge_pull_request", "mcp__github__push_files", "mcp__github__create_or_update_file",
+             "mcp__github__create_pull_request", "mcp__github__update_pull_request"]
+for s in STRUMENTI:
+    if s not in matcher.split("|"):
+        errori += 1
+        print(f"✗ {s} non arriva alla guardia (matcher di .claude/settings.json)")
+# C469 B1: difese del progetto (.claude/progetto.json › "difese"), dati e mai codice; lette DOPO le regole del kit.
+import importlib.util, tempfile, time
+
+
+def guardia_come_modulo():
+    spec = importlib.util.spec_from_file_location("guardia_prova", GUARDIA)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def con_progetto(cartella, contenuto):
+    os.makedirs(os.path.join(cartella, ".claude"), exist_ok=True)
+    p = os.path.join(cartella, ".claude", "progetto.json")
+    if contenuto is None:
+        if os.path.exists(p):
+            os.remove(p)
+        return cartella
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(contenuto if isinstance(contenuto, str) else json.dumps(contenuto))
+    return cartella
+
+
+def voce(**campi):
+    return {"id": "PT E203", "schema": r"(?i)drop\s+table", "messaggio": "usa la migrazione", **campi}
+
+
+G = guardia_come_modulo()
+DIFESE = []  # (descrizione, ok)
+with tempfile.TemporaryDirectory() as finto:
+    def caso(contenuto, nome, ingresso, atteso, errori_attesi=None, testo=""):
+        con_progetto(finto, contenuto)
+        avuto = decide(nome, ingresso, CLAUDE_PROJECT_DIR=finto)
+        n_err = len(G.difese_del_progetto(finto)[1])
+        ok = avuto == atteso and (errori_attesi is None or n_err == errori_attesi)
+        DIFESE.append((f"{testo}: atteso {atteso} ({errori_attesi} errori), avuto {avuto} ({n_err})", ok))
+    DROP = {"command": "psql -c 'DROP TABLE x'"}
+    caso(None, "Bash", DROP, "passa", 0, "1 niente progetto.json")
+    caso({"giro": "locale"}, "Bash", DROP, "passa", 0, "2 senza «difese»")
+    caso({"difese": [voce()]}, "Bash", DROP, "deny", 0, "3 difesa DROP TABLE")
+    con_progetto(finto, {"difese": [voce()]})
+    r = subprocess.run([sys.executable, "-I", GUARDIA], input=json.dumps({"tool_name": "Bash", "tool_input": DROP}),
+                       capture_output=True, text=True, timeout=10, env={**os.environ, "CLAUDE_PROJECT_DIR": finto})
+    DIFESE.append(("3 il motivo dice l'id e il messaggio", "difesa del progetto PT E203: usa la migrazione" in r.stdout))
+    caso({"difese": []}, "Bash", DROP, "passa", 0, "4 stesso comando senza difese")
+    caso("{", "Bash", DROP, "passa", 1, "5 progetto.json rotto")
+    caso({"difese": "x"}, "Bash", DROP, "passa", 1, "6 «difese» non è un elenco")
+    caso({"difese": [voce(id="PT E1", schema="("), voce()]}, "Bash", DROP, "deny", 1, "7 una voce rotta e una buona")
+    caso({"difese": [voce(messaggio=""), voce(decisione="allow")]}, "Bash", DROP, "passa", 2, "8 senza messaggio e «allow»")
+    caso({"difese": [voce(id="PT E2", strumento=["Bash", "WebFetch"]), voce()]}, "Bash", DROP, "deny", 1,
+         "8 bis «strumento» lista (collaudo E2): saltata, la buona blocca ancora")
+    con_progetto(finto, {"difese": [voce(schema=r"rm\s+-rf")]})
+    r = subprocess.run([sys.executable, "-I", GUARDIA], input=json.dumps({"tool_name": "Bash", "tool_input": {"command": "rm -rf x"}}),
+                       capture_output=True, text=True, timeout=10, env={**os.environ, "CLAUDE_PROJECT_DIR": finto})
+    DIFESE.append(("9 rm -rf: vince il motivo del kit", "rm ricorsivo forzato" in r.stdout and "PT E203" not in r.stdout))
+    caso({"difese": [voce(strumento="WebFetch", schema=r"esempio\.com/segreto")]}, "WebFetch",
+         {"url": "https://esempio.com/segreto/1", "prompt": "x"}, "deny", 0, "10 difesa WebFetch")
+    caso({"difese": [voce(decisione="ask")]}, "Bash", DROP, "ask", 0, "11 decisione «ask»")
+    # 12 tempo dentro il processo: 30 difese semplici su un comando di 5.000 caratteri, sotto 50 ms
+    con_progetto(finto, {"difese": [voce(id=f"PT E{i}", schema=rf"parola{i}\b") for i in range(30)]})
+    vecchio = os.environ.get("CLAUDE_PROJECT_DIR")
+    os.environ["CLAUDE_PROJECT_DIR"] = finto
+    try:
+        inizio = time.perf_counter()
+        G.controlla_progetto("Bash", {"command": "x" * 5000})
+        ms = (time.perf_counter() - inizio) * 1000
+    finally:
+        if vecchio is None:
+            os.environ.pop("CLAUDE_PROJECT_DIR", None)
+        else:
+            os.environ["CLAUDE_PROJECT_DIR"] = vecchio
+    DIFESE.append((f"12 trenta difese su 5.000 caratteri in {ms:.1f} ms (tetto 50)", ms < 50))
+    # 13 regex lenta: la guardia lascia passare entro 1 secondo, difese_lente la segnala
+    con_progetto(finto, {"difese": [voce(schema=r"(a+)+$")]})
+    inizio = time.perf_counter()
+    avuto = decide("Bash", {"command": "a" * 40 + "!"}, CLAUDE_PROJECT_DIR=finto)
+    secondi = time.perf_counter() - inizio
+    lente = G.difese_lente(G.difese_del_progetto(finto)[0])
+    DIFESE.append((f"13 regex lenta: {avuto} in {secondi:.2f} s, segnalata {len(lente)}", avuto == "passa" and secondi < 1 and len(lente) == 1))
+# Le difese di QUESTO progetto si provano coi loro esempi (G9)
+buone, rotte = G.difese_del_progetto(QUI)
+for riga in rotte + G.difese_lente(buone):
+    DIFESE.append((f"difese di questo progetto: {riga}", False))
+for v in buone:
+    if not v.get("blocca"):
+        DIFESE.append((f"difesa {v['n']} ({v['id']}): senza esempi «blocca»", False))
+    for esempio in v.get("blocca") or []:
+        DIFESE.append((f"difesa {v['n']} ({v['id']}) deve bloccare «{esempio}»", bool(v["re"].search(str(esempio)))))
+    for esempio in v.get("passa") or []:
+        DIFESE.append((f"difesa {v['n']} ({v['id']}) deve lasciar passare «{esempio}»", not v["re"].search(str(esempio))))
+for testo, ok in DIFESE:
+    if not ok:
+        errori += 1
+        print(f"✗ difese del progetto · {testo}")
+totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(A_META) + len(STRUMENTI) + len(DIFESE)
+print(f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
+sys.exit(1 if errori else 0)
