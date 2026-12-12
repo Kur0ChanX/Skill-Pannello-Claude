@@ -82,14 +82,14 @@ prova("C455: strumento in una chiusa: avviso della soglia come prima", "OBBLIGAT
 o = lancia("pv", 325_000, "tool")
 prova("C455: preavviso a 325k (soglia 350k − 30k)", "PREAVVISO" in testo(o))
 prova("C455: preavviso una volta sola", lancia("pv", 326_000, "tool") is None)
-def stop_t(titolo, token, sid, attivo=False):
+def stop_t(titolo, token, sid, attivo=False, remota=""):
     p = os.path.join(casa, f"s{sid}.jsonl")
     v = [{"message": {"content": [{"type": "tool_use", "id": "t1", "name": "mcp__claude-code-remote__set_session_title", "input": {"title": titolo}}]}},
          {"message": {"usage": {"input_tokens": 10, "cache_read_input_tokens": token}}}]
     with open(p, "w", encoding="utf-8") as f:
         f.write("\n".join(json.dumps(x, ensure_ascii=False) for x in v) + "\n")
     amb = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_REMOTE_SESSION_ID", "CTX_SOGLIA")}
-    amb.update(HOME=casa, CLAUDE_PROJECT_DIR=progetto)
+    amb.update(HOME=casa, CLAUDE_PROJECT_DIR=progetto, **({"CLAUDE_CODE_REMOTE_SESSION_ID": remota} if remota else {}))
     return subprocess.run([sys.executable, "-I", HOOK, "stop"], input=json.dumps({"session_id": sid, "transcript_path": p,
                                                                                    "stop_hook_active": attivo}),
                           capture_output=True, text=True, env=amb)
@@ -271,21 +271,25 @@ scrivi_prova({"catena": "Principale", "soglia": 350000})
 o = lancia("p3", 201_000, remota=R)
 prova("D2: i preavvisi vanno nel contesto, niente systemMessage", o is not None and "systemMessage" not in o)
 # C575 B301 (Mario 10/12 «non voglio rompere nulla»): catena col riassunto e «rete»: «consegne» → mai «/compact» a mano;
-# se il riassunto non parte, dai 320k il metodo di prima (preavviso, consegne a 350k).
+# se il riassunto non parte, dai 355k il metodo di prima (consegne subito; C3: prima partiva a 320k, prima del riassunto a 345k).
 scrivi_rj({"Principale": {"metodo": "riassunto", "fino_al": "2099-12-31", "quiz": "giorno", "rete": "consegne"}})
 scrivi_locale({"altra": 1})
 prova("B301: 201k → 1° avviso del riassunto e finestra 395000 scritta",
       "1° avviso" in testo(lancia("b1", 201_000, remota=R)) and json.load(open(locale)).get("autoCompactWindow") == 395000)
 prova("B301: 326k → niente «/compact», niente consegne", (lambda t: "/compact" not in t and "OBBLIGATORIO" not in t)(testo(lancia("b2", 326_000, remota=R))))
-prova("B301: 321k → preavviso delle consegne a 350k", "PREAVVISO DELLA SOGLIA" in testo(lancia("b3", 321_000, remota=R)))
-t = testo(lancia("b4", 351_000, remota=R))
-prova("B301: 351k → consegne come prima, niente «/compact»", "OBBLIGATORIO" in t and "/compact" not in t)
+prova("C3: 344k (riassunto della r2 a 345k) → niente preavviso né consegne", (lambda t: "PREAVVISO" not in t and "OBBLIGATORIO" not in t)(testo(lancia("b3", 344_000, remota=R))))
+t = testo(lancia("b4", 356_000, remota=R))
+prova("B301: 356k → consegne come prima, niente «/compact»", "OBBLIGATORIO" in t and "/compact" not in t)
 prova("B301: dopo il riassunto → T-DOPO (niente consegne)", testo(lancia("b5", 15_000, "compact", remota=R)) == T_DOPO)
 # C575 P2 (Mario 10/12 «tutte le sessioni con compattazione ottimizzata»): riassunto e «rete» in cima valgono per tutte
 scrivi_rj({}, metodo="riassunto", quiz="giorno", rete="consegne")
 prova("P2: rete in cima, 326k → niente «/compact», niente consegne", (lambda t: "/compact" not in t and "OBBLIGATORIO" not in t)(testo(lancia("c1", 326_000, remota=R))))
-t = testo(lancia("c2", 351_000, remota=R))
-prova("P2: rete in cima, 351k → consegne come prima", "OBBLIGATORIO" in t and "/compact" not in t)
+t = testo(lancia("c2", 356_000, remota=R))
+prova("P2: rete in cima, 356k → consegne come prima", "OBBLIGATORIO" in t and "/compact" not in t)
+prova("C3: rete in cima, ferma in giallo a 340k → niente consegne (il riassunto può essere a 345k)",
+      stop_t("🟡 Principale 9 ❓1 · scegli", 340_000, "c3", remota=R).returncode == 0)
+prova("C3: rete in cima, ferma in giallo a 356k → consegne prima di fermarsi (riassunto davvero non partito)",
+      stop_t("🟡 Principale 9 ❓1 · scegli", 356_000, "c4", remota=R).returncode == 2)
 # Catena tornata alle consegne con la finestra corta di settings.json (395000 → riassunto a 300k): mano passata a 200k
 imp = os.path.join(progetto, ".claude", "settings.json")
 with open(imp, "w", encoding="utf-8") as f:

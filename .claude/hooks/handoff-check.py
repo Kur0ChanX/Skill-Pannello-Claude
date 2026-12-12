@@ -77,8 +77,15 @@ def metodo_della_catena(base, righe, mio, oggi):
     PROVA["senza_consegne"] = True
     if c.get("rete", rj.get("rete")) == "consegne":  # C575 B301 (Mario 10/12 «non voglio rompere nulla»): catena passata al riassunto fuori
         PROVA["rete"] = "consegne"  # dalla prova. Se il riassunto a ~300k non parte (finestra letta solo dalla ripartenza della
-        return 350000               # macchina), dai 320k il metodo di prima: preavviso e consegne a 350k, mai «/compact» a mano.
+        return RETE_DA              # macchina), il metodo di prima: consegne da RETE_DA, mai «/compact» a mano.
     return int(0.8 * (fin - 20000) + 25000)
+
+
+# C3 Mod Claude (Mario 12/12 09:47 «perché chat nuova?!?!»; ok 10:3x «1 sì, correggi rete del riassunto»): la rete partiva
+# a 320k (350k − 30k), ma il motore può riassumere più tardi: get_session della Principale r2 diceva «autocompact_state.threshold»
+# 345000 con la finestra 395000 (r3: 300000). Ferma in giallo a ~330k, la rete l'ha mandata alle consegne PRIMA del riassunto.
+# Ora la rete parte solo da RETE_DA (345k visti + 10k di margine), con le consegne subito: ~20k di consegne stanno nei 395k.
+RETE_DA = 355000
 
 
 def soglia_consegne_corta(base):
@@ -291,7 +298,7 @@ T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra circa 30k token la chat si rias
         "sottofondo aperti e cosa aspetti da ognuno; 3) niente aiutanti nuovi né lavori lunghi nuovi fino al riassunto. "
         "Poi continua.")
 PV = PROVA.get("preavvisi") or []
-RETE = PROVA.get("rete") == "consegne" and ctx >= SOGLIA_TOKENS - 30000  # B301: riassunto non partito → metodo di prima
+RETE = PROVA.get("rete") == "consegne" and ctx >= SOGLIA_TOKENS  # B301: riassunto non partito → metodo di prima (C3: da RETE_DA)
 if SENZA and not RETE and len(PV) == 2 and evento in ("UserPromptSubmit", "PostToolUse") and ctx < SOGLIA_TOKENS:
     avviso = None
     if ctx >= PV[1] and not st.get("p2"):
