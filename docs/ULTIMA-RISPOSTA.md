@@ -1,21 +1,18 @@
-# Ultima risposta di Claude (12/12/2026 14:41 ora italiana)
+# Ultima risposta di Claude (12/12/2026 15:11 ora italiana)
 
-Ho capito: temi che «pubblicare» voglia dire dare Sforzo ad altre persone.
-🧠 Opus · Medio
+Ho capito: vuoi il progetto privato. Prima di chiuderlo ho controllato chi lo legge senza chiave, così non si rompe niente.
+🧠 Opus · Extra
 
-**«Negozio delle mod» è solo il nome dello scaffale delle tue mod.** È la parte principale del progetto Mod Claude, il **ramo `main`** (la versione «ufficiale» del progetto; noi lavoriamo su una copia a parte). Pubblicare vuol dire spostare Sforzo lì, così la caricano **tutte le tue chat**, anche nuove e di altri progetti. Oggi Sforzo vive solo nel computer di questa chat. Nessuno la riceve da solo.
-
-⚠️ ATTENZIONE: però una cosa non è come pensi. Oggi ho controllato: **il progetto Mod Claude su GitHub …
+✅ FATTO: cosa succede se lo rendiamo privato
+| Chi lo legge oggi | Cosa succede da privato |
+|---|---|
+| **Pannello Sessioni** | Non si rompe: resta com'è, ma smette di aggiornarsi da solo. |
+| **Sveglia notturna della chat del kit** | Smette di ricevere le mie correzioni. |
+| Minuti di GitHub | Da privato si contano, ma noi facciamo le prove qui, quindi quasi zero. |
 
 ## Domande a Mario
 
 ❓ DOMANDE
-🛑 📌 Di cosa parliamo: chi può leggere il progetto Mod Claude su GitHub.
-1 · **Resta pubblico.** Non si rompe niente, ma i tuoi messaggi e le foto restano leggibili da chi ha l'indirizzo.
-2 · **Diventa privato.** Prima però sistemo due cose che oggi lo leggono senza chiave: il pannello Sessioni, che si aggiorna da lì, e la sveglia notturna della chat del kit. Serve una chiave di **sola lettura**: è proprio il caso giusto per usarla. Poi ti guido passo passo per renderlo privato.
-
-Consiglio: 2. È il tuo spazio privato, quindi va chiuso. Rispondi col numero.
-
-⚠️ Aspettano te: 1
-
-_🧠 …
+🛑 📌 Di cosa parliamo: come rendere privato il progetto Mod Claude senza perdere niente.
+1 · **Tutto privato.** La chat del kit riceve una chiave di **sola lettura** che apre solo questo progetto, così la sveglia continua a funzionare. Il pannello si aggiorna a mano finché non trovo un'altra via. Il punto da provare: la chiave deve funzionare nell'ambiente della chat del kit. Lo verifichiamo prima di chiudere.
+2 · **Due cassetti.** Il progetto diventa privato, con dentro messaggi, foto e lavoro. Accanto c'è un piccolo progetto pubblico, la «vetrina», con solo il codice delle mod e …
