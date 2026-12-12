@@ -9,5 +9,5 @@ Mario: «un amico peogrammatore mi ha detto di guardare le sue skill che se mi s
 - Letto come: confronto riga per riga delle skill buone (debug, crosscheck, harden) con le nostre regole; se le sue sono migliori si prendono.
 
 ## 13/12 00:26
-- Mario: «solo se migliorano senza consumare troppi token» → scelta di conseguenza: al kit la skill debug (costo: una riga per chat) + 2 righe (pr, nuova-funzione); niente aiutanti. Scritto come punto 6 in `docs/per-il-kit/LEGGIMI.md`, la chat del kit lo legge alle 01:37.
+- Mario: «solo se migliorano senza consumare troppi token» → scelta di conseguenza: al kit la skill debug (costo: una riga per chat) + 2 righe (pr, nuova-funzione); niente aiutanti. Scritto come punto 6 in `docs/per-il-kit/LEGGIMI.md`, la chat del kit lo legge alla sua sveglia di stanotte (programmata alle 01:37).
 - Punto esatto: fatto e salvato. Prossimo passo: al risveglio guardare se il kit l'ha applicato (risposta nella casella o versione del kit nuova).
