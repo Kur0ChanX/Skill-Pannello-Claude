@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (12/12/2026 14:03 ora italiana)
+# Ultimo messaggio di Mario (12/12/2026 14:07 ora italiana)
 
-1
+pensi che sia ottimizzata al massimo la skill che sceglie da sola e che sia la migloore nel suo genere?
