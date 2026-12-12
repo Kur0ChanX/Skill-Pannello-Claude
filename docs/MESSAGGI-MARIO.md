@@ -73,3 +73,32 @@ vedo che stai già lavorando a cavoli tuoi il messaggio non arriva già più....
 
 ## 2026-12-12 14:03 · 01Rwcxc48Y5h
 1
+
+## 2026-12-12 14:03 · 01Rwcxc48Y5h
+Da Mod Claude (repo Kur0ChanX/Skill-Pannello-Claude, pubblico, ramo claude/laughing-dirac-w3iiea).
+1) Applica ora docs/per-il-kit/LEGGIMI.md punti 3, 4 e 5 e la patch docs/per-il-kit/2026-12-12-errori-ripetuti.patch.
+2) Crea un'attività pianificata ogni notte che legge https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude/claude/laughing-dirac-w3iiea/docs/per-il-kit/LEGGIMI.md (pubblico, senza chiave): se ci sono punti nuovi li applica al kit dopo le prove e scrive nel registro del kit quali ha preso; se non c'è niente di nuovo si chiude subito.
+
+## 2026-12-12 14:04 · 01Rwcxc48Y5h
+risposta 1
+
+## 2026-12-12 14:07 · 01Rwcxc48Y5h
+hai altro da finire?
+
+## 2026-12-12 14:07 · 01Rwcxc48Y5h
+pensi che sia ottimizzata al massimo la skill che sceglie da sola e che sia la migloore nel suo genere?
+
+## 2026-12-12 14:11 · 01Rwcxc48Y5h
+Fai quello che vuoi riparmia token mantenendo la luccidità e pensiero ottimale
+
+## 2026-12-12 14:12 · 01Rwcxc48Y5h
+se è meglio prendi tutto automode e miglioralo no?
+
+## 2026-12-12 14:15 · 01Rwcxc48Y5h
+1 poi controlla su reddit in modo accurato cosa usano
+
+## 2026-12-12 14:21 · 01Rwcxc48Y5h
+la riga Sforzo si vede sul telefono fai una ricerca accurata per idee migliorie di esperti del settore e utenti ecc ecc forun siti ecc
+
+## 2026-12-12 14:39 · 01Rwcxc48Y5h
+ok cosa ci manca?
