@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-12 08:36 · 01Rwcxc3w2Hs
-Mod Claude 🧩
-
 ## 2026-12-12 08:48 · 01Rwcxc3w2Hs
 grazie
 
@@ -117,3 +114,17 @@ Alla fine il mio GitHub va bene per tutti i progetti, non ho dei limiti di memor
 
 ## 2026-12-12 23:44 · 01Rwcxc48Y5h
 hanno tutte e 2 gli account lo stesso git hub
+
+## 2026-12-12 23:47 · 01Rwcxc48Y5h
+non  ha token l'altro account
+
+
+un amico peogrammatore mi ha detto di guardare le sue skill che se mi servono di usarle  eccole
+
+https://github.com/Memnoc/northstar
+
+## 2026-12-12 23:48 · 01Rwcxc48Y5h
+fammi sapere cosa ne pensi
+
+## 2026-12-12 23:51 · 01Rwcxc48Y5h
+insegnante non mi serve dimmi se le altre 2 nello specifico sono scritte meglio anche se doppioni magari le sue funzionano meglio poi guarda cosa mi rispondi alla fine

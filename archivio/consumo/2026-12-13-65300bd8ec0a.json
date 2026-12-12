@@ -1,0 +1,47 @@
+{
+"account": "cba507",
+"sessione": "65300bd8ec0a",
+"giorno": "2026-12-13",
+"turni": 1,
+"peso": 1256580,
+"uscita": 62736,
+"contesto_max": 188552,
+"anomalie": [
+"62k token scritti in un turno"
+],
+"remota": "01Rwcxc48Y5h",
+"aiutanti": 0,
+"strumenti": 53,
+"motori": {
+"opus": 1256580
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+99,
+7071125,
+188551,
+0,
+62736
+]
+},
+"costo": 4.1777,
+"costo_fredde": 0.6517,
+"memoria_scaduta": 1,
+"ricreati": 81468,
+"fredde": [
+[
+81,
+3,
+0
+]
+],
+"blocchi": {
+"Stop 8 · Il turno finisce con una": 1
+},
+"esempi_blocchi": {
+"Stop 8 · Il turno finisce con una": [
+"00:02 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 🧩 Principale r5 ❓1 · Sforzo tre righe»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per o"
+]
+}
+}
