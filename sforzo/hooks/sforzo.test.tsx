@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { decidi, proteggi, scegli, tocca_consegne, zonaDalKit } from './register'
+import { decidi, proteggi, rigaSotto, scegli, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
   plugin: 'sforzo',
@@ -57,6 +57,16 @@ describe('le regole', () => {
   })
 })
 
+describe('la riga sotto la risposta', () => {
+  const base = { da: 'xhigh' as const, a: 'xhigh' as const, motivo: '', protetta: '', poi: '', fisso: false }
+  test('nomi come nel selettore dell’app', () => {
+    expect(rigaSotto({ ...base, a: 'low', motivo: 'solo un saluto o un grazie' })).toBe('🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie')
+    expect(rigaSotto({ ...base, protetta: 'chat vicina al riassunto' })).toBe('🧠 Sforzo: resta Extra · chat vicina al riassunto')
+    expect(rigaSotto({ ...base, a: 'high', fisso: true })).toBe('🧠 Sforzo: Alto invece di Extra (fisso da te)')
+    expect(rigaSotto({ ...base, motivo: 'nessun segnale: livello della chat' })).toBe('')
+  })
+})
+
 describe('col kit', () => {
   test('zona dei preavvisi letta dal riassunto.json del kit', () => {
     expect(zonaDalKit(RIASSUNTO_KIT)).toBe(270000)
@@ -88,7 +98,7 @@ describe('nella chat', () => {
     on('fs.read', () => ({ value: RIASSUNTO_KIT }))
     on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
     on('prompt.submit', (_: unknown, e: any) => ({ text: e.text }))
-    on('turn.complete', () => ({ text: '' }))
+    on('turn.complete', (_: unknown, e: any) => ({ text: e.answer }))
     on('tool.call', () => ({ result: {} }))
     on('session.compact', (_: unknown, e: any) => ({ messages: e.messages }))
     on('turn.step', async function* (_: unknown, e: any) {
@@ -106,7 +116,7 @@ describe('nella chat', () => {
     }
   }
   const scrivo = ($: any, text: string, kind = 'bridge') => $.prompt.submit({ text, wait: false, origin: { kind } })
-  const fine = ($: any) => $.turn.complete({ turnId: 't', reason: 'answer' } as any)
+  const fine = ($: any) => $.turn.complete({ turnId: 't', reason: 'answer', answer: 'ok' } as any)
 
   test('«grazie» va su basso; sotto-agenti e avvisi automatici restano com’erano', async ($, on) => {
     const visti: unknown[] = []
@@ -114,9 +124,10 @@ describe('nella chat', () => {
     await scrivo($, 'grazie')
     await passo($, 'xhigh')
     await passo($, 'xhigh', 'agente-1')
-    await fine($)
+    expect((await fine($)).text).toBe('🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie')
     await scrivo($, 'grazie', 'task-notification')
     await passo($, 'xhigh')
+    expect((await fine($)).text).toBe('ok') // avviso automatico: nessuna riga, resta la risposta
     expect(visti).toEqual(['low', 'xhigh', 'xhigh'])
   })
 
@@ -128,6 +139,7 @@ describe('nella chat', () => {
     await $.classic.Stop({ stop_hook_active: false } as any)
     await passo($, 'xhigh')
     expect(visti).toEqual(['low', 'xhigh'])
+    expect((await fine($)).text).toContain('poi Extra: correzione chiesta da un controllo')
   })
 
   test('consegne iniziate nel turno: da lì livello della chat', async ($, on) => {
@@ -161,19 +173,20 @@ describe('nella chat', () => {
     await scrivo($, 'grazie')
     await passo($, 'xhigh')
     expect(visti).toEqual(['low', 'xhigh'])
+    expect((await fine($)).text).toBe('🧠 Sforzo: resta Extra · chat vicina al riassunto')
   })
 
   test('/sforzo alto fissa il livello, e la riga lo mostra sul telefono', async ($, on) => {
     const visti: unknown[] = []
     await avvio($, on, visti)
     const r = await $.command.run({ command: 'sforzo', args: 'alto' } as any)
-    expect(JSON.stringify(r)).toContain('fisso su «alto»')
+    expect(JSON.stringify(r)).toContain('fisso su «Alto»')
     await scrivo($, 'grazie')
     await passo($, 'xhigh')
     expect(visti).toEqual(['high'])
 
     const ui = await $.ui.mount({ ...BAND, surface: 'mobile' } as any)
-    expect((await ui.find({ type: 'Text', text: /Ragionamento fisso: alto/ }))?.text).toContain('alto')
+    expect((await ui.find({ type: 'Text', text: /Ragionamento fisso: Alto/ }))?.text).toContain('Alto')
     await ui.unmount()
   })
 })

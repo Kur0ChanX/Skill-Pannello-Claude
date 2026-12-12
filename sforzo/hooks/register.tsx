@@ -3,7 +3,7 @@
 // - messaggi semplici (grazie, ciao, «rapido») → ragiona meno: risposta più veloce, meno consumo;
 // - lavori difficili (bug, piano, «spiegami», «pensaci bene», testi lunghi) → ragiona di più;
 // - nessun segnale chiaro → resta il livello della chat (nessun rischio di peggiorare le risposte).
-// Mai «massimo» da sola: costa molto, solo se Mario lo fissa a mano. I sotto-agenti non si toccano.
+// Nomi come nel selettore «Impegno» dell'app (Mario 12/12, foto): Basso, Medio, Alto, Extra, Max. Mai «Max» da sola: costa molto, solo se Mario lo fissa a mano. I sotto-agenti non si toccano.
 // Col kit Ynoy (v0.2.0, Mario 12/12 «vedere abbinato al kit come si comporta»): gli hook del kit vedono sempre il livello
 // della chat (provato: «effort» degli hook e CLAUDE_EFFORT restano quelli della chat). Il riassunto della Compattazione
 // Ynoy non passa di qui (provato con un /compact vero: nessuna richiesta nella mod), quindi è sempre al livello pieno.
@@ -17,11 +17,11 @@ import type { Livello, Modo, Scelta, Usato } from '../types'
 
 const ORDINE: Livello[] = ['low', 'medium', 'high', 'xhigh', 'max']
 const NOMI: Record<Livello, string> = {
-  low: 'basso',
-  medium: 'medio',
-  high: 'alto',
-  xhigh: 'molto alto',
-  max: 'massimo',
+  low: 'Basso',
+  medium: 'Medio',
+  high: 'Alto',
+  xhigh: 'Extra',
+  max: 'Max',
 }
 const NESSUNA: Scelta = { livello: null, verso: null, motivo: '' }
 
@@ -118,8 +118,8 @@ export const scegli = (testo: string, conFoto = false): Scelta => {
 /** Le difese per il kit: una scelta che abbassa diventa «livello della chat» quando abbassare è rischioso. */
 export const proteggi = (s: Scelta, p: { contesto: number; zona: number; dopoRiassunto: boolean }): Scelta => {
   if (s.verso !== 'giu') return s
-  if (p.dopoRiassunto) return { livello: null, verso: null, motivo: 'chat appena riassunta: riparte al livello della chat' }
-  if (p.contesto >= p.zona) return { livello: null, verso: null, motivo: 'chat vicina al riassunto del kit: livello della chat' }
+  if (p.dopoRiassunto) return { livello: null, verso: null, motivo: 'chat appena riassunta' }
+  if (p.contesto >= p.zona) return { livello: null, verso: null, motivo: 'chat vicina al riassunto' }
 
   return s
 }
@@ -142,6 +142,20 @@ export const zonaDalKit = (testo: string | null): number => {
   } catch {
     return ZONA_BASE
   }
+}
+
+/** La riga sotto la risposta (Mario 12/12: dal telefono la riga sopra la casella non si vede). '' = nessuna riga:
+ *  compare solo quando la mod ha cambiato il livello o ha impedito di abbassarlo. Claude non la legge: zero token. */
+export const rigaSotto = (p: { da: Livello; a: Livello; motivo: string; protetta: string; poi: string; fisso: boolean }): string => {
+  if (p.a !== p.da) {
+    const perche = p.fisso ? ' (fisso da te)' : p.motivo ? ` · ${p.motivo}` : ''
+    const dopo = p.poi ? ` · poi ${NOMI[p.da]}: ${p.poi}` : ''
+
+    return `🧠 Sforzo: ${NOMI[p.a]} invece di ${NOMI[p.da]}${perche}${dopo}`
+  }
+  if (p.protetta) return `🧠 Sforzo: resta ${NOMI[p.da]} · ${p.protetta}`
+
+  return ''
 }
 
 /** Il livello da mandare, dato quello della chat (`attuale`). undefined = non cambiare niente. */
@@ -171,7 +185,7 @@ const DA_PAROLA: Record<string, Modo> = {
   basso: 'low', low: 'low',
   medio: 'medium', medium: 'medium',
   alto: 'high', high: 'high',
-  'molto alto': 'xhigh', moltoalto: 'xhigh', xhigh: 'xhigh',
+  extra: 'xhigh', 'molto alto': 'xhigh', moltoalto: 'xhigh', xhigh: 'xhigh',
   massimo: 'max', max: 'max',
 }
 
@@ -198,11 +212,23 @@ export const register: Register = on => {
   // La scelta del messaggio in corso; null = il turno non viene da un messaggio di Mario (resta tutto com'è).
   let corrente: Scelta | null = null
   let zona = ZONA_BASE
+  // Per la riga sotto la risposta: il turno viene da un messaggio di Mario, cosa è partito, cosa è stato protetto.
+  let daMario = false
+  let primo: Usato | null = null
+  let motivoTurno = ''
+  let protetta = ''
+  let poi = ''
+  // Torna al livello della chat per il resto del turno (consegne, controlli del kit, riassunto).
+  const rialza = (perche: string) => {
+    if (corrente?.verso !== 'giu') return
+    corrente = null
+    poi = perche
+  }
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'sforzo',
-      description: 'Quanto far ragionare Claude: /sforzo auto | basso | medio | alto | molto alto | massimo',
+      description: 'Quanto far ragionare Claude: /sforzo auto | basso | medio | alto | extra | max',
     })
     try {
       zona = zonaDalKit(await $.fs.read('.claude/riassunto.json'))
@@ -222,13 +248,19 @@ export const register: Register = on => {
         corrente = null // avvisi di lavori in sottofondo, compiti programmati, altre chat: livello della chat
       } else {
         const dopo = await read($, dopoRiassunto)
-        const s = proteggi(scegli(e.text, (e.attachments?.length ?? 0) > 0), {
+        const grezza = scegli(e.text, (e.attachments?.length ?? 0) > 0)
+        const s = proteggi(grezza, {
           contesto: await read($, contesto),
           zona,
           dopoRiassunto: dopo,
         })
         if (dopo) await update($, dopoRiassunto, () => false) // protegge un messaggio solo
         corrente = s
+        daMario = true
+        primo = null
+        motivoTurno = s.motivo
+        protetta = grezza.verso === 'giu' && s.livello === null ? s.motivo : ''
+        poi = ''
         await update($, scelta, () => s)
       }
     } catch {
@@ -245,8 +277,9 @@ export const register: Register = on => {
     let nuovo: Livello | undefined
     try {
       // La chat è entrata nella zona del riassunto durante il turno: da qui in poi niente abbassamenti.
-      if (corrente?.verso === 'giu' && (await read($, contesto)) >= zona) corrente = null
+      if (corrente?.verso === 'giu' && (await read($, contesto)) >= zona) rialza('chat vicina al riassunto')
       nuovo = decidi(await read($, modo), corrente, attuale)
+      if (daMario && !primo) primo = { da: attuale, a: nuovo ?? attuale }
       if (e.index === 0 || nuovo) await update($, usato, () => ({ da: attuale, a: nuovo ?? attuale }))
     } catch {
       nuovo = undefined // in caso di guasto la richiesta parte com'era
@@ -265,7 +298,7 @@ export const register: Register = on => {
 
   // Consegne in corso (skill, script, sessione nuova): il resto del turno al livello della chat.
   on('tool.call', ($, e, next) => {
-    if (corrente?.verso === 'giu' && tocca_consegne(e.tool, e as unknown as Record<string, unknown>)) corrente = null
+    if (tocca_consegne(e.tool, e as unknown as Record<string, unknown>)) rialza('consegne')
 
     return next(e)
   }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai il kit né la chat
@@ -274,7 +307,7 @@ export const register: Register = on => {
   // la correzione si fa al livello della chat, non a quello abbassato.
   on('classic.Stop', async ($, e, next) => {
     const r = await next(e)
-    if (r.block && corrente?.verso === 'giu') corrente = null
+    if (r.block) rialza('correzione chiesta da un controllo')
 
     return r
   }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai il kit né la chat
@@ -283,7 +316,7 @@ export const register: Register = on => {
   on('session.compact', async ($, e, next) => {
     const r = await next(e)
     if (e.agentId === undefined && !('skip' in r && r.skip)) {
-      if (corrente?.verso === 'giu') corrente = null
+      rialza('riassunto della chat')
       await update($, dopoRiassunto, () => true)
       await update($, contesto, () => 0)
     }
@@ -292,16 +325,29 @@ export const register: Register = on => {
   }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai il kit né la chat
 
   on('turn.complete', async ($, e, next) => {
-    if (e.agentId === undefined) corrente = null
+    const r = await next(e)
+    if (e.agentId !== undefined) return r
+    let riga = ''
+    try {
+      const p = primo
+      if (daMario && p && eLivello(p.da) && eLivello(p.a)) {
+        riga = rigaSotto({ da: p.da, a: p.a, motivo: motivoTurno, protetta, poi, fisso: (await read($, modo)) !== 'auto' })
+      }
+    } catch {
+      riga = '' // la riga è solo un avviso: mai un guasto per lei
+    }
+    corrente = null
+    daMario = false
+    primo = null
 
-    return next(e)
-  })
+    return riga ? { ...r, text: riga } : r
+  }).catch(($, e, next) => next(e))
 
   on('command.run', { command: 'sforzo' }, async ($, e) => {
     const parola = pulisci(e.args)
     if (parola === '') return { text: await riassunto($) }
     const m = DA_PAROLA[parola] ?? DA_PAROLA[parola.replace(/\s+/g, '')]
-    if (!m) return { text: `Non conosco «${e.args.trim()}». Scrivi: /sforzo auto, basso, medio, alto, molto alto o massimo.` }
+    if (!m) return { text: `Non conosco «${e.args.trim()}». Scrivi: /sforzo auto, basso, medio, alto, extra o max.` }
     await update($, modo, () => m)
 
     return { text: `🧠 Ragionamento ${nomeModo(m)}.` }
@@ -329,7 +375,7 @@ export const register: Register = on => {
       { id: 'low', etichetta: 'Basso', m: 'low' },
       { id: 'medium', etichetta: 'Medio', m: 'medium' },
       { id: 'high', etichetta: 'Alto', m: 'high' },
-      { id: 'xhigh', etichetta: 'Molto alto', m: 'xhigh' },
+      { id: 'xhigh', etichetta: 'Extra', m: 'xhigh' },
     ]
 
     return (
