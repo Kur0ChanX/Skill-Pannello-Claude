@@ -31,4 +31,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 
 ## Errori di questo progetto
 - **E1** (12/12, C1) Promessa «riga della mod sopra la casella» senza guardare dove la vede Mario: dal telefono non c'è (foto in `archivio/C1/`). Difesa: ogni «👁 Lo vedi» di una mod dice PC o telefono; per il telefono solo cose provate con una foto.
-- **E2** (12/12, C1) Prova della riga di Sforzo non valida, due volte: il «grazie» di Mario è arrivato mentre lavoravo (il registro lo segna come messaggio in coda, la mod non lo vede come messaggio nuovo), e gli ho consigliato «pensaci bene», che con la chat già su Extra non cambia niente. Causa: passi di prova scritti senza confrontarli col codice della mod. Difesa: ogni prova di una mod dice «manda quando ho finito (niente cerchio che gira)» e il risultato atteso lo calcolo prima dalle regole della mod (`scegli`/`decidi`).
+- **E2** (12/12, C1) Prova di una mod non valida: messaggio arrivato mentre lavoravo, esito atteso non calcolato. Difesa: ogni prova dice «manda quando ho finito (niente cerchio che gira)» e l'esito atteso lo calcolo prima dalle regole della mod. Storia in `docs/ERRORI-STORIA.md`.
