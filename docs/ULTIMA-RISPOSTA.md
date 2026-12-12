@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (12/12/2026 08:41 ora italiana)
+# Ultima risposta di Claude (12/12/2026 09:08 ora italiana)
 
-Ho aggiunto in «Da fare» (C1) la promessa del «basso»: dove lo vedrai e con quale prova. È salvata su GitHub.
+Le schede B1 e B2 restano da scrivere: qui manca lo strumento della pagina «Da fare».
