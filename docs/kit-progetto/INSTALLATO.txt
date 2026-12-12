@@ -1,3 +1,4 @@
+ca4f4b3f019bfa61  ea1324d7aa4a3dd0  .claude/conta-minuti.py
 f56f8dfb143f875b  f56f8dfb143f875b  .claude/hooks/artifact-salva.py
 3b982ed60642603c  3b982ed60642603c  .claude/hooks/avvio-check.py
 b79a55bcac58e6ad  b79a55bcac58e6ad  .claude/hooks/cancello-fatto.py
@@ -15,6 +16,7 @@ d5318a76b98fdfd7  d5318a76b98fdfd7  .claude/hooks/file-nuovi.py
 f6e001ba07fa3b14  f6e001ba07fa3b14  .claude/hooks/foto-chieste.py
 c7ea0d01aef9d00f  c7ea0d01aef9d00f  .claude/hooks/giri-fermi.py
 a35ea86b1d0bbecc  a35ea86b1d0bbecc  .claude/hooks/guardia.py
+0dd0286d252a7032  0a0be39d7cce6396  .claude/hooks/handoff-check.py
 75d1e79df6db80c7  75d1e79df6db80c7  .claude/hooks/kit-check.py
 aa13276f39ae4d0e  aa13276f39ae4d0e  .claude/hooks/kit-push.py
 d85b4618f82ce296  d85b4618f82ce296  .claude/hooks/lingua-check.py
@@ -37,6 +39,7 @@ d968fadcd6e8a457  d968fadcd6e8a457  .claude/hooks/uscite-corte.py
 18b0257a4e2dd66c  18b0257a4e2dd66c  .claude/settings.json
 43db162d45cf5244  43db162d45cf5244  .claude/skills/cambio-account/SKILL.md
 9a70849b95e4ba38  9a70849b95e4ba38  .claude/skills/chat-parallela/SKILL.md
+e14c5ec407ec73ad  45b4a43331999ae8  .claude/skills/consegne/SKILL.md
 64495ec93cd56abf  64495ec93cd56abf  .claude/skills/domande/SKILL.md
 04df8186a701db25  04df8186a701db25  .claude/skills/fable-opus/SKILL.md
 3e74a04ee7627d80  3e74a04ee7627d80  .claude/skills/foto/SKILL.md
@@ -46,6 +49,8 @@ f542be0f9ddab4fa  f542be0f9ddab4fa  .claude/skills/nuova-regola/SKILL.md
 57ca346698d5e9c6  57ca346698d5e9c6  .claude/skills/pr/SKILL.md
 04ac8a0082e822e4  04ac8a0082e822e4  .claude/skills/ricerca-aggiornata/SKILL.md
 03f0a4b21c70729f  03f0a4b21c70729f  .claude/skills/unione-pr/SKILL.md
+b97f395028b55a79  b97f395028b55a79  .github/workflows/pulisci-scorte.yml
+fce4dbd6f3476e6b  fce4dbd6f3476e6b  .mcp.json
 215cd90efca00dd7  215cd90efca00dd7  docs/PREFERENZE-CLAUDE.md
 f588c967653c893f  f588c967653c893f  docs/kit-progetto/CAMBIO-ACCOUNT.md
 4b3fb78938e2633b  4b3fb78938e2633b  docs/kit-progetto/PREFERENZE-CHAT.txt
@@ -65,6 +70,7 @@ cc93118f7f5b9a21  cc93118f7f5b9a21  tools/numero-scheda.py
 52a08265e3b666f4  52a08265e3b666f4  tools/pulisci-scorte.py
 db3c40c6b9a2659e  db3c40c6b9a2659e  tools/pulizia-kit.py
 83f15db60fc29a33  83f15db60fc29a33  tools/scarica-kit.py
+5ebc5faea5325115  6e634f5d954c91bf  tools/scegli-giro.py
 dfa9eb92b01ff889  dfa9eb92b01ff889  tools/taglia-foto.py
 7d885625e637dfb2  7d885625e637dfb2  tools/test-allineamenti.py
 c554855ad10f6304  c554855ad10f6304  tools/test-archivio-messaggi.py
@@ -87,6 +93,7 @@ cc83bca16a2242e4  cc83bca16a2242e4  tools/test-file-snelli.py
 cd7d988eb393c775  cd7d988eb393c775  tools/test-foto-check.py
 c3c160aceed359ed  c3c160aceed359ed  tools/test-foto-chieste.py
 5dc6114cd1bce7cb  5dc6114cd1bce7cb  tools/test-giri-fermi.py
+a11e38bacb071122  b9e4942badd15b6d  tools/test-guardia.py
 46a6f2dd37e89631  46a6f2dd37e89631  tools/test-handoff-check.py
 81a36b68bdbd48a1  81a36b68bdbd48a1  tools/test-hook-vivi.py
 146961fee1cfa38a  146961fee1cfa38a  tools/test-kit-check.py
