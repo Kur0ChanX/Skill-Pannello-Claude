@@ -2,30 +2,30 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-13",
-"turni": 2,
-"peso": 1325886,
-"uscita": 64466,
-"contesto_max": 193646,
+"turni": 3,
+"peso": 1543414,
+"uscita": 75835,
+"contesto_max": 209433,
 "anomalie": [
 "62k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 0,
-"strumenti": 57,
+"strumenti": 66,
 "motori": {
-"opus": 1325886
+"opus": 1543414
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-105,
-7646755,
-191021,
+118,
+9049170,
+207364,
 0,
-64466
+75835
 ]
 },
-"costo": 4.3472,
+"costo": 4.9859,
 "costo_fredde": 0.6517,
 "memoria_scaduta": 1,
 "ricreati": 81468,
