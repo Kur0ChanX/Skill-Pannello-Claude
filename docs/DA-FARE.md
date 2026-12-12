@@ -7,7 +7,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 12/12 · 🛑 · 🟡 Principale r4 · ❓ 📌 Di cosa parliamo: progetto privato ma aperto a tutti i tuoi account (C4) · serve il nome utente GitHub dell'altro account, da invitare come collaboratore.
+- 12/12 · 🛑 · 🟡 Principale r4 · ❓ 📌 Di cosa parliamo: progetto privato ma aperto a tutti i tuoi account (C4) · 1 · mi scrivi il nome utente GitHub dell'altro account · 2 · mi mandi la foto del menu con il nome.
 
 ## 1. Claude da solo
 
