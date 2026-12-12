@@ -1,21 +1,28 @@
-# Ultima risposta di Claude (12/12/2026 14:41 ora italiana)
+# Ultima risposta di Claude (12/12/2026 17:28 ora italiana)
 
-Ho capito: temi che «pubblicare» voglia dire dare Sforzo ad altre persone.
+Ho capito: vuoi un posto privato, chiuso agli estranei, che puoi aprire da tutti i tuoi account.
 🧠 Opus · Medio
 
-**«Negozio delle mod» è solo il nome dello scaffale delle tue mod.** È la parte principale del progetto Mod Claude, il **ramo `main`** (la versione «ufficiale» del progetto; noi lavoriamo su una copia a parte). Pubblicare vuol dire spostare Sforzo lì, così la caricano **tutte le tue chat**, anche nuove e di altri progetti. Oggi Sforzo vive solo nel computer di questa chat. Nessuno la riceve da solo.
+💡 PARERE
+Su GitHub questo si fa in modo semplice, e non serve nessuna chiave da salvare:
+- il progetto diventa **privato**;
+- il tuo **altro account GitHub** viene invitato come **collaboratore** (un account che ha il permesso di entrare in un progetto privato).
 
-⚠️ ATTENZIONE: però una cosa non è come pensi. Oggi ho controllato: **il progetto Mod Claude su GitHub …
+Il permesso è il tuo account stesso. Da qualsiasi tuo account apri il progetto, gli estranei no. Anche la chat del kit lo legge con il suo collegamento a GitHub. Questa soluzione è migliore delle due che ti avevo …
 
 ## Domande a Mario
 
 ❓ DOMANDE
-🛑 📌 Di cosa parliamo: chi può leggere il progetto Mod Claude su GitHub.
-1 · **Resta pubblico.** Non si rompe niente, ma i tuoi messaggi e le foto restano leggibili da chi ha l'indirizzo.
-2 · **Diventa privato.** Prima però sistemo due cose che oggi lo leggono senza chiave: il pannello Sessioni, che si aggiorna da lì, e la sveglia notturna della chat del kit. Serve una chiave di **sola lettura**: è proprio il caso giusto per usarla. Poi ti guido passo passo per renderlo privato.
+🛑 📌 Di cosa parliamo: il nome dell'altro tuo account GitHub, quello che usa la chat del kit, da invitare come collaboratore.
+A cosa serve: senza il nome non posso preparare l'invito.
+Dove lo trovi: entra in https://github.com con l'altro account e tocca la tua foto in alto a destra. Il nome è la prima riga del menu.
 
-Consiglio: 2. È il tuo spazio privato, quindi va chiuso. Rispondi col numero.
+Scrivimi quel nome, oppure una foto del menu.
 
 ⚠️ Aspettano te: 1
 
-_🧠 …
+_🧠 Sforzo: Opus · Extra · nessun cambio_
+
+_🧠 Sforzo: Opus · Medio · nessun cambio_
+
+_🧠 Sforzo: Opus · Medio · nessun cambio_
