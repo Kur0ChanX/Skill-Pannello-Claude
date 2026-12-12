@@ -45,9 +45,9 @@
 "Stop 11 · 📸 Foto o video di": 1,
 "Stop 7 · Domanda a Mario poco chiara": 2,
 "Stop 8 · Il turno finisce con una": 1,
-"Stop 11 · 📮 1 righe di oggi": 3,
+"Stop 11 · 📮 1 righe di oggi": 4,
 "Stop 8 · Segno delle domande nel titolo": 2,
-"Stop 15 · Ti fermi ad aspettare Mario": 1,
+"Stop 15 · Ti fermi ad aspettare Mario": 2,
 "Stop 11 · 📮 2 righe di oggi": 10
 },
 "esempi_blocchi": {
@@ -69,16 +69,17 @@
 "08:50 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi ad aspettare Ma"
 ],
 "Stop 11 · 📮 1 righe di oggi": [
-"08:54 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · 📌 Di cosa parliamo: la mod Sforzo ora scri») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
 "08:57 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · (scheda B1 da scrivere: in questa chat man») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
-"09:16 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r2 · (scheda B3 da scrivere: in questa chat man») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+"09:16 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r2 · (scheda B3 da scrivere: in questa chat man») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"09:33 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r2 · (scheda B1 da scrivere: in questa chat man») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ],
 "Stop 8 · Segno delle domande nel titolo": [
 "08:54 · Segno delle domande nel titolo «🟡 🧩 Principale r1 ❓1 · foto riga Sforzo» (era «🟡 🧩 Principale r1 · foto riga Sforzo»; C454, « ❓N»): rinomina SOLO col titolo «🟡 🧩 Principale r1 ❓1 · foto riga Sforzo» (",
 "08:57 · Segno delle domande nel titolo «🟡 🧩 Principale r2 · foto riga Sforzo» (era «🟡 🧩 Principale r2 ❓1 · foto riga Sforzo»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in"
 ],
 "Stop 15 · Ti fermi ad aspettare Mario": [
-"08:55 · Ti fermi ad aspettare Mario con il contesto a 328k (oltre 180k, C455): fai PRIMA le consegne (skill consegne, tutte le fasi; nella sessione nuova la riga in «Aspetta Mario» e le sue domande). NON risc"
+"08:55 · Ti fermi ad aspettare Mario con il contesto a 328k (oltre 180k, C455): fai PRIMA le consegne (skill consegne, tutte le fasi; nella sessione nuova la riga in «Aspetta Mario» e le sue domande). NON risc",
+"09:35 · Ti fermi ad aspettare Mario con il contesto a 331k (oltre 180k, C455): fai PRIMA le consegne (skill consegne, tutte le fasi; nella sessione nuova la riga in «Aspetta Mario» e le sue domande). NON risc"
 ],
 "Stop 11 · 📮 2 righe di oggi": [
 "09:12 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r1 · (scheda B1 da scrivere: in questa chat man») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
