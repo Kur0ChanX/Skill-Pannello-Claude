@@ -2,9 +2,9 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-12",
-"turni": 11,
-"peso": 3321991,
-"uscita": 128943,
+"turni": 12,
+"peso": 3428598,
+"uscita": 137378,
 "contesto_max": 298945,
 "anomalie": [
 "28k token scritti in un turno",
@@ -12,26 +12,26 @@
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 0,
-"strumenti": 123,
+"strumenti": 130,
 "motori": {
-"opus": 3321991
+"opus": 3428598
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-212,
-20062854,
-536624,
+219,
+20563240,
+548133,
 0,
-128943
+137378
 ]
 },
-"costo": 10.8853,
+"costo": 11.2462,
 "blocchi": {
 "Stop 16 · There are uncommitted changes in": 1,
 "Stop 8 · Il turno finisce con una": 2,
 "Stop 7 · Posto da aprire senza collegamento": 1,
-"Stop 8 · Segno delle domande nel titolo": 1
+"Stop 8 · Segno delle domande nel titolo": 2
 },
 "esempi_blocchi": {
 "Stop 16 · There are uncommitted changes in": [
@@ -45,7 +45,8 @@
 "10:49 · Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti i progetti»): «1. Entra con l'altro account e apri la chat che cura il kit (progetto ». Su quel"
 ],
 "Stop 8 · Segno delle domande nel titolo": [
-"10:49 · Segno delle domande nel titolo «🟡 🧩 Principale r3 ❓1 · passo nel kit» (era «🟡 🧩 Principale r3 · passo nel kit»; C454, « ❓N»): rinomina SOLO col titolo «🟡 🧩 Principale r3 ❓1 · passo nel kit» (set_sessi"
+"10:49 · Segno delle domande nel titolo «🟡 🧩 Principale r3 ❓1 · passo nel kit» (era «🟡 🧩 Principale r3 · passo nel kit»; C454, « ❓N»): rinomina SOLO col titolo «🟡 🧩 Principale r3 ❓1 · passo nel kit» (set_sessi",
+"13:49 · Segno delle domande nel titolo «🟡 🧩 Principale r4 ❓1 · messaggio al kit» (era «🟡 🧩 Principale r4 · messaggio al kit»; C454, « ❓N»): rinomina SOLO col titolo «🟡 🧩 Principale r4 ❓1 · messaggio al kit» ("
 ]
 },
 "costo_fredde": 2.3456,
