@@ -27,3 +27,14 @@
 - Proposta da fare a Mario: Haiku solo per saluti/«ok» E chat sotto ~80k; mai Sonnet per un messaggio solo; dopo un blocco del kit torna Opus. Il risparmio è piccolo (frazioni di centesimo); il guadagno vero è la velocità.
 - Errore da sistemare (E4 bis): la riga falsa «Basso invece di Extra · nessun segnale» del messaggio delle 09:2x l'ho scritta io; la regola di `prompt.compose` forse non arriva (nel prompt che vedo non c'è). Verificare dopo il riassunto.
 - 12/12 09:40 (Principale r3): mod non c'era nel contenitore nuovo (E5) → ricopiata in `~/.claude/dev-mods/65300bd8-ec0a-5656-80c6-f50dc6138a2e/sforzo/` (v0.4.2) e accesa con `plugin-authoring`. Scheda B1 della domanda: pagina «Da fare» 404 da questo account. E4 bis: al prossimo messaggio di Mario guardo se la sezione `sforzo:riga` è nel prompt.
+
+## C2 · Migliorie (Mario 12/12 09:47 «4 tutte e tre»)
+Piano (v0.5.0, prove prima del codice vivo):
+1. **Haiku per i saluti**: «grazie», «ciao», «ok grazie», «perfetto grazie» → Haiku SOLO se la chat è sotto 80k e solo al primo passo del turno; poi (strumenti, blocco del kit) torna il motore della chat. Sonnet mai. Haiku che sbaglia la richiesta → la stessa richiesta riparte col motore della chat. Riga: «🧠 Sforzo: Haiku invece di Opus · …». «ok» da solo NO (spesso vuol dire «procedi»: Haiku farebbe il lavoro); Mario può metterlo come parola sua (abbassa solo il ragionamento).
+2. **Parole tue + impara**: `/sforzo su <parole>` (alzano), `/sforzo giu <parole>` (abbassano solo se sono tutto il messaggio), `/sforzo togli <parole>`, `/sforzo parole` (elenco). Impara: messaggio abbassato e subito dopo «pensaci bene» (o parola «su») → quel testo non si abbassa più; `/sforzo dimentica` azzera. Salvate in `$.store` (valgono in tutte le chat).
+3. **Conto**: `/sforzo conto`: messaggi alleggeriti, risposte con Haiku, risparmio stimato in centesimi (solo Haiku: dal consumo vero, prezzi del listino 09/11/2026). Il ragionamento più basso non si può contare in soldi: lo dice.
+Nota: col kit le chat partono già grosse (questa: 144k dopo l'avvio) → Haiku scatterà poco; il guadagno vero resta la velocità.
+E4 bis: nel prompt di questa chat la regola `sforzo:riga` non si vede → prova con una diagnosi nella copia viva.
+
+## C3 · Chat nuova invece del riassunto (Mario 12/12 09:47 «perché chat nuova?!?!»)
+Causa (dai numeri di `get_session`): r2 aveva il riassunto automatico a **345k** (`autocompact_state.threshold`), r3 a 300k, stessa finestra 395k. La «rete consegne» di `.claude/hooks/handoff-check.py` (riga ~78) parte a 320k pensando che il riassunto (atteso a 300k) non sia partito → r2 ha fatto le consegne a ~335k, prima del riassunto. Perché r2 avesse 345k: ipotesi (dopo il primo riassunto il motore alza la soglia?), da provare. Rimedio proposto: la rete parte solo sopra la soglia vera (350k → consegne entro ~380k, finestra 395k); file del kit in `.claude/` → serve l'ok scritto di Mario, poi avviso alla chat del kit (RVC).
