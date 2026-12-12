@@ -6,7 +6,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- C1: 🛑 come mostrare sul telefono cosa ha scelto la mod (1 · riga sotto la risposta solo quando cambia qualcosa · 2 · niente, si guarda dal PC); poi «1 · Unisci tutto su main · 2 · Aspetto».
+- 12/12 · 🟡 Principale r1 · 🛑 📌 Di cosa parliamo: la mod Sforzo sceglie quanto ragiona Claude, ma dal telefono la sua riga non si vede (foto `archivio/C1/mario-2026-12-12-0848-telefono-senza-riga.jpg`). Scelta: 1 · riga sotto la risposta solo quando cambia qualcosa · 2 · niente, si guarda dal PC (consiglio 1). Poi: 1 · Unisci tutto su main · 2 · Aspetto.
 
 ## 1. Claude da solo
 
