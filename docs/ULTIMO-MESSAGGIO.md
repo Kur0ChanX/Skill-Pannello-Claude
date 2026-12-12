@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (12/12/2026 23:44 ora italiana)
+# Ultimo messaggio di Mario (12/12/2026 23:51 ora italiana)
 
-hanno tutte e 2 gli account lo stesso git hub
+insegnante non mi serve dimmi se le altre 2 nello specifico sono scritte meglio anche se doppioni magari le sue funzionano meglio poi guarda cosa mi rispondi alla fine
