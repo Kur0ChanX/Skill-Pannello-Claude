@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (12/12/2026 08:48 ora italiana)
+# Ultimo messaggio di Mario (12/12/2026 08:52 ora italiana)
 
-grazie
+riga sotto la risposta guarda che i modelli e pensiero sono questi
