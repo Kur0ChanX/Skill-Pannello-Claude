@@ -80,9 +80,11 @@ describe('parole delicate (idea da Reddit, 12/12)', () => {
 
 describe('prova di confronto (12/12)', () => {
   test('il conto dà la cifra solo con abbastanza messaggi', () => {
-    const c = { dal: '12/12/2026', alleggeriti: 5, haiku: 0, cent: 0, misura: { bassi: { n: 5, uscita: 1000 }, pieni: { n: 5, uscita: 3000 } } }
-    expect(testoConto(c)).toContain('circa 2000 token scritti in meno')
-    expect(testoConto({ ...c, misura: { ...c.misura, pieni: { n: 2, uscita: 800 } } })).toContain('ora 5 alleggeriti e 2 pieni')
+    const c = { dal: '12/12/2026', alleggeriti: 5, haiku: 0, cent: 0, misura: { bassi: { n: 5, uscita: 1000, letti: 0 }, pieni: { n: 5, uscita: 3000, letti: 0 } } }
+    expect(testoConto(c)).toContain('circa 4,0 centesimi di dollaro risparmiati')
+    expect(testoConto({ ...c, misura: { ...c.misura, pieni: { n: 2, uscita: 800, letti: 0 } } })).toContain('ora 5 alleggeriti e 2 pieni')
+    // alleggeriti che rileggono di più (rifanno lavoro): lo dice, niente risparmio finto
+    expect(testoConto({ ...c, misura: { ...c.misura, bassi: { n: 5, uscita: 1000, letti: 5_000_000 } } })).toContain('la mod va rivista')
   })
 })
 
@@ -230,6 +232,20 @@ describe('nella chat', () => {
     expect(r.match(/🧠 Sforzo/g)?.length).toBe(1)
     expect(r).not.toContain('Medio')
     await fine($)
+  })
+
+  test('«perfetto grazie» dopo una mia domanda è un via: livello della chat', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    await scrivo($, 'prepara il piano')
+    await passo($, 'xhigh')
+    await $.turn.complete({ turnId: 't', reason: 'answer', answer: 'Piano pronto. Rispondi col numero.' } as any)
+    await scrivo($, 'perfetto grazie')
+    expect(await passo($, 'xhigh')).toContain('resta Extra · rispondi alla mia domanda')
+    expect(visti.at(-1)).toBe('xhigh')
+    await fine($) // risposta senza domanda: il prossimo «grazie» torna un saluto
+    await scrivo($, 'grazie')
+    expect(await passo($, 'xhigh')).toContain('Basso invece di Extra')
   })
 
   test('un controllo del kit che blocca la fine: la correzione va al livello della chat', async ($, on) => {
