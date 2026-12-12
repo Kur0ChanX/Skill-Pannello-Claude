@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { decidi, HAIKU_FINO, motoreDa, proteggi, rigaSotto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
+import { decidi, HAIKU_FINO, motoreDa, proteggi, rigaSotto,
+  testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
   plugin: 'sforzo',
@@ -65,6 +66,14 @@ describe('la riga sotto la risposta', () => {
     expect(rigaSotto({ ...base, a: 'high', fisso: true })).toBe('🧠 Sforzo: Alto invece di Extra (fisso da te)')
     expect(rigaSotto({ ...base, motivo: 'nessun segnale: livello della chat' })).toBe('🧠 Sforzo: Extra · nessun cambio')
     expect(rigaSotto({ ...base, motore: { da: 'claude-opus-5-5', a: 'claude-opus-5-5', poi: false } })).toBe('🧠 Sforzo: Opus · Extra · nessun cambio')
+  })
+})
+
+describe('prova di confronto (12/12)', () => {
+  test('il conto dà la cifra solo con abbastanza messaggi', () => {
+    const c = { dal: '12/12/2026', alleggeriti: 5, haiku: 0, cent: 0, misura: { bassi: { n: 5, uscita: 1000 }, pieni: { n: 5, uscita: 3000 } } }
+    expect(testoConto(c)).toContain('circa 2000 token scritti in meno')
+    expect(testoConto({ ...c, misura: { ...c.misura, pieni: { n: 2, uscita: 800 } } })).toContain('ora 5 alleggeriti e 2 pieni')
   })
 })
 
