@@ -31,4 +31,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 
 ## Errori di questo progetto
 - **E1** (12/12, C1) Promessa «riga della mod sopra la casella» senza guardare dove la vede Mario: dal telefono non c'è (foto in `archivio/C1/`). Difesa: ogni «👁 Lo vedi» di una mod dice PC o telefono; per il telefono solo cose provate con una foto.
-- **E2** (12/12, C1) Prova di una mod non valida: messaggio arrivato mentre lavoravo, esito atteso non calcolato. Difesa: ogni prova dice «manda quando ho finito (niente cerchio che gira)» e l'esito atteso lo calcolo prima dalle regole della mod. Storia in `docs/ERRORI-STORIA.md`.
+- **E2** (12/12, C1) Prova di una mod non valida: messaggio arrivato mentre lavoravo, esito atteso non calcolato. Difesa: ogni prova dice «manda quando ho finito (sotto il mio ultimo messaggio le icone copia, play, ricarica; il cerchio in alto a destra non conta)» e l'esito atteso lo calcolo prima dalle regole della mod. Storia in `docs/ERRORI-STORIA.md`.
