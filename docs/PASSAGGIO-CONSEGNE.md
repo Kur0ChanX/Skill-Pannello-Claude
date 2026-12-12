@@ -33,7 +33,7 @@ Controllo Da fare: 0 voci aggiunte (tutte le richieste hanno esito in C1 o nella
 ## Motore e impegno
 
 ## Numeri liberi
-Prossimo E libero: E5.
+Prossimo E libero: E9.
 
 ## Motore e forza di pensiero
 Motore: **claude-opus-5-5** (Opus 5.5) · impegno **Extra** (`xhigh`, dal registro della sessione): la sessione nuova nasce con questi (C474, `create_session` con `model` ed `effort`), mai chiesti a Mario (E277).
