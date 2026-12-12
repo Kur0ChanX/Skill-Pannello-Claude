@@ -280,6 +280,13 @@ try:
     codice, errore, _ = hook(prog, reg, oggi="18/11")
     controlla(codice == 2 and "📮" in errore and "📸" in errore and len(errore.splitlines()) == 2,
               "pagina e foto insieme → una fermata, due righe")
+    # E7 di Mod Claude: pagina su un altro account → il 📮 tace, le foto restano controllate.
+    scrivi(prog, ".claude/progetto.json", '{"pagina_da_fare": "altro account"}\n')
+    codice, errore, _ = hook(prog, reg, oggi="18/11")
+    controlla(codice == 2 and "📮" not in errore and "📸" in errore,
+              f"pagina di un altro account → niente 📮, foto sì ({errore[:80]})")
+    scrivi(prog, ".claude/progetto.json", '{"pagina_da_fare": true}\n')
+    controlla("📮" in hook(prog, reg, oggi="18/11")[1], "pagina_da_fare true → il 📮 torna")
 
     # 10 · Tempo: l'hook gira a ogni fine turno (E224).
     prog, reg = progetto_nuovo(base, "f")

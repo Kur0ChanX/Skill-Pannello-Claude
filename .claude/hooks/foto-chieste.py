@@ -309,12 +309,23 @@ def oggi_roma():
     return d.day, d.month
 
 
+def pagina_raggiungibile(progetto):
+    """E7 di Mod Claude (12/12): la pagina «Da fare per Mario» è di un altro account → da qui 404, nessuna scheda
+    possibile e il controllo bloccava a vuoto (13 fermate in un giorno, o un «📮 B<n>» finto). Il progetto lo dichiara
+    in .claude/progetto.json › "pagina_da_fare": "altro account"; senza la chiave (o con true) il controllo resta."""
+    try:
+        with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
+            return json.load(f).get('pagina_da_fare', True) is True
+    except Exception:  # noqa: BLE001 (senza file o file rotto: il controllo resta acceso)
+        return True
+
+
 def senza_scheda(progetto):
     """C572 P4c (Kit 75, al posto di `bacheca.mjs --controlla`): le righe di OGGI in «## 0. Aspetta Mario» senza
     «📮 B<n>» (la loro scheda nella pagina «Da fare per Mario»). Solo quelle di oggi: le più vecchie hanno la scheda
     della vecchia Bacheca o le rivede la scrematura. → una riga per la fermata; None se va tutto bene o senza sezione."""
     testo = sezione_zero(progetto)
-    if not testo:
+    if not testo or not pagina_raggiungibile(progetto):
         return None
     oggi = oggi_roma()
     fuori = [x.group(3).strip() for x in map(RIGA_DATA.match, testo.splitlines())
