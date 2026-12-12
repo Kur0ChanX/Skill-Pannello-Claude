@@ -1,6 +1,8 @@
 {
   "name": "ynoy",
-  "owner": { "name": "YNOY" },
+  "owner": {
+    "name": "YNOY"
+  },
   "metadata": {
     "description": "Strumenti di Mario per tutte le chat di Claude Code"
   },
@@ -9,6 +11,11 @@
       "name": "sessioni",
       "source": "./sessioni",
       "description": "Colonna «Sessioni»: l'elenco delle chat accanto alla conversazione"
+    },
+    {
+      "name": "sforzo",
+      "source": "./sforzo",
+      "description": "Sforzo automatico: a ogni messaggio sceglie quanto far ragionare Claude"
     }
   ]
 }

@@ -1,0 +1,23 @@
+// Livelli di ragionamento che Claude Code accetta (dal più leggero al più profondo).
+export type Livello = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
+
+// Cosa ha deciso la mod per l'ultimo messaggio di Mario.
+// `livello` null = nessun segnale chiaro: resta il livello della chat.
+// `verso` dice se il livello è un tetto ('giu': al massimo questo) o un minimo ('su': almeno questo).
+export type Scelta = {
+  livello: Livello | null
+  verso: 'giu' | 'su' | null
+  motivo: string
+}
+
+// Il livello davvero mandato all'ultima richiesta: `da` = quello della chat, `a` = quello usato.
+export type Usato = { da: string; a: string }
+
+// 'auto' = sceglie la mod; un livello = fisso per questa chat.
+export type Modo = 'auto' | Livello
+
+declare module 'claude-code' {
+  interface PluginState {
+    sforzo: { scelta: Shaped<Scelta>; usato: Shaped<Usato | null>; modo: Modo }
+  }
+}
