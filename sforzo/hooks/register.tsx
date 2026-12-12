@@ -158,6 +158,10 @@ export const rigaSotto = (p: { da: Livello; a: Livello; motivo: string; protetta
   return ''
 }
 
+/** Detto a Claude in ogni richiesta (12/12: una volta ha scritto da solo una riga copiata, e sbagliata). */
+export const REGOLA_RIGA =
+  'Le righe in corsivo «🧠 Sforzo: …» in fondo alle risposte le aggiunge la mod Sforzo, non tu: non scriverle mai, non copiarle.'
+
 /** Il livello da mandare, dato quello della chat (`attuale`). undefined = non cambiare niente. */
 export const decidi = (m: Modo, s: Scelta | null, attuale: Livello): Livello | undefined => {
   if (m !== 'auto') return m === attuale ? undefined : m
@@ -339,6 +343,13 @@ export const register: Register = on => {
 
     return r
   })
+
+  // Claude non deve mai scrivere la riga da sé: la scrive solo la mod, col livello vero.
+  on('prompt.compose', async ($, e, next) => {
+    const r = await next(e)
+
+    return { sections: [...r.sections, { id: 'sforzo:riga', text: REGOLA_RIGA, scope: 'session' as const }] }
+  }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai la chat
 
   // Consegne in corso (skill, script, sessione nuova): il resto del turno al livello della chat.
   on('tool.call', ($, e, next) => {

@@ -14,6 +14,7 @@
 - 09:09 primo «grazie» con v0.4.0: nessuna riga nel testo salvato. Messa una DIAGNOSI temporanea nella copia viva (`register.tsx`, righe «DIAGNOSI», scrive `scratchpad/sforzo-diagnosi.jsonl`; NON nel repo). 09:11 la diagnosi funziona: il flusso è engine, thinking…, text<n>, stop:<motivo>, engine (dopo lo stop c'è ancora un pezzo engine).
 - 09:12 causa PROVATA dal registro: la mod mandava la riga (scritta=true) ma dopo il pezzo «engine» che chiude il blocco di testo, e il motore la perdeva. v0.4.1: i pezzi «engine» dopo il testo si tengono da parte e la riga entra prima di loro. Le prove non possono fingere i pezzi «engine» (il banco di prova li rifiuta): la conferma è solo dal vivo.
 - 09:15 FATTO: foto di Mario, sul telefono la riga in corsivo in fondo alla risposta («🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie»), e nel testo salvato c'è. Diagnosi tolta dalla copia viva (= repo).
+- 09:16 E4: ho scritto io una riga «🧠 Sforzo» falsa (copiata). v0.4.2: `prompt.compose` aggiunge la regola «non scriverle mai» (sezione `sforzo:riga`), 17 prove su 17. Mario 09:17: «Spiegami come si comporta lui può solo scendere come potenza e poi il modore non lo cambia?!?» → spiegato (sale e scende; il modello non lo cambia).
 
 ## Punto esatto e prossimo passo
 1. Riga sul telefono fatta (v0.4.1).

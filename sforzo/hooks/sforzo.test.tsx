@@ -193,6 +193,13 @@ describe('nella chat', () => {
     expect(visti).toEqual(['low', 'xhigh'])
   })
 
+  test('Claude sa che la riga la scrive solo la mod', async ($, on) => {
+    on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'x', scope: 'shared' }] }))
+    const r = await $.prompt.compose({ model: 'opus', promptModel: 'opus', surfaces: [], tools: [], outputStyle: null, traits: [] } as any)
+    expect(r.sections.at(-1)).toMatchObject({ id: 'sforzo:riga', scope: 'session' })
+    expect(r.sections.at(-1)?.text).toContain('non scriverle mai')
+  })
+
   test('/sforzo alto fissa il livello, e la riga lo mostra sul telefono', async ($, on) => {
     const visti: unknown[] = []
     await avvio($, on, visti)
