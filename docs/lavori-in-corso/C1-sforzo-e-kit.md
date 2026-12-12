@@ -17,5 +17,5 @@
 - 09:16 E4: ho scritto io una riga «🧠 Sforzo» falsa (copiata). v0.4.2: `prompt.compose` aggiunge la regola «non scriverle mai» (sezione `sforzo:riga`), 17 prove su 17. Mario 09:17: «Spiegami come si comporta lui può solo scendere come potenza e poi il modore non lo cambia?!?» → spiegato (sale e scende; il modello non lo cambia).
 
 ## Punto esatto e prossimo passo
-1. Riga sul telefono fatta (v0.4.1).
-2. Domanda a Mario: 1 · pubblica su `main` adesso · 2 · un giorno di uso vero, poi pubblico (consiglio 2). Su `main` andrebbero kit + Sforzo in prova + README; prima il giro di prove in locale (`.claude/progetto.json` giro locale) e la skill `pr`.
+- Mario 12/12 09:20: «2 dopo un giorno di uso vero». Sforzo v0.4.2 in uso qui.
+1. 13/12 19:00 (sveglia): rileggere `docs/ERRORI.md` e le righe «🧠 Sforzo» del giorno (registro della chat); nessun problema → pubblicare su `main` (kit + Sforzo in prova + README; skill `pr`, giro locale verde) e dirlo a Mario. Problemi → correggere e chiedere.
