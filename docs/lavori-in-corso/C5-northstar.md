@@ -1,0 +1,5 @@
+# C5 · Skill Northstar dell'amico (12/12)
+Mario: «un amico peogrammatore mi ha detto di guardare le sue skill che se mi servono di usarle eccole https://github.com/Memnoc/northstar» · «fammi sapere cosa ne pensi».
+- Letto solo il README (ramo main, 23,8 KB): 26 skill per lavoro di squadra (intake, adr, to-spec, to-tickets, implement, crosscheck, harden, debug, terse, mentori fullstack/Rust/C…), installazione con install.sh in ~/.claude/skills. File delle skill NON letti.
+- Parere: fatte bene, ma quasi tutte doppioni del kit (domande, nuova-funzione, fable-opus, pr) → regole in conflitto e token a ogni chat. Idee buone: debug (niente ipotesi senza una prova che può andare rossa), crosscheck (la revisione legge la specifica, non solo il codice), harden (ogni storia d'uso provata sul sistema montato). Domanda a Mario: 1 idee nel kit · 2 prova di 2 skill · 3 niente.
+- C4: Mario «non ha token l'altro account» → letto come: la chat del kit non ha accesso a GitHub. Rimedio: collegare GitHub sull'altro account (claude.ai/connect-github).

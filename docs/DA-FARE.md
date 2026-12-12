@@ -7,7 +7,8 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 12/12 · 🟡 Principale r4 · 👉 C4: 1) alla chat del kit: sveglia notturna legge Mod Claude da GitHub (non dal link pubblico), foto; 2) poi rendi privato il progetto (passi in chat).
+- 12/12 · 🟡 Principale r4 · 👉 C4: con l'altro account collegare GitHub (claude.ai/connect-github, accesso a Skill-Pannello-Claude), poi il testo alla chat del kit e foto; solo dopo rendere privato.
+- 12/12 · 🟡 Principale r4 · ❓ 📌 Di cosa parliamo: skill Northstar dell'amico · 1 · prendo solo le idee buone nel kit (consiglio) · 2 · provo debug e fullstack-mentor · 3 · niente.
 
 ## 1. Claude da solo
 
