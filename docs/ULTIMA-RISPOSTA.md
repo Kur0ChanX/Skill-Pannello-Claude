@@ -1,12 +1,13 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 09:38 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
+Ho capito: usare anche i punti rimasti, senza sforare.
 
-🧠 Fable · Max
+Sì, ci riesco: ho lanciato altri 2 temi sul motore leggero, proprio quelli sui token («dove va il contesto» e «quanto costa ogni turno»). Stima: 3 punti in due, ne restano circa 2 di margine. Di più adesso no: chiuderei la sessione e non potrei nemmeno salvare i loro rapporti.
+
+Quando finiscono li salvo su GitHub con una riga sola. Gli altri 12 temi alle 13:21.
 
 ───
-✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+
+⚠️ Aspettano te: 1
+- Principale r4 · con l'altro account collegare GitHub
+- 🔎 Da provare: 1 (prove nell'app, non sono domande): pagina «Da fare per Mario» …
