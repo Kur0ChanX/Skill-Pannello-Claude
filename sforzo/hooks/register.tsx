@@ -515,6 +515,19 @@ const fineCosto = async ($: EngineInterface, k: CostoStato): Promise<void> => {
   const limiti = (u.rateLimits ?? []).map((l) => ({ kind: l.kind, percentUsed: l.percentUsed, ...(l.resetsAt ? { resetsAt: l.resetsAt } : {}) }))
   await $.store.set(COSTI, aggiornaCosti((await $.store.get(COSTI)) as Costi | undefined, { giorno: q.giorno, usd, ora: q.ora, pausa: k.pausa, limiti }))
 }
+/** C8 passo 3: spia del prompt. Dopo il riassunto la memoria veloce si perde 3 volte su 8 con gli stessi strumenti
+ *  caricati (registro 12-13/12): la causa non è l'elenco degli strumenti. Si salva l'impronta di strumenti e sezioni del
+ *  prompt di sistema solo quando cambia (ultime 12): al prossimo riassunto rotto si vede cosa è cambiato. */
+export const IMPRONTE = 'impronte'
+const fnv = (t: string): string => {
+  let h = 0x811c9dc5
+  for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193) >>> 0
+
+  return h.toString(16)
+}
+export type Impronta = { model: string; strumenti: string; n: number; sezioni: [string, string, string][]; ora?: string }
+export const impronta = (model: string, tools: readonly string[], sez: readonly { id: string; text: string; scope: string }[]): Impronta =>
+  ({ model, strumenti: fnv(tools.join('|')), n: tools.length, sezioni: sez.map((x) => [x.id, x.scope, `${fnv(x.text)}:${x.text.length}`]) })
 /** A fine turno: cancella il timer vecchio e, con la chat piena, ne arma uno nuovo. Un messaggio nuovo lo cancella. */
 const armaFermo = async ($: EngineInterface, f: FermoStato): Promise<void> => {
   f.timer?.cancel()
@@ -1093,6 +1106,18 @@ export const register: Register = on => {
   // Claude non deve mai scrivere la riga da sé: la scrive solo la mod, col livello vero.
   on('prompt.compose', async ($, e, next) => {
     const r = await next(e)
+    try {
+      if (await copiaAttiva($, mio)) {
+        const imp = impronta(e.model, e.tools, r.sections)
+        const prima = ((await $.store.get(IMPRONTE)) ?? []) as Impronta[]
+        const ult = prima[prima.length - 1]
+        if (!ult || JSON.stringify({ ...ult, ora: undefined }) !== JSON.stringify({ ...imp, ora: undefined })) {
+          await $.store.set(IMPRONTE, [...prima, { ...imp, ora: new Date(await adesso($)).toISOString() }].slice(-12))
+        }
+      }
+    } catch {
+      // la spia è solo una misura: mai un guasto per lei
+    }
     if (r.sections.some(x => x.id === 'sforzo:riga')) return r // un'altra copia l'ha già messa (la regola vale sempre)
 
     return { sections: [...r.sections, { id: 'sforzo:riga', text: REGOLA_RIGA, scope: 'session' as const }] }

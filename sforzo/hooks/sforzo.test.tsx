@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { COSTI, aggiornaCosti, testoCosti, decidiFermo, FERMO, FERMO_DA, FERMO_DOPO, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
+import { IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiFermo, FERMO, FERMO_DA, FERMO_DOPO, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -830,5 +830,39 @@ describe('C8 conto vero', () => {
     await $.turn.complete({ turnId: 'c2', reason: 'answer', answer: 'ok' } as any)
     expect(Math.round((archivio.get(COSTI) as any).usd * 100)).toBe(100)
     expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('1,00 $')
+  })
+})
+
+// C8 passo 3: dopo il riassunto la memoria veloce si perde 3 volte su 8 (registro 12-13/12), con gli stessi strumenti
+// caricati nei casi buoni e cattivi: la causa ipotizzata (19-5) è smentita. Spia: l'impronta del prompt di sistema e
+// degli strumenti, salvata solo quando cambia, così il prossimo riassunto rotto dice COSA è cambiato.
+describe('C8 spia del prompt', () => {
+  test('impronta: stessa entrata = stessa impronta, una sezione cambiata si vede', () => {
+    const a = impronta('opus', ['Bash', 'Read'], [{ id: 'base', text: 'ciao', scope: 'shared' }])
+    expect(impronta('opus', ['Bash', 'Read'], [{ id: 'base', text: 'ciao', scope: 'shared' }])).toEqual(a)
+    const b = impronta('opus', ['Bash', 'Read'], [{ id: 'base', text: 'ciao!', scope: 'shared' }])
+    expect(b.strumenti).toBe(a.strumenti)
+    expect(b.sezioni[0]?.[2]).not.toBe(a.sezioni[0]?.[2])
+    expect(impronta('opus', ['Read', 'Bash'], []).strumenti).not.toBe(a.strumenti) // anche l'ordine conta
+  })
+  test('nella chat: salva solo i cambi, al massimo 12', async ($, on) => {
+    const archivio = new Map<string, unknown>()
+    let testo = 'uno'
+    on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key), version: 0 }))
+    on('store.set', (_: unknown, e: any) => { archivio.set(e.key, JSON.parse(JSON.stringify(e.value))); return { value: undefined } })
+    on('command.register', () => ({ value: { command: 'sforzo' } }))
+    on('fs.read', () => ({ value: '{}' }))
+    on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
+    on('prompt.compose', () => ({ sections: [{ id: 'base', text: testo, scope: 'shared' }] }))
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    const comp = () => $.prompt.compose({ model: 'opus', promptModel: 'opus', surfaces: [], tools: ['Bash'], outputStyle: null, traits: [] } as any)
+    await comp()
+    await comp()
+    expect((archivio.get(IMPRONTE) as any[]).length).toBe(1)
+    testo = 'due'
+    await comp()
+    expect((archivio.get(IMPRONTE) as any[]).length).toBe(2)
+    for (let i = 0; i < 20; i++) { testo = `t${i}`; await comp() }
+    expect((archivio.get(IMPRONTE) as any[]).length).toBe(12)
   })
 })
