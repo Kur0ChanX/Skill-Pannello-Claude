@@ -71,8 +71,7 @@ valore 1 · costo 4 · rischio 4. **Non farlo.**
 
 **02-5 · difetto · 8 prove non puliscono le loro cartelle temporanee.**
 PROVA: `mkdtemp` in 28 prove, 8 senza `rmtree` né `TemporaryDirectory` (es. `test-cerca-chat.py` 4 e 0, `test-spreco-token.py` 7 e 0, `test-ora-futura.py` 2 e 0, `test-numeri-doppi.py` 1 e 0); 66 resti a giro; in `/tmp` 416 cartelle, 46 MB.
-Rimedio: dopo ogni `mkdtemp` di quelle 8: `atexit.register(shutil.rmtree, cartella, True)`.
-valore 2 · costo 1 · rischio 1.
+Rimedio: dopo ogni `mkdtemp` di quelle 8: `atexit.register(shutil.rmtree, cartella, True)`. valore 2 · costo 1 · rischio 1.
 
 **02-6 · difetto · Una prova saltata conta come verde.**
 PROVA: `prove-uscita.txt` riga 1: `test-allineamenti.py rc=0 0,1 s «SALTATA: niente browser» (Playwright non c'è)`. La regola «la grafica si MISURA» qui non è provata da niente.
@@ -81,12 +80,9 @@ valore 3 · costo 1 · rischio 1.
 
 **02-7 · difetto minore · Due hook bloccanti senza tempo limite.**
 PROVA: `mappa.py`: `handoff-check.py stop` (fine turno) e `foto-check.py` (a ogni Read e SendUserFile) non hanno `timeout` né `|| true`. Resta il tempo predefinito di Claude Code (ipotesi: non l'ho verificato). Durate vere: 38–52 ms, mai un guasto nel registro.
-Rimedio: `"timeout": 10` sui due comandi in `settings.json`.
-valore 2 · costo 1 · rischio 1.
+Rimedio: `"timeout": 10` sui due comandi in `settings.json`. valore 2 · costo 1 · rischio 1.
 
-**02-8 · idea · Le prove in parallelo.**
-PROVA: 192 s in fila, 4 prove fanno metà del tempo, nessuna tocca il repo. Stima (non misurata): 4 insieme, circa 60–70 s. Ipotesi da provare prima: che non si pestino sul lucchetto di `regole-prove.py` e sulle porte.
-valore 2 · costo 2 · rischio 2.
+**02-8 · idea · Le prove in parallelo.** PROVA: 192 s in fila, 4 prove fanno metà del tempo, nessuna tocca il repo. Stima (non misurata): 4 insieme, circa 60–70 s. Ipotesi da provare prima: che non si pestino sul lucchetto di `regole-prove.py`. valore 2 · costo 2 · rischio 2.
 
 **Guardato, niente da fare.** File di stato: `turno-breve-*.json` e `file-snelli-*.json`, uno per sessione (12 + 12 in `/tmp`), piccoli, muoiono col contenitore; il registro della scorta ha il tetto (`scorta.py:41`, 40 voci). Avvio: 2,3 + 1,6 s solo ad avvio e ripresa. Tempi interni di `kit-check` (20 s) e `avvio-check` (80 s) stanno sotto quelli degli hook (30 e 90 s). Nessun `except:` nudo negli hook.
 
