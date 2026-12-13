@@ -88,3 +88,13 @@ Causa (dai numeri di `get_session`): r2 aveva il riassunto automatico a **345k**
   4. Da Northstar: solo la disciplina debug (già al kit, punto 6); `terse` da leggere (risparmio sull'uscita).
 - Prossimo passo (ordine): (a) controllare nei tipi se `tool.call` dà l'esito (`ToolCallResult.isError`, `text`) per classificare il passo; (b) piano scritto qui; (c) Fable `pensatore` sul piano DOPO il riassunto (avviso 281k: niente aiutanti ora); (d) codice nel repo + prove nella copia di prova, MAI nella mod viva prima del riavvio.
 - (a) fatto: in `tool.call` dopo `const r = await next(e)` c'è `r.result` (per strumento), `r.deny` e i testi `r.context`: lì si classifica il passo (errore: deny, 'Exit code', 'Traceback', '(fail)', 'error'; routine: il resto). Punto esatto: piano (b) da scrivere qui, poi Fable pensatore (c), poi codice (d).
+- 13/12 01:4x Mario: «vai avanti da solo con Sforzo per passo concentrato al massimoooo».
+
+### Piano «Sforzo per passo» (v0.8.0, Opus, 13/12) · Stato: piano scritto · Primo passo aperto: P1
+**Già deciso** (perché):
+- Classe del passo dall'esito degli strumenti del passo prima (`tool.call`, dopo `next(e)`): `errore` = deny, isError o testo con Exit code ≠ 0 / Traceback / (fail) / Error: / FAIL; `routine` = esito buono; `controllo` = Stop bloccato dal kit; `inizio` = primo passo del turno.
+- Livello (modo auto, chat = L): `inizio` → scelta del messaggio (come oggi); `routine` → un livello sotto L, **mai sotto Alto** (non si sa quale passo sarà la risposta finale); `errore`/`controllo` → L pieno per quel passo e i 2 dopo; stesso errore 2 volte → L pieno fino a fine turno + «giro a vuoto» nella riga. Mai Max da sola; sotto-agenti mai; protezioni di oggi (zona riassunto, consegne, dopo riassunto) vincono.
+- **Autodifesa della memoria veloce**: se dopo un cambio di livello un passo scrive in memoria (cache_creation) 20k oltre la sua media → livello della chat per il resto del turno e conto «rotture». Perché: tutto il risparmio sparisce se il cambio rompe la memoria (ricerca: su Opus 5.5 non la rompe 102/104, da verificare dal vivo).
+- **Prova di confronto per passo**: 1 passo di routine su 4 resta pieno; il conto confronta token scritti e passi per turno (più passi = lucidità persa → la mod va rivista).
+- Riga: «🧠 Sforzo: Opus · Extra · 6 passi su 9 ad Alto (routine)».
+**Passi**: P1 `classeEsito(r)` pura + prove · P2 `livelloPasso(...)` pura + prove · P3 aggancio (tool.call, turn.step, Stop), riga, conto per passo, autodifesa · P4 prove nel motore finto (routine → Alto, errore → Extra, giro a vuoto, rottura memoria) · P5 tsc, validate, commit · P6 Fable pensatore legge il piano e il codice (dopo il riassunto) · P7 mod viva SOLO dopo il riavvio (E12) e una riga sola vista.
