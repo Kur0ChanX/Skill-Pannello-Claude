@@ -78,3 +78,9 @@ In `.claude/hooks/scorta.py`: costante `CONSUMO = "archivio/consumo/"` esclusa i
 
 ## 14. Avviso «promessa»: stime e ipotesi non sono promesse (13/12, C6 08-3 / 07-3)
 In `.claude/hooks/promesse.py`: `STIMA` (stima, stime, stimato, ipotesi) nella frase trovata = non è una promessa. La promessa vera nella stessa riga resta (prova). Prove: `test-promesse` 69 (4 casi nuovi «C6 08-3»), hook vivi 223.
+
+## 15. Aiutanti: file nello scratchpad, li salva il capo (13/12, C6 02-2)
+In `.claude/skills/chat-parallela/SKILL.md` «Aiutanti», riga nuova: nel brief «rapporti e file nello scratchpad, mai nel progetto»; il capo li copia e li salva in un commit solo prima del messaggio finale. Perché: il controllo git della piattaforma a fine turno («uncommitted/untracked») ha respinto 13 chiusure il 13/12, la classe più grande del giorno. Solo testo: se ricapita, diventa un hook.
+
+## 16. Titolo: interruttori accesi in prova (13/12, C6 01-1 / 01-2)
+In `.claude/progetto.json`: `"titolo_auto": {"segno": true, "verde": true}` (codice nel commit `6b2ed73`, spento di serie). Da portare agli altri progetti solo dopo la misura dei blocchi del 14-15/12.

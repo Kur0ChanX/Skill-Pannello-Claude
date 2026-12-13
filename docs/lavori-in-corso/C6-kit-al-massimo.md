@@ -176,3 +176,4 @@
   B · aiutanti: rapporti e file nello scratchpad, li salva il capo in un colpo (02-2): testo in skill `chat-parallela` «Aiutanti» + nota per il kit. Toglie la classe più grande di oggi (13).
   C · dopo, se A e B non bastano: hook dopo la scrittura di una riga di oggi in «0. Aspetta Mario» che dice il titolo giallo pronto (07-2 senza comando a mano). D · mod a fine turno che mette il titolo (06-2): solo dopo la prova di `$.mcp.call` in cloud.
   Misura: blocchi del 14/12 e 15/12 contro questa base.
+- 16:31 Fatti A (interruttori titolo accesi, `e403ee4`) e B (aiutanti nello scratchpad, skill chat-parallela + LEGGIMI 15-16). C e D aspettano la misura dei blocchi del 14-15/12. Prossimo dal resoconto: voce 14 (3 prove mancanti in handoff-check e ponte).
