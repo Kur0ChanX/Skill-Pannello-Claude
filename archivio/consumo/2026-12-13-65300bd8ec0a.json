@@ -2,21 +2,23 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-13",
-"turni": 14,
-"peso": 4826170,
-"uscita": 251543,
+"turni": 18,
+"peso": 5759072,
+"uscita": 322015,
 "contesto_max": 298964,
 "anomalie": [
 "62k token scritti in un turno",
 "50k token scritti in un turno",
+"34k token scritti in un turno",
+"un turno ha aggiunto 203k token al contesto",
 "34k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 0,
-"strumenti": 176,
+"strumenti": 198,
 "motori": {
 "opus": 4367763,
-"fable": 458407
+"fable": 1391309
 },
 "bilancia": 2,
 "grezzi": {
@@ -28,14 +30,14 @@
 217471
 ],
 "fable": [
-16,
-2180394,
-55993,
+53,
+6224813,
+196844,
 0,
-34072
+104544
 ]
 },
-"costo": 16.1007,
+"costo": 21.9824,
 "costo_fredde": 0.6517,
 "memoria_scaduta": 1,
 "ricreati": 81468,
@@ -48,8 +50,10 @@
 ],
 "blocchi": {
 "Stop 8 · Il turno finisce con una": 2,
-"Stop 10 · Promessa a Mario senza voce": 2,
-"Stop 5 · Notifica non letta (in coda": 1
+"Stop 10 · Promessa a Mario senza voce": 4,
+"Stop 5 · Notifica non letta (in coda": 1,
+"Stop 16 · There are untracked files in": 1,
+"Stop 16 · There are uncommitted changes in": 1
 },
 "esempi_blocchi": {
 "Stop 8 · Il turno finisce con una": [
@@ -57,11 +61,18 @@
 "02:01 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r6 · Sforzo nuovo»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo me"
 ],
 "Stop 10 · Promessa a Mario senza voce": [
-"01:33 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Quindi i dati arrivano dopo il tuo prossimo messaggio.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <fot",
-"01:41 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Fino al riavvio vedrai ancora 3 righe uguali». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettur"
+"01:41 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Fino al riavvio vedrai ancora 3 righe uguali». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettur",
+"08:26 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «La settimana arriverà a circa l'87%, non al 100% (stima)». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <f",
+"08:34 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Te le chiedo una alla volta appena arrivano gli altri quattro rapporti.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mar"
 ],
 "Stop 5 · Notifica non letta (in coda": [
 "01:54 · Notifica non letta (in coda dalle 01:47: messaggio di un'altra chat, GitHub o sveglia, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fat"
+],
+"Stop 16 · There are untracked files in": [
+"08:26 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 16 · There are uncommitted changes in": [
+"08:34 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ]
 }
 }
