@@ -2,9 +2,9 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-13",
-"turni": 54,
-"peso": 9809902,
-"uscita": 487569,
+"turni": 63,
+"peso": 14580388,
+"uscita": 624481,
 "contesto_max": 299893,
 "anomalie": [
 "62k token scritti in un turno",
@@ -13,23 +13,25 @@
 "un turno ha aggiunto 203k token al contesto",
 "34k token scritti in un turno",
 "39k token scritti in un turno",
-"13 aiutanti in un turno"
+"13 aiutanti in un turno",
+"55k token scritti in un turno",
+"25k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 19,
-"strumenti": 328,
+"strumenti": 504,
 "motori": {
-"opus": 4367763,
+"opus": 9138249,
 "fable": 5442139
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-293,
-27130657,
-453641,
+634,
+59442608,
+1137153,
 0,
-217471
+354383
 ],
 "fable": [
 336,
@@ -39,10 +41,10 @@
 270098
 ]
 },
-"costo": 42.8393,
-"costo_fredde": 4.6989,
-"memoria_scaduta": 3,
-"ricreati": 334415,
+"costo": 57.5096,
+"costo_fredde": 7.5391,
+"memoria_scaduta": 5,
+"ricreati": 689439,
 "fredde": [
 [
 81,
@@ -58,11 +60,21 @@
 193,
 218,
 0
+],
+[
+252,
+154,
+0
+],
+[
+103,
+0,
+0
 ]
 ],
 "blocchi": {
 "Stop 8 · Il turno finisce con una": 6,
-"Stop 10 · Promessa a Mario senza voce": 10,
+"Stop 10 · Promessa a Mario senza voce": 11,
 "Stop 5 · Notifica non letta (in coda": 4,
 "Stop 16 · There are untracked files in": 3,
 "Stop 16 · There are uncommitted changes in": 10,
@@ -75,9 +87,9 @@
 "09:35 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r9 · ponte e Sforzo»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo "
 ],
 "Stop 10 · Promessa a Mario senza voce": [
-"13:28 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Dal tema sui testi delle regole: una regola bloccata sulle consegne dice il contrario di come lavoriamo oggi con la Compattazione; servirà u».",
 "13:29 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Aspetto le ultime 3 chiusure e lo completo.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura",
-"13:31 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «L'ultimo (le prove messe alla prova) sta finendo; lo salvo appena arriva.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede M"
+"13:31 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «L'ultimo (le prove messe alla prova) sta finendo; lo salvo appena arriva.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede M",
+"16:13 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Proposta: fra una settimana di uso normale ti porto un confronto a numeri fra prima e dopo, cioè token per giorno di lavoro con le consegne »."
 ],
 "Stop 5 · Notifica non letta (in coda": [
 "08:57 · Notifica non letta (in coda dalle 08:55: messaggio di un'altra chat, GitHub o sveglia, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fat",
