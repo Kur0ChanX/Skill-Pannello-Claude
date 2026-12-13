@@ -1,14 +1,12 @@
-# Ultima risposta di Claude (13/12/2026 02:06 ora italiana)
+# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
 
-Ho fatto il controllo corto della 0.8.0: tutto a posto.
+Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
+
+🧠 Fable · Max
 
 ───
 ✅ FATTO
-- **La 0.8.0 è accesa** e partita senza errori.
-- **Il filtro funziona già:** in una risposta di prima ha tolto una riga Sforzo che avevo scritto io. Quindi tendo ancora a copiarla, e il filtro serve davvero.
-- Le risposte che partono da una mia sveglia non hanno la riga. È voluto: la riga c'è solo nelle risposte ai tuoi messaggi.
-- Salvato su GitHub.
-
-───
-💡 PARERE
-Il conto dei passi alleggeriti si scrive alla fine di questo turno. Al tuo prossimo messaggio lo leggo e ti dico il risultato in una riga. Per ora mi fermo: il …
+- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
+- **I 13 temi**:
+  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
+  - *Compattazione Ynoy*: lo studio di quella …

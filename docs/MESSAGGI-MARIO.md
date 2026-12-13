@@ -2,21 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-12 09:19 · 01Rwcxc3w2Hs
-2 dopo un giorno di uso vero
-
-## 2026-12-12 09:33 · 01Rwcxc3w2Hs
-si può migliorare questa skill?
-
-## 2026-12-12 09:34 · 01Rwcxc3w2Hs
-Mi torna utile se mi cambia il motore solo però verso il basso, ad esempio in Sonnet, oppure se rispondo, cosa ne so, grazie, ok, mi va in Haiku se mi fa domande molto semplici, perché a volte non per forza richiede sempre la rilettura di tutta la chat. E poi il programma lo sponsorizzano questo come che cambia anche il motore, quindi se l'hanno fatto cambiare anche il motore ci sarà un beneficio. Non penso che l'abbiano fatto contando che rilegge tutto ed c'è un esubero di token, se no non avrebbe senso la nascita di questa skill.
-
-## 2026-12-12 09:47 · 01Rwcxc48Y5h
-4 tutte e tre perché chat nuova?!?!?!?!? se abbiamo la compattazione Ynoy........
-
-## 2026-12-12 10:14 · 01Rwcxc48Y5h
-1 sì, correggi rete del riassunto e mod all'avvio
-
 ## 2026-12-12 10:48 · 01Rwcxc48Y5h
 si rvc ha fatto il progetto su un altro account
 
@@ -128,3 +113,18 @@ vai avanti da solo al meglio 200% intelletto e problem solving geniale
 
 ## 2026-12-13 07:52 · 01Rwcxc48Y5h
 Oggi ho una sacco di token da smaltire usali per migliorare al massimo il kit in generale anche quello ynoy compattazione e quello dello sforzo vai avanti da solo alla massima potenza e intelligenza genialità pensa anche soluzioni nuove se sono valide voglio un lavoro a regola d'arte vai avanti sempre da solo e scegli tu il meglio
+
+## 2026-12-13 07:54 · 01Rwcxc48Y5h
+vai in ultracode al massimoooo fella genialità e soluzioni da ora in poi e ti fermi alle 14 di oggi
+
+## 2026-12-13 07:59 · 01Rwcxc48Y5h
+metti più aiutanti
+
+## 2026-12-13 08:00 · 01Rwcxc48Y5h
+sfrutta al massimo i token fino al riavvio delle 14
+
+## 2026-12-13 08:02 · 01Rwcxc48Y5h
+20m per il reset sella sessione corrente e ripristino potenza massima per sfruttare anche questi token
+
+## 2026-12-13 08:05 · 01Rwcxc48Y5h
+alle 14 voglio che hai finito i token di questa settimana e alle 8:20 quelli della sedsione corrente vai al massimo e da solo per un lavoro a regola d'arte
