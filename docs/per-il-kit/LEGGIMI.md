@@ -99,3 +99,6 @@ Causa vera (provata): `.claude/settings.json` › `skillOverrides` del kit 76 me
 
 ## 21. Un hook che manca non blocca più (13/12, C6 16-1)
 In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 PostToolUse) ora sono `f="$CLAUDE_PROJECT_DIR/.claude/hooks/x.py"; [ -f "$f" ] || exit 1; python3 -I "$f" …`: file mancante = uscita 1 (errore visibile, non blocca); prima `python3` usciva con 2 = «blocca», su Stop senza fine. Prova nuova `tools/test-hook-mancante.py` (tutti i comandi in un progetto vuoto, mai uscita 2): rossa prima (15 su 57), verde dopo. Batteria intera: 53 prove, 0 rosse.
+
+## 22. Pacchetto del kit a metà: non si installa più (13/12, C6 16-2)
+`tools/scarica-kit.py`: tutte le parti prima in memoria; una parte che risponde con un errore, vuota o pagina web → «Pacchetto incompleto alla fonte», uscita 3, niente scritto (prima: file da 0 byte, o pagina web accettata, uscita 0; il 404 di una parte dava la colpa alla chiave). `tools/estrai-kit.py` › `leggi_file`: una parte senza nessun file → FERMO, uscita 2, niente scritto. Prove: `test-scarica-kit` 19 (2 casi nuovi), `test-estrai-kit` ERRORI 0 (caso nuovo «16-2»), tutte e due rosse prima. Pacchetto vero Kit 76 (34 parti): stesso esito di prima. Da fare alla fonte (`fai-pacchetto.py`): numero dei file e impronta di ogni parte nella parte 1.

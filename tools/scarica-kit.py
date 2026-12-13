@@ -113,11 +113,25 @@ def main(arg):
         if not parti:
             print(f"Pacchetto {nome}… non trovato su RVC (versione {versione}).")
             return 3
-        os.makedirs(cartella, exist_ok=True)
+        # C6 16-2: prima tutte le parti in memoria e controllate, poi si scrive (tutto o niente): una parte che manca o
+        # che è una pagina web lasciava un pacchetto a metà che l'estrazione installava come finito.
+        testi = []
         for i in range(1, parti + 1):
             rel = f"{nome}{i}di{parti}.md"
+            try:
+                testo = scarica(f"{KIT}/pacchetto/{rel}")
+            except urllib.error.HTTPError as e:
+                testo, perche = "", f"risponde {e.code}"
+            else:
+                perche = "è vuota o è una pagina web"
+            if not testo.strip() or testo.lstrip()[:1] == "<":
+                print(f"Pacchetto incompleto alla fonte: la parte {i} di {parti} {perche}. Non ho scritto niente: riprova al prossimo avvio.")
+                return 3
+            testi.append((rel, testo))
+        os.makedirs(cartella, exist_ok=True)
+        for rel, testo in testi:
             with open(os.path.join(cartella, rel), "w", encoding="utf-8") as f:
-                f.write(scarica(f"{KIT}/pacchetto/{rel}"))
+                f.write(testo)
             print(os.path.join(cartella, rel))
         print(f"Scaricato: {versione}, {parti} parti. Ora la parte 1: «Come si applica».")
         return 0

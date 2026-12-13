@@ -92,6 +92,22 @@ with tempfile.TemporaryDirectory() as rvc, tempfile.TemporaryDirectory() as fuor
     c, out = esegui("--cartella", dove3, RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
     controlla(c == 0 and len(os.listdir(dove3)) == 25, "38.52: 25 parti scaricate", out)
 
+    # C6 16-2: pacchetto a metà alla fonte → uscita 3 e NIENTE scritto (prima: file da 0 byte o pagina web, uscita 0)
+    with open(os.path.join(kit, "VERSIONE"), "w") as f:
+        f.write("kit 33.0 · 19/11/2026 · Preferenze v33\n")
+    for i in (1, 2):
+        with open(os.path.join(kit, "pacchetto", f"PACCHETTO-v33-{i}di3.md"), "w") as f:
+            f.write(f"# parte {i}\n")
+    dove4 = os.path.join(fuori, "a-meta")
+    c, out = esegui("--cartella", dove4, RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
+    controlla(c == 3 and "incompleto" in out and not os.path.exists(dove4), "16-2: parte 3 di 3 mancante → uscita 3, niente scritto", out)
+    with open(os.path.join(kit, "pacchetto", "PACCHETTO-v33-3di3.md"), "w") as f:
+        f.write("# parte 3\n")
+    with open(os.path.join(kit, "pacchetto", "PACCHETTO-v33-2di3.md"), "w") as f:
+        f.write("<!DOCTYPE html><html><body>Rate limited</body></html>\n")
+    c, out = esegui("--cartella", dove4, RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
+    controlla(c == 3 and "incompleto" in out and not os.path.exists(dove4), "16-2: una parte è una pagina web → uscita 3, niente scritto", out)
+
     # Kit 57 (K2, C555): --leggi stampa un file del ramo di RVC (risposte della Bacheca), 404 = uscita 4
     fuori_dir = os.path.join(rvc, "atlante", "risposte-fuori")
     os.makedirs(fuori_dir)
