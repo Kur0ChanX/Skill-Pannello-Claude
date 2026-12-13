@@ -34,8 +34,8 @@ def scrivi_prova(prova_json, sessione="session_01ABCDEFGHIJKL"):
             json.dump(prova_json, f)
 
 
-def lancia(sid, token, arg=None, remota="", riassunto=False, **extra):
-    dati = {"session_id": sid, "transcript_path": trascrizione(token, riassunto), **extra}
+def lancia(sid, token, arg=None, remota="", riassunto=False, percorso=None, **extra):
+    dati = {"session_id": sid, "transcript_path": percorso or trascrizione(token, riassunto), **extra}
     amb = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_REMOTE_SESSION_ID", "CTX_SOGLIA")}
     amb.update(HOME=casa, CLAUDE_PROJECT_DIR=progetto)
     if remota:
@@ -112,6 +112,16 @@ prova("secondo strumento oltre soglia: muto", lancia("a", 361_000, "tool") is No
 prova("messaggio dopo l'avviso: riga corta", "ancora da fare" in testo(lancia("a", 362_000)))
 prova("dentro un aiutante: muto", lancia("b", 360_000, "tool", agent_id="x") is None)
 prova("messaggio oltre soglia la prima volta: avviso completo", "OBBLIGATORIO" in testo(lancia("c", 355_000)))
+# C6 15-1 (mutazione H3 sopravvissuta): dopo una pausa oltre l'ora tutto il contesto sta in cache_creation: deve contare.
+pu = os.path.join(casa, "u151.jsonl")
+with open(pu, "w") as f:
+    f.write(json.dumps({"message": {"usage": {"input_tokens": 10, "cache_read_input_tokens": 0,
+                                              "cache_creation_input_tokens": 360_000}}}) + "\n")
+prova("C6 15-1: contesto tutto in cache_creation (dopo una pausa) → avviso completo", "OBBLIGATORIO" in testo(lancia("u151", 0, percorso=pu)))
+# C6 15-2 (mutazione H2 sopravvissuta): muta solo la chiamata di un mod («toolu_plugin_»), mai quella del modello («toolu_01…»).
+prova("C6 15-2: strumento del modello oltre soglia → avviso completo",
+      "OBBLIGATORIO" in testo(lancia("g152", 360_000, "tool", tool_use_id="toolu_01abc")))
+prova("C6 15-2: strumento di un mod oltre soglia → muto", lancia("g152b", 360_000, "tool", tool_use_id="toolu_plugin_x") is None)
 prova("dopo una compressione: avviso completo", "OBBLIGATORIO" in testo(lancia("d", 10_000, "compact")))
 prova("messaggio dopo la compressione: di nuovo completo", "OBBLIGATORIO" in testo(lancia("d", 10_000)))
 prova("dopo una compressione: rileggere i messaggi di Mario interi (C469 rapporto 12 voce 11)",

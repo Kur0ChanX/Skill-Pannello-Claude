@@ -177,3 +177,4 @@
   C · dopo, se A e B non bastano: hook dopo la scrittura di una riga di oggi in «0. Aspetta Mario» che dice il titolo giallo pronto (07-2 senza comando a mano). D · mod a fine turno che mette il titolo (06-2): solo dopo la prova di `$.mcp.call` in cloud.
   Misura: blocchi del 14/12 e 15/12 contro questa base.
 - 16:31 Fatti A (interruttori titolo accesi, `e403ee4`) e B (aiutanti nello scratchpad, skill chat-parallela + LEGGIMI 15-16). C e D aspettano la misura dei blocchi del 14-15/12. Prossimo dal resoconto: voce 14 (3 prove mancanti in handoff-check e ponte).
+- 16:39 Voce 14, parte 1: prove 15-1 e 15-2 in test-handoff-check (94/94; i due guasti messi apposta ora vengono presi, 93/94). Prossimo: 15-3 (prove del ponte «DA SALVARE O ALLINEARE»).

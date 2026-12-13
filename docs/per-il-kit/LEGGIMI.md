@@ -84,3 +84,6 @@ In `.claude/skills/chat-parallela/SKILL.md` «Aiutanti», riga nuova: nel brief 
 
 ## 16. Titolo: interruttori accesi in prova (13/12, C6 01-1 / 01-2)
 In `.claude/progetto.json`: `"titolo_auto": {"segno": true, "verde": true}` (codice nel commit `6b2ed73`, spento di serie). Da portare agli altri progetti solo dopo la misura dei blocchi del 14-15/12.
+
+## 17. Prove della soglia che vedono due guasti (13/12, C6 15-1 / 15-2)
+In `tools/test-handoff-check.py`: `lancia()` accetta `percorso=` (registro scritto a mano) e 3 prove nuove: contesto tutto in `cache_creation_input_tokens` → avviso; strumento del modello (`toolu_01…`) oltre soglia → avviso; strumento di un mod (`toolu_plugin_…`) → muto. Guasti messi apposta in una copia (somma senza `cache_creation`; `startswith("toolu_")`): prima passavano verdi, ora 93/94. Hook non toccato. Prove: 94/94.
