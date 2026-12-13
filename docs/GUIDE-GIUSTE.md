@@ -12,3 +12,4 @@ Fonte: guida ufficiale di GitHub (https://docs.github.com/en/repositories/config
 6. Sezione «Rules» (la guida la chiama «Branch protections»). Prima viene «Branch lifecycle» con «Restrict creations» e «Restrict updates»: da lasciare VUOTE («Restrict updates» fermerebbe ogni salvataggio sul ramo). Più sotto: **Restrict deletions** e **Block force pushes** sono già spuntate di serie.
 7. **Create**: con lo stato «Active» vale subito.
 Controllo da una chat (lettura, permessa): `gh api repos/<proprietario>/<repo>/rulesets` e `gh api repos/<proprietario>/<repo>/rules/branches/<ramo>`.
+Provata il 13/12/2026: Mario l'ha creata dal telefono in 6 minuti con questi passi (foto in `archivio/C6/mario-2026-12-13-08*-github-regola*.jpg`); la lettura da una chat l'ha confermata.
