@@ -19,6 +19,8 @@ I cerchi sono solo della catena «Principale». Se `docs/CHI-FA-COSA.md` ha la t
 il segno deve essere della forma di quella catena.
 Eccezione: i titoli che cominciano con «✗ DOPPIONE» (E44).
 Titolo sbagliato → nega lo strumento col motivo e un esempio giusto. Qualunque errore del controllo: silenzio.
+C6 01-1 (in prova, spento di serie): con `.claude/progetto.json` › "titolo_auto": {"segno": true} un titolo giusto nella
+forma ma col « ❓N» sbagliato lo corregge l'hook (`updatedInput`), così lo Stop non blocca più solo per quello.
 Prova: python3 -I tools/test-titolo-forma.py
 """
 import json
@@ -160,6 +162,36 @@ def versione_attesa(titolo, progetto, nuova, bersaglio):
         return None
 
 
+def segno_giusto(dati, titolo, progetto):
+    """C6 01-1 (in prova): → (titolo col « ❓N» giusto, valore dell'interruttore) se quello chiesto è sbagliato e la
+    correzione è sicura, sennò None. Conta come lo Stop (`segno_domande` di titolo-giallo.py; sul giallo vale «ha chiesto»).
+    Nel dubbio non tocca e giudica lo Stop come oggi: interruttore spento; titolo di un'altra sessione; nessuna riga sua
+    (la riga può arrivare dopo il titolo: il « ❓» non si toglie mai da qui); verde senza una domanda già fatta in chat (C536)."""
+    try:
+        with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
+            acceso = (json.load(f).get('titolo_auto') or {}).get('segno')
+        sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
+        bersaglio = str((dati.get('tool_input') or {}).get('session_id') or '').split('_', 1)[-1]
+        if not (acceso is True or acceso == 'allow') or not sid or bersaglio != sid:
+            return None
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('titolo_giallo', os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                                                   'titolo-giallo.py'))
+        tg = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tg)
+        t = ' '.join(str(titolo).split())
+        giusto = tg.segno_domande(t, tg.righe_aspetta(progetto))
+        m = tg.CATENA.match(giusto)
+        if not m or not m.group(3):
+            return None
+        percorso = dati.get('transcript_path') or ''
+        if not t.startswith(tg.GIALLI) and not (os.path.isfile(percorso) and tg.chiesto(percorso)):
+            return None
+        return giusto, acceso
+    except Exception:
+        return None
+
+
 def main():
     try:
         dati = json.load(sys.stdin)
@@ -176,6 +208,13 @@ def main():
     motivo = controlla(titolo, linee(progetto), nuova=nuova,
                        versione=versione_attesa(titolo, progetto, nuova, (dati.get('tool_input') or {}).get('session_id')))
     if not motivo:
+        corretto = None if nuova else segno_giusto(dati, titolo, progetto)
+        if corretto:
+            # C6 01-1: `updatedInput` sostituisce TUTTO l'input (guida degli hook): tengo gli altri campi, cambio solo il titolo.
+            uscita = {'hookEventName': 'PreToolUse', 'updatedInput': dict(dati.get('tool_input') or {}, title=corretto[0])}
+            if corretto[1] == 'allow':  # salta il giro dei permessi per questa chiamata: solo se scelto ("segno": "allow")
+                uscita['permissionDecision'] = 'allow'
+            print(json.dumps({'hookSpecificOutput': uscita}, ensure_ascii=False))
         return 0
     print(json.dumps({'hookSpecificOutput': {
         'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',

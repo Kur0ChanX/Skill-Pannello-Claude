@@ -567,5 +567,76 @@ with tempfile.TemporaryDirectory() as tmp:
         os.environ.pop("CLAUDE_CONFIG_DIR", None)
     else:
         os.environ["CLAUDE_CONFIG_DIR"] = vecchia_conf
+# C6 01-3 (13/12): al RIAVVIO le frasi fisse identiche all'ultimo riavvio della stessa sessione non si ripetono (rimando
+# «il resto come al riavvio delle HH:MM»); SCORTA, ATTENZIONE, messaggi dopo l'handoff e Aspetta Mario sempre interi;
+# dopo un riassunto, sessione diversa o registro illeggibile: tutto di nuovo.
+FRASE = "RIAVVIO del contenitore, stessa sessione: le regole d'avvio le hai già; qui solo i dati di adesso."
+RAMO = "Avvio: ramo claude/prova allineato a GitHub. Fetch e merge già fatti dall'hook: non rifarli."
+PROM = "PROMESSE APERTE a Mario: 1."
+AZIONI = ["SCORTA della chat principale: origin/scorta-x ha lavoro non presente nel ramo. È della tua sessione (s1: riavvio): "
+          "uniscila. SCORTE con lavoro non presente nel ramo (1): origin/scorta-y. Se è una chat ancora attiva NON unirla (E97).",
+          "ATTENZIONE mod in prova (E5): copia di sforzo fallita. Avvisa Mario.",
+          "MESSAGGI DOPO L'HANDOFF della chat principale: 3 dal 2026-12-12 09:36: leggili TUTTI prima di lavorare (C291).",
+          "ASPETTA MARIO: 1 righe: 12/12 · Principale r4 · 👉 alla chat del kit: applica la patch."]
+acc, conta = getattr(av, "accorcia_riavvio", None), getattr(av, "riassunti", None)
+controlla(acc is not None and conta is not None, "01-3: avvio-check.py ha accorcia_riavvio e riassunti (frasi fisse del RIAVVIO una volta sola)")
+with tempfile.TemporaryDirectory() as tmp:
+    if acc and conta:
+        def giro(pezzi, ora, sess="s1", n=0, dove="m1.json"):
+            return " ".join(a for a in acc(list(pezzi), sess, n, os.path.join(tmp, dove), ora) if a)
+        stato = [FRASE, RAMO, "", *AZIONI, PROM]
+        primo = giro(stato, "12:12")
+        controlla(all(p in primo for p in stato) and "Riavvio delle 12:12." in primo, "01-3: primo RIAVVIO della sessione → tutto intero, con la sua ora")
+        secondo = giro(stato, "12:46")
+        controlla("il resto come al riavvio delle 12:12" in secondo and secondo.startswith("RIAVVIO del contenitore (12:46)")
+                  and FRASE not in secondo and RAMO not in secondo and PROM not in secondo and len(secondo) < len(primo),
+                  "01-3: secondo RIAVVIO, stesso stato → frasi fisse non ripetute, rimando all'ora del primo: " + secondo[:90])
+        controlla(all(a in secondo for a in AZIONI), "01-3: SCORTA, ATTENZIONE, messaggi dopo l'handoff e Aspetta Mario sempre interi")
+        terzo = giro([FRASE, RAMO, *AZIONI, "PROMESSE APERTE a Mario: 2."], "13:03")
+        controlla("PROMESSE APERTE a Mario: 2." in terzo and RAMO not in terzo and "riavvio delle 12:12" in terzo,
+                  "01-3: frase fissa cambiata → ristampata, le altre no")
+        quarto = giro([FRASE, RAMO, *AZIONI, "PROMESSE APERTE a Mario: 2."], "13:39")
+        controlla("PROMESSE" not in quarto and "riavvio delle 12:12 e delle 13:03" in quarto, "01-3: il rimando dice le ore dove le frasi sono intere: " + quarto[:90])
+        solo = [FRASE, RAMO, PROM]
+        a, b = giro(solo, "09:00", dove="m2.json"), giro(solo, "09:30", dove="m2.json")
+        controlla(len(b) < 0.4 * len(a) and "come al riavvio delle 09:00" in b, f"01-3: solo frasi fisse → il 2° è meno del 40 % del 1° ({len(b)} su {len(a)})")
+        rotto = "ATTENZIONE: git fetch origin claude/prova fallito. Riprova a mano prima di lavorare."
+        giro([FRASE, rotto], "10:00", dove="m3.json")
+        controlla(rotto in giro([FRASE, rotto], "10:30", dove="m3.json"), "01-3: ATTENZIONE uguale a prima → ripetuta intera lo stesso")
+        dopo = giro(stato, "14:00", n=1)
+        controlla(all(p in dopo for p in stato), "01-3: dopo un riassunto → tutto intero di nuovo")
+        controlla(FRASE not in giro(stato, "14:10", n=1), "01-3: stesso riassunto, riavvio dopo → di nuovo corto")
+        altra = giro(stato, "14:20", sess="s2", n=1)
+        controlla(all(p in altra for p in stato), "01-3: un'altra sessione → tutto intero")
+        controlla(giro(stato, "14:30", sess="s2", n=None) == " ".join(p for p in stato if p)
+                  and giro(stato, "14:40", sess="", n=1) == " ".join(p for p in stato if p),
+                  "01-3: registro illeggibile o sessione ignota → uscita come prima, niente tagli")
+        reg = os.path.join(tmp, "registro.jsonl")
+        open(reg, "w").write('{"type":"user"}\n{"type":"user","isCompactSummary":true,"message":{}}\n')
+        controlla(conta({"transcript_path": reg}) == 1 and conta({"transcript_path": reg + "x"}) is None and conta({}) is None,
+                  "01-3: riassunti contati dal registro; registro che manca → None")
+    # a ciclo intero: due «resume» di fila della stessa sessione (fetch fallito: l'ATTENZIONE resta), poi un riassunto
+    repo, reg = os.path.join(tmp, "repo"), os.path.join(tmp, "reg.jsonl")
+    os.makedirs(repo)
+    git(repo, "init", "-q", "-b", "claude/prova")
+    git(repo, "config", "user.email", "prova@example.com")
+    git(repo, "config", "user.name", "prova")
+    git(repo, "remote", "add", "origin", os.path.join(tmp, "non-esiste.git"))
+    open(os.path.join(repo, "a.txt"), "w").write("a\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "x")
+    open(reg, "w").write('{"type":"user"}\n')
+    def resume():
+        r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, capture_output=True, text=True, timeout=120,
+                           input=json.dumps({"source": "resume", "session_id": "s013prova", "transcript_path": reg}),
+                           env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, AVVIO_TEMPO_HOOK="60", CLAUDE_CODE_REMOTE_SESSION_ID="s013prova",
+                                    CLAUDE_CONFIG_DIR=os.path.join(tmp, "conf")))
+        return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+    u1, u2 = resume(), resume()
+    controlla(u1.startswith(FRASE) and "ATTENZIONE: git fetch" in u1, "01-3 intero: primo RIAVVIO con la frase fissa: " + u1[:60])
+    controlla("il resto come al riavvio delle" in u2 and FRASE not in u2 and "ATTENZIONE: git fetch" in u2 and "LISTE NON STAMPATE" in u2,
+              "01-3 intero: secondo RIAVVIO → rimando al posto della frase fissa, ATTENZIONE intera: " + u2[:90])
+    open(reg, "a").write('{"type":"user","isCompactSummary":true}\n')
+    controlla(resume().startswith(FRASE), "01-3 intero: dopo un riassunto la frase fissa torna")
 print(f"ERRORI: {errori}")
 sys.exit(1 if errori else 0)

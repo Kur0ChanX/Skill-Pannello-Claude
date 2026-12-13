@@ -68,7 +68,7 @@ def file_memoria(progetto):
     return os.path.join(os.environ.get('FILE_SNELLI_TMP') or tempfile.gettempdir(), f'file-snelli-{nome}.json')
 
 
-def file_del_kit(progetto, dati):
+def file_del_kit(progetto, dati, memoria=None):
     """C469 B3: Edit di un file elencato in docs/kit-progetto/INSTALLATO.txt → testo dell'avviso, sennò ''."""
     if not isinstance(dati, dict) or dati.get('tool_name') != 'Edit':
         return ''
@@ -85,6 +85,14 @@ def file_del_kit(progetto, dati):
         return ''
     if rel not in elenco:
         return ''
+    if memoria is not None:  # C6 01-6: una volta per file per sessione (misurati 7 avvisi in un turno su 3 file)
+        sid = str(dati.get('session_id') or '')
+        detti = memoria.get('_kit')
+        if not isinstance(detti, dict) or detti.get('sessione') != sid or not isinstance(detti.get('file'), list):
+            detti = memoria['_kit'] = {'sessione': sid, 'file': []}
+        if rel in detti['file']:
+            return ''
+        detti['file'].append(rel)
     return (f'🧩 File del kit (C469): {rel} è uguale in tutti i progetti. Una riga solo tua qui non si perde più, ma a ogni '
             'kit nuovo va unita a mano. Comando o indirizzo da bloccare → `.claude/progetto.json` › "difese"; correzione '
             'utile a tutti → `docs/PER-IL-KIT.md` e un messaggio alla chat Risparmio di RVC.')
@@ -130,12 +138,13 @@ def main():
             lunghe.sort(key=lambda x: -x[1])
             avvisi.append(f'{rel}: voci oltre {riga_max} caratteri, nuove o cresciute: '
                           + ', '.join(f'{k} ({n})' for k, n in lunghe[:6]) + '.')
+    kit = file_del_kit(progetto, dati, memoria)  # prima di salvare la memoria: ci scrive i file già detti
     try:
         with open(mem_path, 'w', encoding='utf-8') as f:
             json.dump(memoria, f)
     except OSError:
         pass
-    testi = [t for t in (file_del_kit(progetto, dati),) if t]
+    testi = [t for t in (kit,) if t]
     if avvisi:
         testi.append('📏 File snelli (C220): ' + ' '.join(avvisi)
                      + ' Togli il finito e la storia (vanno in docs/DA-FARE-FATTE.md o docs/ERRORI-STORIA.md):'
