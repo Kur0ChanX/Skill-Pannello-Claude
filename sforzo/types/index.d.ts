@@ -21,7 +21,7 @@ export type Mie = { su: string[]; giu: string[]; imparate: string[] }
 // Prova di confronto (idea presa da AutoMode, 12/12): token scritti dai messaggi semplici alleggeriti e da quelli lasciati pieni.
 export type Gruppo = { n: number; uscita: number; letti: number }
 // copiate: righe «🧠 Sforzo» scritte dal modello per imitazione e tolte dal filtro (E10 quater, 13/12).
-export type Conto = { dal: string; alleggeriti: number; haiku: number; cent: number; misura: { bassi: Gruppo; pieni: Gruppo }; copiate?: number }
+export type Conto = { dal: string; alleggeriti: number; haiku: number; cent: number; misura: { bassi: Gruppo; pieni: Gruppo }; copiate?: number; passi?: { giu: number; tot: number; rotture: number } }
 
 // Il livello davvero mandato all'ultima richiesta: `da` = quello della chat, `a` = quello usato.
 export type Usato = { da: string; a: string }

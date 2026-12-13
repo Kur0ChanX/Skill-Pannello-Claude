@@ -216,9 +216,9 @@ export const stimaRisparmio = (u: Consumo): number => {
  *  a ogni risposta a un messaggio di Mario (scelta 1 del 12/12), anche senza cambi. Claude non la legge: zero token. */
 export const rigaSotto = (p: {
   da: Livello; a: Livello; motivo: string; protetta: string; poi: string; fisso: boolean
-  motore?: { da: string; a: string; poi: boolean }; nota?: string
+  motore?: { da: string; a: string; poi: boolean }; nota?: string; passi?: string
 }): string => {
-  const nota = p.nota ? ` · ${p.nota}` : ''
+  const nota = (p.nota ? ` · ${p.nota}` : '') + (p.passi ? ` · ${p.passi}` : '')
   const m = p.motore
   if (m && m.a !== m.da) {
     const dopo = m.poi ? ` · poi ${nomeMotore(m.da)}` : ''
@@ -233,11 +233,11 @@ export const rigaSotto = (p: {
   }
   if (p.protetta) return `🧠 Sforzo: resta ${NOMI[p.da]} · ${p.protetta}${nota}`
 
-  if (p.nota) return `🧠 Sforzo: ${p.nota}`
+  if (p.nota) return `🧠 Sforzo: ${p.nota}${p.passi ? ` · ${p.passi}` : ''}`
   // Mario 12/12 (scelta 1): la riga a ogni risposta, anche senza cambi, così si vede che la mod è accesa.
   const chi = m ? `${nomeMotore(m.da)} · ` : ''
 
-  return `🧠 Sforzo: ${chi}${NOMI[p.da]} · nessun cambio`
+  return `🧠 Sforzo: ${chi}${NOMI[p.da]} · ${p.passi || 'nessun cambio'}`
 }
 
 /** Inizio del pezzo che la mod aggiunge alla risposta. */
@@ -372,6 +372,26 @@ export const classeEsito = (r: unknown): 'routine' | 'errore' => {
   return SEGNI_ERRORE.test(t) ? 'errore' : 'routine'
 }
 
+/** La «firma» di un errore, per riconoscere lo stesso errore ripetuto (giro a vuoto); null se non è un errore. */
+export const firmaErrore = (r: unknown): string | null => {
+  try {
+    const x = (r ?? {}) as Record<string, unknown>
+    const t = typeof x.deny === 'string' ? x.deny : JSON.stringify(x.result ?? '').slice(0, 20_000)
+    const m = SEGNI_ERRORE.exec(t)
+
+    return m ? t.slice(m.index, m.index + 80).replace(/\d+/g, '#') : null
+  } catch {
+    return null
+  }
+}
+/** Dopo un errore o un controllo del kit: livello pieno per quel passo e i 2 dopo. */
+export const PASSI_PIENI = 3
+/** Autodifesa: un cambio di livello che fa riscrivere la memoria oltre questo (token) la rompe: torna il livello pieno. */
+export const ROTTURA = 20_000
+/** «6 passi su 9 ad Alto» */
+export const testoPassi = (giu: number, tot: number, a: Livello, rotto: boolean): string =>
+  giu ? `${giu} passi su ${tot} ${/^[AEIOU]/.test(NOMI[a]) ? 'ad' : 'a'} ${NOMI[a]}${rotto ? ' · poi pieno (memoria)' : ''}` : ''
+
 /** Il livello di un passo. base = scelta del messaggio o chat; pieno = una difesa (errore recente, zona del riassunto,
  *  consegne, memoria rotta, prova di confronto) vuole almeno il livello della chat. Routine: un livello sotto, mai sotto Alto
  *  (non si sa quale passo sarà la risposta finale); un messaggio già alleggerito resta com'è. */
@@ -445,6 +465,7 @@ const leggiConto = async ($: EngineInterface): Promise<Conto> => {
     cent: n(c.cent),
     misura: { bassi: gruppo(m.bassi), pieni: gruppo(m.pieni) },
     copiate: n(c.copiate),
+    passi: c.passi && typeof c.passi === 'object' ? { giu: n(c.passi.giu), tot: n(c.passi.tot), rotture: n(c.passi.rotture) } : undefined,
   }
 }
 
@@ -470,6 +491,7 @@ export const testoConto = (c: Conto): string => {
     `· Prova di confronto (1 messaggio semplice su ${QUOTA_CONFRONTO} resta pieno): alleggeriti ${bassi.n}, in media ${tok(bassi)} token scritti e ${virgola(cent(bassi))} centesimi · pieni ${pieni.n}, ${tok(pieni)} token e ${virgola(cent(pieni))} centesimi`,
     esito,
     ...(c.copiate ? [`· Righe Sforzo scritte da Claude per imitazione e tolte: ${c.copiate}`] : []),
+    ...(c.passi?.tot ? [`· Passi dopo un comando riuscito alleggeriti: ${c.passi.giu} su ${c.passi.tot} · memoria rotta da un cambio: ${c.passi.rotture} volte`] : []),
   ].join('\n')
 }
 
@@ -549,6 +571,19 @@ export const register: Register = on => {
   // La riga è già dentro la risposta di questo turno (una volta sola per turno).
   let scritta = false
   let copiate = 0 // righe Sforzo scritte dal modello in questo turno, tolte dal filtro
+  // Sforzo per passo (13/12): com'è andato l'ultimo comando, e le difese che vogliono il livello pieno.
+  let classePasso: Classe = 'routine'
+  let pienoPassi = 0 // passi ancora pieni dopo un errore o un controllo
+  let pienoTurno = false // stesso errore 2 volte: pieno fino a fine turno
+  let rotto = false // un cambio ha rotto la memoria: pieno fino a fine turno
+  const errori = new Map<string, number>()
+  let routineN = 0 // passi di routine, per tenerne pieno 1 su QUOTA_CONFRONTO
+  let passiTurno = 0
+  let giuTurno = 0
+  let livelloGiu: Livello = 'high'
+  let livPrima: Livello | null = null // livello del passo prima, per l'autodifesa
+  let mediaCrea = 0 // token scritti in memoria per passo, media fra i passi senza cambio
+  let rottureTurno = 0
   let inizioTurno = 0
   // Motore del turno (Haiku per un saluto): da quale a quale, e se dopo il primo passo è tornato quello della chat.
   let motoreTurno: { da: string; a: string; poi: boolean } | null = null
@@ -572,7 +607,7 @@ export const register: Register = on => {
     const p = primo
     if (!daMario || !p || !eLivello(p.da) || !eLivello(p.a)) return ''
 
-    return rigaSotto({ da: p.da, a: p.a, motivo: motivoTurno, protetta, poi, fisso, motore: motoreTurno ?? undefined, nota })
+    return rigaSotto({ da: p.da, a: p.a, motivo: motivoTurno, protetta, poi, fisso, motore: motoreTurno ?? undefined, nota, passi: testoPassi(giuTurno, passiTurno, livelloGiu, rotto) })
   }
   // Torna al livello della chat per il resto del turno (consegne, controlli del kit, riassunto).
   const rialza = (perche: string) => {
@@ -682,6 +717,21 @@ export const register: Register = on => {
       if (corrente?.verso === 'giu' && e.index >= PASSI_LUNGO) rialza('lavoro più lungo del previsto')
       const m = await read($, modo)
       nuovo = decidi(m, corrente, attuale)
+      passiTurno += 1
+      if (e.index > 0 && m === 'auto') {
+        const classe = classePasso
+        if (classe === 'routine') routineN += 1
+        const pieno = pienoPassi > 0 || pienoTurno || rotto || (await read($, contesto)) >= zona
+          || (classe === 'routine' && routineN % QUOTA_CONFRONTO === 0)
+        const lv = livelloPasso({ chat: attuale, base: nuovo ?? attuale, classe, pieno })
+        nuovo = lv === attuale ? undefined : lv
+        if (pienoPassi > 0) pienoPassi -= 1
+        if (ORDINE.indexOf(lv) < ORDINE.indexOf(attuale) && classe === 'routine' && !pieno) {
+          giuTurno += 1
+          livelloGiu = lv
+        }
+      }
+      classePasso = 'routine'
       const primoPasso = daMario && !primo
       motore = motoreDa(corrente, { modo: m, contesto: await read($, contesto), primoPasso, modello: e.model })
       if (primoPasso) {
@@ -772,6 +822,13 @@ export const register: Register = on => {
       if (u) await update($, contesto, () => u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens)
       if (u && motore) risparmio += stimaRisparmio(u)
       if (u) {
+        const ora = nuovo ?? attuale
+        const crea = u.cache_creation_input_tokens || 0
+        if (livPrima !== null && livPrima !== ora && mediaCrea > 0 && crea > mediaCrea + ROTTURA) {
+          rotto = true
+          rottureTurno += 1
+        } else if (livPrima === ora) mediaCrea = mediaCrea ? (mediaCrea * 3 + crea) / 4 : crea
+        livPrima = ora
         uscitaTurno += u.output_tokens || 0
         lettiTurno += u.cache_read_input_tokens || 0
       }
@@ -793,15 +850,34 @@ export const register: Register = on => {
   // Consegne in corso (skill, script, sessione nuova): il resto del turno al livello della chat.
   on('tool.call', async ($, e, next) => {
     if (tocca_consegne(e.tool, e as unknown as Record<string, unknown>) && (await copiaAttiva($, mio))) rialza('consegne')
+    const r = await next(e)
+    try {
+      if ((e as { agentId?: unknown }).agentId === undefined && classeEsito(r) === 'errore') {
+        classePasso = 'errore'
+        pienoPassi = PASSI_PIENI
+        const f = firmaErrore(r)
+        if (f) {
+          const n = (errori.get(f) ?? 0) + 1
+          errori.set(f, n)
+          if (n >= 2) pienoTurno = true // giro a vuoto: lo stesso errore due volte
+        }
+      }
+    } catch {
+      // la classe è solo un consiglio: mai un guasto per lei
+    }
 
-    return next(e)
+    return r
   }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai il kit né la chat
 
   // Un controllo del kit a fine risposta (cancello-fatto, lingua, domande…) blocca e fa ripartire Claude:
   // la correzione si fa al livello della chat, non a quello abbassato.
   on('classic.Stop', async ($, e, next) => {
     const r = await next(e)
-    if (r.block && (await copiaAttiva($, mio))) rialza('correzione chiesta da un controllo')
+    if (r.block && (await copiaAttiva($, mio))) {
+      rialza('correzione chiesta da un controllo')
+      classePasso = 'controllo'
+      pienoPassi = PASSI_PIENI
+    }
 
     return r
   }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai il kit né la chat
@@ -865,7 +941,25 @@ export const register: Register = on => {
         // il conto è solo un'informazione
       }
     }
+    if (passiTurno > 1) {
+      try {
+        const c = await leggiConto($)
+        const v = c.passi ?? { giu: 0, tot: 0, rotture: 0 }
+        await $.store.set('conto', { ...c, passi: { giu: v.giu + giuTurno, tot: v.tot + passiTurno - 1, rotture: v.rotture + rottureTurno } })
+      } catch {
+        // il conto è solo un'informazione
+      }
+    }
     copiate = 0
+    classePasso = 'routine'
+    pienoPassi = 0
+    pienoTurno = false
+    rotto = false
+    errori.clear()
+    passiTurno = 0
+    giuTurno = 0
+    livPrima = null
+    rottureTurno = 0
     corrente = null
     daMario = false
     inCorso = false
