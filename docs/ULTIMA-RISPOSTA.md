@@ -1,12 +1,11 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 09:15 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
+Salvato tutto su GitHub (commit `6f22950`, uguale a quello in rete). Titolo aggiornato a «Principale r9».
 
-🧠 Fable · Max
+L'aiutante per l'interruttore «/sforzo aiutanti» sta ancora lavorando: quando finisce rileggo la sua correzione, la provo e solo dopo la metto nella mod. Non è ancora nell'app.
 
 ───
-✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+
+⚠️ Aspettano te: 1
+- Principale r4 · con l'altro account collegare GitHub
+- 🔎 Da provare: 1 (prove nell'app, non sono domande): pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
