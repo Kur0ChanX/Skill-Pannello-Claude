@@ -59,3 +59,14 @@
   - I `wf_1035b7fd-3d4`: 20 mod Sessioni a freddo, 21 rispetto delle regole misurato
   - L `wf_b583d1f5-6ed`: 22 kit progettato da zero (effort max)
 - Prossimo passo: come sopra (a ogni notifica: commit dei rapporti, tabella F2). Dopo F1: un «critico di completezza» sui rapporti, poi F3.
+
+## 13/12 08:13-08:26 · il limite di sessione ha fermato tutto: ripresa a costo misurato
+- Parole di Mario (intere): 08:16 «fai in modo che finisci questo lavoro im questi token di questa settimana non quelli dopo le 14 di oggi regolati tu» · 08:24 «non lasciare lavoro a metà dai un senso a questi token». Foto 08:09 (sessione 85%, settimana 56%, Fable 23%) e 08:16 (sessione 100%, settimana 58%, Fable 28%) in `archivio/C6/`.
+- Fatto (misurato): verso le 08:12 il limite delle 5 ore è finito. Tutti i 22 aiutanti fermati, **zero rapporti scritti**. Il loro lavoro a metà è rimasto: script in `/tmp/claude-0/s/232122482971/scratchpad/c6/<tema>/` e registri in `…/subagents/workflows/wf_*/agent-*.jsonl`.
+- Causa (misurata con `archivio/C6/metro/consumo.py`): nessuna stima del costo prima del lancio. Ogni passo di un aiutante rilegge ~144k token di contesto (41,6 milioni di token letti in 289 chiamate fra 08:04 e 08:09); tutti ragionavano al massimo (ereditato dalla chat); il rapporto si scriveva solo alla fine.
+- Metro (stima, tarata su due foto di Mario): peso = uscita + ingresso/5 + scrittura memoria/4 + lettura memoria/50; **1 punto di sessione ≈ 32k di peso**. 20 aiutanti insieme ≈ 6 punti al minuto.
+- Conti: la sessione nuova va dalle ~08:20 alle ~13:20 (100 punti), poi un'altra dalle ~13:20 (40 minuti prima delle 14). Due sessioni piene ≈ +29 punti di settimana: la settimana arriva a ~87%, non a 100 (stima): il collo di bottiglia è il limite delle 5 ore, non la settimana.
+- Scelte mie: (1) si finisce il lavoro già iniziato, non si ricomincia: `metro/diario.py` estrae da ogni registro un diario corto (`<tema>/ripresa.txt`); (2) copione `archivio/C6/copioni/ripresa.js`: un aiutante per tema legge il diario, **scrive subito il rapporto**, massimo 18 chiamate, impegno alto (non massimo), Opus per i temi di sola misura; niente controllore: la verifica è la prova rossa prima del cambio (F3); (3) a scaglioni, misurando il costo dopo il primo; (4) riserva di punti per F3 e per i miei turni; lo sprint di verifica alle ~13:20 con la sessione nuova.
+- Scaglione 1 (08:25): `wf_7e941f3a-5ae` 04 Sforzo + 01 messaggi hook · `wf_f2771dcb-c2e` 03 compattazione + 10 guardia · `wf_ff21e193-2a7` 14 banco di Sforzo + 13 memoria da zero.
+- Dopo: scaglione 2 (02, 16, 18, 19, 12, 05), scaglione 3 (06, 09, 15, 17, 20, 21, 22). Mai partiti: 07, 08, 11, esperimento sui riassunti (si decide coi punti rimasti).
+- **Prossimo passo**: alla notifica → `python3 -I archivio/C6/metro/consumo.py 07:20` (punti spesi = peso/32k), commit dei rapporti, tabella F2, lancio dello scaglione 2 se i punti bastano.
