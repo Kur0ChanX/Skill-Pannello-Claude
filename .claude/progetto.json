@@ -3,5 +3,9 @@
   "mod_in_prova": [
     "sforzo"
   ],
-  "pagina_da_fare": "altro account"
+  "pagina_da_fare": "altro account",
+  "titolo_auto": {
+    "segno": true,
+    "verde": true
+  }
 }
