@@ -88,20 +88,13 @@ Stesura finale · 13/12. Solo studio: nessun file del repo toccato, tranne quest
 | H · `CLAUDE.md:5` | «Titoli `<segno> 🧩 <Nome> <numero> · <cosa fa>` (es. …; REGOLE.md «Titoli»)» → «Titoli: icona 🧩 (es. «🟢 🧩 Principale 12 · scegli fornitore»; catene in `docs/CHI-FA-COSA.md`)»: la forma resta in `REGOLE.md:66` | −24 |
 | Totale A-H | 436 caratteri su 16.994 (2,6%) | −208 |
 
-**Cosa NON toccare.**
-- `PREFERENZE-CHAT.txt`: ripete 8 righe di `REGOLE.md` (`:12`, `:15`, `:21`, `:26`, `:27`, `:35`, `:47`, più i comandi `:11`), ma vive nell'account e serve nelle chat senza kit; e `REGOLE.md` deve reggersi da sola al cambio account. Il doppione costa circa 0,10 $ a chat.
-- I comandi «rapido / piano / spiegami / ferma» (`:11`, 79 token): 0 usi su 34 turni, ma è una chat sola e costano poco.
-- Gli 11 rimandi alla skill `domande`: con l'elenco «solo nome» sono l'unico indice che dice quando aprirla.
-- Divieti (`:57`) e sezioni 🔒 nel contenuto: gli hook le difendono già, il testo resta come ultima rete.
+**Cosa NON toccare.** (1) `PREFERENZE-CHAT.txt`: ripete 8 righe di `REGOLE.md` (`:12`, `:15`, `:21`, `:26`, `:27`, `:35`, `:47`, più i comandi `:11`), ma vive nell'account e serve nelle chat senza kit; e `REGOLE.md` deve reggersi da sola al cambio account. Il doppione costa circa 0,10 $ a chat. (2) I comandi «rapido / piano / spiegami / ferma» (`:11`, 79 token): 0 usi su 34 turni, ma è una chat sola e costano poco. (3) Gli 11 rimandi alla skill `domande`: con l'elenco «solo nome» sono l'unico indice che dice quando aprirla. (4) Divieti (`:57`) e sezioni 🔒 nel contenuto: gli hook le difendono già, il testo resta come ultima rete.
 
 ## 4. Ordine consigliato
-
 1. 05-1 conflitto consegne / riassunto (sì di Mario).
 2. 05-4 rimandi morti di `CLAUDE.md` (cambi G, H).
-3. 05-3 tetto, con 05-2 (due frasi in `nuova-regola`).
-4. 05-5 doppioni interni (cambi A, B, C, F), poi 05-7 e 05-8.
-5. 05-6 e 05-9 insieme, in una sola domanda a Mario sui 🔒 (cambio E e le due righe).
+3. 05-3 tetto, con 05-2 (due frasi in `nuova-regola`); poi 05-5 doppioni interni (cambi A, B, C, F), 05-7 e 05-8.
+4. 05-6 e 05-9 insieme, in una sola domanda a Mario sui 🔒 (cambio E e le due righe).
 
 `REGOLE.md`, `PREFERENZE-CHAT.txt`, skill e hook sono file del kit: ogni cambio va proposto alla fonte (una patch in `docs/per-il-kit/`), sennò il prossimo aggiornamento lo cancella.
-
 Non provato: l'effetto di 05-1 sul comportamento (solo testi a confronto); i numeri veri di `/context` (nel registro non c'è un'uscita leggibile); se le Preferenze si caricano anche sull'altro account; i doppioni fra una skill e l'altra; più di una chat (tutte le misure d'uso vengono da 22 ore di una sola catena).
