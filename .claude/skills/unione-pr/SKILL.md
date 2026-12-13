@@ -1,6 +1,6 @@
 ---
 name: unione-pr
-description: Passi per unire (squash) una PR verso main da sola quando il giro completo è tutto verde sull'ultimo commit (fuori, dove dice `tools/scegli-giro.py`), e per riallineare subito il ramo di lavoro.
+description: "Usala per unire (squash) da sola una PR verso main quando il giro completo è tutto verde sull'ultimo commit (fuori, dove dice `tools/scegli-giro.py`), e per riallineare il ramo."
 ---
 
 # Unione di una PR

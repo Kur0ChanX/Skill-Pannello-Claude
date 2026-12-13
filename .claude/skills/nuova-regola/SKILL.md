@@ -1,6 +1,6 @@
 ---
 name: nuova-regola
-description: Regola nuova o cambiata sul modo di lavorare: controllo dei conflitti, dove va (hook, REGOLE, skill, Preferenze, CLAUDE.md, diario), versione del kit, pacchetto e pulizia. Usala ogni volta che Mario dà o cambia una regola e per ogni cambio del kit.
+description: "Usala ogni volta che Mario dà o cambia una regola sul modo di lavorare e per ogni cambio del kit: conflitti, dove va (hook, REGOLE, skill, diario), versione e pacchetto."
 ---
 
 # Regola nuova

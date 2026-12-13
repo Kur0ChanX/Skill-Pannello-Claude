@@ -1,6 +1,6 @@
 ---
 name: foto
-description: Regole per fare e mandare a Mario le foto e i video dell'app (telefono o PC), per approvazioni, confronti prima/dopo e domande sull'aspetto; una cosa che si muove (animazione, transizione, sblocco, scorrimento) si mostra col video. Usala prima di ogni foto o video da mostrare.
+description: "Usala prima di ogni foto o video da mostrare a Mario (approvazioni, prima e dopo, domande sull'aspetto): come farli e mandarli; ciò che si muove si mostra col video."
 ---
 
 # Foto e video per Mario

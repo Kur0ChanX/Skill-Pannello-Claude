@@ -1,6 +1,6 @@
 ---
 name: pr
-description: PR verso main: bozza, un solo giro, unione col verde, ramo-copia, quando si pubblica, urgenze, esito. Usala prima di aprire o segnare pronta una PR, prima di un push che può far partire le prove e quando arriva l'esito di un giro.
+description: "Usala prima di aprire o segnare pronta una PR, prima di un push che può far partire le prove e quando arriva l'esito di un giro: bozza, un solo giro, unione col verde, urgenze."
 ---
 
 # PR, prove su GitHub e minuti

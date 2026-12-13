@@ -1,6 +1,6 @@
 ---
 name: fable-opus
-description: Regola «Fable pensa, Opus esegue»: Fable pensa tutto il difficile ed esegue i passi delicati, sigilla il piano, si ferma e lo dice; Opus esegue il resto senza cambiarlo; alla fine Fable collauda. Usala quando la chat lavora con Fable su un lavoro grande, a «piano pronto», quando passa da Fable a Opus e quando si esegue un piano di Fable.
+description: "Usala quando la chat lavora con Fable su un lavoro grande, a «piano pronto» e quando si passa da Fable a Opus: Fable pensa e collauda, Opus esegue il piano senza cambiarlo."
 ---
 
 # Fable pensa, Opus esegue

@@ -1,6 +1,6 @@
 ---
 name: consegne
-description: Le 8 fasi del passaggio di consegne (handoff): consegne, impegno, controlli, sessione nuova (la apro io con create_session; a 8 della catena Mario), titoli, controllo, messaggio dopo l'handoff. Da leggere quando l'hook della soglia segnala l'handoff o Mario scrive «cambio account»; all'avvio solo la sezione «Avvio della sessione nuova» (nella scheda `consegne.py avvio`, o con `sed -n`). Regola bloccata 🔒: non si cambia senza il consenso di Mario.
+description: "Usala quando un hook chiede il passaggio di consegne (handoff) e all'avvio (solo «Avvio della sessione nuova»): le 8 fasi, sessione nuova, titoli, controlli. Regola bloccata 🔒."
 ---
 
 # Passaggio di consegne (regola bloccata 🔒)

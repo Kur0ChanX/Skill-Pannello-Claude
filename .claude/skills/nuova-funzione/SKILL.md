@@ -1,6 +1,6 @@
 ---
 name: nuova-funzione
-description: Occhio critico e file da toccare quando si aggiunge o cambia una funzione (le prime due righe valgono per ogni lavoro). Usala PRIMA del codice di una funzione nuova o cambiata e di nuovo prima di dire «fatto».
+description: "Usala PRIMA del codice di una funzione nuova o cambiata e prima di dire «fatto»: occhio critico (cosa manca, doppioni, annulla, senza rete, due persone) e file da toccare."
 metadata:
   origin: kit, nata nel progetto fonte (Mario, C207 punto 3; regola «Occhio critico» di `docs/kit-progetto/REGOLE.md`, Mario #204)
 ---

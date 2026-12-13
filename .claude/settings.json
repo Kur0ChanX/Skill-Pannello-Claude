@@ -479,17 +479,18 @@
     }
   ],
   "skillOverrides": {
-    "consegne": "name-only",
-    "domande": "name-only",
-    "foto": "name-only",
-    "pr": "name-only",
-    "chat-parallela": "name-only",
-    "cambio-account": "name-only",
-    "nuova-regola": "name-only",
-    "nuova-funzione": "name-only",
-    "minuti-github": "name-only",
-    "ricerca-aggiornata": "name-only",
-    "fable-opus": "name-only"
+    "dataviz": "name-only",
+    "code-review": "name-only",
+    "update-config": "name-only",
+    "run": "name-only",
+    "loop": "name-only",
+    "session-start-hook": "name-only",
+    "keybindings-help": "name-only",
+    "artifact-diagramming": "name-only",
+    "fewer-permission-prompts": "name-only",
+    "simplify": "name-only",
+    "security-review": "name-only",
+    "init": "name-only"
   },
   "effortLevel": "medium",
   "autoCompactWindow": 395000

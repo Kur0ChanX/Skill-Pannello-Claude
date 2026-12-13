@@ -1,6 +1,6 @@
 ---
 name: cambio-account
-description: 🔒 Passi del cambio account (Mario scrive «cambio account» o il limite settimanale sta per finire), del salvataggio automatico e della ripartenza quando i token finiscono di colpo. Regola bloccata, non si cambia senza il consenso di Mario.
+description: "Usala quando Mario scrive «cambio account» o il limite settimanale sta per finire: salvataggio, handoff e ripartenza quando i token finiscono di colpo. Regola bloccata 🔒."
 ---
 
 # 🔒 Cambio account e salvataggio

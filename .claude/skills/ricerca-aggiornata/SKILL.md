@@ -1,6 +1,6 @@
 ---
 name: ricerca-aggiornata
-description: Ricerca di cose che cambiano (prodotti e hardware, versioni, prezzi, limiti gratuiti, servizi, notizie) con Context7, Parallel Search e WebSearch, fonti datate. Usala prima di rispondere a memoria su qualcosa che può essere cambiato.
+description: "Usala prima di rispondere a memoria su cose che cambiano (prodotti, hardware, versioni, prezzi, limiti, servizi, notizie): Context7, Parallel Search, WebSearch, fonti con data."
 ---
 
 # Ricerca aggiornata

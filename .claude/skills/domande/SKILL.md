@@ -1,6 +1,6 @@
 ---
 name: domande
-description: Domande e passi a mano per Mario: scelte numerate col consiglio, foto, conferme, controlli 🔎, «Aspetta Mario», struttura di Da fare, «⚠️ Aspettano te», Quadro, lotti «👁». Leggila prima di ogni domanda o passo a mano per Mario.
+description: "Usala prima di ogni domanda, passo a mano o controllo 🔎 per Mario: scelte numerate col consiglio, foto, scheda della pagina «Da fare», «Aspetta Mario», «⚠️ Aspettano te»."
 ---
 
 # Domande a Mario

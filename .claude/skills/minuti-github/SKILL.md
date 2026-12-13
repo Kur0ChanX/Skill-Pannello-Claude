@@ -1,6 +1,6 @@
 ---
 name: minuti-github
-description: Minuti del mese (GitHub, Blacksmith) e dove far girare le prove (`scegli-giro.py`). Usala all'avvio se dall'ultimo conteggio è partita una PR, prima di segnare pronta una PR e prima di un push che fa partire le prove fuori.
+description: "Usala prima di segnare pronta una PR, prima di un push che fa partire prove fuori e all'avvio se è partita una PR: minuti del mese e dove far girare le prove (`scegli-giro.py`)."
 ---
 
 # Minuti e smistatore dei giri

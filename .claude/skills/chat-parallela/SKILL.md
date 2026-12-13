@@ -1,6 +1,6 @@
 ---
 name: chat-parallela
-description: Regole delle due chat sullo stesso ramo (chi fa cosa, chat principale e parallela, aiuto quando una si blocca). Usala quando si apre o si chiude una chat parallela, prima di prendere un lavoro con due chat attive e quando l'altra chat sembra ferma.
+description: "Usala quando si apre o chiude una chat parallela, prima di passare un lavoro a un'altra chat, per gli aiutanti e quando un'altra chat sembra ferma: chi fa cosa sullo stesso ramo."
 ---
 
 # Due chat sullo stesso ramo
