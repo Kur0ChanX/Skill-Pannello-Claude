@@ -1,12 +1,11 @@
-# Ultima risposta di Claude (13/12/2026 09:42 ora italiana)
+# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
 
-Ho capito: usare il 4% rimasto per qualcosa di utile, senza chiudere la sessione.
+Sto chiudendo: resoconto scritto, guardia corretta e provata, mancano solo le chiusure di 2 temi.
 
-Fatto la cosa che vale di più con così poco: ho preparato la mappa dei 12 temi (dove sta l'incarico di ognuno e dove sono i pezzi già fatti stamattina). Alle 13:21 il lancio parte subito, senza perdere minuti a cercare. Salvata su GitHub (commit `72e7de2`).
+Ho capito: chiudere tutto entro le 14:00 e dare un senso alla giornata. Ecco il resoconto.
 
-Altro adesso non conviene: un aiutante in più finirebbe la sessione a metà lavoro, e sarebbe di nuovo spreco. Meglio che tu non mi scriva fino alle 13:21, così i punti restanti bastano per ripartire.
-
-───
-
-⚠️ Aspettano te: 1
-- Principale r4 · con l'altro …
+✅ FATTO
+- **Analisi del kit: 21 temi su 22 con il rapporto**, tutti su GitHub (commit `c8747e6`, uguale a quello in rete). L'ultimo (le prove messe alla prova) sta finendo; lo salvo appena arriva.
+- **Controllo di Fable sui 4 rapporti leggeri**: 9 trovate confermate, 4 corrette nei numeri o nella causa, 2 da non usare.
+- **Tutte le prove verdi**: 51 gruppi del kit, Sforzo 52 su 52.
+- **Una correzione in …
