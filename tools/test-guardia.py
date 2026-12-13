@@ -106,6 +106,54 @@ ALTRI = [
     ("mcp__github__create_or_update_file", {"path": "a.md", "message": "nota [skip ci]", "content": "x", "branch": "x"}, "deny"),
     ("mcp__github__push_files", {"branch": "x", "message": "Consegne 512", "files": []}, "passa"),
 ]
+# C6 10-1: forme dei comandi vietati che passavano (la guardia vedeva solo il comando scritto pulito a inizio riga).
+# Solo testo dato alla guardia: qui niente viene eseguito.
+C6_10_1 = [
+    ("echo x | xargs rm -rf", "deny"), ("ls | xargs -I {} rm -rf {}", "deny"), ("find . -name x -exec rm -rf {} +", "deny"),
+    ("bash -c \"rm -rf x\"", "deny"), ("sh -c 'rm -rf x'", "deny"), ("bash -lc 'git reset --hard'", "deny"),
+    ("eval \"rm -rf x\"", "deny"), ("\\rm -rf x", "deny"), ("command rm -rf x", "deny"), ("/bin/rm -rf x", "deny"),
+    ("\"rm\" -rf x", "deny"), ("r''m -rf x", "deny"), ("nice rm -rf x", "deny"), ("nohup rm -rf x", "deny"),
+    ("exec rm -rf x", "deny"), ("time rm -rf x", "deny"), ("sudo -u root rm -rf x", "deny"),
+    ("if true; then rm -rf x; fi", "deny"), ("{ rm -rf x; }", "deny"), ("for f in a; do rm -rf $f; done", "deny"),
+    ("! rm -rf x", "deny"), ("rm \\\n -rf x", "deny"), ("python3 -c \"import os; os.system('rm -rf x')\"", "deny"),
+    ("perl -e 'system(\"rm -rf x\")'", "deny"), ("python3 -c \"import shutil; shutil.rmtree('x')\"", "deny"),
+    ("node -e \"require('fs').rmSync('x',{recursive:true,force:true})\"", "deny"),
+    ("git -C . push -f", "deny"), ("git -c core.x=y push --force", "deny"), ("git --no-pager reset --hard", "deny"),
+    ("git -c alias.x='reset --hard' x", "deny"), ("git config alias.p 'push -f' && git p", "deny"),
+    ("git clean --force", "deny"), ("git push --mirror", "deny"), ("git push origin HEAD:+main", "deny"),
+    ("git push origin '+ramo'", "deny"), ("pgrep node | xargs kill", "deny"), ("/bin/kill 1", "deny"),
+    ("command kill 1", "deny"), ("builtin kill 1", "deny"), ("nohup pkill node", "deny"), ("env -i killall node", "deny"),
+    ("fuser -k 8080/tcp", "deny"), ("A=b rm -rf x", "deny"),
+    ("PYTHONPATH=. python3 -c \"import shutil; shutil.rmtree('x')\"", "deny"),
+    # devono passare ancora
+    ("NODE_ENV=production npm run build", "passa"), ("N=docs/x.md && wc -l $N", "passa"),
+    ("git push origin x --no-verify", "passa"), ("git -C app push -u origin x", "passa"),
+    ("git config --global alias.co checkout", "passa"), ("command -v node", "passa"), ("time npm run build", "passa"),
+    ("find . -name '*.md' -exec grep -l prova {} +", "passa"), ("for f in a b; do echo $f; done", "passa"),
+    ("if git diff --quiet; then echo pulito; fi", "passa"), ("bash -c 'echo ciao'", "passa"), ("git clean -n", "passa"),
+    ("python3 x.py | grep -c 'kill'", "passa"), ("nohup npm run dev > /tmp/dev.log 2>&1 &", "passa"),
+    ("env CI=1 npm run build", "passa"), ("exec > /tmp/x.log 2>&1", "passa"), ("awk '{ print $1 }' f.txt", "passa"),
+]
+# C6 10-2: REGOLE 🔒 «Rami e PR»: nessun ramo si cancella o si rinomina mai a mano.
+C6_10_2 = [
+    ("git push origin --delete ramo", "deny"), ("git push origin :ramo", "deny"), ("git branch -D ramo", "deny"),
+    ("git branch -m vecchio nuovo", "deny"), ("git update-ref -d refs/heads/x", "deny"),
+    ("git -C . branch --delete ramo", "deny"), ("git push -d origin ramo", "deny"),
+    # devono passare: guardare i rami, spingere, e la pulizia delle scorte (cancella da dentro Python)
+    ("git branch -a", "passa"), ("git branch --show-current", "passa"), ("git branch -r --merged origin/main", "passa"),
+    ("git push -u origin HEAD:claude/x", "passa"), ("git push --dry-run origin x", "passa"),
+    ("python3 -I tools/pulisci-scorte.py --unite", "passa"), ("git branch -vv | grep -m 1 x", "passa"),
+    ("git update-ref refs/remotes/origin/x HEAD", "passa"),
+]
+# C6 10-6: `shutil.rmtree` e simili si negano solo nel codice in linea (python3 -c, node -e), non nel testo cercato.
+C6_10_6 = [
+    ("python3 - <<'EOF'\nimport re\nprint(len(re.findall(r'shutil.rmtree', open('registro.txt').read())))\nEOF", "passa"),
+    ("grep -n 'shutil.rmtree' tools/pulisci-scorte.py", "passa"), ("grep -rn 'remove_tree' tools/", "passa"),
+    # il caso vero del 13/12 07:00 in piccolo: la frase «python -c» dentro un testo non è codice in linea
+    ("cat > /tmp/n.md <<'EOF'\nforme: heredoc, python -c con os.system o shutil.rmtree, e basta\nEOF", "passa"),
+    ("python3 -c \"import shutil; shutil.rmtree('x')\"", "deny"), ("python3 -Ic 'from shutil import rmtree as r; import shutil; shutil.rmtree(\"x\")'", "deny"),
+]
+BASH += C6_10_1 + C6_10_2 + C6_10_6
 
 errori = 0
 for cmd, atteso in BASH:

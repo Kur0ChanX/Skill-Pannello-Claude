@@ -3,7 +3,8 @@
 #   - Bash: comandi vietati anche dentro comandi composti (dopo ; && || | $( ), prove + commit nello
 #     stesso comando (E20), prove + push nello stesso comando (E310), script + commit mentre un merge è a metà (E286),
 #     «-- …» dopo `npm run prove:e2e` (E58), «playwright install», variabile
-#     CLAUDE_CODE_EFFORT_LEVEL.
+#     CLAUDE_CODE_EFFORT_LEVEL. C6: i vietati anche scritti in un altro modo (`command rm -rf`, `bash -c "…"`,
+#     `git -C . push -f`: forma_normale) e i rami cancellati o rinominati a mano (REGOLE 🔒 «Rami e PR»).
 #   - list_sessions senza limit o con limit oltre 4 (E23); non le chiamate di un mod, che non spendono token (C560).
 #   - add_repo di un repo diverso da questo: chiede conferma a Mario (spegne gli hook, E28).
 #   - merge_pull_request senza commit_message o con «[skip ci]» (E132: GitHub incolla i messaggi di tutti i
@@ -155,10 +156,68 @@ def controlla_cloudflare(cmd):
         esito("deny", "la chiave di Cloudflare non si legge né si stampa: la usa solo il lettore (node tools/cloudflare/lettore.mjs <modo>).")
 
 
+# C6 10-1: le regole sopra vedono solo il comando scritto pulito a inizio riga (45 forme vietate su 65 passavano:
+# `command rm -rf`, `bash -c "…"`, `git -C . push -f`…). forma_normale() riscrive il testo come lo legge la shell e le
+# regole si cercano anche lì. Il testo com'è resta guardato come prima: qui si AGGIUNGONO blocchi, non se ne toglie nessuno.
+GIT = r"git(?:\s+(?:-C|-c|--git-dir|--work-tree|--namespace)\s+(?:'[^']*'|\"[^\"]*\"|\S+)|\s+--[\w-]+(?:=\S+)?)*\s+"
+VIETATI_N = [
+    (INIZIO + GIT + r"push\b[^;&|\n]*(?:\s(?:-f\b|--force\b|--mirror\b|-[a-zA-Z]*f[a-zA-Z]*\b)|[\s:]['\"]?\+\S)", "push forzato"),
+    (INIZIO + GIT + r"reset\s+(?:[^;&|\n]*\s)?--hard\b", "git reset --hard"),
+    (INIZIO + GIT + r"clean\s+(?:[^;&|\n]*\s)?(?:-[a-zA-Z]*f|--force\b)", "git clean -f"),
+    (INIZIO + r"fuser\b[^;&|\n]*\s-[a-zA-Z]*k", "kill / pkill / killall"),
+    (INIZIO + r"git\b[^;&|\n]*\s(?:-c|config\b[^;&|\n]*)\s+['\"]?alias\.[^\n]*(?:push[^\n]*(?:\s-f\b|--force|\s\+)|reset[^\n]*--hard"
+              r"|clean[^\n]*(?:\s-[a-zA-Z]*f|--force)|[=\s]['\"]?!)", "alias di git che nasconde un comando vietato"),
+]
+# Codice scritto nel comando (python3 -c, node -e): solo a inizio comando, perché la frase «python -c» dentro un testo
+# (heredoc di appunti, messaggio di commit) non è codice in linea (falso allarme misurato sul comando vero del 13/12 07:00).
+IN_LINEA = INIZIO + r"(?:[\w./~-]*/)?(?:python3?|node|perl|ruby)\b[^\n;&|]*\s-[a-zA-Z]*[ce]\b"
+# C6 10-6: cercato SOLO nel codice in linea. Su tutto il testo negava anche chi cerca la parola (grep, un heredoc che legge
+# un registro).
+CODICE_VIETATO = r"\bshutil\.rmtree\b|\brm(?:dir)?Sync\s*\([^)]*recursive\s*:\s*true|\bremove_tree\b"
+# C6 10-2: REGOLE 🔒 «Rami e PR»: nessun ramo si cancella o si rinomina mai a mano (prima non c'era un blocco: 5 forme su 5
+# passavano). tools/pulisci-scorte.py cancella le scorte da dentro Python: la guardia vede solo il suo lancio, non lo ferma.
+RAMI_A_MANO = (INIZIO + GIT + r"(?:push\b[^;&|\n]*(?:\s--delete\b|\s-d\b|\s['\"]?:(?!refs/tags/)[\w/.-]+)"
+               r"|branch\s+(?:[^;&|\n]*\s)?-(?:[dDmM]|-delete|-move)\b|update-ref\s+(?:[^;&|\n]*\s)?-d\b)")
+
+
+def forma_normale(cmd):
+    """Il comando senza i trucchi di scrittura e con «; » al posto delle parole che lanciano un altro comando
+    (then, command, xargs, bash -c…): così INIZIO lo vede come un comando che comincia lì."""
+    s = cmd.replace("\\\n", " ")                                            # a capo con la barra
+    s = re.sub(r"(?<=\w)(?:''|\"\")(?=\w)", "", s)                          # r''m
+    s = re.sub(r"\\(?=[A-Za-z])", "", s)                                    # \rm
+    s = re.sub(r"(?<![\w/.-])(?:/usr(?:/local)?)?/s?bin/(?=[a-z])", "", s)  # /bin/rm
+    s = re.sub(r"(?<![\w-])['\"]([a-z]+)['\"](?=\s)", r"\1", s)             # "rm" -rf
+    s = re.sub(r"(?<![\w.-])(?:then|do|else|elif|if|while|until|command|builtin|exec|nohup|time|-exec(?:dir)?|eval)"
+               r"\s+['\"]?", "; ", s)
+    s = re.sub(r"(?<![\w.$-])[{!]\s+", "; ", s)                             # { rm -rf x; }   ! rm -rf x
+    s = re.sub(r"(?<![\w.-])nice(?:\s+-n)?(?:\s+-?\d+)?\s+", "; ", s)
+    s = re.sub(r"(?<![\w.-])xargs(?:\s+-[a-zA-Z0-9]+(?:\s+(?:\d+|\{\}|%))?|\s+--[\w-]+(?:=\S+)?)*\s+", "; ", s)
+    s = re.sub(r"(?<![\w.-])sudo(?:\s+-[ugCDhpRrT]\s+\S+|\s+-[a-zA-Z]+)*\s+", "; ", s)
+    s = re.sub(r"(?<![\w.-])env(?:\s+-\S+|\s+\w+=\S*)*\s+(?=[a-z])", "; ", s)
+    s = re.sub(r"(?<![\w.-])(?:ba|z|da)?sh\s+(?:-[a-z]+\s+)*-[a-z]*c[a-z]*\s+['\"]?", "; ", s)  # bash -c "…", sh -lc '…'
+    # A=b rm -rf x: variabili davanti al comando (per ultime: così valgono anche dopo sudo, then…); il testo resta, si aggiunge «; »
+    s = re.sub(r"((?:^|[;&|(`\n]|\$\()\s*(?:[A-Za-z_]\w*=(?:'[^']*'|\"[^\"]*\"|[^\s;&|]*)\s+)+)(?=\S)", r"\1; ", s)
+    return s
+
+
+def codice_in_linea(normale):
+    """Dal primo `python3 -c` / `node -e` in poi (vuoto se non c'è): lì un comando può stare dentro una stringa."""
+    m = re.search(IN_LINEA, normale)
+    return normale[m.start():] if m else ""
+
+
 def controlla_bash(cmd):
-    for schema, nome in VIETATI:
-        if re.search(schema, cmd):
+    normale = forma_normale(cmd)
+    codice = codice_in_linea(normale)
+    # C6 10-1: il testo com'è (come prima), la forma normale e, nel codice in linea, anche dentro apici e parentesi
+    testi = [cmd, normale] + ([re.sub(r"['\"(\[]", ";", codice)] if codice else [])
+    for schema, nome in VIETATI + VIETATI_N + [(CODICE_VIETATO, "rm ricorsivo forzato")]:
+        if any(re.search(schema, t) for t in ([codice] if schema == CODICE_VIETATO else testi)):
             esito("deny", f"comando vietato ({nome}). Regola «DIVIETO ASSOLUTO» di CLAUDE.md: usa un modo normale e sicuro o fermati e spiega a Mario.")
+    if any(re.search(RAMI_A_MANO, t) for t in testi):
+        esito("deny", "ramo cancellato o rinominato a mano. Regola 🔒 «Rami e PR»: nessun ramo si cancella o si rinomina mai a mano "
+                      "(le scorte le pulisce tools/pulisci-scorte.py). Se serve davvero: fermati e chiedi a Mario.")
     for schema, nome in FILE_DI_SISTEMA:
         if re.search(schema, cmd):
             esito("deny", f"file di sistema del contenitore (E627: {nome}). Guasta il contenitore e la sessione si perde (E153). "
