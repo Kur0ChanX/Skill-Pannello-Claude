@@ -23,7 +23,7 @@
 ### Punto esatto
 - 07:58 F1 lanciata. **Prossimo passo**: all'arrivo dei risultati leggere le sintesi (non i rapporti interi), fare la tabella di F2 qui sotto.
 
-## 13/12 08:00-08:06 · ordini arrivati a turno in corso (interi)
+## 13/12 07:58-08:02 · ordini arrivati a turno in corso (interi)
 - «metti più aiutanti»
 - «sfrutta al massimo i token fino al riavvio delle 14» + foto `archivio/C6/mario-2026-12-13-0759-utilizzo.jpg` (contesto 264,9k di 395k; limite della settimana: tutti i modelli 45% usato, solo Fable 2% usato, si azzerano alle 14:00). Letto come: usare molto Fable e molti aiutanti fino alle 14:00, sempre per lavoro vero.
 - Scelta: da 6 a 13 temi (13 pensatori Fable + 13 controllori Opus). Il kit a 275k dice «niente aiutanti nuovi fino al riassunto»: vale l'ordine di Mario, ma PRIMA ho scritto qui lo stato, così il riassunto non perde gli aiutanti.
@@ -31,7 +31,7 @@
 ### Aiutanti aperti (copione «audit-kit», 2 alla volta per lancio; il risultato arriva da solo come notifica)
 - Copione: `/root/.claude/projects/-home-user-Skill-Pannello-Claude/65300bd8-ec0a-5656-80c6-f50dc6138a2e/workflows/scripts/audit-kit-wf_41b0b070-92f.js` (si rilancia con `Workflow({scriptPath, args: [...]})`).
 - Lancio A `wf_41b0b070-92f`: temi 01 messaggi degli hook, 02 velocità e robustezza.
-- Lanci B (03 compattazione, 04 Sforzo, 07 skill), C (05 testi, 06 novità del motore, 08 errori), D (09 idee dal web, 10 guardia, 11 avvio e scorta), E (12 Sforzo da zero, 13 memoria da zero): numeri nella riga sotto appena partiti.
+- Lancio B `wf_8b81bcdd-d05`: 03 compattazione, 04 Sforzo, 07 skill · Lancio C `wf_9baa87b0-5dc`: 05 testi, 06 novità del motore, 08 errori · Lancio D `wf_399209b0-8eb`: 09 idee dal web, 10 guardia, 11 avvio e scorta · Lancio E `wf_fa14d411-daa`: 12 Sforzo da zero, 13 memoria da zero (pensiero al massimo). Partiti tutti alle 08:02.
 - Da ognuno aspetto: rapporto in `archivio/C6/rapporti/<NN-tema>.md` (con la sezione «Verifica») e, nella notifica, sintesi + trovate con verdetto (confermata / smontata / in parte). Gli aiutanti NON fanno commit: i rapporti li salvo io.
 
 ### Idee mie da pesare in F2 (ancora ipotesi, niente è provato)
@@ -43,5 +43,5 @@
 6. Una mod «kit» nel negozio ynoy solo per ciò che il motore fa meglio a zero token (pubblicazione solo col sì di Mario).
 - Sforzo dal vivo (02:05): conto passi `{giu 3, tot 3, rotture 0}`; dopo il riavvio delle 07:52 la mod 0.8.0 è accesa (segno nuovo nell'archivio).
 
-### Punto esatto (08:06)
+### Punto esatto (08:02)
 - F1 in corso. **Prossimo passo**: a ogni notifica di un lancio finito → `git add archivio/C6 && commit`, leggere SOLO sintesi e trovate, riempire la tabella F2 qui sotto (tema · trovata · verdetto · valore/costo/rischio · decisione). Finiti tutti: scegliere le onde di F3 (file separati per aiutante, aiutanti senza commit, prove «dato → atteso», collaudo mio). Vincolo d'ordine: prima i difetti confermati con prova, poi le idee nuove. Stop alle 14:00 col resoconto.
