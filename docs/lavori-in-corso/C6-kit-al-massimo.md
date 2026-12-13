@@ -179,3 +179,4 @@
 - 16:26 Fatti A (interruttori titolo accesi, `e403ee4`) e B (aiutanti nello scratchpad, skill chat-parallela + LEGGIMI 15-16). C e D aspettano la misura dei blocchi del 14-15/12. Prossimo dal resoconto: voce 14 (3 prove mancanti in handoff-check e ponte).
 - 16:27 Voce 14, parte 1: prove 15-1 e 15-2 in test-handoff-check (94/94; i due guasti messi apposta ora vengono presi, 93/94). Prossimo: 15-3 (prove del ponte «DA SALVARE O ALLINEARE»).
 - 16:29 Voce 14 finita: 15-3 nel test del ponte (ERRORI 0; i due guasti messi apposta ora presi). Le 3 prove mancanti ci sono tutte. Prossimo dal resoconto: voce 6 (pannello Sessioni, il controllo del kit guarda la fonte vecchia).
+- 16:31 Voce 6 fatta (20-1): riquadro-sessioni legge la fonte giusta; prova 74; dal vivo copia 0.5.0 → 0.11.0. Manca 20-2 (avviso se la copia è vecchia). Prossimo: voce 7 (skill senza «quando usarla», prova di 10 minuti).

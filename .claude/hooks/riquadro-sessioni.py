@@ -26,9 +26,11 @@ import sys
 import time
 import urllib.request
 
-FONTE = "https://raw.githubusercontent.com/RVC-Operation-by-YNOY-CORP/RVC"
-RAMO = "claude/rvc-ramo-definitivo"
-CARTELLA = ".claude/skills/sessioni"
+# C6 20-1: dalla v0.5.2 la fonte è il repo pubblico del pannello (come `sessioni/hooks/register.tsx`); prima RVC, ferma alla 0.5.0.
+FONTE = "https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude"
+RAMO = "main"
+CARTELLA_FONTE = "sessioni"  # dove sta il pannello dentro la fonte
+CARTELLA = ".claude/skills/sessioni"  # dove sta la copia, sotto la casa
 MANIFESTO = ".claude-plugin/plugin.json"
 MODULO = "hooks/register.tsx"
 TEMPO = 5.0           # secondi in tutto, rete compresa
@@ -129,7 +131,7 @@ def installa(radice, scadenza):
     locale = stato(radice)
     if locale is None:
         return True
-    j = json.loads(scarica(f"{FONTE}/{RAMO}/{CARTELLA}/pubblicata.json", scadenza))
+    j = json.loads(scarica(f"{FONTE}/{RAMO}/{CARTELLA_FONTE}/pubblicata.json", scadenza))
     if not isinstance(j, dict) or j.get("nome") != "sessioni" or not numeri(j.get("versione")):
         return False
     if locale != "manca" and not piu_nuova(j["versione"], locale):
@@ -145,7 +147,7 @@ def installa(radice, scadenza):
         return False
 
     # Prima tutto in memoria e controllato; solo dopo si scrive.
-    testi = {n: scarica(f"{FONTE}/{commit}/{CARTELLA}/{n}", scadenza) for n in nomi}
+    testi = {n: scarica(f"{FONTE}/{commit}/{CARTELLA_FONTE}/{n}", scadenza) for n in nomi}
     if versione_di(testi[MANIFESTO]) != j["versione"]:
         return False
     if "export const register" not in testi[MODULO] or f"VERSIONE = '{j['versione']}'" not in testi[MODULO]:

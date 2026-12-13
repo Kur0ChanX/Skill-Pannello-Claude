@@ -81,13 +81,13 @@ def pubblica(v, commit=COMMIT, file=None, cambia=None, puntatore=None):
     nomi = list(testi) if file is None else file
     scritto = {"nome": "sessioni", "versione": v, "commit": commit, "file": nomi}
     scritto.update(puntatore or {})
-    pagine[f"/fonte/{m.RAMO}/{m.CARTELLA}/pubblicata.json"] = (200, json.dumps(scritto))
+    pagine[f"/fonte/{m.RAMO}/{m.CARTELLA_FONTE}/pubblicata.json"] = (200, json.dumps(scritto))
     for n, t in testi.items():
         if t is not None:
-            pagine[f"/fonte/{commit}/{m.CARTELLA}/{n}"] = (200, t)
+            pagine[f"/fonte/{commit}/{m.CARTELLA_FONTE}/{n}"] = (200, t)
     for n in nomi if isinstance(nomi, list) else []:  # anche i nomi storti la fonte li dà: li deve fermare la regola dei nomi
         if n not in testi:
-            pagine[f"/fonte/{commit}/{m.CARTELLA}/{n}"] = (200, "contenuto di un file che non è del riquadro\n")
+            pagine[f"/fonte/{commit}/{m.CARTELLA_FONTE}/{n}"] = (200, "contenuto di un file che non è del riquadro\n")
     return testi
 
 
@@ -217,11 +217,11 @@ with tempfile.TemporaryDirectory() as base:
         controlla(scritti == [] and not os.path.exists(radice) and len(chiesti) >= 1, f"{nome}: 0 scritture")
     casa, radice = casa_nuova(base)
     pagine.clear()
-    pagine[f"/fonte/{m.RAMO}/{m.CARTELLA}/pubblicata.json"] = (200, "<html>non è JSON</html>")
+    pagine[f"/fonte/{m.RAMO}/{m.CARTELLA_FONTE}/pubblicata.json"] = (200, "<html>non è JSON</html>")
     controlla(giro()[1] == [] and not os.path.exists(radice), "puntatore che non è JSON: 0 scritture")
     casa, radice = casa_nuova(base)
     pubblica("0.4.1")
-    pagine[f"/fonte/{m.RAMO}/{m.CARTELLA}/pubblicata.json"] = (302, "", {"Location": f"{BASE}/altrove.json"})
+    pagine[f"/fonte/{m.RAMO}/{m.CARTELLA_FONTE}/pubblicata.json"] = (302, "", {"Location": f"{BASE}/altrove.json"})
     pagine["/fonte/altrove.json"] = (200, json.dumps({"nome": "sessioni", "versione": "0.4.1", "commit": COMMIT, "file": buoni}))
     chiesti, scritti = giro()
     controlla(scritti == [] and "/fonte/altrove.json" not in chiesti, "rinvio a un altro indirizzo: non seguito")
@@ -326,8 +326,13 @@ if os.path.isfile(impostazioni):
         controlla(len(miei) == 1 and ">/dev/null 2>&1 || true" in miei[0], f"{evento}: collegato una volta, in silenzio")
 
 # 10 · Dove c'è il riquadro (la fonte): le stesse regole del suo codice, parola per parola.
-codice = os.path.join(QUI, *DENTRO, "hooks", "register.tsx")
-if os.path.isfile(codice):
+# C6 20-1: dalla v0.5.2 il codice sta in `sessioni/` di questo repo; prima in `.claude/skills/sessioni` di RVC. Dove c'è,
+# il controllo non si salta mai in silenzio: prima guardava solo il posto vecchio e la fonte sbagliata passava verde.
+codice = next((c for c in (os.path.join(QUI, "sessioni", "hooks", "register.tsx"), os.path.join(QUI, *DENTRO, "hooks", "register.tsx"))
+               if os.path.isfile(c)), "")
+if os.path.isfile(os.path.join(QUI, "sessioni", "pubblicata.json")):
+    controlla(bool(codice), "repo del pannello: trovo register.tsx")
+if codice:
     import re
     testo = open(codice, encoding="utf-8").read()
 
@@ -341,7 +346,7 @@ if os.path.isfile(codice):
     spec = importlib.util.spec_from_file_location("riquadro_vero", HOOK)
     vero = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(vero)
-    for nome in ("FONTE", "RAMO", "CARTELLA", "MANIFESTO", "MODULO"):
+    for nome in ("FONTE", "RAMO", "CARTELLA_FONTE", "CARTELLA", "MANIFESTO", "MODULO"):
         controlla(costante(nome).strip("'") == getattr(vero, nome), f"{nome} uguale a quello del riquadro")
     controlla("j.file.length > 12" in testo and m.MAX_FILE == 12, "al massimo 12 file, come il riquadro")
 

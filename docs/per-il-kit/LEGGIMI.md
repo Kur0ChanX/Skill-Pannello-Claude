@@ -90,3 +90,6 @@ In `tools/test-handoff-check.py`: `lancia()` accetta `percorso=` (registro scrit
 
 ## 18. Prove del ponte per «DA SALVARE O ALLINEARE» (13/12, C6 15-3)
 In `tools/test-ponte-riassunto.py`, in fondo: origin finto (repo vuoto), 3 prove: ramo pari → nessuna riga; 1 commit locale in più → «1 salvataggi non ancora su GitHub (push)»; origin avanti di 2 → «ramo indietro di 2». Prima toglie l'origin finto della prova A4. Guasti messi apposta con `PONTE_HOOK` (riga del push tolta, riga del ritardo tolta): prima verdi, ora ERRORI 1 ciascuno. Hook non toccato.
+
+## 19. Pannello Sessioni: l'hook del kit guardava la fonte vecchia (13/12, C6 20-1)
+In `.claude/hooks/riquadro-sessioni.py`: `FONTE` = `https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude`, `RAMO` = `main`, nuova `CARTELLA_FONTE = "sessioni"` (dentro la fonte) distinta da `CARTELLA` (la copia sotto la casa), come in `sessioni/hooks/register.tsx` righe 196-199. Prima leggeva RVC, ferma alla 0.5.0, e diceva «già l'ultima». `tools/test-riquadro-sessioni.py`: la sezione 10 cerca il codice anche in `sessioni/` (prima solo nel posto vecchio, e si saltava in silenzio) e confronta anche `CARTELLA_FONTE`; la fonte finta usa `CARTELLA_FONTE`. Rossa prima («FONTE uguale» fallita), verde dopo (74 controlli, prima 56). Dal vivo: copia del contenitore da 0.5.0 a 0.11.0.
