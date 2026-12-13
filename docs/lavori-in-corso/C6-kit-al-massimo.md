@@ -88,6 +88,21 @@
 | 10-3 | Il testo dei file scritti con heredoc conta come comando (falsi allarmi) | 3/1/2 | allenta un controllo → domanda a Mario |
 | 10-5 | GitHub non protegge nessun ramo dal push forzato | 5/1/1 | domanda a Mario (impostazione di GitHub) |
 | 10-4 | Manca la seconda guardia dell'ambiente | 4/1/1 | chat degli ambienti (già detto a Mario) |
+| 04-1 | Sforzo 0.8.0: il «per passo» non arriva mai al motore (0 cambi su 370 passi); riga e conto dicono numeri falsi. Regola nei tipi delle mod: un livello sui soli esiti dei comandi non viene mandato | 5/2/1 | F3 gruppo «sforzo» → 0.8.1 (`PER_PASSO = false`, riga e conto senza passi) |
+| 04-2 | Un messaggio di Mario a metà turno fa scendere il livello di un gradino per 4-5 passi | 5/1/1 | F3 «sforzo» |
+| 04-3 | Scatola nera: la mod scrive il livello VISTO dal motore a ogni passo (zero token) + conto «scarti» | 4/2/1 | F3 «sforzo» |
+| 04-6 | Il conto guardi anche i passi per messaggio | 3/1/1 | F3 «sforzo» se resta semplice |
+| 04-4 | Gli aiutanti ereditano Max: 720k token di uscita, più della chat | 4/3/3 | domanda a Mario (C1: aiutanti mai toccati) |
+| 04-5 | Codice rimasto dalle teorie sbagliate di E10, strada Haiku mai usata | 2/2/2 | dopo (pulizia) |
+| 01-1 | Il « ❓N» del titolo lo può mettere da solo `titolo-forma.py` (updatedInput) | 4/2/2 | F3 gruppo «titoli», dietro interruttore spento; prova dal vivo mia |
+| 01-2 | Verde a inizio turno messo dall'hook (sessionTitle): 24 risposte in più su 34 vengono da `titolo-giallo.py` | 4/2/3 | F3 «titoli», dietro interruttore; prova dal vivo mia |
+| 01-3 | RIAVVIO ripete il 73% delle frasi | 3/2/2 | F3 gruppo «avvisi» |
+| 01-4 | C458 «MOTORE E IMPEGNO» contraddice la mod Sforzo | 2/1/1 | F3 «avvisi» |
+| 01-5 | «Ora nel futuro»: falsi allarmi su orari programmati e citazioni | 2/1/2 | F3 «avvisi» |
+| 01-6 | «File del kit» ripetuto a ogni modifica | 2/1/1 | F3 «avvisi» |
+| idee mie | «Cancello unico di Stop» e «comando prima del finale» | — | BOCCIATE dalla misura (1 sola cascata in 15 turni) |
 
 - 08:34 F3 gruppi «ponte» e «guardia» lanciati (`wf_54c46d30-a7d`, copione `…/workflows/scripts/c6-correzioni-wf_54c46d30-a7d.js`): lavorano in una COPIA del repo (gli hook veri sono accesi), prova rossa prima del cambio, esce `archivio/C6/correzioni/<gruppo>.patch` + note. Io: rileggo la patch, la applico, rilancio le prove, commit; poi copia in `docs/per-il-kit/`.
 - **Prossimo passo**: alle notifiche (04+01, 14+13, correzioni) → righe nuove in tabella, patch da rivedere e applicare, poi le domande a Mario una alla volta (10-5 per prima).
+- 08:37 F3 gruppi «sforzo» (`wf_42f05e52-113`), «titoli» e «avvisi» (`wf_d07ae93c-715`) lanciati, stesso copione delle correzioni. Punti spesi: ~26 su 100 alle 08:35 (stima).
+- **E14**: alle 08:02 ho detto a Mario «per passo dal vivo: 3 passi su 3»: era il contatore della mod, non il motore. Da correggere con lui nel prossimo messaggio (fatto alle 08:38).
