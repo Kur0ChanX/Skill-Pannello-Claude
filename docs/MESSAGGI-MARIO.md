@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-12 23:48 · 01Rwcxc48Y5h
-fammi sapere cosa ne pensi
-
 ## 2026-12-12 23:51 · 01Rwcxc48Y5h
 insegnante non mi serve dimmi se le altre 2 nello specifico sono scritte meglio anche se doppioni magari le sue funzionano meglio poi guarda cosa mi rispondi alla fine
 
@@ -121,3 +118,6 @@ cerca di chiudere tutto dalle 13:20 alle 14 con un senso a questo spreco di oggi
 
 ## 2026-12-13 09:42 · 01Rwcxc48Y5h
 hai 4% forse riesci a chiudere quelcosa di utile
+
+## 2026-12-13 16:05 · 01Rwcxc48Y5h
+hai finito tutto?
