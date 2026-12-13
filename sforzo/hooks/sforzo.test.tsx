@@ -158,6 +158,7 @@ describe('nella chat', () => {
   let modelli: string[] = []
   let rompiHaiku = false
   let copiaSotto = false
+  let archivioMuto = false // finge una copia rimasta indietro, che non legge più l'archivio
   let archivio = new Map<string, unknown>() // $.store finto, in memoria // finge un'altra copia della mod più vicina al motore, che scrive già la sua riga
   const avvio = async ($: any, on: any, visti: unknown[], contesto = 1000, stopBlocca = false) => {
     on('command.register', () => ({ value: { command: 'sforzo' } }))
@@ -171,9 +172,14 @@ describe('nella chat', () => {
     modelli = []
     rompiHaiku = false
     copiaSotto = false
+    archivioMuto = false
     archivio = new Map<string, unknown>()
     const versioni = new Map<string, number>() // come l'archivio vero: la versione cambia a ogni scrittura
-    on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key), version: versioni.get(e.key) ?? 0 }))
+    on('store.get', (_: unknown, e: any) => {
+      if (archivioMuto) throw new Error('archivio non raggiungibile')
+
+      return { value: archivio.get(e.key), version: versioni.get(e.key) ?? 0 }
+    })
     on('store.set', (_: unknown, e: any) => {
       const v = versioni.get(e.key) ?? 0
       if (e.ifVersion !== undefined && e.ifVersion !== v) return { value: { isSet: false, version: v } }
@@ -422,6 +428,13 @@ describe('nella chat', () => {
     expect(await passo($, 'xhigh')).toBe('ok')
     await fine($)
     expect(await giro($, 'prova questo')).toContain('🧠 Sforzo') // il turno dopo la riga torna
+  })
+  test('copia che non legge più l\'archivio: sta ferma, niente riga e livello com\'era (foto delle 01:36)', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 20_000)
+    archivioMuto = true
+    expect(await giro($, 'grazie')).toBe('ok')
+    expect(visti).toEqual(['xhigh'])
   })
   test('una copia vecchia lascia passare tutto: niente riga, livello e motore com’erano', async ($, on) => {
     const visti: unknown[] = []
