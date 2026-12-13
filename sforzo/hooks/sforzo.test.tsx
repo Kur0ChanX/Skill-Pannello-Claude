@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiFermo, FERMO, FERMO_DA, FERMO_DOPO, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
+import { DIFFERITI, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiFermo, FERMO, FERMO_DA, FERMO_DOPO, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -891,5 +891,26 @@ describe('C8 spia del prompt', () => {
     expect((archivio.get(IMPRONTE) as any[]).length).toBe(2)
     for (let i = 0; i < 20; i++) { testo = `t${i}`; await comp() }
     expect((archivio.get(IMPRONTE) as any[]).length).toBe(12)
+  })
+})
+
+// C8 B (18-5): strumenti pesanti e quasi mai usati (Artifact ~17k token) dietro ToolSearch: non si rileggono a ogni
+// passo; quando servono, un passo in più («select:Artifact»). /sforzo strumenti spento li rimette (dal riassunto dopo).
+describe('C8 strumenti differiti', () => {
+  test('Artifact e gli altri vanno dietro la ricerca, Bash no; spento = com\'erano', async ($, on) => {
+    const archivio = new Map<string, unknown>()
+    on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key), version: 0 }))
+    on('store.set', (_: unknown, e: any) => { archivio.set(e.key, JSON.parse(JSON.stringify(e.value))); return { value: undefined } })
+    on('command.register', () => ({ value: { command: 'sforzo' } }))
+    on('fs.read', () => ({ value: '{}' }))
+    on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
+    on('tool.describe', (_: unknown, e: any) => ({ description: e.description }))
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    const d = (tool: string) => ($.tool as any).describe({ tool, description: 'x', provider: { kind: 'core' } })
+    expect(DIFFERITI).toContain('Artifact')
+    expect((await d('Artifact')).isDeferred).toBe(true)
+    expect((await d('Bash')).isDeferred).toBe(undefined)
+    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'strumenti spento' } as any))).toContain('spento')
+    expect((await d('Artifact')).isDeferred).toBe(undefined)
   })
 })
