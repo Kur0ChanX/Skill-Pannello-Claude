@@ -43,7 +43,7 @@ FONTE: F13 (2.1.345). `handoff-check.py`, `spreco-token.py` e `termo-fable.py` p
 FONTE: F8, F9. Una prova che l'uscita di `ponte-riassunto.py prima` resti sotto 10.000 caratteri (oltre viene tagliata, non salvata) e che gli avvisi sommati di una chiamata restino sotto 2.000. Se il lavoro di oggi sul ponte la ha già, si salta.
 
 **09-6 · idea · Dopo il riassunto le skill si rileggono** (valore 3 · costo 1 · rischio 1)
-FONTE: F7. I corpi delle skill più vecchie possono sparire. Cambio: una riga nella parte «dopo» del ponte: «prima di consegne, domande o pr rileggi la skill». Una regola con `paths:` che deve valere sempre va nel `CLAUDE.md` (oggi `.claude/rules/` risulta vuota: guardata solo nel diario del lavoro interrotto).
+FONTE: F7. I corpi delle skill più vecchie possono sparire. Cambio: una riga nella parte «dopo» del ponte: «prima di consegne, domande o pr rileggi la skill». Una regola con `paths:` che deve valere sempre va nel `CLAUDE.md`. Nota: la cartella `.claude/rules/` oggi non c'è (`ls`, 13/12), mentre il `CLAUDE.md` del progetto la nomina.
 
 **09-7 · ipotesi · Finestra del riassunto: 395.000 scritto, 301.000 misurato** (valore 4 · costo 1 · rischio 1)
 FONTE: `.claude/settings.json` (`autoCompactWindow: 395000`, commit 3ef5fae dell'11/12) contro i rapporti 03 e 13 (4 riassunti a 300.700–302.013); F13 (2.1.345: `/autocompact` salvato per account). Ipotesi, non provata: un valore salvato nell'account o per motore vince su quello del repo. Se è così l'handoff a 350.000 non scatta mai prima del riassunto. Prova: `/autocompact` in una sessione cloud e leggere il valore.
