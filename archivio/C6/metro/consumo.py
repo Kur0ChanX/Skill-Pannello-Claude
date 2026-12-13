@@ -40,7 +40,7 @@ print(f'finestra {da[11:]} → {a[11:] if a != "9999" else "adesso"} (UTC)')
 for (chi, modello), d in sorted(tot.items()):
     # peso in «token di uscita equivalenti»: ingresso 1/5, scrittura memoria 1/4, lettura memoria 1/50
     peso = d[3] + d[0] / 5 + d[1] / 4 + d[2] / 50
-    if 'opus' in modello: peso *= PESO_OPUS if (PESO_OPUS := float(os.environ.get('PESO_OPUS', '0.33'))) else 1
+    if 'opus' in modello: peso *= PESO_OPUS if (PESO_OPUS := float(os.environ.get('PESO_OPUS', '1.0'))) else 1
     if 'haiku' in modello: peso *= 0.07
     peso_tot += peso
     print(f'{chi:8} {modello[:22]:22} chiamate {d[4]:5} · ingresso {d[0]:9} · scrive {d[1]:9} · legge {d[2]:10} · uscita {d[3]:8} · peso {peso/1000:8.0f}k')
