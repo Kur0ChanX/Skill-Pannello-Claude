@@ -1,12 +1,14 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 08:57 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
+Ho capito: sei a metà dei passi su GitHub e ti serve una mano. Dalla foto sei messo bene.
 
-🧠 Fable · Max
+👉 DA FARE TU
+A cosa serve: finire la regola che protegge i due rami. Nella foto hai già fatto giusto «Active», la «Bypass list» vuota e il primo ramo («Default» = «main»). Ti mancano 4 passi.
 
-───
-✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+1. Tocca **Add target** (a destra di «Branch targeting criteria») e scegli la voce per scrivere un nome. Dovrebbe chiamarsi «Include by pattern».
+2. Nella casella che si apre incolla questo e conferma:
+```
+claude/laughing-dirac-w3iiea
+```
+   Cosa deve comparire: sotto «Default» una seconda riga con quel nome.
+3. …
