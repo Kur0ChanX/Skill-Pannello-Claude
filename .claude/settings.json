@@ -120,52 +120,52 @@
           },
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/cancello-fatto.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/cancello-fatto.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 15
           },
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/consegne-push.py\" stop",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/consegne-push.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" stop",
             "timeout": 20
           },
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/lingua-check.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/lingua-check.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/notifiche-lette.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/notifiche-lette.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/giri-fermi.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/giri-fermi.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 75
           },
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/domande-chiare.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/domande-chiare.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/titolo-giallo.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/titolo-giallo.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/nastro-check.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/nastro-check.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/promesse.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/promesse.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/foto-chieste.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/foto-chieste.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 10
           },
           {
@@ -185,7 +185,7 @@
           },
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-check.py\" stop"
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-check.py\"; [ -f \"$f\" ] || exit 1; python3 \"$f\" stop"
           }
         ]
       }
@@ -206,7 +206,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/titolo-forma.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/titolo-forma.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 10
           }
         ]
@@ -216,7 +216,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-nuova-sessione.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-nuova-sessione.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 10
           }
         ]
@@ -321,7 +321,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/foto-check.py\""
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/foto-check.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\""
           }
         ]
       }
@@ -361,7 +361,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-js.py\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-js.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 30
           },
           {
