@@ -72,3 +72,22 @@
 - **Prossimo passo**: alla notifica → `python3 -I archivio/C6/metro/consumo.py 07:20` (punti spesi = peso/32k), commit dei rapporti, tabella F2, lancio dello scaglione 2 se i punti bastano.
 - 08:29 foto di Mario: sessione 15% (si azzera 13:19), settimana 60%, Fable 32%. Metro ritarato (stima): Opus pesa come Fable (non fa risparmiare punti di sessione), **1 punto ≈ 30k di peso**. Un tema ripreso costa ~3,3 punti (40% è il primo caricamento del contesto). I miei passi costano ~0,14 punti l'uno a 208k di contesto: turni corti.
 - Conti (08:30): spesi ~16 punti su 100. Piano dei punti fino alle ~13:19: scaglione 1 ~25 in tutto → F2 ~4 → F3 (correzioni con prova rossa prima) ~35 → miei controlli ~12 → riserva ~12; verso le 12:30 i punti sopra la riserva vanno ai temi rimasti. Dalle ~13:19: temi rimasti + verifica di tutti i cambi + resoconto.
+
+## F2 · tabella delle trovate (rapporti in `archivio/C6/rapporti/`; v = valore, c = costo, r = rischio, da 1 a 5)
+| Trovata | Cosa | v/c/r | Decisione |
+|---|---|---|---|
+| 03-1 | Nel ponte una foto cancella le parole di Mario (base64 al posto di «[foto]») | 4/1/1 | F3 gruppo «ponte» |
+| 03-4 | «ULTIMA RICHIESTA» del riassunto vecchia 3 volte su 4 → riga «ULTIMA RICHIESTA VERA» dal registro | 4/1/1 | F3 «ponte» |
+| 03-2 | «ERRORI NUOVI» del ponte con voci doppie e superate | 4/2/2 | F3 «ponte» |
+| 03-3 | Il ponte non vede i file scritti con Bash: avviso falso | 3/2/2 | F3 «ponte» |
+| 03-5 | Il ponte chiede un quiz che non esiste | 3/1/1 | F3 «ponte» (subito: non chiederlo); il quiz vero dopo il tema 13 |
+| 03-6 | «Causa provata» nasce prima del riassunto: difesa a monte | 3/1/1 | idea, da pesare (hook nuovo = token) |
+| 10-1 | Guardia: 45 forme vietate su 65 passano (bash -c, xargs, \rm, git -C…) | 5/2/2 | F3 gruppo «guardia» |
+| 10-2 | Rami cancellati o rinominati a mano: nessun controllo | 4/1/1 | F3 «guardia» |
+| 10-6 | Il prototipo dà un falso allarme sui comandi veri | 3/1/1 | F3 «guardia» |
+| 10-3 | Il testo dei file scritti con heredoc conta come comando (falsi allarmi) | 3/1/2 | allenta un controllo → domanda a Mario |
+| 10-5 | GitHub non protegge nessun ramo dal push forzato | 5/1/1 | domanda a Mario (impostazione di GitHub) |
+| 10-4 | Manca la seconda guardia dell'ambiente | 4/1/1 | chat degli ambienti (già detto a Mario) |
+
+- 08:34 F3 gruppi «ponte» e «guardia» lanciati (`wf_54c46d30-a7d`, copione `…/workflows/scripts/c6-correzioni-wf_54c46d30-a7d.js`): lavorano in una COPIA del repo (gli hook veri sono accesi), prova rossa prima del cambio, esce `archivio/C6/correzioni/<gruppo>.patch` + note. Io: rileggo la patch, la applico, rilancio le prove, commit; poi copia in `docs/per-il-kit/`.
+- **Prossimo passo**: alle notifiche (04+01, 14+13, correzioni) → righe nuove in tabella, patch da rivedere e applicare, poi le domande a Mario una alla volta (10-5 per prima).
