@@ -8,6 +8,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 13/12 · 🟡 Principale r9 · foto di «Utilizzo» dell'app: serve a sapere quanto pesa Sonnet sulla sessione prima di lanciare gli altri 14 temi (C6).
 - 12/12 · 🟡 Principale r4 · 👉 C4: con l'altro account collegare GitHub (claude.ai/connect-github, accesso a Skill-Pannello-Claude), poi il testo alla chat del kit e foto; solo dopo rendere privato.
 - 13/12 · 🔎 · 🟡 Principale r6 · Sforzo E10/E12: una sola riga «🧠 Sforzo» in fondo alle risposte (causa nuova: le copiavo io; filtro 0.7.4 acceso dal turno dopo le 01:5x). 👁 Lo vedi: in fondo alle risposte, una riga «🧠 Sforzo» sola · prova: conteggio delle righe nel registro della chat e «righe tolte» in `/sforzo conto`. Anche (r9): scrivi «/sforzo aiutanti» → Cosa devi vedere: «🧠 Aiutanti «sotto»: …».
 
