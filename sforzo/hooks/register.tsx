@@ -527,6 +527,39 @@ const fineCosto = async ($: EngineInterface, k: CostoStato): Promise<void> => {
   const limiti = (u.rateLimits ?? []).map((l) => ({ kind: l.kind, percentUsed: l.percentUsed, ...(l.resetsAt ? { resetsAt: l.resetsAt } : {}) }))
   await $.store.set(COSTI, aggiornaCosti((await $.store.get(COSTI)) as Costi | undefined, { giorno: q.giorno, usd, ora: q.ora, pausa: k.pausa, limiti }))
 }
+/** C8 B (18-5): strumenti pesanti e rari dietro la ricerca (ToolSearch): il nome resta in vista, lo schema si carica
+ *  quando serve, con un passo in più. Artifact da solo pesa ~17k token riletti a ogni passo (stima dal registro).
+ *  Vale da una chat nuova o da /clear: un riassunto tiene il blocco degli strumenti. Mai `breakPromptCache`: rifarebbe
+ *  tutta la memoria veloce e toglierebbe il pensiero di prima (un malus). Usati spesso (Bash, titoli, sveglie): restano. */
+export const DIFFERITI: readonly string[] = [
+  'Artifact',
+  'Workflow',
+  'ReportFindings',
+  'mcp__claude-code-remote__request_credential',
+  'mcp__claude-code-remote__update_trigger',
+  'mcp__claude-code-remote__confirm_repository_trust',
+]
+export const STRUMENTI_SPENTO = 'strumenti-spento'
+/** Misura vera: caratteri della descrizione di ogni strumento (i 12 più pesanti) e quali sono andati dietro. */
+export const STRUMENTI = 'strumenti'
+export type Pesi = { dietro: string[]; pesi: [string, number][]; ora?: string }
+export const pesiStrumenti = (pesi: ReadonlyMap<string, number>, dietro: ReadonlySet<string>): Pesi => ({
+  dietro: [...dietro].sort(),
+  pesi: [...pesi].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 12),
+})
+const nomeCorto = (n: string): string => n.split('__').pop() ?? n
+export const testoStrumenti = (spento: boolean, s?: Partial<Pesi>): string => {
+  const righe = [
+    `🧰 Strumenti rari dietro la ricerca: ${spento ? 'spento' : 'acceso'} (${DIFFERITI.map(nomeCorto).join(', ')}).`,
+    'Vale dalla prossima chat nuova. Quando servono, Claude li carica con un passo in più.',
+  ]
+  if (s?.pesi?.length) {
+    const dietro = new Set(s.dietro ?? [])
+    righe.push(`Più pesanti (caratteri della descrizione): ${s.pesi.slice(0, 6).map(([n, c]) => `${nomeCorto(n)} ${Math.round(c / 1000)}k${dietro.has(n) ? ' (dietro)' : ''}`).join(' · ')}.`)
+  }
+
+  return righe.join('\n')
+}
 /** C8 passo 3: spia del prompt. Dopo il riassunto la memoria veloce si perde 3 volte su 8 con gli stessi strumenti
  *  caricati (registro 12-13/12): la causa non è l'elenco degli strumenti. Si salva l'impronta di strumenti e sezioni del
  *  prompt di sistema solo quando cambia (ultime 12): al prossimo riassunto rotto si vede cosa è cambiato. */
@@ -788,6 +821,9 @@ export const register: Register = on => {
   let zona = ZONA_BASE
   // Per la riga sotto la risposta: il turno viene da un messaggio di Mario, cosa è partito, cosa è stato protetto.
   const fermo: FermoStato = { nuovo: false, ultima: 0, mio }
+  const pesi = new Map<string, number>() // C8 B: misura degli strumenti, salvata al primo prompt dopo un cambio
+  const dietro = new Set<string>()
+  let pesiNuovi = false
   const costo: CostoStato = { fine: 0, pausa: false } // C8 passo 2: conto vero per turno // C8 riassunto da fermo: un timer per volta
   let daMario = false
   let primo: Usato | null = null
@@ -1119,6 +1155,18 @@ export const register: Register = on => {
     return r
   })
 
+  // C8 B: gli strumenti rari e pesanti dietro la ricerca (si legge solo il nome finché non servono).
+  on('tool.describe', async ($, e, next) => {
+    const r = await next(e)
+    pesi.set(e.tool, Math.max(pesi.get(e.tool) ?? 0, r.description.length))
+    pesiNuovi = true
+    if (!DIFFERITI.includes(e.tool) || r.isDeferred === true) return r
+    if (!(await copiaAttiva($, mio)) || (await $.store.get(STRUMENTI_SPENTO)) === true) return r
+    dietro.add(e.tool)
+
+    return { ...r, isDeferred: true }
+  }).catch(($, e, next) => next(e)) // un guasto lascia lo strumento dov'era
+
   // Claude non deve mai scrivere la riga da sé: la scrive solo la mod, col livello vero.
   on('prompt.compose', async ($, e, next) => {
     const r = await next(e)
@@ -1129,6 +1177,10 @@ export const register: Register = on => {
         const ult = prima[prima.length - 1]
         if (!ult || JSON.stringify({ ...ult, ora: undefined }) !== JSON.stringify({ ...imp, ora: undefined })) {
           await $.store.set(IMPRONTE, [...prima, { ...imp, ora: new Date(await adesso($)).toISOString() }].slice(-12))
+        }
+        if (pesiNuovi) {
+          pesiNuovi = false
+          await $.store.set(STRUMENTI, { ...pesiStrumenti(pesi, dietro), ora: new Date(await adesso($)).toISOString() })
         }
       }
     } catch {
@@ -1290,11 +1342,18 @@ export const register: Register = on => {
 
       return { text: `Riassunto da fermo: ${spento ? 'spento' : 'acceso'} (dopo 50 minuti senza messaggi, chat da 200k in su). Fatti: ${st.n ?? 0}${st.ultimo ? ` · ultimo esito: ${st.ultimo} (${st.quando ?? '?'})` : ''}.` }
     }
+    if (parola === 'strumenti' || parola.startsWith('strumenti ')) {
+      const p = parola.slice(9).trim()
+      if (p !== '' && p !== 'spento' && p !== 'acceso') return { text: 'Scrivi /sforzo strumenti acceso oppure /sforzo strumenti spento.' }
+      if (p !== '') await $.store.set(STRUMENTI_SPENTO, p === 'spento')
+
+      return { text: testoStrumenti((await $.store.get(STRUMENTI_SPENTO)) === true, ((await $.store.get(STRUMENTI)) ?? undefined) as Partial<Pesi> | undefined) }
+    }
     const altro = await comandoParole($, parola)
     if (altro) return { text: altro }
     const m = DA_PAROLA[parola] ?? DA_PAROLA[parola.replace(/\s+/g, '')]
     if (!m) {
-      return { text: `Non conosco «${e.args.trim()}». Scrivi: /sforzo auto, basso, medio, alto, extra o max; /sforzo su, giu o togli <parole>; /sforzo parole, dimentica o conto; /sforzo aiutanti sotto o pieno.` }
+      return { text: `Non conosco «${e.args.trim()}». Scrivi: /sforzo auto, basso, medio, alto, extra o max; /sforzo su, giu o togli <parole>; /sforzo parole, dimentica o conto; /sforzo aiutanti sotto o pieno; /sforzo fermo o strumenti acceso o spento.` }
     }
     await update($, modo, () => m)
 
