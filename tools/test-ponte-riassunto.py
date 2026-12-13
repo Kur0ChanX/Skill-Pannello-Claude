@@ -498,6 +498,33 @@ controlla(r9.returncode == 0 and 'SEI CHIUSA (E503)' in r9.stdout and 'ZZZ999YYY
 r9b = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': ''}), capture_output=True, text=True,
                      env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999YYY888XX'}, cwd=d)
 controlla('SEI CHIUSA' not in r9b.stdout and 'PONTE' in r9b.stdout, 'E503: la sessione aperta della catena ha il suo ponte')
+# C6 15-3 (mutazioni P10 e P17 sopravvissute): righe «DA SALVARE O ALLINEARE» con un origin finto.
+o = pathlib.Path(tempfile.mkdtemp())
+subprocess.run(['git', 'init', '-q', '--bare', str(o)], check=True)
+ramo = subprocess.run(G[:3] + ['branch', '--show-current'], capture_output=True, text=True).stdout.strip()
+subprocess.run(G + ['remote', 'remove', 'origin'], capture_output=True)  # la prova A4 ne ha messo uno che non risponde
+subprocess.run(G + ['remote', 'add', 'origin', str(o)], check=True)
+subprocess.run(G + ['push', '-q', '-u', 'origin', ramo], check=True, capture_output=True)
+
+
+def parte_a():
+    return lancia('dopoA', json.dumps({'transcript_path': str(d / 'a4.jsonl')}))[1]
+
+
+t = parte_a()
+controlla('MANCA: stato di origin' not in t and 'salvataggi non ancora su GitHub' not in t and 'ramo indietro' not in t,
+          'C6 15-3: ramo pari a origin → niente riga di push né di ritardo')
+subprocess.run(G + ['commit', '-q', '--allow-empty', '-m', 'solo qui'], check=True)
+controlla('1 salvataggi non ancora su GitHub (push)' in parte_a(), 'C6 15-3: 1 commit locale in più → «1 salvataggi non ancora su GitHub (push)»')
+subprocess.run(G + ['push', '-q', 'origin', ramo], check=True, capture_output=True)
+c = pathlib.Path(tempfile.mkdtemp()) / 'c'
+subprocess.run(['git', 'clone', '-q', '-b', ramo, str(o), str(c)], check=True, capture_output=True)
+for k in (1, 2):
+    subprocess.run(['git', '-C', str(c), '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', f'altrove {k}'], check=True)
+subprocess.run(['git', '-C', str(c), 'push', '-q', 'origin', ramo], check=True, capture_output=True)
+controlla('ramo indietro di 2 (fetch e merge normale prima di lavorare)' in parte_a(), 'C6 15-3: origin avanti di 2 → «ramo indietro di 2»')
+shutil.rmtree(o)
+shutil.rmtree(c.parent)
 shutil.rmtree(d)
 print(f'ERRORI: {errori}')
 sys.exit(1 if errori else 0)

@@ -178,3 +178,4 @@
   Misura: blocchi del 14/12 e 15/12 contro questa base.
 - 16:26 Fatti A (interruttori titolo accesi, `e403ee4`) e B (aiutanti nello scratchpad, skill chat-parallela + LEGGIMI 15-16). C e D aspettano la misura dei blocchi del 14-15/12. Prossimo dal resoconto: voce 14 (3 prove mancanti in handoff-check e ponte).
 - 16:27 Voce 14, parte 1: prove 15-1 e 15-2 in test-handoff-check (94/94; i due guasti messi apposta ora vengono presi, 93/94). Prossimo: 15-3 (prove del ponte «DA SALVARE O ALLINEARE»).
+- 16:29 Voce 14 finita: 15-3 nel test del ponte (ERRORI 0; i due guasti messi apposta ora presi). Le 3 prove mancanti ci sono tutte. Prossimo dal resoconto: voce 6 (pannello Sessioni, il controllo del kit guarda la fonte vecchia).

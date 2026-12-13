@@ -87,3 +87,6 @@ In `.claude/progetto.json`: `"titolo_auto": {"segno": true, "verde": true}` (cod
 
 ## 17. Prove della soglia che vedono due guasti (13/12, C6 15-1 / 15-2)
 In `tools/test-handoff-check.py`: `lancia()` accetta `percorso=` (registro scritto a mano) e 3 prove nuove: contesto tutto in `cache_creation_input_tokens` → avviso; strumento del modello (`toolu_01…`) oltre soglia → avviso; strumento di un mod (`toolu_plugin_…`) → muto. Guasti messi apposta in una copia (somma senza `cache_creation`; `startswith("toolu_")`): prima passavano verdi, ora 93/94. Hook non toccato. Prove: 94/94.
+
+## 18. Prove del ponte per «DA SALVARE O ALLINEARE» (13/12, C6 15-3)
+In `tools/test-ponte-riassunto.py`, in fondo: origin finto (repo vuoto), 3 prove: ramo pari → nessuna riga; 1 commit locale in più → «1 salvataggi non ancora su GitHub (push)»; origin avanti di 2 → «ramo indietro di 2». Prima toglie l'origin finto della prova A4. Guasti messi apposta con `PONTE_HOOK` (riga del push tolta, riga del ritardo tolta): prima verdi, ora ERRORI 1 ciascuno. Hook non toccato.
