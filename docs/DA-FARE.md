@@ -8,7 +8,7 @@
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
 - 12/12 · 🟡 Principale r4 · 👉 C4: con l'altro account collegare GitHub (claude.ai/connect-github, accesso a Skill-Pannello-Claude), poi il testo alla chat del kit e foto; solo dopo rendere privato.
-- 13/12 · 🔎 · 🟡 Principale r5 · Sforzo E10/E12: dopo il prossimo riavvio del contenitore, una sola riga «🧠 Sforzo» (lo conto io nel registro, poi tolgo la sonda).
+- 13/12 · 🔎 · 🟡 Principale r5 · Sforzo E10/E12: dopo il prossimo riavvio del contenitore, una sola riga «🧠 Sforzo» (lo conto io nel registro, poi tolgo la sonda). 👁 Lo vedi: in fondo alle risposte, una riga «🧠 Sforzo» sola · prova: conteggio delle righe nel registro della chat dopo il riavvio.
 
 ## 1. Claude da solo
 
