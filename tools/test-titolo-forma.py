@@ -121,5 +121,75 @@ with tempfile.TemporaryDirectory() as d:
     prova('Compattazione Ynoy: contatore r2, nessuna riservata' if cont.get('r') == 2 and not cont.get('prossima') else f'Compattazione Ynoy: contatore {cont}',
           '🟢 🧪 Principale r2 · lavoro', cont.get('r') == 2 and not cont.get('prossima'), cartella=y, sid='cse_S2')
 
+# C6 01-1 (in prova): con .claude/progetto.json › "titolo_auto": {"segno": true} il « ❓N» sbagliato lo corregge l'hook
+# (updatedInput) invece di farlo scoprire allo Stop. Interruttore spento (di serie): uscita vuota, come oggi.
+RIGHE = ('# Da fare\n\n## 0. Aspetta Mario\n- 13/12 · 🟡 Principale r4 · progetto privato: sì o no?\n'
+         '- 13/12 · 🟡 Principale 5 · altra domanda\n\n## 1. Claude da solo\n')
+HA_CHIESTO = {'type': 'assistant', 'message': {'role': 'assistant', 'content': [
+    {'type': 'text', 'text': '✅ FATTO\n- cosa\n───\n❓ DOMANDE\n1. sì o no?'}]}}
+SST = 'mcp__claude-code-remote__set_session_title'
+
+
+def auto(nome, titolo, atteso, cartella, voci=(), bersaglio='session_S9', permesso=None, registro=True, strumento=SST):
+    """`atteso` = il titolo che l'hook deve mettere con updatedInput; '' = uscita vuota (la chiamata passa com'è)."""
+    global errori
+    reg = os.path.join(cartella, 'registro.jsonl')
+    with open(reg, 'w', encoding='utf-8') as f:
+        for v in voci:
+            f.write(json.dumps(v, ensure_ascii=False) + '\n')
+    dati = {'tool_name': strumento, 'tool_input': {'session_id': bersaglio, 'title': titolo}, 'cwd': cartella,
+            'transcript_path': reg if registro else os.path.join(cartella, 'manca.jsonl')}
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=cartella, CLAUDE_CODE_REMOTE_SESSION_ID='cse_S9')
+    r = subprocess.run([sys.executable, '-I', HOOK], input=json.dumps(dati), capture_output=True, text=True, env=env)
+    try:
+        fuori = json.loads(r.stdout)['hookSpecificOutput']
+    except Exception:
+        fuori = {}
+    if atteso:  # updatedInput sostituisce TUTTO l'input: il session_id deve restare
+        ok = (fuori.get('updatedInput') == {'session_id': bersaglio, 'title': atteso} and fuori.get('permissionDecision') == permesso
+              and fuori.get('hookEventName') == 'PreToolUse')
+    else:
+        ok = r.stdout == ''
+    if not ok:
+        errori += 1
+    print(('ok  ' if ok else 'NO  ') + nome + ('' if ok else f' → {r.stdout or r.stderr or "(uscita vuota)"}'))
+
+
+with tempfile.TemporaryDirectory() as d:
+    def finta(nome, interruttore, da_fare=RIGHE):
+        c = os.path.join(d, nome)
+        os.makedirs(os.path.join(c, '.claude'))
+        os.makedirs(os.path.join(c, 'docs'))
+        for file, testo in (('CHI-FA-COSA.md', CHI), ('DA-FARE.md', da_fare)):
+            with open(os.path.join(c, 'docs', file), 'w', encoding='utf-8') as f:
+                f.write(testo)
+        if interruttore is not None:
+            with open(os.path.join(c, '.claude', 'progetto.json'), 'w', encoding='utf-8') as f:
+                json.dump({'giro': 'locale', 'titolo_auto': {'segno': interruttore, 'verde': False}}, f)
+        return c
+
+    acceso, assente, falso = finta('acceso', True), finta('assente', None), finta('falso', False)
+    GIALLO, GIALLO1 = '🟡 🧩 Principale r4 · progetto privato', '🟡 🧩 Principale r4 ❓1 · progetto privato'
+    VERDE, VERDE1 = '🟢 🧩 Principale r4 · progetto privato', '🟢 🧩 Principale r4 ❓1 · progetto privato'
+    auto('01-1: giallo senza ❓ e una riga sua → l\'hook mette ❓1 (updatedInput)', GIALLO, GIALLO1, acceso)
+    auto('01-1: interruttore assente → come oggi (uscita vuota)', GIALLO, '', assente)
+    auto('01-1: interruttore false → come oggi (uscita vuota)', GIALLO, '', falso)
+    auto('01-1: giallo già giusto → niente', GIALLO1, '', acceso)
+    auto('01-1: giallo con ❓2 e una riga sola → ❓1', '🟡 🧩 Principale r4 ❓2 · progetto privato', GIALLO1, acceso)
+    auto('01-1: verde, ha già chiesto in chat → ❓1', VERDE, VERDE1, acceso, voci=[HA_CHIESTO])
+    auto('01-1: verde, mai chiesto in chat (C536) → non tocco, giudica lo Stop', VERDE, '', acceso)
+    auto('01-1: verde con ❓1, mai chiesto in chat → non lo tolgo', VERDE1, '', acceso)
+    auto('01-1: verde, registro assente → non tocco', VERDE, '', acceso, registro=False)
+    auto('01-1: nessuna riga sua e ❓1 nel titolo → non lo tolgo (la riga può arrivare dopo il titolo)',
+         GIALLO1, '', finta('senza-righe', True, '# Da fare\n\n## 0. Aspetta Mario\n\n## 1. Claude da solo\n'))
+    auto('01-1: riga di un\'altra versione (r5) → niente', '🟡 🧩 Principale r5 · progetto privato', '', acceso)
+    auto('01-1: titolo di un\'altra sessione → non tocco', GIALLO, '', acceso, bersaglio='session_ALTRA')
+    auto('01-1: rosso → niente', '🔴 🧩 Principale r4 · consegne', '', acceso)
+    auto('01-1: create_session non si corregge mai (C536)', '🟡 🧩 Principale 5 · nuova', '', acceso,
+         strumento='mcp__claude-code-remote__create_session')
+    auto('01-1: "segno": "allow" → anche permissionDecision allow', GIALLO, GIALLO1, finta('allow', 'allow'), permesso='allow')
+    prova('01-1: interruttore acceso, forma sbagliata → nega come prima', '🟡 🧩 Principale r4 ❓ · progetto privato', False,
+          cartella=acceso, sid='cse_S9', bersaglio='session_S9', dice='C454')
+
 print('Tutto verde' if not errori else f'ERRORI: {errori}')
 sys.exit(1 if errori else 0)

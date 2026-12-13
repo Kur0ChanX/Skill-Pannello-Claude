@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
+import { classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -211,7 +211,8 @@ describe('nella chat', () => {
   let imita = false // finge Claude che copia le righe Sforzo dei messaggi prima (E10 quater)
   let archivioMuto = false // finge una copia rimasta indietro, che non legge più l'archivio
   let archivio = new Map<string, unknown>() // $.store finto, in memoria // finge un'altra copia della mod più vicina al motore, che scrive già la sua riga
-  const avvio = async ($: any, on: any, visti: unknown[], contesto = 1000, stopBlocca = false) => {
+  // perPasso = true riaccende il per passo nella mod sotto prova (spento dalla 0.8.1, C6 04-1): la chiave nell'archivio è l'unico filo.
+  const avvio = async ($: any, on: any, visti: unknown[], contesto = 1000, stopBlocca = false, perPasso = PER_PASSO) => {
     on('command.register', () => ({ value: { command: 'sforzo' } }))
     on('classic.Stop', () => (stopBlocca ? { block: 'cancello-fatto: manca la prova' } : {}))
     on('fs.read', () => ({ value: RIASSUNTO_KIT }))
@@ -227,6 +228,7 @@ describe('nella chat', () => {
     esito = { result: {} }
     archivioMuto = false
     archivio = new Map<string, unknown>()
+    if (perPasso) archivio.set(PROVA_PER_PASSO, true)
     const versioni = new Map<string, number>() // come l'archivio vero: la versione cambia a ogni scrittura
     on('store.get', (_: unknown, e: any) => {
       if (archivioMuto) throw new Error('archivio non raggiungibile')
@@ -332,7 +334,7 @@ describe('nella chat', () => {
     await passo($, 'xhigh', undefined, true)
     expect(visti.at(-1)).toBe('low')
     for await (const _ of $.turn.step({ turnId: 't', index: 10, model: 'opus', effort: 'xhigh', messageCount: 2 })) { /* passo lungo */ }
-    expect(visti.at(-1)).toBe('high') // non più Basso: ora è un lavoro vero, e un passo di routine va ad Alto (per passo, 13/12)
+    expect(visti.at(-1)).toBe('xhigh') // non più Basso: ora è un lavoro vero, torna il livello della chat (per passo spento, C6 04-1)
     await fine($)
   })
 
@@ -478,7 +480,7 @@ describe('nella chat', () => {
   })
   test('per passo: dopo un comando riuscito Alto, dopo un errore Extra per 3 passi, la riga conta i passi', async ($, on) => {
     const visti: unknown[] = []
-    await avvio($, on, visti)
+    await avvio($, on, visti, 1000, false, true) // C6 04-1: nella mod è spento; qui lo riaccendo per tenere provato il codice che resta
     await scrivo($, 'sistema il pannello e prova tutto')
     await passo($, 'xhigh', undefined, true, 0) // primo passo: scelta del messaggio
     await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
@@ -498,9 +500,87 @@ describe('nella chat', () => {
     expect(t).toContain('2 passi su 6 ad Alto')
     expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('alleggeriti: 2 su 5')
   })
-  test('per passo: lo stesso errore due volte tiene il livello pieno fino a fine turno', async ($, on) => {
+  // C6 04-2: il passo che porta un messaggio nuovo di Mario (in coda, a metà turno) non è «routine».
+  test('C6 04-2: per passo riacceso, un messaggio di Mario arrivato a metà turno non parte un gradino sotto la chat', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 1000, false, true) // la difesa serve solo col per passo acceso: la provo così
+    await scrivo($, 'sistema il pannello e prova tutto')
+    await passo($, 'max', undefined, true, 0)
+    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+    await $.prompt.submit({ text: 'alle 14 voglio che hai finito', wait: false, origin: { kind: 'bridge' } }) // stesso turno
+    await passo($, 'max', undefined, true, 1) // porta il messaggio nuovo: livello della chat
+    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+    await passo($, 'max', undefined, true, 2) // dal passo dopo torna la routine
+    await fine($)
+    expect(visti).toEqual(['max', 'max', 'xhigh'])
+  })
+  // C6 04-1: sui soli esiti degli strumenti il motore non manda un livello nuovo (registro: 0 cambi su 370 passi).
+  test('C6 04-1: a metà turno la mod non chiede livelli che il motore non manda; riga e conto non contano passi', async ($, on) => {
     const visti: unknown[] = []
     await avvio($, on, visti)
+    await scrivo($, 'sistema il pannello e prova tutto')
+    await passo($, 'xhigh', undefined, true, 0)
+    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+    await passo($, 'xhigh', undefined, true, 1)
+    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+    const t = await passo($, 'xhigh', undefined, false, 2)
+    await fine($)
+    expect(visti).toEqual(['xhigh', 'xhigh', 'xhigh'])
+    expect(t).not.toContain('passi su')
+    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).not.toContain('Passi dopo un comando')
+    // i numeri della 0.8.0 rimasti nell'archivio («21 su 37») non si mostrano più
+    const vecchio = { dal: '13/12/2026', alleggeriti: 0, haiku: 0, cent: 0, misura: { bassi: { n: 0, uscita: 0, letti: 0 }, pieni: { n: 0, uscita: 0, letti: 0 } }, passi: { giu: 21, tot: 37, rotture: 0 } }
+    expect(testoConto(vecchio)).not.toContain('Passi dopo un comando')
+  })
+  // C6 04-3: scatola nera. Cosa la mod ha visto e chiesto a ogni passo, nell'archivio: zero token, niente nel contesto.
+  test('C6 04-3: scatola nera, una riga per passo nell’archivio (ultime 300), e il conto tiene gli scarti', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 100_000)
+    archivio.set('nera', Array.from({ length: 299 }, () => ({ vecchia: true })))
+    await scrivo($, 'sistema il pannello e prova tutto')
+    await passo($, 'xhigh', undefined, true, 0)
+    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+    await passo($, 'xhigh', undefined, true, 1)
+    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+    await passo($, 'xhigh', undefined, false, 2)
+    await fine($)
+    const nera = (archivio.get('nera') ?? []) as any[]
+    expect(nera.length).toBe(300) // 299 vecchie + 3 nuove: restano le ultime 300
+    const t = `t${turno}`
+    expect(nera.slice(-3).map(r => [r.turno, r.passo, r.visto, r.chiesto, r.messaggi])).toEqual([[t, 0, 'xhigh', 'xhigh', 2], [t, 1, 'xhigh', 'xhigh', 2], [t, 2, 'xhigh', 'xhigh', 1]])
+    expect(typeof nera.at(-1).ora).toBe('string')
+    const conto = async () => JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))
+    expect(await conto()).not.toContain('Scarti') // nessuno scarto: la riga del conto non c'è
+    await giro($, 'grazie') // primo passo: il motore porta Extra, la mod chiede Basso → uno scarto
+    const ultima = ((archivio.get('nera') ?? []) as any[]).at(-1)
+    expect([ultima.passo, ultima.visto, ultima.chiesto]).toEqual([0, 'xhigh', 'low'])
+    expect((archivio.get('conto') as any).scarti).toBe(1)
+    expect(await conto()).toContain('Scarti (primo passo di un turno: livello visto diverso da quello chiesto dalla mod): 1')
+  })
+  // C6 04-6: un livello più basso che fa fare un passo in più non fa risparmiare: il confronto conta anche i passi.
+  test('C6 04-6: la prova di confronto conta i passi per messaggio', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 100_000)
+    await giro($, 'prova questo') // prima misura della chat: poi niente Haiku
+    await scrivo($, 'grazie')
+    await passo($, 'xhigh', undefined, true, 0)
+    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+    await passo($, 'xhigh', undefined, true, 1)
+    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+    await passo($, 'xhigh', undefined, false, 2)
+    await fine($)
+    const bassi = (archivio.get('conto') as any).misura.bassi
+    expect([bassi.n, bassi.passi, bassi.conPassi]).toEqual([1, 3, 1])
+    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('Passi per messaggio: alleggeriti 3,0 · pieni —')
+    // messaggi contati prima della 0.8.1 (senza passi): la media usa solo quelli coi passi; senza, la riga non c'è
+    const g = { n: 5, uscita: 1000, letti: 0 }
+    const c = { dal: '12/12/2026', alleggeriti: 5, haiku: 0, cent: 0, misura: { bassi: g, pieni: g } }
+    expect(testoConto(c)).not.toContain('Passi per messaggio')
+    expect(testoConto({ ...c, misura: { bassi: { ...g, passi: 9, conPassi: 2 }, pieni: { ...g, passi: 4, conPassi: 4 } } })).toContain('Passi per messaggio: alleggeriti 4,5 · pieni 1,0')
+  })
+  test('per passo: lo stesso errore due volte tiene il livello pieno fino a fine turno', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 1000, false, true) // C6 04-1: nella mod è spento; qui lo riaccendo per tenere provato il codice che resta
     await scrivo($, 'sistema il pannello e prova tutto')
     await passo($, 'xhigh', undefined, true, 0)
     esito = { result: 'Exit code 1\nfatal: rifiutato' }

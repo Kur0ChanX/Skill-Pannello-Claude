@@ -13,7 +13,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, TurnStepChunk } from 'claude-code'
 
-import type { Conto, Gruppo, Livello, Mie, Modo, Scelta, Usato } from '../types'
+import type { Conto, Gruppo, Livello, Mie, Modo, Nera, Scelta, Usato } from '../types'
 
 const ORDINE: Livello[] = ['low', 'medium', 'high', 'xhigh', 'max']
 const NOMI: Record<Livello, string> = {
@@ -384,6 +384,19 @@ export const firmaErrore = (r: unknown): string | null => {
     return null
   }
 }
+/** C6 04-1 (13/12): spento. Sui soli esiti dei comandi il motore non manda un livello nuovo (registro: 0 cambi su 370 passi):
+ *  il per passo non risparmiava niente, e riga e conto contavano passi mai alleggeriti. */
+export const PER_PASSO = false
+/** Solo le prove lo riaccendono, per tenere provate le difese del per passo finché il suo codice resta (C6 04-2).
+ *  La mod sotto prova gira a parte, senza memoria in comune con la prova: l'unico filo è l'archivio ($.store).
+ *  Questa chiave la scrivono solo le prove, nessun comando della mod: nella chat vera vale PER_PASSO. Letta all'avvio. */
+export const PROVA_PER_PASSO = 'prova-per-passo'
+let acceso: boolean = PER_PASSO
+export const perPassoAcceso = (): boolean => acceso
+/** Scatola nera (C6 04-3): cosa la mod ha visto e chiesto a ogni passo, nell'archivio della mod (ultime NERA_RIGHE righe).
+ *  Zero token: niente entra nel contesto. Serve a provare le cause col registro della chat, invece di dedurle. */
+export const NERA = 'nera'
+export const NERA_RIGHE = 300
 /** Dopo un errore o un controllo del kit: livello pieno per quel passo e i 2 dopo. */
 export const PASSI_PIENI = 3
 /** Autodifesa: un cambio di livello che fa riscrivere la memoria oltre questo (token) la rompe: torna il livello pieno. */
@@ -449,7 +462,7 @@ const gruppo = (g: unknown): Gruppo => {
   const x = (g ?? {}) as Partial<Gruppo>
   const n = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
 
-  return { n: n(x.n), uscita: n(x.uscita), letti: n(x.letti) }
+  return { n: n(x.n), uscita: n(x.uscita), letti: n(x.letti), passi: n(x.passi), conPassi: n(x.conPassi) }
 }
 
 const leggiConto = async ($: EngineInterface): Promise<Conto> => {
@@ -465,6 +478,7 @@ const leggiConto = async ($: EngineInterface): Promise<Conto> => {
     cent: n(c.cent),
     misura: { bassi: gruppo(m.bassi), pieni: gruppo(m.pieni) },
     copiate: n(c.copiate),
+    scarti: n(c.scarti),
     passi: c.passi && typeof c.passi === 'object' ? { giu: n(c.passi.giu), tot: n(c.passi.tot), rotture: n(c.passi.rotture) } : undefined,
   }
 }
@@ -477,6 +491,8 @@ export const testoConto = (c: Conto): string => {
   // Stima: senza la scrittura della memoria, uguale nei due gruppi.
   const cent = (g: Gruppo): number => (g.n ? (g.uscita * PREZZI.opusUscita + g.letti * PREZZI.opusLettura) / 10_000 / g.n : 0)
   const tok = (g: Gruppo): number => (g.n ? Math.round(g.uscita / g.n) : 0)
+  // Passi per messaggio (C6 04-6): la media usa solo i messaggi contati coi passi (dalla 0.8.1), non quelli di prima.
+  const pp = (g: Gruppo): string => (g.conPassi ? virgola((g.passi ?? 0) / g.conPassi) : '—')
   const pronti = pieni.n >= MIN_CONFRONTO && bassi.n >= MIN_CONFRONTO
   const esito = !pronti
     ? `· Ragionamento più basso: la cifra arriva con almeno ${MIN_CONFRONTO} messaggi per gruppo (ora ${bassi.n} alleggeriti e ${pieni.n} pieni)`
@@ -489,9 +505,11 @@ export const testoConto = (c: Conto): string => {
     `· Messaggi alleggeriti: ${c.alleggeriti}`,
     `· Risposte con Haiku: ${c.haiku} · risparmio stimato ${virgola(c.cent)} centesimi di dollaro`,
     `· Prova di confronto (1 messaggio semplice su ${QUOTA_CONFRONTO} resta pieno): alleggeriti ${bassi.n}, in media ${tok(bassi)} token scritti e ${virgola(cent(bassi))} centesimi · pieni ${pieni.n}, ${tok(pieni)} token e ${virgola(cent(pieni))} centesimi`,
+    ...(bassi.conPassi || pieni.conPassi ? [`· Passi per messaggio: alleggeriti ${pp(bassi)} · pieni ${pp(pieni)}`] : []),
     esito,
     ...(c.copiate ? [`· Righe Sforzo scritte da Claude per imitazione e tolte: ${c.copiate}`] : []),
-    ...(c.passi?.tot ? [`· Passi dopo un comando riuscito alleggeriti: ${c.passi.giu} su ${c.passi.tot} · memoria rotta da un cambio: ${c.passi.rotture} volte`] : []),
+    ...(c.scarti ? [`· Scarti (primo passo di un turno: livello visto diverso da quello chiesto dalla mod): ${c.scarti}`] : []),
+    ...(perPassoAcceso() && c.passi?.tot ? [`· Passi dopo un comando riuscito alleggeriti: ${c.passi.giu} su ${c.passi.tot} · memoria rotta da un cambio: ${c.passi.rotture} volte`] : []),
   ].join('\n')
 }
 
@@ -584,6 +602,8 @@ export const register: Register = on => {
   let livPrima: Livello | null = null // livello del passo prima, per l'autodifesa
   let mediaCrea = 0 // token scritti in memoria per passo, media fra i passi senza cambio
   let rottureTurno = 0
+  const nera: Nera[] = [] // scatola nera: righe dei passi non ancora salvate nell'archivio
+  let scartiTurno = 0
   let rottureSessione = 0 // 2 rotture in una chat: per passo spento per questa chat (costerebbe più di quanto fa risparmiare)
   let inizioTurno = 0
   // Motore del turno (Haiku per un saluto): da quale a quale, e se dopo il primo passo è tornato quello della chat.
@@ -623,6 +643,11 @@ export const register: Register = on => {
     } catch {
       // senza archivio questa copia sta ferma (copiaAttiva): nessuna riga, livello della chat
     }
+    try {
+      acceso = PER_PASSO || (await $.store.get(PROVA_PER_PASSO)) === true // la chiave la scrivono solo le prove (C6 04-1)
+    } catch {
+      acceso = PER_PASSO
+    }
     await $.command.register({
       name: 'sforzo',
       description: 'Quanto far ragionare Claude: /sforzo auto|basso|medio|alto|extra|max · su/giu/togli <parole> · parole · dimentica · conto',
@@ -647,6 +672,8 @@ export const register: Register = on => {
       } else if (inCorso && Date.now() - inizioTurno < MAX_TURNO_MS) {
         // Guasto del 12/12: «se è meglio prendi tutto automode…?» arrivato mentre lavoravo ha abbassato a Medio il resto
         // del lavoro e scritto una seconda riga. Un messaggio a metà turno può solo alzare, mai abbassare.
+        // C6 04-2: il passo che porta questo messaggio non è «routine»: almeno un passo al livello pieno.
+        pienoPassi = Math.max(pienoPassi, 1)
         const g = scegli(e.text, (e.attachments?.length ?? 0) > 0, await leggiMie($))
         if (g.verso === 'su' && g.livello) {
           corrente = { ...g, motore: null }
@@ -719,7 +746,7 @@ export const register: Register = on => {
       const m = await read($, modo)
       nuovo = decidi(m, corrente, attuale)
       passiTurno += 1
-      if (e.index > 0 && m === 'auto' && rottureSessione < 2) {
+      if (perPassoAcceso() && e.index > 0 && m === 'auto' && rottureSessione < 2) {
         const classe = classePasso
         let pieno = pienoPassi > 0 || pienoTurno || rotto || (await read($, contesto)) >= zona
         if (classe === 'routine' && !pieno) {
@@ -745,6 +772,16 @@ export const register: Register = on => {
     } catch {
       nuovo = undefined // in caso di guasto la richiesta parte com'era
       motore = undefined
+    }
+
+    try {
+      // Scatola nera (C6 04-3): una riga per passo, in memoria fino a fine turno.
+      const chiesto = nuovo ?? attuale
+      nera.push({ ora: new Date().toISOString(), turno: String(e.turnId), passo: e.index, visto: attuale, chiesto, messaggi: e.messageCount })
+      if (nera.length > NERA_RIGHE) nera.splice(0, nera.length - NERA_RIGHE) // un turno che non finisce non riempie la memoria
+      if (e.index === 0 && chiesto !== attuale) scartiTurno += 1
+    } catch {
+      // la scatola nera è solo una misura: mai un guasto per lei
     }
 
     // La riga va in fondo all'ultima risposta del turno, dentro il testo: così la vede anche il telefono
@@ -920,7 +957,8 @@ export const register: Register = on => {
           const c = await leggiConto($)
           const { bassi, pieni } = c.misura
           // Un turno che rifà un alleggerito aggiunge il suo costo agli alleggeriti senza contare un messaggio in più.
-          const piu = (g: Gruppo, uno = 1): Gruppo => ({ n: g.n + uno, uscita: g.uscita + uscitaTurno, letti: g.letti + lettiTurno })
+          const piu = (g: Gruppo, uno = 1): Gruppo =>
+            ({ n: g.n + uno, uscita: g.uscita + uscitaTurno, letti: g.letti + lettiTurno, passi: (g.passi ?? 0) + passiTurno, conPassi: (g.conPassi ?? 0) + uno })
           await $.store.set('conto', {
             ...c,
             alleggeriti: c.alleggeriti + (abbassato ? 1 : 0),
@@ -945,7 +983,7 @@ export const register: Register = on => {
         // il conto è solo un'informazione
       }
     }
-    if (passiTurno > 1) {
+    if (perPassoAcceso() && passiTurno > 1) {
       try {
         const c = await leggiConto($)
         const v = c.passi ?? { giu: 0, tot: 0, rotture: 0 }
@@ -954,6 +992,25 @@ export const register: Register = on => {
         // il conto è solo un'informazione
       }
     }
+    if (nera.length) {
+      try {
+        // Scatola nera: le righe del turno in coda a quelle salvate; restano le ultime NERA_RIGHE.
+        const prima = await $.store.get(NERA)
+        await $.store.set(NERA, [...(Array.isArray(prima) ? prima : []), ...nera].slice(-NERA_RIGHE))
+        nera.length = 0
+      } catch {
+        // archivio non raggiungibile: le righe restano in memoria per il turno dopo
+      }
+    }
+    if (scartiTurno) {
+      try {
+        const c = await leggiConto($)
+        await $.store.set('conto', { ...c, scarti: (c.scarti ?? 0) + scartiTurno })
+      } catch {
+        // il conto è solo un'informazione
+      }
+    }
+    scartiTurno = 0
     copiate = 0
     classePasso = 'routine'
     pienoPassi = 0

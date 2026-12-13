@@ -19,9 +19,16 @@ export type Mie = { su: string[]; giu: string[]; imparate: string[] }
 
 // Il conto della mod (in $.store). `cent` = risparmio stimato con Haiku, in centesimi di dollaro.
 // Prova di confronto (idea presa da AutoMode, 12/12): token scritti dai messaggi semplici alleggeriti e da quelli lasciati pieni.
-export type Gruppo = { n: number; uscita: number; letti: number }
+// passi = passi fatti dai messaggi del gruppo; conPassi = quanti messaggi sono contati coi passi (dalla 0.8.1, C6 04-6):
+// un livello più basso che fa fare un passo in più non fa risparmiare.
+export type Gruppo = { n: number; uscita: number; letti: number; passi?: number; conPassi?: number }
 // copiate: righe «🧠 Sforzo» scritte dal modello per imitazione e tolte dal filtro (E10 quater, 13/12).
-export type Conto = { dal: string; alleggeriti: number; haiku: number; cent: number; misura: { bassi: Gruppo; pieni: Gruppo }; copiate?: number; passi?: { giu: number; tot: number; rotture: number } }
+// scarti: turni in cui al primo passo il livello visto è diverso da quello chiesto dalla mod (C6 04-3).
+export type Conto = { dal: string; alleggeriti: number; haiku: number; cent: number; misura: { bassi: Gruppo; pieni: Gruppo }; copiate?: number; passi?: { giu: number; tot: number; rotture: number }; scarti?: number }
+
+// Scatola nera (C6 04-3): una riga per passo, in $.store alla chiave 'nera' (ultime 300). Zero token: niente entra nel contesto.
+// visto = il livello che il motore porta al passo; chiesto = quello che la mod passa avanti. Si unisce al registro della chat per ora.
+export type Nera = { ora: string; turno: string; passo: number; visto: Livello; chiesto: Livello; messaggi: number }
 
 // Il livello davvero mandato all'ultima richiesta: `da` = quello della chat, `a` = quello usato.
 export type Usato = { da: string; a: string }

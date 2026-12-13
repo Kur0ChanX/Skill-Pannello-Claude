@@ -105,7 +105,7 @@ reg.write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in pieno) + '\n
 rc, out = lancia('dopo', json.dumps({'transcript_path': str(reg)}))
 t = json.loads(out)['hookSpecificOutput']['additionalContext']
 controlla(all(len(x) <= 9500 for x in t.split('\n\nPONTE DEL RIASSUNTO n.')) and 'DETTAGLI (numero' in t and 'MANCA' in t, f'tutto pieno: ogni parte sotto il tetto, parti fisse dentro ({len(t)})')
-controlla('ULTIMA' in t and 'PAROLE DI UN AIUTANTE' not in t and 'CONTROLLO DA FARE' in t, 'tutto pieno: ultima parola di Mario sì, aiutante no, gli altri nel controllo «Da fare» (B5)')
+controlla('«ULTIMA parola' in t and 'PAROLE DI UN AIUTANTE' not in t and 'CONTROLLO DA FARE' in t, 'tutto pieno: ultima parola di Mario sì, aiutante no, gli altri nel controllo «Da fare» (B5)')
 controlla('e altri ' in t or 'tagliato per spazio' in t, 'tutto pieno: quello che non ci sta è detto, non sparisce')
 # C575 A3: tagli giusti (parole dell'utente 4.000 + 700 + 700; mio ultimo messaggio di fine turno, senza «Aspettano te»)
 def ponte_di(corpo):
@@ -130,6 +130,20 @@ t = ponte_di([U('10:01', 'vai'), IO('10:02', 'solo una nota a metà turno', fine
 controlla("MIO ULTIMO MESSAGGIO ALL'UTENTE" not in t, 'A3: nessun mio messaggio di fine turno → la sezione non c\'è')
 t = ponte_di([U('10:01', 'PAROLA VERA'), U('10:02', 'PAROLA DI AIUTANTE', 'peer'), U('10:03', 'AVVISO DI COMPITO', 'task-notification')])
 controlla('PAROLA VERA' in t and 'PAROLA DI AIUTANTE' not in t and 'AVVISO DI COMPITO' not in t, 'A3: aiutanti e avvisi non sono parole dell\'utente')
+# C6 03-1: una foto nel messaggio è «[foto]», mai base64 (nel ponte 3 vero: 4.532 caratteri al posto delle parole)
+FOTO = {'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/jpeg', 'data': 'A' * 6000}}
+CODA_U = lambda quando, blocchi: {'type': 'attachment', 'timestamp': quando, 'attachment': {'type': 'queued_command', 'origin': {'kind': 'human'}, 'prompt': blocchi}}
+t = ponte_di([U('10:01', 'prima'), CODA_U(T('10:03'), [FOTO, {'type': 'text', 'text': '5 risposte sforzo risolvi beneee'}])])
+controlla('«[foto] 5 risposte sforzo risolvi beneee»' in t and 'A' * 50 not in t, f'03-1: foto + testo nel ponte → «[foto] 5 risposte sforzo risolvi beneee», niente base64 ({len(t)})')
+# C6 03-4: in testa alla parte A l'ultima richiesta VERA, dal registro (il riassunto 3 volte su 4 cita la penultima)
+t = ponte_di([U('10:01', 'RICHIESTA A, la penultima'), IO('10:02', 'ok'), CODA_U(T('10:03'), [FOTO, {'type': 'text', 'text': 'RICHIESTA B\nseconda riga di B'}])])
+testa_a = t.split('DETTAGLI (numero')[0]
+riga_v = next((x for x in testa_a.split('\n') if x.startswith('ULTIMA RICHIESTA VERA')), '')
+controlla('11:03' in riga_v and '«[foto] RICHIESTA B' in riga_v and 'seconda riga di B»' in testa_a and 'RICHIESTA A' not in testa_a,
+          f'03-4: riga «ULTIMA RICHIESTA VERA» in testa alla parte A, con l\'ora italiana e l\'ultimo messaggio intero ({riga_v[:70]!r})')
+t = ponte_di([U('10:01', 'breve'), U('10:02', 'LUNGA ' + 'b' * 3000 + ' CODALUNGA')])
+controlla(t.count('CODALUNGA') == 1 and 'CODALUNGA»' in t.split('DETTAGLI (numero')[0] and t.count('«breve»') == 1 and 'tagliato' not in t,
+          f'03-4: richiesta lunga → intera e una volta sola, in testa; le altre restano sotto ({t.count("CODALUNGA")} volte)')
 # C575 B5: controllo «Da fare» del tratto (T-FARE), al posto di «Altri messaggi dell'utente»
 msg = lambda n: [U('10:%02d' % (i + 1), f'MSG{i} uno due tre quattro cinque sei sette otto nove dieci undici DODICI{i}') for i in range(n)]
 t = ponte_di(msg(2))
@@ -164,6 +178,28 @@ t = ponte_di(chiamate(5))
 controlla('nessun file di docs/lavori-in-corso/' not in t, 'A5: tratto con 5 chiamate → niente avviso del file del lavoro')
 t = ponte_di(chiamate(20))
 controlla('nessun file di docs/lavori-in-corso/' in t, 'A5: tratto con 20 chiamate e nessun file del lavoro → avviso')
+# C6 03-3: file del lavoro scritto con Bash (heredoc, tee, sed -i, python) → è fra gli scritti: niente avviso falso, e la sua coda c'è
+BASH = lambda cmd: [{'type': 'assistant', 'timestamp': T('10:30'), 'message': {'content': [{'type': 'tool_use', 'id': 'w1', 'name': 'Bash', 'input': {'command': cmd}}]}}]
+t = ponte_di(chiamate(20) + BASH("cat >> docs/lavori-in-corso/C1-mio.md <<'EOF'\nriga\nEOF\ngit add -A && git commit -q -m x"))
+controlla('nessun file di docs/lavori-in-corso/' not in t and 'CODA DI docs/lavori-in-corso/C1-mio.md' in t,
+          '03-3: heredoc su un file del lavoro + «git add -A» → niente avviso «nessun file», e la coda del file c\'è')
+t = ponte_di(chiamate(20) + BASH('cat docs/lavori-in-corso/C1-mio.md | head -3 > /tmp/x.txt'))
+controlla('nessun file di docs/lavori-in-corso/' in t and 'CODA DI' not in t, '03-3: file del lavoro solo letto con Bash → l\'avviso resta')
+def scritti_con(cmd):
+    r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys,json; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
+                        'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); '
+                        'print(sorted(m.file_della_chat([(1, "", "chiamata Bash", json.dumps({"command": sys.argv[2]}))])[0]))', str(HOOK), cmd],
+                       capture_output=True, text=True, env=AMB, cwd=d)
+    return r.stdout.strip()
+
+
+F_LAV = 'docs/lavori-in-corso/C1-sforzo-e-kit.md'
+for cmd, atteso in ((f"cat >> {F_LAV} <<'EOF'\nriga\nEOF\ngit add -A && git commit -q -m x", True),
+                    (f'echo x | tee -a "$CLAUDE_PROJECT_DIR"/{F_LAV}', True), (f"sed -i 's/a/b/' {F_LAV}", True),
+                    (f"python3 -c \"open('{F_LAV}', 'a').write('x')\"", True), (f'echo x >{F_LAV}', True),
+                    (f'cat {F_LAV} > /tmp/copia.md', False), (f'grep -n scelta {F_LAV} 2>&1 | head', False)):
+    controlla((F_LAV in scritti_con(cmd)) == atteso, f'03-3: «{cmd.splitlines()[0][:48]}» → {"scritto" if atteso else "non scritto"}')
+
 # C575 B1: ponte preparato da `prima` (a memoria piena) e letto da `dopo`; ripiego; arrivati; tetti; aiutanti
 def scrivi(nome, corpo):
     (d / nome).write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in corpo) + '\n', encoding='utf-8')
@@ -208,6 +244,13 @@ fra_poco = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=1)).strftime
 scrivi('b4.jsonl', tratto1 + [CONF('10:59'), {'type': 'user', 'timestamp': fra_poco, 'origin': {'kind': 'human'}, 'message': {'content': 'SCRITTO DURANTE IL RIASSUNTO'}}])
 t = testo_di(lancia('dopo', ING('b4.jsonl'))[1])
 controlla('ARRIVATO DURANTE IL RIASSUNTO' in t and 'SCRITTO DURANTE IL RIASSUNTO' in t, 'B1 caso 4: messaggio dell\'utente dopo `a` → sezione «ARRIVATO»')
+scrivi('b4f.jsonl', tratto1)  # C6 03-1: anche la foto arrivata durante il riassunto è «[foto]»
+lancia('prima', ING('b4f.jsonl'))
+scrivi('b4f.jsonl', tratto1 + [CONF('10:59'), CODA_U(fra_poco, [FOTO, {'type': 'text', 'text': 'FOTO DURANTE IL RIASSUNTO'}])])
+t_arr = testo_di(lancia('dopo', ING('b4f.jsonl'))[1])
+controlla('«[foto] FOTO DURANTE IL RIASSUNTO»' in t_arr and 'A' * 50 not in t_arr, f'03-1: foto arrivata durante il riassunto → «[foto] …», niente base64 ({len(t_arr)})')
+riga_v = next((x for x in t_arr.split('\n') if x.startswith('ULTIMA RICHIESTA VERA')), '')
+controlla('«altro»' in riga_v and 'ARRIVATO DURANTE IL RIASSUNTO' in riga_v, f'03-4: con messaggi arrivati dopo, la riga in testa rimanda alla sezione «ARRIVATO» ({riga_v[-90:]!r})')
 enorme = [CONF('10:00')] + [x for i in range(1500) for x in (U('10:30', f'domanda {i} ' + 'p' * 900), IO('10:31', f'risposta {i} ' + 'q' * 900))] + \
     [{'type': 'assistant', 'timestamp': T('10:40'), 'message': {'content': [{'type': 'tool_use', 'id': f'e{i}', 'name': 'Edit', 'input': {
         'file_path': str(d / 'app' / (f'file-{i:03d}-' + 'n' * 60 + '.js')), 'old_string': 'a', 'new_string': 'b'}}]}} for i in range(80)] + \
@@ -257,6 +300,15 @@ controlla('IN SOSPESO (lanciati e senza esito visto)' in a8 and 'PROVA LUNGA IN 
           and 'FINITA CON AVVISO' not in a8 and 'AIUTANTE IN PRIMO PIANO' not in a8, 'B3 caso 1: in sospeso nella parte A (senza avviso sì, finiti e in primo piano no)')
 controlla('ERRORI NUOVI nel diario dal riassunto prima (anche di altre chat):' in b8t and 'E900 RIGA NUOVA' in b8t and 'E001' not in b8t,
           'B3 caso 2: errori nuovi del diario nella parte B (solo le righe aggiunte dopo `da`)')
+# C6 03-2: una voce riscritta in due commit dopo `da` esce una volta sola, com'è ADESSO nel file (non ogni versione della storia)
+for voce_e in ('- **E12** PRIMA VERSIONE: causa provata', '- **E12** SECONDA VERSIONE: causa (ipotesi)'):
+    (d / 'docs' / 'ERRORI.md').write_text(f'# Errori\n- E001 RIGA VECCHIA\n- E900 RIGA NUOVA del diario\n{voce_e}\n', encoding='utf-8')
+    subprocess.run(G + ['commit', '-qam', 'E12 riscritta'], check=True)
+scrivi('b8e.jsonl', b8)
+b8e = testo_di(lancia('dopo2', ING('b8e.jsonl'))[1])
+controlla(b8e.count('**E12**') == 1 and 'SECONDA VERSIONE' in b8e and 'PRIMA VERSIONE' not in b8e and 'E900 RIGA NUOVA' in b8e and 'E001' not in b8e,
+          f'03-2: voce E12 riscritta in 2 commit dopo `da` → una riga sola, quella del file di adesso ({b8e.count("**E12**")} righe E12)')
+
 controlla('consegne (rileggila prima di rifarne i passi)' in b8t, 'B3 caso 3: skill usate nel tratto, con «rileggila», nella parte B')
 controlla("ALTRI MIEI MESSAGGI" in b8t and 'PRIMO MIO uno due tre quattro cinque sei sette otto nove dieci' in b8t
           and 'undici' not in b8t and 'SECONDO MIO' in b8t and 'TERZO MIO' not in b8t, 'B3 caso 4: altri miei messaggi nella parte B (prime 12 parole; l\'ultimo no)')
@@ -264,7 +316,14 @@ riga = next((x for x in t1.split('\n') if x.startswith('SALVATAGGI')), '')
 controlla('non si rifà' in riga, f'B1 caso 7: il titolo dei SALVATAGGI dice che un passo già salvato non si rifà ({riga[:60]!r})')
 # C575 F2: riga T-QUIZ subito dopo la testa della parte A, solo col quiz «sempre» (e metodo riassunto)
 (d / '.claude').mkdir(exist_ok=True)
-for quiz_, metodo_, atteso in (('sempre', 'riassunto', True), ('mai', 'riassunto', False), ('sempre', 'consegne', False)):
+# C6 03-5: senza tools/quiz-riassunto.py il ponte non chiede un quiz che non si può fare (nei ponti veri: 3 chiamate a vuoto)
+(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'riassunto', 'quiz': 'giorno'}), encoding='utf-8')
+ctx = testo_di(lancia('dopoA', json.dumps({'transcript_path': str(reg)}))[1])
+controlla(not (d / 'tools' / 'quiz-riassunto.py').exists() and 'PONTE DEL RIASSUNTO' in ctx and 'QUIZ DI LUCIDITÀ' not in ctx,
+          '03-5: quiz «giorno» ma tools/quiz-riassunto.py non c\'è → ponte A senza «QUIZ DI LUCIDITÀ»')
+(d / 'tools' / 'quiz-riassunto.py').write_text('# finto: alle prove sotto (F2, B301) basta che il file ci sia\n', encoding='utf-8')
+for quiz_, metodo_, atteso in (
+('sempre', 'riassunto', True), ('mai', 'riassunto', False), ('sempre', 'consegne', False)):
     (d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': metodo_, 'quiz': quiz_}), encoding='utf-8')
     rc, out = lancia('dopoA', json.dumps({'transcript_path': str(reg)}))
     ctx = json.loads(out)['hookSpecificOutput']['additionalContext'] if out.strip() else ''
