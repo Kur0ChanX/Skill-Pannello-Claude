@@ -26,7 +26,7 @@ Prima di rifare le misure: `python3 -I $S/passi.py` (rifà `passi.json` dal regi
 | M15 | `SEGNI_ERRORE` sugli esiti veri | 28 esiti riusciti su 485 presi per errore (6%); 21 per la parola «(fail)» | `m9` [L] |
 | M16 | Prove | 0.8.0: 43 verdi. Con le 2 prove nuove: 2 rosse. Col rimedio (2 righe): le 2 nuove verdi, 2 vecchie da aggiornare | `cd $S/sforzo && timeout 300 claude plugin test .` · `$S/test-rosse.txt`, `$S/test-dopo.txt` |
 
-Ultimo comando (M8, M12): vedi in fondo a `$S/ripresa.txt`? No: è questo, da incollare:
+Ultimo comando (per M8 e M12), da incollare così com'è:
 `python3 -I -c "import json;P=[p for p in json.load(open('$S/passi.json')) if not p.get('side')];m=[p for p in P if p['effort']=='medium'];print(len(m),sum(p['out'] for p in m),sum(1 for p in P if (p['pausa'] or 0)>3600),sum(1 for p in P if (p['pausa'] or 0)>3600 and p['cr']>100000))"` → `34 24256 4 4`
 
 Non fatto: `tsc` (nella copia manca `tsconfig.json`); nessuna prova col motore vero (costerebbe token veri).
