@@ -1,12 +1,9 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 09:28 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
+No, non solo Sforzo. Oggi sono 4 gruppi:
 
-🧠 Fable · Max
-
-───
-✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+| Cosa | Cosa cambia per te | Dov'è adesso |
+|---|---|---|
+| **Sforzo** (la mod) | Riga «🧠» senza passi falsi; aiutanti un gradino sotto la chat; le domande brevi che chiedono un lavoro non vengono più abbassate | Nella mod accesa in questa chat. Non ancora nel negozio: serve il tuo sì |
+| **Ponte del riassunto** (kit) | Dopo un riassunto ritrovo tutte le tue parole intere, le cause non provate sono segnate come ipotesi, niente annunci di strumenti che non esistono | In questo progetto, già attivo |
+| **Guardia** (kit) | I comandi vietati vengono …
