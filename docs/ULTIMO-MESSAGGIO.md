@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (13/12/2026 00:26 ora italiana)
+# Ultimo messaggio di Mario (13/12/2026 01:24 ora italiana)
 
-solo se migliorano senza consumare troppi token
+ma se il kit e ynoy compattazione diventa una skill ho vantaggi?
