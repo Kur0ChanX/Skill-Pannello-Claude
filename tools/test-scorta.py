@@ -764,12 +764,18 @@ with tempfile.TemporaryDirectory() as t17:
     git(rb, "checkout", "-q", "-b", "scorta3", "HEAD~1")
     open(reg, "w").write(registro(("2026-11-01 10:00", "01DDDDDDDDDD", "vecchia, uscita per il tetto"), v1, v2))
     git(rb, "commit", "-q", "-am", "Scorta automatica 3")
+    # C6 11-1: una scorta col solo file dei consumi (archivio/consumo/, lo scrive la scorta stessa) = niente da unire
+    git(rb, "checkout", "-q", "-b", "scorta4", "ramo")
+    os.makedirs(os.path.join(rb, "archivio", "consumo"), exist_ok=True)
+    open(os.path.join(rb, "archivio", "consumo", "2026-12-12-abc.json"), "w").write("{}")
+    git(rb, "add", "-A"); git(rb, "commit", "-q", "-m", "Scorta automatica 4")
     git(rb, "checkout", "-q", "ramo")
     cwd_prima, sc9.CWD = sc9.CWD, rb
     try:
-        e2, e3 = sc9.lavoro_della_scorta("scorta2"), sc9.lavoro_della_scorta("scorta3")
+        e2, e3, e4 = sc9.lavoro_della_scorta("scorta2"), sc9.lavoro_della_scorta("scorta3"), sc9.lavoro_della_scorta("scorta4")
     finally:
         sc9.CWD = cwd_prima
+    controlla(e4 == "niente", f"C6 11-1: scorta col solo file dei consumi = niente ({e4})")
     controlla(e2 == "nuovo", f"B6: scorta col solo messaggio di Mario non ancora nel ramo = da unire ({e2})")
     controlla(e3 == "niente", f"B6: scorta con le sole voci vecchie uscite per il tetto = niente ({e3})")
 
