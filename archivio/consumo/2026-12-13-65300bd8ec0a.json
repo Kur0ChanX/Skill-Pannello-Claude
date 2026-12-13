@@ -2,21 +2,24 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-13",
-"turni": 14,
-"peso": 4826170,
-"uscita": 251543,
-"contesto_max": 298964,
+"turni": 41,
+"peso": 8709651,
+"uscita": 461524,
+"contesto_max": 299893,
 "anomalie": [
 "62k token scritti in un turno",
 "50k token scritti in un turno",
-"34k token scritti in un turno"
+"34k token scritti in un turno",
+"un turno ha aggiunto 203k token al contesto",
+"34k token scritti in un turno",
+"39k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
-"aiutanti": 0,
-"strumenti": 176,
+"aiutanti": 6,
+"strumenti": 293,
 "motori": {
 "opus": 4367763,
-"fable": 458407
+"fable": 4341888
 },
 "bilancia": 2,
 "grezzi": {
@@ -28,40 +31,67 @@
 217471
 ],
 "fable": [
-16,
-2180394,
-55993,
+254,
+24622988,
+527257,
 0,
-34072
+244053
 ]
 },
-"costo": 16.1007,
-"costo_fredde": 0.6517,
-"memoria_scaduta": 1,
-"ricreati": 81468,
+"costo": 36.5306,
+"costo_fredde": 1.6053,
+"memoria_scaduta": 2,
+"ricreati": 141065,
 "fredde": [
 [
 81,
 3,
 0
+],
+[
+102,
+1,
+0
 ]
 ],
 "blocchi": {
-"Stop 8 · Il turno finisce con una": 2,
-"Stop 10 · Promessa a Mario senza voce": 2,
-"Stop 5 · Notifica non letta (in coda": 1
+"Stop 8 · Il turno finisce con una": 6,
+"Stop 10 · Promessa a Mario senza voce": 6,
+"Stop 5 · Notifica non letta (in coda": 4,
+"Stop 16 · There are untracked files in": 3,
+"Stop 16 · There are uncommitted changes in": 4,
+"Stop 8 · Segno delle domande nel titolo": 2
 },
 "esempi_blocchi": {
 "Stop 8 · Il turno finisce con una": [
-"00:02 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 🧩 Principale r5 ❓1 · Sforzo tre righe»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per o",
-"02:01 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r6 · Sforzo nuovo»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo me"
+"09:09 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r8 · kit e Sforzo»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo me",
+"09:19 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r9 · kit e Sforzo»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo me",
+"09:35 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r9 · ponte e Sforzo»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo "
 ],
 "Stop 10 · Promessa a Mario senza voce": [
-"01:33 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Quindi i dati arrivano dopo il tuo prossimo messaggio.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <fot",
-"01:41 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Fino al riavvio vedrai ancora 3 righe uguali». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettur"
+"08:34 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Te le chiedo una alla volta appena arrivano gli altri quattro rapporti.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mar",
+"08:40 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Fino alle 13:20 non lancio più niente di nuovo.** Finiscono solo le 5 correzioni già partite, che porteranno la sessione verso il 65-70% (st».",
+"09:17 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Appena finisce rileggo la correzione, la provo nel progetto vero e la metto nella mod». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <do"
 ],
 "Stop 5 · Notifica non letta (in coda": [
-"01:54 · Notifica non letta (in coda dalle 01:47: messaggio di un'altra chat, GitHub o sveglia, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fat"
+"08:57 · Notifica non letta (in coda dalle 08:55: messaggio di un'altra chat, GitHub o sveglia, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fat",
+"09:03 · Notifica non letta (in coda dalle 09:01: messaggio di un'altra chat, GitHub o sveglia, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fat",
+"09:07 · Notifica non letta (in coda dalle 09:05: messaggio di un'altra chat, GitHub o sveglia, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fat"
+],
+"Stop 16 · There are untracked files in": [
+"08:26 · There are untracked files in the repository. Please commit and push these changes to the remote branch.",
+"09:14 · There are untracked files in the repository. Please commit and push these changes to the remote branch.",
+"09:35 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 16 · There are uncommitted changes in": [
+"08:40 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
+"08:50 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
+"09:17 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 8 · Segno delle domande nel titolo": [
+"09:00 · Segno delle domande nel titolo «🟢 🧩 Principale r8 ❓1 · kit e Sforzo» (era «🟢 🧩 Principale r8 ❓2 · kit e Sforzo»; C454, « ❓N»): rinomina SOLO col titolo «🟢 🧩 Principale r8 ❓1 · kit e Sforzo» (set_sessi",
+"09:03 · Segno delle domande nel titolo «🟢 🧩 Principale r8 · kit e Sforzo» (era «🟢 🧩 Principale r8 ❓1 · kit e Sforzo»; C454, « ❓N»): rinomina SOLO col titolo «🟢 🧩 Principale r8 · kit e Sforzo» (set_session_tit"
 ]
-}
+},
+"fable_leggeri": 15
 }
