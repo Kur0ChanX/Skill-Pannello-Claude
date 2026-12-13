@@ -1,9 +1,9 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (13/12/2026 20:26 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: lavoro da solo per far risparmiare token a Compattazione, kit e mod, senza perdere lucidità.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
+✅ FATTO (tutto salvato su GitHub, prove 70 su 70)
+- **💓 Battito della memoria** (l'idea nuova). Quando ti fermi più di un'ora, la chat perde la **memoria veloce** (la copia già letta, che costa 1/10) e al ritorno si riscrive tutta. Ora, poco prima che scada, la mod fa una piccola domanda a parte che la tiene viva. Nella chat non resta niente e non si perde nessun dettaglio.
+- Ho guardato le tue 7 pause lunghe di questi 2 giorni (da 1 ora e mezza a 6 ore). Stima del costo:
 
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+| Nelle pause | …
