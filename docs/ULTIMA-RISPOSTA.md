@@ -1,9 +1,9 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (13/12/2026 20:35 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: secondo te, con una domanda Claude deve ragionare e consuma token, mentre con un «.» consumerebbe meno.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
-
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+💡 PARERE
+Hai ragione su una cosa: anche il ragionamento consuma token, e costa più della lettura. Ma i conti sono questi (stima):
+- **Rilettura della chat**: circa 15.000 unità a ogni battito. È la parte grossa, e c'è uguale col punto o con la frase.
+- **Risposta e ragionamento**: con «rispondi solo ok, senza pensare» dovrebbero essere poche decine di token. Il testo chiede apposta di non ragionare.
+- **Rischio del «.» da solo**: Claude non sa che è un battito. Vede un punto in …
