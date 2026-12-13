@@ -444,6 +444,77 @@ const riassumiDaFermo = async ($: EngineInterface, f: FermoStato): Promise<void>
     // il riassunto da fermo è un risparmio: mai un guasto per lui
   }
 }
+/** C8 passo 2 (Mario 13/12 «vai avanti col conto vero dei token»): la spesa vera la dà il motore. `$.session.usage()`
+ *  è gratis e porta `cost.usd` (come /cost, stima del listino: in abbonamento non si pagano dollari) e `rateLimits`
+ *  (5 ore e settimana, come la barra dell'utilizzo). Un turno costa la differenza fra la fine e l'inizio. */
+export const COSTI = 'costi'
+export type Limite = { kind: string; percentUsed: number; resetsAt?: string }
+export type Costi = {
+  giorno: string; usd: number; n: number; max: { usd: number; ora: string }; pause: { n: number; usd: number }
+  limiti: Limite[]; ieri?: { giorno: string; usd: number; n: number }
+}
+export const aggiornaCosti = (c: Costi | undefined, t: { giorno: string; usd: number; ora: string; pausa: boolean; limiti: Limite[] }): Costi => {
+  const b: Costi = c && c.giorno === t.giorno ? c
+    : { giorno: t.giorno, usd: 0, n: 0, max: { usd: 0, ora: '' }, pause: { n: 0, usd: 0 }, limiti: [], ieri: c ? { giorno: c.giorno, usd: c.usd, n: c.n } : undefined }
+  return {
+    ...b, usd: b.usd + t.usd, n: b.n + 1,
+    max: t.usd > b.max.usd ? { usd: t.usd, ora: t.ora } : b.max,
+    pause: t.pausa ? { n: b.pause.n + 1, usd: b.pause.usd + t.usd } : b.pause,
+    limiti: t.limiti.length ? t.limiti : b.limiti,
+  }
+}
+const dollari = (x: number): string => `${(Math.round(x * 100) / 100).toFixed(2).replace('.', ',')} $`
+const NOMI_LIMITI: Record<string, string> = { five_hour: '5 ore', seven_day: 'settimana' }
+export const testoCosti = (c: Costi | undefined): string => {
+  if (!c || !c.n) return '💶 Spesa vera: ancora nessun turno contato (si conta dalla 0.9.1).'
+  const righe = [
+    `💶 Spesa vera oggi: ${dollari(c.usd)} in ${c.n} turni, in media ${dollari(c.usd / c.n)} (stima del motore come /cost; in abbonamento non li paghi: servono per confrontare).`,
+    `Il turno più caro: ${dollari(c.max.usd)} alle ${c.max.ora}.`,
+  ]
+  if (c.pause.n) righe.push(`Dopo una pausa oltre l'ora: ${c.pause.n} turni, in media ${dollari(c.pause.usd / c.pause.n)} (memoria veloce scaduta).`)
+  if (c.ieri) righe.push(`Giorno prima (${c.ieri.giorno}): ${dollari(c.ieri.usd)} in ${c.ieri.n} turni.`)
+  if (c.limiti.length) righe.push(`Limiti: ${c.limiti.map((l) => `${NOMI_LIMITI[l.kind] ?? l.kind} ${Math.round(l.percentUsed)}%`).join(' · ')}.`)
+
+  return righe.join('\n')
+}
+const quando = (ms: number): { giorno: string; ora: string } => {
+  try {
+    const f = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+    const [g, o] = f.format(new Date(ms)).split(' ')
+    if (g && o) return { giorno: g, ora: o.slice(0, 5) }
+  } catch {
+    // sotto: ora di Greenwich
+  }
+  const d = new Date(ms).toISOString()
+
+  return { giorno: d.slice(0, 10), ora: d.slice(11, 16) }
+}
+type CostoStato = { inizio?: number; fine: number; pausa: boolean }
+const adesso = async ($: EngineInterface): Promise<number> => {
+  try {
+    return await $.clock.now()
+  } catch {
+    return Date.now()
+  }
+}
+const inizioCosto = async ($: EngineInterface, k: CostoStato): Promise<void> => {
+  if (k.inizio !== undefined) return // messaggio a metà turno: il turno è lo stesso
+  k.inizio = (await $.session.usage()).cost?.usd
+  k.pausa = k.fine > 0 && (await adesso($)) - k.fine > 60 * 60_000
+}
+const fineCosto = async ($: EngineInterface, k: CostoStato): Promise<void> => {
+  const u = await $.session.usage()
+  const fine = u.cost?.usd
+  const inizio = k.inizio
+  k.inizio = undefined
+  const ora = await adesso($)
+  k.fine = ora
+  if (fine === undefined || inizio === undefined) return
+  const usd = fine >= inizio ? fine - inizio : fine // spesa che scende = contenitore ripartito: conta da zero
+  const q = quando(ora)
+  const limiti = (u.rateLimits ?? []).map((l) => ({ kind: l.kind, percentUsed: l.percentUsed, ...(l.resetsAt ? { resetsAt: l.resetsAt } : {}) }))
+  await $.store.set(COSTI, aggiornaCosti((await $.store.get(COSTI)) as Costi | undefined, { giorno: q.giorno, usd, ora: q.ora, pausa: k.pausa, limiti }))
+}
 /** A fine turno: cancella il timer vecchio e, con la chat piena, ne arma uno nuovo. Un messaggio nuovo lo cancella. */
 const armaFermo = async ($: EngineInterface, f: FermoStato): Promise<void> => {
   f.timer?.cancel()
@@ -645,7 +716,11 @@ const comandoParole = async ($: EngineInterface, testo: string): Promise<string>
 
     return `🧠 Dimenticati ${mie.imparate.length} messaggi imparati.`
   }
-  if (primaParola === 'conto') return testoConto(await leggiConto($))
+  if (primaParola === 'conto') {
+    const f = ((await $.store.get(FERMO)) ?? {}) as { n?: number }
+
+    return [testoConto(await leggiConto($)), testoCosti((await $.store.get(COSTI)) as Costi | undefined), `Riassunti da fermo: ${f.n ?? 0}.`].join('\n')
+  }
   if (primaParola === 'aiutanti') {
     const v = resto.join(' ').trim()
     if (v === '') return testoAiutanti(await leggiAiutanti($))
@@ -683,7 +758,8 @@ export const register: Register = on => {
   let corrente: Scelta | null = null
   let zona = ZONA_BASE
   // Per la riga sotto la risposta: il turno viene da un messaggio di Mario, cosa è partito, cosa è stato protetto.
-  const fermo: FermoStato = { nuovo: false, ultima: 0, mio } // C8 riassunto da fermo: un timer per volta
+  const fermo: FermoStato = { nuovo: false, ultima: 0, mio }
+  const costo: CostoStato = { fine: 0, pausa: false } // C8 passo 2: conto vero per turno // C8 riassunto da fermo: un timer per volta
   let daMario = false
   let primo: Usato | null = null
   let motivoTurno = ''
@@ -771,6 +847,11 @@ export const register: Register = on => {
     fermo.timer?.cancel() // C8: arriva un messaggio, niente riassunto da fermo
     fermo.timer = undefined
     fermo.nuovo = true
+    try {
+      await inizioCosto($, costo)
+    } catch {
+      // il conto è solo un conto: mai un guasto per lui
+    }
     if (!(await copiaAttiva($, mio))) return next(e)
     try {
       if (e.command || e.isMeta) {
@@ -1067,6 +1148,11 @@ export const register: Register = on => {
   on('turn.complete', async ($, e, next) => {
     const r = await next(e)
     if (e.agentId !== undefined || !(await copiaAttiva($, mio))) return r
+    try {
+      await fineCosto($, costo)
+    } catch {
+      // il conto è solo un conto: mai un guasto per lui
+    }
     try {
       await armaFermo($, fermo)
     } catch {

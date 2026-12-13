@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { decidiFermo, FERMO, FERMO_DA, FERMO_DOPO, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
+import { COSTI, aggiornaCosti, testoCosti, decidiFermo, FERMO, FERMO_DA, FERMO_DOPO, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -781,5 +781,54 @@ describe('C8 riassunto da fermo', () => {
     expect(fatti).toEqual([])
     expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'fermo acceso' } as any))).toContain('acceso')
     expect(archivio.get('fermo-spento')).toBe(false)
+  })
+})
+
+// C8 passo 2 (Mario 13/12 «vai avanti col conto vero dei token»): la spesa vera la dà il motore ($.session.usage: cost.usd
+// come /cost, rateLimits come la barra dell'utilizzo). La mod la conta per turno e per giorno.
+describe('C8 conto vero', () => {
+  const L = [{ kind: 'five_hour', percentUsed: 12, source: 'x' }, { kind: 'seven_day', percentUsed: 46, resetsAt: '2026-12-15T13:00:00Z', source: 'x' }]
+  test('per giorno: somma, il più caro, dopo una pausa; giorno nuovo riparte', () => {
+    let c = aggiornaCosti(undefined, { giorno: '2026-12-13', usd: 0.5, ora: '20:01', pausa: false, limiti: L })
+    c = aggiornaCosti(c, { giorno: '2026-12-13', usd: 2.25, ora: '21:30', pausa: true, limiti: L })
+    expect(c.n).toBe(2)
+    expect(Math.round(c.usd * 100)).toBe(275)
+    expect(c.max).toEqual({ usd: 2.25, ora: '21:30' })
+    expect(c.pause).toEqual({ n: 1, usd: 2.25 })
+    const t = testoCosti(c)
+    expect(t).toContain('2,75 $')
+    expect(t).toContain('2 turni')
+    expect(t).toContain('2,25 $ alle 21:30')
+    expect(t).toContain('settimana 46%')
+    expect(t).toContain('5 ore 12%')
+    c = aggiornaCosti(c, { giorno: '2026-12-14', usd: 0.1, ora: '08:00', pausa: false, limiti: [] })
+    expect(c.n).toBe(1)
+    expect(Math.round((c.ieri?.usd ?? 0) * 100)).toBe(275)
+  })
+  test('nessun dato: dice che manca, mai un numero inventato', () => {
+    expect(testoCosti(undefined)).toContain('ancora nessun turno')
+  })
+  test('nella chat: un turno costa la differenza di /cost; riavvio (spesa che scende) conta da zero', async ($, on) => {
+    const archivio = new Map<string, unknown>()
+    let usd = 1.0
+    on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key), version: 0 }))
+    on('store.set', (_: unknown, e: any) => { archivio.set(e.key, JSON.parse(JSON.stringify(e.value))); return { value: undefined } })
+    on('session.usage', () => ({ value: { startedAt: 0, context: {} as any, rateLimits: L, cost: { usd } } }))
+    on('command.register', () => ({ value: { command: 'sforzo' } }))
+    on('fs.read', () => ({ value: '{}' }))
+    on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
+    on('prompt.submit', (_: unknown, e: any) => ({ text: e.text }))
+    on('turn.complete', (_: unknown, e: any) => ({ text: e.answer }))
+    on('classic.Stop', () => ({}))
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    await $.prompt.submit({ text: 'fai il lavoro', wait: false, origin: { kind: 'bridge' } })
+    usd = 1.75
+    await $.turn.complete({ turnId: 'c1', reason: 'answer', answer: 'ok' } as any)
+    expect(Math.round((archivio.get(COSTI) as any).usd * 100)).toBe(75)
+    await $.prompt.submit({ text: 'altro', wait: false, origin: { kind: 'bridge' } })
+    usd = 0.25 // contenitore ripartito: la spesa della sessione riparte da zero
+    await $.turn.complete({ turnId: 'c2', reason: 'answer', answer: 'ok' } as any)
+    expect(Math.round((archivio.get(COSTI) as any).usd * 100)).toBe(100)
+    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('1,00 $')
   })
 })
