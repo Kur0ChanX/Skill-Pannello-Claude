@@ -240,9 +240,58 @@ export const rigaSotto = (p: {
   return `🧠 Sforzo: ${chi}${NOMI[p.da]} · nessun cambio`
 }
 
-/** Inizio del pezzo che la mod aggiunge alla risposta: una copia più esterna lo riconosce e non ne aggiunge un altro. */
+/** Inizio del pezzo che la mod aggiunge alla risposta. */
 export const INIZIO_RIGA = '\n\n_🧠 Sforzo: '
-export const rigaGiaDentro = (t: unknown): boolean => typeof t === 'string' && t.startsWith(INIZIO_RIGA)
+
+// E10 quater (13/12, misura): le righe in più non erano copie della mod. Dalle 00:38:54 nessuna ricarica (segno
+// nell'archivio, data dei file), eppure le righe sono salite di una a ogni risposta (3, 4, 5): le scriveva Claude,
+// imitando la fine dei suoi messaggi di prima, nonostante la regola a parole. Ora la copia attiva toglie dal testo che
+// arriva dal motore ogni riga «_🧠 Sforzo: …» (anche spezzata fra più pezzi) e poi aggiunge la sua, una sola.
+const MARCA = '_🧠 Sforzo:'
+export const rigaCopiata = (riga: string): boolean => riga.replace(/^[ \t]+/, '').startsWith(MARCA)
+const forseRiga = (pezzo: string): boolean => {
+  const t = pezzo.replace(/^[ \t]+/, '')
+
+  return t.length > 0 && (MARCA.startsWith(t) || t.startsWith(MARCA))
+}
+/** Filtro per un passo: di ogni blocco tiene da parte solo l'ultimo pezzo di riga che può essere l'inizio di una riga
+ *  Sforzo, finché non arriva il suo a capo; tutto il resto passa subito, com'era. */
+export const nuovoFiltro = () => {
+  const resto = new Map<number, string>()
+  let tolte = 0
+
+  return {
+    tolte: () => tolte,
+    /** Il testo da far passare per questo pezzo ('' = niente). */
+    testo(index: number, x: string): string {
+      const parti = ((resto.get(index) ?? '') + x).split('\n')
+      const ultimo = parti.pop() ?? ''
+      let fuori = ''
+      for (const p of parti) {
+        if (rigaCopiata(p)) tolte += 1
+        else fuori += `${p}\n`
+      }
+      if (forseRiga(ultimo)) resto.set(index, ultimo)
+      else {
+        resto.delete(index)
+        fuori += ultimo
+      }
+
+      return fuori
+    },
+    /** Fine del testo (arriva un pezzo d'altro tipo): esce quello tenuto da parte, se non è una riga Sforzo. */
+    svuota(): { index: number; text: string }[] {
+      const fuori: { index: number; text: string }[] = []
+      for (const [index, t] of resto) {
+        if (rigaCopiata(t)) tolte += 1
+        else fuori.push({ index, text: t })
+      }
+      resto.clear()
+
+      return fuori
+    },
+  }
+}
 
 // Guasto del 12/12 (E10): la mod girava in 2-3 copie insieme (3 righe in una sola risposta, e una diceva «Medio» con la
 // chat su Extra). Le copie non si vedono fra loro (provato: nemmeno da globalThis), ma leggono lo stesso archivio:
@@ -301,6 +350,40 @@ const AUTOMATICI = new Set([
   'task-notification', 'scheduled-trigger', 'peer', 'peer-send-message', 'projects-relay', 'coordinator',
   'observer', 'observer-activity', 'auto-continuation', 'plugin', 'suggestion',
 ])
+
+// ---------- Sforzo per passo (v0.8.0, Mario 13/12 «rivoluzionala… salva token senza perdere lucidità») ----------
+// Misura del registro (356 passi): il 68% del pensiero va nei passi dopo un esito di routine, il 16% nel primo passo
+// (l'unico che la mod regolava). La leva è il passo: routine → un livello sotto, errore → pieno (lì serve lucidità).
+export type Classe = 'inizio' | 'routine' | 'errore' | 'controllo'
+const SEGNI_ERRORE =
+  /exit code [1-9]|traceback|\(fail\)|\b[1-9]\d* fail(ed|s)?\b|\berror:|\berrno\b|fatal:|command not found|no such file|permission denied|\brejected\b/i
+/** L'esito di uno strumento: errore se rifiutato, segnato come errore o con un segno di errore nel testo; sennò routine. */
+export const classeEsito = (r: unknown): 'routine' | 'errore' => {
+  if (!r || typeof r !== 'object') return 'routine'
+  const x = r as Record<string, unknown>
+  if (typeof x.deny === 'string' || x.isError === true) return 'errore'
+  let t = ''
+  try {
+    t = JSON.stringify(x.result ?? '').slice(0, 20_000)
+  } catch {
+    t = ''
+  }
+
+  return SEGNI_ERRORE.test(t) ? 'errore' : 'routine'
+}
+
+/** Il livello di un passo. base = scelta del messaggio o chat; pieno = una difesa (errore recente, zona del riassunto,
+ *  consegne, memoria rotta, prova di confronto) vuole almeno il livello della chat. Routine: un livello sotto, mai sotto Alto
+ *  (non si sa quale passo sarà la risposta finale); un messaggio già alleggerito resta com'è. */
+export const livelloPasso = (p: { chat: Livello; base: Livello; classe: Classe; pieno: boolean }): Livello => {
+  const i = (l: Livello): number => ORDINE.indexOf(l)
+  if (p.classe === 'inizio') return p.base
+  if (p.pieno || p.classe !== 'routine') return i(p.base) > i(p.chat) ? p.base : p.chat
+  if (i(p.base) <= i('high')) return p.base
+  const sotto = ORDINE[i(p.base) - 1] ?? 'high'
+
+  return i(sotto) < i('high') ? 'high' : sotto
+}
 
 const eLivello = (x: unknown): x is Livello => typeof x === 'string' && (ORDINE as string[]).includes(x)
 
@@ -361,7 +444,7 @@ const leggiConto = async ($: EngineInterface): Promise<Conto> => {
     haiku: n(c.haiku),
     cent: n(c.cent),
     misura: { bassi: gruppo(m.bassi), pieni: gruppo(m.pieni) },
-    doppie: n(c.doppie),
+    copiate: n(c.copiate),
   }
 }
 
@@ -386,7 +469,7 @@ export const testoConto = (c: Conto): string => {
     `· Risposte con Haiku: ${c.haiku} · risparmio stimato ${virgola(c.cent)} centesimi di dollaro`,
     `· Prova di confronto (1 messaggio semplice su ${QUOTA_CONFRONTO} resta pieno): alleggeriti ${bassi.n}, in media ${tok(bassi)} token scritti e ${virgola(cent(bassi))} centesimi · pieni ${pieni.n}, ${tok(pieni)} token e ${virgola(cent(pieni))} centesimi`,
     esito,
-    ...(c.doppie ? [`· ⚠️ Mod caricata più volte insieme: ${c.doppie} risposte (la riga doppia è stata tolta)`] : []),
+    ...(c.copiate ? [`· Righe Sforzo scritte da Claude per imitazione e tolte: ${c.copiate}`] : []),
   ].join('\n')
 }
 
@@ -465,9 +548,7 @@ export const register: Register = on => {
   let poi = ''
   // La riga è già dentro la risposta di questo turno (una volta sola per turno).
   let scritta = false
-  let righeDebug = 0 // [DEBUG-e10b] sonda del 13/12: quante righe scrive questa copia (togliere dopo)
-  let tentDebug = 0 // [DEBUG-e10b] quante volte ci prova
-  let doppia = false // in questo turno un'altra copia della mod aveva già scritto la riga
+  let copiate = 0 // righe Sforzo scritte dal modello in questo turno, tolte dal filtro
   let inizioTurno = 0
   // Motore del turno (Haiku per un saluto): da quale a quale, e se dopo il primo passo è tornato quello della chat.
   let motoreTurno: { da: string; a: string; poi: boolean } | null = null
@@ -504,7 +585,7 @@ export const register: Register = on => {
     try {
       await $.store.set(COPIA, mio) // da ora la copia attiva è questa
     } catch {
-      // senza archivio: lavorano tutte, le righe doppie le toglie comunque turn.step
+      // senza archivio questa copia sta ferma (copiaAttiva): nessuna riga, livello della chat
     }
     await $.command.register({
       name: 'sforzo',
@@ -626,17 +707,33 @@ export const register: Register = on => {
     const tenuti: TurnStepChunk[] = []
     let dopoTesto = false
     let dato = false
+    const filtro = nuovoFiltro()
+    // Il filtro non deve mai rompere una risposta: se sbaglia, il pezzo passa com'era.
+    const filtra = (c0: TurnStepChunk | null): TurnStepChunk[] => {
+      try {
+        if (c0?.kind === 'text') {
+          const t = filtro.testo(c0.index, c0.text)
+
+          return t ? [{ ...c0, text: t }] : []
+        }
+        const via: TurnStepChunk[] = filtro.svuota().map(x => ({ kind: 'text', index: x.index, text: x.text }))
+
+        return c0 ? [...via, c0] : via
+      } catch {
+        return c0 ? [c0] : []
+      }
+    }
     const passa = async function* (f: typeof flusso): AsyncGenerator<TurnStepChunk, void, unknown> {
-      for await (const c of f) {
+      for await (const c0 of f) {
         dato = true
+        for (const c of filtra(c0)) yield* uno(c)
+      }
+      for (const c of filtra(null)) yield* uno(c)
+    }
+    const uno = async function* (c: TurnStepChunk): AsyncGenerator<TurnStepChunk, void, unknown> {
         if (c.kind === 'engine' && dopoTesto) {
           tenuti.push(c)
-          continue
-        }
-        if (c.kind === 'text' && rigaGiaDentro(c.text)) {
-          // un'altra copia della mod, più vicina al motore, l'ha già scritta: niente seconda riga
-          if (!scritta) doppia = true
-          scritta = true
+          return
         }
         if (c.kind === 'text') ultimoTesto = c.index
         else if (c.kind === 'tool') strumenti = true
@@ -649,23 +746,12 @@ export const register: Register = on => {
           }
           if (riga) {
             scritta = true
-            const mia = await prenotaRiga($, String(e.turnId))
-            if (mia) yield { kind: 'text', index: ultimoTesto, text: `\n\n_${riga}_` }
-            else doppia = true // un'altra copia l'ha scritta: lo conta /sforzo conto
-            // [DEBUG-e10b] sonda: quale copia ci prova, quale la scrive, quale crede attiva (una chiave per copia)
-            try {
-              tentDebug += 1
-              if (mia) righeDebug += 1
-              await $.store.set(`DEBUG-e10b-${mio.slice(-6)}`, { tentativi: tentDebug, righe: righeDebug, ora: new Date().toISOString(), attiva: await $.store.get(COPIA) })
-            } catch {
-              // solo una sonda
-            }
+            if (await prenotaRiga($, String(e.turnId))) yield { kind: 'text', index: ultimoTesto, text: `\n\n_${riga}_` }
           }
         }
         yield* tenuti.splice(0)
         dopoTesto = c.kind === 'text'
         yield c
-      }
     }
     try {
       yield* passa(flusso)
@@ -679,6 +765,7 @@ export const register: Register = on => {
       yield* passa(flusso)
     }
     yield* tenuti.splice(0)
+    copiate += filtro.tolte()
     const r = await flusso.result
     try {
       const u = r.usage
@@ -770,15 +857,15 @@ export const register: Register = on => {
         }
       }
     }
-    if (doppia) {
+    if (copiate) {
       try {
         const c = await leggiConto($)
-        await $.store.set('conto', { ...c, doppie: (c.doppie ?? 0) + 1 })
+        await $.store.set('conto', { ...c, copiate: (c.copiate ?? 0) + copiate })
       } catch {
         // il conto è solo un'informazione
       }
     }
-    doppia = false
+    copiate = 0
     corrente = null
     daMario = false
     inCorso = false

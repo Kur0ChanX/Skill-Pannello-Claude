@@ -98,3 +98,9 @@ Causa (dai numeri di `get_session`): r2 aveva il riassunto automatico a **345k**
 - **Prova di confronto per passo**: 1 passo di routine su 4 resta pieno; il conto confronta token scritti e passi per turno (più passi = lucidità persa → la mod va rivista).
 - Riga: «🧠 Sforzo: Opus · Extra · 6 passi su 9 ad Alto (routine)».
 **Passi**: P1 `classeEsito(r)` pura + prove · P2 `livelloPasso(...)` pura + prove · P3 aggancio (tool.call, turn.step, Stop), riga, conto per passo, autodifesa · P4 prove nel motore finto (routine → Alto, errore → Extra, giro a vuoto, rottura memoria) · P5 tsc, validate, commit · P6 Fable pensatore legge il piano e il codice (dopo il riassunto) · P7 mod viva SOLO dopo il riavvio (E12) e una riga sola vista.
+
+## 13/12 01:45-01:58
+- Mario (foto 01:45, 5 righe): «5 risposte sforzo risolvi beneee»; poi «vai avanti da solo al meglio 200% intelletto e problem solving geniale».
+- Misura: contenitore ripartito alle 00:31 (processo unico); ultima ricarica della mod 00:38:54 (segno `copia-attiva`, data dei file); la copia attiva ha scritto 1 riga per turno (sonda: 2 turni, 2 righe), eppure 3 → 4 → 5 righe. Quindi non sono copie della mod: le scriveva Claude imitando i suoi messaggi di prima (anche il vecchio «Medio» in una chat Extra).
+- Esperimento: risposta delle 01:5x scritta senza righe da me → deve averne 1. Rimedio 0.7.4: filtro nella copia attiva che toglie dal testo del motore ogni riga «_🧠 Sforzo:…» (anche spezzata) e le conta in `/sforzo conto`; sonda tolta. Prove 40/40, tsc pulito. Mod viva aggiornata (si ricarica a fine turno).
+- Fatto anche: P1 `classeEsito` e P2 `livelloPasso` (pure, con prove). Prossimo: P3 agganci.

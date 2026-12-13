@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { decidi, HAIKU_FINO, COPIA, INIZIO_RIGA, motoreDa, RIGA, proteggi, rigaGiaDentro, rigaSotto,
+import { classeEsito, decidi, HAIKU_FINO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -67,10 +67,27 @@ describe('la riga sotto la risposta', () => {
     expect(rigaSotto({ ...base, motivo: 'nessun segnale: livello della chat' })).toBe('🧠 Sforzo: Extra · nessun cambio')
     expect(rigaSotto({ ...base, motore: { da: 'claude-opus-5-5', a: 'claude-opus-5-5', poi: false } })).toBe('🧠 Sforzo: Opus · Extra · nessun cambio')
   })
-  test('riconosce la riga di un\'altra copia, non una frase di Claude che la cita', () => {
-    expect(rigaGiaDentro(`${INIZIO_RIGA}Opus · Extra · nessun cambio_`)).toBe(true)
-    expect(rigaGiaDentro('la riga «🧠 Sforzo: Opus» compare tre volte')).toBe(false)
-    expect(rigaGiaDentro(undefined)).toBe(false)
+  test('riconosce una riga copiata, non una frase di Claude che la cita', () => {
+    expect(rigaCopiata('_🧠 Sforzo: Opus · Extra · nessun cambio_')).toBe(true)
+    expect(rigaCopiata('  _🧠 Sforzo: Opus')).toBe(true)
+    expect(rigaCopiata('- Riga: «🧠 Sforzo: Opus · Extra»')).toBe(false)
+    expect(rigaCopiata('_nota in corsivo_')).toBe(false)
+  })
+  test('filtro: toglie le righe copiate anche spezzate fra più pezzi, il resto passa intero e subito', () => {
+    const f = nuovoFiltro()
+    const pezzi = ['Fatto.\n\n⚠️ Aspettano te: 2\n\n_', '🧠 Sfo', 'rzo: Opus · Extra · nessun cambio_\n\n_🧠 Sforzo: Opus · Extra', ' · nessun cambio_']
+    let fuori = pezzi.map(x => f.testo(0, x)).join('')
+    expect(f.testo(0, '') ).toBe('')
+    fuori += f.svuota().map(x => x.text).join('')
+    expect(fuori).toBe('Fatto.\n\n⚠️ Aspettano te: 2\n\n\n')
+    expect(f.tolte()).toBe(2)
+    const g = nuovoFiltro()
+    expect(g.testo(0, 'Ciao Mario')).toBe('Ciao Mario') // niente attese sul testo normale
+    expect(g.testo(0, ', _corsivo_ e _')).toBe(', _corsivo_ e _') // un «_» a metà riga non è un inizio di riga
+    expect(g.testo(1, '_')).toBe('') // inizio di riga ambiguo: aspetta il pezzo dopo
+    expect(g.testo(1, 'nota_')).toBe('_nota_')
+    expect(g.svuota()).toEqual([])
+    expect(g.tolte()).toBe(0)
   })
 })
 
@@ -154,10 +171,36 @@ describe('migliorie 12/12 (Mario: «4 tutte e tre»)', () => {
   })
 })
 
+describe('Sforzo per passo (13/12)', () => {
+  test('esito: errore solo con un segno vero, le prove verdi sono routine', () => {
+    expect(classeEsito({ result: { stdout: 'PUSH_OK' } })).toBe('routine')
+    expect(classeEsito({ result: ' 36 pass\n 0 fail' })).toBe('routine')
+    expect(classeEsito({ result: ' 35 pass\n 1 fail' })).toBe('errore')
+    expect(classeEsito({ result: 'Traceback (most recent call last)' })).toBe('errore')
+    expect(classeEsito({ result: 'Exit code 2' })).toBe('errore')
+    expect(classeEsito({ deny: 'bloccato dalla guardia' })).toBe('errore')
+    expect(classeEsito({ result: 'ok', isError: true })).toBe('errore')
+    expect(classeEsito(undefined)).toBe('routine')
+  })
+  test('livello: routine un gradino sotto ma mai sotto Alto, errore pieno, inizio come il messaggio', () => {
+    const c = { chat: 'xhigh' as const, base: 'xhigh' as const, pieno: false }
+    expect(livelloPasso({ ...c, classe: 'inizio' })).toBe('xhigh')
+    expect(livelloPasso({ ...c, classe: 'routine' })).toBe('high')
+    expect(livelloPasso({ ...c, classe: 'errore' })).toBe('xhigh')
+    expect(livelloPasso({ ...c, classe: 'controllo' })).toBe('xhigh')
+    expect(livelloPasso({ ...c, classe: 'routine', pieno: true })).toBe('xhigh')
+    expect(livelloPasso({ ...c, chat: 'high', base: 'high', classe: 'routine' })).toBe('high') // mai sotto Alto
+    expect(livelloPasso({ ...c, base: 'low', classe: 'routine' })).toBe('low') // «grazie»: resta com'era
+    expect(livelloPasso({ ...c, base: 'low', classe: 'errore' })).toBe('xhigh') // un errore riporta al pieno
+    expect(livelloPasso({ ...c, chat: 'max', base: 'max', classe: 'routine' })).toBe('xhigh')
+  })
+})
+
 describe('nella chat', () => {
   let modelli: string[] = []
   let rompiHaiku = false
   let copiaSotto = false
+  let imita = false // finge Claude che copia le righe Sforzo dei messaggi prima (E10 quater)
   let archivioMuto = false // finge una copia rimasta indietro, che non legge più l'archivio
   let archivio = new Map<string, unknown>() // $.store finto, in memoria // finge un'altra copia della mod più vicina al motore, che scrive già la sua riga
   const avvio = async ($: any, on: any, visti: unknown[], contesto = 1000, stopBlocca = false) => {
@@ -172,6 +215,7 @@ describe('nella chat', () => {
     modelli = []
     rompiHaiku = false
     copiaSotto = false
+    imita = false
     archivioMuto = false
     archivio = new Map<string, unknown>()
     const versioni = new Map<string, number>() // come l'archivio vero: la versione cambia a ogni scrittura
@@ -196,7 +240,11 @@ describe('nella chat', () => {
       if (e.messageCount === 2) yield { kind: 'tool', index: 1, id: 'x', name: 'Bash' } // un passo che chiama uno strumento
       // I pezzi «engine» (apertura e chiusura del blocco) li manda solo il motore vero: qui non si possono finti.
       // Che la riga entri prima della chiusura lo prova la chat dal vivo (registro della chat, 12/12).
-      yield { kind: 'text', index: 0, text: 'ok' }
+      yield { kind: 'text', index: 0, text: 'ok', ref: 1 }
+      if (imita) {
+        yield { kind: 'text', index: 0, text: '\n\n_🧠 Sfo', ref: 2 }
+        yield { kind: 'text', index: 0, text: 'rzo: Opus · Extra · nessun cambio_\n\n_🧠 Sforzo: Opus · Extra · nessun cambio_', ref: 3 }
+      }
       if (copiaSotto && e.messageCount !== 2) yield { kind: 'text', index: 0, text: `${INIZIO_RIGA}Opus · Medio · nessun cambio_` }
       yield { kind: 'stop', stopReason: e.messageCount === 2 ? 'tool_use' : 'end_turn', usage }
 
@@ -411,14 +459,23 @@ describe('nella chat', () => {
   })
 
   // E10 (12/12): la mod girava in 2-3 copie insieme e ognuna scriveva la sua riga (foto di Mario delle 23:50).
-  test('una copia sotto ha già scritto la riga: niente seconda riga, e il conto lo segna', async ($, on) => {
+  test('una copia sotto ha già scritto la riga: resta una riga sola, quella della copia attiva', async ($, on) => {
     const visti: unknown[] = []
     await avvio($, on, visti)
     copiaSotto = true
     const t = await giro($, 'prova questo')
     expect(t.split('🧠 Sforzo').length - 1).toBe(1)
-    expect(t).toContain('Medio · nessun cambio') // resta quella più vicina al motore: dice il livello davvero mandato
-    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('Mod caricata più volte insieme: 1 risposte')
+    expect(t).not.toContain('Medio') // la riga giusta è quella di chi ha scelto il livello davvero mandato
+  })
+  // E10 quater (13/12, foto delle 01:45 con 5 righe): Claude copiava le righe dei messaggi prima.
+  test('Claude copia le righe dei messaggi prima: tolte tutte, resta la riga vera, e il conto lo segna', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    imita = true
+    const t = await giro($, 'prova questo')
+    expect(t.split('🧠 Sforzo').length - 1).toBe(1)
+    expect(t.startsWith('ok')).toBe(true)
+    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('per imitazione e tolte: 2')
   })
   test('riga già prenotata da un\'altra copia in questo turno: niente seconda riga', async ($, on) => {
     const visti: unknown[] = []
