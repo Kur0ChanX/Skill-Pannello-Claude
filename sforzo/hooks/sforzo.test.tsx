@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiFermo, FERMO, FERMO_DA, FERMO_DOPO, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
+import { DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiFermo, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -713,6 +713,17 @@ describe('C8 riassunto da fermo', () => {
     expect(decidiFermo({ ...base, ora: 59 * 60_000 })).toBe('scaduta')
     expect(decidiFermo({ ...base, spento: true })).toBe('spento')
   })
+  test('memoria vera (promptCache): fredda = scaduta anche presto; calda = riassumi anche tardi', () => {
+    const base = { contesto: 250_000, ultima: 0, ora: 50 * 60_000, nuovo: false }
+    expect(decidiFermo({ ...base, calda: false })).toBe('scaduta')
+    expect(decidiFermo({ ...base, ora: 80 * 60_000, calda: true })).toBe('riassumi')
+  })
+  test('quando: poco prima della scadenza vera; 5 minuti mai; senza dato i minuti fissi', () => {
+    expect(quandoFermo({ ttl: '1h', expiresAt: 1_000 + 3_600_000 }, 1_000)).toBe(3_600_000 - FERMO_MARGINE)
+    expect(quandoFermo({ ttl: '5m', expiresAt: 1_000 + 300_000 }, 1_000)).toBe(null)
+    expect(quandoFermo(undefined, 1_000)).toBe(FERMO_DOPO)
+    expect(quandoFermo({ ttl: '1h', expiresAt: 1_000 + 3 * 60_000 }, 1_000)).toBe(null) // memoria quasi persa: niente riassunto a sorpresa
+  })
   const prepara = (on: any, contesto: number) => {
     const fatti: string[] = []
     const archivio = new Map<string, unknown>()
@@ -752,6 +763,25 @@ describe('C8 riassunto da fermo', () => {
     expect((archivio.get(FERMO) as any)?.n).toBe(1)
     await clock.advance(3 * 3_600_000)
     expect(fatti).toEqual(['compact']) // una volta sola
+  })
+  test('con la scadenza vera: riassunto poco prima, e se la memoria si rinnova aspetta la nuova', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000_000 })
+    const { fatti } = prepara(on, 250_000)
+    let scade = 1_000_000 + 3_600_000
+    on('session.usage', () => ({ value: { startedAt: 0, context: {} as any, rateLimits: [], cost: { usd: 1 }, promptCache: { isWarm: true, ttl: '1h', expiresAt: scade } } }))
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    await turno($, 'fai il lavoro lungo')
+    await clock.advance(55 * 60_000)
+    expect(fatti).toEqual([]) // coi minuti fissi sarebbe già partito (50)
+    await clock.advance(2 * 60_000)
+    expect(fatti).toEqual(['compact'])
+    scade = clock.now() + 3_600_000
+    await turno($, 'altro lavoro')
+    scade += 30 * 60_000 // un aiutante ha riletto la memoria: scade 30 minuti dopo
+    await clock.advance(57 * 60_000)
+    expect(fatti).toEqual(['compact']) // non ancora: la memoria è viva più a lungo
+    await clock.advance(30 * 60_000)
+    expect(fatti).toEqual(['compact', 'compact'])
   })
   test('un messaggio prima del tempo ferma il timer; chat piccola: mai', async ($, on) => {
     const clock = mock.clock(on, { now: 1_000_000 })
