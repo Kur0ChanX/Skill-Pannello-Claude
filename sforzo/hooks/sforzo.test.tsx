@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { classeEsito, decidi, HAIKU_FINO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
+import { classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -182,6 +182,13 @@ describe('Sforzo per passo (13/12)', () => {
     expect(classeEsito({ result: 'ok', isError: true })).toBe('errore')
     expect(classeEsito(undefined)).toBe('routine')
   })
+  test('firma: lo stesso errore ripetuto ha la stessa firma, anche con numeri diversi', () => {
+    expect(firmaErrore({ result: 'Exit code 1\nfatal: rifiutato alle 10:31' })).toBe(firmaErrore({ result: 'Exit code 1\nfatal: rifiutato alle 10:42' }))
+    expect(firmaErrore({ result: 'PUSH_OK' })).toBe(null)
+    expect(testoPassi(6, 9, 'high', false)).toBe('6 passi su 9 ad Alto')
+    expect(testoPassi(2, 5, 'medium', true)).toBe('2 passi su 5 a Medio · poi pieno (memoria)')
+    expect(testoPassi(0, 5, 'high', false)).toBe('')
+  })
   test('livello: routine un gradino sotto ma mai sotto Alto, errore pieno, inizio come il messaggio', () => {
     const c = { chat: 'xhigh' as const, base: 'xhigh' as const, pieno: false }
     expect(livelloPasso({ ...c, classe: 'inizio' })).toBe('xhigh')
@@ -200,6 +207,7 @@ describe('nella chat', () => {
   let modelli: string[] = []
   let rompiHaiku = false
   let copiaSotto = false
+  let esito: unknown = { result: {} } // quello che risponde lo strumento finto
   let imita = false // finge Claude che copia le righe Sforzo dei messaggi prima (E10 quater)
   let archivioMuto = false // finge una copia rimasta indietro, che non legge più l'archivio
   let archivio = new Map<string, unknown>() // $.store finto, in memoria // finge un'altra copia della mod più vicina al motore, che scrive già la sua riga
@@ -210,12 +218,13 @@ describe('nella chat', () => {
     on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
     on('prompt.submit', (_: unknown, e: any) => ({ text: e.text }))
     on('turn.complete', (_: unknown, e: any) => ({ text: e.answer }))
-    on('tool.call', () => ({ result: {} }))
+    on('tool.call', () => esito)
     on('session.compact', (_: unknown, e: any) => ({ messages: e.messages }))
     modelli = []
     rompiHaiku = false
     copiaSotto = false
     imita = false
+    esito = { result: {} }
     archivioMuto = false
     archivio = new Map<string, unknown>()
     const versioni = new Map<string, number>() // come l'archivio vero: la versione cambia a ogni scrittura
@@ -253,8 +262,8 @@ describe('nella chat', () => {
     await $.session.start({ cwd: '/', surface: 'mobile', isInteractive: true })
   }
   // Ritorna il testo della risposta come lo vede Mario (anche sul telefono). conStrumento = passo che chiama uno strumento.
-  const passo = async ($: any, effort: string, agentId?: string, conStrumento = false) => {
-    const stream = $.turn.step({ turnId: `t${turno}`, index: 0, model: 'opus', effort, messageCount: conStrumento ? 2 : 1, ...(agentId ? { agentId } : {}) })
+  const passo = async ($: any, effort: string, agentId?: string, conStrumento = false, index = 0) => {
+    const stream = $.turn.step({ turnId: `t${turno}`, index, model: 'opus', effort, messageCount: conStrumento ? 2 : 1, ...(agentId ? { agentId } : {}) })
     let testo = ''
     for await (const c of stream) if (c.kind === 'text') testo += c.text
 
@@ -323,7 +332,7 @@ describe('nella chat', () => {
     await passo($, 'xhigh', undefined, true)
     expect(visti.at(-1)).toBe('low')
     for await (const _ of $.turn.step({ turnId: 't', index: 10, model: 'opus', effort: 'xhigh', messageCount: 2 })) { /* passo lungo */ }
-    expect(visti.at(-1)).toBe('xhigh')
+    expect(visti.at(-1)).toBe('high') // non più Basso: ora è un lavoro vero, e un passo di routine va ad Alto (per passo, 13/12)
     await fine($)
   })
 
@@ -466,6 +475,45 @@ describe('nella chat', () => {
     const t = await giro($, 'prova questo')
     expect(t.split('🧠 Sforzo').length - 1).toBe(1)
     expect(t).not.toContain('Medio') // la riga giusta è quella di chi ha scelto il livello davvero mandato
+  })
+  test('per passo: dopo un comando riuscito Alto, dopo un errore Extra per 3 passi, la riga conta i passi', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    await scrivo($, 'sistema il pannello e prova tutto')
+    await passo($, 'xhigh', undefined, true, 0) // primo passo: scelta del messaggio
+    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+    await passo($, 'xhigh', undefined, true, 1) // routine → Alto
+    esito = { result: 'Exit code 1\nTraceback (most recent call last)' }
+    await $.tool.call({ tool: 'Bash', command: 'x' } as any)
+    esito = { result: {} }
+    await passo($, 'xhigh', undefined, true, 2) // errore → Extra
+    await $.tool.call({ tool: 'Bash', command: 'y' } as any)
+    await passo($, 'xhigh', undefined, true, 3) // ancora pieno (2° dopo l'errore)
+    await $.tool.call({ tool: 'Bash', command: 'z' } as any)
+    await passo($, 'xhigh', undefined, true, 4) // ancora pieno (3°)
+    await $.tool.call({ tool: 'Bash', command: 'w' } as any)
+    const t = await passo($, 'xhigh', undefined, false, 5) // routine → Alto, ultima risposta
+    await fine($)
+    expect(visti).toEqual(['xhigh', 'high', 'xhigh', 'xhigh', 'xhigh', 'high'])
+    expect(t).toContain('2 passi su 6 ad Alto')
+    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('alleggeriti: 2 su 5')
+  })
+  test('per passo: lo stesso errore due volte tiene il livello pieno fino a fine turno', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    await scrivo($, 'sistema il pannello e prova tutto')
+    await passo($, 'xhigh', undefined, true, 0)
+    esito = { result: 'Exit code 1\nfatal: rifiutato' }
+    for (let i = 1; i <= 6; i++) {
+      if (i <= 2) await $.tool.call({ tool: 'Bash', command: 'git push' } as any)
+      else {
+        esito = { result: {} }
+        await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+      }
+      await passo($, 'xhigh', undefined, true, i)
+    }
+    await fine($)
+    expect(visti.slice(1).every(x => x === 'xhigh')).toBe(true)
   })
   // E10 quater (13/12, foto delle 01:45 con 5 righe): Claude copiava le righe dei messaggi prima.
   test('Claude copia le righe dei messaggi prima: tolte tutte, resta la riga vera, e il conto lo segna', async ($, on) => {
