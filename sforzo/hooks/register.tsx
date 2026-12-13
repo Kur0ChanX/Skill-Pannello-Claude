@@ -410,7 +410,19 @@ export const AIUTANTI = 'aiutanti'
  *  FERMO_DOPO senza messaggi lancia «/compact», solo se la memoria veloce (1 ora) è ancora viva. */
 export const FERMO_DA = 200_000
 export const FERMO_DOPO = 50 * 60_000
-export const FERMO_SCADE = 58 * 60_000
+/** C8 battito (13/12, misura sul registro 12-13/12: 7 pause oltre l'ora, da 87 minuti a 6 ore, chat da 190k a 290k):
+ *  nella pausa la mod rilegge la memoria veloce con `$.model.fork` (una domanda a parte: nella chat non resta niente)
+ *  poco prima che scada. Costa 1/10 della chat a ogni ora; lasciarla scadere costa 2 volte la chat al ritorno
+ *  (riscrittura da 1 ora); il riassunto circa 3/4 e perde dettagli. Sulle 7 pause (stima, unità di lettura): battito
+ *  ~550k, riassunto ~1.300k, niente ~3.500k. Il riassunto resta solo vicino alla soglia del motore (registro: 9
+ *  riassunti fra 294k e 302k), dove arriverebbe comunque dopo pochi messaggi. */
+export const BATTITO_DA = 60_000
+export const COMPATTA_DA = 250_000
+export const MAX_BATTITI = 8 // una notte; il caso peggiore (chat lasciata) costa al massimo 8/10 della chat
+export const BATTITO_SPENTO = 'battito-spento'
+export const BATTITO_FREDDO = 'battito-freddo' // battiti che non hanno letto la memoria: da 2 in su, mai più (fino a «acceso»)
+export const BATTITO_TESTO =
+  'Keep-alive ping from a mod, not from the person: you have no tools. Answer straight away with the single word ok, without thinking it over.'
 /** C8 (13/12): la scadenza VERA della memoria veloce (`promptCache.expiresAt`, gratis) al posto dei 50 minuti fissi:
  *  il riassunto parte FERMO_MARGINE prima, così Mario ha qualche minuto in più per tornare senza un riassunto inutile. */
 export const FERMO_MARGINE = 4 * 60_000
@@ -423,25 +435,34 @@ export const quandoFermo = (pc: { ttl?: '5m' | '1h'; expiresAt?: number } | unde
 }
 export const FERMO = 'fermo'
 export const FERMO_SPENTO = 'fermo-spento'
-export type EsitoFermo = 'riassumi' | 'piccola' | 'nuovo' | 'breve' | 'scaduta' | 'spento'
-export const decidiFermo = (c: { contesto: number; ttl?: '5m' | '1h'; ultima: number; ora: number; nuovo: boolean; spento?: boolean; calda?: boolean }): EsitoFermo => {
-  if (c.spento) return 'spento'
-  if (c.nuovo) return 'nuovo'
-  if (c.contesto < FERMO_DA) return 'piccola'
-  if (c.ttl === '5m') return 'breve' // memoria di 5 minuti: un riassunto dopo 50 non salverebbe niente
-  if (c.calda === false) return 'scaduta' // memoria già persa (timer arrivato tardi, contenitore fermo): rileggerebbe tutto
-  if (c.calda === undefined && c.ora - c.ultima > FERMO_SCADE) return 'scaduta' // senza il dato del motore: i minuti fissi
+export type EsitoFermo = 'riassumi' | 'battito' | 'piccola' | 'nuovo' | 'breve' | 'scaduta' | 'spento' | 'lunga' | 'fredda'
+export type PassoPausa = { fai: 'aspetta'; tra: number } | { fai: 'battito' } | { fai: 'riassumi' } | { fai: 'niente'; esito: EsitoFermo }
+/** Cosa fare quando il timer della pausa suona. `scade` = la scadenza più tarda fra il dato del motore e l'ultimo battito. */
+export const decidiPausa = (c: {
+  contesto: number; ora: number; nuovo: boolean; spento: boolean; battitoNo: boolean; ttl?: '5m' | '1h'; scade: number; battiti: number
+}): PassoPausa => {
+  if (c.spento) return { fai: 'niente', esito: 'spento' }
+  if (c.nuovo) return { fai: 'niente', esito: 'nuovo' }
+  if (c.ttl === '5m') return { fai: 'niente', esito: 'breve' } // memoria di 5 minuti: niente da salvare
+  if (c.contesto < BATTITO_DA) return { fai: 'niente', esito: 'piccola' }
+  if (c.scade - c.ora > FERMO_MARGINE + 60_000) return { fai: 'aspetta', tra: c.scade - c.ora - FERMO_MARGINE }
+  if (c.scade <= c.ora) return { fai: 'niente', esito: 'scaduta' } // timer arrivato tardi (contenitore fermo)
+  if (c.contesto >= COMPATTA_DA) return { fai: 'riassumi' }
+  if (!c.battitoNo && c.battiti < MAX_BATTITI) return { fai: 'battito' }
+  if (c.contesto >= FERMO_DA) return { fai: 'riassumi' }
 
-  return 'riassumi'
+  return { fai: 'niente', esito: c.battitoNo ? 'fredda' : 'lunga' }
 }
 
-type FermoStato = { timer?: { cancel: () => void }; nuovo: boolean; ultima: number; ttl?: '5m' | '1h'; mio: string }
+type FermoStato = {
+  timer?: { cancel: () => void }; nuovo: boolean; letta: number; ttl?: '5m' | '1h'; mio: string; battiti: number; battitoNo: boolean
+}
 type Memoria = { isWarm?: boolean; ttl?: '5m' | '1h'; expiresAt?: number }
 const memoriaOra = async ($: EngineInterface): Promise<Memoria | undefined> => {
   try {
     return (await $.session.usage()).promptCache
   } catch {
-    return undefined // senza il dato: i minuti fissi
+    return undefined // senza il dato: l'ora dall'ultima lettura
   }
 }
 const riassumiDaFermo = async ($: EngineInterface, f: FermoStato): Promise<void> => {
@@ -450,24 +471,44 @@ const riassumiDaFermo = async ($: EngineInterface, f: FermoStato): Promise<void>
     if (!(await copiaAttiva($, f.mio))) return
     const ora = await $.clock.now()
     const pc = await memoriaOra($)
-    if (!f.nuovo && pc?.expiresAt !== undefined && pc.expiresAt - ora > FERMO_MARGINE + 60_000) {
-      // qualcosa ha riletto la memoria (un aiutante, un comando): scade più tardi, si aspetta la scadenza nuova
-      f.timer = $.clock.after(pc.expiresAt - ora - FERMO_MARGINE, () => void riassumiDaFermo($, f))
+    const ttl = pc?.ttl ?? f.ttl
+    const scade = Math.max(pc?.expiresAt ?? 0, f.letta + (ttl === '5m' ? 5 : 60) * 60_000)
+    const c = await read($, contesto)
+    const freddi = Number((await $.store.get(BATTITO_FREDDO)) ?? 0) || 0
+    const passo = decidiPausa({
+      contesto: c, ora, nuovo: f.nuovo, ttl, scade, battiti: f.battiti,
+      spento: (await $.store.get(FERMO_SPENTO)) === true,
+      battitoNo: f.battitoNo || freddi >= 2 || (await $.store.get(BATTITO_SPENTO)) === true,
+    })
+    if (passo.fai === 'aspetta') {
+      f.timer = $.clock.after(passo.tra, () => void riassumiDaFermo($, f))
 
       return
     }
-    const esito = decidiFermo({
-      contesto: await read($, contesto), ttl: pc?.ttl ?? f.ttl, ultima: f.ultima, ora, nuovo: f.nuovo, calda: pc?.isWarm,
-      spento: (await $.store.get(FERMO_SPENTO)) === true,
-    })
-    const prima = ((await $.store.get(FERMO)) ?? {}) as { n?: number; saltati?: number }
-    if (esito === 'riassumi') await $.command.run({ command: 'compact' })
+    let esito: EsitoFermo = passo.fai === 'niente' ? passo.esito : passo.fai
+    let letti = 0
+    if (passo.fai === 'battito') {
+      const r = (await $.model.fork({ prompt: BATTITO_TESTO })) as { usage?: { cache_read_input_tokens?: number } }
+      letti = r.usage?.cache_read_input_tokens ?? 0
+      if (letti >= c / 2) {
+        f.battiti += 1
+        f.letta = await $.clock.now()
+        f.timer = $.clock.after(60 * 60_000 - FERMO_MARGINE, () => void riassumiDaFermo($, f))
+      } else {
+        f.battitoNo = true // la domanda a parte non legge la memoria: pagherebbe tutta la chat, si smette
+        esito = 'fredda'
+        await $.store.set(BATTITO_FREDDO, freddi + 1)
+      }
+    }
+    if (passo.fai === 'riassumi') await $.command.run({ command: 'compact' })
+    const prima = ((await $.store.get(FERMO)) ?? {}) as { n?: number; saltati?: number; battiti?: number; letti?: number }
     await $.store.set(FERMO, {
-      n: (prima.n ?? 0) + (esito === 'riassumi' ? 1 : 0), saltati: (prima.saltati ?? 0) + (esito === 'riassumi' ? 0 : 1),
+      n: (prima.n ?? 0) + (esito === 'riassumi' ? 1 : 0), saltati: (prima.saltati ?? 0) + (passo.fai === 'niente' ? 1 : 0),
+      battiti: (prima.battiti ?? 0) + (esito === 'battito' ? 1 : 0), letti: (prima.letti ?? 0) + letti,
       ultimo: esito, quando: new Date(ora).toISOString(),
     })
   } catch {
-    // il riassunto da fermo è un risparmio: mai un guasto per lui
+    // la pausa è un risparmio: mai un guasto per lei
   }
 }
 /** C8 passo 2 (Mario 13/12 «vai avanti col conto vero dei token»): la spesa vera la dà il motore. `$.session.usage()`
@@ -608,11 +649,12 @@ const armaFermo = async ($: EngineInterface, f: FermoStato): Promise<void> => {
   f.timer?.cancel()
   f.timer = undefined
   f.nuovo = false
-  if ((await read($, contesto)) < FERMO_DA) return
+  if ((await read($, contesto)) < BATTITO_DA) return
+  f.battiti = 0
   const ora = await $.clock.now()
   const dopo = quandoFermo((await memoriaOra($)) ?? (f.ttl ? { ttl: f.ttl } : undefined), ora)
   if (dopo === null) return
-  f.ultima = ora // fine dell'ultima risposta: senza il dato del motore la memoria conta da qui (margine in FERMO_SCADE)
+  f.letta = ora // fine dell'ultima risposta: senza il dato del motore la memoria conta da qui (margine in FERMO_MARGINE)
   f.timer = $.clock.after(dopo, () => void riassumiDaFermo($, f))
 }
 /** Il livello da chiedere al primo passo di un aiutante; undefined = non toccare.
@@ -849,7 +891,7 @@ export const register: Register = on => {
   let corrente: Scelta | null = null
   let zona = ZONA_BASE
   // Per la riga sotto la risposta: il turno viene da un messaggio di Mario, cosa è partito, cosa è stato protetto.
-  const fermo: FermoStato = { nuovo: false, ultima: 0, mio }
+  const fermo: FermoStato = { nuovo: false, letta: 0, mio, battiti: 0, battitoNo: false }
   const pesi = new Map<string, number>() // C8 B: misura degli strumenti, salvata al primo prompt dopo un cambio
   const dietro = new Set<string>()
   let pesiNuovi = false
