@@ -1,12 +1,11 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 09:09 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
-
-🧠 Fable · Max
+✅ FATTO
+- **Le correzioni di oggi sono scritte per la chat del kit**, così valgono per tutti i tuoi progetti: guardia, memoria dopo il riassunto, avvisi, titoli e la regola di GitHub sui rami. Salvate su GitHub (commit `55a0316`).
+- **La guardia nuova lavora davvero**: ha fermato un mio comando che conteneva, solo come testo, un comando vietato. È un falso allarme previsto: quei testi li scrivo con un altro strumento, la guardia resta stretta.
+- Sforzo 0.8.1 si è ricaricata da sola alle 09:08.
 
 ───
-✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+
+💡 PARERE
+Il prossimo pezzo è l'interruttore degli aiutanti (la tua scelta 1). Lo faccio fare …
