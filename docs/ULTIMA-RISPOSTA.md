@@ -1,12 +1,17 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 09:36 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
+Ho capito: sessione al 94%, e temi di aver speso tanto per un lavoro a metà.
 
-🧠 Fable · Max
+Ti rispondo dritto, in due parti.
 
-───
-✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+**I token buttati ci sono stati, e sono colpa mia**: il lancio dei 22 aiutanti a «Max» ha bruciato una sessione intera senza un rapporto. Quello non te lo ridà nessuno.
+
+**Ma il lavoro non è a metà.** Quello che c'è è finito, provato e salvato:
+
+| Cosa | Stato |
+|---|---|
+| Sforzo (3 versioni) | finito, nella mod accesa |
+| Ponte del riassunto (2 giri di correzioni) | finito, attivo |
+| Guardia | finita, attiva |
+| Avvisi degli hook | finiti, attivi |
+| Regola che protegge i rami …
