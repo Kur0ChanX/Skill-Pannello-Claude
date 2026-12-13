@@ -24,13 +24,13 @@ Stesura del 13/12. Solo studio: nessun file del repo toccato, tranne questo.
 |---|---|---|---|
 | 1 | Titolo da hook | **Si può a metà**: `sessionTitle` solo a inizio turno e all'avvio, non a fine turno. Una mod non ha un comando «titolo», ma può chiamare lo strumento da sola (`$.mcp.call`). In cloud: **incerto** | `T:1947-1949, 2014, 2016, 2024, 10232-10237` |
 | 2 | Stop in un blocco solo | **Si può**: la mod sta sopra gli hook dei settings e riceve il loro risultato già unito. Sistemare da sola: solo i gesti a macchina | `T:1883-1893, 1917-1924` |
-| 3 | Riassunto | **Si può**: cambiare istruzioni e messaggi, ritoccare il risultato, darne uno proprio, saltarlo (`skip`). PreCompact dei settings: solo blocco, nessun campo suo (**incerto** se il testo stampato vale ancora come istruzione) | `T:6820-6829, 17025-17050, 7241, 2011-2029` |
+| 3 | Riassunto | **Si può**: cambiare istruzioni e messaggi, ritoccare il risultato, darne uno proprio, saltarlo (`skip`); 4 inneschi: `manual`, `auto`, `plugin`, `precompute` (`T:17086`). PreCompact dei settings: solo blocco, nessun campo suo (**incerto** se il testo stampato vale ancora come istruzione) | `T:6820-6829, 17025-17050, 7241, 2011-2029` |
 | 4 | Regole al momento giusto | **Si può ma non conviene**: la sezione è in testa alla memoria e resta ferma fino a un riassunto, salvo `breakPromptCache` | `T:6237-6240, 6266-6271, 13291-13312; G:284` |
 | 5 | Guardia in-process | **Si può** (`{ deny }`), vale anche per gli aiutanti; ma se la guardia sbaglia il comando parte | `T:5836-5856, 17032` |
-| 6 | Aiutanti | **Si può**: `turn.step` li sente (`agentId`) e cambia motore o livello per un passo; il tipo si legge da `$.agent.list()` | `T:6957-6968, 22052-22085, 217` |
+| 6 | Aiutanti | **Si può**: `turn.step` li sente (`agentId`) e cambia motore o livello per un passo; il tipo si legge da `$.agent.list()` | `T:6958, 6963-6967, 22052-22085, 217` |
 | 7 | Notifiche e memoria | Notifica: **si può** (`$.ui.notify`), sul telefono **incerto**. Memoria e limiti: **si può**, spinti dal motore a ogni turno | `T:10490-10510, 22773, 6868-6877, 17649-17672, 18476-18500` |
 | 8 | Distribuzione | 4 strade: negozio, `appendPlugins`, `CLAUDE_CODE_PLUGIN_DIRS`, cartella skill | `G:111, 130, 147` |
-| 9 | Difese | `.catch` per hook, tetto 10 s a chiamata, hook rotto = saltato, `claude plugin test` | `T:5852-5854, 7870-7896` |
+| 9 | Difese | `.catch` per hook, tetto 10 s a chiamata, hook rotto = saltato, `claude plugin test` | `T:5852-5854, 7870-7899` |
 
 ## 3. Trovate
 
@@ -50,8 +50,8 @@ Rimedio: a `turn.complete`, se l'ultimo messaggio ha «❓» o «👉», la mod 
 Valore 3 · costo 2 · rischio 2.
 
 **06-4 · idea · livello e motore degli aiutanti per tipo.**
-PROVA: `turn.step` sente ogni passo degli aiutanti e `next({ ...e, model })` o `effort` vale per quel passo (`T:6966-6968, 22052-22066`); Sforzo oggi li riconosce ma non li regola (`sforzo/hooks/register.tsx:791-800`).
-Rimedio: tabella «tipo di aiutante → livello» in Sforzo (es. ricerca = basso). **Ipotesi** il risparmio: va misurato con `m8_aiutanti.py` prima e dopo. Nota: la prima richiesta di un aiutante aspetta questi hook al massimo 3 s (`T:6957`).
+PROVA: `turn.step` sente ogni passo degli aiutanti e `next({ ...e, model })` o `effort` vale per quel passo (`T:6963-6967, 22052-22066`); Sforzo oggi li riconosce ma non li regola (`sforzo/hooks/register.tsx:791-800`).
+Rimedio: tabella «tipo di aiutante → livello» in Sforzo (es. ricerca = basso). **Ipotesi** il risparmio: va misurato con `m8_aiutanti.py` prima e dopo. Nota: la prima richiesta di un aiutante aspetta questi hook al massimo 3 s (`T:6958`).
 Valore 3 · costo 2 · rischio 3 (qualità).
 
 **06-5 · idea bocciata · regole che appaiono e scompaiono con `prompt.compose`.**
@@ -75,7 +75,7 @@ Rimedio: la mod del kit dentro `.claude/skills/<nome>/` della fonte del kit: arr
 Valore 3 · costo 2 · rischio 2.
 
 **06-9 · idea di metodo · una mod nuova prima guarda, poi agisce.**
-PROVA: E10 ed E12 (`docs/ERRORI.md:42, 44`) sono bug di logica della mod sulla chat viva; l'API protegge dai guasti (`.catch`, 10 s, hook saltato: `T:7888-7896`), non dalla logica sbagliata.
+PROVA: E10 ed E12 (`docs/ERRORI.md:42, 44`) sono bug di logica della mod sulla chat viva; l'API protegge dai guasti (`.catch`, 10 s, hook saltato: `T:7888-7899`), non dalla logica sbagliata.
 Rimedio: riga nella regola delle mod: la prima versione scrive solo un file (come 06-1); agisce dopo che `claude plugin test` è verde e il file coincide col controllo Python per un giorno.
 Valore 4 · costo 1 · rischio 1.
 
@@ -83,7 +83,7 @@ Valore 4 · costo 1 · rischio 1.
 
 | Da spostare in una mod | Valore · costo · rischio | Da lasciare in Python | Perché |
 |---|---|---|---|
-| Misure: memoria, limiti, costo (06-1) | 5 · 2 · 1 | Guardia e divieti | deve fallire «chiusa» (06-6) |
+| Misure: limiti dell'account e costo (06-1) | 5 · 2 · 1 | Guardia e divieti | deve fallire «chiusa» (06-6) |
 | Titolo a fine turno (06-2) | 4 · 3 · 3 | Controlli di testo allo Stop | vogliono parole del modello, hanno già le prove (06-7) |
 | Notifica a Mario (06-3) | 3 · 2 · 2 | Regole al momento giusto | in coda non toccano la memoria (06-5) |
 | Aiutanti per tipo (06-4) | 3 · 2 · 3 | Avvio (`avvio-check.py`, `kit-check.py`) | devono girare anche se la mod non c'è |
