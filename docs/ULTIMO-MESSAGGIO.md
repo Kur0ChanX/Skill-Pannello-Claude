@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (13/12/2026 16:05 ora italiana)
+# Ultimo messaggio di Mario (13/12/2026 16:08 ora italiana)
 
-hai finito tutto?
+fammi la domanda sulla regola delle consegne

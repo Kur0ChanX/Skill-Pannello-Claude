@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-12 23:51 · 01Rwcxc48Y5h
-insegnante non mi serve dimmi se le altre 2 nello specifico sono scritte meglio anche se doppioni magari le sue funzionano meglio poi guarda cosa mi rispondi alla fine
-
 ## 2026-12-13 00:26 · 01Rwcxc48Y5h
 solo se migliorano senza consumare troppi token
 
@@ -121,3 +118,6 @@ hai 4% forse riesci a chiudere quelcosa di utile
 
 ## 2026-12-13 16:05 · 01Rwcxc48Y5h
 hai finito tutto?
+
+## 2026-12-13 16:08 · 01Rwcxc48Y5h
+fammi la domanda sulla regola delle consegne
