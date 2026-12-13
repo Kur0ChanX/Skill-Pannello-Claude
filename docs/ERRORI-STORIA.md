@@ -10,3 +10,6 @@ Cosa: le consegne di Principale r2 davano la mod viva in `~/.claude/dev-mods/242
 
 ## E10 quater (13/12)
 La causa «copie rimaste indietro» era dedotta, mai vista scrivere. Misura: contenitore ripartito 00:31, ultima ricarica 00:38:54, la copia attiva 1 riga per turno, eppure 3 → 4 → 5 righe. Righe «Medio» in chat Extra del 12/12: stesso fenomeno (copiate). Rimedio 0.7.4: filtro nella copia attiva.
+
+## E17 (13/12, C8) riassunto da fermo
+**E17** (13/12) C8: «riassunto da fermo» dato per acceso in cloud (`da_fermo: true`), ma il manuale lo fa girare solo sul proprio PC: 4 pause pagate intere. Difesa: di ogni impostazione leggo nel manuale DOVE funziona; misura nel registro. 13/12 23:50: il registro mostra che dal riavvio delle 15:05 gira anche in cloud (2 su 2; prima 0 su 6): il manuale non basta, conta il registro (`compacted_while_away`); Sforzo 0.10.1 lo riconosce.
