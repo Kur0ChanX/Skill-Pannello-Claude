@@ -1,0 +1,354 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index 83517f7..01bf187 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -1000,6 +1000,67 @@ def aspettano_te(catena="", quante=3):
+     return "\n".join(fuori)
+ 
+ 
++MEMORIA_RIAVVIO = "avvio-riavvio-frasi.json"  # C6 01-3: in .git/, le frasi fisse già stampate intere in questa sessione
++# C6 01-3: SOLO queste frasi si accorciano al riavvio (elenco chiuso: una frase nuova resta intera finché non entra qui).
++# Mai SCORTA/SCORTE, ATTENZIONE, messaggi dopo l'handoff, Aspetta Mario, né il ramo «avanti» (commit da inviare).
++FISSE = re.compile(r"RIAVVIO del contenitore, stessa sessione: |Avvio: ramo \S+ allineato a GitHub\. Fetch e merge già fatti "
++                   r"dall'hook: non rifarli\.$|PROMESSE APERTE a Mario: \S+\.$")
++VISIBILE = 9000  # oltre ~10.000 caratteri Claude Code mostra solo l'inizio: una frase più in là non conta come «già detta»
++
++
++def riassunti(dati):
++    """C6 01-3: quanti riassunti (compattazioni) ha il registro della chat; None se non si legge (= niente tagli)."""
++    try:
++        with open(dati["transcript_path"], encoding="utf-8", errors="replace") as f:
++            return sum(1 for r in f if '"isCompactSummary":true' in r or '"isCompactSummary": true' in r
++                       or '"compact_boundary"' in r)
++    except (OSError, KeyError, TypeError, ValueError):
++        return None
++
++
++def accorcia_riavvio(avvisi, mia, n_riassunti, percorso, ora=""):
++    """C6 01-3: al RIAVVIO toglie le frasi FISSE già stampate uguali in questa sessione dopo l'ultimo riassunto e mette il
++    rimando «il resto come al riavvio delle HH:MM»; tutto il resto passa intero. Sessione ignota o registro illeggibile:
++    avvisi com'erano (nel dubbio si ripete)."""
++    if not mia or n_riassunti is None:
++        return avvisi
++    if not ora:
++        try:
++            from zoneinfo import ZoneInfo
++            ora = datetime.datetime.now(ZoneInfo("Europe/Rome")).strftime("%H:%M")
++        except Exception:  # noqa: BLE001
++            ora = time.strftime("%H:%M")
++    try:
++        with open(percorso, encoding="utf-8") as f:
++            mem = json.load(f)
++        viste = mem.get("frasi") if mem.get("sessione") == mia and mem.get("riassunti") == n_riassunti else {}
++    except (OSError, ValueError, AttributeError):
++        viste = {}
++    if not isinstance(viste, dict):
++        viste = {}
++    fuori, frasi, ore, lung = [], {}, set(), 0
++    for a in avvisi:
++        if a and FISSE.match(a):
++            if a in viste:
++                frasi[a] = str(viste[a])
++                ore.add(frasi[a])
++                continue
++            if lung + len(a) < VISIBILE:
++                frasi[a] = ora
++        fuori.append(a)
++        lung += len(a) + 1 if a else 0
++    if ore:
++        fuori.insert(0, f"RIAVVIO del contenitore ({ora}): il resto come al riavvio delle {' e delle '.join(sorted(ore))}.")
++    else:  # tutto intero: l'ora serve al rimando dei riavvii dopo
++        fuori.insert(1 if fuori and FISSE.match(fuori[0] or "") else 0, f"Riavvio delle {ora}.")
++    try:
++        with open(percorso, "w", encoding="utf-8") as f:
++            json.dump({"sessione": mia, "riassunti": n_riassunti, "frasi": frasi}, f, ensure_ascii=False)
++    except OSError:
++        pass
++    return fuori
++
++
+ if __name__ == "__main__":
+     if len(sys.argv) > 1 and sys.argv[1] == "--aspettano":  # blocco «⚠️ Aspettano te» pronto (skill `domande`)
+         print(aspettano_te(sys.argv[2] if len(sys.argv) > 2 else "",
+@@ -1069,6 +1130,8 @@ if __name__ == "__main__":
+                        fase("risposte dell'Atlante", risposte_atlante)]
+         avvisi.append(fase("difetti dei giri", riga_difetti, difetti))
+         avvisi.insert(0, frase) if riavvio else avvisi.append(frase)
++        if riavvio:  # C6 01-3: le frasi fisse già dette in questa sessione non si ripetono, resta il rimando
++            avvisi = accorcia_riavvio(avvisi, mia, riassunti(dati), os.path.join(CWD or ".", ".git", MEMORIA_RIAVVIO))
+         if time.time() - INIZIO > TEMPO_MAX:  # per il rodaggio: quale passo è lento
+             avvisi.append(f"Avvio lento ({time.time() - INIZIO:.0f} s): {', '.join(tempi)}.")
+     except Scaduto:
+diff --git a/.claude/hooks/file-snelli.py b/.claude/hooks/file-snelli.py
+index 835f68c..044f4e8 100644
+--- a/.claude/hooks/file-snelli.py
++++ b/.claude/hooks/file-snelli.py
+@@ -68,7 +68,7 @@ def file_memoria(progetto):
+     return os.path.join(os.environ.get('FILE_SNELLI_TMP') or tempfile.gettempdir(), f'file-snelli-{nome}.json')
+ 
+ 
+-def file_del_kit(progetto, dati):
++def file_del_kit(progetto, dati, memoria=None):
+     """C469 B3: Edit di un file elencato in docs/kit-progetto/INSTALLATO.txt → testo dell'avviso, sennò ''."""
+     if not isinstance(dati, dict) or dati.get('tool_name') != 'Edit':
+         return ''
+@@ -85,6 +85,14 @@ def file_del_kit(progetto, dati):
+         return ''
+     if rel not in elenco:
+         return ''
++    if memoria is not None:  # C6 01-6: una volta per file per sessione (misurati 7 avvisi in un turno su 3 file)
++        sid = str(dati.get('session_id') or '')
++        detti = memoria.get('_kit')
++        if not isinstance(detti, dict) or detti.get('sessione') != sid or not isinstance(detti.get('file'), list):
++            detti = memoria['_kit'] = {'sessione': sid, 'file': []}
++        if rel in detti['file']:
++            return ''
++        detti['file'].append(rel)
+     return (f'🧩 File del kit (C469): {rel} è uguale in tutti i progetti. Una riga solo tua qui non si perde più, ma a ogni '
+             'kit nuovo va unita a mano. Comando o indirizzo da bloccare → `.claude/progetto.json` › "difese"; correzione '
+             'utile a tutti → `docs/PER-IL-KIT.md` e un messaggio alla chat Risparmio di RVC.')
+@@ -130,12 +138,13 @@ def main():
+             lunghe.sort(key=lambda x: -x[1])
+             avvisi.append(f'{rel}: voci oltre {riga_max} caratteri, nuove o cresciute: '
+                           + ', '.join(f'{k} ({n})' for k, n in lunghe[:6]) + '.')
++    kit = file_del_kit(progetto, dati, memoria)  # prima di salvare la memoria: ci scrive i file già detti
+     try:
+         with open(mem_path, 'w', encoding='utf-8') as f:
+             json.dump(memoria, f)
+     except OSError:
+         pass
+-    testi = [t for t in (file_del_kit(progetto, dati),) if t]
++    testi = [t for t in (kit,) if t]
+     if avvisi:
+         testi.append('📏 File snelli (C220): ' + ' '.join(avvisi)
+                      + ' Togli il finito e la storia (vanno in docs/DA-FARE-FATTE.md o docs/ERRORI-STORIA.md):'
+diff --git a/.claude/hooks/ora-futura.py b/.claude/hooks/ora-futura.py
+index 5025be9..734b6dd 100644
+--- a/.claude/hooks/ora-futura.py
++++ b/.claude/hooks/ora-futura.py
+@@ -7,7 +7,7 @@ oltre 5 minuti: un'ora messa «a stima» in un documento come se fosse un fatto
+ - Ora con la data di oggi davanti («11/11 23:30», «11/11/2026 alle 23:30»): avvisa a qualunque distanza in avanti.
+ - Ora senza data: avvisa solo fino a 2 ore avanti (più in là è un'ora di ieri o un programma).
+ - Niente avviso per: data diversa da oggi, ora dei registri («T22:41:09Z»), parole di futuro o di stima subito prima
+-  («entro le», «fino alle», «sveglia», «stima», «circa»…) o «(stima)» subito dopo, citazioni («> »), registri dei
++  («entro le», «fino alle», «sveglia», «programmata», «stima», «circa»…) o «(stima)» subito dopo, citazioni («> », ore dentro «…»), registri dei
+   messaggi di Mario, copie del kit (`docs/kit-progetto/`), un'ora che stava già in una riga tolta dallo stesso commit (riga spostata o ritoccata).
+ Qualunque errore: silenzio, uscita 0. Prova: python3 -I tools/test-ora-futura.py
+ """
+@@ -28,7 +28,7 @@ MARGINE, FINESTRA, MASSIMO, FRESCO = 5, 120, 3, 120  # minuti · minuti · avvis
+ ORA = re.compile(r'(?<![\d:.,/T])([01]?\d|2[0-3]):([0-5]\d)(?!\d)')
+ DATA = re.compile(r'(\d{1,2})/(\d{1,2})(?:/\d{2,4})?[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
+ FUTURO = re.compile(r'\b(entro|fino a\w*|non prima|prima delle|dopo le|sveglia|stima\w*|circa|verso|scad\w*|previst\w*'
+-                    r'|prossim\w*|domani|ripart\w*|riprov\w*)\b|⏰|~|≈', re.I)
++                    r'|prossim\w*|domani|ripart\w*|riprov\w*|programmat\w*)\b|⏰|~|≈', re.I)
+ DOPO = re.compile(r'\s*[(\[]?\s*(stima|circa|previst)', re.I)
+ 
+ 
+@@ -63,6 +63,8 @@ def sospette(aggiunte, tolte, adesso):
+             s = m.start()
+             if chiave(riga, m) in tolte or FUTURO.search(riga[max(0, s - 28):s]) or DOPO.match(riga[m.end():m.end() + 14]):
+                 continue
++            if riga.count('«', 0, s) > riga.count('»', 0, s):  # C6 01-5: dentro «…» = parole riportate, non un fatto
++                continue
+             t = int(m.group(1)) * 60 + int(m.group(2))
+             d = DATA.search(riga[max(0, s - 24):s])
+             if d:
+@@ -113,7 +115,7 @@ def main():
+             altre = f' e altre {len(trovate) - MASSIMO}' if len(trovate) > MASSIMO else ''
+             testo = (f'Ora nel futuro (E399): nel commit appena fatto {elenco}{altre}; ora italiana vera '
+                      f'{adesso:%H:%M}. Se è un fatto: rileggi `TZ=Europe/Rome date`, correggi e fai un commit nuovo. '
+-                     'Se è un programma voluto: scrivilo («entro le», «stima») o ignora.')
++                     'Se è un programma voluto: scrivilo («entro le», «programmata alle», «stima») o ignora.')
+             print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': testo}},
+                              ensure_ascii=False))
+     except Exception:  # noqa: BLE001
+diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
+index df14def..8ab8ac6 100644
+--- a/.claude/hooks/spreco-token.py
++++ b/.claude/hooks/spreco-token.py
+@@ -598,6 +598,15 @@ def due_tempi(prima, ora):
+     return ''
+ 
+ 
++def mod_sforzo():
++    """C6 01-4: la mod Sforzo è fra le mod in prova del progetto (.claude/progetto.json › "mod_in_prova")."""
++    try:
++        with open(os.path.join(progetto(), '.claude', 'progetto.json'), encoding='utf-8') as f:
++            return 'sforzo' in (json.load(f).get('mod_in_prova') or [])
++    except Exception:
++        return False
++
++
+ def inizio(dati):
+     st = leggi_stato(dati)
+     da_dire = st.get('da_dire') or []
+@@ -613,8 +622,9 @@ def inizio(dati):
+     ora = motore_e_impegno(dati)
+     visto = st.get('visto') or ''
+     if ora and ora != visto:
+-        righe.append(f'MOTORE E IMPEGNO (C458): questa chat lavora con {ora}. Scrivi a Mario UNA riga «🧠 {ora}» subito '
+-                     'sotto «Ho capito» (o in testa), solo in questa risposta.')
++        if not mod_sforzo():  # C6 01-4: la mod Sforzo dice «righe 🧠 non scriverle mai»: niente ordine opposto
++            righe.append(f'MOTORE E IMPEGNO (C458): questa chat lavora con {ora}. Scrivi a Mario UNA riga «🧠 {ora}» subito '
++                         'sotto «Ho capito» (o in testa), solo in questa risposta.')
+         tempi = due_tempi(visto, ora)
+         if tempi:
+             righe.append(tempi)
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 9460c6b..cc0f041 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -567,5 +567,76 @@ with tempfile.TemporaryDirectory() as tmp:
+         os.environ.pop("CLAUDE_CONFIG_DIR", None)
+     else:
+         os.environ["CLAUDE_CONFIG_DIR"] = vecchia_conf
++# C6 01-3 (13/12): al RIAVVIO le frasi fisse identiche all'ultimo riavvio della stessa sessione non si ripetono (rimando
++# «il resto come al riavvio delle HH:MM»); SCORTA, ATTENZIONE, messaggi dopo l'handoff e Aspetta Mario sempre interi;
++# dopo un riassunto, sessione diversa o registro illeggibile: tutto di nuovo.
++FRASE = "RIAVVIO del contenitore, stessa sessione: le regole d'avvio le hai già; qui solo i dati di adesso."
++RAMO = "Avvio: ramo claude/prova allineato a GitHub. Fetch e merge già fatti dall'hook: non rifarli."
++PROM = "PROMESSE APERTE a Mario: 1."
++AZIONI = ["SCORTA della chat principale: origin/scorta-x ha lavoro non presente nel ramo. È della tua sessione (s1: riavvio): "
++          "uniscila. SCORTE con lavoro non presente nel ramo (1): origin/scorta-y. Se è una chat ancora attiva NON unirla (E97).",
++          "ATTENZIONE mod in prova (E5): copia di sforzo fallita. Avvisa Mario.",
++          "MESSAGGI DOPO L'HANDOFF della chat principale: 3 dal 2026-12-12 09:36: leggili TUTTI prima di lavorare (C291).",
++          "ASPETTA MARIO: 1 righe: 12/12 · Principale r4 · 👉 alla chat del kit: applica la patch."]
++acc, conta = getattr(av, "accorcia_riavvio", None), getattr(av, "riassunti", None)
++controlla(acc is not None and conta is not None, "01-3: avvio-check.py ha accorcia_riavvio e riassunti (frasi fisse del RIAVVIO una volta sola)")
++with tempfile.TemporaryDirectory() as tmp:
++    if acc and conta:
++        def giro(pezzi, ora, sess="s1", n=0, dove="m1.json"):
++            return " ".join(a for a in acc(list(pezzi), sess, n, os.path.join(tmp, dove), ora) if a)
++        stato = [FRASE, RAMO, "", *AZIONI, PROM]
++        primo = giro(stato, "12:12")
++        controlla(all(p in primo for p in stato) and "Riavvio delle 12:12." in primo, "01-3: primo RIAVVIO della sessione → tutto intero, con la sua ora")
++        secondo = giro(stato, "12:46")
++        controlla("il resto come al riavvio delle 12:12" in secondo and secondo.startswith("RIAVVIO del contenitore (12:46)")
++                  and FRASE not in secondo and RAMO not in secondo and PROM not in secondo and len(secondo) < len(primo),
++                  "01-3: secondo RIAVVIO, stesso stato → frasi fisse non ripetute, rimando all'ora del primo: " + secondo[:90])
++        controlla(all(a in secondo for a in AZIONI), "01-3: SCORTA, ATTENZIONE, messaggi dopo l'handoff e Aspetta Mario sempre interi")
++        terzo = giro([FRASE, RAMO, *AZIONI, "PROMESSE APERTE a Mario: 2."], "13:03")
++        controlla("PROMESSE APERTE a Mario: 2." in terzo and RAMO not in terzo and "riavvio delle 12:12" in terzo,
++                  "01-3: frase fissa cambiata → ristampata, le altre no")
++        quarto = giro([FRASE, RAMO, *AZIONI, "PROMESSE APERTE a Mario: 2."], "13:39")
++        controlla("PROMESSE" not in quarto and "riavvio delle 12:12 e delle 13:03" in quarto, "01-3: il rimando dice le ore dove le frasi sono intere: " + quarto[:90])
++        solo = [FRASE, RAMO, PROM]
++        a, b = giro(solo, "09:00", dove="m2.json"), giro(solo, "09:30", dove="m2.json")
++        controlla(len(b) < 0.4 * len(a) and "come al riavvio delle 09:00" in b, f"01-3: solo frasi fisse → il 2° è meno del 40 % del 1° ({len(b)} su {len(a)})")
++        rotto = "ATTENZIONE: git fetch origin claude/prova fallito. Riprova a mano prima di lavorare."
++        giro([FRASE, rotto], "10:00", dove="m3.json")
++        controlla(rotto in giro([FRASE, rotto], "10:30", dove="m3.json"), "01-3: ATTENZIONE uguale a prima → ripetuta intera lo stesso")
++        dopo = giro(stato, "14:00", n=1)
++        controlla(all(p in dopo for p in stato), "01-3: dopo un riassunto → tutto intero di nuovo")
++        controlla(FRASE not in giro(stato, "14:10", n=1), "01-3: stesso riassunto, riavvio dopo → di nuovo corto")
++        altra = giro(stato, "14:20", sess="s2", n=1)
++        controlla(all(p in altra for p in stato), "01-3: un'altra sessione → tutto intero")
++        controlla(giro(stato, "14:30", sess="s2", n=None) == " ".join(p for p in stato if p)
++                  and giro(stato, "14:40", sess="", n=1) == " ".join(p for p in stato if p),
++                  "01-3: registro illeggibile o sessione ignota → uscita come prima, niente tagli")
++        reg = os.path.join(tmp, "registro.jsonl")
++        open(reg, "w").write('{"type":"user"}\n{"type":"user","isCompactSummary":true,"message":{}}\n')
++        controlla(conta({"transcript_path": reg}) == 1 and conta({"transcript_path": reg + "x"}) is None and conta({}) is None,
++                  "01-3: riassunti contati dal registro; registro che manca → None")
++    # a ciclo intero: due «resume» di fila della stessa sessione (fetch fallito: l'ATTENZIONE resta), poi un riassunto
++    repo, reg = os.path.join(tmp, "repo"), os.path.join(tmp, "reg.jsonl")
++    os.makedirs(repo)
++    git(repo, "init", "-q", "-b", "claude/prova")
++    git(repo, "config", "user.email", "prova@example.com")
++    git(repo, "config", "user.name", "prova")
++    git(repo, "remote", "add", "origin", os.path.join(tmp, "non-esiste.git"))
++    open(os.path.join(repo, "a.txt"), "w").write("a\n")
++    git(repo, "add", "-A")
++    git(repo, "commit", "-q", "-m", "x")
++    open(reg, "w").write('{"type":"user"}\n')
++    def resume():
++        r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, capture_output=True, text=True, timeout=120,
++                           input=json.dumps({"source": "resume", "session_id": "s013prova", "transcript_path": reg}),
++                           env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, AVVIO_TEMPO_HOOK="60", CLAUDE_CODE_REMOTE_SESSION_ID="s013prova",
++                                    CLAUDE_CONFIG_DIR=os.path.join(tmp, "conf")))
++        return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
++    u1, u2 = resume(), resume()
++    controlla(u1.startswith(FRASE) and "ATTENZIONE: git fetch" in u1, "01-3 intero: primo RIAVVIO con la frase fissa: " + u1[:60])
++    controlla("il resto come al riavvio delle" in u2 and FRASE not in u2 and "ATTENZIONE: git fetch" in u2 and "LISTE NON STAMPATE" in u2,
++              "01-3 intero: secondo RIAVVIO → rimando al posto della frase fissa, ATTENZIONE intera: " + u2[:90])
++    open(reg, "a").write('{"type":"user","isCompactSummary":true}\n')
++    controlla(resume().startswith(FRASE), "01-3 intero: dopo un riassunto la frase fissa torna")
+ print(f"ERRORI: {errori}")
+ sys.exit(1 if errori else 0)
+diff --git a/tools/test-file-snelli.py b/tools/test-file-snelli.py
+index cc48a8d..47abec1 100644
+--- a/tools/test-file-snelli.py
++++ b/tools/test-file-snelli.py
+@@ -116,6 +116,21 @@ try:
+     controlla(a.startswith("🧩 File del kit (C469): .claude/hooks/guardia.py") and "progetto.json" in a, "B3: Edit di un file del kit → avviso")
+     controlla(strumento("Edit", "docs/DA-FARE.md") == "", "B3: Edit di un file del progetto → niente")
+     controlla(strumento("Write", ".claude/hooks/guardia.py") == "", "B3: Write di un file del kit → niente")
++    # C6 01-6: lo stesso file del kit, nella stessa sessione, avvisa una volta sola (misurati 7 avvisi in un turno su 3 file)
++    controlla(strumento("Edit", ".claude/hooks/guardia.py") == "", "01-6: secondo Edit dello stesso file del kit → zitto")
++    scrivi(prog, "docs/kit-progetto/INSTALLATO.txt", "0123456789abcdef  0123456789abcdef  .claude/hooks/guardia.py\n"
++           "0123456789abcdef  0123456789abcdef  .claude/hooks/scorta.py\n")
++    controlla(strumento("Edit", ".claude/hooks/scorta.py").startswith("🧩 File del kit (C469): .claude/hooks/scorta.py"),
++              "01-6: un altro file del kit → il suo avviso")
++    def in_sessione(sid):
++        env = dict(os.environ, CLAUDE_PROJECT_DIR=prog, FILE_SNELLI_TMP=mem2)
++        dati = {"tool_name": "Edit", "session_id": sid, "tool_input": {"file_path": os.path.join(prog, ".claude/hooks/guardia.py")}}
++        r = subprocess.run([sys.executable, "-I", HOOK], input=json.dumps(dati), capture_output=True, text=True, env=env, cwd=prog)
++        return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"] if r.stdout.strip() else ""
++    controlla(in_sessione("s2").startswith("🧩 File del kit") and in_sessione("s2") == "", "01-6: sessione nuova → di nuovo una volta, poi zitto")
++    with open(os.path.join(prog, "docs/DA-FARE.md"), "a", encoding="utf-8") as f:
++        f.write("| C10 | " + "lunga " * 120 + "|\n")
++    controlla("📏 File snelli" in in_sessione("s2") and "C10" not in in_sessione("s2"), "01-6: gli avvisi dei file snelli restano com'erano (nuova voce lunga: una volta)")
+ finally:
+     shutil.rmtree(base, ignore_errors=True)
+ 
+diff --git a/tools/test-ora-futura.py b/tools/test-ora-futura.py
+index 58e6d55..b3b0099 100644
+--- a/tools/test-ora-futura.py
++++ b/tools/test-ora-futura.py
+@@ -104,6 +104,21 @@ controlla(rc == 0 and out == '', 'cartella senza git: silenzio, uscita 0')
+ rc, out = esito('.', ingresso='non è json')
+ controlla(rc == 0 and out == '', 'ingresso rotto: silenzio, uscita 0')
+ 
++# C6 01-5: i falsi allarmi veri del 12-13/12, e gli orari davvero sbagliati che devono ancora dare l'avviso
++rc, out = uno({'docs/piano.md': '- La sessione nuova va dalle ~15:20 alle ~16:20, poi un\'altra.\n'})
++controlla(out == '', '01-5: orario dopo «~»: silenzio')
++rc, out = uno({'docs/piano.md': '- Scritto come punto 6, la chat del kit lo legge alla sua sveglia di stanotte (programmata alle 16:09).\n'})
++controlla(out == '', '01-5: «programmata alle 16:09», il rimedio che l\'hook stesso chiede: silenzio')
++rc, out = uno({'docs/piano.md': '- 14:58 «alle 14 voglio che hai finito e alle 15:20 quelli della sessione corrente»\n'})
++controlla(out == '', '01-5: ora dentro le «» (parole riportate di Mario): silenzio')
++rc, out = uno({'docs/piano.md': '- 15:08 «alle 14 voglio che hai finito e alle 15:20 quelli della sessione corrente»\n'})
++controlla('«15:08»' in out and '«15:20»' not in out,
++          '01-5: ora sbagliata davanti alle «» (caso vero: scritto 08:05 alle 07:57): avviso, e solo per quella')
++rc, out = uno({'docs/piano.md': '- Mario «ok» e il giro è partito alle 15:20; il lavoro «notte» è finito alle 15:30.\n'})
++controlla('«15:20»' in out and '«15:30»' in out, '01-5: ora sbagliata dopo le «» chiuse: avviso')
++rc, out = uno({'docs/piano.md': '- Il giro programmato è partito ed è finito tutto verde, chiuso alle 15:20.\n'})
++controlla('«15:20»' in out, '01-5: «programmato» lontano dall\'ora (un fatto scritto in anticipo): avviso')
++
+ spec = importlib.util.spec_from_file_location('ora_futura', HOOK)
+ mod = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(mod)
+diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
+index dde3e16..f0c9a26 100644
+--- a/tools/test-spreco-token.py
++++ b/tools/test-spreco-token.py
+@@ -368,6 +368,20 @@ out = lancia("inizio", MIx, sessione="mi4")[1]
+ controlla("🧠 Opus · Extra" in out, "E332: senza impegno nell'hook, quello vero del registro (non il file comune)", out)
+ out = lancia("inizio", [utente("ciao")], sessione="mi2", effort={"level": "medium"})[1]
+ controlla("C458" not in out, "C458: motore ancora ignoto (primo messaggio), muto", out)
++# C6 01-4: con la mod Sforzo in prova (.claude/progetto.json › "mod_in_prova") la riga «🧠» non si chiede: la mod dice «non
++# scriverle mai» (sforzo/hooks/register.tsx), due ordini opposti nello stesso turno. La regola dei due tempi resta.
++PJ = os.path.join(TMP, ".claude", "progetto.json")
++with open(PJ, "w", encoding="utf-8") as f:
++    json.dump({"mod_in_prova": ["sforzo"]}, f)
++out = lancia("inizio", MI, sessione="mi5", effort={"level": "medium"})[1]
++controlla("MOTORE E IMPEGNO" not in out and "🧠" not in out, "01-4: mod Sforzo in prova → niente «MOTORE E IMPEGNO»", out)
++out = lancia("inizio", MI2, sessione="mi5", effort={"level": "medium"})[1]
++controlla("FABLE PENSA, OPUS ESEGUE" in out and "MOTORE E IMPEGNO" not in out, "01-4: con Sforzo, al passaggio a Fable resta la riga dei due tempi", out)
++with open(PJ, "w", encoding="utf-8") as f:
++    json.dump({"mod_in_prova": ["altra"]}, f)
++out = lancia("inizio", MI, sessione="mi6", effort={"level": "medium"})[1]
++controlla("MOTORE E IMPEGNO (C458)" in out, "01-4: un'altra mod in prova → la riga C458 resta", out)
++os.remove(PJ)
+ 
+ # Regola «Fable pensa, Opus esegue» (kit 36.0): riga dei due tempi al cambio di motore, muta negli altri casi.
+ MF = [utente("ciao"), claude("a", 60_000, motore=F), utente("fai x")]

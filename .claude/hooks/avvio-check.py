@@ -1000,6 +1000,67 @@ def aspettano_te(catena="", quante=3):
     return "\n".join(fuori)
 
 
+MEMORIA_RIAVVIO = "avvio-riavvio-frasi.json"  # C6 01-3: in .git/, le frasi fisse già stampate intere in questa sessione
+# C6 01-3: SOLO queste frasi si accorciano al riavvio (elenco chiuso: una frase nuova resta intera finché non entra qui).
+# Mai SCORTA/SCORTE, ATTENZIONE, messaggi dopo l'handoff, Aspetta Mario, né il ramo «avanti» (commit da inviare).
+FISSE = re.compile(r"RIAVVIO del contenitore, stessa sessione: |Avvio: ramo \S+ allineato a GitHub\. Fetch e merge già fatti "
+                   r"dall'hook: non rifarli\.$|PROMESSE APERTE a Mario: \S+\.$")
+VISIBILE = 9000  # oltre ~10.000 caratteri Claude Code mostra solo l'inizio: una frase più in là non conta come «già detta»
+
+
+def riassunti(dati):
+    """C6 01-3: quanti riassunti (compattazioni) ha il registro della chat; None se non si legge (= niente tagli)."""
+    try:
+        with open(dati["transcript_path"], encoding="utf-8", errors="replace") as f:
+            return sum(1 for r in f if '"isCompactSummary":true' in r or '"isCompactSummary": true' in r
+                       or '"compact_boundary"' in r)
+    except (OSError, KeyError, TypeError, ValueError):
+        return None
+
+
+def accorcia_riavvio(avvisi, mia, n_riassunti, percorso, ora=""):
+    """C6 01-3: al RIAVVIO toglie le frasi FISSE già stampate uguali in questa sessione dopo l'ultimo riassunto e mette il
+    rimando «il resto come al riavvio delle HH:MM»; tutto il resto passa intero. Sessione ignota o registro illeggibile:
+    avvisi com'erano (nel dubbio si ripete)."""
+    if not mia or n_riassunti is None:
+        return avvisi
+    if not ora:
+        try:
+            from zoneinfo import ZoneInfo
+            ora = datetime.datetime.now(ZoneInfo("Europe/Rome")).strftime("%H:%M")
+        except Exception:  # noqa: BLE001
+            ora = time.strftime("%H:%M")
+    try:
+        with open(percorso, encoding="utf-8") as f:
+            mem = json.load(f)
+        viste = mem.get("frasi") if mem.get("sessione") == mia and mem.get("riassunti") == n_riassunti else {}
+    except (OSError, ValueError, AttributeError):
+        viste = {}
+    if not isinstance(viste, dict):
+        viste = {}
+    fuori, frasi, ore, lung = [], {}, set(), 0
+    for a in avvisi:
+        if a and FISSE.match(a):
+            if a in viste:
+                frasi[a] = str(viste[a])
+                ore.add(frasi[a])
+                continue
+            if lung + len(a) < VISIBILE:
+                frasi[a] = ora
+        fuori.append(a)
+        lung += len(a) + 1 if a else 0
+    if ore:
+        fuori.insert(0, f"RIAVVIO del contenitore ({ora}): il resto come al riavvio delle {' e delle '.join(sorted(ore))}.")
+    else:  # tutto intero: l'ora serve al rimando dei riavvii dopo
+        fuori.insert(1 if fuori and FISSE.match(fuori[0] or "") else 0, f"Riavvio delle {ora}.")
+    try:
+        with open(percorso, "w", encoding="utf-8") as f:
+            json.dump({"sessione": mia, "riassunti": n_riassunti, "frasi": frasi}, f, ensure_ascii=False)
+    except OSError:
+        pass
+    return fuori
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--aspettano":  # blocco «⚠️ Aspettano te» pronto (skill `domande`)
         print(aspettano_te(sys.argv[2] if len(sys.argv) > 2 else "",
@@ -1069,6 +1130,8 @@ if __name__ == "__main__":
                        fase("risposte dell'Atlante", risposte_atlante)]
         avvisi.append(fase("difetti dei giri", riga_difetti, difetti))
         avvisi.insert(0, frase) if riavvio else avvisi.append(frase)
+        if riavvio:  # C6 01-3: le frasi fisse già dette in questa sessione non si ripetono, resta il rimando
+            avvisi = accorcia_riavvio(avvisi, mia, riassunti(dati), os.path.join(CWD or ".", ".git", MEMORIA_RIAVVIO))
         if time.time() - INIZIO > TEMPO_MAX:  # per il rodaggio: quale passo è lento
             avvisi.append(f"Avvio lento ({time.time() - INIZIO:.0f} s): {', '.join(tempi)}.")
     except Scaduto:
