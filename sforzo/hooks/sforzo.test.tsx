@@ -1,6 +1,6 @@
-import { describe, expect, test } from 'claude-code/testing'
+import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
+import { decidiFermo, FERMO, FERMO_DA, FERMO_DOPO, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -697,5 +697,89 @@ describe('nella chat', () => {
     const dopo = (archivio.get('nera') ?? []) as any[]
     expect(dopo.map(r => [r.agente ?? null, r.visto, r.chiesto])).toEqual([['agente-1', 'max', 'xhigh'], ['agente-2', 'max', 'max'], [null, 'max', 'max']])
     expect(await cmdA($, 'conto')).not.toContain('iutant') // nessun numero nuovo nel conto
+  })
+})
+
+// C8 (Mario 13/12 «la compattazione può migliorare???»): in cloud il riassunto da fermo del motore non gira (manuale
+// «idleCompaction», solo sul proprio PC): la mod lo rifà con «/compact» prima che la memoria veloce (1 ora) scada.
+describe('C8 riassunto da fermo', () => {
+  test('la scelta: solo chat piena, nessun messaggio nuovo, memoria ancora viva, non spento', () => {
+    const base = { contesto: 250_000, ultima: 0, ora: 50 * 60_000, nuovo: false }
+    expect(decidiFermo(base)).toBe('riassumi')
+    expect(decidiFermo({ ...base, ttl: '1h' })).toBe('riassumi')
+    expect(decidiFermo({ ...base, contesto: FERMO_DA - 1 })).toBe('piccola')
+    expect(decidiFermo({ ...base, nuovo: true })).toBe('nuovo')
+    expect(decidiFermo({ ...base, ttl: '5m' })).toBe('breve')
+    expect(decidiFermo({ ...base, ora: 59 * 60_000 })).toBe('scaduta')
+    expect(decidiFermo({ ...base, spento: true })).toBe('spento')
+  })
+  const prepara = (on: any, contesto: number) => {
+    const fatti: string[] = []
+    const archivio = new Map<string, unknown>()
+    on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key), version: 0 }))
+    on('store.set', (_: unknown, e: any) => { archivio.set(e.key, JSON.parse(JSON.stringify(e.value))); return { value: undefined } })
+    on('command.register', () => ({ value: { command: 'sforzo' } }))
+    on('command.run', { command: 'compact' }, () => { fatti.push('compact'); return { text: 'ok' } })
+    on('fs.read', () => ({ value: '{}' }))
+    on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
+    on('prompt.submit', (_: unknown, e: any) => ({ text: e.text }))
+    on('turn.complete', (_: unknown, e: any) => ({ text: e.answer }))
+    on('classic.Stop', () => ({}))
+    on('turn.step', async function* (_: unknown, e: any) {
+      const usage = { input_tokens: contesto, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, model: 'opus' }
+      yield { kind: 'text', index: 0, text: 'ok', ref: 1 }
+      yield { kind: 'stop', stopReason: 'end_turn', usage }
+      return { turnId: e.turnId, index: e.index, answer: 'ok', toolUses: [], stopReason: 'end_turn', usage }
+    })
+    return { fatti, archivio }
+  }
+  let t = 0
+  const turno = async ($: any, text: string) => {
+    t += 1
+    await $.prompt.submit({ text, wait: false, origin: { kind: 'bridge' } })
+    for await (const _ of $.turn.step({ turnId: `f${t}`, index: 0, model: 'opus', effort: 'xhigh', messageCount: 1 })) { /* niente */ }
+    await $.turn.complete({ turnId: `f${t}`, reason: 'answer', answer: 'ok' } as any)
+  }
+  test('chat piena e pausa lunga: «/compact» una volta, dopo FERMO_DOPO e non prima', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000_000 })
+    const { fatti, archivio } = prepara(on, 250_000)
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    await turno($, 'fai il lavoro lungo')
+    await clock.advance(FERMO_DOPO - 60_000)
+    expect(fatti).toEqual([])
+    await clock.advance(2 * 60_000)
+    expect(fatti).toEqual(['compact'])
+    expect((archivio.get(FERMO) as any)?.n).toBe(1)
+    await clock.advance(3 * 3_600_000)
+    expect(fatti).toEqual(['compact']) // una volta sola
+  })
+  test('un messaggio prima del tempo ferma il timer; chat piccola: mai', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000_000 })
+    const { fatti } = prepara(on, 250_000)
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    await turno($, 'fai il lavoro lungo')
+    await clock.advance(30 * 60_000)
+    await $.prompt.submit({ text: 'eccomi', wait: false, origin: { kind: 'bridge' } })
+    await clock.advance(FERMO_DOPO)
+    expect(fatti).toEqual([])
+  })
+  test('chat sotto la soglia: nessun riassunto', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000_000 })
+    const { fatti } = prepara(on, 120_000)
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    await turno($, 'fai il lavoro lungo')
+    await clock.advance(2 * FERMO_DOPO)
+    expect(fatti).toEqual([])
+  })
+  test('/sforzo fermo spento lo ferma, acceso lo riaccende', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000_000 })
+    const { fatti, archivio } = prepara(on, 250_000)
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'fermo spento' } as any))).toContain('spento')
+    await turno($, 'fai il lavoro lungo')
+    await clock.advance(2 * FERMO_DOPO)
+    expect(fatti).toEqual([])
+    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'fermo acceso' } as any))).toContain('acceso')
+    expect(archivio.get('fermo-spento')).toBe(false)
   })
 })

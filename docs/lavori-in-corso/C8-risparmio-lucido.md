@@ -25,4 +25,5 @@
 5. **Fine turno respinti**: conto del 14-15/12 contro i 35 del 13/12 (già in programma).
 
 ## Punto esatto
-- 13/12 19:3x: piano scritto. B10 chiusa (scelta 2), sveglia del controllo 14/12 19:00 (`trig_018uzrgUDN1gNENBvSczzNGM`). Prossimo: passo 1, prova rossa nel banco della mod.
+- 13/12 19:41: passo 1 fatto, Sforzo 0.9.0: chat ≥ 200k a fine turno → dopo 50 minuti senza messaggi «/compact» (solo copia attiva, memoria di 1 ora ancora viva, mai con memoria da 5 minuti); `/sforzo fermo` (stato), `fermo spento|acceso`. Prova rossa (import), poi 57/57, tsc 0, validate ok. Copia viva aggiornata: si accende a fine turno.
+- Prossimo: prova dal vivo (prima pausa oltre 50 minuti con chat ≥ 200k: nel registro un «/compact» da plugin e `/sforzo fermo` con fatti 1; se il contenitore dorme e il timer arriva tardi, esito «scaduta»). Poi passo 2 (conto vero).

@@ -403,6 +403,56 @@ export const NERA_RIGHE = 300
  *  Di serie «sotto»: ogni aiutante parte un gradino sotto la chat, mai sotto Alto; «pieno» = come la chat (com'era fino alla 0.8.1).
  *  La scelta sta nell'archivio della mod (vale in tutte le chat); chiave assente o valore strano = «sotto». */
 export const AIUTANTI = 'aiutanti'
+
+/** C8 (Mario 13/12 «la compattazione può migliorare???»): il riassunto da fermo del motore gira solo sul proprio PC
+ *  (manuale settings-reference «idleCompaction», letto 13/12), mai in cloud: 4 pause oltre l'ora hanno riscritto tutta
+ *  la chat (C6 19-1, circa un quinto della spesa). La mod lo rifà: a fine turno con la chat da FERMO_DA in su, dopo
+ *  FERMO_DOPO senza messaggi lancia «/compact», solo se la memoria veloce (1 ora) è ancora viva. */
+export const FERMO_DA = 200_000
+export const FERMO_DOPO = 50 * 60_000
+export const FERMO_SCADE = 58 * 60_000
+export const FERMO = 'fermo'
+export const FERMO_SPENTO = 'fermo-spento'
+export type EsitoFermo = 'riassumi' | 'piccola' | 'nuovo' | 'breve' | 'scaduta' | 'spento'
+export const decidiFermo = (c: { contesto: number; ttl?: '5m' | '1h'; ultima: number; ora: number; nuovo: boolean; spento?: boolean }): EsitoFermo => {
+  if (c.spento) return 'spento'
+  if (c.nuovo) return 'nuovo'
+  if (c.contesto < FERMO_DA) return 'piccola'
+  if (c.ttl === '5m') return 'breve' // memoria di 5 minuti: un riassunto dopo 50 non salverebbe niente
+  if (c.ora - c.ultima > FERMO_SCADE) return 'scaduta' // timer arrivato tardi (contenitore fermo): rileggerebbe tutto
+
+  return 'riassumi'
+}
+
+type FermoStato = { timer?: { cancel: () => void }; nuovo: boolean; ultima: number; ttl?: '5m' | '1h'; mio: string }
+const riassumiDaFermo = async ($: EngineInterface, f: FermoStato): Promise<void> => {
+  f.timer = undefined
+  try {
+    if (!(await copiaAttiva($, f.mio))) return
+    const ora = await $.clock.now()
+    const esito = decidiFermo({
+      contesto: await read($, contesto), ttl: f.ttl, ultima: f.ultima, ora, nuovo: f.nuovo,
+      spento: (await $.store.get(FERMO_SPENTO)) === true,
+    })
+    const prima = ((await $.store.get(FERMO)) ?? {}) as { n?: number; saltati?: number }
+    if (esito === 'riassumi') await $.command.run({ command: 'compact' })
+    await $.store.set(FERMO, {
+      n: (prima.n ?? 0) + (esito === 'riassumi' ? 1 : 0), saltati: (prima.saltati ?? 0) + (esito === 'riassumi' ? 0 : 1),
+      ultimo: esito, quando: new Date(ora).toISOString(),
+    })
+  } catch {
+    // il riassunto da fermo è un risparmio: mai un guasto per lui
+  }
+}
+/** A fine turno: cancella il timer vecchio e, con la chat piena, ne arma uno nuovo. Un messaggio nuovo lo cancella. */
+const armaFermo = async ($: EngineInterface, f: FermoStato): Promise<void> => {
+  f.timer?.cancel()
+  f.timer = undefined
+  f.nuovo = false
+  if ((await read($, contesto)) < FERMO_DA || f.ttl === '5m') return
+  f.ultima = await $.clock.now() // fine dell'ultima risposta: la memoria conta dal suo inizio (margine in FERMO_SCADE)
+  f.timer = $.clock.after(FERMO_DOPO, () => void riassumiDaFermo($, f))
+}
 /** Il livello da chiedere al primo passo di un aiutante; undefined = non toccare.
  *  suo = il livello con cui arriva; chat = l'ultimo visto a un passo della chat (null = la chat non ha ancora fatto passi).
  *  Alto o meno: resta. Diverso da quello della chat: è stato scelto apposta per lui, resta. Sennò un gradino sotto. */
@@ -633,6 +683,7 @@ export const register: Register = on => {
   let corrente: Scelta | null = null
   let zona = ZONA_BASE
   // Per la riga sotto la risposta: il turno viene da un messaggio di Mario, cosa è partito, cosa è stato protetto.
+  const fermo: FermoStato = { nuovo: false, ultima: 0, mio } // C8 riassunto da fermo: un timer per volta
   let daMario = false
   let primo: Usato | null = null
   let motivoTurno = ''
@@ -717,6 +768,9 @@ export const register: Register = on => {
 
   on('prompt.submit', async ($, e, next) => {
     // Mai bloccare un messaggio: se qualcosa qui va storto, il messaggio passa lo stesso, al livello della chat.
+    fermo.timer?.cancel() // C8: arriva un messaggio, niente riassunto da fermo
+    fermo.timer = undefined
+    fermo.nuovo = true
     if (!(await copiaAttiva($, mio))) return next(e)
     try {
       if (e.command || e.isMeta) {
@@ -930,6 +984,10 @@ export const register: Register = on => {
     const r = await flusso.result
     try {
       const u = r.usage
+      if (u && e.agentId === undefined) {
+        if ((u.ephemeral_1h_input_tokens ?? 0) > 0) fermo.ttl = '1h'
+        else if ((u.ephemeral_5m_input_tokens ?? 0) > 0) fermo.ttl = '5m'
+      }
       if (u) await update($, contesto, () => u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens)
       if (u && motore) risparmio += stimaRisparmio(u)
       if (u) {
@@ -1009,6 +1067,11 @@ export const register: Register = on => {
   on('turn.complete', async ($, e, next) => {
     const r = await next(e)
     if (e.agentId !== undefined || !(await copiaAttiva($, mio))) return r
+    try {
+      await armaFermo($, fermo)
+    } catch {
+      // mai un guasto per il riassunto da fermo
+    }
     let riga = ''
     try {
       // Già scritta dentro la risposta: niente nota doppia. Sennò (turno finito senza testo) la nota sotto.
@@ -1091,6 +1154,15 @@ export const register: Register = on => {
   on('command.run', { command: 'sforzo' }, async ($, e) => {
     const parola = pulisci(e.args)
     if (parola === '') return { text: await riassunto($) }
+    if (parola === 'fermo' || parola.startsWith('fermo ')) {
+      const p = parola.slice(5).trim()
+      if (p === 'spento' || p === 'acceso') await $.store.set(FERMO_SPENTO, p === 'spento')
+      const st = ((await $.store.get(FERMO)) ?? {}) as { n?: number; ultimo?: string; quando?: string }
+      const spento = (await $.store.get(FERMO_SPENTO)) === true
+      if (p !== '' && p !== 'spento' && p !== 'acceso') return { text: 'Scrivi /sforzo fermo acceso oppure /sforzo fermo spento.' }
+
+      return { text: `Riassunto da fermo: ${spento ? 'spento' : 'acceso'} (dopo 50 minuti senza messaggi, chat da 200k in su). Fatti: ${st.n ?? 0}${st.ultimo ? ` · ultimo esito: ${st.ultimo} (${st.quando ?? '?'})` : ''}.` }
+    }
     const altro = await comandoParole($, parola)
     if (altro) return { text: altro }
     const m = DA_PAROLA[parola] ?? DA_PAROLA[parola.replace(/\s+/g, '')]
