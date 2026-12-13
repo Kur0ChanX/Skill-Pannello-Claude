@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { decidi, HAIKU_FINO, COPIA, INIZIO_RIGA, motoreDa, RIGA, proteggi, rigaGiaDentro, rigaSotto,
+import { classeEsito, decidi, HAIKU_FINO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, RIGA, proteggi, rigaGiaDentro, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -151,6 +151,31 @@ describe('migliorie 12/12 (Mario: «4 tutte e tre»)', () => {
       .toBe('🧠 Sforzo: imparato: «grazie» non lo alleggerisco più')
     const c = stimaRisparmio({ input_tokens: 10, output_tokens: 300, cache_read_input_tokens: 0, cache_creation_input_tokens: 30_000 })
     expect(c > 0.7 && c < 0.9).toBe(true) // ~0,81 centesimi
+  })
+})
+
+describe('Sforzo per passo (13/12)', () => {
+  test('esito: errore solo con un segno vero, le prove verdi sono routine', () => {
+    expect(classeEsito({ result: { stdout: 'PUSH_OK' } })).toBe('routine')
+    expect(classeEsito({ result: ' 36 pass\n 0 fail' })).toBe('routine')
+    expect(classeEsito({ result: ' 35 pass\n 1 fail' })).toBe('errore')
+    expect(classeEsito({ result: 'Traceback (most recent call last)' })).toBe('errore')
+    expect(classeEsito({ result: 'Exit code 2' })).toBe('errore')
+    expect(classeEsito({ deny: 'bloccato dalla guardia' })).toBe('errore')
+    expect(classeEsito({ result: 'ok', isError: true })).toBe('errore')
+    expect(classeEsito(undefined)).toBe('routine')
+  })
+  test('livello: routine un gradino sotto ma mai sotto Alto, errore pieno, inizio come il messaggio', () => {
+    const c = { chat: 'xhigh' as const, base: 'xhigh' as const, pieno: false }
+    expect(livelloPasso({ ...c, classe: 'inizio' })).toBe('xhigh')
+    expect(livelloPasso({ ...c, classe: 'routine' })).toBe('high')
+    expect(livelloPasso({ ...c, classe: 'errore' })).toBe('xhigh')
+    expect(livelloPasso({ ...c, classe: 'controllo' })).toBe('xhigh')
+    expect(livelloPasso({ ...c, classe: 'routine', pieno: true })).toBe('xhigh')
+    expect(livelloPasso({ ...c, chat: 'high', base: 'high', classe: 'routine' })).toBe('high') // mai sotto Alto
+    expect(livelloPasso({ ...c, base: 'low', classe: 'routine' })).toBe('low') // «grazie»: resta com'era
+    expect(livelloPasso({ ...c, base: 'low', classe: 'errore' })).toBe('xhigh') // un errore riporta al pieno
+    expect(livelloPasso({ ...c, chat: 'max', base: 'max', classe: 'routine' })).toBe('xhigh')
   })
 })
 

@@ -302,6 +302,40 @@ const AUTOMATICI = new Set([
   'observer', 'observer-activity', 'auto-continuation', 'plugin', 'suggestion',
 ])
 
+// ---------- Sforzo per passo (v0.8.0, Mario 13/12 «rivoluzionala… salva token senza perdere lucidità») ----------
+// Misura del registro (356 passi): il 68% del pensiero va nei passi dopo un esito di routine, il 16% nel primo passo
+// (l'unico che la mod regolava). La leva è il passo: routine → un livello sotto, errore → pieno (lì serve lucidità).
+export type Classe = 'inizio' | 'routine' | 'errore' | 'controllo'
+const SEGNI_ERRORE =
+  /exit code [1-9]|traceback|\(fail\)|\b[1-9]\d* fail(ed|s)?\b|\berror:|\berrno\b|fatal:|command not found|no such file|permission denied|\brejected\b/i
+/** L'esito di uno strumento: errore se rifiutato, segnato come errore o con un segno di errore nel testo; sennò routine. */
+export const classeEsito = (r: unknown): 'routine' | 'errore' => {
+  if (!r || typeof r !== 'object') return 'routine'
+  const x = r as Record<string, unknown>
+  if (typeof x.deny === 'string' || x.isError === true) return 'errore'
+  let t = ''
+  try {
+    t = JSON.stringify(x.result ?? '').slice(0, 20_000)
+  } catch {
+    t = ''
+  }
+
+  return SEGNI_ERRORE.test(t) ? 'errore' : 'routine'
+}
+
+/** Il livello di un passo. base = scelta del messaggio o chat; pieno = una difesa (errore recente, zona del riassunto,
+ *  consegne, memoria rotta, prova di confronto) vuole almeno il livello della chat. Routine: un livello sotto, mai sotto Alto
+ *  (non si sa quale passo sarà la risposta finale); un messaggio già alleggerito resta com'è. */
+export const livelloPasso = (p: { chat: Livello; base: Livello; classe: Classe; pieno: boolean }): Livello => {
+  const i = (l: Livello): number => ORDINE.indexOf(l)
+  if (p.classe === 'inizio') return p.base
+  if (p.pieno || p.classe !== 'routine') return i(p.base) > i(p.chat) ? p.base : p.chat
+  if (i(p.base) <= i('high')) return p.base
+  const sotto = ORDINE[i(p.base) - 1]
+
+  return i(sotto) < i('high') ? 'high' : sotto
+}
+
 const eLivello = (x: unknown): x is Livello => typeof x === 'string' && (ORDINE as string[]).includes(x)
 
 // Parole che Mario può scrivere dopo /sforzo.
