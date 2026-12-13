@@ -1,12 +1,7 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 09:35 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
-
-🧠 Fable · Max
-
-───
 ✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+- **Primo tema finito col motore leggero**, in 3 minuti: «le volte che hai dovuto ripeterti o correggermi». 7 cose trovate, rapporto salvato (commit `1da5b19`, uguale a quello in rete). Le 3 più utili:
+  - i tuoi ordini di modo («vai da solo», «al massimo», «attento ai token») non hanno un posto dove restare scritti: li dimentico dopo un po'. Rimedio proposto: un file piccolo che li tiene, con scadenza, letto a ogni avvio;
+  - quando ripeti una richiesta quasi uguale, niente mi avvisa che ti stai ripetendo;
+  - l'avviso delle promesse scatta anche su frasi che non sono promesse (3 …
