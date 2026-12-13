@@ -3,7 +3,7 @@
 // - messaggi semplici (grazie, ciao, «rapido») → ragiona meno: risposta più veloce, meno consumo;
 // - lavori difficili (bug, piano, «spiegami», «pensaci bene», testi lunghi) → ragiona di più;
 // - nessun segnale chiaro → resta il livello della chat (nessun rischio di peggiorare le risposte).
-// Nomi come nel selettore «Impegno» dell'app (Mario 12/12, foto): Basso, Medio, Alto, Extra, Max. Mai «Max» da sola: costa molto, solo se Mario lo fissa a mano. I sotto-agenti non si toccano.
+// Nomi come nel selettore «Impegno» dell'app (Mario 12/12, foto): Basso, Medio, Alto, Extra, Max. Mai «Max» da sola: costa molto, solo se Mario lo fissa a mano. I sotto-agenti: solo il primo passo, un gradino sotto la chat e mai sotto Alto (C6 04-4; «/sforzo aiutanti pieno» li lascia come la chat).
 // Col kit Ynoy (v0.2.0, Mario 12/12 «vedere abbinato al kit come si comporta»): gli hook del kit vedono sempre il livello
 // della chat (provato: «effort» degli hook e CLAUDE_EFFORT restano quelli della chat). Il riassunto della Compattazione
 // Ynoy non passa di qui (provato con un /compact vero: nessuna richiesta nella mod), quindi è sempre al livello pieno.
@@ -13,7 +13,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, TurnStepChunk } from 'claude-code'
 
-import type { Conto, Gruppo, Livello, Mie, Modo, Nera, Scelta, Usato } from '../types'
+import type { Aiutanti, Conto, Gruppo, Livello, Mie, Modo, Nera, Scelta, Usato } from '../types'
 
 const ORDINE: Livello[] = ['low', 'medium', 'high', 'xhigh', 'max']
 const NOMI: Record<Livello, string> = {
@@ -397,6 +397,36 @@ export const perPassoAcceso = (): boolean => acceso
  *  Zero token: niente entra nel contesto. Serve a provare le cause col registro della chat, invece di dedurle. */
 export const NERA = 'nera'
 export const NERA_RIGHE = 300
+/** Aiutanti (C6 04-4, Mario 13/12 scelta 1): 22 aiutanti partiti a Max come la chat hanno finito il limite di 5 ore in 13 minuti.
+ *  Di serie «sotto»: ogni aiutante parte un gradino sotto la chat, mai sotto Alto; «pieno» = come la chat (com'era fino alla 0.8.1).
+ *  La scelta sta nell'archivio della mod (vale in tutte le chat); chiave assente o valore strano = «sotto». */
+export const AIUTANTI = 'aiutanti'
+/** Il livello da chiedere al primo passo di un aiutante; undefined = non toccare.
+ *  suo = il livello con cui arriva; chat = l'ultimo visto a un passo della chat (null = la chat non ha ancora fatto passi).
+ *  Alto o meno: resta. Diverso da quello della chat: è stato scelto apposta per lui, resta. Sennò un gradino sotto. */
+export const livelloAiutante = (suo: Livello, chat: Livello | null): Livello | undefined => {
+  const i = ORDINE.indexOf(suo)
+  if (i <= ORDINE.indexOf('high')) return undefined
+  if (chat !== null && chat !== suo) return undefined
+
+  return ORDINE[i - 1]
+}
+/** Scatola nera: le righe in memoria in coda a quelle salvate; restano le ultime NERA_RIGHE. Mai un guasto per una misura.
+ *  Un salvataggio alla volta (coda): più aiutanti partono insieme, e due «leggi poi scrivi» incrociati perderebbero righe. */
+const salvaNera = ($: EngineInterface, righe: Nera[], coda: { p: Promise<void> }): Promise<void> => {
+  coda.p = coda.p.then(async () => {
+    if (!righe.length) return
+    const nuove = righe.splice(0)
+    try {
+      const prima = await $.store.get(NERA)
+      await $.store.set(NERA, [...(Array.isArray(prima) ? prima : []), ...nuove].slice(-NERA_RIGHE))
+    } catch {
+      righe.unshift(...nuove) // archivio non raggiungibile: le righe restano in memoria per il salvataggio dopo
+    }
+  })
+
+  return coda.p
+}
 /** Dopo un errore o un controllo del kit: livello pieno per quel passo e i 2 dopo. */
 export const PASSI_PIENI = 3
 /** Autodifesa: un cambio di livello che fa riscrivere la memoria oltre questo (token) la rompe: torna il livello pieno. */
@@ -513,7 +543,21 @@ export const testoConto = (c: Conto): string => {
 
 const corta = (t: string): string => (t.length > 30 ? `${t.slice(0, 29)}…` : t)
 
-/** /sforzo su|giu|togli <parole>, parole, dimentica, conto. '' = non è uno di questi (allora è un livello). */
+/** La scelta per gli aiutanti, da $.store; assente, strana o archivio muto = «sotto». */
+const leggiAiutanti = async ($: EngineInterface): Promise<Aiutanti> => {
+  try {
+    return (await $.store.get(AIUTANTI)) === 'pieno' ? 'pieno' : 'sotto'
+  } catch {
+    return 'sotto'
+  }
+}
+/** La frase di /sforzo aiutanti. Niente numeri: la mod sa solo cosa ha chiesto, non cosa il motore ha fatto. */
+export const testoAiutanti = (a: Aiutanti): string =>
+  a === 'pieno'
+    ? '🧠 Aiutanti «pieno»: ogni aiutante parte allo stesso livello della chat (consuma di più). Per risparmiare: /sforzo aiutanti sotto'
+    : `🧠 Aiutanti «sotto»: ogni aiutante parte un gradino sotto la chat, mai sotto ${NOMI.high} (chat su ${NOMI.max} → aiutanti su ${NOMI.xhigh}). Per lasciarli come la chat: /sforzo aiutanti pieno`
+
+/** /sforzo su|giu|togli <parole>, parole, dimentica, conto, aiutanti. '' = non è uno di questi (allora è un livello). */
 const comandoParole = async ($: EngineInterface, testo: string): Promise<string> => {
   const [primaParola = '', ...resto] = testo.split(' ')
   const w = pulisciParola(resto.join(' '))
@@ -550,6 +594,14 @@ const comandoParole = async ($: EngineInterface, testo: string): Promise<string>
     return `🧠 Dimenticati ${mie.imparate.length} messaggi imparati.`
   }
   if (primaParola === 'conto') return testoConto(await leggiConto($))
+  if (primaParola === 'aiutanti') {
+    const v = resto.join(' ').trim()
+    if (v === '') return testoAiutanti(await leggiAiutanti($))
+    if (v !== 'sotto' && v !== 'pieno') return `Non conosco «${v}». Scrivi: /sforzo aiutanti sotto oppure /sforzo aiutanti pieno.`
+    await $.store.set(AIUTANTI, v)
+
+    return testoAiutanti(v)
+  }
 
   return ''
 }
@@ -601,6 +653,9 @@ export const register: Register = on => {
   let mediaCrea = 0 // token scritti in memoria per passo, media fra i passi senza cambio
   let rottureTurno = 0
   const nera: Nera[] = [] // scatola nera: righe dei passi non ancora salvate nell'archivio
+  // Ultimo livello che il motore ha portato a un passo della chat: un aiutante con un livello diverso lo ha scelto apposta (C6 04-4).
+  let livChat: Livello | null = null
+  const codaNera: { p: Promise<void> } = { p: Promise.resolve() } // i salvataggi della scatola nera, uno alla volta
   let rottureSessione = 0 // 2 rotture in una chat: per passo spento per questa chat (costerebbe più di quanto fa risparmiare)
   let inizioTurno = 0
   // Motore del turno (Haiku per un saluto): da quale a quale, e se dopo il primo passo è tornato quello della chat.
@@ -647,7 +702,7 @@ export const register: Register = on => {
     }
     await $.command.register({
       name: 'sforzo',
-      description: 'Quanto far ragionare Claude: /sforzo auto|basso|medio|alto|extra|max · su/giu/togli <parole> · parole · dimentica · conto',
+      description: 'Quanto far ragionare Claude: /sforzo auto|basso|medio|alto|extra|max · su/giu/togli <parole> · parole · dimentica · conto · aiutanti sotto|pieno',
     })
     try {
       zona = zonaDalKit(await $.fs.read('.claude/riassunto.json'))
@@ -731,9 +786,27 @@ export const register: Register = on => {
   }).catch(($, e, next) => next(e))
 
   on('turn.step', async function* ($, e, next) {
-    // Solo la conversazione principale; un livello a numero o assente (modello senza livelli) non si tocca.
-    if (e.agentId !== undefined || !eLivello(e.effort) || !(await copiaAttiva($, mio))) return yield* next(e)
+    if (e.agentId !== undefined) {
+      // Aiutanti (C6 04-4): solo il primo passo (ha un ingresso: il livello parte lì e resta), solo con un livello a parole.
+      // Di serie un gradino sotto la chat, mai sotto Alto, salvo livello scelto apposta; «pieno» = com'era. Mai una riga 🧠.
+      if (e.index !== 0 || !eLivello(e.effort) || !(await copiaAttiva($, mio))) return yield* next(e)
+      const suo = e.effort
+      const giu = (await leggiAiutanti($)) === 'sotto' ? livelloAiutante(suo, livChat) : undefined
+      try {
+        // Scatola nera: anche il primo passo di ogni aiutante, per vedere dal registro se il motore obbedisce. Salvata subito:
+        // un aiutante può finire dopo il turno della chat, e che turn.complete scatti anche per lui non è provato.
+        nera.push({ ora: new Date().toISOString(), turno: String(e.turnId), passo: e.index, visto: suo, chiesto: giu ?? suo, messaggi: e.messageCount, agente: String(e.agentId) })
+        await salvaNera($, nera, codaNera)
+      } catch {
+        // la scatola nera è solo una misura: mai un guasto per lei
+      }
+
+      return yield* next(giu ? { ...e, effort: giu } : e)
+    }
+    // La conversazione principale; un livello a numero o assente (modello senza livelli) non si tocca.
+    if (!eLivello(e.effort) || !(await copiaAttiva($, mio))) return yield* next(e)
     const attuale = e.effort
+    livChat = attuale
     let nuovo: Livello | undefined
     let motore: string | undefined
     try {
@@ -988,16 +1061,7 @@ export const register: Register = on => {
         // il conto è solo un'informazione
       }
     }
-    if (nera.length) {
-      try {
-        // Scatola nera: le righe del turno in coda a quelle salvate; restano le ultime NERA_RIGHE.
-        const prima = await $.store.get(NERA)
-        await $.store.set(NERA, [...(Array.isArray(prima) ? prima : []), ...nera].slice(-NERA_RIGHE))
-        nera.length = 0
-      } catch {
-        // archivio non raggiungibile: le righe restano in memoria per il turno dopo
-      }
-    }
+    await salvaNera($, nera, codaNera) // scatola nera: le righe del turno nell'archivio
     copiate = 0
     classePasso = 'routine'
     pienoPassi = 0
@@ -1029,7 +1093,7 @@ export const register: Register = on => {
     if (altro) return { text: altro }
     const m = DA_PAROLA[parola] ?? DA_PAROLA[parola.replace(/\s+/g, '')]
     if (!m) {
-      return { text: `Non conosco «${e.args.trim()}». Scrivi: /sforzo auto, basso, medio, alto, extra o max; /sforzo su, giu o togli <parole>; /sforzo parole, dimentica o conto.` }
+      return { text: `Non conosco «${e.args.trim()}». Scrivi: /sforzo auto, basso, medio, alto, extra o max; /sforzo su, giu o togli <parole>; /sforzo parole, dimentica o conto; /sforzo aiutanti sotto o pieno.` }
     }
     await update($, modo, () => m)
 

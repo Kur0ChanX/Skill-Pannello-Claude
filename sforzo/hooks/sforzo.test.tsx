@@ -275,7 +275,7 @@ describe('nella chat', () => {
   const scrivo = ($: any, text: string, kind = 'bridge') => ((turno += 1), $.prompt.submit({ text, wait: false, origin: { kind } }))
   const fine = ($: any) => $.turn.complete({ turnId: `t${turno}`, reason: 'answer', answer: 'ok' } as any)
 
-  test('«grazie» va su basso; sotto-agenti e avvisi automatici restano com’erano', async ($, on) => {
+  test('«grazie» va su basso; avvisi automatici com’erano; sotto-agenti un gradino sotto la chat (C6 04-4), senza riga', async ($, on) => {
     const visti: unknown[] = []
     await avvio($, on, visti)
     await scrivo($, 'grazie')
@@ -288,7 +288,7 @@ describe('nella chat', () => {
     await scrivo($, 'grazie', 'task-notification')
     expect(await passo($, 'xhigh')).toBe('ok') // avviso automatico: nessuna riga
     expect((await fine($)).text).toBe('ok')
-    expect(visti).toEqual(['low', 'xhigh', 'low', 'low', 'xhigh'])
+    expect(visti).toEqual(['low', 'high', 'low', 'low', 'xhigh']) // il 2° è l'aiutante: Extra come la chat → Alto (dalla 0.8.2)
   })
 
   test('turno finito senza testo: la riga resta come nota sotto', async ($, on) => {
@@ -628,5 +628,69 @@ describe('nella chat', () => {
     expect(await giro($, 'grazie')).toBe('ok') // da sola andrebbe su Haiku con la riga
     expect(visti).toEqual(['xhigh'])
     expect(modelli).toEqual(['opus'])
+  })
+
+  // C6 04-4 (Mario 13/12, scelta 1): di serie ogni aiutante parte un gradino sotto la chat, mai sotto Alto;
+  // /sforzo aiutanti pieno li lascia come la chat. La mod sa solo cosa ha CHIESTO: nessun numero nuovo per l'utente.
+  const cmdA = async ($: any, args: string) => JSON.stringify(await $.command.run({ command: 'sforzo', args } as any))
+  test('C6 04-4 a: di serie un aiutante a Max parte a Extra, senza riga 🧠', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    expect(await passo($, 'max', 'agente-1', true, 0)).toBe('ok')
+    expect(visti).toEqual(['xhigh'])
+  })
+  test('C6 04-4 b: /sforzo aiutanti pieno li lascia come la chat, sotto li riabbassa, senza altro dice lo stato', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    expect(await cmdA($, 'aiutanti')).toContain('un gradino sotto') // di serie
+    expect(await cmdA($, 'aiutanti pieno')).toContain('stesso livello della chat')
+    expect(archivio.get('aiutanti')).toBe('pieno')
+    await passo($, 'max', 'agente-1', true, 0)
+    expect(await cmdA($, 'aiutanti')).toContain('stesso livello della chat')
+    expect(await cmdA($, 'aiutanti sotto')).toContain('un gradino sotto')
+    expect(archivio.get('aiutanti')).toBe('sotto')
+    await passo($, 'max', 'agente-2', true, 0)
+    archivio.set('aiutanti', 'boh') // valore strano: vale «sotto»
+    await passo($, 'max', 'agente-3', true, 0)
+    expect(await cmdA($, 'aiutanti')).toContain('un gradino sotto')
+    expect(await cmdA($, 'aiutanti forse')).toContain('/sforzo aiutanti sotto') // parola sbagliata: dice cosa scrivere
+    expect(archivio.get('aiutanti')).toBe('boh') // e non salva niente
+    expect(visti).toEqual(['max', 'xhigh', 'xhigh'])
+  })
+  test('C6 04-4 c: aiutante ad Alto o meno resta com’è; un livello scelto apposta (diverso dalla chat) non si tocca', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    await passo($, 'high', 'agente-1', true, 0)
+    await passo($, 'medium', 'agente-2', true, 0)
+    await scrivo($, 'prova questo')
+    await passo($, 'max', undefined, true, 0) // la chat è su Max
+    await passo($, 'xhigh', 'agente-3', true, 0) // Extra scelto apposta per lui: resta
+    await passo($, 'max', 'agente-4', true, 0) // Max preso dalla chat: un gradino sotto
+    await fine($)
+    expect(visti).toEqual(['high', 'medium', 'max', 'xhigh', 'xhigh'])
+  })
+  test('C6 04-4 d: i passi dopo il primo di un aiutante restano com’erano', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    expect(await passo($, 'max', 'agente-1', true, 1)).toBe('ok')
+    expect(await passo($, 'max', 'agente-1', false, 2)).toBe('ok')
+    expect(visti).toEqual(['max', 'max'])
+    expect(archivio.get('nera')).toBeUndefined() // nessuna riga per i passi dopo il primo
+  })
+  test('C6 04-4 e: scatola nera, la riga del primo passo di ogni aiutante con agente, visto e chiesto', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    await passo($, 'max', 'agente-1', true, 0)
+    const nera = (archivio.get('nera') ?? []) as any[] // salvata subito: un aiutante può finire dopo il turno della chat
+    expect(nera.map(r => [r.agente, r.passo, r.visto, r.chiesto])).toEqual([['agente-1', 0, 'max', 'xhigh']])
+    expect(typeof nera[0]?.ora).toBe('string')
+    await cmdA($, 'aiutanti pieno')
+    await passo($, 'max', 'agente-2', true, 0)
+    await scrivo($, 'prova questo')
+    await passo($, 'max')
+    await fine($)
+    const dopo = (archivio.get('nera') ?? []) as any[]
+    expect(dopo.map(r => [r.agente ?? null, r.visto, r.chiesto])).toEqual([['agente-1', 'max', 'xhigh'], ['agente-2', 'max', 'max'], [null, 'max', 'max']])
+    expect(await cmdA($, 'conto')).not.toContain('iutant') // nessun numero nuovo nel conto
   })
 })

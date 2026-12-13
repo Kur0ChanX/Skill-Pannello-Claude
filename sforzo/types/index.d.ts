@@ -27,7 +27,11 @@ export type Conto = { dal: string; alleggeriti: number; haiku: number; cent: num
 
 // Scatola nera (C6 04-3): una riga per passo, in $.store alla chiave 'nera' (ultime 300). Zero token: niente entra nel contesto.
 // visto = il livello che il motore porta al passo; chiesto = quello che la mod passa avanti. Si unisce al registro della chat per ora.
-export type Nera = { ora: string; turno: string; passo: number; visto: Livello; chiesto: Livello; messaggi: number }
+// agente = l'id dell'aiutante, solo nella riga del suo primo passo (C6 04-4); senza = un passo della chat.
+export type Nera = { ora: string; turno: string; passo: number; visto: Livello; chiesto: Livello; messaggi: number; agente?: string }
+
+// Come partono gli aiutanti (in $.store alla chiave 'aiutanti'): 'sotto' = un gradino sotto la chat, mai sotto Alto (di serie); 'pieno' = come la chat.
+export type Aiutanti = 'sotto' | 'pieno'
 
 // Il livello davvero mandato all'ultima richiesta: `da` = quello della chat, `a` = quello usato.
 export type Usato = { da: string; a: string }
