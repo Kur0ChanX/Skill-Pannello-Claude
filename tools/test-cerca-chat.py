@@ -422,6 +422,19 @@ r2 = next((x for x in righe_f3 if x.startswith('2 ·')), '')
 controlla('dopo: blocchi 1, falliti 1, riletture 1, rifatti 1, ricerche 1, «no» 1' in r2 and 'prima: blocchi 0, falliti 0, riletture 0, rifatti 0' in r2
           and 'titoli 9/9' in r2 and 'ULTIMA RICHIESTA sì' in r2, f'F3: inciampi del riassunto 2 ({r2 or righe_f3[:2]})')
 os.unlink(f.name)
+# C6 03-1: una foto (o un file) dentro un messaggio diventa «[foto]» («[file]»), mai il suo base64: le parole restano
+foto = {'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/jpeg', 'data': 'A' * 6000}}
+avuto = cc.testo_di([foto, {'type': 'text', 'text': '5 risposte sforzo risolvi beneee'}])
+controlla(avuto == '[foto] 5 risposte sforzo risolvi beneee', f'03-1: foto + testo → «[foto] 5 risposte sforzo risolvi beneee» ({len(avuto)} caratteri: {avuto[:30]!r})')
+avuto = cc.testo_di([{'type': 'document', 'source': {'type': 'base64', 'data': 'B' * 6000}}, {'type': 'text', 'text': 'leggi'}])
+controlla(avuto == '[file] leggi', f'03-1: documento + testo → «[file] leggi» ({len(avuto)} caratteri)')
+controlla(cc.testo_di({'type': 'image', 'command': 'ls'}) == '{"type": "image", "command": "ls"}', '03-1: un dizionario senza «source» non è una foto: resta JSON')
+with tempfile.NamedTemporaryFile('w', suffix='.jsonl', delete=False, encoding='utf-8') as f:
+    f.write(json.dumps({'type': 'attachment', 'timestamp': T, 'attachment': {'type': 'queued_command', 'origin': {'kind': 'human'},
+                                                                              'prompt': [foto, {'type': 'text', 'text': 'guarda qui'}]}}) + '\n')
+avuto = [t for _, _, k, t in cc.pezzi(f.name) if k == 'Mario']
+controlla(avuto == ['[foto] guarda qui'], f'03-1: messaggio in coda con foto → le parole dell\'utente sono «[foto] guarda qui» ({[x[:30] for x in avuto]})')
+os.unlink(f.name)
 os.unlink(R)
 print(f'ERRORI: {errori}')
 sys.exit(1 if errori else 0)

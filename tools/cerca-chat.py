@@ -63,6 +63,9 @@ def testo_di(contenuto):
     if isinstance(contenuto, list):
         return ' '.join(testo_di(x.get('text') if isinstance(x, dict) and 'text' in x else x) for x in contenuto)
     if isinstance(contenuto, dict):
+        # C6 03-1: una foto o un file allegato è base64 lungo migliaia di caratteri: nel ponte cancellava le parole dell'utente
+        if contenuto.get('type') in ('image', 'document') and isinstance(contenuto.get('source'), dict):
+            return '[foto]' if contenuto['type'] == 'image' else '[file]'
         return json.dumps(contenuto, ensure_ascii=False)
     return '' if contenuto is None else str(contenuto)
 

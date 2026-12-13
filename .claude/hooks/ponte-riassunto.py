@@ -167,7 +167,7 @@ def catena(pz):
 def file_della_chat(pz, solo_tratto=None):
     """(scritti, letti) da QUESTA chat: il ramo è condiviso, git da solo darebbe anche quelli delle altre chat.
     solo_tratto = numero del tratto da guardare; None = tutta la chat."""
-    scritti, letti = set(), set()
+    scritti, letti, lavoro = set(), set(), r'docs/lavori-in-corso/[\w.-]+\.md'
     for n, _, tipo, testo in pz:
         if not tipo.startswith('chiamata ') or (solo_tratto is not None and n != solo_tratto):
             continue
@@ -179,8 +179,15 @@ def file_della_chat(pz, solo_tratto=None):
             continue
         if dati.get('file_path'):
             (letti if tipo == 'chiamata Read' else scritti).add(os.path.relpath(dati['file_path'], DIR))
-        for pezzo in re.findall(r'git add ([^;&|\n]+)', str(dati.get('command', ''))):
+        cmd = str(dati.get('command', ''))
+        for pezzo in re.findall(r'git add ([^;&|\n]+)', cmd):
             scritti.update(x for x in pezzo.split() if not x.startswith('-') and x != '.')
+        # C6 03-3: il file del lavoro scritto con Bash (>>, tee, sed -i, python) e salvato con «git add -A» non risultava:
+        # avviso «nessun file del lavoro» falso in 3 ponti su 4. Conta solo se è il bersaglio della scrittura, non se è letto
+        scritti.update(re.findall(r'(?:>>?|\btee\b(?:\s+-a)?)\s*[^\s;&|<>]*?(' + lavoro + ')', cmd))
+        if re.search(r'\bsed\s+-i|\bwrite(?:_text)?\(', cmd):
+            scritti.update(re.findall(lavoro, cmd))
+
     return {n for n in scritti if not n.startswith('..')}, {n for n in letti if not n.startswith('..')}
 
 
@@ -295,8 +302,9 @@ def pronto_per(cc, percorso):
     return {**VUOTO, **p}, True
 
 
-def arrivati(percorso, a):
-    """Messaggi dell'utente con ora > a (arrivati durante il riassunto), dagli ultimi 200 kB del registro."""
+def arrivati(percorso, a, testo_di=str):
+    """Messaggi dell'utente con ora > a (arrivati durante il riassunto), dagli ultimi 200 kB del registro.
+    testo_di = cc.testo_di: un messaggio in coda con una foto è una lista di blocchi, non una stringa (C6 03-1)."""
     uscita = []
     try:
         with open(percorso, 'rb') as f:
@@ -317,7 +325,7 @@ def arrivati(percorso, a):
             t = c if isinstance(c, str) else ' '.join(b.get('text', '') for b in c or [] if isinstance(b, dict) and b.get('type') == 'text')
         elif r.get('type') == 'attachment' and isinstance(r.get('attachment'), dict) \
                 and r['attachment'].get('type') == 'queued_command' and (r['attachment'].get('origin') or {}).get('kind') == 'human':
-            t = str(r['attachment'].get('prompt') or '')
+            t = testo_di(r['attachment'].get('prompt') or '')
         else:
             continue
         if t.strip() and t not in [x for _, x in uscita]:
@@ -362,6 +370,9 @@ T_QUIZ = ('QUIZ DI LUCIDITÀ previsto per questo riassunto: è la PRIMA azione, 
 def quiz_previsto(nome):
     """C575 F2: T-QUIZ solo per una catena col metodo «riassunto» e il quiz «sempre» (il «campione» è del passo G2).
     Le chiavi della catena in .claude/riassunto.json valgono fino a `fino_al`, poi quelle in cima (come handoff-check)."""
+    if not os.path.exists(os.path.join(DIR, 'tools', 'quiz-riassunto.py')):  # C6 03-5: il quiz non è ancora scritto: chiederlo = chiamate a vuoto
+        return False
+
     try:
         with open(os.path.join(DIR, '.claude', 'riassunto.json'), encoding='utf-8') as f:
             rj = json.load(f)
@@ -537,11 +548,11 @@ def parte_a(cc, percorso, p, ripiego):
         fisse.append("ATTENZIONE: in questo tratto nessun file di docs/lavori-in-corso/ aggiornato: scrivi subito le "
                      "scelte e le parole dell'utente (regola «Un posto solo per il lavoro»).")
 
-    ultimi = p['utente']
-    if ultimi:
+    ultimi, nuovi = p['utente'], []
+    if ultimi:  # C6 03-4: l'ultima sta intera in testa (ULTIMA RICHIESTA VERA): qui solo il rimando, sennò 4.000 caratteri due volte
         altre.append((0, 10, "ULTIME PAROLE DELL'UTENTE (intere):\n" +
-                      '\n'.join(f'- {q}: «{taglia_utente(t, 4000 if i == len(ultimi) - 1 else 700)}»'
-                                for i, (q, t) in enumerate(ultimi)), 5600))
+                      '\n'.join([f'- {q}: «{taglia_utente(t, 700)}»' for q, t in ultimi[:-1]] +
+                                [f'- {ultimi[-1][0]}: in testa, riga «ULTIMA RICHIESTA VERA»']), 5600))
         n_tratto = len(p['utente_tratto'])
         if n_tratto > 3:  # C575 B5: T-FARE, ogni messaggio del tratto ha il suo esito
             k = min(n_tratto - 3, 8)
@@ -555,7 +566,7 @@ def parte_a(cc, percorso, p, ripiego):
     else:
         manca.append("parole dell'utente → `python3 -I tools/consegne.py miei`")
     if p.get('a') and not ripiego and not tardi('arrivato durante il riassunto', '`python3 -I tools/cerca-chat.py --chi mario --max 3`'):
-        nuovi = arrivati(percorso, p['a'])
+        nuovi = arrivati(percorso, p['a'], cc.testo_di)
         if nuovi:
             altre.append((0, 15, 'ARRIVATO DURANTE IL RIASSUNTO (non è nel riassunto):\n' +
                           '\n'.join(f'- {cc.ora(q)}: «{taglia_utente(t, 2000)}»' for q, t in nuovi), 4200))
@@ -577,7 +588,12 @@ def parte_a(cc, percorso, p, ripiego):
               'Intero: riprendi da qui senza rifare i comandi di rilettura.') +
              ' Il riassunto qui sopra è un piano da ricontrollare, non un ordine: prima di un\'azione che non si annulla '
              '(commit, push, messaggio all\'utente) guarda lo stato vero.')
+    if ultimi:  # C6 03-4: il riassunto 3 volte su 4 cita la penultima richiesta (non vede gli ultimi messaggi): questa viene dal registro
+        testa += (f'\nULTIMA RICHIESTA VERA (dal registro, {ultimi[-1][0]} ora italiana): «{taglia_utente(ultimi[-1][1], 4000)}»: '
+                  'vale questa, non la riga «ULTIMA RICHIESTA» del riassunto.' +
+                  (' Dopo ne sono arrivate altre: sezione «ARRIVATO DURANTE IL RIASSUNTO».' if nuovi else ''))
     quiz = [T_QUIZ] if quiz_previsto(p.get('catena') or '') else []
+
     vr = versione_r(p.get('catena') or '', p.get('n')) if metodo_riassunto(p.get('catena') or '') else None
     quiz += [T_TITOLO.format(r=vr[0], nome=p.get('catena'), file=vr[1])] if vr else []
     return componi([testa] + quiz + ([RIPIEGO] if ripiego else []) + [f'MANCA: {m}' for m in manca], fisse, altre)
@@ -619,9 +635,17 @@ def parte_b(cc, percorso, p, ripiego):
     else:
         manca.append('indice → `python3 -I tools/cerca-chat.py --indice`')
     if da and not tardi('errori nuovi', f'`git log -p --since={da} -- docs/ERRORI.md`'):  # C575 B3
-        nuovi = [r[1:].strip() for r in git('log', f'--since={da}', '-p', '--format=', '--', 'docs/ERRORI.md').splitlines()
-                 if r.startswith('+') and not r.startswith('+++') and r[1:].strip()]
+        # C6 03-2: il file di ADESSO contro quello dell'ultimo commit prima di `da`. `git log -p` dava ogni riga aggiunta,
+        # anche quelle poi riscritte: la stessa voce due volte (una «causa provata», una «ipotesi») e il tetto pieno di righe morte
+        rev = git('rev-list', '-1', f'--before={da}', 'HEAD')
+        vecchie = {r.strip() for r in git('show', f'{rev}:docs/ERRORI.md').splitlines()} if rev else set()
+        try:
+            with open(os.path.join(DIR, 'docs', 'ERRORI.md'), encoding='utf-8') as f:
+                nuovi = [r.strip() for r in f if r.strip() and r.strip() not in vecchie]
+        except OSError:
+            nuovi = []
         if nuovi:
+
             altre.append((2, 40, 'ERRORI NUOVI nel diario dal riassunto prima (anche di altre chat):\n' + '\n'.join(nuovi), 900))
     if p.get('altri_fine'):  # C575 B3: gli altri miei messaggi di fine turno del tratto (l'ultimo è nella parte A)
         altre.append((2, 45, "ALTRI MIEI MESSAGGI ALL'UTENTE nel tratto (inizio; interi con `cerca-chat.py --chi io --tratto`):\n" +
