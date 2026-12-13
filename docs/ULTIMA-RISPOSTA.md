@@ -1,12 +1,11 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 09:30 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
+No, non ci siamo riusciti: la ricerca è finita solo in parte.
 
-🧠 Fable · Max
+| | Quanti | Quali |
+|---|---|---|
+| Temi finiti, col rapporto scritto | 6 su 22 | messaggi degli hook, compattazione, Sforzo, guardia, memoria dopo il riassunto, banco di prova di Sforzo |
+| Interrotti a metà | 13 | il loro lavoro parziale non è un rapporto: vanno rifatti |
+| Mai partiti | 3, più l'esperimento sui riassunti | |
 
-───
-✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+**Perché si è fermata**: gli aiutanti erano partiti tutti insieme al livello «Max» come la chat, e hanno finito il limite delle 5 ore in 13 minuti. È il motivo per cui oggi ho fatto l'interruttore che li …
