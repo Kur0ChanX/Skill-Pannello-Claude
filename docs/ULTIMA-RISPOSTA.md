@@ -1,9 +1,13 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (13/12/2026 16:09 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: vuoi la domanda sulla regola delle consegne, adesso.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
+## Domande a Mario
 
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+❓ DOMANDE
+
+**DOMANDA B9** 🛑
+
+📌 Di cosa parliamo: le «consegne» sono il passaggio da una chat piena a una nuova: riassunto scritto, chat chiusa, chat nuova aperta. Nelle regole del kit c'è una parte bloccata 🔒 che dice quando farle. Quella parte si cambia solo col tuo sì.
+
+L'11/12, col Kit 76, hai scelto la Compattazione: verso 300 mila token la chat si riassume da sola e continua, senza consegne. Impostazioni e controlli automatici sono stati cambiati così. Il testo della regola bloccata però dice ancora il metodo vecchio: consegne a 350 mila e subito dopo ogni riassunto. Oggi l'analisi del …
