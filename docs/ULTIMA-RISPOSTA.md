@@ -1,9 +1,10 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (13/12/2026 16:13 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: niente consegne, si resta con la Compattazione Ynoy. È la scelta 1.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
+✅ FATTO
+- La regola bloccata ora dice: **niente consegne di routine**. La chat si riassume da sola e si continua. Ho corretto anche la skill delle consegne, che diceva la stessa cosa vecchia.
+- Prove verdi. Nota scritta per la chat del kit, così vale per tutti i progetti. Scheda chiusa. Tutto su GitHub (commit `24123d2`).
 
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+💡 PARERE
+- **Una cosa l'ho lasciata, apposta**: le consegne restano solo come paracadute, se un giorno il riassunto automatico non parte. Senza paracadute, quella chat resterebbe piena e ferma. …
