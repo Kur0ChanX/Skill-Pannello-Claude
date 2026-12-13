@@ -34,6 +34,7 @@ Giudizio sulle misure: tempi e crescita dei file non sono un problema. Non propo
 ### 11-1 · difetto · Un file di servizio della scorta passa per «lavoro non nel ramo»
 - **PROVA.** `scorta.py:793-797` mette nel commit di ogni scorta `archivio/consumo/<giorno>-<sessione>.json` (i totali dei token). `lavoro_della_scorta` (`scorta.py:253-254`) toglie dal conto solo `FILE_SCORTA` e `archivio/messaggi-mario/`. Esperimento (funzione vera, importata con `python3 -I -B`): scorta `…01Rwcxc3w2Hs` → `nuovo`, `messaggi_nuovi` = `[]`, unico file diverso `archivio/consumo/2026-12-12-2421403c138f.json`. Tolta anche `archivio/consumo/` la lista è vuota: sarebbe `niente`.
 - **Effetto misurato.** Il pezzo «SCORTE con lavoro non presente nel ramo (1…)» è in 16 riavvii su 16 (577 caratteri l'ultimo). Claude non ci ha mai fatto nulla, ed è giusto: la scorta è «non della tua». Il ramo ha 1 commit avanti e 348 indietro, fermo dal 12/12 08:36.
+- **Blocca anche la pulizia.** `tools/pulisci-scorte.py:149` toglie una scorta chiusa solo se `lavoro_della_scorta(...) == "niente"`: con questo difetto nessuna scorta che ha un file di consumo va mai via. La sessione `3w2Hs` non è in `docs/CHI-FA-COSA.md` (chiusa), eppure il ramo è ancora lì.
 - **Causa.** Provata dall'esperimento: manca `archivio/consumo/` nell'elenco dei file di servizio.
 - **Rimedio.** In `scorta.py:253-254` aggiungere `and not f.startswith("archivio/consumo/")` (stessa cosa alla riga 248 per i conflitti), più un caso in `tools/test-scorta.py`. I totali non si perdono: li raccoglie `pulisci-scorte.py --consumo` (riga 197).
 - **Valore 4 · costo 1 · rischio 2.**
@@ -68,14 +69,22 @@ Giudizio sulle misure: tempi e crescita dei file non sono un problema. Non propo
 - **Rimedio.** In `scorta.py`, per «msg», niente scorta se il testo è un avviso di sistema (l'elenco `AVVISI_DI_SISTEMA` c'è già, riga 256): la fa lo «stop» subito dopo. Dimezza le scorte in quelle ore senza allungare il tempo scoperto.
 - **Valore 2 · costo 2 · rischio 3** (la scorta è la rete di sicurezza: si tocca per ultima).
 
+### 11-7 · difetto · In questo repo la pulizia notturna su GitHub non può partire
+- **PROVA.** `.github/workflows/pulisci-scorte.yml` (cron `17 4 * * *`) sta solo sul ramo di lavoro. `git ls-tree -r --name-only origin/main` → 8 file (`.claude-plugin`, `README.md`, `ambiente`, `sessioni`), nessun workflow, nessun `tools/`. `git remote show origin` → `HEAD branch: main`.
+- **Causa.** I giri a orario di GitHub partono solo dal ramo predefinito: lo dico a memoria, va confermato sul manuale. Qui `main` è il negozio delle mod e non ha i file del kit. Non ho guardato l'elenco dei giri su GitHub.
+- **Effetto.** La regola «la pulizia delle altre la fa la notte» qui non vale: resta solo il giro lanciato dall'hook d'avvio, che oggi è fermato da 11-1.
+- **Rimedio.** Scelta di Mario (tocca `main`, cioè il negozio): o il solo file del workflow va anche su `main`, o nel `CLAUDE.md` del progetto una riga dice che qui la pulizia la fa l'avvio. Intanto `kit-check.py` può avvisare una volta se il workflow manca sul ramo predefinito.
+- **Valore 3 · costo 2 · rischio 2.**
+
 ## 3. Ordine consigliato
 
-1. 11-1 (una riga più una prova): toglie da solo il pezzo più ripetuto e forse metà di 11-2.
+1. 11-1 (una riga più una prova): toglie il pezzo più ripetuto, sblocca la pulizia e forse metà di 11-2.
 2. 11-4: è l'unica voce di sicurezza.
 3. 11-3 (una parola nei comandi d'avvio).
-4. 11-5.
-5. 11-2 solo dopo aver rimisurato; 11-6 per ultima, o mai.
+4. 11-7: chiedere a Mario quale delle due strade.
+5. 11-5.
+6. 11-2 solo dopo aver rimisurato; 11-6 per ultima, o mai.
 
 `scorta.py`, `avvio-check.py` e `kit-check.py` sono file del kit: le correzioni vanno portate anche alla fonte del kit.
 
-Non misurato: quanto dura un giro di `scorta.py` (il registro non segna gli hook senza uscita, e provarla avrebbe fatto un commit e un push); se la pulizia notturna delle scorte gira davvero su GitHub; cosa c'era nelle scorte dei 15 riavvii passati; gli avvii delle altre catene e degli altri progetti (un solo registro, una sola chat).
+Non misurato: quanto dura un giro di `scorta.py` (il registro non segna gli hook senza uscita, e provarla avrebbe fatto un commit e un push); l'elenco vero dei giri su GitHub e se il giro di pulizia lanciato dall'avvio è partito; cosa c'era nelle scorte dei 15 riavvii passati; gli avvii delle altre catene e degli altri progetti (un solo registro, una sola chat).
