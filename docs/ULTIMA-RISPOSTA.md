@@ -1,9 +1,9 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (13/12/2026 19:34 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: la pubblicazione aspetta un altro giorno. Intanto vuoi che la mod Sforzo ti faccia risparmiare molti più token senza ragionare di meno, e chiedi se la compattazione può migliorare.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
+**Sì, può migliorare, ed è lì il risparmio più grosso.** Il livello di ragionamento, cioè quello che Sforzo sceglie oggi, sposta al massimo il 4% della spesa. Abbassarlo di più non conviene e toglierebbe lucidità. I token si perdono altrove.
 
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+✅ FATTO
+- La tua risposta «2» è segnata. Domani alle 19:00 ricontrollo la mod prima di pubblicarla. Il giorno di prova conta dall'ultima versione accesa.
+- Ho …
