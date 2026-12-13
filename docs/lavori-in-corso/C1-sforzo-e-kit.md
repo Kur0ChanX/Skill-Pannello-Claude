@@ -63,3 +63,8 @@ Causa (dai numeri di `get_session`): r2 aveva il riassunto automatico a **345k**
 - Correzione v0.7.1: riga già scritta da un'altra copia → niente seconda (prova rossa con la mod vecchia: 2 righe); segno «copia-attiva» nell'archivio, sceglie solo l'ultima caricata (globalThis non funziona: provato in prova); `/sforzo conto` conta le doppie; «a metà turno» scade dopo 60 minuti (turno rimasto senza fine). Prove 34/34, tsc pulito, validate ok. Copiata nella copia viva.
 - Da controllare: le copie vecchie già caricate restano fino al prossimo riavvio del contenitore; dopo, una riga sola. Il segno «copia-attiva» nell'archivio va visto al prossimo turno (se manca, il ricaricamento non ha fatto partire session.start).
 - 13/12 00:0x: ricaricamento della mod (avviso «mod hot-reloading»): nell'archivio c'è «copia-attiva» → la 0.7.1 si è segnata da sola (session.start parte anche al ricaricamento). Ipotesi da verificare: ogni accensione del ricaricamento carica una copia in più.
+
+## 13/12 ~00:35 · kit come skill?
+- Mario: «ma se il kit e ynoy compattazione diventa una skill ho vantaggi?»
+- Misure: REGOLE.md + CLAUDE.md ≈ 17 mila caratteri (stima ~5k token, ~2,5% di una richiesta da 190k, letti dalla memoria veloce); 37 hook (programmi, zero token); skill 131 mila caratteri, già caricate solo quando servono.
+- Parere: come skill no (le regole sempre accese e gli hook devono girare da soli); come mod nel negozio qualche vantaggio (un'installazione, aggiornamento da solo) ma token quasi uguali e un guasto ferma tutti i progetti. Domanda a Mario: 1 idea nella casella del kit da studiare · 2 lasciamo così.
