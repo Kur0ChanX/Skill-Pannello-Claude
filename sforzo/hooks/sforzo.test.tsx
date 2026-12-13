@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiFermo, FERMO, FERMO_DA, FERMO_DOPO, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
+import { CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiFermo, FERMO, FERMO_DA, FERMO_DOPO, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -830,6 +830,33 @@ describe('C8 conto vero', () => {
     await $.turn.complete({ turnId: 'c2', reason: 'answer', answer: 'ok' } as any)
     expect(Math.round((archivio.get(COSTI) as any).usd * 100)).toBe(100)
     expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('1,00 $')
+  })
+  test('C8 3b: la causa ufficiale della memoria persa si salva, una volta per causa nuova', async ($, on) => {
+    const archivio = new Map<string, unknown>()
+    let cause: string[] | undefined
+    on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key), version: 0 }))
+    on('store.set', (_: unknown, e: any) => { archivio.set(e.key, JSON.parse(JSON.stringify(e.value))); return { value: undefined } })
+    on('session.usage', () => ({ value: { startedAt: 0, context: {} as any, rateLimits: [], cost: { usd: 1 }, promptCache: { ttl: '1h', recacheTokens: 90_000, ...(cause ? { lastMissCauses: cause } : {}) } } }))
+    on('command.register', () => ({ value: { command: 'sforzo' } }))
+    on('fs.read', () => ({ value: '{}' }))
+    on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
+    on('prompt.submit', (_: unknown, e: any) => ({ text: e.text }))
+    on('turn.complete', (_: unknown, e: any) => ({ text: e.answer }))
+    on('classic.Stop', () => ({}))
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    const giro = async (id: string) => {
+      await $.prompt.submit({ text: 'lavoro', wait: false, origin: { kind: 'bridge' } })
+      await $.turn.complete({ turnId: id, reason: 'answer', answer: 'ok' } as any)
+    }
+    await giro('m1')
+    expect(archivio.get(CACHE)).toBe(undefined) // nessuna rottura: niente da salvare
+    cause = ['tools_changed']
+    await giro('m2')
+    await giro('m3') // stessa causa: non si ripete
+    expect((archivio.get(CACHE) as any[]).map((x) => x.cause)).toEqual([['tools_changed']])
+    cause = ['ttl_expired_1h']
+    await giro('m4')
+    expect((archivio.get(CACHE) as any[]).length).toBe(2)
   })
 })
 

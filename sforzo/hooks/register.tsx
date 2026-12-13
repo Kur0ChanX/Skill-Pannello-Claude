@@ -504,6 +504,18 @@ const inizioCosto = async ($: EngineInterface, k: CostoStato): Promise<void> => 
 }
 const fineCosto = async ($: EngineInterface, k: CostoStato): Promise<void> => {
   const u = await $.session.usage()
+  try {
+    const pc = (u as { promptCache?: { lastMissCauses?: string[]; recacheTokens?: number } }).promptCache
+    const cause = pc?.lastMissCauses
+    if (cause && cause.length) {
+      const prima = ((await $.store.get(CACHE)) ?? []) as { cause: string[] }[]
+      if (JSON.stringify(prima[prima.length - 1]?.cause) !== JSON.stringify(cause)) {
+        await $.store.set(CACHE, [...prima, { ora: new Date(await adesso($)).toISOString(), cause, riscrive: pc?.recacheTokens ?? null }].slice(-12))
+      }
+    }
+  } catch {
+    // la spia è solo una misura
+  }
   const fine = u.cost?.usd
   const inizio = k.inizio
   k.inizio = undefined
@@ -519,6 +531,10 @@ const fineCosto = async ($: EngineInterface, k: CostoStato): Promise<void> => {
  *  caricati (registro 12-13/12): la causa non è l'elenco degli strumenti. Si salva l'impronta di strumenti e sezioni del
  *  prompt di sistema solo quando cambia (ultime 12): al prossimo riassunto rotto si vede cosa è cambiato. */
 export const IMPRONTE = 'impronte'
+/** C8 3b: la causa UFFICIALE dell'ultima memoria persa (`promptCache.lastMissCauses` di `$.session.usage()`:
+ *  tools_changed, system_prompt_changed, model_changed, ttl_expired_1h, likely_server_side…). Salvata a fine turno
+ *  quando cambia, ultime 12, con l'ora e quanto va riscritto: dice perché il riassunto ha perso la memoria. */
+export const CACHE = 'cache'
 const fnv = (t: string): string => {
   let h = 0x811c9dc5
   for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193) >>> 0
