@@ -45,3 +45,17 @@
 
 ### Punto esatto (08:02)
 - F1 in corso. **Prossimo passo**: a ogni notifica di un lancio finito → `git add archivio/C6 && commit`, leggere SOLO sintesi e trovate, riempire la tabella F2 qui sotto (tema · trovata · verdetto · valore/costo/rischio · decisione). Finiti tutti: scegliere le onde di F3 (file separati per aiutante, aiutanti senza commit, prove «dato → atteso», collaudo mio). Vincolo d'ordine: prima i difetti confermati con prova, poi le idee nuove. Stop alle 14:00 col resoconto.
+
+## 13/12 08:02-08:07 · ordini nuovi (interi) e seconda ondata
+- 08:02 «20m per il reset sella sessione corrente e ripristino potenza massima per sfruttare anche questi token»
+- 08:05 «alle 14 voglio che hai finito i token di questa settimana e alle 8:20 quelli della sedsione corrente vai al massimo e da solo per un lavoro a regola d'arte»
+- 08:04 foto dell'utilizzo (`archivio/C6/mario-2026-12-13-0804-utilizzo.jpg`): sessione corrente 37% (si azzera 08:19), settimana 49% tutti i modelli e 10% solo Fable (si azzerano 13:59).
+- Scelta mia: più lanci insieme (2 aiutanti per lancio), solo su temi NUOVI che danno misure o attrezzi per F3, niente doppioni coi primi 13. Se il limite di sessione ferma un lancio, lo riprendo dopo le 08:19 (`resumeFromRunId`, i pezzi finiti restano).
+- Copioni salvati in `archivio/C6/copioni/` (`audit-kit-1.js` temi 01-13, `audit-kit-2.js` temi 14-22; il secondo vive in `/tmp/claude-0/s/232122482971/scratchpad/c6/audit-kit-2.js`).
+- Seconda ondata (08:07), stesso schema pensatore Fable + controllore Opus:
+  - F `wf_fe577a55-e85`: 14 banco di prova di Sforzo sui messaggi veri, 15 mutazioni sulle prove del kit
+  - G `wf_3a2e92b7-063`: 16 aggiornamento del kit e fusibili, 17 le correzioni di Mario
+  - H `wf_563c75d7-96e`: 18 dove va il contesto, 19 economia del contesto (soglia migliore)
+  - I `wf_1035b7fd-3d4`: 20 mod Sessioni a freddo, 21 rispetto delle regole misurato
+  - L `wf_b583d1f5-6ed`: 22 kit progettato da zero (effort max)
+- Prossimo passo: come sopra (a ogni notifica: commit dei rapporti, tabella F2). Dopo F1: un «critico di completezza» sui rapporti, poi F3.
