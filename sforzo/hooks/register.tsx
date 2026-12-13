@@ -449,6 +449,7 @@ export const register: Register = on => {
   let poi = ''
   // La riga è già dentro la risposta di questo turno (una volta sola per turno).
   let scritta = false
+  let righeDebug = 0 // [DEBUG-e10b] sonda del 13/12: quante righe scrive questa copia (togliere dopo)
   let doppia = false // in questo turno un'altra copia della mod aveva già scritto la riga
   let inizioTurno = 0
   // Motore del turno (Haiku per un saluto): da quale a quale, e se dopo il primo passo è tornato quello della chat.
@@ -632,6 +633,12 @@ export const register: Register = on => {
           if (riga) {
             scritta = true
             yield { kind: 'text', index: ultimoTesto, text: `\n\n_${riga}_` }
+            // [DEBUG-e10b] sonda: quale copia scrive la riga e quale copia crede attiva (una chiave per copia, niente gare)
+            try {
+              await $.store.set(`DEBUG-e10b-${mio.slice(-6)}`, { righe: ++righeDebug, ora: new Date().toISOString(), attiva: await $.store.get(COPIA) })
+            } catch {
+              // solo una sonda
+            }
           }
         }
         yield* tenuti.splice(0)
