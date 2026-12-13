@@ -6,14 +6,14 @@ Rapporti: `archivio/C6/rapporti/` (uno per tema). Controllo indipendente dei 4 r
 - Sforzo 0.8.1-0.8.3: riga senza passi falsi, scatola nera, aiutanti un gradino sotto, domande brevi che chiedono un lavoro.
 - Ponte del riassunto (due giri): parole dell'utente intere, cause con etichetta, voto a macchina.
 - Guardia: forme travestite da 45 a 4 su 65, rami protetti. Avvisi degli hook meno ripetuti.
+- Guardia che non si spegne più in silenzio (trovata da 3 rapporti indipendenti: 22-1, 09-1, 02-1): se si rompe ora NEGA i comandi invece di lasciarli passare. Provato alle 13:3x: guardia finta rotta → negato; guardia sana → passa; 265 su 265 e 223 controlli verdi.
 - Regola «Rami protetti» su GitHub (creata da Mario, letta da me).
 - Prove alle 13:28: 51 gruppi del kit con esito 0, Sforzo 52 su 52.
 
 ## Da correggere, in ordine di valore
 | N. | Cosa | Prova | Da dove | Chi decide |
 |---|---|---|---|---|
-| 1 | La guardia, se si rompe, lascia passare tutto (`|| true`, nessun «rotto = nega») | trovata da 2 rapporti indipendenti | 22-1, 09-1 | io |
-| 2 | Fine turno respinti dagli hook: 29 chiusure su 102, 68 richieste rifatte, circa il 12% dei token della chat. Il titolo da solo: 17 | misurato sul registro da 3 rapporti | 08-1, 07-2, 06-2 | io |
+| 2 | Fine turno respinti dagli hook: 29 chiusure su 102, 68 richieste rifatte, circa il 12% dei token della chat. Il titolo da solo: 17; 8-10 vengono dai file che gli aiutanti scrivono nel progetto mentre chiudo | misurato sul registro da 4 rapporti | 08-1, 07-2, 06-2, 02-2 | io |
 | 3 | L'avviso «promessa» scatta su frasi che non sono promesse (3-5 su 7) | 3 rapporti concordi | 08-3, 07-3, 17-4 | io |
 | 4 | La risposta intera resta nascosta e Mario legge una riga: 9 turni; la causa sono gli avvisi di fine turno, non manca un controllo | corretta dal controllore | 21-1 | io |
 | 5 | Il motore dice già i limiti dell'account (5 ore, settimana): nessuno li legge. Con poche righe nella mod Sessioni niente più foto dell'utilizzo | righe dei tipi delle mod | 06-1 | io (mod: sì di Mario per pubblicare) |

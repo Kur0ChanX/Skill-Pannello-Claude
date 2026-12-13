@@ -66,3 +66,6 @@ Cinque gruppi di correzioni, ognuno con prova rossa prima e verde dopo, applicat
 - **6b · skill `pr`, una riga**: prima del push, «fa quello che ha chiesto Mario?»: rileggo le sue parole in `docs/lavori-in-corso/<C>.md` e segno cosa manca, cosa non era chiesto, cosa è fatto male, con la sua frase accanto. Senza aiutanti (crosscheck ne usa 2 a ogni revisione: troppi token).
 - **6c · skill `nuova-funzione`, una riga**: alla fine una tabella, una riga per ogni cosa chiesta: passa (visto funzionare) · non passa · non verificabile (cosa manca). Leggere il codice vale solo come ultima strada, e si scrive.
 - Scartati: crosscheck e harden interi (aiutanti, ticket di Northstar), fullstack-mentor (Mario: «insegnante non mi serve»), le altre 22 skill (doppioni del kit).
+
+## 11. Guardia che non si spegne in silenzio (13/12, C6 02-1 / 22-1 / 09-1)
+In `.claude/settings.json`, aggancio PreToolUse della guardia: al posto di `|| true` ora `|| echo` di un `permissionDecision: deny` («Guardia rotta…»), come già fa `workflow-mario.py`. Prova: guardia finta con errore di scrittura → deny; sana → uscita vuota. `test-guardia` 265/265, `test-hook-vivi` 223. Da aggiungere nel kit: la stessa riga e una prova «guardia rotta → deny» in `test-hook-vivi.py`.
