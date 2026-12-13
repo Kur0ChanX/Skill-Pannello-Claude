@@ -100,9 +100,21 @@
 | 01-4 | C458 «MOTORE E IMPEGNO» contraddice la mod Sforzo | 2/1/1 | F3 «avvisi» |
 | 01-5 | «Ora nel futuro»: falsi allarmi su orari programmati e citazioni | 2/1/2 | F3 «avvisi» |
 | 01-6 | «File del kit» ripetuto a ogni modifica | 2/1/1 | F3 «avvisi» |
+| 14-1 | Sforzo: «domanda breve» abbassa a Medio domande che chiedono un lavoro (2 sbagli su 53 messaggi veri) | 4/1/1 | F3 gruppo «sforzo-2» dopo la 0.8.1 |
+| 14-2 | Insieme d'oro (53 messaggi veri etichettati alla cieca) come prova stabile della mod | 4/2/2 | F3 «sforzo-2» |
+| 14-6 | «Genialità» e simili contano come correzione del messaggio prima (ipotesi) | 2/2/2 | F3 «sforzo-2»: prima la prova, cambio solo se rossa |
+| 14-3, 14-5 | Le parole «verso l'alto» non fanno nulla con la chat a Extra; il testo non dice quanto lavoro seguirà | — | nessun codice: niente regole nuove in `scegli` |
+| 14-4 | 4 turni a Medio non venuti da `scegli` (causa non provata) | 3/2/2 | lo dirà la scatola nera (04-3) |
+| 13-3 | Ponte: parole di Mario intere solo 20 su 39 (costerebbero 750 token) | 4/2/1 | F3 gruppo «ponte-2» dopo «ponte» |
+| 13-5 | «Provata/ipotesi» manca in 30 errori su 38 dei riassunti | 4/2/2 | F3 «ponte-2» |
+| 13-4a | L'avviso dei 200k promette un «riassunto da fermo» mai partito (0 su 4 pause) | 5/1/1 | F3 «ponte-2»: via la frase non provata |
+| 13-6 | Voto a macchina del riassunto (zero token) al posto del quiz col modello | 4/3/1 | F3 «ponte-2» |
+| 13-4b | Riassunto a cache calda prima di una pausa lunga (mod) | 5/3/3 | NON oggi: il mio conto dà ~1 punto di sessione per pausa e riassunti più frequenti; da misurare |
+| 13-1, 13-2 | Uguali a 03-1 e 03-5 (due pensatori indipendenti, stessa trovata) | — | già in «ponte» |
 | idee mie | «Cancello unico di Stop» e «comando prima del finale» | — | BOCCIATE dalla misura (1 sola cascata in 15 turni) |
 
 - 08:34 F3 gruppi «ponte» e «guardia» lanciati (`wf_54c46d30-a7d`, copione `…/workflows/scripts/c6-correzioni-wf_54c46d30-a7d.js`): lavorano in una COPIA del repo (gli hook veri sono accesi), prova rossa prima del cambio, esce `archivio/C6/correzioni/<gruppo>.patch` + note. Io: rileggo la patch, la applico, rilancio le prove, commit; poi copia in `docs/per-il-kit/`.
 - **Prossimo passo**: alle notifiche (04+01, 14+13, correzioni) → righe nuove in tabella, patch da rivedere e applicare, poi le domande a Mario una alla volta (10-5 per prima).
 - 08:37 F3 gruppi «sforzo» (`wf_42f05e52-113`), «titoli» e «avvisi» (`wf_d07ae93c-715`) lanciati, stesso copione delle correzioni. Punti spesi: ~26 su 100 alle 08:35 (stima).
 - **E14**: alle 08:02 ho detto a Mario «per passo dal vivo: 3 passi su 3»: era il contatore della mod, non il motore. Da correggere con lui nel prossimo messaggio (fatto alle 08:38).
+- 08:45 Domande a Mario: schede B6 (rami protetti su GitHub, trovata 10-5) e B7 (livello degli aiutanti, trovata 04-4) nella pagina «Da fare per Mario»; in chat una alla volta. La 10-3 (la guardia non legge il corpo dei file scritti) NON la chiedo e NON la faccio: allenta un controllo per togliere 2 falsi allarmi al giorno, non vale il rischio.
