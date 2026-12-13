@@ -99,6 +99,11 @@ def leggi_file(parti):
                 i += 1
     if not fuori:
         raise ValueError("nessun file nelle parti")
+    # C6 16-2: ogni parte del kit ha almeno un file (34 su 34 nel Kit 76): una parte senza file è vuota, tagliata o una
+    # pagina web, e installare il resto segnerebbe la versione nuova con file mancanti.
+    vuote = sorted({n for n, _ in parti} - {f[2] for f in fuori})
+    if vuote:
+        raise ValueError(f"parte {', '.join(map(str, vuote))} senza nessun file (vuota, tagliata o pagina web): riscarica il pacchetto")
     return fuori
 
 

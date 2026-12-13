@@ -207,6 +207,7 @@ def main():
         controlla(dopo.index("E2 nuova") < dopo.index("E9 mia"), "C511 p.26: sezione che mancava messa prima delle altre: " + repr(dopo))
         casi_impronte(tmp)
         casi_pacchetto_vero(tmp)
+        casi_parte_vuota(tmp)
     print("ERRORI:", ERRORI)
     return 1 if ERRORI else 0
 
@@ -382,6 +383,18 @@ def casi_impronte(tmp):
         controlla(rc == 1 and "non si legge" in out and f.read() == b"\xff\xfe rotto\n" and leggi(p, VERSIONE) == K1,
                   "collaudo E2: file che non si legge → DA UNIRE, non toccato " + out[-200:])
 
+
+
+def casi_parte_vuota(tmp):
+    """C6 16-2: una parte senza nessun file (0 byte, tagliata, pagina web) → FERMO, uscita 2, niente scritto, VERSIONE com'era."""
+    k = os.path.join(tmp, "vuota")
+    os.makedirs(k)
+    parte(k, 1, 2, [blocco("tools/a.py", V2), blocco(VERSIONE, K2), blocco_impronte(V1, K1)])
+    open(os.path.join(k, "PACCHETTO-v38-2di2.md"), "w").close()
+    p = progetto_con(tmp, "vuota-p", {VERSIONE: K1, "tools/a.py": V1})
+    rc, out = lancia(p, k, "--scrivi")
+    controlla(rc == 2 and "FERMO" in out and "parte 2" in out and leggi(p, VERSIONE) == K1 and leggi(p, "tools/a.py") == V1,
+              "16-2: parte 2 di 2 senza file → FERMO, niente scritto, VERSIONE com'era " + out[-160:].replace("\n", " | "))
 
 if __name__ == "__main__":
     sys.exit(main())
