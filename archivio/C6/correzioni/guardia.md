@@ -33,3 +33,22 @@ C6_10_6: 2/5 verdi · 3 ROSSE
    ✗ «grep -rn 'remove_tree' tools/»: atteso passa, avuto deny
 10 prove ROSSE su 260
 ```
+
+### Passo C · dopo il cambio 10-2 (rami a mano)
+```
+C6_10_1: 57/57 verdi
+C6_10_2: 15/15 verdi
+C6_10_6: 2/5 verdi · 3 ROSSE
+   ✗ «python3 - <<'EOF'\nimport re\nprint(len(re.findall(r'shutil.rmtree', o»: atteso passa, avuto deny
+   ✗ «grep -n 'shutil.rmtree' tools/pulisci-scorte.py»: atteso passa, avuto deny
+   ✗ «grep -rn 'remove_tree' tools/»: atteso passa, avuto deny
+3 prove ROSSE su 260
+```
+
+### Passo D · dopo il cambio 10-6 (shutil e simili solo nel codice in linea)
+```
+C6_10_1: 57/57 verdi
+C6_10_2: 15/15 verdi
+C6_10_6: 5/5 verdi
+260/260 prove della guardia verdi
+```

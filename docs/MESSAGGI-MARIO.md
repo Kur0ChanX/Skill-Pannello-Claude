@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-12 13:18 · 01Rwcxc48Y5h
-in ogni sezione devi sempre migliorarti risparmiando token ma mantenendo la luccidità e lavoro ottimale
-
-## 2026-12-12 13:19 · 01Rwcxc48Y5h
-Monitora i conflitti o problemi e cerca SEMPRE soluzioni geniali e ottimali per risolvere i problemi e miglilrarti
-
-## 2026-12-12 13:47 · 01Rwcxc48Y5h
-Scusa, ma non possiamo mettere il kit? Scusa, se io devo leggere, ti faccio un esempio. Se il kit deve andare su tutti e due gli account e deve essere sempre uguale e aggiornato, che senso ha creare un API token, un segreto di sola lettura? Scusa, se tu hai una modifica da fare, devo passare all'altro account e comunicarlo. Se l'altro account non ha token non posso aggiornare il kit. Cioè, non possiamo metterlo lettura e scrittura.
-
 ## 2026-12-12 13:51 · 01Rwcxc48Y5h
 vedo che stai già lavorando a cavoli tuoi il messaggio non arriva già più.... mi hai dato il consentino e ora non arriva più come hai lavorato con la nuova skill
 
@@ -128,3 +119,12 @@ fai in modo che finisci questo lavoro im questi token di questa settimana non qu
 
 ## 2026-12-13 08:20 · 01Rwcxc48Y5h
 fai in modo che finisci questo lavoro im questi token di questa settimana non quelli dopo le 14 di oggi regolati tu
+
+## 2026-12-13 08:24 · 01Rwcxc48Y5h
+non lasciare lavoro a metà dai un senso a questi token
+
+## 2026-12-13 08:39 · 01Rwcxc48Y5h
+ocio a sessione corrente farà da collo di bottiglia
+
+## 2026-12-13 08:42 · 01Rwcxc48Y5h
+1 vai avanti da solo come tuo consiglio

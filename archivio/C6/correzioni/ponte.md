@@ -22,3 +22,10 @@ Ordine: 03-1, 03-4, 03-2, 03-5, 03-3. La 03-6 non si fa.
 
 ## 03-2 · «ERRORI NUOVI» dal file di adesso
 - ROSSO: `ERR  03-2: voce E12 riscritta in 2 commit dopo `da` → una riga sola, quella del file di adesso (2 righe E12)`.
+- Cambio: `parte_b`: `rev = git rev-list -1 --before=<da> HEAD`; `vecchie` = righe di `git show rev:docs/ERRORI.md`; nuove = righe non vuote del file di adesso che non stanno in `vecchie` (non solo quelle con `- **`: così la prova vecchia «B3 caso 2» resta com'era).
+- VERDE: `ok   03-2: voce E12 riscritta in 2 commit dopo `da` → una riga sola, quella del file di adesso (1 righe E12)`.
+- Misura sui tratti veri col codice nuovo (come P4): riassunto 3 → 4 righe, 1.068 caratteri, doppie nessuna (E10 E11 E12 E13); riassunto 4 → 3 righe, 812 caratteri, doppie nessuna. Uguale ai numeri del rapporto.
+- `--before` con i millisecondi (`…03.456Z`) dà lo stesso commit che senza: provato.
+
+## 03-5 · niente quiz se `tools/quiz-riassunto.py` non c'è
+- ROSSO: `ERR  03-5: quiz «giorno» ma tools/quiz-riassunto.py non c'è → ponte A senza «QUIZ DI LUCIDITÀ»`.
