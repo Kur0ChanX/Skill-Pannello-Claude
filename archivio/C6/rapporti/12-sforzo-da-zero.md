@@ -68,9 +68,9 @@ A, B, C chiedono il cambio per passo, che oggi non arriva al motore (0 su 370, f
 - **Rimedio**: aggiungere a fine passo uscita, letti e scritti in memoria (da `r.usage`). Così 12-1 e 12-3 si calcolano dalla scatola nera, a zero token, senza il registro. Serve anche a provare la 0.8.2: un aiutante «un gradino sotto» deve mostrare meno uscita, non solo un livello diverso.
 
 ### 12-7 · idea · Prova di confronto: gruppi pari e niente cifra con pochi casi (valore 3 · costo 1 · rischio 1)
-- **Prova**: `QUOTA_CONFRONTO = 4` (1 pieno su 4), `MIN_CONFRONTO = 5`. In 22 ore solo 10 turni sono partiti a Medio. I turni vanno da 1 a 52 passi (mediana 4, p90 22): con 5 casi per gruppo la differenza è rumore (**stima**, la varianza non l'ho calcolata).
-- **Causa**: gruppi 3 a 1 chiedono circa un terzo di messaggi in più dei gruppi pari per la stessa certezza; e la cifra confronta token scritti (vedi 12-1).
-- **Rimedio**: quota 2 (uno sì, uno no) finché ogni gruppo ha 30 messaggi, poi di nuovo 4; sotto 30 la mod scrive «ancora presto» e mostra i due numeri senza la percentuale. Lucidità a costo zero, già nei dati: passi per messaggio (12-3), messaggi abbassati finiti oltre 5 passi (oggi 1 su 10), correzione di Mario nel messaggio dopo (la mod la impara già).
+- **Prova**: `QUOTA_CONFRONTO = 4` (1 pieno su 4), `MIN_CONFRONTO = 5`. In 22 ore solo 10 turni sono partiti a Medio. Il costo di un turno balla molto: media 255.474 unità, mediana 127.202, scarto 298.945 (1,17 volte la media). **Stima** (formula solita, su tutti i turni, non solo i semplici): per vedere una differenza del 20% servono circa 550 turni per gruppo, del 50% circa 90. Con 5 la cifra è rumore.
+- **Causa**: pochi casi e molto rumore; in più gruppi 3 a 1 chiedono circa un terzo di messaggi in più dei gruppi pari, e la cifra confronta token scritti (12-1).
+- **Rimedio**: quota 2 (uno sì, uno no); sotto 90 casi per gruppo la mod mostra i due numeri e «ancora presto», senza percentuale. A decidere non sia la cifra ma i segnali di lucidità a costo zero, già nei dati: passi per messaggio (12-3), messaggi abbassati finiti oltre 5 passi (oggi 1 su 10), correzione di Mario nel messaggio dopo (la mod la impara già).
 
 ### 12-8 · ipotesi · I prezzi dentro la mod: lettura 0,2 e uscita 20, rapporto 1 a 100 (valore 2 · costo 1 · rischio 1)
 - **Prova**: `PREZZI` a riga 203. Con i pesi d'elenco il rapporto lettura/uscita sarebbe 1 a 50. Non ho guardato i prezzi veri di Opus 5.5: può essere giusta la mod. **Rimedio**: una ricerca con la skill `ricerca-aggiornata`, poi correggere la riga o scriverci accanto la fonte e la data. Tocca solo la stima «risparmio di Haiku».
@@ -83,18 +83,17 @@ A, B, C chiedono il cambio per passo, che oggi non arriva al motore (0 su 370, f
 | Non abbassare i lavori | regole sul testo, «impara» dalle correzioni, rialzo al passo 10 | uguale: il testo non predice (29 messaggi corti, 15 lavori lunghi) | oggi (già fatto, 14-1) |
 | Cosa si misura | token scritti e centesimi | unità per messaggio e passi per messaggio | mio (12-1, 12-3) |
 | Scatola nera | livello visto e chiesto | più i consumi | mio (12-6) |
-| Prova dal vivo | 1 su 4, cifra da 5 casi | 1 su 2 fino a 30, linea rossa sui passi | mio (12-7) |
+| Prova dal vivo | 1 su 4, cifra da 5 casi | 1 su 2, niente percentuale sotto 90 casi, linea rossa sui passi | mio (12-7) |
 | Aiutanti | un gradino sotto, mai sotto Alto | uguale | oggi (da provare dal vivo) |
 | Memoria fredda dopo una pausa | non la guarda | 1.317.022 token riscritti in 8 passi = circa 17% del costo: è la voce più grossa | già in 13 (13-4): non rifarla qui |
 
-Idee bocciate: regolatore con tetto a turno (B: tocca 21 passi duri per l'1-2%); cambiare motore a metà turno (non misurato, rompe la memoria veloce: rischio alto); abbassare la risposta finale a Mario (è già al 2,7% del pensiero).
+Idee bocciate: regolatore con tetto a turno (B: tocca 21 passi duri per l'1-2%); cambiare motore a metà turno (non misurato; per la guida `claude-api` rompe la memoria veloce: rischio alto); abbassare la risposta finale a Mario (è già al 2,7% del pensiero).
 
 ## 4. Ordine consigliato
 
 1. 12-6 consumi nella scatola nera (poche righe; apre tutte le altre misure e la prova della 0.8.2).
 2. 12-1 con 12-3: il conto in unità e la linea rossa sui passi.
-3. 12-7 quota 2 fino a 30 casi.
-4. 12-4 commento e pulizia, insieme a 04-5.
-5. 12-5 contare gli hook di Stop che riaprono; 12-8 e 12-2 quando si tocca la stima.
+3. 12-7 quota 2 e niente percentuale con pochi casi.
+4. 12-4 commento e pulizia, insieme a 04-5; 12-5 contare gli hook di Stop che riaprono; 12-8 e 12-2 quando si tocca la stima.
 
 **Non provato.** Niente dal vivo. Una sola chat, 22 ore, prima delle 0.8.1–0.8.3. I passi degli aiutanti non sono in questo registro. Il fattore f a Medio viene da 34 passi scelti come facili. Prezzi e peso sui limiti dell'abbonamento non verificati. Quale hook di Stop riapre i turni.
