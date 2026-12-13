@@ -15,7 +15,7 @@ Stesura finale · 13/12. Solo studio: nessun file del repo toccato, tranne quest
 | Ritorno alla versione di prima | Solo `<file>.prima-del-kit` dei file riscritti, la prima volta; i file nuovi non lasciano traccia | `estrai-kit.py:307-316` |
 | Fonte ammessa | Un indirizzo fisso; ma `RVC_KIT_URL` lo cambia e la chiave vecchia `RVC_KIT_TOKEN` parte verso quell'indirizzo | `scarica-kit.py:20,35` (lettura) |
 | Percorsi «../» e assoluti | Rifiutati; `.git/…` invece passa | `estrai-kit.py:105-108`; A4 |
-| Hook in eccezione | 41 comandi su 57 hanno `|| true` (errore = silenzio, passa); negli altri 16 un'eccezione è uscita 1 (passa). Blocca solo l'uscita 2 | `settings.json`; C |
+| Hook in eccezione | 41 comandi su 57 hanno `|| true` (errore = silenzio, passa); negli altri 16 un'eccezione è uscita 0 o 1 (passa). Blocca solo l'uscita 2 | `settings.json`; C |
 | Tetto «dopo N blocchi passa» | Solo in `consegne-push.py` (`MAX_BLOCCHI = 3`, riga 29). Degli 11 Stop che bloccano, 9 leggono `stop_hook_active` (un giro), `handoff-check.py` blocca una volta per sessione | `grep -n stop_hook_active .claude/hooks/*.py` |
 | Modo scritto per spegnere UN hook | Non c'è (cercato «spegn… hook», «hook rotto/guasto», «fusibil» in `docs/`, `.claude/`, `tools/`: zero righe) | grep |
 | Kit vecchio | `kit-check.py` a ogni avvio e ripresa: 2 processi + 1 richiesta, nessuna memoria fra gli avvii. 0,10 s con la fonte finta (K); la rete vera non è misurata | `kit-check.py:78-98` |
@@ -56,7 +56,7 @@ Rimedio: `sicuro()` rifiuta un percorso che comincia con `.git/`; `ambiente/` in
 Valore 4 · costo 1 · rischio 1.
 
 **16-6 · difetto · un hook tolto dal kit resta nel progetto e nessuno lo dice.**
-PROVA (lettura, non lanciata): `settings.json` è sempre «a mano» (`estrai-kit.py:263-264`); `nuovo_installato` (`:287-304`) riscrive `INSTALLATO.txt` coi soli file del pacchetto nuovo, quindi la riga del file tolto sparisce senza una parola; `pulizia-kit.py:10` salta `settings.json`; `test-hook-vivi.py` guarda solo «file collegato» e «comando col suo file».
+PROVA (lettura, non lanciata): `settings.json` è sempre «a mano» (`estrai-kit.py:263-264`); `nuovo_installato` (`:287-304`) riscrive `INSTALLATO.txt` coi soli file del pacchetto nuovo, quindi la riga del file tolto sparisce senza una parola; `pulizia-kit.py:11` salta `settings.json`; `test-hook-vivi.py` guarda solo «file collegato» e «comando col suo file».
 Rimedio: in fondo a `estrai-kit.py`: (a) righe del vecchio `INSTALLATO.txt` assenti dal pacchetto → «TOLTI DAL KIT: … (`git rm`, e via la voce da settings.json)»; (b) comandi hook del `settings.json` del pacchetto contro quelli del progetto → «solo nel tuo» / «solo nel kit». Dato A1 e poi un pacchetto senza `tools/c.py` → atteso «TOLTI DAL KIT: tools/c.py».
 Valore 4 · costo 2 · rischio 1.
 
