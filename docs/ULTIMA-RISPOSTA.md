@@ -1,9 +1,10 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (13/12/2026 16:45 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho fatto altre 2 correzioni dal resoconto, provate e salvate su GitHub.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
+✅ FATTO
 
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+| Cosa | Prima | Adesso |
+|---|---|---|
+| **Controllo che manca** (voce 13, parte 1) | Se mancava il file di uno dei controlli automatici (**hook**), la fine del turno restava bloccata, anche per sempre. Succedeva per 15 comandi su 57 | Se il file manca, il turno passa e l'errore si vede. Ho provato tutti i 57 comandi in un progetto vuoto: nessuno blocca più |
+| **Kit arrivato a metà** (voce 13, parte 2) | Se una parte del pacchetto del kit mancava, o era una pagina web, si installava lo stesso. Il progetto …
