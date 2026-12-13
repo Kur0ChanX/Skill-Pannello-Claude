@@ -1,25 +1,14 @@
-# Ultima risposta di Claude (13/12/2026 01:25 ora italiana)
+# Ultima risposta di Claude (13/12/2026 02:06 ora italiana)
 
-Ho capito: vuoi sapere se conviene trasformare il kit e la Compattazione Ynoy in una skill, per avere vantaggi.
+Ho fatto il controllo corto della 0.8.0: tutto a posto.
+
+───
+✅ FATTO
+- **La 0.8.0 è accesa** e partita senza errori.
+- **Il filtro funziona già:** in una risposta di prima ha tolto una riga Sforzo che avevo scritto io. Quindi tendo ancora a copiarla, e il filtro serve davvero.
+- Le risposte che partono da una mia sveglia non hanno la riga. È voluto: la riga c'è solo nelle risposte ai tuoi messaggi.
+- Salvato su GitHub.
 
 ───
 💡 PARERE
-**Come skill: no.** Una **skill** è un testo che Claude legge solo quando gli serve. Il kit invece ha due parti che non possono funzionare così:
-- **Le regole** devono restare sempre accese. Se fossero una skill, Claude le leggerebbe solo ogni tanto e farebbe più errori.
-- **Gli hook** sono 37 piccoli programmi che partono da soli (la Compattazione Ynoy è fatta di questi). Una skill non fa partire niente da sola.
-- La parte che funziona come una skill ce l'abbiamo …
-
-## Domande a Mario
-
-❓ DOMANDE
-📌 Di cosa parliamo: trasformare il kit e la Compattazione Ynoy in una mod del negozio.
-1 · Scrivo l'idea nella casella del kit, così la studia con calma
-2 · Lasciamo così (consiglio)
-
-Rispondi col numero.
-
-⚠️ Aspettano te: 3 (collegare GitHub sull'altro account, questa domanda, il controllo della riga Sforzo)
-
-_🧠 Sforzo: Opus · Extra · nessun cambio_
-
-_🧠 Sforzo: Opus · Extra · nessun cambio_
+Il conto dei passi alleggeriti si scrive alla fine di questo turno. Al tuo prossimo messaggio lo leggo e ti dico il risultato in una riga. Per ora mi fermo: il …
