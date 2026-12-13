@@ -824,6 +824,7 @@ describe('C8 riassunto da fermo', () => {
     expect(forks.length).toBe(2)
     expect(fatti).toEqual([])
     expect((archivio.get(FERMO) as any)?.battiti).toBe(2)
+    expect((archivio.get(FERMO) as any)?.uscita).toBe(4) // token scritti dai battiti (pensiero compreso): la prova del costo
     await $.prompt.submit({ text: 'eccomi', wait: false, origin: { kind: 'bridge' } })
     await clock.advance(3 * 3_600_000)
     expect(forks.length).toBe(2)

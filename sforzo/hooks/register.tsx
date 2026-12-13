@@ -487,9 +487,11 @@ const riassumiDaFermo = async ($: EngineInterface, f: FermoStato): Promise<void>
     }
     let esito: EsitoFermo = passo.fai === 'niente' ? passo.esito : passo.fai
     let letti = 0
+    let uscita = 0
     if (passo.fai === 'battito') {
-      const r = (await $.model.fork({ prompt: BATTITO_TESTO })) as { usage?: { cache_read_input_tokens?: number } }
+      const r = (await $.model.fork({ prompt: BATTITO_TESTO })) as { usage?: { cache_read_input_tokens?: number; output_tokens?: number } }
       letti = r.usage?.cache_read_input_tokens ?? 0
+      uscita = r.usage?.output_tokens ?? 0 // risposta e pensiero: quanto costa davvero la domanda (Mario 13/12 «con il punto consuma meno?»)
       if (letti >= c / 2) {
         f.battiti += 1
         f.letta = await $.clock.now()
@@ -501,10 +503,10 @@ const riassumiDaFermo = async ($: EngineInterface, f: FermoStato): Promise<void>
       }
     }
     if (passo.fai === 'riassumi') await $.command.run({ command: 'compact' })
-    const prima = ((await $.store.get(FERMO)) ?? {}) as { n?: number; saltati?: number; battiti?: number; letti?: number }
+    const prima = ((await $.store.get(FERMO)) ?? {}) as { n?: number; saltati?: number; battiti?: number; letti?: number; uscita?: number }
     await $.store.set(FERMO, {
       n: (prima.n ?? 0) + (esito === 'riassumi' ? 1 : 0), saltati: (prima.saltati ?? 0) + (passo.fai === 'niente' ? 1 : 0),
-      battiti: (prima.battiti ?? 0) + (esito === 'battito' ? 1 : 0), letti: (prima.letti ?? 0) + letti,
+      battiti: (prima.battiti ?? 0) + (esito === 'battito' ? 1 : 0), letti: (prima.letti ?? 0) + letti, uscita: (prima.uscita ?? 0) + uscita,
       ultimo: esito, quando: new Date(ora).toISOString(),
     })
   } catch {
