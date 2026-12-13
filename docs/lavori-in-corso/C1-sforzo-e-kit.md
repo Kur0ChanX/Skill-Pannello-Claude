@@ -87,3 +87,4 @@ Causa (dai numeri di `get_session`): r2 aveva il riassunto automatico a **345k**
   3. Misura nel conto: token per passo di routine prima/dopo (gruppo di confronto anche per passo).
   4. Da Northstar: solo la disciplina debug (già al kit, punto 6); `terse` da leggere (risparmio sull'uscita).
 - Prossimo passo (ordine): (a) controllare nei tipi se `tool.call` dà l'esito (`ToolCallResult.isError`, `text`) per classificare il passo; (b) piano scritto qui; (c) Fable `pensatore` sul piano DOPO il riassunto (avviso 281k: niente aiutanti ora); (d) codice nel repo + prove nella copia di prova, MAI nella mod viva prima del riavvio.
+- (a) fatto: in `tool.call` dopo `const r = await next(e)` c'è `r.result` (per strumento), `r.deny` e i testi `r.context`: lì si classifica il passo (errore: deny, 'Exit code', 'Traceback', '(fail)', 'error'; routine: il resto). Punto esatto: piano (b) da scrivere qui, poi Fable pensatore (c), poi codice (d).
