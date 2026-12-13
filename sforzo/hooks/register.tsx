@@ -614,6 +614,9 @@ export const STRUMENTI_SPENTO = 'strumenti-spento' // spegne anche il taglio del
  *  skill usate nelle ultime SKILL_RECENTI e quelle che la mod non ha mai visto chiamare (prudenza); le vecchie diventano
  *  una riga col nome: se servono si richiamano (le regole del kit già dicono di aprirle prima del lavoro). */
 export const SKILL_USATE = 'skill-usate'
+/** C8 (registro 12-13/12): 124 promemoria dei task in 2 giorni, ognuno resta nella chat fino al riassunto; il kit non
+ *  usa i task. Via (stesso interruttore di /sforzo strumenti). */
+export const PROMEMORIA_VIA: readonly string[] = ['task_reminder', 'todo_reminder']
 export const SKILL_RECENTI = 3 * 3_600_000
 export const filtraSkill = (testo: string, usate: Record<string, number>, ora: number): string => {
   const parti = testo.split(/\n(?=### Skill: )/)
@@ -642,7 +645,7 @@ export const testoStrumenti = (spento: boolean, s?: Partial<Pesi>): string => {
   const righe = [
     `🧰 Strumenti rari dietro la ricerca: ${spento ? 'spento' : 'acceso'} (${DIFFERITI.map(nomeCorto).join(', ')}).`,
     'Vale dalla prossima chat nuova. Quando servono, Claude li carica con un passo in più.',
-    'Dopo un riassunto, delle skill usate prima resta il testo solo di quelle delle ultime 3 ore (stesso interruttore).',
+    'Dopo un riassunto, delle skill usate prima resta il testo solo di quelle delle ultime 3 ore; via i promemoria dei task (stesso interruttore).',
   ]
   if (s?.pesi?.length) {
     const dietro = new Set(s.dietro ?? [])
@@ -1277,6 +1280,14 @@ export const register: Register = on => {
 
     return dopo === prima ? r : { ...r, text: dopo }
   }).catch(($, e, next) => next(e)) // un guasto lascia il testo com'era
+
+  for (const tipo of PROMEMORIA_VIA) {
+    on('prompt.attachment', { type: tipo }, async ($, e, next) => {
+      if (!(await copiaAttiva($, mio)) || (await $.store.get(STRUMENTI_SPENTO)) === true) return next(e)
+
+      return { text: null }
+    }).catch(($, e, next) => next(e))
+  }
 
   // Claude non deve mai scrivere la riga da sé: la scrive solo la mod, col livello vero.
   on('prompt.compose', async ($, e, next) => {

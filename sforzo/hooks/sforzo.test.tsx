@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { filtraSkill, SKILL_USATE, SKILL_RECENTI, DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiPausa, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, BATTITO_DA, COMPATTA_DA, MAX_BATTITI, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
+import { PROMEMORIA_VIA, filtraSkill, SKILL_USATE, SKILL_RECENTI, DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiPausa, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, BATTITO_DA, COMPATTA_DA, MAX_BATTITI, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -1054,5 +1054,25 @@ describe('C8 skill rimesse dopo il riassunto', () => {
     const r: any = await $.prompt.attachment({ type: 'invoked_skills', text: testo, origin: { kind: 'engine' } } as any)
     expect(r.text).toContain('CORPO-DOMANDE')
     expect(r.text).not.toContain('CORPO-WORKFLOW')
+  })
+})
+
+// C8 (registro 12-13/12): 124 promemoria «task tools» in 2 giorni, ognuno resta nella chat fino al riassunto. Il kit non
+// usa i task: il promemoria va via (stesso interruttore di /sforzo strumenti).
+describe('C8 promemoria dei task', () => {
+  test('via il promemoria dei task; spento = resta', async ($, on) => {
+    const archivio = new Map<string, unknown>()
+    on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key), version: 0 }))
+    on('store.set', (_: unknown, e: any) => { archivio.set(e.key, JSON.parse(JSON.stringify(e.value))); return { value: undefined } })
+    on('command.register', () => ({ value: { command: 'sforzo' } }))
+    on('fs.read', () => ({ value: '{}' }))
+    on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
+    on('prompt.attachment', (_: unknown, e: any) => ({ text: e.text }))
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    expect(PROMEMORIA_VIA).toContain('task_reminder')
+    const p = () => $.prompt.attachment({ type: 'task_reminder', text: 'The task tools haven\'t been used recently.', origin: { kind: 'engine' } } as any) as Promise<any>
+    expect((await p()).text).toBe(null)
+    archivio.set('strumenti-spento', true)
+    expect((await p()).text).toContain('task tools')
   })
 })
