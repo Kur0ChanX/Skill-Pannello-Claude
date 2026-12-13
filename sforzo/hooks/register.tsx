@@ -608,7 +608,28 @@ export const DIFFERITI: readonly string[] = [
   'mcp__claude-code-remote__update_trigger',
   'mcp__claude-code-remote__confirm_repository_trust',
 ]
-export const STRUMENTI_SPENTO = 'strumenti-spento'
+export const STRUMENTI_SPENTO = 'strumenti-spento' // spegne anche il taglio delle skill vecchie (sotto)
+/** C8 (13/12, registro): dopo ogni riassunto il motore rimette il testo intero di ogni skill usata in TUTTA la chat
+ *  (`invoked_skills`): workflow-authoring 6 volte, usata una volta sola, ~5k token riletti a ogni passo. Restano le
+ *  skill usate nelle ultime SKILL_RECENTI e quelle che la mod non ha mai visto chiamare (prudenza); le vecchie diventano
+ *  una riga col nome: se servono si richiamano (le regole del kit già dicono di aprirle prima del lavoro). */
+export const SKILL_USATE = 'skill-usate'
+export const SKILL_RECENTI = 3 * 3_600_000
+export const filtraSkill = (testo: string, usate: Record<string, number>, ora: number): string => {
+  const parti = testo.split(/\n(?=### Skill: )/)
+  if (parti.length < 2) return testo
+  const tenute = [parti[0]]
+  const tolte: string[] = []
+  for (const p of parti.slice(1)) {
+    const nome = /^### Skill: (.+)$/m.exec(p)?.[1]?.trim() ?? ''
+    const quando = usate[nome]
+    if (nome && typeof quando === 'number' && ora - quando > SKILL_RECENTI) tolte.push(nome)
+    else tenute.push(p)
+  }
+  if (!tolte.length) return testo
+
+  return `${tenute.join('\n').replace(/\n+---\n*$/, '')}\n\n(Skill usate più di 3 ore fa, testo tolto per risparmio: ${tolte.join(', ')}. Se servono di nuovo, richiamale con lo strumento Skill.)`
+}
 /** Misura vera: caratteri della descrizione di ogni strumento (i 12 più pesanti) e quali sono andati dietro. */
 export const STRUMENTI = 'strumenti'
 export type Pesi = { dietro: string[]; pesi: [string, number][]; ora?: string }
@@ -621,6 +642,7 @@ export const testoStrumenti = (spento: boolean, s?: Partial<Pesi>): string => {
   const righe = [
     `🧰 Strumenti rari dietro la ricerca: ${spento ? 'spento' : 'acceso'} (${DIFFERITI.map(nomeCorto).join(', ')}).`,
     'Vale dalla prossima chat nuova. Quando servono, Claude li carica con un passo in più.',
+    'Dopo un riassunto, delle skill usate prima resta il testo solo di quelle delle ultime 3 ore (stesso interruttore).',
   ]
   if (s?.pesi?.length) {
     const dietro = new Set(s.dietro ?? [])
@@ -1245,6 +1267,17 @@ export const register: Register = on => {
     return { ...r, isDeferred: true }
   }).catch(($, e, next) => next(e)) // un guasto lascia lo strumento dov'era
 
+  // C8: dopo il riassunto, delle skill usate prima restano solo le recenti.
+  on('prompt.attachment', { type: 'invoked_skills' }, async ($, e, next) => {
+    const r = await next(e)
+    if ((e as { agentId?: unknown }).agentId !== undefined) return r
+    if (!(await copiaAttiva($, mio)) || (await $.store.get(STRUMENTI_SPENTO)) === true) return r
+    const prima = typeof r.text === 'string' ? r.text : e.text
+    const dopo = filtraSkill(prima, ((await $.store.get(SKILL_USATE)) ?? {}) as Record<string, number>, await adesso($))
+
+    return dopo === prima ? r : { ...r, text: dopo }
+  }).catch(($, e, next) => next(e)) // un guasto lascia il testo com'era
+
   // Claude non deve mai scrivere la riga da sé: la scrive solo la mod, col livello vero.
   on('prompt.compose', async ($, e, next) => {
     const r = await next(e)
@@ -1272,6 +1305,15 @@ export const register: Register = on => {
   // Consegne in corso (skill, script, sessione nuova): il resto del turno al livello della chat.
   on('tool.call', async ($, e, next) => {
     if (tocca_consegne(e.tool, e as unknown as Record<string, unknown>) && (await copiaAttiva($, mio))) rialza('consegne')
+    if (e.tool === 'Skill' && (e as { agentId?: unknown }).agentId === undefined) {
+      try {
+        const nome = String((e as { skill?: unknown }).skill ?? '')
+        const u = ((await $.store.get(SKILL_USATE)) ?? {}) as Record<string, number>
+        if (nome) await $.store.set(SKILL_USATE, { ...u, [nome]: await adesso($) })
+      } catch {
+        // solo una misura per il taglio delle skill vecchie
+      }
+    }
     const r = await next(e)
     try {
       if ((e as { agentId?: unknown }).agentId === undefined && classeEsito(r) === 'errore') {

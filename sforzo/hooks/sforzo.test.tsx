@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiPausa, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, BATTITO_DA, COMPATTA_DA, MAX_BATTITI, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
+import { filtraSkill, SKILL_USATE, SKILL_RECENTI, DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiPausa, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, BATTITO_DA, COMPATTA_DA, MAX_BATTITI, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -1005,5 +1005,54 @@ describe('C8 strumenti differiti', () => {
     expect(t).toContain('acceso')
     expect(t).toContain('Artifact 25k (dietro)')
     expect(t).toContain('Bash 9k ·')
+  })
+})
+
+// C8 (13/12, registro): dopo ogni riassunto il motore rimette il testo intero delle skill usate in TUTTA la chat
+// (workflow-authoring 6 volte, ~5k token riletti a ogni passo, usata una volta sola). Restano solo le recenti.
+describe('C8 skill rimesse dopo il riassunto', () => {
+  const testo = [
+    'The following skills were invoked EARLIER in this session.',
+    '',
+    '### Skill: domande',
+    'Path: projectSettings:domande',
+    '',
+    'CORPO-DOMANDE',
+    '',
+    '',
+    '---',
+    '',
+    '### Skill: workflow-authoring',
+    'Path: bundled:workflow-authoring',
+    '',
+    'CORPO-WORKFLOW',
+  ].join('\n')
+  const ora = 10 * 3_600_000
+  test('vecchia fuori (con una riga che la nomina), recente e sconosciuta dentro, testo strano intatto', () => {
+    const t = filtraSkill(testo, { domande: ora - 3_600_000, 'workflow-authoring': ora - SKILL_RECENTI - 1 }, ora)
+    expect(t).toContain('CORPO-DOMANDE')
+    expect(t).not.toContain('CORPO-WORKFLOW')
+    expect(t).toContain('workflow-authoring')
+    expect(filtraSkill(testo, {}, ora)).toBe(testo)
+    expect(filtraSkill('altro testo', { x: 0 }, ora)).toBe('altro testo')
+  })
+  test('nella chat: la skill chiamata si segna; al riassunto la vecchia sparisce', async ($, on) => {
+    const clock = mock.clock(on, { now: ora })
+    const archivio = new Map<string, unknown>()
+    on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key), version: 0 }))
+    on('store.set', (_: unknown, e: any) => { archivio.set(e.key, JSON.parse(JSON.stringify(e.value))); return { value: undefined } })
+    on('command.register', () => ({ value: { command: 'sforzo' } }))
+    on('fs.read', () => ({ value: '{}' }))
+    on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
+    on('tool.call', () => ({ result: 'ok' }))
+    on('prompt.attachment', (_: unknown, e: any) => ({ text: e.text }))
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    await $.tool.call({ tool: 'Skill', skill: 'workflow-authoring' } as any)
+    await clock.advance(SKILL_RECENTI + 60_000)
+    await $.tool.call({ tool: 'Skill', skill: 'domande' } as any)
+    expect(Object.keys((archivio.get(SKILL_USATE) ?? {}) as object).sort()).toEqual(['domande', 'workflow-authoring'])
+    const r: any = await $.prompt.attachment({ type: 'invoked_skills', text: testo, origin: { kind: 'engine' } } as any)
+    expect(r.text).toContain('CORPO-DOMANDE')
+    expect(r.text).not.toContain('CORPO-WORKFLOW')
   })
 })
