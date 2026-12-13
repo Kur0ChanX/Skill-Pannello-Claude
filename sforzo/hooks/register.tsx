@@ -249,14 +249,14 @@ export const rigaGiaDentro = (t: unknown): boolean => typeof t === 'string' && t
 // ogni caricamento ci scrive il suo segno e solo l'ultima copia caricata sceglie e scrive; le altre lasciano passare tutto.
 export const COPIA = 'copia-attiva'
 export const nuovoSegno = (): string => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
-// Se l'archivio non risponde la copia lavora: meglio una riga in più che una mod ferma.
+// E10 ter (13/12, sonda): una sola copia ha segnato la sua riga, ma le righe erano due. L'altra era una copia rimasta
+// indietro che non leggeva più l'archivio e, per la vecchia regola «archivio muto → lavora», scriveva lo stesso.
+// Ora nel dubbio la copia sta ferma: lavora solo chi legge nell'archivio il proprio segno (livello della chat, nessuna riga).
 const copiaAttiva = async ($: EngineInterface, mio: string): Promise<boolean> => {
   try {
-    const c = await $.store.get(COPIA)
-
-    return typeof c !== 'string' || c === mio
+    return (await $.store.get(COPIA)) === mio
   } catch {
-    return true
+    return false
   }
 }
 
@@ -272,7 +272,7 @@ const prenotaRiga = async ($: EngineInterface, turno: string): Promise<boolean> 
 
     return r.isSet
   } catch {
-    return true // archivio guasto: meglio una riga in più che nessuna
+    return false // archivio muto: nel dubbio nessuna riga (una in più confonde)
   }
 }
 
@@ -698,7 +698,7 @@ export const register: Register = on => {
   // Claude non deve mai scrivere la riga da sé: la scrive solo la mod, col livello vero.
   on('prompt.compose', async ($, e, next) => {
     const r = await next(e)
-    if (r.sections.some(x => x.id === 'sforzo:riga') || !(await copiaAttiva($, mio))) return r
+    if (r.sections.some(x => x.id === 'sforzo:riga')) return r // un'altra copia l'ha già messa (la regola vale sempre)
 
     return { sections: [...r.sections, { id: 'sforzo:riga', text: REGOLA_RIGA, scope: 'session' as const }] }
   }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai la chat
