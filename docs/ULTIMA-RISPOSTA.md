@@ -1,12 +1,13 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 09:25 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
+Ho capito: riparto da solo alle 13:21 e il lavoro deve essere chiuso entro le 14:00.
 
-🧠 Fable · Max
+La sveglia delle 13:21 c'è già (messa alle 09:22). Nel frattempo applico solo il lavoro dell'aiutante già partito, poi fermo.
+
+Piano dei 39 minuti, stretto apposta: controlli indipendenti sulle correzioni di oggi, prove complete, resoconto scritto entro le 13:55. I temi che non entrano li elenco nel resoconto come «non fatti», senza lasciarli a metà.
 
 ───
-✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+
+⚠️ Aspettano te: 1
+- Principale r4 · con l'altro account collegare GitHub
+- 🔎 Da provare: 1 (prove nell'app, non sono domande): pagina «Da fare per …
