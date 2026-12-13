@@ -8,7 +8,7 @@ Fonte: guida ufficiale di GitHub (https://docs.github.com/en/repositories/config
 2. **New ruleset** → **New branch ruleset**.
 3. «Ruleset name»: il nome. Lo stato parte da **Disabled**: va messo **Active**.
 4. «Bypass list»: vuota (la regola vale per tutti).
-5. «Target branches» → **Add a target**: il ramo principale e, se serve, un nome scritto intero. I nomi delle due voci del menu NON sono nella guida («Include default branch» e «Include by pattern» a memoria): da confermare con una foto di Mario.
-6. «Branch protections»: **Restrict deletions** e **Block force pushes** sono già spuntate di serie.
+5. «Target branches» › «Branch targeting criteria» → **Add target** (nome visto nella foto di Mario del 13/12, `archivio/C6/mario-2026-12-13-0855-github-regola.jpg`; la guida scrive «Add a target»): il ramo principale e, se serve, un nome scritto intero. I nomi delle due voci del menu NON sono nella guida («Include default branch» e «Include by pattern» a memoria): da confermare con una foto di Mario.
+6. Sezione «Rules» (la guida la chiama «Branch protections»). Prima viene «Branch lifecycle» con «Restrict creations» e «Restrict updates»: da lasciare VUOTE («Restrict updates» fermerebbe ogni salvataggio sul ramo). Più sotto: **Restrict deletions** e **Block force pushes** sono già spuntate di serie.
 7. **Create**: con lo stato «Active» vale subito.
 Controllo da una chat (lettura, permessa): `gh api repos/<proprietario>/<repo>/rulesets` e `gh api repos/<proprietario>/<repo>/rules/branches/<ramo>`.
