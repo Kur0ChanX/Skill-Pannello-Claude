@@ -961,6 +961,11 @@ export const register: Register = on => {
       // senza archivio questa copia sta ferma (copiaAttiva): nessuna riga, livello della chat
     }
     try {
+      await armaFermo($, fermo) // mod ricaricata a chat ferma: nessuna fine turno la armerebbe (C8)
+    } catch {
+      // la pausa è un risparmio: mai un guasto per lei
+    }
+    try {
       acceso = PER_PASSO || (await $.store.get(PROVA_PER_PASSO)) === true // la chiave la scrivono solo le prove (C6 04-1)
     } catch {
       acceso = PER_PASSO

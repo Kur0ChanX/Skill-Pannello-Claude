@@ -828,6 +828,17 @@ describe('C8 riassunto da fermo', () => {
     await clock.advance(3 * 3_600_000)
     expect(forks.length).toBe(2)
   })
+  test('mod ricaricata a chat ferma (session.start): il battito si arma lo stesso', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000_000 })
+    prepara(on, 150_000)
+    const forks = battiti(on, 149_000)
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    await turno($, 'fai il lavoro lungo')
+    await $.prompt.submit({ text: 'eccomi', wait: false, origin: { kind: 'bridge' } }) // timer spento
+    await $.session.start({ cwd: '/tmp/x' } as any) // ricarica: nessuna fine turno la arma
+    await clock.advance(57 * 60_000)
+    expect(forks.length).toBe(1)
+  })
   test('battito che non legge la memoria: si ferma e lo segna (mai pagare a vuoto due volte)', async ($, on) => {
     const clock = mock.clock(on, { now: 1_000_000 })
     const { fatti, archivio } = prepara(on, 150_000)
