@@ -1,12 +1,16 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 08:30 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
-
-🧠 Fable · Max
+Ho capito: la foto mi dice a che punto siamo, la uso per tarare il metro del consumo.
 
 ───
 ✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+- **Metro ritarato sulla tua foto**: la mia stima dava 11 punti, la foto ne dice 15. L'ho corretta: gli aiutanti Opus pesano sulla sessione quanto quelli Fable.
+- **Ritmo giusto**: i 6 aiutanti ripartiti costano circa 3 punti a tema. 5 su 6 hanno già scritto il loro rapporto, salvato su GitHub.
+- **Piano dei punti fino alle 13:19** (stime):
+
+| Cosa | Punti di sessione |
+|---|---|
+| Già spesi | 16 |
+| Finire i primi 6 temi | 9 |
+| Scegliere cosa correggere | 4 |
+| Correzioni, ognuna con la sua …
