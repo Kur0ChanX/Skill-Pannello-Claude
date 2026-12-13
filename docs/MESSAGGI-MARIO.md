@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-12 08:54 · 01Rwcxc3w2Hs
-c'è alche ultracod e
-
 ## 2026-12-12 08:55 · 01Rwcxc3w2Hs
 grazie
 
@@ -128,3 +125,6 @@ solo se migliorano senza consumare troppi token
 
 ## 2026-12-13 01:24 · 01Rwcxc48Y5h
 ma se il kit e ynoy compattazione diventa una skill ho vantaggi?
+
+## 2026-12-13 01:31 · 01Rwcxc48Y5h
+prendi  solo se migliorano senza consumare troppi token

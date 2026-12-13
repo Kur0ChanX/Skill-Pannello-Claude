@@ -1,11 +1,25 @@
-# Ultima risposta di Claude (13/12/2026 00:28 ora italiana)
+# Ultima risposta di Claude (13/12/2026 01:25 ora italiana)
 
-Ho capito: prendo dalle skill del tuo amico solo quello che migliora il lavoro senza consumare troppi token.
+Ho capito: vuoi sapere se conviene trasformare il kit e la Compattazione Ynoy in una skill, per avere vantaggi.
 
 ───
-✅ FATTO
-- **Skill debug**: tradotta in italiano e accorciata. È pronta per il kit. In ogni chat costa solo la sua riga di descrizione; il resto si carica solo quando c'è un guasto difficile.
-- **Crosscheck e harden**: niente skill intere, solo due righe dentro skill che abbiamo già.
-  - Prima di mandare su GitHub controllo se il codice fa quello che hai chiesto tu, con le tue parole accanto.
-  - Alla fine di una funzione faccio una tabella: passa · non passa · non verificabile.
-- …
+💡 PARERE
+**Come skill: no.** Una **skill** è un testo che Claude legge solo quando gli serve. Il kit invece ha due parti che non possono funzionare così:
+- **Le regole** devono restare sempre accese. Se fossero una skill, Claude le leggerebbe solo ogni tanto e farebbe più errori.
+- **Gli hook** sono 37 piccoli programmi che partono da soli (la Compattazione Ynoy è fatta di questi). Una skill non fa partire niente da sola.
+- La parte che funziona come una skill ce l'abbiamo …
+
+## Domande a Mario
+
+❓ DOMANDE
+📌 Di cosa parliamo: trasformare il kit e la Compattazione Ynoy in una mod del negozio.
+1 · Scrivo l'idea nella casella del kit, così la studia con calma
+2 · Lasciamo così (consiglio)
+
+Rispondi col numero.
+
+⚠️ Aspettano te: 3 (collegare GitHub sull'altro account, questa domanda, il controllo della riga Sforzo)
+
+_🧠 Sforzo: Opus · Extra · nessun cambio_
+
+_🧠 Sforzo: Opus · Extra · nessun cambio_
