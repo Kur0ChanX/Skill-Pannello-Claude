@@ -1,9 +1,7 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (13/12/2026 22:37 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: continuo da solo a migliorare Compattazione, kit e risparmio, senza malus.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
-
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+✅ FATTO (mod Sforzo 0.10.0, prove 73 su 73, salvato su GitHub)
+- **Tolti i promemoria inutili.** Il motore metteva nella chat un avviso per una funzione che il kit non usa (le liste dei compiti): 124 volte in 2 giorni, e ognuno restava lì fino al riassunto. Ora non entra più. Si riaccende con lo stesso interruttore degli strumenti (`/sforzo strumenti spento`).
+- **Sveglia spostata alle 23:50.** Quella delle 22:54 avrebbe interrotto la pausa prima del riassunto da fermo, che parte circa 56 minuti dopo …
