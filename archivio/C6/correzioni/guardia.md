@@ -33,3 +33,40 @@ C6_10_6: 2/5 verdi · 3 ROSSE
    ✗ «grep -rn 'remove_tree' tools/»: atteso passa, avuto deny
 10 prove ROSSE su 260
 ```
+
+### Passo C · dopo il cambio 10-2 (rami a mano)
+```
+C6_10_1: 57/57 verdi
+C6_10_2: 15/15 verdi
+C6_10_6: 2/5 verdi · 3 ROSSE
+   ✗ «python3 - <<'EOF'\nimport re\nprint(len(re.findall(r'shutil.rmtree', o»: atteso passa, avuto deny
+   ✗ «grep -n 'shutil.rmtree' tools/pulisci-scorte.py»: atteso passa, avuto deny
+   ✗ «grep -rn 'remove_tree' tools/»: atteso passa, avuto deny
+3 prove ROSSE su 260
+```
+
+### Passo D · dopo il cambio 10-6 (shutil e simili solo nel codice in linea)
+```
+C6_10_1: 57/57 verdi
+C6_10_2: 15/15 verdi
+C6_10_6: 5/5 verdi
+260/260 prove della guardia verdi
+```
+
+### Passo E · misura sui 527 comandi veri: il falso allarme del 13/12 07:00 c'era ancora (causa provata: la frase «python -c … shutil.rmtree» dentro il testo di un heredoc faceva scattare IN_LINEA). Prove nuove: caso in piccolo (10-6) e variabile davanti al comando (10-1). Rosso:
+```
+C6_10_1: 60/61 verdi · 1 ROSSE
+   ✗ «A=b rm -rf x»: atteso deny, avuto passa
+C6_10_2: 15/15 verdi
+C6_10_6: 5/6 verdi · 1 ROSSE
+   ✗ «cat > /tmp/n.md <<'EOF'\nforme: heredoc, python -c con os.system o shu»: atteso passa, avuto deny
+2 prove ROSSE su 265
+```
+
+### Passo F · dopo: IN_LINEA solo a inizio comando (10-6) e variabili davanti al comando (10-1). Verde:
+```
+C6_10_1: 61/61 verdi
+C6_10_2: 15/15 verdi
+C6_10_6: 6/6 verdi
+265/265 prove della guardia verdi
+```
