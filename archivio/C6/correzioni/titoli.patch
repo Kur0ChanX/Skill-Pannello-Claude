@@ -1,0 +1,359 @@
+diff --git a/.claude/hooks/titolo-forma.py b/.claude/hooks/titolo-forma.py
+index 7924ed9..27a00ec 100644
+--- a/.claude/hooks/titolo-forma.py
++++ b/.claude/hooks/titolo-forma.py
+@@ -19,6 +19,8 @@ I cerchi sono solo della catena «Principale». Se `docs/CHI-FA-COSA.md` ha la t
+ il segno deve essere della forma di quella catena.
+ Eccezione: i titoli che cominciano con «✗ DOPPIONE» (E44).
+ Titolo sbagliato → nega lo strumento col motivo e un esempio giusto. Qualunque errore del controllo: silenzio.
++C6 01-1 (in prova, spento di serie): con `.claude/progetto.json` › "titolo_auto": {"segno": true} un titolo giusto nella
++forma ma col « ❓N» sbagliato lo corregge l'hook (`updatedInput`), così lo Stop non blocca più solo per quello.
+ Prova: python3 -I tools/test-titolo-forma.py
+ """
+ import json
+@@ -160,6 +162,36 @@ def versione_attesa(titolo, progetto, nuova, bersaglio):
+         return None
+ 
+ 
++def segno_giusto(dati, titolo, progetto):
++    """C6 01-1 (in prova): → (titolo col « ❓N» giusto, valore dell'interruttore) se quello chiesto è sbagliato e la
++    correzione è sicura, sennò None. Conta come lo Stop (`segno_domande` di titolo-giallo.py; sul giallo vale «ha chiesto»).
++    Nel dubbio non tocca e giudica lo Stop come oggi: interruttore spento; titolo di un'altra sessione; nessuna riga sua
++    (la riga può arrivare dopo il titolo: il « ❓» non si toglie mai da qui); verde senza una domanda già fatta in chat (C536)."""
++    try:
++        with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
++            acceso = (json.load(f).get('titolo_auto') or {}).get('segno')
++        sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
++        bersaglio = str((dati.get('tool_input') or {}).get('session_id') or '').split('_', 1)[-1]
++        if not (acceso is True or acceso == 'allow') or not sid or bersaglio != sid:
++            return None
++        import importlib.util
++        spec = importlib.util.spec_from_file_location('titolo_giallo', os.path.join(os.path.dirname(os.path.abspath(__file__)),
++                                                                                   'titolo-giallo.py'))
++        tg = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(tg)
++        t = ' '.join(str(titolo).split())
++        giusto = tg.segno_domande(t, tg.righe_aspetta(progetto))
++        m = tg.CATENA.match(giusto)
++        if not m or not m.group(3):
++            return None
++        percorso = dati.get('transcript_path') or ''
++        if not t.startswith(tg.GIALLI) and not (os.path.isfile(percorso) and tg.chiesto(percorso)):
++            return None
++        return giusto, acceso
++    except Exception:
++        return None
++
++
+ def main():
+     try:
+         dati = json.load(sys.stdin)
+@@ -176,6 +208,13 @@ def main():
+     motivo = controlla(titolo, linee(progetto), nuova=nuova,
+                        versione=versione_attesa(titolo, progetto, nuova, (dati.get('tool_input') or {}).get('session_id')))
+     if not motivo:
++        corretto = None if nuova else segno_giusto(dati, titolo, progetto)
++        if corretto:
++            # C6 01-1: `updatedInput` sostituisce TUTTO l'input (guida degli hook): tengo gli altri campi, cambio solo il titolo.
++            uscita = {'hookEventName': 'PreToolUse', 'updatedInput': dict(dati.get('tool_input') or {}, title=corretto[0])}
++            if corretto[1] == 'allow':  # salta il giro dei permessi per questa chiamata: solo se scelto ("segno": "allow")
++                uscita['permissionDecision'] = 'allow'
++            print(json.dumps({'hookSpecificOutput': uscita}, ensure_ascii=False))
+         return 0
+     print(json.dumps({'hookSpecificOutput': {
+         'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
+diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
+index 59c5c41..802cc51 100644
+--- a/.claude/hooks/titolo-giallo.py
++++ b/.claude/hooks/titolo-giallo.py
+@@ -39,6 +39,8 @@ questa sessione un messaggio di Claude ha chiesto qualcosa a Mario (blocco «❓
+ C561 (Mario 30/11 13:44, B170 = 1: «togliele da domande … di tutti i progetti, … di kit»): un controllo (riga con «🔎»
+ subito dopo la data, `CONTROLLO`) non è una domanda: non conta nel « ❓N». Il blocco «🔎 DA PROVARE» del messaggio vuole
+ lo stesso la riga di oggi e il titolo, come «❓» e «👉 DA FARE TU» (un controllo aspetta Mario e non si deve perdere).
++C6 01-2 (in prova, spento di serie): con `.claude/progetto.json` › "titolo_auto": {"verde": true} a inizio turno il verde
++lo mette l'hook (`sessionTitle`) al posto del promemoria; lo segna in un file di stato, perché non passa dal registro.
+ Prova: python3 -I tools/test-titolo-giallo.py
+ """
+ import datetime
+@@ -46,6 +48,7 @@ import json
+ import os
+ import re
+ import sys
++import tempfile
+ 
+ # C469 fase 2 (rapporto 14 voce 4): gli avvisi dello stesso Stop arrivano insieme; niente ordini opposti
+ ALTRI = ' (se un altro avviso di questo Stop chiede di riscrivere una parte, riscrivi solo quella)'
+@@ -114,12 +117,13 @@ def inizio_turno(voce):
+     return False
+ 
+ 
+-def titoli_del_turno(percorso, tutta=False):
++def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
+     """→ i titoli dati alla sessione nel turno in corso (`tutta`: in tutta la trascrizione, ultimi 2 MB), in ordine;
+-    None se la trascrizione non si legge."""
++    None se la trascrizione non si legge. C6 01-2: `da` = tutti i titoli dati dopo quel byte del registro; `bersagli` =
++    lista che riceve la sessione di ogni titolo (`bersagli[0]` è quella dell'ultimo titolo reso)."""
+     try:
+         with open(percorso, 'rb') as f:
+-            f.seek(max(0, os.path.getsize(percorso) - 2_000_000))
++            f.seek(max(0, os.path.getsize(percorso) - 2_000_000) if da is None else da)
+             righe = f.read().decode('utf-8', 'ignore').splitlines()
+     except Exception:
+         return None
+@@ -129,15 +133,17 @@ def titoli_del_turno(percorso, tutta=False):
+             voce = json.loads(riga)
+         except Exception:
+             continue
+-        if not tutta and inizio_turno(voce):
++        if da is None and not tutta and inizio_turno(voce):
+             break
+-        if tutta and titoli:
++        if da is None and tutta and titoli:
+             break
+         contenuto = (voce.get('message') or {}).get('content') if voce.get('type') == 'assistant' else None
+         if isinstance(contenuto, list):
+             for b in contenuto:
+                 if isinstance(b, dict) and b.get('type') == 'tool_use' and TITOLO.search(str(b.get('name', ''))):
+                     titoli.append(str((b.get('input') or {}).get('title', '')))
++                    if bersagli is not None:
++                        bersagli.append(str((b.get('input') or {}).get('session_id', '')))
+     return list(reversed(titoli))
+ 
+ 
+@@ -200,11 +206,57 @@ def segno_domande(titolo, righe, ha_chiesto=lambda: True):
+     return t[:m.start(3)] + voluto + t[m.end(3):] if m.group(3) else t[:m.end(2)] + voluto + t[m.end(2):]
+ 
+ 
++def acceso(progetto, voce):
++    """C6 01-2 (in prova): interruttore SPENTO di serie, `.claude/progetto.json` › "titolo_auto": {"verde": true}."""
++    try:
++        with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
++            return (json.load(f).get('titolo_auto') or {}).get(voce) is True
++    except Exception:
++        return False
++
++
++def file_stato(dati):
++    nome = re.sub(r'[^A-Za-z0-9_-]', '', str(dati.get('session_id') or ''))[:80] or 'sessione'
++    return os.path.join(os.environ.get('TITOLO_GIALLO_STATO') or tempfile.gettempdir(), f'titolo-verde-{nome}.json')
++
++
++def verde_dell_hook(dati, ultimo):
++    """C6 01-2: → il verde che l'hook ha messo a inizio turno, se è ancora l'ultimo titolo (stesso registro, stesso giallo
++    di partenza, nessun titolo dato dopo); sennò ''. Serve perché `sessionTitle` non lascia una chiamata nel registro."""
++    try:
++        percorso = dati.get('transcript_path') or ''
++        with open(file_stato(dati), encoding='utf-8') as f:
++            st = json.load(f)
++        if st['registro'] != percorso or st['da'] != ultimo or os.path.getsize(percorso) < st['byte']:
++            return ''
++        return str(st['titolo']) if titoli_del_turno(percorso, da=st['byte']) == [] else ''
++    except Exception:
++        return ''
++
++
+ def inizio(dati):
+     """UserPromptSubmit: ultimo titolo giallo → promemoria del verde (E245). Mai blocca."""
+-    titoli = titoli_del_turno(dati.get('transcript_path') or '', tutta=True)
++    percorso = dati.get('transcript_path') or ''
++    bersagli = []
++    titoli = titoli_del_turno(percorso, tutta=True, bersagli=bersagli)
+     if not titoli or not titoli[-1].lstrip().startswith(GIALLI):
+         return 0
++    # C6 01-2 (in prova): il verde lo mette l'hook, con le stesse parole e lo stesso « ❓N» del giallo. Solo se il giallo
++    # è di QUESTA sessione e lo stato si salva; sennò il promemoria di oggi.
++    progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
++    sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
++    if acceso(progetto, 'verde') and sid and bersagli and bersagli[0].split('_', 1)[-1] == sid:
++        giallo = titoli[-1].lstrip()
++        verde = next(v + giallo[len(g):] for g, v in zip(GIALLI, VERDI) if giallo.startswith(g))
++        if verde_dell_hook(dati, titoli[-1]) == verde:
++            return 0  # l'hook l'ha già messo e nessuno l'ha cambiato: è già verde
++        try:
++            with open(file_stato(dati), 'w', encoding='utf-8') as f:
++                json.dump({'registro': percorso, 'da': titoli[-1], 'titolo': verde, 'byte': os.path.getsize(percorso)}, f)
++            print(json.dumps({'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'sessionTitle': verde}}, ensure_ascii=False))
++            return 0
++        except Exception:
++            pass
+     print(json.dumps({'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'additionalContext': (
+         f'TITOLO GIALLO (E245): «{titoli[-1][:80]}». Se lavori in questo turno: subito il verde della tua catena '
+         '(set_session_title, « ❓N» come prima, C454); giallo solo ferma ad aspettare Mario.')}}, ensure_ascii=False))
+@@ -230,6 +282,9 @@ def main():
+         return 0  # sessione chiusa: niente titolo da dare, niente messaggio da riscrivere (E255)
+     giallo = bool(titoli) and titoli[-1].lstrip().startswith(GIALLI)
+     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
++    if not titoli and acceso(progetto, 'verde'):
++        # C6 01-2: il verde messo dall'hook a inizio turno è l'ultimo titolo vero, mai un «titolo dato nel turno»
++        ultimo = [verde_dell_hook(dati, ultimo[-1]) or ultimo[-1]]
+     righe = righe_aspetta(progetto)
+     percorso = dati.get('transcript_path') or ''
+     ha_chiesto = (lambda: True) if domanda else (lambda: chiesto(percorso))
+diff --git a/tools/test-titolo-forma.py b/tools/test-titolo-forma.py
+index 317fbc1..96e728e 100644
+--- a/tools/test-titolo-forma.py
++++ b/tools/test-titolo-forma.py
+@@ -121,5 +121,75 @@ with tempfile.TemporaryDirectory() as d:
+     prova('Compattazione Ynoy: contatore r2, nessuna riservata' if cont.get('r') == 2 and not cont.get('prossima') else f'Compattazione Ynoy: contatore {cont}',
+           '🟢 🧪 Principale r2 · lavoro', cont.get('r') == 2 and not cont.get('prossima'), cartella=y, sid='cse_S2')
+ 
++# C6 01-1 (in prova): con .claude/progetto.json › "titolo_auto": {"segno": true} il « ❓N» sbagliato lo corregge l'hook
++# (updatedInput) invece di farlo scoprire allo Stop. Interruttore spento (di serie): uscita vuota, come oggi.
++RIGHE = ('# Da fare\n\n## 0. Aspetta Mario\n- 13/12 · 🟡 Principale r4 · progetto privato: sì o no?\n'
++         '- 13/12 · 🟡 Principale 5 · altra domanda\n\n## 1. Claude da solo\n')
++HA_CHIESTO = {'type': 'assistant', 'message': {'role': 'assistant', 'content': [
++    {'type': 'text', 'text': '✅ FATTO\n- cosa\n───\n❓ DOMANDE\n1. sì o no?'}]}}
++SST = 'mcp__claude-code-remote__set_session_title'
++
++
++def auto(nome, titolo, atteso, cartella, voci=(), bersaglio='session_S9', permesso=None, registro=True, strumento=SST):
++    """`atteso` = il titolo che l'hook deve mettere con updatedInput; '' = uscita vuota (la chiamata passa com'è)."""
++    global errori
++    reg = os.path.join(cartella, 'registro.jsonl')
++    with open(reg, 'w', encoding='utf-8') as f:
++        for v in voci:
++            f.write(json.dumps(v, ensure_ascii=False) + '\n')
++    dati = {'tool_name': strumento, 'tool_input': {'session_id': bersaglio, 'title': titolo}, 'cwd': cartella,
++            'transcript_path': reg if registro else os.path.join(cartella, 'manca.jsonl')}
++    env = dict(os.environ, CLAUDE_PROJECT_DIR=cartella, CLAUDE_CODE_REMOTE_SESSION_ID='cse_S9')
++    r = subprocess.run([sys.executable, '-I', HOOK], input=json.dumps(dati), capture_output=True, text=True, env=env)
++    try:
++        fuori = json.loads(r.stdout)['hookSpecificOutput']
++    except Exception:
++        fuori = {}
++    if atteso:  # updatedInput sostituisce TUTTO l'input: il session_id deve restare
++        ok = (fuori.get('updatedInput') == {'session_id': bersaglio, 'title': atteso} and fuori.get('permissionDecision') == permesso
++              and fuori.get('hookEventName') == 'PreToolUse')
++    else:
++        ok = r.stdout == ''
++    if not ok:
++        errori += 1
++    print(('ok  ' if ok else 'NO  ') + nome + ('' if ok else f' → {r.stdout or r.stderr or "(uscita vuota)"}'))
++
++
++with tempfile.TemporaryDirectory() as d:
++    def finta(nome, interruttore, da_fare=RIGHE):
++        c = os.path.join(d, nome)
++        os.makedirs(os.path.join(c, '.claude'))
++        os.makedirs(os.path.join(c, 'docs'))
++        for file, testo in (('CHI-FA-COSA.md', CHI), ('DA-FARE.md', da_fare)):
++            with open(os.path.join(c, 'docs', file), 'w', encoding='utf-8') as f:
++                f.write(testo)
++        if interruttore is not None:
++            with open(os.path.join(c, '.claude', 'progetto.json'), 'w', encoding='utf-8') as f:
++                json.dump({'giro': 'locale', 'titolo_auto': {'segno': interruttore, 'verde': False}}, f)
++        return c
++
++    acceso, assente, falso = finta('acceso', True), finta('assente', None), finta('falso', False)
++    GIALLO, GIALLO1 = '🟡 🧩 Principale r4 · progetto privato', '🟡 🧩 Principale r4 ❓1 · progetto privato'
++    VERDE, VERDE1 = '🟢 🧩 Principale r4 · progetto privato', '🟢 🧩 Principale r4 ❓1 · progetto privato'
++    auto('01-1: giallo senza ❓ e una riga sua → l\'hook mette ❓1 (updatedInput)', GIALLO, GIALLO1, acceso)
++    auto('01-1: interruttore assente → come oggi (uscita vuota)', GIALLO, '', assente)
++    auto('01-1: interruttore false → come oggi (uscita vuota)', GIALLO, '', falso)
++    auto('01-1: giallo già giusto → niente', GIALLO1, '', acceso)
++    auto('01-1: giallo con ❓2 e una riga sola → ❓1', '🟡 🧩 Principale r4 ❓2 · progetto privato', GIALLO1, acceso)
++    auto('01-1: verde, ha già chiesto in chat → ❓1', VERDE, VERDE1, acceso, voci=[HA_CHIESTO])
++    auto('01-1: verde, mai chiesto in chat (C536) → non tocco, giudica lo Stop', VERDE, '', acceso)
++    auto('01-1: verde con ❓1, mai chiesto in chat → non lo tolgo', VERDE1, '', acceso)
++    auto('01-1: verde, registro assente → non tocco', VERDE, '', acceso, registro=False)
++    auto('01-1: nessuna riga sua e ❓1 nel titolo → non lo tolgo (la riga può arrivare dopo il titolo)',
++         GIALLO1, '', finta('senza-righe', True, '# Da fare\n\n## 0. Aspetta Mario\n\n## 1. Claude da solo\n'))
++    auto('01-1: riga di un\'altra versione (r5) → niente', '🟡 🧩 Principale r5 · progetto privato', '', acceso)
++    auto('01-1: titolo di un\'altra sessione → non tocco', GIALLO, '', acceso, bersaglio='session_ALTRA')
++    auto('01-1: rosso → niente', '🔴 🧩 Principale r4 · consegne', '', acceso)
++    auto('01-1: create_session non si corregge mai (C536)', '🟡 🧩 Principale 5 · nuova', '', acceso,
++         strumento='mcp__claude-code-remote__create_session')
++    auto('01-1: "segno": "allow" → anche permissionDecision allow', GIALLO, GIALLO1, finta('allow', 'allow'), permesso='allow')
++    prova('01-1: interruttore acceso, forma sbagliata → nega come prima', '🟡 🧩 Principale r4 ❓ · progetto privato', False,
++          cartella=acceso, sid='cse_S9', bersaglio='session_S9', dice='C454')
++
+ print('Tutto verde' if not errori else f'ERRORI: {errori}')
+ sys.exit(1 if errori else 0)
+diff --git a/tools/test-titolo-giallo.py b/tools/test-titolo-giallo.py
+index 5a9b07e..3cf35fe 100644
+--- a/tools/test-titolo-giallo.py
++++ b/tools/test-titolo-giallo.py
+@@ -254,4 +254,83 @@ controlla(c == 0, "titolo senza catena: silenzio", err)
+ c, err = stop(SOLO, [titolo("🟢 🧪 Principale 1 · lavoro"), esito(), utente("1"), esito()], attivo=True)
+ controlla(c == 0, "secondo giro: non blocca mai due volte", err)
+ 
++# C6 01-2 (in prova): con .claude/progetto.json › "titolo_auto": {"verde": true} a inizio turno il verde lo mette l'hook
++# (sessionTitle) invece del promemoria «TITOLO GIALLO». Interruttore spento (di serie): il promemoria di oggi.
++AUTO = os.path.join(TMP, "auto-verde")
++STATO = os.path.join(TMP, "stato")
++os.makedirs(os.path.join(AUTO, ".claude"))
++os.makedirs(os.path.join(AUTO, "docs"))
++os.makedirs(STATO)
++with open(os.path.join(AUTO, ".claude", "progetto.json"), "w", encoding="utf-8") as f:
++    json.dump({"giro": "locale", "titolo_auto": {"segno": False, "verde": True}}, f)
++with open(os.path.join(AUTO, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++    f.write("# Da fare\n\n## 0. Aspetta Mario\n- 13/12 · 🟡 Principale r3 · scegli migliorie\n\n## 1. Claude da solo\n")
++REG = os.path.join(TMP, "trascrizione-auto.jsonl")
++
++
++def scrivi(voci, modo="w"):
++    with open(REG, modo, encoding="utf-8") as f:
++        for v in voci:
++            f.write(json.dumps(v, ensure_ascii=False) + "\n")
++
++
++def inizio_auto(progetto=AUTO, sid="cse_s", stato=STATO):
++    """→ (uscita, hookSpecificOutput). I titoli di `titolo()` sono dati alla sessione «s»: `sid` «cse_s» = questa sessione."""
++    amb = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, TITOLO_GIALLO_STATO=stato, CLAUDE_CODE_REMOTE_SESSION_ID=sid)
++    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"session_id": "prova-auto", "transcript_path": REG}),
++                       capture_output=True, text=True, timeout=30, env=amb)
++    try:
++        return r.stdout, json.loads(r.stdout)["hookSpecificOutput"]
++    except Exception:
++        return r.stdout, {}
++
++
++def stop_auto(messaggio):
++    dati = json.dumps({"session_id": "prova-auto", "stop_hook_active": False, "transcript_path": REG, "last_assistant_message": messaggio})
++    amb = dict(os.environ, CLAUDE_PROJECT_DIR=AUTO, TITOLO_GIALLO_STATO=STATO, TITOLO_GIALLO_OGGI="13/12", CLAUDE_CODE_REMOTE_SESSION_ID="cse_s")
++    r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=30, env=amb)
++    return r.returncode, r.stderr
++
++
++G1, V1 = "🟡 🧩 Principale r3 ❓1 · scegli migliorie", "🟢 🧩 Principale r3 ❓1 · scegli migliorie"
++G0, V0 = "🟡 🧩 Principale r3 · scegli migliorie", "🟢 🧩 Principale r3 · scegli migliorie"
++scrivi([CHIESTA, utente("a"), titolo(G1), esito(), utente("1")])
++out, fuori = inizio_auto()
++controlla(fuori.get("sessionTitle") == V1 and fuori.get("hookEventName") == "UserPromptSubmit" and "additionalContext" not in fuori
++          and "TITOLO GIALLO" not in out, "01-2: ultimo titolo giallo → sessionTitle col verde della catena, senza promemoria", out)
++out, fuori = inizio_auto()
++controlla(out == "", "01-2: altro inizio senza titoli nuovi: è già verde, silenzio", out)
++scrivi([detto("lavoro fatto")], "a")
++c, err = stop_auto(SOLO)
++controlla(c == 0, "01-2: verde dell'hook col segno giusto, niente per Mario: passa", err)
++c, err = stop_auto(DOMANDA)
++controlla(c == 2 and "rinomina la sessione" in err and "(titolo adesso «🟢 🧩 Principale r3" in err,
++          "01-2: il verde dell'hook non vale come titolo dato nel turno: con una domanda blocca e dice il titolo vero", err)
++scrivi([titolo(G1), esito(), utente("2")], "a")
++out, fuori = inizio_auto()
++controlla(fuori.get("sessionTitle") == V1, "01-2: la chat ha rimesso lo stesso giallo: al turno dopo l'hook rimette il verde", out)
++scrivi([CHIESTA, utente("a"), titolo(G0), esito(), utente("1")])
++out, fuori = inizio_auto()
++controlla(fuori.get("sessionTitle") == V0, "01-2: stesse parole e stesso segno delle domande del giallo", out)
++scrivi([detto("lavoro fatto")], "a")
++c, err = stop_auto(SOLO)
++controlla(c == 2 and f"rinomina SOLO col titolo «{V1}»" in err and f"(era «{V0}»" in err,
++          "01-2: allo Stop l'ultimo titolo è il verde dell'hook: il segno delle domande si corregge sul verde", err)
++scrivi([titolo("🟢 🧩 Principale r3 ❓1 · altro lavoro"), esito()], "a")
++c, err = stop_auto(SOLO)
++controlla(c == 0, "01-2: titolo dato dalla chat dopo il verde dell'hook: vale quello del registro", err)
++for giallo, verde in (("💛 🧪 Scorte 70 · guarda", "💚 🧪 Scorte 70 · guarda"), ("✴️ 🧪 Atlante 57 · scegli foto", "✳️ 🧪 Atlante 57 · scegli foto"),
++                      ("🟨 🧪 Dov'è 8 ❓2 · foto da ridare", "🟩 🧪 Dov'è 8 ❓2 · foto da ridare"), ("📒 🧪 Giri 92 · rispondi", "📗 🧪 Giri 92 · rispondi")):
++    scrivi([utente("a"), titolo(giallo), esito(), utente("1")])
++    out, fuori = inizio_auto()
++    controlla(fuori.get("sessionTitle") == verde, f"01-2: il verde della stessa forma ({verde[0]})", out)
++scrivi([utente("a"), titolo(G1), esito(), utente("1")])
++for nome, argomenti in (("interruttore assente", {"progetto": CON_RIGA}), ("titolo dato a un'altra sessione", {"sid": "cse_altra"}),
++                        ("sessione senza nome nell'ambiente", {"sid": ""}), ("stato che non si salva", {"stato": os.path.join(TMP, "manca")})):
++    out, fuori = inizio_auto(**argomenti)
++    controlla("TITOLO GIALLO" in fuori.get("additionalContext", "") and "sessionTitle" not in fuori, f"01-2: {nome} → il promemoria di oggi", out)
++scrivi([utente("a"), titolo("🟢 🧪 Principale r3 · lavoro"), esito(), utente("1")])
++out, fuori = inizio_auto()
++controlla(out == "", "01-2: ultimo titolo verde → silenzio", out)
++
+ print(f"ok {ok_n} controlli · ERRORI: 0")
