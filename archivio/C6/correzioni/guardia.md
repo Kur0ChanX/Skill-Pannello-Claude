@@ -15,3 +15,21 @@ C6_10_2: 8/15 verdi · 7 ROSSE
 C6_10_6: 3/5 verdi · 2 ROSSE
 51 prove ROSSE su 260
 ```
+
+### Passo B · dopo il cambio 10-1 (forma normale; regola shutil ancora larga come nel prototipo)
+```
+C6_10_1: 57/57 verdi
+C6_10_2: 8/15 verdi · 7 ROSSE
+   ✗ «git push origin --delete ramo»: atteso deny, avuto passa
+   ✗ «git push origin :ramo»: atteso deny, avuto passa
+   ✗ «git branch -D ramo»: atteso deny, avuto passa
+   ✗ «git branch -m vecchio nuovo»: atteso deny, avuto passa
+   ✗ «git update-ref -d refs/heads/x»: atteso deny, avuto passa
+   ✗ «git -C . branch --delete ramo»: atteso deny, avuto passa
+   ✗ «git push -d origin ramo»: atteso deny, avuto passa
+C6_10_6: 2/5 verdi · 3 ROSSE
+   ✗ «python3 - <<'EOF'\nimport re\nprint(len(re.findall(r'shutil.rmtree', o»: atteso passa, avuto deny
+   ✗ «grep -n 'shutil.rmtree' tools/pulisci-scorte.py»: atteso passa, avuto deny
+   ✗ «grep -rn 'remove_tree' tools/»: atteso passa, avuto deny
+10 prove ROSSE su 260
+```
