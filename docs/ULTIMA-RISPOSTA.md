@@ -1,9 +1,9 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (13/12/2026 20:34 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: chiedi se il battito può essere solo un «.», così non consuma token.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
-
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+💡 PARERE
+No, a zero non si arriva, e il punto non cambierebbe niente:
+- **Cosa costa davvero**: non è il testo della domanda. È la rilettura di tutta la chat dalla memoria veloce, e questo è proprio ciò che la tiene viva. Costa 1/10 della chat a ogni ora, che sia un «.» o una frase.
+- **Il testo di adesso** pesa circa 30 token su circa 150.000 della chat: niente. Chiede a Claude di rispondere solo «ok» senza ragionare. Un «.» da solo potrebbe invece farlo rispondere più lungo («Come posso aiutarti?»).
+- **Se il …
