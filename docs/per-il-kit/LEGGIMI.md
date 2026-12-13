@@ -28,6 +28,38 @@ Si applicano con: `git apply docs/per-il-kit/2026-12-12-rete-e-mod.patch` (file 
 - **Correzione**: all'avvio, una volta al giorno, «ERRORI CHE SI RIPETONO»: i blocchi uguali (numeri dentro il nome uniti) ≥ 4 volte in 7 giorni, i primi 3, con l'invito a correggere la causa. Prove in `tools/test-spreco-token.py` (104 ok). Dal vivo sui dati veri ha trovato il caso del punto 4.
 - Patch: `2026-12-12-errori-ripetuti.patch`.
 
+---
+# 13/12/2026 · da Mod Claude 🧩, Principale r8 (lavoro C6 «kit al massimo»)
+Cinque gruppi di correzioni, ognuno con prova rossa prima e verde dopo, applicati e provati in Mod Claude (commit `041b6bc`, `ea4f636`, `b44d515`). Se il kit non li prende, il prossimo aggiornamento li cancella. Si applicano con `git apply docs/per-il-kit/2026-12-13-<gruppo>.patch`. Studi interi: `archivio/C6/rapporti/` (01, 03, 10); note degli esecutori: `archivio/C6/correzioni/<gruppo>.md`.
+
+## 6 · Guardia (`2026-12-13-guardia.patch` · `.claude/hooks/guardia.py`, `tools/test-guardia.py`)
+- **Misura**: su 65 forme vietate ne passavano 45 (il vietato dopo la parola «command», dentro `bash -c "…"`, con `git -C .` davanti, con una variabile davanti…) e 5 cancellazioni di rami su 5. Solo testo dato all'hook, niente eseguito.
+- **Correzione**: `forma_normale()` riscrive il comando come lo legge la shell e le regole si cercano anche lì (si aggiungono blocchi, nessuno tolto); `RAMI_A_MANO` nega la cancellazione e la rinomina dei rami (push con cancellazione, `branch` con le opzioni d, D, m, M, `update-ref` con d); `shutil.rmtree` e simili solo nel codice in linea (`python3 -c`).
+- **Dopo**: passano 4 forme su 65 (a18, a19, a40, e06: variabili, script scritto e poi lanciato, Python in heredoc); rami negati 5 su 5; 527 comandi veri: una sola differenza, giusta; +2 ms. Prove 265/265.
+- **Falso allarme visto dal vivo** (13/12 09:10): un heredoc in Bash che CITA un comando vietato dopo «command» viene negato. Giusto così: i testi che parlano dei vietati si scrivono con Write o Edit, non con Bash.
+- **Non fatto, serve il sì di Mario**: 10-3 (allentare un controllo per 2 falsi allarmi al giorno).
+
+## 7 · Ponte del riassunto (`2026-12-13-ponte.patch` · `ponte-riassunto.py`, `tools/cerca-chat.py` e le loro prove)
+- 03-1: una foto nel messaggio dell'utente era base64 (6.000 caratteri) e cancellava le sue parole → ora «[foto]» o «[file]».
+- 03-4: riga «ULTIMA RICHIESTA VERA» in testa alla parte A, dal registro (il riassunto 3 volte su 4 citava la penultima).
+- 03-2: «errori nuovi» = file di adesso contro quello dell'ultimo commit prima del tratto (prima: righe doppie e morte).
+- 03-3: il file del lavoro scritto con Bash (`>>`, `tee`, `sed -i`, `write(`) ora conta come scritto (avviso falso in 3 ponti su 4).
+- 03-5: senza `tools/quiz-riassunto.py` il ponte non annuncia il quiz (è il punto 3 qui sopra, lato ponte). **Resta da decidere nel kit**: il file manca dal pacchetto; finché manca, il quiz tace senza dirlo.
+
+## 8 · Avvisi degli hook (`2026-12-13-avvisi.patch` · `avvio-check.py`, `spreco-token.py`, `ora-futura.py`, `file-snelli.py`)
+- 01-3: al RIAVVIO le 3 frasi fisse già dette nella sessione diventano un rimando (rende l'8 %; il blocco «SCORTE… NON unirla» resta intero: accorciarlo serve il sì di Mario).
+- 01-4: con «sforzo» in `mod_in_prova` niente riga «MOTORE E IMPEGNO» (ordine opposto alla mod, che dice «righe 🧠 non scriverle»).
+- 01-5: «Ora nel futuro» tace su «programmata alle» e sulle ore dentro «…».
+- 01-6: «File del kit» avvisa una volta per file per sessione (erano 7 avvisi in un turno).
+
+## 9 · Titoli (`2026-12-13-titoli.patch` · `titolo-forma.py`, `titolo-giallo.py`) · SPENTO di serie
+- Con `.claude/progetto.json` › `"titolo_auto": {"segno": true, "verde": true}` l'hook corregge da solo il « ❓N» (`updatedInput`) e mette il verde a inizio turno (`sessionTitle`), invece di bloccare la fine del turno. **Mai provato dal vivo**: resta spento finché Mod Claude non lo prova.
+
+## 10 · Altro per tutti i progetti
+- **Regola di GitHub «Rami protetti»** (Mario l'ha creata il 13/12 su Mod Claude: niente push forzato né cancellazione su `main` e sul ramo di lavoro). Da una chat non si può creare (403 del ponte verso GitHub): la crea Mario dal sito in 2 minuti coi passi di `docs/GUIDE-GIUSTE.md`. Da proporre per ogni progetto; da verificare se nei repo privati serve un piano a pagamento.
+- **Aiutanti**: 22 aiutanti a «Max» hanno finito una sessione di 5 ore in 13 minuti senza un rapporto (E13). Regole che hanno funzionato: metro del costo prima del lancio (`archivio/C6/metro/consumo.py`), rapporto scritto su file per primo, scaglioni, tetto di chiamate, risposta corta. Mario 13/12 (B7 = 1): nella mod Sforzo gli aiutanti partono un gradino sotto la chat, mai sotto «Alto».
+- **Sforzo 0.8.1** (nel repo, non è un file del kit): lo «sforzo per passo» non arrivava al motore (0 cambi su 370 passi): spento.
+
 ## 6 · Idee dalle skill Northstar (Mario 13/12 «solo se migliorano senza consumare troppi token»)
 - Fonte: github.com/Memnoc/northstar (licenza MIT, da Matt Pocock: citarli). Lette per intero debug, crosscheck, harden.
 - **6a · skill nuova `debug`**: testo pronto in `docs/per-il-kit/2026-12-13-skill-debug.md` → `.claude/skills/debug/SKILL.md`. Costo: la sola riga della descrizione in ogni chat; il resto (~1,2k token) solo davanti a un guasto difficile. Perché: nel kit non c'è un metodo per i guasti, solo regole sparse; caso vero E9/E10 di Mod Claude.
