@@ -1,9 +1,13 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (13/12/2026 20:35 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: vado avanti da solo.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
+✅ FATTO
+- La mod nuova è accesa in questa chat dalle 20:26, e i suoi conti si stanno già scrivendo.
+- **Ho misurato il peso vero degli strumenti.** Quello delle pagine (Artifact) è di gran lunga il più pesante: circa 22.000 caratteri, più del triplo del secondo. Gli altri pesanti erano già in disparte. La lista che ho scelto è quella giusta.
+- Il cambio non ha fatto perdere la memoria veloce a questa chat.
 
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+───
+💡 PARERE
+Per ora mi fermo qui, per non spendere token a vuoto. I passi che restano aspettano dei dati:
+- il primo battito: serve una pausa di circa …
