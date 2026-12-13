@@ -1,12 +1,10 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 09:07 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
+Ho capito: scelta 1 per gli aiutanti, e la foto delle 09:04 per il conto.
 
-🧠 Fable · Max
-
-───
 ✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+- **Tutte e 5 le correzioni sono applicate**, provate nel progetto vero e salvate su GitHub (ultimo commit `b44d515`). Ognuna con le sue prove verdi:
+  - **Guardia**: ferma anche i comandi vietati scritti in altro modo e la cancellazione dei rami a mano. È già attiva.
+  - **Memoria dopo il riassunto**: le tue foto non cancellano più le tue parole, e la tua ultima richiesta vera sta in cima.
+  - **Sforzo 0.8.1**: via i numeri falsi sui «passi». È già accesa in questa chat.
+  - **Avvisi**: meno ripetizioni e …
