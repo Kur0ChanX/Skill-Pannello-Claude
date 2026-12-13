@@ -10,3 +10,4 @@ Catene di sessioni e lavori in corso di ogni chat (skill `chat-parallela`). Prim
 ## Lavori in corso
 | Codice | Chat | Cosa | File principali | Dal |
 |---|---|---|---|---|
+| C6 | Principale | Kit, Compattazione Ynoy e Sforzo al massimo | `.claude/hooks/`, `tools/`, `sforzo/`, `docs/per-il-kit/` | 13/12 |
