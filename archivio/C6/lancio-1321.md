@@ -1,0 +1,13 @@
+# Lancio delle 13:21 · dove sta ogni tema (file:riga della voce) e cartella dei file parziali
+- 02 · archivio/C6/copioni/audit-kit-1.js:42:'02': { id: '02-velocita-robustezza' · parziali: /tmp/claude-0/s/232122482971/scratchpad/c6/02-velocita-robustezza
+- 05 · archivio/C6/copioni/audit-kit-1.js:53:'05': { id: '05-regole-testi' · parziali: /tmp/claude-0/s/232122482971/scratchpad/c6/05-regole-testi
+- 06 · archivio/C6/copioni/audit-kit-1.js:56:'06': { id: '06-novita-motore' · parziali: /tmp/claude-0/s/232122482971/scratchpad/c6/06-novita-motore
+- 07 · archivio/C6/copioni/audit-kit-1.js:68:'07': { id: '07-skill-procedure' · parziali: 
+- 08 · archivio/C6/copioni/audit-kit-1.js:70:'08': { id: '08-errori-sistema' · parziali: 
+- 09 · archivio/C6/copioni/audit-kit-1.js:72:'09': { id: '09-idee-dal-mondo' · parziali: /tmp/claude-0/s/232122482971/scratchpad/c6/09-idee-dal-mondo
+- 11 · archivio/C6/copioni/audit-kit-1.js:79:'11': { id: '11-avvio-scorta' · parziali: 
+- 12 · archivio/C6/copioni/audit-kit-1.js:81:'12': { id: '12-sforzo-da-zero' · parziali: /tmp/claude-0/s/232122482971/scratchpad/c6/12-sforzo-da-zero
+- 15 · /tmp/claude-0/s/232122482971/scratchpad/c6/temi2.js:9:'15': { id: '15-prove-mutazioni' · parziali: /tmp/claude-0/s/232122482971/scratchpad/c6/15-prove-mutazioni
+- 16 · /tmp/claude-0/s/232122482971/scratchpad/c6/temi2.js:14:'16': { id: '16-aggiornamento-fusibili' · parziali: /tmp/claude-0/s/232122482971/scratchpad/c6/16-aggiornamento-fusibili
+- 20 · /tmp/claude-0/s/232122482971/scratchpad/c6/temi2.js:38:'20': { id: '20-sessioni-pannello' · parziali: /tmp/claude-0/s/232122482971/scratchpad/c6/20-sessioni-pannello
+- 22 · /tmp/claude-0/s/232122482971/scratchpad/c6/temi2.js:46:'22': { id: '22-kit-da-zero' · parziali: /tmp/claude-0/s/232122482971/scratchpad/c6/22-kit-da-zero
