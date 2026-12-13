@@ -1,0 +1,228 @@
+--- a/.claude/hooks/handoff-check.py
++++ b/.claude/hooks/handoff-check.py
+@@ -288,8 +288,8 @@
+ # senza consegne non c'è una sessione nuova da aspettare.
+ # C575 D2: col metodo «riassunto» (.claude/riassunto.json) due preavvisi prima del riassunto, una volta per tratto
+ # (st["p1"], st["p2"], azzerati dall'evento compact); se il primo controllo è già oltre il secondo, solo T-P2.
+-T_P1 = ("📝 {ctx}k (riassunto, 1° avviso): sopra i 200k una pausa di circa un'ora fa partire il riassunto «da fermo». "
+-        "Da ora, PRIMA di chiudere ogni turno: commit e push, e nel file del lavoro il punto esatto e il prossimo passo "
++# C6 13-4a: tolta la frase sulla pausa di un'ora: quel riassunto non è mai partito (0 su 4, rapporto 13), era una promessa non provata.
++T_P1 = ("📝 {ctx}k (riassunto, 1° avviso): da ora, PRIMA di chiudere ogni turno: commit e push, e nel file del lavoro il punto esatto e il prossimo passo "
+         "(2-3 righe). Nient'altro adesso.")
+ T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra circa 30k token la chat si riassume da sola. ADESSO, in poche righe (è un "
+         "appunto, non le consegne): 1) commit e push; 2) nel file del lavoro (docs/lavori-in-corso/…): le decisioni col "
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -40,7 +40,7 @@
+ 1. Richieste dell'utente ancora aperte, una riga l'una, con le sue parole chiave fra «»; di quelle chiuse solo il codice.
+ 2. Solo i fatti imparati in questo tratto e usati per decidere: valore, unità, fonte, data, «misura» o «stima». Al massimo 10 righe; se è già in un file: il percorso e il numero che ha deciso.
+ 3. Una riga per file toccato: percorso · cosa è cambiato · esito dell'ultima prova. Niente codice. File ricevuti dall'utente: dove sono salvati.
+-4. Per ogni errore: sintomo · causa PROVATA oppure «ipotesi» · rimedio · codice. Anche i blocchi di hook e guardie, con la regola.
++4. Per ogni errore una riga che comincia con «PROVATA:» oppure «IPOTESI:» (la causa): sintomo · causa · rimedio · codice. Anche i blocchi di hook e guardie, con la regola.
+ 5. Decisioni, una riga l'una: cosa · chi (utente o io) · perché · cosa è stato scartato e perché (DA NON RIFARE). Decisioni solo pensate e conclusioni di aiutanti non ancora scritte in un file: qui, COMPLETE (non stanno altrove).
+ 6. L'ULTIMO messaggio dell'utente intero, una volta sola; degli altri l'ora e le prime 10 parole.
+ 7. Codice e una riga per voce aperta; a chi tocca la prossima mossa; giri di prove e PR in corso; i vincoli d'ordine («prima X, poi Y») chiesti dalle regole.
+@@ -48,7 +48,8 @@
+ 9. UN passo solo, col comando esatto e ciò che va fatto prima.
+ Riassunto precedente: riporta com'erano le righe ancora valide, senza riscriverle; togli quelle chiuse.
+ Lascia fuori: uscite dei comandi, testi delle ricerche, cronaca, regole già scritte in CLAUDE.md.
+-Ultima riga, sempre: «Se il ponte manca: python3 -I tools/cerca-chat.py <parole>; stato in <file del lavoro più toccato>»."""  # C575 B4: T-ISTR del piano v3, parola per parola
++Ultima riga, sempre: «Se il ponte manca: python3 -I tools/cerca-chat.py <parole>; stato in <file del lavoro più toccato>»."""  # C575 B4: T-ISTR del piano v3, parola per parola (voce 4: C6 13-5, etichetta in testa alla riga, contata dal ponte)
++PAROLE_TETTO = 4500  # C6 13-3: tetto di sicurezza per le parole dell'utente del tratto: circa 1.500 token (stima, 3 caratteri a token)
+ 
+ 
+ def leggi_ingresso():
+@@ -106,6 +107,42 @@
+     return testo[:n] + f' (tagliato: {len(testo) - n} caratteri; intero: python3 -I tools/cerca-chat.py --chi mario --tratto)'
+ 
+ 
++def riassunto_nuovo(percorso, a, testo_di=str):
++    """C6 13-5: il testo del riassunto appena scritto (riga isCompactSummary con ora > a), dagli ultimi 200 kB del
++    registro; None se non c'è (ancora)."""
++    try:
++        with open(percorso, 'rb') as f:
++            f.seek(max(0, os.path.getsize(percorso) - 200_000))
++            dati = f.read().decode('utf-8', 'ignore').split('\n')
++    except OSError:
++        return None
++    for riga in reversed(dati):
++        try:
++            r = json.loads(riga)
++        except ValueError:
++            continue
++        if isinstance(r, dict) and r.get('isCompactSummary') and a and r.get('timestamp', '') > a:
++            return testo_di((r.get('message') or {}).get('content') or '') or None
++    return None
++
++
++def cause_senza_prova(testo):
++    """C6 13-5: nella voce 4 del riassunto, quante righe di primo livello NON cominciano con PROVATA o IPOTESI;
++    None se la voce 4 non si trova."""
++    m = re.search(r'^[ \t#*]*4\.[^\n]*\n?(.*?)(?=^[ \t#*]*5\.|\Z)', testo or '', re.S | re.M)
++    if not m:
++        return None
++    return sum(1 for r in m.group(1).split('\n') if re.match(r'[-*•] ', r) and not re.match(r'[-*•] \W*(PROVATA|IPOTESI)\b', r))
++
++
++def voto(testo):
++    """C6 13-6: voto a macchina del riassunto, per il diario (zero token): voci presenti su 9, le due righe di testa,
++    parole (tetto chiesto: 1.500), cause senza etichetta."""
++    return {'voci': sum(1 for n in range(1, 10) if re.search(rf'^[ \t#*]*{n}\.', testo, re.M)),
++            'testa': all(x in testo for x in ('ULTIMA RICHIESTA', 'PROSSIMO PASSO')),
++            'parole': len(testo.split()), 'senza_etichetta': cause_senza_prova(testo)}
++
++
+ def senza_aspettano(testo):
+     """Il mio messaggio senza il blocco finale «Aspettano te» (e la riga ─── subito sopra): nel ponte c'è già."""
+     righe = testo.rstrip().split('\n')
+@@ -548,21 +585,36 @@
+         fisse.append("ATTENZIONE: in questo tratto nessun file di docs/lavori-in-corso/ aggiornato: scrivi subito le "
+                      "scelte e le parole dell'utente (regola «Un posto solo per il lavoro»).")
+ 
++    riass = riassunto_nuovo(percorso, p.get('a'), cc.testo_di)  # C6 13-5: le cause senza etichetta si contano, non si credono
++    senza = cause_senza_prova(riass) if riass else None
++    fisse.append('CAUSE (voce 4 del riassunto): non contate (riassunto non ancora nel registro, o voce 4 non trovata); '
++                 'senza «PROVATA:» valgono come ipotesi.' if senza is None else
++                 f'CAUSE SENZA ETICHETTA nella voce 4 del riassunto: {senza} → valgono come ipotesi: la prova prima di usarle.'
++                 if senza else 'CAUSE (voce 4 del riassunto): tutte con etichetta PROVATA o IPOTESI.')
+     ultimi, nuovi = p['utente'], []
+     if ultimi:  # C6 03-4: l'ultima sta intera in testa (ULTIMA RICHIESTA VERA): qui solo il rimando, sennò 4.000 caratteri due volte
++        # C6 13-3: TUTTE le parole dell'utente del tratto intere (prima: 3 intere e 8 a 12 parole), dalla più nuova, fino a
++        # PAROLE_TETTO (meno, se l'ultima richiesta in testa è lunga); solo quelle che non ci stanno restano «in breve».
++        prima_ = [x for x in ultimi[:-1] if x not in p['utente_tratto']] + [x for x in p['utente_tratto'] if x != ultimi[-1]]
++        posto, interi = max(1700, min(PAROLE_TETTO, 7000 - len(taglia_utente(ultimi[-1][1], 4000)))), []
++        for q, t in reversed(prima_):
++            riga = f'- {q}: «{taglia_utente(t, 700)}»'
++            if posto < len(riga) + 1:
++                break
++            interi.insert(0, riga)
++            posto -= len(riga) + 1
++        brevi = prima_[:len(prima_) - len(interi)]
+         altre.append((0, 10, "ULTIME PAROLE DELL'UTENTE (intere):\n" +
+-                      '\n'.join([f'- {q}: «{taglia_utente(t, 700)}»' for q, t in ultimi[:-1]] +
+-                                [f'- {ultimi[-1][0]}: in testa, riga «ULTIMA RICHIESTA VERA»']), 5600))
++                      '\n'.join(interi + [f'- {ultimi[-1][0]}: in testa, riga «ULTIMA RICHIESTA VERA»']), 5600))
+         n_tratto = len(p['utente_tratto'])
+         if n_tratto > 3:  # C575 B5: T-FARE, ogni messaggio del tratto ha il suo esito
+-            k = min(n_tratto - 3, 8)
+-            di_mezzo = [x for x in p['utente_tratto'] if x not in ultimi][-k:]
+-            fuori = (f"; gli altri {n_tratto - 3 - 8}: `python3 -I tools/cerca-chat.py --chi mario --tratto`"
+-                     if n_tratto - 3 > 8 else '')
+-            altre.append((1, 12, f"CONTROLLO DA FARE: in questo tratto l'utente ha scritto {n_tratto} messaggi: qui gli ultimi 3 "
+-                          f"interi e {k} in breve{fuori}. Ognuno ha il suo esito (fatto, risposta data, o voce in "
+-                          f"docs/DA-FARE.md)? Quello scoperto → voce adesso.\n" +
+-                          '\n'.join(f'- {q}: {" ".join(t.split()[:12])}…' for q, t in di_mezzo), 1500))
++            k = min(len(brevi), 8)
++            fuori = (f"; gli altri {len(brevi) - k}: `python3 -I tools/cerca-chat.py --chi mario --tratto`" if len(brevi) > k else '')
++            quanti = (f"i {len(interi) + 1} più nuovi interi qui sopra e {k} in breve{fuori} (tetto di {PAROLE_TETTO} caratteri, "
++                      f"circa 1.500 token stimati)") if brevi else 'tutti interi qui sopra'
++            altre.append((1, 12, f"CONTROLLO DA FARE: in questo tratto l'utente ha scritto {n_tratto} messaggi: {quanti}. "
++                          f"Ognuno ha il suo esito (fatto, risposta data, o voce in docs/DA-FARE.md)? Quello scoperto → voce adesso." +
++                          ''.join(f'\n- {q}: {" ".join(t.split()[:12])}…' for q, t in brevi[len(brevi) - k:]), 1500))
+     else:
+         manca.append("parole dell'utente → `python3 -I tools/consegne.py miei`")
+     if p.get('a') and not ripiego and not tardi('arrivato durante il riassunto', '`python3 -I tools/cerca-chat.py --chi mario --max 3`'):
+@@ -872,8 +924,16 @@
+                          ensure_ascii=False))
+         manca = [x[len('MANCA: '):] for x in testo.split('\n') if x.startswith('MANCA: ')]
+         tagliato = len(testo) >= TETTO - 1 and testo.endswith('…')
++        campi = {}
++        if modo == 'dopo':  # C6 13-6: voto a macchina del riassunto nella riga del diario (solo se il riassunto è già nel registro)
++            try:
++                cc, pz = cerca_chat(), ingresso.get('transcript_path') or ''
++                riass = riassunto_nuovo(pz, cc.leggi_stato(pz).get('a'), cc.testo_di) if cc and pz and os.path.exists(pz) else None
++                campi = {'voto': voto(riass)} if riass else {}
++            except Exception:
++                campi = {}
+         nel_diario(cerca_chat(), ingresso, modo, inizio, pronto=RIPIEGO not in testo, intero=not manca and not tagliato,
+-                   manca=manca, caratteri=len(testo))
++                   manca=manca, caratteri=len(testo), **campi)
+     return 0
+ 
+ 
+--- a/tools/test-handoff-check.py
++++ b/tools/test-handoff-check.py
+@@ -253,7 +253,8 @@
+ scrivi_rj({"Principale": {"metodo": "riassunto", "fino_al": "2099-12-31"}})  # C575 D2: due preavvisi (200k, 270k)
+ prova("D2: 199k → muto", lancia("p", 199_000, remota=R) is None)
+ t = testo(lancia("p", 201_000, remota=R))
+-prova("D2: 201k → 1° avviso (T-P1)", "1° avviso" in t and "da fermo" in t)
++prova("C6 13-4a (era D2): 201k → 1° avviso (T-P1) senza la promessa non provata del riassunto «da fermo»",
++      "1° avviso" in t and "PRIMA di chiudere ogni turno" in t and "fa partire" not in t and "da fermo" not in t)
+ prova("D2: 230k dopo il 1° avviso → muto", lancia("p", 230_000, "tool", remota=R) is None)
+ t = testo(lancia("p", 271_000, "tool", remota=R))
+ prova("D2: 271k → 2° avviso (T-P2)", "2° avviso" in t and "commit e push" in t)
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -148,13 +148,24 @@
+ msg = lambda n: [U('10:%02d' % (i + 1), f'MSG{i} uno due tre quattro cinque sei sette otto nove dieci undici DODICI{i}') for i in range(n)]
+ t = ponte_di(msg(2))
+ controlla('CONTROLLO DA FARE' not in t and 'Altri messaggi' not in t, 'B5 caso 1: 2 messaggi → niente riga')
++# C6 13-3: le parole dell'utente del tratto tornano TUTTE intere (prima: 3 intere e 8 a 12 parole), fino a un tetto ampio
+ t = ponte_di(msg(6))
+-controlla("l'utente ha scritto 6 messaggi: qui gli ultimi 3 interi e 3 in breve. Ognuno ha il suo esito" in t and 'gli altri' not in t
+-          and all(f'MSG{i} uno' in t for i in range(6)) and 'DODICI0' not in t and 'Altri messaggi' not in t,
+-          'B5 caso 2: 6 messaggi → «3 in breve» (prime 12 parole), senza la frase fra quadre')
++controlla("l'utente ha scritto 6 messaggi: tutti interi qui sopra. Ognuno ha il suo esito" in t and 'gli altri' not in t and 'in breve' not in t
++          and all(f'DODICI{i}' in t for i in range(6)) and 'Altri messaggi' not in t,
++          'C6 13-3 (era B5 caso 2): 6 messaggi → tutti interi, niente «in breve»')
+ t = ponte_di(msg(15))
+-controlla('ha scritto 15 messaggi: qui gli ultimi 3 interi e 8 in breve; gli altri 4: `python3 -I tools/cerca-chat.py --chi mario --tratto`. Ognuno' in t
+-          and 'MSG3 uno' not in t and 'MSG4 uno' in t, 'B5 caso 3: 15 messaggi → «8 in breve; gli altri 4: …»')
++controlla('ha scritto 15 messaggi: tutti interi qui sopra. Ognuno' in t and all(f'DODICI{i}' in t for i in range(15)) and 'gli altri' not in t,
++          'C6 13-3 (era B5 caso 3): 15 messaggi corti → tutti interi')
++t = ponte_di([U('10:%02d' % (i + 1), f'M19_{i} ' + 'p' * 120 + f' FINE19_{i}') for i in range(19)])
++controlla(all(f'FINE19_{i}' in t for i in range(19)) and 'in breve' not in t and len(t) <= 9500,
++          f'C6 13-3: 19 messaggi per circa 2.600 caratteri → 19 interi ({sum(f"FINE19_{i}" in t for i in range(19))} su 19)')
++t = ponte_di([U('10:%02d' % (i + 1), f'M40_{i} ' + 'parola ' * 40 + f'FINE40_{i}') for i in range(40)])
++import re as _re
++m40 = _re.search(r'i (\d+) più nuovi interi qui sopra e 8 in breve; gli altri (\d+): `python3 -I tools/cerca-chat.py --chi mario --tratto` \(tetto', t)
++interi40 = [i for i in range(40) if f'FINE40_{i}»' in t]
++controlla(bool(m40) and len(t) <= 9500 and len(interi40) >= 10 and interi40 == list(range(40 - len(interi40), 40)) and int(m40.group(1)) == len(interi40)
++          and int(m40.group(2)) == 40 - len(interi40) - 8 and f'M40_{40 - len(interi40) - 1} ' in t and 'M40_0 ' not in t,
++          f'C6 13-3: 40 messaggi da 300 → parte A sotto 9.500 ({len(t)}), i {len(interi40)} più nuovi interi, 8 in breve, «gli altri N» detto')
+ # C575 A4: orologio (oltre 20 s restano testa e parole dell'utente, il resto è una riga MANCA) e fetch che fallisce
+ (d / 'a4.jsonl').write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in righe) + '\n', encoding='utf-8')
+ t = '\n\n'.join(json.loads(subprocess.run([sys.executable, '-I', str(HOOK), modo], input=json.dumps({'transcript_path': str(d / 'a4.jsonl')}),
+@@ -230,6 +241,41 @@
+ controlla({'confine', 'prima', 'dopo'} <= set(fasi) and fasi['prima'].get('versione') == fasi['dopo'].get('versione') == 'v3.0'
+           and fasi['prima'].get('pronto') is True and fasi['dopo'].get('pronto') is True and isinstance(fasi['dopo'].get('caratteri'), int),
+           f'C3: `prima` e `dopo` scrivono la loro riga nel diario dei riassunti ({sorted(fasi)})')
++# C6 13-5: «PROVATA:» o «IPOTESI:» in testa a ogni riga della voce 4, e il ponte conta le righe senza etichetta
++import importlib.util
++sys.dont_write_bytecode = True
++_s = importlib.util.spec_from_file_location('ponte13', HOOK); P13 = importlib.util.module_from_spec(_s); _s.loader.exec_module(P13)
++V4 = ('ULTIMA RICHIESTA: x\nPROSSIMO PASSO: y\n1. Richieste\n- a\n2. Fatti\n3. File\n4. Errori\n- PROVATA: a\n- IPOTESI: b\n- c\n'
++      '5. Decisioni\n- d senza etichetta\n6. Messaggi\n7. Aperte\n8. Punto\n9. Passo\n')
++csp = getattr(P13, 'cause_senza_prova', lambda testo: 'manca la funzione')
++controlla(csp(V4) == 1 and csp('## 4. Errori\n- **PROVATA**: a\n- c\n- d\n## 5. Decisioni\n- e') == 2 and csp('niente voci') is None,
++          f'C6 13-5: cause_senza_prova → 1 su «PROVATA, IPOTESI, c»; None se la voce 4 non c\'è ({csp(V4)!r})')
++rc, out = lancia('prima', '{}')
++controlla('«PROVATA:» oppure «IPOTESI:»' in out and len(out.strip()) <= 2900, f'C6 13-5: le istruzioni chiedono l\'etichetta in testa alla riga ({len(out.strip())} caratteri)')
++RIASS = lambda corpo: {'type': 'user', 'isCompactSummary': True, 'timestamp': '2099-01-01T00:00:00Z', 'message': {'content': corpo}}
++scrivi('c13.jsonl', tratto1)  # ordine vero: `prima`, poi confine e riassunto nel registro, poi `dopo`
++lancia('prima', ING('c13.jsonl'))
++scrivi('c13.jsonl', tratto1 + [CONF('10:59'), RIASS(V4)])
++t13 = testo_di(lancia('dopoA', ING('c13.jsonl'))[1])
++controlla('CAUSE SENZA ETICHETTA nella voce 4 del riassunto: 1 → valgono come ipotesi' in t13 and 'MANCA: CAUSE' not in t13,
++          'C6 13-5: riassunto con una causa senza etichetta → il ponte lo conta (1) e dice «valgono come ipotesi»')
++scrivi('c13b.jsonl', tratto1)
++lancia('prima', ING('c13b.jsonl'))
++scrivi('c13b.jsonl', tratto1 + [CONF('10:59')])
++t13b = testo_di(lancia('dopoA', ING('c13b.jsonl'))[1])
++controlla('CAUSE SENZA ETICHETTA' not in t13b and 'non contate' in t13b and 'MANCA: CAUSE' not in t13b,
++          'C6 13-5: riassunto non ancora nel registro → «non contate», detto senza riga MANCA')
++# C6 13-6: voto a macchina del riassunto nella riga «dopo» del diario (zero token, nessun modello)
++try:
++    ev13 = {e.get('evento'): e for e in (json.loads(x) for x in open(COPIE / 'c13' / 'riassunti.jsonl', encoding='utf-8'))}
++    ev13b = {e.get('evento'): e for e in (json.loads(x) for x in open(COPIE / 'c13b' / 'riassunti.jsonl', encoding='utf-8'))}
++except (OSError, ValueError):
++    ev13 = ev13b = {}
++voto13 = (ev13.get('dopo') or {}).get('voto')
++controlla(voto13 == {'voci': 9, 'testa': True, 'parole': len(V4.split()), 'senza_etichetta': 1} and 'voto' not in (ev13b.get('dopo') or {'voto': 0}),
++          f'C6 13-6: voto a macchina nel diario (9 voci, testa, parole, 1 senza etichetta); senza riassunto niente voto ({voto13!r})')
++vt = getattr(P13, 'voto', lambda testo: None)('1. Richieste\n4. Errori\n- x\n')
++controlla(vt == {'voci': 2, 'testa': False, 'parole': 6, 'senza_etichetta': 1}, f'C6 13-6: riassunto povero → 2 voci su 9, testa che manca ({vt!r})')
+ scrivi('b2.jsonl', tratto1 + [CONF('10:59')])
+ (COPIE / 'b2').mkdir(parents=True, exist_ok=True)
+ (COPIE / 'b2' / 'ponte-pronto.json').write_text(json.dumps({'da': T('08:00'), 'a': T('09:00'), 'utente': [[T('08:30'), 'PRONTO VECCHIO']]}), encoding='utf-8')

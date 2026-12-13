@@ -148,13 +148,24 @@ controlla(t.count('CODALUNGA') == 1 and 'CODALUNGA»' in t.split('DETTAGLI (nume
 msg = lambda n: [U('10:%02d' % (i + 1), f'MSG{i} uno due tre quattro cinque sei sette otto nove dieci undici DODICI{i}') for i in range(n)]
 t = ponte_di(msg(2))
 controlla('CONTROLLO DA FARE' not in t and 'Altri messaggi' not in t, 'B5 caso 1: 2 messaggi → niente riga')
+# C6 13-3: le parole dell'utente del tratto tornano TUTTE intere (prima: 3 intere e 8 a 12 parole), fino a un tetto ampio
 t = ponte_di(msg(6))
-controlla("l'utente ha scritto 6 messaggi: qui gli ultimi 3 interi e 3 in breve. Ognuno ha il suo esito" in t and 'gli altri' not in t
-          and all(f'MSG{i} uno' in t for i in range(6)) and 'DODICI0' not in t and 'Altri messaggi' not in t,
-          'B5 caso 2: 6 messaggi → «3 in breve» (prime 12 parole), senza la frase fra quadre')
+controlla("l'utente ha scritto 6 messaggi: tutti interi qui sopra. Ognuno ha il suo esito" in t and 'gli altri' not in t and 'in breve' not in t
+          and all(f'DODICI{i}' in t for i in range(6)) and 'Altri messaggi' not in t,
+          'C6 13-3 (era B5 caso 2): 6 messaggi → tutti interi, niente «in breve»')
 t = ponte_di(msg(15))
-controlla('ha scritto 15 messaggi: qui gli ultimi 3 interi e 8 in breve; gli altri 4: `python3 -I tools/cerca-chat.py --chi mario --tratto`. Ognuno' in t
-          and 'MSG3 uno' not in t and 'MSG4 uno' in t, 'B5 caso 3: 15 messaggi → «8 in breve; gli altri 4: …»')
+controlla('ha scritto 15 messaggi: tutti interi qui sopra. Ognuno' in t and all(f'DODICI{i}' in t for i in range(15)) and 'gli altri' not in t,
+          'C6 13-3 (era B5 caso 3): 15 messaggi corti → tutti interi')
+t = ponte_di([U('10:%02d' % (i + 1), f'M19_{i} ' + 'p' * 120 + f' FINE19_{i}') for i in range(19)])
+controlla(all(f'FINE19_{i}' in t for i in range(19)) and 'in breve' not in t and len(t) <= 9500,
+          f'C6 13-3: 19 messaggi per circa 2.600 caratteri → 19 interi ({sum(f"FINE19_{i}" in t for i in range(19))} su 19)')
+t = ponte_di([U('10:%02d' % (i + 1), f'M40_{i} ' + 'parola ' * 40 + f'FINE40_{i}') for i in range(40)])
+import re as _re
+m40 = _re.search(r'i (\d+) più nuovi interi qui sopra e 8 in breve; gli altri (\d+): `python3 -I tools/cerca-chat.py --chi mario --tratto` \(tetto', t)
+interi40 = [i for i in range(40) if f'FINE40_{i}»' in t]
+controlla(bool(m40) and len(t) <= 9500 and len(interi40) >= 10 and interi40 == list(range(40 - len(interi40), 40)) and int(m40.group(1)) == len(interi40)
+          and int(m40.group(2)) == 40 - len(interi40) - 8 and f'M40_{40 - len(interi40) - 1} ' in t and 'M40_0 ' not in t,
+          f'C6 13-3: 40 messaggi da 300 → parte A sotto 9.500 ({len(t)}), i {len(interi40)} più nuovi interi, 8 in breve, «gli altri N» detto')
 # C575 A4: orologio (oltre 20 s restano testa e parole dell'utente, il resto è una riga MANCA) e fetch che fallisce
 (d / 'a4.jsonl').write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in righe) + '\n', encoding='utf-8')
 t = '\n\n'.join(json.loads(subprocess.run([sys.executable, '-I', str(HOOK), modo], input=json.dumps({'transcript_path': str(d / 'a4.jsonl')}),
@@ -230,6 +241,41 @@ fasi = {e.get('evento'): e for e in ev}
 controlla({'confine', 'prima', 'dopo'} <= set(fasi) and fasi['prima'].get('versione') == fasi['dopo'].get('versione') == 'v3.0'
           and fasi['prima'].get('pronto') is True and fasi['dopo'].get('pronto') is True and isinstance(fasi['dopo'].get('caratteri'), int),
           f'C3: `prima` e `dopo` scrivono la loro riga nel diario dei riassunti ({sorted(fasi)})')
+# C6 13-5: «PROVATA:» o «IPOTESI:» in testa a ogni riga della voce 4, e il ponte conta le righe senza etichetta
+import importlib.util
+sys.dont_write_bytecode = True
+_s = importlib.util.spec_from_file_location('ponte13', HOOK); P13 = importlib.util.module_from_spec(_s); _s.loader.exec_module(P13)
+V4 = ('ULTIMA RICHIESTA: x\nPROSSIMO PASSO: y\n1. Richieste\n- a\n2. Fatti\n3. File\n4. Errori\n- PROVATA: a\n- IPOTESI: b\n- c\n'
+      '5. Decisioni\n- d senza etichetta\n6. Messaggi\n7. Aperte\n8. Punto\n9. Passo\n')
+csp = getattr(P13, 'cause_senza_prova', lambda testo: 'manca la funzione')
+controlla(csp(V4) == 1 and csp('## 4. Errori\n- **PROVATA**: a\n- c\n- d\n## 5. Decisioni\n- e') == 2 and csp('niente voci') is None,
+          f'C6 13-5: cause_senza_prova → 1 su «PROVATA, IPOTESI, c»; None se la voce 4 non c\'è ({csp(V4)!r})')
+rc, out = lancia('prima', '{}')
+controlla('«PROVATA:» oppure «IPOTESI:»' in out and len(out.strip()) <= 2900, f'C6 13-5: le istruzioni chiedono l\'etichetta in testa alla riga ({len(out.strip())} caratteri)')
+RIASS = lambda corpo: {'type': 'user', 'isCompactSummary': True, 'timestamp': '2099-01-01T00:00:00Z', 'message': {'content': corpo}}
+scrivi('c13.jsonl', tratto1)  # ordine vero: `prima`, poi confine e riassunto nel registro, poi `dopo`
+lancia('prima', ING('c13.jsonl'))
+scrivi('c13.jsonl', tratto1 + [CONF('10:59'), RIASS(V4)])
+t13 = testo_di(lancia('dopoA', ING('c13.jsonl'))[1])
+controlla('CAUSE SENZA ETICHETTA nella voce 4 del riassunto: 1 → valgono come ipotesi' in t13 and 'MANCA: CAUSE' not in t13,
+          'C6 13-5: riassunto con una causa senza etichetta → il ponte lo conta (1) e dice «valgono come ipotesi»')
+scrivi('c13b.jsonl', tratto1)
+lancia('prima', ING('c13b.jsonl'))
+scrivi('c13b.jsonl', tratto1 + [CONF('10:59')])
+t13b = testo_di(lancia('dopoA', ING('c13b.jsonl'))[1])
+controlla('CAUSE SENZA ETICHETTA' not in t13b and 'non contate' in t13b and 'MANCA: CAUSE' not in t13b,
+          'C6 13-5: riassunto non ancora nel registro → «non contate», detto senza riga MANCA')
+# C6 13-6: voto a macchina del riassunto nella riga «dopo» del diario (zero token, nessun modello)
+try:
+    ev13 = {e.get('evento'): e for e in (json.loads(x) for x in open(COPIE / 'c13' / 'riassunti.jsonl', encoding='utf-8'))}
+    ev13b = {e.get('evento'): e for e in (json.loads(x) for x in open(COPIE / 'c13b' / 'riassunti.jsonl', encoding='utf-8'))}
+except (OSError, ValueError):
+    ev13 = ev13b = {}
+voto13 = (ev13.get('dopo') or {}).get('voto')
+controlla(voto13 == {'voci': 9, 'testa': True, 'parole': len(V4.split()), 'senza_etichetta': 1} and 'voto' not in (ev13b.get('dopo') or {'voto': 0}),
+          f'C6 13-6: voto a macchina nel diario (9 voci, testa, parole, 1 senza etichetta); senza riassunto niente voto ({voto13!r})')
+vt = getattr(P13, 'voto', lambda testo: None)('1. Richieste\n4. Errori\n- x\n')
+controlla(vt == {'voci': 2, 'testa': False, 'parole': 6, 'senza_etichetta': 1}, f'C6 13-6: riassunto povero → 2 voci su 9, testa che manca ({vt!r})')
 scrivi('b2.jsonl', tratto1 + [CONF('10:59')])
 (COPIE / 'b2').mkdir(parents=True, exist_ok=True)
 (COPIE / 'b2' / 'ponte-pronto.json').write_text(json.dumps({'da': T('08:00'), 'a': T('09:00'), 'utente': [[T('08:30'), 'PRONTO VECCHIO']]}), encoding='utf-8')

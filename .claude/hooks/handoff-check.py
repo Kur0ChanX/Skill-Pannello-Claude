@@ -288,8 +288,8 @@ for line in reversed(lines):
 # senza consegne non c'è una sessione nuova da aspettare.
 # C575 D2: col metodo «riassunto» (.claude/riassunto.json) due preavvisi prima del riassunto, una volta per tratto
 # (st["p1"], st["p2"], azzerati dall'evento compact); se il primo controllo è già oltre il secondo, solo T-P2.
-T_P1 = ("📝 {ctx}k (riassunto, 1° avviso): sopra i 200k una pausa di circa un'ora fa partire il riassunto «da fermo». "
-        "Da ora, PRIMA di chiudere ogni turno: commit e push, e nel file del lavoro il punto esatto e il prossimo passo "
+# C6 13-4a: tolta la frase sulla pausa di un'ora: quel riassunto non è mai partito (0 su 4, rapporto 13), era una promessa non provata.
+T_P1 = ("📝 {ctx}k (riassunto, 1° avviso): da ora, PRIMA di chiudere ogni turno: commit e push, e nel file del lavoro il punto esatto e il prossimo passo "
         "(2-3 righe). Nient'altro adesso.")
 T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra circa 30k token la chat si riassume da sola. ADESSO, in poche righe (è un "
         "appunto, non le consegne): 1) commit e push; 2) nel file del lavoro (docs/lavori-in-corso/…): le decisioni col "

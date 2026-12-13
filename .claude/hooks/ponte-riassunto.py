@@ -40,7 +40,7 @@ In testa, prima della voce 1, due righe: «ULTIMA RICHIESTA: <parole dell'utente
 1. Richieste dell'utente ancora aperte, una riga l'una, con le sue parole chiave fra «»; di quelle chiuse solo il codice.
 2. Solo i fatti imparati in questo tratto e usati per decidere: valore, unità, fonte, data, «misura» o «stima». Al massimo 10 righe; se è già in un file: il percorso e il numero che ha deciso.
 3. Una riga per file toccato: percorso · cosa è cambiato · esito dell'ultima prova. Niente codice. File ricevuti dall'utente: dove sono salvati.
-4. Per ogni errore: sintomo · causa PROVATA oppure «ipotesi» · rimedio · codice. Anche i blocchi di hook e guardie, con la regola.
+4. Per ogni errore una riga che comincia con «PROVATA:» oppure «IPOTESI:» (la causa): sintomo · causa · rimedio · codice. Anche i blocchi di hook e guardie, con la regola.
 5. Decisioni, una riga l'una: cosa · chi (utente o io) · perché · cosa è stato scartato e perché (DA NON RIFARE). Decisioni solo pensate e conclusioni di aiutanti non ancora scritte in un file: qui, COMPLETE (non stanno altrove).
 6. L'ULTIMO messaggio dell'utente intero, una volta sola; degli altri l'ora e le prime 10 parole.
 7. Codice e una riga per voce aperta; a chi tocca la prossima mossa; giri di prove e PR in corso; i vincoli d'ordine («prima X, poi Y») chiesti dalle regole.
@@ -48,7 +48,8 @@ In testa, prima della voce 1, due righe: «ULTIMA RICHIESTA: <parole dell'utente
 9. UN passo solo, col comando esatto e ciò che va fatto prima.
 Riassunto precedente: riporta com'erano le righe ancora valide, senza riscriverle; togli quelle chiuse.
 Lascia fuori: uscite dei comandi, testi delle ricerche, cronaca, regole già scritte in CLAUDE.md.
-Ultima riga, sempre: «Se il ponte manca: python3 -I tools/cerca-chat.py <parole>; stato in <file del lavoro più toccato>»."""  # C575 B4: T-ISTR del piano v3, parola per parola
+Ultima riga, sempre: «Se il ponte manca: python3 -I tools/cerca-chat.py <parole>; stato in <file del lavoro più toccato>»."""  # C575 B4: T-ISTR del piano v3, parola per parola (voce 4: C6 13-5, etichetta in testa alla riga, contata dal ponte)
+PAROLE_TETTO = 4500  # C6 13-3: tetto di sicurezza per le parole dell'utente del tratto: circa 1.500 token (stima, 3 caratteri a token)
 
 
 def leggi_ingresso():
@@ -104,6 +105,42 @@ def taglia_utente(testo, n):
     if len(testo) <= n:
         return testo
     return testo[:n] + f' (tagliato: {len(testo) - n} caratteri; intero: python3 -I tools/cerca-chat.py --chi mario --tratto)'
+
+
+def riassunto_nuovo(percorso, a, testo_di=str):
+    """C6 13-5: il testo del riassunto appena scritto (riga isCompactSummary con ora > a), dagli ultimi 200 kB del
+    registro; None se non c'è (ancora)."""
+    try:
+        with open(percorso, 'rb') as f:
+            f.seek(max(0, os.path.getsize(percorso) - 200_000))
+            dati = f.read().decode('utf-8', 'ignore').split('\n')
+    except OSError:
+        return None
+    for riga in reversed(dati):
+        try:
+            r = json.loads(riga)
+        except ValueError:
+            continue
+        if isinstance(r, dict) and r.get('isCompactSummary') and a and r.get('timestamp', '') > a:
+            return testo_di((r.get('message') or {}).get('content') or '') or None
+    return None
+
+
+def cause_senza_prova(testo):
+    """C6 13-5: nella voce 4 del riassunto, quante righe di primo livello NON cominciano con PROVATA o IPOTESI;
+    None se la voce 4 non si trova."""
+    m = re.search(r'^[ \t#*]*4\.[^\n]*\n?(.*?)(?=^[ \t#*]*5\.|\Z)', testo or '', re.S | re.M)
+    if not m:
+        return None
+    return sum(1 for r in m.group(1).split('\n') if re.match(r'[-*•] ', r) and not re.match(r'[-*•] \W*(PROVATA|IPOTESI)\b', r))
+
+
+def voto(testo):
+    """C6 13-6: voto a macchina del riassunto, per il diario (zero token): voci presenti su 9, le due righe di testa,
+    parole (tetto chiesto: 1.500), cause senza etichetta."""
+    return {'voci': sum(1 for n in range(1, 10) if re.search(rf'^[ \t#*]*{n}\.', testo, re.M)),
+            'testa': all(x in testo for x in ('ULTIMA RICHIESTA', 'PROSSIMO PASSO')),
+            'parole': len(testo.split()), 'senza_etichetta': cause_senza_prova(testo)}
 
 
 def senza_aspettano(testo):
@@ -548,21 +585,36 @@ def parte_a(cc, percorso, p, ripiego):
         fisse.append("ATTENZIONE: in questo tratto nessun file di docs/lavori-in-corso/ aggiornato: scrivi subito le "
                      "scelte e le parole dell'utente (regola «Un posto solo per il lavoro»).")
 
+    riass = riassunto_nuovo(percorso, p.get('a'), cc.testo_di)  # C6 13-5: le cause senza etichetta si contano, non si credono
+    senza = cause_senza_prova(riass) if riass else None
+    fisse.append('CAUSE (voce 4 del riassunto): non contate (riassunto non ancora nel registro, o voce 4 non trovata); '
+                 'senza «PROVATA:» valgono come ipotesi.' if senza is None else
+                 f'CAUSE SENZA ETICHETTA nella voce 4 del riassunto: {senza} → valgono come ipotesi: la prova prima di usarle.'
+                 if senza else 'CAUSE (voce 4 del riassunto): tutte con etichetta PROVATA o IPOTESI.')
     ultimi, nuovi = p['utente'], []
     if ultimi:  # C6 03-4: l'ultima sta intera in testa (ULTIMA RICHIESTA VERA): qui solo il rimando, sennò 4.000 caratteri due volte
+        # C6 13-3: TUTTE le parole dell'utente del tratto intere (prima: 3 intere e 8 a 12 parole), dalla più nuova, fino a
+        # PAROLE_TETTO (meno, se l'ultima richiesta in testa è lunga); solo quelle che non ci stanno restano «in breve».
+        prima_ = [x for x in ultimi[:-1] if x not in p['utente_tratto']] + [x for x in p['utente_tratto'] if x != ultimi[-1]]
+        posto, interi = max(1700, min(PAROLE_TETTO, 7000 - len(taglia_utente(ultimi[-1][1], 4000)))), []
+        for q, t in reversed(prima_):
+            riga = f'- {q}: «{taglia_utente(t, 700)}»'
+            if posto < len(riga) + 1:
+                break
+            interi.insert(0, riga)
+            posto -= len(riga) + 1
+        brevi = prima_[:len(prima_) - len(interi)]
         altre.append((0, 10, "ULTIME PAROLE DELL'UTENTE (intere):\n" +
-                      '\n'.join([f'- {q}: «{taglia_utente(t, 700)}»' for q, t in ultimi[:-1]] +
-                                [f'- {ultimi[-1][0]}: in testa, riga «ULTIMA RICHIESTA VERA»']), 5600))
+                      '\n'.join(interi + [f'- {ultimi[-1][0]}: in testa, riga «ULTIMA RICHIESTA VERA»']), 5600))
         n_tratto = len(p['utente_tratto'])
         if n_tratto > 3:  # C575 B5: T-FARE, ogni messaggio del tratto ha il suo esito
-            k = min(n_tratto - 3, 8)
-            di_mezzo = [x for x in p['utente_tratto'] if x not in ultimi][-k:]
-            fuori = (f"; gli altri {n_tratto - 3 - 8}: `python3 -I tools/cerca-chat.py --chi mario --tratto`"
-                     if n_tratto - 3 > 8 else '')
-            altre.append((1, 12, f"CONTROLLO DA FARE: in questo tratto l'utente ha scritto {n_tratto} messaggi: qui gli ultimi 3 "
-                          f"interi e {k} in breve{fuori}. Ognuno ha il suo esito (fatto, risposta data, o voce in "
-                          f"docs/DA-FARE.md)? Quello scoperto → voce adesso.\n" +
-                          '\n'.join(f'- {q}: {" ".join(t.split()[:12])}…' for q, t in di_mezzo), 1500))
+            k = min(len(brevi), 8)
+            fuori = (f"; gli altri {len(brevi) - k}: `python3 -I tools/cerca-chat.py --chi mario --tratto`" if len(brevi) > k else '')
+            quanti = (f"i {len(interi) + 1} più nuovi interi qui sopra e {k} in breve{fuori} (tetto di {PAROLE_TETTO} caratteri, "
+                      f"circa 1.500 token stimati)") if brevi else 'tutti interi qui sopra'
+            altre.append((1, 12, f"CONTROLLO DA FARE: in questo tratto l'utente ha scritto {n_tratto} messaggi: {quanti}. "
+                          f"Ognuno ha il suo esito (fatto, risposta data, o voce in docs/DA-FARE.md)? Quello scoperto → voce adesso." +
+                          ''.join(f'\n- {q}: {" ".join(t.split()[:12])}…' for q, t in brevi[len(brevi) - k:]), 1500))
     else:
         manca.append("parole dell'utente → `python3 -I tools/consegne.py miei`")
     if p.get('a') and not ripiego and not tardi('arrivato durante il riassunto', '`python3 -I tools/cerca-chat.py --chi mario --max 3`'):
@@ -872,8 +924,16 @@ def main():
                          ensure_ascii=False))
         manca = [x[len('MANCA: '):] for x in testo.split('\n') if x.startswith('MANCA: ')]
         tagliato = len(testo) >= TETTO - 1 and testo.endswith('…')
+        campi = {}
+        if modo == 'dopo':  # C6 13-6: voto a macchina del riassunto nella riga del diario (solo se il riassunto è già nel registro)
+            try:
+                cc, pz = cerca_chat(), ingresso.get('transcript_path') or ''
+                riass = riassunto_nuovo(pz, cc.leggi_stato(pz).get('a'), cc.testo_di) if cc and pz and os.path.exists(pz) else None
+                campi = {'voto': voto(riass)} if riass else {}
+            except Exception:
+                campi = {}
         nel_diario(cerca_chat(), ingresso, modo, inizio, pronto=RIPIEGO not in testo, intero=not manca and not tagliato,
-                   manca=manca, caratteri=len(testo))
+                   manca=manca, caratteri=len(testo), **campi)
     return 0
 
 

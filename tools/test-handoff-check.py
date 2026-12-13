@@ -253,7 +253,8 @@ prova("D1 caso 7: metodo tornato a consegne → chiavi tolte dal file locale (to
 scrivi_rj({"Principale": {"metodo": "riassunto", "fino_al": "2099-12-31"}})  # C575 D2: due preavvisi (200k, 270k)
 prova("D2: 199k → muto", lancia("p", 199_000, remota=R) is None)
 t = testo(lancia("p", 201_000, remota=R))
-prova("D2: 201k → 1° avviso (T-P1)", "1° avviso" in t and "da fermo" in t)
+prova("C6 13-4a (era D2): 201k → 1° avviso (T-P1) senza la promessa non provata del riassunto «da fermo»",
+      "1° avviso" in t and "PRIMA di chiudere ogni turno" in t and "fa partire" not in t and "da fermo" not in t)
 prova("D2: 230k dopo il 1° avviso → muto", lancia("p", 230_000, "tool", remota=R) is None)
 t = testo(lancia("p", 271_000, "tool", remota=R))
 prova("D2: 271k → 2° avviso (T-P2)", "2° avviso" in t and "commit e push" in t)
