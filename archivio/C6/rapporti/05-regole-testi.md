@@ -12,7 +12,7 @@ Stesura finale · 13/12. Solo studio: nessun file del repo toccato, tranne quest
 |---|---|---|
 | `REGOLE.md` | 15.013 caratteri = 7.149 token, tetto 7.160 (margine 11) | `pesi.py`, `kit-check.py:27` |
 | `CLAUDE.md` | 1.981 car = 943 token, tetto 1.000 | idem |
-| `PREFERENZE-CHAT.txt` (v43, nel prompt di sistema 8 volte su 8) | 2.506 car = 1.193 token, tetto 2.520 car | `reg_istruzioni.py`, `nuova-regola/SKILL.md:35` |
+| `PREFERENZE-CHAT.txt` (v43, presente in 8 istantanee del prompt di sistema) | 2.506 car = 1.193 token, tetto 2.520 car | `reg_istruzioni.py`, `nuova-regola/SKILL.md:35` |
 | `docs/ERRORI.md` (letto all'avvio) | 6.787 car = 3.232 token; 35 voci, 21 ereditate da RVC | `grep -c` |
 | 12 skill del kit: corpi | 124.887 car = 59.470 token; `domande` da sola 27.670 car = 13.176 token (1,8 volte `REGOLE.md`) | `pesi.py` |
 | Elenco skill: 11 solo col nome (3-5 token l'una), `unione-pr` con la descrizione intera (194 car) | 1 su 12 fuori da `skillOverrides` | `pesi.py`, `settings.json:481` |
@@ -29,7 +29,7 @@ Stesura finale · 13/12. Solo studio: nessun file del repo toccato, tranne quest
 ### 05-1 · difetto · La sezione 🔒 delle consegne dice il contrario di hook e impostazioni
 - **PROVA.** `REGOLE.md:62-63`: «handoff con chiusura della sessione e consegne… (350k token per tutte le catene… o dopo una compressione automatica), SUBITO». `.claude/riassunto.json` (Kit 76, Mario 11/12): «la chat si riassume da sola a ~300k e continua, senza consegne». `handoff-check.py:206`: «RIASSUNTO FATTO: NIENTE consegne», detto 4 volte nel registro (`reg_hook.py`); `:324`: «SOGLIA 350k… NIENTE consegne». Stessa soglia vecchia in `consegne/SKILL.md:8`.
 - **Causa.** Il Kit 76 ha cambiato metodo nel file di impostazioni e nell'hook, non nel testo sempre caricato. Ipotesi (non misurata): a ogni riassunto il modello spende ragionamento a decidere chi ha ragione.
-- **Rimedio (solo forma, serve il sì di Mario).** `:63` → «**Quando**: lo dice l'hook `handoff-check.py` (metodo e soglie in `.claude/riassunto.json`; oggi: riassunto a ~300k e si continua, consegne solo se il riassunto non parte o la memoria cala). All'avviso di consegne: finisco il pezzetto in corso, poi SUBITO le consegne, prima di ogni lavoro nuovo; …». Circa +60 caratteri: qui si paga per la chiarezza.
+- **Rimedio (allinea il testo a quanto Mario ha deciso l'11/12; sezione 🔒: serve il sì di Mario).** `:63` → «**Quando**: lo dice l'hook `handoff-check.py` (metodo e soglie in `.claude/riassunto.json`; oggi: riassunto a ~300k e si continua, consegne solo se il riassunto non parte o la memoria cala). All'avviso di consegne: finisco il pezzetto in corso, poi SUBITO le consegne, prima di ogni lavoro nuovo; …». Circa +60 caratteri: qui si paga per la chiarezza.
 - **Valore 5 · costo 1 · rischio 2.**
 
 ### 05-2 · ipotesi smontata · Spostare regole nelle skill non fa risparmiare: costa di più
@@ -39,7 +39,7 @@ Stesura finale · 13/12. Solo studio: nessun file del repo toccato, tranne quest
 - **Valore 4 · costo 1 · rischio 1.**
 
 ### 05-3 · difetto · Il tetto di `REGOLE.md` segue il testo invece di frenarlo
-- **PROVA.** `kit-check.py:27`: 13 valori in un mese, da 6.100 (12/11) a 7.160 (+17%); oggi 7.149 su 7.160. `nuova-regola/SKILL.md:35` dice ancora «~6.740 token» (5 rialzi indietro). Preferenze: 2.506 caratteri su 2.520.
+- **PROVA.** `kit-check.py:27`: 12 valori in un mese (11 rialzi), da 6.100 (12/11) a 7.160 (+17%); oggi 7.149 su 7.160. `nuova-regola/SKILL.md:35` dice ancora «~6.740 token» (4 rialzi indietro). Preferenze: 2.506 caratteri su 2.520.
 - **Causa.** `nuova-regola:35` permette di alzare il tetto quando una regola non ci sta: ogni regola nuova lo alza.
 - **Rimedio.** In `nuova-regola:35` togliere il numero («il tetto è `TETTI` in `kit-check.py`») e aggiungere: «prima di alzarlo tolgo un doppione di pari peso (elenco: `python3 -I doppioni.py`)». I cambi A-F qui sotto danno 127 token di scorta.
 - **Valore 3 · costo 1 · rischio 1.**
