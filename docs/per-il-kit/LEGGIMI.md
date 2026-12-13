@@ -75,3 +75,6 @@ Mario 13/12: «nessuna consegna la compattazione inoy secondo me è meglio». In
 
 ## 13. Scorta: il file dei consumi non è «lavoro da unire» (13/12, C6 11-1)
 In `.claude/hooks/scorta.py`: costante `CONSUMO = "archivio/consumo/"` esclusa in `lavoro_della_scorta` (file e conflitti). Toglie l'avviso «SCORTE con lavoro non presente» che usciva a ogni riavvio (16 su 16) e sblocca la pulizia notturna. Prove: `test-scorta` 127 (caso nuovo «C6 11-1»), `test-pulisci-scorte` 25 (attesa aggiornata: 2 scorte già nel ramo), hook vivi 223. Scorta vera `…3w2Hs`: da «nuovo» a «niente». Limite: se una notte `--consumo` fallisce, `--unite` può togliere scorte col solo consumo non raccolto (si perdono solo totali dei token, mai messaggi di Mario).
+
+## 14. Avviso «promessa»: stime e ipotesi non sono promesse (13/12, C6 08-3 / 07-3)
+In `.claude/hooks/promesse.py`: `STIMA` (stima, stime, stimato, ipotesi) nella frase trovata = non è una promessa. La promessa vera nella stessa riga resta (prova). Prove: `test-promesse` 69 (4 casi nuovi «C6 08-3»), hook vivi 223.

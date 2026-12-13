@@ -199,4 +199,13 @@ for facili, atteso in (({}, True), ({"C700": "frase"}, False), (None, False)):
     finally:
         shutil.rmtree(p)
 
+# C6 08-3 / 07-3: una frase segnata come stima o ipotesi è una previsione, non una promessa; la promessa vera nella stessa riga resta
+for frase in ("Restano circa 20 punti fino alle 13:20, ne useremo una parte (stima).",
+              "Stima: 5 punti l'uno, 60 in tutto; ci staranno.",
+              "Ipotesi: la riga comparirà quando il turno si chiude."):
+    rc, err = stop(frase)
+    controlla(rc == 0, f"C6 08-3: stima o ipotesi non è una promessa ({frase[:40]})", err[-200:])
+rc, err = stop("Il conto è una stima. Domani ti mando le foto del pannello.")
+controlla(rc == 2, "C6 08-3: la promessa vera accanto a una stima resta una promessa", err[-200:])
+
 print(f"test-promesse: {ok_n} controlli ok")

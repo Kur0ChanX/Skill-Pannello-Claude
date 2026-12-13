@@ -48,6 +48,8 @@ PROMESSE = [
                r"(?<!mi )\b(?:arriva|arrivano|diventa|diventano|compare|compaiono)\b", re.I),
 ]
 CODICE = re.compile(r'```.*?```', re.S)
+# C6 08-3 / 07-3 (13/12: 3-5 blocchi su 7 erano previsioni): la frase che si dichiara stima o ipotesi non promette
+STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)
 CITAZIONE = re.compile(r'«[^»\n]*»')
 INIZIO_SALTO = re.compile(r'^[\s>*#_]*(?:❓|👉)')
 FINE_SALTO = re.compile(r'^\s*─{3,}')
@@ -188,7 +190,7 @@ def frasi_promesse(testo):
                 inizio = inizio + 2 if inizio >= 0 else 0
                 fine = riga.find('. ', m.end())
                 f = riga[inizio:fine if fine > 0 else len(riga)].strip(' *_>-·|')
-                if not CONDIZIONE.match(f) and not (IN_CHAT.search(f) and not DELL_APP.search(f)):
+                if not CONDIZIONE.match(f) and not STIMA.search(f) and not (IN_CHAT.search(f) and not DELL_APP.search(f)):
                     frase = f[:140]
                     break
             if frase:
