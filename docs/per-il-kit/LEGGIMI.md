@@ -69,3 +69,6 @@ Cinque gruppi di correzioni, ognuno con prova rossa prima e verde dopo, applicat
 
 ## 11. Guardia che non si spegne in silenzio (13/12, C6 02-1 / 22-1 / 09-1)
 In `.claude/settings.json`, aggancio PreToolUse della guardia: al posto di `|| true` ora `|| echo` di un `permissionDecision: deny` («Guardia rotta…»), come già fa `workflow-mario.py`. Prova: guardia finta con errore di scrittura → deny; sana → uscita vuota. `test-guardia` 265/265, `test-hook-vivi` 223. Da aggiungere nel kit: la stessa riga e una prova «guardia rotta → deny» in `test-hook-vivi.py`.
+
+## 12. Regola bloccata delle consegne allineata alla Compattazione (13/12, C6 05-1, sì di Mario)
+Mario 13/12: «nessuna consegna la compattazione inoy secondo me è meglio». In `REGOLE.md` (sezione 🔒) la riga «Quando» ora dice: niente consegne di routine, la Compattazione riassume e si continua; consegne solo quando l'hook le chiede (riassunto che non parte). Stessa cosa in testa a `.claude/skills/consegne/SKILL.md`. Da portare nel kit per tutti i progetti. Prove: kit-check 64, soglia 91/91, hook vivi 223.
