@@ -368,6 +368,20 @@ out = lancia("inizio", MIx, sessione="mi4")[1]
 controlla("🧠 Opus · Extra" in out, "E332: senza impegno nell'hook, quello vero del registro (non il file comune)", out)
 out = lancia("inizio", [utente("ciao")], sessione="mi2", effort={"level": "medium"})[1]
 controlla("C458" not in out, "C458: motore ancora ignoto (primo messaggio), muto", out)
+# C6 01-4: con la mod Sforzo in prova (.claude/progetto.json › "mod_in_prova") la riga «🧠» non si chiede: la mod dice «non
+# scriverle mai» (sforzo/hooks/register.tsx), due ordini opposti nello stesso turno. La regola dei due tempi resta.
+PJ = os.path.join(TMP, ".claude", "progetto.json")
+with open(PJ, "w", encoding="utf-8") as f:
+    json.dump({"mod_in_prova": ["sforzo"]}, f)
+out = lancia("inizio", MI, sessione="mi5", effort={"level": "medium"})[1]
+controlla("MOTORE E IMPEGNO" not in out and "🧠" not in out, "01-4: mod Sforzo in prova → niente «MOTORE E IMPEGNO»", out)
+out = lancia("inizio", MI2, sessione="mi5", effort={"level": "medium"})[1]
+controlla("FABLE PENSA, OPUS ESEGUE" in out and "MOTORE E IMPEGNO" not in out, "01-4: con Sforzo, al passaggio a Fable resta la riga dei due tempi", out)
+with open(PJ, "w", encoding="utf-8") as f:
+    json.dump({"mod_in_prova": ["altra"]}, f)
+out = lancia("inizio", MI, sessione="mi6", effort={"level": "medium"})[1]
+controlla("MOTORE E IMPEGNO (C458)" in out, "01-4: un'altra mod in prova → la riga C458 resta", out)
+os.remove(PJ)
 
 # Regola «Fable pensa, Opus esegue» (kit 36.0): riga dei due tempi al cambio di motore, muta negli altri casi.
 MF = [utente("ciao"), claude("a", 60_000, motore=F), utente("fai x")]
