@@ -2,21 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-12 08:55 · 01Rwcxc3w2Hs
-grazie
-
-## 2026-12-12 09:01 · 01Rwcxc3w2Hs
-grazie
-
-## 2026-12-12 09:05 · 01Rwcxc3w2Hs
-1 dentro la risposta
-
-## 2026-12-12 09:10 · 01Rwcxc3w2Hs
-grazie
-
-## 2026-12-12 09:12 · 01Rwcxc3w2Hs
-grazie
-
 ## 2026-12-12 09:14 · 01Rwcxc3w2Hs
 grazie
 
@@ -128,3 +113,18 @@ ma se il kit e ynoy compattazione diventa una skill ho vantaggi?
 
 ## 2026-12-13 01:31 · 01Rwcxc48Y5h
 prendi  solo se migliorano senza consumare troppi token
+
+## 2026-12-13 01:33 · 01Rwcxc48Y5h
+leggi la sonda e correggi le righe doppie
+
+## 2026-12-13 01:36 · 01Rwcxc48Y5h
+leggi la sonda e togli le righe doppie
+
+## 2026-12-13 01:39 · 01Rwcxc48Y5h
+cambia metodo
+
+## 2026-12-13 01:42 · 01Rwcxc48Y5h
+vai avanti da solo comportati cone un ingeniere informatico geniale e risolvi i problemi poi prendi solo quello che ci serve da memnoc il mio amico con la skill e perfeziona la skill che sceglue il pensiero salva token sensa perdere luccidità migliorala pensando fuori dagli schemi comuni e rivoluzionala con genialità
+
+## 2026-12-13 01:45 · 01Rwcxc48Y5h
+vai avanti da solo con Sforzo per passo concentrato al massimoooo

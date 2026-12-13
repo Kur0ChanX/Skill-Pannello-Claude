@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (13/12/2026 01:31 ora italiana)
+# Ultimo messaggio di Mario (13/12/2026 01:45 ora italiana)
 
-prendi  solo se migliorano senza consumare troppi token
+vai avanti da solo con Sforzo per passo concentrato al massimoooo
