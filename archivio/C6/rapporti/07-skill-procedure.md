@@ -2,7 +2,7 @@
 
 Stesura 13/12. Solo studio: nessun file del repo toccato, tranne questo.
 
-**Come rifare le misure.** `S=/tmp/claude-0/s/232122482971/scratchpad/c6/07-skill-procedure; R=/root/.claude/projects/-home-user-Skill-Pannello-Claude/65300bd8-ec0a-5656-80c6-f50dc6138a2e.jsonl`. Poi `python3 -I $S/m1.py $R $S/stop.json` (va lanciato per primo: scrive `stop.json`), e `m2.py … m7.py` con gli stessi due argomenti (`m6.py` dalla radice del repo, senza argomenti). Registro letto fino alla riga 6577 (12/12 08:36 → 13/12 12:23 UTC, circa 28 ore).
+**Come rifare le misure.** `S=/tmp/claude-0/s/232122482971/scratchpad/c6/07-skill-procedure; R=/root/.claude/projects/-home-user-Skill-Pannello-Claude/65300bd8-ec0a-5656-80c6-f50dc6138a2e.jsonl`. Poi `python3 -I $S/m1.py $R $S/stop.json` (va lanciato per primo: scrive `stop.json`), e `m2.py … m8.py` con gli stessi due argomenti (`m6.py` e `m8.py` dalla radice del repo; `m6.py` senza argomenti). Registro letto fino alla riga 6577 (12/12 08:36 → 13/12 12:23 UTC, circa 28 ore).
 
 **In una riga.** Le skill quasi non entrano: 2 caricate su 12 in 111 turni. Le procedure arrivano a Claude dai blocchi di fine turno, che costano il 12% della cache riletta. Il difetto più grosso è nell'elenco: 11 skill su 12 arrivano col solo nome.
 
@@ -17,21 +17,21 @@ Stesura 13/12. Solo studio: nessun file del repo toccato, tranne questo.
 | Peso quando entra | `consegne` 17.384 caratteri (4.967 token); `domande` 27.757 (7.931 token) | `m3.py` |
 | Peso delle 12 skill intere | 128.616 caratteri, circa 36.750 token (da 717 a 7.981 l'una) | `m6.py` |
 | Skill rimesse intere dopo i riassunti (`invoked_skills`) | 3 volte: 18.080 + 46.075 + 46.075 = 110.230 caratteri (circa 31.500 token) | `m7.py` |
-| Elenco delle skill nel contesto (`skill_listing`) | 7 volte, 18.348 caratteri, 43 skill; 11 del kit col solo nome (4–20 caratteri), `unione-pr` con la descrizione (207) | `m7.py` e ultimo script di questa tabella |
+| Elenco delle skill nel contesto (`skill_listing`) | 7 volte, 18.348 caratteri, 43 skill; 11 del kit col solo nome (4–20 caratteri), `unione-pr` con la descrizione (207) | `m7.py`, `m8.py` |
 | Eventi che volevano una skill | 131 `git push` → `pr` 0 volte; 22 Agent + 17 Workflow → `chat-parallela` 3 pezzi; 2 WebSearch + 2 Parallel → `ricerca-aggiornata` 0 | `m2.py` |
 | Blocchi di fine turno (Stop) | 39 testi, 17.254 caratteri, in 28 fine-turno | `m1.py`, `m3.py` |
-| Costo del rifare dopo i blocchi | 68 chiamate (11,0%), 14.160.082 token di cache riletta (12,2%), 32.498 token scritti (3,9%) | `m3.py` |
+| Costo del rifare dopo i blocchi | 68 chiamate circa (11,0%), 14.160.082 token di cache riletta (12,2%), 32.498 token scritti (3,9%) | `m3.py` |
 | Blocchi per classe | titolo colore 10 · titolo ❓N 7 · promessa 7 · git non salvato 8 · notifiche 4 · domanda poco chiara 2 · link 1 | `m2.py`, `m4.py` |
 | Solo titolo (colore + ❓N) | 17 blocchi (44%), 38 chiamate (56%), 7.358.807 token di cache (52%) | `m3.py` + `m4.py` |
 | Solo promesse | 7 blocchi, 23 chiamate (34%), 4.998.156 token di cache (35%) | `m3.py` + `m4.py` |
 | Domande col formato giusto («📌 Di cosa parliamo») | 13 su 14; 12 scritte PRIMA di caricare `domande` | `m7.py` |
-| Intestazioni non valide per YAML | 5 su 12: `consegne`, `domande`, `fable-opus`, `nuova-regola`, `pr` («: » dentro la descrizione, senza apici) | script YAML in `m8` (vedi 07-1) |
+| Intestazioni non valide per YAML | 5 su 12: `consegne`, `domande`, `fable-opus`, `nuova-regola`, `pr` («: » dentro la descrizione, senza apici) | `m8.py` |
 
 ## 2. Trovate
 
 **07-1 · difetto · l'elenco delle skill arriva senza il «quando usarla».**
 PROVA: `m7.py`: nelle 7 copie dell'elenco le voci del kit sono `- consegne`, `- domande`, `- pr`… (4–20 caratteri); solo `unione-pr` ha la descrizione. Le descrizioni nei file ci sono (194–450 caratteri).
-Causa: **ipotesi**, non provata. Due candidate: (a) tetto di caratteri dell'elenco (43 skill, le skill di sistema ne prendono circa 17.900; resta intera solo la descrizione più corta, 194); (b) YAML rotto: da solo non basta, perché 6 skill con YAML valido restano senza descrizione (`python3 -I` con `yaml.safe_load` su ogni intestazione: 5 errori «mapping values are not allowed here»).
+Causa: **ipotesi**, non provata. Due candidate: (a) tetto di caratteri dell'elenco (43 skill, le skill di sistema ne prendono circa 17.900; resta intera solo la descrizione più corta, 194); (b) YAML rotto: da solo non basta, perché 6 skill con YAML valido restano senza descrizione (`m8.py`, `yaml.safe_load` su ogni intestazione: 5 errori «mapping values are not allowed here»).
 Effetto misurato: 7 skill mai toccate; `pr` 0 volte su 131 push.
 Rimedio: esperimento da 10 minuti. Descrizioni a non più di 190 caratteri, tra apici doppi, con «Usala quando…» in testa; aprire una sessione e rileggere `skill_listing`. Se non basta: `SLASH_COMMAND_TOOL_CHAR_BUDGET` (da controllare sul manuale, non a memoria).
 Prova da scrivere: `tools/test-skill-intestazioni.py`: dato ogni `SKILL.md` → atteso YAML valido e descrizione ≤ 190 caratteri.
@@ -45,7 +45,7 @@ Prova da scrivere: dato Da fare con 1 riga della catena, ore 00:30 italiane, `ap
 Valore 5 · costo 2 · rischio 2.
 
 **07-3 · difetto · «promessa»: 3 blocchi su 7 erano previsioni, non promesse.**
-PROVA: frasi dei 7 blocchi (script in coda a `m8`): «i dati arrivano dopo il tuo prossimo messaggio» (3030), «Fino al riavvio vedrai ancora 3 righe uguali» (3234), «La settimana arriverà a circa l'87% (stima)» (4770). Vere promesse di lavoro: 4899, 5092, 5914; dubbia 1837. Costo dei 3 falsi: 5 chiamate, 1.179.321 token di cache. E dopo il blocco Claude ha scritto a mano uno script Python per infilare «👁 Lo vedi» nella riga di C6 (righe 5093 e 5913): la riga 5 di `docs/DA-FARE.md` ne porta già 3.
+PROVA: frasi dei 7 blocchi (`m8.py`): «i dati arrivano dopo il tuo prossimo messaggio» (3030), «Fino al riavvio vedrai ancora 3 righe uguali» (3234), «La settimana arriverà a circa l'87% (stima)» (4770). Vere promesse di lavoro: 4899, 5092, 5914; dubbia 1837. Costo dei 3 falsi: 5 chiamate, 1.179.321 token di cache. E dopo il blocco Claude ha scritto a mano uno script Python per infilare «👁 Lo vedi» nella riga di C6 (righe 5093 e 5913): la riga 5 di `docs/DA-FARE.md` ne porta già 3.
 Causa: `frasi_promesse` di `promesse.py` (riga 157) guarda il tempo futuro, non chi fa l'azione. **Ipotesi** sul punto esatto: non ho letto la funzione riga per riga.
 Rimedio: saltare le frasi con «(stima)» e quelle col soggetto non «io» («vedrai», «arriverà», «arrivano»). In più `tools/promessa.py <C> "<dove>" "<prova>"` che aggiunge il «👁 Lo vedi», e il comando pronto nel testo del blocco.
 Prova da scrivere (`test-promesse.py`): le 3 frasi sopra → nessun blocco; «Appena finisce la provo e la metto nella mod» → blocco.
