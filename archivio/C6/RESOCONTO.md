@@ -24,6 +24,8 @@ Rapporti: `archivio/C6/rapporti/` (uno per tema). Controllo indipendente dei 4 r
 | 10 | La regola bloccata sulle consegne dice il contrario di come lavoriamo con la Compattazione | testi a confronto | 05-1 | Mario (regola 🔒) |
 | 11 | Gli ordini di modo di Mario («da solo», «al massimo», «attento ai token») non restano scritti da nessuna parte | conteggi veri, causa non provata | 17-1 | proposta a Mario |
 | 12 | Guardia dell'ambiente mancante: allarme a 17 avvii su 17, nessuna voce aperta | misurato | 11-4 | chat degli ambienti |
+| 13 | Aggiornamento del kit: un pacchetto arrivato a metà si installa lo stesso e segna la versione nuova; un hook che manca blocca la chiusura dei turni senza uscita (16 comandi su 57) | misurato su copie | 16-2, 16-1 | io, file del kit |
+| 14 | Le prove sono vere prove? 60 guasti messi apposta in 3 hook: 50 scoperti (83%). Due buchi gravi nell'avviso di handoff (il conto del contesto e un'eccezione troppo larga passano con le prove verdi); il ponte è il più debole (63%) | misurato | 15-1, 15-2, 15-3 | io: prima le 3 prove che mancano |
 
 ## Da NON fare (misurato)
 - Altro lavoro sul livello di Sforzo per messaggio: vale meno dell'1% del costo (12-1, stima). Il costo vero è «passi × quanto è piena la chat».
