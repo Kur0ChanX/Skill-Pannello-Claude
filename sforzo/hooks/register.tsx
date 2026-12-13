@@ -435,14 +435,18 @@ export const quandoFermo = (pc: { ttl?: '5m' | '1h'; expiresAt?: number } | unde
 }
 export const FERMO = 'fermo'
 export const FERMO_SPENTO = 'fermo-spento'
-export type EsitoFermo = 'riassumi' | 'battito' | 'piccola' | 'nuovo' | 'breve' | 'scaduta' | 'spento' | 'lunga' | 'fredda'
+export type EsitoFermo = 'riassumi' | 'battito' | 'motore' | 'piccola' | 'nuovo' | 'breve' | 'scaduta' | 'spento' | 'lunga' | 'fredda'
 export type PassoPausa = { fai: 'aspetta'; tra: number } | { fai: 'battito' } | { fai: 'riassumi' } | { fai: 'niente'; esito: EsitoFermo }
 /** Cosa fare quando il timer della pausa suona. `scade` = la scadenza più tarda fra il dato del motore e l'ultimo battito. */
 export const decidiPausa = (c: {
   contesto: number; ora: number; nuovo: boolean; spento: boolean; battitoNo: boolean; ttl?: '5m' | '1h'; scade: number; battiti: number
+  motore?: boolean
 }): PassoPausa => {
   if (c.spento) return { fai: 'niente', esito: 'spento' }
   if (c.nuovo) return { fai: 'niente', esito: 'nuovo' }
+  // 13/12 22:31: il motore ha già un riassunto pronto (precompute) e lo mette al ritorno, solo se la memoria è scaduta
+  // davvero: meglio del nostro «/compact» (che riassume anche se Mario torna prima). Il battito qui sarebbe sprecato.
+  if (c.motore) return { fai: 'niente', esito: 'motore' }
   if (c.ttl === '5m') return { fai: 'niente', esito: 'breve' } // memoria di 5 minuti: niente da salvare
   if (c.contesto < BATTITO_DA) return { fai: 'niente', esito: 'piccola' }
   if (c.scade - c.ora > FERMO_MARGINE + 60_000) return { fai: 'aspetta', tra: c.scade - c.ora - FERMO_MARGINE }
@@ -456,6 +460,7 @@ export const decidiPausa = (c: {
 
 type FermoStato = {
   timer?: { cancel: () => void }; nuovo: boolean; letta: number; ttl?: '5m' | '1h'; mio: string; battiti: number; battitoNo: boolean
+  motore?: boolean // il motore tiene un riassunto pronto (precompute) fino al prossimo riassunto vero
 }
 type Memoria = { isWarm?: boolean; ttl?: '5m' | '1h'; expiresAt?: number }
 const memoriaOra = async ($: EngineInterface): Promise<Memoria | undefined> => {
@@ -476,7 +481,7 @@ const riassumiDaFermo = async ($: EngineInterface, f: FermoStato): Promise<void>
     const c = await read($, contesto)
     const freddi = Number((await $.store.get(BATTITO_FREDDO)) ?? 0) || 0
     const passo = decidiPausa({
-      contesto: c, ora, nuovo: f.nuovo, ttl, scade, battiti: f.battiti,
+      contesto: c, ora, nuovo: f.nuovo, ttl, scade, battiti: f.battiti, motore: f.motore === true,
       spento: (await $.store.get(FERMO_SPENTO)) === true,
       battitoNo: f.battitoNo || freddi >= 2 || (await $.store.get(BATTITO_SPENTO)) === true,
     })
@@ -1022,6 +1027,17 @@ export const register: Register = on => {
     }
     if (!(await copiaAttiva($, mio))) return next(e)
     try {
+      // Riassunto pronto del motore e memoria scaduta: lo mette adesso, prima di questo messaggio (13/12 22:50):
+      // il messaggio è il primo dopo un riassunto, a livello pieno come con quelli della Compattazione.
+      if (fermo.motore && (await $.clock.now()) - fermo.letta >= (fermo.ttl === '5m' ? 5 : 60) * 60_000) {
+        fermo.motore = false
+        await update($, dopoRiassunto, () => true)
+        await update($, contesto, () => 0)
+      }
+    } catch {
+      // mai un guasto per un messaggio
+    }
+    try {
       if (e.command || e.isMeta) {
         // un comando (/sforzo, /compact…) o un testo che Mario non vede: niente da scegliere
       } else if (AUTOMATICI.has(e.origin.kind)) {
@@ -1360,7 +1376,12 @@ export const register: Register = on => {
   // Riassunto della chat (Compattazione Ynoy, /compact o automatico): il resto del turno e il messaggio dopo a livello pieno.
   on('session.compact', async ($, e, next) => {
     const r = await next(e)
-    if (e.agentId === undefined && !('skip' in r && r.skip) && (await copiaAttiva($, mio))) {
+    if (e.agentId === undefined && e.trigger === 'precompute') {
+      // Riassunto PREPARATO dal motore (13/12 22:31, «installs nothing»): la chat è ancora intera. Prima la mod la
+      // credeva vuota (contesto 0) e il timer della pausa diceva «piccola». Lo mette il motore al ritorno (prompt.submit).
+      if (!('skip' in r && r.skip)) fermo.motore = true
+    } else if (e.agentId === undefined && !('skip' in r && r.skip) && (await copiaAttiva($, mio))) {
+      fermo.motore = false
       rialza('riassunto della chat')
       await update($, dopoRiassunto, () => true)
       await update($, contesto, () => 0)

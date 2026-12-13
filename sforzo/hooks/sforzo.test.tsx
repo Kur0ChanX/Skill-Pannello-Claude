@@ -704,7 +704,7 @@ describe('nella chat', () => {
 // «idleCompaction», solo sul proprio PC): la mod lo rifà con «/compact» prima che la memoria veloce (1 ora) scada.
 describe('C8 riassunto da fermo', () => {
   test('la scelta: battito sotto COMPATTA_DA, riassunto vicino alla soglia del motore, mai a vuoto', () => {
-    const base = { contesto: 150_000, ora: 56 * 60_000, nuovo: false, spento: false, battitoNo: false, ttl: '1h' as const, scade: 60 * 60_000, battiti: 0 }
+    const base = { contesto: 150_000, ora: 56 * 60_000, nuovo: false, spento: false, battitoNo: false, ttl: '1h' as const, scade: 60 * 60_000, battiti: 0, motore: false }
     expect(decidiPausa(base)).toEqual({ fai: 'battito' })
     expect(decidiPausa({ ...base, contesto: COMPATTA_DA })).toEqual({ fai: 'riassumi' })
     expect(decidiPausa({ ...base, battiti: MAX_BATTITI })).toEqual({ fai: 'niente', esito: 'lunga' })
@@ -717,6 +717,9 @@ describe('C8 riassunto da fermo', () => {
     expect(decidiPausa({ ...base, nuovo: true })).toEqual({ fai: 'niente', esito: 'nuovo' })
     expect(decidiPausa({ ...base, spento: true })).toEqual({ fai: 'niente', esito: 'spento' })
     expect(decidiPausa({ ...base, ttl: '5m' })).toEqual({ fai: 'niente', esito: 'breve' })
+    // 13/12 22:31: il motore ha già un riassunto pronto (precompute): lo mette lui solo se la memoria scade davvero
+    expect(decidiPausa({ ...base, motore: true })).toEqual({ fai: 'niente', esito: 'motore' })
+    expect(decidiPausa({ ...base, motore: true, contesto: COMPATTA_DA })).toEqual({ fai: 'niente', esito: 'motore' })
   })
   test('quando: poco prima della scadenza vera; 5 minuti mai; senza dato i minuti fissi', () => {
     expect(quandoFermo({ ttl: '1h', expiresAt: 1_000 + 3_600_000 }, 1_000)).toBe(3_600_000 - FERMO_MARGINE)
@@ -731,6 +734,7 @@ describe('C8 riassunto da fermo', () => {
     on('store.set', (_: unknown, e: any) => { archivio.set(e.key, JSON.parse(JSON.stringify(e.value))); return { value: undefined } })
     on('command.register', () => ({ value: { command: 'sforzo' } }))
     on('command.run', { command: 'compact' }, () => { fatti.push('compact'); return { text: 'ok' } })
+    on('session.compact', (_: unknown, e: any) => ({ messages: e.messages }))
     on('fs.read', () => ({ value: '{}' }))
     on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
     on('prompt.submit', (_: unknown, e: any) => ({ text: e.text }))
@@ -782,6 +786,17 @@ describe('C8 riassunto da fermo', () => {
     expect(fatti).toEqual(['compact']) // non ancora: la memoria è viva più a lungo
     await clock.advance(30 * 60_000)
     expect(fatti).toEqual(['compact', 'compact'])
+  })
+  test('riassunto preparato dal motore (precompute, 13/12 22:31): niente doppione, la chat non risulta vuota', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000_000 })
+    const { fatti, archivio } = prepara(on, 260_000)
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    await turno($, 'fai il lavoro lungo')
+    await clock.advance(54 * 60_000)
+    await $.session.compact({ trigger: 'precompute', messages: [{ role: 'user', text: 'tutto', toolUses: [] }] } as any)
+    await clock.advance(3 * 60_000)
+    expect(fatti).toEqual([]) // il motore lo mette al ritorno, e solo se la memoria è scaduta
+    expect((archivio.get(FERMO) as any)?.ultimo).toBe('motore') // prima era «piccola»: la mod credeva la chat già riassunta
   })
   test('un messaggio prima del tempo ferma il timer; chat piccola: mai', async ($, on) => {
     const clock = mock.clock(on, { now: 1_000_000 })
