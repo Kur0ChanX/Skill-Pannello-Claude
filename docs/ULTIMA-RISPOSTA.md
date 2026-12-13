@@ -1,12 +1,17 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 09:00 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
+Ho capito: vuoi sapere se le spunte sono giuste prima di creare la regola.
 
-🧠 Fable · Max
+**Sì, è tutto giusto.** Dalle tre foto:
+- i due rami ci sono: «Default» (cioè «main») e quello di lavoro;
+- spuntate solo «Restrict deletions» e «Block force pushes»;
+- tutte le altre caselle vuote, comprese «Restrict creations» e «Restrict updates».
 
 ───
-✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+
+👉 DA FARE TU
+A cosa serve: accendere la regola. Finché non tocchi il pulsante non è salvata (da qui GitHub mi dice ancora zero regole).
+
+1. Tocca **Create**, il pulsante verde in fondo.
+
+Cosa devi vedere: la regola nell'elenco, con «Active». Se GitHub si lamenta …
