@@ -72,3 +72,6 @@ In `.claude/settings.json`, aggancio PreToolUse della guardia: al posto di `|| t
 
 ## 12. Regola bloccata delle consegne allineata alla Compattazione (13/12, C6 05-1, sì di Mario)
 Mario 13/12: «nessuna consegna la compattazione inoy secondo me è meglio». In `REGOLE.md` (sezione 🔒) la riga «Quando» ora dice: niente consegne di routine, la Compattazione riassume e si continua; consegne solo quando l'hook le chiede (riassunto che non parte). Stessa cosa in testa a `.claude/skills/consegne/SKILL.md`. Da portare nel kit per tutti i progetti. Prove: kit-check 64, soglia 91/91, hook vivi 223.
+
+## 13. Scorta: il file dei consumi non è «lavoro da unire» (13/12, C6 11-1)
+In `.claude/hooks/scorta.py`: costante `CONSUMO = "archivio/consumo/"` esclusa in `lavoro_della_scorta` (file e conflitti). Toglie l'avviso «SCORTE con lavoro non presente» che usciva a ogni riavvio (16 su 16) e sblocca la pulizia notturna. Prove: `test-scorta` 127 (caso nuovo «C6 11-1»), `test-pulisci-scorte` 25 (attesa aggiornata: 2 scorte già nel ramo), hook vivi 223. Scorta vera `…3w2Hs`: da «nuovo» a «niente». Limite: se una notte `--consumo` fallisce, `--unite` può togliere scorte col solo consumo non raccolto (si perdono solo totali dei token, mai messaggi di Mario).

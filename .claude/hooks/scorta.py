@@ -63,6 +63,7 @@ FILE_SCORTA = tuple(FILE_MSG.values()) + tuple(FILE_REGISTRO.values()) + tuple(F
 # voce (driver «archivio»: nome nuovo, un contenitore col codice vecchio lascia il conflitto invece di tagliare a 40).
 # Mai letto all'avvio: si cerca con git grep. Il registro (ultimi 40) resta per l'avvio e le consegne.
 ARCHIVIO = "archivio/messaggi-mario"
+CONSUMO = "archivio/consumo/"  # C6 11-1: i totali dei token che la scorta stessa mette nel commit: non sono lavoro da unire
 TESTA_ARCHIVIO = ("# Archivio dei messaggi di Mario · {mese} (tutte le chat, ora italiana)\n\n"
                   "Scritto da `.claude/hooks/scorta.py` (C469), senza tetto: non si legge all'avvio, si cerca con "
                   "`git grep`. Non si modifica a mano.\n")
@@ -245,10 +246,10 @@ def lavoro_della_scorta(scorta, head="HEAD", scadenza=None):
     # C469 fase 1: conflitti SOLO nei file della scorta o nell'archivio (contenitore senza i driver: due chat che
     # scrivono lo stesso mese) non fanno «vecchia»: decidono i messaggi (sennò un messaggio di Mario resterebbe fuori)
     conflitti = righe[1:righe.index("")] if "" in righe else righe[1:]
-    if rc == 1 and any(f not in FILE_SCORTA and not f.startswith(ARCHIVIO + "/") for f in conflitti):
+    if rc == 1 and any(f not in FILE_SCORTA and not f.startswith(ARCHIVIO + "/") and not f.startswith(CONSUMO) for f in conflitti):
         return "vecchia"
     file = [f for f in git("diff", "--name-only", head, albero).splitlines()
-            if f not in FILE_SCORTA and not f.startswith(ARCHIVIO + "/")]  # l'archivio lo guarda messaggi_nuovi
+            if f not in FILE_SCORTA and not f.startswith(ARCHIVIO + "/") and not f.startswith(CONSUMO)]  # l'archivio lo guarda messaggi_nuovi
     return "nuovo" if file or messaggi_nuovi(scorta, head) else "niente"
 # "[AVVIO]" = prompt di avvio scritto dalla sessione che chiude (#58): non è un messaggio di Mario
 # "<cross-session-message" = messaggio di un'altra sessione (es. Jona, #62): non è un messaggio di Mario

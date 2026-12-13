@@ -246,7 +246,9 @@ with tempfile.TemporaryDirectory() as tmp:
               "--consumo: solo la versione più avanti delle scorte chiuse, uguale byte per byte; niente dell'aperta: " + out[-160:])
     git(repo, "add", "-A"); git(repo, "commit", "-q", "-m", "consumo"); git(repo, "push", "-q", "origin", ramo)
     rc, out = pulisci(repo, "--unite")
-    controlla("già nel ramo (o col solo commit automatico): 1;" in out,
+    # C6 11-1: il file dei consumi non conta più come lavoro, quindi esce anche la scorta parallela chiusa con un consumo
+    # PIÙ INDIETRO del ramo (turni 1 contro 3): 2, non 1. Quella aperta resta sempre.
+    controlla("già nel ramo (o col solo commit automatico): 2;" in out,
               "dopo --consumo la scorta chiusa col solo consumo è «già nel ramo»: " + out[:220])
 
 print(f"Pulisci scorte: {ok_n} controlli riusciti")
