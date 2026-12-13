@@ -1,12 +1,17 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 09:15 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
+Ho capito: foto dell'utilizzo delle 09:14, per rifare il conto del lavoro.
 
-🧠 Fable · Max
-
-───
 ✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+- Foto archiviata e conto scritto nel file del lavoro (commit `503ec40`, uguale a quello in rete).
+- La mia stima era «circa 80%» di sessione, la foto dice 82%: il metro regge.
+
+💡 PARERE
+
+| Cosa | Adesso | Cosa significa |
+|---|---|---|
+| Sessione | 82%, si azzera alle 13:19 | Restano 18 punti: è il collo di bottiglia, come dicevi tu |
+| Settimana | 69% | Spazio ce n'è, ma la sessione non lo lascia usare tutto |
+| Contesto | 299,9k prima del riassunto | Ora è piccolo: ogni mio turno costa meno |
+
+Come uso i …
