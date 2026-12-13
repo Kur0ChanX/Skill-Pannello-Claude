@@ -77,6 +77,8 @@ const DIFFICILE = parole(
   ].join('|'),
 )
 
+// C6 14-1: una domanda breve con uno di questi verbi chiede un lavoro, non una risposta: non si abbassa (misurato su 53 messaggi veri).
+const CHIEDE_LAVORO = parole('miglior\\w*|corregg\\w*|sistem\\w*|aggiung\\w*|togli\\w*|cambi\\w*|rifa\\w*|prendi\\w*|metti\\w*|crea\\w*|fai|fare|fallo|si puo|possiamo|puoi|riesci')
 const conta = (re: RegExp, s: string): string[] => [...s.matchAll(re)].map(m => m[2] ?? '')
 const esc = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const senzaSegni = (t: string): string => t.replace(/[^a-z0-9àèéìòù ]+/g, ' ').replace(/\s+/g, ' ').trim()
@@ -144,7 +146,7 @@ const scegliBase = (testo: string, conFoto: boolean, mie: Mie): Scelta => {
   const tuaGiu = mie.giu.find(w => w && w === senzaSegni(s))
   if (tuaGiu) return { livello: 'low', verso: 'giu', motivo: `«${tuaGiu}» (parola tua)` }
   if (SCELTA_NUMERO.test(s)) return { livello: null, verso: null, motivo: 'risposta con un numero: livello della chat' }
-  if (s.length <= 60 && s.endsWith('?')) return { livello: 'medium', verso: 'giu', motivo: 'domanda breve' }
+  if (s.length <= 60 && s.endsWith('?') && conta(CHIEDE_LAVORO, s).length === 0) return { livello: 'medium', verso: 'giu', motivo: 'domanda breve' }
 
   return { livello: null, verso: null, motivo: 'nessun segnale: livello della chat' }
 }

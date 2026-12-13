@@ -28,6 +28,11 @@ describe('le regole', () => {
     expect(scegli('Ciao').livello).toBe('low')
     expect(scegli('rapido: che versione è?').livello).toBe('low')
     expect(scegli('quanto costa?').livello).toBe('medium')
+    // C6 14-1: una domanda breve che chiede un lavoro non si abbassa (2 sbagli su 53 messaggi veri)
+    expect(scegli('si può migliorare questa skill?').livello).toBe(null)
+    expect(scegli('se è meglio prendi tutto automode e miglioralo no?').livello).toBe(null)
+    expect(scegli('hai altro da finire?').livello).toBe('medium')
+    expect(scegli('ok cosa ci manca?').livello).toBe('medium')
   })
   test('lavori difficili: più ragionamento', () => {
     expect(scegli('c’è un bug nel login').livello).toBe('high')
