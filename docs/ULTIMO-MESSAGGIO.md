@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (13/12/2026 01:31 ora italiana)
+# Ultimo messaggio di Mario (13/12/2026 01:33 ora italiana)
 
-prendi  solo se migliorano senza consumare troppi token
+leggi la sonda e correggi le righe doppie
