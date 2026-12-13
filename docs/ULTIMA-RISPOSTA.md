@@ -1,12 +1,11 @@
-# Ultima risposta di Claude (13/12/2026 08:02 ora italiana)
+# Ultima risposta di Claude (13/12/2026 08:26 ora italiana)
 
-Ho capito: ultracode al massimo, più aiutanti, usare bene i token fino alle 14:00, poi mi fermo col resoconto.
+Ho capito: non lasciare niente a metà, far fruttare i token, finire tutto entro le 14 dosandomi da solo.
 
-🧠 Fable · Max
+🧠 Fable · Massimo
 
 ───
 ✅ FATTO
-- **26 aiutanti al lavoro**: 13 pensatori Fable, uno per tema, e 13 controllori Opus. Ogni controllore prova a smontare quello che trova il suo pensatore, così non mi fido di cause solo dedotte.
-- **I 13 temi**:
-  - *Kit*: messaggi degli hook (i controlli automatici del kit), velocità e robustezza, testi delle regole, procedure delle skill, storia degli errori, guardia dei comandi pericolosi, avvio e scorta.
-  - *Compattazione Ynoy*: lo studio di quella …
+- **Cosa è successo**: verso le 08:12 la «sessione corrente» è arrivata al 100% e ha fermato tutti i 22 aiutanti prima che scrivessero il rapporto. Il loro lavoro a metà è rimasto sul disco.
+- **Lavoro recuperato**: da ogni aiutante fermato ho estratto un diario di quello che aveva già misurato. Chi riparte comincia da lì, non da zero.
+- **Ripartiti i primi 6**, sui temi che servono subito: Sforzo (revisione e banco di prova sui tuoi messaggi veri), …
