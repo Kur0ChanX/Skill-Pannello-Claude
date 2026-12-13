@@ -833,7 +833,7 @@ describe('C8 conto vero', () => {
   })
   test('C8 3b: la causa ufficiale della memoria persa si salva, una volta per causa nuova', async ($, on) => {
     const archivio = new Map<string, unknown>()
-    let cause: string[] | undefined
+    let cause: any
     on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key), version: 0 }))
     on('store.set', (_: unknown, e: any) => { archivio.set(e.key, JSON.parse(JSON.stringify(e.value))); return { value: undefined } })
     on('session.usage', () => ({ value: { startedAt: 0, context: {} as any, rateLimits: [], cost: { usd: 1 }, promptCache: { isWarm: true, ttl: '1h', recacheTokens: 90_000, ...(cause ? { lastMissCauses: cause } : {}) } } }))
