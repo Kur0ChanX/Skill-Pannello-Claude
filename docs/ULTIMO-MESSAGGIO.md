@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (13/12/2026 08:20 ora italiana)
+# Ultimo messaggio di Mario (13/12/2026 09:35 ora italiana)
 
-fai in modo che finisci questo lavoro im questi token di questa settimana non quelli dopo le 14 di oggi regolati tu
+ho paura che ho buttato un mucchio di token e ora ho un lavoro a metà
