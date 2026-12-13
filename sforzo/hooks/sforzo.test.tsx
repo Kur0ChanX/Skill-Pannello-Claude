@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiFermo, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
+import { DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiPausa, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, BATTITO_DA, COMPATTA_DA, MAX_BATTITI, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -703,20 +703,20 @@ describe('nella chat', () => {
 // C8 (Mario 13/12 «la compattazione può migliorare???»): in cloud il riassunto da fermo del motore non gira (manuale
 // «idleCompaction», solo sul proprio PC): la mod lo rifà con «/compact» prima che la memoria veloce (1 ora) scada.
 describe('C8 riassunto da fermo', () => {
-  test('la scelta: solo chat piena, nessun messaggio nuovo, memoria ancora viva, non spento', () => {
-    const base = { contesto: 250_000, ultima: 0, ora: 50 * 60_000, nuovo: false }
-    expect(decidiFermo(base)).toBe('riassumi')
-    expect(decidiFermo({ ...base, ttl: '1h' })).toBe('riassumi')
-    expect(decidiFermo({ ...base, contesto: FERMO_DA - 1 })).toBe('piccola')
-    expect(decidiFermo({ ...base, nuovo: true })).toBe('nuovo')
-    expect(decidiFermo({ ...base, ttl: '5m' })).toBe('breve')
-    expect(decidiFermo({ ...base, ora: 59 * 60_000 })).toBe('scaduta')
-    expect(decidiFermo({ ...base, spento: true })).toBe('spento')
-  })
-  test('memoria vera (promptCache): fredda = scaduta anche presto; calda = riassumi anche tardi', () => {
-    const base = { contesto: 250_000, ultima: 0, ora: 50 * 60_000, nuovo: false }
-    expect(decidiFermo({ ...base, calda: false })).toBe('scaduta')
-    expect(decidiFermo({ ...base, ora: 80 * 60_000, calda: true })).toBe('riassumi')
+  test('la scelta: battito sotto COMPATTA_DA, riassunto vicino alla soglia del motore, mai a vuoto', () => {
+    const base = { contesto: 150_000, ora: 56 * 60_000, nuovo: false, spento: false, battitoNo: false, ttl: '1h' as const, scade: 60 * 60_000, battiti: 0 }
+    expect(decidiPausa(base)).toEqual({ fai: 'battito' })
+    expect(decidiPausa({ ...base, contesto: COMPATTA_DA })).toEqual({ fai: 'riassumi' })
+    expect(decidiPausa({ ...base, battiti: MAX_BATTITI })).toEqual({ fai: 'niente', esito: 'lunga' })
+    expect(decidiPausa({ ...base, battiti: MAX_BATTITI, contesto: FERMO_DA })).toEqual({ fai: 'riassumi' })
+    expect(decidiPausa({ ...base, battitoNo: true })).toEqual({ fai: 'niente', esito: 'fredda' })
+    expect(decidiPausa({ ...base, battitoNo: true, contesto: FERMO_DA })).toEqual({ fai: 'riassumi' })
+    expect(decidiPausa({ ...base, ora: 30 * 60_000 })).toEqual({ fai: 'aspetta', tra: 26 * 60_000 })
+    expect(decidiPausa({ ...base, ora: 61 * 60_000 })).toEqual({ fai: 'niente', esito: 'scaduta' })
+    expect(decidiPausa({ ...base, contesto: BATTITO_DA - 1 })).toEqual({ fai: 'niente', esito: 'piccola' })
+    expect(decidiPausa({ ...base, nuovo: true })).toEqual({ fai: 'niente', esito: 'nuovo' })
+    expect(decidiPausa({ ...base, spento: true })).toEqual({ fai: 'niente', esito: 'spento' })
+    expect(decidiPausa({ ...base, ttl: '5m' })).toEqual({ fai: 'niente', esito: 'breve' })
   })
   test('quando: poco prima della scadenza vera; 5 minuti mai; senza dato i minuti fissi', () => {
     expect(quandoFermo({ ttl: '1h', expiresAt: 1_000 + 3_600_000 }, 1_000)).toBe(3_600_000 - FERMO_MARGINE)
@@ -751,12 +751,12 @@ describe('C8 riassunto da fermo', () => {
     for await (const _ of $.turn.step({ turnId: `f${t}`, index: 0, model: 'opus', effort: 'xhigh', messageCount: 1 })) { /* niente */ }
     await $.turn.complete({ turnId: `f${t}`, reason: 'answer', answer: 'ok' } as any)
   }
-  test('chat piena e pausa lunga: «/compact» una volta, dopo FERMO_DOPO e non prima', async ($, on) => {
+  test('chat vicina alla soglia e pausa lunga: «/compact» una volta, poco prima dell\'ora e non prima', async ($, on) => {
     const clock = mock.clock(on, { now: 1_000_000 })
     const { fatti, archivio } = prepara(on, 250_000)
     await $.session.start({ cwd: '/tmp/x' } as any)
     await turno($, 'fai il lavoro lungo')
-    await clock.advance(FERMO_DOPO - 60_000)
+    await clock.advance(55 * 60_000)
     expect(fatti).toEqual([])
     await clock.advance(2 * 60_000)
     expect(fatti).toEqual(['compact'])
@@ -790,16 +790,58 @@ describe('C8 riassunto da fermo', () => {
     await turno($, 'fai il lavoro lungo')
     await clock.advance(30 * 60_000)
     await $.prompt.submit({ text: 'eccomi', wait: false, origin: { kind: 'bridge' } })
-    await clock.advance(FERMO_DOPO)
+    await clock.advance(60 * 60_000)
     expect(fatti).toEqual([])
   })
-  test('chat sotto la soglia: nessun riassunto', async ($, on) => {
+  test('chat piccola: niente', async ($, on) => {
     const clock = mock.clock(on, { now: 1_000_000 })
-    const { fatti } = prepara(on, 120_000)
+    const { fatti } = prepara(on, BATTITO_DA - 1)
     await $.session.start({ cwd: '/tmp/x' } as any)
     await turno($, 'fai il lavoro lungo')
-    await clock.advance(2 * FERMO_DOPO)
+    await clock.advance(3 * 3_600_000)
     expect(fatti).toEqual([])
+  })
+  const battiti = (on: any, letti: number) => {
+    const forks: string[] = []
+    on('model.fork', (_: unknown, e: any) => {
+      forks.push(e.prompt)
+      return { value: { isAnswered: true, text: 'ok', usage: { input_tokens: 20, output_tokens: 2, cache_read_input_tokens: letti, cache_creation_input_tokens: 0 } } }
+    })
+    return forks
+  }
+  test('battito: la memoria resta viva ogni ora, senza riassunto; un messaggio lo ferma', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000_000 })
+    const { fatti, archivio } = prepara(on, 150_000)
+    const forks = battiti(on, 149_000)
+    on('session.usage', () => ({ value: { startedAt: 0, context: {} as any, rateLimits: [], cost: { usd: 1 }, promptCache: { isWarm: true, ttl: '1h', expiresAt: 1_000_000 + 3_600_000 } } }))
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    await turno($, 'fai il lavoro lungo')
+    await clock.advance(55 * 60_000)
+    expect(forks.length).toBe(0)
+    await clock.advance(2 * 60_000)
+    expect(forks.length).toBe(1)
+    await clock.advance(56 * 60_000) // l'ora conta dal battito, non dal dato vecchio del motore
+    expect(forks.length).toBe(2)
+    expect(fatti).toEqual([])
+    expect((archivio.get(FERMO) as any)?.battiti).toBe(2)
+    await $.prompt.submit({ text: 'eccomi', wait: false, origin: { kind: 'bridge' } })
+    await clock.advance(3 * 3_600_000)
+    expect(forks.length).toBe(2)
+  })
+  test('battito che non legge la memoria: si ferma e lo segna (mai pagare a vuoto due volte)', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000_000 })
+    const { fatti, archivio } = prepara(on, 150_000)
+    const forks = battiti(on, 0)
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    await turno($, 'fai il lavoro lungo')
+    await clock.advance(5 * 3_600_000)
+    expect(forks.length).toBe(1)
+    expect(fatti).toEqual([])
+    expect(archivio.get('battito-freddo')).toBe(1)
+    archivio.set('battito-freddo', 2)
+    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'battito' } as any))).toContain('spento')
+    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'battito acceso' } as any))).toContain('acceso')
+    expect(archivio.get('battito-freddo')).toBe(0)
   })
   test('/sforzo fermo spento lo ferma, acceso lo riaccende', async ($, on) => {
     const clock = mock.clock(on, { now: 1_000_000 })
