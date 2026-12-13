@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (13/12/2026 16:05 ora italiana)
+# Ultimo messaggio di Mario (13/12/2026 20:33 ora italiana)
 
-hai finito tutto?
+va bene un punto e basta che non consuma token no?
