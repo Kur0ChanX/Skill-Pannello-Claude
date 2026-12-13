@@ -12,8 +12,7 @@ Stesura 13/12. Solo studio: nessun file del repo toccato, tranne questo. Non rip
 
 | Cosa | Numero |
 |---|---|
-| Token scritti · di cui pensiero | 539.603 · 283.204 (52%) |
-| Letti dalla memoria veloce · scritti in memoria | 81.695.830 · 2.230.410 |
+| Token scritti (di cui pensiero) · letti dalla memoria veloce · scritti in memoria | 539.603 (283.204, 52%) · 81.695.830 · 2.230.410 |
 | Costo in unità: lettura · scrittura memoria · uscita (pensiero) | 53% · 29% · 18% (9%) |
 | Un passo medio: lettura · uscita | 187.376 token = 18.738 unità · 1.238 token = 6.188 unità |
 | Pensiero: primo passo · in mezzo · risposta finale a Mario | 18% (media 912) · 79% (media 700) · 2,7% (media 136; 64% senza pensiero) |
@@ -47,13 +46,11 @@ A, B, C chiedono il cambio per passo, che oggi non arriva al motore (0 su 370, f
 - **Rimedio**: nel conto della mod la cifra guida diventi «unità per messaggio» (letti × 0,1 + scritti in memoria × 2 + uscita × 5), non i token scritti. 04-6 ha messo i passi: questo aggiunge il peso. I consumi sono già in `r.usage` (register.tsx riga 932).
 
 ### 12-2 · idea · Il pensiero si paga due volte (valore 3 · costo 1 · rischio 1)
-- **Prova**: coefficiente 1,065: ogni token pensato entra nel contesto del passo dopo e viene riletto fino al riassunto. Riletture: 14,5 milioni di token (18% di tutta la lettura) = 1.452.247 unità, contro 1.416.020 per scriverlo.
-- **Causa**: il pensiero resta nella conversazione; in più riempie un terzo della crescita, quindi avvicina il riassunto.
+- **Prova**: coefficiente 1,065: ogni token pensato entra nel contesto del passo dopo e viene riletto fino al riassunto. Riletture: 14,5 milioni di token (18% di tutta la lettura) = 1.452.247 unità, contro 1.416.020 per scriverlo. **Causa**: il pensiero resta nella conversazione; in più riempie un terzo della crescita, quindi avvicina il riassunto.
 - **Rimedio**: nella stima del risparmio contare il pensiero evitato ×2 (o usare le unità di 12-1, che lo contano da sole). Vale anche al contrario: un Max non necessario costa il doppio di quanto dice il conto di oggi.
 
 ### 12-3 · idea · Linea rossa per ogni prova: un passo in più annulla 13 passi alleggeriti (valore 4 · costo 1 · rischio 1)
-- **Prova**: un passo in più costa 24.926 unità; abbassare un passo ne salva 1.851 (f 0,43). Pareggio: 1 passo in più ogni 13,5 abbassati (circa 1 ogni 7 contando 12-2).
-- **Causa**: il passo costa per il contesto riletto, non per il pensiero.
+- **Prova**: un passo in più costa 24.926 unità; abbassare un passo ne salva 1.851 (f 0,43). Pareggio: 1 passo in più ogni 13,5 abbassati (circa 1 ogni 7 contando 12-2). **Causa**: il passo costa per il contesto riletto, non per il pensiero.
 - **Rimedio**: nel conto, accanto alla prova di confronto, la riga «passi per messaggio: alleggeriti X, pieni Y»; se X supera Y di oltre il 7% la mod scrive «non conviene» invece della cifra del risparmio.
 
 ### 12-4 · idea (verdetto) · Lo sforzo per passo non va riaperto, nemmeno se il motore lo accetterà (valore 4 · costo 1 · rischio 1)
@@ -76,8 +73,7 @@ A, B, C chiedono il cambio per passo, che oggi non arriva al motore (0 su 370, f
 - **Rimedio**: quota 2 (uno sì, uno no) finché ogni gruppo ha 30 messaggi, poi di nuovo 4; sotto 30 la mod scrive «ancora presto» e mostra i due numeri senza la percentuale. Lucidità a costo zero, già nei dati: passi per messaggio (12-3), messaggi abbassati finiti oltre 5 passi (oggi 1 su 10), correzione di Mario nel messaggio dopo (la mod la impara già).
 
 ### 12-8 · ipotesi · I prezzi dentro la mod: lettura 0,2 e uscita 20, rapporto 1 a 100 (valore 2 · costo 1 · rischio 1)
-- **Prova**: `PREZZI` a riga 203. Con i pesi d'elenco il rapporto lettura/uscita sarebbe 1 a 50. Non ho guardato i prezzi veri di Opus 5.5: può essere giusta la mod.
-- **Rimedio**: una ricerca con la skill `ricerca-aggiornata`, poi correggere la riga o scriverci accanto la fonte e la data. Tocca solo la stima «risparmio di Haiku».
+- **Prova**: `PREZZI` a riga 203. Con i pesi d'elenco il rapporto lettura/uscita sarebbe 1 a 50. Non ho guardato i prezzi veri di Opus 5.5: può essere giusta la mod. **Rimedio**: una ricerca con la skill `ricerca-aggiornata`, poi correggere la riga o scriverci accanto la fonte e la data. Tocca solo la stima «risparmio di Haiku».
 
 ## 3. Confronto: il mio progetto e la mod di oggi
 
