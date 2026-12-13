@@ -34,9 +34,9 @@ Stesura del 13/12. Solo studio: nessun file del repo toccato, tranne questo.
 
 ## 3. Trovate
 
-**06-1 · idea · il motore dà già memoria piena e limiti dell'account, a zero token.**
-PROVA: `session.measure` scatta dopo ogni turno e porta `context`, `rateLimits` (finestre `five_hour` e `seven_day` con `percentUsed`), `cost`, `promptCache` (`T:6868-6877, 17649-17672, 18488-18490`). Nel kit nessuno li legge: `grep -rn "seven_day\|rateLimits\|rate_limits" .claude/hooks/*.py tools/*.py` → 0 righe; il limite settimanale oggi arriva da una foto di Mario (`archivio/C6/mario-2026-12-13-0759-utilizzo.jpg`).
-Causa: gli hook Python non vedono questi numeri. Rimedio: nella mod Sessioni (già caricata) circa 15 righe: `on("session.measure", ($, e, next) => { scrivi stato.json; return next(e) })` con `.catch` che passa oltre; `handoff-check.py` e `spreco-token.py` leggono il file se è fresco, sennò fanno come oggi. Così «limite settimanale quasi finito» (skill `cambio-account`) diventa un avviso automatico. Limite: `rateLimits` è vuoto senza abbonamento o prima della prima lettura.
+**06-1 · idea · il motore dà i limiti dell'account (5 ore, 7 giorni) e il costo, a zero token.**
+PROVA: `session.measure` scatta dopo ogni turno e porta `context`, `rateLimits` (finestre `five_hour` e `seven_day` con `percentUsed`), `cost`, `promptCache` (`T:6868-6877, 17649-17672, 18488-18490`). La memoria piena il kit la conta già dal registro (`handoff-check.py:276-283`); i limiti no: `grep -rn "seven_day\|rateLimits\|rate_limits" .claude/hooks/*.py tools/*.py` → 0 righe; il limite settimanale oggi arriva da una foto di Mario (`archivio/C6/mario-2026-12-13-0759-utilizzo.jpg`).
+Causa: gli hook Python non vedono i limiti dell'account. Rimedio: nella mod Sessioni (già caricata) circa 15 righe: `on("session.measure", ($, e, next) => { scrivi stato.json; return next(e) })` con `.catch` che passa oltre; `handoff-check.py` e `spreco-token.py` leggono il file se è fresco, sennò fanno come oggi. Così «limite settimanale quasi finito» (skill `cambio-account`) diventa un avviso automatico. Limite: `rateLimits` è vuoto senza abbonamento o prima della prima lettura.
 Valore 5 · costo 2 · rischio 1.
 
 **06-2 · idea (parte in ipotesi) · il giallo e il « ❓N» di fine turno li può mettere una mod.**
@@ -65,12 +65,12 @@ Causa: la mod fallisce «aperta», la guardia deve fallire «chiusa». Rimedio: 
 Valore 2 · costo 3 · rischio 5.
 
 **06-7 · idea · un solo blocco a fine turno: toglie poco.**
-PROVA: dei 39 motivi solo 7 (titolo) si sistemano a macchina; 19 vogliono parole del modello (riga della domanda, promessa, domanda poco chiara); 8 («uncommitted», «untracked») non sono del kit. I 16 processi costano 2,7 s a fine turno, zero token.
+PROVA: dei 39 motivi solo 7 (titolo) si sistemano a macchina; 24 vogliono il modello (riga della domanda 10, promessa 7, notifica da leggere 4, domanda poco chiara 2, collegamento 1); 8 («uncommitted», «untracked») non sono del kit (`grep -ln "uncommitted changes" .claude/hooks/*.py` → 0 file). I 16 processi costano 2,7 s a fine turno, zero token.
 Rimedio piccolo: nessuna mod; se serve velocità, un solo lanciatore Python che chiama i 15 controlli in un processo. I blocchi doppi sono già stati corretti oggi.
 Valore 2 · costo 3 · rischio 3.
 
-**06-8 · idea · la mod viaggia col kit, senza installazione.**
-PROVA: un plugin si carica da solo dalla cartella skill, `~/.claude/skills/<nome>` o `.claude/skills/<nome>` del progetto (`G:130`); in questo contenitore c'è `~/.claude/skills/sessioni`. `CLAUDE_CODE_PLUGIN_DIRS` vale solo dall'ambiente o da `~/.claude/settings.json`, mai dai settings del progetto (`G:130`); il negozio vuole un comando a mano (`/plugin install <mod> --marketplace <owner>/<repo>`, `G:147`).
+**06-8 · idea · la mod viaggia col kit, senza installazione e senza hook che la copia.**
+PROVA: un plugin si carica da solo dalla cartella skill, `~/.claude/skills/<nome>` o `.claude/skills/<nome>` del progetto (`G:130`); oggi Sessioni usa la prima strada: in questo contenitore c'è `~/.claude/skills/sessioni`, e di quella cartella parlano `riquadro-sessioni.py` e `avvio-check.py` (trovati con grep, non riletti). `CLAUDE_CODE_PLUGIN_DIRS` vale solo dall'ambiente o da `~/.claude/settings.json`, mai dai settings del progetto (`G:130`); il negozio vuole un comando a mano (`/plugin install <mod> --marketplace <owner>/<repo>`, `G:147`).
 Rimedio: la mod del kit dentro `.claude/skills/<nome>/` della fonte del kit: arriva in tutti i progetti e account e nelle sessioni cloud che partono da zero. **Ipotesi** da provare: che la cartella del progetto si carichi anche in cloud senza una domanda di fiducia.
 Valore 4 · costo 2 · rischio 2.
 
