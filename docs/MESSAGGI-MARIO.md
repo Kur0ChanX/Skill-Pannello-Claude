@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-12 09:19 · 01Rwcxc3w2Hs
-2 dopo un giorno di uso vero
-
 ## 2026-12-12 09:33 · 01Rwcxc3w2Hs
 si può migliorare questa skill?
 
@@ -128,3 +125,6 @@ vai avanti da solo al meglio 200% intelletto e problem solving geniale
 
 ## 2026-12-13 07:52 · 01Rwcxc48Y5h
 Oggi ho una sacco di token da smaltire usali per migliorare al massimo il kit in generale anche quello ynoy compattazione e quello dello sforzo vai avanti da solo alla massima potenza e intelligenza genialità pensa anche soluzioni nuove se sono valide voglio un lavoro a regola d'arte vai avanti sempre da solo e scegli tu il meglio
+
+## 2026-12-13 07:54 · 01Rwcxc48Y5h
+vai in ultracode al massimoooo fella genialità e soluzioni da ora in poi e ti fermi alle 14 di oggi
