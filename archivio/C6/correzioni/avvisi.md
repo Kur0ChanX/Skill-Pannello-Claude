@@ -3,11 +3,12 @@
 Esecutore del gruppo «avvisi». Lavoro in una copia (`/tmp/claude-0/s/232122482971/scratchpad/c6/f3/avvisi/repo`), mai nel repo vero.
 Rapporto: `archivio/C6/rapporti/01-messaggi-hook.md` (trovate 01-3, 01-4, 01-5, 01-6). Patch finale: `archivio/C6/correzioni/avvisi.patch`.
 
-## Stato
-- 01-3 RIAVVIO ripetuto: in corso
-- 01-4 C458 contro Sforzo: da fare
-- 01-5 Ora nel futuro: da fare
-- 01-6 File del kit ripetuto: da fare
+## Stato (finito)
+- 01-3 RIAVVIO ripetuto: fatta, in piccolo (8 % misurato)
+- 01-4 C458 contro Sforzo: fatta
+- 01-5 Ora nel futuro: fatta in parte («~» non confermato; due rimedi non fatti perché allentano)
+- 01-6 File del kit ripetuto: fatta
+- Altre trovate 01-x a costo 1 con prova pronta: nessuna (01-1 e 01-2 hanno costo 2)
 
 ## 01-3 · RIAVVIO ripetuto → FATTA (in piccolo: solo 3 frasi fisse)
 - Prova: `tools/test-avvio-check.py`, blocco «C6 01-3» (13 controlli sulla funzione + 3 a ciclo intero con due «resume» e un riassunto).
@@ -35,3 +36,33 @@ Rapporto: `archivio/C6/rapporti/01-messaggi-hook.md` (trovate 01-3, 01-4, 01-5, 
 - VERDE: `OK: 49 controlli verdi (file-snelli)`.
 - Cambio (`.claude/hooks/file-snelli.py`): `file_del_kit()` ricorda nella memoria che c'è già (`file_memoria()`, chiave `_kit`) i file già detti in questa sessione: uno stesso file avvisa una volta per sessione; un altro file del kit o una sessione nuova avvisano ancora. Gli avvisi «📏 File snelli» non cambiano (provato).
 - Limite: dopo un riassunto, nella stessa sessione, lo stesso file non riavvisa. È un promemoria, non una difesa. File del kit.
+
+## 01-5 · «Ora nel futuro»: falsi allarmi → FATTA (in parte: 2 rimedi su 4)
+- Prova: `tools/test-ora-futura.py`, blocco «C6 01-5» (6 controlli; le 23 prove vecchie restano verdi).
+- ROSSO: `ERR  01-5: «programmata alle 16:09», il rimedio che l'hook stesso chiede: silenzio` · `ERR  01-5: ora dentro le «» (parole riportate di Mario): silenzio` · `ERR  01-5: ora sbagliata davanti alle «» … avviso, e solo per quella` · `ROSSO: 3 errori`.
+- VERDE: `VERDE: ora-futura` (29 righe «ok»).
+- Cambio (`.claude/hooks/ora-futura.py`): (1) `programmat\w*` fra le parole di futuro; (2) un'ora dentro «…» sulla stessa riga non conta (parole riportate); (3) il testo dell'avviso ora cita anche «programmata alle» come modo giusto di scriverlo.
+- Causa vera del doppio avviso sulle 01:37 (provata con `git show 20760ef a5d0d29`): il 2° avviso era sul commit di RIMEDIO. La chat aveva scritto «(programmata alle 01:37)» come chiede l'hook, ma «programmata» non era fra le parole riconosciute. Non era lo stesso commit guardato due volte.
+- Orari davvero sbagliati che avvisano ancora (provati): l'ora davanti alle «» (caso vero del 13/12: scritto «08:05» alle 07:57), l'ora dopo le «» chiuse, «programmato» lontano dall'ora.
+- NON confermato: «~08:20». La prova è verde già prima del cambio: `~` era già fra le parole di futuro, e l'avviso vero era su «8:20» dentro le «» e su «08:19». Niente cambio.
+- NON fatto, perché allenta il controllo (serve il sì di Mario): «una volta sola per (file, ora)» (un'ora sbagliata rimessa nello stesso file non avviserebbe più; col punto 1 il doppione vero sparisce da solo) e «legge alle» come parola di futuro (frase di un caso solo: la via prevista, scrivere «programmata alle», ora funziona al primo colpo).
+- Resta fuori (non studiato dal rapporto): «(si azzera 08:19)», orario di una foto dell'utilizzo.
+
+## Prove finali (nella copia, 13/12)
+| Prova | Esito |
+|---|---|
+| `tools/test-avvio-check.py` | uscita 0 · `ERRORI: 0` (104 ok) |
+| `tools/test-spreco-token.py` | uscita 0 · `ok 107 controlli · ERRORI: 0` |
+| `tools/test-ora-futura.py` | uscita 0 · `VERDE: ora-futura` |
+| `tools/test-file-snelli.py` | uscita 0 · `OK: 49 controlli verdi (file-snelli)` |
+| `tools/test-hook-vivi.py` | uscita 0 · `Hook vivi: 223 controlli riusciti, 0 falliti` |
+| in più: `test-kit-check`, `test-scorta`, `test-archivio-messaggi`, `test-unisci-json` (nominano questi hook) | tutte uscita 0 |
+
+Nessuna prova era rossa prima dei cambi. Non provato: dal vivo in una chat vera (riavvio del contenitore, riassunto vero).
+Patch: `archivio/C6/correzioni/avvisi.patch` (8 file, +206 −7); `git apply --check` nel repo vero: pulita, NON applicata. Niente commit né push.
+
+## Da far vedere a Mario
+1. I 4 hook sono file del kit (stanno in `docs/kit-progetto/INSTALLATO.txt`): la correzione va data anche alla chat del kit, sennò il kit nuovo la toglie.
+2. 01-3 rende l'8 %, non il 60 %: per arrivare oltre bisogna accorciare il blocco «SCORTE … NON unirla (E97)» quando è identico (30 % dei riavvii). È un avviso di sicurezza: serve il suo sì.
+3. 01-4 spegne la riga «🧠» di C458 (sua richiesta) quando «sforzo» è in `mod_in_prova`, anche se la mod non è caricata.
+4. 01-5: «una volta per (file, ora)» e «legge alle» non fatti (allentano).
