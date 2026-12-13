@@ -411,27 +411,53 @@ export const AIUTANTI = 'aiutanti'
 export const FERMO_DA = 200_000
 export const FERMO_DOPO = 50 * 60_000
 export const FERMO_SCADE = 58 * 60_000
+/** C8 (13/12): la scadenza VERA della memoria veloce (`promptCache.expiresAt`, gratis) al posto dei 50 minuti fissi:
+ *  il riassunto parte FERMO_MARGINE prima, così Mario ha qualche minuto in più per tornare senza un riassunto inutile. */
+export const FERMO_MARGINE = 4 * 60_000
+export const quandoFermo = (pc: { ttl?: '5m' | '1h'; expiresAt?: number } | undefined, ora: number): number | null => {
+  if (pc?.ttl === '5m') return null // memoria di 5 minuti: un riassunto dopo non salverebbe niente
+  if (pc?.expiresAt === undefined) return FERMO_DOPO
+  const dopo = pc.expiresAt - ora - FERMO_MARGINE
+
+  return dopo < 60_000 ? null : dopo // memoria quasi persa: niente da salvare, e mai un riassunto subito dopo la risposta
+}
 export const FERMO = 'fermo'
 export const FERMO_SPENTO = 'fermo-spento'
 export type EsitoFermo = 'riassumi' | 'piccola' | 'nuovo' | 'breve' | 'scaduta' | 'spento'
-export const decidiFermo = (c: { contesto: number; ttl?: '5m' | '1h'; ultima: number; ora: number; nuovo: boolean; spento?: boolean }): EsitoFermo => {
+export const decidiFermo = (c: { contesto: number; ttl?: '5m' | '1h'; ultima: number; ora: number; nuovo: boolean; spento?: boolean; calda?: boolean }): EsitoFermo => {
   if (c.spento) return 'spento'
   if (c.nuovo) return 'nuovo'
   if (c.contesto < FERMO_DA) return 'piccola'
   if (c.ttl === '5m') return 'breve' // memoria di 5 minuti: un riassunto dopo 50 non salverebbe niente
-  if (c.ora - c.ultima > FERMO_SCADE) return 'scaduta' // timer arrivato tardi (contenitore fermo): rileggerebbe tutto
+  if (c.calda === false) return 'scaduta' // memoria già persa (timer arrivato tardi, contenitore fermo): rileggerebbe tutto
+  if (c.calda === undefined && c.ora - c.ultima > FERMO_SCADE) return 'scaduta' // senza il dato del motore: i minuti fissi
 
   return 'riassumi'
 }
 
 type FermoStato = { timer?: { cancel: () => void }; nuovo: boolean; ultima: number; ttl?: '5m' | '1h'; mio: string }
+type Memoria = { isWarm?: boolean; ttl?: '5m' | '1h'; expiresAt?: number }
+const memoriaOra = async ($: EngineInterface): Promise<Memoria | undefined> => {
+  try {
+    return (await $.session.usage()).promptCache
+  } catch {
+    return undefined // senza il dato: i minuti fissi
+  }
+}
 const riassumiDaFermo = async ($: EngineInterface, f: FermoStato): Promise<void> => {
   f.timer = undefined
   try {
     if (!(await copiaAttiva($, f.mio))) return
     const ora = await $.clock.now()
+    const pc = await memoriaOra($)
+    if (!f.nuovo && pc?.expiresAt !== undefined && pc.expiresAt - ora > FERMO_MARGINE + 60_000) {
+      // qualcosa ha riletto la memoria (un aiutante, un comando): scade più tardi, si aspetta la scadenza nuova
+      f.timer = $.clock.after(pc.expiresAt - ora - FERMO_MARGINE, () => void riassumiDaFermo($, f))
+
+      return
+    }
     const esito = decidiFermo({
-      contesto: await read($, contesto), ttl: f.ttl, ultima: f.ultima, ora, nuovo: f.nuovo,
+      contesto: await read($, contesto), ttl: pc?.ttl ?? f.ttl, ultima: f.ultima, ora, nuovo: f.nuovo, calda: pc?.isWarm,
       spento: (await $.store.get(FERMO_SPENTO)) === true,
     })
     const prima = ((await $.store.get(FERMO)) ?? {}) as { n?: number; saltati?: number }
@@ -582,9 +608,12 @@ const armaFermo = async ($: EngineInterface, f: FermoStato): Promise<void> => {
   f.timer?.cancel()
   f.timer = undefined
   f.nuovo = false
-  if ((await read($, contesto)) < FERMO_DA || f.ttl === '5m') return
-  f.ultima = await $.clock.now() // fine dell'ultima risposta: la memoria conta dal suo inizio (margine in FERMO_SCADE)
-  f.timer = $.clock.after(FERMO_DOPO, () => void riassumiDaFermo($, f))
+  if ((await read($, contesto)) < FERMO_DA) return
+  const ora = await $.clock.now()
+  const dopo = quandoFermo((await memoriaOra($)) ?? (f.ttl ? { ttl: f.ttl } : undefined), ora)
+  if (dopo === null) return
+  f.ultima = ora // fine dell'ultima risposta: senza il dato del motore la memoria conta da qui (margine in FERMO_SCADE)
+  f.timer = $.clock.after(dopo, () => void riassumiDaFermo($, f))
 }
 /** Il livello da chiedere al primo passo di un aiutante; undefined = non toccare.
  *  suo = il livello con cui arriva; chat = l'ultimo visto a un passo della chat (null = la chat non ha ancora fatto passi).
@@ -1340,7 +1369,7 @@ export const register: Register = on => {
       const spento = (await $.store.get(FERMO_SPENTO)) === true
       if (p !== '' && p !== 'spento' && p !== 'acceso') return { text: 'Scrivi /sforzo fermo acceso oppure /sforzo fermo spento.' }
 
-      return { text: `Riassunto da fermo: ${spento ? 'spento' : 'acceso'} (dopo 50 minuti senza messaggi, chat da 200k in su). Fatti: ${st.n ?? 0}${st.ultimo ? ` · ultimo esito: ${st.ultimo} (${st.quando ?? '?'})` : ''}.` }
+      return { text: `Riassunto da fermo: ${spento ? 'spento' : 'acceso'} (poco prima che scada la memoria veloce, circa 55 minuti senza messaggi; chat da 200k in su). Fatti: ${st.n ?? 0}${st.ultimo ? ` · ultimo esito: ${st.ultimo} (${st.quando ?? '?'})` : ''}.` }
     }
     if (parola === 'strumenti' || parola.startsWith('strumenti ')) {
       const p = parola.slice(9).trim()
