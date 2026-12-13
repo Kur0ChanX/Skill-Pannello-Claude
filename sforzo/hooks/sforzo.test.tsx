@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { decidi, HAIKU_FINO, COPIA, INIZIO_RIGA, motoreDa, proteggi, rigaGiaDentro, rigaSotto,
+import { decidi, HAIKU_FINO, COPIA, INIZIO_RIGA, motoreDa, RIGA, proteggi, rigaGiaDentro, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
 
 const BAND = {
@@ -172,11 +172,15 @@ describe('nella chat', () => {
     rompiHaiku = false
     copiaSotto = false
     archivio = new Map<string, unknown>()
-    on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key) }))
+    const versioni = new Map<string, number>() // come l'archivio vero: la versione cambia a ogni scrittura
+    on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key), version: versioni.get(e.key) ?? 0 }))
     on('store.set', (_: unknown, e: any) => {
+      const v = versioni.get(e.key) ?? 0
+      if (e.ifVersion !== undefined && e.ifVersion !== v) return { value: { isSet: false, version: v } }
       archivio.set(e.key, JSON.parse(JSON.stringify(e.value)))
+      versioni.set(e.key, v + 1)
 
-      return { value: undefined }
+      return { value: e.ifVersion !== undefined ? { isSet: true, version: v + 1 } : undefined }
     })
     on('turn.step', async function* (_: unknown, e: any) {
       if (rompiHaiku && e.model === 'haiku') throw new Error('modello non disponibile')
@@ -196,14 +200,15 @@ describe('nella chat', () => {
   }
   // Ritorna il testo della risposta come lo vede Mario (anche sul telefono). conStrumento = passo che chiama uno strumento.
   const passo = async ($: any, effort: string, agentId?: string, conStrumento = false) => {
-    const stream = $.turn.step({ turnId: 't', index: 0, model: 'opus', effort, messageCount: conStrumento ? 2 : 1, ...(agentId ? { agentId } : {}) })
+    const stream = $.turn.step({ turnId: `t${turno}`, index: 0, model: 'opus', effort, messageCount: conStrumento ? 2 : 1, ...(agentId ? { agentId } : {}) })
     let testo = ''
     for await (const c of stream) if (c.kind === 'text') testo += c.text
 
     return testo
   }
-  const scrivo = ($: any, text: string, kind = 'bridge') => $.prompt.submit({ text, wait: false, origin: { kind } })
-  const fine = ($: any) => $.turn.complete({ turnId: 't', reason: 'answer', answer: 'ok' } as any)
+  let turno = 0 // ogni messaggio un turno nuovo, col suo nome (come nel motore vero)
+  const scrivo = ($: any, text: string, kind = 'bridge') => ((turno += 1), $.prompt.submit({ text, wait: false, origin: { kind } }))
+  const fine = ($: any) => $.turn.complete({ turnId: `t${turno}`, reason: 'answer', answer: 'ok' } as any)
 
   test('«grazie» va su basso; sotto-agenti e avvisi automatici restano com’erano', async ($, on) => {
     const visti: unknown[] = []
@@ -408,6 +413,15 @@ describe('nella chat', () => {
     expect(t.split('🧠 Sforzo').length - 1).toBe(1)
     expect(t).toContain('Medio · nessun cambio') // resta quella più vicina al motore: dice il livello davvero mandato
     expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('Mod caricata più volte insieme: 1 risposte')
+  })
+  test('riga già prenotata da un\'altra copia in questo turno: niente seconda riga', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti)
+    await scrivo($, 'prova questo')
+    archivio.set(RIGA, `t${turno}`) // un'altra copia ha già scritto la riga di questo turno
+    expect(await passo($, 'xhigh')).toBe('ok')
+    await fine($)
+    expect(await giro($, 'prova questo')).toContain('🧠 Sforzo') // il turno dopo la riga torna
   })
   test('una copia vecchia lascia passare tutto: niente riga, livello e motore com’erano', async ($, on) => {
     const visti: unknown[] = []

@@ -260,6 +260,22 @@ const copiaAttiva = async ($: EngineInterface, mio: string): Promise<boolean> =>
   }
 }
 
+// E10 bis (13/12): col segno «copia-attiva» le righe doppie sono tornate dopo un riavvio. La riga del turno la scrive
+// solo la copia che la prenota per prima nell'archivio: scrittura con condizione, decisa sotto il lucchetto dell'archivio,
+// quindi una riga sola quante che siano le copie e comunque siano messe.
+export const RIGA = 'riga-del-turno'
+const prenotaRiga = async ($: EngineInterface, turno: string): Promise<boolean> => {
+  try {
+    const c = await $.store.get(RIGA, { isVersioned: true })
+    if (c.value === turno) return false // un'altra copia l'ha già scritta
+    const r = await $.store.set(RIGA, turno, { ifVersion: c.version })
+
+    return r.isSet
+  } catch {
+    return true // archivio guasto: meglio una riga in più che nessuna
+  }
+}
+
 // Un turno senza la sua fine (chat interrotta, contenitore riavviato) non deve bloccare la mod per sempre su «a metà turno».
 export const MAX_TURNO_MS = 60 * 60_000
 
@@ -450,6 +466,7 @@ export const register: Register = on => {
   // La riga è già dentro la risposta di questo turno (una volta sola per turno).
   let scritta = false
   let righeDebug = 0 // [DEBUG-e10b] sonda del 13/12: quante righe scrive questa copia (togliere dopo)
+  let tentDebug = 0 // [DEBUG-e10b] quante volte ci prova
   let doppia = false // in questo turno un'altra copia della mod aveva già scritto la riga
   let inizioTurno = 0
   // Motore del turno (Haiku per un saluto): da quale a quale, e se dopo il primo passo è tornato quello della chat.
@@ -632,10 +649,14 @@ export const register: Register = on => {
           }
           if (riga) {
             scritta = true
-            yield { kind: 'text', index: ultimoTesto, text: `\n\n_${riga}_` }
-            // [DEBUG-e10b] sonda: quale copia scrive la riga e quale copia crede attiva (una chiave per copia, niente gare)
+            const mia = await prenotaRiga($, String(e.turnId))
+            if (mia) yield { kind: 'text', index: ultimoTesto, text: `\n\n_${riga}_` }
+            else doppia = true // un'altra copia l'ha scritta: lo conta /sforzo conto
+            // [DEBUG-e10b] sonda: quale copia ci prova, quale la scrive, quale crede attiva (una chiave per copia)
             try {
-              await $.store.set(`DEBUG-e10b-${mio.slice(-6)}`, { righe: ++righeDebug, ora: new Date().toISOString(), attiva: await $.store.get(COPIA) })
+              tentDebug += 1
+              if (mia) righeDebug += 1
+              await $.store.set(`DEBUG-e10b-${mio.slice(-6)}`, { tentativi: tentDebug, righe: righeDebug, ora: new Date().toISOString(), attiva: await $.store.get(COPIA) })
             } catch {
               // solo una sonda
             }
