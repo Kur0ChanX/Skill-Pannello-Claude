@@ -2,7 +2,7 @@
 
 | N | Cosa | Chi | Urgenza |
 |---|---|---|---|
-| C6 | Kit, Compattazione Ynoy e Sforzo al massimo (Mario 13/12). Piano in `docs/lavori-in-corso/C6-kit-al-massimo.md`. 👁 Lo vedi: resoconto delle 14:00 · prova: prove verdi e patch in `docs/per-il-kit/` · 👁 Lo vedi: apri una chat di Claude Code → scrivi «/sforzo aiutanti» → Cosa devi vedere: la risposta «sotto» o «pieno» · prova: lettura della risposta della mod (Sforzo 0.8.2, non ancora nell'app) · 👁 Lo vedi: dalle 13:20 ripartono i 13 temi rimasti · prova: i rapporti in `archivio/C6/rapporti/` | Claude | alta |
+| C6 | Kit, Compattazione Ynoy e Sforzo al massimo (Mario 13/12). Piano in `docs/lavori-in-corso/C6-kit-al-massimo.md`. 👁 Lo vedi: resoconto delle 14:00 · prova: prove verdi e patch in `docs/per-il-kit/` · 👁 Lo vedi: chat di Claude Code → «/sforzo aiutanti» → Cosa devi vedere: «sotto» o «pieno» · prova: risposta della mod · 👁 Lo vedi: dalle 13:20 ripartono i 13 temi rimasti · prova: i rapporti in `archivio/C6/rapporti/` | Claude | alta |
 | C2 | Migliorie Sforzo (Mario 12/12 09:47 «4 tutte e tre»): Haiku per saluti nelle chat corte, parole tue + impara, conto del risparmio. Piano in `docs/lavori-in-corso/C1-sforzo-e-kit.md`. 🤖 Lo chiude Claude: prove verdi; poi 👁 nella risposta a un «grazie» la riga «🧠 Sforzo» dice Haiku | Claude | alta |
 | C1 | Sforzo v0.8.0 (per passo) in uso qui fino al 13/12 sera (Mario 12/12 «2 dopo un giorno di uso vero»); poi, senza problemi, pubblico su `main` (skill `pr`, giro locale verde) e lo dico. Sveglia 13/12 19:00. 👁 Lo vedi: dal negozio delle mod la voce «sforzo» · prova: `main` contiene `sforzo/` | Claude | media |
 
