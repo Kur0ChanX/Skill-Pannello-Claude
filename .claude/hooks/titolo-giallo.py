@@ -39,6 +39,8 @@ questa sessione un messaggio di Claude ha chiesto qualcosa a Mario (blocco «❓
 C561 (Mario 30/11 13:44, B170 = 1: «togliele da domande … di tutti i progetti, … di kit»): un controllo (riga con «🔎»
 subito dopo la data, `CONTROLLO`) non è una domanda: non conta nel « ❓N». Il blocco «🔎 DA PROVARE» del messaggio vuole
 lo stesso la riga di oggi e il titolo, come «❓» e «👉 DA FARE TU» (un controllo aspetta Mario e non si deve perdere).
+C6 01-2 (in prova, spento di serie): con `.claude/progetto.json` › "titolo_auto": {"verde": true} a inizio turno il verde
+lo mette l'hook (`sessionTitle`) al posto del promemoria; lo segna in un file di stato, perché non passa dal registro.
 Prova: python3 -I tools/test-titolo-giallo.py
 """
 import datetime
@@ -46,6 +48,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 
 # C469 fase 2 (rapporto 14 voce 4): gli avvisi dello stesso Stop arrivano insieme; niente ordini opposti
 ALTRI = ' (se un altro avviso di questo Stop chiede di riscrivere una parte, riscrivi solo quella)'
@@ -114,12 +117,13 @@ def inizio_turno(voce):
     return False
 
 
-def titoli_del_turno(percorso, tutta=False):
+def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
     """→ i titoli dati alla sessione nel turno in corso (`tutta`: in tutta la trascrizione, ultimi 2 MB), in ordine;
-    None se la trascrizione non si legge."""
+    None se la trascrizione non si legge. C6 01-2: `da` = tutti i titoli dati dopo quel byte del registro; `bersagli` =
+    lista che riceve la sessione di ogni titolo (`bersagli[0]` è quella dell'ultimo titolo reso)."""
     try:
         with open(percorso, 'rb') as f:
-            f.seek(max(0, os.path.getsize(percorso) - 2_000_000))
+            f.seek(max(0, os.path.getsize(percorso) - 2_000_000) if da is None else da)
             righe = f.read().decode('utf-8', 'ignore').splitlines()
     except Exception:
         return None
@@ -129,15 +133,17 @@ def titoli_del_turno(percorso, tutta=False):
             voce = json.loads(riga)
         except Exception:
             continue
-        if not tutta and inizio_turno(voce):
+        if da is None and not tutta and inizio_turno(voce):
             break
-        if tutta and titoli:
+        if da is None and tutta and titoli:
             break
         contenuto = (voce.get('message') or {}).get('content') if voce.get('type') == 'assistant' else None
         if isinstance(contenuto, list):
             for b in contenuto:
                 if isinstance(b, dict) and b.get('type') == 'tool_use' and TITOLO.search(str(b.get('name', ''))):
                     titoli.append(str((b.get('input') or {}).get('title', '')))
+                    if bersagli is not None:
+                        bersagli.append(str((b.get('input') or {}).get('session_id', '')))
     return list(reversed(titoli))
 
 
@@ -200,11 +206,57 @@ def segno_domande(titolo, righe, ha_chiesto=lambda: True):
     return t[:m.start(3)] + voluto + t[m.end(3):] if m.group(3) else t[:m.end(2)] + voluto + t[m.end(2):]
 
 
+def acceso(progetto, voce):
+    """C6 01-2 (in prova): interruttore SPENTO di serie, `.claude/progetto.json` › "titolo_auto": {"verde": true}."""
+    try:
+        with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
+            return (json.load(f).get('titolo_auto') or {}).get(voce) is True
+    except Exception:
+        return False
+
+
+def file_stato(dati):
+    nome = re.sub(r'[^A-Za-z0-9_-]', '', str(dati.get('session_id') or ''))[:80] or 'sessione'
+    return os.path.join(os.environ.get('TITOLO_GIALLO_STATO') or tempfile.gettempdir(), f'titolo-verde-{nome}.json')
+
+
+def verde_dell_hook(dati, ultimo):
+    """C6 01-2: → il verde che l'hook ha messo a inizio turno, se è ancora l'ultimo titolo (stesso registro, stesso giallo
+    di partenza, nessun titolo dato dopo); sennò ''. Serve perché `sessionTitle` non lascia una chiamata nel registro."""
+    try:
+        percorso = dati.get('transcript_path') or ''
+        with open(file_stato(dati), encoding='utf-8') as f:
+            st = json.load(f)
+        if st['registro'] != percorso or st['da'] != ultimo or os.path.getsize(percorso) < st['byte']:
+            return ''
+        return str(st['titolo']) if titoli_del_turno(percorso, da=st['byte']) == [] else ''
+    except Exception:
+        return ''
+
+
 def inizio(dati):
     """UserPromptSubmit: ultimo titolo giallo → promemoria del verde (E245). Mai blocca."""
-    titoli = titoli_del_turno(dati.get('transcript_path') or '', tutta=True)
+    percorso = dati.get('transcript_path') or ''
+    bersagli = []
+    titoli = titoli_del_turno(percorso, tutta=True, bersagli=bersagli)
     if not titoli or not titoli[-1].lstrip().startswith(GIALLI):
         return 0
+    # C6 01-2 (in prova): il verde lo mette l'hook, con le stesse parole e lo stesso « ❓N» del giallo. Solo se il giallo
+    # è di QUESTA sessione e lo stato si salva; sennò il promemoria di oggi.
+    progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+    sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
+    if acceso(progetto, 'verde') and sid and bersagli and bersagli[0].split('_', 1)[-1] == sid:
+        giallo = titoli[-1].lstrip()
+        verde = next(v + giallo[len(g):] for g, v in zip(GIALLI, VERDI) if giallo.startswith(g))
+        if verde_dell_hook(dati, titoli[-1]) == verde:
+            return 0  # l'hook l'ha già messo e nessuno l'ha cambiato: è già verde
+        try:
+            with open(file_stato(dati), 'w', encoding='utf-8') as f:
+                json.dump({'registro': percorso, 'da': titoli[-1], 'titolo': verde, 'byte': os.path.getsize(percorso)}, f)
+            print(json.dumps({'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'sessionTitle': verde}}, ensure_ascii=False))
+            return 0
+        except Exception:
+            pass
     print(json.dumps({'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'additionalContext': (
         f'TITOLO GIALLO (E245): «{titoli[-1][:80]}». Se lavori in questo turno: subito il verde della tua catena '
         '(set_session_title, « ❓N» come prima, C454); giallo solo ferma ad aspettare Mario.')}}, ensure_ascii=False))
@@ -230,6 +282,9 @@ def main():
         return 0  # sessione chiusa: niente titolo da dare, niente messaggio da riscrivere (E255)
     giallo = bool(titoli) and titoli[-1].lstrip().startswith(GIALLI)
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+    if not titoli and acceso(progetto, 'verde'):
+        # C6 01-2: il verde messo dall'hook a inizio turno è l'ultimo titolo vero, mai un «titolo dato nel turno»
+        ultimo = [verde_dell_hook(dati, ultimo[-1]) or ultimo[-1]]
     righe = righe_aspetta(progetto)
     percorso = dati.get('transcript_path') or ''
     ha_chiesto = (lambda: True) if domanda else (lambda: chiesto(percorso))

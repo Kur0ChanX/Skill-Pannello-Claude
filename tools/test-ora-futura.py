@@ -104,6 +104,21 @@ controlla(rc == 0 and out == '', 'cartella senza git: silenzio, uscita 0')
 rc, out = esito('.', ingresso='non è json')
 controlla(rc == 0 and out == '', 'ingresso rotto: silenzio, uscita 0')
 
+# C6 01-5: i falsi allarmi veri del 12-13/12, e gli orari davvero sbagliati che devono ancora dare l'avviso
+rc, out = uno({'docs/piano.md': '- La sessione nuova va dalle ~15:20 alle ~16:20, poi un\'altra.\n'})
+controlla(out == '', '01-5: orario dopo «~»: silenzio')
+rc, out = uno({'docs/piano.md': '- Scritto come punto 6, la chat del kit lo legge alla sua sveglia di stanotte (programmata alle 16:09).\n'})
+controlla(out == '', '01-5: «programmata alle 16:09», il rimedio che l\'hook stesso chiede: silenzio')
+rc, out = uno({'docs/piano.md': '- 14:58 «alle 14 voglio che hai finito e alle 15:20 quelli della sessione corrente»\n'})
+controlla(out == '', '01-5: ora dentro le «» (parole riportate di Mario): silenzio')
+rc, out = uno({'docs/piano.md': '- 15:08 «alle 14 voglio che hai finito e alle 15:20 quelli della sessione corrente»\n'})
+controlla('«15:08»' in out and '«15:20»' not in out,
+          '01-5: ora sbagliata davanti alle «» (caso vero: scritto 08:05 alle 07:57): avviso, e solo per quella')
+rc, out = uno({'docs/piano.md': '- Mario «ok» e il giro è partito alle 15:20; il lavoro «notte» è finito alle 15:30.\n'})
+controlla('«15:20»' in out and '«15:30»' in out, '01-5: ora sbagliata dopo le «» chiuse: avviso')
+rc, out = uno({'docs/piano.md': '- Il giro programmato è partito ed è finito tutto verde, chiuso alle 15:20.\n'})
+controlla('«15:20»' in out, '01-5: «programmato» lontano dall\'ora (un fatto scritto in anticipo): avviso')
+
 spec = importlib.util.spec_from_file_location('ora_futura', HOOK)
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)

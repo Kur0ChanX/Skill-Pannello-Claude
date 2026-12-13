@@ -598,6 +598,15 @@ def due_tempi(prima, ora):
     return ''
 
 
+def mod_sforzo():
+    """C6 01-4: la mod Sforzo è fra le mod in prova del progetto (.claude/progetto.json › "mod_in_prova")."""
+    try:
+        with open(os.path.join(progetto(), '.claude', 'progetto.json'), encoding='utf-8') as f:
+            return 'sforzo' in (json.load(f).get('mod_in_prova') or [])
+    except Exception:
+        return False
+
+
 def inizio(dati):
     st = leggi_stato(dati)
     da_dire = st.get('da_dire') or []
@@ -613,8 +622,9 @@ def inizio(dati):
     ora = motore_e_impegno(dati)
     visto = st.get('visto') or ''
     if ora and ora != visto:
-        righe.append(f'MOTORE E IMPEGNO (C458): questa chat lavora con {ora}. Scrivi a Mario UNA riga «🧠 {ora}» subito '
-                     'sotto «Ho capito» (o in testa), solo in questa risposta.')
+        if not mod_sforzo():  # C6 01-4: la mod Sforzo dice «righe 🧠 non scriverle mai»: niente ordine opposto
+            righe.append(f'MOTORE E IMPEGNO (C458): questa chat lavora con {ora}. Scrivi a Mario UNA riga «🧠 {ora}» subito '
+                         'sotto «Ho capito» (o in testa), solo in questa risposta.')
         tempi = due_tempi(visto, ora)
         if tempi:
             righe.append(tempi)
