@@ -1,9 +1,7 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (13/12/2026 20:56 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: continuo da solo a migliorare e perfezionare.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
-
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+✅ FATTO (mod Sforzo 0.9.9, prove 72 su 72, salvato su GitHub)
+- **Istruzioni vecchie tolte dopo il riassunto.** A ogni riassunto il motore rimetteva nella chat il testo intero di tutte le skill (le istruzioni del kit) usate dall'inizio. Per esempio una, usata una volta sola, è stata rimessa 6 volte: circa 5.000 token riletti a ogni passo. Ora restano intere solo quelle usate nelle ultime 3 ore. Delle altre resta il nome, e Claude le riapre quando servono (le regole del kit lo dicono già).
+- **Fine turno respinti dai controlli del …
