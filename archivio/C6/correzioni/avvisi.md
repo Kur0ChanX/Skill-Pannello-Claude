@@ -20,3 +20,18 @@ Rapporto: `archivio/C6/rapporti/01-messaggi-hook.md` (trovate 01-3, 01-4, 01-5, 
 - `.git/` resiste ai riavvii: nel repo vero i file di `.git` sono del 12/12 08:36, i 14 riavvii sono dopo (prova: `ls -la --time-style=long-iso .git`).
 - Errore mio nella prova, corretto: due controlli chiamavano `giro()` dentro `all(...)` (una chiamata per pezzo → il 2° giro era già corto). Non era l'hook.
 - `avvio-check.py` è un file del kit: la correzione va passata anche alla chat del kit.
+
+## 01-4 · C458 contro la mod Sforzo → FATTA
+- Prova: `tools/test-spreco-token.py`, blocco «C6 01-4» (3 controlli).
+- ROSSO: `FALLITA: 01-4: mod Sforzo in prova → niente «MOTORE E IMPEGNO» · … "MOTORE E IMPEGNO (C458): questa chat lavora con Opus · Medio. Scrivi a Mario UNA riga «🧠 Opus · Medio»…`.
+- VERDE: `ok 107 controlli · ERRORI: 0`.
+- Cambio (`.claude/hooks/spreco-token.py`): `mod_sforzo()` legge `.claude/progetto.json` › `mod_in_prova`; se c'è «sforzo» la riga «MOTORE E IMPEGNO» non si stampa. Resta la riga «FABLE PENSA, OPUS ESEGUE» al cambio di motore (provato) e il motore «visto» si aggiorna lo stesso.
+- Perché: `sforzo/hooks/register.tsx:333` dice «Le righe … 🧠 Sforzo … non scriverle mai»: due ordini opposti nello stesso turno.
+- Da dire a Mario: C458 è una sua richiesta del 04/11; con la mod in elenco ma spenta (non caricata) la riga «🧠» non la scrive nessuno. File del kit.
+
+## 01-6 · «File del kit» ripetuto → FATTA
+- Prova: `tools/test-file-snelli.py`, blocco «C6 01-6» (4 controlli).
+- ROSSO: `FALLITA: 01-6: secondo Edit dello stesso file del kit → zitto`.
+- VERDE: `OK: 49 controlli verdi (file-snelli)`.
+- Cambio (`.claude/hooks/file-snelli.py`): `file_del_kit()` ricorda nella memoria che c'è già (`file_memoria()`, chiave `_kit`) i file già detti in questa sessione: uno stesso file avvisa una volta per sessione; un altro file del kit o una sessione nuova avvisano ancora. Gli avvisi «📏 File snelli» non cambiano (provato).
+- Limite: dopo un riassunto, nella stessa sessione, lo stesso file non riavvisa. È un promemoria, non una difesa. File del kit.
