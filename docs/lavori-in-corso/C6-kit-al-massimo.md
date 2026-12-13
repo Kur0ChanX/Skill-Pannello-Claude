@@ -117,4 +117,20 @@
 - **Prossimo passo**: alle notifiche (04+01, 14+13, correzioni) → righe nuove in tabella, patch da rivedere e applicare, poi le domande a Mario una alla volta (10-5 per prima).
 - 08:37 F3 gruppi «sforzo» (`wf_42f05e52-113`), «titoli» e «avvisi» (`wf_d07ae93c-715`) lanciati, stesso copione delle correzioni. Punti spesi: ~26 su 100 alle 08:35 (stima).
 - **E14**: alle 08:02 ho detto a Mario «per passo dal vivo: 3 passi su 3»: era il contatore della mod, non il motore. Da correggere con lui nel prossimo messaggio (fatto alle 08:38).
-- 08:45 Domande a Mario: schede B6 (rami protetti su GitHub, trovata 10-5) e B7 (livello degli aiutanti, trovata 04-4) nella pagina «Da fare per Mario»; in chat una alla volta. La 10-3 (la guardia non legge il corpo dei file scritti) NON la chiedo e NON la faccio: allenta un controllo per togliere 2 falsi allarmi al giorno, non vale il rischio.
+- 08:39 Domande a Mario: schede B6 (rami protetti su GitHub, trovata 10-5) e B7 (livello degli aiutanti, trovata 04-4) nella pagina «Da fare per Mario»; in chat una alla volta. La 10-3 (la guardia non legge il corpo dei file scritti) NON la chiedo e NON la faccio: allenta un controllo per togliere 2 falsi allarmi al giorno, non vale il rischio.
+
+## 13/12 08:40 · PUNTO ESATTO prima del riassunto (appunto)
+- Parole di Mario 08:39 (intere): «ocio a sessione corrente farà da collo di bottiglia» + foto: sessione 43% (si azzera 13:20), contesto 269,9k, settimana 64%, Fable 39% (`archivio/C6/mario-2026-12-13-0839-utilizzo.jpg`).
+- Il metro sottostima: diceva ~32 punti, la foto 43. Da ora conto **1 punto ≈ 24k di peso** (stima) e tengo margine.
+- DECISIONE: fino alle 13:20 NIENTE lanci nuovi di studio. Finiscono solo i 5 gruppi di correzioni già partiti. Poi solo lavoro mio a pochi passi: rileggere e applicare le patch, prove, commit. I 13 temi rimasti (02 05 06 09 12 15 16 17 18 19 20 21 22) ripartono alle 13:20 con la sessione nuova (copione `archivio/C6/copioni/ripresa.js`, diari già pronti in `/tmp/claude-0/s/232122482971/scratchpad/c6/<tema>/ripresa.txt`); mai partiti: 07, 08, 11, esperimento.
+- IN SOTTOFONDO (arrivano come notifica; ognuno lascia `archivio/C6/correzioni/<gruppo>.patch` + `<gruppo>.md`, lavorano in copie in `/tmp/claude-0/s/232122482971/scratchpad/c6/f3/<gruppo>/repo`):
+  - `wf_54c46d30-a7d`: «ponte» (03-1, 03-2, 03-3, 03-4, 03-5) e «guardia» (10-1, 10-2, 10-6)
+  - `wf_42f05e52-113`: «sforzo» → 0.8.1 (04-1, 04-2, 04-3, 04-6)
+  - `wf_d07ae93c-715`: «titoli» (01-1, 01-2, dietro interruttore spento) e «avvisi» (01-3, 01-4, 01-5, 01-6)
+- A OGNI PATCH, in quest'ordine: (1) `git apply --check`; (2) leggo il diff (solo le righe cambiate); (3) `git apply`; (4) le prove di quel gruppo nel repo vero (`python3 -I tools/test-<hook>.py`; per Sforzo `claude plugin test` + tsc in `sforzo/`); (5) commit e push; (6) copia della patch in `docs/per-il-kit/2026-12-13-<gruppo>.patch` (per Sforzo no: è di questo repo). La guardia per ultima e con più cura: è accesa, un errore blocca ogni comando (prima di applicarla: prova a mano che un comando normale passi con la copia nuova).
+- VINCOLI D'ORDINE: «sforzo-2» (14-1, 14-2, 14-6) solo DOPO la patch «sforzo»; «ponte-2» (13-3, 13-5, 13-4a, 13-6) solo DOPO la patch «ponte». Tutti e due solo se restano punti (sennò alle 13:20).
+- Sforzo 0.8.1: dopo le prove, copiarla nella mod viva `~/.claude/dev-mods/65300bd8-ec0a-5656-80c6-f50dc6138a2e/sforzo/` e controllare al turno dopo (riga 🧠 senza «N passi su M»; chiave `nera` nell'archivio della mod).
+- «titoli»: gli interruttori restano SPENTI finché non provo dal vivo `updatedInput` e `sessionTitle` (una prova per volta, in questa chat).
+- Domande aperte a Mario: B6 (rami protetti su GitHub) fatta in chat alle 08:41; B7 (livello degli aiutanti) solo in pagina, in chat dopo la risposta a B6. Schede: file in `/tmp/claude-0/s/232122482971/scratchpad/c6/schede/B6.json` e `B7.json`, `doc_id` `mod-claude--B6` e `mod-claude--B7`, collection `domande`, pagina https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy.
+- Alle 13:20: (a) temi rimasti con `ripresa.js` a scaglioni; (b) un controllore indipendente su ogni patch applicata; (c) tutta la batteria `tools/test-*.py`; (d) messaggio alla chat del kit con le patch; (e) resoconto a Mario entro le 14:00.
+- Sveglia di sicurezza: `trig_01DBotCqzFRLg427HQcegosi` alle 08:55.
