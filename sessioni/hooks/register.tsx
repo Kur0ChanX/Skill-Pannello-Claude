@@ -187,8 +187,9 @@ async function apri($: EngineInterface): Promise<void> {
 // da tutte le parti e anche negli altri account … un lavoraccio») ──
 // Lo script dell'ambiente si incolla UNA volta: mette una copia del pannello in `~/.claude/skills/sessioni`. Da lì il pannello
 // guarda da solo se nella fonte ne è stata PUBBLICATA una più nuova e scrive i file nuovi nella propria cartella: il
-// motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi). Zero token: sono letture di file, senza modello.
-// Stessa cifra di `plugin.json` (lo controlla `tools/controlla.sh`). È il numero in fondo al pannello: lo
+// motore li ricarica senza chiudere la chat (provato il 30/11: 0,25 secondi; l'hook del kit `riquadro-sessioni.py` dice il
+// contrario, E586 di RVC: da riprovare). Zero token: sono letture di file, senza modello.
+// Stessa cifra di `plugin.json` e di `pubblicata.json` (lo controlla `tools/test-pubblicata.py`, prima di unire su `main`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
 export const VERSIONE = '0.11.0'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).

@@ -8,8 +8,9 @@ vecchia di quella pubblicata, la scarico dalla fonte del kit: `pubblicata.json` 
 si prendono da quel commit (una fotografia). Stessi controlli di `aggiornaDaSolo` in hooks/register.tsx: nome, numeri,
 commit fisso, nomi dei file a regola, tetto, codice col numero giusto; prima tutto in memoria, poi si scrive, il
 manifesto per ULTIMO (o tutto o niente); mai all'indietro.
-Perché qui e non nel riquadro (H7, provato il 01/12): in una chat vera la rete del riquadro non passa dal proxy che
-aggiunge la chiave della fonte (il motore non ha HTTPS_PROXY, gli hook sì): la fonte gli risponde 404 e resta vecchio.
+Perché anche qui (H7, provato il 01/12): allora la fonte era un ramo privato e la rete del riquadro non passava dal proxy
+che aggiunge la chiave (il motore non ha HTTPS_PROXY, gli hook sì): 404. Dalla v0.5.2 la fonte è pubblica; questo hook
+resta per le chat dove la copia manca e come seconda via se il riquadro non si aggiorna.
 Il motore legge le cartelle dei riquadri solo quando parte (E586) e non rilegge i file cambiati: copia e versione nuova
 si vedono dal riavvio dopo del motore (riparte da solo più volte al giorno). Mai /reload-plugins: nel cloud è rifiutato.
 Zero token: non stampa MAI niente, esce sempre con 0, al massimo TEMPO secondi. Con la copia presente guarda la fonte
