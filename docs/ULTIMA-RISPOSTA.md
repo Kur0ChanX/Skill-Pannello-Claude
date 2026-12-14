@@ -1,9 +1,7 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (14/12/2026 07:48 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Sì, il battito funziona. Questa notte ha tenuto viva la memoria della chat per tutta la pausa.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
-
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+✅ FATTO
+- **Battito, misurato stanotte.** La pausa è durata circa 7 ore e 40 minuti. La mod ha fatto 8 battiti, uno all'ora circa. Ogni battito ha riletto tutta la chat dalla memoria (176 mila token), con una risposta di 4 token, senza ragionare. Al tuo messaggio delle 07:42 la chat era intera e già in memoria: nessun riassunto e quasi niente da riscrivere. La spesa è circa 2,5 volte più bassa che riscrivere la chat (stima).
+- **Avviso del limite della settimana, senza foto.** La mod Sforzo legge …
