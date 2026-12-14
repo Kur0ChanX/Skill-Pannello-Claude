@@ -2,9 +2,9 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-14",
-"turni": 20,
-"peso": 6416476,
-"uscita": 237895,
+"turni": 27,
+"peso": 8031138,
+"uscita": 277251,
 "contesto_max": 284397,
 "anomalie": [
 "29k token scritti in un turno",
@@ -14,26 +14,27 @@
 "26k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
-"aiutanti": 16,
-"strumenti": 235,
+"aiutanti": 21,
+"strumenti": 285,
 "motori": {
-"opus": 6416476
+"opus": 8031138
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-512,
-45541236,
-537890,
+636,
+58826407,
+609282,
 0,
-237895
+277251
 ]
 },
-"costo": 18.1712,
+"costo": 22.187,
 "blocchi": {
 "Stop 8 · Il turno finisce con una": 2,
-"Stop 10 · Promessa a Mario senza voce": 3,
-"Stop 16 · There are untracked files in": 1
+"Stop 10 · Promessa a Mario senza voce": 4,
+"Stop 16 · There are untracked files in": 1,
+"Stop 16 · There are uncommitted changes in": 1
 },
 "esempi_blocchi": {
 "Stop 8 · Il turno finisce con una": [
@@ -42,11 +43,14 @@
 ],
 "Stop 10 · Promessa a Mario senza voce": [
 "09:16 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Uno dei respingimenti era sbagliato e lo correggo nell'ultima tappa.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario>",
-"09:16 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Uno dei respingimenti era sbagliato e lo correggo nell'ultima tappa.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario>",
-"15:07 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Le metterò alla prova dei giudici.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati"
+"15:07 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Le metterò alla prova dei giudici.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati",
+"15:53 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Dopo arriva la tabella finale e poi le domande, una alla volta.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · pr"
 ],
 "Stop 16 · There are untracked files in": [
 "14:31 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 16 · There are uncommitted changes in": [
+"15:48 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ]
 },
 "costo_fredde": 0.7887,
