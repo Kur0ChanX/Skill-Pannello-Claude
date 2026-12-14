@@ -42,7 +42,7 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
 - Quante chat insieme lo decide Mario, non un numero fisso; una chat avviata su un lavoro importante si finisce.
 
 ## Aiutanti
-- Agente dedicato (`.claude/agents/`, motore leggero), mai `general-purpose` (Fable → skill `fable-opus`), rapporto corto, ognuno i suoi file, poi le prove delle parti cambiate; vicino alla soglia niente aiutanti lunghi.
+- Agente dedicato (`.claude/agents/`): `cercatore` (Sonnet, senza le regole del progetto: cercare, leggere, misurare, prove) o `analista` (Opus: giudizi, revisioni); mai `general-purpose` senza `model` (lo ferma l'hook `aiutanti.py`; Fable solo col piano → skill `fable-opus`), rapporto corto, ognuno i suoi file, poi le prove delle parti cambiate; vicino alla soglia niente aiutanti lunghi.
 - Nel brief di ogni aiutante: «rapporti e file nello scratchpad, mai nel progetto»; li copio io nel progetto e li salvo in un commit solo, prima del messaggio finale. Sennò il controllo git della piattaforma respinge il fine turno («uncommitted/untracked»: 13 volte il 13/12, C6 02-2).
 - Nel brief di ogni aiutante: «niente `send_message` a `@parent`, il rapporto torna con la consegna». In una chat aperta da un'altra con `create_session`, `@parent` è quella chat: l'11/12 un aiutante della Concierge r8 ha svegliato la Concierge 158, chiusa (spreco di token).
 

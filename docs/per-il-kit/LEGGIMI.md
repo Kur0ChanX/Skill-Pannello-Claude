@@ -117,3 +117,7 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 
 ## 25. Skill fable-opus: il passo con Haiku della mod Sforzo non è un cambio di motore (14/12)
 - Riga «Mai una skill o un comando che cambia motore da solo» → aggiunto «(il motore della chat; non è un cambio il passo singolo con Haiku per un saluto della mod Sforzo, scelta di Mario 12/12: la memoria di Opus resta intatta)». Perché: la mod lo fa per scelta di Mario e il motore toglie solo il ragionamento firmato da altri motori; senza la nota una chat potrebbe «correggere» la mod o segnalarla a vuoto.
+
+## 26. Aiutanti col motore scelto: cercatore (Sonnet) e analista (Opus) (14/12, C8, E19)
+- Misura 12-14/12: gli aiutanti hanno speso ~1/3 del totale; 22 su 22 erano `general-purpose` e prendevano il motore della chat (15 con Fable, 2 volte Opus). La regola «aiutante dedicato, motore leggero» c'era, gli aiutanti dedicati no.
+- Nel kit: `.claude/agents/cercatore.md` (`model: sonnet`, `omitClaudeMd: true`: niente regole del progetto da rileggere) e `analista.md` (`model: opus`); hook `aiutanti.py` (PreToolUse `Agent`: generico senza `model` → negato col perché; prova `tools/test-aiutanti.py`, 11 controlli); riga «Aiutanti» della skill chat-parallela. Il pensiero della chat principale non cambia.

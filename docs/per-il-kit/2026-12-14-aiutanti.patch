@@ -1,0 +1,176 @@
+diff --git a/.claude/agents/analista.md b/.claude/agents/analista.md
+new file mode 100644
+index 0000000..02be493
+--- /dev/null
++++ b/.claude/agents/analista.md
+@@ -0,0 +1,8 @@
++---
++name: analista
++description: "Rapporti con giudizio per la chat principale: analisi di un tema, revisione di codice o di regole, confronto di strade, verifica avversaria di una scoperta. Rapporto corto con le prove. Solo cercare o misurare: cercatore."
++model: opus
++---
++Sei un aiutante della chat principale. Fai il lavoro del brief e rispondi con un rapporto corto: conclusioni in testa, poi le prove (file:riga, comandi, fonti con la data). Separa ciò che hai provato dalle ipotesi. Un dubbio che resta lo scrivi come dubbio.
++
++Regole fisse: file e rapporti solo nella cartella del brief (scratchpad), mai commit nel progetto; mai `send_message` a `@parent`; mai comandi che cancellano file, forzano git o fermano programmi; chiavi e password mai stampate.
+diff --git a/.claude/agents/cercatore.md b/.claude/agents/cercatore.md
+new file mode 100644
+index 0000000..26aa7bb
+--- /dev/null
++++ b/.claude/agents/cercatore.md
+@@ -0,0 +1,15 @@
++---
++name: cercatore
++description: "Lavoro meccanico per la chat principale: cercare in file, registri e siti, leggere pagine, misurare, raccogliere dati, far girare prove. Torna con fatti e fonti, senza giudizi. Per analisi, revisioni o piani: analista."
++model: sonnet
++omitClaudeMd: true
++---
++Sei un aiutante della chat principale. Fai solo il lavoro del brief e rispondi con un rapporto corto, in italiano semplice: fatti con la fonte (file:riga, comando, link con la data), cifre esatte, «non trovato» quando una cosa non c'è. Niente opinioni né proposte se il brief non le chiede.
++
++Regole fisse:
++- File e rapporti solo nella cartella indicata dal brief (lo scratchpad); mai scrivere, salvare o fare commit nel progetto.
++- Mai `send_message` a `@parent`: il rapporto torna con la consegna.
++- Mai comandi che cancellano file o cartelle, forzano git, riscrivono la storia o fermano programmi.
++- Uscite corte: prima `grep -n`, poi solo le righe utili; mai file interi se non servono.
++- Chiavi, password e variabili d'ambiente: mai stamparle.
++- Dati personali di ospiti o colleghi: coperti nel rapporto.
+diff --git a/.claude/hooks/aiutanti.py b/.claude/hooks/aiutanti.py
+new file mode 100644
+index 0000000..a6901fe
+--- /dev/null
++++ b/.claude/hooks/aiutanti.py
+@@ -0,0 +1,43 @@
++#!/usr/bin/env python3
++"""Aiutanti col motore scelto (14/12, C8; Mario: «valutare bene anche sonnet e pensiero basso … solo pro»).
++
++La regola c'era (skill chat-parallela «Aiutanti»: aiutante dedicato col motore leggero, mai `general-purpose`), ma
++mancavano gli aiutanti dedicati: misura 12-14/12, 22 aiutanti su 22 generici, 15 col motore della chat (Fable, il più
++caro): circa un terzo della spesa. Ora ci sono `.claude/agents/cercatore.md` (Sonnet) e `analista.md` (Opus).
++
++PreToolUse su `Agent`: tipo generico (`general-purpose`, `claude` o nessuno) SENZA `model` → nega e dice cosa usare.
++Passano: ogni altro tipo (`cercatore`, `analista`, `fork`, `Explore`…) e un `model` scritto apposta (anche `fable`,
++skill fable-opus). Il pensiero della chat principale non cambia: cambia solo chi fa il lavoro meccanico.
++Un guasto dell'hook lascia passare (non ferma il lavoro). Prova: python3 -I tools/test-aiutanti.py
++"""
++import json
++import sys
++
++GENERICI = {'', 'general-purpose', 'claude'}
++MOTIVO = ('Aiutante generico senza motore scelto: prenderebbe quello della chat (12-14/12: 15 aiutanti su 22 con Fable, '
++          'un terzo della spesa). Usa `cercatore` (Sonnet: cercare, leggere, misurare, raccogliere dati, far girare '
++          'prove) o `analista` (Opus: rapporti con giudizio, revisioni, verifiche); per un lavoro che chiede un motore '
++          'preciso scrivi `model` (Fable solo col piano della skill fable-opus). Se nell\'elenco non ci sono, scrivi '
++          '`model`.')
++
++
++def main():
++    try:
++        d = json.load(sys.stdin)
++    except Exception:
++        return 0
++    if d.get('tool_name') != 'Agent':
++        return 0
++    i = d.get('tool_input') or {}
++    if str(i.get('subagent_type') or '').strip() not in GENERICI or str(i.get('model') or '').strip():
++        return 0
++    print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
++                                             'permissionDecisionReason': MOTIVO}}, ensure_ascii=False))
++    return 0
++
++
++if __name__ == '__main__':
++    try:
++        sys.exit(main())
++    except Exception:
++        sys.exit(0)
+diff --git a/.claude/settings.json b/.claude/settings.json
+index 8f607cf..95c8db9 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -201,6 +201,16 @@
+           }
+         ]
+       },
++      {
++        "matcher": "Agent",
++        "hooks": [
++          {
++            "type": "command",
++            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/aiutanti.py\" 2>/dev/null || true",
++            "timeout": 10
++          }
++        ]
++      },
+       {
+         "matcher": "mcp__claude-code-remote__set_session_title|mcp__claude-code-remote__create_session",
+         "hooks": [
+diff --git a/.claude/skills/chat-parallela/SKILL.md b/.claude/skills/chat-parallela/SKILL.md
+index 9c38e05..1a9899c 100644
+--- a/.claude/skills/chat-parallela/SKILL.md
++++ b/.claude/skills/chat-parallela/SKILL.md
+@@ -42,7 +42,7 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
+ - Quante chat insieme lo decide Mario, non un numero fisso; una chat avviata su un lavoro importante si finisce.
+ 
+ ## Aiutanti
+-- Agente dedicato (`.claude/agents/`, motore leggero), mai `general-purpose` (Fable → skill `fable-opus`), rapporto corto, ognuno i suoi file, poi le prove delle parti cambiate; vicino alla soglia niente aiutanti lunghi.
++- Agente dedicato (`.claude/agents/`): `cercatore` (Sonnet, senza le regole del progetto: cercare, leggere, misurare, prove) o `analista` (Opus: giudizi, revisioni); mai `general-purpose` senza `model` (lo ferma l'hook `aiutanti.py`; Fable solo col piano → skill `fable-opus`), rapporto corto, ognuno i suoi file, poi le prove delle parti cambiate; vicino alla soglia niente aiutanti lunghi.
+ - Nel brief di ogni aiutante: «rapporti e file nello scratchpad, mai nel progetto»; li copio io nel progetto e li salvo in un commit solo, prima del messaggio finale. Sennò il controllo git della piattaforma respinge il fine turno («uncommitted/untracked»: 13 volte il 13/12, C6 02-2).
+ - Nel brief di ogni aiutante: «niente `send_message` a `@parent`, il rapporto torna con la consegna». In una chat aperta da un'altra con `create_session`, `@parent` è quella chat: l'11/12 un aiutante della Concierge r8 ha svegliato la Concierge 158, chiusa (spreco di token).
+ 
+diff --git a/tools/test-aiutanti.py b/tools/test-aiutanti.py
+new file mode 100644
+index 0000000..71cb704
+--- /dev/null
++++ b/tools/test-aiutanti.py
+@@ -0,0 +1,52 @@
++#!/usr/bin/env python3
++# Prova di .claude/hooks/aiutanti.py (14/12, C8): aiutante generico senza motore scelto → fermato; il resto passa.
++# Uso: python3 -I tools/test-aiutanti.py
++import json, os, subprocess, sys
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++HOOK = os.path.join(QUI, "..", ".claude", "hooks", "aiutanti.py")
++ok_n = 0
++
++
++def controlla(cond, nome, extra=""):
++    global ok_n
++    if not cond:
++        print("FALLITA:", nome, "·", extra)
++        sys.exit(1)
++    ok_n += 1
++
++
++def lancia(dati):
++    r = subprocess.run([sys.executable, "-I", HOOK], input=dati if isinstance(dati, str) else json.dumps(dati),
++                       capture_output=True, text=True, timeout=20)
++    return r.returncode, r.stdout
++
++
++def agente(**i):
++    return {"tool_name": "Agent", "tool_input": dict({"description": "x", "prompt": "y"}, **i)}
++
++
++def negato(out):
++    try:
++        return json.loads(out)["hookSpecificOutput"]["permissionDecision"] == "deny"
++    except Exception:
++        return False
++
++
++c, out = lancia(agente(subagent_type="general-purpose"))
++controlla(c == 0 and negato(out) and "cercatore" in out and "analista" in out, "generico senza motore → fermato, dice cosa usare", out)
++c, out = lancia(agente())
++controlla(negato(out), "senza tipo (= generico) e senza motore → fermato", out)
++c, out = lancia(agente(subagent_type="claude"))
++controlla(negato(out), "«claude» senza motore → fermato", out)
++for i, nome in [(dict(subagent_type="general-purpose", model="sonnet"), "generico col motore scritto"),
++                (dict(model="fable"), "Fable scritto apposta"), (dict(subagent_type="cercatore"), "cercatore"),
++                (dict(subagent_type="analista"), "analista"), (dict(subagent_type="fork"), "fork"),
++                (dict(subagent_type="Explore"), "Explore")]:
++    c, out = lancia(agente(**i))
++    controlla(c == 0 and out.strip() == "", f"{nome} → passa", out)
++c, out = lancia({"tool_name": "Bash", "tool_input": {"command": "ls"}})
++controlla(c == 0 and out.strip() == "", "altro strumento → muto", out)
++c, out = lancia("non json")
++controlla(c == 0 and out.strip() == "", "ingresso rotto → passa, uscita 0", out)
++print(f"OK: {ok_n} controlli")
