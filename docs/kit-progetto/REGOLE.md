@@ -81,5 +81,5 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
 - File snelli: nei file che creo o tocco resta solo ciò che serve; finito e storia nei file di storia, piani finiti in `docs/piani-finiti/`, nelle voci aperte solo cosa manca.
 - **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare.
 - Regola nuova sul modo di lavorare: → skill `nuova-regola`. Una regola che deve valere sempre diventa un hook.
-- Aiutanti (agenti): solo se fanno guadagnare tempo (intanto lavoro), mai per le consegne; a Mario una riga: quanti e per cosa (quali e come → skill `chat-parallela` «Aiutanti»).
+- Aiutanti (agenti): prima per fare meglio il lavoro (secondo sguardo, angoli diversi, verifica che prova a smontare), poi per il tempo, che conta poco; mai per le consegne; sempre col motore scelto e il costo stimato; a Mario una riga: quanti e per cosa (quali e come → skill `chat-parallela` «Aiutanti»).
 - Manuali, versioni, prezzi, servizi e notizie che cambiano: skill `ricerca-aggiornata` (Context7, poi Parallel Search), mai a memoria.
