@@ -189,6 +189,10 @@ Lettura a freddo: —
   5. PROVA GRATIS da fare dopo il riassunto (rapporto 25): richiamare UNA volta `workflow-authoring` con lo strumento Skill; al primo riassunto dopo 3 ore deve comparire «testo tolto: workflow-authoring». Se compare, il buco di P16 punto 1 è provato.
   6. Nessun aiutante né comando in sottofondo aperto. Da solo acceso fino alle 23:03 (ripartenza 4 di 10): se non chiedo niente a Mario, sveglia `send_later` di 1 minuto prima del messaggio finale.
 
+- 14/12 20:37 · PUNTO ESATTO (r20, 1° avviso del riassunto a 204k). Fatto il punto (a) dell'appunto qui sopra: testo di P6 nel piano e prototipo in `archivio/C9/prototipi/skill-domande/` (`costruisci.py`, `prova-niente-perso.py`: verde; controprova rossa fatta); P7, P8, P9, P10 allineati. Detto a Mario lo spreco degli 87k (punto 4: chiuso).
+  - PROSSIMO, in ordine: (b) prova dal vivo della riga scritta dal codice a fine turno (`systemMessage`): farla stampare UNA volta a un hook di fine turno che c'è già (16 in `.claude/settings.json`; il più adatto è `spreco-token.py fine`, che non blocca mai), dietro un interruttore di `.claude/progetto.json`, poi il controllo 🔎 a Mario; (c) schede D2 🛑, D4, D3, D1 (= riga B12 rifatta), D5, D6 e in chat solo D2; (d) lettura a freddo (`Plan`, Opus); (e) `piano.py pronto`; (f) «piano pronto».
+  - Sveglia «da solo»: va messa in OGNI turno prima del messaggio finale (quella messa prima del riassunto non conta: l'hook ha fermato la chiusura delle 20:36).
+
 ## Piano «I riti li fa il codice» (Fable, Principale r19, 14/12 20:11; testo di P6: r20, 20:35) · Stato: §1 ✅ §2 ✅ §3 in corso · Primo passo aperto: P1
 Sigillo: (lo scrive `piano.py pronto`)
 Lettura a freddo: —
