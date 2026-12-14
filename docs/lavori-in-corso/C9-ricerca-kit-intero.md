@@ -3,6 +3,9 @@
 ## Parole di Mario (intere)
 - 14/12 ~10:3x: «Vai una ricerca lunga accurata per migliorare tutto e ripeto tutto il kit che abbiamo creato dall'inizio se ci sono conflitti su regole ecc poi anche per la compattazione e una ricerca super accurato per il cambio motore per non sprecare token e riparmiarli e pensiero non compromesso mettici tutto il tempo che vuoi falla molto esamina tutto maniacalmente e studiaci come se fossi un programmatore di fama mondiale per creare delle soluzioni geniali»
 
+- 14/12 14:16: «Fanne un altro super accurato che dura ore voglio delle soluzioni geniali inmovative e che funzionano rivoluzionarie mettici anche ore basta che sia TOP massima cura e attenzione sorprendimi in senso positivo impegnati AL MASSIMOOO»
+- 14/12 14:2x: «prendi anche tutto il KiT RVC che alla fine è valido per tutti e mogliorano di molto solo pro niente contro»
+
 ## Scelte (io, 14/12)
 - Base: i 22 rapporti del 13/12 (`archivio/C6/rapporti/`) e la tabella di C6 §F2: non si rifanno, si va dove non sono arrivati (il 22 «kit da zero» ha avuto 12 minuti) e su ciò che è cambiato dopo.
 - Settimana al 4% (si azzera il 20/12): il costo non frena; resta la regola del risparmio.
@@ -23,4 +26,11 @@
 - 14/12 09:3x Rapporto 03 (compattazione) arrivato e archiviato. CONCLUSIONI: memoria dopo il riassunto regge (11 riassunti: 0 domande rifatte, 0 comandi rifatti, errori 1,5% contro 1,4%; 1 caso: vincolo di Mario «non quelli dopo le 14» perso nel #6). Soglia conta poco (±5%): NON toccare `autoCompactWindow`. Leve: C9-3-1 difetto PROVATO della mod Sforzo 0.9.9 (taglio delle skill vecchie non toglie niente: chiave `skill-usate` assente, `register.tsx:633-645`; ~14k token tornano a ogni riassunto); C9-3-5 blocco «VINCOLI ATTIVI» in testa a riassunto e ponte (v4 c1 r1); C9-3-2 riassunto lanciato dalla mod a fine turno da 260k (Mario aspetta 38-51 s in 6 su 9; serve il sì di Mario, mai provato in cloud); C9-3-3 ponte da ~8,4k a ~4k caratteri (via «ALTRI MIEI MESSAGGI», «CAUSE», testo fisso, seconda coda; al posto delle code il PUNTO ESATTO del file del lavoro); C9-3-4 PostCompact salva il riassunto su file (non scrive in chat). ATTENZIONE: i suoi dollari usano i prezzi di 19 e 06 (06 sbagliato, E21): rifare il conto in verifica.
 - NB: toccare la mod Sforzo (C9-3-1, Workflow di C9-4) fa ripartire il giorno di prova della pubblicazione (C1): decidere l'ordine con questo in mente (la sveglia delle 19:00 sposta comunque).
 - ORDINE: dopo il riassunto della chat: UN analista avversario su 01-06 (prezzi veri del 05, rifà i conti di 03 e 04, verifica C9-3-1, C9-4 Workflow, C9-1-1/2/4/5); poi tabella a Mario (correzione 526→301 già detta); poi nota per il kit (riga 🔎 della skill `domande`, C9-1-3) e rimedi scelti; le proposte grandi (C9-3-2, C9-1-5, C9-1-4 🔒) come domande una alla volta.
-- PUNTO ESATTO: tutti i 6 rapporti in `archivio/C9/rapporti/`. Prossimo: l'analista avversario (dopo il riassunto della chat).
+
+## Giro 2 (Mario 14/12 14:16 e 14:2x: ore, soluzioni nuove che funzionano, tutto il kit RVC, «solo pro»)
+- Regola del giro: ogni proposta arriva con una PROVA sul passato (quanto avrebbe fatto risparmiare sui registri veri del 12-14/12, in $ e in secondi di attesa di Mario) e con un prototipo provato; si divide in «✅ solo vantaggi» (le faccio) e «⚖️ con un prezzo» (le chiedo).
+- Kit RVC: è lo stesso Kit 76 copiato qui (`docs/kit-progetto/`, `.claude/hooks/`, `.claude/skills/`, `tools/`); le modifiche vanno al kit con le note in `docs/per-il-kit/` (mai `add_repo`). Un miglioramento del kit vale per 7 progetti.
+- Ondate (massimo 2 aiutanti alla volta): 5) verifica avversaria di 01-06 (`07-verifica.md`) + «gemello dei token», un programma che rigioca i registri veri e misura le proposte (`tools/gemello-token.py`, `08-gemello.md`); 6) kit RVC intero come codice (`09-kit-rvc.md`) + cache rotte e blocchi a fine turno, con hook che riparano invece di respingere (`10-cache-e-blocchi.md`); 7) inventore: 3-5 soluzioni con prototipo e misura del gemello (`11-soluzioni.md`) + giudice che prova a smontarle (`12-giudizio.md`); 8) io: faccio le «solo vantaggi» con le prove, tabella a Mario, note per il kit, domande una alla volta.
+- Calibro del gemello: `get_session` di questa chat alle 14:17 = 329,66 $ (lettura 422,1M, scrittura 14,3M, entrata 0,19M, uscita 3,72M token); da riconciliare coi ~301 $ del 04.
+- 14/12 14:21 Ondata 5 lanciata (2 analisti sullo sfondo: verifica `07`, gemello `08`). Sveglia C8 per il 16/12 09:10 (`trig_015MtbYRprbSokEQpCojjqiJ`).
+- PUNTO ESATTO: aspetto `07` e `08`; poi ondata 6.
