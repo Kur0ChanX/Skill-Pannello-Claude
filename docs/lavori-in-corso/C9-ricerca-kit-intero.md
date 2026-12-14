@@ -79,7 +79,7 @@
 Sigillo: (lo scrive `piano.py pronto`)
 Lettura a freddo: —
 ### Parole di Mario (intere)
-- 14/12 18:58 (ha messo lui Fable): «Usa tutta la tua lotenza per soluzioni gemiali innovative e che migliorano di molto il mio modo di lavorare quando lavoro non  deve sprecare token con genialità come se fosse un masterclass di claude sviluppatore innovativo e geniale / Senza conflitti sistemi evoluti e intelligenti per aiutarmi a lavorare meglio e non sprecare token molto accurato non usare la fretta ragiona bene  e profondamente» · 19:03 «Vai avanti da solo». Le altre del giro 3: sezione «Giro 3» qui sopra.
+- 14/12 18:58 (ha messo lui Fable): «Usa tutta la tua lotenza per soluzioni gemiali innovative e che migliorano di molto il mio modo di lavorare quando lavoro non  deve sprecare token con genialità come se fosse un masterclass di claude sviluppatore innovativo e geniale / Senza conflitti sistemi evoluti e intelligenti per aiutarmi a lavorare meglio e non sprecare token molto accurato non usare la fretta ragiona bene  e profondamente» · 19:03 «Vai avanti da solo» · 19:1x «non solo token ma anche modo di lavorare in  generale in Claude code io lo uso in cloude». Le altre del giro 3: sezione «Giro 3» qui sopra.
 ### Già deciso (una riga di perché ciascuna): chi esegue non le riapre
 - TESI (misurata 14/12 19:03, `scratchpad/c9/fable/m1.py`): il costo è passi × contesto. Chat principale: 1.247 chiamate in 43 ore a 204.600 token medi = 251 milioni di token riletti. Aiutanti (40 misurati): parte fissa 30-37k, ma corrono 50-160 passi con contesti fino a 200-300k: la parte fissa è solo il 19-34% del letto, il resto è la loro storia riletta a ogni passo. Il costo di un lavoro cresce col QUADRATO dei suoi passi: costo per passo utile ≈ [n·F + g·n²/2]/(n−h) (F parte fissa, g crescita per passo ≈ 2,1k negli aiutanti e ≈ 1,6k in chat, h passi per orientarsi). Con F = 30k, h = 5: 68k a passo utile con 20 passi, 142k con 100, 204k con 160. Con F = 10k e 15 passi: 39k.
 - Quindi 5 principi: P1 «passi pochi» (ogni rito senza giudizio lo fa il codice, non un passo del modello) · P2 «contesto corto» (parte fissa a dieta, riassunto più presto e quando Mario non aspetta, aiutanti corti e magri, uscite lunghe nei file) · P3 «memoria fuori dalla chat» (lo stato vive in file tenuti dal codice, il ponte lo rimette: 19 prova che il riassunto qui non perde decisioni) · P4 «una sola fonte» (ogni regola o procedura in un posto solo, nel codice dove si può: le difese a parole non tengono, rapporto 13) · P5 «si vede» (Mario vede il risparmio misurato dal gemello, non stimato).
@@ -99,6 +99,7 @@ Lettura a freddo: —
 - [ ] Una sola fonte per numeri e regole (prova che confronta i numeri delle regole con quelli del codice); doppioni fra Preferenze e REGOLE.
 - [ ] Bolletta per Mario: dove la vede (domanda).
 - [ ] Privacy: vetrina e controllo prima del push (domanda).
+- [ ] Modo di lavorare di Mario nel cloud (non solo token): attriti misurati sui suoi messaggi (U4) e cosa offre la piattaforma che non usiamo (U2, punto 10) → pensatore T2.
 - [ ] Ordine dei passi, chi esegue (🧠 🔧 💎), casi di prova, «se succede X → fai Y».
 ### Dritte per chi esegue (trappole, parti fragili, come provare, «se succede X → fai Y»)
 - Ogni passo: prova rossa prima, verde dopo; poi le prove della parte toccata (`tools/test-*.py`), commit e push, nota per il kit.
@@ -121,5 +122,5 @@ Lettura a freddo: —
 - 14/12 19:1x A1 scritto da Fable nel tempo 1 (serve subito agli aiutanti del piano): la misura arriva coi primi tre cercatori.
 ### ❓ Per Fable (punti che chi esegue non ha saputo decidere, con la prova)
 ### Collaudo di Fable (verdetto, parola per parola)
-- PUNTO ESATTO (14/12 19:1x, contesto 228k su Fable): lanciati U1 «tassa dei riti», U2 «cosa permette la piattaforma», U3 «aiutanti: costo per passo utile» (cercatori Sonnet, rapporti in `scratchpad/c9/rapporti3/20-22`). Prossimo: letti i tre rapporti, lanciare i pensatori Fable T1a (riti verso Mario), T1b (salvataggi, rami, consegne), T1c (direttore degli hook); poi completare i Passi, le domande a Mario, lettura a freddo e sigillo. Sveglia C1 delle 19:00 non ancora arrivata nel turno.
+- PUNTO ESATTO (14/12 19:1x, contesto 228k su Fable): lanciati U1 «tassa dei riti», U2 «cosa permette la piattaforma», U3 «aiutanti: costo per passo utile», U4 «attriti di Mario» (cercatori Sonnet, rapporti in `scratchpad/c9/rapporti3/20-23`). Prossimo: letti i tre rapporti, lanciare i pensatori Fable T1a (riti verso Mario), T1b (salvataggi, rami, consegne), T1c (direttore degli hook), T2 (modo di lavorare di Mario nel cloud); poi completare i Passi, le domande a Mario, lettura a freddo e sigillo. Sveglia C1 delle 19:00 non ancora arrivata nel turno.
 
