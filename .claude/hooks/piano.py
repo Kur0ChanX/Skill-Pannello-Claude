@@ -219,7 +219,7 @@ def ora_italiana():
 
 def git(*a):
     try:
-        r = subprocess.run(['git', *a], cwd=progetto(), capture_output=True, text=True, timeout=5)
+        r = subprocess.run(['git', '-c', 'core.quotepath=off', *a], cwd=progetto(), capture_output=True, text=True, timeout=5)
         return r.stdout if r.returncode == 0 else None
     except Exception:
         return None

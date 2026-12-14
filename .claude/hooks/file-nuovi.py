@@ -39,7 +39,7 @@ def relativo(progetto, percorso):
 
 
 def nuovi_in_git(progetto):
-    r = subprocess.run(['git', '-C', progetto, 'status', '--porcelain', '--untracked-files=all', '--', 'docs'],
+    r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', progetto, 'status', '--porcelain', '--untracked-files=all', '--', 'docs'],
                        capture_output=True, text=True, timeout=10)
     if r.returncode != 0:
         return []

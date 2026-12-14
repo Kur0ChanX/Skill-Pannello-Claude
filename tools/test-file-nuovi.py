@@ -98,6 +98,18 @@ try:
     controlla(os.path.exists(os.path.join(prog, ".git", "file-nuovi-visti.json")), "memoria in .git/")
     controlla(hook(prog, "", {}, grezzo="non json") == "", "ingresso rotto: silenzio")
     controlla(hook(prog, "Edit", {"file_path": os.path.join(prog, "docs/NUOVO2.md")}) == "", "Edit: non controllato")
+
+    # C9 09-P3: nome con lettere accentate. Prima git lo dava come «docs/novit\\303\\240.md»: nome sbagliato
+    # nel messaggio e seconda fermata al git add dopo quella del Write (nomi diversi nella memoria).
+    accentato = os.path.join(prog, "docs", "novità.md")
+    m = hook(prog, "Write", {"file_path": accentato, "content": "x"})
+    controlla("docs/novità.md" in m, "accenti: Write fermato col nome vero")
+    controlla(hook(prog, "Write", {"file_path": accentato, "content": "x"}) == "", "accenti: secondo Write passa")
+    scrivi(prog, "docs/novità.md")
+    controlla(hook(prog, "Bash", {"command": "git add -A"}) == "", "accenti: git add dopo il Write già visto passa")
+    scrivi(prog, "docs/perché.md")
+    m = hook(prog, "Bash", {"command": "git add -A"})
+    controlla("docs/perché.md" in m and "\\303" not in m, "accenti: git add fermato col nome vero")
 finally:
     shutil.rmtree(base, ignore_errors=True)
 
