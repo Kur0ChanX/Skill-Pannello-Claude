@@ -323,6 +323,9 @@ conta("9 sguardo", "I · sveglia suonata a metà turno e già letta: chiede", ca
 c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "x"))
 c.righe.append({"type": "user", "isCompactSummary": True, "message": {"role": "user", "content": "Riassunto: ferma"}})
 conta("9 sguardo", "riassunto della chat non è un messaggio di Mario: chiede", c.stop(3) is True)
+conta("9 sguardo", "caso vero 14/12 17:1x: «LAVORO FINITO» dopo il blocco «⚠️ Aspettano te» e una riga vuota",
+      caso([M(ON)], fine="✅ FATTO\nDubbi chiusi." + C + "⚠️ Aspettano te: 1\n- Principale r4 · B12 · con l'altro account"
+           "\n- 🔎 Da provare: 2\n\nLAVORO FINITO") is False)
 # 8 · errori: silenzio
 r = subprocess.run([sys.executable, "-I", HOOK, "stop"], input="non json", capture_output=True, text=True)
 conta("8 errori", "ingresso rotto: uscita 0 e silenzio", r.returncode == 0 and r.stdout == "")

@@ -291,7 +291,8 @@ def senza_aspettano(t):
         if "Aspettano te" in r:
             salta = True
             continue
-        if salta and (r.startswith("───") or r.startswith("#") or r.strip().startswith(("✅", "❓", "👉", "🔎", "💡"))):
+        if salta and (not r.strip() or r.startswith("───") or r.startswith("#")
+                      or r.strip().startswith(("✅", "❓", "👉", "💡"))):  # il blocco finisce alla prima riga vuota
             salta = False
         if not salta:
             out.append(r)
@@ -303,10 +304,11 @@ def aspetta_mario(testi):
         t = senza_aspettano(t)
         if ASPETTA.search(t) or DECISIVA.search(t):
             return True
-    if testi:  # «LAVORO FINITO» o una domanda a Mario nelle ultime 3 righe dell'ultimo messaggio
-        righe = [r.strip() for r in senza_aspettano(testi[-1]).splitlines() if r.strip() and not r.startswith("```")]
-        if righe and "LAVORO FINITO" in righe[-1]:
+    if testi:  # «LAVORO FINITO» nell'ultima riga, o una domanda a Mario nelle ultime 3 righe dell'ultimo messaggio
+        crude = [r.strip() for r in testi[-1].splitlines() if r.strip()]
+        if crude and "LAVORO FINITO" in crude[-1]:
             return True
+        righe = [r.strip() for r in senza_aspettano(testi[-1]).splitlines() if r.strip() and not r.startswith("```")]
         if any(r.rstrip("*_ )»").endswith("?") for r in righe[-3:]):
             return True
     return False
@@ -408,8 +410,7 @@ def decidi(dati):
         return ""  # secondo giro: memoria aggiornata, ma mai un secondo blocco (difetto A)
     return (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(s))} (Mario: «{s.get('frase', '')[:50]}»), "
             f"ripartenze {s.get('giri', 0)} di {MAX_GIRI}: manca la sveglia per ripartire. Metti send_later "
-            f"(delay_minutes 1, messaggio «{SVEGLIA_TESTO}»), poi rimanda intero il messaggio finale (quello di prima "
-            f"resta nascosto fra gli strumenti). Se è tutto finito: «LAVORO FINITO» nell'ultima riga; se aspetti "
+            f"(delay_minutes 1, messaggio «{SVEGLIA_TESTO}»), poi chiudi con UNA riga, senza ripetere il messaggio. Se è tutto finito: «LAVORO FINITO» nell'ultima riga; se aspetti "
             f"Mario: la domanda nel blocco ❓ DOMANDE.")
 
 

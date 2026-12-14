@@ -163,6 +163,7 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 - Lo Stop ferma UNA volta solo se manca la sveglia (o un lavoro in sottofondo ancora aperto). Niente sveglia con ❓ DOMANDE, 🛑, 👉 DA FARE TU, una domanda nelle ultime righe o «LAVORO FINITO»: poi il modo aspetta un messaggio di Mario.
 - Tetto: 10 ripartenze di fila senza Mario; una ripartenza senza strumenti chiude il modo. Memoria per sessione in `.git/da-solo/`.
 - Secondo sguardo (analista, 14/12): 9 difetti provati e corretti (segni solo come intestazione, risposta in coda, lavori in sottofondo per id anche fra un turno e l'altro e campo `background_tasks` dello Stop, lancio rifiutato, sveglia già in volo o già letta, tetto detto al turno-sveglia, foto sola di Mario, «LAVORO FINITO» dopo un blocco, riassunto, prefisso [AVVIO]). Prova: 117 casi; il prototipo ne sbaglia 22.
+- Primo uso vero (14/12 17:1x): blocco falso, «LAVORO FINITO» dopo «⚠️ Aspettano te» veniva tolto insieme al blocco. Corretto: il blocco finisce alla prima riga vuota e «LAVORO FINITO» si legge sull'ultima riga intera. Dopo un blocco: UNA riga, come la skill `domande`.
 
 ## 35. Controlli 🔎 provati dal registro: li chiude Claude (14/12, C9 B17 = 1, Mario)
 - Skill `domande` «Controlli 🔎», riga «Chiusi da me»: un 🔎 senza «👁» che il registro della chat prova con un numero lo chiude Claude e lo dice a Mario in una riga; le promesse «👁» restano di Mario.
