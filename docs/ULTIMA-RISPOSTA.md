@@ -1,16 +1,10 @@
-# Ultima risposta di Claude (14/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (14/12/2026 16:55 ora italiana)
 
-Ho capito: vuoi la prima domanda della ricerca.
+Ho capito: vuoi sapere se 1 $ al giorno per la frase grigia è tanto.
 
-## Domande a Mario
-
-❓ DOMANDE
-
-**DOMANDA B14**
-
-📌 Di cosa parliamo: oggi, quando mi scrivi «continua da solo», faccio un pezzo di lavoro, ti mando il resoconto e mi fermo. Il lavoro resta fermo finché non scrivi «vai avanti». Il 13 e 14/12 è successo 19 volte, con il lavoro fermo in tutto 156 minuti.
-
-Ho pronto un controllo che mi fa ripartire da solo, provato su 81 casi veri:
-- **Si ferma sempre** se ti ho fatto una domanda o ti ho chiesto un passo da fare.
-- **Lo spegni tu** con «ferma», «pausa», «aspetta» o una tua domanda.
-- **Si spegne da solo** dopo 4 ore (8 se mi dici tu l'ora) o dopo 10 ripartenze di …
+💡 PARERE
+No, è poco.
+- **Confronto:** questa chat ha consumato circa 400 $ in poco più di 2 giorni, cioè circa 175 $ al giorno. 1 $ è meno dell'1%.
+- **Non paghi a consumo:** il tuo abbonamento non ha costi in più. Quell'1 $ è solo il valore di una piccola parte dei limiti dell'abbonamento.
+- **È una stima incerta:** non è sicuro che quel lavoro in più sia proprio la frase grigia. Spegnerla potrebbe anche non far risparmiare niente.
+- **Se la usi, tienila.** La tua scelta 3 va bene. Il risparmio vero l'ho già preso …
