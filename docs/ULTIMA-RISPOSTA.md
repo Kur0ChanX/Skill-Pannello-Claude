@@ -1,7 +1,8 @@
-# Ultima risposta di Claude (14/12/2026 18:54 ora italiana)
-
-Ho capito: mi proponi di usare Fable per le idee, una sezione alla volta, e lasci a me decidere come.
+# Ultima risposta di Claude (14/12/2026 20:36 ora italiana)
 
 ✅ FATTO
-- **Privacy, controllo finito.** Nella storia del repo non c'è mai stata nessuna chiave o password vera. Però si potevano leggere 2 dati delicati: l'indirizzo del programma della reception e il nome di una collega. Li ho tolti dai file di oggi, con una nota per il kit perché il prossimo aggiornamento non li rimetta.
-- **Scorta più sicura.** La scorta (la copia automatica del lavoro su GitHub) ora toglie da sola email, telefoni, IBAN e codici fiscali dai tuoi messaggi, prima di …
+- **Il passo del piano sulle domande ha ora il testo vero.** Le istruzioni che leggo prima di farti una domanda sono più corte di un quarto. La parte che serve solo «in quel momento» me la consegna il programma quando lancio il comando, così non dipende dalla mia memoria.
+- **Niente è stato riscritto.** Una prova controlla che ogni riga vecchia ci sia ancora: verde. Con una riga tolta apposta diventa rossa, quindi la prova funziona.
+- Salvato su GitHub.
+
+Al piano pronto mancano tre cose: una prova da farti guardare sul telefono, le 6 domande (una alla volta, prima la più importante), …
