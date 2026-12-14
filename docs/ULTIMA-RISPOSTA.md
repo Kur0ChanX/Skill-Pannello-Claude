@@ -1,9 +1,6 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (14/12/2026 15:07 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: da ora gli aiutanti servono prima a fare meglio il lavoro, e solo dopo a fare prima. Mi chiedi anche di verificare tutto: CLAUDE.md, le preferenze e ogni altra regola.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
-
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+✅ FATTO
+- **Regola cambiata**: gli aiutanti servono per un secondo sguardo, per guardare il problema da più lati e per verifiche che provano a smontare il lavoro. La velocità viene dopo. Restano due protezioni: il motore scelto apposta e il costo stimato prima di lanciarli. È scritta nelle regole e nelle due abilità che ne parlano, ed è anche una nota per il kit, così vale per tutti i progetti. Le 8 prove delle …
