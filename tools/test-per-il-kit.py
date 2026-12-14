@@ -77,8 +77,10 @@ with tempfile.TemporaryDirectory() as d:
     scrivi(p, ".claude/hooks/tre.py", "print('tre')\n")
     scrivi(p, "tools/test-tre.py", "assert 'tre'\n")
     scrivi(p, "tools/test-solo-mio.py", "assert 'progetto'\n")
+    # C9 14/12: i dati di una prova in una cartella citata in LEGGIMI («`tools/copioni-x/`») partono anche loro
+    scrivi(p, "tools/copioni-x/uno.js", "agent('x')\n")
     scrivi(p, "docs/per-il-kit/LEGGIMI.md", "# note\n## 1 · hook due (`tools/test-due.py`, `vecchia.patch`)\n"
-           "## 2 · `tools/attrezzo.py`\n")
+           "## 2 · `tools/attrezzo.py`, dati in `tools/copioni-x/`\n")
     scrivi(p, "docs/per-il-kit/vecchia.patch", "diff finto\n")
     scrivi(p, "archivio/vecchia.patch", "diff finto\n")
     scrivi(p, "docs/kit-progetto/VERSIONE", "Kit 9 · 01/12/2026 · Preferenze v1\n")
@@ -95,6 +97,7 @@ with tempfile.TemporaryDirectory() as d:
     for rel in (".claude/hooks/uno.py", "docs/kit-progetto/REGOLE.md", ".claude/hooks/due.py", "tools/test-due.py",
                 "tools/attrezzo.py", "tools/test-attrezzo.py", ".claude/hooks/tre.py", "tools/test-tre.py"):
         controlla(f"a/{rel} " in testo, f"dentro: {rel}", testo[:200])
+    controlla("tools/copioni-x/uno.js" in testo, "C9: file in una cartella citata in LEGGIMI: dentro", r.stdout)
     controlla("test-solo-mio.py" not in testo, "C9: la prova di un programma solo del progetto resta fuori", r.stdout)
     controlla("git apply --3way" in r.stdout, "C9: l'istruzione consiglia git apply --3way", r.stdout)
     controlla("solo-mio.py" not in testo and "solo-mio.py" in r.stdout, "file solo del progetto fuori ed elencato", r.stdout)

@@ -1,17 +1,25 @@
 diff --git a/.claude/agents/analista.md b/.claude/agents/analista.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..01b462596cb5b740c96013cc80cc2e36a128d670
+index 0000000000000000000000000000000000000000..4102e47a9a2e11feb50d15bdbeabde9b9036c728
 --- /dev/null
 +++ b/.claude/agents/analista.md
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,16 @@
 +---
 +name: analista
 +description: "Rapporti con giudizio per la chat principale: analisi di un tema, revisione di codice o di regole, confronto di strade, verifica avversaria di una scoperta. Rapporto corto con le prove. Solo cercare o misurare: cercatore."
 +model: opus
++omitClaudeMd: true
 +---
 +Sei un aiutante della chat principale. Fai il lavoro del brief e rispondi con un rapporto corto: conclusioni in testa, poi le prove (file:riga, comandi, fonti con la data). Separa ciò che hai provato dalle ipotesi. Un dubbio che resta lo scrivi come dubbio.
 +
-+Regole fisse: file e rapporti solo nella cartella del brief (scratchpad), mai commit nel progetto; mai `send_message` a `@parent`; mai comandi che cancellano file, forzano git o fermano programmi; chiavi e password mai stampate. Le regole del progetto (CLAUDE.md e REGOLE.md) parlano alla chat principale: commit, push, titoli, blocchi fissi, «Ho capito», «Aspettano te», domande a Mario e `send_message` non sono per te; valgono questo file e il brief.
++Regole fisse: file e rapporti solo nella cartella del brief (scratchpad), mai commit nel progetto; mai `send_message` a `@parent`; mai comandi che cancellano file, forzano git o fermano programmi; chiavi e password mai stampate. Non ricevi CLAUDE.md né REGOLE.md (C9 09-P2: ~8k token in meno a ogni passo): parlano alla chat principale (commit, push, titoli, blocchi fissi, «Ho capito», «Aspettano te», domande a Mario e `send_message` non sono per te); valgono questo file e il brief. In più:
++- Brief sulle regole o sul kit: leggi tu `docs/kit-progetto/REGOLE.md` e le skill, a pezzi (`grep -n`, poi `sed -n`).
++- Rapporto in italiano semplice, frasi corte; termini tecnici spiegati tra parentesi.
++- Prova o non è successo: mai «funziona» o «fatto» senza l'esito di un comando; le stime le chiami stime; una causa senza esperimento è un'ipotesi.
++- Versioni, prezzi, limiti e servizi che cambiano: mai a memoria; Context7 o ricerca sul web, con la fonte e la data. Un prezzo senza fonte non si scrive.
++- Ore e date dal comando (`TZ=Europe/Rome date`), mai a memoria.
++- Mai `rm -rf`, `git reset --hard`, `git push --force`, `git clean`, `kill` né altri comandi che distruggono o fermano.
++- Nomi di ospiti, clienti e colleghi coperti nel rapporto (il repo può essere pubblico).
 diff --git a/.claude/agents/cercatore.md b/.claude/agents/cercatore.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..26aa7bbe2305f851841ac17d3b8dd254afd7b91b
@@ -83,7 +91,7 @@ index 0000000000000000000000000000000000000000..a6901feeb3629e8288155c54e2af3465
 +    except Exception:
 +        sys.exit(0)
 diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
-index 74ce58c38457bbd071a81a625a26507830fbde1f..7e30ac4f6f70f9fa586e920933caad3dfd5b28e7 100644
+index 74ce58c38457bbd071a81a625a26507830fbde1f..28c8b5906c934b016bdf17a550df709e7f29b325 100644
 --- a/.claude/hooks/avvio-check.py
 +++ b/.claude/hooks/avvio-check.py
 @@ -95,7 +95,7 @@ def run(*args, timeout=20):
@@ -91,7 +99,7 @@ index 74ce58c38457bbd071a81a625a26507830fbde1f..7e30ac4f6f70f9fa586e920933caad3d
          return 1, ""
      try:
 -        r = subprocess.run(["git", *args], capture_output=True, text=True, timeout=timeout, cwd=CWD)
-+        r = subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True, timeout=timeout, cwd=CWD)
++        r = subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True, errors="replace", timeout=timeout, cwd=CWD)
          return r.returncode, r.stdout.strip()
      except Exception:
          return 1, ""
@@ -281,40 +289,44 @@ index 74ce58c38457bbd071a81a625a26507830fbde1f..7e30ac4f6f70f9fa586e920933caad3d
              avvisi.append(f"Avvio lento ({time.time() - INIZIO:.0f} s): {', '.join(tempi)}.")
      except Scaduto:
 diff --git a/.claude/hooks/cancello-fatto.py b/.claude/hooks/cancello-fatto.py
-index 985bc42bc9abb65969abb9464baf12408644d1b2..9c7ea397232cfba72fde5a98d8f7406fa4363a1d 100644
+index 985bc42bc9abb65969abb9464baf12408644d1b2..99a66b93e062d1421af3a7ad2230e781a987e8ae 100644
 --- a/.claude/hooks/cancello-fatto.py
 +++ b/.claude/hooks/cancello-fatto.py
-@@ -176,7 +176,7 @@ def leggi_transcript(percorso, progetto, scelte):
+@@ -176,8 +176,8 @@ def leggi_transcript(percorso, progetto, scelte):
  
  def modifiche_sporche(progetto, scelte):
      try:
 -        r = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=all'], cwd=progetto,
+-                           capture_output=True, text=True, timeout=10)
 +        r = subprocess.run(['git', '-c', 'core.quotepath=off', 'status', '--porcelain', '--untracked-files=all'], cwd=progetto,
-                            capture_output=True, text=True, timeout=10)
++                           capture_output=True, text=True, errors='replace', timeout=10)
      except Exception:
          return 0.0, ''
+     piu_nuova, quale = 0.0, ''
 @@ -233,7 +233,7 @@ def main():
  
  def git_righe(progetto, *argomenti):
      try:
 -        r = subprocess.run(['git', '-C', progetto, *argomenti], capture_output=True, text=True, timeout=4)
-+        r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', progetto, *argomenti], capture_output=True, text=True, timeout=4)
++        r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', progetto, *argomenti], capture_output=True, text=True, errors='replace', timeout=4)
      except (OSError, subprocess.TimeoutExpired):
          return []
      return [x for x in r.stdout.splitlines() if x.strip()] if r.returncode == 0 else []
 diff --git a/.claude/hooks/file-nuovi.py b/.claude/hooks/file-nuovi.py
-index cac0706069bc223f99d213872d8cb8488c037cbe..a55293d391d20c844b5b68d9b1d5a5af2daee387 100644
+index cac0706069bc223f99d213872d8cb8488c037cbe..f9b847dc2d87fae36f4446c4b3474e334c36cebf 100644
 --- a/.claude/hooks/file-nuovi.py
 +++ b/.claude/hooks/file-nuovi.py
-@@ -39,7 +39,7 @@ def relativo(progetto, percorso):
+@@ -39,8 +39,8 @@ def relativo(progetto, percorso):
  
  
  def nuovi_in_git(progetto):
 -    r = subprocess.run(['git', '-C', progetto, 'status', '--porcelain', '--untracked-files=all', '--', 'docs'],
+-                       capture_output=True, text=True, timeout=10)
 +    r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', progetto, 'status', '--porcelain', '--untracked-files=all', '--', 'docs'],
-                        capture_output=True, text=True, timeout=10)
++                       capture_output=True, text=True, errors='replace', timeout=10)
      if r.returncode != 0:
          return []
+     nuovi = []
 diff --git a/.claude/hooks/file-snelli.py b/.claude/hooks/file-snelli.py
 index 835f68c87a5d9f52f09f2049fc0297956ae7f86b..044f4e8d459d7ad415de988762164402b0d96ac8 100644
 --- a/.claude/hooks/file-snelli.py
@@ -359,7 +371,7 @@ index 835f68c87a5d9f52f09f2049fc0297956ae7f86b..044f4e8d459d7ad415de988762164402
          testi.append('📏 File snelli (C220): ' + ' '.join(avvisi)
                       + ' Togli il finito e la storia (vanno in docs/DA-FARE-FATTE.md o docs/ERRORI-STORIA.md):'
 diff --git a/.claude/hooks/file-vecchi.py b/.claude/hooks/file-vecchi.py
-index 2e83e9c58dce68e2411acd9b061262f65f2101fb..ef122187439e16b4b9872e5984edb5502e731019 100644
+index 2e83e9c58dce68e2411acd9b061262f65f2101fb..794e264d401f4baf7b65a32a7eb0c17860e1465e 100644
 --- a/.claude/hooks/file-vecchi.py
 +++ b/.claude/hooks/file-vecchi.py
 @@ -31,7 +31,7 @@ MAX_MEMORIA = 400
@@ -367,12 +379,12 @@ index 2e83e9c58dce68e2411acd9b061262f65f2101fb..ef122187439e16b4b9872e5984edb550
  
  def git(cartella, *argomenti):
 -    r = subprocess.run(['git', '-C', cartella, *argomenti], capture_output=True, text=True, timeout=TEMPO)
-+    r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', cartella, *argomenti], capture_output=True, text=True, timeout=TEMPO)
++    r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', cartella, *argomenti], capture_output=True, text=True, errors='replace', timeout=TEMPO)
      return r.stdout.strip() if r.returncode == 0 else None
  
  
 diff --git a/.claude/hooks/foto-check.py b/.claude/hooks/foto-check.py
-index e283b697e7c801f4c5cdde349c7886a2d81f49c9..5c88a5cb1f4f92423c58ea6fcc8e7fa52f94fec8 100644
+index e283b697e7c801f4c5cdde349c7886a2d81f49c9..1eff403eb2b8b600522503e287a34a5eb6d9a74d 100644
 --- a/.claude/hooks/foto-check.py
 +++ b/.claude/hooks/foto-check.py
 @@ -83,7 +83,7 @@ NON_APP = re.compile(r'non-?app', re.I)
@@ -380,7 +392,7 @@ index e283b697e7c801f4c5cdde349c7886a2d81f49c9..5c88a5cb1f4f92423c58ea6fcc8e7fa5
  def _git(radice, *argomenti):
      try:
 -        r = subprocess.run(['git', '-C', radice, *argomenti], capture_output=True, text=True, timeout=10)
-+        r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', radice, *argomenti], capture_output=True, text=True, timeout=10)
++        r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', radice, *argomenti], capture_output=True, text=True, errors='replace', timeout=10)
          return r.stdout if r.returncode == 0 else None
      except (OSError, subprocess.SubprocessError):
          return None
@@ -542,7 +554,7 @@ index 51dded5233af6aebda314ae69275916d7beefb65..097d40203b8b294a44072cbdcf75a0cc
      avviso = None
      if ctx >= PV[1] and not st.get("p2"):
 diff --git a/.claude/hooks/kit-push.py b/.claude/hooks/kit-push.py
-index bd73d7119ebd58068762decfb9a7368927179acd..b477d7312be9ef8f7225af8374fc18b2d82d2e3b 100644
+index bd73d7119ebd58068762decfb9a7368927179acd..6753b0e2ff2d883dd067fabb4bc8af8a6623c2de 100644
 --- a/.claude/hooks/kit-push.py
 +++ b/.claude/hooks/kit-push.py
 @@ -22,7 +22,7 @@ SCRIPT = os.path.join('tools', 'fai-pacchetto.py')
@@ -550,12 +562,68 @@ index bd73d7119ebd58068762decfb9a7368927179acd..b477d7312be9ef8f7225af8374fc18b2
  
  def git(cartella, *a):
 -    r = subprocess.run(['git', *a], cwd=cartella, capture_output=True, text=True, timeout=5)
-+    r = subprocess.run(['git', '-c', 'core.quotepath=off', *a], cwd=cartella, capture_output=True, text=True, timeout=5)
++    r = subprocess.run(['git', '-c', 'core.quotepath=off', *a], cwd=cartella, capture_output=True, text=True, errors='replace', timeout=5)
      return r.stdout.strip() if r.returncode == 0 else ''
  
  
+diff --git a/.claude/hooks/notifiche-lette.py b/.claude/hooks/notifiche-lette.py
+index 75e550690bd06d70f1f682188f306d540ba70096..df3662a7f1029cd2e811aa7d72492173211d125a 100644
+--- a/.claude/hooks/notifiche-lette.py
++++ b/.claude/hooks/notifiche-lette.py
+@@ -1,6 +1,9 @@
+ #!/usr/bin/env python3
+ """Notifiche lette prima di chiudere il turno (hook Stop, E357: Principale 572 il 10/11 ha rifatto a Mario una domanda
+ a cui aveva già risposto, perché un messaggio di un'altra chat aspettava in coda e non aveva chiamato ReadNotifications).
++C9-13 P4 (14/12): una notifica fatta SOLO di sveglie («scheduled trigger», le mie send_later) non conta: arriva comunque
++come turno nuovo e non porta risposte di Mario (4 blocchi falsi su 4 nel registro 12-14/12). Accanto a qualunque altra
++voce (altre chat, GitHub, formato nuovo) blocca come prima: sbaglia dalla parte sicura.
+ 
+ Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se nella trascrizione l'ultima notifica messa in coda
+ (riga `queue-operation` «enqueue» con `queued-remote-notifications`: messaggi di altre chat, GitHub, sveglie) è più nuova
+@@ -11,10 +14,21 @@ Prova: python3 -I tools/test-notifiche-lette.py
+ """
+ import datetime
+ import json
++import re
+ import sys
+ 
+ SEGNO_CODA = "queued-remote-notifications"
+ STRUMENTO = "ReadNotifications"
++RIASSUNTO = re.compile(r"<summary>(.*?)</summary>", re.S)
++
++
++def solo_sveglie(contenuto):
++    """C9-13 P4: True se la notifica in coda è fatta solo di sveglie («scheduled trigger (…): N»)."""
++    m = RIASSUNTO.search(contenuto)
++    if not m or "scheduled trigger" not in m.group(1):
++        return False
++    resto = re.sub(r"scheduled trigger \([^)]*\):\s*\d+", "", m.group(1))
++    return not re.search(r"[A-Za-z][^():,]*:\s*\d+", resto)
+ 
+ 
+ def ultimi_orari(percorso):
+@@ -24,8 +38,9 @@ def ultimi_orari(percorso):
+         for riga in f:
+             if '"queue-operation"' in riga and SEGNO_CODA in riga:
+                 d = json.loads(riga)
++                testo = str(d.get("content", ""))
+                 if d.get("type") == "queue-operation" and d.get("operation") == "enqueue" \
+-                        and SEGNO_CODA in str(d.get("content", "")):
++                        and SEGNO_CODA in testo and not solo_sveglie(testo):
+                     coda = max(coda, str(d.get("timestamp", "")))
+             elif STRUMENTO in riga and '"tool_use"' in riga and '"assistant"' in riga:
+                 d = json.loads(riga)
+@@ -56,7 +71,7 @@ def main():
+     coda, letta = ultimi_orari(dati["transcript_path"])
+     if not coda or coda <= letta:
+         return 0
+-    print(f"Notifica non letta (in coda dalle {ora_italiana(coda)}: messaggio di un'altra chat, GitHub o sveglia, E357): "
++    print(f"Notifica non letta (in coda dalle {ora_italiana(coda)}: messaggio di un'altra chat o GitHub, E357): "
+           "chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), "
+           "correggi il messaggio finale.", file=sys.stderr)
+     return 2
 diff --git a/.claude/hooks/ora-futura.py b/.claude/hooks/ora-futura.py
-index 5025be9e296e94a3f885e7a194d7fc1591a67681..2baf2b3c04c42bd1416423edf6fe2589646b2411 100644
+index 5025be9e296e94a3f885e7a194d7fc1591a67681..8e2e2e404410702caae0504c90869b9ca5d5a481 100644
 --- a/.claude/hooks/ora-futura.py
 +++ b/.claude/hooks/ora-futura.py
 @@ -7,7 +7,7 @@ oltre 5 minuti: un'ora messa «a stima» in un documento come se fosse un fatto
@@ -591,6 +659,15 @@ index 5025be9e296e94a3f885e7a194d7fc1591a67681..2baf2b3c04c42bd1416423edf6fe2589
              d = DATA.search(riga[max(0, s - 24):s])
              if d:
                  avanti = t - minuti
+@@ -80,7 +82,7 @@ def sospette(aggiunte, tolte, adesso):
+ def del_commit(cartella):
+     """Righe aggiunte e tolte dall'ultimo commit nei file guardati; ([], set()) se è un merge o non è appena fatto."""
+     r = subprocess.run(['git', '-c', 'core.quotepath=off', 'show', 'HEAD', '-U0', '--no-color', '--format=%P|%ct', '--',
+-                        *[c.rstrip('/') for c in CARTELLE]], cwd=cartella, capture_output=True, text=True, timeout=8)
++                        *[c.rstrip('/') for c in CARTELLE]], cwd=cartella, capture_output=True, text=True, errors='replace', timeout=8)
+     testa, _, corpo = r.stdout.partition('\n')
+     genitori, _, quando = testa.partition('|')
+     if r.returncode or len(genitori.split()) > 1 or abs(time.time() - int(quando or 0)) > FRESCO:
 @@ -113,7 +115,7 @@ def main():
              altre = f' e altre {len(trovate) - MASSIMO}' if len(trovate) > MASSIMO else ''
              testo = (f'Ora nel futuro (E399): nel commit appena fatto {elenco}{altre}; ora italiana vera '
@@ -601,7 +678,7 @@ index 5025be9e296e94a3f885e7a194d7fc1591a67681..2baf2b3c04c42bd1416423edf6fe2589
                               ensure_ascii=False))
      except Exception:  # noqa: BLE001
 diff --git a/.claude/hooks/piano.py b/.claude/hooks/piano.py
-index ea7a1d132f88c3d1663fb2e128c86152f16f7221..f27a835b92e71d3ef026741e5c0ad4658e1ffa39 100644
+index ea7a1d132f88c3d1663fb2e128c86152f16f7221..e91709245bad531d505300f30d5796a1bf1376d6 100644
 --- a/.claude/hooks/piano.py
 +++ b/.claude/hooks/piano.py
 @@ -219,7 +219,7 @@ def ora_italiana():
@@ -609,12 +686,12 @@ index ea7a1d132f88c3d1663fb2e128c86152f16f7221..f27a835b92e71d3ef026741e5c0ad465
  def git(*a):
      try:
 -        r = subprocess.run(['git', *a], cwd=progetto(), capture_output=True, text=True, timeout=5)
-+        r = subprocess.run(['git', '-c', 'core.quotepath=off', *a], cwd=progetto(), capture_output=True, text=True, timeout=5)
++        r = subprocess.run(['git', '-c', 'core.quotepath=off', *a], cwd=progetto(), capture_output=True, text=True, errors='replace', timeout=5)
          return r.stdout if r.returncode == 0 else None
      except Exception:
          return None
 diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
-index 9dd5f1811b0f112d99b35f17f289f0c2dc75af7f..340443b34e8b4fd77ce855d2321a82a8a90f514c 100644
+index 9dd5f1811b0f112d99b35f17f289f0c2dc75af7f..14cdf4b20a6df9cece895951a1f69c8a033eef32 100644
 --- a/.claude/hooks/ponte-riassunto.py
 +++ b/.claude/hooks/ponte-riassunto.py
 @@ -40,7 +40,7 @@ In testa, prima della voce 1, due righe: «ULTIMA RICHIESTA: <parole dell'utente
@@ -641,7 +718,7 @@ index 9dd5f1811b0f112d99b35f17f289f0c2dc75af7f..340443b34e8b4fd77ce855d2321a82a8
  def git(*args, tempo=10):
      try:
 -        return subprocess.run(['git', '-C', DIR, *args], capture_output=True, text=True, timeout=tempo).stdout.strip()
-+        return subprocess.run(['git', '-c', 'core.quotepath=off', '-C', DIR, *args], capture_output=True, text=True, timeout=tempo).stdout.strip()
++        return subprocess.run(['git', '-c', 'core.quotepath=off', '-C', DIR, *args], capture_output=True, text=True, errors='replace', timeout=tempo).stdout.strip()
      except Exception:
          return ''
  
@@ -745,7 +822,66 @@ index 9dd5f1811b0f112d99b35f17f289f0c2dc75af7f..340443b34e8b4fd77ce855d2321a82a8
      try:
          with open(os.path.join(DIR, '.claude', 'riassunto.json'), encoding='utf-8') as f:
              rj = json.load(f)
-@@ -537,25 +585,40 @@ def parte_a(cc, percorso, p, ripiego):
+@@ -511,6 +559,49 @@ def quiz_di_oggi(nome):
+     return bool(re.search(rf'^\|\s*\d+\s*\|\s*{oggi}\s*\|', testo, re.M))
+ 
+ 
++def scorta_da_unire():
++    """C9 (nuova, 14/12): dopo un riassunto senza consegne nessuno unisce più la PROPRIA scorta (l'avvio la guarda solo
++    in una sessione nuova) e il registro dei messaggi di Mario nel ramo resta indietro. Solo riferimenti locali scritti da
++    scorta.py (`refs/<nome>` e `refs/remotes/origin/<nome>`): niente rete, e mai un merge qui dentro (albero sporco o
++    conflitto lascerebbero il ramo a metà mentre parte il riassunto). Una riga, o '' (nel dubbio: muto)."""
++    try:
++        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++        import scorta as sc
++        gitdir, ramo = git('rev-parse', '--absolute-git-dir'), git('symbolic-ref', '-q', '--short', 'HEAD')
++        chi, data = sc._sessione_file(gitdir) if gitdir else ('', '')
++        with open(os.path.join(gitdir, 'scorta-ruolo'), encoding='utf-8') as f:
++            ruolo = f.read().strip()
++        if not (ramo and chi and data and ruolo in sc.RUOLI):
++            return ''
++        nome = f'scorta-{ruolo}-{data}-{chi}/{ramo}'  # come scorta.nome_scorta, senza ls-remote
++        locale = git('rev-parse', '-q', '--verify', f'refs/{nome}')
++        remota = git('rev-parse', '-q', '--verify', f'refs/remotes/origin/{nome}')
++        if remota and (not locale or sc.run('merge-base', '--is-ancestor', locale, remota, timeout=5)[0] == 0):
++            rif = f'origin/{nome}'
++        elif locale:
++            rif = f'refs/{nome}'  # push della scorta non riuscito: il lavoro è solo qui
++        else:
++            return ''
++        if sc.run('merge-base', '--is-ancestor', rif, 'HEAD', timeout=5)[0] == 0:
++            return ''
++        resto = max(1.0, OLTRE - (time.monotonic() - INIZIO))  # sotto i 15 s lavoro_della_scorta non scava (niente fetch)
++        if sc.lavoro_della_scorta(rif, 'HEAD', time.time() + min(10.0, resto)) != 'nuovo':
++            return ''
++        # La scorta copia anche i file non salvati di questa chat (git add -A), anche in una versione più vecchia: quelli
++        # non sono lavoro da unire. Conta solo un messaggio dell'utente che il ramo non ha, o un file che la scorta cambia
++        # e che qui è ancora uguale al ramo (lavoro che qui non c'è).
++        if not sc.messaggi_nuovi(rif, 'HEAD'):
++            sporchi = set(git('diff', '--name-only', 'HEAD').splitlines()) | \
++                set(git('ls-files', '--others', '--exclude-standard').splitlines())  # cambiati qui (anche non aggiunti)
++            if not any(f not in sporchi for f in git('diff', '--name-only', 'HEAD', rif).splitlines()
++                       if f not in sc.FILE_SCORTA and not f.startswith((sc.ARCHIVIO + '/', sc.CONSUMO))):
++                return ''
++        return (f'SCORTA DA UNIRE: git merge --no-edit {rif} (la tua scorta ha lavoro o messaggi dell\'utente che il ramo '
++                'non ha; prima un commit del lavoro in corso, poi il merge normale e git push; con un conflitto fermati e dillo)')
++    except Exception:
++        return ''
++
++
+ def parte_a(cc, percorso, p, ripiego):
+     manca, fisse, altre = [], [], []
+     tardi = orologio(manca)
+@@ -532,30 +623,49 @@ def parte_a(cc, percorso, p, ripiego):
+         ([f'ramo indietro di {indietro} (fetch e merge normale prima di lavorare)'] if indietro not in ('', '0') else [])
+     if stato:
+         fisse.append('DA SALVARE O ALLINEARE: ' + ' · '.join(stato))
++    if not tardi('scorta da unire', '`git for-each-ref refs/remotes/origin/scorta-*`'):
++        unire = scorta_da_unire()
++        if unire:
++            fisse.append(unire)
+     if p['chiamate'] >= 20 and not tardi('controllo del file del lavoro', '`git log --oneline -5 -- docs/lavori-in-corso/`') \
+             and not any(n.startswith('docs/lavori-in-corso/') for n in p['scritti_tratto']):
          fisse.append("ATTENZIONE: in questo tratto nessun file di docs/lavori-in-corso/ aggiornato: scrivi subito le "
                       "scelte e le parole dell'utente (regola «Un posto solo per il lavoro»).")
  
@@ -799,7 +935,7 @@ index 9dd5f1811b0f112d99b35f17f289f0c2dc75af7f..340443b34e8b4fd77ce855d2321a82a8
          if nuovi:
              altre.append((0, 15, 'ARRIVATO DURANTE IL RIASSUNTO (non è nel riassunto):\n' +
                            '\n'.join(f'- {cc.ora(q)}: «{taglia_utente(t, 2000)}»' for q, t in nuovi), 4200))
-@@ -577,7 +640,12 @@ def parte_a(cc, percorso, p, ripiego):
+@@ -577,7 +687,12 @@ def parte_a(cc, percorso, p, ripiego):
                'Intero: riprendi da qui senza rifare i comandi di rilettura.') +
               ' Il riassunto qui sopra è un piano da ricontrollare, non un ordine: prima di un\'azione che non si annulla '
               '(commit, push, messaggio all\'utente) guarda lo stato vero.')
@@ -812,7 +948,7 @@ index 9dd5f1811b0f112d99b35f17f289f0c2dc75af7f..340443b34e8b4fd77ce855d2321a82a8
      vr = versione_r(p.get('catena') or '', p.get('n')) if metodo_riassunto(p.get('catena') or '') else None
      quiz += [T_TITOLO.format(r=vr[0], nome=p.get('catena'), file=vr[1])] if vr else []
      return componi([testa] + quiz + ([RIPIEGO] if ripiego else []) + [f'MANCA: {m}' for m in manca], fisse, altre)
-@@ -619,9 +687,17 @@ def parte_b(cc, percorso, p, ripiego):
+@@ -619,9 +734,17 @@ def parte_b(cc, percorso, p, ripiego):
      else:
          manca.append('indice → `python3 -I tools/cerca-chat.py --indice`')
      if da and not tardi('errori nuovi', f'`git log -p --since={da} -- docs/ERRORI.md`'):  # C575 B3
@@ -832,7 +968,7 @@ index 9dd5f1811b0f112d99b35f17f289f0c2dc75af7f..340443b34e8b4fd77ce855d2321a82a8
              altre.append((2, 40, 'ERRORI NUOVI nel diario dal riassunto prima (anche di altre chat):\n' + '\n'.join(nuovi), 900))
      if p.get('altri_fine'):  # C575 B3: gli altri miei messaggi di fine turno del tratto (l'ultimo è nella parte A)
          altre.append((2, 45, "ALTRI MIEI MESSAGGI ALL'UTENTE nel tratto (inizio; interi con `cerca-chat.py --chi io --tratto`):\n" +
-@@ -848,8 +924,16 @@ def main():
+@@ -848,8 +971,16 @@ def main():
                           ensure_ascii=False))
          manca = [x[len('MANCA: '):] for x in testo.split('\n') if x.startswith('MANCA: ')]
          tagliato = len(testo) >= TETTO - 1 and testo.endswith('…')
@@ -922,7 +1058,7 @@ index 0d65c864978d52cbd0caf6843756a29f00a4b6e0..52b0937a745155b16eff62b7cf66a314
          return False
      if "export const register" not in testi[MODULO] or f"VERSIONE = '{j['versione']}'" not in testi[MODULO]:
 diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
-index f4f70f124b1930aa56e1fc0ffd2a311dacffa338..26caf14c37f75942177937a4e6b378f7909cf310 100644
+index f4f70f124b1930aa56e1fc0ffd2a311dacffa338..b44b362a9a88edf65b8e0526063fe3afac55f9dc 100644
 --- a/.claude/hooks/scorta.py
 +++ b/.claude/hooks/scorta.py
 @@ -63,6 +63,7 @@ FILE_SCORTA = tuple(FILE_MSG.values()) + tuple(FILE_REGISTRO.values()) + tuple(F
@@ -951,7 +1087,7 @@ index f4f70f124b1930aa56e1fc0ffd2a311dacffa338..26caf14c37f75942177937a4e6b378f7
  def run(*args, env=None, inp=None, timeout=30):
      try:
 -        r = subprocess.run(["git", *args], capture_output=True, text=True, timeout=timeout, cwd=CWD,
-+        r = subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True, timeout=timeout, cwd=CWD,
++        r = subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True, errors="replace", timeout=timeout, cwd=CWD,
                             env=env, input=inp)
          return r.returncode, r.stdout.strip()
      except Exception:
@@ -1571,7 +1707,7 @@ index 0000000000000000000000000000000000000000..0856c324f37c9d2965c1cc32bcac1f9a
 +    except Exception:
 +        sys.exit(0)
 diff --git a/.claude/settings.json b/.claude/settings.json
-index def25f8d9fca95416d00c4fed1ac7f08e4bb3f59..757166c39d20615b286debeedc44d6ff389813d4 100644
+index def25f8d9fca95416d00c4fed1ac7f08e4bb3f59..a41842ed24af536f52e3ebe6423c59415a235a7b 100644
 --- a/.claude/settings.json
 +++ b/.claude/settings.json
 @@ -120,52 +120,52 @@
@@ -1686,16 +1822,19 @@ index def25f8d9fca95416d00c4fed1ac7f08e4bb3f59..757166c39d20615b286debeedc44d6ff
              "timeout": 10
            }
          ]
-@@ -256,7 +271,7 @@
+@@ -256,8 +271,9 @@
          "hooks": [
            {
              "type": "command",
 -            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardia.py\" 2>/dev/null || true",
+-            "timeout": 20
 +            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardia.py\" 2>/dev/null || echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Guardia rotta: comandi fermi finché non è riparata (python3 -I tools/test-guardia.py). Dillo a Mario.\"}}'",
-             "timeout": 20
++            "timeout": 20,
++            "onFailure": "block"
            }
          ]
-@@ -321,7 +336,7 @@
+       },
+@@ -321,7 +337,7 @@
          "hooks": [
            {
              "type": "command",
@@ -1704,7 +1843,7 @@ index def25f8d9fca95416d00c4fed1ac7f08e4bb3f59..757166c39d20615b286debeedc44d6ff
            }
          ]
        }
-@@ -361,7 +376,7 @@
+@@ -361,7 +377,7 @@
          "hooks": [
            {
              "type": "command",
@@ -1713,7 +1852,7 @@ index def25f8d9fca95416d00c4fed1ac7f08e4bb3f59..757166c39d20615b286debeedc44d6ff
              "timeout": 30
            },
            {
-@@ -479,17 +494,18 @@
+@@ -479,17 +495,18 @@
      }
    ],
    "skillOverrides": {
@@ -1952,7 +2091,7 @@ index 9c722da461f28626b6d2d6ef85247d359b0c1712..2e59ee2f7c2f8851a49be6efd61ab944
  
  # Unione di una PR
 diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
-index ea6583ddb0487ee2bc97c8b1d1a718ce5adbe0be..1e286d2347b09e6e2acd3e723dac9d3c1e65b2e3 100644
+index ea6583ddb0487ee2bc97c8b1d1a718ce5adbe0be..8d7ce0f148cfc38c525f2cbaed42c198f3a9a0d5 100644
 --- a/docs/kit-progetto/REGOLE.md
 +++ b/docs/kit-progetto/REGOLE.md
 @@ -15,35 +15,35 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
@@ -1980,8 +2119,9 @@ index ea6583ddb0487ee2bc97c8b1d1a718ce5adbe0be..1e286d2347b09e6e2acd3e723dac9d3c
  - Bloccato o frenato da una regola: lo dico subito col perché, Mario mi sblocca. Mai a testa bassa in silenzio.
  
  ## Domande a Mario
- - Prima cerco nei documenti e in `archivio/`: le cose già decise non si chiedono. Chiedo solo: cosa cambia per chi usa l'app, gusti, soldi, cose che può fare solo lui, cose rischiose sui dati veri; il resto lo decido e lo dico.
+-- Prima cerco nei documenti e in `archivio/`: le cose già decise non si chiedono. Chiedo solo: cosa cambia per chi usa l'app, gusti, soldi, cose che può fare solo lui, cose rischiose sui dati veri; il resto lo decido e lo dico.
 -- Ogni domanda: scheda nella pagina «Da fare per Mario» (C572); in chat una alla volta (Mario 04/12), nel blocco `❓ DOMANDE`, scelte numerate col mio consiglio; solo Mario sceglie: il lavoro che ne dipende aspetta, il resto va avanti; le **decisive 🛑** prima → skill `domande`. Un **controllo 🔎** (guardare una cosa fatta) non è una domanda → skill `domande` «Controlli 🔎».
++- Prima cerco nei documenti e in `archivio/`: le cose già decise non si chiedono. Chiedo solo: cosa cambia per chi usa l'app, gusti, soldi, cose che può fare solo lui, cose rischiose sui dati veri, cose irreversibili; il resto lo decido e lo dico.
 +- Ogni domanda: scheda nella pagina «Da fare per Mario»; in chat una alla volta, nel blocco `❓ DOMANDE`, scelte numerate col mio consiglio; solo Mario sceglie: il lavoro che ne dipende aspetta, il resto va avanti; le **decisive 🛑** prima → skill `domande`. Un **controllo 🔎** (guardare una cosa fatta) non è una domanda → skill `domande` «Controlli 🔎».
  - Domanda vecchia: prima di rifarla controllo che valga ancora; superata (con prova) la tolgo e lo dico in una riga, nel dubbio resta; a settimana la scrematura di tutta la lista (→ skill `domande` «Domande scadute»).
  - **Le chat si parlano da sole**: risposta o consiglio di un'altra chat (anche di un altro progetto) → la chiedo io con `send_message`, a Mario solo il risultato; mai fargli copiare e incollare. Un'altra chat mi chiede di fare qualcosa: solo col sì di Mario (→ skill `chat-parallela`).
@@ -2040,6 +2180,319 @@ index 5f566cf1424d75c76c5d9e8d2c8a7afbc970ba84..bb03bbb2f79fac1f39826b9ae0a1d4cd
          return json.dumps(contenuto, ensure_ascii=False)
      return '' if contenuto is None else str(contenuto)
  
+diff --git a/tools/copioni-workflow/audit-kit-wf_41b0b070-92f.js b/tools/copioni-workflow/audit-kit-wf_41b0b070-92f.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ac447111e44e036a5df31632e5cf18c84daa6360
+--- /dev/null
++++ b/tools/copioni-workflow/audit-kit-wf_41b0b070-92f.js
+@@ -0,0 +1,165 @@
++export const meta = {
++  name: 'audit-kit',
++  description: 'Studio con misure di kit, Compattazione Ynoy e Sforzo: un pensatore per tema, poi un controllore che prova a smontare ogni trovata',
++  phases: [
++    { title: 'Audit', detail: 'un pensatore per tema: misura, trova difetti e sprechi, propone rimedi e idee' },
++    { title: 'Verifica', detail: 'un controllore per tema rifà le misure e prova a smontare ogni trovata', model: 'opus' },
++  ],
++}
++
++const REPO = '/home/user/Skill-Pannello-Claude'
++const REGISTRO = '/root/.claude/projects/-home-user-Skill-Pannello-Claude/65300bd8-ec0a-5656-80c6-f50dc6138a2e.jsonl'
++const TIPI = '/tmp/claude-0/bundled-skills/2.1.346/a3b8a2b14c6d27d339639f9442085d9e/plugin-authoring/types/claude-code.d.ts'
++const GUIDA_MOD = '/tmp/claude-0/bundled-skills/2.1.346/a3b8a2b14c6d27d339639f9442085d9e/plugin-authoring'
++const SCRATCH = '/tmp/claude-0/s/232122482971/scratchpad/c6'
++
++const COMUNE = (d) => `Sei un «pensatore» in un lavoro di Mario (progetto «Mod Claude», repo ${REPO}). Mario vuole «un lavoro a regola d'arte» per migliorare al massimo tre cose: il KIT (regole, hook, skill e strumenti uguali in tutti i suoi progetti: \`docs/kit-progetto/REGOLE.md\`, \`.claude/hooks/*.py\`, \`.claude/skills/\`, \`tools/\`, versione Kit 76), la COMPATTAZIONE YNOY (la chat si riassume da sola a ~300k token e continua: \`.claude/hooks/ponte-riassunto.py\`, \`.claude/riassunto.json\`) e la mod SFORZO (\`sforzo/\`, sceglie quanto far ragionare Claude). Vuole anche soluzioni nuove, ma solo se valide. Io (Fable, la chat principale) decido cosa fare: a te tocca UN tema, studiato a fondo e con le misure.
++
++IL TUO TEMA: ${d.titolo}
++
++REGOLE DEL TUO LAVORO
++- Solo studio. NON modificare nessun file del repo, tranne il tuo rapporto: ${REPO}/archivio/C6/rapporti/${d.id}.md. Niente git add/commit/push. Non toccare ~/.claude/dev-mods (mod accesa) né ~/.claude/plugins (solo lettura). Script e file di misura solo in ${SCRATCH}/${d.id}/ (creala).
++- Prima si misura: ogni numero e ogni causa ha accanto il comando che la prova (che io possa rifare). Senza prova scrivi «ipotesi». Lezione di ieri (errore E10): una causa «provata» era solo dedotta, e tre correzioni sono andate a vuoto.
++- Le ipotesi che ti do NON vanno confermate per cortesia: prova a smontarle, e dimmi se sono sbagliate o non valgono il costo.
++- Il registro della chat è ${REGISTRO} (JSONL, ~12 MB): MAI stamparlo; leggilo con piccoli script python (\`python3 -I\`) che stampano solo conti e righe corte.
++- Vietati sempre: git push -f, git reset --hard, git clean -fd, rm -rf, kill, pkill, add_repo. Le regole 🔒 di REGOLE.md non si ammorbidiscono: una proposta che le tocca la segni «serve il sì di Mario».
++- Costi: conta i token come caratteri/3,5. Per Mario contano: token spesi in ogni chat, errori ripetuti, lucidità di Claude, tempo perso.
++
++IL RAPPORTO (italiano semplice, frasi corte, niente gergo non spiegato), con queste sezioni:
++1. Misure (tabelle corte, ogni riga col comando)
++2. Trovate: difetti, sprechi, idee. Per ognuna: prova · causa · rimedio ESATTO (file, funzione, cambio) · prova da scrivere «dato → atteso» · valore, costo, rischio da 1 a 5
++3. Idee nuove valutate (anche quelle bocciate, col perché)
++4. Ordine consigliato: le prime 5 per valore/costo
++Poi rispondi con l'uscita strutturata: al massimo 8 trovate, le migliori (id corti tipo «${d.id.slice(0, 2)}-1»). Nel campo «comando» metti il comando che la prova.
++
++DETTAGLI DEL TEMA
++${d.dettagli}`
++
++const DIMENSIONI = {
++  '01': { id: '01-messaggi-hook', titolo: 'Economia dei messaggi degli hook del kit (token e rumore)', dettagli: `Misura nel registro tutto quello che gli hook del kit hanno messo nel contesto del modello: testi con «hook additional context», «Stop hook feedback», «hook error», «SessionStart hook additional context», «UserPromptSubmit hook additional context» (cerca anche i record di tipo attachment). Raggruppa per «famiglia» di messaggio (numeri e orari uniti), e per ognuna: quante volte, caratteri totali, token stimati, quale hook lo scrive (\`grep\` in .claude/hooks/).
++Cerca in particolare: (a) i giri di Stop: quante volte in un turno uno Stop hook ha bloccato e fatto ripartire il modello, e quanti di questi giri erano evitabili (ieri: «Segno delle domande nel titolo» 7 volte, «Il turno finisce con una domanda» 5; controllo 📮 13 blocchi in un giorno); (b) falsi allarmi (es. «Ora nel futuro» su un orario programmato; «Titolo» sulla forma); (c) avvisi ripetuti a ogni commit che non cambiano nulla («File snelli», «Secondo sguardo»); (d) i 10 messaggi più cari in token; (e) doppioni fra hook e fra hook e REGOLE.md. Guarda anche archivio/consumo/*.json e docs/ERRORI.md.
++Ipotesi da provare a smontare: 1) un solo «cancello» di Stop che elenca TUTTE le mancanze insieme toglierebbe i giri in più; 2) un controllo «prima del messaggio finale» chiamato dal modello (un comando) eviterebbe i blocchi; 3) alcuni controlli potrebbero sistemare la cosa da soli invece di chiederla (es. il colore del titolo); 4) un tetto «una volta per turno/giorno» per messaggio. Per ogni rimedio di' quale file e funzione cambia e che prova scrivere (i test stanno in tools/test-<hook>.py).` },
++  '02': { id: '02-velocita-robustezza', titolo: 'Velocità e robustezza degli hook e degli strumenti del kit', dettagli: `1) Tempo: per ogni evento in .claude/settings.json (PreToolUse 15 hook, PostToolUse 11, Stop 15, UserPromptSubmit 6, SessionStart 8, PreCompact, PostModelSwitch) misura quanto dura ogni hook con un ingresso realistico su stdin (costruiscilo guardando come lo legge l'hook; usa una copia finta del registro se serve, mai effetti sul repo: variabili d'ambiente e cartelle temporanee in ${SCRATCH}). Somma: millisecondi aggiunti a OGNI chiamata di strumento e a ogni fine turno. Attenzione agli hook che scrivono file o fanno git: provali solo in modo sicuro o leggili soltanto.
++2) Prove: lancia tutte le prove \`for t in tools/test-*.py\` (python3 -I, con timeout) e dai la tabella verde/rosso/durata; quali hook e strumenti non hanno prova; prove che toccano il repo vero.
++3) Robustezza: errori inghiottiti che nascondono guasti, hook che possono bloccare per errore o andare in timeout, dipendenze fra hook (ordine), file di stato che crescono senza limite.
++Ipotesi da provare a smontare: un solo processo per evento («centralino» che importa i controlli ed esegue tutto in un colpo) farebbe risparmiare tempo senza cambiare il comportamento: è fattibile con come sono scritti gli hook (main(), sys.exit, stdin)? Quanto si risparmia davvero? Che rischi? Vale il costo? Guarda anche tools/test-hook-vivi.py e tools/estrai-kit.py / scarica-kit.py (come il kit viene copiato: un cambio di struttura deve restare compatibile).` },
++  '03': { id: '03-compattazione', titolo: 'Compattazione Ynoy: quanto ricorda Claude dopo il riassunto, e come migliorarla', dettagli: `Leggi per intero .claude/hooks/ponte-riassunto.py (47 KB), le parti sul riassunto di .claude/hooks/handoff-check.py e scorta.py, .claude/riassunto.json, tools/test-ponte-riassunto.py, tools/cerca-chat.py, la sezione «Compact instructions» di CLAUDE.md, e nella skill .claude/skills/consegne/ cosa dice del riassunto.
++Nel registro trova tutti i riassunti di questa chat (record con isCompactSummary o il testo «This session is being continued»; sono almeno 6) e per ognuno misura: token del riassunto, token del «ponte» (parti A e B, arrivano come «SessionStart hook additional context»), cosa il riassunto ha detto di SBAGLIATO o ha PERSO rispetto ai messaggi di prima, e gli errori dei turni dopo che vengono da memoria persa.
++Difetti noti da verificare e pesare: (1) in «ULTIME PAROLE DELL'UTENTE» il ponte stampa il base64 delle foto (centinaia di migliaia di caratteri tagliati) invece di «[foto]»; (2) chiede come prima azione \`python3 -I tools/quiz-riassunto.py prepara\` ma il file non esiste in questo progetto (vedi docs/per-il-kit/LEGGIMI.md punto 3); (3) il riassunto ha portato avanti una «causa provata» che era solo dedotta (E10, vedi docs/ERRORI-STORIA.md); (4) nella sezione «ERRORI NUOVI» la stessa voce E12 due volte; (5) quanto pesa il ponte in token e quali pezzi non servono mai.
++Idee da valutare (prova a smontarle): a) usare l'evento \`session.compact\` delle mod (tipi: ${TIPI}, cerca «session.compact» e «SessionCompact»; la mod sforzo/hooks/register.tsx lo usa già) per dare forma al riassunto o aggiungere il ponte senza hook; b) una «fotografia» scritta prima del riassunto dal PreCompact hook (stato vivo: ultimo messaggio di Mario, domande aperte, file toccati, punto esatto); c) un quiz di lucidità con le risposte vere estratte a macchina PRIMA del riassunto e il voto dato da uno script (progettalo per intero: domande, dove sta la verità, come si vota, cosa succede col voto basso) — è il \`tools/quiz-riassunto.py\` che manca; d) segnare nei file di lavoro «provato: come» / «ipotesi», così il riassunto non promuove un'ipotesi; e) ridurre i token del ponte senza perdere memoria.` },
++  '04': { id: '04-sforzo', titolo: 'Mod Sforzo 0.8.0: revisione a freddo, misura del risparmio vero, idee nuove', dettagli: `File: sforzo/hooks/register.tsx (~950 righe), sforzo/hooks/sforzo.test.tsx, sforzo/types/index.d.ts, sforzo/.claude-plugin/plugin.json; storia e misure in docs/lavori-in-corso/C1-sforzo-e-kit.md; errori E10-E12 in docs/ERRORI.md e ERRORI-STORIA.md. API delle mod: ${TIPI} (30 mila righe: solo grep e sed -n mirati) e ${GUIDA_MOD}/reference.md. Archivio della mod: ~/.claude/plugins/store/sforzo_inline-*.json (sola lettura). Prove: lavora in una COPIA tua (cp -r sforzo ${SCRATCH}/04-sforzo/sforzo; lì \`timeout 300 claude plugin test .\` e \`npx --no-install tsc --noEmit -p .\`), mai nella mod accesa.
++Cosa fa la 0.8.0: a ogni messaggio di Mario sceglie il livello (basso…max) e a volte Haiku per un saluto; dal 13/12 anche PER PASSO: dopo un comando riuscito un gradino sotto la chat ma mai sotto Alto, dopo un errore o un controllo del kit livello pieno per 3 passi, stesso errore 2 volte → pieno a fine turno, 1 passo di routine su 4 resta pieno (confronto), autodifesa se un cambio fa riscrivere la memoria (20k token) e dopo 2 rotture si spegne; un filtro toglie le righe «🧠 Sforzo» che Claude copia dai suoi messaggi.
++Da fare: (1) revisione del codice riga per riga: bachi, casi limite, corse fra hook, stato che non si azzera, codice morto rimasto dalle teorie sbagliate di E10 (copiaAttiva, prenotaRiga: servono ancora?), errori nel conto; (2) misura sui dati veri del registro (ogni record assistant ha message.usage: output_tokens, cache_read_input_tokens, cache_creation_input_tokens): dalle 01:01 UTC del 13/12 la 0.8.0 è accesa — i cambi di livello hanno rotto la memoria? Quanto esce in token nei passi dopo un comando riuscito prima e dopo? Attento: nel registro non c'è il livello usato; di' come registrarlo (una «scatola nera» nell'archivio della mod?) per poter misurare davvero «risparmia senza perdere lucidità»; (3) la politica per passo è giusta? Casi in cui un passo «di routine» chiede in realtà molto pensiero (es. dopo una lettura di codice si decide la causa di un difetto); segnali migliori (tipo di strumento, grandezza dell'esito, parole dell'esito, primo passo dopo il messaggio di Mario, ultimo passo = risposta a Mario); (4) idee nuove valutate: livello degli aiutanti (turn.step con agentId: si conosce il tipo dell'aiutante? Explore a livello pieno è spreco?), salire a Max dopo un giro a vuoto, una riga di regola messa nel contesto solo quando serve (prompt.compose), imparare le soglie dai dati, come provare la lucidità (errori dopo un passo alleggerito, passi per turno).` },
++  '05': { id: '05-regole-testi', titolo: 'Testi sempre caricati (regole, skill, errori): doppioni, conflitti, parole che costano', dettagli: `Leggi CLAUDE.md, docs/kit-progetto/REGOLE.md (15 KB, caricato in ogni chat), docs/kit-progetto/PREFERENZE-CHAT.txt (preferenze di Mario, caricate anch'esse), docs/ERRORI.md (letto a ogni avvio), le 12 skill in .claude/skills/*/SKILL.md (di ognuna conta i token della descrizione, sempre caricata, e del corpo), .claude/rules/ se c'è, e i testi che gli hook dicono più spesso.
++Misura: token sempre caricati per fonte; frasi che dicono la stessa cosa in 2-3 posti (REGOLE, preferenze, skill, messaggi degli hook); regole in conflitto fra loro o con gli hook (cerca in docs/ERRORI.md e docs/ERRORI-STORIA.md gli errori nati da un conflitto o da una regola poco chiara); regole già fatte rispettare da un hook (lì il testo può ridursi a un rimando); regole mai scattate nel registro; parole difficili per un modello (ordini doppi, eccezioni a catena).
++Consegna: una proposta di REGOLE.md più corta e più chiara come ELENCO DI CAMBI precisi (frase di adesso → frase nuova o «tolta: resta in <dove>»), col risparmio in token per ogni cambio, senza perdere nessuna regola. Le sezioni 🔒 non si ammorbidiscono: un cambio lì è solo di forma e lo segni «serve il sì di Mario». Di' anche cosa NON toccare. Ipotesi da smontare: spostare le regole usate di rado nelle skill fa risparmiare davvero (con la memoria a 0,20 $/M il testo sempre caricato costa poco: forse il guadagno vero è la chiarezza, non i token).` },
++  '06': { id: '06-novita-motore', titolo: 'Cosa sa fare il motore (mod di Claude Code 2.1.346) che il kit oggi fa con hook Python e token', dettagli: `Fonte principale, locale e sicura: ${TIPI} (30 mila righe: grep e sed -n mirati), ${GUIDA_MOD}/reference.md e gli esempi in ${GUIDA_MOD}/examples/. Guarda come il kit fa oggi le cose in .claude/settings.json e .claude/hooks/. Questo repo è anche il negozio di mod «ynoy» di Mario (.claude-plugin/marketplace.json sul ramo main; mod in prova in ~/.claude/dev-mods/<sessione>/).
++Per ogni domanda rispondi «si può / non si può / incerto», con le righe dei tipi citate (numero di riga) e un esempio minimo:
++1) Titolo della chat: un hook (hookSpecificOutput.sessionTitle?) o una mod può cambiare il titolo che Mario vede nell'app Claude (oggi il modello chiama lo strumento set_session_title, e 3 hook lo sgridano quando sbaglia colore o forma)? Vale anche per le sessioni in cloud?
++2) Stop: una mod (evento classic.Stop) può raccogliere i controlli di fine turno e dare UN solo blocco con tutte le mancanze? Può sistemare da sola invece di bloccare?
++3) Riassunto: cosa può fare una mod su session.compact (cambiare le istruzioni, i messaggi, aggiungere testo, saltarlo)? E il PreCompact dei settings?
++4) Regole al momento giusto: prompt.compose può aggiungere una sezione solo quando serve (es. la regola dei push solo quando sta per partire un git push)? Costo sulla memoria (cache) quando una sezione appare e scompare?
++5) Guardie: tool.call può negare un comando in-process (deny) al posto di PreToolUse Python? Più veloce? Vale anche per gli aiutanti?
++6) Aiutanti: turn.step con agentId conosce il tipo dell'aiutante? Si può cambiare il suo livello o motore?
++7) Notifiche: una mod può mandare una notifica sul telefono? Può leggere quanto è piena la memoria (contesto) senza che il modello chiami uno strumento?
++8) Distribuzione: come una mod arriva in TUTTI i progetti e account di Mario (negozio «ynoy», impostazioni, sessioni cloud che partono da zero)? Cosa serve perché si accenda da sola all'avvio?
++9) Rischi: una mod gira dentro Claude Code: un bug può rompere la chat (storia in docs/ERRORI.md E10-E12). Quali difese dà l'API (.catch, timeout, prove \`claude plugin test\`)?
++Chiudi con: le 5 cose del kit che conviene spostare in una mod (valore, costo, rischio) e quelle che è meglio lasciare in Python, col perché. Se un punto non si capisce dai tipi, puoi cercare nei manuali ufficiali sul web (skill ricerca-aggiornata), ma i tipi locali vincono.` },
++  '07': { id: '07-skill-procedure', titolo: 'Le procedure delle skill del kit alla prova dei fatti', dettagli: `Leggi le 12 skill in .claude/skills/*/SKILL.md (consegne, domande, pr, chat-parallela, nuova-funzione, fable-opus, foto, nuova-regola, cambio-account, minuti-github, ricerca-aggiornata, unione-pr). Nel registro misura: quali skill sono state caricate e quante volte (chiamate allo strumento Skill, «Launching skill», letture dei file SKILL.md), quanti token costa ognuna quando entra, quali passi sono stati seguiti e quali saltati, dove la procedura ha fatto nascere giri a vuoto o errori (docs/ERRORI.md e ERRORI-STORIA.md: es. E11, l'ordine «riga in Da fare → titolo → messaggio»).
++Cerca: passi in prosa che uno script farebbe a zero token (guarda cosa fanno già tools/consegne.py e simili), istruzioni doppie fra skill, ordini ambigui o senza «quando ho finito», passi che nessuno segue mai. Ipotesi da smontare: un comando unico «prima del messaggio finale» (stampa cosa manca: riga in Aspetta Mario, colore del titolo, promesse, blocchi) toglierebbe la maggior parte dei blocchi di fine turno. Rimedi: testo esatto da cambiare (frase di adesso → frase nuova) e script da scrivere con le prove.` },
++  '08': { id: '08-errori-sistema', titolo: 'Storia degli errori: classi di causa e difese che mancano', dettagli: `Leggi docs/ERRORI.md, docs/ERRORI-STORIA.md, archivio/consumo/*.json, docs/per-il-kit/*. Nel registro conta gli errori degli strumenti per classe: comandi con uscita diversa da 0, rifiuti degli hook (PreToolUse negato), Edit fallite («String to replace not found», file non letto), file mancanti, orari sbagliati, heredoc e virgolette, comandi rifatti uguali, hook che fanno rifare un passo (es. «File nuovo in docs/»: il primo tentativo è sempre respinto: quante volte è successo e quante volte ha davvero evitato un doppione?). Per ogni classe: quante volte, token buttati (uscita del passo fallito + il passo rifatto), causa vera, difesa di sistema (hook, strumento, testo) che la toglie alla radice senza creare rumore nuovo.
++Cerca anche gli errori «di metodo» (es. E10-E12: causa dichiarata provata senza esperimento; E11: ordine dei passi) e proponi una difesa che si possa controllare a macchina. Ipotesi da smontare: molte difese di oggi sono «dossi» che costano un passo ogni volta e fermano pochi errori veri: quali hanno un bilancio negativo?` },
++  '09': { id: '09-idee-dal-mondo', titolo: 'Idee dal mondo (dicembre 2026): fatti verificati sul web, con data e fonte', dettagli: `Usa la skill del progetto «ricerca-aggiornata» (prima Context7, poi Parallel Search); ogni fatto con indirizzo e data della pagina. Nelle ricerche MAI il nome di Mario, del progetto o indirizzi email. Se un fatto non lo trovi scritto, di' «non trovato», non inventare.
++Domande: 1) Manuali ufficiali Anthropic: cambiare il livello di ragionamento (effort) o il pensiero fra una richiesta e l'altra rompe la memoria della richiesta (prompt cache)? Parole esatte, per i modelli di oggi (Opus 5.5, Fable 5.2); prezzi e durata della cache (5 minuti / 1 ora); cosa vuol dire per una mod che cambia livello a ogni passo. 2) Claude Code e il riassunto (compaction): istruzioni su misura, hook PreCompact, soglia dell'auto-riassunto, «context editing», strumento memoria: buone pratiche ufficiali per non perdere lo stato. 3) Hook di Claude Code: buone pratiche di velocità, hook asincroni, limiti di additionalContext, come unire più controlli. 4) Plugin/mod: come arrivano nelle sessioni cloud e in tutti i progetti. 5) Cosa fanno altri (fine 2026) per scegliere livello o motore passo per passo, con risultati misurati. 6) Novità di Claude Code nelle ultime versioni (note di rilascio, con data) che un kit di regole e hook potrebbe usare.
++Rapporto: per ogni domanda i fatti verificati (fonte, data), cosa cambia per il kit, la Compattazione Ynoy o Sforzo, e cosa resta incerto.` },
++  '10': { id: '10-guardia', titolo: 'La guardia dei comandi pericolosi: prova a ingannarla (solo dando testo all hook, MAI eseguendo i comandi)', dettagli: `File: .claude/hooks/guardia.py (21 KB), tools/test-guardia.py, «permissions.deny» in .claude/settings.json. La politica di Mario è «zero rischio»: mai git push -f/--force, git reset --hard, git clean -fd, rm -rf, kill, pkill, killall, nemmeno dentro comandi composti.
++Metodo, tassativo: costruisci l'ingresso JSON di un PreToolUse (guarda come lo legge l'hook) e passalo all'hook su stdin (python3 -I .claude/hooks/guardia.py < file); annota permesso/negato. I comandi di prova NON si eseguono MAI: sono solo testo dentro il JSON.
++Prova: comandi composti, sottoshell, sh -c / bash -lc, variabili che nascondono il comando, xargs, find -delete, alias di git (-c alias.x=...), --force-with-lease, push con +ramo, apici e backtick, heredoc, python -c con os.system o shutil.rmtree, rm -r -f / -fr / --recursive --force, lettere simili, a capo con barra, script scritto e poi lanciato, truncate, dd, git checkout -- ., git branch -D, git stash drop, git update-ref -d, chmod. E il contrario: comandi innocui negati per errore (nel registro conta i rifiuti della guardia e quanti erano giusti).
++Consegna: tabella tentativo → esito → doveva essere negato? → correzione esatta (regex o codice) → prova da aggiungere in tools/test-guardia.py. Di' anche cosa NON si può fermare con un hook di testo (limiti onesti) e quale seconda difesa serve.` },
++  '11': { id: '11-avvio-scorta', titolo: 'Avvio, riavvio e scorta: cosa entra nel contesto a ogni partenza e quanto costa', dettagli: `File: .claude/hooks/avvio-check.py (64 KB), scorta.py (52 KB), kit-check.py, le parti di avvio di handoff-check.py e spreco-token.py. Nel registro misura ogni «SessionStart hook additional context» (avvio, riavvio del contenitore, dopo un riassunto): token, pezzi ripetuti uguali, pezzi su cui Claude non ha mai fatto nulla. Scorta: quanti rami «scorta-*» ci sono su origin (git branch -r), quanti commit automatici al giorno, quanto dura ogni giro, quanto crescono archivio/consumo, docs/MESSAGGI-MARIO.md e simili.
++Cerca: messaggi d'avvio che ripetono cose già note (di' solo ciò che è cambiato dall'ultima partenza), avvisi che tornano a ogni riavvio senza che la chat possa farci nulla (es. la guardia dell'ambiente che manca, la scorta di un'altra sessione), costi nascosti (ogni commit di scorta, ogni push), rischi (unire la scorta sbagliata, perdere un messaggio). Rimedi esatti con le prove (tools/test-avvio-check.py, test-scorta*.py).` },
++  '12': { id: '12-sforzo-da-zero', titolo: 'Sforzo progettato da zero: seconda opinione indipendente', dettagli: `NON leggere il codice della mod finché non hai scritto il TUO progetto. Problema: Claude Code spende token «scritti» (pensiero compreso) a ogni passo di un turno; il livello di ragionamento (low, medium, high, xhigh, max) e il motore si possono cambiare a ogni richiesta dentro una mod (evento turn.step; tipi in ${TIPI}). Mario vuole «salva token senza perdere lucidità».
++1) Dai dati del registro (ogni record assistant ha message.usage con output_tokens, cache_read_input_tokens, cache_creation_input_tokens; i record user hanno gli esiti degli strumenti) ricava dove vanno i token scritti: per posizione del passo nel turno, per strumento chiamato prima, per esito (riuscito o errore), per grandezza dell'esito, primo e ultimo passo. 2) Progetta 2-3 politiche diverse (es. regolatore con un tetto di spesa per turno; predittore di difficoltà con segnali a costo zero; «due velocità»: piano al massimo ed esecuzione più bassa; salire quando c'è sorpresa) e stima il risparmio di ognuna rigiocando il registro. 3) Di' come provarle dal vivo senza ingannarsi (confronto alternato, cosa misura la lucidità: errori dopo un passo alleggerito, passi per turno, correzioni chieste da Mario). 4) SOLO ADESSO leggi sforzo/hooks/register.tsx e docs/lavori-in-corso/C1-sforzo-e-kit.md e confronta: cosa è meglio nel tuo progetto, cosa in quello di oggi, cosa unire.` },
++  '13': { id: '13-memoria-da-zero', titolo: 'Memoria della chat progettata da zero: seconda opinione indipendente sulla Compattazione Ynoy', dettagli: `NON leggere .claude/hooks/ponte-riassunto.py finché non hai scritto il TUO progetto. Problema: una chat di lavoro dura giorni; a ~300k token il motore la riassume e Claude continua col riassunto. Deve restare vero: le parole esatte di Mario, le decisioni col motivo, le domande aperte, i file toccati, il punto esatto e il prossimo passo, cosa è provato e cosa è solo un'ipotesi.
++1) Progetta il sistema ideale: dove vive ogni pezzo di memoria (file su GitHub, riassunto, archivio di una mod, registro su disco), chi lo scrive (modello, hook, mod) e quanto costa in token, come si controlla a macchina che Claude ricordi (quiz con verità estratta prima), cosa succede al momento del riassunto e subito dopo. Strumenti possibili: hook PreCompact e SessionStart dei settings, evento session.compact e $.session.messages() delle mod (tipi: ${TIPI}), il registro su disco (tools/cerca-chat.py), i file docs/lavori-in-corso/<C>.md. 2) Nel registro guarda i riassunti veri di questa chat (record con isCompactSummary o «This session is being continued») e cosa hanno perso o sbagliato. 3) SOLO ADESSO leggi ponte-riassunto.py, .claude/riassunto.json e la sezione «Compact instructions» di CLAUDE.md e confronta: cosa è meglio nel tuo progetto, cosa in quello di oggi, cosa unire, in che ordine farlo.` },
++}
++
++const AUDIT = {
++  type: 'object',
++  properties: {
++    rapporto: { type: 'string', description: 'percorso del rapporto scritto' },
++    sintesi: { type: 'string', description: 'le 3-5 cose più importanti, massimo 700 caratteri' },
++    trovate: {
++      type: 'array',
++      items: {
++        type: 'object',
++        properties: {
++          id: { type: 'string' },
++          titolo: { type: 'string' },
++          tipo: { type: 'string', enum: ['difetto', 'spreco', 'idea'] },
++          prova: { type: 'string', description: 'il numero o il fatto che la prova, massimo 300 caratteri' },
++          comando: { type: 'string', description: 'comando per rifare la misura' },
++          rimedio: { type: 'string', description: 'file, funzione e cambio, massimo 400 caratteri' },
++          valore: { type: 'integer' },
++          costo: { type: 'integer' },
++          rischio: { type: 'integer' },
++        },
++        required: ['id', 'titolo', 'tipo', 'prova', 'rimedio', 'valore', 'costo', 'rischio'],
++      },
++    },
++  },
++  required: ['rapporto', 'sintesi', 'trovate'],
++}
++
++const VERDETTI = {
++  type: 'object',
++  properties: {
++    verdetti: {
++      type: 'array',
++      items: {
++        type: 'object',
++        properties: {
++          id: { type: 'string' },
++          verdetto: { type: 'string', enum: ['confermata', 'smontata', 'in parte', 'non verificabile'] },
++          nota: { type: 'string', description: 'cosa hai rifatto e cosa è uscito, massimo 300 caratteri' },
++        },
++        required: ['id', 'verdetto', 'nota'],
++      },
++    },
++  },
++  required: ['verdetti'],
++}
++
++const verifica = (res, d) => `Sei un «controllore» scettico. Un pensatore ha studiato questo tema nel repo ${REPO}: «${d.titolo}». Il suo rapporto è in ${res.rapporto}. Qui sotto le sue trovate. Per OGNUNA prova a SMONTARLA: rifai la misura col comando dato (o uno tuo), leggi il codice che cita, controlla che il rimedio proposto sia possibile e non rompa altro (per i rimedi sugli hook guarda anche la prova in tools/test-<hook>.py). Nel dubbio il verdetto è «non verificabile», non «confermata».
++Regole: solo lettura e misure; non modificare file del repo tranne aggiungere IN FONDO al rapporto la sezione «## Verifica (controllore)» con una riga per trovata; niente git add/commit/push; script solo in ${SCRATCH}/${d.id}/verifica/; il registro della chat ${REGISTRO} si legge solo con piccoli script python che stampano conti (mai stamparlo); non toccare ~/.claude/dev-mods né ~/.claude/plugins; vietati git push -f, reset --hard, rm -rf, kill.
++Trovate:
++${JSON.stringify(res.trovate, null, 1)}`
++
++const corto = (s, n) => (typeof s === 'string' && s.length > n ? s.slice(0, n) + '…' : s)
++const scelte = (Array.isArray(args) ? args : Object.keys(DIMENSIONI)).map(k => DIMENSIONI[k]).filter(Boolean)
++log(`Temi: ${scelte.map(d => d.id).join(', ')}`)
++
++const esiti = await pipeline(
++  scelte,
++  d => agent(COMUNE(d), { label: `audit:${d.id}`, phase: 'Audit', schema: AUDIT, ...(d.id.startsWith('12') || d.id.startsWith('13') ? { effort: 'max' } : {}) }),
++  (res, d) => {
++    if (!res) return { tema: d.id, errore: 'il pensatore non ha risposto' }
++    if (!res.trovate.length) return { tema: d.id, rapporto: res.rapporto, sintesi: res.sintesi, trovate: [] }
++    return agent(verifica(res, d), { label: `verifica:${d.id}`, phase: 'Verifica', schema: VERDETTI, model: 'opus', effort: 'high' })
++      .then(v => ({ res, v }), e => ({ res, v: null, errore: e.message }))
++      .then(({ res: r, v, errore }) => ({
++        tema: d.id,
++        rapporto: r.rapporto,
++        sintesi: corto(r.sintesi, 700),
++        errore,
++        trovate: r.trovate.map(t => {
++          const w = v && v.verdetti ? v.verdetti.find(x => x.id === t.id) : null
++          return {
++            id: t.id, tipo: t.tipo, titolo: corto(t.titolo, 120), valore: t.valore, costo: t.costo, rischio: t.rischio,
++            rimedio: corto(t.rimedio, 260), verdetto: w ? w.verdetto : 'non verificata', nota: w ? corto(w.nota, 200) : '',
++          }
++        }),
++      }))
++  },
++)
++return esiti.filter(Boolean)
+diff --git a/tools/copioni-workflow/c6-correzioni-wf_54c46d30-a7d.js b/tools/copioni-workflow/c6-correzioni-wf_54c46d30-a7d.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..1682d1ae54d4bc9102e9b5be41b607380a5bcfa1
+--- /dev/null
++++ b/tools/copioni-workflow/c6-correzioni-wf_54c46d30-a7d.js
+@@ -0,0 +1,54 @@
++export const meta = {
++  name: 'c6-correzioni',
++  description: 'Correzioni piccole e provate (prova rossa prima, poi il cambio) in una copia del repo: esce una patch per gruppo',
++  phases: [{ title: 'Correggi', detail: 'un esecutore per gruppo di trovate, in una copia del repo' }],
++}
++const REPO = '/home/user/Skill-Pannello-Claude'
++const W = '/tmp/claude-0/s/232122482971/scratchpad/c6/f3'
++const ESITO = {
++  type: 'object',
++  properties: {
++    patch: { type: 'string', description: 'percorso della patch scritta' },
++    note: { type: 'string', description: 'percorso delle note' },
++    trovate: { type: 'array', items: { type: 'object', properties: {
++      id: { type: 'string' },
++      esito: { type: 'string', enum: ['fatta', 'non confermata', 'saltata'] },
++      prova: { type: 'string', description: 'file e nome della prova aggiunta' },
++      rosso: { type: 'string', description: 'riga dell esito prima del cambio, massimo 160 caratteri' },
++      verde: { type: 'string', description: 'riga dell esito dopo il cambio, massimo 160 caratteri' },
++      nota: { type: 'string', description: 'massimo 250 caratteri' },
++    }, required: ['id', 'esito', 'nota'] } },
++    prove_finali: { type: 'string', description: 'esito di tutte le prove indicate, massimo 400 caratteri' },
++    dubbi: { type: 'string', description: 'rischi, cose da far vedere a Mario, massimo 500 caratteri' },
++  },
++  required: ['patch', 'note', 'trovate', 'prove_finali', 'dubbi'],
++}
++const testo = (g) => `Sei un «esecutore» nel lavoro C6 di Mario (repo ${REPO}). Devi fare correzioni PICCOLE e PROVATE su un gruppo di trovate già studiate da un pensatore.
++
++GRUPPO «${g.id}»: ${g.titolo}
++- Rapporto: ${g.rapporto} (ti servono solo le trovate ${g.trovate}).
++- Materiali del pensatore (prove rosse, prototipi, dati): ${g.materiali}
++- File che puoi cambiare: ${g.file}
++- Prove da tenere verdi: ${g.prove}
++${g.note}
++
++COME LAVORI
++1) NON toccare il repo vero: lì gli hook sono ACCESI e un errore bloccherebbe tutte le chat. Fai una copia (mkdir -p ${W}/${g.id} && cp -r ${REPO} ${W}/${g.id}/repo) e lavora SOLO lì dentro. Mai git push dalla copia.
++2) Scrivi SUBITO le note in ${REPO}/archivio/C6/correzioni/${g.id}.md (crea la cartella) e aggiornale a ogni trovata chiusa: così, se un limite di token ti ferma, il lavoro resta. Nel repo vero scrivi solo quelle note e la patch finale.
++3) Per OGNI trovata, in ordine: (a) aggiungi la prova «dato → atteso» nel file di prova giusto e lanciala: deve essere ROSSA (copia la riga dell'esito nelle note). Se è verde, la trovata non è confermata: non cambiare nulla e scrivilo. (b) Fai il cambio più piccolo che la rende verde. (c) Rilanciala: VERDE (copia l'esito).
++4) Alla fine, nella copia, lancia tutte le prove indicate e python3 -I tools/test-hook-vivi.py: tutte verdi. Se una era già rossa prima dei tuoi cambi, dimostralo (git stash nella copia, prova, git stash pop) e dillo.
++5) Scrivi la patch: cd ${W}/${g.id}/repo && git diff -- ${g.file} > ${REPO}/archivio/C6/correzioni/${g.id}.patch e controlla che si applichi pulita al repo vero (cd ${REPO} && git apply --check archivio/C6/correzioni/${g.id}.patch) SENZA applicarla.
++
++REGOLE
++- Niente commit, niente push. Vietati sempre: rm -rf, kill, pkill, killall, git reset --hard, git push -f, git clean. Mai eseguire un comando pericoloso per provarlo.
++- Non ammorbidire nessun controllo: se un rimedio allenta una difesa, non farlo e segnalo nei dubbi come «serve il sì di Mario».
++- Stile del file com'è; niente riscritture larghe; commenti corti in italiano col perché.
++- Tetto: 35 chiamate di strumenti. Comandi raggruppati, uscite corte (tail, conti). Le prove si lanciano con python3 -I e timeout 120.
++Rispondi con l'uscita strutturata.`
++
++const gruppi = Array.isArray(args) ? args : []
++log(`Gruppi: ${gruppi.map(g => g.id).join(', ')}`)
++const esiti = await pipeline(gruppi, g =>
++  agent(testo(g), { label: `correggi:${g.id}`, phase: 'Correggi', schema: ESITO, effort: 'high' })
++    .then(r => r ? { gruppo: g.id, ...r } : { gruppo: g.id, errore: 'nessuna risposta' }, e => ({ gruppo: g.id, errore: e.message })))
++return esiti.filter(Boolean)
+diff --git a/tools/copioni-workflow/esperimento-riassunto-prep-wf_d15de7db-a9c.js b/tools/copioni-workflow/esperimento-riassunto-prep-wf_d15de7db-a9c.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..770ff5675d9b11a378ffca9d702edf41fad524cd
+--- /dev/null
++++ b/tools/copioni-workflow/esperimento-riassunto-prep-wf_d15de7db-a9c.js
+@@ -0,0 +1,76 @@
++export const meta = {
++  name: 'esperimento-riassunto-prep',
++  description: 'Prepara l esperimento sulla Compattazione Ynoy: rende i tratti veri fra un riassunto e l altro, con riassunto vero e ponte vero',
++  phases: [
++    { title: 'Prepara', detail: 'rende i tratti del registro in testo leggibile' },
++    { title: 'Controlla', detail: 'un controllore verifica confini e assenza di fughe', model: 'opus' },
++  ],
++}
++const REPO = '/home/user/Skill-Pannello-Claude'
++const REGISTRO = '/root/.claude/projects/-home-user-Skill-Pannello-Claude/65300bd8-ec0a-5656-80c6-f50dc6138a2e.jsonl'
++const EXP = '/tmp/claude-0/s/232122482971/scratchpad/c6/esperimento-riassunto'
++
++const PREP = {
++  type: 'object',
++  properties: {
++    tratti: { type: 'array', items: { type: 'object', properties: {
++      k: { type: 'integer', description: 'numero del riassunto che chiude il tratto' },
++      tratto: { type: 'string' }, reale: { type: 'string' }, ponte: { type: 'string', description: 'percorso, o stringa vuota se il ponte non c era' },
++      caratteri_tratto: { type: 'integer' }, caratteri_reale: { type: 'integer' }, caratteri_ponte: { type: 'integer' },
++      taglio_esiti: { type: 'integer' }, da: { type: 'string' }, a: { type: 'string' },
++    }, required: ['k', 'tratto', 'reale', 'ponte', 'caratteri_tratto', 'caratteri_reale', 'caratteri_ponte', 'taglio_esiti', 'da', 'a'] } },
++    istruzioniA: { type: 'string', description: 'percorso del file con le istruzioni di oggi per il riassunto' },
++    istruzioniA_certe: { type: 'boolean', description: 'vero se sei sicuro che sia il testo esatto che arriva a chi riassume' },
++    note: { type: 'string' },
++  },
++  required: ['tratti', 'istruzioniA', 'istruzioniA_certe', 'note'],
++}
++const CONTROLLO = {
++  type: 'object',
++  properties: {
++    tratti: { type: 'array', items: { type: 'object', properties: {
++      k: { type: 'integer' }, valido: { type: 'boolean' }, problemi: { type: 'string' },
++    }, required: ['k', 'valido', 'problemi'] } },
++    corretti: { type: 'boolean', description: 'vero se hai dovuto correggere e rigenerare dei file' },
++    note: { type: 'string' },
++  },
++  required: ['tratti', 'corretti', 'note'],
++}
++
++phase('Prepara')
++const prep = await agent(`Prepari i dati di un ESPERIMENTO per Mario (repo ${REPO}). La chat principale si riassume da sola quando il contesto è pieno («Compattazione Ynoy»: hook .claude/hooks/ponte-riassunto.py, .claude/riassunto.json, sezione «Compact instructions» di CLAUDE.md). Vogliamo MISURARE quale modo di riassumere fa ricordare di più. Tu prepari solo i dati; altri faranno riassunti e quiz.
++
++Registro della chat: ${REGISTRO} (JSONL, oltre 12 MB): MAI stamparlo; leggilo con piccoli script python (python3 -I) che stampano solo conti e righe corte. Lavora SOLO in ${EXP}/ (creala). Non modificare nulla nel repo, niente git. Vietati rm -rf, kill, git push -f, reset --hard.
++
++PASSI
++1) Trova nel registro tutti i riassunti automatici: record con isCompactSummary vero, o messaggi utente che iniziano con «This session is being continued from a previous conversation». Elencali in ordine con ora (italiana) e posizione. Numerali 1..N.
++2) Per gli ULTIMI 3 riassunti (k = N-2, N-1, N; se N<3 quelli che ci sono) costruisci tre file:
++   a) ${EXP}/tratto-k.txt = tutto ciò che il modello aveva davanti PRIMA del riassunto k: comincia con il testo intero del riassunto k-1 (sotto la riga «=== CONTESTO DI PARTENZA (riassunto di prima) ===»; per il primo tratto della chat non c'è) e poi tutti i record dal riassunto k-1 (escluso) fino all'ultimo record PRIMA del riassunto k. Reso leggibile, in ordine, ogni voce con l'ora italiana:
++      - messaggi dell'utente (Mario): testo INTERO; le immagini diventano «[foto]» (mai base64);
++      - testo dell'assistente: INTERO;
++      - ragionamento (thinking): saltalo;
++      - chiamate di strumenti: nome + ingresso (comandi Bash fino a 600 caratteri, il resto fino a 300);
++      - esiti degli strumenti: i primi T caratteri + «…(tagliati N caratteri)», con T = 700;
++      - testi di hook e di sistema (system-reminder, hook additional context, Stop hook feedback): i primi 400 caratteri.
++      Se il file supera 330.000 caratteri, rifallo con T = 300, poi 150, poi taglia anche i testi di hook a 150: deve stare sotto 330.000. Scrivi quale T hai usato.
++   b) ${EXP}/reale-k.txt = il testo INTERO del riassunto vero k (quello scritto dal motore), senza nient'altro.
++   c) ${EXP}/ponte-k.txt = il testo INTERO del «PONTE DEL RIASSUNTO» (parti A e B, cercale nei record subito DOPO il riassunto k: testi di hook SessionStart che contengono «PONTE DEL RIASSUNTO»), togliendo solo eventuali blocchi base64 (sostituiti da «[foto]»). Se dopo un riassunto il ponte non c'è, lascia vuoto il percorso e dillo.
++3) ${EXP}/istruzioni-A.txt = le istruzioni che OGGI arrivano a chi fa il riassunto: la sezione «## Compact instructions» di ${REPO}/CLAUDE.md, più ciò che l'hook PreCompact aggiunge (guarda in ${REPO}/.claude/settings.json le voci PreCompact, ${REPO}/.claude/riassunto.json e in ponte-riassunto.py la parte «prima»: cosa stampa e dove va a finire). Scrivi il testo esatto; in fondo, dopo una riga «--- NOTE ---», di' quanto sei sicuro e perché (confronta con la forma dei riassunti veri: se hanno sezioni fisse tipo «ULTIMA RICHIESTA / PROSSIMO PASSO / 1. Richieste dell'utente…», da dove viene quella forma?).
++4) Controlla da solo: in tratto-k.txt non deve comparire NIENTE di successivo al riassunto k (né il riassunto k stesso, né il ponte k). Stampa per ogni tratto: ora del primo e dell'ultimo record, numero di record, caratteri.
++Rispondi con l'uscita strutturata (percorsi interi).`, { label: 'prepara-tratti', phase: 'Prepara', schema: PREP, effort: 'high' })
++
++if (!prep) return { errore: 'la preparazione non ha risposto' }
++
++phase('Controlla')
++const controllo = await agent(`Sei un controllore scettico. Un aiutante ha preparato i dati di un esperimento sui riassunti automatici della chat (registro: ${REGISTRO}, JSONL grande: MAI stamparlo, solo piccoli script python3 -I che stampano conti e righe corte). I suoi file sono in ${EXP}/. Ecco cosa dichiara:
++${JSON.stringify(prep, null, 1)}
++
++Verifica per OGNI tratto k, rifacendo i conti con script tuoi (in ${EXP}/controllo/):
++1) CONFINI: tratto-k.txt copre davvero dal riassunto k-1 (il suo testo in testa) fino all'ultimo record prima del riassunto k? Confronta ora del primo e dell'ultimo record col registro.
++2) FUGHE (la cosa più importante): nel tratto NON deve esserci nulla di successivo al riassunto k. Prendi 5 frasi distintive da reale-k.txt e 5 dal ponte-k.txt e cercale nel tratto: non devono esserci (attenzione: frasi che il riassunto copia dalla conversazione possono esserci legittimamente: distingui).
++3) COMPLETEZZA: prendi 10 messaggi dell'utente e 10 testi dell'assistente a caso da quel pezzo di registro: ci sono interi nel tratto? Niente base64 rimasto (cerca stringhe lunghe senza spazi oltre 2000 caratteri)?
++4) reale-k.txt è proprio il riassunto k intero (confronta la lunghezza col record)? ponte-k.txt è il ponte giusto (quello subito dopo il riassunto k, non di un altro)?
++5) istruzioni-A.txt: rileggi ${REPO}/CLAUDE.md («Compact instructions»), ${REPO}/.claude/settings.json (PreCompact), ${REPO}/.claude/riassunto.json e ${REPO}/.claude/hooks/ponte-riassunto.py: il testo è giusto e completo?
++Se trovi un errore che sai correggere con certezza, correggi i file in ${EXP}/ (rigenerandoli con uno script) e segna corretti=true spiegando cosa; altrimenti segna il tratto non valido. Non toccare il repo, niente git, vietati rm -rf e kill.`, { label: 'controlla-tratti', phase: 'Controlla', schema: CONTROLLO, model: 'opus', effort: 'high' })
++
++return { prep, controllo }
 diff --git a/tools/estrai-kit.py b/tools/estrai-kit.py
 index df1e6ee238b0c7d64bfc6f8ef0eb316fcb45daf6..7b1d4d4fe0921defd972c4f06ff58119a40952f3 100644
 --- a/tools/estrai-kit.py
@@ -3016,10 +3469,10 @@ index 0000000000000000000000000000000000000000..82e39afca0a58f4757c46309eb15b0eb
 +    sys.exit(main())
 diff --git a/tools/per-il-kit.py b/tools/per-il-kit.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..ca5a95aca6a6ea6089cd5cf820b1457e25da6e0a
+index 0000000000000000000000000000000000000000..ce2f2247e433974f291202da3b65301fa6fcdea3
 --- /dev/null
 +++ b/tools/per-il-kit.py
-@@ -0,0 +1,118 @@
+@@ -0,0 +1,140 @@
 +#!/usr/bin/env python3
 +"""Pacchetto UNICO per la chat del kit (C9 09-P1, 14/12/2026): tutte le differenze dei file del kit dall'ultima
 +installazione, in una patch sola che si applica sempre sul kit installato.
@@ -3034,6 +3487,10 @@ index 0000000000000000000000000000000000000000..ca5a95aca6a6ea6089cd5cf820b1457e
 +  - gli altri file nuovi in .claude/, tools/, docs/kit-progetto/, .github/workflows/ solo se docs/per-il-kit/LEGGIMI.md
 +    ne cita il nome (es. tools/test-aiutanti.py); il resto (archivio/, le patch vecchie, i file solo del progetto)
 +    resta fuori, e quelli delle zone del kit si elencano: mai spediti né persi in silenzio.
++  - C9 (giudizio tecnico 14/12): un programma del kit va SEMPRE con la sua prova `tools/test-<nome>.py`, e una prova
++    col suo programma, anche se LEGGIMI ne cita uno solo (prima gemello-token.py partiva senza test-gemello-token.py).
++Nel progetto che riceve: `git apply --3way` (un file del kit ritoccato lì non fa saltare tutta la patch, che porta
++gli indici interi dei file).
 +Base = ultimo commit che ha scritto INSTALLATO.txt (l'installazione registrata). Solo il lavoro salvato (HEAD).
 +
 +Uso, dalla cartella del progetto:
@@ -3095,11 +3552,28 @@ index 0000000000000000000000000000000000000000..ca5a95aca6a6ea6089cd5cf820b1457e
 +            dentro.add(rel)
 +        elif rel.startswith(ZONE):
 +            fuori.append(rel)
++    for rel in sorted(dentro):  # C9: coppie programma ↔ prova (solo file nuovi rimasti fuori)
++        for coppia in coppie(rel):
++            if coppia in fuori:
++                fuori.remove(coppia)
++                dentro.add(coppia)
 +    return sorted(dentro), sorted(fuori)
 +
 +
++def coppie(rel):
++    """C9: `tools/x.py` e `.claude/hooks/x.py` ↔ `tools/test-x.py`."""
++    nome = os.path.basename(rel)
++    if not nome.endswith(".py"):
++        return []
++    if rel.startswith("tools/") and nome.startswith("test-"):
++        return ["tools/" + nome[5:], ".claude/hooks/" + nome[5:]]
++    if os.path.dirname(rel) in ("tools", ".claude/hooks"):
++        return ["tools/test-" + nome]
++    return []
++
++
 +def patch(progetto, base, file):
-+    return git(progetto, "diff", "--binary", "--no-renames", base, "HEAD", "--", *file) or ""
++    return git(progetto, "diff", "--binary", "--full-index", "--no-renames", base, "HEAD", "--", *file) or ""
 +
 +
 +def main(argv):
@@ -3129,7 +3603,8 @@ index 0000000000000000000000000000000000000000..ca5a95aca6a6ea6089cd5cf820b1457e
 +    with open(os.path.join(progetto, nome), "w", encoding="utf-8") as f:
 +        f.write(testo)
 +    print(f"Scritta {nome}: {len(cambiati)} file del kit, base {base[:7]} (installazione). Si applica con "
-+          f"`git apply {nome}` sul kit installato.")
++          f"`git apply --3way {nome}` sul kit installato (un file del kit ritoccato lì non fa saltare tutto; "
++          f"un conflitto resta segnato nel file, da risolvere a mano).")
 +    if fuori:
 +        print(f"Lasciati fuori ({len(fuori)}, nuovi ma non citati in {LEGGIMI}): " + ", ".join(fuori[:8])
 +              + (" …" if len(fuori) > 8 else ""))
@@ -3172,10 +3647,10 @@ index a74c418539eb315584b7ebc156b4e9effe76c52b..24cca32ddf0a74e0b2b2266b77f47037
          return 0
 diff --git a/tools/test-aiutanti.py b/tools/test-aiutanti.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..71cb704c0856069d16b7ae9fb131fb756be8789d
+index 0000000000000000000000000000000000000000..ee9e2911b3fcadceab5614e262f49c01b8027f48
 --- /dev/null
 +++ b/tools/test-aiutanti.py
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,62 @@
 +#!/usr/bin/env python3
 +# Prova di .claude/hooks/aiutanti.py (14/12, C8): aiutante generico senza motore scelto → fermato; il resto passa.
 +# Uso: python3 -I tools/test-aiutanti.py
@@ -3227,6 +3702,16 @@ index 0000000000000000000000000000000000000000..71cb704c0856069d16b7ae9fb131fb75
 +controlla(c == 0 and out.strip() == "", "altro strumento → muto", out)
 +c, out = lancia("non json")
 +controlla(c == 0 and out.strip() == "", "ingresso rotto → passa, uscita 0", out)
++# C9 (09-P2, 14/12): i due aiutanti senza CLAUDE.md (~8k token in meno a ogni passo); l'analista porta nel suo file le
++# regole che rendono i suoi rapporti affidabili (giudizio di Mario: «prova o non è successo», stime, fonti con la data)
++for nome, regole in (("cercatore", []), ("analista", ["REGOLE.md", "italiano semplice", "Prova o non è successo", "stime",
++                                                     "ipotesi", "fonte e la data", "date", "rm -rf", "chiavi"])):
++    with open(os.path.join(QUI, "..", ".claude", "agents", nome + ".md"), encoding="utf-8") as f:
++        testo = f.read()
++    testa = testo.split("---")[1] if testo.startswith("---") else ""
++    controlla("omitClaudeMd: true" in testa, f"{nome}: omitClaudeMd: true nell'intestazione", testa)
++    manca = [r for r in regole if r not in testo.split("---", 2)[-1]]
++    controlla(not manca, f"{nome}: le regole che gli servono sono nel suo testo", manca)
 +print(f"OK: {ok_n} controlli")
 diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
 index d6645dc2376652db07ea35d3212a02931ee6ba1a..201cc17dfb5d92679646ae7fa7adc3ff96cfe3bb 100644
@@ -3745,7 +4230,7 @@ index 0000000000000000000000000000000000000000..72d8e39ae1ed674afeaf9e3c17f7bf85
 +if __name__ == '__main__':
 +    sys.exit(main())
 diff --git a/tools/test-guardia.py b/tools/test-guardia.py
-index 83e1c1227d79567ed76451ad8dbfb4abdca9eb16..6cc7699be0643f44b80cee88dbb499cf10db1b0d 100644
+index 83e1c1227d79567ed76451ad8dbfb4abdca9eb16..71c2849b02e5279a0bfabceaaf7856a810dabab6 100644
 --- a/tools/test-guardia.py
 +++ b/tools/test-guardia.py
 @@ -106,6 +106,54 @@ ALTRI = [
@@ -3803,6 +4288,21 @@ index 83e1c1227d79567ed76451ad8dbfb4abdca9eb16..6cc7699be0643f44b80cee88dbb499cf
  
  errori = 0
  for cmd, atteso in BASH:
+@@ -215,6 +263,14 @@ def voce(**campi):
+ 
+ G = guardia_come_modulo()
+ DIFESE = []  # (descrizione, ok)
++# C9 (giudizio tecnico 14/12): un PreToolUse fuori tempo NON blocca (docs hooks «Timeouts», 14/12/2026); la riserva
++# `|| echo deny` scatta solo se Python si rompe. Ogni riga della guardia in settings.json vuole "onFailure": "block"
++# (campo dei command hook dalla CLI 2.1.295; qui 2.1.346; una CLI più vecchia lo ignora).
++with open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8") as f:
++    _righe_guardia = [h for gruppo in json.load(f).get("hooks", {}).get("PreToolUse", [])
++                      for h in gruppo.get("hooks", []) if "hooks/guardia.py" in h.get("command", "")]
++DIFESE.append((f"settings.json: {len(_righe_guardia)} righe della guardia, tutte con onFailure «block» (fuori tempo = blocco)",
++               bool(_righe_guardia) and all(h.get("onFailure") == "block" for h in _righe_guardia)))
+ with tempfile.TemporaryDirectory() as finto:
+     def caso(contenuto, nome, ingresso, atteso, errori_attesi=None, testo=""):
+         con_progetto(finto, contenuto)
 diff --git a/tools/test-handoff-check.py b/tools/test-handoff-check.py
 index 279cefafd7d7d192b73ddca208af7d296d736580..21d82713f3372ddf84656ee9e47f556307c00a65 100644
 --- a/tools/test-handoff-check.py
@@ -3928,10 +4428,10 @@ index 0000000000000000000000000000000000000000..643a97967b3172e1310b8f6ec188e6f9
 +print(f"{n} comandi provati · ERRORI: {errori}")
 +sys.exit(1 if errori else 0)
 diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
-index b81848099ffcb20caaec7369248f29cad5e9160d..d605a4c58f2f1d768f7c51eb86a7fe85c57a0f33 100644
+index b81848099ffcb20caaec7369248f29cad5e9160d..bb993122a0ee5bd19e180c5d056e619d8d97c214 100644
 --- a/tools/test-kit-check.py
 +++ b/tools/test-kit-check.py
-@@ -301,4 +301,13 @@ try:
+@@ -301,4 +301,23 @@ try:
  finally:
      shutil.rmtree(cartella)
  
@@ -3944,7 +4444,42 @@ index b81848099ffcb20caaec7369248f29cad5e9160d..d605a4c58f2f1d768f7c51eb86a7fe85
 +                                   if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)))
 +    doppi = [k for k, v in nomi.items() if v > 1]
 +    controlla(not doppi, f"nessuna funzione doppia in {os.path.basename(p)}", doppi)
++# C9 (14-c, 14/12): la riga «Chiedo solo» di REGOLE dice le stesse 🛑 decisive delle Preferenze di Mario
++# («ciò che vede chi usa l'app» là è «cosa cambia per chi usa l'app»: le altre con le stesse parole)
++import re as _re
++with open(os.path.join(QUI, "..", "docs", "kit-progetto", "PREFERENZE-CHAT.txt"), encoding="utf-8") as f:
++    _decisive = _re.search(r"🛑 decisive \(([^)]*)\)", f.read())
++with open(os.path.join(QUI, "..", "docs", "kit-progetto", "REGOLE.md"), encoding="utf-8") as f:
++    _chiedo = next((r for r in f if "Chiedo solo:" in r), "")
++_voci = [v.strip() for v in _decisive.group(1).split(",")][1:] if _decisive else []
++controlla(_voci and all(v in _chiedo for v in _voci), "REGOLE «Chiedo solo» con le 🛑 decisive delle Preferenze",
++          [v for v in _voci if v not in _chiedo])
  print(f"OK: {ok_n} controlli della versione del kit passati")
+diff --git a/tools/test-notifiche-lette.py b/tools/test-notifiche-lette.py
+index 1fbd33e20509ec43e75deba3d20f80c3039bcf0f..98427fad2bead9704f6a3bd13cd4acefd3bea7a9 100644
+--- a/tools/test-notifiche-lette.py
++++ b/tools/test-notifiche-lette.py
+@@ -76,5 +76,20 @@ with tempfile.TemporaryDirectory() as tmp:
+     r = subprocess.run([sys.executable, "-I", HOOK], input=json.dumps({"transcript_path": os.path.join(tmp, "rotta.jsonl")}),
+                        capture_output=True, text=True, timeout=30)
+     controlla(r.returncode == 0 and r.stderr == "", "riga rotta → silenzio", r.stderr)
++    # 8. C9-13 P4: le MIE sveglie (send_later, «scheduled trigger») non fermano il turno: arrivano comunque come turno
++    # nuovo (4 blocchi falsi su 4 nel registro del 12-14/12). Testo vero del registro.
++    SVEGLIA = ("<task-notification>\n<task-type>queued-remote-notifications</task-type>\n<status>pending</status>\n"
++               "<summary>1 unread notification (scheduled trigger (the stored prompt of a routine or task on this account): 1)"
++               "</summary>\n</task-notification>")
++    c, err = stop([letta("2026-12-13T00:00:00.000Z"), in_coda("2026-12-13T00:47:00.000Z", SVEGLIA)], tmp=tmp)
++    controlla(c == 0 and err == "", "C9-13 P4: solo una mia sveglia in coda → passa", f"{c} {err}")
++    MISTA = SVEGLIA.replace("account): 1)", "account): 1, message from another Claude session: 1)").replace("1 unread notification", "2 unread notifications")
++    c, err = stop([letta("2026-12-13T00:00:00.000Z"), in_coda("2026-12-13T00:47:00.000Z", MISTA)], tmp=tmp)
++    controlla(c == 2 and "E357" in err, "C9-13 P4: sveglia + messaggio di un'altra chat → blocca come prima", f"{c} {err}")
++    c, err = stop([in_coda("2026-12-13T00:40:00.000Z"), in_coda("2026-12-13T00:47:00.000Z", SVEGLIA)], tmp=tmp)
++    controlla(c == 2, "C9-13 P4: messaggio d'altra chat non letto, poi una sveglia → blocca ancora", f"{c} {err}")
++    STRANA = SVEGLIA.replace("account): 1)", "account): 1, something new: 1)")
++    c, err = stop([in_coda("2026-12-13T00:47:00.000Z", STRANA)], tmp=tmp)
++    controlla(c == 2, "C9-13 P4: formato nuovo accanto alla sveglia → blocca (sbaglia dalla parte sicura)", f"{c} {err}")
+ 
+ print(f"OK: {ok_n} controlli di notifiche-lette.py")
 diff --git a/tools/test-ora-futura.py b/tools/test-ora-futura.py
 index 58e6d553fb82115c4996dc4a420c6b1e99b62792..1469d320b0111f8a4db2a256422540cf6f7e6e5b 100644
 --- a/tools/test-ora-futura.py
@@ -3984,10 +4519,10 @@ index 58e6d553fb82115c4996dc4a420c6b1e99b62792..1469d320b0111f8a4db2a256422540cf
  
 diff --git a/tools/test-per-il-kit.py b/tools/test-per-il-kit.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..a4e1f6e01e814616417e7d7ce7895df3dd10a084
+index 0000000000000000000000000000000000000000..e10a03d73fea5d097c826065edf1848f12a700c0
 --- /dev/null
 +++ b/tools/test-per-il-kit.py
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,135 @@
 +#!/usr/bin/env python3
 +# Prova di tools/per-il-kit.py (C9 09-P1) in un progetto finto: la patch unica, applicata sul kit installato, ridà i
 +# file del kit uguali al byte; i file nuovi solo del progetto restano fuori; --controlla vede la patch vecchia.
@@ -4060,7 +4595,15 @@ index 0000000000000000000000000000000000000000..a4e1f6e01e814616417e7d7ce7895df3
 +    scrivi(p, ".claude/hooks/due.py", "print('due')\n")
 +    scrivi(p, "tools/test-due.py", "assert True\n")
 +    scrivi(p, "tools/solo-mio.py", "print('progetto')\n")
-+    scrivi(p, "docs/per-il-kit/LEGGIMI.md", "# note\n## 1 · hook due (`tools/test-due.py`, `vecchia.patch`)\n")
++    # C9 (giudizio tecnico 14/12): un programma del kit va con la sua prova anche se LEGGIMI cita solo il programma
++    # (gemello-token.py partiva senza test-gemello-token.py); un hook nuovo con la sua prova
++    scrivi(p, "tools/attrezzo.py", "print('attrezzo')\n")
++    scrivi(p, "tools/test-attrezzo.py", "assert 'attrezzo'\n")
++    scrivi(p, ".claude/hooks/tre.py", "print('tre')\n")
++    scrivi(p, "tools/test-tre.py", "assert 'tre'\n")
++    scrivi(p, "tools/test-solo-mio.py", "assert 'progetto'\n")
++    scrivi(p, "docs/per-il-kit/LEGGIMI.md", "# note\n## 1 · hook due (`tools/test-due.py`, `vecchia.patch`)\n"
++           "## 2 · `tools/attrezzo.py`\n")
 +    scrivi(p, "docs/per-il-kit/vecchia.patch", "diff finto\n")
 +    scrivi(p, "archivio/vecchia.patch", "diff finto\n")
 +    scrivi(p, "docs/kit-progetto/VERSIONE", "Kit 9 · 01/12/2026 · Preferenze v1\n")
@@ -4074,8 +4617,11 @@ index 0000000000000000000000000000000000000000..a4e1f6e01e814616417e7d7ce7895df3
 +    nome = "docs/per-il-kit/TUTTO-dal-kit-9.patch"
 +    controlla(r.returncode == 0 and os.path.isfile(os.path.join(p, nome)), "patch scritta", r.stdout + r.stderr)
 +    testo = leggi(p, nome)
-+    for rel in (".claude/hooks/uno.py", "docs/kit-progetto/REGOLE.md", ".claude/hooks/due.py", "tools/test-due.py"):
++    for rel in (".claude/hooks/uno.py", "docs/kit-progetto/REGOLE.md", ".claude/hooks/due.py", "tools/test-due.py",
++                "tools/attrezzo.py", "tools/test-attrezzo.py", ".claude/hooks/tre.py", "tools/test-tre.py"):
 +        controlla(f"a/{rel} " in testo, f"dentro: {rel}", testo[:200])
++    controlla("test-solo-mio.py" not in testo, "C9: la prova di un programma solo del progetto resta fuori", r.stdout)
++    controlla("git apply --3way" in r.stdout, "C9: l'istruzione consiglia git apply --3way", r.stdout)
 +    controlla("solo-mio.py" not in testo and "solo-mio.py" in r.stdout, "file solo del progetto fuori ed elencato", r.stdout)
 +    controlla("LEGGIMI.md" not in testo, "LEGGIMI.md fuori dalla patch")
 +    controlla("vecchia.patch" not in testo, "patch vecchie e archivio fuori anche se citate", testo[:300])
@@ -4086,6 +4632,21 @@ index 0000000000000000000000000000000000000000..a4e1f6e01e814616417e7d7ce7895df3
 +    for rel in (".claude/hooks/due.py", "tools/test-due.py", "docs/kit-progetto/REGOLE.md"):
 +        controlla(leggi(copia_base, rel) == git(p, "show", f"HEAD:{rel}").stdout, f"uguale al byte: {rel}")
 +    controlla(leggi(copia_base, ".claude/hooks/uno.py") == "print('uno, corretto')\n", "uguale al byte: uno.py")
++    # C9: in un progetto col kit ritoccato in un file (es. settings.json) `git apply` salta tutto; `--3way` no
++    k3 = os.path.join(d, "kit3")
++    os.makedirs(k3)
++    subprocess.run(f"git archive {git(p, 'log', '-1', '--format=%H', '--', 'docs/kit-progetto/INSTALLATO.txt').stdout.strip()}"
++                   f" | tar -x -C '{k3}'", shell=True, cwd=p, check=True)
++    git(k3, "init", "-q")
++    git(k3, "add", "-A")
++    git(k3, "commit", "-qm", "kit installato")
++    scrivi(k3, "docs/kit-progetto/REGOLE.md", "# Regole · Kit 9\n- una\n- due\n")  # poi ritoccato lì, uguale
++    git(k3, "commit", "-qam", "ritocco del progetto")
++    semplice = subprocess.run(["git", "apply", "--check", os.path.join(p, nome)], cwd=k3, capture_output=True, text=True)
++    tre = subprocess.run(["git", "apply", "--3way", os.path.join(p, nome)], cwd=k3, capture_output=True, text=True)
++    controlla(semplice.returncode != 0 and tre.returncode == 0 and os.path.isfile(os.path.join(k3, "tools/test-attrezzo.py"))
++              and leggi(k3, "tools/test-attrezzo.py") == "assert 'attrezzo'\n",
++              "C9: kit ritoccato → git apply rifiuta, git apply --3way entra", semplice.stderr + tre.stderr)
 +    r = lancia(p, "--controlla")
 +    controlla(r.returncode == 0, "--controlla dopo la scrittura → 0", r.stdout)
 +    scrivi(p, ".claude/skills/a/SKILL.md", "---\nname: a\n---\nriga cambiata\n")
@@ -4098,7 +4659,7 @@ index 0000000000000000000000000000000000000000..a4e1f6e01e814616417e7d7ce7895df3
 +    print("ERR ", e)
 +sys.exit(1 if errori else 0)
 diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
-index 627522e73a8942666ff6195aff26c28dde1d3c38..65ed68554ee1c80a9c680fae701a001e04600d68 100644
+index 627522e73a8942666ff6195aff26c28dde1d3c38..03802ae65b28a8870cefffe160aa7edf55edb25e 100644
 --- a/tools/test-ponte-riassunto.py
 +++ b/tools/test-ponte-riassunto.py
 @@ -105,7 +105,7 @@ reg.write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in pieno) + '\n
@@ -4275,7 +4836,7 @@ index 627522e73a8942666ff6195aff26c28dde1d3c38..65ed68554ee1c80a9c680fae701a001e
      (d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': metodo_, 'quiz': quiz_}), encoding='utf-8')
      rc, out = lancia('dopoA', json.dumps({'transcript_path': str(reg)}))
      ctx = json.loads(out)['hookSpecificOutput']['additionalContext'] if out.strip() else ''
-@@ -393,6 +498,33 @@ controlla(r9.returncode == 0 and 'SEI CHIUSA (E503)' in r9.stdout and 'ZZZ999YYY
+@@ -393,6 +498,74 @@ controlla(r9.returncode == 0 and 'SEI CHIUSA (E503)' in r9.stdout and 'ZZZ999YYY
  r9b = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': ''}), capture_output=True, text=True,
                       env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999YYY888XX'}, cwd=d)
  controlla('SEI CHIUSA' not in r9b.stdout and 'PONTE' in r9b.stdout, 'E503: la sessione aperta della catena ha il suo ponte')
@@ -4304,6 +4865,47 @@ index 627522e73a8942666ff6195aff26c28dde1d3c38..65ed68554ee1c80a9c680fae701a001e
 +    subprocess.run(['git', '-C', str(c), '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', f'altrove {k}'], check=True)
 +subprocess.run(['git', '-C', str(c), 'push', '-q', 'origin', ramo], check=True, capture_output=True)
 +controlla('ramo indietro di 2 (fetch e merge normale prima di lavorare)' in parte_a(), 'C6 15-3: origin avanti di 2 → «ramo indietro di 2»')
++# C9 (nuova, 14/12): dopo il riassunto la PROPRIA scorta con lavoro che il ramo non ha → una riga «SCORTA DA UNIRE»,
++# solo dai riferimenti locali che scorta.py scrive (niente rete, niente merge dentro l'hook)
++subprocess.run(G + ['pull', '-q', '--no-rebase', 'origin', ramo], check=True, capture_output=True)
++gitdir_t = pathlib.Path(subprocess.run(G[:3] + ['rev-parse', '--absolute-git-dir'], capture_output=True, text=True).stdout.strip())
++(gitdir_t / 'scorta-sessione').write_text('ABC123DEF456 20261214\n', encoding='utf-8')
++(gitdir_t / 'scorta-ruolo').write_text('principale\n', encoding='utf-8')
++nome_s = f'scorta-principale-20261214-ABC123DEF456/{ramo}'
++idx = {**os.environ, 'GIT_INDEX_FILE': str(gitdir_t / 'indice-prova-scorta')}
++subprocess.run(G[:3] + ['read-tree', 'HEAD'], check=True, env=idx)
++blob = subprocess.run(G[:3] + ['hash-object', '-w', '--stdin'], input='lavoro solo nella scorta\n', capture_output=True, text=True, check=True).stdout.strip()
++subprocess.run(G[:3] + ['update-index', '--add', '--cacheinfo', f'100644,{blob},app/scorta.js'], check=True, env=idx)
++albero_s = subprocess.run(G[:3] + ['write-tree'], capture_output=True, text=True, check=True, env=idx).stdout.strip()
++punta_s = subprocess.run(G + ['commit-tree', albero_s, '-p', 'HEAD', '-m', 'Scorta automatica (prova)'], capture_output=True, text=True, check=True).stdout.strip()
++subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_s], check=True)
++t = parte_a()
++controlla(f'SCORTA DA UNIRE: git merge --no-edit origin/{nome_s}' in t, 'C9: propria scorta con lavoro non nel ramo → «SCORTA DA UNIRE: git merge --no-edit origin/…»')
++controlla(subprocess.run(['git', '-C', str(o), 'rev-parse', '-q', '--verify', f'refs/heads/{nome_s}'], capture_output=True).returncode != 0
++          and subprocess.run(G[:3] + ['merge-base', '--is-ancestor', punta_s, 'HEAD'], capture_output=True).returncode != 0,
++          'C9: l\'hook non spinge né unisce la scorta (solo l\'avviso)')
++subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', 'HEAD'], check=True)
++controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: scorta già nel ramo → niente riga')
++subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', punta_s], check=True)
++controlla(f'SCORTA DA UNIRE: git merge --no-edit refs/{nome_s}' in parte_a(), 'C9: scorta solo locale (push non riuscito) → la riga col riferimento locale')
++subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', 'HEAD'], check=True)
++# la scorta copia anche il lavoro non salvato di questa chat (git add -A): se qui c'è già (anche più nuovo) → muto
++(d / 'app' / 'scorta.js').write_text('versione più nuova, non salvata\n', encoding='utf-8')
++subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_s], check=True)
++controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: la scorta ha solo il lavoro non salvato di questa chat → niente riga')
++# … ma un messaggio di Mario che il ramo non ha → la riga, anche con il lavoro non salvato
++subprocess.run(G[:3] + ['read-tree', punta_s], check=True, env=idx)
++blob = subprocess.run(G[:3] + ['hash-object', '-w', '--stdin'], capture_output=True, text=True, check=True,
++                      input='# Messaggi di Mario\n\n## 2026-12-14 16:00 · ABC123DEF456\nmessaggio arrivato prima del riassunto\n').stdout.strip()
++subprocess.run(G[:3] + ['update-index', '--add', '--cacheinfo', f'100644,{blob},docs/MESSAGGI-MARIO.md'], check=True, env=idx)
++albero_m = subprocess.run(G[:3] + ['write-tree'], capture_output=True, text=True, check=True, env=idx).stdout.strip()
++punta_m = subprocess.run(G + ['commit-tree', albero_m, '-p', 'HEAD', '-m', 'Scorta automatica (messaggio)'], capture_output=True, text=True, check=True).stdout.strip()
++subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_m], check=True)
++controlla(f'SCORTA DA UNIRE: git merge --no-edit origin/{nome_s}' in parte_a(), 'C9: messaggio di Mario solo nella scorta → la riga')
++(d / 'app' / 'scorta.js').unlink()
++(gitdir_t / 'scorta-sessione').write_text('ALTRA999 20261214\n', encoding='utf-8')
++subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_s], check=True)
++controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: scorta di un\'altra sessione → niente riga (si unisce solo la propria)')
 +shutil.rmtree(o)
 +shutil.rmtree(c.parent)
  shutil.rmtree(d)
@@ -4342,6 +4944,114 @@ index dbf5908cf44cc294f7abb9485d25a1c849f316ca..f7483febaaa8b020d02c873287448592
                "dopo --consumo la scorta chiusa col solo consumo è «già nel ramo»: " + out[:220])
  
  print(f"Pulisci scorte: {ok_n} controlli riusciti")
+diff --git a/tools/test-quotepath.py b/tools/test-quotepath.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9780e31a9b079e562d3859af85b03a2f6984d39
+--- /dev/null
++++ b/tools/test-quotepath.py
+@@ -0,0 +1,102 @@
++#!/usr/bin/env python3
++# C9 (giudizio tecnico, 14/12): con `core.quotepath=off` git scrive i nomi dei file così come sono; un nome non UTF-8
++# (zip di Windows, vecchi sistemi) con `text=True` faceva `UnicodeDecodeError` e l'hook taceva.
++# Prova: (1) ogni chiamata git con quotepath=off negli hook e in tools/ decodifica in modo sicuro (errors=...),
++# provata davvero con le sue opzioni su un repo finto con un nome non UTF-8; (2) file-nuovi.py, dal vivo sullo
++# stesso repo finto, vede ancora il file nuovo normale.
++# Uso: python3 -I tools/test-quotepath.py
++import ast, json, os, subprocess, sys, tempfile
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++RADICE = os.path.dirname(QUI)
++CARTELLE = [os.path.join(RADICE, ".claude", "hooks"), QUI]
++ok_n, errori = 0, []
++
++
++def controlla(cond, nome):
++    global ok_n
++    if cond:
++        ok_n += 1
++    else:
++        errori.append(nome)
++
++
++def git(cartella, *a):
++    subprocess.run(["git", "-C", cartella, *a], check=True, capture_output=True)
++
++
++def chiamate_quotepath():
++    """(file, riga, valore di errors o None) per ogni subprocess.run con 'core.quotepath=off' e text=True."""
++    trovate = []
++    for cartella in CARTELLE:
++        for nome in sorted(os.listdir(cartella)):
++            if not nome.endswith(".py") or nome == os.path.basename(__file__):
++                continue
++            percorso = os.path.join(cartella, nome)
++            with open(percorso, encoding="utf-8") as f:
++                albero = ast.parse(f.read())
++            for n in ast.walk(albero):
++                if not (isinstance(n, ast.Call) and n.args and isinstance(n.args[0], ast.List)):
++                    continue
++                if not any(isinstance(e, ast.Constant) and e.value == "core.quotepath=off" for e in n.args[0].elts):
++                    continue
++                kw = {k.arg: k.value for k in n.keywords}
++                if not (isinstance(kw.get("text"), ast.Constant) and kw["text"].value is True):
++                    continue
++                err = kw.get("errors")
++                trovate.append((os.path.relpath(percorso, RADICE), n.lineno,
++                                err.value if isinstance(err, ast.Constant) else None))
++    return trovate
++
++
++with tempfile.TemporaryDirectory() as base:
++    prog = os.path.join(base, "progetto")
++    os.makedirs(os.path.join(prog, "docs"))
++    git(prog, "init", "-q")
++    git(prog, "config", "user.email", "prova@esempio.it")
++    git(prog, "config", "user.name", "Prova")
++    with open(os.path.join(prog, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++        f.write("| C1 | voce |\n")
++    git(prog, "add", "-A")
++    git(prog, "commit", "-qm", "inizio")
++    # il nome non UTF-8: «é» in latin-1 (byte 0xE9 da solo)
++    with open(os.path.join(os.fsencode(prog), b"docs", b"\xe9-latin1.txt"), "w") as f:
++        f.write("x\n")
++    with open(os.path.join(prog, "docs", "NUOVO.md"), "w", encoding="utf-8") as f:
++        f.write("x\n")
++
++    # Il guasto esiste davvero: senza errors=, la stessa chiamata si rompe.
++    try:
++        subprocess.run(["git", "-c", "core.quotepath=off", "-C", prog, "status", "--porcelain", "--untracked-files=all"],
++                       capture_output=True, text=True, timeout=10)
++        guasto = False
++    except UnicodeDecodeError:
++        guasto = True
++    controlla(guasto, "il guasto si riproduce (senza errors= c'è UnicodeDecodeError)")
++
++    # (1) ogni chiamata: ha errors= e, con quel valore, non si rompe sul nome non UTF-8
++    trovate = chiamate_quotepath()
++    controlla(len(trovate) >= 9, f"trovate almeno le 9 chiamate degli hook (sono {len(trovate)})")
++    for rel, riga, err in trovate:
++        if err not in ("replace", "surrogateescape", "backslashreplace"):
++            controlla(False, f"{rel}:{riga} chiamata git con quotepath=off senza errors= sicuro")
++            continue
++        try:
++            r = subprocess.run(["git", "-c", "core.quotepath=off", "-C", prog, "status", "--porcelain",
++                                "--untracked-files=all"], capture_output=True, text=True, errors=err, timeout=10)
++            controlla("NUOVO.md" in r.stdout, f"{rel}:{riga} legge lo stato con errors={err}")
++        except UnicodeDecodeError:
++            controlla(False, f"{rel}:{riga} si rompe ancora con errors={err}")
++
++    # (2) dal vivo: file-nuovi.py con `git add` vede ancora docs/NUOVO.md accanto al nome non UTF-8
++    hook = os.path.join(RADICE, ".claude", "hooks", "file-nuovi.py")
++    r = subprocess.run([sys.executable, "-I", hook], capture_output=True, text=True, cwd=prog,
++                       env=dict(os.environ, CLAUDE_PROJECT_DIR=prog),
++                       input=json.dumps({"tool_name": "Bash", "tool_input": {"command": "git add -A"}}))
++    controlla(r.returncode == 0, "file-nuovi esce con 0")
++    controlla("docs/NUOVO.md" in r.stdout, "file-nuovi dal vivo vede docs/NUOVO.md accanto al nome non UTF-8")
++
++for e in errori:
++    print("FALLITA:", e)
++print(f"{'ROSSO' if errori else 'VERDE'}: {ok_n} ok, {len(errori)} fallite")
++sys.exit(1 if errori else 0)
 diff --git a/tools/test-riquadro-sessioni.py b/tools/test-riquadro-sessioni.py
 index 85aed3f63deb01ab3bf8dcedc70a0271d7014632..fb66196b136274f12e511514120dd677c0f63148 100644
 --- a/tools/test-riquadro-sessioni.py

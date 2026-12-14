@@ -73,7 +73,8 @@ def file_del_kit(progetto, base):
         stato, _, rel = riga.partition("\t")
         if stato != "A" or rel in dentro or rel in FUORI:
             continue
-        if rel.startswith(CARTELLE_KIT) or (rel.startswith(ZONE) and os.path.basename(rel) in leggimi):
+        citato = os.path.basename(rel) in leggimi or ("`" + os.path.dirname(rel) + "/`") in leggimi  # anche una cartella citata fra apici («`tools/copioni-workflow/`»)
+        if rel.startswith(CARTELLE_KIT) or (rel.startswith(ZONE) and citato):
             dentro.add(rel)
         elif rel.startswith(ZONE):
             fuori.append(rel)
