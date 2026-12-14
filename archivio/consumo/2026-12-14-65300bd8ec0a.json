@@ -2,23 +2,28 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-14",
-"turni": 41,
-"peso": 12635951,
-"uscita": 454946,
-"contesto_max": 294397,
+"turni": 49,
+"peso": 16496161,
+"uscita": 746573,
+"contesto_max": 298960,
 "anomalie": [
-"29k token scritti in un turno",
 "40k token scritti in un turno",
 "50k token scritti in un turno",
 "4 aiutanti in un turno",
 "26k token scritti in un turno",
-"49k token scritti in un turno"
+"49k token scritti in un turno",
+"85k token scritti in un turno",
+"25k token scritti in un turno",
+"7 aiutanti in un turno",
+"87k token scritti in un turno",
+"71k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
-"aiutanti": 25,
-"strumenti": 446,
+"aiutanti": 32,
+"strumenti": 536,
 "motori": {
-"opus": 12635951
+"opus": 12635951,
+"fable": 3860210
 },
 "bilancia": 2,
 "grezzi": {
@@ -28,16 +33,23 @@
 1002866,
 0,
 454946
+],
+"fable": [
+164,
+16200204,
+625513,
+0,
+291627
 ]
 },
-"costo": 35.339,
+"costo": 60.2537,
 "blocchi": {
 "Stop 8 · Il turno finisce con una": 3,
-"Stop 10 · Promessa a Mario senza voce": 6,
+"Stop 10 · Promessa a Mario senza voce": 7,
 "Stop 16 · There are untracked files in": 1,
 "Stop 16 · There are uncommitted changes in": 1,
 "Stop 7 · Domanda a Mario poco chiara": 1,
-"Stop": 1
+"Stop": 2
 },
 "esempi_blocchi": {
 "Stop 8 · Il turno finisce con una": [
@@ -46,9 +58,9 @@
 "16:05 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi ad aspettare Ma"
 ],
 "Stop 10 · Promessa a Mario senza voce": [
-"15:53 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Dopo arriva la tabella finale e poi le domande, una alla volta.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · pr",
 "16:57 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Domande del giro finite per ora.** L'ultima, sul riassunto a fine turno, arriva dopo la pubblicazione di Sforzo delle 19.». Nella sua voce (o ",
-"17:08 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Lo sistemo se una chat diventa circa 3 volte più lunga di questa». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · p"
+"17:08 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Lo sistemo se una chat diventa circa 3 volte più lunga di questa». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · p",
+"20:17 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Cosa manca al piano.** 6 passi sono ancora in una riga sola: li completo col rapporto del secondo giudice». Nella sua voce (o in una nuova) sc"
 ],
 "Stop 16 · There are untracked files in": [
 "14:31 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
@@ -60,12 +72,13 @@
 "16:05 · Domanda a Mario poco chiara («❓ DOMANDE Restano 5 scelte che cambiano qualcosa per te, e t», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce"
 ],
 "Stop": [
-"17:11 · Modo «da solo» acceso fino alle 21:06 (Mario: «continua da solo»), ripartenze 1 di 10: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto "
+"17:11 · Modo «da solo» acceso fino alle 21:06 (Mario: «continua da solo»), ripartenze 1 di 10: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto ",
+"20:36 · Modo «da solo» acceso fino alle 23:03 (Mario: «Vai avanti da solo»), ripartenze 4 di 10: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatt"
 ]
 },
-"costo_fredde": 1.2346,
-"memoria_scaduta": 2,
-"ricreati": 154327,
+"costo_fredde": 4.055,
+"memoria_scaduta": 5,
+"ricreati": 330596,
 "fredde": [
 [
 98,
@@ -76,6 +89,22 @@
 104,
 1,
 0
+],
+[
+110,
+1,
+0
+],
+[
+104,
+0,
+0
+],
+[
+104,
+1,
+0
 ]
-]
+],
+"fable_leggeri": 2
 }
