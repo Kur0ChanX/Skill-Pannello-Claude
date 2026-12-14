@@ -146,3 +146,12 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 
 ## 32. `ora-futura.py` legge anche le ore «a decina» (14/12, E20)
 - Le ore scritte a stima nei diari («16:2x») sfuggivano all'hook, che leggeva solo «HH:MM»: lo stesso errore è tornato due volte in un giorno. Ora `ORA` accetta anche «HH:Mx» e lo conta come «HH:M0» (le «:9x» restano fuori). Prova: 2 casi in `tools/test-ora-futura.py` (il caso vero rosso col vecchio hook).
+
+## 33. Sette correzioni sicure dopo i 3 giudici (14/12, C9 rapporto 15)
+- Nomi di file non UTF-8: `errors='replace'` nelle chiamate git di 10 hook (prima un nome strano faceva tacere l'hook). Prova nuova `tools/test-quotepath.py`.
+- Guardia: `"onFailure": "block"` sulla sua riga in `settings.json` (chiave del motore dalla 2.1.295: un PreToolUse fuori tempo prima lasciava passare il comando). Prova in `tools/test-guardia.py`.
+- `ponte-riassunto.py` (dopo il riassunto): riga «SCORTA DA UNIRE» quando la propria scorta ha messaggi di Mario o lavoro che il ramo non ha (solo riferimenti locali, niente merge nell'hook). Il 14/12 i messaggi di Mario del giorno stavano solo nella scorta. Prova in `tools/test-ponte-riassunto.py`.
+- `notifiche-lette.py`: le sveglie messe dalla chat stessa non fermano più il turno (4 blocchi su 4 falsi nel registro). Prova in `tools/test-notifiche-lette.py`.
+- `REGOLE.md` «Domande a Mario»: «cose irreversibili» come nelle Preferenze (7.140 token su 7.160).
+- `tools/per-il-kit.py`: ogni programma parte con la sua prova; uso consigliato `git apply --3way` (patch con `--full-index`).
+- `.claude/agents/analista.md`: `omitClaudeMd: true` e le sue regole nel file (gli aiutanti ricevevano le regole del progetto rivolte alla chat, e una copia vecchia).

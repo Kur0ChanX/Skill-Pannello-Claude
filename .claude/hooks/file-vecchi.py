@@ -31,7 +31,7 @@ MAX_MEMORIA = 400
 
 
 def git(cartella, *argomenti):
-    r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', cartella, *argomenti], capture_output=True, text=True, timeout=TEMPO)
+    r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', cartella, *argomenti], capture_output=True, text=True, errors='replace', timeout=TEMPO)
     return r.stdout.strip() if r.returncode == 0 else None
 
 

@@ -12,6 +12,10 @@ Quali file:
   - gli altri file nuovi in .claude/, tools/, docs/kit-progetto/, .github/workflows/ solo se docs/per-il-kit/LEGGIMI.md
     ne cita il nome (es. tools/test-aiutanti.py); il resto (archivio/, le patch vecchie, i file solo del progetto)
     resta fuori, e quelli delle zone del kit si elencano: mai spediti né persi in silenzio.
+  - C9 (giudizio tecnico 14/12): un programma del kit va SEMPRE con la sua prova `tools/test-<nome>.py`, e una prova
+    col suo programma, anche se LEGGIMI ne cita uno solo (prima gemello-token.py partiva senza test-gemello-token.py).
+Nel progetto che riceve: `git apply --3way` (un file del kit ritoccato lì non fa saltare tutta la patch, che porta
+gli indici interi dei file).
 Base = ultimo commit che ha scritto INSTALLATO.txt (l'installazione registrata). Solo il lavoro salvato (HEAD).
 
 Uso, dalla cartella del progetto:
@@ -73,11 +77,28 @@ def file_del_kit(progetto, base):
             dentro.add(rel)
         elif rel.startswith(ZONE):
             fuori.append(rel)
+    for rel in sorted(dentro):  # C9: coppie programma ↔ prova (solo file nuovi rimasti fuori)
+        for coppia in coppie(rel):
+            if coppia in fuori:
+                fuori.remove(coppia)
+                dentro.add(coppia)
     return sorted(dentro), sorted(fuori)
 
 
+def coppie(rel):
+    """C9: `tools/x.py` e `.claude/hooks/x.py` ↔ `tools/test-x.py`."""
+    nome = os.path.basename(rel)
+    if not nome.endswith(".py"):
+        return []
+    if rel.startswith("tools/") and nome.startswith("test-"):
+        return ["tools/" + nome[5:], ".claude/hooks/" + nome[5:]]
+    if os.path.dirname(rel) in ("tools", ".claude/hooks"):
+        return ["tools/test-" + nome]
+    return []
+
+
 def patch(progetto, base, file):
-    return git(progetto, "diff", "--binary", "--no-renames", base, "HEAD", "--", *file) or ""
+    return git(progetto, "diff", "--binary", "--full-index", "--no-renames", base, "HEAD", "--", *file) or ""
 
 
 def main(argv):
@@ -107,7 +128,8 @@ def main(argv):
     with open(os.path.join(progetto, nome), "w", encoding="utf-8") as f:
         f.write(testo)
     print(f"Scritta {nome}: {len(cambiati)} file del kit, base {base[:7]} (installazione). Si applica con "
-          f"`git apply {nome}` sul kit installato.")
+          f"`git apply --3way {nome}` sul kit installato (un file del kit ritoccato lì non fa saltare tutto; "
+          f"un conflitto resta segnato nel file, da risolvere a mano).")
     if fuori:
         print(f"Lasciati fuori ({len(fuori)}, nuovi ma non citati in {LEGGIMI}): " + ", ".join(fuori[:8])
               + (" …" if len(fuori) > 8 else ""))
