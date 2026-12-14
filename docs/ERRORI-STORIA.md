@@ -13,3 +13,5 @@ La causa «copie rimaste indietro» era dedotta, mai vista scrivere. Misura: con
 
 ## E17 (13/12, C8) riassunto da fermo
 **E17** (13/12) C8: «riassunto da fermo» dato per acceso in cloud (`da_fermo: true`), ma il manuale lo fa girare solo sul proprio PC: 4 pause pagate intere. Difesa: di ogni impostazione leggo nel manuale DOVE funziona; misura nel registro. 13/12 23:50: il registro mostra che dal riavvio delle 15:05 gira anche in cloud (2 su 2; prima 0 su 6): il manuale non basta, conta il registro (`compacted_while_away`); Sforzo 0.10.1 lo riconosce.
+
+- **E20** (14/12) C6/C9: ore dei diari scritte a memoria, un'ora avanti (10:3x invece di 09:0x). Tornato nel pomeriggio (C9 giro 2: «16:0x», «16:2x» scritti alle 15:0x-15:2x; trovato dall'hook alle 15:21 su un altro file). Causa: difesa solo a parole, e l'hook non leggeva le ore con la «x». Rimedio: `ORA` di `ora-futura.py` accetta «HH:Mx» (nota kit 32).
