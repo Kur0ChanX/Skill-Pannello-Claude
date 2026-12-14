@@ -336,6 +336,54 @@ def mod_in_prova(dati):
             "turno carica la skill `plugin-authoring` (strumento Skill, nient'altro): a fine turno si accendono. Non ricopiarle.")
 
 
+def pannello_vecchio(casa=None, ora=None):
+    """C6 20-2 (13/12: la copia del pannello Sessioni ferma un giorno intero alla 0.5.0 con la 0.11.0 pubblicata, senza una
+    riga): l'hook `riquadro-sessioni.py` è muto per scelta (zero token), quindi il controllo indipendente sta qui. Solo nel
+    cloud e dove `origin/main` ha `sessioni/pubblicata.json` (il repo del pannello). La prima volta che la copia in
+    `~/.claude/skills/sessioni` è più vecchia della pubblicata scrivo l'ora in un segno; avviso solo se a un avvio dopo più
+    di un'ora è ancora vecchia (l'hook la aggiorna in pochi secondi: un avvio che corre insieme a lui non dà falsi allarmi).
+    Copia che manca o che non è il pannello: la mette l'hook, non è questo caso."""
+    if os.environ.get("CLAUDE_CODE_REMOTE") != "true":
+        return ""
+    conf = os.path.join(casa or os.path.expanduser("~"), ".claude")
+    segno = os.path.join(conf, ".pannello-vecchio-dal")
+
+    def num(v):
+        return tuple(int(x) for x in v.split(".")) if isinstance(v, str) and re.fullmatch(r"\d{1,6}(\.\d{1,6}){1,3}", v) else None
+
+    try:
+        pub = json.loads(git("show", "origin/main:sessioni/pubblicata.json") or "null")
+        with open(os.path.join(conf, "skills", "sessioni", ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
+            man = json.load(f)
+        remota = pub.get("versione") if pub.get("nome") == "sessioni" else None
+        locale = man.get("version") if man.get("name") == "sessioni" else None
+    except (OSError, ValueError, AttributeError):
+        return ""
+    r, l = num(remota), num(locale)
+    if not r or not l:
+        return ""
+    n = max(len(r), len(l))
+    if r + (0,) * (n - len(r)) <= l + (0,) * (n - len(l)):
+        try:
+            os.remove(segno)
+        except OSError:
+            pass
+        return ""
+    ora = ora or time.time()
+    try:
+        dal = os.path.getmtime(segno)
+    except OSError:
+        try:
+            open(segno, "w").close()
+        except OSError:
+            pass
+        return ""
+    if ora - dal < 3600:
+        return ""
+    return (f"ATTENZIONE pannello Sessioni (C6 20-2): la copia in ~/.claude/skills/sessioni è alla {locale}, su main è "
+            f"pubblicata la {remota} e da oltre un'ora non arriva. Guarda `.claude/hooks/riquadro-sessioni.py` (fonte, rete, "
+            "segni ~/.claude/.riquadro-sessioni-*) e dillo a Mario in una riga.")
+
 FILE_MSG = {"principale": "docs/ULTIMO-MESSAGGIO.md", "parallela": "docs/ULTIMO-MESSAGGIO-PARALLELA.md"}
 
 
@@ -1101,6 +1149,7 @@ if __name__ == "__main__":
         avvisi.append(fase("ramo", ripara))
         avvisi.append(pannelli_arrivati(prima, dati))
         avvisi.append(mod_in_prova(dati))  # E5 Mod Claude
+        avvisi.append(pannello_vecchio())  # C6 20-2
         avvisi.append(attributi_mancanti())  # C511 p.25
         avvisi.append(fase("scorte", controlla_scorta, mia))
         avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
