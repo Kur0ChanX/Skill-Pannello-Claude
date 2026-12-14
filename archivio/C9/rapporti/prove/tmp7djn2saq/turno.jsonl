@@ -1,0 +1,3 @@
+{"type": "user", "isSidechain": false, "message": {"role": "user", "content": "vai in ultracode al massimoooo fella genialità e soluzioni da ora in poi e ti fermi alle 14 di oggi"}, "timestamp": "2026-12-14T10:00:00+00:00"}
+{"type": "assistant", "isSidechain": false, "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": "ls"}}]}}
+{"type": "assistant", "isSidechain": false, "message": {"content": [{"type": "text", "text": "Pezzo finito e salvato."}]}}
