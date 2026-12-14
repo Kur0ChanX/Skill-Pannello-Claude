@@ -2,37 +2,38 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-14",
-"turni": 28,
-"peso": 8335075,
-"uscita": 283115,
+"turni": 38,
+"peso": 11685344,
+"uscita": 401751,
 "contesto_max": 294397,
 "anomalie": [
 "29k token scritti in un turno",
 "40k token scritti in un turno",
 "50k token scritti in un turno",
 "4 aiutanti in un turno",
-"26k token scritti in un turno"
+"26k token scritti in un turno",
+"49k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
-"aiutanti": 21,
-"strumenti": 295,
+"aiutanti": 22,
+"strumenti": 411,
 "motori": {
-"opus": 8335075
+"opus": 11685344
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-658,
-61416996,
-621711,
+890,
+85997703,
+860740,
 0,
-283115
+401751
 ]
 },
-"costo": 22.9219,
+"costo": 32.1239,
 "blocchi": {
 "Stop 8 · Il turno finisce con una": 3,
-"Stop 10 · Promessa a Mario senza voce": 4,
+"Stop 10 · Promessa a Mario senza voce": 6,
 "Stop 16 · There are untracked files in": 1,
 "Stop 16 · There are uncommitted changes in": 1,
 "Stop 7 · Domanda a Mario poco chiara": 1
@@ -44,9 +45,9 @@
 "16:05 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi ad aspettare Ma"
 ],
 "Stop 10 · Promessa a Mario senza voce": [
-"09:16 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Uno dei respingimenti era sbagliato e lo correggo nell'ultima tappa.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario>",
-"15:07 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Le metterò alla prova dei giudici.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati",
-"15:53 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Dopo arriva la tabella finale e poi le domande, una alla volta.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · pr"
+"15:53 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Dopo arriva la tabella finale e poi le domande, una alla volta.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · pr",
+"16:57 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Domande del giro finite per ora.** L'ultima, sul riassunto a fine turno, arriva dopo la pubblicazione di Sforzo delle 19.». Nella sua voce (o ",
+"17:08 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Lo sistemo se una chat diventa circa 3 volte più lunga di questa». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · p"
 ],
 "Stop 16 · There are untracked files in": [
 "14:31 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
@@ -58,13 +59,18 @@
 "16:05 · Domanda a Mario poco chiara («❓ DOMANDE Restano 5 scelte che cambiano qualcosa per te, e t», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce"
 ]
 },
-"costo_fredde": 0.7887,
-"memoria_scaduta": 1,
-"ricreati": 98585,
+"costo_fredde": 1.2346,
+"memoria_scaduta": 2,
+"ricreati": 154327,
 "fredde": [
 [
 98,
 288,
+0
+],
+[
+104,
+1,
 0
 ]
 ]
