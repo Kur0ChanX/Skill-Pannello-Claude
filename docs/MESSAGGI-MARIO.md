@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-13 17:33 · 01Rwcxc48Y5h
-hai altro da fare?
-
 ## 2026-12-13 19:29 · 01Rwcxc48Y5h
 2 devi migliorarla parecchio per farmi risparmiare token senza perdere pensiero o ragionamento o luccidità , la compattazione può migliorare???
 
@@ -122,3 +119,8 @@ Mi raccomando devono valere per tutto claude non solo oer questa sessione quindi
 
 ## 2026-12-14 21:15 · 01Rwcxc48Y5h
 1 si b18
+
+## 2026-12-14 21:24 · 01Rwcxc48Y5h
+Conta che dove ho lavorato di più è l'account [dato personale tolto dalla scorta] 
+
+questo molto meno
