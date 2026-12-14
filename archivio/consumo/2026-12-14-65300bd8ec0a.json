@@ -2,12 +2,11 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-14",
-"turni": 53,
-"peso": 18971671,
-"uscita": 917141,
+"turni": 54,
+"peso": 19430716,
+"uscita": 961740,
 "contesto_max": 298960,
 "anomalie": [
-"4 aiutanti in un turno",
 "26k token scritti in un turno",
 "49k token scritti in un turno",
 "85k token scritti in un turno",
@@ -16,14 +15,15 @@
 "87k token scritti in un turno",
 "71k token scritti in un turno",
 "43k token scritti in un turno",
-"115k token scritti in un turno"
+"115k token scritti in un turno",
+"44k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 36,
-"strumenti": 611,
+"strumenti": 622,
 "motori": {
 "opus": 12635951,
-"fable": 6335720
+"fable": 6794765
 },
 "bilancia": 2,
 "grezzi": {
@@ -35,17 +35,17 @@
 454946
 ],
 "fable": [
-278,
-28607167,
-931001,
+292,
+30141510,
+997082,
 0,
-462195
+506794
 ]
 },
-"costo": 74.4466,
+"costo": 77.5948,
 "blocchi": {
 "Stop 8 · Il turno finisce con una": 3,
-"Stop 10 · Promessa a Mario senza voce": 7,
+"Stop 10 · Promessa a Mario senza voce": 8,
 "Stop 16 · There are untracked files in": 1,
 "Stop 16 · There are uncommitted changes in": 1,
 "Stop 7 · Domanda a Mario poco chiara": 1,
@@ -60,9 +60,9 @@
 "16:05 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi ad aspettare Ma"
 ],
 "Stop 10 · Promessa a Mario senza voce": [
-"16:57 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Domande del giro finite per ora.** L'ultima, sul riassunto a fine turno, arriva dopo la pubblicazione di Sforzo delle 19.». Nella sua voce (o ",
 "17:08 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Lo sistemo se una chat diventa circa 3 volte più lunga di questa». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · p",
-"20:17 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Cosa manca al piano.** 6 passi sono ancora in una riga sola: li completo col rapporto del secondo giudice». Nella sua voce (o in una nuova) sc"
+"20:17 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Cosa manca al piano.** 6 passi sono ancora in una riga sola: li completo col rapporto del secondo giudice». Nella sua voce (o in una nuova) sc",
+"22:43 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Dalla tua foto il blocco arriva dopo la misura, mentre tornava alla pagina Spa.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la "
 ],
 "Stop 16 · There are untracked files in": [
 "14:31 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
