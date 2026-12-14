@@ -56,9 +56,11 @@ CHIEDE = re.compile(r"^\s*(?:ma\s+)?(?:cosa|che\s+cosa|come\s+mai|dove|quale|qua
                     r"è\s+vero)\b", I)
 RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:B\d+\s*[:.]?\s*)?\d+\b|^\s*📮", I)
 SALUTO = re.compile(r"^\W*(?:ok|okay|grazie|ok grazie|fatto|fatto salvato|sì|si|no|va bene|perfetto|bene)\W*$", I)
-SISTEMA = re.compile(r"^\s*(?:<|\[|This session is being continued|Another Claude|Da Mod )")
+SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod )")
 
-ASPETTA = re.compile(r"❓\s*DOMANDE|👉\s*DA FARE TU|LAVORO FINITO")
+# solo come intestazione a inizio riga: citarli in una frase («con ❓ DOMANDE niente sveglia») non ferma (C9, difetto C)
+ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
+DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)])")
 SVEGLIA_NOMI = ("mcp__claude-code-remote__send_later",)
 SFONDO_NOMI = ("Workflow", "Monitor")
 AIUTANTI = ("Agent", "Task")
@@ -198,6 +200,11 @@ def acceso(s, ora):
         and s.get("giri", 0) < MAX_GIRI
 
 
+def sveglia_arrivata(testo):
+    t = (testo or "").lstrip()
+    return t.startswith("<task-notification>") and "scheduled trigger" in t
+
+
 def su_prompt(dati):
     if dati.get("agent_id"):  # brief di un aiutante: non sono parole di Mario
         return 0
@@ -205,7 +212,22 @@ def su_prompt(dati):
     if not f:
         return 0
     s, ora = leggi(f), adesso()
-    n = applica(s, str(dati.get("prompt", "")), ora)
+    p = str(dati.get("prompt", ""))
+    if sveglia_arrivata(p):  # ripartenza: dice se è l'ultima o se il modo è chiuso (C9, difetto G)
+        if not s:
+            return 0
+        k = s.get("giri", 0) + 1
+        if not acceso(s, ora) or s.get("in_attesa"):
+            testo = f"{SEGNO} CHIUSO ({s.get('spento') or 'tetto o scadenza'}): finisci il pezzo e chiudi, niente sveglia nuova."
+        elif k >= MAX_GIRI:
+            testo = f"{SEGNO}: ripartenza {k} di {MAX_GIRI}, l'ultima: finisci il pezzo e chiudi, niente sveglia nuova."
+        else:
+            testo = (f"{SEGNO}: ripartenza {k} di {MAX_GIRI}, acceso fino alle {ora_roma(fine_modo(s))}. "
+                     f"Finito il pezzo, PRIMA del messaggio finale la sveglia (send_later, delay_minutes 1).")
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": testo}},
+                         ensure_ascii=False))
+        return 0
+    n = applica(s, p if p.strip() else "ok", ora)  # foto sola: è Mario (difetto H)
     if n is not s:
         scrivi(f, n)
     if acceso(n, ora) and not n.get("in_attesa"):
@@ -234,21 +256,22 @@ def testo_di(c):
 
 def inizio_turno(d):
     """'mario', 'sveglia', 'notifica' (fine di un lavoro in sottofondo, altre chat) o None."""
-    if d.get("type") != "user" or d.get("isMeta") or d.get("isSidechain"):
+    if d.get("type") != "user" or d.get("isMeta") or d.get("isSidechain") or d.get("isCompactSummary"):
         return None
     c = d.get("message", {}).get("content")
     if isinstance(c, list) and any(isinstance(x, dict) and x.get("type") == "tool_result" for x in c):
         return None
     t = testo_di(c)
-    if not t.strip():
-        return None
+    if not t.strip():  # foto sola di Mario (difetto H)
+        immagine = isinstance(c, list) and any(isinstance(x, dict) and x.get("type") == "image" for x in c)
+        return "mario" if immagine or (d.get("origin") or {}).get("kind") == "human" else None
     if t.lstrip().startswith("<task-notification>"):
         return "sveglia" if "scheduled trigger" in t else "notifica"
     return "mario" if classifica(t)[0] != "IGNORA" else None
 
 
 def turno(percorso):
-    """(righe del turno in corso, come è iniziato, chiave della riga d'inizio)."""
+    """(righe del turno in corso, compresa quella d'inizio; come è iniziato; chiave della riga d'inizio)."""
     with open(percorso, encoding="utf-8", errors="replace") as h:
         righe = h.read().splitlines()
     for i in range(len(righe) - 1, -1, -1):
@@ -257,7 +280,7 @@ def turno(percorso):
         d = jl(righe[i])
         tipo = inizio_turno(d)
         if tipo:
-            return righe[i + 1:], tipo, str(d.get("uuid") or d.get("timestamp") or i)
+            return righe[i:], tipo, str(d.get("uuid") or d.get("timestamp") or i)
     return righe, None, ""
 
 
@@ -278,62 +301,111 @@ def senza_aspettano(t):
 def aspetta_mario(testi):
     for t in testi:
         t = senza_aspettano(t)
-        if ASPETTA.search(t) or "🛑" in t:
+        if ASPETTA.search(t) or DECISIVA.search(t):
             return True
-    if testi:  # domanda a Mario senza blocco: una delle ultime 3 righe finisce con «?»
+    if testi:  # «LAVORO FINITO» o una domanda a Mario nelle ultime 3 righe dell'ultimo messaggio
         righe = [r.strip() for r in senza_aspettano(testi[-1]).splitlines() if r.strip() and not r.startswith("```")]
+        if righe and "LAVORO FINITO" in righe[-1]:
+            return True
         if any(r.rstrip("*_ )»").endswith("?") for r in righe[-3:]):
             return True
     return False
 
 
+def chiuso(c):
+    return bool(FINITO.search(c))
+
+
+def id_finito(c):
+    m = re.search(r"<tool-use-id>\s*([\w-]+)\s*</tool-use-id>", c)
+    return m.group(1) if m and chiuso(c) else None
+
+
 def decidi(dati):
-    if dati.get("agent_id") or dati.get("stop_hook_active"):
+    if dati.get("agent_id"):
         return ""
     f = file_memoria(dati)
     if not f:
         return ""
     s, ora = leggi(f), adesso()
-    prima = dict(s)
+    prima = json.dumps(s, sort_keys=True)
     righe, inizio, chiave = turno(dati["transcript_path"])
-    testi, strumenti, sveglia, lanciati, finiti = [], [], False, 0, 0
-    for r in righe:
+    aperti = dict(s.get("aperti") or {})  # lavori in sottofondo: id → ora del lancio (anche fra un turno e l'altro)
+    lanci, letture, finiti = {}, set(), set()  # id del lancio → ora; id delle ReadNotifications; id finiti
+    testi, strumenti, sveglia = [], [], None
+    if inizio == "sveglia":
+        s.pop("sveglia_fino", None)  # la sveglia in volo è arrivata
+    for n, r in enumerate(righe):
         d = jl(r)
         if d.get("isSidechain"):
             continue
+        quando = data(d.get("timestamp")) or ora
         if d.get("type") == "attachment" and d.get("attachment", {}).get("type") == "queued_command":
             a = d["attachment"]
             p = testo_di(a.get("prompt"))
-            quando = data(a.get("timestamp") or d.get("timestamp") or "")
-            if a.get("origin", {}).get("kind") == "human" and quando and quando > (data(s.get("visto")) or MAI):
-                s = applica(s, p, quando)
-            elif "<task-notification>" in p and FINITO.search(p):
-                finiti += 1
-        elif d.get("type") == "user" and FINITO.search(testo_di(d.get("message", {}).get("content"))) \
-                and "<task-notification>" in testo_di(d.get("message", {}).get("content")):
-            finiti += 1
+            q = data(a.get("timestamp") or d.get("timestamp") or "")
+            if (a.get("origin") or {}).get("kind") == "human" and q and q > (data(s.get("visto")) or MAI):
+                s = applica(s, p, q)
+                testi = []  # conta solo ciò che è scritto dopo il suo messaggio (difetto B)
+            elif id_finito(p):
+                finiti.add(id_finito(p))
+        elif d.get("type") == "user":
+            c = d.get("message", {}).get("content")
+            t = testo_di(c)
+            if id_finito(t):
+                finiti.add(id_finito(t))
+            for x in c if isinstance(c, list) else []:
+                if not isinstance(x, dict) or x.get("type") != "tool_result":
+                    continue
+                tid = x.get("tool_use_id")
+                if tid in lanci and x.get("is_error"):  # lancio rifiutato: niente in sottofondo (difetto E)
+                    lanci.pop(tid)
+                    aperti.pop(tid, None)
+                if tid in letture and "scheduled trigger" in json.dumps(x.get("content"), ensure_ascii=False):
+                    sveglia = None  # la sveglia è suonata a metà turno ed è stata letta (difetto I)
+                    s.pop("sveglia_fino", None)
         elif d.get("type") == "assistant":
             for x in d.get("message", {}).get("content", []):
                 if x.get("type") == "text" and x.get("text", "").strip():
                     testi.append(x["text"])
                 elif x.get("type") == "tool_use":
-                    nome, inp = x.get("name", ""), x.get("input") or {}
+                    nome, inp, tid = x.get("name", ""), x.get("input") or {}, str(x.get("id") or f"r{n}")
                     strumenti.append(nome)
                     if nome in SVEGLIA_NOMI:
-                        sveglia = True
+                        try:
+                            rit = float(inp.get("delay_minutes") or 1)
+                        except Exception:
+                            rit = 1
+                        sveglia = quando + D.timedelta(minutes=rit + 3)
+                    elif nome == "ReadNotifications":
+                        letture.add(tid)
                     elif nome in SFONDO_NOMI or (nome in AIUTANTI and inp.get("run_in_background") is not False) \
                             or inp.get("run_in_background") is True:
-                        lanciati += 1
+                        lanci[tid] = quando.isoformat()
+    aperti.update(lanci)
+    for tid in finiti:
+        aperti.pop(tid, None)
+    for tid in [k for k, v in aperti.items() if (data(v) or MAI) < ora - D.timedelta(hours=ORE_BASE)]:
+        aperti.pop(tid)  # mai visto finire: dopo 4 ore non conta più
+    s["aperti"] = aperti
+    if sveglia:
+        s["sveglia_fino"] = sveglia.isoformat()
+    ultimo = str(dati.get("last_assistant_message") or "").strip()
+    if ultimo and (not testi or testi[-1].strip() != ultimo):
+        testi.append(ultimo)  # il registro può non avere ancora l'ultimo messaggio
     if inizio == "sveglia" and s.get("attivo") and s.get("contato") != chiave:
         s["giri"], s["contato"] = s.get("giri", 0) + 1, chiave
     if inizio == "sveglia" and not [n for n in strumenti if n not in GIRO_VUOTO_OK]:
         s["attivo"], s["spento"] = False, "giro a vuoto"  # ripartito e niente da fare: il modo si chiude
     if aspetta_mario(testi):
         s["in_attesa"] = True  # domanda, passo a mano o LAVORO FINITO: si riparte solo dopo un messaggio di Mario
-    if s != prima:
+    if json.dumps(s, sort_keys=True) != prima:
         scrivi(f, s)
-    if not acceso(s, ora) or s.get("in_attesa") or sveglia or lanciati > finiti:
-        return ""
+    in_volo = (data(s.get("sveglia_fino")) or MAI) > ora
+    bt = dati.get("background_tasks")
+    sfondo = bool(bt) if isinstance(bt, list) else bool(aperti)
+    if dati.get("stop_hook_active") or not acceso(s, ora) or s.get("in_attesa") or in_volo or sfondo:
+        return ""  # secondo giro: memoria aggiornata, ma mai un secondo blocco (difetto A)
     return (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(s))} (Mario: «{s.get('frase', '')[:50]}»), "
             f"ripartenze {s.get('giri', 0)} di {MAX_GIRI}: manca la sveglia per ripartire. Metti send_later "
             f"(delay_minutes 1, messaggio «{SVEGLIA_TESTO}»), poi rimanda intero il messaggio finale (quello di prima "

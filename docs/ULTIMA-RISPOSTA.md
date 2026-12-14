@@ -1,16 +1,14 @@
-# Ultima risposta di Claude (14/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (14/12/2026 16:23 ora italiana)
 
-Ho capito: vuoi la prima domanda della ricerca.
+✅ FATTO
+Tutte le prove del progetto sono verdi: 60 su 60, compresa quella nuova del «da solo».
 
-## Domande a Mario
+───
+⚠️ ATTENZIONE
+Il turno di prima ha scritto circa 49 mila token: hook nuovo, prova da 98 casi e scheda B15 scritti per intero. Da ora correggo solo le righe che servono.
 
-❓ DOMANDE
-
-**DOMANDA B14**
-
-📌 Di cosa parliamo: oggi, quando mi scrivi «continua da solo», faccio un pezzo di lavoro, ti mando il resoconto e mi fermo. Il lavoro resta fermo finché non scrivi «vai avanti». Il 13 e 14/12 è successo 19 volte, con il lavoro fermo in tutto 156 minuti.
-
-Ho pronto un controllo che mi fa ripartire da solo, provato su 81 casi veri:
-- **Si ferma sempre** se ti ho fatto una domanda o ti ho chiesto un passo da fare.
-- **Lo spegni tu** con «ferma», «pausa», «aspetta» o una tua domanda.
-- **Si spegne da solo** dopo 4 ore (8 se mi dici tu l'ora) o dopo 10 ripartenze di …
+───
+⚠️ Aspettano te: 2
+- Principale r4 · B12 · con l'altro account collegare GitHub
+- Principale r16 · B15 · mettere su «main» il programma notturno
+- 🔎 Da provare: 2 (prove nell'app, non sono domande): pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
