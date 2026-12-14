@@ -252,6 +252,29 @@ Lettura a freddo: —
 - 14/12 21:50 · MARIO, a metà turno (parole intere): «se ti serve mandargli un messaggio per tue prove test mandamelo che lo mando a rvc dell' altro account»
 - 14/12 21:58 · r22 (dopo il riassunto n. 19; rapporto 28 letto intero). SCELTE: (1) la misura di RVC la fa una chat di RVC dell'ALTRO account: il messaggio lo porta Mario (si è offerto), la risposta la riporta lui incollandola qui. Fra account non ho un canale: le loro chat da qui danno «non trovata»; se il mandare funziona nell'altro verso lo prova quella chat (passo 4a). (2) Sola lettura, niente commit nel repo di RVC. Scartato: far salvare il file in `docs/misure/` di RVC e farlo leggere a Concierge r21 (più riti là, e dipende da r21 che vuole il sì). (3) Nello stesso messaggio due prove del ponte fra account: `send_message` verso questa chat e `ArtifactData get` della scheda B19 (rapporto 28 §3 punto 5: il ponte è la condizione perché i passi escano da qui). (4) A Concierge r21 il «sì» NON serve più: la richiesta gliela ritiro solo quando la misura dall'altro account è arrivata; se fallisce, r21 resta la riserva per i mesi del repo. (5) Pronti in Tavola: resta il «sì» nella sua chat. Testo del messaggio: `archivio/C9/misura/messaggio-rvc-altro-account.txt` (lo stesso nella scheda `mod-claude--B19`, versione 2); cambiando «RVC» vale per ogni progetto e account.
   - PUNTO ESATTO: «da solo» sospeso dalla richiesta a Mario (B14 = 2). Aspetto il riquadro «MISURA RVC» incollato da Mario. PROSSIMO PASSO: salvarlo in scratchpad `c9/misura/rvc-altro-account.json`, tabella di soli numeri qui, ritirare la richiesta a r21, leggere interi i rapporti 27 e 29, poi piano riscritto.
+- 14/12 22:34 · MARIO: 2 foto della chat di RVC dell'altro account («Principale r3», Fable 5.2 Max) e «c'è Qualche problema nel tuo messaggio»; poi incolla il riquadro «MISURA RVC» intero; poi «ho fatto anche riprova ma stesso problema».
+- 14/12 22:42 · r22. MISURA DI RVC ARRIVATA (altro account, programma v2, `quando` 21:03 UTC): JSON intero 5.452 byte nello scratchpad `c9/misura/rvc-altro-account.json` (copia: il messaggio incollato di Mario, nel registro e in `archivio/messaggi-mario/2026-12.md`). PONTE FRA ACCOUNT, provato: `send_message` → «failed to send message: the requested resource was not found»; pagina «Da fare» → LETTA (scheda B19 versione 2, 6.714 byte). Solo numeri:
+  | campo | RVC (altro account) | Parigi in tasca | qui |
+  |---|---|---|---|
+  | app | True | False | False |
+  | file | 9127 | 1088 | 359 |
+  | flussi GitHub | 38 | 1 | 1 |
+  | hook di fine turno | 17 | 15 | 16 |
+  | messaggi di Mario · giorni | 3515 · 58 | 308 · 11 | 122 · 3 |
+  | con «vai avanti» o simili | 848 (24 %) | 73 (24 %) | 29 (24 %) |
+  | chat diverse al giorno: mediana · massimo | 15.0 · 77 | 4 · 22 | 1 · 2 |
+  | chat diverse per mese (massimo) | 598 | 55 | 2 |
+  | righe «Aspetta Mario» · promesse aperte | 52 · 174 | 16 · 27 | 3 · 6 |
+  | Da fare, byte | 127952 | 16186 | 4291 |
+  | richieste di modifica viste | 172 | 75 | 0 |
+  | giri di prove, mese più pieno | 2500 | 76 | 1 |
+  | fine turno · fermate | 37 · 12 (32 %) | 36 · 18 (50 %) | 206 · 52 (25 %) |
+  | avvisi di fine turno, i primi due | foto-chieste 7, domande-chiare 2 | foto-chieste 15, titolo-giallo 4 | titolo-giallo 21, promesse 19 |
+  | turni · minuti mediana | 25 · 0.5 | 18 · 4.6 | 154 · 1.2 |
+  - RVC, «vai avanti» o simili per mese: 10: 11 % → 11: 28 % → 12: 36 % (stessa regola di conteggio di Parigi: la parola anche dentro frasi lunghe → stima alta, da ripulire prima di usarla). Salvataggi sul ramo di lavoro: 10.237 + 21.829 + 7.617 = 39.683 in 10 settimane; nel campione del contenitore (19.280) unioni 62 %, scorte 55 %, soli documenti 26 %. Giri di prove: 2.500 (ott), 2.179 (nov), 566 (dic); ultimi 500: 812 minuti. Documenti: 546 errori nel diario, `lavori-in-corso` 138 file 4,25 MB, archivio 1,05 GB.
+  - BLOCCO in quella chat (foto): «Messaggio bloccato … Dettagli: [reasoning_extraction]», anche al secondo tentativo; la misura era già passata, il blocco è arrivato mentre la chat tornava al suo lavoro. FONTE ufficiale letta il 14/12/2026 (platform.claude.com/docs/en/build-with-claude/refusals-and-fallback · code.claude.com/docs/en/model-config · support.claude.com/en/articles/15363606): la categoria scatta quando la richiesta chiede al modello di riportare nel testo il suo ragionamento interno (sezioni «thinking», campi `reasoning` o `trace`, note private, registro del ragionamento); il controllo guarda TUTTO ciò che il modello legge (regole, skill, file, risultati degli strumenti); non c'è modello di riserva: si cambia la richiesta, riprovare non serve; nelle chat in cloud dal telefono «modifica e riprova» non è supportato. CAUSA NON PROVATA. Ipotesi 1: il mio messaggio («il registro di questa chat», «il contenuto così com'è»). Ipotesi 2: testi del kit o del lavoro di quella chat che chiedono ragionamenti scritti (skill `fable-opus`: «Pensieri difficili», piano a pezzi), scattati col passaggio a Fable Max (registro: 4 chiamate Fable su 209).
+  - DA FARE (io): (a) cercare nel kit le frasi che chiedono il ragionamento nel testo o nei file (REGOLE, skill, hook, Preferenze «Italiano anche nel ragionamento») → voce nuova del piano, vale per ogni progetto; (b) mai più chiedere a una chat altrui di leggere il proprio registro: la misura la fa il codice (hook o giro notturno, P17) e i numeri passano dalla pagina, che dall'altro account si legge; (c) richiesta ritirata a Concierge r21 e sospesa a Pronti in Tavola r1.
+  - PUNTO ESATTO: riassunto vicino (205k). B19 ora = 👉 messaggio nuovo nella chat di RVC per farla ripartire; il «sì» a Pronti in Tavola è sospeso. PROSSIMO PASSO: (a) qui sopra, poi i rapporti 27 e 29 interi, poi piano riscritto coi numeri di RVC.
 
 ## Piano «I riti li fa il codice» (Fable, Principale r19, 14/12 20:11; testo di P6: r20, 20:35) · Stato: §1 ✅ §2 ✅ §3 in corso · Primo passo aperto: P1
 Sigillo: (lo scrive `piano.py pronto`)
