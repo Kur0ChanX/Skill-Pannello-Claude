@@ -2,9 +2,9 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-14",
-"turni": 41,
-"peso": 12635951,
-"uscita": 454946,
+"turni": 45,
+"peso": 14197041,
+"uscita": 572852,
 "contesto_max": 294397,
 "anomalie": [
 "29k token scritti in un turno",
@@ -12,13 +12,17 @@
 "50k token scritti in un turno",
 "4 aiutanti in un turno",
 "26k token scritti in un turno",
-"49k token scritti in un turno"
+"49k token scritti in un turno",
+"85k token scritti in un turno",
+"25k token scritti in un turno",
+"7 aiutanti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
-"aiutanti": 25,
-"strumenti": 446,
+"aiutanti": 32,
+"strumenti": 482,
 "motori": {
-"opus": 12635951
+"opus": 12635951,
+"fable": 1561090
 },
 "bilancia": 2,
 "grezzi": {
@@ -28,9 +32,16 @@
 1002866,
 0,
 454946
+],
+"fable": [
+62,
+6719121,
+239669,
+0,
+117906
 ]
 },
-"costo": 35.339,
+"costo": 45.2343,
 "blocchi": {
 "Stop 8 · Il turno finisce con una": 3,
 "Stop 10 · Promessa a Mario senza voce": 6,
@@ -63,9 +74,9 @@
 "17:11 · Modo «da solo» acceso fino alle 21:06 (Mario: «continua da solo»), ripartenze 1 di 10: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto "
 ]
 },
-"costo_fredde": 1.2346,
-"memoria_scaduta": 2,
-"ricreati": 154327,
+"costo_fredde": 2.3232,
+"memoria_scaduta": 3,
+"ricreati": 222363,
 "fredde": [
 [
 98,
@@ -76,6 +87,12 @@
 104,
 1,
 0
+],
+[
+110,
+1,
+0
 ]
-]
+],
+"fable_leggeri": 1
 }
