@@ -172,7 +172,11 @@ describe('migliorie 12/12 (Mario: «4 tutte e tre»)', () => {
     expect(rigaSotto({ ...base, a: 'xhigh', nota: 'imparato: «grazie» non lo alleggerisco più' }))
       .toBe('🧠 Sforzo: imparato: «grazie» non lo alleggerisco più')
     const c = stimaRisparmio({ input_tokens: 10, output_tokens: 300, cache_read_input_tokens: 0, cache_creation_input_tokens: 30_000 })
-    expect(c > 0.7 && c < 0.9).toBe(true) // ~0,81 centesimi
+    expect(c > 0.55 && c < 0.62).toBe(true) // ~0,59 centesimi: senza dettaglio la scrittura conta a 1 ora (in cloud lo è sempre)
+    const cinque = stimaRisparmio({ input_tokens: 10, output_tokens: 300, cache_read_input_tokens: 0, cache_creation_input_tokens: 30_000, ephemeral_5m_input_tokens: 30_000 })
+    expect(cinque > 0.7 && cinque < 0.9).toBe(true) // ~0,81: memoria da 5 minuti, costa meno
+    const ora = stimaRisparmio({ input_tokens: 10, output_tokens: 300, cache_read_input_tokens: 0, cache_creation_input_tokens: 30_000, ephemeral_1h_input_tokens: 30_000 })
+    expect(Math.abs(ora - c) < 1e-9).toBe(true)
   })
 })
 

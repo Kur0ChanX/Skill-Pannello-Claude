@@ -200,15 +200,21 @@ export const nomeMotore = (id: string): string => {
 }
 
 // Prezzi per milione di token, in dollari: listino Anthropic del 09/11/2026, controllato il 12/12/2026.
-const PREZZI = { opusLettura: 0.2, opusUscita: 20, haikuEntrata: 0.1, haikuScrittura: 0.125, haikuLettura: 0.01, haikuUscita: 0.5 }
-type Consumo = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }
+// Scrittura nella memoria veloce: 5 minuti = 1,25 volte l'entrata, 1 ora = 2 volte (14/12: in cloud è sempre 1 ora).
+const PREZZI = { opusLettura: 0.2, opusUscita: 20, haikuEntrata: 0.1, haikuScrittura: 0.125, haikuScrittura1h: 0.2, haikuLettura: 0.01, haikuUscita: 0.5 }
+type Consumo = {
+  input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number
+  ephemeral_5m_input_tokens?: number; ephemeral_1h_input_tokens?: number
+}
 
 /** Quanto ha fatto risparmiare una richiesta a Haiku, in centesimi di dollaro (stima prudente: Opus con la memoria veloce già
  *  pronta e con le stesse parole in uscita; Opus ne scriverebbe di più, pensando). */
 export const stimaRisparmio = (u: Consumo): number => {
   const tutto = u.input_tokens + u.cache_read_input_tokens + u.cache_creation_input_tokens
   const opus = tutto * PREZZI.opusLettura + u.output_tokens * PREZZI.opusUscita
-  const haiku = u.input_tokens * PREZZI.haikuEntrata + u.cache_creation_input_tokens * PREZZI.haikuScrittura +
+  const cinque = Math.min(u.cache_creation_input_tokens, u.ephemeral_5m_input_tokens ?? 0) // senza dettaglio: 1 ora (prudente)
+  const scritti = cinque * PREZZI.haikuScrittura + (u.cache_creation_input_tokens - cinque) * PREZZI.haikuScrittura1h
+  const haiku = u.input_tokens * PREZZI.haikuEntrata + scritti +
     u.cache_read_input_tokens * PREZZI.haikuLettura + u.output_tokens * PREZZI.haikuUscita
 
   return Math.max(0, (opus - haiku) / 10_000)
