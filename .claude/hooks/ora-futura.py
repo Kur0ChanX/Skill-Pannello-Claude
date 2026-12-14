@@ -82,7 +82,7 @@ def sospette(aggiunte, tolte, adesso):
 def del_commit(cartella):
     """Righe aggiunte e tolte dall'ultimo commit nei file guardati; ([], set()) se è un merge o non è appena fatto."""
     r = subprocess.run(['git', '-c', 'core.quotepath=off', 'show', 'HEAD', '-U0', '--no-color', '--format=%P|%ct', '--',
-                        *[c.rstrip('/') for c in CARTELLE]], cwd=cartella, capture_output=True, text=True, timeout=8)
+                        *[c.rstrip('/') for c in CARTELLE]], cwd=cartella, capture_output=True, text=True, errors='replace', timeout=8)
     testa, _, corpo = r.stdout.partition('\n')
     genitori, _, quando = testa.partition('|')
     if r.returncode or len(genitori.split()) > 1 or abs(time.time() - int(quando or 0)) > FRESCO:

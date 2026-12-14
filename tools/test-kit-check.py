@@ -310,4 +310,14 @@ for p in sorted(glob.glob(os.path.join(QUI, "..", ".claude", "hooks", "*.py")) +
                                    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)))
     doppi = [k for k, v in nomi.items() if v > 1]
     controlla(not doppi, f"nessuna funzione doppia in {os.path.basename(p)}", doppi)
+# C9 (14-c, 14/12): la riga «Chiedo solo» di REGOLE dice le stesse 🛑 decisive delle Preferenze di Mario
+# («ciò che vede chi usa l'app» là è «cosa cambia per chi usa l'app»: le altre con le stesse parole)
+import re as _re
+with open(os.path.join(QUI, "..", "docs", "kit-progetto", "PREFERENZE-CHAT.txt"), encoding="utf-8") as f:
+    _decisive = _re.search(r"🛑 decisive \(([^)]*)\)", f.read())
+with open(os.path.join(QUI, "..", "docs", "kit-progetto", "REGOLE.md"), encoding="utf-8") as f:
+    _chiedo = next((r for r in f if "Chiedo solo:" in r), "")
+_voci = [v.strip() for v in _decisive.group(1).split(",")][1:] if _decisive else []
+controlla(_voci and all(v in _chiedo for v in _voci), "REGOLE «Chiedo solo» con le 🛑 decisive delle Preferenze",
+          [v for v in _voci if v not in _chiedo])
 print(f"OK: {ok_n} controlli della versione del kit passati")

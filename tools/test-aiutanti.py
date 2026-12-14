@@ -49,4 +49,14 @@ c, out = lancia({"tool_name": "Bash", "tool_input": {"command": "ls"}})
 controlla(c == 0 and out.strip() == "", "altro strumento → muto", out)
 c, out = lancia("non json")
 controlla(c == 0 and out.strip() == "", "ingresso rotto → passa, uscita 0", out)
+# C9 (09-P2, 14/12): i due aiutanti senza CLAUDE.md (~8k token in meno a ogni passo); l'analista porta nel suo file le
+# regole che rendono i suoi rapporti affidabili (giudizio di Mario: «prova o non è successo», stime, fonti con la data)
+for nome, regole in (("cercatore", []), ("analista", ["REGOLE.md", "italiano semplice", "Prova o non è successo", "stime",
+                                                     "ipotesi", "fonte e la data", "date", "rm -rf", "chiavi"])):
+    with open(os.path.join(QUI, "..", ".claude", "agents", nome + ".md"), encoding="utf-8") as f:
+        testo = f.read()
+    testa = testo.split("---")[1] if testo.startswith("---") else ""
+    controlla("omitClaudeMd: true" in testa, f"{nome}: omitClaudeMd: true nell'intestazione", testa)
+    manca = [r for r in regole if r not in testo.split("---", 2)[-1]]
+    controlla(not manca, f"{nome}: le regole che gli servono sono nel suo testo", manca)
 print(f"OK: {ok_n} controlli")
