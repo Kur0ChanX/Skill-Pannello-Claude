@@ -1,7 +1,9 @@
-# Ultima risposta di Claude (14/12/2026 18:54 ora italiana)
+# Ultima risposta di Claude (14/12/2026 19:55 ora italiana)
 
-Ho capito: mi proponi di usare Fable per le idee, una sezione alla volta, e lasci a me decidere come.
+Sono tornati tutti e 3 i giudici. Rapporti, conclusioni e ordine dei passi sono salvati su GitHub.
 
 ✅ FATTO
-- **Privacy, controllo finito.** Nella storia del repo non c'è mai stata nessuna chiave o password vera. Però si potevano leggere 2 dati delicati: l'indirizzo del programma della reception e il nome di una collega. Li ho tolti dai file di oggi, con una nota per il kit perché il prossimo aggiornamento non li rimetta.
-- **Scorta più sicura.** La scorta (la copia automatica del lavoro su GitHub) ora toglie da sola email, telefoni, IBAN e codici fiscali dai tuoi messaggi, prima di …
+- **La leva più grossa l'ha trovata il terzo giudice, e non era fra le mie.** Quando la chat lavora con Fable al massimo, anche i passi semplici (copiare, salvare) costano circa 6 volte più che con Opus. In 3 giorni sono stati circa 24 $, il 14 % della chat.
+- **Idee mie bocciate.** Due valgono meno dell'1 % e non le faccio: far scrivere i file da uno script e tenere i rapporti fuori dalla chat.
+- **Base fissa.** Alleggerirla vale circa il 4 %, ed è quasi tutto già fatto oggi.
+- **Per …
