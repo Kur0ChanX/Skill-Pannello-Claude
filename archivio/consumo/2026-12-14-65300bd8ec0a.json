@@ -1,0 +1,29 @@
+{
+"account": "cba507",
+"sessione": "65300bd8ec0a",
+"giorno": "2026-12-14",
+"turni": 1,
+"peso": 998683,
+"uscita": 29671,
+"contesto_max": 220264,
+"anomalie": [
+"29k token scritti in un turno"
+],
+"remota": "01Rwcxc48Y5h",
+"aiutanti": 0,
+"strumenti": 39,
+"motori": {
+"opus": 998683
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+82,
+7946546,
+44473,
+0,
+29671
+]
+},
+"costo": 2.5388
+}
