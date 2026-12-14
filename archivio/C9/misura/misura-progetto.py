@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""Misura di un progetto col Kit Ynoy · SOLI NUMERI (C9, studio «vale per ogni progetto»; sì di Mario: scheda B18, 14/12/2026).
+Uso: python3 -I misura-progetto.py [cartella del progetto] > misura.json
+
+Sola lettura: non scrive file, non cambia git, non manda niente. Stampa un JSON di conteggi, date e nomi tecnici (hook,
+strumenti, motori, skill). NON stampa mai: testo di messaggi, nomi di persone, nomi di file del progetto, oggetto dei commit.
+Parti: progetto, kit, git (storia nel contenitore), github (mesi: attività, richieste di modifica, giri di prove, via `gh api`),
+documenti, messaggi (di Mario, solo conteggi), registro (chat viva). Una parte che non riesce vale {"errore": "<tipo>"}.
+"""
+import collections
+import datetime
+import glob
+import json
+import os
+import re
+import statistics
+import subprocess
+import sys
+import time
+
+P = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+OGGI = datetime.date.today()
+DOC = re.compile(r"^(docs/|archivio/|\.claude/riassunti/)|\.(md|txt|png|jpg|jpeg|webp|mp4|webm|pdf)$", re.I)
+Conta = collections.Counter
+
+
+def leggi(rel):
+    try:
+        with open(os.path.join(P, rel), encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def comando(*a, tempo=60):
+    return subprocess.run(a, cwd=P, capture_output=True, text=True, timeout=tempo).stdout
+
+
+def mediana(v):
+    return round(statistics.median(v), 1) if v else None
+
+
+def progetto():
+    est = Conta(os.path.splitext(f)[1].lower() or "(nessuna)" for f in comando("git", "ls-files").split("\n") if f)
+    return {"app": os.path.exists(os.path.join(P, "package.json")), "file": sum(est.values()),
+            "estensioni": dict(est.most_common(8)),
+            "flussi_github": len(glob.glob(os.path.join(P, ".github/workflows/*.y*ml")))}
+
+
+def kit():
+    eventi = {}
+    try:
+        for ev, gruppi in (json.loads(leggi(".claude/settings.json") or "{}").get("hooks") or {}).items():
+            eventi[ev] = sum(len(g.get("hooks", [])) for g in gruppi)
+    except Exception:
+        eventi = {"errore": 1}
+    inst = [r.split() for r in leggi("docs/kit-progetto/INSTALLATO.txt").split("\n") if len(r.split()) == 3]
+    skill = {os.path.basename(os.path.dirname(s)): os.path.getsize(s)
+             for s in glob.glob(os.path.join(P, ".claude/skills/*/SKILL.md"))}
+    try:
+        interruttori = sorted((json.loads(leggi(".claude/progetto.json") or "{}") or {}).keys())
+    except Exception:
+        interruttori = []
+    return {"versione": leggi("docs/kit-progetto/VERSIONE").split("\n")[0][:40],
+            "hook_file": len(glob.glob(os.path.join(P, ".claude/hooks/*.py"))), "hook_per_evento": eventi,
+            "file_installati": len(inst), "file_cambiati_qui": sum(1 for a, b, _ in inst if a != b), "skill_byte": skill,
+            "sempre_caricati_byte": {n: len(leggi(n).encode()) for n in ("CLAUDE.md", "docs/kit-progetto/REGOLE.md")},
+            "interruttori": interruttori}
+
+
+def git():
+    righe = comando("git", "log", "--format=@%ct%x09%P%x09%s", "--name-only").split("\n")
+    giorni, ore = Conta(), Conta()
+    conti = Conta()
+    file, aperto = [], False
+
+    def chiudi():
+        if aperto and file and all(DOC.search(f) for f in file):
+            conti["solo_documenti"] += 1
+    for r in righe:
+        if r.startswith("@"):
+            chiudi()
+            ct, genitori, oggetto = (r[1:].split("\t") + ["", ""])[:3]
+            d = datetime.datetime.fromtimestamp(int(ct), datetime.timezone(datetime.timedelta(hours=1)))
+            conti["visti"] += 1
+            giorni[d.date().isoformat()] += 1
+            ore[d.hour] += 1
+            conti["unioni"] += len(genitori.split()) > 1
+            conti["di_scorta"] += oggetto.lower().startswith(("scorta", "salvataggio automatico"))
+            aperto, file = True, []
+        elif r.strip():
+            file.append(r.strip())
+    chiudi()
+    per_giorno = sorted(giorni.values())
+    rami = comando("git", "for-each-ref", "--format=%(refname)").split("\n")
+    return {"storia_corta": comando("git", "rev-parse", "--is-shallow-repository").strip() == "true",
+            "salvataggi_visti": conti["visti"], "giorni_attivi": len(giorni),
+            "primo_giorno": min(giorni) if giorni else None, "ultimo_giorno": max(giorni) if giorni else None,
+            "al_giorno_mediana": mediana(per_giorno), "al_giorno_massimo": per_giorno[-1] if per_giorno else None,
+            "solo_documenti": conti["solo_documenti"], "unioni": conti["unioni"], "di_scorta": conti["di_scorta"],
+            "per_ora_italiana": [ore.get(h, 0) for h in range(24)], "rami_scorta": sum("scorta-" in r for r in rami)}
+
+
+def gh(percorso, tentativi=1):
+    for i in range(tentativi):
+        try:
+            d = json.loads(comando("gh", "api", percorso, tempo=90) or "null")
+        except Exception:
+            d = None
+        if d:
+            return d
+        if i + 1 < tentativi:
+            time.sleep(4)
+    return None
+
+
+def istante(s):
+    return datetime.datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
+
+
+def github():
+    m = re.search(r"[:/]([^/:]+)/([^/]+?)(?:\.git)?/?$", comando("git", "remote", "get-url", "origin").strip())
+    if not m:
+        return {"errore": "origine"}
+    R = f"repos/{m.group(1)}/{m.group(2)}"
+    att = gh(f"{R}/stats/commit_activity", 4) or []
+    ore = Conta()
+    for _, ora, quanti in gh(f"{R}/stats/punch_card", 4) or []:
+        ore[ora] += quanti
+    pr, giri = [], []
+    for pagina in range(1, 6):
+        d = gh(f"{R}/pulls?state=all&per_page=100&page={pagina}") or []
+        pr += d
+        if len(d) < 100:
+            break
+    for pagina in range(1, 6):
+        d = (gh(f"{R}/actions/runs?per_page=100&page={pagina}") or {}).get("workflow_runs") or []
+        giri += d
+        if len(d) < 100:
+            break
+    pr_mese, giri_mese = collections.defaultdict(Conta), collections.defaultdict(Conta)
+    durate_pr, durate_giri = [], []
+    for x in pr:
+        mese = (x.get("created_at") or "")[:7]
+        pr_mese[mese]["aperte"] += 1
+        if x.get("merged_at"):
+            pr_mese[mese]["unite"] += 1
+            durate_pr.append((istante(x["merged_at"]) - istante(x["created_at"])).total_seconds() / 3600)
+    for x in giri:
+        mese = (x.get("created_at") or "")[:7]
+        giri_mese[mese][x.get("conclusion") or "in corso"] += 1
+        if x.get("run_started_at") and x.get("updated_at"):
+            durate_giri.append((istante(x["updated_at"]) - istante(x["run_started_at"])).total_seconds() / 60)
+    return {"salvataggi_per_settimana_52": [w.get("total", 0) for w in att],
+            "giorni_attivi_anno": sum(1 for w in att for g in w.get("days", []) if g),
+            "per_ora_del_giorno": [ore.get(h, 0) for h in range(24)],
+            "richieste_di_modifica": {"viste": len(pr), "per_mese": {k: dict(v) for k, v in sorted(pr_mese.items())},
+                                      "ore_fino_all_unione_mediana": mediana(durate_pr)},
+            "giri_di_prove": {"visti": len(giri), "per_mese": {k: dict(v) for k, v in sorted(giri_mese.items())},
+                              "minuti_mediana": mediana(durate_giri), "minuti_somma": round(sum(durate_giri))}}
+
+
+def eta(gg, mm):
+    try:
+        d = datetime.date(OGGI.year, mm, gg)
+    except ValueError:
+        return None
+    return (OGGI - (d if d <= OGGI else d.replace(year=OGGI.year - 1))).days
+
+
+def peso(modello):
+    f = [x for x in glob.glob(os.path.join(P, modello), recursive=True) if os.path.isfile(x)]
+    return {"file": len(f), "byte": sum(os.path.getsize(x) for x in f)}
+
+
+def documenti():
+    errori = leggi("docs/ERRORI.md") + "\n" + leggi("docs/ERRORI-STORIA.md")
+    codici = {c for c in re.findall(r"\*\*((?:[A-Z]{1,3} )?E\d+)\*\*", errori)}
+    per_mese = Conta(m for _, m in re.findall(r"\*\*(?:[A-Z]{1,3} )?E\d+\*\* \((\d{1,2})/(\d{1,2})", leggi("docs/ERRORI.md")))
+    da_fare = leggi("docs/DA-FARE.md")
+    sez = re.search(r"^## 0\. Aspetta Mario\n(.*?)(?=^## )", da_fare, re.S | re.M)
+    righe = [r for r in (sez.group(1) if sez else "").split("\n") if re.match(r"- \d{1,2}/\d{1,2} ", r)]
+    eta_righe = [e for e in (eta(*map(int, re.match(r"- (\d{1,2})/(\d{1,2})", r).groups())) for r in righe) if e is not None]
+    return {"errori_nel_diario": len(codici), "errori_per_mese": dict(sorted(per_mese.items())),
+            "aspetta_mario": {"righe": len(righe), "decisive": sum("🛑" in r for r in righe),
+                              "controlli": sum("🔎" in r for r in righe), "passi_a_mano": sum("👉" in r for r in righe),
+                              "eta_giorni_mediana": mediana(eta_righe), "eta_giorni_massima": max(eta_righe) if eta_righe else None},
+            "promesse_aperte": sum("👁" in r for r in da_fare.split("\n")),
+            "lavori_in_tabella": len(re.findall(r"^\| [A-Z]\d+ \|", da_fare, re.M)), "da_fare_byte": len(da_fare.encode()),
+            "fatte": peso("docs/DA-FARE-FATTE*.md"), "consegne": peso("docs/**/*ONSEGNE*.md"),
+            "prossima_sessione_byte": len(leggi("docs/PROSSIMA-SESSIONE.md").encode()), "diario": peso("docs/DIARIO*.md"),
+            "catene": len(re.findall(r"^\| ", leggi("docs/CHI-FA-COSA.md"), re.M)),
+            "lavori_in_corso": peso("docs/lavori-in-corso/*.md"), "misure": peso("docs/misure/*"),
+            "guide": peso("docs/GUID*.md"), "archivio": peso("archivio/**/*")}
+
+
+SPINTE = {"da_solo": r"da solo", "vai_avanti": r"vai avanti|continua|procedi|prosegui",
+          "hai_finito": r"hai finito|finito\?|a che punto", "ferma": r"\bferma\b|\bfermati\b|\bstop\b", "rapido": r"\brapido\b",
+          "piano": r"^piano\b", "spiegami": r"spiegami", "non_capisco": r"non (ho )?capi|non capisco|cosa intendi|che vuol dire",
+          "ripetuto": r"te l'ho (già )?detto|già detto|mi leggi", "limiti": r"limite|token|settimana"}
+
+
+def messaggi():
+    testo = "\n".join(leggi(os.path.relpath(f, P)) for f in sorted(glob.glob(os.path.join(P, "archivio/messaggi-mario/*.md"))))
+    pezzi = re.split(r"^## (\d{4}-\d{2}-\d{2}) (\d{2}):\d{2} · (\S+)[^\n]*\n", testo, flags=re.M)[1:]
+    voci = [(pezzi[i], int(pezzi[i + 1]), pezzi[i + 2], pezzi[i + 3].strip()) for i in range(0, len(pezzi), 4)]
+    per_mese, per_ora, spinte = Conta(), Conta(), Conta()
+    chat_al_giorno = collections.defaultdict(dict)
+    for giorno, ora, chat, corpo in voci:
+        per_mese[giorno[:7]] += 1
+        per_ora[ora] += 1
+        chat_al_giorno[giorno][chat] = 1
+        for nome, modello in SPINTE.items():
+            spinte[nome] += bool(re.search(modello, corpo.lower(), re.M))
+    lung = [len(c) for *_, c in voci]
+    chat = sorted(len(v) for v in chat_al_giorno.values())
+    return {"visti": len(voci), "giorni": len(chat_al_giorno), "per_mese": dict(sorted(per_mese.items())),
+            "per_ora": [per_ora.get(h, 0) for h in range(24)], "caratteri_mediana": mediana(lung),
+            "con_domanda": sum("?" in c for *_, c in voci), "fino_a_5_parole": sum(len(c.split()) <= 5 for *_, c in voci),
+            "spinte": dict(spinte), "chat_diverse_al_giorno_mediana": mediana(chat),
+            "chat_diverse_al_giorno_massimo": chat[-1] if chat else None}
+
+
+def registro():
+    cartella = os.path.join(os.path.expanduser("~/.claude/projects"), re.sub(r"[^A-Za-z0-9]", "-", P))
+    file = glob.glob(os.path.join(cartella, "*.jsonl")) + glob.glob(os.path.join(cartella, "*", "subagents", "*.jsonl"))
+    visti = {}
+    motori = collections.defaultdict(Conta)
+    sforzi, strumenti, fermate, conti = Conta(), Conta(), Conta(), Conta()
+    primo = ultimo = None
+    costo = {}
+    campi = (("ingresso", "input_tokens"), ("scritti_in_memoria", "cache_creation_input_tokens"),
+             ("letti_da_memoria", "cache_read_input_tokens"), ("uscita", "output_tokens"))
+    for f in file:
+        with open(f, encoding="utf-8", errors="replace") as h:
+            for riga in h:
+                try:
+                    d = json.loads(riga)
+                except ValueError:
+                    continue
+                tipo, quando = d.get("type"), d.get("timestamp")
+                if quando:
+                    primo, ultimo = min(primo or quando, quando), max(ultimo or quando, quando)
+                if tipo == "assistant":
+                    m = d.get("message") or {}
+                    if m.get("id") in visti:
+                        continue
+                    visti[m.get("id")] = 1
+                    u = m.get("usage") or {}
+                    nome = str(m.get("model") or "?") + (" (aiutante)" if d.get("isSidechain") else "")
+                    conti["aiutanti"] += bool(d.get("isSidechain"))
+                    for k, c in campi:
+                        motori[nome][k] += int(u.get(c) or 0)
+                    motori[nome]["chiamate"] += 1
+                    sforzi[str(d.get("effort") or "?")] += 1
+                    for b in m.get("content") or []:
+                        if isinstance(b, dict) and b.get("type") == "tool_use":
+                            strumenti[str(b.get("name"))] += 1
+                elif tipo == "user" and not d.get("isSidechain") and not d.get("isMeta"):
+                    c = (d.get("message") or {}).get("content")
+                    if isinstance(c, str):
+                        testo = c
+                    else:
+                        testo = "".join(b.get("text", "") for b in c or [] if isinstance(b, dict) and b.get("type") == "text")
+                    vero = bool(testo.strip()) and not testo.startswith(("Stop hook feedback", "<", "["))
+                    conti["utente"] += vero and "tool_result" not in str(c)[:200]
+                elif tipo == "system" and d.get("subtype") == "stop_hook_summary":
+                    conti["fine_turno"] += 1
+                    conti["fermati"] += bool(d.get("preventedContinuation"))
+                    info = d.get("hookInfos") or []
+                    for i in d.get("failedHookErrorIndexes") or []:
+                        testo = str((info[i] if i < len(info) else {}).get("command", ""))
+                        nome = re.search(r"([a-z0-9-]+)\.(?:py|sh)", testo)
+                        fermate[nome.group(1) if nome else "altro"] += 1
+                elif tipo == "system" and d.get("subtype") == "compact_boundary":
+                    conti["riassunti"] += 1
+                elif tipo == "cost-state":
+                    costo = {"dollari": round(float(d.get("totalCostUSD") or 0), 2),
+                             "ore_di_risposta": round(float(d.get("totalAPIDuration") or 0) / 3_600_000, 1)}
+    return {"file": len(file), "primo": primo, "ultimo": ultimo, "chiamate": len(visti),
+            "per_motore": {k: dict(v) for k, v in motori.items()}, "impegno": dict(sforzi),
+            "messaggi_utente_circa": conti["utente"], "fine_turno": conti["fine_turno"],
+            "fine_turno_fermati": conti["fermati"], "fermate_per_hook": dict(fermate.most_common()),
+            "riassunti": conti["riassunti"], "chiamate_degli_aiutanti": conti["aiutanti"],
+            "strumenti": dict(strumenti.most_common(30)), "ultimo_conto": costo}
+
+
+if __name__ == "__main__":
+    esito = {"misura": 1, "quando": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
+    for nome, parte in (("progetto", progetto), ("kit", kit), ("git", git), ("github", github), ("documenti", documenti),
+                        ("messaggi", messaggi), ("registro", registro)):
+        try:
+            esito[nome] = parte()
+        except Exception as e:
+            esito[nome] = {"errore": type(e).__name__}
+    print(json.dumps(esito, ensure_ascii=False, separators=(",", ":")))
