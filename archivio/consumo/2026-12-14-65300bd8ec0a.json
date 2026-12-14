@@ -1,0 +1,44 @@
+{
+"account": "cba507",
+"sessione": "65300bd8ec0a",
+"giorno": "2026-12-14",
+"turni": 12,
+"peso": 4948127,
+"uscita": 176832,
+"contesto_max": 284397,
+"anomalie": [
+"29k token scritti in un turno",
+"40k token scritti in un turno",
+"50k token scritti in un turno",
+"4 aiutanti in un turno"
+],
+"remota": "01Rwcxc48Y5h",
+"aiutanti": 8,
+"strumenti": 182,
+"motori": {
+"opus": 4948127
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+384,
+36479663,
+332492,
+0,
+176832
+]
+},
+"costo": 13.4941,
+"blocchi": {
+"Stop 8 · Il turno finisce con una": 1,
+"Stop 10 · Promessa a Mario senza voce": 1
+},
+"esempi_blocchi": {
+"Stop 8 · Il turno finisce con una": [
+"08:01 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r13 · riassunto del motor»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q"
+],
+"Stop 10 · Promessa a Mario senza voce": [
+"09:16 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Uno dei respingimenti era sbagliato e lo correggo nell'ultima tappa.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario>"
+]
+}
+}
