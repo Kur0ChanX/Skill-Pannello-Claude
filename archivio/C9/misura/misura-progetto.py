@@ -17,6 +17,7 @@ import statistics
 import subprocess
 import sys
 import time
+import urllib.parse
 
 P = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
 OGGI = datetime.date.today()
@@ -55,15 +56,28 @@ def kit():
     except Exception:
         eventi = {"errore": 1}
     inst = [r.split() for r in leggi("docs/kit-progetto/INSTALLATO.txt").split("\n") if len(r.split()) == 3]
-    skill = {os.path.basename(os.path.dirname(s)): os.path.getsize(s)
-             for s in glob.glob(os.path.join(P, ".claude/skills/*/SKILL.md"))}
+    del_kit = {c for _, _, c in inst}
+    skill, sue = {}, []
+    for s in glob.glob(os.path.join(P, ".claude/skills/*/SKILL.md")):
+        if os.path.relpath(s, P) in del_kit:
+            skill[os.path.basename(os.path.dirname(s))] = os.path.getsize(s)
+        else:
+            sue.append(os.path.getsize(s))
     try:
         interruttori = sorted((json.loads(leggi(".claude/progetto.json") or "{}") or {}).keys())
     except Exception:
         interruttori = []
+    try:
+        fine_turno = [(re.findall(r"([a-z0-9-]+)\.(?:py|sh)", x.get("command", "")) or ["?"])[-1]
+                      for g in json.loads(leggi(".claude/settings.json") or "{}").get("hooks", {}).get("Stop", [])
+                      for x in g.get("hooks", [])]
+    except Exception:
+        fine_turno = []
     return {"versione": leggi("docs/kit-progetto/VERSIONE").split("\n")[0][:40],
             "hook_file": len(glob.glob(os.path.join(P, ".claude/hooks/*.py"))), "hook_per_evento": eventi,
+            "hook_di_fine_turno_in_ordine": fine_turno,
             "file_installati": len(inst), "file_cambiati_qui": sum(1 for a, b, _ in inst if a != b), "skill_byte": skill,
+            "skill_solo_del_progetto": {"quante": len(sue), "byte": sum(sue)},
             "sempre_caricati_byte": {n: len(leggi(n).encode()) for n in ("CLAUDE.md", "docs/kit-progetto/REGOLE.md")},
             "interruttori": interruttori}
 
@@ -118,6 +132,28 @@ def istante(s):
     return datetime.datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
 
 
+def quanti(percorso):
+    """Quanti elementi ha un elenco di GitHub con UNA chiamata: una voce per pagina, e il numero dell'ultima pagina."""
+    testa, _, corpo = comando("gh", "api", "-i", percorso, tempo=60).replace("\r\n", "\n").partition("\n\n")
+    ultima = re.search(r'[?&]page=(\d+)>; rel="last"', testa)
+    if ultima:
+        return int(ultima.group(1))
+    try:
+        return len(json.loads(corpo or "[]"))
+    except ValueError:
+        return None
+
+
+def mesi(quanti_mesi=12):
+    """Gli ultimi mesi, dal più vecchio: (etichetta, primo giorno, primo giorno del mese dopo)."""
+    esito, anno, mese = [], OGGI.year, OGGI.month
+    for _ in range(quanti_mesi):
+        dopo = (anno + 1, 1) if mese == 12 else (anno, mese + 1)
+        esito.append((f"{anno}-{mese:02d}", f"{anno}-{mese:02d}-01", f"{dopo[0]}-{dopo[1]:02d}-01"))
+        anno, mese = (anno - 1, 12) if mese == 1 else (anno, mese - 1)
+    return esito[::-1]
+
+
 def github():
     m = re.search(r"[:/]([^/:]+)/([^/]+?)(?:\.git)?/?$", comando("git", "remote", "get-url", "origin").strip())
     if not m:
@@ -125,8 +161,8 @@ def github():
     R = f"repos/{m.group(1)}/{m.group(2)}"
     att = gh(f"{R}/stats/commit_activity", 4) or []
     ore = Conta()
-    for _, ora, quanti in gh(f"{R}/stats/punch_card", 4) or []:
-        ore[ora] += quanti
+    for _, ora, volte in gh(f"{R}/stats/punch_card", 4) or []:
+        ore[ora] += volte
     pr, giri = [], []
     for pagina in range(1, 6):
         d = gh(f"{R}/pulls?state=all&per_page=100&page={pagina}") or []
@@ -151,13 +187,27 @@ def github():
         giri_mese[mese][x.get("conclusion") or "in corso"] += 1
         if x.get("run_started_at") and x.get("updated_at"):
             durate_giri.append((istante(x["updated_at"]) - istante(x["run_started_at"])).total_seconds() / 60)
-    return {"salvataggi_per_settimana_52": [w.get("total", 0) for w in att],
-            "giorni_attivi_anno": sum(1 for w in att for g in w.get("days", []) if g),
-            "per_ora_del_giorno": [ore.get(h, 0) for h in range(24)],
-            "richieste_di_modifica": {"viste": len(pr), "per_mese": {k: dict(v) for k, v in sorted(pr_mese.items())},
+    ramo = leggi(".claude/ramo-di-lavoro.txt").strip() or comando("git", "branch", "--show-current").strip()
+    codice = urllib.parse.quote(ramo, safe="")
+    sul_ramo, giri_tutti, giri_rossi = {}, {}, {}
+    for etichetta, da, a in mesi():
+        sul_ramo[etichetta] = quanti(f"{R}/commits?sha={codice}&since={da}T00:00:00Z&until={a}T00:00:00Z&per_page=1")
+        fine = (datetime.date.fromisoformat(a) - datetime.timedelta(days=1)).isoformat()
+        for esiti, filtro in ((giri_tutti, ""), (giri_rossi, "&status=failure")):
+            esiti[etichetta] = (gh(f"{R}/actions/runs?created={da}..{fine}&per_page=1{filtro}") or {}).get("total_count", 0)
+    vuoti = [m for m, n in sul_ramo.items() if not n and not giri_tutti.get(m)]
+    for m in vuoti[:next((i for i, x in enumerate(sorted(sul_ramo)) if x not in vuoti), len(vuoti))]:
+        sul_ramo.pop(m), giri_tutti.pop(m), giri_rossi.pop(m)        # via i mesi vuoti prima dell'inizio del progetto
+    return {"ramo_principale_salvataggi_per_settimana_52": [w.get("total", 0) for w in att],
+            "ramo_principale_giorni_attivi_anno": sum(1 for w in att for g in w.get("days", []) if g),
+            "ramo_principale_per_ora_del_giorno": [ore.get(h, 0) for h in range(24)],
+            "ramo_di_lavoro_salvataggi_per_mese": sul_ramo,
+            "richieste_di_modifica": {"viste": len(pr), "tronche": len(pr) >= 500,
+                                      "per_mese": {k: dict(v) for k, v in sorted(pr_mese.items())},
                                       "ore_fino_all_unione_mediana": mediana(durate_pr)},
-            "giri_di_prove": {"visti": len(giri), "per_mese": {k: dict(v) for k, v in sorted(giri_mese.items())},
-                              "minuti_mediana": mediana(durate_giri), "minuti_somma": round(sum(durate_giri))}}
+            "giri_di_prove": {"per_mese": giri_tutti, "rossi_per_mese": giri_rossi, "ultimi_visti": len(giri),
+                              "ultimi_per_mese": {k: dict(v) for k, v in sorted(giri_mese.items())},
+                              "ultimi_minuti_mediana": mediana(durate_giri), "ultimi_minuti_somma": round(sum(durate_giri))}}
 
 
 def eta(gg, mm):
@@ -191,7 +241,9 @@ def documenti():
             "prossima_sessione_byte": len(leggi("docs/PROSSIMA-SESSIONE.md").encode()), "diario": peso("docs/DIARIO*.md"),
             "catene": len(re.findall(r"^\| ", leggi("docs/CHI-FA-COSA.md"), re.M)),
             "lavori_in_corso": peso("docs/lavori-in-corso/*.md"), "misure": peso("docs/misure/*"),
-            "guide": peso("docs/GUID*.md"), "archivio": peso("archivio/**/*")}
+            "guide": peso("docs/GUID*.md"), "archivio": peso("archivio/**/*"),
+            "foto_e_video": {k: sum(v[k] for v in (peso(f"archivio/**/*.{e}") for e in ("png", "jpg", "jpeg", "webp", "mp4", "webm")))
+                             for k in ("file", "byte")}}
 
 
 SPINTE = {"da_solo": r"da solo", "vai_avanti": r"vai avanti|continua|procedi|prosegui",
@@ -201,37 +253,50 @@ SPINTE = {"da_solo": r"da solo", "vai_avanti": r"vai avanti|continua|procedi|pro
 
 
 def messaggi():
-    testo = "\n".join(leggi(os.path.relpath(f, P)) for f in sorted(glob.glob(os.path.join(P, "archivio/messaggi-mario/*.md"))))
-    pezzi = re.split(r"^## (\d{4}-\d{2}-\d{2}) (\d{2}):\d{2} · (\S+)[^\n]*\n", testo, flags=re.M)[1:]
-    voci = [(pezzi[i], int(pezzi[i + 1]), pezzi[i + 2], pezzi[i + 3].strip()) for i in range(0, len(pezzi), 4)]
+    file = sorted(glob.glob(os.path.join(P, "archivio/messaggi-mario/*.md"))) + sorted(glob.glob(os.path.join(P, "docs/MESSAGGI-MARIO*.md")))
+    testo = "\n".join(leggi(os.path.relpath(f, P)) for f in file)
+    pezzi = re.split(r"^## (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) · (\S+)[^\n]*\n", testo, flags=re.M)[1:]
+    unici = {}                                  # lo stesso messaggio può stare nel file del mese e in quello vivo
+    for i in range(0, len(pezzi), 4):
+        unici.setdefault((pezzi[i], pezzi[i + 1], pezzi[i + 2]), pezzi[i + 3].strip())
+    voci = [(g, int(o[:2]), c, corpo) for (g, o, c), corpo in sorted(unici.items())]
     per_mese, per_ora, spinte = Conta(), Conta(), Conta()
-    chat_al_giorno = collections.defaultdict(dict)
+    spinte_mese = collections.defaultdict(Conta)
+    chat_al_giorno, chat_al_mese = collections.defaultdict(dict), collections.defaultdict(dict)
     for giorno, ora, chat, corpo in voci:
         per_mese[giorno[:7]] += 1
         per_ora[ora] += 1
         chat_al_giorno[giorno][chat] = 1
+        chat_al_mese[giorno[:7]][chat] = 1
         for nome, modello in SPINTE.items():
-            spinte[nome] += bool(re.search(modello, corpo.lower(), re.M))
+            if re.search(modello, corpo.lower(), re.M):
+                spinte[nome] += 1
+                spinte_mese[giorno[:7]][nome] += 1
     lung = [len(c) for *_, c in voci]
     chat = sorted(len(v) for v in chat_al_giorno.values())
-    return {"visti": len(voci), "giorni": len(chat_al_giorno), "per_mese": dict(sorted(per_mese.items())),
+    return {"file": len(file), "visti": len(voci), "giorni": len(chat_al_giorno), "per_mese": dict(sorted(per_mese.items())),
+            "giorni_per_mese": dict(sorted(Conta(g[:7] for g in chat_al_giorno).items())),
+            "chat_diverse_per_mese": {m: len(v) for m, v in sorted(chat_al_mese.items())},
             "per_ora": [per_ora.get(h, 0) for h in range(24)], "caratteri_mediana": mediana(lung),
             "con_domanda": sum("?" in c for *_, c in voci), "fino_a_5_parole": sum(len(c.split()) <= 5 for *_, c in voci),
-            "spinte": dict(spinte), "chat_diverse_al_giorno_mediana": mediana(chat),
-            "chat_diverse_al_giorno_massimo": chat[-1] if chat else None}
+            "spinte": dict(spinte), "spinte_per_mese": {m: dict(v) for m, v in sorted(spinte_mese.items())},
+            "chat_diverse_al_giorno_mediana": mediana(chat), "chat_diverse_al_giorno_massimo": chat[-1] if chat else None}
 
 
 def registro():
     cartella = os.path.join(os.path.expanduser("~/.claude/projects"), re.sub(r"[^A-Za-z0-9]", "-", P))
     file = glob.glob(os.path.join(cartella, "*.jsonl")) + glob.glob(os.path.join(cartella, "*", "subagents", "*.jsonl"))
-    visti = {}
+    visti, usi = {}, {}
     motori = collections.defaultdict(Conta)
-    sforzi, strumenti, fermate, conti = Conta(), Conta(), Conta(), Conta()
+    sforzi, strumenti, conti = Conta(), Conta(), Conta()
     primo = ultimo = None
     costo = {}
     campi = (("ingresso", "input_tokens"), ("scritti_in_memoria", "cache_creation_input_tokens"),
              ("letti_da_memoria", "cache_read_input_tokens"), ("uscita", "output_tokens"))
+    skill, blocchi = Conta(), Conta()
+    minuti, secondi_hook = [], []
     for f in file:
+        inizio, bloccato_prima = None, False    # un turno: dal messaggio che lo apre alla fine turno che passa
         with open(f, encoding="utf-8", errors="replace") as h:
             for riga in h:
                 try:
@@ -243,35 +308,39 @@ def registro():
                     primo, ultimo = min(primo or quando, quando), max(ultimo or quando, quando)
                 if tipo == "assistant":
                     m = d.get("message") or {}
-                    if m.get("id") in visti:
-                        continue
-                    visti[m.get("id")] = 1
-                    u = m.get("usage") or {}
-                    nome = str(m.get("model") or "?") + (" (aiutante)" if d.get("isSidechain") else "")
-                    conti["aiutanti"] += bool(d.get("isSidechain"))
-                    for k, c in campi:
-                        motori[nome][k] += int(u.get(c) or 0)
-                    motori[nome]["chiamate"] += 1
-                    sforzi[str(d.get("effort") or "?")] += 1
+                    if m.get("id") not in visti:        # una risposta sta su più righe (una per pezzo): i token si contano una volta
+                        visti[m.get("id")] = 1
+                        u = m.get("usage") or {}
+                        nome = str(m.get("model") or "?") + (" (aiutante)" if d.get("isSidechain") else "")
+                        conti["aiutanti"] += bool(d.get("isSidechain"))
+                        for k, c in campi:
+                            motori[nome][k] += int(u.get(c) or 0)
+                        motori[nome]["chiamate"] += 1
+                        sforzi[str(d.get("effort") or "?")] += 1
                     for b in m.get("content") or []:
-                        if isinstance(b, dict) and b.get("type") == "tool_use":
+                        if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("id") not in usi:
+                            usi[b.get("id")] = 1
                             strumenti[str(b.get("name"))] += 1
-                elif tipo == "user" and not d.get("isSidechain") and not d.get("isMeta"):
-                    c = (d.get("message") or {}).get("content")
-                    if isinstance(c, str):
-                        testo = c
-                    else:
-                        testo = "".join(b.get("text", "") for b in c or [] if isinstance(b, dict) and b.get("type") == "text")
-                    vero = bool(testo.strip()) and not testo.startswith(("Stop hook feedback", "<", "["))
-                    conti["utente"] += vero and "tool_result" not in str(c)[:200]
-                elif tipo == "system" and d.get("subtype") == "stop_hook_summary":
+                            if b.get("name") == "Skill":
+                                skill[str((b.get("input") or {}).get("skill"))[:40]] += 1
+                elif tipo == "user" and not d.get("isSidechain") and inizio is None and quando:
+                    inizio = quando
+                elif tipo == "system" and d.get("subtype") == "stop_hook_summary" and not d.get("isSidechain"):
                     conti["fine_turno"] += 1
-                    conti["fermati"] += bool(d.get("preventedContinuation"))
-                    info = d.get("hookInfos") or []
-                    for i in d.get("failedHookErrorIndexes") or []:
-                        testo = str((info[i] if i < len(info) else {}).get("command", ""))
-                        nome = re.search(r"([a-z0-9-]+)\.(?:py|sh)", testo)
-                        fermate[nome.group(1) if nome else "altro"] += 1
+                    secondi_hook.append(sum(int(x.get("durationMs") or 0) for x in d.get("hookInfos") or []) / 1000)
+                    avvisi = d.get("hookErrors") or []
+                    for a in avvisi:                    # dell'avviso si legge solo il numero dell'hook, mai il testo
+                        numero = re.match(r"\[command hook (\d+)\]", str(a))
+                        blocchi[numero.group(1) if numero else "senza numero"] += 1
+                    if avvisi:
+                        conti["fermati"] += 1
+                        conti["fermati_in_serie"] += bloccato_prima
+                        bloccato_prima = True
+                    else:
+                        bloccato_prima = False
+                        if inizio and quando:
+                            minuti.append((istante(quando) - istante(inizio)).total_seconds() / 60)
+                        inizio = None
                 elif tipo == "system" and d.get("subtype") == "compact_boundary":
                     conti["riassunti"] += 1
                 elif tipo == "cost-state":
@@ -279,14 +348,19 @@ def registro():
                              "ore_di_risposta": round(float(d.get("totalAPIDuration") or 0) / 3_600_000, 1)}
     return {"file": len(file), "primo": primo, "ultimo": ultimo, "chiamate": len(visti),
             "per_motore": {k: dict(v) for k, v in motori.items()}, "impegno": dict(sforzi),
-            "messaggi_utente_circa": conti["utente"], "fine_turno": conti["fine_turno"],
-            "fine_turno_fermati": conti["fermati"], "fermate_per_hook": dict(fermate.most_common()),
+            "turni": {"quanti": len(minuti), "minuti_mediana": mediana(minuti), "minuti_somma": round(sum(minuti)),
+                      "oltre_10_minuti": sum(m > 10 for m in minuti), "minuti_di_quelli_oltre_10": round(sum(m for m in minuti if m > 10)),
+                      "oltre_20_minuti": sum(m > 20 for m in minuti)},
+            "fine_turno": {"quante": conti["fine_turno"], "fermate": conti["fermati"], "fermate_in_serie": conti["fermati_in_serie"],
+                           "avvisi_per_numero_di_hook": dict(blocchi.most_common()),
+                           "secondi_di_hook_mediana": mediana(secondi_hook), "secondi_di_hook_somma": round(sum(secondi_hook))},
             "riassunti": conti["riassunti"], "chiamate_degli_aiutanti": conti["aiutanti"],
-            "strumenti": dict(strumenti.most_common(30)), "ultimo_conto": costo}
+            "skill_richiamate": dict(skill.most_common(25)),
+            "strumenti": dict(strumenti.most_common(40)), "ultimo_conto": costo}
 
 
 if __name__ == "__main__":
-    esito = {"misura": 1, "quando": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
+    esito = {"misura": 2, "quando": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
     for nome, parte in (("progetto", progetto), ("kit", kit), ("git", git), ("github", github), ("documenti", documenti),
                         ("messaggi", messaggi), ("registro", registro)):
         try:

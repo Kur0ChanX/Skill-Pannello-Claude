@@ -1,3 +1,5 @@
-# Ultimo messaggio di Mario (14/12/2026 21:15 ora italiana)
+# Ultimo messaggio di Mario (14/12/2026 21:24 ora italiana)
 
-1 si b18
+Conta che dove ho lavorato di più è l'account [dato personale tolto dalla scorta] 
+
+questo molto meno
