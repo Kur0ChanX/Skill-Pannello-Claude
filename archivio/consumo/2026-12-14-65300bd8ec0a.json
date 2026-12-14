@@ -50,7 +50,8 @@
 "Stop 16 · There are uncommitted changes in": 1,
 "Stop 7 · Domanda a Mario poco chiara": 1,
 "Stop": 2,
-"Stop 5 · Notifica non letta (in coda": 1
+"Stop 5 · Notifica non letta (in coda": 1,
+"Stop 8 · Segno delle domande nel titolo": 1
 },
 "esempi_blocchi": {
 "Stop 8 · Il turno finisce con una": [
@@ -78,6 +79,9 @@
 ],
 "Stop 5 · Notifica non letta (in coda": [
 "21:41 · Notifica non letta (in coda dalle 21:41: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+],
+"Stop 8 · Segno delle domande nel titolo": [
+"21:44 · Segno delle domande nel titolo «🟢 🧩 Principale r21 ❓1 · misura altri progetti» (era «🟢 🧩 Principale r21 · misura altri progetti»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle doma"
 ]
 },
 "costo_fredde": 5.0334,

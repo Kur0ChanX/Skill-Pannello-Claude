@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-13 20:05 · 01Rwcxc48Y5h
-vai avanti con la memoria dopo il riassunto
-
 ## 2026-12-13 20:08 · 01Rwcxc48Y5h
 Vai avanti da solo e migliora al meglio tutto il kit Compattazione Ynoy Kit regole e kot risparmio Token miglilrandolo senza malus solo pro al meglio in modo geniale da sviluppatore acclamato e con esperienza in claude pensa fuori dagli schemi idee geniali se funzionano idee super smart
 
@@ -124,3 +121,6 @@ rvc ha lavorato di più in assoluto nell altro account se vuoi fare test
 
 ## 2026-12-14 21:51 · 01Rwcxc48Y5h
 se ti serve mandargli un messaggio per tue prove test mandamelo che lo mando a rvc dell' altro account
+
+## 2026-12-14 22:35 · 01Rwcxc48Y5h
+c'è Qualche problema nel tuo messaggio
