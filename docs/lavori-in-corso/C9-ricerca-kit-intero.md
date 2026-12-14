@@ -57,4 +57,5 @@
 - 14/12 16:3x B15 = 1 (Mario): `pulisci-scorte.yml` su `main` (commit b43b05d, col ramo scritto dentro), prova «a secco» verde (run 49325916092: 2 scorte, 0 da togliere). Primo giro vero: notte del 15/12 alle 05:17. CLAUDE.md aggiornato.
 - 14/12 16:5x B16 = 3 (Mario): la frase grigia la vede e la usa → suggerimenti grigi RESTANO accesi (DA NON RIFARE: proposta 11-3 chiusa).
 - 14/12 16:5x B17 = 1 (Mario): i 🔎 senza «👁» provati dal registro li chiudo io (skill `domande`, nota kit 35). Oggi nessuno da chiudere: B11 e B13 chiedono di guardare l'app vera. E4 tornato (riga «🧠 Sforzo» scritta da me 3 volte): riga in ERRORI.
-- PUNTO ESATTO: domande del giro finite fino a C1 (domanda 3 dopo la pubblicazione delle 19:00). Da solo fino alle 19:03: dubbi fuori dal giro, uno per volta: 1) `workflow-mario` senza `onFailure`; 2) ponte «prima» da 0,3 a 4,7 s; 3) aiutanti con REGOLE vecchie (ipotesi).
+- 14/12 17:0x Dubbio 1 chiuso: `onFailure: block` anche su `workflow-mario.py` (prova rossa poi verde in test-guardia, nota kit 36). «Da solo» era già spento dalla domanda di Mario delle 16:5x («è molto 1$ al giorno?»): come scelto in B14; il mio «riparto fra 1 minuto» era sbagliato (detto a Mario).
+- PUNTO ESATTO: dubbi 2) ponte «prima» da 0,3 a 4,7 s e 3) aiutanti con REGOLE vecchie: col prossimo «vai avanti» o «continua da solo»; alle 19:00 la sveglia di C1.

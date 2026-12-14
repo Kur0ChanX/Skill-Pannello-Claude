@@ -268,8 +268,9 @@ DIFESE = []  # (descrizione, ok)
 # (campo dei command hook dalla CLI 2.1.295; qui 2.1.346; una CLI più vecchia lo ignora).
 with open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8") as f:
     _righe_guardia = [h for gruppo in json.load(f).get("hooks", {}).get("PreToolUse", [])
-                      for h in gruppo.get("hooks", []) if "hooks/guardia.py" in h.get("command", "")]
-DIFESE.append((f"settings.json: {len(_righe_guardia)} righe della guardia, tutte con onFailure «block» (fuori tempo = blocco)",
+                      for h in gruppo.get("hooks", []) if "hooks/guardia.py" in h.get("command", "")
+                      or "hooks/workflow-mario.py" in h.get("command", "")]  # anche la regola «Workflow solo se lo scrivo io»
+DIFESE.append((f"settings.json: {len(_righe_guardia)} righe della guardia e di workflow-mario, tutte con onFailure «block» (fuori tempo = blocco)",
                bool(_righe_guardia) and all(h.get("onFailure") == "block" for h in _righe_guardia)))
 with tempfile.TemporaryDirectory() as finto:
     def caso(contenuto, nome, ingresso, atteso, errori_attesi=None, testo=""):

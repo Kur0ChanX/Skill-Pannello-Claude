@@ -166,3 +166,6 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 
 ## 35. Controlli 🔎 provati dal registro: li chiude Claude (14/12, C9 B17 = 1, Mario)
 - Skill `domande` «Controlli 🔎», riga «Chiusi da me»: un 🔎 senza «👁» che il registro della chat prova con un numero lo chiude Claude e lo dice a Mario in una riga; le promesse «👁» restano di Mario.
+
+## 36. `workflow-mario.py` blocca anche fuori tempo (14/12, C9, dubbio del rapporto 15)
+- `"onFailure": "block"` anche sulla riga di `workflow-mario.py` in `settings.json` (regola di Mario «Workflow solo se lo scrivo io»): prima un controllo fuori tempo lasciava partire il copione. Prova in `tools/test-guardia.py` (rossa prima, verde dopo).

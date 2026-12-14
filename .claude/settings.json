@@ -207,7 +207,8 @@
           {
             "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/workflow-mario.py\" || echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Workflow fermo: hook workflow-mario.py rotto. Dillo a Mario.\"}}'",
-            "timeout": 20
+            "timeout": 20,
+            "onFailure": "block"
           },
           {
             "type": "command",
