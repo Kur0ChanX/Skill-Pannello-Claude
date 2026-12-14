@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (14/12/2026 21:15 ora italiana)
+# Ultimo messaggio di Mario (14/12/2026 21:51 ora italiana)
 
-1 si b18
+se ti serve mandargli un messaggio per tue prove test mandamelo che lo mando a rvc dell' altro account
