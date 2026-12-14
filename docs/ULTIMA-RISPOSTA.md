@@ -1,9 +1,9 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (14/12/2026 14:21 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: vuoi un secondo giro di ricerca, lungo anche ore, su tutto il kit RVC e non solo su questo progetto. Le soluzioni devono essere nuove e provate davvero, e devono dare solo vantaggi.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
-
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+✅ FATTO
+- Ho scritto il piano del secondo giro e l'ho salvato su GitHub. Il giro è diviso in 4 ondate, con al massimo 2 aiutanti alla volta.
+- Sono partite le prime due ondate di lavoro, sullo sfondo:
+  1. **Verifica avversaria**: un analista prova a smontare tutte le proposte del primo giro e rifà i conti con i prezzi giusti.
+  2. **Gemello dei token**: un programma rigioca il lavoro vero degli …
