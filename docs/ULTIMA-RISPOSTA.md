@@ -1,16 +1,16 @@
-# Ultima risposta di Claude (14/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (14/12/2026 16:55 ora italiana)
 
-Ho capito: vuoi la prima domanda della ricerca.
+✅ FATTO
+- Le frasi grigie restano accese. Ho tolto la proposta di spegnerle e non la rifarò.
 
 ## Domande a Mario
 
 ❓ DOMANDE
 
-**DOMANDA B14**
+**DOMANDA B17**
 
-📌 Di cosa parliamo: oggi, quando mi scrivi «continua da solo», faccio un pezzo di lavoro, ti mando il resoconto e mi fermo. Il lavoro resta fermo finché non scrivi «vai avanti». Il 13 e 14/12 è successo 19 volte, con il lavoro fermo in tutto 156 minuti.
+📌 Di cosa parliamo: i **controlli 🔎** sono le cose già fatte che ti chiedo di guardare, per esempio «in fondo alle risposte c'è una sola riga 🧠 Sforzo?». Restano aperti nella pagina «Da fare per Mario» finché non rispondi tu. Alcuni però il registro della chat li prova già con un numero. Quello della riga Sforzo è aperto da circa 36 ore, ma il registro dice già 0 risposte sbagliate su 47.
 
-Ho pronto un controllo che mi fa ripartire da solo, provato su 81 casi veri:
-- **Si ferma sempre** se ti ho fatto una domanda o ti ho chiesto un passo da fare.
-- **Lo spegni tu** con «ferma», «pausa», «aspetta» o una tua domanda.
-- **Si spegne da solo** dopo 4 ore (8 se mi dici tu l'ora) o dopo 10 ripartenze di …
+Un controllo 🔎 che il registro prova già lo posso chiudere io, dicendotelo in una riga?
+
+1 · **Sì, chiudili tu e dimmelo.** Spariscono dalla tua lista con una riga «Chiuso da …
