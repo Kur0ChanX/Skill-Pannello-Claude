@@ -45,9 +45,11 @@ jobs:
             archivio/consumo
 
       # Strumenti e docs/CHI-FA-COSA.md del ramo di lavoro, non quelli di main (vecchi fino alla versione dopo).
+      # B15 (Mario 14/12 «1»): questo file sta anche su main (GitHub fa partire l'orario solo da lì), dove
+      # .claude/ramo-di-lavoro.txt non c'è: allora vale il ramo scritto qui. Cambiato il ramo o questo file → copia su main.
       - name: Passa al ramo di lavoro
         run: |
-          RAMO=$(cat .claude/ramo-di-lavoro.txt)
+          RAMO=$(cat .claude/ramo-di-lavoro.txt 2>/dev/null || echo claude/laughing-dirac-w3iiea)
           git checkout -q -B lavoro "origin/$RAMO"
           echo "RAMO=$RAMO" >> "$GITHUB_ENV"
 
