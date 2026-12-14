@@ -61,7 +61,7 @@ def leggi_ingresso():
 
 def git(*args, tempo=10):
     try:
-        return subprocess.run(['git', '-c', 'core.quotepath=off', '-C', DIR, *args], capture_output=True, text=True, timeout=tempo).stdout.strip()
+        return subprocess.run(['git', '-c', 'core.quotepath=off', '-C', DIR, *args], capture_output=True, text=True, errors='replace', timeout=tempo).stdout.strip()
     except Exception:
         return ''
 
@@ -559,6 +559,49 @@ def quiz_di_oggi(nome):
     return bool(re.search(rf'^\|\s*\d+\s*\|\s*{oggi}\s*\|', testo, re.M))
 
 
+def scorta_da_unire():
+    """C9 (nuova, 14/12): dopo un riassunto senza consegne nessuno unisce più la PROPRIA scorta (l'avvio la guarda solo
+    in una sessione nuova) e il registro dei messaggi di Mario nel ramo resta indietro. Solo riferimenti locali scritti da
+    scorta.py (`refs/<nome>` e `refs/remotes/origin/<nome>`): niente rete, e mai un merge qui dentro (albero sporco o
+    conflitto lascerebbero il ramo a metà mentre parte il riassunto). Una riga, o '' (nel dubbio: muto)."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import scorta as sc
+        gitdir, ramo = git('rev-parse', '--absolute-git-dir'), git('symbolic-ref', '-q', '--short', 'HEAD')
+        chi, data = sc._sessione_file(gitdir) if gitdir else ('', '')
+        with open(os.path.join(gitdir, 'scorta-ruolo'), encoding='utf-8') as f:
+            ruolo = f.read().strip()
+        if not (ramo and chi and data and ruolo in sc.RUOLI):
+            return ''
+        nome = f'scorta-{ruolo}-{data}-{chi}/{ramo}'  # come scorta.nome_scorta, senza ls-remote
+        locale = git('rev-parse', '-q', '--verify', f'refs/{nome}')
+        remota = git('rev-parse', '-q', '--verify', f'refs/remotes/origin/{nome}')
+        if remota and (not locale or sc.run('merge-base', '--is-ancestor', locale, remota, timeout=5)[0] == 0):
+            rif = f'origin/{nome}'
+        elif locale:
+            rif = f'refs/{nome}'  # push della scorta non riuscito: il lavoro è solo qui
+        else:
+            return ''
+        if sc.run('merge-base', '--is-ancestor', rif, 'HEAD', timeout=5)[0] == 0:
+            return ''
+        resto = max(1.0, OLTRE - (time.monotonic() - INIZIO))  # sotto i 15 s lavoro_della_scorta non scava (niente fetch)
+        if sc.lavoro_della_scorta(rif, 'HEAD', time.time() + min(10.0, resto)) != 'nuovo':
+            return ''
+        # La scorta copia anche i file non salvati di questa chat (git add -A), anche in una versione più vecchia: quelli
+        # non sono lavoro da unire. Conta solo un messaggio dell'utente che il ramo non ha, o un file che la scorta cambia
+        # e che qui è ancora uguale al ramo (lavoro che qui non c'è).
+        if not sc.messaggi_nuovi(rif, 'HEAD'):
+            sporchi = set(git('diff', '--name-only', 'HEAD').splitlines()) | \
+                set(git('ls-files', '--others', '--exclude-standard').splitlines())  # cambiati qui (anche non aggiunti)
+            if not any(f not in sporchi for f in git('diff', '--name-only', 'HEAD', rif).splitlines()
+                       if f not in sc.FILE_SCORTA and not f.startswith((sc.ARCHIVIO + '/', sc.CONSUMO))):
+                return ''
+        return (f'SCORTA DA UNIRE: git merge --no-edit {rif} (la tua scorta ha lavoro o messaggi dell\'utente che il ramo '
+                'non ha; prima un commit del lavoro in corso, poi il merge normale e git push; con un conflitto fermati e dillo)')
+    except Exception:
+        return ''
+
+
 def parte_a(cc, percorso, p, ripiego):
     manca, fisse, altre = [], [], []
     tardi = orologio(manca)
@@ -580,6 +623,10 @@ def parte_a(cc, percorso, p, ripiego):
         ([f'ramo indietro di {indietro} (fetch e merge normale prima di lavorare)'] if indietro not in ('', '0') else [])
     if stato:
         fisse.append('DA SALVARE O ALLINEARE: ' + ' · '.join(stato))
+    if not tardi('scorta da unire', '`git for-each-ref refs/remotes/origin/scorta-*`'):
+        unire = scorta_da_unire()
+        if unire:
+            fisse.append(unire)
     if p['chiamate'] >= 20 and not tardi('controllo del file del lavoro', '`git log --oneline -5 -- docs/lavori-in-corso/`') \
             and not any(n.startswith('docs/lavori-in-corso/') for n in p['scritti_tratto']):
         fisse.append("ATTENZIONE: in questo tratto nessun file di docs/lavori-in-corso/ aggiornato: scrivi subito le "

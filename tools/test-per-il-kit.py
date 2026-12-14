@@ -70,7 +70,15 @@ with tempfile.TemporaryDirectory() as d:
     scrivi(p, ".claude/hooks/due.py", "print('due')\n")
     scrivi(p, "tools/test-due.py", "assert True\n")
     scrivi(p, "tools/solo-mio.py", "print('progetto')\n")
-    scrivi(p, "docs/per-il-kit/LEGGIMI.md", "# note\n## 1 · hook due (`tools/test-due.py`, `vecchia.patch`)\n")
+    # C9 (giudizio tecnico 14/12): un programma del kit va con la sua prova anche se LEGGIMI cita solo il programma
+    # (gemello-token.py partiva senza test-gemello-token.py); un hook nuovo con la sua prova
+    scrivi(p, "tools/attrezzo.py", "print('attrezzo')\n")
+    scrivi(p, "tools/test-attrezzo.py", "assert 'attrezzo'\n")
+    scrivi(p, ".claude/hooks/tre.py", "print('tre')\n")
+    scrivi(p, "tools/test-tre.py", "assert 'tre'\n")
+    scrivi(p, "tools/test-solo-mio.py", "assert 'progetto'\n")
+    scrivi(p, "docs/per-il-kit/LEGGIMI.md", "# note\n## 1 · hook due (`tools/test-due.py`, `vecchia.patch`)\n"
+           "## 2 · `tools/attrezzo.py`\n")
     scrivi(p, "docs/per-il-kit/vecchia.patch", "diff finto\n")
     scrivi(p, "archivio/vecchia.patch", "diff finto\n")
     scrivi(p, "docs/kit-progetto/VERSIONE", "Kit 9 · 01/12/2026 · Preferenze v1\n")
@@ -84,8 +92,11 @@ with tempfile.TemporaryDirectory() as d:
     nome = "docs/per-il-kit/TUTTO-dal-kit-9.patch"
     controlla(r.returncode == 0 and os.path.isfile(os.path.join(p, nome)), "patch scritta", r.stdout + r.stderr)
     testo = leggi(p, nome)
-    for rel in (".claude/hooks/uno.py", "docs/kit-progetto/REGOLE.md", ".claude/hooks/due.py", "tools/test-due.py"):
+    for rel in (".claude/hooks/uno.py", "docs/kit-progetto/REGOLE.md", ".claude/hooks/due.py", "tools/test-due.py",
+                "tools/attrezzo.py", "tools/test-attrezzo.py", ".claude/hooks/tre.py", "tools/test-tre.py"):
         controlla(f"a/{rel} " in testo, f"dentro: {rel}", testo[:200])
+    controlla("test-solo-mio.py" not in testo, "C9: la prova di un programma solo del progetto resta fuori", r.stdout)
+    controlla("git apply --3way" in r.stdout, "C9: l'istruzione consiglia git apply --3way", r.stdout)
     controlla("solo-mio.py" not in testo and "solo-mio.py" in r.stdout, "file solo del progetto fuori ed elencato", r.stdout)
     controlla("LEGGIMI.md" not in testo, "LEGGIMI.md fuori dalla patch")
     controlla("vecchia.patch" not in testo, "patch vecchie e archivio fuori anche se citate", testo[:300])
@@ -96,6 +107,21 @@ with tempfile.TemporaryDirectory() as d:
     for rel in (".claude/hooks/due.py", "tools/test-due.py", "docs/kit-progetto/REGOLE.md"):
         controlla(leggi(copia_base, rel) == git(p, "show", f"HEAD:{rel}").stdout, f"uguale al byte: {rel}")
     controlla(leggi(copia_base, ".claude/hooks/uno.py") == "print('uno, corretto')\n", "uguale al byte: uno.py")
+    # C9: in un progetto col kit ritoccato in un file (es. settings.json) `git apply` salta tutto; `--3way` no
+    k3 = os.path.join(d, "kit3")
+    os.makedirs(k3)
+    subprocess.run(f"git archive {git(p, 'log', '-1', '--format=%H', '--', 'docs/kit-progetto/INSTALLATO.txt').stdout.strip()}"
+                   f" | tar -x -C '{k3}'", shell=True, cwd=p, check=True)
+    git(k3, "init", "-q")
+    git(k3, "add", "-A")
+    git(k3, "commit", "-qm", "kit installato")
+    scrivi(k3, "docs/kit-progetto/REGOLE.md", "# Regole · Kit 9\n- una\n- due\n")  # poi ritoccato lì, uguale
+    git(k3, "commit", "-qam", "ritocco del progetto")
+    semplice = subprocess.run(["git", "apply", "--check", os.path.join(p, nome)], cwd=k3, capture_output=True, text=True)
+    tre = subprocess.run(["git", "apply", "--3way", os.path.join(p, nome)], cwd=k3, capture_output=True, text=True)
+    controlla(semplice.returncode != 0 and tre.returncode == 0 and os.path.isfile(os.path.join(k3, "tools/test-attrezzo.py"))
+              and leggi(k3, "tools/test-attrezzo.py") == "assert 'attrezzo'\n",
+              "C9: kit ritoccato → git apply rifiuta, git apply --3way entra", semplice.stderr + tre.stderr)
     r = lancia(p, "--controlla")
     controlla(r.returncode == 0, "--controlla dopo la scrittura → 0", r.stdout)
     scrivi(p, ".claude/skills/a/SKILL.md", "---\nname: a\n---\nriga cambiata\n")

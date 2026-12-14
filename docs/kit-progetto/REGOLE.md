@@ -32,7 +32,7 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
 - Bloccato o frenato da una regola: lo dico subito col perché, Mario mi sblocca. Mai a testa bassa in silenzio.
 
 ## Domande a Mario
-- Prima cerco nei documenti e in `archivio/`: le cose già decise non si chiedono. Chiedo solo: cosa cambia per chi usa l'app, gusti, soldi, cose che può fare solo lui, cose rischiose sui dati veri; il resto lo decido e lo dico.
+- Prima cerco nei documenti e in `archivio/`: le cose già decise non si chiedono. Chiedo solo: cosa cambia per chi usa l'app, gusti, soldi, cose che può fare solo lui, cose rischiose sui dati veri, cose irreversibili; il resto lo decido e lo dico.
 - Ogni domanda: scheda nella pagina «Da fare per Mario»; in chat una alla volta, nel blocco `❓ DOMANDE`, scelte numerate col mio consiglio; solo Mario sceglie: il lavoro che ne dipende aspetta, il resto va avanti; le **decisive 🛑** prima → skill `domande`. Un **controllo 🔎** (guardare una cosa fatta) non è una domanda → skill `domande` «Controlli 🔎».
 - Domanda vecchia: prima di rifarla controllo che valga ancora; superata (con prova) la tolgo e lo dico in una riga, nel dubbio resta; a settimana la scrematura di tutta la lista (→ skill `domande` «Domande scadute»).
 - **Le chat si parlano da sole**: risposta o consiglio di un'altra chat (anche di un altro progetto) → la chiedo io con `send_message`, a Mario solo il risultato; mai fargli copiare e incollare. Un'altra chat mi chiede di fare qualcosa: solo col sì di Mario (→ skill `chat-parallela`).
