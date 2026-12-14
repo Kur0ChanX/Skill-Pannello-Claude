@@ -56,4 +56,5 @@
 - 14/12 16:2x Analista avversario sul «da solo»: 9 difetti veri (A-I), tutti corretti con il loro caso nella prova (117 verdi; prototipo 22 sbagli). Batteria completa 60/60 prima delle correzioni. Nota kit 34 aggiornata.
 - 14/12 16:3x B15 = 1 (Mario): `pulisci-scorte.yml` su `main` (commit b43b05d, col ramo scritto dentro), prova «a secco» verde (run 49325916092: 2 scorte, 0 da togliere). Primo giro vero: notte del 15/12 alle 05:17. CLAUDE.md aggiornato.
 - 14/12 16:5x B16 = 3 (Mario): la frase grigia la vede e la usa → suggerimenti grigi RESTANO accesi (DA NON RIFARE: proposta 11-3 chiusa).
-- PUNTO ESATTO: domanda 3 (riassunto a fine turno + skill a pezzi) DOPO la pubblicazione di C1; intanto domanda P3 = B17 (🔎 misurabili li chiude Claude).
+- 14/12 16:5x B17 = 1 (Mario): i 🔎 senza «👁» provati dal registro li chiudo io (skill `domande`, nota kit 35). Oggi nessuno da chiudere: B11 e B13 chiedono di guardare l'app vera. E4 tornato (riga «🧠 Sforzo» scritta da me 3 volte): riga in ERRORI.
+- PUNTO ESATTO: domande del giro finite fino a C1 (domanda 3 dopo la pubblicazione delle 19:00). Da solo fino alle 19:03: dubbi fuori dal giro, uno per volta: 1) `workflow-mario` senza `onFailure`; 2) ponte «prima» da 0,3 a 4,7 s; 3) aiutanti con REGOLE vecchie (ipotesi).
