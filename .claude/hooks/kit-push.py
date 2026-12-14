@@ -22,7 +22,7 @@ SCRIPT = os.path.join('tools', 'fai-pacchetto.py')
 
 
 def git(cartella, *a):
-    r = subprocess.run(['git', '-c', 'core.quotepath=off', *a], cwd=cartella, capture_output=True, text=True, timeout=5)
+    r = subprocess.run(['git', '-c', 'core.quotepath=off', *a], cwd=cartella, capture_output=True, text=True, errors='replace', timeout=5)
     return r.stdout.strip() if r.returncode == 0 else ''
 
 
