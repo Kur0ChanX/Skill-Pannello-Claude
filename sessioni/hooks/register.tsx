@@ -191,7 +191,7 @@ async function apri($: EngineInterface): Promise<void> {
 // contrario, E586 di RVC: da riprovare). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` e di `pubblicata.json` (lo controlla `tools/test-pubblicata.py`, prima di unire su `main`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.11.0'
+export const VERSIONE = '0.11.1'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
@@ -1151,7 +1151,14 @@ async function segnaFatte($: EngineInterface, chiavi: readonly string[], rimetti
 let inCorso = false
 let tutteLette = false // la prima lettura riuscita prende tutte le pagine, le altre solo la prima (riparte a ogni ricarico)
 
-const suPc = async ($: EngineInterface): Promise<boolean> => (await $.session.surfaces()).includes('desktop')
+// v0.11.1 (C6 20-5): superfici non lette (errore del motore) = come senza PC; mai un errore che esce da un timer.
+const suPc = async ($: EngineInterface): Promise<boolean> => {
+  try {
+    return (await $.session.surfaces()).includes('desktop')
+  } catch {
+    return false
+  }
+}
 
 // v0.5.1 (Mario 02/12: «che parte veloce, ottimizziamola al massimo»): con 2000 sessioni la prima lista arrivava dopo
 // ≈14 s (20 pagine ≈9 s + 25 progetti ≈5 s). Adesso: la prima pagina si mostra subito, le più vecchie arrivano dopo,
@@ -2019,7 +2026,8 @@ export function pulisciRichiesta(id: string, d: Record<string, unknown>, version
 type Risposta = { ok: boolean; testo: string; versione: number | null; conflitto: boolean; rifiutato: boolean }
 const NO: Risposta = { ok: false, testo: '', versione: null, conflitto: false, rifiutato: false }
 // La porta del postino verso la pagina: come `quaderno`, ma i suoi errori non spengono la memoria comune.
-async function posta($: EngineInterface, args: Record<string, unknown>): Promise<Risposta> {
+// v0.11.1 (C6 20-6): `action` obbligatoria, come vuole lo strumento (prima: errore di tipi TS2769).
+async function posta($: EngineInterface, args: { action: 'get' | 'set' | 'update' | 'query' | 'batch' } & Record<string, unknown>): Promise<Risposta> {
   let r: any
   try {
     r = await $.tool.call({ tool: 'ArtifactData', url: PAGINA, ...args })
@@ -2405,9 +2413,7 @@ export const register: Register = on => {
       }
     })().catch(() => undefined))
     void aggiornaDomanda($) // chat già avviata (motore ripartito): la domanda rimasta aperta si ritrova da qui
-    $.clock.every(VELOCE_MS, () => void (async () => {
-      if (await suPc($)) await carica($, false)
-    })())
+    $.clock.every(VELOCE_MS, () => void leggiSeGuardato($)) // v0.11.1 (C6 20-5): con la rete di sicurezza
     // Mai dentro l'avvio né dentro un clic: su un timer, poi ogni ora (una chat può restare aperta giorni).
     $.clock.after(0, () => void controllaVersione($))
     // v0.10.0: le schede della pagina, all'avvio (col PC), su un timer
