@@ -73,3 +73,53 @@
 - 14/12 18:5x Rapporto 18 (privacy) arrivato: 0 chiavi vere in tutta la storia; esposti l'indirizzo di un programma di lavoro (prove della guardia) e il nome di una collega (3 file del kit), ~150 messaggi di lavoro, 44 schermate; 2.336 copie intere ma 4 visite (copie: ipotesi, le chat). Fatte le ✅ 1-3 (filtro dati personali in `scorta.py` con prova 3d-bis 130 verdi, indirizzo inventato, nome coperto; guardia 266/266; nota kit 38; sintesi in `archivio/C9/rapporti/18-privacy-sintesi.md`, rapporto intero solo nello scratchpad). Rinviate ai giudici: ✅4 controllo prima del push (le spinte di `scorta.py` non passano da Bash), ⚖️5 «vetrina» pubblica + questo repo privato prima di B12 (serve Mario: io posso creare solo repo privati).
 - 14/12 18:5x Ondata 2: lanciato 19-lucidita (Opus). Mario 18:52: «se vuoi per ogni sezione esempio compattazione Ynoy Motori Kit RVC Claude md preferenze Regole ecc ecc ecc per le idee geniali e miglioramenti possiamo usare fable in modo intelligente dimmi tu».
 - SCELTA (io, Fable con giudizio): Fable solo dove il ragionamento crea valore: un INVENTORE Fable per sezione (1 Compattazione Ynoy · 2 Motori e Sforzo · 3 Kit RVC: hook, skill, distribuzione ai 7 progetti · 4 Regole, CLAUDE.md e Preferenze: il testo letto a ogni passo · 5 Esperienza di Mario: telefono, domande, tempo), ognuno nutrito dalle misure (17, 18, 19 e i 38 rapporti) e obbligato a provare ogni idea sul passato (gemello) con un prototipo. Misure e ricerche restano su Opus/Sonnet (contare non migliora con Fable). Giudici: pannello di 3 Opus con angoli diversi (ha funzionato nel giro 2). Ordine: 3 e 4 appena finisce 17; 1 appena finisce 19; poi 2 e 5; massimo 2 aiutanti insieme. Costo Fable: stima 10-25 $ a inventore; giro 3 in tutto 100-200 $ (stima grossa).
+- 14/12 19:1x Rapporti 17 e 19 arrivati (interi nello scratchpad `c9/rapporti3/`). 19: su 14 riassunti veri 0 decisioni, promesse o sveglie perse, 0 domande rifatte, 0 correzioni di Mario; costo = +3,3 passi di «rito» a riassunto; fine turno bloccati dopo un riassunto 8 su 14 (57%) contro 10 su 45 (22%), causa provata in 2 casi: il ponte dice «Rinominala adesso»; segni di calo PRIMA del riassunto, fra 273k e 298k (ipotesi, 1 serie). 17: il server `claude-code-remote` è il 54% del testo degli strumenti di ogni aiutante (usato 2 volte su 46); il divieto toglie davvero `Artifact` dal prompt ma spegne anche le schede (la mod lo differisce già: la chat principale lo prende alla prossima chat nuova); `updatedToolOutput` funziona; stato degli hook perso con 6 hook insieme (44 voci su 60: serve `flock`); prove del kit 4 alla volta 293→84 s; 19-5 smontata; errore nel gemello (`tools/gemello-token.py:276`, S7/S8 +40%).
+
+## Piano «Lavori corti, memoria fuori dalla chat» (Fable, Principale r17, 14/12 19:1x) · Stato: §1 scheletro ✅ · §2 misure U1-U3 in corso · §3 pensatori da lanciare · §4 passi da completare · Primo passo aperto: A1
+Sigillo: (lo scrive `piano.py pronto`)
+Lettura a freddo: —
+### Parole di Mario (intere)
+- 14/12 18:58 (ha messo lui Fable): «Usa tutta la tua lotenza per soluzioni gemiali innovative e che migliorano di molto il mio modo di lavorare quando lavoro non  deve sprecare token con genialità come se fosse un masterclass di claude sviluppatore innovativo e geniale / Senza conflitti sistemi evoluti e intelligenti per aiutarmi a lavorare meglio e non sprecare token molto accurato non usare la fretta ragiona bene  e profondamente» · 19:03 «Vai avanti da solo». Le altre del giro 3: sezione «Giro 3» qui sopra.
+### Già deciso (una riga di perché ciascuna): chi esegue non le riapre
+- TESI (misurata 14/12 19:03, `scratchpad/c9/fable/m1.py`): il costo è passi × contesto. Chat principale: 1.247 chiamate in 43 ore a 204.600 token medi = 251 milioni di token riletti. Aiutanti (40 misurati): parte fissa 30-37k, ma corrono 50-160 passi con contesti fino a 200-300k: la parte fissa è solo il 19-34% del letto, il resto è la loro storia riletta a ogni passo. Il costo di un lavoro cresce col QUADRATO dei suoi passi: costo per passo utile ≈ [n·F + g·n²/2]/(n−h) (F parte fissa, g crescita per passo ≈ 2,1k negli aiutanti e ≈ 1,6k in chat, h passi per orientarsi). Con F = 30k, h = 5: 68k a passo utile con 20 passi, 142k con 100, 204k con 160. Con F = 10k e 15 passi: 39k.
+- Quindi 5 principi: P1 «passi pochi» (ogni rito senza giudizio lo fa il codice, non un passo del modello) · P2 «contesto corto» (parte fissa a dieta, riassunto più presto e quando Mario non aspetta, aiutanti corti e magri, uscite lunghe nei file) · P3 «memoria fuori dalla chat» (lo stato vive in file tenuti dal codice, il ponte lo rimette: 19 prova che il riassunto qui non perde decisioni) · P4 «una sola fonte» (ogni regola o procedura in un posto solo, nel codice dove si può: le difese a parole non tengono, rapporto 13) · P5 «si vede» (Mario vede il risparmio misurato dal gemello, non stimato).
+- Si usa Fable così: io penso e scrivo il piano; i pensatori Fable leggono le parti lunghe con un contesto pulito (un tema a testa); misure e ricerche a Sonnet (`cercatore`); esecuzione a Opus coi casi di prova scritti da me.
+- Niente architettura a più chat: Mario vuole una chat sola che continua (B311, 10/12 «solo concierge e r»). Si rende economica quella.
+- Tutto ciò che cambia file del kit ha la sua nota in `docs/per-il-kit/LEGGIMI.md` (vale per 7 progetti; il kit è ancora 76, letto 14/12 19:0x dalla fonte).
+### Non toccare (file e lavori delle altre chat)
+- `sforzo/` (mod in prova) fino alla pubblicazione C1; `sessioni/` (pannello 0.11.1 non approvato); `main` (solo `pulisci-scorte.yml`). Nessun'altra chat attiva su C9 (`docs/CHI-FA-COSA.md`).
+### Pensieri difficili (- [x] tema · dove sta, oppure «non serve: perché»)
+- [x] Cosa vuole davvero Mario · non «un'altra lista di ritocchi»: un impianto che gli fa spendere meno e lavorare meglio senza che debba pensarci; non ha chiesto ma gli serve: vedere il risparmio (P5) e meno messaggi doppi.
+- [x] Lucidità · il riassunto non la toglie (19), il contesto lungo sì (ipotesi 19, da confermare con U1): abbassare la soglia migliora anche la qualità.
+- [ ] Riti: quali passi sono solo rito e quanto costano (U1) → quali diventano codice (pensatori T1a, T1b).
+- [ ] Hook: un solo «direttore» per evento al posto di 60 voci (16 a fine turno, 17 prima di ogni strumento), con una voce sola e senza gare sullo stato (T1c).
+- [ ] Aiutanti corti: tetto di passi, lavori a staffetta coi file come memoria (U3) → regola e codice.
+- [ ] Cosa permette la piattaforma (U2): titolo da hook, strumenti differiti in chat, tetto `maxTurns`, soglia e momento del riassunto, testo aggiunto ai messaggi.
+- [ ] Soglia e momento del riassunto: domanda a Mario (la «domanda 3» con le prove nuove di 19).
+- [ ] Una sola fonte per numeri e regole (prova che confronta i numeri delle regole con quelli del codice); doppioni fra Preferenze e REGOLE.
+- [ ] Bolletta per Mario: dove la vede (domanda).
+- [ ] Privacy: vetrina e controllo prima del push (domanda).
+- [ ] Ordine dei passi, chi esegue (🧠 🔧 💎), casi di prova, «se succede X → fai Y».
+### Dritte per chi esegue (trappole, parti fragili, come provare, «se succede X → fai Y»)
+- Ogni passo: prova rossa prima, verde dopo; poi le prove della parte toccata (`tools/test-*.py`), commit e push, nota per il kit.
+- Gli hook si provano come sottoprocessi con JSON su stdin: i file restano lanciabili da soli.
+- Misure: sempre dal registro vero con `python3 -I`; messaggi di Mario anche quelli `queued_command` (19: 25 non contati dagli script vecchi).
+### Passi (in ordine; uno = un commit piccolo)
+- [ ] 🧠 A1 · Aiutanti magri · `.claude/agents/analista.md`, `.claude/agents/cercatore.md` · riga `disallowedTools: mcp__claude-code-remote` nell'intestazione · prova: prima chiamata di un aiutante lanciato dopo il cambio (`m1.py`): parte fissa sotto 22k (prima 27-30k) e il rapporto torna lo stesso · fatto quando: misura nel Diario e nota per il kit · dipende da: — · rischio: se la riga non vale la parte fissa non scende → si toglie.
+- [ ] 🧠 F1 · Stato degli hook senza gare · file di stato scritti con `flock` (elenco dal rapporto 17) · prova: 6 scritture insieme, 60 voci su 60 · dipende da: —
+- [ ] 🧠 F2 · Errore del gemello · `tools/gemello-token.py:276` (rapporto 17) · prova: `tools/test-gemello-token.py` con il caso nuovo · dipende da: —
+- [ ] 🔧 F3 · Prove del kit 4 alla volta (293→84 s, rapporto 17) · dipende da: —
+- [ ] 🧠 B1 · Ponte: titolo cambiato all'ultimo passo del turno (non «adesso»), riga «STATO VERO» da git, contatore salvato dal ponte, «VINCOLI ATTIVI» (rapporto 19) · `.claude/hooks/ponte-riassunto.py` · dipende da: —
+- (gli altri passi dopo U1-U3 e i pensatori: riti a comandi `tools/kit.py`, direttore degli hook, tetto agli esiti di Bash con l'intero in un file, ora e parole di Mario scritte dal codice, misura unica `tools/registro.py`, bolletta, prova «una sola fonte», controllo prima del push)
+### Domande per Mario (scelte numerate col consiglio; 🛑 = ferma i passi scritti accanto)
+- (da fare prima di «piano pronto», una alla volta con la scheda: soglia e momento del riassunto 🛑 · bolletta · vetrina 🛑 · correttore dei messaggi nella mod dopo C1)
+### Strade scartate (perché)
+- Più chat per lavoro (officine): contro la scelta di Mario di una chat sola.
+- Regole «compilate» in testo denso per risparmiare token: ~1 $ al giorno, e Mario non potrebbe più leggerle.
+- Tenere calda la memoria con chiamate a vuoto («battito»): già misurata in perdita (rapporto 11).
+### Diario dell'esecuzione (chi esegue: una riga per passo: commit, esito della prova, scostamenti, idee fuori piano)
+- 14/12 19:1x A1 scritto da Fable nel tempo 1 (serve subito agli aiutanti del piano): la misura arriva coi primi tre cercatori.
+### ❓ Per Fable (punti che chi esegue non ha saputo decidere, con la prova)
+### Collaudo di Fable (verdetto, parola per parola)
+- PUNTO ESATTO (14/12 19:1x, contesto 228k su Fable): lanciati U1 «tassa dei riti», U2 «cosa permette la piattaforma», U3 «aiutanti: costo per passo utile» (cercatori Sonnet, rapporti in `scratchpad/c9/rapporti3/20-22`). Prossimo: letti i tre rapporti, lanciare i pensatori Fable T1a (riti verso Mario), T1b (salvataggi, rami, consegne), T1c (direttore degli hook); poi completare i Passi, le domande a Mario, lettura a freddo e sigillo. Sveglia C1 delle 19:00 non ancora arrivata nel turno.
+
