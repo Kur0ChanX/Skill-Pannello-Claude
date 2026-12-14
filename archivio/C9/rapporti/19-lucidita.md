@@ -163,7 +163,7 @@ Totale (stima): circa **0,65M token letti a riassunto**, quasi tutti dalla cache
   - blocchi con Mario nei primi 30 passi;
   - testi non in italiano oltre 270k.
 - Zero token in chat: è `m_ae.py` + `m_e2.py` + `m_lingua.py` in piccolo, ~0,4 s sul registro intero.
-- **Prova:** con i dati di oggi avrebbe segnalato i #4-#6 (7 blocchi) e l'episodio inglese delle 20:08-20:12. È il «voto a macchina» di C6 13-6, con 3 misure in più.
+- **Prova:** con i dati di oggi avrebbe segnalato i #4-#6 (7 blocchi) e l'episodio inglese del 13/12 (ore 20:08-20:12). È il «voto a macchina» di C6 13-6, con 3 misure in più.
 
 **Scartate, con la misura.**
 - **Controllo del PROSSIMO PASSO contro lo stato vero.** Il PROSSIMO PASSO vecchio non è mai stato rifatto (1 caso su 1, #11): la nota di SALVATAGGI basta già.
