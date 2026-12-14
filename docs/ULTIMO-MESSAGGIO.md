@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (14/12/2026 18:16 ora italiana)
+# Ultimo messaggio di Mario (14/12/2026 18:36 ora italiana)
 
-Hai finito tutto tutto non si può migliorare nient'altro?
+se ti serve usa aiutanti per potenziare e migliorare non per velocizzare

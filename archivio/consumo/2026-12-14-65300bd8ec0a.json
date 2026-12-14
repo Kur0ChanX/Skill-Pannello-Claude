@@ -2,9 +2,9 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-14",
-"turni": 38,
-"peso": 11685344,
-"uscita": 401751,
+"turni": 39,
+"peso": 11975741,
+"uscita": 415007,
 "contesto_max": 294397,
 "anomalie": [
 "29k token scritti in un turno",
@@ -16,21 +16,21 @@
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 22,
-"strumenti": 411,
+"strumenti": 424,
 "motori": {
-"opus": 11685344
+"opus": 11975741
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-890,
-85997703,
-860740,
+918,
+87331415,
+933314,
 0,
-401751
+415007
 ]
 },
-"costo": 32.1239,
+"costo": 33.2365,
 "blocchi": {
 "Stop 8 · Il turno finisce con una": 3,
 "Stop 10 · Promessa a Mario senza voce": 6,
