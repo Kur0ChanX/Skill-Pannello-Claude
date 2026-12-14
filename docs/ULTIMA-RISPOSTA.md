@@ -1,9 +1,5 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (14/12/2026 09:08 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+I risultati sono arrivati: è finito anche il secondo cercatore, quello delle misure. In tre giorni la chat è costata circa 526 $ (stima a prezzo di listino). La parte più grande, circa 259 $, l'hanno spesa gli aiutanti con Fable. Per questo nella ricerca di oggi non lo uso.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
-
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+Ora aspetto i due analisti. Dopo lancio la seconda tappa, su compattazione e cambio motore, con al massimo due aiutanti alla volta.
