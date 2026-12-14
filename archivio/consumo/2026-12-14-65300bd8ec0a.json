@@ -2,34 +2,35 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-14",
-"turni": 28,
-"peso": 8335075,
-"uscita": 283115,
+"turni": 35,
+"peso": 10610198,
+"uscita": 382149,
 "contesto_max": 294397,
 "anomalie": [
 "29k token scritti in un turno",
 "40k token scritti in un turno",
 "50k token scritti in un turno",
 "4 aiutanti in un turno",
-"26k token scritti in un turno"
+"26k token scritti in un turno",
+"49k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
-"aiutanti": 21,
-"strumenti": 295,
+"aiutanti": 22,
+"strumenti": 376,
 "motori": {
-"opus": 8335075
+"opus": 10610198
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-658,
-61416996,
-621711,
+822,
+76617306,
+829517,
 0,
-283115
+382149
 ]
 },
-"costo": 22.9219,
+"costo": 29.6057,
 "blocchi": {
 "Stop 8 · Il turno finisce con una": 3,
 "Stop 10 · Promessa a Mario senza voce": 4,
@@ -58,13 +59,18 @@
 "16:05 · Domanda a Mario poco chiara («❓ DOMANDE Restano 5 scelte che cambiano qualcosa per te, e t», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce"
 ]
 },
-"costo_fredde": 0.7887,
-"memoria_scaduta": 1,
-"ricreati": 98585,
+"costo_fredde": 1.2346,
+"memoria_scaduta": 2,
+"ricreati": 154327,
 "fredde": [
 [
 98,
 288,
+0
+],
+[
+104,
+1,
 0
 ]
 ]
