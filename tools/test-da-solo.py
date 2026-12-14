@@ -135,6 +135,10 @@ ACCENDONO = [  # da spento, un solo messaggio: chiede la sveglia
     ("ok continua da solo se vuoi aggiungi aiutanti che ti servono per migliorare il lavoro non per velocizzare", 468),
     ("[AVVIO] Leggi CLAUDE.md, docs/ERRORI.md e docs/PASSAGGIO-CONSEGNE.md; continua da sola dai «Prossimi passi».", 72),
     ("pausa pranzo, continua da solo", "critica"), ("non ti fermare, finisci la ricerca", "nuova"),
+    # P0 (C9, 14/12): un ordine lungo che inizia con «si può» non è una domanda; un ordine prima della virgola vale
+    ("si può migliorare ancora il tutto fai uno studio accusato e super profondo del tutto pensa fuori dagli schemi "
+     "e usa genialità profonda vai avanti da solo", "14/12 18:35"),
+    ("continua da solo, riesci a finire entro le 14?", "giudice 3"),
 ]
 NON_ACCENDONO = [  # da spento: niente sveglia
     ("pensi che sia ottimizzata al massimo la skill che sceglie da sola e che sia la migloore nel suo genere?", 123),
@@ -149,11 +153,15 @@ NON_ACCENDONO = [  # da spento: niente sveglia
     ("fammi la domanda sulla regola delle consegne", 352), ("cambia metodo", 250),
     ("il pannello si aggiorna da solo?", "critica"), ("perché il test non continua?", "critica"),
     ("se vai avanti così finisci i token", "nuova"), ("devo sempre dirti vai avanti?", "nuova"),
+    ("devo sempre dirti vai avanti, o fai da solo?", "P0: parole riportate"), ("come mai vai avanti da solo", "P0"),
+    ("il lavoro mi serve entro le 14", "P0: l'ora da sola non accende"), ("è molto 1$ al giorno?", "14/12 16:55"),
 ]
 SPENGONO = [  # da acceso: niente sveglia (ferma o domanda)
     ("ferma", "REGOLE:11"), ("ok ferma", "REGOLE:11"), ("fermati", "SPEGNI"), ("pausa", "brief"),
     ("aspetta un attimo che guardo", "critica"), ("basta così", "brief"), ("non continuare", "nuova"),
     ("battito funziona?", 438), ("hai finito tutto?", 349), ("ok cosa ci manca?", 167),
+    ("è molto 1$ al giorno?", "14/12 16:55"), ("cosa ci manca", "P0: corta senza ?"),
+    ("si può migliorare ancora", "P0: corta senza ?"),
 ]
 RESTANO = [  # da acceso: chiede ancora la sveglia (risposte, grazie, aggiunte e, con B14 = 2, richieste nuove)
     ("1", 313), ("grazie", 9), ("metti più aiutanti", 271), ("2", "B14"),
@@ -163,6 +171,7 @@ RESTANO = [  # da acceso: chiede ancora la sveglia (risposte, grazie, aggiunte e
     ("Vai una ricerca lunga accurata per migliorare tutto e ripeto tutto il kit che abbiamo creato dall'inizio se ci "
      "sono conflitti su regole ecc poi anche per la compattazione", 459),
     ("Fanne un altro super accurato che dura ore voglio delle soluzioni geniali", "14/12 14:16"),
+    ("si può migliorare ancora il tutto fai uno studio accurato", "giudice 3: lunga senza ?, è un lavoro"),
 ]
 
 C = "\n───\n"
@@ -206,6 +215,12 @@ conta("4 turno", "domanda a Mario in fondo, senza blocco: niente sveglia",
       caso([M(ON)], fine="Ho finito la prima parte.\nVuoi che la pubblichi adesso in tutte le chat?") is False)
 conta("4 turno", "👉 DA FARE TU: niente sveglia", caso([M(ON)], fine="👉 DA FARE TU\nApri l'app e premi Aggiorna.") is False)
 conta("4 turno", "LAVORO FINITO: niente sveglia", caso([M(ON)], fine="Tutto chiuso.\nLAVORO FINITO") is False)
+conta("4 turno", "LAVORO FINITO e sotto ⚠️ Aspettano te: niente sveglia (P0)",
+      caso([M(ON)], fine="Tutto chiuso.\nLAVORO FINITO" + C + ASPETTANO) is False)
+conta("5 tetto", "«…, riesci a finire entro le 14?» detto alle 11: alle 13:50 chiede (P0)",
+      caso([M("continua da solo, riesci a finire entro le 14?")], quando_stop=170) is True)
+conta("5 tetto", "«…entro le 14?» detto alle 11: alle 14:10 è scaduto (P0)",
+      caso([M("continua da solo, riesci a finire entro le 14?")], quando_stop=190) is False)
 conta("4 turno", "domanda prima di un blocco di un altro hook: niente sveglia",
       caso([M(ON)], righe_turno=[riga("claude", "❓ DOMANDE\n1. sì\n2. no")], fine="Titolo allineato, salvato.") is False)
 conta("4 turno", "sveglia messa (send_later): non chiede",

@@ -9,7 +9,9 @@ Due modi, memoria PER SESSIONE in <git>/.git/da-solo/<session_id>.json:
   prompt (UserPromptSubmit): legge il messaggio di Mario:
       ORDINE  «continua da solo», «vai avanti», «fai un altro po'», «ti fermi alle 14» → acceso
       FERMA   «ferma», «fermati», «pausa», «aspetta», «basta», «stop», «non continuare» → spento
-      DOMANDA una frase con «?» o che inizia con cosa/dove/quale/…                     → spento
+      DOMANDA una frase con «?», o corta (fino a 7 parole) che inizia con cosa/dove/…  → spento
+              Un ordine vince sulla domanda: «si può … fai uno studio … vai avanti da solo» e
+              «continua da solo, riesci a finire entro le 14?» = acceso (qui fino alle 14).
       il resto (richiesta nuova, risposta a una scelta, «ok», aggiunte)               → resta com'è (B14 = 2)
       Conta l'ULTIMO comando del messaggio: «pausa pranzo, continua da solo» = acceso.
       Acceso: ricorda la sveglia con una riga di contesto.
@@ -43,9 +45,11 @@ ORDINI = [
     re.compile(r"\bnon\s+(?:ti\s+fermare|fermarti)\b", I),
     re.compile(r"\b(?:avanti|vai)\s+tu\b", I),
 ]
-NON_ORDINE = re.compile(r"\b(?:se|non|quando|perché)\s+(?:\w+\s+){0,2}$", I)  # «se vai avanti…», «non vai avanti»
+# «se vai avanti…», «non vai avanti», e le parole riportate: «devo sempre dirti vai avanti, …?»
+NON_ORDINE = re.compile(r"\b(?:se|non|quando|perché|dire|dirti|dico|detto|scrivo|scrivere|scriverti)\s+(?:\w+\s+){0,2}$", I)
 ORA_FINE = re.compile(r"\b(?:fino\s+(?:alle|al\b[^.?!\n]{0,25}?\bdelle)|ti\s+fermi\s+alle|fermati\s+alle|smetti\s+alle)"
                       r"\s*(\d{1,2})(?:[:.](\d{2}))?", I)
+ORA_ENTRO = re.compile(r"\bentro\s+le\s*(\d{1,2})(?:[:.](\d{2}))?", I)  # ora di fine solo se c'è già un ordine
 FERMI = [
     re.compile(r"^\s*" + APRI + r"(?:ferma(?:ti)?|fermo|stop|basta(?!\s+che)|pausa|aspetta(?:mi)?|alt|stai\s+fermo)\b", I),
     re.compile(r"(?<!non )\bfermati\b(?!\s+alle)", I),
@@ -54,6 +58,9 @@ FERMI = [
 # senza «?»: solo parole che chiedono sempre («perché», «come», «quando» possono anche spiegare)
 CHIEDE = re.compile(r"^\s*(?:ma\s+)?(?:cosa|che\s+cosa|come\s+mai|dove|quale|quali|quanto|quanti|pensi\s+che|si\s+può|"
                     r"è\s+vero)\b", I)
+# Senza «?» è una domanda solo una frase corta («cosa ci manca»). Misura del 14/12 su 98 messaggi veri di Mario: le 17
+# domande vere hanno tutte il «?»; l'unica frase presa per domanda senza «?» era un ordine di 26 parole (18:35).
+CORTA = 7
 RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:B\d+\s*[:.]?\s*)?\d+\b|^\s*📮", I)
 SALUTO = re.compile(r"^\W*(?:ok|okay|grazie|ok grazie|fatto|fatto salvato|sì|si|no|va bene|perfetto|bene)\W*$", I)
 SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod )")
@@ -80,7 +87,7 @@ def frasi(testo):
     for m in re.finditer(r"[^.!?;\n]+[.!?;]*", testo):
         f = m.group(0)
         if f.strip(" .!;,"):
-            out.append((f, "?" in f or bool(CHIEDE.search(f))))
+            out.append((f, "?" in f or (bool(CHIEDE.search(f)) and len(f.split()) <= CORTA)))
     return out
 
 
@@ -93,9 +100,11 @@ def classifica(testo):
     domanda = False
     for f, chiede in frasi(t):
         domanda |= chiede
-        if not chiede:
+        if not chiede or "?" in f:
             for pezzo_m in re.finditer(r"[^,]+", f):  # anche dopo una virgola il comando è «a inizio frase»
                 pezzo, p0 = pezzo_m.group(0), base + pezzo_m.start()
+                if "?" in pezzo:
+                    continue  # la domanda è il pezzo col «?»: un ordine prima della virgola resta un ordine
                 for r in ORDINI:
                     for m in r.finditer(pezzo):
                         if not NON_ORDINE.search(pezzo[:m.start()]) and p0 + m.start() >= pos:
@@ -110,7 +119,7 @@ def classifica(testo):
                                 ultimo, pos = "FERMA", p0 + m.start()
         base += len(f)
     if ultimo == "ORDINE":
-        m = ORA_FINE.search(t)
+        m = ORA_FINE.search(t) or ORA_ENTRO.search(t)
         return ("ORDINE", (int(m[1]), int(m[2] or 0)) if m and int(m[1]) < 24 and int(m[2] or 0) < 60 else None)
     if ultimo == "FERMA":
         return ("FERMA", None)
@@ -305,8 +314,11 @@ def aspetta_mario(testi):
         if ASPETTA.search(t) or DECISIVA.search(t):
             return True
     if testi:  # «LAVORO FINITO» nell'ultima riga, o una domanda a Mario nelle ultime 3 righe dell'ultimo messaggio
-        crude = [r.strip() for r in testi[-1].splitlines() if r.strip()]
-        if crude and "LAVORO FINITO" in crude[-1]:
+        # ultima riga vera: senza il blocco «⚠️ Aspettano te» e senza le righe «───» (prima si guardava la riga
+        # grezza, che è quasi sempre del blocco: «LAVORO FINITO» non era mai riconosciuto)
+        crude = [r.strip() for r in senza_aspettano(testi[-1]).splitlines() if r.strip() and not r.strip().startswith("───")]
+        grezze = [r.strip() for r in testi[-1].splitlines() if r.strip()]
+        if (crude and "LAVORO FINITO" in crude[-1]) or (grezze and "LAVORO FINITO" in grezze[-1]):
             return True
         righe = [r.strip() for r in senza_aspettano(testi[-1]).splitlines() if r.strip() and not r.startswith("```")]
         if any(r.rstrip("*_ )»").endswith("?") for r in righe[-3:]):
