@@ -1,0 +1,15 @@
+# C9 · Ricerca lunga su tutto il kit, compattazione e cambio motore (Mario 14/12)
+
+## Parole di Mario (intere)
+- 14/12 ~10:3x: «Vai una ricerca lunga accurata per migliorare tutto e ripeto tutto il kit che abbiamo creato dall'inizio se ci sono conflitti su regole ecc poi anche per la compattazione e una ricerca super accurato per il cambio motore per non sprecare token e riparmiarli e pensiero non compromesso mettici tutto il tempo che vuoi falla molto esamina tutto maniacalmente e studiaci come se fossi un programmatore di fama mondiale per creare delle soluzioni geniali»
+
+## Scelte (io, 14/12)
+- Base: i 22 rapporti del 13/12 (`archivio/C6/rapporti/`) e la tabella di C6 §F2: non si rifanno, si va dove non sono arrivati (il 22 «kit da zero» ha avuto 12 minuti) e su ciò che è cambiato dopo.
+- Settimana al 4% (si azzera il 20/12): il costo non frena; resta la regola del risparmio.
+- Motori: analista (Opus) per i giudizi, cercatore (Sonnet) per misure e ricerca sul web. Niente Fable: costa circa il doppio e il kit lo lega a un piano salvato (skill `fable-opus`); su questa ricerca guadagna poco.
+- Tappe: 1) quattro aiutanti insieme: conflitti fra regole, hook a fondo e kit da zero, il mondo (novità dal 13/12), misure dal registro; 2) con misure e novità: compattazione e cambio motore; 3) un analista prova a smontare le proposte; 4) io: tabella per Mario, correzioni ovvie fatte, proposte grandi chieste.
+- Rapporti nello scratchpad (`c9/rapporti/`), poi copiati in `archivio/C9/rapporti/` con un commit.
+
+## Diario
+- 14/12 10:3x Tappa 1 lanciata (4 aiutanti).
+- PUNTO ESATTO: aspetto i 4 rapporti della tappa 1; poi lancio compattazione e cambio motore con le loro misure.
