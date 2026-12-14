@@ -1,13 +1,7 @@
-# Ultima risposta di Claude (14/12/2026 20:48 ora italiana)
+# Ultima risposta di Claude (14/12/2026 21:41 ora italiana)
+
+Ho capito: il grosso del tuo lavoro sta nell'altro account, quindi i numeri di questa sola chat non bastano.
 
 ✅ FATTO
-- **Giro su tutti i progetti preparato e salvato su GitHub.** Nel file del lavoro c'è cosa controllare, in che ordine e con quali due aiutanti.
-- Tre cose che al piano mancavano, scritte lì:
-  - il passo che porta le migliorie nel kit comune, e da lì a ogni progetto;
-  - a che livello vive ogni miglioria: preferenze del tuo account, mod dell'ambiente, kit del progetto;
-  - ogni progetto che si misura da solo, così lo studio continua coi mesi a venire.
-
-───
-
-💡 PARERE
-- Prima ti ho scritto «intanto vado avanti». Correggo: mi fermo qui. Il programma che governa il «da solo» si chiude …
+- **I due account lavorano sugli stessi progetti.** In questo account ho trovato chat di RVC, Pronti in Tavola e Parigi in tasca. I mesi di lavoro stanno nei **repo** (il magazzino del progetto su GitHub, uguale per i due account), quindi si leggono da qui.
+- **Misura chiesta a 3 progetti**: RVC, Pronti in Tavola, Parigi in tasca. Un programma di sola lettura conta salvataggi, giri di prove, tuoi messaggi, errori e blocchi di fine turno, mese per mese. Restituisce solo …
