@@ -181,7 +181,7 @@ Lettura a freddo: —
 - PUNTO ESATTO (19:58): bozza dei Passi scritta e salvata. PROSSIMO PASSO: leggere in 26 le righe 227-270 (domande) e i disegni 1 e 2 (righe 36-90); in 24 i casi di prova dei disegni 2, 1 e 4 (righe 73-92, 117-129, 164-174); in 25 i casi T1-T10 (righe 112-123); riportare casi e «fatto quando» nei Passi; fare P0; scheda e domanda D1; lettura a freddo; sigillo.
 
 
-## Piano «I riti li fa il codice» (Fable, Principale r19, 14/12 20:25) · Stato: §1 ✅ §2 ✅ §3 in corso · Primo passo aperto: P0
+## Piano «I riti li fa il codice» (Fable, Principale r19, 14/12 20:11) · Stato: §1 ✅ §2 ✅ §3 in corso · Primo passo aperto: P0
 Sigillo: (lo scrive `piano.py pronto`)
 Lettura a freddo: —
 Sezioni dello Stato: §1 = «Già deciso» e pensieri · §2 = passi dei rapporti 24 e 26 coi casi · §3 = passi del rapporto 25 (P2, P11, P12, P14-P16: ora in una riga, da completare), schede delle domande, lettura a freddo. I numeri P0-P13 della bozza qui sopra NON valgono più: valgono questi.
