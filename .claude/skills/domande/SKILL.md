@@ -48,6 +48,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
 - **Riga in «Aspetta Mario»**: `- gg/mm · 🔎 · <segno> <Nome> <numero> · …` (stesso posto del 🛑; con 🔴: `gg/mm · 🔴 · 🔎 · …`). Un controllo non è mai 🛑 (non decide niente). Scheda della pagina come le altre (`tipo: "controllo"`, con la foto della prova fatta da me).
 - **Cosa cambia**: il « ❓N» del titolo e la lista di «⚠️ Aspettano te» contano solo le domande; in fondo al blocco una riga sola «🔎 Da provare: N» (la scrive `avvio-check.py --aspettano`). Nella pagina «Da fare per Mario» hanno il tipo «controllo». Una regola sola per riconoscerli: «🔎» fra i segni dopo la data (`CONTROLLO` in `titolo-giallo.py` e `avvio-check.py`, `SEGNI_INIZIO` in `bacheca.mjs`).
 - **Risposta**: «va» → riga via, scheda chiusa, promessa 👁 chiusa se era la sua prova; «non va» → è un difetto: lo correggo e il controllo torna con la data nuova.
+- **Chiusi da me** (Mario 14/12, B17 = 1): un 🔎 SENZA «👁 Lo vedi» che il registro della chat prova con un numero (es. «0 risposte sbagliate su 47») lo chiudo io: riga via, scheda `chiusa` con `risposta: {"da": "claude", "testo": "<prova>"}`, e a Mario UNA riga nel `✅ FATTO` («Chiuso da me: <a parole> · <prova>»). Le promesse «👁» e i 🔎 che chiedono di guardare l'app vera restano di Mario.
 
 ## Quando mi fermo
 - Comando fallito con una soluzione che non è normale e sicura: prima capisco il perché leggendo soltanto (uscita, file, `git log`); se basta `git fetch` e merge, lo faccio e avviso Mario in una riga; sennò mi fermo e scrivo a Mario le opzioni.
