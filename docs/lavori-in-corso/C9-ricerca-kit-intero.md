@@ -247,6 +247,7 @@ Lettura a freddo: —
   - **Pronti in Tavola (Principale r1): NON fatta.** Due motivi: il suo perimetro vieta di leggere altri repo (anche il file pubblico), e la pagina «Da fare» da lì risponde «no such artifact». La rifà se Mario lo conferma nella sua chat o se il programma arriva dentro il suo repo.
   - DATO per il piano: la prova del sì messa in una scheda non basta fra chat (strumento che manca, pagina che non si apre): due chat su tre hanno rimandato a Mario. La regola «le chat si parlano da sole» fuori dal progetto di fatto non funziona per le richieste di fare.
   - A MARIO: passo a mano B19 (scheda `mod-claude--B19`, riga in «Aspetta Mario»): scrivere «sì» nelle due chat. Il resto del lavoro va avanti.
+- 14/12 21:46 · «Da solo» CHIUSO dall'hook per la mia richiesta B19 (regola B14 = 2: una mia richiesta lo spegne). Mi fermo: niente sveglia. RIPARTO quando Mario scrive o quando arrivano le misure di RVC e di Pronti in Tavola. Da fare alla ripresa, in ordine: leggere interi i rapporti 28, 27, 29 → riscrivere il piano (appunto n. 7, «COSA ENTRA NEL PIANO») → domande una alla volta. Caso in più per D4: la richiesta era un passo a mano che non ferma il resto, eppure ha spento tutto.
 
 ## Piano «I riti li fa il codice» (Fable, Principale r19, 14/12 20:11; testo di P6: r20, 20:35) · Stato: §1 ✅ §2 ✅ §3 in corso · Primo passo aperto: P1
 Sigillo: (lo scrive `piano.py pronto`)
