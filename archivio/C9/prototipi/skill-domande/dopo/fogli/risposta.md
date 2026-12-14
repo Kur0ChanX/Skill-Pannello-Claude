@@ -1,0 +1,4 @@
+quando: risposta
+# Mario ha risposto · chiudere la scheda (foglio della skill `domande`: lo stampa `kit.py`)
+- **Risposta**: in chat arriva «📮 Risposta di Mario dalla pagina «Da fare» (scheda domande/<id>)» (vale come suo messaggio; «✓ Accetta tutti i consigli» e il silenzio-assenso portano più schede in un messaggio: le chiudo tutte), oppure Mario scrive «B249: 1». Faccio il lavoro, tolgo la riga da «0. Aspetta Mario», poi `get` e `update` della scheda con `if_version`: `stato: "chiusa"`, `aggiornata`; se ha risposto in chat anche `risposta: { "scelta": 1, "testo": "<sue parole>", "da": "chat" }`. Non serve più: `stato: "superata"` + `superata_perche`. Una scheda non si cancella mai.
+- Riga tolta che in fondo ha «scheda della pagina:» o una scheda vecchia della 📌 Bacheca: `python3 -I tools/kit.py foglio bacheca-vecchia`. Domanda superata, non risposta: `python3 -I tools/kit.py foglio scadute`.
