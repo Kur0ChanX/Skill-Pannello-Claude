@@ -1,7 +1,9 @@
-# Ultima risposta di Claude (14/12/2026 18:54 ora italiana)
+# Ultima risposta di Claude (14/12/2026 19:31 ora italiana)
 
-Ho capito: mi proponi di usare Fable per le idee, una sezione alla volta, e lasci a me decidere come.
+Ho capito: vuoi migliorare tutto il modo di lavorare con Claude Code nel cloud, dal telefono, e non solo i token.
 
 ✅ FATTO
-- **Privacy, controllo finito.** Nella storia del repo non c'è mai stata nessuna chiave o password vera. Però si potevano leggere 2 dati delicati: l'indirizzo del programma della reception e il nome di una collega. Li ho tolti dai file di oggi, con una nota per il kit perché il prossimo aggiornamento non li rimetta.
-- **Scorta più sicura.** La scorta (la copia automatica del lavoro su GitHub) ora toglie da sola email, telefoni, IBAN e codici fiscali dai tuoi messaggi, prima di …
+- Sono tornate le 4 misure e ho fatto i conti sopra. Tutto è salvato su GitHub: rapporti 20-23 e conti nel file del lavoro.
+- **Dove aspetti.** Di solito rispondo in 2 minuti. Ma 17 turni lunghi su 80 fanno tre quarti di tutta la tua attesa. Il peggiore: 60 minuti senza una riga né una notifica.
+- **Cosa ripeti.** «Vai avanti da solo» 18 volte, «risparmia token senza perdere lucidità» in 27 messaggi, 18 foto dei limiti mandate a mano.
+- **Dove vanno i token.** Tre …
