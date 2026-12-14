@@ -638,5 +638,39 @@ with tempfile.TemporaryDirectory() as tmp:
               "01-3 intero: secondo RIAVVIO → rimando al posto della frase fissa, ATTENZIONE intera: " + u2[:90])
     open(reg, "a").write('{"type":"user","isCompactSummary":true}\n')
     controlla(resume().startswith(FRASE), "01-3 intero: dopo un riassunto la frase fissa torna")
+# C6 20-2: copia del pannello Sessioni più vecchia della pubblicata da oltre un'ora → avviso (mai al primo sguardo)
+_p = importlib.util.spec_from_file_location("avvio_202", HOOK)
+pv = importlib.util.module_from_spec(_p)
+_p.loader.exec_module(pv)
+with tempfile.TemporaryDirectory() as casa:
+    man = os.path.join(casa, ".claude", "skills", "sessioni", ".claude-plugin", "plugin.json")
+    segno = os.path.join(casa, ".claude", ".pannello-vecchio-dal")
+    os.makedirs(os.path.dirname(man))
+    pubblicata = {"v": '{"nome": "sessioni", "versione": "0.12.0", "commit": "x", "file": []}'}
+    pv.git = lambda *a: pubblicata["v"] if a[:2] == ("show", "origin/main:sessioni/pubblicata.json") else ""
+    def copia(v):
+        open(man, "w").write(json.dumps({"name": "sessioni", "version": v}))
+    vecchio_remoto = os.environ.get("CLAUDE_CODE_REMOTE")
+    os.environ["CLAUDE_CODE_REMOTE"] = "true"
+    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: copia che manca → silenzio, nessun segno")
+    copia("0.11.0")
+    controlla(pv.pannello_vecchio(casa) == "" and os.path.exists(segno), "20-2: primo sguardo alla copia vecchia → silenzio e segno")
+    controlla(pv.pannello_vecchio(casa, time.time() + 600) == "", "20-2: dopo 10 minuti → ancora silenzio")
+    r = pv.pannello_vecchio(casa, time.time() + 7200)
+    controlla("0.11.0" in r and "0.12.0" in r and r.startswith("ATTENZIONE pannello"), "20-2: dopo 2 ore ancora vecchia → avviso: " + r[:70])
+    copia("0.12")
+    controlla(pv.pannello_vecchio(casa, time.time() + 7200) == "" and not os.path.exists(segno), "20-2: copia allineata (0.12 = 0.12.0) → silenzio, segno tolto")
+    copia("0.13.0")
+    controlla(pv.pannello_vecchio(casa) == "", "20-2: copia più nuova della pubblicata → silenzio")
+    copia("0.11.0")
+    pubblicata["v"] = ""
+    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: altro progetto (niente pubblicata su main) → silenzio")
+    pubblicata["v"] = '{"nome": "sessioni", "versione": "0.12.0"}'
+    os.environ["CLAUDE_CODE_REMOTE"] = "false"
+    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: fuori dal cloud → silenzio")
+    if vecchio_remoto is None:
+        os.environ.pop("CLAUDE_CODE_REMOTE", None)
+    else:
+        os.environ["CLAUDE_CODE_REMOTE"] = vecchio_remoto
 print(f"ERRORI: {errori}")
 sys.exit(1 if errori else 0)

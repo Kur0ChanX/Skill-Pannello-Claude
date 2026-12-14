@@ -122,3 +122,9 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 ## 26. Aiutanti col motore scelto: cercatore (Sonnet) e analista (Opus) (14/12, C8, E19)
 - Misura 12-14/12: gli aiutanti hanno speso ~1/3 del totale; 22 su 22 erano `general-purpose` e prendevano il motore della chat (15 con Fable, 2 volte Opus). La regola «aiutante dedicato, motore leggero» c'era, gli aiutanti dedicati no.
 - Nel kit: `.claude/agents/cercatore.md` (`model: sonnet`, `omitClaudeMd: true`: niente regole del progetto da rileggere) e `analista.md` (`model: opus`); hook `aiutanti.py` (PreToolUse `Agent`: generico senza `model` → negato col perché; prova `tools/test-aiutanti.py`, 11 controlli); riga «Aiutanti» della skill chat-parallela. Il pensiero della chat principale non cambia.
+
+## 27. Avvio: avviso se la copia del pannello Sessioni resta vecchia (14/12, C6 20-2)
+- Il 13/12 la copia in `~/.claude/skills/sessioni` è rimasta un giorno alla 0.5.0 con la 0.11.0 pubblicata: l'hook `riquadro-sessioni.py` è muto per scelta e nessuno se n'è accorto.
+- In `avvio-check.py` la funzione `pannello_vecchio()` (chiamata dopo `mod_in_prova`): solo nel cloud e dove `origin/main` ha `sessioni/pubblicata.json`; al primo sguardo alla copia vecchia scrive il segno `~/.claude/.pannello-vecchio-dal`, avvisa solo se dopo più di un'ora è ancora vecchia; copia allineata = segno tolto. Negli altri progetti tace.
+- Prova: 8 controlli in fondo a `tools/test-avvio-check.py`. Patch: `2026-12-14-pannello-vecchio.patch`.
+

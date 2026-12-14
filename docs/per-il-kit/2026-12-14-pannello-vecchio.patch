@@ -1,0 +1,111 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index 01bf187..1678887 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -336,6 +336,54 @@ def mod_in_prova(dati):
+             "turno carica la skill `plugin-authoring` (strumento Skill, nient'altro): a fine turno si accendono. Non ricopiarle.")
+ 
+ 
++def pannello_vecchio(casa=None, ora=None):
++    """C6 20-2 (13/12: la copia del pannello Sessioni ferma un giorno intero alla 0.5.0 con la 0.11.0 pubblicata, senza una
++    riga): l'hook `riquadro-sessioni.py` è muto per scelta (zero token), quindi il controllo indipendente sta qui. Solo nel
++    cloud e dove `origin/main` ha `sessioni/pubblicata.json` (il repo del pannello). La prima volta che la copia in
++    `~/.claude/skills/sessioni` è più vecchia della pubblicata scrivo l'ora in un segno; avviso solo se a un avvio dopo più
++    di un'ora è ancora vecchia (l'hook la aggiorna in pochi secondi: un avvio che corre insieme a lui non dà falsi allarmi).
++    Copia che manca o che non è il pannello: la mette l'hook, non è questo caso."""
++    if os.environ.get("CLAUDE_CODE_REMOTE") != "true":
++        return ""
++    conf = os.path.join(casa or os.path.expanduser("~"), ".claude")
++    segno = os.path.join(conf, ".pannello-vecchio-dal")
++
++    def num(v):
++        return tuple(int(x) for x in v.split(".")) if isinstance(v, str) and re.fullmatch(r"\d{1,6}(\.\d{1,6}){1,3}", v) else None
++
++    try:
++        pub = json.loads(git("show", "origin/main:sessioni/pubblicata.json") or "null")
++        with open(os.path.join(conf, "skills", "sessioni", ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
++            man = json.load(f)
++        remota = pub.get("versione") if pub.get("nome") == "sessioni" else None
++        locale = man.get("version") if man.get("name") == "sessioni" else None
++    except (OSError, ValueError, AttributeError):
++        return ""
++    r, l = num(remota), num(locale)
++    if not r or not l:
++        return ""
++    n = max(len(r), len(l))
++    if r + (0,) * (n - len(r)) <= l + (0,) * (n - len(l)):
++        try:
++            os.remove(segno)
++        except OSError:
++            pass
++        return ""
++    ora = ora or time.time()
++    try:
++        dal = os.path.getmtime(segno)
++    except OSError:
++        try:
++            open(segno, "w").close()
++        except OSError:
++            pass
++        return ""
++    if ora - dal < 3600:
++        return ""
++    return (f"ATTENZIONE pannello Sessioni (C6 20-2): la copia in ~/.claude/skills/sessioni è alla {locale}, su main è "
++            f"pubblicata la {remota} e da oltre un'ora non arriva. Guarda `.claude/hooks/riquadro-sessioni.py` (fonte, rete, "
++            "segni ~/.claude/.riquadro-sessioni-*) e dillo a Mario in una riga.")
++
+ FILE_MSG = {"principale": "docs/ULTIMO-MESSAGGIO.md", "parallela": "docs/ULTIMO-MESSAGGIO-PARALLELA.md"}
+ 
+ 
+@@ -1101,6 +1149,7 @@ if __name__ == "__main__":
+         avvisi.append(fase("ramo", ripara))
+         avvisi.append(pannelli_arrivati(prima, dati))
+         avvisi.append(mod_in_prova(dati))  # E5 Mod Claude
++        avvisi.append(pannello_vecchio())  # C6 20-2
+         avvisi.append(attributi_mancanti())  # C511 p.25
+         avvisi.append(fase("scorte", controlla_scorta, mia))
+         avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index cc0f041..201cc17 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -638,5 +638,39 @@ with tempfile.TemporaryDirectory() as tmp:
+               "01-3 intero: secondo RIAVVIO → rimando al posto della frase fissa, ATTENZIONE intera: " + u2[:90])
+     open(reg, "a").write('{"type":"user","isCompactSummary":true}\n')
+     controlla(resume().startswith(FRASE), "01-3 intero: dopo un riassunto la frase fissa torna")
++# C6 20-2: copia del pannello Sessioni più vecchia della pubblicata da oltre un'ora → avviso (mai al primo sguardo)
++_p = importlib.util.spec_from_file_location("avvio_202", HOOK)
++pv = importlib.util.module_from_spec(_p)
++_p.loader.exec_module(pv)
++with tempfile.TemporaryDirectory() as casa:
++    man = os.path.join(casa, ".claude", "skills", "sessioni", ".claude-plugin", "plugin.json")
++    segno = os.path.join(casa, ".claude", ".pannello-vecchio-dal")
++    os.makedirs(os.path.dirname(man))
++    pubblicata = {"v": '{"nome": "sessioni", "versione": "0.12.0", "commit": "x", "file": []}'}
++    pv.git = lambda *a: pubblicata["v"] if a[:2] == ("show", "origin/main:sessioni/pubblicata.json") else ""
++    def copia(v):
++        open(man, "w").write(json.dumps({"name": "sessioni", "version": v}))
++    vecchio_remoto = os.environ.get("CLAUDE_CODE_REMOTE")
++    os.environ["CLAUDE_CODE_REMOTE"] = "true"
++    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: copia che manca → silenzio, nessun segno")
++    copia("0.11.0")
++    controlla(pv.pannello_vecchio(casa) == "" and os.path.exists(segno), "20-2: primo sguardo alla copia vecchia → silenzio e segno")
++    controlla(pv.pannello_vecchio(casa, time.time() + 600) == "", "20-2: dopo 10 minuti → ancora silenzio")
++    r = pv.pannello_vecchio(casa, time.time() + 7200)
++    controlla("0.11.0" in r and "0.12.0" in r and r.startswith("ATTENZIONE pannello"), "20-2: dopo 2 ore ancora vecchia → avviso: " + r[:70])
++    copia("0.12")
++    controlla(pv.pannello_vecchio(casa, time.time() + 7200) == "" and not os.path.exists(segno), "20-2: copia allineata (0.12 = 0.12.0) → silenzio, segno tolto")
++    copia("0.13.0")
++    controlla(pv.pannello_vecchio(casa) == "", "20-2: copia più nuova della pubblicata → silenzio")
++    copia("0.11.0")
++    pubblicata["v"] = ""
++    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: altro progetto (niente pubblicata su main) → silenzio")
++    pubblicata["v"] = '{"nome": "sessioni", "versione": "0.12.0"}'
++    os.environ["CLAUDE_CODE_REMOTE"] = "false"
++    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: fuori dal cloud → silenzio")
++    if vecchio_remoto is None:
++        os.environ.pop("CLAUDE_CODE_REMOTE", None)
++    else:
++        os.environ["CLAUDE_CODE_REMOTE"] = vecchio_remoto
+ print(f"ERRORI: {errori}")
+ sys.exit(1 if errori else 0)
