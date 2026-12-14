@@ -1,7 +1,14 @@
-# Ultima risposta di Claude (14/12/2026 18:54 ora italiana)
-
-Ho capito: mi proponi di usare Fable per le idee, una sezione alla volta, e lasci a me decidere come.
+# Ultima risposta di Claude (14/12/2026 19:36 ora italiana)
 
 ✅ FATTO
-- **Privacy, controllo finito.** Nella storia del repo non c'è mai stata nessuna chiave o password vera. Però si potevano leggere 2 dati delicati: l'indirizzo del programma della reception e il nome di una collega. Li ho tolti dai file di oggi, con una nota per il kit perché il prossimo aggiornamento non li rimetta.
-- **Scorta più sicura.** La scorta (la copia automatica del lavoro su GitHub) ora toglie da sola email, telefoni, IBAN e codici fiscali dai tuoi messaggi, prima di …
+- **Aiutanti più leggeri, misurato.** Ogni aiutante partiva con circa 29 mila token di «zavorra» (strumenti ed elenchi che non usa). Ora parte con 15 mila: la metà. Vale per tutti gli aiutanti da adesso. Prove verdi, salvato su GitHub.
+- **Partiti 3 giudici Fable.** Ognuno prova a smontare una parte del piano e a migliorarla:
+  - fine turno senza blocchi;
+  - base più leggera e aiutanti;
+  - il tuo modo di lavorare dal telefono.
+
+  Costo, stima: 10-25 $ in tutto. Quando tornano scrivo i passi del piano.
+
+───
+⚠️ ATTENZIONE
+Nel turno di prima ho scritto 85 mila token in un colpo: ho …
