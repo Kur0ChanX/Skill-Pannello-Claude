@@ -84,7 +84,7 @@ Le ultime tre sezioni sono aperte a chi esegue; tutto il resto è sigillato.
 9. Prove, foto, PR e consegne come sempre.
 
 ## Cambio di motore
-- Lo fa solo Mario (menu del motore o `/model`); io lo propongo solo a «piano pronto». Mai una skill o un comando che cambia motore da solo.
+- Lo fa solo Mario (menu del motore o `/model`); io lo propongo solo a «piano pronto». Mai una skill o un comando che cambia motore da solo (il motore della chat; non è un cambio il passo singolo con Haiku per un saluto della mod Sforzo, scelta di Mario 12/12: la memoria di Opus resta intatta).
 - Copioni (Workflow): caso per caso, mai ereditati dalla sessione di prima (C483, skill `consegne`); partono solo se Mario lo scrive in questa chat.
 - `create_session` col motore e l'impegno della sessione che chiude (C474).
 - Stessa chat: **prima scrivi /compact, poi cambia motore**. Perché: il motore nuovo rilegge tutta la chat senza memoria veloce (Opus→Fable a 171k: 2,74 $ in una chiamata, C575 D13); dopo il riassunto rilegge poco. Vicino alla soglia meglio l'handoff: la sessione nuova legge solo il piano.

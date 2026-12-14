@@ -114,3 +114,6 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 
 ## 24. Limite della settimana senza foto (14/12, C6 voce 5)
 - Il motore dà alle mod i limiti dell'account (`$.session.usage().rateLimits`: 5 ore e settimana); la mod Sforzo li salva a ogni fine turno. `spreco-token.py inizio` li legge (`~/.claude/plugins/store/sforzo_*.json`, `SPRECO_STORE` nelle prove) e avvisa a 80, 90, 95 % della settimana, una volta per gradino e per sessione; da 90 % «skill cambio-account». Zero token sotto l'80 %. Patch: `2026-12-14-limiti-settimana.patch` (con la prova dei nomi doppi in `test-kit-check.py`, E18). Vale dove c'è la mod Sforzo; altrove resta muto.
+
+## 25. Skill fable-opus: il passo con Haiku della mod Sforzo non è un cambio di motore (14/12)
+- Riga «Mai una skill o un comando che cambia motore da solo» → aggiunto «(il motore della chat; non è un cambio il passo singolo con Haiku per un saluto della mod Sforzo, scelta di Mario 12/12: la memoria di Opus resta intatta)». Perché: la mod lo fa per scelta di Mario e il motore toglie solo il ragionamento firmato da altri motori; senza la nota una chat potrebbe «correggere» la mod o segnalarla a vuoto.
