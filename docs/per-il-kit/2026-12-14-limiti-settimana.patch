@@ -1,0 +1,126 @@
+diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
+index 8ab8ac6..e343dbf 100644
+--- a/.claude/hooks/spreco-token.py
++++ b/.claude/hooks/spreco-token.py
+@@ -607,6 +607,39 @@ def mod_sforzo():
+         return False
+ 
+ 
++LIMITE_GRADINI = (80, 90, 95)  # C6 voce 5: % della settimana dell'account; da 90 la skill cambio-account
++
++
++def limite_settimana():
++    """C6 voce 5 (14/12): i limiti dell'account il motore li dà alle mod (`$.session.usage().rateLimits`); la mod Sforzo li
++    salva a ogni fine turno (`costi.limiti` nel suo archivio). → (percento più alto, riparte) della settimana, o None
++    (niente mod, settimana già ripartita). Prima servivano le foto della pagina dell'utilizzo."""
++    cartella = os.environ.get('SPRECO_STORE') or os.path.expanduser('~/.claude/plugins/store')
++    adesso = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
++    trovati = []
++    for p in sorted(glob.glob(os.path.join(cartella, 'sforzo_*.json'))):
++        try:
++            with open(p, encoding='utf-8') as f:
++                v = json.load(f)
++            v = v.get('values', v)
++            for lim in (v.get('costi') or {}).get('limiti') or []:
++                r = str(lim.get('resetsAt') or '')
++                if str(lim.get('kind') or '').startswith('seven_day') and r[:19] > adesso:
++                    trovati.append((int(lim.get('percentUsed') or 0), r))
++        except Exception:
++            continue
++    return max(trovati) if trovati else None
++
++
++def riparte_italiano(iso):
++    try:
++        import zoneinfo
++        d = datetime.datetime.fromisoformat(iso.replace('Z', '+00:00')).astimezone(zoneinfo.ZoneInfo('Europe/Rome'))
++        return d.strftime('%d/%m alle %H:%M')
++    except Exception:
++        return iso[8:10] + '/' + iso[5:7] + ' alle ' + iso[11:16] + ' UTC'
++
++
+ def inizio(dati):
+     st = leggi_stato(dati)
+     da_dire = st.get('da_dire') or []
+@@ -629,11 +662,23 @@ def inizio(dati):
+         if tempi:
+             righe.append(tempi)
+         visto = ora
++    sett = st.get('settimana') or {}
++    lim = limite_settimana()
++    if lim:
++        pct, riparte = lim
++        if sett.get('riparte') != riparte:
++            sett = {'riparte': riparte, 'gradino': 0}
++        gradino = max((g for g in LIMITE_GRADINI if pct >= g), default=0)
++        if gradino > (sett.get('gradino') or 0):
++            sett['gradino'] = gradino
++            righe.append(f'LIMITE SETTIMANALE (C6 voce 5): l\'account ha usato il {pct} % della settimana (riparte il '
++                         f'{riparte_italiano(riparte)}). Una riga a Mario in «⚠️ ATTENZIONE»'
++                         + ('; da 90 %: skill cambio-account (REGOLE «Cambio account»).' if gradino >= 90 else '.'))
+     if righe:
+         contesto('UserPromptSubmit', ' '.join(righe))
+     # Risparmio 18: i blocchi già contati restano (azzerati, a ogni turno nuovo si ricontavano tutti)
+     scrivi_stato(dati, {'chiamate': {}, 'detti': [], 'motore': mot, 'visto': visto,
+-                        'blocchi_visti': st.get('blocchi_visti') or []})
++                        'blocchi_visti': st.get('blocchi_visti') or [], 'settimana': sett})
+     return 0
+ 
+ 
+diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
+index b818480..d605a4c 100644
+--- a/tools/test-kit-check.py
++++ b/tools/test-kit-check.py
+@@ -301,4 +301,13 @@ try:
+ finally:
+     shutil.rmtree(cartella)
+ 
++# 14/12 (C6 voce 5): due funzioni con lo stesso nome nello stesso file → vale l'ultima e l'altra sparisce in silenzio
++# (spreco-token.py: una «ora_italiana» nuova copriva la vecchia e rompeva il conto dei blocchi). Nessun nome doppio.
++import ast, collections, glob
++for p in sorted(glob.glob(os.path.join(QUI, "..", ".claude", "hooks", "*.py")) + glob.glob(os.path.join(QUI, "*.py"))):
++    with open(p, encoding="utf-8") as f:
++        nomi = collections.Counter(n.name for n in ast.parse(f.read()).body
++                                   if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)))
++    doppi = [k for k, v in nomi.items() if v > 1]
++    controlla(not doppi, f"nessuna funzione doppia in {os.path.basename(p)}", doppi)
+ print(f"OK: {ok_n} controlli della versione del kit passati")
+diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
+index f0c9a26..ec897c0 100644
+--- a/tools/test-spreco-token.py
++++ b/tools/test-spreco-token.py
+@@ -7,6 +7,8 @@ import json, os, subprocess, sys, tempfile
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ HOOK = os.path.join(QUI, "..", ".claude", "hooks", "spreco-token.py")
+ TMP = tempfile.mkdtemp()
++NEGOZIO = tempfile.mkdtemp()  # C6 voce 5: archivio finto delle mod (vuoto = nessun limite letto)
++os.environ["SPRECO_STORE"] = NEGOZIO
+ os.makedirs(os.path.join(TMP, ".git"))
+ ok_n = 0
+ 
+@@ -612,4 +614,25 @@ if os.path.exists(MISURA):
+               and "--consegne 4.00 2.00 70000 2000 0" in r.stdout, "F6: misura su 3 file finti → medie e mediane attese", r.stdout + r.stderr)
+     r = subprocess.run([sys.executable, "-I", MISURA, "--cartella", FINTI, "--escludi", "c"], capture_output=True, text=True, timeout=30)
+     controlla("avvio: 2 · $ media 1.50" in r.stdout and "passaggio: 1 · $ media 3.00" in r.stdout, "F6: --escludi toglie la sessione", r.stdout)
++# C6 voce 5 (14/12): i limiti dell'account li salva la mod Sforzo (`costi.limiti`, dal motore) → avviso della settimana a
++# gradini (80, 90, 95 %), una volta per gradino e per sessione; settimana già ripartita o niente mod: muto.
++def limiti(pct, riparte="2099-01-05T13:00:00.000Z"):
++    with open(os.path.join(NEGOZIO, "sforzo_inline-x.json"), "w") as f:
++        json.dump({"values": {"costi": {"limiti": [{"kind": "five_hour", "percentUsed": 99},
++                                                   {"kind": "seven_day", "percentUsed": pct, "resetsAt": riparte}]}}}, f)
++limiti(50)
++c, out = lancia("inizio", sessione="lim")
++controlla(c == 0 and "LIMITE SETTIMANALE" not in out, "limiti: settimana al 50 % → muto (anche col 99 % delle 5 ore)", out)
++limiti(83)
++c, out = lancia("inizio", sessione="lim")
++controlla("LIMITE SETTIMANALE" in out and "83 %" in out and "cambio-account" not in out, "limiti: 83 % → una riga, senza cambio account", out)
++c, out = lancia("inizio", sessione="lim")
++controlla("LIMITE SETTIMANALE" not in out, "limiti: stesso gradino → muto", out)
++limiti(91)
++c, out = lancia("inizio", sessione="lim")
++controlla("91 %" in out and "cambio-account" in out, "limiti: 91 % → di nuovo, con la skill cambio-account", out)
++limiti(97, riparte="2020-01-01T00:00:00.000Z")
++c, out = lancia("inizio", sessione="lim2")
++controlla("LIMITE SETTIMANALE" not in out, "limiti: dato vecchio (settimana già ripartita) → muto", out)
++os.remove(os.path.join(NEGOZIO, "sforzo_inline-x.json"))
+ print(f"ok {ok_n} controlli · ERRORI: 0")

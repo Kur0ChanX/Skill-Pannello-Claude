@@ -301,4 +301,13 @@ try:
 finally:
     shutil.rmtree(cartella)
 
+# 14/12 (C6 voce 5): due funzioni con lo stesso nome nello stesso file → vale l'ultima e l'altra sparisce in silenzio
+# (spreco-token.py: una «ora_italiana» nuova copriva la vecchia e rompeva il conto dei blocchi). Nessun nome doppio.
+import ast, collections, glob
+for p in sorted(glob.glob(os.path.join(QUI, "..", ".claude", "hooks", "*.py")) + glob.glob(os.path.join(QUI, "*.py"))):
+    with open(p, encoding="utf-8") as f:
+        nomi = collections.Counter(n.name for n in ast.parse(f.read()).body
+                                   if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)))
+    doppi = [k for k, v in nomi.items() if v > 1]
+    controlla(not doppi, f"nessuna funzione doppia in {os.path.basename(p)}", doppi)
 print(f"OK: {ok_n} controlli della versione del kit passati")
