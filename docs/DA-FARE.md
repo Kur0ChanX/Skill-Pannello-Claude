@@ -2,7 +2,7 @@
 
 | N | Cosa | Chi | Urgenza |
 |---|---|---|---|
-| C9 | Ricerca su tutto il kit, compattazione e motore (Mario 14/12); in `docs/lavori-in-corso/C9-ricerca-kit-intero.md`. Resta: domande una alla volta nella pagina «Da fare per Mario» · 🤖 Lo chiude Claude: blocco falso sui 🔎 vuoti (C9-2-6) · prova: nessun blocco uguale dopo · 👁 Lo vedi: modo «da solo» → in questa chat scrivi «continua da solo» → aspetta il mio resoconto · Cosa devi vedere: entro 2 minuti riparto da solo, senza un tuo «vai avanti»; con «ferma» mi fermo · prova: `tools/test-da-solo.py` | Claude | alta |
+| C9 | Ricerca su tutto il kit, compattazione e motore (Mario 14/12); in `docs/lavori-in-corso/C9-ricerca-kit-intero.md`. Resta: domande una alla volta nella pagina «Da fare per Mario» · 🤖 Lo chiude Claude: blocco falso sui 🔎 vuoti (C9-2-6) · prova: nessun blocco uguale dopo · 👁 Lo vedi: modo «da solo» → in questa chat scrivi «continua da solo» → aspetta il mio resoconto · Cosa devi vedere: entro 2 minuti riparto da solo, senza un tuo «vai avanti»; con «ferma» mi fermo · prova: `tools/test-da-solo.py` · 🤖 Lo chiude Claude: primo giro notturno di «Pulisci le scorte» da `main` (15/12 05:17) · prova: run «schedule» verde | Claude | alta |
 | C6 | Kit, Compattazione Ynoy e Sforzo al massimo (Mario 13/12). Piano in `docs/lavori-in-corso/C6-kit-al-massimo.md`. 👁 Lo vedi: resoconto in chat (dato 13/12) e domanda sulla regola delle consegne (05-1), 22 rapporti · prova: prove verdi e patch in `docs/per-il-kit/` · 👁 Lo vedi: chat di Claude Code → «/sforzo aiutanti» → Cosa devi vedere: «sotto» o «pieno» · prova: risposta della mod | Claude | alta |
 | C8 | Risparmio di token senza perdere lucidità (Mario 13/12). Battito e riassunto da fermo provati (14/12, storia in `docs/lavori-in-corso/C8-risparmio-lucido.md`). 🤖 Lo chiude Claude: prova = conto dei fine turno respinti del 14-15/12 sotto quello del 13/12 (36) |
 | C7 | Quanto fa risparmiare la Compattazione Ynoy (Mario 13/12 «ancora non sò quanto risparmio»): dopo una settimana di uso, token per giorno di lavoro prima (consegne) e dopo (riassunti), dal diario dei riassunti e da `archivio/C6/metro/consumo.py` · 👁 Lo vedi: tabella in chat verso il 20/12 · prova: numeri dal registro | Claude | media |
@@ -14,7 +14,6 @@ Una riga per ogni cosa che aspetta Mario (skill domande).
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%».
 - 12/12 · 🟡 Principale r4 · 📮 B12 · 👉 C4: con l'altro account collegare GitHub (claude.ai/connect-github, accesso a Skill-Pannello-Claude), poi il testo alla chat del kit e foto; solo dopo rendere privato.
 - 14/12 · 🔎 · 🟡 Principale r6 · 📮 B13 · Sforzo E10/E12: una sola riga «🧠 Sforzo» in fondo alle risposte (causa nuova: le copiavo io; filtro 0.7.4 acceso dal turno dopo le 01:5x). 👁 Lo vedi: in fondo alle risposte, una riga «🧠 Sforzo» sola · prova: conteggio delle righe nel registro della chat e «righe tolte» in `/sforzo conto`. Anche (r9): scrivi «/sforzo aiutanti» → Cosa devi vedere: «🧠 Aiutanti «sotto»: …».
-- 14/12 · 🟡 Principale r16 · 📮 B15 · Pulizia notturna: mettere su «main» il programma notturno (scorte e archivio dei messaggi)? 1 sì · 2 no · 3 non serve più
 
 ## 1. Claude da solo
 

@@ -12,7 +12,7 @@ Se il contesto viene compresso, conserva: l'ultimo messaggio di Mario parola per
 # Mod Claude
 Le mod di Mario per Claude Code, nel negozio di plugin «ynoy».
 - Negozio = ramo `main` (`.claude-plugin/marketplace.json`): pubblicare una mod = unirla su `main`, solo col sì di Mario. Il lavoro si fa sul ramo unico.
-- Qui nessun workflow su `main` (GitHub fa girare i calendari solo da lì): «Pulisci le scorte» notturna e archivio dei messaggi non partono mai (0 giri, 14/12).
+- Su `main` solo il workflow `pulisci-scorte.yml` (notte: scorte e archivio dei messaggi, B15): cambiato nel ramo → copia su `main`.
 - `sessioni/`: pannello Sessioni (chat divise per progetto; zero token). Si aggiorna da `main` (copia in `~/.claude/skills`: `sessioni/pubblicata.json`; prima di unire `tools/test-pubblicata.py`).
 - `sforzo/`: mod Sforzo, in prova: sceglie quanto far ragionare Claude a ogni messaggio (col kit: `docs/lavori-in-corso/C1-sforzo-e-kit.md`).
 - `ambiente/avvio.sh`: righe che lo script d'avvio degli ambienti lancia prima della chat.
