@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (14/12/2026 15:08 ora italiana)
+# Ultima risposta di Claude (14/12/2026 15:53 ora italiana)
 
-Ho scritto la promessa dei giudici in Da fare e l'ho salvata.
+Ho scritto e salvato la promessa nella voce del lavoro.
