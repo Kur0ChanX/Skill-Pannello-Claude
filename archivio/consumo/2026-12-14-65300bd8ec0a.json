@@ -2,12 +2,11 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-14",
-"turni": 51,
-"peso": 17407863,
-"uscita": 798796,
+"turni": 52,
+"peso": 18889980,
+"uscita": 913821,
 "contesto_max": 298960,
 "anomalie": [
-"50k token scritti in un turno",
 "4 aiutanti in un turno",
 "26k token scritti in un turno",
 "49k token scritti in un turno",
@@ -16,14 +15,15 @@
 "7 aiutanti in un turno",
 "87k token scritti in un turno",
 "71k token scritti in un turno",
-"43k token scritti in un turno"
+"43k token scritti in un turno",
+"115k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
-"aiutanti": 32,
-"strumenti": 562,
+"aiutanti": 36,
+"strumenti": 609,
 "motori": {
 "opus": 12635951,
-"fable": 4771912
+"fable": 6254029
 },
 "bilancia": 2,
 "grezzi": {
@@ -35,21 +35,22 @@
 454946
 ],
 "fable": [
-210,
-21788216,
-698905,
+274,
+28019063,
+925980,
 0,
-343850
+458875
 ]
 },
-"costo": 64.6349,
+"costo": 74.1158,
 "blocchi": {
 "Stop 8 · Il turno finisce con una": 3,
 "Stop 10 · Promessa a Mario senza voce": 7,
 "Stop 16 · There are untracked files in": 1,
 "Stop 16 · There are uncommitted changes in": 1,
 "Stop 7 · Domanda a Mario poco chiara": 1,
-"Stop": 2
+"Stop": 2,
+"Stop 5 · Notifica non letta (in coda": 1
 },
 "esempi_blocchi": {
 "Stop 8 · Il turno finisce con una": [
@@ -74,11 +75,14 @@
 "Stop": [
 "17:11 · Modo «da solo» acceso fino alle 21:06 (Mario: «continua da solo»), ripartenze 1 di 10: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto ",
 "20:36 · Modo «da solo» acceso fino alle 23:03 (Mario: «Vai avanti da solo»), ripartenze 4 di 10: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatt"
+],
+"Stop 5 · Notifica non letta (in coda": [
+"21:41 · Notifica non letta (in coda dalle 21:41: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ]
 },
-"costo_fredde": 4.055,
-"memoria_scaduta": 5,
-"ricreati": 330596,
+"costo_fredde": 5.0334,
+"memoria_scaduta": 6,
+"ricreati": 391748,
 "fredde": [
 [
 98,
@@ -103,6 +107,11 @@
 [
 104,
 1,
+0
+],
+[
+111,
+2,
 0
 ]
 ],

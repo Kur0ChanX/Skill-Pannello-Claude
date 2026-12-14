@@ -1,13 +1,14 @@
-# Ultima risposta di Claude (14/12/2026 20:48 ora italiana)
+# Ultima risposta di Claude (14/12/2026 21:43 ora italiana)
+
+Aggiornamento: due chat su tre hanno risposto che senza il tuo «sì» nella loro chat non fanno la misura.
 
 ✅ FATTO
-- **Giro su tutti i progetti preparato e salvato su GitHub.** Nel file del lavoro c'è cosa controllare, in che ordine e con quali due aiutanti.
-- Tre cose che al piano mancavano, scritte lì:
-  - il passo che porta le migliorie nel kit comune, e da lì a ogni progetto;
-  - a che livello vive ogni miglioria: preferenze del tuo account, mod dell'ambiente, kit del progetto;
-  - ogni progetto che si misura da solo, così lo studio continua coi mesi a venire.
+- **Parigi in tasca ha fatto la misura**: i numeri sono arrivati. È la prima conferma da un altro progetto.
+- Là il blocco di fine turno più frequente è quello delle foto: 15 avvisi su 29. Qui è zero. Quindi i riti pesano in modo diverso dove ci sono foto: il piano va allargato.
+- Sempre là, 73 dei tuoi 308 messaggi erano «vai avanti» o simili. A novembre hai parlato con 55 chat diverse.
 
 ───
 
 💡 PARERE
-- Prima ti ho scritto «intanto vado avanti». Correggo: mi fermo qui. Il programma che governa il «da solo» si chiude …
+- Questo conferma che avevi ragione: una chat sola dava un quadro sbagliato.
+- …
