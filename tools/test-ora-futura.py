@@ -130,6 +130,10 @@ controlla(mod.sospette([('f', 'visto alle 23:50 e alle 23:13')], set(), datetime
 controlla([x[1] for x in mod.sospette([('f', 'Stato (Giri 37, 11/11 23:30 ora italiana)')], set(),
                                      datetime.datetime(2026, 11, 11, 23, 13))] == ['23:30'],
           'il caso vero di E399: scritto 23:30 alle 23:13')
+controlla([x[1:] for x in mod.sospette([('f', '- 14/12 16:2x Rapporto 14 archiviato')], set(), datetime.datetime(2026, 12, 14, 15, 21))] == [('16:2x', 59)],
+          'il caso vero di E20 (14/12): «16:2x» scritto alle 15:21 conta come 16:20, 59 minuti avanti')
+controlla(mod.sospette([('f', 'archiviato alle 15:2x')], set(), datetime.datetime(2026, 12, 14, 15, 21)) == [],
+          '«15:2x» scritto alle 15:21: silenzio')
 controlla(mod.adesso_italiano().year >= 2026 and os.environ.get('ORA_FUTURA_ADESSO') is None,
           'senza l\'ora finta: ora italiana dal sistema')
 

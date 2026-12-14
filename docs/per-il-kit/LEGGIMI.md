@@ -143,3 +143,6 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 ## 31. Aiutanti: prima la qualità, poi il tempo (14/12, Mario)
 - Mario 14/12: «in generale se metti aiutanti priorità a migliorare il lavoro non solo a velocità che mi importa poco finire prima». Contraddiceva `REGOLE.md` «Aiutanti (agenti): solo se fanno guadagnare tempo».
 - `REGOLE.md` (sezione «Token, file e aiutanti»): «Aiutanti (agenti): prima per fare meglio il lavoro (secondo sguardo, angoli diversi, verifica che prova a smontare), poi per il tempo, che conta poco; mai per le consegne; sempre col motore scelto e il costo stimato; a Mario una riga…». Skill `chat-parallela` «Aiutanti»: prima riga «Scopo: prima la qualità … costo stimato prima di lanciarli (E13, E15)». Skill `foto`: «quando fa guadagnare tempo» → «quando conviene».
+
+## 32. `ora-futura.py` legge anche le ore «a decina» (14/12, E20)
+- Le ore scritte a stima nei diari («16:2x») sfuggivano all'hook, che leggeva solo «HH:MM»: lo stesso errore è tornato due volte in un giorno. Ora `ORA` accetta anche «HH:Mx» e lo conta come «HH:M0» (le «:9x» restano fuori). Prova: 2 casi in `tools/test-ora-futura.py` (il caso vero rosso col vecchio hook).

@@ -25,7 +25,7 @@ ESTENSIONI = ('.md', '.txt')
 SALTA = ('archivio/messaggi-mario/', 'docs/MESSAGGI-MARIO', 'docs/ULTIMO-MESSAGGIO', 'docs/ULTIMA-RISPOSTA',
          'docs/kit-progetto/')  # il kit: regole e copie del codice, le ore lì sono esempi
 MARGINE, FINESTRA, MASSIMO, FRESCO = 5, 120, 3, 120  # minuti · minuti · avvisi per commit · secondi dal commit
-ORA = re.compile(r'(?<![\d:.,/T])([01]?\d|2[0-3]):([0-5]\d)(?!\d)')
+ORA = re.compile(r'(?<![\d:.,/T])([01]?\d|2[0-3]):([0-5](?:\d|x))(?!\d)')  # anche «16:2x» (decina a stima, E20 del 14/12): conta come :20
 DATA = re.compile(r'(\d{1,2})/(\d{1,2})(?:/\d{2,4})?[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
 FUTURO = re.compile(r'\b(entro|fino a\w*|non prima|prima delle|dopo le|sveglia|stima\w*|circa|verso|scad\w*|previst\w*'
                     r'|prossim\w*|domani|ripart\w*|riprov\w*|programmat\w*)\b|⏰|~|≈', re.I)
@@ -65,7 +65,7 @@ def sospette(aggiunte, tolte, adesso):
                 continue
             if riga.count('«', 0, s) > riga.count('»', 0, s):  # C6 01-5: dentro «…» = parole riportate, non un fatto
                 continue
-            t = int(m.group(1)) * 60 + int(m.group(2))
+            t = int(m.group(1)) * 60 + int(m.group(2).replace('x', '0'))
             d = DATA.search(riga[max(0, s - 24):s])
             if d:
                 avanti = t - minuti
