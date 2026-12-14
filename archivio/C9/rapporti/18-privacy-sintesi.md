@@ -1,0 +1,4 @@
+# C9 giro 3 · 18 · Privacy del repo pubblico (sintesi pubblicabile; il rapporto intero resta fuori dal repo)
+
+## Per il repo (si può pubblicare)
+Controllo privacy del 14/12/2026 su tutte le versioni di tutti i file (1.862) e su 4 rami: **nessuna chiave né password vera**; nessun numero di telefono, IBAN, codice fiscale o email vera. Sono leggibili: circa 150 messaggi di lavoro del titolare, 44 schermate del telefono (solo app e impostazioni, nessun nome visto in quelle controllate), 1 nome proprio di una collega, 1 indirizzo di un programma di lavoro e 1 nome di organizzazione, alcuni identificativi interni che da soli non aprono niente. Forks 0, stelle 0, 4 visite in 14 giorni, molte copie intere (probabilmente delle chat stesse). Piano: togliere i 2 dati più delicati dai file del kit, filtrare email e telefoni prima dell'archivio, pubblicare solo i file necessari in un repo «vetrina» e rendere privato questo.

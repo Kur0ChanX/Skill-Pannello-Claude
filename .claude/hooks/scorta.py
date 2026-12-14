@@ -283,6 +283,15 @@ SEGRETI = [re.compile(p, re.S) for p in (
     r"\bAKIA[0-9A-Z]{16}\b",  # chiavi AWS
     r"(?i)\b(?:key|token|secret|password|pass|pwd|auth|sig|signature)=[^\s&]+",  # valori segreti negli indirizzi
 )]
+# C9 giro 3 (18-privacy, 14/12): il repo è pubblico; prima dell'archivio dei messaggi tolgo anche i dati personali
+PERSONALE = "[dato personale tolto dalla scorta]"
+PERSONALI = [re.compile(p) for p in (
+    r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}\b",  # email
+    r"(?<![\w+])(?:(?:\+39|0039)[\s.\-]?)?3\d{2}[\s.\-]?\d{3}[\s.\-]?\d{3,4}(?!\w)",  # cellulari italiani
+    r"(?<![\w+])(?:\+39|0039)[\s.\-]?0\d{1,3}[\s.\-]?\d{4,8}(?!\w)",  # fissi col prefisso +39
+    r"\bIT\d{2}(?:\s?[0-9A-Z]{4}){5}\s?[0-9A-Z]{3}\b",  # IBAN italiano, con o senza spazi
+    r"\b[A-Z]{6}\d{2}[A-EHLMPR-T]\d{2}[A-Z]\d{3}[A-Z]\b",  # codice fiscale
+)]
 # sequenze lunghe di lettere e cifre insieme (gettoni sconosciuti); le parole normali non arrivano a 32 caratteri
 GETTONE = re.compile(r"[A-Za-z0-9_\-]{32,}")
 NOMI_SEGRETI = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|_URL$", re.I)
@@ -296,6 +305,8 @@ def togli_segreti(testo):
             testo = testo.replace(valore, TOLTO)
     for p in SEGRETI:
         testo = p.sub(TOLTO, testo)
+    for p in PERSONALI:
+        testo = p.sub(PERSONALE, testo)
     return GETTONE.sub(lambda m: TOLTO if re.search(r"\d", m.group()) and re.search(r"[A-Za-z]", m.group())
                        else m.group(), testo)
 

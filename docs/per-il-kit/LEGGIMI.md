@@ -174,3 +174,7 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 ## 37. Gli aiutanti ricevono le regole vecchie (14/12, C9 dubbio 3, misura)
 - Nei registri degli aiutanti: 5 su 5 lanciati dopo il cambio della riga «Aiutanti» di `REGOLE.md` (14/12 14:07 UTC) avevano la riga di prima. Se la copia si rinnova al riassunto: non provato.
 - Skill `chat-parallela` «Aiutanti»: regola cambiata in sessione e utile all'aiutante → nel brief. `cercatore` e `analista` hanno `omitClaudeMd: true`.
+
+## 38. Dati delicati nei file del kit e filtro dei dati personali (14/12, C9 giro 3, controllo privacy)
+- Il repo di questo progetto è pubblico: un controllo su tutte le versioni dei file ha trovato 0 chiavi vere, ma nei file del kit c'erano l'indirizzo vero di un programma di lavoro (nelle prove della guardia) e il nome di una collega (3 file). Ora: indirizzo inventato nelle prove (`tools/test-guardia.py`, la guardia blocca la marca, non l'istanza) e «la responsabile di HK» / «la collega di HK» in `artifact-salva.py`, skill `domande` e `nuova-funzione`. Il kit li ha uguali: senza questa nota il prossimo aggiornamento li rimette.
+- `scorta.py` › `togli_segreti`: oltre alle chiavi toglie email, cellulari, fissi col +39, IBAN e codice fiscale prima di archiviare i messaggi («[dato personale tolto dalla scorta]»). Prova `tools/test-scorta.py` 3d-bis (130 verdi): ore, date, importi, id e indirizzi normali restano intatti.
