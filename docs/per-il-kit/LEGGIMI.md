@@ -139,3 +139,7 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 
 ## 30. Pacchetto unico per il kit (14/12, C9 rapporto 09 P1)
 - Le patch di questa cartella vanno una sopra l'altra e alcune righe sono solo a parole: applicate sul Kit 76 lasciavano 27 file diversi. `tools/per-il-kit.py` rifà a macchina UNA patch unica dal Kit 76 a oggi (54 file uguali al byte); prova `tools/test-per-il-kit.py` (20 ok). La chat del kit usa quella al posto delle patch sparse.
+
+## 31. Aiutanti: prima la qualità, poi il tempo (14/12, Mario)
+- Mario 14/12: «in generale se metti aiutanti priorità a migliorare il lavoro non solo a velocità che mi importa poco finire prima». Contraddiceva `REGOLE.md` «Aiutanti (agenti): solo se fanno guadagnare tempo».
+- `REGOLE.md` (sezione «Token, file e aiutanti»): «Aiutanti (agenti): prima per fare meglio il lavoro (secondo sguardo, angoli diversi, verifica che prova a smontare), poi per il tempo, che conta poco; mai per le consegne; sempre col motore scelto e il costo stimato; a Mario una riga…». Skill `chat-parallela` «Aiutanti»: prima riga «Scopo: prima la qualità … costo stimato prima di lanciarli (E13, E15)». Skill `foto`: «quando fa guadagnare tempo» → «quando conviene».
