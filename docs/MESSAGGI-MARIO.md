@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-13 09:38 · 01Rwcxc48Y5h
-fai un altro po' riesci
-
-## 2026-12-13 09:39 · 01Rwcxc48Y5h
-anche la ricerca con sonnet secondo me non sarà ottimale per niente da Fable a sonnet fa' ridere....
-
 ## 2026-12-13 09:41 · 01Rwcxc48Y5h
 cerca di chiudere tutto dalle 13:20 alle 14 con un senso a questo spreco di oggi mi raccomando rimedia
 
@@ -121,3 +115,9 @@ continua da solo
 
 ## 2026-12-14 18:16 · 01Rwcxc48Y5h
 Hai finito tutto tutto non si può migliorare nient'altro?
+
+## 2026-12-14 18:17 · 01Rwcxc48Y5h
+parlo in generale come base di claude hai fatto tutto preferenze claude md kit rvc motori e Compattazione YNOY
+
+## 2026-12-14 18:35 · 01Rwcxc48Y5h
+si può migliorare ancora il tutto fai uno studio accusato e super profondo del tutto pensa fuori dagli schemi e usa genialità profonda vai avanti da solo
