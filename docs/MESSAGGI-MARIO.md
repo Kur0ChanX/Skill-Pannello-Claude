@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-13 09:25 · 01Rwcxc48Y5h
-riparti tu alle  13:21  ricordati lavoro finito alle 14
-
-## 2026-12-13 09:28 · 01Rwcxc48Y5h
-cosa abbiamo corretto solo sforzo?
-
 ## 2026-12-13 09:29 · 01Rwcxc48Y5h
 l'interruzione dei multi agenti abbiamo finito tutta la ricerca o non co siamo riusciti?
 
@@ -121,3 +115,9 @@ ok fammi la prima domanda
 
 ## 2026-12-14 16:10 · 01Rwcxc48Y5h
 2
+
+## 2026-12-14 16:45 · 01Rwcxc48Y5h
+1
+
+## 2026-12-14 16:54 · 01Rwcxc48Y5h
+3
