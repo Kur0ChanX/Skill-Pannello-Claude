@@ -1,9 +1,7 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (14/12/2026 08:59 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho finito il lavoro che potevo fare da solo. Tutte le prove automatiche passano: 55 file, salvo una che qui non può girare perché manca il programma per le foto.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
-
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+✅ FATTO
+- **Controllo prima di pubblicare il pannello Sessioni:** un controllo nuovo verifica che versione e file pubblicati tornino. L'ho provato con 7 errori messi apposta e li ha trovati tutti.
+- **Avviso se il pannello resta vecchio:** il 13/12 il pannello è rimasto un giorno intero alla versione vecchia e nessuno se n'è accorto. Ora, se la versione nuova non arriva entro un'ora, me ne accorgo all'apertura della chat …
