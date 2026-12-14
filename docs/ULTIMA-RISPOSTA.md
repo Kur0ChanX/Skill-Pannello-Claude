@@ -1,9 +1,7 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (14/12/2026 14:50 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: sono arrivati altri due rapporti. Ho applicato le correzioni sicure, e prima le ho provate.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
-
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+✅ FATTO (tutto provato, prove verdi, salvato su GitHub)
+- **Aiutanti mai sul motore più caro per sbaglio.** Quando la chat usa Fable o il livello «max», un nuovo controllo ferma gli aiutanti a cui nessuno ha scelto il motore. È la perdita più grande trovata: circa 20-25 $ nei giorni in cui lavorano molti aiutanti (stima del gemello). Se vuoi Fable per un lavoro, basta chiederlo e lo scelgo apposta.
+- **Nomi di file con lettere accentate.** Un controllo fermava due volte il lavoro per un …
