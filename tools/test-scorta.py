@@ -216,6 +216,19 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(salvato.count("[segreto tolto dalla scorta]") == 6, "ogni segreto segnato come tolto")
     controlla("ecco il link" in salvato and "https://claude.ai/code perché è così" in salvato, "il resto del messaggio resta")
 
+    # 3d-bis. C9 giro 3 (18-privacy): email, telefoni, IBAN e codice fiscale non arrivano nell'archivio pubblico
+    sys.path.insert(0, HOOKS)
+    import importlib
+    scp = importlib.import_module("scorta")
+    personali = ["mario.rossi@esempio.it", "+39 335 123 4567", "3351234567", "+39 06 1234567",
+                 "IT60X0542811101000000123456", "IT60 X054 2811 1010 0000 0123 456", "RSSMRA80A01H501U"]
+    normali = ("345000 token alle 18:35 del 2026-12-14, 329,66 $, 2.336 copie, versione 0.11.1, "
+               "trig_015MtbYRprbSokEQpCojjqiJ, B12, 1185×2576, https://claude.ai/code perché è così")
+    pulito = scp.togli_segreti(" · ".join(personali) + " · " + normali)
+    controlla(not any(x in pulito for x in personali), "dati personali tolti (email, telefoni, IBAN, codice fiscale)")
+    controlla(pulito.count(scp.PERSONALE) == len(personali), "ogni dato personale segnato come tolto")
+    controlla(pulito.endswith(normali), "numeri normali, ore, date e indirizzi restano intatti")
+
     # 3e. Mario 17/10: «salva» scritto col limite finito → la scorta parte già col messaggio, senza aspettare la fine risposta
     open(os.path.join(repo, "a.txt"), "w").write("sei\n")
     hook(repo, "msg", {"prompt": "salva 99%"})

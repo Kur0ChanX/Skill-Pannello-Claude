@@ -2,8 +2,8 @@
 """Pagine Artifact che salvano dati: prima di pubblicarle, chi la usa e se ha l'account Claude (E654, C576).
 
 Perché (Mario 08/12 17:00 «che figura doveva salvare da solo», 17:02 «mi fai fare figuracce»): la pagina «Domande per
-Chiara» salvava le risposte col database della pagina (`claude.use("db")`), che per chi apre il link SENZA account Claude
-è `null` (guida della piattaforma, skill `artifact-capabilities`, «db»). Chiara ha risposto dal suo iPhone senza account:
+la collega di HK» salvava le risposte col database della pagina (`claude.use("db")`), che per chi apre il link SENZA account Claude
+è `null` (guida della piattaforma, skill `artifact-capabilities`, «db»). La collega ha risposto dal suo iPhone senza account:
 risposte rimaste sul telefono, database vuoto. Il limite era noto, ma la pagina è stata provata solo con l'accesso a Claude.
 
 PreToolUse (Artifact): una pubblicazione (action publish o assente, non `asset`) che dichiara `db`, `artifact`, `self`,
