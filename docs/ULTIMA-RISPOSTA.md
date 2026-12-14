@@ -1,7 +1,9 @@
-# Ultima risposta di Claude (14/12/2026 18:54 ora italiana)
+# Ultima risposta di Claude (14/12/2026 19:52 ora italiana)
 
-Ho capito: mi proponi di usare Fable per le idee, una sezione alla volta, e lasci a me decidere come.
+Tornato anche il secondo giudice. Rapporto e conclusioni sono salvati su GitHub.
 
 ✅ FATTO
-- **Privacy, controllo finito.** Nella storia del repo non c'è mai stata nessuna chiave o password vera. Però si potevano leggere 2 dati delicati: l'indirizzo del programma della reception e il nome di una collega. Li ho tolti dai file di oggi, con una nota per il kit perché il prossimo aggiornamento non li rimetta.
-- **Scorta più sicura.** La scorta (la copia automatica del lavoro su GitHub) ora toglie da sola email, telefoni, IBAN e codici fiscali dai tuoi messaggi, prima di …
+- **Verdetto sul fine turno.** Nessuna delle mie proposte va fatta com'è scritta: vanno tutte cambiate. Li leggo nel dettaglio dopo il riassunto della chat.
+- **Da dove partire.** Dai documenti che si salvano da soli. Il giudice ha costruito un prototipo e l'ha provato contro il controllo vero della piattaforma: 11 casi su 11. Toglierebbe circa 11 dei 16 blocchi per «modifiche non salvate» (stima).
+- **Promesse.** 6 blocchi su 18 erano a vuoto: l'hook mi fermava per frasi che non erano promesse.
+- …
