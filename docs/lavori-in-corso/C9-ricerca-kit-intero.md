@@ -13,4 +13,5 @@
 ## Diario
 - 14/12 10:3x Tappa 1 lanciata (4 aiutanti).
 - 14/12 10:4x Rapporto 05 (mondo) arrivato, nello scratchpad. Da verificare in tappa 3: «riassunto a riposo non in cloud» (contro il nostro registro, E17), `PreModelSwitch`, `model` e `context_window_size` negli hook, cache del livello che resta su Opus 5.5.
-- PUNTO ESATTO: aspetto 01, 02, 06; poi lancio compattazione e cambio motore con misure e novità.
+- 14/12 10:5x Rapporto 06 (misure) arrivato: 526 $ stimati in 3 giorni (aiutanti 280, di cui Fable 259); 11 riassunti, 36 ricostruzioni di cache (42 $); testi degli hook ~55k token (avvio 38k); fine turno respinti 14/38/1; uscita ~74% ragionamento (stima).
+- PUNTO ESATTO: aspetto 01 e 02 (massimo 2 aiutanti alla volta, promesso a Mario); poi lancio compattazione e cambio motore con 05 e 06 (`/tmp/claude-0/s/232122482971/scratchpad/c9/rapporti/`).
