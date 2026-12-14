@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-13 09:04 · 01Rwcxc48Y5h
-1
-
 ## 2026-12-13 09:17 · 01Rwcxc48Y5h
 vai avanti
 
@@ -121,3 +118,6 @@ ok continua da solo se vuoi aggiungi aiutanti che ti servono per migliorare il l
 
 ## 2026-12-14 15:05 · 01Rwcxc48Y5h
 in generale  se metti aiutanti priorità a migliorare il lavoro non solo a velocità che mi importa poco finire prima verifica tutto claude.md preferenze tutto tutto tutto
+
+## 2026-12-14 16:07 · 01Rwcxc48Y5h
+ok fammi la prima domanda
