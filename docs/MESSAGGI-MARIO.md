@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-13 16:22 · 01Rwcxc48Y5h
-vai avanti
-
-## 2026-12-13 16:37 · 01Rwcxc48Y5h
-vai avanti
-
 ## 2026-12-13 17:33 · 01Rwcxc48Y5h
 hai altro da fare?
 
@@ -122,3 +116,9 @@ Vai avanti da solo
 
 ## 2026-12-14 19:11 · 01Rwcxc48Y5h
 non solo token ma anche modo di lavorare in  generale in Claude code io lo uso in cloude
+
+## 2026-12-14 20:37 · 01Rwcxc48Y5h
+Mi raccomando devono valere per tutto claude non solo oer questa sessione quindi non basarti su dati di sola questa sessione perché è da mesi che lavoro su claude code in cloude quindi deve migliorare rutto il mio sistema di lavoro valido per ogni progetto e sessione studia in modo accurato e geniale e professionale
+
+## 2026-12-14 21:15 · 01Rwcxc48Y5h
+1 si b18
