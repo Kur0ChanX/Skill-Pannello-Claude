@@ -176,7 +176,7 @@ def leggi_transcript(percorso, progetto, scelte):
 
 def modifiche_sporche(progetto, scelte):
     try:
-        r = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=all'], cwd=progetto,
+        r = subprocess.run(['git', '-c', 'core.quotepath=off', 'status', '--porcelain', '--untracked-files=all'], cwd=progetto,
                            capture_output=True, text=True, timeout=10)
     except Exception:
         return 0.0, ''
@@ -233,7 +233,7 @@ def main():
 
 def git_righe(progetto, *argomenti):
     try:
-        r = subprocess.run(['git', '-C', progetto, *argomenti], capture_output=True, text=True, timeout=4)
+        r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', progetto, *argomenti], capture_output=True, text=True, timeout=4)
     except (OSError, subprocess.TimeoutExpired):
         return []
     return [x for x in r.stdout.splitlines() if x.strip()] if r.returncode == 0 else []

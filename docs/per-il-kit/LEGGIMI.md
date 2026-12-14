@@ -128,3 +128,14 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 - In `avvio-check.py` la funzione `pannello_vecchio()` (chiamata dopo `mod_in_prova`): solo nel cloud e dove `origin/main` ha `sessioni/pubblicata.json`; al primo sguardo alla copia vecchia scrive il segno `~/.claude/.pannello-vecchio-dal`, avvisa solo se dopo più di un'ora è ancora vecchia; copia allineata = segno tolto. Negli altri progetti tace.
 - Prova: 8 controlli in fondo a `tools/test-avvio-check.py`. Patch: `2026-12-14-pannello-vecchio.patch`.
 
+
+## 28. Workflow: motore scritto per ogni aiutante quando la chat è su Fable o «max» (14/12, C9 rapporto 10)
+- Misura (gemello dei token, `tools/gemello-token.py --scenario S4`): il 13/12 gli aiutanti dei Workflow hanno ereditato Fable e «max» (105 $ contro 61 $ su Opus); resta aperta una parte da 20-25 $/giorno nei giorni con un giro di Workflow. `aiutanti.py` copre solo `Agent`.
+- Nel kit: hook `.claude/hooks/workflow-motore.py` (PreToolUse `Workflow`, in `settings.json` dopo `workflow-mario.py`, `|| true`, timeout 10). Parte solo con la chat su Fable o a «max»; legge il copione (anche `scriptPath`) e nega con le righe gli `agent()` senza `model` (o `agentType` dedicato) e, a «max», senza `effort`. Fable voluto: `model: 'fable'` scritto. Spento: `.claude/progetto.json` › `"workflow_motore": "spento"`. Il modo «metti» c'è ma è sconsigliato (serve `allow`, salta la conferma).
+- Prova: `tools/test-workflow-motore.py` (21 verdi, 3 copioni veri del 13/12 in `tools/copioni-workflow/`).
+
+## 29. Nomi di file con lettere accentate (14/12, C9 rapporto 09 P3)
+- Guasto provato: con `docs/novità.md` l'hook `file-nuovi` fermava due volte e il nome usciva `novit\303\240.md`. Rimedio: `git -c core.quotepath=off` in 9 hook (`avvio-check`, `cancello-fatto`, `file-nuovi`, `file-vecchi`, `foto-check`, `kit-push`, `piano`, `ponte-riassunto`, `scorta`). Prova nuova in `tools/test-file-nuovi.py` (rossa prima, verde dopo).
+
+## 30. Pacchetto unico per il kit (14/12, C9 rapporto 09 P1)
+- Le patch di questa cartella vanno una sopra l'altra e alcune righe sono solo a parole: applicate sul Kit 76 lasciavano 27 file diversi. `tools/per-il-kit.py` rifà a macchina UNA patch unica dal Kit 76 a oggi (54 file uguali al byte); prova `tools/test-per-il-kit.py` (20 ok). La chat del kit usa quella al posto delle patch sparse.
