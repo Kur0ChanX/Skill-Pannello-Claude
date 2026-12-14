@@ -1,5 +1,5 @@
 # 28 · Il piano «I riti li fa il codice» vale fuori da qui?
-Data: 14/12/2026 21:36-22:10 (ora da `TZ=Europe/Rome date`). Aiutante di ricerca, C9. Nessun commit.
+Data: 14/12/2026 21:36-21:38 (ora da `TZ=Europe/Rome date`). Aiutante di ricerca, C9. Nessun commit.
 
 **Letto**: piano `docs/lavori-in-corso/C9-ricerca-kit-intero.md:222-386` (passi interi, casi scorsi); `tools/per-il-kit.py`; `tools/scarica-kit.py`; `tools/estrai-kit.py:1-40, 205-280`; `.claude/hooks/kit-check.py:1-60`; `docs/per-il-kit/LEGGIMI.md` (titoli 1-40, testo 1-80); `docs/kit-progetto/PROPOSTE.md`, `INSTALLATO.txt`, `VERSIONE`; `docs/DA-FARE.md:16` (B12); `docs/PREFERENZE-CLAUDE.md`; `ambiente/avvio.sh`; `archivio/C9/misura/misura-progetto.py`; `pagina.json` della scratchpad; skill `pr` (righe 11-57); `REGOLE.md:68-71`; `tools/numero-scheda.py:1-30`; `.claude/progetto.json`.
 **Comandi**: `python3 -I tools/scarica-kit.py --versione` → «Kit 76 · 11/12/2026 · Preferenze v43» (uscita 0, 14/12 21:4x) · `python3 -I tools/per-il-kit.py --controlla` → «TUTTO-dal-kit-76.patch da rifare … 77 file del kit cambiati» · `git diff --diff-filter=A <installazione> HEAD` sulle cartelle del kit.
