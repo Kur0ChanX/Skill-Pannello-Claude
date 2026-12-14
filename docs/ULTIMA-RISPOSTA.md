@@ -1,9 +1,12 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (14/12/2026 08:12 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho provato dal vivo i nuovi aiutanti: funzionano.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
+✅ FATTO
+- **Controllo sugli aiutanti generici:** ho lanciato di proposito un aiutante generico senza motore scelto. Il controllo lo ha fermato e ha spiegato cosa usare.
+- **Il cercatore su un compito vero:** doveva leggere l'archivio della mod. Ha risposto giusto, con Sonnet e senza caricare le regole del progetto. Ogni volta che parte costa circa 0,12 $, contro circa 0,38 $ di un aiutante generico con Opus e 0,76 $ con Fable (stima a listino).
+- Salvato su GitHub.
 
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+───
+💡 PARERE
+Il cercatore ha capito bene il compito anche senza le regole …
