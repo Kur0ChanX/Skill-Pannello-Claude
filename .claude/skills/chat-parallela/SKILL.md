@@ -46,6 +46,8 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
 - Agente dedicato (`.claude/agents/`): `cercatore` (Sonnet, senza le regole del progetto: cercare, leggere, misurare, prove) o `analista` (Opus: giudizi, revisioni); mai `general-purpose` senza `model` (lo ferma l'hook `aiutanti.py`; Fable solo col piano → skill `fable-opus`), rapporto corto, ognuno i suoi file, poi le prove delle parti cambiate; vicino alla soglia niente aiutanti lunghi.
 - Nel brief di ogni aiutante: «rapporti e file nello scratchpad, mai nel progetto»; li copio io nel progetto e li salvo in un commit solo, prima del messaggio finale. Sennò il controllo git della piattaforma respinge il fine turno («uncommitted/untracked»: 13 volte il 13/12, C6 02-2).
 - Nel brief di ogni aiutante: «niente `send_message` a `@parent`, il rapporto torna con la consegna». In una chat aperta da un'altra con `create_session`, `@parent` è quella chat: l'11/12 un aiutante della Concierge r8 ha svegliato la Concierge 158, chiusa (spreco di token).
+- Regole vecchie (C9, misura del 14/12): gli aiutanti che ricevono le regole del progetto ne hanno una copia vecchia (5 su 5 dopo il cambio delle 14:07 UTC avevano la riga «Aiutanti» di prima). Regola cambiata in questa sessione e utile all'aiutante: la scrivo nel brief. `cercatore` e `analista` non le ricevono (le loro regole stanno nel loro file).
+
 
 ## Ponte tra progetti (C511 p.16, Mario 18/11)
 - Leggere un altro progetto di Mario (es. per copiare una soluzione): solo con l'ok scritto di Mario in chat. `add_repo` con `access: "read"` (con `push` la guardia lo nega), clone sparso in `/home/user/ponte/<repo>` (`git clone --filter=blob:none --sparse`, poi `git sparse-checkout set <cartelle>`), mai dentro il progetto.

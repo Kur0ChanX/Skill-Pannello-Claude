@@ -169,3 +169,7 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 
 ## 36. `workflow-mario.py` blocca anche fuori tempo (14/12, C9, dubbio del rapporto 15)
 - `"onFailure": "block"` anche sulla riga di `workflow-mario.py` in `settings.json` (regola di Mario «Workflow solo se lo scrivo io»): prima un controllo fuori tempo lasciava partire il copione. Prova in `tools/test-guardia.py` (rossa prima, verde dopo).
+
+## 37. Gli aiutanti ricevono le regole vecchie (14/12, C9 dubbio 3, misura)
+- Nei registri degli aiutanti: 5 su 5 lanciati dopo il cambio della riga «Aiutanti» di `REGOLE.md` (14/12 14:07 UTC) avevano la riga di prima. Se la copia si rinnova al riassunto: non provato.
+- Skill `chat-parallela` «Aiutanti»: regola cambiata in sessione e utile all'aiutante → nel brief. `cercatore` e `analista` hanno `omitClaudeMd: true`.
