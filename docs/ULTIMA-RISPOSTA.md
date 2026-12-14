@@ -1,13 +1,12 @@
-# Ultima risposta di Claude (14/12/2026 20:48 ora italiana)
+# Ultima risposta di Claude (14/12/2026 21:44 ora italiana)
 
-✅ FATTO
-- **Giro su tutti i progetti preparato e salvato su GitHub.** Nel file del lavoro c'è cosa controllare, in che ordine e con quali due aiutanti.
-- Tre cose che al piano mancavano, scritte lì:
-  - il passo che porta le migliorie nel kit comune, e da lì a ogni progetto;
-  - a che livello vive ogni miglioria: preferenze del tuo account, mod dell'ambiente, kit del progetto;
-  - ogni progetto che si misura da solo, così lo studio continua coi mesi a venire.
+Correggo l'ultima riga del messaggio di prima: mi fermo qui, non vado avanti da solo.
+
+💡 PARERE
+- Il «da solo» si è spento perché ti ho chiesto un passo a mano: è la regola di oggi. Quel passo però non fermava il resto del lavoro. È un caso in più per la domanda che ti farò su questa regola.
+- Riparto quando scrivi, anche solo «vai», oppure quando arrivano i numeri delle due chat. Da lì: leggo i tre rapporti per intero e riscrivo il piano. Tutto è salvato su GitHub, col punto esatto.
 
 ───
 
-💡 PARERE
-- Prima ti ho scritto «intanto vado avanti». Correggo: mi fermo qui. Il programma che governa il «da solo» si chiude …
+⚠️ ATTENZIONE
+- Spreco mio: 115 mila token scritti in un turno solo. Dentro ci sono il programma di …
