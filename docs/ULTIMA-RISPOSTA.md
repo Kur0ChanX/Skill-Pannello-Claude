@@ -1,9 +1,9 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (14/12/2026 09:05 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: vuoi una ricerca lunga e accurata su tutto il kit, cioè conflitti fra le regole, compattazione e cambio di motore, per spendere meno token senza ragionare peggio.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
+La ricerca è partita: quattro aiutanti lavorano insieme. Due **analisti** (Opus, il motore per i giudizi) cercano conflitti, doppioni e buchi fra regole, abilità e avvisi automatici, e studiano a fondo i 39 controlli automatici (**hook**). Due **cercatori** (Sonnet, più economico) raccolgono le novità dal web e i numeri dal **registro** della chat (il file dove resta ogni risposta e il suo costo).
 
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+───
+💡 PARERE
+- …
