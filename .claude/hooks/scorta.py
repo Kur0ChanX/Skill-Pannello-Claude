@@ -302,7 +302,7 @@ def togli_segreti(testo):
 
 def run(*args, env=None, inp=None, timeout=30):
     try:
-        r = subprocess.run(["git", *args], capture_output=True, text=True, timeout=timeout, cwd=CWD,
+        r = subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True, timeout=timeout, cwd=CWD,
                            env=env, input=inp)
         return r.returncode, r.stdout.strip()
     except Exception:

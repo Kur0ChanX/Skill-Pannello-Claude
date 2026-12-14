@@ -95,7 +95,7 @@ def run(*args, timeout=20):
     if timeout < 1:
         return 1, ""
     try:
-        r = subprocess.run(["git", *args], capture_output=True, text=True, timeout=timeout, cwd=CWD)
+        r = subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True, timeout=timeout, cwd=CWD)
         return r.returncode, r.stdout.strip()
     except Exception:
         return 1, ""

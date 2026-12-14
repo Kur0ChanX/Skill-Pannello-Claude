@@ -61,7 +61,7 @@ def leggi_ingresso():
 
 def git(*args, tempo=10):
     try:
-        return subprocess.run(['git', '-C', DIR, *args], capture_output=True, text=True, timeout=tempo).stdout.strip()
+        return subprocess.run(['git', '-c', 'core.quotepath=off', '-C', DIR, *args], capture_output=True, text=True, timeout=tempo).stdout.strip()
     except Exception:
         return ''
 

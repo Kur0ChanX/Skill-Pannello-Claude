@@ -83,7 +83,7 @@ NON_APP = re.compile(r'non-?app', re.I)
 
 def _git(radice, *argomenti):
     try:
-        r = subprocess.run(['git', '-C', radice, *argomenti], capture_output=True, text=True, timeout=10)
+        r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', radice, *argomenti], capture_output=True, text=True, timeout=10)
         return r.stdout if r.returncode == 0 else None
     except (OSError, subprocess.SubprocessError):
         return None

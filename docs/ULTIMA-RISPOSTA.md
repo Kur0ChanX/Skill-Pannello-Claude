@@ -1,9 +1,14 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (14/12/2026 14:38 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: il gemello dei token è pronto e l'ho provato io stesso. Ora parte la prova dal vivo del rimedio più grosso.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
+✅ FATTO
+- **Gemello dei token**: è un programma che rigioca il lavoro vero degli ultimi 3 giorni.
+  - Calcola 329,76 $ contro i 329,66 $ veri, quindi sbaglia di meno dell'1 per mille.
+  - Le prove sono verdi: i 4 guasti messi apposta li prende tutti.
+  - L'ho salvato su GitHub.
+- Quanto farebbe risparmiare ogni idea, misurato sul tuo lavoro vero (stime al giorno):
 
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+| Idea | Risparmio | Effetto per te |
+|-|-|-|
+| Aiutanti mai col motore più caro, se nessuno lo sceglie | ~31 …
