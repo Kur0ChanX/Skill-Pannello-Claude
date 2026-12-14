@@ -7,6 +7,8 @@ import json, os, subprocess, sys, tempfile
 QUI = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(QUI, "..", ".claude", "hooks", "spreco-token.py")
 TMP = tempfile.mkdtemp()
+NEGOZIO = tempfile.mkdtemp()  # C6 voce 5: archivio finto delle mod (vuoto = nessun limite letto)
+os.environ["SPRECO_STORE"] = NEGOZIO
 os.makedirs(os.path.join(TMP, ".git"))
 ok_n = 0
 
@@ -612,4 +614,25 @@ if os.path.exists(MISURA):
               and "--consegne 4.00 2.00 70000 2000 0" in r.stdout, "F6: misura su 3 file finti → medie e mediane attese", r.stdout + r.stderr)
     r = subprocess.run([sys.executable, "-I", MISURA, "--cartella", FINTI, "--escludi", "c"], capture_output=True, text=True, timeout=30)
     controlla("avvio: 2 · $ media 1.50" in r.stdout and "passaggio: 1 · $ media 3.00" in r.stdout, "F6: --escludi toglie la sessione", r.stdout)
+# C6 voce 5 (14/12): i limiti dell'account li salva la mod Sforzo (`costi.limiti`, dal motore) → avviso della settimana a
+# gradini (80, 90, 95 %), una volta per gradino e per sessione; settimana già ripartita o niente mod: muto.
+def limiti(pct, riparte="2099-01-05T13:00:00.000Z"):
+    with open(os.path.join(NEGOZIO, "sforzo_inline-x.json"), "w") as f:
+        json.dump({"values": {"costi": {"limiti": [{"kind": "five_hour", "percentUsed": 99},
+                                                   {"kind": "seven_day", "percentUsed": pct, "resetsAt": riparte}]}}}, f)
+limiti(50)
+c, out = lancia("inizio", sessione="lim")
+controlla(c == 0 and "LIMITE SETTIMANALE" not in out, "limiti: settimana al 50 % → muto (anche col 99 % delle 5 ore)", out)
+limiti(83)
+c, out = lancia("inizio", sessione="lim")
+controlla("LIMITE SETTIMANALE" in out and "83 %" in out and "cambio-account" not in out, "limiti: 83 % → una riga, senza cambio account", out)
+c, out = lancia("inizio", sessione="lim")
+controlla("LIMITE SETTIMANALE" not in out, "limiti: stesso gradino → muto", out)
+limiti(91)
+c, out = lancia("inizio", sessione="lim")
+controlla("91 %" in out and "cambio-account" in out, "limiti: 91 % → di nuovo, con la skill cambio-account", out)
+limiti(97, riparte="2020-01-01T00:00:00.000Z")
+c, out = lancia("inizio", sessione="lim2")
+controlla("LIMITE SETTIMANALE" not in out, "limiti: dato vecchio (settimana già ripartita) → muto", out)
+os.remove(os.path.join(NEGOZIO, "sforzo_inline-x.json"))
 print(f"ok {ok_n} controlli · ERRORI: 0")
