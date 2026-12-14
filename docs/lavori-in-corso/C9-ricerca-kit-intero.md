@@ -12,4 +12,5 @@
 
 ## Diario
 - 14/12 10:3x Tappa 1 lanciata (4 aiutanti).
-- PUNTO ESATTO: aspetto i 4 rapporti della tappa 1; poi lancio compattazione e cambio motore con le loro misure.
+- 14/12 10:4x Rapporto 05 (mondo) arrivato, nello scratchpad. Da verificare in tappa 3: «riassunto a riposo non in cloud» (contro il nostro registro, E17), `PreModelSwitch`, `model` e `context_window_size` negli hook, cache del livello che resta su Opus 5.5.
+- PUNTO ESATTO: aspetto 01, 02, 06; poi lancio compattazione e cambio motore con misure e novità.
