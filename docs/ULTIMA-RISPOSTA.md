@@ -1,9 +1,7 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (14/12/2026 09:29 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+È arrivato anche l'ultimo rapporto, sulla compattazione (il riassunto automatico della chat quando diventa troppo lunga). La notizia buona: il riassunto non fa perdere memoria. Ho controllato gli 11 riassunti fatti finora e dopo nessuno hai dovuto ripetermi cose né ho rifatto comandi o errori. C'è stato un solo caso in cui ho perso un tuo vincolo.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
+C'è un difetto vero nella mod Sforzo. Dovrebbe togliere dalla memoria della chat le abilità che non uso da tempo, ma non ne toglie nessuna, e così ogni riassunto si porta dietro circa 14 mila token in più.
 
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+Ho salvato su GitHub tutti e sei i …
