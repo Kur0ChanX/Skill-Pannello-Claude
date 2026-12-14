@@ -1,0 +1,40 @@
+{
+"account": "cba507",
+"sessione": "65300bd8ec0a",
+"giorno": "2026-12-14",
+"turni": 8,
+"peso": 4162755,
+"uscita": 151782,
+"contesto_max": 284397,
+"anomalie": [
+"29k token scritti in un turno",
+"40k token scritti in un turno",
+"50k token scritti in un turno",
+"4 aiutanti in un turno"
+],
+"remota": "01Rwcxc48Y5h",
+"aiutanti": 6,
+"strumenti": 158,
+"motori": {
+"opus": 4162755
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+324,
+30506913,
+282263,
+0,
+151782
+]
+},
+"costo": 11.3964,
+"blocchi": {
+"Stop 8 · Il turno finisce con una": 1
+},
+"esempi_blocchi": {
+"Stop 8 · Il turno finisce con una": [
+"08:01 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r13 · riassunto del motor»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q"
+]
+}
+}

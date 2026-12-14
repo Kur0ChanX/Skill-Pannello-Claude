@@ -1,9 +1,7 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (14/12/2026 09:08 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Prima tappa: è arrivato il primo dei quattro rapporti, quello sulle novità dal web. Gli altri tre sono ancora in corso.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
-
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+Due cose da controllare bene, perché toccano il risparmio:
+- **Riassunto da fermo:** il manuale dice che in cloud non c'è. Il nostro registro però ha già mostrato due riassunti fatti da fermo il 13/12. Per ora vale il registro; lo verifico nella terza tappa.
+- **Cambio di motore:** esiste un **hook** (un controllo automatico che parte prima di un'azione) che scatta prima di ogni cambio di motore. Potrebbe servire a evitare i cambi che costano di più. Lo studio nella …
