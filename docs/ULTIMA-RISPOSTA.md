@@ -1,9 +1,14 @@
-# Ultima risposta di Claude (13/12/2026 13:31 ora italiana)
+# Ultima risposta di Claude (14/12/2026 15:03 ora italiana)
 
-**Analisi chiusa: 22 temi su 22 con il rapporto**, tutti su GitHub (commit `e8c834c`, uguale a quello in rete).
+Ho capito: posso aggiungere aiutanti, purché servano a fare meglio e non solo più in fretta.
 
-Dagli ultimi due arrivati, due cose che contano:
-- **Le prove del kit sono prove vere, ma non tutte.** Un aiutante ha messo apposta 60 guasti in 3 controlli: le prove ne hanno scoperti 50. Due dei guasti non visti sono seri: l'avviso che mi fa passare le consegne potrebbe non partire, e le prove resterebbero verdi.
-- **Aggiornamento del kit**: un pacchetto arrivato a metà si installa lo stesso e si segna come «aggiornato».
-
-Sono entrambe nel resoconto (`archivio/C6/RESOCONTO.md`, …
+✅ FATTO
+- È partito un secondo inventore, con un compito diverso dal primo. Cerca:
+  - gli errori che tornano anche se avevamo messo un rimedio;
+  - le volte in cui hai dovuto ripetermi le cose;
+  - i controlli che fermano il lavoro senza motivo;
+  - dove aspetti di più.
+- Per ogni problema progetta un rimedio che rende l'errore impossibile, non uno che lo ricorda soltanto.
+- Il giudice finale diventa un gruppo di 3, ognuno con un punto di vista diverso:
+  1. soldi e misure;
+  2. te e le regole; …
