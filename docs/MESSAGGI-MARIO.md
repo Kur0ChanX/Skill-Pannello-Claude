@@ -2,24 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-13 09:25 · 01Rwcxc48Y5h
-riparti tu alle  13:21  ricordati lavoro finito alle 14
-
-## 2026-12-13 09:28 · 01Rwcxc48Y5h
-cosa abbiamo corretto solo sforzo?
-
-## 2026-12-13 09:29 · 01Rwcxc48Y5h
-l'interruzione dei multi agenti abbiamo finito tutta la ricerca o non co siamo riusciti?
-
-## 2026-12-13 09:30 · 01Rwcxc48Y5h
-e quindi?
-
-## 2026-12-13 09:31 · 01Rwcxc48Y5h
-non va ler niente bene mi sono raccomandato dall inizio ti ho mandato tutte le foto dei token per stare attento devi risolverr
-
-## 2026-12-13 09:35 · 01Rwcxc48Y5h
-ho paura che ho buttato un mucchio di token e ora ho un lavoro a metà
-
 ## 2026-12-13 09:38 · 01Rwcxc48Y5h
 fai un altro po' riesci
 
@@ -121,3 +103,21 @@ ok fammi la prima domanda
 
 ## 2026-12-14 16:10 · 01Rwcxc48Y5h
 2
+
+## 2026-12-14 16:45 · 01Rwcxc48Y5h
+1
+
+## 2026-12-14 16:54 · 01Rwcxc48Y5h
+3
+
+## 2026-12-14 16:55 · 01Rwcxc48Y5h
+è molto 1$ al giorno?
+
+## 2026-12-14 16:56 · 01Rwcxc48Y5h
+1
+
+## 2026-12-14 17:06 · 01Rwcxc48Y5h
+continua da solo
+
+## 2026-12-14 18:16 · 01Rwcxc48Y5h
+Hai finito tutto tutto non si può migliorare nient'altro?
