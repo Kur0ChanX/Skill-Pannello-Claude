@@ -26,7 +26,12 @@ def run(modo, dati, minuto):
 NOTIFICA = ("<task-notification>\n<task-type>queued-remote-notifications</task-type>\n<status>pending</status>\n"
             "<summary>1 unread notification (scheduled trigger (the stored prompt of a routine or task on this "
             "account): 1)</summary>\nNotifications are queued for this session.")
-FINE_AIUTANTE = "<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n<summary>Agent done</summary>"
+def fine(tid="a1"):
+    return (f"<task-notification>\n<task-id>{tid}</task-id>\n<tool-use-id>{tid}</tool-use-id>\n<status>completed</status>"
+            "\n<summary>Agent done</summary>\n</task-notification>")
+
+
+FINE_AIUTANTE = fine()
 
 
 def riga(tipo, testo="", **k):
@@ -39,11 +44,12 @@ def riga(tipo, testo="", **k):
                 "message": {"role": "user", "content": NOTIFICA}}
     if tipo == "fine-aiutante":
         return {"type": "user", "isSidechain": False, "uuid": k["uuid"], "origin": {"kind": "task-notification"},
-                "message": {"role": "user", "content": FINE_AIUTANTE}}
+                "message": {"role": "user", "content": fine(k.get("tid", "a1"))}}
     if tipo == "claude":
         return {"type": "assistant", "isSidechain": False, "message": {"content": [{"type": "text", "text": testo}]}}
     if tipo == "strumento":
-        x = {"type": "tool_use", "name": k.get("nome", "Bash"), "input": dict(k.get("inp") or {"command": "ls"})}
+        x = {"type": "tool_use", "id": k.get("id", "t1"), "name": k.get("nome", "Bash"),
+             "input": dict(k.get("inp") or {"command": "ls"})}
         return {"type": "assistant", "isSidechain": False, "message": {"content": [x]}}
     if tipo == "risultato":
         return {"type": "user", "isSidechain": False, "message": {"role": "user", "content": [
@@ -80,11 +86,11 @@ class Chat:
         self.righe += list(righe)
         return self
 
-    def stop(self, minuto=30, sid=None, attivo=False):
+    def stop(self, minuto=30, sid=None, attivo=False, extra=None):
         with open(self.p, "w", encoding="utf-8") as h:
             h.write("\n".join(json.dumps(x, ensure_ascii=False) for x in self.righe) + "\n")
         out = run("stop", {"transcript_path": self.p, "cwd": self.cwd, "session_id": sid or self.sid,
-                           "stop_hook_active": attivo}, minuto)
+                           "stop_hook_active": attivo, **(extra or {})}, minuto)
         return '"block"' in out
 
     def sveglia(self, lavoro=True):
@@ -127,7 +133,7 @@ ACCENDONO = [  # da spento, un solo messaggio: chiede la sveglia
     ("ok continua da solo", 444), ("ok continua da solo con la la mod cambio motore se è perfetto", 447),
     ("ok continua da solo per un bel po'", 456),
     ("ok continua da solo se vuoi aggiungi aiutanti che ti servono per migliorare il lavoro non per velocizzare", 468),
-    ("Leggi CLAUDE.md, docs/ERRORI.md e docs/PASSAGGIO-CONSEGNE.md; continua da sola dai «Prossimi passi».", 72),
+    ("[AVVIO] Leggi CLAUDE.md, docs/ERRORI.md e docs/PASSAGGIO-CONSEGNE.md; continua da sola dai «Prossimi passi».", 72),
     ("pausa pranzo, continua da solo", "critica"), ("non ti fermare, finisci la ricerca", "nuova"),
 ]
 NON_ACCENDONO = [  # da spento: niente sveglia
@@ -209,8 +215,8 @@ conta("4 turno", "aiutante in sottofondo ancora aperto: non chiede",
 conta("4 turno", "aiutante in primo piano (già finito): chiede",
       caso([M(ON)], righe_turno=[riga("strumento", nome="Agent", inp={"run_in_background": False})]) is True)
 conta("4 turno", "comando in sottofondo finito nel turno (notifica in coda): chiede",
-      caso([M(ON)], righe_turno=[riga("strumento", inp={"command": "x", "run_in_background": True}),
-                                 riga("coda", FINE_AIUTANTE, ts=ora(12), kind="task-notification")]) is True)
+      caso([M(ON)], righe_turno=[riga("strumento", id="b1", inp={"command": "x", "run_in_background": True}),
+                                 riga("coda", fine("b1"), ts=ora(12), kind="task-notification")]) is True)
 conta("4 turno", "Workflow lanciato e ancora aperto: non chiede",
       caso([M(ON)], righe_turno=[riga("strumento", nome="Workflow", inp={})]) is False)
 c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
@@ -261,6 +267,62 @@ def contesto_valido(out):
 
 
 conta("7 promemoria", "riga valida (JSON del contesto)", contesto_valido(Chat().mario(ON)))
+# 9 · secondo sguardo (analista 14/12, difetti A-I)
+META = lambda t: {"type": "user", "isMeta": True, "message": {"role": "user", "content": "Stop hook feedback: " + t}}
+RISULTATO = lambda tid, testo, err=False: {"type": "user", "message": {"role": "user", "content": [
+    {"type": "tool_result", "tool_use_id": tid, "is_error": err, "content": testo}]}}
+c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto il pezzo.")); c.stop(1)
+c.aggiungi(META("manca la sveglia"), riga("claude", "Tutto chiuso.\nLAVORO FINITO")); c.stop(2, attivo=True)
+c.aggiungi(riga("fine-aiutante", n=c.aumenta(), tid="b1"), riga("strumento"), riga("risultato"), riga("claude", "Ok."))
+conta("9 sguardo", "A · LAVORO FINITO scritto dopo il blocco, poi una notifica: niente sveglia", c.stop(5) is False)
+conta("9 sguardo", "B · domanda, risposta «1» in coda, poi lavoro: chiede", caso([M(ON)], righe_turno=[
+    riga("claude", "❓ DOMANDE\n**DOMANDA B1**\n1 sì\n2 no"), riga("coda", "1", ts=ora(10)), riga("strumento")],
+    quando_stop=12) is True)
+conta("9 sguardo", "C · una frase che cita «LAVORO FINITO» o «❓ DOMANDE»: chiede", caso([M(ON)], righe_turno=[
+    riga("claude", "Aggiungo al test il caso «LAVORO FINITO»; con ❓ DOMANDE niente sveglia.")]) is True)
+c = Chat(); c.mario(ON)
+c.aggiungi(riga("strumento", nome="Agent", id="A", inp={"prompt": "A"}), riga("risultato"), riga("claude", "Lanciato A."))
+c.stop(2); c.mario("grazie, intanto lancia anche B", 3)
+c.aggiungi(riga("strumento", nome="Agent", id="B", inp={"prompt": "B"}), riga("risultato"),
+           riga("coda", fine("A"), ts=ora(6), kind="task-notification"), riga("claude", "A finito, B in corso."))
+conta("9 sguardo", "D · A (turno prima) finito, B lanciato ora e aperto: niente sveglia", c.stop(7) is False)
+c.aggiungi(riga("fine-aiutante", n=c.aumenta(), tid="B"), riga("strumento"), riga("risultato"), riga("claude", "B salvato."))
+conta("9 sguardo", "D · poi finisce anche B: chiede", c.stop(9) is True)
+c = Chat(); c.mario(ON); c.aggiungi(riga("strumento", nome="Agent", id="Z", inp={}), riga("claude", "Lanciato."))
+conta("9 sguardo", "D · Stop con background_tasks vuoto (campo del motore) vince sulla memoria: chiede",
+      c.stop(3, extra={"background_tasks": []}) is True)
+conta("9 sguardo", "D · Stop con background_tasks pieno: niente sveglia",
+      c.stop(4, extra={"background_tasks": [{"id": "Z"}]}) is False)
+conta("9 sguardo", "E · lancio di un aiutante rifiutato da un hook: chiede", caso([M(ON)], righe_turno=[
+    riga("strumento", nome="Agent", id="E1", inp={"prompt": "x"}), RISULTATO("E1", "PreToolUse:Agent hook error", True)]) is True)
+c = Chat(); c.mario(ON)
+c.aggiungi(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}), riga("risultato"),
+           riga("claude", "Pezzo 1 fatto.")); c.stop(1)
+c.aggiungi(riga("fine-aiutante", n=c.aumenta(), tid="x2"), riga("strumento"), riga("risultato"), riga("claude", "Visto."))
+conta("9 sguardo", "F · notifica con la sveglia ancora in volo: non ne chiede una seconda", c.stop(2) is False)
+conta("9 sguardo", "F · sveglia mai arrivata dopo 5 minuti: chiede", c.stop(7) is True)
+c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto.")); c.stop(1)
+for k in range(1, 10):
+    c.sveglia(); c.stop(1 + 2 * k)
+conta("9 sguardo", "G · alla 10ª ripartenza il promemoria dice «l'ultima»", "l'ultima" in run("prompt", {
+    "prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 21))
+c.sveglia(); c.stop(21)
+conta("9 sguardo", "G · a modo chiuso il promemoria dice «CHIUSO»", "CHIUSO" in run("prompt", {
+    "prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 23))
+c = Chat(); c.mario(ON)
+c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "❓ DOMANDE\n**DOMANDA B2**\n1 sì\n2 no")); c.stop(2)
+run("prompt", {"prompt": "", "cwd": c.cwd, "session_id": c.sid}, 4)
+c.aggiungi({"type": "user", "uuid": "img1", "origin": {"kind": "human"}, "message": {"role": "user", "content": [
+    {"type": "image", "source": {"type": "base64", "data": "x"}}]}}, riga("strumento"), riga("risultato"),
+    riga("claude", "Visto la foto, corretto."))
+conta("9 sguardo", "H · foto sola di Mario dopo una domanda: chiede", c.stop(6) is True)
+conta("9 sguardo", "I · sveglia suonata a metà turno e già letta: chiede", caso([M(ON)], righe_turno=[
+    riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}), riga("claude", "Pezzo fatto."),
+    META("titolo da allineare"), riga("strumento", nome="ReadNotifications", id="t9", inp={}),
+    RISULTATO("t9", "1 notification: scheduled trigger: da solo: riprendi")]) is True)
+c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "x"))
+c.righe.append({"type": "user", "isCompactSummary": True, "message": {"role": "user", "content": "Riassunto: ferma"}})
+conta("9 sguardo", "riassunto della chat non è un messaggio di Mario: chiede", c.stop(3) is True)
 # 8 · errori: silenzio
 r = subprocess.run([sys.executable, "-I", HOOK, "stop"], input="non json", capture_output=True, text=True)
 conta("8 errori", "ingresso rotto: uscita 0 e silenzio", r.returncode == 0 and r.stdout == "")
