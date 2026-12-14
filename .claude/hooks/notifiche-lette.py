@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Notifiche lette prima di chiudere il turno (hook Stop, E357: Principale 572 il 10/11 ha rifatto a Mario una domanda
 a cui aveva già risposto, perché un messaggio di un'altra chat aspettava in coda e non aveva chiamato ReadNotifications).
+C9-13 P4 (14/12): una notifica fatta SOLO di sveglie («scheduled trigger», le mie send_later) non conta: arriva comunque
+come turno nuovo e non porta risposte di Mario (4 blocchi falsi su 4 nel registro 12-14/12). Accanto a qualunque altra
+voce (altre chat, GitHub, formato nuovo) blocca come prima: sbaglia dalla parte sicura.
 
 Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se nella trascrizione l'ultima notifica messa in coda
 (riga `queue-operation` «enqueue» con `queued-remote-notifications`: messaggi di altre chat, GitHub, sveglie) è più nuova
@@ -11,10 +14,21 @@ Prova: python3 -I tools/test-notifiche-lette.py
 """
 import datetime
 import json
+import re
 import sys
 
 SEGNO_CODA = "queued-remote-notifications"
 STRUMENTO = "ReadNotifications"
+RIASSUNTO = re.compile(r"<summary>(.*?)</summary>", re.S)
+
+
+def solo_sveglie(contenuto):
+    """C9-13 P4: True se la notifica in coda è fatta solo di sveglie («scheduled trigger (…): N»)."""
+    m = RIASSUNTO.search(contenuto)
+    if not m or "scheduled trigger" not in m.group(1):
+        return False
+    resto = re.sub(r"scheduled trigger \([^)]*\):\s*\d+", "", m.group(1))
+    return not re.search(r"[A-Za-z][^():,]*:\s*\d+", resto)
 
 
 def ultimi_orari(percorso):
@@ -24,8 +38,9 @@ def ultimi_orari(percorso):
         for riga in f:
             if '"queue-operation"' in riga and SEGNO_CODA in riga:
                 d = json.loads(riga)
+                testo = str(d.get("content", ""))
                 if d.get("type") == "queue-operation" and d.get("operation") == "enqueue" \
-                        and SEGNO_CODA in str(d.get("content", "")):
+                        and SEGNO_CODA in testo and not solo_sveglie(testo):
                     coda = max(coda, str(d.get("timestamp", "")))
             elif STRUMENTO in riga and '"tool_use"' in riga and '"assistant"' in riga:
                 d = json.loads(riga)
@@ -56,7 +71,7 @@ def main():
     coda, letta = ultimi_orari(dati["transcript_path"])
     if not coda or coda <= letta:
         return 0
-    print(f"Notifica non letta (in coda dalle {ora_italiana(coda)}: messaggio di un'altra chat, GitHub o sveglia, E357): "
+    print(f"Notifica non letta (in coda dalle {ora_italiana(coda)}: messaggio di un'altra chat o GitHub, E357): "
           "chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), "
           "correggi il messaggio finale.", file=sys.stderr)
     return 2

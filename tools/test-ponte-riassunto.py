@@ -523,6 +523,47 @@ for k in (1, 2):
     subprocess.run(['git', '-C', str(c), '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', f'altrove {k}'], check=True)
 subprocess.run(['git', '-C', str(c), 'push', '-q', 'origin', ramo], check=True, capture_output=True)
 controlla('ramo indietro di 2 (fetch e merge normale prima di lavorare)' in parte_a(), 'C6 15-3: origin avanti di 2 → «ramo indietro di 2»')
+# C9 (nuova, 14/12): dopo il riassunto la PROPRIA scorta con lavoro che il ramo non ha → una riga «SCORTA DA UNIRE»,
+# solo dai riferimenti locali che scorta.py scrive (niente rete, niente merge dentro l'hook)
+subprocess.run(G + ['pull', '-q', '--no-rebase', 'origin', ramo], check=True, capture_output=True)
+gitdir_t = pathlib.Path(subprocess.run(G[:3] + ['rev-parse', '--absolute-git-dir'], capture_output=True, text=True).stdout.strip())
+(gitdir_t / 'scorta-sessione').write_text('ABC123DEF456 20261214\n', encoding='utf-8')
+(gitdir_t / 'scorta-ruolo').write_text('principale\n', encoding='utf-8')
+nome_s = f'scorta-principale-20261214-ABC123DEF456/{ramo}'
+idx = {**os.environ, 'GIT_INDEX_FILE': str(gitdir_t / 'indice-prova-scorta')}
+subprocess.run(G[:3] + ['read-tree', 'HEAD'], check=True, env=idx)
+blob = subprocess.run(G[:3] + ['hash-object', '-w', '--stdin'], input='lavoro solo nella scorta\n', capture_output=True, text=True, check=True).stdout.strip()
+subprocess.run(G[:3] + ['update-index', '--add', '--cacheinfo', f'100644,{blob},app/scorta.js'], check=True, env=idx)
+albero_s = subprocess.run(G[:3] + ['write-tree'], capture_output=True, text=True, check=True, env=idx).stdout.strip()
+punta_s = subprocess.run(G + ['commit-tree', albero_s, '-p', 'HEAD', '-m', 'Scorta automatica (prova)'], capture_output=True, text=True, check=True).stdout.strip()
+subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_s], check=True)
+t = parte_a()
+controlla(f'SCORTA DA UNIRE: git merge --no-edit origin/{nome_s}' in t, 'C9: propria scorta con lavoro non nel ramo → «SCORTA DA UNIRE: git merge --no-edit origin/…»')
+controlla(subprocess.run(['git', '-C', str(o), 'rev-parse', '-q', '--verify', f'refs/heads/{nome_s}'], capture_output=True).returncode != 0
+          and subprocess.run(G[:3] + ['merge-base', '--is-ancestor', punta_s, 'HEAD'], capture_output=True).returncode != 0,
+          'C9: l\'hook non spinge né unisce la scorta (solo l\'avviso)')
+subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', 'HEAD'], check=True)
+controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: scorta già nel ramo → niente riga')
+subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', punta_s], check=True)
+controlla(f'SCORTA DA UNIRE: git merge --no-edit refs/{nome_s}' in parte_a(), 'C9: scorta solo locale (push non riuscito) → la riga col riferimento locale')
+subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', 'HEAD'], check=True)
+# la scorta copia anche il lavoro non salvato di questa chat (git add -A): se qui c'è già (anche più nuovo) → muto
+(d / 'app' / 'scorta.js').write_text('versione più nuova, non salvata\n', encoding='utf-8')
+subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_s], check=True)
+controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: la scorta ha solo il lavoro non salvato di questa chat → niente riga')
+# … ma un messaggio di Mario che il ramo non ha → la riga, anche con il lavoro non salvato
+subprocess.run(G[:3] + ['read-tree', punta_s], check=True, env=idx)
+blob = subprocess.run(G[:3] + ['hash-object', '-w', '--stdin'], capture_output=True, text=True, check=True,
+                      input='# Messaggi di Mario\n\n## 2026-12-14 16:00 · ABC123DEF456\nmessaggio arrivato prima del riassunto\n').stdout.strip()
+subprocess.run(G[:3] + ['update-index', '--add', '--cacheinfo', f'100644,{blob},docs/MESSAGGI-MARIO.md'], check=True, env=idx)
+albero_m = subprocess.run(G[:3] + ['write-tree'], capture_output=True, text=True, check=True, env=idx).stdout.strip()
+punta_m = subprocess.run(G + ['commit-tree', albero_m, '-p', 'HEAD', '-m', 'Scorta automatica (messaggio)'], capture_output=True, text=True, check=True).stdout.strip()
+subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_m], check=True)
+controlla(f'SCORTA DA UNIRE: git merge --no-edit origin/{nome_s}' in parte_a(), 'C9: messaggio di Mario solo nella scorta → la riga')
+(d / 'app' / 'scorta.js').unlink()
+(gitdir_t / 'scorta-sessione').write_text('ALTRA999 20261214\n', encoding='utf-8')
+subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_s], check=True)
+controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: scorta di un\'altra sessione → niente riga (si unisce solo la propria)')
 shutil.rmtree(o)
 shutil.rmtree(c.parent)
 shutil.rmtree(d)

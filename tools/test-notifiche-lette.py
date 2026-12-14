@@ -76,5 +76,20 @@ with tempfile.TemporaryDirectory() as tmp:
     r = subprocess.run([sys.executable, "-I", HOOK], input=json.dumps({"transcript_path": os.path.join(tmp, "rotta.jsonl")}),
                        capture_output=True, text=True, timeout=30)
     controlla(r.returncode == 0 and r.stderr == "", "riga rotta → silenzio", r.stderr)
+    # 8. C9-13 P4: le MIE sveglie (send_later, «scheduled trigger») non fermano il turno: arrivano comunque come turno
+    # nuovo (4 blocchi falsi su 4 nel registro del 12-14/12). Testo vero del registro.
+    SVEGLIA = ("<task-notification>\n<task-type>queued-remote-notifications</task-type>\n<status>pending</status>\n"
+               "<summary>1 unread notification (scheduled trigger (the stored prompt of a routine or task on this account): 1)"
+               "</summary>\n</task-notification>")
+    c, err = stop([letta("2026-12-13T00:00:00.000Z"), in_coda("2026-12-13T00:47:00.000Z", SVEGLIA)], tmp=tmp)
+    controlla(c == 0 and err == "", "C9-13 P4: solo una mia sveglia in coda → passa", f"{c} {err}")
+    MISTA = SVEGLIA.replace("account): 1)", "account): 1, message from another Claude session: 1)").replace("1 unread notification", "2 unread notifications")
+    c, err = stop([letta("2026-12-13T00:00:00.000Z"), in_coda("2026-12-13T00:47:00.000Z", MISTA)], tmp=tmp)
+    controlla(c == 2 and "E357" in err, "C9-13 P4: sveglia + messaggio di un'altra chat → blocca come prima", f"{c} {err}")
+    c, err = stop([in_coda("2026-12-13T00:40:00.000Z"), in_coda("2026-12-13T00:47:00.000Z", SVEGLIA)], tmp=tmp)
+    controlla(c == 2, "C9-13 P4: messaggio d'altra chat non letto, poi una sveglia → blocca ancora", f"{c} {err}")
+    STRANA = SVEGLIA.replace("account): 1)", "account): 1, something new: 1)")
+    c, err = stop([in_coda("2026-12-13T00:47:00.000Z", STRANA)], tmp=tmp)
+    controlla(c == 2, "C9-13 P4: formato nuovo accanto alla sveglia → blocca (sbaglia dalla parte sicura)", f"{c} {err}")
 
 print(f"OK: {ok_n} controlli di notifiche-lette.py")
