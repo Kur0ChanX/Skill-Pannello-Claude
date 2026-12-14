@@ -55,15 +55,28 @@ def kit():
     except Exception:
         eventi = {"errore": 1}
     inst = [r.split() for r in leggi("docs/kit-progetto/INSTALLATO.txt").split("\n") if len(r.split()) == 3]
-    skill = {os.path.basename(os.path.dirname(s)): os.path.getsize(s)
-             for s in glob.glob(os.path.join(P, ".claude/skills/*/SKILL.md"))}
+    del_kit = {c for _, _, c in inst}
+    skill, sue = {}, []
+    for s in glob.glob(os.path.join(P, ".claude/skills/*/SKILL.md")):
+        if os.path.relpath(s, P) in del_kit:
+            skill[os.path.basename(os.path.dirname(s))] = os.path.getsize(s)
+        else:
+            sue.append(os.path.getsize(s))
     try:
         interruttori = sorted((json.loads(leggi(".claude/progetto.json") or "{}") or {}).keys())
     except Exception:
         interruttori = []
+    try:
+        fine_turno = [(re.findall(r"([a-z0-9-]+)\.(?:py|sh)", x.get("command", "")) or ["?"])[-1]
+                      for g in json.loads(leggi(".claude/settings.json") or "{}").get("hooks", {}).get("Stop", [])
+                      for x in g.get("hooks", [])]
+    except Exception:
+        fine_turno = []
     return {"versione": leggi("docs/kit-progetto/VERSIONE").split("\n")[0][:40],
             "hook_file": len(glob.glob(os.path.join(P, ".claude/hooks/*.py"))), "hook_per_evento": eventi,
+            "hook_di_fine_turno_in_ordine": fine_turno,
             "file_installati": len(inst), "file_cambiati_qui": sum(1 for a, b, _ in inst if a != b), "skill_byte": skill,
+            "skill_solo_del_progetto": {"quante": len(sue), "byte": sum(sue)},
             "sempre_caricati_byte": {n: len(leggi(n).encode()) for n in ("CLAUDE.md", "docs/kit-progetto/REGOLE.md")},
             "interruttori": interruttori}
 
