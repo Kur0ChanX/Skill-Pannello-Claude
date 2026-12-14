@@ -753,8 +753,9 @@ def sc_S7(G):
     sk = {i + 1: r['skill'] for i, r in enumerate(G['riassunti'])}
     n = sum(1 for v in sk.values() if v)
     return _sc_base(G, 'S7', 'la mod Sforzo toglie davvero le skill vecchie dopo il riassunto',
-                    lambda k: (sk.get(k, 0) / 3.5, sk.get(k, 0) / 2.8),
-                    ['token tolti = caratteri veri delle skill rimesse dal motore (`invoked_skills`) / 3,5 .. / 2,8 (il rapporto 03 dice che /3,5 sottostima di ~1/4)',
+                    # 14/12: caratteri per token misurati sul registro (coppie di risposte vicine, testo hook italiano+emoji): 1,34 .. 2,34 (mediana 1,76)
+                    lambda k: (sk.get(k, 0) / 2.34, sk.get(k, 0) / 1.34),
+                    ['token tolti = caratteri veri delle skill rimesse dal motore (`invoked_skills`) / 2,34 .. / 1,34 (misura del registro 14/12)',
                      'solo nei tratti dove le skill c\'erano davvero',
                      'qualità delle domande a Mario senza il testo della skill `domande`: non misurata (rapporto 03)'],
                     dict(tratti_con_skill=n, caratteri=sorted(set(sk.values()))))
@@ -763,9 +764,10 @@ def sc_S7(G):
 def sc_S8(G, obiettivo=4000):
     pc = {i + 1: r['ponte'] for i, r in enumerate(G['riassunti'])}
     return _sc_base(G, 'S8', 'ponte del riassunto più corto (~%d caratteri)' % obiettivo,
-                    lambda k: (max(0, pc.get(k, 0) - obiettivo) / 3.5, max(0, pc.get(k, 0) - obiettivo) / 2.8),
+                    # 14/12: stessa misura del registro: 1,34 .. 2,34 caratteri per token (italiano+emoji)
+                    lambda k: (max(0, pc.get(k, 0) - obiettivo) / 2.34, max(0, pc.get(k, 0) - obiettivo) / 1.34),
                     ['caratteri veri del ponte = testo `SessionStart` dopo ogni riassunto (ponte-riassunto.py)',
-                     'nuovo ponte = %d caratteri (rapporto 03 C9-3-3), token = caratteri / 3,5 .. / 2,8' % obiettivo,
+                     'nuovo ponte = %d caratteri (rapporto 03 C9-3-3), token = caratteri / 2,34 .. / 1,34 (misura 14/12)' % obiettivo,
                      'nessun effetto sulla memoria (il rapporto 03 toglie solo parti mai usate): IPOTESI'],
                     dict(ponti_caratteri=[pc[k] for k in sorted(pc)]))
 
