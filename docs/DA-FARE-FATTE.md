@@ -8,3 +8,4 @@
 - 12/12 14:02 · Kit: la chat del kit ha messo i punti 3-5 (prove 50/50) e la sveglia di ogni notte alle 01:37 che legge docs/per-il-kit/ (foto archivio/C1/mario-2026-12-12-1402-kit-risposta-*.jpg).
 - 12/12 · Riga Sforzo → Mario «1»: a ogni risposta, anche senza cambi (v0.5.1).
 - 12/12 · 🔎 riga «🧠 Sforzo» sotto ogni risposta → Mario «la riga Sforzo si vede sul telefono».
+- 14/12 · C9 · fatte e viste: tabella delle proposte e tabella finale del giro 2 in chat (Mario 16:07 «ok fammi la prima domanda»); idee del giro 2 alla prova di 3 giudici (`archivio/C9/rapporti/12-giudizio-*.md`).

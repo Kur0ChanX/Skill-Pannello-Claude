@@ -155,3 +155,10 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 - `REGOLE.md` «Domande a Mario»: «cose irreversibili» come nelle Preferenze (7.140 token su 7.160).
 - `tools/per-il-kit.py`: ogni programma parte con la sua prova; uso consigliato `git apply --3way` (patch con `--full-index`).
 - `.claude/agents/analista.md`: `omitClaudeMd: true` e le sue regole nel file (gli aiutanti ricevevano le regole del progetto rivolte alla chat, e una copia vecchia).
+
+## 34. Modo «da solo»: riparto con una sveglia (14/12, C9 B14 = 2, Mario)
+- Hook nuovo `.claude/hooks/da-solo.py` (UserPromptSubmit `prompt` + Stop `stop`), prova `tools/test-da-solo.py` (98 casi, 81 frasi vere di Mario; il prototipo esce ROSSO su 12).
+- Con «continua da solo» (o «vai avanti», «fai un altro po'», «fino alle 14») il modo si accende per 4 ore (fino a 8 con l'ora detta). Lo spengono «ferma», «pausa», «aspetta», «basta», «non continuare» o una domanda di Mario; una richiesta nuova NO (scelta di Mario).
+- A ogni messaggio di Mario, col modo acceso, una riga di contesto ricorda la sveglia. Finito un pezzo, PRIMA del messaggio finale: `send_later` di 1 minuto. Ogni resoconto resta l'ultimo del suo turno e i messaggi di Mario entrano fra un turno e l'altro (mai un turno lungo ore).
+- Lo Stop ferma UNA volta solo se manca la sveglia (o un lavoro in sottofondo ancora aperto). Niente sveglia con ❓ DOMANDE, 🛑, 👉 DA FARE TU, una domanda nelle ultime righe o «LAVORO FINITO»: poi il modo aspetta un messaggio di Mario.
+- Tetto: 10 ripartenze di fila senza Mario; una ripartenza senza strumenti chiude il modo. Memoria per sessione in `.git/da-solo/`.

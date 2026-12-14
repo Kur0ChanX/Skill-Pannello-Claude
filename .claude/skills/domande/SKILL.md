@@ -18,6 +18,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
 - Scritta come a chi la legge per la prima volta, di facile apprendimento (Mario 31/10 19:0x): cos'è la cosa in una riga, dove la tocca nell'app, cosa succede con ogni scelta (il giorno dopo, per le colleghe), il consiglio col perché. Mai dare per saputo il contesto di ieri.
 
 - **Turni brevi**: il turno si chiude con una riga di stato e un comando in sottofondo che mi risveglia, poi riparto. Avviso della piattaforma «uncommitted changes» a lavoro a metà: salvo e spingo solo i documenti, il codice non provato resta nel contenitore (lo copre `scorta.py`); rispondo in 3 parole (C455, 176 blocchi in 7 giorni).
+- **Da solo** (Mario 14/12, B14 = 2): dopo «continua da solo» la sveglia è `send_later` di 1 minuto, messa PRIMA del messaggio finale; con ❓, 🛑, 👉 o «LAVORO FINITO» niente sveglia. Una richiesta nuova di Mario non spegne il modo; «ferma», «pausa», «aspetta» o una sua domanda sì. Lo ricorda e lo controlla l'hook `da-solo.py`.
 - **Una volta sola**: le righe di stato contano come dette, `✅ FATTO` porta solo il nuovo; si ripete solo «⚠️ Aspettano te». Hook che ripete: 3-5 parole.
 
 ## Passi a mano
