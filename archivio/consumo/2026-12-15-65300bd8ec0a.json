@@ -2,37 +2,37 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-15",
-"turni": 24,
-"peso": 15133134,
-"uscita": 924257,
+"turni": 33,
+"peso": 19450721,
+"uscita": 1213319,
 "contesto_max": 299806,
 "anomalie": [
-"83k token scritti in un turno",
-"50k token scritti in un turno",
-"53k token scritti in un turno",
-"36k token scritti in un turno",
-"63k token scritti in un turno",
 "27k token scritti in un turno",
 "114k token scritti in un turno",
 "29k token scritti in un turno",
 "37k token scritti in un turno",
-"63k token scritti in un turno"
+"63k token scritti in un turno",
+"50k token scritti in un turno",
+"34k token scritti in un turno",
+"28k token scritti in un turno",
+"25k token scritti in un turno",
+"78k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
-"aiutanti": 17,
-"strumenti": 625,
+"aiutanti": 23,
+"strumenti": 828,
 "motori": {
-"fable": 12670077,
+"fable": 16987664,
 "opus": 2463057
 },
 "bilancia": 2,
 "grezzi": {
 "fable": [
-664,
-65791272,
-1634365,
+912,
+88048291,
+2151426,
 0,
-809466
+1098528
 ],
 "opus": [
 152,
@@ -42,7 +42,7 @@
 114791
 ]
 },
-"costo": 79.3684,
+"costo": 103.6572,
 "blocchi": {
 "Stop 11 · 📮 1 righe di oggi": 1,
 "Stop 8 · Il turno finisce con una": 1,
@@ -65,9 +65,9 @@
 "12:12 · Segno delle domande nel titolo «🟢 🧩 Principale r29 · piano con Fable» (era «🟢 🧩 Principale r29 ❓3 · piano con Fable»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in"
 ]
 },
-"costo_fredde": 4.8818,
-"memoria_scaduta": 5,
-"ricreati": 348541,
+"costo_fredde": 6.1705,
+"memoria_scaduta": 6,
+"ricreati": 429085,
 "fredde": [
 [
 102,
@@ -92,6 +92,11 @@
 [
 95,
 133,
+0
+],
+[
+80,
+126,
 0
 ]
 ]

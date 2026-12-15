@@ -1,11 +1,18 @@
-# Ultima risposta di Claude (15/12/2026 15:53 ora italiana)
+# Ultima risposta di Claude (15/12/2026 19:16 ora italiana)
+
+Ho capito: continuo io con Fable.
 
 ✅ FATTO
-- Passo A5: presa la misura di partenza di questo progetto e salvata nel repo. Prima ho controllato cosa c'era dentro: solo numeri e nomi tecnici, niente di privato (il repo è pubblico).
-- La tappa 0 è finita, salvo un passo che aspetta te (B25).
-- Corretto un difetto: il tuo «Fable vai e quanto manca…?» non veniva letto come ordine, perché aveva una domanda accanto. Ora una frase così viene capita. 6 prove nuove, tutte verdi.
-- Tutto salvato su GitHub.
+- Scelta registrata: il piano lo esegue Fable. Domanda B30 chiusa, nella pagina e nella lista.
+- Salvato su GitHub (commit `ddc40e7`, uguale in locale e su GitHub).
 
 ───
-💡 PARERE · da dove partiamo (numeri misurati su questa chat, dal 12/12)
-- Quasi un terzo del lavoro della chat (32 %) va in …
+💡 PARERE
+- La chat è quasi piena: fra poco si riassume da sola. Per questo il passo nuovo (correggere lo strumento di misura) parte nel prossimo turno, fra un minuto, e non adesso.
+- Aiutanti in questo turno: nessuno.
+
+───
+⚠️ Aspettano te: 4
+- 🛑 Principale r28 · B26 · dove vive il kit unico per tutti i…
+- Principale r4 · B12 · con l'altro account collegare GitHub
+- Principale r28 · …
