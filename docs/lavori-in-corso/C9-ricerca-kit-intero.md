@@ -313,7 +313,7 @@ Lettura a freddo: —
 
 ## Giro 5 «da zero» (Mario 15/12 09:06) · r25
 Disegno del giro: negli appunti del 15/12 09:06 (sopra). Materiale in `archivio/C9/giro5/`: `numeri.md` (scheda dei fatti), `misura-base.md` (dove va la spesa), `fatti-piattaforma.md` (cosa offre oggi la piattaforma), `strada-*.md` (le strade degli aiutanti).
-### Idee mie, scritte PRIMA di leggere gli aiutanti (15/12 09:25: così il confronto vale nei due sensi)
+### Idee mie, scritte PRIMA di leggere gli aiutanti (15/12 09:18: così il confronto vale nei due sensi)
 - IPOTESI DI FONDO (la prova è `misura-base.md`): ogni passo costa in proporzione a quanto è piena la chat. Dopo un riassunto si riparte da 110-150k; un aiutante parte da poche decine di k. Se la misura lo conferma, la leva più grande non è una regola in più: è tenere sottile la chat che parla con Mario e fare il lavoro in contesti nuovi e piccoli.
 - STRADE INTERE:
   - S0 · il kit di oggi (regole sempre caricate, ~40 hook, skill lunghe, chat lunghe col riassunto).
