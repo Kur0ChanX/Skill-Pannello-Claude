@@ -1,0 +1,48 @@
+(0) EPISODI RIFATTI: $ dopo per riga (da confrontare con la tabella)
+  fine turno promesse.py · 23 · 46.0 · 4.1375 · a blocco 0.18 $ · chiuso da: fine turno riuscita 21, messaggio utente 2
+  fine turno titolo-giallo.py · 26 · 49.0 · 3.1257 · a blocco 0.12 $ · chiuso da: fine turno riuscita 24, altro blocco 1, messaggio utente 1
+  fine turno da-solo.py · 16 · 29.5 · 2.3339 · a blocco 0.146 $ · chiuso da: fine turno riuscita 15, messaggio utente 1
+  fine turno foto-chieste.py · 1 · 20.0 · 2.3234 · a blocco 2.323 $ · chiuso da: fine turno riuscita 1
+  fine turno notifiche-lette.py · 7 · 15.0 · 1.8586 · a blocco 0.266 $ · chiuso da: fine turno riuscita 6, messaggio utente 1
+  fine turno senza numero · 2 · 7.0 · 0.5838 · a blocco 0.292 $ · chiuso da: fine turno riuscita 2
+  fine turno domande-chiare.py · 4 · 4.5 · 0.2832 · a blocco 0.071 $ · chiuso da: fine turno riuscita 3, altro blocco 1
+  strumento guardia · 9 · 92.0 · 9.3103 · a blocco 1.034 $ · chiuso da: fine turno riuscita 5, altro blocco 3, messaggio utente 1
+  strumento negato:mcp__claude-code-remote__set_session_title · 6 · 33.0 · 9.0946 · a blocco 1.516 $ · chiuso da: fine turno riuscita 3, altro blocco 3
+  strumento negato:Bash · 6 · 64.0 · 5.7256 · a blocco 0.954 $ · chiuso da: fine turno riuscita 3, altro blocco 3
+  strumento negato:Write · 1 · 5.0 · 0.4755 · a blocco 0.476 $ · chiuso da: fine turno riuscita 1
+  strumento negato:Agent · 1 · 4.0 · 0.3128 · a blocco 0.313 $ · chiuso da: fine turno riuscita 1
+(1) STRUMENTI NEGATI: fino al prossimo uso dello stesso strumento nello stesso episodio
+  negato:mcp__claude-code-remote__set_session_title · volte 6 · chiamate 8.0 · $ 4.1374 · mediana chiamate 1.0 · mai riusato nell'episodio 0
+  guardia · volte 9 · chiamate 12.0 · $ 1.4381 · mediana chiamate 1.0 · mai riusato nell'episodio 1
+  negato:Bash · volte 6 · chiamate 6.0 · $ 0.4203 · mediana chiamate 1.0 · mai riusato nell'episodio 0
+  negato:Write · volte 1 · chiamate 2.0 · $ 0.2433 · mediana chiamate 2 · mai riusato nell'episodio 0
+  negato:Agent · volte 1 · chiamate 1.0 · $ 0.0773 · mediana chiamate 1 · mai riusato nell'episodio 0
+(2) FINE TURNO RESPINTI: somiglianza fra ultimo testo prima e ultimo testo dopo (difflib)
+  fasce: 0,2-0,5: 5 · <0,2: 53 · senza testo dopo: 5
+  lunghezza del testo dopo rispetto a prima: mediana 0.08 · minimo 0.01 · massimo 1.31
+  titolo-giallo.py · blocchi 26 · con testo dopo 24 · somiglianza massima 0.29 · mediana 0.04
+  promesse.py · blocchi 23 · con testo dopo 21 · somiglianza massima 0.31 · mediana 0.08
+  da-solo.py · blocchi 16 · con testo dopo 15 · somiglianza massima 0.31 · mediana 0.13
+  notifiche-lette.py · blocchi 7 · con testo dopo 6 · somiglianza massima 0.13 · mediana 0.05
+  domande-chiare.py · blocchi 4 · con testo dopo 3 · somiglianza massima 0.19 · mediana 0.11
+  senza numero · blocchi 2 · con testo dopo 2 · somiglianza massima 0.14 · mediana 0.12
+  foto-chieste.py · blocchi 1 · con testo dopo 1 · somiglianza massima 0.11 · mediana 0.11
+(3) CONTO A PARTE dal file riga per riga
+  righe di fine turno con errori di hook: 63 (di aiutanti, fuori dal conto: 0) · programma: respinti 63, con etichetta 63
+  nomi di hook letti negli errori: nessun nome nel testo
+(5) NOMI: il numero del blocco contro la lista di QUEL momento (hookCount) e la lingua del messaggio
+  lista di oggi nel progetto: 16 nomi, ultimo da-solo.py
+  voci nella lista del registro (quante → righe di fine turno): 16 → 178 · 17 → 73
+  nome dato titolo-giallo.py · numero 8 · voci nella lista 16 · volte 21 · messaggio in inglese «There are…» 0 · dal 2026-12-12T08:40 al 2026-12-14T15:05 UTC
+  nome dato da-solo.py · numero 16 · voci nella lista 16 · volte 16 · messaggio in inglese «There are…» 16 · dal 2026-12-12T08:40 al 2026-12-14T14:48 UTC · È L'ULTIMO DELLA LISTA
+  nome dato promesse.py · numero 10 · voci nella lista 16 · volte 16 · messaggio in inglese «There are…» 0 · dal 2026-12-12T13:21 al 2026-12-14T14:53 UTC
+  nome dato promesse.py · numero 10 · voci nella lista 17 · volte 7 · messaggio in inglese «There are…» 0 · dal 2026-12-14T15:57 al 2026-12-15T11:37 UTC
+  nome dato titolo-giallo.py · numero 8 · voci nella lista 17 · volte 5 · messaggio in inglese «There are…» 0 · dal 2026-12-14T20:44 al 2026-12-15T11:12 UTC
+  nome dato domande-chiare.py · numero 7 · voci nella lista 16 · volte 4 · messaggio in inglese «There are…» 0 · dal 2026-12-12T09:49 al 2026-12-14T15:05 UTC
+  nome dato notifiche-lette.py · numero 5 · voci nella lista 16 · volte 4 · messaggio in inglese «There are…» 0 · dal 2026-12-13T00:54 al 2026-12-13T08:07 UTC
+  nome dato notifiche-lette.py · numero 5 · voci nella lista 17 · volte 3 · messaggio in inglese «There are…» 0 · dal 2026-12-14T20:41 al 2026-12-15T11:37 UTC
+  nome dato senza numero · numero — · voci nella lista 17 · volte 2 · messaggio in inglese «There are…» 0 · dal 2026-12-14T16:11 al 2026-12-14T19:36 UTC
+  nome dato foto-chieste.py · numero 11 · voci nella lista 17 · volte 1 · messaggio in inglese «There are…» 0 · dal 2026-12-15T07:55 al 2026-12-15T07:55 UTC
+(4) QUOTA
+  spesa della chat nel registro: 352.11 $ · fine turno riusciti 188 · respinti 63 = 25.1 % dei tentativi di chiudere
+  $ dopo i fine turno respinti: 14.65 = 4.16 % · $ dopo gli strumenti negati (tabella): 24.92 = 7.08 % · col rifare stretto: 6.32 = 1.79 %
