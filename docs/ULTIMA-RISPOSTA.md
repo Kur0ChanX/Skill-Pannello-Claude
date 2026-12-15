@@ -1,15 +1,16 @@
-# Ultima risposta di Claude (15/12/2026 08:38 ora italiana)
+# Ultima risposta di Claude (15/12/2026 09:01 ora italiana)
 
 ✅ FATTO
-- Scritti nel piano e salvati su GitHub (`49b72b1`) i 4 passi delle app: foto per te in un comando, dopo l'unione in un comando, promessa vista, ambiente senza la pagina.
-- Ora i passi nuovi ci sono tutti: 7 in più, dal 17 al 23.
+- Accesa la **prova della riga scritta dal codice**. A fine messaggio un piccolo programma scrive una riga da solo, una volta sola.
+- Prova del programma: verde. Tutto salvato su GitHub.
 
 ───
 
 💡 PARERE
-- Restano: la prova di una riga scritta dal codice sotto il mio messaggio, le domande per te (la prima è quella del kit), la lettura a freddo, il sigillo.
+- Oggi le righe fisse in fondo ai messaggi le scrivo io, e a volte le sbaglio. Se questa prova arriva fino a te, le farà il codice: zero token e niente errori.
+- Il 12/12 una riga simile sul telefono non si vedeva. Per questo provo prima di metterla nel piano.
 
 ───
 
-⚠️ ATTENZIONE
-- **Spreco**: nel turno di prima ho scritto 69 mila token. Causa: un comando lungo negato e rifatto, più troppo ragionamento. Da ora modifiche dirette e pezzi piccoli. …
+🔎 DA PROVARE
+1. **B21 · A cosa serve**: sapere se una riga scritta dal codice arriva fino a te. Io non posso vederlo. …

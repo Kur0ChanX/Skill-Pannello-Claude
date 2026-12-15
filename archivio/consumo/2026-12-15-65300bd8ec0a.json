@@ -2,29 +2,39 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-15",
-"turni": 4,
-"peso": 1695332,
-"uscita": 124050,
+"turni": 6,
+"peso": 3117894,
+"uscita": 182418,
 "contesto_max": 298725,
 "anomalie": [
 "29k token scritti in un turno",
-"69k token scritti in un turno"
+"69k token scritti in un turno",
+"42k token scritti in un turno",
+"1 uscite di strumento enormi (96 KB la più grande): leggere a pezzi (grep -n, sed -n)"
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 1,
-"strumenti": 58,
+"strumenti": 127,
 "motori": {
-"fable": 1695332
+"fable": 3117894
 },
 "bilancia": 2,
 "grezzi": {
 "fable": [
-82,
-7714575,
-242835,
+184,
+17939525,
+329335,
 0,
-124050
+182418
 ]
 },
-"costo": 10.391
+"costo": 16.1555,
+"blocchi": {
+"Stop 11 · 📮 1 righe di oggi": 1
+},
+"esempi_blocchi": {
+"Stop 11 · 📮 1 righe di oggi": [
+"08:55 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🔎 · 🟢 Principale r24 · C1: Sforzo nel negozio. Apri https://») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+]
+}
 }
