@@ -40,7 +40,7 @@ Una frase si dimentica, un hook no: se si può controllare, va imposta. Una rego
 1. `docs/kit-progetto/VERSIONE` = «Kit N · gg/mm/aaaa · Preferenze vP» (dal Kit 39, Mario 18/11: numero intero di 2 cifre). N sale di 1 a ogni versione del kit; P = versione delle Preferenze, sale solo se cambia il loro testo.
 2. La stessa versione in testa a `REGOLE.md` («Kit N · gg/mm/aaaa») e quella delle Preferenze in testa a `docs/PREFERENZE-CLAUDE.md` («vP · gg/mm/aaaa · …»).
 3. `python3 -I tools/fai-kit.py`: copia le skill del kit, impostazioni e Preferenze; genera `PREFERENZE-CHAT.txt`; si ferma oltre i tetti o con versioni diverse.
-4. `python3 -I tools/fai-pacchetto.py`: pacchetto per gli altri progetti. Poi le prove degli hook (`python3 -I tools/test-*.py`) e `--controlla` di tutti e due.
+4. `python3 -I tools/fai-pacchetto.py`: pacchetto per gli altri progetti. Poi tutte le prove (`python3 -I tools/tutte-le-prove.py`: 4 alla volta, stampa solo le rosse) e `--controlla` di tutti e due.
 - Progetto che non è la fonte: il kit non lo cambio. Se serve subito, la regola va nel `CLAUDE.md` del progetto; una riga in `docs/DA-FARE.md` («regola da portare nel kit») e lo dico a Mario.
 
 ## 4. Pulizia (a ogni versione nuova del kit: nella fonte dopo il punto 3, negli altri progetti dopo il pacchetto)

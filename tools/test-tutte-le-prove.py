@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+# Prova di tools/tutte-le-prove.py (C10 B3). Solo cartelle FINTE con prove finte: mai le prove vere (niente giri
+# dentro i giri). Uno strumento che dà il verde va provato: se sbaglia lui, sbagliano tutti i giri dopo.
+# Uso: python3 -I tools/test-tutte-le-prove.py
+import os
+import subprocess
+import sys
+import tempfile
+import time
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+STR = os.path.join(QUI, "tutte-le-prove.py")
+ok_n = 0
+
+
+def controlla(cond, nome, extra=""):
+    global ok_n
+    if not cond:
+        print("FALLITA:", nome, "·", str(extra)[:600])
+        sys.exit(1)
+    ok_n += 1
+
+
+def gira(cartella, *opz):
+    r = subprocess.run([sys.executable, "-I", STR, "--cartella", cartella, *opz], stdin=subprocess.DEVNULL,
+                       capture_output=True, text=True, timeout=90)
+    return r.returncode, r.stdout + r.stderr
+
+
+def nuova(base, nome, **prove):
+    """Cartella finta `<base>/<nome>/tools` con una prova per voce (`a_b` diventa `test-a-b.py`)."""
+    d = os.path.join(base, nome, "tools")
+    os.makedirs(d)
+    for chiave, corpo in prove.items():
+        with open(os.path.join(d, "test-" + chiave.replace("_", "-") + ".py"), "w", encoding="utf-8") as f:
+            f.write(corpo)
+    return d
+
+
+def vivo(pid):
+    try:
+        with open(f"/proc/{pid}/stat", encoding="utf-8", errors="replace") as f:
+            return f.read().rsplit(")", 1)[1].split()[0] != "Z"
+    except (OSError, IndexError):
+        return False
+
+
+VERDE = "print('SPIA-VERDE')\n"
+LEGGE = "import sys\nsys.stdin.read()\nprint('SPIA-VERDE')\n"
+ROTTA = "import sys\nfor i in range(1, 9):\n    print('riga', i)\nprint()\nsys.exit(1)\n"
+ECCEZIONE = "raise RuntimeError('SPIA-ECC')\n"
+ESCE3 = "import sys\nprint('x' * 900)\nsys.exit(3)\n"
+
+with tempfile.TemporaryDirectory() as base:
+    # 1 · tutte verdi: esce 0, una riga sola, le verdi tacciono; la tastiera è chiusa (una prova la legge)
+    d = nuova(base, "verdi", uno=VERDE, due=VERDE, legge=LEGGE)
+    c, u = gira(d)
+    controlla(c == 0, "1 tutte verdi → esce 0", u)
+    controlla(u.strip().startswith("3 prove · 3 verdi · 0 rosse · ") and u.strip().endswith("(4 alla volta)"),
+              "1 il totale", u)
+    controlla(len(u.strip().splitlines()) == 1 and "SPIA-VERDE" not in u and "ROSSA" not in u, "1 le verdi tacciono", u)
+
+    # 2 · una rossa: esce 1 col suo nome e le ultime 5 righe non vuote, non di più
+    d = nuova(base, "una-rossa", uno=VERDE, due=VERDE, tre=VERDE, rotta=ROTTA)
+    c, u = gira(d)
+    controlla(c == 1, "2 una rossa → esce 1", u)
+    controlla("ROSSA test-rotta.py · esce 1" in u, "2 il nome della rossa", u)
+    controlla("    riga 4\n" in u and "    riga 8\n" in u and "riga 3" not in u, "2 le ultime 5 righe", u)
+    controlla("4 prove · 3 verdi · 1 rossa · " in u, "2 il totale", u)
+    controlla("test-uno.py" not in u, "2 le verdi non si nominano", u)
+
+    # 3 · errore di Python e codice diverso da 1: rosse tutte e due; la riga lunga è tagliata
+    d = nuova(base, "errori", eccezione=ECCEZIONE, esce3=ESCE3)
+    c, u = gira(d)
+    controlla(c == 1 and "RuntimeError: SPIA-ECC" in u, "3 l'errore di Python si vede", u)
+    controlla("ROSSA test-esce3.py · esce 3" in u and "2 prove · 0 verdi · 2 rosse · " in u, "3 esce 3 è rossa", u)
+    controlla("x" * 300 in u and "x" * 301 not in u, "3 riga tagliata a 300", u[:200])
+
+    # 4 · tempo scaduto = rossa, e il figlio della prova non resta appeso
+    segno = os.path.join(base, "pid-figlio")
+    lenta = ("import subprocess, sys, time\n"
+             "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'])\n"
+             f"open({segno!r}, 'w').write(str(p.pid))\n"
+             "print('SPIA-PRIMA', flush=True)\ntime.sleep(120)\n")
+    d = nuova(base, "lenta", lenta=lenta, uno=VERDE)
+    t0 = time.monotonic()
+    c, u = gira(d, "--tempo", "2")
+    durata = time.monotonic() - t0
+    controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo 2 s" in u, "4 tempo scaduto → rossa", u)
+    controlla("SPIA-PRIMA" in u and "2 prove · 1 verde · 1 rossa · " in u, "4 coda e totale", u)
+    controlla(durata < 30, "4 non aspetta la prova lenta", durata)
+    pid = int(open(segno).read())
+    fine = time.monotonic() + 5
+    while vivo(pid) and time.monotonic() < fine:
+        time.sleep(0.1)
+    controlla(not vivo(pid), "4 il figlio della prova è fermo", pid)
+
+    # 5 · insieme davvero: 4 prove che si aspettano a vicenda; una alla volta non si incontrano (controprova)
+    def incontro(dove, attesa):
+        return ("import os, sys, time\n"
+                f"d = {dove!r}\n"
+                "mio = os.path.join(d, 'qui-%d' % os.getpid())\n"
+                "open(mio, 'w').close()\n"
+                f"fine = time.monotonic() + {attesa}\n"
+                "while time.monotonic() < fine:\n"
+                "    if len(os.listdir(d)) >= 4:\n        sys.exit(0)\n"
+                "    time.sleep(0.05)\n"
+                "os.remove(mio)\nprint('SOLA')\nsys.exit(1)\n")  # chi resta sola toglie il suo segno
+    for nome, attesa, opz, atteso in (("insieme", 30, (), 0), ("in-fila", 0.4, ("--insieme", "1"), 1)):
+        piazza = os.path.join(base, "piazza-" + nome)
+        os.makedirs(piazza)
+        d = nuova(base, nome, **{f"p{i}": incontro(piazza, attesa) for i in range(4)})
+        c, u = gira(d, *opz)
+        controlla(c == atteso, f"5 {nome} → esce {atteso}", u)
+    controlla("4 prove · 0 verdi · 4 rosse · " in u and "(1 alla volta)" in u, "5 in fila: 4 rosse", u)
+
+    # 6 · mai più di N insieme (qui 2 su 6 prove)
+    sala = os.path.join(base, "sala")
+    troppi = os.path.join(base, "TROPPI")
+    os.makedirs(sala)
+    tetto = ("import os, time\n"
+             f"mio = os.path.join({sala!r}, str(os.getpid()))\n"
+             "open(mio, 'w').close()\n"
+             f"if len(os.listdir({sala!r})) > 2:\n    open({troppi!r}, 'w').close()\n"
+             "time.sleep(0.3)\nos.remove(mio)\n")
+    d = nuova(base, "tetto", **{f"p{i}": tetto for i in range(6)})
+    c, u = gira(d, "--insieme", "2")
+    controlla(c == 0 and "6 prove · 6 verdi · 0 rosse · " in u and "(2 alla volta)" in u, "6 il giro a 2", u)
+    controlla(not os.path.exists(troppi), "6 mai più di 2 insieme")
+
+    # 7 · ordine fisso (alfabetico, non d'arrivo) e cartella di lavoro = la radice, come a mano
+    d = nuova(base, "ordine", a="import os, sys, time\ntime.sleep(0.6)\nprint('CWD', os.getcwd())\nsys.exit(1)\n",
+              b="import sys\nsys.exit(1)\n")
+    c, u = gira(d)
+    controlla(c == 1 and 0 <= u.find("ROSSA test-a.py") < u.find("ROSSA test-b.py"), "7 ordine alfabetico", u)
+    controlla("CWD " + os.path.realpath(os.path.dirname(d)) in u.replace(os.path.dirname(d), os.path.realpath(
+        os.path.dirname(d))), "7 parte dalla radice", u)
+
+    # 8 · --tempi: in fondo le più lente
+    d = nuova(base, "tempi", lenta="import time\ntime.sleep(1.2)\n", uno=VERDE)
+    c, u = gira(d, "--tempi")
+    controlla(c == 0 and u.strip().splitlines()[-1].startswith("più lente: test-lenta.py 1 s"), "8 le più lente", u)
+
+    # 9 · uso sbagliato: mai un «tutto verde» senza prove
+    vuota = os.path.join(base, "vuota")
+    os.makedirs(vuota)
+    c, u = gira(vuota)
+    controlla(c == 2 and "nessuna prova" in u, "9 cartella vuota → esce 2", u)
+    c, u = gira(os.path.join(base, "non-esiste"))
+    controlla(c == 2 and "non c'è" in u, "9 cartella che non c'è → esce 2", u)
+    c, u = gira(d, "--insieme", "0")
+    controlla(c == 2, "9 --insieme 0 → esce 2", u)
+
+print(f"OK · {ok_n} controlli · ERRORI 0")
