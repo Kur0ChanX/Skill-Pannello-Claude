@@ -1,0 +1,15 @@
+#!/bin/bash
+# ── Pannello «Sessioni» (Ynoy · C560) v0.3.4 · inizio ──
+# Mette il pannello nella cartella delle skill dell'utente: Claude Code lo carica da solo in ogni chat nuova.
+# Non contiene chiavi. Se qualcosa va storto non ferma l'avvio della chat.
+(
+  # Un progetto che ha già il pannello nella sua cartella delle skill (RVC) lo accende da solo: lì niente doppione.
+  for p in ./*/.claude/skills/sessioni ./.claude/skills/sessioni "${RADICE_PROGETTI:-/home/user}"/*/.claude/skills/sessioni; do
+    [ -f "$p/.claude-plugin/plugin.json" ] && exit 0
+  done
+  d="${HOME:-/root}/.claude/skills/sessioni"
+  mkdir -p "$d" && base64 -d <<'PANNELLO_SESSIONI' | tar -xzf - -C "$d"
+[PACCO TOLTO DALLA COPIA NEL REPO: 12210 caratteri di base64 su 159 righe, cioè il pannello «sessioni» 0.3.4 (4 file, 9.038 byte compressi); sha256 del base64: 9758baec7e747b0a4d0e25844c8257bab50684c4dfb546a6485a3b8a45fe0463. L'originale intero sta nello script d'avvio dell'ambiente.]
+PANNELLO_SESSIONI
+) >/dev/null 2>&1 || true
+# ── Pannello «Sessioni» · fine ──

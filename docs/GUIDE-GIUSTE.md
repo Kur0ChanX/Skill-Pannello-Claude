@@ -13,3 +13,11 @@ Fonte: guida ufficiale di GitHub (https://docs.github.com/en/repositories/config
 7. **Create**: con lo stato «Active» vale subito.
 Controllo da una chat (lettura, permessa): `gh api repos/<proprietario>/<repo>/rulesets` e `gh api repos/<proprietario>/<repo>/rules/branches/<ramo>`.
 Provata il 13/12/2026: Mario l'ha creata dal telefono in 6 minuti con questi passi (foto in `archivio/C6/mario-2026-12-13-08*-github-regola*.jpg`); la lettura da una chat l'ha confermata.
+
+## Claude Code · dove si legge lo script d'avvio di un ambiente · controllata il 15/12/2026
+A cosa serve: leggere o cambiare lo script d'avvio (l'elenco di comandi che l'ambiente esegue quando si prepara).
+- **Dal sito, nel browser** (guida ufficiale code.claude.com/docs/en/cloud-environments, copia del 14/12/2026; non provata da me, sta dietro l'accesso): apri la chat su claude.ai/code › menu **⋯** dopo il titolo › **Edit environment** › finestra «Edit cloud environment» › riga **Setup script**. Oppure, dalla schermata di una chat nuova, il selettore dell'ambiente sotto il riquadro del messaggio.
+- **Dall'app del telefono quella voce non c'è** (foto di Mario del 15/12/2026 alle 23:07, Android: `archivio/C10/foto-mario/2026-12-15-menu-telefono-senza-edit-environment.jpg`): il menu **⋮** della chat ha solo «Dettagli sessione», «Attività in background», «Rimuovi dai fissati», «Rinomina», «Condividi», «Archivia», «Invia feedback».
+- Sul telefono un link claude.ai/code si apre nell'app (guida code.claude.com/docs/en/mobile, copia del 14/12/2026): per il sito serve il browser, con l'indirizzo scritto a mano.
+- Il 15/12 Mario ha poi trovato lo script e l'ha incollato in chat. Da dove l'ha aperto non lo so: chiederglielo prima di ridare questi passi a qualcuno al telefono.
+- Lo script non riceve chiavi e gira solo quando l'ambiente rifà la sua fotografia (circa ogni 2 giorni, o quando cambia), non a ogni chat.
