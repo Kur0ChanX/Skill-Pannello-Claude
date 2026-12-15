@@ -311,6 +311,39 @@ Lettura a freddo: —
   - Scartata in più: una chat-sonda per provare la causa di E25 (costa e non cambia niente: la difesa è P23). Riquadro di fine turno dell'app: l'etichetta «Continua da solo» è un ORDINE per `da-solo.py`; senza richieste per Mario si manda solo il riepilogo.
   - Nessun aiutante né comando in sottofondo aperto. Sveglie mie: «da solo» a fine fetta; C1 programmata alle 08:40 del 15/12; C8 il 16/12.
 
+## Giro 5 «da zero» (Mario 15/12 09:06) · r25
+Disegno del giro: negli appunti del 15/12 09:06 (sopra). Materiale in `archivio/C9/giro5/`: `numeri.md` (scheda dei fatti), `misura-base.md` (dove va la spesa), `fatti-piattaforma.md` (cosa offre oggi la piattaforma), `strada-*.md` (le strade degli aiutanti).
+### Idee mie, scritte PRIMA di leggere gli aiutanti (15/12 09:25: così il confronto vale nei due sensi)
+- IPOTESI DI FONDO (la prova è `misura-base.md`): ogni passo costa in proporzione a quanto è piena la chat. Dopo un riassunto si riparte da 110-150k; un aiutante parte da poche decine di k. Se la misura lo conferma, la leva più grande non è una regola in più: è tenere sottile la chat che parla con Mario e fare il lavoro in contesti nuovi e piccoli.
+- STRADE INTERE:
+  - S0 · il kit di oggi (regole sempre caricate, ~40 hook, skill lunghe, chat lunghe col riassunto).
+  - S1 · «I riti li fa il codice»: la strada di Mario migliorata (piano sotto).
+  - S2 · «Banco e officina»: la chat è un banco sottile (parla con Mario, decide, controlla); ogni lavoro va a un operaio in sottofondo con un brief scritto dal codice (lavoro, decisioni che lo toccano, file); l'operaio torna con la prova e, quando finisce, risveglia la chat da solo (niente «vai avanti», niente sveglie, turni corti per costruzione).
+  - S3 · «Coda e operai»: i lavori sono dati (schede o issue); compiti programmati aprono sessioni nuove che prendono il prossimo lavoro, da uno qualunque dei 2 account; Mario usa la pagina, la chat serve per ragionare.
+  - S4 · «Solo di serie»: via il kit; preferenze dell'account, `CLAUDE.md` corto, funzioni della piattaforma, poche regole `deny`. Da provare cosa torna a rompersi.
+  - S5 · «GitHub al centro»: issue, richieste di unione e Claude dentro GitHub; sul telefono l'app di GitHub.
+- IDEE SINGOLE (valgono con più strade):
+  - G1 tetto alla chat principale (es. 80k) come misura guida.
+  - G2 operai in sottofondo come motore del «da solo».
+  - G3 guardie sul server: regole dei rami e controlli obbligatori su GitHub (valgono per ogni sessione e ogni account, zero token) al posto delle guardie locali su git.
+  - G4 il kit come UNA mod del negozio pubblico, accesa da poche righe di impostazioni nel repo.
+  - G5 le preferenze dell'account come unico posto per «come parlo a Mario» (oggi sta due volte: lì e in `REGOLE.md`).
+  - G6 UNA fonte sola per le cose aperte (oggi tre: pagina, «Aspetta Mario», titolo).
+  - G7 scatola nera: a ogni fine turno una riga di numeri nel repo; quadro settimanale in effetti (lavori finiti, domande, regressioni, consumo).
+  - G8 scadenza delle regole: ogni hook conta quando scatta e quando sbaglia; chi non serve da 30 giorni si prova a toglierlo (oggi il kit cresce soltanto).
+  - G9 palestra: i casi veri del diario degli errori diventano prove automatiche del kit (`claude plugin eval`, da verificare); un cambio del kit o un motore nuovo si misura lì, e si scopre quali regole non servono più.
+  - G10 staffetta fra account per costruzione: ogni sessione parte da un comando `stato` corto letto da GitHub, più un cartellino «chi lavora dove».
+  - G11 motore per lavoro (lo sceglie il banco quando assegna); Sforzo resta per la chat.
+  - G12 prima del lavoro il controllo di accettazione (prova o foto attesa): «fatto» lo dice l'esito, messo nella scheda dal codice.
+  - G13 foto automatiche a ogni modifica dell'aspetto, col confronto, sulla scheda.
+  - G14 un lettore dei messaggi lunghi di Mario: li divide in richieste con le sue parole e le fa confermare col tocco.
+  - G15 non combattere il riassunto: evitarlo (lavori tagliati per stare in un contesto).
+  - G16 profili del kit (pieno o leggero) per progetto.
+- PROVE PICCOLE E VERE: E-A dove va la spesa (in corso) · E-B lo stesso compito piccolo con e senza kit (`claude -p` in una cartella di prova): misura il costo fisso del kit, poco il suo valore, e va detto · E-C un lavoro vero di questo repo dato a un operaio con brief scritto dal codice, contro lo stesso tipo di lavoro fatto in chat · E-D il kit-mod in una configurazione separata: gli hook scattano? · E-E un compito programmato al posto del giro notturno che il 15/12 non è partito (solo proposta: apre una chat nuova, lo decide Mario).
+- AIUTANTI: ora 3 piccoli (fatti della piattaforma; misura della base; scheda dei numeri). Poi 4 pensatori «da zero» con lenti diverse (piattaforma di serie · stato fuori dalla chat · Mario al telefono · economia dei token), 1 che smonta S1 (vale anche come lettura a freddo del piano), 1 giudice che prova a smontare la strada scelta. Stima: ~25 $ a listino (4,25 $ l'uno, mediana del 14/12).
+- LIMITE MIO: rileggo il kit a ogni turno, quindi parto influenzato; per questo le mie idee sono scritte prima, e i pensatori ricevono solo fatti e obiettivi.
+- DATO DI OGGI (costo dei riti): aggiungere UNA promessa alla voce C9 del Da fare ha chiesto una quindicina di chiamate (tetto di lunghezza della voce, conflitto con la scorta di questa stessa chat, guardia sul commit). Conflitto: solo la riga C9, tutti e due i lati miei; tenuto il più nuovo.
+
 ## Piano «I riti li fa il codice» (Fable, Principale r19, 14/12 20:11; testo di P6: r20, 20:35; giro 4 «vale ovunque»: r23, 15/12) · Stato: §1 ✅ §2 ✅ §3 in corso · Primo passo aperto: P1
 Sigillo: (lo scrive `piano.py pronto`)
 Lettura a freddo: —
