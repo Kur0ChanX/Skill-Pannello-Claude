@@ -10,6 +10,9 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(QUI)
 COPPIE = (("kit/hooks", ".claude/hooks"), ("kit/skills", ".claude/skills"), ("kit/agents", ".claude/agents"), ("kit/tools", "tools"))
 CANARINI = ("ora-futura", "lingua-check", "foto-check")
+with open(os.path.join(RADICE, "kit", "hooks", "lancia.py"), encoding="utf-8") as f:
+    # gli hook del kit che girano anche dove il progetto ha la sua copia (la seconda guardia, C3): l'elenco è del lanciatore
+    SEMPRE = tuple(re.findall(r"'([\w-]+)'", (re.search(r"^SEMPRE = \((.*?)\)", f.read(), re.M) or ["", ""])[1]))
 ok_n = 0
 
 
@@ -160,9 +163,10 @@ for progetto in (SENZA, CON):
 VUOTA = tempfile.mkdtemp(prefix="test-kit-uguale-vuota-")
 
 
-def a_vuoto(comando, **variabili):
+def a_vuoto(comando, scritto=False, **variabili):
     amb = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_PROJECT_DIR", "CLAUDE_PLUGIN_ROOT")}
-    return subprocess.run(comando, shell=True, input=b"{}", capture_output=True, timeout=30, env=dict(amb, **variabili), cwd=VUOTA).returncode
+    r = subprocess.run(comando, shell=True, input=b"{}", capture_output=True, timeout=30, env=dict(amb, **variabili), cwd=VUOTA)
+    return (r.returncode, r.stdout) if scritto else r.returncode
 
 
 for n in sorted(nel_kit):
@@ -171,6 +175,12 @@ for n in sorted(nel_kit):
         controlla(senza != 2, f"{n}: col lanciatore assente la voce non blocca (mai uscita 2)", senza)
         controlla(a_vuoto(comando, CLAUDE_PROJECT_DIR=VUOTA) != 2, f"{n}: con la variabile del kit non risolta la voce non blocca", comando)
         for _, _, _, del_prog in nel_progetto.get(n, []):
+            if n in SEMPRE:     # la seconda guardia senza lanciatore LASCIA PASSARE; la prima senza il suo file NEGA: voluto (C3)
+                controlla(a_vuoto(comando, scritto=True, CLAUDE_PROJECT_DIR=VUOTA, CLAUDE_PLUGIN_ROOT=VUOTA) == (1, b""),
+                          f"{n}: col lanciatore assente la voce del kit lascia passare (uscita 1, niente scritto)")
+                controlla(b'"permissionDecision":"deny"' in a_vuoto(del_prog, scritto=True, CLAUDE_PROJECT_DIR=VUOTA)[1],
+                          f"{n}: la voce del progetto senza il suo hook nega (la prima guardia rotta ferma i comandi)")
+                continue
             controlla(senza == a_vuoto(del_prog, CLAUDE_PROJECT_DIR=VUOTA), f"{n}: col lanciatore assente esce come la voce del progetto senza il suo hook",
                       (senza, a_vuoto(del_prog, CLAUDE_PROJECT_DIR=VUOTA)))
 shutil.rmtree(VUOTA, ignore_errors=True)
@@ -187,6 +197,11 @@ for n in sorted(set(nel_kit) - {"segno"}):
     nel_prog = os.path.isfile(os.path.join(RADICE, ".claude", "hooks", n + ".py"))
     controlla(nel_prog or n in dal_plugin, f"{n}: tolto dal progetto ma non dichiarato in `dal_plugin` (la sentinella non avviserebbe)")
     controlla(not (nel_prog and n in dal_plugin), f"{n}: dichiarato in `dal_plugin` ma la copia del progetto c'è ancora (falso allarme)")
+controlla(SEMPRE == ("guardia",), "il lanciatore fa girare sempre solo la guardia", SEMPRE)
+for n in SEMPRE:    # «Già deciso» 13: la guardia resta SEMPRE anche nel progetto; quella del kit è la seconda, mai la sola
+    controlla(n in nel_kit, f"{n}: gira sempre ma il kit non ha la sua voce")
+    controlla(os.path.isfile(os.path.join(RADICE, ".claude", "hooks", n + ".py")) and n not in dal_plugin,
+              f"{n}: la guardia non si toglie mai dal progetto e non va in `dal_plugin`")
 for n in dal_plugin:
     controlla(n in nel_kit, f"{n}: in `dal_plugin` ma il kit non ha la sua voce (la regola non ci sarebbe da nessuna parte)")
 print(f"ok {ok_n} controlli · ERRORI: 0 · coppie confrontate nel repo: {len(viste)}")
