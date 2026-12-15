@@ -2,18 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-14 07:42 · 01Rwcxc48Y5h
-poi continua da solo
-
-## 2026-12-14 07:49 · 01Rwcxc48Y5h
-ok continua da solo
-
-## 2026-12-14 07:54 · 01Rwcxc48Y5h
-ok continua da solo con la la mod cambio motore se è perfetto è conflitti e ottimizzazioni del resto del kit
-
-## 2026-12-14 07:57 · 01Rwcxc48Y5h
-e valutare bene anche sonnet e pensiero basso con strategie innovative e geniali con solo pro risparmio token e pensiero non compromesso
-
 ## 2026-12-14 08:12 · 01Rwcxc48Y5h
 ok continua da solo
 
@@ -128,3 +116,15 @@ si continua da solo valuta anche altre strade per migliorare il mio Claude non b
 
 ## 2026-12-15 11:21 · 01Rwcxc48Y5h
 attenzioni ad esempio la sessione code dell'app Disney guida fa ancora il passaggio di consegne è normale e chissa quante altre sessione lo faranno
+
+## 2026-12-15 12:06 · 01Rwcxc48Y5h
+se dico publica da solo deve fare le scelte migliori in assoluto in autonomia e publicare da solo mi capita che dico publica da solo e mi fa' domande
+
+## 2026-12-15 12:06 · 01Rwcxc48Y5h
+mettilo in coda questa correzione
+
+## 2026-12-15 12:09 · 01Rwcxc48Y5h
+metti anche questo in coda, le preferenze le hai mai guardate se vanno bene ottimizzate e performanti al meglio senza conflitti problemi o se se possobo migloorare ulteriormente con idee innovative o geniali?
+
+## 2026-12-15 12:19 · 01Rwcxc48Y5h
+via
