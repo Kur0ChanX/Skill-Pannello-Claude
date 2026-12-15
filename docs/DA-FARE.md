@@ -16,6 +16,8 @@ Una riga per ogni cosa che aspetta Mario (skill domande).
 - 12/12 · 🟡 Principale r4 · 📮 B12 · 👉 C4: con l'altro account collegare GitHub (claude.ai/connect-github, accesso a Skill-Pannello-Claude), poi il testo alla chat del kit e foto; solo dopo rendere privato.
 - 14/12 · 🔎 · 🟡 Principale r6 · 📮 B13 · Sforzo E10/E12: una sola riga «🧠 Sforzo» in fondo alle risposte (causa nuova: le copiavo io; filtro 0.7.4 acceso dal turno dopo le 01:5x). 👁 Lo vedi: in fondo alle risposte, una riga «🧠 Sforzo» sola · prova: conteggio delle righe nel registro della chat e «righe tolte» in `/sforzo conto`. Anche (r9): scrivi «/sforzo aiutanti» → Cosa devi vedere: «🧠 Aiutanti «sotto»: …».
 
+- 15/12 · 🔎 · 🟢 Principale r24 · C1: Sforzo nel negozio. Apri https://github.com/Kur0ChanX/Skill-Pannello-Claude#readme → Cosa devi vedere: la riga «sforzo (v0.10.2)» sotto «sessioni» e la cartella `sforzo` in alto. (Scheda nella pagina: da creare con le schede di C9.)
+
 ## 1. Claude da solo
 
 ## 2. Claude dopo scelta o ok di Mario
