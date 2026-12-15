@@ -305,6 +305,97 @@ def main():
                 nb += 1
                 ch += len(b.get('thinking') or '')
     P.append('blocchi thinking con testo nel registro: %d, %d caratteri (misura) = %d token (stima)' % (nb, ch, ch / CPT))
+
+    # ---- 7. Dollari a listino (prezzi da prezzi.md del 15/12/2026, USD per MTok)
+    # modello: (ingresso, uscita, scr5m, scr1h, lettura)
+    PR = {'fable': (8, 40, 10, 16, 0.20), 'opus': (4, 20, 5, 8, 0.20), 'sonnet': (2, 10, 2.5, 4, 0.10),
+          'haiku<': (0.10, 0.50, 0.125, 0.20, 0.01), 'haiku>': (0.50, 2.50, 0.625, 1, 0.05)}
+    VOCI = ('lettura cache', 'scrittura cache 5m', 'scrittura cache 1h', 'uscita ragionamento', 'uscita resto', 'ingresso')
+
+    def famiglia(r):
+        m = ((r.get('message') or {}).get('model') or '').lower()
+        for k in ('fable', 'opus', 'sonnet'):
+            if k in m:
+                return k
+        if 'haiku' in m:
+            return 'haiku>' if ingresso(r) > 100000 else 'haiku<'
+        return None
+
+    stato = {'senza_campi': 0, 'senza_prezzo': 0}
+
+    def dollari(r):
+        k = famiglia(r)
+        if k is None:
+            stato['senza_prezzo'] += 1
+            return None
+        p = PR[k]
+        u = (r.get('message') or {}).get('usage') or {}
+        i, cc, cr, o = uso(r)
+        c = u.get('cache_creation') or {}
+        if 'ephemeral_5m_input_tokens' in c or 'ephemeral_1h_input_tokens' in c:
+            c5, c1 = c.get('ephemeral_5m_input_tokens') or 0, c.get('ephemeral_1h_input_tokens') or 0
+        else:
+            c5, c1 = cc, 0
+            stato['senza_campi'] += 1
+        th = min(o, (u.get('output_tokens_details') or {}).get('thinking_tokens') or 0)
+        v = [cr * p[4], c5 * p[2], c1 * p[3], th * p[1], (o - th) * p[1], i * p[0]]
+        return [x / 1e6 for x in v]
+
+    def somma_d(ps):
+        t = [0.0] * 6
+        for _, r in ps:
+            d = dollari(r)
+            if d:
+                t = [a + b for a, b in zip(t, d)]
+        return t
+
+    def riga(t):
+        T = sum(t)
+        return ' | '.join('%.2f (%.1f%%)' % (x, 100 * x / T if T else 0) for x in t) + ' | tot %.2f' % T
+
+    P.append('')
+    P.append('## 7. Dollari a listino (stima: token misurati x prezzi del 15/12/2026, da prezzi.md)')
+    P.append('voci: ' + ' | '.join(VOCI))
+    dm = somma_d(mp)
+    P.append('(a) chat principale: ' + riga(dm))
+    P.append('    modelli chat principale: ' + json.dumps({k: sum(1 for _, r in mp if famiglia(r) == k) for k in PR}))
+    P.append('    uscita: ragionamento %.1f%% dei token di uscita (punto 6)' % (100 * tt / uscita_tot if uscita_tot else 0))
+    pm_mod = {}
+    da_ag = []
+    for f in files:
+        ps = passi(carica(f), da)
+        if not ps:
+            continue
+        mod = ((ps[0][1].get('message') or {}).get('model') or '?')
+        d = somma_d(ps)
+        da_ag.append((mod, len(ps), d))
+    P.append('(b) aiutanti per modello:')
+    ta = [0.0] * 6
+    for mod in sorted({a[0] for a in da_ag}):
+        gr = [a for a in da_ag if a[0] == mod]
+        t = [sum(a[2][j] for a in gr) for j in range(6)]
+        ta = [x + y for x, y in zip(ta, t)]
+        tot = [sum(a[2]) for a in gr]
+        P.append('    %s: aiutanti %d, passi %d, %s | medio/aiutante %.2f, mediano %.2f' % (
+            mod, len(gr), sum(a[1] for a in gr), riga(t), avg(tot), med(tot)))
+        pm_mod[mod] = sum(tot) / sum(a[1] for a in gr)
+    P.append('    tutti gli aiutanti: ' + riga(ta) + ' | medio/aiutante %.2f, mediano %.2f' % (
+        sum(ta) / len(da_ag), med([sum(a[2]) for a in da_ag])))
+    TT = sum(dm) + sum(ta)
+    P.append('(c) totale chat+aiutanti: %.2f USD; chat %.1f%%, aiutanti %.1f%%' % (TT, 100 * sum(dm) / TT, 100 * sum(ta) / TT))
+    voc = [dm[j] + ta[j] for j in range(6)]
+    P.append('    per voce: ' + riga(voc))
+    rs = 0.0
+    for c in comp:
+        n = c['n_primo_dopo']
+        r = next((r for k, r in mp if k == n), None) or next((r for k, r in passi(rows, '') if k == n), None)
+        if r is not None:
+            d = dollari(r)
+            rs += d[1] + d[2]
+    P.append('(d) %d riscritture della base (scrittura cache del primo passo dopo ogni riassunto): %.2f USD' % (len(comp), rs))
+    P.append('(e) costo medio per passo: chat principale %.3f USD; aiutanti per modello: %s' % (
+        sum(dm) / len(mp), ', '.join('%s %.3f' % (k, v) for k, v in pm_mod.items())))
+    P.append('    note: scritture in cache senza campi 5m/1h in %d passi (calcolate a 5 minuti); passi senza prezzo %d' % (stato['senza_campi'], stato['senza_prezzo']))
     print('\n'.join(P))
 
 
