@@ -1,15 +1,12 @@
-# Ultima risposta di Claude (15/12/2026 09:06 ora italiana)
+# Ultima risposta di Claude (15/12/2026 10:51 ora italiana)
 
 ✅ FATTO
-- La riga di prova **il programma l'ha scritta** (lo dice il registro della chat, alle 09:01). Resta da sapere se tu la vedi: è il controllo B21 del messaggio di prima.
-- Corretto un difetto dei numeri delle schede: ne aveva dato uno già usato. Ora un numero chiuso non torna più. Prova verde.
+- L'aiutante ha finito: 8 domande sulle guide ufficiali dei plugin, 5 con risposta certa.
+- Cosa ne esce per la tappa 2. Un plugin porta skill, aiutanti e controlli automatici. Non porta i divieti né il file delle regole.
+- Quindi guardia, divieti e regole restano nel progetto: un file solo, non 77. Il plugin fa anche da seconda guardia, quella che oggi manca nell'ambiente.
+- Tutto è nel piano, salvato su GitHub.
 
 ───
 
 💡 PARERE
-- Prossimo passo, da solo: la rilettura a freddo del piano (un secondo sguardo che prova a smontarlo). Poi le domande per te, la prima è quella su come far viaggiare il kit.
-
-───
-
-⚠️ ATTENZIONE
-- **Spreco**: un avviso segnala un'uscita di 96 KB. È la foto d'esempio caricata nella …
+- Una regola di oggi mi frena. Una mia domanda aperta mette in attesa il «da solo», anche quando la risposta non ferma il piano. Riparto quando rispondi alla …
