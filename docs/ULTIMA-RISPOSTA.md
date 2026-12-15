@@ -1,7 +1,12 @@
-# Ultima risposta di Claude (15/12/2026 11:25 ora italiana)
+# Ultima risposta di Claude (15/12/2026 12:12 ora italiana)
 
 ✅ FATTO
-- Trovate le due chat della Guida Disneyland: sono in questo account. La «Code 1» è nata alle 10:41 e ha passato tutto alla «Code 2» dopo 23 minuti.
-- Ventitré minuti sono troppo pochi per aver riempito la memoria della chat. Quindi il passaggio è stato chiesto da una regola o da un controllo, non dalla memoria piena. Quale, è ancora un'**ipotesi**.
-- Ho mandato alla «Code 2» 4 domande di sola lettura: versione del kit, come sceglie fra riassunto e consegne, chi ha chiesto il passaggio, quante chat ha aperto in 7 giorni. Risponde a fine turno, senza fermare il suo lavoro.
-- Tutto è …
+- **In coda, con le tue parole intere** (salvate su GitHub):
+  - C11 · «pubblica da solo» = la chat sceglie il meglio e pubblica, senza domande.
+  - C12 · revisione delle preferenze, riga per riga.
+- **Secondo giro di lettura a freddo** del piano (1 aiutante con Opus, stima 1-2 $). Prima era vietato dal freno sugli aiutanti; il riassunto delle 11:58 l'ha tolto. Esito: ordine e conti dei passi tornano; 10 dubbi, di cui 3 correzioni necessarie. Le sto scrivendo, poi rimetto il sigillo.
+
+───
+
+💡 PARERE
+- **«Pubblica da solo»**: hai ragione. Oggi tre regole scritte possono far nascere …
