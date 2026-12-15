@@ -781,20 +781,22 @@ def aggrega(C, g=None):
         'totale': {'chat': {'chiamate': chi['chat'][0], 'usd': chi['chat'][1]},
                    'aiutanti': {'chiamate': chi['aiutanti'][0], 'usd': chi['aiutanti'][1]},
                    'per_motore': {m: {'chiamate': n, 'usd': u, 'usd_a_chiamata': u / n} for m, (n, u) in sorted(mot.items())},
-                   'usd_per_turno_chat': chi['chat'][1] / turni if turni else None},
+                   'usd_per_turno_chat': chi['chat'][1] / turni if turni else None,
+                   'chiamate_per_turno_chat': chi['chat'][0] / turni if turni else None},
     }
 
 
 def righe_bolletta(per, tot, giorni):
     """Una riga per leva: testo per giorno e totale, `numero` (quello che deve scendere), `casi` (osservazioni sotto
-    il numero: riassunti, aiutanti, chiamate o turni) e i giorni con dati. Un giorno senza osservazioni = «—»."""
+    il numero: riassunti, aiutanti, chiamate o turni) e i giorni con dati. Un giorno senza osservazioni = «—».
+    `per_caso`: il numero è un conteggio e nel verdetto si confronta diviso per i suoi casi."""
     R = []
 
-    def riga(leva, fn, per_giorno=False, controllo=False):
+    def riga(leva, fn, per_caso=False, controllo=False):
         celle = {g: fn(per[g]) for g in giorni}
         t = fn(tot)
         R.append({'leva': leva, 'giorni': {g: c[0] if c else '—' for g, c in celle.items()}, 'totale': t[0] if t else '—',
-                  'numero': t[1] if t else None, 'casi': t[2] if t else 0, 'per_giorno': per_giorno, 'controllo': controllo,
+                  'numero': t[1] if t else None, 'casi': t[2] if t else 0, 'per_caso': per_caso, 'controllo': controllo,
                   'giorni_con_dati': sum(1 for c in celle.values() if c and c[2])})
 
     chat = lambda v: v['totale']['chat']['chiamate']
@@ -814,12 +816,12 @@ def righe_bolletta(per, tot, giorni):
     def serie(v):
         s = v['serie']
         return (f"{s['serie']} · {s['chiamate']} · {s['usd']:.2f} $", s['usd'], chat(v)) if chat(v) else None
-    riga(f'serie meccaniche da {SERIE_MIN} in su: serie · chiamate · $', serie, per_giorno=True)
+    riga(f'serie meccaniche da {SERIE_MIN} in su: serie · chiamate · $', serie, per_caso=True)
     for liv in tot['fable']:
         def fab(v, liv=liv):
             x = v['fable'].get(liv, {'chiamate': 0, 'usd': 0.0})
             return (f"{x['chiamate']} · {x['usd']:.2f} $", x['chiamate'], fable(v)) if fable(v) else None
-        riga(f'Fable, chiamate meccaniche a «{liv}»: chiamate · $', fab, per_giorno=True)
+        riga(f'Fable, chiamate meccaniche a «{liv}»: chiamate · $', fab, per_caso=True)
 
     def blocchi_(v):
         b = v['blocchi']
@@ -830,12 +832,12 @@ def righe_bolletta(per, tot, giorni):
         def bh(v, hook=hook):
             n = v['blocchi']['per_hook'].get(hook, 0)
             return (str(n), n, v['blocchi']['turni']) if v['blocchi']['turni'] else None
-        riga(f'  blocchi di {hook}', bh, per_giorno=True)
+        riga(f'  blocchi di {hook}', bh, per_caso=True)
 
     def freddo(v):
         f = v['freddo']
         return (f"{f['ripartenze']} · {f['token_riscritti']}", f['token_riscritti'], chat(v)) if chat(v) else None
-    riga(f'ripartenze a freddo (oltre {FREDDO_MIN} minuti): volte · token riscritti', freddo, per_giorno=True)
+    riga(f'ripartenze a freddo (oltre {FREDDO_MIN} minuti): volte · token riscritti', freddo, per_caso=True)
     for m in tot['totale']['per_motore']:
         def mot(v, m=m):
             x = v['totale']['per_motore'].get(m)
@@ -846,10 +848,10 @@ def righe_bolletta(per, tot, giorni):
         t = v['totale']
         if not (t['chat']['chiamate'] or t['aiutanti']['chiamate']):
             return None
-        pt = t['usd_per_turno_chat']
-        return (f"{t['chat']['usd']:.2f} · {t['aiutanti']['usd']:.2f} · {'—' if pt is None else format(pt, '.2f')}",
-                pt, v['blocchi']['turni'])
-    riga('$ chat · $ aiutanti · $ chat per turno', totale, controllo=True)
+        pt, ct = t['usd_per_turno_chat'], t['chiamate_per_turno_chat']
+        return (f"{t['chat']['usd']:.2f} · {t['aiutanti']['usd']:.2f} · {'—' if pt is None else format(pt, '.2f')} · "
+                f"{'—' if ct is None else format(ct, '.1f')}", pt, v['blocchi']['turni'])
+    riga('$ chat · $ aiutanti · $ chat per turno · chiamate per turno', totale, controllo=True)
     return R
 
 
@@ -885,9 +887,10 @@ def elenco_giorni(da, a, C):
     return giorni
 
 
-def verdetto(r, p, n, n_prima, costo_ok):
+def verdetto(r, p, costo_ok):
     """Regole di onestà di P2b: sotto 3 giorni o 3 casi «troppo presto»; «riuscita» solo se il numero scende E il costo
-    non sale altrove (chat per turno e $ a chiamata per motore). Le righe di controllo non hanno verdetto."""
+    non sale altrove (`costo_ok`, da `bolletta`). Le righe `per_caso` si confrontano come numero diviso casi: il verdetto
+    non dipende da quanti giorni o quanto lavoro ha il periodo. Le righe di controllo non hanno verdetto."""
     if r['controllo']:
         return 'controllo'
     if r['giorni_con_dati'] < POCHI or r['casi'] < POCHI:
@@ -896,7 +899,7 @@ def verdetto(r, p, n, n_prima, costo_ok):
         return 'senza «prima»'
     if p['giorni_con_dati'] < POCHI or p['casi'] < POCHI or p['numero'] is None or r['numero'] is None:
         return 'troppo presto'
-    ora, prima = (r['numero'] / n, p['numero'] / n_prima) if r['per_giorno'] else (r['numero'], p['numero'])
+    ora, prima = (r['numero'] / r['casi'], p['numero'] / p['casi']) if r['per_caso'] else (r['numero'], p['numero'])
     return 'riuscita' if ora < prima and costo_ok else 'non riuscita'
 
 
@@ -917,15 +920,16 @@ def bolletta(reg, da, a, prima=None):
     costo_ok = True
     if P:
         t, tp = tot['totale'], P['totale']['totale']
-        if t['usd_per_turno_chat'] is not None and tp['usd_per_turno_chat'] is not None:
-            costo_ok = t['usd_per_turno_chat'] <= tp['usd_per_turno_chat']
+        # Diviso per motore (C10 A3b): le chiamate per turno non salgono E il $ a chiamata di ogni motore presente in
+        # tutti e due i periodi non sale. I $ per turno di tutta la chat non contano: salgono anche solo cambiando motore.
+        if t['chiamate_per_turno_chat'] is not None and tp['chiamate_per_turno_chat'] is not None:
+            costo_ok = t['chiamate_per_turno_chat'] <= tp['chiamate_per_turno_chat']
         costo_ok = costo_ok and all(x['usd_a_chiamata'] <= tp['per_motore'][m]['usd_a_chiamata']
                                     for m, x in t['per_motore'].items() if m in tp['per_motore'])
         B['prima'] = {'finestra': P['finestra'], 'giorni': P['giorni'], 'righe': P['righe'], 'costo_non_sale': costo_ok}
     vecchie = {r['leva']: r for r in P['righe']} if P else {}
-    n_prima = (len(P['giorni']) or 1) if P else 1
     for r in R:
-        r['verdetto'] = verdetto(r, vecchie.get(r['leva']) if P else None, len(giorni) or 1, n_prima, costo_ok)
+        r['verdetto'] = verdetto(r, vecchie.get(r['leva']) if P else None, costo_ok)
     return B
 
 
@@ -949,7 +953,7 @@ def tabella_bolletta(B):
         f"{p['scarto_pct']} % (chiamate che il registro non scrive: riassunti, servizio)" if p else 'nessuna riga nella finestra'))
     if B['prima']:
         fp = B['prima']['finestra']
-        righe.append(f"«prima»: {fp['da'] or 'inizio'} → {fp['a'] or 'fine'} · costo per turno e a chiamata non salito: "
+        righe.append(f"«prima»: {fp['da'] or 'inizio'} → {fp['a'] or 'fine'} · chiamate per turno e $ a chiamata di ogni motore non saliti: "
                      f"{'sì' if B['prima']['costo_non_sale'] else 'no'}")
     return '\n'.join(righe)
 

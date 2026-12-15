@@ -334,4 +334,63 @@ RG = modulo(REG, "registro_a3")
 controlla((RG.giorno_it("2026-12-14T23:30:00.000Z"), RG.giorno_it("2026-07-01T22:30:00Z"), RG.giorno_it("2026-07-01T21:30:00Z"),
            RG.inizio_giorno("2026-12-12"), RG.inizio_giorno("2026-07-02")) ==
           ("2026-12-15", "2026-07-02", "2026-07-01", "2026-12-11T23:00:00.000Z", "2026-07-01T22:00:00.000Z"), "A3: giorno italiano e ora legale")
+
+# A3b · verdetto onesto: per caso (non per giorno di calendario) e diviso per motore
+# 1 · il «dopo» è lo stesso periodo del «prima» più un giorno vuoto (il 14/12): nessuna leva è scesa davvero
+r6 = json.loads(bolletta_run("--giorno", "2026-12-10:2026-12-14", "--prima", "2026-12-10:2026-12-13", "--json").stdout)
+v6 = {r["leva"]: r["verdetto"] for r in r6["righe"]}
+controlla(len(r6["giorni"]) == 5 and v6[chiave("ripartenze")] == "non riuscita",
+          "A3b caso 1: un giorno vuoto in più non fa una «riuscita»", (r6["giorni"], v6[chiave("ripartenze")]))
+controlla(all("per_caso" in r and "per_giorno" not in r for r in r6["righe"]), "A3b: il segno della riga si chiama `per_caso`", r6["righe"][:1])
+# Finto con tre periodi di 3 giorni, un turno al giorno: 1-3/12 Opus con 2 chiamate a turno · 5-7/12 Fable con 2 ·
+# 9-11/12 Opus con 3. La prima chiamata di ogni giorno riparte a freddo e riscrive `riscritti` token.
+opus = lambda mid, uso, t, strumenti=(), testo=None: ass(mid, O, uso, t, strumenti, testo)
+
+
+def periodo(giorni, fa, per_turno, riscritti, pref):
+    righe = []
+    for g in giorni:
+        righe.append(mario(f"turno del {g}", D(g, 9, 0), f"{pref}{g}"))
+        for k in range(per_turno):
+            ultimo = k == per_turno - 1
+            righe.append(fa(f"{pref}{g}-{k}", (100, riscritti if k == 0 else 0, 0, 5000), D(g, 9, 1 + k),
+                            () if ultimo else [("Bash", {"command": "ls"})], "fatto" if ultimo else None))
+            if not ultimo:
+                righe.append(esito_strumento(D(g, 9, 1 + k), f"{pref}{g}-{k}"))
+        righe.append(stop(D(g, 9, 30), f"{pref}{g}"))
+    return righe
+
+
+DUE = os.path.join(CART, "periodi.jsonl")
+with open(DUE, "w", encoding="utf-8") as f:
+    f.write("\n".join(json.dumps(r, ensure_ascii=False) for r in periodo((1, 2, 3), opus, 2, 10000, "p") +
+                      periodo((5, 6, 7), assf, 2, 1000, "q") + periodo((9, 10, 11), opus, 3, 1000, "s")) + "\n")
+
+
+def periodi_run(giorno, prima=None):
+    r = subprocess.run([sys.executable, "-I", REG, "bolletta", "--registro", DUE, "--progetto", PROJ, "--giorno", giorno,
+                        *(["--prima", prima] if prima else []), "--json"], capture_output=True, text=True, timeout=60,
+                       env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
+    controlla(r.returncode == 0, f"A3b: bolletta {giorno}, uscita 0", r.stderr[-600:])
+    b = json.loads(r.stdout)
+    return b, next(x["verdetto"] for x in b["righe"] if "ripartenze" in x["leva"])
+
+
+PRIMA, FAB, TRE = "2026-12-01:2026-12-03", "2026-12-05:2026-12-07", "2026-12-09:2026-12-11"
+bp, _ = periodi_run(PRIMA)
+# 2 · stesse chiamate per turno, Fable al posto di Opus, la leva scende → «riuscita» (i $ per turno salgono solo per il motore)
+b2, v2 = periodi_run(FAB, PRIMA)
+controlla(v2 == "riuscita", "A3b caso 2: Fable al posto di Opus, stesse chiamate per turno, leva scesa → «riuscita»", v2)
+tp, t2 = bp["totale"]["totale"], b2["totale"]["totale"]
+controlla(tp["chiamate_per_turno_chat"] == t2["chiamate_per_turno_chat"] == 2.0 and t2["usd_per_turno_chat"] > tp["usd_per_turno_chat"]
+          and b2["prima"]["costo_non_sale"] is True and not set(tp["per_motore"]) & set(t2["per_motore"]),
+          "A3b caso 2: 2 chiamate per turno prima e dopo, $ per turno più alti, nessun motore in comune", (tp, t2))
+# 3 · più chiamate per turno → «non riuscita», anche con la leva scesa e il costo a chiamata sceso
+b3, v3 = periodi_run(TRE, PRIMA)
+t3 = b3["totale"]["totale"]
+controlla(v3 == "non riuscita" and b3["prima"]["costo_non_sale"] is False, "A3b caso 3: più chiamate per turno → «non riuscita»", v3)
+controlla(t3["chiamate_per_turno_chat"] == 3.0 and t3["per_motore"]["opus"]["usd_a_chiamata"] < tp["per_motore"]["opus"]["usd_a_chiamata"],
+          "A3b caso 3: 3 chiamate per turno, costo a chiamata di Opus sceso (la causa sono le chiamate)", (tp, t3))
+# all'inverso: una leva che sale non è mai «riuscita»
+controlla(periodi_run(PRIMA, FAB)[1] == "non riuscita", "A3b: la leva che sale → «non riuscita»")
 print(f"ok {ok_n} controlli · ERRORI: 0")
