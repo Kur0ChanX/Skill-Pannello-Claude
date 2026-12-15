@@ -11,6 +11,13 @@ APPUNTI PRIMA DEL RIASSUNTO (15/12 10:53, r27; cose solo pensate, da verificare 
 - MESSAGGI: B24 chiesta alle 10:47 (aperta). Alla risposta: chiudere scheda e riga, poi B25 in chat col file `archivio/C9/giro5/prova-kit.zip` mandato con lo strumento dei file (passi negli appunti di C9, «SCHEDA B24 👉», numero vero B25). La domanda nuova 🛑 (negozio pubblico o privato) e D4 vogliono PRIMA scheda e riga. D4 è quella che scioglie l'attesa del «da solo».
 - FORMA: passi con lettera della tappa e numero (A1, B1…); prima di scriverli guardare `lista_passi` in `.claude/hooks/piano.py:116`. Lettura a freddo: `Agent` tipo `Plan` con `model: opus` (qui non c'è `lettore-piano`). Nessun aiutante né comando in sottofondo aperto.
 
+MARIO 15/12 11:21 (parola per parola, con una foto della chat «Code 1» della Guida Disneyland 🏰 delle 11:20, dove quella chat scrive di aver passato tutto alla sessione nuova «Code 2»): «attenzioni ad esempio la sessione code dell'app Disney guida fa ancora il passaggio di consegne è normale e chissa quante altre sessione lo faranno»
+- La foto NON è nel repo: il repo è pubblico e la foto mostra testi di un altro progetto (regola: degli altri progetti solo numeri).
+- FATTO (letto qui, 11:21): fra riassunto e consegne sceglie `.claude/riassunto.json` di OGNI progetto (`"metodo": "riassunto"` qui; senza la chiave vale «consegne», `handoff-check.py:71`). È un file per progetto: la novità «niente consegne» (Kit 76, Mario 11/12 e 13/12) arriva in un progetto solo quando la sua chat aggiorna il kit e il suo file.
+- IPOTESI (non provata: non posso leggere quel repo): nella Guida Disneyland il kit è più vecchio del 76, oppure il suo file dice «consegne», oppure è scattata la rete. Si prova chiedendo a quella chat tre cose, solo numeri: versione del kit, metodo scritto nel suo file, token al momento delle consegne.
+- NEL PIANO: (1) tappa 0, misura nuova: quante chat per progetto fanno ancora le consegne (dai titoli delle sessioni, soli numeri); (2) tappa 2: la prima cosa che il plugin porta negli altri progetti è proprio questa scelta, una volta sola per tutti; (3) è la prova dal vivo del difetto delle 7 copie.
+- PROSSIMO (dopo il riassunto): `list_sessions` con limite piccolo per trovare la «Code 2» 🏰 e contare i passaggi dai titoli; se è in questo account, `send_message` con le tre domande (solo lettura); poi H10 e il resto del piano.
+
 ## Piano «La fusione, a tappe» (Fable, Principale r27, 15/12 10:45) · Stato: scheletro ✅ · pensieri difficili in corso · passi da scrivere · Primo passo aperto: —
 Sigillo: (lo scrive `piano.py pronto`)
 Lettura a freddo: —
