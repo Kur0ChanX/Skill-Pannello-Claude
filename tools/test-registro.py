@@ -197,4 +197,40 @@ controlla(all(x is not None for x in prima + dopo), "caso 9: i tre costi ci sono
 controlla(dopo[0] > prima[0] and dopo[1] > prima[1] and dopo[2] > prima[2],
           "caso 9: prezzo cambiato nel gemello → cambiano registro.py, gemello e spreco-token.py", (prima, dopo))
 
+# A2 · blocchi per hook e costo del rifare
+LUNGO = "\n".join(f"riga {i} del resoconto, con qualche parola in più per farla lunga" for i in range(12))
+
+
+def blocchi_json(righe):
+    p = os.path.join(CART, "blocchi.jsonl")
+    with open(p, "w", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(r, ensure_ascii=False) for r in righe) + "\n")
+    r = subprocess.run([sys.executable, "-I", REG, "blocchi", "--json", "--registro", p, "--progetto", PROJ],
+                       capture_output=True, text=True, timeout=60, env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
+    controlla(r.returncode == 0, "blocchi: uscita 0", r.stderr)
+    return json.loads(r.stdout)
+
+
+T = lambda m: f"2026-12-14T10:{m:02d}:00.000Z"
+U = (100, 0, 1000, 50)
+V = lambda k: (100, 0, 1000 + 1000 * k, 50)  # il contesto cresce a ogni chiamata, come nei registri veri
+testa = [mario("fai x", T(0), "b1"), ass("p1", "claude-opus-5-5", U, T(1), testo=LUNGO), stop(T(2), "b1", ["[command hook 1] x"])]
+B1 = blocchi_json(testa + [ass("c1", "claude-opus-5-5", V(1), T(3), [("Bash", {"command": "ls"})]), esito_strumento(T(4), "b1"),
+                           ass("c2", "claude-opus-5-5", V(2), T(5), [("Bash", {"command": "ls"})]), esito_strumento(T(6), "b2"),
+                           ass("c3", "claude-opus-5-5", V(3), T(7), testo=LUNGO + "\nuna riga in più"), stop(T(8), "b2")])
+h = B1["fine_turno"].get("hook 1") or {}
+controlla(B1["totale"]["fine_turno_respinti"] == 1 and h.get("volte") == 1 and h.get("chiamate_dopo") == 3,
+          "A2 caso 1: un blocco seguito da 3 chiamate → 1 blocco, 3 chiamate", B1)
+controlla(abs(h.get("spesa_dopo_usd", 0) - sum((100 * 4 + 50 * 20 + (1000 + 1000 * k) * 0.20) / 1e6 for k in (1, 2, 3))) < 1e-6, "A2: costo del rifare = 3 chiamate", h)
+controlla(h.get("riscritture_quasi_uguali") == 1, "A2 caso 2: rifatto con una riga in più → 1 riscrittura quasi uguale", h)
+B2 = blocchi_json(testa + [ass("c4", "claude-opus-5-5", V(1), T(3), testo="Tutt'altro messaggio, scritto da capo."), stop(T(4), "b2")])
+controlla(B2["fine_turno"]["hook 1"]["riscritture_quasi_uguali"] == 0, "A2 caso 3: rifatto da capo → 0", B2)
+negato = {"type": "user", "timestamp": T(4), "uuid": "n1", "permissionDecision": {"reasonCode": "hook:PreToolUse", "decision": "reject"},
+          "message": {"content": [{"type": "tool_result", "tool_use_id": "tu-c5-0-0", "is_error": True,
+                                   "content": "PreToolUse:Bash hook error: Guardia: comando vietato"}]}}
+B3 = blocchi_json([mario("fai y", T(0), "b3"), ass("c5", "claude-opus-5-5", V(1), T(3), [("Bash", {"command": "rm x"})]), negato,
+                   ass("c6", "claude-opus-5-5", V(2), T(5), [("Bash", {"command": "ls"})]), esito_strumento(T(6), "b3"),
+                   ass("c7", "claude-opus-5-5", V(3), T(7), testo="fatto"), stop(T(8), "b3")])
+controlla(B3["strumenti"].get("guardia", {}).get("volte") == 1 and B3["totale"]["fine_turno_respinti"] == 0 and not B3["fine_turno"],
+          "A2 caso 4: strumento negato dalla guardia → «guardia», a parte dai fine turno", B3)
 print(f"ok {ok_n} controlli · ERRORI: 0")

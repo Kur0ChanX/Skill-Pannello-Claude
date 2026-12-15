@@ -5,6 +5,8 @@ Uso:
   python3 -I tools/registro.py misura [--da ORA --a ORA] [--json] [--registro FILE] [--progetto CARTELLA]
     ORA in UTC, forma ISO (2026-12-14T08:00 oppure 2026-12-14T08:00:00Z); senza --da/--a: tutto il registro.
     Stampa una tabella corta e scrive .git/misure/riti.json (intero, sostituito; "misura": 3).
+  python3 -I tools/registro.py blocchi [--da ORA --a ORA] [--json] [--registro FILE]
+    Una riga per hook: fine turno respinti o strumenti negati, turni, costo del rifare, riscritture quasi uguali.
 
 Facciata, non un lettore nuovo: righe, ore, confini e messaggi da tools/cerca-chat.py; chiamate (una per message.id),
 costi e PREZZI (la SOLA tabella dei prezzi) da tools/gemello-token.py; tutti e due caricati per percorso, partendo
@@ -419,6 +421,31 @@ def nomi_fine_turno():
         return []
 
 
+def fine_turno_respinti(righe, dentro, respinti):
+    """Fine turno respinti nella finestra (passi-sonnet.py, (b)): i riassunti con hookErrors (`respinti`), più i
+    blocchi Stop non già coperti. → (indici di tutti i riassunti di fine turno, {indice respinto: [hook]})."""
+    sommari = [i for i, r in enumerate(righe) if r.get('type') == 'system' and r.get('subtype') == 'stop_hook_summary'
+               and dentro(r.get('timestamp'))]
+    insieme = set(respinti)
+    for i, r in enumerate(righe):
+        at = r.get('attachment') if r.get('type') == 'attachment' else None
+        if isinstance(at, dict) and at.get('type') == 'hook_blocking_error' and at.get('hookEvent') == 'Stop' \
+                and dentro(r.get('timestamp')):
+            vicini = [j for j in sommari if abs(j - i) <= 3]
+            if not any(j in insieme for j in vicini):
+                insieme.update(vicini[:1])
+    nomi = nomi_fine_turno()
+    etichette = {}
+    for i in sorted(insieme):
+        et = []
+        for e in righe[i].get('hookErrors') or []:
+            n = re.match(r'\[command hook (\d+)\]', str(e))
+            et.append((nomi[int(n.group(1)) - 1] if 0 < int(n.group(1)) <= len(nomi) else 'hook ' + n.group(1))
+                      if n else 'senza numero')
+        etichette[i] = sorted(set(et or ['blocco senza riassunto']))
+    return sommari, etichette
+
+
 def voci_nuove(reg, da, a):
     """Le voci della misura 3 sul registro `reg`, nella finestra [da, a) (testi iso_ms; None = senza confine)."""
     dentro = lambda t: bool(t) and (da is None or t >= da) and (a is None or t < a)
@@ -451,28 +478,9 @@ def voci_nuove(reg, da, a):
                 if inizio and dentro(t):
                     turni.append((istante(t) - istante(inizio)).total_seconds() / 60)
                 inizio = None
-    # fine turno respinti (passi-sonnet.py, (b)): riassunto con hookErrors, più i blocchi Stop non già coperti
-    sommari = [i for i, r in enumerate(righe) if r.get('type') == 'system' and r.get('subtype') == 'stop_hook_summary'
-               and dentro(r.get('timestamp'))]
-    insieme = set(respinti)
-    for i, r in enumerate(righe):
-        at = r.get('attachment') if r.get('type') == 'attachment' else None
-        if isinstance(at, dict) and at.get('type') == 'hook_blocking_error' and at.get('hookEvent') == 'Stop' \
-                and dentro(r.get('timestamp')):
-            vicini = [j for j in sommari if abs(j - i) <= 3]
-            if not any(j in insieme for j in vicini):
-                insieme.update(vicini[:1])
-    nomi = nomi_fine_turno()
-    per_hook = Conta()
-    for i in sorted(insieme):
-        errori = righe[i].get('hookErrors') or []
-        etichette = []
-        for e in errori:
-            n = re.match(r'\[command hook (\d+)\]', str(e))
-            etichette.append((nomi[int(n.group(1)) - 1] if n and 0 < int(n.group(1)) <= len(nomi) else 'hook ' + n.group(1))
-                             if n else 'senza numero')
-        for x in set(etichette or ['blocco senza riassunto']):
-            per_hook[x] += 1
+    sommari, etichette = fine_turno_respinti(righe, dentro, respinti)
+    per_hook = Conta(x for i in sorted(etichette) for x in etichette[i])
+    insieme = set(etichette)
     accettati = sum(1 for i in sommari if i not in insieme)
     # spesa della chat per classe (una chiamata = un passo; più strumenti = parti uguali)
     tot = [0.0] * len(CAT)
@@ -512,6 +520,117 @@ def voci_nuove(reg, da, a):
         'riassunti': confini,
         'parte_fissa': chat[0]['ctx'] if chat else None,
     }
+
+
+def utente_vero(r):
+    """Messaggio vero di Mario (passi-sonnet.py; con `origin`, solo «human»)."""
+    if r.get('type') != 'user' or r.get('isSidechain') or r.get('isMeta') or r.get('toolUseResult') is not None:
+        return False
+    if isinstance(r.get('origin'), dict):
+        return r['origin'].get('kind') == 'human'
+    c = (r.get('message') or {}).get('content')
+    if isinstance(c, str):
+        return bool(c.strip())
+    if isinstance(c, list):
+        if any(isinstance(b, dict) and b.get('type') == 'tool_result' for b in c):
+            return False
+        return any(isinstance(b, dict) and b.get('type') == 'text' for b in c)
+    return False
+
+
+def blocchi(reg, da, a):
+    """Una riga per hook (A2): fine turno respinti o strumenti negati · in quanti turni · chiamate e spesa dal blocco
+    alla fine turno riuscita («costo del rifare»: l'episodio si chiude anche al blocco dopo o a un messaggio di Mario,
+    così niente conta due volte) · riscritture quasi uguali (difflib ≥ 0,9; solo il numero, mai il testo)."""
+    import bisect
+    import difflib
+    dentro = lambda t: bool(t) and (da is None or t >= da) and (a is None or t < a)
+    G = gt.carica(reg)
+    costo = {e['id']: e['costo'] for e in G['chiamate'] if e['chi'] == 'chat'}
+    righe = list(cc.righe(reg))
+    respinti = [i for i, r in enumerate(righe) if r.get('type') == 'system' and r.get('subtype') == 'stop_hook_summary'
+                and r.get('hookErrors') and not r.get('isSidechain') and dentro(r.get('timestamp'))]
+    sommari, etichette = fine_turno_respinti(righe, dentro, respinti)
+    accettati = sorted(i for i, r in enumerate(righe) if r.get('type') == 'system'
+                       and r.get('subtype') == 'stop_hook_summary' and not r.get('hookErrors') and i not in etichette)
+    nome_di, chiamata, testo = {}, {}, {}
+    for i, r in enumerate(righe):
+        if r.get('type') == 'assistant' and not r.get('isSidechain'):
+            m = r.get('message') or {}
+            chiamata[i] = m.get('id') or r.get('uuid')
+            t = '\n'.join(b.get('text', '') for b in m.get('content') or [] if isinstance(b, dict) and b.get('type') == 'text')
+            if t.strip():
+                testo[i] = t
+            for b in m.get('content') or []:
+                if isinstance(b, dict) and b.get('type') == 'tool_use':
+                    nome_di[b.get('id')] = b.get('name') or '?'
+    negati = {}                                 # indice → [etichetta], una per strumento negato
+    visti = set()
+    for i, r in enumerate(righe):
+        pd = r.get('permissionDecision')
+        if r.get('type') != 'user' or not isinstance(pd, dict) or pd.get('reasonCode') != 'hook:PreToolUse' \
+                or not dentro(r.get('timestamp')):
+            continue
+        for b in (r.get('message') or {}).get('content') or []:
+            if isinstance(b, dict) and b.get('type') == 'tool_result' and b.get('tool_use_id') not in visti:
+                visti.add(b.get('tool_use_id'))
+                guardia = 'Guardia:' in cc.testo_di(b.get('content'))
+                negati.setdefault(i, []).append('guardia' if guardia else 'negato:' + nome_di.get(b.get('tool_use_id'), '?'))
+    confini = set(etichette) | set(negati)
+    fine = set(accettati)
+
+    def episodio(i):
+        ids, ultimo = [], None
+        for k in range(i + 1, len(righe)):
+            if k in fine or k in confini or utente_vero(righe[k]):
+                break
+            if k in chiamata and chiamata[k] not in ids:
+                ids.append(chiamata[k])
+            if k in testo:
+                ultimo = testo[k]
+        return ids, ultimo
+
+    def uguale(x, y):
+        s = difflib.SequenceMatcher(None, x, y)
+        return s.quick_ratio() >= 0.9 and s.ratio() >= 0.9
+
+    righe_hook = {'fine_turno': collections.defaultdict(Conta), 'strumenti': collections.defaultdict(Conta)}
+    spese = {'fine_turno': Conta(), 'strumenti': Conta()}
+    turni = {'fine_turno': collections.defaultdict(set), 'strumenti': collections.defaultdict(set)}
+    for parte, gruppo in (('fine_turno', etichette), ('strumenti', negati)):
+        for i, nomi in sorted(gruppo.items()):
+            ids, dopo = episodio(i)
+            prima = next((testo[k] for k in range(i - 1, -1, -1) if k in testo), None) if parte == 'fine_turno' else None
+            quasi = int(bool(prima and dopo and uguale(prima, dopo)))
+            turno = bisect.bisect_left(accettati, i)
+            for n in nomi:
+                h = righe_hook[parte][n]
+                h['volte'] += 1
+                h['chiamate_dopo'] += len(ids) / len(nomi)
+                spese[parte][n] += sum(costo.get(x, 0.0) for x in ids) / len(nomi)
+                turni[parte][n].add(turno)
+                if parte == 'fine_turno':
+                    h['riscritture_quasi_uguali'] += quasi
+    esito = {'finestra': {'da': da, 'a': a},
+             'totale': {'fine_turno_respinti': len(etichette), 'strumenti_negati': sum(len(v) for v in negati.values())}}
+    for parte in ('fine_turno', 'strumenti'):
+        esito[parte] = {n: dict(volte=h['volte'], turni=len(turni[parte][n]), chiamate_dopo=round(h['chiamate_dopo'], 1),
+                                spesa_dopo_usd=round(spese[parte][n], 4),
+                                **({'riscritture_quasi_uguali': h['riscritture_quasi_uguali']} if parte == 'fine_turno' else {}))
+                        for n, h in sorted(righe_hook[parte].items(), key=lambda x: -x[1]['volte'])}
+    return esito
+
+
+def tabella_blocchi(b):
+    f = b['finestra']
+    righe = [f"Blocchi · finestra {f['da'] or 'inizio'} → {f['a'] or 'fine'} (UTC) · fine turno respinti "
+             f"{b['totale']['fine_turno_respinti']} · strumenti negati {b['totale']['strumenti_negati']}",
+             'hook · volte · turni · chiamate dopo · $ dopo · riscritture quasi uguali']
+    for parte in ('fine_turno', 'strumenti'):
+        for n, v in b[parte].items():
+            righe.append(f"{'fine turno' if parte == 'fine_turno' else 'strumento'} {n} · {v['volte']} · {v['turni']} · "
+                         f"{v['chiamate_dopo']} · {v['spesa_dopo_usd']} · {v.get('riscritture_quasi_uguali', '—')}")
+    return '\n'.join(righe)
 
 
 def misura(reg, da=None, a=None):
@@ -581,7 +700,7 @@ def tabella(esito, file):
 def main(argv):
     global P
     args = list(argv)
-    if not args or args[0] != 'misura':
+    if not args or args[0] not in ('misura', 'blocchi'):
         print(__doc__.strip())
         return 0 if not args else 2
     opz = {}
@@ -603,7 +722,14 @@ def main(argv):
     except ValueError:
         print('ora non valida: usa la forma 2026-12-14T08:00 (UTC)', file=sys.stderr)
         return 2
-    esito = misura(opz.get('registro') or registro_di_base(), da, a)
+    reg = opz.get('registro') or registro_di_base()
+    if args[0] == 'blocchi':
+        b = blocchi(reg, da, a) if reg and os.path.isfile(reg) else None
+        if not os.environ.get('CLAUDE_PROJECT_DIR'):
+            print(json.dumps(b, ensure_ascii=False, indent=1) if opz.get('json') else
+                  (tabella_blocchi(b) if b else 'registro assente'))
+        return 0
+    esito = misura(reg, da, a)
     file = scrivi(esito)
     if os.environ.get('CLAUDE_PROJECT_DIR'):    # lanciato da un hook: muto
         return 0
