@@ -17,6 +17,7 @@ Una riga per ogni cosa che aspetta Mario (skill domande).
 - 14/12 · 🔎 · 🟡 Principale r6 · 📮 B13 · Sforzo E10/E12: una sola riga «🧠 Sforzo» in fondo alle risposte (causa nuova: le copiavo io; filtro 0.7.4 acceso dal turno dopo le 01:5x). 👁 Lo vedi: in fondo alle risposte, una riga «🧠 Sforzo» sola · prova: conteggio delle righe nel registro della chat e «righe tolte» in `/sforzo conto`. Anche (r9): scrivi «/sforzo aiutanti» → Cosa devi vedere: «🧠 Aiutanti «sotto»: …».
 
 - 15/12 · 🔎 · 🟢 Principale r24 · 📮 B20 · C1: Sforzo nel negozio. Apri https://github.com/Kur0ChanX/Skill-Pannello-Claude → Cosa devi vedere: la cartella `sforzo` sotto «sessioni» e, più giù, la riga «sforzo (v0.10.2)». Foto: `archivio/C1/negozio-sforzo-1-cartella.png`, `archivio/C1/negozio-sforzo-2-riga.png`.
+- 15/12 · 🔎 · 🟢 Principale r24 · 📮 B21 · C9: prova della riga scritta dal codice. Apri questa chat (https://claude.ai/code/session_01Rwcxc48Y5hXGint4YFYwaN) → vai al mio messaggio con «B21» → guarda subito sotto · Cosa devi vedere: una riga che inizia con «🧪 Prova della riga (C9)». Dimmi anche se guardi dal telefono o dal PC. Foto (esempio finto): `archivio/C9/prova-riga-dove-guardare.png`.
 
 ## 1. Claude da solo
 

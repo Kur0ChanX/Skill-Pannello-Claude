@@ -71,6 +71,22 @@ try:
     controlla(hook(mem, "tool", 200) == "", "memoria rotta: riparte zitto")
     controlla(hook(mem, "tool", 210) == "", "memoria rotta: 10 min dopo zitto")
     controlla("21 min" in hook(mem, "tool", 221), "memoria rotta: poi misura")
+
+    # C9 (15/12): prova della riga scritta dal codice a fine turno: solo con l'interruttore, una volta sola.
+    def fine_turno(minuto):
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=mem, TURNO_TMP=mem, TURNO_ORA=str(1_000_000 + minuto * 60))
+        r = subprocess.run([sys.executable, "-I", HOOK, "stop"], input="{}", capture_output=True, text=True, env=env)
+        controlla(r.returncode == 0, "fine turno: mai blocca")
+        return r.stdout.strip()
+
+    os.makedirs(os.path.join(mem, ".claude"))
+    controlla(fine_turno(300) == "", "prova della riga: senza interruttore zitto")
+    with open(os.path.join(mem, ".claude", "progetto.json"), "w") as f:
+        f.write('{"prova_riga": true}')
+    controlla(fine_turno(301) == "", "prova della riga: senza .git zitto (mai una riga a ogni turno)")
+    os.makedirs(os.path.join(mem, ".git"))
+    controlla("Prova della riga" in json.loads(fine_turno(302))["systemMessage"], "prova della riga: la prima volta la scrive")
+    controlla(fine_turno(303) == "", "prova della riga: la seconda volta zitto")
 finally:
     shutil.rmtree(mem, ignore_errors=True)
 
