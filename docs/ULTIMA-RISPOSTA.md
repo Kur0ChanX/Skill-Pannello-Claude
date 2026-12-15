@@ -1,11 +1,12 @@
-# Ultima risposta di Claude (15/12/2026 15:53 ora italiana)
+# Ultima risposta di Claude (15/12/2026 19:37 ora italiana)
 
 ✅ FATTO
-- Passo A5: presa la misura di partenza di questo progetto e salvata nel repo. Prima ho controllato cosa c'era dentro: solo numeri e nomi tecnici, niente di privato (il repo è pubblico).
-- La tappa 0 è finita, salvo un passo che aspetta te (B25).
-- Corretto un difetto: il tuo «Fable vai e quanto manca…?» non veniva letto come ordine, perché aveva una domanda accanto. Ora una frase così viene capita. 6 prove nuove, tutte verdi.
-- Tutto salvato su GitHub.
+- Passo B5b chiuso: lo strumento che conta i blocchi ora misura giusto anche gli strumenti negati (quanto costa rifare una cosa dopo un «no»).
+- Guardando i numeri ho trovato un difetto in più e l'ho corretto. In 5 casi su 23 contava come «rifatto» il messaggio stesso che era stato bloccato.
+- Il costo vero dei «no» agli strumenti è molto più basso: circa 2,4 $ in 4 giorni, non 6,3 $.
+- Prove: 62 su 62 verdi. La prova nuova era rossa prima della correzione, come deve essere.
+- Salvato su GitHub (commit `0200169`, uguale in locale e su GitHub).
 
 ───
-💡 PARERE · da dove partiamo (numeri misurati su questa chat, dal 12/12)
-- Quasi un terzo del lavoro della chat (32 %) va in …
+💡 PARERE
+- I «no» agli strumenti …
