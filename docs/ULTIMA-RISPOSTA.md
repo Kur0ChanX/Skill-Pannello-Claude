@@ -1,15 +1,23 @@
-# Ultima risposta di Claude (15/12/2026 12:37 ora italiana)
+# Ultima risposta di Claude (15/12/2026 13:14 ora italiana)
 
-Fatti i passi A1 e A2 del piano. Fra un minuto riparto da solo dal passo A3.
+Ho capito: hai un account da 200 $ per il lavoro e questo da 100 $, che finisce prima. Quando questo finisce, le cose private le sposti sull'altro.
 
+───
 ✅ FATTO
-- **A1 · misura unica**: c'è un programma nuovo, `tools/registro.py`, che misura le chat e scrive solo numeri. Ho provato a rifare i numeri di partenza sul registro vero. Escono quasi uguali:
+- La domanda sui due account è chiusa con le tue parole: restano due account. Se intendevi altro, dimmelo.
 
-| | prima | adesso |
-|---|---|---|
-| riti (carta, chat, pagina) | 35,5 % | 36,1 % |
-| solo «Da fare» | 10,2 % | 10,9 % |
-| codice e prove | 12,5 % | 12,0 % |
-| fine turno respinti | 20 | 20 |
+───
+💡 PARERE
+- Due account è la scelta giusta. Insieme valgono 15 volte il piano Pro. Un Ultra solo ne vale 10: avresti meno di oggi.
+- Il punto debole è questo account, il più piccolo. Qui conviene usare Fable solo per pensare e Opus per eseguire.
 
-- **Una sola tabella dei prezzi**: l'hook dello spreco prende i prezzi dal **gemello** (il programma che rifà i conti dei …
+## Domande a Mario
+
+❓ DOMANDE
+
+**DOMANDA B29 · Chi continua il piano?**
+
+📌 Di cosa parliamo: il motore è il modello che risponde in questa chat. Alle 12:20 avevi messo Opus, e Opus ha fatto i primi 3 passi del piano. Alle 13:05 il motore è tornato Fable: risulta cambiato dal menu, non so se l'hai fatto apposta. Fable ragiona meglio ma costa fino al doppio di Opus (prezzi letti il 12/12). E questo è l'account che finisce prima. Perché adesso: i prossimi 11 passi sono scritti per Opus e restano fermi finché non scegli. A cosa serve la risposta: a farli ripartire col motore giusto.
+
+1 · Opus continua
+- 👍 Pro: …

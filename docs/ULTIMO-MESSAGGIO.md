@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (15/12/2026 12:44 ora italiana)
+# Ultimo messaggio di Mario (15/12/2026 13:06 ora italiana)
 
-se hai bisogno di risposte a domande fai in modo chiaro una alla volta e che si capisca facilmente
+ho uno account da 200 per app lavoro e a volte anche le mie private quando questo finisce e questo è il mio da 100 che finisce prima
