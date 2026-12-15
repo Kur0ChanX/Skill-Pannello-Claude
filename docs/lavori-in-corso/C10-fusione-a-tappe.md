@@ -313,6 +313,16 @@ TRACCE (non sono passi: li scrive Fable in C9, coi numeri delle misure)
   - La cartella `.claude-plugin/types/` nella copia non è nata: non è un segno su cui contare per un plugin senza moduli.
   - Stato del contenitore da ora: il kit è vivo in questa chat (4 voci; coi canarini del progetto al loro posto tace) e c'è anche la copia in `~/.claude/skills/kit`, che partirebbe a un riavvio (due copie: lavora una sola, regola 2). Spariscono col contenitore.
   - Per C3 e C7: la copia viva è quella dei mod, non `kit/` del repo. Prima di una prova dal vivo `diff -r kit ~/.claude/dev-mods/<sessione>/kit`; dopo ogni `cp` serve una fine turno perché il motore la ricarichi.
+- APPUNTI PER C5 · 15/12 20:27 (Fable; scritti prima del riassunto della chat, il passo NON è partito). Solo pensato, da confermare scrivendo:
+  - Ordine: prima `tools/test-kit-sentinella.py` rossa coi 5 casi (cartelle temporanee, `CLAUDE_PROJECT_DIR`, evento con `session_id`), poi l'hook, poi la voce in `.claude/settings.json`, poi `.claude/kit-plugin.json` = `{"dal_plugin": []}`, poi `tutte-le-prove.py`, nota per il kit, spunta.
+  - Voce: come le altre 7 di `UserPromptSubmit` (tutte senza `matcher`, `timeout` 10): `python3 -I "$CLAUDE_PROJECT_DIR/.claude/hooks/kit-sentinella.py" 2>/dev/null || true`. Per come si aggiunge il testo al contesto guardare `piano.py inizio` o `da-solo.py prompt` e fare uguale.
+  - Il `session_id` passa dalla stessa regola del lanciatore (`pulito()`: lettere, cifre, «-», «_», 80 caratteri), sennò il percorso del segno non coincide con `.git/kit/<sessione>/visto`.
+  - Senza `.git` cartella vera il lanciatore non lascia segni: la sentinella tace (sennò falso allarme a ogni chat). Stesso per evento senza `session_id`.
+  - Segno `sentinella` scritto solo DOPO aver guardato. Dopo un riassunto la sessione è la stessa: niente secondo avviso (il passo dice «una volta»); se serve ripeterlo lo decide C7 con la prova dal vivo.
+  - Dal passo C4: col kit caricato a chat aperta `SessionStart` non parte, il segno nasce al primo strumento. In una chat avviata normalmente nasce all'avvio, prima del primo messaggio: la sentinella lo trova.
+  - Qui si decide l'idea lasciata da C2: controllo «ogni hook del kit con una voce ha un gemello nel progetto oppure sta in `dal_plugin`» (nomi senza «.py»).
+  - A C5 chiuso dire a Mario: restano 2 passi delicati di Fable adesso (C3, C6); poi 2 che ne dipendono (C7, C8); poi l'ultimo delicato (C9).
+  - Nessun aiutante e nessun comando in sottofondo aperti.
 
 ### ❓ Per Fable (punti che chi esegue non ha saputo decidere, con la prova)
 - B1, «Rapporto a strati», DECISO 15/12 19:42: la frase resta com'è. Sotto un tetto di 8 il file nasce subito dopo il quinto fatto e resta quando l'aiutante viene fermato (Diario, «B1 CHIUSO»). Storia: con un tetto di 3 passi il file non nasce (T5, Diario). Da decidere dopo la prova in scala con `prova-tetto8`: se anche sotto un tetto di 8 il file nasce tardi o mai, la frase diventa «al primo passo crea il file del rapporto…» (un passo speso subito, ma il rapporto c'è sempre).
