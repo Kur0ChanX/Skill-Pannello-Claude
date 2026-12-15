@@ -1,15 +1,6 @@
-# Ultima risposta di Claude (15/12/2026 09:06 ora italiana)
+# Ultima risposta di Claude (15/12/2026 09:49 ora italiana)
 
 ✅ FATTO
-- La riga di prova **il programma l'ha scritta** (lo dice il registro della chat, alle 09:01). Resta da sapere se tu la vedi: è il controllo B21 del messaggio di prima.
-- Corretto un difetto dei numeri delle schede: ne aveva dato uno già usato. Ora un numero chiuso non torna più. Prova verde.
-
-───
-
-💡 PARERE
-- Prossimo passo, da solo: la rilettura a freddo del piano (un secondo sguardo che prova a smontarlo). Poi le domande per te, la prima è quella su come far viaggiare il kit.
-
-───
-
-⚠️ ATTENZIONE
-- **Spreco**: un avviso segnala un'uscita di 96 KB. È la foto d'esempio caricata nella …
+- **Prova dei motori** (lo stesso lavoro meccanico dato al motore piccolo, Haiku, e al medio, Sonnet). Con la regola scritta per intero il piccolo è esatto e costa 3 centesimi. Dove doveva capire da solo ha sbagliato di 10 volte, sicuro di sé. Il medio ha visto giusto, per 30 centesimi.
+- **Prova della «palestra»** (gli stessi 3 compiti fatti con e senza 3 tue regole). La macchina funziona qui: 18 giri, 3,20 $. Nessuna differenza fra con e senza: nei compiti facili Claude fa già da solo quelle 3 cose. Quindi un caso vale solo se, senza la regola, fallisce.
+- **Dove va la spesa della …
