@@ -682,4 +682,55 @@ with open(os.path.join(SENZA, ".git", "consumo", "2026-11-03-g1.json"), encoding
     tot = json.load(f)
 controlla(rf.returncode == 0 and "costo" not in tot and tot.get("peso"), "A1: gemello assente → fine turno senza costo, uscita 0", tot)
 controlla("gemello" not in lancia("avvio", sessione="g2")[1], "A1: con il gemello nessuna riga")
+# C10 B2: «mai meccanica su Fable» lo dice il codice: 5 letture o comandi di fila con Fable → una riga, una volta nel turno.
+FABLE, OPUS = "claude-fable-5-2", "claude-opus-5-5"
+FRASE_MECC = ("⚠️ 5 letture o comandi di fila con Fable: mettili in UN comando, oppure passali a un `cercatore` "
+              "(qui costano 6 volte di più che su Opus, misura del 14/12).")
+
+
+def mecc(sess, nome, i, motore=FABLE, **extra):
+    """Una chiamata di strumento, con l'ultima risposta del registro fatta da `motore` (ingressi tutti diversi)."""
+    ingresso = {"command": f"ls {i}"} if nome == "Bash" else {"file_path": f"/f{i}"}
+    voci = [utente("fai"), claude(f"m{i}", 60_000, strumento=nome, ingresso=ingresso, motore=motore)]
+    return lancia("tool", voci, sessione=sess, tool_name=nome, tool_input=ingresso, **extra)[1]
+
+
+with open(PJ, "w", encoding="utf-8") as f:
+    json.dump({"avviso_meccanica": True}, f)
+lancia("inizio", sessione="b2a")
+u = [mecc("b2a", "Bash", i) for i in range(7)]
+controlla(u[:4] == [""] * 4 and FRASE_MECC in u[4], "B2 caso 1: 5 Bash di fila con Fable → l'avviso alla quinta", u)
+controlla(json.loads(u[4])["hookSpecificOutput"]["additionalContext"] == FRASE_MECC, "B2 caso 1: la frase, parola per parola", u[4])
+controlla(u[5:] == ["", ""], "B2 caso 2: la sesta e la settima → niente", u)
+lancia("inizio", sessione="b2b")
+u = [mecc("b2b", "Bash", i, motore=OPUS) for i in range(7)]
+controlla(u == [""] * 7, "B2 caso 3: le stesse con Opus → niente", u)
+lancia("inizio", sessione="b2c")
+u = [mecc("b2c", n, i) for i, n in enumerate(["Read"] * 4 + ["Edit"] + ["Read"] * 4)]
+controlla(u == [""] * 9, "B2 caso 4: 4 Read, una Edit, 4 Read → niente (fila rotta)", u)
+lancia("inizio", sessione="b2d")
+u = [mecc("b2d", "Edit", i) for i in range(6)]
+controlla(u == [""] * 6, "B2 caso 5: 5 Edit di fila → niente", u)
+# In più del piano: strumenti diversi contano insieme; le chiamate di un aiutante sono fuori (né contano né rompono:
+# ha il suo motore); un turno nuovo riparte da zero.
+lancia("inizio", sessione="b2e")
+u = [mecc("b2e", n, i) for i, n in enumerate(["Read", "Grep", "Glob", "Bash", "Read"])]
+controlla(u[:4] == [""] * 4 and FRASE_MECC in u[4], "B2: Read, Grep, Glob e Bash contano insieme", u)
+lancia("inizio", sessione="b2f")
+u = [mecc("b2f", "Bash", i, agent_id="ag1") for i in range(6)]
+controlla(u == [""] * 6, "B2: 6 Bash di un aiutante → niente", u)
+u = [mecc("b2f", "Bash", 10 + i) for i in range(4)] + [mecc("b2f", "Bash", 20, agent_id="ag1")] + [mecc("b2f", "Bash", 30)]
+controlla(u[:5] == [""] * 5 and FRASE_MECC in u[5], "B2: l'aiutante in mezzo non rompe la fila della chat", u)
+lancia("inizio", sessione="b2g")
+u = [mecc("b2g", "Bash", i) for i in range(4)]
+lancia("inizio", sessione="b2g")
+u += [mecc("b2g", "Bash", 10 + i) for i in range(4)]
+controlla(u == [""] * 8, "B2: turno nuovo, la fila riparte", u)
+controlla(FRASE_MECC in mecc("b2g", "Bash", 20), "B2: nel turno nuovo l'avviso può tornare")
+with open(PJ, "w", encoding="utf-8") as f:
+    json.dump({"mod_in_prova": []}, f)
+lancia("inizio", sessione="b2h")
+u = [mecc("b2h", "Bash", i) for i in range(7)]
+controlla(u == [""] * 7, "B2 caso 6: interruttore assente → niente", u)
+os.remove(PJ)
 print(f"ok {ok_n} controlli · ERRORI: 0")

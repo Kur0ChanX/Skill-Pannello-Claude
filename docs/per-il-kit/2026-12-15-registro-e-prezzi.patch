@@ -25,10 +25,21 @@ index 14cdf4b..e91af0a 100644
  
  
 diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
-index e343dbf..8ccf6c3 100644
+index e343dbf..b69ec6f 100644
 --- a/.claude/hooks/spreco-token.py
 +++ b/.claude/hooks/spreco-token.py
-@@ -20,7 +20,8 @@ il motore del turno e cosa ha fatto; UNA riga, una volta per sessione per tipo,
+@@ -6,7 +6,9 @@ Costa zero token finché va tutto bene: è un programma, legge la trascrizione e
+   spreco-token.py inizio (UserPromptSubmit): anomalie del turno prima, non ancora dette → UNA riga di contesto
+                          («dillo a Mario in una riga»); poi azzera i contatori del turno.
+   spreco-token.py tool   (PostToolUse): stesso strumento con lo stesso ingresso RIPETUTO volte nel turno → una riga
+-                         subito («fermati e cambia strada»), una volta sola per comando.
++                         subito («fermati e cambia strada»), una volta sola per comando. Con l'interruttore
++                         "avviso_meccanica" di .claude/progetto.json (C10 B2): MECCANICA_FILA letture o comandi di
++                         fila con Fable → una riga, una volta nel turno («mettili in UN comando o a un cercatore»).
+   spreco-token.py fine   (Stop): conti del turno dalla trascrizione (messaggi contati una volta, per id) → anomalie
+                          nello stato; totale del giorno della sessione in .git/consumo/ (la scorta lo copia in archivio/consumo/)
+                          (aggiunto all'indice di git: va su GitHub col primo commit della sessione).
+@@ -20,7 +22,8 @@ il motore del turno e cosa ha fatto; UNA riga, una volta per sessione per tipo,
    avvio: pagella dei motori della settimana (una volta al giorno), solo se i turni Fable «leggeri» sono troppi.
  Stato in .git/spreco-<sessione>.json (fuori dal progetto). Qualunque errore: silenzio, uscita 0.
  «Peso» = token equivalenti, stima coi rapporti dei prezzi: ingresso 1 · memoria scritta 1,25 · memoria letta 0,1 · uscita 5.
@@ -38,7 +49,16 @@ index e343dbf..8ccf6c3 100644
  Prova: python3 -I tools/test-spreco-token.py
  """
  import datetime
-@@ -144,8 +145,24 @@ def voci(percorso):
+@@ -57,6 +60,8 @@ ESTENSIONI_CODICE = ('.js', '.mjs', '.cjs', '.ts', '.py', '.css', '.html', '.rul
+ CODICE_MOTORE = 'C454'
+ RIPETUTI_VOLTE = 4        # stesso blocco di un hook in 7 giorni oltre cui l'avvio lo segnala (Mario 12/12)
+ CODICE_RIPETUTI = 'Mod Claude 12/12'
++MECCANICA_FILA = 5        # C10 B2: letture o comandi di fila con Fable prima di dirlo (una volta nel turno)
++SCRIVE = ('Edit', 'Write', 'NotebookEdit')  # scrivere un file non conta (e rompe la fila, come ogni altro strumento)
+ 
+ 
+ def progetto():
+@@ -144,8 +149,24 @@ def voci(percorso):
      return uscita
  
  
@@ -65,7 +85,7 @@ index e343dbf..8ccf6c3 100644
  
  
  def grezzi_turno(usi):
-@@ -165,11 +182,15 @@ def grezzi_turno(usi):
+@@ -165,11 +186,15 @@ def grezzi_turno(usi):
  
  
  def costo_usd(g, motore):
@@ -85,7 +105,7 @@ index e343dbf..8ccf6c3 100644
  
  
  def minuti(a, b):
-@@ -463,8 +484,9 @@ def salva_consumo(dati, c, nuove):
+@@ -463,8 +488,9 @@ def salva_consumo(dati, c, nuove):
              g[i] += n
      if c.get('costo') is not None:
          tot['costo'] = round(tot.get('costo', 0) + c['costo'], 4)
@@ -97,7 +117,54 @@ index e343dbf..8ccf6c3 100644
      if c.get('scadute'):  # C455: memoria veloce scaduta (attesa lunga): quante volte e quanti token riscritti
          tot['memoria_scaduta'] = tot.get('memoria_scaduta', 0) + c['scadute']
          tot['ricreati'] = tot.get('ricreati', 0) + c['ricreati']
-@@ -781,8 +803,32 @@ def blocco_normale(n):
+@@ -710,6 +736,36 @@ def peso_uscita(r):
+     return 0
+ 
+ 
++def acceso(chiave):
++    """Interruttore del progetto (.claude/progetto.json): acceso solo con `true`; chiave o file assenti = spento."""
++    try:
++        with open(os.path.join(progetto(), '.claude', 'progetto.json'), encoding='utf-8') as f:
++            return json.load(f).get(chiave) is True
++    except Exception:
++        return False
++
++
++def avviso_meccanica(dati, st):
++    """C10 B2: «mai meccanica su Fable» lo dice il codice. Conta nel turno le letture e i comandi di fila della chat
++    (`MECCANICI` del gemello meno chi scrive un file; ogni altro strumento rompe la fila; le chiamate di un aiutante
++    sono fuori: ha il suo motore). Alla quinta, se il motore è Fable, UNA riga nel turno. Nessun blocco."""
++    if dati.get('agent_id') or not acceso('avviso_meccanica'):
++        return ''
++    if 'mecc_nomi' not in st:  # la lista è una sola, nel gemello: letta una volta per turno (caricarlo costa ~17 ms)
++        st['mecc_nomi'] = sorted(set(getattr(gemello(), 'MECCANICI', ())) - set(SCRIVE))
++    if dati.get('tool_name') not in st['mecc_nomi']:
++        st['fila_mecc'] = 0
++        return ''
++    st['fila_mecc'] = st.get('fila_mecc', 0) + 1
++    if st['fila_mecc'] < MECCANICA_FILA or st.get('mecc_vista'):
++        return ''
++    st['mecc_vista'] = True  # il motore si guarda una volta nel turno
++    if not motore_e_impegno(dati).startswith('Fable'):
++        return ''
++    return (f'⚠️ {MECCANICA_FILA} letture o comandi di fila con Fable: mettili in UN comando, oppure passali a un '
++            '`cercatore` (qui costano 6 volte di più che su Opus, misura del 14/12).')
++
++
+ def tool(dati):
+     if str(dati.get('tool_use_id') or '').startswith('toolu_plugin_'):
+         return 0  # C560: chiamate di un mod (pannello «Sessioni»): uguali per natura, fuori dal contesto, zero token
+@@ -737,6 +793,9 @@ def tool(dati):
+         campo = max(risposta, key=lambda k: peso_uscita(risposta[k])) if isinstance(risposta, dict) and risposta else 'testo'
+         righe.append(f'USCITA ENORME ({CODICE}): {kb} KB (~{round(kb * 0.3)}k token, campo «{campo}»), riletta a ogni chiamata '
+                      'fino alla fine della sessione. Da ora a pezzi: grep -n, sed -n, head; uscite lunghe in un file.')
++    riga = avviso_meccanica(dati, st)
++    if riga:
++        righe.append(riga)
+     if righe:
+         contesto('PostToolUse', ' '.join(righe))
+     scrivi_stato(dati, st)
+@@ -781,8 +840,32 @@ def blocco_normale(n):
      return f'{testa} · {re.sub(r"[0-9]+", "N", resto)}' if resto else testa
  
  
@@ -132,7 +199,7 @@ index e343dbf..8ccf6c3 100644
      per_acc, motori, leggeri = {}, {}, 0
      costo, costo_fredde, scadute, totali, b2, dollari = 0.0, 0.0, 0, 0, 0, {}
      nuovi = set()
-@@ -794,7 +840,7 @@ def avvio(_dati):
+@@ -794,7 +877,7 @@ def avvio(_dati):
      # Una sessione nata ieri e ancora accesa dopo mezzanotte l'avviso non l'ha avuto: non conta (stesso codice nel nome).
      di_ieri = {n[11:-5] for n in nomi if n.startswith(ieri)}
      if any(n.startswith(oggi()) and n[11:-5] not in di_ieri for n in nomi):
@@ -141,7 +208,7 @@ index e343dbf..8ccf6c3 100644
      nomi.update({os.path.basename(n): n for n in glob.glob(os.path.join(cartella_consumo(), '*.json'))})
      sessioni, pesanti, ripetuti, chat_b = {}, {}, {}, {}
      for base, nome in nomi.items():
-@@ -898,9 +944,7 @@ def avvio(_dati):
+@@ -898,9 +981,7 @@ def avvio(_dati):
                       f'{", ".join(nuovi[:8])}. Pesano su ogni chat: una riga a Mario nel primo messaggio; col suo ok la chat '
                       'del kit li vieta in .claude/settings.json (permissions.deny) se non servono e in ogni caso li aggiunge '
                       'a .claude/strumenti-noti.txt.')
@@ -1834,7 +1901,7 @@ index 0000000..7501075
 +shutil.rmtree(PB4, ignore_errors=True)
 +print(f"ok {ok_n} controlli · ERRORI: 0")
 diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
-index ec897c0..2aa3188 100644
+index ec897c0..b8a613d 100644
 --- a/tools/test-spreco-token.py
 +++ b/tools/test-spreco-token.py
 @@ -237,7 +237,9 @@ controlla(abs(tot.get("costo", 0) - 0.50) <= 0.005, "A1 caso 4: scritti a 5 minu
@@ -1848,7 +1915,7 @@ index ec897c0..2aa3188 100644
  tot = bilancia("pa7", scritti=100_000, ingresso=10)
  controlla(tot.get("peso") == 125_010, "A1 caso 7: `peso` come prima", tot)
  
-@@ -635,4 +637,49 @@ limiti(97, riparte="2020-01-01T00:00:00.000Z")
+@@ -635,4 +637,100 @@ limiti(97, riparte="2020-01-01T00:00:00.000Z")
  c, out = lancia("inizio", sessione="lim2")
  controlla("LIMITE SETTIMANALE" not in out, "limiti: dato vecchio (settimana già ripartita) → muto", out)
  os.remove(os.path.join(NEGOZIO, "sforzo_inline-x.json"))
@@ -1897,4 +1964,55 @@ index ec897c0..2aa3188 100644
 +    tot = json.load(f)
 +controlla(rf.returncode == 0 and "costo" not in tot and tot.get("peso"), "A1: gemello assente → fine turno senza costo, uscita 0", tot)
 +controlla("gemello" not in lancia("avvio", sessione="g2")[1], "A1: con il gemello nessuna riga")
++# C10 B2: «mai meccanica su Fable» lo dice il codice: 5 letture o comandi di fila con Fable → una riga, una volta nel turno.
++FABLE, OPUS = "claude-fable-5-2", "claude-opus-5-5"
++FRASE_MECC = ("⚠️ 5 letture o comandi di fila con Fable: mettili in UN comando, oppure passali a un `cercatore` "
++              "(qui costano 6 volte di più che su Opus, misura del 14/12).")
++
++
++def mecc(sess, nome, i, motore=FABLE, **extra):
++    """Una chiamata di strumento, con l'ultima risposta del registro fatta da `motore` (ingressi tutti diversi)."""
++    ingresso = {"command": f"ls {i}"} if nome == "Bash" else {"file_path": f"/f{i}"}
++    voci = [utente("fai"), claude(f"m{i}", 60_000, strumento=nome, ingresso=ingresso, motore=motore)]
++    return lancia("tool", voci, sessione=sess, tool_name=nome, tool_input=ingresso, **extra)[1]
++
++
++with open(PJ, "w", encoding="utf-8") as f:
++    json.dump({"avviso_meccanica": True}, f)
++lancia("inizio", sessione="b2a")
++u = [mecc("b2a", "Bash", i) for i in range(7)]
++controlla(u[:4] == [""] * 4 and FRASE_MECC in u[4], "B2 caso 1: 5 Bash di fila con Fable → l'avviso alla quinta", u)
++controlla(json.loads(u[4])["hookSpecificOutput"]["additionalContext"] == FRASE_MECC, "B2 caso 1: la frase, parola per parola", u[4])
++controlla(u[5:] == ["", ""], "B2 caso 2: la sesta e la settima → niente", u)
++lancia("inizio", sessione="b2b")
++u = [mecc("b2b", "Bash", i, motore=OPUS) for i in range(7)]
++controlla(u == [""] * 7, "B2 caso 3: le stesse con Opus → niente", u)
++lancia("inizio", sessione="b2c")
++u = [mecc("b2c", n, i) for i, n in enumerate(["Read"] * 4 + ["Edit"] + ["Read"] * 4)]
++controlla(u == [""] * 9, "B2 caso 4: 4 Read, una Edit, 4 Read → niente (fila rotta)", u)
++lancia("inizio", sessione="b2d")
++u = [mecc("b2d", "Edit", i) for i in range(6)]
++controlla(u == [""] * 6, "B2 caso 5: 5 Edit di fila → niente", u)
++# In più del piano: strumenti diversi contano insieme; le chiamate di un aiutante sono fuori (né contano né rompono:
++# ha il suo motore); un turno nuovo riparte da zero.
++lancia("inizio", sessione="b2e")
++u = [mecc("b2e", n, i) for i, n in enumerate(["Read", "Grep", "Glob", "Bash", "Read"])]
++controlla(u[:4] == [""] * 4 and FRASE_MECC in u[4], "B2: Read, Grep, Glob e Bash contano insieme", u)
++lancia("inizio", sessione="b2f")
++u = [mecc("b2f", "Bash", i, agent_id="ag1") for i in range(6)]
++controlla(u == [""] * 6, "B2: 6 Bash di un aiutante → niente", u)
++u = [mecc("b2f", "Bash", 10 + i) for i in range(4)] + [mecc("b2f", "Bash", 20, agent_id="ag1")] + [mecc("b2f", "Bash", 30)]
++controlla(u[:5] == [""] * 5 and FRASE_MECC in u[5], "B2: l'aiutante in mezzo non rompe la fila della chat", u)
++lancia("inizio", sessione="b2g")
++u = [mecc("b2g", "Bash", i) for i in range(4)]
++lancia("inizio", sessione="b2g")
++u += [mecc("b2g", "Bash", 10 + i) for i in range(4)]
++controlla(u == [""] * 8, "B2: turno nuovo, la fila riparte", u)
++controlla(FRASE_MECC in mecc("b2g", "Bash", 20), "B2: nel turno nuovo l'avviso può tornare")
++with open(PJ, "w", encoding="utf-8") as f:
++    json.dump({"mod_in_prova": []}, f)
++lancia("inizio", sessione="b2h")
++u = [mecc("b2h", "Bash", i) for i in range(7)]
++controlla(u == [""] * 7, "B2 caso 6: interruttore assente → niente", u)
++os.remove(PJ)
  print(f"ok {ok_n} controlli · ERRORI: 0")

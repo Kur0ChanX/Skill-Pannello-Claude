@@ -6,7 +6,9 @@ Costa zero token finché va tutto bene: è un programma, legge la trascrizione e
   spreco-token.py inizio (UserPromptSubmit): anomalie del turno prima, non ancora dette → UNA riga di contesto
                          («dillo a Mario in una riga»); poi azzera i contatori del turno.
   spreco-token.py tool   (PostToolUse): stesso strumento con lo stesso ingresso RIPETUTO volte nel turno → una riga
-                         subito («fermati e cambia strada»), una volta sola per comando.
+                         subito («fermati e cambia strada»), una volta sola per comando. Con l'interruttore
+                         "avviso_meccanica" di .claude/progetto.json (C10 B2): MECCANICA_FILA letture o comandi di
+                         fila con Fable → una riga, una volta nel turno («mettili in UN comando o a un cercatore»).
   spreco-token.py fine   (Stop): conti del turno dalla trascrizione (messaggi contati una volta, per id) → anomalie
                          nello stato; totale del giorno della sessione in .git/consumo/ (la scorta lo copia in archivio/consumo/)
                          (aggiunto all'indice di git: va su GitHub col primo commit della sessione).
@@ -58,6 +60,8 @@ ESTENSIONI_CODICE = ('.js', '.mjs', '.cjs', '.ts', '.py', '.css', '.html', '.rul
 CODICE_MOTORE = 'C454'
 RIPETUTI_VOLTE = 4        # stesso blocco di un hook in 7 giorni oltre cui l'avvio lo segnala (Mario 12/12)
 CODICE_RIPETUTI = 'Mod Claude 12/12'
+MECCANICA_FILA = 5        # C10 B2: letture o comandi di fila con Fable prima di dirlo (una volta nel turno)
+SCRIVE = ('Edit', 'Write', 'NotebookEdit')  # scrivere un file non conta (e rompe la fila, come ogni altro strumento)
 
 
 def progetto():
@@ -732,6 +736,36 @@ def peso_uscita(r):
     return 0
 
 
+def acceso(chiave):
+    """Interruttore del progetto (.claude/progetto.json): acceso solo con `true`; chiave o file assenti = spento."""
+    try:
+        with open(os.path.join(progetto(), '.claude', 'progetto.json'), encoding='utf-8') as f:
+            return json.load(f).get(chiave) is True
+    except Exception:
+        return False
+
+
+def avviso_meccanica(dati, st):
+    """C10 B2: «mai meccanica su Fable» lo dice il codice. Conta nel turno le letture e i comandi di fila della chat
+    (`MECCANICI` del gemello meno chi scrive un file; ogni altro strumento rompe la fila; le chiamate di un aiutante
+    sono fuori: ha il suo motore). Alla quinta, se il motore è Fable, UNA riga nel turno. Nessun blocco."""
+    if dati.get('agent_id') or not acceso('avviso_meccanica'):
+        return ''
+    if 'mecc_nomi' not in st:  # la lista è una sola, nel gemello: letta una volta per turno (caricarlo costa ~17 ms)
+        st['mecc_nomi'] = sorted(set(getattr(gemello(), 'MECCANICI', ())) - set(SCRIVE))
+    if dati.get('tool_name') not in st['mecc_nomi']:
+        st['fila_mecc'] = 0
+        return ''
+    st['fila_mecc'] = st.get('fila_mecc', 0) + 1
+    if st['fila_mecc'] < MECCANICA_FILA or st.get('mecc_vista'):
+        return ''
+    st['mecc_vista'] = True  # il motore si guarda una volta nel turno
+    if not motore_e_impegno(dati).startswith('Fable'):
+        return ''
+    return (f'⚠️ {MECCANICA_FILA} letture o comandi di fila con Fable: mettili in UN comando, oppure passali a un '
+            '`cercatore` (qui costano 6 volte di più che su Opus, misura del 14/12).')
+
+
 def tool(dati):
     if str(dati.get('tool_use_id') or '').startswith('toolu_plugin_'):
         return 0  # C560: chiamate di un mod (pannello «Sessioni»): uguali per natura, fuori dal contesto, zero token
@@ -759,6 +793,9 @@ def tool(dati):
         campo = max(risposta, key=lambda k: peso_uscita(risposta[k])) if isinstance(risposta, dict) and risposta else 'testo'
         righe.append(f'USCITA ENORME ({CODICE}): {kb} KB (~{round(kb * 0.3)}k token, campo «{campo}»), riletta a ogni chiamata '
                      'fino alla fine della sessione. Da ora a pezzi: grep -n, sed -n, head; uscite lunghe in un file.')
+    riga = avviso_meccanica(dati, st)
+    if riga:
+        righe.append(riga)
     if righe:
         contesto('PostToolUse', ' '.join(righe))
     scrivi_stato(dati, st)
