@@ -3,6 +3,7 @@
 # nel repo: dentro ci sono le parole di Mario). Uso: python3 -I tools/test-registro.py
 import importlib.util
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -233,4 +234,104 @@ B3 = blocchi_json([mario("fai y", T(0), "b3"), ass("c5", "claude-opus-5-5", V(1)
                    ass("c7", "claude-opus-5-5", V(3), T(7), testo="fatto"), stop(T(8), "b3")])
 controlla(B3["strumenti"].get("guardia", {}).get("volte") == 1 and B3["totale"]["fine_turno_respinti"] == 0 and not B3["fine_turno"],
           "A2 caso 4: strumento negato dalla guardia → «guardia», a parte dai fine turno", B3)
+
+# A3 · bolletta del giorno (P2b): 4 giorni italiani (10-13/12), l'11 senza chiamate; un aiutante «analista» il 12
+D = lambda g, hh, mm: f"2026-12-{g:02d}T{hh:02d}:{mm:02d}:00.000Z"
+O = "claude-opus-5-5"
+
+
+def assf(mid, uso, t, strumenti=(), testo=None):
+    r = ass(mid, "claude-fable-5-2", uso, t, strumenti, testo)
+    r["effort"] = "max"
+    return r
+
+
+chat_b = [mario(f"fai x {SPIA}", D(10, 9, 0), "g1"), ass("g1", O, (100, 0, 1000, 50), D(10, 9, 1), [("Bash", {"command": "ls"})]),
+          esito_strumento(D(10, 9, 2), "g1"), ass("g2", O, (100, 0, 2000, 50), D(10, 9, 2), testo="ecco"),
+          stop(D(10, 9, 3), "g1", ["[command hook 1] x"]), ass("g3", O, (100, 0, 3000, 50), D(10, 9, 4), testo="ecco di nuovo"),
+          stop(D(10, 9, 5), "g2"), mario("altro", D(10, 10, 30), "g2"),
+          ass("g4", O, (100, 5000, 0, 50), D(10, 10, 31), testo="ok"), stop(D(10, 10, 32), "g3"),       # a freddo: 87 minuti
+          {"type": "system", "subtype": "compact_boundary", "timestamp": D(10, 10, 40), "uuid": "cb1",
+           "compactMetadata": {"preTokens": 300000, "postTokens": 2000, "durationMs": 40000, "trigger": "auto"}},
+          ass("g5", O, (100, 900, 1000, 50), D(10, 10, 41), testo="riparto"), stop(D(10, 10, 42), "g4"),  # base 2000
+          mario("fai y", D(12, 9, 0), "g3"), assf("g6", (100, 160000, 0, 50), D(12, 9, 1), [("Bash", {"command": "ls"})]),
+          esito_strumento(D(12, 9, 1), "g6")]
+for k in range(8):                                   # una serie meccanica da 8 sopra i 150k, su Fable a «max»
+    chat_b += [assf(f"g{7 + k}", (100, 0, 161000 + 1000 * k, 50), D(12, 9, 2 + k), [("Read", {"file_path": "x"})]),
+               esito_strumento(D(12, 9, 2 + k), f"g{7 + k}")]
+chat_b += [ass("g15", O, (100, 0, 170000, 50), D(12, 9, 20), testo="fatto"), stop(D(12, 9, 21), "g5"),
+           mario("vai", D(13, 9, 0), "g4"),
+           {"type": "attachment", "timestamp": D(13, 9, 1), "uuid": "q1",
+            "attachment": {"type": "queued_command", "prompt": "vai anche qui", "origin": {"kind": "human"}}},
+           mario("vai anche qui", D(13, 9, 2), "g5"),                        # stesso testo in coda e in riga: uno solo
+           ass("g16", O, (100, 0, 4000, 50), D(13, 9, 3), testo="ok"), stop(D(13, 9, 4), "g6")]
+BOL = os.path.join(CART, "bolletta.jsonl")
+with open(BOL, "w", encoding="utf-8") as f:
+    f.write("\n".join(json.dumps(r, ensure_ascii=False) for r in chat_b) + "\n")
+os.makedirs(os.path.join(CART, "bolletta", "subagents"), exist_ok=True)
+with open(os.path.join(CART, "bolletta", "subagents", "agent-t1.jsonl"), "w", encoding="utf-8") as f:
+    f.write("\n".join(json.dumps(ass(f"h{k}", O, (100, 0, 1000 * k, 50), D(12, 9, 10 + k), testo="rapporto")) for k in (1, 2, 3)) + "\n")
+with open(os.path.join(CART, "bolletta", "subagents", "agent-t1.meta.json"), "w", encoding="utf-8") as f:
+    json.dump({"agentType": "analista"}, f)
+
+
+def bolletta_run(*altro, hook=False):
+    amb = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+    if hook:
+        amb["CLAUDE_PROJECT_DIR"] = PROJ
+    return subprocess.run([sys.executable, "-I", REG, "bolletta", "--registro", BOL, "--progetto", PROJ, *altro],
+                          capture_output=True, text=True, timeout=60, env=amb)
+
+
+rb = bolletta_run("--giorno", "2026-12-10:2026-12-13", "--json")
+controlla(rb.returncode == 0, "A3: bolletta, uscita 0", rb.stderr[-600:])
+B = json.loads(rb.stdout)
+GG, PG, TT = B["giorni"], B["per_giorno"], B["totale"]
+controlla(GG == ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"], "A3: 4 giorni italiani", GG)
+# 1 · somma dei giorni = totale
+voci = {"chiamate della chat": lambda v: v["totale"]["chat"]["chiamate"], "$ della chat": lambda v: v["totale"]["chat"]["usd"],
+        "chiamate degli aiutanti": lambda v: v["totale"]["aiutanti"]["chiamate"], "$ degli aiutanti": lambda v: v["totale"]["aiutanti"]["usd"],
+        "serie": lambda v: v["serie"]["serie"], "chiamate in serie": lambda v: v["serie"]["chiamate"], "$ in serie": lambda v: v["serie"]["usd"],
+        "Fable a «max»": lambda v: v["fable"].get("max", {}).get("chiamate", 0), "blocchi": lambda v: v["blocchi"]["blocchi"],
+        "ripartenze a freddo": lambda v: v["freddo"]["ripartenze"], "token riscritti": lambda v: v["freddo"]["token_riscritti"],
+        "turni": lambda v: v["blocchi"]["turni"]}
+for nome, f in voci.items():
+    s = sum(f(PG[g]) for g in GG)
+    controlla(math.isclose(s, f(TT), rel_tol=1e-9, abs_tol=1e-12), f"A3 caso 1: somma dei giorni = totale ({nome})", (s, f(TT)))
+controlla((TT["serie"]["serie"], TT["serie"]["chiamate"], TT["fable"]["max"]["chiamate"], TT["freddo"]["ripartenze"],
+           TT["freddo"]["token_riscritti"], TT["blocchi"]["blocchi"], TT["base"]["mediana"]) == (1, 8, 9, 3, 165000, 1, 2000),
+          "A3: serie 1 da 8, Fable a «max» 9, a freddo 3 e 165.000 token, 1 blocco, base 2.000", TT)
+controlla(TT["aiutanti"]["analista"]["aiutanti"] == 1 and TT["aiutanti"]["analista"]["passi_mediana"] == 3, "A3: 1 analista da 3 passi", TT["aiutanti"])
+# 2 · chat + aiutanti = gemello entro lo 0,1 % (e gli aiutanti pesano: senza di loro sarebbe rosso)
+GT = modulo(os.path.join(QUI, "gemello-token.py"), "gemello_a3")
+gem = sum(e["costo"] for e in GT.carica(BOL)["chiamate"])
+tot = TT["totale"]["chat"]["usd"] + TT["totale"]["aiutanti"]["usd"]
+controlla(abs(tot - gem) <= 0.001 * gem and TT["totale"]["aiutanti"]["usd"] > 0.001 * gem,
+          "A3 caso 2: chat + aiutanti = gemello entro lo 0,1 %", (tot, gem, TT["totale"]["aiutanti"]["usd"]))
+# 3 · giorno senza chiamate → riga vuota, uscita 0
+piene = [r["leva"] for r in B["righe"] if r["giorni"]["2026-12-11"] != "—"]
+controlla(not piene and PG["2026-12-11"]["totale"]["chat"]["chiamate"] == 0, "A3 caso 3: l'11/12 senza chiamate → riga vuota", piene)
+r3 = bolletta_run("--giorno", "2026-12-20")
+controlla(r3.returncode == 0 and "nessuna chiamata nella finestra" in r3.stdout, "A3 caso 3: finestra senza chiamate → uscita 0", r3.stdout[-400:] + r3.stderr[-400:])
+# 4 · leva con meno di 3 giorni di dati (o 3 casi) → «troppo presto»; con 3 giorni no
+ver = {r["leva"]: r["verdetto"] for r in B["righe"]}
+chiave = lambda pezzo: next(k for k in ver if pezzo in k)
+controlla(ver[chiave("«max»")] == ver[chiave("«analista»")] == ver[chiave("base")] == "troppo presto",
+          "A3 caso 4: Fable e analista in 1 giorno, base con 1 riassunto → «troppo presto»", ver)
+controlla(ver[chiave("ripartenze")] == ver[chiave("blocchi di fine turno")] == "senza «prima»", "A3 caso 4, controprova: 3 giorni con dati → un verdetto", ver)
+# «riuscita» solo se il numero scende: lo stesso periodo come «prima» non lo è mai
+r5 = json.loads(bolletta_run("--giorno", "2026-12-10:2026-12-13", "--prima", "2026-12-10:2026-12-13", "--json").stdout)
+controlla({r["leva"]: r["verdetto"] for r in r5["righe"]}[chiave("ripartenze")] == "non riuscita", "A3: stesso periodo come «prima» → «non riuscita»", r5["righe"])
+# turni = messaggi di Mario della misura (stesse regole di cerca-chat, coda compresa)
+rm = json.loads(misura(PROJ, BOL, "--json").stdout)
+controlla(rm["voci"]["messaggi_di_mario"] == TT["blocchi"]["turni"] == 5, "A3: turni = messaggi di Mario della misura", (rm["voci"]["messaggi_di_mario"], TT["blocchi"]["turni"]))
+# soli numeri: la frase-spia non esce; da un hook è muta; giorno italiano con l'ora legale
+rt = bolletta_run("--giorno", "2026-12-10:2026-12-13")
+controlla(rt.returncode == 0 and "Bolletta" in rt.stdout and SPIA not in rt.stdout and SPIA not in rb.stdout, "A3: frase-spia assente dalla bolletta", rt.stdout[:300])
+rk = bolletta_run("--giorno", "2026-12-10:2026-12-13", hook=True)
+controlla(rk.returncode == 0 and rk.stdout == "", "A3: lanciata da un hook, muta", rk.stdout[:200])
+RG = modulo(REG, "registro_a3")
+controlla((RG.giorno_it("2026-12-14T23:30:00.000Z"), RG.giorno_it("2026-07-01T22:30:00Z"), RG.giorno_it("2026-07-01T21:30:00Z"),
+           RG.inizio_giorno("2026-12-12"), RG.inizio_giorno("2026-07-02")) ==
+          ("2026-12-15", "2026-07-02", "2026-07-01", "2026-12-11T23:00:00.000Z", "2026-07-01T22:00:00.000Z"), "A3: giorno italiano e ora legale")
 print(f"ok {ok_n} controlli · ERRORI: 0")
