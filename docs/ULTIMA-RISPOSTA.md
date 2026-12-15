@@ -1,12 +1,15 @@
-# Ultima risposta di Claude (15/12/2026 12:17 ora italiana)
+# Ultima risposta di Claude (15/12/2026 12:37 ora italiana)
 
-🧠 **Piano di lavoro pronto**: 18 passi per Opus, 0 delicati già fatti da me. I pensieri difficili sono finiti e salvati.
+Fatti i passi A1 e A2 del piano. Fra un minuto riparto da solo dal passo A3.
 
 ✅ FATTO
-- Secondo giro di lettura a freddo chiuso: 10 dubbi, 3 contraddizioni e 3 riferimenti sbagliati, tutti corretti nel piano. Sigillo nuovo alle 12:15, salvato su GitHub.
-- Scheda del passo aggiornata nella pagina «Da fare» (tolta la scelta «secondo giro»: è fatto).
+- **A1 · misura unica**: c'è un programma nuovo, `tools/registro.py`, che misura le chat e scrive solo numeri. Ho provato a rifare i numeri di partenza sul registro vero. Escono quasi uguali:
 
-───
+| | prima | adesso |
+|---|---|---|
+| riti (carta, chat, pagina) | 35,5 % | 36,1 % |
+| solo «Da fare» | 10,2 % | 10,9 % |
+| codice e prove | 12,5 % | 12,0 % |
+| fine turno respinti | 20 | 20 |
 
-💡 PARERE
-- Il secondo giro è valso la spesa (stima 1-2 $). Ha trovato un errore al primo passo: due tabelle dei prezzi con forma diversa. Opus si sarebbe fermato subito e avresti dovuto rimettere …
+- **Una sola tabella dei prezzi**: l'hook dello spreco prende i prezzi dal **gemello** (il programma che rifà i conti dei …
