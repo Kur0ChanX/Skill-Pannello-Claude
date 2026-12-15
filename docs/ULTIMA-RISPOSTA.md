@@ -1,12 +1,11 @@
-# Ultima risposta di Claude (15/12/2026 19:37 ora italiana)
+# Ultima risposta di Claude (15/12/2026 20:21 ora italiana)
 
 ✅ FATTO
-- Passo B5b chiuso: lo strumento che conta i blocchi ora misura giusto anche gli strumenti negati (quanto costa rifare una cosa dopo un «no»).
-- Guardando i numeri ho trovato un difetto in più e l'ho corretto. In 5 casi su 23 contava come «rifatto» il messaggio stesso che era stato bloccato.
-- Il costo vero dei «no» agli strumenti è molto più basso: circa 2,4 $ in 4 giorni, non 6,3 $.
-- Prove: 62 su 62 verdi. La prova nuova era rossa prima della correzione, come deve essere.
-- Salvato su GitHub (commit `0200169`, uguale in locale e su GitHub).
+- Passo C4 a metà. Ho copiato il plugin del kit nella cartella personale di questo contenitore.
+- Una chat nuova lo vede: nell'elenco compare «kit», stato «caricato».
+- Questa chat aperta invece non l'ha ancora preso: cinque comandi dopo la copia, il plugin non ha lasciato il suo segno.
+- Il punto esatto è salvato su GitHub (commit `157b45c`, uguale in locale e su GitHub).
 
 ───
 💡 PARERE
-- I «no» agli strumenti …
+- Non è ancora un «no». Ho letto la guida ufficiale dei mod: una novità si carica quando il turno finisce, non subito. Io ho guardato nello stesso turno della copia, quindi il controllo va rifatto al …
