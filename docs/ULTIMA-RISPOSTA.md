@@ -1,15 +1,7 @@
-# Ultima risposta di Claude (15/12/2026 09:06 ora italiana)
+# Ultima risposta di Claude (15/12/2026 11:25 ora italiana)
 
 ✅ FATTO
-- La riga di prova **il programma l'ha scritta** (lo dice il registro della chat, alle 09:01). Resta da sapere se tu la vedi: è il controllo B21 del messaggio di prima.
-- Corretto un difetto dei numeri delle schede: ne aveva dato uno già usato. Ora un numero chiuso non torna più. Prova verde.
-
-───
-
-💡 PARERE
-- Prossimo passo, da solo: la rilettura a freddo del piano (un secondo sguardo che prova a smontarlo). Poi le domande per te, la prima è quella su come far viaggiare il kit.
-
-───
-
-⚠️ ATTENZIONE
-- **Spreco**: un avviso segnala un'uscita di 96 KB. È la foto d'esempio caricata nella …
+- Trovate le due chat della Guida Disneyland: sono in questo account. La «Code 1» è nata alle 10:41 e ha passato tutto alla «Code 2» dopo 23 minuti.
+- Ventitré minuti sono troppo pochi per aver riempito la memoria della chat. Quindi il passaggio è stato chiesto da una regola o da un controllo, non dalla memoria piena. Quale, è ancora un'**ipotesi**.
+- Ho mandato alla «Code 2» 4 domande di sola lettura: versione del kit, come sceglie fra riassunto e consegne, chi ha chiesto il passaggio, quante chat ha aperto in 7 giorni. Risponde a fine turno, senza fermare il suo lavoro.
+- Tutto è …
