@@ -2,9 +2,9 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-14",
-"turni": 55,
-"peso": 19588086,
-"uscita": 973951,
+"turni": 56,
+"peso": 19780182,
+"uscita": 985197,
 "contesto_max": 298960,
 "anomalie": [
 "26k token scritti in un turno",
@@ -20,10 +20,10 @@
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 36,
-"strumenti": 625,
+"strumenti": 630,
 "motori": {
 "opus": 12635951,
-"fable": 6952135
+"fable": 7144231
 },
 "bilancia": 2,
 "grezzi": {
@@ -35,14 +35,14 @@
 454946
 ],
 "fable": [
-298,
-30902327,
-1013264,
+306,
+31998615,
+1034247,
 0,
-519005
+530251
 ]
 },
-"costo": 78.4944,
+"costo": 79.4993,
 "blocchi": {
 "Stop 8 · Il turno finisce con una": 4,
 "Stop 10 · Promessa a Mario senza voce": 8,
@@ -50,7 +50,7 @@
 "Stop 16 · There are uncommitted changes in": 1,
 "Stop 7 · Domanda a Mario poco chiara": 1,
 "Stop": 2,
-"Stop 5 · Notifica non letta (in coda": 1,
+"Stop 5 · Notifica non letta (in coda": 2,
 "Stop 8 · Segno delle domande nel titolo": 1
 },
 "esempi_blocchi": {
@@ -78,7 +78,8 @@
 "20:36 · Modo «da solo» acceso fino alle 23:03 (Mario: «Vai avanti da solo»), ripartenze 4 di 10: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatt"
 ],
 "Stop 5 · Notifica non letta (in coda": [
-"21:41 · Notifica non letta (in coda dalle 21:41: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+"21:41 · Notifica non letta (in coda dalle 21:41: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"23:25 · Notifica non letta (in coda dalle 23:25: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ],
 "Stop 8 · Segno delle domande nel titolo": [
 "21:44 · Segno delle domande nel titolo «🟢 🧩 Principale r21 ❓1 · misura altri progetti» (era «🟢 🧩 Principale r21 · misura altri progetti»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle doma"
