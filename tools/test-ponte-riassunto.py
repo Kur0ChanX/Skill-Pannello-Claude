@@ -498,6 +498,30 @@ controlla(r9.returncode == 0 and 'SEI CHIUSA (E503)' in r9.stdout and 'ZZZ999YYY
 r9b = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': ''}), capture_output=True, text=True,
                      env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999YYY888XX'}, cwd=d)
 controlla('SEI CHIUSA' not in r9b.stdout and 'PONTE' in r9b.stdout, 'E503: la sessione aperta della catena ha il suo ponte')
+# C10 A4: la riga del TITOLO chiede anche `registro.py porta`, solo nei progetti che hanno tools/registro.py (il ponte non lo lancia)
+(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'riassunto', 'quiz': 'mai'}), encoding='utf-8')
+
+
+def riga_titolo():
+    r = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': str(reg)}), capture_output=True, text=True,
+                       env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999YYY888XX'}, cwd=d)
+    return next((x for x in testo_di(r.stdout).split('\n') if x.startswith('TITOLO (B311')), '')
+
+
+FRASE_A4 = '(il contatore delle versioni) e, prima del commit, `python3 -I tools/registro.py porta`.'
+senza = riga_titolo()
+controlla('(il contatore delle versioni).' in senza and 'registro.py' not in senza, f'A4: progetto senza tools/registro.py → riga del TITOLO senza la frase ({senza[-70:]!r})')
+(d / 'tools' / 'registro.py').write_text('# finto: al ponte basta che il file ci sia. Se qualcuno lo lancia lascia una spia.\n'
+                                         'import os\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lanciato-a4"), "w").close()\n', encoding='utf-8')
+con = riga_titolo()
+controlla(con.endswith(FRASE_A4), f'A4: progetto con tools/registro.py → la frase nuova in fondo alla riga del TITOLO ({con[-110:]!r})')
+controlla(not (d / 'tools' / 'lanciato-a4').exists(), 'A4: il ponte non lancia tools/registro.py (nessuna spia)')
+(d / 'tools' / 'registro.py').unlink()
+(d / '.claude' / 'riassunto.json').unlink()
+for p_ in (d / '.claude' / 'riassunti').glob('*.json'):
+    p_.unlink()
+for nome_, testo_ in cont.items():
+    (d / '.claude' / 'riassunti' / nome_).write_text(testo_, encoding='utf-8')
 # C6 15-3 (mutazioni P10 e P17 sopravvissute): righe «DA SALVARE O ALLINEARE» con un origin finto.
 o = pathlib.Path(tempfile.mkdtemp())
 subprocess.run(['git', 'init', '-q', '--bare', str(o)], check=True)

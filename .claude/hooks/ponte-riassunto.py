@@ -429,7 +429,10 @@ def quiz_previsto(nome):
 T_TITOLO = ('TITOLO (B311, Mario 10/12: «solo concierge e r», «diamogli un nome e una versione»): la chat continua dopo il '
             'riassunto, versione r{r}. Rinominala adesso: al posto del numero della sessione la versione «r{r}» (es. '
             '«<segno> <icona> {nome} r{r} · cosa fa»; con domande «… {nome} r{r} ❓1 · …»); segno, colore e icona come sempre. '
-            'Le righe nuove di «Aspetta Mario» con «{nome} r{r}». Col prossimo commit anche {file} (il contatore delle versioni).')
+            'Le righe nuove di «Aspetta Mario» con «{nome} r{r}». Col prossimo commit anche {file} (il contatore delle versioni){porta}.')
+# C10 A4: la misura viaggia col commit che la chat fa comunque. Il ponte NON lancia niente (ha 30 secondi e il registro
+# vero pesa decine di MB): chiede solo il comando, e solo nei progetti che hanno tools/registro.py.
+T_PORTA = ' e, prima del commit, `python3 -I tools/registro.py porta`'
 
 
 def metodo_riassunto(nome):
@@ -694,7 +697,8 @@ def parte_a(cc, percorso, p, ripiego):
     quiz = [T_QUIZ] if quiz_previsto(p.get('catena') or '') else []
 
     vr = versione_r(p.get('catena') or '', p.get('n')) if metodo_riassunto(p.get('catena') or '') else None
-    quiz += [T_TITOLO.format(r=vr[0], nome=p.get('catena'), file=vr[1])] if vr else []
+    porta = T_PORTA if os.path.isfile(os.path.join(DIR, 'tools', 'registro.py')) else ''
+    quiz += [T_TITOLO.format(r=vr[0], nome=p.get('catena'), file=vr[1], porta=porta)] if vr else []
     return componi([testa] + quiz + ([RIPIEGO] if ripiego else []) + [f'MANCA: {m}' for m in manca], fisse, altre)
 
 

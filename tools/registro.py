@@ -10,6 +10,9 @@ Uso:
   python3 -I tools/registro.py bolletta --giorno AAAA-MM-GG[:AAAA-MM-GG] [--prima AAAA-MM-GG:AAAA-MM-GG] [--json]
     Bolletta del giorno (C10 A3 = P2b): una riga per leva, una colonna per giorno italiano, totale e verdetto.
     Senza --giorno vale la finestra --da/--a (UTC). Con --prima il verdetto confronta i due periodi.
+  python3 -I tools/registro.py porta [--registro FILE] [--progetto CARTELLA]
+    La misura viaggia col repo (C10 A4): rifà `misura` su tutto il registro, la copia in docs/misure/riti.json e
+    aggiunge al massimo una riga al giorno a docs/misure/riti-storia.jsonl. Non fa commit. Nessun hook lo lancia.
 
 Facciata, non un lettore nuovo: righe, ore, confini e messaggi da tools/cerca-chat.py; chiamate (una per message.id),
 costi e PREZZI (la SOLA tabella dei prezzi) da tools/gemello-token.py; tutti e due caricati per percorso, partendo
@@ -999,6 +1002,61 @@ def scrivi(esito):
         return None
 
 
+def riga_storia(esito):
+    """Una riga di `docs/misure/riti-storia.jsonl` da una misura (C10 A4): i dieci numeri di P23 più le sessioni in 7
+    giorni. Una parte che manca o è in errore → `null` (la coppia intera). Tre `null` fissi: chiamate per turno
+    (mediana), schede nate e schede decise da me la versione 2 non le calcola, e qui non si inventa un conto nuovo."""
+    def parte(nome):
+        x = esito.get(nome)
+        return x if isinstance(x, dict) and 'errore' not in x else None
+    v, d, r = parte('voci'), parte('documenti'), parte('registro')
+    ft = v['fine_turno'] if v else None
+    # avvisi del primo hook = il più frequente dell'elenco (ordinato dal conto più alto); elenco vuoto → 0
+    conti = list(((r.get('fine_turno') or {}).get('avvisi_per_numero_di_hook') or {}).values()) if r is not None else None
+    return {'giorno': giorno_it(iso_ms(datetime.datetime.now(datetime.timezone.utc))), 'quando': esito['quando'],
+            'misura': esito['misura'],
+            'fine_turno_fermati_su_totali': [ft['respinti'], ft['respinti'] + ft['accettati']] if ft else None,
+            'avvisi_del_primo_hook': None if conti is None else (conti[0] if conti else 0),
+            'spinte_su_messaggi': [v['vai_avanti'], v['messaggi_di_mario']] if v else None,
+            'righe_aspetta_mario': d['aspetta_mario']['righe'] if d else None,
+            'promesse_aperte': d['promesse_aperte'] if d else None,
+            'chiamate_per_turno_mediana': None,
+            'turni_oltre_10_minuti': [v['turni_oltre_10_minuti'], v['turni']] if v else None,
+            'riassunti': v['riassunti'] if v else None,
+            'schede_nate': None, 'schede_decise_da_me': None,
+            'sessioni_in_7_giorni': esito.get('chat_diverse_che_hanno_salvato_in_7_giorni')}
+
+
+def porta(esito):
+    """La misura viaggia nel repo senza sporcarlo (C10 A4): copia intera in `docs/misure/riti.json` (sostituita) e al
+    massimo UNA riga al giorno italiano in `docs/misure/riti-storia.jsonl`. Non fa commit: i due file partono col
+    commit che la chat fa comunque. → (percorso del file, True se la riga di storia è nuova) o None se non si scrive."""
+    cartella = os.path.join(P, 'docs', 'misure')
+    file, storia = os.path.join(cartella, 'riti.json'), os.path.join(cartella, 'riti-storia.jsonl')
+    riga = riga_storia(esito)
+    try:
+        os.makedirs(cartella, exist_ok=True)
+        with open(file + '.tmp', 'w', encoding='utf-8') as f:
+            json.dump(esito, f, ensure_ascii=False, indent=1)
+            f.write('\n')
+        os.replace(file + '.tmp', file)
+        giorni = set()
+        if os.path.isfile(storia):
+            with open(storia, encoding='utf-8') as f:
+                for x in f:
+                    try:
+                        giorni.add(json.loads(x).get('giorno'))
+                    except (ValueError, AttributeError):
+                        pass
+        nuova = riga['giorno'] not in giorni
+        if nuova:
+            with open(storia, 'a', encoding='utf-8') as f:
+                f.write(json.dumps(riga, ensure_ascii=False) + '\n')
+        return os.path.relpath(file, P), nuova
+    except OSError:
+        return None
+
+
 def tabella(esito, file):
     v = esito.get('voci')
     f = esito['finestra']
@@ -1025,7 +1083,7 @@ def tabella(esito, file):
 def main(argv):
     global P
     args = list(argv)
-    if not args or args[0] not in ('misura', 'blocchi', 'bolletta'):
+    if not args or args[0] not in ('misura', 'blocchi', 'bolletta', 'porta'):
         print(__doc__.strip())
         return 0 if not args else 2
     opz = {}
@@ -1070,6 +1128,17 @@ def main(argv):
         if not os.environ.get('CLAUDE_PROJECT_DIR'):
             print(json.dumps(b, ensure_ascii=False, indent=1) if opz.get('json') else
                   (tabella_blocchi(b) if b else 'registro assente'))
+        return 0
+    if args[0] == 'porta':
+        if da or a:
+            print('`porta` misura tutto il registro: senza --da e --a', file=sys.stderr)
+            return 2
+        esito = misura(reg)
+        scrivi(esito)
+        fatto = porta(esito)
+        if not os.environ.get('CLAUDE_PROJECT_DIR'):
+            print(f"{fatto[0]} scritto · storia: {'riga aggiunta' if fatto[1] else 'riga di oggi già presente'}"
+                  if fatto else 'docs/misure non scritto')
         return 0
     esito = misura(reg, da, a)
     file = scrivi(esito)
