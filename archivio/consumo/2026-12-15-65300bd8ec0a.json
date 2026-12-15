@@ -2,12 +2,11 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-15",
-"turni": 19,
-"peso": 9948408,
-"uscita": 653413,
+"turni": 20,
+"peso": 12411465,
+"uscita": 768204,
 "contesto_max": 298725,
 "anomalie": [
-"1 uscite di strumento enormi (96 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "un turno ha aggiunto 121k token al contesto",
 "81k token scritti in un turno",
 "8 aiutanti in un turno",
@@ -16,13 +15,15 @@
 "53k token scritti in un turno",
 "36k token scritti in un turno",
 "63k token scritti in un turno",
-"27k token scritti in un turno"
+"27k token scritti in un turno",
+"114k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 17,
-"strumenti": 408,
+"strumenti": 503,
 "motori": {
-"fable": 9948408
+"fable": 9948408,
+"opus": 2463057
 },
 "bilancia": 2,
 "grezzi": {
@@ -32,9 +33,16 @@
 1253804,
 0,
 653413
+],
+"opus": [
+152,
+15248604,
+291272,
+0,
+114791
 ]
 },
-"costo": 56.4288,
+"costo": 64.1051,
 "blocchi": {
 "Stop 11 · 📮 1 righe di oggi": 1,
 "Stop 8 · Il turno finisce con una": 1,
@@ -57,9 +65,9 @@
 "12:12 · Segno delle domande nel titolo «🟢 🧩 Principale r29 · piano con Fable» (era «🟢 🧩 Principale r29 ❓3 · piano con Fable»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in"
 ]
 },
-"costo_fredde": 2.666,
-"memoria_scaduta": 3,
-"ricreati": 166628,
+"costo_fredde": 3.3608,
+"memoria_scaduta": 4,
+"ricreati": 253480,
 "fredde": [
 [
 102,
@@ -74,6 +82,11 @@
 [
 112,
 1,
+0
+],
+[
+86,
+2,
 0
 ]
 ]
