@@ -1,7 +1,12 @@
-# Ultima risposta di Claude (15/12/2026 11:25 ora italiana)
+# Ultima risposta di Claude (15/12/2026 12:17 ora italiana)
+
+🧠 **Piano di lavoro pronto**: 18 passi per Opus, 0 delicati già fatti da me. I pensieri difficili sono finiti e salvati.
 
 ✅ FATTO
-- Trovate le due chat della Guida Disneyland: sono in questo account. La «Code 1» è nata alle 10:41 e ha passato tutto alla «Code 2» dopo 23 minuti.
-- Ventitré minuti sono troppo pochi per aver riempito la memoria della chat. Quindi il passaggio è stato chiesto da una regola o da un controllo, non dalla memoria piena. Quale, è ancora un'**ipotesi**.
-- Ho mandato alla «Code 2» 4 domande di sola lettura: versione del kit, come sceglie fra riassunto e consegne, chi ha chiesto il passaggio, quante chat ha aperto in 7 giorni. Risponde a fine turno, senza fermare il suo lavoro.
-- Tutto è …
+- Secondo giro di lettura a freddo chiuso: 10 dubbi, 3 contraddizioni e 3 riferimenti sbagliati, tutti corretti nel piano. Sigillo nuovo alle 12:15, salvato su GitHub.
+- Scheda del passo aggiornata nella pagina «Da fare» (tolta la scelta «secondo giro»: è fatto).
+
+───
+
+💡 PARERE
+- Il secondo giro è valso la spesa (stima 1-2 $). Ha trovato un errore al primo passo: due tabelle dei prezzi con forma diversa. Opus si sarebbe fermato subito e avresti dovuto rimettere …
