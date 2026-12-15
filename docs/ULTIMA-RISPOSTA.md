@@ -1,15 +1,11 @@
-# Ultima risposta di Claude (15/12/2026 09:06 ora italiana)
+# Ultima risposta di Claude (15/12/2026 09:33 ora italiana)
 
 ✅ FATTO
-- La riga di prova **il programma l'ha scritta** (lo dice il registro della chat, alle 09:01). Resta da sapere se tu la vedi: è il controllo B21 del messaggio di prima.
-- Corretto un difetto dei numeri delle schede: ne aveva dato uno già usato. Ora un numero chiuso non torna più. Prova verde.
+- Sono arrivati i 5 pensatori «da zero», quello che ha smontato il piano di ieri, i prezzi di oggi e il conto esatto della spesa. Tutto è salvato su GitHub.
+- **Prova vera riuscita**: un kit fatto a **plugin** (un pacchetto che Claude installa da un negozio, come la mod Sforzo) porta davvero regole automatiche e skill in una sessione. Provato qui, in una configurazione a parte.
+- Ho scritto la prima bozza del confronto: le tue 20 idee una per una (tiene, cambia, via) e 3 strade intere.
 
 ───
 
 💡 PARERE
-- Prossimo passo, da solo: la rilettura a freddo del piano (un secondo sguardo che prova a smontarlo). Poi le domande per te, la prima è quella su come far viaggiare il kit.
-
-───
-
-⚠️ ATTENZIONE
-- **Spreco**: un avviso segnala un'uscita di 96 KB. È la foto d'esempio caricata nella …
+- **La mia ipotesi di stamattina era sbagliata a metà.** Rileggere la chat costa …
