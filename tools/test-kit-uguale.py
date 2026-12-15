@@ -87,12 +87,12 @@ def forma(elenco):
     return sorted((e, m or "", t or 0, "|| true" in c) for e, m, t, c in elenco)
 
 
-nel_kit = voci(del_kit, lambda c: (re.search(r'lancia\.py" (\S+)', c) or [None, None])[1])
+nel_kit = voci(del_kit, lambda c: (re.search(r'python3 -I "(?:\$f|\$\{CLAUDE_PLUGIN_ROOT\}/hooks/lancia\.py)" (\S+)', c) or [None, None])[1])
 nel_progetto = voci(del_progetto, lambda c: next((n for n in nel_kit if f"/{n}.py" in c), None))
 controlla("segno" in nel_kit, "hooks.json: c'è la voce del segno", sorted(nel_kit))
 for n in sorted(nel_kit):
     for _, _, _, comando in nel_kit[n]:
-        controlla('python3 -I "${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py" ' in comando, f"{n}: passa dal lanciatore, percorso fra virgolette", comando)
+        controlla('"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py"' in comando, f"{n}: passa dal lanciatore, percorso fra virgolette", comando)
     if n == "segno":
         continue
     controlla(os.path.isfile(os.path.join(RADICE, "kit", "hooks", n + ".py")), f"{n}: la voce ha il suo hook nel kit")
@@ -154,4 +154,24 @@ for n in CANARINI:
 for progetto in (SENZA, CON):
     controlla(not os.path.exists(os.path.join(progetto, ".git", "kit", "errori.txt")), "nessun guasto del lanciatore nella catena")
     shutil.rmtree(progetto, ignore_errors=True)
+
+# 5 · se il lanciatore manca (kit tolto a metà chat, variabile non risolta) nessuna voce blocca (E32): Python esce con 2
+#     quando non apre un file, e per Claude Code 2 è un blocco. La voce esce come quella del progetto senza il suo hook
+VUOTA = tempfile.mkdtemp(prefix="test-kit-uguale-vuota-")
+
+
+def a_vuoto(comando, **variabili):
+    amb = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_PROJECT_DIR", "CLAUDE_PLUGIN_ROOT")}
+    return subprocess.run(comando, shell=True, input=b"{}", capture_output=True, timeout=30, env=dict(amb, **variabili), cwd=VUOTA).returncode
+
+
+for n in sorted(nel_kit):
+    for _, _, _, comando in nel_kit[n]:
+        senza = a_vuoto(comando, CLAUDE_PROJECT_DIR=VUOTA, CLAUDE_PLUGIN_ROOT=VUOTA)
+        controlla(senza != 2, f"{n}: col lanciatore assente la voce non blocca (mai uscita 2)", senza)
+        controlla(a_vuoto(comando, CLAUDE_PROJECT_DIR=VUOTA) != 2, f"{n}: con la variabile del kit non risolta la voce non blocca", comando)
+        for _, _, _, del_prog in nel_progetto.get(n, []):
+            controlla(senza == a_vuoto(del_prog, CLAUDE_PROJECT_DIR=VUOTA), f"{n}: col lanciatore assente esce come la voce del progetto senza il suo hook",
+                      (senza, a_vuoto(del_prog, CLAUDE_PROJECT_DIR=VUOTA)))
+shutil.rmtree(VUOTA, ignore_errors=True)
 print(f"ok {ok_n} controlli · ERRORI: 0 · coppie confrontate nel repo: {len(viste)}")

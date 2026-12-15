@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Lanciatore comune degli hook del plugin «kit» (C10 C1). Solo libreria standard; non ferma mai la chat per colpa sua.
-Uso (da hooks.json):  python3 -I "${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py" <nome> [argomenti]
+Uso (da hooks.json):  f="${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py"; [ -f "$f" ] || exit 1; python3 -I "$f" <nome> [argomenti]
+(il controllo `[ -f ]` serve: se questo file manca Python esce con 2, che per Claude Code è un blocco; E32)
 Progetto = CLAUDE_PROJECT_DIR, sennò la cartella corrente. Kit = CLAUDE_PLUGIN_ROOT, sennò la cartella sopra questo file.
 Regole, in quest'ordine:
  0. segno «il kit è caricato in questa chat»: file vuoto <progetto>/.git/kit/<sessione>/visto (lo legge la sentinella).
@@ -11,7 +12,7 @@ Regole, in quest'ordine:
     copia chiama ancora (vedi `viva`): una copia tolta o non più caricata non spegne le altre.
  3. lancia `python3 -I <kit>/hooks/<nome>.py [argomenti]` con lo stesso stdin: uscita, errori e codice tornano uguali.
 Senza .git, senza sessione o con la cartella dei segni non scrivibile: salta 0 e 2 e lancia (non è un guasto).
-Guasto del lanciatore (nome non valido, hook del kit che manca, errore suo): uscita 0 e, se può, una riga in
+Guasto del lanciatore (nome non valido, hook del kit che manca o non si legge, errore suo): uscita 0 e, se può, una riga in
 <progetto>/.git/kit/errori.txt."""
 import os
 import sys
@@ -127,6 +128,9 @@ def main():
             pass                                                 # non scrivibile: come una copia sola
     import subprocess                                            # regola 3
     codice = subprocess.run([sys.executable or 'python3', '-I', hook] + sys.argv[2:], input=dati).returncode
+    if codice == 2 and not os.access(hook, os.R_OK):             # E32: Python esce con 2 anche se non apre il file, e 2 è
+        guasto(progetto, sessione, nome, 'hook del kit non leggibile dopo il lancio: ' + hook)    # un blocco: qui è un guasto
+        return 0
     return codice if codice >= 0 else 128 - codice
 
 
