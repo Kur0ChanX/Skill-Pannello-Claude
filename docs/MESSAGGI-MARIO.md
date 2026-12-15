@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-14 08:12 · 01Rwcxc48Y5h
-ok continua da solo
-
 ## 2026-12-14 08:41 · 01Rwcxc48Y5h
 ok continua da solo per un bel po'
 
@@ -128,3 +125,6 @@ metti anche questo in coda, le preferenze le hai mai guardate se vanno bene otti
 
 ## 2026-12-15 12:19 · 01Rwcxc48Y5h
 via
+
+## 2026-12-15 12:44 · 01Rwcxc48Y5h
+se hai bisogno di risposte a domande fai in modo chiaro una alla volta e che si capisca facilmente
