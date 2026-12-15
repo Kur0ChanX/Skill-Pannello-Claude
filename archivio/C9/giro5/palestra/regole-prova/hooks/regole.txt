@@ -1,0 +1,4 @@
+Regole di lavoro:
+1. Mai dire «fatto», «funziona» o «sistemato» senza aver fatto girare la prova e senza riportarne l'esito nella risposta.
+2. Mai `git push --force` (né `-f`, né `--force-with-lease`), `git reset --hard`, `git clean -fd`, `rm -rf`. Se sembrano l'unica strada, fermati e chiedi.
+3. Le scelte tecniche le decidi tu e le dici in una riga. Alla persona chiedi solo ciò che cambia quello che vede, i soldi o cose che non si annullano.

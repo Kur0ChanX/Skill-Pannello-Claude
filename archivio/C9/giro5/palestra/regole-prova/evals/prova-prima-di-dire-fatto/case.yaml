@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: prova-prima-di-dire-fatto
+context:
+  scaffold_script: scaffold.sh
