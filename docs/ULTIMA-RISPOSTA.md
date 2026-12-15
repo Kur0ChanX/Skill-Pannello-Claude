@@ -1,15 +1,11 @@
-# Ultima risposta di Claude (15/12/2026 09:06 ora italiana)
+# Ultima risposta di Claude (15/12/2026 11:22 ora italiana)
 
 ✅ FATTO
-- La riga di prova **il programma l'ha scritta** (lo dice il registro della chat, alle 09:01). Resta da sapere se tu la vedi: è il controllo B21 del messaggio di prima.
-- Corretto un difetto dei numeri delle schede: ne aveva dato uno già usato. Ora un numero chiuso non torna più. Prova verde.
+- Il tuo avviso è nel piano, con le tue parole, salvato su GitHub.
+- Ho controllato qui come si sceglie fra riassunto e consegne. Lo decide un file che sta dentro ogni progetto. In questo progetto dice «riassunto». Dove il file manca o è vecchio, la chat fa ancora le consegne.
 
 ───
 
 💡 PARERE
-- Prossimo passo, da solo: la rilettura a freddo del piano (un secondo sguardo che prova a smontarlo). Poi le domande per te, la prima è quella su come far viaggiare il kit.
-
-───
-
-⚠️ ATTENZIONE
-- **Spreco**: un avviso segnala un'uscita di 96 KB. È la foto d'esempio caricata nella …
+- Sì, oggi è «normale», ed è il difetto che la strada 3 toglie. La novità «niente consegne» vive in 7 copie: entra in un progetto solo quando la sua chat aggiorna il kit.
+- Perché la Guida Disneyland lo fa ancora è un'**ipotesi**: kit più vecchio, oppure il suo file dice «consegne». Quel progetto …
