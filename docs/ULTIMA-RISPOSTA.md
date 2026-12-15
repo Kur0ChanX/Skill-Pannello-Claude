@@ -1,15 +1,8 @@
-# Ultima risposta di Claude (15/12/2026 09:06 ora italiana)
+# Ultima risposta di Claude (15/12/2026 09:19 ora italiana)
+
+Ho capito: non vuoi solo il tuo kit migliorato, vuoi un confronto vero fra le tue idee e strade pensate da zero, provate, che valga per tutti i progetti e per i 2 account.
 
 ✅ FATTO
-- La riga di prova **il programma l'ha scritta** (lo dice il registro della chat, alle 09:01). Resta da sapere se tu la vedi: è il controllo B21 del messaggio di prima.
-- Corretto un difetto dei numeri delle schede: ne aveva dato uno già usato. Ora un numero chiuso non torna più. Prova verde.
-
-───
-
-💡 PARERE
-- Prossimo passo, da solo: la rilettura a freddo del piano (un secondo sguardo che prova a smontarlo). Poi le domande per te, la prima è quella su come far viaggiare il kit.
-
-───
-
-⚠️ ATTENZIONE
-- **Spreco**: un avviso segnala un'uscita di 96 KB. È la foto d'esempio caricata nella …
+- Ho scritto **le mie strade da zero prima di leggere quelle degli aiutanti**, così il confronto vale nei due sensi. Sono 4 strade nuove e 16 idee singole, salvate su GitHub.
+- Sono partiti 3 aiutanti piccoli: uno cerca cosa offre oggi la piattaforma, uno misura dove va la spesa di questa chat, uno raccoglie i numeri già misurati.
+- Il piano di ieri («I riti li fa il codice») non lo chiudo: diventa una delle …
