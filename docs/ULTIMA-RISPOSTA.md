@@ -1,15 +1,15 @@
-# Ultima risposta di Claude (15/12/2026 08:38 ora italiana)
+# Ultima risposta di Claude (15/12/2026 09:06 ora italiana)
 
 ✅ FATTO
-- Scritti nel piano e salvati su GitHub (`49b72b1`) i 4 passi delle app: foto per te in un comando, dopo l'unione in un comando, promessa vista, ambiente senza la pagina.
-- Ora i passi nuovi ci sono tutti: 7 in più, dal 17 al 23.
+- La riga di prova **il programma l'ha scritta** (lo dice il registro della chat, alle 09:01). Resta da sapere se tu la vedi: è il controllo B21 del messaggio di prima.
+- Corretto un difetto dei numeri delle schede: ne aveva dato uno già usato. Ora un numero chiuso non torna più. Prova verde.
 
 ───
 
 💡 PARERE
-- Restano: la prova di una riga scritta dal codice sotto il mio messaggio, le domande per te (la prima è quella del kit), la lettura a freddo, il sigillo.
+- Prossimo passo, da solo: la rilettura a freddo del piano (un secondo sguardo che prova a smontarlo). Poi le domande per te, la prima è quella su come far viaggiare il kit.
 
 ───
 
 ⚠️ ATTENZIONE
-- **Spreco**: nel turno di prima ho scritto 69 mila token. Causa: un comando lungo negato e rifatto, più troppo ragionamento. Da ora modifiche dirette e pezzi piccoli. …
+- **Spreco**: un avviso segnala un'uscita di 96 KB. È la foto d'esempio caricata nella …
