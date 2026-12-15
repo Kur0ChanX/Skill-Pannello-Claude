@@ -174,4 +174,19 @@ for n in sorted(nel_kit):
             controlla(senza == a_vuoto(del_prog, CLAUDE_PROJECT_DIR=VUOTA), f"{n}: col lanciatore assente esce come la voce del progetto senza il suo hook",
                       (senza, a_vuoto(del_prog, CLAUDE_PROJECT_DIR=VUOTA)))
 shutil.rmtree(VUOTA, ignore_errors=True)
+
+# 6 · nessuna regola sparisce in silenzio (C5): un hook del kit con una voce o ha ancora la copia nel progetto, o sta in
+#     `.claude/kit-plugin.json` › `dal_plugin`, l'elenco che la sentinella legge per avvisare quando il kit non è caricato
+try:
+    with open(os.path.join(RADICE, ".claude", "kit-plugin.json"), encoding="utf-8") as f:
+        dal_plugin = [n[:-3] if n.endswith(".py") else n for n in json.load(f)["dal_plugin"]]
+except (OSError, ValueError, KeyError, TypeError, AttributeError):
+    dal_plugin = None
+controlla(dal_plugin is not None, "`.claude/kit-plugin.json` c'è e ha l'elenco `dal_plugin`")
+for n in sorted(set(nel_kit) - {"segno"}):
+    nel_prog = os.path.isfile(os.path.join(RADICE, ".claude", "hooks", n + ".py"))
+    controlla(nel_prog or n in dal_plugin, f"{n}: tolto dal progetto ma non dichiarato in `dal_plugin` (la sentinella non avviserebbe)")
+    controlla(not (nel_prog and n in dal_plugin), f"{n}: dichiarato in `dal_plugin` ma la copia del progetto c'è ancora (falso allarme)")
+for n in dal_plugin:
+    controlla(n in nel_kit, f"{n}: in `dal_plugin` ma il kit non ha la sua voce (la regola non ci sarebbe da nessuna parte)")
 print(f"ok {ok_n} controlli · ERRORI: 0 · coppie confrontate nel repo: {len(viste)}")
