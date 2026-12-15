@@ -1,11 +1,11 @@
-# Ultima risposta di Claude (15/12/2026 15:53 ora italiana)
+# Ultima risposta di Claude (15/12/2026 18:30 ora italiana)
 
 ✅ FATTO
-- Passo A5: presa la misura di partenza di questo progetto e salvata nel repo. Prima ho controllato cosa c'era dentro: solo numeri e nomi tecnici, niente di privato (il repo è pubblico).
-- La tappa 0 è finita, salvo un passo che aspetta te (B25).
-- Corretto un difetto: il tuo «Fable vai e quanto manca…?» non veniva letto come ordine, perché aveva una domanda accanto. Ora una frase così viene capita. 6 prove nuove, tutte verdi.
-- Tutto salvato su GitHub.
+- Passo B4: quando ti faccio una domanda (o ti chiedo un passo a mano) e prima ci metto troppo testo, al turno dopo un controllo me lo ricorda: «prima il risultato in 2 righe e la domanda, i dettagli dopo la tua risposta». La misura è 400 caratteri, circa 5 righe sul telefono.
+- È solo un richiamo, una volta al giorno: non blocca niente. Un messaggio lungo senza domande (uno studio, una tabella) non lo fa scattare.
+- Tutte le prove verdi (62 su 62). Salvato su GitHub.
 
 ───
-💡 PARERE · da dove partiamo (numeri misurati su questa chat, dal 12/12)
-- Quasi un terzo del lavoro della chat (32 %) va in …
+💡 PARERE
+- L'effetto per te: al telefono la domanda la trovi subito, senza scorrere.
+- Dal vivo non l'ho ancora …
