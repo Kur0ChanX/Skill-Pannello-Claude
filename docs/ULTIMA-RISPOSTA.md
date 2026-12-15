@@ -1,12 +1,9 @@
-# Ultima risposta di Claude (15/12/2026 19:37 ora italiana)
+# Ultima risposta di Claude (15/12/2026 20:53 ora italiana)
+
+Ho capito: vuoi sapere a che percentuale è il kit e vedere, con una grafica semplice, cosa è cambiato, i pro e i contro, i guadagni e cosa manca.
 
 ✅ FATTO
-- Passo B5b chiuso: lo strumento che conta i blocchi ora misura giusto anche gli strumenti negati (quanto costa rifare una cosa dopo un «no»).
-- Guardando i numeri ho trovato un difetto in più e l'ho corretto. In 5 casi su 23 contava come «rifatto» il messaggio stesso che era stato bloccato.
-- Il costo vero dei «no» agli strumenti è molto più basso: circa 2,4 $ in 4 giorni, non 6,3 $.
-- Prove: 62 su 62 verdi. La prova nuova era rossa prima della correzione, come deve essere.
-- Salvato su GitHub (commit `0200169`, uguale in locale e su GitHub).
-
-───
-💡 PARERE
-- I «no» agli strumenti …
+- Pagina con la grafica: https://claude.ai/artifact/9FbPtQ1ynQTGQEZim4uKyB (va bene anche dal telefono, chiara e scura).
+- I due numeri: **circa 40%** di tutto il lavoro (è una stima: 16 pezzi su 40) e **70%** delle prime 3 tappe (conto esatto: 16 passi su 23).
+- Nella pagina trovi: un quadratino per ogni passo, tappa per tappa; cosa è cambiato «prima → adesso»; i guadagni già misurati; pro e contro; cosa manca.
+- Intanto il lavoro è …
