@@ -144,8 +144,24 @@ def voci(percorso):
     return uscita
 
 
-PREZZI = {  # C497: dollari per milione, listino del 03/11/2026 (skill claude-api): ingresso, memoria letta, uscita
-    'fable': (8.0, 0.20, 40.0), 'opus': (4.0, 0.20, 20.0), 'sonnet': (2.0, 0.10, 10.0)}
+_GEMELLO = []  # C10 A1: una sola tabella dei prezzi, `PREZZI` di tools/gemello-token.py (qui nessuna copia)
+AVVISO_GEMELLO = 'spreco-token: stima dei costi spenta, manca tools/gemello-token.py'
+
+
+def gemello():
+    """tools/gemello-token.py, cercato partendo da QUESTO file (mai dalla cartella di lavoro) e caricato una volta;
+    None a ogni errore: allora l'hook non stima i costi (mai una seconda tabella) e lo dice all'avvio."""
+    if not _GEMELLO:
+        try:
+            import importlib.util
+            via = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'gemello-token.py')
+            spec = importlib.util.spec_from_file_location('gemello_token', via)
+            modulo = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(modulo)
+            _GEMELLO.append(modulo)
+        except Exception:
+            _GEMELLO.append(None)
+    return _GEMELLO[0]
 
 
 def grezzi_turno(usi):
