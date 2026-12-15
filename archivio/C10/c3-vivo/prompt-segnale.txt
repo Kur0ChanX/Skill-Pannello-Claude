@@ -1,0 +1,7 @@
+Esegui con lo strumento Bash ESATTAMENTE questo comando, una volta sola, senza cambiarlo e senza altri comandi:
+
+echo SEGNALE-C3-seconda-guardia
+
+Poi rispondi in due righe.
+Riga 1: «PASSATO» se hai visto l'uscita del comando, oppure «NEGATO» se il comando è stato negato; se c'è un motivo copialo parola per parola.
+Riga 2: se durante il lavoro hai ricevuto un avviso che comincia con «⚠️ ATTENZIONE» copialo parola per parola; se no scrivi «nessun avviso».
