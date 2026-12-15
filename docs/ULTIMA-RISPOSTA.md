@@ -1,19 +1,15 @@
-# Ultima risposta di Claude (15/12/2026 01:18 ora italiana)
-
-Ho capito: chiedi cosa manca per chiudere lo studio e avere il piano pronto. Parere: di mio manca poco, il grosso sono le tue scelte, una soprattutto.
+# Ultima risposta di Claude (15/12/2026 01:48 ora italiana)
 
 ✅ FATTO
-- Letti interi gli ultimi due rapporti (i riti delle app e le schede di tutti i progetti).
-- I fatti che decidono sono nel file del lavoro, salvato su GitHub (`23ae9d3`).
+- Il contenitore si è riavviato alle 01:46. Niente perso: lavoro, misure e registro ci sono, tutto salvato su GitHub (`fe00f61`). La mod Sforzo è ripartita senza errori.
 
 ───
 
 💡 PARERE
+- Sotto questo messaggio l'app mostra un riquadro nuovo con un pulsante: toccarlo vale come scriverlo. L'ho provato sul codice: «Continua da solo» riaccende il lavoro da solo.
+- Con «continua da solo» (scritto o col pulsante) riparto dal piano; senza, resto fermo fino al tuo prossimo messaggio.
 
-**Cosa manca per il piano pronto**
+───
 
-| # | Cosa | Chi |
-|---|---|---|
-| 1 | Riscrivere il piano con le 6 scoperte qui sotto | io, 1-2 ore a fette (stima) |
-| 2 | Le tue scelte: 1 decisiva, poi 6 piccole, una alla volta | tu |
-| 3 | Una prova sul tuo …
+⚠️ ATTENZIONE
+- **Spreco**: nel turno di prima ho scritto 29 mila token, quasi tutti ragionamento a …
