@@ -1,9 +1,9 @@
-# Ultima risposta di Claude (15/12/2026 20:53 ora italiana)
-
-Ho capito: vuoi sapere a che percentuale è il kit e vedere, con una grafica semplice, cosa è cambiato, i pro e i contro, i guadagni e cosa manca.
+# Ultima risposta di Claude (15/12/2026 21:24 ora italiana)
 
 ✅ FATTO
-- Pagina con la grafica: https://claude.ai/artifact/9FbPtQ1ynQTGQEZim4uKyB (va bene anche dal telefono, chiara e scura).
-- I due numeri: **circa 40%** di tutto il lavoro (è una stima: 16 pezzi su 40) e **70%** delle prime 3 tappe (conto esatto: 16 passi su 23).
-- Nella pagina trovi: un quadratino per ogni passo, tappa per tappa; cosa è cambiato «prima → adesso»; i guadagni già misurati; pro e contro; cosa manca.
-- Intanto il lavoro è …
+- Ho cercato come arriva nelle chat la mod Sessioni, che fa da modello per il kit. Dal computer della chat non si vede. La chat del progetto Strumenti non è fra le ultime 8 che ho guardato.
+- Dalla guida ufficiale, letta oggi, due fatti che contano:
+  - lo **script d'avvio** (l'elenco di comandi che l'ambiente esegue da solo quando si prepara) non gira prima di ogni chat: gira circa ogni 2 giorni, o quando cambia;
+  - non riceve le chiavi: da lì si scarica solo roba pubblica.
+- Scheda «dove vive il kit unico» (B26): corretta una frase. Scelte e consiglio non cambiano.
+- Salvato su …
