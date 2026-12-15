@@ -1,3 +1,29 @@
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index 14cdf4b..e91af0a 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -429,7 +429,10 @@ def quiz_previsto(nome):
+ T_TITOLO = ('TITOLO (B311, Mario 10/12: «solo concierge e r», «diamogli un nome e una versione»): la chat continua dopo il '
+             'riassunto, versione r{r}. Rinominala adesso: al posto del numero della sessione la versione «r{r}» (es. '
+             '«<segno> <icona> {nome} r{r} · cosa fa»; con domande «… {nome} r{r} ❓1 · …»); segno, colore e icona come sempre. '
+-            'Le righe nuove di «Aspetta Mario» con «{nome} r{r}». Col prossimo commit anche {file} (il contatore delle versioni).')
++            'Le righe nuove di «Aspetta Mario» con «{nome} r{r}». Col prossimo commit anche {file} (il contatore delle versioni){porta}.')
++# C10 A4: la misura viaggia col commit che la chat fa comunque. Il ponte NON lancia niente (ha 30 secondi e il registro
++# vero pesa decine di MB): chiede solo il comando, e solo nei progetti che hanno tools/registro.py.
++T_PORTA = ' e, prima del commit, `python3 -I tools/registro.py porta`'
+ 
+ 
+ def metodo_riassunto(nome):
+@@ -694,7 +697,8 @@ def parte_a(cc, percorso, p, ripiego):
+     quiz = [T_QUIZ] if quiz_previsto(p.get('catena') or '') else []
+ 
+     vr = versione_r(p.get('catena') or '', p.get('n')) if metodo_riassunto(p.get('catena') or '') else None
+-    quiz += [T_TITOLO.format(r=vr[0], nome=p.get('catena'), file=vr[1])] if vr else []
++    porta = T_PORTA if os.path.isfile(os.path.join(DIR, 'tools', 'registro.py')) else ''
++    quiz += [T_TITOLO.format(r=vr[0], nome=p.get('catena'), file=vr[1], porta=porta)] if vr else []
+     return componi([testa] + quiz + ([RIPIEGO] if ripiego else []) + [f'MANCA: {m}' for m in manca], fisse, altre)
+ 
+ 
 diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
 index e343dbf..8ccf6c3 100644
 --- a/.claude/hooks/spreco-token.py
@@ -128,10 +154,10 @@ index e343dbf..8ccf6c3 100644
  def main():
 diff --git a/tools/registro.py b/tools/registro.py
 new file mode 100644
-index 0000000..45e2c5d
+index 0000000..a84ef44
 --- /dev/null
 +++ b/tools/registro.py
-@@ -0,0 +1,741 @@
+@@ -0,0 +1,1152 @@
 +#!/usr/bin/env python3
 +"""Misura unica del registro delle chat · SOLI NUMERI (C10 A1: P2a ridotto e P23 del piano del 14/12).
 +
@@ -141,6 +167,12 @@ index 0000000..45e2c5d
 +    Stampa una tabella corta e scrive .git/misure/riti.json (intero, sostituito; "misura": 3).
 +  python3 -I tools/registro.py blocchi [--da ORA --a ORA] [--json] [--registro FILE]
 +    Una riga per hook: fine turno respinti o strumenti negati, turni, costo del rifare, riscritture quasi uguali.
++  python3 -I tools/registro.py bolletta --giorno AAAA-MM-GG[:AAAA-MM-GG] [--prima AAAA-MM-GG:AAAA-MM-GG] [--json]
++    Bolletta del giorno (C10 A3 = P2b): una riga per leva, una colonna per giorno italiano, totale e verdetto.
++    Senza --giorno vale la finestra --da/--a (UTC). Con --prima il verdetto confronta i due periodi.
++  python3 -I tools/registro.py porta [--registro FILE] [--progetto CARTELLA]
++    La misura viaggia col repo (C10 A4): rifà `misura` su tutto il registro, la copia in docs/misure/riti.json e
++    aggiunge al massimo una riga al giorno a docs/misure/riti-storia.jsonl. Non fa commit. Nessun hook lo lancia.
 +
 +Facciata, non un lettore nuovo: righe, ore, confini e messaggi da tools/cerca-chat.py; chiamate (una per message.id),
 +costi e PREZZI (la SOLA tabella dei prezzi) da tools/gemello-token.py; tutti e due caricati per percorso, partendo
@@ -151,6 +183,7 @@ index 0000000..45e2c5d
 +Lanciato da un hook (c'è CLAUDE_PROJECT_DIR) non stampa niente.
 +Prova: python3 -I tools/test-registro.py
 +"""
++import bisect
 +import collections
 +import datetime
 +import glob
@@ -767,6 +800,327 @@ index 0000000..45e2c5d
 +    return '\n'.join(righe)
 +
 +
++# ---------------------------------------------------------------------------
++# (d) BOLLETTA DEL GIORNO (C10 A3 = P2b del piano del 14/12): una riga per leva, giorno italiano, soli numeri.
++# Ogni numero è «misurato» (dal registro); i $ coi prezzi del gemello, senza le chiamate che il registro non scrive:
++# lo scarto col conto del programma (righe `cost-state`) è nei controlli.
++FREDDO_MIN = 55   # ripartenza a freddo: oltre 55 minuti dalla chiamata prima della chat, non dopo un riassunto (rapporto 25)
++SERIE_MIN = 8     # serie meccaniche da 8 in su: corse_meccaniche del gemello (il piano C10 lo chiede)
++POCHI = 3         # sotto 3 giorni con dati o 3 casi il verdetto è «troppo presto»
++NOME_MOTORE = {v: k for k, v in gt.ALIAS.items()}
++
++
++def giorno_it(t):
++    """'AAAA-MM-GG' del giorno italiano di un'ora UTC del registro. Ora legale UE senza tzdata: dall'ultima domenica di
++    marzo all'ultima di ottobre, alle 01:00 UTC."""
++    d = leggi_ora(t)
++
++    def domenica(mese):
++        x = datetime.datetime(d.year, mese, 31, 1, tzinfo=datetime.timezone.utc)
++        return x - datetime.timedelta(days=(x.weekday() + 1) % 7)
++    return (d + datetime.timedelta(hours=2 if domenica(3) <= d < domenica(10) else 1)).strftime('%Y-%m-%d')
++
++
++def inizio_giorno(g):
++    """Mezzanotte italiana del giorno g, come testo iso_ms in UTC."""
++    for ore in (1, 2):
++        t = datetime.datetime.fromisoformat(g).replace(tzinfo=datetime.timezone.utc) - datetime.timedelta(hours=ore)
++        if giorno_it(iso_ms(t)) == g and giorno_it(iso_ms(t - datetime.timedelta(milliseconds=1))) != g:
++            return iso_ms(t)
++    raise ValueError(g)
++
++
++def pct(v, q):
++    """Percentile «al posto», come archivio/C9/prototipi/giudice25/a5.py: indice int(q·n) della lista ordinata."""
++    v = sorted(v)
++    return v[min(len(v) - 1, int(q * len(v)))] if v else None
++
++
++def ore_di_mario(righe, dentro):
++    """Ore intere (UTC) dei messaggi veri di Mario, con le regole di `pezzi` di cerca-chat (che dà l'ora già al minuto):
++    utente umano, anche in coda; lo stesso testo in coda e in riga entro 120 s conta una volta. La prova controlla che
++    il numero sia uguale ai «messaggi di Mario» della misura."""
++    visti, ore = {}, []
++    for r in righe:
++        quando = r.get('timestamp') or ''
++        if not dentro(quando) or 'compactMetadata' in r or r.get('isCompactSummary'):
++            continue
++        testi, tipo = [], r.get('type')
++        if tipo == 'attachment':
++            at = r.get('attachment') if isinstance(r.get('attachment'), dict) else {}
++            if at.get('type') == 'queued_command' and isinstance(at.get('origin'), dict) and at['origin'].get('kind') == 'human':
++                testi = [at.get('prompt') if isinstance(at.get('prompt'), str) else cc.testo_di(at.get('prompt'))]
++        elif tipo == 'user':
++            c = (r.get('message') or {}).get('content')
++            o = (r.get('origin') or {}).get('kind') if isinstance(r.get('origin'), dict) else None
++            testi = [b.get('text', '') for b in ([{'type': 'text', 'text': c}] if isinstance(c, str) else c or [])
++                     if isinstance(b, dict) and b.get('type') == 'text']
++            testi = [t for t in testi if ((o == 'human') if o else not (cc.NON_MARIO.match(t) or r.get('isMeta')))]
++        for t in testi:
++            ora_t = leggi_ora(quando)
++            prima = visti.get(t)
++            visti[t] = (tipo, ora_t)
++            if not (prima and prima[0] != tipo and abs((ora_t - prima[1]).total_seconds()) <= 120):
++                ore.append(quando)
++    return sorted(ore)
++
++
++def casi_bolletta(reg, da, a):
++    """Ogni caso di ogni leva nella finestra [da, a), col suo giorno italiano: una lettura col gemello (chiamate,
++    costi, riassunti, aiutanti, serie) e una con cerca-chat (fine turno respinti, messaggi di Mario)."""
++    dentro = lambda t: bool(t) and (da is None or t >= da) and (a is None or t < a)
++    G = gt.carica(reg)
++    chat = G['chat']
++    C = collections.defaultdict(list)
++    passi, spesa, primo = Conta(), collections.defaultdict(float), {}
++    for e in G['chiamate']:
++        if dentro(e['t0']):
++            C['chiamate'].append((giorno_it(e['t0']), 'chat' if e['chi'] == 'chat' else 'aiutanti', e['modello'], e['costo']))
++        if e['chi'] != 'chat':
++            primo.setdefault(e['chi'], e['t0'])
++            passi[e['chi']] += 1
++            spesa[e['chi']] += e['costo']
++    for chi, t in primo.items():                # un aiutante sta nel giorno del suo primo passo
++        if dentro(t):
++            C['aiutanti'].append((giorno_it(t), (G['meta'].get(chi) or {}).get('agentType') or '?', passi[chi], spesa[chi]))
++    for r in G['riassunti']:
++        if r.get('primo') is not None and dentro(chat[r['primo']]['t0']):
++            C['base'].append((giorno_it(chat[r['primo']]['t0']), r['base']))
++    for corsa in gt.corse_meccaniche(G, SERIE_MIN):
++        if dentro(corsa[0]['t0']):
++            C['serie'].append((giorno_it(corsa[0]['t0']), len(corsa), sum(e['costo'] for e in corsa)))
++    for i, e in enumerate(chat):
++        if not dentro(e['t0']):
++            continue
++        if e['modello'] == gt.modello('fable') and e['strumenti'] and all(s in gt.MECCANICI for s in e['strumenti']):
++            C['fable'].append((giorno_it(e['t0']), e['livello'] or '-', e['costo']))
++        if i and not e['post'] and (gt.ts(e['t0']) - gt.ts(chat[i - 1]['t0'])).total_seconds() > FREDDO_MIN * 60:
++            C['freddo'].append((giorno_it(e['t0']), e['w5'] + e['w1']))
++    righe = list(cc.righe(reg))
++    respinti = [i for i, r in enumerate(righe) if r.get('type') == 'system' and r.get('subtype') == 'stop_hook_summary'
++                and r.get('hookErrors') and not r.get('isSidechain') and dentro(r.get('timestamp'))]
++    _, etichette = fine_turno_respinti(righe, dentro, respinti)
++    mario = ore_di_mario(righe, dentro)
++    C['turni'] = [(giorno_it(t),) for t in mario]          # un turno va da un messaggio di Mario al successivo
++    for i, nomi in sorted(etichette.items()):
++        t = righe[i]['timestamp']
++        C['blocchi'].append((giorno_it(t), nomi, bisect.bisect_right(mario, t)))
++    return C, G
++
++
++def aggrega(C, g=None):
++    """Le voci di P2b di un giorno (g=None: tutta la finestra), dai casi. Numeri grezzi: si arrotonda solo a schermo."""
++    f = lambda k: [x[1:] for x in C.get(k, []) if g is None or x[0] == g]
++    b = [x[0] for x in f('base')]
++    tipi = collections.defaultdict(list)
++    for tipo, n, usd in f('aiutanti'):
++        tipi[tipo].append((n, usd))
++    s = f('serie')
++    fl = collections.defaultdict(lambda: [0, 0.0])
++    for liv, usd in f('fable'):
++        fl[liv][0] += 1
++        fl[liv][1] += usd
++    bl = f('blocchi')
++    hook = Conta(h for nomi, _ in bl for h in nomi)
++    fr = f('freddo')
++    chi = {'chat': [0, 0.0], 'aiutanti': [0, 0.0]}
++    mot = collections.defaultdict(lambda: [0, 0.0])
++    for c, m, usd in f('chiamate'):
++        chi[c][0] += 1
++        chi[c][1] += usd
++        if c == 'chat':
++            mot[NOME_MOTORE.get(m, m)][0] += 1
++            mot[NOME_MOTORE.get(m, m)][1] += usd
++    turni = len(f('turni'))
++    return {
++        'base': {'mediana': statistics.median(b) if b else None, 'riassunti': len(b)},
++        'aiutanti': {t: {'aiutanti': len(x), 'passi_mediana': pct([n for n, _ in x], .5), 'passi_90': pct([n for n, _ in x], .9),
++                         'usd_a_testa': statistics.median([u for _, u in x])} for t, x in sorted(tipi.items())},
++        'serie': {'serie': len(s), 'chiamate': sum(n for n, _ in s), 'usd': sum(u for _, u in s)},
++        'fable': {k: {'chiamate': n, 'usd': u} for k, (n, u) in sorted(fl.items())},
++        'blocchi': {'blocchi': sum(hook.values()), 'fine_turno_respinti': len(bl), 'turni_con_blocchi': len({t for _, t in bl}),
++                    'turni': turni, 'per_hook': dict(hook.most_common())},
++        'freddo': {'ripartenze': len(fr), 'token_riscritti': sum(x[0] for x in fr)},
++        'totale': {'chat': {'chiamate': chi['chat'][0], 'usd': chi['chat'][1]},
++                   'aiutanti': {'chiamate': chi['aiutanti'][0], 'usd': chi['aiutanti'][1]},
++                   'per_motore': {m: {'chiamate': n, 'usd': u, 'usd_a_chiamata': u / n} for m, (n, u) in sorted(mot.items())},
++                   'usd_per_turno_chat': chi['chat'][1] / turni if turni else None,
++                   'chiamate_per_turno_chat': chi['chat'][0] / turni if turni else None},
++    }
++
++
++def righe_bolletta(per, tot, giorni):
++    """Una riga per leva: testo per giorno e totale, `numero` (quello che deve scendere), `casi` (osservazioni sotto
++    il numero: riassunti, aiutanti, chiamate o turni) e i giorni con dati. Un giorno senza osservazioni = «—».
++    `per_caso`: il numero è un conteggio e nel verdetto si confronta diviso per i suoi casi."""
++    R = []
++
++    def riga(leva, fn, per_caso=False, controllo=False):
++        celle = {g: fn(per[g]) for g in giorni}
++        t = fn(tot)
++        R.append({'leva': leva, 'giorni': {g: c[0] if c else '—' for g, c in celle.items()}, 'totale': t[0] if t else '—',
++                  'numero': t[1] if t else None, 'casi': t[2] if t else 0, 'per_caso': per_caso, 'controllo': controllo,
++                  'giorni_con_dati': sum(1 for c in celle.values() if c and c[2])})
++
++    chat = lambda v: v['totale']['chat']['chiamate']
++    fable = lambda v: v['totale']['per_motore'].get('fable', {}).get('chiamate', 0)
++
++    def base(v):
++        b = v['base']
++        return (f"{b['mediana']:.0f} ({b['riassunti']})", b['mediana'], b['riassunti']) if b['riassunti'] else None
++    riga('base dopo il riassunto: mediana in token (riassunti)', base)
++    for tipo in tot['aiutanti']:
++        def aiut(v, tipo=tipo):
++            x = v['aiutanti'].get(tipo)
++            return (f"{x['aiutanti']} · {x['passi_mediana']} e {x['passi_90']} · {x['usd_a_testa']:.2f} $",
++                    x['passi_mediana'], x['aiutanti']) if x else None
++        riga(f'aiutanti «{tipo}»: quanti · passi mediana e 90 % · $ a testa (mediana)', aiut)
++
++    def serie(v):
++        s = v['serie']
++        return (f"{s['serie']} · {s['chiamate']} · {s['usd']:.2f} $", s['usd'], chat(v)) if chat(v) else None
++    riga(f'serie meccaniche da {SERIE_MIN} in su: serie · chiamate · $', serie, per_caso=True)
++    for liv in tot['fable']:
++        def fab(v, liv=liv):
++            x = v['fable'].get(liv, {'chiamate': 0, 'usd': 0.0})
++            return (f"{x['chiamate']} · {x['usd']:.2f} $", x['chiamate'], fable(v)) if fable(v) else None
++        riga(f'Fable, chiamate meccaniche a «{liv}»: chiamate · $', fab, per_caso=True)
++
++    def blocchi_(v):
++        b = v['blocchi']
++        return (f"{b['blocchi']} in {b['turni_con_blocchi']} turni su {b['turni']}", b['blocchi'] / b['turni'],
++                b['turni']) if b['turni'] else None
++    riga('blocchi di fine turno: blocchi in turni su turni', blocchi_)
++    for hook in tot['blocchi']['per_hook']:
++        def bh(v, hook=hook):
++            n = v['blocchi']['per_hook'].get(hook, 0)
++            return (str(n), n, v['blocchi']['turni']) if v['blocchi']['turni'] else None
++        riga(f'  blocchi di {hook}', bh, per_caso=True)
++
++    def freddo(v):
++        f = v['freddo']
++        return (f"{f['ripartenze']} · {f['token_riscritti']}", f['token_riscritti'], chat(v)) if chat(v) else None
++    riga(f'ripartenze a freddo (oltre {FREDDO_MIN} minuti): volte · token riscritti', freddo, per_caso=True)
++    for m in tot['totale']['per_motore']:
++        def mot(v, m=m):
++            x = v['totale']['per_motore'].get(m)
++            return (f"{x['chiamate']} · {x['usd']:.2f} $ · {x['usd_a_chiamata']:.3f}", x['usd_a_chiamata'], x['chiamate']) if x else None
++        riga(f'chat {m}: chiamate · $ · $ a chiamata', mot, controllo=True)
++
++    def totale(v):
++        t = v['totale']
++        if not (t['chat']['chiamate'] or t['aiutanti']['chiamate']):
++            return None
++        pt, ct = t['usd_per_turno_chat'], t['chiamate_per_turno_chat']
++        return (f"{t['chat']['usd']:.2f} · {t['aiutanti']['usd']:.2f} · {'—' if pt is None else format(pt, '.2f')} · "
++                f"{'—' if ct is None else format(ct, '.1f')}", pt, v['blocchi']['turni'])
++    riga('$ chat · $ aiutanti · $ chat per turno · chiamate per turno', totale, controllo=True)
++    return R
++
++
++def conto_programma(G, da, a):
++    """Il totale si confronta col conto del programma: righe `cost-state`, cumulative dall'avvio del processo.
++    Intervallo: dall'ultima riga dello stesso processo prima di `da` (o dall'avvio) all'ultima prima di `a`.
++    → None se nella finestra non c'è una riga."""
++    cs = [(t, r) for t, r in G['cost_state'] if t and (a is None or t < a)]
++    if not cs or (da is not None and cs[-1][0] < da):
++        return None
++    t1, r1 = cs[-1]
++    avvio = r1.get('startTime')
++    prima = [(t, r) for t, r in cs if da is not None and t < da and r.get('startTime') == avvio]
++    if prima:
++        t0, base = prima[-1][0], prima[-1][1].get('totalCostUSD') or 0.0
++    else:
++        t0 = iso_ms(datetime.datetime.fromtimestamp(avvio / 1000, datetime.timezone.utc)) if avvio else None
++        base = 0.0
++    prog = (r1.get('totalCostUSD') or 0.0) - base
++    scritto = sum(e['costo'] for e in G['chiamate'] if e['t0'] and (t0 is None or e['t0'] > t0) and e['t0'] <= t1)
++    return {'da': t0, 'a': t1, 'programma_usd': prog, 'registro_usd': scritto,
++            'scarto_pct': round(100 * (prog - scritto) / prog, 1) if prog else None}
++
++
++def elenco_giorni(da, a, C):
++    tutti = sorted({x[0] for v in C.values() for x in v})
++    g0 = giorno_it(da) if da else (tutti[0] if tutti else None)
++    g1 = giorno_it(iso_ms(leggi_ora(a) - datetime.timedelta(milliseconds=1))) if a else (tutti[-1] if tutti else None)
++    giorni, d = [], datetime.date.fromisoformat(g0) if g0 and g1 else None
++    while d and d.isoformat() <= g1:
++        giorni.append(d.isoformat())
++        d += datetime.timedelta(days=1)
++    return giorni
++
++
++def verdetto(r, p, costo_ok):
++    """Regole di onestà di P2b: sotto 3 giorni o 3 casi «troppo presto»; «riuscita» solo se il numero scende E il costo
++    non sale altrove (`costo_ok`, da `bolletta`). Le righe `per_caso` si confrontano come numero diviso casi: il verdetto
++    non dipende da quanti giorni o quanto lavoro ha il periodo. Le righe di controllo non hanno verdetto."""
++    if r['controllo']:
++        return 'controllo'
++    if r['giorni_con_dati'] < POCHI or r['casi'] < POCHI:
++        return 'troppo presto'
++    if p is None:
++        return 'senza «prima»'
++    if p['giorni_con_dati'] < POCHI or p['casi'] < POCHI or p['numero'] is None or r['numero'] is None:
++        return 'troppo presto'
++    ora, prima = (r['numero'] / r['casi'], p['numero'] / p['casi']) if r['per_caso'] else (r['numero'], p['numero'])
++    return 'riuscita' if ora < prima and costo_ok else 'non riuscita'
++
++
++def bolletta(reg, da, a, prima=None):
++    C, G = casi_bolletta(reg, da, a)
++    giorni = elenco_giorni(da, a, C)
++    per = {g: aggrega(C, g) for g in giorni}
++    tot = aggrega(C)
++    R = righe_bolletta(per, tot, giorni)
++    dentro = lambda t: bool(t) and (da is None or t >= da) and (a is None or t < a)
++    gemello = sum(e['costo'] for e in G['chiamate'] if dentro(e['t0']))
++    somma = sum(per[g]['totale']['chat']['usd'] + per[g]['totale']['aiutanti']['usd'] for g in giorni)
++    B = {'finestra': {'da': da, 'a': a}, 'giorni': giorni, 'righe': R, 'per_giorno': per, 'totale': tot,
++         'controlli': {'somma_dei_giorni_usd': somma, 'gemello_usd': gemello,
++                       'scarto_gemello_pct': 100 * abs(somma - gemello) / gemello if gemello else 0.0,
++                       'conto_del_programma': conto_programma(G, da, a)}, 'prima': None}
++    P = bolletta(reg, *prima) if prima else None
++    costo_ok = True
++    if P:
++        t, tp = tot['totale'], P['totale']['totale']
++        # Diviso per motore (C10 A3b): le chiamate per turno non salgono E il $ a chiamata di ogni motore presente in
++        # tutti e due i periodi non sale. I $ per turno di tutta la chat non contano: salgono anche solo cambiando motore.
++        if t['chiamate_per_turno_chat'] is not None and tp['chiamate_per_turno_chat'] is not None:
++            costo_ok = t['chiamate_per_turno_chat'] <= tp['chiamate_per_turno_chat']
++        costo_ok = costo_ok and all(x['usd_a_chiamata'] <= tp['per_motore'][m]['usd_a_chiamata']
++                                    for m, x in t['per_motore'].items() if m in tp['per_motore'])
++        B['prima'] = {'finestra': P['finestra'], 'giorni': P['giorni'], 'righe': P['righe'], 'costo_non_sale': costo_ok}
++    vecchie = {r['leva']: r for r in P['righe']} if P else {}
++    for r in R:
++        r['verdetto'] = verdetto(r, vecchie.get(r['leva']) if P else None, costo_ok)
++    return B
++
++
++def tabella_bolletta(B):
++    gg = [g[8:10] + '/' + g[5:7] for g in B['giorni']]
++    f = B['finestra']
++    righe = [f"Bolletta · {gg[0] if gg else '—'} → {gg[-1] if gg else '—'} (giorni italiani) · finestra UTC "
++             f"{f['da'] or 'inizio'} → {f['a'] or 'fine'}",
++             'Numeri tutti «misurato» (registro); $ coi prezzi del gemello, senza le chiamate che il registro non scrive.',
++             ' | '.join(['leva'] + gg + ['totale', 'verdetto'])]
++    for r in B['righe']:
++        righe.append(' | '.join([r['leva']] + [r['giorni'][g] for g in B['giorni']] + [r['totale'], r['verdetto']]))
++    if not (B['totale']['totale']['chat']['chiamate'] or B['totale']['totale']['aiutanti']['chiamate']):
++        righe.append('nessuna chiamata nella finestra')
++    c = B['controlli']
++    righe.append(f"controllo: somma dei giorni {c['somma_dei_giorni_usd']:.2f} $ · gemello {c['gemello_usd']:.2f} $ · "
++                 f"scarto {c['scarto_gemello_pct']:.3f} %")
++    p = c['conto_del_programma']
++    righe.append('conto del programma (cost-state): ' + (
++        f"{p['da']} → {p['a']}: programma {p['programma_usd']:.2f} $, registro {p['registro_usd']:.2f} $, scarto "
++        f"{p['scarto_pct']} % (chiamate che il registro non scrive: riassunti, servizio)" if p else 'nessuna riga nella finestra'))
++    if B['prima']:
++        fp = B['prima']['finestra']
++        righe.append(f"«prima»: {fp['da'] or 'inizio'} → {fp['a'] or 'fine'} · chiamate per turno e $ a chiamata di ogni motore non saliti: "
++                     f"{'sì' if B['prima']['costo_non_sale'] else 'no'}")
++    return '\n'.join(righe)
++
++
 +def misura(reg, da=None, a=None):
 +    inizio = time.time()
 +    esito = {"misura": 3, "quando": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
@@ -808,6 +1162,61 @@ index 0000000..45e2c5d
 +        return None
 +
 +
++def riga_storia(esito):
++    """Una riga di `docs/misure/riti-storia.jsonl` da una misura (C10 A4): i dieci numeri di P23 più le sessioni in 7
++    giorni. Una parte che manca o è in errore → `null` (la coppia intera). Tre `null` fissi: chiamate per turno
++    (mediana), schede nate e schede decise da me la versione 2 non le calcola, e qui non si inventa un conto nuovo."""
++    def parte(nome):
++        x = esito.get(nome)
++        return x if isinstance(x, dict) and 'errore' not in x else None
++    v, d, r = parte('voci'), parte('documenti'), parte('registro')
++    ft = v['fine_turno'] if v else None
++    # avvisi del primo hook = il più frequente dell'elenco (ordinato dal conto più alto); elenco vuoto → 0
++    conti = list(((r.get('fine_turno') or {}).get('avvisi_per_numero_di_hook') or {}).values()) if r is not None else None
++    return {'giorno': giorno_it(iso_ms(datetime.datetime.now(datetime.timezone.utc))), 'quando': esito['quando'],
++            'misura': esito['misura'],
++            'fine_turno_fermati_su_totali': [ft['respinti'], ft['respinti'] + ft['accettati']] if ft else None,
++            'avvisi_del_primo_hook': None if conti is None else (conti[0] if conti else 0),
++            'spinte_su_messaggi': [v['vai_avanti'], v['messaggi_di_mario']] if v else None,
++            'righe_aspetta_mario': d['aspetta_mario']['righe'] if d else None,
++            'promesse_aperte': d['promesse_aperte'] if d else None,
++            'chiamate_per_turno_mediana': None,
++            'turni_oltre_10_minuti': [v['turni_oltre_10_minuti'], v['turni']] if v else None,
++            'riassunti': v['riassunti'] if v else None,
++            'schede_nate': None, 'schede_decise_da_me': None,
++            'sessioni_in_7_giorni': esito.get('chat_diverse_che_hanno_salvato_in_7_giorni')}
++
++
++def porta(esito):
++    """La misura viaggia nel repo senza sporcarlo (C10 A4): copia intera in `docs/misure/riti.json` (sostituita) e al
++    massimo UNA riga al giorno italiano in `docs/misure/riti-storia.jsonl`. Non fa commit: i due file partono col
++    commit che la chat fa comunque. → (percorso del file, True se la riga di storia è nuova) o None se non si scrive."""
++    cartella = os.path.join(P, 'docs', 'misure')
++    file, storia = os.path.join(cartella, 'riti.json'), os.path.join(cartella, 'riti-storia.jsonl')
++    riga = riga_storia(esito)
++    try:
++        os.makedirs(cartella, exist_ok=True)
++        with open(file + '.tmp', 'w', encoding='utf-8') as f:
++            json.dump(esito, f, ensure_ascii=False, indent=1)
++            f.write('\n')
++        os.replace(file + '.tmp', file)
++        giorni = set()
++        if os.path.isfile(storia):
++            with open(storia, encoding='utf-8') as f:
++                for x in f:
++                    try:
++                        giorni.add(json.loads(x).get('giorno'))
++                    except (ValueError, AttributeError):
++                        pass
++        nuova = riga['giorno'] not in giorni
++        if nuova:
++            with open(storia, 'a', encoding='utf-8') as f:
++                f.write(json.dumps(riga, ensure_ascii=False) + '\n')
++        return os.path.relpath(file, P), nuova
++    except OSError:
++        return None
++
++
 +def tabella(esito, file):
 +    v = esito.get('voci')
 +    f = esito['finestra']
@@ -834,13 +1243,13 @@ index 0000000..45e2c5d
 +def main(argv):
 +    global P
 +    args = list(argv)
-+    if not args or args[0] not in ('misura', 'blocchi'):
++    if not args or args[0] not in ('misura', 'blocchi', 'bolletta', 'porta'):
 +        print(__doc__.strip())
 +        return 0 if not args else 2
 +    opz = {}
 +    i = 1
 +    while i < len(args):
-+        if args[i] in ('--da', '--a', '--registro', '--progetto') and i + 1 < len(args):
++        if args[i] in ('--da', '--a', '--registro', '--progetto', '--giorno', '--prima') and i + 1 < len(args):
 +            opz[args[i][2:]] = args[i + 1]
 +            i += 2
 +        elif args[i] == '--json':
@@ -857,11 +1266,39 @@ index 0000000..45e2c5d
 +        print('ora non valida: usa la forma 2026-12-14T08:00 (UTC)', file=sys.stderr)
 +        return 2
 +    reg = opz.get('registro') or registro_di_base()
++    if args[0] == 'bolletta':
++        def giorni(x):                          # AAAA-MM-GG[:AAAA-MM-GG] → [mezzanotte del primo, del giorno dopo l'ultimo)
++            g0, _, g1 = x.partition(':')
++            dopo = (datetime.date.fromisoformat(g1 or g0) + datetime.timedelta(days=1)).isoformat()
++            return inizio_giorno(datetime.date.fromisoformat(g0).isoformat()), inizio_giorno(dopo)
++        try:
++            if opz.get('giorno'):
++                da, a = giorni(opz['giorno'])
++            prima = giorni(opz['prima']) if opz.get('prima') else None
++        except ValueError:
++            print('giorno non valido: usa la forma 2026-12-12 oppure 2026-12-12:2026-12-14', file=sys.stderr)
++            return 2
++        b = bolletta(reg, da, a, prima) if reg and os.path.isfile(reg) else None
++        if not os.environ.get('CLAUDE_PROJECT_DIR'):
++            print(json.dumps(b, ensure_ascii=False, indent=1) if opz.get('json') else
++                  (tabella_bolletta(b) if b else 'registro assente'))
++        return 0
 +    if args[0] == 'blocchi':
 +        b = blocchi(reg, da, a) if reg and os.path.isfile(reg) else None
 +        if not os.environ.get('CLAUDE_PROJECT_DIR'):
 +            print(json.dumps(b, ensure_ascii=False, indent=1) if opz.get('json') else
 +                  (tabella_blocchi(b) if b else 'registro assente'))
++        return 0
++    if args[0] == 'porta':
++        if da or a:
++            print('`porta` misura tutto il registro: senza --da e --a', file=sys.stderr)
++            return 2
++        esito = misura(reg)
++        scrivi(esito)
++        fatto = porta(esito)
++        if not os.environ.get('CLAUDE_PROJECT_DIR'):
++            print(f"{fatto[0]} scritto · storia: {'riga aggiunta' if fatto[1] else 'riga di oggi già presente'}"
++                  if fatto else 'docs/misure non scritto')
 +        return 0
 +    esito = misura(reg, da, a)
 +    file = scrivi(esito)
@@ -873,17 +1310,53 @@ index 0000000..45e2c5d
 +
 +if __name__ == '__main__':
 +    sys.exit(main(sys.argv[1:]))
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 03802ae..7f18611 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -498,6 +498,30 @@ controlla(r9.returncode == 0 and 'SEI CHIUSA (E503)' in r9.stdout and 'ZZZ999YYY
+ r9b = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': ''}), capture_output=True, text=True,
+                      env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999YYY888XX'}, cwd=d)
+ controlla('SEI CHIUSA' not in r9b.stdout and 'PONTE' in r9b.stdout, 'E503: la sessione aperta della catena ha il suo ponte')
++# C10 A4: la riga del TITOLO chiede anche `registro.py porta`, solo nei progetti che hanno tools/registro.py (il ponte non lo lancia)
++(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'riassunto', 'quiz': 'mai'}), encoding='utf-8')
++
++
++def riga_titolo():
++    r = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': str(reg)}), capture_output=True, text=True,
++                       env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999YYY888XX'}, cwd=d)
++    return next((x for x in testo_di(r.stdout).split('\n') if x.startswith('TITOLO (B311')), '')
++
++
++FRASE_A4 = '(il contatore delle versioni) e, prima del commit, `python3 -I tools/registro.py porta`.'
++senza = riga_titolo()
++controlla('(il contatore delle versioni).' in senza and 'registro.py' not in senza, f'A4: progetto senza tools/registro.py → riga del TITOLO senza la frase ({senza[-70:]!r})')
++(d / 'tools' / 'registro.py').write_text('# finto: al ponte basta che il file ci sia. Se qualcuno lo lancia lascia una spia.\n'
++                                         'import os\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lanciato-a4"), "w").close()\n', encoding='utf-8')
++con = riga_titolo()
++controlla(con.endswith(FRASE_A4), f'A4: progetto con tools/registro.py → la frase nuova in fondo alla riga del TITOLO ({con[-110:]!r})')
++controlla(not (d / 'tools' / 'lanciato-a4').exists(), 'A4: il ponte non lancia tools/registro.py (nessuna spia)')
++(d / 'tools' / 'registro.py').unlink()
++(d / '.claude' / 'riassunto.json').unlink()
++for p_ in (d / '.claude' / 'riassunti').glob('*.json'):
++    p_.unlink()
++for nome_, testo_ in cont.items():
++    (d / '.claude' / 'riassunti' / nome_).write_text(testo_, encoding='utf-8')
+ # C6 15-3 (mutazioni P10 e P17 sopravvissute): righe «DA SALVARE O ALLINEARE» con un origin finto.
+ o = pathlib.Path(tempfile.mkdtemp())
+ subprocess.run(['git', 'init', '-q', '--bare', str(o)], check=True)
 diff --git a/tools/test-registro.py b/tools/test-registro.py
 new file mode 100644
-index 0000000..95e5c1f
+index 0000000..7501075
 --- /dev/null
 +++ b/tools/test-registro.py
-@@ -0,0 +1,236 @@
+@@ -0,0 +1,482 @@
 +#!/usr/bin/env python3
 +# Prova di tools/registro.py (C10 A1): misura unica, soli numeri. Registro FINTO costruito qui (mai un registro vero
 +# nel repo: dentro ci sono le parole di Mario). Uso: python3 -I tools/test-registro.py
 +import importlib.util
 +import json
++import math
 +import os
 +import shutil
 +import subprocess
@@ -1114,6 +1587,251 @@ index 0000000..95e5c1f
 +                   ass("c7", "claude-opus-5-5", V(3), T(7), testo="fatto"), stop(T(8), "b3")])
 +controlla(B3["strumenti"].get("guardia", {}).get("volte") == 1 and B3["totale"]["fine_turno_respinti"] == 0 and not B3["fine_turno"],
 +          "A2 caso 4: strumento negato dalla guardia → «guardia», a parte dai fine turno", B3)
++
++# A3 · bolletta del giorno (P2b): 4 giorni italiani (10-13/12), l'11 senza chiamate; un aiutante «analista» il 12
++D = lambda g, hh, mm: f"2026-12-{g:02d}T{hh:02d}:{mm:02d}:00.000Z"
++O = "claude-opus-5-5"
++
++
++def assf(mid, uso, t, strumenti=(), testo=None):
++    r = ass(mid, "claude-fable-5-2", uso, t, strumenti, testo)
++    r["effort"] = "max"
++    return r
++
++
++chat_b = [mario(f"fai x {SPIA}", D(10, 9, 0), "g1"), ass("g1", O, (100, 0, 1000, 50), D(10, 9, 1), [("Bash", {"command": "ls"})]),
++          esito_strumento(D(10, 9, 2), "g1"), ass("g2", O, (100, 0, 2000, 50), D(10, 9, 2), testo="ecco"),
++          stop(D(10, 9, 3), "g1", ["[command hook 1] x"]), ass("g3", O, (100, 0, 3000, 50), D(10, 9, 4), testo="ecco di nuovo"),
++          stop(D(10, 9, 5), "g2"), mario("altro", D(10, 10, 30), "g2"),
++          ass("g4", O, (100, 5000, 0, 50), D(10, 10, 31), testo="ok"), stop(D(10, 10, 32), "g3"),       # a freddo: 87 minuti
++          {"type": "system", "subtype": "compact_boundary", "timestamp": D(10, 10, 40), "uuid": "cb1",
++           "compactMetadata": {"preTokens": 300000, "postTokens": 2000, "durationMs": 40000, "trigger": "auto"}},
++          ass("g5", O, (100, 900, 1000, 50), D(10, 10, 41), testo="riparto"), stop(D(10, 10, 42), "g4"),  # base 2000
++          mario("fai y", D(12, 9, 0), "g3"), assf("g6", (100, 160000, 0, 50), D(12, 9, 1), [("Bash", {"command": "ls"})]),
++          esito_strumento(D(12, 9, 1), "g6")]
++for k in range(8):                                   # una serie meccanica da 8 sopra i 150k, su Fable a «max»
++    chat_b += [assf(f"g{7 + k}", (100, 0, 161000 + 1000 * k, 50), D(12, 9, 2 + k), [("Read", {"file_path": "x"})]),
++               esito_strumento(D(12, 9, 2 + k), f"g{7 + k}")]
++chat_b += [ass("g15", O, (100, 0, 170000, 50), D(12, 9, 20), testo="fatto"), stop(D(12, 9, 21), "g5"),
++           mario("vai", D(13, 9, 0), "g4"),
++           {"type": "attachment", "timestamp": D(13, 9, 1), "uuid": "q1",
++            "attachment": {"type": "queued_command", "prompt": "vai anche qui", "origin": {"kind": "human"}}},
++           mario("vai anche qui", D(13, 9, 2), "g5"),                        # stesso testo in coda e in riga: uno solo
++           ass("g16", O, (100, 0, 4000, 50), D(13, 9, 3), testo="ok"), stop(D(13, 9, 4), "g6")]
++BOL = os.path.join(CART, "bolletta.jsonl")
++with open(BOL, "w", encoding="utf-8") as f:
++    f.write("\n".join(json.dumps(r, ensure_ascii=False) for r in chat_b) + "\n")
++os.makedirs(os.path.join(CART, "bolletta", "subagents"), exist_ok=True)
++with open(os.path.join(CART, "bolletta", "subagents", "agent-t1.jsonl"), "w", encoding="utf-8") as f:
++    f.write("\n".join(json.dumps(ass(f"h{k}", O, (100, 0, 1000 * k, 50), D(12, 9, 10 + k), testo="rapporto")) for k in (1, 2, 3)) + "\n")
++with open(os.path.join(CART, "bolletta", "subagents", "agent-t1.meta.json"), "w", encoding="utf-8") as f:
++    json.dump({"agentType": "analista"}, f)
++
++
++def bolletta_run(*altro, hook=False):
++    amb = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
++    if hook:
++        amb["CLAUDE_PROJECT_DIR"] = PROJ
++    return subprocess.run([sys.executable, "-I", REG, "bolletta", "--registro", BOL, "--progetto", PROJ, *altro],
++                          capture_output=True, text=True, timeout=60, env=amb)
++
++
++rb = bolletta_run("--giorno", "2026-12-10:2026-12-13", "--json")
++controlla(rb.returncode == 0, "A3: bolletta, uscita 0", rb.stderr[-600:])
++B = json.loads(rb.stdout)
++GG, PG, TT = B["giorni"], B["per_giorno"], B["totale"]
++controlla(GG == ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"], "A3: 4 giorni italiani", GG)
++# 1 · somma dei giorni = totale
++voci = {"chiamate della chat": lambda v: v["totale"]["chat"]["chiamate"], "$ della chat": lambda v: v["totale"]["chat"]["usd"],
++        "chiamate degli aiutanti": lambda v: v["totale"]["aiutanti"]["chiamate"], "$ degli aiutanti": lambda v: v["totale"]["aiutanti"]["usd"],
++        "serie": lambda v: v["serie"]["serie"], "chiamate in serie": lambda v: v["serie"]["chiamate"], "$ in serie": lambda v: v["serie"]["usd"],
++        "Fable a «max»": lambda v: v["fable"].get("max", {}).get("chiamate", 0), "blocchi": lambda v: v["blocchi"]["blocchi"],
++        "ripartenze a freddo": lambda v: v["freddo"]["ripartenze"], "token riscritti": lambda v: v["freddo"]["token_riscritti"],
++        "turni": lambda v: v["blocchi"]["turni"]}
++for nome, f in voci.items():
++    s = sum(f(PG[g]) for g in GG)
++    controlla(math.isclose(s, f(TT), rel_tol=1e-9, abs_tol=1e-12), f"A3 caso 1: somma dei giorni = totale ({nome})", (s, f(TT)))
++controlla((TT["serie"]["serie"], TT["serie"]["chiamate"], TT["fable"]["max"]["chiamate"], TT["freddo"]["ripartenze"],
++           TT["freddo"]["token_riscritti"], TT["blocchi"]["blocchi"], TT["base"]["mediana"]) == (1, 8, 9, 3, 165000, 1, 2000),
++          "A3: serie 1 da 8, Fable a «max» 9, a freddo 3 e 165.000 token, 1 blocco, base 2.000", TT)
++controlla(TT["aiutanti"]["analista"]["aiutanti"] == 1 and TT["aiutanti"]["analista"]["passi_mediana"] == 3, "A3: 1 analista da 3 passi", TT["aiutanti"])
++# 2 · chat + aiutanti = gemello entro lo 0,1 % (e gli aiutanti pesano: senza di loro sarebbe rosso)
++GT = modulo(os.path.join(QUI, "gemello-token.py"), "gemello_a3")
++gem = sum(e["costo"] for e in GT.carica(BOL)["chiamate"])
++tot = TT["totale"]["chat"]["usd"] + TT["totale"]["aiutanti"]["usd"]
++controlla(abs(tot - gem) <= 0.001 * gem and TT["totale"]["aiutanti"]["usd"] > 0.001 * gem,
++          "A3 caso 2: chat + aiutanti = gemello entro lo 0,1 %", (tot, gem, TT["totale"]["aiutanti"]["usd"]))
++# 3 · giorno senza chiamate → riga vuota, uscita 0
++piene = [r["leva"] for r in B["righe"] if r["giorni"]["2026-12-11"] != "—"]
++controlla(not piene and PG["2026-12-11"]["totale"]["chat"]["chiamate"] == 0, "A3 caso 3: l'11/12 senza chiamate → riga vuota", piene)
++r3 = bolletta_run("--giorno", "2026-12-20")
++controlla(r3.returncode == 0 and "nessuna chiamata nella finestra" in r3.stdout, "A3 caso 3: finestra senza chiamate → uscita 0", r3.stdout[-400:] + r3.stderr[-400:])
++# 4 · leva con meno di 3 giorni di dati (o 3 casi) → «troppo presto»; con 3 giorni no
++ver = {r["leva"]: r["verdetto"] for r in B["righe"]}
++chiave = lambda pezzo: next(k for k in ver if pezzo in k)
++controlla(ver[chiave("«max»")] == ver[chiave("«analista»")] == ver[chiave("base")] == "troppo presto",
++          "A3 caso 4: Fable e analista in 1 giorno, base con 1 riassunto → «troppo presto»", ver)
++controlla(ver[chiave("ripartenze")] == ver[chiave("blocchi di fine turno")] == "senza «prima»", "A3 caso 4, controprova: 3 giorni con dati → un verdetto", ver)
++# «riuscita» solo se il numero scende: lo stesso periodo come «prima» non lo è mai
++r5 = json.loads(bolletta_run("--giorno", "2026-12-10:2026-12-13", "--prima", "2026-12-10:2026-12-13", "--json").stdout)
++controlla({r["leva"]: r["verdetto"] for r in r5["righe"]}[chiave("ripartenze")] == "non riuscita", "A3: stesso periodo come «prima» → «non riuscita»", r5["righe"])
++# turni = messaggi di Mario della misura (stesse regole di cerca-chat, coda compresa)
++rm = json.loads(misura(PROJ, BOL, "--json").stdout)
++controlla(rm["voci"]["messaggi_di_mario"] == TT["blocchi"]["turni"] == 5, "A3: turni = messaggi di Mario della misura", (rm["voci"]["messaggi_di_mario"], TT["blocchi"]["turni"]))
++# soli numeri: la frase-spia non esce; da un hook è muta; giorno italiano con l'ora legale
++rt = bolletta_run("--giorno", "2026-12-10:2026-12-13")
++controlla(rt.returncode == 0 and "Bolletta" in rt.stdout and SPIA not in rt.stdout and SPIA not in rb.stdout, "A3: frase-spia assente dalla bolletta", rt.stdout[:300])
++rk = bolletta_run("--giorno", "2026-12-10:2026-12-13", hook=True)
++controlla(rk.returncode == 0 and rk.stdout == "", "A3: lanciata da un hook, muta", rk.stdout[:200])
++RG = modulo(REG, "registro_a3")
++controlla((RG.giorno_it("2026-12-14T23:30:00.000Z"), RG.giorno_it("2026-07-01T22:30:00Z"), RG.giorno_it("2026-07-01T21:30:00Z"),
++           RG.inizio_giorno("2026-12-12"), RG.inizio_giorno("2026-07-02")) ==
++          ("2026-12-15", "2026-07-02", "2026-07-01", "2026-12-11T23:00:00.000Z", "2026-07-01T22:00:00.000Z"), "A3: giorno italiano e ora legale")
++
++# A3b · verdetto onesto: per caso (non per giorno di calendario) e diviso per motore
++# 1 · il «dopo» è lo stesso periodo del «prima» più un giorno vuoto (il 14/12): nessuna leva è scesa davvero
++r6 = json.loads(bolletta_run("--giorno", "2026-12-10:2026-12-14", "--prima", "2026-12-10:2026-12-13", "--json").stdout)
++v6 = {r["leva"]: r["verdetto"] for r in r6["righe"]}
++controlla(len(r6["giorni"]) == 5 and v6[chiave("ripartenze")] == "non riuscita",
++          "A3b caso 1: un giorno vuoto in più non fa una «riuscita»", (r6["giorni"], v6[chiave("ripartenze")]))
++controlla(all("per_caso" in r and "per_giorno" not in r for r in r6["righe"]), "A3b: il segno della riga si chiama `per_caso`", r6["righe"][:1])
++# Finto con tre periodi di 3 giorni, un turno al giorno: 1-3/12 Opus con 2 chiamate a turno · 5-7/12 Fable con 2 ·
++# 9-11/12 Opus con 3. La prima chiamata di ogni giorno riparte a freddo e riscrive `riscritti` token.
++opus = lambda mid, uso, t, strumenti=(), testo=None: ass(mid, O, uso, t, strumenti, testo)
++
++
++def periodo(giorni, fa, per_turno, riscritti, pref):
++    righe = []
++    for g in giorni:
++        righe.append(mario(f"turno del {g}", D(g, 9, 0), f"{pref}{g}"))
++        for k in range(per_turno):
++            ultimo = k == per_turno - 1
++            righe.append(fa(f"{pref}{g}-{k}", (100, riscritti if k == 0 else 0, 0, 5000), D(g, 9, 1 + k),
++                            () if ultimo else [("Bash", {"command": "ls"})], "fatto" if ultimo else None))
++            if not ultimo:
++                righe.append(esito_strumento(D(g, 9, 1 + k), f"{pref}{g}-{k}"))
++        righe.append(stop(D(g, 9, 30), f"{pref}{g}"))
++    return righe
++
++
++DUE = os.path.join(CART, "periodi.jsonl")
++with open(DUE, "w", encoding="utf-8") as f:
++    f.write("\n".join(json.dumps(r, ensure_ascii=False) for r in periodo((1, 2, 3), opus, 2, 10000, "p") +
++                      periodo((5, 6, 7), assf, 2, 1000, "q") + periodo((9, 10, 11), opus, 3, 1000, "s")) + "\n")
++
++
++def periodi_run(giorno, prima=None):
++    r = subprocess.run([sys.executable, "-I", REG, "bolletta", "--registro", DUE, "--progetto", PROJ, "--giorno", giorno,
++                        *(["--prima", prima] if prima else []), "--json"], capture_output=True, text=True, timeout=60,
++                       env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
++    controlla(r.returncode == 0, f"A3b: bolletta {giorno}, uscita 0", r.stderr[-600:])
++    b = json.loads(r.stdout)
++    return b, next(x["verdetto"] for x in b["righe"] if "ripartenze" in x["leva"])
++
++
++PRIMA, FAB, TRE = "2026-12-01:2026-12-03", "2026-12-05:2026-12-07", "2026-12-09:2026-12-11"
++bp, _ = periodi_run(PRIMA)
++# 2 · stesse chiamate per turno, Fable al posto di Opus, la leva scende → «riuscita» (i $ per turno salgono solo per il motore)
++b2, v2 = periodi_run(FAB, PRIMA)
++controlla(v2 == "riuscita", "A3b caso 2: Fable al posto di Opus, stesse chiamate per turno, leva scesa → «riuscita»", v2)
++tp, t2 = bp["totale"]["totale"], b2["totale"]["totale"]
++controlla(tp["chiamate_per_turno_chat"] == t2["chiamate_per_turno_chat"] == 2.0 and t2["usd_per_turno_chat"] > tp["usd_per_turno_chat"]
++          and b2["prima"]["costo_non_sale"] is True and not set(tp["per_motore"]) & set(t2["per_motore"]),
++          "A3b caso 2: 2 chiamate per turno prima e dopo, $ per turno più alti, nessun motore in comune", (tp, t2))
++# 3 · più chiamate per turno → «non riuscita», anche con la leva scesa e il costo a chiamata sceso
++b3, v3 = periodi_run(TRE, PRIMA)
++t3 = b3["totale"]["totale"]
++controlla(v3 == "non riuscita" and b3["prima"]["costo_non_sale"] is False, "A3b caso 3: più chiamate per turno → «non riuscita»", v3)
++controlla(t3["chiamate_per_turno_chat"] == 3.0 and t3["per_motore"]["opus"]["usd_a_chiamata"] < tp["per_motore"]["opus"]["usd_a_chiamata"],
++          "A3b caso 3: 3 chiamate per turno, costo a chiamata di Opus sceso (la causa sono le chiamate)", (tp, t3))
++# all'inverso: una leva che sale non è mai «riuscita»
++controlla(periodi_run(PRIMA, FAB)[1] == "non riuscita", "A3b: la leva che sale → «non riuscita»")
++
++# A4 · la misura viaggia senza sporcare il repo: `porta` (progetto finto con 2 righe in «Aspetta Mario» e 1 promessa;
++# registro = il finto della bolletta, da solo nella sua cartella: la parte `registro` legge tutta la cartella)
++PA4 = progetto_finto()
++os.makedirs(os.path.join(PA4, "docs"))
++with open(os.path.join(PA4, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++    f.write("# Da fare\n\n## 0. Aspetta Mario\n- 14/12 · 🟡 Prova 1 · 📮 B1 · una cosa\n- 15/12 · 🛑 · 🟡 Prova 1 · 📮 B2 · un'altra\n\n"
++            "## Lavori\n| C1 | lavoro · 👁 Lo vedi: apri → guarda |\n")
++GA4 = ["git", "-C", PA4, "-c", "user.name=prova", "-c", "user.email=prova@example.invalid"]
++subprocess.run(GA4 + ["add", "-A"], check=True)
++subprocess.run(GA4 + ["commit", "-q", "-m", "da fare"], check=True)
++RA4 = os.path.join(CART, "a4", "chat.jsonl")
++os.makedirs(os.path.dirname(RA4))
++shutil.copy(BOL, RA4)
++
++
++def porta_run(*altro, proj=PA4, reg=RA4, hook=False):
++    amb = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
++    if hook:
++        amb["CLAUDE_PROJECT_DIR"] = proj
++    return subprocess.run([sys.executable, "-I", REG, "porta", "--registro", reg, "--progetto", proj, *altro],
++                          capture_output=True, text=True, timeout=120, env=amb)
++
++
++stato_misure = lambda: subprocess.run(["git", "-C", PA4, "status", "--short", "docs/misure"], capture_output=True, text=True).stdout.strip()
++oggi_it = lambda: RG.giorno_it(RG.iso_ms(RG.datetime.datetime.now(RG.datetime.timezone.utc)))
++# 5 · `misura` da sola non tocca docs/ (controprova: dopo `porta` git lo vede)
++rm4 = misura(PA4, RA4, "--json")
++m4 = json.loads(rm4.stdout)
++controlla(rm4.returncode == 0 and stato_misure() == "" and not os.path.exists(os.path.join(PA4, "docs", "misure")),
++          "A4 caso 5: `misura` da sola non tocca docs/misure", stato_misure())
++g_prima = oggi_it()
++p1 = porta_run()
++controlla(p1.returncode == 0 and p1.stdout.strip() == "docs/misure/riti.json scritto · storia: riga aggiunta",
++          "A4: `porta` stampa una riga sola (file scritto, riga aggiunta)", p1.stdout + p1.stderr[-400:])
++controlla(stato_misure() != "", "A4 caso 5, controprova: dopo `porta` git vede docs/misure")
++# 1 · due `porta` nello stesso giorno → una riga di storia
++p2 = porta_run()
++F_RITI, F_STORIA = (os.path.join(PA4, "docs", "misure", n) for n in ("riti.json", "riti-storia.jsonl"))
++with open(F_STORIA, encoding="utf-8") as f:
++    storia = [json.loads(x) for x in f]
++controlla(p2.returncode == 0 and "riga di oggi già presente" in p2.stdout and len(storia) == 1,
++          "A4 caso 1: due `porta` nello stesso giorno → una riga di storia", (p2.stdout, len(storia)))
++# la riga: 14 chiavi nell'ordine, i tre null fissi, i numeri della misura
++s, v4 = storia[0], m4["voci"]
++controlla(list(s) == ["giorno", "quando", "misura", "fine_turno_fermati_su_totali", "avvisi_del_primo_hook", "spinte_su_messaggi",
++                      "righe_aspetta_mario", "promesse_aperte", "chiamate_per_turno_mediana", "turni_oltre_10_minuti", "riassunti",
++                      "schede_nate", "schede_decise_da_me", "sessioni_in_7_giorni"]
++          and s["chiamate_per_turno_mediana"] is None and s["schede_nate"] is None and s["schede_decise_da_me"] is None
++          and s["misura"] == 3 and s["giorno"] in (g_prima, oggi_it()), "A4: riga di storia, 14 chiavi nell'ordine e i tre null fissi", s)
++ft4 = v4["fine_turno"]
++controlla(s["fine_turno_fermati_su_totali"] == [ft4["respinti"], ft4["respinti"] + ft4["accettati"]] and ft4["respinti"] == 1
++          and s["spinte_su_messaggi"] == [v4["vai_avanti"], 5] and s["turni_oltre_10_minuti"] == [v4["turni_oltre_10_minuti"], v4["turni"]]
++          and s["riassunti"] == v4["riassunti"] == 1 and s["sessioni_in_7_giorni"] == m4["chat_diverse_che_hanno_salvato_in_7_giorni"],
++          "A4: fine turno, spinte, turni lunghi, riassunti e sessioni = quelli della misura", (s, ft4))
++controlla((s["righe_aspetta_mario"], s["promesse_aperte"], s["avvisi_del_primo_hook"]) == (2, 1, 1)
++          and list(m4["registro"]["fine_turno"]["avvisi_per_numero_di_hook"].values())[0] == 1,
++          "A4: 2 righe in «Aspetta Mario», 1 promessa, 1 avviso del primo hook", (s, m4["registro"]["fine_turno"]))
++with open(F_RITI, encoding="utf-8") as f:
++    testo_riti = f.read()
++with open(F_STORIA, encoding="utf-8") as f:
++    testo_storia = f.read()
++riti4 = json.loads(testo_riti)
++controlla(riti4["misura"] == 3 and riti4["voci"] == json.loads(file_misura(PA4))["voci"] and riti4["registro"] is not None,
++          "A4: docs/misure/riti.json = la misura intera (la stessa di .git/misure)")
++# 6 · frase-spia assente dai due file
++controlla(SPIA in open(RA4, encoding="utf-8").read() and SPIA not in testo_riti and SPIA not in testo_storia, "A4 caso 6: frase-spia assente dai due file")
++# 2 · senza registro → file con "registro": null, uscita 0; in un progetto nuovo la riga ha `null` dove la parte manca
++p3 = porta_run(reg=os.path.join(CART, "non-c-e.jsonl"))
++with open(F_RITI, encoding="utf-8") as f:
++    riti5 = json.load(f)
++controlla(p3.returncode == 0 and riti5["registro"] is None and riti5["voci"] is None, "A4 caso 2: `porta` senza registro → \"registro\": null, uscita 0", p3.stderr[-400:])
++PB4 = progetto_finto(("CCC",))
++p4 = porta_run(proj=PB4, reg=os.path.join(CART, "non-c-e.jsonl"))
++with open(os.path.join(PB4, "docs", "misure", "riti-storia.jsonl"), encoding="utf-8") as f:
++    s2 = json.loads(f.read())
++controlla(p4.returncode == 0 and s2["fine_turno_fermati_su_totali"] is None and s2["avvisi_del_primo_hook"] is None
++          and s2["spinte_su_messaggi"] is None and s2["turni_oltre_10_minuti"] is None and s2["riassunti"] is None
++          and (s2["righe_aspetta_mario"], s2["promesse_aperte"]) == (0, 0), "A4 caso 2: senza registro la riga ha `null` dove la parte manca", s2)
++# muto da un hook; niente finestra
++p5 = porta_run(hook=True)
++controlla(p5.returncode == 0 and p5.stdout == "", "A4: `porta` lanciato da un hook, muto", p5.stdout[:200])
++p6 = porta_run("--da", "2026-12-10T00:00")
++controlla(p6.returncode == 2 and "senza --da" in p6.stderr, "A4: `porta` con una finestra → uscita 2", p6.stderr[-200:])
++shutil.rmtree(PA4, ignore_errors=True)
++shutil.rmtree(PB4, ignore_errors=True)
 +print(f"ok {ok_n} controlli · ERRORI: 0")
 diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
 index ec897c0..2aa3188 100644
