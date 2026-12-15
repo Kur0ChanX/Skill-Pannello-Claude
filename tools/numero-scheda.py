@@ -14,6 +14,8 @@ import sys
 NUMERO = re.compile(r"(?<![A-Za-z0-9])B(\d{1,4})(?![A-Za-z0-9])")
 DOCUMENTI = ("docs/DA-FARE.md", "docs/DA-FARE-FATTE.md")
 SCHEDE_VECCHIE = ("atlante/bacheca.json", "archivio/C572/bacheca.json")
+LAVORI = "docs/lavori-in-corso"
+NEI_LAVORI = re.compile(r"(?:📮 |[a-z0-9]--)B(\d{1,4})(?![A-Za-z0-9])")
 
 
 def piu_alto(radice):
@@ -22,6 +24,21 @@ def piu_alto(radice):
         try:
             with open(os.path.join(radice, nome), encoding="utf-8") as f:
                 alto = max([alto] + [int(n) for n in NUMERO.findall(f.read())])
+        except OSError:
+            pass
+    # 15/12 (Mod Claude, B14 data due volte): una scheda chiusa esce da DA-FARE.md e il suo numero resta solo nei file
+    # del lavoro. Lì si contano solo i segni sicuri («📮 B18», «mod-claude--B18»): un «B333 di un altro progetto» no.
+    cartella = os.path.join(radice, LAVORI)
+    try:
+        nomi = sorted(os.listdir(cartella))
+    except OSError:
+        nomi = []
+    for nome in nomi:
+        if not nome.endswith(".md"):
+            continue
+        try:
+            with open(os.path.join(cartella, nome), encoding="utf-8") as f:
+                alto = max([alto] + [int(n) for n in NEI_LAVORI.findall(f.read())])
         except OSError:
             pass
     for nome in SCHEDE_VECCHIE:

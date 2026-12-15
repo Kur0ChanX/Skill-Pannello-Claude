@@ -185,3 +185,12 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 ## 40. «Da solo» legge meglio Mario (14/12, C9 piano «I riti li fa il codice», passo P0)
 - `.claude/hooks/da-solo.py`: (a) senza «?» è una domanda solo una frase corta, fino a 7 parole (`CORTA`): l'ordine vero di Mario delle 18:35, 26 parole che iniziano con «si può», era letto come domanda e spegneva il modo; (b) in una frase col «?» gli ordini si cercano nei pezzi prima della virgola («continua da solo, riesci a finire entro le 14?» = acceso); (c) `ORA_ENTRO`: «entro le HH» dà l'ora di fine solo se c'è già un ordine; (d) `NON_ORDINE` anche per le parole riportate («dirti», «dire», «scrivo»); (e) «LAVORO FINITO» si cerca sull'ultima riga dopo aver tolto il blocco «⚠️ Aspettano te» e le righe «───».
 - Prova: `python3 -I tools/test-da-solo.py`, 131 casi (13 nuovi, rossi 5 col codice di prima). Sui 128 messaggi veri del registro cambia classe solo quello delle 18:35.
+
+## 41. `numero-scheda.py`: il numero di una scheda chiusa non torna (15/12, C1, difetto trovato)
+- `tools/numero-scheda.py`: legge anche `docs/lavori-in-corso/*.md`, ma solo i segni sicuri («📮 B<n>» e «<progetto>--B<n>»). Guasto provato: chiuse le schede B14-B19 (righe tolte da «Aspetta Mario», numeri rimasti solo nel file del lavoro) dava di nuovo «B14».
+- Difesa vera, nel piano (passo P18): la riga chiusa va in `docs/DA-FARE-FATTE.md` col suo numero.
+- Prova: `python3 -I tools/test-numero-scheda.py`, 9 controlli (2 nuovi).
+
+## 42. Prova dal vivo, temporanea: una riga scritta dal codice a fine turno (15/12, C9, per il passo P7)
+- `.claude/hooks/turno-breve.py`, modo `stop`: con `"prova_riga": true` in `.claude/progetto.json` scrive UNA volta `{"systemMessage": …}` (segno `.git/prova-riga-fatta`). Nel registro arriva come `hook_system_message` (provato 15/12 09:01). Se Mario la vede (controllo B21) diventa la base di P7; sennò si toglie. Non va nel kit prima dell'esito.
+- Prova: `python3 -I tools/test-turno-breve.py`, 65 controlli (5 nuovi).
