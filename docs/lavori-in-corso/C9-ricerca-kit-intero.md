@@ -298,7 +298,7 @@ Lettura a freddo: —
   - Scartata in più: una chat-sonda per provare la causa di E25 (costa e non cambia niente: la difesa è P23). Riquadro di fine turno dell'app: l'etichetta «Continua da solo» è un ORDINE per `da-solo.py`; senza richieste per Mario si manda solo il riepilogo.
   - Nessun aiutante né comando in sottofondo aperto. Sveglie mie: «da solo» a fine fetta; C1 programmata alle 08:40 del 15/12; C8 il 16/12.
 
-## Piano «I riti li fa il codice» (Fable, Principale r19, 14/12 20:11; testo di P6: r20, 20:35; giro 4 «vale ovunque»: r23, 15/12) · Stato: §1 ✅ §2 in corso (passi del giro 4) §3 in corso · Primo passo aperto: P1
+## Piano «I riti li fa il codice» (Fable, Principale r19, 14/12 20:11; testo di P6: r20, 20:35; giro 4 «vale ovunque»: r23, 15/12) · Stato: §1 ✅ §2 ✅ §3 in corso · Primo passo aperto: P1
 Sigillo: (lo scrive `piano.py pronto`)
 Lettura a freddo: —
 Sezioni dello Stato: §1 = «Già deciso» e pensieri · §2 = tutti i passi coi casi (completi: il testo della skill di P6 è in `archivio/C9/prototipi/skill-domande/`) · §3 = schede delle domande, prova dal vivo della riga scritta dal codice, lettura a freddo. I numeri P0-P13 della bozza qui sopra NON valgono più: valgono questi.
