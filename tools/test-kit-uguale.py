@@ -87,7 +87,7 @@ def forma(elenco):
     return sorted((e, m or "", t or 0, "|| true" in c) for e, m, t, c in elenco)
 
 
-nel_kit = voci(del_kit, lambda c: (re.search(r'lancia\.py" (\S+)', c) or [None, None])[1])
+nel_kit = voci(del_kit, lambda c: (re.search(r'python3 -I "(?:\$f|\$\{CLAUDE_PLUGIN_ROOT\}/hooks/lancia\.py)" (\S+)', c) or [None, None])[1])
 nel_progetto = voci(del_progetto, lambda c: next((n for n in nel_kit if f"/{n}.py" in c), None))
 controlla("segno" in nel_kit, "hooks.json: c'è la voce del segno", sorted(nel_kit))
 for n in sorted(nel_kit):
