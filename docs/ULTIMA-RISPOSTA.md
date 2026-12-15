@@ -1,12 +1,6 @@
-# Ultima risposta di Claude (15/12/2026 19:37 ora italiana)
+# Ultima risposta di Claude (15/12/2026 20:34 ora italiana)
 
 ✅ FATTO
-- Passo B5b chiuso: lo strumento che conta i blocchi ora misura giusto anche gli strumenti negati (quanto costa rifare una cosa dopo un «no»).
-- Guardando i numeri ho trovato un difetto in più e l'ho corretto. In 5 casi su 23 contava come «rifatto» il messaggio stesso che era stato bloccato.
-- Il costo vero dei «no» agli strumenti è molto più basso: circa 2,4 $ in 4 giorni, non 6,3 $.
-- Prove: 62 su 62 verdi. La prova nuova era rossa prima della correzione, come deve essere.
-- Salvato su GitHub (commit `0200169`, uguale in locale e su GitHub).
-
-───
-💡 PARERE
-- I «no» agli strumenti …
+- Passo C5 chiuso: la «sentinella». È una regola automatica che, al primo messaggio di una chat, guarda se il **plugin** del kit è partito (plugin = pacchetto di regole che Claude Code carica da solo, come un'app che si installa una volta). Se non è partito, la chat riceve un avviso e te lo dice nella prima riga.
+- Oggi è spenta: nessuna regola è ancora passata al plugin, quindi non c'è niente da sorvegliare. Si accende da sola quando le prime regole lasciano il progetto (passo C7).
+- Prove: 21 controlli sulla sentinella, 4 guasti finti tutti presi; giro completo 65 prove verdi su …
