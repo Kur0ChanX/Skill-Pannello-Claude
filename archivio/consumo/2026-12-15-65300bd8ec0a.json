@@ -2,12 +2,11 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-15",
-"turni": 44,
-"peso": 25432191,
-"uscita": 1582699,
+"turni": 45,
+"peso": 26077962,
+"uscita": 1631212,
 "contesto_max": 299806,
 "anomalie": [
-"28k token scritti in un turno",
 "25k token scritti in un turno",
 "78k token scritti in un turno",
 "55k token scritti in un turno",
@@ -16,23 +15,24 @@
 "33k token scritti in un turno",
 "3 uscite di strumento enormi (186 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "un turno ha aggiunto 162k token al contesto",
-"97k token scritti in un turno"
+"97k token scritti in un turno",
+"48k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 25,
-"strumenti": 1123,
+"strumenti": 1153,
 "motori": {
-"fable": 22969134,
+"fable": 23614905,
 "opus": 2463057
 },
 "bilancia": 2,
 "grezzi": {
 "fable": [
-1258,
-120662197,
-2849691,
+1298,
+123247668,
+2965386,
 0,
-1467908
+1516421
 ],
 "opus": [
 152,
@@ -42,11 +42,11 @@
 114791
 ]
 },
-"costo": 136.1303,
+"costo": 140.4394,
 "blocchi": {
 "Stop 11 · 📮 1 righe di oggi": 1,
 "Stop 8 · Il turno finisce con una": 1,
-"Stop 10 · Promessa a Mario senza voce": 2,
+"Stop 10 · Promessa a Mario senza voce": 3,
 "Stop 8 · Segno delle domande nel titolo": 2
 },
 "esempi_blocchi": {
@@ -58,7 +58,8 @@
 ],
 "Stop 10 · Promessa a Mario senza voce": [
 "09:06 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Lo verifico, e da ora le foto le carico in un colpo solo.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <",
-"12:12 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Le sto scrivendo, poi rimetto il sigillo.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura d"
+"12:12 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Le sto scrivendo, poi rimetto il sigillo.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura d",
+"21:06 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Quando il kit si aggiorna, le chat già aperte prendono subito i programmi nuovi, ma non le regole nuove: quelle arrivano solo alle chat nate»."
 ],
 "Stop 8 · Segno delle domande nel titolo": [
 "11:39 · Segno delle domande nel titolo «🟢 🧩 Principale r28 · piano con Fable» (era «🟢 🧩 Principale r28 ❓2 · piano con Fable»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in",
