@@ -1,7 +1,7 @@
-# Ultima risposta di Claude (15/12/2026 11:25 ora italiana)
+# Ultima risposta di Claude (15/12/2026 11:39 ora italiana)
 
 ✅ FATTO
-- Trovate le due chat della Guida Disneyland: sono in questo account. La «Code 1» è nata alle 10:41 e ha passato tutto alla «Code 2» dopo 23 minuti.
-- Ventitré minuti sono troppo pochi per aver riempito la memoria della chat. Quindi il passaggio è stato chiesto da una regola o da un controllo, non dalla memoria piena. Quale, è ancora un'**ipotesi**.
-- Ho mandato alla «Code 2» 4 domande di sola lettura: versione del kit, come sceglie fra riassunto e consegne, chi ha chiesto il passaggio, quante chat ha aperto in 7 giorni. Risponde a fine turno, senza fermare il suo lavoro.
-- Tutto è …
+- Piano «La fusione, a tappe»: i 13 pensieri difficili sono tutti chiusi. Scritti i passi delle tappe 0 e 1 e i primi tre della tappa 2 (15 passi). Salvato su GitHub.
+- Il tuo avviso sulla Guida Disneyland ora ha il suo passo: ogni progetto conterà da solo quante chat diverse ha usato in 7 giorni. Solo numeri, presi da GitHub.
+- Scoperta utile: la mod Sessioni arriva già in ogni chat tramite lo **script d'avvio** (le righe che l'ambiente esegue prima della chat, a costo zero). Il kit può fare la stessa strada.
+- Mancano: gli ultimi passi della tappa 2, la lettura a freddo di un …
