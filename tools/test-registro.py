@@ -3,6 +3,7 @@
 # nel repo: dentro ci sono le parole di Mario). Uso: python3 -I tools/test-registro.py
 import importlib.util
 import json
+import math
 import os
 import shutil
 import subprocess
