@@ -10,7 +10,7 @@ def decide(nome, ingresso, corpo="", uso="", **finti):
     # CORPO_PR_PROVA: corpo finto della PR, così le prove dell'unione non chiedono niente a GitHub.
     # uso: tool_use_id della chiamata («toolu_plugin_…» = un mod, C560).
     dati = {"tool_name": nome, "tool_input": ingresso, **({"tool_use_id": uso} if uso else {})}
-    r = subprocess.run([sys.executable, "-I", GUARDIA], input=json.dumps(dati),
+    r = subprocess.run(COMANDO, input=json.dumps(dati),
                        capture_output=True, text=True, timeout=10, cwd=QUI,
                        env={**os.environ, "CLAUDE_PROJECT_DIR": QUI, "CORPO_PR_PROVA": corpo, **finti})
     if r.returncode != 0:
@@ -284,7 +284,7 @@ with tempfile.TemporaryDirectory() as finto:
     caso({"giro": "locale"}, "Bash", DROP, "passa", 0, "2 senza «difese»")
     caso({"difese": [voce()]}, "Bash", DROP, "deny", 0, "3 difesa DROP TABLE")
     con_progetto(finto, {"difese": [voce()]})
-    r = subprocess.run([sys.executable, "-I", GUARDIA], input=json.dumps({"tool_name": "Bash", "tool_input": DROP}),
+    r = subprocess.run(COMANDO, input=json.dumps({"tool_name": "Bash", "tool_input": DROP}),
                        capture_output=True, text=True, timeout=10, env={**os.environ, "CLAUDE_PROJECT_DIR": finto})
     DIFESE.append(("3 il motivo dice l'id e il messaggio", "difesa del progetto PT E203: usa la migrazione" in r.stdout))
     caso({"difese": []}, "Bash", DROP, "passa", 0, "4 stesso comando senza difese")
@@ -295,7 +295,7 @@ with tempfile.TemporaryDirectory() as finto:
     caso({"difese": [voce(id="PT E2", strumento=["Bash", "WebFetch"]), voce()]}, "Bash", DROP, "deny", 1,
          "8 bis «strumento» lista (collaudo E2): saltata, la buona blocca ancora")
     con_progetto(finto, {"difese": [voce(schema=r"rm\s+-rf")]})
-    r = subprocess.run([sys.executable, "-I", GUARDIA], input=json.dumps({"tool_name": "Bash", "tool_input": {"command": "rm -rf x"}}),
+    r = subprocess.run(COMANDO, input=json.dumps({"tool_name": "Bash", "tool_input": {"command": "rm -rf x"}}),
                        capture_output=True, text=True, timeout=10, env={**os.environ, "CLAUDE_PROJECT_DIR": finto})
     DIFESE.append(("9 rm -rf: vince il motivo del kit", "rm ricorsivo forzato" in r.stdout and "PT E203" not in r.stdout))
     caso({"difese": [voce(strumento="WebFetch", schema=r"esempio\.com/segreto")]}, "WebFetch",
