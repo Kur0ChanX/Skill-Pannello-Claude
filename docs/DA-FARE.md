@@ -13,6 +13,8 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 15/12 · 🛑 · 🟡 Principale r28 · 📮 B26 · C10: dove vive il kit unico per tutti i progetti: qui in pubblico (come Sessioni), in un progetto privato, o in un progetto nuovo solo per il kit. Ferma solo il passo che pubblica il kit.
+- 15/12 · 🟡 Principale r28 · 📮 B27 · C10: modo «da solo»: sempre acceso, acceso col tuo ordine ma senza spegnersi alle domande, o come oggi.
 - 15/12 · 🟡 Principale r27 · 📮 B24 · C9: due account o un Ultra solo (soldi; prezzi letti il 15/12).
 - 15/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects».
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%».

@@ -167,9 +167,9 @@ TRACCE (non sono passi: li scrive Fable in C9, coi numeri delle misure)
 - Una alla volta, ognuna con la sua scheda nella pagina «Da fare».
 - B24 · due account o un Ultra solo (soldi) · ferma: solo «due account» della tappa 5.
 - B25 👉 · caricare il plugin di prova nell'account e guardare se c'è «Projects» · ferma: la chat di prova della tappa 0 e la scelta di come il kit arriva (tappa 2). Il resto va avanti.
-- NUOVA 🛑 (da fare prima del passo che pubblica il plugin): il negozio del kit è pubblico o privato? Fatti: questo repo è pubblico e i file del kit ci sono già; da un repo pubblico funzionano tutte e tre le vie senza accessi; da uno privato serve l'accesso di GitHub nei due account e lo scarico dentro la sessione cloud non è confermato dalla guida. Prende il posto di D7.
+- B26 🛑 (scheda nella pagina dal 15/12 11:50; ferma: C6): il negozio del kit è pubblico o privato? Fatti: questo repo è pubblico e i file del kit ci sono già; da un repo pubblico funzionano tutte e tre le vie senza accessi; da uno privato serve l'accesso di GitHub nei due account e lo scarico dentro la sessione cloud non è confermato dalla guida. Prende il posto di D7.
 - D7 e D2 cadono: D7 col plugin (sopra); D2 perché il salvataggio non sta più in un hook («Strade scartate»).
-- D4 · col «da solo» acceso, una mia domanda che non ferma il lavoro mette in pausa tutto? (il 15/12 alle 10:47 la DOMANDA B24 ha messo in attesa il modo) · non ferma nessun passo di questo piano: cambia come lavoro da subito, il codice è nel passo P8 della tappa 3.
+- B27 (era D4; scheda nella pagina dal 15/12 11:50) · modo «da solo»: 1 sempre acceso · 2 parte col suo ordine ma domande e passi a mano non lo spengono (consiglio di oggi: il tetto sul limite delle 5 ore non è ancora leggibile dal codice) · 3 come oggi. Fatto nuovo: il 15/12 alle 10:47 la DOMANDA B24, che non fermava il lavoro, ha messo in attesa il modo per circa mezz'ora · non ferma nessun passo di questo piano: il codice è nel passo P8 della tappa 3.
 - Nel tempo 1 della tappa 3 (C9): D3, D5, D6, D8, «riassunto a fine turno».
 - Passo a mano possibile in C6: mostrarmi lo script d'avvio dell'ambiente (solo se da qui non si vede da quale repo scarica le righe d'avvio).
 
