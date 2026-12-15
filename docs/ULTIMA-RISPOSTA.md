@@ -1,11 +1,19 @@
-# Ultima risposta di Claude (15/12/2026 15:53 ora italiana)
+# Ultima risposta di Claude (15/12/2026 19:13 ora italiana)
 
-✅ FATTO
-- Passo A5: presa la misura di partenza di questo progetto e salvata nel repo. Prima ho controllato cosa c'era dentro: solo numeri e nomi tecnici, niente di privato (il repo è pubblico).
-- La tappa 0 è finita, salvo un passo che aspetta te (B25).
-- Corretto un difetto: il tuo «Fable vai e quanto manca…?» non veniva letto come ordine, perché aveva una domanda accanto. Ora una frase così viene capita. 6 prove nuove, tutte verdi.
-- Tutto salvato su GitHub.
+💡 PARERE
+- Mi sono fermato, e l'errore è mio. Per aggiungere il passo nuovo ho rifatto il **sigillo** del piano (l'impronta che dice se il piano è stato toccato). Rifarlo cancella la scelta del motore che avevi fatto alle 15:35: non l'avevo controllato prima.
+- Il controllo del piano ora vieta i passi finché scegli di nuovo. Non l'ho aggirato: su questa scelta decidi solo tu.
+- Difesa, già nel diario degli errori: un passo nuovo lo aggiungo solo quando ci sei, con la scelta chiesta nello stesso messaggio.
+- Tutto salvato su GitHub (commit `bca8fcc`, uguale in locale e su GitHub). Aiutanti in …
 
-───
-💡 PARERE · da dove partiamo (numeri misurati su questa chat, dal 12/12)
-- Quasi un terzo del lavoro della chat (32 %) va in …
+## Domande a Mario
+
+❓ DOMANDE
+
+DOMANDA B30
+
+📌 Di cosa parliamo: il piano «La fusione, a tappe» porta il kit di regole in tutti i tuoi progetti e nei 2 account. Per una regola tua, il motore che esegue il piano lo scegli tu, perché cambia la spesa. Oggi alle 15:35 avevi scelto Fable. Alle 19:04 ho aggiunto un passo piccolo e il controllo ha dimenticato la tua scelta. Finché non rispondi, il piano e il lavoro «da solo» sono fermi.
+
+1. 🛑 Chi esegue il resto del piano?
+
+1 · Passo a Opus · spendi meno: a parità di lavoro Fable costa circa 6 volte Opus (misura del 14/12). Il motore lo cambi tu: i 3 passi sono nella …
