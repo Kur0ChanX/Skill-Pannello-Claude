@@ -1,7 +1,7 @@
-# Ultima risposta di Claude (15/12/2026 11:25 ora italiana)
+# Ultima risposta di Claude (15/12/2026 11:49 ora italiana)
 
 ✅ FATTO
-- Trovate le due chat della Guida Disneyland: sono in questo account. La «Code 1» è nata alle 10:41 e ha passato tutto alla «Code 2» dopo 23 minuti.
-- Ventitré minuti sono troppo pochi per aver riempito la memoria della chat. Quindi il passaggio è stato chiesto da una regola o da un controllo, non dalla memoria piena. Quale, è ancora un'**ipotesi**.
-- Ho mandato alla «Code 2» 4 domande di sola lettura: versione del kit, come sceglie fra riassunto e consegne, chi ha chiesto il passaggio, quante chat ha aperto in 7 giorni. Risponde a fine turno, senza fermare il suo lavoro.
-- Tutto è …
+- Piano «La fusione, a tappe»: scritti tutti i 21 passi delle prime tre tappe. Le tappe dopo restano in traccia: i loro passi si scrivono coi numeri veri, dopo la prova della tappa 2. Salvato su GitHub.
+- Di questi, 18 passi li potrà eseguire Opus; 3 sono delicati e li tengo per me (la seconda guardia, la pubblicazione del kit, i passi delle tappe dopo).
+- Due domande nuove nella pagina «Da fare», con la scheda: dove vive il kit unico (decisiva, ferma solo il passo che lo pubblica) e come deve comportarsi il modo «da solo».
+- Un aiutante (1, con Opus, stima 1-2 $) sta rileggendo il …
