@@ -4,7 +4,9 @@
 (1) strumenti negati: chiamate e $ fino al prossimo uso dello STESSO strumento (il «rifare» stretto);
 (2) fine turno respinti: quanto somiglia l'ultimo testo dopo il blocco a quello di prima (fasce);
 (3) conto a parte dei fine turno respinti, leggendo il file riga per riga;
-(4) quota sulla spesa della chat."""
+(4) quota sulla spesa della chat.
+15/12 (B5b): il messaggio che ha fatto la chiamata negata non conta mai, nemmeno se una sua riga è scritta dopo il
+rifiuto (strumenti in parallelo: 5 negati su 23). Prima entrava in «dopo» e in «fino al riuso»."""
 import collections
 import difflib
 import importlib.util
@@ -31,6 +33,7 @@ sommari, etichette = R.fine_turno_respinti(righe, dentro, respinti)
 accettati = sorted(i for i, r in enumerate(righe) if r.get('type') == 'system'
                    and r.get('subtype') == 'stop_hook_summary' and not r.get('hookErrors') and i not in etichette)
 nome_di, chiamata, testo, usa = {}, {}, {}, collections.defaultdict(list)
+riga_uso = {}                                   # id dello strumento → riga che lo chiama
 for i, r in enumerate(righe):
     if r.get('type') == 'assistant' and not r.get('isSidechain'):
         m = r.get('message') or {}
@@ -41,8 +44,10 @@ for i, r in enumerate(righe):
         for b in m.get('content') or []:
             if isinstance(b, dict) and b.get('type') == 'tool_use':
                 nome_di[b.get('id')] = b.get('name') or '?'
+                riga_uso[b.get('id')] = i
                 usa[i].append(b.get('name') or '?')
 negati, visti = {}, set()                      # indice → [(etichetta, strumento)]
+fuori = collections.defaultdict(set)           # indice → messaggi che hanno fatto le chiamate negate lì
 for i, r in enumerate(righe):
     pd = r.get('permissionDecision')
     if r.get('type') != 'user' or not isinstance(pd, dict) or pd.get('reasonCode') != 'hook:PreToolUse' \
@@ -54,6 +59,8 @@ for i, r in enumerate(righe):
             guardia = 'Guardia:' in R.cc.testo_di(b.get('content'))
             s = nome_di.get(b.get('tool_use_id'), '?')
             negati.setdefault(i, []).append(('guardia' if guardia else 'negato:' + s, s))
+            if b.get('tool_use_id') in riga_uso:
+                fuori[i].add(chiamata[riga_uso[b.get('tool_use_id')]])
 confini = set(etichette) | set(negati)
 fine = set(accettati)
 
@@ -71,7 +78,7 @@ def episodio(i):
         if R.utente_vero(righe[k]):
             come = 'messaggio utente'
             break
-        if k in chiamata:
+        if k in chiamata and chiamata[k] not in fuori.get(i, ()):
             ks.append(k)
     return ks, come
 
