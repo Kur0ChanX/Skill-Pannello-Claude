@@ -733,4 +733,51 @@ lancia("inizio", sessione="b2h")
 u = [mecc("b2h", "Bash", i) for i in range(7)]
 controlla(u == [""] * 7, "B2 caso 6: interruttore assente → niente", u)
 os.remove(PJ)
+
+
+# C10 B4: risposte a misura di telefono. Solo il richiamo al turno dopo, una volta al giorno, nessun blocco.
+def dice(testo, mid="d1"):
+    return {"type": "assistant", "message": {"id": mid, "content": [{"type": "text", "text": testo}], "usage": {
+        "input_tokens": 10, "cache_read_input_tokens": 60_000, "cache_creation_input_tokens": 0, "output_tokens": 500}}}
+
+
+def telefono(sess, testo, giorno="2026-11-03", prima=()):
+    """L'uscita di `inizio` quando l'ultimo messaggio della chat è `testo`."""
+    return lancia("inizio", [utente("fai")] + list(prima) + [dice(testo)], sessione=sess, oggi=giorno)[1]
+
+
+def riga_aspetta(percorso):
+    with open(percorso, encoding="utf-8") as f:
+        return next((r.strip() for r in f if r.startswith("ASPETTA = ")), None)
+
+
+FATTO900 = "✅ FATTO\n" + "a" * 892  # 900 caratteri giusti prima del blocco
+DOMANDA = "\n\n❓ DOMANDE\n1. Sì\n2. No\n"
+controlla(len(FATTO900) == 900, "B4: il finto FATTO è di 900 caratteri", len(FATTO900))
+with open(PJ, "w", encoding="utf-8") as f:
+    json.dump({"avviso_telefono": True}, f)
+o = telefono("b4a", FATTO900 + DOMANDA)
+controlla("domanda dopo 900 caratteri" in o, "B4 caso 1: ❓ dopo 900 caratteri → il richiamo al turno dopo", o)
+controlla(set(json.loads(o)) == {"hookSpecificOutput"} and json.loads(o)["hookSpecificOutput"]["hookEventName"]
+          == "UserPromptSubmit", "B4 caso 1: nessun blocco, solo una riga di contesto", o)
+controlla(telefono("b4a", FATTO900 + DOMANDA) == "", "B4 caso 1: una volta al giorno (stesso messaggio)")
+controlla(telefono("b4a", "b" * 2000 + DOMANDA) == "", "B4 caso 1: una volta al giorno (un altro messaggio lungo)")
+controlla("domanda dopo 2000 caratteri" in telefono("b4a", "b" * 2000 + DOMANDA, giorno="2026-11-04"),
+          "B4: il giorno dopo può tornare")
+studio = "## Studio\n" + "| voce | numero |\n" * 12 + "c" * 2100
+controlla(len(studio) >= 2300 and telefono("b4b", studio) == "", "B4 caso 2: studio di 2.300 caratteri con tabella → niente")
+controlla(telefono("b4c", "a" * 400 + DOMANDA) == "", "B4: 400 caratteri giusti → niente")
+controlla("domanda dopo 401 caratteri" in telefono("b4c", "a" * 401 + DOMANDA), "B4: 401 caratteri → il richiamo")
+controlla("domanda dopo 900 caratteri" in telefono("b4d", FATTO900 + "\n\n───\n**👉 DA FARE TU**\n1. Apri la pagina\n"),
+          "B4: 👉 DA FARE TU vale come ❓ DOMANDE (la riga «───» non si conta)")
+controlla(telefono("b4e", FATTO900 + " con ❓ DOMANDE niente sveglia, lo dice la regola.") == "",
+          "B4: il blocco citato in una frase → niente")
+prima = [dice("b" * 1500, mid="p1"), claude("p2", 61_000, strumento="Bash", ingresso={"command": "ls"}), esito()]
+controlla(telefono("b4f", "Fatto." + DOMANDA, prima=prima) == "", "B4: il testo fra gli strumenti non conta")
+controlla(riga_aspetta(HOOK) and riga_aspetta(HOOK) == riga_aspetta(os.path.join(QUI, "..", ".claude", "hooks", "da-solo.py")),
+          "B4: «blocco che aspetta Mario» scritto uguale in spreco-token.py e in da-solo.py", riga_aspetta(HOOK))
+with open(PJ, "w", encoding="utf-8") as f:
+    json.dump({"avviso_meccanica": True}, f)
+controlla(telefono("b4g", FATTO900 + DOMANDA) == "", "B4 caso 4: interruttore assente → niente")
+os.remove(PJ)
 print(f"ok {ok_n} controlli · ERRORI: 0")
