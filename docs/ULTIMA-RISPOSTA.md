@@ -1,11 +1,11 @@
-# Ultima risposta di Claude (15/12/2026 15:53 ora italiana)
+# Ultima risposta di Claude (15/12/2026 18:43 ora italiana)
 
 ✅ FATTO
-- Passo A5: presa la misura di partenza di questo progetto e salvata nel repo. Prima ho controllato cosa c'era dentro: solo numeri e nomi tecnici, niente di privato (il repo è pubblico).
-- La tappa 0 è finita, salvo un passo che aspetta te (B25).
-- Corretto un difetto: il tuo «Fable vai e quanto manca…?» non veniva letto come ordine, perché aveva una domanda accanto. Ora una frase così viene capita. 6 prove nuove, tutte verdi.
-- Tutto salvato su GitHub.
+- Le due prove dal vivo degli aiutanti le ho fatte subito: non serviva aspettare il riassunto, l'aiutante di prova era già disponibile.
+- **Il tetto di passi funziona**: l'aiutante di prova con tetto 3 si è fermato a 3, tutte e due le volte.
+- **L'impegno basso non si adotta**: stessa domanda a 4 aiutanti che cercano. Con l'impegno medio la risposta era giusta. Con quello basso, 2 giuste su 3: uno ha sbagliato un conto. Resta il medio.
+- Tutto scritto e salvato su GitHub.
 
 ───
-💡 PARERE · da dove partiamo (numeri misurati su questa chat, dal 12/12)
-- Quasi un terzo del lavoro della chat (32 %) va in …
+💡 PARERE
+- Una prova non è riuscita, e te lo dico chiaro: quella del «rapporto scritto man mano». L'avevo …
