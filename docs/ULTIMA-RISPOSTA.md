@@ -1,15 +1,13 @@
-# Ultima risposta di Claude (15/12/2026 12:37 ora italiana)
-
-Fatti i passi A1 e A2 del piano. Fra un minuto riparto da solo dal passo A3.
+# Ultima risposta di Claude (15/12/2026 13:21 ora italiana)
 
 ✅ FATTO
-- **A1 · misura unica**: c'è un programma nuovo, `tools/registro.py`, che misura le chat e scrive solo numeri. Ho provato a rifare i numeri di partenza sul registro vero. Escono quasi uguali:
+- Ho controllato i 3 passi fatti da Opus. Due vanno bene così.
+- Nel terzo, la **bolletta del giorno** (il conto di quanto costa ogni abitudine della chat), ho trovato due difetti nel giudizio «riuscita»:
+  - un giorno senza lavoro faceva sembrare riuscito un miglioramento che non c'era;
+  - un periodo con più Fable faceva sembrare falliti tutti i miglioramenti.
+- La correzione è scritta nel piano come passo nuovo, con le sue prove. Non è ancora eseguita.
+- Ho chiarito anche il passo successivo, così chi lo esegue non ha dubbi. Tutto salvato su GitHub.
 
-| | prima | adesso |
-|---|---|---|
-| riti (carta, chat, pagina) | 35,5 % | 36,1 % |
-| solo «Da fare» | 10,2 % | 10,9 % |
-| codice e prove | 12,5 % | 12,0 % |
-| fine turno respinti | 20 | 20 |
-
-- **Una sola tabella dei prezzi**: l'hook dello spreco prende i prezzi dal **gemello** (il programma che rifà i conti dei …
+───
+💡 PARERE
+- Il controllo è …

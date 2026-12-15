@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (15/12/2026 12:44 ora italiana)
+# Ultimo messaggio di Mario (15/12/2026 15:34 ora italiana)
 
-se hai bisogno di risposte a domande fai in modo chiaro una alla volta e che si capisca facilmente
+Fable vai e quanto manca al completamento di tutto?
