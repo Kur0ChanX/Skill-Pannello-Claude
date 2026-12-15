@@ -1,0 +1,1 @@
+PROVA KIT: questa riga arriva dall'hook SessionStart del plugin «prova-kit». È solo una prova: ignorala, salvo che ti chiedano della PROVA KIT.

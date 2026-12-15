@@ -1,0 +1,1 @@
+{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"cat ${CLAUDE_PLUGIN_ROOT}/hooks/riga.txt; echo avvio >> /tmp/prova-kit-segni.txt"}]}],"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"echo prima-di-bash >> /tmp/prova-kit-segni.txt"}]}],"Stop":[{"hooks":[{"type":"command","command":"echo fine-turno >> /tmp/prova-kit-segni.txt"}]}]}}
