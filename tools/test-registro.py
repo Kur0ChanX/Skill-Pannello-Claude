@@ -393,4 +393,90 @@ controlla(t3["chiamate_per_turno_chat"] == 3.0 and t3["per_motore"]["opus"]["usd
           "A3b caso 3: 3 chiamate per turno, costo a chiamata di Opus sceso (la causa sono le chiamate)", (tp, t3))
 # all'inverso: una leva che sale non è mai «riuscita»
 controlla(periodi_run(PRIMA, FAB)[1] == "non riuscita", "A3b: la leva che sale → «non riuscita»")
+
+# A4 · la misura viaggia senza sporcare il repo: `porta` (progetto finto con 2 righe in «Aspetta Mario» e 1 promessa;
+# registro = il finto della bolletta, da solo nella sua cartella: la parte `registro` legge tutta la cartella)
+PA4 = progetto_finto()
+os.makedirs(os.path.join(PA4, "docs"))
+with open(os.path.join(PA4, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+    f.write("# Da fare\n\n## 0. Aspetta Mario\n- 14/12 · 🟡 Prova 1 · 📮 B1 · una cosa\n- 15/12 · 🛑 · 🟡 Prova 1 · 📮 B2 · un'altra\n\n"
+            "## Lavori\n| C1 | lavoro · 👁 Lo vedi: apri → guarda |\n")
+GA4 = ["git", "-C", PA4, "-c", "user.name=prova", "-c", "user.email=prova@example.invalid"]
+subprocess.run(GA4 + ["add", "-A"], check=True)
+subprocess.run(GA4 + ["commit", "-q", "-m", "da fare"], check=True)
+RA4 = os.path.join(CART, "a4", "chat.jsonl")
+os.makedirs(os.path.dirname(RA4))
+shutil.copy(BOL, RA4)
+
+
+def porta_run(*altro, proj=PA4, reg=RA4, hook=False):
+    amb = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+    if hook:
+        amb["CLAUDE_PROJECT_DIR"] = proj
+    return subprocess.run([sys.executable, "-I", REG, "porta", "--registro", reg, "--progetto", proj, *altro],
+                          capture_output=True, text=True, timeout=120, env=amb)
+
+
+stato_misure = lambda: subprocess.run(["git", "-C", PA4, "status", "--short", "docs/misure"], capture_output=True, text=True).stdout.strip()
+oggi_it = lambda: RG.giorno_it(RG.iso_ms(RG.datetime.datetime.now(RG.datetime.timezone.utc)))
+# 5 · `misura` da sola non tocca docs/ (controprova: dopo `porta` git lo vede)
+rm4 = misura(PA4, RA4, "--json")
+m4 = json.loads(rm4.stdout)
+controlla(rm4.returncode == 0 and stato_misure() == "" and not os.path.exists(os.path.join(PA4, "docs", "misure")),
+          "A4 caso 5: `misura` da sola non tocca docs/misure", stato_misure())
+g_prima = oggi_it()
+p1 = porta_run()
+controlla(p1.returncode == 0 and p1.stdout.strip() == "docs/misure/riti.json scritto · storia: riga aggiunta",
+          "A4: `porta` stampa una riga sola (file scritto, riga aggiunta)", p1.stdout + p1.stderr[-400:])
+controlla(stato_misure() != "", "A4 caso 5, controprova: dopo `porta` git vede docs/misure")
+# 1 · due `porta` nello stesso giorno → una riga di storia
+p2 = porta_run()
+F_RITI, F_STORIA = (os.path.join(PA4, "docs", "misure", n) for n in ("riti.json", "riti-storia.jsonl"))
+with open(F_STORIA, encoding="utf-8") as f:
+    storia = [json.loads(x) for x in f]
+controlla(p2.returncode == 0 and "riga di oggi già presente" in p2.stdout and len(storia) == 1,
+          "A4 caso 1: due `porta` nello stesso giorno → una riga di storia", (p2.stdout, len(storia)))
+# la riga: 14 chiavi nell'ordine, i tre null fissi, i numeri della misura
+s, v4 = storia[0], m4["voci"]
+controlla(list(s) == ["giorno", "quando", "misura", "fine_turno_fermati_su_totali", "avvisi_del_primo_hook", "spinte_su_messaggi",
+                      "righe_aspetta_mario", "promesse_aperte", "chiamate_per_turno_mediana", "turni_oltre_10_minuti", "riassunti",
+                      "schede_nate", "schede_decise_da_me", "sessioni_in_7_giorni"]
+          and s["chiamate_per_turno_mediana"] is None and s["schede_nate"] is None and s["schede_decise_da_me"] is None
+          and s["misura"] == 3 and s["giorno"] in (g_prima, oggi_it()), "A4: riga di storia, 14 chiavi nell'ordine e i tre null fissi", s)
+ft4 = v4["fine_turno"]
+controlla(s["fine_turno_fermati_su_totali"] == [ft4["respinti"], ft4["respinti"] + ft4["accettati"]] and ft4["respinti"] == 1
+          and s["spinte_su_messaggi"] == [v4["vai_avanti"], 5] and s["turni_oltre_10_minuti"] == [v4["turni_oltre_10_minuti"], v4["turni"]]
+          and s["riassunti"] == v4["riassunti"] == 1 and s["sessioni_in_7_giorni"] == m4["chat_diverse_che_hanno_salvato_in_7_giorni"],
+          "A4: fine turno, spinte, turni lunghi, riassunti e sessioni = quelli della misura", (s, ft4))
+controlla((s["righe_aspetta_mario"], s["promesse_aperte"], s["avvisi_del_primo_hook"]) == (2, 1, 1)
+          and list(m4["registro"]["fine_turno"]["avvisi_per_numero_di_hook"].values())[0] == 1,
+          "A4: 2 righe in «Aspetta Mario», 1 promessa, 1 avviso del primo hook", (s, m4["registro"]["fine_turno"]))
+with open(F_RITI, encoding="utf-8") as f:
+    testo_riti = f.read()
+with open(F_STORIA, encoding="utf-8") as f:
+    testo_storia = f.read()
+riti4 = json.loads(testo_riti)
+controlla(riti4["misura"] == 3 and riti4["voci"] == json.loads(file_misura(PA4))["voci"] and riti4["registro"] is not None,
+          "A4: docs/misure/riti.json = la misura intera (la stessa di .git/misure)")
+# 6 · frase-spia assente dai due file
+controlla(SPIA in open(RA4, encoding="utf-8").read() and SPIA not in testo_riti and SPIA not in testo_storia, "A4 caso 6: frase-spia assente dai due file")
+# 2 · senza registro → file con "registro": null, uscita 0; in un progetto nuovo la riga ha `null` dove la parte manca
+p3 = porta_run(reg=os.path.join(CART, "non-c-e.jsonl"))
+with open(F_RITI, encoding="utf-8") as f:
+    riti5 = json.load(f)
+controlla(p3.returncode == 0 and riti5["registro"] is None and riti5["voci"] is None, "A4 caso 2: `porta` senza registro → \"registro\": null, uscita 0", p3.stderr[-400:])
+PB4 = progetto_finto(("CCC",))
+p4 = porta_run(proj=PB4, reg=os.path.join(CART, "non-c-e.jsonl"))
+with open(os.path.join(PB4, "docs", "misure", "riti-storia.jsonl"), encoding="utf-8") as f:
+    s2 = json.loads(f.read())
+controlla(p4.returncode == 0 and s2["fine_turno_fermati_su_totali"] is None and s2["avvisi_del_primo_hook"] is None
+          and s2["spinte_su_messaggi"] is None and s2["turni_oltre_10_minuti"] is None and s2["riassunti"] is None
+          and (s2["righe_aspetta_mario"], s2["promesse_aperte"]) == (0, 0), "A4 caso 2: senza registro la riga ha `null` dove la parte manca", s2)
+# muto da un hook; niente finestra
+p5 = porta_run(hook=True)
+controlla(p5.returncode == 0 and p5.stdout == "", "A4: `porta` lanciato da un hook, muto", p5.stdout[:200])
+p6 = porta_run("--da", "2026-12-10T00:00")
+controlla(p6.returncode == 2 and "senza --da" in p6.stderr, "A4: `porta` con una finestra → uscita 2", p6.stderr[-200:])
+shutil.rmtree(PA4, ignore_errors=True)
+shutil.rmtree(PB4, ignore_errors=True)
 print(f"ok {ok_n} controlli · ERRORI: 0")
