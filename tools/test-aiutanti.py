@@ -59,4 +59,28 @@ for nome, regole in (("cercatore", []), ("analista", ["REGOLE.md", "italiano sem
     controlla("omitClaudeMd: true" in testa, f"{nome}: omitClaudeMd: true nell'intestazione", testa)
     manca = [r for r in regole if r not in testo.split("---", 2)[-1]]
     controlla(not manca, f"{nome}: le regole che gli servono sono nel suo testo", manca)
+# C10 B1: tetto nel brief, rapporto a strati, rete, chi giudica. I testi stanno nei file: la prova li legge.
+RIMANDI = ("Tetto e rapporto a strati: skill `chat-parallela` («Aiutanti»).",
+           "Registro delle chat: usa `python3 -I tools/registro.py`; non scrivere un lettore nuovo.")
+RIGA4 = ("4 FERMATI QUANDO: hai la risposta con la prova, oppure al tetto di N chiamate di strumenti (cercatore 35, "
+         "analista 60: alla N scrivi con quello che hai), oppure a un terzo del tetto senza una pista: scrivi cosa manca "
+         "e fermati")
+for nome, rete in (("cercatore", ("effort: medium", "maxTurns: 50")), ("analista", ("effort: high", "maxTurns: 100"))):
+    with open(os.path.join(QUI, "..", ".claude", "agents", nome + ".md"), encoding="utf-8") as f:
+        testo = f.read()
+    righe_testa = [r.strip() for r in testo.split("---")[1].splitlines()] if testo.startswith("---") else []
+    corpo = [r.strip().lstrip("- ") for r in testo.split("---", 2)[-1].splitlines()]
+    controlla(all(r in corpo for r in RIMANDI), f"B1 caso 1, {nome}: le due righe, parola per parola", corpo[-3:])
+    controlla(all(r in righe_testa for r in rete), f"B1 caso 2, {nome}: {' e '.join(rete)} nell'intestazione", righe_testa)
+with open(os.path.join(QUI, "..", ".claude", "skills", "chat-parallela", "SKILL.md"), encoding="utf-8") as f:
+    skill = f.read()
+aiutanti = skill.split("\n## Aiutanti\n", 1)[-1].split("\n## ", 1)[0] if "\n## Aiutanti\n" in skill else ""
+controlla(all(p in aiutanti for p in ("4 FERMATI QUANDO", "**Rapporto a strati**", "**Chi giudica**")),
+          "B1 caso 3: la skill ha «4 FERMATI QUANDO», «Rapporto a strati» e «Chi giudica» nella sezione «Aiutanti»", aiutanti[-300:])
+controlla(RIGA4 in aiutanti and "**Brief in 5 righe**" in aiutanti, "B1: la riga 4 del brief, parola per parola", aiutanti[-300:])
+controlla("**Rapporto a strati**" not in testo, "B1: «Rapporto a strati» sta nella skill, non nei file degli aiutanti")
+with open(os.path.join(QUI, "..", "docs", "kit-progetto", "REGOLE.md"), encoding="utf-8") as f:
+    riga = next((r for r in f if r.startswith("- Aiutanti (agenti)")), "")
+controlla("poi per il lavoro meccanico lungo, che a un `cercatore` costa meno e tiene corta la chat, poi per il tempo" in riga
+          and "a Mario una riga a fine turno: quanti e per cosa" in riga, "B1: la riga «Aiutanti» di REGOLE.md", riga)
 print(f"OK: {ok_n} controlli")
