@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (15/12/2026 17:59 ora italiana)
+# Ultimo messaggio di Mario (15/12/2026 19:15 ora italiana)
 
-continua da solo
+vai con Fable
