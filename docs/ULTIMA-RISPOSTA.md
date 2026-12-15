@@ -1,11 +1,12 @@
-# Ultima risposta di Claude (15/12/2026 15:53 ora italiana)
+# Ultima risposta di Claude (15/12/2026 19:22 ora italiana)
 
 ✅ FATTO
-- Passo A5: presa la misura di partenza di questo progetto e salvata nel repo. Prima ho controllato cosa c'era dentro: solo numeri e nomi tecnici, niente di privato (il repo è pubblico).
-- La tappa 0 è finita, salvo un passo che aspetta te (B25).
-- Corretto un difetto: il tuo «Fable vai e quanto manca…?» non veniva letto come ordine, perché aveva una domanda accanto. Ora una frase così viene capita. 6 prove nuove, tutte verdi.
-- Tutto salvato su GitHub.
+- Prima metà del passo nuovo: lo strumento di misura ora dà i nomi giusti ai blocchi.
+- I 16 blocchi che attribuiva al modo «da solo» ora risultano del controllo di Claude sulle modifiche non salvate. Quelli veri del «da solo» sono 2.
+- Prove: 62 su 62 verdi. La prova nuova era rossa prima della correzione, come deve essere.
+- Salvato su GitHub (commit `4187a8a`, uguale in locale e su GitHub).
 
 ───
-💡 PARERE · da dove partiamo (numeri misurati su questa chat, dal 12/12)
-- Quasi un terzo del lavoro della chat (32 %) va in …
+💡 PARERE
+- Ho salvato a metà apposta: la chat sta per riassumersi da sola, così non si perde niente.
+- Resta la seconda metà: il conto giusto per gli strumenti negati. Parte da sola fra un …
