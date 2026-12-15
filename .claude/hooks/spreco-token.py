@@ -4,7 +4,9 @@ account, sessione, per qualsiasi situazione, e me lo segnali se vedi anomalie; l
 
 Costa zero token finché va tutto bene: è un programma, legge la trascrizione e parla SOLO con un'anomalia (una riga).
   spreco-token.py inizio (UserPromptSubmit): anomalie del turno prima, non ancora dette → UNA riga di contesto
-                         («dillo a Mario in una riga»); poi azzera i contatori del turno.
+                         («dillo a Mario in una riga»); poi azzera i contatori del turno. Con l'interruttore
+                         "avviso_telefono" (C10 B4): l'ultimo messaggio aveva ❓ DOMANDE o 👉 DA FARE TU dopo più
+                         di TELEFONO caratteri → un richiamo, una volta al giorno, nessun blocco.
   spreco-token.py tool   (PostToolUse): stesso strumento con lo stesso ingresso RIPETUTO volte nel turno → una riga
                          subito («fermati e cambia strada»), una volta sola per comando. Con l'interruttore
                          "avviso_meccanica" di .claude/progetto.json (C10 B2): MECCANICA_FILA letture o comandi di
@@ -62,6 +64,9 @@ RIPETUTI_VOLTE = 4        # stesso blocco di un hook in 7 giorni oltre cui l'avv
 CODICE_RIPETUTI = 'Mod Claude 12/12'
 MECCANICA_FILA = 5        # C10 B2: letture o comandi di fila con Fable prima di dirlo (una volta nel turno)
 SCRIVE = ('Edit', 'Write', 'NotebookEdit')  # scrivere un file non conta (e rompe la fila, come ogni altro strumento)
+TELEFONO = 400            # C10 B4: caratteri prima di ❓ DOMANDE o 👉 DA FARE TU oltre cui il richiamo (una volta al giorno)
+# Il blocco che aspetta Mario, solo come intestazione a inizio riga. Scritto uguale in da-solo.py: lo controlla la prova.
+ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
 
 
 def progetto():
@@ -666,10 +671,56 @@ def riparte_italiano(iso):
         return iso[8:10] + '/' + iso[5:7] + ' alle ' + iso[11:16] + ' UTC'
 
 
+def ultimo_messaggio(dati):
+    """Il testo dell'ultimo messaggio della chat a Mario: l'ultima risposta con del testo nella coda del registro
+    (il testo scritto fra gli strumenti viene prima, e l'app lo nasconde); '' se non si trova."""
+    try:
+        with open(dati.get('transcript_path') or '', 'rb') as f:
+            f.seek(max(0, os.path.getsize(f.name) - 1_000_000))
+            righe = f.read().decode('utf-8', 'ignore').splitlines()
+    except Exception:
+        return ''
+    for r in reversed(righe):
+        if '"assistant"' not in r:
+            continue
+        try:
+            d = json.loads(r)
+        except Exception:
+            continue
+        c = (d.get('message') or {}).get('content') if isinstance(d, dict) else None
+        if d.get('type') != 'assistant' or d.get('isSidechain') or not isinstance(c, list):
+            continue
+        testo = '\n'.join(str(b.get('text') or '') for b in c if isinstance(b, dict) and b.get('type') == 'text')
+        if testo.strip():
+            return testo
+    return ''
+
+
+def avviso_telefono(dati, detto):
+    """C10 B4: risposte a misura di telefono. Solo un richiamo al turno dopo, una volta al giorno, nessun blocco:
+    l'ultimo messaggio aveva ❓ DOMANDE o 👉 DA FARE TU dopo più di TELEFONO caratteri. Senza nessuno dei due blocchi
+    non scatta mai, per quanto lungo (uno studio si legge con calma). `detto` = il giorno dell'ultimo richiamo."""
+    if detto == oggi() or not acceso('avviso_telefono'):
+        return ''
+    testo = ultimo_messaggio(dati)
+    m = ASPETTA.search(testo)
+    n = len(testo[:m.start()].strip(' \t\r\n─')) if m else 0
+    if n <= TELEFONO:
+        return ''
+    return (f'A MISURA DI TELEFONO (C10 B4): nel tuo ultimo messaggio, domanda dopo {n} caratteri (misura: {TELEFONO}). '
+            'Con ❓ DOMANDE o 👉 DA FARE TU: prima il risultato in 2 righe e la domanda, i dettagli dopo la risposta. '
+            'È solo un richiamo, una volta al giorno.')
+
+
 def inizio(dati):
     st = leggi_stato(dati)
     da_dire = st.get('da_dire') or []
     righe = []
+    telefono = st.get('telefono') or ''
+    riga = avviso_telefono(dati, telefono)
+    if riga:
+        telefono = oggi()
+        righe.append(riga)
     if da_dire:
         righe.append(f'SPRECO TOKEN ({CODICE}): ' + '; '.join(dict.fromkeys(da_dire))[:400] + '. Dillo a Mario in '
                      'UNA riga in «⚠️ ATTENZIONE» (cosa, quanto, perché) e da ora lavora nel modo che costa meno; niente altro.')
@@ -704,7 +755,7 @@ def inizio(dati):
         contesto('UserPromptSubmit', ' '.join(righe))
     # Risparmio 18: i blocchi già contati restano (azzerati, a ogni turno nuovo si ricontavano tutti)
     scrivi_stato(dati, {'chiamate': {}, 'detti': [], 'motore': mot, 'visto': visto,
-                        'blocchi_visti': st.get('blocchi_visti') or [], 'settimana': sett})
+                        'blocchi_visti': st.get('blocchi_visti') or [], 'settimana': sett, 'telefono': telefono})
     return 0
 
 

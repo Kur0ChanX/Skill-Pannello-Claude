@@ -25,12 +25,17 @@ index 14cdf4b..e91af0a 100644
  
  
 diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
-index e343dbf..b69ec6f 100644
+index e343dbf..c95fbad 100644
 --- a/.claude/hooks/spreco-token.py
 +++ b/.claude/hooks/spreco-token.py
-@@ -6,7 +6,9 @@ Costa zero token finché va tutto bene: è un programma, legge la trascrizione e
+@@ -4,9 +4,13 @@ account, sessione, per qualsiasi situazione, e me lo segnali se vedi anomalie; l
+ 
+ Costa zero token finché va tutto bene: è un programma, legge la trascrizione e parla SOLO con un'anomalia (una riga).
    spreco-token.py inizio (UserPromptSubmit): anomalie del turno prima, non ancora dette → UNA riga di contesto
-                          («dillo a Mario in una riga»); poi azzera i contatori del turno.
+-                         («dillo a Mario in una riga»); poi azzera i contatori del turno.
++                         («dillo a Mario in una riga»); poi azzera i contatori del turno. Con l'interruttore
++                         "avviso_telefono" (C10 B4): l'ultimo messaggio aveva ❓ DOMANDE o 👉 DA FARE TU dopo più
++                         di TELEFONO caratteri → un richiamo, una volta al giorno, nessun blocco.
    spreco-token.py tool   (PostToolUse): stesso strumento con lo stesso ingresso RIPETUTO volte nel turno → una riga
 -                         subito («fermati e cambia strada»), una volta sola per comando.
 +                         subito («fermati e cambia strada»), una volta sola per comando. Con l'interruttore
@@ -39,7 +44,7 @@ index e343dbf..b69ec6f 100644
    spreco-token.py fine   (Stop): conti del turno dalla trascrizione (messaggi contati una volta, per id) → anomalie
                           nello stato; totale del giorno della sessione in .git/consumo/ (la scorta lo copia in archivio/consumo/)
                           (aggiunto all'indice di git: va su GitHub col primo commit della sessione).
-@@ -20,7 +22,8 @@ il motore del turno e cosa ha fatto; UNA riga, una volta per sessione per tipo,
+@@ -20,7 +24,8 @@ il motore del turno e cosa ha fatto; UNA riga, una volta per sessione per tipo,
    avvio: pagella dei motori della settimana (una volta al giorno), solo se i turni Fable «leggeri» sono troppi.
  Stato in .git/spreco-<sessione>.json (fuori dal progetto). Qualunque errore: silenzio, uscita 0.
  «Peso» = token equivalenti, stima coi rapporti dei prezzi: ingresso 1 · memoria scritta 1,25 · memoria letta 0,1 · uscita 5.
@@ -49,16 +54,19 @@ index e343dbf..b69ec6f 100644
  Prova: python3 -I tools/test-spreco-token.py
  """
  import datetime
-@@ -57,6 +60,8 @@ ESTENSIONI_CODICE = ('.js', '.mjs', '.cjs', '.ts', '.py', '.css', '.html', '.rul
+@@ -57,6 +62,11 @@ ESTENSIONI_CODICE = ('.js', '.mjs', '.cjs', '.ts', '.py', '.css', '.html', '.rul
  CODICE_MOTORE = 'C454'
  RIPETUTI_VOLTE = 4        # stesso blocco di un hook in 7 giorni oltre cui l'avvio lo segnala (Mario 12/12)
  CODICE_RIPETUTI = 'Mod Claude 12/12'
 +MECCANICA_FILA = 5        # C10 B2: letture o comandi di fila con Fable prima di dirlo (una volta nel turno)
 +SCRIVE = ('Edit', 'Write', 'NotebookEdit')  # scrivere un file non conta (e rompe la fila, come ogni altro strumento)
++TELEFONO = 400            # C10 B4: caratteri prima di ❓ DOMANDE o 👉 DA FARE TU oltre cui il richiamo (una volta al giorno)
++# Il blocco che aspetta Mario, solo come intestazione a inizio riga. Scritto uguale in da-solo.py: lo controlla la prova.
++ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
  
  
  def progetto():
-@@ -144,8 +149,24 @@ def voci(percorso):
+@@ -144,8 +154,24 @@ def voci(percorso):
      return uscita
  
  
@@ -85,7 +93,7 @@ index e343dbf..b69ec6f 100644
  
  
  def grezzi_turno(usi):
-@@ -165,11 +186,15 @@ def grezzi_turno(usi):
+@@ -165,11 +191,15 @@ def grezzi_turno(usi):
  
  
  def costo_usd(g, motore):
@@ -105,7 +113,7 @@ index e343dbf..b69ec6f 100644
  
  
  def minuti(a, b):
-@@ -463,8 +488,9 @@ def salva_consumo(dati, c, nuove):
+@@ -463,8 +493,9 @@ def salva_consumo(dati, c, nuove):
              g[i] += n
      if c.get('costo') is not None:
          tot['costo'] = round(tot.get('costo', 0) + c['costo'], 4)
@@ -117,7 +125,73 @@ index e343dbf..b69ec6f 100644
      if c.get('scadute'):  # C455: memoria veloce scaduta (attesa lunga): quante volte e quanti token riscritti
          tot['memoria_scaduta'] = tot.get('memoria_scaduta', 0) + c['scadute']
          tot['ricreati'] = tot.get('ricreati', 0) + c['ricreati']
-@@ -710,6 +736,36 @@ def peso_uscita(r):
+@@ -640,10 +671,56 @@ def riparte_italiano(iso):
+         return iso[8:10] + '/' + iso[5:7] + ' alle ' + iso[11:16] + ' UTC'
+ 
+ 
++def ultimo_messaggio(dati):
++    """Il testo dell'ultimo messaggio della chat a Mario: l'ultima risposta con del testo nella coda del registro
++    (il testo scritto fra gli strumenti viene prima, e l'app lo nasconde); '' se non si trova."""
++    try:
++        with open(dati.get('transcript_path') or '', 'rb') as f:
++            f.seek(max(0, os.path.getsize(f.name) - 1_000_000))
++            righe = f.read().decode('utf-8', 'ignore').splitlines()
++    except Exception:
++        return ''
++    for r in reversed(righe):
++        if '"assistant"' not in r:
++            continue
++        try:
++            d = json.loads(r)
++        except Exception:
++            continue
++        c = (d.get('message') or {}).get('content') if isinstance(d, dict) else None
++        if d.get('type') != 'assistant' or d.get('isSidechain') or not isinstance(c, list):
++            continue
++        testo = '\n'.join(str(b.get('text') or '') for b in c if isinstance(b, dict) and b.get('type') == 'text')
++        if testo.strip():
++            return testo
++    return ''
++
++
++def avviso_telefono(dati, detto):
++    """C10 B4: risposte a misura di telefono. Solo un richiamo al turno dopo, una volta al giorno, nessun blocco:
++    l'ultimo messaggio aveva ❓ DOMANDE o 👉 DA FARE TU dopo più di TELEFONO caratteri. Senza nessuno dei due blocchi
++    non scatta mai, per quanto lungo (uno studio si legge con calma). `detto` = il giorno dell'ultimo richiamo."""
++    if detto == oggi() or not acceso('avviso_telefono'):
++        return ''
++    testo = ultimo_messaggio(dati)
++    m = ASPETTA.search(testo)
++    n = len(testo[:m.start()].strip(' \t\r\n─')) if m else 0
++    if n <= TELEFONO:
++        return ''
++    return (f'A MISURA DI TELEFONO (C10 B4): nel tuo ultimo messaggio, domanda dopo {n} caratteri (misura: {TELEFONO}). '
++            'Con ❓ DOMANDE o 👉 DA FARE TU: prima il risultato in 2 righe e la domanda, i dettagli dopo la risposta. '
++            'È solo un richiamo, una volta al giorno.')
++
++
+ def inizio(dati):
+     st = leggi_stato(dati)
+     da_dire = st.get('da_dire') or []
+     righe = []
++    telefono = st.get('telefono') or ''
++    riga = avviso_telefono(dati, telefono)
++    if riga:
++        telefono = oggi()
++        righe.append(riga)
+     if da_dire:
+         righe.append(f'SPRECO TOKEN ({CODICE}): ' + '; '.join(dict.fromkeys(da_dire))[:400] + '. Dillo a Mario in '
+                      'UNA riga in «⚠️ ATTENZIONE» (cosa, quanto, perché) e da ora lavora nel modo che costa meno; niente altro.')
+@@ -678,7 +755,7 @@ def inizio(dati):
+         contesto('UserPromptSubmit', ' '.join(righe))
+     # Risparmio 18: i blocchi già contati restano (azzerati, a ogni turno nuovo si ricontavano tutti)
+     scrivi_stato(dati, {'chiamate': {}, 'detti': [], 'motore': mot, 'visto': visto,
+-                        'blocchi_visti': st.get('blocchi_visti') or [], 'settimana': sett})
++                        'blocchi_visti': st.get('blocchi_visti') or [], 'settimana': sett, 'telefono': telefono})
+     return 0
+ 
+ 
+@@ -710,6 +787,36 @@ def peso_uscita(r):
      return 0
  
  
@@ -154,7 +228,7 @@ index e343dbf..b69ec6f 100644
  def tool(dati):
      if str(dati.get('tool_use_id') or '').startswith('toolu_plugin_'):
          return 0  # C560: chiamate di un mod (pannello «Sessioni»): uguali per natura, fuori dal contesto, zero token
-@@ -737,6 +793,9 @@ def tool(dati):
+@@ -737,6 +844,9 @@ def tool(dati):
          campo = max(risposta, key=lambda k: peso_uscita(risposta[k])) if isinstance(risposta, dict) and risposta else 'testo'
          righe.append(f'USCITA ENORME ({CODICE}): {kb} KB (~{round(kb * 0.3)}k token, campo «{campo}»), riletta a ogni chiamata '
                       'fino alla fine della sessione. Da ora a pezzi: grep -n, sed -n, head; uscite lunghe in un file.')
@@ -164,7 +238,7 @@ index e343dbf..b69ec6f 100644
      if righe:
          contesto('PostToolUse', ' '.join(righe))
      scrivi_stato(dati, st)
-@@ -781,8 +840,32 @@ def blocco_normale(n):
+@@ -781,8 +891,32 @@ def blocco_normale(n):
      return f'{testa} · {re.sub(r"[0-9]+", "N", resto)}' if resto else testa
  
  
@@ -199,7 +273,7 @@ index e343dbf..b69ec6f 100644
      per_acc, motori, leggeri = {}, {}, 0
      costo, costo_fredde, scadute, totali, b2, dollari = 0.0, 0.0, 0, 0, 0, {}
      nuovi = set()
-@@ -794,7 +877,7 @@ def avvio(_dati):
+@@ -794,7 +928,7 @@ def avvio(_dati):
      # Una sessione nata ieri e ancora accesa dopo mezzanotte l'avviso non l'ha avuto: non conta (stesso codice nel nome).
      di_ieri = {n[11:-5] for n in nomi if n.startswith(ieri)}
      if any(n.startswith(oggi()) and n[11:-5] not in di_ieri for n in nomi):
@@ -208,7 +282,7 @@ index e343dbf..b69ec6f 100644
      nomi.update({os.path.basename(n): n for n in glob.glob(os.path.join(cartella_consumo(), '*.json'))})
      sessioni, pesanti, ripetuti, chat_b = {}, {}, {}, {}
      for base, nome in nomi.items():
-@@ -898,9 +981,7 @@ def avvio(_dati):
+@@ -898,9 +1032,7 @@ def avvio(_dati):
                       f'{", ".join(nuovi[:8])}. Pesano su ogni chat: una riga a Mario nel primo messaggio; col suo ok la chat '
                       'del kit li vieta in .claude/settings.json (permissions.deny) se non servono e in ogni caso li aggiunge '
                       'a .claude/strumenti-noti.txt.')
@@ -1901,7 +1975,7 @@ index 0000000..7501075
 +shutil.rmtree(PB4, ignore_errors=True)
 +print(f"ok {ok_n} controlli · ERRORI: 0")
 diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
-index ec897c0..b8a613d 100644
+index ec897c0..1ef9793 100644
 --- a/tools/test-spreco-token.py
 +++ b/tools/test-spreco-token.py
 @@ -237,7 +237,9 @@ controlla(abs(tot.get("costo", 0) - 0.50) <= 0.005, "A1 caso 4: scritti a 5 minu
@@ -1915,7 +1989,7 @@ index ec897c0..b8a613d 100644
  tot = bilancia("pa7", scritti=100_000, ingresso=10)
  controlla(tot.get("peso") == 125_010, "A1 caso 7: `peso` come prima", tot)
  
-@@ -635,4 +637,100 @@ limiti(97, riparte="2020-01-01T00:00:00.000Z")
+@@ -635,4 +637,147 @@ limiti(97, riparte="2020-01-01T00:00:00.000Z")
  c, out = lancia("inizio", sessione="lim2")
  controlla("LIMITE SETTIMANALE" not in out, "limiti: dato vecchio (settimana già ripartita) → muto", out)
  os.remove(os.path.join(NEGOZIO, "sforzo_inline-x.json"))
@@ -2014,5 +2088,52 @@ index ec897c0..b8a613d 100644
 +lancia("inizio", sessione="b2h")
 +u = [mecc("b2h", "Bash", i) for i in range(7)]
 +controlla(u == [""] * 7, "B2 caso 6: interruttore assente → niente", u)
++os.remove(PJ)
++
++
++# C10 B4: risposte a misura di telefono. Solo il richiamo al turno dopo, una volta al giorno, nessun blocco.
++def dice(testo, mid="d1"):
++    return {"type": "assistant", "message": {"id": mid, "content": [{"type": "text", "text": testo}], "usage": {
++        "input_tokens": 10, "cache_read_input_tokens": 60_000, "cache_creation_input_tokens": 0, "output_tokens": 500}}}
++
++
++def telefono(sess, testo, giorno="2026-11-03", prima=()):
++    """L'uscita di `inizio` quando l'ultimo messaggio della chat è `testo`."""
++    return lancia("inizio", [utente("fai")] + list(prima) + [dice(testo)], sessione=sess, oggi=giorno)[1]
++
++
++def riga_aspetta(percorso):
++    with open(percorso, encoding="utf-8") as f:
++        return next((r.strip() for r in f if r.startswith("ASPETTA = ")), None)
++
++
++FATTO900 = "✅ FATTO\n" + "a" * 892  # 900 caratteri giusti prima del blocco
++DOMANDA = "\n\n❓ DOMANDE\n1. Sì\n2. No\n"
++controlla(len(FATTO900) == 900, "B4: il finto FATTO è di 900 caratteri", len(FATTO900))
++with open(PJ, "w", encoding="utf-8") as f:
++    json.dump({"avviso_telefono": True}, f)
++o = telefono("b4a", FATTO900 + DOMANDA)
++controlla("domanda dopo 900 caratteri" in o, "B4 caso 1: ❓ dopo 900 caratteri → il richiamo al turno dopo", o)
++controlla(set(json.loads(o)) == {"hookSpecificOutput"} and json.loads(o)["hookSpecificOutput"]["hookEventName"]
++          == "UserPromptSubmit", "B4 caso 1: nessun blocco, solo una riga di contesto", o)
++controlla(telefono("b4a", FATTO900 + DOMANDA) == "", "B4 caso 1: una volta al giorno (stesso messaggio)")
++controlla(telefono("b4a", "b" * 2000 + DOMANDA) == "", "B4 caso 1: una volta al giorno (un altro messaggio lungo)")
++controlla("domanda dopo 2000 caratteri" in telefono("b4a", "b" * 2000 + DOMANDA, giorno="2026-11-04"),
++          "B4: il giorno dopo può tornare")
++studio = "## Studio\n" + "| voce | numero |\n" * 12 + "c" * 2100
++controlla(len(studio) >= 2300 and telefono("b4b", studio) == "", "B4 caso 2: studio di 2.300 caratteri con tabella → niente")
++controlla(telefono("b4c", "a" * 400 + DOMANDA) == "", "B4: 400 caratteri giusti → niente")
++controlla("domanda dopo 401 caratteri" in telefono("b4c", "a" * 401 + DOMANDA), "B4: 401 caratteri → il richiamo")
++controlla("domanda dopo 900 caratteri" in telefono("b4d", FATTO900 + "\n\n───\n**👉 DA FARE TU**\n1. Apri la pagina\n"),
++          "B4: 👉 DA FARE TU vale come ❓ DOMANDE (la riga «───» non si conta)")
++controlla(telefono("b4e", FATTO900 + " con ❓ DOMANDE niente sveglia, lo dice la regola.") == "",
++          "B4: il blocco citato in una frase → niente")
++prima = [dice("b" * 1500, mid="p1"), claude("p2", 61_000, strumento="Bash", ingresso={"command": "ls"}), esito()]
++controlla(telefono("b4f", "Fatto." + DOMANDA, prima=prima) == "", "B4: il testo fra gli strumenti non conta")
++controlla(riga_aspetta(HOOK) and riga_aspetta(HOOK) == riga_aspetta(os.path.join(QUI, "..", ".claude", "hooks", "da-solo.py")),
++          "B4: «blocco che aspetta Mario» scritto uguale in spreco-token.py e in da-solo.py", riga_aspetta(HOOK))
++with open(PJ, "w", encoding="utf-8") as f:
++    json.dump({"avviso_meccanica": True}, f)
++controlla(telefono("b4g", FATTO900 + DOMANDA) == "", "B4 caso 4: interruttore assente → niente")
 +os.remove(PJ)
  print(f"ok {ok_n} controlli · ERRORI: 0")
