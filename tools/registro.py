@@ -564,7 +564,10 @@ def utente_vero(r):
 def blocchi(reg, da, a):
     """Una riga per hook (A2): fine turno respinti o strumenti negati · in quanti turni · chiamate e spesa dal blocco
     alla fine turno riuscita («costo del rifare»: l'episodio si chiude anche al blocco dopo o a un messaggio di Mario,
-    così niente conta due volte) · riscritture quasi uguali (difflib ≥ 0,9; solo il numero, mai il testo)."""
+    così niente conta due volte) · riscritture quasi uguali (difflib ≥ 0,9; solo il numero, mai il testo).
+    Per gli strumenti negati (B5b) anche «fino al riuso»: chiamate e spesa fino alla chiamata che usa di nuovo lo stesso
+    strumento nello stesso episodio, compresa (mai riusato = 0). È il rifare stretto: a metà turno «dopo» conta anche il
+    lavoro normale che segue. Per `Bash` è un minimo: il prossimo uso può essere un altro comando."""
     import bisect
     import difflib
     dentro = lambda t: bool(t) and (da is None or t >= da) and (a is None or t < a)
@@ -576,7 +579,7 @@ def blocchi(reg, da, a):
     sommari, etichette = fine_turno_respinti(righe, dentro, respinti)
     accettati = sorted(i for i, r in enumerate(righe) if r.get('type') == 'system'
                        and r.get('subtype') == 'stop_hook_summary' and not r.get('hookErrors') and i not in etichette)
-    nome_di, chiamata, testo = {}, {}, {}
+    nome_di, chiamata, testo, usa = {}, {}, {}, {}
     for i, r in enumerate(righe):
         if r.get('type') == 'assistant' and not r.get('isSidechain'):
             m = r.get('message') or {}
@@ -587,7 +590,9 @@ def blocchi(reg, da, a):
             for b in m.get('content') or []:
                 if isinstance(b, dict) and b.get('type') == 'tool_use':
                     nome_di[b.get('id')] = b.get('name') or '?'
+                    usa.setdefault(i, set()).add(b.get('name') or '?')
     negati = {}                                 # indice → [etichetta], una per strumento negato
+    negati_str = {}                             # indice → [strumento], allineata a `negati` (B5b: serve al «fino al riuso»)
     visti = set()
     for i, r in enumerate(righe):
         pd = r.get('permissionDecision')
@@ -599,19 +604,22 @@ def blocchi(reg, da, a):
                 visti.add(b.get('tool_use_id'))
                 guardia = 'Guardia:' in cc.testo_di(b.get('content'))
                 negati.setdefault(i, []).append('guardia' if guardia else 'negato:' + nome_di.get(b.get('tool_use_id'), '?'))
+                negati_str.setdefault(i, []).append(nome_di.get(b.get('tool_use_id'), '?'))
     confini = set(etichette) | set(negati)
     fine = set(accettati)
 
     def episodio(i):
-        ids, ultimo = [], None
+        ids, ultimo, ks = [], None, []
         for k in range(i + 1, len(righe)):
             if k in fine or k in confini or utente_vero(righe[k]):
                 break
-            if k in chiamata and chiamata[k] not in ids:
-                ids.append(chiamata[k])
+            if k in chiamata:
+                ks.append(k)
+                if chiamata[k] not in ids:
+                    ids.append(chiamata[k])
             if k in testo:
                 ultimo = testo[k]
-        return ids, ultimo
+        return ids, ultimo, ks
 
     def uguale(x, y):
         s = difflib.SequenceMatcher(None, x, y)
@@ -619,14 +627,15 @@ def blocchi(reg, da, a):
 
     righe_hook = {'fine_turno': collections.defaultdict(Conta), 'strumenti': collections.defaultdict(Conta)}
     spese = {'fine_turno': Conta(), 'strumenti': Conta()}
+    riuso = Conta()
     turni = {'fine_turno': collections.defaultdict(set), 'strumenti': collections.defaultdict(set)}
     for parte, gruppo in (('fine_turno', etichette), ('strumenti', negati)):
         for i, nomi in sorted(gruppo.items()):
-            ids, dopo = episodio(i)
+            ids, dopo, ks = episodio(i)
             prima = next((testo[k] for k in range(i - 1, -1, -1) if k in testo), None) if parte == 'fine_turno' else None
             quasi = int(bool(prima and dopo and uguale(prima, dopo)))
             turno = bisect.bisect_left(accettati, i)
-            for n in nomi:
+            for pos, n in enumerate(nomi):
                 h = righe_hook[parte][n]
                 h['volte'] += 1
                 h['chiamate_dopo'] += len(ids) / len(nomi)
@@ -634,12 +643,18 @@ def blocchi(reg, da, a):
                 turni[parte][n].add(turno)
                 if parte == 'fine_turno':
                     h['riscritture_quasi_uguali'] += quasi
+                else:                           # B5b: il rifare stretto, fino alla chiamata che riusa lo stesso strumento
+                    riusa = next((chiamata[k] for k in ks if negati_str[i][pos] in usa.get(k, ())), None)
+                    rifatte = ids[:ids.index(riusa) + 1] if riusa else []
+                    h['chiamate_riuso'] += len(rifatte) / len(nomi)
+                    riuso[n] += sum(costo.get(x, 0.0) for x in rifatte) / len(nomi)
     esito = {'finestra': {'da': da, 'a': a},
              'totale': {'fine_turno_respinti': len(etichette), 'strumenti_negati': sum(len(v) for v in negati.values())}}
     for parte in ('fine_turno', 'strumenti'):
         esito[parte] = {n: dict(volte=h['volte'], turni=len(turni[parte][n]), chiamate_dopo=round(h['chiamate_dopo'], 1),
                                 spesa_dopo_usd=round(spese[parte][n], 4),
-                                **({'riscritture_quasi_uguali': h['riscritture_quasi_uguali']} if parte == 'fine_turno' else {}))
+                                **({'riscritture_quasi_uguali': h['riscritture_quasi_uguali']} if parte == 'fine_turno' else
+                                   {'chiamate_riuso': round(h['chiamate_riuso'], 1), 'spesa_riuso_usd': round(riuso[n], 4)}))
                         for n, h in sorted(righe_hook[parte].items(), key=lambda x: -x[1]['volte'])}
     return esito
 
@@ -648,11 +663,12 @@ def tabella_blocchi(b):
     f = b['finestra']
     righe = [f"Blocchi · finestra {f['da'] or 'inizio'} → {f['a'] or 'fine'} (UTC) · fine turno respinti "
              f"{b['totale']['fine_turno_respinti']} · strumenti negati {b['totale']['strumenti_negati']}",
-             'hook · volte · turni · chiamate dopo · $ dopo · riscritture quasi uguali']
+             'hook · volte · turni · chiamate dopo · $ dopo · riscritture quasi uguali · fino al riuso: chiamate · $']
     for parte in ('fine_turno', 'strumenti'):
         for n, v in b[parte].items():
             righe.append(f"{'fine turno' if parte == 'fine_turno' else 'strumento'} {n} · {v['volte']} · {v['turni']} · "
-                         f"{v['chiamate_dopo']} · {v['spesa_dopo_usd']} · {v.get('riscritture_quasi_uguali', '—')}")
+                         f"{v['chiamate_dopo']} · {v['spesa_dopo_usd']} · {v.get('riscritture_quasi_uguali', '—')} · "
+                         + (f"{v['chiamate_riuso']} · {v['spesa_riuso_usd']}" if 'chiamate_riuso' in v else '—'))
     return '\n'.join(righe)
 
 

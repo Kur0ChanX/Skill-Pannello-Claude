@@ -270,6 +270,25 @@ controlla(bool(_R.SENZA_NUMERO), "B5b caso 6: la tabella SENZA_NUMERO c'è")
 for _inizio, _hook in _R.SENZA_NUMERO.items():
     with open(os.path.join(RADICE, ".claude", "hooks", _hook), encoding="utf-8") as f:
         controlla(_inizio in f.read(), f"B5b caso 6: l'inizio «{_inizio}» si ritrova in {_hook}")
+# B5b · strumenti negati: «fino al riuso» = dal blocco alla chiamata che usa di nuovo lo stesso strumento, compresa
+LEGGE = lambda mid, k, m: [ass(mid, "claude-opus-5-5", V(k), T(m), [("Read", {"file_path": "a"})]), esito_strumento(T(m + 1), mid)]
+B7 = blocchi_json([mario("fai y", T(0), "b7"), ass("c5", "claude-opus-5-5", V(1), T(3), [("Bash", {"command": "rm x"})]), negato,
+                   ass("d1", "claude-opus-5-5", V(2), T(5), [("Bash", {"command": "ls"})]), esito_strumento(T(6), "d1")]
+                  + LEGGE("d2", 3, 7) + LEGGE("d3", 4, 9) + LEGGE("d4", 5, 11) + LEGGE("d5", 6, 13)
+                  + [ass("d6", "claude-opus-5-5", V(7), T(15), testo="fatto"), stop(T(16), "b7")])
+g7 = B7["strumenti"].get("guardia", {})
+controlla(g7.get("chiamate_dopo") == 6 and g7.get("chiamate_riuso") == 1,
+          "B5b caso 7: negato, riusato alla chiamata dopo, poi altre 5 → «chiamate dopo» 6 e «fino al riuso» 1", g7)
+controlla(abs(g7.get("spesa_riuso_usd", -1) - (100 * 4 + 50 * 20 + 3000 * 0.20) / 1e6) < 1e-6,
+          "B5b caso 7: la spesa «fino al riuso» è quella della sola chiamata che riusa lo strumento", g7)
+B8 = blocchi_json([mario("fai y", T(0), "b8"), ass("c5", "claude-opus-5-5", V(1), T(3), [("Bash", {"command": "rm x"})]), negato]
+                  + LEGGE("e1", 2, 5) + [ass("e2", "claude-opus-5-5", V(3), T(7), testo="fatto"), stop(T(8), "b8")])
+g8 = B8["strumenti"].get("guardia", {})
+controlla(g8.get("chiamate_dopo") == 2 and g8.get("chiamate_riuso") == 0 and g8.get("spesa_riuso_usd") == 0,
+          "B5b caso 8: negato e mai più usato → «fino al riuso» 0", g8)
+t7, t1 = _R.tabella_blocchi(B7).split("\n"), _R.tabella_blocchi(B1).split("\n")
+controlla("fino al riuso" in t7[1] and t7[2].endswith("· 1.0 · 0.002") and t1[2].endswith("· —"),
+          "B5b: nella tabella la colonna «fino al riuso» (numeri per gli strumenti, «—» per i fine turno)", t7[1:3] + t1[2:3])
 
 # A3 · bolletta del giorno (P2b): 4 giorni italiani (10-13/12), l'11 senza chiamate; un aiutante «analista» il 12
 D = lambda g, hh, mm: f"2026-12-{g:02d}T{hh:02d}:{mm:02d}:00.000Z"
