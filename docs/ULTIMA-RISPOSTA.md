@@ -1,15 +1,23 @@
-# Ultima risposta di Claude (15/12/2026 09:06 ora italiana)
+# Ultima risposta di Claude (15/12/2026 10:01 ora italiana)
+
+**🧠 Strade a confronto**
 
 ✅ FATTO
-- La riga di prova **il programma l'ha scritta** (lo dice il registro della chat, alle 09:01). Resta da sapere se tu la vedi: è il controllo B21 del messaggio di prima.
-- Corretto un difetto dei numeri delle schede: ne aveva dato uno già usato. Ora un numero chiuso non torna più. Prova verde.
+- **Il giudice** (un aiutante col compito di smontare la mia proposta) dice che la cornice regge. Ha trovato 3 difetti veri e li ho corretti:
+  - la prova di come il kit entra nei progetti viene prima del codice;
+  - i Projects sono un bivio, non una tappa sicura;
+  - qualcosa va tolto fin dall'inizio, non solo aggiunto.
+- Su un punto non l'ho seguito. Voleva cambiare in semplici avvisi i controlli che mi fermano più spesso. Per me un controllo esce solo quando il codice fa quel lavoro al suo posto, e solo col tuo sì: sono regole tue.
+- **Terza prova.** Un …
 
-───
+## Domande a Mario
 
-💡 PARERE
-- Prossimo passo, da solo: la rilettura a freddo del piano (un secondo sguardo che prova a smontarlo). Poi le domande per te, la prima è quella su come far viaggiare il kit.
+❓ DOMANDE
 
-───
+**DOMANDA B23 🛑**
 
-⚠️ ATTENZIONE
-- **Spreco**: un avviso segnala un'uscita di 96 KB. È la foto d'esempio caricata nella …
+📌 Di cosa parliamo: stamattina mi hai chiesto di smontare le tue idee e di confrontarle con strade nate da zero, per lavorare al meglio in tutti i progetti e nei 2 account. Il confronto è finito ed è nella tabella qui sopra. Il piano di lavoro si scrive sulla strada che scegli tu. Per questo è una scelta decisiva: il lavoro sul kit resta fermo finché rispondi. Niente foto: è una scelta sul modo di lavorare, nell'app non c'è niente da vedere.
+
+1 · La tua strada, completata · 2 · «Di serie» · 3 · La fusione, a tappe
+
+Consiglio: **3**. Prende il meglio delle altre …
