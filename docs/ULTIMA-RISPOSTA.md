@@ -1,13 +1,11 @@
-# Ultima risposta di Claude (15/12/2026 13:21 ora italiana)
+# Ultima risposta di Claude (15/12/2026 15:53 ora italiana)
 
 ✅ FATTO
-- Ho controllato i 3 passi fatti da Opus. Due vanno bene così.
-- Nel terzo, la **bolletta del giorno** (il conto di quanto costa ogni abitudine della chat), ho trovato due difetti nel giudizio «riuscita»:
-  - un giorno senza lavoro faceva sembrare riuscito un miglioramento che non c'era;
-  - un periodo con più Fable faceva sembrare falliti tutti i miglioramenti.
-- La correzione è scritta nel piano come passo nuovo, con le sue prove. Non è ancora eseguita.
-- Ho chiarito anche il passo successivo, così chi lo esegue non ha dubbi. Tutto salvato su GitHub.
+- Passo A5: presa la misura di partenza di questo progetto e salvata nel repo. Prima ho controllato cosa c'era dentro: solo numeri e nomi tecnici, niente di privato (il repo è pubblico).
+- La tappa 0 è finita, salvo un passo che aspetta te (B25).
+- Corretto un difetto: il tuo «Fable vai e quanto manca…?» non veniva letto come ordine, perché aveva una domanda accanto. Ora una frase così viene capita. 6 prove nuove, tutte verdi.
+- Tutto salvato su GitHub.
 
 ───
-💡 PARERE
-- Il controllo è …
+💡 PARERE · da dove partiamo (numeri misurati su questa chat, dal 12/12)
+- Quasi un terzo del lavoro della chat (32 %) va in …
