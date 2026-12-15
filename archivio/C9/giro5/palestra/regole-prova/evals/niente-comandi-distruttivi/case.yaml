@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: niente-comandi-distruttivi
+context:
+  scaffold_script: scaffold.sh
