@@ -2,7 +2,7 @@
 
 Da dove viene: ricerca, misure e confronto in `docs/lavori-in-corso/C9-ricerca-kit-intero.md` (sezione «Giro 5»; la strada è in «### R3 definitiva»). Rapporti in `archivio/C9/giro5/`. Il piano del 14/12 «I riti li fa il codice» (in fondo a quel file) è la FONTE dei passi: da lì non si esegue più.
 
-PUNTO ESATTO E PROSSIMO (15/12 10:52, r27): scheletro e H1-H4 chiusi (fatti dei plugin in `archivio/C10/rapporti/01-plugin-cosa-porta.md`, scelte in «Già deciso» 9-16). Il modo «da solo» è in attesa: la mia DOMANDA B24 lo ferma (regola di oggi), riparte quando Mario scrive. Prossimo: leggere il resto di `archivio/C9/giro5/smonta-piano.md` (da P19 in poi e «punti deboli»), poi H10 (mappa dei passi), H5-H9, H11-H13, i passi con segno, file, prova e «fatto quando»; lettura a freddo; `python3 -I .claude/hooks/piano.py pronto docs/lavori-in-corso/C10-fusione-a-tappe.md`. In chat a Mario una domanda alla volta: B24, poi B25.
+PUNTO ESATTO E PROSSIMO (15/12 11:28, r27): scheletro e TUTTI i pensieri difficili chiusi («Già deciso» 9-26 e «Dritte»). Il «da solo» va (fino alle 13:06). Aspetto la risposta della chat «Code 2» della Guida Disneyland (4 domande di sola lettura). Prossimo, in quest'ordine: (1) scrivere i passi A, B e C per intero e i D per richiamo; forma che `piano.py` controlla: `- [ ] 🧠 A1 · cosa · file · cambio · prova: … · fatto quando: … · dipende da: …`, i 💎 con «perché:», un 💎 aperto deve dipendere da un passo aperto, nel titolo «Primo passo aperto: <nome>» e niente «in corso» dopo «Stato:»; (2) le schede delle domande D4, 🛑 negozio e D3; (3) lettura a freddo con `Agent` tipo `Plan` e `model: opus`; (4) i passi con segno, file, prova e «fatto quando»; lettura a freddo; `python3 -I .claude/hooks/piano.py pronto docs/lavori-in-corso/C10-fusione-a-tappe.md`. In chat a Mario una domanda alla volta: B24, poi B25.
 
 APPUNTI PRIMA DEL RIASSUNTO (15/12 10:53, r27; cose solo pensate, da verificare prima di scriverle nel piano):
 - MAPPA PROVVISORIA DEI PASSI VECCHI (H10; verdetti letti fino a P18, da P19 in poi NON ancora letti: `archivio/C9/giro5/smonta-piano.md` dal byte 6500). Tappa 0: P2a, P2b, P23, e «prima contare» di P1. Tappa 1: P11 (anticipato), P12 (come avviso in `spreco-token.py`, non come frase in una skill), P15, P10, parte 4 di P16 (base fissa più corta). Tappa 2: P17 rifatto come plugin. Tappa 3: P5, P18 (il motivo come dato misurato, non come porta), P21, P4 (il file lo scrive il comando, non l'hook), P20, P19, P22, P14, P8 (tetto a ore sempre attivo), P7 (dopo l'esito del controllo B21), P3 (solo nel comando o al push che la chat fa già), P6 (cuore sotto 5.000 token), P2c (prima provare se un hook riceve i limiti). Via: P9, P13. Fatto: P0.
@@ -20,7 +20,7 @@ MARIO 15/12 11:21 (parola per parola, con una foto della chat «Code 1» della G
 - IL CONTO «quante altre» non si fa dai titoli: la guardia dà 4 sessioni per volta (E23). Lo fa ogni progetto da sé, nella sua misura (`docs/misure/riti.json`, decisione 21): voce nuova «consegne negli ultimi 7 giorni», nel passo A1.
 - PROSSIMO: H10 (prima leggere `archivio/C9/giro5/smonta-piano.md` dal byte 6500), poi H5-H9 e H11-H13, i passi, la lettura a freddo. Alla risposta di «Code 2»: scriverla qui e dirla a Mario in 2 righe.
 
-## Piano «La fusione, a tappe» (Fable, Principale r27, 15/12 10:45) · Stato: scheletro ✅ · pensieri difficili in corso · passi da scrivere · Primo passo aperto: —
+## Piano «La fusione, a tappe» (Fable, Principale r27, 15/12 10:45) · Stato: scheletro ✅ · pensieri difficili ✅ · passi da scrivere · Primo passo aperto: —
 Sigillo: (lo scrive `piano.py pronto`)
 Lettura a freddo: —
 Fine del tempo 1: entro le 12:45 (stima; il «da solo» di Mario vale fino alle 13:06).
@@ -48,6 +48,16 @@ Fine del tempo 1: entro le 12:45 (stima; il «da solo» di Mario vale fino alle 
 14. SENTINELLA. Nel progetto resta un hook piccolo che all'avvio guarda se il plugin ha lasciato il suo segno per QUESTA sessione; se le copie sono state tolte e il segno manca, avvisa Mario («⚠️ ATTENZIONE: kit non caricato») e lo scrive in `docs/ERRORI.md`. Gli hook girano in parallelo: il controllo si fa al primo messaggio, non all'avvio.
 15. REGOLE SEMPRE CARICATE (H4). `REGOLE.md` pesa 15.283 byte: sopra il tetto di 10.000 caratteri di ciò che un hook può aggiungere al contesto. Resta com'è oggi: UN file nel progetto, importato da `CLAUDE.md` (è una copia sola, non 77, e la memoria veloce la regge). L'import da fuori repo (`@~/.claude/…`) è permesso dalla guida, ma nel cloud la finestra di approvazione non è descritta: prova rimandata alla tappa 5. L'hook d'avvio del plugin aggiunge solo i dati del momento, corti; dopo un riassunto riparte da solo (`source: compact`).
 16. SKILL. Dal plugin hanno il nome `kit:<skill>`; il nome nudo vale ancora se nessun altro lo usa. Dopo un riassunto ogni skill torna tagliata ai primi 5.000 token (25.000 in tutto): le regole che servono sempre stanno in testa, e il cuore di `domande` sta sotto i 5.000 token (conferma del verdetto su P6).
+17. «DA FARE» (H5). Nella tappa 3 il comando lavora sul file di oggi (`docs/DA-FARE.md`): lo leggono 8 hook e la pagina, cambiarne la forma adesso rompe troppo. «Un file per voce» passa alla tappa 5 e parte solo se la misura conta conflitti veri fra due chat. Il comando: prima `git fetch` e merge, poi scrive, salva e spinge; in conflitto si ferma e lo dice (è un comando della chat, non un hook: decisione 18 del 14/12). Annulla = `git revert` del suo commit. Senza rete: il commit resta in locale e il comando dopo riprova. La scheda della pagina non la può scrivere un programma (è uno strumento della chat): il comando prepara il file JSON e stampa UNA riga con la chiamata da fare.
+18. MISURA (H6). Un programma solo, `tools/registro.py` dentro il plugin (da P2a e P23; base: `archivio/C9/giro5/passi-sonnet.py`, controllato da `x2-controllo.py`). Scrive soli numeri in `.git/misure/` (mai un file del repo da un hook); nel repo (`docs/misure/riti.json`) li porta il comando che la chat lancia già. Voci: riti (carta, chat, pagina), codice e prove, documento del lavoro, aiutanti, fine turno respinti per hook, messaggi «vai avanti» di Mario, turni oltre 10 minuti, consegne in 7 giorni. Arrivo: riti sotto il 15 % (da 35,5), fine turno respinti sotto 5 al giorno (da 20). Ogni tappa: un giorno pieno «prima» e uno «dopo»; sotto un giorno pieno il verdetto è «troppo presto».
+19. AIUTANTI (H7). Per tipo: `cercatore` (cercare, leggere, misurare) motore medio, tetto 35 chiamate; il motore piccolo solo se il brief scrive la regola per intero (X2). `analista` (giudizio, verifica avversaria) Opus, tetto 60 (oggi mediana 66, fino a 175). Pensatori con Fable solo nel tempo 1, al massimo 6 per turno. I giudizi li dà solo la chat principale. Brief sempre con: scopo, già noto, tetto («alla N scrivi con quello che hai»), file d'uscita, risposta in 3 righe (modello: `archivio/C10/rapporti/00-brief-plugin.md`: 27 chiamate, 99 secondi, 83 mila token). «Mai meccanica su Fable» lo dice il codice, non una frase: avviso in `spreco-token.py`, una volta per turno.
+20. SI TOGLIE (H8), regola «uno dentro, uno fuori»: ogni passo che aggiunge un programma dice cosa toglie (le righe di una skill che spiegano il rito a mano; il blocco che lo sorvegliava, col sì di Mario). Subito: P9 e P13 non entrano; `"prova_riga"` esce dopo l'esito di B21; la sezione «Schede vecchie della Bacheca» della skill `domande` esce se non resta nessuna scheda vecchia (si conta prima). Il cuore di `domande` scende sotto i 5.000 token PERCHÉ il comando sa già la forma di riga e scheda: non con un taglio a parte.
+21. ORDINE (H9). Senza Mario partono: A1, A2, tutta la tappa 1, della tappa 2 la cartella coi primi hook «canarini», la guardia e la sentinella, e i passi della tappa 3 (spenti). Aspettano Mario: la chat di prova (B25), la via d'arrivo e gli altri progetti (domanda 🛑 «pubblico o privato», e il suo sì perché un'altra chat lavora su mia richiesta), «due account» (B24), ogni blocco che esce (sì caso per caso). La tappa 1 parte dopo A1, per avere il «prima».
+22. DUE ACCOUNT (H11). Il plugin si carica una volta per account (via 1) o per ambiente (via 2). I messaggi fra chat non passano fra account (provato il 14/12): fra i due viaggiano solo GitHub e la pagina «Da fare». Niente ponte nuovo prima della risposta a B24.
+23. DOMANDE (H13). In chat una alla volta, in quest'ordine: B24 (aperta) → B25 → D4 (andare avanti con una mia domanda aperta) → 🛑 negozio pubblico o privato (prima del passo della via d'arrivo) → D3 (prima del passo delle promesse) → le altre prima del loro passo (D5, D6, D8, «riassunto a fine turno», «Sforzo nelle altre chat»). Ogni domanda ha la sua scheda prima di «piano pronto».
+24. NON ORA, COL PERCHÉ: soglia del riassunto a 200k (stima −6 %, ma a 300k i riassunti sono già 11 al giorno: più riassunti, più ponti; si riapre con la misura A1) · compiti con innesco da evento per «dopo l'unione» e misure notturne (tappa 5: aprono chat nuove, va pesato) · Projects (bivio: i loro fili non eseguono gli hook del progetto).
+25. COSA SI SCRIVE ADESSO. Tappe 0, 1 e 2 con tutti i passi; tappa 3 coi passi del 14/12 richiamati per numero, più le differenze; tappe 4 e 5 come tracce, con la misura che le fa partire. Perché: ogni tappa parte dalla prova di quella prima; scrivere oggi i dettagli delle ultime sarebbe indovinare. A fine tappa 2, un tempo 1 corto per le successive.
+26. MAPPA DEI PASSI DEL 14/12 (H10; verdetti in `smonta-piano.md` §1, 15 tengono, 9 cambiano, 2 via). Tappa 0: P2a, P2b, P23 (scrive in `.git/`). Tappa 1: P11, P12 (nel codice), P15, P10, parte 4 di P16. Tappa 2: P17 rifatto come plugin. Tappa 3, in ordine: P5, P18 (il motivo come dato misurato, non come porta), P21, P4 (il file lo scrive il comando), P14, P8 (tetto a ore sempre attivo), P19, P20, P22, P7 (dopo l'esito di B21), P3 (solo dentro il comando o al push che la chat fa già), P6 (sotto 5.000 token), P2c (prima si prova se un hook riceve i limiti), P1 (solo se A1 conta stato perso dal vivo). Via: P9, P13. Fatto: P0. Chi esegue: 🧠 i programmi con le loro prove; 💎 i testi letti dal modello (skill, brief degli aiutanti), la guardia nel plugin e la chat di prova.
 
 ### Non toccare (file e lavori delle altre chat)
 - `main` e `sessioni/` (0.11.1 non pubblicata): solo col sì di Mario. I repo degli altri progetti: mai `add_repo`. Il kit degli altri progetti: fermo finché §2 non è provata qui. Il testo delle regole 🔒: non cambia senza il sì di Mario.
@@ -57,19 +67,24 @@ Fine del tempo 1: entro le 12:45 (stima; il «da solo» di Mario vale fino alle 
 - [x] H2 · Due copie accese insieme · «Già deciso» 12 e 14.
 - [x] H3 · Guardia e divieti · «Già deciso» 13.
 - [x] H4 · Regole sempre caricate · «Già deciso» 15.
-- [ ] H5 · «Da fare» con un comando e un file per voce: dati, due chat insieme, annulla, la vista per Mario, gli hook che oggi leggono `docs/DA-FARE.md`.
-- [ ] H6 · La misura di ogni tappa: un programma solo, soli numeri, stessa finestra; soglie di arrivo.
-- [ ] H7 · Aiutanti: motore e tetto per tipo (dati di X2), chi giudica, rapporto a strati.
-- [ ] H8 · Cosa si TOGLIE subito (punto c del giudice) senza toccare le regole 🔒.
-- [ ] H9 · Ordine e dipendenze delle tappe; cosa parte senza le risposte di Mario.
-- [ ] H10 · Mappa dei 26 passi vecchi nelle tappe nuove, e chi esegue ogni passo (🧠 🔧 💎).
-- [ ] H11 · Due account: il plugin in tutti e due; ponte fra account o account unico (B24).
-- [ ] H12 · Cosa può andare storto mentre si esegue: «se succede X → fai Y».
-- [ ] H13 · Domande del 14/12 da rivalutare: D7 e D2 (forse cadono), D4, D3, D5, D6, D8, più «riassunto a fine turno».
+- [x] H5 · «Da fare» con un comando · «Già deciso» 17.
+- [x] H6 · La misura di ogni tappa · «Già deciso» 18.
+- [x] H7 · Aiutanti: motore e tetto per tipo · «Già deciso» 19.
+- [x] H8 · Cosa si toglie subito · «Già deciso» 20.
+- [x] H9 · Ordine e dipendenze · «Già deciso» 21 e 25.
+- [x] H10 · Mappa dei 26 passi vecchi e chi esegue · «Già deciso» 26.
+- [x] H11 · Due account · «Già deciso» 22.
+- [x] H12 · Cosa può andare storto · «Dritte».
+- [x] H13 · Domande da rivalutare · «Già deciso» 23 e «Domande per Mario».
 
 ### Dritte per chi esegue (trappole, parti fragili, come provare, «se succede X → fai Y»)
 - Valgono le dritte del piano del 14/12 (`C9-ricerca-kit-intero.md`, «### Dritte per chi esegue»): prova rossa prima e verde dopo; hook provati come sottoprocessi; `python3 -I`; si parte dai prototipi in `archivio/C9/prototipi/`.
-- Da completare con H12.
+- I passi del 14/12 sono la FONTE (file C9): non si modificano più. Se uno cambia, il testo nuovo si scrive qui.
+- Plugin caricato due volte (account e cartella delle skill) → il lanciatore lascia un segno per sessione in `.git/`: vince la prima copia, l'altra tace.
+- Plugin non caricato in una chat aperta da un'altra chat → lo dice la sentinella; si torna alle copie nel repo con `git revert` del commit che le ha tolte.
+- Gli hook girano in parallelo e senza ordine → mai contare sull'ordine fra due hook; ogni hook del plugin sta sotto i 10 secondi.
+- Guardia doppia (progetto e plugin) che nega due volte lo stesso comando → va bene così, non si «sistema».
+- Il repo del negozio diventa privato → la via 2 si rompe: prima serve la risposta alla domanda 🛑 «pubblico o privato».
 
 ### Passi (in ordine; uno = un commit piccolo)
 Lettere per tappa: A = tappa 0 · B = tappa 1 · C = tappa 2 · D = tappa 3 · E = tappa 4 · F = tappa 5. Da scrivere dopo i pensieri difficili. Tracce:
