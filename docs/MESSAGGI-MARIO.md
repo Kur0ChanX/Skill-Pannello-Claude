@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-14 14:18 · 01Rwcxc48Y5h
-prendi anche tutto il KiT RVC che alla fine è valido per tutti e mogliorano di molto solo pro niente contro
-
 ## 2026-12-14 15:03 · 01Rwcxc48Y5h
 ok continua da solo se vuoi aggiungi aiutanti che ti servono per migliorare il lavoro non per velocizzare
 
@@ -128,3 +125,6 @@ Fable vai e quanto manca al completamento di tutto?
 
 ## 2026-12-15 17:59 · 01Rwcxc48Y5h
 continua da solo
+
+## 2026-12-15 19:15 · 01Rwcxc48Y5h
+vai con Fable
