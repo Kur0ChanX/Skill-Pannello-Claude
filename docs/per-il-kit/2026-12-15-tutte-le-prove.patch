@@ -1,0 +1,304 @@
+diff --git a/.claude/skills/nuova-regola/SKILL.md b/.claude/skills/nuova-regola/SKILL.md
+index 0e2ef25..6714584 100644
+--- a/.claude/skills/nuova-regola/SKILL.md
++++ b/.claude/skills/nuova-regola/SKILL.md
+@@ -40,7 +40,7 @@ Una frase si dimentica, un hook no: se si può controllare, va imposta. Una rego
+ 1. `docs/kit-progetto/VERSIONE` = «Kit N · gg/mm/aaaa · Preferenze vP» (dal Kit 39, Mario 18/11: numero intero di 2 cifre). N sale di 1 a ogni versione del kit; P = versione delle Preferenze, sale solo se cambia il loro testo.
+ 2. La stessa versione in testa a `REGOLE.md` («Kit N · gg/mm/aaaa») e quella delle Preferenze in testa a `docs/PREFERENZE-CLAUDE.md` («vP · gg/mm/aaaa · …»).
+ 3. `python3 -I tools/fai-kit.py`: copia le skill del kit, impostazioni e Preferenze; genera `PREFERENZE-CHAT.txt`; si ferma oltre i tetti o con versioni diverse.
+-4. `python3 -I tools/fai-pacchetto.py`: pacchetto per gli altri progetti. Poi le prove degli hook (`python3 -I tools/test-*.py`) e `--controlla` di tutti e due.
++4. `python3 -I tools/fai-pacchetto.py`: pacchetto per gli altri progetti. Poi tutte le prove (`python3 -I tools/tutte-le-prove.py`: 4 alla volta, stampa solo le rosse) e `--controlla` di tutti e due.
+ - Progetto che non è la fonte: il kit non lo cambio. Se serve subito, la regola va nel `CLAUDE.md` del progetto; una riga in `docs/DA-FARE.md` («regola da portare nel kit») e lo dico a Mario.
+ 
+ ## 4. Pulizia (a ogni versione nuova del kit: nella fonte dopo il punto 3, negli altri progetti dopo il pacchetto)
+diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
+new file mode 100644
+index 0000000..e5594fb
+--- /dev/null
++++ b/tools/test-tutte-le-prove.py
+@@ -0,0 +1,154 @@
++#!/usr/bin/env python3
++# Prova di tools/tutte-le-prove.py (C10 B3). Solo cartelle FINTE con prove finte: mai le prove vere (niente giri
++# dentro i giri). Uno strumento che dà il verde va provato: se sbaglia lui, sbagliano tutti i giri dopo.
++# Uso: python3 -I tools/test-tutte-le-prove.py
++import os
++import subprocess
++import sys
++import tempfile
++import time
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++STR = os.path.join(QUI, "tutte-le-prove.py")
++ok_n = 0
++
++
++def controlla(cond, nome, extra=""):
++    global ok_n
++    if not cond:
++        print("FALLITA:", nome, "·", str(extra)[:600])
++        sys.exit(1)
++    ok_n += 1
++
++
++def gira(cartella, *opz):
++    r = subprocess.run([sys.executable, "-I", STR, "--cartella", cartella, *opz], stdin=subprocess.DEVNULL,
++                       capture_output=True, text=True, timeout=90)
++    return r.returncode, r.stdout + r.stderr
++
++
++def nuova(base, nome, **prove):
++    """Cartella finta `<base>/<nome>/tools` con una prova per voce (`a_b` diventa `test-a-b.py`)."""
++    d = os.path.join(base, nome, "tools")
++    os.makedirs(d)
++    for chiave, corpo in prove.items():
++        with open(os.path.join(d, "test-" + chiave.replace("_", "-") + ".py"), "w", encoding="utf-8") as f:
++            f.write(corpo)
++    return d
++
++
++def vivo(pid):
++    try:
++        with open(f"/proc/{pid}/stat", encoding="utf-8", errors="replace") as f:
++            return f.read().rsplit(")", 1)[1].split()[0] != "Z"
++    except (OSError, IndexError):
++        return False
++
++
++VERDE = "print('SPIA-VERDE')\n"
++LEGGE = "import sys\nsys.stdin.read()\nprint('SPIA-VERDE')\n"
++ROTTA = "import sys\nfor i in range(1, 9):\n    print('riga', i)\nprint()\nsys.exit(1)\n"
++ECCEZIONE = "raise RuntimeError('SPIA-ECC')\n"
++ESCE3 = "import sys\nprint('x' * 900)\nsys.exit(3)\n"
++
++with tempfile.TemporaryDirectory() as base:
++    # 1 · tutte verdi: esce 0, una riga sola, le verdi tacciono; la tastiera è chiusa (una prova la legge)
++    d = nuova(base, "verdi", uno=VERDE, due=VERDE, legge=LEGGE)
++    c, u = gira(d)
++    controlla(c == 0, "1 tutte verdi → esce 0", u)
++    controlla(u.strip().startswith("3 prove · 3 verdi · 0 rosse · ") and u.strip().endswith("(4 alla volta)"),
++              "1 il totale", u)
++    controlla(len(u.strip().splitlines()) == 1 and "SPIA-VERDE" not in u and "ROSSA" not in u, "1 le verdi tacciono", u)
++
++    # 2 · una rossa: esce 1 col suo nome e le ultime 5 righe non vuote, non di più
++    d = nuova(base, "una-rossa", uno=VERDE, due=VERDE, tre=VERDE, rotta=ROTTA)
++    c, u = gira(d)
++    controlla(c == 1, "2 una rossa → esce 1", u)
++    controlla("ROSSA test-rotta.py · esce 1" in u, "2 il nome della rossa", u)
++    controlla("    riga 4\n" in u and "    riga 8\n" in u and "riga 3" not in u, "2 le ultime 5 righe", u)
++    controlla("4 prove · 3 verdi · 1 rossa · " in u, "2 il totale", u)
++    controlla("test-uno.py" not in u, "2 le verdi non si nominano", u)
++
++    # 3 · errore di Python e codice diverso da 1: rosse tutte e due; la riga lunga è tagliata
++    d = nuova(base, "errori", eccezione=ECCEZIONE, esce3=ESCE3)
++    c, u = gira(d)
++    controlla(c == 1 and "RuntimeError: SPIA-ECC" in u, "3 l'errore di Python si vede", u)
++    controlla("ROSSA test-esce3.py · esce 3" in u and "2 prove · 0 verdi · 2 rosse · " in u, "3 esce 3 è rossa", u)
++    controlla("x" * 300 in u and "x" * 301 not in u, "3 riga tagliata a 300", u[:200])
++
++    # 4 · tempo scaduto = rossa, e il figlio della prova non resta appeso
++    segno = os.path.join(base, "pid-figlio")
++    lenta = ("import subprocess, sys, time\n"
++             "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'])\n"
++             f"open({segno!r}, 'w').write(str(p.pid))\n"
++             "print('SPIA-PRIMA', flush=True)\ntime.sleep(120)\n")
++    d = nuova(base, "lenta", lenta=lenta, uno=VERDE)
++    t0 = time.monotonic()
++    c, u = gira(d, "--tempo", "2")
++    durata = time.monotonic() - t0
++    controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo 2 s" in u, "4 tempo scaduto → rossa", u)
++    controlla("SPIA-PRIMA" in u and "2 prove · 1 verde · 1 rossa · " in u, "4 coda e totale", u)
++    controlla(durata < 30, "4 non aspetta la prova lenta", durata)
++    pid = int(open(segno).read())
++    fine = time.monotonic() + 5
++    while vivo(pid) and time.monotonic() < fine:
++        time.sleep(0.1)
++    controlla(not vivo(pid), "4 il figlio della prova è fermo", pid)
++
++    # 5 · insieme davvero: 4 prove che si aspettano a vicenda; una alla volta non si incontrano (controprova)
++    def incontro(dove, attesa):
++        return ("import os, sys, time\n"
++                f"d = {dove!r}\n"
++                "mio = os.path.join(d, 'qui-%d' % os.getpid())\n"
++                "open(mio, 'w').close()\n"
++                f"fine = time.monotonic() + {attesa}\n"
++                "while time.monotonic() < fine:\n"
++                "    if len(os.listdir(d)) >= 4:\n        sys.exit(0)\n"
++                "    time.sleep(0.05)\n"
++                "os.remove(mio)\nprint('SOLA')\nsys.exit(1)\n")  # chi resta sola toglie il suo segno
++    for nome, attesa, opz, atteso in (("insieme", 30, (), 0), ("in-fila", 0.4, ("--insieme", "1"), 1)):
++        piazza = os.path.join(base, "piazza-" + nome)
++        os.makedirs(piazza)
++        d = nuova(base, nome, **{f"p{i}": incontro(piazza, attesa) for i in range(4)})
++        c, u = gira(d, *opz)
++        controlla(c == atteso, f"5 {nome} → esce {atteso}", u)
++    controlla("4 prove · 0 verdi · 4 rosse · " in u and "(1 alla volta)" in u, "5 in fila: 4 rosse", u)
++
++    # 6 · mai più di N insieme (qui 2 su 6 prove)
++    sala = os.path.join(base, "sala")
++    troppi = os.path.join(base, "TROPPI")
++    os.makedirs(sala)
++    tetto = ("import os, time\n"
++             f"mio = os.path.join({sala!r}, str(os.getpid()))\n"
++             "open(mio, 'w').close()\n"
++             f"if len(os.listdir({sala!r})) > 2:\n    open({troppi!r}, 'w').close()\n"
++             "time.sleep(0.3)\nos.remove(mio)\n")
++    d = nuova(base, "tetto", **{f"p{i}": tetto for i in range(6)})
++    c, u = gira(d, "--insieme", "2")
++    controlla(c == 0 and "6 prove · 6 verdi · 0 rosse · " in u and "(2 alla volta)" in u, "6 il giro a 2", u)
++    controlla(not os.path.exists(troppi), "6 mai più di 2 insieme")
++
++    # 7 · ordine fisso (alfabetico, non d'arrivo) e cartella di lavoro = la radice, come a mano
++    d = nuova(base, "ordine", a="import os, sys, time\ntime.sleep(0.6)\nprint('CWD', os.getcwd())\nsys.exit(1)\n",
++              b="import sys\nsys.exit(1)\n")
++    c, u = gira(d)
++    controlla(c == 1 and 0 <= u.find("ROSSA test-a.py") < u.find("ROSSA test-b.py"), "7 ordine alfabetico", u)
++    controlla("CWD " + os.path.realpath(os.path.dirname(d)) in u.replace(os.path.dirname(d), os.path.realpath(
++        os.path.dirname(d))), "7 parte dalla radice", u)
++
++    # 8 · --tempi: in fondo le più lente
++    d = nuova(base, "tempi", lenta="import time\ntime.sleep(1.2)\n", uno=VERDE)
++    c, u = gira(d, "--tempi")
++    controlla(c == 0 and u.strip().splitlines()[-1].startswith("più lente: test-lenta.py 1 s"), "8 le più lente", u)
++
++    # 9 · uso sbagliato: mai un «tutto verde» senza prove
++    vuota = os.path.join(base, "vuota")
++    os.makedirs(vuota)
++    c, u = gira(vuota)
++    controlla(c == 2 and "nessuna prova" in u, "9 cartella vuota → esce 2", u)
++    c, u = gira(os.path.join(base, "non-esiste"))
++    controlla(c == 2 and "non c'è" in u, "9 cartella che non c'è → esce 2", u)
++    c, u = gira(d, "--insieme", "0")
++    controlla(c == 2, "9 --insieme 0 → esce 2", u)
++
++print(f"OK · {ok_n} controlli · ERRORI 0")
+diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
+new file mode 100644
+index 0000000..cd0c5e9
+--- /dev/null
++++ b/tools/tutte-le-prove.py
+@@ -0,0 +1,125 @@
++#!/usr/bin/env python3
++# Lancia le prove del kit (tools/test-*.py) quattro alla volta (C10 B3). Stampa solo le rosse e il totale.
++# Uso: python3 -I tools/tutte-le-prove.py [--insieme 4] [--tempo 240] [--cartella tools] [--tempi]
++# Esce 0 = tutte verdi · 1 = almeno una rossa (codice diverso da 0 o tempo scaduto) · 2 = uso sbagliato o nessuna
++# prova trovata · 130 = interrotto. Ogni prova parte come a mano dalla radice (`python3 -I tools/test-x.py`),
++# senza tastiera e in un gruppo di processi suo: a tempo scaduto si ferma tutto il gruppo, figli compresi (E27).
++import argparse
++import glob
++import os
++import queue
++import signal
++import subprocess
++import sys
++import tempfile
++import threading
++import time
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++CODA = 5          # righe mostrate di una prova rossa
++LARGA = 300       # caratteri al massimo per riga
++_vivi = set()
++_lucchetto = threading.Lock()
++_basta = threading.Event()
++
++
++def ferma(p):
++    """Ferma il gruppo di processi di una prova ancora viva (il gruppo è suo: `start_new_session`)."""
++    try:
++        os.killpg(p.pid, signal.SIGKILL)
++    except (ProcessLookupError, PermissionError):
++        pass
++
++
++def lancia(percorso, tempo, radice):
++    inizio = time.monotonic()
++    with tempfile.TemporaryFile() as uscita:
++        p = subprocess.Popen([sys.executable, "-I", percorso], stdin=subprocess.DEVNULL, stdout=uscita,
++                             stderr=subprocess.STDOUT, cwd=radice, start_new_session=True)
++        with _lucchetto:
++            _vivi.add(p)
++        scaduto = False
++        try:
++            codice = p.wait(timeout=tempo)
++        except subprocess.TimeoutExpired:
++            scaduto = True
++            ferma(p)
++            codice = p.wait()
++        finally:
++            with _lucchetto:
++                _vivi.discard(p)
++        uscita.seek(0)
++        testo = uscita.read().decode("utf-8", "replace")
++    righe = [r.rstrip()[:LARGA] for r in testo.splitlines() if r.strip()]
++    perche = f"tempo scaduto dopo {tempo} s" if scaduto else f"esce {codice}"
++    return {"rossa": scaduto or codice != 0, "perche": perche, "coda": righe[-CODA:],
++            "secondi": time.monotonic() - inizio}
++
++
++def lavoratore(coda, esiti, tempo, radice):
++    while not _basta.is_set():
++        try:
++            percorso = coda.get_nowait()
++        except queue.Empty:
++            return
++        esiti[os.path.basename(percorso)] = lancia(percorso, tempo, radice)
++
++
++def conta(n, uno, tanti):
++    return f"{n} {uno if n == 1 else tanti}"
++
++
++def main():
++    ap = argparse.ArgumentParser(description="Le prove del kit, più d'una alla volta: solo le rosse e il totale.")
++    ap.add_argument("--insieme", type=int, default=4, help="quante prove insieme (4)")
++    ap.add_argument("--tempo", type=int, default=240, help="secondi al massimo per prova (240); scaduto = rossa")
++    ap.add_argument("--cartella", default=QUI, help="dove stanno le test-*.py (tools/)")
++    ap.add_argument("--tempi", action="store_true", help="in fondo, le 3 prove più lente")
++    a = ap.parse_args()
++    if a.insieme < 1 or a.tempo < 1:
++        print("uso sbagliato: --insieme e --tempo partono da 1")
++        return 2
++    cartella = os.path.abspath(a.cartella)
++    if not os.path.isdir(cartella):
++        print(f"uso sbagliato: la cartella non c'è: {cartella}")
++        return 2
++    prove = sorted(glob.glob(os.path.join(glob.escape(cartella), "test-*.py")))
++    if not prove:
++        print(f"nessuna prova (test-*.py) in {cartella}")
++        return 2
++    coda = queue.Queue()
++    for p in prove:
++        coda.put(p)
++    esiti = {}
++    inizio = time.monotonic()
++    fili = [threading.Thread(target=lavoratore, args=(coda, esiti, a.tempo, os.path.dirname(cartella)), daemon=True)
++            for _ in range(min(a.insieme, len(prove)))]
++    for f in fili:
++        f.start()
++    try:
++        for f in fili:
++            while f.is_alive():
++                f.join(0.5)
++    except KeyboardInterrupt:
++        _basta.set()
++        with _lucchetto:
++            for p in list(_vivi):
++                if p.poll() is None:
++                    ferma(p)
++        print(f"interrotto: {len(esiti)} prove finite su {len(prove)}")
++        return 130
++    rosse = [(n, e) for n, e in sorted(esiti.items()) if e["rossa"]]
++    for nome, e in rosse:
++        print(f"ROSSA {nome} · {e['perche']}")
++        for riga in e["coda"]:
++            print("    " + riga)
++    print(f"{conta(len(esiti), 'prova', 'prove')} · {conta(len(esiti) - len(rosse), 'verde', 'verdi')} · "
++          f"{conta(len(rosse), 'rossa', 'rosse')} · {round(time.monotonic() - inizio)} s ({a.insieme} alla volta)")
++    if a.tempi:
++        lente = sorted(esiti.items(), key=lambda x: -x[1]["secondi"])[:3]
++        print("più lente: " + " · ".join(f"{n} {round(e['secondi'])} s" for n, e in lente))
++    return 1 if rosse or len(esiti) != len(prove) else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())

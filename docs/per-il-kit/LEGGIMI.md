@@ -204,3 +204,8 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 ## 44. `piano.py`: l'ordine in testa, poi una domanda su altro, è una scelta (15/12, C10, difetto trovato)
 - `.claude/hooks/piano.py`: «fable vai» in `SCELTA_FABLE`; con un «?» la scelta vale solo se sta in testa ed è chiusa da un segno o da «e», «poi», «ma» (`ORDINE_POI_DOMANDA`). Guasto provato: «Fable vai e quanto manca al completamento di tutto?» lasciava il fermo «PIANO PRONTO». «vai con Fable?» e «se vai con Fable quanto costa?» restano domande.
 - Patch: `docs/per-il-kit/2026-12-15-piano-fable-vai.patch`. Prova: `python3 -I tools/test-piano.py`, 357 controlli (6 nuovi).
+
+## 45. `tools/tutte-le-prove.py`: le prove 4 alla volta (15/12, C10 B3)
+- `tools/tutte-le-prove.py` (nuovo): lancia `tools/test-*.py` 4 alla volta (`--insieme`), 240 secondi al massimo l'una (`--tempo`; scaduto = rossa, e si ferma tutto il gruppo di processi della prova); stampa solo le rosse (nome, ultime 5 righe) e il totale; esce 0, 1 (almeno una rossa) o 2 (nessuna prova trovata: mai un verde a vuoto); `--cartella`, `--tempi`. Qui: 62 prove in 85 secondi, prima 290 in fila, stessi esiti.
+- `.claude/skills/nuova-regola/SKILL.md`, passo 4: il comando `python3 -I tools/test-*.py` (lancia solo la prima prova, le altre diventano argomenti) diventa `python3 -I tools/tutte-le-prove.py`.
+- Patch: `docs/per-il-kit/2026-12-15-tutte-le-prove.patch` (3 file). Prova: `python3 -I tools/test-tutte-le-prove.py`, 26 controlli.

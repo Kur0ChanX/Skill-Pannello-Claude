@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+# Lancia le prove del kit (tools/test-*.py) quattro alla volta (C10 B3). Stampa solo le rosse e il totale.
+# Uso: python3 -I tools/tutte-le-prove.py [--insieme 4] [--tempo 240] [--cartella tools] [--tempi]
+# Esce 0 = tutte verdi · 1 = almeno una rossa (codice diverso da 0 o tempo scaduto) · 2 = uso sbagliato o nessuna
+# prova trovata · 130 = interrotto. Ogni prova parte come a mano dalla radice (`python3 -I tools/test-x.py`),
+# senza tastiera e in un gruppo di processi suo: a tempo scaduto si ferma tutto il gruppo, figli compresi (E27).
+import argparse
+import glob
+import os
+import queue
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+CODA = 5          # righe mostrate di una prova rossa
+LARGA = 300       # caratteri al massimo per riga
+_vivi = set()
+_lucchetto = threading.Lock()
+_basta = threading.Event()
+
+
+def ferma(p):
+    """Ferma il gruppo di processi di una prova ancora viva (il gruppo è suo: `start_new_session`)."""
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def lancia(percorso, tempo, radice):
+    inizio = time.monotonic()
+    with tempfile.TemporaryFile() as uscita:
+        p = subprocess.Popen([sys.executable, "-I", percorso], stdin=subprocess.DEVNULL, stdout=uscita,
+                             stderr=subprocess.STDOUT, cwd=radice, start_new_session=True)
+        with _lucchetto:
+            _vivi.add(p)
+        scaduto = False
+        try:
+            codice = p.wait(timeout=tempo)
+        except subprocess.TimeoutExpired:
+            scaduto = True
+            ferma(p)
+            codice = p.wait()
+        finally:
+            with _lucchetto:
+                _vivi.discard(p)
+        uscita.seek(0)
+        testo = uscita.read().decode("utf-8", "replace")
+    righe = [r.rstrip()[:LARGA] for r in testo.splitlines() if r.strip()]
+    perche = f"tempo scaduto dopo {tempo} s" if scaduto else f"esce {codice}"
+    return {"rossa": scaduto or codice != 0, "perche": perche, "coda": righe[-CODA:],
+            "secondi": time.monotonic() - inizio}
+
+
+def lavoratore(coda, esiti, tempo, radice):
+    while not _basta.is_set():
+        try:
+            percorso = coda.get_nowait()
+        except queue.Empty:
+            return
+        esiti[os.path.basename(percorso)] = lancia(percorso, tempo, radice)
+
+
+def conta(n, uno, tanti):
+    return f"{n} {uno if n == 1 else tanti}"
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Le prove del kit, più d'una alla volta: solo le rosse e il totale.")
+    ap.add_argument("--insieme", type=int, default=4, help="quante prove insieme (4)")
+    ap.add_argument("--tempo", type=int, default=240, help="secondi al massimo per prova (240); scaduto = rossa")
+    ap.add_argument("--cartella", default=QUI, help="dove stanno le test-*.py (tools/)")
+    ap.add_argument("--tempi", action="store_true", help="in fondo, le 3 prove più lente")
+    a = ap.parse_args()
+    if a.insieme < 1 or a.tempo < 1:
+        print("uso sbagliato: --insieme e --tempo partono da 1")
+        return 2
+    cartella = os.path.abspath(a.cartella)
+    if not os.path.isdir(cartella):
+        print(f"uso sbagliato: la cartella non c'è: {cartella}")
+        return 2
+    prove = sorted(glob.glob(os.path.join(glob.escape(cartella), "test-*.py")))
+    if not prove:
+        print(f"nessuna prova (test-*.py) in {cartella}")
+        return 2
+    coda = queue.Queue()
+    for p in prove:
+        coda.put(p)
+    esiti = {}
+    inizio = time.monotonic()
+    fili = [threading.Thread(target=lavoratore, args=(coda, esiti, a.tempo, os.path.dirname(cartella)), daemon=True)
+            for _ in range(min(a.insieme, len(prove)))]
+    for f in fili:
+        f.start()
+    try:
+        for f in fili:
+            while f.is_alive():
+                f.join(0.5)
+    except KeyboardInterrupt:
+        _basta.set()
+        with _lucchetto:
+            for p in list(_vivi):
+                if p.poll() is None:
+                    ferma(p)
+        print(f"interrotto: {len(esiti)} prove finite su {len(prove)}")
+        return 130
+    rosse = [(n, e) for n, e in sorted(esiti.items()) if e["rossa"]]
+    for nome, e in rosse:
+        print(f"ROSSA {nome} · {e['perche']}")
+        for riga in e["coda"]:
+            print("    " + riga)
+    print(f"{conta(len(esiti), 'prova', 'prove')} · {conta(len(esiti) - len(rosse), 'verde', 'verdi')} · "
+          f"{conta(len(rosse), 'rossa', 'rosse')} · {round(time.monotonic() - inizio)} s ({a.insieme} alla volta)")
+    if a.tempi:
+        lente = sorted(esiti.items(), key=lambda x: -x[1]["secondi"])[:3]
+        print("più lente: " + " · ".join(f"{n} {round(e['secondi'])} s" for n, e in lente))
+    return 1 if rosse or len(esiti) != len(prove) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
