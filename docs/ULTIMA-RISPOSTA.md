@@ -1,12 +1,11 @@
-# Ultima risposta di Claude (15/12/2026 19:37 ora italiana)
+# Ultima risposta di Claude (15/12/2026 20:23 ora italiana)
 
 ✅ FATTO
-- Passo B5b chiuso: lo strumento che conta i blocchi ora misura giusto anche gli strumenti negati (quanto costa rifare una cosa dopo un «no»).
-- Guardando i numeri ho trovato un difetto in più e l'ho corretto. In 5 casi su 23 contava come «rifatto» il messaggio stesso che era stato bloccato.
-- Il costo vero dei «no» agli strumenti è molto più basso: circa 2,4 $ in 4 giorni, non 6,3 $.
-- Prove: 62 su 62 verdi. La prova nuova era rossa prima della correzione, come deve essere.
-- Salvato su GitHub (commit `0200169`, uguale in locale e su GitHub).
+- Passo C4, primo esito certo: il plugin copiato nella cartella personale non si carica in una chat già aperta. Ho aspettato una fine turno e ho riprovato: niente segno. Parte solo all'avvio di una chat nuova.
+- Secondo tentativo fatto: ho copiato il plugin anche nella cartella dei mod in prova di questa chat. È la strada che usa già la mod Sforzo.
+- Punto esatto salvato su GitHub (commit `84499d0`, uguale in locale e su GitHub).
 
 ───
 💡 PARERE
-- I «no» agli strumenti …
+- L'esito del secondo tentativo si legge solo al turno dopo: i mod in prova si caricano quando il turno finisce.
+- Se funziona, i passi dopo …
