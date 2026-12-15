@@ -419,6 +419,15 @@ def sessioni_7_giorni():
     return len({m.rstrip('/').rsplit('/', 1)[-1] for m in SESSIONE.findall(corpi)})
 
 
+# C10 B5b · I nomi dei fine turno respinti. Il registro scrive solo «[command hook N]»: il nome viene dalla lista di OGGI
+# del progetto, e vale finché quella lista cambia solo in coda. In cloud la lista ha una voce in più, in fondo: il
+# controllo della piattaforma sulle modifiche non salvate (messaggi in inglese; visti «There are uncommitted…» e
+# «There are untracked…»). Prima di B5b i suoi 16 blocchi del 12-14/12 prendevano il nome del 16º hook di oggi.
+PIATTAFORMA = 'There are '
+# Hook che bloccano con una risposta JSON: il loro messaggio non porta «[command hook N]». Inizio del messaggio → hook.
+SENZA_NUMERO = {'Modo «da solo»': 'da-solo.py'}
+
+
 def nomi_fine_turno():
     try:
         return [(re.findall(r'[\w\-]+\.(?:py|sh|js)', h.get('command', '')) or ['?'])[0]
@@ -445,10 +454,17 @@ def fine_turno_respinti(righe, dentro, respinti):
     etichette = {}
     for i in sorted(insieme):
         et = []
+        voci = righe[i].get('hookCount')        # quante voci aveva la lista in QUEL momento (il registro non scrive i nomi)
         for e in righe[i].get('hookErrors') or []:
-            n = re.match(r'\[command hook (\d+)\]', str(e))
-            et.append((nomi[int(n.group(1)) - 1] if 0 < int(n.group(1)) <= len(nomi) else 'hook ' + n.group(1))
-                      if n else 'senza numero')
+            n = re.match(r'\[command hook (\d+)\]:?\s*', str(e))
+            if not n:
+                et.append(next((h for inizio, h in SENZA_NUMERO.items() if str(e).lstrip().startswith(inizio)), 'senza numero'))
+                continue
+            num = int(n.group(1))
+            if isinstance(voci, int) and num == voci and (num > len(nomi) or str(e)[n.end():].startswith(PIATTAFORMA)):
+                et.append('piattaforma')
+            else:
+                et.append(nomi[num - 1] if 0 < num <= len(nomi) else 'hook ' + n.group(1))
         etichette[i] = sorted(set(et or ['blocco senza riassunto']))
     return sommari, etichette
 

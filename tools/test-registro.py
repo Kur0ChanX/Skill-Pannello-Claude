@@ -202,11 +202,11 @@ controlla(dopo[0] > prima[0] and dopo[1] > prima[1] and dopo[2] > prima[2],
 LUNGO = "\n".join(f"riga {i} del resoconto, con qualche parola in più per farla lunga" for i in range(12))
 
 
-def blocchi_json(righe):
+def blocchi_json(righe, progetto=None):
     p = os.path.join(CART, "blocchi.jsonl")
     with open(p, "w", encoding="utf-8") as f:
         f.write("\n".join(json.dumps(r, ensure_ascii=False) for r in righe) + "\n")
-    r = subprocess.run([sys.executable, "-I", REG, "blocchi", "--json", "--registro", p, "--progetto", PROJ],
+    r = subprocess.run([sys.executable, "-I", REG, "blocchi", "--json", "--registro", p, "--progetto", progetto or PROJ],
                        capture_output=True, text=True, timeout=60, env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
     controlla(r.returncode == 0, "blocchi: uscita 0", r.stderr)
     return json.loads(r.stdout)
@@ -234,6 +234,42 @@ B3 = blocchi_json([mario("fai y", T(0), "b3"), ass("c5", "claude-opus-5-5", V(1)
                    ass("c7", "claude-opus-5-5", V(3), T(7), testo="fatto"), stop(T(8), "b3")])
 controlla(B3["strumenti"].get("guardia", {}).get("volte") == 1 and B3["totale"]["fine_turno_respinti"] == 0 and not B3["fine_turno"],
           "A2 caso 4: strumento negato dalla guardia → «guardia», a parte dai fine turno", B3)
+
+# B5b · nomi dei fine turno respinti: la lista di QUEL momento (`hookCount`), il controllo della piattaforma, i senza numero
+PROJ16 = os.path.join(CART, "proj16")
+os.makedirs(os.path.join(PROJ16, ".claude"), exist_ok=True)
+NOMI16 = [f"h{i:02d}.py" for i in range(1, 16)] + ["da-solo.py"]
+with open(os.path.join(PROJ16, ".claude", "settings.json"), "w", encoding="utf-8") as f:
+    json.dump({"hooks": {"Stop": [{"hooks": [{"type": "command", "command": f"python3 .claude/hooks/{n}"} for n in NOMI16]}]}}, f)
+
+
+def nomi_blocco(errore, voci):
+    """I nomi che `blocchi` dà a UN fine turno respinto con quell'errore, in un progetto con 16 hook di fine turno."""
+    respinto = stop(T(2), "n1", [errore])
+    respinto["hookCount"] = voci
+    b = blocchi_json([mario("fai z", T(0), "n1"), ass("q1", "claude-opus-5-5", U, T(1), testo="fatto"), respinto,
+                      ass("q2", "claude-opus-5-5", V(1), T(3), testo="rifatto"), stop(T(4), "n2")], PROJ16)
+    return sorted(b["fine_turno"])
+
+
+controlla(nomi_blocco("[command hook 16]: There are uncommitted changes in the repository.", 16) == ["piattaforma"],
+          "B5b caso 1: l'ultimo della lista di allora col messaggio della piattaforma → «piattaforma», non il 16º nome di oggi")
+controlla(nomi_blocco("[command hook 17]: un testo qualunque", 17) == ["piattaforma"],
+          "B5b caso 2: numero oltre i nomi di oggi e ultimo della lista → «piattaforma»")
+controlla(nomi_blocco("[command hook 16]: Manca la sveglia", 17) == ["da-solo.py"], "B5b caso 3: numero 16 su 17 voci → il 16º nome")
+controlla(nomi_blocco("[command hook 16]: Manca la sveglia", 16) == ["da-solo.py"],
+          "B5b caso 4: ultimo della lista ma messaggio in italiano → il 16º nome (sessione senza il controllo della piattaforma)")
+controlla(nomi_blocco("Modo «da solo» acceso fino alle 21:59: prima la sveglia", 17) == ["da-solo.py"]
+          and nomi_blocco("Un altro messaggio senza numero", 17) == ["senza numero"],
+          "B5b caso 5: senza numero → il nome scritto in SENZA_NUMERO, sennò «senza numero»")
+sys.path.insert(0, QUI)
+_s = importlib.util.spec_from_file_location("registro_b5b", REG)
+_R = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(_R)
+controlla(bool(_R.SENZA_NUMERO), "B5b caso 6: la tabella SENZA_NUMERO c'è")
+for _inizio, _hook in _R.SENZA_NUMERO.items():
+    with open(os.path.join(RADICE, ".claude", "hooks", _hook), encoding="utf-8") as f:
+        controlla(_inizio in f.read(), f"B5b caso 6: l'inizio «{_inizio}» si ritrova in {_hook}")
 
 # A3 · bolletta del giorno (P2b): 4 giorni italiani (10-13/12), l'11 senza chiamate; un aiutante «analista» il 12
 D = lambda g, hh, mm: f"2026-12-{g:02d}T{hh:02d}:{mm:02d}:00.000Z"
