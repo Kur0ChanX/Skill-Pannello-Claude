@@ -1,13 +1,13 @@
 {
   "hooks": {
     "SessionStart": [
-      {"hooks": [{"type": "command", "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\" segno", "timeout": 10}]}
+      {"hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" segno", "timeout": 10}]}
     ],
     "Stop": [
-      {"hooks": [{"type": "command", "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\" lingua-check", "timeout": 10}]}
+      {"hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" lingua-check", "timeout": 10}]}
     ],
     "PreToolUse": [
-      {"matcher": "SendUserFile|Read", "hooks": [{"type": "command", "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\" foto-check"}]}
+      {"matcher": "SendUserFile|Read", "hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" foto-check"}]}
     ],
     "PostToolUse": [
       {"matcher": "Bash", "hooks": [{"type": "command", "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\" ora-futura 2>/dev/null || true", "timeout": 10}]}

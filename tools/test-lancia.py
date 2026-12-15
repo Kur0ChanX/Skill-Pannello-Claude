@@ -200,6 +200,13 @@ K11 = kit("k11", hook=("rotto",), testo="raise RuntimeError('rotto apposta')\n")
 r = lancia(P10, K11, ["rotto"], evento("s11"))
 controlla(r[0] == 1 and b"rotto apposta" in r[2], "hook che si rompe → il suo codice 1 e la sua traccia tornano uguali", r)
 
+# In più (E32): Python esce con 2 anche quando non riesce ad aprire il file dell'hook, e per Claude Code 2 è un blocco.
+# Un hook sparito fra il controllo e il lancio non è una regola che blocca: guasto, uscita 0, riga in errori.txt
+K12 = kit("k12", hook=("sparisce",), testo="import os, sys\nos.remove(os.path.abspath(__file__))\nsys.exit(2)\n")
+r = lancia(P10, K12, ["sparisce"], evento("s12"))
+ERR10 = os.path.join(P10, ".git", "kit", "errori.txt")
+controlla(r[0] == 0 and os.path.isfile(ERR10) and "non leggibile" in leggi(ERR10), "codice 2 da un hook che non c'è più → guasto, uscita 0", r)
+
 # I file del plugin
 with open(os.path.join(KIT, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
     PJ = json.load(f)
@@ -208,7 +215,7 @@ controlla(PJ == {"name": "kit", "description": "Kit Ynoy: regole automatiche, sk
 with open(os.path.join(KIT, "hooks", "hooks.json"), encoding="utf-8") as f:
     HJ = json.load(f)
 avvio = [h["command"] for voce in HJ["hooks"].get("SessionStart", []) for h in voce.get("hooks", []) if h.get("type") == "command"]
-controlla(len(avvio) == 1 and avvio[0].endswith("lancia.py\" segno") and "${CLAUDE_PLUGIN_ROOT}" in avvio[0],
+controlla(len(avvio) == 1 and avvio[0].endswith('python3 -I "$f" segno') and '"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py"' in avvio[0],
           "hooks.json: all'avvio della chat una voce sola, `lancia.py segno`", avvio)
 # il comando di hooks.json, lanciato come lo lancia la shell, con uno spazio nel percorso del kit: sia con la variabile
 # d'ambiente sia col percorso già scritto al posto di ${CLAUDE_PLUGIN_ROOT}
