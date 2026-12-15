@@ -1,19 +1,15 @@
-# Ultima risposta di Claude (15/12/2026 01:18 ora italiana)
-
-Ho capito: chiedi cosa manca per chiudere lo studio e avere il piano pronto. Parere: di mio manca poco, il grosso sono le tue scelte, una soprattutto.
+# Ultima risposta di Claude (15/12/2026 08:38 ora italiana)
 
 ✅ FATTO
-- Letti interi gli ultimi due rapporti (i riti delle app e le schede di tutti i progetti).
-- I fatti che decidono sono nel file del lavoro, salvato su GitHub (`23ae9d3`).
+- Scritti nel piano e salvati su GitHub (`49b72b1`) i 4 passi delle app: foto per te in un comando, dopo l'unione in un comando, promessa vista, ambiente senza la pagina.
+- Ora i passi nuovi ci sono tutti: 7 in più, dal 17 al 23.
 
 ───
 
 💡 PARERE
+- Restano: la prova di una riga scritta dal codice sotto il mio messaggio, le domande per te (la prima è quella del kit), la lettura a freddo, il sigillo.
 
-**Cosa manca per il piano pronto**
+───
 
-| # | Cosa | Chi |
-|---|---|---|
-| 1 | Riscrivere il piano con le 6 scoperte qui sotto | io, 1-2 ore a fette (stima) |
-| 2 | Le tue scelte: 1 decisiva, poi 6 piccole, una alla volta | tu |
-| 3 | Una prova sul tuo …
+⚠️ ATTENZIONE
+- **Spreco**: nel turno di prima ho scritto 69 mila token. Causa: un comando lungo negato e rifatto, più troppo ragionamento. Da ora modifiche dirette e pezzi piccoli. …
