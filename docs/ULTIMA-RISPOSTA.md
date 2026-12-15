@@ -1,11 +1,11 @@
-# Ultima risposta di Claude (15/12/2026 15:53 ora italiana)
+# Ultima risposta di Claude (15/12/2026 19:00 ora italiana)
 
 ✅ FATTO
-- Passo A5: presa la misura di partenza di questo progetto e salvata nel repo. Prima ho controllato cosa c'era dentro: solo numeri e nomi tecnici, niente di privato (il repo è pubblico).
-- La tappa 0 è finita, salvo un passo che aspetta te (B25).
-- Corretto un difetto: il tuo «Fable vai e quanto manca…?» non veniva letto come ordine, perché aveva una domanda accanto. Ora una frase così viene capita. 6 prove nuove, tutte verdi.
-- Tutto salvato su GitHub.
+- Passo B5 chiuso: ho contato quante volte, in 4 giorni, un **hook** (controllo automatico che parte da solo, es. quando provo a chiudere un turno) mi ha fermato.
+- Quando provavo a chiudere un turno, 1 volta su 4 un controllo mi fermava per farmi fare una cosa dimenticata (titolo, promessa scritta, sveglia).
+- Costo misurato: circa il 4 % della spesa di questa chat. Dalle 18 di oggi non succede più: faccio quelle cose prima di scriverti.
+- Nessun controllo cambiato o tolto: quello lo decidi tu, più avanti.
+- Salvato su GitHub (commit `2713edb`, uguale in locale e su GitHub).
 
 ───
-💡 PARERE · da dove partiamo (numeri misurati su questa chat, dal 12/12)
-- Quasi un terzo del lavoro della chat (32 %) va in …
+💡 …
