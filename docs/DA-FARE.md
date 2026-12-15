@@ -12,7 +12,6 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 15/12 · 🛑 · 🟡 Principale r27 · 📮 B23 · C9: quale strada per migliorare Claude in tutti i progetti (1 la tua completata · 2 di serie · 3 la fusione a tappe: consiglio).
 - 15/12 · 🟡 Principale r27 · 📮 B24 · C9: due account o un Ultra solo (soldi; prezzi letti il 15/12).
 - 15/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects».
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%».

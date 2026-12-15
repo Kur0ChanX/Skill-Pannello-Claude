@@ -1,15 +1,11 @@
-# Ultima risposta di Claude (15/12/2026 09:06 ora italiana)
-
-✅ FATTO
-- La riga di prova **il programma l'ha scritta** (lo dice il registro della chat, alle 09:01). Resta da sapere se tu la vedi: è il controllo B21 del messaggio di prima.
-- Corretto un difetto dei numeri delle schede: ne aveva dato uno già usato. Ora un numero chiuso non torna più. Prova verde.
-
-───
-
-💡 PARERE
-- Prossimo passo, da solo: la rilettura a freddo del piano (un secondo sguardo che prova a smontarlo). Poi le domande per te, la prima è quella su come far viaggiare il kit.
-
-───
+# Ultima risposta di Claude (15/12/2026 10:04 ora italiana)
 
 ⚠️ ATTENZIONE
-- **Spreco**: un avviso segnala un'uscita di 96 KB. È la foto d'esempio caricata nella …
+- Il contenitore di questa chat si è riavviato alle 10:03. Niente perso: era già tutto su GitHub. Il confronto delle strade è nel messaggio qui sopra.
+- Col riavvio è tornato un avviso che conosci già: in questo ambiente manca la seconda guardia (la copia di riserva dei divieti sui comandi pericolosi). L'ho controllato: i controlli del progetto sono accesi, quindi i divieti adesso ci sono. La riparazione spetta alla chat che cura gli ambienti.
+
+───
+
+⚠️ Aspettano te: 4
+- 🛑 Principale r27 · B23 · quale strada per migliorare Claude
+- Principale r4 · B12 · con l'altro account …
