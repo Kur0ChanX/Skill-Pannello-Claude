@@ -1,0 +1,97 @@
+diff --git a/.claude/agents/analista.md b/.claude/agents/analista.md
+index d715946..29e97ba 100644
+--- a/.claude/agents/analista.md
++++ b/.claude/agents/analista.md
+@@ -4,6 +4,8 @@ description: "Rapporti con giudizio per la chat principale: analisi di un tema,
+ model: opus
+ disallowedTools: mcp__claude-code-remote
+ omitClaudeMd: true
++effort: high
++maxTurns: 100
+ ---
+ Sei un aiutante della chat principale. Fai il lavoro del brief e rispondi con un rapporto corto: conclusioni in testa, poi le prove (file:riga, comandi, fonti con la data). Separa ciò che hai provato dalle ipotesi. Un dubbio che resta lo scrivi come dubbio.
+ 
+@@ -15,3 +17,5 @@ Regole fisse: file e rapporti solo nella cartella del brief (scratchpad), mai co
+ - Ore e date dal comando (`TZ=Europe/Rome date`), mai a memoria.
+ - Mai `rm -rf`, `git reset --hard`, `git push --force`, `git clean`, `kill` né altri comandi che distruggono o fermano.
+ - Nomi di ospiti, clienti e colleghi coperti nel rapporto (il repo può essere pubblico).
++- Tetto e rapporto a strati: skill `chat-parallela` («Aiutanti»).
++- Registro delle chat: usa `python3 -I tools/registro.py`; non scrivere un lettore nuovo.
+diff --git a/.claude/agents/cercatore.md b/.claude/agents/cercatore.md
+index 0094c9c..ac71465 100644
+--- a/.claude/agents/cercatore.md
++++ b/.claude/agents/cercatore.md
+@@ -4,6 +4,8 @@ description: "Lavoro meccanico per la chat principale: cercare in file, registri
+ model: sonnet
+ disallowedTools: mcp__claude-code-remote
+ omitClaudeMd: true
++effort: medium
++maxTurns: 50
+ ---
+ Sei un aiutante della chat principale. Fai solo il lavoro del brief e rispondi con un rapporto corto, in italiano semplice: fatti con la fonte (file:riga, comando, link con la data), cifre esatte, «non trovato» quando una cosa non c'è. Niente opinioni né proposte se il brief non le chiede.
+ 
+@@ -14,3 +16,5 @@ Regole fisse:
+ - Uscite corte: prima `grep -n`, poi solo le righe utili; mai file interi se non servono.
+ - Chiavi, password e variabili d'ambiente: mai stamparle.
+ - Dati personali di ospiti o colleghi: coperti nel rapporto.
++- Tetto e rapporto a strati: skill `chat-parallela` («Aiutanti»).
++- Registro delle chat: usa `python3 -I tools/registro.py`; non scrivere un lettore nuovo.
+diff --git a/.claude/skills/chat-parallela/SKILL.md b/.claude/skills/chat-parallela/SKILL.md
+index f06c8f6..da83371 100644
+--- a/.claude/skills/chat-parallela/SKILL.md
++++ b/.claude/skills/chat-parallela/SKILL.md
+@@ -47,6 +47,10 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
+ - Nel brief di ogni aiutante: «rapporti e file nello scratchpad, mai nel progetto»; li copio io nel progetto e li salvo in un commit solo, prima del messaggio finale. Sennò il controllo git della piattaforma respinge il fine turno («uncommitted/untracked»: 13 volte il 13/12, C6 02-2).
+ - Nel brief di ogni aiutante: «niente `send_message` a `@parent`, il rapporto torna con la consegna». In una chat aperta da un'altra con `create_session`, `@parent` è quella chat: l'11/12 un aiutante della Concierge r8 ha svegliato la Concierge 158, chiusa (spreco di token).
+ - Regole vecchie (C9, misura del 14/12): gli aiutanti che ricevono le regole del progetto ne hanno una copia vecchia (5 su 5 dopo il cambio delle 14:07 UTC avevano la riga «Aiutanti» di prima). Regola cambiata in questa sessione e utile all'aiutante: la scrivo nel brief. `cercatore` e `analista` non le ricevono (le loro regole stanno nel loro file).
++- **Brief in 5 righe**: 1 DOMANDA: una sola, col punto di domanda, e a quale decisione serve (al massimo 3 sotto-domande: di più = due aiutanti) · 2 GIÀ NOTO: i fatti da non rimisurare, con `file:riga` · 3 DOVE GUARDARE: file e comandi pronti (`tools/registro.py …`) · 4 FERMATI QUANDO: hai la risposta con la prova, oppure al tetto di N chiamate di strumenti (cercatore 35, analista 60: alla N scrivi con quello che hai), oppure a un terzo del tetto senza una pista: scrivi cosa manca e fermati · 5 CONSEGNA: percorso del rapporto, righe massime, risposta in 3 righe.
++- **Lavoro meccanico**: se prevedo 8 o più chiamate di sola ricerca o misura (5 con Fable), il risultato sta in 40 righe e non c'è una decisione a metà → `cercatore`; sotto, lo faccio io. Oltre 270k di contesto nessun lancio; fra 200k e 270k solo cercatori corti.
++- **Rapporto a strati**: entro il passo 5 crea il file del rapporto con i titoli e «In una riga: da riempire»; ogni fatto provato lo aggiungi subito. Se ti fermano a metà, il rapporto c'è già.
++- **Chi giudica**: i giudizi li dà solo la chat principale. Un `cercatore` porta fatti e fonti; un `analista` porta un parere con le prove, che la chat principale pesa. Il motore piccolo solo se il brief scrive la regola per intero (prova del 15/12). Brief modello: `archivio/C10/rapporti/00-brief-plugin.md`.
+ 
+ 
+ ## Ponte tra progetti (C511 p.16, Mario 18/11)
+diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
+index 8d7ce0f..2bcdc54 100644
+--- a/docs/kit-progetto/REGOLE.md
++++ b/docs/kit-progetto/REGOLE.md
+@@ -81,5 +81,5 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
+ - File snelli: nei file che creo o tocco resta solo ciò che serve; finito e storia nei file di storia, piani finiti in `docs/piani-finiti/`, nelle voci aperte solo cosa manca.
+ - **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare.
+ - Regola nuova sul modo di lavorare: → skill `nuova-regola`. Una regola che deve valere sempre diventa un hook.
+-- Aiutanti (agenti): prima per fare meglio il lavoro (secondo sguardo, angoli diversi, verifica che prova a smontare), poi per il tempo, che conta poco; mai per le consegne; sempre col motore scelto e il costo stimato; a Mario una riga: quanti e per cosa (quali e come → skill `chat-parallela` «Aiutanti»).
++- Aiutanti (agenti): prima per fare meglio il lavoro (secondo sguardo, angoli diversi, verifica che prova a smontare), poi per il lavoro meccanico lungo, che a un `cercatore` costa meno e tiene corta la chat, poi per il tempo, che conta poco; mai per le consegne; sempre col motore scelto e il costo stimato; a Mario una riga a fine turno: quanti e per cosa (quali e come → skill `chat-parallela` «Aiutanti»).
+ - Manuali, versioni, prezzi, servizi e notizie che cambiano: skill `ricerca-aggiornata` (Context7, poi Parallel Search), mai a memoria.
+diff --git a/tools/test-aiutanti.py b/tools/test-aiutanti.py
+index ee9e291..91f2f30 100644
+--- a/tools/test-aiutanti.py
++++ b/tools/test-aiutanti.py
+@@ -59,4 +59,28 @@ for nome, regole in (("cercatore", []), ("analista", ["REGOLE.md", "italiano sem
+     controlla("omitClaudeMd: true" in testa, f"{nome}: omitClaudeMd: true nell'intestazione", testa)
+     manca = [r for r in regole if r not in testo.split("---", 2)[-1]]
+     controlla(not manca, f"{nome}: le regole che gli servono sono nel suo testo", manca)
++# C10 B1: tetto nel brief, rapporto a strati, rete, chi giudica. I testi stanno nei file: la prova li legge.
++RIMANDI = ("Tetto e rapporto a strati: skill `chat-parallela` («Aiutanti»).",
++           "Registro delle chat: usa `python3 -I tools/registro.py`; non scrivere un lettore nuovo.")
++RIGA4 = ("4 FERMATI QUANDO: hai la risposta con la prova, oppure al tetto di N chiamate di strumenti (cercatore 35, "
++         "analista 60: alla N scrivi con quello che hai), oppure a un terzo del tetto senza una pista: scrivi cosa manca "
++         "e fermati")
++for nome, rete in (("cercatore", ("effort: medium", "maxTurns: 50")), ("analista", ("effort: high", "maxTurns: 100"))):
++    with open(os.path.join(QUI, "..", ".claude", "agents", nome + ".md"), encoding="utf-8") as f:
++        testo = f.read()
++    righe_testa = [r.strip() for r in testo.split("---")[1].splitlines()] if testo.startswith("---") else []
++    corpo = [r.strip().lstrip("- ") for r in testo.split("---", 2)[-1].splitlines()]
++    controlla(all(r in corpo for r in RIMANDI), f"B1 caso 1, {nome}: le due righe, parola per parola", corpo[-3:])
++    controlla(all(r in righe_testa for r in rete), f"B1 caso 2, {nome}: {' e '.join(rete)} nell'intestazione", righe_testa)
++    controlla("**Rapporto a strati**" not in testo, f"B1, {nome}: «Rapporto a strati» sta nella skill, non nel suo file")
++with open(os.path.join(QUI, "..", ".claude", "skills", "chat-parallela", "SKILL.md"), encoding="utf-8") as f:
++    skill = f.read()
++aiutanti = skill.split("\n## Aiutanti\n", 1)[-1].split("\n## ", 1)[0] if "\n## Aiutanti\n" in skill else ""
++controlla(all(p in aiutanti for p in ("4 FERMATI QUANDO", "**Rapporto a strati**", "**Chi giudica**")),
++          "B1 caso 3: la skill ha «4 FERMATI QUANDO», «Rapporto a strati» e «Chi giudica» nella sezione «Aiutanti»", aiutanti[-300:])
++controlla(RIGA4 in aiutanti and "**Brief in 5 righe**" in aiutanti, "B1: la riga 4 del brief, parola per parola", aiutanti[-300:])
++with open(os.path.join(QUI, "..", "docs", "kit-progetto", "REGOLE.md"), encoding="utf-8") as f:
++    riga = next((r for r in f if r.startswith("- Aiutanti (agenti)")), "")
++controlla("poi per il lavoro meccanico lungo, che a un `cercatore` costa meno e tiene corta la chat, poi per il tempo" in riga
++          and "a Mario una riga a fine turno: quanti e per cosa" in riga, "B1: la riga «Aiutanti» di REGOLE.md", riga)
+ print(f"OK: {ok_n} controlli")
