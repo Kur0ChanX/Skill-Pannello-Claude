@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-13 20:34 · 01Rwcxc48Y5h
-ok vai avanti da solo
-
 ## 2026-12-13 20:35 · 01Rwcxc48Y5h
 perché con la fomanda deve pensare e cosuma token con il punto penso che consuma meno penso
 
@@ -128,3 +125,6 @@ MISURA RVC · send_message: errore «failed to send message: the requested resou
 
 ## 2026-12-14 22:37 · 01Rwcxc48Y5h
 ho fatto anche riprova ma stesso problema
+
+## 2026-12-15 01:13 · 01Rwcxc48Y5h
+cosa ci manca?

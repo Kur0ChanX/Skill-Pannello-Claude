@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (14/12/2026 22:37 ora italiana)
+# Ultimo messaggio di Mario (15/12/2026 01:13 ora italiana)
 
-ho fatto anche riprova ma stesso problema
+cosa ci manca?
