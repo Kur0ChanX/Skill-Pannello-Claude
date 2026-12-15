@@ -237,7 +237,9 @@ controlla(abs(tot.get("costo", 0) - 0.50) <= 0.005, "A1 caso 4: scritti a 5 minu
 tot = bilancia("pa5", scritti=100_000)
 controlla(abs(tot.get("costo", 0) - 0.80) <= 0.005, "A1 caso 5: scritti senza dettaglio = a 1 ora → 0,80 $", tot)
 tot = bilancia("pa6", 1_000, 1_000, 1_000, 10, modello="claude-haiku-5-5")
-controlla("haiku" in tot.get("grezzi", {}) and "costo" not in tot, "A1 caso 6: motore senza prezzo → grezzi sì, costo no", tot)
+# C10 A1: Haiku adesso ha un prezzo (tabella del gemello, voluto): letti 1000×0,01 + scritti 1000×0,20 + uscita 1000×0,50
+# + ingresso 10×0,10 = 0,000711 $. Il motore senza prezzo (→ costo None) si prova più sotto, nei casi C10 A1.
+controlla("haiku" in tot.get("grezzi", {}) and abs(tot.get("costo", -1) - 0.0007) < 0.00005, "A1 caso 6: Haiku → grezzi e costo", tot)
 tot = bilancia("pa7", scritti=100_000, ingresso=10)
 controlla(tot.get("peso") == 125_010, "A1 caso 7: `peso` come prima", tot)
 
@@ -635,4 +637,49 @@ limiti(97, riparte="2020-01-01T00:00:00.000Z")
 c, out = lancia("inizio", sessione="lim2")
 controlla("LIMITE SETTIMANALE" not in out, "limiti: dato vecchio (settimana già ripartita) → muto", out)
 os.remove(os.path.join(NEGOZIO, "sforzo_inline-x.json"))
+# C10 A1: una sola tabella dei prezzi, quella di tools/gemello-token.py. Con il gemello: gli stessi numeri di prima al
+# centesimo per Fable, Opus e Sonnet; Haiku adesso ha un prezzo. Senza: costo None e UNA riga all'avvio per sessione.
+import importlib.util, shutil
+
+
+def modulo(percorso, nome):
+    s = importlib.util.spec_from_file_location(nome, percorso)
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+VERO = modulo(HOOK, "spreco_vero")
+G5 = [1000, 50000, 2000, 300, 700]  # ingresso, letti, scritti a 1 ora, scritti a 5 minuti, uscita
+for mot, p_in, p_rd, p_out in (("fable", 8.0, 0.20, 40.0), ("opus", 4.0, 0.20, 20.0), ("sonnet", 2.0, 0.10, 10.0)):
+    prima = (G5[0] * p_in + G5[1] * p_rd + G5[2] * 2 * p_in + G5[3] * 1.25 * p_in + G5[4] * p_out) / 1e6
+    controlla(round(VERO.costo_usd(G5, mot), 2) == round(prima, 2) and abs(VERO.costo_usd(G5, mot) - prima) < 1e-9,
+              f"A1: {mot} uguale alla tabella di prima", (VERO.costo_usd(G5, mot), prima))
+controlla(VERO.costo_usd(G5, "haiku") is not None and VERO.costo_usd(G5, "") is None, "A1: Haiku ha un prezzo, motore ignoto → None")
+SENZA = tempfile.mkdtemp()
+os.makedirs(os.path.join(SENZA, ".claude", "hooks"))
+os.makedirs(os.path.join(SENZA, ".git"))
+COPIA = os.path.join(SENZA, ".claude", "hooks", "spreco-token.py")
+shutil.copy(HOOK, COPIA)
+controlla(modulo(COPIA, "spreco_senza").costo_usd(G5, "opus") is None, "A1: gemello assente → costo_usd None")
+
+
+def senza(modo, sess, voci=None):
+    percorso = os.path.join(SENZA, "t.jsonl")
+    with open(percorso, "w", encoding="utf-8") as f:
+        for v in voci or []:
+            f.write(json.dumps(v) + "\n")
+    amb = dict(os.environ, CLAUDE_PROJECT_DIR=SENZA, CLAUDE_CODE_ACCOUNT_UUID="conto-A", SPRECO_OGGI="2026-11-03", SPRECO_NO_GIT="1")
+    return subprocess.run([sys.executable, "-I", COPIA, modo], input=json.dumps({"session_id": sess, "transcript_path": percorso}),
+                          capture_output=True, text=True, timeout=30, env=amb)
+
+
+r1, r2 = senza("avvio", "g1"), senza("avvio", "g1")
+controlla(r1.returncode == 0 and "stima dei costi spenta, manca tools/gemello-token.py" in r1.stdout, "A1: gemello assente → riga all'avvio", r1.stdout)
+controlla(r2.returncode == 0 and "gemello" not in r2.stdout, "A1: la riga una volta per sessione", r2.stdout)
+rf = senza("fine", "g1", BASE + [claude("z", 70_000, motore="claude-opus-5-5")])
+with open(os.path.join(SENZA, ".git", "consumo", "2026-11-03-g1.json"), encoding="utf-8") as f:
+    tot = json.load(f)
+controlla(rf.returncode == 0 and "costo" not in tot and tot.get("peso"), "A1: gemello assente → fine turno senza costo, uscita 0", tot)
+controlla("gemello" not in lancia("avvio", sessione="g2")[1], "A1: con il gemello nessuna riga")
 print(f"ok {ok_n} controlli · ERRORI: 0")

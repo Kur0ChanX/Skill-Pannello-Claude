@@ -194,3 +194,8 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 ## 42. Prova dal vivo, temporanea: una riga scritta dal codice a fine turno (15/12, C9, per il passo P7)
 - `.claude/hooks/turno-breve.py`, modo `stop`: con `"prova_riga": true` in `.claude/progetto.json` scrive UNA volta `{"systemMessage": …}` (segno `.git/prova-riga-fatta`). Nel registro arriva come `hook_system_message` (provato 15/12 09:01). Se Mario la vede (controllo B21) diventa la base di P7; sennò si toglie. Non va nel kit prima dell'esito.
 - Prova: `python3 -I tools/test-turno-breve.py`, 65 controlli (5 nuovi).
+
+## 43. Misura unica e una sola tabella dei prezzi (15/12, C10 passo A1)
+- `tools/registro.py` (nuovo): `misura [--da --a] [--json]`, soli numeri, scrive `.git/misure/riti.json` (misura 3). Facciata di `tools/cerca-chat.py` e `tools/gemello-token.py`, caricati per percorso.
+- `.claude/hooks/spreco-token.py`: tolta la sua tabella `PREZZI`; i costi vengono da `tools/gemello-token.py`. **Il nuovo `spreco-token.py` viaggia SOLO insieme a `tools/gemello-token.py`**: senza, non stima e lo dice all'avvio, una volta per sessione. Haiku adesso ha un prezzo.
+- Patch: `docs/per-il-kit/2026-12-15-registro-e-prezzi.patch`. Prove: `python3 -I tools/test-registro.py` (20 controlli), `python3 -I tools/test-spreco-token.py` (121, 9 nuovi; il caso 6 vecchio ora dice «Haiku → costo»).

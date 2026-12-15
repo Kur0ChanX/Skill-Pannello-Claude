@@ -1,0 +1,1020 @@
+diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
+index e343dbf..8ccf6c3 100644
+--- a/.claude/hooks/spreco-token.py
++++ b/.claude/hooks/spreco-token.py
+@@ -20,7 +20,8 @@ il motore del turno e cosa ha fatto; UNA riga, una volta per sessione per tipo,
+   avvio: pagella dei motori della settimana (una volta al giorno), solo se i turni Fable «leggeri» sono troppi.
+ Stato in .git/spreco-<sessione>.json (fuori dal progetto). Qualunque errore: silenzio, uscita 0.
+ «Peso» = token equivalenti, stima coi rapporti dei prezzi: ingresso 1 · memoria scritta 1,25 · memoria letta 0,1 · uscita 5.
+-`costo` = dollari di listino (C497): memoria letta 0,20 $/M con Opus e Fable, scritta a 1 ora ×2 l'ingresso, uscita ×5; conta la chat, non gli aiutanti. `peso` resta per i confronti con lo storico.
++`costo` = dollari di listino (C497) dalla tabella `PREZZI` di tools/gemello-token.py, la sola (C10 A1): senza il gemello
++niente stima e una riga all'avvio, una volta per sessione; conta la chat, non gli aiutanti. `peso` resta per i confronti con lo storico.
+ Prova: python3 -I tools/test-spreco-token.py
+ """
+ import datetime
+@@ -144,8 +145,24 @@ def voci(percorso):
+     return uscita
+ 
+ 
+-PREZZI = {  # C497: dollari per milione, listino del 03/11/2026 (skill claude-api): ingresso, memoria letta, uscita
+-    'fable': (8.0, 0.20, 40.0), 'opus': (4.0, 0.20, 20.0), 'sonnet': (2.0, 0.10, 10.0)}
++_GEMELLO = []  # C10 A1: una sola tabella dei prezzi, `PREZZI` di tools/gemello-token.py (qui nessuna copia)
++AVVISO_GEMELLO = 'spreco-token: stima dei costi spenta, manca tools/gemello-token.py'
++
++
++def gemello():
++    """tools/gemello-token.py, cercato partendo da QUESTO file (mai dalla cartella di lavoro) e caricato una volta;
++    None a ogni errore: allora l'hook non stima i costi (mai una seconda tabella) e lo dice all'avvio."""
++    if not _GEMELLO:
++        try:
++            import importlib.util
++            via = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'gemello-token.py')
++            spec = importlib.util.spec_from_file_location('gemello_token', via)
++            modulo = importlib.util.module_from_spec(spec)
++            spec.loader.exec_module(modulo)
++            _GEMELLO.append(modulo)
++        except Exception:
++            _GEMELLO.append(None)
++    return _GEMELLO[0]
+ 
+ 
+ def grezzi_turno(usi):
+@@ -165,11 +182,15 @@ def grezzi_turno(usi):
+ 
+ 
+ def costo_usd(g, motore):
+-    """→ dollari di listino; motore senza prezzo → None (mai un prezzo inventato)."""
+-    p = PREZZI.get(motore)
+-    if not p:
++    """→ dollari di listino dalla tabella del gemello (g = [ingresso, letti, scritti a 1 ora, scritti a 5 minuti,
++    uscita]); gemello assente, motore senza prezzo o errore → None (mai un prezzo inventato)."""
++    m = gemello()
++    if m is None or motore not in getattr(m, 'ALIAS', {}):
++        return None
++    try:
++        return m.costo(m.ALIAS[motore], inp=g[0], rd=g[1], w1=g[2], w5=g[3], out=g[4])
++    except Exception:
+         return None
+-    return (g[0] * p[0] + g[1] * p[1] + g[2] * 2 * p[0] + g[3] * 1.25 * p[0] + g[4] * p[2]) / 1e6
+ 
+ 
+ def minuti(a, b):
+@@ -463,8 +484,9 @@ def salva_consumo(dati, c, nuove):
+             g[i] += n
+     if c.get('costo') is not None:
+         tot['costo'] = round(tot.get('costo', 0) + c['costo'], 4)
+-        if c.get('ricreati'):
+-            tot['costo_fredde'] = round(tot.get('costo_fredde', 0) + c['ricreati'] * 2 * PREZZI[c['motore']][0] / 1e6, 4)
++        fredde_usd = costo_usd([0, 0, c['ricreati'], 0, 0], c['motore']) if c.get('ricreati') else None
++        if fredde_usd is not None:
++            tot['costo_fredde'] = round(tot.get('costo_fredde', 0) + fredde_usd, 4)
+     if c.get('scadute'):  # C455: memoria veloce scaduta (attesa lunga): quante volte e quanti token riscritti
+         tot['memoria_scaduta'] = tot.get('memoria_scaduta', 0) + c['scadute']
+         tot['ricreati'] = tot.get('ricreati', 0) + c['ricreati']
+@@ -781,8 +803,32 @@ def blocco_normale(n):
+     return f'{testa} · {re.sub(r"[0-9]+", "N", resto)}' if resto else testa
+ 
+ 
+-def avvio(_dati):
+-    ieri = (datetime.date.fromisoformat(oggi()) - datetime.timedelta(days=1)).isoformat()
++def avviso_gemello(dati):
++    """C10 A1: senza tools/gemello-token.py l'hook non stima i costi, e non in silenzio: UNA riga per sessione (segno in
++    .git; lanciato a mano non scrive il segno)."""
++    if gemello() is not None:
++        return []
++    segno = os.path.join(progetto(), '.git', f'spreco-gemello-{sessione(dati)}')
++    if os.path.exists(segno):
++        return []
++    try:
++        if not a_mano():
++            open(segno, 'w').close()
++    except Exception:
++        pass
++    return [AVVISO_GEMELLO]
++
++
++def avvio(dati):
++    """SessionStart: la riga del gemello assente e i conti degli ultimi giorni, in UN contesto solo."""
++    testo = avviso_gemello(dati) + conti_avvio(dati)
++    if testo:
++        contesto('SessionStart', ' '.join(testo))
++    return 0
++
++
++def conti_avvio(_dati):
++    ieri =(datetime.date.fromisoformat(oggi()) - datetime.timedelta(days=1)).isoformat()
+     per_acc, motori, leggeri = {}, {}, 0
+     costo, costo_fredde, scadute, totali, b2, dollari = 0.0, 0.0, 0, 0, 0, {}
+     nuovi = set()
+@@ -794,7 +840,7 @@ def avvio(_dati):
+     # Una sessione nata ieri e ancora accesa dopo mezzanotte l'avviso non l'ha avuto: non conta (stesso codice nel nome).
+     di_ieri = {n[11:-5] for n in nomi if n.startswith(ieri)}
+     if any(n.startswith(oggi()) and n[11:-5] not in di_ieri for n in nomi):
+-        return 0
++        return []
+     nomi.update({os.path.basename(n): n for n in glob.glob(os.path.join(cartella_consumo(), '*.json'))})
+     sessioni, pesanti, ripetuti, chat_b = {}, {}, {}, {}
+     for base, nome in nomi.items():
+@@ -898,9 +944,7 @@ def avvio(_dati):
+                      f'{", ".join(nuovi[:8])}. Pesano su ogni chat: una riga a Mario nel primo messaggio; col suo ok la chat '
+                      'del kit li vieta in .claude/settings.json (permissions.deny) se non servono e in ogni caso li aggiunge '
+                      'a .claude/strumenti-noti.txt.')
+-    if testo:
+-        contesto('SessionStart', ' '.join(testo))
+-    return 0
++    return testo
+ 
+ 
+ def main():
+diff --git a/tools/registro.py b/tools/registro.py
+new file mode 100644
+index 0000000..99e776b
+--- /dev/null
++++ b/tools/registro.py
+@@ -0,0 +1,615 @@
++#!/usr/bin/env python3
++"""Misura unica del registro delle chat · SOLI NUMERI (C10 A1: P2a ridotto e P23 del piano del 14/12).
++
++Uso:
++  python3 -I tools/registro.py misura [--da ORA --a ORA] [--json] [--registro FILE] [--progetto CARTELLA]
++    ORA in UTC, forma ISO (2026-12-14T08:00 oppure 2026-12-14T08:00:00Z); senza --da/--a: tutto il registro.
++    Stampa una tabella corta e scrive .git/misure/riti.json (intero, sostituito; "misura": 3).
++
++Facciata, non un lettore nuovo: righe, ore, confini e messaggi da tools/cerca-chat.py; chiamate (una per message.id),
++costi e PREZZI (la SOLA tabella dei prezzi) da tools/gemello-token.py; tutti e due caricati per percorso, partendo
++da questo file. Le classi dei passi vengono da archivio/C9/giro5/passi-sonnet.py. Le parti senza rete della
++versione 2 (archivio/C9/misura/misura-progetto.py) sono copiate così come sono: stesse chiavi, stessi conti; la
++parte `registro` tiene il suo ciclo (la sola eccezione); `github` vale null («senza rete»: mai `gh api`).
++Stampa e scrive SOLO numeri e nomi tecnici (hook, strumenti, motori): mai una parola dei messaggi.
++Lanciato da un hook (c'è CLAUDE_PROJECT_DIR) non stampa niente.
++Prova: python3 -I tools/test-registro.py
++"""
++import collections
++import datetime
++import glob
++import importlib.util
++import json
++import os
++import re
++import statistics
++import subprocess
++import sys
++import time
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++
++
++def _carica(nome, file):
++    spec = importlib.util.spec_from_file_location(nome, os.path.join(QUI, file))
++    modulo = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(modulo)
++    return modulo
++
++
++cc = _carica('cerca_chat', 'cerca-chat.py')
++gt = _carica('gemello_token', 'gemello-token.py')
++
++P = os.getcwd()  # cartella del progetto: la fissa main()
++OGGI = datetime.date.today()
++DOC = re.compile(r"^(docs/|archivio/|\.claude/riassunti/)|\.(md|txt|png|jpg|jpeg|webp|mp4|webm|pdf)$", re.I)
++Conta = collections.Counter
++
++
++# ---------------------------------------------------------------------------
++# (a) PARTI DELLA VERSIONE 2 SENZA RETE: copiate da archivio/C9/misura/misura-progetto.py così come sono.
++def leggi(rel):
++    try:
++        with open(os.path.join(P, rel), encoding="utf-8", errors="replace") as f:
++            return f.read()
++    except OSError:
++        return ""
++
++
++def comando(*a, tempo=60):
++    return subprocess.run(a, cwd=P, capture_output=True, text=True, timeout=tempo).stdout
++
++
++def mediana(v):
++    return round(statistics.median(v), 1) if v else None
++
++
++def progetto():
++    est = Conta(os.path.splitext(f)[1].lower() or "(nessuna)" for f in comando("git", "ls-files").split("\n") if f)
++    return {"app": os.path.exists(os.path.join(P, "package.json")), "file": sum(est.values()),
++            "estensioni": dict(est.most_common(8)),
++            "flussi_github": len(glob.glob(os.path.join(P, ".github/workflows/*.y*ml")))}
++
++
++def kit():
++    eventi = {}
++    try:
++        for ev, gruppi in (json.loads(leggi(".claude/settings.json") or "{}").get("hooks") or {}).items():
++            eventi[ev] = sum(len(g.get("hooks", [])) for g in gruppi)
++    except Exception:
++        eventi = {"errore": 1}
++    inst = [r.split() for r in leggi("docs/kit-progetto/INSTALLATO.txt").split("\n") if len(r.split()) == 3]
++    del_kit = {c for _, _, c in inst}
++    skill, sue = {}, []
++    for s in glob.glob(os.path.join(P, ".claude/skills/*/SKILL.md")):
++        if os.path.relpath(s, P) in del_kit:
++            skill[os.path.basename(os.path.dirname(s))] = os.path.getsize(s)
++        else:
++            sue.append(os.path.getsize(s))
++    try:
++        interruttori = sorted((json.loads(leggi(".claude/progetto.json") or "{}") or {}).keys())
++    except Exception:
++        interruttori = []
++    try:
++        fine_turno = [(re.findall(r"([a-z0-9-]+)\.(?:py|sh)", x.get("command", "")) or ["?"])[-1]
++                      for g in json.loads(leggi(".claude/settings.json") or "{}").get("hooks", {}).get("Stop", [])
++                      for x in g.get("hooks", [])]
++    except Exception:
++        fine_turno = []
++    return {"versione": leggi("docs/kit-progetto/VERSIONE").split("\n")[0][:40],
++            "hook_file": len(glob.glob(os.path.join(P, ".claude/hooks/*.py"))), "hook_per_evento": eventi,
++            "hook_di_fine_turno_in_ordine": fine_turno,
++            "file_installati": len(inst), "file_cambiati_qui": sum(1 for a, b, _ in inst if a != b), "skill_byte": skill,
++            "skill_solo_del_progetto": {"quante": len(sue), "byte": sum(sue)},
++            "sempre_caricati_byte": {n: len(leggi(n).encode()) for n in ("CLAUDE.md", "docs/kit-progetto/REGOLE.md")},
++            "interruttori": interruttori}
++
++
++def git():
++    righe = comando("git", "log", "--format=@%ct%x09%P%x09%s", "--name-only").split("\n")
++    giorni, ore = Conta(), Conta()
++    conti = Conta()
++    file, aperto = [], False
++
++    def chiudi():
++        if aperto and file and all(DOC.search(f) for f in file):
++            conti["solo_documenti"] += 1
++    for r in righe:
++        if r.startswith("@"):
++            chiudi()
++            ct, genitori, oggetto = (r[1:].split("\t") + ["", ""])[:3]
++            d = datetime.datetime.fromtimestamp(int(ct), datetime.timezone(datetime.timedelta(hours=1)))
++            conti["visti"] += 1
++            giorni[d.date().isoformat()] += 1
++            ore[d.hour] += 1
++            conti["unioni"] += len(genitori.split()) > 1
++            conti["di_scorta"] += oggetto.lower().startswith(("scorta", "salvataggio automatico"))
++            aperto, file = True, []
++        elif r.strip():
++            file.append(r.strip())
++    chiudi()
++    per_giorno = sorted(giorni.values())
++    rami = comando("git", "for-each-ref", "--format=%(refname)").split("\n")
++    return {"storia_corta": comando("git", "rev-parse", "--is-shallow-repository").strip() == "true",
++            "salvataggi_visti": conti["visti"], "giorni_attivi": len(giorni),
++            "primo_giorno": min(giorni) if giorni else None, "ultimo_giorno": max(giorni) if giorni else None,
++            "al_giorno_mediana": mediana(per_giorno), "al_giorno_massimo": per_giorno[-1] if per_giorno else None,
++            "solo_documenti": conti["solo_documenti"], "unioni": conti["unioni"], "di_scorta": conti["di_scorta"],
++            "per_ora_italiana": [ore.get(h, 0) for h in range(24)], "rami_scorta": sum("scorta-" in r for r in rami)}
++
++
++def istante(s):
++    return datetime.datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
++
++
++def eta(gg, mm):
++    try:
++        d = datetime.date(OGGI.year, mm, gg)
++    except ValueError:
++        return None
++    return (OGGI - (d if d <= OGGI else d.replace(year=OGGI.year - 1))).days
++
++
++def peso(modello):
++    f = [x for x in glob.glob(os.path.join(P, modello), recursive=True) if os.path.isfile(x)]
++    return {"file": len(f), "byte": sum(os.path.getsize(x) for x in f)}
++
++
++def documenti():
++    errori = leggi("docs/ERRORI.md") + "\n" + leggi("docs/ERRORI-STORIA.md")
++    codici = {c for c in re.findall(r"\*\*((?:[A-Z]{1,3} )?E\d+)\*\*", errori)}
++    per_mese = Conta(m for _, m in re.findall(r"\*\*(?:[A-Z]{1,3} )?E\d+\*\* \((\d{1,2})/(\d{1,2})", leggi("docs/ERRORI.md")))
++    da_fare = leggi("docs/DA-FARE.md")
++    sez = re.search(r"^## 0\. Aspetta Mario\n(.*?)(?=^## )", da_fare, re.S | re.M)
++    righe = [r for r in (sez.group(1) if sez else "").split("\n") if re.match(r"- \d{1,2}/\d{1,2} ", r)]
++    eta_righe = [e for e in (eta(*map(int, re.match(r"- (\d{1,2})/(\d{1,2})", r).groups())) for r in righe) if e is not None]
++    return {"errori_nel_diario": len(codici), "errori_per_mese": dict(sorted(per_mese.items())),
++            "aspetta_mario": {"righe": len(righe), "decisive": sum("🛑" in r for r in righe),
++                              "controlli": sum("🔎" in r for r in righe), "passi_a_mano": sum("👉" in r for r in righe),
++                              "eta_giorni_mediana": mediana(eta_righe), "eta_giorni_massima": max(eta_righe) if eta_righe else None},
++            "promesse_aperte": sum("👁" in r for r in da_fare.split("\n")),
++            "lavori_in_tabella": len(re.findall(r"^\| [A-Z]\d+ \|", da_fare, re.M)), "da_fare_byte": len(da_fare.encode()),
++            "fatte": peso("docs/DA-FARE-FATTE*.md"), "consegne": peso("docs/**/*ONSEGNE*.md"),
++            "prossima_sessione_byte": len(leggi("docs/PROSSIMA-SESSIONE.md").encode()), "diario": peso("docs/DIARIO*.md"),
++            "catene": len(re.findall(r"^\| ", leggi("docs/CHI-FA-COSA.md"), re.M)),
++            "lavori_in_corso": peso("docs/lavori-in-corso/*.md"), "misure": peso("docs/misure/*"),
++            "guide": peso("docs/GUID*.md"), "archivio": peso("archivio/**/*"),
++            "foto_e_video": {k: sum(v[k] for v in (peso(f"archivio/**/*.{e}") for e in ("png", "jpg", "jpeg", "webp", "mp4", "webm")))
++                             for k in ("file", "byte")}}
++
++
++SPINTE = {"da_solo": r"da solo", "vai_avanti": r"vai avanti|continua|procedi|prosegui",
++          "hai_finito": r"hai finito|finito\?|a che punto", "ferma": r"\bferma\b|\bfermati\b|\bstop\b", "rapido": r"\brapido\b",
++          "piano": r"^piano\b", "spiegami": r"spiegami", "non_capisco": r"non (ho )?capi|non capisco|cosa intendi|che vuol dire",
++          "ripetuto": r"te l'ho (già )?detto|già detto|mi leggi", "limiti": r"limite|token|settimana"}
++
++
++def messaggi():
++    file = sorted(glob.glob(os.path.join(P, "archivio/messaggi-mario/*.md"))) + sorted(glob.glob(os.path.join(P, "docs/MESSAGGI-MARIO*.md")))
++    testo = "\n".join(leggi(os.path.relpath(f, P)) for f in file)
++    pezzi = re.split(r"^## (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) · (\S+)[^\n]*\n", testo, flags=re.M)[1:]
++    unici = {}                                  # lo stesso messaggio può stare nel file del mese e in quello vivo
++    for i in range(0, len(pezzi), 4):
++        unici.setdefault((pezzi[i], pezzi[i + 1], pezzi[i + 2]), pezzi[i + 3].strip())
++    voci = [(g, int(o[:2]), c, corpo) for (g, o, c), corpo in sorted(unici.items())]
++    per_mese, per_ora, spinte = Conta(), Conta(), Conta()
++    spinte_mese = collections.defaultdict(Conta)
++    chat_al_giorno, chat_al_mese = collections.defaultdict(dict), collections.defaultdict(dict)
++    for giorno, ora, chat, corpo in voci:
++        per_mese[giorno[:7]] += 1
++        per_ora[ora] += 1
++        chat_al_giorno[giorno][chat] = 1
++        chat_al_mese[giorno[:7]][chat] = 1
++        for nome, modello in SPINTE.items():
++            if re.search(modello, corpo.lower(), re.M):
++                spinte[nome] += 1
++                spinte_mese[giorno[:7]][nome] += 1
++    lung = [len(c) for *_, c in voci]
++    chat = sorted(len(v) for v in chat_al_giorno.values())
++    return {"file": len(file), "visti": len(voci), "giorni": len(chat_al_giorno), "per_mese": dict(sorted(per_mese.items())),
++            "giorni_per_mese": dict(sorted(Conta(g[:7] for g in chat_al_giorno).items())),
++            "chat_diverse_per_mese": {m: len(v) for m, v in sorted(chat_al_mese.items())},
++            "per_ora": [per_ora.get(h, 0) for h in range(24)], "caratteri_mediana": mediana(lung),
++            "con_domanda": sum("?" in c for *_, c in voci), "fino_a_5_parole": sum(len(c.split()) <= 5 for *_, c in voci),
++            "spinte": dict(spinte), "spinte_per_mese": {m: dict(v) for m, v in sorted(spinte_mese.items())},
++            "chat_diverse_al_giorno_mediana": mediana(chat), "chat_diverse_al_giorno_massimo": chat[-1] if chat else None}
++
++
++def registro(cartella):
++    """Unico cambio dalla versione 2: la cartella è quella del registro scelto (di base è la stessa)."""
++    file = glob.glob(os.path.join(cartella, "*.jsonl")) + glob.glob(os.path.join(cartella, "*", "subagents", "*.jsonl"))
++    visti, usi = {}, {}
++    motori = collections.defaultdict(Conta)
++    sforzi, strumenti, conti = Conta(), Conta(), Conta()
++    primo = ultimo = None
++    costo = {}
++    campi = (("ingresso", "input_tokens"), ("scritti_in_memoria", "cache_creation_input_tokens"),
++             ("letti_da_memoria", "cache_read_input_tokens"), ("uscita", "output_tokens"))
++    skill, blocchi = Conta(), Conta()
++    minuti, secondi_hook = [], []
++    for f in file:
++        inizio, bloccato_prima = None, False    # un turno: dal messaggio che lo apre alla fine turno che passa
++        with open(f, encoding="utf-8", errors="replace") as h:
++            for riga in h:
++                try:
++                    d = json.loads(riga)
++                except ValueError:
++                    continue
++                tipo, quando = d.get("type"), d.get("timestamp")
++                if quando:
++                    primo, ultimo = min(primo or quando, quando), max(ultimo or quando, quando)
++                if tipo == "assistant":
++                    m = d.get("message") or {}
++                    if m.get("id") not in visti:        # una risposta sta su più righe (una per pezzo): i token si contano una volta
++                        visti[m.get("id")] = 1
++                        u = m.get("usage") or {}
++                        nome = str(m.get("model") or "?") + (" (aiutante)" if d.get("isSidechain") else "")
++                        conti["aiutanti"] += bool(d.get("isSidechain"))
++                        for k, c in campi:
++                            motori[nome][k] += int(u.get(c) or 0)
++                        motori[nome]["chiamate"] += 1
++                        sforzi[str(d.get("effort") or "?")] += 1
++                    for b in m.get("content") or []:
++                        if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("id") not in usi:
++                            usi[b.get("id")] = 1
++                            strumenti[str(b.get("name"))] += 1
++                            if b.get("name") == "Skill":
++                                skill[str((b.get("input") or {}).get("skill"))[:40]] += 1
++                elif tipo == "user" and not d.get("isSidechain") and inizio is None and quando:
++                    inizio = quando
++                elif tipo == "system" and d.get("subtype") == "stop_hook_summary" and not d.get("isSidechain"):
++                    conti["fine_turno"] += 1
++                    secondi_hook.append(sum(int(x.get("durationMs") or 0) for x in d.get("hookInfos") or []) / 1000)
++                    avvisi = d.get("hookErrors") or []
++                    for a in avvisi:                    # dell'avviso si legge solo il numero dell'hook, mai il testo
++                        numero = re.match(r"\[command hook (\d+)\]", str(a))
++                        blocchi[numero.group(1) if numero else "senza numero"] += 1
++                    if avvisi:
++                        conti["fermati"] += 1
++                        conti["fermati_in_serie"] += bloccato_prima
++                        bloccato_prima = True
++                    else:
++                        bloccato_prima = False
++                        if inizio and quando:
++                            minuti.append((istante(quando) - istante(inizio)).total_seconds() / 60)
++                        inizio = None
++                elif tipo == "system" and d.get("subtype") == "compact_boundary":
++                    conti["riassunti"] += 1
++                elif tipo == "cost-state":
++                    costo = {"dollari": round(float(d.get("totalCostUSD") or 0), 2),
++                             "ore_di_risposta": round(float(d.get("totalAPIDuration") or 0) / 3_600_000, 1)}
++    return {"file": len(file), "primo": primo, "ultimo": ultimo, "chiamate": len(visti),
++            "per_motore": {k: dict(v) for k, v in motori.items()}, "impegno": dict(sforzi),
++            "turni": {"quanti": len(minuti), "minuti_mediana": mediana(minuti), "minuti_somma": round(sum(minuti)),
++                      "oltre_10_minuti": sum(m > 10 for m in minuti), "minuti_di_quelli_oltre_10": round(sum(m for m in minuti if m > 10)),
++                      "oltre_20_minuti": sum(m > 20 for m in minuti)},
++            "fine_turno": {"quante": conti["fine_turno"], "fermate": conti["fermati"], "fermate_in_serie": conti["fermati_in_serie"],
++                           "avvisi_per_numero_di_hook": dict(blocchi.most_common()),
++                           "secondi_di_hook_mediana": mediana(secondi_hook), "secondi_di_hook_somma": round(sum(secondi_hook))},
++            "riassunti": conti["riassunti"], "chiamate_degli_aiutanti": conti["aiutanti"],
++            "skill_richiamate": dict(skill.most_common(25)),
++            "strumenti": dict(strumenti.most_common(40)), "ultimo_conto": costo}
++
++
++# ---------------------------------------------------------------------------
++# CLASSI DEI PASSI: copiate da archivio/C9/giro5/passi-sonnet.py (stesse liste, stesso ordine delle domande).
++def campi(inp):
++    out = []
++    if isinstance(inp, dict):
++        for k in ('file_path', 'path', 'pattern', 'command'):
++            v = inp.get(k)
++            if isinstance(v, str):
++                out.append(v)
++    return out
++
++
++def tocca(inp, parole):
++    return any(p in t for t in campi(inp) for p in parole)
++
++
++def pezzi_comando(cmd, filtra):
++    ps = [p.strip() for p in re.split(r'&&|;|\||\n', cmd)]
++    ps = [p for p in ps if p]
++    if filtra:
++        ps = [p for p in ps if not p.startswith(('cd ', 'echo ', 'true'))]
++    return ps
++
++
++CODICE = ('sforzo/', 'sessioni/', 'tools/', 'ambiente/', '.claude/')
++CARTA = ('docs/DA-FARE', 'docs/CHI-FA-COSA', 'docs/ERRORI', 'docs/MESSAGGI-MARIO', 'docs/ULTIMA-RISPOSTA',
++         'docs/PROSSIMA-SESSIONE', 'docs/DIARIO', 'docs/per-il-kit/', '.claude/riassunti/')
++CHAT_T = {'mcp__claude-code-remote__' + x for x in
++          ('set_session_title', 'send_later', 'list_triggers', 'get_trigger', 'delete_trigger', 'update_trigger')} | \
++         {'PushNotification', 'WrapUp', 'ReadNotifications', 'MarkChapter'}
++CHAT_B = ('avvio-check.py', 'numero-scheda.py', 'promesse.py', 'ponte-riassunto.py', 'cerca-chat.py')
++PAGINA = {'ArtifactData', 'Artifact', 'ArtifactComments'}
++FOTO_EXT = ('.png', '.jpg', '.jpeg', '.webp', '.mp4')
++FOTO_B = ('playwright', 'confronta-foto', 'taglia-foto', 'convert ', 'ffmpeg')
++AIUT = {'Agent', 'SendMessage', 'TaskStop', 'TaskList', 'TaskGet', 'Monitor', 'SubagentHandback', 'Workflow'}
++SKILL = {'Skill', 'ToolSearch'}
++LETT_T = {'Read', 'Grep', 'Glob', 'WebFetch', 'WebSearch'} | {'mcp__claude-code-remote__' + x for x in
++          ('read_documentation', 'get_session', 'list_sessions', 'list_events')}
++LETT_B = ('grep', 'sed -n', 'cat', 'head', 'tail', 'ls', 'wc', 'find', 'cut', 'sort', 'uniq', 'date', 'stat', 'git ')
++BASH_CODICE = ('test-', 'claude plugin', 'tsc', 'pytest', 'node --test')
++CAT = ['prove e codice', 'riti di carta', 'riti di chat', 'pagina', 'salvataggi', 'documento del lavoro',
++       'foto', 'aiutanti', 'skill', 'letture', 'altro', 'solo testo']
++
++
++def categoria(nome, inp):
++    cmd = inp.get('command') if isinstance(inp, dict) and isinstance(inp.get('command'), str) else None
++    bash = nome == 'Bash' and cmd is not None
++    if nome in ('Edit', 'Write', 'NotebookEdit'):
++        ts = campi(inp)
++        if any(p in t for t in ts for p in CODICE) and not all(
++                ('.claude/' in t and not any(p in t for p in CODICE if p != '.claude/')) and '.claude/riassunti/' in t
++                for t in ts if any(p in t for p in CODICE)):
++            return 0
++    if bash and any(p in cmd for p in BASH_CODICE):
++        return 0
++    if tocca(inp, CARTA):
++        return 1
++    if nome in CHAT_T or (bash and any(p in cmd for p in CHAT_B)):
++        return 2
++    if nome in PAGINA:
++        return 3
++    if bash:
++        ps = pezzi_comando(cmd, True)
++        if ps and all(p.startswith('git ') for p in ps):
++            return 4
++    if tocca(inp, ('docs/lavori-in-corso/', 'archivio/')):
++        return 5
++    if nome == 'SendUserFile':
++        return 6
++    if nome == 'Read' and isinstance(inp, dict) and str(inp.get('file_path', '')).lower().endswith(FOTO_EXT):
++        return 6
++    if bash and any(p in cmd for p in FOTO_B):
++        return 6
++    if nome in AIUT:
++        return 7
++    if nome in SKILL:
++        return 8
++    if nome in LETT_T or nome.startswith(('mcp__Parallel_Search__', 'mcp__context7__')):
++        return 9
++    if bash:
++        ps = pezzi_comando(cmd, False)
++        if ps and all(p.startswith(LETT_B) for p in ps):
++            return 9
++    return 10
++
++
++# ---------------------------------------------------------------------------
++# (b) VOCI NUOVE, dalla facciata
++SPINTA = re.compile(r'\b(continua|vai|avanti|procedi|via)\b', re.I)
++SESSIONE = re.compile(r'^Claude-Session:\s*(\S+)', re.M)
++
++
++def iso_ms(d):
++    """Ora → testo come le ore del registro (UTC, millesimi, Z): così il confronto fra testi è un confronto fra ore."""
++    return d.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.') + '%03dZ' % (d.microsecond // 1000)
++
++
++def leggi_ora(s):
++    d = datetime.datetime.fromisoformat(s.strip().replace('Z', '+00:00').replace(' ', 'T'))
++    return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
++
++
++def registro_di_base():
++    """Come tools/cerca-chat.py: il .jsonl più recente nella cartella delle chat del progetto P."""
++    cartella = os.path.join(os.path.expanduser('~/.claude/projects'), re.sub(r'[^A-Za-z0-9]', '-', P))
++    file = glob.glob(os.path.join(cartella, '*.jsonl'))
++    return max(file, key=os.path.getmtime) if file else ''
++
++
++def sessioni_7_giorni():
++    """Chat diverse che hanno salvato negli ultimi 7 giorni: identificativi nelle righe «Claude-Session:» dei commit
++    del ramo corrente (senza --all). È un INDIZIO: molte chat in pochi giorni = il progetto passa ancora le consegne."""
++    try:
++        corpi = comando('git', 'log', '--since=7.days', '--format=%b')
++    except Exception:
++        return None
++    return len({m.rstrip('/').rsplit('/', 1)[-1] for m in SESSIONE.findall(corpi)})
++
++
++def nomi_fine_turno():
++    try:
++        return [(re.findall(r'[\w\-]+\.(?:py|sh|js)', h.get('command', '')) or ['?'])[0]
++                for g in json.loads(leggi('.claude/settings.json') or '{}').get('hooks', {}).get('Stop', [])
++                for h in g.get('hooks', [])]
++    except Exception:
++        return []
++
++
++def voci_nuove(reg, da, a):
++    """Le voci della misura 3 sul registro `reg`, nella finestra [da, a) (testi iso_ms; None = senza confine)."""
++    dentro = lambda t: bool(t) and (da is None or t >= da) and (a is None or t < a)
++    G = gt.carica(reg)
++    chat = [e for e in G['chiamate'] if e['chi'] == 'chat']
++    nella = [e for e in chat if dentro(e['t0'])]
++    aiutanti = [e for e in G['chiamate'] if e['chi'] != 'chat' and dentro(e['t0'])]
++    # blocchi tool_use dei passi della chat (righe dal lettore di cerca-chat; i costi restano quelli del gemello)
++    blocchi = collections.defaultdict(list)
++    respinti, confini, turni = [], 0, []
++    righe = list(cc.righe(reg))
++    inizio = None
++    for i, r in enumerate(righe):
++        t = r.get('timestamp') or ''
++        tipo = r.get('type')
++        if tipo == 'assistant' and not r.get('isSidechain'):
++            m = r.get('message') or {}
++            for b in m.get('content') or []:
++                if isinstance(b, dict) and b.get('type') == 'tool_use':
++                    blocchi[m.get('id') or r.get('uuid')].append(b)
++        elif 'compactMetadata' in r:            # i confini di cerca-chat.py
++            confini += dentro(t)
++        elif tipo == 'user' and not r.get('isSidechain') and inizio is None and t:
++            inizio = t
++        elif tipo == 'system' and r.get('subtype') == 'stop_hook_summary' and not r.get('isSidechain'):
++            if r.get('hookErrors'):
++                if dentro(t):
++                    respinti.append(i)
++            else:
++                if inizio and dentro(t):
++                    turni.append((istante(t) - istante(inizio)).total_seconds() / 60)
++                inizio = None
++    # fine turno respinti (passi-sonnet.py, (b)): riassunto con hookErrors, più i blocchi Stop non già coperti
++    sommari = [i for i, r in enumerate(righe) if r.get('type') == 'system' and r.get('subtype') == 'stop_hook_summary'
++               and dentro(r.get('timestamp'))]
++    insieme = set(respinti)
++    for i, r in enumerate(righe):
++        at = r.get('attachment') if r.get('type') == 'attachment' else None
++        if isinstance(at, dict) and at.get('type') == 'hook_blocking_error' and at.get('hookEvent') == 'Stop' \
++                and dentro(r.get('timestamp')):
++            vicini = [j for j in sommari if abs(j - i) <= 3]
++            if not any(j in insieme for j in vicini):
++                insieme.update(vicini[:1])
++    nomi = nomi_fine_turno()
++    per_hook = Conta()
++    for i in sorted(insieme):
++        errori = righe[i].get('hookErrors') or []
++        etichette = []
++        for e in errori:
++            n = re.match(r'\[command hook (\d+)\]', str(e))
++            etichette.append((nomi[int(n.group(1)) - 1] if n and 0 < int(n.group(1)) <= len(nomi) else 'hook ' + n.group(1))
++                             if n else 'senza numero')
++        for x in set(etichette or ['blocco senza riassunto']):
++            per_hook[x] += 1
++    accettati = sum(1 for i in sommari if i not in insieme)
++    # spesa della chat per classe (una chiamata = un passo; più strumenti = parti uguali)
++    tot = [0.0] * len(CAT)
++    carta = Conta()
++    for e in nella:
++        usi = blocchi.get(e['id']) or []
++        if not usi:
++            tot[11] += e['costo']
++            continue
++        q = e['costo'] / len(usi)
++        for b in usi:
++            k = categoria(b.get('name') or '?', b.get('input') or {})
++            tot[k] += q
++            if k == 1:
++                colpiti = [x for x in CARTA if tocca(b.get('input') or {}, (x,))]
++                for x in colpiti:
++                    carta[x] += q / len(colpiti)
++    spesa = sum(tot)
++    pc = lambda x: round(100.0 * x / spesa, 1) if spesa else None
++    # messaggi veri di Mario (anche in coda): solo il NUMERO di quelli brevi che spingono avanti
++    un_ms = datetime.timedelta(milliseconds=1)
++    prima = iso_ms(leggi_ora(da) - un_ms) if da else None
++    fino = iso_ms(leggi_ora(a) - un_ms) if a else None
++    mario = [p[3] for p in cc.pezzi(reg, da=prima, a=fino) if p[2] == 'Mario']
++    spinte = sum(1 for x in mario if len(x.split()) <= 6 and SPINTA.search(x))
++    return {
++        'chiamate_chat': len(nella), 'chiamate_aiutanti': len(aiutanti), 'righe_rotte': G['righe_rotte'],
++        'spesa_chat_usd': round(spesa, 4),
++        'riti_pct': {'carta': pc(tot[1]), 'chat': pc(tot[2]), 'pagina': pc(tot[3]), 'totale': pc(tot[1] + tot[2] + tot[3])},
++        'da_fare_pct': pc(carta['docs/DA-FARE']),
++        'codice_e_prove_pct': pc(tot[0]), 'documento_del_lavoro_pct': pc(tot[5]),
++        'classi_pct': {CAT[k]: pc(tot[k]) for k in range(len(CAT))},
++        'aiutanti_pct_della_chat': round(100.0 * sum(e['costo'] for e in aiutanti) / spesa, 1) if spesa else None,
++        'fine_turno': {'accettati': accettati, 'respinti': len(insieme), 'respinti_per_hook': dict(per_hook.most_common())},
++        'vai_avanti': spinte, 'messaggi_di_mario': len(mario),
++        'turni_oltre_10_minuti': sum(m > 10 for m in turni), 'turni': len(turni),
++        'riassunti': confini,
++        'parte_fissa': chat[0]['ctx'] if chat else None,
++    }
++
++
++def misura(reg, da=None, a=None):
++    inizio = time.time()
++    esito = {"misura": 3, "quando": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
++             "finestra": {"da": da, "a": a}, "motivi": {"github": "senza rete"}}
++    for nome, parte in (("progetto", progetto), ("kit", kit), ("git", git), ("documenti", documenti),
++                        ("messaggi", messaggi)):
++        try:
++            esito[nome] = parte()
++        except Exception as e:
++            esito[nome] = {"errore": type(e).__name__}
++    esito["github"] = None
++    if reg and os.path.isfile(reg):
++        try:
++            esito["registro"] = registro(os.path.dirname(os.path.abspath(reg)))
++        except Exception as e:
++            esito["registro"] = {"errore": type(e).__name__}
++        try:
++            esito["voci"] = voci_nuove(reg, da, a)
++        except Exception as e:
++            esito["voci"] = {"errore": type(e).__name__}
++        esito["registro_mb"] = round(os.path.getsize(reg) / 1e6, 1)
++    else:
++        esito["registro"] = esito["voci"] = None
++        esito["motivi"]["registro"] = "assente"
++    esito["chat_diverse_che_hanno_salvato_in_7_giorni"] = sessioni_7_giorni()
++    esito["secondi"] = round(time.time() - inizio, 1)
++    return esito
++
++
++def scrivi(esito):
++    cartella = os.path.join(P, '.git', 'misure')
++    try:
++        os.makedirs(cartella, exist_ok=True)
++        with open(os.path.join(cartella, 'riti.json.tmp'), 'w', encoding='utf-8') as f:
++            json.dump(esito, f, ensure_ascii=False, indent=1)
++        os.replace(os.path.join(cartella, 'riti.json.tmp'), os.path.join(cartella, 'riti.json'))
++        return os.path.relpath(os.path.join(cartella, 'riti.json'), P)
++    except OSError:
++        return None
++
++
++def tabella(esito, file):
++    v = esito.get('voci')
++    f = esito['finestra']
++    righe = [f"Misura 3 · finestra {f['da'] or 'inizio'} → {f['a'] or 'fine'} (UTC) · {esito['secondi']} s"]
++    if not isinstance(v, dict) or 'errore' in v:
++        righe.append('registro: ' + ('assente' if v is None else 'errore ' + str(v.get('errore'))))
++    else:
++        r = v['riti_pct']
++        ft = v['fine_turno']
++        righe += [
++            f"chiamate: chat {v['chiamate_chat']}, aiutanti {v['chiamate_aiutanti']} · righe rotte {v['righe_rotte']}",
++            f"riti {r['totale']} % (carta {r['carta']} · chat {r['chat']} · pagina {r['pagina']}) · «Da fare» {v['da_fare_pct']} %",
++            f"codice e prove {v['codice_e_prove_pct']} % · documento del lavoro {v['documento_del_lavoro_pct']} % · "
++            f"aiutanti {v['aiutanti_pct_della_chat']} % della chat",
++            f"fine turno respinti {ft['respinti']} (accettati {ft['accettati']}) · per hook: "
++            + (', '.join(f'{k} {n}' for k, n in ft['respinti_per_hook'].items()) or 'nessuno'),
++            f"«vai avanti» {v['vai_avanti']} su {v['messaggi_di_mario']} messaggi · turni oltre 10 minuti "
++            f"{v['turni_oltre_10_minuti']} su {v['turni']} · riassunti {v['riassunti']} · parte fissa {v['parte_fissa']} token"]
++    righe.append(f"chat diverse che hanno salvato in 7 giorni: {esito['chat_diverse_che_hanno_salvato_in_7_giorni']}")
++    righe.append('file: ' + (file or 'non scritto (.git mancante)'))
++    return '\n'.join(righe)
++
++
++def main(argv):
++    global P
++    args = list(argv)
++    if not args or args[0] != 'misura':
++        print(__doc__.strip())
++        return 0 if not args else 2
++    opz = {}
++    i = 1
++    while i < len(args):
++        if args[i] in ('--da', '--a', '--registro', '--progetto') and i + 1 < len(args):
++            opz[args[i][2:]] = args[i + 1]
++            i += 2
++        elif args[i] == '--json':
++            opz['json'] = True
++            i += 1
++        else:
++            print('opzione sconosciuta: ' + args[i], file=sys.stderr)
++            return 2
++    P = os.path.abspath(opz.get('progetto') or os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd())
++    try:
++        da = iso_ms(leggi_ora(opz['da'])) if opz.get('da') else None
++        a = iso_ms(leggi_ora(opz['a'])) if opz.get('a') else None
++    except ValueError:
++        print('ora non valida: usa la forma 2026-12-14T08:00 (UTC)', file=sys.stderr)
++        return 2
++    esito = misura(opz.get('registro') or registro_di_base(), da, a)
++    file = scrivi(esito)
++    if os.environ.get('CLAUDE_PROJECT_DIR'):    # lanciato da un hook: muto
++        return 0
++    print(json.dumps(esito, ensure_ascii=False, indent=1) if opz.get('json') else tabella(esito, file))
++    return 0
++
++
++if __name__ == '__main__':
++    sys.exit(main(sys.argv[1:]))
+diff --git a/tools/test-registro.py b/tools/test-registro.py
+new file mode 100644
+index 0000000..de223da
+--- /dev/null
++++ b/tools/test-registro.py
+@@ -0,0 +1,200 @@
++#!/usr/bin/env python3
++# Prova di tools/registro.py (C10 A1): misura unica, soli numeri. Registro FINTO costruito qui (mai un registro vero
++# nel repo: dentro ci sono le parole di Mario). Uso: python3 -I tools/test-registro.py
++import importlib.util
++import json
++import os
++import shutil
++import subprocess
++import sys
++import tempfile
++import time
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++RADICE = os.path.dirname(QUI)
++REG = os.path.join(QUI, "registro.py")
++SPIA = "SPIAQX7Z"
++ok_n = 0
++
++
++def controlla(cond, nome, extra=""):
++    global ok_n
++    if not cond:
++        print("FALLITA:", nome, "·", str(extra)[:600])
++        sys.exit(1)
++    ok_n += 1
++
++
++def ass(mid, modello, uso, t, strumenti=(), testo=None, n=0):
++    c = [{"type": "tool_use", "id": f"tu-{mid}-{n}-{i}", "name": s, "input": inp} for i, (s, inp) in enumerate(strumenti)]
++    if testo:
++        c.append({"type": "text", "text": testo})
++    inp, w1, rd, out = uso
++    return {"type": "assistant", "timestamp": t, "uuid": f"a-{mid}-{n}", "message": {
++        "id": mid, "model": modello, "content": c, "usage": {
++            "input_tokens": inp, "cache_creation_input_tokens": w1, "cache_read_input_tokens": rd, "output_tokens": out,
++            "cache_creation": {"ephemeral_1h_input_tokens": w1, "ephemeral_5m_input_tokens": 0}}}}
++
++
++def mario(testo, t, n):
++    return {"type": "user", "timestamp": t, "uuid": f"m-{n}", "origin": {"kind": "human"},
++            "message": {"role": "user", "content": testo}}
++
++
++def esito_strumento(t, n, lungo=0):
++    return {"type": "user", "timestamp": t, "uuid": f"r-{n}", "message": {"content": [
++        {"type": "tool_result", "tool_use_id": f"x{n}", "content": "ok" + "x" * lungo}]}}
++
++
++def stop(t, n, errori=()):
++    return {"type": "system", "subtype": "stop_hook_summary", "timestamp": t, "uuid": f"s-{n}", "hookErrors": list(errori)}
++
++
++def finto(base="2026-12-14T09:", rotta=True, pref=""):
++    """Registro finto: 2 chiamate della chat (Opus su due righe con lo stesso message.id, Fable), 3 messaggi di Mario,
++    una frase-spia, un fine turno respinto e uno accettato, una riga rotta."""
++    t = lambda m: f"{base}{m:02d}:00.000Z"
++    righe = [
++        mario("continua da solo", t(0), pref + "1"),
++        ass(pref + "m1", "claude-opus-5-5", (1000, 2000, 10000, 200), t(1), [("Bash", {"command": "python3 -I tools/test-x.py"})], n=0),
++        ass(pref + "m1", "claude-opus-5-5", (1000, 2000, 10000, 500), t(1), testo=f"risposta con {SPIA}", n=1),
++        esito_strumento(t(2), pref + "1"),
++        ass(pref + "m2", "claude-fable-5-2", (100, 0, 50000, 1000), t(3), [("Edit", {"file_path": "docs/DA-FARE.md"})]),
++        stop(t(4), pref + "1", ["[command hook 1] blocco"]),
++        mario(f"la parola segreta è {SPIA}", t(5), pref + "2"),
++        mario("vai avanti con la B24 e poi spiegami il titolo", t(6), pref + "3"),
++        stop(t(7), pref + "2"),
++    ]
++    testo = [json.dumps(r, ensure_ascii=False) for r in righe]
++    if rotta:
++        testo.insert(3, '{"rotta": ')
++    return "\n".join(testo) + "\n"
++
++
++def progetto_finto(sessioni=("AAA", "AAA", "BBB")):
++    p = tempfile.mkdtemp()
++    g = ["git", "-C", p, "-c", "user.name=prova", "-c", "user.email=prova@example.invalid"]
++    subprocess.run(["git", "init", "-q", p], check=True)
++    for i, s in enumerate(sessioni):
++        open(os.path.join(p, f"f{i}.txt"), "w").write(str(i))
++        subprocess.run(g + ["add", "-A"], check=True)
++        subprocess.run(g + ["commit", "-q", "-m", f"passo {i}\n\nClaude-Session: https://claude.ai/code/session_{s}"], check=True)
++    return p
++
++
++def misura(proj, reg, *altro, script=REG, hook=False):
++    amb = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
++    if hook:
++        amb["CLAUDE_PROJECT_DIR"] = proj
++    r = subprocess.run([sys.executable, "-I", script, "misura", "--registro", reg, "--progetto", proj, *altro],
++                       capture_output=True, text=True, timeout=120, env=amb)
++    return r
++
++
++def file_misura(proj):
++    with open(os.path.join(proj, ".git", "misure", "riti.json"), encoding="utf-8") as f:
++        return f.read()
++
++
++PROJ = progetto_finto()
++CART = tempfile.mkdtemp()
++FINTO = os.path.join(CART, "finto.jsonl")
++open(FINTO, "w", encoding="utf-8").write(finto())
++
++r = misura(PROJ, FINTO, "--json")
++controlla(r.returncode == 0, "misura sul finto: uscita 0", r.stderr)
++J = json.loads(r.stdout)
++V = J["voci"]
++# 1 · due righe con lo stesso message.id → una chiamata
++controlla(V["chiamate_chat"] == 2, "caso 1: stesso message.id su due righe → una chiamata", V)
++# 2 · riga rotta → saltata e contata
++controlla(V["righe_rotte"] == 1, "caso 2: riga rotta saltata e contata", V)
++# 3 · costo fatto a mano (listino del 15/12 per milione: Opus 4 / 20 / scritti 1 ora 8 / letti 0,20; Fable 8 / 40 / letti 0,20)
++a_mano = (1000 * 4 + 500 * 20 + 2000 * 8 + 10000 * 0.20) / 1e6 + (100 * 8 + 1000 * 40 + 50000 * 0.20) / 1e6
++controlla(round(V["spesa_chat_usd"], 2) == round(a_mano, 2) and abs(V["spesa_chat_usd"] - a_mano) < 1e-6,
++          "caso 3: costo del finto = conto a mano al centesimo", (V["spesa_chat_usd"], a_mano))
++controlla(V["riti_pct"]["carta"] == round(100 * 0.0508 / a_mano, 1) and V["codice_e_prove_pct"] == round(100 * 0.032 / a_mano, 1),
++          "caso 3: classi dei passi (carta e codice) come passi-sonnet", V["classi_pct"])
++controlla(V["da_fare_pct"] == V["riti_pct"]["carta"], "caso 3: «Da fare» da solo", V)
++controlla(V["fine_turno"]["respinti"] == 1 and V["fine_turno"]["accettati"] == 1, "fine turno: 1 respinto, 1 accettato", V["fine_turno"])
++# 4 · frase-spia: mai a schermo né nel file
++tab = misura(PROJ, FINTO)
++controlla(tab.returncode == 0 and "riti" in tab.stdout, "tabella: uscita 0", tab.stdout + tab.stderr)
++controlla(SPIA not in r.stdout and SPIA not in tab.stdout and SPIA not in file_misura(PROJ), "caso 4: frase-spia assente da schermo e file")
++# 5 · «vai avanti»: brevi (fino a 6 parole) con una parola-spinta
++controlla(V["vai_avanti"] == 1 and V["messaggi_di_mario"] == 3, "caso 5: «continua da solo» conta, la frase di 10 parole no", V)
++# 6 · chat diverse che hanno salvato in 7 giorni
++controlla(J["chat_diverse_che_hanno_salvato_in_7_giorni"] == 2, "caso 6: 3 commit di 2 sessioni → 2", J["chat_diverse_che_hanno_salvato_in_7_giorni"])
++# 7 · registro assente
++r7 = misura(PROJ, os.path.join(CART, "manca.jsonl"), "--json")
++J7 = json.loads(r7.stdout or "{}")
++controlla(r7.returncode == 0 and "registro" in J7 and J7["registro"] is None and J7["voci"] is None, "caso 7: registro assente → null, uscita 0", r7.stdout[:300])
++controlla(json.loads(file_misura(PROJ))["registro"] is None, "caso 7: nel file «registro»: null")
++# finestra: fuori dalla finestra non si conta niente
++rf = json.loads(misura(PROJ, FINTO, "--json", "--da", "2026-12-14T10:00", "--a", "2026-12-14T11:00").stdout)
++controlla(rf["voci"]["chiamate_chat"] == 0 and rf["voci"]["vai_avanti"] == 0, "finestra vuota → zero", rf["voci"])
++# lanciato da un hook → muto (il file si scrive lo stesso)
++rh = misura(PROJ, FINTO, hook=True)
++controlla(rh.returncode == 0 and rh.stdout == "", "lanciato da un hook: niente a schermo", rh.stdout)
++# 8 · registro da 50 MB sotto 10 secondi
++GROSSO = os.path.join(CART, "grosso.jsonl")
++with open(GROSSO, "w", encoding="utf-8") as f:
++    k = 0
++    while f.tell() < 50 * 1024 * 1024:
++        g = f"2026-12-{10 + k % 5:02d}T{k // 600 % 24:02d}:"
++        riga = finto(g, rotta=False, pref=f"k{k}-").replace('"ok"', '"ok' + "y" * 6000 + '"')
++        f.write(riga)
++        k += 1
++t0 = time.time()
++r8 = misura(PROJ, GROSSO, "--json")
++dt = time.time() - t0
++J8 = json.loads(r8.stdout or "{}")
++controlla(r8.returncode == 0 and dt < 10 and J8.get("secondi", 99) < 10, "caso 8: 50 MB sotto 10 secondi", f"{dt:.1f} s")
++controlla(J8["voci"]["chiamate_chat"] == 2 * k, "caso 8: tutte le chiamate contate", (J8["voci"]["chiamate_chat"], 2 * k))
++
++
++# 9 · controprova rossa: una sola tabella dei prezzi. Cambio un prezzo nella COPIA del gemello → cambiano insieme
++# registro.py, il gemello e la stima di spreco-token.py (se uno resta fermo, c'è ancora una seconda tabella).
++def modulo(percorso, nome):
++    s = importlib.util.spec_from_file_location(nome, percorso)
++    m = importlib.util.module_from_spec(s)
++    s.loader.exec_module(m)
++    return m
++
++
++COPIA = tempfile.mkdtemp()
++for rel in (".claude/hooks/spreco-token.py", "tools/gemello-token.py", "tools/registro.py", "tools/cerca-chat.py"):
++    os.makedirs(os.path.join(COPIA, os.path.dirname(rel)), exist_ok=True)
++    shutil.copy(os.path.join(RADICE, rel), os.path.join(COPIA, rel))
++subprocess.run(["git", "init", "-q", COPIA], check=True)
++NEGOZIO = tempfile.mkdtemp()
++TURNO = os.path.join(CART, "turno.jsonl")
++with open(TURNO, "w", encoding="utf-8") as f:
++    for v in (mario("ciao", "2026-11-03T09:00:00.000Z", "t1"), ass("h1", "claude-opus-5-5", (100000, 0, 0, 100), "2026-11-03T09:01:00.000Z"),
++              mario("fai x", "2026-11-03T09:02:00.000Z", "t2"), ass("h2", "claude-opus-5-5", (100000, 0, 0, 100), "2026-11-03T09:03:00.000Z")):
++        f.write(json.dumps(v) + "\n")
++
++
++def tre(sess):
++    reg = json.loads(misura(COPIA, FINTO, "--json", script=os.path.join(COPIA, "tools", "registro.py")).stdout)["voci"]["spesa_chat_usd"]
++    gem = modulo(os.path.join(COPIA, "tools", "gemello-token.py"), "gemello_" + sess).costo("claude-opus-5-5", inp=1_000_000)
++    amb = dict(os.environ, CLAUDE_PROJECT_DIR=COPIA, CLAUDE_CODE_ACCOUNT_UUID="conto-A", SPRECO_OGGI="2026-11-03",
++               SPRECO_NO_GIT="1", SPRECO_STORE=NEGOZIO)
++    subprocess.run([sys.executable, "-I", os.path.join(COPIA, ".claude", "hooks", "spreco-token.py"), "fine"],
++                   input=json.dumps({"session_id": sess, "transcript_path": TURNO}), capture_output=True, text=True, timeout=30, env=amb)
++    with open(os.path.join(COPIA, ".git", "consumo", f"2026-11-03-{sess}.json"), encoding="utf-8") as f:
++        hook = json.load(f).get("costo")
++    return reg, gem, hook
++
++
++prima = tre("n1")
++gem_file = os.path.join(COPIA, "tools", "gemello-token.py")
++testo = open(gem_file, encoding="utf-8").read()
++controlla("'claude-opus-5-5': (4.0," in testo, "caso 9: prezzo di Opus trovato nella copia del gemello")
++open(gem_file, "w", encoding="utf-8").write(testo.replace("'claude-opus-5-5': (4.0,", "'claude-opus-5-5': (40.0,"))
++dopo = tre("n2")
++controlla(all(x is not None for x in prima + dopo), "caso 9: i tre costi ci sono", (prima, dopo))
++controlla(dopo[0] > prima[0] and dopo[1] > prima[1] and dopo[2] > prima[2],
++          "caso 9: prezzo cambiato nel gemello → cambiano registro.py, gemello e spreco-token.py", (prima, dopo))
++
++print(f"ok {ok_n} controlli · ERRORI: 0")
+diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
+index ec897c0..2aa3188 100644
+--- a/tools/test-spreco-token.py
++++ b/tools/test-spreco-token.py
+@@ -237,7 +237,9 @@ controlla(abs(tot.get("costo", 0) - 0.50) <= 0.005, "A1 caso 4: scritti a 5 minu
+ tot = bilancia("pa5", scritti=100_000)
+ controlla(abs(tot.get("costo", 0) - 0.80) <= 0.005, "A1 caso 5: scritti senza dettaglio = a 1 ora → 0,80 $", tot)
+ tot = bilancia("pa6", 1_000, 1_000, 1_000, 10, modello="claude-haiku-5-5")
+-controlla("haiku" in tot.get("grezzi", {}) and "costo" not in tot, "A1 caso 6: motore senza prezzo → grezzi sì, costo no", tot)
++# C10 A1: Haiku adesso ha un prezzo (tabella del gemello, voluto): letti 1000×0,01 + scritti 1000×0,20 + uscita 1000×0,50
++# + ingresso 10×0,10 = 0,000711 $. Il motore senza prezzo (→ costo None) si prova più sotto, nei casi C10 A1.
++controlla("haiku" in tot.get("grezzi", {}) and abs(tot.get("costo", -1) - 0.0007) < 0.00005, "A1 caso 6: Haiku → grezzi e costo", tot)
+ tot = bilancia("pa7", scritti=100_000, ingresso=10)
+ controlla(tot.get("peso") == 125_010, "A1 caso 7: `peso` come prima", tot)
+ 
+@@ -635,4 +637,49 @@ limiti(97, riparte="2020-01-01T00:00:00.000Z")
+ c, out = lancia("inizio", sessione="lim2")
+ controlla("LIMITE SETTIMANALE" not in out, "limiti: dato vecchio (settimana già ripartita) → muto", out)
+ os.remove(os.path.join(NEGOZIO, "sforzo_inline-x.json"))
++# C10 A1: una sola tabella dei prezzi, quella di tools/gemello-token.py. Con il gemello: gli stessi numeri di prima al
++# centesimo per Fable, Opus e Sonnet; Haiku adesso ha un prezzo. Senza: costo None e UNA riga all'avvio per sessione.
++import importlib.util, shutil
++
++
++def modulo(percorso, nome):
++    s = importlib.util.spec_from_file_location(nome, percorso)
++    m = importlib.util.module_from_spec(s)
++    s.loader.exec_module(m)
++    return m
++
++
++VERO = modulo(HOOK, "spreco_vero")
++G5 = [1000, 50000, 2000, 300, 700]  # ingresso, letti, scritti a 1 ora, scritti a 5 minuti, uscita
++for mot, p_in, p_rd, p_out in (("fable", 8.0, 0.20, 40.0), ("opus", 4.0, 0.20, 20.0), ("sonnet", 2.0, 0.10, 10.0)):
++    prima = (G5[0] * p_in + G5[1] * p_rd + G5[2] * 2 * p_in + G5[3] * 1.25 * p_in + G5[4] * p_out) / 1e6
++    controlla(round(VERO.costo_usd(G5, mot), 2) == round(prima, 2) and abs(VERO.costo_usd(G5, mot) - prima) < 1e-9,
++              f"A1: {mot} uguale alla tabella di prima", (VERO.costo_usd(G5, mot), prima))
++controlla(VERO.costo_usd(G5, "haiku") is not None and VERO.costo_usd(G5, "") is None, "A1: Haiku ha un prezzo, motore ignoto → None")
++SENZA = tempfile.mkdtemp()
++os.makedirs(os.path.join(SENZA, ".claude", "hooks"))
++os.makedirs(os.path.join(SENZA, ".git"))
++COPIA = os.path.join(SENZA, ".claude", "hooks", "spreco-token.py")
++shutil.copy(HOOK, COPIA)
++controlla(modulo(COPIA, "spreco_senza").costo_usd(G5, "opus") is None, "A1: gemello assente → costo_usd None")
++
++
++def senza(modo, sess, voci=None):
++    percorso = os.path.join(SENZA, "t.jsonl")
++    with open(percorso, "w", encoding="utf-8") as f:
++        for v in voci or []:
++            f.write(json.dumps(v) + "\n")
++    amb = dict(os.environ, CLAUDE_PROJECT_DIR=SENZA, CLAUDE_CODE_ACCOUNT_UUID="conto-A", SPRECO_OGGI="2026-11-03", SPRECO_NO_GIT="1")
++    return subprocess.run([sys.executable, "-I", COPIA, modo], input=json.dumps({"session_id": sess, "transcript_path": percorso}),
++                          capture_output=True, text=True, timeout=30, env=amb)
++
++
++r1, r2 = senza("avvio", "g1"), senza("avvio", "g1")
++controlla(r1.returncode == 0 and "stima dei costi spenta, manca tools/gemello-token.py" in r1.stdout, "A1: gemello assente → riga all'avvio", r1.stdout)
++controlla(r2.returncode == 0 and "gemello" not in r2.stdout, "A1: la riga una volta per sessione", r2.stdout)
++rf = senza("fine", "g1", BASE + [claude("z", 70_000, motore="claude-opus-5-5")])
++with open(os.path.join(SENZA, ".git", "consumo", "2026-11-03-g1.json"), encoding="utf-8") as f:
++    tot = json.load(f)
++controlla(rf.returncode == 0 and "costo" not in tot and tot.get("peso"), "A1: gemello assente → fine turno senza costo, uscita 0", tot)
++controlla("gemello" not in lancia("avvio", sessione="g2")[1], "A1: con il gemello nessuna riga")
+ print(f"ok {ok_n} controlli · ERRORI: 0")

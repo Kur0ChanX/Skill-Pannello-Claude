@@ -1,0 +1,615 @@
+#!/usr/bin/env python3
+"""Misura unica del registro delle chat · SOLI NUMERI (C10 A1: P2a ridotto e P23 del piano del 14/12).
+
+Uso:
+  python3 -I tools/registro.py misura [--da ORA --a ORA] [--json] [--registro FILE] [--progetto CARTELLA]
+    ORA in UTC, forma ISO (2026-12-14T08:00 oppure 2026-12-14T08:00:00Z); senza --da/--a: tutto il registro.
+    Stampa una tabella corta e scrive .git/misure/riti.json (intero, sostituito; "misura": 3).
+
+Facciata, non un lettore nuovo: righe, ore, confini e messaggi da tools/cerca-chat.py; chiamate (una per message.id),
+costi e PREZZI (la SOLA tabella dei prezzi) da tools/gemello-token.py; tutti e due caricati per percorso, partendo
+da questo file. Le classi dei passi vengono da archivio/C9/giro5/passi-sonnet.py. Le parti senza rete della
+versione 2 (archivio/C9/misura/misura-progetto.py) sono copiate così come sono: stesse chiavi, stessi conti; la
+parte `registro` tiene il suo ciclo (la sola eccezione); `github` vale null («senza rete»: mai `gh api`).
+Stampa e scrive SOLO numeri e nomi tecnici (hook, strumenti, motori): mai una parola dei messaggi.
+Lanciato da un hook (c'è CLAUDE_PROJECT_DIR) non stampa niente.
+Prova: python3 -I tools/test-registro.py
+"""
+import collections
+import datetime
+import glob
+import importlib.util
+import json
+import os
+import re
+import statistics
+import subprocess
+import sys
+import time
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+
+
+def _carica(nome, file):
+    spec = importlib.util.spec_from_file_location(nome, os.path.join(QUI, file))
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
+cc = _carica('cerca_chat', 'cerca-chat.py')
+gt = _carica('gemello_token', 'gemello-token.py')
+
+P = os.getcwd()  # cartella del progetto: la fissa main()
+OGGI = datetime.date.today()
+DOC = re.compile(r"^(docs/|archivio/|\.claude/riassunti/)|\.(md|txt|png|jpg|jpeg|webp|mp4|webm|pdf)$", re.I)
+Conta = collections.Counter
+
+
+# ---------------------------------------------------------------------------
+# (a) PARTI DELLA VERSIONE 2 SENZA RETE: copiate da archivio/C9/misura/misura-progetto.py così come sono.
+def leggi(rel):
+    try:
+        with open(os.path.join(P, rel), encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def comando(*a, tempo=60):
+    return subprocess.run(a, cwd=P, capture_output=True, text=True, timeout=tempo).stdout
+
+
+def mediana(v):
+    return round(statistics.median(v), 1) if v else None
+
+
+def progetto():
+    est = Conta(os.path.splitext(f)[1].lower() or "(nessuna)" for f in comando("git", "ls-files").split("\n") if f)
+    return {"app": os.path.exists(os.path.join(P, "package.json")), "file": sum(est.values()),
+            "estensioni": dict(est.most_common(8)),
+            "flussi_github": len(glob.glob(os.path.join(P, ".github/workflows/*.y*ml")))}
+
+
+def kit():
+    eventi = {}
+    try:
+        for ev, gruppi in (json.loads(leggi(".claude/settings.json") or "{}").get("hooks") or {}).items():
+            eventi[ev] = sum(len(g.get("hooks", [])) for g in gruppi)
+    except Exception:
+        eventi = {"errore": 1}
+    inst = [r.split() for r in leggi("docs/kit-progetto/INSTALLATO.txt").split("\n") if len(r.split()) == 3]
+    del_kit = {c for _, _, c in inst}
+    skill, sue = {}, []
+    for s in glob.glob(os.path.join(P, ".claude/skills/*/SKILL.md")):
+        if os.path.relpath(s, P) in del_kit:
+            skill[os.path.basename(os.path.dirname(s))] = os.path.getsize(s)
+        else:
+            sue.append(os.path.getsize(s))
+    try:
+        interruttori = sorted((json.loads(leggi(".claude/progetto.json") or "{}") or {}).keys())
+    except Exception:
+        interruttori = []
+    try:
+        fine_turno = [(re.findall(r"([a-z0-9-]+)\.(?:py|sh)", x.get("command", "")) or ["?"])[-1]
+                      for g in json.loads(leggi(".claude/settings.json") or "{}").get("hooks", {}).get("Stop", [])
+                      for x in g.get("hooks", [])]
+    except Exception:
+        fine_turno = []
+    return {"versione": leggi("docs/kit-progetto/VERSIONE").split("\n")[0][:40],
+            "hook_file": len(glob.glob(os.path.join(P, ".claude/hooks/*.py"))), "hook_per_evento": eventi,
+            "hook_di_fine_turno_in_ordine": fine_turno,
+            "file_installati": len(inst), "file_cambiati_qui": sum(1 for a, b, _ in inst if a != b), "skill_byte": skill,
+            "skill_solo_del_progetto": {"quante": len(sue), "byte": sum(sue)},
+            "sempre_caricati_byte": {n: len(leggi(n).encode()) for n in ("CLAUDE.md", "docs/kit-progetto/REGOLE.md")},
+            "interruttori": interruttori}
+
+
+def git():
+    righe = comando("git", "log", "--format=@%ct%x09%P%x09%s", "--name-only").split("\n")
+    giorni, ore = Conta(), Conta()
+    conti = Conta()
+    file, aperto = [], False
+
+    def chiudi():
+        if aperto and file and all(DOC.search(f) for f in file):
+            conti["solo_documenti"] += 1
+    for r in righe:
+        if r.startswith("@"):
+            chiudi()
+            ct, genitori, oggetto = (r[1:].split("\t") + ["", ""])[:3]
+            d = datetime.datetime.fromtimestamp(int(ct), datetime.timezone(datetime.timedelta(hours=1)))
+            conti["visti"] += 1
+            giorni[d.date().isoformat()] += 1
+            ore[d.hour] += 1
+            conti["unioni"] += len(genitori.split()) > 1
+            conti["di_scorta"] += oggetto.lower().startswith(("scorta", "salvataggio automatico"))
+            aperto, file = True, []
+        elif r.strip():
+            file.append(r.strip())
+    chiudi()
+    per_giorno = sorted(giorni.values())
+    rami = comando("git", "for-each-ref", "--format=%(refname)").split("\n")
+    return {"storia_corta": comando("git", "rev-parse", "--is-shallow-repository").strip() == "true",
+            "salvataggi_visti": conti["visti"], "giorni_attivi": len(giorni),
+            "primo_giorno": min(giorni) if giorni else None, "ultimo_giorno": max(giorni) if giorni else None,
+            "al_giorno_mediana": mediana(per_giorno), "al_giorno_massimo": per_giorno[-1] if per_giorno else None,
+            "solo_documenti": conti["solo_documenti"], "unioni": conti["unioni"], "di_scorta": conti["di_scorta"],
+            "per_ora_italiana": [ore.get(h, 0) for h in range(24)], "rami_scorta": sum("scorta-" in r for r in rami)}
+
+
+def istante(s):
+    return datetime.datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
+
+
+def eta(gg, mm):
+    try:
+        d = datetime.date(OGGI.year, mm, gg)
+    except ValueError:
+        return None
+    return (OGGI - (d if d <= OGGI else d.replace(year=OGGI.year - 1))).days
+
+
+def peso(modello):
+    f = [x for x in glob.glob(os.path.join(P, modello), recursive=True) if os.path.isfile(x)]
+    return {"file": len(f), "byte": sum(os.path.getsize(x) for x in f)}
+
+
+def documenti():
+    errori = leggi("docs/ERRORI.md") + "\n" + leggi("docs/ERRORI-STORIA.md")
+    codici = {c for c in re.findall(r"\*\*((?:[A-Z]{1,3} )?E\d+)\*\*", errori)}
+    per_mese = Conta(m for _, m in re.findall(r"\*\*(?:[A-Z]{1,3} )?E\d+\*\* \((\d{1,2})/(\d{1,2})", leggi("docs/ERRORI.md")))
+    da_fare = leggi("docs/DA-FARE.md")
+    sez = re.search(r"^## 0\. Aspetta Mario\n(.*?)(?=^## )", da_fare, re.S | re.M)
+    righe = [r for r in (sez.group(1) if sez else "").split("\n") if re.match(r"- \d{1,2}/\d{1,2} ", r)]
+    eta_righe = [e for e in (eta(*map(int, re.match(r"- (\d{1,2})/(\d{1,2})", r).groups())) for r in righe) if e is not None]
+    return {"errori_nel_diario": len(codici), "errori_per_mese": dict(sorted(per_mese.items())),
+            "aspetta_mario": {"righe": len(righe), "decisive": sum("🛑" in r for r in righe),
+                              "controlli": sum("🔎" in r for r in righe), "passi_a_mano": sum("👉" in r for r in righe),
+                              "eta_giorni_mediana": mediana(eta_righe), "eta_giorni_massima": max(eta_righe) if eta_righe else None},
+            "promesse_aperte": sum("👁" in r for r in da_fare.split("\n")),
+            "lavori_in_tabella": len(re.findall(r"^\| [A-Z]\d+ \|", da_fare, re.M)), "da_fare_byte": len(da_fare.encode()),
+            "fatte": peso("docs/DA-FARE-FATTE*.md"), "consegne": peso("docs/**/*ONSEGNE*.md"),
+            "prossima_sessione_byte": len(leggi("docs/PROSSIMA-SESSIONE.md").encode()), "diario": peso("docs/DIARIO*.md"),
+            "catene": len(re.findall(r"^\| ", leggi("docs/CHI-FA-COSA.md"), re.M)),
+            "lavori_in_corso": peso("docs/lavori-in-corso/*.md"), "misure": peso("docs/misure/*"),
+            "guide": peso("docs/GUID*.md"), "archivio": peso("archivio/**/*"),
+            "foto_e_video": {k: sum(v[k] for v in (peso(f"archivio/**/*.{e}") for e in ("png", "jpg", "jpeg", "webp", "mp4", "webm")))
+                             for k in ("file", "byte")}}
+
+
+SPINTE = {"da_solo": r"da solo", "vai_avanti": r"vai avanti|continua|procedi|prosegui",
+          "hai_finito": r"hai finito|finito\?|a che punto", "ferma": r"\bferma\b|\bfermati\b|\bstop\b", "rapido": r"\brapido\b",
+          "piano": r"^piano\b", "spiegami": r"spiegami", "non_capisco": r"non (ho )?capi|non capisco|cosa intendi|che vuol dire",
+          "ripetuto": r"te l'ho (già )?detto|già detto|mi leggi", "limiti": r"limite|token|settimana"}
+
+
+def messaggi():
+    file = sorted(glob.glob(os.path.join(P, "archivio/messaggi-mario/*.md"))) + sorted(glob.glob(os.path.join(P, "docs/MESSAGGI-MARIO*.md")))
+    testo = "\n".join(leggi(os.path.relpath(f, P)) for f in file)
+    pezzi = re.split(r"^## (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) · (\S+)[^\n]*\n", testo, flags=re.M)[1:]
+    unici = {}                                  # lo stesso messaggio può stare nel file del mese e in quello vivo
+    for i in range(0, len(pezzi), 4):
+        unici.setdefault((pezzi[i], pezzi[i + 1], pezzi[i + 2]), pezzi[i + 3].strip())
+    voci = [(g, int(o[:2]), c, corpo) for (g, o, c), corpo in sorted(unici.items())]
+    per_mese, per_ora, spinte = Conta(), Conta(), Conta()
+    spinte_mese = collections.defaultdict(Conta)
+    chat_al_giorno, chat_al_mese = collections.defaultdict(dict), collections.defaultdict(dict)
+    for giorno, ora, chat, corpo in voci:
+        per_mese[giorno[:7]] += 1
+        per_ora[ora] += 1
+        chat_al_giorno[giorno][chat] = 1
+        chat_al_mese[giorno[:7]][chat] = 1
+        for nome, modello in SPINTE.items():
+            if re.search(modello, corpo.lower(), re.M):
+                spinte[nome] += 1
+                spinte_mese[giorno[:7]][nome] += 1
+    lung = [len(c) for *_, c in voci]
+    chat = sorted(len(v) for v in chat_al_giorno.values())
+    return {"file": len(file), "visti": len(voci), "giorni": len(chat_al_giorno), "per_mese": dict(sorted(per_mese.items())),
+            "giorni_per_mese": dict(sorted(Conta(g[:7] for g in chat_al_giorno).items())),
+            "chat_diverse_per_mese": {m: len(v) for m, v in sorted(chat_al_mese.items())},
+            "per_ora": [per_ora.get(h, 0) for h in range(24)], "caratteri_mediana": mediana(lung),
+            "con_domanda": sum("?" in c for *_, c in voci), "fino_a_5_parole": sum(len(c.split()) <= 5 for *_, c in voci),
+            "spinte": dict(spinte), "spinte_per_mese": {m: dict(v) for m, v in sorted(spinte_mese.items())},
+            "chat_diverse_al_giorno_mediana": mediana(chat), "chat_diverse_al_giorno_massimo": chat[-1] if chat else None}
+
+
+def registro(cartella):
+    """Unico cambio dalla versione 2: la cartella è quella del registro scelto (di base è la stessa)."""
+    file = glob.glob(os.path.join(cartella, "*.jsonl")) + glob.glob(os.path.join(cartella, "*", "subagents", "*.jsonl"))
+    visti, usi = {}, {}
+    motori = collections.defaultdict(Conta)
+    sforzi, strumenti, conti = Conta(), Conta(), Conta()
+    primo = ultimo = None
+    costo = {}
+    campi = (("ingresso", "input_tokens"), ("scritti_in_memoria", "cache_creation_input_tokens"),
+             ("letti_da_memoria", "cache_read_input_tokens"), ("uscita", "output_tokens"))
+    skill, blocchi = Conta(), Conta()
+    minuti, secondi_hook = [], []
+    for f in file:
+        inizio, bloccato_prima = None, False    # un turno: dal messaggio che lo apre alla fine turno che passa
+        with open(f, encoding="utf-8", errors="replace") as h:
+            for riga in h:
+                try:
+                    d = json.loads(riga)
+                except ValueError:
+                    continue
+                tipo, quando = d.get("type"), d.get("timestamp")
+                if quando:
+                    primo, ultimo = min(primo or quando, quando), max(ultimo or quando, quando)
+                if tipo == "assistant":
+                    m = d.get("message") or {}
+                    if m.get("id") not in visti:        # una risposta sta su più righe (una per pezzo): i token si contano una volta
+                        visti[m.get("id")] = 1
+                        u = m.get("usage") or {}
+                        nome = str(m.get("model") or "?") + (" (aiutante)" if d.get("isSidechain") else "")
+                        conti["aiutanti"] += bool(d.get("isSidechain"))
+                        for k, c in campi:
+                            motori[nome][k] += int(u.get(c) or 0)
+                        motori[nome]["chiamate"] += 1
+                        sforzi[str(d.get("effort") or "?")] += 1
+                    for b in m.get("content") or []:
+                        if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("id") not in usi:
+                            usi[b.get("id")] = 1
+                            strumenti[str(b.get("name"))] += 1
+                            if b.get("name") == "Skill":
+                                skill[str((b.get("input") or {}).get("skill"))[:40]] += 1
+                elif tipo == "user" and not d.get("isSidechain") and inizio is None and quando:
+                    inizio = quando
+                elif tipo == "system" and d.get("subtype") == "stop_hook_summary" and not d.get("isSidechain"):
+                    conti["fine_turno"] += 1
+                    secondi_hook.append(sum(int(x.get("durationMs") or 0) for x in d.get("hookInfos") or []) / 1000)
+                    avvisi = d.get("hookErrors") or []
+                    for a in avvisi:                    # dell'avviso si legge solo il numero dell'hook, mai il testo
+                        numero = re.match(r"\[command hook (\d+)\]", str(a))
+                        blocchi[numero.group(1) if numero else "senza numero"] += 1
+                    if avvisi:
+                        conti["fermati"] += 1
+                        conti["fermati_in_serie"] += bloccato_prima
+                        bloccato_prima = True
+                    else:
+                        bloccato_prima = False
+                        if inizio and quando:
+                            minuti.append((istante(quando) - istante(inizio)).total_seconds() / 60)
+                        inizio = None
+                elif tipo == "system" and d.get("subtype") == "compact_boundary":
+                    conti["riassunti"] += 1
+                elif tipo == "cost-state":
+                    costo = {"dollari": round(float(d.get("totalCostUSD") or 0), 2),
+                             "ore_di_risposta": round(float(d.get("totalAPIDuration") or 0) / 3_600_000, 1)}
+    return {"file": len(file), "primo": primo, "ultimo": ultimo, "chiamate": len(visti),
+            "per_motore": {k: dict(v) for k, v in motori.items()}, "impegno": dict(sforzi),
+            "turni": {"quanti": len(minuti), "minuti_mediana": mediana(minuti), "minuti_somma": round(sum(minuti)),
+                      "oltre_10_minuti": sum(m > 10 for m in minuti), "minuti_di_quelli_oltre_10": round(sum(m for m in minuti if m > 10)),
+                      "oltre_20_minuti": sum(m > 20 for m in minuti)},
+            "fine_turno": {"quante": conti["fine_turno"], "fermate": conti["fermati"], "fermate_in_serie": conti["fermati_in_serie"],
+                           "avvisi_per_numero_di_hook": dict(blocchi.most_common()),
+                           "secondi_di_hook_mediana": mediana(secondi_hook), "secondi_di_hook_somma": round(sum(secondi_hook))},
+            "riassunti": conti["riassunti"], "chiamate_degli_aiutanti": conti["aiutanti"],
+            "skill_richiamate": dict(skill.most_common(25)),
+            "strumenti": dict(strumenti.most_common(40)), "ultimo_conto": costo}
+
+
+# ---------------------------------------------------------------------------
+# CLASSI DEI PASSI: copiate da archivio/C9/giro5/passi-sonnet.py (stesse liste, stesso ordine delle domande).
+def campi(inp):
+    out = []
+    if isinstance(inp, dict):
+        for k in ('file_path', 'path', 'pattern', 'command'):
+            v = inp.get(k)
+            if isinstance(v, str):
+                out.append(v)
+    return out
+
+
+def tocca(inp, parole):
+    return any(p in t for t in campi(inp) for p in parole)
+
+
+def pezzi_comando(cmd, filtra):
+    ps = [p.strip() for p in re.split(r'&&|;|\||\n', cmd)]
+    ps = [p for p in ps if p]
+    if filtra:
+        ps = [p for p in ps if not p.startswith(('cd ', 'echo ', 'true'))]
+    return ps
+
+
+CODICE = ('sforzo/', 'sessioni/', 'tools/', 'ambiente/', '.claude/')
+CARTA = ('docs/DA-FARE', 'docs/CHI-FA-COSA', 'docs/ERRORI', 'docs/MESSAGGI-MARIO', 'docs/ULTIMA-RISPOSTA',
+         'docs/PROSSIMA-SESSIONE', 'docs/DIARIO', 'docs/per-il-kit/', '.claude/riassunti/')
+CHAT_T = {'mcp__claude-code-remote__' + x for x in
+          ('set_session_title', 'send_later', 'list_triggers', 'get_trigger', 'delete_trigger', 'update_trigger')} | \
+         {'PushNotification', 'WrapUp', 'ReadNotifications', 'MarkChapter'}
+CHAT_B = ('avvio-check.py', 'numero-scheda.py', 'promesse.py', 'ponte-riassunto.py', 'cerca-chat.py')
+PAGINA = {'ArtifactData', 'Artifact', 'ArtifactComments'}
+FOTO_EXT = ('.png', '.jpg', '.jpeg', '.webp', '.mp4')
+FOTO_B = ('playwright', 'confronta-foto', 'taglia-foto', 'convert ', 'ffmpeg')
+AIUT = {'Agent', 'SendMessage', 'TaskStop', 'TaskList', 'TaskGet', 'Monitor', 'SubagentHandback', 'Workflow'}
+SKILL = {'Skill', 'ToolSearch'}
+LETT_T = {'Read', 'Grep', 'Glob', 'WebFetch', 'WebSearch'} | {'mcp__claude-code-remote__' + x for x in
+          ('read_documentation', 'get_session', 'list_sessions', 'list_events')}
+LETT_B = ('grep', 'sed -n', 'cat', 'head', 'tail', 'ls', 'wc', 'find', 'cut', 'sort', 'uniq', 'date', 'stat', 'git ')
+BASH_CODICE = ('test-', 'claude plugin', 'tsc', 'pytest', 'node --test')
+CAT = ['prove e codice', 'riti di carta', 'riti di chat', 'pagina', 'salvataggi', 'documento del lavoro',
+       'foto', 'aiutanti', 'skill', 'letture', 'altro', 'solo testo']
+
+
+def categoria(nome, inp):
+    cmd = inp.get('command') if isinstance(inp, dict) and isinstance(inp.get('command'), str) else None
+    bash = nome == 'Bash' and cmd is not None
+    if nome in ('Edit', 'Write', 'NotebookEdit'):
+        ts = campi(inp)
+        if any(p in t for t in ts for p in CODICE) and not all(
+                ('.claude/' in t and not any(p in t for p in CODICE if p != '.claude/')) and '.claude/riassunti/' in t
+                for t in ts if any(p in t for p in CODICE)):
+            return 0
+    if bash and any(p in cmd for p in BASH_CODICE):
+        return 0
+    if tocca(inp, CARTA):
+        return 1
+    if nome in CHAT_T or (bash and any(p in cmd for p in CHAT_B)):
+        return 2
+    if nome in PAGINA:
+        return 3
+    if bash:
+        ps = pezzi_comando(cmd, True)
+        if ps and all(p.startswith('git ') for p in ps):
+            return 4
+    if tocca(inp, ('docs/lavori-in-corso/', 'archivio/')):
+        return 5
+    if nome == 'SendUserFile':
+        return 6
+    if nome == 'Read' and isinstance(inp, dict) and str(inp.get('file_path', '')).lower().endswith(FOTO_EXT):
+        return 6
+    if bash and any(p in cmd for p in FOTO_B):
+        return 6
+    if nome in AIUT:
+        return 7
+    if nome in SKILL:
+        return 8
+    if nome in LETT_T or nome.startswith(('mcp__Parallel_Search__', 'mcp__context7__')):
+        return 9
+    if bash:
+        ps = pezzi_comando(cmd, False)
+        if ps and all(p.startswith(LETT_B) for p in ps):
+            return 9
+    return 10
+
+
+# ---------------------------------------------------------------------------
+# (b) VOCI NUOVE, dalla facciata
+SPINTA = re.compile(r'\b(continua|vai|avanti|procedi|via)\b', re.I)
+SESSIONE = re.compile(r'^Claude-Session:\s*(\S+)', re.M)
+
+
+def iso_ms(d):
+    """Ora → testo come le ore del registro (UTC, millesimi, Z): così il confronto fra testi è un confronto fra ore."""
+    return d.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.') + '%03dZ' % (d.microsecond // 1000)
+
+
+def leggi_ora(s):
+    d = datetime.datetime.fromisoformat(s.strip().replace('Z', '+00:00').replace(' ', 'T'))
+    return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
+
+
+def registro_di_base():
+    """Come tools/cerca-chat.py: il .jsonl più recente nella cartella delle chat del progetto P."""
+    cartella = os.path.join(os.path.expanduser('~/.claude/projects'), re.sub(r'[^A-Za-z0-9]', '-', P))
+    file = glob.glob(os.path.join(cartella, '*.jsonl'))
+    return max(file, key=os.path.getmtime) if file else ''
+
+
+def sessioni_7_giorni():
+    """Chat diverse che hanno salvato negli ultimi 7 giorni: identificativi nelle righe «Claude-Session:» dei commit
+    del ramo corrente (senza --all). È un INDIZIO: molte chat in pochi giorni = il progetto passa ancora le consegne."""
+    try:
+        corpi = comando('git', 'log', '--since=7.days', '--format=%b')
+    except Exception:
+        return None
+    return len({m.rstrip('/').rsplit('/', 1)[-1] for m in SESSIONE.findall(corpi)})
+
+
+def nomi_fine_turno():
+    try:
+        return [(re.findall(r'[\w\-]+\.(?:py|sh|js)', h.get('command', '')) or ['?'])[0]
+                for g in json.loads(leggi('.claude/settings.json') or '{}').get('hooks', {}).get('Stop', [])
+                for h in g.get('hooks', [])]
+    except Exception:
+        return []
+
+
+def voci_nuove(reg, da, a):
+    """Le voci della misura 3 sul registro `reg`, nella finestra [da, a) (testi iso_ms; None = senza confine)."""
+    dentro = lambda t: bool(t) and (da is None or t >= da) and (a is None or t < a)
+    G = gt.carica(reg)
+    chat = [e for e in G['chiamate'] if e['chi'] == 'chat']
+    nella = [e for e in chat if dentro(e['t0'])]
+    aiutanti = [e for e in G['chiamate'] if e['chi'] != 'chat' and dentro(e['t0'])]
+    # blocchi tool_use dei passi della chat (righe dal lettore di cerca-chat; i costi restano quelli del gemello)
+    blocchi = collections.defaultdict(list)
+    respinti, confini, turni = [], 0, []
+    righe = list(cc.righe(reg))
+    inizio = None
+    for i, r in enumerate(righe):
+        t = r.get('timestamp') or ''
+        tipo = r.get('type')
+        if tipo == 'assistant' and not r.get('isSidechain'):
+            m = r.get('message') or {}
+            for b in m.get('content') or []:
+                if isinstance(b, dict) and b.get('type') == 'tool_use':
+                    blocchi[m.get('id') or r.get('uuid')].append(b)
+        elif 'compactMetadata' in r:            # i confini di cerca-chat.py
+            confini += dentro(t)
+        elif tipo == 'user' and not r.get('isSidechain') and inizio is None and t:
+            inizio = t
+        elif tipo == 'system' and r.get('subtype') == 'stop_hook_summary' and not r.get('isSidechain'):
+            if r.get('hookErrors'):
+                if dentro(t):
+                    respinti.append(i)
+            else:
+                if inizio and dentro(t):
+                    turni.append((istante(t) - istante(inizio)).total_seconds() / 60)
+                inizio = None
+    # fine turno respinti (passi-sonnet.py, (b)): riassunto con hookErrors, più i blocchi Stop non già coperti
+    sommari = [i for i, r in enumerate(righe) if r.get('type') == 'system' and r.get('subtype') == 'stop_hook_summary'
+               and dentro(r.get('timestamp'))]
+    insieme = set(respinti)
+    for i, r in enumerate(righe):
+        at = r.get('attachment') if r.get('type') == 'attachment' else None
+        if isinstance(at, dict) and at.get('type') == 'hook_blocking_error' and at.get('hookEvent') == 'Stop' \
+                and dentro(r.get('timestamp')):
+            vicini = [j for j in sommari if abs(j - i) <= 3]
+            if not any(j in insieme for j in vicini):
+                insieme.update(vicini[:1])
+    nomi = nomi_fine_turno()
+    per_hook = Conta()
+    for i in sorted(insieme):
+        errori = righe[i].get('hookErrors') or []
+        etichette = []
+        for e in errori:
+            n = re.match(r'\[command hook (\d+)\]', str(e))
+            etichette.append((nomi[int(n.group(1)) - 1] if n and 0 < int(n.group(1)) <= len(nomi) else 'hook ' + n.group(1))
+                             if n else 'senza numero')
+        for x in set(etichette or ['blocco senza riassunto']):
+            per_hook[x] += 1
+    accettati = sum(1 for i in sommari if i not in insieme)
+    # spesa della chat per classe (una chiamata = un passo; più strumenti = parti uguali)
+    tot = [0.0] * len(CAT)
+    carta = Conta()
+    for e in nella:
+        usi = blocchi.get(e['id']) or []
+        if not usi:
+            tot[11] += e['costo']
+            continue
+        q = e['costo'] / len(usi)
+        for b in usi:
+            k = categoria(b.get('name') or '?', b.get('input') or {})
+            tot[k] += q
+            if k == 1:
+                colpiti = [x for x in CARTA if tocca(b.get('input') or {}, (x,))]
+                for x in colpiti:
+                    carta[x] += q / len(colpiti)
+    spesa = sum(tot)
+    pc = lambda x: round(100.0 * x / spesa, 1) if spesa else None
+    # messaggi veri di Mario (anche in coda): solo il NUMERO di quelli brevi che spingono avanti
+    un_ms = datetime.timedelta(milliseconds=1)
+    prima = iso_ms(leggi_ora(da) - un_ms) if da else None
+    fino = iso_ms(leggi_ora(a) - un_ms) if a else None
+    mario = [p[3] for p in cc.pezzi(reg, da=prima, a=fino) if p[2] == 'Mario']
+    spinte = sum(1 for x in mario if len(x.split()) <= 6 and SPINTA.search(x))
+    return {
+        'chiamate_chat': len(nella), 'chiamate_aiutanti': len(aiutanti), 'righe_rotte': G['righe_rotte'],
+        'spesa_chat_usd': round(spesa, 4),
+        'riti_pct': {'carta': pc(tot[1]), 'chat': pc(tot[2]), 'pagina': pc(tot[3]), 'totale': pc(tot[1] + tot[2] + tot[3])},
+        'da_fare_pct': pc(carta['docs/DA-FARE']),
+        'codice_e_prove_pct': pc(tot[0]), 'documento_del_lavoro_pct': pc(tot[5]),
+        'classi_pct': {CAT[k]: pc(tot[k]) for k in range(len(CAT))},
+        'aiutanti_pct_della_chat': round(100.0 * sum(e['costo'] for e in aiutanti) / spesa, 1) if spesa else None,
+        'fine_turno': {'accettati': accettati, 'respinti': len(insieme), 'respinti_per_hook': dict(per_hook.most_common())},
+        'vai_avanti': spinte, 'messaggi_di_mario': len(mario),
+        'turni_oltre_10_minuti': sum(m > 10 for m in turni), 'turni': len(turni),
+        'riassunti': confini,
+        'parte_fissa': chat[0]['ctx'] if chat else None,
+    }
+
+
+def misura(reg, da=None, a=None):
+    inizio = time.time()
+    esito = {"misura": 3, "quando": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+             "finestra": {"da": da, "a": a}, "motivi": {"github": "senza rete"}}
+    for nome, parte in (("progetto", progetto), ("kit", kit), ("git", git), ("documenti", documenti),
+                        ("messaggi", messaggi)):
+        try:
+            esito[nome] = parte()
+        except Exception as e:
+            esito[nome] = {"errore": type(e).__name__}
+    esito["github"] = None
+    if reg and os.path.isfile(reg):
+        try:
+            esito["registro"] = registro(os.path.dirname(os.path.abspath(reg)))
+        except Exception as e:
+            esito["registro"] = {"errore": type(e).__name__}
+        try:
+            esito["voci"] = voci_nuove(reg, da, a)
+        except Exception as e:
+            esito["voci"] = {"errore": type(e).__name__}
+        esito["registro_mb"] = round(os.path.getsize(reg) / 1e6, 1)
+    else:
+        esito["registro"] = esito["voci"] = None
+        esito["motivi"]["registro"] = "assente"
+    esito["chat_diverse_che_hanno_salvato_in_7_giorni"] = sessioni_7_giorni()
+    esito["secondi"] = round(time.time() - inizio, 1)
+    return esito
+
+
+def scrivi(esito):
+    cartella = os.path.join(P, '.git', 'misure')
+    try:
+        os.makedirs(cartella, exist_ok=True)
+        with open(os.path.join(cartella, 'riti.json.tmp'), 'w', encoding='utf-8') as f:
+            json.dump(esito, f, ensure_ascii=False, indent=1)
+        os.replace(os.path.join(cartella, 'riti.json.tmp'), os.path.join(cartella, 'riti.json'))
+        return os.path.relpath(os.path.join(cartella, 'riti.json'), P)
+    except OSError:
+        return None
+
+
+def tabella(esito, file):
+    v = esito.get('voci')
+    f = esito['finestra']
+    righe = [f"Misura 3 · finestra {f['da'] or 'inizio'} → {f['a'] or 'fine'} (UTC) · {esito['secondi']} s"]
+    if not isinstance(v, dict) or 'errore' in v:
+        righe.append('registro: ' + ('assente' if v is None else 'errore ' + str(v.get('errore'))))
+    else:
+        r = v['riti_pct']
+        ft = v['fine_turno']
+        righe += [
+            f"chiamate: chat {v['chiamate_chat']}, aiutanti {v['chiamate_aiutanti']} · righe rotte {v['righe_rotte']}",
+            f"riti {r['totale']} % (carta {r['carta']} · chat {r['chat']} · pagina {r['pagina']}) · «Da fare» {v['da_fare_pct']} %",
+            f"codice e prove {v['codice_e_prove_pct']} % · documento del lavoro {v['documento_del_lavoro_pct']} % · "
+            f"aiutanti {v['aiutanti_pct_della_chat']} % della chat",
+            f"fine turno respinti {ft['respinti']} (accettati {ft['accettati']}) · per hook: "
+            + (', '.join(f'{k} {n}' for k, n in ft['respinti_per_hook'].items()) or 'nessuno'),
+            f"«vai avanti» {v['vai_avanti']} su {v['messaggi_di_mario']} messaggi · turni oltre 10 minuti "
+            f"{v['turni_oltre_10_minuti']} su {v['turni']} · riassunti {v['riassunti']} · parte fissa {v['parte_fissa']} token"]
+    righe.append(f"chat diverse che hanno salvato in 7 giorni: {esito['chat_diverse_che_hanno_salvato_in_7_giorni']}")
+    righe.append('file: ' + (file or 'non scritto (.git mancante)'))
+    return '\n'.join(righe)
+
+
+def main(argv):
+    global P
+    args = list(argv)
+    if not args or args[0] != 'misura':
+        print(__doc__.strip())
+        return 0 if not args else 2
+    opz = {}
+    i = 1
+    while i < len(args):
+        if args[i] in ('--da', '--a', '--registro', '--progetto') and i + 1 < len(args):
+            opz[args[i][2:]] = args[i + 1]
+            i += 2
+        elif args[i] == '--json':
+            opz['json'] = True
+            i += 1
+        else:
+            print('opzione sconosciuta: ' + args[i], file=sys.stderr)
+            return 2
+    P = os.path.abspath(opz.get('progetto') or os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd())
+    try:
+        da = iso_ms(leggi_ora(opz['da'])) if opz.get('da') else None
+        a = iso_ms(leggi_ora(opz['a'])) if opz.get('a') else None
+    except ValueError:
+        print('ora non valida: usa la forma 2026-12-14T08:00 (UTC)', file=sys.stderr)
+        return 2
+    esito = misura(opz.get('registro') or registro_di_base(), da, a)
+    file = scrivi(esito)
+    if os.environ.get('CLAUDE_PROJECT_DIR'):    # lanciato da un hook: muto
+        return 0
+    print(json.dumps(esito, ensure_ascii=False, indent=1) if opz.get('json') else tabella(esito, file))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

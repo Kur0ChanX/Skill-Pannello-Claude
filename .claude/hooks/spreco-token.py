@@ -20,7 +20,8 @@ il motore del turno e cosa ha fatto; UNA riga, una volta per sessione per tipo, 
   avvio: pagella dei motori della settimana (una volta al giorno), solo se i turni Fable «leggeri» sono troppi.
 Stato in .git/spreco-<sessione>.json (fuori dal progetto). Qualunque errore: silenzio, uscita 0.
 «Peso» = token equivalenti, stima coi rapporti dei prezzi: ingresso 1 · memoria scritta 1,25 · memoria letta 0,1 · uscita 5.
-`costo` = dollari di listino (C497): memoria letta 0,20 $/M con Opus e Fable, scritta a 1 ora ×2 l'ingresso, uscita ×5; conta la chat, non gli aiutanti. `peso` resta per i confronti con lo storico.
+`costo` = dollari di listino (C497) dalla tabella `PREZZI` di tools/gemello-token.py, la sola (C10 A1): senza il gemello
+niente stima e una riga all'avvio, una volta per sessione; conta la chat, non gli aiutanti. `peso` resta per i confronti con lo storico.
 Prova: python3 -I tools/test-spreco-token.py
 """
 import datetime
@@ -144,8 +145,24 @@ def voci(percorso):
     return uscita
 
 
-PREZZI = {  # C497: dollari per milione, listino del 03/11/2026 (skill claude-api): ingresso, memoria letta, uscita
-    'fable': (8.0, 0.20, 40.0), 'opus': (4.0, 0.20, 20.0), 'sonnet': (2.0, 0.10, 10.0)}
+_GEMELLO = []  # C10 A1: una sola tabella dei prezzi, `PREZZI` di tools/gemello-token.py (qui nessuna copia)
+AVVISO_GEMELLO = 'spreco-token: stima dei costi spenta, manca tools/gemello-token.py'
+
+
+def gemello():
+    """tools/gemello-token.py, cercato partendo da QUESTO file (mai dalla cartella di lavoro) e caricato una volta;
+    None a ogni errore: allora l'hook non stima i costi (mai una seconda tabella) e lo dice all'avvio."""
+    if not _GEMELLO:
+        try:
+            import importlib.util
+            via = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'gemello-token.py')
+            spec = importlib.util.spec_from_file_location('gemello_token', via)
+            modulo = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(modulo)
+            _GEMELLO.append(modulo)
+        except Exception:
+            _GEMELLO.append(None)
+    return _GEMELLO[0]
 
 
 def grezzi_turno(usi):
@@ -165,11 +182,15 @@ def grezzi_turno(usi):
 
 
 def costo_usd(g, motore):
-    """→ dollari di listino; motore senza prezzo → None (mai un prezzo inventato)."""
-    p = PREZZI.get(motore)
-    if not p:
+    """→ dollari di listino dalla tabella del gemello (g = [ingresso, letti, scritti a 1 ora, scritti a 5 minuti,
+    uscita]); gemello assente, motore senza prezzo o errore → None (mai un prezzo inventato)."""
+    m = gemello()
+    if m is None or motore not in getattr(m, 'ALIAS', {}):
         return None
-    return (g[0] * p[0] + g[1] * p[1] + g[2] * 2 * p[0] + g[3] * 1.25 * p[0] + g[4] * p[2]) / 1e6
+    try:
+        return m.costo(m.ALIAS[motore], inp=g[0], rd=g[1], w1=g[2], w5=g[3], out=g[4])
+    except Exception:
+        return None
 
 
 def minuti(a, b):
@@ -463,8 +484,9 @@ def salva_consumo(dati, c, nuove):
             g[i] += n
     if c.get('costo') is not None:
         tot['costo'] = round(tot.get('costo', 0) + c['costo'], 4)
-        if c.get('ricreati'):
-            tot['costo_fredde'] = round(tot.get('costo_fredde', 0) + c['ricreati'] * 2 * PREZZI[c['motore']][0] / 1e6, 4)
+        fredde_usd = costo_usd([0, 0, c['ricreati'], 0, 0], c['motore']) if c.get('ricreati') else None
+        if fredde_usd is not None:
+            tot['costo_fredde'] = round(tot.get('costo_fredde', 0) + fredde_usd, 4)
     if c.get('scadute'):  # C455: memoria veloce scaduta (attesa lunga): quante volte e quanti token riscritti
         tot['memoria_scaduta'] = tot.get('memoria_scaduta', 0) + c['scadute']
         tot['ricreati'] = tot.get('ricreati', 0) + c['ricreati']
@@ -781,8 +803,32 @@ def blocco_normale(n):
     return f'{testa} · {re.sub(r"[0-9]+", "N", resto)}' if resto else testa
 
 
-def avvio(_dati):
-    ieri = (datetime.date.fromisoformat(oggi()) - datetime.timedelta(days=1)).isoformat()
+def avviso_gemello(dati):
+    """C10 A1: senza tools/gemello-token.py l'hook non stima i costi, e non in silenzio: UNA riga per sessione (segno in
+    .git; lanciato a mano non scrive il segno)."""
+    if gemello() is not None:
+        return []
+    segno = os.path.join(progetto(), '.git', f'spreco-gemello-{sessione(dati)}')
+    if os.path.exists(segno):
+        return []
+    try:
+        if not a_mano():
+            open(segno, 'w').close()
+    except Exception:
+        pass
+    return [AVVISO_GEMELLO]
+
+
+def avvio(dati):
+    """SessionStart: la riga del gemello assente e i conti degli ultimi giorni, in UN contesto solo."""
+    testo = avviso_gemello(dati) + conti_avvio(dati)
+    if testo:
+        contesto('SessionStart', ' '.join(testo))
+    return 0
+
+
+def conti_avvio(_dati):
+    ieri =(datetime.date.fromisoformat(oggi()) - datetime.timedelta(days=1)).isoformat()
     per_acc, motori, leggeri = {}, {}, 0
     costo, costo_fredde, scadute, totali, b2, dollari = 0.0, 0.0, 0, 0, 0, {}
     nuovi = set()
@@ -794,7 +840,7 @@ def avvio(_dati):
     # Una sessione nata ieri e ancora accesa dopo mezzanotte l'avviso non l'ha avuto: non conta (stesso codice nel nome).
     di_ieri = {n[11:-5] for n in nomi if n.startswith(ieri)}
     if any(n.startswith(oggi()) and n[11:-5] not in di_ieri for n in nomi):
-        return 0
+        return []
     nomi.update({os.path.basename(n): n for n in glob.glob(os.path.join(cartella_consumo(), '*.json'))})
     sessioni, pesanti, ripetuti, chat_b = {}, {}, {}, {}
     for base, nome in nomi.items():
@@ -898,9 +944,7 @@ def avvio(_dati):
                      f'{", ".join(nuovi[:8])}. Pesano su ogni chat: una riga a Mario nel primo messaggio; col suo ok la chat '
                      'del kit li vieta in .claude/settings.json (permissions.deny) se non servono e in ogni caso li aggiunge '
                      'a .claude/strumenti-noti.txt.')
-    if testo:
-        contesto('SessionStart', ' '.join(testo))
-    return 0
+    return testo
 
 
 def main():
