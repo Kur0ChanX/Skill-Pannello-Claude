@@ -1,19 +1,11 @@
-# Ultima risposta di Claude (15/12/2026 01:18 ora italiana)
-
-Ho capito: chiedi cosa manca per chiudere lo studio e avere il piano pronto. Parere: di mio manca poco, il grosso sono le tue scelte, una soprattutto.
+# Ultima risposta di Claude (15/12/2026 08:34 ora italiana)
 
 ✅ FATTO
-- Letti interi gli ultimi due rapporti (i riti delle app e le schede di tutti i progetti).
-- I fatti che decidono sono nel file del lavoro, salvato su GitHub (`23ae9d3`).
+- Piano riscritto per metà e salvato su GitHub (`a94609d`): le decisioni del giro largo, le domande riviste, 3 passi nuovi (come esce il kit, filtro delle domande che non servono, misura in ogni progetto) e i ritocchi ai passi vecchi.
+- Un aiutante ha raccolto i fatti di codice per i passi delle app (rapporto salvato).
 
 ───
 
 💡 PARERE
-
-**Cosa manca per il piano pronto**
-
-| # | Cosa | Chi |
-|---|---|---|
-| 1 | Riscrivere il piano con le 6 scoperte qui sotto | io, 1-2 ore a fette (stima) |
-| 2 | Le tue scelte: 1 decisiva, poi 6 piccole, una alla volta | tu |
-| 3 | Una prova sul tuo …
+- Il pezzo dopo: i 4 passi delle app. Poi viene la prima domanda per te, quella su come far arrivare il kit agli altri progetti.
+- Scoperta utile: la chat Concierge di RVC ha la stessa versione del programma di questa, eppure le manca lo strumento della …
