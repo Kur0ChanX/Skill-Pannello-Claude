@@ -1,0 +1,45 @@
+diff --git a/.claude/hooks/piano.py b/.claude/hooks/piano.py
+index e917092..fc81e81 100644
+--- a/.claude/hooks/piano.py
++++ b/.claude/hooks/piano.py
+@@ -40,7 +40,11 @@ PUSH = re.compile(r'(^|[;&|(]\s*)git\s+push\b')  # come kit-push.py: il comando
+ PRONTO_CMD = re.compile(r'\bpython3?\b[^\n;&|]*?piano\.py["\']?\s+pronto\b')
+ CARTELLA = 'docs/lavori-in-corso/'
+ SBLOCCO_DIARIO = 'Passi 💎 a Opus, scelto da Mario'
+-SCELTA_FABLE = ('vai con fable', 'continua con fable', 'resta fable', 'eseguilo tu')
++SCELTA_FABLE = ('vai con fable', 'continua con fable', 'resta fable', 'eseguilo tu', 'fable vai')
++# 15/12 (C10): «Fable vai e quanto manca al completamento di tutto?» è un ordine e poi una domanda su altro. La scelta
++# vale anche con un «?» se sta in testa ed è chiusa da un segno o da «e», «poi», «ma»; «vai con Fable?» e
++# «vai con Fable quanto costa?» restano domande.
++ORDINE_POI_DOMANDA = re.compile(r'\s*(?:' + '|'.join(map(re.escape, SCELTA_FABLE)) + r')\s*(?:[,.;:!]|(?:e|poi|ma)\b)')
+ BASE = re.compile(r' · base ([0-9a-f]{7,40}) · ')
+ PERCORSI = re.compile(r'[\w.-]+(?:/[\w.-]+)+\.\w{1,5}')  # un percorso scritto nel piano: almeno una «/» e l'estensione
+ FUORI_PIANO = ('docs/', 'archivio/')  # carte e foto cambiano sempre: non sono «file del piano»
+@@ -510,7 +514,8 @@ def inizio(dati):
+     file = st.get('file') or 'del lavoro'
+     # Collaudo C487 (B2): le stesse guardie di «tutto con opus» (testo corto, niente domanda), sennò
+     # «se vai con Fable quanto costa?» spegneva il fermo contro la risposta 2 («aspetta me sempre»).
+-    if (len(t) <= 120 and '?' not in t and any(k in t for k in SCELTA_FABLE)) or re.fullmatch(r'(?:la )?2\.?', t.strip()):
++    if (len(t) <= 120 and any(k in t for k in SCELTA_FABLE) and ('?' not in t or ORDINE_POI_DOMANDA.match(t))) \
++            or re.fullmatch(r'(?:la )?2\.?', t.strip()):
+         st['scelta'] = 'fable'
+         scrivi_json(percorso, st)
+         testi.append('▶️ PIANO (C487): Mario ha scelto Fable per eseguire. Scrivi nel Diario «Motore dell\'esecuzione: '
+diff --git a/tools/test-piano.py b/tools/test-piano.py
+index 1224a97..a56da45 100644
+--- a/tools/test-piano.py
++++ b/tools/test-piano.py
+@@ -383,6 +383,13 @@ def prova():
+         pronto_di_nuovo()
+         controlla(hook(p, 'inizio', dice(fable, 'se vai con Fable quanto costa di più?')).startswith('⏸ PIANO PRONTO'),
+                   '12. «se vai con Fable quanto costa?»: resta PIANO PRONTO (B2)')
++        # 15/12 (C10): l'ordine in testa, poi una domanda su altro, è una scelta; la scelta dentro la domanda no.
++        for frase in ('Fable vai e quanto manca al completamento di tutto?', 'vai con Fable, quanto manca?', 'Fable vai'):
++            pronto_di_nuovo()
++            controlla('ha scelto Fable' in hook(p, 'inizio', dice(fable, frase)), f'12. «{frase}»: ha scelto Fable')
++        for frase in ('vai con Fable?', 'vai con Fable quanto costa?', 'quanto manca? poi vai con Fable'):
++            pronto_di_nuovo()
++            controlla(hook(p, 'inizio', dice(fable, frase)).startswith('⏸ PIANO PRONTO'), f'12. «{frase}»: resta PIANO PRONTO')
+         os.remove(stato_pronto)
+         controlla(hook(p, 'inizio', dice(fable, 'via')) == '', '12. senza stato: muto')
+         # 13. Mario ha appena cambiato il motore dal menu (stato di fermo-fable.py): muto e stato cancellato.

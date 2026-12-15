@@ -40,7 +40,11 @@ PUSH = re.compile(r'(^|[;&|(]\s*)git\s+push\b')  # come kit-push.py: il comando 
 PRONTO_CMD = re.compile(r'\bpython3?\b[^\n;&|]*?piano\.py["\']?\s+pronto\b')
 CARTELLA = 'docs/lavori-in-corso/'
 SBLOCCO_DIARIO = 'Passi 💎 a Opus, scelto da Mario'
-SCELTA_FABLE = ('vai con fable', 'continua con fable', 'resta fable', 'eseguilo tu')
+SCELTA_FABLE = ('vai con fable', 'continua con fable', 'resta fable', 'eseguilo tu', 'fable vai')
+# 15/12 (C10): «Fable vai e quanto manca al completamento di tutto?» è un ordine e poi una domanda su altro. La scelta
+# vale anche con un «?» se sta in testa ed è chiusa da un segno o da «e», «poi», «ma»; «vai con Fable?» e
+# «vai con Fable quanto costa?» restano domande.
+ORDINE_POI_DOMANDA = re.compile(r'\s*(?:' + '|'.join(map(re.escape, SCELTA_FABLE)) + r')\s*(?:[,.;:!]|(?:e|poi|ma)\b)')
 BASE = re.compile(r' · base ([0-9a-f]{7,40}) · ')
 PERCORSI = re.compile(r'[\w.-]+(?:/[\w.-]+)+\.\w{1,5}')  # un percorso scritto nel piano: almeno una «/» e l'estensione
 FUORI_PIANO = ('docs/', 'archivio/')  # carte e foto cambiano sempre: non sono «file del piano»
@@ -510,7 +514,8 @@ def inizio(dati):
     file = st.get('file') or 'del lavoro'
     # Collaudo C487 (B2): le stesse guardie di «tutto con opus» (testo corto, niente domanda), sennò
     # «se vai con Fable quanto costa?» spegneva il fermo contro la risposta 2 («aspetta me sempre»).
-    if (len(t) <= 120 and '?' not in t and any(k in t for k in SCELTA_FABLE)) or re.fullmatch(r'(?:la )?2\.?', t.strip()):
+    if (len(t) <= 120 and any(k in t for k in SCELTA_FABLE) and ('?' not in t or ORDINE_POI_DOMANDA.match(t))) \
+            or re.fullmatch(r'(?:la )?2\.?', t.strip()):
         st['scelta'] = 'fable'
         scrivi_json(percorso, st)
         testi.append('▶️ PIANO (C487): Mario ha scelto Fable per eseguire. Scrivi nel Diario «Motore dell\'esecuzione: '

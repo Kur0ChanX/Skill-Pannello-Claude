@@ -383,6 +383,13 @@ def prova():
         pronto_di_nuovo()
         controlla(hook(p, 'inizio', dice(fable, 'se vai con Fable quanto costa di più?')).startswith('⏸ PIANO PRONTO'),
                   '12. «se vai con Fable quanto costa?»: resta PIANO PRONTO (B2)')
+        # 15/12 (C10): l'ordine in testa, poi una domanda su altro, è una scelta; la scelta dentro la domanda no.
+        for frase in ('Fable vai e quanto manca al completamento di tutto?', 'vai con Fable, quanto manca?', 'Fable vai'):
+            pronto_di_nuovo()
+            controlla('ha scelto Fable' in hook(p, 'inizio', dice(fable, frase)), f'12. «{frase}»: ha scelto Fable')
+        for frase in ('vai con Fable?', 'vai con Fable quanto costa?', 'quanto manca? poi vai con Fable'):
+            pronto_di_nuovo()
+            controlla(hook(p, 'inizio', dice(fable, frase)).startswith('⏸ PIANO PRONTO'), f'12. «{frase}»: resta PIANO PRONTO')
         os.remove(stato_pronto)
         controlla(hook(p, 'inizio', dice(fable, 'via')) == '', '12. senza stato: muto')
         # 13. Mario ha appena cambiato il motore dal menu (stato di fermo-fable.py): muto e stato cancellato.
