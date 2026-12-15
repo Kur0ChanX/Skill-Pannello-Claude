@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-14 15:05 · 01Rwcxc48Y5h
-in generale  se metti aiutanti priorità a migliorare il lavoro non solo a velocità che mi importa poco finire prima verifica tutto claude.md preferenze tutto tutto tutto
-
 ## 2026-12-14 16:07 · 01Rwcxc48Y5h
 ok fammi la prima domanda
 
@@ -128,3 +125,6 @@ vai con Fable
 
 ## 2026-12-15 20:45 · 01Rwcxc48Y5h
 che percentuale sei di completamento di kit e con grafica fammi capire i  modo semplice e moderno e chiaro cosa hai cambiato migliorie pro contro guadagni ecc ecc ecc cosa manca a che percentuale ecc ecc ecc
+
+## 2026-12-15 23:08 · 01Rwcxc48Y5h
+dove?
