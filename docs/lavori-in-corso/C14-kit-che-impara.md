@@ -3,6 +3,7 @@
 ## Parole di Mario
 - 16/12 10:04, intere: «Tutto il kit Ynoy e compattazione Ynoy regole  preferenze ecc ecc deve migliorarsi nel tempo da solo sempre di più e capire se eventuali conflitto e problemi e migliorarsi ottimizzarsi  sempre senza creare conflitti o rovinare il codice»
 - 16/12 09:35 (nata per la mod Sforzo, C13): «Deve imparare nel tempo deve allenarsi da sola e migliorarsi sempre da sola»
+- 16/12 11:10, intere: «1» (risposta alla B33: «Le cose piccole e sicure da solo, le grandi col mio sì»).
 
 ## Cosa deve fare (una frase)
 Il kit (regole, controlli, skill, riassunto della chat, mod) misura da solo come va, trova da solo conflitti e problemi, si corregge e si prova da solo, e torna indietro da solo se peggiora; Mario vede un resoconto e decide solo le cose grandi.
@@ -19,19 +20,35 @@ Il kit (regole, controlli, skill, riassunto della chat, mod) misura da solo come
 2. **Diagnosi** (ogni notte, solo calcolo): un programma cerca controlli che scattano troppo, regole doppie o in conflitto, file che crescono, token sprecati, riassunti che perdono cose.
 3. **Proposta** (a settimana, un aiutante): la correzione più piccola che basta, con la sua prova.
 4. **Prova**: tutte le prove del kit, il controllo dei conflitti, il banco coi casi veri. Rossa = non entra.
-5. **Applicazione**: una cosa alla volta. Cosa può entrare da sola lo decide la B33.
+5. **Applicazione**: una cosa alla volta. Cosa entra da sola: tabella «Cosa cambia da solo» qui sotto (B33 = 1).
 6. **Controllo dopo**: numeri della settimana dopo contro quella prima; peggio = torna indietro da solo e lo dice.
 7. **Resoconto a Mario**: una riga a settimana: cosa è cambiato, cosa chiede, numeri prima e dopo.
 
-## Paletti (in ogni caso, qualunque sia la B33)
-- Mai da solo: guardia, chiavi, permessi, divieti, regole bloccate 🔒, togliere o ammorbidire un controllo, dati veri.
+## Cosa cambia da solo (B33 = 1, Mario 16/12 11:10)
+| Da solo (piccole e sicure) | Col sì di Mario (prepara, prova e chiede con una scheda) | Solo segnala a Mario (non prepara cambi) |
+|---|---|---|
+| soglie, dentro la fascia scritta accanto alla soglia | regola nuova | guardia sui comandi pericolosi |
+| testi più corti, senso uguale | controllo tolto o ammorbidito | chiavi e permessi |
+| doppioni tolti (l'altra copia resta) | regole bloccate 🔒 | divieti |
+| prove nuove, misure nuove | codice nuovo dei controlli | dati veri |
+
+Regole di contorno (scelte mie, da provare a smontare nel disegno):
+- **Chi dice se è piccola**: un programma, da una lista chiusa, guardando file e righe cambiate; mai l'aiutante che propone il cambio (sarebbe giudice di sé stesso). Fuori lista o dubbio = grande.
+- Ogni cambio piccolo: uno alla volta, prove verdi, un commit suo (si annulla con un commit di ritorno), una riga nel resoconto della settimana.
+- Una soglia fuori dalla sua fascia = grande (portarla fino a spegnere un controllo è «ammorbidire»).
+- Peggiora nella settimana dopo: torna indietro da solo e lo dice. Due ritorni sullo stesso punto: non riprova, scheda a Mario.
+- Schede delle grandi: una alla volta, la più utile prima, per non riempire Mario di domande.
+- Pubblicare per tutti i progetti: resta col sì di Mario (stava nella scelta 2, non scelta; lettura mia); si rivede con C11.
+
+## Paletti (in ogni caso)
+- Mai da solo: guardia, chiavi, permessi, divieti, regole bloccate 🔒, togliere o ammorbidire un controllo, dati veri (chi chiede e chi solo segnala: tabella sopra).
 - Si misura la qualità vera (errori trovati da Mario, lavori rifatti), non solo i numeri comodi: un controllo che respinge non si «risolve» togliendolo.
 - Un cambio alla volta, sempre con la via per tornare indietro; quello che impara vive su GitHub, vale per tutti i progetti e i 2 account.
 - Tetto di spesa settimanale per l'allenamento, ampio, che avvisa Mario (cifra col disegno).
 
 ## Limiti veri
 - Le preferenze dell'account stanno nelle impostazioni di Mario: una chat non le può cambiare. Strada: preferenze cortissime che rimandano al kit (lavoro C12), così non serve più toccarle; il testo nuovo lo incolla Mario una volta, nei 2 account.
-- Pubblicare sul ramo `main` oggi chiede il sì di Mario (regola del progetto): dipende dalla B33 e da C11.
+- Pubblicare sul ramo `main` oggi chiede il sì di Mario (regola del progetto): con B33 = 1 resta così; si rivede con C11.
 
 ## Ordine (parere mio, detto a Mario il 16/12)
 1. Prima il meccanismo vero su una cosa sola: la mod Sforzo (C13), una settimana di prova.
@@ -40,4 +57,5 @@ Il kit (regole, controlli, skill, riassunto della chat, mod) misura da solo come
 
 ## Diario
 - 16/12 10:06 · File nato. Domanda decisiva B33 a Mario: quanto può cambiare da solo (1 piccole da solo e grandi col sì, consiglio · 2 tutto da solo dentro i paletti · 3 sempre col sì).
-- PUNTO ESATTO: aspetto la B33. Niente disegno di dettaglio né codice prima. C13 P2 aspetta l'ordine «continua da solo».
+- 16/12 11:10 · Mario: «1» (B33). Scheda chiusa, riga tolta da «Aspetta Mario». Scritta la tabella «Cosa cambia da solo» con le regole di contorno.
+- PUNTO ESATTO: scelta registrata. Disegno di dettaglio e codice dopo C13 (una settimana di prova) e la tappa 1 di C10. Lavoro che viene prima: C13 P2, che aspetta l'ordine «continua da solo».

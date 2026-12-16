@@ -53,4 +53,5 @@ A ogni messaggio la mod sceglie da sola motore e livello di pensiero giusti per 
 - 16/12 09:28 · B32 = 1. File nato; lanciato il cercatore per P1. C10 (kit) resta fermo: aspetta l'ordine di Mario.
 - 16/12 09:32 · P1 fatto: rapporto del cercatore (Sonnet, 75k token), prezzi riletti da me, conto coi prezzi veri.
 - 16/12 09:35 · Mario: deve imparare da sola. Scritta la bozza «Come impara da sola» (regola 6).
+- 16/12 11:10 · B33 = 1 (C14, Mario): vale anche qui, vincolo per P2. Da sola la mod cambia solo cose piccole (soglie e pesi dentro una fascia scritta, casi nuovi nel diario); una regola nuova di scelta chiede il sì di Mario. Tabella in `docs/lavori-in-corso/C14-kit-che-impara.md`.
 - PUNTO ESATTO: P2 (disegno intero) non iniziato: aspetta l'ordine di Mario «continua da solo». Prossimo passo: skill `fable-opus`, poi la tabella delle scelte, il conto «conviene cambiare?», il disegno del diario e dell'allenamento, poi l'analista che prova a smontare.
