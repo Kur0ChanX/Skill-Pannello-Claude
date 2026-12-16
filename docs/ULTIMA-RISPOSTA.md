@@ -1,16 +1,16 @@
-# Ultima risposta di Claude (16/12/2026 07:29 ora italiana)
+# Ultima risposta di Claude (16/12/2026 09:32 ora italiana)
 
-**Non toccare «Continua comunque».** Torna indietro con la freccia in alto.
+**Risultato: la leva grossa è il motore, non il pensiero.** Coi prezzi ufficiali, lo stesso lavoro fatto col motore Opus costa circa il 40% in meno che con Fable (stima). Per questo avevi ragione tu a volerla sul motore.
 
-- Quella è la schermata dei **connettori** (collegano Claude a servizi esterni). Non è quella dei plugin.
-- L'errore 403 è normale: l'indirizzo che hai incollato è un file, non un servizio.
-- Non hai rotto niente. Se l'avevi già toccato, dimmelo: guardo come si toglie.
-
-───
 ✅ FATTO
-- Scheda, riga e guida ora dicono **solo dal computer**, con cosa non toccare dal telefono (commit `cbfc4ad`).
-- La tua foto non l'ho messa su GitHub: mostra il tuo indirizzo di posta, e quel progetto è pubblico.
+- Prezzi dei 4 motori e regole della memoria letti oggi dalle pagine ufficiali. I prezzi li ho ricontrollati io.
+- Conto di questa chat dal 14/12 rifatto coi prezzi veri.
+- Tutto scritto e salvato su GitHub (commit `934f90d`).
 
 ───
-💡 PARERE
-- Errore …
+💡 PARERE · cosa dicono i numeri
+
+| Cosa | Fable | Opus |
+|---|---|---|
+| Rileggere la chat | uguale | uguale |
+| Scrivere la risposta | …
