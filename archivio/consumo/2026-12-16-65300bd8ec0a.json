@@ -2,36 +2,57 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-16",
-"turni": 3,
-"peso": 989102,
-"uscita": 37415,
+"turni": 5,
+"peso": 1869354,
+"uscita": 103031,
 "contesto_max": 299881,
-"anomalie": [],
+"anomalie": [
+"1 uscite di strumento enormi (122 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"37k token scritti in un turno",
+"27k token scritti in un turno"
+],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 0,
-"strumenti": 19,
+"strumenti": 49,
 "motori": {
-"fable": 989102
+"fable": 1869354
 },
 "bilancia": 2,
 "grezzi": {
 "fable": [
-32,
-4094638,
-314025,
+82,
+7319572,
+497728,
 0,
-37415
+103031
 ]
 },
-"costo": 7.3402,
-"costo_fredde": 4.1552,
-"memoria_scaduta": 1,
-"ricreati": 259697,
+"costo": 13.5495,
+"costo_fredde": 5.4894,
+"memoria_scaduta": 2,
+"ricreati": 343084,
 "fredde": [
 [
 259,
 365,
 0
+],
+[
+83,
+2,
+0
 ]
+],
+"blocchi": {
+"Stop 7 · Domanda a Mario poco chiara": 1,
+"Stop 8 · Il turno finisce con una": 1
+},
+"esempi_blocchi": {
+"Stop 7 · Domanda a Mario poco chiara": [
+"07:38 · Domanda a Mario poco chiara («❓ DOMANDE · B32 Quando dal tuo messaggio non si capisce quan», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce"
+],
+"Stop 8 · Il turno finisce con una": [
+"08:06 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r41 ❓1 · sforzo non cambi»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q"
 ]
+}
 }

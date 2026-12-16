@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (16/12/2026 07:33 ora italiana)
+# Ultimo messaggio di Mario (16/12/2026 08:01 ora italiana)
 
-lo sforzo non lo vedo mai che cambia da solo quindi lavoro per niente ci sarà un grosso problema
+tutto questo lavoro per sforzo e poi lavora così male che scende di un gradino 2 giorni che lavora con fable per scemdere di un gradino.... non è così smart come dovrebbe  hai fatto finta di fare update sembrava un ottimizzazione molto smart e invece una presa in giro per farmi consumare token.....
