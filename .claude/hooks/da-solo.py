@@ -308,6 +308,11 @@ def senza_aspettano(t):
     return "\n".join(out)
 
 
+# La mod Sforzo aggiunge in fondo a ogni risposta la riga «_🧠 Sforzo: …_» (E38, 16/12): non è di Claude.
+# Senza questo filtro «LAVORO FINITO» e le domande in fondo non erano mai le ultime righe.
+RIGA_SFORZO = re.compile(r"^[\s_*]*🧠\s*Sforzo:")
+
+
 def aspetta_mario(testi):
     for t in testi:
         t = senza_aspettano(t)
@@ -316,11 +321,11 @@ def aspetta_mario(testi):
     if testi:  # «LAVORO FINITO» nell'ultima riga, o una domanda a Mario nelle ultime 3 righe dell'ultimo messaggio
         # ultima riga vera: senza il blocco «⚠️ Aspettano te» e senza le righe «───» (prima si guardava la riga
         # grezza, che è quasi sempre del blocco: «LAVORO FINITO» non era mai riconosciuto)
-        crude = [r.strip() for r in senza_aspettano(testi[-1]).splitlines() if r.strip() and not r.strip().startswith("───")]
-        grezze = [r.strip() for r in testi[-1].splitlines() if r.strip()]
+        crude = [r.strip() for r in senza_aspettano(testi[-1]).splitlines() if r.strip() and not r.strip().startswith("───") and not RIGA_SFORZO.search(r)]
+        grezze = [r.strip() for r in testi[-1].splitlines() if r.strip() and not RIGA_SFORZO.search(r)]
         if (crude and "LAVORO FINITO" in crude[-1]) or (grezze and "LAVORO FINITO" in grezze[-1]):
             return True
-        righe = [r.strip() for r in senza_aspettano(testi[-1]).splitlines() if r.strip() and not r.startswith("```")]
+        righe = [r.strip() for r in senza_aspettano(testi[-1]).splitlines() if r.strip() and not r.startswith("```") and not RIGA_SFORZO.search(r)]
         if any(r.rstrip("*_ )»").endswith("?") for r in righe[-3:]):
             return True
     return False

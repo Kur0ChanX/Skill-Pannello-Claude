@@ -217,6 +217,10 @@ conta("4 turno", "👉 DA FARE TU: niente sveglia", caso([M(ON)], fine="👉 DA 
 conta("4 turno", "LAVORO FINITO: niente sveglia", caso([M(ON)], fine="Tutto chiuso.\nLAVORO FINITO") is False)
 conta("4 turno", "LAVORO FINITO e sotto ⚠️ Aspettano te: niente sveglia (P0)",
       caso([M(ON)], fine="Tutto chiuso.\nLAVORO FINITO" + C + ASPETTANO) is False)
+conta("4 turno", "LAVORO FINITO e sotto la riga «🧠 Sforzo» della mod: niente sveglia (E38)",
+      caso([M(ON)], fine="Tutto chiuso.\n\nLAVORO FINITO per stasera.\n\n_🧠 Sforzo: Opus · Max · nessun cambio_") is False)
+conta("4 turno", "controprova E38: LAVORO FINITO non in fondo, poi altro lavoro e la riga Sforzo: sveglia",
+      caso([M(ON)], fine="LAVORO FINITO quella parte.\nPoi riparto con il pezzo dopo.\n\n_🧠 Sforzo: Opus · Max · nessun cambio_") is True)
 conta("5 tetto", "«…, riesci a finire entro le 14?» detto alle 11: alle 13:50 chiede (P0)",
       caso([M("continua da solo, riesci a finire entro le 14?")], quando_stop=170) is True)
 conta("5 tetto", "«…entro le 14?» detto alle 11: alle 14:10 è scaduto (P0)",
