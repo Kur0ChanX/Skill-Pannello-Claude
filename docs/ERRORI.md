@@ -30,11 +30,9 @@ Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `d
 Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md` del kit.
 
 ## Errori di questo progetto
-- **E1** (12/12, C1) Promessa «riga della mod sopra la casella» senza guardare dove la vede Mario: dal telefono non c'è (foto in `archivio/C1/`). Difesa: ogni «👁 Lo vedi» di una mod dice PC o telefono; per il telefono solo cose provate con una foto.
 - **E2** (12/12, C1) Prova di una mod non valida: messaggio arrivato mentre lavoravo, esito atteso non calcolato. Difesa: ogni prova dice «manda quando sotto il mio messaggio ci sono le icone copia, play, ricarica» e l'esito atteso lo calcolo prima. Storia in `docs/ERRORI-STORIA.md`.
 - **E4** (12/12, tornato 14/12) Ho scritto io la riga «🧠 Sforzo» copiando quelle di prima. Difese: la mod dice di non scriverla mai; il filtro della mod la toglie (E10). Storia in ERRORI-STORIA.
 - **E5** (12/12, C1) Mod in prova persa all'handoff: vive nel contenitore, non su GitHub. Difesa: hook `avvio-check.py` (`mod_in_prova` di `.claude/progetto.json`) la ricopia da solo; io carico la skill `plugin-authoring`. Storia in `docs/ERRORI-STORIA.md`.
-- **E8** (12/12) Turni da 28-30k token: tanti file letti, codice scritto a pezzi, messaggi lunghi. Difesa: leggo solo le righe che servono, scrivo il codice in un colpo solo e provo subito, messaggio finale corto (solo il nuovo).
 - **E10** (12/12, quater 13/12) Sforzo: fino a 5 righe. Causa provata (esperimento 01:54: senza righe mie, 1 riga): le copiava Claude dai suoi messaggi. Difesa: filtro che toglie le righe copiate e le conta (`/sforzo conto`); prove in `sforzo.test.tsx`. Storia in ERRORI-STORIA.
 - **E11** (13/12) Controlli a fine turno ripetuti («Segno delle domande nel titolo» 7, «Il turno finisce con una domanda» 5). Causa: messaggio prima della riga in Da fare (e data di ieri dopo mezzanotte). Difesa: riga con data di oggi → titolo → messaggio.
 - **E12** (13/12) Sforzo: 3 correzioni di fila sulla mod viva per una causa sbagliata. Difesa: dopo 2 tentativi falliti cambio metodo; prima di correggere, una misura che separa le ipotesi (qui: ricariche contro risposte); «provata» solo se l'esperimento vede il colpevole all'opera.
@@ -58,3 +56,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E32** (15/12) C10 C2: voci del kit senza `[ -f ]`: se il lanciatore manca Python esce con 2, cioè un blocco (provato, 3 voci su 4). Difesa: `[ -f "$f" ] || exit 1`, parte 5 di `test-kit-uguale.py`.
 - **E33** (15/12, tornato 16/12) Passi a mano coi nomi del sito dati a Mario al telefono: nell'app le voci mancano o portano altrove (menu senza «Edit environment»; «connettore» al posto del plugin). Difesa: passo non provato sul telefono = «SOLO DAL COMPUTER» in testa e cosa NON toccare.
 - **E34** (15/12) C10 B27: «🛑» scritto nel testo di una domanda normale: `titolo-giallo.py` l'ha letta come decisiva e ha fermato il turno. Difesa: in una domanda normale «decisiva» si scrive a parole, senza il segno.
+- **E35** (16/12, C1) Sforzo: 8 cambi su 103 risposte in 5 giorni, 0 dal 13/12 (Mario: «non funziona nulla»). Causa provata (codice): abbassa solo in 4 casi, il resto «livello della chat». Difesa: una funzione che sceglie da sola si conta dopo 2 giorni; sceglie quasi mai → si ridisegna.
