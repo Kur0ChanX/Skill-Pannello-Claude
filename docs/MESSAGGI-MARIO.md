@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-14 16:45 · 01Rwcxc48Y5h
-1
-
-## 2026-12-14 16:54 · 01Rwcxc48Y5h
-3
-
-## 2026-12-14 16:55 · 01Rwcxc48Y5h
-è molto 1$ al giorno?
-
 ## 2026-12-14 16:56 · 01Rwcxc48Y5h
 1
 
@@ -303,3 +294,12 @@ PANNELLO_SESSIONI
 
 ## 2026-12-15 23:33 · 01Rwcxc48Y5h
 1
+
+## 2026-12-16 07:05 · 01Rwcxc48Y5h
+2
+
+## 2026-12-16 07:30 · 01Rwcxc48Y5h
+vedo che non funzioni per niente mi dai sforzo fable max nessun cambio e ti ho inviato solo una foto ore ore di ottimizzazione e non funziona proprio nulla
+
+## 2026-12-16 07:33 · 01Rwcxc48Y5h
+lo sforzo non lo vedo mai che cambia da solo quindi lavoro per niente ci sarà un grosso problema
