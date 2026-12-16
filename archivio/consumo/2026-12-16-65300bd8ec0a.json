@@ -2,32 +2,34 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-16",
-"turni": 10,
-"peso": 3167331,
-"uscita": 171025,
+"turni": 13,
+"peso": 4282362,
+"uscita": 273813,
 "contesto_max": 299881,
 "anomalie": [
 "1 uscite di strumento enormi (122 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "37k token scritti in un turno",
+"27k token scritti in un turno",
+"53k token scritti in un turno",
 "27k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 1,
-"strumenti": 84,
+"strumenti": 136,
 "motori": {
-"fable": 3167331
+"fable": 4282362
 },
 "bilancia": 2,
 "grezzi": {
 "fable": [
-142,
-13335736,
-782792,
+196,
+17055070,
+966075,
 0,
-171025
+273813
 ]
 },
-"costo": 22.034,
+"costo": 29.8223,
 "costo_fredde": 8.6069,
 "memoria_scaduta": 3,
 "ricreati": 537926,

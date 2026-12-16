@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-14 18:36 · 01Rwcxc48Y5h
-se ti serve usa aiutanti per potenziare e migliorare non per velocizzare
-
-## 2026-12-14 18:36 · 01Rwcxc48Y5h
-può durare ore se serve
-
 ## 2026-12-14 18:52 · 01Rwcxc48Y5h
 se vuoi per ogni sezione esempio compattazione Ynoy Motori Kit RVC Claude md preferenze Regole ecc ecc ecc per le idee geniali e miglioramenti possiamo usare fable in modo intelligente dimmi tu
 
@@ -304,3 +298,9 @@ Tutto il kit Ynoy e compattazione Ynoy regole  preferenze ecc ecc deve migliorar
 
 ## 2026-12-16 11:10 · 01Rwcxc48Y5h
 1
+
+## 2026-12-16 11:20 · 01Rwcxc48Y5h
+avvisami quando possiamo lavorare con opus
+
+## 2026-12-16 11:30 · 01Rwcxc48Y5h
+non abbiamo più token fable hai finito tutti o token di una settimana senza niente di utile... mi sarei vergognato se fossi in te stai lavorando molto male
