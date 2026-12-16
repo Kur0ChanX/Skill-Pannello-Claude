@@ -2,32 +2,34 @@
 "account": "cba507",
 "sessione": "65300bd8ec0a",
 "giorno": "2026-12-16",
-"turni": 10,
-"peso": 3167331,
-"uscita": 171025,
+"turni": 15,
+"peso": 4647638,
+"uscita": 302293,
 "contesto_max": 299881,
 "anomalie": [
 "1 uscite di strumento enormi (122 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "37k token scritti in un turno",
+"27k token scritti in un turno",
+"53k token scritti in un turno",
 "27k token scritti in un turno"
 ],
 "remota": "01Rwcxc48Y5h",
 "aiutanti": 1,
-"strumenti": 84,
+"strumenti": 148,
 "motori": {
-"fable": 3167331
+"fable": 4647638
 },
 "bilancia": 2,
 "grezzi": {
 "fable": [
-142,
-13335736,
-782792,
+216,
+18809535,
+1004003,
 0,
-171025
+302293
 ]
 },
-"costo": 22.034,
+"costo": 31.9194,
 "costo_fredde": 8.6069,
 "memoria_scaduta": 3,
 "ricreati": 537926,
@@ -50,7 +52,9 @@
 ],
 "blocchi": {
 "Stop 7 · Domanda a Mario poco chiara": 1,
-"Stop 8 · Il turno finisce con una": 1
+"Stop 8 · Il turno finisce con una": 1,
+"Stop 8 · Segno delle domande nel titolo": 1,
+"Stop 11 · 📮 1 righe di oggi": 1
 },
 "esempi_blocchi": {
 "Stop 7 · Domanda a Mario poco chiara": [
@@ -58,6 +62,12 @@
 ],
 "Stop 8 · Il turno finisce con una": [
 "08:06 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r41 ❓1 · sforzo non cambi»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q"
+],
+"Stop 8 · Segno delle domande nel titolo": [
+"11:34 · Segno delle domande nel titolo «🟡 🧩 Principale r42 ❓1 · metti Opus ora» (era «🟡 🧩 Principale r42 · metti Opus ora»; C454, « ❓N»): rinomina SOLO col titolo «🟡 🧩 Principale r42 ❓1 · metti Opus ora» (set"
+],
+"Stop 11 · 📮 1 righe di oggi": [
+"11:34 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale r42 · 👉 C13: mettere Opus dal menu del motore, ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ]
 }
 }

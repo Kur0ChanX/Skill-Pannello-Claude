@@ -2,25 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-14 18:36 · 01Rwcxc48Y5h
-se ti serve usa aiutanti per potenziare e migliorare non per velocizzare
-
-## 2026-12-14 18:36 · 01Rwcxc48Y5h
-può durare ore se serve
-
-## 2026-12-14 18:52 · 01Rwcxc48Y5h
-se vuoi per ogni sezione esempio compattazione Ynoy Motori Kit RVC Claude md preferenze Regole ecc ecc ecc per le idee geniali e miglioramenti possiamo usare fable in modo intelligente dimmi tu
-
-## 2026-12-14 18:58 · 01Rwcxc48Y5h
-Usa tutta la tua lotenza per soluzioni gemiali innovative e che migliorano di molto il mio modo di lavorare quando lavoro non  deve sprecare token con genialità come se fosse un masterclass di claude sviluppatore innovativo e geniale
-Senza conflitti sistemi evoluti e intelligenti per aiutarmi a lavorare meglio e non sprecare token molto accurato non usare la fretta ragiona bene  e profondamente
-
-## 2026-12-14 19:03 · 01Rwcxc48Y5h
-Vai avanti da solo
-
-## 2026-12-14 19:11 · 01Rwcxc48Y5h
-non solo token ma anche modo di lavorare in  generale in Claude code io lo uso in cloude
-
 ## 2026-12-14 20:37 · 01Rwcxc48Y5h
 Mi raccomando devono valere per tutto claude non solo oer questa sessione quindi non basarti su dati di sola questa sessione perché è da mesi che lavoro su claude code in cloude quindi deve migliorare rutto il mio sistema di lavoro valido per ogni progetto e sessione studia in modo accurato e geniale e professionale
 
@@ -304,3 +285,21 @@ Tutto il kit Ynoy e compattazione Ynoy regole  preferenze ecc ecc deve migliorar
 
 ## 2026-12-16 11:10 · 01Rwcxc48Y5h
 1
+
+## 2026-12-16 11:20 · 01Rwcxc48Y5h
+avvisami quando possiamo lavorare con opus
+
+## 2026-12-16 11:30 · 01Rwcxc48Y5h
+non abbiamo più token fable hai finito tutti o token di una settimana senza niente di utile... mi sarei vergognato se fossi in te stai lavorando molto male
+
+## 2026-12-16 11:42 · 01Rwcxc48Y5h
+attenzione non voglio rovinare tutti i token usati con fable per creare un kit certosino  con opus uso opis solo se non cambia la qualità del kot finale se no a cosa abbiamo usato Fable?
+
+## 2026-12-16 17:35 · 01Rwcxc48Y5h
+1
+
+## 2026-12-16 20:46 · 01Rwcxc48Y5h
+una domanda molto importante si basa turto claude hai verificato che il miglior valore per compattazione e 300.000 con minor consumo e tenuta luccidità?
+
+## 2026-12-16 20:47 · 01Rwcxc48Y5h
+continua
