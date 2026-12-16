@@ -16,7 +16,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 16/12 · 🟡 Principale r41 · 📮 B32 · C1: 📌 Di cosa parliamo: la mod Sforzo, il programma che sceglie quanto far ragionare Claude (riga «🧠 Sforzo» sotto ogni risposta); serve adesso perché non sceglie quasi mai (8 volte su 103 risposte). Quando non capisce il lavoro: 1 · scende di un gradino (consiglio) · 2 · resta com'è e la riga dice il perché · 3 · si spegne.
+- 16/12 · 🟡 Principale r41 · 📮 B32 · C1: 📌 Di cosa parliamo: la mod Sforzo, il programma che sceglie quanto far ragionare Claude (riga «🧠 Sforzo» sotto ogni risposta); serve adesso perché non sceglie quasi mai (8 volte su 103) e la proposta «un gradino» Mario l'ha bocciata. 1 · rifarla smart: il lavoro lo dico io alla mod a fine risposta, scala intera, prova piccola prima (consiglio) · 2 · spegnerla oggi · 3 · lasciarla com'è.
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects».
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%».
 - 12/12 · 🟡 Principale r4 · 📮 B12 · 👉 C4: con l'altro account collegare GitHub (claude.ai/connect-github, accesso a Skill-Pannello-Claude), poi il testo alla chat del kit e foto; solo dopo rendere privato.

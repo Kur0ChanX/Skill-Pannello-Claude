@@ -1,16 +1,5 @@
-# Ultima risposta di Claude (16/12/2026 07:29 ora italiana)
+# Ultima risposta di Claude (16/12/2026 07:38 ora italiana)
 
-**Non toccare «Continua comunque».** Torna indietro con la freccia in alto.
+📌 Di cosa parliamo: B32 = la mod Sforzo, il programma che sceglie quanto far ragionare Claude (la riga «🧠 Sforzo» sotto ogni risposta); serve adesso perché non sceglie quasi mai. Scelte: 1 · scende di un gradino (consiglio) · 2 · resta com'è e la riga dice il perché · 3 · la spengo.
 
-- Quella è la schermata dei **connettori** (collegano Claude a servizi esterni). Non è quella dei plugin.
-- L'errore 403 è normale: l'indirizzo che hai incollato è un file, non un servizio.
-- Non hai rotto niente. Se l'avevi già toccato, dimmelo: guardo come si toglie.
-
-───
-✅ FATTO
-- Scheda, riga e guida ora dicono **solo dal computer**, con cosa non toccare dal telefono (commit `cbfc4ad`).
-- La tua foto non l'ho messa su GitHub: mostra il tuo indirizzo di posta, e quel progetto è pubblico.
-
-───
-💡 PARERE
-- Errore …
+Rispondi col numero: 1, 2 o 3?
