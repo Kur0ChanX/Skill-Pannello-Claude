@@ -18,7 +18,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 16/12 · 🟡 Principale r42 · 📮 B34 · 👉 C13: mettere Opus dal menu del motore, scrivere /compact, poi «vai con Opus» (Fable finito per la settimana; da lì riparte la mod Sforzo con Opus).
+- 16/12 · 🟡 Principale r42 · 📮 B34 · ❓ C13, C10: 📌 Di cosa parliamo: Fable è finito per la settimana e il lavoro che resta è pensiero o passi delicati, quindi di Fable; serve adesso perché senza Fable sono fermo. Come proseguire: 1 · aspettare che Fable torni (consiglio; limite che vedo: domenica 20/12 14:00) · 2 · Fable dall'altro account (prima la B12).
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects».
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%».
 - 12/12 · 🟡 Principale r4 · 📮 B12 · 👉 C4: con l'altro account collegare GitHub (claude.ai/connect-github, accesso a Skill-Pannello-Claude), poi il testo alla chat del kit e foto; solo dopo rendere privato.
