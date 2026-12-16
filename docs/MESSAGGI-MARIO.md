@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-14 16:56 · 01Rwcxc48Y5h
-1
-
-## 2026-12-14 17:06 · 01Rwcxc48Y5h
-continua da solo
-
 ## 2026-12-14 18:16 · 01Rwcxc48Y5h
 Hai finito tutto tutto non si può migliorare nient'altro?
 
@@ -303,3 +297,10 @@ vedo che non funzioni per niente mi dai sforzo fable max nessun cambio e ti ho i
 
 ## 2026-12-16 07:33 · 01Rwcxc48Y5h
 lo sforzo non lo vedo mai che cambia da solo quindi lavoro per niente ci sarà un grosso problema
+
+## 2026-12-16 08:01 · 01Rwcxc48Y5h
+tutto questo lavoro per sforzo e poi lavora così male che scende di un gradino 2 giorni che lavora con fable per scemdere di un gradino.... non è così smart come dovrebbe  hai fatto finta di fare update sembrava un ottimizzazione molto smart e invece una presa in giro per farmi consumare token.....
+
+## 2026-12-16 09:26 · 01Rwcxc48Y5h
+1 smart super intelligente capisce che motore e pensiero di lavoro ci vuole in base alla complessità e sceglie per me
+per risparmio token senza pensiero e intelligenza e lavoro compromesso serve un lavoro ad opera d'arte te lo avevo già detto ma hai fatto il nulla
