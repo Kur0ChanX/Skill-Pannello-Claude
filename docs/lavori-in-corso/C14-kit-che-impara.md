@@ -58,4 +58,5 @@ Regole di contorno (scelte mie, da provare a smontare nel disegno):
 ## Diario
 - 16/12 10:06 · File nato. Domanda decisiva B33 a Mario: quanto può cambiare da solo (1 piccole da solo e grandi col sì, consiglio · 2 tutto da solo dentro i paletti · 3 sempre col sì).
 - 16/12 11:10 · Mario: «1» (B33). Scheda chiusa, riga tolta da «Aspetta Mario». Scritta la tabella «Cosa cambia da solo» con le regole di contorno.
+- 16/12 11:16 · Caso vero n. 1 per il banco del giro: E36 (`docs/ERRORI.md`). La scorta automatica fotografa a metà di una serie di modifiche e l'unione dopo va in conflitto. È il tipo di difetto del kit che il giro deve trovare da solo (la correzione tocca il codice dei controlli: col sì di Mario).
 - PUNTO ESATTO: scelta registrata. Disegno di dettaglio e codice dopo C13 (una settimana di prova) e la tappa 1 di C10. Lavoro che viene prima: C13 P2, che aspetta l'ordine «continua da solo».
