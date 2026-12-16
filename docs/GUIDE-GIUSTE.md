@@ -21,3 +21,7 @@ A cosa serve: leggere o cambiare lo script d'avvio (l'elenco di comandi che l'am
 - Sul telefono un link claude.ai/code si apre nell'app (guida code.claude.com/docs/en/mobile, copia del 14/12/2026): per il sito serve il browser, con l'indirizzo scritto a mano.
 - Il 15/12 Mario ha poi trovato lo script e l'ha incollato in chat. Da dove l'ha aperto non lo so: chiederglielo prima di ridare questi passi a qualcuno al telefono.
 - Lo script non riceve chiavi e gira solo quando l'ambiente rifà la sua fotografia (circa ogni 2 giorni, o quando cambia), non a ogni chat.
+
+## Claude · caricare un plugin nell'account · controllata il 16/12/2026
+- **Solo dal computer**: claude.ai/customize/plugins › **Add** › **Upload plugin** (nomi dalla guida ufficiale letta il 15/12/2026; pagina dietro l'accesso, non vista da me).
+- **Dal telefono no** (foto di Mario del 16/12/2026 alle 07:27, non messa nel repo perché mostra il suo indirizzo di posta): l'app apre «Aggiungi connettore personalizzato», con il campo «URL del server» e il pulsante «Continua comunque». È la schermata dei connettori (servizi esterni), non dei plugin: lì non si incolla niente e si torna indietro. L'indirizzo di un file dà «codice HTTP 403».
