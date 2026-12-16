@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-14 16:45 · 01Rwcxc48Y5h
-1
-
 ## 2026-12-14 16:54 · 01Rwcxc48Y5h
 3
 
@@ -303,3 +300,6 @@ PANNELLO_SESSIONI
 
 ## 2026-12-15 23:33 · 01Rwcxc48Y5h
 1
+
+## 2026-12-16 07:05 · 01Rwcxc48Y5h
+2
