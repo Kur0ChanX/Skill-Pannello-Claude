@@ -1,6 +1,6 @@
 {
  "misura": 3,
- "quando": "2026-12-16T10:45Z",
+ "quando": "2026-12-16T16:36Z",
  "finestra": {
   "da": null,
   "a": null
@@ -88,13 +88,13 @@
  },
  "git": {
   "storia_corta": true,
-  "salvataggi_visti": 1320,
+  "salvataggi_visti": 1321,
   "giorni_attivi": 10,
   "primo_giorno": "2026-12-03",
   "ultimo_giorno": "2026-12-16",
-  "al_giorno_mediana": 33.5,
+  "al_giorno_mediana": 34.0,
   "al_giorno_massimo": 382,
-  "solo_documenti": 376,
+  "solo_documenti": 377,
   "unioni": 807,
   "di_scorta": 827,
   "per_ora_italiana": [
@@ -109,7 +109,7 @@
    142,
    267,
    32,
-   42,
+   43,
    40,
    84,
    74,
@@ -131,15 +131,15 @@
    "12": 27
   },
   "aspetta_mario": {
-   "righe": 7,
+   "righe": 6,
    "decisive": 0,
    "controlli": 4,
    "passi_a_mano": 2,
-   "eta_giorni_mediana": 1,
+   "eta_giorni_mediana": 1.5,
    "eta_giorni_massima": 4
   },
-  "promesse_aperte": 12,
-  "lavori_in_tabella": 11,
+  "promesse_aperte": 13,
+  "lavori_in_tabella": 12,
   "da_fare_byte": 8511,
   "fatte": {
    "file": 1,
@@ -157,7 +157,7 @@
   "catene": 6,
   "lavori_in_corso": {
    "file": 11,
-   "byte": 490111
+   "byte": 490145
   },
   "misure": {
    "file": 3,
@@ -249,8 +249,8 @@
  "registro": {
   "file": 90,
   "primo": "2026-12-12T08:36:54.785Z",
-  "ultimo": "2026-12-16T10:45:23.314Z",
-  "chiamate": 5327,
+  "ultimo": "2026-12-16T16:36:19.389Z",
+  "chiamate": 5329,
   "per_motore": {
    "claude-opus-5-5": {
     "ingresso": 3097,
@@ -260,11 +260,11 @@
     "chiamate": 1494
    },
    "claude-fable-5-2": {
-    "ingresso": 2937,
-    "scritti_in_memoria": 7832113,
-    "letti_da_memoria": 279254173,
-    "uscita": 3455273,
-    "chiamate": 1408
+    "ingresso": 2943,
+    "scritti_in_memoria": 7846338,
+    "letti_da_memoria": 279686419,
+    "uscita": 3463782,
+    "chiamate": 1410
    },
    "<synthetic>": {
     "ingresso": 0,
@@ -305,21 +305,21 @@
   "impegno": {
    "xhigh": 1995,
    "medium": 760,
-   "max": 1455,
+   "max": 1457,
    "?": 3,
    "high": 1104,
    "low": 10
   },
   "turni": {
-   "quanti": 221,
+   "quanti": 222,
    "minuti_mediana": 2.1,
-   "minuti_somma": 1139,
+   "minuti_somma": 1142,
    "oltre_10_minuti": 35,
    "minuti_di_quelli_oltre_10": 699,
    "oltre_20_minuti": 8
   },
   "fine_turno": {
-   "quante": 292,
+   "quante": 293,
    "fermate": 71,
    "fermate_in_serie": 0,
    "avvisi_per_numero_di_hook": {
@@ -332,7 +332,7 @@
     "11": 2
    },
    "secondi_di_hook_mediana": 3.5,
-   "secondi_di_hook_somma": 1167
+   "secondi_di_hook_somma": 1174
   },
   "riassunti": 41,
   "chiamate_degli_aiutanti": 2422,
@@ -348,7 +348,7 @@
    "foto": 1
   },
   "strumenti": {
-   "Bash": 4369,
+   "Bash": 4370,
    "Edit": 570,
    "mcp__claude-code-remote__set_session_title": 171,
    "Write": 163,
@@ -391,10 +391,10 @@
   }
  },
  "voci": {
-  "chiamate_chat": 2902,
+  "chiamate_chat": 2904,
   "chiamate_aiutanti": 3103,
   "righe_rotte": 0,
-  "spesa_chat_usd": 447.9311,
+  "spesa_chat_usd": 448.5856,
   "riti_pct": {
    "carta": 17.1,
    "chat": 12.3,
@@ -403,24 +403,24 @@
   },
   "da_fare_pct": 8.2,
   "codice_e_prove_pct": 16.9,
-  "documento_del_lavoro_pct": 19.3,
+  "documento_del_lavoro_pct": 19.2,
   "classi_pct": {
    "prove e codice": 16.9,
    "riti di carta": 17.1,
    "riti di chat": 12.3,
    "pagina": 2.0,
    "salvataggi": 0.0,
-   "documento del lavoro": 19.3,
+   "documento del lavoro": 19.2,
    "foto": 0.2,
    "aiutanti": 2.4,
    "skill": 2.0,
    "letture": 4.1,
    "altro": 18.1,
-   "solo testo": 5.6
+   "solo testo": 5.7
   },
-  "aiutanti_pct_della_chat": 63.7,
+  "aiutanti_pct_della_chat": 63.6,
   "fine_turno": {
-   "accettati": 221,
+   "accettati": 222,
    "respinti": 71,
    "respinti_per_hook": {
     "titolo-giallo.py": 30,
@@ -433,13 +433,13 @@
    }
   },
   "vai_avanti": 15,
-  "messaggi_di_mario": 152,
+  "messaggi_di_mario": 153,
   "turni_oltre_10_minuti": 35,
-  "turni": 221,
+  "turni": 222,
   "riassunti": 39,
   "parte_fissa": 71795
  },
- "registro_mb": 116.1,
+ "registro_mb": 116.2,
  "chat_diverse_che_hanno_salvato_in_7_giorni": 2,
- "secondi": 4.1
+ "secondi": 8.3
 }
