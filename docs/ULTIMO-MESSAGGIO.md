@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (15/12/2026 23:33 ora italiana)
+# Ultimo messaggio di Mario (16/12/2026 07:30 ora italiana)
 
-1
+vedo che non funzioni per niente mi dai sforzo fable max nessun cambio e ti ho inviato solo una foto ore ore di ottimizzazione e non funziona proprio nulla
