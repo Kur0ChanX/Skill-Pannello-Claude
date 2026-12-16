@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (16/12/2026 11:10 ora italiana)
+# Ultimo messaggio di Mario (16/12/2026 11:20 ora italiana)
 
-1
+avvisami quando possiamo lavorare con opus
