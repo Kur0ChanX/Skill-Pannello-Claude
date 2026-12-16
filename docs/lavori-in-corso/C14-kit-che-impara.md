@@ -3,6 +3,7 @@
 ## Parole di Mario
 - 16/12 10:04, intere: «Tutto il kit Ynoy e compattazione Ynoy regole  preferenze ecc ecc deve migliorarsi nel tempo da solo sempre di più e capire se eventuali conflitto e problemi e migliorarsi ottimizzarsi  sempre senza creare conflitti o rovinare il codice»
 - 16/12 09:35 (nata per la mod Sforzo, C13): «Deve imparare nel tempo deve allenarsi da sola e migliorarsi sempre da sola»
+- 16/12 11:10, intere: «1» (risposta alla B33: «Le cose piccole e sicure da solo, le grandi col mio sì»).
 
 ## Cosa deve fare (una frase)
 Il kit (regole, controlli, skill, riassunto della chat, mod) misura da solo come va, trova da solo conflitti e problemi, si corregge e si prova da solo, e torna indietro da solo se peggiora; Mario vede un resoconto e decide solo le cose grandi.
@@ -19,11 +20,27 @@ Il kit (regole, controlli, skill, riassunto della chat, mod) misura da solo come
 2. **Diagnosi** (ogni notte, solo calcolo): un programma cerca controlli che scattano troppo, regole doppie o in conflitto, file che crescono, token sprecati, riassunti che perdono cose.
 3. **Proposta** (a settimana, un aiutante): la correzione più piccola che basta, con la sua prova.
 4. **Prova**: tutte le prove del kit, il controllo dei conflitti, il banco coi casi veri. Rossa = non entra.
-5. **Applicazione**: una cosa alla volta. Cosa può entrare da sola lo decide la B33.
+5. **Applicazione**: una cosa alla volta. Cosa entra da sola: tabella «Cosa cambia da solo» qui sotto (B33 = 1).
 6. **Controllo dopo**: numeri della settimana dopo contro quella prima; peggio = torna indietro da solo e lo dice.
 7. **Resoconto a Mario**: una riga a settimana: cosa è cambiato, cosa chiede, numeri prima e dopo.
 
-## Paletti (in ogni caso, qualunque sia la B33)
+## Cosa cambia da solo (B33 = 1, Mario 16/12 11:10)
+| Da solo (piccole e sicure) | Col sì di Mario (prepara, prova e chiede con una scheda) | Solo segnala a Mario (non prepara cambi) |
+|---|---|---|
+| soglie, dentro la fascia scritta accanto alla soglia | regola nuova | guardia sui comandi pericolosi |
+| testi più corti, senso uguale | controllo tolto o ammorbidito | chiavi e permessi |
+| doppioni tolti (l'altra copia resta) | regole bloccate 🔒 | divieti |
+| prove nuove, misure nuove | codice nuovo dei controlli | dati veri |
+
+Regole di contorno (scelte mie, da provare a smontare nel disegno):
+- **Chi dice se è piccola**: un programma, da una lista chiusa, guardando file e righe cambiate; mai l'aiutante che propone il cambio (sarebbe giudice di sé stesso). Fuori lista o dubbio = grande.
+- Ogni cambio piccolo: uno alla volta, prove verdi, un commit suo (si annulla con un commit di ritorno), una riga nel resoconto della settimana.
+- Una soglia fuori dalla sua fascia = grande (portarla fino a spegnere un controllo è «ammorbidire»).
+- Peggiora nella settimana dopo: torna indietro da solo e lo dice. Due ritorni sullo stesso punto: non riprova, scheda a Mario.
+- Schede delle grandi: una alla volta, la più utile prima, per non riempire Mario di domande.
+- Pubblicare per tutti i progetti: resta col sì di Mario (stava nella scelta 2, non scelta; lettura mia); si rivede con C11.
+
+## Paletti (in ogni caso)
 - Mai da solo: guardia, chiavi, permessi, divieti, regole bloccate 🔒, togliere o ammorbidire un controllo, dati veri.
 - Si misura la qualità vera (errori trovati da Mario, lavori rifatti), non solo i numeri comodi: un controllo che respinge non si «risolve» togliendolo.
 - Un cambio alla volta, sempre con la via per tornare indietro; quello che impara vive su GitHub, vale per tutti i progetti e i 2 account.
