@@ -239,3 +239,9 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 - Perché: la seconda guardia è una copia byte per byte della prima; così si prova che risponde uguale anche passando dal lanciatore.
 - Provato dal vivo il 15/12 con un motore nuovo (`claude -p`, Haiku, kit caricato all'avvio da `<configurazione>/skills/kit`), prove in `archivio/C10/c3-vivo/esiti.txt`: un hook di plugin nega; se la prima guardia tace e la seconda nega, il comando è negato; se negano tutte e due la chat riceve un solo messaggio; senza la prima nega la seconda da sola; se il file della seconda manca il comando passa e la chat riceve l'avviso. A chat aperta il motore non rilegge l'elenco delle voci di `hooks.json`: una voce nuova arriva solo alle chat nate dopo.
 - Patch: `docs/per-il-kit/2026-12-15-test-guardia-kit.patch` (1 file). Prova: `python3 -I tools/test-kit-guardia.py`, 28 controlli.
+
+## 51. Modo «da solo»: domande e passi a mano non lo fermano più (16/12, B27 = 2 di Mario)
+- Skill `domande`, paragrafo «Da solo»: parte solo con l'ordine «continua da solo»; da lì una domanda di Mario, una domanda normale ❓ o un passo a mano 👉 non lo fermano. Niente sveglia solo con una 🛑 nuova sul lavoro in corso, se resta solo lavoro che aspetta Mario, con «LAVORO FINITO», al tetto o con «ferma».
+- Perché: il 14/12 e il 15/12 domande che non bloccavano il lavoro lo hanno tenuto fermo (una volta mezz'ora).
+- Manca: il codice in `da-solo.py` (oggi una domanda di Mario spegne il modo, e con ❓ o 👉 nel turno la sveglia non è chiesta). È il passo P8 del piano C10; fino ad allora la regola si applica a mano.
+- Patch: `docs/per-il-kit/2026-12-16-da-solo-b27.patch` (1 file).
