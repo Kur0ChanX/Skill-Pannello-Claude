@@ -1,16 +1,13 @@
-# Ultima risposta di Claude (16/12/2026 07:29 ora italiana)
+# Ultima risposta di Claude (16/12/2026 09:36 ora italiana)
 
-**Non toccare «Continua comunque».** Torna indietro con la freccia in alto.
+Messo nel disegno come regola: la mod impara da sola. Ecco come, in parole semplici.
 
-- Quella è la schermata dei **connettori** (collegano Claude a servizi esterni). Non è quella dei plugin.
-- L'errore 403 è normale: l'indirizzo che hai incollato è un file, non un servizio.
-- Non hai rotto niente. Se l'avevi già toccato, dimmelo: guardo come si toglie.
-
-───
 ✅ FATTO
-- Scheda, riga e guida ora dicono **solo dal computer**, con cosa non toccare dal telefono (commit `cbfc4ad`).
-- La tua foto non l'ho messa su GitHub: mostra il tuo indirizzo di posta, e quel progetto è pubblico.
+- Le tue parole e la bozza «come impara da sola» sono scritte e salvate su GitHub (commit `891e663`).
+- Ancora nessun codice.
 
 ───
-💡 PARERE
-- Errore …
+💡 PARERE · come impara davvero
+1. **Tiene un diario delle sue scelte**: cosa si aspettava, cosa ha scelto, com'è andata. Solo numeri, zero token.
+2. **Si dà il voto da sola**: «troppo basso» se dopo c'è stato un errore o hai dovuto correggermi; «troppo alto» se il lavoro è filato liscio pensando poco.
+3. **Si corregge a piccoli passi**: dove sbaglia sale e resta su; dove …
