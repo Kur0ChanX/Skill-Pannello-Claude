@@ -2,6 +2,7 @@
 
 ## Parole di Mario
 - 16/12 09:28 (risposta alla B32, scelta 1), intere: «1 smart super intelligente capisce che motore e pensiero di lavoro ci vuole in base alla complessità e sceglie per me per risparmio token senza pensiero e intelligenza e lavoro compromesso serve un lavoro ad opera d'arte te lo avevo già detto ma hai fatto il nulla»
+- 16/12 09:35, intere: «Deve imparare nel tempo deve allenarsi da sola e migliorarsi sempre da sola»
 - Le parole di prima (16/12 07:30 e 08:01, 12/12 sul motore «solo verso il basso») e le misure: `docs/lavori-in-corso/C1-sforzo-e-kit.md`, sezione «16/12».
 
 ## Cosa deve fare (una frase)
@@ -13,6 +14,7 @@ A ogni messaggio la mod sceglie da sola motore e livello di pensiero giusti per 
 3. **Si cambia quando conviene**: il livello di pensiero si può cambiare a ogni turno (misura: 7 volte su 8 la memoria della chat resta). Il motore fa riscrivere tutta la chat (misure del 14 e 15/12: 239k e 225k riscritti), quindi si cambia nei momenti in cui non costa (subito dopo un riassunto, dopo una pausa che ha già fatto scadere la memoria, chat corta) o quando il conto dice che conviene (lavoro lungo e semplice).
 4. **I pezzi meccanici agli aiutanti col motore giusto**: la chat principale tiene la sua memoria.
 5. **Mario vede**: la riga «🧠 Sforzo» con motore, livello e perché; `/sforzo conto` con le scelte e il risparmio.
+6. **Impara da sola** (Mario 16/12): tiene il diario delle sue scelte, si dà il voto, si corregge e si allena senza che Mario faccia niente. Come: sezione «Come impara da sola».
 
 ## Cosa so e cosa no
 - So (misurato, in C1): la parte che sceglie oggi è un elenco di parole, 8 scelte su 103 risposte; scrivere pesa circa un terzo della spesa; la mod legge e ritocca già il testo delle risposte (filtro delle righe copiate, `register.tsx` riga 1254), quindi una nota nel testo è fattibile senza passi in più.
@@ -29,6 +31,18 @@ A ogni messaggio la mod sceglie da sola motore e livello di pensiero giusti per 
 - Un cambio di motore a metà chat costa la riscrittura: 200k verso Opus circa 1,6 $, ritorno a Fable circa 3,2 $; andata e ritorno quanto 20 risposte di Fable. Conviene per tratti lunghi o quando la chat si riscrive comunque (dopo un riassunto, dopo una pausa oltre l'ora).
 - Strade da valutare: (a) la chat lavora col motore di esecuzione e Fable entra come aiutante quando serve pensare (nessuna riscrittura); (b) il motore si sceglie a tratti, a ogni riassunto. Qualità prima: se serve Fable subito, si cambia e si paga.
 
+## Come impara da sola (bozza del disegno, da chiudere in P2)
+1. **Diario delle scelte** (zero token, solo numeri): per ogni turno cosa si aspettava (leggero, normale, difficile, critico), cosa ha scelto (motore, livello), com'è andata (passi, token scritti, errori, prove rosse, controlli che respingono, Mario che corregge o fa rifare).
+2. **Si dà il voto**: «troppo basso» = alleggerito e poi errore, correzione o rifacimento; «troppo alto» = livello pieno su un lavoro filato liscio con poco pensiero usato.
+3. **Si corregge a piccoli passi**: un tipo di lavoro alleggerito che sbaglia sale e resta su; un tipo sempre facile prova a scendere su 1 caso ogni 4 e scende davvero solo se la qualità regge. Ogni correzione è scritta e si annulla.
+4. **Si allena da ferma**: ogni notte rigioca le sue regole su tutti i turni veri già fatti (banco di prova che cresce da solo) e tiene le soglie nuove solo se sbagliano meno delle vecchie. È calcolo: zero token.
+5. **Allenatore settimanale**: un aiutante legge gli errori della settimana e propone regole nuove; entrano solo se passano il banco di prova. Costa pochi token: il costo va detto a Mario col disegno.
+6. **Quello che impara vive su GitHub**, non nel computer della chat (che si svuota): vale in tutte le chat, nei progetti e nei 2 account. Il canale c'è già: ogni chat salva ogni giorno i suoi numeri in `archivio/consumo/` (hook `scorta.py`); si aggiunge il diario delle scelte, solo numeri, mai testo dei messaggi.
+7. **Paletti che non impara mai a togliere**: lavori critici (dati veri, soldi, chiavi, cose che non si annullano) sempre al livello pieno; le parole di Mario vincono sempre; una settimana peggiore della prima → torna da sola alle soglie di prima e lo dice.
+8. **Mario vede**: una riga a settimana con cosa ha imparato, quante scelte, quanti errori, quanto ha risparmiato.
+- Limite: impara soglie e regole dai suoi numeri; il giudizio sul singolo lavoro nuovo resta la nota di Claude a fine risposta.
+- Buchi da chiudere in P2: due chat insieme (un file per chat e per giorno, come il consumo); senza rete (ultime soglie salvate); pochi dati all'inizio (nessuna soglia cambia sotto un numero minimo di casi); l'allenamento notturno usa i minuti di GitHub (regola dei 2000).
+
 ## Passi (Fable pensa, Opus esegue)
 - P1 (Fable + cercatore) Fatti: prezzi, memoria, limiti.
 - P2 (Fable) Disegno: tabella «lavoro → motore e livello», conto «conviene cambiare?», banco di prova coi casi veri di Mario (foto sola, «1», «continua da solo», «via», messaggio lungo di protesta, «grazie»). Un `analista` prova a smontarlo.
@@ -38,4 +52,5 @@ A ogni messaggio la mod sceglie da sola motore e livello di pensiero giusti per 
 ## Diario
 - 16/12 09:28 · B32 = 1. File nato; lanciato il cercatore per P1. C10 (kit) resta fermo: aspetta l'ordine di Mario.
 - 16/12 09:32 · P1 fatto: rapporto del cercatore (Sonnet, 75k token), prezzi riletti da me, conto coi prezzi veri.
-- PUNTO ESATTO: P2 (disegno) non iniziato: aspetta l'ordine di Mario «continua da solo». Prossimo passo: skill `fable-opus`, poi la tabella delle scelte e il conto «conviene cambiare?», poi l'analista che prova a smontare.
+- 16/12 09:35 · Mario: deve imparare da sola. Scritta la bozza «Come impara da sola» (regola 6).
+- PUNTO ESATTO: P2 (disegno intero) non iniziato: aspetta l'ordine di Mario «continua da solo». Prossimo passo: skill `fable-opus`, poi la tabella delle scelte, il conto «conviene cambiare?», il disegno del diario e dell'allenamento, poi l'analista che prova a smontare.
