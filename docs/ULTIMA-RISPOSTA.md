@@ -1,16 +1,13 @@
-# Ultima risposta di Claude (16/12/2026 07:29 ora italiana)
+# Ultima risposta di Claude (16/12/2026 09:30 ora italiana)
 
-**Non toccare «Continua comunque».** Torna indietro con la freccia in alto.
+Scelta 1 registrata, con le tue parole intere. Hai ragione anche sul «te lo avevo già detto»: il 12/12 mi avevi chiesto il motore che cambia, e non l'ho fatto.
 
-- Quella è la schermata dei **connettori** (collegano Claude a servizi esterni). Non è quella dei plugin.
-- L'errore 403 è normale: l'indirizzo che hai incollato è un file, non un servizio.
-- Non hai rotto niente. Se l'avevi già toccato, dimmelo: guardo come si toglie.
-
-───
 ✅ FATTO
-- Scheda, riga e guida ora dicono **solo dal computer**, con cosa non toccare dal telefono (commit `cbfc4ad`).
-- La tua foto non l'ho messa su GitHub: mostra il tuo indirizzo di posta, e quel progetto è pubblico.
+- Lavoro nuovo aperto e salvato su GitHub (commit `df206c4`): si chiama «Sforzo intelligente».
+- Domanda chiusa nella pagina «Da fare».
+- Nessun codice ancora: prima i fatti, poi il disegno. Niente fretta, come vuoi tu.
 
 ───
-💡 PARERE
-- Errore …
+💡 PARERE · come la costruisco
+- **Qualità prima.** Tra due livelli vince il più alto. Un lavoro alleggerito che va male risale subito, e la mod impara.
+- **Decide chi conosce il lavoro.** A fine risposta …
