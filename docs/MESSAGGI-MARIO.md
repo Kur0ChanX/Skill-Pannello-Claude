@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-15 12:44 · 01Rwcxc48Y5h
-se hai bisogno di risposte a domande fai in modo chiaro una alla volta e che si capisca facilmente
-
 ## 2026-12-15 13:06 · 01Rwcxc48Y5h
 ho uno account da 200 per app lavoro e a volte anche le mie private quando questo finisce e questo è il mio da 100 che finisce prima
 
@@ -297,3 +294,6 @@ ok bravo  4
 
 ## 2026-12-18 15:47 · 01WTjqUtM4X1
 Devi essere bravo anche a capire quale pensiero ti serve, eh. Adesso sono dovuto intervenire io, se no facevamo un lavoro certosino.
+
+## 2026-12-18 16:19 · 01WTjqUtM4X1
+Sì, a tutti, solo che per consumare i minuti di GitHub vorrei dei propri minuti, nel senso che non mi vanno a toccare i minuti di altri. Io voglio che ogni progetto abbia i propri limiti, ecco, perché non voglio che magari, cosa ne so, per un mio lavorare, ti faccio un esempio, sul motore Claude mi va a consumare i limiti di un cliente, di un progetto di un cliente. Quindi ogni progetto ha un cliente e il cliente deve consumare i propri limiti, poi gratuiti. Poi quando il cliente mi accetterà la carta per aumentare i limiti, questo problema non sussiste. Però immaginati se c'è un bug, mi va a consumare, ad esempio, come in questo caso, no? Ipotizziamo una cosa abbastanza assurda, però per farti capire. Immaginiamoci che ci sia un bug che mi va a leggere in continuazione su GitHub e mi consuma un sacco di minuti. Il cliente ha collegato una carta, cioè gli andiamo a consumare i soldi del cliente, no, non va bene. Se ci sono degli errori è perché li ha generati il proprio progetto, e allora ha un senso, cioè non so se mi sono spiegato.
