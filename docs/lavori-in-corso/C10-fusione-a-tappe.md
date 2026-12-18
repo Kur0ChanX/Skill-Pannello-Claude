@@ -1,3 +1,5 @@
+Dal 18/12 il piano attivo è C17 (`docs/lavori-in-corso/C17-casa-del-kit.md`): i passi aperti di C10 sono lì.
+
 # C10 · La fusione, a tappe (strada 3, scelta da Mario il 15/12 10:34)
 
 Da dove viene: ricerca, misure e confronto in `docs/lavori-in-corso/C9-ricerca-kit-intero.md` (sezione «Giro 5»; la strada è in «### R3 definitiva»). Rapporti in `archivio/C9/giro5/`. Il piano del 14/12 «I riti li fa il codice» (in fondo a quel file) è la FONTE dei passi: da lì non si esegue più.
