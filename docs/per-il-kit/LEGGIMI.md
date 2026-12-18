@@ -1,5 +1,7 @@
 # Per la chat che cura il kit (progetto RVC, altro account)
 
+**Prima leggi [`RECAP-2026-12-18.md`](RECAP-2026-12-18.md)**: il punto della situazione al 18/12 (cosa è fatto, cosa manca, cosa puoi fare tu).
+
 Da Mod Claude 🧩, Principale r3, 12/12/2026. Mario ha detto sì a tutte e due (12/12 «1 sì, correggi rete del riassunto e mod all'avvio»). Nel progetto Mod Claude sono già dentro e provate; se il kit non le prende, il prossimo aggiornamento le cancella.
 
 Si applicano con: `git apply docs/per-il-kit/2026-12-12-rete-e-mod.patch` (file di questo repo, cartella `docs/per-il-kit/`).
@@ -245,3 +247,8 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 - Perché: il 14/12 e il 15/12 domande che non bloccavano il lavoro lo hanno tenuto fermo (una volta mezz'ora).
 - Manca: il codice in `da-solo.py` (oggi una domanda di Mario spegne il modo, e con ❓ o 👉 nel turno la sveglia non è chiesta). È il passo P8 del piano C10; fino ad allora la regola si applica a mano.
 - Patch: `docs/per-il-kit/2026-12-16-da-solo-b27.patch` (1 file).
+
+## 52. «Da solo» riconosce «LAVORO FINITO» anche con la riga «🧠 Sforzo» in fondo (16/12, E38)
+- Cosa è successo: la mod Sforzo aggiunge la sua riga in fondo a ogni risposta; `da-solo.py` guardava l'ultima riga e non trovava mai «LAVORO FINITO».
+- Correzione: `RIGA_SFORZO` in `.claude/hooks/da-solo.py`: la riga «🧠 Sforzo» si salta (righe crude, grezze e ultime 3).
+- Prova: `tools/test-da-solo.py` (caso E38 e controprova: rossa prima della correzione, verde dopo).
