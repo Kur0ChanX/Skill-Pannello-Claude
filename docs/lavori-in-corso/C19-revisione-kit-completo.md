@@ -79,6 +79,34 @@ Parti da `archivio/C17/rapporti/10-come-fanno-i-professionisti.md` (non rifarlo)
 ### Come lanciarli (prompt corto)
 «Sei l'aiutante R<n> della revisione C19 del kit. Il tuo incarico è nel file /home/user/Skill-Pannello-Claude/docs/lavori-in-corso/C19-revisione-kit-completo.md: leggi "Incarico comune" e "R<n>", poi "Fatti visti dal vivo" e "Idee di Fable". Fai quello, scrivi il rapporto nel file indicato e torna con massimo 12 righe.»
 
+## Sintesi di Fable (19/12 00:55) · dai rapporti R1-R6 in `archivio/C19/rapporti/`
+
+**Diagnosi.** Il kit è cresciuto per aggiunte: a ogni errore una regola o un controllo in più (41 controlli, 13 skill, circa 10.760 token sempre caricati). Tre segni dicono che aggiungere non aiuta più:
+- 1 turno su 4-5 è fermato a fine turno, quasi sempre per un rito (11 casi su 15; nessun messaggio riscritto). Ogni fermata è un turno in più che rilegge tutta la chat.
+- Gli stessi errori tornano (ora a mano, numero delle domande, titolo), perché la difesa è un testo da ricordare.
+- I controlli si contraddicono a coppie: 5 casi provati (titolo e riassunto; salvataggio e piano; scorta e regola del commit; spreco e ordine di Mario; dove scrive un aiutante).
+Causa comune: le cose si fanno a mano e si controllano dopo, e ogni controllo vede solo il suo pezzo.
+Il costo più grande di ieri però non sono i controlli: sono gli aiutanti (73 % della spesa; K6 da solo 82 $ a listino).
+
+**Cura, in gruppi** (tutti «rossi»: toccano controlli, strumenti o testi del kit, quindi serve il sì di Mario; ogni cambio con la sua prova rossa prima e verde dopo, uno alla volta).
+
+| Gruppo | Cosa | Cosa cambia per Mario | Peso (stima) |
+|---|---|---|---|
+| 1 · Difetti provati | 10 correzioni piccole: il «❓» che sparisce dopo ogni riassunto; 11 controlli che, se si rompono, lasciano passare tutto in silenzio; l'avviso d'avvio sbagliato; il numero delle domande doppio; lo strumento dei conti rotto; avvisi che arrivano a fine turno e possono arrivare prima | titolo giusto, numeri mai doppi, meno turni persi | 1 giorno |
+| 2 · Testi | 9 conflitti e doppioni tolti da regole e skill (elenco in R1) | regole più corte e senza contraddizioni | mezza giornata, più la tua lettura |
+| 3 · Comandi che escono giusti | titolo scritto dal programma; uno strumento per diario, punto esatto e salvataggio; uno per le domande, col controllo della bozza prima di mandarla; uno per i file fra chat | meno correzioni in chat; domande sempre nella forma giusta | 2-3 giorni |
+| 4 · Il kit che impara | ogni settimana un conto: quali controlli aiutano e quali fanno rumore, quali errori tornano, quanto costano gli aiutanti; un errore tornato due volte fa salire la difesa di un gradino; il riassunto controllato da un programma | una riga a settimana con i numeri e una proposta alla volta | 1-2 giorni per il primo gradino |
+| 5 · Aiutanti | regola di costo: Fable come aiutante solo per i passi delicati, una sola verifica avversaria, ricerche e conti ai motori leggeri; l'avviso dello spreco conta il costo per motore | limiti dell'account che durano di più | subito (è il mio modo di lavorare), più una riga di skill |
+| 6 · Piano della casa | correggo io i difetti trovati nel piano (programma «installa» e controllo che aggiorna: 4 punti), tolgo 19 frasi vecchie, divido i passi che possono partire subito | la casa arriva prima, con meno passi delicati | lo faccio subito: è il mio piano |
+
+**Cosa NON fare**: controlli che «capiscono» i testi (K6: 4 giri persi); una regola nuova per ogni errore; sei verifiche avversarie; segnare un errore «tornato» senza una prova (E4).
+
+**Limiti di questa revisione**: numeri di UN giorno di UNA chat (più 3 giorni di storia sui fine turno); titolo e testo mostrato provati in una cartella finta, non nell'app; fatta sul kit senza il blocco delle sessioni unito (K4) e senza i 18 file che deve mandare l'Officina: quei punti si rileggono dopo.
+
+**Ordine che consiglio**: gruppo 6 e 5 subito (non serve il sì); gruppi 1 e 2 prima dei passi della casa (i rimedi entrano nel kit che la casa pubblicherà); gruppi 3 e 4 a pezzi, alternati ai passi della casa.
+
+**Domanda per Mario (B348)**: a quali gruppi dice sì. 1 · tutti e quattro (1, 2, 3, 4), nell'ordine qui sopra (consiglio) · 2 · solo difetti e testi (1 e 2), il resto dopo la casa · 3 · dimmi tu quali.
+
 ## Diario
 - 19/12 00:33 · Fable (chat): file nato, istantanea del kit in `kit-HEAD/` nella scratchpad. Da lanciare: R1, R2 (analista, alto), R3, R5 (cercatore, medio); R4 lo fa Fable.
 - 19/12 00:39 · Fable (chat): dopo il riassunto n. 4. Quiz L4 fatto (risposte a memoria prima della chiave; voti dal secondo esaminatore; fase «con ricerca» saltata: F18). Skill `fable-opus` letta: C19 resta a Fable (è pensiero, nessun passo per Opus); gli aiutanti cercano e provano, i giudizi li dà Fable. Scorta NON unita adesso (F17): si unisce dopo i commit veri di K6 e K4. Lanciati R1, R2, R3, R5.
@@ -87,4 +115,4 @@ Parti da `archivio/C17/rapporti/10-come-fanno-i-professionisti.md` (non rifarlo)
 - 19/12 00:49 · Fable (chat): tornati R1 (`R1-regole-e-testi.md`) e R6 (`R6-prove-dal-vivo.md`): F23-F25. Aperti: R2 (controlli), R4b (lettura a freddo del piano), Fable K6 e K4 (K4 sta scrivendo in C17: non tocco quel file finché non torna).
 
 ## PROSSIMO PASSO (coda mostrata dal ponte dopo il riassunto)
-1) PRIMA DI TUTTO, senza leggere file, quiz L4 n. 2 di 3: a) `cercatore` esaminatore legge il passo L4 di C17 e solo il registro del tratto, scrive domande e chiave nella scratchpad, torna con le sole domande; b) risposte a memoria in `docs/misure/quiz-L4.md` e COMMIT; c) fino a 10 ricerche contate, riscrivo solo quelle, commit; d) un `cercatore` NUOVO dà i due voti. La chiave non la leggo mai io. 2) C19: tornati R1, R3, R5, R6; aperti R2 (controlli) e R4b (lettura a freddo del piano): rapporti in `archivio/C19/rapporti/`; se uno manca e non è in «IN SOSPESO», rilancialo. Poi R4 e sintesi: Fable; a Mario UNA tabella. 3) K6 (sesto giro) e K4: aiutanti Fable; al rapporto prova, file del sì, spunta, commit, push; K4: tabella e D5 a Mario. 4) Scorta: si unisce dopo i commit veri di K6 e K4 (F17). B346 aspetta Mario.
+1) PRIMA DI TUTTO, senza leggere file, quiz L4 n. 2 di 3: a) `cercatore` esaminatore legge il passo L4 di C17 e solo il registro del tratto, scrive domande e chiave nella scratchpad, torna con le sole domande; b) risposte a memoria in `docs/misure/quiz-L4.md` e COMMIT; c) fino a 10 ricerche contate, riscrivo solo quelle, commit; d) un `cercatore` NUOVO dà i due voti. La chiave non la leggo mai io. 2) C19: rapporti R1-R6 tornati, SINTESI scritta qui sopra. Manca: darla a Mario in UNA tabella con la domanda B348 (skill `domande`, riga in «Aspetta Mario»), a fine lavoro della notte. 3) Gruppo 6: correggere nel piano C17 i punti di `R4b` (K12, K13, testi vecchi). 4) K6 (sesto giro, aiutante Fable): al rapporto prova, file del sì, spunta, commit, push; poi unire la scorta (F17). K4 salvato, aperto: D5 e blocco delle sessioni a Mario (B349, B350), O13 all'Officina. B346 aspetta Mario.
