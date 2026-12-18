@@ -13,3 +13,4 @@
 - 18/12 · B12 (C4: passare il recap alla chat del kit; poi rendere privato il repo) → superata: la chat del kit è questa (CasaDelKit) e il recap con le sezioni 0 e 7 è letto e usato in C17; il repo resta pubblico perché è la casa del kit (B340 = 2, B341 = 1).
 - 18/12 · C9, «🤖 giro notturno Pulisci le scorte» → fatto: giri «schedule» verdi il 16/12, 17/12 e 18/12 (controllo L10 di C17, `gh api` dei giri).
 - 18/12 · B345 (C17 D6: dove gira l'aggiornamento del kit nei progetti) → risposta di Mario 18:24 «5»: la chat si aggiorna da sola con un hook. Le due prove della scelta riuscite (Diario di C17).
+- 18/12 · C15 (ripartenza quando torna Fable) → chiusa: Fable lavora qui dal 18/12 (aiutante in C17, Mario 16:26 «se ti serve Fable usa Fable»); la sveglia del 20/12 non è più fra quelle attive; C13 P2 e C6 restano nelle loro righe (K24 di C17).
