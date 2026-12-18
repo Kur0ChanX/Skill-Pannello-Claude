@@ -2,6 +2,8 @@
 
 **Prima leggi [`RECAP-2026-12-18.md`](RECAP-2026-12-18.md)**: il punto della situazione al 18/12 (cosa è fatto, cosa manca, cosa puoi fare tu).
 
+**Dove sta ogni nota** («nel kit N» · «solo qui» · «rimasta»): la tabella in fondo a questo file (C17, passo K4).
+
 Da Mod Claude 🧩, Principale r3, 12/12/2026. Mario ha detto sì a tutte e due (12/12 «1 sì, correggi rete del riassunto e mod all'avvio»). Nel progetto Mod Claude sono già dentro e provate; se il kit non le prende, il prossimo aggiornamento le cancella.
 
 Si applicano con: `git apply docs/per-il-kit/2026-12-12-rete-e-mod.patch` (file di questo repo, cartella `docs/per-il-kit/`).
@@ -258,3 +260,66 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 - Correzione: nome fino a 4 parole, solo se la tabella «## Catene» di `docs/CHI-FA-COSA.md` lo ha così (sennò come prima: una parola); «r2» o un numero non sono mai parole del nome. Contatore delle versioni col trattino: `.claude/riassunti/Casa-del-Kit.json`. File: `titolo-forma.py`, `titolo-giallo.py`, `domande-chiare.py`, `ponte-riassunto.py`; in `avvio-check.py` la colonna Numero della tabella accetta anche «r2» (prima una catena con la versione spariva da «Aspettano te»).
 - Prove: `tools/test-titolo-forma.py`, `test-titolo-giallo.py`, `test-domande-chiare.py`, `test-ponte-riassunto.py`, `test-avvio-check.py` (casi C18: rossi prima, verdi dopo); `tutte-le-prove.py` 66/66 verdi; titolo vero «📗 🧩 Casa del Kit r2 · piano del kit» accettato.
 - Patch: `docs/per-il-kit/2026-12-18-titoli-piu-parole.patch` (10 file).
+
+# 19/12/2026 · Dove sta ogni nota (C17, passo K4)
+
+Una parola per nota. «nel kit N» = RVC l'ha presa: N è il primo numero nuovo del suo kit che la contiene. Il Kit 76 è dell'11/12 e le note partono dal 12/12: fino al 18/12 RVC le ha messe nel pacchetto senza cambiare numero, poi è uscito il 77. «solo qui» = resta in questo repo, non va nel kit. «rimasta» = RVC non l'ha portata: sta nei nostri file e la porta la Casa del Kit col sì di Mario (domanda D5 e righe A-L: `archivio/C17/rapporti/13-K4-per-mario.md`). Fonti: la tabella «preso?» di `docs/kit-progetto/PROPOSTE.md` (Kit 81), `archivio/C17/rapporti/06-O10-correzioni-nel-kit.md`, il piano C17 («Già deciso» 6). Tutte le note «nel kit» stanno nel Kit 82 preso qui con K3 e K4.
+
+Conto sui 53 numeri: nel kit 43 (35 nel 77, 1 nel 78, 7 nel 79) · solo qui 5 · rimasta 5. Il numero 6 ha due titoli: 54 righe.
+
+| Nota | Parola | In breve |
+|---|---|---|
+| 1 | nel kit 77 | rete del riassunto: consegne da 355k |
+| 2 | nel kit 77 | mod in prova ricordate all'avvio |
+| 3 | nel kit 77 | riga del quiz muta se manca il programma |
+| 4 | nel kit 77 | pagina «Da fare» su un altro account |
+| 5 | nel kit 77 | avviso «errori che si ripetono» |
+| 6 (guardia) | nel kit 79 | `forma_normale` e `RAMI_A_MANO` |
+| 7 | nel kit 77 | ponte del riassunto, 03-1…03-4 |
+| 8 | nel kit 77 | avvisi degli hook: tutti e 4 i pezzi (01-3 preso il 15/12: l'elenco O10 diceva ancora «in parte») |
+| 9 | rimasta | titoli che si aggiustano da soli, spenti di serie: 🔴 riga A della D5 |
+| 10 | rimasta | rami protetti: non è un file, li crea Mario dal sito in ogni progetto (riga L); il resto della nota non è del kit |
+| 6 (Northstar) | nel kit 77 | 6a, 6b e 6c tutte e tre. QUI 6b e 6c mancano (skill `pr` e `nuova-funzione`): stanno nei 18 file di cui non abbiamo il testo di RVC |
+| 11 | nel kit 79 | guardia rotta = blocco |
+| 12 | nel kit 78 | blocco 🔒 «Sessioni e Compattazione Ynoy». QUI il blocco è ancora il nostro: aspetta la lettura di Mario |
+| 13 | nel kit 77 | scorta: i consumi non sono lavoro da unire |
+| 14 | nel kit 77 | promesse: stime e ipotesi |
+| 15 | nel kit 77 | aiutanti: file nello scratchpad |
+| 16 | rimasta | interruttori dei titoli accesi qui: va col 9 (riga A) |
+| 17 | nel kit 77 | prove della soglia |
+| 18 | nel kit 77 | prove del ponte |
+| 19 | nel kit 79 | fonte del pannello Sessioni |
+| 20 | nel kit 77 | «Usala…» nelle descrizioni delle skill |
+| 21 | nel kit 79 | un hook che manca: uscita 1 |
+| 22 | nel kit 77 | pacchetto a metà: non si installa |
+| 23 | solo qui | solo un appunto sulla mod Sforzo: nessun file |
+| 24 | nel kit 77 | limite della settimana |
+| 25 | nel kit 77 | nota Haiku nella skill `fable-opus` |
+| 26 | nel kit 77 | aiutanti `cercatore` e `analista` |
+| 27 | nel kit 77 | avviso del pannello Sessioni vecchio |
+| 28 | nel kit 77 | motore scritto per ogni aiutante nei workflow |
+| 29 | nel kit 77 | nomi di file con lettere accentate |
+| 30 | solo qui | `tools/per-il-kit.py`: attrezzo di questo repo, lo toglie K23 |
+| 31 | nel kit 77 | aiutanti: prima la qualità |
+| 32 | nel kit 77 | ore «a decina» in `ora-futura.py` |
+| 33 | nel kit 79 | sette correzioni sicure: il grosso nel 77, `onFailure: block` nel 79 |
+| 34 | nel kit 77 | modo «da solo» |
+| 35 | nel kit 77 | controlli 🔎 chiusi da Claude |
+| 36 | nel kit 79 | `workflow-mario.py` blocca anche fuori tempo |
+| 37 | nel kit 77 | regole vecchie nel brief degli aiutanti |
+| 38 | nel kit 79 | dati delicati: scorta e nomi nel 77, indirizzo inventato nella prova della guardia nel 79 |
+| 39 | nel kit 77 | skill dell'account «solo nome» (`security-review` no: resta nostra, riga H) |
+| 40 | nel kit 77 | «da solo» legge meglio Mario |
+| 41 | nel kit 77 | numero di una scheda chiusa |
+| 42 | solo qui | prova temporanea; il codice sta in `turno-breve.py`, spento di serie (riga I) |
+| 43 | nel kit 77 | registro e prezzi. `tools/registro.py` e la sua prova erano fuori dal pacchetto di RVC: viaggiano da qui interi (riga F), dividerlo non serve |
+| 44 | nel kit 77 | `piano.py`: ordine in testa e poi una domanda |
+| 45 | nel kit 77 | prove 4 alla volta |
+| 46 | nel kit 77 | «mai meccanica su Fable» (interruttore spento di serie) |
+| 47 | nel kit 77 | risposte a misura di telefono (interruttore spento di serie) |
+| 48 | nel kit 77 | tetto nel brief e rapporto a strati |
+| 49 | solo qui | sentinella «kit non caricato»: serve il plugin «kit» |
+| 50 | solo qui | seconda guardia: `tools/test-kit-guardia.py` e il blocco `GUARDIA_DEL_KIT` nella prova della guardia |
+| 51 | nel kit 77 | la regola, nella skill `domande`. Il codice in `da-solo.py` non esiste né qui né in RVC: è il passo P8 di C10, non una correzione da portare |
+| 52 | rimasta | «LAVORO FINITO» con la riga «🧠 Sforzo»: 🔴 riga B; in `da-solo.py` è unita alla correzione E714 di RVC |
+| 53 | rimasta | nome della catena di più parole: 🔴 riga C |
