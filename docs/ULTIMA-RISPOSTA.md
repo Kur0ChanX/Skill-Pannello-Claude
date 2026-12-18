@@ -1,8 +1,14 @@
-# Ultima risposta di Claude (18/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (18/12/2026 17:02 ora italiana)
 
-Terzo messaggio di 5 arrivato: `settings.json` e la guida `chat-parallela` sono identici agli originali. Siamo a 14 file su 17, e 13 sono identici. Mancano 2 messaggi.
+✅ **FATTO**
+- **Fable** ha corretto il piano: il difetto grave e gli altri 10 (circa 310 mila token in tutto). Una scelta l'ha cambiata: per rispettare la regola del Kit 82, il robot non deve mai girare su macchine pagate dal cliente.
+- Ho salvato tutto su GitHub.
 
-───
-⚠️ **Aspettano te: 1**
-- Principale r27 · B25 · SOLO DAL COMPUTER
-- 🔎 Da provare: 5 (prove nell'app, non sono domande): [pagina «Da fare per Mario»](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
+## Domande a Mario
+
+❓ **DOMANDE**
+
+**DOMANDA B345** 🛑
+📌 **Di cosa parliamo**: oggi hai messo nel kit questa regola: il lavoro del kit non usa mai i minuti né i soldi di un cliente. Però il robot che installa il kit deve scrivere dentro il progetto del cliente. Il dubbio è su quale computer farlo girare. Ci sono quattro posti, e ognuno ha un prezzo.
+
+1 · **Sul tuo PC di casa.** Sul PC gira un **runner** (un programmino di GitHub che fa il lavoro al posto delle sue macchine): non usa minuti del cliente e non serve nessuna chiave. Se il PC è spento, il kit aspetta la volta dopo. Va fatto un passo a mano per ogni …
