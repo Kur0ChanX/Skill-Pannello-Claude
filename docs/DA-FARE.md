@@ -22,7 +22,7 @@
 Una riga per ogni cosa che aspetta Mario (skill domande).
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects».
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%».
-- 12/12 · 🟡 Principale r4 · 📮 B12 · 👉 C4: con l'altro account collegare GitHub (claude.ai/connect-github, accesso a Skill-Pannello-Claude), poi il testo alla chat del kit e foto; solo dopo rendere privato.
+- 18/12 · 🟡 Principale r43 · 📮 B12 · 👉 C4: nell'altro account passare alla chat del kit il recap (`docs/per-il-kit/RECAP-2026-12-18.md`, testo da incollare in chat 18/12) e collegare GitHub (claude.ai/connect-github, accesso a Skill-Pannello-Claude) per lavorare insieme; solo dopo rendere privato.
 - 14/12 · 🔎 · 🟡 Principale r6 · 📮 B13 · Sforzo E10/E12: una sola riga «🧠 Sforzo» in fondo alle risposte (causa nuova: le copiavo io; filtro 0.7.4 acceso dal turno dopo le 01:5x). 👁 Lo vedi: in fondo alle risposte, una riga «🧠 Sforzo» sola · prova: conteggio delle righe nel registro della chat e «righe tolte» in `/sforzo conto`. Anche (r9): scrivi «/sforzo aiutanti» → Cosa devi vedere: «🧠 Aiutanti «sotto»: …».
 
 - 15/12 · 🔎 · 🟢 Principale r24 · 📮 B20 · C1: Sforzo nel negozio. Apri https://github.com/Kur0ChanX/Skill-Pannello-Claude → Cosa devi vedere: la cartella `sforzo` sotto «sessioni» e, più giù, la riga «sforzo (v0.10.2)». Foto: `archivio/C1/negozio-sforzo-1-cartella.png`, `archivio/C1/negozio-sforzo-2-riga.png`.
