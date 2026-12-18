@@ -9,7 +9,7 @@ La catena «Casa del Kit» (nome di Mario del 18/12; nei titoli «CasaDelKit», 
 ## Catene
 | Catena | Forma | Segni | Numero | Sessione | Chiusa il |
 |---|---|---|---|---|---|
-| CasaDelKit | cerchi | 🟢 🟡 🔴 ⚫ | r1 | session_01WTjqUtM4X1RoX7BBfMgPnG | — |
+| CasaDelKit | libri | 📗 📒 📕 📓 | r1 | session_01WTjqUtM4X1RoX7BBfMgPnG | — |
 
 ## Lavori in corso
 | Codice | Chat | Cosa | File principali | Dal |
