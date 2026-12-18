@@ -1,8 +1,11 @@
-# Ultima risposta di Claude (18/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (18/12/2026 16:14 ora italiana)
 
-Terzo messaggio di 5 arrivato: `settings.json` e la guida `chat-parallela` sono identici agli originali. Siamo a 14 file su 17, e 13 sono identici. Mancano 2 messaggi.
+✅ **FATTO**
+- Salvato su GitHub l'ultimo file rimasto fuori.
+- L'Officina mi ha chiesto chi dice «pronti». Lo diciamo noi, ma solo quando la casa del kit sarà costruita. Avevo scritto «vostro» per sbaglio e l'ho corretto. Finché non diamo il «pronti», il kit continua a uscire da RVC come oggi.
 
-───
-⚠️ **Aspettano te: 1**
-- Principale r27 · B25 · SOLO DAL COMPUTER
-- 🔎 Da provare: 5 (prove nell'app, non sono domande): [pagina «Da fare per Mario»](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
+## Domande a Mario
+
+❓ **DOMANDE**
+La **DOMANDA B342** 🛑 (le 14 voci del kit) è intera nel messaggio qui sopra, con lo schema in foto.
+1 · sì a tutte · 2 · sì tranne le lettere che scrivi · 3 · una per volta. **Consiglio: 1.**
