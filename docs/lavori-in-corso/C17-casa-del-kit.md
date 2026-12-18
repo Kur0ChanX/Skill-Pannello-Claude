@@ -227,6 +227,112 @@ Una alla volta, con la scheda nella pagina «Da fare» (il numero lo dà `tools/
 - O6 (per K18) · Quando la casa è pronta ti scriviamo «pronti»: tu rispondi con l'ultimo numero di RVC e da quel momento non pubblichi più. Fino ad allora i numeri sono tuoi.
 - O7 (per K21) · Quanti progetti prendono oggi il kit da RVC, e in quanti la chiave manca (solo numeri e nomi dei progetti, niente altro)?
 
+### Risposte ai controlli (18/12)
+Una riga per punto. «LF» = lettura a freddo (`archivio/C17/rapporti/01-lettura-a-freddo.md`); «OF» = controllo dell'Officina (`02-controllo-officina.md`); «N» = dati arrivati durante il giro (`03-risposta-O1-kit80.md`, `04-lavoro-aperto-officina.md`). «GD n» = «Già deciso» n di questo piano.
+Conto: 84 punti · 80 accolti · 3 accolti in parte (LF-m1, LF-m5, LF-r5) · 1 non accolto (LF-m6).
+
+Lettura a freddo · dubbi
+- LF-d1 · accolto · K6: lo scopo è scritto (cartelle guardate anche fuori elenco); `kit/` esce dalle regole perché non viaggia (GD 10); un hook nuovo è rosso anche se non è nell'elenco.
+- LF-d2 · accolto · K18 e K8: la casa si apre con un «puntatore di apertura» (numero di RVC, commit vuoto); il primo numero lo fa il robot per la strada di sempre. Nel puntatore va il commit che porta `VERSIONE` nuova.
+- LF-d3 · accolto · K10 e K12: `--cambiati` scarica sempre anche `IMPRONTE.txt` nella cartella temporanea; `installa` lo legge da lì e non lo scrive mai nel progetto.
+- LF-d4 · accolto · GD 9, K5: `casa/fuori-dal-kit.txt` dice cosa resta solo qui (programmi del cancello e loro prove); K5 ha la prova «progetto finto» (solo i file dell'elenco, poi tutte le prove).
+- LF-d5 · accolto · K8 e K16: `stato` non lancia mai prove, solo `git diff` e lettura di file; la «prova rossa a macchina» esce da questo piano (K29).
+- LF-d6 · accolto · K3: prende tutti i file R e M (sono il kit già pubblicato da RVC, giudice l'impronta); non serve `classe-cambio`. Parte dopo il sì D1 (h).
+- LF-d7 · accolto · K22: comandi esatti (copia di lavoro a parte, push lineare su `main`, controllo «un file solo»).
+- LF-d8 · accolto · K17 sale in testa (tappa 0): la cartella del sì c'è prima di ogni passo rosso.
+- LF-d9 · accolto · K9: push rifiutato = si butta la copia del robot e si rifà da capo sulla punta nuova (`stato`, `prepara`, `puntatore`); i due commit partono in un push solo. Mai rebase.
+- LF-d10 · accolto · K18: prova con percorso intero del programma; attesa e riprova fino a 10 minuti per la memoria di raw (durata: non letta su una fonte, da provare).
+- LF-d11 · accolto · i 157 nomi del Kit 79 sono in `archivio/C17/elenco-kit-79.txt` (solo nomi di file del kit).
+
+Lettura a freddo · cose false
+- LF-f1 · accolto · Dritte e K15: `REGOLE.md` è già SOPRA il tetto (15.098 caratteri / 2,1 = 7.190 token, tetto 7.160; misura mia del 18/12). K15 si prova lanciando `kit-check.py` sul repo vero, non solo `test-kit-check.py`.
+- LF-f2 · accolto · K10 e K11: la fonte finta si rifà a due piani (`<ramo>/casa/…` e `<commit>/…`); i casi vecchi si riscrivono, e il Diario dice quanti.
+- LF-f3 · accolto · K13: il robot «installa» è un lavoro (job) a parte nello stesso file, con la sua copia intera del ramo; parte solo se un controllo da 100 byte dice «kit nuovo».
+- LF-f4 · accolto · K4 e GD 9: `test-kit-guardia.py` resta solo qui (`fuori-dal-kit.txt`); le note 49 e 50 restano «solo qui».
+- LF-f5 · accolto · K23: le 4 funzioni passano in `installa-kit.py`, poi `estrai-kit.py` esce; la ricerca a zero vale dopo.
+- LF-f6 · accolto · K7: solo i modelli `SEGRETI` e `PERSONALI` di `scorta.py`; niente variabili d'ambiente, niente «parole lunghe». Stesso esito su ogni macchina.
+- LF-f7 · accolto · K5 e K13: `pulisci-scorte.yml` diventa un `modello` col segnaposto `<RAMO>`.
+
+Lettura a freddo · contraddizioni
+- LF-c1 · accolto · D1 elenca TUTTI i cambi rossi, anche i programmi del cancello (K5-K8, K12, K23).
+- LF-c2 · accolto · GD 16: l'eccezione della sessione non è di Mario, è dello studio; sta in D1 (c).
+- LF-c3 · accolto · GD 20 e K20: ogni progetto ha il FILE del giro notturno (è nei 157); se è sul suo ramo principale e gira: non risulta (domanda O7). In K20 la chat del progetto mette 3 file.
+- LF-c4 · accolto · come LF-f4.
+- LF-c5 · accolto · Dritte: l'elenco dei passi che non aspettano RVC è rifatto dalle dipendenze vere.
+- LF-c6 · accolto · K12 caso 12: nella casa `installa` esce subito («sono la casa»).
+
+Lettura a freddo · «Meglio a Fable»
+- LF-m1 (K8) · accolto in parte · K8 resta 🧠 ma più semplice e più scritto: tolta la «prova rossa a macchina» (il codice è sempre rosso, K6), 12 casi. Il giudizio delicato è in K6.
+- LF-m2 (K6) · accolto · K6 è 💎.
+- LF-m3 (K7) · accolto · il programma resta 🧠; il giro vero con le eccezioni lette una per una è K27 💎.
+- LF-m4 (K18) · accolto · K18 è 💎.
+- LF-m5 (K20, K21) · accolto in parte · K20 💎 (il testo per la chat del progetto e il verdetto sui 3 kit); K21 resta 🔧: riusa quel testo senza cambiarlo.
+- LF-m6 (K3) · non accolto · K3 resta 🔧: copia file che devono tornare uguali all'impronta di RVC, una prova scritta dice se è giusto. Tolto invece il «giro di riserva» per E69: se la piattaforma blocca, ci si ferma (regola «mai aggirare»).
+
+Lettura a freddo · «Cosa farei io»
+- LF-s1 · accolto · dubbi 1-5 e 9 chiusi qui sopra.
+- LF-s2 · accolto · D1 è «un sì a tutto il piano», con l'elenco intero.
+- LF-s3 · accolto, e più stretto · GD 12: da solo passa solo la lista di C14 (prove aggiunte, testi più corti, doppioni tolti). Codice di hook e strumenti: sempre rosso. Allargare è K29, coi numeri, col sì di Mario.
+- LF-s4 · accolto · come LF-f6.
+- LF-s5 · accolto · K9: due lavori, «prove» senza permesso di scrivere, poi «pubblica».
+
+Lettura a freddo · rischi
+- LF-r1 (verde a un hook di notte; R7 aggirabile; prova della guardia indebolita) · accolto · GD 12: nessun codice è verde; in una prova sono verdi solo righe AGGIUNTE.
+- LF-r2 (file del sì scrivibile da chiunque) · accolto · K8: la frase del sì deve stare, uguale e con la stessa ora, in `archivio/messaggi-mario/` (lo scrive `scorta.py`, non la chat). Non è un lucchetto perfetto: lo dico in GD 13.
+- LF-r3 (prove del kit nei progetti col permesso di scrivere) · accolto · K13: le prove girano senza credenziali; il permesso arriva solo al passo del push.
+- LF-r4 (chiave vecchia nel proxy) · accolto come «da provare» · K20 lo prova in un ambiente che ha la chiave; K21: la chiave si toglie dagli ambienti PRIMA di cancellarla. Fatto di oggi: da questo ambiente (senza chiave) la lettura pubblica risponde 200 (prova mia, 18/12 15:07).
+- LF-r5 (due account senza lucchetto) · accolto in parte · resta una regola di lavoro (GD 3), non un blocco. Che l'altro account possa scrivere qui è provato (i suoi salvataggi uniti il 18/12, commit `5fa7370`). I numeri doppi li impedisce il robot.
+- LF-r6 (push delle chat rifiutati più spesso; prima riga di `REGOLE.md`) · accolto · Dritte: la prima riga di `REGOLE.md` e `VERSIONE` le scrive solo il robot.
+- LF-r7 («KIT DIVERSO» che nessuno ripara) · accolto · K12 caso 13: stesso numero e impronta diversa = si installa come un kit nuovo.
+- LF-r8 (parole di Mario in pubblico in `proposte/approvate/`) · accolto · K17 e K7: nel file solo la frase del sì, l'ora e i file; K7 guarda anche `proposte/`.
+
+Controllo dell'Officina · tabella
+- OF-1 · accolto · GD 6: in RVC c'è il Kit 80 (dato N-1); il prossimo è l'81.
+- OF-2 · accolto · GD 6: 41-51 nel Kit 77; il 12 nel 78; 6, 11, 19, 21, 33, 36 e la sola guardia del 38 nel 79.
+- OF-3 · accolto · «Parole di Mario»: aggiunta la frase «probabilmente abbiamo creato tipo un plugin …» com'è nel file dell'Officina (coi puntini: l'intera non l'ho; chiesta in O9).
+- OF-4 · accolto · «Parole di Mario»: la frase delle 12:56 intera non l'ho (sta in RVC); chiesta in O9, e la riga lo dice.
+- OF-5 · accolto · «Parole di Mario»: aggiunte le parole di C14 (16/12 10:04, 09:35, 11:10).
+- OF-6 · accolto · «niente tasto Approva» passa fra le decisioni dello studio (GD 15) e in D1 (m).
+- OF-7 · accolto · GD 12 e K6: lista VERDE chiusa presa dalla tabella di C14; tutto il resto rosso. Riga con «deny» tolta = rossa. Riga nuova in `REGOLE.md` = rossa. Codice dei controlli = rosso.
+- OF-8 · accolto · come LF-c2.
+- OF-9 · accolto · GD 17: 41 parti, 2.112.978 byte (dato dell'Officina); token: non risulta.
+- OF-10 · accolto · GD 17: «poche» è una stima; il numero vero esce da K2.
+- OF-11 · accolto · GD 18 «RIAPERTA»: ogni numero verde esce senza il sì; in D1 (b).
+- OF-12 · accolto · GD 20 «RIAPERTA»: cita C9 (strade scartate, giro 4) e risponde ai due perché; in D1 (a).
+- OF-13 · accolto · minuti: «da misurare in K20»; tolti «zero» e «un minuto».
+- OF-14 · accolto · «`.github/` non permesso al robot»: fonte non letta, «da verificare in K13»; il divieto resta per prudenza.
+- OF-15 · accolto · GD 21: «l'unica che arriva lì senza passi a mano».
+- OF-16 · accolto · GD 21: tolta «sentinella»; seconda guardia = ipotesi, non provata nel cloud.
+- OF-17 · accolto · A6 e B25 restano: sono il passo K28 (prova piccola, non ferma niente).
+- OF-18 · accolto · GD 21 «RIAPERTA»: il kit resta file nel repo, non plugin; in D1 (d).
+- OF-19 · accolto · K6, K8, K16 = solo «applicazione»; il giro 1-3, 6, 7 è L9.
+- OF-20 · accolto · nessun cambio: l'Officina è d'accordo (O8).
+- OF-21 · accolto · GD 22: una riga sul perché `kit-push.py` resta.
+- OF-22 · accolto · GD 22 «RIAPERTA»: blocco al push contro la decisione 3 del 14/12; in D1 (e), con l'alternativa «solo avviso».
+- OF-23 · accolto · Dritte: fonte e data (docs.github.com, «Events that trigger workflows», `schedule`, letta dall'Officina il 18/12).
+- OF-24 · accolto · «Non toccare» e «Strade scartate»: «vietato, salvo il ponte in lettura chiesto da Mario».
+- OF-25 · accolto · K23 e GD 23: le note numerate (decisione 7 del 14/12, già «cambiata» da C10, GD 4) lasciano il posto a `proposte/`.
+
+Controllo dell'Officina · copertura e dubbi
+- OF-cop-1 (C13 P2-P4) · accolto · L1, L2, L3: in parallelo, da subito.
+- OF-cop-2 (C8) · accolto · L4 (quiz di lucidità) e L8 (base più leggera).
+- OF-cop-3 (C14 giro e banco) · accolto · L9; i casi veri anche da L5.
+- OF-cop-4 (C16) · accolto · L6.
+- OF-cop-5 (tappe 3-5 di C10, tetto di attesa) · accolto · K26 non aspetta più K20: parte a K18 e K25 chiusi, e comunque entro il 31/12.
+- OF-cop-6 (52 correzioni, un padrone) · accolto · GD 6 e K4; conferma chiesta in O10.
+- OF-cop-7 (Preferenze, C12) · accolto · L7, prima di K19 se si riesce.
+- OF-cop-8 (C1/C2) · accolto · L3.
+- OF-cop-9 (C6 20-8 e 20-9) · accolto · L10 (cosa sono: dalla riga di C6 non risulta; lo dice il rapporto 20).
+- OF-dub-1 (il 404 era dell'ambiente dell'Officina) · accolto · Diario: da questo ambiente la casa pubblica risponde 200.
+- OF-dub-2 (B340 = 2 vuol dire anche «sì ai robot»?) · accolto · no: i robot sono in D1 (a).
+- OF-dub-3 (formula dell'impronta) · accolto · chiuso da N-1: fuori `VERSIONE`, `IMPRONTE.txt` e `MANIFESTO.json`.
+- OF-§2 (C17 piano unico; l'Officina non tocca C17) · accolto · sezione «Copertura».
+
+Dati arrivati durante il giro
+- N-1 · accolto · K1 fatto in RVC: Kit 80, impronta 243504ea; formula e testo di «KIT DIVERSO» in K5 e K11; O1 esce.
+- N-2 · accolto · il Kit 81 di RVC (E714, `da-solo.py`) si prende con K3 e K4: il confronto di K2 si fa sull'ULTIMO kit di RVC, non sull'80.
+- N-3 · accolto · errori che si ripetono: passo L5 (non aspetta il giro di C14); i quiz di RVC: L4.
+
 ### Strade scartate (perché)
 - Il pacchetto intero a messaggi (39 parti): oltre un milione di token da leggere qui, per file che in gran parte abbiamo già uguali.
 - La chiave «una volta sola» come prima scelta: è un passo a mano per Mario e una chiave, che lui non vuole. Resta solo come riserva (D3).
