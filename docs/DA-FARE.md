@@ -23,6 +23,7 @@
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
 - 18/12 · 📗 Casa del Kit r3 · 📮 B343 · 👉 C17: in QUESTA chat metti il motore Fable (menu del motore o `/model`) e scrivi «fable vai»: Fable mette nel piano la tua regola sui limiti per progetto (16:19), prepara la domanda coi numeri e mette il sigillo; poi rimetti Opus. Scheda nella pagina non scritta: in questa chat manca lo strumento Artifact.
+- 18/12 · 📒 Casa del Kit r3 · 📮 B344 · ❓ C17: regola «ogni progetto i suoi limiti» per tutti i progetti: 1 · subito, Kit 82 dall'Officina · 2 · nel primo kit della casa. Scheda nella pagina non scritta: in questa chat manca lo strumento Artifact.
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects».
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%».
 - 14/12 · 🔎 · 🟡 Principale r6 · 📮 B13 · Sforzo E10/E12: una sola riga «🧠 Sforzo» in fondo alle risposte (causa nuova: le copiavo io; filtro 0.7.4 acceso dal turno dopo le 01:5x). 👁 Lo vedi: in fondo alle risposte, una riga «🧠 Sforzo» sola · prova: conteggio delle righe nel registro della chat e «righe tolte» in `/sforzo conto`. Anche (r9): scrivi «/sforzo aiutanti» → Cosa devi vedere: «🧠 Aiutanti «sotto»: …».
