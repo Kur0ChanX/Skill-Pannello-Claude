@@ -7,3 +7,7 @@ Cosa resta all'Officina, in RVC, finché la fonte del kit è lì:
 3. Errori che si ripetono (avvisi d'avvio di RVC, 18/12): «Stop 18 uncommitted» 76 volte, «Stop 13 📮» 41, «Stop 10 segno delle domande nel titolo» 39. Indizio su Stop 10: l'hook del titolo leggeva «Officina 1» invece di «Officina r1» e contava come domanda un passo 👉 (ipotesi, da provare). Causa vera e difesa, poi Kit 82. (Qui, in Mod Claude, 7 giorni: «promessa senza voce» 28, «fine turno» 19, «📮 righe di oggi» 15.)
 4. Alla parola «pronti» della casa (O6): l'Officina dà l'ultimo numero e in RVC chiude; prima manda l'ultima versione del suo file C594.
 Dati per C8/C16 su richiesta: quiz di lucidità dopo il riassunto in RVC, 8 validi, voto a memoria 9-10 su 10, 0 inventate (`docs/misure/c575-serie-*.md` di RVC).
+
+## Aggiornamento 18/12 15:13 (Officina)
+- Kit 81 su RVC (unito in 414f3b710b): E714 fatto (da-solo.py > classifica: ordini «continuiamo», «devi/puoi andare avanti», «ti fermi solo per/se/quando»; «basta» FERMA solo da solo; parole intere di Mario nel commit; test-da-solo rossa prima e verde dopo; impronta 253a1f75).
+- L'Officina ha già mandato tutto quello che sa. Ha proposto a Mario di restare aperta ma ferma solo per O2-O7; se Mario sceglie di chiuderla, O2-O7 vanno alla Principale di RVC. La scelta arriva con un messaggio.
