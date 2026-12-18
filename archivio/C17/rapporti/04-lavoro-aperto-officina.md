@@ -17,3 +17,4 @@ Dati per C8/C16 su richiesta: quiz di lucidità dopo il riassunto in RVC, 8 vali
 - E714 chiuso (Kit 81, 414f3b710b, impronta 253a1f75). PUNTO ESATTO dell'Officina: HEAD di RVC 1e39471f42, niente in sottofondo; aspetta O2 e la risposta di Mario.
 - Il file C594 intero arriva con O6, come ultimo invio.
 - ERRORE NUOVO del kit, passato alla casa: domande fatte in chat senza scheda nella pagina «Da fare» (nella chat mancava lo strumento ArtifactData) e senza riga in DA-FARE → `tools/numero-scheda.py` ridà lo stesso numero (B340, B341 usati due volte in RVC). Causa: numero preso solo da DA-FARE e pagina. Difesa da pensare: hook che ferma una domanda in chat senza riga in «0. Aspetta Mario», o numero preso anche dal registro dei messaggi. → va nel passo degli errori che si ripetono (C14).
+- 15:16: Mario ha scelto 1: l'Officina resta aperta e ferma solo per O2 e O6; al «pronti» di O6 dà l'ultimo numero (oggi Kit 81) e il file C594 intero, poi chiude.
