@@ -26,10 +26,34 @@ comandi = []  # (evento, file, argomenti, tempo massimo)
 for evento, gruppi in impostazioni.get("hooks", {}).items():
     for g in gruppi:
         for h in g.get("hooks", []):
-            m = re.search(r'hooks/([\w-]+\.py)"?((?:\s+[a-zA-Z][\w-]*)*)', h.get("command", ""))
-            controlla(bool(m), f"{evento}: comando senza file .py riconoscibile", h.get("command", ""))
+            c = h.get("command", "")
+            m = re.search(r'hooks/([\w-]+\.py)"?((?:\s+[a-zA-Z][\w-]*)*)', c)
+            controlla(bool(m), f"{evento}: comando senza file .py riconoscibile", c)
             if m:
-                comandi.append((evento, m.group(1), shlex.split(m.group(2)), int(h.get("timeout") or 60)))
+                # Kit 79 (B334 punto 21): forma «f=".../x.py"; [ -f "$f" ] || exit 1; python3 -I "$f" stop»: argomenti dopo "$f"
+                a = re.search(r'"\$f"((?:\s+[a-zA-Z][\w-]*)*)', c) if '"$f"' in c else m
+                comandi.append((evento, m.group(1), shlex.split(a.group(a.lastindex)), int(h.get("timeout") or 60)))
+
+# Kit 79 (B334 punto 11 di Mod Claude): la guardia rotta FERMA i comandi, mai «|| true» in silenzio.
+righe_guardia = [h.get("command", "") for g in impostazioni.get("hooks", {}).get("PreToolUse", [])
+                 for h in g.get("hooks", []) if "hooks/guardia.py" in h.get("command", "")]
+controlla(bool(righe_guardia), "guardia: nessuna riga PreToolUse in settings.json")
+for riga in righe_guardia:
+    finta = tempfile.mkdtemp(prefix="guardia-rotta-")
+    try:
+        os.makedirs(os.path.join(finta, ".claude", "hooks"))
+        with open(os.path.join(finta, ".claude", "hooks", "guardia.py"), "w", encoding="utf-8") as g:
+            g.write("import sys\nsys.stdout.write(open('/non/esiste').read())\n")  # errore di lettura = guardia rotta
+        dentro = json.dumps({"tool_name": "Bash", "tool_input": {"command": "echo ciao"}})
+        rotta = subprocess.run(["bash", "-c", riga], input=dentro, capture_output=True, text=True, timeout=30,
+                               env={**os.environ, "CLAUDE_PROJECT_DIR": finta})
+        controlla('"permissionDecision":"deny"' in rotta.stdout.replace(" ", ""), "guardia rotta: deve fermare (deny)",
+                  rotta.stdout[-200:] or f"uscita {rotta.returncode}, niente in uscita")
+        sana = subprocess.run(["bash", "-c", riga], input=dentro, capture_output=True, text=True, timeout=30,
+                              env={**os.environ, "CLAUDE_PROJECT_DIR": QUI}, cwd=QUI)
+        controlla('"deny"' not in sana.stdout.replace(" ", ""), "guardia sana: «echo ciao» passa", sana.stdout[-200:])
+    finally:
+        shutil.rmtree(finta, ignore_errors=True)
 
 presenti = sorted(f for f in os.listdir(HOOKS) if f.endswith(".py"))
 usati = {c[1] for c in comandi}
