@@ -7,8 +7,8 @@ entrano fra un turno e l'altro (aspettano la fine del turno: regola «turni brev
 
 Due modi, memoria PER SESSIONE in <git>/.git/da-solo/<session_id>.json:
   prompt (UserPromptSubmit): legge il messaggio di Mario:
-      ORDINE  «continua da solo», «vai avanti», «fai un altro po'», «ti fermi alle 14» → acceso
-      FERMA   «ferma», «fermati», «pausa», «aspetta», «basta», «stop», «non continuare» → spento
+      ORDINE  «continua da solo», «vai avanti», «fai un altro po'», «ti fermi alle 14», «devi andare avanti» → acceso
+      FERMA   «ferma», «fermati», «pausa», «aspetta», «basta» (da solo, non «…, e basta, …»: E714), «stop», «non continuare» → spento
       DOMANDA una frase con «?», o corta (fino a 7 parole) che inizia con cosa/dove/…  → spento
               Un ordine vince sulla domanda: «si può … fai uno studio … vai avanti da solo» e
               «continua da solo, riesci a finire entro le 14?» = acceso (qui fino alle 14).
@@ -39,11 +39,15 @@ I = re.I
 APRI = r"(?:(?:ok|okay|sì|si|poi|e|ed|allora|bene|perfetto|dai|ora|adesso|no|vai|anzi|\d+)[\s,.!:]+)*"
 ORDINI = [
     re.compile(r"\bvai\s+avanti\b", I),
-    re.compile(r"^\s*" + APRI + r"(?:continua|prosegui|procedi)\b", I),
+    re.compile(r"^\s*" + APRI + r"(?:continua|continuiamo|prosegui|procedi)\b", I),
     re.compile(r"\b(?:vai|lavora|fai|continua|prosegui|procedi)\b[^.?!\n]{0,60}\bda\s+sol[oa]\b", I),
     re.compile(r"\bfai\s+(?:un\s+)?altro\s+po", I),
     re.compile(r"\bnon\s+(?:ti\s+fermare|fermarti)\b", I),
     re.compile(r"\b(?:avanti|vai)\s+tu\b", I),
+    # E714 (Mario 18/12: «Devi andare avanti da solo e ti devi fermare solo se c'è una domanda»; «tu vai avanti da solo e ti
+    # fermi solo per le domande»): «devi/puoi andare avanti» e «ti fermi solo per/se/quando» vogliono dire «vai avanti»
+    re.compile(r"\b(?:devi|puoi|dovete|potete)\s+andare\s+avanti\b", I),
+    re.compile(r"\bti\s+fermi\s+solo\s+(?:per|se|quando)\b", I),
 ]
 # «se vai avanti…», «non vai avanti», e le parole riportate: «devo sempre dirti vai avanti, …?»
 NON_ORDINE = re.compile(r"\b(?:se|non|quando|perché|dire|dirti|dico|detto|scrivo|scrivere|scriverti)\s+(?:\w+\s+){0,2}$", I)
@@ -51,7 +55,9 @@ ORA_FINE = re.compile(r"\b(?:fino\s+(?:alle|al\b[^.?!\n]{0,25}?\bdelle)|ti\s+fer
                       r"\s*(\d{1,2})(?:[:.](\d{2}))?", I)
 ORA_ENTRO = re.compile(r"\bentro\s+le\s*(\d{1,2})(?:[:.](\d{2}))?", I)  # ora di fine solo se c'è già un ordine
 FERMI = [
-    re.compile(r"^\s*" + APRI + r"(?:ferma(?:ti)?|fermo|stop|basta(?!\s+che)|pausa|aspetta(?:mi)?|alt|stai\s+fermo)\b", I),
+    re.compile(r"^\s*" + APRI + r"(?:ferma(?:ti)?|fermo|stop|pausa|aspetta(?:mi)?|alt|stai\s+fermo)\b", I),
+    # E714: «basta» ferma solo come frase a sé («basta», «ok basta», «basta così»); «…, e basta, e poi continuiamo» = «tutto qui»
+    re.compile(r"^\s*(?:(?:ok|okay|sì|si|allora|dai|ora|adesso|no|anzi)[\s,.!:]+)*basta(?:\s+così)?(?:\s+grazie)?\s*[.!]*\s*$", I),
     re.compile(r"(?<!non )\bfermati\b(?!\s+alle)", I),
     re.compile(r"\bnon\s+(?:continuare|andare\s+avanti|proseguire|ripartire)\b", I),
 ]

@@ -288,7 +288,8 @@ for line in reversed(lines):
 # senza consegne non c'è una sessione nuova da aspettare.
 # C575 D2: col metodo «riassunto» (.claude/riassunto.json) due preavvisi prima del riassunto, una volta per tratto
 # (st["p1"], st["p2"], azzerati dall'evento compact); se il primo controllo è già oltre il secondo, solo T-P2.
-# C6 13-4a: tolta la frase sulla pausa di un'ora: quel riassunto non è mai partito (0 su 4, rapporto 13), era una promessa non provata.
+# Mod Claude C6 13-4a (presa il 15/12): tolta la frase sulla pausa di un'ora, una promessa non provata (0 su 4 nel
+# rapporto 13; dopo il 13/12 2 su 2, ma dipende dal processo: ipotesi).
 T_P1 = ("📝 {ctx}k (riassunto, 1° avviso): da ora, PRIMA di chiudere ogni turno: commit e push, e nel file del lavoro il punto esatto e il prossimo passo "
         "(2-3 righe). Nient'altro adesso.")
 T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra circa 30k token la chat si riassume da sola. ADESSO, in poche righe (è un "
