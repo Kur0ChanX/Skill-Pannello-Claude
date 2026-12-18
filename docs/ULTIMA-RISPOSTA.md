@@ -1,8 +1,6 @@
-# Ultima risposta di Claude (18/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (18/12/2026 16:49 ora italiana)
 
-Terzo messaggio di 5 arrivato: `settings.json` e la guida `chat-parallela` sono identici agli originali. Siamo a 14 file su 17, e 13 sono identici. Mancano 2 messaggi.
-
-───
-⚠️ **Aspettano te: 1**
-- Principale r27 · B25 · SOLO DAL COMPUTER
-- 🔎 Da provare: 5 (prove nell'app, non sono domande): [pagina «Da fare per Mario»](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
+✅ **FATTO**
+- **Il Kit 82 è arrivato** dall'Officina, con la tua regola «ogni progetto consuma solo i suoi limiti» già scritta dentro. L'ho salvato: lo uso quando porto il kit di RVC qui nella casa.
+- Ho trovato un contrasto. Il Kit 82 dice che il robot del kit deve girare sull'account del kit, mai nel repo del cliente. Il piano invece lo fa girare nel progetto, spento e con un tetto di minuti. L'ho passato a Fable, che sta già correggendo gli altri difetti. Sceglierà una delle due strade e ti spiegherà il perché nella domanda D6.
+- La chat sta per riassumersi da sola. Ho scritto nel file …
