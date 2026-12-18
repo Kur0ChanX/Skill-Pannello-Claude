@@ -1,8 +1,11 @@
-# Ultima risposta di Claude (18/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (18/12/2026 16:44 ora italiana)
 
-Terzo messaggio di 5 arrivato: `settings.json` e la guida `chat-parallela` sono identici agli originali. Siamo a 14 file su 17, e 13 sono identici. Mancano 2 messaggi.
+✅ **FATTO**
+- **Fable** (aiutante, pensiero Extra) ha messo la tua regola dei limiti nel piano. La scelta per il robot che installa il kit:
+  - resta dentro il progetto ma **nasce spento**;
+  - ha un **tetto di minuti** scritto nel progetto: arrivato al tetto si ferma e la chat te lo dice;
+  - fa un solo tentativo per ogni kit e al massimo 6 minuti per giro;
+  - niente chiavi.
 
-───
-⚠️ **Aspettano te: 1**
-- Principale r27 · B25 · SOLO DAL COMPUTER
-- 🔎 Da provare: 5 (prove nell'app, non sono domande): [pagina «Da fare per Mario»](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
+  Ha anche trovato e chiuso un buco: un kit con un errore sarebbe ripartito ogni notte, consumando minuti per niente.
+- **Il tuo sì è registrato**: c'è la cartella delle proposte, con il file del tuo sì alle 14 voci …
