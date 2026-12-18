@@ -1,0 +1,53 @@
+{
+"account": "108763",
+"sessione": "02fc46b3d9ee",
+"giorno": "2026-12-18",
+"turni": 8,
+"peso": 1504008,
+"uscita": 57796,
+"contesto_max": 276902,
+"anomalie": [],
+"remota": "01WTjqUtM4X1",
+"aiutanti": 2,
+"strumenti": 50,
+"motori": {
+"opus": 1504008
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+111,
+10049118,
+168005,
+0,
+57796
+]
+},
+"costo": 4.5102,
+"avvio": {
+"peso": 407796,
+"costo": 1.4320066,
+"chiamate": 21,
+"contesto": 113585,
+"grezzi": [
+43,
+2259453,
+84238,
+0,
+15302
+]
+},
+"blocchi": {
+"Stop 10 · Promessa a Mario senza voce": 2,
+"Stop 5 · Notifica non letta (in coda": 1
+},
+"esempi_blocchi": {
+"Stop 10 · Promessa a Mario senza voce": [
+"13:43 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Il piano con Fable parte appena arrivano.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura d",
+"14:08 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Poi mando le 7 domande all'Officina r1 e ti faccio la prima domanda.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario>"
+],
+"Stop 5 · Notifica non letta (in coda": [
+"13:45 · Notifica non letta (in coda dalle 13:45: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+]
+}
+}
