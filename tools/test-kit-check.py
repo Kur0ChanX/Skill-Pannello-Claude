@@ -168,9 +168,17 @@ try:
     controlla("manca docs/kit-progetto/PREFERENZE-CHAT.txt" in riga(cartella), "manca il testo della chat: avviso")
 
     progetto_buono(cartella)
-    scrivi(cartella, "docs/kit-progetto/REGOLE.md", "# Regole di lavoro · kit 23.0 · 23/10/2026\n" + "- regola\n" * 1700)
+    # Kit 82: il tetto si legge dall'hook (mai scritto a mano qui: col tetto alzato la prova restava rossa) e deve
+    # essere uguale a TETTO_REGOLE di tools/fai-kit.py
+    import re as _r
+    tetto_regole = int(_r.search(r'/REGOLE\.md", (\d+)\)\)', open(HOOK, encoding="utf-8").read()).group(1))
+    fai_kit = os.path.join(QUI, "fai-kit.py")  # c'è solo nel progetto fonte del kit (in un progetto nuovo no)
+    if os.path.exists(fai_kit):
+        tetto_fai_kit = int(_r.search(r"TETTO_REGOLE, TETTO_CHAT = \d+, (\d+),", open(fai_kit, encoding="utf-8").read()).group(1))
+        controlla(tetto_regole == tetto_fai_kit, "tetto di REGOLE uguale in kit-check.py e fai-kit.py", f"{tetto_regole} contro {tetto_fai_kit}")
+    scrivi(cartella, "docs/kit-progetto/REGOLE.md", "# Regole di lavoro · kit 23.0 · 23/10/2026\n" + "- regola\n" * (tetto_regole * 21 // 90 + 100))
     u = riga(cartella)
-    controlla("REGOLE.md ha ~" in u and "(tetto 7160)" in u, "REGOLE.md oltre 7.160 token: avviso", u)
+    controlla("REGOLE.md ha ~" in u and f"(tetto {tetto_regole})" in u, f"REGOLE.md oltre {tetto_regole} token: avviso", u)
 
     progetto_buono(cartella)
     scrivi(cartella, "CLAUDE.md", "# Progetto\n@docs/kit-progetto/REGOLE.md\n" + "riga\n" * 450)
@@ -234,6 +242,28 @@ try:
         scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 25 · 25/10/2026 · Preferenze v23\n")
         u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
         controlla("«Kit 25 · 25/10/2026 · Preferenze v23» (qui Kit 24)" in u, "Kit 25 nuovo contro Kit 24", u)
+        # C594 P1 (Kit 80): stesso numero ma contenuto diverso (impronta in VERSIONE) → «KIT DIVERSO» coi passi di KIT NUOVO;
+        # impronta assente da una parte (kit di prima) → silenzio; numero più nuovo con impronta → KIT NUOVO come sempre.
+        scrivi(cartella, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23 · impronta aaaa1111\n")
+        scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23 · impronta bbbb2222\n")
+        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
+        controlla("KIT DIVERSO nella fonte del kit: «Kit 24 · 24/10/2026 · Preferenze v23 · impronta bbbb2222» (qui Kit 24, impronta aaaa1111)" in u
+                  and "scarica-kit.py --cartella" in u and "KIT NUOVO" not in u and "Kit 24 (24/10/2026)" in u,
+                  "stesso numero, impronta diversa: KIT DIVERSO coi passi", u)
+        scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23 · impronta aaaa1111\n")
+        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
+        controlla("KIT DIVERSO" not in u and "KIT NUOVO" not in u, "stesso numero, stessa impronta: zitto", u)
+        scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23\n")
+        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
+        controlla("KIT DIVERSO" not in u and "KIT NUOVO" not in u, "fonte senza impronta (kit di prima): zitto", u)
+        scrivi(cartella, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23\n")
+        scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23 · impronta bbbb2222\n")
+        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
+        controlla("KIT DIVERSO" not in u and "KIT NUOVO" not in u, "qui senza impronta (kit di prima): zitto", u)
+        scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 25 · 25/10/2026 · Preferenze v23 · impronta bbbb2222\n")
+        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
+        controlla("KIT NUOVO nella fonte del kit: «Kit 25 · 25/10/2026 · Preferenze v23 · impronta bbbb2222» (qui Kit 24)" in u
+                  and "KIT DIVERSO" not in u, "numero più nuovo con impronta: KIT NUOVO", u)
         scrivi(fonte, "docs/kit-progetto/VERSIONE", "kit 23.54 · 23/10/2026 · Preferenze v23\n")
         controlla("KIT NUOVO" not in riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto"), "kit 23.54 vecchio contro Kit 24", "")
         scrivi(fonte, "docs/kit-progetto/VERSIONE", "kit 22.9 · 22/10/2026 · Preferenze v22\n")

@@ -151,4 +151,11 @@ with tempfile.TemporaryDirectory() as base:
     c, u = gira(d, "--insieme", "0")
     controlla(c == 2, "9 --insieme 0 → esce 2", u)
 
+    # 10 · prova lunga per natura (LUNGHE, 18/12): test-pacchetto-nuovo ha il suo tetto, non quello di --tempo
+    d = nuova(base, "lunghe", pacchetto_nuovo="import time\ntime.sleep(3)\nprint('SPIA-VERDE')\n",
+              lenta="import time\ntime.sleep(3)\n")
+    c, u = gira(d, "--tempo", "1")
+    controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo 1 s" in u and "test-pacchetto-nuovo" not in u,
+              "10 test-pacchetto-nuovo non scade col tetto corto, le altre sì", u)
+
 print(f"OK · {ok_n} controlli · ERRORI 0")

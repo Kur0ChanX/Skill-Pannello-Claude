@@ -21,6 +21,9 @@ LARGA = 300       # caratteri al massimo per riga
 _vivi = set()
 _lucchetto = threading.Lock()
 _basta = threading.Event()
+# Prove lunghe per natura, col loro tetto minimo in secondi: test-pacchetto-nuovo installa il kit in un progetto
+# nuovo e ne lancia tutte le prove (~270 s da sola, di più con 3 accanto). 18/12: scaduta a 240 s, verde a parte.
+LUNGHE = {"test-pacchetto-nuovo.py": 900}
 
 
 def ferma(p):
@@ -62,7 +65,8 @@ def lavoratore(coda, esiti, tempo, radice):
             percorso = coda.get_nowait()
         except queue.Empty:
             return
-        esiti[os.path.basename(percorso)] = lancia(percorso, tempo, radice)
+        nome = os.path.basename(percorso)
+        esiti[nome] = lancia(percorso, max(tempo, LUNGHE.get(nome, 0)), radice)
 
 
 def conta(n, uno, tanti):
