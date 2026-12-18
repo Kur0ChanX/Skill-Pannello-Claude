@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-18",
-"turni": 46,
-"peso": 9028479,
-"uscita": 281907,
+"turni": 50,
+"peso": 10432866,
+"uscita": 333210,
 "contesto_max": 342425,
 "anomalie": [
 "40k token scritti in un turno",
@@ -12,22 +12,22 @@
 "1 uscite di strumento enormi (150 KB la più grande): leggere a pezzi (grep -n, sed -n)"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 9,
-"strumenti": 284,
+"aiutanti": 11,
+"strumenti": 354,
 "motori": {
-"opus": 9028479
+"opus": 10432866
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-667,
-66802731,
-750404,
+815,
+76929032,
+858479,
 0,
-281907
+333210
 ]
 },
-"costo": 25.0046,
+"costo": 28.9211,
 "avvio": {
 "peso": 407796,
 "costo": 1.4320066,
@@ -46,7 +46,9 @@
 "Stop 5 · Notifica non letta (in coda": 5,
 "Stop 17 · There are untracked files in": 1,
 "Stop 17 · There are uncommitted changes in": 1,
-"Stop 8 · Segno delle domande nel titolo": 1
+"Stop 8 · Segno delle domande nel titolo": 2,
+"Stop 7 · Domanda a Mario poco chiara": 1,
+"Stop 8 · Il turno finisce con una": 1
 },
 "esempi_blocchi": {
 "Stop 10 · Promessa a Mario senza voce": [
@@ -66,7 +68,14 @@
 "16:13 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ],
 "Stop 8 · Segno delle domande nel titolo": [
-"16:22 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r3 ❓1 · aspetta Fable» (era «📒 🧩 Casa del Kit r3 · aspetta Fable»; C454, « ❓N»): rinomina SOLO col titolo «📒 🧩 Casa del Kit r3 ❓1 · aspetta Fable» (set"
+"16:22 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r3 ❓1 · aspetta Fable» (era «📒 🧩 Casa del Kit r3 · aspetta Fable»; C454, « ❓N»): rinomina SOLO col titolo «📒 🧩 Casa del Kit r3 ❓1 · aspetta Fable» (set",
+"17:42 · Segno delle domande nel titolo «📗 🧩 Casa del Kit r4 · piano del kit» (era «📗 🧩 Casa del Kit r4 ❓1 · piano del kit»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in c"
+],
+"Stop 7 · Domanda a Mario poco chiara": [
+"17:16 · Domanda a Mario poco chiara («❓ **DOMANDE** **DOMANDA B345** 🛑 (aggiornata): dove gira l'a», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); sigle da dire "
+],
+"Stop 8 · Il turno finisce con una": [
+"17:16 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «📗 🧩 Casa del Kit r3 ❓1 · piano del kit»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo que"
 ]
 },
 "costo_fredde": 0.5571,
