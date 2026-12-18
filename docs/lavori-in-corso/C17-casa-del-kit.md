@@ -1,7 +1,7 @@
 # C17 · La casa del kit: piano unico (C10 + strada A), con la tappa che porta la fonte del kit qui
 
 Chat: Principale / Officina (reparto del kit), ramo `claude/kit-ramo-definitivo`, dal 18/12/2026.
-Stato (18/12 14:40): piano scritto da Fable (26 passi: 9 🧠, 11 🔧, 6 💎), senza sigillo: manca la lettura a freddo. Aspetta Mario: domande D1 e D2. Primo passo aperto: K1 (in RVC, Officina r1).
+Stato (18/12 13:59): piano scritto da Fable (26 passi: 9 🧠, 11 🔧, 6 💎), senza sigillo: manca la lettura a freddo. Aspetta Mario: domande D1 e D2. Primo passo aperto: K1 (in RVC, Officina r1).
 
 ## Parole di Mario e decisioni (18/12, dal messaggio d'avvio; non si richiedono)
 - Il kit esce da RVC: «RVC è un progetto dell'hotel … il kit mi serve su tutto il mio cloud e anche sull'altro account».
@@ -235,7 +235,7 @@ Una alla volta, con la scheda nella pagina «Da fare» (il numero lo dà `tools/
 - P2 e P3 fatti in RVC: si scriverebbero dentro `fai-kit.py`, che col trasloco si butta.
 
 ### Diario dell'esecuzione (chi esegue: una riga per passo: commit, esito della prova, scostamenti, idee fuori piano)
-- 18/12 13:55-14:40 · Fable, tempo 1: piano scritto. Letti: skill `fable-opus`, `piano.py`, i 3 file di RVC (fuori dal repo), C10, il recap e le 52 note, il codice del kit di qui. Nessun passo eseguito (i 6 💎 aspettano tutti un passo aperto). `scarica-kit.py --versione` da questa chat: 404, chiave mancante (prova della chat che coordina, 18/12 13:45).
+- 18/12, dalle 13:40 alle 13:59 · Fable, tempo 1: piano scritto. Letti: skill `fable-opus`, `piano.py`, i 3 file di RVC (fuori dal repo), C10, il recap e le 52 note, il codice del kit di qui. Nessun passo eseguito (i 6 💎 aspettano tutti un passo aperto). `scarica-kit.py --versione` da questa chat: 404, chiave mancante (prova della chat che coordina, 18/12 13:45).
 
 ### ❓ Per Fable (punti che chi esegue non ha saputo decidere, con la prova)
 
