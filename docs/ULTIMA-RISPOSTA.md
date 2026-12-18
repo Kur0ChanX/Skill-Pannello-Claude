@@ -1,8 +1,7 @@
-# Ultima risposta di Claude (18/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (18/12/2026 17:08 ora italiana)
 
-Terzo messaggio di 5 arrivato: `settings.json` e la guida `chat-parallela` sono identici agli originali. Siamo a 14 file su 17, e 13 sono identici. Mancano 2 messaggi.
+Ho capito: vuoi sapere come fanno i professionisti, perché temi che ci stiamo complicando la vita mentre esiste una strada più semplice che non abbiamo ancora visto.
 
-───
-⚠️ **Aspettano te: 1**
-- Principale r27 · B25 · SOLO DAL COMPUTER
-- 🔎 Da provare: 5 (prove nell'app, non sono domande): [pagina «Da fare per Mario»](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
+È una domanda giusta, e la prendo sul serio. Le regole dicono di non rispondere a memoria su cose che cambiano spesso, quindi ho lanciato un aiutante esperto di Claude Code. Controlla sulla documentazione ufficiale di oggi tre strade usate da chi lavora con Claude Code:
+
+1. **Plugin con un «negozio» comune** (in inglese **marketplace**): un pacchetto di regole, controlli e skill che sta in un solo repo. Ogni progetto lo …
