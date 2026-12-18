@@ -1,0 +1,47 @@
+{
+"account": "108763",
+"sessione": "02fc46b3d9ee",
+"giorno": "2026-12-19",
+"turni": 7,
+"peso": 1323785,
+"uscita": 84286,
+"contesto_max": 341556,
+"anomalie": [
+"38k token scritti in un turno",
+"37k token scritti in un turno"
+],
+"remota": "01WTjqUtM4X1",
+"aiutanti": 6,
+"strumenti": 37,
+"motori": {
+"opus": 392114,
+"fable": 931671
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+20,
+3299330,
+17160,
+0,
+8142
+],
+"fable": [
+48,
+3873470,
+130845,
+0,
+76144
+]
+},
+"costo": 6.8744,
+"blocchi": {
+"Stop 8 · Segno delle domande nel titolo": 2
+},
+"esempi_blocchi": {
+"Stop 8 · Segno delle domande nel titolo": [
+"00:22 · Segno delle domande nel titolo «📗 🧩 Casa del Kit r4 ❓2 · piano del kit» (era «📗 🧩 Casa del Kit r4 ❓1 · piano del kit»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte i",
+"00:44 · Segno delle domande nel titolo «📗 🧩 Casa del Kit r5 · piano del kit» (era «📗 🧩 Casa del Kit r5 ❓2 · piano del kit»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in c"
+]
+}
+}
