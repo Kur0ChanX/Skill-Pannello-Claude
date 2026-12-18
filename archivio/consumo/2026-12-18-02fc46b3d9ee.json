@@ -2,32 +2,35 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-18",
-"turni": 46,
-"peso": 9028479,
-"uscita": 281907,
+"turni": 58,
+"peso": 13524455,
+"uscita": 426741,
 "contesto_max": 342425,
 "anomalie": [
 "40k token scritti in un turno",
 "1 uscite di strumento enormi (41 KB la più grande): leggere a pezzi (grep -n, sed -n)",
-"1 uscite di strumento enormi (150 KB la più grande): leggere a pezzi (grep -n, sed -n)"
+"1 uscite di strumento enormi (150 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"un turno ha aggiunto 318k token al contesto",
+"43k token scritti in un turno",
+"4 aiutanti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 9,
-"strumenti": 284,
+"aiutanti": 19,
+"strumenti": 435,
 "motori": {
-"opus": 9028479
+"opus": 13524455
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-667,
-66802731,
-750404,
+987,
+98062091,
+1266844,
 0,
-281907
+426741
 ]
 },
-"costo": 25.0046,
+"costo": 38.2858,
 "avvio": {
 "peso": 407796,
 "costo": 1.4320066,
@@ -45,8 +48,10 @@
 "Stop 10 · Promessa a Mario senza voce": 3,
 "Stop 5 · Notifica non letta (in coda": 5,
 "Stop 17 · There are untracked files in": 1,
-"Stop 17 · There are uncommitted changes in": 1,
-"Stop 8 · Segno delle domande nel titolo": 1
+"Stop 17 · There are uncommitted changes in": 2,
+"Stop 8 · Segno delle domande nel titolo": 2,
+"Stop 7 · Domanda a Mario poco chiara": 1,
+"Stop 8 · Il turno finisce con una": 1
 },
 "esempi_blocchi": {
 "Stop 10 · Promessa a Mario senza voce": [
@@ -63,18 +68,31 @@
 "15:22 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
 ],
 "Stop 17 · There are uncommitted changes in": [
-"16:13 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+"16:13 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
+"20:37 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ],
 "Stop 8 · Segno delle domande nel titolo": [
-"16:22 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r3 ❓1 · aspetta Fable» (era «📒 🧩 Casa del Kit r3 · aspetta Fable»; C454, « ❓N»): rinomina SOLO col titolo «📒 🧩 Casa del Kit r3 ❓1 · aspetta Fable» (set"
+"16:22 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r3 ❓1 · aspetta Fable» (era «📒 🧩 Casa del Kit r3 · aspetta Fable»; C454, « ❓N»): rinomina SOLO col titolo «📒 🧩 Casa del Kit r3 ❓1 · aspetta Fable» (set",
+"17:42 · Segno delle domande nel titolo «📗 🧩 Casa del Kit r4 · piano del kit» (era «📗 🧩 Casa del Kit r4 ❓1 · piano del kit»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in c"
+],
+"Stop 7 · Domanda a Mario poco chiara": [
+"17:16 · Domanda a Mario poco chiara («❓ **DOMANDE** **DOMANDA B345** 🛑 (aggiornata): dove gira l'a», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); sigle da dire "
+],
+"Stop 8 · Il turno finisce con una": [
+"17:16 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «📗 🧩 Casa del Kit r3 ❓1 · piano del kit»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo que"
 ]
 },
-"costo_fredde": 0.5571,
-"memoria_scaduta": 1,
-"ricreati": 69635,
+"costo_fredde": 2.5022,
+"memoria_scaduta": 2,
+"ricreati": 312777,
 "fredde": [
 [
 69,
+0,
+0
+],
+[
+243,
 0,
 0
 ]

@@ -1,27 +1,21 @@
-# Ultima risposta di Claude (18/12/2026 17:16 ora italiana)
+# Ultima risposta di Claude (18/12/2026 23:58 ora italiana)
 
-Ho capito: le chat ora restano sempre le stesse grazie al riassunto automatico. Quindi potrebbero essere loro a controllare ogni tanto se c'è un kit nuovo e a installarlo, spendendo pochi token.
+Sto lavorando da solo, come mi hai chiesto: K3 e K24 sono finiti, K6 e K4 sono ancora aperti. Mi serve un tuo ok, scritto in fondo, per salvare su GitHub il lavoro di Fable.
 
-💡 **PARERE**: è un'idea molto buona, credo migliore delle 4 della domanda B345. La chiamo **scelta 5**. Ecco come funzionerebbe:
-
-1. **Il controllo lo fa un hook, non Claude.** Un **hook** è un programmino che parte da solo, senza far pensare Claude, quindi costa **zero token**. Ogni 2 ore circa, e quando la chat riparte, legge un file di poche righe nella casa: «qual è l'ultimo kit?».
-2. **Niente …
+✅ **FATTO**
+- **K3 chiuso:** ho portato qui i file del kit che RVC aveva già pubblicato (Kit 81 e 82). Il codice di controllo di ciascun file (l'**impronta**) è uguale a quello di RVC: 10 file su 10. Le 67 prove del progetto sono verdi.
+  - Uno dei file di RVC non l'ho preso: qui non lo usava nessuno e faceva fallire una prova. Va unito con il passo K4.
+  - Con il Kit 82 il tetto del file delle regole è salito, quindi …
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
-**DOMANDA B345** 🛑 (aggiornata): dove gira l'aggiornamento del kit nei progetti?
-1 · PC di casa · 2 · GitHub del cliente · 3 · chiave · 4 · a mano · **5 · la chat si aggiorna da sola con un hook (la tua idea)**
-**Consiglio: 5**, se le due prove riescono. Se una fallisce, si torna alla 1.
+**Per salvare K6 e K4:** il codice dei passi 💎 l'ha scritto Fable come aiutante, ma questa chat va con Opus. Per questo un controllo automatico blocca il salvataggio su GitHub. Il lavoro intanto è al sicuro nella copia automatica.
+1 · Rimetti Fable in questa chat per un momento e scrivimi «via»: salva lui.
+2 · Scrivimi «tutto con Opus»: da qui in avanti salvo io anche i passi 💎.
 
-Rispondi col numero.
+**Consiglio: 1.** Così i passi più delicati li salva chi li ha scritti, come vuole la regola.
 
-⚠️ **Aspettano te: 2**
-- 18/12 · 🛑 · Casa del Kit r3 · B345 · questa domanda
-- 16/12 · Principale r27 · B25 · 👉 C9: solo dal computer
+Rispondi col numero quando le verifiche di K6 avranno finito: ti avviso io.
 
-Aiutanti: Fable (pensiero alto) sta ancora lavorando su K6.
-
-
-
-_🧠 Sforzo: Opus · Extra · nessun cambio_
+_🧠 Sforzo: Opus · Extra · …
