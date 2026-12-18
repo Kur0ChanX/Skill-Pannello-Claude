@@ -2,28 +2,31 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-18",
-"turni": 17,
-"peso": 3041591,
-"uscita": 92354,
+"turni": 19,
+"peso": 4405088,
+"uscita": 146936,
 "contesto_max": 341629,
-"anomalie": [],
+"anomalie": [
+"40k token scritti in un turno",
+"1 uscite di strumento enormi (41 KB la più grande): leggere a pezzi (grep -n, sed -n)"
+],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 2,
-"strumenti": 90,
+"aiutanti": 4,
+"strumenti": 155,
 "motori": {
-"opus": 3041591
+"opus": 4405088
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-213,
-22959583,
-226919,
+345,
+31507710,
+415433,
 0,
-92354
+146936
 ]
 },
-"costo": 8.255,
+"costo": 12.5649,
 "avvio": {
 "peso": 407796,
 "costo": 1.4320066,
@@ -39,7 +42,7 @@
 },
 "blocchi": {
 "Stop 10 · Promessa a Mario senza voce": 2,
-"Stop 5 · Notifica non letta (in coda": 2,
+"Stop 5 · Notifica non letta (in coda": 3,
 "Stop 17 · There are untracked files in": 1
 },
 "esempi_blocchi": {
@@ -49,10 +52,21 @@
 ],
 "Stop 5 · Notifica non letta (in coda": [
 "13:45 · Notifica non letta (in coda dalle 13:45: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
-"15:25 · Notifica non letta (in coda dalle 15:24: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+"15:25 · Notifica non letta (in coda dalle 15:24: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"15:36 · Notifica non letta (in coda dalle 15:35: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ],
 "Stop 17 · There are untracked files in": [
 "15:22 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
 ]
-}
+},
+"costo_fredde": 0.5571,
+"memoria_scaduta": 1,
+"ricreati": 69635,
+"fredde": [
+[
+69,
+0,
+0
+]
+]
 }
