@@ -2,6 +2,7 @@
 
 Chat: Principale / Officina (reparto del kit), ramo `claude/kit-ramo-definitivo`, dal 18/12/2026.
 Stato (18/12 13:59): piano scritto da Fable (26 passi: 9 🧠, 11 🔧, 6 💎), senza sigillo: manca la lettura a freddo. Aspetta Mario: domande D1 e D2. Primo passo aperto: K1 (in RVC, Officina r1).
+PUNTO ESATTO (18/12 14:10): il sigillo non si può mettere (`piano.py pronto` negato: il motore della chat è Opus, non si aggira). In corso: lettura a freddo (aiutante Opus). Prossimo: dubbi → risposte di Fable nel piano; D1 a Mario (scheda B35); O1-O7 all'Officina r1.
 
 ## Parole di Mario e decisioni (18/12, dal messaggio d'avvio; non si richiedono)
 - Il kit esce da RVC: «RVC è un progetto dell'hotel … il kit mi serve su tutto il mio cloud e anche sull'altro account».
