@@ -2,31 +2,32 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-18",
-"turni": 29,
-"peso": 5509416,
-"uscita": 173491,
+"turni": 30,
+"peso": 6050796,
+"uscita": 192962,
 "contesto_max": 341629,
 "anomalie": [
 "40k token scritti in un turno",
-"1 uscite di strumento enormi (41 KB la più grande): leggere a pezzi (grep -n, sed -n)"
+"1 uscite di strumento enormi (41 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"1 uscite di strumento enormi (150 KB la più grande): leggere a pezzi (grep -n, sed -n)"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 5,
-"strumenti": 176,
+"strumenti": 206,
 "motori": {
-"opus": 5509416
+"opus": 6050796
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-423,
-40264159,
-492097,
+479,
+43328983,
+602086,
 0,
-173491
+192962
 ]
 },
-"costo": 15.461,
+"costo": 17.3435,
 "avvio": {
 "peso": 407796,
 "costo": 1.4320066,
