@@ -49,7 +49,7 @@ jobs:
       # .claude/ramo-di-lavoro.txt non c'è: allora vale il ramo scritto qui. Cambiato il ramo o questo file → copia su main.
       - name: Passa al ramo di lavoro
         run: |
-          RAMO=$(cat .claude/ramo-di-lavoro.txt 2>/dev/null || echo claude/laughing-dirac-w3iiea)
+          RAMO=$(cat .claude/ramo-di-lavoro.txt 2>/dev/null || echo claude/kit-ramo-definitivo)
           git checkout -q -B lavoro "origin/$RAMO"
           echo "RAMO=$RAMO" >> "$GITHUB_ENV"
 
