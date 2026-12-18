@@ -9,7 +9,7 @@ File cambiati da 81 a 82 (sha256 del Kit 82):
 - docs/kit-progetto/IMPRONTE.txt · 1e83d37a93bc0a109f97e11f19f4b0615781634de5e68636a4ea93a72fe2a99e
 - docs/kit-progetto/REGOLE.md · c611fe64f95e8f71975d9abad94f57831f1b3c10cff235e1a2a1cfd5c2fa46b5
 - docs/kit-progetto/VERSIONE · da5b81c4c99f48b5a57d4d8fe7ba782658f3aa66f10151f277ced891109023ea
-- tools/test-kit-check.py · 6368180ea20713fa (sha256/16; intera in IMPRONTE)
+- tools/test-kit-check.py · 6368180ea20713fafc396794f5598c9a329825a6ccdf405b36469d45a48f3aa9 (intera mandata dopo, 16:48)
 
 Differenze come sostituzioni esatte (parole dell'Officina):
 1) kit-check.py riga 27: «(KIT + "/REGOLE.md", 7200))  # token, tetti di Mario (23/10; REGOLE 7200 dal kit 77;» → «(KIT + "/REGOLE.md", 7320))  # token, tetti di Mario (23/10; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77;». (In RVC anche tools/fai-kit.py: TETTO_REGOLE 7200 → 7320, non è nel pacchetto.)
