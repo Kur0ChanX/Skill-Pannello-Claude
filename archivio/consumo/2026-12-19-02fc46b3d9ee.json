@@ -1,0 +1,27 @@
+{
+"account": "108763",
+"sessione": "02fc46b3d9ee",
+"giorno": "2026-12-19",
+"turni": 1,
+"peso": 78492,
+"uscita": 1456,
+"contesto_max": 327976,
+"anomalie": [],
+"remota": "01WTjqUtM4X1",
+"aiutanti": 0,
+"strumenti": 1,
+"motori": {
+"opus": 78492
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+4,
+648914,
+5053,
+0,
+1456
+]
+},
+"costo": 0.1993
+}
