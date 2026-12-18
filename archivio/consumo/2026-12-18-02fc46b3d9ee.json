@@ -2,28 +2,30 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-18",
-"turni": 17,
-"peso": 3041591,
-"uscita": 92354,
+"turni": 18,
+"peso": 3996689,
+"uscita": 132424,
 "contesto_max": 341629,
-"anomalie": [],
+"anomalie": [
+"40k token scritti in un turno"
+],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 2,
-"strumenti": 90,
+"aiutanti": 4,
+"strumenti": 144,
 "motori": {
-"opus": 3041591
+"opus": 3996689
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-213,
-22959583,
-226919,
+319,
+28638867,
+376290,
 0,
-92354
+132424
 ]
 },
-"costo": 8.255,
+"costo": 11.3876,
 "avvio": {
 "peso": 407796,
 "costo": 1.4320066,
@@ -54,5 +56,15 @@
 "Stop 17 · There are untracked files in": [
 "15:22 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
 ]
-}
+},
+"costo_fredde": 0.5571,
+"memoria_scaduta": 1,
+"ricreati": 69635,
+"fredde": [
+[
+69,
+0,
+0
+]
+]
 }
