@@ -4,17 +4,17 @@ Catene di sessioni e lavori in corso di ogni chat (skill `chat-parallela`). Prim
 
 ## Ramo di lavoro
 Dal 18/12/2026 si lavora **solo** sul ramo **`claude/kit-ramo-definitivo`** (nome scelto per Mario: «un nome che posso capire anche io»; anche in `.claude/ramo-di-lavoro.txt`). Il ramo vecchio `claude/laughing-dirac-w3iiea` resta com'è, coi link del recap del 18/12: non si cancella né si rinomina (🔒), non ci si lavora più.
-La catena «Principale» è anche l'**Officina**, il reparto del kit: un reparto solo, che lavora da un account alla volta. Il kit si fa qui (casa pubblica, senza chiavi: B340 = 2, B341 = 1).
+La catena «Casa del Kit» (fino al 18/12 «Principale») è anche l'**Officina**, il reparto del kit: un reparto solo, che lavora da un account alla volta. Il kit si fa qui (casa pubblica, senza chiavi: B340 = 2, B341 = 1).
 
 ## Catene
 | Catena | Forma | Segni | Numero | Sessione | Chiusa il |
 |---|---|---|---|---|---|
-| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 1 | — | — |
+| Casa del Kit (nome di Mario 18/12; era «Principale», reparto del kit) | cerchi | 🟢 🟡 🔴 ⚫ | 1 | session_01WTjqUtM4X1RoX7BBfMgPnG | — |
 
 ## Lavori in corso
 | Codice | Chat | Cosa | File principali | Dal |
 |---|---|---|---|---|
-| C17 | Principale (Officina) | Piano unico: C10 + strada A (casa pubblica del kit con due robot), con la tappa che sposta la fonte del kit da RVC a qui; con Fable, poi esegue Opus | `docs/lavori-in-corso/C17-casa-del-kit.md` | 18/12 |
+| C17 | Casa del Kit | Piano unico: C10 + strada A (casa pubblica del kit con due robot), con la tappa che sposta la fonte del kit da RVC a qui; con Fable, poi esegue Opus | `docs/lavori-in-corso/C17-casa-del-kit.md` | 18/12 |
 | C9 | Principale | Ricerca su tutto il kit, giro 2 (studio, gemello dei token in `tools/gemello-token.py`, aiutanti nello scratchpad) | `archivio/C9/`, `docs/lavori-in-corso/C9-ricerca-kit-intero.md` | 14/12 |
 | C10 | Principale | La fusione, a tappe (strada 3 di C9): piano con Fable, poi esecuzione a tappe | `docs/lavori-in-corso/C10-fusione-a-tappe.md`, `archivio/C10/` | 15/12 |
 | C6 | Principale | Kit, Compattazione Ynoy e Sforzo al massimo | `.claude/hooks/`, `tools/`, `sforzo/`, `docs/per-il-kit/` | 13/12 |
