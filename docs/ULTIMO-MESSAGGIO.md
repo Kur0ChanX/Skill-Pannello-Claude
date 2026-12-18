@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (18/12/2026 14:01 ora italiana)
+# Ultimo messaggio di Mario (18/12/2026 15:05 ora italiana)
 
-e gli studi e tutto quanto, tutto il resto.
+La sessione si può chiamare Casa del Kit, secondo me.
