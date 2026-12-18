@@ -1,8 +1,11 @@
-# Ultima risposta di Claude (18/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (18/12/2026 17:10 ora italiana)
 
-Terzo messaggio di 5 arrivato: `settings.json` e la guida `chat-parallela` sono identici agli originali. Siamo a 14 file su 17, e 13 sono identici. Mancano 2 messaggi.
+✅ **FATTO**
+La ricerca sulla documentazione ufficiale di Claude Code (pagine lette oggi, 18/12/2026) è finita. Il rapporto è in `archivio/C17/rapporti/10-come-fanno-i-professionisti.md`.
 
-───
-⚠️ **Aspettano te: 1**
-- Principale r27 · B25 · SOLO DAL COMPUTER
-- 🔎 Da provare: 5 (prove nell'app, non sono domande): [pagina «Da fare per Mario»](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
+Come fanno i professionisti:
+
+| Strada | Sul PC | Nel cloud (come lavori tu) |
+|---|---|---|
+| **Cartella personale** `~/.claude`: un kit che vale per tutti i progetti | ✅ è la più usata | ❌ non arriva: ogni chat parte in un contenitore nuovo |
+| **Plugin da un «negozio» comune**, dichiarato nel repo | ✅ comoda per le squadre | ❌ nel cloud il negozio scritto nel repo viene ignorato. I plugin arrivano solo …
