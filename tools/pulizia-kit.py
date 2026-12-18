@@ -7,8 +7,9 @@ import hashlib, os, re, subprocess, sys
 
 RADICE = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARTELLE = ("docs/", ".claude/")
-# Si usano senza essere citati: skill, aiutanti, regole per zona e impostazioni li carica Claude Code da solo.
-DA_SOLI = re.compile(r"^\.claude/(skills|agents|rules)/|^\.claude/settings[^/]*\.json$|^\.claude/ramo-di-lavoro\.txt$")
+# Si usano senza essere citati: skill, aiutanti, regole per zona e impostazioni li carica Claude Code da solo;
+# i contatori del riassunto (.claude/riassunti/<catena>.json) li apre ponte-riassunto.py col nome della catena.
+DA_SOLI = re.compile(r"^\.claude/(skills|agents|rules|riassunti)/|^\.claude/settings[^/]*\.json$|^\.claude/ramo-di-lavoro\.txt$")
 GENERATI = re.compile(r"^docs/kit-progetto/pacchetto/")
 STORIA = re.compile(r"^archivio/|^docs/piani-finiti/|^docs/(ERRORI-STORIA|DA-FARE-FATTE|SESSIONE-\d+)\.md$|^docs/[^/]*STORIA[^/]*\.md$")
 FUORI = re.compile(r"^docs/kit-progetto/pacchetto/|(^|/)node_modules/|\.(png|jpe?g|webp|gif|ico|pdf|zip|woff2?|ttf|mp3|mp4|ogg|jar)$", re.I)

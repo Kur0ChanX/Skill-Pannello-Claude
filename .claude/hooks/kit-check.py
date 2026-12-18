@@ -24,12 +24,20 @@ import time
 
 KIT = "docs/kit-progetto"
 IMPORTA = "@docs/kit-progetto/REGOLE.md"
-TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7160))  # token, tetti di Mario (23/10; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up), uguali a tools/fai-kit.py
+TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7320))  # token, tetti di Mario (23/10; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up), uguali a tools/fai-kit.py
 CARATTERI_PER_TOKEN = 2.1  # stima tarata su /context vero (23/10), come tools/fai-kit.py
 PREFERENZE = (KIT + "/PREFERENZE-CHAT.txt", "docs/PREFERENZE-CLAUDE.md")
 # Dal Kit 39 (Mario 18/11 «va bene 2 cifre»): «Kit N», un numero che cresce di 1; si legge ancora la forma vecchia «kit N.M».
 RE_VERSIONE = re.compile(r"[Kk]it (\d+)(?:\.(\d+))? · (\d{1,2})/(\d{1,2})/(\d{4}) · Preferenze v(\d+)")
 RE_REGOLE = re.compile(r"[Kk]it (\d+(?:\.\d+)?)")
+# C594 P1 (Kit 80): in fondo a VERSIONE « · impronta xxxxxxxx» = primi 8 di sha256 dei file del pacchetto (fai-pacchetto.py).
+# Stesso numero e impronta diversa = due kit diversi con lo stesso numero (il doppione di E681/E685).
+RE_IMPRONTA = re.compile(r"· impronta ([0-9a-f]{8})\b")
+
+
+def impronta_di(testo):
+    i = RE_IMPRONTA.search(testo or "")
+    return i.group(1) if i else None
 
 
 def numero(m):
@@ -75,7 +83,7 @@ AMBIENTE = ("AMBIENTE (Kit 58): guarda se questo ambiente è condiviso con l'org
             "salvate qui le vedono tutte le sessioni dell'ambiente, anche di altre persone).")
 
 
-def controlla_rvc(base, qui):
+def controlla_rvc(base, qui, impronta_qui=None):
     # Progetti che non sono la fonte (C259): nel repo fonte c'è un kit più nuovo? Kit 58: sempre, anche senza variabile.
     script = os.path.join(base, "tools", "scarica-kit.py")
     if os.path.exists(os.path.join(base, "tools", "fai-kit.py")) or not os.path.exists(script):
@@ -90,9 +98,20 @@ def controlla_rvc(base, qui):
     if r.returncode != 0:
         return "Kit della fonte: " + prima
     m = RE_VERSIONE.search(r.stdout)
-    if not m or numero(m) <= qui:
+    if not m or numero(m) < qui:
         return ""
-    return (f"KIT NUOVO nella fonte del kit: «{m.group(0)}» (qui Kit {qui[0]}{f'.{qui[1]}' if qui[1] else ''}). Prima del lavoro nuovo: "
+    impronta_fonte = impronta_di(r.stdout)
+    fonte = m.group(0) + (f" · impronta {impronta_fonte}" if impronta_fonte else "")
+    qui_nome = f"Kit {qui[0]}{f'.{qui[1]}' if qui[1] else ''}"
+    if numero(m) == qui:
+        if not (impronta_fonte and impronta_qui) or impronta_fonte == impronta_qui:
+            return ""
+        return (f"KIT DIVERSO nella fonte del kit: «{fonte}» (qui {qui_nome}, impronta {impronta_qui}): stesso numero, "
+                "contenuto diverso; vale quello della fonte. " + PASSI_KIT)
+    return f"KIT NUOVO nella fonte del kit: «{fonte}» (qui {qui_nome}). " + PASSI_KIT
+
+
+PASSI_KIT = ("Prima del lavoro nuovo: "
             "python3 -I tools/scarica-kit.py --cartella <scratchpad>/kit-nuovo (con --indipendente se il progetto lo è), "
             "poi la parte 1 del pacchetto: una domanda a Mario per l'ok, tools/estrai-kit.py --scrivi --anche-claude "
             "(punto 3), Write uno per uno per quelli che restano, e il testo dell'ok che nomina i file di .claude/ pronto da copiare.")
@@ -155,7 +174,7 @@ def controlla(base):
                           "sposta una procedura in una skill o accorcia (skill nuova-regola).")
     avvisi.append(difese_rotte(base))  # C469 B2
     avvisi.append(controlla_fonte(base))
-    avvisi.append(controlla_rvc(base, numero(m)))
+    avvisi.append(controlla_rvc(base, numero(m), impronta_di(versione)))
     avvisi.append(f"Kit {kit} ({data}), Preferenze v{pref}. Confrontala con la riga «v…» delle Preferenze di claude.ai: più "
                   f"vecchie o senza riga → NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
                   "nuova-regola §5); più nuove → aggiorna il kit e dillo in una riga.")
@@ -261,14 +280,14 @@ def finestra_compattazione(base):
 
 def per_riavvio(base, testo, vecchio=300):
     """C469 fase 2 (rapporto 14 voce 6): al riavvio del contenitore (segno fresco di avvio-check.py) solo gli avvisi veri
-    (ATTENZIONE, KIT NUOVO); la frase fissa sulla versione e le Preferenze è già nel primo avvio."""
+    (ATTENZIONE, KIT NUOVO, KIT DIVERSO); la frase fissa sulla versione e le Preferenze è già nel primo avvio."""
     try:
         if time.time() - os.path.getmtime(os.path.join(base, ".git", "avvio-riavvio")) > vecchio:
             return testo
     except OSError:
         return testo
-    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|AMBIENTE|Kit \d)", testo)
-                    if p.startswith(("ATTENZIONE", "KIT NUOVO")))
+    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|AMBIENTE|Kit \d)", testo)
+                    if p.startswith(("ATTENZIONE", "KIT NUOVO", "KIT DIVERSO")))
 
 
 def aspetta_avvio(base, attesa=25, vecchio=120):

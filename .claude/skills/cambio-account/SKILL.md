@@ -28,7 +28,7 @@ Mario ha più account Claude; il lavoro vive su GitHub, mai solo nel contenitore
 
 ## Salvataggio automatico
 - Il salvataggio continuo lo fa l'hook `.claude/hooks/scorta.py` (zero token): l'ultimo messaggio di Mario in `docs/ULTIMO-MESSAGGIO.md` e gli ultimi 40 in `docs/MESSAGGI-MARIO.md` (chat parallela: `docs/ULTIMO-MESSAGGIO-PARALLELA.md` e `docs/MESSAGGI-MARIO-PARALLELA.md`, C291) e il lavoro nel ramo `scorta-<ruolo>-<AAAAMMGG>-<id sessione>/<ramo>`, una scorta per sessione (C352). Non fa partire le prove (prova `python3 -I tools/test-scorta.py`).
-- Il lavoro finito è già su GitHub (push dopo ogni pezzo, `REGOLE.md`): la scorta copre solo quello a metà. Consegne complete una volta sola, alla soglia.
+- Il lavoro finito è già su GitHub (push dopo ogni pezzo, `REGOLE.md`): la scorta copre solo quello a metà. Consegne complete una volta sola, quando la chat finisce davvero (cambio account o le altre «consegne vere» di `REGOLE.md`); alla soglia vale la Compattazione Ynoy (riassunto, niente consegne).
 
 ## Token finiti di colpo
 - Mario apre la sessione nell'altro account e scrive: «la sessione di prima si è interrotta: controlla su GitHub cosa manca e riparti».
