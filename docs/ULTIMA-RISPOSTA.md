@@ -1,8 +1,8 @@
-# Ultima risposta di Claude (18/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (18/12/2026 16:27 ora italiana)
 
-Terzo messaggio di 5 arrivato: `settings.json` e la guida `chat-parallela` sono identici agli originali. Siamo a 14 file su 17, e 13 sono identici. Mancano 2 messaggi.
+Ho capito: B344 = 1 e vado avanti da solo. Fable lo uso solo per il pensiero difficile e il livello di pensiero lo scelgo io; il lavoro semplice lo fa Opus. Le tue priorità restano quelle: pochi token sprecati, massima lucidità, e un aiuto vero in tutti i progetti, con idee, correzioni, conflitti trovati e alternative.
 
 ───
-⚠️ **Aspettano te: 1**
-- Principale r27 · B25 · SOLO DAL COMPUTER
-- 🔎 Da provare: 5 (prove nell'app, non sono domande): [pagina «Da fare per Mario»](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
+✅ **FATTO**
+- **B344**: ho chiesto all'Officina il Kit 82 con la tua regola «ogni progetto consuma solo i suoi limiti». Le ho chiesto anche l'elenco dei file cambiati, così la casa parte dal Kit 82.
+- **B343** non serve più: non devi cambiare tu il motore della chat. …
