@@ -31,6 +31,7 @@ Una riga per ogni cosa che aspetta Mario (skill domande).
 - 15/12 · 🔎 · 🟢 Principale r24 · 📮 B21 · C9: prova della riga scritta dal codice. Apri questa chat (https://claude.ai/code/session_01Rwcxc48Y5hXGint4YFYwaN) → vai al mio messaggio con «B21» → guarda subito sotto · Cosa devi vedere: una riga che inizia con «🧪 Prova della riga (C9)». Dimmi anche se guardi dal telefono o dal PC. Foto (esempio finto): `archivio/C9/prova-riga-dove-guardare.png`.
 
 ## 1. Claude da solo
+- 18/12 · C17 · Prova, senza fretta: lo script d'avvio dell'ambiente scarica dalla casa le regole del kit (`~/.claude/CLAUDE.md`) senza chiavi né minuti (fonti in `archivio/C17/rapporti/10-come-fanno-i-professionisti.md`) · 👁 Lo vedi: in Casa del Kit, il rapporto della prova in `archivio/C17/rapporti/` · prova: uscita del comando in una sessione di prova.
 
 ## 2. Claude dopo scelta o ok di Mario
 
