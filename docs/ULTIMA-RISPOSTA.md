@@ -1,8 +1,7 @@
-# Ultima risposta di Claude (18/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (18/12/2026 17:07 ora italiana)
 
-Terzo messaggio di 5 arrivato: `settings.json` e la guida `chat-parallela` sono identici agli originali. Siamo a 14 file su 17, e 13 sono identici. Mancano 2 messaggi.
+✅ **FATTO**
+- **K14 è fatto.** Da un progetto, sulla casa del kit si può aprire solo una sessione «postina». Il messaggio con cui parte deve cominciare con «📮 PROPOSTA PER IL KIT». La postina usa il motore base con poco pensiero, scrive la proposta e si chiude. Così una correzione al kit usa pochissimi token del cliente, e il lavoro vero si fa qui.
+- **Prova**: prima del cambio era rossa (la postina giusta veniva rifiutata); dopo il cambio è tutta verde. Ho controllato anche i 4 casi sbagliati: ognuno viene rifiutato per il suo motivo. È tutto salvato su GitHub.
 
-───
-⚠️ **Aspettano te: 1**
-- Principale r27 · B25 · SOLO DAL COMPUTER
-- 🔎 Da provare: 5 (prove nell'app, non sono domande): [pagina «Da fare per Mario»](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
+Prossimo passo: K6, il …
