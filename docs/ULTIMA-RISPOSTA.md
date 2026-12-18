@@ -1,8 +1,9 @@
-# Ultima risposta di Claude (18/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (18/12/2026 16:46 ora italiana)
 
-Terzo messaggio di 5 arrivato: `settings.json` e la guida `chat-parallela` sono identici agli originali. Siamo a 14 file su 17, e 13 sono identici. Mancano 2 messaggi.
+La rilettura ha trovato 1 difetto grave e 5 da correggere nel pezzo sui limiti. Ho salvato il rapporto e l'ho passato a Fable, lo stesso aiutante di prima. Così non rilegge tutto da capo e costa meno.
 
-───
-⚠️ **Aspettano te: 1**
-- Principale r27 · B25 · SOLO DAL COMPUTER
-- 🔎 Da provare: 5 (prove nell'app, non sono domande): [pagina «Da fare per Mario»](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
+Il difetto grave è questo: un kit che va unito a mano in un progetto non si sarebbe mai chiuso. Tutti i punti del rapporto, uno per uno, sono in `archivio/C17/rapporti/08-lettura-a-freddo-limiti.md`.
+
+Quando Fable finisce mi sveglia da solo. Poi ti mando la domanda sui minuti (D6), già corretta.
+
+Aiutanti in questo turno: l'Opus della rilettura ha finito (circa 110 mila token). Fable (pensiero …
