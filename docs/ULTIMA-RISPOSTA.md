@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (16/12/2026 21:01 ora italiana)
+# Ultima risposta di Claude (18/12/2026 13:45 ora italiana)
 
-Ho corretto un conflitto fra la mod Sforzo e il controllo «da solo»: prima la prova era rossa, ora tutte le prove sono verdi, ed è salvato su GitHub (commit `5d09b44`). LAVORO FINITO per stasera.
+Ho ricevuto e salvato fuori dal repo la parte 1 di 3 (lo studio completo sulle strade del kit). Aspetto le parti 2 e 3, poi parte il piano con Fable.
