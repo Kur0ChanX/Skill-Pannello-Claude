@@ -272,7 +272,7 @@ G = guardia_come_modulo()
 DIFESE = []  # (descrizione, ok)
 # C9 (giudizio tecnico 14/12): un PreToolUse fuori tempo NON blocca (docs hooks «Timeouts», 14/12/2026); la riserva
 # `|| echo deny` scatta solo se Python si rompe. Ogni riga della guardia in settings.json vuole "onFailure": "block"
-# (campo dei command hook dalla CLI 2.1.295; qui 2.1.346; una CLI più vecchia lo ignora).
+# (campo dei command hook dalla CLI 2.1.295; una CLI più vecchia lo ignora). Kit 79 (B334, punti 33 e 36 di Mod Claude).
 with open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8") as f:
     _righe_guardia = [h for gruppo in json.load(f).get("hooks", {}).get("PreToolUse", [])
                       for h in gruppo.get("hooks", []) if "hooks/guardia.py" in h.get("command", "")

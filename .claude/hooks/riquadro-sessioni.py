@@ -27,7 +27,7 @@ import sys
 import time
 import urllib.request
 
-# C6 20-1: dalla v0.5.2 la fonte è il repo pubblico del pannello (come `sessioni/hooks/register.tsx`); prima RVC, ferma alla 0.5.0.
+# C6 20-1: dalla v0.5.2 la fonte è il repo pubblico del pannello (come `sessioni/hooks/register.tsx`); prima il repo del kit, fermo alla 0.5.0.
 FONTE = "https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude"
 RAMO = "main"
 CARTELLA_FONTE = "sessioni"  # dove sta il pannello dentro la fonte

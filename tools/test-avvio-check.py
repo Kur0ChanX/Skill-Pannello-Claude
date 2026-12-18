@@ -685,5 +685,71 @@ with tempfile.TemporaryDirectory() as tmp:
                           env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
     controlla(casa[0] == "⚠️ Aspettano te: 2" and len(casa) > 1 and casa[1].startswith("- Casa del Kit r2 · Scegli"),
               "C18: catena «Casa del Kit» con «r2» in tabella: la sua riga per prima: " + repr(casa))
+# E708 (Kit 81 di RVC, 15/12; preso qui con K4 di C17): segni di conflitto rimasti nei DOCUMENTI del ramo dopo un'unione
+# finita male (nel codice li vedono già le prove: non si compila). `segni_conflitto` li cerca in md, txt e json di HEAD,
+# a inizio riga, e l'avvio lo dice fra i primi avvisi. I segni qui non sono mai scritti interi: si fanno con «* 7».
+_s = importlib.util.spec_from_file_location("avvio_e708", HOOK)
+e7 = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(e7)
+_segni = getattr(e7, "segni_conflitto", lambda: "MANCA segni_conflitto in avvio-check.py")
+APRE, CHIUDE = "<" * 7, ">" * 7
+with tempfile.TemporaryDirectory() as tmp:
+    e7.CWD = tmp
+    controlla(_segni() == "", "E708: fuori da un repo git niente riga: " + _segni()[:60])
+    git(tmp, "init", "-q", "--bare", "origin.git")
+    repo = os.path.join(tmp, "repo")
+    os.makedirs(os.path.join(repo, "docs"))
+    git(repo, "init", "-q", "-b", "claude/prova")
+    git(repo, "config", "user.email", "prova@example.com")
+    git(repo, "config", "user.name", "prova")
+    git(repo, "remote", "add", "origin", os.path.join(tmp, "origin.git"))
+
+    def metti(rel, testo, salva=True):
+        os.makedirs(os.path.dirname(os.path.join(repo, rel)), exist_ok=True)
+        with open(os.path.join(repo, rel), "w", encoding="utf-8") as f:
+            f.write(testo)
+        if salva:
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", rel)
+
+    def avvio_e708():
+        git(repo, "push", "-q", "-u", "origin", "claude/prova")
+        r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, input="{}", capture_output=True, text=True, timeout=120,
+                           env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, CLAUDE_CODE_REMOTE_SESSION_ID="session_01PROVAE7080",
+                                    AVVIO_TEMPO_HOOK="60"))
+        try:
+            return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+        except Exception:  # noqa: BLE001
+            return "USCITA NON VALIDA: " + r.stdout[:200] + r.stderr[-200:]
+
+    e7.CWD = repo
+    rotto = f"prima\n{APRE} HEAD\nmio\n=======\nsuo\n{CHIUDE} scorta\ndopo\n"
+    metti("docs/pulito.md", f"Nel testo «{APRE}» e «{CHIUDE}» non a inizio riga.\n=======\n  {APRE} rientrato\n{APRE}attaccato\n")
+    metti("tools/codice.py", rotto)
+    controlla(_segni() == "", "E708: ramo pulito (segni dentro una riga, rientrati, attaccati, o nel codice) → niente: " + _segni()[:60])
+    pulito = avvio_e708()
+    controlla("Avvio: ramo" in pulito and "segni di conflitto" not in pulito, "E708: avvio vero su un ramo pulito → nessuna riga in più: " + pulito[:60])
+    metti("docs/a-meta.md", rotto, salva=False)
+    controlla(_segni() == "", "E708: file solo sul disco, non ancora nel ramo → niente")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "unione finita male")
+    r = _segni()
+    controlla(r.startswith("ATTENZIONE: segni di conflitto") and "in 1 file del ramo: docs/a-meta.md. " in r and "(E708)" in r,
+              "E708: un documento coi segni → ATTENZIONE col nome del file: " + r[:100])
+    metti("archivio/però.txt", f"{CHIUDE}\n")
+    metti("dati.json", f"{APRE} HEAD\n")
+    r = _segni()
+    controlla("in 3 file del ramo" in r and "archivio/però.txt" in r and "dati.json" in r and " …" not in r,
+              "E708: anche txt e json, nome accentato leggibile, fino a 5 tutti i nomi: " + r[:150])
+    for n in range(4):
+        metti(f"docs/z{n}.md", rotto)
+    r = _segni()
+    controlla("in 7 file del ramo" in r and " …. Un'unione" in r and "docs/z3.md" not in r,
+              "E708: 7 file → il conto giusto, i primi 5 nomi e «…»: " + r[:60])
+    rotto_avvio = avvio_e708()
+    controlla("ATTENZIONE: segni di conflitto" in rotto_avvio and "in 7 file del ramo" in rotto_avvio
+              and 0 <= rotto_avvio.find("segni di conflitto") < rotto_avvio.find("Leggi docs/ERRORI.md"),
+              "E708: avvio vero su un ramo coi segni → l'ATTENZIONE c'è, prima della frase fissa: "
+              + rotto_avvio[max(0, rotto_avvio.find("ATTENZIONE: segni")):][:70])
 print(f"ERRORI: {errori}")
 sys.exit(1 if errori else 0)
