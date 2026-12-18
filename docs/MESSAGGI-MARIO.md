@@ -2,24 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-15 12:44 · 01Rwcxc48Y5h
-se hai bisogno di risposte a domande fai in modo chiaro una alla volta e che si capisca facilmente
-
-## 2026-12-15 13:06 · 01Rwcxc48Y5h
-ho uno account da 200 per app lavoro e a volte anche le mie private quando questo finisce e questo è il mio da 100 che finisce prima
-
-## 2026-12-15 15:34 · 01Rwcxc48Y5h
-Fable vai e quanto manca al completamento di tutto?
-
-## 2026-12-15 17:59 · 01Rwcxc48Y5h
-continua da solo
-
-## 2026-12-15 19:15 · 01Rwcxc48Y5h
-vai con Fable
-
-## 2026-12-15 20:45 · 01Rwcxc48Y5h
-che percentuale sei di completamento di kit e con grafica fammi capire i  modo semplice e moderno e chiaro cosa hai cambiato migliorie pro contro guadagni ecc ecc ecc cosa manca a che percentuale ecc ecc ecc
-
 ## 2026-12-15 23:08 · 01Rwcxc48Y5h
 dove?
 
@@ -297,3 +279,21 @@ ok bravo  4
 
 ## 2026-12-18 15:47 · 01WTjqUtM4X1
 Devi essere bravo anche a capire quale pensiero ti serve, eh. Adesso sono dovuto intervenire io, se no facevamo un lavoro certosino.
+
+## 2026-12-18 16:19 · 01WTjqUtM4X1
+Sì, a tutti, solo che per consumare i minuti di GitHub vorrei dei propri minuti, nel senso che non mi vanno a toccare i minuti di altri. Io voglio che ogni progetto abbia i propri limiti, ecco, perché non voglio che magari, cosa ne so, per un mio lavorare, ti faccio un esempio, sul motore Claude mi va a consumare i limiti di un cliente, di un progetto di un cliente. Quindi ogni progetto ha un cliente e il cliente deve consumare i propri limiti, poi gratuiti. Poi quando il cliente mi accetterà la carta per aumentare i limiti, questo problema non sussiste. Però immaginati se c'è un bug, mi va a consumare, ad esempio, come in questo caso, no? Ipotizziamo una cosa abbastanza assurda, però per farti capire. Immaginiamoci che ci sia un bug che mi va a leggere in continuazione su GitHub e mi consuma un sacco di minuti. Il cliente ha collegato una carta, cioè gli andiamo a consumare i soldi del cliente, no, non va bene. Se ci sono degli errori è perché li ha generati il proprio progetto, e allora ha un senso, cioè non so se mi sono spiegato.
+
+## 2026-12-18 16:19 · 01WTjqUtM4X1
+Ma possono essere limiti su Firebase, limiti su Cloudflare, eccetera, eccetera.
+
+## 2026-12-18 16:26 · 01WTjqUtM4X1
+1 Vai avanti da solo, se ti serve Fable usa Fable solo per le cose che può fare solo Fable, per non perdere pensiero o idee, insomma il motore di Fable lo utilizziamo per cose che pensiamo che le può fare solo lui, e anche la forza di pensiero la decidi tu in base a quanto ce n'è necessità. Per le cose molto base le possiamo far fare a Opus e continua da solo, al meglio, con massima cura, perché è il cuore principale di tutto il programma. Le priorità mie te le ricordi, che sono un'attenzione a non sprecare i token nel mio metodo di lavoro, mantenere la massima lucidità e pensiero, che lavori al meglio Claude, che mi dia una mano in tutti i progetti, ecco, mi deve dare proprio una mano a lavorare con correzioni, con idee, con miglioramenti, con soluzioni, con cose geniali, con pareri, insomma mi deve proprio dare una mano con correzione di problemi, con conflitti, con alternative, insomma mi hai capito, no?
+
+## 2026-12-18 16:53 · 01WTjqUtM4X1
+Quando parli di impronta cosa significa?
+
+## 2026-12-18 16:59 · 01WTjqUtM4X1
+ok continua da solo
+
+## 2026-12-18 17:05 · 01WTjqUtM4X1
+Scusami un attimo, ma se creiamo un kit, tipo un kit su un posto, comune per tutti, e tutti lo leggono, qual è il problema? Cioè, non capisco. Se creiamo un posto condiviso su tutti, tanto GitHub ce l'hanno tutti e due gli account. Se creiamo un posto su GitHub o su non lo so, sulla qualche idea del genere, creiamo un posto che lo possono leggere tutti e lì ognuno modifica, i due account possono modificare il kit, no? Che dici? E ovviamente con le tracce di chi l'ha fatto, per evitare problematiche, chi l'ha fatto e cosa hanno fatto. No, così non consumiamo, nessuno consuma niente. Ok, un po' di token, ma è normale, no? Anche in questo messaggio che ti sto mandando stavo utilizzando token, è normale.

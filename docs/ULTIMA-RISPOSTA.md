@@ -1,8 +1,11 @@
-# Ultima risposta di Claude (18/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (18/12/2026 17:05 ora italiana)
 
-Terzo messaggio di 5 arrivato: `settings.json` e la guida `chat-parallela` sono identici agli originali. Siamo a 14 file su 17, e 13 sono identici. Mancano 2 messaggi.
+Ho capito: chiedi perché non usare un solo posto comune, che tutti leggono e dove i due account possono modificare il kit lasciando traccia, così nessuno consuma minuti.
 
-───
-⚠️ **Aspettano te: 1**
-- Principale r27 · B25 · SOLO DAL COMPUTER
-- 🔎 Da provare: 5 (prove nell'app, non sono domande): [pagina «Da fare per Mario»](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
+La tua idea è giusta, ed è già metà del piano: quel posto comune è **la casa del kit**, cioè questo repo.
+- È **pubblico**: tutti i progetti e tutti e due gli account lo possono leggere.
+- Tutti e due gli account possono modificarlo.
+- Le **tracce** ci sono già: ogni modifica è un **commit**, che dice chi, cosa e quando. Ogni cambio importante ha anche il file col tuo sì.
+- Leggerlo non costa minuti a nessuno.
+
+Il problema …
