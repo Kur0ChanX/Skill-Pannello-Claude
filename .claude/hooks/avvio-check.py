@@ -946,6 +946,24 @@ CONTROLLO = re.compile(r"^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|�
 NELLA_PAGINA = re.compile(r"📮\s*B(\d+)\b")
 
 
+def segni_conflitto():
+    """15/12/2026 (E708): l'unione di una scorta del 04/12 aveva lasciato 4 segni di conflitto nell'archivio dei messaggi
+    di Mario, trovati per caso 11 giorni dopo. Le prove li vedono nel codice (non si compila), non nei documenti: qui li
+    cerco nei documenti del ramo (md, txt, json; circa 0,1 s). Ramo pulito = niente."""
+    try:
+        out = subprocess.run(["git", "-c", "core.quotepath=off", "grep", "-lE", "^(<{7}|>{7})( |$)", "HEAD", "--",
+                              "*.md", "*.txt", "*.json"], cwd=CWD, capture_output=True, text=True, errors="replace",
+                             timeout=15).stdout
+    except Exception:  # noqa: BLE001  senza git o fuori tempo: l'avvio va avanti
+        return ""
+    file = [r.partition(":")[2] for r in out.splitlines() if r.strip()]
+    if not file:
+        return ""
+    return (f"ATTENZIONE: segni di conflitto («<<<<<<<» o «>>>>>>>» a inizio riga) in {len(file)} file del ramo: "
+            f"{', '.join(file[:5])}{' …' if len(file) > 5 else ''}. Un'unione finita male: togli i segni tenendo il testo "
+            "giusto (nell'archivio dei messaggi: tutto il testo), poi commit e push (E708).")
+
+
 def aspettano_te(catena="", quante=3):
     # Mario 12/11 12:3x (Giri 49): «meno righe una volta che ne faccio una però ritorna una nuova che non si vedeva o
     # nuova appena uscita in ordine di sessione catena corrente poi le altre e di urgenza». Il blocco in fondo a ogni
@@ -1153,6 +1171,7 @@ if __name__ == "__main__":
         avvisi.append(pannello_vecchio())  # C6 20-2
         avvisi.append(attributi_mancanti())  # C511 p.25
         avvisi.append(fase("scorte", controlla_scorta, mia))
+        avvisi.append(segni_conflitto())  # E708 (Kit 81 di RVC, preso con C17 K4): dopo le scorte, che sono unioni
         avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
         avvisi.append(fase("consegne superate", consegne_superate, mia))  # C575 E2
         # C469 fase 2 (rapporto 14 voce 6): riavvio del contenitore = scorta di questa sessione già su GitHub, o «resume».
