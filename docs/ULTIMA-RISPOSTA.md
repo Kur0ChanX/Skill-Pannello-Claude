@@ -1,27 +1,16 @@
-# Ultima risposta di Claude (18/12/2026 17:16 ora italiana)
+# Ultima risposta di Claude (19/12/2026 00:17 ora italiana)
 
-Ho capito: le chat ora restano sempre le stesse grazie al riassunto automatico. Quindi potrebbero essere loro a controllare ogni tanto se c'è un kit nuovo e a installarlo, spendendo pochi token.
+Alle 00:15 il contenitore si è riavviato. Non ho toccato niente: adesso sul kit lavora solo la Casa del Kit, un account alla volta.
 
-💡 **PARERE**: è un'idea molto buona, credo migliore delle 4 della domanda B345. La chiamo **scelta 5**. Ecco come funzionerebbe:
+───
+✅ La tua preoccupazione: l'altra chat non ha inventato niente
+La Casa del Kit ha seguito le regole del recap. Ha scritto il file `docs/per-il-kit/DAL-KIT.md`, con:
+- le fonti che ha usato;
+- ogni punto del recap segnato come fatto, cambiato o aperto, ognuno col passo del suo piano;
+- «non risulta» dove il dato non c'era.
 
-1. **Il controllo lo fa un hook, non Claude.** Un **hook** è un programmino che parte da solo, senza far pensare Claude, quindi costa **zero token**. Ogni 2 ore circa, e quando la chat riparte, legge un file di poche righe nella casa: «qual è l'ultimo kit?».
-2. **Niente …
+Delle 52 correzioni, quasi tutte sono già entrate nel kit fra le versioni 77 e 79. Le altre le porta qui lei.
 
-## Domande a Mario
-
-❓ **DOMANDE**
-**DOMANDA B345** 🛑 (aggiornata): dove gira l'aggiornamento del kit nei progetti?
-1 · PC di casa · 2 · GitHub del cliente · 3 · chiave · 4 · a mano · **5 · la chat si aggiorna da sola con un hook (la tua idea)**
-**Consiglio: 5**, se le due prove riescono. Se una fallisce, si torna alla 1.
-
-Rispondi col numero.
-
-⚠️ **Aspettano te: 2**
-- 18/12 · 🛑 · Casa del Kit r3 · B345 · questa domanda
-- 16/12 · Principale r27 · B25 · 👉 C9: solo dal computer
-
-Aiutanti: Fable (pensiero alto) sta ancora lavorando su K6.
-
-
-
-_🧠 Sforzo: Opus · Extra · nessun cambio_
+───
+⚠️ ATTENZIONE
+- **Un …
