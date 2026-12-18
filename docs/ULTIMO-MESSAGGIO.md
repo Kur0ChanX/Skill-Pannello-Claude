@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (18/12/2026 15:47 ora italiana)
+# Ultimo messaggio di Mario (18/12/2026 16:26 ora italiana)
 
-Devi essere bravo anche a capire quale pensiero ti serve, eh. Adesso sono dovuto intervenire io, se no facevamo un lavoro certosino.
+1 Vai avanti da solo, se ti serve Fable usa Fable solo per le cose che può fare solo Fable, per non perdere pensiero o idee, insomma il motore di Fable lo utilizziamo per cose che pensiamo che le può fare solo lui, e anche la forza di pensiero la decidi tu in base a quanto ce n'è necessità. Per le cose molto base le possiamo far fare a Opus e continua da solo, al meglio, con massima cura, perché è il cuore principale di tutto il programma. Le priorità mie te le ricordi, che sono un'attenzione a non sprecare i token nel mio metodo di lavoro, mantenere la massima lucidità e pensiero, che lavori al meglio Claude, che mi dia una mano in tutti i progetti, ecco, mi deve dare proprio una mano a lavorare con correzioni, con idee, con miglioramenti, con soluzioni, con cose geniali, con pareri, insomma mi deve proprio dare una mano con correzione di problemi, con conflitti, con alternative, insomma mi hai capito, no?
