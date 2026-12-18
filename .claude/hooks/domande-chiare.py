@@ -46,7 +46,8 @@ MOVIMENTO = re.compile(r'animazion|animat|video|\bonda\b|sfum|transizion|scorrim
                        re.I)
 MEDIA = re.compile(r'archivio/[\w./+-]+\.(?:mp4|webm|mov|gif|png|jpe?g)', re.I)
 VIDEO = ('.mp4', '.webm', '.mov', '.gif')
-RIGA_CATENA = re.compile(r"^-\s*\d{2}/\d{2}\s*·\s*\S+\s+([^\W\d][\w']*)\s+(\d+|r[1-9]\d*)(?:\s*→\s*(\d+))?\s*·")
+# C18 (Mario 18/12 «Casa del Kit»): nome della catena fino a 4 parole; «r2» o un numero non sono parole del nome
+RIGA_CATENA = re.compile(r"^-\s*\d{2}/\d{2}\s*·\s*\S+\s+([^\W\d][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3})\s+(\d+|r[1-9]\d*)(?:\s*→\s*(\d+))?\s*·")
 # C469 fase 2 (rodato dal vivo): la riga corta in fondo a ogni messaggio non ripete la domanda; la foto va con quella intera
 # kit 38.27 (Mario 11/11 19:3x): il promemoria è un blocco: la riga «Aspettano te: N» più le righe «- …» sotto
 RIGA_CORTA = re.compile(r'^[\s>*_]*(?:⚠️\s*)?Aspettano te\s*:.*$(?:\n[ \t]*[-·•].*$)*', re.M)

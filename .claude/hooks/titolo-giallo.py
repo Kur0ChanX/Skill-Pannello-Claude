@@ -175,7 +175,8 @@ def righe_aspetta(progetto):
     return righe
 
 
-CATENA = re.compile(r"^\S+ \S+ ([^\W\d_][\w'’]*) (\d+|r[1-9]\d*)( ❓\d+(?: → \d+)?| [❔❓])? · ")
+# C18 (Mario 18/12 «Casa del Kit»): nome della catena fino a 4 parole; «r2» o un numero non sono parole del nome
+CATENA = re.compile(r"^\S+ \S+ ([^\W\d_][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3}) (\d+|r[1-9]\d*)( ❓\d+(?: → \d+)?| [❔❓])? · ")
 DOMANDE_NELLA_RIGA = re.compile(r'(\d+) domande')
 VERDI = ('🟢', '🟩', '💚', '✳️', '📗')
 

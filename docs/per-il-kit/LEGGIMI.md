@@ -252,3 +252,9 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 - Cosa è successo: la mod Sforzo aggiunge la sua riga in fondo a ogni risposta; `da-solo.py` guardava l'ultima riga e non trovava mai «LAVORO FINITO».
 - Correzione: `RIGA_SFORZO` in `.claude/hooks/da-solo.py`: la riga «🧠 Sforzo» si salta (righe crude, grezze e ultime 3).
 - Prova: `tools/test-da-solo.py` (caso E38 e controprova: rossa prima della correzione, verde dopo).
+
+## 53. Titoli: nome della catena di più parole (18/12, C18; Mario «La sessione si può chiamare Casa del Kit», poi «staccato» = sì)
+- Cosa è successo: il controllo dei titoli voleva il nome della catena in una parola sola; la catena «Casa del Kit» doveva chiamarsi «CasaDelKit».
+- Correzione: nome fino a 4 parole, solo se la tabella «## Catene» di `docs/CHI-FA-COSA.md` lo ha così (sennò come prima: una parola); «r2» o un numero non sono mai parole del nome. Contatore delle versioni col trattino: `.claude/riassunti/Casa-del-Kit.json`. File: `titolo-forma.py`, `titolo-giallo.py`, `domande-chiare.py`, `ponte-riassunto.py`.
+- Prove: `tools/test-titolo-forma.py`, `test-titolo-giallo.py`, `test-domande-chiare.py`, `test-ponte-riassunto.py` (casi C18: rossi prima, verdi dopo); `tutte-le-prove.py` 66/66 verdi; titolo vero «📗 🧩 Casa del Kit r2 · piano del kit» accettato.
+- Patch: `docs/per-il-kit/2026-12-18-titoli-piu-parole.patch` (8 file).

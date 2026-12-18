@@ -1,0 +1,150 @@
+diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
+index a675a33..f2ee000 100644
+--- a/.claude/hooks/domande-chiare.py
++++ b/.claude/hooks/domande-chiare.py
+@@ -46,7 +46,8 @@ MOVIMENTO = re.compile(r'animazion|animat|video|\bonda\b|sfum|transizion|scorrim
+                        re.I)
+ MEDIA = re.compile(r'archivio/[\w./+-]+\.(?:mp4|webm|mov|gif|png|jpe?g)', re.I)
+ VIDEO = ('.mp4', '.webm', '.mov', '.gif')
+-RIGA_CATENA = re.compile(r"^-\s*\d{2}/\d{2}\s*·\s*\S+\s+([^\W\d][\w']*)\s+(\d+|r[1-9]\d*)(?:\s*→\s*(\d+))?\s*·")
++# C18 (Mario 18/12 «Casa del Kit»): nome della catena fino a 4 parole; «r2» o un numero non sono parole del nome
++RIGA_CATENA = re.compile(r"^-\s*\d{2}/\d{2}\s*·\s*\S+\s+([^\W\d][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3})\s+(\d+|r[1-9]\d*)(?:\s*→\s*(\d+))?\s*·")
+ # C469 fase 2 (rodato dal vivo): la riga corta in fondo a ogni messaggio non ripete la domanda; la foto va con quella intera
+ # kit 38.27 (Mario 11/11 19:3x): il promemoria è un blocco: la riga «Aspettano te: N» più le righe «- …» sotto
+ RIGA_CORTA = re.compile(r'^[\s>*_]*(?:⚠️\s*)?Aspettano te\s*:.*$(?:\n[ \t]*[-·•].*$)*', re.M)
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index e91af0a..19293e4 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -452,9 +452,10 @@ def _versioni(nome):
+     """B311: contatore delle versioni «r<N>» della catena, .claude/riassunti/<Nome>.json = {r: l'ultima data, prossima: N
+     riservata alla chat nuova o null, sessioni: {id: {base, r}}}; legge anche il file di prima {sessione, base, r}.
+     → (percorso relativo, dati) o (None, None) se il nome è strano."""
+-    if not nome or not re.fullmatch(r"[^\W\d_][\w'’]*", nome):
++    # C18 (Mario 18/12 «Casa del Kit»): fino a 4 parole, file col trattino (Casa-del-Kit.json); «r2» non è una parola
++    if not nome or not re.fullmatch(r"[^\W\d_][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3}", nome):
+         return None, None
+-    rel = os.path.join('.claude', 'riassunti', f'{nome}.json')
++    rel = os.path.join('.claude', 'riassunti', f"{nome.replace(' ', '-')}.json")
+     try:
+         with open(os.path.join(DIR, rel), encoding='utf-8') as f:
+             v = json.load(f)
+diff --git a/.claude/hooks/titolo-forma.py b/.claude/hooks/titolo-forma.py
+index 27a00ec..9ffd3d9 100644
+--- a/.claude/hooks/titolo-forma.py
++++ b/.claude/hooks/titolo-forma.py
+@@ -49,6 +49,11 @@ def forma_di(segno):
+     return None
+ 
+ 
++# C18 (Mario 18/12 «La sessione si può chiamare Casa del Kit»; «staccato» = sì): il nome della catena può avere fino
++# a 4 parole («Casa del Kit»), solo se la tabella «## Catene» lo ha così; «r2» o un numero non sono mai parole del nome.
++NOME = r"[^\W\d_][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3}"
++
++
+ def linee(progetto):
+     """→ {nome della catena (minuscolo): forma} dalla tabella «## Catene» di docs/CHI-FA-COSA.md; {} se manca."""
+     try:
+@@ -95,7 +100,10 @@ def controlla(titolo, tabella=None, nuova=False, versione=None):
+     # B311 (Mario 10/12: «solo concierge e r», «diamogli un nome e una versione»; 20:1x «perché ti chiami ancora con il
+     # numero correggi il problema dalla radice»): catena con la Compattazione Ynoy → la versione «r<N>» al posto del numero
+     # da quando la chat nasce (+1 a ogni riassunto e a ogni chat nuova, mai indietro; contatore in ponte-riassunto.py).
+-    m = re.fullmatch(r"([^\W\d_][\w'’]*) (\d+|r[1-9]\d*)(?: ❓(\d+)(?: → (\d+))?)?", catena)
++    m = re.fullmatch(rf"({NOME}) (\d+|r[1-9]\d*)(?: ❓(\d+)(?: → (\d+))?)?", catena)
++    if m and ' ' in m.group(1) and m.group(1).lower() not in (tabella or {}):
++        return (f'«{m.group(1)}»: un nome di più parole solo se la catena è scritta così nella tabella «## Catene» '
++                'di docs/CHI-FA-COSA.md (C18); sennò una parola sola (Principale 466)')
+     if not m:
+         return (f'«{catena}»: serve il nome della catena in una parola, spazio, numero (Principale 466, Scorte 68) '
+                 'o, dopo un riassunto, la versione «r<N>» (Concierge r3)')
+@@ -137,7 +145,7 @@ def versione_attesa(titolo, progetto, nuova, bersaglio):
+     (contatore in ponte-riassunto.py: la mia, o la prossima per una chat nuova); None = catena coi numeri, titolo di
+     un'altra sessione o qualunque errore."""
+     try:
+-        m = re.match(r"\S+ \S+ ([^\W\d_][\w'’]*) ", ' '.join(str(titolo).split()))
++        m = re.match(rf"\S+ \S+ ({NOME}) ", ' '.join(str(titolo).split()))
+         sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
+         if not m or not sid or (not nuova and bersaglio and str(bersaglio).split('_', 1)[-1] != sid):
+             return None
+diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
+index 802cc51..0d4c490 100644
+--- a/.claude/hooks/titolo-giallo.py
++++ b/.claude/hooks/titolo-giallo.py
+@@ -175,7 +175,8 @@ def righe_aspetta(progetto):
+     return righe
+ 
+ 
+-CATENA = re.compile(r"^\S+ \S+ ([^\W\d_][\w'’]*) (\d+|r[1-9]\d*)( ❓\d+(?: → \d+)?| [❔❓])? · ")
++# C18 (Mario 18/12 «Casa del Kit»): nome della catena fino a 4 parole; «r2» o un numero non sono parole del nome
++CATENA = re.compile(r"^\S+ \S+ ([^\W\d_][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3}) (\d+|r[1-9]\d*)( ❓\d+(?: → \d+)?| [❔❓])? · ")
+ DOMANDE_NELLA_RIGA = re.compile(r'(\d+) domande')
+ VERDI = ('🟢', '🟩', '💚', '✳️', '📗')
+ 
+diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
+index ce199d9..b3f0258 100644
+--- a/tools/test-domande-chiare.py
++++ b/tools/test-domande-chiare.py
+@@ -262,4 +262,9 @@ for frase in ("- Ho tolto la regola «se non rispondi, scelgo io» da tutte le c
+               "- Se non rispondi, la domanda resta in «Aspettano te» e vado avanti con il resto.",
+               "> Mario: «se non rispondo scegli tu, a me non mi va bene»", "```\nse non rispondi vado col 1\n```"):
+     passa("✅ FATTO\n" + frase, f"non è una scelta al posto di Mario: {frase[:30]}")
++# C18 (Mario 18/12 «Casa del Kit»): riga di «Aspetta Mario» di una catena di più parole
++r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u, sys; s = u.spec_from_file_location('h', sys.argv[1]); m = u.module_from_spec(s); s.loader.exec_module(m); "
++                    "x = m.RIGA_CATENA.match(sys.argv[2]); print(x and (x.group(1), x.group(2)))", HOOK,
++                    "- 18/12 · 📒 Casa del Kit r2 · scegli strada"], capture_output=True, text=True, timeout=30)
++controlla(r.stdout.strip() == "('Casa del Kit', 'r2')", "C18: riga di Aspetta Mario di una catena di più parole", r.stdout + r.stderr)
+ print(f"OK domande-chiare: {ok_n} controlli")
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 7f18611..6735529 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -443,6 +443,10 @@ controlla(funz("m.versione_chat('Cucina')", 'cse_X') == '20' and funz("m.version
+           'B311 radice: file di prima {sessione, base, r} letto (X resta r20, nuova r21)')
+ controlla(versione('Altra', 1, 'cse_A') == '1 False', 'B311: catena alle consegne → metodo_riassunto falso (niente riga del titolo)')
+ controlla(versione('../x', 1, 'cse_A').startswith('None'), 'B311: nome strano → nessun file')
++# C18 (Mario 18/12 «Casa del Kit»): nome di più parole → file col trattino; «r2» non è una parola del nome
++controlla(funz("m._versioni('Casa del Kit')", 'cse_A') == '.claude/riassunti/Casa-del-Kit.json', 'C18: più parole → Casa-del-Kit.json')
++controlla(funz("m._versioni('Casa r2')", 'cse_A') == 'None', 'C18: «r2» non entra nel nome')
++controlla(funz("m._versioni('Casa  del')", 'cse_A') == 'None', 'C18: due spazi di fila → nome strano')
+ vfile.unlink()
+ tab.unlink()
+ (d / '.claude' / 'riassunto.json').unlink()
+diff --git a/tools/test-titolo-forma.py b/tools/test-titolo-forma.py
+index 96e728e..0083f86 100644
+--- a/tools/test-titolo-forma.py
++++ b/tools/test-titolo-forma.py
+@@ -18,6 +18,7 @@ CHI = """# Chi fa cosa
+ | Scorte | cuori | 💚 💛 ❤️ 🖤 | 68 | z |
+ | Atlante | stelle | ✳️ ✴️ ❌ ✖️ | 56 | w |
+ | Risparmio | libri (riserva) | 📗 📒 📕 📓 | 11 | r |
++| Casa del Kit | libri | 📗 📒 📕 📓 | 1 | k |
+ 
+ ## Zone fisse
+ """
+@@ -68,6 +69,11 @@ with tempfile.TemporaryDirectory() as d:
+     prova('troppe parole', '🟢 🧪 Principale 466 · import dei clienti di tutti', False, cartella=d)
+     prova('senza nome della catena', '🟢 🧪 466 · kit', False, cartella=d)
+     prova('nome di due parole', '🟢 🧪 Chat principale 466 · kit', False, cartella=d)
++    # C18 (Mario 18/12 «La sessione si può chiamare Casa del Kit»; «staccato»): più parole solo se la tabella le ha così
++    prova('C18: nome di più parole scritto nella tabella', '📗 🧪 Casa del Kit 2 · piano del kit', True, cartella=d)
++    prova('C18: più parole col ❓', '📒 🧪 Casa del Kit 2 ❓1 · scegli strada', True, cartella=d)
++    prova('C18: più parole NON nella tabella', '📗 🧪 Casa del Bosco 2 · piano', False, cartella=d)
++    prova('C18: più parole, forma sbagliata', '🟩 🧪 Casa del Kit 2 · piano', False, cartella=d)
+     prova('vecchio ✅', '✅ 🧪 Principale 465 · fatto', False, cartella=d)
+     prova('senza icona', '🟢 Principale 466 · kit', False, cartella=d)
+     prova('❓N col verde (domande aperte, C454)', '🟢 🧪 Principale 535 ❓5 · colori Planner', True, cartella=d)
+diff --git a/tools/test-titolo-giallo.py b/tools/test-titolo-giallo.py
+index 3cf35fe..88d1e31 100644
+--- a/tools/test-titolo-giallo.py
++++ b/tools/test-titolo-giallo.py
+@@ -333,4 +333,10 @@ scrivi([utente("a"), titolo("🟢 🧪 Principale r3 · lavoro"), esito(), utent
+ out, fuori = inizio_auto()
+ controlla(out == "", "01-2: ultimo titolo verde → silenzio", out)
+ 
++# C18 (Mario 18/12 «Casa del Kit»): il nome della catena può avere più parole; «r2» resta la versione
++r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u, sys; s = u.spec_from_file_location('h', sys.argv[1]); m = u.module_from_spec(s); s.loader.exec_module(m); "
++                    "print([(x.group(1), x.group(2)) if x else None for x in map(m.CATENA.match, sys.argv[2:])])", HOOK,
++                    "📗 🧪 Casa del Kit r2 ❓1 · piano", "🟢 🧪 Principale 466 · kit"], capture_output=True, text=True, timeout=30)
++controlla(r.stdout.strip() == "[('Casa del Kit', 'r2'), ('Principale', '466')]", "C18: catena di più parole letta col numero giusto", r.stdout + r.stderr)
++
+ print(f"ok {ok_n} controlli · ERRORI: 0")

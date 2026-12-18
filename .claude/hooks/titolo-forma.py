@@ -49,6 +49,11 @@ def forma_di(segno):
     return None
 
 
+# C18 (Mario 18/12 «La sessione si può chiamare Casa del Kit»; «staccato» = sì): il nome della catena può avere fino
+# a 4 parole («Casa del Kit»), solo se la tabella «## Catene» lo ha così; «r2» o un numero non sono mai parole del nome.
+NOME = r"[^\W\d_][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3}"
+
+
 def linee(progetto):
     """→ {nome della catena (minuscolo): forma} dalla tabella «## Catene» di docs/CHI-FA-COSA.md; {} se manca."""
     try:
@@ -95,7 +100,10 @@ def controlla(titolo, tabella=None, nuova=False, versione=None):
     # B311 (Mario 10/12: «solo concierge e r», «diamogli un nome e una versione»; 20:1x «perché ti chiami ancora con il
     # numero correggi il problema dalla radice»): catena con la Compattazione Ynoy → la versione «r<N>» al posto del numero
     # da quando la chat nasce (+1 a ogni riassunto e a ogni chat nuova, mai indietro; contatore in ponte-riassunto.py).
-    m = re.fullmatch(r"([^\W\d_][\w'’]*) (\d+|r[1-9]\d*)(?: ❓(\d+)(?: → (\d+))?)?", catena)
+    m = re.fullmatch(rf"({NOME}) (\d+|r[1-9]\d*)(?: ❓(\d+)(?: → (\d+))?)?", catena)
+    if m and ' ' in m.group(1) and m.group(1).lower() not in (tabella or {}):
+        return (f'«{m.group(1)}»: un nome di più parole solo se la catena è scritta così nella tabella «## Catene» '
+                'di docs/CHI-FA-COSA.md (C18); sennò una parola sola (Principale 466)')
     if not m:
         return (f'«{catena}»: serve il nome della catena in una parola, spazio, numero (Principale 466, Scorte 68) '
                 'o, dopo un riassunto, la versione «r<N>» (Concierge r3)')
@@ -137,7 +145,7 @@ def versione_attesa(titolo, progetto, nuova, bersaglio):
     (contatore in ponte-riassunto.py: la mia, o la prossima per una chat nuova); None = catena coi numeri, titolo di
     un'altra sessione o qualunque errore."""
     try:
-        m = re.match(r"\S+ \S+ ([^\W\d_][\w'’]*) ", ' '.join(str(titolo).split()))
+        m = re.match(rf"\S+ \S+ ({NOME}) ", ' '.join(str(titolo).split()))
         sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
         if not m or not sid or (not nuova and bersaglio and str(bersaglio).split('_', 1)[-1] != sid):
             return None

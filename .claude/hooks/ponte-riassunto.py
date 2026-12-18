@@ -452,9 +452,10 @@ def _versioni(nome):
     """B311: contatore delle versioni «r<N>» della catena, .claude/riassunti/<Nome>.json = {r: l'ultima data, prossima: N
     riservata alla chat nuova o null, sessioni: {id: {base, r}}}; legge anche il file di prima {sessione, base, r}.
     → (percorso relativo, dati) o (None, None) se il nome è strano."""
-    if not nome or not re.fullmatch(r"[^\W\d_][\w'’]*", nome):
+    # C18 (Mario 18/12 «Casa del Kit»): fino a 4 parole, file col trattino (Casa-del-Kit.json); «r2» non è una parola
+    if not nome or not re.fullmatch(r"[^\W\d_][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3}", nome):
         return None, None
-    rel = os.path.join('.claude', 'riassunti', f'{nome}.json')
+    rel = os.path.join('.claude', 'riassunti', f"{nome.replace(' ', '-')}.json")
     try:
         with open(os.path.join(DIR, rel), encoding='utf-8') as f:
             v = json.load(f)
