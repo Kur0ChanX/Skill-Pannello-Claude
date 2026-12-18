@@ -1,8 +1,5 @@
-# Ultima risposta di Claude (18/12/2026 16:08 ora italiana)
+# Ultima risposta di Claude (18/12/2026 17:04 ora italiana)
 
-Terzo messaggio di 5 arrivato: `settings.json` e la guida `chat-parallela` sono identici agli originali. Siamo a 14 file su 17, e 13 sono identici. Mancano 2 messaggi.
+Ho trovato perché il programma mi aveva ridato il numero B342. Quando una domanda ha la risposta, la sua riga esce dalla lista «Da fare». Nel file del lavoro avevo scritto il numero senza il segno 📮, che è quello che il programma cerca, così B342 sembrava libero. Ho rimesso il segno a tutti i numeri usati e ora il programma dà B346, quello giusto. La lezione è nel diario degli errori (E40).
 
-───
-⚠️ **Aspettano te: 1**
-- Principale r27 · B25 · SOLO DAL COMPUTER
-- 🔎 Da provare: 5 (prove nell'app, non sono domande): [pagina «Da fare per Mario»](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
+Il prossimo passo è K14. Fa sì che da un progetto si possa aprire solo una sessione «postina», che porta la proposta qui e si chiude. La tua risposta su dove far girare il robot (B345) non lo blocca. …
