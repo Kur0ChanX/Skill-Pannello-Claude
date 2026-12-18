@@ -21,7 +21,6 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 18/12 · 🔴 Principale/Officina · 📮 B35 · 👉 C17: la chat dell'altro account è attiva (2 commit sul ramo nuovo alle 14:02); C17 fermo. Rispondi 1 = riparto io, dopo che hai fermato l'altra · 2 = aspetto il tuo «continua».
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects».
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%».
 - 18/12 · 🟡 Principale r43 · 📮 B12 · 👉 C4: dire alla chat del kit (Officina, altro account) di rileggere il recap nuovo (`docs/per-il-kit/RECAP-2026-12-18.md`, sezioni 0 e 7: regole «niente a memoria» e mappa di tutti gli studi), testo da incollare in chat 18/12. GitHub: quella chat salva già su questo repo (18/12 12:42).
