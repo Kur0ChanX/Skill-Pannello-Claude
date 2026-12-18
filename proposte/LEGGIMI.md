@@ -13,8 +13,8 @@ Qui arrivano le correzioni al kit trovate nei progetti, e qui sta il sì di Mari
 - La stessa proposta due volte: vince il primo push; la seconda chat si riallinea e scrive «già preso».
 
 ## Verdi e rosse
-- Verdi, e solo queste: V1 una prova nuova, o righe solo AGGIUNTE in una prova che c'era · V2 un testo più corto (stesse righe, meno caratteri) fuori dalle zone rosse · V3 un doppione tolto (ogni riga tolta resta uguale in un altro punto del kit). Escono col numero dopo, senza chiedere a Mario.
-- Rosso tutto il resto: codice di hook e strumenti (anche una correzione), righe nuove in regole e skill, soglie, `.github/`, permessi. Fuori lista o dubbio = rossa.
+- Verdi, e solo queste: V1 una prova NUOVA (un file `tools/test-*` che prima non c'era; in una prova che c'era anche una riga solo aggiunta è rossa) · V2 un testo più corto fuori dalle zone rosse: stesse righe, tolte solo parole vuote di una lista chiusa («ovviamente», «infatti», «difatti», «insomma», «peraltro», «inoltre»), tutto il resto uguale carattere per carattere; mai in un titolo, nel codice o fra virgolette · V3 un doppione tolto (ogni riga tolta resta uguale in un altro punto del kit). Escono col numero dopo, senza chiedere a Mario.
+- Rosso tutto il resto: codice di hook e strumenti (anche una correzione), righe nuove in regole, skill e prove che c'erano, soglie, `.github/`, permessi. Fuori lista o dubbio = rossa.
 - Le rosse aspettano in `in-attesa/` e arrivano a Mario a gruppi, in una scheda. Col suo sì nasce il file del sì in `approvate/`.
 - `prese/`: le proposte già entrate in un numero del kit.
 
