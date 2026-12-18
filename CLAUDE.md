@@ -2,7 +2,7 @@
 @docs/kit-progetto/REGOLE.md
 
 Sopra il kit (uguale in tutti i progetti, versione in `docs/kit-progetto/VERSIONE`); qui solo il progetto, che nei dettagli vince. Tetto: ~1.000 token (lo controlla l'hook `kit-check.py`).
-- Repo `Kur0ChanX/Skill-Pannello-Claude`, ramo unico **`claude/laughing-dirac-w3iiea`** (`.claude/ramo-di-lavoro.txt`). Titoli `<segno> 🧩 <Nome> <numero> · <cosa fa>` (es. «🟢 🧩 Principale 12 · scegli fornitore»; catene in `docs/CHI-FA-COSA.md`; REGOLE.md «Titoli»). Altri progetti di Mario: RVC 🛎️, Jona Ordini 👨🏻‍🍳, SPA Sensorial 🫒, EdilCannas 🏗️, Guida Disneyland 🏰, Pronti in Tavola 🍝.
+- Repo `Kur0ChanX/Skill-Pannello-Claude`, ramo unico **`claude/kit-ramo-definitivo`** dal 18/12 (`.claude/ramo-di-lavoro.txt`; il vecchio `claude/laughing-dirac-w3iiea` resta, 🔒). Titoli `<segno> 🧩 <Nome> <numero> · <cosa fa>` (es. «🟢 🧩 Principale 12 · scegli fornitore»; catene in `docs/CHI-FA-COSA.md`; REGOLE.md «Titoli»). Altri progetti di Mario: RVC 🛎️, Jona Ordini 👨🏻‍🍳, SPA Sensorial 🫒, EdilCannas 🏗️, Guida Disneyland 🏰, Pronti in Tavola 🍝.
 - Il resto quando serve: skill del kit (`consegne` 🔒, `chat-parallela`, `cambio-account` 🔒, `pr`, `nuova-regola`, `ricerca-aggiornata`). Servizi esterni: prima le guide giuste in `docs/` (`GUIDA-*.md` o `GUIDE-GIUSTE.md`).
 
 ## Compact instructions
