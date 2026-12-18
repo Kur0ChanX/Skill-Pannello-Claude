@@ -262,4 +262,9 @@ for frase in ("- Ho tolto la regola «se non rispondi, scelgo io» da tutte le c
               "- Se non rispondi, la domanda resta in «Aspettano te» e vado avanti con il resto.",
               "> Mario: «se non rispondo scegli tu, a me non mi va bene»", "```\nse non rispondi vado col 1\n```"):
     passa("✅ FATTO\n" + frase, f"non è una scelta al posto di Mario: {frase[:30]}")
+# C18 (Mario 18/12 «Casa del Kit»): riga di «Aspetta Mario» di una catena di più parole
+r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u, sys; s = u.spec_from_file_location('h', sys.argv[1]); m = u.module_from_spec(s); s.loader.exec_module(m); "
+                    "x = m.RIGA_CATENA.match(sys.argv[2]); print(x and (x.group(1), x.group(2)))", HOOK,
+                    "- 18/12 · 📒 Casa del Kit r2 · scegli strada"], capture_output=True, text=True, timeout=30)
+controlla(r.stdout.strip() == "('Casa del Kit', 'r2')", "C18: riga di Aspetta Mario di una catena di più parole", r.stdout + r.stderr)
 print(f"OK domande-chiare: {ok_n} controlli")

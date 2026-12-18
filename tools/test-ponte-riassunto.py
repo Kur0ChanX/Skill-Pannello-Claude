@@ -443,6 +443,10 @@ controlla(funz("m.versione_chat('Cucina')", 'cse_X') == '20' and funz("m.version
           'B311 radice: file di prima {sessione, base, r} letto (X resta r20, nuova r21)')
 controlla(versione('Altra', 1, 'cse_A') == '1 False', 'B311: catena alle consegne → metodo_riassunto falso (niente riga del titolo)')
 controlla(versione('../x', 1, 'cse_A').startswith('None'), 'B311: nome strano → nessun file')
+# C18 (Mario 18/12 «Casa del Kit»): nome di più parole → file col trattino; «r2» non è una parola del nome
+controlla(funz("m._versioni('Casa del Kit')", 'cse_A') == '.claude/riassunti/Casa-del-Kit.json', 'C18: più parole → Casa-del-Kit.json')
+controlla(funz("m._versioni('Casa r2')", 'cse_A') == 'None', 'C18: «r2» non entra nel nome')
+controlla(funz("m._versioni('Casa  del')", 'cse_A') == 'None', 'C18: due spazi di fila → nome strano')
 vfile.unlink()
 tab.unlink()
 (d / '.claude' / 'riassunto.json').unlink()

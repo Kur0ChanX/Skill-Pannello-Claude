@@ -18,6 +18,7 @@ CHI = """# Chi fa cosa
 | Scorte | cuori | 💚 💛 ❤️ 🖤 | 68 | z |
 | Atlante | stelle | ✳️ ✴️ ❌ ✖️ | 56 | w |
 | Risparmio | libri (riserva) | 📗 📒 📕 📓 | 11 | r |
+| Casa del Kit | libri | 📗 📒 📕 📓 | 1 | k |
 
 ## Zone fisse
 """
@@ -68,6 +69,11 @@ with tempfile.TemporaryDirectory() as d:
     prova('troppe parole', '🟢 🧪 Principale 466 · import dei clienti di tutti', False, cartella=d)
     prova('senza nome della catena', '🟢 🧪 466 · kit', False, cartella=d)
     prova('nome di due parole', '🟢 🧪 Chat principale 466 · kit', False, cartella=d)
+    # C18 (Mario 18/12 «La sessione si può chiamare Casa del Kit»; «staccato»): più parole solo se la tabella le ha così
+    prova('C18: nome di più parole scritto nella tabella', '📗 🧪 Casa del Kit 2 · piano del kit', True, cartella=d)
+    prova('C18: più parole col ❓', '📒 🧪 Casa del Kit 2 ❓1 · scegli strada', True, cartella=d)
+    prova('C18: più parole NON nella tabella', '📗 🧪 Casa del Bosco 2 · piano', False, cartella=d)
+    prova('C18: più parole, forma sbagliata', '🟩 🧪 Casa del Kit 2 · piano', False, cartella=d)
     prova('vecchio ✅', '✅ 🧪 Principale 465 · fatto', False, cartella=d)
     prova('senza icona', '🟢 Principale 466 · kit', False, cartella=d)
     prova('❓N col verde (domande aperte, C454)', '🟢 🧪 Principale 535 ❓5 · colori Planner', True, cartella=d)

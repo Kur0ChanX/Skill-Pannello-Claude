@@ -333,4 +333,10 @@ scrivi([utente("a"), titolo("🟢 🧪 Principale r3 · lavoro"), esito(), utent
 out, fuori = inizio_auto()
 controlla(out == "", "01-2: ultimo titolo verde → silenzio", out)
 
+# C18 (Mario 18/12 «Casa del Kit»): il nome della catena può avere più parole; «r2» resta la versione
+r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u, sys; s = u.spec_from_file_location('h', sys.argv[1]); m = u.module_from_spec(s); s.loader.exec_module(m); "
+                    "print([(x.group(1), x.group(2)) if x else None for x in map(m.CATENA.match, sys.argv[2:])])", HOOK,
+                    "📗 🧪 Casa del Kit r2 ❓1 · piano", "🟢 🧪 Principale 466 · kit"], capture_output=True, text=True, timeout=30)
+controlla(r.stdout.strip() == "[('Casa del Kit', 'r2'), ('Principale', '466')]", "C18: catena di più parole letta col numero giusto", r.stdout + r.stderr)
+
 print(f"ok {ok_n} controlli · ERRORI: 0")
