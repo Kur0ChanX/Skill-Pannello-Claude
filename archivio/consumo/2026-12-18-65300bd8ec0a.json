@@ -1,0 +1,51 @@
+{
+"account": "cba507",
+"sessione": "65300bd8ec0a",
+"giorno": "2026-12-18",
+"turni": 3,
+"peso": 876025,
+"uscita": 51032,
+"contesto_max": 174185,
+"anomalie": [
+"28k token scritti in un turno"
+],
+"remota": "01Rwcxc48Y5h",
+"aiutanti": 0,
+"strumenti": 30,
+"motori": {
+"opus": 876025
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+66,
+4096742,
+168900,
+0,
+51032
+]
+},
+"costo": 3.1915,
+"costo_fredde": 0.7823,
+"memoria_scaduta": 1,
+"ricreati": 97784,
+"fredde": [
+[
+97,
+1972,
+0
+]
+],
+"blocchi": {
+"Stop 7 · Posto da aprire senza collegamento": 1,
+"Stop 8 · Il turno finisce con una": 1
+},
+"esempi_blocchi": {
+"Stop 7 · Posto da aprire senza collegamento": [
+"12:37 · Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti i progetti»): «1. Apri la chat del kit nell'altro account.». Su quella riga il link intero e cl"
+],
+"Stop 8 · Il turno finisce con una": [
+"12:37 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟢 🧩 Principale r43 · aspetta Fable domen»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q"
+]
+}
+}
