@@ -2,21 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-15 09:06 · 01Rwcxc48Y5h
-si continua da solo valuta anche altre strade per migliorare il mio Claude non basarti solo sulle mie idee smontale e confronta con altre tue idee da 0 senza influenzarti dalla mia base pensa fuori dagli schemi in modo geniale e massima intelligenza e soluzioni smart da confrontare con le mie strade mai prese in considerazione prova tutto quello che vuoi pensa profondamente a idee e soluzioni risoluzioni problemi e conflitti, il tutto per lavorare al meglio in tutti i progetti e in tutti e 2 i miei account claude code cloude
-
-## 2026-12-15 10:34 · 01Rwcxc48Y5h
-3
-
-## 2026-12-15 11:21 · 01Rwcxc48Y5h
-attenzioni ad esempio la sessione code dell'app Disney guida fa ancora il passaggio di consegne è normale e chissa quante altre sessione lo faranno
-
-## 2026-12-15 12:06 · 01Rwcxc48Y5h
-se dico publica da solo deve fare le scelte migliori in assoluto in autonomia e publicare da solo mi capita che dico publica da solo e mi fa' domande
-
-## 2026-12-15 12:06 · 01Rwcxc48Y5h
-mettilo in coda questa correzione
-
 ## 2026-12-15 12:09 · 01Rwcxc48Y5h
 metti anche questo in coda, le preferenze le hai mai guardate se vanno bene ottimizzate e performanti al meglio senza conflitti problemi o se se possobo migloorare ulteriormente con idee innovative o geniali?
 
@@ -297,3 +282,18 @@ staccato Conta che ti ho parlato col comando vocale, magari ha attaccato tutte l
 
 ## 2026-12-18 15:12 · 01WTjqUtM4X1
 Conta che alla fine io volevo sempre far nascere un mio kit, ma alla fine inizialmente era nato per un mio sbaglio sul ramo RVC, l'avevo cliccato lì per la mia inesperienza e poi è cresciuto lì il kit. E adesso lo sto staccando da RVC e sto creando un kit valido per tutti e due gli account che mi aiuti a usare Claude al meglio, ecco. Quindi il kit RVC è, diciamo, l'embrione, la base di quello che voglio creare, evolvere del mio kit, che sia ottimizzato e potente, ripeto, per nuove funzioni, risparmio dei token, regole, preferenze, metodo di lavoro, aiuti che mi possono dare, insomma, che si automigliori, la scelta del motore, l'aiuto alla compattazione, insomma ci sono tantissime regole che voglio che senza conflitti, ottimizzati al massimo, che non pesino troppo, che non creino confusione e mi aiutino a lavorare su Claude, ecco, che posso portare su anche l'altro account con facilità. Non sono regole valide su un progetto solo, è proprio il mio metodo di lavoro.
+
+## 2026-12-18 15:38 · 01WTjqUtM4X1
+Ok, mi ha detto che li sta curando Fable, ma con che livello di pensiero? Ti basta per avere un lavoro perfetto?
+
+## 2026-12-18 15:42 · 01WTjqUtM4X1
+alto
+
+## 2026-12-18 15:42 · 01WTjqUtM4X1
+Se c'è bisogno di extra, dimmi extra, o max. Ricordati tutti gli scaglioni che ci sono.
+
+## 2026-12-18 15:42 · 01WTjqUtM4X1
+Per dirti, c'è anche Ultra Code.
+
+## 2026-12-18 15:46 · 01WTjqUtM4X1
+Ok, adesso ti dico quale, ma ti ricordi quali sono tutti gli step?
