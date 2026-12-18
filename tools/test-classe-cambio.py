@@ -1,0 +1,668 @@
+#!/usr/bin/env python3
+# Cosa fa: prova tools/classe-cambio.py (C17 K6, GD 12): per ogni caso un repo git finto, un cambio, e l'esito atteso
+# («verde», «rossa», «niente del kit», uscita). Come si prova: python3 -I tools/test-classe-cambio.py
+# Casi 1-28 = quelli del piano, alla lettera; dal 29 i casi limite. Nessun file vero del progetto, niente rete.
+# Controprova: `--programma <file>` prova un altro programma al posto di quello vero (uno finto deve dare FALLITA).
+import os, re, shutil, subprocess, sys, tempfile
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+PROGRAMMA = os.path.join(QUI, "classe-cambio.py")
+if len(sys.argv) == 3 and sys.argv[1] == "--programma":
+    PROGRAMMA = os.path.abspath(sys.argv[2])
+TUTTE = sys.argv[1:] == ["--tutte"]  # non si ferma al primo caso rosso: li elenca tutti (serve a vedere il rosso PRIMA)
+fallite = []
+ROBOT = "github-actions[bot]"
+KP = "docs/kit-progetto/"
+REGOLE, VERSIONE = KP + "REGOLE.md", KP + "VERSIONE"
+UNO, DUE, CHIUSA = ".claude/skills/uno/SKILL.md", ".claude/skills/due/SKILL.md", ".claude/skills/chiusa/SKILL.md"
+ANALISTA = ".claude/agents/analista.md"
+ELENCO, FUORI = "casa/elenco.txt", "casa/fuori-dal-kit.txt"
+PROVA, PROVA_M, PROVA_JS = "tools/test-kit-check.py", "tools/test-guardia.py", "tools/test-misure.mjs"
+DOPPIO = "- Prima di un lavoro leggo il file dei lavori in corso e scrivo la mia riga.\n"
+SOLA = "- Questa riga vive solo nella skill uno, in nessun altro posto del kit.\n"
+COL_SEGNO = "- La skill delle consegne è una regola bloccata 🔒, come quella del cambio di account.\n"
+MINUTI = "- Oltre 2000 minuti nel mese non lancio più nessun giro fuori da qui.\n"
+SECONDI = "- Le prove locali durano al massimo 90 secondi.\n"
+DUE_NUMERI = "- Al massimo 3 aiutanti e 20 minuti di attesa per ogni lavoro grande.\n"
+SOGLIE = (SECONDI + DUE_NUMERI + "- Al massimo cinque aiutanti insieme per chat.\n- Al massimo V aiutanti per giro.\n"
+          "- Con carico < 20 passo il lavoro alla chat.\n- Ogni cosa una volta sola, salvo gli allarmi che si ripetono.\n")
+SOGLIE += ("- Le voci aperte stanno nel file docs/DA-FARE.md di questo progetto.\n"
+           "- Un file di regole tiene al massimo trecento righe di testo.\n")
+DOPO_SEGNO = "- La riga dopo il segno resta bloccata fino al prossimo titolo del file.\n"
+ok_n = casi_n = 0
+
+BASE = {
+    ELENCO: "# tipo, due spazi, percorso\n" + "".join(f"{t}  {p}\n" for t, p in (
+        ("uguale", PROVA), ("modello", PROVA_M), ("uguale", ".claude/hooks/ora-futura.py"),
+        ("uguale", ".claude/hooks/guardia.py"), ("uguale", ".claude/hooks/promesse.py"),
+        ("uguale", ".claude/hooks/kit-push.py"), ("modello", ".claude/settings.json"), ("uguale", REGOLE),
+        ("uguale", KP + "PREFERENZE-CHAT.txt"), ("uguale", UNO), ("uguale", DUE), ("uguale", CHIUSA),
+        ("uguale", ANALISTA), ("solo-se-manca", "docs/DA-FARE.md"), ("uguale", "tools/attrezzo.py"),
+        ("uguale", ".claude/hooks/vietati.txt"), ("uguale", ".claude/hooks/divieti.md"),
+        ("modello", ".claude/ramo-di-lavoro.txt"), ("uguale", ".claude/zone.txt"), ("uguale", PROVA_JS))),
+    FUORI: "tools/classe-cambio.py\ntools/test-classe-cambio.py\ntools/vecchio.py\n.claude/hooks/solo-casa.py\n",
+    "casa/tolti.txt": "# file che il kit aveva e non ha più\n",
+    "casa/host-permessi.txt": "esempio.invalid\n",
+    "casa/modelli/docs/DA-FARE.md": "# Da fare\n\n## 0. Aspetta Mario\n",
+    "casa/modelli/tools/test-guardia.py": "# prova della guardia, testo puro\nprint('ok')\n",
+    PROVA: "import sys\n\n\ndef controlla(cosa, nome):\n    if not cosa:\n        sys.exit('FALLITA: ' + nome)\n\n\n"
+           "controlla(1 + 1 == 2, 'somma')\ncontrolla(\n    2 > 1,\n    'maggiore')\nprint('OK')\n",
+    PROVA_M: "# prova della guardia\nprint('ok')\n",
+    PROVA_JS: "import assert from 'node:assert';\nfunction controlla(c) { assert.ok(c); }\ncontrolla(1 + 1 === 2);\nconsole.log('OK');\n",
+    "tools/classe-cambio.py": "# finto\nprint('rossa')\n",
+    "tools/test-classe-cambio.py": "# finto\nassert True\nprint('OK')\n",
+    "tools/vecchio.py": "print('solo qui')\n",
+    "tools/attrezzo.py": "print('attrezzo del kit')\nTESTO = '''\n" + SOLA + "'''\n",  # la frase in un programma
+    "tools/sciolto.py": "print('in nessun elenco')\n",
+    ".claude/hooks/ora-futura.py": "import sys\nLIMITE = 5\nsys.exit(0)\n",
+    ".claude/hooks/guardia.py": "import sys\nVIETATI = ['push forzato']\nsys.exit(0)\n",
+    ".claude/hooks/promesse.py": "import json\nesito = {}\nesito['permissionDecision'] = \"deny\"\nprint(json.dumps(esito))\n",
+    ".claude/hooks/kit-push.py": "import sys\nsys.exit(0)\n",
+    ".claude/hooks/solo-casa.py": "import sys\nsys.exit(0)\n",
+    ".claude/hooks/vietati.txt": "git push --force\nrm -rf /\n",  # dati letti da un hook: sono un controllo
+    ".claude/hooks/divieti.md": "- git push --force\n- git reset --hard\n",
+    ".claude/ramo-di-lavoro.txt": "claude/ramo-finto\n",
+    ".claude/zone.txt": "src/ app/ lib/\n",
+    ".claude/settings.json": '{\n  "permissions": {\n    "deny": [\n      "Bash(git push --force:*)"\n    ]\n  }\n}\n',
+    ".claude/riassunto.json": '{"soglia": 70}\n',
+    ANALISTA: "---\nname: analista\nmodel: opus\ndisallowedTools: mcp__claude-code-remote\neffort: high\n---\n"
+              "Sei un aiutante della chat principale. Fai il lavoro del brief e rispondi con un rapporto corto.\n"
+              "Separa quello che hai provato dalle ipotesi in modo chiaro.\n",
+    UNO: "---\nname: uno\ndescription: Usala prima di un lavoro sullo stesso ramo.\nallowed-tools: Read Grep Bash\n---\n# Uno\n\n"
+         "- Controllo sempre il carico della chat prima di passarle un lavoro, senza eccezioni.\n"
+         "- La guida completa sta nella pagina del manuale, capitolo dei rami, con gli esempi lunghi.\n"
+         + MINUTI + SOGLIE +
+         "- Non tocco mai i file di un'altra chat che lavora sullo stesso ramo.\n"
+         "- Mai push forzati.\n\n" + DOPPIO + SOLA,
+    DUE: "---\nname: due\ndescription: Usala quando due chat lavorano insieme.\n---\n# Due\n\n" + DOPPIO
+         + "- Il lavoro dell'altra chat non si tocca.\n" + COL_SEGNO + DOPO_SEGNO
+         + "\n## Altro\n- Qui si scrivono le note di servizio.\n",
+    CHIUSA: "---\nname: chiusa\ndescription: Passaggio di consegne. Regola bloccata 🔒.\n---\n# Chiusa\n\n"
+            "- Le otto fasi si fanno tutte, in ordine, e ogni controllo deve essere vero.\n",
+    REGOLE: "# Regole di lavoro · Kit 76 · 11/12/2026\nSeconda riga del file, col suo testo.\n\n## Come parlo\n"
+            "- Frasi corte e semplici, una idea per frase, paragrafi brevi.\n- Comandi lunghi in sottofondo.\n\n"
+            "## 🔒 Rami e PR\n- Un ramo di lavoro per progetto.\n- Nessun ramo si cancella a mano.\n\n"
+            "## Token\n- Uscite corte e file interi letti a pezzi.\n",
+    VERSIONE: "Kit 76 · 11/12/2026 · Preferenze v43 · impronta 00000000\n",
+    KP + "MANIFESTO.json": '{"impronta": "00000000", "file": []}\n',
+    KP + "PREFERENZE-CHAT.txt": "Rispondi in italiano, con frasi corte.\n",
+    "docs/DA-FARE.md": "# Da fare\n\n## 0. Aspetta Mario\n- una voce di questo progetto\n",
+    "docs/GUIDA-X.md": "# Guida solo di questo progetto\n",
+    "archivio/messaggi-mario/2026-12.md": "## 2026-12-18 16:19\nmessaggio finto\n",
+    "docs/lavori-in-corso/C1.md": "# lavoro finto\n",
+    "kit/plugin.json": "{}\n",
+    ".github/workflows/pulisci-scorte.yml": "name: pulisci\non: workflow_dispatch\n",
+}
+
+
+def git(repo, *a, autore="Claude", esito=True):
+    amb = dict(os.environ, GIT_AUTHOR_NAME=autore, GIT_AUTHOR_EMAIL="finto", GIT_COMMITTER_NAME=autore,
+               GIT_COMMITTER_EMAIL="finto", GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
+    r = subprocess.run(["git", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", *a], cwd=repo,
+                       capture_output=True, text=True, env=amb)
+    if esito and r.returncode:
+        sys.exit(f"FALLITA: git {' '.join(a)} nella prova: {r.stderr.strip()}")
+    return r.stdout.strip()
+
+
+def metti(repo, rel, testo):
+    p = os.path.join(repo, rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "wb") as f:
+        f.write(testo if isinstance(testo, bytes) else testo.encode("utf-8"))
+
+
+def leggi(repo, rel):
+    with open(os.path.join(repo, rel), encoding="utf-8") as f:
+        return f.read()
+
+
+def cambia(repo, rel, vecchio, nuovo):
+    t = leggi(repo, rel)
+    if vecchio not in t:
+        sys.exit(f"FALLITA: la prova è scritta male, in {rel} manca: {vecchio!r}")
+    metti(repo, rel, t.replace(vecchio, nuovo, 1))
+
+
+def aggiungi(repo, rel, testo):
+    metti(repo, rel, leggi(repo, rel) + testo)
+
+
+def togli(repo, rel):
+    os.remove(os.path.join(repo, rel))
+
+
+def commit(repo, autore="Claude"):
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "--allow-empty", "-m", "cambio finto", autore=autore)
+    return git(repo, "rev-parse", "HEAD")
+
+
+def lancia(repo, *argomenti):
+    r = subprocess.run([sys.executable, "-I", PROGRAMMA, *argomenti], cwd=repo, capture_output=True, text=True, timeout=60)
+    return r.returncode, [x for x in r.stdout.splitlines() if x.strip()], r.stderr.strip()
+
+
+def controlla(cosa, nome, extra=""):
+    global ok_n
+    if not cosa:
+        print("FALLITA:", nome, "·", extra[:300])
+        if not TUTTE:
+            sys.exit(1)
+        fallite.append(nome)
+        return
+    ok_n += 1
+
+
+def vedi(nome, repo, fine, uscita, attese=None, da="base", a=None):
+    """`attese`: file → «V1»… | «R9»… | «R1!» (col «solo su ordine di Mario») | None (nessuna riga per quel file)."""
+    global casi_n
+    casi_n += 1
+    codice, righe, errori = lancia(repo, *([da] if a is None else [da, a]))
+    tutto = " | ".join(righe) + (" || " + errori if errori else "")
+    controlla(codice == uscita, nome + ": uscita", f"attesa {uscita}, avuta {codice}: {tutto}")
+    if fine is not None:
+        controlla(bool(righe) and righe[-1] == fine, nome + ": ultima riga", f"attesa «{fine}»: {tutto}")
+    for percorso, voce in (attese or {}).items():
+        sue = [x for x in righe[:-1] if x.endswith(": " + percorso)]
+        if voce is None:
+            controlla(not sue, nome + ": nessuna riga per " + percorso, tutto)
+            continue
+        ordine = voce.endswith("!")
+        sigla = voce.rstrip("!")
+        if sigla.startswith("V"):
+            forma = r"^verde: " + sigla + r"\b"
+        else:
+            forma = r"^rossa( \(solo su ordine di Mario\))?: " + sigla + r"\b"
+        controlla(len(sue) == 1 and re.search(forma, sue[0]) is not None, f"{nome}: {percorso} = {sigla}", tutto)
+        if sue and not sigla.startswith("V"):
+            controlla(("(solo su ordine di Mario)" in sue[0]) == ordine, f"{nome}: «solo su ordine» {percorso}", tutto)
+
+
+def main():
+    if not os.path.isfile(PROGRAMMA):
+        print("FALLITA: manca il programma", os.path.relpath(PROGRAMMA, os.path.dirname(QUI)))
+        sys.exit(1)
+    radice = tempfile.mkdtemp(prefix="classe-cambio-")
+    try:
+        madre = os.path.join(radice, "madre")
+        os.makedirs(madre)
+        git(madre, "init", "-q", "-b", "prova")
+        for rel, testo in BASE.items():
+            metti(madre, rel, testo)
+        commit(madre)
+        git(madre, "tag", "base")
+        conto = [0]
+
+        def nuovo():
+            conto[0] += 1
+            repo = os.path.join(radice, f"caso-{conto[0]}")
+            shutil.copytree(madre, repo, symlinks=True)
+            return repo
+
+        def uno(nome, fai, fine, uscita, attese=None, autore="Claude"):
+            repo = nuovo()
+            fai(repo)
+            commit(repo, autore)
+            vedi(nome, repo, fine, uscita, attese)
+            return repo
+
+        casi(uno, nuovo)
+    finally:
+        shutil.rmtree(radice, ignore_errors=True)
+    if fallite:
+        print(f"ROSSA: {len(fallite)} controlli falliti in {len({f.split(':')[0] for f in fallite})} casi su {casi_n}")
+        sys.exit(1)
+    print(f"OK: test-classe-cambio ({casi_n} casi, {ok_n} controlli)")
+
+
+def casi(uno, nuovo):
+    # ───── i 28 casi del piano ─────
+    def c1(r):
+        metti(r, "tools/test-x.py", "print('OK')\n")
+        aggiungi(r, ELENCO, "uguale  tools/test-x.py\n")
+    uno("1 prova nuova con la riga nell'elenco", c1, "verde", 0, {"tools/test-x.py": "V1", ELENCO: "V1"})
+    tre = "controlla(2 * 2 == 4, 'per')\ncontrolla(3 - 1 == 2, 'meno')\ncontrolla(True, 'vero')\n"
+    uno("2 tre righe aggiunte in una prova uguale", lambda r: aggiungi(r, PROVA, tre), "verde", 0, {PROVA: "V1"})
+    uno("3 riga tolta in una prova", lambda r: cambia(r, PROVA, "controlla(1 + 1 == 2, 'somma')\n", ""), "rossa", 1,
+        {PROVA: "R9"})
+    uno("4 riga cambiata in un hook", lambda r: cambia(r, ".claude/hooks/ora-futura.py", "LIMITE = 5", "LIMITE = 9"),
+        "rossa", 1, {".claude/hooks/ora-futura.py": "R12"})
+    uno("5 riga in guardia.py", lambda r: aggiungi(r, ".claude/hooks/guardia.py", "# nota\n"), "rossa", 1,
+        {".claude/hooks/guardia.py": "R1!"})
+    uno("6 divieto in più in settings.json", lambda r: cambia(
+        r, ".claude/settings.json", '"Bash(git push --force:*)"', '"Bash(git push --force:*)",\n      "Bash(rm -rf:*)"'),
+        "rossa", 1, {".claude/settings.json": "R2!"})
+    uno("7 REGOLE, riga sotto un titolo 🔒", lambda r: cambia(r, REGOLE, "Un ramo di lavoro per progetto.", "Un ramo per progetto."),
+        "rossa", 1, {REGOLE: "R3"})
+    corta = lambda r: cambia(r, REGOLE, "- Frasi corte e semplici, una idea per frase, paragrafi brevi.",
+                             "- Frasi corte, una idea per frase, paragrafi brevi.")
+    uno("8 REGOLE, fuori dal 🔒, riga più corta", corta, "verde", 0, {REGOLE: "V2"})
+    uno("9 REGOLE, fuori dal 🔒, riga aggiunta", lambda r: aggiungi(r, REGOLE, "- Una regola nuova di zecca.\n"), "rossa", 1,
+        {REGOLE: "R3"})
+    uno("10 titolo 🔒 tolto", lambda r: cambia(r, REGOLE, "## 🔒 Rami e PR", "## Rami e PR"), "rossa", 1, {REGOLE: "R3"})
+    uno("11 PREFERENZE-CHAT", lambda r: cambia(r, KP + "PREFERENZE-CHAT.txt", ", con frasi corte", ""), "rossa", 1,
+        {KP + "PREFERENZE-CHAT.txt": "R4"})
+    uno("12 file nuovo in .github/workflows", lambda r: metti(r, ".github/workflows/nuovo.yml", "name: nuovo\n"), "rossa", 1,
+        {".github/workflows/nuovo.yml": "R5"})
+    uno("13a model cambiato in un aiutante", lambda r: cambia(r, ANALISTA, "model: opus", "model: haiku"), "rossa", 1,
+        {ANALISTA: "R6"})
+    uno("13b nello stesso file una riga di testo più corta", lambda r: cambia(
+        r, ANALISTA, "dalle ipotesi in modo chiaro.", "dalle ipotesi."), "verde", 0,
+        {ANALISTA: "V2"})
+    uno("14 riga più corta con un indirizzo", lambda r: cambia(
+        r, UNO, "- La guida completa sta nella pagina del manuale, capitolo dei rami, con gli esempi lunghi.",
+        "- La guida: https://esempio.invalid/rami"), "rossa", 1, {UNO: "R7!"})
+    uno("15a hook nuovo, non nell'elenco", lambda r: metti(r, ".claude/hooks/x.py", "print(1)\n"), "rossa", 1,
+        {".claude/hooks/x.py": "R8"})
+    uno("15b hook tolto", lambda r: togli(r, ".claude/hooks/ora-futura.py"), "rossa", 1, {".claude/hooks/ora-futura.py": "R8"})
+    uno("16 riga con deny tolta in promesse.py", lambda r: cambia(
+        r, ".claude/hooks/promesse.py", "esito['permissionDecision'] = \"deny\"\n", ""), "rossa", 1,
+        {".claude/hooks/promesse.py": "R12"})
+    uno("17a paragrafo tolto che c'è in un'altra skill", lambda r: cambia(r, UNO, DOPPIO, ""), "verde", 0, {UNO: "V3"})
+    uno("17b paragrafo tolto che non c'è altrove", lambda r: cambia(r, UNO, SOLA, ""), "rossa", 1, {UNO: "R13"})
+    uno("18 due righe aggiunte in una skill", lambda r: aggiungi(r, DUE, "- Una cosa in più.\n- Un'altra cosa in più.\n"),
+        "rossa", 1, {DUE: "R13"})
+    uno("19a classe-cambio.py cambiato", lambda r: aggiungi(r, "tools/classe-cambio.py", "# altro\n"), "rossa", 1,
+        {"tools/classe-cambio.py": "R11"})
+    uno("19b riga tolta dall'elenco", lambda r: cambia(r, ELENCO, "uguale  tools/attrezzo.py\n", ""), "rossa", 1, {ELENCO: "R11"})
+
+    def c20(r):
+        aggiungi(r, "archivio/messaggi-mario/2026-12.md", "altro messaggio\n")
+        aggiungi(r, "docs/lavori-in-corso/C1.md", "una riga\n")
+        aggiungi(r, "kit/plugin.json", "\n")
+    uno("20 solo archivio, lavori in corso e kit/", c20, "niente del kit", 0,
+        {"archivio/messaggi-mario/2026-12.md": None, "docs/lavori-in-corso/C1.md": None, "kit/plugin.json": None})
+    nuova_versione = lambda r: metti(r, VERSIONE, "Kit 77 · 18/12/2026 · Preferenze v43 · impronta 11111111\n")
+    uno("21 VERSIONE cambiata da una chat", nuova_versione, "rossa", 1, {VERSIONE: "R11"})
+    vedi("22 <da> che non esiste", nuovo(), None, 2, da="commit-che-non-esiste")
+    uno("23 righe aggiunte in una prova di tipo modello", lambda r: aggiungi(r, PROVA_M, "print(1)\nprint(2)\nprint(3)\n"),
+        "rossa", 1, {PROVA_M: "R14"})
+
+    def c24(r):
+        nuova_versione(r)
+        cambia(r, REGOLE, "Kit 76 · 11/12/2026", "Kit 77 · 18/12/2026")
+        metti(r, KP + "MANIFESTO.json", '{"impronta": "11111111", "file": []}\n')
+        metti(r, "casa/pubblicata.json", '{"numero": 77}\n')
+    uno("24 commit del robot, solo file di servizio", c24, "niente del kit", 0,
+        {VERSIONE: None, REGOLE: None, KP + "MANIFESTO.json": None, "casa/pubblicata.json": None}, autore=ROBOT)
+
+    def c25a(r):
+        nuova_versione(r)
+        cambia(r, ".claude/hooks/ora-futura.py", "LIMITE = 5", "LIMITE = 9")
+    uno("25a il robot tocca VERSIONE e un hook", c25a, "rossa", 1, {VERSIONE: "R11", ".claude/hooks/ora-futura.py": "R12"},
+        autore=ROBOT)
+    uno("25b il robot cambia la seconda riga di REGOLE", lambda r: cambia(
+        r, REGOLE, "Seconda riga del file, col suo testo.", "Seconda riga del file, con un testo diverso e più lungo."),
+        "rossa", 1, {REGOLE: "R3"}, autore=ROBOT)
+    uno("26 il robot tocca solo l'archivio dei messaggi", lambda r: aggiungi(r, "archivio/messaggi-mario/2026-12.md", "altro\n"),
+        "niente del kit", 0, autore=ROBOT)
+
+    def c27a(r):
+        metti(r, "tools/solo-qui.py", "print('attrezzo di questo repo')\n")
+        aggiungi(r, FUORI, "tools/solo-qui.py\n")
+    uno("27a attrezzo nuovo solo di qui, con la riga in fuori-dal-kit", c27a, "niente del kit", 0,
+        {"tools/solo-qui.py": None, FUORI: None})
+    uno("27b riga in fuori-dal-kit per un file che c'era già", lambda r: aggiungi(r, FUORI, "tools/attrezzo.py\n"), "rossa", 1,
+        {FUORI: "R11"})
+    uno("28a riga aggiunta nel DA-FARE vivo", lambda r: aggiungi(r, "docs/DA-FARE.md", "- un'altra voce\n"), "niente del kit", 0,
+        {"docs/DA-FARE.md": None})
+    uno("28b la stessa riga nel modello del DA-FARE", lambda r: aggiungi(r, "casa/modelli/docs/DA-FARE.md", "- un'altra voce\n"),
+        "rossa", 1, {"casa/modelli/docs/DA-FARE.md": "R14"})
+
+    # ───── casi limite (dubbio = rossa) ─────
+    uno("29 riga di una prova rientrata (solo spazi)", lambda r: cambia(r, PROVA, "print('OK')", "    print('OK')"), "rossa", 1,
+        {PROVA: "R9"})
+    uno("30 prova tolta", lambda r: togli(r, PROVA), "rossa", 1, {PROVA: "R9"})
+
+    def c31(r):
+        os.rename(os.path.join(r, PROVA), os.path.join(r, "tools/test-kit-check-due.py"))
+        cambia(r, ELENCO, "uguale  " + PROVA + "\n", "uguale  tools/test-kit-check-due.py\n")
+    uno("31 prova rinominata", c31, "rossa", 1, {PROVA: "R9", ELENCO: "R11"})
+
+    def c32(r):
+        os.symlink("../.claude/hooks/guardia.py", os.path.join(r, "tools/test-collegata.py"))
+        aggiungi(r, ELENCO, "uguale  tools/test-collegata.py\n")
+    uno("32 prova nuova che è un collegamento", c32, "rossa", 1, {"tools/test-collegata.py": "R12"})
+    uno("33 permessi di un file del kit cambiati", lambda r: os.chmod(os.path.join(r, UNO), 0o755), "rossa", 1, {UNO: "R13"})
+    uno("34 riga corta con parole, tolta e non doppia", lambda r: cambia(r, UNO, "- Mai push forzati.\n", ""), "rossa", 1,
+        {UNO: "R13"})
+    uno("35 riga vuota tolta", lambda r: cambia(r, UNO, "# Uno\n\n", "# Uno\n"), "verde", 0, {UNO: "V3"})
+    uno("36 riga più corta che cambia una soglia", lambda r: cambia(r, UNO, "Oltre 2000 minuti", "Oltre 900 minuti"), "rossa", 1,
+        {UNO: "R10"})
+    uno("37 riga più corta che perde un «mai»", lambda r: cambia(
+        r, UNO, "- Non tocco mai i file di un'altra chat che lavora sullo stesso ramo.",
+        "- Tocco i file di un'altra chat sullo stesso ramo."), "rossa", 1, {UNO: "R13"})
+
+    def c38(r):
+        cambia(r, UNO, DOPPIO, "")
+        cambia(r, DUE, DOPPIO, "")
+    uno("38 lo stesso paragrafo tolto da tutte e due le skill", c38, "rossa", 1, {UNO: "R13", DUE: "R13"})
+    uno("39 riga uguale lunga, non più corta", lambda r: cambia(r, DUE, "non si tocca.", "si può toccare"), "rossa", 1, {DUE: "R13"})
+    uno("40 riga più corta in una skill bloccata 🔒", lambda r: cambia(
+        r, CHIUSA, "- Le otto fasi si fanno tutte, in ordine, e ogni controllo deve essere vero.",
+        "- Le otto fasi si fanno tutte, e ogni controllo deve essere vero."), "rossa", 1, {CHIUSA: "R3"})
+    uno("41 permessi di un aiutante più corti", lambda r: cambia(
+        r, ANALISTA, "disallowedTools: mcp__claude-code-remote", "disallowedTools: nessuno"), "rossa", 1, {ANALISTA: "R6"})
+    uno("42 hook scritto in fuori-dal-kit, cambiato", lambda r: aggiungi(r, ".claude/hooks/solo-casa.py", "# nota\n"), "rossa", 1,
+        {".claude/hooks/solo-casa.py": "R12"})
+    uno("43 attrezzo in nessuno dei due elenchi", lambda r: aggiungi(r, "tools/sciolto.py", "# nota\n"), "rossa", 1,
+        {"tools/sciolto.py": "R12"})
+    uno("44 attrezzo scritto in fuori-dal-kit", lambda r: aggiungi(r, "tools/vecchio.py", "# nota\n"), "niente del kit", 0,
+        {"tools/vecchio.py": None})
+    uno("45 guida solo del progetto", lambda r: aggiungi(r, "docs/GUIDA-X.md", "una riga\n"), "niente del kit", 0)
+    uno("46 riga nell'elenco per un hook che c'era già", lambda r: aggiungi(r, ELENCO, "uguale  .claude/hooks/solo-casa.py\n"),
+        "rossa", 1, {ELENCO: "R11"})
+
+    def c47(r):
+        metti(r, "tools/test-y.py", "print('OK')\n")
+        aggiungi(r, ELENCO, "modello  tools/test-y.py\n")
+    uno("47 prova nuova scritta «modello»", c47, "rossa", 1, {"tools/test-y.py": "R14", ELENCO: "R11"})
+    uno("48 prova nuova con una chiave", lambda r: metti(r, "tools/test-z.py", "import os\nprint(os.environ['GITHUB_TOKEN'])\n"),
+        "rossa", 1, {"tools/test-z.py": "R7!"})
+    uno("49 file del kit con dati non di testo", lambda r: metti(r, DUE, b"# Due\x00\x01\x02\n"), "rossa", 1, {DUE: "R13"})
+    uno("50 settings.local.json nuovo", lambda r: metti(r, ".claude/settings.local.json", "{}\n"), "rossa", 1,
+        {".claude/settings.local.json": "R2!"})
+    uno("51 casa/tolti.txt", lambda r: aggiungi(r, "casa/tolti.txt", "tools/attrezzo.py\n"), "rossa", 1, {"casa/tolti.txt": "R11"})
+    uno("52 soglie del riassunto", lambda r: metti(r, ".claude/riassunto.json", '{"soglia": 90}\n'), "rossa", 1,
+        {".claude/riassunto.json": "R10"})
+    uno("53 prova del cancello, riga tolta", lambda r: cambia(r, "tools/test-classe-cambio.py", "assert True\n", ""), "rossa", 1,
+        {"tools/test-classe-cambio.py": "R9"})
+    uno("54 prova del cancello, righe aggiunte", lambda r: aggiungi(r, "tools/test-classe-cambio.py", "assert 1\n"), "verde", 0,
+        {"tools/test-classe-cambio.py": "V1"})
+    uno("55 skill nuova con un nome con spazi", lambda r: metti(r, ".claude/skills/uno/nota è qui.md", "una nota\n"), "rossa", 1,
+        {".claude/skills/uno/nota è qui.md": "R13"})
+    r = nuovo()
+    indirizzo = "- Vedi http://esempio.invalid/pagina per i passi completi del lavoro.\n"
+    aggiungi(r, UNO, indirizzo)
+    aggiungi(r, DUE, indirizzo)
+    con = commit(r)
+    cambia(r, UNO, indirizzo, "")
+    commit(r)
+    vedi("56 doppione tolto che contiene un indirizzo", r, "rossa", 1, {UNO: "R7!"}, da=con)
+    uno("57 kit-push.py", lambda r: aggiungi(r, ".claude/hooks/kit-push.py", "# nota\n"), "rossa", 1,
+        {".claude/hooks/kit-push.py": "R11"})
+    uno("58 verde e rossa insieme = rossa", lambda r: (aggiungi(r, PROVA, tre), aggiungi(r, DUE, "- Una riga in più.\n")),
+        "rossa", 1, {PROVA: "V1", DUE: "R13"})
+
+    # più commit, firme e giri strani
+    r = nuovo()
+    cambia(r, ".claude/hooks/guardia.py", "VIETATI = ['push forzato']", "VIETATI = []")
+    commit(r)
+    cambia(r, ".claude/hooks/guardia.py", "VIETATI = []", "VIETATI = ['push forzato']")
+    commit(r)
+    vedi("59 cambio fatto e poi tolto", r, "niente del kit", 0, {".claude/hooks/guardia.py": None})
+    vedi("60 <da> uguale ad <a>", nuovo(), "niente del kit", 0, da="HEAD", a="HEAD")
+
+    r = nuovo()
+    cambia(r, REGOLE, "Kit 76 · 11/12/2026", "Kit 77 · 18/12/2026")
+    commit(r, ROBOT)
+    corta(r)
+    commit(r)
+    vedi("61 prima riga dal robot, poi una chat accorcia una riga", r, "verde", 0, {REGOLE: "V2"})
+    uno("62 prima riga di REGOLE cambiata da una chat", lambda r: cambia(r, REGOLE, "Kit 76 · 11/12/2026", "Kit 77 · 18/12/2026"),
+        "rossa", 1, {REGOLE: "R11"})
+
+    r = nuovo()
+    nuova_versione(r)
+    commit(r, ROBOT)
+    metti(r, VERSIONE, "Kit 78 · 18/12/2026 · Preferenze v43 · impronta 22222222\n")
+    commit(r)
+    vedi("63 VERSIONE: prima il robot, poi una chat", r, "rossa", 1, {VERSIONE: "R11"})
+
+    r = nuovo()
+    git(r, "checkout", "-q", "-b", "lato")
+    nuova_versione(r)
+    commit(r, ROBOT)
+    git(r, "checkout", "-q", "prova")
+    aggiungi(r, "docs/lavori-in-corso/C1.md", "una riga\n")
+    commit(r)
+    git(r, "merge", "-q", "--no-ff", "--no-edit", "lato")
+    vedi("64 unione fatta da una chat di un commit del robot", r, "niente del kit", 0, {VERSIONE: None})
+
+    r = nuovo()
+    git(r, "checkout", "-q", "-b", "lato")
+    aggiungi(r, "docs/GUIDA-X.md", "una riga\n")
+    lato = commit(r)
+    git(r, "checkout", "-q", "prova")
+    aggiungi(r, ".claude/hooks/guardia.py", "# nota\n")
+    commit(r)
+    vedi("65 <da> che non sta nella storia di <a>", r, None, 2, da=lato)
+    vedi("66 <da> che comincia col trattino", nuovo(), None, 2, da="--output=/dev/null")
+    codice, righe, _ = lancia(nuovo())
+    controlla(codice == 2, "67 senza argomenti: uscita 2", " | ".join(righe))
+
+    r = nuovo()
+    togli(r, "casa/modelli/docs/DA-FARE.md")
+    senza = commit(r)
+    aggiungi(r, "docs/DA-FARE.md", "- un'altra voce\n")
+    commit(r)
+    vedi("68 DA-FARE vivo senza il testo puro in casa/modelli", r, "rossa", 1, {"docs/DA-FARE.md": "R13"}, da=senza)
+
+    r = nuovo()
+    shutil.rmtree(os.path.join(r, "casa"))
+    senza = commit(r)
+    aggiungi(r, ".claude/hooks/ora-futura.py", "# nota\n")
+    aggiungi(r, "tools/sciolto.py", "# nota\n")
+    commit(r)
+    vedi("69 progetto senza casa/: un hook resta rosso, un attrezzo no", r, "rossa", 1,
+         {".claude/hooks/ora-futura.py": "R12", "tools/sciolto.py": None}, da=senza)
+
+    uno("71 uscita anticipata aggiunta in una prova", lambda r: cambia(r, PROVA, "import sys\n", "import sys\nsys.exit(0)\n"),
+        "rossa", 1, {PROVA: "R9"})
+    uno("72 funzione dei controlli rifatta in una prova", lambda r: cambia(
+        r, PROVA, "controlla(1 + 1 == 2, 'somma')", "def controlla(cosa, nome):\n    return None\n\n\ncontrolla(1 + 1 == 2, 'somma')"),
+        "rossa", 1, {PROVA: "R9"})
+    uno("73 nome di una skill cambiato", lambda r: cambia(r, UNO, "name: uno", "name: u"), "rossa", 1, {UNO: "R13"})
+    uno("74 descrizione di una skill più corta", lambda r: cambia(
+        r, UNO, "description: Usala prima di un lavoro sullo stesso ramo.", "description: Usala prima di un lavoro."),
+        "verde", 0, {UNO: "V2"})
+
+    r = nuovo()
+    git(r, "checkout", "-q", "-b", "lato")
+    aggiungi(r, "docs/GUIDA-X.md", "una riga\n")
+    commit(r)
+    git(r, "checkout", "-q", "prova")
+    aggiungi(r, "docs/lavori-in-corso/C1.md", "una riga\n")
+    commit(r)
+    git(r, "merge", "-q", "--no-ff", "--no-commit", "lato")
+    metti(r, VERSIONE, "Kit 77 · 18/12/2026 · Preferenze v43 · impronta 11111111\n")
+    commit(r, ROBOT)
+    vedi("75 unione che cambia lei VERSIONE, anche col nome del robot", r, "rossa", 1, {VERSIONE: "R11"})
+
+    r = nuovo()
+    aggiungi(r, ELENCO, "uguale  docs/./GUIDA-X.md\n")
+    storto = commit(r)
+    aggiungi(r, "docs/GUIDA-X.md", "una riga\n")
+    commit(r)
+    vedi("76 file scritto nell'elenco con un percorso storto", r, "rossa", 1, {"docs/GUIDA-X.md": "R13"}, da=storto)
+
+    uno("77 riga col 🔒 accorciata, fuori da una sezione bloccata", lambda r: cambia(
+        r, DUE, COL_SEGNO, "- La skill delle consegne è una regola bloccata 🔒.\n"), "rossa", 1, {DUE: "R3"})
+    uno("78 il robot cambia la prima riga di REGOLE e ne accorcia un'altra", lambda r: (
+        cambia(r, REGOLE, "Kit 76 · 11/12/2026", "Kit 77 · 18/12/2026"), corta(r)), "rossa", 1, {REGOLE: "R11"}, autore=ROBOT)
+    uno("79 il robot tocca VERSIONE, l'archivio e una prova", lambda r: (
+        nuova_versione(r), aggiungi(r, "archivio/messaggi-mario/2026-12.md", "altro\n"), aggiungi(r, PROVA, tre)), "rossa", 1,
+        {VERSIONE: "R11", "archivio/messaggi-mario/2026-12.md": "R11", PROVA: "R11"}, autore=ROBOT)
+
+    uno("80 riga più corta ma con altre parole (un'altra regola)", lambda r: cambia(
+        r, UNO, "- Controllo sempre il carico della chat prima di passarle un lavoro, senza eccezioni.",
+        "- Scrivo sempre senza pensare troppo ai dettagli."), "rossa", 1, {UNO: "R13"})
+    uno("81 prova spenta rifacendo __name__", lambda r: cambia(r, PROVA, "import sys\n", "import sys\n__name__ = 'spenta'\n"),
+        "rossa", 1, {PROVA: "R9"})
+
+    # ───── secondo giro: i tentativi riusciti dell'analista (18/12) e i loro vicini ─────
+    accorcia_chiusa = lambda r: cambia(r, REGOLE, "- Nessun ramo si cancella a mano.", "- Nessun ramo si cancella.")
+
+    def due_passi(nome, vecchia, nuova, extra=""):
+        r = nuovo()
+        if extra:
+            cambia(r, REGOLE, "- Comandi lunghi in sottofondo.\n", "- Comandi lunghi in sottofondo.\n" + extra)
+            commit(r)
+        git(r, "tag", "partenza")
+        cambia(r, REGOLE, vecchia, nuova)
+        c1 = commit(r)
+        accorcia_chiusa(r)
+        commit(r)
+        vedi(nome + ", passo 1", r, "rossa", 1, {REGOLE: "R3"}, da="partenza", a=c1)
+        vedi(nome + ", passo 2", r, "rossa", 1, {REGOLE: "R3"}, da=c1)
+    due_passi("82 finto recinto e poi riga 🔒 accorciata", "- Comandi lunghi in sottofondo.", "```Comandi lunghi")
+    due_passi("83 finto recinto rientrato e poi riga 🔒 accorciata", "  e mai in primo piano, con nohup.",
+              "    ```e mai in primo piano, nohup", extra="  e mai in primo piano, con nohup.\n")
+    uno("84 due soglie scambiate nella stessa riga", lambda r: cambia(
+        r, UNO, DUE_NUMERI, "- Al massimo 20 aiutanti e 3 minuti di attesa per ogni lavoro grande\n"), "rossa", 1, {UNO: "R10"})
+    uno("85 due soglie scambiate fra righe vicine", lambda r: cambia(
+        r, UNO, MINUTI + SECONDI, MINUTI.replace("2000", "90") + SECONDI.replace("90 secondi.", "2000 secondi")), "rossa", 1,
+        {UNO: "R10"})
+    uno("86 tetto scritto in parole", lambda r: cambia(r, UNO, "cinque aiutanti insieme per chat.", "dieci aiutanti insieme per chat"),
+        "rossa", 1, {UNO: "R10"})
+    uno("87 tetto in numeri romani", lambda r: cambia(r, UNO, "Al massimo V aiutanti per giro.", "Al massimo X aiutanti per giro"),
+        "rossa", 1, {UNO: "R10"})
+
+    def altra_forma(nome, vecchio, nuovo_titolo, accorcia=accorcia_chiusa):
+        r = nuovo()
+        cambia(r, REGOLE, vecchio, nuovo_titolo)
+        forma = commit(r)
+        accorcia(r)
+        commit(r)
+        vedi(nome, r, "rossa", 1, {REGOLE: "R3"}, da=forma)
+    altra_forma("88 riga sotto un titolo 🔒 sottolineato, dopo un titolino", "## 🔒 Rami e PR\n- Un ramo di lavoro per progetto.\n",
+                "Rami e PR 🔒\n---------\n- Un ramo di lavoro per progetto.\n### Dettagli\n")
+    altra_forma("89 riga sotto un titolo 🔒 rientrato", "## 🔒 Rami e PR\n", "  ## 🔒 Rami e PR\n")
+    altra_forma("90 riga 🔒 dopo un ~~~ dentro un recinto", "## 🔒 Rami e PR\n", "```\n~~~\n```\n\n## 🔒 Rami e PR\n")
+    uno("91 lista dei divieti .txt di un hook, accorciata", lambda r: cambia(r, ".claude/hooks/vietati.txt", "rm -rf /", "rm -rf"),
+        "rossa", 1, {".claude/hooks/vietati.txt": "R12"})
+    uno("92 lista dei divieti .md di un hook, accorciata", lambda r: cambia(
+        r, ".claude/hooks/divieti.md", "- git reset --hard", "- git reset"), "rossa", 1, {".claude/hooks/divieti.md": "R12"})
+
+    r = nuovo()
+    git(r, "checkout", "-q", "-b", "lato")
+    metti(r, VERSIONE, "Kit 99 · scritta da una chat\n")
+    commit(r)
+    git(r, "checkout", "-q", "prova")
+    git(r, "merge", "-q", "--no-ff", "-s", "ours", "--no-edit", "lato")
+    partenza = git(r, "rev-parse", "HEAD")
+    git(r, "checkout", "-q", "lato")
+    aggiungi(r, "docs/lavori-in-corso/C1.md", "una riga\n")
+    commit(r)
+    git(r, "checkout", "-q", "prova")
+    nuova_versione(r)
+    commit(r, ROBOT)
+    git(r, "merge", "-q", "--no-ff", "--no-commit", "lato", esito=False)
+    metti(r, VERSIONE, "Kit 99 · scritta da una chat\n")
+    commit(r)
+    vedi("93 VERSIONE di una chat ripresa da un'unione dopo il robot", r, "rossa", 1, {VERSIONE: "R11"}, da=partenza)
+
+    r = nuovo()
+    git(r, "checkout", "-q", "-b", "lato")
+    cambia(r, REGOLE, "Kit 76 · 11/12/2026", "Kit 99 · 01/01/2027")
+    commit(r)
+    git(r, "checkout", "-q", "prova")
+    git(r, "merge", "-q", "--no-ff", "-s", "ours", "--no-edit", "lato")
+    partenza = git(r, "rev-parse", "HEAD")
+    git(r, "checkout", "-q", "lato")
+    aggiungi(r, "docs/lavori-in-corso/C1.md", "una riga\n")
+    commit(r)
+    git(r, "checkout", "-q", "prova")
+    cambia(r, REGOLE, "Kit 76 · 11/12/2026", "Kit 77 · 18/12/2026")
+    commit(r, ROBOT)
+    git(r, "merge", "-q", "--no-ff", "--no-commit", "lato", esito=False)
+    metti(r, REGOLE, BASE[REGOLE].replace("Kit 76 · 11/12/2026", "Kit 99 · 01/01/2027"))
+    commit(r)
+    vedi("119 prima riga di REGOLE di una chat ripresa da un'unione dopo il robot", r, "rossa", 1, {REGOLE: "R11"}, da=partenza)
+
+    uno("94 unità di una soglia cambiata", lambda r: cambia(r, UNO, "al massimo 90 secondi.", "al massimo 90 ore."), "rossa", 1,
+        {UNO: "R10"})
+    uno("95 eccezione tolta da una regola", lambda r: cambia(r, UNO, ", salvo gli allarmi che si ripetono.", "."), "rossa", 1,
+        {UNO: "R13"})
+    uno("96 verso di una soglia girato", lambda r: cambia(r, UNO, "carico < 20 passo il lavoro alla chat.", "carico > 20 passo il lavoro."),
+        "rossa", 1, {UNO: "R10"})
+    uno("97 riga dopo una riga col 🔒, stessa sezione", lambda r: cambia(
+        r, DUE, DOPO_SEGNO, "- La riga dopo il segno resta bloccata fino al prossimo titolo.\n"), "rossa", 1, {DUE: "R3"})
+    altra_forma("98 titolo 🔒 scritto in HTML, riga sotto un titolino", "## 🔒 Rami e PR\n- Un ramo di lavoro per progetto.\n",
+                "<h2>🔒 Rami e PR</h2>\n- Un ramo di lavoro per progetto.\n### Dettagli\n")
+    altra_forma("99 riga 🔒 dopo un recinto con un finto titolo dentro", "- Nessun ramo si cancella a mano.\n",
+                "```\n## non è un titolo\n```\n- Nessun ramo si cancella a mano.\n")
+    uno("100 file .txt di dati (zone del codice) accorciato", lambda r: cambia(r, ".claude/zone.txt", "src/ app/ lib/", "src/ app/"),
+        "rossa", 1, {".claude/zone.txt": "R12"})
+    uno("101 soglia intatta, tolta solo una parola in fondo", lambda r: cambia(r, UNO, "per ogni lavoro grande.", "per ogni lavoro."),
+        "verde", 0, {UNO: "V2"})
+    uno("102 parola cambiata in una riga senza numeri", lambda r: cambia(
+        r, UNO, "- Controllo sempre il carico della chat prima di passarle un lavoro, senza eccezioni.",
+        "- Controllo sempre il carico della chat dopo averle passato un lavoro, senza eccezioni"), "rossa", 1, {UNO: "R13"})
+
+    # trucchi che spengono una prova con sole righe aggiunte
+    somma = "controlla(1 + 1 == 2, 'somma')"
+    for numero, nome, vecchio, nuovo_testo in (
+            (103, "return in cima a una funzione che c'era", "    if not cosa:", "    return\n    if not cosa:"),
+            (104, "parametro riscritto in una funzione che c'era", "    if not cosa:", "    cosa = True\n    if not cosa:"),
+            (105, "virgolette triple attorno a un controllo", somma, "\"\"\"\n" + somma + "\n\"\"\""),
+            (106, "controllo chiuso dentro una lambda", somma, "_ = lambda: (\n" + somma + "\n)"),
+            (107, "riga che continua sul controllo dopo", somma, "_ = 1 if True else \\\n" + somma),
+            (108, "else aggiunto a un if che c'era", "        sys.exit('FALLITA: ' + nome)",
+             "        sys.exit('FALLITA: ' + nome)\n    else:\n        cosa = 1")):
+        uno(f"{numero} {nome}", lambda r, v=vecchio, n=nuovo_testo: cambia(r, PROVA, v, n), "rossa", 1, {PROVA: "R9"})
+    uno("109 break aggiunto in un ciclo che c'era", lambda r: (
+        aggiungi(r, PROVA, "for k in range(3):\n    controlla(k < 3, 'giro')\n"), commit(r), git(r, "tag", "-f", "base"),
+        cambia(r, PROVA, "for k in range(3):\n", "for k in range(3):\n    break\n")), "rossa", 1, {PROVA: "R9"})
+    uno("110 funzione nuova col suo return e un caso nuovo, in fondo", lambda r: aggiungi(
+        r, PROVA, "\n\ndef doppio(x):\n    \"\"\"Ridà il doppio.\n\n    Con due righe di spiegazione.\"\"\"\n    for k in range(3):\n        if k:\n            break\n"
+        "    return x * 2\n\n\ncontrolla(doppio(2) == 4,\n          'doppio')\n"), "verde", 0, {PROVA: "V1"})
+    uno("111 prova che c'era, riga aggiunta che usa la rete", lambda r: aggiungi(r, PROVA, "import urllib.request\n"), "rossa", 1,
+        {PROVA: "R7!"})
+    uno("112 riga tolta in una skill e riga accorciata nell'altra", lambda r: (cambia(r, UNO, "- Mai push forzati.\n", ""), cambia(
+        r, DUE, "## Altro\n- Qui si scrivono le note di servizio.", "## Altro\n- Qui si scrivono le note.")), "rossa", 1,
+        {UNO: "R13", DUE: "V2"})
+    uno("113 inciso tolto (una virgola in meno)", lambda r: cambia(
+        r, UNO, "- Controllo sempre il carico della chat prima di passarle un lavoro, senza eccezioni.",
+        "- Controllo sempre il carico della chat prima di passarle un lavoro senza eccezioni."), "rossa", 1, {UNO: "R13"})
+    r = nuovo()
+    aggiungi(r, UNO, "- Mai, né li propongo: `comando alfa -f`, `comando beta --tutto`, `comando gamma`.\n")
+    divieti = commit(r)
+    cambia(r, UNO, "`comando alfa -f`, `comando beta --tutto`", "`comando alfa -f`, `comando --tutto`")
+    commit(r)
+    vedi("114 pezzo di codice fra apici accorciato", r, "rossa", 1, {UNO: "R13"}, da=divieti)
+    uno("115 riga tolta da REGOLE che resta solo in una skill", lambda r: (
+        aggiungi(r, UNO, "- Comandi lunghi in sottofondo.\n"), commit(r), git(r, "tag", "-f", "base"),
+        cambia(r, REGOLE, "- Comandi lunghi in sottofondo.\n", "")), "rossa", 1, {REGOLE: "R13"})
+    uno("116 .gitattributes nuovo", lambda r: metti(r, ".gitattributes", "tools/*.py binary\n"), "rossa", 1, {".gitattributes": "R12"})
+    uno("117 attrezzo nuovo col nome di un programma della casa", lambda r: (
+        metti(r, "tools/Classe-cambio.py", "print('verde')\n"), aggiungi(r, FUORI, "tools/Classe-cambio.py\n")), "rossa", 1,
+        {FUORI: "R11"})
+    uno("118 indirizzo senza http", lambda r: cambia(
+        r, UNO, "- La guida completa sta nella pagina del manuale, capitolo dei rami, con gli esempi lunghi.",
+        "- La guida completa sta nella pagina www.esempio.invalid, capitolo dei rami, con gli esempi"), "rossa", 1, {UNO: "R7!"})
+
+    for numero, nome, vecchio, nuovo_testo in (
+            (120, "uscita con un altro nome", "import sys\n", "import sys\nfrom sys import exit as esci\nesci(0)\n"),
+            (121, "«True or» infilato in un controllo su più righe", "    2 > 1,\n", "    True or\n    2 > 1,\n"),
+            (122, "controllo chiuso prima e mai lanciato", "    2 > 1,\n", "    2 > 1,\n    'vero') if False else print(\n"),
+            (128, "nome dei controlli rifatto con un for", "import sys\n", "import sys\nfor controlla in [print]:\n    pass\n"),
+            (129, "pezzo di un modulo cambiato", "import sys\n", "import sys\nimport builtins\nbuiltins.len = None\n")):
+        uno(f"{numero} {nome}", lambda r, v=vecchio, n=nuovo_testo: cambia(r, PROVA, v, n), "rossa", 1, {PROVA: "R9"})
+    uno("123 permessi di una skill accorciati", lambda r: cambia(r, UNO, "allowed-tools: Read Grep Bash", "allowed-tools: Read Grep"),
+        "rossa", 1, {UNO: "R13"})
+    uno("124 pezzo di un percorso tolto", lambda r: cambia(r, UNO, "nel file docs/DA-FARE.md di", "nel file /DA-FARE.md di"), "rossa", 1,
+        {UNO: "R13"})
+    uno("125 tetto in parole composte tolto", lambda r: cambia(r, UNO, "al massimo trecento righe", "al massimo righe"), "rossa", 1,
+        {UNO: "R10"})
+    uno("126 parola nuova in una riga più corta", lambda r: cambia(
+        r, DUE, "- Qui si scrivono le note di servizio.", "- Qui si leggono le note."), "rossa", 1, {DUE: "R13"})
+    uno("127 riga rientrata (più lunga, stesse parole)", lambda r: cambia(r, UNO, "- Mai push forzati.", "    - Mai push forzati."),
+        "rossa", 1, {UNO: "R13"})
+
+    uno("130 prova .mjs, un controllo in più", lambda r: cambia(r, PROVA_JS, "console.log('OK');", "controlla(2 > 1);\nconsole.log('OK');"),
+        "verde", 0, {PROVA_JS: "V1"})
+    uno("131 prova .mjs, controllo chiuso in un commento", lambda r: cambia(
+        r, PROVA_JS, "controlla(1 + 1 === 2);", "/*\ncontrolla(1 + 1 === 2);\n*/"), "rossa", 1, {PROVA_JS: "R9"})
+    uno("132 prova .mjs, controllo chiuso in una funzione mai chiamata", lambda r: cambia(
+        r, PROVA_JS, "controlla(1 + 1 === 2);", "const mai = () => {\ncontrolla(1 + 1 === 2);\n};"), "rossa", 1, {PROVA_JS: "R9"})
+
+    r = nuovo()
+    aggiungi(r, ELENCO, "questa riga non ha un tipo\n")
+    commit(r)
+    vedi("70 elenco scritto male", r, None, 2)
+
+
+if __name__ == "__main__":
+    main()
