@@ -1,0 +1,52 @@
+{
+"account": "108763",
+"sessione": "02fc46b3d9ee",
+"giorno": "2026-12-19",
+"turni": 10,
+"peso": 2229533,
+"uscita": 124407,
+"contesto_max": 341556,
+"anomalie": [
+"38k token scritti in un turno",
+"37k token scritti in un turno",
+"29k token scritti in un turno"
+],
+"remota": "01WTjqUtM4X1",
+"aiutanti": 6,
+"strumenti": 58,
+"motori": {
+"opus": 392114,
+"fable": 1837419
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+20,
+3299330,
+17160,
+0,
+8142
+],
+"fable": [
+94,
+10085576,
+197954,
+0,
+116265
+]
+},
+"costo": 10.7958,
+"blocchi": {
+"Stop 8 · Segno delle domande nel titolo": 2,
+"Stop 10 · Promessa a Mario senza voce": 1
+},
+"esempi_blocchi": {
+"Stop 8 · Segno delle domande nel titolo": [
+"00:22 · Segno delle domande nel titolo «📗 🧩 Casa del Kit r4 ❓2 · piano del kit» (era «📗 🧩 Casa del Kit r4 ❓1 · piano del kit»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte i",
+"00:44 · Segno delle domande nel titolo «📗 🧩 Casa del Kit r5 · piano del kit» (era «📗 🧩 Casa del Kit r5 ❓2 · piano del kit»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in c"
+],
+"Stop 10 · Promessa a Mario senza voce": [
+"00:56 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «La tabella te la porto in un messaggio solo, insieme alla domanda, quando ho finito il lavoro di stanotte.». Nella sua voce (o in una nuova) s"
+]
+}
+}
