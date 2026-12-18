@@ -1,0 +1,10 @@
+# C17 · Come si condivide il kit fra molti repo nel cloud (aiutante guida di Claude Code, pensiero alto, 18/12/2026)
+
+Fonti lette il 18/12/2026: code.claude.com/docs/en/cloud-environments.md, claude-code-on-the-web.md, plugins/install.md, plugins/components.md, memory.md.
+
+1. Strade della documentazione: (a) `.claude/` dentro ogni repo (nel cloud arriva col clone: una copia per repo); (b) plugin da marketplace (skill, agenti, hook, MCP); (c) `~/.claude` della propria macchina: nel cloud non arriva; (d) `@import` nel CLAUDE.md (max 4 livelli, non riduce il contesto). Una «copia unica condivisa» come strada ufficiale: non risulta.
+2. Plugin nel cloud: il marketplace dichiarato nel repo (`extraKnownMarketplaces`, `enabledPlugins`) NON viene aggiunto nelle sessioni ospitate (cloud-environments, «What carries over»); i plugin arrivano dall'account (claude.ai/customize/plugins). Aggiornamento automatico solo per i marketplace ufficiali. Hook di un plugin nel cloud: non risulta. Un CLAUDE.md nel plugin non viene caricato: le regole sempre attive vanno in un hook.
+3. Script di setup: può scrivere `~/.claude/CLAUDE.md` (esempio ufficiale); skill, hook, settings in `~/.claude`: non risulta. Clonare un repo pubblico non collegato: non risulta (il proxy può dare 403): da provare. Cache: snapshot rifatto quando cambiano script o host, o dopo circa 2 giorni (script oltre ~5 minuti: niente cache). Sessioni da `create_session`: non risulta.
+4. Strada «da professionisti»: una sola fonte versionata per i pezzi comuni, nel repo solo le regole del progetto. Limiti nel cloud: marketplace del repo non aggiunto; script in cache vecchio fino a ~2 giorni; credenziali per un repo privato nello script: non risulta.
+
+Conclusione della chat che coordina: il piano C17 (casa unica + copia in ogni repo) è la strada che il cloud permette; resta aperta solo la scelta di chi copia (D6, B345). Prova possibile e poco costosa, da proporre: lo script di setup che clona la casa e scrive `~/.claude/CLAUDE.md` (le regole senza robot; gli hook restano da copiare).
