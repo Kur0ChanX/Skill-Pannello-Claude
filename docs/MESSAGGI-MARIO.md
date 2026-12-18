@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-15 23:33 · 01Rwcxc48Y5h
-1
-
 ## 2026-12-16 07:05 · 01Rwcxc48Y5h
 2
 
@@ -122,3 +119,6 @@ Scusa, siccome penso sono cose che fanno tutti, no? Per chi lavora su Claude Cod
 
 ## 2026-12-18 17:15 · 01WTjqUtM4X1
 Conta che adesso noi lavoriamo in compattazione, quindi abbiamo principalmente chat sempre le stesse. Magari lo possiamo fare andare a spinta. Chi non ce l'ha magari, non lo so, li incollo qualcosa uguale per tutti o magari non lo so, una volta al giorno verificano se ci sono aggiornamenti senza sprecare troppi token, o forse qualcosa in più magari ogni paio d'ore senza consumare troppi token. Se ci sono nuove versioni le installano e mi chiedono se voglio installarla, cioè non lo so, non saprei, mi serve un tuo aiuto.
+
+## 2026-12-18 18:24 · 01WTjqUtM4X1
+5
