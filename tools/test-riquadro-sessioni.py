@@ -326,12 +326,21 @@ if os.path.isfile(impostazioni):
         controlla(len(miei) == 1 and ">/dev/null 2>&1 || true" in miei[0], f"{evento}: collegato una volta, in silenzio")
 
 # 10 · Dove c'è il riquadro (la fonte): le stesse regole del suo codice, parola per parola.
-# C6 20-1: dalla v0.5.2 il codice sta in `sessioni/` di questo repo; prima in `.claude/skills/sessioni` di RVC. Dove c'è,
+# C6 20-1: dalla v0.5.2 il codice sta in `sessioni/` di questo repo; prima in `.claude/skills/sessioni` del repo del kit. Dove c'è,
 # il controllo non si salta mai in silenzio: prima guardava solo il posto vecchio e la fonte sbagliata passava verde.
-codice = next((c for c in (os.path.join(QUI, "sessioni", "hooks", "register.tsx"), os.path.join(QUI, *DENTRO, "hooks", "register.tsx"))
-               if os.path.isfile(c)), "")
+# Kit 79 (B334): solo la fonte vera (`sessioni/` del repo del pannello). Una copia vecchia in `.claude/skills/sessioni`
+# (nel repo del kit: la 0.5.0 di prima) non è la fonte: si dice in una riga, senza confrontarla.
+codice = os.path.join(QUI, "sessioni", "hooks", "register.tsx")
+codice = codice if os.path.isfile(codice) else ""
 if os.path.isfile(os.path.join(QUI, "sessioni", "pubblicata.json")):
     controlla(bool(codice), "repo del pannello: trovo register.tsx")
+vecchia = os.path.join(QUI, *DENTRO, "pubblicata.json")
+if not codice and os.path.isfile(vecchia):
+    try:
+        v = json.load(open(vecchia, encoding="utf-8")).get("versione", "?")
+    except (OSError, ValueError, AttributeError):
+        v = "?"
+    print(f"nota: in {m.CARTELLA} c'è una copia del pannello ({v}) che non è la fonte del riquadro: non confrontata")
 if codice:
     import re
     testo = open(codice, encoding="utf-8").read()
