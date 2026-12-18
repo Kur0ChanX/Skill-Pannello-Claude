@@ -24,6 +24,11 @@ SEGNO_FABLE = '⛔ FABLE (C472)'  # come in fermo-fable.py e tools/consegne.py
 STRUMENTO = re.compile(r'(?:^|__)create_session$')
 SEGNO_SENZA_IMPEGNO = 'impegno rifiutato (C474)'
 PAROLA_ULTRA = re.compile(r'ultra\s*code', re.I)  # come PAROLA_VIETATA in tools/consegne.py (C483)
+# C17 K14 (Mario 18/12, D1 lettera c; GD 28): sulla casa del kit si apre una sessione; da un altro progetto solo la
+# «postina» (scrive la proposta e chiude): segno in testa, ramo della casa, motore base, impegno basso.
+CASA_KIT = 'kur0chanx/skill-pannello-claude'
+RAMO_CASA = 'claude/kit-ramo-definitivo'
+SEGNO_PROPOSTA = '📮 PROPOSTA PER IL KIT'
 
 
 def questa_sessione(dati):
@@ -84,16 +89,32 @@ def problemi(entrata, progetto, mio_motore='', mio_impegno=''):
     uscita = []
     url = str(entrata.get('source_url') or '').strip()
     giusto = repo_del_progetto(progetto)
+    casa = bool(url) and nome_repo(url) == CASA_KIT
+    postina = casa and giusto != CASA_KIT
+    testo = str(entrata.get('prompt') or '')
     if not url:
         uscita.append('manca source_url: la sessione nascerebbe vuota, senza codice né hook (E296)')
-    elif giusto and nome_repo(url) != giusto:
+    elif giusto and nome_repo(url) != giusto and not casa:
         uscita.append(f'source_url «{url}» non è il repo del progetto ({giusto})')
-    ramo = ramo_di_lavoro(progetto)
     rev = str(entrata.get('source_revision') or '').strip()
-    if ramo and rev != ramo:
-        uscita.append(f'source_revision deve essere «{ramo}» (.claude/ramo-di-lavoro.txt), non «{rev or "vuoto"}»')
+    if casa:
+        if rev != RAMO_CASA:
+            uscita.append(f'source_revision deve essere «{RAMO_CASA}» (ramo della casa del kit), non «{rev or "vuoto"}»')
+    else:
+        ramo = ramo_di_lavoro(progetto)
+        if ramo and rev != ramo:
+            uscita.append(f'source_revision deve essere «{ramo}» (.claude/ramo-di-lavoro.txt), non «{rev or "vuoto"}»')
     motore = str(entrata.get('model') or '').strip()
-    if SEGNO_FABLE in str(entrata.get('prompt') or ''):  # C472: lavoro di Fable a metà → nasce già con Fable
+    if postina:
+        if not testo.lstrip().startswith(SEGNO_PROPOSTA):
+            uscita.append(f'da un altro progetto sulla casa parte solo una proposta: il testo d\'avvio comincia con '
+                          f'«{SEGNO_PROPOSTA}»')
+        if motore != MOTORE:
+            uscita.append(f'model deve essere «{MOTORE}» (motore base della postina, mai Fable), non «{motore or "vuoto"}»')
+        impegno = str(entrata.get('effort') or '').strip()
+        if impegno != 'low' and not (not impegno and SEGNO_SENZA_IMPEGNO in testo):
+            uscita.append(f'effort deve essere «low» (la postina scrive la proposta e chiude), non «{impegno or "vuoto"}»')
+    elif SEGNO_FABLE in testo:  # C472: lavoro di Fable a metà → nasce già con Fable
         if 'fable' not in motore.lower():
             uscita.append(f'model deve essere Fable («{FABLE}»), non «{motore or "vuoto"}»: il testo d\'avvio ha '
                           f'«{SEGNO_FABLE}» (C472, Mario 10/11 12:10 «1»)')
@@ -101,7 +122,9 @@ def problemi(entrata, progetto, mio_motore='', mio_impegno=''):
         uscita.append(f'model deve essere «{mio_motore or MOTORE}» (il motore di questa sessione, C474), '
                       f'non «{motore or "vuoto"}»')
     impegno = str(entrata.get('effort') or '').strip()
-    if not impegno and SEGNO_SENZA_IMPEGNO not in str(entrata.get('prompt') or ''):
+    if postina:
+        pass
+    elif not impegno and SEGNO_SENZA_IMPEGNO not in str(entrata.get('prompt') or ''):
         uscita.append(f'manca effort: la sessione nuova deve avere l\'impegno di questa (C474: '
                       f'«{mio_impegno or "effort_level di get_session"}»)')
     elif impegno and mio_impegno and impegno != mio_impegno:

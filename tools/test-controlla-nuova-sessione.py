@@ -73,6 +73,26 @@ with tempfile.TemporaryDirectory() as d:
           registro=opus, mario=('ultracode hk',))
     prova('C483: «ultra» e «code» lontani non contano', dict(giusta, prompt='[AVVIO] Sessione #2: ultra veloce, code delle prove'),
           True, d, registro=opus)
+    # C17 K14 (Mario 18/12, D1 lettera c e GD 28): sulla casa del kit si può aprire una sessione; da un altro progetto
+    # solo la «postina»: testo che comincia col segno, ramo della casa, motore base, impegno basso.
+    CASA = 'https://github.com/Kur0ChanX/Skill-Pannello-Claude'
+    postina = {'source_url': CASA, 'source_revision': 'claude/kit-ramo-definitivo', 'model': 'claude-opus-5-5',
+               'effort': 'low', 'prompt': '📮 PROPOSTA PER IL KIT · da Progetto: …'}
+    prova('K14: postina giusta da un progetto (qui impegno medio)', postina, True, d, registro=opus)
+    prova('K14: postina senza il segno in testa', dict(postina, prompt='[AVVIO] 📮 PROPOSTA PER IL KIT …'), False, d)
+    prova('K14: postina col ramo del progetto', dict(postina, source_revision=RAMO), False, d)
+    prova('K14: postina con Fable e il segno C472', dict(postina, model='claude-fable-5-2',
+                                                         prompt=postina['prompt'] + ' ⛔ FABLE (C472)'), False, d)
+    prova('K14: postina con impegno medio', dict(postina, effort='medium'), False, d, registro=opus)
+    with tempfile.TemporaryDirectory() as casa:
+        os.makedirs(os.path.join(casa, '.git'))
+        os.makedirs(os.path.join(casa, '.claude'))
+        with open(os.path.join(casa, '.git', 'config'), 'w', encoding='utf-8') as f:
+            f.write('[remote "origin"]\n\turl = http://proxy@127.0.0.1:9/git/Kur0ChanX/Skill-Pannello-Claude\n')
+        with open(os.path.join(casa, '.claude', 'ramo-di-lavoro.txt'), 'w', encoding='utf-8') as f:
+            f.write('claude/kit-ramo-definitivo\n')
+        prova('K14: dentro la casa, sessione normale come oggi', dict(postina, effort='medium', prompt='[AVVIO] …'),
+              True, casa, registro=opus)
     r = subprocess.run([sys.executable, '-I', HOOK], input='non json', capture_output=True, text=True)
     if r.returncode != 0 or r.stdout:
         errori += 1
