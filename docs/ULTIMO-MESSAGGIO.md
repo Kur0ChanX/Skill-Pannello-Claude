@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (18/12/2026 15:47 ora italiana)
+# Ultimo messaggio di Mario (18/12/2026 17:05 ora italiana)
 
-Devi essere bravo anche a capire quale pensiero ti serve, eh. Adesso sono dovuto intervenire io, se no facevamo un lavoro certosino.
+Scusami un attimo, ma se creiamo un kit, tipo un kit su un posto, comune per tutti, e tutti lo leggono, qual è il problema? Cioè, non capisco. Se creiamo un posto condiviso su tutti, tanto GitHub ce l'hanno tutti e due gli account. Se creiamo un posto su GitHub o su non lo so, sulla qualche idea del genere, creiamo un posto che lo possono leggere tutti e lì ognuno modifica, i due account possono modificare il kit, no? Che dici? E ovviamente con le tracce di chi l'ha fatto, per evitare problematiche, chi l'ha fatto e cosa hanno fatto. No, così non consumiamo, nessuno consuma niente. Ok, un po' di token, ma è normale, no? Anche in questo messaggio che ti sto mandando stavo utilizzando token, è normale.
