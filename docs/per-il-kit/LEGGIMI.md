@@ -255,6 +255,6 @@ In `.claude/settings.json` i 15 comandi senza `||` (11 Stop, 3 PreToolUse, 1 Pos
 
 ## 53. Titoli: nome della catena di più parole (18/12, C18; Mario «La sessione si può chiamare Casa del Kit», poi «staccato» = sì)
 - Cosa è successo: il controllo dei titoli voleva il nome della catena in una parola sola; la catena «Casa del Kit» doveva chiamarsi «CasaDelKit».
-- Correzione: nome fino a 4 parole, solo se la tabella «## Catene» di `docs/CHI-FA-COSA.md` lo ha così (sennò come prima: una parola); «r2» o un numero non sono mai parole del nome. Contatore delle versioni col trattino: `.claude/riassunti/Casa-del-Kit.json`. File: `titolo-forma.py`, `titolo-giallo.py`, `domande-chiare.py`, `ponte-riassunto.py`.
-- Prove: `tools/test-titolo-forma.py`, `test-titolo-giallo.py`, `test-domande-chiare.py`, `test-ponte-riassunto.py` (casi C18: rossi prima, verdi dopo); `tutte-le-prove.py` 66/66 verdi; titolo vero «📗 🧩 Casa del Kit r2 · piano del kit» accettato.
-- Patch: `docs/per-il-kit/2026-12-18-titoli-piu-parole.patch` (8 file).
+- Correzione: nome fino a 4 parole, solo se la tabella «## Catene» di `docs/CHI-FA-COSA.md` lo ha così (sennò come prima: una parola); «r2» o un numero non sono mai parole del nome. Contatore delle versioni col trattino: `.claude/riassunti/Casa-del-Kit.json`. File: `titolo-forma.py`, `titolo-giallo.py`, `domande-chiare.py`, `ponte-riassunto.py`; in `avvio-check.py` la colonna Numero della tabella accetta anche «r2» (prima una catena con la versione spariva da «Aspettano te»).
+- Prove: `tools/test-titolo-forma.py`, `test-titolo-giallo.py`, `test-domande-chiare.py`, `test-ponte-riassunto.py`, `test-avvio-check.py` (casi C18: rossi prima, verdi dopo); `tutte-le-prove.py` 66/66 verdi; titolo vero «📗 🧩 Casa del Kit r2 · piano del kit» accettato.
+- Patch: `docs/per-il-kit/2026-12-18-titoli-piu-parole.patch` (10 file).

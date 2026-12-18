@@ -977,7 +977,8 @@ def aspettano_te(catena="", quante=3):
                       + PAGINA_DA_FARE + ")") if controlli else ""
     if not righe:
         return f"⚠️ Aspettano te: 0\n{riga_controlli}" if controlli else ""
-    nomi = re.findall(r"^\| ([^|*`]+?) \| [^|]+ \| [^|]+ \| \d+ \|", tabella, re.M) or ["Principale"]
+    # C18 (18/12): nella colonna Numero anche la versione «r2» delle catene con la Compattazione Ynoy («Casa del Kit»)
+    nomi = re.findall(r"^\| ([^|*`]+?) \| [^|]+ \| [^|]+ \| (?:\d+|r[1-9]\d*) \|", tabella, re.M) or ["Principale"]
 
     def di_chi(r):
         primo = None

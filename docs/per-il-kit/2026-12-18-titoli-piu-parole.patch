@@ -1,3 +1,17 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index 28c8b59..1f85d28 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -977,7 +977,8 @@ def aspettano_te(catena="", quante=3):
+                       + PAGINA_DA_FARE + ")") if controlli else ""
+     if not righe:
+         return f"⚠️ Aspettano te: 0\n{riga_controlli}" if controlli else ""
+-    nomi = re.findall(r"^\| ([^|*`]+?) \| [^|]+ \| [^|]+ \| \d+ \|", tabella, re.M) or ["Principale"]
++    # C18 (18/12): nella colonna Numero anche la versione «r2» delle catene con la Compattazione Ynoy («Casa del Kit»)
++    nomi = re.findall(r"^\| ([^|*`]+?) \| [^|]+ \| [^|]+ \| (?:\d+|r[1-9]\d*) \|", tabella, re.M) or ["Principale"]
+ 
+     def di_chi(r):
+         primo = None
 diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
 index a675a33..f2ee000 100644
 --- a/.claude/hooks/domande-chiare.py
@@ -80,6 +94,29 @@ index 802cc51..0d4c490 100644
  DOMANDE_NELLA_RIGA = re.compile(r'(\d+) domande')
  VERDI = ('🟢', '🟩', '💚', '✳️', '📗')
  
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 201cc17..a71cd52 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -672,5 +672,18 @@ with tempfile.TemporaryDirectory() as casa:
+         os.environ.pop("CLAUDE_CODE_REMOTE", None)
+     else:
+         os.environ["CLAUDE_CODE_REMOTE"] = vecchio_remoto
++# C18 (Mario 18/12 «Casa del Kit»): catena di più parole con la versione «r2» nella colonna Numero
++with tempfile.TemporaryDirectory() as tmp:
++    os.makedirs(os.path.join(tmp, "docs"))
++    with open(os.path.join(tmp, "docs", "CHI-FA-COSA.md"), "w", encoding="utf-8") as f:
++        f.write("## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
++                "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 600 | `s` | — |\n| Casa del Kit | libri | 📗 📒 📕 📓 | r2 | `s` | — |\n")
++    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++        f.write("# Da fare\n\n## 0. Aspetta Mario\n- 10/11 · 🟡 Principale 590 · Colori del menu (C1)\n"
++                "- 18/12 · 📒 Casa del Kit r2 · Scegli la strada del kit (C17)\n\n## 1. Lavori\n")
++    casa = subprocess.run([sys.executable, "-I", HOOK, "--aspettano", "Casa del Kit"], cwd=tmp, capture_output=True, text=True,
++                          env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
++    controlla(casa[0] == "⚠️ Aspettano te: 2" and len(casa) > 1 and casa[1].startswith("- Casa del Kit r2 · Scegli"),
++              "C18: catena «Casa del Kit» con «r2» in tabella: la sua riga per prima: " + repr(casa))
+ print(f"ERRORI: {errori}")
+ sys.exit(1 if errori else 0)
 diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
 index ce199d9..b3f0258 100644
 --- a/tools/test-domande-chiare.py
