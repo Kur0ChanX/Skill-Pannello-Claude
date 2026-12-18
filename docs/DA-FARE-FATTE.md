@@ -11,3 +11,4 @@
 - 14/12 · C9 · fatte e viste: tabella delle proposte e tabella finale del giro 2 in chat (Mario 16:07 «ok fammi la prima domanda»); idee del giro 2 alla prova di 3 giudici (`archivio/C9/rapporti/12-giudizio-*.md`).
 - 18/12 · B35 (C17 fermo: chat dell'altro account attiva) → chiusa: Mario 15:0x, l'altro account ha finito i token e ha passato il lavoro qui; C17 riparte.
 - 18/12 · B12 (C4: passare il recap alla chat del kit; poi rendere privato il repo) → superata: la chat del kit è questa (CasaDelKit) e il recap con le sezioni 0 e 7 è letto e usato in C17; il repo resta pubblico perché è la casa del kit (B340 = 2, B341 = 1).
+- 18/12 · C9, «🤖 giro notturno Pulisci le scorte» → fatto: giri «schedule» verdi il 16/12, 17/12 e 18/12 (controllo L10 di C17, `gh api` dei giri).
