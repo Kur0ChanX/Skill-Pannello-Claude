@@ -139,6 +139,16 @@ ACCENDONO = [  # da spento, un solo messaggio: chiede la sveglia
     ("si può migliorare ancora il tutto fai uno studio accusato e super profondo del tutto pensa fuori dagli schemi "
      "e usa genialità profonda vai avanti da solo", "14/12 18:35"),
     ("continua da solo, riesci a finire entro le 14?", "giudice 3"),
+    # E714 (C593, Assegna r8; Mario 18/12: «C'è un problema grave, quando ti dico vai avanti da solo ti interrompi sempre»):
+    # «e basta» a fine elenco = «tutto qui», non «fermati»; «devi andare avanti da solo» è un ordine e vince sul «?» dopo
+    ("Ehm, e niente, tu vai avanti da solo e ti fermi solo per le domande. Per me le domande le fai molto chiare, "
+     "semplici, mi spieghi il contesto, mi metti le foto fatte bene, non le foto tutte e due il confronto uguali, "
+     "ma fatto bene, e basta, e poi continuiamo a chiudere tutto.", "18/12 12:17"),
+    ("C'è un problema grave, quando ti dico vai avanti da solo ti interrompi sempre, non capisco il perché. Devi "
+     "andare avanti da solo e ti devi fermare solo se c'è una domanda da farmi molto importante, ecco. Però andare "
+     "avanti da solo in italiano cosa significa? Lo sai cosa significa? E perché non lo fai? Ti sei fermato senza "
+     "motivo.", "18/12 14:48"),
+    ("puoi andare avanti da solo", "E714"), ("continuiamo", "E714"),
 ]
 NON_ACCENDONO = [  # da spento: niente sveglia
     ("pensi che sia ottimizzata al massimo la skill che sceglie da sola e che sia la migloore nel suo genere?", 123),
@@ -162,6 +172,7 @@ SPENGONO = [  # da acceso: niente sveglia (ferma o domanda)
     ("battito funziona?", 438), ("hai finito tutto?", 349), ("ok cosa ci manca?", 167),
     ("è molto 1$ al giorno?", "14/12 16:55"), ("cosa ci manca", "P0: corta senza ?"),
     ("si può migliorare ancora", "P0: corta senza ?"),
+    ("basta", "E714: da sola resta FERMA"), ("ok basta", "E714"),
 ]
 RESTANO = [  # da acceso: chiede ancora la sveglia (risposte, grazie, aggiunte e, con B14 = 2, richieste nuove)
     ("1", 313), ("grazie", 9), ("metti più aiutanti", 271), ("2", "B14"),
