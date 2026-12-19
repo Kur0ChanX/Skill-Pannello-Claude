@@ -856,4 +856,50 @@ with tempfile.TemporaryDirectory() as t19:
     controlla(nuove19 == [], f"PT E155: voce già nell'archivio intero = non nuova ({nuove19})")
     controlla(lavoro19 == "niente", f"PT E155: scorta con la sola voce già archiviata = niente da unire ({lavoro19})")
 
+# 20. Mod Claude C6 11-1 (13/12): una scorta che porta SOLO i totali del consumo (archivio/consumo/) è «niente», non
+#     «lavoro da unire» (l'avviso SCORTE usciva a ogni riavvio); una che porta anche un documento resta «nuovo».
+with tempfile.TemporaryDirectory() as t20:
+    r20 = os.path.join(t20, "r")
+    os.makedirs(os.path.join(r20, "docs"))
+    git(r20, "init", "-q", "-b", "ramo")
+    for k, v in (("user.name", "P"), ("user.email", "p@example.com"), ("commit.gpgsign", "false")):
+        git(r20, "config", k, v)
+    open(os.path.join(r20, "docs", "a.md"), "w").write("a\n")
+    git(r20, "add", "-A"); git(r20, "commit", "-q", "-m", "base")
+    git(r20, "checkout", "-q", "-b", "scorta-consumo")
+    os.makedirs(os.path.join(r20, "archivio", "consumo"))
+    open(os.path.join(r20, "archivio", "consumo", "2026-12-13-abc.json"), "w").write('{"token": 1}\n')
+    git(r20, "add", "-A"); git(r20, "commit", "-q", "-m", "Scorta automatica")
+    git(r20, "checkout", "-q", "-b", "scorta-doc")
+    open(os.path.join(r20, "docs", "b.md"), "w").write("b\n")
+    git(r20, "add", "-A"); git(r20, "commit", "-q", "-m", "Scorta automatica")
+    git(r20, "checkout", "-q", "ramo")
+    cwd_prima, sc9.CWD = sc9.CWD, r20
+    try:
+        solo20, doc20 = sc9.lavoro_della_scorta("scorta-consumo"), sc9.lavoro_della_scorta("scorta-doc")
+    finally:
+        sc9.CWD = cwd_prima
+    controlla(solo20 == "niente", f"C6 11-1: scorta col solo file dei consumi = niente da unire ({solo20})")
+    controlla(doc20 == "nuovo", f"C6 11-1: consumi più un documento = nuovo ({doc20})")
+
+# 21. E711 (16/12): la voce «?» (rifatta dall'ultimo messaggio) uguale a una con la sessione vera è un doppione, anche col
+#     dato personale coperto da una parte sola e a 1 minuto di distanza; resta la vera col testo più lungo. Il driver
+#     dell'archivio unisce senza conflitto una scorta che si porta dietro i doppioni di prima.
+vera21 = "## 2026-12-11 10:34 · 01WTjqUvcZyr\nnell'altro account nome@example.com\n"
+ignota21 = "## 2026-12-11 10:35 · ?\nnell'altro account [dato personale tolto dalla scorta]\n"
+altra21 = "## 2026-12-11 10:40 · ?\nun messaggio diverso\n"
+u21 = sc9.unisci_voci(vera21, ignota21 + altra21)
+controlla([v[1] for v in u21] == ["01WTjqUvcZyr", "?"], f"E711: la «?» uguale alla vera sparisce, l'altra resta ({u21})")
+lunga21 = "## 2026-12-11 10:34 · ?\nnell'altro account nome@example.com\n> Rispondeva a: la domanda\n"
+u21b = sc9.unisci_voci(vera21, lunga21)
+controlla(len(u21b) == 1 and u21b[0][1] == "01WTjqUvcZyr" and "Rispondeva" in u21b[0][2],
+          f"E711: resta la sessione vera col testo più lungo ({u21b})")
+with tempfile.TemporaryDirectory() as t21:
+    nostro21, loro21 = os.path.join(t21, "a.md"), os.path.join(t21, "b.md")
+    open(nostro21, "w", encoding="utf-8").write(sc9.scrivi_archivio(sc9.leggi_voci(vera21)))
+    open(loro21, "w", encoding="utf-8").write(sc9.scrivi_archivio(sc9.leggi_voci(vera21 + ignota21)))
+    esito21 = sc9.driver_registro("", nostro21, loro21, archivio=True)
+    uniti21 = sc9.leggi_voci(open(nostro21, encoding="utf-8").read())
+    controlla(esito21 == 0 and len(uniti21) == 1, f"E711: driver dell'archivio senza conflitto e senza doppione ({esito21}, {uniti21})")
+
 print(f"Scorta: {ok_n} controlli riusciti")

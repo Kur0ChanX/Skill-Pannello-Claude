@@ -50,6 +50,7 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
 1. `npm run build`, prove di unità e regole, prove nel browser della parte toccata (in locale).
 2. La provo come una persona vera: azione → risultato, sul telefono (390 px) e su quello dell'altro; senza rete e al ritorno della rete.
 3. Dico a Mario su quali dispositivi è provata (Pixel 7 Chromium e PC; iPhone solo le prove chiave del lavoro `apple`, il lunedì; Mac, iPad e tablet no, E88) e cosa non ho provato.
+4. Alla fine una tabella, una riga per ogni cosa chiesta: passa (visto funzionare) · non passa · non verificabile (cosa manca). Leggere il codice vale solo come ultima strada, e lo scrivo (Mod Claude 13/12, da Northstar, MIT).
 
 ## 4. Allineamenti e simmetria (regola «Allineamenti e simmetria» del kit)
 - **Quando**: ogni schermata, foglio o tasto nuovo o cambiato, prima della foto a Mario e prima del «fatto». La foto rimpicciolita non basta: la misura trova spostamenti di 1–3 px che a occhio sfuggono.

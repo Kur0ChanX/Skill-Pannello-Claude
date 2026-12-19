@@ -37,7 +37,7 @@ controlla(numero({'docs/DA-FARE-FATTE.md': '- 01/12 · tolta B40 (superata)\n', 
           'il più alto anche fra le fatte: B41')
 controlla(numero({'docs/DA-FARE.md': '📮 B13', 'docs/lavori-in-corso/C9.md': 'scheda `mod-claude--B19` chiusa; riga 📮 B17 tolta\n'})
           == 'B20', 'scheda chiusa, numero rimasto solo nel file del lavoro: B20 (15/12, B14 data due volte)')
-controlla(numero({'docs/DA-FARE.md': '📮 B13', 'docs/lavori-in-corso/C9.md': 'B333 di RVC resta a Mario; B14 = 2\n'}) == 'B14',
+controlla(numero({'docs/DA-FARE.md': '📮 B13', 'docs/lavori-in-corso/C9.md': 'B333 di un altro progetto resta lì; B14 = 2\n'}) == 'B14',
           'nel file del lavoro un numero senza segno (altro progetto, appunto) non conta: B14')
 controlla(numero({'atlante/bacheca.json': {'_ultimo': 248, 'schede': {'B248': {}, 'B12': {}}}, 'docs/DA-FARE.md': '📮 B200'})
           == 'B249', 'schede vecchie della Bacheca: _ultimo 248 → B249')

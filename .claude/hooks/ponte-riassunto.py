@@ -407,9 +407,8 @@ T_QUIZ = ('QUIZ DI LUCIDITÀ previsto per questo riassunto: è la PRIMA azione, 
 def quiz_previsto(nome):
     """C575 F2: T-QUIZ solo per una catena col metodo «riassunto» e il quiz «sempre» (il «campione» è del passo G2).
     Le chiavi della catena in .claude/riassunto.json valgono fino a `fino_al`, poi quelle in cima (come handoff-check)."""
-    if not os.path.exists(os.path.join(DIR, 'tools', 'quiz-riassunto.py')):  # C6 03-5: il quiz non è ancora scritto: chiederlo = chiamate a vuoto
-        return False
-
+    if not os.path.isfile(os.path.join(DIR, 'tools', 'quiz-riassunto.py')):
+        return False  # punto 3 di Mod Claude (12/12): progetto senza il programma del quiz → niente riga che fallisce
     try:
         with open(os.path.join(DIR, '.claude', 'riassunto.json'), encoding='utf-8') as f:
             rj = json.load(f)

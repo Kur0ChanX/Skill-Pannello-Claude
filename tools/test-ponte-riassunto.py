@@ -376,6 +376,14 @@ for quiz_, metodo_, atteso in (
     pezzi_a = ctx.split('\n\n')
     controlla((len(pezzi_a) > 1 and pezzi_a[1].startswith('QUIZ DI LUCIDITÀ previsto')) == atteso and ctx.count('QUIZ DI LUCIDITÀ') == int(atteso),
               f'F2: quiz «{quiz_}», metodo {metodo_} → T-QUIZ {"seconda riga" if atteso else "assente"}')
+# Punto 3 di Mod Claude (12/12): progetto senza tools/quiz-riassunto.py → niente riga del quiz che fallisce
+(d / 'tools' / 'quiz-riassunto.py').unlink()
+(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'riassunto', 'quiz': 'sempre'}), encoding='utf-8')
+rc, out = lancia('dopoA', json.dumps({'transcript_path': str(reg)}))
+ctx = json.loads(out)['hookSpecificOutput']['additionalContext'] if out.strip() else ''
+controlla('QUIZ DI LUCIDITÀ' not in ctx, 'Punto 3 Mod Claude: senza quiz-riassunto.py niente riga del quiz')
+(d / 'tools' / 'quiz-riassunto.py').write_text('# finto\n', encoding='utf-8')
+
 # C575 B301: quiz «giorno» (sorveglianza): quiz solo se nella tabella della catena non c'è una riga con la data di oggi
 def previsto(nome):
     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
