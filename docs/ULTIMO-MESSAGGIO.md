@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (19/12/2026 02:13 ora italiana)
+# Ultimo messaggio di Mario (19/12/2026 11:15 ora italiana)
 
-ma a cosa ti serve la chiave significa che vive ancora il kit su rvc legato a un progetto di un cliente???
+fai tutto dalla più importante però prima dimmi che pensiero e motore ti serve

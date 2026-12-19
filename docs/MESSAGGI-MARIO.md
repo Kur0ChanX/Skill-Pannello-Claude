@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-16 11:20 · 01Rwcxc48Y5h
-avvisami quando possiamo lavorare con opus
-
 ## 2026-12-16 11:30 · 01Rwcxc48Y5h
 non abbiamo più token fable hai finito tutti o token di una settimana senza niente di utile... mi sarei vergognato se fossi in te stai lavorando molto male
 
@@ -122,3 +119,6 @@ l'ho messa la chiave di chiama Key KitYnoy
 
 ## 2026-12-19 02:13 · 01WTjqUtM4X1
 ma a cosa ti serve la chiave significa che vive ancora il kit su rvc legato a un progetto di un cliente???
+
+## 2026-12-19 11:15 · 01WTjqUtM4X1
+fai tutto dalla più importante però prima dimmi che pensiero e motore ti serve
