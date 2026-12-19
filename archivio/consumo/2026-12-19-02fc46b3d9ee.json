@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-19",
-"turni": 19,
-"peso": 5830283,
-"uscita": 367903,
+"turni": 22,
+"peso": 6888867,
+"uscita": 437991,
 "contesto_max": 341556,
 "anomalie": [
 "38k token scritti in un turno",
@@ -14,14 +14,16 @@
 "101k token scritti in un turno",
 "un turno ha aggiunto 101k token al contesto",
 "75k token scritti in un turno",
-"34k token scritti in un turno"
+"34k token scritti in un turno",
+"25k token scritti in un turno",
+"41k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 12,
-"strumenti": 143,
+"strumenti": 168,
 "motori": {
 "opus": 392114,
-"fable": 5438169
+"fable": 6496753
 },
 "bilancia": 2,
 "grezzi": {
@@ -33,14 +35,14 @@
 8142
 ],
 "fable": [
-258,
-28156514,
-658765,
+314,
+33762516,
+776755,
 0,
-359761
+429849
 ]
 },
-"costo": 31.524,
+"costo": 37.337,
 "blocchi": {
 "Stop 8 · Segno delle domande nel titolo": 3,
 "Stop 10 · Promessa a Mario senza voce": 1,
@@ -64,7 +66,7 @@
 "02:16 · Notifica non letta (in coda dalle 02:15: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ]
 },
-"fable_leggeri": 2,
+"fable_leggeri": 3,
 "costo_fredde": 2.1657,
 "memoria_scaduta": 2,
 "ricreati": 135357,
