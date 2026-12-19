@@ -1,0 +1,308 @@
+diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
+index 0d4c490..9627cb3 100644
+--- a/.claude/hooks/titolo-giallo.py
++++ b/.claude/hooks/titolo-giallo.py
+@@ -39,6 +39,8 @@ questa sessione un messaggio di Claude ha chiesto qualcosa a Mario (blocco «❓
+ C561 (Mario 30/11 13:44, B170 = 1: «togliele da domande … di tutti i progetti, … di kit»): un controllo (riga con «🔎»
+ subito dopo la data, `CONTROLLO`) non è una domanda: non conta nel « ❓N». Il blocco «🔎 DA PROVARE» del messaggio vuole
+ lo stesso la riga di oggi e il titolo, come «❓» e «👉 DA FARE TU» (un controllo aspetta Mario e non si deve perdere).
++C19 T1 D3 (19/12, «Segno delle domande» dopo ogni riassunto): titolo «<Nome> r<N>» → contano le righe «<Nome> r<qualunque>»
++della catena (la stessa chat dopo il riassunto); col numero semplice solo lo stesso numero. Titolo giusto: tools/titolo.py.
+ C6 01-2 (in prova, spento di serie): con `.claude/progetto.json` › "titolo_auto": {"verde": true} a inizio turno il verde
+ lo mette l'hook (`sessionTitle`) al posto del promemoria; lo segna in un file di stato, perché non passa dal registro.
+ Prova: python3 -I tools/test-titolo-giallo.py
+@@ -193,6 +195,9 @@ def segno_domande(titolo, righe, ha_chiesto=lambda: True):
+         return ''
+     nome, numero = m.group(1), m.group(2)
+     # Solo le righe di QUESTA sessione (B48, Mario 20/11 00:22): stesso nome e stesso numero, mai le righe ereditate.
++    # C19 T1 D3: «r<N>» = versioni della STESSA chat dopo un riassunto (r7 → r8): contano le righe della catena con
++    # qualunque «r<N>»; il numero semplice (sessioni diverse, «Principale 467») resta solo lo stesso numero.
++    numero = r'r\d+' if numero.startswith('r') else re.escape(numero)
+     giro = rf"(?:^|[\s·]){re.escape(nome)} {numero}\b" + (rf"|(?:^|[\s·])[#⭐]{numero}\b" if nome.lower() == 'principale' else '')
+     aperte = 0
+     for r in righe:
+diff --git a/tools/test-titolo-forma.py b/tools/test-titolo-forma.py
+index 0083f86..a2a7b4f 100644
+--- a/tools/test-titolo-forma.py
++++ b/tools/test-titolo-forma.py
+@@ -188,7 +188,11 @@ with tempfile.TemporaryDirectory() as d:
+     auto('01-1: verde, registro assente → non tocco', VERDE, '', acceso, registro=False)
+     auto('01-1: nessuna riga sua e ❓1 nel titolo → non lo tolgo (la riga può arrivare dopo il titolo)',
+          GIALLO1, '', finta('senza-righe', True, '# Da fare\n\n## 0. Aspetta Mario\n\n## 1. Claude da solo\n'))
+-    auto('01-1: riga di un\'altra versione (r5) → niente', '🟡 🧩 Principale r5 · progetto privato', '', acceso)
++    # C19 T1 D3: «r<N>» = la stessa chat dopo un riassunto: la riga r4 conta anche per la r5 (prima: niente); la riga
++    # «Principale 5» (numero semplice) no.
++    auto('01-1: riga di un\'altra versione (r4) per la r5 → ❓1', '🟡 🧩 Principale r5 · progetto privato',
++         '🟡 🧩 Principale r5 ❓1 · progetto privato', acceso)
++    auto('01-1: numero semplice 6, righe r4 e 5 → niente', '🟡 🧩 Principale 6 · progetto privato', '', acceso)
+     auto('01-1: titolo di un\'altra sessione → non tocco', GIALLO, '', acceso, bersaglio='session_ALTRA')
+     auto('01-1: rosso → niente', '🔴 🧩 Principale r4 · consegne', '', acceso)
+     auto('01-1: create_session non si corregge mai (C536)', '🟡 🧩 Principale 5 · nuova', '', acceso,
+diff --git a/tools/test-titolo-giallo.py b/tools/test-titolo-giallo.py
+index 88d1e31..6a84a68 100644
+--- a/tools/test-titolo-giallo.py
++++ b/tools/test-titolo-giallo.py
+@@ -201,10 +201,40 @@ VERS = os.path.join(TMP, "versione")
+ os.makedirs(os.path.join(VERS, "docs"), exist_ok=True)
+ with open(os.path.join(VERS, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+     f.write("# Da fare\n\n## 0. Aspetta Mario\n- 10/12 · 💛 Concierge r3 · 📮 B9 · colore\n- 10/12 · 💛 Concierge 157 · 📮 B8 · vecchia\n- 10/12 · 💛 Concierge r13 · 📮 B7 · altra versione\n\n## 1. Claude da solo\n")
++# C19 T1 D3: «r<N>» = versioni della STESSA chat dopo un riassunto: contano le righe della catena con QUALUNQUE «r<N>»
++# (prima solo lo stesso «r3»: la r13 non contava); il numero semplice (157) resta di un'altra sessione.
+ c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("💚 🧪 Concierge r3 · lavoro"), esito()], progetto=VERS)
+-controlla(c == 2 and "Concierge r3 ❓1 · lavoro" in err, "B311: versione r3, una riga sua (non la 157 né la r13): blocca con ❓1", err)
+-c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("💚 🧪 Concierge r3 ❓1 · lavoro"), esito()], progetto=VERS)
+-controlla(c == 0, "B311: versione r3 con ❓1 giusto: passa", err)
++controlla(c == 2 and "Concierge r3 ❓2 · lavoro" in err, "D3: versione r3, righe r3 e r13 della catena (non la 157): blocca con ❓2", err)
++c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("💚 🧪 Concierge r3 ❓2 · lavoro"), esito()], progetto=VERS)
++controlla(c == 0, "D3: versione r3 con ❓2 giusto: passa", err)
++# C19 T1 D3 (19/12, casi 2, 4, 5 e 6 del registro 02fc): dopo il riassunto r7 → r8 le righe scritte da «r7» contano ancora.
++RIASS = os.path.join(TMP, "riassunto")
++os.makedirs(os.path.join(RIASS, "docs"), exist_ok=True)
++with open(os.path.join(RIASS, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++    f.write("# Da fare\n\n## 0. Aspetta Mario\n"
++            "- 19/12 · 📒 Casa del Kit r7 · 📮 B350 · scegli la strada\n"
++            "- 19/12 · 📒 Casa del Kit r8 · 👉 apri il link e incolla la chiave\n"
++            "- 19/12 · 🔎 · 📒 Casa del Kit r8 · guarda la pagina\n"
++            "- 19/12 · 📒 Officina r8 · altra catena\n"
++            "- 19/12 · 📒 Casa del Kit 12 · sessione a numero semplice\n"
++            "- 19/12 · 🟡 Principale 467 · domanda della 467\n"
++            "- 19/12 · 🟡 Principale 466 · domanda della 466\n"
++            "- 19/12 · 🟡 Principale r2 · versione di un'altra chat\n\n## 1. Claude da solo\n")
++c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("📗 🧪 Casa del Kit r8 · lavoro"), esito()], progetto=RIASS)
++controlla(c == 2 and "Casa del Kit r8 ❓2 · lavoro" in err,
++          "D3: titolo r8, righe r7 e r8 (👉 conta; 🔎, altra catena e numero semplice no): blocca con ❓2", err)
++c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("📗 🧪 Casa del Kit r8 ❓2 · lavoro"), esito()], progetto=RIASS)
++controlla(c == 0, "D3: titolo r8 con ❓2 giusto: passa", err)
++c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("📗 🧪 Casa del Kit r8 ❓1 · lavoro"), esito()], progetto=RIASS)
++controlla(c == 2 and "Casa del Kit r8 ❓2 · lavoro" in err, "D3: titolo r8 con ❓1 (solo la riga r8): blocca col ❓2", err)
++c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("🟢 🧪 Principale 467 · lavoro"), esito()], progetto=RIASS)
++controlla(c == 2 and "Principale 467 ❓1 · lavoro" in err, "D3: numero semplice 467: solo la sua riga (non 466 né r2): ❓1", err)
++c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("📗 🧪 Casa del Kit 12 · lavoro"), esito()], progetto=RIASS)
++controlla(c == 2 and "Casa del Kit 12 ❓1 · lavoro" in err, "D3: numero semplice 12: le righe r7 e r8 non contano: ❓1", err)
++c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("🟢 🧪 Principale r5 · lavoro"), esito()], progetto=RIASS)
++controlla(c == 2 and "Principale r5 ❓1 · lavoro" in err, "D3: Principale r5: la riga r2 conta, le 466 e 467 no: ❓1", err)
++c, err = stop(SOLO, [titolo("📗 🧪 Casa del Kit r8 · lavoro"), esito(), utente("1"), esito()], progetto=RIASS)
++controlla(c == 0, "D3: righe r7/r8 ma nessuna domanda in chat (C536): niente ❓, passa", err)
+ # B48 (Mario 20/11 00:22, Codice 33): contano solo le righe di QUESTA sessione (nome E numero), mai quelle ereditate.
+ EREDI = os.path.join(TMP, "ereditate")
+ os.makedirs(os.path.join(EREDI, "docs"), exist_ok=True)
+diff --git a/tools/test-titolo.py b/tools/test-titolo.py
+new file mode 100644
+index 0000000..90e3037
+--- /dev/null
++++ b/tools/test-titolo.py
+@@ -0,0 +1,109 @@
++#!/usr/bin/env python3
++# Prova di tools/titolo.py (C19 T1 D3): stampa UNA riga, il titolo intero giusto per set_session_title, col « ❓N» contato
++# da `segno_domande` di .claude/hooks/titolo-giallo.py (la stessa del controllo dello Stop).
++# Uso: python3 -I tools/test-titolo.py
++import json, os, subprocess, sys, tempfile
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++ATTREZZO = os.path.join(QUI, "titolo.py")
++TMP = tempfile.mkdtemp()
++CASA = os.path.join(TMP, "casa")  # HOME finta: niente registri veri in ~/.claude/projects
++ok_n = 0
++
++
++def controlla(cond, nome, extra=""):
++    global ok_n
++    if not cond:
++        print("FALLITA:", nome, "·", extra)
++        sys.exit(1)
++    ok_n += 1
++
++
++def progetto(nome, righe, riassunti=None):
++    p = os.path.join(TMP, nome)
++    os.makedirs(os.path.join(p, "docs"), exist_ok=True)
++    with open(os.path.join(p, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++        f.write("# Da fare\n\n## 0. Aspetta Mario\n" + "".join(f"- {r}\n" for r in righe) + "\n## 1. Claude da solo\n")
++    if riassunti:
++        os.makedirs(os.path.join(p, ".claude", "riassunti"), exist_ok=True)
++        for file, dati in riassunti.items():
++            with open(os.path.join(p, ".claude", "riassunti", file), "w", encoding="utf-8") as f:
++                json.dump(dati, f)
++    return p
++
++
++def registro(nome, voci):
++    r = os.path.join(TMP, nome + ".jsonl")
++    with open(r, "w", encoding="utf-8") as f:
++        for v in voci:
++            f.write(json.dumps(v, ensure_ascii=False) + "\n")
++    return r
++
++
++def titolo(t):
++    return {"type": "assistant", "message": {"role": "assistant", "content": [
++        {"type": "tool_use", "id": "t", "name": "mcp__claude-code-remote__set_session_title", "input": {"session_id": "s", "title": t}}]}}
++
++
++def detto(testo):
++    return {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": testo}]}}
++
++
++def utente(testo):
++    return {"type": "user", "message": {"role": "user", "content": testo}}
++
++
++CHIESTA = detto("✅ FATTO\n- cosa\n───\n❓ DOMANDE\n1. 📌 Di cosa parliamo: x\n   - 1 · a · 2 · b")
++
++
++def lancia(*argomenti, sid="cse_PROVA1234567"):
++    amb = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_PROJECT_DIR", "CLAUDE_CODE_REMOTE_SESSION_ID")}
++    amb.update(HOME=CASA, CLAUDE_CODE_REMOTE_SESSION_ID=sid)
++    r = subprocess.run([sys.executable, "-I", ATTREZZO, *argomenti], capture_output=True, text=True, timeout=30, env=amb)
++    return r.returncode, r.stdout, r.stderr
++
++
++KIT = progetto("kit", ["19/12 · 📒 Casa del Kit r7 · 📮 B350 · scegli la strada",
++                       "19/12 · 📒 Casa del Kit r8 · 👉 apri il link",
++                       "19/12 · 🔎 · 📒 Casa del Kit r8 · guarda la pagina",
++                       "19/12 · 📒 Officina r8 · altra catena",
++                       "19/12 · 🟡 Principale 467 · domanda della 467",
++                       "19/12 · 🟡 Principale 466 · domanda della 466"])
++VUOTO = progetto("vuoto", [])
++REG = registro("r8", [utente("a"), CHIESTA, titolo("📗 🧩 Casa del Kit r8 ❓1 · lavoro"), utente("b")])
++
++c, out, err = lancia("📒", "aspetta Mario", "--registro", REG, "--progetto", KIT)
++controlla(c == 0 and out == "📒 🧩 Casa del Kit r8 ❓2 · aspetta Mario\n",
++          "registro r8, righe r7 e r8 (🔎 e altra catena no): ❓2, una riga sola", repr(out) + err)
++c, out, err = lancia("📗", "piano del kit", "--registro", REG, "--progetto", VUOTO)
++controlla(c == 0 and out == "📗 🧩 Casa del Kit r8 · piano del kit\n", "nessuna riga: N = 0, niente « ❓»", repr(out) + err)
++c, out, err = lancia("🟢", "nuovo lavoro", "--titolo", "🟢 🧩 Principale 467 ❓5 · vecchio", "--progetto", KIT, "--ho-chiesto")
++controlla(c == 0 and out == "🟢 🧩 Principale 467 ❓1 · nuovo lavoro\n",
++          "--titolo a numero semplice: solo la riga della 467 (non la 466), ❓5 corretto in ❓1", repr(out) + err)
++c, out, err = lancia("📕", "chiusa", "--registro", REG, "--progetto", KIT)
++controlla(c == 0 and out == "📕 🧩 Casa del Kit r8 · chiusa\n", "segno rosso (chiusa): mai « ❓»", repr(out) + err)
++SENZA = registro("senza-domande", [utente("a"), titolo("📗 🧩 Casa del Kit r8 · lavoro"), utente("b")])
++c, out, err = lancia("📗", "lavoro", "--registro", SENZA, "--progetto", KIT)
++controlla(c == 0 and out == "📗 🧩 Casa del Kit r8 · lavoro\n", "verde, nessuna domanda in chat (C536): niente « ❓»", repr(out) + err)
++c, out, err = lancia("📒", "rispondi", "--registro", SENZA, "--progetto", KIT)
++controlla(c == 0 and out == "📒 🧩 Casa del Kit r8 ❓2 · rispondi\n", "giallo: la domanda arriva col messaggio, le righe contano", repr(out) + err)
++c, out, err = lancia("📗", "lavoro", "--registro", SENZA, "--progetto", KIT, "--ho-chiesto")
++controlla(c == 0 and out == "📗 🧩 Casa del Kit r8 ❓2 · lavoro\n", "--ho-chiesto: le righe contano anche sul verde", repr(out) + err)
++# Dopo il riassunto (r8 → r9) il numero lo dà il contatore della catena per QUESTA sessione.
++R9 = progetto("r9", ["19/12 · 📒 Casa del Kit r8 · 👉 apri il link"],
++              {"Casa-del-Kit.json": {"r": 9, "prossima": None, "sessioni": {"PROVA1234567": {"base": 1, "r": 9}}}})
++c, out, err = lancia("📗", "lavoro", "--registro", REG, "--progetto", R9)
++controlla(c == 0 and out == "📗 🧩 Casa del Kit r9 ❓1 · lavoro\n", "contatore r9 della sessione: titolo r9, la riga r8 conta", repr(out) + err)
++c, out, err = lancia("📗", "lavoro", "--registro", REG, "--progetto", R9, sid="cse_ALTRASESSIONE")
++controlla(c == 0 and out == "📗 🧩 Casa del Kit r8 ❓1 · lavoro\n", "contatore di un'altra sessione: resta il numero del titolo", repr(out) + err)
++VUOTO_REG = registro("nessun-titolo", [utente("a"), detto("ciao")])
++c, out, err = lancia("📗", "lavoro", "--registro", VUOTO_REG, "--progetto", KIT)
++controlla(c != 0 and out == "" and "--titolo" in err, "nessun titolo nel registro: errore che chiede --titolo", repr(out) + err)
++c, out, err = lancia("📗", "lavoro", "--titolo", "Regola nuova", "--progetto", KIT)
++controlla(c != 0 and out == "" and "forma" in err, "titolo senza catena: errore, niente titolo inventato", repr(out) + err)
++c, out, err = lancia("📗", "", "--registro", REG, "--progetto", KIT)
++controlla(c != 0 and out == "", "«cosa fa» vuoto: errore", repr(out) + err)
++c, out, err = lancia("📗", "lavoro", "--progetto", KIT)
++controlla(c != 0 and out == "" and "--titolo" in err, "nessun registro (HOME vuota) e niente --titolo: errore", repr(out) + err)
++
++print(f"ok {ok_n} controlli · ERRORI: 0")
+diff --git a/tools/titolo.py b/tools/titolo.py
+new file mode 100644
+index 0000000..35a9801
+--- /dev/null
++++ b/tools/titolo.py
+@@ -0,0 +1,99 @@
++#!/usr/bin/env python3
++"""Titolo intero giusto per set_session_title, col « ❓N» già contato (C19 T1 D3).
++
++Uso: python3 -I tools/titolo.py "<segno>" "<cosa fa>" [--titolo "<titolo di adesso>"] [--registro FILE]
++                                 [--progetto CARTELLA] [--ho-chiesto]
++Stampa UNA riga: «<segno> <icona> <Nome> <numero>[ ❓N] · <cosa fa>».
++- Icona, Nome e numero: dal titolo di adesso, cioè `--titolo` oppure l'ultimo set_session_title del registro della chat
++  (`--registro`, sennò il .jsonl più recente in ~/.claude/projects/<cartella del progetto>/, come tools/consegne.py).
++  Numero «r<N>»: se .claude/riassunti/<Nome>.json ha la versione di QUESTA sessione (CLAUDE_CODE_REMOTE_SESSION_ID),
++  vale quella (dopo un riassunto r8 → r9).
++- N: `segno_domande` di .claude/hooks/titolo-giallo.py (lo stesso conto del controllo dello Stop, modulo importato).
++  Come titolo-forma.py: sul giallo le righe contano sempre; sul verde solo se questa sessione ha già chiesto qualcosa in
++  chat (C536) o con `--ho-chiesto` (la domanda parte col messaggio di adesso). Segno rosso o nero: mai « ❓».
++Esce 0 col titolo; 1 (niente su stdout, il perché su stderr) se il titolo di adesso non si trova o non ha la forma.
++Prova: python3 -I tools/test-titolo.py
++"""
++import argparse
++import glob
++import importlib.util
++import json
++import os
++import re
++import sys
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++RADICE = os.path.dirname(QUI)
++
++
++def controllo():
++    """Il modulo del controllo dello Stop (titolo-giallo.py), caricato per percorso: un conto solo."""
++    spec = importlib.util.spec_from_file_location('titolo_giallo', os.path.join(RADICE, '.claude', 'hooks', 'titolo-giallo.py'))
++    tg = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(tg)
++    return tg
++
++
++def registro_di_base(progetto):
++    cartella = os.path.join(os.path.expanduser('~/.claude/projects'), re.sub(r'[^A-Za-z0-9]', '-', progetto))
++    file = glob.glob(os.path.join(cartella, '*.jsonl'))
++    return max(file, key=os.path.getmtime) if file else ''
++
++
++def versione_mia(progetto, nome):
++    """→ «r<N>» di QUESTA sessione dal contatore .claude/riassunti/<Nome>.json, sennò ''."""
++    sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
++    if not sid:
++        return ''
++    try:
++        with open(os.path.join(progetto, '.claude', 'riassunti', f"{nome.replace(' ', '-')}.json"), encoding='utf-8') as f:
++            r = int(((json.load(f).get('sessioni') or {}).get(sid) or {}).get('r') or 0)
++    except (OSError, ValueError, TypeError, AttributeError):
++        return ''
++    return f'r{r}' if r > 0 else ''
++
++
++def errore(testo):
++    print(f'titolo.py: {testo}', file=sys.stderr)
++    return 1
++
++
++def main():
++    a = argparse.ArgumentParser(description='Titolo intero giusto per set_session_title, col « ❓N» contato.')
++    a.add_argument('segno')
++    a.add_argument('cosa')
++    a.add_argument('--titolo', help='titolo di adesso, se il registro non lo sa')
++    a.add_argument('--registro', help='registro .jsonl della chat')
++    a.add_argument('--progetto', help='radice del progetto (sennò CLAUDE_PROJECT_DIR o questo repo)')
++    a.add_argument('--ho-chiesto', action='store_true', help='questa sessione chiede qualcosa a Mario col messaggio di adesso')
++    arg = a.parse_args()
++    segno, cosa = arg.segno.strip(), ' '.join(arg.cosa.split())
++    if not segno or ' ' in segno or not cosa:
++        return errore('servono il segno (una emoji) e «cosa fa» (non vuoto)')
++    progetto = os.path.abspath(arg.progetto or os.environ.get('CLAUDE_PROJECT_DIR') or RADICE)
++    tg = controllo()
++    registro = arg.registro or registro_di_base(progetto)
++    adesso = arg.titolo
++    if not adesso:
++        titoli = tg.titoli_del_turno(registro, tutta=True) if registro else None
++        if not titoli:
++            return errore('nessun titolo nel registro della chat: passa il titolo di adesso con --titolo "<titolo>"')
++        adesso = titoli[-1]
++    adesso = ' '.join(adesso.split())
++    m = tg.CATENA.match(adesso)
++    if not m:
++        return errore(f'«{adesso}» non ha la forma «<segno> <icona> <Nome> <numero>[ ❓N] · <cosa fa>»: passa --titolo')
++    icona, nome, numero = adesso.split(' ', 2)[1], m.group(1), m.group(2)
++    if numero.startswith('r'):
++        numero = versione_mia(progetto, nome) or numero
++    base = f'{segno} {icona} {nome} {numero} · {cosa}'
++    if segno in tg.GIALLI or arg.ho_chiesto:
++        ha_chiesto = lambda: True  # noqa: E731
++    else:
++        ha_chiesto = lambda: tg.chiesto(registro) if registro else True  # noqa: E731
++    print(tg.segno_domande(base, tg.righe_aspetta(progetto), ha_chiesto) or base)
++    return 0
++
++
++if __name__ == '__main__':
++    sys.exit(main())

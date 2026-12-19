@@ -188,7 +188,7 @@ def segno_giusto(dati, titolo, progetto):
         tg = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(tg)
         t = ' '.join(str(titolo).split())
-        giusto = tg.segno_domande(t, tg.righe_aspetta(progetto))
+        giusto = tg.segno_domande(t, tg.righe_aspetta(progetto), progetto=progetto)
         m = tg.CATENA.match(giusto)
         if not m or not m.group(3):
             return None

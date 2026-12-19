@@ -39,6 +39,9 @@ questa sessione un messaggio di Claude ha chiesto qualcosa a Mario (blocco «❓
 C561 (Mario 30/11 13:44, B170 = 1: «togliele da domande … di tutti i progetti, … di kit»): un controllo (riga con «🔎»
 subito dopo la data, `CONTROLLO`) non è una domanda: non conta nel « ❓N». Il blocco «🔎 DA PROVARE» del messaggio vuole
 lo stesso la riga di oggi e il titolo, come «❓» e «👉 DA FARE TU» (un controllo aspetta Mario e non si deve perdere).
+C19 T1 D3 (19/12, «Segno delle domande» dopo ogni riassunto): titolo «<Nome> r<N>» → contano le righe «<Nome> r<da base a
+N>» di QUESTA chat (base e r in .claude/riassunti/<Nome>.json; senza il contatore: da r1 a N); una chat nuova della catena
+parte dalla sua base e non conta le righe della vecchia; col numero semplice solo lo stesso numero. Titolo: tools/titolo.py.
 C6 01-2 (in prova, spento di serie): con `.claude/progetto.json` › "titolo_auto": {"verde": true} a inizio turno il verde
 lo mette l'hook (`sessionTitle`) al posto del promemoria; lo segna in un file di stato, perché non passa dal registro.
 Prova: python3 -I tools/test-titolo-giallo.py
@@ -181,9 +184,24 @@ DOMANDE_NELLA_RIGA = re.compile(r'(\d+) domande')
 VERDI = ('🟢', '🟩', '💚', '✳️', '📗')
 
 
-def segno_domande(titolo, righe, ha_chiesto=lambda: True):
+def versioni_mie(progetto, nome):
+    """→ (base, r) di QUESTA sessione dal contatore .claude/riassunti/<Nome>.json (ponte-riassunto.py, B311), sennò None."""
+    sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
+    if not sid or not progetto:
+        return None
+    try:
+        with open(os.path.join(progetto, '.claude', 'riassunti', f"{nome.replace(' ', '-')}.json"), encoding='utf-8') as f:
+            s = (json.load(f).get('sessioni') or {}).get(sid) or {}
+        base, r = int(s.get('base') or 0), int(s.get('r') or 0)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+    return (base, r) if 0 < base <= r else None
+
+
+def segno_domande(titolo, righe, ha_chiesto=lambda: True, progetto=None):
     """→ '' se il segno delle domande nel titolo è giusto, sennò il titolo corretto (C423). `ha_chiesto()` False = questa
-    sessione non ha mai chiesto niente a Mario in chat: niente «❓», anche con righe a suo nome (C536)."""
+    sessione non ha mai chiesto niente a Mario in chat: niente «❓», anche con righe a suo nome (C536). `progetto` = dove
+    cercare il contatore delle versioni «r<N>» (C19 T1 D3)."""
     t = ' '.join(str(titolo or '').split())
     m = CATENA.match(t)
     if not m or righe is None:
@@ -193,10 +211,20 @@ def segno_domande(titolo, righe, ha_chiesto=lambda: True):
         return ''
     nome, numero = m.group(1), m.group(2)
     # Solo le righe di QUESTA sessione (B48, Mario 20/11 00:22): stesso nome e stesso numero, mai le righe ereditate.
+    # C19 T1 D3: «r<N>» = versioni della STESSA chat dopo un riassunto (r7 → r8): contano le righe «<Nome> r<da base a N>»
+    # di questa chat (contatore delle versioni; senza: da r1 a N). Una chat nuova della catena ha la sua base: le righe
+    # della vecchia non le conta, né la vecchia le sue. Numero semplice («Principale 467»): solo lo stesso numero.
+    da = a = 0
+    if numero.startswith('r'):
+        da, a = versioni_mie(progetto, nome) or (1, 0)
+        a, numero = max(a, int(numero[1:])), r'r(\d+)'
+    else:
+        numero = re.escape(numero)
     giro = rf"(?:^|[\s·]){re.escape(nome)} {numero}\b" + (rf"|(?:^|[\s·])[#⭐]{numero}\b" if nome.lower() == 'principale' else '')
     aperte = 0
     for r in righe:
-        if re.search(giro, r) and not CONTROLLO.match(r):  # C561: un controllo 🔎 non è una domanda
+        mie = [x for x in re.finditer(giro, r) if not a or any(da <= int(g) <= a for g in x.groups() if g)]
+        if mie and not CONTROLLO.match(r):  # C561: un controllo 🔎 non è una domanda
             q = DOMANDE_NELLA_RIGA.search(r)
             aperte += int(q.group(1)) if q else 1
     if aperte and not ha_chiesto():
@@ -290,7 +318,7 @@ def main():
     percorso = dati.get('transcript_path') or ''
     ha_chiesto = (lambda: True) if domanda else (lambda: chiesto(percorso))
     if not domanda and not giallo:
-        giusto = segno_domande(ultimo[-1], righe, ha_chiesto)
+        giusto = segno_domande(ultimo[-1], righe, ha_chiesto, progetto)
         if giusto:
             # Risparmio 29 (C455 D1): titolo giusto e titolo di adesso nei primi 200 caratteri (esempi di spreco-token.py)
             print(f'Segno delle domande nel titolo «{giusto}» (era «{ultimo[-1]}»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in chat da QUESTA sessione (righe col suo nome e numero in «{SEZIONE_0}»), '
@@ -304,7 +332,7 @@ def main():
     manca_stop = (domanda and decisiva(finale) and righe is not None and not manca_riga
                   and not any(giorno in r and DECISIVA in r for r in righe))
     if not manca_titolo and not manca_riga and not manca_stop:
-        giusto = segno_domande((titoli or ultimo)[-1], righe, ha_chiesto)
+        giusto = segno_domande((titoli or ultimo)[-1], righe, ha_chiesto, progetto)
         if giusto:
             print(f'Segno delle domande nel titolo «{giusto}» (era «{(titoli or ultimo)[-1]}»; C454, « ❓N»): rinomina SOLO col titolo «{giusto}» (set_session_title). NON '
                   'riscrivere il messaggio; chiudi con 3-5 parole' + ALTRI + '.', file=sys.stderr)

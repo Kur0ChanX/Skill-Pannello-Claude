@@ -216,4 +216,19 @@ for frase in ("Restano circa 20 punti fino alle 13:20, ne useremo una parte (sti
 rc, err = stop("Il conto è una stima. Domani ti mando le foto del pannello.")
 controlla(rc == 2, "C6 08-3: la promessa vera accanto a una stima resta una promessa", err[-200:])
 
+# C19 T1 D3 (19/12): il blocco «💡 PARERE» (dalla sua riga al «───» dopo, o alla fine) è un parere, non promette niente.
+# Regola sulla forma del messaggio, non sul senso; fuori dal blocco tutto come prima.
+PROMESSA = "Domani vedrai il riquadro nuovo."
+for nome, testo in (("PARERE in grassetto fino al «───»", f"✅ FATTO\n- Prove verdi.\n───\n💡 **PARERE**\n{PROMESSA}\n───\n👉 DA FARE TU\n1. Apri il link"),
+                    ("PARERE senza grassetto, fino alla fine", f"✅ FATTO\n- Prove verdi.\n───\n💡 PARERE\n- Prima cosa.\n- {PROMESSA}"),
+                    ("frase sulla stessa riga del PARERE", f"✅ FATTO\n- Prove verdi.\n───\n💡 **PARERE**: {PROMESSA}")):
+    rc, err = stop(testo)
+    controlla(rc == 0, f"D3: promessa dentro il {nome}: non ferma", err[-200:])
+rc, err = stop(f"✅ FATTO\n- {PROMESSA}\n───\n💡 **PARERE**\nStrada sicura.")
+controlla(rc == 2 and "riquadro nuovo" in err, "D3: la stessa frase nel blocco «✅ FATTO» ferma come prima", err[-200:])
+rc, err = stop(f"✅ FATTO\n- Prove verdi.\n───\n💡 **PARERE**\nStrada sicura.\n───\n🔎 DA PROVARE\n{PROMESSA}")
+controlla(rc == 2 and "riquadro nuovo" in err, "D3: PARERE chiuso dal «───», promessa dopo: ferma per quella", err[-200:])
+rc, err = stop(f"💡 **PARERE**\nStasera pubblico la versione.\n───\n{PROMESSA}")
+controlla(rc == 2 and "riquadro nuovo" in err and "pubblico" not in err, "D3: ferma per la frase fuori dal PARERE, non per quella dentro", err[-200:])
+
 print(f"test-promesse: {ok_n} controlli ok")
