@@ -1,0 +1,36 @@
+1 accende      29/29 VERDE
+1 non accende  25/25 VERDE
+2 spegne       10/10 VERDE
+2 resta        12/19 ROSSO
+   SBAGLIA: domanda, 19/12 · 438: battito funziona?
+   SBAGLIA: domanda, 19/12 · 349: hai finito tutto?
+   SBAGLIA: domanda, 19/12 · 167: ok cosa ci manca?
+   SBAGLIA: domanda, 19/12 · 14/12 16:55: è molto 1$ al giorno?
+   SBAGLIA: domanda, 19/12 · P0: corta senza ?: cosa ci manca
+   SBAGLIA: domanda, 19/12 · P0: corta senza ?: si può migliorare ancora
+   SBAGLIA: domanda in coda a metà turno: resta acceso (19/12)
+3 sessione     3/3 VERDE
+4 turno        15/18 ROSSO
+   SBAGLIA: domanda a Mario in fondo, senza blocco: chiede lo stesso (19/12, resta in sospeso)
+   SBAGLIA: 👉 DA FARE TU: chiede lo stesso (19/12)
+   SBAGLIA: ❓ normale prima di un blocco di un altro hook: chiede lo stesso (19/12)
+5 tetto        9/11 ROSSO
+   SBAGLIA: ripartito con la sveglia e niente da fare, senza «LAVORO FINITO» prima: chiede (19/12)
+   SBAGLIA: … e il modo resta acceso anche alla sveglia dopo (19/12)
+6 attesa       4/5 ROSSO
+   SBAGLIA: dopo una ❓ normale finisce un aiutante: chiede (19/12, nessuna attesa)
+7 promemoria   4/4 VERDE
+9 sguardo      17/17 VERDE
+10 regola 19/12 4/13 ROSSO
+   SBAGLIA: domanda di Mario col modo acceso: riga «acceso» e a fine turno chiede
+   SBAGLIA: ❓ DOMANDE normale a fine turno: chiede la sveglia
+   SBAGLIA: 👉 DA FARE TU a fine turno: chiede la sveglia
+   SBAGLIA: domanda nelle ultime righe: chiede la sveglia
+   SBAGLIA: 🛑 solo nel blocco «⚠️ Aspettano te» e ❓ normale: chiede
+   SBAGLIA: giro a vuoto senza «LAVORO FINITO» prima: resta acceso, chiede
+   SBAGLIA: … e la ripartenza dopo non dice «CHIUSO»
+   SBAGLIA: riga di contesto: dice che ❓ e 👉 restano in sospeso e la sveglia si mette lo stesso
+   SBAGLIA: avviso a fine turno: dice che ❓ e 👉 restano in sospeso, niente sveglia solo con 🛑 o LAVORO FINITO
+8 errori       2/2 VERDE
+ROSSO
+uscita 1
