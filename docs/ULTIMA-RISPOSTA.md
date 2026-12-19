@@ -1,12 +1,10 @@
-# Ultima risposta di Claude (19/12/2026 11:46 ora italiana)
+# Ultima risposta di Claude (19/12/2026 12:28 ora italiana)
 
 ✅ **FATTO**
-- **Titolo della chat.** Dopo ogni riassunto il «
+- **Altri 5 difetti piccoli del kit corretti**, ognuno rosso prima e verde dopo. Le prove del kit restano 68 verdi su 68; tutto è su GitHub.
 
-## Domande a Mario
-
-❓» spariva dal titolo e un controllo mi fermava due volte. Ora il conto regge il riassunto: il titolo di adesso è uscito giusto al primo colpo («Casa del Kit r9 ❓1»).
-- **Promesse.** Una frase al futuro dentro il mio «PARERE» non mi ferma più. Fuori dal parere il controllo resta com'era.
-- **Numeri delle domande.** Il programma che dà il numero ne ridava uno già usato: stamattina mi ha riproposto B349. Ora un numero dato non torna più. Il prossimo è B350.
-- Prova: ogni correzione era rossa prima e verde dopo; tutte le prove del kit sono 68 verdi su 68. Tutto è salvato su GitHub.
-- Vale …
+| Difetto | Cosa cambia |
+|---|---|
+| Avviso d'avvio | Con un file non ancora salvato diceva «ramo non allineato» e nascondeva le liste (cosa aspetti tu, promesse, messaggi). Ora dice «lavoro non salvato» e le liste si vedono. |
+| Modo «da solo» | Con un aiutante aperto non mi chiede più una sveglia inutile. |
+| Copia di sicurezza | L'avviso ora distingue tre casi: solo tuoi messaggi da unire, lavoro da guardare prima, controllo non …
