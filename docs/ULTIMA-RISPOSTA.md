@@ -1,10 +1,16 @@
-# Ultima risposta di Claude (19/12/2026 02:17 ora italiana)
+# Ultima risposta di Claude (19/12/2026 02:34 ora italiana)
 
 ✅ **FATTO**
-- Aggiornate le istruzioni per il giudizio sui 10 file del kit, ora che i file sono tutti e 18. Salvate su GitHub.
-- L'aiutante che dà il giudizio parte subito dopo il riassunto di questa chat: il controllo non vuole aiutanti nuovi proprio prima.
-- La chat di RVC ha risposto: la prova scritta del difetto del modo «da solo» non c'è ancora. Resta fra le cose da fare nella revisione.
+- È partito l'aiutante che decide come unire i 10 file del kit cambiati sia da noi sia da RVC. Lavora in sottofondo e il suo rapporto mi risveglia: poi tocca a me applicare e provare.
+- Ho finito la pulizia del piano della casa: via le ultime frasi vecchie, che parlavano ancora del «robot di notte». Salvato su GitHub.
+- Chiave che legge RVC: nel piano il passo che la toglie c'era già (prima via dagli ambienti, poi la cancelli tu). Ci ho scritto anche le chiavi messe stanotte.
 
 ───
-⚠️ **ATTENZIONE**
-- Nel turno di prima ho scritto circa 34 mila token: erano gli appunti da salvare prima del riassunto, cioè le correzioni al piano e i risultati dell'aiutante. Scritti una volta …
+💡 **PARERE**
+- La revisione del kit è pronta. La tabella con la sua domanda, una sola, la metto …
+
+## Domande a Mario
+
+❓ C17 D2
+-  · B25 · 16/12 · 🟡 Principale r27 · 👉 C9
+- 🔎 Da provare: 4 (prove nell'app, non sono domande): pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
