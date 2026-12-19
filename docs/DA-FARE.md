@@ -22,6 +22,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 19/12 · 📒 Casa del Kit r11 · 📮 B352 · ❓ C17, nel trasloco del kit i passi che toccavano a Fable sono finiti, salvo le regole da riscrivere (le faccio io): 1 · passi tu questa chat a Opus col pensiero «Alto» e riparto da quel passo (consiglio) · 2 · resto su Fable e li eseguo io: costa di più e consuma il Fable della settimana · 3 · resto su Fable e li passo a un aiutante Opus dentro questa chat, poi li controllo io
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%». ✔ 18/12 (L10): vale.
 - 14/12 · 🔎 · 🟡 Principale r6 · 📮 B13 · Sforzo E10/E12: una sola riga «🧠 Sforzo» in fondo alle risposte (causa nuova: le copiavo io; filtro 0.7.4 acceso dal turno dopo le 01:5x). 👁 Lo vedi: in fondo alle risposte, una riga «🧠 Sforzo» sola · prova: conteggio delle righe nel registro della chat e «righe tolte» in `/sforzo conto`. Anche (r9): scrivi «/sforzo aiutanti» → Cosa devi vedere: «🧠 Aiutanti «sotto»: …». ✔ 18/12 (L10): vale.
