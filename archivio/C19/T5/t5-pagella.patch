@@ -1,0 +1,620 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index 671a0ef..d880dc9 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -1003,6 +1003,32 @@ def da_ripetere(voci):
+     return riga
+ 
+ 
++PAGELLA = "pagella-settimana.json"  # in .git/: la settimana ISO dell'ultimo «📊 Pagella» (C19 T5 P2; mai nel progetto)
++
++
++def pagella_settimana():
++    """C19 T5 P2: la prima volta in una settimana ISO nuova (ora italiana, come F38) → la riga che NOMINA la pagella;
++    non la lancia (l'avvio ha un tetto di tempo). Senza .git/ o senza tools/registro.py (il kit vive anche in progetti
++    che non ce l'hanno): '' e niente segnato. Segno non scritto → '' (sennò tornerebbe a ogni avvio)."""
++    cartella = os.path.join(CWD or ".", ".git")
++    if not os.path.isdir(cartella) or not os.path.isfile(os.path.join(CWD or ".", "tools", "registro.py")):
++        return ""
++    anno, numero, _ = oggi_italiano().isocalendar()
++    settimana = f"{anno}-W{numero:02d}"
++    try:
++        with open(os.path.join(cartella, PAGELLA), encoding="utf-8") as f:
++            if json.load(f).get("settimana") == settimana:
++                return ""
++    except (OSError, ValueError, AttributeError):
++        pass
++    try:
++        with open(os.path.join(cartella, PAGELLA), "w", encoding="utf-8") as f:
++            json.dump({"settimana": settimana}, f)
++    except OSError:
++        return ""
++    return "📊 Pagella della settimana: python3 -I tools/registro.py pagella"
++
++
+ def ripeti_avvio():
+     """F38: all'avvio la stessa riga di `--aspettano` (stesso segno del giorno), col rimando a «Domande scadute»."""
+     prima = aspettano_te("", 3).split("\n", 1)[0]
+@@ -1219,7 +1245,7 @@ if __name__ == "__main__":
+         segno = ""
+     riavvio = False
+     avvisi, tempi = [], []
+-    passi = ["ramo", "scorte", "altri rami", "messaggi di Mario", "Aspetta Mario", "da ripetere", "promesse", "difetti dei giri"]
++    passi = ["ramo", "scorte", "altri rami", "messaggi di Mario", "Aspetta Mario", "da ripetere", "promesse", "pagella", "difetti dei giri"]
+     difetti = avvia_difetti()  # C505: in sottofondo, letto alla fine
+ 
+     def fase(nome, funzione, *argomenti):
+@@ -1275,6 +1301,7 @@ if __name__ == "__main__":
+                        fase("scrematura", scrematura, riavvio),
+                        fase("promesse", promesse_aperte, riavvio),
+                        fase("risposte dell'Atlante", risposte_atlante)]
++        avvisi.append(fase("pagella", pagella_settimana))  # C19 T5 P2: una volta a settimana, solo il comando
+         avvisi.append(fase("difetti dei giri", riga_difetti, difetti))
+         avvisi.insert(0, frase) if riavvio else avvisi.append(frase)
+         if riavvio:  # C6 01-3: le frasi fisse già dette in questa sessione non si ripetono, resta il rimando
+diff --git a/tools/registro.py b/tools/registro.py
+index 082bad8..6cacf9c 100644
+--- a/tools/registro.py
++++ b/tools/registro.py
+@@ -13,6 +13,11 @@ Uso:
+   python3 -I tools/registro.py porta [--registro FILE] [--progetto CARTELLA]
+     La misura viaggia col repo (C10 A4): rifà `misura` su tutto il registro, la copia in docs/misure/riti.json e
+     aggiunge al massimo una riga al giorno a docs/misure/riti-storia.jsonl. Non fa commit. Nessun hook lo lancia.
++  python3 -I tools/registro.py pagella [--giorni 7] [--json] [--registro FILE] [--progetto CARTELLA]
++    Pagella della settimana (C19 T5), al massimo 12 righe: i 5 controlli che fermano di più (fermate, $ del rifare,
++    rumore = riscritto quasi uguale), gli errori tornati di docs/ERRORI.md (⬆ se tornati 2 volte), i $ degli aiutanti
++    per motore, le frecce sulla settimana prima. Una riga per settimana ISO in docs/misure/pagella-storia.jsonl
++    (rilanciata nella stessa settimana la sostituisce). Non fa commit. L'avvio la ricorda una volta a settimana.
+ 
+ Facciata, non un lettore nuovo: righe, ore, confini e messaggi da tools/cerca-chat.py; chiamate (una per message.id),
+ costi e PREZZI (la SOLA tabella dei prezzi) da tools/gemello-token.py; tutti e due caricati per percorso, partendo
+@@ -1118,16 +1123,242 @@ def tabella(esito, file):
+     return '\n'.join(righe)
+ 
+ 
++# ---------------------------------------------------------------------------
++# (f) PAGELLA DELLA SETTIMANA (C19 T5 = L9a di C17: «il kit che impara», primo gradino, SOLA LETTURA). Niente lettori
++# nuovi: i controlli da `blocchi`, gli aiutanti dai casi di `bolletta` (prezzi del gemello), gli errori tornati da
++# docs/ERRORI.md (solo sigle e date), il confronto da docs/misure/pagella-storia.jsonl (una riga per settimana ISO).
++STORIA_PAGELLA = os.path.join('docs', 'misure', 'pagella-storia.jsonl')
++VOCE_ERRORE = re.compile(r'^- \*\*([^*]+)\*\*\s*(?:\(([^)]*)\))?(.*)$')
++GIORNO_DM = re.compile(r'\b(\d{1,2})/(\d{1,2})\b')
++TORNA = re.compile(r'\bTorna\s+((?:RVC\s+)?E\d+(?:\s*(?:,|\bed?\b)\s*(?:RVC\s+)?E\d+)*)')
++SIGLA = re.compile(r'(?:RVC\s+)?E\d+')
++PRIMI = 5          # controlli in tabella
++SIGLE_MAX = 8      # sigle sulla riga degli errori
++
++
++def ora_pagella():
++    """Adesso in UTC (prova: PAGELLA_ORA, forma ISO)."""
++    finta = os.environ.get('PAGELLA_ORA')
++    return leggi_ora(finta) if finta else datetime.datetime.now(datetime.timezone.utc)
++
++
++def data_dm(g, m, oggi):
++    """«GG/MM» di ERRORI.md (senza anno) → data: l'anno di oggi, o quello prima se cadrebbe nel futuro."""
++    for anno in (oggi.year, oggi.year - 1):
++        try:
++            d = datetime.date(anno, int(m), int(g))
++        except ValueError:
++            return None
++        if d <= oggi:
++            return d
++    return None
++
++
++def errori_tornati(testo, dal, oggi):
++    """I ritorni scritti in docs/ERRORI.md, nelle due forme vere del file: «(GG/MM, tornato [il] GG/MM [e il GG/MM])»
++    nella parentesi della voce = la voce stessa tornata quei giorni; «Torna E<n> [ed RVC E<m>]» = quelle sigle tornate
++    il giorno della voce («RVC» vale solo per la sigla che segue). → (ritorni in [dal, oggi], ritorni in tutto il file),
++    per sigla. Del testo delle voci escono solo le sigle."""
++    finestra, tutto = Conta(), Conta()
++    for riga in testo.splitlines():
++        m = VOCE_ERRORE.match(riga.strip())
++        if not m:
++            continue
++        sigla, par = re.sub(r'\s+', ' ', m.group(1).strip()), m.group(2) or ''
++        date = [data_dm(g, mm, oggi) for g, mm in GIORNO_DM.findall(par)]
++        eventi = []
++        k = par.find('tornat')
++        if k >= 0:
++            eventi += [(sigla, data_dm(g, mm, oggi)) for g, mm in GIORNO_DM.findall(par[k:])]
++        for t in TORNA.finditer(par + ' ' + m.group(3)):
++            eventi += [(re.sub(r'\s+', ' ', s), date[0] if date else None) for s in SIGLA.findall(t.group(1))]
++        for s, d in eventi:
++            tutto[s] += 1
++            if d and dal <= d <= oggi:
++                finestra[s] += 1
++    return finestra, tutto
++
++
++def ha_prezzo(m):
++    try:
++        gt.prezzo(m)
++        return True
++    except gt.ErroreGemello:
++        return False
++
++
++def pagella(reg, giorni, ora):
++    """Il conto della settimana: soli numeri e nomi tecnici. Un motore che il gemello non prezza fermerebbe tutto con
++    ErroreGemello: qui (e solo qui) costo 0 e chiamate contate a parte, mai un prezzo inventato (E21)."""
++    da, a = iso_ms(ora - datetime.timedelta(days=giorni)), iso_ms(ora)
++    oggi, dal = datetime.date.fromisoformat(giorno_it(a)), datetime.date.fromisoformat(giorno_it(da))
++    anno, numero, _ = oggi.isocalendar()
++    E = {'pagella': 1, 'settimana': f'{anno}-W{numero:02d}', 'giorno': oggi.isoformat(), 'giorni': giorni,
++         'finestra': {'da': da, 'a': a}, 'registro_mb': None, 'controlli': None, 'fermate': None, 'rumore_pct': None,
++         'rifare_usd': None, 'aiutanti': None, 'chat_senza_prezzo': None, 'errori': None}
++    errori = leggi(os.path.join('docs', 'ERRORI.md'))
++    if errori:
++        fin, tutto = errori_tornati(errori, dal, oggi)
++        ordine = sorted(fin, key=lambda s: (-fin[s], s.startswith('RVC'), int(re.sub(r'\D', '', s) or 0)))
++        E['errori'] = {'tornati': sum(fin.values()), 'per_sigla': {s: fin[s] for s in ordine},
++                       'in_tutto': dict(sorted(tutto.items())), 'da_alzare': [s for s in ordine if tutto[s] >= 2]}
++    if not (reg and os.path.isfile(reg)):
++        return E
++    E['registro_mb'] = round(os.path.getsize(reg) / 1e6, 1)
++    vero = gt.costo
++
++    def costo(m, *x, **k):
++        return vero(m, *x, **k) if ha_prezzo(m) else 0.0
++    gt.costo = costo
++    try:
++        b = blocchi(reg, da, a)
++        C, _ = casi_bolletta(reg, da, a)
++    finally:
++        gt.costo = vero
++    R = [{'controllo': 'fine turno ' + n, 'fermate': v['volte'], 'rifare_usd': round(v['spesa_dopo_usd'], 4),
++          'quasi_uguali': v['riscritture_quasi_uguali'], 'rumore_pct': round(100 * v['riscritture_quasi_uguali'] / v['volte'], 1)}
++         for n, v in b['fine_turno'].items()]
++    R += [{'controllo': 'strumento ' + n, 'fermate': v['volte'], 'rifare_usd': round(v['spesa_riuso_usd'], 4),
++           'quasi_uguali': None, 'rumore_pct': None} for n, v in b['strumenti'].items()]
++    R.sort(key=lambda x: (-x['fermate'], -x['rifare_usd'], x['controllo']))
++    ft = [x for x in R if x['quasi_uguali'] is not None]
++    nft = sum(x['fermate'] for x in ft)
++    E.update(controlli=R, fermate=sum(x['fermate'] for x in R), rifare_usd=round(sum(x['rifare_usd'] for x in R), 4),
++             rumore_pct=round(100 * sum(x['quasi_uguali'] for x in ft) / nft, 1) if nft else None)
++    per, manca, chat_manca = collections.defaultdict(lambda: {'chiamate': 0, 'usd': 0.0}), Conta(), 0
++    for _, chi, m, usd in C.get('chiamate', []):
++        if not ha_prezzo(m):
++            if chi == 'aiutanti':
++                manca[gt.modello(m)] += 1
++            else:
++                chat_manca += 1
++        elif chi == 'aiutanti':
++            per[NOME_MOTORE.get(gt.modello(m), m)]['chiamate'] += 1
++            per[NOME_MOTORE.get(gt.modello(m), m)]['usd'] += usd
++    E['aiutanti'] = {'quanti': len(C.get('aiutanti', [])), 'usd': sum(x['usd'] for x in per.values()),
++                     'per_motore': dict(sorted(per.items(), key=lambda x: -x[1]['usd'])), 'senza_prezzo': dict(manca)}
++    E['chat_senza_prezzo'] = chat_manca
++    return E
++
++
++def riga_pagella(E):
++    """La riga di docs/misure/pagella-storia.jsonl: soli numeri e nomi tecnici."""
++    A, R = E['aiutanti'] or {}, E['errori'] or {}
++    return {'settimana': E['settimana'], 'giorno': E['giorno'], 'giorni': E['giorni'], 'fermate': E['fermate'],
++            'rumore_pct': E['rumore_pct'], 'rifare_usd': E['rifare_usd'],
++            'controlli': {x['controllo']: x['fermate'] for x in E['controlli'] or []},
++            'errori_tornati': R.get('tornati'), 'errori_da_alzare': R.get('da_alzare', []),
++            'aiutanti_usd': round(A['usd'], 4) if A else None,
++            'aiutanti_per_motore': {m: round(x['usd'], 4) for m, x in A.get('per_motore', {}).items()},
++            'senza_prezzo': sum(A.get('senza_prezzo', {}).values()) if A else None}
++
++
++def storia_pagella(E, scrivi_riga):
++    """→ (riga della settimana prima o None, 'nuova' | 'aggiornata' | None). La «prima» è l'ultima settimana più vecchia
++    di questa. Rilanciata nella stessa settimana ISO la riga si sostituisce. Righe illeggibili: restano come sono.
++    Scrive in un file accanto e poi lo sostituisce (mai un file a metà). Non fa commit."""
++    file = os.path.join(P, STORIA_PAGELLA)
++    righe = []
++    try:
++        with open(file, encoding='utf-8') as f:
++            righe = [x.rstrip('\n') for x in f if x.strip()]
++    except OSError:
++        pass
++    lette = []
++    for x in righe:
++        try:
++            v = json.loads(x)
++        except ValueError:
++            v = None
++        lette.append(v if isinstance(v, dict) else None)
++    prima = max((v for v in lette if v and str(v.get('settimana', '')) < E['settimana']),
++                key=lambda v: str(v.get('settimana')), default=None)
++    if not scrivi_riga:
++        return prima, None
++    nuova = json.dumps(riga_pagella(E), ensure_ascii=False)
++    pos = [i for i, v in enumerate(lette) if v and v.get('settimana') == E['settimana']]
++    if pos:
++        righe[pos[0]] = nuova
++        righe = [x for i, x in enumerate(righe) if i not in pos[1:]]
++    else:
++        righe.append(nuova)
++    try:
++        os.makedirs(os.path.dirname(file), exist_ok=True)
++        with open(file + '.tmp', 'w', encoding='utf-8') as f:
++            f.write('\n'.join(righe) + '\n')
++        os.replace(file + '.tmp', file)
++    except OSError:
++        return prima, 'errore'
++    return prima, 'aggiornata' if pos else 'nuova'
++
++
++def freccia(ora, prima):
++    if ora is None or prima is None:
++        return ''
++    return ' ▲' if ora > prima else ' ▼' if ora < prima else ' ='
++
++
++def tabella_pagella(E, prima, stato):
++    f = E['finestra']
++    righe = [f"Pagella · settimana {E['settimana']} · ultimi {E['giorni']} giorni: {f['da'][:16]} → {f['a'][:16]} (UTC) · "
++             + (f"registro {E['registro_mb']} MB" if E['registro_mb'] is not None else 'registro assente')]
++    pc = (prima or {}).get('controlli') if prima else None
++    if E['controlli'] is None:
++        righe.append('registro assente: controlli, rumore e aiutanti non misurati')
++    elif not E['controlli']:
++        righe.append('nessuna fermata nella finestra')
++    else:
++        righe.append('controllo · fermate (settimana prima) · $ rifare · rumore = riscritto quasi uguale')
++        for x in E['controlli'][:PRIMI]:
++            vs = '' if not isinstance(pc, dict) else (f"{freccia(x['fermate'], pc[x['controllo']])} ({pc[x['controllo']]})"
++                                                       if x['controllo'] in pc else ' nuovo')
++            righe.append(f"{x['controllo']} · {x['fermate']}{vs} · {x['rifare_usd']:.2f} $ · "
++                         + ('—' if x['rumore_pct'] is None else f"rumore {x['rumore_pct']} %"))
++        if len(E['controlli']) > PRIMI:
++            righe[-1] += f" · altri {len(E['controlli']) - PRIMI} controlli: {sum(x['fermate'] for x in E['controlli'][PRIMI:])} fermate"
++    R = E['errori']
++    if R is None:
++        righe.append('errori tornati: docs/ERRORI.md assente')
++    else:
++        sig = [f"{s} ×{n}" + (f" ⬆ difesa da alzare ({R['in_tutto'][s]} in tutto)" if s in R['da_alzare'] else '')
++               for s, n in R['per_sigla'].items()]
++        righe.append(f"errori tornati: {R['tornati']}" + (' · ' + ' · '.join(sig[:SIGLE_MAX]) if sig else '')
++                     + (f" · +{len(sig) - SIGLE_MAX}" if len(sig) > SIGLE_MAX else ''))
++    A = E['aiutanti']
++    if A is not None:
++        mot = [f"{m} {x['chiamate']} chiamate {x['usd']:.2f} $" for m, x in A['per_motore'].items()]
++        sp = [f"{m} {n} chiamate (costo 0)" for m, n in A['senza_prezzo'].items()]
++        righe.append(f"aiutanti: {A['quanti']} · {A['usd']:.2f} $" + (' · ' + ' · '.join(mot) if mot else '')
++                     + (' · senza prezzo nel gemello: ' + ', '.join(sp) if sp else '')
++                     + (f" · chat: {E['chat_senza_prezzo']} chiamate senza prezzo" if E['chat_senza_prezzo'] else ''))
++    if not prima:
++        righe.append(f"rispetto alla settimana prima: nessuna riga in {STORIA_PAGELLA}")
++    else:
++        def c(nome, ora, p, fmt='{}', unita=''):
++            if ora is None:
++                return f"{nome} —"
++            return f"{nome} {fmt.format(ora)}{unita}{freccia(ora, p)} ({'—' if p is None else fmt.format(p)})"
++        righe.append(f"rispetto a {prima.get('settimana')}: " + ' · '.join([
++            c('fermate', E['fermate'], prima.get('fermate')),
++            c('rumore', E['rumore_pct'], prima.get('rumore_pct'), unita=' %'),
++            c('$ rifare', E['rifare_usd'], prima.get('rifare_usd'), '{:.2f}'),
++            c('errori tornati', (R or {}).get('tornati'), prima.get('errori_tornati')),
++            c('$ aiutanti', A['usd'] if A else None, prima.get('aiutanti_usd'), '{:.2f}')]))
++    righe.append(f"storia: {STORIA_PAGELLA} · " + {'nuova': 'riga nuova', 'aggiornata': 'riga della settimana aggiornata',
++                                                   'errore': 'non scritta (errore di scrittura)'}.get(stato, 'non scritta (registro assente)'))
++    return '\n'.join(righe)
++
++
+ def main(argv):
+     global P
+     args = list(argv)
+-    if not args or args[0] not in ('misura', 'blocchi', 'bolletta', 'porta'):
++    if not args or args[0] not in ('misura', 'blocchi', 'bolletta', 'porta', 'pagella'):
+         print(__doc__.strip())
+         return 0 if not args else 2
+     opz = {}
+     i = 1
+     while i < len(args):
+-        if args[i] in ('--da', '--a', '--registro', '--progetto', '--giorno', '--prima') and i + 1 < len(args):
++        if args[i] in ('--da', '--a', '--registro', '--progetto', '--giorno', '--prima', '--giorni') and i + 1 < len(args):
+             opz[args[i][2:]] = args[i + 1]
+             i += 2
+         elif args[i] == '--json':
+@@ -1167,6 +1398,28 @@ def main(argv):
+             print(json.dumps(b, ensure_ascii=False, indent=1) if opz.get('json') else
+                   (tabella_blocchi(b) if b else 'registro assente'))
+         return 0
++    if args[0] == 'pagella':
++        try:
++            giorni = int(opz.get('giorni') or 7)
++            if not 1 <= giorni <= 366:
++                raise ValueError
++        except ValueError:
++            print('--giorni vuole un numero intero da 1 a 366', file=sys.stderr)
++            return 2
++        if da or a:
++            print('`pagella` misura gli ultimi --giorni: senza --da e --a', file=sys.stderr)
++            return 2
++        try:
++            ora = ora_pagella()
++        except ValueError:
++            print('PAGELLA_ORA non valida: usa la forma 2026-12-19T12:00 (UTC)', file=sys.stderr)
++            return 2
++        E = pagella(reg, giorni, ora)
++        prima, stato = storia_pagella(E, E['controlli'] is not None)
++        if not os.environ.get('CLAUDE_PROJECT_DIR'):
++            print(json.dumps(dict(E, prima=prima, storia=stato), ensure_ascii=False, indent=1) if opz.get('json')
++                  else tabella_pagella(E, prima, stato))
++        return 0
+     if args[0] == 'porta':
+         if da or a:
+             print('`porta` misura tutto il registro: senza --da e --a', file=sys.stderr)
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 95ed7b2..3b0b5ab 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -408,6 +408,31 @@ with tempfile.TemporaryDirectory() as tmp:
+     av.CWD = vecchio
+     os.environ.pop("AVVIO_OGGI")
+ 
++# C19 T5 P2: una volta a settimana (settimana ISO, ora italiana; prova: AVVIO_OGGI) l'avvio NOMINA la pagella, non la
++# lancia; la settimana segnata in un file dentro .git/. Progetto senza tools/registro.py o senza .git: niente.
++with tempfile.TemporaryDirectory() as tmp:
++    pag = getattr(av, "pagella_settimana", None)
++    controlla(pag is not None and 'fase("pagella", pagella_settimana)' in open(HOOK, encoding="utf-8").read(),
++              "T5 P2: avvio-check.py ha pagella_settimana() e l'avvio la chiama")
++    vecchio = av.CWD
++    av.CWD = tmp
++    giro = lambda oggi: (os.environ.__setitem__("AVVIO_OGGI", oggi), pag() if pag else "x")[1]
++    controlla(giro("2026-12-19") == "", "T5 P2: senza .git niente avviso")
++    subprocess.run(["git", "init", "-q", tmp], check=True)
++    controlla(giro("2026-12-19") == "", "T5 P2: senza tools/registro.py niente avviso (il kit vive anche in altri progetti)")
++    os.makedirs(os.path.join(tmp, "tools"))
++    open(os.path.join(tmp, "tools", "registro.py"), "w").close()
++    controlla(giro("2026-12-19") == "📊 Pagella della settimana: python3 -I tools/registro.py pagella",
++              "T5 P2: prima volta nella settimana → la riga")
++    controlla(giro("2026-12-19") == "" and giro("2026-12-20") == "", "T5 P2: stessa settimana ISO (sab, dom) → niente")
++    controlla(giro("2026-12-21").startswith("📊 Pagella") and giro("2026-12-27") == "", "T5 P2: lunedì dopo → di nuovo, una volta")
++    stato = subprocess.run(["git", "-C", tmp, "status", "--short", "--untracked-files=all"], capture_output=True, text=True).stdout
++    dentro = os.listdir(os.path.join(tmp, ".git"))
++    controlla(stato.strip() == "?? tools/registro.py" and getattr(av, "PAGELLA", "?") in dentro,
++              "T5 P2: settimana segnata in .git/, niente nel progetto: " + repr(stato))
++    av.CWD = vecchio
++    os.environ.pop("AVVIO_OGGI")
++
+ # C518 (Bacheca 2): le risposte di Mario dall'Atlante (📌 Bacheca, 👁, idee) a ogni avvio; senza lo script o senza
+ # risposte niente riga; lunghe: tagliate col rimando al comando intero.
+ with tempfile.TemporaryDirectory() as tmp:
+diff --git a/tools/test-pagella.py b/tools/test-pagella.py
+new file mode 100644
+index 0000000..134148a
+--- /dev/null
++++ b/tools/test-pagella.py
+@@ -0,0 +1,234 @@
++#!/usr/bin/env python3
++# Prova di `tools/registro.py pagella` (C19 T5, «il kit che impara», primo gradino, sola lettura). Tutto FINTO in una
++# cartella temporanea (E43: mai una prova legata a un file vero): registro, aiutanti, progetto, `docs/ERRORI.md`.
++# Ora fissa con PAGELLA_ORA (UTC). Uso: python3 -I tools/test-pagella.py
++import importlib.util
++import json
++import os
++import shutil
++import subprocess
++import sys
++import tempfile
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++REG = os.path.join(QUI, "registro.py")
++SPIA = "SPIAQX7Z"
++ok_n = 0
++
++
++def controlla(cond, nome, extra=""):
++    global ok_n
++    if not cond:
++        print("FALLITA:", nome, "·", str(extra)[:900])
++        sys.exit(1)
++    ok_n += 1
++
++
++spec = importlib.util.spec_from_file_location("gemello_token", os.path.join(QUI, "gemello-token.py"))
++gt = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(gt)
++O, S, VECCHIO = "claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-4-8"   # VECCHIO: motore senza prezzo nel gemello
++
++
++def ass(mid, modello, uso, t, strumenti=(), testo=None):
++    c = [{"type": "tool_use", "id": f"tu-{mid}-{i}", "name": s, "input": inp} for i, (s, inp) in enumerate(strumenti)]
++    if testo:
++        c.append({"type": "text", "text": testo})
++    inp, w1, rd, out = uso
++    return {"type": "assistant", "timestamp": t, "uuid": f"a-{mid}", "message": {
++        "id": mid, "model": modello, "content": c, "usage": {
++            "input_tokens": inp, "cache_creation_input_tokens": w1, "cache_read_input_tokens": rd, "output_tokens": out,
++            "cache_creation": {"ephemeral_1h_input_tokens": w1, "ephemeral_5m_input_tokens": 0}}}}
++
++
++def mario(testo, t, n):
++    return {"type": "user", "timestamp": t, "uuid": f"m-{n}", "origin": {"kind": "human"},
++            "message": {"role": "user", "content": testo}}
++
++
++def stop(t, n, errori=()):
++    return {"type": "system", "subtype": "stop_hook_summary", "timestamp": t, "uuid": f"s-{n}", "hookErrors": list(errori),
++            "hookCount": 2}
++
++
++def negato(t, n, tuid):
++    return {"type": "user", "timestamp": t, "uuid": f"n-{n}", "permissionDecision": {"reasonCode": "hook:PreToolUse"},
++            "message": {"content": [{"type": "tool_result", "tool_use_id": tuid, "content": f"no {SPIA}"}]}}
++
++
++def esito(t, n, tuid):
++    return {"type": "user", "timestamp": t, "uuid": f"r-{n}", "message": {"content": [
++        {"type": "tool_result", "tool_use_id": tuid, "content": "ok"}]}}
++
++
++T = lambda g, hh, mm: f"2026-12-{g:02d}T{hh:02d}:{mm:02d}:00.000Z"
++LUNGO = f"Resoconto lungo del lavoro con la parola {SPIA} e tante altre parole uguali per la prova del rumore. " * 3
++U = (100, 0, 1000, 50)
++righe = [
++    # fuori finestra (05/12): un blocco di alfa che NON deve contare
++    mario(f"vecchio {SPIA}", T(5, 9, 0), "v1"), ass("v1", O, U, T(5, 9, 1), testo="vecchio"),
++    stop(T(5, 9, 2), "v1", ["[command hook 1] x"]), ass("v2", O, U, T(5, 9, 3), testo="altro"), stop(T(5, 9, 4), "v2"),
++    # 15/12 turno 1: alfa ferma, la chat riscrive quasi uguale → rumore
++    mario(f"fai {SPIA}", T(15, 9, 0), "1"), ass("c1", O, U, T(15, 9, 1), testo=LUNGO),
++    stop(T(15, 9, 2), "1", ["[command hook 1] blocco"]), ass("c2", O, U, T(15, 9, 3), testo=LUNGO + " ok"),
++    stop(T(15, 9, 4), "2"),
++    # turno 2: alfa ferma, la chat cambia davvero
++    mario("altro", T(15, 10, 0), "2"), ass("c3", O, U, T(15, 10, 1), testo="Primo testo breve."),
++    stop(T(15, 10, 2), "3", ["[command hook 1] blocco"]),
++    ass("c4", O, (100, 0, 2000, 50), T(15, 10, 3), testo="Tutt'altra cosa scritta dopo il blocco, molto diversa."),
++    stop(T(15, 10, 4), "4"),
++    # turno 3: beta ferma
++    mario("ancora", T(16, 9, 0), "3"), ass("c5", O, U, T(16, 9, 1), testo="Un testo."),
++    stop(T(16, 9, 2), "5", ["[command hook 2] blocco"]), ass("c6", O, U, T(16, 9, 3), testo="Un altro testo, diverso."),
++    stop(T(16, 9, 4), "6"),
++    # turno 4: strumento negato da un hook, poi rifatto
++    mario("prova", T(17, 9, 0), "4"), ass("c7", O, U, T(17, 9, 1), [("Bash", {"command": "ls"})]),
++    negato(T(17, 9, 2), "1", "tu-c7-0"), ass("c8", O, (100, 0, 3000, 50), T(17, 9, 3), [("Bash", {"command": "ls -a"})]),
++    esito(T(17, 9, 4), "1", "tu-c8-0"), ass("c9", O, U, T(17, 9, 5), testo="fatto"), stop(T(17, 9, 6), "7"),
++]
++
++CART = tempfile.mkdtemp(prefix="test-pagella-")
++try:
++    REGF = os.path.join(CART, "sessione.jsonl")
++    with open(REGF, "w", encoding="utf-8") as f:
++        f.write("\n".join(json.dumps(r, ensure_ascii=False) for r in righe) + "\n")
++    SUB = os.path.join(CART, "sessione", "subagents")
++    os.makedirs(SUB)
++    aiutanti = {"agent-a1": [(O, (100, 0, 5000, 80), T(16, 11, k)) for k in range(3)],
++                "agent-a2": [(S, (200, 0, 4000, 60), T(16, 12, k)) for k in range(2)],
++                "agent-a3": [(VECCHIO, (100, 0, 1000, 10), T(16, 13, k)) for k in range(4)],
++                "agent-a4": [(O, (100, 0, 9000, 90), T(1, 9, k)) for k in range(2)]}       # fuori finestra
++    for nome, chiamate in aiutanti.items():
++        with open(os.path.join(SUB, nome + ".jsonl"), "w", encoding="utf-8") as f:
++            f.write("\n".join(json.dumps(ass(f"{nome}-{k}", m, u, t, testo=f"rapporto {SPIA}"))
++                              for k, (m, u, t) in enumerate(chiamate)) + "\n")
++        with open(os.path.join(SUB, nome + ".meta.json"), "w", encoding="utf-8") as f:
++            json.dump({"agentType": "cercatore"}, f)
++    atteso_opus = sum(gt.costo(O, u[0], u[3], 0, u[1], u[2]) for _, u, _ in aiutanti["agent-a1"])
++    atteso_sonnet = sum(gt.costo(S, u[0], u[3], 0, u[1], u[2]) for _, u, _ in aiutanti["agent-a2"])
++
++    PROJ = os.path.join(CART, "progetto")
++    os.makedirs(os.path.join(PROJ, ".claude"))
++    os.makedirs(os.path.join(PROJ, "docs"))
++    with open(os.path.join(PROJ, ".claude", "settings.json"), "w", encoding="utf-8") as f:
++        json.dump({"hooks": {"Stop": [{"hooks": [{"command": "python3 -I .claude/hooks/alfa.py"},
++                                                 {"command": "python3 -I .claude/hooks/beta.py"}]}]}}, f)
++    with open(os.path.join(PROJ, "docs", "ERRORI.md"), "w", encoding="utf-8") as f:
++        f.write(f"""# Diario degli errori
++## Lezioni ereditate da RVC
++- **RVC E20** Mai prove e commit nello stesso comando {SPIA}.
++## Errori di questo progetto
++- **E4** (02/12, tornato 14/12) Riga copiata {SPIA}. Difesa: la mod.
++- **E20** (03/12; tornato il 14/12 e il 18/12, due volte) Ore a stima. Difesa: l'ora la mette un comando.
++- **E33** (05/12, tornato 06/12) Fuori finestra.
++- **E42** (17/12, C17) Commit col titolo non vero. Torna RVC E20 ed E36: le parole non bastano.
++- **E43** (19/12, C19) Prova legata a un file vero. Torna E4. Difesa: progetti finti.
++- **E50** (10/12, C1) Fuori finestra. Torna E20.
++""")
++    subprocess.run(["git", "init", "-q", PROJ], check=True)
++    G = ["git", "-C", PROJ, "-c", "user.email=p@example.com", "-c", "user.name=p"]
++    subprocess.run(G + ["add", "-A"], check=True)
++    subprocess.run(G + ["commit", "-q", "-m", "base"], check=True)
++    STORIA = os.path.join(PROJ, "docs", "misure", "pagella-storia.jsonl")
++
++    def pagella(*altro, ora="2026-12-19T12:00", hook=False, reg=REGF):
++        amb = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
++        amb["PAGELLA_ORA"] = ora
++        if hook:
++            amb["CLAUDE_PROJECT_DIR"] = PROJ
++        return subprocess.run([sys.executable, "-I", REG, "pagella", "--registro", reg, "--progetto", PROJ, *altro],
++                              capture_output=True, text=True, timeout=60, env=amb)
++
++    def storia():
++        with open(STORIA, encoding="utf-8") as f:
++            return [json.loads(x) for x in f if x.strip()]
++
++    # La settimana prima (W50), scritta a mano: serve alle frecce.
++    os.makedirs(os.path.dirname(STORIA))
++    with open(STORIA, "w", encoding="utf-8") as f:
++        f.write(json.dumps({"settimana": "2026-W50", "giorno": "2026-12-12", "giorni": 7, "fermate": 1, "rumore_pct": 80.0,
++                            "rifare_usd": 0.0, "controlli": {"fine turno alfa.py": 5}, "errori_tornati": 0,
++                            "errori_da_alzare": [], "aiutanti_usd": 1.0, "aiutanti_per_motore": {"opus": 1.0},
++                            "senza_prezzo": 0}) + "\n")
++
++    # 1 · JSON: numeri giusti
++    r = pagella("--json")
++    controlla(r.returncode == 0, "pagella --json: uscita 0", r.stderr[-900:])
++    J = json.loads(r.stdout)
++    C = {c["controllo"]: c for c in J["controlli"]}
++    controlla(list(C)[:3] == ["fine turno alfa.py", "fine turno beta.py", "strumento negato:Bash"]
++              or list(C)[:3] == ["fine turno alfa.py", "strumento negato:Bash", "fine turno beta.py"],
++              "controlli in ordine di fermate (alfa 2 per prima)", list(C))
++    controlla(C["fine turno alfa.py"]["fermate"] == 2, "alfa: 2 fermate nella finestra (quella del 05/12 fuori)", C["fine turno alfa.py"])
++    controlla(C["fine turno alfa.py"]["rumore_pct"] == 50.0, "alfa: rumore 50 % (1 riscrittura quasi uguale su 2)", C["fine turno alfa.py"])
++    controlla(C["fine turno beta.py"]["fermate"] == 1 and C["fine turno beta.py"]["rumore_pct"] == 0.0, "beta: 1 fermata, rumore 0 %", C["fine turno beta.py"])
++    controlla(C["strumento negato:Bash"]["fermate"] == 1 and C["strumento negato:Bash"]["rumore_pct"] is None
++              and C["strumento negato:Bash"]["rifare_usd"] > 0, "strumento negato: fermata, costo del rifare (fino al riuso), rumore —",
++              C["strumento negato:Bash"])
++    controlla(J["fermate"] == 4 and J["rumore_pct"] == 33.3, "totale: 4 fermate, rumore 1 su 3 fine turno = 33.3 %", (J["fermate"], J["rumore_pct"]))
++    E = J["errori"]
++    controlla(E["tornati"] == 6, "errori tornati nella finestra: 6 (E4 14/12 e 19/12, E20 14/12 e 18/12, RVC E20, E36)", E)
++    controlla(E["per_sigla"] == {"E4": 2, "E20": 2, "RVC E20": 1, "E36": 1}, "errori: conto per sigla nella finestra", E["per_sigla"])
++    controlla(E["in_tutto"]["E20"] == 3 and E["in_tutto"]["E33"] == 1, "errori: conto in tutto il file (E20: 14/12, 18/12, E50)", E["in_tutto"])
++    controlla(sorted(E["da_alzare"]) == ["E20", "E4"], "⬆ solo per chi è tornato 2 o più volte in tutto il file", E["da_alzare"])
++    A = J["aiutanti"]
++    controlla(abs(A["per_motore"]["opus"]["usd"] - atteso_opus) < 1e-9 and A["per_motore"]["opus"]["chiamate"] == 3,
++              "aiutanti opus: 3 chiamate, $ del gemello (quello del 01/12 fuori)", (A, atteso_opus))
++    controlla(abs(A["per_motore"]["sonnet"]["usd"] - atteso_sonnet) < 1e-9, "aiutanti sonnet: $ del gemello", (A, atteso_sonnet))
++    controlla(A["senza_prezzo"] == {VECCHIO: 4} and abs(A["usd"] - atteso_opus - atteso_sonnet) < 1e-9,
++              "motore senza prezzo: niente crash, 4 chiamate contate a parte, mai un prezzo inventato", A)
++    controlla(J["settimana"] == "2026-W51" and J["prima"]["settimana"] == "2026-W50", "settimana ISO e riga di confronto", (J["settimana"], J.get("prima")))
++    controlla(SPIA not in r.stdout, "JSON: nessuna parola dei messaggi (spia)")
++
++    # 2 · tabella corta, frecce, storia
++    r2 = pagella()
++    L = r2.stdout.rstrip("\n").split("\n")
++    controlla(r2.returncode == 0 and 6 <= len(L) <= 12, "tabella: al massimo 12 righe", r2.stdout + r2.stderr[-600:])
++    controlla(SPIA not in r2.stdout, "tabella: nessuna parola dei messaggi (spia)")
++    testo = r2.stdout
++    controlla("rispetto a 2026-W50" in testo and "fermate 4 ▲ (1)" in testo and "rumore 33.3 % ▼ (80.0)" in testo,
++              "frecce sulla settimana prima", testo)
++    alfa = next((x for x in L if "alfa.py" in x), "")
++    beta = next((x for x in L if "beta.py" in x), "")
++    controlla("2 ▼ (5)" in alfa and "nuovo" in beta, "frecce per controllo: alfa ▼ da 5, beta nuovo", (alfa, beta))
++    err = next((x for x in L if x.startswith("errori tornati")), "")
++    controlla("E20 ×2 ⬆ difesa da alzare (3 in tutto)" in err and "E4 ×2 ⬆" in err and "E36 ×1" in err and "RVC E20 ×1" in err
++              and "E33" not in err, "riga degli errori tornati", err)
++    aiu = next((x for x in L if x.startswith("aiutanti")), "")
++    controlla("opus" in aiu and "sonnet" in aiu and VECCHIO in aiu and "senza prezzo" in aiu, "riga degli aiutanti per motore", aiu)
++    S1 = storia()
++    controlla([x["settimana"] for x in S1] == ["2026-W50", "2026-W51"], "storia: una riga per la settimana nuova", S1)
++    controlla(SPIA not in open(STORIA, encoding="utf-8").read(), "storia: nessuna parola dei messaggi (spia)")
++
++    # 3 · stessa settimana: la riga si aggiorna, non se ne aggiunge un'altra
++    r3 = pagella(ora="2026-12-20T20:00")
++    S2 = storia()
++    controlla(r3.returncode == 0 and [x["settimana"] for x in S2] == ["2026-W50", "2026-W51"] and S2[1]["giorno"] == "2026-12-20",
++              "stessa settimana ISO: riga aggiornata, non doppia", S2)
++    controlla("rispetto a 2026-W50" in r3.stdout, "stessa settimana: il confronto resta con la settimana prima", r3.stdout)
++    # 4 · settimana dopo: riga nuova e confronto con la W51
++    r4 = pagella(ora="2026-12-22T08:00")
++    S3 = storia()
++    controlla([x["settimana"] for x in S3] == ["2026-W50", "2026-W51", "2026-W52"] and "rispetto a 2026-W51" in r4.stdout,
++              "settimana nuova: riga nuova, confronto con la W51", (S3, r4.stdout))
++    # 5 · lanciata da un hook: muta
++    r5 = pagella(hook=True)
++    controlla(r5.returncode == 0 and r5.stdout == "", "da un hook (CLAUDE_PROJECT_DIR): non stampa", r5.stdout[:300])
++    # 6 · registro assente: gli errori ci sono lo stesso
++    r6 = pagella(reg=os.path.join(CART, "non-c-e.jsonl"), ora="2026-12-19T13:00")
++    controlla(r6.returncode == 0 and "registro assente" in r6.stdout and "E20 ×2" in r6.stdout, "registro assente: righe del registro «assente», errori sì",
++              r6.stdout + r6.stderr[-400:])
++    # 7 · opzioni sbagliate
++    r7 = pagella("--giorni", "zero")
++    controlla(r7.returncode == 2, "--giorni non numerico → uscita 2", r7.stderr[-200:])
++    # 8 · niente commit, niente altri file
++    n = subprocess.run(["git", "-C", PROJ, "rev-list", "--count", "HEAD"], capture_output=True, text=True).stdout.strip()
++    st = subprocess.run(["git", "-C", PROJ, "status", "--short", "--untracked-files=all"], capture_output=True, text=True).stdout.split("\n")
++    controlla(n == "1" and [x for x in st if x.strip()] == ["?? docs/misure/pagella-storia.jsonl"],
++              "nessun commit; scrive solo docs/misure/pagella-storia.jsonl", (n, st))
++    # 9 · l'aiuto nomina il sottocomando
++    r9 = subprocess.run([sys.executable, "-I", REG], capture_output=True, text=True, timeout=30)
++    controlla("registro.py pagella" in r9.stdout, "l'aiuto di registro.py spiega `pagella`", r9.stdout[-300:])
++finally:
++    shutil.rmtree(CART, ignore_errors=True)
++print(f"ok {ok_n} controlli · ERRORI: 0")

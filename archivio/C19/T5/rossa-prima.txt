@@ -1,0 +1,16 @@
+== python3 -I tools/test-pagella.py (prima del codice, su d5fe4e2 + prove nuove)
+FALLITA: pagella --json: uscita 0 · 
+uscita 1
+
+== python3 -I tools/test-avvio-check.py (prima del codice): righe ERR e totale
+ok   esce sempre con un avviso valido (uscita 0)
+ERR  T5 P2: avvio-check.py ha pagella_settimana() e l'avvio la chiama
+ERR  T5 P2: senza .git niente avviso
+ERR  T5 P2: senza tools/registro.py niente avviso (il kit vive anche in altri progetti)
+ERR  T5 P2: prima volta nella settimana → la riga
+ERR  T5 P2: stessa settimana ISO (sab, dom) → niente
+ERR  T5 P2: lunedì dopo → di nuovo, una volta
+ERR  T5 P2: settimana segnata in .git/, niente nel progetto: '?? tools/registro.py\n'
+ok   01-3: registro illeggibile o sessione ignota → uscita come prima, niente tagli
+ERRORI: 7
+uscita 1
