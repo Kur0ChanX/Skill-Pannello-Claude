@@ -1,6 +1,6 @@
 # R7 · Correzioni ai passi K12, K13 e K23 del piano C17 (gruppo 6 di C19, punti 1-4 di R4b)
 
-Fable, in chat, 19/12 02:15. Stato: **PROGETTATE, NON ancora applicate** al piano `docs/lavori-in-corso/C17-casa-del-kit.md`.
+Fable, in chat, 19/12 02:15. Stato: **APPLICATE il 19/12 alle 02:20** al piano `docs/lavori-in-corso/C17-casa-del-kit.md`.
 Righe del piano al 19/12 02:15: K12 = 268-280 · K13 = 281-290 · K23 = 310 (R4b le dà spostate di 2).
 Come si applicano: modifiche mirate al testo dei passi, un punto per commit; i passi restano 🧠 (K12, K23) e 💎 (K13).
 
