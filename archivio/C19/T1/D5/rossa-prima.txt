@@ -1,0 +1,77 @@
+# C19 T1 D5 · prova rossa col codice vecchio (9f3681c, solo tools/test-archivio-messaggi.py cambiato)
+
+## 1. python3 -I tools/test-archivio-messaggi.py (si ferma alla prima rossa)
+ok fase 1: 48 messaggi → registro 40, archivio 48
+ok fase 1: due archivi da 45 voci uniti = 90 (+2 dello stesso minuto, in ordine)
+FALLITA: D5 (era E710): righe-segno fuori ordine restano nel testo, coperte da uno spazio ([('2026-10-29 07:38', '51c9cfc9', '1'), ('2026-10-29 07:40', '51c9cfc9', 'due')])
+uscita: 1
+
+## 2. la stessa prova senza fermarsi alla prima rossa (copia temporanea, poi cancellata): ogni caso D5
+ok fase 1: 48 messaggi → registro 40, archivio 48
+ok fase 1: due archivi da 45 voci uniti = 90 (+2 dello stesso minuto, in ordine)
+FALLITA: D5 (era E710): righe-segno fuori ordine restano nel testo, coperte da uno spazio ([('2026-10-29 07:38', '51c9cfc9', '1'), ('2026-10-29 07:40', '51c9cfc9', 'due')])
+ok D5 (era E710): voce pulita + la stessa coi segni = una voce sola, la più lunga
+ok E710: la stessa voce col dato personale coperto dal filtro = una voce sola
+ok E710: l'ultimo messaggio filtrato e la stessa voce in chiaro nel registro = già nell'archivio, niente doppione
+FALLITA: D5: le righe-segno di Mario restano parola per parola, coperte da uno spazio, anche la prima ("<<<<<<< HEAD all'inizio\nguarda:\n```\n<<<<<<< HEAD\nmio\n||||||| base\nvecchio\n=======\nsuo\n>>>>>>> altro\n```\n=======\nche faccio?")
+ok D5: coprire due volte = coprire una volta
+FALLITA: D5: archivio scritto, riletto e riscritto = identico, nessun segno per E708 ([('2026-12-19 11:50', '01WTjqUvD5aa', 'guarda:\n```\nmio\nvecchio\nsuo\n```\nche faccio?')])
+FALLITA: D5: archivio + registro + archivio = una voce sola
+FALLITA: D5: voce con la riga tolta da E710 + la stessa in chiaro nel registro = una voce, la riga torna coperta ([('2026-12-19 11:51', '01WTjqUvD5aa', 'prima\ndopo')])
+ok D5: conflitto vero (segni in ordine): segni fuori dalle voci, testo intero, E708 lo vede ([('2026-10-29 07:38', '51c9cfc9', '1'), ('2026-10-29 07:40', '51c9cfc9', 'due'), ('2026-10-29 07:39', '51c9cfc9', 'vecchio'), ('2026-10-29 07:41', '51c9cfc9', 'tre')])
+FALLITA: D5: ultimo messaggio, registro, archivio e ultima risposta: righe coperte, intere ({'scorta-msg.md': [('<<<<<<<', ' '), ('<<<<<<<', ' '), ('>>>>>>>', ' ')], 'scorta-registro.md': [('<<<<<<<', ' '), ('<<<<<<<', ' '), ('>>>>>>>', ' ')], 'scorta-archivio.md': [('<<<<<<<', ' '), ('<<<<<<<', ' '), ('>>>>>>>', ' ')], 'scorta-risposta.md': [('<<<<<<<', ' '), ('>>>>>>>', ' ')]})
+FALLITA: D5: la scorta unita nel ramo con le parole di Mario → E708 zitto (ATTENZIONE: segni di conflitto («<<<<<<<» o «>>>>>>>» a inizio riga) in 2 file d)
+ok D5: un conflitto vero nell'archivio → E708 lo vede (ATTENZIONE: segni di conflitto («<<<<<<<» o «>>>>>>>» a inizio riga) in 3 file d)
+ok fase 1: 41 messaggi → registro 40, archivio della scorta 41 (41, 41)
+ok fase 1: il messaggio uscito dai 40 conta come nuovo (confronto esatto sull'archivio)
+ok fase 1: git merge col driver «archivio»: 41 della scorta + 1 dell'altra chat (42)
+ok fase 1: scorta unita = niente di nuovo
+ok fase 1: riavvio del contenitore: archivio = ramo + scorta di prima + messaggio nuovo
+ok fase 1: le voci dei registri del ramo entrano nell'archivio (auto-riparazione)
+ok fase 1: la voce già nel registro del ramo non conta come nuova, quella vera sì
+ok testate a mano riconosciute, il resto no
+ok 7 testate → 7 voci; riscritte uguali
+ok «~11:0x» ordinato come 11:00 (['prima', 'a mano', 'dopo'])
+ok docs/MESSAGGI-MARIO.md: 40 testate = 40 voci
+salto: docs/MESSAGGI-MARIO-PARALLELA.md non c'è ancora
+ok avvio-check.py usa la stessa forma di scorta.py
+ok consegne.py vede i messaggi con la testata a mano ([('2026-11-09 ~11:0x', 'scritto a mano'), ('2026-11-09 12:00', 'normale')])
+ok recupero: le 41 voci (anche quella uscita dai 40), niente doppio dagli ultimi messaggi (45)
+ok recupero: anche gli ultimi messaggi di prima dei registri e le scorte mai unite
+ok recupero: niente avvisi di riavvio né chiavi
+ok L4: una voce in archivio/messaggi-tolti.txt (tolta apposta, E321) non torna
+ok recupero: voce ritoccata a mano più volte = una sola, la più completa
+ok recupero rilanciato: niente in più (li ultimi messaggi).
+  archivio/messaggi-mario/2026-10.md: 2 → 2 (+0)
+  archivio/messaggi-mario/2026-11.md: 43 → 43 (+0))
+ok consegne: i messaggi della sessione da archivio e registri, non quelli delle altre chat (3)
+ok consegne: righe senza esito = FALSO; riga corta col «…», l'ultimo intero
+ok consegne: tutti con l'esito = VERO
+ok consegne: messaggio arrivato dopo «fatti» (scorta locale) = FALSO
+ok consegne: «fatti» rilanciato tiene gli esiti scritti e aggiunge il nuovo
+ok consegne: la sezione dei messaggi non conta nelle parole
+ok avvio della parallela: conta dalle consegne della sua catena, solo i suoi messaggi (MESSAGGI DOPO L'HANDOFF della chat parallela: 1 dal 2026-12-19 07:46 (ultimo commit di docs/CONSEGNE-PARALLELA)
+ok catena non trovata: dalle consegne parallele più vecchie, tutti i messaggi (MESSAGGI DOPO L'HANDOFF della chat parallela: 2 dal 2026-12-19 07:46 (ultimo com)
+ok voce 6: la stessa voce nel registro e nell'archivio (con la domanda) = una sola, quella con la domanda
+ok voce 6: «1» nell'archivio con la domanda (senza resoconto né riga corta), una volta sola ([('2026-12-19 11:46', '01RISPARMIO1', '1\n\n> Rispondeva a:\n> ❓ DOMANDE\n> 📌 Di cosa parliamo: il controllo dei file vecchi.\n> 1 · Accendi (consiglio) · 2 · Resta spento'), ('2026-12-19 11:46', '01RISPARMIO1', 'e poi il logo')])
+ok voce 6: il registro resta senza la domanda ([('2026-12-19 11:46', '01RISPARMIO1', '1'), ('2026-12-19 11:46', '01RISPARMIO1', 'e poi il logo')])
+ok voce 6: risposta senza ❓ = niente domanda attaccata
+ok voce 6: consegne senza doppi e senza la domanda ([('2026-12-19 11:46', '1'), ('2026-12-19 11:46', 'e poi il logo'), ('2026-12-19 11:46', 'grazie')])
+ok voce 6: voce del registro già nel ramo = non nuova anche con la domanda
+ok voce 8: avvio e girati interi nell'archivio, con l'etichetta ([('2026-12-19 11:46', '01RISPARMIO1 (avvio)', '[AVVIO] Sei la chat parallela P9 di RVC.\nMario: ricordati il logo'), ('2026-12-19 11:46', '01RISPARMIO1 (girato da 01DALLADIECI)', 'falso blocco trovato'), ('2026-12-19 11:46', '01RISPARMIO1 (girato da 01JONAJONAJO)', 'ordini pronti')])
+ok voce 8: registro e ultimo messaggio di Mario non cambiano
+ok voce 8: nelle consegne l'avvio sì (può avere parole di Mario), i girati no ([('2026-12-19 11:46', '1'), ('2026-12-19 11:46', 'e poi il logo'), ('2026-12-19 11:46', 'grazie'), ('2026-12-19 11:46', '[AVVIO] Sei la chat parallela P9 di RVC.\nMario: ricordati il logo')])
+ok voce 11: «consegne.py miei» = i messaggi interi, con l'inizio della domanda (## 2026-12-19 11:46
+1
+> Rispondeva a: ❓ DOMANDE 📌 Di cosa parliamo: il controllo dei file vecchi. 1 · Accendi (consiglio) · 2 · Resta spento
+
+## 2026-12-19 11:46
+e poi il logo
+
+## 2026-12-19 11:46
+gra)
+ok L4: il passo aspetta (5-24 s a caso) prima di rifare
+ok L4: push rifiutato una volta, poi il messaggio rimasto nella scorta è nell'archivio del ramo
+ok L4: rilanciato = niente commit nuovo (archivio già completo)
+Archivio dei messaggi: 48 controlli riusciti
+uscita: 0

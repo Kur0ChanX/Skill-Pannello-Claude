@@ -3,7 +3,7 @@
 # archivio/messaggi-mario/AAAA-MM.md senza tetto, scritto dalla scorta (.claude/hooks/scorta.py), unito voce per voce
 # (driver «archivio»), auto-riparazione dai registri e recupero dalla storia (tools/archivio-messaggi.py). Repo finti.
 # Uso: python3 -I tools/test-archivio-messaggi.py
-import json, os, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 HOOKS = os.path.join(QUI, "..", ".claude", "hooks")
@@ -50,9 +50,12 @@ controlla(len(unito) == 92 and unito[-2:] == stesso, "fase 1: due archivi da 45 
 pulita = ("2026-10-29 07:38", "51c9cfc9", "1")
 coi_segni = "\n## 2026-10-29 07:38 · 51c9cfc9\n1\n=======\n>>>>>>> origin/main\n\n## 2026-10-29 07:40 · 51c9cfc9\n<<<<<<< HEAD\ndue\n"
 letta = sc9.leggi_voci(coi_segni)
-controlla([v[2] for v in letta] == ["1", "due"], f"E710: le righe-segno di un conflitto non entrano nel testo delle voci ({letta})")
-controlla(sc9.unisci_voci(sc9.scrivi_archivio([pulita]), coi_segni) == [pulita, ("2026-10-29 07:40", "51c9cfc9", "due")],
-          "E710: voce pulita + la stessa coi segni = una voce sola")
+# C19 T1 D5 (F39): segni sparsi o fuori ordine possono essere parole di Mario: restano, coperti da uno spazio (prima E710
+# li toglieva); la voce più lunga vince, quindi niente doppione e niente perso
+controlla([v[2] for v in letta] == ["1\n =======\n >>>>>>> origin/main", " <<<<<<< HEAD\ndue"],
+          f"D5 (era E710): righe-segno fuori ordine restano nel testo, coperte da uno spazio ({letta})")
+controlla(sc9.unisci_voci(sc9.scrivi_archivio([pulita]), coi_segni) == letta,
+          "D5 (era E710): voce pulita + la stessa coi segni = una voce sola, la più lunga")
 in_chiaro = ("2026-11-10 19:54", "?", "devo entrare con l'account prova.finta@example.com?")
 coperta = (in_chiaro[0], in_chiaro[1], sc9.togli_segreti(in_chiaro[2]))
 controlla(coperta[2] != in_chiaro[2] and len(sc9.unisci_voci(sc9.scrivi_archivio([in_chiaro]), sc9.scrivi_archivio([coperta]))) == 1,
@@ -64,6 +67,59 @@ dal_registro = [("2026-11-10 19:54", "01WTjqUvPrkN", in_chiaro[2])]
 dall_ultimo = [("2026-11-10 19:55", "?", coperta[2])]
 controlla(am.senza_doppi_ultimo(dal_registro, dall_ultimo) == [],
           "E710: l'ultimo messaggio filtrato e la stessa voce in chiaro nel registro = già nell'archivio, niente doppione")
+# C19 T1 D5 (F39): l'archivio è la copia intera. Le righe di Mario con la forma dei segni di conflitto si COPRONO (uno
+# spazio davanti: E708 e git non le prendono più per segni), non si tolgono; i segni di un conflitto VERO di git
+# («<<<<<<<», «|||||||» se c'è, «=======», «>>>>>>>» in quest'ordine) restano fuori dalle voci, il testo dei due lati resta.
+A5, U5, C5, B5 = "<" * 7, "=" * 7, ">" * 7, "|" * 7
+E708 = re.compile(r"^(<{7}|>{7})( |$)", re.M)  # la forma di segni_conflitto() in avvio-check.py
+parole5 = (f"{A5} HEAD all'inizio\nguarda:\n```\n{A5} HEAD\nmio\n{B5} base\nvecchio\n{U5}\nsuo\n{C5} altro\n```\n{U5}\n"
+           "che faccio?")
+coperte5 = sc9.senza_testate(parole5)
+controlla([r.strip() for r in coperte5.splitlines()] == parole5.splitlines() and not E708.search(coperte5)
+          and not any(sc9.SEGNO_CONFLITTO.match(r) for r in coperte5.splitlines()),
+          f"D5: le righe-segno di Mario restano parola per parola, coperte da uno spazio, anche la prima ({coperte5!r})")
+controlla(sc9.senza_testate(coperte5) == coperte5, "D5: coprire due volte = coprire una volta")
+v5 = ("2026-12-19 11:50", "01WTjqUvD5aa", coperte5)
+arch5 = sc9.scrivi_archivio([v5])
+controlla(sc9.leggi_voci(arch5) == [v5] and sc9.scrivi_archivio(sc9.leggi_voci(arch5)) == arch5 and not E708.search(arch5),
+          f"D5: archivio scritto, riletto e riscritto = identico, nessun segno per E708 ({sc9.leggi_voci(arch5)})")
+controlla(sc9.unisci_voci(arch5, sc9.scrivi_voci([v5]), arch5) == [v5], "D5: archivio + registro + archivio = una voce sola")
+chiaro5 = ("2026-12-19 11:51", "01WTjqUvD5aa", f"prima\n{A5} non è un conflitto\ndopo")  # scritta dal codice di prima
+u5 = sc9.unisci_voci(sc9.scrivi_archivio([(chiaro5[0], chiaro5[1], "prima\ndopo")]), sc9.scrivi_voci([chiaro5]))
+controlla(u5 == [(chiaro5[0], chiaro5[1], f"prima\n {A5} non è un conflitto\ndopo")],
+          f"D5: voce con la riga tolta da E710 + la stessa in chiaro nel registro = una voce, la riga torna coperta ({u5})")
+vero5 = (f"\n## 2026-10-29 07:38 · 51c9cfc9\n1\n{A5} HEAD\n\n## 2026-10-29 07:40 · 51c9cfc9\ndue\n{B5} base\n\n"
+         f"## 2026-10-29 07:39 · 51c9cfc9\nvecchio\n{U5}\n\n## 2026-10-29 07:41 · 51c9cfc9\ntre\n{C5} origin/main\n")
+controlla([v[2] for v in sc9.leggi_voci(vero5)] == ["1", "due", "vecchio", "tre"] and E708.search(vero5)
+          and sc9.unisci_voci(sc9.scrivi_archivio([pulita]), vero5)[0] == pulita,
+          f"D5: conflitto vero (segni in ordine): segni fuori dalle voci, testo intero, E708 lo vede ({sc9.leggi_voci(vero5)})")
+with tempfile.TemporaryDirectory() as t5:
+    r5 = os.path.join(t5, "r")
+    os.makedirs(r5)
+    git(r5, "init", "-q", "-b", "claude/prova-5")
+    for k, v in (("user.name", "P"), ("user.email", "p@example.com"), ("commit.gpgsign", "false")):
+        git(r5, "config", k, v)
+    open(os.path.join(r5, "leggimi.md"), "w").write("prova\n")
+    git(r5, "add", "-A"); git(r5, "commit", "-q", "-m", "base")
+    hook(r5, "msg", {"prompt": parole5}, nopush=True)
+    hook(r5, "stop", {"last_assistant_message": f"Ecco il conflitto:\n{A5} HEAD\nmio\n{U5}\nsuo\n{C5} altro"}, nopush=True)
+    gd5 = git(r5, "rev-parse", "--absolute-git-dir")
+    locali5 = {n: open(os.path.join(gd5, n), encoding="utf-8").read()
+               for n in ("scorta-msg.md", "scorta-registro.md", "scorta-archivio.md", "scorta-risposta.md")}
+    controlla(all(not E708.search(t) and f" {A5} HEAD" in t for t in locali5.values())
+              and all(coperte5 in locali5[n] for n in ("scorta-msg.md", "scorta-registro.md", "scorta-archivio.md")),
+              f"D5: ultimo messaggio, registro, archivio e ultima risposta: righe coperte, intere ({ {n: E708.findall(t) for n, t in locali5.items()} })")
+    _s5 = importlib.util.spec_from_file_location("avvio_d5", os.path.join(HOOKS, "avvio-check.py"))
+    e5 = importlib.util.module_from_spec(_s5); _s5.loader.exec_module(e5)
+    e5.CWD = r5
+    git(r5, "merge", "-q", "--no-edit", git(r5, "for-each-ref", "--format=%(refname)", "refs/scorta-principale/"))
+    controlla(git(r5, "ls-files", "archivio/messaggi-mario/") != "" and e5.segni_conflitto() == "",
+              f"D5: la scorta unita nel ramo con le parole di Mario → E708 zitto ({e5.segni_conflitto()[:80]})")
+    mese5 = git(r5, "ls-files", "archivio/messaggi-mario/").splitlines()[0]
+    with open(os.path.join(r5, mese5), "a", encoding="utf-8") as f:
+        f.write(f"{A5} HEAD\n## 2026-12-19 12:00 · 01WTjqUvD5aa\nmio\n{U5}\n## 2026-12-19 12:00 · 01WTjqUvD5bb\nsuo\n{C5} scorta\n")
+    git(r5, "add", "-A"); git(r5, "commit", "-q", "-m", "unione finita male")
+    controlla(mese5 in e5.segni_conflitto(), f"D5: un conflitto vero nell'archivio → E708 lo vede ({e5.segni_conflitto()[:80]})")
 with tempfile.TemporaryDirectory() as t18:
     sh("git", "init", "-q", "--bare", os.path.join(t18, "origin.git"), cwd=t18)
     r = os.path.join(t18, "r")
