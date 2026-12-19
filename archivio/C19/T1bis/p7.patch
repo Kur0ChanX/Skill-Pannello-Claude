@@ -1,0 +1,91 @@
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index a1cc9c6..8024287 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -429,9 +429,29 @@ T_TITOLO = ('TITOLO (B311, Mario 10/12: «solo concierge e r», «diamogli un no
+             'riassunto, versione r{r}. Rinominala adesso: al posto del numero della sessione la versione «r{r}» (es. '
+             '«<segno> <icona> {nome} r{r} · cosa fa»; con domande «… {nome} r{r} ❓1 · …»); segno, colore e icona come sempre. '
+             'Le righe nuove di «Aspetta Mario» con «{nome} r{r}». Col prossimo commit anche {file} (il contatore delle versioni){porta}.')
+-# C10 A4: la misura viaggia col commit che la chat fa comunque. Il ponte NON lancia niente (ha 30 secondi e il registro
+-# vero pesa decine di MB): chiede solo il comando, e solo nei progetti che hanno tools/registro.py.
++# C10 A4: la misura viaggia col commit che la chat fa comunque, solo nei progetti che hanno tools/registro.py.
++# C19 T1bis P7 (F19): il ponte la lancia da solo (`porta` su 13 MB: 0,44 s, R2) con un tetto di PORTA_TEMPO secondi e solo
++# dentro OLTRE; in chat resta l'esito. Rotto, lento o fuori tempo → la riga chiede il comando, come prima.
+ T_PORTA = ' e, prima del commit, `python3 -I tools/registro.py porta`'
++T_PORTA_FATTA = ' e la misura che il ponte ha già scritto ({esito}; `registro.py porta` non va rilanciato)'
++PORTA_TEMPO = 5
++
++
++def porta_misura(percorso):
++    """C19 T1bis P7: lancia `tools/registro.py porta` (scrive docs/misure/, mai un commit). → la sua riga d'esito, o ''
++    se non è riuscito (errore, tempo finito, uscita strana): mai un'eccezione, il ponte va avanti."""
++    resto = OLTRE - (time.monotonic() - INIZIO)
++    if resto < 1:
++        return ''
++    amb = {k: v for k, v in os.environ.items() if k != 'CLAUDE_PROJECT_DIR'}  # con la variabile registro.py non stampa
++    try:
++        r = subprocess.run([sys.executable, '-I', os.path.join(DIR, 'tools', 'registro.py'), 'porta', '--progetto', DIR]
++                           + (['--registro', percorso] if percorso else []), capture_output=True, text=True,
++                           errors='replace', timeout=min(PORTA_TEMPO, resto), cwd=DIR, env=amb)
++    except Exception:  # noqa: BLE001 (tempo finito: subprocess.run ferma il programma)
++        return ''
++    riga = (r.stdout.strip().splitlines() or [''])[-1].strip()
++    return riga[:120] if r.returncode == 0 and ' scritto' in riga else ''
+ 
+ 
+ def metodo_riassunto(nome):
+@@ -728,7 +748,10 @@ def parte_a(cc, percorso, p, ripiego):
+     quiz = [T_QUIZ] if quiz_previsto(p.get('catena') or '') else []
+ 
+     vr = versione_r(p.get('catena') or '', p.get('n')) if metodo_riassunto(p.get('catena') or '') else None
+-    porta = T_PORTA if os.path.isfile(os.path.join(DIR, 'tools', 'registro.py')) else ''
++    porta = ''
++    if vr and os.path.isfile(os.path.join(DIR, 'tools', 'registro.py')):
++        esito = porta_misura(percorso)
++        porta = T_PORTA_FATTA.format(esito=esito) if esito else T_PORTA
+     quiz += [T_TITOLO.format(r=vr[0], nome=p.get('catena'), file=vr[1], porta=porta)] if vr else []
+     return componi([testa] + quiz + ([RIPIEGO] if ripiego else []) + [f'MANCA: {m}' for m in manca], fisse, altre)
+ 
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 100d09a..2313c78 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -510,7 +510,7 @@ controlla(r9.returncode == 0 and 'SEI CHIUSA (E503)' in r9.stdout and 'ZZZ999YYY
+ r9b = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': ''}), capture_output=True, text=True,
+                      env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999YYY888XX'}, cwd=d)
+ controlla('SEI CHIUSA' not in r9b.stdout and 'PONTE' in r9b.stdout, 'E503: la sessione aperta della catena ha il suo ponte')
+-# C10 A4: la riga del TITOLO chiede anche `registro.py porta`, solo nei progetti che hanno tools/registro.py (il ponte non lo lancia)
++# C10 A4: la riga del TITOLO parla di `registro.py porta` solo nei progetti che hanno tools/registro.py (C19 T1bis P7: lo lancia il ponte)
+ (d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'riassunto', 'quiz': 'mai'}), encoding='utf-8')
+ 
+ 
+@@ -523,11 +523,25 @@ def riga_titolo():
+ FRASE_A4 = '(il contatore delle versioni) e, prima del commit, `python3 -I tools/registro.py porta`.'
+ senza = riga_titolo()
+ controlla('(il contatore delle versioni).' in senza and 'registro.py' not in senza, f'A4: progetto senza tools/registro.py → riga del TITOLO senza la frase ({senza[-70:]!r})')
+-(d / 'tools' / 'registro.py').write_text('# finto: al ponte basta che il file ci sia. Se qualcuno lo lancia lascia una spia.\n'
+-                                         'import os\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lanciato-a4"), "w").close()\n', encoding='utf-8')
++# C19 T1bis P7 (F19): il ponte lancia da solo `tools/registro.py porta` (tempo corto) e in chat lascia solo l'esito; se il
++# programma si rompe o è lento, il ponte non si rompe e la riga del TITOLO chiede il comando come prima (C10 A4).
++(d / 'tools' / 'registro.py').write_text('# finto: lascia una spia con gli argomenti e stampa l\'esito come quello vero.\n'
++                                         'import os, sys\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lanciato-a4"), "w").write(" ".join(sys.argv[1:]))\n'
++                                         'print("docs/misure/riti.json scritto · storia: riga aggiunta")\n', encoding='utf-8')
+ con = riga_titolo()
+-controlla(con.endswith(FRASE_A4), f'A4: progetto con tools/registro.py → la frase nuova in fondo alla riga del TITOLO ({con[-110:]!r})')
+-controlla(not (d / 'tools' / 'lanciato-a4').exists(), 'A4: il ponte non lancia tools/registro.py (nessuna spia)')
++spia = (d / 'tools' / 'lanciato-a4')
++controlla(spia.exists() and spia.read_text(encoding='utf-8').startswith('porta'), 'P7: il ponte lancia `tools/registro.py porta` (spia presente)')
++controlla('docs/misure/riti.json scritto · storia: riga aggiunta' in con and 'prima del commit, `python3 -I tools/registro.py porta`' not in con,
++          f'P7: nella riga del TITOLO solo l\'esito, niente comando da lanciare ({con[-160:]!r})')
++spia.unlink() if spia.exists() else None
++(d / 'tools' / 'registro.py').write_text('raise SystemExit("rotto")\n', encoding='utf-8')
++con = riga_titolo()
++controlla(con.endswith(FRASE_A4), f'P7 + A4: registro.py che si rompe → il ponte va avanti e chiede il comando come prima ({con[-110:]!r})')
++(d / 'tools' / 'registro.py').write_text('import time\ntime.sleep(60)\n', encoding='utf-8')
++t0_p7 = time.monotonic()
++con = riga_titolo()
++controlla(con.endswith(FRASE_A4) and time.monotonic() - t0_p7 < 20,
++          f'P7: registro.py lento → fermato dopo pochi secondi, il ponte chiede il comando ({time.monotonic() - t0_p7:.0f} s, {con[-60:]!r})')
+ (d / 'tools' / 'registro.py').unlink()
+ (d / '.claude' / 'riassunto.json').unlink()
+ for p_ in (d / '.claude' / 'riassunti').glob('*.json'):

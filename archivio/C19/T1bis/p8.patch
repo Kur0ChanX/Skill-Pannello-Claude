@@ -1,0 +1,91 @@
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 1898184..1c13c45 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -14,7 +14,8 @@ Due modi, memoria PER SESSIONE in <git>/.git/da-solo/<session_id>.json:
+               studio … vai avanti da solo» e «continua da solo, riesci a finire entro le 14?» = acceso (fino alle 14).
+       il resto (richiesta nuova, risposta a una scelta, «ok», aggiunte)               → resta com'è (B14 = 2)
+       Conta l'ULTIMO comando del messaggio: «pausa pranzo, continua da solo» = acceso.
+-      Acceso: ricorda la sveglia con una riga di contesto.
++      Acceso: ricorda la sveglia con una riga di contesto; con lavori in sottofondo ancora aperti (stessa regola
++      dello Stop) dice invece che la sveglia non serve (C19 T1bis P8).
+   stop (Stop): acceso e nessuna sveglia in questo turno → ferma la fine del turno UNA volta e chiede la sveglia.
+       Regola di Mario del 19/12 («ti interrompi solo se hai domande da farmi importantissime … le domande puoi
+       farmele in un secondo momento e le lasci in sospeso … e vai avanti fino a quanto puoi»): non chiede niente
+@@ -229,6 +230,18 @@ def sveglia_arrivata(testo):
+     return t.startswith("<task-notification>") and "scheduled trigger" in t
+ 
+ 
++def in_sottofondo(dati, s, ora, p=""):
++    """C19 T1bis P8 (F3): quanti lavori in sottofondo sono ancora aperti, con la stessa regola dello Stop
++    (`background_tasks` del motore se c'è, sennò la memoria `aperti` meno quelli di oltre ORE_BASE ore e quello che
++    questa notifica dice finito)."""
++    bt = dati.get("background_tasks")
++    if isinstance(bt, list):
++        return len(bt)
++    vivi = {k for k, v in (s.get("aperti") or {}).items() if (data(v) or MAI) >= ora - D.timedelta(hours=ORE_BASE)}
++    vivi.discard(id_finito(p))
++    return len(vivi)
++
++
+ def su_prompt(dati):
+     if dati.get("agent_id"):  # brief di un aiutante: non sono parole di Mario
+         return 0
+@@ -241,10 +254,15 @@ def su_prompt(dati):
+         if not s:
+             return 0
+         k = s.get("giri", 0) + 1
++        aperti = in_sottofondo(dati, s, ora)
+         if not acceso(s, ora) or s.get("in_attesa"):
+             testo = f"{SEGNO} CHIUSO ({s.get('spento') or 'tetto o scadenza'}): finisci il pezzo e chiudi, niente sveglia nuova."
+         elif k >= MAX_GIRI:
+             testo = f"{SEGNO}: ripartenza {k} di {MAX_GIRI}, l'ultima: finisci il pezzo e chiudi, niente sveglia nuova."
++        elif aperti:  # C19 T1bis P8: la notifica di chi è in volo fa ripartire il turno, come per lo Stop
++            testo = (f"{SEGNO}: ripartenza {k} di {MAX_GIRI}, acceso fino alle {ora_roma(fine_modo(s))}. "
++                     f"{aperti} lavori in sottofondo ancora aperti (aiutanti o comandi): niente sveglia, la loro "
++                     f"notifica fa ripartire il turno.")
+         else:
+             testo = (f"{SEGNO}: ripartenza {k} di {MAX_GIRI}, acceso fino alle {ora_roma(fine_modo(s))}. "
+                      f"Finito il pezzo, PRIMA del messaggio finale la sveglia (send_later, delay_minutes 1).")
+@@ -254,7 +272,15 @@ def su_prompt(dati):
+     n = applica(s, p if p.strip() else "ok", ora)  # foto sola: è Mario (difetto H)
+     if n is not s:
+         scrivi(f, n)
+-    if acceso(n, ora) and not n.get("in_attesa"):
++    aperti = in_sottofondo(dati, n, ora, p)
++    if acceso(n, ora) and not n.get("in_attesa") and aperti:  # C19 T1bis P8 (F3): come lo Stop, niente sveglia
++        testo = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} (Mario: «{n.get('frase', '')[:50]}»). "
++                 f"{aperti} lavori in sottofondo ancora aperti (aiutanti o comandi): niente sveglia finché "
++                 f"non finiscono, la loro notifica fa ripartire il turno. Domande di Mario, ❓ e 👉 restano in "
++                 f"sospeso: vai avanti col lavoro che non ne dipende.")
++        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": testo}},
++                         ensure_ascii=False))
++    elif acceso(n, ora) and not n.get("in_attesa"):
+         testo = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} (Mario: «{n.get('frase', '')[:50]}»). "
+                  f"Finito un pezzo: PRIMA del messaggio finale metti la sveglia "
+                  f"(send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»), anche dopo una domanda di Mario "
+diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
+index 0338d21..cc4d55a 100644
+--- a/tools/test-da-solo.py
++++ b/tools/test-da-solo.py
+@@ -314,6 +314,20 @@ def contesto_valido(out):
+ 
+ 
+ conta("7 promemoria", "riga valida (JSON del contesto)", contesto_valido(Chat().mario(ON)))
++# C19 T1bis P8 (F3): con un aiutante o un comando in sottofondo ancora aperto lo Stop non chiede la sveglia; la riga a
++# inizio turno non deve dire «metti la sveglia» (18 righe così nel registro del 18/12). Finito l'ultimo, la dice di nuovo.
++c = Chat(); c.mario(ON)
++c.aggiungi(riga("strumento", nome="Agent", id="Z", inp={"prompt": "x"}), riga("risultato"), riga("claude", "Lanciato Z."))
++c.stop(2)
++p8 = c.mario("poi guarda anche la pagina", 5)
++conta("7 promemoria", "P8 · aiutante in volo, Mario scrive: niente «metti la sveglia», dice che è in sottofondo",
++      "metti la sveglia" not in p8 and "sottofondo" in p8 and contesto_valido(p8))
++conta("7 promemoria", "P8 · ripartenza con l'aiutante ancora in volo: niente «la sveglia» da mettere",
++      "la sveglia (send_later" not in run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 6))
++conta("7 promemoria", "P8 · arriva la fine dell'aiutante: la riga torna a dire «metti la sveglia»",
++      "metti la sveglia" in run("prompt", {"prompt": fine("Z"), "cwd": c.cwd, "session_id": c.sid}, 7))
++conta("7 promemoria", "P8 · background_tasks vuoto (campo del motore) vince sulla memoria: «metti la sveglia»",
++      "metti la sveglia" in run("prompt", {"prompt": "ok", "cwd": c.cwd, "session_id": c.sid, "background_tasks": []}, 8))
+ # 9 · secondo sguardo (analista 14/12, difetti A-I)
+ META = lambda t: {"type": "user", "isMeta": True, "message": {"role": "user", "content": "Stop hook feedback: " + t}}
+ RISULTATO = lambda tid, testo, err=False: {"type": "user", "message": {"role": "user", "content": [

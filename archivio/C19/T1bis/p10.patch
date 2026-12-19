@@ -1,0 +1,81 @@
+diff --git a/.claude/hooks/piano.py b/.claude/hooks/piano.py
+index fc81e81..20e25b6 100644
+--- a/.claude/hooks/piano.py
++++ b/.claude/hooks/piano.py
+@@ -439,6 +439,13 @@ def scritto(dati):
+                       ensure_ascii=False)
+ 
+ 
++# C19 T1bis P10 (F2): il controllo di fine turno della piattaforma chiede «commit and push»; questo diniego vieta il push.
++# Il testo dice come stanno insieme: commit sì, push no, e a fine turno una riga col perché (nega le stesse cose di prima).
++DOPO_PUSH = (' Intanto commit sì (il lavoro resta nel ramo e nella scorta), push no: non riprovare il push. A fine turno '
++             'il controllo della piattaforma chiederà «commit and push»: rispondi con una riga, «NON è su GitHub perché '
++             '<motivo di questo diniego>», e chiudi il turno.')
++
++
+ def nega(motivo):
+     return json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
+                                               'permissionDecisionReason': motivo}}, ensure_ascii=False)
+@@ -466,14 +473,14 @@ def prima(dati):
+         if scritto_ and impronta(righe) != scritto_:
+             return nega(f'⛔ PIANO SIGILLATO (C487): in {rel} è cambiata una parte pensata da Fable dopo il sigillo '
+                         f'(python3 -I .claude/hooks/piano.py controlla {rel}). Rimetti il testo com\'era e scrivi il '
+-                        'dubbio in «❓ Per Fable».')
++                        'dubbio in «❓ Per Fable».' + DOPO_PUSH)
+         vecchio = su_origin(origin, rel)
+         if vecchio is not None and riga_sigillo(blocco(vecchio)) != riga_sigillo(righe):
+             return nega(f'⛔ PIANO SIGILLATO (C487): in {rel} la riga del sigillo è diversa da quella su GitHub: il '
+                         'sigillo lo cambia solo Fable. Rimettila com\'era e scrivi il dubbio in «❓ Per Fable». Se l\'ha '
+                         'messa Fable prima del cambio di motore (il commit non è ancora su GitHub): non toglierla, e '
+                         'scrivi a Mario «push fermo per il sigillo messo da Fable e non ancora su GitHub: rimetti Fable '
+-                        'un momento e scrivimi «via» per il push».')
++                        'un momento e scrivimi «via» per il push».' + DOPO_PUSH)
+         troppi = diamanti_di_troppo(rel, testo, origin)
+         if troppi and not sbloccati(dati, righe):
+             nomi = ', '.join(troppi)
+@@ -481,7 +488,7 @@ def prima(dati):
+                         'Mario scrive in questa chat «tutto con Opus». Se lo ha spuntato Fable prima del cambio di motore '
+                         '(la sua riga è nel Diario, il commit non è ancora su GitHub): non toglierla, e scrivi a Mario '
+                         f'«push fermo per il passo 💎 {nomi}, fatto da Fable e non ancora su GitHub: rimetti Fable un '
+-                        'momento e scrivimi «via» per il push; oppure scrivimi «tutto con Opus»».')
++                        'momento e scrivimi «via» per il push; oppure scrivimi «tutto con Opus»».' + DOPO_PUSH)
+     return ''
+ 
+ 
+diff --git a/tools/test-piano.py b/tools/test-piano.py
+index a56da45..3811382 100644
+--- a/tools/test-piano.py
++++ b/tools/test-piano.py
+@@ -286,6 +286,10 @@ def prova():
+         out = hook(p, 'prima', push(opus))
+         controlla(json.loads(out)['hookSpecificOutput']['permissionDecision'] == 'deny' and 'C9.md' in out,
+                   f'11. piano rotto fra i miei file + Opus: nega ({out[:120]})')
++        # C19 T1bis P10 (F2): il diniego del push dice cosa fare col controllo di fine turno della piattaforma, che il
++        # push lo chiede: commit sì, push no, e a fine turno «NON è su GitHub perché …». Nega le stesse cose di prima.
++        p10 = lambda o: 'commit sì' in o and 'NON è su GitHub perché' in o and 'non riprovare il push' in o
++        controlla(p10(out), f'11. P10: il diniego dice «commit sì» e la riga «NON è su GitHub perché …» ({out[-200:]})')
+         controlla(hook(p, 'prima', push(fable)) == '', '11. + Fable: lascia')
+         controlla(hook(p, 'prima', push(opus, 'echo "git push"')) == '', '11. «git push» dentro un testo: lascia')
+         git(p, 'checkout', '--', rel)
+@@ -301,11 +305,13 @@ def prova():
+         out = hook(p, 'prima', push(opus))
+         controlla('deny' in out and 'riga del sigillo' in out, f'11. riga del sigillo diversa da origin + Opus: nega ({out[:120]})')
+         controlla('rimetti Fable' in out, '11. sigillo messo da Fable e non su GitHub: la frase per Mario (idea del collaudo C487)')
++        controlla(p10(out), '11. P10: riga del sigillo diversa → anche qui «commit sì» e «NON è su GitHub perché …»')
+         git(p, 'checkout', '--', rel)
+ 
+         # 15. prima, comando «piano.py pronto».
+         cmd = f'python3 -I .claude/hooks/piano.py pronto {rel}'
+         controlla('Il sigillo lo mette solo Fable' in hook(p, 'prima', push(opus, cmd)), '15. pronto + Opus: nega')
++        controlla('NON è su GitHub' not in hook(p, 'prima', push(opus, cmd)), '15. P10: il sigillo non è un push: niente riga del push')
+         controlla(hook(p, 'prima', push(fable, cmd)) == '', '15. pronto + Fable: lascia')
+         controlla('solo Fable' in hook(p, 'prima', push(opus, f'cd x && python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/piano.py" pronto {rel}')),
+                   '15. pronto col percorso tra virgolette + Opus: nega')
+@@ -342,6 +348,7 @@ def prova():
+         controlla(hook(p, 'scritto', ed(fable)) == '', '18. + Fable: muto')
+         out = hook(p, 'prima', push(opus))
+         controlla('deny' in out and '💎 A5' in out, f'19. push con 💎 spuntato + Opus: nega ({out[:120]})')
++        controlla(p10(out), '19. P10: push col 💎 negato → «commit sì» e «NON è su GitHub perché …»')
+         controlla(hook(p, 'prima', push(fable)) == '', '19. + Fable: lascia')
+         scrivi(diamanti, '{"quando": 1}')
+         controlla(hook(p, 'scritto', ed(opus)) == '', '18. + sblocco dei 💎: muto')
