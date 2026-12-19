@@ -2,6 +2,7 @@
 # che restano SOLO in questo progetto (C17, GD 9): un percorso per riga.
 .claude/hooks/kit-sentinella.py
 tools/classe-cambio.py
+tools/manifesto-kit.py
 tools/per-il-kit.py
 tools/test-classe-cambio.py
 tools/test-file-del-si.py
@@ -9,5 +10,6 @@ tools/test-kit-guardia.py
 tools/test-kit-sentinella.py
 tools/test-kit-uguale.py
 tools/test-lancia.py
+tools/test-manifesto-kit.py
 tools/test-per-il-kit.py
 tools/test-pubblicata.py
