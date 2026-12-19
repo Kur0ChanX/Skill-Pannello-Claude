@@ -1,0 +1,1 @@
+# Eccezioni della pulizia (C17 K7): una riga «percorso · testo esatto». Le decide K27, non chi esegue.

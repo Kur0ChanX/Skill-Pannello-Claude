@@ -1,0 +1,1 @@
+# Siti che possono stare nei file del kit dopo https:// (C17 K7): uno per riga. Le scelte sono di K27.
