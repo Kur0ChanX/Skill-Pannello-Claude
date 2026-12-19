@@ -27,7 +27,7 @@ def controlla(cond, nome, extra=""):
 spec = importlib.util.spec_from_file_location("gemello_token", os.path.join(QUI, "gemello-token.py"))
 gt = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gt)
-O, S, VECCHIO = "claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-4-8"   # VECCHIO: motore senza prezzo nel gemello
+O, S, VECCHIO = "claude-opus-5-5", "claude-sonnet-5-5", "claude-ignoto-9"   # VECCHIO: motore senza prezzo nel gemello
 
 
 def ass(mid, modello, uso, t, strumenti=(), testo=None):
