@@ -1,22 +1,21 @@
-# Ultima risposta di Claude (19/12/2026 22:36 ora italiana)
+# Ultima risposta di Claude (19/12/2026 22:55 ora italiana)
 
-Ho capito: un controllo generale di questo progetto e del kit, dopo i tanti cambi di oggi. Niente di rotto; ho corretto solo una cosa ovvia.
+Ho capito: continuo da solo col trasloco del kit.
 
 ✅ **FATTO**
+- Ho riletto cosa manca al passo delle unioni. Le impostazioni sono già uguali e il confronto dei file con RVC è chiuso. Manca solo un tuo sì, qui sotto.
+- Le 8 correzioni nostre che il kit di RVC non ha:
 
-| Cosa ho guardato | Esito |
-|---|---|
-| Salvataggio | ✅ Tutto su GitHub, niente in sospeso |
-| Prove del kit | ✅ 73 verdi su 73 |
-| Controlli automatici | ✅ 40 accesi, ognuno col suo file; i divieti sono al loro posto |
-| GitHub | ✅ Niente da unire in sospeso; la pulizia notturna è verde da 6 giri |
-| Chiavi e indirizzi di posta nei file | ✅ Nessuno (il progetto è pubblico) |
-| I tuoi ultimi 40 messaggi | ✅ Letti uno per uno: ognuno ha la …
+| | Correzione | Cosa fa | Consiglio |
+|---|---|---|---|
+| A | Titoli che si aggiustano da soli | Un programmino corregge da solo il titolo della chat. Nasce spento: ogni progetto lo accende con una riga | Viaggia, spento |
+| B | «Da solo» capisce «LAVORO FINITO» | Non si confonde più con la riga della mod Sforzo | Viaggia |
+| …
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
-DOMANDA B350
-📌 Di cosa parliamo: per portare il kit nella sua casa nuova ho unito le nostre regole con quelle di RVC. Un pezzo è bloccato col lucchetto e lo cambio solo col tuo sì: quello su sessioni e consegne. Nella versione di RVC dice chiaro «mai una chat nuova per continuare un lavoro»: la chat si riassume da sola e continua, le consegne si fanno solo quando la chat finisce davvero. Niente si allenta. Il trasloco del kit è fermo qui finché rispondi.
-Quale testo metto al posto delle regole di oggi?
-1 · il testo unito com'è, col pezzo sulle sessioni di RVC (consiglio) · 2 · …
+DOMANDA B351
+📌 Di cosa parliamo: in questo progetto ci sono 8 correzioni nostre che il kit di RVC non ha (tabella qui sopra). Quando il kit parte da questa casa, arrivano a tutti i tuoi progetti. Ognuna cambia un programmino o una regola del kit: per questo esce solo col tuo sì. È l'ultimo sì che manca per chiudere il passo delle unioni.
+Quali correzioni viaggiano verso tutti i progetti?
+1 · come consigliato nella tabella (consiglio) · 2 · come la 1, ma i titoli che si aggiustano da soli restano solo qui finché li vedi lavorare · 3 · decido riga per riga, una domanda alla volta …
