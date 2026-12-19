@@ -1,17 +1,15 @@
-# Ultima risposta di Claude (19/12/2026 07:12 ora italiana)
+# Ultima risposta di Claude (19/12/2026 11:24 ora italiana)
 
 ✅ **FATTO**
-- Ho controllato il giro di GitHub che ogni notte pulisce le scorte e archivia i tuoi messaggi. Alle 07:11 quello di oggi non era ancora partito: ieri è partito alle 11:33, non di notte. Prossimo controllo: 13:10, sveglia già messa.
-- Il tuo sì del 18/12 è già nell'archivio del ramo: l'ho cercato e c'è.
-
-───
-⚠️ **ATTENZIONE**
-- All'avvio il controllo dice «kit nuovo: Kit 82». Non lo installo dal pacchetto: è già entrato stanotte con l'unione dei 13 file, e il resto aspetta le tue risposte.
-- Motori, ultimi 7 giorni: 28 turni fatti con Fable erano domande o letture semplici, dove …
+- L'aiutante ha trovato perché i tre controlli fermano la chat. Campione piccolo: 13 casi, di una chat sola.
+  - **Segno nel titolo**: 6 fermate su 6 hanno cambiato solo il numero accanto al «
 
 ## Domande a Mario
 
-❓ C17 D2
-- 🛑 Casa del Kit r8 · B348 · ❓ Revisione del kit
--  · B25 · 16/12 · 🟡 Principale r27 · 👉 C9
-- 🔎 Da provare: 4 (prove nell'app, non sono domande): pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
+❓». Nessun lavoro vero: è rumore. Succede perché il titolo lo scrivo a mano, e a ogni riassunto il conto riparte.
+  - **Promessa senza voce**: 4 volte su 5 la fermata ha fatto scrivere davvero la voce. Il controllo serve, ma ferma anche frasi che sono solo pareri.
+  - **Fine turno con una domanda**: 1 vera su 2. Troppo pochi casi per decidere.
+- Ho deciso due correzioni e le ho date a un aiutante:
+  - il titolo lo scrive un programma, col numero già giusto, e il conto non riparte più dopo un riassunto;
+  - le frasi dentro il blocco «PARERE» non contano più come promesse.
+- La terza fermata …
