@@ -1,0 +1,48 @@
+ERR  lo strumento c'è (tools/lavoro.py)
+ERR  riga: in fondo alla sezione «## Diario», prima della riga vuota e della sezione dopo
+ERR  riga: uscita di una riga con ora e numero di riga
+ERR  riga: «### Diario dell'esecuzione» del piano finisce al titolo dopo dello stesso livello
+ERR  riga: senza sezione «diario» nasce «## Diario» in coda
+ERR  riga: un «# diario» dentro ``` non è un titolo
+ERR  riga: sopra le righe finali «PUNTO ESATTO» / «PROSSIMO PASSO» scritte a mano (forma di C13 e C14)
+ERR  riga: file che non finisce con a capo → niente righe incollate, a capo finale messo
+ERR  riga: un file con a capo «\r\n» li tiene
+ERR  riga: virgolette, «$», backtick, emoji uguali; gli a capo diventano « · » (una riga sola)
+ERR  riga: testo vuoto → errore, file uguale
+ERR  riga: rilancio dello stesso comando → niente riga doppia, uscita 0 «già»
+ERR  riga da stdin («-», per il heredoc <<'FINE'): la riga «PUNTO:» fa anche il punto
+ERR  riga --punto: una scrittura, riga nel diario e punto in coda
+ok   scrittura atomica: nessun file temporaneo rimasto nella cartella
+ERR  punto: ULTIMA riga; il secondo sostituisce il primo; quello a mano resta
+ERR  punto: la prima volta dice delle righe «PUNTO ESATTO» a mano, poi tace
+ok   punto: permessi del file tenuti
+ERR  punto: due righe dello strumento (merge di due chat) → ne resta una
+ERR  punto lungo: avviso che il ponte mostra solo la coda
+ERR  punto: file che finisce dentro un piano sigillato → errore, file uguale
+ERR  prefisso: «C1» trova C1-a.md e non C10-b.md
+ERR  prefisso: due file C7-* → errore chiaro, niente scritto
+ERR  prefisso: nessun file → errore chiaro
+ERR  ora messa dal programma: forma «- gg/mm HH:MM · …» ('- 18/12 10:00 · vecchia')
+ok   ora-futura.py non scatta sulle righe scritte dallo strumento
+ok   file-snelli.py: le righe dello strumento non sono «voci» da misurare
+ERR  C19 vero (copia): riga in fondo a «## Diario» (dopo la riga 143), punto ultimo, resto uguale
+ok   C19 vero: tempo 0.01 s
+ERR  il ponte (coda di 900 caratteri) vede il punto
+ERR  C17 vero (337 KB, copia): impronta del sigillo del piano uguale dopo riga e punto (0.02 s)
+ERR  C17 vero: la riga è nel «Diario dell'esecuzione» del piano
+ERR  firma: righe finali copiate dall'ultimo commit firmato da QUESTA sessione
+ERR  firma: il file sta dentro .git/ (fuori dal lavoro)
+ERR  firma: sessione senza commit firmati → uscita 1, dice --coda, niente inventato
+ERR  firma --coda: usa le righe date
+ERR  firma: «[skip ci]» rifiutato (col messaggio in un file la guardia non lo vede)
+ERR  salvato: pulito e uguale al remoto → «SALVATO 6868105 = GitHub»
+ok   salvato: non riscrive nemmeno l'indice di git
+ERR  salvato: file cambiato → uscita 1, una riga
+ERR  salvato: commit non mandato → uscita 1
+ERR  salvato: dopo il push → uscita 0
+ERR  salvato: GitHub ha un commit che qui non c'è → uscita 1, dice fetch
+ERR  salvato: ramo diverso da quello di lavoro → uscita 1
+ERR  lo strumento si importa (vincoli sul codice)
+
+39 ERRORI
+uscita: 1
