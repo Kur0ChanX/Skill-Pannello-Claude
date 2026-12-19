@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-19",
-"turni": 28,
-"peso": 8994169,
-"uscita": 519610,
+"turni": 36,
+"peso": 10294457,
+"uscita": 571907,
 "contesto_max": 341556,
 "anomalie": [
 "37k token scritti in un turno",
@@ -19,11 +19,11 @@
 "36k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 16,
-"strumenti": 211,
+"aiutanti": 20,
+"strumenti": 254,
 "motori": {
 "opus": 392114,
-"fable": 8602055
+"fable": 9902343
 },
 "bilancia": 2,
 "grezzi": {
@@ -35,19 +35,20 @@
 8142
 ],
 "fable": [
-400,
-41288915,
-1532340,
+494,
+50268454,
+1644943,
 0,
-511468
+563765
 ]
 },
-"costo": 54.197,
+"costo": 59.8872,
 "blocchi": {
 "Stop 8 · Segno delle domande nel titolo": 4,
 "Stop 10 · Promessa a Mario senza voce": 2,
 "Stop 17 · There are uncommitted changes in": 1,
-"Stop 5 · Notifica non letta (in coda": 3
+"Stop 5 · Notifica non letta (in coda": 3,
+"Stop 7 · Domanda a Mario poco chiara": 1
 },
 "esempi_blocchi": {
 "Stop 8 · Segno delle domande nel titolo": [
@@ -66,9 +67,12 @@
 "01:42 · Notifica non letta (in coda dalle 01:38: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
 "02:16 · Notifica non letta (in coda dalle 02:15: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
 "02:53 · Notifica non letta (in coda dalle 02:51: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+],
+"Stop 7 · Domanda a Mario poco chiara": [
+"11:59 · Domanda a Mario poco chiara («❓ **DOMANDE** **DOMANDA B350** 📌 Di cosa parliamo: il testo », C233, E145): mancano le scelte numerate «1 · … · 2 · …». NON riscrivere la domanda intera: Mario l'ha già l"
 ]
 },
-"fable_leggeri": 4,
+"fable_leggeri": 5,
 "costo_fredde": 12.3575,
 "memoria_scaduta": 5,
 "ricreati": 772339,
