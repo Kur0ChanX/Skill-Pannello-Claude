@@ -1,12 +1,8 @@
-# Ultima risposta di Claude (19/12/2026 11:46 ora italiana)
+# Ultima risposta di Claude (19/12/2026 13:04 ora italiana)
 
 ✅ **FATTO**
-- **Titolo della chat.** Dopo ogni riassunto il «
-
-## Domande a Mario
-
-❓» spariva dal titolo e un controllo mi fermava due volte. Ora il conto regge il riassunto: il titolo di adesso è uscito giusto al primo colpo («Casa del Kit r9 ❓1»).
-- **Promesse.** Una frase al futuro dentro il mio «PARERE» non mi ferma più. Fuori dal parere il controllo resta com'era.
-- **Numeri delle domande.** Il programma che dà il numero ne ridava uno già usato: stamattina mi ha riproposto B349. Ora un numero dato non torna più. Il prossimo è B350.
-- Prova: ogni correzione era rossa prima e verde dopo; tutte le prove del kit sono 68 verdi su 68. Tutto è salvato su GitHub.
-- Vale …
+- **Gli strumenti «Domande» e «Pre-volo» sono nel kit.** Le prove del kit sono 71 verdi su 71; tutto è su GitHub.
+  - «Domande»: gli do il testo di una domanda per te. Se la forma è sbagliata me lo dice subito e non scrive niente. Se è giusta prende il numero, scrive la riga in «Aspetta Mario» e mi dà il titolo.
+  - «Pre-volo»: prova una bozza del messaggio con gli stessi controlli di fine turno. L'aiutante lo ha provato sul mio messaggio della B350 di stamattina: lo ferma per lo stesso motivo, in un decimo di secondo.
+- La skill delle domande ora dice di usarli.
+- È partito …
