@@ -4,6 +4,7 @@
 # Esce 0 = tutte verdi · 1 = almeno una rossa (codice diverso da 0 o tempo scaduto) · 2 = uso sbagliato o nessuna
 # prova trovata · 130 = interrotto. Ogni prova parte come a mano dalla radice (`python3 -I tools/test-x.py`),
 # senza tastiera e in un gruppo di processi suo: a tempo scaduto si ferma tutto il gruppo, figli compresi (E27).
+# A giro finito l'esito va in .git/ (tools/lavoro.py): `lavoro.py firma` rifiuta il commit se è rosso o vecchio (E44).
 import argparse
 import glob
 import os
@@ -69,6 +70,17 @@ def lavoratore(coda, esiti, tempo, radice):
         esiti[nome] = lancia(percorso, max(tempo, LUNGHE.get(nome, 0)), radice)
 
 
+def strumento(radice, *argomenti):
+    """tools/lavoro.py accanto a questo file: dà l'impronta dei file e segna l'esito del giro in .git/ (E44).
+    Se manca o non risponde il giro va lo stesso: senza esito la firma del commit chiede di rilanciare."""
+    try:
+        r = subprocess.run([sys.executable, "-I", os.path.join(QUI, "lavoro.py"), *argomenti], cwd=radice,
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
 def conta(n, uno, tanti):
     return f"{n} {uno if n == 1 else tanti}"
 
@@ -95,6 +107,10 @@ def main():
     for p in prove:
         coda.put(p)
     esiti = {}
+    # Solo il giro VERO (le prove accanto a questo file) lascia l'esito; l'impronta si prende PRIMA: un file cambiato
+    # mentre le prove girano fa valere il giro per i file di prima, non per quelli nuovi (E43).
+    vero = os.path.realpath(cartella) == os.path.realpath(QUI)
+    impronta = strumento(os.path.dirname(cartella), "impronta") if vero else ""
     inizio = time.monotonic()
     fili = [threading.Thread(target=lavoratore, args=(coda, esiti, a.tempo, os.path.dirname(cartella)), daemon=True)
             for _ in range(min(a.insieme, len(prove)))]
@@ -113,6 +129,8 @@ def main():
         print(f"interrotto: {len(esiti)} prove finite su {len(prove)}")
         return 130
     rosse = [(n, e) for n, e in sorted(esiti.items()) if e["rossa"]]
+    if impronta:
+        strumento(os.path.dirname(cartella), "prove", impronta, str(len(prove)), str(len(prove) - len(esiti) + len(rosse)))
     for nome, e in rosse:
         print(f"ROSSA {nome} · {e['perche']}")
         for riga in e["coda"]:

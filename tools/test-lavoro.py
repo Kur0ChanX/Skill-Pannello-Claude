@@ -262,6 +262,56 @@ with tempfile.TemporaryDirectory() as base:
     u = lancia(prog, 'firma', 'pulizia [skip ci]', env={'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_AAA111'})
     controlla(u[0] == 1 and 'skip ci' in u[2], 'firma: «[skip ci]» rifiutato (col messaggio in un file la guardia non lo vede)')
 
+# ---------- firma e prove (E44, C19 T5): niente commit di codice senza un giro verde su QUESTI file ----------
+def scrivi_file(prog, nome, testo):
+    os.makedirs(os.path.dirname(os.path.join(prog, nome)), exist_ok=True)
+    with open(os.path.join(prog, nome), 'w', encoding='utf-8') as f:
+        f.write(testo)
+
+
+with tempfile.TemporaryDirectory() as base:
+    prog = progetto(base)
+    scrivi_file(prog, 'tools/x.py', 'a = 1\n')
+    git(prog, 'add', '-A')
+    git(prog, 'commit', '-q', '-m', 'codice\n\n' + CODA_A)
+    S = {'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_AAA111'}
+    esito = os.path.join(prog, '.git', 'lavoro-prove.json')
+    scrivi_file(prog, CARTELLA + '/C7-prova.md', '# C7\n## Diario\n- riga nuova\n')
+    u = lancia(prog, 'firma', 'solo il diario', env=S)
+    controlla(u[0] == 0 and 'Prove:' not in open(u[1], encoding='utf-8').read(),
+              'firma e prove: cambiato solo il file del lavoro, nessun giro → passa, senza riga «Prove»')
+    i0 = lancia(prog, 'impronta')
+    controlla(i0[0] == 0 and bool(re.fullmatch(r'[0-9a-f]{64}', i0[1])), 'impronta: 64 cifre')
+    scrivi_file(prog, 'tools/x.py', 'a = 2\n')
+    i1 = lancia(prog, 'impronta')
+    controlla(i1[1] != i0[1] and len(i1[1]) == 64, 'impronta: cambia se cambia un file di codice')
+    u = lancia(prog, 'firma', 'codice nuovo', env=S)
+    controlla(u[0] == 1 and u[1] == '' and 'tutte-le-prove.py' in u[2], 'firma e prove: codice cambiato e nessun giro → uscita 1, dice cosa lanciare')
+    controlla(lancia(prog, 'prove', i1[1], '5', '0')[0] == 0 and os.path.isfile(esito), 'prove: l\'esito del giro sta in .git/')
+    u = lancia(prog, 'firma', 'codice nuovo', env=S)
+    testo = open(u[1], encoding='utf-8').read() if u[0] == 0 else ''
+    controlla(testo == 'codice nuovo\n\nProve: 5 verdi su 5 (giro intero, sui file di questo commit)\n\n' + CODA_A + '\n',
+              'firma e prove: giro verde sugli stessi file → passa e lo scrive nel commit')
+    git(prog, 'add', '-A')
+    scrivi_file(prog, CARTELLA + '/C7-prova.md', '# C7\n## Diario\n- riga nuova\n- un\'altra\n')
+    controlla(lancia(prog, 'impronta')[1] == i1[1] and lancia(prog, 'firma', 'codice nuovo', env=S)[0] == 0,
+              'firma e prove: `git add` e la riga del diario scritta dopo il giro non invecchiano le prove')
+    scrivi_file(prog, 'tools/x.py', 'a = 3\n')
+    u = lancia(prog, 'firma', 'codice nuovo', env=S)
+    controlla(u[0] == 1 and u[1] == '' and 'DOPO' in u[2], 'firma e prove: file cambiato DOPO il giro → uscita 1 (E43)')
+    lancia(prog, 'prove', lancia(prog, 'impronta')[1], '5', '1')
+    u = lancia(prog, 'firma', 'codice nuovo', env=S)
+    controlla(u[0] == 1 and u[1] == '' and 'ROSSO' in u[2], 'firma e prove: ultimo giro rosso → uscita 1 (E44)')
+    u = lancia(prog, 'firma', 'codice nuovo', '--senza-prove', 'qui manca il programma delle prove', env=S)
+    controlla(u[0] == 0 and 'Prove: NON lanciate · qui manca il programma delle prove' in open(u[1], encoding='utf-8').read(),
+              'firma --senza-prove: passa e il perché finisce nel commit')
+    controlla(lancia(prog, 'firma', 'codice nuovo', '--senza-prove', 'boh', env=S)[0] == 1, 'firma --senza-prove senza un perché vero → uscita 1')
+    u = lancia(prog, 'firma', 'y', '--senza-prove', 'qui manca il programma delle prove', '--coda', 'Co-Authored-By: Data <d@e>', env=S)
+    controlla(u[0] == 0 and open(u[1], encoding='utf-8').read().endswith('\n\nCo-Authored-By: Data <d@e>\n'), 'firma: --coda e --senza-prove insieme')
+    controlla(lancia(prog, 'prove', '', '5', '0')[0] == 1 and lancia(prog, 'prove', i1[1], 'x', '0')[0] == 1, 'prove: impronta vuota o numeri sbagliati → uscita 1')
+    u = lancia(base, 'impronta')
+    controlla(u[0] == 0 and u[1] == '', 'impronta: fuori da un repo → niente, uscita 0')
+
 # ---------- salvato ----------
 with tempfile.TemporaryDirectory() as base:
     prog = progetto(base)
@@ -292,7 +342,7 @@ with tempfile.TemporaryDirectory() as base:
 lv = modulo(STRUMENTO, 'lavoro')
 if lv:
     sorgente = open(STRUMENTO, encoding='utf-8').read()
-    controlla(set(lv.LETTURA) <= {'rev-parse', 'status', 'ls-remote', 'log', 'merge-base', 'rev-list', 'cat-file'},
+    controlla(set(lv.LETTURA) <= {'rev-parse', 'status', 'ls-remote', 'log', 'merge-base', 'rev-list', 'cat-file', 'ls-files', 'diff'},
               'VINCOLO: lo strumento ammette solo comandi git che leggono')
     try:
         lv.git('commit', '-m', 'x')
