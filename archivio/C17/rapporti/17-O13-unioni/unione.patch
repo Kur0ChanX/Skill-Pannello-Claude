@@ -1,0 +1,436 @@
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index 19293e4..c22e933 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -407,9 +407,8 @@ T_QUIZ = ('QUIZ DI LUCIDITÀ previsto per questo riassunto: è la PRIMA azione,
+ def quiz_previsto(nome):
+     """C575 F2: T-QUIZ solo per una catena col metodo «riassunto» e il quiz «sempre» (il «campione» è del passo G2).
+     Le chiavi della catena in .claude/riassunto.json valgono fino a `fino_al`, poi quelle in cima (come handoff-check)."""
+-    if not os.path.exists(os.path.join(DIR, 'tools', 'quiz-riassunto.py')):  # C6 03-5: il quiz non è ancora scritto: chiederlo = chiamate a vuoto
+-        return False
+-
++    if not os.path.isfile(os.path.join(DIR, 'tools', 'quiz-riassunto.py')):
++        return False  # punto 3 di Mod Claude (12/12): progetto senza il programma del quiz → niente riga che fallisce
+     try:
+         with open(os.path.join(DIR, '.claude', 'riassunto.json'), encoding='utf-8') as f:
+             rj = json.load(f)
+diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
+index 0a78ec9..db44bb0 100644
+--- a/.claude/hooks/promesse.py
++++ b/.claude/hooks/promesse.py
+@@ -63,6 +63,7 @@ VOCE_ELENCO = re.compile(r'^[ \t]*[-·•]')
+ SE_MARIO = re.compile(r'\bse\s+(?:mi\s+)?(?:dici|rispondi|scegli|confermi|vuoi|preferisci|dai|approvi)\b', re.I)
+ CONDIZIONE = re.compile(r'^[\s>*_]*se\s', re.I)  # Risparmio 29 (C455 P3): «Se succede, lo correggo» è una condizione
+ NEGATA = re.compile(r'\bnon\b[^.!?\n]{0,18}$', re.I)
++STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)  # Mod Claude C6 08-3: stime e ipotesi non sono promesse
+ # Risparmio 41 (C455, B236 = 1; 31 dei 79 blocchi del 26/11-04/12): «te lo mando», «ti mostro le foto», «ti scrivo» =
+ # una consegna in chat, non una cosa che Mario vede nell'app (la 👁 si chiude solo lì): niente voce. Foto e video non
+ # mandati li ferma già foto-chieste.py alle consegne. Con un segno dell'app (vedrai, versione, online…) o un tempo oltre la
+diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
+index 0e5bd20..aa4fe3d 100644
+--- a/.claude/hooks/scorta.py
++++ b/.claude/hooks/scorta.py
+@@ -47,6 +47,8 @@ CODA_TRASCRIZIONE = 2_000_000  # byte letti dalla fine della trascrizione (le ri
+ # C469 fase 1: una forma sola delle testate, anche di quelle scritte a mano («~11:0x», «· 01Ab… (girato alla …)»), usata
+ # anche da avvio-check.py e tools/consegne.py: prima 3 lettori su 4 le prendevano per testo della voce di prima.
+ VOCE = re.compile(r"^## (\d{4}-\d{2}-\d{2} ~?\d{2}:\d[\dx]) · (\S.*)$")
++# E710: righe-segno di un conflitto di git (<<<<<<< ======= >>>>>>> |||||||): mai testo di Mario, non entrano nelle voci
++SEGNO_CONFLITTO = re.compile(r"^(?:<{7}|>{7}|\|{7})(?: .*)?$|^={7}$")
+ 
+ 
+ def ora_voce(quando):
+@@ -63,7 +65,7 @@ FILE_SCORTA = tuple(FILE_MSG.values()) + tuple(FILE_REGISTRO.values()) + tuple(F
+ # voce (driver «archivio»: nome nuovo, un contenitore col codice vecchio lascia il conflitto invece di tagliare a 40).
+ # Mai letto all'avvio: si cerca con git grep. Il registro (ultimi 40) resta per l'avvio e le consegne.
+ ARCHIVIO = "archivio/messaggi-mario"
+-CONSUMO = "archivio/consumo/"  # C6 11-1: i totali dei token che la scorta stessa mette nel commit: non sono lavoro da unire
++CONSUMO = "archivio/consumo/"  # totali dei token (C434): solo dati della scorta, mai lavoro da unire (Mod Claude C6 11-1)
+ TESTA_ARCHIVIO = ("# Archivio dei messaggi di Mario · {mese} (tutte le chat, ora italiana)\n\n"
+                   "Scritto da `.claude/hooks/scorta.py` (C469), senza tetto: non si legge all'avvio, si cerca con "
+                   "`git grep`. Non si modifica a mano.\n")
+@@ -246,10 +248,11 @@ def lavoro_della_scorta(scorta, head="HEAD", scadenza=None):
+     # C469 fase 1: conflitti SOLO nei file della scorta o nell'archivio (contenitore senza i driver: due chat che
+     # scrivono lo stesso mese) non fanno «vecchia»: decidono i messaggi (sennò un messaggio di Mario resterebbe fuori)
+     conflitti = righe[1:righe.index("")] if "" in righe else righe[1:]
+-    if rc == 1 and any(f not in FILE_SCORTA and not f.startswith(ARCHIVIO + "/") and not f.startswith(CONSUMO) for f in conflitti):
++    # Mod Claude C6 11-1: i totali del consumo (archivio/consumo/, scritti dalla scorta stessa) non sono «lavoro da unire»
++    if rc == 1 and any(f not in FILE_SCORTA and not f.startswith((ARCHIVIO + "/", CONSUMO)) for f in conflitti):
+         return "vecchia"
+     file = [f for f in git("diff", "--name-only", head, albero).splitlines()
+-            if f not in FILE_SCORTA and not f.startswith(ARCHIVIO + "/") and not f.startswith(CONSUMO)]  # l'archivio lo guarda messaggi_nuovi
++            if f not in FILE_SCORTA and not f.startswith((ARCHIVIO + "/", CONSUMO))]  # l'archivio lo guarda messaggi_nuovi
+     return "nuovo" if file or messaggi_nuovi(scorta, head) else "niente"
+ # "[AVVIO]" = prompt di avvio scritto dalla sessione che chiude (#58): non è un messaggio di Mario
+ # "<cross-session-message" = messaggio di un'altra sessione (es. Jona, #62): non è un messaggio di Mario
+@@ -283,7 +286,8 @@ SEGRETI = [re.compile(p, re.S) for p in (
+     r"\bAKIA[0-9A-Z]{16}\b",  # chiavi AWS
+     r"(?i)\b(?:key|token|secret|password|pass|pwd|auth|sig|signature)=[^\s&]+",  # valori segreti negli indirizzi
+ )]
+-# C9 giro 3 (18-privacy, 14/12): il repo è pubblico; prima dell'archivio dei messaggi tolgo anche i dati personali
++# Mod Claude C9 giro 3 (18-privacy, 14/12): il repo di un progetto può essere pubblico; prima dell'archivio dei messaggi
++# tolgo anche i dati personali (REGOLE: nomi e dati di ospiti e colleghi coperti prima)
+ PERSONALE = "[dato personale tolto dalla scorta]"
+ PERSONALI = [re.compile(p) for p in (
+     r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}\b",  # email
+@@ -453,7 +457,7 @@ def leggi_voci(testo):
+         if m:
+             voce = [m.group(1), m.group(2), []]
+             voci.append(voce)
+-        elif voce:
++        elif voce and not SEGNO_CONFLITTO.match(riga):
+             voce[2].append(riga)
+     return [(q, ses, "\n".join(r).strip()) for q, ses, r in voci]
+ 
+@@ -471,8 +475,10 @@ def senza_domanda(testo):
+ 
+ 
+ def chiave(v):
+-    # stessa voce = stessa ora, sessione e testo di Mario (con o senza la domanda dell'archivio): niente doppi
+-    return v[0], v[1], senza_domanda(v[2])
++    # stessa voce = stessa ora, sessione e testo di Mario (con o senza la domanda dell'archivio): niente doppi.
++    # E710: il testo si confronta già filtrato, sennò la versione vecchia (in chiaro) e quella coperta dal filtro di oggi
++    # sembrano due messaggi e il giro notturno ne fa un doppione
++    return v[0], v[1], togli_segreti(senza_domanda(v[2]))
+ 
+ 
+ def unisci_voci(*testi):
+@@ -487,10 +493,41 @@ def unisci_voci(*testi):
+                 voci.append(v)
+             elif len(v[2]) > len(voci[indice[k]][2]):
+                 voci[indice[k]] = v
++    voci = senza_doppi_ignoti(voci)
+     voci.sort(key=lambda v: ora_voce(v[0]))
+     return voci
+ 
+ 
++def _minuti(quando):
++    try:
++        return datetime.datetime.strptime(ora_voce(quando), "%Y-%m-%d %H:%M").timestamp() / 60
++    except ValueError:
++        return None
++
++
++def senza_doppi_ignoti(voci):
++    """E711: una voce con la sessione «?» (rifatta dall'ultimo messaggio, sessione non nota) che ha lo stesso testo di
++    una voce con la sessione vera, entro 2 minuti (due orologi), è un doppione: resta la voce vera, col testo più lungo.
++    Sennò ogni scorta se la porta dietro dalla scorta di prima, per sempre, anche dopo averla tolta dal ramo."""
++    vere = {}
++    for i, v in enumerate(voci):
++        if v[1] != "?":
++            vere.setdefault(togli_segreti(senza_domanda(v[2])), []).append(i)
++    via = set()
++    for i, v in enumerate(voci):
++        if v[1] != "?":
++            continue
++        m = _minuti(v[0])
++        for j in vere.get(togli_segreti(senza_domanda(v[2])), []):
++            n = _minuti(voci[j][0])
++            if voci[j][0] == v[0] or (m is not None and n is not None and abs(m - n) <= 2):
++                if len(v[2]) > len(voci[j][2]):
++                    voci[j] = (voci[j][0], voci[j][1], v[2])
++                via.add(i)
++                break
++    return [v for i, v in enumerate(voci) if i not in via]
++
++
+ def scrivi_archivio(voci):
+     mese = voci[0][0][:7] if voci else ""
+     return scrivi_voci(voci, tetto=0, testa=TESTA_ARCHIVIO.format(mese=mese))
+@@ -513,7 +550,7 @@ def driver_registro(base, nostro, loro, archivio=False):
+                 testi.append(f.read())
+         voci = unisci_voci(*testi)
+         unito = scrivi_archivio(voci) if archivio else scrivi_voci(voci)
+-        attese = max(len(leggi_voci(t)) for t in testi)
++        attese = max(len(unisci_voci(t)) for t in testi)  # E711: contate senza i doppioni «?», come l'unione
+         if len(leggi_voci(unito)) < (attese if archivio else min(REGISTRO_MAX, attese)):
+             return 1
+         with open(nostro, "w", encoding="utf-8") as f:
+diff --git a/.claude/skills/nuova-funzione/SKILL.md b/.claude/skills/nuova-funzione/SKILL.md
+index b77315d..c8611cd 100644
+--- a/.claude/skills/nuova-funzione/SKILL.md
++++ b/.claude/skills/nuova-funzione/SKILL.md
+@@ -50,6 +50,7 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
+ 1. `npm run build`, prove di unità e regole, prove nel browser della parte toccata (in locale).
+ 2. La provo come una persona vera: azione → risultato, sul telefono (390 px) e su quello dell'altro; senza rete e al ritorno della rete.
+ 3. Dico a Mario su quali dispositivi è provata (Pixel 7 Chromium e PC; iPhone solo le prove chiave del lavoro `apple`, il lunedì; Mac, iPad e tablet no, E88) e cosa non ho provato.
++4. Alla fine una tabella, una riga per ogni cosa chiesta: passa (visto funzionare) · non passa · non verificabile (cosa manca). Leggere il codice vale solo come ultima strada, e lo scrivo (Mod Claude 13/12, da Northstar, MIT).
+ 
+ ## 4. Allineamenti e simmetria (regola «Allineamenti e simmetria» del kit)
+ - **Quando**: ogni schermata, foglio o tasto nuovo o cambiato, prima della foto a Mario e prima del «fatto». La foto rimpicciolita non basta: la misura trova spostamenti di 1–3 px che a occhio sfuggono.
+diff --git a/.claude/skills/pr/SKILL.md b/.claude/skills/pr/SKILL.md
+index e1c8963..1c71984 100644
+--- a/.claude/skills/pr/SKILL.md
++++ b/.claude/skills/pr/SKILL.md
+@@ -42,6 +42,7 @@ Urgenza di sicurezza = dati visti da chi non deve, permessi sbagliati, dati pers
+ 
+ ## Push
+ - Prima di ogni push: `git fetch` e merge normale (il lavoro di un'altra chat si unisce così); prima guardo l'esito delle prove, poi commit e push in un comando a parte.
++- **Fa quello che ha chiesto Mario?** (Mod Claude 13/12, da Northstar crosscheck, MIT, senza aiutanti): prima del push di codice rileggo le sue parole in `docs/lavori-in-corso/<C>.md` e segno cosa manca, cosa non era chiesto, cosa è fatto male, con la sua frase accanto.
+ - Push di soli documenti sempre ok: non fanno partire le prove.
+ - Rami a parte, mai cancellati a mano (solo «Pulisci le scorte», ogni notte con `--unite` (all'avvio no: `avvio-check.py`, C469 L5), toglie le `scorta-*` già nel ramo o di sessioni chiuse col solo commit automatico, C352, C469): scorte per sessione `scorta-<ruolo>-<AAAAMMGG>-<id>/<ramo>` (C352; le vecchie `scorta-<ruolo>/<ramo>` e `scorta/<ramo>` non si scrivono più, si leggono ancora), rami-copia `versione-vNN`, copie `vecchio-…` dell'hook di avvio.
+ - Un push con l'albero dei file identico al precedente (es. unire una scorta vuota) non conta come «solo documenti»: con zero file cambiati il giro può essere completo.
+diff --git a/tools/archivio-messaggi.py b/tools/archivio-messaggi.py
+index 4788e52..18e20ed 100644
+--- a/tools/archivio-messaggi.py
++++ b/tools/archivio-messaggi.py
+@@ -131,16 +131,18 @@ def togli_vicini(voci):
+ 
+ 
+ def senza_doppi_ultimo(dai_registri, dagli_ultimi):
+-    """Le voci di ULTIMO-MESSAGGIO che i registri non hanno già (stesso testo, entro 2 minuti: due orologi diversi)."""
++    """Le voci di ULTIMO-MESSAGGIO che i registri non hanno già (stesso testo, entro 2 minuti: due orologi diversi).
++    E710: il testo si confronta filtrato da tutti e due i lati (gli ultimi sono già filtrati, i registri no): sennò un
++    filtro nuovo fa sembrare nuovo un messaggio vecchio e il giro notturno ne scrive un doppione."""
+     noti = {}
+     for q, _, t in dai_registri:
+-        noti.setdefault(piatto(t), []).append(minuti(q))
++        noti.setdefault(piatto(togli_segreti(t)), []).append(minuti(q))
+     tenute = []
+     for v in dagli_ultimi:
+-        m = minuti(v[0])
+-        if not any(n is not None and m is not None and abs(n - m) <= 2 for n in noti.get(piatto(v[2]), [])):
++        m, k = minuti(v[0]), piatto(togli_segreti(v[2]))
++        if not any(n is not None and m is not None and abs(n - m) <= 2 for n in noti.get(k, [])):
+             tenute.append(v)
+-            noti.setdefault(piatto(v[2]), []).append(m)
++            noti.setdefault(k, []).append(m)
+     return tenute
+ 
+ 
+diff --git a/tools/test-archivio-messaggi.py b/tools/test-archivio-messaggi.py
+index 3329d77..18bdba8 100644
+--- a/tools/test-archivio-messaggi.py
++++ b/tools/test-archivio-messaggi.py
+@@ -45,6 +45,25 @@ lato_b = [(f"2026-11-09 11:{i:02d}", "01BBBBBBBBBB", f"b {i}") for i in range(45
+ stesso = [("2026-11-09 12:00", "01AAAAAAAAAA", "prima nello stesso minuto"), ("2026-11-09 12:00", "01AAAAAAAAAA", "dopo")]
+ unito = sc9.leggi_voci(sc9.scrivi_archivio(sc9.unisci_voci(sc9.scrivi_archivio(lato_a + stesso), sc9.scrivi_archivio(lato_b))))
+ controlla(len(unito) == 92 and unito[-2:] == stesso, "fase 1: due archivi da 45 voci uniti = 90 (+2 dello stesso minuto, in ordine)")
++# E708/E710 (giro del 16/12): la versione vecchia di una voce, coi segni di un conflitto o con un dato personale che il
++# filtro di oggi copre, è la STESSA voce: niente doppioni nell'archivio e mai segni di conflitto nel testo
++pulita = ("2026-10-29 07:38", "51c9cfc9", "1")
++coi_segni = "\n## 2026-10-29 07:38 · 51c9cfc9\n1\n=======\n>>>>>>> origin/main\n\n## 2026-10-29 07:40 · 51c9cfc9\n<<<<<<< HEAD\ndue\n"
++letta = sc9.leggi_voci(coi_segni)
++controlla([v[2] for v in letta] == ["1", "due"], f"E710: le righe-segno di un conflitto non entrano nel testo delle voci ({letta})")
++controlla(sc9.unisci_voci(sc9.scrivi_archivio([pulita]), coi_segni) == [pulita, ("2026-10-29 07:40", "51c9cfc9", "due")],
++          "E710: voce pulita + la stessa coi segni = una voce sola")
++in_chiaro = ("2026-11-10 19:54", "?", "devo entrare con l'account prova.finta@example.com?")
++coperta = (in_chiaro[0], in_chiaro[1], sc9.togli_segreti(in_chiaro[2]))
++controlla(coperta[2] != in_chiaro[2] and len(sc9.unisci_voci(sc9.scrivi_archivio([in_chiaro]), sc9.scrivi_archivio([coperta]))) == 1,
++          "E710: la stessa voce col dato personale coperto dal filtro = una voce sola")
++import importlib.util  # noqa: E402
++_spec = importlib.util.spec_from_file_location("archivio_messaggi", os.path.join(QUI, "archivio-messaggi.py"))
++am = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(am)
++dal_registro = [("2026-11-10 19:54", "01WTjqUvPrkN", in_chiaro[2])]
++dall_ultimo = [("2026-11-10 19:55", "?", coperta[2])]
++controlla(am.senza_doppi_ultimo(dal_registro, dall_ultimo) == [],
++          "E710: l'ultimo messaggio filtrato e la stessa voce in chiaro nel registro = già nell'archivio, niente doppione")
+ with tempfile.TemporaryDirectory() as t18:
+     sh("git", "init", "-q", "--bare", os.path.join(t18, "origin.git"), cwd=t18)
+     r = os.path.join(t18, "r")
+diff --git a/tools/test-numero-scheda.py b/tools/test-numero-scheda.py
+index 167ddc9..4befba0 100644
+--- a/tools/test-numero-scheda.py
++++ b/tools/test-numero-scheda.py
+@@ -37,7 +37,7 @@ controlla(numero({'docs/DA-FARE-FATTE.md': '- 01/12 · tolta B40 (superata)\n',
+           'il più alto anche fra le fatte: B41')
+ controlla(numero({'docs/DA-FARE.md': '📮 B13', 'docs/lavori-in-corso/C9.md': 'scheda `mod-claude--B19` chiusa; riga 📮 B17 tolta\n'})
+           == 'B20', 'scheda chiusa, numero rimasto solo nel file del lavoro: B20 (15/12, B14 data due volte)')
+-controlla(numero({'docs/DA-FARE.md': '📮 B13', 'docs/lavori-in-corso/C9.md': 'B333 di RVC resta a Mario; B14 = 2\n'}) == 'B14',
++controlla(numero({'docs/DA-FARE.md': '📮 B13', 'docs/lavori-in-corso/C9.md': 'B333 di un altro progetto resta lì; B14 = 2\n'}) == 'B14',
+           'nel file del lavoro un numero senza segno (altro progetto, appunto) non conta: B14')
+ controlla(numero({'atlante/bacheca.json': {'_ultimo': 248, 'schede': {'B248': {}, 'B12': {}}}, 'docs/DA-FARE.md': '📮 B200'})
+           == 'B249', 'schede vecchie della Bacheca: _ultimo 248 → B249')
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 6735529..c929424 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -376,6 +376,14 @@ for quiz_, metodo_, atteso in (
+     pezzi_a = ctx.split('\n\n')
+     controlla((len(pezzi_a) > 1 and pezzi_a[1].startswith('QUIZ DI LUCIDITÀ previsto')) == atteso and ctx.count('QUIZ DI LUCIDITÀ') == int(atteso),
+               f'F2: quiz «{quiz_}», metodo {metodo_} → T-QUIZ {"seconda riga" if atteso else "assente"}')
++# Punto 3 di Mod Claude (12/12): progetto senza tools/quiz-riassunto.py → niente riga del quiz che fallisce
++(d / 'tools' / 'quiz-riassunto.py').unlink()
++(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'riassunto', 'quiz': 'sempre'}), encoding='utf-8')
++rc, out = lancia('dopoA', json.dumps({'transcript_path': str(reg)}))
++ctx = json.loads(out)['hookSpecificOutput']['additionalContext'] if out.strip() else ''
++controlla('QUIZ DI LUCIDITÀ' not in ctx, 'Punto 3 Mod Claude: senza quiz-riassunto.py niente riga del quiz')
++(d / 'tools' / 'quiz-riassunto.py').write_text('# finto\n', encoding='utf-8')
++
+ # C575 B301: quiz «giorno» (sorveglianza): quiz solo se nella tabella della catena non c'è una riga con la data di oggi
+ def previsto(nome):
+     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
+diff --git a/tools/test-promesse.py b/tools/test-promesse.py
+index 02d1306..0959822 100644
+--- a/tools/test-promesse.py
++++ b/tools/test-promesse.py
+@@ -100,10 +100,18 @@ for nome, testo in (
+         ("foto in chat", "Poi ti mando le foto nuove a confronto con le vecchie."),
+         ("domanda dopo", "Dopo la tua risposta te le porto una per messaggio."),
+         ("disegno prima del codice", "Prima di scrivere il codice ti mostro un disegno."),
+-        ("foto appena finisce l'aiutante (era «vera» dal 12/11)", "Le foto te le mando appena l'aiutante finisce.")):
++        ("foto appena finisce l'aiutante (era «vera» dal 12/11)", "Le foto te le mando appena l'aiutante finisce."),
++        # Mod Claude C6 08-3 (13/12): stime e ipotesi non sono promesse
++        ("stima (C6 08-3)", "Stasera pubblico la versione, è una stima."),
++        ("stime (C6 08-3)", "Domani vedrai il riquadro nuovo: stime del giro di stanotte."),
++        ("ipotesi (C6 08-3)", "Ipotesi: i riquadri diventano uguali appena finisce la prova.")):
+     rc, err = stop(testo)
+     controlla(rc == 0, "non bloccata: " + nome, err)
+ 
++# C6 08-3: la stima vale solo per la SUA frase; una promessa vera nella stessa riga resta bloccata
++rc, err = stop("✅ FATTO\nIl giro dura 2 ore, stima. Caricherò l'inventario attuale della biancheria.")
++controlla(rc == 2 and "👁" in err, "C6 08-3: stima in una frase, promessa vera nella frase dopo → bloccata", err)
++
+ # Una voce senza 👁 non basta: «turni più comodi» promessi → blocco
+ controlla(stop("I turni più comodi li metto nella v101.")[0] == 2, "voce senza 👁 non conta")
+ 
+diff --git a/tools/test-pulisci-scorte.py b/tools/test-pulisci-scorte.py
+index f7483fe..12bb45a 100644
+--- a/tools/test-pulisci-scorte.py
++++ b/tools/test-pulisci-scorte.py
+@@ -246,9 +246,9 @@ with tempfile.TemporaryDirectory() as tmp:
+               "--consumo: solo la versione più avanti delle scorte chiuse, uguale byte per byte; niente dell'aperta: " + out[-160:])
+     git(repo, "add", "-A"); git(repo, "commit", "-q", "-m", "consumo"); git(repo, "push", "-q", "origin", ramo)
+     rc, out = pulisci(repo, "--unite")
+-    # C6 11-1: il file dei consumi non conta più come lavoro, quindi esce anche la scorta parallela chiusa con un consumo
+-    # PIÙ INDIETRO del ramo (turni 1 contro 3): 2, non 1. Quella aperta resta sempre.
++    # Mod Claude C6 11-1 (13/12): il consumo non è più «lavoro da unire», quindi anche l'altra scorta chiusa col solo consumo
++    # (versione meno avanti, già raccolta da --consumo) è «già nel ramo»: 2, non più 1
+     controlla("già nel ramo (o col solo commit automatico): 2;" in out,
+-              "dopo --consumo la scorta chiusa col solo consumo è «già nel ramo»: " + out[:220])
++              "dopo --consumo le 2 scorte chiuse col solo consumo sono «già nel ramo»: " + out[:220])
+ 
+ print(f"Pulisci scorte: {ok_n} controlli riusciti")
+diff --git a/tools/test-scorta.py b/tools/test-scorta.py
+index b613f96..0419a38 100644
+--- a/tools/test-scorta.py
++++ b/tools/test-scorta.py
+@@ -856,4 +856,50 @@ with tempfile.TemporaryDirectory() as t19:
+     controlla(nuove19 == [], f"PT E155: voce già nell'archivio intero = non nuova ({nuove19})")
+     controlla(lavoro19 == "niente", f"PT E155: scorta con la sola voce già archiviata = niente da unire ({lavoro19})")
+ 
++# 20. Mod Claude C6 11-1 (13/12): una scorta che porta SOLO i totali del consumo (archivio/consumo/) è «niente», non
++#     «lavoro da unire» (l'avviso SCORTE usciva a ogni riavvio); una che porta anche un documento resta «nuovo».
++with tempfile.TemporaryDirectory() as t20:
++    r20 = os.path.join(t20, "r")
++    os.makedirs(os.path.join(r20, "docs"))
++    git(r20, "init", "-q", "-b", "ramo")
++    for k, v in (("user.name", "P"), ("user.email", "p@example.com"), ("commit.gpgsign", "false")):
++        git(r20, "config", k, v)
++    open(os.path.join(r20, "docs", "a.md"), "w").write("a\n")
++    git(r20, "add", "-A"); git(r20, "commit", "-q", "-m", "base")
++    git(r20, "checkout", "-q", "-b", "scorta-consumo")
++    os.makedirs(os.path.join(r20, "archivio", "consumo"))
++    open(os.path.join(r20, "archivio", "consumo", "2026-12-13-abc.json"), "w").write('{"token": 1}\n')
++    git(r20, "add", "-A"); git(r20, "commit", "-q", "-m", "Scorta automatica")
++    git(r20, "checkout", "-q", "-b", "scorta-doc")
++    open(os.path.join(r20, "docs", "b.md"), "w").write("b\n")
++    git(r20, "add", "-A"); git(r20, "commit", "-q", "-m", "Scorta automatica")
++    git(r20, "checkout", "-q", "ramo")
++    cwd_prima, sc9.CWD = sc9.CWD, r20
++    try:
++        solo20, doc20 = sc9.lavoro_della_scorta("scorta-consumo"), sc9.lavoro_della_scorta("scorta-doc")
++    finally:
++        sc9.CWD = cwd_prima
++    controlla(solo20 == "niente", f"C6 11-1: scorta col solo file dei consumi = niente da unire ({solo20})")
++    controlla(doc20 == "nuovo", f"C6 11-1: consumi più un documento = nuovo ({doc20})")
++
++# 21. E711 (16/12): la voce «?» (rifatta dall'ultimo messaggio) uguale a una con la sessione vera è un doppione, anche col
++#     dato personale coperto da una parte sola e a 1 minuto di distanza; resta la vera col testo più lungo. Il driver
++#     dell'archivio unisce senza conflitto una scorta che si porta dietro i doppioni di prima.
++vera21 = "## 2026-12-11 10:34 · 01WTjqUvcZyr\nnell'altro account nome@example.com\n"
++ignota21 = "## 2026-12-11 10:35 · ?\nnell'altro account [dato personale tolto dalla scorta]\n"
++altra21 = "## 2026-12-11 10:40 · ?\nun messaggio diverso\n"
++u21 = sc9.unisci_voci(vera21, ignota21 + altra21)
++controlla([v[1] for v in u21] == ["01WTjqUvcZyr", "?"], f"E711: la «?» uguale alla vera sparisce, l'altra resta ({u21})")
++lunga21 = "## 2026-12-11 10:34 · ?\nnell'altro account nome@example.com\n> Rispondeva a: la domanda\n"
++u21b = sc9.unisci_voci(vera21, lunga21)
++controlla(len(u21b) == 1 and u21b[0][1] == "01WTjqUvcZyr" and "Rispondeva" in u21b[0][2],
++          f"E711: resta la sessione vera col testo più lungo ({u21b})")
++with tempfile.TemporaryDirectory() as t21:
++    nostro21, loro21 = os.path.join(t21, "a.md"), os.path.join(t21, "b.md")
++    open(nostro21, "w", encoding="utf-8").write(sc9.scrivi_archivio(sc9.leggi_voci(vera21)))
++    open(loro21, "w", encoding="utf-8").write(sc9.scrivi_archivio(sc9.leggi_voci(vera21 + ignota21)))
++    esito21 = sc9.driver_registro("", nostro21, loro21, archivio=True)
++    uniti21 = sc9.leggi_voci(open(nostro21, encoding="utf-8").read())
++    controlla(esito21 == 0 and len(uniti21) == 1, f"E711: driver dell'archivio senza conflitto e senza doppione ({esito21}, {uniti21})")
++
+ print(f"Scorta: {ok_n} controlli riusciti")
+diff --git a/tools/test-skill-intestazioni.py b/tools/test-skill-intestazioni.py
+index fca28e5..e97ad07 100644
+--- a/tools/test-skill-intestazioni.py
++++ b/tools/test-skill-intestazioni.py
+@@ -8,7 +8,48 @@ In più 5 intestazioni avevano lo YAML rotto. Qui: YAML valido, descrizione cort
+ con soli valori della guida e mai una skill nostra spenta o senza testo.
+ """
+ import glob, json, os, re, sys
+-import yaml
++
++try:
++    import yaml
++except ImportError:  # 15/12/2026 (giro del PC di casa, difetto 84c204079ffd3396): PyYAML non c'è dappertutto
++    yaml = None
++
++
++def lettore_semplice(testo):
++    """Senza PyYAML: le chiavi in cima a SKILL.md → dict, o None se una riga rompe lo YAML semplice."""
++    d = {}
++    for riga in testo.split("\n"):
++        if not riga.strip() or riga.startswith((" ", "\t", "#")):
++            continue  # righe annidate (es. metadata › origin) e commenti
++        k, sep, v = riga.partition(":")
++        if not sep or not re.fullmatch(r"[A-Za-z0-9_-]+", k):
++            return None
++        v = v.strip()
++        if not v:
++            d[k] = {}
++        elif v.startswith('"'):
++            try:
++                d[k] = json.loads(v)
++            except ValueError:
++                return None
++        elif v.startswith("'"):
++            if len(v) < 2 or not v.endswith("'"):
++                return None
++            d[k] = v[1:-1].replace("''", "'")
++        elif re.search(r": |\s#", v) or v[0] in "[]{}&*!|>%@`\"'":
++            return None  # «: » nel testo senza virgolette: le 5 intestazioni rotte del 13/12
++        else:
++            d[k] = v
++    return d
++
++
++def intestazione(testo):
++    if yaml is None:
++        return lettore_semplice(testo)
++    try:
++        return yaml.safe_load(testo)
++    except yaml.YAMLError:
++        return None
+ 
+ QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ TETTO = 200
+@@ -27,15 +68,20 @@ for s in sorted(glob.glob(os.path.join(QUI, ".claude", "skills", "*", "SKILL.md"
+     n = os.path.basename(os.path.dirname(s))
+     nostre.append(n)
+     m = re.match(r"---\n(.*?)\n---\n", open(s, encoding="utf-8").read(), re.S)
+-    try:
+-        y = yaml.safe_load(m.group(1)) if m else None
+-    except yaml.YAMLError:
+-        y = None
++    y = intestazione(m.group(1)) if m else None
++    if yaml is not None and m:  # il lettore di riserva deve leggere come PyYAML (si prova qui, dove PyYAML c'è)
++        s_ = lettore_semplice(m.group(1)) or {}
++        controlla(isinstance(y, dict) == bool(s_) and (y or {}).get("description") == s_.get("description"),
++                  f"{n}: il lettore senza PyYAML legge la stessa descrizione")
+     controlla(isinstance(y, dict), f"{n}: intestazione YAML valida")
+     d = (y or {}).get("description") or ""
+     controlla(0 < len(d) <= TETTO, f"{n}: descrizione di {len(d)} caratteri (tetto {TETTO})")
+     controlla(d.startswith("Usala"), f"{n}: la descrizione inizia con «Usala» (quando usarla, per primo)")
+ 
++controlla(lettore_semplice("name: x\ndescription: Usala: rotta") is None and
++          lettore_semplice('name: x\ndescription: "Usala: giusta"') == {"name": "x", "description": "Usala: giusta"},
++          "lettore senza PyYAML: «: » senza virgolette = rotta, tra virgolette = giusta")
++
+ impost = json.load(open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8")).get("skillOverrides") or {}
+ controlla(all(v in VALORI for v in impost.values()), "skillOverrides: solo valori della guida")
+ controlla(not any(k in nostre and v != "on" for k, v in impost.items()), "skillOverrides: nessuna skill nostra spenta o senza testo")
