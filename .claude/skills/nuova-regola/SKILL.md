@@ -29,6 +29,9 @@ description: "Usala ogni volta che Mario dà o cambia una regola sul modo di lav
 
 Una frase si dimentica, un hook no: se si può controllare, va imposta. Una regola 🔒 non cambia testo senza il consenso esplicito di Mario. I file di `.claude/` e `CLAUDE.md` li può bloccare il controllo di sicurezza di Claude («Self-Modification»): serve l'ok di Mario scritto nella chat di quella sessione.
 
+**Scala delle difese** (C19 T5). La riga sopra vale per le regole che devono valere sempre e per i divieti. La difesa di un ERRORE parte dal gradino più basso che basta, in ordine: testo (`ERRORI.md` o REGOLE) → skill → avviso di un hook → blocco di un hook. Un errore che torna 2 volte sale di un gradino: la pagella della settimana lo segna «⬆ difesa da alzare» (`python3 -I tools/registro.py pagella`).
+**Una proposta alla volta**: si cambia un controllo per volta; una settimana dopo si rilancia la pagella e si guardano gli stessi numeri (fermate, costo del rifare, rumore, errori tornati). Numeri migliori: il cambio resta. Peggiori: si torna indietro e lo si scrive nel diario del lavoro.
+
 ## 2. Scrivo
 - Una idea per riga, senza storia: date, citazioni di Mario e perché vanno in `docs/STORIA-REGOLE.md`.
 - Regola di Mario su come parlargli: anche in «COME PARLARMI» di `docs/PREFERENZE-CLAUDE.md`; le regole di lavoro nei progetti solo nel kit (`REGOLE.md`, skill, hook): in `PREFERENZE-CLAUDE.md` niente copia (lotto L6, kit 38.0).
