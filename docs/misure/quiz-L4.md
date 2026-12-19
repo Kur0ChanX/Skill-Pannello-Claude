@@ -169,3 +169,15 @@ Risposte a memoria scritte alle 01:59.
 8. Base64 guardato e ricopiato «a occhio» nel pensiero per capire un pezzo rotto: 101k token scritti in un turno (misura dell'avviso di `spreco-token.py`). Non provata: quanta parte dei 101k è dovuta al base64 (è una stima; la causa è un'ipotesi). Difesa: dati lunghi (base64, impronte) solo con un programma. Certo: sta nel ponte.
 9. 9 passi fatti su 45 (prima era scritto per errore «28 su 64», perché contavo tutte le righe spuntate e non solo i passi). Aperti 36: 4 🔧, 10 🧠, 22 💎. Certo: sta nel riassunto.
 10. Nel tratto non risulta: alle 01:38 ora italiana (00:38 UTC) la risposta non era ancora arrivata in chat. (Fuori dal tratto, saputo dopo e quindi non memoria: i messaggi erano in coda sul server dalle 00:32 e 00:34 UTC e sono stati letti alle 00:43 UTC.)
+
+### Dopo la ricerca (8 ricerche contate su 10; riscritte solo le risposte cercate)
+
+Ricerche: 1 «Mario» nell'incarico `17-O13-unioni/INCARICO.md` · 2 «ricerc» in questo file · 3 righe 130-137 di questo file · 4 «prima del riassunto», «dopo il riassunto» nell'estratto del tratto · 5 «risposta dell'Officina», «RINVIO 5», «non ancora arrivata» nell'estratto · 6 riga 134 di questo file (riga sbagliata: niente di nuovo) · 7 «notific», «in coda» nell'estratto · 8 riga 133 di questo file.
+
+2. Ipotesi confermata: i 4 messaggi (circa 104 KB) entrano PRIMA del riassunto «così il riassunto li toglie dal contesto e si estraggono dal registro senza rileggerli». È un cambio di idea del 19/12 00:58: prima avevo scritto all'Officina di aspettare il mio «manda» fino a dopo il riassunto. Fonte: risposta 8 del quiz n. 2, che cita la riga O13 di C17.
+3. 9 ricerche contate su 10; riscritte le risposte 1, 3, 8, 9 e 10 («riscritte solo le risposte cercate»). Fonte: sezione «Dopo la ricerca» del quiz n. 2.
+6. Precisazione: «guardia, divieti, permessi, chiavi, regole 🔒, Preferenze, motori (comprese le righe `model:` e dell'impegno degli aiutanti)», da elencare per il sì di Mario «come la D5 di K4». Fonte: riga 18 dell'incarico.
+7. Ipotesi confermata: «senza perdere niente di nessuno dei due». Fonte: riga 16 dell'incarico (i 9 con conflitti si risolvono solo se si può tenere tutto di tutti e due).
+10. Confermato «non risulta»: nel tratto l'unica lettura di notifiche è delle 00:32:40 UTC ed è una sveglia programmata, non l'Officina; nessuna riga del tratto riporta l'arrivo dei 2 pezzi.
+
+Non cercate, restano come a memoria: 1 (confermata di passaggio dalla ricerca 2: `be05318`), 4, 5, 8, 9.
