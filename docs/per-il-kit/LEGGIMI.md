@@ -279,7 +279,7 @@ Conto sui 53 numeri: nel kit 43 (35 nel 77, 1 nel 78, 7 nel 79) · solo qui 5 ·
 | 8 | nel kit 77 | avvisi degli hook: tutti e 4 i pezzi (01-3 preso il 15/12: l'elenco O10 diceva ancora «in parte») |
 | 9 | rimasta | titoli che si aggiustano da soli, spenti di serie: 🔴 riga A della D5 |
 | 10 | rimasta | rami protetti: non è un file, li crea Mario dal sito in ogni progetto (riga L); il resto della nota non è del kit |
-| 6 (Northstar) | nel kit 77 | 6a, 6b e 6c tutte e tre. QUI 6b e 6c mancano (skill `pr` e `nuova-funzione`): stanno nei 18 file di cui non abbiamo il testo di RVC |
+| 6 (Northstar) | nel kit 77 | 6a, 6b e 6c tutte e tre. QUI 6b e 6c sono entrate il 19/12 con O13 (skill `pr` e `nuova-funzione`) |
 | 11 | nel kit 79 | guardia rotta = blocco |
 | 12 | nel kit 78 | blocco 🔒 «Sessioni e Compattazione Ynoy». QUI il blocco è ancora il nostro: aspetta la lettura di Mario |
 | 13 | nel kit 77 | scorta: i consumi non sono lavoro da unire |

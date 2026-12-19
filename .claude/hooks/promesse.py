@@ -63,6 +63,7 @@ VOCE_ELENCO = re.compile(r'^[ \t]*[-·•]')
 SE_MARIO = re.compile(r'\bse\s+(?:mi\s+)?(?:dici|rispondi|scegli|confermi|vuoi|preferisci|dai|approvi)\b', re.I)
 CONDIZIONE = re.compile(r'^[\s>*_]*se\s', re.I)  # Risparmio 29 (C455 P3): «Se succede, lo correggo» è una condizione
 NEGATA = re.compile(r'\bnon\b[^.!?\n]{0,18}$', re.I)
+STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)  # Mod Claude C6 08-3: stime e ipotesi non sono promesse
 # Risparmio 41 (C455, B236 = 1; 31 dei 79 blocchi del 26/11-04/12): «te lo mando», «ti mostro le foto», «ti scrivo» =
 # una consegna in chat, non una cosa che Mario vede nell'app (la 👁 si chiude solo lì): niente voce. Foto e video non
 # mandati li ferma già foto-chieste.py alle consegne. Con un segno dell'app (vedrai, versione, online…) o un tempo oltre la

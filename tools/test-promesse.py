@@ -100,9 +100,17 @@ for nome, testo in (
         ("foto in chat", "Poi ti mando le foto nuove a confronto con le vecchie."),
         ("domanda dopo", "Dopo la tua risposta te le porto una per messaggio."),
         ("disegno prima del codice", "Prima di scrivere il codice ti mostro un disegno."),
-        ("foto appena finisce l'aiutante (era «vera» dal 12/11)", "Le foto te le mando appena l'aiutante finisce.")):
+        ("foto appena finisce l'aiutante (era «vera» dal 12/11)", "Le foto te le mando appena l'aiutante finisce."),
+        # Mod Claude C6 08-3 (13/12): stime e ipotesi non sono promesse
+        ("stima (C6 08-3)", "Stasera pubblico la versione, è una stima."),
+        ("stime (C6 08-3)", "Domani vedrai il riquadro nuovo: stime del giro di stanotte."),
+        ("ipotesi (C6 08-3)", "Ipotesi: i riquadri diventano uguali appena finisce la prova.")):
     rc, err = stop(testo)
     controlla(rc == 0, "non bloccata: " + nome, err)
+
+# C6 08-3: la stima vale solo per la SUA frase; una promessa vera nella stessa riga resta bloccata
+rc, err = stop("✅ FATTO\nIl giro dura 2 ore, stima. Caricherò l'inventario attuale della biancheria.")
+controlla(rc == 2 and "👁" in err, "C6 08-3: stima in una frase, promessa vera nella frase dopo → bloccata", err)
 
 # Una voce senza 👁 non basta: «turni più comodi» promessi → blocco
 controlla(stop("I turni più comodi li metto nella v101.")[0] == 2, "voce senza 👁 non conta")

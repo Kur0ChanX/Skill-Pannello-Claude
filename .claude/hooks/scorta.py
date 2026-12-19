@@ -47,6 +47,8 @@ CODA_TRASCRIZIONE = 2_000_000  # byte letti dalla fine della trascrizione (le ri
 # C469 fase 1: una forma sola delle testate, anche di quelle scritte a mano («~11:0x», «· 01Ab… (girato alla …)»), usata
 # anche da avvio-check.py e tools/consegne.py: prima 3 lettori su 4 le prendevano per testo della voce di prima.
 VOCE = re.compile(r"^## (\d{4}-\d{2}-\d{2} ~?\d{2}:\d[\dx]) · (\S.*)$")
+# E710: righe-segno di un conflitto di git (<<<<<<< ======= >>>>>>> |||||||): mai testo di Mario, non entrano nelle voci
+SEGNO_CONFLITTO = re.compile(r"^(?:<{7}|>{7}|\|{7})(?: .*)?$|^={7}$")
 
 
 def ora_voce(quando):
@@ -63,7 +65,7 @@ FILE_SCORTA = tuple(FILE_MSG.values()) + tuple(FILE_REGISTRO.values()) + tuple(F
 # voce (driver «archivio»: nome nuovo, un contenitore col codice vecchio lascia il conflitto invece di tagliare a 40).
 # Mai letto all'avvio: si cerca con git grep. Il registro (ultimi 40) resta per l'avvio e le consegne.
 ARCHIVIO = "archivio/messaggi-mario"
-CONSUMO = "archivio/consumo/"  # C6 11-1: i totali dei token che la scorta stessa mette nel commit: non sono lavoro da unire
+CONSUMO = "archivio/consumo/"  # totali dei token (C434): solo dati della scorta, mai lavoro da unire (Mod Claude C6 11-1)
 TESTA_ARCHIVIO = ("# Archivio dei messaggi di Mario · {mese} (tutte le chat, ora italiana)\n\n"
                   "Scritto da `.claude/hooks/scorta.py` (C469), senza tetto: non si legge all'avvio, si cerca con "
                   "`git grep`. Non si modifica a mano.\n")
@@ -246,10 +248,11 @@ def lavoro_della_scorta(scorta, head="HEAD", scadenza=None):
     # C469 fase 1: conflitti SOLO nei file della scorta o nell'archivio (contenitore senza i driver: due chat che
     # scrivono lo stesso mese) non fanno «vecchia»: decidono i messaggi (sennò un messaggio di Mario resterebbe fuori)
     conflitti = righe[1:righe.index("")] if "" in righe else righe[1:]
-    if rc == 1 and any(f not in FILE_SCORTA and not f.startswith(ARCHIVIO + "/") and not f.startswith(CONSUMO) for f in conflitti):
+    # Mod Claude C6 11-1: i totali del consumo (archivio/consumo/, scritti dalla scorta stessa) non sono «lavoro da unire»
+    if rc == 1 and any(f not in FILE_SCORTA and not f.startswith((ARCHIVIO + "/", CONSUMO)) for f in conflitti):
         return "vecchia"
     file = [f for f in git("diff", "--name-only", head, albero).splitlines()
-            if f not in FILE_SCORTA and not f.startswith(ARCHIVIO + "/") and not f.startswith(CONSUMO)]  # l'archivio lo guarda messaggi_nuovi
+            if f not in FILE_SCORTA and not f.startswith((ARCHIVIO + "/", CONSUMO))]  # l'archivio lo guarda messaggi_nuovi
     return "nuovo" if file or messaggi_nuovi(scorta, head) else "niente"
 # "[AVVIO]" = prompt di avvio scritto dalla sessione che chiude (#58): non è un messaggio di Mario
 # "<cross-session-message" = messaggio di un'altra sessione (es. Jona, #62): non è un messaggio di Mario
@@ -283,7 +286,8 @@ SEGRETI = [re.compile(p, re.S) for p in (
     r"\bAKIA[0-9A-Z]{16}\b",  # chiavi AWS
     r"(?i)\b(?:key|token|secret|password|pass|pwd|auth|sig|signature)=[^\s&]+",  # valori segreti negli indirizzi
 )]
-# C9 giro 3 (18-privacy, 14/12): il repo è pubblico; prima dell'archivio dei messaggi tolgo anche i dati personali
+# Mod Claude C9 giro 3 (18-privacy, 14/12): il repo di un progetto può essere pubblico; prima dell'archivio dei messaggi
+# tolgo anche i dati personali (REGOLE: nomi e dati di ospiti e colleghi coperti prima)
 PERSONALE = "[dato personale tolto dalla scorta]"
 PERSONALI = [re.compile(p) for p in (
     r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}\b",  # email
@@ -453,7 +457,7 @@ def leggi_voci(testo):
         if m:
             voce = [m.group(1), m.group(2), []]
             voci.append(voce)
-        elif voce:
+        elif voce and not SEGNO_CONFLITTO.match(riga):
             voce[2].append(riga)
     return [(q, ses, "\n".join(r).strip()) for q, ses, r in voci]
 
@@ -471,8 +475,10 @@ def senza_domanda(testo):
 
 
 def chiave(v):
-    # stessa voce = stessa ora, sessione e testo di Mario (con o senza la domanda dell'archivio): niente doppi
-    return v[0], v[1], senza_domanda(v[2])
+    # stessa voce = stessa ora, sessione e testo di Mario (con o senza la domanda dell'archivio): niente doppi.
+    # E710: il testo si confronta già filtrato, sennò la versione vecchia (in chiaro) e quella coperta dal filtro di oggi
+    # sembrano due messaggi e il giro notturno ne fa un doppione
+    return v[0], v[1], togli_segreti(senza_domanda(v[2]))
 
 
 def unisci_voci(*testi):
@@ -487,8 +493,39 @@ def unisci_voci(*testi):
                 voci.append(v)
             elif len(v[2]) > len(voci[indice[k]][2]):
                 voci[indice[k]] = v
+    voci = senza_doppi_ignoti(voci)
     voci.sort(key=lambda v: ora_voce(v[0]))
     return voci
+
+
+def _minuti(quando):
+    try:
+        return datetime.datetime.strptime(ora_voce(quando), "%Y-%m-%d %H:%M").timestamp() / 60
+    except ValueError:
+        return None
+
+
+def senza_doppi_ignoti(voci):
+    """E711: una voce con la sessione «?» (rifatta dall'ultimo messaggio, sessione non nota) che ha lo stesso testo di
+    una voce con la sessione vera, entro 2 minuti (due orologi), è un doppione: resta la voce vera, col testo più lungo.
+    Sennò ogni scorta se la porta dietro dalla scorta di prima, per sempre, anche dopo averla tolta dal ramo."""
+    vere = {}
+    for i, v in enumerate(voci):
+        if v[1] != "?":
+            vere.setdefault(togli_segreti(senza_domanda(v[2])), []).append(i)
+    via = set()
+    for i, v in enumerate(voci):
+        if v[1] != "?":
+            continue
+        m = _minuti(v[0])
+        for j in vere.get(togli_segreti(senza_domanda(v[2])), []):
+            n = _minuti(voci[j][0])
+            if voci[j][0] == v[0] or (m is not None and n is not None and abs(m - n) <= 2):
+                if len(v[2]) > len(voci[j][2]):
+                    voci[j] = (voci[j][0], voci[j][1], v[2])
+                via.add(i)
+                break
+    return [v for i, v in enumerate(voci) if i not in via]
 
 
 def scrivi_archivio(voci):
@@ -513,7 +550,7 @@ def driver_registro(base, nostro, loro, archivio=False):
                 testi.append(f.read())
         voci = unisci_voci(*testi)
         unito = scrivi_archivio(voci) if archivio else scrivi_voci(voci)
-        attese = max(len(leggi_voci(t)) for t in testi)
+        attese = max(len(unisci_voci(t)) for t in testi)  # E711: contate senza i doppioni «?», come l'unione
         if len(leggi_voci(unito)) < (attese if archivio else min(REGISTRO_MAX, attese)):
             return 1
         with open(nostro, "w", encoding="utf-8") as f:

@@ -148,6 +148,7 @@ Le ho unite: vengono identiche alle nostre, byte per byte. Non ho scritto niente
 Le due righe in più sono nostre e restano. Nessun divieto, permesso o controllo viene tolto o allargato.
 
 ## 5 · Un buco trovato: 18 file
+AGGIORNAMENTO 19/12 02:48: buco chiuso da O13 per 13 file su 18 (`archivio/C17/rapporti/17-O13-unioni/RAPPORTO.md`). Restano nostri 5 file: 3 file degli aiutanti (`analista.md`, `cercatore.md`, `test-aiutanti.py`: una riga sola, `tools/registro.py` da noi e `tools/cerca-chat.py` nel Kit 82; decide la D5 riga F) e i 2 dell'avvio (`avvio-check.py` e la sua prova: il Kit 82 li divide con `avvio_liste.py`, escluso da K4, `13-K4-per-mario.md` §6).
 
 - La chat di RVC che cura il kit (l'Officina) ha diviso i file in classi. 33 file sono «solo nostri»: per quelli non ha mandato il suo testo, perché vale il nostro.
 - Ho controllato tutti e 33. Per 15 il testo di RVC è una nostra versione vecchia: a posto.

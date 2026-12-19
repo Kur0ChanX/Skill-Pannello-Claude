@@ -131,16 +131,18 @@ def togli_vicini(voci):
 
 
 def senza_doppi_ultimo(dai_registri, dagli_ultimi):
-    """Le voci di ULTIMO-MESSAGGIO che i registri non hanno già (stesso testo, entro 2 minuti: due orologi diversi)."""
+    """Le voci di ULTIMO-MESSAGGIO che i registri non hanno già (stesso testo, entro 2 minuti: due orologi diversi).
+    E710: il testo si confronta filtrato da tutti e due i lati (gli ultimi sono già filtrati, i registri no): sennò un
+    filtro nuovo fa sembrare nuovo un messaggio vecchio e il giro notturno ne scrive un doppione."""
     noti = {}
     for q, _, t in dai_registri:
-        noti.setdefault(piatto(t), []).append(minuti(q))
+        noti.setdefault(piatto(togli_segreti(t)), []).append(minuti(q))
     tenute = []
     for v in dagli_ultimi:
-        m = minuti(v[0])
-        if not any(n is not None and m is not None and abs(n - m) <= 2 for n in noti.get(piatto(v[2]), [])):
+        m, k = minuti(v[0]), piatto(togli_segreti(v[2]))
+        if not any(n is not None and m is not None and abs(n - m) <= 2 for n in noti.get(k, [])):
             tenute.append(v)
-            noti.setdefault(piatto(v[2]), []).append(m)
+            noti.setdefault(k, []).append(m)
     return tenute
 
 
