@@ -408,6 +408,31 @@ with tempfile.TemporaryDirectory() as tmp:
     av.CWD = vecchio
     os.environ.pop("AVVIO_OGGI")
 
+# C19 T5 P2: una volta a settimana (settimana ISO, ora italiana; prova: AVVIO_OGGI) l'avvio NOMINA la pagella, non la
+# lancia; la settimana segnata in un file dentro .git/. Progetto senza tools/registro.py o senza .git: niente.
+with tempfile.TemporaryDirectory() as tmp:
+    pag = getattr(av, "pagella_settimana", None)
+    controlla(pag is not None and 'fase("pagella", pagella_settimana)' in open(HOOK, encoding="utf-8").read(),
+              "T5 P2: avvio-check.py ha pagella_settimana() e l'avvio la chiama")
+    vecchio = av.CWD
+    av.CWD = tmp
+    giro = lambda oggi: (os.environ.__setitem__("AVVIO_OGGI", oggi), pag() if pag else "x")[1]
+    controlla(giro("2026-12-19") == "", "T5 P2: senza .git niente avviso")
+    subprocess.run(["git", "init", "-q", tmp], check=True)
+    controlla(giro("2026-12-19") == "", "T5 P2: senza tools/registro.py niente avviso (il kit vive anche in altri progetti)")
+    os.makedirs(os.path.join(tmp, "tools"))
+    open(os.path.join(tmp, "tools", "registro.py"), "w").close()
+    controlla(giro("2026-12-19") == "📊 Pagella della settimana: python3 -I tools/registro.py pagella",
+              "T5 P2: prima volta nella settimana → la riga")
+    controlla(giro("2026-12-19") == "" and giro("2026-12-20") == "", "T5 P2: stessa settimana ISO (sab, dom) → niente")
+    controlla(giro("2026-12-21").startswith("📊 Pagella") and giro("2026-12-27") == "", "T5 P2: lunedì dopo → di nuovo, una volta")
+    stato = subprocess.run(["git", "-C", tmp, "status", "--short", "--untracked-files=all"], capture_output=True, text=True).stdout
+    dentro = os.listdir(os.path.join(tmp, ".git"))
+    controlla(stato.strip() == "?? tools/registro.py" and getattr(av, "PAGELLA", "?") in dentro,
+              "T5 P2: settimana segnata in .git/, niente nel progetto: " + repr(stato))
+    av.CWD = vecchio
+    os.environ.pop("AVVIO_OGGI")
+
 # C518 (Bacheca 2): le risposte di Mario dall'Atlante (📌 Bacheca, 👁, idee) a ogni avvio; senza lo script o senza
 # risposte niente riga; lunghe: tagliate col rimando al comando intero.
 with tempfile.TemporaryDirectory() as tmp:
