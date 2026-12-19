@@ -2,21 +2,23 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-19",
-"turni": 12,
-"peso": 2440790,
-"uscita": 127906,
+"turni": 14,
+"peso": 3965545,
+"uscita": 238577,
 "contesto_max": 341556,
 "anomalie": [
 "38k token scritti in un turno",
 "37k token scritti in un turno",
-"29k token scritti in un turno"
+"29k token scritti in un turno",
+"1 uscite di strumento enormi (73 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"101k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 6,
-"strumenti": 62,
+"aiutanti": 9,
+"strumenti": 99,
 "motori": {
 "opus": 392114,
-"fable": 2048676
+"fable": 3573431
 },
 "bilancia": 2,
 "grezzi": {
@@ -28,14 +30,14 @@
 8142
 ],
 "fable": [
-106,
-11884113,
-209071,
+168,
+18169488,
+483312,
 0,
-119764
+230435
 ]
 },
-"costo": 11.4734,
+"costo": 21.5456,
 "blocchi": {
 "Stop 8 · Segno delle domande nel titolo": 2,
 "Stop 10 · Promessa a Mario senza voce": 1
@@ -49,5 +51,20 @@
 "00:56 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «La tabella te la porto in un messaggio solo, insieme alla domanda, quando ho finito il lavoro di stanotte.». Nella sua voce (o in una nuova) s"
 ]
 },
-"fable_leggeri": 2
+"fable_leggeri": 2,
+"costo_fredde": 2.1657,
+"memoria_scaduta": 2,
+"ricreati": 135357,
+"fredde": [
+[
+117,
+2,
+0
+],
+[
+254,
+0,
+1
+]
+]
 }
