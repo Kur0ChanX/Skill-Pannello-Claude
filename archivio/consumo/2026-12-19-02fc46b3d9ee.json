@@ -2,28 +2,28 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-19",
-"turni": 47,
-"peso": 14298240,
-"uscita": 783343,
+"turni": 52,
+"peso": 17137174,
+"uscita": 990610,
 "contesto_max": 341556,
 "anomalie": [
-"un turno ha aggiunto 101k token al contesto",
-"75k token scritti in un turno",
-"34k token scritti in un turno",
 "25k token scritti in un turno",
 "41k token scritti in un turno",
 "36k token scritti in un turno",
 "43k token scritti in un turno",
 "un turno ha aggiunto 107k token al contesto",
 "80k token scritti in un turno",
-"32k token scritti in un turno"
+"32k token scritti in un turno",
+"72k token scritti in un turno",
+"62k token scritti in un turno",
+"45k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 22,
-"strumenti": 362,
+"aiutanti": 23,
+"strumenti": 437,
 "motori": {
 "opus": 392114,
-"fable": 13906126
+"fable": 16745060
 },
 "bilancia": 2,
 "grezzi": {
@@ -35,14 +35,14 @@
 8142
 ],
 "fable": [
-712,
-73472415,
-2145735,
+854,
+86777229,
+2523316,
 0,
-775201
+982468
 ]
 },
-"costo": 80.9999,
+"costo": 97.994,
 "blocchi": {
 "Stop 8 · Segno delle domande nel titolo": 4,
 "Stop 10 · Promessa a Mario senza voce": 3,
@@ -77,7 +77,7 @@
 "14:07 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «📒 🧩 Casa del Kit r10 ❓2 · aspetta rispos»): il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga di oggi in «"
 ]
 },
-"fable_leggeri": 7,
+"fable_leggeri": 8,
 "costo_fredde": 14.5072,
 "memoria_scaduta": 6,
 "ricreati": 906694,

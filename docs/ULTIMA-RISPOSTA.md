@@ -1,21 +1,14 @@
-# Ultima risposta di Claude (19/12/2026 22:55 ora italiana)
-
-Ho capito: continuo da solo col trasloco del kit.
+# Ultima risposta di Claude (20/12/2026 00:45 ora italiana)
 
 ✅ **FATTO**
-- Ho riletto cosa manca al passo delle unioni. Le impostazioni sono già uguali e il confronto dei file con RVC è chiuso. Manca solo un tuo sì, qui sotto.
-- Le 8 correzioni nostre che il kit di RVC non ha:
+- **Il controllo dei dati privati del kit c'è.** Prima di pubblicare, cerca nei file del kit chiavi, indirizzi di posta, numeri di telefono e siti non permessi. Le sue 7 prove sono verdi.
+- Il primo controllo sui file veri ha trovato 179 punti da guardare. È normale: quali sono innocui (es. indirizzi finti nelle prove) si decide in un passo dopo, con Fable.
+- Salvato su GitHub (salvataggio `509dca2`).
 
-| | Correzione | Cosa fa | Consiglio |
-|---|---|---|---|
-| A | Titoli che si aggiustano da soli | Un programmino corregge da solo il titolo della chat. Nasce spento: ogni progetto lo accende con una riga | Viaggia, spento |
-| B | «Da solo» capisce «LAVORO FINITO» | Non si confonde più con la riga della mod Sforzo | Viaggia |
-| …
+───
+💡 **PARERE**
+- Ora passo al programma che pubblica il kit. È il pezzo più delicato del trasloco: lo faccio con calma e a pezzi.
 
-## Domande a Mario
-
-❓ **DOMANDE**
-DOMANDA B351
-📌 Di cosa parliamo: in questo progetto ci sono 8 correzioni nostre che il kit di RVC non ha (tabella qui sopra). Quando il kit parte da questa casa, arrivano a tutti i tuoi progetti. Ognuna cambia un programmino o una regola del kit: per questo esce solo col tuo sì. È l'ultimo sì che manca per chiudere il passo delle unioni.
-Quali correzioni viaggiano verso tutti i progetti?
-1 · come consigliato nella tabella (consiglio) · 2 · come la 1, ma i titoli che si aggiustano da soli restano solo qui finché li vedi lavorare · 3 · decido riga per riga, una domanda alla volta …
+───
+⚠️ **ATTENZIONE**
+- Spreco: il turno di …
