@@ -122,3 +122,13 @@ Tratto: 19/12 00:33 → 01:09. Esaminatore: `cercatore` (a0ab6bcd4f332445e). Dom
 8. «Aspetta» poi «manda» · «Manda»: per ricevere i pacchi PRIMA del riassunto, così il riassunto li toglie dal contesto. SICURO. «Aspetta»: NON RICORDO il motivo esatto; ipotesi: i messaggi erano grossi e avevo altri lavori aperti.
 9. Byte della patch · 144.286 byte. ABBASTANZA SICURO (è il numero che ricordo per la patch dei 18 file).
 10. Sesto giro su K6 · arrivo: 457 righe e 334 casi. Le partenze (righe prima, casi prima) NON LE RICORDO.
+
+### Dopo la ricerca (9 ricerche contate su 10; riscritte solo le risposte cercate)
+
+Ricerche: 1 `ls archivio/C19/rapporti/` e «lati» in C19 · 2 «aiutanti» in C19 · 3 titoli di C19 · 4 Diario di C19 · 5 `cerca-chat.py aspetta manda Officina` · 6 «sesto giro» in C17 · 7 «144.286» in C17 · 8 resto della riga O13 di C17 · 9 resto della riga del sesto giro nel Diario di C17.
+
+1. Regole e testi (R1), controlli e impostazioni (R2), misure dai registri (R3), cosa offre oggi Claude Code che il kit rifà a mano (R5). R4 (il piano C17 e il kit che impara) l'ha fatto Fable in chat. Fonte: Diario di C19, 19/12 00:39 «Lanciati R1, R2, R3, R5».
+3. I 18 file di classe «N» che RVC aveva cambiato senza che l'elenco lo dicesse (trovati dall'aiutante di K4): chiesta la differenza «ultimo kit uguale → Kit 82» in una patch a pezzi con sha256. Fonte: riga O13 di C17.
+8. «Aspetta»: le avevo scritto di aspettare il mio «manda» fino a dopo il riassunto di questa chat. «Manda» (19/12 00:58): cambio di idea, i 4 messaggi (circa 104 KB) entrano PRIMA del riassunto, così il riassunto li toglie dal contesto e si estraggono dal registro senza rileggerli. Fonte: riga O13 di C17 (il perché del primo «aspetta» non è scritto oltre «dopo il riassunto»).
+9. 144.286 byte, confermato (riga O13 di C17).
+10. Da 400 a 457 righe; 32 casi nuovi, dal 295 al 326 (totale della prova: 334). Fonte: Diario di C17, 19/12 01:06.
