@@ -1,0 +1,95 @@
+diff --git a/tools/test-scorta.py b/tools/test-scorta.py
+index 9903f980e4..0419a386bd 100644
+--- a/tools/test-scorta.py
++++ b/tools/test-scorta.py
+@@ -216,6 +216,19 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla(salvato.count("[segreto tolto dalla scorta]") == 6, "ogni segreto segnato come tolto")
+     controlla("ecco il link" in salvato and "https://claude.ai/code perché è così" in salvato, "il resto del messaggio resta")
+ 
++    # 3d-bis. C9 giro 3 (18-privacy): email, telefoni, IBAN e codice fiscale non arrivano nell'archivio pubblico
++    sys.path.insert(0, HOOKS)
++    import importlib
++    scp = importlib.import_module("scorta")
++    personali = ["mario.rossi@esempio.it", "+39 335 123 4567", "3351234567", "+39 06 1234567",
++                 "IT60X0542811101000000123456", "IT60 X054 2811 1010 0000 0123 456", "RSSMRA80A01H501U"]
++    normali = ("345000 token alle 18:35 del 2026-12-14, 329,66 $, 2.336 copie, versione 0.11.1, "
++               "trig_015MtbYRprbSokEQpCojjqiJ, B12, 1185×2576, https://claude.ai/code perché è così")
++    pulito = scp.togli_segreti(" · ".join(personali) + " · " + normali)
++    controlla(not any(x in pulito for x in personali), "dati personali tolti (email, telefoni, IBAN, codice fiscale)")
++    controlla(pulito.count(scp.PERSONALE) == len(personali), "ogni dato personale segnato come tolto")
++    controlla(pulito.endswith(normali), "numeri normali, ore, date e indirizzi restano intatti")
++
+     # 3e. Mario 17/10: «salva» scritto col limite finito → la scorta parte già col messaggio, senza aspettare la fine risposta
+     open(os.path.join(repo, "a.txt"), "w").write("sei\n")
+     hook(repo, "msg", {"prompt": "salva 99%"})
+@@ -764,12 +777,18 @@ with tempfile.TemporaryDirectory() as t17:
+     git(rb, "checkout", "-q", "-b", "scorta3", "HEAD~1")
+     open(reg, "w").write(registro(("2026-11-01 10:00", "01DDDDDDDDDD", "vecchia, uscita per il tetto"), v1, v2))
+     git(rb, "commit", "-q", "-am", "Scorta automatica 3")
++    # C6 11-1: una scorta col solo file dei consumi (archivio/consumo/, lo scrive la scorta stessa) = niente da unire
++    git(rb, "checkout", "-q", "-b", "scorta4", "ramo")
++    os.makedirs(os.path.join(rb, "archivio", "consumo"), exist_ok=True)
++    open(os.path.join(rb, "archivio", "consumo", "2026-12-12-abc.json"), "w").write("{}")
++    git(rb, "add", "-A"); git(rb, "commit", "-q", "-m", "Scorta automatica 4")
+     git(rb, "checkout", "-q", "ramo")
+     cwd_prima, sc9.CWD = sc9.CWD, rb
+     try:
+-        e2, e3 = sc9.lavoro_della_scorta("scorta2"), sc9.lavoro_della_scorta("scorta3")
++        e2, e3, e4 = sc9.lavoro_della_scorta("scorta2"), sc9.lavoro_della_scorta("scorta3"), sc9.lavoro_della_scorta("scorta4")
+     finally:
+         sc9.CWD = cwd_prima
++    controlla(e4 == "niente", f"C6 11-1: scorta col solo file dei consumi = niente ({e4})")
+     controlla(e2 == "nuovo", f"B6: scorta col solo messaggio di Mario non ancora nel ramo = da unire ({e2})")
+     controlla(e3 == "niente", f"B6: scorta con le sole voci vecchie uscite per il tetto = niente ({e3})")
+ 
+@@ -837,4 +856,50 @@ with tempfile.TemporaryDirectory() as t19:
+     controlla(nuove19 == [], f"PT E155: voce già nell'archivio intero = non nuova ({nuove19})")
+     controlla(lavoro19 == "niente", f"PT E155: scorta con la sola voce già archiviata = niente da unire ({lavoro19})")
+ 
++# 20. Mod Claude C6 11-1 (13/12): una scorta che porta SOLO i totali del consumo (archivio/consumo/) è «niente», non
++#     «lavoro da unire» (l'avviso SCORTE usciva a ogni riavvio); una che porta anche un documento resta «nuovo».
++with tempfile.TemporaryDirectory() as t20:
++    r20 = os.path.join(t20, "r")
++    os.makedirs(os.path.join(r20, "docs"))
++    git(r20, "init", "-q", "-b", "ramo")
++    for k, v in (("user.name", "P"), ("user.email", "p@example.com"), ("commit.gpgsign", "false")):
++        git(r20, "config", k, v)
++    open(os.path.join(r20, "docs", "a.md"), "w").write("a\n")
++    git(r20, "add", "-A"); git(r20, "commit", "-q", "-m", "base")
++    git(r20, "checkout", "-q", "-b", "scorta-consumo")
++    os.makedirs(os.path.join(r20, "archivio", "consumo"))
++    open(os.path.join(r20, "archivio", "consumo", "2026-12-13-abc.json"), "w").write('{"token": 1}\n')
++    git(r20, "add", "-A"); git(r20, "commit", "-q", "-m", "Scorta automatica")
++    git(r20, "checkout", "-q", "-b", "scorta-doc")
++    open(os.path.join(r20, "docs", "b.md"), "w").write("b\n")
++    git(r20, "add", "-A"); git(r20, "commit", "-q", "-m", "Scorta automatica")
++    git(r20, "checkout", "-q", "ramo")
++    cwd_prima, sc9.CWD = sc9.CWD, r20
++    try:
++        solo20, doc20 = sc9.lavoro_della_scorta("scorta-consumo"), sc9.lavoro_della_scorta("scorta-doc")
++    finally:
++        sc9.CWD = cwd_prima
++    controlla(solo20 == "niente", f"C6 11-1: scorta col solo file dei consumi = niente da unire ({solo20})")
++    controlla(doc20 == "nuovo", f"C6 11-1: consumi più un documento = nuovo ({doc20})")
++
++# 21. E711 (16/12): la voce «?» (rifatta dall'ultimo messaggio) uguale a una con la sessione vera è un doppione, anche col
++#     dato personale coperto da una parte sola e a 1 minuto di distanza; resta la vera col testo più lungo. Il driver
++#     dell'archivio unisce senza conflitto una scorta che si porta dietro i doppioni di prima.
++vera21 = "## 2026-12-11 10:34 · 01WTjqUvcZyr\nnell'altro account nome@example.com\n"
++ignota21 = "## 2026-12-11 10:35 · ?\nnell'altro account [dato personale tolto dalla scorta]\n"
++altra21 = "## 2026-12-11 10:40 · ?\nun messaggio diverso\n"
++u21 = sc9.unisci_voci(vera21, ignota21 + altra21)
++controlla([v[1] for v in u21] == ["01WTjqUvcZyr", "?"], f"E711: la «?» uguale alla vera sparisce, l'altra resta ({u21})")
++lunga21 = "## 2026-12-11 10:34 · ?\nnell'altro account nome@example.com\n> Rispondeva a: la domanda\n"
++u21b = sc9.unisci_voci(vera21, lunga21)
++controlla(len(u21b) == 1 and u21b[0][1] == "01WTjqUvcZyr" and "Rispondeva" in u21b[0][2],
++          f"E711: resta la sessione vera col testo più lungo ({u21b})")
++with tempfile.TemporaryDirectory() as t21:
++    nostro21, loro21 = os.path.join(t21, "a.md"), os.path.join(t21, "b.md")
++    open(nostro21, "w", encoding="utf-8").write(sc9.scrivi_archivio(sc9.leggi_voci(vera21)))
++    open(loro21, "w", encoding="utf-8").write(sc9.scrivi_archivio(sc9.leggi_voci(vera21 + ignota21)))
++    esito21 = sc9.driver_registro("", nostro21, loro21, archivio=True)
++    uniti21 = sc9.leggi_voci(open(nostro21, encoding="utf-8").read())
++    controlla(esito21 == 0 and len(uniti21) == 1, f"E711: driver dell'archivio senza conflitto e senza doppione ({esito21}, {uniti21})")
++
+ print(f"Scorta: {ok_n} controlli riusciti")
