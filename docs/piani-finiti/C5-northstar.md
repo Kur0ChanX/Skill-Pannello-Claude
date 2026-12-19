@@ -11,3 +11,6 @@ Mario: «un amico peogrammatore mi ha detto di guardare le sue skill che se mi s
 ## 13/12 00:26
 - Mario: «solo se migliorano senza consumare troppi token» → scelta di conseguenza: al kit la skill debug (costo: una riga per chat) + 2 righe (pr, nuova-funzione); niente aiutanti. Scritto come punto 6 in `docs/per-il-kit/LEGGIMI.md`, la chat del kit lo legge alla sua sveglia di stanotte (programmata alle 01:37).
 - Punto esatto: fatto e salvato. Prossimo passo: al risveglio guardare se il kit l'ha applicato (risposta nella casella o versione del kit nuova).
+
+## 19/12 · CHIUSO (check generale)
+Fatto: la skill `debug` presa da Northstar è nel kit (`.claude/skills/debug/SKILL.md`). Niente altro da fare.

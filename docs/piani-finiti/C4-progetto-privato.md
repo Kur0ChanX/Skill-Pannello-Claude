@@ -18,3 +18,6 @@ Domanda 🛑 a Mario: strada 1 o 2. Poi: passi a mano per cambiare visibilità (
 ## 12/12 dopo
 Mario: «A me serve un posto dove io possa accedere da qualsiasi tipo di account mio.» → strada 3: privato + l'altro account GitHub invitato come collaboratore (la chat del kit legge col suo collegamento GitHub, niente chiavi). Prossimo passo: nome utente GitHub dell'altro account, poi passi a mano: invito (Settings → Collaborators), accetta dall'altro account, prova di lettura dalla chat del kit, SOLO dopo cambio di visibilità.
 Mario: «hanno tutte e 2 gli account lo stesso git hub» → niente collaboratore. Ordine: 1) la chat del kit cambia la sveglia: legge Kur0ChanX/Skill-Pannello-Claude come progetto GitHub (non raw), prova + foto; 2) Mario cambia visibilità (Settings → General → Danger Zone → Change repository visibility → Make private); 3) io controllo private=true e che qui tutto funzioni. Pannello Sessioni: smette di aggiornarsi da solo (resta la sua versione).
+
+## 19/12 · CHIUSO (check generale)
+Superato da C17: la casa del kit è questo repo, pubblico e senza chiavi (risposte di Mario B26 = 1 del 15/12, B340 = 2 e B341 = 1 del 18/12; piano C17, punto 1 «LA CASA»). Il repo resta pubblico: il passo «Make private» scritto qui sopra NON si fa.
