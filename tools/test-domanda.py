@@ -203,4 +203,18 @@ prima = impronta(P)
 c, out, err = lancia(file_blocco("giusta2", GIUSTA.replace("il trasloco", "la prova")), "--progetto", P, "--registro", VUOTO)
 controlla(c == 1 and "--titolo" in (out + err) and impronta(P) == prima, "senza titolo: errore, niente numero", out + err)
 
+# 9. F38: «❗» (importante per l'app) con --importante dopo la data (dopo «🛑» se c'è); una riga vecchia con «❗» rifatta
+# torna a oggi e il «❗» resta (mai tolto da un rilancio).
+c, out, err = lancia(file_blocco("importante", GIUSTA.replace("il trasloco", "il menu")), *BASE, "--importante")
+mie = [r for r in righe_zero(P) if "B349" in r]
+controlla(c == 0 and len(mie) == 1 and re.match(rf"^- {OGGI} · ❗ · 📒 Casa del Kit r9 · 📮 B349 · ❓ ", mie[0]),
+          "--importante: «❗» dopo la data", out + err + "\n".join(righe_zero(P)))
+with open(os.path.join(P, "docs", "DA-FARE.md"), encoding="utf-8") as f:
+    testo = f.read()
+with open(os.path.join(P, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+    f.write(testo.replace(mie[0], mie[0].replace(f"- {OGGI} · ", "- 02/12 · ")))
+c, out, err = lancia(file_blocco("importante", GIUSTA.replace("il trasloco", "il menu")), *BASE)
+controlla(c == 0 and [r for r in righe_zero(P) if "B349" in r] == mie and "aggiornata" in out,
+          "rifatta senza --importante: data di oggi, il «❗» resta", out + err + "\n".join(righe_zero(P)))
+
 print(f"ok {ok_n} controlli · ERRORI: 0")

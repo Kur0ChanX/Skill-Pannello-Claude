@@ -955,6 +955,61 @@ PAGINA_DA_FARE = "https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy"
 CONTROLLO = re.compile(r"^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎")
 # C572: «📮 B<n>» = scheda nella pagina «Da fare per Mario»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
 NELLA_PAGINA = re.compile(r"📮\s*B(\d+)\b")
+# F38 (Mario 19/12 02:15 «le domande … ogni tanto me le devi ripetere quelle rimaste in dietro e ancora valide in ordine
+# di tua priorità per l'app»): «❗» fra i segni della riga (« · ❗ · ») = importante per l'app, scritto dalla chat; senza
+# = normale. Ordine: 🛑, poi ❗, poi le altre; a parità la più vecchia. Il titolo (titolo-giallo.py) non lo guarda.
+IMPORTANTE = re.compile(r"(?:^|·)\s*❗\ufe0f?\s*(?=·|$)")
+RIPETUTA = "aspettano-ripetuta.json"  # in .git/: il giorno dell'ultimo «📣 Da ripetere oggi» (mai nel progetto)
+
+
+def oggi_italiano():
+    """→ data di oggi in ora italiana (prova: AVVIO_OGGI=aaaa-mm-gg)."""
+    finta = os.environ.get("AVVIO_OGGI")
+    if finta:
+        return datetime.date.fromisoformat(finta)
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
+    except Exception:  # noqa: BLE001
+        return (datetime.datetime.utcnow() + datetime.timedelta(hours=1)).date()
+
+
+def da_ripetere(voci):
+    """F38: la prima volta in un giorno nuovo → «📣 Da ripetere oggi a Mario …» con la riga non di oggi più importante
+    (🛑, poi ❗, poi la più vecchia; di qualunque catena), e il giorno segnato in .git/; poi '' fino a domani. Senza .git/
+    o senza righe arretrate: '' e niente segnato. Il testo non lo giudica: «se vale ancora» lo controlla la chat."""
+    cartella = os.path.join(CWD or ".", ".git")
+    if not os.path.isdir(cartella):
+        return ""
+    giorno = oggi_italiano()
+    try:
+        with open(os.path.join(cartella, RIPETUTA), encoding="utf-8") as f:
+            if json.load(f).get("giorno") == giorno.isoformat():
+                return ""
+    except (OSError, ValueError, AttributeError):
+        pass
+    vecchie = [v for v in voci if v[0][2] != (giorno.month, giorno.day) and v[0][2] != (99, 99)]
+    if not vecchie:
+        return ""
+    chiave, nome, numero, titolo, _ = min(vecchie, key=lambda v: v[0][1:])
+    peso = {0: ", decisiva", 1: ", importante"}.get(chiave[1], "")
+    riga = (f"📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): {' '.join(x for x in (nome, numero) if x)} · "
+            f"{titolo.replace('🛑', '').strip()} (dal {chiave[2][1]:02d}/{chiave[2][0]:02d}{peso})")
+    try:
+        with open(os.path.join(cartella, RIPETUTA), "w", encoding="utf-8") as f:
+            json.dump({"giorno": giorno.isoformat(), "riga": riga}, f, ensure_ascii=False)
+    except OSError:
+        return ""  # senza il segno si ripeterebbe a ogni messaggio: meglio niente
+    return riga
+
+
+def ripeti_avvio():
+    """F38: all'avvio la stessa riga di `--aspettano` (stesso segno del giorno), col rimando a «Domande scadute»."""
+    prima = aspettano_te("", 3).split("\n", 1)[0]
+    if not prima.startswith("📣"):
+        return ""
+    return (prima + ". Prima controlla che valga ancora (skill `domande` «Domande scadute»): vale → rifalla in chat, intera, "
+            "una sola, con la scelta «non serve più»; superata → toglila. Oggi non torna più.")
 
 
 def segni_conflitto():
@@ -1022,6 +1077,7 @@ def aspettano_te(catena="", quante=3):
 
     def corto(r, fine):
         resto = r[fine:].lstrip(" ·")
+        resto = re.sub(r"^❓\s*", "", resto)  # F38: la domanda di tools/domanda.py («📮 B<n> · ❓ …») senza il segno
         if resto.startswith("📌") or not resto.strip():
             m = re.search(r"Di cosa parliamo:\s*", resto)
             resto = resto[m.end():] if m else resto
@@ -1060,19 +1116,24 @@ def aspettano_te(catena="", quante=3):
         quando = (int(data.group(2)), int(data.group(1))) if data else (99, 99)
         mia = 0 if catena and nome == catena else 1
         titolo = f"B{pagina.group(1)} · {corto(r, fine)}" if pagina else (scheda(r) or corto(r, fine))
-        voci.append(((mia, 0 if "🛑" in r else 1, quando, i), nome, numero, titolo, "🛑" in r))
+        peso = 0 if "🛑" in r else 1 if IMPORTANTE.search(r) else 2  # F38: 🛑, poi ❗, poi le altre
+        voci.append(((mia, peso, quando, i), nome, numero, titolo, "🛑" in r))
     voci.sort(key=lambda v: v[0])
+    ripeti = da_ripetere(voci)
     # Kit 69 (Mario 02/12, «fai un follow up… sennò rimane nel dimenticatoio»): le cose aperte della MIA catena le ho
     # chieste io e non si nascondono mai dietro «poi altre N»: tutte le mie, poi le altre fino a `quante` righe in tutto.
     quante = max(quante, sum(1 for v in voci if v[0][0] == 0))
-    fuori = [f"⚠️ Aspettano te: {len(voci)}"]
-    for _, nome, numero, titolo, stop in voci[:quante]:
-        fuori.append("- " + ("🛑 " if stop else "") + " ".join(x for x in (nome, numero) if x) + " · " + titolo)
+    fuori = ([ripeti] if ripeti else []) + [f"⚠️ Aspettano te: {len(voci)}"]
+    for chiave, nome, numero, titolo, stop in voci[:quante]:
+        segno = "🛑 " if stop else "❗ " if chiave[1] == 1 else ""
+        fuori.append("- " + segno + " ".join(x for x in (nome, numero) if x) + " · " + titolo)
     altre = voci[quante:]
     if altre:
         stop = sum(1 for v in altre if v[4])
+        importanti = sum(1 for v in altre if v[0][1] == 1)
+        conti = ", ".join(x for x in (f"{stop} decisive 🛑" if stop else "", f"{importanti} importanti ❗" if importanti else "") if x)
         dove = ": tutte nella pagina «Da fare per Mario» (" + PAGINA_DA_FARE + ")"
-        fuori.append(f"- poi altre {len(altre)}" + (f" ({stop} decisive 🛑)" if stop else "") + dove)
+        fuori.append(f"- poi altre {len(altre)}" + (f" ({conti})" if conti else "") + dove)
     if riga_controlli:
         fuori.append(riga_controlli)
     return "\n".join(fuori)
@@ -1158,7 +1219,7 @@ if __name__ == "__main__":
         segno = ""
     riavvio = False
     avvisi, tempi = [], []
-    passi = ["ramo", "scorte", "altri rami", "messaggi di Mario", "Aspetta Mario", "promesse", "difetti dei giri"]
+    passi = ["ramo", "scorte", "altri rami", "messaggi di Mario", "Aspetta Mario", "da ripetere", "promesse", "difetti dei giri"]
     difetti = avvia_difetti()  # C505: in sottofondo, letto alla fine
 
     def fase(nome, funzione, *argomenti):
@@ -1210,7 +1271,8 @@ if __name__ == "__main__":
                           "--aperte; i messaggi di Mario dalla scheda d'avvio (tools/consegne.py avvio).")
         else:
             avvisi += [fase("messaggi di Mario", messaggi_dopo_handoff, mia),
-                       fase("Aspetta Mario", aspetta_mario, riavvio), fase("scrematura", scrematura, riavvio),
+                       fase("Aspetta Mario", aspetta_mario, riavvio), fase("da ripetere", ripeti_avvio),
+                       fase("scrematura", scrematura, riavvio),
                        fase("promesse", promesse_aperte, riavvio),
                        fase("risposte dell'Atlante", risposte_atlante)]
         avvisi.append(fase("difetti dei giri", riga_difetti, difetti))

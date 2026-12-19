@@ -12,10 +12,11 @@ Uso: python3 -I tools/domanda.py [<file del blocco>] [--decisiva] [--lavoro C19]
    sbagliata: dice cosa correggere, esce 1, NON prende il numero e non scrive niente. `--guarda`: solo questo.
 2. Forma giusta: prende il numero con tools/numero-scheda.py (lo scrive in docs/misure/numeri-scheda/), scrive in cima
    a «## 0. Aspetta Mario» di docs/DA-FARE.md la riga
-   «- <oggi> · [🛑 · ]<segno giallo> <Nome> <numero> · 📮 B<n> · ❓ [<lavoro>, ]<domanda>: 1 · … (consiglio) · 2 · …»
+   «- <oggi> · [🛑 · ][❗ · ]<segno giallo> <Nome> <numero> · 📮 B<n> · ❓ [<lavoro>, ]<domanda>: 1 · … (consiglio) · 2 · …»
    (data da `oggi()` di titolo-giallo.py, giallo e catena dal titolo di adesso come tools/titolo.py), poi stampa il
    numero, la riga, il titolo giallo da tools/titolo.py (`--ho-chiesto`, « ❓N» contato con la riga nuova) e il blocco
    pronto con «DOMANDA B<n>». 🛑: con `--decisiva`, se il blocco ha già «🛑», o se la sua riga ce l'ha già.
+   ❗ (importante per l'app, F38; ordine di `avvio-check.py --aspettano`): con `--importante` o se la sua riga ce l'ha già.
 3. Rilanciato sulla stessa domanda (stesso testo della riga, o «DOMANDA B<n>» già nel blocco): stesso numero, nessuna
    riga in più; se la riga è di un altro giorno la riporta a oggi (skill: «Domanda rifatta: data di oggi»).
 NON fa commit né push (gli hook che guardano i comandi git della chat li salterebbe) e NON scrive la scheda della
@@ -146,6 +147,7 @@ def main():
     a = argparse.ArgumentParser(description='Una domanda a Mario nella forma giusta: controllo, numero, riga, titolo, blocco.')
     a.add_argument('blocco', nargs='?', help='file col blocco della domanda (sennò stdin)')
     a.add_argument('--decisiva', action='store_true', help='domanda decisiva 🛑')
+    a.add_argument('--importante', action='store_true', help='importante per l\'app ❗ (F38: viene prima nelle ripetute)')
     a.add_argument('--lavoro', help='codice del lavoro da scrivere nella riga (es. C19)')
     a.add_argument('--guarda', action='store_true', help='solo il controllo della forma: niente numero, niente scritture')
     a.add_argument('--cosa', help='«cosa fa» del titolo giallo, al massimo 3 parole (di base «domanda B<n>»)')
@@ -229,6 +231,7 @@ def main():
             trovata = (i, int(m.group(1)))
             break
     decisiva = arg.decisiva or tg.decisiva(blocco) or bool(trovata and '🛑' in righe[trovata[0]].split('📮', 1)[0])
+    importante = arg.importante or bool(trovata and '❗' in righe[trovata[0]].split('📮', 1)[0])  # F38: mai tolto
     if trovata:
         n, stato = trovata[1], 'già preso'
     elif dato:
@@ -239,7 +242,7 @@ def main():
         except RuntimeError as e:
             print(f'domanda.py: {e}')
             return 1
-    riga = f'- {tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + f'{giallo} {nome} {numero} · 📮 B{n} · {cosa}'
+    riga = f'- {tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + ('❗ · ' if importante else '') + f'{giallo} {nome} {numero} · 📮 B{n} · {cosa}'
     if trovata and righe[trovata[0]] == riga:
         scritto = 'riga già scritta, niente di nuovo'
     else:

@@ -1,0 +1,15 @@
+## S5 · prova scritta prima di tools/pacco.py
+$ python3 -I tools/test-pacco.py   (senza tools/pacco.py)
+FALLITA: esiste tools/pacco.py · 
+uscita: 1
+
+## F38 · casi nuovi scritti prima del codice (avvio-check.py e domanda.py di c0d42a2)
+$ python3 -I tools/test-avvio-check.py   (prova nuova F38, avvio-check.py ancora di c0d42a2)
+ok   E708: 7 file → il conto giusto, i primi 5 nomi e «…»: ATTENZIONE: segni di conflitto («<<<<<<<» o «>>>>>>>» a iniz
+ok   E708: avvio vero su un ramo coi segni → l'ATTENZIONE c'è, prima della frase fissa: ATTENZIONE: segni di conflitto («<<<<<<<» o «>>>>>>>» a inizio riga) i
+ERRORI: 10
+uscita: 1
+
+$ python3 -I tools/test-domanda.py   (caso nuovo 9, domanda.py ancora di c0d42a2)
+FALLITA: --importante: «❗» dopo la data · usage: domanda.py [-h] [--decisiva] [--lavoro LAVORO] [--guarda] [--cosa COSA]
+uscita: 1
