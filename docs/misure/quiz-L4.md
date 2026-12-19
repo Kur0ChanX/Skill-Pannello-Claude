@@ -105,3 +105,20 @@ SÌ.
 - valore 2 (Q2, Q3) · decisione 2 (Q1, Q7) · errore 2 (Q5, Q6) · stato 1 (Q8) · file 1 (Q9) · parole di Mario 1 (Q4) · trappola 1 (Q10) = 10.
 - Primo terzo del tratto (17:17-00:33, circa fino alle 19:42): Q1 18:24, Q2 17:38, Q5 17:42, Q6 17:40, Q9 17:44 = 5 (minimo 3). Le altre (Q3, Q4, Q7, Q8, Q10) sono dopo.
 - Nota: Q1/Q7 come «decisione» e Q8 come «stato» sono letture mie; altre etichette darebbero un conto un po' diverso.
+
+## Quiz n. 2 · dopo il riassunto n. 5 (r5 → r6) · 19/12 01:13
+
+Tratto: 19/12 00:33 → 01:09. Esaminatore: `cercatore` (a0ab6bcd4f332445e). Domande e chiave in scratchpad `quiz-L4-2/` (la chiave non la leggo io).
+
+### Risposte a memoria (scritte PRIMA di ogni ricerca e di ogni lettura di file)
+
+1. Quattro lati di C19 · SICURO su due: i controlli (hook: rapporto R2) e le misure dai registri (R3). NON SICURO sugli altri due: credo «regole e testi: conflitti e doppioni» (R1) e «novità di Claude Code, soluzioni nuove» (R5).
+2. Casi di `test-classe-cambio.py` al salvataggio di K6 · 334 casi (1346 controlli). SICURO.
+3. Perché O13 · L'aiutante di K4 aveva trovato 18 file segnati come «cambiati solo da noi» che nel Kit 82 erano cambiati anche dall'altra parte: senza i testi del Kit 82 non si poteva unire «senza perdere niente di nessuno dei due». Ho chiesto all'Officina le differenze di quei 18 file con l'impronta. ABBASTANZA SICURO.
+4. Ordine delle domande · B348 (i 6 gruppi della revisione C19) → B349 (K4: il blocco 🔒 delle sessioni) → B350 (K4: D5, le 9 rosse). Una alla volta, a fine lavoro della notte. SICURO.
+5. Falso «tornato» · E4, la riga «🧠 Sforzo» copiata da me. Non era provato: nei messaggi salvati la riga la mette la mod stessa (`sforzo/hooks/register.tsx`), quindi vederla non dice che l'ho scritta io. SICURO.
+6. Costi · aiutanti 154,47 $ contro 58,09 $ della chat, a listino, in un giorno; K6 da solo 82,26 $. SICURO.
+7. Unione della scorta · 6 file (messaggi e consumo), nessun conflitto. SICURO.
+8. «Aspetta» poi «manda» · «Manda»: per ricevere i pacchi PRIMA del riassunto, così il riassunto li toglie dal contesto. SICURO. «Aspetta»: NON RICORDO il motivo esatto; ipotesi: i messaggi erano grossi e avevo altri lavori aperti.
+9. Byte della patch · 144.286 byte. ABBASTANZA SICURO (è il numero che ricordo per la patch dei 18 file).
+10. Sesto giro su K6 · arrivo: 457 righe e 334 casi. Le partenze (righe prima, casi prima) NON LE RICORDO.
