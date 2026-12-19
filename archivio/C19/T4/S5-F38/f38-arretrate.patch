@@ -1,0 +1,288 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index f28b4be..671a0ef 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -955,6 +955,61 @@ PAGINA_DA_FARE = "https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy"
+ CONTROLLO = re.compile(r"^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎")
+ # C572: «📮 B<n>» = scheda nella pagina «Da fare per Mario»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
+ NELLA_PAGINA = re.compile(r"📮\s*B(\d+)\b")
++# F38 (Mario 19/12 02:15 «le domande … ogni tanto me le devi ripetere quelle rimaste in dietro e ancora valide in ordine
++# di tua priorità per l'app»): «❗» fra i segni della riga (« · ❗ · ») = importante per l'app, scritto dalla chat; senza
++# = normale. Ordine: 🛑, poi ❗, poi le altre; a parità la più vecchia. Il titolo (titolo-giallo.py) non lo guarda.
++IMPORTANTE = re.compile(r"(?:^|·)\s*❗\ufe0f?\s*(?=·|$)")
++RIPETUTA = "aspettano-ripetuta.json"  # in .git/: il giorno dell'ultimo «📣 Da ripetere oggi» (mai nel progetto)
++
++
++def oggi_italiano():
++    """→ data di oggi in ora italiana (prova: AVVIO_OGGI=aaaa-mm-gg)."""
++    finta = os.environ.get("AVVIO_OGGI")
++    if finta:
++        return datetime.date.fromisoformat(finta)
++    try:
++        from zoneinfo import ZoneInfo
++        return datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
++    except Exception:  # noqa: BLE001
++        return (datetime.datetime.utcnow() + datetime.timedelta(hours=1)).date()
++
++
++def da_ripetere(voci):
++    """F38: la prima volta in un giorno nuovo → «📣 Da ripetere oggi a Mario …» con la riga non di oggi più importante
++    (🛑, poi ❗, poi la più vecchia; di qualunque catena), e il giorno segnato in .git/; poi '' fino a domani. Senza .git/
++    o senza righe arretrate: '' e niente segnato. Il testo non lo giudica: «se vale ancora» lo controlla la chat."""
++    cartella = os.path.join(CWD or ".", ".git")
++    if not os.path.isdir(cartella):
++        return ""
++    giorno = oggi_italiano()
++    try:
++        with open(os.path.join(cartella, RIPETUTA), encoding="utf-8") as f:
++            if json.load(f).get("giorno") == giorno.isoformat():
++                return ""
++    except (OSError, ValueError, AttributeError):
++        pass
++    vecchie = [v for v in voci if v[0][2] != (giorno.month, giorno.day) and v[0][2] != (99, 99)]
++    if not vecchie:
++        return ""
++    chiave, nome, numero, titolo, _ = min(vecchie, key=lambda v: v[0][1:])
++    peso = {0: ", decisiva", 1: ", importante"}.get(chiave[1], "")
++    riga = (f"📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): {' '.join(x for x in (nome, numero) if x)} · "
++            f"{titolo.replace('🛑', '').strip()} (dal {chiave[2][1]:02d}/{chiave[2][0]:02d}{peso})")
++    try:
++        with open(os.path.join(cartella, RIPETUTA), "w", encoding="utf-8") as f:
++            json.dump({"giorno": giorno.isoformat(), "riga": riga}, f, ensure_ascii=False)
++    except OSError:
++        return ""  # senza il segno si ripeterebbe a ogni messaggio: meglio niente
++    return riga
++
++
++def ripeti_avvio():
++    """F38: all'avvio la stessa riga di `--aspettano` (stesso segno del giorno), col rimando a «Domande scadute»."""
++    prima = aspettano_te("", 3).split("\n", 1)[0]
++    if not prima.startswith("📣"):
++        return ""
++    return (prima + ". Prima controlla che valga ancora (skill `domande` «Domande scadute»): vale → rifalla in chat, intera, "
++            "una sola, con la scelta «non serve più»; superata → toglila. Oggi non torna più.")
+ 
+ 
+ def segni_conflitto():
+@@ -1022,6 +1077,7 @@ def aspettano_te(catena="", quante=3):
+ 
+     def corto(r, fine):
+         resto = r[fine:].lstrip(" ·")
++        resto = re.sub(r"^❓\s*", "", resto)  # F38: la domanda di tools/domanda.py («📮 B<n> · ❓ …») senza il segno
+         if resto.startswith("📌") or not resto.strip():
+             m = re.search(r"Di cosa parliamo:\s*", resto)
+             resto = resto[m.end():] if m else resto
+@@ -1060,19 +1116,24 @@ def aspettano_te(catena="", quante=3):
+         quando = (int(data.group(2)), int(data.group(1))) if data else (99, 99)
+         mia = 0 if catena and nome == catena else 1
+         titolo = f"B{pagina.group(1)} · {corto(r, fine)}" if pagina else (scheda(r) or corto(r, fine))
+-        voci.append(((mia, 0 if "🛑" in r else 1, quando, i), nome, numero, titolo, "🛑" in r))
++        peso = 0 if "🛑" in r else 1 if IMPORTANTE.search(r) else 2  # F38: 🛑, poi ❗, poi le altre
++        voci.append(((mia, peso, quando, i), nome, numero, titolo, "🛑" in r))
+     voci.sort(key=lambda v: v[0])
++    ripeti = da_ripetere(voci)
+     # Kit 69 (Mario 02/12, «fai un follow up… sennò rimane nel dimenticatoio»): le cose aperte della MIA catena le ho
+     # chieste io e non si nascondono mai dietro «poi altre N»: tutte le mie, poi le altre fino a `quante` righe in tutto.
+     quante = max(quante, sum(1 for v in voci if v[0][0] == 0))
+-    fuori = [f"⚠️ Aspettano te: {len(voci)}"]
+-    for _, nome, numero, titolo, stop in voci[:quante]:
+-        fuori.append("- " + ("🛑 " if stop else "") + " ".join(x for x in (nome, numero) if x) + " · " + titolo)
++    fuori = ([ripeti] if ripeti else []) + [f"⚠️ Aspettano te: {len(voci)}"]
++    for chiave, nome, numero, titolo, stop in voci[:quante]:
++        segno = "🛑 " if stop else "❗ " if chiave[1] == 1 else ""
++        fuori.append("- " + segno + " ".join(x for x in (nome, numero) if x) + " · " + titolo)
+     altre = voci[quante:]
+     if altre:
+         stop = sum(1 for v in altre if v[4])
++        importanti = sum(1 for v in altre if v[0][1] == 1)
++        conti = ", ".join(x for x in (f"{stop} decisive 🛑" if stop else "", f"{importanti} importanti ❗" if importanti else "") if x)
+         dove = ": tutte nella pagina «Da fare per Mario» (" + PAGINA_DA_FARE + ")"
+-        fuori.append(f"- poi altre {len(altre)}" + (f" ({stop} decisive 🛑)" if stop else "") + dove)
++        fuori.append(f"- poi altre {len(altre)}" + (f" ({conti})" if conti else "") + dove)
+     if riga_controlli:
+         fuori.append(riga_controlli)
+     return "\n".join(fuori)
+@@ -1158,7 +1219,7 @@ if __name__ == "__main__":
+         segno = ""
+     riavvio = False
+     avvisi, tempi = [], []
+-    passi = ["ramo", "scorte", "altri rami", "messaggi di Mario", "Aspetta Mario", "promesse", "difetti dei giri"]
++    passi = ["ramo", "scorte", "altri rami", "messaggi di Mario", "Aspetta Mario", "da ripetere", "promesse", "difetti dei giri"]
+     difetti = avvia_difetti()  # C505: in sottofondo, letto alla fine
+ 
+     def fase(nome, funzione, *argomenti):
+@@ -1210,7 +1271,8 @@ if __name__ == "__main__":
+                           "--aperte; i messaggi di Mario dalla scheda d'avvio (tools/consegne.py avvio).")
+         else:
+             avvisi += [fase("messaggi di Mario", messaggi_dopo_handoff, mia),
+-                       fase("Aspetta Mario", aspetta_mario, riavvio), fase("scrematura", scrematura, riavvio),
++                       fase("Aspetta Mario", aspetta_mario, riavvio), fase("da ripetere", ripeti_avvio),
++                       fase("scrematura", scrematura, riavvio),
+                        fase("promesse", promesse_aperte, riavvio),
+                        fase("risposte dell'Atlante", risposte_atlante)]
+         avvisi.append(fase("difetti dei giri", riga_difetti, difetti))
+diff --git a/tools/domanda.py b/tools/domanda.py
+index 2ca06e3..411f1a8 100644
+--- a/tools/domanda.py
++++ b/tools/domanda.py
+@@ -12,10 +12,11 @@ Uso: python3 -I tools/domanda.py [<file del blocco>] [--decisiva] [--lavoro C19]
+    sbagliata: dice cosa correggere, esce 1, NON prende il numero e non scrive niente. `--guarda`: solo questo.
+ 2. Forma giusta: prende il numero con tools/numero-scheda.py (lo scrive in docs/misure/numeri-scheda/), scrive in cima
+    a «## 0. Aspetta Mario» di docs/DA-FARE.md la riga
+-   «- <oggi> · [🛑 · ]<segno giallo> <Nome> <numero> · 📮 B<n> · ❓ [<lavoro>, ]<domanda>: 1 · … (consiglio) · 2 · …»
++   «- <oggi> · [🛑 · ][❗ · ]<segno giallo> <Nome> <numero> · 📮 B<n> · ❓ [<lavoro>, ]<domanda>: 1 · … (consiglio) · 2 · …»
+    (data da `oggi()` di titolo-giallo.py, giallo e catena dal titolo di adesso come tools/titolo.py), poi stampa il
+    numero, la riga, il titolo giallo da tools/titolo.py (`--ho-chiesto`, « ❓N» contato con la riga nuova) e il blocco
+    pronto con «DOMANDA B<n>». 🛑: con `--decisiva`, se il blocco ha già «🛑», o se la sua riga ce l'ha già.
++   ❗ (importante per l'app, F38; ordine di `avvio-check.py --aspettano`): con `--importante` o se la sua riga ce l'ha già.
+ 3. Rilanciato sulla stessa domanda (stesso testo della riga, o «DOMANDA B<n>» già nel blocco): stesso numero, nessuna
+    riga in più; se la riga è di un altro giorno la riporta a oggi (skill: «Domanda rifatta: data di oggi»).
+ NON fa commit né push (gli hook che guardano i comandi git della chat li salterebbe) e NON scrive la scheda della
+@@ -146,6 +147,7 @@ def main():
+     a = argparse.ArgumentParser(description='Una domanda a Mario nella forma giusta: controllo, numero, riga, titolo, blocco.')
+     a.add_argument('blocco', nargs='?', help='file col blocco della domanda (sennò stdin)')
+     a.add_argument('--decisiva', action='store_true', help='domanda decisiva 🛑')
++    a.add_argument('--importante', action='store_true', help='importante per l\'app ❗ (F38: viene prima nelle ripetute)')
+     a.add_argument('--lavoro', help='codice del lavoro da scrivere nella riga (es. C19)')
+     a.add_argument('--guarda', action='store_true', help='solo il controllo della forma: niente numero, niente scritture')
+     a.add_argument('--cosa', help='«cosa fa» del titolo giallo, al massimo 3 parole (di base «domanda B<n>»)')
+@@ -229,6 +231,7 @@ def main():
+             trovata = (i, int(m.group(1)))
+             break
+     decisiva = arg.decisiva or tg.decisiva(blocco) or bool(trovata and '🛑' in righe[trovata[0]].split('📮', 1)[0])
++    importante = arg.importante or bool(trovata and '❗' in righe[trovata[0]].split('📮', 1)[0])  # F38: mai tolto
+     if trovata:
+         n, stato = trovata[1], 'già preso'
+     elif dato:
+@@ -239,7 +242,7 @@ def main():
+         except RuntimeError as e:
+             print(f'domanda.py: {e}')
+             return 1
+-    riga = f'- {tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + f'{giallo} {nome} {numero} · 📮 B{n} · {cosa}'
++    riga = f'- {tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + ('❗ · ' if importante else '') + f'{giallo} {nome} {numero} · 📮 B{n} · {cosa}'
+     if trovata and righe[trovata[0]] == riga:
+         scritto = 'riga già scritta, niente di nuovo'
+     else:
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 75aced1..95ed7b2 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla(r.returncode == 0 and uscita != "", f"esce sempre con un avviso valido (uscita {r.returncode})")
+     controlla(durata < 10, f"entro il tetto, non dopo i tentativi del fetch ({durata:.0f} s)")
+     controlla(uscita.startswith("ATTENZIONE avvio lento") and "ramo fermato" in uscita
+-              and "non controllati: scorte, altri rami, messaggi di Mario, Aspetta Mario, promesse" in uscita,
++              and "non controllati: scorte, altri rami, messaggi di Mario, Aspetta Mario, da ripetere, promesse" in uscita,
+               "dice quale passo si è fermato e cosa non ha controllato: " + uscita[:120])
+     controlla("python3 -I .claude/hooks/avvio-check.py" in uscita, "dice come rifarlo")
+     controlla(not os.path.exists(os.path.join(repo, ".git", "avvio-in-corso")), "segno «avvio-in-corso» tolto")
+@@ -328,10 +328,86 @@ with tempfile.TemporaryDirectory() as tmp:
+     vers = blocco69("Giri")
+     controlla(len(vers) >= 2 and vers[1].startswith("- Giri r3 · Foto della scatola"), "B311: riga «Giri r3» della catena Giri: " + repr(vers))
+ 
++# F38 (Mario 19/12 02:15 «le domande … ogni tanto me le devi ripetere quelle rimaste in dietro e ancora valide in ordine
++# di tua priorità per l'app»): segno «❗» = importante per l'app; ordine 🛑, poi ❗, poi le altre, a parità la più vecchia.
++# Una volta al giorno (ora italiana; prova: AVVIO_OGGI) in testa «📣 Da ripetere oggi a Mario: …» con la più importante
++# non di oggi; stato in .git/ (mai nel progetto); senza .git niente riga (le prove sopra restano uguali).
++with tempfile.TemporaryDirectory() as tmp:
++    os.makedirs(os.path.join(tmp, "docs"))
++    with open(os.path.join(tmp, "docs", "CHI-FA-COSA.md"), "w", encoding="utf-8") as f:
++        f.write("## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
++                "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 600 | `s` | — |\n| Giri | libri | 📗 📒 📕 📓 | 49 | `s` | — |\n")
++    righe38 = ("# Da fare\n\n## 0. Aspetta Mario\n"
++               "- 19/12 · ❗ · 🟡 Principale 600 · 📮 B9 · ❓ Domanda di oggi importante per il menu\n"
++               "- 08/11 · 📒 Giri 30 · Guida del PC di casa da leggere\n"
++               "- 10/11 · ❗ · 📒 Giri 31 · Impostazione della corrente da cambiare\n"
++               "- 12/11 · 🛑 · 📒 Giri 32 · Foto della scatola da mandare\n"
++               "- 09/11 · ❗️ · 🟡 Principale 590 · 📮 B7 · ❓ Colori del menu chiari o scuri\n"
++               "- 01/11 · 🔎 · 🟡 Principale 580 · Prova il menu nuovo nell'app\n"
++               "\n## 1. Lavori\n")
++    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++        f.write(righe38)
++
++    def blocco38(*a, oggi="2026-12-19"):
++        return subprocess.run([sys.executable, "-I", HOOK, "--aspettano", *a], cwd=tmp, capture_output=True, text=True,
++                              env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp, AVVIO_OGGI=oggi), timeout=30).stdout.strip().split("\n")
++
++    senza_git = blocco38("Giri", "9")
++    controlla(senza_git[0] == "⚠️ Aspettano te: 5", "F38: senza .git niente «📣» (stato solo in .git/): " + repr(senza_git))
++    controlla(all(x.startswith(y) for x, y in zip(senza_git[1:4], ["- 🛑 Giri 32 ·", "- ❗ Giri 31 ·", "- Giri 30 ·"])),
++              "F38: nella mia catena 🛑, poi ❗, poi le altre: " + repr(senza_git))
++    controlla(senza_git[4].startswith("- ❗ Principale 590") and senza_git[5].startswith("- ❗ Principale 600"),
++              "F38: nelle altre catene ❗ (anche «❗️») a parità la più vecchia: " + repr(senza_git))
++    tre = blocco38("Principale")
++    controlla(tre[1].startswith("- ❗ Principale 590") and tre[3].startswith("- 🛑 Giri 32")
++              and tre[4] == "- poi altre 2 (1 importanti ❗): tutte nella pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
++              "F38: il conto delle ❗ nascoste: " + repr(tre))
++    subprocess.run(["git", "init", "-q", tmp], check=True)
++    primo = blocco38("Principale")
++    controlla(primo[0] == "📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Giri 32 · Foto della scatola da mandare (dal 12/11, decisiva)"
++              and primo[1] == "⚠️ Aspettano te: 5", "F38: primo giro del giorno → in testa la più importante non di oggi, senza «🛑»: " + repr(primo))
++    controlla(blocco38("Principale")[0] == "⚠️ Aspettano te: 5", "F38: stesso giorno → non si ripete")
++    stato = [n for n in os.listdir(os.path.join(tmp, ".git")) if "ripet" in n]
++    controlla(len(stato) == 1 and not git(tmp, "status", "--porcelain", "--ignored", "--untracked-files=all").count(".git"),
++              "F38: stato in un file dentro .git/, niente nel progetto: " + repr(stato))
++    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++        f.write(righe38.replace("- 12/11 · 🛑 · 📒 Giri 32 · Foto della scatola da mandare\n", ""))
++    dopo = blocco38("Giri", oggi="2026-12-20")
++    controlla(dopo[0].startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Principale 590 · B7 · Colori del menu")
++              and dopo[0].endswith("(dal 09/11, importante)"),
++              "F38: giorno nuovo → la ❗ più vecchia (Mario ha risposto alla 🛑): " + repr(dopo[0]))
++    controlla(blocco38("Giri", oggi="2026-12-20")[0].startswith("⚠️"), "F38: giorno nuovo, secondo giro → niente")
++    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++        f.write("# Da fare\n\n## 0. Aspetta Mario\n- 21/12 · 🟡 Principale 600 · Domanda nata oggi sul menu\n"
++                "- 01/11 · 🔎 · 🟡 Principale 580 · Prova il menu nuovo nell'app\n\n## 1. Lavori\n")
++    controlla(blocco38("Giri", oggi="2026-12-21")[0] == "⚠️ Aspettano te: 1", "F38: solo righe di oggi e controlli 🔎 → niente «📣»")
++    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++        f.write(righe38)
++    controlla(blocco38("Giri", oggi="2026-12-21")[0].startswith("📣 Da ripetere oggi a Mario"),
++              "F38: senza «📣» detto (niente da dire) il giorno resta libero")
++
+ import importlib.util
+ spec = importlib.util.spec_from_file_location("avvio_check", HOOK)
+ av = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(av)
++# F38: all'avvio la stessa riga «📣» (una volta al giorno, condivisa con --aspettano) col rimando a «Domande scadute».
++with tempfile.TemporaryDirectory() as tmp:
++    rip = getattr(av, "ripeti_avvio", None)
++    controlla(rip is not None and 'fase("da ripetere", ripeti_avvio)' in open(HOOK, encoding="utf-8").read(),
++              "F38: avvio-check.py ha ripeti_avvio() e l'avvio la chiama")
++    os.makedirs(os.path.join(tmp, "docs"))
++    subprocess.run(["git", "init", "-q", tmp], check=True)
++    with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++        f.write("# Da fare\n\n## 0. Aspetta Mario\n- 08/11 · 🟡 Principale 590 · Colori del menu chiari o scuri\n\n## 1. Lavori\n")
++    vecchio, os.environ["AVVIO_OGGI"] = av.CWD, "2026-12-19"
++    av.CWD = tmp
++    r = rip() if rip else ""
++    controlla(r.startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Principale 590 · Colori del menu")
++              and "Domande scadute" in r and "🛑" not in r, "F38: avvio → riga «📣» col rimando: " + repr(r))
++    controlla((rip() if rip else "x") == "", "F38: avvio e --aspettano: una volta sola al giorno")
++    av.CWD = vecchio
++    os.environ.pop("AVVIO_OGGI")
++
+ # C518 (Bacheca 2): le risposte di Mario dall'Atlante (📌 Bacheca, 👁, idee) a ogni avvio; senza lo script o senza
+ # risposte niente riga; lunghe: tagliate col rimando al comando intero.
+ with tempfile.TemporaryDirectory() as tmp:
+diff --git a/tools/test-domanda.py b/tools/test-domanda.py
+index 19df218..d079789 100644
+--- a/tools/test-domanda.py
++++ b/tools/test-domanda.py
+@@ -203,4 +203,18 @@ prima = impronta(P)
+ c, out, err = lancia(file_blocco("giusta2", GIUSTA.replace("il trasloco", "la prova")), "--progetto", P, "--registro", VUOTO)
+ controlla(c == 1 and "--titolo" in (out + err) and impronta(P) == prima, "senza titolo: errore, niente numero", out + err)
+ 
++# 9. F38: «❗» (importante per l'app) con --importante dopo la data (dopo «🛑» se c'è); una riga vecchia con «❗» rifatta
++# torna a oggi e il «❗» resta (mai tolto da un rilancio).
++c, out, err = lancia(file_blocco("importante", GIUSTA.replace("il trasloco", "il menu")), *BASE, "--importante")
++mie = [r for r in righe_zero(P) if "B349" in r]
++controlla(c == 0 and len(mie) == 1 and re.match(rf"^- {OGGI} · ❗ · 📒 Casa del Kit r9 · 📮 B349 · ❓ ", mie[0]),
++          "--importante: «❗» dopo la data", out + err + "\n".join(righe_zero(P)))
++with open(os.path.join(P, "docs", "DA-FARE.md"), encoding="utf-8") as f:
++    testo = f.read()
++with open(os.path.join(P, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++    f.write(testo.replace(mie[0], mie[0].replace(f"- {OGGI} · ", "- 02/12 · ")))
++c, out, err = lancia(file_blocco("importante", GIUSTA.replace("il trasloco", "il menu")), *BASE)
++controlla(c == 0 and [r for r in righe_zero(P) if "B349" in r] == mie and "aggiornata" in out,
++          "rifatta senza --importante: data di oggi, il «❗» resta", out + err + "\n".join(righe_zero(P)))
++
+ print(f"ok {ok_n} controlli · ERRORI: 0")
