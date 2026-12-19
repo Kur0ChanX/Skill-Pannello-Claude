@@ -13,6 +13,11 @@ Uso:
   python3 -I tools/registro.py porta [--registro FILE] [--progetto CARTELLA]
     La misura viaggia col repo (C10 A4): rifà `misura` su tutto il registro, la copia in docs/misure/riti.json e
     aggiunge al massimo una riga al giorno a docs/misure/riti-storia.jsonl. Non fa commit. Nessun hook lo lancia.
+  python3 -I tools/registro.py pagella [--giorni 7] [--json] [--registro FILE] [--progetto CARTELLA]
+    Pagella della settimana (C19 T5), al massimo 12 righe: i 5 controlli che fermano di più (fermate, $ del rifare,
+    rumore = riscritto quasi uguale), gli errori tornati di docs/ERRORI.md (⬆ se tornati 2 volte), i $ degli aiutanti
+    per motore, le frecce sulla settimana prima. Una riga per settimana ISO in docs/misure/pagella-storia.jsonl
+    (rilanciata nella stessa settimana la sostituisce). Non fa commit. L'avvio la ricorda una volta a settimana.
 
 Facciata, non un lettore nuovo: righe, ore, confini e messaggi da tools/cerca-chat.py; chiamate (una per message.id),
 costi e PREZZI (la SOLA tabella dei prezzi) da tools/gemello-token.py; tutti e due caricati per percorso, partendo
@@ -1118,16 +1123,242 @@ def tabella(esito, file):
     return '\n'.join(righe)
 
 
+# ---------------------------------------------------------------------------
+# (f) PAGELLA DELLA SETTIMANA (C19 T5 = L9a di C17: «il kit che impara», primo gradino, SOLA LETTURA). Niente lettori
+# nuovi: i controlli da `blocchi`, gli aiutanti dai casi di `bolletta` (prezzi del gemello), gli errori tornati da
+# docs/ERRORI.md (solo sigle e date), il confronto da docs/misure/pagella-storia.jsonl (una riga per settimana ISO).
+STORIA_PAGELLA = os.path.join('docs', 'misure', 'pagella-storia.jsonl')
+VOCE_ERRORE = re.compile(r'^- \*\*([^*]+)\*\*\s*(?:\(([^)]*)\))?(.*)$')
+GIORNO_DM = re.compile(r'\b(\d{1,2})/(\d{1,2})\b')
+TORNA = re.compile(r'\bTorna\s+((?:RVC\s+)?E\d+(?:\s*(?:,|\bed?\b)\s*(?:RVC\s+)?E\d+)*)')
+SIGLA = re.compile(r'(?:RVC\s+)?E\d+')
+PRIMI = 5          # controlli in tabella
+SIGLE_MAX = 8      # sigle sulla riga degli errori
+
+
+def ora_pagella():
+    """Adesso in UTC (prova: PAGELLA_ORA, forma ISO)."""
+    finta = os.environ.get('PAGELLA_ORA')
+    return leggi_ora(finta) if finta else datetime.datetime.now(datetime.timezone.utc)
+
+
+def data_dm(g, m, oggi):
+    """«GG/MM» di ERRORI.md (senza anno) → data: l'anno di oggi, o quello prima se cadrebbe nel futuro."""
+    for anno in (oggi.year, oggi.year - 1):
+        try:
+            d = datetime.date(anno, int(m), int(g))
+        except ValueError:
+            return None
+        if d <= oggi:
+            return d
+    return None
+
+
+def errori_tornati(testo, dal, oggi):
+    """I ritorni scritti in docs/ERRORI.md, nelle due forme vere del file: «(GG/MM, tornato [il] GG/MM [e il GG/MM])»
+    nella parentesi della voce = la voce stessa tornata quei giorni; «Torna E<n> [ed RVC E<m>]» = quelle sigle tornate
+    il giorno della voce («RVC» vale solo per la sigla che segue). → (ritorni in [dal, oggi], ritorni in tutto il file),
+    per sigla. Del testo delle voci escono solo le sigle."""
+    finestra, tutto = Conta(), Conta()
+    for riga in testo.splitlines():
+        m = VOCE_ERRORE.match(riga.strip())
+        if not m:
+            continue
+        sigla, par = re.sub(r'\s+', ' ', m.group(1).strip()), m.group(2) or ''
+        date = [data_dm(g, mm, oggi) for g, mm in GIORNO_DM.findall(par)]
+        eventi = []
+        k = par.find('tornat')
+        if k >= 0:
+            eventi += [(sigla, data_dm(g, mm, oggi)) for g, mm in GIORNO_DM.findall(par[k:])]
+        for t in TORNA.finditer(par + ' ' + m.group(3)):
+            eventi += [(re.sub(r'\s+', ' ', s), date[0] if date else None) for s in SIGLA.findall(t.group(1))]
+        for s, d in eventi:
+            tutto[s] += 1
+            if d and dal <= d <= oggi:
+                finestra[s] += 1
+    return finestra, tutto
+
+
+def ha_prezzo(m):
+    try:
+        gt.prezzo(m)
+        return True
+    except gt.ErroreGemello:
+        return False
+
+
+def pagella(reg, giorni, ora):
+    """Il conto della settimana: soli numeri e nomi tecnici. Un motore che il gemello non prezza fermerebbe tutto con
+    ErroreGemello: qui (e solo qui) costo 0 e chiamate contate a parte, mai un prezzo inventato (E21)."""
+    da, a = iso_ms(ora - datetime.timedelta(days=giorni)), iso_ms(ora)
+    oggi, dal = datetime.date.fromisoformat(giorno_it(a)), datetime.date.fromisoformat(giorno_it(da))
+    anno, numero, _ = oggi.isocalendar()
+    E = {'pagella': 1, 'settimana': f'{anno}-W{numero:02d}', 'giorno': oggi.isoformat(), 'giorni': giorni,
+         'finestra': {'da': da, 'a': a}, 'registro_mb': None, 'controlli': None, 'fermate': None, 'rumore_pct': None,
+         'rifare_usd': None, 'aiutanti': None, 'chat_senza_prezzo': None, 'errori': None}
+    errori = leggi(os.path.join('docs', 'ERRORI.md'))
+    if errori:
+        fin, tutto = errori_tornati(errori, dal, oggi)
+        ordine = sorted(fin, key=lambda s: (-fin[s], s.startswith('RVC'), int(re.sub(r'\D', '', s) or 0)))
+        E['errori'] = {'tornati': sum(fin.values()), 'per_sigla': {s: fin[s] for s in ordine},
+                       'in_tutto': dict(sorted(tutto.items())), 'da_alzare': [s for s in ordine if tutto[s] >= 2]}
+    if not (reg and os.path.isfile(reg)):
+        return E
+    E['registro_mb'] = round(os.path.getsize(reg) / 1e6, 1)
+    vero = gt.costo
+
+    def costo(m, *x, **k):
+        return vero(m, *x, **k) if ha_prezzo(m) else 0.0
+    gt.costo = costo
+    try:
+        b = blocchi(reg, da, a)
+        C, _ = casi_bolletta(reg, da, a)
+    finally:
+        gt.costo = vero
+    R = [{'controllo': 'fine turno ' + n, 'fermate': v['volte'], 'rifare_usd': round(v['spesa_dopo_usd'], 4),
+          'quasi_uguali': v['riscritture_quasi_uguali'], 'rumore_pct': round(100 * v['riscritture_quasi_uguali'] / v['volte'], 1)}
+         for n, v in b['fine_turno'].items()]
+    R += [{'controllo': 'strumento ' + n, 'fermate': v['volte'], 'rifare_usd': round(v['spesa_riuso_usd'], 4),
+           'quasi_uguali': None, 'rumore_pct': None} for n, v in b['strumenti'].items()]
+    R.sort(key=lambda x: (-x['fermate'], -x['rifare_usd'], x['controllo']))
+    ft = [x for x in R if x['quasi_uguali'] is not None]
+    nft = sum(x['fermate'] for x in ft)
+    E.update(controlli=R, fermate=sum(x['fermate'] for x in R), rifare_usd=round(sum(x['rifare_usd'] for x in R), 4),
+             rumore_pct=round(100 * sum(x['quasi_uguali'] for x in ft) / nft, 1) if nft else None)
+    per, manca, chat_manca = collections.defaultdict(lambda: {'chiamate': 0, 'usd': 0.0}), Conta(), 0
+    for _, chi, m, usd in C.get('chiamate', []):
+        if not ha_prezzo(m):
+            if chi == 'aiutanti':
+                manca[gt.modello(m)] += 1
+            else:
+                chat_manca += 1
+        elif chi == 'aiutanti':
+            per[NOME_MOTORE.get(gt.modello(m), m)]['chiamate'] += 1
+            per[NOME_MOTORE.get(gt.modello(m), m)]['usd'] += usd
+    E['aiutanti'] = {'quanti': len(C.get('aiutanti', [])), 'usd': sum(x['usd'] for x in per.values()),
+                     'per_motore': dict(sorted(per.items(), key=lambda x: -x[1]['usd'])), 'senza_prezzo': dict(manca)}
+    E['chat_senza_prezzo'] = chat_manca
+    return E
+
+
+def riga_pagella(E):
+    """La riga di docs/misure/pagella-storia.jsonl: soli numeri e nomi tecnici."""
+    A, R = E['aiutanti'] or {}, E['errori'] or {}
+    return {'settimana': E['settimana'], 'giorno': E['giorno'], 'giorni': E['giorni'], 'fermate': E['fermate'],
+            'rumore_pct': E['rumore_pct'], 'rifare_usd': E['rifare_usd'],
+            'controlli': {x['controllo']: x['fermate'] for x in E['controlli'] or []},
+            'errori_tornati': R.get('tornati'), 'errori_da_alzare': R.get('da_alzare', []),
+            'aiutanti_usd': round(A['usd'], 4) if A else None,
+            'aiutanti_per_motore': {m: round(x['usd'], 4) for m, x in A.get('per_motore', {}).items()},
+            'senza_prezzo': sum(A.get('senza_prezzo', {}).values()) if A else None}
+
+
+def storia_pagella(E, scrivi_riga):
+    """→ (riga della settimana prima o None, 'nuova' | 'aggiornata' | None). La «prima» è l'ultima settimana più vecchia
+    di questa. Rilanciata nella stessa settimana ISO la riga si sostituisce. Righe illeggibili: restano come sono.
+    Scrive in un file accanto e poi lo sostituisce (mai un file a metà). Non fa commit."""
+    file = os.path.join(P, STORIA_PAGELLA)
+    righe = []
+    try:
+        with open(file, encoding='utf-8') as f:
+            righe = [x.rstrip('\n') for x in f if x.strip()]
+    except OSError:
+        pass
+    lette = []
+    for x in righe:
+        try:
+            v = json.loads(x)
+        except ValueError:
+            v = None
+        lette.append(v if isinstance(v, dict) else None)
+    prima = max((v for v in lette if v and str(v.get('settimana', '')) < E['settimana']),
+                key=lambda v: str(v.get('settimana')), default=None)
+    if not scrivi_riga:
+        return prima, None
+    nuova = json.dumps(riga_pagella(E), ensure_ascii=False)
+    pos = [i for i, v in enumerate(lette) if v and v.get('settimana') == E['settimana']]
+    if pos:
+        righe[pos[0]] = nuova
+        righe = [x for i, x in enumerate(righe) if i not in pos[1:]]
+    else:
+        righe.append(nuova)
+    try:
+        os.makedirs(os.path.dirname(file), exist_ok=True)
+        with open(file + '.tmp', 'w', encoding='utf-8') as f:
+            f.write('\n'.join(righe) + '\n')
+        os.replace(file + '.tmp', file)
+    except OSError:
+        return prima, 'errore'
+    return prima, 'aggiornata' if pos else 'nuova'
+
+
+def freccia(ora, prima):
+    if ora is None or prima is None:
+        return ''
+    return ' ▲' if ora > prima else ' ▼' if ora < prima else ' ='
+
+
+def tabella_pagella(E, prima, stato):
+    f = E['finestra']
+    righe = [f"Pagella · settimana {E['settimana']} · ultimi {E['giorni']} giorni: {f['da'][:16]} → {f['a'][:16]} (UTC) · "
+             + (f"registro {E['registro_mb']} MB" if E['registro_mb'] is not None else 'registro assente')]
+    pc = (prima or {}).get('controlli') if prima else None
+    if E['controlli'] is None:
+        righe.append('registro assente: controlli, rumore e aiutanti non misurati')
+    elif not E['controlli']:
+        righe.append('nessuna fermata nella finestra')
+    else:
+        righe.append('controllo · fermate (settimana prima) · $ rifare · rumore = riscritto quasi uguale')
+        for x in E['controlli'][:PRIMI]:
+            vs = '' if not isinstance(pc, dict) else (f"{freccia(x['fermate'], pc[x['controllo']])} ({pc[x['controllo']]})"
+                                                       if x['controllo'] in pc else ' nuovo')
+            righe.append(f"{x['controllo']} · {x['fermate']}{vs} · {x['rifare_usd']:.2f} $ · "
+                         + ('—' if x['rumore_pct'] is None else f"rumore {x['rumore_pct']} %"))
+        if len(E['controlli']) > PRIMI:
+            righe[-1] += f" · altri {len(E['controlli']) - PRIMI} controlli: {sum(x['fermate'] for x in E['controlli'][PRIMI:])} fermate"
+    R = E['errori']
+    if R is None:
+        righe.append('errori tornati: docs/ERRORI.md assente')
+    else:
+        sig = [f"{s} ×{n}" + (f" ⬆ difesa da alzare ({R['in_tutto'][s]} in tutto)" if s in R['da_alzare'] else '')
+               for s, n in R['per_sigla'].items()]
+        righe.append(f"errori tornati: {R['tornati']}" + (' · ' + ' · '.join(sig[:SIGLE_MAX]) if sig else '')
+                     + (f" · +{len(sig) - SIGLE_MAX}" if len(sig) > SIGLE_MAX else ''))
+    A = E['aiutanti']
+    if A is not None:
+        mot = [f"{m} {x['chiamate']} chiamate {x['usd']:.2f} $" for m, x in A['per_motore'].items()]
+        sp = [f"{m} {n} chiamate (costo 0)" for m, n in A['senza_prezzo'].items()]
+        righe.append(f"aiutanti: {A['quanti']} · {A['usd']:.2f} $" + (' · ' + ' · '.join(mot) if mot else '')
+                     + (' · senza prezzo nel gemello: ' + ', '.join(sp) if sp else '')
+                     + (f" · chat: {E['chat_senza_prezzo']} chiamate senza prezzo" if E['chat_senza_prezzo'] else ''))
+    if not prima:
+        righe.append(f"rispetto alla settimana prima: nessuna riga in {STORIA_PAGELLA}")
+    else:
+        def c(nome, ora, p, fmt='{}', unita=''):
+            if ora is None:
+                return f"{nome} —"
+            return f"{nome} {fmt.format(ora)}{unita}{freccia(ora, p)} ({'—' if p is None else fmt.format(p)})"
+        righe.append(f"rispetto a {prima.get('settimana')}: " + ' · '.join([
+            c('fermate', E['fermate'], prima.get('fermate')),
+            c('rumore', E['rumore_pct'], prima.get('rumore_pct'), unita=' %'),
+            c('$ rifare', E['rifare_usd'], prima.get('rifare_usd'), '{:.2f}'),
+            c('errori tornati', (R or {}).get('tornati'), prima.get('errori_tornati')),
+            c('$ aiutanti', A['usd'] if A else None, prima.get('aiutanti_usd'), '{:.2f}')]))
+    righe.append(f"storia: {STORIA_PAGELLA} · " + {'nuova': 'riga nuova', 'aggiornata': 'riga della settimana aggiornata',
+                                                   'errore': 'non scritta (errore di scrittura)'}.get(stato, 'non scritta (registro assente)'))
+    return '\n'.join(righe)
+
+
 def main(argv):
     global P
     args = list(argv)
-    if not args or args[0] not in ('misura', 'blocchi', 'bolletta', 'porta'):
+    if not args or args[0] not in ('misura', 'blocchi', 'bolletta', 'porta', 'pagella'):
         print(__doc__.strip())
         return 0 if not args else 2
     opz = {}
     i = 1
     while i < len(args):
-        if args[i] in ('--da', '--a', '--registro', '--progetto', '--giorno', '--prima') and i + 1 < len(args):
+        if args[i] in ('--da', '--a', '--registro', '--progetto', '--giorno', '--prima', '--giorni') and i + 1 < len(args):
             opz[args[i][2:]] = args[i + 1]
             i += 2
         elif args[i] == '--json':
@@ -1166,6 +1397,28 @@ def main(argv):
         if not os.environ.get('CLAUDE_PROJECT_DIR'):
             print(json.dumps(b, ensure_ascii=False, indent=1) if opz.get('json') else
                   (tabella_blocchi(b) if b else 'registro assente'))
+        return 0
+    if args[0] == 'pagella':
+        try:
+            giorni = int(opz.get('giorni') or 7)
+            if not 1 <= giorni <= 366:
+                raise ValueError
+        except ValueError:
+            print('--giorni vuole un numero intero da 1 a 366', file=sys.stderr)
+            return 2
+        if da or a:
+            print('`pagella` misura gli ultimi --giorni: senza --da e --a', file=sys.stderr)
+            return 2
+        try:
+            ora = ora_pagella()
+        except ValueError:
+            print('PAGELLA_ORA non valida: usa la forma 2026-12-19T12:00 (UTC)', file=sys.stderr)
+            return 2
+        E = pagella(reg, giorni, ora)
+        prima, stato = storia_pagella(E, E['controlli'] is not None)
+        if not os.environ.get('CLAUDE_PROJECT_DIR'):
+            print(json.dumps(dict(E, prima=prima, storia=stato), ensure_ascii=False, indent=1) if opz.get('json')
+                  else tabella_pagella(E, prima, stato))
         return 0
     if args[0] == 'porta':
         if da or a:

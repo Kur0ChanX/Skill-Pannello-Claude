@@ -1003,6 +1003,32 @@ def da_ripetere(voci):
     return riga
 
 
+PAGELLA = "pagella-settimana.json"  # in .git/: la settimana ISO dell'ultimo «📊 Pagella» (C19 T5 P2; mai nel progetto)
+
+
+def pagella_settimana():
+    """C19 T5 P2: la prima volta in una settimana ISO nuova (ora italiana, come F38) → la riga che NOMINA la pagella;
+    non la lancia (l'avvio ha un tetto di tempo). Senza .git/ o senza tools/registro.py (il kit vive anche in progetti
+    che non ce l'hanno): '' e niente segnato. Segno non scritto → '' (sennò tornerebbe a ogni avvio)."""
+    cartella = os.path.join(CWD or ".", ".git")
+    if not os.path.isdir(cartella) or not os.path.isfile(os.path.join(CWD or ".", "tools", "registro.py")):
+        return ""
+    anno, numero, _ = oggi_italiano().isocalendar()
+    settimana = f"{anno}-W{numero:02d}"
+    try:
+        with open(os.path.join(cartella, PAGELLA), encoding="utf-8") as f:
+            if json.load(f).get("settimana") == settimana:
+                return ""
+    except (OSError, ValueError, AttributeError):
+        pass
+    try:
+        with open(os.path.join(cartella, PAGELLA), "w", encoding="utf-8") as f:
+            json.dump({"settimana": settimana}, f)
+    except OSError:
+        return ""
+    return "📊 Pagella della settimana: python3 -I tools/registro.py pagella"
+
+
 def ripeti_avvio():
     """F38: all'avvio la stessa riga di `--aspettano` (stesso segno del giorno), col rimando a «Domande scadute»."""
     prima = aspettano_te("", 3).split("\n", 1)[0]
@@ -1219,7 +1245,7 @@ if __name__ == "__main__":
         segno = ""
     riavvio = False
     avvisi, tempi = [], []
-    passi = ["ramo", "scorte", "altri rami", "messaggi di Mario", "Aspetta Mario", "da ripetere", "promesse", "difetti dei giri"]
+    passi = ["ramo", "scorte", "altri rami", "messaggi di Mario", "Aspetta Mario", "da ripetere", "promesse", "pagella", "difetti dei giri"]
     difetti = avvia_difetti()  # C505: in sottofondo, letto alla fine
 
     def fase(nome, funzione, *argomenti):
@@ -1275,6 +1301,7 @@ if __name__ == "__main__":
                        fase("scrematura", scrematura, riavvio),
                        fase("promesse", promesse_aperte, riavvio),
                        fase("risposte dell'Atlante", risposte_atlante)]
+        avvisi.append(fase("pagella", pagella_settimana))  # C19 T5 P2: una volta a settimana, solo il comando
         avvisi.append(fase("difetti dei giri", riga_difetti, difetti))
         avvisi.insert(0, frase) if riavvio else avvisi.append(frase)
         if riavvio:  # C6 01-3: le frasi fisse già dette in questa sessione non si ripetono, resta il rimando
