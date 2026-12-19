@@ -1,12 +1,13 @@
-# Ultima risposta di Claude (19/12/2026 11:46 ora italiana)
+# Ultima risposta di Claude (19/12/2026 13:43 ora italiana)
 
 ✅ **FATTO**
-- **Titolo della chat.** Dopo ogni riassunto il «
+- **La pagella della settimana è nel kit e ha già dato la prima misura vera.** Le prove sono 73 verdi su 73; tutto è su GitHub.
+- Cosa dice la prima pagella (questa chat, ultimi 7 giorni):
 
-## Domande a Mario
-
-❓» spariva dal titolo e un controllo mi fermava due volte. Ora il conto regge il riassunto: il titolo di adesso è uscito giusto al primo colpo («Casa del Kit r9 ❓1»).
-- **Promesse.** Una frase al futuro dentro il mio «PARERE» non mi ferma più. Fuori dal parere il controllo resta com'era.
-- **Numeri delle domande.** Il programma che dà il numero ne ridava uno già usato: stamattina mi ha riproposto B349. Ora un numero dato non torna più. Il prossimo è B350.
-- Prova: ogni correzione era rossa prima e verde dopo; tutte le prove del kit sono 68 verdi su 68. Tutto è salvato su GitHub.
-- Vale …
+| Voce | Numero |
+|---|---|
+| Controllo che mi ha fermato di più | quello delle notifiche non lette: 8 volte, il più caro |
+| Titolo della chat | 8 fermate (corretto stamattina) |
+| Promesse | 6 fermate (corretto stamattina) |
+| Errori tornati | 7; uno è tornato 2 volte (l'ora scritta a mano): la pagella lo segna «difesa da alzare» |
+| Aiutanti | 46 in 7 giorni, 204 $ a listino: Fable 139 $, …
