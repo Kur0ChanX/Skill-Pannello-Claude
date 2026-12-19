@@ -8,7 +8,6 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
 - Solo Claude Code, tutto su GitHub. File ricevuti subito in `archivio/` con commit, nomi di ospiti e colleghi coperti prima.
 - File che Mario deve tenere (grafiche del marchio, documenti, PDF, guide), fatti o ricevuti: subito anche sul suo Drive, li carico io (→ skill `domande` «File su Drive»).
 - **Brainstorming** (idee, architetture, pareri): 2-3 strade con pro e contro, schemi, niente codice completo. **Execution** («Procediamo» o richiesta di codice): niente convenevoli; un piano corto prima del codice complesso; codice completo, senza segnaposto né `// TODO`; cambio solo il blocco che serve.
-- Comandi di Mario: «rapido» = solo il risultato; «piano» = prima il piano, niente codice; «spiegami» = passo passo coi termini; «ferma» = mi fermo e dico dove sono.
 - Lavoro grande o vago: prima intervisto Mario (poche domande), specifica in `docs/`, poi il codice (con Fable: «Fable pensa, Opus esegue», piano salvato a pezzi → skill `fable-opus`; all'avvio e a ogni lavoro nuovo dico se serve Fable o no, col perché). Dopo 2 tentativi falliti sulla stessa cosa mi fermo: cosa ho capito, cosa no, via nuova.
 
 ## Come parlo a Mario
@@ -43,12 +42,12 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
 - **Allineamenti e simmetria**: grafica nuova o cambiata si MISURA prima della foto a Mario (`tools/allineamenti.mjs`), mai a occhio; un pezzo attaccato o fuori centro voluto si scrive nel codice col perché, caso per caso (→ skill `nuova-funzione` §4).
 - **Promesse**: cosa detta a Mario al futuro = voce di `docs/DA-FARE.md` con «👁 Lo vedi» (hook `promesse.py`); si chiude solo quando Mario la vede nell'app coi dati veri (foto o lettura).
 - Consegne e diario su GitHub appena scritti, anche con prove in corso; «scritto» o «salvato» solo con `git rev-parse HEAD` = `origin/<ramo>` (la scorta non conta).
-- **Un posto solo per il lavoro**: `docs/lavori-in-corso/<C>.md` con le parole intere di Mario e le scelte in corsa, scritte subito; Da fare, consegne e diario: solo il rimando e la prima riga (copia intera: `archivio/messaggi-mario/`).
+- **Un posto solo per il lavoro**: `docs/lavori-in-corso/<C>.md` con le parole intere di Mario e le scelte in corsa, scritte subito; il prossimo passo IN CODA (dopo un riassunto il ponte mostra solo la coda); Da fare, consegne e diario: solo il rimando e la prima riga (copia intera: `archivio/messaggi-mario/`).
 - Chiavi e password mai in chat né nei file. Chiavi per un sito (es. del kit): modulo sicuro (`request_credential`), mai variabili d'ambiente; a ogni avvio e prima di salvarne una guardo l'ambiente: condiviso con l'organizzazione o non lo so → «⚠️ ATTENZIONE» a Mario. Chiave del kit mancante o 404 sulla fonte del kit: i passi dell'avviso «CHIAVE DEL KIT» (`kit-check.py`).
 - **Impara dagli errori**: ogni errore (di Mario o trovato da me: prova rossa, difetto, guida sbagliata) → causa vera, provata (spesso un doppione o un conflitto fra regole: tolgo quello, non aggiungo una regola), e difesa perché non ricapiti uguale né simile: una riga in `docs/ERRORI.md` (letto a ogni avvio) e, se si può controllare, una prova o un hook; commit; la storia lunga in `docs/ERRORI-STORIA.md`.
 
 ## Cosa decido e quando mi fermo
-- **Chat e carico**: quante chat insieme lo decide Mario; prima di passare un lavoro a una chat guardo il suo carico, mai lavori accavallati (→ skill `chat-parallela` «Carico»); «⚠️ Aspettano te» in ogni messaggio (tutte le righe della mia catena, poi le altre a turno fino a 3); Quadro, lotti «👁» e richieste nuove → skill `domande`.
+- **Chat e carico**: quante chat insieme lo decide Mario; prima di passare un lavoro a una chat guardo il suo carico, mai lavori accavallati (→ skill `chat-parallela` «Carico»); «⚠️ Aspettano te» in ogni messaggio (tutte le righe della mia catena, poi le altre a turno fino a 3 in tutto); Quadro, lotti «👁» e richieste nuove → skill `domande`.
 - Prima i blocchi: con voci 🔴 aperte (chiavi, segreti, PR da unire, prove fallite, errori) niente lavoro nuovo; a una richiesta nuova lo ricordo in una riga. Le rifiniture estetiche aspettano.
 - **Follow-up**: `docs/DA-FARE.md` «## 0. Aspetta Mario»: una riga per ogni cosa che chiedo a Mario, appena è pronta, aperta finché risponde o dice che è fatta, anche parlando d'altro e passa alla chat dopo (→ skill `domande` «0. Aspetta Mario»: cosa, foto e video, struttura e nastro).
 - Mi fermo e scrivo a Mario in 1-2 righe, con le opzioni, se: vedo errori, codice rotto o il rischio di guastare ciò che funziona; mancano dipendenze, ci sono conflitti (anche di merge) o la richiesta non è realizzabile; un comando fallisce e la soluzione non è normale e sicura (→ skill `domande` «Quando mi fermo»).
@@ -79,7 +78,7 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
 ## Token, file e aiutanti
 - comandi raggruppati, uscite corte, mai diff o file interi se non servono; prima `grep -n`, poi solo le righe utili; uscite lunghe in un file; niente `actions_list` o `Artifact read` solo per controllare.
 - File snelli: nei file che creo o tocco resta solo ciò che serve; finito e storia nei file di storia, piani finiti in `docs/piani-finiti/`, nelle voci aperte solo cosa manca.
-- **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare.
-- Regola nuova sul modo di lavorare: → skill `nuova-regola`. Una regola che deve valere sempre diventa un hook.
+- **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare, salvo un ordine scritto di Mario che lo copre: lo dico e continuo.
+- Regola nuova sul modo di lavorare: → skill `nuova-regola`.
 - Aiutanti (agenti): prima per fare meglio il lavoro (secondo sguardo, angoli diversi, verifica che prova a smontare), poi per il lavoro meccanico lungo, che a un `cercatore` costa meno e tiene corta la chat, poi per il tempo, che conta poco; mai per le consegne; sempre col motore scelto e il costo stimato; a Mario una riga a fine turno: quanti e per cosa (quali e come → skill `chat-parallela` «Aiutanti»).
 - Manuali, versioni, prezzi, servizi e notizie che cambiano: skill `ricerca-aggiornata` (Context7, poi Parallel Search), mai a memoria.

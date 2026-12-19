@@ -4,8 +4,8 @@
 SessionStart (startup|resume), zero token. Legge docs/kit-progetto/VERSIONE («kit N.M · gg/mm/aaaa · Preferenze vN») e
 controlla che coincida con la testata di docs/kit-progetto/REGOLE.md («kit N.M») e con la riga «vN · gg/mm/aaaa» in
 testa a docs/kit-progetto/PREFERENZE-CHAT.txt e a docs/PREFERENZE-CLAUDE.md (se c'è). Avvisa anche se CLAUDE.md non
-importa REGOLE.md (le regole del kit non arriverebbero a Claude) e se i tetti sono superati (CLAUDE.md ~1.000 token,
-REGOLE.md ~6.475, stimati dai caratteri). Nel repo fonte del kit (c'è tools/fai-kit.py) lancia anche `fai-kit.py --controlla`;
+importa REGOLE.md (le regole del kit non arriverebbero a Claude) e se i tetti sono superati (numeri in TETTI qui
+sotto, token stimati dai caratteri). Nel repo fonte del kit (c'è tools/fai-kit.py) lancia anche `fai-kit.py --controlla`;
 negli altri `tools/scarica-kit.py --versione`: kit più nuovo nella fonte → «KIT NUOVO» (C259). Kit 58 (Mario 29/11): anche
 senza la variabile RVC_KIT_TOKEN (la chiave del modulo sicuro la mette il proxy); fonte che non si legge → «ATTENZIONE kit»
 coi passi della chiave, scritti da scarica-kit.py (modulo sicuro, mai variabili; 404 con la chiave → prima la pagina). Al primo avvio anche
