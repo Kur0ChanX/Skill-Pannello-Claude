@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-16 09:35 · 01Rwcxc48Y5h
-Deve imparare nel tempo deve allenarsi da sola e migliorarsi sempre da sola
-
-## 2026-12-16 10:04 · 01Rwcxc48Y5h
-Tutto il kit Ynoy e compattazione Ynoy regole  preferenze ecc ecc deve migliorarsi nel tempo da solo sempre di più e capire se eventuali conflitto e problemi e migliorarsi ottimizzarsi  sempre senza creare conflitti o rovinare il codice
-
-## 2026-12-16 11:10 · 01Rwcxc48Y5h
-1
-
 ## 2026-12-16 11:20 · 01Rwcxc48Y5h
 avvisami quando possiamo lavorare con opus
 
@@ -121,3 +112,13 @@ Verifica in tutte le parti del kit completo se si può fare di meglio pensando a
 
 ## 2026-12-19 00:29 · 01WTjqUtM4X1
 IL KIT È IL CUORE DI CLOUDE DEVE FUNZIONARE AL MEGLIO E AUTOMIGLIORARSI NEL TEMPO
+
+## 2026-12-19 01:54 · 01WTjqUtM4X1
+quello che è stato bloccato è stato per errore riparti
+
+## 2026-12-19 01:57 · 01WTjqUtM4X1
+La strada giusta è la chiave del kit, che in questo ambiente manca. Con quella i file si scaricano col programma ufficiale, senza messaggi.
+l'ho messa la chiave di chiama Key KitYnoy
+
+## 2026-12-19 02:13 · 01WTjqUtM4X1
+ma a cosa ti serve la chiave significa che vive ancora il kit su rvc legato a un progetto di un cliente???
