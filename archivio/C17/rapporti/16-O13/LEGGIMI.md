@@ -32,3 +32,10 @@ Perché: `.claude/hooks/avvio-check.py` (m2) si decomprime a 28.273 byte ma la s
 | `tools/test-promesse.py` | 2488 | `065d05576757e69a` |
 | `tools/test-pulisci-scorte.py` | 1166 | `9392be94e24518bf` |
 | `tools/test-skill-intestazioni.py` | 4281 | `b66140a43f396a44` |
+
+## Unione meccanica a tre vie (19/12 01:33, `copioni/o13-unisci.py`, in una cartella a parte: niente nel repo)
+- BASE: trovata per tutti nella storia git con l'impronta dell'elenco (commit `3ef5fae8`); per 4 file «manca» (nel kit dell'11/12 non c'erano: base vuota).
+- LORO = base + pezzo: per tutti e 16 la sha256 è uguale alla colonna «Kit 82» dell'elenco. Pezzi e base sono quindi giusti (doppia prova).
+- Unione pulita, 7 file: `.claude/hooks/promesse.py`, `.claude/skills/nuova-funzione/SKILL.md`, `.claude/skills/pr/SKILL.md`, `tools/archivio-messaggi.py` e `tools/test-archivio-messaggi.py` (questi due da noi mai cambiati: si prende il Kit 82), `tools/test-ponte-riassunto.py`, `tools/test-promesse.py`.
+- Con conflitti, 9 file (12 punti): `.claude/hooks/scorta.py` 4; uno ciascuno `.claude/hooks/ponte-riassunto.py`, `tools/test-avvio-check.py`, `tools/test-numero-scheda.py`, `tools/test-pulisci-scorte.py`; e i 4 a base vuota, dove tutto il file è un conflitto solo (da confrontare a due): `.claude/agents/analista.md`, `.claude/agents/cercatore.md`, `tools/test-aiutanti.py`, `tools/test-skill-intestazioni.py`.
+- Da fare: il giudizio sui 9 (un aiutante Fable, ricetta di K4), i 2 pezzi mancanti, le prove su una copia del repo. Niente è ancora al suo posto nel repo.
