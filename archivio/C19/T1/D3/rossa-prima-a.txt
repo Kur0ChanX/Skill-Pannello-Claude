@@ -1,0 +1,23 @@
+# Rossa PRIMA della correzione A (codice di oggi, d72cc8f; prove nuove già scritte)
+
+$ python3 -I tools/test-titolo-giallo.py
+FALLITA: D3: versione r3, righe r3 e r13 della catena (non la 157): blocca con ❓2 · Segno delle domande nel titolo «💚 🧪 Concierge r3 ❓1 · lavoro» (era «💚 🧪 Concierge r3 · lavoro»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in chat da QUESTA sessione (righe col suo nome e numero in «## 0. Aspetta Mario»), niente se non ne ha fatte; C536): rinomina SOLO col titolo «💚 🧪 Concierge r3 ❓1 · lavoro» (set_session_title). NON riscrivere il messaggio; chiudi con 3-5 parole (se un altro avviso di questo Stop chiede di riscrivere una parte, riscrivi solo quella).
+
+uscita: 1
+
+$ python3 -I tools/test-titolo.py
+FALLITA: registro r8, righe r7 e r8 (🔎 e altra catena no): ❓2, una riga sola · ''/usr/local/bin/python3: can't open file '/tmp/claude-0/s/221577547265/scratchpad/t1-d3/repo/tools/titolo.py': [Errno 2] No such file or directory
+
+uscita: 1
+
+# Ogni caso nuovo, chiamando segno_domande di oggi (la prova si ferma al primo rosso)
+ROSSA · 📗 🧪 Casa del Kit r8 · lavoro → 📗 🧪 Casa del Kit r8 ❓1 · lavoro · voluto ❓2
+VERDE · 🟢 🧪 Principale 467 · lavoro → 🟢 🧪 Principale 467 ❓1 · lavoro · voluto ❓1
+VERDE · 📗 🧪 Casa del Kit 12 · lavoro → 📗 🧪 Casa del Kit 12 ❓1 · lavoro · voluto ❓1
+ROSSA · 🟢 🧪 Principale r5 · lavoro → 🟢 🧪 Principale r5 · lavoro · voluto ❓1
+
+# Aggiunta: caso vecchio di tools/test-titolo-forma.py riscritto (afferma la regola vecchia), sul codice di oggi
+$ python3 -I tools/test-titolo-forma.py | grep -v "^ok"
+NO  01-1: riga di un'altra versione (r4) per la r5 → ❓1 → (uscita vuota)
+ERRORI: 1
+uscita: 1
