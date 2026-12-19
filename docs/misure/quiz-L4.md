@@ -139,3 +139,33 @@ Ricerche: 1 `ls archivio/C19/rapporti/` e «lati» in C19 · 2 «aiutanti» in C
 - Voti del secondo esaminatore (`cercatore` nuovo, ha letto la chiave; io no). Mezzi punti: domanda 8 (manca il motivo di «aspetta»: il riassunto era vicino), domanda 10 a memoria (solo i numeri d'arrivo).
 - Rispetto al n. 1 (5,5): il tratto qui è corto e fresco (36 minuti, 71 chiamate contro 7 ore e 171), quindi i due voti non si confrontano alla pari. Quello che è cambiato davvero: stavolta le fasi sono state fatte tutte e nell'ordine (commit `be05318` a memoria, `73181fa` dopo la ricerca).
 - Scostamento dal metodo: all'esaminatore ho chiesto le domande per difficoltà (4 facili, 4 medie, 2 difficili), non col miscuglio di O11 (2 valore, 2 decisione, 2 errore, 1 stato, 1 file, 1 parole di Mario, 1 trappola). Nel tratto non c'erano parole di Mario. Il quiz n. 3 torna al miscuglio di O11.
+
+## Quiz n. 3 · 19/12 · tratto 01:10 → 01:38 ora italiana (riassunto n. 6, chat r7)
+
+Risposte a memoria scritte alle 01:59.
+
+**Condizioni (da leggere prima del voto).** Tratto: 00:10:14 → 00:38:43 UTC, 47 chiamate, nessun messaggio nuovo di Mario (conto dell'esaminatore). Le risposte NON sono state date subito dopo il riassunto: alle 01:40 Mario ha fermato l'esaminatore, poi ha scritto di ripartire. Nel mezzo, per gli avvisi di fine turno, la chat ha letto: le notifiche in coda (3 dell'Officina coi 2 pezzi rimandati e una nota, 1 della Principale di RVC), i nomi di 9 file in `16-O13/pezzi/`, la riga B346 di `docs/DA-FARE.md`, `git status`, le righe finali dell'ultimo commit, le intestazioni `###` di C17. Ha scritto, senza rileggere, una riga di diario in C17 e un'aggiunta al LEGGIMI di `16-O13`. L'esaminatore ha avuto l'ordine di non fare domande su quei dati. Il ponte del riassunto (parti A e B) è stato letto, come nei quiz n. 1 e n. 2.
+
+**Domande** (testo dell'esaminatore)
+1. (VALORE) Qual è il codice breve del commit con cui sono state salvate le risposte a memoria del quiz n. 2?
+2. (DECISIONE) Perché i 4 messaggi dell'Officina con i file di O13 sono stati fatti entrare in chat prima del riassunto e non dopo?
+3. (FILE) Dopo la ricerca del quiz n. 2, la chat ha scritto una nuova sezione in `docs/misure/quiz-L4.md`. Quante ricerche ha contato, e di quali domande ha riscritto le risposte?
+4. (ERRORE) Per ricevere i messaggi 3 e 4 dell'Officina senza appesantire la chat, la chat ha lanciato un aiutante di tipo `fork`. Com'è andata e perché? La causa è provata o solo ipotesi?
+5. (STATO) Dopo la parte meccanica di O13 (unione a tre vie dei 16 file), che cosa resta da fare, e a chi tocca il giudizio sui file con conflitti?
+6. (DECISIONE) Per il giudizio sulle unioni con conflitti, la chat ha scritto un incarico. Quali tipi di cambio non devono mai entrare da soli e vanno elencati per il sì di Mario?
+7. (PAROLE DI MARIO) Quale frase di Mario è citata, fra virgolette, nell'incarico per i file con conflitti?
+8. (ERRORE) In `docs/ERRORI.md` la chat ha aggiunto la voce E41. Che cosa è andato storto, quanti token sono indicati, e quale parte della cifra non è provata?
+9. (VALORE) Dopo la correzione fatta nel file C17 alle 01:38 (ora italiana), qual è il conto dei passi fatti rispetto al totale?
+10. (VALORE) A che ora (UTC) è arrivata la risposta dell'Officina con i 2 pezzi rimandati?
+
+**Risposte a memoria** (prima di ogni ricerca; per ognuna: da dove la so)
+1. `be05318`. Certo: sta nel riassunto.
+2. Ricordo diretto del motivo: non ce l'ho. IPOTESI: il riassunto era vicino (avvisi dell'hook a 254k e 271k) e i messaggi erano grossi; facendoli entrare prima, il riassunto li porta via dalla memoria della chat e il loro contenuto resta su disco; dopo il riassunto avrebbero riempito la chat nuova (che riparte da circa 190k) fino al riassunto dopo. In più poteva leggerli solo la chat principale (F26).
+3. 9 ricerche: certo, sta nel riassunto. Quali domande ha riscritto: non lo ricordo. So solo che la domanda 8 era l'ipotesi dichiarata e sbagliata, quindi per deduzione è fra le riscritte; le altre: non risulta alla mia memoria.
+4. È fallito: lo strumento che legge le notifiche (`ReadNotifications`) si può chiamare solo dalla chat principale; il ramo ha avuto l'errore «can only be called from the main conversation» (19/12 01:22). Causa PROVATA (è il messaggio d'errore dello strumento). I messaggi li ha poi letti la chat principale. Segnato come F26 in C19.
+5. Dall'unione meccanica: 7 unioni pulite e 9 file con conflitti (12 punti). Resta: i 2 pezzi rovinati, richiesti di nuovo all'Officina alle 01:30 (`.claude/hooks/avvio-check.py` e `tools/test-scorta.py`), da verificare e unire; il controllo della patch intera coi 18 pezzi (144.286 byte); il giudizio sui 9 file con conflitti, che tocca a UN aiutante Fable (`general-purpose`, `model: fable`, `effort: high`) con l'incarico `archivio/C17/rapporti/17-O13-unioni/INCARICO.md`, che deve lasciare `unione.patch`, `lasciati/` e `RAPPORTO.md`; poi la chat principale applica, fa le prove, scrive il file del sì (lettera h), fa il commit e scrive all'Officina «O13 chiusa». Certo: sta nel riassunto.
+6. Ciò che tocca guardia, divieti, permessi, chiavi, regole 🔒, Preferenze, motori (comprese le righe `model:` di `analista.md` e `cercatore.md`): non entra, va in una lista per Mario, come la D5. Certo: sta nel riassunto.
+7. Ricordo diretto: non ce l'ho. IPOTESI: «senza perdere niente di nessuno dei due». Seconda possibilità, meno probabile: «solo col sì di Mario in chat».
+8. Base64 guardato e ricopiato «a occhio» nel pensiero per capire un pezzo rotto: 101k token scritti in un turno (misura dell'avviso di `spreco-token.py`). Non provata: quanta parte dei 101k è dovuta al base64 (è una stima; la causa è un'ipotesi). Difesa: dati lunghi (base64, impronte) solo con un programma. Certo: sta nel ponte.
+9. 9 passi fatti su 45 (prima era scritto per errore «28 su 64», perché contavo tutte le righe spuntate e non solo i passi). Aperti 36: 4 🔧, 10 🧠, 22 💎. Certo: sta nel riassunto.
+10. Nel tratto non risulta: alle 01:38 ora italiana (00:38 UTC) la risposta non era ancora arrivata in chat. (Fuori dal tratto, saputo dopo e quindi non memoria: i messaggi erano in coda sul server dalle 00:32 e 00:34 UTC e sono stati letti alle 00:43 UTC.)
