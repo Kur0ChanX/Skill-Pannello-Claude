@@ -1,12 +1,9 @@
-# Ultima risposta di Claude (19/12/2026 11:46 ora italiana)
+# Ultima risposta di Claude (19/12/2026 13:11 ora italiana)
 
 ✅ **FATTO**
-- **Titolo della chat.** Dopo ogni riassunto il «
+- **Il giro notturno di pulizia lavora sul ramo nuovo.** Oggi è partito alle 11:02 ed è finito verde. Prova: nel suo registro c'è scritto il nome del ramo nuovo, e sul ramo c'è il suo salvataggio. Il passo del trasloco che aspettava questo controllo è chiuso e salvato su GitHub.
+- Il giro ha tolto 8 righe dall'archivio dei tuoi messaggi. Ho controllato: era un doppione (lo stesso messaggio del 12/12 scritto due volte). Prima c'erano 2 copie, ora 1: nessuna tua parola è andata persa.
 
-## Domande a Mario
-
-❓» spariva dal titolo e un controllo mi fermava due volte. Ora il conto regge il riassunto: il titolo di adesso è uscito giusto al primo colpo («Casa del Kit r9 ❓1»).
-- **Promesse.** Una frase al futuro dentro il mio «PARERE» non mi ferma più. Fuori dal parere il controllo resta com'era.
-- **Numeri delle domande.** Il programma che dà il numero ne ridava uno già usato: stamattina mi ha riproposto B349. Ora un numero dato non torna più. Il prossimo è B350.
-- Prova: ogni correzione era rossa prima e verde dopo; tutte le prove del kit sono 68 verdi su 68. Tutto è salvato su GitHub.
-- Vale …
+───
+⚠️ **ATTENZIONE**
+- Un aiutante è ancora al lavoro (pacco dei file fra chat e domande rimaste …
