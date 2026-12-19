@@ -1,12 +1,7 @@
-# Ultima risposta di Claude (19/12/2026 11:46 ora italiana)
+# Ultima risposta di Claude (19/12/2026 13:22 ora italiana)
 
 ✅ **FATTO**
-- **Titolo della chat.** Dopo ogni riassunto il «
-
-## Domande a Mario
-
-❓» spariva dal titolo e un controllo mi fermava due volte. Ora il conto regge il riassunto: il titolo di adesso è uscito giusto al primo colpo («Casa del Kit r9 ❓1»).
-- **Promesse.** Una frase al futuro dentro il mio «PARERE» non mi ferma più. Fuori dal parere il controllo resta com'era.
-- **Numeri delle domande.** Il programma che dà il numero ne ridava uno già usato: stamattina mi ha riproposto B349. Ora un numero dato non torna più. Il prossimo è B350.
-- Prova: ogni correzione era rossa prima e verde dopo; tutte le prove del kit sono 68 verdi su 68. Tutto è salvato su GitHub.
-- Vale …
+- **Tappa 4 chiusa: tutti gli strumenti sono nel kit.** Le prove sono 72 verdi su 72; tutto è su GitHub.
+- Gli ultimi due pezzi:
+  - **Pacco per i file fra chat.** Un programma impacchetta i file e li controlla all'arrivo. Se un pezzo manca o è rovinato dice quale e non scrive niente. Prima si faceva a mano, e un aiutante aveva sbagliato 2 pezzi su 18.
+  - **Domande rimaste indietro** (la tua regola del 19/12). Posso segnare una domanda come importante per l'app. L'elenco «Aspettano te» mette prima le decisive 🛑, poi le importanti, poi le più vecchie. Una volta al giorno il kit …
