@@ -1,0 +1,7 @@
+ERR  D4: tre numeri di fila senza scrivere la riga: B6, B7, B8 (mai due volte lo stesso) · ['B6', 'B6', 'B6']
+ERR  D4: il conto sta in un file solo della sessione (docs/misure/numeri-scheda/) · []
+ERR  D4: --guarda non prende il numero; dopo una presa il prossimo è B7 · ['B1', 'B1', 'B6', 'B1']
+ERR  D4: due chat sullo stesso ramo: un file a testa (niente conflitti di git), numeri diversi · ['B6', 'B6', 'B6'] []
+ERR  D4: riga tolta da DA-FARE.md ma numero nel conto di un'altra chat: B41 · ['B6']
+ERR  D4: senza sessione (computer di casa): file «locale.txt» · ['B6', 'B6'] []
+6 rosse

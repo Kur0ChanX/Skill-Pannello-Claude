@@ -45,5 +45,45 @@ controlla(numero({'archivio/C572/bacheca.json': {'_ultimo': 3, 'schede': {'B300'
           'schede vecchie spostate in archivio (dopo P4): la chiave più alta → B301')
 controlla(numero({'atlante/bacheca.json': 'non è JSON', 'docs/DA-FARE.md': '📮 B5'}) == 'B6', 'JSON rotto: si salta, B6')
 
+
+
+# C19 T1 D4 (19/12, F7/F33/E40): un numero dato non torna più, anche se la sua riga esce da DA-FARE.md.
+def di_fila(file, giri, sessione='cse_AAAABBBBCCCCDDDD'):
+    """→ (uscite dei giri, nomi dei file del conto). Ogni giro: (argomenti in più, sessione o None per quella di base)."""
+    with tempfile.TemporaryDirectory() as radice:
+        for nome, testo in file.items():
+            percorso = os.path.join(radice, nome)
+            os.makedirs(os.path.dirname(percorso), exist_ok=True)
+            with open(percorso, 'w', encoding='utf-8') as f:
+                f.write(testo)
+        uscite = []
+        for argomenti, chi in giri:
+            amb = {k: v for k, v in os.environ.items() if k != 'CLAUDE_CODE_REMOTE_SESSION_ID'}
+            if (chi or sessione) != '-':
+                amb['CLAUDE_CODE_REMOTE_SESSION_ID'] = chi or sessione
+            u = subprocess.run([sys.executable, '-I', STRUMENTO, *argomenti, radice], capture_output=True, text=True, timeout=20, env=amb)
+            uscite.append(u.stdout.strip())
+        conto = os.path.join(radice, 'docs', 'misure', 'numeri-scheda')
+        return uscite, sorted(os.listdir(conto)) if os.path.isdir(conto) else []
+
+
+u, nomi = di_fila({'docs/DA-FARE.md': '📮 B5'}, [([], None), ([], None), ([], None)])
+controlla(u == ['B6', 'B7', 'B8'], f'D4: tre numeri di fila senza scrivere la riga: B6, B7, B8 (mai due volte lo stesso) · {u}')
+controlla(nomi == ['AAAABBBBCCCC.txt'], f'D4: il conto sta in un file solo della sessione (docs/misure/numeri-scheda/) · {nomi}')
+u, nomi = di_fila({'docs/DA-FARE.md': '📮 B5'}, [(['--guarda'], None), (['--guarda'], None), ([], None), (['--guarda'], None)])
+controlla(u == ['B6', 'B6', 'B6', 'B7'], f'D4: --guarda non prende il numero; dopo una presa il prossimo è B7 · {u}')
+u, nomi = di_fila({'docs/DA-FARE.md': '📮 B5'}, [([], 'cse_UNOUNOUNOUNO1'), ([], 'session_DUEDUEDUEDUE2'), ([], 'cse_UNOUNOUNOUNO1')])
+controlla(u == ['B6', 'B7', 'B8'] and nomi == ['DUEDUEDUEDUE.txt', 'UNOUNOUNOUNO.txt'],
+          f'D4: due chat sullo stesso ramo: un file a testa (niente conflitti di git), numeri diversi · {u} {nomi}')
+u, nomi = di_fila({'docs/DA-FARE.md': '📮 B5', 'docs/misure/numeri-scheda/VECCHIA.txt': '40\n'}, [([], None)])
+controlla(u == ['B41'], f'D4: riga tolta da DA-FARE.md ma numero nel conto di un\'altra chat: B41 · {u}')
+u, nomi = di_fila({'docs/DA-FARE.md': '📮 B50', 'docs/misure/numeri-scheda/VECCHIA.txt': '40\n'}, [([], None)])
+controlla(u == ['B51'], f'D4: documenti più avanti del conto: vince il più alto, B51 · {u}')
+u, nomi = di_fila({'docs/DA-FARE.md': '📮 B5', 'docs/misure/numeri-scheda/ROTTO.txt': 'non è un numero', 'docs/misure/numeri-scheda/nota.md': '900'},
+                  [([], None)])
+controlla(u == ['B6'], f'D4: file del conto rotto o estraneo: si salta, B6 · {u}')
+u, nomi = di_fila({'docs/DA-FARE.md': '📮 B5'}, [([], '-'), ([], '-')])
+controlla(u == ['B6', 'B7'] and nomi == ['locale.txt'], f'D4: senza sessione (computer di casa): file «locale.txt» · {u} {nomi}')
+
 print('Tutto verde' if not errori else f'{errori} rosse')
 sys.exit(1 if errori else 0)
