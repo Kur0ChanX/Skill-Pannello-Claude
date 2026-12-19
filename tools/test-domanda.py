@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+# Prova di tools/domanda.py (C19 T4 S4): una domanda a Mario nella forma giusta, con gli stessi controlli dello Stop
+# (pre-volo), il numero da tools/numero-scheda.py, la riga di oggi in «## 0. Aspetta Mario» e il titolo da tools/titolo.py.
+# Progetto finto in una cartella temporanea: hook e impostazioni copiati, niente stato vero.
+# Uso: python3 -I tools/test-domanda.py
+import hashlib, json, os, re, shutil, subprocess, sys, tempfile
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+RADICE = os.path.dirname(QUI)
+ATTREZZO = os.path.join(QUI, "domanda.py")
+PREVOLO = os.path.join(QUI, "prevolo.py")
+TMP = tempfile.mkdtemp()
+CASA = os.path.join(TMP, "casa")
+OGGI = "19/12"
+ok_n = 0
+
+
+def controlla(cond, nome, extra=""):
+    global ok_n
+    if not cond:
+        print("FALLITA:", nome, "·", extra[-1500:])
+        sys.exit(1)
+    ok_n += 1
+
+
+def git(p, *a):
+    return subprocess.run(["git", "-C", p, *a], capture_output=True, text=True).stdout.strip()
+
+
+def progetto(nome):
+    p = os.path.join(TMP, nome)
+    shutil.copytree(os.path.join(RADICE, ".claude", "hooks"), os.path.join(p, ".claude", "hooks"),
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy(os.path.join(RADICE, ".claude", "settings.json"), os.path.join(p, ".claude", "settings.json"))
+    os.makedirs(os.path.join(p, "docs"))
+    with open(os.path.join(p, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n\n## 0. Aspetta Mario\nUna riga per ogni cosa che aspetta Mario (skill domande).\n"
+                "- 18/12 · 🛑 · 🟡 Principale r27 · 📮 B346 · ❓ una domanda di un'altra catena: 1 · uno · 2 · due\n"
+                "\n## 1. Claude da solo\n- niente\n")
+    subprocess.run(["git", "init", "-q", p], check=True)
+    git(p, "add", "-A")
+    subprocess.run(["git", "-C", p, "-c", "user.name=prova", "-c", "user.email=prova@esempio.it", "commit", "-qm", "inizio"],
+                   check=True)
+    return p
+
+
+def impronta(cartella):
+    h = hashlib.sha256()
+    for base, cartelle, file in os.walk(cartella):
+        cartelle.sort()
+        for n in sorted(file):
+            p = os.path.join(base, n)
+            h.update(p.encode())
+            with open(p, "rb") as f:
+                h.update(f.read())
+    return h.hexdigest()
+
+
+def registro(nome, voci):
+    r = os.path.join(TMP, nome + ".jsonl")
+    with open(r, "w", encoding="utf-8") as f:
+        for v in voci:
+            f.write(json.dumps(v, ensure_ascii=False) + "\n")
+    return r
+
+
+def titolo(t):
+    return {"type": "assistant", "message": {"role": "assistant", "content": [
+        {"type": "tool_use", "id": "t", "name": "mcp__claude-code-remote__set_session_title", "input": {"session_id": "s", "title": t}}]}}
+
+
+def utente(testo):
+    return {"type": "user", "message": {"role": "user", "content": testo}}
+
+
+def ambiente():
+    amb = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_PROJECT_DIR", "CLAUDE_CODE_REMOTE_SESSION_ID")}
+    amb.update(HOME=CASA, CLAUDE_CODE_REMOTE_SESSION_ID="cse_PROVA1234567", TITOLO_GIALLO_OGGI=OGGI)
+    return amb
+
+
+def lancia(*argomenti, bozza=None):
+    r = subprocess.run([sys.executable, "-I", ATTREZZO, *argomenti], input=bozza, capture_output=True, text=True,
+                       timeout=60, env=ambiente())
+    return r.returncode, r.stdout, r.stderr
+
+
+def file_blocco(nome, testo):
+    p = os.path.join(TMP, nome + ".md")
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(testo)
+    return p
+
+
+def righe_zero(p):
+    with open(os.path.join(p, "docs", "DA-FARE.md"), encoding="utf-8") as f:
+        testo = f.read()
+    sez = testo.split("## 0. Aspetta Mario", 1)[1].split("\n## ", 1)[0]
+    return [r for r in sez.splitlines() if r.startswith("- ")]
+
+
+def numero_preso(p):
+    try:
+        with open(os.path.join(p, "docs", "misure", "numeri-scheda", "PROVA1234567.txt"), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+# La domanda fermata il 19/12 (B350): scelte «1. … 2. …» su righe separate. Qui senza numero: lo mette lo strumento.
+FERMATA = """❓ DOMANDE
+
+**DOMANDA**
+
+📌 Di cosa parliamo: il testo delle regole del kit, unito fra le nostre e quelle dell'altro progetto. Cambiano 5 punti.
+
+A cosa serve: senza questa risposta il trasloco non parte.
+
+1. Sì: metti il testo unito com'è, col blocco dell'altro progetto.
+2. Sì al resto, ma il blocco 🔒 resta il nostro.
+3. Aspetta: voglio cambiare una frase (scrivimi quale).
+
+💡 Consiglio: la 1. Qui lavoriamo già così.
+"""
+GIUSTA = FERMATA.replace("1. Sì: metti", "1 · Sì: metti").replace("2. Sì al resto", "2 · Sì al resto").replace(
+    "3. Aspetta", "3 · Aspetta")
+SENZA_PUNTINA = GIUSTA.replace("📌 Di cosa parliamo: ", "")
+SENZA_CONSIGLIO = GIUSTA.replace("💡 Consiglio: la 1. Qui lavoriamo già così.\n", "")
+DECISIVA = """❓ DOMANDE
+DOMANDA: quale progetto prova per primo il kit nuovo?
+📌 Di cosa parliamo: il kit che si aggiorna da solo; il primo progetto che lo prova rischia di più. A cosa serve: senza risposta il kit resta fermo.
+1 · la guida del parco (consiglio) · 2 · un altro progetto, dimmi quale
+"""
+
+P = progetto("p")
+REG = registro("reg", [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")])
+BASE = ["--progetto", P, "--registro", REG]
+PRIMA, TESTA = impronta(P), git(P, "rev-parse", "HEAD")
+
+# 1. La domanda di oggi fermata: il controllo la prende, niente numero né scritture.
+c, out, err = lancia(file_blocco("fermata", FERMATA), *BASE)
+controlla(c == 1 and "scelte numerate" in out and "B347" not in out, "domanda con «1. …» su righe separate: ferma", out + err)
+controlla(impronta(P) == PRIMA and numero_preso(P) == "", "forma sbagliata: nessun numero preso, niente scritto", out)
+
+# 2. Senza «📌» e senza consiglio: ferma, niente scritto.
+c, out, err = lancia(file_blocco("senza", SENZA_PUNTINA), *BASE)
+controlla(c == 1 and "📌" in out, "blocco senza «📌»: ferma", out + err)
+c, out, err = lancia(file_blocco("senza-consiglio", SENZA_CONSIGLIO), *BASE)
+controlla(c == 1 and "consiglio" in out.lower(), "blocco senza consiglio: ferma", out + err)
+controlla(impronta(P) == PRIMA, "forme sbagliate: niente scritto")
+
+# 3. --guarda sulla forma giusta: passa, nessun numero preso, niente scritto.
+c, out, err = lancia(file_blocco("giusta", GIUSTA), *BASE, "--guarda")
+controlla(c == 0 and "forma giusta" in out, "--guarda sulla forma giusta: passa", out + err)
+controlla(impronta(P) == PRIMA and numero_preso(P) == "", "--guarda: nessun numero, niente scritto", out)
+
+# 4. La stessa corretta: numero preso, riga di oggi, titolo giallo col « ❓1», blocco con «DOMANDA B347».
+c, out, err = lancia(file_blocco("giusta", GIUSTA), *BASE, "--lavoro", "C17")
+controlla(c == 0, "forma giusta: esce 0", out + err)
+controlla(numero_preso(P) == "347", "numero B347 preso con numero-scheda.py", numero_preso(P))
+mie = [r for r in righe_zero(P) if "B347" in r]
+controlla(len(mie) == 1 and re.match(rf"^- {OGGI} · 📒 Casa del Kit r9 · 📮 B347 · ❓ C17, ", mie[0]),
+          "riga di oggi: data, giallo e catena dal titolo, 📮 B347, lavoro", "\n".join(righe_zero(P)))
+controlla("1 · Sì: metti il testo unito" in mie[0] and "(consiglio)" in mie[0] and "3 · Aspetta" in mie[0]
+          and "\n" not in mie[0] and "🛑" not in mie[0], "scelte in una riga col consiglio, niente 🛑", mie[0])
+controlla("📒 🧩 Casa del Kit r9 ❓1 · " in out, "titolo giallo da titolo.py col « ❓1»", out)
+controlla("DOMANDA B347" in out and "1 · Sì: metti" in out, "blocco pronto con «DOMANDA B347»", out)
+controlla("scheda" in out and "commit" in out, "ricorda la scheda della pagina e il commit (non li fa)", out)
+controlla(git(P, "rev-parse", "HEAD") == TESTA, "nessun commit fatto dallo strumento")
+DOPO = impronta(P)
+
+# 5. Rilanciato sullo stesso blocco: stesso numero, nessuna riga in più, nessun numero preso in più.
+c, out, err = lancia(file_blocco("giusta", GIUSTA), *BASE, "--lavoro", "C17")
+controlla(c == 0 and "B347" in out and "B348" not in out, "rilancio: stesso numero B347", out + err)
+controlla(impronta(P) == DOPO and len([r for r in righe_zero(P) if "B347" in r]) == 1 and numero_preso(P) == "347",
+          "rilancio: niente scritto, una riga sola", "\n".join(righe_zero(P)))
+# Anche col blocco già numerato (incollato di nuovo dal messaggio): stesso numero, niente scritto.
+c, out, err = lancia(file_blocco("numerata", GIUSTA.replace("**DOMANDA**", "**DOMANDA B347**")), *BASE, "--lavoro", "C17")
+controlla(c == 0 and "B347" in out and impronta(P) == DOPO, "blocco già numerato: stesso numero, niente scritto", out + err)
+
+# 6. --decisiva: «🛑» nella riga dopo la data e nel blocco; numero nuovo.
+c, out, err = lancia(file_blocco("decisiva", DECISIVA), *BASE, "--decisiva")
+mie = [r for r in righe_zero(P) if "B348" in r]
+controlla(c == 0 and len(mie) == 1 and mie[0].startswith(f"- {OGGI} · 🛑 · 📒 Casa del Kit r9 · 📮 B348 · ❓ quale progetto"),
+          "--decisiva: riga con «🛑» dopo la data", out + err + "\n".join(righe_zero(P)))
+controlla("🛑" in out.split("DOMANDA B348", 1)[-1][:40] and "❓2" in out, "--decisiva: 🛑 nel blocco, titolo «❓2»", out)
+# Rilancio senza --decisiva: la 🛑 già nella riga resta (mai tolta da un rilancio), nessun numero nuovo.
+c, out2, err = lancia(file_blocco("decisiva", DECISIVA), *BASE)
+controlla(c == 0 and "B348" in out2 and [r for r in righe_zero(P) if "B348" in r] == mie and numero_preso(P) == "348",
+          "rilancio della decisiva: stessa riga", out2 + err)
+
+# 7. Il messaggio col blocco pronto, dopo il titolo dato: il pre-volo dello Stop è tutto verde.
+blocco = out.split("--- blocco da incollare ---\n", 1)[1]
+nuovo_titolo = re.search(r"^Titolo: (.+)$", out, re.M).group(1)
+REG2 = registro("reg2", [utente("vai"), titolo(nuovo_titolo)])
+r = subprocess.run([sys.executable, "-I", PREVOLO, "--progetto", P, "--registro", REG2], input="✅ FATTO\n- pronto il piano.\n\n───\n" + blocco,
+                   capture_output=True, text=True, timeout=60, env=ambiente())
+controlla(r.returncode == 0, "messaggio col blocco pronto + titolo dato: pre-volo verde", r.stdout + r.stderr)
+
+# 8. Senza titolo nel registro né --titolo: errore prima di prendere il numero.
+VUOTO = registro("vuoto", [utente("vai")])
+prima = impronta(P)
+c, out, err = lancia(file_blocco("giusta2", GIUSTA.replace("il trasloco", "la prova")), "--progetto", P, "--registro", VUOTO)
+controlla(c == 1 and "--titolo" in (out + err) and impronta(P) == prima, "senza titolo: errore, niente numero", out + err)
+
+print(f"ok {ok_n} controlli · ERRORI: 0")
