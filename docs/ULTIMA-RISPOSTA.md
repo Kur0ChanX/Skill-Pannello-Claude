@@ -1,12 +1,10 @@
-# Ultima risposta di Claude (19/12/2026 11:46 ora italiana)
+# Ultima risposta di Claude (19/12/2026 12:03 ora italiana)
 
 ✅ **FATTO**
-- **Titolo della chat.** Dopo ogni riassunto il «
+- Due aiutanti sono al lavoro, in copie separate del progetto (niente viene applicato finché non lo controllo io):
+  - uno corregge altri 5 difetti piccoli del kit (avviso d'avvio sbagliato, frase della copia di sicurezza poco chiara, e simili);
+  - uno prepara la proposta dei testi: i 9 doppioni e conflitti da togliere da regole e skill, col testo prima e dopo, pronta per la tua lettura.
 
-## Domande a Mario
-
-❓» spariva dal titolo e un controllo mi fermava due volte. Ora il conto regge il riassunto: il titolo di adesso è uscito giusto al primo colpo («Casa del Kit r9 ❓1»).
-- **Promesse.** Una frase al futuro dentro il mio «PARERE» non mi ferma più. Fuori dal parere il controllo resta com'era.
-- **Numeri delle domande.** Il programma che dà il numero ne ridava uno già usato: stamattina mi ha riproposto B349. Ora un numero dato non torna più. Il prossimo è B350.
-- Prova: ogni correzione era rossa prima e verde dopo; tutte le prove del kit sono 68 verdi su 68. Tutto è salvato su GitHub.
-- Vale …
+───
+💡 **PARERE**
+- Correzione a quello che ti ho scritto prima: «tappa 1 chiusa» era vero solo per i difetti che fermavano il lavoro ogni giorno. Rileggendo l'elenco intero dei difetti provati …
