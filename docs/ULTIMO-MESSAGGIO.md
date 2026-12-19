@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (19/12/2026 00:29 ora italiana)
+# Ultimo messaggio di Mario (19/12/2026 02:13 ora italiana)
 
-IL KIT È IL CUORE DI CLOUDE DEVE FUNZIONARE AL MEGLIO E AUTOMIGLIORARSI NEL TEMPO
+ma a cosa ti serve la chiave significa che vive ancora il kit su rvc legato a un progetto di un cliente???
