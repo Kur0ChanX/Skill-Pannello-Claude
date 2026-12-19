@@ -1,12 +1,10 @@
-# Ultima risposta di Claude (19/12/2026 11:46 ora italiana)
+# Ultima risposta di Claude (19/12/2026 12:36 ora italiana)
 
 ✅ **FATTO**
-- **Titolo della chat.** Dopo ogni riassunto il «
+- **Tappa 4 aperta: il piano degli strumenti è scritto e salvato su GitHub.** Sono programmi piccoli che fanno le cose ripetitive al posto mio, così sbaglio meno e spendo meno.
+- Due aiutanti stanno costruendo i primi tre, ognuno in una copia separata del progetto:
 
-## Domande a Mario
-
-❓» spariva dal titolo e un controllo mi fermava due volte. Ora il conto regge il riassunto: il titolo di adesso è uscito giusto al primo colpo («Casa del Kit r9 ❓1»).
-- **Promesse.** Una frase al futuro dentro il mio «PARERE» non mi ferma più. Fuori dal parere il controllo resta com'era.
-- **Numeri delle domande.** Il programma che dà il numero ne ridava uno già usato: stamattina mi ha riproposto B349. Ora un numero dato non torna più. Il prossimo è B350.
-- Prova: ogni correzione era rossa prima e verde dopo; tutte le prove del kit sono 68 verdi su 68. Tutto è salvato su GitHub.
-- Vale …
+| Strumento | A cosa serve |
+|---|---|
+| Domande | Controlla che una domanda per te sia nella forma giusta prima che io la mandi. Prende il numero e scrive la riga in «Aspetta Mario». Oggi la B350 è stata fermata proprio per la forma. |
+| Pre-volo | Fa girare su una bozza del messaggio i controlli che oggi scattano …
