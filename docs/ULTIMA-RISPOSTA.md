@@ -1,12 +1,21 @@
-# Ultima risposta di Claude (19/12/2026 11:46 ora italiana)
+# Ultima risposta di Claude (19/12/2026 22:19 ora italiana)
+
+Ho capito: niente progetto di prova, il kit che si aggiorna da solo parte su tutti i progetti insieme.
 
 ✅ **FATTO**
-- **Titolo della chat.** Dopo ogni riassunto il «
+- La tua risposta è scritta nel piano del trasloco, con le tue parole intere, e la domanda è chiusa. Salvato su GitHub; 73 prove verdi su 73.
+- «Tutti» l'ho letto così: Guida Disneyland, Jona Ordini, SPA Sensorial, EdilCannas e Pronti in Tavola. Restano fuori due progetti, per motivi tecnici:
+  - questo, perché è la casa da cui il kit parte;
+  - RVC, che passa per ultimo perché oggi il kit vive ancora lì. Se volevi dentro subito anche RVC, dimmelo.
+
+───
+💡 **PARERE**
+- La tua …
 
 ## Domande a Mario
 
-❓» spariva dal titolo e un controllo mi fermava due volte. Ora il conto regge il riassunto: il titolo di adesso è uscito giusto al primo colpo («Casa del Kit r9 ❓1»).
-- **Promesse.** Una frase al futuro dentro il mio «PARERE» non mi ferma più. Fuori dal parere il controllo resta com'era.
-- **Numeri delle domande.** Il programma che dà il numero ne ridava uno già usato: stamattina mi ha riproposto B349. Ora un numero dato non torna più. Il prossimo è B350.
-- Prova: ogni correzione era rossa prima e verde dopo; tutte le prove del kit sono 68 verdi su 68. Tutto è salvato su GitHub.
-- Vale …
+❓ **DOMANDE**
+DOMANDA B350
+📌 Di cosa parliamo: per portare il kit nella sua casa nuova ho unito le nostre regole con quelle di RVC. Un pezzo è bloccato col lucchetto e lo cambio solo col tuo sì: quello su sessioni e consegne. Nella versione di RVC dice chiaro «mai una chat nuova per continuare un lavoro»: la chat si riassume da sola e continua, le consegne si fanno solo quando la chat finisce davvero. Niente si allenta. Il trasloco del kit è fermo qui finché rispondi.
+Quale testo metto al posto delle regole di oggi?
+1 · il testo unito com'è, col pezzo sulle sessioni di RVC (consiglio) · 2 · …
