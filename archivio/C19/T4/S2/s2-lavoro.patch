@@ -1,0 +1,601 @@
+diff --git a/tools/lavoro.py b/tools/lavoro.py
+new file mode 100644
+index 0000000..8fb1b12
+--- /dev/null
++++ b/tools/lavoro.py
+@@ -0,0 +1,282 @@
++#!/usr/bin/env python3
++"""Lavoro in corso dopo ogni pezzo: riga del diario, punto esatto, messaggio del commit, controllo «salvato» (C19 T4).
++
++Perché (F16, E20): la chat riscriveva a mano lo stesso blocco di Python ~15 volte al giorno (~400 token l'una) e l'ora
++scritta a mano era spesso sbagliata. Qui l'ora la mette il programma (Europe/Rome).
++Uso, dalla cartella del progetto:
++  python3 -I tools/lavoro.py riga <C> '<testo>' [--punto '<dove sono e prossimo passo>']
++  python3 -I tools/lavoro.py riga <C> - <<'FINE'    testo da stdin (backtick, «$», apostrofi senza pensieri);
++                                                    una riga che comincia con «PUNTO:» e quelle dopo = il punto
++  python3 -I tools/lavoro.py punto <C> '<dove sono e prossimo passo>'   (anche «-» = da stdin)
++  git commit -q -F "$(python3 -I tools/lavoro.py firma '<titolo>' [--coda '<righe finali>'])"
++  python3 -I tools/lavoro.py salvato
++<C>: prefisso del file in docs/lavori-in-corso/ («C1» non prende C10-…); nessuno o più d'uno → errore.
++Dove va la riga «- gg/mm HH:MM · testo»: in fondo all'ULTIMA sezione col titolo che contiene «diario» («## Diario»,
++«### Diario dell'esecuzione» del piano), sopra le righe finali «PUNTO ESATTO» / «PROSSIMO PASSO»; senza una sezione
++così, nasce «## Diario» in coda. Il punto «PUNTO ESATTO (gg/mm HH:MM): …» è sempre l'ULTIMA riga (il ponte dopo il
++riassunto mostra la coda); quelle di prima nella stessa forma si tolgono (mai due), quelle a mano in altra forma restano.
++VINCOLO: mai comandi git che scrivono (add, commit, push…): gli hook del kit guardano i comandi git della chat, e un
++programma che li facesse da dentro li salterebbe. git() accetta solo LETTURA.
++Uscita: 0 fatto · 1 errore o non salvato (una riga che dice cosa). Prova: python3 -I tools/test-lavoro.py
++"""
++import datetime
++import fcntl
++import os
++import re
++import subprocess
++import sys
++import tempfile
++import time
++
++CARTELLA = os.path.join('docs', 'lavori-in-corso')
++LETTURA = ('rev-parse', 'status', 'ls-remote', 'log', 'merge-base', 'rev-list', 'cat-file')
++PUNTO = re.compile(r'PUNTO ESATTO \(\d\d/\d\d \d\d:\d\d\): ')  # solo la forma scritta da qui; si prova a inizio riga
++FINALI = ('PUNTO ESATTO', 'PROSSIMO PASSO')  # righe di coda che restano sotto la riga nuova del diario
++APERTE = ('diario', 'per fable', 'collaudo')  # come piano.py: le parti di un piano fuori dall'impronta del sigillo
++PONTE = 850  # il ponte mostra ~900 caratteri di coda per file (1800 diviso due file)
++# Copia di guardia.py (la prova controlla che siano uguali): col messaggio in un file la guardia non lo vede più.
++SALTA_CI = r"\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks:\s*true"
++
++
++def esci(testo):
++    print(f'lavoro.py: {testo}', file=sys.stderr)
++    sys.exit(1)
++
++
++def git(*a, timeout=10):
++    """Solo comandi che leggono (VINCOLO). → (uscita, stdout, stderr)."""
++    if a[a[0] == '--no-optional-locks'] not in LETTURA:
++        raise SystemExit(f'lavoro.py: «git {a[0]}» non è un comando che legge: vietato qui')
++    try:
++        r = subprocess.run(['git', '-c', 'core.quotepath=off', *a], capture_output=True, text=True, errors='replace',
++                           timeout=timeout)
++        return r.returncode, r.stdout.strip(), r.stderr.strip()
++    except (OSError, subprocess.TimeoutExpired) as err:
++        return 124, '', str(err)
++
++
++def adesso():
++    finta = os.environ.get('LAVORO_ADESSO')  # solo per la prova: «2026-12-19T14:03»
++    if finta:
++        return datetime.datetime.strptime(finta, '%Y-%m-%dT%H:%M').strftime('%d/%m %H:%M')
++    try:
++        from zoneinfo import ZoneInfo
++        return datetime.datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m %H:%M')
++    except Exception:  # noqa: BLE001  (senza la banca dei fusi: come ora-futura.py)
++        os.environ['TZ'] = 'Europe/Rome'
++        time.tzset()
++        return datetime.datetime.now().strftime('%d/%m %H:%M')
++
++
++def una_riga(testo):
++    """Gli a capo (anche \\r, \\u2028) diventano « · »: una voce = una riga sola. Il resto resta com'è."""
++    testo = ' · '.join(p.strip() for p in testo.splitlines() if p.strip())
++    if not testo:
++        esci('testo vuoto')
++    return testo
++
++
++def trova(c):
++    if c.endswith('.md') and os.path.isfile(c):
++        return c
++    if not os.path.isdir(CARTELLA):
++        esci(f'manca la cartella {CARTELLA}/')
++    nomi = sorted(n for n in os.listdir(CARTELLA) if n.endswith('.md') and n.startswith(c)
++                  and not (c[-1:].isdigit() and n[len(c):len(c) + 1].isdigit()))
++    if len(nomi) != 1:
++        esci(f'{"più di uno" if nomi else "nessun file"} in {CARTELLA}/ comincia con «{c}»'
++             + (f': {", ".join(nomi)}; scrivi un prefisso più lungo' if nomi else ''))
++    return os.path.join(CARTELLA, nomi[0])
++
++
++def titoli(righe):
++    """[(indice, livello)] dei titolo Markdown, fuori dai blocchi ```."""
++    fuori, dentro = [], False
++    for i, r in enumerate(righe):
++        if r.startswith('```'):
++            dentro = not dentro
++        elif not dentro and r.startswith('#'):
++            n = len(r) - len(r.lstrip('#'))
++            if r[n:n + 1] == ' ':
++                fuori.append((i, n))
++    return fuori
++
++
++def aggiungi_riga(righe, voce):
++    """Mette «voce» nel diario (regola nel docstring). → numero di riga (da 1), o 0 se è uguale all'ultima."""
++    tt = titoli(righe)
++    diari = [(i, n) for i, n in tt if 'diario' in righe[i].lower()]
++    if not diari:
++        coda = [righe.pop()] if righe and PUNTO.match(righe[-1]) else []
++        while righe and not righe[-1].strip():
++            righe.pop()
++        righe += ['', '## Diario', voce] + ([''] + coda if coda else [])
++        return len(righe) - (2 if coda else 0)
++    d, livello = diari[-1]
++    fine = next((i for i, n in tt if i > d and n <= livello), len(righe))
++    k = fine
++    while k > d + 1 and (not righe[k - 1].strip() or righe[k - 1].lstrip('- ').startswith(FINALI)):
++        k -= 1
++    if k > d + 1 and righe[k - 1].endswith(voce[voce.index(' · '):]) and righe[k - 1].startswith('- '):
++        return 0
++    righe.insert(k, voce)
++    return k + 1
++
++
++def metti_punto(righe, testo):
++    """Toglie le righe «PUNTO ESATTO (gg/mm HH:MM): » di prima e mette la nuova in fondo. → quante tolte."""
++    tt = titoli(righe)
++    piani = [i for i, n in tt if n == 2 and righe[i].startswith('## Piano')]
++    ultima2 = max((i for i, n in tt if n == 2), default=-1)
++    if piani and piani[-1] == ultima2:
++        sotto = [righe[i].lower() for i, n in tt if i > ultima2 and n == 3]
++        sigillo = any(r.startswith('Sigillo:') for r in righe[ultima2:])
++        if sigillo and not (sotto and any(k in sotto[-1] for k in APERTE)):
++            esci('il file finisce dentro un piano sigillato (fuori dalle sue parti aperte: diario, domande, collaudo): il punto romperebbe '
++                 'il sigillo di piano.py; aggiungi prima una sezione «## …» in fondo')
++    tenute = [r for r in righe if not (r.startswith('PUNTO ESATTO (') and PUNTO.match(r))]
++    tolte = len(righe) - len(tenute)
++    while tenute and not tenute[-1].strip():
++        tenute.pop()
++    righe[:] = tenute + ['', testo]
++    return tolte
++
++
++def lavora(c, testo_riga, testo_punto):
++    percorso = os.path.realpath(trova(c))  # un collegamento resta collegamento: si scrive il file vero
++    ora = adesso()
++    _, gitdir, _ = git('rev-parse', '--absolute-git-dir')
++    with open(os.path.join(gitdir or os.path.dirname(percorso), 'lavoro.lock'), 'a') as chiave:
++        fcntl.flock(chiave, fcntl.LOCK_EX)  # due comandi insieme: uno aspetta l'altro, nessuna riga persa
++        with open(percorso, encoding='utf-8', newline='') as f:
++            testo = f.read()
++        a_capo = '\r\n' if '\r\n' in testo else '\n'
++        righe = testo.split(a_capo)
++        if righe[-1] == '':
++            righe.pop()
++        detto = []
++        if testo_riga is not None:
++            n = aggiungi_riga(righe, f'- {ora} · {testo_riga}')
++            detto.append(f'riga {n}' if n else 'riga già c\'è uguale (ultima del diario): non la riscrivo')
++        if testo_punto is not None:
++            tolte = metti_punto(righe, f'PUNTO ESATTO ({ora}): {testo_punto}')
++            detto.append('punto = ultima riga' + (f' (tolte {tolte} di prima)' if tolte else ''))
++            if not tolte:
++                mano = [str(i + 1) for i, r in enumerate(righe[:-1]) if 'PUNTO ESATTO' in r]
++                if mano:
++                    detto.append(f'nota: {len(mano)} righe con «PUNTO ESATTO» scritte a mano restano (righe {", ".join(mano[:3])})')
++            if len(testo_punto) > PONTE:
++                detto.append(f'nota: punto di {len(testo_punto)} caratteri, il ponte dopo il riassunto ne mostra ~900')
++        nuovo = a_capo.join(righe) + a_capo
++        if nuovo != testo:
++            scrivi(percorso, nuovo)
++    print(f'{ora} · {os.path.relpath(percorso)} · ' + ' · '.join(detto))
++
++
++def scrivi(percorso, testo):
++    """Atomica: file temporaneo nella stessa cartella, poi rinomina (mai un file a metà); permessi tenuti."""
++    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(percorso), prefix='.' + os.path.basename(percorso) + '.', suffix='.tmp')
++    try:
++        with os.fdopen(fd, 'w', encoding='utf-8', newline='') as f:
++            f.write(testo)
++            f.flush()
++            os.fsync(f.fileno())
++        os.chmod(tmp, os.stat(percorso).st_mode & 0o7777)
++        os.replace(tmp, percorso)
++    except BaseException:
++        if os.path.exists(tmp):
++            os.unlink(tmp)
++        raise
++
++
++def firma(titolo, coda):
++    titolo = titolo.strip()
++    if not titolo:
++        esci('titolo del commit vuoto')
++    if re.search(SALTA_CI, titolo, re.I):
++        esci('«[skip ci]» o simili nel messaggio (F04, E132): toglilo')
++    sid = os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID', '')
++    sid = sid.split('_', 1)[-1]
++    if coda is None:
++        coda = ''
++        _, uscita, _ = git('log', '-n', '50', '-F', f'--grep={sid}', '--format=%B%x00', 'HEAD') if sid else (1, '', '')
++        for msg in uscita.split('\x00'):
++            righe = [r.strip() for r in msg.splitlines()]
++            if any(r.startswith('Claude-Session:') and r.endswith(sid) for r in righe):
++                coda = '\n'.join(r for r in righe if r.startswith(('Co-Authored-By:', 'Claude-Session:')))
++                break
++        if not coda:
++            esci('nessun commit di questa sessione con «Claude-Session: …' + (sid or '<id>') + '» da cui copiare le righe '
++                 'finali: passale tu, una volta, con --coda "<righe>" (mai inventarle)')
++    _, p, _ = git('rev-parse', '--git-path', f'lavoro-firma-{sid or "senza-sessione"}.txt')
++    if not p:
++        esci('qui non c\'è un repo git')
++    with open(p, 'w', encoding='utf-8') as f:
++        f.write(f'{titolo}\n\n{coda.strip()}\n')
++    print(os.path.abspath(p))
++
++
++def salvato():
++    try:
++        with open(os.path.join('.claude', 'ramo-di-lavoro.txt'), encoding='utf-8') as f:
++            lavoro = f.read().strip()
++    except OSError:
++        lavoro = ''
++    _, ramo, _ = git('rev-parse', '--abbrev-ref', 'HEAD')
++    lavoro, problemi = lavoro or ramo, []
++    if ramo != lavoro:
++        problemi.append(f'sei sul ramo «{ramo}», quello di lavoro è «{lavoro}»')
++    _, sporchi, _ = git('--no-optional-locks', 'status', '--porcelain', '--untracked-files=all')
++    if sporchi:
++        elenco = sporchi.splitlines()
++        problemi.append(f'{len(elenco)} file non salvati (primo: {elenco[0].split(None, 1)[-1]}): manca il commit')
++    _, testa, _ = git('rev-parse', 'HEAD')
++    codice, fuori, err = git('ls-remote', 'origin', f'refs/heads/{lavoro}', timeout=40)
++    remoto = fuori.split()[0] if fuori else ''
++    if codice:
++        problemi.append(f'GitHub non risponde ({(err.splitlines() or [str(codice)])[-1][:80]})')
++    elif not remoto:
++        problemi.append(f'il ramo «{lavoro}» su GitHub non c\'è: manca il push')
++    elif remoto != testa:
++        if git('merge-base', '--is-ancestor', remoto, testa)[0] == 0:
++            n = git('rev-list', '--count', f'{remoto}..{testa}')[1]
++            problemi.append(f'{n} commit non mandat{"o" if n == "1" else "i"}: manca il push')
++        elif git('cat-file', '-e', remoto + '^{commit}')[0]:
++            problemi.append(f'su GitHub c\'è {remoto[:7]}, che qui non c\'è (un\'altra chat?): git fetch e merge, poi push')
++        else:
++            problemi.append(f'GitHub è a {remoto[:7]}, qui {testa[:7]}: rami divisi o GitHub più avanti')
++    if problemi:
++        print('NON SALVATO: ' + ' · '.join(problemi))
++        return 1
++    print(f'SALVATO {testa[:7]} = GitHub')
++    return 0
++
++
++def testo_di(arg):
++    return sys.stdin.read() if arg == '-' else arg
++
++
++def main(a):
++    radice = git('rev-parse', '--show-toplevel')[1]
++    if radice:
++        os.chdir(radice)
++    if a[:1] == ['riga'] and (len(a) == 3 or len(a) == 5 and a[3] == '--punto'):
++        testo = testo_di(a[2])
++        punto = a[4] if len(a) == 5 else None
++        if a[2] == '-':
++            testo, segno, resto = ('\n' + testo).partition('\nPUNTO:')
++            punto = resto if segno else punto
++        lavora(a[1], una_riga(testo), None if punto is None else una_riga(punto))
++    elif a[:1] == ['punto'] and len(a) == 3:
++        lavora(a[1], None, una_riga(testo_di(a[2])))
++    elif a[:1] == ['firma'] and (len(a) == 2 or len(a) == 4 and a[2] == '--coda'):
++        firma(a[1], a[3] if len(a) == 4 else None)
++    elif a == ['salvato']:
++        return salvato()
++    else:
++        esci('uso: riga <C> <testo|-> [--punto <testo>] · punto <C> <testo|-> · firma <titolo> [--coda <righe>] · salvato')
++    return 0
++
++
++if __name__ == '__main__':
++    sys.exit(main(sys.argv[1:]))
+diff --git a/tools/test-lavoro.py b/tools/test-lavoro.py
+new file mode 100644
+index 0000000..875762d
+--- /dev/null
++++ b/tools/test-lavoro.py
+@@ -0,0 +1,307 @@
++#!/usr/bin/env python3
++"""Prova di tools/lavoro.py (C19 T4, F16, E20): riga del diario, punto esatto, firma del commit, «salvato».
++Progetto e remoto finti in una cartella temporanea; dal vivo su COPIE dei file veri C19 e C17 (se ci sono).
++Uso: python3 -I tools/test-lavoro.py"""
++import ast
++import datetime
++import glob
++import importlib.util
++import os
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++import time
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++RADICE = os.path.dirname(QUI)
++STRUMENTO = os.path.join(QUI, 'lavoro.py')
++HOOKS = os.path.join(RADICE, '.claude', 'hooks')
++RAMO = 'claude/kit-ramo-definitivo'
++ADESSO = '2026-12-19T14:03'
++ORA = '19/12 14:03'
++CARTELLA = os.path.join('docs', 'lavori-in-corso')
++errori = 0
++
++
++def controlla(cond, nome):
++    global errori
++    print(('ok   ' if cond else 'ERR  ') + nome)
++    errori += 0 if cond else 1
++
++
++def modulo(percorso, nome):
++    try:
++        spec = importlib.util.spec_from_file_location(nome, percorso)
++        m = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(m)
++        return m
++    except Exception:  # noqa: BLE001  (strumento mancante: le prove che lo usano diventano rosse, non si ferma tutto)
++        return None
++
++
++def git(cartella, *a):
++    return subprocess.run(['git', '-c', 'user.name=Prova', '-c', 'user.email=prova@esempio.it', *a], cwd=cartella,
++                          capture_output=True, text=True, errors='replace', timeout=20)
++
++
++def lancia(cartella, *argomenti, stdin=None, env=None, adesso=ADESSO):
++    e = dict(os.environ, **(env or {}))
++    e.pop('LAVORO_ADESSO', None)
++    if adesso:
++        e['LAVORO_ADESSO'] = adesso
++    r = subprocess.run([sys.executable, '-I', STRUMENTO, *argomenti], cwd=cartella, input=stdin, capture_output=True,
++                       text=True, timeout=30, env=e)
++    return r.returncode, r.stdout.strip(), r.stderr.strip()
++
++
++def progetto(base, file=None):
++    """Repo finto col ramo di lavoro, file del lavoro e remoto finto (cartella bare) già allineato."""
++    prog, remoto = os.path.join(base, 'prog'), os.path.join(base, 'remoto.git')
++    os.makedirs(os.path.join(prog, CARTELLA))
++    os.makedirs(os.path.join(prog, '.claude'))
++    git(base, 'init', '-q', '--bare', remoto)
++    git(prog, 'init', '-q', '-b', RAMO)
++    with open(os.path.join(prog, '.claude', 'ramo-di-lavoro.txt'), 'w', encoding='utf-8') as f:
++        f.write(RAMO + '\n')
++    for nome, testo in (file or {'C7-prova.md': '# C7\n## Diario\n- 18/12 10:00 · vecchia\n'}).items():
++        with open(os.path.join(prog, CARTELLA, nome), 'w', encoding='utf-8', newline='') as f:
++            f.write(testo)
++    git(prog, 'add', '-A')
++    git(prog, 'commit', '-q', '-m', 'primo')
++    git(prog, 'remote', 'add', 'origin', remoto)
++    git(prog, 'push', '-q', 'origin', RAMO)
++    return prog
++
++
++def leggi(prog, nome):
++    with open(os.path.join(prog, CARTELLA, nome), encoding='utf-8', newline='') as f:
++        return f.read()
++
++
++def scrivi(prog, nome, testo):
++    with open(os.path.join(prog, CARTELLA, nome), 'w', encoding='utf-8', newline='') as f:
++        f.write(testo)
++
++
++def caso(file, *argomenti, nome='C7-prova.md', **kw):
++    """Un progetto nuovo, un comando: → (uscita, stdout, stderr, testo del file dopo)."""
++    with tempfile.TemporaryDirectory() as base:
++        prog = progetto(base, file)
++        esito = lancia(prog, *argomenti, **kw)
++        return (*esito, leggi(prog, nome))
++
++
++controlla(os.path.isfile(STRUMENTO), 'lo strumento c\'è (tools/lavoro.py)')
++
++# ---------- riga: il posto giusto ----------
++u, o, e, t = caso({'C7-prova.md': '# C7\n## Diario\n- 18/12 10:00 · vecchia\n\n## Dopo\naltro\n'}, 'riga', 'C7', 'nuova')
++controlla(u == 0 and t == '# C7\n## Diario\n- 18/12 10:00 · vecchia\n- 19/12 14:03 · nuova\n\n## Dopo\naltro\n',
++          'riga: in fondo alla sezione «## Diario», prima della riga vuota e della sezione dopo')
++controlla(ORA in o and 'riga 4' in o, 'riga: uscita di una riga con ora e numero di riga')
++u, o, e, t = caso({'C7-prova.md': '# C7\n## Piano\n### Diario dell\'esecuzione (x)\n- a\n### ❓ Per Fable\n'}, 'riga', 'C7', 'n')
++controlla(u == 0 and t == '# C7\n## Piano\n### Diario dell\'esecuzione (x)\n- a\n- 19/12 14:03 · n\n### ❓ Per Fable\n',
++          'riga: «### Diario dell\'esecuzione» del piano finisce al titolo dopo dello stesso livello')
++u, o, e, t = caso({'C7-prova.md': '# C7\n## Quando\n- dopo\n'}, 'riga', 'C7', 'prima riga')
++controlla(u == 0 and t == '# C7\n## Quando\n- dopo\n\n## Diario\n- 19/12 14:03 · prima riga\n',
++          'riga: senza sezione «diario» nasce «## Diario» in coda')
++u, o, e, t = caso({'C7-prova.md': '# C7\n```\n# diario finto\n```\n'}, 'riga', 'C7', 'x')
++controlla(u == 0 and t.endswith('```\n\n## Diario\n- 19/12 14:03 · x\n'), 'riga: un «# diario» dentro ``` non è un titolo')
++u, o, e, t = caso({'C7-prova.md': '# C7\n## Diario\n- a\n- PUNTO ESATTO: a mano\n- PROSSIMO PASSO: b\n'}, 'riga', 'C7', 'n')
++controlla(u == 0 and t == '# C7\n## Diario\n- a\n- 19/12 14:03 · n\n- PUNTO ESATTO: a mano\n- PROSSIMO PASSO: b\n',
++          'riga: sopra le righe finali «PUNTO ESATTO» / «PROSSIMO PASSO» scritte a mano (forma di C13 e C14)')
++u, o, e, t = caso({'C7-prova.md': '# C7\n## Diario\n- 18/12 10:00 · vecchia'}, 'riga', 'C7', 'nuova')
++controlla(u == 0 and t == '# C7\n## Diario\n- 18/12 10:00 · vecchia\n- 19/12 14:03 · nuova\n',
++          'riga: file che non finisce con a capo → niente righe incollate, a capo finale messo')
++u, o, e, t = caso({'C7-prova.md': '# C7\r\n## Diario\r\n- a\r\n'}, 'riga', 'C7', 'n')
++controlla(u == 0 and t == '# C7\r\n## Diario\r\n- a\r\n- 19/12 14:03 · n\r\n', 'riga: un file con a capo «\\r\\n» li tiene')
++STRANO = 'a "b" \'c\' $HOME `ls` \\n 🧩 fine\nseconda riga\r\n\nterza'
++u, o, e, t = caso(None, 'riga', 'C7', STRANO)
++controlla(u == 0 and t.endswith('- 19/12 14:03 · a "b" \'c\' $HOME `ls` \\n 🧩 fine · seconda riga · terza\n')
++          and t.count('\n') == 4, 'riga: virgolette, «$», backtick, emoji uguali; gli a capo diventano « · » (una riga sola)')
++u, o, e, t = caso(None, 'riga', 'C7', ' \n ')
++controlla(u == 1 and 'vuot' in e and t == '# C7\n## Diario\n- 18/12 10:00 · vecchia\n', 'riga: testo vuoto → errore, file uguale')
++
++with tempfile.TemporaryDirectory() as base:
++    prog = progetto(base)
++    u1 = lancia(prog, 'riga', 'C7', 'stessa cosa')
++    u2 = lancia(prog, 'riga', 'C7', 'stessa cosa', adesso='2026-12-19T14:05')
++    t = leggi(prog, 'C7-prova.md')
++    controlla(u1[0] == 0 and u2[0] == 0 and t.count('stessa cosa') == 1 and 'già' in u2[1],
++              'riga: rilancio dello stesso comando → niente riga doppia, uscita 0 «già»')
++    u3 = lancia(prog, 'riga', 'C7', '-', stdin='testo con `x` e $y\nsu due righe\nPUNTO: dove sono `z`\n')
++    t = leggi(prog, 'C7-prova.md')
++    controlla(u3[0] == 0 and '- 19/12 14:03 · testo con `x` e $y · su due righe\n' in t
++              and t.endswith('\n\nPUNTO ESATTO (19/12 14:03): dove sono `z`\n'),
++              'riga da stdin («-», per il heredoc <<\'FINE\'): la riga «PUNTO:» fa anche il punto')
++    u4 = lancia(prog, 'riga', 'C7', 'dopo il punto', '--punto', 'punto nuovo')
++    t = leggi(prog, 'C7-prova.md')
++    controlla(u4[0] == 0 and t.count('PUNTO ESATTO (') == 1 and t.endswith('PUNTO ESATTO (19/12 14:03): punto nuovo\n')
++              and t.index('dopo il punto') < t.index('PUNTO ESATTO'), 'riga --punto: una scrittura, riga nel diario e punto in coda')
++    sporchi = [n for n in os.listdir(os.path.join(prog, CARTELLA)) if n != 'C7-prova.md']
++    controlla(not sporchi, 'scrittura atomica: nessun file temporaneo rimasto nella cartella')
++
++# ---------- punto ----------
++with tempfile.TemporaryDirectory() as base:
++    prog = progetto(base, {'C7-prova.md': '# C7\nPUNTO ESATTO (19/12 02:22, chat r8, Fable): a mano\n## Diario\n- a\n'})
++    os.chmod(os.path.join(prog, CARTELLA, 'C7-prova.md'), 0o640)
++    u1 = lancia(prog, 'punto', 'C7', 'primo')
++    u2 = lancia(prog, 'punto', 'C7', 'secondo', adesso='2026-12-19T14:09')
++    t = leggi(prog, 'C7-prova.md')
++    controlla(u1[0] == 0 and u2[0] == 0 and t == '# C7\nPUNTO ESATTO (19/12 02:22, chat r8, Fable): a mano\n## Diario\n- a\n\n'
++              'PUNTO ESATTO (19/12 14:09): secondo\n', 'punto: ULTIMA riga; il secondo sostituisce il primo; quello a mano resta')
++    controlla('mano' in u1[1] and 'mano' not in u2[1], 'punto: la prima volta dice delle righe «PUNTO ESATTO» a mano, poi tace')
++    controlla(os.stat(os.path.join(prog, CARTELLA, 'C7-prova.md')).st_mode & 0o777 == 0o640, 'punto: permessi del file tenuti')
++    scrivi(prog, 'C7-prova.md', t + 'PUNTO ESATTO (19/12 13:00): rimasto da un merge\n')
++    u3 = lancia(prog, 'punto', 'C7', 'terzo')
++    t = leggi(prog, 'C7-prova.md')
++    controlla(u3[0] == 0 and t.count('PUNTO ESATTO (19/12 1') == 1 and t.endswith('(19/12 14:03): terzo\n'),
++              'punto: due righe dello strumento (merge di due chat) → ne resta una')
++    u4 = lancia(prog, 'punto', 'C7', 'x' * 1200)
++    controlla(u4[0] == 0 and 'ponte' in u4[1], 'punto lungo: avviso che il ponte mostra solo la coda')
++u, o, e, t = caso({'C7-prova.md': '# C7\n## Piano x\nSigillo: 0123456789ab · Fable · 19/12 10:00 · base abc1234 · 1 passi\n'
++                   '### Passi\n- [ ] 🧠 P1 a\n'}, 'punto', 'C7', 'x')
++controlla(u == 1 and 'sigill' in e and t.endswith('- [ ] 🧠 P1 a\n'), 'punto: file che finisce dentro un piano sigillato → errore, file uguale')
++
++# ---------- file trovato dal prefisso ----------
++F = {'C1-a.md': '# C1\n', 'C10-b.md': '# C10\n', 'C7-x.md': '# x\n', 'C7-y.md': '# y\n'}
++u, o, e, t = caso(F, 'riga', 'C1', 'n', nome='C1-a.md')
++controlla(u == 0 and t.endswith('- 19/12 14:03 · n\n'), 'prefisso: «C1» trova C1-a.md e non C10-b.md')
++u, o, e, t = caso(F, 'riga', 'C7', 'n', nome='C7-x.md')
++controlla(u == 1 and 'più di uno' in e and t == '# x\n', 'prefisso: due file C7-* → errore chiaro, niente scritto')
++u, o, e, t = caso(F, 'riga', 'C99', 'n', nome='C1-a.md')
++controlla(u == 1 and 'nessun' in e.lower(), 'prefisso: nessun file → errore chiaro')
++
++# ---------- ora vera (E20), ora-futura, file-snelli ----------
++with tempfile.TemporaryDirectory() as base:
++    prog = progetto(base)
++    u = lancia(prog, 'riga', 'C7', 'ora vera', adesso=None)
++    try:
++        from zoneinfo import ZoneInfo
++        roma = datetime.datetime.now(ZoneInfo('Europe/Rome'))
++    except Exception:  # noqa: BLE001
++        roma = None
++    riga = leggi(prog, 'C7-prova.md').splitlines()[-1]
++    m = re.match(r'- (\d\d)/(\d\d) (\d\d):(\d\d) · ora vera$', riga)
++    if m and roma:
++        scritta = roma.replace(month=int(m.group(2)), day=int(m.group(1)), hour=int(m.group(3)), minute=int(m.group(4)))
++        controlla(abs((roma - scritta).total_seconds()) < 120, f'ora messa dal programma = ora italiana vera ({riga[:13]})')
++    else:
++        controlla(False, f'ora messa dal programma: forma «- gg/mm HH:MM · …» ({riga!r})')
++of = modulo(os.path.join(HOOKS, 'ora-futura.py'), 'ora_futura')
++if of:
++    righe = [('docs/lavori-in-corso/C7.md', '- 19/12 14:03 · pezzo fatto alle 14:03'),
++             ('docs/lavori-in-corso/C7.md', 'PUNTO ESATTO (19/12 14:03): prossimo passo')]
++    controlla(of.sospette(righe, set(), datetime.datetime(2026, 12, 19, 14, 3)) == [],
++              'ora-futura.py non scatta sulle righe scritte dallo strumento')
++fs = modulo(os.path.join(HOOKS, 'file-snelli.py'), 'file_snelli')
++if fs:
++    controlla(not fs.VOCE.match('- 19/12 14:03 · C123 · x') and not fs.VOCE.match('PUNTO ESATTO (19/12 14:03): x'),
++              'file-snelli.py: le righe dello strumento non sono «voci» da misurare')
++
++# ---------- dal vivo su copie dei file veri ----------
++veri = {n: sorted(glob.glob(os.path.join(RADICE, CARTELLA, n + '-*.md'))) for n in ('C19', 'C17')}
++if veri['C19']:
++    originale = open(veri['C19'][0], encoding='utf-8').read()
++    nome = os.path.basename(veri['C19'][0])
++    with tempfile.TemporaryDirectory() as base:
++        prog = progetto(base, {nome: originale})
++        inizio = time.time()
++        u = lancia(prog, 'riga', 'C19', 'pezzo T4 fatto', '--punto', 'prossimo: il rapporto')
++        durata = time.time() - inizio
++        dopo = leggi(prog, nome).split('\n')
++        prima = originale.split('\n')
++        d = prima.index('## Diario')
++        f = next(i for i in range(d + 1, len(prima)) if prima[i].startswith('## '))
++        k = max(i for i in range(d + 1, f) if prima[i].strip()) + 1
++        atteso = prima[:k] + ['- 19/12 14:03 · pezzo T4 fatto'] + prima[k:-1] + ['', 'PUNTO ESATTO (19/12 14:03): prossimo: il rapporto', '']
++        controlla(u[0] == 0 and dopo == atteso, f'C19 vero (copia): riga in fondo a «## Diario» (dopo la riga {k}), punto ultimo, resto uguale')
++        controlla(durata < 3, f'C19 vero: tempo {durata:.2f} s')
++        coda = '\n'.join(dopo)[-900:]
++        controlla('PUNTO ESATTO (19/12 14:03): prossimo: il rapporto' in coda, 'il ponte (coda di 900 caratteri) vede il punto')
++pi = modulo(os.path.join(HOOKS, 'piano.py'), 'piano')
++if veri['C17'] and pi:
++    originale = open(veri['C17'][0], encoding='utf-8').read()
++    nome = os.path.basename(veri['C17'][0])
++    with tempfile.TemporaryDirectory() as base:
++        prog = progetto(base, {nome: originale})
++        inizio = time.time()
++        u = lancia(prog, 'riga', 'C17', 'riga nel diario del piano', '--punto', 'punto in coda')
++        durata = time.time() - inizio
++        dopo = leggi(prog, nome)
++        controlla(u[0] == 0 and pi.impronta(pi.blocco(dopo)) == pi.impronta(pi.blocco(originale)),
++                  f'C17 vero (337 KB, copia): impronta del sigillo del piano uguale dopo riga e punto ({durata:.2f} s)')
++        controlla('riga nel diario del piano' in '\n'.join(pi.sezione(pi.blocco(dopo), 'diario')),
++                  'C17 vero: la riga è nel «Diario dell\'esecuzione» del piano')
++
++# ---------- firma ----------
++CODA_A = 'Co-Authored-By: Claude Prova <noreply@esempio.it>\nClaude-Session: https://claude.ai/code/session_AAA111'
++with tempfile.TemporaryDirectory() as base:
++    prog = progetto(base)
++    for msg in ('vecchio\n\n' + CODA_A, 'altra chat\n\nCo-Authored-By: Altro <a@b>\nClaude-Session: https://x/session_BBB222',
++                'parla della sessione AAA111 nel testo, senza firma'):
++        git(prog, 'commit', '-q', '--allow-empty', '-m', msg)
++    u = lancia(prog, 'firma', 'C19 T4: strumento', env={'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_AAA111'})
++    testo = open(u[1], encoding='utf-8').read() if u[0] == 0 and os.path.isfile(u[1]) else ''
++    controlla(testo == 'C19 T4: strumento\n\n' + CODA_A + '\n', 'firma: righe finali copiate dall\'ultimo commit firmato da QUESTA sessione')
++    controlla(u[0] == 0 and os.path.realpath(u[1]).startswith(os.path.realpath(os.path.join(prog, '.git')) + os.sep),
++              'firma: il file sta dentro .git/ (fuori dal lavoro)')
++    if testo:
++        git(prog, 'commit', '-q', '--allow-empty', '-F', u[1])
++        controlla(git(prog, 'log', '-1', '--format=%B').stdout.strip() == testo.strip(), 'firma: `git commit -F` usa il testo uguale')
++    u = lancia(prog, 'firma', 'x', env={'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999'})
++    controlla(u[0] == 1 and u[1] == '' and '--coda' in u[2], 'firma: sessione senza commit firmati → uscita 1, dice --coda, niente inventato')
++    u = lancia(prog, 'firma', 'y', '--coda', 'Co-Authored-By: Data <d@e>', env={'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999'})
++    controlla(u[0] == 0 and open(u[1], encoding='utf-8').read() == 'y\n\nCo-Authored-By: Data <d@e>\n', 'firma --coda: usa le righe date')
++    u = lancia(prog, 'firma', 'pulizia [skip ci]', env={'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_AAA111'})
++    controlla(u[0] == 1 and 'skip ci' in u[2], 'firma: «[skip ci]» rifiutato (col messaggio in un file la guardia non lo vede)')
++
++# ---------- salvato ----------
++with tempfile.TemporaryDirectory() as base:
++    prog = progetto(base)
++    testa = git(prog, 'rev-parse', '--short=7', 'HEAD').stdout.strip()
++    indice = os.stat(os.path.join(prog, '.git', 'index')).st_mtime_ns
++    u = lancia(prog, 'salvato')
++    controlla(u[0] == 0 and u[1] == f'SALVATO {testa} = GitHub', f'salvato: pulito e uguale al remoto → «SALVATO {testa} = GitHub»')
++    controlla(os.stat(os.path.join(prog, '.git', 'index')).st_mtime_ns == indice, 'salvato: non riscrive nemmeno l\'indice di git')
++    lancia(prog, 'riga', 'C7', 'nuova')
++    u = lancia(prog, 'salvato')
++    controlla(u[0] == 1 and 'non salvat' in u[1] and len(u[1].splitlines()) == 1, 'salvato: file cambiato → uscita 1, una riga')
++    git(prog, 'commit', '-q', '-am', 'pezzo')
++    u = lancia(prog, 'salvato')
++    controlla(u[0] == 1 and '1 commit non mandat' in u[1], 'salvato: commit non mandato → uscita 1')
++    git(prog, 'push', '-q', 'origin', RAMO)
++    controlla(lancia(prog, 'salvato')[0] == 0, 'salvato: dopo il push → uscita 0')
++    altro = os.path.join(base, 'altro')
++    git(base, 'clone', '-q', '-b', RAMO, os.path.join(base, 'remoto.git'), altro)
++    git(altro, 'commit', '-q', '--allow-empty', '-m', 'dall\'altra chat')
++    git(altro, 'push', '-q', 'origin', RAMO)
++    u = lancia(prog, 'salvato')
++    controlla(u[0] == 1 and 'fetch' in u[1], 'salvato: GitHub ha un commit che qui non c\'è → uscita 1, dice fetch')
++    git(prog, 'checkout', '-q', '-b', 'altro-ramo')
++    u = lancia(prog, 'salvato')
++    controlla(u[0] == 1 and 'altro-ramo' in u[1] and RAMO in u[1], 'salvato: ramo diverso da quello di lavoro → uscita 1')
++
++# ---------- vincoli sul codice ----------
++lv = modulo(STRUMENTO, 'lavoro')
++if lv:
++    sorgente = open(STRUMENTO, encoding='utf-8').read()
++    controlla(set(lv.LETTURA) <= {'rev-parse', 'status', 'ls-remote', 'log', 'merge-base', 'rev-list', 'cat-file'},
++              'VINCOLO: lo strumento ammette solo comandi git che leggono')
++    try:
++        lv.git('commit', '-m', 'x')
++        bloccato = False
++    except SystemExit:
++        bloccato = True
++    controlla(bloccato and sorgente.count('subprocess.run(') == 1 and 'os.system' not in sorgente and 'Popen' not in sorgente,
++              'VINCOLO: un comando git che scrive è rifiutato e c\'è una sola strada verso git')
++    gu = open(os.path.join(HOOKS, 'guardia.py'), encoding='utf-8').read()
++    m = re.search(r'^SALTA_CI = (r".*?")$', gu, re.M)
++    controlla(bool(m) and ast.literal_eval(m.group(1)) == lv.SALTA_CI, 'SALTA_CI uguale a quello di guardia.py')
++    controlla(not re.search(r'\b(Opus|Fable|Sonnet|Haiku)\b', sorgente), 'nessun nome di modello scritto nel codice')
++else:
++    controlla(False, 'lo strumento si importa (vincoli sul codice)')
++
++print(f'\n{"TUTTO OK" if not errori else f"{errori} ERRORI"}')
++sys.exit(1 if errori else 0)
