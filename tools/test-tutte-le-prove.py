@@ -151,6 +151,43 @@ with tempfile.TemporaryDirectory() as base:
     c, u = gira(d, "--insieme", "0")
     controlla(c == 2, "9 --insieme 0 → esce 2", u)
 
+    # 11 · esito del giro in .git/ (E44, C19 T5): solo il giro VERO (le prove accanto al lanciatore), mai --cartella
+    import json
+    import shutil
+    prog = os.path.join(base, "esito")
+    d = nuova(base, "esito", uno=VERDE)
+    for nome in ("tutte-le-prove.py", "lavoro.py"):
+        shutil.copy(os.path.join(QUI, nome), d)
+    G = ["git", "-c", "user.name=Prova", "-c", "user.email=prova@esempio.it"]
+    subprocess.run(G + ["init", "-q"], cwd=prog, capture_output=True, timeout=20)
+    subprocess.run(G + ["add", "-A"], cwd=prog, capture_output=True, timeout=20)
+    subprocess.run(G + ["commit", "-q", "-m", "primo"], cwd=prog, capture_output=True, timeout=20)
+    copia, stato = os.path.join(d, "tutte-le-prove.py"), os.path.join(prog, ".git", "lavoro-prove.json")
+
+    def giro_vero(*opz):
+        r = subprocess.run([sys.executable, "-I", copia, *opz], stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                           timeout=90, cwd=base)
+        return r.returncode, r.stdout + r.stderr
+
+    c, u = giro_vero()
+    letto = json.load(open(stato, encoding="utf-8")) if os.path.isfile(stato) else {}
+    imp = subprocess.run([sys.executable, "-I", os.path.join(d, "lavoro.py"), "impronta"], cwd=prog, capture_output=True,
+                         text=True, timeout=30).stdout.strip()
+    controlla(c == 0 and letto.get("prove") == 1 and letto.get("rosse") == 0 and letto.get("impronta") == imp and len(imp) == 64,
+              "11 giro vero verde → esito in .git/ con l'impronta dei file", (u, letto))
+    altra = nuova(base, "esito/altra", due=ROTTA)
+    c, u = giro_vero("--cartella", altra)
+    controlla(c == 1 and json.load(open(stato, encoding="utf-8")) == letto, "11 --cartella non tocca l'esito del giro vero", u)
+    with open(os.path.join(d, "test-due.py"), "w", encoding="utf-8") as f:
+        f.write(ROTTA)
+    c, u = giro_vero()
+    letto = json.load(open(stato, encoding="utf-8"))
+    controlla(c == 1 and letto.get("prove") == 2 and letto.get("rosse") == 1, "11 giro vero con una rossa → esito rosso", (u, letto))
+    os.remove(os.path.join(d, "lavoro.py"))
+    os.remove(stato)
+    c, u = giro_vero()
+    controlla(c == 1 and not os.path.exists(stato) and "Traceback" not in u, "11 senza lavoro.py: il giro va lo stesso, nessun esito", u)
+
     # 10 · prova lunga per natura (LUNGHE, 18/12): test-pacchetto-nuovo ha il suo tetto, non quello di --tempo
     d = nuova(base, "lunghe", pacchetto_nuovo="import time\ntime.sleep(3)\nprint('SPIA-VERDE')\n",
               lenta="import time\ntime.sleep(3)\n")

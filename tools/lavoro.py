@@ -9,6 +9,10 @@ Uso, dalla cartella del progetto:
                                                     una riga che comincia con «PUNTO:» e quelle dopo = il punto
   python3 -I tools/lavoro.py punto <C> '<dove sono e prossimo passo>'   (anche «-» = da stdin)
   git commit -q -F "$(python3 -I tools/lavoro.py firma '<titolo>' [--coda '<righe finali>'])"
+      La firma rifiuta (uscita 1, niente messaggio → il commit non parte) se è cambiato un file che le prove guardano
+      e l'ultimo giro di tools/tutte-le-prove.py è rosso, manca, o è di PRIMA dell'ultimo cambio (E44, E43). L'esito
+      lo lascia il giro in .git/; diari e misure (FUORI_PROVE) non contano. Se le prove non possono proprio girare:
+      firma '<titolo>' --senza-prove '<perché>' (il perché finisce nel commit).
   python3 -I tools/lavoro.py salvato
 <C>: prefisso del file in docs/lavori-in-corso/ («C1» non prende C10-…); nessuno o più d'uno → errore.
 Dove va la riga «- gg/mm HH:MM · testo»: in fondo all'ULTIMA sezione col titolo che contiene «diario» («## Diario»,
@@ -21,6 +25,8 @@ Uscita: 0 fatto · 1 errore o non salvato (una riga che dice cosa). Prova: pytho
 """
 import datetime
 import fcntl
+import hashlib
+import json
 import os
 import re
 import subprocess
@@ -29,11 +35,15 @@ import tempfile
 import time
 
 CARTELLA = os.path.join('docs', 'lavori-in-corso')
-LETTURA = ('rev-parse', 'status', 'ls-remote', 'log', 'merge-base', 'rev-list', 'cat-file')
+LETTURA = ('rev-parse', 'status', 'ls-remote', 'log', 'merge-base', 'rev-list', 'cat-file', 'ls-files', 'diff')
 PUNTO = re.compile(r'PUNTO ESATTO \(\d\d/\d\d \d\d:\d\d\): ')  # solo la forma scritta da qui; si prova a inizio riga
 FINALI = ('PUNTO ESATTO', 'PROSSIMO PASSO')  # righe di coda che restano sotto la riga nuova del diario
 APERTE = ('diario', 'per fable', 'collaudo')  # come piano.py: le parti di un piano fuori dall'impronta del sigillo
 PONTE = 850  # il ponte mostra ~900 caratteri di coda per file (1800 diviso due file)
+# E44 (C19 T5): file che le prove NON guardano (diari e misure che cambiano a ogni turno). Tutto il resto, cambiato
+# dopo l'ultimo giro di prove, ferma la firma. Una prova che legge uno di questi file veri è l'errore E43.
+FUORI_PROVE = ('docs/lavori-in-corso/', 'docs/misure/', 'archivio/', 'proposte/', '.claude/riassunti/')
+ESITO_PROVE = 'lavoro-prove.json'  # dentro .git/: lo scrive tutte-le-prove.py a giro finito, lo legge la firma
 # Copia di guardia.py (la prova controlla che siano uguali): col messaggio in un file la guardia non lo vede più.
 SALTA_CI = r"\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks:\s*true"
 
@@ -189,12 +199,78 @@ def scrivi(percorso, testo):
         raise
 
 
-def firma(titolo, coda):
+def impronta():
+    """Impronta dei file che le prove guardano, com'è ORA sul disco: non cambia con `git add` né col commit.
+    '' = qui non c'è un repo."""
+    codice, uscita, _ = git('ls-files', '-c', '-o', '--exclude-standard', '-z')
+    if codice:
+        return ''
+    h = hashlib.sha256()
+    for p in sorted({x for x in uscita.split('\0') if x and not x.startswith(FUORI_PROVE)}):
+        h.update(p.encode('utf-8', 'replace') + b'\0')
+        try:
+            with open(p, 'rb') as f:
+                h.update(hashlib.sha256(f.read()).digest())
+        except OSError:  # tolto dal disco, o una cartella (sottomodulo)
+            h.update(b'-')
+    return h.hexdigest()
+
+
+def cambiati():
+    """File che le prove guardano, diversi dall'ultimo commit (aggiunti all'indice o no). None = non si sa."""
+    c1, tracciati, _ = git('diff', '--name-only', '-z', 'HEAD')
+    c2, nuovi, _ = git('ls-files', '-o', '--exclude-standard', '-z')
+    if c1 or c2:
+        return None
+    return sorted({p for p in (tracciati + '\0' + nuovi).split('\0') if p and not p.startswith(FUORI_PROVE)})
+
+
+def file_esito():
+    return git('rev-parse', '--git-path', ESITO_PROVE)[1]
+
+
+def segna_prove(imp, quante, rosse):
+    """Lo chiama tutte-le-prove.py a giro finito: l'impronta è quella presa PRIMA di lanciare le prove."""
+    p = file_esito()
+    if not re.fullmatch(r'[0-9a-f]{64}', imp) or not quante.isdigit() or not rosse.isdigit() or not p:
+        esci('prove <impronta> <quante> <rosse>: impronta di 64 cifre e due numeri, dentro un repo')
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump({'impronta': imp, 'prove': int(quante), 'rosse': int(rosse)}, f)
+
+
+def prove_a_posto(senza):
+    """→ la riga per il corpo del commit ('' = niente da dire). Esce se un commit che cambia file guardati dalle
+    prove partirebbe senza un giro intero verde su QUESTI file (E44: l'esito non lo legge più l'occhio)."""
+    if senza is not None:
+        if len(senza.strip()) < 10:
+            esci('--senza-prove vuole il perché (almeno 10 caratteri): finisce nel commit')
+        return 'Prove: NON lanciate · ' + una_riga(senza)
+    diversi = cambiati()
+    if diversi == []:
+        return ''
+    primo = f' (primo: {diversi[0]})' if diversi else ''
+    rilancia = 'lancia `python3 -I tools/tutte-le-prove.py` e leggi l\'esito in una variabile'
+    try:
+        with open(file_esito(), encoding='utf-8') as f:
+            stato = json.load(f)
+        quante, rosse, imp = int(stato['prove']), int(stato['rosse']), str(stato['impronta'])
+    except (OSError, ValueError, KeyError, TypeError):
+        esci(f'file cambiati{primo} e nessun giro di prove in questo contenitore: {rilancia} (E44)')
+    if rosse or not quante:
+        esci(f'l\'ultimo giro di prove è ROSSO ({rosse} su {quante}): correggi, poi {rilancia}; mai un commit con una '
+             'prova rossa (E44)')
+    if imp != impronta():
+        esci(f'file cambiati DOPO l\'ultimo giro di prove{primo}: {rilancia} (E43)')
+    return f'Prove: {quante} verdi su {quante} (giro intero, sui file di questo commit)'
+
+
+def firma(titolo, coda, senza=None):
     titolo = titolo.strip()
     if not titolo:
         esci('titolo del commit vuoto')
     if re.search(SALTA_CI, titolo, re.I):
         esci('«[skip ci]» o simili nel messaggio (F04, E132): toglilo')
+    prove = prove_a_posto(senza)
     sid = os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID', '')
     sid = sid.split('_', 1)[-1]
     if coda is None:
@@ -212,7 +288,7 @@ def firma(titolo, coda):
     if not p:
         esci('qui non c\'è un repo git')
     with open(p, 'w', encoding='utf-8') as f:
-        f.write(f'{titolo}\n\n{coda.strip()}\n')
+        f.write(f'{titolo}\n\n' + (prove + '\n\n' if prove else '') + f'{coda.strip()}\n')
     print(os.path.abspath(p))
 
 
@@ -269,12 +345,19 @@ def main(a):
         lavora(a[1], una_riga(testo), None if punto is None else una_riga(punto))
     elif a[:1] == ['punto'] and len(a) == 3:
         lavora(a[1], None, una_riga(testo_di(a[2])))
-    elif a[:1] == ['firma'] and (len(a) == 2 or len(a) == 4 and a[2] == '--coda'):
-        firma(a[1], a[3] if len(a) == 4 else None)
+    elif a[:1] == ['firma'] and len(a) in (2, 4, 6) and set(a[2::2]) <= {'--coda', '--senza-prove'} \
+            and len(set(a[2::2])) == len(a[2::2]):
+        opzioni = dict(zip(a[2::2], a[3::2]))
+        firma(a[1], opzioni.get('--coda'), opzioni.get('--senza-prove'))
+    elif a == ['impronta']:
+        print(impronta())
+    elif a[:1] == ['prove'] and len(a) == 4:
+        segna_prove(*a[1:])
     elif a == ['salvato']:
         return salvato()
     else:
-        esci('uso: riga <C> <testo|-> [--punto <testo>] · punto <C> <testo|-> · firma <titolo> [--coda <righe>] · salvato')
+        esci('uso: riga <C> <testo|-> [--punto <testo>] · punto <C> <testo|-> · firma <titolo> [--coda <righe>] '
+             '[--senza-prove <perché>] · salvato · impronta · prove <impronta> <quante> <rosse>')
     return 0
 
 
