@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-19",
-"turni": 28,
-"peso": 8994169,
-"uscita": 519610,
+"turni": 40,
+"peso": 11277451,
+"uscita": 595408,
 "contesto_max": 341556,
 "anomalie": [
 "37k token scritti in un turno",
@@ -19,11 +19,11 @@
 "36k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 16,
-"strumenti": 211,
+"aiutanti": 21,
+"strumenti": 280,
 "motori": {
 "opus": 392114,
-"fable": 8602055
+"fable": 10885337
 },
 "bilancia": 2,
 "grezzi": {
@@ -35,19 +35,20 @@
 8142
 ],
 "fable": [
-400,
-41288915,
-1532340,
+552,
+58368722,
+1689267,
 0,
-511468
+587266
 ]
 },
-"costo": 54.197,
+"costo": 63.1569,
 "blocchi": {
 "Stop 8 · Segno delle domande nel titolo": 4,
-"Stop 10 · Promessa a Mario senza voce": 2,
+"Stop 10 · Promessa a Mario senza voce": 3,
 "Stop 17 · There are uncommitted changes in": 1,
-"Stop 5 · Notifica non letta (in coda": 3
+"Stop 5 · Notifica non letta (in coda": 3,
+"Stop 7 · Domanda a Mario poco chiara": 1
 },
 "esempi_blocchi": {
 "Stop 8 · Segno delle domande nel titolo": [
@@ -57,7 +58,8 @@
 ],
 "Stop 10 · Promessa a Mario senza voce": [
 "00:56 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «La tabella te la porto in un messaggio solo, insieme alla domanda, quando ho finito il lavoro di stanotte.». Nella sua voce (o in una nuova) s",
-"02:53 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Prima finisco il trasloco del kit via da RVC, poi correggo il kit». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · "
+"02:53 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Prima finisco il trasloco del kit via da RVC, poi correggo il kit». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · ",
+"13:25 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Cosa farà: una «» in poche righe». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati v"
 ],
 "Stop 17 · There are uncommitted changes in": [
 "01:42 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
@@ -66,9 +68,12 @@
 "01:42 · Notifica non letta (in coda dalle 01:38: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
 "02:16 · Notifica non letta (in coda dalle 02:15: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
 "02:53 · Notifica non letta (in coda dalle 02:51: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+],
+"Stop 7 · Domanda a Mario poco chiara": [
+"11:59 · Domanda a Mario poco chiara («❓ **DOMANDE** **DOMANDA B350** 📌 Di cosa parliamo: il testo », C233, E145): mancano le scelte numerate «1 · … · 2 · …». NON riscrivere la domanda intera: Mario l'ha già l"
 ]
 },
-"fable_leggeri": 4,
+"fable_leggeri": 6,
 "costo_fredde": 12.3575,
 "memoria_scaduta": 5,
 "ricreati": 772339,
