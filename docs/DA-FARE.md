@@ -22,7 +22,6 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 19/12 · 📒 Casa del Kit r8 · 📮 B349 · 👉 Metti il pensiero su Alto (il motore resta Fable) e scrivi «via»: parto dai difetti che fermano il lavoro ogni giorno. Ordine e motori: `docs/lavori-in-corso/C19-revisione-kit-completo.md` («PROSSIMO PASSO», punto 0).
 - 18/12 · 🛑 · 📗 Casa del Kit r8 · 📮 B346 · ❓ C17 D2: quale progetto prova per primo il kit che si aggiorna da solo (per 3 kit di fila): 1 · Guida Disneyland (consiglio) · 2 · un altro, dimmi quale. Non questo (è la casa) né RVC (per ultimo). Testo intero: `docs/lavori-in-corso/C17-casa-del-kit.md` («- D2 🛑»).
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%». ✔ 18/12 (L10): vale.
