@@ -47,7 +47,8 @@ CODA_TRASCRIZIONE = 2_000_000  # byte letti dalla fine della trascrizione (le ri
 # C469 fase 1: una forma sola delle testate, anche di quelle scritte a mano («~11:0x», «· 01Ab… (girato alla …)»), usata
 # anche da avvio-check.py e tools/consegne.py: prima 3 lettori su 4 le prendevano per testo della voce di prima.
 VOCE = re.compile(r"^## (\d{4}-\d{2}-\d{2} ~?\d{2}:\d[\dx]) · (\S.*)$")
-# E710: righe-segno di un conflitto di git (<<<<<<< ======= >>>>>>> |||||||): mai testo di Mario, non entrano nelle voci
+# E710: righe-segno di un conflitto di git (<<<<<<< ======= >>>>>>> |||||||). C19 T1 D5 (F39): nel testo di Mario
+# si COPRONO con uno spazio davanti (senza_testate), non si tolgono; fuori dalle voci solo quelle di un conflitto vero
 SEGNO_CONFLITTO = re.compile(r"^(?:<{7}|>{7}|\|{7})(?: .*)?$|^={7}$")
 
 
@@ -373,7 +374,7 @@ def salva_msg(dati, gitdir, ruolo="principale"):
         pass  # l'archivio dei messaggi girati non deve mai fermare la scorta
     if not testo or testo.startswith(AVVISI_DI_SISTEMA):
         return  # avvisi automatici (GitHub, promemoria, prompt di avvio): non sono messaggi di Mario
-    testo = togli_segreti(testo)
+    testo = senza_testate(togli_segreti(testo))  # C19 T1 D5: anche docs/ULTIMO-MESSAGGIO*.md, che E708 legge
     with open(os.path.join(gitdir, "scorta-msg.md"), "w", encoding="utf-8") as f:
         f.write(f"# Ultimo messaggio di Mario ({ora_italiana()} ora italiana)\n\n{testo}\n")
     aggiungi_al_registro(gitdir, ruolo, testo, sessione_di(dati), prendi_domanda(gitdir))
@@ -443,23 +444,43 @@ def salva_risposta(dati, gitdir):
             f.write(taglia(blocco, DOMANDA_MAX) + "\n")
     elif os.path.exists(percorso):
         os.remove(percorso)
-    corpo, domande = taglia(corpo, RISPOSTA_MAX), taglia(domande, RISPOSTA_MAX)
+    corpo, domande = senza_testate(taglia(corpo, RISPOSTA_MAX)), senza_testate(taglia(domande, RISPOSTA_MAX))  # C19 T1 D5
     with open(os.path.join(gitdir, "scorta-risposta.md"), "w", encoding="utf-8") as f:
         f.write(f"# Ultima risposta di Claude ({ora_italiana()} ora italiana)\n\n{corpo}\n"
                 + (f"\n## Domande a Mario\n\n{domande}\n" if domande else ""))
 
 
+def segni_veri(righe):
+    """C19 T1 D5 (F39): gli indici delle righe-segno di un conflitto VERO di git, cioè «<<<<<<<», «|||||||» (se c'è),
+    «=======», «>>>>>>>» in quest'ordine. Le altre righe con quella forma sono testo di Mario: restano (coperte)."""
+    veri, aperti = set(), []
+    for i, riga in enumerate(righe):
+        if not SEGNO_CONFLITTO.match(riga):
+            continue
+        prima = righe[aperti[-1]][0] if aperti else ""
+        if riga[0] == "<":
+            aperti = [i]
+        elif (riga[0] == "|" and prima == "<") or (riga[0] == "=" and prima in "<|" and prima):
+            aperti.append(i)
+        elif riga[0] == ">" and prima == "=":
+            veri.update(aperti + [i])
+            aperti = []
+    return veri
+
+
 def leggi_voci(testo):
     # [(quando, sessione, testo)] dal registro; le righe prima della prima voce (la testata) non contano
     voci, voce = [], None
-    for riga in str(testo or "").splitlines():
+    righe = str(testo or "").splitlines()
+    veri = segni_veri(righe)  # C19 T1 D5: via solo i segni di un conflitto vero; gli altri si coprono, mai persi
+    for i, riga in enumerate(righe):
         m = VOCE.match(riga)
         if m:
             voce = [m.group(1), m.group(2), []]
             voci.append(voce)
-        elif voce and not SEGNO_CONFLITTO.match(riga):
+        elif voce and i not in veri:
             voce[2].append(riga)
-    return [(q, ses, "\n".join(r).strip()) for q, ses, r in voci]
+    return [(q, ses, senza_testate("\n".join(r))) for q, ses, r in voci]
 
 
 def scrivi_voci(voci, tetto=REGISTRO_MAX, testa=None):
@@ -474,11 +495,17 @@ def senza_domanda(testo):
     return CODA_DOMANDA.sub("", str(testo or "")).rstrip()
 
 
+def testo_chiave(testo):
+    """Il testo di una voce per i confronti: filtrato (E710: la versione vecchia in chiaro e quella coperta dal filtro di
+    oggi sono la stessa voce) e senza le righe-segno, in chiaro o coperte (C19 T1 D5: la voce di prima, con quelle righe
+    tolte da E710, e la stessa con le righe coperte sono una voce sola; resta la più lunga, che le ha)."""
+    righe = senza_domanda(testo).splitlines()
+    return togli_segreti("\n".join(r for r in righe if not SEGNO_CONFLITTO.match(r[1:] if r[:1] == " " else r)).strip())
+
+
 def chiave(v):
-    # stessa voce = stessa ora, sessione e testo di Mario (con o senza la domanda dell'archivio): niente doppi.
-    # E710: il testo si confronta già filtrato, sennò la versione vecchia (in chiaro) e quella coperta dal filtro di oggi
-    # sembrano due messaggi e il giro notturno ne fa un doppione
-    return v[0], v[1], togli_segreti(senza_domanda(v[2]))
+    # stessa voce = stessa ora, sessione e testo di Mario (con o senza la domanda dell'archivio): niente doppi
+    return v[0], v[1], testo_chiave(v[2])
 
 
 def unisci_voci(*testi):
@@ -512,13 +539,13 @@ def senza_doppi_ignoti(voci):
     vere = {}
     for i, v in enumerate(voci):
         if v[1] != "?":
-            vere.setdefault(togli_segreti(senza_domanda(v[2])), []).append(i)
+            vere.setdefault(testo_chiave(v[2]), []).append(i)
     via = set()
     for i, v in enumerate(voci):
         if v[1] != "?":
             continue
         m = _minuti(v[0])
-        for j in vere.get(togli_segreti(senza_domanda(v[2])), []):
+        for j in vere.get(testo_chiave(v[2]), []):
             n = _minuti(voci[j][0])
             if voci[j][0] == v[0] or (m is not None and n is not None and abs(m - n) <= 2):
                 if len(v[2]) > len(voci[j][2]):
@@ -650,8 +677,11 @@ def adesso():
 
 
 def senza_testate(testo):
-    # una riga del testo uguale a una testata la spezzerebbe: uno spazio davanti
-    return "\n".join(" " + r if VOCE.match(r) else r for r in str(testo or "").splitlines()).strip()
+    # una riga del testo uguale a una testata la spezzerebbe: uno spazio davanti. C19 T1 D5 (F39): lo stesso per le
+    # righe-segno di un conflitto (E708 e git non le vedono più, la parola resta); lo spazio dopo il taglio dei bordi,
+    # sennò la prima riga lo perde. Una riga già coperta non cambia: coprire due volte = una volta
+    return "\n".join(" " + r if VOCE.match(r) or SEGNO_CONFLITTO.match(r) else r
+                     for r in str(testo or "").strip().splitlines())
 
 
 def scrivi_nell_archivio(gitdir, sessione, testo, quando=None):
