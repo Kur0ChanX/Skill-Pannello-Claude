@@ -79,3 +79,36 @@
 - Fatta anche la misura «la chat si riempie in fretta» (riga del 15/12 sopra): un ciclo dura 45 minuti; la causa principale è la base di 98,6k.
 - DECISIONE (mia, 16/12): la soglia resta 300k (finestra 395K). Nessun cambio.
 - PUNTO ESATTO (16/12 20:58): verifica chiusa. Resta solo: alleggerire la base dopo il riassunto, con Fable (in coda dopo C16 e C13 P2).
+
+## L8 · La base più leggera dopo il riassunto: misura e piano (19/12, Fable; passo L8 di C17)
+
+Misura (registro della chat Casa del Kit, 18-19/12, 10 riassunti, soli numeri). Base = token della prima chiamata dopo il riassunto: mediana 77,1k, minimo 69,6k, massimo 117,7k (il 16/12, nella chat Principale: 98,6k).
+
+| Parte della base | Token | Come lo so | Chi la decide |
+|---|---|---|---|
+| Sistema, schemi degli strumenti, istruzioni dei connettori | circa 52k | stima per differenza (minimo 69,6k meno le parti del kit) | la piattaforma e l'ambiente: connettori accesi, strumenti negati |
+| Coda del turno tenuta parola per parola | da 0 a circa 48k, mediana circa 7,7k | stima per differenza | come finisce il turno prima del riassunto |
+| Regole sempre caricate (`REGOLE.md` 7,3k, `CLAUDE.md` 0,95k) | 8,3k | 2,1 caratteri per token | il kit (C19, regole a strati) |
+| Riassunto | 4,0k | caratteri / 3, media | le istruzioni del riassunto |
+| Ponte dell'hook d'avvio | 3,2k | caratteri / 3, media | `ponte-riassunto.py` |
+| Elenco delle skill | 1,4k | caratteri / 3, media | le descrizioni delle skill |
+| Regole del modo automatico | 0,5k | caratteri / 3, media | le impostazioni |
+
+Lettura:
+- Due terzi della base (circa 52k su 77k) non sono testo del kit: sono strumenti e connettori. Tutto il kit insieme pesa circa 17k.
+- «Base a 60k» (meno 17k; stima del 16/12: meno 9 % di consumo) non si raggiunge limando regole, riassunto e ponte: andrebbero azzerati. Si raggiunge solo togliendo strumenti e connettori che la chat non usa.
+- I massimi (117,7k) vengono dalla coda: un turno che finisce con uscite lunghe subito prima del riassunto pesa per tutto il ciclo dopo.
+
+Leve, in ordine di peso:
+- L8-a · Strumenti e connettori (circa 52k). Contare dal registro quali strumenti e connettori la chat usa davvero; il costo di ognuno lo dice il comando `/doctor` di Claude Code (C19, R5). Esce una lista «spenti di serie» (connettori mai usati dal progetto, strumenti mai chiamati). Sono impostazioni dell'ambiente e permessi: solo col sì di Mario, una per una; alcune le cambia solo lui dal sito.
+- L8-b · Coda del turno. La regola c'è (avviso a 273k: niente lavori lunghi). Da misurare prima: quante volte la coda supera 20k; se è spesso, l'avviso dice anche «chiudi il turno con uscite corte».
+- L8-c · Regole a strati: è C19 (I7, R1: circa 1,2k in meno). Non si rifà qui.
+- L8-d · Riassunto e ponte (7,2k insieme) dicono due volte tre cose: ultime parole di Mario, punto esatto, salvataggi. Il ponte le rimette esatte, il riassunto le riscrive a memoria (il 19/12 il ponte ha corretto il riassunto sull'ultima richiesta). Proposta: le istruzioni del riassunto lasciano al ponte quelle tre voci: circa 1-1,5k in meno e una sola versione dei fatti. Tocca «Compact instructions» nel modello di `CLAUDE.md`: cambio rosso, col sì.
+- L8-e · Elenco delle skill (1,4k): «solo nome» per le skill di sistema che il progetto non usa. È un'impostazione: col sì.
+
+Voto di lucidità «prima» (`docs/misure/quiz-L4.md`): ultimo quiz 9,5 su 10 a memoria e 10 su 10 con ricerca, 0 inventate (il primo: 5,5 a memoria).
+Misura che dirà se è andata: base mediana da 77,1k a 60k o meno su almeno 5 riassunti, col voto a memoria che non scende sotto 9. Strumenti: il conto di questa sezione (prima chiamata dopo il riassunto) e `archivio/C8/soglia-riassunto.py`.
+
+Passi: (1) 🔧 la misura per strumento e per connettore, e quante volte la coda supera 20k · (2) 💎 la lista «cosa spegnere» col costo di ognuno, a Mario in UNA tabella · (3) 🔧 applicare solo ciò che Mario approva · (4) 🔧 misura «dopo» su 5 riassunti e quiz.
+Senza Mario non si tocca niente: impostazioni, permessi, connettori e regole 🔒 vogliono il suo sì.
+
