@@ -1,21 +1,16 @@
-# Ultima risposta di Claude (19/12/2026 22:55 ora italiana)
-
-Ho capito: continuo da solo col trasloco del kit.
+# Ultima risposta di Claude (20/12/2026 00:52 ora italiana)
 
 ✅ **FATTO**
-- Ho riletto cosa manca al passo delle unioni. Le impostazioni sono già uguali e il confronto dei file con RVC è chiuso. Manca solo un tuo sì, qui sotto.
-- Le 8 correzioni nostre che il kit di RVC non ha:
+- **Il programma che pubblica il kit è scritto.** Decide da solo se c'è qualcosa da pubblicare, e si ferma se manca il tuo sì per un cambio importante.
+- L'ho provato sul repo vero: risponde in meno di un secondo e riconosce i tuoi sì di questi giorni.
+- Ho trovato e corretto subito un suo difetto: non vedeva un tipo di cambio importante.
+- Salvato su GitHub (salvataggio `1a168bb`).
 
-| | Correzione | Cosa fa | Consiglio |
-|---|---|---|---|
-| A | Titoli che si aggiustano da soli | Un programmino corregge da solo il titolo della chat. Nasce spento: ogni progetto lo accende con una riga | Viaggia, spento |
-| B | «Da solo» capisce «LAVORO FINITO» | Non si confonde più con la riga della mod Sforzo | Viaggia |
-| …
+───
+💡 **PARERE**
+- Manca ancora la sua prova completa (21 casi): la faccio adesso. Finché non c'è, il programma non è finito.
 
-## Domande a Mario
-
-❓ **DOMANDE**
-DOMANDA B351
-📌 Di cosa parliamo: in questo progetto ci sono 8 correzioni nostre che il kit di RVC non ha (tabella qui sopra). Quando il kit parte da questa casa, arrivano a tutti i tuoi progetti. Ognuna cambia un programmino o una regola del kit: per questo esce solo col tuo sì. È l'ultimo sì che manca per chiudere il passo delle unioni.
-Quali correzioni viaggiano verso tutti i progetti?
-1 · come consigliato nella tabella (consiglio) · 2 · come la 1, ma i titoli che si aggiustano da soli restano solo qui finché li vedi lavorare · 3 · decido riga per riga, una domanda alla volta …
+───
+⚠️ **ATTENZIONE**
+- Aspettano te: 1.
+- La prova dal computer del …
