@@ -1,0 +1,14 @@
+# Rossa PRIMA della correzione B (codice di oggi, d72cc8f; casi nuovi già scritti)
+
+$ python3 -I tools/test-promesse.py
+FALLITA: D3: promessa dentro il PARERE in grassetto fino al «───»: non ferma · 👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>», commit e push; poi chiudi il turno con UNA riga che non ripete il messaggio. Se non è una promessa, chiudi con una riga sola.
+
+uscita: 1
+
+# Ogni caso nuovo, chiamando frasi_promesse di oggi (la prova si ferma al primo rosso)
+ROSSA · PARERE grassetto fino a ─── → ['Domani vedrai il riquadro nuovo.'] · volute 0
+ROSSA · PARERE fino alla fine → ['Domani vedrai il riquadro nuovo.'] · volute 0
+ROSSA · stessa riga del PARERE → ['💡 **PARERE**: Domani vedrai il riquadro nuovo.'] · volute 0
+VERDE · nel FATTO → ['Domani vedrai il riquadro nuovo.'] · volute 1
+VERDE · dopo PARERE e ─── → ['Domani vedrai il riquadro nuovo.'] · volute 1
+ROSSA · dentro e fuori → ['Stasera pubblico la versione.', 'Domani vedrai il riquadro nuovo.'] · volute 1

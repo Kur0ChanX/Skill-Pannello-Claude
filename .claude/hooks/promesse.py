@@ -10,7 +10,8 @@ Tre modi:
       in comune col titolo in grassetto o col «Lo vedi»), blocca la fine del turno UNA volta (uscita 2, una riga su stderr).
       Non contano: blocchi ```, testo fra «», righe delle domande (❓ … ───) e dei passi di Mario (👉 … ───),
       righe che finiscono con «?», scelte «1 · …», frasi negate («non lo metto») o legate a una risposta di Mario
-      («se dici sì…»). La stessa frase blocca una volta sola (.git/promesse-viste.json).
+      («se dici sì…»), il blocco «💡 PARERE» fino al «───» (C19 T1 D3). La stessa frase blocca una volta sola
+      (.git/promesse-viste.json).
   --aperte     le voci con 👁, una per riga (avvio, consegne, prima di ogni versione); --breve: una riga sola.
   --lotto [N]  le N più vecchie (di base 10) pronte per il lotto a Mario (skill domande «Lavori aperti e chat», C469 B5).
   --controlla  ogni voce con 👁 ha «Lo vedi» e «prova»; ogni voce finita con 👁 ha «Visto da Mario» con la prova.
@@ -52,6 +53,9 @@ CODICE = re.compile(r'```.*?```', re.S)
 STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)
 CITAZIONE = re.compile(r'«[^»\n]*»')
 INIZIO_SALTO = re.compile(r'^[\s>*#_]*(?:❓|👉)')
+# C19 T1 D3 (19/12): il blocco «💡 PARERE» (dalla riga che lo contiene al «───» dopo, o alla fine) è un parere, non una
+# promessa: regola sulla forma del messaggio, non sul senso delle frasi.
+PARERE = re.compile(r'💡\s?(?:\*\*)?PARERE')
 FINE_SALTO = re.compile(r'^\s*─{3,}')
 SEPARATORE = re.compile(r'^\s*\|?\s*:?-{3,}')
 SCELTA = re.compile(r'^[\s>*_-]*\d+\s*·')
@@ -160,13 +164,19 @@ def controlla(progetto):
 def frasi_promesse(testo):
     """Frasi del messaggio che promettono qualcosa a Mario (esclusi codice, citazioni, domande, passi di Mario)."""
     testo = CITAZIONE.sub('«»', CODICE.sub('', testo or ''))
-    trovate, salto, aspettano = [], False, False
+    trovate, salto, aspettano, parere = [], False, False, False
     righe = testo.splitlines()
     # Risparmio 22 (blocchi falsi dell'11/11): l'intestazione di una tabella è fatta di nomi di colonna, non promette
     # («| Domanda | Cosa farà l'app |» fermava il turno); le righe sotto si controllano come sempre.
     testate = {i for i in range(len(righe) - 1)
                if righe[i].lstrip().startswith('|') and SEPARATORE.match(righe[i + 1])}
     for i, riga in enumerate(righe):
+        if PARERE.search(riga):  # C19 T1 D3: dentro il «💡 PARERE» fino al «───»
+            parere = True
+        if parere:
+            parere = not FINE_SALTO.match(riga)
+            salto = salto and parere  # il «───» chiude anche un blocco ❓/👉 aperto prima, come sempre
+            continue
         if i in testate:
             continue
         aspettano = bool(ASPETTANO.match(riga)) or (aspettano and bool(VOCE_ELENCO.match(riga)))

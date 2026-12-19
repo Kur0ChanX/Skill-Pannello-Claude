@@ -39,6 +39,8 @@ questa sessione un messaggio di Claude ha chiesto qualcosa a Mario (blocco «❓
 C561 (Mario 30/11 13:44, B170 = 1: «togliele da domande … di tutti i progetti, … di kit»): un controllo (riga con «🔎»
 subito dopo la data, `CONTROLLO`) non è una domanda: non conta nel « ❓N». Il blocco «🔎 DA PROVARE» del messaggio vuole
 lo stesso la riga di oggi e il titolo, come «❓» e «👉 DA FARE TU» (un controllo aspetta Mario e non si deve perdere).
+C19 T1 D3 (19/12, «Segno delle domande» dopo ogni riassunto): titolo «<Nome> r<N>» → contano le righe «<Nome> r<qualunque>»
+della catena (la stessa chat dopo il riassunto); col numero semplice solo lo stesso numero. Titolo giusto: tools/titolo.py.
 C6 01-2 (in prova, spento di serie): con `.claude/progetto.json` › "titolo_auto": {"verde": true} a inizio turno il verde
 lo mette l'hook (`sessionTitle`) al posto del promemoria; lo segna in un file di stato, perché non passa dal registro.
 Prova: python3 -I tools/test-titolo-giallo.py
@@ -193,6 +195,9 @@ def segno_domande(titolo, righe, ha_chiesto=lambda: True):
         return ''
     nome, numero = m.group(1), m.group(2)
     # Solo le righe di QUESTA sessione (B48, Mario 20/11 00:22): stesso nome e stesso numero, mai le righe ereditate.
+    # C19 T1 D3: «r<N>» = versioni della STESSA chat dopo un riassunto (r7 → r8): contano le righe della catena con
+    # qualunque «r<N>»; il numero semplice (sessioni diverse, «Principale 467») resta solo lo stesso numero.
+    numero = r'r\d+' if numero.startswith('r') else re.escape(numero)
     giro = rf"(?:^|[\s·]){re.escape(nome)} {numero}\b" + (rf"|(?:^|[\s·])[#⭐]{numero}\b" if nome.lower() == 'principale' else '')
     aperte = 0
     for r in righe:

@@ -188,7 +188,11 @@ with tempfile.TemporaryDirectory() as d:
     auto('01-1: verde, registro assente → non tocco', VERDE, '', acceso, registro=False)
     auto('01-1: nessuna riga sua e ❓1 nel titolo → non lo tolgo (la riga può arrivare dopo il titolo)',
          GIALLO1, '', finta('senza-righe', True, '# Da fare\n\n## 0. Aspetta Mario\n\n## 1. Claude da solo\n'))
-    auto('01-1: riga di un\'altra versione (r5) → niente', '🟡 🧩 Principale r5 · progetto privato', '', acceso)
+    # C19 T1 D3: «r<N>» = la stessa chat dopo un riassunto: la riga r4 conta anche per la r5 (prima: niente); la riga
+    # «Principale 5» (numero semplice) no.
+    auto('01-1: riga di un\'altra versione (r4) per la r5 → ❓1', '🟡 🧩 Principale r5 · progetto privato',
+         '🟡 🧩 Principale r5 ❓1 · progetto privato', acceso)
+    auto('01-1: numero semplice 6, righe r4 e 5 → niente', '🟡 🧩 Principale 6 · progetto privato', '', acceso)
     auto('01-1: titolo di un\'altra sessione → non tocco', GIALLO, '', acceso, bersaglio='session_ALTRA')
     auto('01-1: rosso → niente', '🔴 🧩 Principale r4 · consegne', '', acceso)
     auto('01-1: create_session non si corregge mai (C536)', '🟡 🧩 Principale 5 · nuova', '', acceso,
