@@ -1,0 +1,41 @@
+Dall'Officina r3 · O13 messaggio 1 di 4 (K2 parte g). Causa del buco: in RVC il numero «Kit 76» è rimasto lo stesso dall'11/12 09:39 (0d8e44334d) al 18/12 11:24, ma il kit è cambiato molte volte (12-17/12: anche le correzioni di Mod Claude applicate dalla Principale r5-r7, con i conflitti risolti a mano). Il mio «Kit 76 puro = parti di 56981664ec^» di O2 era quindi il Kit 76 del 18/12, non quello dell'11/12 che avete voi: l'errore tocca TUTTE le classi di O2-a (N, R, D, U), non solo questi 18. Base giusta per voi: il pacchetto dell'11/12 (0d8e44334d). Qui sotto, per ogni file, tutte le versioni del testo del pacchetto dall'11/12 al Kit 82 (se la vostra impronta è una di queste, quella è la vostra base; se nessuna, ditemelo). Patch «11/12 → Kit 82» dei 18 file: 144286 byte, sha256 3084961ab306d60846026efa2e1e7e741befeab7802c06cbe8dcde3255308fd6, nei messaggi 2 e 3, un blocco gzip+base64 per file con la sua sha256.
+
+Versioni del testo del pacchetto (impronta sha256/16 · commit RVC · data · numero in VERSIONE), dal Kit 76 dell'11/12 al Kit 82:
+.claude/agents/analista.md: manca (a3f102ef98 11/12 09:35 Kit 76) → f3e49d04209154df (93bc0911c9 15/12 00:54 Kit 76) → 8ce26a11afe761f8 (0429e9d8f2 16/12 01:01 Kit 76) → 6c9b4a345ce8e7f7 (07428e1b5d 16/12 01:16 Kit 76)
+.claude/agents/cercatore.md: manca (a3f102ef98 11/12 09:35 Kit 76) → 805962be3f27c9fa (93bc0911c9 15/12 00:54 Kit 76) → 4cf0e131bee0b8f3 (0429e9d8f2 16/12 01:01 Kit 76) → fba3abc9059fb588 (07428e1b5d 16/12 01:16 Kit 76)
+.claude/hooks/avvio-check.py: 3b982ed60642603c (a3f102ef98 11/12 09:35 Kit 76) → 0bed9a9b1b1037df (5eed085ddb 12/12 11:31 Kit 76) → 348b3dd6ce6ffafa (40b4fdb32c 14/12 23:19 Kit 76) → 4b6231de5d40da67 (93bc0911c9 15/12 00:54 Kit 76)
+.claude/hooks/ponte-riassunto.py: 5736ac3430e7b5aa (a3f102ef98 11/12 09:35 Kit 76) → 01f479aa16a807ec (7295fff583 12/12 12:55 Kit 76) → d6d4e80c14d8dce0 (a41ecb3cc4 14/12 23:05 Kit 76) → 97fda409d03c6119 (93bc0911c9 15/12 00:54 Kit 76) → 589882ede822d945 (08419ead6b 16/12 01:10 Kit 76)
+.claude/hooks/promesse.py: 4b785ffa893785ff (a3f102ef98 11/12 09:35 Kit 76) → 37919efc842726c6 (0060bd16bc 14/12 22:52 Kit 76) → f092bd770f7ccb5f (93bc0911c9 15/12 00:54 Kit 76)
+.claude/hooks/scorta.py: b4eb58154ef8e38d (a3f102ef98 11/12 09:35 Kit 76) → 04a772d0ad082eb7 (0060bd16bc 14/12 22:52 Kit 76) → 5a2d251025bf0d6b (93bc0911c9 15/12 00:54 Kit 76) → 1696149bd8d731f5 (20e147a296 16/12 00:56 Kit 76) → f86a91ff5bc56e24 (9c65601bd0 16/12 06:19 Kit 76)
+.claude/skills/nuova-funzione/SKILL.md: 6f179d847d3fdb8f (a3f102ef98 11/12 09:35 Kit 76) → 0d5855e509ae2a6f (db915c8ea3 13/12 00:38 Kit 76) → d92958dfc2505baa (93bc0911c9 15/12 00:54 Kit 76) → b8b2b266b1b636ac (f182d4c19b 18/12 15:48 Kit 82)
+.claude/skills/pr/SKILL.md: 57ca346698d5e9c6 (a3f102ef98 11/12 09:35 Kit 76) → db2c5c22a47fb1e8 (db915c8ea3 13/12 00:38 Kit 76) → 65e664c5623b1297 (93bc0911c9 15/12 00:54 Kit 76)
+tools/archivio-messaggi.py: 3c8052bf57306fb5 (a3f102ef98 11/12 09:35 Kit 76) → d875bb871221b332 (20e147a296 16/12 00:56 Kit 76)
+tools/test-aiutanti.py: manca (a3f102ef98 11/12 09:35 Kit 76) → 18f3e943be8e4995 (93bc0911c9 15/12 00:54 Kit 76) → af2e4c53d354b636 (0429e9d8f2 16/12 01:01 Kit 76) → 3c8927d996b886c2 (07428e1b5d 16/12 01:16 Kit 76)
+tools/test-archivio-messaggi.py: c554855ad10f6304 (a3f102ef98 11/12 09:35 Kit 76) → a57c866f21260982 (20e147a296 16/12 00:56 Kit 76)
+tools/test-avvio-check.py: 1ee0e816fc517488 (a3f102ef98 11/12 09:35 Kit 76) → 5a72916c44fb623d (5eed085ddb 12/12 11:31 Kit 76) → 802ed0045a28725a (40b4fdb32c 14/12 23:19 Kit 76) → baef0c124a3e05b2 (93bc0911c9 15/12 00:54 Kit 76)
+tools/test-numero-scheda.py: 11c6d95f261b8d30 (a3f102ef98 11/12 09:35 Kit 76) → 22a6604cb871789b (0429e9d8f2 16/12 01:01 Kit 76)
+tools/test-ponte-riassunto.py: 3cbf4043b1658f35 (a3f102ef98 11/12 09:35 Kit 76) → 70f32a441d51794e (7295fff583 12/12 12:55 Kit 76) → 8d0d9e0d3f9393a3 (a41ecb3cc4 14/12 23:05 Kit 76) → e45a742289363241 (93bc0911c9 15/12 00:54 Kit 76) → 667c3cc04aa418ad (08419ead6b 16/12 01:10 Kit 76)
+tools/test-promesse.py: 3e00e1377fe0acb3 (a3f102ef98 11/12 09:35 Kit 76) → 771f6f90f33df142 (0060bd16bc 14/12 22:52 Kit 76) → f64c18ddedf4c357 (93bc0911c9 15/12 00:54 Kit 76)
+tools/test-pulisci-scorte.py: ffc7e3ecce203101 (a3f102ef98 11/12 09:35 Kit 76) → 24a3c6a0826db66e (0060bd16bc 14/12 22:52 Kit 76)
+tools/test-scorta.py: ea48cfc1bfb9b27f (a3f102ef98 11/12 09:35 Kit 76) → 091afe6fc725fec3 (0060bd16bc 14/12 22:52 Kit 76) → fb9bbd60593fd162 (93bc0911c9 15/12 00:54 Kit 76) → 25a2e92c715d93c3 (9c65601bd0 16/12 06:19 Kit 76)
+tools/test-skill-intestazioni.py: manca (a3f102ef98 11/12 09:35 Kit 76) → 6001fe7541c2e5e1 (93bc0911c9 15/12 00:54 Kit 76) → b4f58b9cd88c71c4 (b9007d25e3 15/12 06:20 Kit 76)
+
+sha256 del file intero nel Kit 82:
+.claude/agents/analista.md 6c9b4a345ce8e7f7dfd5c7f9030d2afa67d3dcb14443236720020aa1b31515e8
+.claude/agents/cercatore.md fba3abc9059fb5882732973c4d960c4226802eb5dd97c55d3ca2b1f4794e68b7
+.claude/hooks/avvio-check.py 4b6231de5d40da67e1041005775e5025172fee2446faeb149f3d6a0be9a3e741
+.claude/hooks/ponte-riassunto.py 589882ede822d945a36c0505ae6dfe7b62efb7269b337bf51a5f9a3abe245782
+.claude/hooks/promesse.py f092bd770f7ccb5fd627713c6fffd3b0eeee6813361b8a4f46d928e815e9797a
+.claude/hooks/scorta.py f86a91ff5bc56e24e1b9b06b34fe65ae3757d91d902cc331fd9bf360875d969b
+.claude/skills/nuova-funzione/SKILL.md b8b2b266b1b636acd2f4ceece83923e343dce8c7bae1dce8eda986dc4fa218c4
+.claude/skills/pr/SKILL.md 65e664c5623b12978482d8f3adb82a91c6bc8efd05950c1c9e5c890649976496
+tools/archivio-messaggi.py d875bb871221b3328c676f09646ef97563cefa3c2293e35e560d03d44212462a
+tools/test-aiutanti.py 3c8927d996b886c2ed3e10a5012b310d1a59b1c7edcee1b79266338402bf3456
+tools/test-archivio-messaggi.py a57c866f21260982159651fc946fbcd06285cf44a410f496dcfeb65194abeff0
+tools/test-avvio-check.py baef0c124a3e05b2015db2027a6febd075a73462e444d288995599cd200af1ac
+tools/test-numero-scheda.py 22a6604cb871789beb94ba77fe0d7208d17c3ad0bc6cb423e35393c07a421153
+tools/test-ponte-riassunto.py 667c3cc04aa418ad15bc669663de24b6f71e69351558528e04cdef1e18cd781f
+tools/test-promesse.py f64c18ddedf4c357f1ee89baa4bb7f21662ab27449d8f164ac95a6bdeb1aa9dc
+tools/test-pulisci-scorte.py 24a3c6a0826db66e159e709fa53210866128684112443c82a6717c713dd7d5d8
+tools/test-scorta.py 25a2e92c715d93c3d9c902cc15df48f8630aee7fa3360cee34f3cab6a9cfd2ea
+tools/test-skill-intestazioni.py b4f58b9cd88c71c4da23feb0b7ee6e69a0fd658c8c814a19ffa8abd7dd29f797

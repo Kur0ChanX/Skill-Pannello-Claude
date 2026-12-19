@@ -1,0 +1,38 @@
+diff --git a/.claude/skills/nuova-funzione/SKILL.md b/.claude/skills/nuova-funzione/SKILL.md
+index 110c29e3fd..c8611cd756 100644
+--- a/.claude/skills/nuova-funzione/SKILL.md
++++ b/.claude/skills/nuova-funzione/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: nuova-funzione
+-description: Occhio critico e file da toccare quando si aggiunge o cambia una funzione (le prime due righe valgono per ogni lavoro). Usala PRIMA del codice di una funzione nuova o cambiata e di nuovo prima di dire «fatto».
++description: "Usala PRIMA del codice di una funzione nuova o cambiata e prima di dire «fatto»: occhio critico (cosa manca, doppioni, annulla, senza rete, due persone) e file da toccare."
+ metadata:
+   origin: kit, nata nel progetto fonte (Mario, C207 punto 3; regola «Occhio critico» di `docs/kit-progetto/REGOLE.md`, Mario #204)
+ ---
+@@ -28,7 +28,7 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
+ | **Errori** | Server che rifiuta, dato che manca, foto troppo grande, telefono vecchio: cosa vede la persona? Una scrittura rifiutata non deve bloccare la coda (E114). Ogni messaggio d'errore dice il perché vero (rete, permesso, server fermo e fino a quando) e, se sconosciuto, il suo codice: una foto deve bastare a capire; mai un'ipotesi scritta come domanda («manca la rete?»). |
+ | **Si è perso qualcosa?** (una persona dice che mancano dati, o prima di dire «non si è perso niente») | Conto TUTTE le fonti (file, server, telefono, copie di riserva) e confronto col numero che ricorda la persona (regola «Prova o non è successo»: «non trovato» non vuol dire «non c'è»). Se non posso entrare col suo account lo dico e le do la prova da fare: passi corti, cosa guardare, che numero aspettarsi. |
+ | **Soluzione smart** (ogni funzione) | Almeno una soluzione smart che Mario non ha chiesto (più comoda, automatica, professionale: es. modulo sicuro per le chiavi, link già compilati, promemoria prima delle scadenze); decide Mario, mai io al posto suo; il minimo che funziona non basta. Proporre non è fare: le proposte grandi si chiedono. |
+-| **Lavori automatici** (giri, motori, sveglie, cron) | Prima di accenderli li misuro contro i limiti gratuiti (letture × giri al giorno); ogni giro finisce con un esito scritto per ogni elemento e non resta mai fermo sullo stesso errore; ogni indirizzo esterno lo provo dal vivo, anche dal sito vero. A un avviso di limite PRIMA fermo la fonte (in un minuto), poi correggo; mai blocchi alle persone e mai i soldi di Mario per un mio errore: solo pausa del lavoro automatico e avviso a Mario. |
++| **Lavori automatici** (giri, motori, sveglie, cron) | Prima di accenderli li misuro contro i limiti gratuiti (letture × giri al giorno); ogni giro finisce con un esito scritto per ogni elemento e non resta mai fermo sullo stesso errore; ogni indirizzo esterno lo provo dal vivo, anche dal sito vero. **Ogni progetto i suoi limiti** (un progetto = un cliente): un lavoro gira solo sugli account del suo progetto; il lavoro di Mario, del kit o di un altro progetto mai sugli account, i minuti, le letture o i soldi di un cliente (es. prove o robot del kit: sull'account del kit, non nel repo del cliente). I limiti si separano solo con account separati (18/12/2026: GitHub conta i minuti all'account padrone del repo, Firebase per progetto, Cloudflare per account). Ogni lavoro automatico ha un tetto suo (giri, minuti, letture al giorno) che lo ferma e avvisa Mario. A un avviso di limite PRIMA fermo la fonte (in un minuto), poi correggo; mai blocchi alle persone e mai i soldi di Mario o di un cliente per un mio errore: solo pausa del lavoro automatico e avviso a Mario. |
+ | **Legende** (ogni schermata, Mario 12/11) | Colori, pallini, barre, sigle, icone senza testo, numeri senza unità: chi la usa per la prima volta capisce senza chiedere? Se no, legenda corta e discreta accanto (o «ⓘ» sul telefono), che non copre il lavoro. |
+ | **Notifiche** | Chi deve saperlo e come (push, chat, scheda)? E se ha le notifiche spente? |
+ | **Cosa tocca** | Quali altre funzioni cambiano (le altre schermate, i dati in comune, i servizi esterni)? |
+@@ -50,6 +50,7 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
+ 1. `npm run build`, prove di unità e regole, prove nel browser della parte toccata (in locale).
+ 2. La provo come una persona vera: azione → risultato, sul telefono (390 px) e su quello dell'altro; senza rete e al ritorno della rete.
+ 3. Dico a Mario su quali dispositivi è provata (Pixel 7 Chromium e PC; iPhone solo le prove chiave del lavoro `apple`, il lunedì; Mac, iPad e tablet no, E88) e cosa non ho provato.
++4. Alla fine una tabella, una riga per ogni cosa chiesta: passa (visto funzionare) · non passa · non verificabile (cosa manca). Leggere il codice vale solo come ultima strada, e lo scrivo (Mod Claude 13/12, da Northstar, MIT).
+ 
+ ## 4. Allineamenti e simmetria (regola «Allineamenti e simmetria» del kit)
+ - **Quando**: ogni schermata, foglio o tasto nuovo o cambiato, prima della foto a Mario e prima del «fatto». La foto rimpicciolita non basta: la misura trova spostamenti di 1–3 px che a occhio sfuggono.
+@@ -60,7 +61,7 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
+ 
+ ## Lezioni dal diario (regole delle correzioni di Mario; testo intero con date e parole in `docs/ERRORI-STORIA.md`)
+ - Prima del piano (E184 E186 E214 E242 E280): `grep -ril <argomento> archivio/ docs/` e `docs/MESSAGGI-MARIO.md` → riga «Cosa c'è già» con OGNI file di Mario; riga «Come fanno i migliori» (Opera, Mews, SevenRooms, ricerca aggiornata) anche per il nome di un tasto; prima del «come» «a Mario serve?» con l'utilità nel lavoro; per un lavoro su carta prima come gira il foglio vero (mai «Copia» per un testo scritto a penna).
+-- Chi lavora (E278 E285 E297): una risposta di Chiara che dice già cosa fare la porto nell'app io, intera; mai chiedere numeri che nessuno può sapere (li impara l'app dai dati: conte, arrivi, Planner); un uso proposto si pensa sulla camera vera (senza frigobar non c'è foglio).
++- Chi lavora (E278 E285 E297): una risposta della responsabile di HK che dice già cosa fare la porto nell'app io, intera; mai chiedere numeri che nessuno può sapere (li impara l'app dai dati: conte, arrivi, Planner); un uso proposto si pensa sulla camera vera (senza frigobar non c'è foglio).
+ - Come si vede (E266 E238 E188 E195 E281): funzione forte = tasto grande in cima con icona e frase su cosa fa e cosa succede dopo, mai riga grigia; due cose diverse per chi usa l'app restano due schermate anche con dati e ricerca in comune; «database» o «storico» = pagina con elenco e ricerca, e a ogni «è online» DOVE si tocca; il primo risultato ha già il VALORE descritto da Mario; modulo da stampare rifatto meglio dell'originale (logo, tabella, caselle, totali, firme) e a Mario il PDF.
+ - Mai togliere (E209 E189 E263): niente dati nascosti per un documento che può essere vuoto (prova col caso peggiore dei dati veri); prima di riordinare l'Atlante «a cosa ti serve?» con le foto; uno strumento nuovo accanto a uno che Mario usa = prima migliorare quello che c'è.
+ - Finita e spenta (E199): in cima a `docs/DA-FARE.md` 🔴 «pronta, spenta: aspetta il tuo ok», domanda ripetuta a ogni consegna.

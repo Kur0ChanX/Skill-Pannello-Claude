@@ -1,0 +1,221 @@
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index d6645dc237..e9c16f2cc3 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -288,10 +288,11 @@ import importlib.util
+ spec = importlib.util.spec_from_file_location("avvio_check", HOOK)
+ av = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(av)
++li = sys.modules["avvio_liste"]  # 15/12/2026: le liste dell'avvio stanno in avvio_liste.py, con la sua CWD
+ # C518 (Bacheca 2): le risposte di Mario dall'Atlante (📌 Bacheca, 👁, idee) a ogni avvio; senza lo script o senza
+ # risposte niente riga; lunghe: tagliate col rimando al comando intero.
+ with tempfile.TemporaryDirectory() as tmp:
+-    av.CWD = tmp
++    av.CWD = li.CWD = tmp
+     controlla(av.risposte_atlante() == "", "C518: senza tools/atlante/risposte.mjs niente riga")
+     os.makedirs(os.path.join(tmp, "tools", "atlante"))
+     finto = os.path.join(tmp, "tools", "atlante", "risposte.mjs")
+@@ -320,7 +321,7 @@ with tempfile.TemporaryDirectory() as tmp:
+ controlla(not hasattr(av, "risposte_bacheca") and "posta.mjs" not in open(av.__file__, encoding="utf-8").read(),
+           "Kit 75: l'avvio non legge più la posta della Bacheca")
+ with tempfile.TemporaryDirectory() as tmp:
+-    av.CWD = tmp
++    av.CWD = li.CWD = tmp
+     controlla(av.avvia_difetti() is None and av.riga_difetti(None) == "", "C505: senza l'attrezzo niente")
+     os.makedirs(os.path.join(tmp, "tools"))
+     finto = os.path.join(tmp, "tools", "difetti-dei-giri.py")
+@@ -349,7 +350,7 @@ with tempfile.TemporaryDirectory() as tmp:
+ 
+ # C511 p.25: .gitattributes senza le righe dei driver → avviso; installa.py le scrive tutte
+ with tempfile.TemporaryDirectory() as tmp:
+-    av.CWD = tmp
++    av.CWD = li.CWD = tmp
+     controlla("mancano 8 righe" in av.attributi_mancanti(), "C511 p.25: senza .gitattributes avviso con le 8 righe")
+     INSTALLA = os.path.join(os.path.dirname(HOOK), "..", "..", "docs", "kit-progetto", "installa.py")
+     if os.path.exists(INSTALLA):  # solo nel progetto fonte del kit: negli altri progetti installa.py non c'è
+@@ -392,6 +393,7 @@ with tempfile.TemporaryDirectory() as tmp:
+         f.write("# Da fare\n\n## 0. Aspetta Mario\n- 10/11 · 🟡 Principale 590 · Colori del menu\n"
+                 "- 12/11 · 📒 Giri 48 · Versione 17\n\n## 1. Lavori\n- 01/11 · Giri 1 · non conta\n")
+     vecchio_cwd, av.CWD = av.CWD, tmp
++    li.CWD = tmp
+     data = os.path.join(tmp, "docs", "misure", "scrematura-domande.txt")
+ 
+     def scrivi_data(giorni_fa):
+@@ -410,7 +412,7 @@ with tempfile.TemporaryDirectory() as tmp:
+     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+         f.write("# Da fare\n\n## 0. Aspetta Mario\nNiente.\n\n## 1. Lavori\n- 01/11 · Giri 1 · x\n")
+     controlla(av.scrematura() == "", "C544: lista vuota → silenzio")
+-    av.CWD = vecchio_cwd
++    av.CWD = li.CWD = vecchio_cwd
+ # C560 (Colonna 3, E583): il ramo aggiornato dall'hook porta un mod in .claude/skills/<nome>/ dopo l'avvio del motore →
+ # copiato nella cartella dei mod della sessione (senza i tipi del motore) e l'avviso dice di caricare plugin-authoring;
+ # mod che c'era già o nessun cambio di commit → silenzio.
+@@ -536,5 +538,168 @@ with open(av2.PONTE, "w", encoding="utf-8") as f:
+ controlla(av2.consegne_superate("miamiamia001") == "RIGA superate miamiamia001", "E2: avvio chiede al ponte «superate <mia>» e ne passa la riga")
+ av2.PONTE = os.path.join(_finto, "non-esiste.py")
+ controlla(av2.consegne_superate("miamiamia001") == "", "E2: ponte mancante → muto, avvio intero")
++# E5 Mod Claude (12/12): le mod in prova di .claude/progetto.json › "mod_in_prova" tornano nella cartella dei mod della chat nuova.
++with tempfile.TemporaryDirectory() as tmp:
++    repo, conf = os.path.join(tmp, "repo"), os.path.join(tmp, "conf")
++    os.makedirs(os.path.join(repo, ".claude"))
++    os.makedirs(os.path.join(repo, "sforzo", ".claude-plugin", "types"))
++    os.makedirs(os.path.join(repo, "sforzo", "hooks"))
++    open(os.path.join(repo, "sforzo", ".claude-plugin", "plugin.json"), "w").write('{"name": "sforzo"}\n')
++    open(os.path.join(repo, "sforzo", ".claude-plugin", "types", "x.d.ts"), "w").write("// del motore\n")
++    open(os.path.join(repo, "sforzo", "hooks", "register.tsx"), "w").write("// mod\n")
++    vecchio, vecchia_conf = av.CWD, os.environ.get("CLAUDE_CONFIG_DIR")
++    av.CWD = repo
++    os.environ["CLAUDE_CONFIG_DIR"] = conf
++    sid = "65300bd8-ec0a-5656-80c6-f50dc6138a2e"
++    controlla(av.mod_in_prova({"session_id": sid}) == "", "E5: senza .claude/progetto.json → muto")
++    open(os.path.join(repo, ".claude", "progetto.json"), "w").write('{"giro": "locale", "mod_in_prova": ["sforzo"]}\n')
++    r = av.mod_in_prova({"session_id": sid})
++    dest = os.path.join(conf, "dev-mods", sid, "sforzo")
++    controlla(r.startswith("MOD IN PROVA DA ACCENDERE (E5)") and "plugin-authoring" in r, "E5: chat nuova → mod copiata e avviso")
++    controlla(os.path.isfile(os.path.join(dest, "hooks", "register.tsx")) and not os.path.exists(os.path.join(dest, ".claude-plugin", "types")),
++              "E5: copiata senza i tipi del motore")
++    open(os.path.join(dest, "hooks", "register.tsx"), "w").write("// prova a metà\n")
++    controlla(av.mod_in_prova({"session_id": sid}) == "", "E5: già lì (riavvio della stessa chat) → muto")
++    controlla(open(os.path.join(dest, "hooks", "register.tsx")).read() == "// prova a metà\n", "E5: la copia già lì non si tocca")
++    controlla(av.mod_in_prova({}).startswith("MOD IN PROVA SPENTE (E5)"), "E5: numero della sessione ignoto → dice come fare")
++    open(os.path.join(repo, ".claude", "progetto.json"), "w").write('{"mod_in_prova": ["manca"]}\n')
++    controlla(av.mod_in_prova({"session_id": sid}).startswith("ATTENZIONE mod in prova"), "E5: mod tolta dal repo → avviso")
++    av.CWD = vecchio
++    if vecchia_conf is None:
++        os.environ.pop("CLAUDE_CONFIG_DIR", None)
++    else:
++        os.environ["CLAUDE_CONFIG_DIR"] = vecchia_conf
++# C6 01-3 (13/12): al RIAVVIO le frasi fisse identiche all'ultimo riavvio della stessa sessione non si ripetono (rimando
++# «il resto come al riavvio delle HH:MM»); SCORTA, ATTENZIONE, messaggi dopo l'handoff e Aspetta Mario sempre interi;
++# dopo un riassunto, sessione diversa o registro illeggibile: tutto di nuovo.
++FRASE = "RIAVVIO del contenitore, stessa sessione: le regole d'avvio le hai già; qui solo i dati di adesso."
++RAMO = "Avvio: ramo claude/prova allineato a GitHub. Fetch e merge già fatti dall'hook: non rifarli."
++PROM = "PROMESSE APERTE a Mario: 1."
++AZIONI = ["SCORTA della chat principale: origin/scorta-x ha lavoro non presente nel ramo. È della tua sessione (s1: riavvio): "
++          "uniscila. SCORTE con lavoro non presente nel ramo (1): origin/scorta-y. Se è una chat ancora attiva NON unirla (E97).",
++          "ATTENZIONE mod in prova (E5): copia di sforzo fallita. Avvisa Mario.",
++          "MESSAGGI DOPO L'HANDOFF della chat principale: 3 dal 2026-12-12 09:36: leggili TUTTI prima di lavorare (C291).",
++          "ASPETTA MARIO: 1 righe: 12/12 · Principale r4 · 👉 alla chat del kit: applica la patch."]
++acc, conta = getattr(av, "accorcia_riavvio", None), getattr(av, "riassunti", None)
++controlla(acc is not None and conta is not None, "01-3: avvio-check.py ha accorcia_riavvio e riassunti (frasi fisse del RIAVVIO una volta sola)")
++with tempfile.TemporaryDirectory() as tmp:
++    if acc and conta:
++        def giro(pezzi, ora, sess="s1", n=0, dove="m1.json"):
++            return " ".join(a for a in acc(list(pezzi), sess, n, os.path.join(tmp, dove), ora) if a)
++        stato = [FRASE, RAMO, "", *AZIONI, PROM]
++        primo = giro(stato, "12:12")
++        controlla(all(p in primo for p in stato) and "Riavvio delle 12:12." in primo, "01-3: primo RIAVVIO della sessione → tutto intero, con la sua ora")
++        secondo = giro(stato, "12:46")
++        controlla("il resto come al riavvio delle 12:12" in secondo and secondo.startswith("RIAVVIO del contenitore (12:46)")
++                  and FRASE not in secondo and RAMO not in secondo and PROM not in secondo and len(secondo) < len(primo),
++                  "01-3: secondo RIAVVIO, stesso stato → frasi fisse non ripetute, rimando all'ora del primo: " + secondo[:90])
++        controlla(all(a in secondo for a in AZIONI), "01-3: SCORTA, ATTENZIONE, messaggi dopo l'handoff e Aspetta Mario sempre interi")
++        terzo = giro([FRASE, RAMO, *AZIONI, "PROMESSE APERTE a Mario: 2."], "13:03")
++        controlla("PROMESSE APERTE a Mario: 2." in terzo and RAMO not in terzo and "riavvio delle 12:12" in terzo,
++                  "01-3: frase fissa cambiata → ristampata, le altre no")
++        quarto = giro([FRASE, RAMO, *AZIONI, "PROMESSE APERTE a Mario: 2."], "13:39")
++        controlla("PROMESSE" not in quarto and "riavvio delle 12:12 e delle 13:03" in quarto, "01-3: il rimando dice le ore dove le frasi sono intere: " + quarto[:90])
++        solo = [FRASE, RAMO, PROM]
++        a, b = giro(solo, "09:00", dove="m2.json"), giro(solo, "09:30", dove="m2.json")
++        controlla(len(b) < 0.4 * len(a) and "come al riavvio delle 09:00" in b, f"01-3: solo frasi fisse → il 2° è meno del 40 % del 1° ({len(b)} su {len(a)})")
++        rotto = "ATTENZIONE: git fetch origin claude/prova fallito. Riprova a mano prima di lavorare."
++        giro([FRASE, rotto], "10:00", dove="m3.json")
++        controlla(rotto in giro([FRASE, rotto], "10:30", dove="m3.json"), "01-3: ATTENZIONE uguale a prima → ripetuta intera lo stesso")
++        dopo = giro(stato, "14:00", n=1)
++        controlla(all(p in dopo for p in stato), "01-3: dopo un riassunto → tutto intero di nuovo")
++        controlla(FRASE not in giro(stato, "14:10", n=1), "01-3: stesso riassunto, riavvio dopo → di nuovo corto")
++        altra = giro(stato, "14:20", sess="s2", n=1)
++        controlla(all(p in altra for p in stato), "01-3: un'altra sessione → tutto intero")
++        controlla(giro(stato, "14:30", sess="s2", n=None) == " ".join(p for p in stato if p)
++                  and giro(stato, "14:40", sess="", n=1) == " ".join(p for p in stato if p),
++                  "01-3: registro illeggibile o sessione ignota → uscita come prima, niente tagli")
++        reg = os.path.join(tmp, "registro.jsonl")
++        open(reg, "w").write('{"type":"user"}\n{"type":"user","isCompactSummary":true,"message":{}}\n')
++        controlla(conta({"transcript_path": reg}) == 1 and conta({"transcript_path": reg + "x"}) is None and conta({}) is None,
++                  "01-3: riassunti contati dal registro; registro che manca → None")
++    # a ciclo intero: due «resume» di fila della stessa sessione (fetch fallito: l'ATTENZIONE resta), poi un riassunto
++    repo, reg = os.path.join(tmp, "repo"), os.path.join(tmp, "reg.jsonl")
++    os.makedirs(repo)
++    git(repo, "init", "-q", "-b", "claude/prova")
++    git(repo, "config", "user.email", "prova@example.com")
++    git(repo, "config", "user.name", "prova")
++    git(repo, "remote", "add", "origin", os.path.join(tmp, "non-esiste.git"))
++    open(os.path.join(repo, "a.txt"), "w").write("a\n")
++    git(repo, "add", "-A")
++    git(repo, "commit", "-q", "-m", "x")
++    open(reg, "w").write('{"type":"user"}\n')
++    def resume():
++        r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, capture_output=True, text=True, timeout=120,
++                           input=json.dumps({"source": "resume", "session_id": "s013prova", "transcript_path": reg}),
++                           env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, AVVIO_TEMPO_HOOK="60", CLAUDE_CODE_REMOTE_SESSION_ID="s013prova",
++                                    CLAUDE_CONFIG_DIR=os.path.join(tmp, "conf")))
++        return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
++    u1, u2 = resume(), resume()
++    controlla(u1.startswith(FRASE) and "ATTENZIONE: git fetch" in u1, "01-3 intero: primo RIAVVIO con la frase fissa: " + u1[:60])
++    controlla("il resto come al riavvio delle" in u2 and FRASE not in u2 and "ATTENZIONE: git fetch" in u2 and "LISTE NON STAMPATE" in u2,
++              "01-3 intero: secondo RIAVVIO → rimando al posto della frase fissa, ATTENZIONE intera: " + u2[:90])
++    open(reg, "a").write('{"type":"user","isCompactSummary":true}\n')
++    controlla(resume().startswith(FRASE), "01-3 intero: dopo un riassunto la frase fissa torna")
++# 15/12/2026: kit a metà (avvio-check.py nuovo, avvio_liste.py non ancora arrivato) → l'avvio non si rompe e dice cosa manca
++with tempfile.TemporaryDirectory() as tmp:
++    shutil.copy(HOOK, tmp)
++    r = subprocess.run([sys.executable, "-I", os.path.join(tmp, "avvio-check.py"), "--aspettano", "Principale"], cwd=tmp,
++                       capture_output=True, text=True, timeout=60, env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp))
++    controlla(r.returncode == 0 and "avvio_liste.py non si carica" in r.stdout,
++              "kit a metà: senza avvio_liste.py l'avvio esce lo stesso e dice cosa manca: " + (r.stdout + r.stderr)[:120])
++# C6 20-2: copia del pannello Sessioni più vecchia della pubblicata da oltre un'ora → avviso (mai al primo sguardo)
++_p = importlib.util.spec_from_file_location("avvio_202", HOOK)
++pv = importlib.util.module_from_spec(_p)
++_p.loader.exec_module(pv)
++with tempfile.TemporaryDirectory() as casa:
++    man = os.path.join(casa, ".claude", "skills", "sessioni", ".claude-plugin", "plugin.json")
++    segno = os.path.join(casa, ".claude", ".pannello-vecchio-dal")
++    os.makedirs(os.path.dirname(man))
++    pubblicata = {"v": '{"nome": "sessioni", "versione": "0.12.0", "commit": "x", "file": []}'}
++    pv.git = lambda *a: pubblicata["v"] if a[:2] == ("show", "origin/main:sessioni/pubblicata.json") else ""
++    def copia(v):
++        open(man, "w").write(json.dumps({"name": "sessioni", "version": v}))
++    vecchio_remoto = os.environ.get("CLAUDE_CODE_REMOTE")
++    os.environ["CLAUDE_CODE_REMOTE"] = "true"
++    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: copia che manca → silenzio, nessun segno")
++    copia("0.11.0")
++    controlla(pv.pannello_vecchio(casa) == "" and os.path.exists(segno), "20-2: primo sguardo alla copia vecchia → silenzio e segno")
++    controlla(pv.pannello_vecchio(casa, time.time() + 600) == "", "20-2: dopo 10 minuti → ancora silenzio")
++    r = pv.pannello_vecchio(casa, time.time() + 7200)
++    controlla("0.11.0" in r and "0.12.0" in r and r.startswith("ATTENZIONE pannello"), "20-2: dopo 2 ore ancora vecchia → avviso: " + r[:70])
++    copia("0.12")
++    controlla(pv.pannello_vecchio(casa, time.time() + 7200) == "" and not os.path.exists(segno), "20-2: copia allineata (0.12 = 0.12.0) → silenzio, segno tolto")
++    copia("0.13.0")
++    controlla(pv.pannello_vecchio(casa) == "", "20-2: copia più nuova della pubblicata → silenzio")
++    copia("0.11.0")
++    pubblicata["v"] = ""
++    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: altro progetto (niente pubblicata su main) → silenzio")
++    pubblicata["v"] = '{"nome": "sessioni", "versione": "0.12.0"}'
++    os.environ["CLAUDE_CODE_REMOTE"] = "false"
++    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: fuori dal cloud → silenzio")
++    if vecchio_remoto is None:
++        os.environ.pop("CLAUDE_CODE_REMOTE", None)
++    else:
++        os.environ["CLAUDE_CODE_REMOTE"] = vecchio_remoto
++# E708 (15/12/2026): segni di conflitto rimasti in un documento del ramo → ATTENZIONE all'avvio; ramo pulito → niente
++with tempfile.TemporaryDirectory() as t709:
++    git(t709, "init", "-q", "-b", "ramo")
++    for k, v in (("user.name", "P"), ("user.email", "p@example.com"), ("commit.gpgsign", "false")):
++        git(t709, "config", k, v)
++    os.makedirs(os.path.join(t709, "archivio"))
++    open(os.path.join(t709, "archivio", "m.md"), "w").write("uno\n«<<<<<<<» citato dentro una riga\n")
++    open(os.path.join(t709, "a.py"), "w").write("x = 1\n")
++    git(t709, "add", "-A"); git(t709, "commit", "-q", "-m", "pulito")
++    cwd_prima, li.CWD = li.CWD, t709
++    try:
++        pulito = li.segni_conflitto()
++        open(os.path.join(t709, "archivio", "m.md"), "a").write("<<<<<<< HEAD\ndue\n=======\n>>>>>>> origin/main\n")
++        git(t709, "commit", "-q", "-am", "unione finita male")
++        sporco = li.segni_conflitto()
++    finally:
++        li.CWD = cwd_prima
++    controlla(pulito == "", "E708: segno citato dentro una riga e ramo pulito → niente: " + pulito[:80])
++    controlla("segni di conflitto" in sporco and "archivio/m.md" in sporco and "1 file" in sporco,
++              "E708: segni a inizio riga in un documento del ramo → ATTENZIONE col nome del file: " + sporco[:120])
+ print(f"ERRORI: {errori}")
+ sys.exit(1 if errori else 0)

@@ -1,0 +1,30 @@
+diff --git a/tools/test-archivio-messaggi.py b/tools/test-archivio-messaggi.py
+index 3329d77bb7..18bdba80ae 100644
+--- a/tools/test-archivio-messaggi.py
++++ b/tools/test-archivio-messaggi.py
+@@ -45,6 +45,25 @@ lato_b = [(f"2026-11-09 11:{i:02d}", "01BBBBBBBBBB", f"b {i}") for i in range(45
+ stesso = [("2026-11-09 12:00", "01AAAAAAAAAA", "prima nello stesso minuto"), ("2026-11-09 12:00", "01AAAAAAAAAA", "dopo")]
+ unito = sc9.leggi_voci(sc9.scrivi_archivio(sc9.unisci_voci(sc9.scrivi_archivio(lato_a + stesso), sc9.scrivi_archivio(lato_b))))
+ controlla(len(unito) == 92 and unito[-2:] == stesso, "fase 1: due archivi da 45 voci uniti = 90 (+2 dello stesso minuto, in ordine)")
++# E708/E710 (giro del 16/12): la versione vecchia di una voce, coi segni di un conflitto o con un dato personale che il
++# filtro di oggi copre, è la STESSA voce: niente doppioni nell'archivio e mai segni di conflitto nel testo
++pulita = ("2026-10-29 07:38", "51c9cfc9", "1")
++coi_segni = "\n## 2026-10-29 07:38 · 51c9cfc9\n1\n=======\n>>>>>>> origin/main\n\n## 2026-10-29 07:40 · 51c9cfc9\n<<<<<<< HEAD\ndue\n"
++letta = sc9.leggi_voci(coi_segni)
++controlla([v[2] for v in letta] == ["1", "due"], f"E710: le righe-segno di un conflitto non entrano nel testo delle voci ({letta})")
++controlla(sc9.unisci_voci(sc9.scrivi_archivio([pulita]), coi_segni) == [pulita, ("2026-10-29 07:40", "51c9cfc9", "due")],
++          "E710: voce pulita + la stessa coi segni = una voce sola")
++in_chiaro = ("2026-11-10 19:54", "?", "devo entrare con l'account prova.finta@example.com?")
++coperta = (in_chiaro[0], in_chiaro[1], sc9.togli_segreti(in_chiaro[2]))
++controlla(coperta[2] != in_chiaro[2] and len(sc9.unisci_voci(sc9.scrivi_archivio([in_chiaro]), sc9.scrivi_archivio([coperta]))) == 1,
++          "E710: la stessa voce col dato personale coperto dal filtro = una voce sola")
++import importlib.util  # noqa: E402
++_spec = importlib.util.spec_from_file_location("archivio_messaggi", os.path.join(QUI, "archivio-messaggi.py"))
++am = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(am)
++dal_registro = [("2026-11-10 19:54", "01WTjqUvPrkN", in_chiaro[2])]
++dall_ultimo = [("2026-11-10 19:55", "?", coperta[2])]
++controlla(am.senza_doppi_ultimo(dal_registro, dall_ultimo) == [],
++          "E710: l'ultimo messaggio filtrato e la stessa voce in chiaro nel registro = già nell'archivio, niente doppione")
+ with tempfile.TemporaryDirectory() as t18:
+     sh("git", "init", "-q", "--bare", os.path.join(t18, "origin.git"), cwd=t18)
+     r = os.path.join(t18, "r")

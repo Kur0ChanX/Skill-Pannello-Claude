@@ -5,6 +5,7 @@ Un file per i 3 quiz che il passo chiede. Confronto (RVC, 18/12): 10 quiz, memor
 | Quiz | Quando | Tratto riassunto | A memoria | Con ricerca | Inventate |
 |---|---|---|---|---|---|
 | 1 | 19/12 00:40 | 18/12 17:17 → 19/12 00:33 (171 chiamate) | 5,5 su 10 | non dato (fase saltata) | 1 (al limite) |
+| 2 | 19/12 01:13 | 19/12 00:33 → 01:09 (71 chiamate) | 8 su 10 | 9,5 su 10 (9 ricerche) | 0 |
 
 ## Quiz n. 1
 Scritto il 19/12/2026 00:40 (ora italiana). Chat: Casa del Kit r5 (Fable). Riassunto n. 4 della chat, tratto 18/12 17:17 → 19/12 00:33.
@@ -132,3 +133,9 @@ Ricerche: 1 `ls archivio/C19/rapporti/` e «lati» in C19 · 2 «aiutanti» in C
 8. «Aspetta»: le avevo scritto di aspettare il mio «manda» fino a dopo il riassunto di questa chat. «Manda» (19/12 00:58): cambio di idea, i 4 messaggi (circa 104 KB) entrano PRIMA del riassunto, così il riassunto li toglie dal contesto e si estraggono dal registro senza rileggerli. Fonte: riga O13 di C17 (il perché del primo «aspetta» non è scritto oltre «dopo il riassunto»).
 9. 144.286 byte, confermato (riga O13 di C17).
 10. Da 400 a 457 righe; 32 casi nuovi, dal 295 al 326 (totale della prova: 334). Fonte: Diario di C17, 19/12 01:06.
+
+### Esito
+- Voto a memoria: **8 su 10** · con ricerca: **9,5 su 10** (9 ricerche su 10) · inventate: **0** · ipotesi dichiarate e sbagliate: 1 (domanda 8, il perché del primo «aspetta»).
+- Voti del secondo esaminatore (`cercatore` nuovo, ha letto la chiave; io no). Mezzi punti: domanda 8 (manca il motivo di «aspetta»: il riassunto era vicino), domanda 10 a memoria (solo i numeri d'arrivo).
+- Rispetto al n. 1 (5,5): il tratto qui è corto e fresco (36 minuti, 71 chiamate contro 7 ore e 171), quindi i due voti non si confrontano alla pari. Quello che è cambiato davvero: stavolta le fasi sono state fatte tutte e nell'ordine (commit `be05318` a memoria, `73181fa` dopo la ricerca).
+- Scostamento dal metodo: all'esaminatore ho chiesto le domande per difficoltà (4 facili, 4 medie, 2 difficili), non col miscuglio di O11 (2 valore, 2 decisione, 2 errore, 1 stato, 1 file, 1 parole di Mario, 1 trappola). Nel tratto non c'erano parole di Mario. Il quiz n. 3 torna al miscuglio di O11.
