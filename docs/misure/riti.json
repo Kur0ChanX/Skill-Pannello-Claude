@@ -1,6 +1,6 @@
 {
  "misura": 3,
- "quando": "2026-12-19T00:55Z",
+ "quando": "2026-12-19T01:04Z",
  "finestra": {
   "da": null,
   "a": null
@@ -10,14 +10,14 @@
  },
  "progetto": {
   "app": false,
-  "file": 577,
+  "file": 581,
   "estensioni": {
    ".md": 214,
-   ".py": 180,
+   ".py": 181,
    ".jpg": 47,
-   ".patch": 44,
+   ".patch": 46,
    ".json": 33,
-   ".txt": 21,
+   ".txt": 22,
    ".sh": 9,
    "(nessuna)": 6
   },
@@ -88,19 +88,19 @@
  },
  "git": {
   "storia_corta": false,
-  "salvataggi_visti": 1775,
+  "salvataggi_visti": 1779,
   "giorni_attivi": 14,
   "primo_giorno": "2026-12-02",
   "ultimo_giorno": "2026-12-19",
-  "al_giorno_mediana": 45.5,
+  "al_giorno_mediana": 47.5,
   "al_giorno_massimo": 382,
-  "solo_documenti": 522,
+  "solo_documenti": 526,
   "unioni": 1084,
   "di_scorta": 1101,
   "per_ora_italiana": [
    67,
-   72,
-   7,
+   74,
+   9,
    4,
    0,
    1,
@@ -157,11 +157,11 @@
   "catene": 7,
   "lavori_in_corso": {
    "file": 14,
-   "byte": 843059
+   "byte": 844394
   },
   "misure": {
    "file": 4,
-   "byte": 23834
+   "byte": 30972
   },
   "guide": {
    "file": 1,
@@ -247,10 +247,10 @@
  },
  "github": null,
  "registro": {
-  "file": 33,
+  "file": 35,
   "primo": "2026-12-18T12:41:10.056Z",
-  "ultimo": "2026-12-19T00:55:28.389Z",
-  "chiamate": 1802,
+  "ultimo": "2026-12-19T01:04:56.785Z",
+  "chiamate": 1833,
   "per_motore": {
    "claude-opus-5-5": {
     "ingresso": 1172,
@@ -267,11 +267,11 @@
     "chiamate": 1
    },
    "claude-fable-5-2": {
-    "ingresso": 256,
-    "scritti_in_memoria": 1052211,
-    "letti_da_memoria": 26758264,
-    "uscita": 378764,
-    "chiamate": 124
+    "ingresso": 284,
+    "scritti_in_memoria": 1112954,
+    "letti_da_memoria": 29424224,
+    "uscita": 425384,
+    "chiamate": 138
    },
    "claude-opus-5-5 (aiutante)": {
     "ingresso": 866,
@@ -288,11 +288,11 @@
     "chiamate": 582
    },
    "claude-sonnet-5-5 (aiutante)": {
-    "ingresso": 216,
-    "scritti_in_memoria": 545210,
-    "letti_da_memoria": 4521296,
-    "uscita": 78388,
-    "chiamate": 107
+    "ingresso": 250,
+    "scritti_in_memoria": 674086,
+    "letti_da_memoria": 5286214,
+    "uscita": 96285,
+    "chiamate": 124
    },
    "claude-haiku-5-5 (aiutante)": {
     "ingresso": 12,
@@ -312,8 +312,8 @@
   "impegno": {
    "xhigh": 589,
    "?": 1,
-   "max": 321,
-   "medium": 193,
+   "max": 335,
+   "medium": 210,
    "high": 698
   },
   "turni": {
@@ -339,20 +339,20 @@
    "secondi_di_hook_somma": 255
   },
   "riassunti": 9,
-  "chiamate_degli_aiutanti": 1137,
+  "chiamate_degli_aiutanti": 1154,
   "skill_richiamate": {
    "plugin-authoring": 1,
    "nuova-regola": 1,
    "fable-opus": 1
   },
   "strumenti": {
-   "Bash": 1562,
+   "Bash": 1592,
    "ReadNotifications": 40,
+   "SubagentHandback": 37,
    "Write": 36,
-   "SubagentHandback": 35,
-   "Agent": 32,
+   "Agent": 34,
    "Read": 32,
-   "mcp__claude-code-remote__set_session_title": 28,
+   "mcp__claude-code-remote__set_session_title": 29,
    "mcp__claude-code-remote__send_message": 22,
    "mcp__claude-code-remote__send_later": 14,
    "ToolSearch": 12,
@@ -364,11 +364,11 @@
    "Skill": 3,
    "mcp__claude-code-remote__get_session": 3,
    "Edit": 3,
+   "mcp__claude-code-remote__read_documentation": 2,
    "mcp__claude-code-remote__delete_trigger": 2,
    "mcp__context7__query-docs": 2,
    "mcp__context7__resolve-library-id": 2,
    "SendUserFile": 1,
-   "mcp__claude-code-remote__read_documentation": 1,
    "mcp__claude-code-remote__list_triggers": 1,
    "WebSearch": 1
   },
@@ -380,7 +380,7 @@
  "voci": {
   "errore": "ErroreGemello"
  },
- "registro_mb": 17.2,
+ "registro_mb": 17.6,
  "chat_diverse_che_hanno_salvato_in_7_giorni": 3,
- "secondi": 0.6
+ "secondi": 0.5
 }
