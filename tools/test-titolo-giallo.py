@@ -201,10 +201,74 @@ VERS = os.path.join(TMP, "versione")
 os.makedirs(os.path.join(VERS, "docs"), exist_ok=True)
 with open(os.path.join(VERS, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
     f.write("# Da fare\n\n## 0. Aspetta Mario\n- 10/12 · 💛 Concierge r3 · 📮 B9 · colore\n- 10/12 · 💛 Concierge 157 · 📮 B8 · vecchia\n- 10/12 · 💛 Concierge r13 · 📮 B7 · altra versione\n\n## 1. Claude da solo\n")
+# C19 T1 D3: «r<N>» = versioni della STESSA chat: senza contatore contano le righe da r1 a r3; la r13 (una versione più
+# nuova, di un'altra chat) e il numero semplice (157) no.
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("💚 🧪 Concierge r3 · lavoro"), esito()], progetto=VERS)
 controlla(c == 2 and "Concierge r3 ❓1 · lavoro" in err, "B311: versione r3, una riga sua (non la 157 né la r13): blocca con ❓1", err)
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("💚 🧪 Concierge r3 ❓1 · lavoro"), esito()], progetto=VERS)
 controlla(c == 0, "B311: versione r3 con ❓1 giusto: passa", err)
+c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("💚 🧪 Concierge r13 · lavoro"), esito()], progetto=VERS)
+controlla(c == 2 and "Concierge r13 ❓2 · lavoro" in err, "D3: versione r13 senza contatore: righe r3 e r13 (non la 157): ❓2", err)
+# C19 T1 D3 (19/12, casi 2, 4, 5 e 6 del registro 02fc): dopo il riassunto r7 → r8 le righe scritte da «r7» contano ancora.
+RIASS = os.path.join(TMP, "riassunto")
+os.makedirs(os.path.join(RIASS, "docs"), exist_ok=True)
+with open(os.path.join(RIASS, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+    f.write("# Da fare\n\n## 0. Aspetta Mario\n"
+            "- 19/12 · 📒 Casa del Kit r7 · 📮 B350 · scegli la strada\n"
+            "- 19/12 · 📒 Casa del Kit r8 · 👉 apri il link e incolla la chiave\n"
+            "- 19/12 · 🔎 · 📒 Casa del Kit r8 · guarda la pagina\n"
+            "- 19/12 · 📒 Officina r8 · altra catena\n"
+            "- 19/12 · 📒 Casa del Kit 12 · sessione a numero semplice\n"
+            "- 19/12 · 🟡 Principale 467 · domanda della 467\n"
+            "- 19/12 · 🟡 Principale 466 · domanda della 466\n"
+            "- 19/12 · 🟡 Principale r2 · versione di un'altra chat\n\n## 1. Claude da solo\n")
+c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("📗 🧪 Casa del Kit r8 · lavoro"), esito()], progetto=RIASS)
+controlla(c == 2 and "Casa del Kit r8 ❓2 · lavoro" in err,
+          "D3: titolo r8, righe r7 e r8 (👉 conta; 🔎, altra catena e numero semplice no): blocca con ❓2", err)
+c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("📗 🧪 Casa del Kit r8 ❓2 · lavoro"), esito()], progetto=RIASS)
+controlla(c == 0, "D3: titolo r8 con ❓2 giusto: passa", err)
+c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("📗 🧪 Casa del Kit r8 ❓1 · lavoro"), esito()], progetto=RIASS)
+controlla(c == 2 and "Casa del Kit r8 ❓2 · lavoro" in err, "D3: titolo r8 con ❓1 (solo la riga r8): blocca col ❓2", err)
+c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("🟢 🧪 Principale 467 · lavoro"), esito()], progetto=RIASS)
+controlla(c == 2 and "Principale 467 ❓1 · lavoro" in err, "D3: numero semplice 467: solo la sua riga (non 466 né r2): ❓1", err)
+c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("📗 🧪 Casa del Kit 12 · lavoro"), esito()], progetto=RIASS)
+controlla(c == 2 and "Casa del Kit 12 ❓1 · lavoro" in err, "D3: numero semplice 12: le righe r7 e r8 non contano: ❓1", err)
+c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("🟢 🧪 Principale r5 · lavoro"), esito()], progetto=RIASS)
+controlla(c == 2 and "Principale r5 ❓1 · lavoro" in err, "D3: Principale r5: la riga r2 conta, le 466 e 467 no: ❓1", err)
+c, err = stop(SOLO, [titolo("📗 🧪 Casa del Kit r8 · lavoro"), esito(), utente("1"), esito()], progetto=RIASS)
+controlla(c == 0, "D3: righe r7/r8 ma nessuna domanda in chat (C536): niente ❓, passa", err)
+# C19 T1 D3, dubbio 1 dell'aiutante: due chat della stessa catena non si contano le righe. Il contatore delle versioni
+# (.claude/riassunti/<Nome>.json) dice da quale «r» parte ogni chat: la vecchia (base 1, r 8) conta r7 e r8, la nuova
+# (base 9) solo le sue; una chat che il contatore non conosce conta da r1 al suo numero.
+os.makedirs(os.path.join(RIASS, ".claude", "riassunti"), exist_ok=True)
+with open(os.path.join(RIASS, ".claude", "riassunti", "Casa-del-Kit.json"), "w", encoding="utf-8") as f:
+    f.write('{"r": 9, "prossima": null, "sessioni": {"VECCHIA": {"base": 1, "r": 8}, "NUOVA": {"base": 9, "r": 9}, "ROTTA": {"base": "x"}}}')
+
+
+def stop_di(sid, t):
+    vecchio = os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID")
+    os.environ["CLAUDE_CODE_REMOTE_SESSION_ID"] = sid
+    try:
+        return stop(SOLO, [CHIESTA, utente("x"), titolo(t), esito()], progetto=RIASS)
+    finally:
+        if vecchio is None:
+            del os.environ["CLAUDE_CODE_REMOTE_SESSION_ID"]
+        else:
+            os.environ["CLAUDE_CODE_REMOTE_SESSION_ID"] = vecchio
+
+
+c, err = stop_di("cse_VECCHIA", "📗 🧪 Casa del Kit r8 · lavoro")
+controlla(c == 2 and "Casa del Kit r8 ❓2 · lavoro" in err, "D3: chat vecchia (base 1, r 8): conta r7 e r8: ❓2", err)
+c, err = stop_di("cse_NUOVA", "📗 🧪 Casa del Kit r9 · lavoro")
+controlla(c == 0, "D3: chat nuova della catena (base 9): le righe r7 e r8 della vecchia non contano, passa senza ❓", err)
+c, err = stop_di("cse_NUOVA", "📗 🧪 Casa del Kit r9 ❓2 · lavoro")
+controlla(c == 2 and "Casa del Kit r9 · lavoro" in err, "D3: chat nuova con ❓2 ereditato: blocca e toglie il segno", err)
+c, err = stop_di("cse_VECCHIA", "📗 🧪 Casa del Kit r7 · lavoro")
+controlla(c == 2 and "Casa del Kit r7 ❓2 · lavoro" in err, "D3: titolo rimasto a r7 dopo il riassunto (contatore a r8): conta r7 e r8: ❓2", err)
+c, err = stop_di("cse_SCONOSCIUTA", "📗 🧪 Casa del Kit r7 · lavoro")
+controlla(c == 2 and "Casa del Kit r7 ❓1 · lavoro" in err, "D3: chat che il contatore non conosce, titolo r7: da r1 a r7, la r8 no: ❓1", err)
+c, err = stop_di("cse_ROTTA", "📗 🧪 Casa del Kit r8 · lavoro")
+controlla(c == 2 and "Casa del Kit r8 ❓2 · lavoro" in err, "D3: contatore con dati rotti: come senza contatore (da r1 a r8): ❓2", err)
 # B48 (Mario 20/11 00:22, Codice 33): contano solo le righe di QUESTA sessione (nome E numero), mai quelle ereditate.
 EREDI = os.path.join(TMP, "ereditate")
 os.makedirs(os.path.join(EREDI, "docs"), exist_ok=True)
