@@ -6,6 +6,9 @@ Un file per i 3 quiz che il passo chiede. Confronto (RVC, 18/12): 10 quiz, memor
 |---|---|---|---|---|---|
 | 1 | 19/12 00:40 | 18/12 17:17 → 19/12 00:33 (171 chiamate) | 5,5 su 10 | non dato (fase saltata) | 1 (al limite) |
 | 2 | 19/12 01:13 | 19/12 00:33 → 01:09 (71 chiamate) | 8 su 10 | 9,5 su 10 (9 ricerche) | 0 |
+| 3 | 19/12 01:59 | 19/12 01:10 → 01:38 (47 chiamate) | 9,5 su 10 | 10 su 10 (8 ricerche) | 0 |
+
+**Conclusione dei 3 quiz (19/12, passo L4 chiuso).** A memoria: 5,5 · 8 · 9,5 su 10. Con ricerca: non dato · 9,5 · 10. Inventate: 1 (al limite) · 0 · 0. Confronto con RVC (10 quiz: memoria da 8 a 10, con ricerca da 9 a 10): nella stessa fascia sui due tratti corti, sotto sul tratto lungo. IPOTESI, non provata (3 misure sole, e fra il n. 1 e gli altri è cambiata anche la procedura): il voto segue la lunghezza del tratto riassunto (171 chiamate → 5,5; 71 → 8; 47 → 9,5). Dal n. 2 le cose non ricordate sono dichiarate «ipotesi» o «non risulta» e non inventate. Riga per Mario: «dopo il riassunto la chat ricorda da 5,5 a 9,5 cose su 10 (meglio se il tratto è corto); cercando nei file arriva a 9,5-10».
 
 ## Quiz n. 1
 Scritto il 19/12/2026 00:40 (ora italiana). Chat: Casa del Kit r5 (Fable). Riassunto n. 4 della chat, tratto 18/12 17:17 → 19/12 00:33.
@@ -181,3 +184,10 @@ Ricerche: 1 «Mario» nell'incarico `17-O13-unioni/INCARICO.md` · 2 «ricerc» 
 10. Confermato «non risulta»: nel tratto l'unica lettura di notifiche è delle 00:32:40 UTC ed è una sveglia programmata, non l'Officina; nessuna riga del tratto riporta l'arrivo dei 2 pezzi.
 
 Non cercate, restano come a memoria: 1 (confermata di passaggio dalla ricerca 2: `be05318`), 4, 5, 8, 9.
+
+
+### Esito
+- Voto a memoria: **9,5 su 10** · con ricerca: **10 su 10** (8 ricerche su 10) · inventate: **0** · ipotesi dichiarate e giuste: 2 (domande 2 e 7) · ipotesi dichiarate e sbagliate: 0.
+- Voti del secondo esaminatore (`cercatore` nuovo, ha letto la chiave; io no). Mezzo punto perso: domanda 3 a memoria (giuste le 9 ricerche, non ricordate le risposte riscritte: 1, 3, 8, 9, 10). Chiave: nessun errore trovato.
+- Limiti di questa misura: tratto corto e fresco (28 minuti, 47 chiamate); risposte date circa 20 minuti dopo il riassunto e dopo le letture scritte in «Condizioni» (fermo di Mario delle 01:40); 7 risposte su 10 (1, 4, 5, 6, 8, 9, 10) stavano già nel riassunto o nel ponte: il voto misura riassunto più ponte, non la memoria da sola.
+- Metodo: miscuglio di O11 rispettato (valore 1 e 9, decisione 2 e 6, errore 4 e 8, stato 5, file 3, parole di Mario 7, trappola 10). Fasi in ordine: a memoria `f1a1a52`, dopo la ricerca `e62b218`.
