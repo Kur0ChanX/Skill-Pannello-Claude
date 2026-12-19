@@ -2,21 +2,26 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-19",
-"turni": 12,
-"peso": 2440790,
-"uscita": 127906,
+"turni": 18,
+"peso": 5640990,
+"uscita": 363770,
 "contesto_max": 341556,
 "anomalie": [
 "38k token scritti in un turno",
 "37k token scritti in un turno",
-"29k token scritti in un turno"
+"29k token scritti in un turno",
+"1 uscite di strumento enormi (73 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"101k token scritti in un turno",
+"un turno ha aggiunto 101k token al contesto",
+"75k token scritti in un turno",
+"34k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 6,
-"strumenti": 62,
+"aiutanti": 12,
+"strumenti": 139,
 "motori": {
 "opus": 392114,
-"fable": 2048676
+"fable": 5248876
 },
 "bilancia": 2,
 "grezzi": {
@@ -28,26 +33,50 @@
 8142
 ],
 "fable": [
-106,
-11884113,
-209071,
+248,
+26568796,
+650888,
 0,
-119764
+355628
 ]
 },
-"costo": 11.4734,
+"costo": 30.915,
 "blocchi": {
-"Stop 8 · Segno delle domande nel titolo": 2,
-"Stop 10 · Promessa a Mario senza voce": 1
+"Stop 8 · Segno delle domande nel titolo": 3,
+"Stop 10 · Promessa a Mario senza voce": 1,
+"Stop 17 · There are uncommitted changes in": 1,
+"Stop 5 · Notifica non letta (in coda": 1
 },
 "esempi_blocchi": {
 "Stop 8 · Segno delle domande nel titolo": [
 "00:22 · Segno delle domande nel titolo «📗 🧩 Casa del Kit r4 ❓2 · piano del kit» (era «📗 🧩 Casa del Kit r4 ❓1 · piano del kit»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte i",
-"00:44 · Segno delle domande nel titolo «📗 🧩 Casa del Kit r5 · piano del kit» (era «📗 🧩 Casa del Kit r5 ❓2 · piano del kit»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in c"
+"00:44 · Segno delle domande nel titolo «📗 🧩 Casa del Kit r5 · piano del kit» (era «📗 🧩 Casa del Kit r5 ❓2 · piano del kit»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in c",
+"01:42 · Segno delle domande nel titolo «📗 🧩 Casa del Kit r7 · piano del kit» (era «📗 🧩 Casa del Kit r7 ❓1 · piano del kit»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in c"
 ],
 "Stop 10 · Promessa a Mario senza voce": [
 "00:56 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «La tabella te la porto in un messaggio solo, insieme alla domanda, quando ho finito il lavoro di stanotte.». Nella sua voce (o in una nuova) s"
+],
+"Stop 17 · There are uncommitted changes in": [
+"01:42 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 5 · Notifica non letta (in coda": [
+"01:42 · Notifica non letta (in coda dalle 01:38: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ]
 },
-"fable_leggeri": 2
+"fable_leggeri": 2,
+"costo_fredde": 2.1657,
+"memoria_scaduta": 2,
+"ricreati": 135357,
+"fredde": [
+[
+117,
+2,
+0
+],
+[
+254,
+0,
+1
+]
+]
 }
