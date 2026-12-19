@@ -1,0 +1,1 @@
+O13 spedita: 7 messaggi (m1, m2, m3 troncato, RINVIO 1-4), 91.654 byte validi più la parte buona di m3; tutti i 18 blocchi ci sono, da verificare con le loro sha256.

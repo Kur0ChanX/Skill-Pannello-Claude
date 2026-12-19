@@ -1,0 +1,30 @@
+diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
+index 1d8491f306..db44bb00c1 100644
+--- a/.claude/hooks/promesse.py
++++ b/.claude/hooks/promesse.py
+@@ -48,6 +48,8 @@ PROMESSE = [
+                r"(?<!mi )\b(?:arriva|arrivano|diventa|diventano|compare|compaiono)\b", re.I),
+ ]
+ CODICE = re.compile(r'```.*?```', re.S)
++# C6 08-3 / 07-3 (13/12: 3-5 blocchi su 7 erano previsioni): la frase che si dichiara stima o ipotesi non promette
++STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)
+ CITAZIONE = re.compile(r'«[^»\n]*»')
+ INIZIO_SALTO = re.compile(r'^[\s>*#_]*(?:❓|👉)')
+ FINE_SALTO = re.compile(r'^\s*─{3,}')
+@@ -61,6 +63,7 @@ VOCE_ELENCO = re.compile(r'^[ \t]*[-·•]')
+ SE_MARIO = re.compile(r'\bse\s+(?:mi\s+)?(?:dici|rispondi|scegli|confermi|vuoi|preferisci|dai|approvi)\b', re.I)
+ CONDIZIONE = re.compile(r'^[\s>*_]*se\s', re.I)  # Risparmio 29 (C455 P3): «Se succede, lo correggo» è una condizione
+ NEGATA = re.compile(r'\bnon\b[^.!?\n]{0,18}$', re.I)
++STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)  # Mod Claude C6 08-3: stime e ipotesi non sono promesse
+ # Risparmio 41 (C455, B236 = 1; 31 dei 79 blocchi del 26/11-04/12): «te lo mando», «ti mostro le foto», «ti scrivo» =
+ # una consegna in chat, non una cosa che Mario vede nell'app (la 👁 si chiude solo lì): niente voce. Foto e video non
+ # mandati li ferma già foto-chieste.py alle consegne. Con un segno dell'app (vedrai, versione, online…) o un tempo oltre la
+@@ -188,7 +191,7 @@ def frasi_promesse(testo):
+                 inizio = inizio + 2 if inizio >= 0 else 0
+                 fine = riga.find('. ', m.end())
+                 f = riga[inizio:fine if fine > 0 else len(riga)].strip(' *_>-·|')
+-                if not CONDIZIONE.match(f) and not (IN_CHAT.search(f) and not DELL_APP.search(f)):
++                if not CONDIZIONE.match(f) and not STIMA.search(f) and not (IN_CHAT.search(f) and not DELL_APP.search(f)):
+                     frase = f[:140]
+                     break
+             if frase:
