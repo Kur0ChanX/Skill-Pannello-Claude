@@ -1,12 +1,11 @@
-# Ultima risposta di Claude (19/12/2026 11:46 ora italiana)
+# Ultima risposta di Claude (19/12/2026 13:25 ora italiana)
 
 ✅ **FATTO**
-- **Titolo della chat.** Dopo ogni riassunto il «
+- **Tappa 5 aperta: il piano del primo gradino è scritto e salvato su GitHub.**
+- Cosa farà: una «pagella della settimana» in poche righe. Dice quali controlli mi fermano di più e quanto costano, quali errori sono tornati, quanto sono costati gli aiutanti per motore, e se va meglio o peggio della settimana prima.
+- Una volta a settimana il kit mi ricorda da solo di guardarla.
 
-## Domande a Mario
-
-❓» spariva dal titolo e un controllo mi fermava due volte. Ora il conto regge il riassunto: il titolo di adesso è uscito giusto al primo colpo («Casa del Kit r9 ❓1»).
-- **Promesse.** Una frase al futuro dentro il mio «PARERE» non mi ferma più. Fuori dal parere il controllo resta com'era.
-- **Numeri delle domande.** Il programma che dà il numero ne ridava uno già usato: stamattina mi ha riproposto B349. Ora un numero dato non torna più. Il prossimo è B350.
-- Prova: ogni correzione era rossa prima e verde dopo; tutte le prove del kit sono 68 verdi su 68. Tutto è salvato su GitHub.
-- Vale …
+───
+💡 **PARERE**
+- La parte grossa c'è già: il programma dei conti sa leggere i registri delle chat. Manca solo metterli insieme in una pagella e confrontarli nel tempo. Per questo basta un aiutante solo.
+- …
