@@ -1,0 +1,13 @@
+{
+  "nota": "Compattazione Ynoy (Kit 76, Mario 11/12): la chat si riassume da sola a ~300k e continua, senza consegne. Metodo per catena in «catene»; quiz di memoria uno al giorno per catena (se la memoria cala si torna alle consegne); rete «consegne» se il riassunto non parte.",
+  "metodo": "riassunto",
+  "finestra": 395000,
+  "da_fermo": true,
+  "preavvisi": [
+    200000,
+    270000
+  ],
+  "quiz": "giorno",
+  "rete": "consegne",
+  "catene": {}
+}
