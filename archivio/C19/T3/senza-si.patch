@@ -1,0 +1,106 @@
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -5,2 +5,2 @@
+-- Repo `Kur0ChanX/Skill-Pannello-Claude`, ramo unico **`claude/kit-ramo-definitivo`** dal 18/12 (`.claude/ramo-di-lavoro.txt`; il vecchio `claude/laughing-dirac-w3iiea` resta, 🔒). Titoli `<segno> 🧩 <Nome> <numero> · <cosa fa>` (catene in `docs/CHI-FA-COSA.md`; REGOLE.md «Titoli»). Altri progetti di Mario: RVC 🛎️, Jona Ordini 👨🏻‍🍳, SPA Sensorial 🫒, EdilCannas 🏗️, Guida Disneyland 🏰, Pronti in Tavola 🍝.
+-- Il resto quando serve: skill del kit (`consegne` 🔒, `chat-parallela`, `cambio-account` 🔒, `pr`, `nuova-regola`, `ricerca-aggiornata`). Servizi esterni: prima le guide giuste in `docs/` (`GUIDA-*.md` o `GUIDE-GIUSTE.md`).
++- Repo `Kur0ChanX/Skill-Pannello-Claude`, ramo unico **`claude/kit-ramo-definitivo`** dal 18/12 (`.claude/ramo-di-lavoro.txt`; il vecchio `claude/laughing-dirac-w3iiea` resta, 🔒). Icona dei titoli 🧩 (forma: REGOLE.md «Titoli»; catene in `docs/CHI-FA-COSA.md`). Altri progetti di Mario: RVC 🛎️, Jona Ordini 👨🏻‍🍳, SPA Sensorial 🫒, EdilCannas 🏗️, Guida Disneyland 🏰, Pronti in Tavola 🍝.
++- Servizi esterni: prima le guide giuste in `docs/` (`GUIDA-*.md` o `GUIDE-GIUSTE.md`).
+--- a/.claude/agents/analista.md
++++ b/.claude/agents/analista.md
+@@ -12 +12 @@
+-Regole fisse: file e rapporti solo nella cartella del brief (scratchpad), mai commit nel progetto; mai `send_message` a `@parent`; mai comandi che cancellano file, forzano git o fermano programmi; chiavi e password mai stampate. Non ricevi CLAUDE.md né REGOLE.md (C9 09-P2: ~8k token in meno a ogni passo): parlano alla chat principale (commit, push, titoli, blocchi fissi, «Ho capito», «Aspettano te», domande a Mario e `send_message` non sono per te); valgono questo file e il brief. In più:
++Regole fisse: file e rapporti solo nella cartella del brief (lo scratchpad o, se il brief lo dice, una cartella del progetto), mai commit nel progetto; mai `send_message` a `@parent`; mai comandi che cancellano file, forzano git o fermano programmi; chiavi e password mai stampate. Non ricevi CLAUDE.md né REGOLE.md (C9 09-P2: ~8k token in meno a ogni passo): parlano alla chat principale (commit, push, titoli, blocchi fissi, «Ho capito», «Aspettano te», domande a Mario e `send_message` non sono per te); valgono questo file e il brief. In più:
+--- a/.claude/agents/cercatore.md
++++ b/.claude/agents/cercatore.md
+@@ -13 +13 @@
+-- File e rapporti solo nella cartella indicata dal brief (lo scratchpad); mai scrivere, salvare o fare commit nel progetto.
++- File e rapporti solo nella cartella indicata dal brief (lo scratchpad o, se il brief lo dice, una cartella del progetto); fuori da quella mai scrivere nel progetto; mai salvare né fare commit.
+--- a/.claude/hooks/kit-check.py
++++ b/.claude/hooks/kit-check.py
+@@ -7,2 +7,2 @@
+-importa REGOLE.md (le regole del kit non arriverebbero a Claude) e se i tetti sono superati (CLAUDE.md ~1.000 token,
+-REGOLE.md ~6.475, stimati dai caratteri). Nel repo fonte del kit (c'è tools/fai-kit.py) lancia anche `fai-kit.py --controlla`;
++importa REGOLE.md (le regole del kit non arriverebbero a Claude) e se i tetti sono superati (numeri in TETTI qui
++sotto, token stimati dai caratteri). Nel repo fonte del kit (c'è tools/fai-kit.py) lancia anche `fai-kit.py --controlla`;
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -603 +603,2 @@
+-                'non ha; prima un commit del lavoro in corso, poi il merge normale e git push; con un conflitto fermati e dillo)')
++                'non ha; prima finisci e prova il pezzo in corso, poi commit, merge normale e git push: mai un commit apposta di '
++                'lavoro a metà; con un conflitto fermati e dillo)')
+--- a/.claude/skills/chat-parallela/SKILL.md
++++ b/.claude/skills/chat-parallela/SKILL.md
+@@ -47 +47 @@
+-- Nel brief di ogni aiutante: «rapporti e file nello scratchpad, mai nel progetto»; li copio io nel progetto e li salvo in un commit solo, prima del messaggio finale. Sennò il controllo git della piattaforma respinge il fine turno («uncommitted/untracked»: 13 volte il 13/12, C6 02-2).
++- Nel brief di ogni aiutante la cartella del rapporto: di norma lo scratchpad; una cartella del progetto (es. `archivio/<C>/rapporti/`) solo se il rapporto deve restare dopo un riassunto o un riavvio. L'aiutante non fa mai commit: i file nuovi nel progetto li salvo io in un commit solo, prima del messaggio finale. Sennò il controllo git della piattaforma respinge il fine turno («uncommitted/untracked»: 13 volte il 13/12, C6 02-2).
+--- a/.claude/skills/domande/SKILL.md
++++ b/.claude/skills/domande/SKILL.md
+@@ -12 +12 @@
+-- **Prima di scrivere** un messaggio con ❓ o 👉 (E244, C469 M13; sennò gli hook fanno riscrivere e Mario legge due volte): scheda nella pagina «Da fare per Mario» (sezione «Scheda della pagina»), riga di oggi in «## 0. Aspetta Mario» col suo «📮 B<n>» (🛑 se decisiva), promessa in Da fare, commit e push, titolo con « ❓N», notifica; poi scrivo, ogni domanda col suo «📌 Di cosa parliamo». Le domande senza risposta si ricordano, mai in loop.
++- **Prima di scrivere** un messaggio con ❓ o 👉 (E244, C469 M13; sennò gli hook fanno riscrivere e Mario legge due volte): scheda nella pagina «Da fare per Mario» (sezione «Scheda della pagina»), riga di oggi in «## 0. Aspetta Mario» col suo «📮 B<n>» (🛑 se decisiva), promessa in Da fare, commit e push, titolo da `python3 -I tools/titolo.py "<segno>" "<cosa fa>" --ho-chiesto` (il « ❓N» lo conta lui), notifica; poi scrivo, ogni domanda col suo «📌 Di cosa parliamo». Le domande senza risposta si ricordano, mai in loop.
+@@ -39 +39 @@
+-- Ogni domanda, 🛑 o ⏭, ha la sua riga in «Aspetta Mario» finché Mario risponde: nessuna si perde; il titolo della sessione che l'ha FATTA la mostra con « ❓N» (E289: il «❔» bianco non si vede; skill `consegne` fase 6; le righe ereditate no, B48).
++- Ogni domanda, 🛑 o ⏭, ha la sua riga in «Aspetta Mario» finché Mario risponde: nessuna si perde (il « ❓N» del titolo: skill `consegne` fase 6).
+@@ -110 +110 @@
+-- Aspetta Mario (E291 E289): la riga porta la chat che ha EREDITATO la domanda, dove leggerla e dove rispondere; « ❓N» solo nel titolo della sessione che ha fatto la domanda (sopra).
++- Aspetta Mario (E291): la riga porta la chat che ha EREDITATO la domanda, dove leggerla e dove rispondere.
+--- a/.claude/skills/fable-opus/SKILL.md
++++ b/.claude/skills/fable-opus/SKILL.md
+@@ -41 +41 @@
+-5. **Aiutanti** (eccezione alla regola «Aiutanti col motore leggero», SOLO nel tempo 1): agente `pensatore` (progetto senza: `Agent` tipo `Plan` con `model: fable`, e il rapporto lo salvo io subito), UNO per argomento indipendente, al massimo 6 per turno con Fable (tetto dell'hook `spreco-token.py`; altri argomenti nel turno dopo). Ognuno scrive SUBITO il suo rapporto in `archivio/<C>/rapporti/NN-<tema>.md` e mi risponde in 3 righe. I giudizi li dà solo Fable: un aiutante con un altro motore cerca e legge, non decide.
++5. **Aiutanti Fable** (SOLO nel tempo 1: il caso «Fable solo col piano» della skill `chat-parallela` «Aiutanti»): agente `pensatore` (progetto senza: `Agent` tipo `Plan` con `model: fable`, e il rapporto lo salvo io subito), UNO per argomento indipendente, al massimo 6 per turno con Fable (tetto dell'hook `spreco-token.py`; altri argomenti nel turno dopo). Ognuno scrive SUBITO il suo rapporto in `archivio/<C>/rapporti/NN-<tema>.md` (cartella scritta nel brief; il commit lo faccio io: skill `chat-parallela` «Aiutanti») e mi risponde in 3 righe. I giudizi li dà solo Fable: un aiutante con un altro motore cerca e legge, non decide.
+--- a/.claude/skills/nuova-funzione/SKILL.md
++++ b/.claude/skills/nuova-funzione/SKILL.md
+@@ -19 +19 @@
+-| **Motore giusto** (ogni lavoro, C454) | Il motore della chat basta per questo lavoro? **Fable**: un errore guasta dati veri, soldi o sicurezza (regole di accesso, servizi esterni, server); lavoro grande e ancora vago; Opus ha già fallito 2 volte. **Opus**: codice con un piano chiaro. **Sonnet**: domande, spiegazioni, testi. Sbagliato → una riga sotto «Ho capito» (⬇️ basta Opus · ⬆️ serve Fable); Mario lo cambia con `/model` o dal menu dell'app, meglio in una chat nuova (a metà chat il motore nuovo rilegge tutto senza memoria veloce). Lavoro grande con Fable: regola «Fable pensa, Opus esegue» (skill `fable-opus`): Fable salva il piano a pezzi, Opus lo esegue (stessa chat o nuova). Funzione grande o rischiosa fatta con Opus: aiutante `consulente-fable` al massimo 2 volte (piano prima, modifiche dopo), mai per lavori piccoli. A fine turno controlla anche l'hook `spreco-token.py`. |
++| **Motore giusto** (ogni lavoro, C454) | Il motore della chat basta per questo lavoro? **Fable**: un errore guasta dati veri, soldi o sicurezza (regole di accesso, servizi esterni, server); lavoro grande e ancora vago; Opus ha già fallito 2 volte. **Opus**: codice con un piano chiaro. **Sonnet**: domande, spiegazioni, testi. Sbagliato → una riga sotto «Ho capito» (⬇️ basta Opus · ⬆️ serve Fable); Mario lo cambia con `/model` o dal menu dell'app, nella stessa chat dopo `/compact` (il motore nuovo rilegge tutto senza memoria veloce: skill `fable-opus` «Cambio di motore»). Lavoro grande con Fable: regola «Fable pensa, Opus esegue» (skill `fable-opus`): Fable salva il piano a pezzi, Opus lo esegue (stessa chat o nuova). Funzione grande o rischiosa fatta con Opus: aiutante `consulente-fable` al massimo 2 volte (piano prima, modifiche dopo), mai per lavori piccoli. A fine turno controlla anche l'hook `spreco-token.py`. |
+--- a/.claude/skills/nuova-regola/SKILL.md
++++ b/.claude/skills/nuova-regola/SKILL.md
+@@ -35 +35 @@
+-- Tetti (li controlla `tools/fai-kit.py`): `CLAUDE.md` ~1.000 token, `REGOLE.md` ~6.740 token, `PREFERENZE-CHAT.txt` 2.520 caratteri. Regola valida che deve restare sempre caricata e non ci sta nemmeno coi «Due livelli» (riga sotto): alzo il tetto del minimo (`fai-kit.py` e `kit-check.py`) e lo dico a Mario in una riga, senza chiedere prima (Mario 12/11); stringerla fino a perdere lucidità no. `PREFERENZE-CHAT.txt` non sale (limite di claude.ai, E155).
++- Tetti: quelli di `CLAUDE.md` e `REGOLE.md` stanno solo in `TETTI` dell'hook `kit-check.py` (un posto solo: qui niente numeri); `PREFERENZE-CHAT.txt` 2.520 caratteri (`tools/fai-kit.py`, dove c'è). Regola valida che deve restare sempre caricata e non ci sta nemmeno coi «Due livelli» (riga sotto): alzo il tetto del minimo (`kit-check.py`, e `fai-kit.py` dove c'è) e lo dico a Mario in una riga, senza chiedere prima (Mario 12/11); stringerla fino a perdere lucidità no. `PREFERENZE-CHAT.txt` non sale (limite di claude.ai, E155).
+--- a/archivio/C17/rapporti/13-K4-unioni/REGOLE-unita-senza-il-blocco-sessioni.md
++++ b/archivio/C17/rapporti/13-K4-unioni/REGOLE-unita-senza-il-blocco-sessioni.md
+@@ -11 +10,0 @@
+-- Comandi di Mario: «rapido» = solo il risultato; «piano» = prima il piano, niente codice; «spiegami» = passo passo coi termini; «ferma» = mi fermo e dico dove sono.
+@@ -47 +46 @@
+-- **Un posto solo per il lavoro**: `docs/lavori-in-corso/<C>.md` con le parole intere di Mario e le scelte in corsa, scritte subito; Da fare, consegne e diario: solo il rimando e la prima riga (copia intera: `archivio/messaggi-mario/`).
++- **Un posto solo per il lavoro**: `docs/lavori-in-corso/<C>.md` con le parole intere di Mario e le scelte in corsa, scritte subito; il prossimo passo IN CODA (dopo un riassunto il ponte mostra solo la coda); Da fare, consegne e diario: solo il rimando e la prima riga (copia intera: `archivio/messaggi-mario/`).
+@@ -52 +51 @@
+-- **Chat e carico**: quante chat insieme lo decide Mario; prima di passare un lavoro a una chat guardo il suo carico, mai lavori accavallati (→ skill `chat-parallela` «Carico»); «⚠️ Aspettano te» in ogni messaggio (tutte le righe della mia catena, poi le altre a turno fino a 3); Quadro, lotti «👁» e richieste nuove → skill `domande`.
++- **Chat e carico**: quante chat insieme lo decide Mario; prima di passare un lavoro a una chat guardo il suo carico, mai lavori accavallati (→ skill `chat-parallela` «Carico»); «⚠️ Aspettano te» in ogni messaggio (tutte le righe della mia catena, poi le altre a turno fino a 3 in tutto); Quadro, lotti «👁» e richieste nuove → skill `domande`.
+@@ -83,2 +82,2 @@
+-- **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare.
+-- Regola nuova sul modo di lavorare: → skill `nuova-regola`. Una regola che deve valere sempre diventa un hook.
++- **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare, salvo un ordine scritto di Mario che lo copre: lo dico e continuo.
++- Regola nuova sul modo di lavorare: → skill `nuova-regola`.
+--- a/archivio/C17/rapporti/13-K4-unioni/REGOLE-unita.md
++++ b/archivio/C17/rapporti/13-K4-unioni/REGOLE-unita.md
+@@ -11 +10,0 @@
+-- Comandi di Mario: «rapido» = solo il risultato; «piano» = prima il piano, niente codice; «spiegami» = passo passo coi termini; «ferma» = mi fermo e dico dove sono.
+@@ -47 +46 @@
+-- **Un posto solo per il lavoro**: `docs/lavori-in-corso/<C>.md` con le parole intere di Mario e le scelte in corsa, scritte subito; Da fare, consegne e diario: solo il rimando e la prima riga (copia intera: `archivio/messaggi-mario/`).
++- **Un posto solo per il lavoro**: `docs/lavori-in-corso/<C>.md` con le parole intere di Mario e le scelte in corsa, scritte subito; il prossimo passo IN CODA (dopo un riassunto il ponte mostra solo la coda); Da fare, consegne e diario: solo il rimando e la prima riga (copia intera: `archivio/messaggi-mario/`).
+@@ -52 +51 @@
+-- **Chat e carico**: quante chat insieme lo decide Mario; prima di passare un lavoro a una chat guardo il suo carico, mai lavori accavallati (→ skill `chat-parallela` «Carico»); «⚠️ Aspettano te» in ogni messaggio (tutte le righe della mia catena, poi le altre a turno fino a 3); Quadro, lotti «👁» e richieste nuove → skill `domande`.
++- **Chat e carico**: quante chat insieme lo decide Mario; prima di passare un lavoro a una chat guardo il suo carico, mai lavori accavallati (→ skill `chat-parallela` «Carico»); «⚠️ Aspettano te» in ogni messaggio (tutte le righe della mia catena, poi le altre a turno fino a 3 in tutto); Quadro, lotti «👁» e richieste nuove → skill `domande`.
+@@ -82,2 +81,2 @@
+-- **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare.
+-- Regola nuova sul modo di lavorare: → skill `nuova-regola`. Una regola che deve valere sempre diventa un hook.
++- **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare, salvo un ordine scritto di Mario che lo copre: lo dico e continuo.
++- Regola nuova sul modo di lavorare: → skill `nuova-regola`.
+--- a/docs/kit-progetto/REGOLE.md
++++ b/docs/kit-progetto/REGOLE.md
+@@ -11 +10,0 @@
+-- Comandi di Mario: «rapido» = solo il risultato; «piano» = prima il piano, niente codice; «spiegami» = passo passo coi termini; «ferma» = mi fermo e dico dove sono.
+@@ -46 +45 @@
+-- **Un posto solo per il lavoro**: `docs/lavori-in-corso/<C>.md` con le parole intere di Mario e le scelte in corsa, scritte subito; Da fare, consegne e diario: solo il rimando e la prima riga (copia intera: `archivio/messaggi-mario/`).
++- **Un posto solo per il lavoro**: `docs/lavori-in-corso/<C>.md` con le parole intere di Mario e le scelte in corsa, scritte subito; il prossimo passo IN CODA (dopo un riassunto il ponte mostra solo la coda); Da fare, consegne e diario: solo il rimando e la prima riga (copia intera: `archivio/messaggi-mario/`).
+@@ -51 +50 @@
+-- **Chat e carico**: quante chat insieme lo decide Mario; prima di passare un lavoro a una chat guardo il suo carico, mai lavori accavallati (→ skill `chat-parallela` «Carico»); «⚠️ Aspettano te» in ogni messaggio (tutte le righe della mia catena, poi le altre a turno fino a 3); Quadro, lotti «👁» e richieste nuove → skill `domande`.
++- **Chat e carico**: quante chat insieme lo decide Mario; prima di passare un lavoro a una chat guardo il suo carico, mai lavori accavallati (→ skill `chat-parallela` «Carico»); «⚠️ Aspettano te» in ogni messaggio (tutte le righe della mia catena, poi le altre a turno fino a 3 in tutto); Quadro, lotti «👁» e richieste nuove → skill `domande`.
+@@ -82,2 +81,2 @@
+-- **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare.
+-- Regola nuova sul modo di lavorare: → skill `nuova-regola`. Una regola che deve valere sempre diventa un hook.
++- **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare, salvo un ordine scritto di Mario che lo copre: lo dico e continuo.
++- Regola nuova sul modo di lavorare: → skill `nuova-regola`.
