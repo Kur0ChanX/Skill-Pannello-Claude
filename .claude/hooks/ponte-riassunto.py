@@ -429,9 +429,29 @@ T_TITOLO = ('TITOLO (B311, Mario 10/12: «solo concierge e r», «diamogli un no
             'riassunto, versione r{r}. Rinominala adesso: al posto del numero della sessione la versione «r{r}» (es. '
             '«<segno> <icona> {nome} r{r} · cosa fa»; con domande «… {nome} r{r} ❓1 · …»); segno, colore e icona come sempre. '
             'Le righe nuove di «Aspetta Mario» con «{nome} r{r}». Col prossimo commit anche {file} (il contatore delle versioni){porta}.')
-# C10 A4: la misura viaggia col commit che la chat fa comunque. Il ponte NON lancia niente (ha 30 secondi e il registro
-# vero pesa decine di MB): chiede solo il comando, e solo nei progetti che hanno tools/registro.py.
+# C10 A4: la misura viaggia col commit che la chat fa comunque, solo nei progetti che hanno tools/registro.py.
+# C19 T1bis P7 (F19): il ponte la lancia da solo (`porta` su 13 MB: 0,44 s, R2) con un tetto di PORTA_TEMPO secondi e solo
+# dentro OLTRE; in chat resta l'esito. Rotto, lento o fuori tempo → la riga chiede il comando, come prima.
 T_PORTA = ' e, prima del commit, `python3 -I tools/registro.py porta`'
+T_PORTA_FATTA = ' e la misura che il ponte ha già scritto ({esito}; `registro.py porta` non va rilanciato)'
+PORTA_TEMPO = 5
+
+
+def porta_misura(percorso):
+    """C19 T1bis P7: lancia `tools/registro.py porta` (scrive docs/misure/, mai un commit). → la sua riga d'esito, o ''
+    se non è riuscito (errore, tempo finito, uscita strana): mai un'eccezione, il ponte va avanti."""
+    resto = OLTRE - (time.monotonic() - INIZIO)
+    if resto < 1:
+        return ''
+    amb = {k: v for k, v in os.environ.items() if k != 'CLAUDE_PROJECT_DIR'}  # con la variabile registro.py non stampa
+    try:
+        r = subprocess.run([sys.executable, '-I', os.path.join(DIR, 'tools', 'registro.py'), 'porta', '--progetto', DIR]
+                           + (['--registro', percorso] if percorso else []), capture_output=True, text=True,
+                           errors='replace', timeout=min(PORTA_TEMPO, resto), cwd=DIR, env=amb)
+    except Exception:  # noqa: BLE001 (tempo finito: subprocess.run ferma il programma)
+        return ''
+    riga = (r.stdout.strip().splitlines() or [''])[-1].strip()
+    return riga[:120] if r.returncode == 0 and ' scritto' in riga else ''
 
 
 def metodo_riassunto(nome):
@@ -588,19 +608,52 @@ def scorta_da_unire():
         if sc.run('merge-base', '--is-ancestor', rif, 'HEAD', timeout=5)[0] == 0:
             return ''
         resto = max(1.0, OLTRE - (time.monotonic() - INIZIO))  # sotto i 15 s lavoro_della_scorta non scava (niente fetch)
-        if sc.lavoro_della_scorta(rif, 'HEAD', time.time() + min(10.0, resto)) != 'nuovo':
+        esito = sc.lavoro_della_scorta(rif, 'HEAD', time.time() + min(10.0, resto))
+        messaggi = bool(sc.messaggi_nuovi(rif, 'HEAD')) if esito != 'niente' else False
+        if esito == 'niente' or (esito == 'vecchia' and not messaggi):
             return ''
+        # C19 T1bis P9 (F17): due frasi. Solo messaggi dell'utente → unione senza rischi; lavoro che il ramo non ha →
+        # elenco corto e «guarda prima di unire». Il conflitto (git merge-tree) si dice prima del merge; un file che il
+        # ramo ha cambiato DOPO la scorta (es. aggiunto da tutte e due le parti, qui più nuovo) non è lavoro della scorta.
+        fuori = lambda f: f in sc.FILE_SCORTA or f.startswith((sc.ARCHIVIO + '/', sc.CONSUMO))
+        rc, out = sc.run('merge-tree', '--write-tree', '--name-only', 'HEAD', rif, timeout=min(10.0, resto))
+        righe = out.splitlines() if rc in (0, 1) else []
+        albero = (righe or [''])[0].strip()
+        if not albero:  # merge-tree non riuscito (storie senza base, copia corta, tempo): non so dire, mai «senza rischi»
+            return (f'SCORTA DA GUARDARE (git merge-tree non riuscito: non so dire cosa porta' +
+                    (', ha messaggi dell\'utente' if messaggi else '') + f'): guarda prima di unire (git diff --stat HEAD '
+                    f'{rif}); se va bene: git merge --no-edit {rif}, poi git push; con un conflitto fermati e dillo.')
+        conflitti = [f for f in (righe[1:righe.index('')] if '' in righe else righe[1:]) if rc == 1 and not fuori(f)]
+        portati = [f for f in git('diff', '--name-only', 'HEAD', albero).splitlines() if not fuori(f)] if albero else []
+        quando = lambda *a: int(git('log', '-1', '--format=%ct', *a) or 0)
+        t_scorta = quando(rif)
+        vecchi = [f for f in conflitti if quando('HEAD', '--', f) > t_scorta]  # il ramo l'ha cambiato dopo la scorta
         # La scorta copia anche i file non salvati di questa chat (git add -A), anche in una versione più vecchia: quelli
-        # non sono lavoro da unire. Conta solo un messaggio dell'utente che il ramo non ha, o un file che la scorta cambia
-        # e che qui è ancora uguale al ramo (lavoro che qui non c'è).
-        if not sc.messaggi_nuovi(rif, 'HEAD'):
-            sporchi = set(git('diff', '--name-only', 'HEAD').splitlines()) | \
-                set(git('ls-files', '--others', '--exclude-standard').splitlines())  # cambiati qui (anche non aggiunti)
-            if not any(f not in sporchi for f in git('diff', '--name-only', 'HEAD', rif).splitlines()
-                       if f not in sc.FILE_SCORTA and not f.startswith((sc.ARCHIVIO + '/', sc.CONSUMO))):
-                return ''
-        return (f'SCORTA DA UNIRE: git merge --no-edit {rif} (la tua scorta ha lavoro o messaggi dell\'utente che il ramo '
-                'non ha; prima un commit del lavoro in corso, poi il merge normale e git push; con un conflitto fermati e dillo)')
+        # non sono lavoro da unire.
+        sporchi = set(git('diff', '--name-only', 'HEAD').splitlines()) | \
+            set(git('ls-files', '--others', '--exclude-standard').splitlines())  # cambiati qui (anche non aggiunti)
+        lavoro = [f for f in dict.fromkeys(portati + conflitti) if f not in sporchi and f not in vecchi]
+        if not lavoro and not messaggi:
+            return ''
+        corto = lambda fs: ', '.join(fs[:5]) + (f' e altri {len(fs) - 5}' if len(fs) > 5 else '')
+        avviso, tieni = '', [f for f in conflitti if f in vecchi or f in sporchi]  # qui la versione buona è quella del ramo
+        if conflitti:
+            avviso = (f'PRIMA DEL MERGE: git merge-tree vede un conflitto in {corto(conflitti)}.' +
+                      (f' Nella scorta una versione più vecchia di quella del ramo: {corto(vecchi)}.' if vecchi else '') +
+                      (f' Non salvati qui (prima il loro commit, se provati): {corto([f for f in tieni if f in sporchi])}.'
+                       if any(f in sporchi for f in tieni) else '') + ' ')
+        # Giudizio della chat principale (19/12): mai un consiglio che risolve da solo un conflitto (regola «con un
+        # conflitto mi fermo»). Provato il 19/12: dopo un commit la scorta si rifà sopra il ramo e l'unione torna pulita.
+        risolvi = (' (NON unire finché merge-tree vede il conflitto: prima commit e push del lavoro provato; la scorta dopo '
+                   'si rifà sopra il ramo e l\'unione torna pulita; se il conflitto resta, fermati e dillo)' if tieni else '')
+        if not lavoro:
+            return (f'SCORTA DA UNIRE (solo messaggi dell\'utente): la tua scorta ha messaggi che il ramo non ha e nessun '
+                    f'lavoro in più. ' + (avviso if avviso else 'Unione senza rischi: ') +
+                    f'git merge --no-edit {rif}{risolvi}, poi git push.')
+        return (f'SCORTA DA GUARDARE (lavoro che il ramo non ha: {corto(lavoro)}' +
+                (', più messaggi dell\'utente' if messaggi else '') + f'): guarda prima di unire (git diff HEAD {rif} -- '
+                '<file>): lavoro a metà di un aiutante o non provato non entra nel ramo. ' + avviso +
+                f'Se va bene: git merge --no-edit {rif}{risolvi}, poi git push; con un altro conflitto fermati e dillo.')
     except Exception:
         return ''
 
@@ -697,7 +750,10 @@ def parte_a(cc, percorso, p, ripiego):
     quiz = [T_QUIZ] if quiz_previsto(p.get('catena') or '') else []
 
     vr = versione_r(p.get('catena') or '', p.get('n')) if metodo_riassunto(p.get('catena') or '') else None
-    porta = T_PORTA if os.path.isfile(os.path.join(DIR, 'tools', 'registro.py')) else ''
+    porta = ''
+    if vr and os.path.isfile(os.path.join(DIR, 'tools', 'registro.py')):
+        esito = porta_misura(percorso)
+        porta = T_PORTA_FATTA.format(esito=esito) if esito else T_PORTA
     quiz += [T_TITOLO.format(r=vr[0], nome=p.get('catena'), file=vr[1], porta=porta)] if vr else []
     return componi([testa] + quiz + ([RIPIEGO] if ripiego else []) + [f'MANCA: {m}' for m in manca], fisse, altre)
 

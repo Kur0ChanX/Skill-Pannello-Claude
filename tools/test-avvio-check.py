@@ -146,6 +146,50 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla("fetch origin" in u and "LISTE NON STAMPATE" in u and "DECISIVE" not in u and "Minibar" not in u,
               "E330: fetch fallito → niente liste vecchie: " + u[:200])
 
+# C19 T1bis P3 (F9, 18/12 23:48): un file non salvato non è un ramo non allineato. HEAD = origin → le liste si stampano
+# e l'avviso dice «lavoro non salvato»; HEAD indietro su origin → liste spente, ma mai «ramo X non allineato a X».
+with tempfile.TemporaryDirectory() as tmp:
+    git(tmp, "init", "-q", "--bare", "origin.git")
+    repo = os.path.join(tmp, "repo")
+    os.makedirs(os.path.join(repo, "docs"))
+    git(repo, "init", "-q", "-b", "claude/prova")
+    git(repo, "config", "user.email", "prova@example.com")
+    git(repo, "config", "user.name", "prova")
+    git(repo, "remote", "add", "origin", os.path.join(tmp, "origin.git"))
+    with open(os.path.join(repo, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n\n## 0. Aspetta Mario\n- 12/11 · 🛑 · 🟢 Principale 603 · Minibar (C1). 📌 Di cosa parliamo: x\n")
+    with open(os.path.join(repo, "README.md"), "w", encoding="utf-8") as f:
+        f.write("leggimi\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "x")
+    git(repo, "push", "-q", "-u", "origin", "claude/prova")
+    with open(os.path.join(repo, "README.md"), "a", encoding="utf-8") as f:
+        f.write("una riga non salvata\n")
+
+    def avvio_p3():
+        r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, input="{}", capture_output=True, text=True,
+                           timeout=120, env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, AVVIO_TEMPO_HOOK="60"))
+        return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+
+    u = avvio_p3()
+    controlla("LISTE NON STAMPATE" not in u and "Minibar" in u and "lavoro non salvato" in u and "README.md" in u
+              and "non allineato" not in u,
+              "P3: file non salvato con HEAD = origin → liste stampate, «lavoro non salvato» e il file: " + u[:260])
+    altro = os.path.join(tmp, "altro")
+    git(tmp, "clone", "-q", "-b", "claude/prova", os.path.join(tmp, "origin.git"), altro)
+    git(altro, "config", "user.email", "prova@example.com")
+    git(altro, "config", "user.name", "prova")
+    with open(os.path.join(altro, "b.txt"), "w", encoding="utf-8") as f:
+        f.write("b\n")
+    git(altro, "add", "-A")
+    git(altro, "commit", "-q", "-m", "b")
+    git(altro, "push", "-q", "origin", "claude/prova")
+    u = avvio_p3()
+    controlla("LISTE NON STAMPATE" in u and "Minibar" not in u and "lavoro non salvato" in u
+              and "claude/prova non allineato a claude/prova" not in u and "origin/claude/prova" in u,
+              "P3: file non salvato con HEAD indietro → liste spente, il motivo giusto (mai «X non allineato a X»): "
+              + u[:300])
+
 # Giri 49 (Mario 12/11 12:3x «meno righe … ritorna una nuova … in ordine di sessione catena corrente poi le altre e di
 # urgenza»): blocco «⚠️ Aspettano te» a turno, le prime 3; prima la mia catena, poi le altre; in ognuna 🛑, poi le più vecchie.
 with tempfile.TemporaryDirectory() as tmp:

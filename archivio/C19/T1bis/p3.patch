@@ -1,0 +1,102 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index 23ab976..f28b4be 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -76,6 +76,7 @@ TEMPO_HOOK = max(1, int(os.environ.get("AVVIO_TEMPO_HOOK") or 80))
+ if os.environ.get("AVVIO_A_MANO") == "1":
+     TEMPO_MAX, TEMPO_DURO, TEMPO_HOOK = TEMPO_MAX * 5, TEMPO_DURO * 5, TEMPO_HOOK * 5
+ FASE = {"ora": ""}
++NON_SALVATO = {"allineato": False}  # C19 T1bis P3: file non salvati ma HEAD = origin → le liste si stampano
+ 
+ 
+ class Scaduto(BaseException):
+@@ -167,7 +168,17 @@ def ripara():
+     if not ok("rev-parse", "--verify", "-q", remoto):
+         return f"Ramo {ramo} non ancora su GitHub: nessuna riparazione necessaria."
+     if git("status", "--porcelain", "--untracked-files=no"):
+-        return f"ATTENZIONE: modifiche non salvate, riparazione automatica saltata. Controlla {ramo} a mano."
++        # C19 T1bis P3 (F9): lavoro non salvato ≠ ramo non allineato. Con HEAD = origin i file sono quelli di adesso:
++        # nessuna riparazione da fare e le liste si stampano; sennò riparazione saltata e liste spente (E330).
++        nomi = git("diff", "--name-only", "HEAD").splitlines()
++        elenco = ", ".join(nomi[:5]) + (f" e altri {len(nomi) - 5}" if len(nomi) > 5 else "") if nomi else "file"
++        if git("rev-parse", "HEAD") == git("rev-parse", remoto):
++            NON_SALVATO["allineato"] = True
++            return (f"ATTENZIONE lavoro non salvato ({elenco}): file cambiati e non in un commit. Il ramo {ramo} è allineato a "
++                    f"{remoto}: nessuna riparazione da fare. Se il lavoro è tuo: commit e push; se no, guarda prima "
++                    "chi l'ha scritto (git diff).")
++        return (f"ATTENZIONE: lavoro non salvato ({elenco}) e ramo {ramo} non uguale a {remoto}: riparazione "
++                f"automatica saltata. Controlla {ramo} a mano.")
+     if staccato and not ok("merge-base", "--is-ancestor", "HEAD", remoto):
+         return f"ATTENZIONE: il commit attuale ha lavoro non presente su {remoto}. Avvisa Mario, non lavorare."
+ 
+@@ -1187,8 +1198,13 @@ if __name__ == "__main__":
+         # E330 (rifatto 13/11, Giri 61): ramo non allineato (fetch fallito, ATTENZIONE) o diverso da quello di lavoro =
+         # file vecchi: niente 🛑, «Aspetta Mario», promesse e messaggi letti da lì (ricordavano domande già risposte)
+         attuale, scritto = git("rev-parse", "--abbrev-ref", "HEAD").strip(), ramo_scritto()
+-        if avvisi[0].startswith("ATTENZIONE") or (scritto and attuale != scritto):
+-            avvisi.append(f"LISTE NON STAMPATE (E330): ramo {attuale or '?'} non allineato a {scritto or 'quello di lavoro'}"
++        # C19 T1bis P3 (F9): il motivo detto giusto, mai «ramo X non allineato a X»; file non salvati con HEAD = origin
++        # non spengono le liste.
++        diverso = bool(scritto and attuale != scritto)
++        if (avvisi[0].startswith("ATTENZIONE") and not NON_SALVATO["allineato"]) or diverso:
++            motivo = (f"ramo {attuale or '?'} diverso da quello di lavoro {scritto}" if diverso
++                      else f"ramo {attuale or '?'} non allineato a origin/{scritto or attuale or '?'}")
++            avvisi.append(f"LISTE NON STAMPATE (E330): {motivo}"
+                           ": i file di adesso sono vecchi. Dopo fetch e merge riusciti rileggile: python3 -I "
+                           ".claude/hooks/avvio-check.py --aspettano <tua catena> e python3 -I .claude/hooks/promesse.py "
+                           "--aperte; i messaggi di Mario dalla scheda d'avvio (tools/consegne.py avvio).")
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 77496f3..75aced1 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -146,6 +146,50 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla("fetch origin" in u and "LISTE NON STAMPATE" in u and "DECISIVE" not in u and "Minibar" not in u,
+               "E330: fetch fallito → niente liste vecchie: " + u[:200])
+ 
++# C19 T1bis P3 (F9, 18/12 23:48): un file non salvato non è un ramo non allineato. HEAD = origin → le liste si stampano
++# e l'avviso dice «lavoro non salvato»; HEAD indietro su origin → liste spente, ma mai «ramo X non allineato a X».
++with tempfile.TemporaryDirectory() as tmp:
++    git(tmp, "init", "-q", "--bare", "origin.git")
++    repo = os.path.join(tmp, "repo")
++    os.makedirs(os.path.join(repo, "docs"))
++    git(repo, "init", "-q", "-b", "claude/prova")
++    git(repo, "config", "user.email", "prova@example.com")
++    git(repo, "config", "user.name", "prova")
++    git(repo, "remote", "add", "origin", os.path.join(tmp, "origin.git"))
++    with open(os.path.join(repo, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++        f.write("# Da fare\n\n## 0. Aspetta Mario\n- 12/11 · 🛑 · 🟢 Principale 603 · Minibar (C1). 📌 Di cosa parliamo: x\n")
++    with open(os.path.join(repo, "README.md"), "w", encoding="utf-8") as f:
++        f.write("leggimi\n")
++    git(repo, "add", "-A")
++    git(repo, "commit", "-q", "-m", "x")
++    git(repo, "push", "-q", "-u", "origin", "claude/prova")
++    with open(os.path.join(repo, "README.md"), "a", encoding="utf-8") as f:
++        f.write("una riga non salvata\n")
++
++    def avvio_p3():
++        r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, input="{}", capture_output=True, text=True,
++                           timeout=120, env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, AVVIO_TEMPO_HOOK="60"))
++        return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
++
++    u = avvio_p3()
++    controlla("LISTE NON STAMPATE" not in u and "Minibar" in u and "lavoro non salvato" in u and "README.md" in u
++              and "non allineato" not in u,
++              "P3: file non salvato con HEAD = origin → liste stampate, «lavoro non salvato» e il file: " + u[:260])
++    altro = os.path.join(tmp, "altro")
++    git(tmp, "clone", "-q", "-b", "claude/prova", os.path.join(tmp, "origin.git"), altro)
++    git(altro, "config", "user.email", "prova@example.com")
++    git(altro, "config", "user.name", "prova")
++    with open(os.path.join(altro, "b.txt"), "w", encoding="utf-8") as f:
++        f.write("b\n")
++    git(altro, "add", "-A")
++    git(altro, "commit", "-q", "-m", "b")
++    git(altro, "push", "-q", "origin", "claude/prova")
++    u = avvio_p3()
++    controlla("LISTE NON STAMPATE" in u and "Minibar" not in u and "lavoro non salvato" in u
++              and "claude/prova non allineato a claude/prova" not in u and "origin/claude/prova" in u,
++              "P3: file non salvato con HEAD indietro → liste spente, il motivo giusto (mai «X non allineato a X»): "
++              + u[:300])
++
+ # Giri 49 (Mario 12/11 12:3x «meno righe … ritorna una nuova … in ordine di sessione catena corrente poi le altre e di
+ # urgenza»): blocco «⚠️ Aspettano te» a turno, le prime 3; prima la mia catena, poi le altre; in ognuna 🛑, poi le più vecchie.
+ with tempfile.TemporaryDirectory() as tmp:

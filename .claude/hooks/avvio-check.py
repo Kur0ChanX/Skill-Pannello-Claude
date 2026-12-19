@@ -76,6 +76,7 @@ TEMPO_HOOK = max(1, int(os.environ.get("AVVIO_TEMPO_HOOK") or 80))
 if os.environ.get("AVVIO_A_MANO") == "1":
     TEMPO_MAX, TEMPO_DURO, TEMPO_HOOK = TEMPO_MAX * 5, TEMPO_DURO * 5, TEMPO_HOOK * 5
 FASE = {"ora": ""}
+NON_SALVATO = {"allineato": False}  # C19 T1bis P3: file non salvati ma HEAD = origin → le liste si stampano
 
 
 class Scaduto(BaseException):
@@ -167,7 +168,17 @@ def ripara():
     if not ok("rev-parse", "--verify", "-q", remoto):
         return f"Ramo {ramo} non ancora su GitHub: nessuna riparazione necessaria."
     if git("status", "--porcelain", "--untracked-files=no"):
-        return f"ATTENZIONE: modifiche non salvate, riparazione automatica saltata. Controlla {ramo} a mano."
+        # C19 T1bis P3 (F9): lavoro non salvato ≠ ramo non allineato. Con HEAD = origin i file sono quelli di adesso:
+        # nessuna riparazione da fare e le liste si stampano; sennò riparazione saltata e liste spente (E330).
+        nomi = git("diff", "--name-only", "HEAD").splitlines()
+        elenco = ", ".join(nomi[:5]) + (f" e altri {len(nomi) - 5}" if len(nomi) > 5 else "") if nomi else "file"
+        if git("rev-parse", "HEAD") == git("rev-parse", remoto):
+            NON_SALVATO["allineato"] = True
+            return (f"ATTENZIONE lavoro non salvato ({elenco}): file cambiati e non in un commit. Il ramo {ramo} è allineato a "
+                    f"{remoto}: nessuna riparazione da fare. Se il lavoro è tuo: commit e push; se no, guarda prima "
+                    "chi l'ha scritto (git diff).")
+        return (f"ATTENZIONE: lavoro non salvato ({elenco}) e ramo {ramo} non uguale a {remoto}: riparazione "
+                f"automatica saltata. Controlla {ramo} a mano.")
     if staccato and not ok("merge-base", "--is-ancestor", "HEAD", remoto):
         return f"ATTENZIONE: il commit attuale ha lavoro non presente su {remoto}. Avvisa Mario, non lavorare."
 
@@ -1187,8 +1198,13 @@ if __name__ == "__main__":
         # E330 (rifatto 13/11, Giri 61): ramo non allineato (fetch fallito, ATTENZIONE) o diverso da quello di lavoro =
         # file vecchi: niente 🛑, «Aspetta Mario», promesse e messaggi letti da lì (ricordavano domande già risposte)
         attuale, scritto = git("rev-parse", "--abbrev-ref", "HEAD").strip(), ramo_scritto()
-        if avvisi[0].startswith("ATTENZIONE") or (scritto and attuale != scritto):
-            avvisi.append(f"LISTE NON STAMPATE (E330): ramo {attuale or '?'} non allineato a {scritto or 'quello di lavoro'}"
+        # C19 T1bis P3 (F9): il motivo detto giusto, mai «ramo X non allineato a X»; file non salvati con HEAD = origin
+        # non spengono le liste.
+        diverso = bool(scritto and attuale != scritto)
+        if (avvisi[0].startswith("ATTENZIONE") and not NON_SALVATO["allineato"]) or diverso:
+            motivo = (f"ramo {attuale or '?'} diverso da quello di lavoro {scritto}" if diverso
+                      else f"ramo {attuale or '?'} non allineato a origin/{scritto or attuale or '?'}")
+            avvisi.append(f"LISTE NON STAMPATE (E330): {motivo}"
                           ": i file di adesso sono vecchi. Dopo fetch e merge riusciti rileggile: python3 -I "
                           ".claude/hooks/avvio-check.py --aspettano <tua catena> e python3 -I .claude/hooks/promesse.py "
                           "--aperte; i messaggi di Mario dalla scheda d'avvio (tools/consegne.py avvio).")

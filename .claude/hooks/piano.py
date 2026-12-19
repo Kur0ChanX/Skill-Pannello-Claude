@@ -439,6 +439,13 @@ def scritto(dati):
                       ensure_ascii=False)
 
 
+# C19 T1bis P10 (F2): il controllo di fine turno della piattaforma chiede «commit and push»; questo diniego vieta il push.
+# Il testo dice come stanno insieme: commit sì, push no, e a fine turno una riga col perché (nega le stesse cose di prima).
+DOPO_PUSH = (' Intanto commit sì (il lavoro resta nel ramo e nella scorta), push no: non riprovare il push. A fine turno '
+             'il controllo della piattaforma chiederà «commit and push»: rispondi con una riga, «NON è su GitHub perché '
+             '<motivo di questo diniego>», e chiudi il turno.')
+
+
 def nega(motivo):
     return json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
                                               'permissionDecisionReason': motivo}}, ensure_ascii=False)
@@ -466,14 +473,14 @@ def prima(dati):
         if scritto_ and impronta(righe) != scritto_:
             return nega(f'⛔ PIANO SIGILLATO (C487): in {rel} è cambiata una parte pensata da Fable dopo il sigillo '
                         f'(python3 -I .claude/hooks/piano.py controlla {rel}). Rimetti il testo com\'era e scrivi il '
-                        'dubbio in «❓ Per Fable».')
+                        'dubbio in «❓ Per Fable».' + DOPO_PUSH)
         vecchio = su_origin(origin, rel)
         if vecchio is not None and riga_sigillo(blocco(vecchio)) != riga_sigillo(righe):
             return nega(f'⛔ PIANO SIGILLATO (C487): in {rel} la riga del sigillo è diversa da quella su GitHub: il '
                         'sigillo lo cambia solo Fable. Rimettila com\'era e scrivi il dubbio in «❓ Per Fable». Se l\'ha '
                         'messa Fable prima del cambio di motore (il commit non è ancora su GitHub): non toglierla, e '
                         'scrivi a Mario «push fermo per il sigillo messo da Fable e non ancora su GitHub: rimetti Fable '
-                        'un momento e scrivimi «via» per il push».')
+                        'un momento e scrivimi «via» per il push».' + DOPO_PUSH)
         troppi = diamanti_di_troppo(rel, testo, origin)
         if troppi and not sbloccati(dati, righe):
             nomi = ', '.join(troppi)
@@ -481,7 +488,7 @@ def prima(dati):
                         'Mario scrive in questa chat «tutto con Opus». Se lo ha spuntato Fable prima del cambio di motore '
                         '(la sua riga è nel Diario, il commit non è ancora su GitHub): non toglierla, e scrivi a Mario '
                         f'«push fermo per il passo 💎 {nomi}, fatto da Fable e non ancora su GitHub: rimetti Fable un '
-                        'momento e scrivimi «via» per il push; oppure scrivimi «tutto con Opus»».')
+                        'momento e scrivimi «via» per il push; oppure scrivimi «tutto con Opus»».' + DOPO_PUSH)
     return ''
 
 

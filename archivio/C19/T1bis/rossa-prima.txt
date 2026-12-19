@@ -1,0 +1,62 @@
+## Punto 3 (F9) · tools/test-avvio-check.py, prima della correzione (59c12ba)
+```
+ERR  P3: file non salvato con HEAD = origin → liste stampate, «lavoro non salvato» e il file: ATTENZIONE: modifiche non salvate, riparazione automatica saltata. Controlla claude/prova a mano. .gitattributes: mancano 8 righe dei driver di unione (senza, le unioni fanno conflitti su ULTIMA-RISPOSTA e sui registri dei messaggi di Mario). Aggiungile e fai 
+ERR  P3: file non salvato con HEAD indietro → liste spente, il motivo giusto (mai «X non allineato a X»): ATTENZIONE: modifiche non salvate, riparazione automatica saltata. Controlla claude/prova a mano. .gitattributes: mancano 8 righe dei driver di unione (senza, le unioni fanno conflitti su ULTIMA-RISPOSTA e sui registri dei messaggi di Mario). Aggiungile e fai commit: docs/ULTIMO-MESSAGGIO.md merge=s
+ERRORI: 2
+```
+
+## Punto 8 (F3) · tools/test-da-solo.py, prima della correzione (59c12ba + p3)
+```
+7 promemoria   6/8 ROSSO
+   SBAGLIA: P8 · aiutante in volo, Mario scrive: niente «metti la sveglia», dice che è in sottofondo
+   SBAGLIA: P8 · ripartenza con l'aiutante ancora in volo: niente «la sveglia» da mettere
+ROSSO
+```
+(i due casi P8 «torna a dire» e «background_tasks vuoto» sono verdi già prima: sono la guardia che la correzione non spenga la sveglia quando serve)
+
+## Punto 9 (F17) · tools/test-ponte-riassunto.py, prima della correzione (59c12ba + p3 + p8)
+```
+ERR  C9 + P9: propria scorta con lavoro non nel ramo → «SCORTA DA GUARDARE», il file e «guarda prima di unire»: SCORTA DA UNIRE: git merge --no-edit origin/scorta-principale-20261214-ABC123DEF456/master (la tua scorta ha lavoro o messaggi dell'utente che il ramo non ha; prima un commit del lavoro in corso, poi 
+ok   C9: l'hook non spinge né unisce la scorta (solo l'avviso)
+ok   C9: scorta già nel ramo → niente riga
+ok   C9: scorta solo locale (push non riuscito) → la riga col riferimento locale
+ok   C9: la scorta ha solo il lavoro non salvato di questa chat → niente riga
+ERR  C9 + P9: messaggio di Mario solo nella scorta (il resto è lavoro non salvato qui) → «solo messaggi … senza rischi»: SCORTA DA UNIRE: git merge --no-edit origin/scorta-principale-20261214-ABC123DEF456/master (la tua scorta ha lavoro o messaggi dell'utente che il ramo non ha; prima un commit del lavoro in corso, poi 
+ok   C9: scorta di un'altra sessione → niente riga (si unisce solo la propria)
+ERR  P9: messaggi + versione più vecchia di un file del ramo → «solo messaggi», il conflitto detto prima del merge: 
+ERR  P9: lavoro vero + file più vecchio → «SCORTA DA GUARDARE» col file nuovo e il conflitto: 
+ERRORI: 4
+```
+Nota: nei due casi P9 nuovi la riga «SCORTA DA …» oggi MANCA del tutto (uscita vuota dopo i due punti): con un file in conflitto lavoro_della_scorta dà «vecchia» e il ponte tace, anche se la scorta ha un messaggio dell'utente che il ramo non ha.
+
+## Punto 10 (F2) · tools/test-piano.py, prima della correzione (59c12ba + p3 + p8 + p9)
+La prova si ferma alla prima rossa:
+```
+FALLITA: 11. P10: il diniego dice «commit sì» e la riga «NON è su GitHub perché …» (o/C9.md è cambiata una parte pensata da Fable dopo il sigillo (python3 -I .claude/hooks/piano.py controlla docs/lavori-in-corso/C9.md). Rimetti il testo com'era e scrivi il dubbio in «❓ Per Fable»."}})
+```
+Le altre (copia temporanea della prova che non si ferma, poi tolta):
+```
+FALLITA: 11. P10: il diniego dice «commit sì» e la riga «NON è su GitHub perché …» (…)
+FALLITA: 11. P10: riga del sigillo diversa → anche qui «commit sì» e «NON è su GitHub perché …»
+FALLITA: 19. P10: push col 💎 negato → «commit sì» e «NON è su GitHub perché …»
+```
+(il caso 15. P10 «il sigillo non è un push» è verde già prima: guardia che il testo nuovo resti solo sui dinieghi del push)
+
+## Punto 7 (F19) · tools/test-ponte-riassunto.py, prima della correzione (59c12ba + p3 + p8 + p9 + p10)
+```
+ok   A4: progetto senza tools/registro.py → riga del TITOLO senza la frase ('mit anche .claude/riassunti/Cucina.json (il contatore delle versioni).')
+ERR  P7: il ponte lancia `tools/registro.py porta` (spia presente)
+ERR  P7: nella riga del TITOLO solo l'esito, niente comando da lanciare ('on «Cucina r2». Col prossimo commit anche .claude/riassunti/Cucina.json (il contatore delle versioni) e, prima del commit, `python3 -I tools/registro.py porta`.')
+ok   P7 + A4: registro.py che si rompe → il ponte va avanti e chiede il comando come prima ('riassunti/Cucina.json (il contatore delle versioni) e, prima del commit, `python3 -I tools/registro.py porta`.')
+ok   P7: registro.py lento → fermato dopo pochi secondi, il ponte chiede il comando (0 s, ') e, prima del commit, `python3 -I tools/registro.py porta`.')
+ERRORI: 2
+```
+(i casi «si rompe» e «lento» sono verdi già prima perché oggi il ponte non lancia niente: sono la guardia che il lancio nuovo non rompa il ponte)
+
+## Punto 9 bis · caso aggiunto da me durante il lavoro (rossa sulla PRIMA stesura di P9, non su 59c12ba)
+Su 59c12ba lo stesso caso dava la frase unica di prima; la mia prima stesura diceva «senza rischi» anche quando git merge-tree non riesce:
+```
+ERR  P9: git merge-tree non riuscito → «SCORTA DA GUARDARE», mai «senza rischi»: SCORTA DA UNIRE (solo messaggi dell'utente): la tua scorta ha messaggi che il ramo non ha e nessun lavoro in più. Unione senza rischi: git merge --no-edit origin/scorta-principale-20261214-ABC123DEF45
+ERRORI: 1
+```
+

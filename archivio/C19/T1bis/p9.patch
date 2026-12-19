@@ -1,0 +1,151 @@
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index c22e933..a1cc9c6 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -588,19 +588,50 @@ def scorta_da_unire():
+         if sc.run('merge-base', '--is-ancestor', rif, 'HEAD', timeout=5)[0] == 0:
+             return ''
+         resto = max(1.0, OLTRE - (time.monotonic() - INIZIO))  # sotto i 15 s lavoro_della_scorta non scava (niente fetch)
+-        if sc.lavoro_della_scorta(rif, 'HEAD', time.time() + min(10.0, resto)) != 'nuovo':
++        esito = sc.lavoro_della_scorta(rif, 'HEAD', time.time() + min(10.0, resto))
++        messaggi = bool(sc.messaggi_nuovi(rif, 'HEAD')) if esito != 'niente' else False
++        if esito == 'niente' or (esito == 'vecchia' and not messaggi):
+             return ''
++        # C19 T1bis P9 (F17): due frasi. Solo messaggi dell'utente → unione senza rischi; lavoro che il ramo non ha →
++        # elenco corto e «guarda prima di unire». Il conflitto (git merge-tree) si dice prima del merge; un file che il
++        # ramo ha cambiato DOPO la scorta (es. aggiunto da tutte e due le parti, qui più nuovo) non è lavoro della scorta.
++        fuori = lambda f: f in sc.FILE_SCORTA or f.startswith((sc.ARCHIVIO + '/', sc.CONSUMO))
++        rc, out = sc.run('merge-tree', '--write-tree', '--name-only', 'HEAD', rif, timeout=min(10.0, resto))
++        righe = out.splitlines() if rc in (0, 1) else []
++        albero = (righe or [''])[0].strip()
++        if not albero:  # merge-tree non riuscito (storie senza base, copia corta, tempo): non so dire, mai «senza rischi»
++            return (f'SCORTA DA GUARDARE (git merge-tree non riuscito: non so dire cosa porta' +
++                    (', ha messaggi dell\'utente' if messaggi else '') + f'): guarda prima di unire (git diff --stat HEAD '
++                    f'{rif}); se va bene: git merge --no-edit {rif}, poi git push; con un conflitto fermati e dillo.')
++        conflitti = [f for f in (righe[1:righe.index('')] if '' in righe else righe[1:]) if rc == 1 and not fuori(f)]
++        portati = [f for f in git('diff', '--name-only', 'HEAD', albero).splitlines() if not fuori(f)] if albero else []
++        quando = lambda *a: int(git('log', '-1', '--format=%ct', *a) or 0)
++        t_scorta = quando(rif)
++        vecchi = [f for f in conflitti if quando('HEAD', '--', f) > t_scorta]  # il ramo l'ha cambiato dopo la scorta
+         # La scorta copia anche i file non salvati di questa chat (git add -A), anche in una versione più vecchia: quelli
+-        # non sono lavoro da unire. Conta solo un messaggio dell'utente che il ramo non ha, o un file che la scorta cambia
+-        # e che qui è ancora uguale al ramo (lavoro che qui non c'è).
+-        if not sc.messaggi_nuovi(rif, 'HEAD'):
+-            sporchi = set(git('diff', '--name-only', 'HEAD').splitlines()) | \
+-                set(git('ls-files', '--others', '--exclude-standard').splitlines())  # cambiati qui (anche non aggiunti)
+-            if not any(f not in sporchi for f in git('diff', '--name-only', 'HEAD', rif).splitlines()
+-                       if f not in sc.FILE_SCORTA and not f.startswith((sc.ARCHIVIO + '/', sc.CONSUMO))):
+-                return ''
+-        return (f'SCORTA DA UNIRE: git merge --no-edit {rif} (la tua scorta ha lavoro o messaggi dell\'utente che il ramo '
+-                'non ha; prima un commit del lavoro in corso, poi il merge normale e git push; con un conflitto fermati e dillo)')
++        # non sono lavoro da unire.
++        sporchi = set(git('diff', '--name-only', 'HEAD').splitlines()) | \
++            set(git('ls-files', '--others', '--exclude-standard').splitlines())  # cambiati qui (anche non aggiunti)
++        lavoro = [f for f in dict.fromkeys(portati + conflitti) if f not in sporchi and f not in vecchi]
++        if not lavoro and not messaggi:
++            return ''
++        corto = lambda fs: ', '.join(fs[:5]) + (f' e altri {len(fs) - 5}' if len(fs) > 5 else '')
++        avviso, tieni = '', [f for f in conflitti if f in vecchi or f in sporchi]  # qui la versione buona è quella del ramo
++        if conflitti:
++            avviso = (f'PRIMA DEL MERGE: git merge-tree vede un conflitto in {corto(conflitti)}.' +
++                      (f' Nella scorta una versione più vecchia di quella del ramo: {corto(vecchi)}.' if vecchi else '') +
++                      (f' Non salvati qui (prima il loro commit, se provati): {corto([f for f in tieni if f in sporchi])}.'
++                       if any(f in sporchi for f in tieni) else '') + ' ')
++        risolvi = (f' (si ferma sul conflitto: tieni la versione del ramo con git checkout --ours -- {" ".join(tieni)}, '
++                   f'poi git add {" ".join(tieni)} e git commit --no-edit)' if tieni else '')
++        if not lavoro:
++            return (f'SCORTA DA UNIRE (solo messaggi dell\'utente): la tua scorta ha messaggi che il ramo non ha e nessun '
++                    f'lavoro in più. ' + (avviso if avviso else 'Unione senza rischi: ') +
++                    f'git merge --no-edit {rif}{risolvi}, poi git push.')
++        return (f'SCORTA DA GUARDARE (lavoro che il ramo non ha: {corto(lavoro)}' +
++                (', più messaggi dell\'utente' if messaggi else '') + f'): guarda prima di unire (git diff HEAD {rif} -- '
++                '<file>): lavoro a metà di un aiutante o non provato non entra nel ramo. ' + avviso +
++                f'Se va bene: git merge --no-edit {rif}{risolvi}, poi git push; con un altro conflitto fermati e dillo.')
+     except Exception:
+         return ''
+ 
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index c929424..100d09a 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -574,14 +574,18 @@ albero_s = subprocess.run(G[:3] + ['write-tree'], capture_output=True, text=True
+ punta_s = subprocess.run(G + ['commit-tree', albero_s, '-p', 'HEAD', '-m', 'Scorta automatica (prova)'], capture_output=True, text=True, check=True).stdout.strip()
+ subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_s], check=True)
+ t = parte_a()
+-controlla(f'SCORTA DA UNIRE: git merge --no-edit origin/{nome_s}' in t, 'C9: propria scorta con lavoro non nel ramo → «SCORTA DA UNIRE: git merge --no-edit origin/…»')
++# C19 T1bis P9 (F17): lavoro che il ramo non ha → «SCORTA DA GUARDARE», elenco corto dei file, «guarda prima di unire»
++riga_s = next((x for x in testo_di(t).split('\n') if 'SCORTA DA' in x), '')
++controlla(riga_s.startswith('SCORTA DA GUARDARE') and f'origin/{nome_s}' in riga_s and 'app/scorta.js' in riga_s
++          and 'guarda prima di unire' in riga_s and 'solo messaggi' not in riga_s,
++          'C9 + P9: propria scorta con lavoro non nel ramo → «SCORTA DA GUARDARE», il file e «guarda prima di unire»: ' + riga_s[:200])
+ controlla(subprocess.run(['git', '-C', str(o), 'rev-parse', '-q', '--verify', f'refs/heads/{nome_s}'], capture_output=True).returncode != 0
+           and subprocess.run(G[:3] + ['merge-base', '--is-ancestor', punta_s, 'HEAD'], capture_output=True).returncode != 0,
+           'C9: l\'hook non spinge né unisce la scorta (solo l\'avviso)')
+ subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', 'HEAD'], check=True)
+ controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: scorta già nel ramo → niente riga')
+ subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', punta_s], check=True)
+-controlla(f'SCORTA DA UNIRE: git merge --no-edit refs/{nome_s}' in parte_a(), 'C9: scorta solo locale (push non riuscito) → la riga col riferimento locale')
++controlla(f'git merge --no-edit refs/{nome_s}' in parte_a(), 'C9: scorta solo locale (push non riuscito) → la riga col riferimento locale')
+ subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', 'HEAD'], check=True)
+ # la scorta copia anche il lavoro non salvato di questa chat (git add -A): se qui c'è già (anche più nuovo) → muto
+ (d / 'app' / 'scorta.js').write_text('versione più nuova, non salvata\n', encoding='utf-8')
+@@ -595,11 +599,58 @@ subprocess.run(G[:3] + ['update-index', '--add', '--cacheinfo', f'100644,{blob},
+ albero_m = subprocess.run(G[:3] + ['write-tree'], capture_output=True, text=True, check=True, env=idx).stdout.strip()
+ punta_m = subprocess.run(G + ['commit-tree', albero_m, '-p', 'HEAD', '-m', 'Scorta automatica (messaggio)'], capture_output=True, text=True, check=True).stdout.strip()
+ subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_m], check=True)
+-controlla(f'SCORTA DA UNIRE: git merge --no-edit origin/{nome_s}' in parte_a(), 'C9: messaggio di Mario solo nella scorta → la riga')
++t = parte_a()
++riga_s = next((x for x in testo_di(t).split('\n') if 'SCORTA DA' in x), '')
++controlla(riga_s.startswith('SCORTA DA UNIRE') and 'solo messaggi' in riga_s and 'senza rischi' in riga_s
++          and f'git merge --no-edit origin/{nome_s}' in riga_s and 'lavoro che il ramo non ha' not in riga_s,
++          'C9 + P9: messaggio di Mario solo nella scorta (il resto è lavoro non salvato qui) → «solo messaggi … senza rischi»: ' + riga_s[:200])
+ (d / 'app' / 'scorta.js').unlink()
+ (gitdir_t / 'scorta-sessione').write_text('ALTRA999 20261214\n', encoding='utf-8')
+ subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_s], check=True)
+ controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: scorta di un\'altra sessione → niente riga (si unisce solo la propria)')
++# C19 T1bis P9 (caso del 19/12): la scorta ha i messaggi e una versione PIÙ VECCHIA di un file che il ramo ha già più nuovo
++# (aggiunto da tutte e due le parti: conflitto). Il testo dice i messaggi e il conflitto PRIMA del merge, e non dice
++# «lavoro che il ramo non ha».
++(gitdir_t / 'scorta-sessione').write_text('ABC123DEF456 20261214\n', encoding='utf-8')
++base_p9 = subprocess.run(G[:3] + ['rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
++subprocess.run(G[:3] + ['read-tree', base_p9], check=True, env=idx)
++for rel_, testo_ in (('app/nuovo.js', 'versione vecchia\n'), ('docs/MESSAGGI-MARIO.md', '# Messaggi di Mario\n\n## 2026-12-14 16:00 · '
++                     'ABC123DEF456\nmessaggio arrivato prima del riassunto\n')):
++    b_ = subprocess.run(G[:3] + ['hash-object', '-w', '--stdin'], input=testo_, capture_output=True, text=True, check=True).stdout.strip()
++    subprocess.run(G[:3] + ['update-index', '--add', '--cacheinfo', f'100644,{b_},{rel_}'], check=True, env=idx)
++albero_v = subprocess.run(G[:3] + ['write-tree'], capture_output=True, text=True, check=True, env=idx).stdout.strip()
++ieri = {**os.environ, 'GIT_COMMITTER_DATE': '2026-12-14T15:00:00Z', 'GIT_AUTHOR_DATE': '2026-12-14T15:00:00Z'}
++punta_v = subprocess.run(G + ['commit-tree', albero_v, '-p', base_p9, '-m', 'Scorta automatica (vecchia)'], capture_output=True,
++                         text=True, check=True, env=ieri).stdout.strip()
++(d / 'app' / 'nuovo.js').write_text('versione vecchia\nversione nuova, provata\n', encoding='utf-8')
++subprocess.run(G + ['add', 'app/nuovo.js'], check=True)
++subprocess.run(G + ['commit', '-qm', 'nuovo.js finito'], check=True)
++subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_v], check=True)
++t = parte_a()
++riga_s = next((x for x in testo_di(t).split('\n') if 'SCORTA DA' in x), '')
++controlla(riga_s.startswith('SCORTA DA UNIRE') and 'solo messaggi' in riga_s and 'lavoro che il ramo non ha' not in riga_s
++          and 'conflitto' in riga_s and 'app/nuovo.js' in riga_s and 'più vecchia' in riga_s and 'senza rischi' not in riga_s
++          and riga_s.index('conflitto') < riga_s.index('git merge --no-edit'),
++          'P9: messaggi + versione più vecchia di un file del ramo → «solo messaggi», il conflitto detto prima del merge: ' + riga_s[:300])
++# … e se nella scorta c'è anche lavoro vero (un file che il ramo non ha), allora sì «lavoro che il ramo non ha», col conflitto
++b_ = subprocess.run(G[:3] + ['hash-object', '-w', '--stdin'], input='solo nella scorta\n', capture_output=True, text=True, check=True).stdout.strip()
++subprocess.run(G[:3] + ['update-index', '--add', '--cacheinfo', f'100644,{b_},app/altro.js'], check=True, env=idx)
++albero_w = subprocess.run(G[:3] + ['write-tree'], capture_output=True, text=True, check=True, env=idx).stdout.strip()
++punta_w = subprocess.run(G + ['commit-tree', albero_w, '-p', base_p9, '-m', 'Scorta automatica (lavoro)'], capture_output=True,
++                         text=True, check=True, env=ieri).stdout.strip()
++subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_w], check=True)
++riga_s = next((x for x in testo_di(parte_a()).split('\n') if 'SCORTA DA' in x), '')
++controlla(riga_s.startswith('SCORTA DA GUARDARE') and 'app/altro.js' in riga_s and 'conflitto' in riga_s
++          and 'app/nuovo.js' in riga_s.split('conflitto', 1)[1] and 'guarda prima di unire' in riga_s,
++          'P9: lavoro vero + file più vecchio → «SCORTA DA GUARDARE» col file nuovo e il conflitto: ' + riga_s[:300])
++# … e se git merge-tree non riesce (qui: storie senza base comune) il testo non dice mai «senza rischi»
++punta_x = subprocess.run(G + ['commit-tree', albero_v, '-m', 'Scorta automatica (senza base)'], capture_output=True,
++                         text=True, check=True, env=ieri).stdout.strip()
++subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_x], check=True)
++subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', punta_x], check=True)  # anche la copia locale
++riga_s = next((x for x in testo_di(parte_a()).split('\n') if 'SCORTA DA' in x), '')
++controlla(riga_s.startswith('SCORTA DA GUARDARE') and 'merge-tree non riuscito' in riga_s and 'senza rischi' not in riga_s,
++          'P9: git merge-tree non riuscito → «SCORTA DA GUARDARE», mai «senza rischi»: ' + riga_s[:200])
+ shutil.rmtree(o)
+ shutil.rmtree(c.parent)
+ shutil.rmtree(d)

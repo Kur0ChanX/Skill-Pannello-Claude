@@ -314,6 +314,20 @@ def contesto_valido(out):
 
 
 conta("7 promemoria", "riga valida (JSON del contesto)", contesto_valido(Chat().mario(ON)))
+# C19 T1bis P8 (F3): con un aiutante o un comando in sottofondo ancora aperto lo Stop non chiede la sveglia; la riga a
+# inizio turno non deve dire «metti la sveglia» (18 righe così nel registro del 18/12). Finito l'ultimo, la dice di nuovo.
+c = Chat(); c.mario(ON)
+c.aggiungi(riga("strumento", nome="Agent", id="Z", inp={"prompt": "x"}), riga("risultato"), riga("claude", "Lanciato Z."))
+c.stop(2)
+p8 = c.mario("poi guarda anche la pagina", 5)
+conta("7 promemoria", "P8 · aiutante in volo, Mario scrive: niente «metti la sveglia», dice che è in sottofondo",
+      "metti la sveglia" not in p8 and "sottofondo" in p8 and contesto_valido(p8))
+conta("7 promemoria", "P8 · ripartenza con l'aiutante ancora in volo: niente «la sveglia» da mettere",
+      "la sveglia (send_later" not in run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 6))
+conta("7 promemoria", "P8 · arriva la fine dell'aiutante: la riga torna a dire «metti la sveglia»",
+      "metti la sveglia" in run("prompt", {"prompt": fine("Z"), "cwd": c.cwd, "session_id": c.sid}, 7))
+conta("7 promemoria", "P8 · background_tasks vuoto (campo del motore) vince sulla memoria: «metti la sveglia»",
+      "metti la sveglia" in run("prompt", {"prompt": "ok", "cwd": c.cwd, "session_id": c.sid, "background_tasks": []}, 8))
 # 9 · secondo sguardo (analista 14/12, difetti A-I)
 META = lambda t: {"type": "user", "isMeta": True, "message": {"role": "user", "content": "Stop hook feedback: " + t}}
 RISULTATO = lambda tid, testo, err=False: {"type": "user", "message": {"role": "user", "content": [
