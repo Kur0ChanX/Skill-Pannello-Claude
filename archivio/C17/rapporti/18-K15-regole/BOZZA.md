@@ -1,6 +1,6 @@
 # C17 · K15 · Le regole dicono la strada nuova · BOZZA (Fable, 19/12/2026)
 
-Stato: parte A pronta; parti B e C in scaletta, testi interi da scrivere. NIENTE è applicato: il passo vuole che Mario legga il testo nuovo accanto al vecchio e dica sì (una riga in «Aspetta Mario» quando la bozza è intera; una domanda alla volta).
+Stato: bozza intera (A, B, C), con 4 punti aperti in fondo. NIENTE è applicato: il passo vuole che Mario legga il testo nuovo accanto al vecchio e dica sì (una riga in «Aspetta Mario» quando la bozza è intera; una domanda alla volta).
 
 ## A · `docs/kit-progetto/REGOLE.md` (2 righe; stima 7314 → 7281 token su 7320)
 
@@ -15,21 +15,49 @@ A2 · riga «Chiavi e password».
 - Perché: il kit arriva dalla casa pubblica, senza chiave. ORDINE: questa riga si applica nello stesso commit del passo K10 (che toglie `PASSI_CHIAVE` da `kit-check.py`) o dopo: prima, la regola non direbbe più cosa fare all'avviso «CHIAVE DEL KIT», che può ancora uscire.
 - Fuori da K15: le Preferenze di Mario nominano ancora la fonte in RVC e la chiave (passi K19 e K32).
 
-## B · `.claude/skills/chat-parallela/SKILL.md` (da scrivere per intero)
+## B · `.claude/skills/chat-parallela/SKILL.md` (una sezione nuova, fra «Ponte tra progetti» e «Altri rami»)
 
-Sezione nuova «Proposta per il kit», con le parole del passo (GD 29):
-1. La chat del progetto scrive SOLO il testo della proposta: cosa non va, la prova, quale file del kit. Niente nomi né dati del progetto: la casa è pubblica.
-2. Come arriva: un messaggio alla chat della casa se è nello stesso account; sennò UNA sessione «postina» (testo che comincia con «📮 PROPOSTA PER IL KIT»): scrive il file in `proposte/in-attesa/`, fa push, chiude. Non legge diario e consegne, non cerca, non corregge.
-3. Il lavoro sul kit si fa solo in una chat della casa.
-4. Eccezione al «solo col sì di Mario»: una correzione verde del kit chiesta da un'altra chat.
-5. In più (punto g di «❓ Per Fable»): la riga su `tools/pacco.py` (file fra chat senza errori).
+Testo nuovo:
 
-## C · `.claude/skills/nuova-regola/SKILL.md` (da scrivere per intero)
+> ## Proposta per il kit (C17: il kit vive nella sua casa)
+> - Il kit si cambia solo in una chat della casa del kit. In un progetto non tocco i file del kit: scrivo la proposta.
+> - La proposta è solo testo: cosa non va, la prova, quale file del kit. Niente nomi né dati del progetto: la casa è pubblica.
+> - Come arriva: stesso account → un messaggio alla chat della casa (`send_message`); altro account → UNA sessione «postina» sulla casa, col testo che comincia con «📮 PROPOSTA PER IL KIT»: scrive il file in `proposte/in-attesa/`, fa push e chiude. Non legge diario e consegne, non cerca, non corregge.
+> - Nella casa: una correzione verde (`python3 -I tools/classe-cambio.py`) chiesta da un'altra chat si fa senza il sì di Mario; una rossa aspetta il suo sì (`proposte/LEGGIMI.md`).
+> - File fra chat (patch, rapporti): `python3 -I tools/pacco.py`, che li spezza e li controlla (`send_message` cambia alcuni caratteri).
 
-1. Le tre cose da sapere nella casa: (a) file nuovo, tolto o rinominato nelle 5 cartelle guardate → la sua riga nell'elenco giusto (`casa/elenco.txt`, `casa/fuori-dal-kit.txt`, `casa/tolti.txt`), nello stesso commit; (b) il sì per un cambio importante si chiede in una chat aperta su questo repo, e vale 30 giorni; (c) il file del sì va nello stesso push del cambio, nel formato di `proposte/LEGGIMI.md`.
-2. «## 3. Versione e kit»: oggi parla di `tools/fai-kit.py`, del pacchetto e di `scarica-kit.py`. Nella casa `VERSIONE` e la prima riga di `REGOLE.md` le scrive solo il robot (dal passo K18); una chat non le tocca.
-3. Riga della tabella «correzione utile a tutti»: oggi manda a `docs/PER-IL-KIT…`; diventa «proposta alla casa» (skill `chat-parallela`).
-4. La riga «Con il sì: alle sessioni attive… `scarica-kit.py`»: è la strada vecchia; i progetti si aggiornano da soli con l'hook (K13).
+Prima: la sezione non c'è (la skill ha 68 righe, 11.214 caratteri; cresce di circa 900).
+
+## C · `.claude/skills/nuova-regola/SKILL.md` (4 punti)
+
+C1 · tabella del punto 1, riga «vieta un comando o un indirizzo…», ultima frase.
+- Prima: correzione utile a tutti: `docs/PER-IL-KIT.md`
+- Dopo: correzione utile a tutti: proposta alla casa del kit (skill `chat-parallela` «Proposta per il kit»)
+- Perché: `docs/PER-IL-KIT.md` qui non esiste.
+
+C2 · tutta la sezione 3 (righe 42-47 di oggi: `tools/fai-kit.py` e `tools/fai-pacchetto.py`, che qui non esistono).
+
+> ## 3. Versione e kit (solo nella casa del kit, il repo con `casa/elenco.txt`)
+> 1. `docs/kit-progetto/VERSIONE` e la prima riga di `REGOLE.md` le scrive solo il robot che pubblica: una chat non le tocca mai.
+> 2. File nuovo, tolto o rinominato in `.claude/hooks/`, `.claude/skills/`, `.claude/agents/`, `tools/` o `.github/workflows/`: la sua riga nell'elenco giusto, nello STESSO commit (`casa/elenco.txt` se viaggia, `casa/fuori-dal-kit.txt` se resta qui, `casa/tolti.txt` se il kit non lo ha più).
+> 3. Cambio importante (rosso per `python3 -I tools/classe-cambio.py`): il sì di Mario si chiede in una chat aperta su questo repo e vale 30 giorni; il file del sì va nello STESSO push del cambio, nel formato di `proposte/LEGGIMI.md`.
+> 4. Prima del push: `python3 -I tools/tutte-le-prove.py` (4 alla volta, stampa solo le rosse).
+> - Progetto che non è la casa: il kit non lo cambio. Se serve subito, la regola va nel `CLAUDE.md` del progetto; la correzione per tutti parte come proposta (skill `chat-parallela` «Proposta per il kit») e lo dico a Mario.
+
+C3 · sezione 4, solo il titolo.
+- Prima: ## 4. Pulizia (a ogni versione nuova del kit: nella fonte dopo il punto 3, negli altri progetti dopo il pacchetto)
+- Dopo: ## 4. Pulizia (a ogni versione nuova del kit)
+
+C4 · sezione 5, le due righe sulla spedizione agli altri progetti (righe 56-57 di oggi: la domanda «La mando anche agli altri progetti?» e il messaggio con `scarica-kit.py` e la chiave).
+
+> - Una regola del kit arriva a tutti i progetti col numero dopo: ogni progetto si aggiorna da solo (hook `kit-aggiorna.py`). Niente messaggi alle altre chat. Le regole delle funzioni di un progetto non si mandano.
+
+## Punti aperti, da chiudere prima di chiedere il sì a Mario
+
+1. ORDINE: i testi nominano cose che nascono in altri passi: `kit-aggiorna.py` (K13) e l'avviso senza chiave (K10). Applicare K15 dopo K10 e K13, anche se il piano mette solo «K4, K6, lettera i»; la bozza si può far leggere a Mario prima.
+2. L'indirizzo della casa nella skill: non lo scrivo (in un file `uguale` sarebbe un valore di questo progetto); lo dà il file che nasce in K13 (`docs/kit-progetto/LEGGIMI-AGGIORNA.md`).
+3. La sezione 3 vecchia diceva anche chi tiene la versione delle Preferenze e chi genera `PREFERENZE-CHAT.txt` (`fai-kit.py`): nella casa è materia del passo K19; qui non lo riscrivo.
+4. Tetti: `REGOLE.md` scende a 7281 su 7320; per le due skill guardare gli avvisi di `kit-check.py` all'applicazione.
 
 ## Dopo il sì di Mario
 
