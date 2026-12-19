@@ -2,7 +2,7 @@
 
 **Prima leggi [`RECAP-2026-12-18.md`](RECAP-2026-12-18.md)**: il punto della situazione al 18/12 (cosa è fatto, cosa manca, cosa puoi fare tu).
 
-**Dove sta ogni nota** («nel kit N» · «solo qui» · «rimasta»): la tabella in fondo a questo file (C17, passo K4).
+**Dove sta ogni nota** («nel kit N» · «solo qui» · «rimasta»): la tabella in fondo a questo file (C17, passo K4). Le «rimaste» rosse hanno il sì di Mario (19/12 22:57, B351 = 1): righe A, B, C, D, E, F viaggiano · G tolta dal kit · H e I solo qui (`proposte/approvate/2026-12-19-C17-K4-D5.md`).
 
 Da Mod Claude 🧩, Principale r3, 12/12/2026. Mario ha detto sì a tutte e due (12/12 «1 sì, correggi rete del riassunto e mod all'avvio»). Nel progetto Mod Claude sono già dentro e provate; se il kit non le prende, il prossimo aggiornamento le cancella.
 
