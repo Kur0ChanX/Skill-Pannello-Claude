@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (19/12/2026 22:42 ora italiana)
+# Ultimo messaggio di Mario (19/12/2026 22:50 ora italiana)
 
-metti il testo unito com'è e continua da solo
+una volta finito tutto publica ovunque

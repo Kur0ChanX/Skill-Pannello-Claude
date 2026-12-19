@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-16 20:51 · 01Rwcxc48Y5h
-dovresti aver già fatto studi molto accurati
-
 ## 2026-12-16 20:52 · 01Rwcxc48Y5h
 metti nel kit che con fable dobbiamo fare uno studia accurato per dar in modo che le risposte vecchie e altre cose non vengano tralasciate nelle mie risposte anche se andiamo avanti nel senso si può andare avanti in altro però che non si dimentichi nessun progetto scelte da fare cose da confermare completare terminare scegliere modificare correggere ecc ecc ecc
 
@@ -123,3 +120,6 @@ Fai un check generale
 
 ## 2026-12-19 22:42 · 01WTjqUtM4X1
 metti il testo unito com'è e continua da solo
+
+## 2026-12-19 22:50 · 01WTjqUtM4X1
+una volta finito tutto publica ovunque
