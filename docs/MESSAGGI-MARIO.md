@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-16 11:42 · 01Rwcxc48Y5h
-attenzione non voglio rovinare tutti i token usati con fable per creare un kit certosino  con opus uso opis solo se non cambia la qualità del kot finale se no a cosa abbiamo usato Fable?
-
 ## 2026-12-16 17:35 · 01Rwcxc48Y5h
 1
 
@@ -122,3 +119,6 @@ fai tutto dalla più importante però prima dimmi che pensiero e motore ti serve
 
 ## 2026-12-19 11:19 · 01WTjqUtM4X1
 vai da solo
+
+## 2026-12-19 22:16 · 01WTjqUtM4X1
+proviamo tutti dai non penso succeda qualcosa di animalo
