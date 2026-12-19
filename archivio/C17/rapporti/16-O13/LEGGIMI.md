@@ -43,3 +43,12 @@ Perché: `.claude/hooks/avvio-check.py` (m2) si decomprime a 28.273 byte ma la s
 ## Aggiornamento 19/12 01:55 · 18 pezzi su 18
 Arrivati i RINVII 5 e 6 dell'Officina: `.claude/hooks/avvio-check.py` (3 parti da 58 righe, ognuna con la sua impronta: giuste) e `tools/test-scorta.py`. Tutti e due i pezzi hanno byte e sha256 giusti (28.273 e 6.690 byte). Copione: `copioni/estrai-rinvio56.py` (legge solo le uscite degli strumenti nel registro, non stampa i dati). Dove sopra c'è scritto «16 su 18» ora vale 18 su 18.
 Resta da fare: controllo della patch intera (144.286 byte), unione meccanica dei 2 file nuovi (`copioni/o13-unisci.py`), giudizio sui conflitti (`../17-O13-unioni/INCARICO.md`), «O13 chiusa» all'Officina.
+
+## Aggiornamento 19/12 02:15 · unione meccanica su tutti e 18, e controprova con la chiave
+Fatto da un `cercatore`; rapporto: `rapporto-18.md`; copioni: `copioni/o13-unisci-2file.py`, `copioni/o13-fonte.py`.
+- Patch intera: i 18 pezzi uniti in ordine di nome danno 144.286 byte e la sha256 attesa (3084961a…): GIUSTA.
+- Tutti e 18: base + pezzo ha la sha256 della colonna «Kit 82» dell'elenco.
+- I 2 file nuovi (scratchpad `o13/unione-3/`, base `3ef5fae8`): `.claude/hooks/avvio-check.py` 3 conflitti · `tools/test-scorta.py` unione pulita.
+- Totale: 8 unioni pulite, 10 file con conflitti, 15 punti (i 9 file e 12 punti di prima, più `avvio-check.py`).
+- Controprova con `tools/scarica-kit.py --leggi` (il file VIVO del ramo di RVC): 14 file uguali a base + pezzo, 4 diversi: `.claude/agents/analista.md` e `.claude/agents/cercatore.md` (una riga in più nella fonte: «Registro delle chat: usa `python3 -I tools/registro.py`…»), `tools/test-aiutanti.py` (riga 64: `tools/registro.py` al posto di `tools/cerca-chat.py`), `.claude/skills/nuova-funzione/SKILL.md` (6 righe: nella fonte è il testo di RVC, per esempio «origin: scritta per RVC nella #222»).
+- Decisione (Fable): il riferimento dell'unione resta la colonna «Kit 82» dell'elenco (= base + pezzo, provata dai pezzi e dalla patch intera). Le 4 differenze non entrano da sole: si chiedono all'Officina (ipotesi, non provate: per 3 file RVC è andato avanti dopo l'elenco; per la skill il file vivo di RVC è la versione del progetto, non quella del kit).
