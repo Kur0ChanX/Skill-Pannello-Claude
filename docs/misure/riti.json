@@ -1,6 +1,6 @@
 {
  "misura": 3,
- "quando": "2026-12-19T01:22Z",
+ "quando": "2026-12-19T01:52Z",
  "finestra": {
   "da": null,
   "a": null
@@ -10,12 +10,12 @@
  },
  "progetto": {
   "app": false,
-  "file": 585,
+  "file": 597,
   "estensioni": {
-   ".md": 216,
+   ".md": 218,
    ".py": 183,
    ".jpg": 47,
-   ".patch": 46,
+   ".patch": 47,
    ".json": 33,
    ".txt": 22,
    ".sh": 9,
@@ -60,9 +60,9 @@
    "ricerca-aggiornata": 2830,
    "nuova-regola": 10511,
    "cambio-account": 3748,
-   "pr": 10957,
+   "pr": 11229,
    "minuti-github": 6147,
-   "nuova-funzione": 16306,
+   "nuova-funzione": 16535,
    "domande": 30139,
    "chat-parallela": 11253,
    "foto": 7639,
@@ -88,19 +88,19 @@
  },
  "git": {
   "storia_corta": false,
-  "salvataggi_visti": 1786,
+  "salvataggi_visti": 1824,
   "giorni_attivi": 14,
   "primo_giorno": "2026-12-02",
   "ultimo_giorno": "2026-12-19",
-  "al_giorno_mediana": 51.0,
+  "al_giorno_mediana": 54.5,
   "al_giorno_massimo": 382,
-  "solo_documenti": 533,
-  "unioni": 1084,
-  "di_scorta": 1101,
+  "solo_documenti": 538,
+  "unioni": 1116,
+  "di_scorta": 1133,
   "per_ora_italiana": [
    67,
-   74,
-   16,
+   92,
+   36,
    4,
    0,
    1,
@@ -131,16 +131,16 @@
    "12": 31
   },
   "aspetta_mario": {
-   "righe": 6,
-   "decisive": 1,
+   "righe": 7,
+   "decisive": 2,
    "controlli": 4,
    "passi_a_mano": 1,
-   "eta_giorni_mediana": 4.0,
+   "eta_giorni_mediana": 4,
    "eta_giorni_massima": 5
   },
   "promesse_aperte": 17,
   "lavori_in_tabella": 15,
-  "da_fare_byte": 10151,
+  "da_fare_byte": 10610,
   "fatte": {
    "file": 1,
    "byte": 2651
@@ -157,19 +157,19 @@
   "catene": 7,
   "lavori_in_corso": {
    "file": 14,
-   "byte": 857502
+   "byte": 863031
   },
   "misure": {
    "file": 4,
-   "byte": 32758
+   "byte": 32814
   },
   "guide": {
    "file": 1,
    "byte": 4278
   },
   "archivio": {
-   "file": 313,
-   "byte": 11057827
+   "file": 318,
+   "byte": 11124873
   },
   "foto_e_video": {
    "file": 51,
@@ -178,10 +178,10 @@
  },
  "messaggi": {
   "file": 2,
-  "visti": 184,
+  "visti": 187,
   "giorni": 7,
   "per_mese": {
-   "2026-12": 184
+   "2026-12": 187
   },
   "giorni_per_mese": {
    "2026-12": 7
@@ -191,8 +191,8 @@
   },
   "per_ora": [
    4,
-   10,
-   0,
+   12,
+   1,
    0,
    0,
    0,
@@ -215,8 +215,8 @@
    3,
    9
   ],
-  "caratteri_mediana": 78.0,
-  "con_domanda": 41,
+  "caratteri_mediana": 81,
+  "con_domanda": 42,
   "fino_a_5_parole": 57,
   "spinte": {
    "spiegami": 2,
@@ -247,10 +247,10 @@
  },
  "github": null,
  "registro": {
-  "file": 36,
+  "file": 37,
   "primo": "2026-12-18T12:41:10.056Z",
-  "ultimo": "2026-12-19T01:22:58.494Z",
-  "chiamate": 1879,
+  "ultimo": "2026-12-19T01:52:19.897Z",
+  "chiamate": 1977,
   "per_motore": {
    "claude-opus-5-5": {
     "ingresso": 1172,
@@ -267,11 +267,11 @@
     "chiamate": 1
    },
    "claude-fable-5-2": {
-    "ingresso": 360,
-    "scritti_in_memoria": 1289913,
-    "letti_da_memoria": 38737224,
-    "uscita": 517480,
-    "chiamate": 175
+    "ingresso": 448,
+    "scritti_in_memoria": 1446499,
+    "letti_da_memoria": 45936405,
+    "uscita": 613398,
+    "chiamate": 218
    },
    "claude-opus-5-5 (aiutante)": {
     "ingresso": 866,
@@ -281,11 +281,11 @@
     "chiamate": 431
    },
    "claude-fable-5-2 (aiutante)": {
-    "ingresso": 1182,
-    "scritti_in_memoria": 4794046,
-    "letti_da_memoria": 102038643,
-    "uscita": 1635806,
-    "chiamate": 582
+    "ingresso": 1292,
+    "scritti_in_memoria": 4977386,
+    "letti_da_memoria": 108855893,
+    "uscita": 1685020,
+    "chiamate": 637
    },
    "claude-sonnet-5-5 (aiutante)": {
     "ingresso": 268,
@@ -312,20 +312,20 @@
   "impegno": {
    "xhigh": 589,
    "?": 1,
-   "max": 372,
+   "max": 415,
    "medium": 219,
-   "high": 698
+   "high": 753
   },
   "turni": {
-   "quanti": 77,
+   "quanti": 79,
    "minuti_mediana": 0.9,
-   "minuti_somma": 385,
-   "oltre_10_minuti": 6,
-   "minuti_di_quelli_oltre_10": 286,
+   "minuti_somma": 402,
+   "oltre_10_minuti": 7,
+   "minuti_di_quelli_oltre_10": 302,
    "oltre_20_minuti": 2
   },
   "fine_turno": {
-   "quante": 96,
+   "quante": 98,
    "fermate": 19,
    "fermate_in_serie": 1,
    "avvisi_per_numero_di_hook": {
@@ -336,41 +336,43 @@
     "7": 2
    },
    "secondi_di_hook_mediana": 2.8,
-   "secondi_di_hook_somma": 269
+   "secondi_di_hook_somma": 276
   },
   "riassunti": 10,
-  "chiamate_degli_aiutanti": 1163,
+  "chiamate_degli_aiutanti": 1218,
   "skill_richiamate": {
    "plugin-authoring": 1,
    "nuova-regola": 1,
-   "fable-opus": 1
+   "fable-opus": 1,
+   "domande": 1
   },
   "strumenti": {
-   "Bash": 1625,
-   "ReadNotifications": 44,
-   "Write": 39,
-   "SubagentHandback": 38,
-   "Agent": 35,
+   "Bash": 1716,
+   "ReadNotifications": 45,
+   "Write": 41,
+   "SubagentHandback": 39,
+   "Agent": 36,
    "Read": 32,
-   "mcp__claude-code-remote__set_session_title": 29,
-   "mcp__claude-code-remote__send_message": 23,
+   "mcp__claude-code-remote__set_session_title": 30,
+   "mcp__claude-code-remote__send_message": 24,
    "mcp__claude-code-remote__send_later": 17,
-   "ToolSearch": 12,
+   "ToolSearch": 13,
    "WebFetch": 11,
    "SendMessage": 10,
    "Grep": 7,
    "mcp__Parallel_Search__web_fetch": 6,
+   "Skill": 4,
    "mcp__Parallel_Search__web_search": 4,
-   "Skill": 3,
    "mcp__claude-code-remote__get_session": 3,
    "Edit": 3,
    "mcp__claude-code-remote__read_documentation": 2,
    "mcp__claude-code-remote__delete_trigger": 2,
    "mcp__context7__query-docs": 2,
+   "mcp__claude-code-remote__list_triggers": 2,
    "mcp__claude-code-remote__request_credential": 2,
    "mcp__context7__resolve-library-id": 2,
    "SendUserFile": 1,
-   "mcp__claude-code-remote__list_triggers": 1,
+   "TaskStop": 1,
    "WebSearch": 1
   },
   "ultimo_conto": {
@@ -381,7 +383,7 @@
  "voci": {
   "errore": "ErroreGemello"
  },
- "registro_mb": 18.9,
+ "registro_mb": 19.9,
  "chat_diverse_che_hanno_salvato_in_7_giorni": 3,
- "secondi": 0.5
+ "secondi": 0.6
 }
