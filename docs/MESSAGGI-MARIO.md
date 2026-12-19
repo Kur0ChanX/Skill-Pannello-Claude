@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-18 12:33 · 01Rwcxc48Y5h
-E cosa manca da fare se può farlo lei, ecco, cooperando insieme.
-
 ## 2026-12-18 14:00 · 01Rwcxc48Y5h
 Ok, gliel'ho passato e gli è scritto tutto perché lo sta facendo lui il lavoro. Non vorrei che si inventasse qualcosa, si perdesse qualcosa delle ricerche che hai fatto tu.
 
@@ -123,3 +120,6 @@ ok continua da solo
 
 ## 2026-12-19 22:58 · 01WTjqUtM4X1
 1
+
+## 2026-12-20 00:25 · 01WTjqUtM4X1
+via
