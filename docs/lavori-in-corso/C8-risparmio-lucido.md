@@ -79,3 +79,46 @@
 - Fatta anche la misura «la chat si riempie in fretta» (riga del 15/12 sopra): un ciclo dura 45 minuti; la causa principale è la base di 98,6k.
 - DECISIONE (mia, 16/12): la soglia resta 300k (finestra 395K). Nessun cambio.
 - PUNTO ESATTO (16/12 20:58): verifica chiusa. Resta solo: alleggerire la base dopo il riassunto, con Fable (in coda dopo C16 e C13 P2).
+
+## L8 · La base più leggera dopo il riassunto: misura e piano (19/12, Fable; passo L8 di C17)
+
+Misura (registro della chat Casa del Kit, 18-19/12, 11 riassunti, soli numeri). Base = token della prima chiamata dopo il riassunto: mediana 76,4k, minimo 69,6k, massimo 117,7k. In ordine di tempo: 69,6 · 80,8 · 74,8 · 78,7 · 117,7 · 78,0 · 77,7 · 75,8 · 76,4 · 74,5 · 73,2. (Il 16/12, nella chat Principale: 98,6k.)
+
+| Parte della base | Token | Come lo so | Chi la decide |
+|---|---|---|---|
+| Sistema, schemi degli strumenti, istruzioni dei connettori, più la coda corta del turno | al massimo circa 52k | stima per differenza (minimo 69,6k meno le parti del kit): la parte fissa da sola nel registro non c'è | la piattaforma e l'ambiente: strumenti negati, connettori accesi |
+| Coda lunga del turno (sopra il minimo) | mediana circa 6,8k; oltre 10k 2 volte su 11, oltre 20k 1 su 11 | conto dal registro | come finisce il turno prima del riassunto |
+| Regole sempre caricate (`REGOLE.md` 7,3k, `CLAUDE.md` 0,95k) | 8,3k | 2,1 caratteri per token | il kit (C19, regole a strati) |
+| Riassunto | 4,0k | caratteri / 3, media | le istruzioni del riassunto |
+| Ponte dell'hook d'avvio | 3,2k | caratteri / 3, media | `ponte-riassunto.py` |
+| Elenco delle skill | 1,4k | caratteri / 3, media | le descrizioni delle skill |
+| Regole del modo automatico | 0,5k | caratteri / 3, media | le impostazioni |
+
+Strumenti usati davvero (registro: 1022 chiamate, 22 strumenti diversi): Bash 743 · `claude-code-remote` 117 (`set_session_title` 47, `send_later` 30, `send_message` 24, `get_session` 7, `list_triggers` 3, `read_documentation` 2, `delete_trigger` 2, `request_credential` 2) · ReadNotifications 59 · Agent 47 · Write 17 · SendMessage 10 · ToolSearch 9 · Read 6 · Skill 5 · Parallel Search 3 · Context7 2 · Edit 2 · SendUserFile 1 · TaskStop 1.
+- Connettori a zero chiamate: Sentry (86 strumenti) e Google Drive (15). Sono «rimandati»: in base c'è solo il nome di ogni strumento più le istruzioni del connettore (stima: circa 1k Sentry, circa 0,6k Drive). Drive serve al kit (file di Mario).
+- Caricati con lo schema intero e mai chiamati qui: `Workflow`, `ReportFindings`, `MarkChapter`, `ListAgents`, `Glob`, `Grep`; di `claude-code-remote`: `add_repo`, `confirm_repository_trust`, `create_session`, `get_trigger`, `list_sessions`, `offer_new_repository`, `resolve_project_session`, `subscribe_pr_activity`, `unsubscribe_pr_activity`, `update_trigger`.
+- Di questi restano, perché il kit li usa anche se qui sono a zero: `create_session` (consegne), `subscribe_pr_activity` e `unsubscribe_pr_activity` (PR), `list_sessions` (carico delle chat), `Grep` e `Glob`, `add_repo` (ponte in lettura), `confirm_repository_trust` (lo chiede la piattaforma).
+- Candidati da negare, 8: `Workflow`, `ReportFindings`, `MarkChapter`, `ListAgents`, `offer_new_repository`, `resolve_project_session`, `get_trigger`, `update_trigger`. Circa 5k in tutto: stima a occhio dalla lunghezza delle descrizioni, il numero vero lo dà la misura «dopo».
+- Visto in questa chat: uno strumento negato per intero non è fra quelli caricati (es. `AskUserQuestion`, `ScheduleWakeup`); le istruzioni di un connettore restano anche con tutti i suoi strumenti negati (`claude-artifacts`). Il kit lo fa già per 29 strumenti (`permissions.deny` di `.claude/settings.json`).
+- Connettori: si regolano dal sito, strumento per strumento (https://claude.ai/customize/connectors; pagina `connectors.tool_off` letta il 19/12). Ipotesi, non provata: la scelta vale per tutto l'account, quindi per tutti i progetti di Mario.
+
+Lettura:
+- La base è stabile: 10 volte su 11 sta fra 69,6k e 80,8k. La coda lunga è rara: niente regola nuova, basta l'avviso a 273k.
+- «Base a 60k» non si raggiunge senza togliere strumenti che il kit usa. Le leve sicure, sommate, valgono circa 8-9k (stima): base a circa 68k, cioè fra l'1 e il 2 % dei consumi (stima: nella misura di oggi la rilettura è il 21 % della spesa con Fable e il 34 % con Opus, e la base pesa poco più di un terzo della rilettura; con la regola del 16/12, 38,6k di base = 9 %, verrebbe il 2 %).
+- Quindi L8 vale poco: si fa solo ciò che costa poco, e non ci si spende altro tempo di Fable.
+
+Leve, in ordine di peso (tutte stime):
+- L8-a · Negare gli 8 strumenti mai usati: circa 5k. Sono permessi: col sì di Mario; si annulla togliendo la riga.
+- L8-b · Doppione fra riassunto e ponte: dicono due volte ultime parole di Mario, punto esatto e salvataggi. Il ponte le rimette esatte, il riassunto le riscrive a memoria (il 19/12 il ponte ha corretto il riassunto sull'ultima richiesta). Le istruzioni del riassunto lasciano al ponte quelle tre voci: circa 1-1,5k e una sola versione dei fatti. Tocca «Compact instructions» nel modello di `CLAUDE.md`: col sì.
+- L8-c · Regole a strati: è C19 (R1: circa 1,2k). Non si rifà qui.
+- L8-d · Sentry spento dal sito: circa 1k. Lo può fare solo Mario; prima sapere se un suo progetto lo usa.
+- Scartate: la coda del turno (rara); l'elenco delle skill (quelle di sistema sono già «solo nome»; le descrizioni rimaste sono del kit e servono a sceglierle).
+
+Voto di lucidità «prima» (`docs/misure/quiz-L4.md`): ultimo quiz 9,5 su 10 a memoria e 10 su 10 con ricerca, 0 inventate (il primo: 5,5 a memoria).
+Misura che dirà se è andata: base mediana da 76,4k a 68k o meno su almeno 5 riassunti, col voto a memoria che non scende sotto 9. Strumenti: il conto di questa sezione (prima chiamata dopo ogni riassunto) e `archivio/C8/soglia-riassunto.py`.
+
+Prova «prima» (`archivio/C8/soglia-riassunto.py`, 19/12 notte, questa chat): 1055 chiamate, 11 riassunti, 10 cicli finiti; base 77,1k (mediana dei cicli finiti), fine ciclo 341,3k; 76 chiamate e 54 minuti per ciclo; a 300k, su 100 chiamate: Fable 18,37 $ (rilettura 21 %, pause 9 %, riassunti 10 %, fisso 60 %), Opus 11,11 $ (rilettura 34 %, pause 8 %, riassunti 9 %, fisso 49 %).
+Dato nuovo sulla soglia (stessa misura; la soglia è regola 🔒 e resta 300k finché Mario non dice altro): con Fable 300k è confermata (il minimo della stima è a 247k, −1,1 %); con Opus il minimo è a 207k (−4,3 %; a 250k −3,1 %). È una stima fatta sui turni di Fable di questa chat. Se la catena passa a Opus (B352) è una leva più grossa di tutta L8: da riguardare allora, con una misura su turni di Opus.
+
+Passi: (1) fatto: la misura di questa sezione · (2) a Mario UNA domanda, dopo la B352 e insieme alle 2 impostazioni di C19 (stessa famiglia: permessi): «nego gli 8 strumenti mai usati?» · (3) 🔧 applicare ciò che approva: una riga per strumento in `permissions.deny`; prova: lo strumento non è più fra quelli caricati · (4) 🔧 misura «dopo» su 5 riassunti e quiz. L8-b viaggia col testo di K15 (stessa lettura per Mario).
+Senza Mario non si tocca niente: impostazioni, permessi, connettori e regole 🔒 vogliono il suo sì.
