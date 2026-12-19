@@ -50,7 +50,7 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
 - **Brief in 5 righe**: 1 DOMANDA: una sola, col punto di domanda, e a quale decisione serve (al massimo 3 sotto-domande: di più = due aiutanti) · 2 GIÀ NOTO: i fatti da non rimisurare, con `file:riga` · 3 DOVE GUARDARE: file e comandi pronti (`tools/registro.py …`) · 4 FERMATI QUANDO: hai la risposta con la prova, oppure al tetto di N chiamate di strumenti (cercatore 35, analista 60: alla N scrivi con quello che hai), oppure a un terzo del tetto senza una pista: scrivi cosa manca e fermati · 5 CONSEGNA: percorso del rapporto, righe massime, risposta in 3 righe.
 - **Lavoro meccanico**: se prevedo 8 o più chiamate di sola ricerca o misura (5 con Fable), il risultato sta in 40 righe e non c'è una decisione a metà → `cercatore`; sotto, lo faccio io. Oltre 270k di contesto nessun lancio; fra 200k e 270k solo cercatori corti.
 - **Rapporto a strati**: entro il passo 5 crea il file del rapporto con i titoli e «In una riga: da riempire»; ogni fatto provato lo aggiungi subito. Se ti fermano a metà, il rapporto c'è già.
-- **Chi giudica**: i giudizi li dà solo la chat principale. Un `cercatore` porta fatti e fonti; un `analista` porta un parere con le prove, che la chat principale pesa. Il motore piccolo solo se il brief scrive la regola per intero (prova del 15/12). Brief modello: `archivio/C10/rapporti/00-brief-plugin.md`.
+- **Chi giudica**: i giudizi li dà solo la chat principale. Un `cercatore` porta fatti e fonti; un `analista` porta un parere con le prove, che la chat principale pesa. Il motore piccolo solo se il brief scrive la regola per intero (prova del 15/12).
 
 
 ## Ponte tra progetti (C511 p.16, Mario 18/11)
