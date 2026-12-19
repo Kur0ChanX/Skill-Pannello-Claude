@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (19/12/2026 11:19 ora italiana)
+# Ultimo messaggio di Mario (19/12/2026 22:16 ora italiana)
 
-vai da solo
+proviamo tutti dai non penso succeda qualcosa di animalo
