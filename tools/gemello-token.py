@@ -34,6 +34,9 @@ PREZZI = {
     'claude-sonnet-5-5': (2.0, 10.0, 2.5, 4.0, 0.10),
     'claude-haiku-5-5': (0.10, 0.50, 0.125, 0.20, 0.01),
     'claude-haiku-5-5>100k': (0.50, 2.50, 0.625, 1.0, 0.05),
+    # C19 T5: Opus 4.8 (motore vecchio, su cui può cadere un aiutante). Fonte: platform.claude.com/docs/en/about-claude/pricing
+    # e /docs/en/models/opus-4-8/overview, lette il 19/12/2026 (listino in vigore dal 09/11/2026).
+    'claude-opus-4-8': (5.0, 25.0, 6.25, 10.0, 0.50),
 }
 PREZZI_FONTE = 'archivio/C9/rapporti/05-mondo.md riga 51 (prompt-caching, acquisita 12/12/2026), letto 14/12/2026'
 ALIAS = {'opus': 'claude-opus-5-5', 'fable': 'claude-fable-5-2', 'sonnet': 'claude-sonnet-5-5',

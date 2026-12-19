@@ -121,6 +121,9 @@ def prova_prezzi(g):
     assert vicino(g.costo('claude-fable-5-2', out=1_000_000), 40.0), 'prezzo uscita Fable'
     assert vicino(g.costo('claude-sonnet-5-5', rd=1_000_000), 0.10), 'prezzo lettura Sonnet'
     assert vicino(g.costo('claude-haiku-5-5', inp=200_000), 0.10), 'Haiku oltre 100k'
+    # C19 T5 (19/12): un aiutante è girato su Opus 4.8 e senza il suo prezzo `registro.py blocchi` si fermava
+    c = g.costo('claude-opus-4-8', inp=1_000_000, out=1_000_000, w5=1_000_000, w1=1_000_000, rd=1_000_000)
+    assert vicino(c, 5.0 + 25.0 + 6.25 + 10.0 + 0.50), 'prezzi Opus 4.8: %.4f invece di 46.75' % c
     try:
         g.costo('claude-ignoto-9', out=1)
     except g.ErroreGemello:

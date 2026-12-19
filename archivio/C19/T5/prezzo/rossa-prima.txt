@@ -1,0 +1,2 @@
+    raise ErroreGemello('prezzo mancante per il motore %r: aggiungilo a PREZZI con la fonte' % m)
+gemello.ErroreGemello: prezzo mancante per il motore 'claude-opus-4-8': aggiungilo a PREZZI con la fonte
