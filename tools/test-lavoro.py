@@ -204,6 +204,11 @@ if fs:
 veri = {n: sorted(glob.glob(os.path.join(RADICE, CARTELLA, n + '-*.md'))) for n in ('C19', 'C17')}
 if veri['C19']:
     originale = open(veri['C19'][0], encoding='utf-8').read()
+    # Giudizio della chat principale (19/12): il file vero cambia a ogni uso dello strumento; un «PUNTO ESATTO (…)»
+    # già in coda si toglie dalla copia, sennò la prova diventa rossa al primo uso vero (E399: prova legata all'ospite).
+    i = originale.rfind('\n\nPUNTO ESATTO (')
+    if i >= 0 and '\n' not in originale[i + 2:].rstrip('\n'):
+        originale = originale[:i] + '\n'
     nome = os.path.basename(veri['C19'][0])
     with tempfile.TemporaryDirectory() as base:
         prog = progetto(base, {nome: originale})

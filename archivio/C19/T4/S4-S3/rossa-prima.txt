@@ -1,0 +1,19 @@
+Rossa prima (C19 T4), 19/12/2026 12:48 ora italiana, copia pulita su b3df3c1 con le sole prove nuove.
+
+## 1. Strumenti assenti
+$ python3 -I tools/test-prevolo.py
+FALLITA: domanda del 19/12 con «1. …»: ferma · /usr/local/bin/python3: can't open file '/tmp/claude-0/s/221577547265/scratchpad/verifica/tools/prevolo.py': [Errno 2] No such file or directory
+
+uscita: 1
+$ python3 -I tools/test-domanda.py
+FALLITA: domanda con «1. …» su righe separate: ferma · /usr/local/bin/python3: can't open file '/tmp/claude-0/s/221577547265/scratchpad/verifica/tools/domanda.py': [Errno 2] No such file or directory
+
+uscita: 1
+
+## 2. Strumenti vuoti (file di 0 byte)
+$ python3 -I tools/test-prevolo.py
+FALLITA: domanda del 19/12 con «1. …»: ferma · 
+uscita: 1
+$ python3 -I tools/test-domanda.py
+FALLITA: domanda con «1. …» su righe separate: ferma · 
+uscita: 1
