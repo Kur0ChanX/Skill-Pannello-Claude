@@ -49,7 +49,7 @@ A ogni messaggio la mod sceglie da sola motore e livello di pensiero giusti per 
 - P3 (Opus) Prove prima del codice, poi il codice, poi la copia viva.
 - P4 (Fable) Collaudo dal vivo: 2 giorni di conto. Patto con Mario: se non sceglie o non risparmia, si spegne.
 
-## Piano «Sforzo che sceglie motore e pensiero» (Fable, Casa del Kit r18, 20/12 14:00) · Stato: §1 in corso · §2 da fare · §3 da fare · Primo passo aperto: —
+## Piano «Sforzo che sceglie motore e pensiero» (Fable, Casa del Kit r18, 20/12 14:00) · Stato: §1 ✅ · §2 in corso · §3 da fare · Primo passo aperto: —
 Sigillo: (lo scrive `piano.py pronto`)
 Lettura a freddo: (da fare, dopo §3)
 Sezioni: §1 il disegno (scelte, tabella, conto, nota) · §2 come impara e cosa vede Mario · §3 passi per Opus, banco di prova, domande per Mario. Fine del tempo 1: 20/12 ~15:00 (tetto di un'ora, C17 L1).
@@ -65,11 +65,55 @@ Sezioni: §1 il disegno (scelte, tabella, conto, nota) · §2 come impara e cosa
 2. **Il tetto lo mette Mario.** Motore e livello che Mario sceglie dal menu sono il tetto: la mod scende da lì e lì risale. Sopra il tetto va solo per un turno e solo con le sue parole («pensaci bene»). Perché: regola di fondo 2 e «motore solo verso il basso» (12/12).
 3. **Si scende solo con una ragione certa**: la nota di Claude sul lavoro che viene, un saluto senza lavoro, la parola «rapido». Nel dubbio resta il tetto. Perché: regola di fondo 1; sbagliare verso l'alto costa token, sbagliare verso il basso costa la fiducia di Mario.
 4. **Il lavoro «critico» non si abbassa mai** e la mod non impara mai a toglierlo (dati veri, soldi, chiavi, cose che non si annullano, pubblicare). Perché: paletto 7 di «Come impara da sola».
-5. **«Haiku per i saluti»: fuori.** Perché: in una chat da 200k rispondere a «grazie» col motore di adesso costa circa 0,04 $ di rilettura; passare a Haiku fa riscrivere la chat per Haiku (sopra 100k: circa 0,20 $). Costa 5 volte di più e non risparmia niente nemmeno nelle chat corte (stima coi prezzi di «Fatti»). Al saluto si abbassa solo il pensiero.
+5. **«Haiku per i saluti»: fuori.** Perché: in una chat da 200k rispondere a «grazie» col motore di adesso costa circa 0,04 $ di rilettura; passare a Haiku fa riscrivere la chat per Haiku (sopra 100k: circa 0,20 $). Costa 5 volte di più e non risparmia niente nemmeno nelle chat corte (stima coi prezzi di «Fatti»). Al saluto si abbassa solo il pensiero. Il pezzo di codice di Haiku si toglie (dal 12/12 non è mai scattato: 0 risposte nel conto).
 6. **Si impara dentro fasce scritte** (B33 = 1): da sola la mod sposta solo soglie e livelli dentro la fascia di ogni casella; una regola nuova chiede il sì di Mario. I numeri della settimana entrano nel giro di C14: nessun «allenatore» doppio.
 7. **Il diario delle scelte è fatto solo di numeri e sigle**, mai parole dei messaggi: un file per chat e per giorno. Perché: repo pubblico; due chat insieme non si pestano.
 8. **L'allenamento «da ferma» gira in locale**, all'avvio della prima chat del giorno, ed è un calcolo che dà sempre lo stesso risultato dagli stessi diari: zero token, zero minuti di GitHub, nessun conflitto fra due chat.
 9. **Il risparmio si chiama stima** ed è a prezzi di listino: con l'abbonamento il vero limite è quello settimanale, e i pesi dei motori non sono pubblici.
+10. **La nota di Claude.** La mod chiede a Claude (sezione del prompt `sforzo:nota`, come oggi `sforzo:riga`) di chiudere l'ultima risposta di ogni turno con UNA riga: `<!-- sforzo: <classe> · <tipo> · <turni> -->`.
+    - classe: `leggero`, `normale`, `difficile` o `critico` = il lavoro che viene DOPO questa risposta (il prossimo passo, o quello che la risposta di Mario farà partire; se può aprire lavori diversi, il più pesante).
+    - tipo: uno fra `stato` `git` `prove` `testi` `codice` `ricerca` `guasto` `disegno` `dati`. Serve solo a imparare (§2).
+    - turni: quanti turni durerà quel lavoro alla stessa classe: da `1` a `8`, oppure `9+`.
+    - La mod la legge a fine turno (`turn.complete`, campo `answer`: l'ultima nota valida), la toglie dal testo mostrato (stesso modo del filtro della riga copiata, `nuovoFiltro`) e la tiene come «nota in sospeso» della chat.
+    - Nota assente, doppia o scritta male: nessuna nota in sospeso, quindi la mod non abbassa (resta il tetto). Mai un errore a video.
+    Perché: «1» e «via» non dicono quanto è difficile il lavoro; lo sa Claude. Costo: circa 15 token a risposta. Strada già pensata il 16/12 (C1 riga 145, «il lavoro lo dichiaro io») e mai fatta.
+11. **Chi vince, in ordine** (a ogni messaggio, in `prompt.submit`; la prima riga che vale chiude):
+    1. livello fissato a mano (`/sforzo <livello>`): quello; il motore non si tocca.
+    2. parole «a fondo» di Mario (elenco A_FONDO di oggi e le sue parole «su»): tetto; se il motore era sceso, risale.
+    3. protesta o correzione (le parole di correzione di A_FONDO: rifai, rifallo, hai sbagliato, hai saltato, non funziona, non va bene): tetto, motore al tetto, e voto «troppo basso» al turno prima se era abbassato.
+    4. parole delicate (elenco DELICATE) o nota in sospeso `critico`: tetto, mai abbassato.
+    5. saluto senza lavoro (elenco SALUTI): `low`; la nota in sospeso NON si consuma.
+    6. lavoro nuovo (messaggio oltre 300 caratteri, o con una parola CHIEDE_LAVORO, o con punti «difficile» come oggi): la nota in sospeso decade; vale la scelta dal testo di oggi (`scegliBase`), che quasi sempre è «livello della chat».
+    7. continuazione (tutto il resto fino a 300 caratteri: un numero, «via», «ok», «vai avanti», «continua da solo»; una foto o un file con poco o niente testo; i messaggi automatici dell'elenco AUTOMATICI, cioè sveglie e notifiche degli aiutanti): vale la nota in sospeso, con la tabella del punto 12. Domanda corta che finisce con «?»: uguale, ma mai sotto `medium`. Senza nota in sospeso: come oggi.
+    Perché la foto sola sta in 7: Mario il 16/12 07:30 si aspettava un cambio («ti ho inviato solo una foto»); se la risposta prima aveva chiesto la foto, la nota dice già quanto pesa guardarla.
+12. **Tabella «lavoro → livello di pensiero»** (livelli della piattaforma: `low`, `medium`, `high`, `xhigh`, `max`; «tetto» = il livello della chat, scelto da Mario):
+
+    | Classe | Esempi | Livello di partenza | Fascia in cui la mod può imparare |
+    |---|---|---|---|
+    | saluto | «grazie», «buonanotte» | `low` | fisso |
+    | leggero | domanda sullo stato, rilanciare una prova, salvare su GitHub, un testo corto | `medium` | `low`–`medium` |
+    | normale | un passo di un piano già scritto, prove di routine, codice su casi già scritti, documenti | `high` | `medium`–`high` |
+    | difficile | disegno, piano, causa di un guasto, revisione di regole, scelte | tetto | `high`–tetto |
+    | critico | dati veri, soldi, chiavi, cancellare, pubblicare, cose che non si annullano | tetto | fisso |
+
+    Mai sopra il tetto (salvo `max` fissato a mano): lo garantisce già `decidi`.
+13. **Anche il livello cambia a tratti, non a ogni turno.** Si scende quando la nota lo dice e si resta giù finché la nota non cambia classe; ogni cambio si conta. Perché: un cambio di livello ogni tanto fa riscrivere la chat (misura nostra: 1 volta su 8, causa non provata; la ricerca del 12/12 dice 2 su 104) e a 200k una riscrittura con Fable costa 3,2 $: più di quanto risparmia un turno abbassato (stima). Restano i freni di oggi: `proteggi` (niente discesa nella zona del riassunto e al primo messaggio dopo), l'autodifesa della memoria («rotture») e 1 caso su 4 lasciato pieno come confronto (`QUOTA_CONFRONTO`). Cambia una cosa: il ritorno al livello pieno dopo 10 passi (`PASSI_LUNGO`) NON vale per i turni abbassati dalla nota (lì il lavoro lungo è previsto); vale ancora per quelli abbassati dal testo. Controllo di fine turno che blocca in un turno abbassato: livello pieno per il resto del turno (come oggi) e voto.
+14. **Il motore: tetto, tratti e conto.**
+    - Tetto = il motore della chat (menu di Mario). Nella prima versione la mod scende solo da Fable a Opus, e solo per le classi `leggero` e `normale`. `difficile` e `critico`: sempre il tetto. Da Opus in giù resta spento finché il collaudo non dà numeri. La scala dei motori e i prezzi stanno in UNA tabella di dati in testa al file: un motore nuovo è una riga, non codice.
+    - Come: la scelta si prende in `prompt.submit` e si applica a OGNI passo del turno in `turn.step` (`next({ ...e, model })` vale un passo solo). Passo col motore sceso che fallisce prima del primo pezzo di risposta: si rifà col motore della chat e il tratto finisce (come oggi per Haiku, `register.tsx` righe 1247-1250).
+    - Si scende quando sono vere tutte: nota in sospeso `leggero` o `normale`; il conto del punto 15 dice sì; la chat non è nella zona del riassunto.
+    - Si risale subito, senza conto, con: nota `difficile` o `critico`, parole «a fondo», protesta, parole delicate, lavoro nuovo (punto 11.6). Qualità prima: la riscrittura si paga e si scrive nel diario.
+    - Finché la nota resta `leggero` o `normale` il tratto continua, anche oltre i turni previsti.
+    - La mod non lancia mai un riassunto per scendere a meno: il riassunto è della Compattazione Ynoy del kit (regola 🔒).
+15. **Il conto «conviene cambiare motore?»** (funzione pura `conviene`; ogni numero viene dalla tabella di dati o dal diario):
+    - C = token della chat adesso. Scrittura in memoria, $ per milione: Fable 16, Opus 8. A parità di token Opus costa il 41 % in meno di Fable («Fatti»).
+    - risparmio = turni previsti (dalla nota; `9+` vale 9) × chiamate a turno (mediana degli ultimi 20 turni della chat; partenza 10) × costo medio di una chiamata col motore alto (dal diario; partenza 0,21 $) × 0,41.
+    - costo con la memoria CALDA (ultima chiamata da meno di 55 minuti): C × (8 + 16) / 1.000.000, cioè andata e ritorno.
+    - costo con la memoria FREDDA (pausa oltre 60 minuti; fra 55 e 60 si conta calda): C × 8 / 1.000.000. Perché: da fredda la chat si riscrive comunque, quindi restare costa già C × 16; scendere costa C × 8 adesso e C × 16 al ritorno: la differenza è C × 8.
+    - Si scende se risparmio ≥ 1,5 × costo (margine: fascia 1,2–2,0, §2).
+    - Esempi coi numeri di partenza (un turno fa risparmiare 10 × 0,21 × 0,41 = 0,86 $): chat da 200k calda → costo 4,8 $ → servono 9 turni previsti; 200k fredda → 1,6 $ → 3 turni; 50k calda (appena riassunta) → 1,2 $ → 3 turni; 50k fredda → 0,4 $ → 1 turno.
+    - Misure del 20/12 su questa chat (`archivio/C13/misura-chiamate.py`): mediana 10 chiamate a turno; Fable 0,21 $ a chiamata; memoria riletta 30 volte su 31 dopo pause di 5-55 minuti, 0 su 4 dopo oltre 65 minuti. NON misurato: se tornando al motore di prima entro l'ora la sua memoria vale ancora. Se il collaudo dice di sì, il costo «calda» scende e la formula si corregge (riga in «❓ Per Fable»).
+16. **Il limite della settimana** (difesa dell'errore E37: Fable finito a metà settimana). A ogni turno la mod legge `$.session.usage().rateLimits` (ogni voce: tipo, percentuale usata, ora di azzeramento) e la scrive nel diario. Ritmo = percentuale usata − percentuale di settimana già passata. Ritmo oltre +15 punti: una riga di avviso a Mario (una volta al giorno) e «modo stretto», cioè il margine del conto passa da 1,5 a 1,0. Le classi `difficile` e `critico` non si toccano mai. Non sappiamo ancora se la piattaforma dà una voce a parte per Fable: il primo passo scrive nel diario le voci che vede.
 
 ### Non toccare (file e lavori delle altre chat)
 - `main`, `sessioni/`, `.claude-plugin/` (il negozio): solo col sì di Mario. `sforzo/` si tocca solo sul ramo di lavoro; pubblicarla resta col sì di Mario.
@@ -77,10 +121,10 @@ Sezioni: §1 il disegno (scelte, tabella, conto, nota) · §2 come impara e cosa
 
 ### Pensieri difficili (- [x] tema · dove sta, oppure «non serve: perché»)
 - [ ] Cosa vuole davvero Mario, e cosa non ha chiesto
-- [ ] Cosa la piattaforma lascia fare alla mod (motore, livello, token, riassunto): fatti in `archivio/C13/mod-oggi-2026-12-20.md`
-- [ ] Chi decide la classe del lavoro: la nota di Claude, la sua forma, cosa succede se manca
-- [ ] La tabella «lavoro → motore e livello»
-- [ ] Il conto «conviene cambiare motore?»
+- [x] Cosa la piattaforma lascia fare alla mod (motore, livello, token, riassunto): fatti in `archivio/C13/mod-oggi-2026-12-20.md` · «Già deciso» 10, 14, 16
+- [x] Chi decide la classe del lavoro: la nota di Claude, la sua forma, cosa succede se manca · «Già deciso» 10 e 11
+- [x] La tabella «lavoro → motore e livello» · «Già deciso» 12, 13, 14
+- [x] Il conto «conviene cambiare motore?» · «Già deciso» 15
 - [ ] I casi veri di Mario (foto sola, «1», «continua da solo», «via», protesta lunga, «grazie», domanda sullo stato)
 - [ ] Occhio critico: doppioni col kit, annulla, senza rete, due chat insieme, il giorno dopo, errori
 - [ ] Come impara: voto, caselle, fasce, prove a scendere, ritorno alle soglie di prima
@@ -121,5 +165,6 @@ Sezioni: §1 il disegno (scelte, tabella, conto, nota) · §2 come impara e cosa
 - 17/12 01:34 · Misura dal registro (solo numeri): il 16/12 alle 20:46 la chat, ferma da 3 ore (memoria scaduta), è stata riscritta intera su Fable (235k token); alle 20:47 il cambio a Opus l'ha riscritta di nuovo (161k). Lezione per P2: dopo più di un'ora di pausa cambiare motore non costa niente in più, se lo si fa prima del primo messaggio; a chat calda costa una riscrittura intera. Detto a Mario.
 - 20/12 13:55 · L1 di C17 = P2 qui: iniziato il tempo 1 (Fable, tetto un'ora, fine ~15:00). Scheletro del piano scritto sopra il Diario: 9 scelte già prese, 13 pensieri difficili aperti. Cercatore (Sonnet, pensiero medio) lanciato per i fatti sulla mod di oggi e sulla piattaforma: rapporto atteso in `archivio/C13/mod-oggi-2026-12-20.md`. PROSSIMO: letti i fatti, chiudere §1 (nota, tabella, conto), poi §2 e §3, lettura a freddo, `piano.py pronto`.
 - 20/12 13:57 · FATTI per il disegno. (1) Rapporto del cercatore (Sonnet, 134 mila token, 39 chiamate): `archivio/C13/mod-oggi-2026-12-20.md`. La mod 0.10.2 sceglie dal solo testo (`scegli`, elenchi di parole), abbassa in 4 casi, unico motore Haiku sotto 80k. La piattaforma le lascia fare molto di più: l'evento `turn.step` riscrive livello E motore a ogni richiesta (vale un passo solo: va rimesso a ogni passo); `turn.complete` dà la risposta intera e i token; `$.session.usage()` dà i limiti dell'account (`five_hour`, `seven_day`: percentuale usata e ora di azzeramento) e lo stato della memoria (`promptCache`: calda o no, scadenza); `$.fs.read` e `$.fs.write` sui file del progetto; evento `session.compact` e comando per lanciare il riassunto. (2) Misura mia sul registro di questa chat, 18-20/12 (`archivio/C13/misura-chiamate.py`, solo numeri): 1719 chiamate in 131 turni, mediana 10 chiamate a turno (media 13,9, massimo 64); Fable 956 chiamate, 0,21 $ l'una a listino (scrittura in memoria 40 %, rilettura 21 %, uscita 39 %); Opus 763 chiamate, 0,089 $ l'una; memoria scritta sempre a 1 ora; dopo una pausa di 5-55 minuti è stata riletta 30 volte su 31, dopo oltre 65 minuti 0 su 4; 3 cambi di motore, tutti con la chat riscritta intera (320k, 94k, 291k). NON misurato: se tornando al motore di prima entro l'ora la sua memoria vale ancora (ipotesi, da provare nel collaudo). CONSEGUENZE già viste: la mod può tenere da sola un tratto con un altro motore; la nota di Claude si legge a fine risposta e si toglie dal testo come la riga copiata; il ritmo del limite settimanale si vede, quindi si può avvisare prima che Fable finisca (E37); il diario delle scelte può stare in un file del progetto e salvarsi coi commit normali. PROSSIMO: scrivere §1 del piano (nota, tabella, conto), poi §2 e §3.
+- 20/12 14:01 · §1 del piano scritto («Già deciso» 10-16): la nota di Claude a fine risposta (classe · tipo · turni), l'ordine di chi vince, la tabella dei livelli con le fasce, livello e motore a tratti, il conto «conviene cambiare motore?» coi numeri misurati, l'avviso sul limite della settimana. Haiku per i saluti: fuori, col conto. PROSSIMO: §2 (diario delle scelte, voto, come impara dentro le fasce, cosa vede Mario, il patto dei 2 giorni in numeri, dove vivono i dati), poi §3 (passi per Opus, banco di prova, dritte), lettura a freddo, `piano.py pronto`.
 - PUNTO ESATTO (16/12 17:36): in pausa fino al ritorno di Fable. Nessun lavoro prima. P2 non iniziato.
 - PROSSIMO PASSO: con Fable, P2 (disegno): tabella delle scelte, conto «conviene cambiare?», diario e allenamento dentro i paletti della B33 = 1; poi «piano pronto» e P3 a Opus. Senza Fable solo lavori meccanici (misura B6 dal 19/12).
