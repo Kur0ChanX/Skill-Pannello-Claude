@@ -30,12 +30,12 @@ Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `d
 Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md` del kit.
 
 ## Errori di questo progetto
-- **E4** (12/12, tornato 14/12, 20/12) Riga «🧠 Sforzo» copiata da me. Difese: la mod dice di non scriverla; il suo filtro la toglie (E10). 19/12: la riga nei messaggi salvati la mette la mod: vederla NON è una prova (i «ritorni» del 18/12 non sono provati). Storia in ERRORI-STORIA.
+- **E4** (12/12, tornato 14/12, 20/12) Riga «🧠 Sforzo» scritta da me. Difese: la mod dice di non scriverla; il suo filtro la toglie (E10). Nei messaggi salvati la mette la mod: vederla lì NON prova un ritorno; prova = registro. Storia in ERRORI-STORIA.
 - **E11** (13/12) Controlli a fine turno ripetuti («Segno delle domande nel titolo» 7, «Il turno finisce con una domanda» 5). Causa: messaggio prima della riga in Da fare (e data di ieri dopo mezzanotte). Difesa: riga con data di oggi → titolo → messaggio.
-- **E12** (13/12) Sforzo: 3 correzioni di fila sulla mod viva per una causa sbagliata. Difesa: dopo 2 tentativi falliti cambio metodo; prima di correggere, una misura che separa le ipotesi (qui: ricariche contro risposte); «provata» solo se l'esperimento vede il colpevole all'opera.
+- **E12** (13/12) Sforzo: 3 correzioni di fila per una causa sbagliata. Difesa: dopo 2 tentativi falliti cambio metodo; prima di correggere, una misura che separa le ipotesi; «provata» solo se l'esperimento vede il colpevole all'opera.
 - **E13** (13/12) 22 aiutanti lanciati senza stimare il costo: limite delle 5 ore finito in 13 minuti, zero rapporti. Difesa: metro `archivio/C6/metro/consumo.py` prima di ogni lancio, aiutanti che scrivono subito il rapporto, scaglioni. Storia in C6.
 - **E14** (13/12) Sforzo 0.8.0: «per passo, 3 su 3» detto leggendo il contatore della mod; il motore non cambiava (0 su 370). Difesa: si conta il livello VISTO dal motore.
-- **E15** (13/12) C6: tutti gli aiutanti su Fable, il motore più caro: la sessione di 5 ore ha fatto da tappo. Difesa: per ogni gruppo il motore più leggero che basta (ricerca su Sonnet, Fable controlla), e 1-2 di prova col metro e una foto dell'utilizzo prima degli altri.
+- **E15** (13/12) C6: tutti gli aiutanti su Fable: il limite di 5 ore ha fatto da tappo. Difesa: per ogni gruppo il motore più leggero che basta, e 1-2 di prova col metro prima degli altri.
 - **E17** (13/12) C8: impostazione giudicata dal manuale e non dal registro. Difesa: misuro nel registro se gira davvero (`compacted_while_away`).
 - **E18** (14/12) Funzione doppia in un hook: la ferma `test-kit-check.py`.
 - **E19** (14/12) Aiutanti generici sul motore caro: li ferma l'hook `aiutanti.py`.
@@ -43,8 +43,8 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E21** (14/12) C9: prezzi dati a memoria nel brief di un aiutante (Opus 5/25, lettura 0,1×): spesa detta a Mario 526 $ invece di ~301 $. Difesa: prezzi solo da fonte con data (skill `ricerca-aggiornata`, `archivio/C9/rapporti/05-mondo.md`), anche nei brief.
 - **E22** (14/12) Ordine lungo letto come domanda: casi veri in `test-da-solo.py`.
 - **E23** (14/12) C9: testo con gli apici rovesci scritto da un «heredoc» senza apici: la shell ha tolto quei pezzi da 2 righe del file del lavoro (già su GitHub, riparate subito). Difesa: heredoc sempre con gli apici (`<<'PY'`), i percorsi come variabili.
-- **E24** (14/12) C9: `ArtifactData query` di tutta una raccolta con `out_dir`: i file vanno su disco ma l'elenco stampato è enorme lo stesso (355 schede = 62 KB in chat). Difesa: `query` con `where` stretto e `limit` fino a 40, oppure un aiutante; mai tutta la raccolta in una chiamata.
-- **E25** (14/12) C9: una chat che legge o stampa in chat il proprio registro può restare bloccata a ogni turno («reasoning_extraction»; causa: ipotesi). Difesa: i conti li fa il codice e scrive solo numeri; mai righe del registro in chat. Se capita: altro modello, poi chat nuova.
+- **E24** (14/12) C9: `ArtifactData query` di tutta una raccolta, anche con `out_dir`, stampa un elenco enorme (355 schede = 62 KB). Difesa: `where` stretto e `limit` fino a 40, o un aiutante; mai tutta la raccolta.
+- **E25** (14/12) C9: una chat che stampa il proprio registro può bloccarsi a ogni turno («reasoning_extraction»; causa: ipotesi). Difesa: i conti li fa il codice, solo numeri in chat. Se capita: altro modello, poi chat nuova.
 - **E26** (15/12) Numero di scheda già usato: `test-numero-scheda.py`.
 - **E27** (15/12) C10: un hook lanciato a mano senza argomenti resta appeso: aspetta i dati dell'evento (causa provata: uscita 124 senza `</dev/null`, 0 con). Difesa: sempre `</dev/null` e `timeout 20`; i comandi di un hook si leggono nel file, non lanciandolo a vuoto.
 - **E28** (15/12) «Fable vai e …?» non letto come scelta: `test-piano.py`.
@@ -68,3 +68,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E48** (20/12) Hook nuovo collegato nel `settings.json` vivo e non nel suo modello (`casa/modelli/`): nei progetti non partiva. Difesa: il robot prova il kit nel progetto finto; file `modello` cambiato → cambio anche il modello.
 - **E49** (20/12) Ramo di lavoro cambiato, protezione di GitHub rimasta sul vecchio. Difesa: il robot non pubblica da un ramo non protetto.
 - **E50** (20/12) Passo già provato («troppo presto, rifare il 21/12») rifatto e chiuso: il punto non portava la data. Difesa: prima di un passo cerco il suo nome nel Diario; il «non prima del» va nel punto.
+- **E51** (20/12, C17 L7) Preferenze proposte a 2.765 caratteri, tetto 2.520: lo misurava solo `fai-kit.py`, rimasto in RVC. Difesa: ogni testo delle Preferenze si misura prima di mostrarlo; il controllo torna nel kit (K19).
