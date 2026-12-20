@@ -205,7 +205,7 @@ def serve(base):
     if os.path.exists(os.path.join(base, DA_UNIRE)):
         print("no: aspetta la chat (da unire)")
         return 10
-    rc, out = scarica(base, "--versione", tempo=20)
+    rc, out = scarica(base, "--versione", tempo=15)  # l'hook (K13) dà a --serve 20 secondi in tutto
     n, imp = numero_impronta(out.splitlines()[-1] if rc == 0 and out else "")
     if rc != 0 or n is None:
         print((out.splitlines() or [NON_RAGGIUNGIBILE])[-1] if rc != 0 else NON_RAGGIUNGIBILE)
@@ -339,19 +339,30 @@ def metti(base, rel, dati):
         f.write(dati)
 
 
+def togli(base, rel):
+    """Toglie il file e le cartelle rimaste vuote sopra di lui (mai la radice del progetto)."""
+    p = dentro(base, rel)
+    os.remove(p)
+    cartella = os.path.dirname(p)
+    while cartella != base and not os.listdir(cartella):
+        os.rmdir(cartella)
+        cartella = os.path.dirname(cartella)
+
+
 def rimetti(base, kp):
-    """Ogni riga di SCRITTI.txt: c'è la copia → rimessa uguale al byte; non c'è (file nuovo) → tolto."""
+    """Ogni riga di SCRITTI.txt: non c'è la copia (file nuovo) → tolto; c'è → rimessa uguale al byte. Prima tutti i
+    nuovi, poi le copie: così torna com'era anche un file diventato cartella, o una cartella diventata file."""
     with open(os.path.join(kp, "SCRITTI.txt"), encoding="utf-8") as f:
-        righe = [r.split(" ", 1) for r in f.read().splitlines() if r[:2] in ("S ", "T ")]
-    for _, rel in righe:
-        if not sicuro(rel):
-            continue
+        righe = [r.split(" ", 1)[1] for r in f.read().splitlines() if r[:2] in ("S ", "T ")]
+    righe = [rel for rel in righe if sicuro(rel)]
+    for rel in righe:
+        if not os.path.isfile(os.path.join(kp, "file", rel)) and os.path.isfile(dentro(base, rel)):
+            togli(base, rel)
+    for rel in righe:
         copia, dove = os.path.join(kp, "file", rel), dentro(base, rel)
         if os.path.isfile(copia):
             os.makedirs(os.path.dirname(dove), exist_ok=True)
             shutil.copy2(copia, dove)
-        elif os.path.isfile(dove):
-            os.remove(dove)
     return len(righe)
 
 
@@ -372,11 +383,12 @@ def scrivi_tutto(base, cambi, kit_riga):
     with open(os.path.join(kp, "SCRITTI.txt"), "w", encoding="utf-8") as f:
         f.write("".join(f"{a} {rel}\n" for a, rel, _ in cambi))
     try:
+        for azione, rel, _ in cambi:  # prima si toglie: un file tolto può lasciare il posto a una cartella nuova
+            if azione == "T":
+                togli(base, rel)
         for azione, rel, dati in cambi:
             if azione == "S":
                 metti(base, rel, dati)
-            else:
-                os.remove(dentro(base, rel))
     except Exception:
         try:
             rimetti(base, kp)

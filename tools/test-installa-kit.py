@@ -501,6 +501,18 @@ with tempfile.TemporaryDirectory() as BASE:
               and e.get("da-unire") == "0" and kit_righe == ["S a.txt", "S b.txt", "T tools/c.py"]
               and sc[-1] == f"S {VERSIONE}" and f"S {INSTALLATO}" in sc, "caso 36: ESITO e SCRITTI.txt", [out, sc])
 
+    # 38 (collaudo di Fable) · un file diventa cartella e una cartella diventa file → installato; --annulla rimette tutto
+    pubblica("f38", 82, k82({"tools/c.py/n.txt": ("uguale", "n\n"), "dd": ("uguale", "ora sono un file\n")}, via=["tools/c.py"]),
+             tolti=["tools/c.py", "dd/x.txt"], storico=["x1\n"])
+    d = progetto("c38", {"dd/x.txt": "x1\n"})
+    prima = foto(d)
+    rc, out = lancia(d, "f38")
+    fatto = leggi(d, "tools/c.py/n.txt") == "n\n" and leggi(d, "dd") == "ora sono un file\n"
+    rc2, out2 = lancia(d, "f38", "--annulla")
+    dopo = foto(d)
+    dopo.pop(ESITO_KIT, None)
+    controlla(rc == 0 and fatto and rc2 == 0 and dopo == prima, "caso 38: file che diventa cartella e viceversa", out + out2)
+
     server.shutdown()
 
 print(f"{conta[0]} controlli · {conta[0] - len(fallite)} verdi · {len(fallite)} rossi")
