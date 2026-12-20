@@ -82,6 +82,29 @@ class Repo:
         self.scrivi(p, prima + f"## {titolo} · 01FINTO0000\n{messaggio}\n\n")
 
 
+def caso22():
+    def giudica(testo):
+        r = subprocess.run([sys.executable, "-I", PROGRAMMA, "protetto"], input=testo, cwd=CARTELLA,
+                           capture_output=True, text=True, timeout=60)
+        return r.returncode, r.stdout.strip()
+    tutte = '[{"type":"deletion","ruleset_id":1},{"type":"non_fast_forward","ruleset_id":1},{"type":"creation"}]'
+    non_letta = "ferma: la risposta di GitHub sulle regole del ramo non si legge: nel dubbio il ramo non è protetto"
+    guida = " (regola «Rami protetti»: docs/GUIDE-GIUSTE.md)"
+    casi = [
+        (tutte, 0, "ramo protetto: deletion non_fast_forward"),
+        ('[{"type":"deletion"}]', 1, "ferma: il ramo non è protetto su GitHub, manca non_fast_forward" + guida),
+        ("[]", 1, "ferma: il ramo non è protetto su GitHub, manca deletion e non_fast_forward" + guida),
+        ('{"message":"Not Found","status":"404"}', 1, non_letta),
+        ("", 1, non_letta),
+        ('["deletion","non_fast_forward"]', 1, non_letta),
+    ]
+    for testo, uscita, riga in casi:
+        esito = atteso(giudica(testo), uscita, riga)
+        if esito is not True:
+            return f"con «{testo[:40]}»: {esito}"
+    return True
+
+
 def atteso(r, uscita, riga):
     return True if r == (uscita, riga) else f"avuto {r}, atteso {(uscita, riga)}"
 
@@ -337,11 +360,12 @@ def main():
     uno("20 frase «1» con «> Rispondeva a:» sotto", lambda: frase_corta(
         "1\n\n> Rispondeva a:\n> DOMANDA B1\n> 1 · sì\n> 2 · no", True))
     uno("21 riga Lettera: scritto bene; il file madre non copre niente", caso21)
+    uno("22 ramo protetto: tutte e due le regole; una sola, nessuna, risposta rotta o vuota = ferma", caso22)
     shutil.rmtree(CARTELLA, ignore_errors=True)
     if fallite:
         print(f"FALLITA: {len(fallite)} casi rossi")
         return 1
-    print("pubblica-kit: tutti i 21 casi verdi")
+    print("pubblica-kit: tutti i 22 casi verdi")
     return 0
 
 

@@ -61,6 +61,26 @@ jobs:
             *)                  echo "::error::$RIGA"; exit 1 ;;
           esac
 
+      # Il ramo dev'essere protetto su GitHub da cancellazione e push forzati: una storia riscritta da fuori farebbe
+      # uscire due volte lo stesso numero. Con «da pubblicare» un ramo non protetto ferma il giro, prima delle prove;
+      # a casa chiusa e a mano lo dice soltanto (così la chiamata si prova prima dell'apertura). Chi giudica la
+      # risposta è `pubblica-kit.py protetto`: risposta che manca o non si legge = non protetto.
+      - name: Il ramo è protetto?
+        if: steps.stato.outputs.stato == 'da pubblicare' || (steps.stato.outputs.stato == 'casa chiusa' && github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATO: ${{ steps.stato.outputs.stato }}
+        run: |
+          set +e
+          RIGA=$(curl -fsS --max-time 30 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+                 "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/rules/branches/$RAMO" | python3 -I tools/pubblica-kit.py protetto); ESITO=$?
+          set -e
+          RIGA=${RIGA:-"ferma: pubblica-kit.py protetto è uscito $ESITO senza dire niente"}
+          echo "$RIGA" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ESITO" = 0 ]; then echo "::notice::$RIGA"; exit 0; fi
+          if [ "$STATO" = "da pubblicare" ]; then echo "::error::$RIGA"; exit 1; fi
+          echo "::warning::A casa chiusa non ferma, ma va sistemato prima dell'apertura. $RIGA"
+
       - name: Prove, progetto finto e pulizia (solo se c'è da pubblicare)
         if: steps.stato.outputs.stato == 'da pubblicare'
         run: |
