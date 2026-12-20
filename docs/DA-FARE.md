@@ -22,6 +22,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 20/12 · 🛑 · 📒 Casa del Kit r21 · 📮 B364 · ❓ C9, Quanto può andare avanti da solo, senza un tuo messaggio? 1 · Tetto lungo: 12 ore e 30 ripartenze, poi la notifica (consiglio) · 2 · Nessun tetto: continuo finché non scrivi «ferma» · 3 · Come oggi: 4 ore (al massimo 8) e 10 ripartenze, con la notifica
 - 20/12 · 📒 Casa del Kit r20 · 📮 B359 · 👉 C17: incollare le Preferenze v46 (testo in chat il 20/12, B362 «1») nel riquadro delle istruzioni di claude.ai, nei tre account: https://claude.ai/settings
 - 20/12 · 📒 Casa del Kit r16 · 📮 B355 · 👉 C17: su GitHub aggiungere il ramo nuovo alla regola «Rami protetti» (2 minuti, passi in chat il 20/12): https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules → «Rami protetti» → «Add target» → «Include by pattern» → nome `claude/kit-ramo-definitivo` → «Add Inclusion pattern» → in fondo «Save changes» (guida: `docs/GUIDE-GIUSTE.md` punto 5). Serve prima dell'apertura della casa del kit; poi «fatto» e lo controllo io da qui (`gh api …/rules/branches/…`).
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
