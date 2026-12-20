@@ -30,7 +30,7 @@ Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `d
 Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md` del kit.
 
 ## Errori di questo progetto
-- **E4** (12/12, tornato 14/12, 20/12) Riga «🧠 Sforzo» scritta da me. Difese: la mod dice di non scriverla; il suo filtro la toglie (E10). Nei messaggi salvati la mette la mod: vederla lì NON prova un ritorno; prova = registro.
+- **E4** (12/12, tornato: 10 righe dal 18/12) Riga «🧠 Sforzo» scritta da me. Difese: la mod dice di non scriverla; il suo filtro la toglie (E10). La riga nel registro può essere della mod: la prova è `/sforzo conto` (righe copiate).
 - **E11** (13/12) Controlli a fine turno ripetuti («Segno delle domande nel titolo» 7, «Il turno finisce con una domanda» 5). Causa: messaggio prima della riga in Da fare (e data di ieri dopo mezzanotte). Difesa: riga con data di oggi → titolo → messaggio.
 - **E12** (13/12) Sforzo: 3 correzioni di fila per una causa sbagliata. Difesa: dopo 2 tentativi falliti cambio metodo; prima di correggere, una misura che separa le ipotesi; «provata» solo se l'esperimento vede il colpevole all'opera.
 - **E13** (13/12) 22 aiutanti lanciati senza stimare il costo: limite delle 5 ore finito in 13 minuti, zero rapporti. Difesa: metro `archivio/C6/metro/consumo.py` prima di ogni lancio, aiutanti che scrivono subito il rapporto, scaglioni. Storia in C6.
