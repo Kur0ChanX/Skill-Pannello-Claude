@@ -1,0 +1,392 @@
+#!/usr/bin/env python3
+"""L'hook che aggiorna il kit nel progetto, da solo (C17 K13, GD 29). Come si ferma: docs/kit-progetto/LEGGIMI-AGGIORNA.md.
+
+Due righe in .claude/settings.json:
+- UserPromptSubmit, `kit-aggiorna.py`: la VOCE. Mai rete, mai scritture nel repo: se c'è `.git/kit-aggiorna/da-dire.txt` lo
+  dà alla chat (additionalContext) e lo toglie. Ogni errore: silenzio, uscita 0.
+- Stop, `kit-aggiorna.py --lavora` (async, timeout 600): il LAVORO. Al massimo ogni 2 ore chiede a
+  `tools/installa-kit.py --serve` se la casa ha un kit nuovo; se sì lancia `tools/installa-kit.py`, poi le prove del kit
+  (i `tools/test-*.py` di INSTALLATO.txt), poi UN commit locale dei soli file di `.git/kit-prima/SCRITTI.txt`.
+  Prove rosse → rimette il kit di prima (`--annulla --perche`), che resta fermo in questo progetto (ESITO-KIT.txt).
+  File da unire → commit di DA-UNIRE.txt e INSTALLATO.txt, e una domanda per la chat. Guasto, fonte, tempo: rimette
+  tutto, conta un tentativo; a 2 tentativi quel kit qui si ferma fino al kit dopo (o al contenitore dopo).
+Nella casa (c'è `casa/elenco.txt`), con `docs/kit-progetto/KIT-FERMO.txt` o senza `.git`: esce subito, in silenzio.
+MAI: push, cambio di ramo, `git add` di un file che non ha scritto installa-kit.py, rete diversa dalla casa e da
+`origin`, scritture fuori dai file del kit e dal suo stato. Stato (mai nel repo, sparisce col contenitore) in
+`.git/kit-aggiorna/`: stato.json (controllo, riprove, tentativi, aspetta, detti), lucchetto, in-corso, da-dire.txt.
+Tempo: 540 secondi in tutto, e un tetto per pezzo (TETTI). Solo per la prova: --fonte URL, --adesso SECONDI, --tetti a=b,…
+Prova: python3 -I tools/test-kit-aggiorna.py
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+KP = "docs/kit-progetto"
+VERSIONE, INSTALLATO, DA_UNIRE, ESITO_KIT, FERMO = (f"{KP}/VERSIONE", f"{KP}/INSTALLATO.txt", f"{KP}/DA-UNIRE.txt",
+                                                    f"{KP}/ESITO-KIT.txt", f"{KP}/KIT-FERMO.txt")
+DUE_ORE, LUCCHETTO_VIVO = 7200, 900
+TETTI = {"totale": 540, "attesa": 30, "serve": 20, "versione": 10, "fetch": 30, "installa": 120, "prove": 300, "una": 120,
+         "rilancio": 60, "commit": 5, "insieme": 2}
+RE_ESITO = re.compile(r"^ESITO (\S+) kit=(\S+) impronta=(\S+) scritti=(\d+) tolti=(\d+) da-unire=(\d+)$")
+RE_KIT = re.compile(r"Kit (\d+) ·")
+RE_IMPRONTA = re.compile(r"· impronta ([0-9a-f]{8})\b")
+RE_PROVA = re.compile(r"tools/test-[\w.-]+\.py")
+A_METÀ = ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply", "index.lock")
+
+
+def cartella_git(base):
+    """La cartella .git senza lanciare git (la VOCE ha 5 secondi): cartella, o file «gitdir: …» di un worktree."""
+    p = os.path.join(base, ".git")
+    if os.path.isdir(p):
+        return p
+    try:
+        with open(p, encoding="utf-8") as f:
+            riga = f.read().strip()
+    except OSError:
+        return None
+    if not riga.startswith("gitdir:"):
+        return None
+    g = os.path.normpath(os.path.join(base, riga[len("gitdir:"):].strip()))
+    return g if os.path.isdir(g) else None
+
+
+def leggi(*pezzi):
+    try:
+        with open(os.path.join(*pezzi), encoding="utf-8") as f:
+            return f.read()
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def numero_impronta(riga):
+    m, i = RE_KIT.match((riga or "").strip()), RE_IMPRONTA.search(riga or "")
+    return (int(m[1]) if m else None), (i[1] if i else None)
+
+
+def voce(base):
+    g = cartella_git(base)
+    if not g or os.path.exists(os.path.join(base, "casa", "elenco.txt")):
+        return
+    p = os.path.join(g, "kit-aggiorna", "da-dire.txt")
+    testo = (leggi(p) or "").strip()
+    if not testo:
+        return
+    os.remove(p)
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": testo}},
+                     ensure_ascii=False))
+
+
+class Lavoro:
+    def __init__(self, base, git, adesso=None, fonte=None, tetti=None):
+        self.base, self.git_dir, self.dir = base, git, os.path.join(git, "kit-aggiorna")
+        self.inizio = time.monotonic()
+        self.sfasa = (adesso - time.time()) if adesso is not None else 0
+        self.env = {k: v for k, v in os.environ.items() if k not in ("KIT_URL", "RVC_KIT_URL")}
+        if fonte:
+            self.env["KIT_URL"] = fonte
+        self.tetti = dict(TETTI, **(tetti or {}))
+        try:
+            self.stato = json.loads(leggi(self.dir, "stato.json") or "{}")
+        except ValueError:
+            self.stato = {}
+        if not isinstance(self.stato, dict):
+            self.stato = {}
+        self.mio_lucchetto = False
+
+    # ── stato, tempo, programmi ──
+    def ora(self):
+        return time.time() + self.sfasa
+
+    def resta(self):
+        return self.tetti["totale"] - (time.monotonic() - self.inizio)
+
+    def salva(self):
+        os.makedirs(self.dir, exist_ok=True)
+        tmp = os.path.join(self.dir, "stato.json.tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(self.stato, f, ensure_ascii=False, sort_keys=True)
+        os.replace(tmp, os.path.join(self.dir, "stato.json"))
+
+    def segno(self, nome, testo=None):
+        """testo = scrive il segno; None = lo toglie."""
+        p = os.path.join(self.dir, nome)
+        if testo is None:
+            if os.path.exists(p):
+                os.remove(p)
+            return
+        os.makedirs(self.dir, exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(testo)
+
+    def dire(self, chiave, testo):
+        """Una riga per la chat, una volta sola per chiave (kit) e per contenitore."""
+        detti = self.stato.setdefault("detti", [])
+        if chiave in detti:
+            return
+        detti.append(chiave)
+        self.salva()
+        with open(os.path.join(self.dir, "da-dire.txt"), "a", encoding="utf-8") as f:
+            f.write(testo + "\n")
+
+    def tentativo(self, kit, motivo):
+        t = self.stato.setdefault("tentativi", {})
+        t[kit] = {"n": int((t.get(kit) or {}).get("n", 0)) + 1, "motivo": motivo}
+        self.salva()
+
+    def lancia(self, comando, tetto, **k):
+        """→ (uscita, testo); uscita None = tempo scaduto (del pezzo o del totale)."""
+        tempo = min(self.tetti[tetto], self.resta())
+        if tempo <= 0:
+            return None, ""
+        try:
+            r = subprocess.run(comando, cwd=self.base, capture_output=True, text=True, errors="replace", timeout=tempo,
+                               env=self.env, **k)
+        except subprocess.TimeoutExpired:
+            return None, ""
+        except OSError as e:
+            return 127, str(e)
+        return r.returncode, (r.stdout + r.stderr).strip()
+
+    def py(self, programma, *arg, tetto):
+        return self.lancia([sys.executable, "-I", os.path.join("tools", programma), *arg], tetto)
+
+    def git(self, *arg, tetto="commit"):
+        return self.lancia(["git", "-c", "core.quotepath=off", *arg], tetto)
+
+    def ramo(self):
+        testa = (leggi(self.git_dir, "HEAD") or "").strip()
+        return testa[len("ref: refs/heads/"):] if testa.startswith("ref: refs/heads/") else None
+
+    def repo_a_posto(self):
+        """Senza rete e senza lanciare git: ramo di lavoro, niente a metà, indice libero."""
+        ramo, voluto = self.ramo(), (leggi(self.base, ".claude", "ramo-di-lavoro.txt") or "").strip()
+        if ramo is None or (voluto and ramo != voluto):
+            return False
+        return not any(os.path.exists(os.path.join(self.git_dir, n)) for n in A_METÀ)
+
+    def riprova(self, togli_ora):
+        """Repo non a posto: niente ora (si riprova al turno dopo); alla quinta di fila l'ora si scrive e si riparte da 0."""
+        n = int(self.stato.get("riprove", 0)) + 1
+        if togli_ora:
+            self.stato["controllo"] = None
+        if n >= 5:
+            self.stato["controllo"], n = self.ora(), 0
+        self.stato["riprove"] = n
+        self.salva()
+
+    def chiudi(self, prima=False):
+        """Via il segno e il lucchetto; le copie di installa restano solo se servono ancora (prima=True)."""
+        self.segno("in-corso")
+        if self.mio_lucchetto:
+            self.segno("lucchetto")
+        if not prima:
+            shutil.rmtree(os.path.join(self.git_dir, "kit-prima"), ignore_errors=True)
+
+    def annulla(self, *arg):
+        if os.path.isdir(os.path.join(self.git_dir, "kit-prima")):
+            self.py("installa-kit.py", "--annulla", *arg, tetto="serve")
+
+    def commit(self, percorsi, messaggio):
+        """git add e commit --only dei soli percorsi dati (3 tentativi) → sha corto, '' se non c'è niente, None se non riesce."""
+        _, noti = self.git("ls-files", "--", *percorsi)
+        noti = set(noti.splitlines())
+        percorsi = [p for p in percorsi if p in noti or os.path.lexists(os.path.join(self.base, p))]
+        if not percorsi:
+            return ""
+        for _ in range(3):
+            if self.git("add", "--", *percorsi)[0] == 0:
+                if self.git("diff", "--cached", "--quiet", "--", *percorsi)[0] == 0:
+                    return ""
+                if self.git("commit", "-q", "--only", "-m", messaggio, "--", *percorsi)[0] == 0:
+                    return self.git("rev-parse", "--short", "HEAD")[1]
+            time.sleep(1)
+        return None
+
+    def prove(self, nomi, tetto):
+        """Le prove a gruppi di `insieme` → (rosse, tempo finito). Tempo finito (dell'una o di tutte) = rossa."""
+        fine = time.monotonic() + max(0, min(self.tetti[tetto], self.resta()))
+        coda, vive, rosse, scaduto = list(nomi), [], [], False
+        while coda or vive:
+            while coda and len(vive) < int(self.tetti["insieme"]) and time.monotonic() < fine:
+                n = coda.pop(0)
+                vive.append((n, subprocess.Popen([sys.executable, "-I", n], cwd=self.base, env=self.env,
+                                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), time.monotonic()))
+            if not vive:
+                break
+            time.sleep(0.05)
+            for v in list(vive):
+                n, p, t0 = v
+                uscita = p.poll()
+                if uscita is None and (time.monotonic() - t0 > self.tetti["una"] or time.monotonic() > fine):
+                    p.kill()
+                    p.wait()
+                    uscita, scaduto = -1, True
+                if uscita is not None:
+                    vive.remove(v)
+                    if uscita != 0:
+                        rosse.append(n)
+        return rosse, scaduto or bool(coda)
+
+    # ── il lavoro ──
+    def lavora(self):
+        b = self.base
+        if os.path.exists(os.path.join(b, "casa", "elenco.txt")) or os.path.exists(os.path.join(b, FERMO)):
+            return
+        if self.ora() - float(leggi(self.dir, "lucchetto") or 0) < LUCCHETTO_VIVO:
+            return
+        vecchio = leggi(self.dir, "in-corso")
+        if vecchio is not None:  # (2) un lavoro morto a metà: rimette i file, senza fermare il kit (--senza-riga)
+            self.annulla("--senza-riga")
+            self.tentativo(vecchio.strip() or "?", "lavoro interrotto a metà")
+            self.chiudi()
+        controllo = self.stato.get("controllo")
+        chiuso_dalla_chat = self.stato.get("aspetta") == "da unire" and not os.path.exists(os.path.join(b, DA_UNIRE))
+        if controllo and self.ora() - float(controllo) < DUE_ORE and not chiuso_dalla_chat:
+            return
+        if not self.repo_a_posto():  # (4)
+            return self.riprova(togli_ora=False)
+        self.stato.update(riprove=0, controllo=self.ora(), aspetta=None)  # (5) l'ora PRIMA della rete
+        self.salva()
+        self.segno("lucchetto", str(self.ora()))
+        self.mio_lucchetto = True
+        time.sleep(max(0, min(self.tetti["attesa"], self.resta())))
+        uscita, testo = self.py("installa-kit.py", "--serve", tetto="serve")  # (6)
+        if uscita != 0:
+            if uscita == 10 and "aspetta la chat" in testo:
+                self.stato["aspetta"] = "da unire"
+                self.salva()
+            return self.chiudi()
+        uscita, testo = self.py("scarica-kit.py", "--versione", tetto="versione")
+        n, imp = numero_impronta(testo.splitlines()[-1] if uscita == 0 and testo else "")
+        if n is None:
+            return self.chiudi()
+        kit = f"{n}:{imp}"
+        if not self.repo_a_posto():  # (7) in 30 secondi un altro hook può aver preso git
+            self.riprova(togli_ora=True)
+            return self.chiudi()
+        ramo = self.ramo()
+        self.git("fetch", "-q", "origin", ramo, tetto="fetch")
+        uscita, testo = self.git("show", f"origin/{ramo}:{VERSIONE}")
+        if uscita == 0 and numero_impronta(testo) == (n, imp):
+            return self.chiudi()  # un'altra chat l'ha già installato: arriva col pull
+        t = (self.stato.get("tentativi") or {}).get(kit) or {}
+        if int(t.get("n", 0)) >= 2:  # (8)
+            self.dire(f"tentativi:{kit}", f"KIT {n}: 2 tentativi falliti qui ({t.get('motivo', '?')}): fermo fino al kit dopo. "
+                                          "Dillo a Mario in «⚠️ ATTENZIONE».")
+            return self.chiudi()
+        shutil.rmtree(os.path.join(self.git_dir, "kit-prima"), ignore_errors=True)  # copie vecchie: mai annullare un kit di prima
+        self.segno("in-corso", kit)  # (9)
+        uscita, testo = self.py("installa-kit.py", tetto="installa")
+        righe = testo.splitlines()
+        e = RE_ESITO.match(righe[-1]) if righe else None
+        if uscita is None:
+            return self.fallito(n, kit, "tempo")
+        if e is None or uscita not in (0, 1, 3, 5, 6):
+            self.annulla("--senza-riga")
+            self.tentativo(kit, "guasto del programma installa")
+            errore = next((r for r in righe if r.startswith("Guasto")), righe[-1] if righe else f"uscita {uscita}")
+            self.dire(f"guasto:{kit}", f"KIT: guasto del programma installa ({errore[:200]}). Dillo a Mario in «⚠️ ATTENZIONE».")
+            return self.chiudi()
+        if e[2] != "-":
+            n, imp = e[2], e[3]
+            kit = f"{n}:{imp}"
+        if uscita == 3:
+            self.tentativo(kit, "la casa del kit non risponde")
+            return self.chiudi()
+        if uscita == 5:
+            rotto = next((r for r in righe if r.startswith("KIT ROTTO")), "KIT ROTTO")
+            self.tentativo(kit, "kit rotto nella casa")
+            self.dire(f"rotto:{kit}", f"{rotto.rstrip('.')[:200]} (nella casa del kit). Dillo a Mario in «⚠️ ATTENZIONE».")
+            return self.chiudi()
+        if uscita == 6 or e[1] == "a-posto":
+            return self.chiudi()
+        scritti = [r[2:] for r in (leggi(self.git_dir, "kit-prima", "SCRITTI.txt") or "").splitlines() if r[:2] in ("S ", "T ")]
+        if uscita == 1:
+            self.commit(scritti, f"Kit {n} pronto, file da unire (hook kit-aggiorna)")
+            self.stato["aspetta"] = "da unire"
+            self.salva()
+            self.dire(f"domanda:{kit}", (
+                f"KIT {n} pronto, NON installato: {e[6]} file vogliono te (elenco in {DA_UNIRE}: righe di questo progetto, "
+                "modelli, divieti o guardia). Fai a Mario UNA domanda (skill domande): unirli ora o dopo. Col sì: unisci i "
+                "file, togli le righe, per ultimo il file; quelli con « · sì di Mario» non li scrivi tu, basta togliere la "
+                "riga, ma SOLO se Mario ha detto sì a quel cambio di guardia o permessi (toglierla vale come il suo sì); "
+                "quelli con « · modello nuovo» li crei tu dal testo del kit (python3 -I tools/scarica-kit.py --leggi "
+                "casa/modelli/<percorso>.modello). Il resto lo installa l'hook alla fine del turno."))
+            return self.chiudi()
+        # (10) le prove del kit, poi (11) il commit dei soli file scritti
+        nomi = sorted(r.split("  ", 2)[2] for r in (leggi(b, INSTALLATO) or "").splitlines() if r.count("  ") >= 2)
+        nomi = [p for p in nomi if RE_PROVA.fullmatch(p) and os.path.isfile(os.path.join(b, p))]
+        rosse, scaduto = self.prove(nomi, "prove")
+        if scaduto or self.resta() <= 0:
+            return self.fallito(n, kit, "tempo")
+        if rosse:
+            return self.fallito(n, kit, ", ".join(os.path.basename(p) for p in rosse), rosse)
+        casa = re.search(r"\(commit ([0-9a-f]{7,40})\)", testo)
+        sha = self.commit(scritti, f"Kit {n} installato dall'hook kit-aggiorna" + (f" · casa {casa[1][:12]}" if casa else "")
+                          + f" · impronta {imp}")
+        quanti = int(e[4]) + int(e[5])
+        if sha is None:
+            self.dire(f"fatto:{kit}", f"KIT {n} installato da solo dall'hook ({quanti} file, prove del kit verdi), ma il commit "
+                                      "locale non è riuscito: i file sono scritti e NON salvati (elenco in "
+                                      ".git/kit-prima/SCRITTI.txt). Salvali tu col prossimo commit e dillo a Mario.")
+            return self.chiudi(prima=True)
+        self.dire(f"fatto:{kit}", f"KIT {n} installato da solo dall'hook ({quanti} file, prove del kit verdi; commit locale "
+                                  f"{sha}: parte col tuo prossimo push). A Mario una riga in «✅ FATTO».")
+        self.chiudi()
+
+    def fallito(self, n, kit, motivo, rosse=()):
+        """Tempo finito → rimette e conta un tentativo (si riprova). Prove rosse → rimette e ferma il kit (ESITO-KIT.txt)."""
+        if not rosse:
+            self.annulla("--senza-riga")
+            self.tentativo(kit, "tempo finito")
+            self.dire(f"tempo:{kit}", f"KIT {n} NON installato: tempo finito ({motivo}); rimesso il kit di prima, si riprova "
+                                      "una volta fra 2 ore. Dillo a Mario in «⚠️ ATTENZIONE».")
+            return self.chiudi()
+        self.annulla("--perche", motivo)
+        self.commit([ESITO_KIT], f"Kit {n} annullato dall'hook kit-aggiorna: prove rosse")
+        if self.resta() >= self.tetti["rilancio"]:
+            anche, _ = self.prove(rosse, "rilancio")
+            coda = (f" {', '.join(os.path.basename(p) for p in anche)}: rosse anche col kit di prima: non è colpa del kit; "
+                    f"corrette, togli la riga da {os.path.basename(ESITO_KIT)}.") if anche else ""
+        else:
+            coda = " Prove rosse non rilanciate: tempo."
+        self.dire(f"annullo:{kit}", f"KIT {n} NON installato: prove del kit rosse ({motivo}); rimesso il kit di prima, qui si "
+                                    f"aspetta il kit dopo. Dillo a Mario in «⚠️ ATTENZIONE».{coda}")
+        self.chiudi()
+
+
+def opzione(argv, nome):
+    return argv[argv.index(nome) + 1] if nome in argv and argv.index(nome) + 1 < len(argv) else None
+
+
+def main(argv):
+    try:
+        dati = json.load(sys.stdin) if not sys.stdin.isatty() else {}
+    except Exception:  # noqa: BLE001
+        dati = {}
+    base = os.path.realpath(os.environ.get("CLAUDE_PROJECT_DIR") or (dati or {}).get("cwd") or os.getcwd())
+    if "--lavora" not in argv:
+        return voce(base)
+    git = cartella_git(base)
+    if not git:
+        return
+    adesso, tetti = opzione(argv, "--adesso"), opzione(argv, "--tetti")
+    lavoro = Lavoro(base, git, float(adesso) if adesso else None, opzione(argv, "--fonte"),
+                    {k: float(v) for k, v in (x.split("=", 1) for x in tetti.split(","))} if tetti else None)
+    try:
+        lavoro.lavora()
+    except Exception:  # noqa: BLE001 · un errore a metà: i file tornano com'erano, il segno e il lucchetto si tolgono
+        lavoro.annulla("--senza-riga")
+        lavoro.chiudi()
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1:])
+    except Exception:  # noqa: BLE001
+        pass
+    sys.exit(0)
