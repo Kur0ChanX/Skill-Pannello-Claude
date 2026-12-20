@@ -91,6 +91,7 @@ class Chat:
             h.write("\n".join(json.dumps(x, ensure_ascii=False) for x in self.righe) + "\n")
         out = run("stop", {"transcript_path": self.p, "cwd": self.cwd, "session_id": sid or self.sid,
                            "stop_hook_active": attivo, **(extra or {})}, minuto)
+        self.ultimo = out
         return '"block"' in out
 
     def sveglia(self, lavoro=True):
@@ -139,6 +140,8 @@ ACCENDONO = [  # da spento, un solo messaggio: chiede la sveglia
     ("si può migliorare ancora il tutto fai uno studio accusato e super profondo del tutto pensa fuori dagli schemi "
      "e usa genialità profonda vai avanti da solo", "14/12 18:35"),
     ("continua da solo, riesci a finire entro le 14?", "giudice 3"),
+    ("vai avanti da solo, fermati solo per le domande importanti", "20/12: «fermati solo per» = vai avanti"),
+    ("ok continua da solo, aspetta però il giro delle prove prima di unire", "20/12: «aspetta» lungo = condizione"),
     # E714 (C593, Assegna r8; Mario 18/12: «C'è un problema grave, quando ti dico vai avanti da solo ti interrompi sempre»):
     # «e basta» a fine elenco = «tutto qui», non «fermati»; «devi andare avanti da solo» è un ordine e vince sul «?» dopo
     ("Ehm, e niente, tu vai avanti da solo e ti fermi solo per le domande. Per me le domande le fai molto chiare, "
@@ -169,7 +172,7 @@ NON_ACCENDONO = [  # da spento: niente sveglia
 SPENGONO = [  # da acceso: niente sveglia (solo un FERMA; una domanda non spegne più: Mario 19/12)
     ("ferma", "REGOLE:11"), ("ok ferma", "REGOLE:11"), ("fermati", "SPEGNI"), ("pausa", "brief"),
     ("aspetta un attimo che guardo", "critica"), ("basta così", "brief"), ("non continuare", "nuova"),
-    ("basta", "E714: da sola resta FERMA"), ("ok basta", "E714"),
+    ("basta", "E714: da sola resta FERMA"), ("ok basta", "E714"), ("si, ferma", "20/12: «si,» con la virgola"),
 ]
 # Mario 19/12: «le domande puoi farmele in un secondo momento … e vai avanti fino a quanto puoi»: col modo acceso una
 # sua domanda NON lo spegne (rispondo e continuo). Prima del 19/12 queste stesse frasi erano in SPENGONO.
@@ -187,6 +190,8 @@ RESTANO = [  # da acceso: chiede ancora la sveglia (risposte, grazie, aggiunte e
      "sono conflitti su regole ecc poi anche per la compattazione", 459),
     ("Fanne un altro super accurato che dura ore voglio delle soluzioni geniali", "14/12 14:16"),
     ("si può migliorare ancora il tutto fai uno studio accurato", "giudice 3: lunga senza ?, è un lavoro"),
+    ("Poi ho un problema con il continuo da solo. Quando ti dico continua da solo, ehm, io voglio che continui fino a che non ti fermo io, e ti fermi, solo se ci sono delle risposte o delle domande che sono importanti e ne va a discapito delle funzionalità o della continuazione delle app. O funzioni o qualsiasi altra cosa, però per il resto devi continuare tu fin dove puoi continuare da solo senza il mio intervento. Il continuo da solo non funziona, mi ritrovo sempre la chat ferma. Senza una domanda, senza un motivo. Si ferma dopo che ha fatto l'ultimo suo compitino, non continua, non ragiona da solo in quello che manca, in dove può andare avanti. In dove si può migliorare, se mancano funzioni, se ci sono dei buchi, se dei conflitti, se si possono fare migliorie, se ci manca qualcosa da ultimare. ehm, Lavori fermi, non ragiona in questo modo per completare l'app. Si ferma e basta.",
+     "20/12 22:3x: «Si ferma …» descrive, non spegne"),
 ]
 
 C = "\n───\n"
@@ -232,17 +237,17 @@ conta("4 turno", "domanda a Mario in fondo, senza blocco: chiede lo stesso (19/1
       caso([M(ON)], fine="Ho finito la prima parte.\nVuoi che la pubblichi adesso in tutte le chat?") is True)
 conta("4 turno", "👉 DA FARE TU: chiede lo stesso (19/12)",
       caso([M(ON)], fine="👉 DA FARE TU\nApri l'app e premi Aggiorna.") is True)
-conta("4 turno", "LAVORO FINITO: niente sveglia", caso([M(ON)], fine="Tutto chiuso.\nLAVORO FINITO") is False)
+conta("4 turno", "LAVORO FINITO: niente sveglia", caso([M(ON)], fine="Tutto chiuso.\nCercato: passi del piano, Da fare e occhio critico; resta solo lavoro che aspetta Mario (B355).\nLAVORO FINITO") is False)
 conta("4 turno", "LAVORO FINITO e sotto ⚠️ Aspettano te: niente sveglia (P0)",
-      caso([M(ON)], fine="Tutto chiuso.\nLAVORO FINITO" + C + ASPETTANO) is False)
+      caso([M(ON)], fine="Tutto chiuso.\nCercato: passi del piano, Da fare e occhio critico; resta solo lavoro che aspetta Mario (B355).\nLAVORO FINITO" + C + ASPETTANO) is False)
 conta("4 turno", "LAVORO FINITO e sotto la riga «🧠 Sforzo» della mod: niente sveglia (E38)",
-      caso([M(ON)], fine="Tutto chiuso.\n\nLAVORO FINITO per stasera.\n\n_🧠 Sforzo: Opus · Max · nessun cambio_") is False)
+      caso([M(ON)], fine="Tutto chiuso.\nCercato: passi del piano, Da fare e occhio critico; resta solo lavoro che aspetta Mario (B355).\n\nLAVORO FINITO per stasera.\n\n_🧠 Sforzo: Opus · Max · nessun cambio_") is False)
 conta("4 turno", "controprova E38: LAVORO FINITO non in fondo, poi altro lavoro e la riga Sforzo: sveglia",
       caso([M(ON)], fine="LAVORO FINITO quella parte.\nPoi riparto con il pezzo dopo.\n\n_🧠 Sforzo: Opus · Max · nessun cambio_") is True)
 conta("5 tetto", "«…, riesci a finire entro le 14?» detto alle 11: alle 13:50 chiede (P0)",
       caso([M("continua da solo, riesci a finire entro le 14?")], quando_stop=170) is True)
-conta("5 tetto", "«…entro le 14?» detto alle 11: alle 14:10 è scaduto (P0)",
-      caso([M("continua da solo, riesci a finire entro le 14?")], quando_stop=190) is False)
+c = Chat(); c.mario("continua da solo, riesci a finire entro le 14?"); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
+conta("5 tetto", "«…entro le 14?» detto alle 11: alle 14:10 è scaduto, avvisa Mario una volta (P0, 20/12)", c.stop(190) is True and "al tetto" in c.ultimo)
 conta("4 turno", "❓ normale prima di un blocco di un altro hook: chiede lo stesso (19/12)",
       caso([M(ON)], righe_turno=[riga("claude", "❓ DOMANDE\n1. sì\n2. no")], fine="Titolo allineato, salvato.") is True)
 conta("4 turno", "🛑 nuova prima di un blocco di un altro hook: niente sveglia",
@@ -264,7 +269,12 @@ conta("4 turno", "secondo giro dello stesso fine turno (stop_hook_active): non c
 # 5 · tetto
 conta("5 tetto", "«fino alle 9» detto alle 11 (ora italiana): non 22 ore, al massimo 8",
       caso([M("continua da solo fino alle 9")], quando_stop=9 * 60) is False)
-conta("5 tetto", "senza ora: dopo 4 ore e 1 min niente sveglia", caso([M(ON)], quando_stop=241) is False)
+c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
+conta("5 tetto", "senza ora: a 4 ore e 1 min avvisa Mario UNA volta, niente sveglia (20/12)",
+      c.stop(241) is True and "al tetto" in c.ultimo and "send_later" not in c.ultimo)
+conta("5 tetto", "… e non lo richiede allo Stop dopo", c.stop(243) is False)
+c.mario("grazie", 250); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
+conta("5 tetto", "… Mario scrive dopo il tetto: niente avviso doppio né sveglia", c.stop(252) is False)
 conta("5 tetto", "senza ora: a 3 ore chiede", caso([M(ON)], quando_stop=180) is True)
 conta("5 tetto", "«fino alle 15» (ora italiana) alle 14:30: chiede", caso([M("continua da solo fino alle 15")],
                                                                           quando_stop=3 * 60 + 30) is True)
@@ -282,7 +292,8 @@ for k in range(1, 11):
     if k == 5:  # lo stesso fine turno letto altre 2 volte: con un doppio conto la 8ª non chiederebbe più
         c.stop(1 + 2 * k), c.stop(1 + 2 * k)
 conta("5 tetto", "ripartenze 1-9 con lavoro: chiede ogni volta (stesso fine turno contato una volta)", all(esiti[:9]))
-conta("5 tetto", "10ª ripartenza di fila senza Mario: niente sveglia", esiti[9] is False)
+conta("5 tetto", "10ª ripartenza di fila senza Mario: avvisa Mario, niente sveglia (20/12)",
+      esiti[9] is True and "al tetto" in c.ultimo and "ripartenze" in c.ultimo)
 c.mario("grazie", 40); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
 conta("5 tetto", "un messaggio di Mario azzera le ripartenze: chiede", c.stop(41) is True)
 # 6 · attesa
@@ -298,9 +309,15 @@ c.aggiungi(riga("fine-aiutante", n=c.aumenta()), riga("strumento"), riga("risult
 conta("6 attesa", "dopo una 🛑 nuova finisce un aiutante: niente sveglia", c.stop(10) is False)
 c.mario("1", 15); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
 conta("6 attesa", "dopo la 🛑 Mario risponde «1»: chiede di nuovo", c.stop(16) is True)
-c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Chiuso.\nLAVORO FINITO"))
+c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Chiuso.\nCercato: passi del piano, Da fare e occhio critico; resta solo lavoro che aspetta Mario (B355).\nLAVORO FINITO"))
 c.stop(5); c.aggiungi(riga("fine-aiutante", n=c.aumenta()), riga("claude", "Ok."))
 conta("6 attesa", "dopo LAVORO FINITO una notifica: niente sveglia", c.stop(8) is False)
+# Mario 20/12: «Si ferma dopo che ha fatto l'ultimo suo compitino, non continua, non ragiona da solo in quello che manca»
+c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Tutto chiuso.\nLAVORO FINITO"))
+conta("6 attesa", "LAVORO FINITO senza «Cercato:»: chiede di cercare altro lavoro (20/12)",
+      c.stop(5) is True and "Cercato" in c.ultimo)
+conta("6 attesa", "«Cercato:» troppo corta: chiede (20/12)",
+      caso([M(ON)], fine="Chiuso.\nCercato: niente.\nLAVORO FINITO") is True)
 # 7 · promemoria all'inizio del turno
 c = Chat()
 conta("7 promemoria", "ordine: riga con la sveglia", "send_later" in c.mario(ON))
@@ -333,7 +350,7 @@ META = lambda t: {"type": "user", "isMeta": True, "message": {"role": "user", "c
 RISULTATO = lambda tid, testo, err=False: {"type": "user", "message": {"role": "user", "content": [
     {"type": "tool_result", "tool_use_id": tid, "is_error": err, "content": testo}]}}
 c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto il pezzo.")); c.stop(1)
-c.aggiungi(META("manca la sveglia"), riga("claude", "Tutto chiuso.\nLAVORO FINITO")); c.stop(2, attivo=True)
+c.aggiungi(META("manca la sveglia"), riga("claude", "Tutto chiuso.\nCercato: passi del piano, Da fare e occhio critico; resta solo lavoro che aspetta Mario (B355).\nLAVORO FINITO")); c.stop(2, attivo=True)
 c.aggiungi(riga("fine-aiutante", n=c.aumenta(), tid="b1"), riga("strumento"), riga("risultato"), riga("claude", "Ok."))
 conta("9 sguardo", "A · LAVORO FINITO scritto dopo il blocco, poi una notifica: niente sveglia", c.stop(5) is False)
 conta("9 sguardo", "B · domanda, risposta «1» in coda, poi lavoro: chiede", caso([M(ON)], righe_turno=[
@@ -393,7 +410,7 @@ c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("
 c.righe.append({"type": "user", "isCompactSummary": True, "message": {"role": "user", "content": "Riassunto: ferma"}})
 conta("9 sguardo", "riassunto della chat non è un messaggio di Mario: chiede", c.stop(3) is True)
 conta("9 sguardo", "caso vero 14/12 17:1x: «LAVORO FINITO» dopo il blocco «⚠️ Aspettano te» e una riga vuota",
-      caso([M(ON)], fine="✅ FATTO\nDubbi chiusi." + C + "⚠️ Aspettano te: 1\n- Principale r4 · B12 · con l'altro account"
+      caso([M(ON)], fine="✅ FATTO\nDubbi chiusi.\nCercato: passi del piano, Da fare e occhio critico; resta solo lavoro che aspetta Mario (B355)." + C + "⚠️ Aspettano te: 1\n- Principale r4 · B12 · con l'altro account"
            "\n- 🔎 Da provare: 2\n\nLAVORO FINITO") is False)
 # 10 · regola del 19/12 (Mario: «ti interrompi solo se hai domande da farmi importantissime … le domande puoi farmele
 # in un secondo momento e le lasci in sospeso … e vai avanti fino a quanto puoi»)
@@ -412,7 +429,7 @@ conta(G10, "🛑 nuova: niente sveglia", caso([M(ON)], fine="✅ FATTO\nx" + C +
       "❓ DOMANDE\n**DOMANDA B21** 🛑 · cancello i dati veri?\n1. sì\n2. no (consiglio)") is False)
 conta(G10, "🛑 solo nel blocco «⚠️ Aspettano te» e ❓ normale: chiede",
       caso([M(ON)], fine="✅ FATTO\nx" + C + "❓ DOMANDE\n**DOMANDA B22**\n1. sì\n2. no" + C + ASPETTANO) is True)
-conta(G10, "«LAVORO FINITO»: niente sveglia", caso([M(ON)], fine="✅ FATTO\nTutto.\nLAVORO FINITO") is False)
+conta(G10, "«LAVORO FINITO»: niente sveglia", caso([M(ON)], fine="✅ FATTO\nTutto.\nCercato: passi del piano, Da fare e occhio critico; resta solo lavoro che aspetta Mario (B355).\nLAVORO FINITO") is False)
 c = Chat(); c.mario(ON)
 c.aggiungi(riga("strumento"), riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}),
            riga("risultato"), riga("claude", "Pezzo 1 fatto, continuo."))
@@ -422,7 +439,7 @@ conta(G10, "… e la ripartenza dopo non dice «CHIUSO»",
       "CHIUSO" not in run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 6))
 c = Chat(); c.mario(ON)
 c.aggiungi(riga("strumento"), riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}),
-           riga("risultato"), riga("claude", "Tutto chiuso.\nLAVORO FINITO"))
+           riga("risultato"), riga("claude", "Tutto chiuso.\nCercato: passi del piano, Da fare e occhio critico; resta solo lavoro che aspetta Mario (B355).\nLAVORO FINITO"))
 c.stop(1); c.sveglia(lavoro=False)
 vuoto = c.stop(4) is False
 c.mario("grazie", 10); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Prego."))
