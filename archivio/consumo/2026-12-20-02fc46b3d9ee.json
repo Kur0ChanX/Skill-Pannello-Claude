@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-20",
-"turni": 21,
-"peso": 12272320,
-"uscita": 587695,
+"turni": 28,
+"peso": 17922480,
+"uscita": 853935,
 "contesto_max": 343069,
 "anomalie": [
 "59k token scritti in un turno",
@@ -13,14 +13,17 @@
 "30k token scritti in un turno",
 "94k token scritti in un turno",
 "46k token scritti in un turno",
-"63k token scritti in un turno"
+"63k token scritti in un turno",
+"74k token scritti in un turno",
+"39k token scritti in un turno",
+"98k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 3,
-"strumenti": 350,
+"aiutanti": 6,
+"strumenti": 534,
 "motori": {
 "opus": 6301742,
-"fable": 5970578
+"fable": 11620738
 },
 "bilancia": 2,
 "grezzi": {
@@ -32,17 +35,17 @@
 287983
 ],
 "fable": [
-306,
-38195143,
-521759,
+644,
+74417839,
+1078841,
 0,
-299712
+565952
 ]
 },
-"costo": 46.6785,
-"costo_fredde": 2.7278,
-"memoria_scaduta": 3,
-"ricreati": 254694,
+"costo": 73.4885,
+"costo_fredde": 4.4757,
+"memoria_scaduta": 5,
+"ricreati": 363940,
 "fredde": [
 [
 93,
@@ -56,6 +59,16 @@
 ],
 [
 86,
+1,
+0
+],
+[
+93,
+0,
+0
+],
+[
+92,
 1,
 0
 ]
@@ -85,5 +98,5 @@
 "11:39 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Poi accendo il robot.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>», comm"
 ]
 },
-"fable_leggeri": 3
+"fable_leggeri": 4
 }
