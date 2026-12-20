@@ -21,7 +21,7 @@
 | C1 | Sforzo 0.10.2: giorno di prova finito senza difetti nuovi (15/12; storia in `docs/lavori-in-corso/C1-sforzo-e-kit.md`). Pubblicata su `main` il 15/12 (`987db4e`). Manca: Mario la vede nel negozio; proposta per accenderla nelle altre chat (prima una, poi le altre). 👁 Lo vedi: dal negozio delle mod la voce «sforzo» · prova: `main` contiene `sforzo/` | Claude | media |
 
 ## 0. Aspetta Mario
-- 20/12 · 📒 Casa del Kit r19 · 📮 B361 · ❓ C12, 7 idee degli utenti esperti da aggiungere alle Preferenze nuove (sincerità, cambio minimo, «non lo so», prima la conclusione, finito definito prima, niente frasi di circostanza, potatura delle regole; testo da 672 a 746 parole): 1 · Sì, tutte (consiglio) · 2 · Solo alcune: scrivimi quali · 3 · No, resta il testo di adesso
+- 20/12 · 📒 Casa del Kit r20 · 📮 B361 · ❓ C12, Preferenze nuove v45 della ricerca Opus («valgono sempre», mai dettagli tecnici a memoria, via «Autogiudizio», più le 7 idee): 1 · Sì, ragionamento in inglese (consiglio) · 2 · Sì, ragionamento in italiano · 3 · Solo alcune · 4 · No, resta v44
 Una riga per ogni cosa che aspetta Mario (skill domande).
 - 20/12 · 📒 Casa del Kit r19 · 📮 B359 · 👉 C17: incollare le Preferenze nuove (testo in chat il 20/12) nel riquadro delle istruzioni di claude.ai, nei tre account: https://claude.ai/settings
 - 20/12 · 📒 Casa del Kit r16 · 📮 B354 · ❓ C17, le regole di lavoro che ogni chat legge all'avvio, più due procedure (quella per le chat che lavorano insieme e quella p: 1 · Sì, applica il testo così . 👍 Pro: le regole dicono la strada vera e passo subito all'aper (consiglio) · 2 · No, cambia qualcosa: scrivimi cosa. 👍 Pro: il testo esce come lo vuoi tu. 👎 Contro: l'aper
