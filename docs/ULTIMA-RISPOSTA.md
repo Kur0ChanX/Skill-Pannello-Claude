@@ -1,13 +1,12 @@
-# Ultima risposta di Claude (20/12/2026 13:33 ora italiana)
-
-Ho capito: vuoi sapere quanto lavoro resta che deve fare Fable, e intanto vado avanti.
+# Ultima risposta di Claude (20/12/2026 13:48 ora italiana)
 
 ✅ **FATTO**
-- **Quanto manca con Fable:** dei 19 passi aperti, 15 sono di Fable e 4 li può eseguire Opus.
+- **Le tue Preferenze, riga per riga:** il documento è pronto, te l'ho mandato qui sopra. Per ogni riga trovi com'è oggi, come la propongo e perché. Cambiano 8 righe su 16; in fondo c'è il testo nuovo intero.
+- Niente è applicato: il testo cambia solo col tuo sì. Lo incolli una volta sola, dopo l'apertura della casa del kit.
+- Salvato su GitHub. Prove: 79 verdi su 79.
+- **Quanto manca con Fable**, aggiornato: 14 passi di Fable e 4 di Opus. Fatti 27 su 45.
 
-| Passi di Fable | Quanti | Quando |
-|---|---|---|
-| Fattibili subito, senza aspettare nessuno | 2 | adesso: le tue Preferenze riga per riga e il disegno di Sforzo |
-| Forse fattibili subito | 2 | la revisione di tutte le regole e lo studio «niente si dimentica»: devo prima rileggere da cosa dipendono |
-| Aspettano te | 3 | il sì al testo delle regole, i 2 minuti su GitHub, la prova dal computer |
-| …
+| Passi di Fable | Quanti |
+|---|---|
+| Fattibile subito: il disegno di Sforzo | 1 |
+| Forse subito: la revisione di tutte le …
