@@ -22,6 +22,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 20/12 · 📒 Casa del Kit r20 · 📮 B363 · ❓ C17, cosa conta il punto di domanda col numero nel titolo di ogni chat: 1 · Conta tutto ciò che aspetta te in quella chat (domande e cose da fare, non i controlli), s (consiglio) · 2 · Come la 1, ma conta solo le domande: le cose da fare restano nella lista in fondo ai messa · 3 · Lascia com'è
 - 20/12 · 📒 Casa del Kit r20 · 📮 B359 · 👉 C17: incollare le Preferenze v46 (testo in chat il 20/12, B362 «1») nel riquadro delle istruzioni di claude.ai, nei tre account: https://claude.ai/settings
 - 20/12 · 📒 Casa del Kit r16 · 📮 B354 · ❓ C17, le regole di lavoro che ogni chat legge all'avvio, più due procedure (quella per le chat che lavorano insieme e quella p: 1 · Sì, applica il testo così . 👍 Pro: le regole dicono la strada vera e passo subito all'aper (consiglio) · 2 · No, cambia qualcosa: scrivimi cosa. 👍 Pro: il testo esce come lo vuoi tu. 👎 Contro: l'aper
 - 20/12 · 📒 Casa del Kit r16 · 📮 B355 · 👉 C17: su GitHub aggiungere il ramo nuovo alla regola «Rami protetti» (2 minuti, passi in chat il 20/12): https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules → «Rami protetti» → «Add target» → nome `claude/kit-ramo-definitivo` → «Save changes». Serve prima dell'apertura della casa del kit; poi «fatto» e lo controllo io da qui (`gh api …/rules/branches/…`).
