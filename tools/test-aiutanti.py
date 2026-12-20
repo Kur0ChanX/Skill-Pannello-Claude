@@ -76,6 +76,22 @@ for nome, rete in (("cercatore", ("effort: medium", "maxTurns: 50")), ("analista
 with open(os.path.join(QUI, "..", ".claude", "skills", "chat-parallela", "SKILL.md"), encoding="utf-8") as f:
     skill = f.read()
 aiutanti = skill.split("\n## Aiutanti\n", 1)[-1].split("\n## ", 1)[0] if "\n## Aiutanti\n" in skill else ""
+# 20/12 (Mario: «la base della ricerca la fa sonnet medio dai non esiste»): ricerche sul web col motore e il livello della chat
+WEB = "Ricerca: carica mcp__Parallel_Search__web_search e leggi le pagine."
+for i, nome in [(dict(subagent_type="cercatore", prompt=WEB), "cercatore (Sonnet) con ricerca sul web"),
+                (dict(subagent_type="analista", model="sonnet", effort="max", prompt=WEB), "analista su Sonnet"),
+                (dict(subagent_type="general-purpose", model="haiku", effort="high", prompt="fai una ricerca sul web"), "Haiku"),
+                (dict(subagent_type="analista", model="opus", effort="medium", prompt=WEB), "Opus a pensiero medio"),
+                (dict(subagent_type="analista", model="opus", prompt=WEB), "Opus senza pensiero scelto")]:
+    c, out = lancia(agente(**i))
+    controlla(c == 0 and negato(out) and "20/12" in out and "fork" in out, f"ricerca: {nome} → fermato", out)
+for i, nome in [(dict(subagent_type="analista", model="opus", effort="max", prompt=WEB), "analista Opus al massimo"),
+                (dict(subagent_type="general-purpose", model="fable", effort="xhigh", prompt=WEB), "Fable extra"),
+                (dict(subagent_type="analista", effort="high", prompt=WEB), "analista (Opus) alto"),
+                (dict(subagent_type="fork", prompt=WEB), "fork (motore della chat)"),
+                (dict(subagent_type="cercatore", prompt="conta le righe di docs/DA-FARE.md"), "cercatore senza web")]:
+    c, out = lancia(agente(**i))
+    controlla(c == 0 and out.strip() == "", f"ricerca: {nome} → passa", out)
 controlla(all(p in aiutanti for p in ("4 FERMATI QUANDO", "**Rapporto a strati**", "**Chi giudica**")),
           "B1 caso 3: la skill ha «4 FERMATI QUANDO», «Rapporto a strati» e «Chi giudica» nella sezione «Aiutanti»", aiutanti[-300:])
 controlla(RIGA4 in aiutanti and "**Brief in 5 righe**" in aiutanti, "B1: la riga 4 del brief, parola per parola", aiutanti[-300:])

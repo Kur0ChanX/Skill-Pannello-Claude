@@ -14,6 +14,7 @@ Mai a memoria su cose che cambiano: la memoria di Claude ha una data, i servizi 
    - `web_fetch`: solo per parole esatte o una pagina intera; più indirizzi con lo stesso obiettivo in una chiamata; `full_content` solo se serve davvero (costa molti token).
    - Lo stesso `session_id` (un codice a caso, es. un UUID) per tutte le chiamate della conversazione: serve ai limiti gratuiti.
 3. **Parallel non risponde o limite raggiunto** → raggruppo le domande e riprovo una volta; poi WebSearch (`mode` «standard»; «extended» solo se il risultato è scarso o vecchio).
+4. **Ricerca lunga con un aiutante** (Mario 20/12): `analista` col `model` e l'`effort` della chat (di norma Opus o Fable al massimo), oppure `fork`; mai `cercatore` né Sonnet o Haiku: lo ferma l'hook `aiutanti.py`.
 
 ## Fonti
 - Prima le fonti ufficiali (documentazione, blog o pagina prezzi del servizio), con la data della pagina. Due fonti in disaccordo: lo dico.
