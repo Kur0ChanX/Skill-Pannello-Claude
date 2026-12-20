@@ -15,6 +15,10 @@ Uso (dalla cartella del repo):
   python3 -I tools/pubblica-kit.py puntatore COMMIT
       Scrive casa/pubblicata.json col numero di VERSIONE, quel commit, l'impronta e la data. Uscita 1 se a quel commit
       VERSIONE non dice lo stesso numero. Niente commit.
+  python3 -I tools/pubblica-kit.py protetto < risposta.json
+      Legge da stdin la risposta di GitHub «regole del ramo» (GET /repos/…/rules/branches/<ramo>: solo le regole
+      attive) e dice in UNA riga se il ramo è protetto da cancellazione e push forzati. Uscita 0 «ramo protetto: …»;
+      1 «ferma: …» (anche se la risposta manca o non si legge: nel dubbio non è protetto). La chiamata la fa il robot.
 Regola di ferro: `stato` non lancia MAI prove né programmi del kit: solo git, tools/classe-cambio.py,
 tools/manifesto-kit.py --controlla e lettura di file. I commit del robot li riconosce classe-cambio.py (firma di K6).
 Niente rete. Prova: python3 -I tools/test-pubblica-kit.py
@@ -242,8 +246,30 @@ def puntatore(commit):
     return 0
 
 
+# Senza queste due regole una storia riscritta da fuori (push forzato dal PC o dal sito: la guardia ferma solo le chat)
+# toglierebbe «Kit N» dal ramo, e il giro dopo darebbe lo stesso numero a un kit diverso (rilettura del 20/12/2026).
+PROTEZIONI = ('deletion', 'non_fast_forward')
+
+
+def protetto(testo):
+    """Risposta di GitHub «regole del ramo» (lista JSON) → (riga, uscita). Niente rete: la domanda la fa il robot."""
+    try:
+        tipi = {r['type'] for r in json.loads(testo)}
+    except (ValueError, TypeError, KeyError):
+        return 'ferma: la risposta di GitHub sulle regole del ramo non si legge: nel dubbio il ramo non è protetto', 1
+    manca = [p for p in PROTEZIONI if p not in tipi]
+    if manca:
+        return ('ferma: il ramo non è protetto su GitHub, manca ' + ' e '.join(manca)
+                + ' (regola «Rami protetti»: docs/GUIDE-GIUSTE.md)'), 1
+    return 'ramo protetto: ' + ' '.join(PROTEZIONI), 0
+
+
 def main(argv):
     global RADICE
+    if argv == ['protetto']:  # non guarda il repo: giudica solo il testo che riceve
+        riga, uscita = protetto(sys.stdin.read())
+        print(riga)
+        return uscita
     r = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True)
     if r.returncode:
         print('ferma: non sono in un repo git')
@@ -268,7 +294,7 @@ def main(argv):
         return prepara(argv[2])
     if len(argv) == 2 and argv[0] == 'puntatore':
         return puntatore(argv[1])
-    print('uso: pubblica-kit.py stato [--da COMMIT] [--senza-archivio] | prepara [--data GG/MM/AAAA] | puntatore COMMIT')
+    print('uso: pubblica-kit.py stato [--da COMMIT] [--senza-archivio] | prepara [--data GG/MM/AAAA] | puntatore COMMIT | protetto')
     return 1
 
 
