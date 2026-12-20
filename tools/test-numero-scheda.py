@@ -85,5 +85,17 @@ controlla(u == ['B6'], f'D4: file del conto rotto o estraneo: si salta, B6 · {u
 u, nomi = di_fila({'docs/DA-FARE.md': '📮 B5'}, [([], '-'), ([], '-')])
 controlla(u == ['B6', 'B7'] and nomi == ['locale.txt'], f'D4: senza sessione (computer di casa): file «locale.txt» · {u} {nomi}')
 
+# E53 (20/12): il file della chat tiene TUTTI i numeri presi, uno per riga (l'hook domande-chiare.py riconosce le domande nuove)
+with tempfile.TemporaryDirectory() as radice:
+    os.makedirs(os.path.join(radice, 'docs'), exist_ok=True)
+    with open(os.path.join(radice, 'docs', 'DA-FARE.md'), 'w', encoding='utf-8') as f:
+        f.write('📮 B5')
+    amb = dict(os.environ, CLAUDE_CODE_REMOTE_SESSION_ID='cse_TUTTITUTTITU')
+    for _ in range(2):
+        subprocess.run([sys.executable, '-I', STRUMENTO, radice], capture_output=True, text=True, timeout=20, env=amb)
+    with open(os.path.join(radice, 'docs', 'misure', 'numeri-scheda', 'TUTTITUTTITU.txt'), encoding='utf-8') as f:
+        tutti = f.read().split()
+controlla(tutti == ['6', '7'], f'E53: il file della chat tiene tutti i numeri presi · {tutti}')
+
 print('Tutto verde' if not errori else f'{errori} rosse')
 sys.exit(1 if errori else 0)
