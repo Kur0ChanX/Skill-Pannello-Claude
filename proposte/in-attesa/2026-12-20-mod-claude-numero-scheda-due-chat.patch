@@ -1,0 +1,237 @@
+Proposta per il kit · 20/12/2026 · Mod Claude, chat «Casa del Kit» (passo L5 di C17)
+Classe: ROSSA (codice di uno strumento e righe aggiunte a una prova che c'era). Aspetta il sì di Mario.
+File: tools/numero-scheda.py, tools/test-numero-scheda.py
+
+COSA È SUCCESSO
+Il numero «B<n>» di una domanda a Mario è stato dato due volte in due occasioni: B14 il 15/12 e B349 il 19/12.
+Le due cause di allora sono già chiuse (c45b205: scheda chiusa uscita da «Da fare»; e4f347d: lo strumento ora PRENDE
+il numero e lo scrive in un conto per chat). Resta un terzo modo, simile, provato il 20/12 con un esperimento:
+due chat sullo stesso ramo chiedono un numero prima di essersi scambiate i file (nessuna delle due ha ancora
+spinto su GitHub, o l'altra non ha ancora unito) e prendono lo stesso. Esito dell'esperimento: chat A «B356»,
+chat B «B356»; appena B riceve il conto di A, «B357». Un caso vero di questo terzo modo non risulta ancora: è la
+difesa contro un errore simile ai due già capitati. Effetto per Mario se capita: risponde «B356: 1» e non si sa a
+quale delle due domande.
+
+LA CORREZIONE
+1. Prima di dare il numero lo strumento guarda anche il ramo di lavoro su GitHub: `git fetch` del ramo scritto in
+   `.claude/ramo-di-lavoro.txt`, poi legge da `origin/<ramo>` i conti delle chat e i due documenti di «Da fare».
+   Il numero nuovo è il più alto fra qui e GitHub, più uno. Misura sul repo vero: 0,3 secondi in più a chiamata.
+2. Senza rete non si ferma: dà il numero coi file di qui e lo dice in una riga («senza rete…»).
+3. Il conto di ogni chat tiene tutti i numeri presi, uno per riga (prima solo l'ultimo). Così un numero finito nel
+   conto di due chat si vede anche dopo: alla chiamata successiva lo strumento avvisa «B<n> è anche nel conto di
+   un'altra chat» e chi lo legge rifà la sua domanda col numero nuovo. I file di oggi (una riga) restano validi.
+
+COSA NON CHIUDE (detto prima)
+Fra la presa del numero e il push dell'altra chat resta una finestra (di solito minuti: la riga di «Aspetta Mario»
+va su GitHub subito). Lì due chat possono ancora prendere lo stesso numero: non si evita, ma con il punto 3 si vede.
+Le scorte automatiche delle altre chat non le guarda: sarebbero molti rami in più a ogni chiamata.
+
+LA PROVA (rossa prima, verde dopo)
+4 casi nuovi in `tools/test-numero-scheda.py`, con due cloni e un «GitHub» finto in una cartella:
+- A prende e spinge, B che non ha unito prende → B7 e non B6 · PRIMA rosso («B6», «B6»), DOPO verde
+- A e B prendono insieme (B6 e B6), A spinge, B prende di nuovo → B7 con l'avviso su B6 · PRIMA rosso, DOPO verde
+- senza rete → il numero arriva, con la riga che lo dice · PRIMA rosso, DOPO verde
+- una chat sola che prende e spinge tre volte → nessun avviso · verde prima e dopo
+Con lo strumento di oggi: 3 rosse su 21. Con la correzione: 21 verdi su 21 (i 17 casi di prima restano verdi).
+Applicare: `git apply proposte/in-attesa/2026-12-20-mod-claude-numero-scheda-due-chat.patch`, poi
+`python3 -I tools/test-numero-scheda.py`.
+
+--- a/tools/numero-scheda.py
++++ b/tools/numero-scheda.py
+@@ -9,10 +9,15 @@
+ nel conto, così non torna più anche se la riga esce da DA-FARE.md o la domanda non parte (un numero saltato non costa
+ niente). Un file per chat: due chat sullo stesso ramo non vanno mai in conflitto di git. Il file del conto va nel commit.
+ Un numero non preso da qui non si scrive in piani e documenti: una domanda futura resta senza numero.
++L5 (C17, 20/12): due chat che chiedono un numero prima di essersi scambiate i file prendevano lo stesso (provato: B356 e
++B356). Ora, prima di dare il numero, guarda anche il ramo di lavoro su GitHub (`git fetch`, poi i conti e i documenti di
++`origin/<ramo>`): senza rete lo dice in una riga e va avanti coi file di qui. Il conto tiene TUTTI i numeri presi dalla
++chat (uno per riga), così un numero preso da due chat si vede anche dopo: avviso su stderr, il numero esce lo stesso.
+ Uso: python3 -I tools/numero-scheda.py [--guarda] [cartella del progetto]  → stampa «B<n>» (`--guarda`: non lo prende)."""
+ import json
+ import os
+ import re
++import subprocess
+ import sys
+ 
+ # «B248», «📮 B248», «(B48, C544)»; non «MB520» (nome di un router) né «B2B»: prima niente lettere o cifre, dopo niente lettere.
+@@ -64,38 +69,103 @@
+     return max(alto, presi(radice))
+ 
+ 
+-def presi(radice):
+-    """C19 T1 D4: il numero più alto già preso da una chat qualunque (file `<sessione>.txt` con un numero solo)."""
+-    alto, cartella = 0, os.path.join(radice, CONTO)
++def numeri(testo):
++    """I numeri di un file del conto: uno per riga (fino al 20/12 una riga sola); le righe che non sono numeri si saltano."""
++    return {int(r) for r in (testo or "").split() if r.isdigit()}
++
++
++def conti(radice):
++    """{nome del file: numeri presi} per ogni chat (C19 T1 D4: `docs/misure/numeri-scheda/<sessione>.txt`)."""
++    fuori, cartella = {}, os.path.join(radice, CONTO)
+     try:
+         nomi = os.listdir(cartella)
+     except OSError:
+-        return 0
++        return fuori
+     for nome in nomi:
+         if not nome.endswith(".txt"):
+             continue
+         try:
+             with open(os.path.join(cartella, nome), encoding="utf-8") as f:
+-                alto = max(alto, int(f.read().strip()))
+-        except (OSError, ValueError):
++                fuori[nome] = numeri(f.read())
++        except OSError:
+             pass
+-    return alto
++    return fuori
+ 
+ 
+-def prendi(radice, numero):
+-    """Scrive il numero nel file di QUESTA chat (12 caratteri della sessione, come la scorta; senza sessione «locale»)."""
++def presi(radice):
++    """C19 T1 D4: il numero più alto già preso da una chat qualunque."""
++    return max([0] + [n for presi_da in conti(radice).values() for n in presi_da])
++
++
++def git(radice, *argomenti, tempo=20):
++    """Uscita di un comando git nella cartella; None se non è un repo, git manca, il tempo scade o il comando fallisce."""
++    try:
++        u = subprocess.run(["git", "-C", radice, *argomenti], capture_output=True, text=True, timeout=tempo)
++    except (OSError, subprocess.SubprocessError):
++        return None
++    return u.stdout if u.returncode == 0 else None
++
++
++def su_github(radice):
++    """L5: cosa c'è sul ramo di lavoro su GitHub e forse non ancora qui → (numero più alto, {file: numeri}, avviso).
++    Cartella che non è un repo con un «origin» (le prove, un computer senza git): (0, {}, "") come prima."""
++    ramo = ""
++    try:
++        with open(os.path.join(radice, ".claude", "ramo-di-lavoro.txt"), encoding="utf-8") as f:
++            ramo = (f.read().split() or [""])[0]
++    except OSError:
++        pass
++    ramo = ramo or (git(radice, "rev-parse", "--abbrev-ref", "HEAD") or "").strip()
++    if not ramo or ramo == "HEAD" or git(radice, "remote", "get-url", "origin") is None:
++        return 0, {}, ""
++    avviso = ""
++    if git(radice, "fetch", "--quiet", "origin", ramo) is None:
++        avviso = "senza rete (o GitHub non risponde): guardo solo i file di qui, il numero può essere già di un'altra chat"
++    alto, altri = 0, {}
++    for percorso in (git(radice, "ls-tree", "--name-only", f"origin/{ramo}", CONTO + "/") or "").splitlines():
++        if percorso.endswith(".txt"):
++            altri[os.path.basename(percorso)] = numeri(git(radice, "show", f"origin/{ramo}:{percorso}"))
++    for nome in DOCUMENTI:
++        alto = max([alto] + [int(n) for n in NUMERO.findall(git(radice, "show", f"origin/{ramo}:{nome}") or "")])
++    return max([alto] + [n for presi_da in altri.values() for n in presi_da]), altri, avviso
++
++
++def mio():
++    """Nome del file del conto di QUESTA chat (12 caratteri della sessione, come la scorta; senza sessione «locale»)."""
+     chi = (os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID") or "").split("_", 1)[-1][:12]
+-    chi = re.sub(r"[^A-Za-z0-9]", "", chi) or "locale"
++    return (re.sub(r"[^A-Za-z0-9]", "", chi) or "locale") + ".txt"
++
++
++def doppi(radice, altri):
++    """L5: i numeri di questa chat che stanno anche nel conto di un'altra (qui o su GitHub) → [(numero, file)]."""
++    qui = conti(radice)
++    miei = qui.get(mio(), set())
++    fuori = {}
++    for nome, presi_da in list(qui.items()) + list(altri.items()):
++        if nome != mio():
++            for n in miei & presi_da:
++                fuori[n] = nome
++    return sorted(fuori.items())
++
++
++def prendi(radice, numero):
++    """Aggiunge il numero al file di QUESTA chat (una riga per numero: così un doppio si vede anche dopo)."""
+     cartella = os.path.join(radice, CONTO)
+     os.makedirs(cartella, exist_ok=True)
+-    with open(os.path.join(cartella, f"{chi}.txt"), "w", encoding="utf-8") as f:
++    with open(os.path.join(cartella, mio()), "a", encoding="utf-8") as f:
+         f.write(f"{numero}\n")
+ 
+ 
+ if __name__ == "__main__":
+     argomenti = [a for a in sys.argv[1:] if a != "--guarda"]
+     radice = argomenti[0] if argomenti else "."
+-    nuovo = piu_alto(radice) + 1
++    lontano, altri, avviso = su_github(radice)
++    for n, nome in doppi(radice, altri):
++        print(f"numero-scheda: B{n} è anche nel conto di un'altra chat ({nome}): se la tua domanda B{n} è ancora aperta, "
++              "rifalla col numero nuovo e dillo a Mario in una riga", file=sys.stderr)
++    if avviso:
++        print(f"numero-scheda: {avviso}", file=sys.stderr)
++    nuovo = max(piu_alto(radice), lontano) + 1
+     if "--guarda" not in sys.argv[1:]:
+         try:
+             prendi(radice, nuovo)
+--- a/tools/test-numero-scheda.py
++++ b/tools/test-numero-scheda.py
+@@ -85,5 +85,62 @@
+ u, nomi = di_fila({'docs/DA-FARE.md': '📮 B5'}, [([], '-'), ([], '-')])
+ controlla(u == ['B6', 'B7'] and nomi == ['locale.txt'], f'D4: senza sessione (computer di casa): file «locale.txt» · {u} {nomi}')
+ 
++# L5 (C17, 20/12): due chat nello stesso momento. Ognuna ha il suo clone; «GitHub» è un repo finto in una cartella.
++def due_chat(passi):
++    """passi = [(chi, azione)]: 'prendi' → numero e avvisi; 'spingi' → commit e push del conto; 'stacca' → senza rete.
++    → [(numero, avvisi)] delle sole 'prendi'."""
++    with tempfile.TemporaryDirectory() as base:
++        amb = {k: v for k, v in os.environ.items() if k != 'CLAUDE_CODE_REMOTE_SESSION_ID'}
++
++        def git(dove, *a):
++            return subprocess.run(['git', '-C', dove, '-c', 'user.name=prova', '-c', 'user.email=prova', *a],
++                                  capture_output=True, text=True, timeout=30, env=amb)
++        origine = os.path.join(base, 'github.git')
++        subprocess.run(['git', 'init', '-q', '--bare', origine], capture_output=True, timeout=30)
++        uno = os.path.join(base, 'UNO')
++        os.makedirs(os.path.join(uno, 'docs'))
++        os.makedirs(os.path.join(uno, '.claude'))
++        subprocess.run(['git', 'init', '-q', uno], capture_output=True, timeout=30)
++        git(uno, 'checkout', '-q', '-b', 'ramo')
++        with open(os.path.join(uno, 'docs', 'DA-FARE.md'), 'w', encoding='utf-8') as f:
++            f.write('📮 B5\n')
++        with open(os.path.join(uno, '.claude', 'ramo-di-lavoro.txt'), 'w', encoding='utf-8') as f:
++            f.write('ramo\n')
++        git(uno, 'add', '-A')
++        git(uno, 'commit', '-q', '-m', 'base')
++        git(uno, 'remote', 'add', 'origin', origine)
++        git(uno, 'push', '-q', '-u', 'origin', 'ramo')
++        due = os.path.join(base, 'DUE')
++        subprocess.run(['git', 'clone', '-q', '-b', 'ramo', origine, due], capture_output=True, timeout=30)
++        dove = {'UNO': (uno, 'session_UNOUNOUNOUNO1'), 'DUE': (due, 'session_DUEDUEDUEDUE2')}
++        esiti = []
++        for chi, azione in passi:
++            cartella, sessione = dove[chi]
++            if azione == 'prendi':
++                u = subprocess.run([sys.executable, '-I', STRUMENTO, cartella], capture_output=True, text=True, timeout=60,
++                                   env={**amb, 'CLAUDE_CODE_REMOTE_SESSION_ID': sessione})
++                esiti.append((u.stdout.strip(), u.stderr.strip()))
++            elif azione == 'spingi':
++                git(cartella, 'add', '-A')
++                git(cartella, 'commit', '-q', '-m', 'conto')
++                git(cartella, 'pull', '-q', '--no-rebase', '--no-edit', 'origin', 'ramo')
++                git(cartella, 'push', '-q', 'origin', 'ramo')
++            elif azione == 'stacca':
++                git(cartella, 'remote', 'set-url', 'origin', os.path.join(base, 'non-esiste.git'))
++        return esiti
++
++
++e = due_chat([('UNO', 'prendi'), ('UNO', 'spingi'), ('DUE', 'prendi')])
++controlla([n for n, _ in e] == ['B6', 'B7'],
++          f'L5: UNO prende B6 e lo spinge; DUE, che non ha ancora unito, prende B7 (guarda il ramo su GitHub) · {[n for n, _ in e]}')
++e = due_chat([('UNO', 'prendi'), ('DUE', 'prendi'), ('UNO', 'spingi'), ('DUE', 'prendi')])
++controlla([n for n, _ in e] == ['B6', 'B6', 'B7'] and 'B6' in e[2][1] and not e[0][1] and not e[1][1],
++          f'L5: presi insieme prima di ogni push (B6 e B6): alla presa dopo DUE è avvisata che B6 è doppio · {e}')
++e = due_chat([('DUE', 'stacca'), ('DUE', 'prendi')])
++controlla(e[0][0] == 'B6' and 'rete' in e[0][1], f'L5: senza rete il numero arriva lo stesso, con una riga che lo dice · {e}')
++e = due_chat([('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi')])
++controlla([n for n, _ in e] == ['B6', 'B7', 'B8'] and not any(a for _, a in e),
++          f'L5: una chat sola che prende e spinge: nessun avviso (il suo file su GitHub non è «un\'altra chat») · {e}')
++
+ print('Tutto verde' if not errori else f'{errori} rosse')
+ sys.exit(1 if errori else 0)
