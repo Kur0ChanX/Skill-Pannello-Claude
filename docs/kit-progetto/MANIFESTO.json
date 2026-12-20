@@ -1,5 +1,5 @@
 {
- "impronta": "d3785415",
+ "impronta": "5d841bb3",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -273,7 +273,7 @@
   },
   {
    "percorso": ".claude/settings.json",
-   "sha256": "8d1b300d6332b8ee425e3c2ff06e34610e1b99dbaf50bd5d41a2da9a5a463f33",
+   "sha256": "44054b3963ab45e84a926a6914466762e6b089ea907f65c95ef13d5f447e181d",
    "tipo": "modello",
    "da": "casa/modelli/.claude/settings.json.modello"
   },

@@ -153,6 +153,9 @@ def caso10():
         return f"file nel progetto finto: {trovati}"
     if not os.path.isdir(os.path.join(finto, ".git")):
         return "niente git init"
+    origine = subprocess.run(["git", "remote", "get-url", "origin"], cwd=finto, capture_output=True, text=True).stdout.strip()
+    if origine != f"https://github.com/{VALORI['<REPO>']}.git":  # K9: come un progetto vero, sennò la guardia non sa di chi è
+        return f"origin del progetto finto: «{origine}»"
     testi = {p: open(os.path.join(finto, *p.split("/")), encoding="utf-8").read() for p in trovati}
     if any(s in t for t in testi.values() for s in VALORI):
         return "segnaposto rimasto"

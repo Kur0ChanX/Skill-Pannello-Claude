@@ -1,13 +1,7 @@
-# Ultima risposta di Claude (20/12/2026 10:58 ora italiana)
+# Ultima risposta di Claude (20/12/2026 11:38 ora italiana)
 
 ✅ **FATTO**
-- **Hook che aggiorna il kit: chiuso del tutto.** Anche la copia del giro notturno sul ramo principale è fatta e controllata: il file è uguale nei due rami.
-- **Pesate le segnalazioni dell'aiutante**: 5 correzioni sono in corso adesso, prima di aprire la casa; le altre sono scritte dentro i passi che vengono dopo. Quella seria l'ho confermata leggendo il codice: il programma che controlla i tuoi sì non era protetto dal cancello. Verdetto scritto e salvato su GitHub (salvataggio `4a2146a`).
-
-───
-💡 **PARERE**
-**Quanto manca** (sono stime):
-
-| Cosa | Quanto |
-|---|---|
-| Le 5 …
+- **L'aiutante ha trovato 2 difetti veri**, provando le prove come le vede GitHub. Li ho corretti tutti e due:
+  - l'hook che aggiorna il kit da solo era collegato qui ma non nel modello che va nei progetti: lì non sarebbe mai partito. Errore mio di ieri;
+  - il «progetto finto» (la copia di prova con dentro solo il kit) nasceva senza l'indirizzo del suo archivio, e la guardia lì lasciava passare una cosa da bloccare.
+- Prova: nel progetto finto le due prove che erano rosse sono verdi (250 controlli e 266 controlli). Adesso gira il giro completo, qui e nel progetto finto: circa 4 …

@@ -37,6 +37,11 @@
             "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/da-solo.py\" prompt 2>/dev/null || true",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/kit-aggiorna.py\" 2>/dev/null || true",
+            "timeout": 5
           }
         ]
       }
@@ -196,6 +201,12 @@
             "type": "command",
             "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/da-solo.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" stop",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/kit-aggiorna.py\" --lavora 2>/dev/null || true",
+            "async": true,
+            "timeout": 600
           }
         ]
       }
