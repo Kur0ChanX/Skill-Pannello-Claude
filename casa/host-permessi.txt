@@ -1,1 +1,17 @@
-# Siti che possono stare nei file del kit dopo https:// (C17 K7): uno per riga. Le scelte sono di K27.
+# Siti che possono stare nei file del kit dopo https:// o http:// (C17 K7, K27): uno per riga, solo il nome.
+# Sono servizi pubblici che il kit usa o nomina. Un sito privato (gestionale, pannello, app di un cliente) qui NON va.
+# Non servono qui i nomi riservati alle prove (example.com, .example, .test, .invalid, localhost, 127.0.0.1): il giro
+# `python3 -I tools/test-kit-pulito.py --giro` li conosce già. File del cancello: cambia solo col sì di Mario.
+# Claude: le chat e la pagina «Da fare per Mario»
+claude.ai
+# GitHub: i repo, i file grezzi da cui si scarica il kit, lo stato del servizio
+github.com
+raw.githubusercontent.com
+www.githubstatus.com
+# strumenti di ricerca collegati alle chat (manuali delle librerie, ricerca sul web)
+mcp.context7.com
+search.parallel.ai
+# servizi pubblici nominati nelle prove della guardia, dentro comandi d'esempio da fermare o da lasciare passare
+api.cloudflare.com
+app.blacksmith.sh
+firebase.google.com

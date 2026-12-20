@@ -1,1 +1,35 @@
-# Eccezioni della pulizia (C17 K7): una riga «percorso · testo esatto». Le decide K27, non chi esegue.
+# Eccezioni della pulizia del kit (C17 K7, K27): una riga «percorso · testo esatto». Il percorso è quello che stampa
+# `python3 -I tools/test-kit-pulito.py --giro` (per le carte di lavoro: casa/modelli/…). Sopra ogni gruppo il suo
+# perché: un dato FINTO che serve a una prova, o un testo che non è un dato. Un dato vero non si scusa: si toglie
+# dal file e si dice a Mario. File del cancello: cambia solo col sì di Mario.
+# la prova della scorta le dà segreti e dati personali FINTI (chiavi con «FINTO», «ABCDE», «A123»; telefoni che
+# finiscono in 1234567; l'IBAN e il codice fiscale d'esempio che si trovano in ogni manuale) per vedere che li copre
+tools/test-scorta.py · https://script.google.com/macros/s/AKfycbFINTO0123456789abcdefghijklmnopqrstuvwxyz_-ABCDEF/exec"
+tools/test-scorta.py · script.google.com
+tools/test-scorta.py · AIzaSyFINTA0123456789abcdefghijklmnopq
+tools/test-scorta.py · ghp_FINTO0123456789abcdefghijklmnop
+tools/test-scorta.py · ghp_FINTO0123456789abcdefghijklmnop",
+tools/test-scorta.py · sk-ant-api03-FINTA0123456789abcdef
+tools/test-scorta.py · sk-ant-api03-FINTA0123456789abcdef",
+tools/test-scorta.py · mario.rossi@esempio.it
+tools/test-scorta.py · +39 335 123 4567
+tools/test-scorta.py · 3351234567
+tools/test-scorta.py · +39 06 1234567
+tools/test-scorta.py · IT60X0542811101000000123456
+tools/test-scorta.py · IT60 X054 2811 1010 0000 0123 456
+tools/test-scorta.py · RSSMRA80A01H501U
+tools/test-scorta.py · AIzaSyA1234567890123456789012345
+tools/test-scorta.py · ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123
+tools/test-scorta.py · ghp_"
+# una chiave Google FINTA («AIzaSyA123…») per provare che l'archivio dei messaggi la copre
+tools/test-archivio-messaggi.py · AIzaSyA1234567890123456789012345
+# non è una chiave: è il pezzo dell'espressione regolare che riconosce i gettoni di GitHub
+.claude/hooks/scorta.py · github_pat_)[A-Za-z0-9_]{20,}",
+# non è posta: è l'inizio di un indirizzo git via SSH (`git@github.com:proprietario/repo`), con un repo finto
+tools/test-consegne.py · git@github.com
+# sito inventato, bersaglio di un comando che la guardia nega (la prova non usa la rete)
+casa/modelli/tools/test-guardia.py.modello · esempio.com
+# non è un sito: nel commento c'è scritto «https://…/Owner/Nome» coi puntini
+.claude/hooks/controlla-nuova-sessione.py · …
+# non è un sito: indirizzo finto di una lettera («https://x/session_BBB222») in una prova
+tools/test-lavoro.py · x
