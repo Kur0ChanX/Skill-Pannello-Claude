@@ -1,8 +1,9 @@
-# Ultima risposta di Claude (20/12/2026 14:53 ora italiana)
+# Ultima risposta di Claude (20/12/2026 15:22 ora italiana)
 
-La sveglia di prima chiedeva di cercare lavoro che posso fare da solo: non ce n'è. L6 e L11 sono lavori per Fable. Il resto aspetta le tue risposte (B358, B356, B354, B355). Non metto altre sveglie.
+✅ **FATTO** · Il pacchetto che hai scelto con «1» è pronto in questo progetto, con 80 prove su 80 verdi. È salvato su GitHub.
 
-───
-⚠️ **ATTENZIONE**
-- **Token sprecati:** nell'ultimo turno ho scritto 63 mila token. Penso che venga dalla ripartenza dopo il riassunto, che riscrive tutta la memoria, più una ventina di comandi, ma non l'ho verificato. Da ora lavoro con meno passaggi.
-- **Errore E4 tornato:** in fondo al messaggio di prima ho scritto io la riga «Sforzo». Quella riga la mette solo la mod, io non devo …
+| Pezzo | Cosa fa |
+|---|---|
+| Avviso della pagina | Se una domanda nuova non arriva nella pagina «Da fare», il controllo di fine turno mi ferma. Allora la scrivo nella pagina, oppure ti dico che lì non c'è. |
+| Lavoro «a metà» | Prima di dire «finito» o di pubblicare, un comando mi dice se quel lavoro aspetta ancora una tua risposta. Se sì, scrivo «a metà: aspetta …». |
+| Tabella della settimana | Una volta a settimana ti mando tutte le tue cose aperte, dalla più …
