@@ -3,7 +3,7 @@
 scheda della pagina «Da fare per Mario» (skill `domande` «Scheda della pagina»). Il più alto fra:
 - i segni «📮 B<n>» e i «B<n>» scritti in `docs/DA-FARE.md` e `docs/DA-FARE-FATTE.md`;
 - le schede vecchie della 📌 Bacheca (`atlante/bacheca.json` o, dopo C572 P4, `archivio/C572/bacheca.json`: `_ultimo` e chiavi).
-- i numeri già presi (C19 T1 D4): `docs/misure/numeri-scheda/<sessione>.txt`, un file per chat con l'ultimo numero preso.
+- i numeri già presi (C19 T1 D4): `docs/misure/numeri-scheda/<sessione>.txt`, un file per chat coi numeri presi, uno per riga (E53: così l'hook `domande-chiare.py` riconosce le domande nuove della chat).
 Poi +1. La pagina rifiuta un `doc_id` che c'è già (`set` senza `if_version`): in quel caso il numero dopo.
 C19 T1 D4 (19/12, F7/F33/E40: B14 dato due volte il 15/12, B349 ridato il 19/12): chiamarlo PRENDE il numero, cioè lo scrive
 nel conto, così non torna più anche se la riga esce da DA-FARE.md o la domanda non parte (un numero saltato non costa
@@ -76,19 +76,19 @@ def presi(radice):
             continue
         try:
             with open(os.path.join(cartella, nome), encoding="utf-8") as f:
-                alto = max(alto, int(f.read().strip()))
+                alto = max([alto] + [int(x) for x in f.read().split()])
         except (OSError, ValueError):
             pass
     return alto
 
 
 def prendi(radice, numero):
-    """Scrive il numero nel file di QUESTA chat (12 caratteri della sessione, come la scorta; senza sessione «locale»)."""
+    """Aggiunge il numero in fondo al file di QUESTA chat (12 caratteri della sessione, come la scorta; senza sessione «locale»)."""
     chi = (os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID") or "").split("_", 1)[-1][:12]
     chi = re.sub(r"[^A-Za-z0-9]", "", chi) or "locale"
     cartella = os.path.join(radice, CONTO)
     os.makedirs(cartella, exist_ok=True)
-    with open(os.path.join(cartella, f"{chi}.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(cartella, f"{chi}.txt"), "a", encoding="utf-8") as f:
         f.write(f"{numero}\n")
 
 
