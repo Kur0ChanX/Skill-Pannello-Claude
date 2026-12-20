@@ -25,6 +25,7 @@ uguale  .claude/hooks/foto-chieste.py
 uguale  .claude/hooks/giri-fermi.py
 uguale  .claude/hooks/guardia.py
 modello  .claude/hooks/handoff-check.py
+uguale  .claude/hooks/kit-aggiorna.py
 uguale  .claude/hooks/kit-check.py
 uguale  .claude/hooks/kit-push.py
 uguale  .claude/hooks/lingua-check.py
@@ -73,6 +74,7 @@ solo-se-manca  docs/PASSAGGIO-CONSEGNE.md
 uguale  docs/PREFERENZE-CLAUDE.md
 solo-se-manca  docs/STORIA-REGOLE.md
 uguale  docs/kit-progetto/CAMBIO-ACCOUNT.md
+uguale  docs/kit-progetto/LEGGIMI-AGGIORNA.md
 uguale  docs/kit-progetto/PREFERENZE-CHAT.txt
 uguale  docs/kit-progetto/PROPOSTE.md
 uguale  docs/kit-progetto/REGOLE.md
@@ -133,6 +135,7 @@ uguale  tools/test-installa-kit.py
 uguale  tools/test-handoff-check.py
 uguale  tools/test-hook-mancante.py
 uguale  tools/test-hook-vivi.py
+uguale  tools/test-kit-aggiorna.py
 uguale  tools/test-kit-check.py
 uguale  tools/test-kit-push.py
 uguale  tools/test-lavoro.py
