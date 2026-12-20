@@ -92,6 +92,39 @@ for i, nome in [(dict(subagent_type="analista", model="opus", effort="max", prom
                 (dict(subagent_type="cercatore", prompt="conta le righe di docs/DA-FARE.md"), "cercatore senza web")]:
     c, out = lancia(agente(**i))
     controlla(c == 0 and out.strip() == "", f"ricerca: {nome} → passa", out)
+# «il motore selezionato»: il motore della chat si legge dal registro; un aiutante sotto di lui → fermato
+import tempfile
+cartella = tempfile.mkdtemp()
+
+
+def registro(*motori, laterale="claude-sonnet-5-5"):
+    p = os.path.join(cartella, f"r{len(os.listdir(cartella))}.jsonl")
+    with open(p, "w", encoding="utf-8") as f:
+        f.write('{"type":"assistant","message":{"model":"claude-opus-5-5"\n')  # riga tagliata: si salta
+        for m in motori:
+            f.write(json.dumps({"type": "assistant", "isSidechain": False, "message": {"model": m}}) + "\n")
+            f.write(json.dumps({"type": "user", "message": {"content": "ok"}}) + "\n")
+        f.write(json.dumps({"type": "assistant", "isSidechain": True, "message": {"model": laterale}}) + "\n")
+    return p
+
+
+OPUS_MAX = dict(subagent_type="analista", model="opus", effort="max", prompt=WEB)
+for reg, i, nome in [(registro("claude-opus-5-5", "claude-fable-5-2"), OPUS_MAX, "Opus con la chat su Fable"),
+                     (registro("claude-fable-5-2"), dict(subagent_type="analista", effort="max", prompt=WEB),
+                      "analista (Opus) senza model con la chat su Fable")]:
+    c, out = lancia(dict(agente(**i), transcript_path=reg))
+    controlla(c == 0 and negato(out) and "sotto quello della chat (fable)" in out, f"ricerca: {nome} → fermato", out)
+c, out = lancia(agente(subagent_type="Explore", effort="max", prompt=WEB))
+controlla(c == 0 and negato(out) and "motore non scelto" in out, "ricerca: Explore senza model → fermato", out)
+for reg, i, nome in [(registro("claude-fable-5-2", "claude-opus-5-5"), OPUS_MAX, "Opus con la chat su Opus"),
+                     (registro("claude-fable-5-2"), dict(OPUS_MAX, model="fable"), "Fable con la chat su Fable"),
+                     (registro("claude-opus-5-5"), dict(OPUS_MAX, model="fable"), "Fable con la chat su Opus"),
+                     (registro("<synthetic>"), OPUS_MAX, "motore della chat sconosciuto"),
+                     (os.path.join(cartella, "manca.jsonl"), OPUS_MAX, "registro che non c'è"),
+                     (registro("claude-fable-5-2"), dict(subagent_type="Explore", model="fable", effort="max", prompt=WEB),
+                      "Explore con model Fable e la chat su Fable")]:
+    c, out = lancia(dict(agente(**i), transcript_path=reg))
+    controlla(c == 0 and out.strip() == "", f"ricerca: {nome} → passa", out)
 controlla(all(p in aiutanti for p in ("4 FERMATI QUANDO", "**Rapporto a strati**", "**Chi giudica**")),
           "B1 caso 3: la skill ha «4 FERMATI QUANDO», «Rapporto a strati» e «Chi giudica» nella sezione «Aiutanti»", aiutanti[-300:])
 controlla(RIGA4 in aiutanti and "**Brief in 5 righe**" in aiutanti, "B1: la riga 4 del brief, parola per parola", aiutanti[-300:])
