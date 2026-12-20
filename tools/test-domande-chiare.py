@@ -286,4 +286,55 @@ c, err = stop_media(SCHEDA.replace("B358", "B200"), [("mario", "ok")], remoto="c
 controlla(c == 0, "E53: domanda vecchia rifatta (numero di un'altra chat): passa", f"{c} {err}")
 c, err = stop_media(SCHEDA, [("mario", "ok")], attivo=True, remoto="cse_PAGINAPAGINA")
 controlla(c == 0, "E53: secondo giro: passa", f"{c} {err}")
+# C16 pezzo 4 (Mario 20/12 «trovare un modo che non vengano scordate»): a fine messaggio, UNA volta per messaggio di
+# Mario, le domande e le cose da fare di QUESTA chat ancora aperte tornano in fondo (tools/riproponi.py)
+c, err = stop("❓ DOMANDE\n**DOMANDA B14 · 🔁 te la ripropongo** · Quale colore?\n1 · Verde\n2 · Blu")
+controlla(c == 0 and not err, "C16: domanda riproposta (🔁) già controllata quando è nata: niente «poco chiara»", f"{c} {err}")
+oggi = time.strftime("%d/%m")
+open(os.path.join(TMP, "docs", "DA-FARE.md"), "w").write(
+    f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
+VISTA = os.path.join(GITDIR, "riproposta-vista.json")
+
+
+def stop_rip(messaggio, titolo="📗 🧩 Prova r3 ❓1 · lavoro", bersaglio="session_PROVA", attivo=False):
+    nome = os.path.join(TMP, "rip.jsonl")
+    with open(nome, "w") as f:
+        f.write(json.dumps({"type": "user", "message": {"content": "ok"}}) + "\n" + json.dumps(
+            {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "mcp__x__set_session_title",
+                                                           "input": {"session_id": bersaglio, "title": titolo}}]}}) + "\n")
+    if os.path.exists(STATO):
+        os.remove(STATO)
+    r = subprocess.run([sys.executable, "-I", HOOK], input=json.dumps(
+        {"session_id": "s", "stop_hook_active": attivo, "last_assistant_message": messaggio, "transcript_path": nome}),
+        capture_output=True, text=True, timeout=30, env=dict(os.environ, CLAUDE_PROJECT_DIR=TMP,
+                                                             CLAUDE_CODE_REMOTE_SESSION_ID="cse_PROVA"))
+    return r.returncode, r.stderr
+
+
+FATTO = "✅ FATTO\n- Prove verdi."
+mario_scrive()
+if os.path.exists(VISTA):
+    os.remove(VISTA)
+c, err = stop_rip(FATTO, attivo=True)
+controlla(c == 0 and not err, "C16: secondo giro: mai la riproposta", f"{c} {err}")
+c, err = stop_rip(FATTO, bersaglio="session_ALTRA")
+controlla(c == 0 and not err, "C16: ultimo titolo dato a un'altra chat: le sue righe non sono mie", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 2 and "C16" in err and "🔁" in err and "B90" in err and "CONTROLLO B90" in err,
+          "C16: righe mie aperte: in fondo al messaggio, coi CONTROLLO", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "C16: stesso messaggio di Mario (riavvio della sveglia): una volta sola", f"{c} {err}")
+mario_scrive()
+c, err = stop_rip(FATTO)
+controlla(c == 2 and "B90" in err, "C16: Mario scrive di nuovo: torna", f"{c} {err}")
+mario_scrive()
+c, err = stop_rip(FATTO + "\n───\n❓ DOMANDE\n**DOMANDA B90 · 🔁 te la ripropongo** · colore?\n1 · Verde\n2 · Blu")
+controlla(c == 0 and not err, "C16: già riproposte nel messaggio: passa", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "C16: … e segnate: niente doppione al riavvio dopo", f"{c} {err}")
+mario_scrive()
+c, err = stop_rip(FATTO, titolo="📗 🧩 Altra r1 · lavoro")
+controlla(c == 0 and not err, "C16: chat senza righe sue: niente", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "C16: … e segnata anche allora (niente giri a vuoto fino al prossimo messaggio)", f"{c} {err}")
 print(f"OK domande-chiare: {ok_n} controlli")
