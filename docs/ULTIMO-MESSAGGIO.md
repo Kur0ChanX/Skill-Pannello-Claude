@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (20/12/2026 21:19 ora italiana)
+# Ultimo messaggio di Mario (20/12/2026 22:13 ora italiana)
 
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].pdf" esamina questo studio in modo critico profondo accurato e valuta se può tornare utile qualcosa
+1 Ok, ti rispondo a questa domanda, però tu devi verificare le domande riproposte vecchie se sono sempre valide, però prima bisogna verificare se sono sempre valide, se sono domande non più necessarie o se rispondo possono creare conflitti perché magari abbiamo già scritto sul codice.
