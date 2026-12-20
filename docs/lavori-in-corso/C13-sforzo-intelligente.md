@@ -49,7 +49,7 @@ A ogni messaggio la mod sceglie da sola motore e livello di pensiero giusti per 
 - P3 (Opus) Prove prima del codice, poi il codice, poi la copia viva.
 - P4 (Fable) Collaudo dal vivo: 2 giorni di conto. Patto con Mario: se non sceglie o non risparmia, si spegne.
 
-## Piano «Sforzo che sceglie motore e pensiero» (Fable, Casa del Kit r18, 20/12 14:00) · Stato: §1 ✅ · §2 in corso · §3 da fare · Primo passo aperto: —
+## Piano «Sforzo che sceglie motore e pensiero» (Fable, Casa del Kit r18, 20/12 14:00) · Stato: §1 ✅ · §2 ✅ · §3 ✅ · Primo passo aperto: S1
 Sigillo: (lo scrive `piano.py pronto`)
 Lettura a freddo: (da fare, dopo §3)
 Sezioni: §1 il disegno (scelte, tabella, conto, nota) · §2 come impara e cosa vede Mario · §3 passi per Opus, banco di prova, domande per Mario. Fine del tempo 1: 20/12 ~15:00 (tetto di un'ora, C17 L1).
@@ -75,7 +75,7 @@ Sezioni: §1 il disegno (scelte, tabella, conto, nota) · §2 come impara e cosa
     - tipo: uno fra `stato` `git` `prove` `testi` `codice` `ricerca` `guasto` `disegno` `dati`. Serve solo a imparare (§2).
     - turni: quanti turni durerà quel lavoro alla stessa classe: da `1` a `8`, oppure `9+`.
     - La mod la legge a fine turno (`turn.complete`, campo `answer`: l'ultima nota valida), la toglie dal testo mostrato (stesso modo del filtro della riga copiata, `nuovoFiltro`) e la tiene come «nota in sospeso» della chat.
-    - Nota assente, doppia o scritta male: nessuna nota in sospeso, quindi la mod non abbassa (resta il tetto). Mai un errore a video.
+    - Più note nella stessa risposta: vale l'ultima. Nota assente o scritta male: nessuna nota in sospeso, quindi la mod non abbassa (resta il tetto). Mai un errore a video.
     Perché: «1» e «via» non dicono quanto è difficile il lavoro; lo sa Claude. Costo: circa 15 token a risposta. Strada già pensata il 16/12 (C1 riga 145, «il lavoro lo dichiaro io») e mai fatta.
 11. **Chi vince, in ordine** (a ogni messaggio, in `prompt.submit`; la prima riga che vale chiude):
     1. livello fissato a mano (`/sforzo <livello>`): quello; il motore non si tocca.
@@ -114,37 +114,107 @@ Sezioni: §1 il disegno (scelte, tabella, conto, nota) · §2 come impara e cosa
     - Esempi coi numeri di partenza (un turno fa risparmiare 10 × 0,21 × 0,41 = 0,86 $): chat da 200k calda → costo 4,8 $ → servono 9 turni previsti; 200k fredda → 1,6 $ → 3 turni; 50k calda (appena riassunta) → 1,2 $ → 3 turni; 50k fredda → 0,4 $ → 1 turno.
     - Misure del 20/12 su questa chat (`archivio/C13/misura-chiamate.py`): mediana 10 chiamate a turno; Fable 0,21 $ a chiamata; memoria riletta 30 volte su 31 dopo pause di 5-55 minuti, 0 su 4 dopo oltre 65 minuti. NON misurato: se tornando al motore di prima entro l'ora la sua memoria vale ancora. Se il collaudo dice di sì, il costo «calda» scende e la formula si corregge (riga in «❓ Per Fable»).
 16. **Il limite della settimana** (difesa dell'errore E37: Fable finito a metà settimana). A ogni turno la mod legge `$.session.usage().rateLimits` (ogni voce: tipo, percentuale usata, ora di azzeramento) e la scrive nel diario. Ritmo = percentuale usata − percentuale di settimana già passata. Ritmo oltre +15 punti: una riga di avviso a Mario (una volta al giorno) e «modo stretto», cioè il margine del conto passa da 1,5 a 1,0. Le classi `difficile` e `critico` non si toccano mai. Non sappiamo ancora se la piattaforma dà una voce a parte per Fable: il primo passo scrive nel diario le voci che vede.
+17. **Il diario delle scelte** (solo numeri e sigle, una riga per turno): giorno e ora; origine (utente o automatico); quale riga del punto 11 ha vinto; la nota (classe, tipo, turni) o niente; livello (tetto, scelto); motore (tetto, usato); passi; token scritti, riletti, scritti in memoria; costo a listino in centesimi; rotture della memoria; blocchi dei controlli di fine turno; «confronto» (turno lasciato pieno dalla quota 1 su 4); voto; voci dei limiti (tipo, percentuale, ora di azzeramento). Mai parole dei messaggi.
+18. **Il voto** (lo dà il turno dopo, quando le prove ci sono): «troppo basso» = turno abbassato (livello o motore sotto il tetto) e una di queste: il messaggio dopo di Mario vince per le righe 11.2 o 11.3; 2 o più blocchi di fine turno nel turno; un passo fallito col motore sceso. Altrimenti «giusto». I turni lasciati pieni dalla quota sono il gruppo di confronto, non errori.
+19. **Come impara** (funzione pura `allena(diari, partenza) → soglie`: dagli stessi diari dà sempre le stesse soglie; gira a ogni `session.start`, legge gli ultimi 30 giorni; nessun file di soglie condiviso, quindi due chat non si pestano). Casella = tipo × classe.
+    - Sale: 1 voto «troppo basso» in una casella → il suo livello sale di uno (al massimo il tetto) e resta fermo per i 20 turni dopo di quella casella. Se il turno era col motore sceso: quel tipo esce dai tratti a motore sceso per 20 turni di quel tipo.
+    - Prova a scendere: casella con almeno 8 turni al livello di adesso e nessun «troppo basso» negli ultimi 8 → 1 turno su 4 di quella casella prova un livello sotto, dentro la fascia. Dopo 6 prove con 0 «troppo basso» e una mediana di passi non oltre il 20 % sopra quella degli altri turni della casella → il livello nuovo diventa quello. Un «troppo basso» in prova → fine della prova e 20 turni fermi.
+    - Margine del conto (fascia 1,2–2,0): a settimana; se i tratti a motore sceso sono durati in media meno del 70 % dei turni previsti dalla nota → +0,1; più del 130 % → −0,1.
+    - Sotto 8 turni in una casella non cambia niente.
+    - Ritorno alle soglie di partenza: a ogni lunedì si confronta l'ultima settimana con la prima settimana d'uso; se i «troppo basso» ogni 100 turni abbassati sono saliti di oltre 5 (con almeno 20 turni abbassati) → tutte le soglie tornano quelle di partenza e la riga della settimana lo dice.
+    - Ogni cambio di soglia è una riga di storia (data, casella, da, a, quanti turni, quanti «troppo basso»): `/sforzo impara` la mostra, `/sforzo impara annulla` torna alle soglie di partenza.
+    - Regole nuove (tipi, classi, elenchi di parole, fasce): mai da sola. I numeri di `/sforzo settimana` entrano nel giro settimanale del kit (C14) e una regola nuova passa dal sì di Mario (B33 = 1).
+20. **Cosa vede Mario.**
+    - La riga sotto ogni risposta (c'è già): motore · livello · perché in poche parole. Esempi: «Fable · Alto invece di Extra · prove di routine», «Opus invece di Fable · Alto · tratto lungo di lavoro semplice», «Fable · Extra · lavoro difficile», «Fable · Extra · nessuna nota: resto al tuo livello».
+    - `/sforzo conto` (c'è già, si allarga): turni degli ultimi 2 e 7 giorni; quanti abbassati, quanti col motore sceso, quanti al tetto; voti «troppo basso»; risparmio stimato a listino, diviso in motore (token del tratto × differenza di prezzo − riscritture misurate) e pensiero (differenza di token scritti fra turni abbassati e turni di confronto della stessa casella; «non ancora misurabile» sotto 5 turni per gruppo, come oggi); limite della settimana: percentuale e ritmo.
+    - `/sforzo settimana` e, il lunedì, una riga sotto la prima risposta: scelte, errori, risparmio stimato, cosa ha imparato.
+    - `/sforzo motore spento|acceso`: spegne solo la parte del motore. `/sforzo <livello>` (c'è già) ferma tutto su un livello.
+21. **Il patto, in numeri** (collaudo P4, dopo 2 giorni pieni nella chat principale; li legge Fable da `/sforzo conto` e li porta a Mario): «sceglie» = in almeno 1 turno su 3 motore o livello sono diversi dal tetto (oggi: 8 su 103); «risparmia» = risparmio stimato ≥ 10 % della spesa a listino dei 2 giorni; «senza rovinare» = al massimo 1 «troppo basso» ogni 20 turni abbassati e nessun turno critico abbassato. Una delle tre non vera → si rimette il livello fisso e si dice a Mario coi numeri.
+22. **Dove vivono i dati.** Sempre nello store della mod (chiave `diario`, ultimi 400 turni: computer della chat). In più, se il progetto ha `.claude/sforzo.json` con `{"diario": "archivio/sforzo"}`: un file per chat e per giorno in quella cartella (`$.fs.write`), che il normale lavoro di git della chat salva (col kit: i commit e l'hook `scorta.py`). All'avvio la mod legge tutti i file della cartella: così impara anche dalle altre chat e dall'altro account. Senza quel file impara finché vive il computer della chat. Fra progetti non passa niente da solo: soglie di partenza nuove entrano solo con una versione nuova della mod (sì di Mario).
+23. **Occhio critico, chiuso.** Doppioni: la skill `fable-opus` resta com'è finché il collaudo non prova la mod (poi S11); il riassunto resta del kit (punto 14); `spreco-token.py` e `create_session` non si toccano. Annulla: `/sforzo <livello>`, `/sforzo motore spento`, `/sforzo impara annulla`. Senza rete: tutto locale; senza le voci dei limiti niente avviso; scrittura del file rifiutata → resta lo store, nessun messaggio. Due chat: un file a testa, nessuna scrittura condivisa. Il giorno dopo: la nota in sospeso sta nello store della chat; con la memoria fredda il conto usa la formula «fredda». Primo turno dopo un riassunto: tetto per livello e motore (`proteggi`), dal secondo vale la nota. Aiutanti: i passi con `agentId` non cambiano motore (lo sceglie Claude quando li lancia) e il loro livello resta come oggi. Mario cambia il menu a metà tratto: `e.model` di ogni passo è il motore della chat, quindi il tetto è sempre quello vero. Motore della chat non in tabella: la parte del motore si spegne, il pensiero continua.
+24. **Le migliorie di C2** (C1 righe 31-38): Haiku per i saluti → fuori (punto 5). Parole di Mario (`/sforzo su|giu|togli|parole|dimentica`, «impara se un messaggio abbassato è seguito da pensaci bene») → dentro, come sono: diventano le righe 11.2 e 11.3 e il voto. Conto → dentro, allargato (punto 20).
 
 ### Non toccare (file e lavori delle altre chat)
 - `main`, `sessioni/`, `.claude-plugin/` (il negozio): solo col sì di Mario. `sforzo/` si tocca solo sul ramo di lavoro; pubblicarla resta col sì di Mario.
 - Hook e regole del kit (`.claude/hooks/`, `docs/kit-progetto/`): questo piano non li cambia. Dove la mod e il kit si toccano (la nota, il diario da salvare) c'è un passo a parte, con la sua proposta.
 
 ### Pensieri difficili (- [x] tema · dove sta, oppure «non serve: perché»)
-- [ ] Cosa vuole davvero Mario, e cosa non ha chiesto
+- [x] Cosa vuole davvero Mario, e cosa non ha chiesto · vuole vederla scegliere spesso e bene, e risparmiare senza perdere qualità («Già deciso» 3, 20, 21); non ha chiesto di cambiare motore a ogni messaggio né di decidere lui caso per caso
 - [x] Cosa la piattaforma lascia fare alla mod (motore, livello, token, riassunto): fatti in `archivio/C13/mod-oggi-2026-12-20.md` · «Già deciso» 10, 14, 16
 - [x] Chi decide la classe del lavoro: la nota di Claude, la sua forma, cosa succede se manca · «Già deciso» 10 e 11
 - [x] La tabella «lavoro → motore e livello» · «Già deciso» 12, 13, 14
 - [x] Il conto «conviene cambiare motore?» · «Già deciso» 15
-- [ ] I casi veri di Mario (foto sola, «1», «continua da solo», «via», protesta lunga, «grazie», domanda sullo stato)
-- [ ] Occhio critico: doppioni col kit, annulla, senza rete, due chat insieme, il giorno dopo, errori
-- [ ] Come impara: voto, caselle, fasce, prove a scendere, ritorno alle soglie di prima
-- [ ] Dove vivono i dati (computer della chat, GitHub, progetti senza kit)
-- [ ] Cosa vede Mario: riga, conto, riga della settimana, avviso sul limite di Fable
-- [ ] Il patto dei 2 giorni: quando «sceglie» e quando «risparmia» (numeri)
-- [ ] Ordine dei passi, chi li esegue, casi di prova e controprova rossa
-- [ ] Le migliorie di C2: dentro o fuori, una riga l'una
+- [x] I casi veri di Mario (foto sola, «1», «continua da solo», «via», protesta lunga, «grazie», domanda sullo stato) · banco B1-B12 nelle Dritte; conti dei messaggi di dicembre in `archivio/C13/mod-oggi-2026-12-20.md` §7 (47 su 216 sono «1», «via» o «vai avanti»)
+- [x] Occhio critico: doppioni col kit, annulla, senza rete, due chat insieme, il giorno dopo, errori · «Già deciso» 23
+- [x] Come impara: voto, caselle, fasce, prove a scendere, ritorno alle soglie di prima · «Già deciso» 18 e 19
+- [x] Dove vivono i dati (computer della chat, GitHub, progetti senza kit) · «Già deciso» 22
+- [x] Cosa vede Mario: riga, conto, riga della settimana, avviso sul limite di Fable · «Già deciso» 16 e 20
+- [x] Il patto dei 2 giorni: quando «sceglie» e quando «risparmia» (numeri) · «Già deciso» 21
+- [x] Ordine dei passi, chi li esegue, casi di prova e controprova rossa · «Passi» e banco nelle Dritte
+- [x] Le migliorie di C2: dentro o fuori, una riga l'una · «Già deciso» 24
 
 ### Dritte per chi esegue (trappole, parti fragili, come provare, «se succede X → fai Y»)
-(§3)
+- `sforzo/hooks/register.tsx` ha 1572 righe: niente riordino. Le funzioni nuove sono pure ed esportate come `scegli`, accanto a quelle di oggi; i fatti su com'è oggi, riga per riga: `archivio/C13/mod-oggi-2026-12-20.md`.
+- Prove: `claude plugin validate sforzo`, `claude plugin test sforzo`, `tsc -p`. Ogni passo: prima le prove rosse, poi il codice. Casi del banco: tabella qui sotto.
+- I tipi della piattaforma NON sono nel repo: `~/.claude/dev-mods/<sessione>/sforzo/.claude-plugin/types/claude-code/index.d.ts` (copia del 18/12). Se un campo citato qui non c'è o ha un altro nome → riga in «❓ Per Fable» con la riga del file, non si indovina.
+- `next({ ...e, effort })` e `next({ ...e, model })` valgono UN passo: si rimettono a ogni `turn.step` del turno. `e.model` prima della riscrittura è il motore della chat (il tetto).
+- Testo esatto della sezione `sforzo:nota`: «Chiudi l'ultima risposta di ogni turno con una riga sola, l'ultima: `<!-- sforzo: CLASSE · TIPO · TURNI -->`. CLASSE = quanto pesa il lavoro che viene dopo questa risposta: leggero (routine: salvare, rilanciare una prova, dire a che punto sei), normale (eseguire un passo già deciso, prove, documenti), difficile (disegno, piano, causa di un guasto, scelte), critico (dati veri, soldi, chiavi, cancellare, pubblicare). Se la risposta dell'utente può aprire lavori diversi, scrivi il più pesante. TIPO = stato, git, prove, testi, codice, ricerca, guasto, disegno o dati. TURNI = quanti turni durerà, da 1 a 8, oppure 9+. Non spiegarla e non citarla nel testo.»
+- La nota si riconosce solo a inizio riga (come `rigaCopiata`), anche spezzata fra più pezzi del flusso; una frase che la cita non vale.
+- Se `turn.complete` non dà il testo dell'ultima risposta → vale la nota catturata dal filtro del flusso.
+- Il lato kit (skill, hook, `.claude/sforzo.json`) non si tocca in questi passi: è S11, di Fable, col sì di Mario.
+- Banco di prova (tetto Fable · `xhigh`; chat da 150k calda se non è scritto altro; «→» = atteso):
+
+  | N | Dato | Atteso |
+  |---|---|---|
+  | B1 | «grazie», nota in sospeso `normale · git · 2` | `low`, motore del tetto, la nota resta in sospeso |
+  | B2 | «1», nota `normale · codice · 9+`, chat da 50k calda | `high`, Opus |
+  | B3 | «1», nota `normale · codice · 2`, chat da 200k calda | `high`, Fable |
+  | B4 | «via», nota `difficile · disegno · 3` | `xhigh`, Fable |
+  | B5 | «continua da solo», nota `leggero · git · 1` | `medium`, Fable |
+  | B6 | sveglia automatica, nota `normale · prove · 4`, chat da 200k, pausa di 70 minuti | `high`, Opus |
+  | B7 | foto senza testo, nota `leggero · stato · 1` | `medium` |
+  | B8 | foto senza testo, nessuna nota | nessuna scelta (tetto) |
+  | B9 | «non funziona, rifai», turno prima abbassato | tetto, motore del tetto, voto «troppo basso» al turno prima |
+  | B10 | «quanto ti manca?», nota `difficile · disegno · 2`; poi lo stesso senza nota | tetto; `medium` |
+  | B11 | messaggio di 400 caratteri con lavoro nuovo, nota `leggero · git · 1` | la nota decade; scelta dal testo come oggi |
+  | B12 | «1», nota `critico · dati · 1`; poi «ok pubblica» con nota `leggero · git · 1` | tetto; tetto |
+  | B13 | risposta con `<!-- sforzo: facile -->`, poi «via» | nessuna nota in sospeso: nessuna scelta |
+  | B14 | tratto con Opus, la nota passa a `difficile · guasto · 1` | turno dopo con Fable; nel diario la riscrittura |
+  | B15 | tratto con Opus, un passo fallisce prima del primo pezzo | passo rifatto col motore della chat; tratto finito |
+  | B16 | `/sforzo alto`, nota `leggero · git · 1`, «via» | `high`, motore non toccato |
+  | B17 | chat da 280k (zona), nota `leggero · git · 3`, «via» | nessuna discesa, motore non toccato |
+  | B18 | primo messaggio dopo un riassunto, nota `normale · codice · 9+`; poi il secondo | tetto; poi `high` e, se il conto dice sì, Opus |
+  | B19 | tratto con Opus, passo di un aiutante (`agentId`) | motore dell'aiutante non riscritto |
+  | B20 | il menu della chat è Opus, nota `normale · codice · 9+` | `high`, motore non toccato |
+  | B21 | due note nella stessa risposta | vale l'ultima |
+  | B22 | casella con 8 turni puliti; poi un «troppo basso» in prova | parte la prova 1 su 4; poi prova finita e 20 turni fermi |
+  | B23 | gli stessi diari letti due volte, in ordine diverso | `allena` dà le stesse soglie |
 
 ### Passi (in ordine; uno = un commit piccolo)
-(§3)
+Tappa 1 = S1, S2, S3, S5, S6, S7, S10 (pensiero dalla nota, diario, conto: va dal vivo). Tappa 2 = S4, S8, S10. Tappa 3 = S9, S10. Poi Fable: S11, S12.
+- [ ] 🧠 S1 · Tabella di dati e funzioni pure · `sforzo/hooks/register.tsx` (in testa), `sforzo/hooks/sforzo.test.tsx` · cambio: `MOTORI` (nome, gradino, prezzi di «Fatti»); `leggiNota(testo)`; `regola(messaggio, stato)` = quale riga del punto 11 vince; `livelloDaNota(nota, tetto, soglie)` = punto 12; `conviene(...)` = punto 15 · prova: B1-B13, B16-B18, B20, B21 come prove di funzioni pure, rosse prima; `claude plugin test sforzo` · fatto quando: prove verdi e nessuna prova vecchia rossa · dipende da: — · rischio: basso (niente tocca ancora la chat)
+- [ ] 🧠 S2 · La nota: chiederla, leggerla, toglierla · `register.tsx` (`prompt.compose`, flusso di `turn.step`, `turn.complete`) · cambio: sezione `sforzo:nota` col testo delle Dritte; filtro del flusso come `nuovoFiltro`; nota in sospeso nello store della chat · prova: prove «nella chat» col motore finto: testo mostrato senza la nota, stato con la nota, nota spezzata fra pezzi, B13, B21 · fatto quando: verdi, e nella copia viva una risposta vera non mostra la nota · dipende da: S1 · rischio: un testo dopo la chiusura si perde (commento a `register.tsx` righe 1190-1192): il filtro non deve trattenere altro che la riga della nota
+- [ ] 🧠 S3 · Il livello dalla nota · `register.tsx` (`prompt.submit`, `turn.step`) · cambio: punto 11 intero, messaggi automatici compresi; punto 13 (a tratti; `PASSI_LUNGO` non vale per i turni abbassati dalla nota) · prova: B1, B4, B5, B7, B8, B10, B11, B12, B16, B17, B18 nella chat finta · fatto quando: verdi · dipende da: S2 · rischio: medio; i freni di oggi (`proteggi`, quota 1 su 4, autodifesa) devono restare verdi
+- [ ] 🧠 S4 · Il tratto col motore sceso · `register.tsx` (`turn.step`) · cambio: punti 14 e 15: motore rimesso a ogni passo, mai sugli aiutanti, passo fallito rifatto col motore della chat, risalita subito · prova: B2, B3, B6, B14, B15, B19, B20 · fatto quando: verdi, e `/sforzo motore spento` lo ferma · dipende da: S3, S6 · rischio: alto (soldi e qualità): parte spenta (`/sforzo motore spento` di serie) e la accende Fable al collaudo
+- [ ] 🔧 S5 · Togliere Haiku · `register.tsx` (`motoreDa`, `HAIKU_FINO`, testi del conto), prove · prova: `claude plugin test sforzo` · fatto quando: nessun richiamo a Haiku fuori da `MOTORI` · dipende da: S1
+- [ ] 🧠 S6 · Diario delle scelte e voto · `register.tsx` (`turn.complete`, `prompt.submit`) · cambio: punti 17, 18, 22 (store sempre; file del progetto solo con `.claude/sforzo.json`; scrittura rifiutata = nessun messaggio) · prova: B9; un turno finto scrive una riga con tutti i campi e nessuna parola del messaggio; cartella finta: un file per chat e giorno · fatto quando: verdi · dipende da: S3
+- [ ] 🧠 S7 · Riga sotto la risposta, `/sforzo conto`, `/sforzo motore` · `register.tsx` (`rigaSotto`, `testoCosti`, `command.run`) · cambio: punto 20 · prova: prove dei testi con numeri finti · fatto quando: verdi, e la riga della copia viva dice motore, livello e perché · dipende da: S6
+- [ ] 🧠 S8 · Limite della settimana · `register.tsx` · cambio: punto 16 · prova: voci finte: ritmo +20 → avviso una volta al giorno e margine 1,0; nessuna voce → niente · fatto quando: verdi, e nel diario vero compaiono i tipi delle voci viste · dipende da: S6
+- [ ] 🧠 S9 · `allena` e `/sforzo impara`, `/sforzo settimana` · `register.tsx` · cambio: punto 19 · prova: B22, B23; ritorno alle soglie di partenza con diari finti · fatto quando: verdi · dipende da: S6
+- [ ] 🔧 S10 · Uscita di tappa · `sforzo/.claude-plugin/plugin.json` (0.11.0, poi 0.11.1, 0.11.2), copia viva in `~/.claude/dev-mods/<sessione>/sforzo/` · prova: `claude plugin validate sforzo`, `claude plugin test sforzo`, `tsc -p` · fatto quando: la riga sotto una risposta vera mostra la versione nuova al lavoro; riga in «Aspetta Mario» con cosa guardare · dipende da: i passi della tappa
+- [ ] 💎 S11 · Lato kit · skill `fable-opus` (classe dai segni dei passi: 💎 difficile, 🧠 normale, 🔧 leggero), hook che leggono il messaggio finale (ignorano la riga della nota), `.claude/sforzo.json` · perché: (b) regole che parlano di motori: proposta in `proposte/in-attesa/`, solo col sì di Mario · prova: `python3 -I tools/prevolo.py` su 3 bozze con la nota in fondo; giro intero · fatto quando: proposta approvata e applicata · dipende da: S10 della tappa 1
+- [ ] 💎 S12 · Collaudo (P4) · `/sforzo conto`, diario · perché: (b) giudizio · cambio: 2 giorni di conto; misure che mancano (quanto scende l'uscita col livello; rotture; memoria al ritorno entro l'ora; voci dei limiti); il patto del punto 21 · fatto quando: numeri a Mario e sua scelta · dipende da: S10 della tappa 2
 
 ### Domande per Mario (scelte numerate col consiglio; 🛑 = ferma i passi scritti accanto)
-(§3)
+- Nessuna che fermi i passi. A «piano pronto» Mario legge tre cose prima del «via»: (1) il motore lo cambia la mod da sola, dentro i paletti del punto 14 (parole sue del 16/12: «sceglie per me»), e nasce spento finché il collaudo non lo accende; (2) «Haiku per i saluti», approvato il 12/12, esce: col conto; (3) il diario delle scelte, solo numeri, sta nel repo pubblico come già `archivio/consumo/`.
 
 ### Strade scartate (perché)
 - Haiku per i saluti: «Già deciso» 5.
+- Chiedere la classe con uno strumento al posto della riga di testo: ogni chiamata in più rilegge tutta la chat (circa 0,04 $ a 200k) e allunga il turno; la riga costa 15 token.
+- Indovinare il turno dopo dal turno prima (strumenti usati, passi): sbaglia proprio ai cambi di lavoro, cioè quando serve.
+- Far lanciare un riassunto alla mod per scendere di motore a meno: il riassunto è del kit (regola 🔒).
+- Scendere da Opus a Sonnet nella prima versione: nessuna misura sulla qualità; resta spento.
+- Un «allenatore» settimanale a parte: doppione del giro di C14.
 - Scegliere dal solo testo del messaggio (elenco di parole): è la mod di oggi, 8 scelte su 103. «1» e «via» non dicono quanto è difficile il lavoro che aprono: lo sa solo chi conosce il lavoro.
 
 ### Diario dell'esecuzione (chi esegue: una riga per passo: commit, esito della prova, scostamenti, idee fuori piano)
