@@ -926,5 +926,9 @@ controlla(r58.returncode == 1 and r58.stdout.startswith("⚠️ C16 è «a metà
           "B358: --tutte C16 → «a metà», uscita 1: " + repr(r58.stdout[:80]))
 r58 = tutte58("C99")
 controlla(r58.returncode == 0 and "si può dire «fatto»" in r58.stdout, "B358: --tutte C99 senza righe → «fatto», uscita 0: " + repr(r58.stdout[:80]))
+with open(os.path.join(tmp58, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+    f.write("## 0. Aspetta Mario\n- 19/12 · 🔎 · 🟡 Principale r1 · 📮 B30 · Apri https://esempio.it/una/pagina/lunga → guarda il tasto\n\n## 1. Lavori\n")
+r58 = tutte58()
+controlla("| 1 | 🔎 B30 · Apri (link) → guarda il tasto | — |" in r58.stdout, "B358: link tolti dalla tabella (tagliati non funzionano): " + repr(r58.stdout[-90:]))
 print(f"ERRORI: {errori}")
 sys.exit(1 if errori else 0)
