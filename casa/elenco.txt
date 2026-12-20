@@ -92,6 +92,7 @@ uguale  tools/domanda.py
 uguale  tools/estrai-kit.py
 uguale  tools/gemello-token.py
 uguale  tools/giri-fermi.py
+uguale  tools/installa-kit.py
 uguale  tools/lavoro.py
 uguale  tools/numero-scheda.py
 uguale  tools/pacco.py
@@ -128,6 +129,7 @@ uguale  tools/test-foto-chieste.py
 uguale  tools/test-gemello-token.py
 uguale  tools/test-giri-fermi.py
 modello  tools/test-guardia.py
+uguale  tools/test-installa-kit.py
 uguale  tools/test-handoff-check.py
 uguale  tools/test-hook-mancante.py
 uguale  tools/test-hook-vivi.py

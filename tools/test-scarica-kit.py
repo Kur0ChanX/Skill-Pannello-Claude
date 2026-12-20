@@ -44,7 +44,8 @@ class Fonte(http.server.SimpleHTTPRequestHandler):
 
 # Il kit finto: 5 file (uno è un modello), ognuno col suo testo «da».
 FILE = {"a.txt": "uno\n", "b.txt": "due\n", "c.txt": "tre\n", "tools/d.py": "print(4)\n"}
-MODELLO = ("CLAUDE.md", "casa/modelli/CLAUDE.md.modello", "# Progetto <PROGETTO>\n")
+# il segnaposto si scrive a pezzi: intero, manifesto-kit.py vorrebbe questa prova «modello» (E46)
+MODELLO = ("CLAUDE.md", "casa/modelli/CLAUDE.md.modello", "# Progetto <" + "PROGETTO>\n")
 
 
 def pubblica(fonte, commit, numero, file=FILE, rotto=None):
