@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (20/12/2026 14:59 ora italiana)
+# Ultimo messaggio di Mario (20/12/2026 19:12 ora italiana)
 
-1
+possiamo aggiungere lettere parole nelle preferenze? quanto è il limite attuale controlla
