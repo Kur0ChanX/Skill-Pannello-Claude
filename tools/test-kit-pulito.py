@@ -36,11 +36,14 @@ def righe_di(radice, p):
 
 def da_guardare(radice):
     kit = carica("manifesto_kit", os.path.join(QUI, "manifesto-kit.py")).Kit(radice)
+    guasti = [f"{motivo}: {dove}" for motivo, dove in kit.problemi]
+    if guasti or not kit.tipi:  # K7.1: con gli elenchi rotti i file da guardare non si sanno: mai «0 punti»
+        return None, guasti or ["l'elenco è vuoto: casa/elenco.txt"]
     file = {kit.da(p) for p in kit.tipi}
     for cartella in ("casa/modelli", "proposte"):
         for r, _, nomi in os.walk(os.path.join(radice, cartella)):
             file |= {os.path.relpath(os.path.join(r, n), radice).replace(os.sep, "/") for n in nomi}
-    return sorted(f for f in file if os.path.isfile(os.path.join(radice, *f.split("/"))))
+    return sorted(f for f in file if os.path.isfile(os.path.join(radice, *f.split("/")))), []
 
 
 def giro(radice):
@@ -51,7 +54,13 @@ def giro(radice):
     permessi = {h.lower() for h in righe_di(radice, PERMESSI)}
     eccezioni = {tuple(x.strip() for x in r.split(" · ", 1)) for r in righe_di(radice, ECCEZIONI) if " · " in r}
     punti = fuori = 0
-    for p in da_guardare(radice):
+    file, guasti = da_guardare(radice)
+    if guasti:
+        print(f"ELENCHI ROTTI ({len(guasti)}): {guasti[0]}")
+        print("il giro della pulizia non sa quali file guardare e non può dire «pulito»: "
+              "prima `python3 -I tools/manifesto-kit.py --controlla`")
+        return 2
+    for p in file:
         with open(os.path.join(radice, *p.split("/")), encoding="utf-8", errors="replace") as f:
             testo = f.read().split("\n")
         for n, riga in enumerate(testo, 1):
@@ -68,7 +77,7 @@ def giro(radice):
     return 1 if fuori else 0
 
 
-# --- i 7 casi su file finti ---
+# --- i casi su file finti ---
 def finto(testo, eccezioni="", cartella=None):
     d = tempfile.mkdtemp(dir=cartella)
     subprocess.run(["git", "init", "-q"], cwd=d, check=True)
@@ -116,6 +125,18 @@ def prova():
             senza = lancia(d, env=dict(os.environ, **{ANNIDATO: "1"}))[0]
             return senza == 0 and lancia(d, "--giro")[0] == 1
         casi.append(("7 senza argomenti non guarda i file veri; --giro sì", caso7))
+
+    def rotto(guasta):
+        d = finto(f"scrivi a {posta}\n", cartella=base)
+        guasta(os.path.join(d, "casa", "elenco.txt"))
+        c, u = lancia(d, "--giro")
+        return c == 2 and "ELENCHI ROTTI" in u and "punti ·" not in u
+
+    def storpia(elenco):
+        with open(elenco, "a", encoding="utf-8") as f:
+            f.write("uguale  docs/due parole.md\n")
+    casi.append(("8 senza l'elenco: esce 2, mai «0 punti» (K7.1)", lambda: rotto(os.remove)))
+    casi.append(("8b una riga dell'elenco scritta male: esce 2 (K7.1)", lambda: rotto(storpia)))
     rossi = []
     for nome, f in casi:
         try:
