@@ -1,19 +1,18 @@
-# Ultima risposta di Claude (20/12/2026 20:46 ora italiana)
+# Ultima risposta di Claude (20/12/2026 22:12 ora italiana)
 
-Ho capito: testo nuovo (versione 45), col ragionamento in inglese e le risposte sempre in italiano.
+No, non è ancora finito. Dei 5 pezzi del lavoro ne ho fatti 4. Ho provato tutto e salvato su GitHub.
 
 ✅ **FATTO**
-- La domanda è chiusa. Il testo nuovo è pronto e salvato su GitHub. Prove tutte verdi.
-- Da adesso ragiono in inglese. A te scrivo sempre in italiano.
+- **Il punto di domanda dice il vero:** conta domande e cose da fare, e se la chat si ferma il titolo diventa giallo.
+- **Ogni domanda nuova viene salvata intera,** così si può riproporre uguale.
+- **Lo strumento della riproposta:** sceglie una domanda e una cosa da fare rimaste indietro. Prima le decisive e le importanti, poi le più vecchie, e girano a turno. I controlli non li ripropone mai.
+- **Le regole del kit** dicono di riproporle in fondo ai messaggi.
+- **Manca …
 
-───
-💡 **PARERE**
-- Incolla lo stesso testo in tutti e tre gli account. Se i testi sono diversi, le chat si comportano in modo diverso.
+## Domande a Mario
 
-───
-👉 **DA FARE TU**
-**A cosa serve:** così ogni chat di Claude, nei tuoi tre account, usa le regole nuove.
-1. Copia il testo del riquadro qui sotto (4.871 caratteri).
-```
-v45 · 20/12/2026
-Queste …
+❓ **DOMANDE**
+**DOMANDA B354 · 🔁 te la ripropongo**
+📌 Di cosa parliamo: il testo nuovo delle regole di lavoro che ogni chat legge all'avvio, più due procedure (quella per le chat che lavorano insieme e un'altra). Te l'avevo mandato in chat il 20/12; il testo sta anche nella cartella archivio/C17/rapporti/18-K15-regole/.
+1 · Sì, applica il testo così (consiglio)
+2 · No, cambia qualcosa: scrivimi cosa
