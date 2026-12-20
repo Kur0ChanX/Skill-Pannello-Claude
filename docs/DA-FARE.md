@@ -22,6 +22,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 20/12 · 📒 Casa del Kit r20 · 📮 B362 · ❓ C12, lo studio che mi hai mandato: 1 · Sì, versione 46 con tutti i 15 ritocchi (consiglio) · 2 · Solo alcuni: scrivimi i numeri della tabella · 3 · No, resta la versione 45
 - 20/12 · 📒 Casa del Kit r20 · 📮 B359 · 👉 C17: incollare le Preferenze v45 (testo in chat il 20/12, B361 «1») nel riquadro delle istruzioni di claude.ai, nei tre account: https://claude.ai/settings
 - 20/12 · 📒 Casa del Kit r16 · 📮 B354 · ❓ C17, le regole di lavoro che ogni chat legge all'avvio, più due procedure (quella per le chat che lavorano insieme e quella p: 1 · Sì, applica il testo così . 👍 Pro: le regole dicono la strada vera e passo subito all'aper (consiglio) · 2 · No, cambia qualcosa: scrivimi cosa. 👍 Pro: il testo esce come lo vuoi tu. 👎 Contro: l'aper
 - 20/12 · 📒 Casa del Kit r16 · 📮 B355 · 👉 C17: su GitHub aggiungere il ramo nuovo alla regola «Rami protetti» (2 minuti, passi in chat il 20/12): https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules → «Rami protetti» → «Add target» → nome `claude/kit-ramo-definitivo` → «Save changes». Serve prima dell'apertura della casa del kit; poi «fatto» e lo controllo io da qui (`gh api …/rules/branches/…`).
