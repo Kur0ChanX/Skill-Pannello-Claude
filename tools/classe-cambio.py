@@ -73,7 +73,8 @@ RIGA_NUOVA = re.compile(r'uguale  (tools/test-[A-Za-z0-9_.-]+\.(?:py|mjs))')  # 
 RIGA_ELENCO = re.compile(r'(uguale|modello|solo-se-manca)[ \t]+([^\s#]+)')  # un nome solo, senza `#`, e niente in coda
 # nomi PIEGATI (già passati da `chiave`): dicono solo «guardato» e l'etichetta del rosso
 PROGRAMMI = chiavi('tools/' + n for n in ('classe-cambio.py', 'pubblica-kit.py', 'manifesto-kit.py',
-                                          'test-kit-pulito.py', 'test-kit-pulito.mjs', 'installa-kit.py'))
+                                          'test-kit-pulito.py', 'test-kit-pulito.mjs', 'installa-kit.py',
+                                          'test-file-del-si.py'))  # il giudice del file del sì (collaudo-2, K8.1)
 PROVE_CASA = chiavi(f'tools/test-{n}.{e}' for n in ('classe-cambio', 'pubblica-kit', 'manifesto-kit', 'installa-kit')
                     for e in ('py', 'mjs'))
 CARTELLE = ('.github', 'casa', '.claude/hooks', '.claude/agents', '.claude/skills', 'docs/kit-progetto',

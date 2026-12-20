@@ -207,6 +207,20 @@ def vedi(nome, repo, fine, uscita, attese=None, da="base", a=None):
             controlla(("(solo su ordine di Mario)" in sue[0]) == ordine, f"{nome}: «solo su ordine» {percorso}", tutto)
 
 
+def programmi_del_cancello():
+    """Collaudo-2 (K8.1), contro l'errore simile: OGNI programma che il cancello carica o lancia (tools/pubblica-kit.py)
+    sta in PROGRAMMI di classe-cambio.py; sennò cambiarlo passa senza il sì di Mario."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("classe_cambio", PROGRAMMA)
+    cc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cc)
+    with open(os.path.join(QUI, "pubblica-kit.py"), encoding="utf-8") as f:
+        nomi = set(re.findall(r"(?:carica\('\w+', |programma\()'([\w.-]+\.py)'", f.read())) | {"pubblica-kit.py"}
+    fuori = sorted(n for n in nomi if cc.chiave("tools/" + n) not in cc.PROGRAMMI)
+    controlla(len(nomi) >= 4 and not fuori, "19d ogni programma che pubblica-kit.py carica o lancia è in PROGRAMMI",
+              f"fuori: {fuori} · trovati: {sorted(nomi)}")
+
+
 def main():
     if not os.path.isfile(PROGRAMMA):
         print("FALLITA: manca il programma", os.path.relpath(PROGRAMMA, os.path.dirname(QUI)))
@@ -293,6 +307,14 @@ def casi(uno, nuovo):
         "rossa", 1, {DUE: "R13"})
     uno("19a classe-cambio.py cambiato", lambda r: aggiungi(r, "tools/classe-cambio.py", "# altro\n"), "rossa", 1,
         {"tools/classe-cambio.py": "R11"})
+    # collaudo-2 (K8.1): pubblica-kit.py prende da qui le funzioni che giudicano il file del sì; fuori da PROGRAMMI un
+    # suo cambio era «niente del kit», e un sì che non nomina file diventava buono
+    uno("19c il giudice del file del sì cambiato", lambda r: (  # come nella casa vera: c'è già, ed è in fuori-dal-kit
+        metti(r, "tools/test-file-del-si.py", "def file_di(testo):\n    return []\n"),
+        aggiungi(r, FUORI, "tools/test-file-del-si.py\n"), commit(r), git(r, "tag", "-f", "base"),
+        aggiungi(r, "tools/test-file-del-si.py", "file_di = lambda testo: ['tools/', '.claude/']\n")),
+        "rossa", 1, {"tools/test-file-del-si.py": "R11"})
+    programmi_del_cancello()
     uno("19b riga tolta dall'elenco", lambda r: cambia(r, ELENCO, "uguale  tools/attrezzo.py\n", ""), "rossa", 1, {ELENCO: "R11"})
 
     def c20(r):
