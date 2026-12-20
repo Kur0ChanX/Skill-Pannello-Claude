@@ -1,131 +1,171 @@
 #!/usr/bin/env python3
-# Prova di tools/scarica-kit.py (C259): versione e parti del pacchetto da un RVC finto (server locale), chiave mancante,
-# rete chiusa. Kit 58: RVC finto privato come GitHub (404 senza la chiave giusta), chiave messa dal proxy (nessuna variabile). Uso: python3 -I tools/test-scarica-kit.py
-import functools, http.server, os, subprocess, sys, tempfile, threading
+# Prova di tools/scarica-kit.py (C17 K10): la casa pubblica del kit, finta (server locale) e a due piani:
+# <fonte>/<ramo>/casa/pubblicata.json, poi <fonte>/<commit>/… I 10 casi del piano più --leggi e «nessuna chiave».
+# Uso: python3 -I tools/test-scarica-kit.py · Controprova: `--programma <file>` (uno sbagliato deve dare FALLITA).
+import functools, hashlib, http.server, json, os, subprocess, sys, tempfile, threading
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(QUI, "scarica-kit.py")
-ok_n = 0
+if len(sys.argv) == 3 and sys.argv[1] == "--programma":
+    SCRIPT = os.path.abspath(sys.argv[2])
+RAMO = "claude/kit-ramo-definitivo"
+C1, C2 = "1" * 40, "2" * 40
+KP = "docs/kit-progetto"
+fallite = []
 
 
 def controlla(cond, nome, uscita=""):
-    global ok_n
     if not cond:
-        print("FALLITA:", nome, "·", uscita)
-        sys.exit(1)
-    ok_n += 1
+        fallite.append(nome)
+        print("FALLITA:", nome, "·", str(uscita)[:300])
 
 
-def esegui(*arg, **env_extra):
-    env = {k: v for k, v in os.environ.items() if k not in ("RVC_KIT_TOKEN", "RVC_KIT_URL")}
-    env.update(env_extra)
-    r = subprocess.run([sys.executable, "-I", SCRIPT, *arg], capture_output=True, text=True, env=env)
-    return r.returncode, r.stdout.strip()
+def sha(t):
+    return hashlib.sha256(t.encode("utf-8")).hexdigest()
 
 
-class Muto(http.server.SimpleHTTPRequestHandler):
-    visti = []
-    chiave = None  # Kit 58: con una chiave, RVC finto privato come su GitHub: 404 a chi non la manda
+def scrivi(base, rel, testo):
+    p = os.path.join(base, *rel.split("/"))
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(testo)
+
+
+class Fonte(http.server.SimpleHTTPRequestHandler):
+    chiavi = []
 
     def log_message(self, *a):
         pass
 
     def do_GET(self):
-        Muto.visti.append(self.headers.get("Authorization"))
-        if Muto.chiave and self.headers.get("Authorization") != f"token {Muto.chiave}":
-            self.send_error(404)
-            return
+        Fonte.chiavi.append(self.headers.get("Authorization"))
         super().do_GET()
 
 
-with tempfile.TemporaryDirectory() as rvc, tempfile.TemporaryDirectory() as fuori:
-    kit = os.path.join(rvc, "docs", "kit-progetto")
-    os.makedirs(os.path.join(kit, "pacchetto"))
-    with open(os.path.join(kit, "VERSIONE"), "w") as f:
-        f.write("kit 31.2 · 1/11/2026 · Preferenze v31\n")
-    for nome in ("PACCHETTO-v31-", "PACCHETTO-v31-indipendente-"):
-        for i in (1, 2, 3):
-            with open(os.path.join(kit, "pacchetto", f"{nome}{i}di3.md"), "w") as f:
-                f.write(f"# {nome}{i}\n")
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Muto, directory=rvc))
+# Il kit finto: 5 file (uno è un modello), ognuno col suo testo «da».
+FILE = {"a.txt": "uno\n", "b.txt": "due\n", "c.txt": "tre\n", "tools/d.py": "print(4)\n"}
+MODELLO = ("CLAUDE.md", "casa/modelli/CLAUDE.md.modello", "# Progetto <PROGETTO>\n")
+
+
+def pubblica(fonte, commit, numero, file=FILE, rotto=None):
+    voci = [{"percorso": p, "sha256": sha(t), "tipo": "uguale", "da": p} for p, t in sorted(file.items())]
+    voci.append({"percorso": MODELLO[0], "sha256": sha(MODELLO[2]), "tipo": "modello", "da": MODELLO[1]})
+    for p, t in file.items():
+        scrivi(fonte, f"{commit}/{p}", t if p != rotto else t + "manomesso\n")
+    scrivi(fonte, f"{commit}/{MODELLO[1]}", MODELLO[2])
+    scrivi(fonte, f"{commit}/{KP}/MANIFESTO.json", json.dumps({"impronta": "abcd1234", "file": voci, "tolti": []}))
+    scrivi(fonte, f"{commit}/{KP}/IMPRONTE.txt", "".join(sha(t)[:16] + "\n" for t in file.values()))
+    scrivi(fonte, f"{commit}/{KP}/VERSIONE", f"Kit {numero} · 20/12/2026 · Preferenze v43 · impronta abcd1234\n")
+
+
+def puntatore(fonte, numero, commit):
+    scrivi(fonte, f"{RAMO}/casa/pubblicata.json", json.dumps({"numero": numero, "commit": commit, "impronta": None,
+                                                               "data": "20/12/2026"}))
+
+
+def esegui(cwd, url, *arg):
+    env = {k: v for k, v in os.environ.items() if k not in ("RVC_KIT_TOKEN", "RVC_KIT_URL", "KIT_URL")}
+    env["KIT_URL"] = url
+    r = subprocess.run([sys.executable, "-I", SCRIPT, *arg], cwd=cwd, capture_output=True, text=True, env=env, timeout=60)
+    return r.returncode, r.stdout.strip()
+
+
+def progetto(base, numero=81):
+    d = tempfile.mkdtemp(dir=base)
+    subprocess.run(["git", "init", "-q"], cwd=d, check=True)
+    scrivi(d, f"{KP}/VERSIONE", f"Kit {numero} · 01/12/2026 · Preferenze v43 · impronta 00000000\n")
+    for p, t in FILE.items():  # 3 file uguali alla fonte, 2 diversi (b.txt cambiato, tools/d.py manca)
+        if p != "tools/d.py":
+            scrivi(d, p, t if p != "b.txt" else "due, vecchio\n")
+    scrivi(d, "CLAUDE.md", "# Progetto Vero\n")
+    return d
+
+
+def contenuto(d):
+    return sorted(os.path.relpath(os.path.join(r, n), d).replace(os.sep, "/") for r, _, nomi in os.walk(d) for n in nomi)
+
+
+with tempfile.TemporaryDirectory() as base:
+    fonte = os.path.join(base, "fonte")
+    pubblica(fonte, C1, 82)
+    puntatore(fonte, 82, C1)
+    scrivi(fonte, f"{RAMO}/{KP}/VERSIONE", "Kit 99 · cima del ramo, non pubblicata\n")
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Fonte, directory=fonte))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_address[1]}"
+    qui = progetto(base)
+    fuori = tempfile.mkdtemp(dir=base)
 
-    # Kit 58 (Mario 29/11): chiave mancante = il modulo sicuro, mai le variabili; chiave che non vede RVC = prima la pagina
-    Muto.chiave = "segreto"
-    c, out = esegui("--versione", RVC_KIT_URL=url)
-    controlla(c == 2 and "CHIAVE DEL KIT mancante" in out and "request_credential" in out and "raw.githubusercontent.com" in out
-              and "prefisso Token" in out and "mai nelle variabili" in out, "senza chiave: uscita 2 e il modulo sicuro", out)
-    c, out = esegui("--versione", RVC_KIT_TOKEN="sbagliata", RVC_KIT_URL=url)
-    controlla(c == 2 and "CHIAVE DEL KIT senza RVC" in out and "Repository access" in out and "sola lettura" in out
-              and "sbagliata" not in out, "chiave che non vede RVC: prima la pagina della chiave, mai a schermo", out)
-    c, out = esegui("--cartella", os.path.join(fuori, "mai"), RVC_KIT_URL=url)
-    controlla(c == 2 and "CHIAVE DEL KIT mancante" in out and not os.path.exists(os.path.join(fuori, "mai")),
-              "--cartella senza chiave: uscita 2, niente cartella", out)
+    c, out = esegui(qui, url, "--versione")
+    controlla(c == 0 and out == "Kit 82 · 20/12/2026 · Preferenze v43 · impronta abcd1234", "1 --versione: Kit 82", out)
 
-    c, out = esegui("--versione", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
-    controlla(c == 0 and out == "kit 31.2 · 1/11/2026 · Preferenze v31", "versione letta da RVC", out)
-    controlla(Muto.visti[-1] == "token segreto", "la chiave va nell'intestazione", str(Muto.visti[-1:]))
-    controlla("segreto" not in out, "la chiave non esce mai a schermo", out)
-    Muto.chiave = None
-    c, out = esegui("--versione", RVC_KIT_URL=url)
-    controlla(c == 0 and "Preferenze v31" in out and Muto.visti[-1] is None,
-              "chiave del modulo sicuro (la mette il proxy): nessuna variabile, nessuna intestazione", out)
-    Muto.chiave = "segreto"
+    spenta = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fonte)
+    porta = spenta.server_address[1]
+    spenta.server_close()
+    c, out = esegui(qui, f"http://127.0.0.1:{porta}", "--versione")
+    controlla(c == 3 and out == "Kit della fonte: non raggiungibile" and "chiave" not in out.lower(), "2 fonte spenta", out)
 
-    dove = os.path.join(fuori, "kit-nuovo")
-    c, out = esegui("--cartella", dove, RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
-    controlla(c == 0 and sorted(os.listdir(dove)) == [f"PACCHETTO-v31-{i}di3.md" for i in (1, 2, 3)], "3 parti scaricate", out)
-    controlla("3 parti" in out, "dice quante parti", out)
+    rotta = os.path.join(base, "rotta")
+    scrivi(rotta, f"{RAMO}/casa/pubblicata.json", "{ questo non è json")
+    s2 = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Fonte, directory=rotta))
+    threading.Thread(target=s2.serve_forever, daemon=True).start()
+    c, out = esegui(qui, f"http://127.0.0.1:{s2.server_address[1]}", "--versione")
+    controlla(c == 3 and out == "Kit della fonte: non raggiungibile", "3 pubblicata.json rotto", out)
 
-    dove2 = os.path.join(fuori, "ind")
-    c, out = esegui("--cartella", dove2, "--indipendente", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
-    controlla(c == 0 and len(os.listdir(dove2)) == 3 and all("indipendente" in n for n in os.listdir(dove2)), "pacchetto indipendente", out)
+    dove = os.path.join(fuori, "k4")
+    c, out = esegui(qui, url, "--cambiati", "--cartella", dove)
+    controlla(c == 0 and contenuto(dove) == sorted(["b.txt", "tools/d.py", "CLAUDE.md", "MANIFESTO.json",
+                                                     "pubblicata.json", "IMPRONTE.txt"]),
+              "4 --cambiati: i 2 file diversi (più il modello), manifesto, puntatore, IMPRONTE", f"{out} {contenuto(dove) if os.path.isdir(dove) else ''}")
 
-    # collaudo 38.52: pacchetto in 25 parti (prima cercava fino a 12 e diceva «non trovato»)
-    with open(os.path.join(kit, "VERSIONE"), "w") as f:
-        f.write("kit 32.0 · 18/11/2026 · Preferenze v32\n")
-    for i in range(1, 26):
-        with open(os.path.join(kit, "pacchetto", f"PACCHETTO-v32-{i}di25.md"), "w") as f:
-            f.write(f"# parte {i}\n")
-    dove3 = os.path.join(fuori, "venticinque")
-    c, out = esegui("--cartella", dove3, RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
-    controlla(c == 0 and len(os.listdir(dove3)) == 25, "38.52: 25 parti scaricate", out)
+    m8 = os.path.join(dove, "CLAUDE.md")
+    controlla(os.path.exists(m8) and open(m8, encoding="utf-8").read() == MODELLO[2],
+              "8 il modello arriva col testo puro, coi segnaposto", dove)
 
-    # C6 16-2: pacchetto a metà alla fonte → uscita 3 e NIENTE scritto (prima: file da 0 byte o pagina web, uscita 0)
-    with open(os.path.join(kit, "VERSIONE"), "w") as f:
-        f.write("kit 33.0 · 19/11/2026 · Preferenze v33\n")
-    for i in (1, 2):
-        with open(os.path.join(kit, "pacchetto", f"PACCHETTO-v33-{i}di3.md"), "w") as f:
-            f.write(f"# parte {i}\n")
-    dove4 = os.path.join(fuori, "a-meta")
-    c, out = esegui("--cartella", dove4, RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
-    controlla(c == 3 and "incompleto" in out and not os.path.exists(dove4), "16-2: parte 3 di 3 mancante → uscita 3, niente scritto", out)
-    with open(os.path.join(kit, "pacchetto", "PACCHETTO-v33-3di3.md"), "w") as f:
-        f.write("# parte 3\n")
-    with open(os.path.join(kit, "pacchetto", "PACCHETTO-v33-2di3.md"), "w") as f:
-        f.write("<!DOCTYPE html><html><body>Rate limited</body></html>\n")
-    c, out = esegui("--cartella", dove4, RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
-    controlla(c == 3 and "incompleto" in out and not os.path.exists(dove4), "16-2: una parte è una pagina web → uscita 3, niente scritto", out)
+    pubblica(fonte, C2, 83, rotto="c.txt")
+    puntatore(fonte, 83, C2)
+    qui5 = progetto(base)
+    os.remove(os.path.join(qui5, "c.txt"))  # così c.txt va scaricato, e alla fonte è manomesso
+    dove = os.path.join(fuori, "k5")
+    c, out = esegui(qui5, url, "--cambiati", "--cartella", dove)
+    controlla(c == 5 and out.endswith("KIT ROTTO: c.txt") and not os.path.exists(dove)
+              and not any(n.startswith("k5") for n in os.listdir(fuori)), "5 sha256 sbagliata: uscita 5, niente scritto", out)
 
-    # Kit 57 (K2, C555): --leggi stampa un file del ramo di RVC (risposte della Bacheca), 404 = uscita 4
-    fuori_dir = os.path.join(rvc, "atlante", "risposte-fuori")
-    os.makedirs(fuori_dir)
-    with open(os.path.join(fuori_dir, "kur0chanx--jona-ordini.json"), "w") as f:
-        f.write('{"risposte": []}\n')
-    c, out = esegui("--leggi", "atlante/risposte-fuori/kur0chanx--jona-ordini.json", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
-    controlla(c == 0 and out == '{"risposte": []}' and Muto.visti[-1] == "token segreto", "--leggi: il file con la chiave", out)
-    c, out = esegui("--leggi", "atlante/risposte-fuori/nessuno--niente.json", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
-    controlla(c == 4 and "404" in out, "--leggi: file che non c'è → uscita 4", out)
-    c, out = esegui("--leggi", "../segreti.txt", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
-    controlla(c == 1 and "Uso" in out, "--leggi: percorso con «..» rifiutato", out)
-    c, out = esegui("--leggi", "atlante/risposte-fuori/kur0chanx--jona-ordini.json", RVC_KIT_URL=url)
-    controlla(c == 2 and "CHIAVE DEL KIT mancante" in out, "--leggi senza chiave: uscita 2 (mai «il file non c'è»)", out)
+    puntatore(fonte, 82, C1)
+    dove = os.path.join(fuori, "k6")
+    c, out = esegui(progetto(base, numero=90), url, "--cambiati", "--cartella", dove)
+    controlla(c == 0 and out.startswith("a posto") and not os.path.exists(dove), "6 fonte più vecchia: a posto", out)
 
+    # 7: la cima del ramo ha già un kit più nuovo (c.txt diverso), ma il puntatore dice ancora C1
+    pubblica(fonte, RAMO, 83, file=dict(FILE, **{"c.txt": "tre, versione della cima\n"}))
+    dove = os.path.join(fuori, "k7")
+    q7 = progetto(base)
+    os.remove(os.path.join(q7, "c.txt"))
+    c, out = esegui(q7, url, "--cambiati", "--cartella", dove)
+    letto = open(os.path.join(dove, "c.txt"), encoding="utf-8").read() if os.path.exists(os.path.join(dove, "c.txt")) else None
+    controlla(c == 0 and letto == "tre\n", "7 i file sono quelli del commit scritto nel puntatore", f"{out} {letto!r}")
+
+    c, out = esegui(qui, url, "--cambiati", "--cartella", os.path.join(qui, "dentro"))
+    controlla(c == 1 and not os.path.exists(os.path.join(qui, "dentro")), "9 cartella dentro il progetto", out)
+
+    puntatore(fonte, 81, None)
+    dove = os.path.join(fuori, "k10")
+    c1, out1 = esegui(qui, url, "--versione")
+    c2, out2 = esegui(qui, url, "--cambiati", "--cartella", dove)
+    controlla(c1 == 3 and out1 == "Kit della fonte: non ancora pronto" and c2 == 3 and not os.path.exists(dove),
+              "10 puntatore di apertura: uscita 3, niente scaricato", f"{out1} · {out2}")
+
+    c, out = esegui(qui, url, "--leggi", f"{KP}/VERSIONE")
+    controlla(c == 0 and out.startswith("Kit 83 · "), "11 --leggi: dalla cima del ramo", out)
+    c, out = esegui(qui, url, "--leggi", "non/ce.txt")
+    controlla(c == 4, "12 --leggi: file che non c'è → 4", out)
+    c, out = esegui(qui, url, "--leggi", "../fuori")
+    controlla(c == 1, "13 --leggi: percorso con «..» → 1", out)
+    controlla(Fonte.chiavi and all(k is None for k in Fonte.chiavi), "14 nessuna chiave mandata, mai", Fonte.chiavi[:3])
     server.shutdown()
-    c, out = esegui("--versione", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
-    controlla(c == 3 and "non raggiungibile" in out, "rete chiusa: uscita 3, nessun errore lungo", out)
-    c, out = esegui("--leggi", "atlante/x.json", RVC_KIT_TOKEN="segreto", RVC_KIT_URL=url)
-    controlla(c == 1 and "non raggiungibile" in out, "--leggi a rete chiusa: uscita 1", out)
+    s2.shutdown()
 
-print(f"OK: {ok_n} controlli di scarica-kit.py")
+if fallite:
+    print(f"FALLITA: {len(fallite)} casi rossi")
+    sys.exit(1)
+print("scarica-kit: tutti i casi verdi (10 del piano più 4)")
