@@ -49,6 +49,66 @@ A ogni messaggio la mod sceglie da sola motore e livello di pensiero giusti per 
 - P3 (Opus) Prove prima del codice, poi il codice, poi la copia viva.
 - P4 (Fable) Collaudo dal vivo: 2 giorni di conto. Patto con Mario: se non sceglie o non risparmia, si spegne.
 
+## Piano «Sforzo che sceglie motore e pensiero» (Fable, Casa del Kit r18, 20/12 14:00) · Stato: §1 in corso · §2 da fare · §3 da fare · Primo passo aperto: —
+Sigillo: (lo scrive `piano.py pronto`)
+Lettura a freddo: (da fare, dopo §3)
+Sezioni: §1 il disegno (scelte, tabella, conto, nota) · §2 come impara e cosa vede Mario · §3 passi per Opus, banco di prova, domande per Mario. Fine del tempo 1: 20/12 ~15:00 (tetto di un'ora, C17 L1).
+
+### Parole di Mario (intere)
+- Le due frasi del 16/12 (09:28 e 09:35) in testa a questo file, sezione «Parole di Mario».
+- 16/12 11:42: «attenzione non voglio rovinare tutti i token usati con fable per creare un kit certosino  con opus uso opis solo se non cambia la qualità del kot finale se no a cosa abbiamo usato Fable?»
+- 16/12 07:30 e 08:01 (in `docs/lavori-in-corso/C1-sforzo-e-kit.md`, sezione «16/12»): la mod «non funziona nulla» (8 scelte su 103 risposte).
+- Il patto (P4): se dopo 2 giorni di conto non sceglie o non risparmia, si spegne.
+
+### Già deciso (una riga di perché ciascuna): chi esegue non le riapre
+1. **Due leve, due ritmi.** Il pensiero si sceglie a ogni turno; il motore solo a tratti. Perché: cambiare pensiero tiene la memoria della chat (7 volte su 8), cambiare motore la fa riscrivere tutta (misure in «Fatti»).
+2. **Il tetto lo mette Mario.** Motore e livello che Mario sceglie dal menu sono il tetto: la mod scende da lì e lì risale. Sopra il tetto va solo per un turno e solo con le sue parole («pensaci bene»). Perché: regola di fondo 2 e «motore solo verso il basso» (12/12).
+3. **Si scende solo con una ragione certa**: la nota di Claude sul lavoro che viene, un saluto senza lavoro, la parola «rapido». Nel dubbio resta il tetto. Perché: regola di fondo 1; sbagliare verso l'alto costa token, sbagliare verso il basso costa la fiducia di Mario.
+4. **Il lavoro «critico» non si abbassa mai** e la mod non impara mai a toglierlo (dati veri, soldi, chiavi, cose che non si annullano, pubblicare). Perché: paletto 7 di «Come impara da sola».
+5. **«Haiku per i saluti»: fuori.** Perché: in una chat da 200k rispondere a «grazie» col motore di adesso costa circa 0,04 $ di rilettura; passare a Haiku fa riscrivere la chat per Haiku (sopra 100k: circa 0,20 $). Costa 5 volte di più e non risparmia niente nemmeno nelle chat corte (stima coi prezzi di «Fatti»). Al saluto si abbassa solo il pensiero.
+6. **Si impara dentro fasce scritte** (B33 = 1): da sola la mod sposta solo soglie e livelli dentro la fascia di ogni casella; una regola nuova chiede il sì di Mario. I numeri della settimana entrano nel giro di C14: nessun «allenatore» doppio.
+7. **Il diario delle scelte è fatto solo di numeri e sigle**, mai parole dei messaggi: un file per chat e per giorno. Perché: repo pubblico; due chat insieme non si pestano.
+8. **L'allenamento «da ferma» gira in locale**, all'avvio della prima chat del giorno, ed è un calcolo che dà sempre lo stesso risultato dagli stessi diari: zero token, zero minuti di GitHub, nessun conflitto fra due chat.
+9. **Il risparmio si chiama stima** ed è a prezzi di listino: con l'abbonamento il vero limite è quello settimanale, e i pesi dei motori non sono pubblici.
+
+### Non toccare (file e lavori delle altre chat)
+- `main`, `sessioni/`, `.claude-plugin/` (il negozio): solo col sì di Mario. `sforzo/` si tocca solo sul ramo di lavoro; pubblicarla resta col sì di Mario.
+- Hook e regole del kit (`.claude/hooks/`, `docs/kit-progetto/`): questo piano non li cambia. Dove la mod e il kit si toccano (la nota, il diario da salvare) c'è un passo a parte, con la sua proposta.
+
+### Pensieri difficili (- [x] tema · dove sta, oppure «non serve: perché»)
+- [ ] Cosa vuole davvero Mario, e cosa non ha chiesto
+- [ ] Cosa la piattaforma lascia fare alla mod (motore, livello, token, riassunto): fatti in `archivio/C13/mod-oggi-2026-12-20.md`
+- [ ] Chi decide la classe del lavoro: la nota di Claude, la sua forma, cosa succede se manca
+- [ ] La tabella «lavoro → motore e livello»
+- [ ] Il conto «conviene cambiare motore?»
+- [ ] I casi veri di Mario (foto sola, «1», «continua da solo», «via», protesta lunga, «grazie», domanda sullo stato)
+- [ ] Occhio critico: doppioni col kit, annulla, senza rete, due chat insieme, il giorno dopo, errori
+- [ ] Come impara: voto, caselle, fasce, prove a scendere, ritorno alle soglie di prima
+- [ ] Dove vivono i dati (computer della chat, GitHub, progetti senza kit)
+- [ ] Cosa vede Mario: riga, conto, riga della settimana, avviso sul limite di Fable
+- [ ] Il patto dei 2 giorni: quando «sceglie» e quando «risparmia» (numeri)
+- [ ] Ordine dei passi, chi li esegue, casi di prova e controprova rossa
+- [ ] Le migliorie di C2: dentro o fuori, una riga l'una
+
+### Dritte per chi esegue (trappole, parti fragili, come provare, «se succede X → fai Y»)
+(§3)
+
+### Passi (in ordine; uno = un commit piccolo)
+(§3)
+
+### Domande per Mario (scelte numerate col consiglio; 🛑 = ferma i passi scritti accanto)
+(§3)
+
+### Strade scartate (perché)
+- Haiku per i saluti: «Già deciso» 5.
+- Scegliere dal solo testo del messaggio (elenco di parole): è la mod di oggi, 8 scelte su 103. «1» e «via» non dicono quanto è difficile il lavoro che aprono: lo sa solo chi conosce il lavoro.
+
+### Diario dell'esecuzione (chi esegue: una riga per passo: commit, esito della prova, scostamenti, idee fuori piano)
+
+### ❓ Per Fable (punti che chi esegue non ha saputo decidere, con la prova)
+
+### Collaudo di Fable (verdetto, parola per parola)
+
 ## Diario
 - 16/12 09:28 · B32 = 1. File nato; lanciato il cercatore per P1. C10 (kit) resta fermo: aspetta l'ordine di Mario.
 - 16/12 09:32 · P1 fatto: rapporto del cercatore (Sonnet, 75k token), prezzi riletti da me, conto coi prezzi veri.
@@ -59,5 +119,6 @@ A ogni messaggio la mod sceglie da sola motore e livello di pensiero giusti per 
 - 16/12 11:42 · Mario (intere): «attenzione non voglio rovinare tutti i token usati con fable per creare un kit certosino  con opus uso opis solo se non cambia la qualità del kot finale se no a cosa abbiamo usato Fable?». Ha ragione: «Opus per tutto» (mia risposta di prima) va contro «prima la qualità» (skill `fable-opus`): ritirato. Fatti (6 passi aperti di C10, letti dal piano): C6 delicato di Fable è il primo, C7 e C8 ne dipendono, A6 aspetta la B25, B6 aspetta il 19/12, C9 è pensiero. Oggi per Opus non c'è un passo che non tocchi la qualità. P2 qui è pensiero: resta a Fable.
 - 16/12 17:35 · Mario: «1» (B34): aspettiamo che Fable torni su questo account. Scheda chiusa, riga tolta da «Aspetta Mario». Sveglia domenica 20/12 14:10 (`send_later`): controllo il limite e avviso Mario; lavoro solo col suo «continua da solo» (voce C15).
 - 17/12 01:34 · Misura dal registro (solo numeri): il 16/12 alle 20:46 la chat, ferma da 3 ore (memoria scaduta), è stata riscritta intera su Fable (235k token); alle 20:47 il cambio a Opus l'ha riscritta di nuovo (161k). Lezione per P2: dopo più di un'ora di pausa cambiare motore non costa niente in più, se lo si fa prima del primo messaggio; a chat calda costa una riscrittura intera. Detto a Mario.
+- 20/12 13:55 · L1 di C17 = P2 qui: iniziato il tempo 1 (Fable, tetto un'ora, fine ~15:00). Scheletro del piano scritto sopra il Diario: 9 scelte già prese, 13 pensieri difficili aperti. Cercatore (Sonnet, pensiero medio) lanciato per i fatti sulla mod di oggi e sulla piattaforma: rapporto atteso in `archivio/C13/mod-oggi-2026-12-20.md`. PROSSIMO: letti i fatti, chiudere §1 (nota, tabella, conto), poi §2 e §3, lettura a freddo, `piano.py pronto`.
 - PUNTO ESATTO (16/12 17:36): in pausa fino al ritorno di Fable. Nessun lavoro prima. P2 non iniziato.
 - PROSSIMO PASSO: con Fable, P2 (disegno): tabella delle scelte, conto «conviene cambiare?», diario e allenamento dentro i paletti della B33 = 1; poi «piano pronto» e P3 a Opus. Senza Fable solo lavori meccanici (misura B6 dal 19/12).
