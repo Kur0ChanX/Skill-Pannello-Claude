@@ -1,19 +1,12 @@
-# Ultima risposta di Claude (20/12/2026 20:46 ora italiana)
-
-Ho capito: testo nuovo (versione 45), col ragionamento in inglese e le risposte sempre in italiano.
+# Ultima risposta di Claude (20/12/2026 22:04 ora italiana)
 
 ✅ **FATTO**
-- La domanda è chiusa. Il testo nuovo è pronto e salvato su GitHub. Prove tutte verdi.
-- Da adesso ragiono in inglese. A te scrivo sempre in italiano.
+- **Primo pezzo pronto: il punto di domanda ora dice il vero.**
+  - Conta sempre tutto ciò che aspetta te nella chat: domande e cose da fare, mai i controlli.
+  - Se una chat si ferma col punto di domanda, il titolo diventa giallo.
+  - Prove: tutte verdi. Salvato su GitHub.
+- **A metà:** la riproposta in fondo ai messaggi delle domande e delle cose rimaste indietro. Il controllo automatico mi ha fatto fermare qui. Riparto dal punto esatto al tuo prossimo messaggio: basta anche un «vai».
 
 ───
 💡 **PARERE**
-- Incolla lo stesso testo in tutti e tre gli account. Se i testi sono diversi, le chat si comportano in modo diverso.
-
-───
-👉 **DA FARE TU**
-**A cosa serve:** così ogni chat di Claude, nei tuoi tre account, usa le regole nuove.
-1. Copia il testo del riquadro qui sotto (4.871 caratteri).
-```
-v45 · 20/12/2026
-Queste …
+- I titoli di Principale r28 e NZXT r24 restano sbagliati finché il kit …
