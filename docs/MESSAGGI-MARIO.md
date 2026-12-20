@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-18 16:53 · 01WTjqUtM4X1
-Quando parli di impronta cosa significa?
-
 ## 2026-12-18 16:59 · 01WTjqUtM4X1
 ok continua da solo
 
@@ -215,3 +212,6 @@ hai migliorato e perfezionato parola per parola nelle preferenze?
 
 ## 2026-12-20 19:12 · 01WTjqUtM4X1
 possiamo aggiungere lettere parole nelle preferenze? quanto è il limite attuale controlla
+
+## 2026-12-20 19:22 · 01WTjqUtM4X1
+proviamo a migliorare il testo più performante e funzionale
