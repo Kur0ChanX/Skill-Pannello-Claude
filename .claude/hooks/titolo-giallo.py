@@ -153,6 +153,29 @@ def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
     return list(reversed(titoli))
 
 
+def sveglia_nel_turno(percorso):
+    """C16 (20/12 23:07): col modo «da solo» la sveglia (`send_later`) messa nel turno fa ripartire la chat fra un minuto:
+    è lavoro in corso, il titolo resta verde (niente giallo di B363)."""
+    try:
+        with open(percorso, 'rb') as f:
+            f.seek(max(0, os.path.getsize(percorso) - 2_000_000))
+            righe = f.read().decode('utf-8', 'ignore').splitlines()
+    except Exception:
+        return False
+    for riga in reversed(righe):
+        try:
+            voce = json.loads(riga)
+        except Exception:
+            continue
+        if inizio_turno(voce):
+            return False
+        contenuto = (voce.get('message') or {}).get('content') if voce.get('type') == 'assistant' else None
+        if isinstance(contenuto, list) and any(isinstance(b, dict) and b.get('type') == 'tool_use'
+                                               and str(b.get('name', '')).endswith('send_later') for b in contenuto):
+            return True
+    return False
+
+
 def oggi():
     """→ la data di oggi in ora italiana, «gg/mm» (prova: variabile TITOLO_GIALLO_OGGI)."""
     finta = os.environ.get('TITOLO_GIALLO_OGGI')
@@ -339,7 +362,9 @@ def main():
     percorso = dati.get('transcript_path') or ''
     ha_chiesto = lambda: True  # noqa: E731  B363 (Mario 20/12 «la 1»): le righe aperte contano sempre (C536 superata)
     if not domanda and not giallo:
-        giusto = in_giallo(segno_domande(ultimo[-1], righe, ha_chiesto, progetto) or ultimo[-1])
+        giusto = segno_domande(ultimo[-1], righe, ha_chiesto, progetto) or ultimo[-1]
+        if not sveglia_nel_turno(percorso):
+            giusto = in_giallo(giusto)  # B363: chat ferma col ❓ → giallo; con la sveglia riparte, resta verde
         giusto = '' if giusto == ultimo[-1] else giusto
         if giusto:
             # Risparmio 29 (C455 D1): titolo giusto e titolo di adesso nei primi 200 caratteri (esempi di spreco-token.py)
