@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-19 11:15 · 01WTjqUtM4X1
-fai tutto dalla più importante però prima dimmi che pensiero e motore ti serve
-
-## 2026-12-19 11:19 · 01WTjqUtM4X1
-vai da solo
-
 ## 2026-12-19 22:16 · 01WTjqUtM4X1
 proviamo tutti dai non penso succeda qualcosa di animalo
 
@@ -214,3 +208,9 @@ fatto? finito?
 
 ## 2026-12-20 22:15 · 01WTjqUtM4X1
 ora?
+
+## 2026-12-20 22:16 · 01WTjqUtM4X1
+Avevamo anche una regola in passato che non so se è ancora valida, se è funzionale, se ci fa consumare un sacco di token, se funziona o no, che praticamente ogni screenshot che mandavo su siti tipo ad esempio GitHub, Cloudflare di guide che devo fare io manualmente, tu ti salvavi la nuova guida con i nuovi tasti, perché spesso non mi dici dei passaggi perché non conosci bene magari il nuovo aggiornamento del sito, non sai com'è fatto, hai un database vecchio diciamo, e quindi tu ti salvavi le nuove guide e mi dicevi passo per passo dove devo andare, come ad esempio adesso tu mi hai detto vai su rami protetti, poi add target, ma quando clicco add target mi si apre una nuova finestra che rimango bloccato perché non so cosa devo fare, quindi la tua guida è incompleta. Ecco, io vorrei evitare questo tipo di problemi, quindi ti avevo proposto che negli screenshot che ti avevo mandato tu ti salvavi le correzioni o la posizione dei tasti, dove andare, la posizione delle impostazioni o dove inserire le cose, insomma in modo generale, così lo salvavi e per le prossime volte avevi una guida più dettagliata e chiara e corretta.
+
+## 2026-12-20 22:25 · 01WTjqUtM4X1
+Fatto, lasciamolo. Lasciamo attivo questa nuova regola che ogni sito che mi fai fare, mi fai andare tu manualmente, cosa ne so, GitHub, Cloudflare, Firestone o qualsiasi altro sito dove tu non hai abbastanza informazioni, quando ti invio io lo screenshot, oppure quando ti dico io mi sono bloccato qui, non c'è questo tasto, l'hanno spostato, oppure dimmi dove andare, ecco, dopo che abbiamo finito tutto, tu ti salvi quella guida e per una prossima volta non ricominciamo da zero, ma mi dai la guida corretta con i passaggi corretti.
