@@ -47,6 +47,7 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
 - **Zona dell'altra chat** (`docs/CHI-FA-COSA.md`): prima la riga lì e l'avviso.
 
 ## 3. Prima di dire «fatto»
+**Prima di tutto** (B358; Mario 20/12: «una volta finita le funzioni sono parziali e non complete per le mie cose non fatte decise o risposte»): `python3 -I .claude/hooks/avvio-check.py --tutte <C del lavoro>`; uscita 1 = il lavoro aspetta ancora Mario: nel resoconto e nelle novità «a metà: aspetta …», mai «finita».
 1. `npm run build`, prove di unità e regole, prove nel browser della parte toccata (in locale).
 2. La provo come una persona vera: azione → risultato, sul telefono (390 px) e su quello dell'altro; senza rete e al ritorno della rete.
 3. Dico a Mario su quali dispositivi è provata (Pixel 7 Chromium e PC; iPhone solo le prove chiave del lavoro `apple`, il lunedì; Mac, iPad e tablet no, E88) e cosa non ho provato.

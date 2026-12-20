@@ -116,6 +116,9 @@ def turno(*voci):
         if tipo == "file":
             righe.append({"type": "assistant", "message": {"content": [
                 {"type": "tool_use", "name": "SendUserFile", "input": {"files": x}}]}})
+        elif tipo == "pagina":
+            righe.append({"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "name": "ArtifactData", "input": {"collection": "domande", "doc_id": "prova--" + x}}]}})
         else:
             righe.append({"type": "user", "isMeta": tipo == "sistema", "message": {"content": x}})
     nome = os.path.join(TMP, "turno.jsonl")
@@ -267,4 +270,20 @@ r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u, sys
                     "x = m.RIGA_CATENA.match(sys.argv[2]); print(x and (x.group(1), x.group(2)))", HOOK,
                     "- 18/12 · 📒 Casa del Kit r2 · scegli strada"], capture_output=True, text=True, timeout=30)
 controlla(r.stdout.strip() == "('Casa del Kit', 'r2')", "C18: riga di Aspetta Mario di una catena di più parole", r.stdout + r.stderr)
+# E53 (20/12, B358 = 1): domanda nuova della chat senza la scheda della pagina «Da fare per Mario»
+NUMERI = os.path.join(TMP, "docs", "misure", "numeri-scheda")
+os.makedirs(NUMERI, exist_ok=True)
+with open(os.path.join(NUMERI, "PAGINAPAGINA.txt"), "w") as f:
+    f.write("357\n358\n")
+SCHEDA = "❓ DOMANDE\nDOMANDA B358 · 📌 Di cosa parliamo: il colore dei pulsanti dell'app.\n1 · Blu (consiglio) · 2 · Verde"
+c, err = stop_media(SCHEDA, [("mario", "ok")], remoto="cse_PAGINAPAGINA")
+controlla(c == 2 and "E53" in err and "B358" in err, "E53: domanda nuova senza scheda della pagina: blocca", f"{c} {err}")
+c, err = stop_media(SCHEDA, [("mario", "ok"), ("pagina", "B358")], remoto="cse_PAGINAPAGINA")
+controlla(c == 0, "E53: scheda scritta (strumento della pagina con B358 nel registro): passa", f"{c} {err}")
+c, err = stop_media(SCHEDA + " (non è nella pagina «Da fare»: qui lo strumento manca)", [("mario", "ok")], remoto="cse_PAGINAPAGINA")
+controlla(c == 0, "E53: strumento mancante detto a Mario: passa", f"{c} {err}")
+c, err = stop_media(SCHEDA.replace("B358", "B200"), [("mario", "ok")], remoto="cse_PAGINAPAGINA")
+controlla(c == 0, "E53: domanda vecchia rifatta (numero di un'altra chat): passa", f"{c} {err}")
+c, err = stop_media(SCHEDA, [("mario", "ok")], attivo=True, remoto="cse_PAGINAPAGINA")
+controlla(c == 0, "E53: secondo giro: passa", f"{c} {err}")
 print(f"OK domande-chiare: {ok_n} controlli")
