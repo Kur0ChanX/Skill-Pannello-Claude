@@ -61,15 +61,24 @@ controlla(c == 0 and out == "", "chat senza righe sue: niente da riproporre, esc
 import datetime, importlib.util
 G = tempfile.mkdtemp()
 subprocess.run(["git", "init", "-q", G], check=True)
-subprocess.run(["git", "-C", G, "-c", "user.name=p", "-c", "user.email=p@p", "commit", "-q", "--allow-empty", "-m",
-                "C17: regola nuova già scritta"], check=True)
+os.makedirs(os.path.join(G, "docs", "lavori-in-corso"))
+_D = os.path.join(G, "docs", "lavori-in-corso", "C17-prova.md")
+def _commit(testo, quando):  # come i commit veri: titolo della chat, diario del lavoro toccato, a un'ora data
+    open(_D, "a").write(testo + "\n")
+    subprocess.run(["git", "-C", G, "add", "-A"], check=True)
+    subprocess.run(["git", "-C", G, "-c", "user.name=p", "-c", "user.email=p@p", "commit", "-q", "-m", testo], check=True,
+                   env=dict(os.environ, GIT_AUTHOR_DATE=quando, GIT_COMMITTER_DATE=quando))
+import datetime as _dt
+_commit("📗 🧩 Prova r1 · ieri sera", (_dt.date.today() - _dt.timedelta(days=1)).isoformat() + "T23:30:00")
+_commit("📗 🧩 Prova r1 · regola nuova già scritta", _dt.date.today().isoformat() + "T00:00:01")
 sp = importlib.util.spec_from_file_location("rip", ATTREZZO); rip = importlib.util.module_from_spec(sp)
 sp.loader.exec_module(rip)
 oggi = datetime.date.today()
 riga_c = f"- {oggi.day}/{oggi.month} · 📒 Prova r1 · 📮 B90 · ❓ C17, vale ancora? 1 · sì"
 txt = rip.da_controllare(riga_c, G)
-controlla("CONTROLLO B90" in txt and "C17: regola nuova già scritta" in txt and "Nel dubbio resta" in txt,
-          "controllo di validità: commit dopo la data sul lavoro della riga", txt)
+controlla("CONTROLLO B90" in txt and "regola nuova già scritta" in txt and "Nel dubbio resta" in txt
+          and "C17-prova.md" in txt, "controllo di validità: commit di oggi (anche di prima dell'ora di adesso) sul diario", txt)
+controlla("ieri sera" not in txt, "commit di prima della data della riga: non conta", txt)
 controlla("(nessuno)" in rip.da_controllare(riga_c.replace("C17", "C99"), G), "nessun commit sul lavoro: (nessuno)")
 controlla(rip.da_controllare("- riga senza data né lavoro", G) == "", "riga senza data o lavoro: niente")
 c, out, err = lancia("--guarda")
