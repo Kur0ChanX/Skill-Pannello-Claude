@@ -1,5 +1,5 @@
 {
- "impronta": "b52bbe95",
+ "impronta": "4df92e92",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -147,7 +147,7 @@
   },
   {
    "percorso": ".claude/hooks/kit-check.py",
-   "sha256": "4b5747a5a2504faa1e70a2b93fb7967b14ae9e50c16c226478e28c9343301450",
+   "sha256": "acdfbf46fd4d8ae79b4f798d20a47809b5eb1bb5afd436cf103bd865f1c9e1a3",
    "tipo": "uguale",
    "da": ".claude/hooks/kit-check.py"
   },
@@ -807,7 +807,7 @@
   },
   {
    "percorso": "tools/test-kit-check.py",
-   "sha256": "5c7786da83f0f85de89d81cbba7f1000374a15beb76fbd7b4aeda1bde0618d35",
+   "sha256": "137b23ce0a68727af508d6f842879803af7370330f6dd4f7fd3b3145d89cb892",
    "tipo": "uguale",
    "da": "tools/test-kit-check.py"
   },
