@@ -34,9 +34,9 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E11** (13/12) Controlli a fine turno ripetuti («Segno delle domande nel titolo» 7, «Il turno finisce con una domanda» 5). Causa: messaggio prima della riga in Da fare (e data di ieri dopo mezzanotte). Difesa: riga con data di oggi → titolo → messaggio.
 - **E12** (13/12) Sforzo: 3 correzioni di fila sulla mod viva per una causa sbagliata. Difesa: dopo 2 tentativi falliti cambio metodo; prima di correggere, una misura che separa le ipotesi (qui: ricariche contro risposte); «provata» solo se l'esperimento vede il colpevole all'opera.
 - **E13** (13/12) 22 aiutanti lanciati senza stimare il costo: limite delle 5 ore finito in 13 minuti, zero rapporti. Difesa: metro `archivio/C6/metro/consumo.py` prima di ogni lancio, aiutanti che scrivono subito il rapporto, scaglioni. Storia in C6.
-- **E14** (13/12) Sforzo 0.8.0: detto a Mario «per passo dal vivo, 3 su 3», ma il motore non ha mai cambiato livello (0 su 370 passi): avevo letto il contatore della mod. Difesa: 0.8.1 spegne il per passo e scrive il livello VISTO dal motore (scatola nera).
+- **E14** (13/12) Sforzo 0.8.0: «per passo, 3 su 3» detto leggendo il contatore della mod; il motore non cambiava (0 su 370). Difesa: si conta il livello VISTO dal motore.
 - **E15** (13/12) C6: tutti gli aiutanti su Fable, il motore più caro: la sessione di 5 ore ha fatto da tappo. Difesa: per ogni gruppo il motore più leggero che basta (ricerca su Sonnet, Fable controlla), e 1-2 di prova col metro e una foto dell'utilizzo prima degli altri.
-- **E17** (13/12) C8: riassunto da fermo giudicato dal manuale («in cloud no») e non dal registro: sbagliato due volte. Difesa: di ogni impostazione misuro nel registro se gira davvero (`compacted_while_away`); storia in ERRORI-STORIA.
+- **E17** (13/12) C8: impostazione giudicata dal manuale e non dal registro. Difesa: misuro nel registro se gira davvero (`compacted_while_away`).
 - **E18** (14/12) Funzione doppia in un hook: la ferma `test-kit-check.py`.
 - **E19** (14/12) Aiutanti generici sul motore caro: li ferma l'hook `aiutanti.py`.
 - **E20** (14/12; tornato il 14/12 e il 18/12, due volte) Ore dei diari scritte a stima. Difesa: l'ora la mette il programma (`datetime.now(ZoneInfo('Europe/Rome'))`) o il commit, mai battuta nello stesso comando di `date`; `ora-futura.py` legge anche «16:2x».
@@ -66,3 +66,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E45** (19/12) File del sì scritto a memoria, fuori formato, già su GitHub. Difesa: `test-file-del-si.py` nel giro; prima il «Formato» di `proposte/LEGGIMI.md`.
 - **E46** (20/12) Segnaposto intero in una prova: `manifesto-kit.py` la voleva «modello». Difesa: caso 24 di `test-manifesto-kit.py`; nelle prove il segnaposto va a pezzi.
 - **E48** (20/12) Hook nuovo collegato nel `settings.json` vivo e non nel suo modello (`casa/modelli/`): nei progetti non partiva. Difesa: il robot prova il kit nel progetto finto; file `modello` cambiato → cambio anche il modello.
+- **E49** (20/12) Ramo di lavoro cambiato, protezione di GitHub rimasta sul vecchio. Difesa: il robot non pubblica da un ramo non protetto (`pubblica-kit.py protetto`).
