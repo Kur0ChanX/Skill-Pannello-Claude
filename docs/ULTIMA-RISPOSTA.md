@@ -1,13 +1,13 @@
-# Ultima risposta di Claude (20/12/2026 10:58 ora italiana)
+# Ultima risposta di Claude (20/12/2026 11:32 ora italiana)
 
 ✅ **FATTO**
-- **Hook che aggiorna il kit: chiuso del tutto.** Anche la copia del giro notturno sul ramo principale è fatta e controllata: il file è uguale nei due rami.
-- **Pesate le segnalazioni dell'aiutante**: 5 correzioni sono in corso adesso, prima di aprire la casa; le altre sono scritte dentro i passi che vengono dopo. Quella seria l'ho confermata leggendo il codice: il programma che controlla i tuoi sì non era protetto dal cancello. Verdetto scritto e salvato su GitHub (salvataggio `4a2146a`).
+- **Il robot che pubblica è scritto**, non ancora acceso. Insieme ho corretto la data del kit: ora è il giorno in cui esce, non quello dell'ultimo salvataggio. Prova: 21 casi verdi, e il caso nuovo è rosso sul programma di prima.
+- Mi fermo qualche minuto: aspetto l'aiutante che prova le prove su una copia «pulita», come le vede GitHub. Quando finisce riparto da solo.
 
 ───
 💡 **PARERE**
-**Quanto manca** (sono stime):
+**Quanto manca** (sono stime): robot circa 45 minuti (rilettura, accensione e due giri di prova su GitHub), testo delle regole mezz'ora, poi 15-20 minuti tuoi.
 
-| Cosa | Quanto |
-|---|---|
-| Le 5 …
+───
+⚠️ **ATTENZIONE**
+- Spreco: 63 …
