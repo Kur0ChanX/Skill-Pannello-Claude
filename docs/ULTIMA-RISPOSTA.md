@@ -1,19 +1,13 @@
-# Ultima risposta di Claude (20/12/2026 20:46 ora italiana)
+# Ultima risposta di Claude (20/12/2026 21:35 ora italiana)
 
-Ho capito: testo nuovo (versione 45), col ragionamento in inglese e le risposte sempre in italiano.
+Ho capito: vuoi sapere se lo studio aiuta anche a spendere meno token.
 
-✅ **FATTO**
-- La domanda è chiusa. Il testo nuovo è pronto e salvato su GitHub. Prove tutte verdi.
-- Da adesso ragiono in inglese. A te scrivo sempre in italiano.
+✅ **RISPOSTA**
+Sì, qualcosa c'è, e l'ho già messo nella versione 46:
+- **Cose aperte in fondo ai messaggi:** solo le più vecchie e quante ne restano. È il risparmio più grande, perché vale per ogni messaggio.
+- **Numeri tecnici:** solo per soldi, limiti e prove fallite.
+- **Tabelle strette:** al massimo 3 colonne e celle corte.
+- **Riga vaga tolta:** «Migliorati nel tempo, in tutto.»
 
-───
-💡 **PARERE**
-- Incolla lo stesso testo in tutti e tre gli account. Se i testi sono diversi, le chat si comportano in modo diverso.
-
-───
-👉 **DA FARE TU**
-**A cosa serve:** così ogni chat di Claude, nei tuoi tre account, usa le regole nuove.
-1. Copia il testo del riquadro qui sotto (4.871 caratteri).
-```
-v45 · 20/12/2026
-Queste …
+Delle altre idee dello studio per risparmiare token:
+- **Unire due regole simili** («Aiuto concreto» e «Occhio critico»): l'ho scartata. …
