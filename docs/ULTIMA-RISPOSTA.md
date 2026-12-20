@@ -1,10 +1,6 @@
-# Ultima risposta di Claude (20/12/2026 23:14 ora italiana)
+# Ultima risposta di Claude (20/12/2026 23:29 ora italiana)
 
 ✅ **FATTO**
-- **Titolo:** quando lavoro da solo e sto per ripartire, il titolo ora resta verde. Diventa giallo solo quando la chat è davvero ferma ad aspettarti. Le prove sono verdi e il lavoro è salvato su GitHub.
-- Fra un minuto riparto con il resto del pezzo: il controllo che a fine messaggio ti ripropone le cose lasciate indietro.
-
-⚠️ Aspettano te: 2
-- Casa del Kit r21 · B364 🛑 · tetto del modo «da solo» (rispondi col numero)
-- Casa del Kit r20 · B359 · incollare le Preferenze v46 nei tre account
-- poi altre 1, e 🔎 Da provare: 4: pagina «Da fare per Mario» …
+- **Ora le cose lasciate indietro tornano da sole.** Dopo ogni tuo messaggio ti ripropongo una domanda e una cosa da fare ancora aperte. Le trovi in fondo alla mia prima risposta che non ha domande nuove. Succede una volta sola per ogni tuo messaggio, non a ogni mia ripartenza.
+- **Prima di riproportele controllo se valgono ancora.** Guardo se nel frattempo il lavoro è andato avanti. Ho trovato e corretto un mio errore: questo controllo non vedeva mai il lavoro già fatto, perché la mia prova usava dati finti. Ora la prova usa dati come quelli veri.
+- Ho rifatto tutte le prove: 82 …
