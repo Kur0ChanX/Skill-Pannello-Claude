@@ -166,6 +166,9 @@ controlla("1 · Sì: metti il testo unito" in mie[0] and "(consiglio)" in mie[0]
 controlla("📒 🧩 Casa del Kit r9 ❓1 · " in out, "titolo giallo da titolo.py col « ❓1»", out)
 controlla("DOMANDA B347" in out and "1 · Sì: metti" in out, "blocco pronto con «DOMANDA B347»", out)
 controlla("scheda" in out and "commit" in out, "ricorda la scheda della pagina e il commit (non li fa)", out)
+FILE_B = os.path.join(P, "docs", "domande", "B347.txt")  # C16: il blocco intero, per la riproposta
+controlla(os.path.isfile(FILE_B) and "DOMANDA B347" in open(FILE_B, encoding="utf-8").read()
+          and "1 · Sì: metti il testo unito" in open(FILE_B, encoding="utf-8").read(), "C16: blocco intero in docs/domande/B347.txt")
 controlla(git(P, "rev-parse", "HEAD") == TESTA, "nessun commit fatto dallo strumento")
 DOPO = impronta(P)
 

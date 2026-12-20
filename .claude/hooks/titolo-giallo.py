@@ -210,17 +210,13 @@ def in_giallo(titolo):
     return t
 
 
-def segno_domande(titolo, righe, ha_chiesto=lambda: True, progetto=None):
-    """→ '' se il segno delle domande nel titolo è giusto, sennò il titolo corretto (C423). `ha_chiesto()` False = questa
-    sessione non ha mai chiesto niente a Mario in chat: niente «❓», anche con righe a suo nome (C536). `progetto` = dove
-    cercare il contatore delle versioni «r<N>» (C19 T1 D3)."""
+def righe_mie(titolo, righe, progetto=None):
+    """→ le righe aperte di QUESTA chat, controlli 🔎 esclusi (lo stesso conto di `segno_domande`; C16, riproposta:
+    `tools/riproponi.py`); [] se il titolo non ha la forma «<segno> <icona> <Nome> <numero>»."""
     t = ' '.join(str(titolo or '').split())
     m = CATENA.match(t)
-    if not m or righe is None:
-        return ''
-    segno = t.split(' ', 1)[0]
-    if segno not in VERDI and segno not in GIALLI:
-        return ''
+    if not m or not righe:
+        return []
     nome, numero = m.group(1), m.group(2)
     # Solo le righe di QUESTA sessione (B48, Mario 20/11 00:22): stesso nome e stesso numero, mai le righe ereditate.
     # C19 T1 D3: «r<N>» = versioni della STESSA chat dopo un riassunto (r7 → r8): contano le righe «<Nome> r<da base a N>»
@@ -233,12 +229,25 @@ def segno_domande(titolo, righe, ha_chiesto=lambda: True, progetto=None):
     else:
         numero = re.escape(numero)
     giro = rf"(?:^|[\s·]){re.escape(nome)} {numero}\b" + (rf"|(?:^|[\s·])[#⭐]{numero}\b" if nome.lower() == 'principale' else '')
+    return [r for r in righe if not CONTROLLO.match(r) and any(  # C561: un controllo 🔎 non è una domanda
+        not a or any(da <= int(g) <= a for g in x.groups() if g) for x in re.finditer(giro, r))]
+
+
+def segno_domande(titolo, righe, ha_chiesto=lambda: True, progetto=None):
+    """→ '' se il segno delle domande nel titolo è giusto, sennò il titolo corretto (C423). `ha_chiesto()` False = questa
+    sessione non ha mai chiesto niente a Mario in chat: niente «❓», anche con righe a suo nome (C536). `progetto` = dove
+    cercare il contatore delle versioni «r<N>» (C19 T1 D3)."""
+    t = ' '.join(str(titolo or '').split())
+    m = CATENA.match(t)
+    if not m or righe is None:
+        return ''
+    segno = t.split(' ', 1)[0]
+    if segno not in VERDI and segno not in GIALLI:
+        return ''
     aperte = 0
-    for r in righe:
-        mie = [x for x in re.finditer(giro, r) if not a or any(da <= int(g) <= a for g in x.groups() if g)]
-        if mie and not CONTROLLO.match(r):  # C561: un controllo 🔎 non è una domanda
-            q = DOMANDE_NELLA_RIGA.search(r)
-            aperte += int(q.group(1)) if q else 1
+    for r in righe_mie(t, righe, progetto):
+        q = DOMANDE_NELLA_RIGA.search(r)
+        aperte += int(q.group(1)) if q else 1
     if aperte and not ha_chiesto():
         aperte = 0
     voluto = f' ❓{aperte}' if aperte else ''

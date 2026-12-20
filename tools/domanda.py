@@ -258,6 +258,15 @@ def main():
         with open(percorso, 'w', encoding='utf-8') as f:
             f.write('\n'.join(righe))
 
+    # 3b. C16 (Mario 20/12: «me le deve riproporre in fondo alla chat»): il blocco intero in docs/domande/B<n>.txt, per la
+    # riproposta (tools/riproponi.py): la riga di Da fare è tagliata a ~300 caratteri.
+    try:
+        os.makedirs(os.path.join(progetto, 'docs', 'domande'), exist_ok=True)
+        with open(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt'), 'w', encoding='utf-8') as f:
+            f.write(con_numero(blocco, n, decisiva, dc))
+    except OSError:
+        pass
+
     # 4. Titolo giallo (tools/titolo.py conta il « ❓N» con la riga nuova) e blocco pronto.
     r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'titolo.py'), giallo, arg.cosa or f'domanda B{n}',
                         '--titolo', adesso, '--progetto', progetto, '--ho-chiesto'], capture_output=True, text=True, timeout=30)
@@ -266,7 +275,7 @@ def main():
     print(f'Riga: {riga}')
     print(f'Titolo: {nuovo}' if r.returncode == 0 and nuovo else f'Titolo: non pronto ({r.stderr.strip()[:160]})')
     print(f'A mano: scheda B{n} nella pagina «Da fare per Mario» (skill domande «Scheda della pagina»), set_session_title '
-          f'col titolo e notifica sul telefono, commit e push di {DA_FARE} e docs/misure/numeri-scheda/; poi il messaggio col blocco.')
+          f'col titolo e notifica sul telefono, commit e push di {DA_FARE}, docs/misure/numeri-scheda/ e docs/domande/; poi il messaggio col blocco.')
     print('--- blocco da incollare ---')
     print(con_numero(blocco, n, decisiva, dc), end='')
     return 0 if r.returncode == 0 and nuovo else 1
