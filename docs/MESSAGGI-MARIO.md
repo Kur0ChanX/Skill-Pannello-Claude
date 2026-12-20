@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-18 15:47 · 01WTjqUtM4X1
-Devi essere bravo anche a capire quale pensiero ti serve, eh. Adesso sono dovuto intervenire io, se no facevamo un lavoro certosino.
-
 ## 2026-12-18 16:19 · 01WTjqUtM4X1
 Sì, a tutti, solo che per consumare i minuti di GitHub vorrei dei propri minuti, nel senso che non mi vanno a toccare i minuti di altri. Io voglio che ogni progetto abbia i propri limiti, ecco, perché non voglio che magari, cosa ne so, per un mio lavorare, ti faccio un esempio, sul motore Claude mi va a consumare i limiti di un cliente, di un progetto di un cliente. Quindi ogni progetto ha un cliente e il cliente deve consumare i propri limiti, poi gratuiti. Poi quando il cliente mi accetterà la carta per aumentare i limiti, questo problema non sussiste. Però immaginati se c'è un bug, mi va a consumare, ad esempio, come in questo caso, no? Ipotizziamo una cosa abbastanza assurda, però per farti capire. Immaginiamoci che ci sia un bug che mi va a leggere in continuazione su GitHub e mi consuma un sacco di minuti. Il cliente ha collegato una carta, cioè gli andiamo a consumare i soldi del cliente, no, non va bene. Se ci sono degli errori è perché li ha generati il proprio progetto, e allora ha un senso, cioè non so se mi sono spiegato.
 
@@ -215,3 +212,6 @@ attenzione che nella versione vecchia ci saranno conflitti di metodo di lavoro v
 
 ## 2026-12-20 14:39 · 01WTjqUtM4X1
 1
+
+## 2026-12-20 14:45 · 01WTjqUtM4X1
+un attenzione particolare alle domande o richieste dimenticate bisogna trovare un modo che non vengano scordate l che mo dimentico di rispondere a domande o cose da fare per avere un app stabile e comoleta se no vanno nel dimenticatoio e l'app va avanti a scrivere e una volta finita le funzioni sono parziali e non complete per le mie cose non fatte decise o risposte attenzione alla gestione del limiti dell'app esempio firebase cloudflare github api aiuti di ia varie ecc ecc ecc attenzione a non sprecare token, anche con risposte doppie o prolisse quando non servono, mi deve dare una mano a portare a termine l'app senza dimenticanze importanti. ecc ecc ecc
