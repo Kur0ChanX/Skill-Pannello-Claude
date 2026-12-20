@@ -1,13 +1,7 @@
-# Ultima risposta di Claude (20/12/2026 10:58 ora italiana)
+# Ultima risposta di Claude (20/12/2026 11:29 ora italiana)
 
 ✅ **FATTO**
-- **Hook che aggiorna il kit: chiuso del tutto.** Anche la copia del giro notturno sul ramo principale è fatta e controllata: il file è uguale nei due rami.
-- **Pesate le segnalazioni dell'aiutante**: 5 correzioni sono in corso adesso, prima di aprire la casa; le altre sono scritte dentro i passi che vengono dopo. Quella seria l'ho confermata leggendo il codice: il programma che controlla i tuoi sì non era protetto dal cancello. Verdetto scritto e salvato su GitHub (salvataggio `4a2146a`).
-
-───
-💡 **PARERE**
-**Quanto manca** (sono stime):
-
-| Cosa | Quanto |
-|---|---|
-| Le 5 …
+- **Ricevuta la tua risposta «1»**: il nome del gestionale resta com'è, la protezione dell'albergo non cambia.
+- **La pulizia dei dati privati è chiusa.** Il controllo è passato da 178 punti a zero. Dati veri di persone trovati: nessuno. Prova: 79 prove su 79 verdi, salvato su GitHub (salvataggio `19d60d3`).
+- Il controllo adesso riconosce da solo le cose finte (indirizzi di prova, il pezzo di codice `[segreto tolto dalla scorta] e in più guarda due cose nuove: i siti scritti senza la «s» finale di `https` e una password scritta dentro un indirizzo.
+- In 11 prove ho cambiato 12 …
