@@ -9,8 +9,8 @@ Stampa UNA riga: «<segno> <icona> <Nome> <numero>[ ❓N] · <cosa fa>».
   Numero «r<N>»: se .claude/riassunti/<Nome>.json ha la versione di QUESTA sessione (CLAUDE_CODE_REMOTE_SESSION_ID),
   vale quella (dopo un riassunto r8 → r9).
 - N: `segno_domande` di .claude/hooks/titolo-giallo.py (lo stesso conto del controllo dello Stop, modulo importato).
-  Come titolo-forma.py: sul giallo le righe contano sempre; sul verde solo se questa sessione ha già chiesto qualcosa in
-  chat (C536) o con `--ho-chiesto` (la domanda parte col messaggio di adesso). Segno rosso o nero: mai « ❓».
+  Come titolo-forma.py: sul giallo le righe contano sempre; anche sul verde (B363, Mario 20/12: C536 superata;
+  `--ho-chiesto` non serve più). Segno rosso o nero: mai « ❓».
 Esce 0 col titolo; 1 (niente su stdout, il perché su stderr) se il titolo di adesso non si trova o non ha la forma.
 Prova: python3 -I tools/test-titolo.py
 """
@@ -87,7 +87,7 @@ def main():
     if numero.startswith('r'):
         numero = versione_mia(progetto, nome) or numero
     base = f'{segno} {icona} {nome} {numero} · {cosa}'
-    if segno in tg.GIALLI or arg.ho_chiesto:
+    if True:  # B363 (Mario 20/12 «la 1»): le righe aperte contano sempre; `--ho-chiesto` resta per compatibilità
         ha_chiesto = lambda: True  # noqa: E731
     else:
         ha_chiesto = lambda: tg.chiesto(registro) if registro else True  # noqa: E731
