@@ -23,3 +23,6 @@ Stato: IN CODA, non iniziato.
 ## Quando
 - Dopo la tappa 1 di C10, o prima se Mario lo chiede. Lavoro di Fable con 2-3 aiutanti (uno che smonta, uno che cerca fuori; costo detto prima di lanciarli).
 - A Mario arriva una proposta: testo nuovo accanto al vecchio, riga per riga, col perché. Cambia solo col suo sì; poi il passo a mano per incollarlo nei 2 account.
+
+## Diario
+- 20/12 13:44 · Fatto in C17 passo L7: testo v44 proposto accanto al v43, riga per riga col perché, in `archivio/C17/rapporti/28-L7-preferenze-v44.md` (8 righe su 16; rapporti dei 2 aiutanti: `28-L7-smonta.md`, `28-L7-fuori.md`). Mandato a Mario il 20/12; la scelta è la domanda B356. Si applica solo col sì, dopo l'apertura della casa del kit (C17 K18-K19).
