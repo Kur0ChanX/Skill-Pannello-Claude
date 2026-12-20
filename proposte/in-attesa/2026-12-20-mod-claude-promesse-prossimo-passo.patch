@@ -1,0 +1,105 @@
+Proposta per il kit · 20/12/2026 · Mod Claude, chat «Casa del Kit» (passo L5 di C17)
+Classe: ROSSA (codice di un controllo e righe aggiunte a una prova che c'era). Aspetta il sì di Mario.
+File: .claude/hooks/promesse.py, tools/test-promesse.py
+
+COSA È SUCCESSO
+Il controllo «Promessa a Mario senza voce» è quello che ferma di più la chat a fine turno: 21 volte in 7 giorni
+(14-20/12) in due chat, 7 in questa. Ripassati uno per uno i 7 blocchi di questa chat e 6 esempi salvati dell'altra
+(13 frasi vere, conti in `archivio/C17/rapporti/26-L5-conti-dei-blocchi.md`):
+- 4 erano promesse vere (es. «La tabella te la porto in un messaggio solo…»): lì il controllo è servito;
+- 9 no: 4 prossimi passi del lavoro in corso («Poi accendo il robot.»), 3 descrizioni di come funziona una cosa
+  («le regole nuove arrivano solo alle chat nate dopo»), 1 ordine dei lavori, 1 frase su cosa farà un programma.
+In 2 casi su 7, per uscire dal blocco, in «Da fare» è stata scritta una promessa finta per un prossimo passo fatto
+lo stesso pomeriggio: un doppione del file del lavoro, che il prossimo passo lo tiene già in coda.
+Causa (provata col ripasso): il controllo giudica il senso di una frase dalla forma del verbo. La regola «poi, dopo,
+appena, subito + verbo al presente» ha fermato 3 volte su 13 e nessuna delle 3 era una promessa.
+
+LA CORREZIONE
+Solo quella regola: «poi/dopo/appena/subito + verbo» ferma soltanto se nella stessa frase c'è un segno dell'app
+(versione, online, pubblico, nell'app, vedrai…) o un tempo oltre la sessione (stasera, domani, entro…).
+«Stasera/stanotte/domani/fra poco/entro + verbo» ferma come prima. Le altre 6 regole non cambiano.
+
+COSA SI PERDE (detto prima)
+Una promessa vera detta come prossimo passo e senza segni («Dopo sistemo il bottone») non viene più fermata.
+Nelle 13 frasi vere non ce n'è nessuna così. Le promesse col pronome («lo metto», «te la porto») fermano come prima.
+
+COSA NON CURA
+Gli altri 6 blocchi a vuoto su 9 (descrizioni con «arrivano … dopo», la terza persona «Cosa farà», un passo col
+pronome «li completo», un passo con «appena arrivano») restano: non ho trovato una regola sulla forma che li tolga senza perdere il caso da cui il
+controllo è nato («i nomi diventano interi appena finisce il giro»). Vanno nel banco dei casi veri del giro che
+impara (C14): ogni cambio futuro a questo controllo si misura su tutte e 13.
+
+LA PROVA (rossa prima, verde dopo)
+- `tools/test-promesse.py` con 6 casi nuovi (3 che non devono fermare, 3 che devono fermare): col controllo di oggi
+  rossa («non bloccata: prossimo passo (L5)»); con la correzione 84 controlli verdi (i 78 di prima restano verdi).
+- Sulle 13 frasi vere: fermate oggi 13, con la correzione 10; promesse vere fermate 4 su 4 prima e dopo.
+Applicare: `git apply proposte/in-attesa/2026-12-20-mod-claude-promesse-prossimo-passo.patch`, poi
+`python3 -I tools/test-promesse.py`.
+
+--- a/.claude/hooks/promesse.py
++++ b/.claude/hooks/promesse.py
+@@ -38,8 +38,7 @@
+     re.compile(r"\b(?:vedrai|vedrete|troverai|potrai)\b", re.I),
+     re.compile(r"\bsar(?:à|anno)\s+(?:pront|online|caricat|visibil|nell|in\s+app|attiv|fatt|complet)", re.I),
+     re.compile(rf"\b(?:lo|la|li|le|ne|l'|ti)\s?(?:{PRESENTE})\b", re.I),  # Risparmio 29: «ti mando le foto» (P1)
+-    re.compile(rf"\b(?:poi|dopo|appena\s+\S+|subito|stasera|stanotte|domani|fra\s+poco|tra\s+poco|entro\s+\S+)\s+"
+-               rf"(?:{PRESENTE})\b", re.I),
++    re.compile(rf"\b(?:stasera|stanotte|domani|fra\s+poco|tra\s+poco|entro\s+\S+)\s+(?:{PRESENTE})\b", re.I),
+     # Risparmio 29 (C455 P1, Mario 18/11 «1»): via «entra nella vN»: stato delle versioni, già nel nastro di Da fare
+     # Risparmio 25 (blocchi falsi del 12/11): «mi arriva l'avviso» è di Claude, non una promessa; la finestra non passa
+     # il «|» (due celle di tabella: «la spunta arriva tardi | scritto 10 secondi dopo»)
+@@ -48,6 +47,10 @@
+     re.compile(r"\b(?:appena|dopo|stasera|domani|entro|con\s+la\s+v\d+)\b[^.!?\n|]{0,60}?"
+                r"(?<!mi )\b(?:arriva|arrivano|diventa|diventano|compare|compaiono)\b", re.I),
+ ]
++# L5 (C17, 20/12; 3 blocchi su 7 in 3 giorni, nessuno una promessa vera): «Poi accendo il robot», «poi correggo il kit»
++# sono il prossimo passo del lavoro in corso, che sta già in coda al file del lavoro. Ferma solo con un segno dell'app
++# o un tempo oltre la sessione nella stessa frase («poi pubblico la versione», «dopo lo metto online»).
++PASSO = re.compile(rf"\b(?:poi|dopo|appena\s+\S+|subito)\s+(?:{PRESENTE})\b", re.I)
+ CODICE = re.compile(r'```.*?```', re.S)
+ # C6 08-3 / 07-3 (13/12: 3-5 blocchi su 7 erano previsioni): la frase che si dichiara stima o ipotesi non promette
+ STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)
+@@ -192,7 +195,7 @@
+             salto = True
+         if salto or not riga.strip() or riga.rstrip().endswith('?') or SCELTA.match(riga) or SE_MARIO.search(riga):
+             continue
+-        for modello in PROMESSE:
++        for modello in PROMESSE + [PASSO]:
+             frase = None
+             for m in modello.finditer(riga):
+                 if NEGATA.search(riga[:m.start()]):
+@@ -201,6 +204,8 @@
+                 inizio = inizio + 2 if inizio >= 0 else 0
+                 fine = riga.find('. ', m.end())
+                 f = riga[inizio:fine if fine > 0 else len(riga)].strip(' *_>-·|')
++                if modello is PASSO and not DELL_APP.search(f):
++                    continue
+                 if not CONDIZIONE.match(f) and not STIMA.search(f) and not (IN_CHAT.search(f) and not DELL_APP.search(f)):
+                     frase = f[:140]
+                     break
+--- a/tools/test-promesse.py
++++ b/tools/test-promesse.py
+@@ -69,7 +69,9 @@
+ # Promesse vere senza voce con 👁 → blocco
+ for frase in ("Caricherò l'inventario attuale della biancheria.", "Te lo mando appena finisce il giro e lo vedrai nell'app.",
+               "Ti mando la fattura con la v100.", "Ti mostro le foto: domani la trovi online.", "Domani vedrai il riquadro nuovo.",
+-              "I riquadri diventano uguali appena finisce la prova.", "Stasera pubblico la versione."):
++              "I riquadri diventano uguali appena finisce la prova.", "Stasera pubblico la versione.",
++              # L5 (20/12): «poi + verbo» resta una promessa col segno dell'app o un tempo oltre la sessione
++              "Poi pubblico la versione nuova.", "Subito dopo carico le foto nell'app.", "Poi lo sistemo."):
+     rc, err = stop("✅ FATTO\n" + frase)
+     controlla(rc == 2 and "DA-FARE.md" in err and "👁" in err, "promessa bloccata: " + frase, err)
+ 
+@@ -104,7 +106,11 @@
+         # Mod Claude C6 08-3 (13/12): stime e ipotesi non sono promesse
+         ("stima (C6 08-3)", "Stasera pubblico la versione, è una stima."),
+         ("stime (C6 08-3)", "Domani vedrai il riquadro nuovo: stime del giro di stanotte."),
+-        ("ipotesi (C6 08-3)", "Ipotesi: i riquadri diventano uguali appena finisce la prova.")):
++        ("ipotesi (C6 08-3)", "Ipotesi: i riquadri diventano uguali appena finisce la prova."),
++        # L5 (C17, 20/12): il prossimo passo del lavoro in corso non è una promessa (3 blocchi veri del 18-20/12)
++        ("prossimo passo (L5)", "Poi accendo il robot."),
++        ("prossimo passo con un'altra chat (L5)", "Poi mando le 7 domande all'Officina r1 e ti faccio la prima domanda."),
++        ("ordine dei lavori (L5)", "Prima finisco il trasloco del kit via da RVC, poi correggo il kit.")):
+     rc, err = stop(testo)
+     controlla(rc == 0, "non bloccata: " + nome, err)
+ 
