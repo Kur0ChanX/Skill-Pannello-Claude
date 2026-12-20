@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-19 00:22 · 01WTjqUtM4X1
-ok continua da solo
-
-## 2026-12-19 00:22 · 01WTjqUtM4X1
-1
-
 ## 2026-12-19 00:28 · 01WTjqUtM4X1
 Verifica in tutte le parti del kit completo se si può fare di meglio pensando a soluzioni innovative smart e intelligenti verifica presenza conflitti e problemi con massima cura e intelletto
 
@@ -215,3 +209,9 @@ facciamo una ricerca con opus max e togliamo dal kit che le ricerche importanti 
 
 ## 2026-12-20 21:19 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].pdf" esamina questo studio in modo critico profondo accurato e valuta se può tornare utile qualcosa
+
+## 2026-12-20 21:32 · 01WTjqUtM4X1
+1
+
+## 2026-12-20 21:35 · 01WTjqUtM4X1
+per il risparmio token non c'è nulla?

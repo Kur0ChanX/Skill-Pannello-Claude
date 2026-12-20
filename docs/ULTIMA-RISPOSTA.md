@@ -1,19 +1,19 @@
-# Ultima risposta di Claude (20/12/2026 20:46 ora italiana)
+# Ultima risposta di Claude (20/12/2026 21:35 ora italiana)
 
-Ho capito: testo nuovo (versione 45), col ragionamento in inglese e le risposte sempre in italiano.
+Ho capito: versione 46 con tutti i 15 ritocchi.
 
 ✅ **FATTO**
-- La domanda è chiusa. Il testo nuovo è pronto e salvato su GitHub. Prove tutte verdi.
-- Da adesso ragiono in inglese. A te scrivo sempre in italiano.
-
-───
-💡 **PARERE**
-- Incolla lo stesso testo in tutti e tre gli account. Se i testi sono diversi, le chat si comportano in modo diverso.
+- Ho chiuso la domanda. Il testo della versione 46 è salvato su GitHub e le prove sono tutte verdi.
 
 ───
 👉 **DA FARE TU**
-**A cosa serve:** così ogni chat di Claude, nei tuoi tre account, usa le regole nuove.
-1. Copia il testo del riquadro qui sotto (4.871 caratteri).
+**A cosa serve:** così ogni chat di Claude, nei tuoi tre account, usa le regole nuove. Se avevi già incollato la versione 45, questa la sostituisce.
+1. Copia il testo del riquadro qui sotto.
 ```
-v45 · 20/12/2026
-Queste …
+v46 · 20/12/2026
+Queste regole valgono sempre, in tutte le chat.
+
+CHI SONO
+- Italiano, orari italiani, spesso al telefono. Appassionato di computer e hardware; principiante di programmazione che vuole imparare.
+
+COME …
