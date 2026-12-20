@@ -1,0 +1,47 @@
+{
+"account": "108763",
+"sessione": "02fc46b3d9ee",
+"giorno": "2026-12-20",
+"turni": 6,
+"peso": 3165063,
+"uscita": 135794,
+"contesto_max": 298955,
+"anomalie": [
+"59k token scritti in un turno"
+],
+"remota": "01WTjqUtM4X1",
+"aiutanti": 0,
+"strumenti": 101,
+"motori": {
+"opus": 3165063
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+206,
+21152971,
+296472,
+0,
+135794
+]
+},
+"costo": 9.319,
+"costo_fredde": 0.7517,
+"memoria_scaduta": 1,
+"ricreati": 93964,
+"fredde": [
+[
+93,
+44,
+0
+]
+],
+"blocchi": {
+"Stop 17 · There are uncommitted changes in": 1
+},
+"esempi_blocchi": {
+"Stop 17 · There are uncommitted changes in": [
+"01:07 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+]
+}
+}
