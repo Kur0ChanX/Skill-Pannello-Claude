@@ -1,9 +1,13 @@
-# Ultima risposta di Claude (20/12/2026 11:48 ora italiana)
+# Ultima risposta di Claude (20/12/2026 13:33 ora italiana)
+
+Ho capito: vuoi sapere quanto lavoro resta che deve fare Fable, e intanto vado avanti.
 
 ✅ **FATTO**
-- **Il robot che pubblica il kit è finito e provato su GitHub.** Secondo giro, lanciato a mano con tutte le prove: verde in 3 minuti, sia sul kit sia sul progetto finto. Salvato su GitHub (salvataggio `2158690`).
-- Finché la casa è chiusa il robot non pubblica niente: guarda lo stato in 4 secondi e si ferma lì.
+- **Quanto manca con Fable:** dei 19 passi aperti, 15 sono di Fable e 4 li può eseguire Opus.
 
-───
-💡 **PARERE**
-- Prima di aprire la casa faccio rileggere il file del robot a un aiutante «avversario» (uno che cerca i difetti): è il file che scrive nel ramo da cui tutti i progetti prendono il kit, quindi vale un secondo paio d'occhi. Parte dopo il riassunto …
+| Passi di Fable | Quanti | Quando |
+|---|---|---|
+| Fattibili subito, senza aspettare nessuno | 2 | adesso: le tue Preferenze riga per riga e il disegno di Sforzo |
+| Forse fattibili subito | 2 | la revisione di tutte le regole e lo studio «niente si dimentica»: devo prima rileggere da cosa dipendono |
+| Aspettano te | 3 | il sì al testo delle regole, i 2 minuti su GitHub, la prova dal computer |
+| …
