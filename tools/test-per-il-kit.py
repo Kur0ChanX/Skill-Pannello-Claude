@@ -30,7 +30,7 @@ def leggi(base, rel):
 
 
 def git(base, *a):
-    return subprocess.run(["git", "-c", "user.name=prova", "-c", "user.email=prova@esempio.it", *a], cwd=base,
+    return subprocess.run(["git", "-c", "user.name=prova", "-c", "user.email=prova@example.com", *a], cwd=base,
                           capture_output=True, text=True)
 
 

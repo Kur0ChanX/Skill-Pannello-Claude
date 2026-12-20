@@ -220,7 +220,7 @@ with tempfile.TemporaryDirectory() as tmp:
     sys.path.insert(0, HOOKS)
     import importlib
     scp = importlib.import_module("scorta")
-    personali = ["mario.rossi@esempio.it", "+39 335 123 4567", "3351234567", "+39 06 1234567",
+    personali = ["mario.rossi@example.com", "+39 335 123 4567", "3351234567", "+39 06 1234567",
                  "IT60X0542811101000000123456", "IT60 X054 2811 1010 0000 0123 456", "RSSMRA80A01H501U"]
     normali = ("345000 token alle 18:35 del 2026-12-14, 329,66 $, 2.336 copie, versione 0.11.1, "
                "trig_015MtbYRprbSokEQpCojjqiJ, B12, 1185×2576, https://claude.ai/code perché è così")

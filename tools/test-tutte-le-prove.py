@@ -158,7 +158,7 @@ with tempfile.TemporaryDirectory() as base:
     d = nuova(base, "esito", uno=VERDE)
     for nome in ("tutte-le-prove.py", "lavoro.py"):
         shutil.copy(os.path.join(QUI, nome), d)
-    G = ["git", "-c", "user.name=Prova", "-c", "user.email=prova@esempio.it"]
+    G = ["git", "-c", "user.name=Prova", "-c", "user.email=prova@example.com"]
     subprocess.run(G + ["init", "-q"], cwd=prog, capture_output=True, timeout=20)
     subprocess.run(G + ["add", "-A"], cwd=prog, capture_output=True, timeout=20)
     subprocess.run(G + ["commit", "-q", "-m", "primo"], cwd=prog, capture_output=True, timeout=20)

@@ -39,7 +39,7 @@ def progetto(nome):
                 "\n## 1. Claude da solo\n- niente\n")
     subprocess.run(["git", "init", "-q", p], check=True)
     git(p, "add", "-A")
-    subprocess.run(["git", "-C", p, "-c", "user.name=prova", "-c", "user.email=prova@esempio.it", "commit", "-qm", "inizio"],
+    subprocess.run(["git", "-C", p, "-c", "user.name=prova", "-c", "user.email=prova@example.com", "commit", "-qm", "inizio"],
                    check=True)
     return p
 

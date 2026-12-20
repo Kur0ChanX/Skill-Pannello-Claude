@@ -49,7 +49,7 @@ try:
     subprocess.run(["git", "init", "-q", "--bare", origine], check=True)
     os.makedirs(progetto)
     git("init", "-q", "-b", RAMO)
-    git("config", "user.email", "prova@esempio.it")
+    git("config", "user.email", "prova@example.com")
     git("config", "user.name", "Prova")
     scrivi("docs/PASSAGGIO-CONSEGNE.md", "# Consegne")
     scrivi("docs/ERRORI.md", "# Errori")
@@ -128,7 +128,7 @@ try:
     # 6b. Merge di origin con consegne nuove (scritte da un'altra chat) sopra un commit di codice locale: niente blocco
     altro = os.path.join(radice, "altra-chat")
     subprocess.run(["git", "clone", "-q", "-b", RAMO, origine, altro], check=True)
-    for k, v in (("user.email", "altra@esempio.it"), ("user.name", "Altra")):
+    for k, v in (("user.email", "altra@example.com"), ("user.name", "Altra")):
         subprocess.run(["git", "config", k, v], cwd=altro, check=True)
     with open(os.path.join(altro, "docs/PASSAGGIO-CONSEGNE.md"), "a", encoding="utf-8") as f:
         f.write("consegne dell'altra chat\n")

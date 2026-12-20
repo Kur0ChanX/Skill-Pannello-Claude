@@ -152,7 +152,7 @@ try:
     os.rename(os.path.join(progetto, "package.vecchio"), os.path.join(progetto, "package.json"))
 
     # File cambiato con sed (niente Edit nel transcript): conta se è sporco e cambiato dopo l'inizio della sessione.
-    git = ["git", "-c", "user.email=prova@esempio.it", "-c", "user.name=prova"]
+    git = ["git", "-c", "user.email=prova@example.com", "-c", "user.name=prova"]
     subprocess.run(git + ["init", "-q"], cwd=progetto, check=True)
     subprocess.run(git + ["add", "-A"], cwd=progetto, check=True)
     subprocess.run(git + ["commit", "-q", "-m", "inizio"], cwd=progetto, check=True)
