@@ -30,7 +30,7 @@ Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `d
 Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md` del kit.
 
 ## Errori di questo progetto
-- **E4** (12/12, tornato 14/12, 20/12) Riga «🧠 Sforzo» scritta da me. Difese: la mod dice di non scriverla; il suo filtro la toglie (E10). Nei messaggi salvati la mette la mod: vederla lì NON prova un ritorno; prova = registro. Storia in ERRORI-STORIA.
+- **E4** (12/12, tornato 14/12, 20/12) Riga «🧠 Sforzo» scritta da me. Difese: la mod dice di non scriverla; il suo filtro la toglie (E10). Nei messaggi salvati la mette la mod: vederla lì NON prova un ritorno; prova = registro.
 - **E11** (13/12) Controlli a fine turno ripetuti («Segno delle domande nel titolo» 7, «Il turno finisce con una domanda» 5). Causa: messaggio prima della riga in Da fare (e data di ieri dopo mezzanotte). Difesa: riga con data di oggi → titolo → messaggio.
 - **E12** (13/12) Sforzo: 3 correzioni di fila per una causa sbagliata. Difesa: dopo 2 tentativi falliti cambio metodo; prima di correggere, una misura che separa le ipotesi; «provata» solo se l'esperimento vede il colpevole all'opera.
 - **E13** (13/12) 22 aiutanti lanciati senza stimare il costo: limite delle 5 ore finito in 13 minuti, zero rapporti. Difesa: metro `archivio/C6/metro/consumo.py` prima di ogni lancio, aiutanti che scrivono subito il rapporto, scaglioni. Storia in C6.
@@ -43,7 +43,7 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E21** (14/12) C9: prezzi dati a memoria nel brief di un aiutante (Opus 5/25, lettura 0,1×): spesa detta a Mario 526 $ invece di ~301 $. Difesa: prezzi solo da fonte con data (skill `ricerca-aggiornata`, `archivio/C9/rapporti/05-mondo.md`), anche nei brief.
 - **E22** (14/12) Ordine lungo letto come domanda: casi veri in `test-da-solo.py`.
 - **E23** (14/12) C9: testo con gli apici rovesci scritto da un «heredoc» senza apici: la shell ha tolto quei pezzi da 2 righe del file del lavoro (già su GitHub, riparate subito). Difesa: heredoc sempre con gli apici (`<<'PY'`), i percorsi come variabili.
-- **E24** (14/12) C9: `ArtifactData query` di tutta una raccolta, anche con `out_dir`, stampa un elenco enorme (355 schede = 62 KB). Difesa: `where` stretto e `limit` fino a 40, o un aiutante; mai tutta la raccolta.
+- **E24** (14/12) C9: `ArtifactData query` di tutta una raccolta, anche con `out_dir`, stampa un elenco enorme. Difesa: `where` stretto e `limit` fino a 40, o un aiutante; mai tutta la raccolta.
 - **E25** (14/12) C9: una chat che stampa il proprio registro può bloccarsi a ogni turno («reasoning_extraction»; causa: ipotesi). Difesa: i conti li fa il codice, solo numeri in chat. Se capita: altro modello, poi chat nuova.
 - **E26** (15/12) Numero di scheda già usato: `test-numero-scheda.py`.
 - **E27** (15/12) C10: un hook lanciato a mano senza argomenti resta appeso: aspetta i dati dell'evento (causa provata: uscita 124 senza `</dev/null`, 0 con). Difesa: sempre `</dev/null` e `timeout 20`; i comandi di un hook si leggono nel file, non lanciandolo a vuoto.
@@ -54,7 +54,7 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E33** (15/12, tornato 16/12) Passi a mano coi nomi del sito dati a Mario al telefono: nell'app le voci mancano o portano altrove. Difesa: passo non provato sul telefono = «SOLO DAL COMPUTER» in testa e cosa NON toccare.
 - **E34** (15/12) C10 B27: «🛑» scritto nel testo di una domanda normale: `titolo-giallo.py` l'ha letta come decisiva e ha fermato il turno. Difesa: in una domanda normale «decisiva» si scrive a parole, senza il segno.
 - **E35** (16/12, C1) Sforzo: 8 cambi su 103 risposte in 5 giorni (Mario: «non funziona nulla»). Causa provata: abbassa solo in 4 casi. Difesa: una funzione che sceglie da sola si conta dopo 2 giorni; sceglie quasi mai → si ridisegna.
-- **E36** (16/12, tornato 20/12 = E47) Scorta unita con dentro un mio file a metà: conflitto, poi un hook vecchio nel ramo. Difesa: prima `git diff --stat HEAD <scorta>`: solo messaggi e archivio → unisco; file di lavoro → vale il ramo; mai `| tail` in una catena `&&`.
+- **E36** (16/12, tornato 20/12 = E47) Scorta unita con dentro un mio file a metà. Difesa: prima `git diff --stat HEAD <scorta>`: solo messaggi e archivio → unisco; file di lavoro → vale il ramo; mai `| tail` in una catena `&&`.
 - **E37** (16/12, C13) Fable della settimana finito, «senza niente di utile». Cause: Fable al massimo anche per registrare e salvare; avviso del limite non guardato. Difesa: Fable solo per pensare e per i passi delicati; a Opus solo passi blindati da Fable.
 - **E38** (16/12) «LAVORO FINITO» sopra la riga Sforzo: `test-da-solo.py`.
 - **E39** (18/12, C17) Aiutanti Fable lanciati senza scegliere il pensiero (senza `effort` = «medio»); visto da Mario. Difesa: motore E pensiero scelti a ogni lancio, col perché (skill `chat-parallela` «Aiutanti»); controllo automatico in L1 di C17.
@@ -69,3 +69,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E49** (20/12) Ramo di lavoro cambiato, protezione di GitHub rimasta sul vecchio. Difesa: il robot non pubblica da un ramo non protetto.
 - **E50** (20/12) Passo già provato («troppo presto, rifare il 21/12») rifatto e chiuso: il punto non portava la data. Difesa: prima di un passo cerco il suo nome nel Diario; il «non prima del» va nel punto.
 - **E51** (20/12, C17 L7) Preferenze proposte a 2.765 caratteri, tetto 2.520: lo misurava solo `fai-kit.py`, rimasto in RVC. Difesa: ogni testo delle Preferenze si misura prima di mostrarlo; il controllo torna nel kit (K19).
+- **E52** (20/12) Commit 3ac71f1 con la firma vecchia: `lavoro.py firma` aveva rifiutato, ma la catena con `;` ha fatto il commit lo stesso. Difesa: `firma … && git commit`, mai `;`.
