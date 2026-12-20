@@ -2,13 +2,11 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-20",
-"turni": 50,
-"peso": 28883372,
-"uscita": 1527706,
+"turni": 53,
+"peso": 31119516,
+"uscita": 1636869,
 "contesto_max": 343069,
 "anomalie": [
-"un turno ha aggiunto 108k token al contesto",
-"79k token scritti in un turno",
 "25k token scritti in un turno",
 "25k token scritti in un turno",
 "27k token scritti in un turno",
@@ -16,23 +14,25 @@
 "1 uscite di strumento enormi (141 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "43k token scritti in un turno",
 "25k token scritti in un turno",
-"25k token scritti in un turno"
+"25k token scritti in un turno",
+"27k token scritti in un turno",
+"57k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 8,
-"strumenti": 838,
+"strumenti": 907,
 "motori": {
-"opus": 16116772,
+"opus": 18352916,
 "fable": 12766600
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-934,
-99145338,
-1462625,
+1086,
+114023292,
+1624530,
 0,
-874605
+983768
 ],
 "fable": [
 720,
@@ -42,7 +42,7 @@
 653101
 ]
 },
-"costo": 111.4702,
+"costo": 117.9249,
 "costo_fredde": 6.2314,
 "memoria_scaduta": 7,
 "ricreati": 509287,
@@ -86,10 +86,13 @@
 "blocchi": {
 "Stop 17 · There are uncommitted changes in": 1,
 "Stop 6 · GIRI FERMI (hook, C476 P13):": 2,
-"Stop 3 · Consegne non su GitHub (C226,": 1,
-"Stop 18 · There are uncommitted changes in": 1,
+"Stop 3 · Consegne non su GitHub (C226,": 2,
+"Stop 18 · There are uncommitted changes in": 2,
 "Stop 10 · Promessa a Mario senza voce": 3,
-"Stop 8 · Il turno finisce con una": 3
+"Stop 8 · Il turno finisce con una": 3,
+"Stop 8 · Segno delle domande nel titolo": 2,
+"Stop 11 · 📸 Foto o video di": 1,
+"Stop 7 · Scheda della pagina mancante (E53;": 1
 },
 "esempi_blocchi": {
 "Stop 17 · There are uncommitted changes in": [
@@ -100,10 +103,12 @@
 "11:39 · GIRI FERMI (hook, C476 P13): STATO: ATTESA"
 ],
 "Stop 3 · Consegne non su GitHub (C226,": [
-"11:39 · Consegne non su GitHub (C226, blocco 1/3): docs/ERRORI-STORIA.md, docs/ERRORI.md fuori dal commit. Fai commit e push adesso (`git push -u origin claude/kit-ramo-definitivo`), controlla `git rev-parse "
+"11:39 · Consegne non su GitHub (C226, blocco 1/3): docs/ERRORI-STORIA.md, docs/ERRORI.md fuori dal commit. Fai commit e push adesso (`git push -u origin claude/kit-ramo-definitivo`), controlla `git rev-parse ",
+"22:22 · Consegne non su GitHub (C226, blocco 1/3): docs/ERRORI-STORIA.md, docs/ERRORI.md fuori dal commit. Fai commit e push adesso (`git push -u origin claude/kit-ramo-definitivo`), controlla `git rev-parse "
 ],
 "Stop 18 · There are uncommitted changes in": [
-"11:39 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+"11:39 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
+"22:22 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ],
 "Stop 10 · Promessa a Mario senza voce": [
 "11:39 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Poi accendo il robot.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>», comm",
@@ -114,6 +119,16 @@
 "19:18 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «📗 🧩 Casa del Kit r19 ❓3 · Preferenze gen»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q",
 "20:39 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «📗 🧩 Casa del Kit r20 ❓4 · Idee per Prefe»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q",
 "22:12 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «📗 🧩 Casa del Kit r20 ❓3 · riproposta a m»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q"
+],
+"Stop 8 · Segno delle domande nel titolo": [
+"22:22 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r21 ❓2 · rami protetti» (era «📗 🧩 Casa del Kit r21 ❓2 · rami protetti»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domand",
+"22:35 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r21 ❓2 · rami protetti» (era «📗 🧩 Casa del Kit r21 ❓2 · rami protetti»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domand"
+],
+"Stop 11 · 📸 Foto o video di": [
+"22:22 · 📸 Foto o video di questa sessione in archivio/, non mandati a Mario e senza riga in «## 0. Aspetta Mario» (C516, E498): archivio/C17/foto/ (1 file). Per Mario → mandali ORA con la domanda, oppure scri"
+],
+"Stop 7 · Scheda della pagina mancante (E53;": [
+"22:50 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B364 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» "
 ]
 },
 "fable_leggeri": 4
