@@ -7,9 +7,11 @@ Uso (dalla cartella del repo):
       3: «attesa: sì non ancora nell'archivio: <file del sì>»; 1: ogni «ferma: …».
       Senza --da la base è il commit di casa/pubblicata.json; con --da (il cancello di K16) quel commit, anche a casa
       chiusa. --senza-archivio (SOLO il cancello di K16): l'archivio non si guarda, tutto il resto vale uguale.
-  python3 -I tools/pubblica-kit.py prepara
+  python3 -I tools/pubblica-kit.py prepara [--data GG/MM/AAAA]
       Solo se stato dice «da pubblicare: verde» o «apertura». Numero = puntatore + 1. Scrive VERSIONE, la prima riga di
       REGOLE.md, MANIFESTO.json, e aggiunge a IMPRONTE.txt le impronte16 nuove. Stampa il numero. Niente commit.
+      La data del kit è quella dell'ultimo commit; il robot passa --data col giorno in cui pubblica (K8.4: un sì
+      rimasto in «attesa» qualche giorno farebbe uscire un kit già «vecchio» per l'avviso dei progetti).
   python3 -I tools/pubblica-kit.py puntatore COMMIT
       Scrive casa/pubblicata.json col numero di VERSIONE, quel commit, l'impronta e la data. Uscita 1 se a quel commit
       VERSIONE non dice lo stesso numero. Niente commit.
@@ -194,14 +196,16 @@ def stato(da=None, senza_archivio=False):
     return esito or ('da pubblicare: verde', 0)
 
 
-def prepara():
+def prepara(data=None):
+    if data is not None and not re.fullmatch(r'\d{2}/\d{2}/\d{4}', data):
+        print(f'prepara: --data vuole gg/mm/aaaa, non «{data[:20]}»')
+        return 1
     riga, _ = stato()
     if riga not in ('da pubblicare: verde', 'da pubblicare: apertura'):
         print(f'prepara: niente da fare ({riga})')
         return 1
     numero = json.loads(leggi(PUBBLICATA))['numero'] + 1
-    punta = data_commit('HEAD')
-    data = f'{punta:%d/%m/%Y}'
+    data = data or f"{data_commit('HEAD'):%d/%m/%Y}"
     pref = re.search(r'\bv\d+\b', (leggi(PREFERENZE) or '').split('\n')[0])
     regole = leggi(REGOLE)
     if pref is None or regole is None or not CAPO_REGOLE.search(regole.split('\n')[0]):
@@ -260,9 +264,11 @@ def main(argv):
         return uscita
     if argv == ['prepara']:
         return prepara()
+    if len(argv) == 3 and argv[:2] == ['prepara', '--data']:
+        return prepara(argv[2])
     if len(argv) == 2 and argv[0] == 'puntatore':
         return puntatore(argv[1])
-    print('uso: pubblica-kit.py stato [--da COMMIT] [--senza-archivio] | prepara | puntatore COMMIT')
+    print('uso: pubblica-kit.py stato [--da COMMIT] [--senza-archivio] | prepara [--data GG/MM/AAAA] | puntatore COMMIT')
     return 1
 
 

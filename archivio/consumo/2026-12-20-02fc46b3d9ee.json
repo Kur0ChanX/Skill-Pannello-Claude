@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-20",
-"turni": 14,
-"peso": 9718492,
-"uscita": 476096,
+"turni": 17,
+"peso": 11385271,
+"uscita": 566602,
 "contesto_max": 333095,
 "anomalie": [
 "59k token scritti in un turno",
@@ -12,14 +12,15 @@
 "25k token scritti in un turno",
 "30k token scritti in un turno",
 "94k token scritti in un turno",
-"46k token scritti in un turno"
+"46k token scritti in un turno",
+"63k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 2,
-"strumenti": 284,
+"aiutanti": 3,
+"strumenti": 330,
 "motori": {
 "opus": 6301742,
-"fable": 3416750
+"fable": 5083529
 },
 "bilancia": 2,
 "grezzi": {
@@ -31,14 +32,14 @@
 287983
 ],
 "fable": [
-172,
-20232125,
-362241,
+260,
+30782288,
+489557,
 0,
-188113
+278619
 ]
 },
-"costo": 36.0686,
+"costo": 43.8366,
 "costo_fredde": 2.7278,
 "memoria_scaduta": 3,
 "ricreati": 254694,
@@ -60,11 +61,15 @@
 ]
 ],
 "blocchi": {
-"Stop 17 · There are uncommitted changes in": 1
+"Stop 17 · There are uncommitted changes in": 1,
+"Stop 6 · GIRI FERMI (hook, C476 P13):": 1
 },
 "esempi_blocchi": {
 "Stop 17 · There are uncommitted changes in": [
 "01:07 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 6 · GIRI FERMI (hook, C476 P13):": [
+"11:32 · GIRI FERMI (hook, C476 P13): STATO: ATTESA"
 ]
 }
 }

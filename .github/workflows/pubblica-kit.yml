@@ -1,0 +1,134 @@
+# Il robot «pubblica» della casa del kit (C17 K9; scelte GD 12 e 13 in docs/lavori-in-corso/C17-casa-del-kit.md).
+# Parte a OGNI push sul ramo di lavoro, senza filtro sui percorsi: il primo passo è `pubblica-kit.py stato`, che in
+# pochi secondi dice «casa chiusa», «niente da pubblicare» o «attesa» e chiude verde. Solo con «da pubblicare» lancia
+# le prove (tutte, poi le stesse nel progetto finto, poi la pulizia dei dati privati) e, se sono verdi, dà il numero
+# al kit: due commit firmati dal robot («Kit N» e «Kit N · puntatore») in UN push. Un push del robot non fa ripartire
+# il giro. Una «ferma» di `stato` → giro rosso, col motivo.
+# A mano (il file non sta su main: niente tasto «Run workflow»), dopo il primo giro partito da un push:
+#   gh api -X POST repos/<proprietario>/<repo>/actions/workflows/pubblica-kit.yml/dispatches -f ref=claude/kit-ramo-definitivo
+# A casa chiusa il giro a mano lancia lo stesso tutte le prove (serve a provare la macchina prima dell'apertura).
+# Solo della casa: non viaggia nei progetti (casa/fuori-dal-kit.txt).
+# Minuti: repo pubblico, macchine standard gratis e senza tetto (docs.github.com «GitHub-hosted runners», letta il
+# 20/12/2026). Se il repo diventa privato: rimettere un filtro sui percorsi e dirlo a Mario coi minuti.
+name: Pubblica il kit
+
+on:
+  push:
+    branches:
+      - claude/kit-ramo-definitivo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Uno alla volta, senza fermare quello in corso: ne resta uno solo in attesa (un terzo lo sostituisce), e va bene
+# perché ogni giro prende la PUNTA del ramo, non il commit che lo ha fatto partire.
+concurrency:
+  group: pubblica-kit
+  cancel-in-progress: false
+
+env:
+  RAMO: claude/kit-ramo-definitivo
+
+jobs:
+  prove:
+    runs-on: ${{ vars.PROVE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    outputs:
+      stato: ${{ steps.stato.outputs.stato }}
+      commit: ${{ steps.stato.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: claude/kit-ramo-definitivo
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Regola di ferro: prima di `stato` non gira nessuna prova e nessun programma del kit.
+      - name: Stato
+        id: stato
+        run: |
+          set +e
+          RIGA=$(python3 -I tools/pubblica-kit.py stato); ESITO=$?
+          set -e
+          RIGA=${RIGA:-"pubblica-kit.py stato è uscito $ESITO senza dire niente"}
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "Punta del ramo \`$(git rev-parse --short HEAD)\` · $RIGA" >> "$GITHUB_STEP_SUMMARY"
+          case "$ESITO:$RIGA" in
+            "0:da pubblicare"*) echo "stato=da pubblicare" >> "$GITHUB_OUTPUT" ;;
+            "0:casa chiusa"*)   echo "stato=casa chiusa" >> "$GITHUB_OUTPUT" ;;
+            0:*|3:*)            echo "stato=niente" >> "$GITHUB_OUTPUT" ;;
+            *)                  echo "::error::$RIGA"; exit 1 ;;
+          esac
+
+      - name: Prove, progetto finto e pulizia (solo se c'è da pubblicare)
+        if: steps.stato.outputs.stato == 'da pubblicare'
+        run: |
+          python3 -I tools/tutte-le-prove.py
+          python3 -I tools/manifesto-kit.py --progetto-finto "$RUNNER_TEMP/finto"
+          (cd "$RUNNER_TEMP/finto" && python3 -I tools/tutte-le-prove.py)
+          python3 -I tools/test-kit-pulito.py --giro
+          echo "Prove verdi qui e nel progetto finto, pulizia a zero punti." >> "$GITHUB_STEP_SUMMARY"
+
+      # A casa chiusa e solo a mano: le stesse prove; la pulizia scrive i suoi punti e non ferma.
+      - name: Prove intere a casa chiusa (solo a mano)
+        if: steps.stato.outputs.stato == 'casa chiusa' && github.event_name == 'workflow_dispatch'
+        run: |
+          python3 -I tools/tutte-le-prove.py
+          python3 -I tools/manifesto-kit.py --progetto-finto "$RUNNER_TEMP/finto"
+          (cd "$RUNNER_TEMP/finto" && python3 -I tools/tutte-le-prove.py)
+          python3 -I tools/test-kit-pulito.py --giro > "$RUNNER_TEMP/pulizia.txt" 2>&1 || true
+          echo "Prove verdi qui e nel progetto finto. Pulizia: $(tail -n 1 "$RUNNER_TEMP/pulizia.txt")" >> "$GITHUB_STEP_SUMMARY"
+
+  pubblica:
+    needs: prove
+    if: needs.prove.outputs.stato == 'da pubblicare'
+    runs-on: ${{ vars.PROVE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: claude/kit-ramo-definitivo
+          fetch-depth: 0
+
+      # Push rifiutato (una chat ha spinto intanto): si buttano i due commit, si riprende la punta nuova e si rifà
+      # TUTTO da `stato`, prove comprese; mai rebase, mai riuso dei due commit. Fino a 6 volte.
+      - name: Numero, due commit del robot, un push
+        env:
+          PROVATO: ${{ needs.prove.outputs.commit }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for giro in 1 2 3 4 5 6; do
+            [ "$giro" = 1 ] || sleep $((5 + RANDOM % 20))
+            git fetch -q origin "+refs/heads/$RAMO:refs/remotes/origin/$RAMO"
+            git checkout -q -B lavoro "origin/$RAMO"
+            PUNTA=$(git rev-parse HEAD)
+            set +e
+            RIGA=$(python3 -I tools/pubblica-kit.py stato); ESITO=$?
+            set -e
+            case "$ESITO:$RIGA" in
+              "0:da pubblicare"*) ;;
+              0:*|3:*) echo "Sulla punta \`${PUNTA:0:7}\` non c'è più da pubblicare: $RIGA" >> "$GITHUB_STEP_SUMMARY"; exit 0 ;;
+              *) echo "::error::${RIGA:-pubblica-kit.py stato è uscito $ESITO senza dire niente}"; exit 1 ;;
+            esac
+            if [ "$PUNTA" != "$PROVATO" ]; then
+              python3 -I tools/tutte-le-prove.py
+              python3 -I tools/manifesto-kit.py --progetto-finto "$RUNNER_TEMP/finto-$giro"
+              (cd "$RUNNER_TEMP/finto-$giro" && python3 -I tools/tutte-le-prove.py)
+              python3 -I tools/test-kit-pulito.py --giro
+            fi
+            N=$(python3 -I tools/pubblica-kit.py prepara --data "$(TZ=Europe/Rome date +%d/%m/%Y)") || { echo "::error::$N"; exit 1; }
+            git add docs/kit-progetto/VERSIONE docs/kit-progetto/REGOLE.md docs/kit-progetto/MANIFESTO.json docs/kit-progetto/IMPRONTE.txt
+            git commit -q -m "Kit $N"
+            python3 -I tools/pubblica-kit.py puntatore "$(git rev-parse HEAD)"
+            git add casa/pubblicata.json
+            git commit -q -m "Kit $N · puntatore"
+            if git push -q origin "HEAD:$RAMO"; then
+              echo "Pubblicato il Kit $N (punta provata \`${PUNTA:0:7}\`, tentativo $giro)." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo "::error::Kit NON pubblicato: push rifiutato 6 volte."; exit 1
