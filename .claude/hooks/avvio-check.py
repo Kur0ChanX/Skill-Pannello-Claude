@@ -946,7 +946,9 @@ def scrematura(riavvio=False):
     return (f"SCREMATURA (C544): {righe} righe in «## 0. Aspetta Mario», {quando}: la chat principale le rivaluta adesso, "
             "una per una (skill `domande` «Domande scadute»: superata con prova → via, con la sua riga in "
             "docs/DA-FARE-FATTE.md e una riga a Mario; nel dubbio resta; righe di una catena ancora attiva → a lei), "
-            "poi scrive la data di oggi (gg/mm/aaaa) in docs/misure/scrematura-domande.txt. ")
+            "poi scrive la data di oggi (gg/mm/aaaa) in docs/misure/scrematura-domande.txt e manda a Mario, UNA volta, la tabella "
+            "«📋 Le tue cose aperte» di `python3 -I .claude/hooks/avvio-check.py --tutte` (tutte le righe rimaste, dalla più "
+            "vecchia, col lavoro che bloccano; B358). ")
 
 
 # C561 (Mario 30/11 13:44 «togliele da domande … mettili in un'altra … di kit»): controllo = «🔎» fra i segni dopo la
@@ -1226,7 +1228,64 @@ def accorcia_riavvio(avvisi, mia, n_riassunti, percorso, ora=""):
     return fuori
 
 
+def tutte_aperte(voce=""):
+    # B358 (Mario 20/12: «trovare un modo che non vengano scordate … una volta finita le funzioni sono parziali»): TUTTE
+    # le righe di «## 0. Aspetta Mario», dalla più vecchia, coi giorni e il lavoro che bloccano (prima riga del suo file
+    # in docs/lavori-in-corso/). Con `voce` («C17»): solo quel lavoro, prima di dire «fatto» (skill `nuova-funzione`) o
+    # di pubblicare (skill `pr`): se c'è una riga, il lavoro è «a metà» (uscita 1 da riga di comando).
+    try:
+        with open(os.path.join(CWD or ".", "docs", "DA-FARE.md"), encoding="utf-8") as f:
+            testo = f.read()
+    except OSError:
+        return ""
+    lavori, cartella = {}, os.path.join(CWD or ".", "docs", "lavori-in-corso")
+    for nome in sorted(os.listdir(cartella)) if os.path.isdir(cartella) else []:
+        m = re.match(r"(C\d+)-.*\.md$", nome)
+        if m:
+            try:
+                with open(os.path.join(cartella, nome), encoding="utf-8") as f:
+                    lavori[m.group(1)] = re.sub(r"\s*\(\d{1,2}/\d{1,2}/\d{4}\)\s*$", "", f.readline().strip("# \n"))
+            except OSError:
+                pass
+    oggi, righe, dentro = oggi_italiano(), [], False
+    for riga in testo.split("\n"):
+        if riga.startswith("## "):
+            dentro = riga.startswith("## 0. Aspetta Mario")
+        elif dentro and riga.lstrip().startswith("- "):
+            r = riga.strip()[2:]
+            c = re.search(r"\b(C\d+)\b", r)
+            if voce and (not c or c.group(1) != voce):
+                continue
+            d = re.match(r"(\d{1,2})/(\d{1,2})\b", r)
+            try:
+                quando = datetime.date(oggi.year, int(d.group(2)), int(d.group(1))) if d else None
+            except ValueError:
+                quando = None
+            if quando and quando > oggi:
+                quando = quando.replace(year=oggi.year - 1)
+            b = re.search(r"📮\s*(B\d+)", r)
+            segno = next((s for s in ("🛑", "👉", "🔎") if s in r), "❓")
+            cosa = re.split(r"📮\s*B\d+\s*·\s*", r, maxsplit=1)[-1]
+            cosa = re.sub(r"^C\d+[,:]\s*", "", re.sub(r"^[❓👉🔎🛑\s·]+", "", cosa)).replace("|", "/")
+            cosa = cosa if len(cosa) <= 90 else cosa[:89].rstrip() + "…"
+            t = lavori.get(c.group(1), "") if c else ""
+            lavoro = (t if t.startswith(c.group(1)) else (c.group(1) + " · " + t).rstrip(" ·")) if c else "—"
+            righe.append(((oggi - quando).days if quando else -1, segno, b.group(1) if b else "", cosa, lavoro))
+    if not righe:
+        return f"Nessuna cosa di Mario aperta per {voce}: si può dire «fatto»." if voce else "📋 Le tue cose aperte: 0"
+    righe.sort(key=lambda x: -x[0])
+    n = len(righe)
+    testa = (f"⚠️ {voce} è «a metà»: aspetta Mario su {n} {'cosa' if n == 1 else 'cose'}" if voce
+             else f"📋 Le tue cose aperte: {n}, dalla più vecchia")
+    corpo = [f"| {g if g >= 0 else '?'} | {s} {x + ' · ' if x else ''}{t} | {l} |" for g, s, x, t, l in righe]
+    return "\n".join([testa, "| Giorni | Cosa | Lavoro che blocca |", "|---|---|---|"] + corpo)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--tutte":  # B358: tutte le cose di Mario aperte, o di un lavoro (--tutte C17)
+        uscita = tutte_aperte(sys.argv[2] if len(sys.argv) > 2 else "")
+        print(uscita)
+        sys.exit(1 if len(sys.argv) > 2 and "| " in uscita else 0)
     if len(sys.argv) > 1 and sys.argv[1] == "--aspettano":  # blocco «⚠️ Aspettano te» pronto (skill `domande`)
         print(aspettano_te(sys.argv[2] if len(sys.argv) > 2 else "",
                            int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3].isdigit() else 3))
