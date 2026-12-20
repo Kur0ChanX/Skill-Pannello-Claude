@@ -2,28 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-19 00:22 · 01WTjqUtM4X1
-ok continua da solo
-
-## 2026-12-19 00:22 · 01WTjqUtM4X1
-1
-
-## 2026-12-19 00:28 · 01WTjqUtM4X1
-Verifica in tutte le parti del kit completo se si può fare di meglio pensando a soluzioni innovative smart e intelligenti verifica presenza conflitti e problemi con massima cura e intelletto
-
-## 2026-12-19 00:29 · 01WTjqUtM4X1
-IL KIT È IL CUORE DI CLOUDE DEVE FUNZIONARE AL MEGLIO E AUTOMIGLIORARSI NEL TEMPO
-
-## 2026-12-19 01:54 · 01WTjqUtM4X1
-quello che è stato bloccato è stato per errore riparti
-
-## 2026-12-19 01:57 · 01WTjqUtM4X1
-La strada giusta è la chiave del kit, che in questo ambiente manca. Con quella i file si scaricano col programma ufficiale, senza messaggi.
-l'ho messa la chiave di chiama Key KitYnoy
-
-## 2026-12-19 02:13 · 01WTjqUtM4X1
-ma a cosa ti serve la chiave significa che vive ancora il kit su rvc legato a un progetto di un cliente???
-
 ## 2026-12-19 11:15 · 01WTjqUtM4X1
 fai tutto dalla più importante però prima dimmi che pensiero e motore ti serve
 
@@ -215,3 +193,24 @@ facciamo una ricerca con opus max e togliamo dal kit che le ricerche importanti 
 
 ## 2026-12-20 21:19 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].pdf" esamina questo studio in modo critico profondo accurato e valuta se può tornare utile qualcosa
+
+## 2026-12-20 21:32 · 01WTjqUtM4X1
+1
+
+## 2026-12-20 21:35 · 01WTjqUtM4X1
+per il risparmio token non c'è nulla?
+
+## 2026-12-20 21:39 · 01WTjqUtM4X1
+i punti di domanda devono essere veritiero qualcosa lasciato in sospeso
+
+## 2026-12-20 21:50 · 01WTjqUtM4X1
+Ok, la 1, ma facciamo in modo che se rimango indietro domande importanti, domande che vanno a complicare se non rispondo la qualità dell'app, me le riporta alla fine. Così non rimangono indietro le domande o le cose da fare. Cioè, perché se le lasciamo indietro con una chat così lunga io non le vedrò mai più. Quindi bisogna trovare una soluzione alle cose da fare lasciate indietro e a prescindere comunque dalle cose da fare Mario, perché non sempre lo vado a guardare quel file. Quindi me le deve riproporre se sono cose che devo control verificare io il funzionamento. Magari no, perché tanto alla fine funziona, la maggior parte delle cose funzionano sempre e poi le posso constatare direttamente provando l'app. Però se sono domande, se sono cose che devo fare, se sono cosa te posso dire, magari io che devo fare delle cose manualmente su un sito per abilitare, per qualsiasi cosa me lo devi riproporre in fondo alla chat, perché sennò si vanno a perdere. Ecco, un sistema per non perderle mi serve. Poi inventatelo tu in modo smart. E il punto di domanda serviva proprio per questo, ma attualmente mi serve veramente poco quel punto di domanda.
+
+## 2026-12-20 22:05 · 01WTjqUtM4X1
+fatto? finito?
+
+## 2026-12-20 22:13 · 01WTjqUtM4X1
+1 Ok, ti rispondo a questa domanda, però tu devi verificare le domande riproposte vecchie se sono sempre valide, però prima bisogna verificare se sono sempre valide, se sono domande non più necessarie o se rispondo possono creare conflitti perché magari abbiamo già scritto sul codice.
+
+## 2026-12-20 22:15 · 01WTjqUtM4X1
+ora?
