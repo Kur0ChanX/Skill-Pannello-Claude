@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-20",
-"turni": 36,
-"peso": 23814105,
-"uscita": 1231022,
+"turni": 37,
+"peso": 24083767,
+"uscita": 1255250,
 "contesto_max": 343069,
 "anomalie": [
 "39k token scritti in un turno",
@@ -20,19 +20,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 8,
-"strumenti": 695,
+"strumenti": 701,
 "motori": {
-"opus": 11047505,
+"opus": 11317167,
 "fable": 12766600
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-640,
-68984611,
-1007039,
+656,
+70031012,
+1042132,
 0,
-577921
+602149
 ],
 "fable": [
 720,
@@ -42,7 +42,7 @@
 653101
 ]
 },
-"costo": 95.8585,
+"costo": 96.8331,
 "costo_fredde": 5.6616,
 "memoria_scaduta": 6,
 "ricreati": 438060,
@@ -83,7 +83,8 @@
 "Stop 6 · GIRI FERMI (hook, C476 P13):": 2,
 "Stop 3 · Consegne non su GitHub (C226,": 1,
 "Stop 18 · There are uncommitted changes in": 1,
-"Stop 10 · Promessa a Mario senza voce": 2
+"Stop 10 · Promessa a Mario senza voce": 2,
+"Stop 8 · Il turno finisce con una": 1
 },
 "esempi_blocchi": {
 "Stop 17 · There are uncommitted changes in": [
@@ -102,6 +103,9 @@
 "Stop 10 · Promessa a Mario senza voce": [
 "11:39 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Poi accendo il robot.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>», comm",
 "15:22 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Tabella della settimana | Una volta a settimana ti mando tutte le tue cose aperte, dalla più vecchia, con il lavoro che bloccano». Nella sua v"
+],
+"Stop 8 · Il turno finisce con una": [
+"19:18 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «📗 🧩 Casa del Kit r19 ❓3 · Preferenze gen»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q"
 ]
 },
 "fable_leggeri": 4
