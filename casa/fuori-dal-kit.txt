@@ -16,3 +16,4 @@ tools/test-manifesto-kit.py
 tools/test-per-il-kit.py
 tools/test-pubblica-kit.py
 tools/test-pubblicata.py
+.github/workflows/pubblica-kit.yml

@@ -229,6 +229,9 @@ class Kit:
             return [('valori finti mancanti o scritti male (servono tutti gli 8 segnaposto)', VALORI)]
         os.makedirs(cartella, exist_ok=True)
         subprocess.run(['git', 'init', '-q'], cwd=cartella, check=True)
+        # un progetto vero ha sempre origin su GitHub: senza, la guardia non sa di chi è il repo (K9, giro del 20/12)
+        subprocess.run(['git', 'remote', 'add', 'origin', f"https://github.com/{valori['<REPO>']}.git"], cwd=cartella,
+                       check=True)
         rimasti = []
         for p in sorted(self.tipi):
             dati = self.leggi(self.da(p))
