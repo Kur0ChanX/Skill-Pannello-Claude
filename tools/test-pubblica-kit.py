@@ -142,6 +142,19 @@ def caso8():
     return True if secondo == (0, "82") and dopo == testi else f"seconda volta {secondo}, file cambiati: {dopo != testi}"
 
 
+def caso8b():
+    r = Repo()
+    caso3(r)
+    prima = [r.leggi(KP + n) for n in ("VERSIONE", "REGOLE.md")]
+    storta = r.lancia("prepara", "--data", "domani")
+    if storta[0] != 1 or [r.leggi(KP + n) for n in ("VERSIONE", "REGOLE.md")] != prima:
+        return f"data scritta male: {storta}, file cambiati"
+    con = r.lancia("prepara", "--data", "31/12/2026")
+    versione, regole = r.leggi(KP + "VERSIONE"), r.leggi(KP + "REGOLE.md").split("\n")[0]
+    ok = con == (0, "82") and versione.startswith("Kit 82 · 31/12/2026 · ") and "Kit 82 · 31/12/2026" in regole
+    return True if ok else f"con la data: {con} · {versione.strip()[:60]} · {regole[:60]}"
+
+
 def caso9(autore):
     r = Repo()
     caso3(r)
@@ -306,6 +319,7 @@ def main():
         return True
     uno("7 sì di 3 giorni prima, frase assente o a un'altra ora", caso7)
     uno("8 prepara due volte: stesso numero, stessi file", caso8)
+    uno("8b prepara --data: il giorno della pubblicazione in VERSIONE e REGOLE; data storta rifiutata (K8.4)", caso8b)
     uno("9a commit del robot: niente da pubblicare", lambda: caso9(ROBOT))
     uno("9b gli stessi commit di Claude: rossa", lambda: caso9("Claude"))
     uno("10 puntatore con VERSIONE di un altro numero", caso10)
