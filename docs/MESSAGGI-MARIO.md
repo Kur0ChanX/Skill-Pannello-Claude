@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-18 15:06 · 01WTjqUtM4X1
-staccato Conta che ti ho parlato col comando vocale, magari ha attaccato tutte le parole per sbaglio. Quindi puoi continuare tutto tu, il resto dell'altra sessione si ferma e conclude, ti passa tutto quello che sa.
-
 ## 2026-12-18 15:12 · 01WTjqUtM4X1
 Conta che alla fine io volevo sempre far nascere un mio kit, ma alla fine inizialmente era nato per un mio sbaglio sul ramo RVC, l'avevo cliccato lì per la mia inesperienza e poi è cresciuto lì il kit. E adesso lo sto staccando da RVC e sto creando un kit valido per tutti e due gli account che mi aiuti a usare Claude al meglio, ecco. Quindi il kit RVC è, diciamo, l'embrione, la base di quello che voglio creare, evolvere del mio kit, che sia ottimizzato e potente, ripeto, per nuove funzioni, risparmio dei token, regole, preferenze, metodo di lavoro, aiuti che mi possono dare, insomma, che si automigliori, la scelta del motore, l'aiuto alla compattazione, insomma ci sono tantissime regole che voglio che senza conflitti, ottimizzati al massimo, che non pesino troppo, che non creino confusione e mi aiutino a lavorare su Claude, ecco, che posso portare su anche l'altro account con facilità. Non sono regole valide su un progetto solo, è proprio il mio metodo di lavoro.
 
@@ -123,3 +120,6 @@ aggiungi un agente solo per fare prima e meglio
 
 ## 2026-12-20 10:44 · 01WTjqUtM4X1
 metti un aiutante per velocizzare i tempi tenendo la massima qualità
+
+## 2026-12-20 11:21 · 01WTjqUtM4X1
+1

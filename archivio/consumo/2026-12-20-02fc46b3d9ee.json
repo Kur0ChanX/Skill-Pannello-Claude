@@ -2,24 +2,25 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-20",
-"turni": 14,
-"peso": 9718492,
-"uscita": 476096,
-"contesto_max": 333095,
+"turni": 21,
+"peso": 12272320,
+"uscita": 587695,
+"contesto_max": 343069,
 "anomalie": [
 "59k token scritti in un turno",
 "121k token scritti in un turno",
 "25k token scritti in un turno",
 "30k token scritti in un turno",
 "94k token scritti in un turno",
-"46k token scritti in un turno"
+"46k token scritti in un turno",
+"63k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 2,
-"strumenti": 284,
+"aiutanti": 3,
+"strumenti": 350,
 "motori": {
 "opus": 6301742,
-"fable": 3416750
+"fable": 5970578
 },
 "bilancia": 2,
 "grezzi": {
@@ -31,14 +32,14 @@
 287983
 ],
 "fable": [
-172,
-20232125,
-362241,
+306,
+38195143,
+521759,
 0,
-188113
+299712
 ]
 },
-"costo": 36.0686,
+"costo": 46.6785,
 "costo_fredde": 2.7278,
 "memoria_scaduta": 3,
 "ricreati": 254694,
@@ -60,11 +61,29 @@
 ]
 ],
 "blocchi": {
-"Stop 17 · There are uncommitted changes in": 1
+"Stop 17 · There are uncommitted changes in": 1,
+"Stop 6 · GIRI FERMI (hook, C476 P13):": 2,
+"Stop 3 · Consegne non su GitHub (C226,": 1,
+"Stop 18 · There are uncommitted changes in": 1,
+"Stop 10 · Promessa a Mario senza voce": 1
 },
 "esempi_blocchi": {
 "Stop 17 · There are uncommitted changes in": [
 "01:07 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 6 · GIRI FERMI (hook, C476 P13):": [
+"11:32 · GIRI FERMI (hook, C476 P13): STATO: ATTESA",
+"11:39 · GIRI FERMI (hook, C476 P13): STATO: ATTESA"
+],
+"Stop 3 · Consegne non su GitHub (C226,": [
+"11:39 · Consegne non su GitHub (C226, blocco 1/3): docs/ERRORI-STORIA.md, docs/ERRORI.md fuori dal commit. Fai commit e push adesso (`git push -u origin claude/kit-ramo-definitivo`), controlla `git rev-parse "
+],
+"Stop 18 · There are uncommitted changes in": [
+"11:39 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 10 · Promessa a Mario senza voce": [
+"11:39 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Poi accendo il robot.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>», comm"
 ]
-}
+},
+"fable_leggeri": 3
 }

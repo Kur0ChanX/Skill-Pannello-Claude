@@ -1,13 +1,9 @@
-# Ultima risposta di Claude (20/12/2026 10:58 ora italiana)
+# Ultima risposta di Claude (20/12/2026 11:48 ora italiana)
 
 ✅ **FATTO**
-- **Hook che aggiorna il kit: chiuso del tutto.** Anche la copia del giro notturno sul ramo principale è fatta e controllata: il file è uguale nei due rami.
-- **Pesate le segnalazioni dell'aiutante**: 5 correzioni sono in corso adesso, prima di aprire la casa; le altre sono scritte dentro i passi che vengono dopo. Quella seria l'ho confermata leggendo il codice: il programma che controlla i tuoi sì non era protetto dal cancello. Verdetto scritto e salvato su GitHub (salvataggio `4a2146a`).
+- **Il robot che pubblica il kit è finito e provato su GitHub.** Secondo giro, lanciato a mano con tutte le prove: verde in 3 minuti, sia sul kit sia sul progetto finto. Salvato su GitHub (salvataggio `2158690`).
+- Finché la casa è chiusa il robot non pubblica niente: guarda lo stato in 4 secondi e si ferma lì.
 
 ───
 💡 **PARERE**
-**Quanto manca** (sono stime):
-
-| Cosa | Quanto |
-|---|---|
-| Le 5 …
+- Prima di aprire la casa faccio rileggere il file del robot a un aiutante «avversario» (uno che cerca i difetti): è il file che scrive nel ramo da cui tutti i progetti prendono il kit, quindi vale un secondo paio d'occhi. Parte dopo il riassunto …
