@@ -2,16 +2,16 @@
 
 Guide passo passo per Mario coi nomi esatti dei pulsanti, controllati sul sito (con la data); foto in `archivio/`. Guida sbagliata: si corregge qui, prima di rifarla si legge qui (skill `domande`).
 
-## GitHub · regola che protegge i rami («ruleset») · controllata il 13/12/2026
+## GitHub · regola che protegge i rami («ruleset») · controllata il 20/12/2026 (foto di Mario)
 Fonte: guida ufficiale di GitHub (https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository e, stessa cartella, `available-rules-for-rulesets`). Da una chat non si può creare: la scrittura è rifiutata (403 del ponte verso GitHub); la crea il proprietario dal sito.
 1. Pagina delle regole del repo: `https://github.com/<proprietario>/<repo>/settings/rules` (a mano: **Settings** → barra di sinistra, sotto «Code, planning, and automation», **Rulesets**).
 2. **New ruleset** → **New branch ruleset**.
 3. «Ruleset name»: il nome. Lo stato parte da **Disabled**: va messo **Active**.
-4. «Bypass list»: vuota (la regola vale per tutti).
-5. «Target branches» › «Branch targeting criteria» → **Add target** (nome visto nella foto di Mario del 13/12, `archivio/C6/mario-2026-12-13-0855-github-regola.jpg`; la guida scrive «Add a target»): il ramo principale e, se serve, un nome scritto intero. I nomi delle due voci del menu NON sono nella guida («Include default branch» e «Include by pattern» a memoria): da confermare con una foto di Mario.
+4. «Bypass list»: vuota (la regola vale per tutti; nella foto «Bypass list is empty»: **Add bypass** non si tocca).
+5. «Target branches» › «Branch targeting criteria» → **Add target** (a destra della scritta; la guida scrive «Add a target»). Si apre un menu con 4 voci (foto di Mario del 20/12, `archivio/C17/foto/2026-12-20-B355-regola-rami-add-target.jpg`): **Include default branch** (grigia se il ramo principale c'è già), **Include all branches**, poi sotto «Target by inclusion or exclusion pattern» **Include by pattern** e **Exclude by pattern**. Per un ramo col suo nome: **Include by pattern** → si apre una finestrella col campo «Branch naming pattern»: il nome intero del ramo → **Add Inclusion pattern** (nome dalla guida ufficiale del 20/12, non ancora visto in una foto) → il ramo compare come riga nuova sotto «Branch targeting criteria».
 6. Sezione «Rules» (la guida la chiama «Branch protections»). Prima viene «Branch lifecycle» con «Restrict creations» e «Restrict updates»: da lasciare VUOTE («Restrict updates» fermerebbe ogni salvataggio sul ramo). Più sotto: **Restrict deletions** e **Block force pushes** sono già spuntate di serie.
 7. **Create**: con lo stato «Active» vale subito.
-Aggiungere un ramo a una regola che c'è (guida ufficiale «Managing rulesets for a repository», letta il 20/12/2026): pagina delle regole → il nome della regola → «Target branches» → **Add target** → il nome intero del ramo → in fondo **Save changes**. Quando cambia il ramo di lavoro va fatto subito: il 18/12 non è stato fatto e il ramo nuovo è rimasto senza protezione fino alla rilettura del 20/12.
+Aggiungere un ramo a una regola che c'è (guida ufficiale «Managing rulesets for a repository», letta il 20/12/2026): pagina delle regole → il nome della regola → «Target branches» → **Add target** → **Include by pattern** e il resto del punto 5 (un percorso si scrive una volta sola: E55) → in fondo alla pagina **Save changes**. Quando cambia il ramo di lavoro va fatto subito: il 18/12 non è stato fatto e il ramo nuovo è rimasto senza protezione fino alla rilettura del 20/12.
 Controllo da una chat (lettura, permessa): `gh api repos/<proprietario>/<repo>/rulesets` e `gh api repos/<proprietario>/<repo>/rules/branches/<ramo>`.
 Provata il 13/12/2026: Mario l'ha creata dal telefono in 6 minuti con questi passi (foto in `archivio/C6/mario-2026-12-13-08*-github-regola*.jpg`); la lettura da una chat l'ha confermata.
 

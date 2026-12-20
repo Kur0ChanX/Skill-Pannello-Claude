@@ -71,3 +71,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E52** (20/12) Commit 3ac71f1 con la firma vecchia: la firma aveva rifiutato, ma con `;` il commit è partito lo stesso. Difesa: `firma … && git commit`.
 - **E53** (20/12) C17: dal 18/12 nessuna domanda della chat nella pagina «Da fare» (strumento mancante, nessun avviso); il «c'è già?» non vedeva il lavoro C16 sullo stesso tema. Difesa: `domande-chiare.py` ferma la domanda nuova senza scheda; `cerca-regola.py` guarda anche i lavori aperti.
 - **E54** (20/12) C12: ricerca importante data a Sonnet medio (regola del cercatore): poco profonda. Difesa: `aiutanti.py` nega le ricerche sul web deboli.
+- **E55** (20/12) B355: passi a mano senza il menu di «Add target» (punto «da confermare» nella guida, saltato da un secondo percorso). Difesa: ogni foto di un sito aggiorna la guida; il punto da confermare va nel passo; un percorso solo (skill `domande` «Passi a mano»).
