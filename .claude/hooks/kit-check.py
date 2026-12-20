@@ -53,7 +53,7 @@ RE_PREF = re.compile(r"^v(\d+) · \d{1,2}/\d{1,2}/\d{4}", re.M)
 
 def leggi(base, rel):
     try:
-        with open(os.path.join(base, rel), encoding="utf-8") as f:
+        with open(os.path.join(base, rel), encoding="utf-8", errors="replace") as f:  # K11.1: un byte storto non spegne gli avvisi
             return f.read()
     except OSError:
         return None
@@ -123,11 +123,20 @@ def controlla_casa(base, qui, impronta_qui=None):
             r = subprocess.run([sys.executable, "-I", mk, "--controlla"], capture_output=True, text=True, timeout=20, cwd=base)
         except Exception:
             return ""
-        fuori = [x.rsplit(": ", 1)[1] for x in r.stdout.splitlines()
-                 if x.startswith("elenchi sbagliati: file di una cartella guardata fuori dai due elenchi")]
-        if r.returncode == 2 and fuori:
-            return f"CASA: {len(fuori)} file fuori dai due elenchi (il robot non pubblica): {', '.join(fuori)}."
-        return ""
+        if r.returncode != 2:
+            return ""
+        sbagli = [x[len("elenchi sbagliati: "):] for x in r.stdout.splitlines() if x.startswith("elenchi sbagliati: ")]
+        segno = "file di una cartella guardata fuori dai due elenchi"
+        fuori = [x.rsplit(": ", 1)[1] for x in sbagli if x.startswith(segno)]
+        altri = [x for x in sbagli if not x.startswith(segno)]
+        pezzi = []
+        if fuori:
+            pezzi.append(f"CASA: {len(fuori)} file fuori dai due elenchi (il robot non pubblica): {', '.join(fuori)}.")
+        if altri or not fuori:  # K11.2: ogni altro errore degli elenchi ferma il robot: si dice all'avvio
+            pezzi.append(f"CASA: il manifesto non torna (il robot non pubblica): {(altri or ['uscita 2'])[0][:200]}"
+                         + (f" (e altri {len(altri) - 1})" if len(altri) > 1 else "")
+                         + ". Tutto: `python3 -I tools/manifesto-kit.py --controlla`.")
+        return " ".join(pezzi)
     script = os.path.join(base, "tools", "scarica-kit.py")
     if os.path.exists(os.path.join(base, "tools", "fai-kit.py")) or not os.path.exists(script):
         return ""

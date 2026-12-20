@@ -203,6 +203,10 @@ class Kit:
             if p in conosciuti:
                 continue
             if any(sotto(chiave(p), chiave(c)) for c in GUARDATE):
+                if any(c.isspace() or c == '#' for c in p):  # K5.1: gli elenchi non lo possono scrivere
+                    self.problemi.append(('file di una cartella guardata col nome che gli elenchi non possono '
+                                          'scrivere (spazio o #): rinomina il file', p))
+                    continue
                 self.problemi.append(('file di una cartella guardata fuori dai due elenchi (va in elenco.txt o in '
                                       'fuori-dal-kit.txt)', p))
         casa = self.su_disco('casa')
