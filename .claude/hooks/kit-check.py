@@ -15,6 +15,7 @@ Poi dice a Claude di confrontare la versione con la riga «v…» in testa alle 
 Prende il posto della riga «Preferenze del kit» di avvio-check.py. Non blocca mai (uscita 0).
 Prova: python3 -I tools/test-kit-check.py
 """
+import datetime
 import json
 import os
 import re
@@ -73,48 +74,95 @@ def controlla_fonte(base):
     return "ATTENZIONE kit: " + (prima[0] if prima else "fai-kit.py --controlla fallito") + " (python3 -I tools/fai-kit.py)."
 
 
-# Kit 58 (Mario 29/11): cosa fa la sessione quando la fonte non si legge (scarica-kit.py esce con 2 e scrive i passi della chiave).
-PASSI_CHIAVE = ("Prima di aprire il modulo guarda l'ambiente (condiviso con l'organizzazione, o non riesci a saperlo → «⚠️ "
-                "ATTENZIONE» a Mario: la chiave la vedrebbero tutte le sessioni dell'ambiente). Poi apri tu il modulo e spiega "
-                "a Mario cosa incollare, coi pulsanti controllati sulla guida (skill domande «Passi a mano»). Prova: "
-                "python3 -I tools/scarica-kit.py --versione stampa la riga di VERSIONE.")
 AMBIENTE = ("AMBIENTE (Kit 58): guarda se questo ambiente è condiviso con l'organizzazione (get_environment, se c'è fra i "
             "tuoi strumenti); condiviso, o non riesci a saperlo → una riga a Mario nel blocco «⚠️» del messaggio (le chiavi "
             "salvate qui le vedono tutte le sessioni dell'ambiente, anche di altre persone).")
+SUBITO = "subito solo se serve: python3 -I tools/scarica-kit.py --cambiati --cartella <scratchpad>/kit-nuovo."
 
 
-def controlla_rvc(base, qui, impronta_qui=None):
-    # Progetti che non sono la fonte (C259): nel repo fonte c'è un kit più nuovo? Kit 58: sempre, anche senza variabile.
+def ambiente(base):
+    """C17 K11: la riga AMBIENTE solo la prima volta in questo contenitore (segno in .git/kit-ambiente-detto)."""
+    segno = os.path.join(base, ".git", "kit-ambiente-detto")
+    if os.path.exists(segno):
+        return ""
+    try:
+        if os.path.isdir(os.path.join(base, ".git")):
+            open(segno, "w").close()
+    except OSError:
+        pass
+    return AMBIENTE
+
+
+def coda(base, data_fonte):
+    """C17 K11 (GD 29): cosa succede al kit nuovo in QUESTO progetto, secondo come sta l'hook kit-aggiorna.py."""
+    impostazioni = leggi(base, ".claude/settings.json") or ""
+    fermo = leggi(base, KIT + "/KIT-FERMO.txt")
+    if "kit-aggiorna.py" not in impostazioni:
+        testo = "Aggiornamento da solo spento in questo progetto: il kit resta questo finché Mario non lo accende"
+    elif fermo is not None:
+        testo = "Aggiornamento da solo fermo in questo progetto: " + ((fermo.strip().splitlines() or [""])[0])
+    else:
+        testo = "Lo installa da solo l'hook alla fine di un turno: tu non fare niente"
+        giorni = (datetime.date.today() - data_fonte).days if data_fonte else 0
+        if giorni > 2:
+            testo += f" (uscito da {giorni} giorni: l'aggiornamento da solo qui non funziona, dillo a Mario)"
+    esito = leggi(base, KIT + "/ESITO-KIT.txt")
+    if esito and esito.strip():
+        testo += ". " + esito.strip().splitlines()[-1]
+    return testo
+
+
+def controlla_casa(base, qui, impronta_qui=None):
+    """C17 K11: il kit della casa pubblica (tools/scarica-kit.py --versione) contro quello di qui. Nella casa stessa
+    (c'è casa/elenco.txt) la fonte non si legge: si guarda solo che nessun file sia fuori dai due elenchi."""
+    if os.path.exists(os.path.join(base, "casa", "elenco.txt")):
+        mk = os.path.join(base, "tools", "manifesto-kit.py")
+        if not os.path.exists(mk):
+            return ""
+        try:
+            r = subprocess.run([sys.executable, "-I", mk, "--controlla"], capture_output=True, text=True, timeout=20, cwd=base)
+        except Exception:
+            return ""
+        fuori = [x.rsplit(": ", 1)[1] for x in r.stdout.splitlines()
+                 if x.startswith("elenchi sbagliati: file di una cartella guardata fuori dai due elenchi")]
+        if r.returncode == 2 and fuori:
+            return f"CASA: {len(fuori)} file fuori dai due elenchi (il robot non pubblica): {', '.join(fuori)}."
+        return ""
     script = os.path.join(base, "tools", "scarica-kit.py")
     if os.path.exists(os.path.join(base, "tools", "fai-kit.py")) or not os.path.exists(script):
         return ""
     try:
         r = subprocess.run([sys.executable, "-I", script, "--versione"], capture_output=True, text=True, timeout=20, cwd=base)
     except Exception:
-        return "Kit della fonte: non raggiungibile (tempo scaduto), riprova al prossimo avvio."
-    prima = ((r.stdout or r.stderr).strip().splitlines() or ["scarica-kit.py fallito"])[0]
-    if r.returncode == 2:
-        return f"ATTENZIONE kit: {prima} {PASSI_CHIAVE}"
+        return "Kit della fonte: non raggiungibile (tempo scaduto)."
     if r.returncode != 0:
-        return "Kit della fonte: " + prima
+        prima = ((r.stdout or r.stderr).strip().splitlines() or ["Kit della fonte: non raggiungibile"])[0]
+        return prima if prima.startswith("Kit della fonte") else "Kit della fonte: non raggiungibile."
     m = RE_VERSIONE.search(r.stdout)
     if not m or numero(m) < qui:
         return ""
     impronta_fonte = impronta_di(r.stdout)
     fonte = m.group(0) + (f" · impronta {impronta_fonte}" if impronta_fonte else "")
     qui_nome = f"Kit {qui[0]}{f'.{qui[1]}' if qui[1] else ''}"
+    try:
+        data_fonte = datetime.date(int(m.group(5)), int(m.group(4)), int(m.group(3)))
+    except ValueError:
+        data_fonte = None
     if numero(m) == qui:
         if not (impronta_fonte and impronta_qui) or impronta_fonte == impronta_qui:
             return ""
         return (f"KIT DIVERSO nella fonte del kit: «{fonte}» (qui {qui_nome}, impronta {impronta_qui}): stesso numero, "
-                "contenuto diverso; vale quello della fonte. " + PASSI_KIT)
-    return f"KIT NUOVO nella fonte del kit: «{fonte}» (qui {qui_nome}). " + PASSI_KIT
+                f"contenuto diverso; vale quello della fonte. {coda(base, data_fonte)}; {SUBITO}")
+    return f"KIT NUOVO nella casa del kit: «{fonte}» (qui {qui_nome}). {coda(base, data_fonte)}; {SUBITO}"
 
 
-PASSI_KIT = ("Prima del lavoro nuovo: "
-            "python3 -I tools/scarica-kit.py --cartella <scratchpad>/kit-nuovo (con --indipendente se il progetto lo è), "
-            "poi la parte 1 del pacchetto: una domanda a Mario per l'ok, tools/estrai-kit.py --scrivi --anche-claude "
-            "(punto 3), Write uno per uno per quelli che restano, e il testo dell'ok che nomina i file di .claude/ pronto da copiare.")
+def da_unire(base):
+    testo = leggi(base, KIT + "/DA-UNIRE.txt")
+    if testo is None:
+        return ""
+    n = sum(1 for r in testo.splitlines() if r.strip() and not r.startswith("#"))
+    return (f"KIT A METÀ: {n} file da unire (elenco in {KIT}/DA-UNIRE.txt); uniti tutti, togli quel file: l'hook installa "
+            "il resto alla fine del turno.")
 
 
 def difese_rotte(base):
@@ -174,11 +222,12 @@ def controlla(base):
                           "sposta una procedura in una skill o accorcia (skill nuova-regola).")
     avvisi.append(difese_rotte(base))  # C469 B2
     avvisi.append(controlla_fonte(base))
-    avvisi.append(controlla_rvc(base, numero(m), impronta_di(versione)))
+    avvisi.append(da_unire(base))
+    avvisi.append(controlla_casa(base, numero(m), impronta_di(versione)))
     avvisi.append(f"Kit {kit} ({data}), Preferenze v{pref}. Confrontala con la riga «v…» delle Preferenze di claude.ai: più "
                   f"vecchie o senza riga → NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
                   "nuova-regola §5); più nuove → aggiorna il kit e dillo in una riga.")
-    avvisi.append(AMBIENTE)
+    avvisi.append(ambiente(base))
     return " ".join(a for a in avvisi if a)
 
 
@@ -286,8 +335,8 @@ def per_riavvio(base, testo, vecchio=300):
             return testo
     except OSError:
         return testo
-    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|AMBIENTE|Kit \d)", testo)
-                    if p.startswith(("ATTENZIONE", "KIT NUOVO", "KIT DIVERSO")))
+    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|KIT A METÀ|CASA:|AMBIENTE|Kit \d)", testo)
+                    if p.startswith(("ATTENZIONE", "KIT NUOVO", "KIT DIVERSO", "KIT A METÀ", "CASA:")))
 
 
 def aspetta_avvio(base, attesa=25, vecchio=120):

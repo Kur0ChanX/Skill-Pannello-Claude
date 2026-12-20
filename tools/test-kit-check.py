@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Prova di .claude/hooks/kit-check.py (C250): versione del kit, import di REGOLE.md, tetti, Preferenze, su un progetto finto.
 # Uso: python3 -I tools/test-kit-check.py
-import functools, http.server, json, os, shutil, subprocess, sys, tempfile, threading, time
+import datetime, functools, http.server, json, os, re, shutil, subprocess, sys, tempfile, threading, time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(QUI, "..", ".claude", "hooks", "kit-check.py")
@@ -19,7 +19,7 @@ def controlla(cond, nome, uscita=""):
 def esegui(progetto, *arg, **env_extra):
     # C569: fuori dal cloud per default (la guardia dell'ambiente vera non deve cambiare le prove); la sua prova la rimette
     # Kit 72: anche le variabili della compattazione fuori (il cloud mette la percentuale da sé); le prove C570 le rimettono
-    env = {k: v for k, v in os.environ.items() if k not in ("RVC_KIT_TOKEN", "RVC_KIT_URL", "CLAUDE_CODE_REMOTE",
+    env = {k: v for k, v in os.environ.items() if k not in ("RVC_KIT_TOKEN", "RVC_KIT_URL", "KIT_URL", "CLAUDE_CODE_REMOTE",
                                                             "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE", "CLAUDE_CODE_AUTO_COMPACT_WINDOW",
                                                             "CLAUDE_CONFIG_DIR")}
     env.update(env_extra, CLAUDE_PROJECT_DIR=progetto)
@@ -28,6 +28,10 @@ def esegui(progetto, *arg, **env_extra):
 
 
 def riga(progetto, **env_extra):
+    # C17 K11: AMBIENTE si dice una volta per contenitore (segno in .git); qui ogni avvio è «il primo», salvo il caso 6
+    segno = os.path.join(progetto, ".git", "kit-ambiente-detto")
+    if os.path.exists(segno):
+        os.remove(segno)
     return esegui(progetto, "testo", **env_extra)[1]
 
 
@@ -202,79 +206,117 @@ try:
     scrivi(cartella, "tools/fai-kit.py", "print('OK: kit allineato')\n")
     controlla("ATTENZIONE" not in riga(cartella), "repo fonte con kit allineato: niente avviso", riga(cartella))
 
-    # C259: un altro progetto guarda il kit nella fonte (qui una fonte finta, server locale) con tools/scarica-kit.py.
+    # C17 K10-K11: un altro progetto guarda il kit nella CASA pubblica (qui una fonte finta a due piani, server locale:
+    # <ramo>/casa/pubblicata.json, poi <commit>/docs/kit-progetto/VERSIONE) con tools/scarica-kit.py. Niente chiave.
     # Nei progetti indipendenti scarica-kit.py non c'è: si salta.
     if os.path.exists(os.path.join(QUI, "scarica-kit.py")):
         fonte = tempfile.mkdtemp(prefix="fonte-finta-")
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Muto, directory=fonte))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{server.server_address[1]}"
+
+        def pubblica(versione, commit="c" * 40):
+            n = int(re.search(r"[Kk]it (\d+)", versione)[1])
+            scrivi(fonte, "claude/kit-ramo-definitivo/casa/pubblicata.json",
+                   json.dumps({"numero": n, "commit": commit, "impronta": None, "data": "x"}))
+            scrivi(fonte, f"{commit}/docs/kit-progetto/VERSIONE", versione + "\n")
+
+        def casa(**k):
+            return riga(cartella, KIT_URL=url, **k)
         progetto_buono(cartella)
-        scrivi(fonte, "docs/kit-progetto/VERSIONE", "kit 24.1 · 24/10/2026 · Preferenze v24\n")
-        controlla("KIT NUOVO" not in riga(cartella, RVC_KIT_URL=url), "senza scarica-kit.py: niente controllo", riga(cartella, RVC_KIT_URL=url))
+        pubblica("kit 24.1 · 24/10/2026 · Preferenze v24")
+        controlla("KIT NUOVO" not in casa(), "senza scarica-kit.py: niente controllo", casa())
         shutil.copy(os.path.join(QUI, "scarica-kit.py"), os.path.join(cartella, "tools", "scarica-kit.py"))
-        # Kit 58 (Mario 29/11): senza variabile si guarda lo stesso (la chiave del modulo sicuro la mette il proxy);
-        # fonte privata come su GitHub (404 senza la chiave giusta) → i passi della chiave, mai a schermo.
-        Muto.chiave = "segreto"
-        u = riga(cartella, RVC_KIT_URL=url)
-        controlla(u.startswith("ATTENZIONE kit: CHIAVE DEL KIT mancante") and "request_credential" in u and "prefisso Token" in u
-                  and "github.com/settings/personal-access-tokens/new" in u and "guarda l'ambiente" in u
-                  and "KIT NUOVO" not in u, "senza chiave: modulo sicuro, ambiente, pagina della chiave", u)
-        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="sbagliata")
-        controlla("CHIAVE DEL KIT senza " in u and "Repository access" in u and "sbagliata" not in u,
-                  "chiave nella variabile che non vede la fonte: prima la pagina, chiave mai a schermo", u)
-        Muto.chiave = None
-        u = riga(cartella, RVC_KIT_URL=url)
-        controlla("KIT NUOVO nella fonte del kit" in u and "ATTENZIONE" not in u, "chiave del proxy, nessuna variabile: guarda lo stesso", u)
-        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
-        controlla("KIT NUOVO nella fonte del kit: «kit 24.1 · 24/10/2026 · Preferenze v24» (qui Kit 23)" in u and "scarica-kit.py --cartella" in u
-                  and "segreto" not in u, "kit più nuovo nella fonte: avviso con i passi, chiave mai a schermo", u)
-        scrivi(fonte, "docs/kit-progetto/VERSIONE", "kit 23.0 · 23/10/2026 · Preferenze v23\n")
-        controlla("KIT NUOVO" not in riga(cartella, RVC_KIT_URL=url), "stesso kit: niente avviso", riga(cartella, RVC_KIT_URL=url))
+        u = casa()
+        controlla("KIT NUOVO nella casa del kit: «kit 24.1 · 24/10/2026 · Preferenze v24» (qui Kit 23)" in u
+                  and "scarica-kit.py --cambiati --cartella" in u and "chiave" not in u and "ATTENZIONE" not in u,
+                  "K11 caso 1: kit più nuovo nella casa: KIT NUOVO col comando «subito solo se serve», niente chiave", u)
+        controlla("Aggiornamento da solo spento in questo progetto" in u and "Lo installa da solo" not in u,
+                  "K11 caso 9a: hook kit-aggiorna.py spento: niente promessa", u)
+        scrivi(cartella, ".claude/settings.json", '{"hooks": {"Stop": [{"command": "python3 -I .claude/hooks/kit-aggiorna.py"}]}}\n')
+        u = casa()
+        controlla("Lo installa da solo l'hook alla fine di un turno" in u, "K11 caso 9b: hook acceso", u)
+        scrivi(cartella, "docs/kit-progetto/KIT-FERMO.txt", "fermato da Mario il 19/12\n")
+        u = casa()
+        controlla("Aggiornamento da solo fermo in questo progetto: fermato da Mario il 19/12" in u
+                  and "Lo installa da solo" not in u, "K11 caso 9c: hook fermo", u)
+        os.remove(os.path.join(cartella, "docs/kit-progetto/KIT-FERMO.txt"))
+        vecchia = datetime.date.today() - datetime.timedelta(days=3)
+        pubblica(f"Kit 24 · {vecchia:%d/%m/%Y} · Preferenze v24")
+        u = casa()
+        controlla("uscito da 3 giorni" in u, "K11 caso 9d: kit uscito da 3 giorni e non installato", u)
+        os.remove(os.path.join(cartella, ".claude/settings.json"))
+        pubblica("kit 23.0 · 23/10/2026 · Preferenze v23")
+        controlla("KIT NUOVO" not in casa(), "stesso kit: niente avviso", casa())
         # Kit 39 (Mario 18/11 «va bene 2 cifre»): «Kit N» intero; la forma vecchia «kit N.M» si legge ancora
-        scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23\n")
-        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
-        controlla("KIT NUOVO nella fonte del kit: «Kit 24 · 24/10/2026 · Preferenze v23» (qui Kit 23)" in u, "Kit 24 nuovo contro kit 23.0", u)
+        pubblica("Kit 24 · 24/10/2026 · Preferenze v23")
+        u = casa()
+        controlla("KIT NUOVO nella casa del kit: «Kit 24 · 24/10/2026 · Preferenze v23» (qui Kit 23)" in u, "Kit 24 nuovo contro kit 23.0", u)
         scrivi(cartella, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23\n")
         scrivi(cartella, "docs/kit-progetto/REGOLE.md", "# Regole di lavoro · Kit 24 · 24/10/2026\n\n- una regola\n")
-        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
-        controlla("ATTENZIONE" not in u and "KIT NUOVO" not in u and "Kit 24 (24/10/2026)" in u, "Kit 24 qui e nella fonte: zitto", u)
-        scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 25 · 25/10/2026 · Preferenze v23\n")
-        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
-        controlla("«Kit 25 · 25/10/2026 · Preferenze v23» (qui Kit 24)" in u, "Kit 25 nuovo contro Kit 24", u)
-        # C594 P1 (Kit 80): stesso numero ma contenuto diverso (impronta in VERSIONE) → «KIT DIVERSO» coi passi di KIT NUOVO;
-        # impronta assente da una parte (kit di prima) → silenzio; numero più nuovo con impronta → KIT NUOVO come sempre.
+        u = casa()
+        controlla("ATTENZIONE" not in u and "KIT NUOVO" not in u and "Kit 24 (24/10/2026)" in u, "Kit 24 qui e nella casa: zitto", u)
+        pubblica("Kit 25 · 25/10/2026 · Preferenze v23")
+        controlla("«Kit 25 · 25/10/2026 · Preferenze v23» (qui Kit 24)" in casa(), "Kit 25 nuovo contro Kit 24", casa())
+        # C594 P1 (Kit 80): stesso numero ma contenuto diverso (impronta in VERSIONE) → «KIT DIVERSO»; impronta assente
+        # da una parte (kit di prima) → silenzio; numero più nuovo con impronta → KIT NUOVO come sempre.
         scrivi(cartella, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23 · impronta aaaa1111\n")
-        scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23 · impronta bbbb2222\n")
-        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
+        pubblica("Kit 24 · 24/10/2026 · Preferenze v23 · impronta bbbb2222")
+        u = casa()
         controlla("KIT DIVERSO nella fonte del kit: «Kit 24 · 24/10/2026 · Preferenze v23 · impronta bbbb2222» (qui Kit 24, impronta aaaa1111)" in u
-                  and "scarica-kit.py --cartella" in u and "KIT NUOVO" not in u and "Kit 24 (24/10/2026)" in u,
-                  "stesso numero, impronta diversa: KIT DIVERSO coi passi", u)
-        scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23 · impronta aaaa1111\n")
-        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
-        controlla("KIT DIVERSO" not in u and "KIT NUOVO" not in u, "stesso numero, stessa impronta: zitto", u)
-        scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23\n")
-        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
+                  and "scarica-kit.py --cambiati --cartella" in u and "KIT NUOVO" not in u and "Kit 24 (24/10/2026)" in u,
+                  "K11 caso 2: stesso numero, impronta diversa: KIT DIVERSO", u)
+        pubblica("Kit 24 · 24/10/2026 · Preferenze v23 · impronta aaaa1111")
+        u = casa()
+        controlla("KIT DIVERSO" not in u and "KIT NUOVO" not in u, "K11 caso 3: stesso numero, stessa impronta: zitto", u)
+        pubblica("Kit 24 · 24/10/2026 · Preferenze v23")
+        u = casa()
         controlla("KIT DIVERSO" not in u and "KIT NUOVO" not in u, "fonte senza impronta (kit di prima): zitto", u)
         scrivi(cartella, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23\n")
-        scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 24 · 24/10/2026 · Preferenze v23 · impronta bbbb2222\n")
-        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
-        controlla("KIT DIVERSO" not in u and "KIT NUOVO" not in u, "qui senza impronta (kit di prima): zitto", u)
-        scrivi(fonte, "docs/kit-progetto/VERSIONE", "Kit 25 · 25/10/2026 · Preferenze v23 · impronta bbbb2222\n")
-        u = riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto")
-        controlla("KIT NUOVO nella fonte del kit: «Kit 25 · 25/10/2026 · Preferenze v23 · impronta bbbb2222» (qui Kit 24)" in u
+        pubblica("Kit 24 · 24/10/2026 · Preferenze v23 · impronta bbbb2222")
+        u = casa()
+        controlla("KIT DIVERSO" not in u and "KIT NUOVO" not in u, "K11 caso 7: qui VERSIONE vecchia senza impronta: zitto", u)
+        pubblica("Kit 25 · 25/10/2026 · Preferenze v23 · impronta bbbb2222")
+        u = casa()
+        controlla("KIT NUOVO nella casa del kit: «Kit 25 · 25/10/2026 · Preferenze v23 · impronta bbbb2222» (qui Kit 24)" in u
                   and "KIT DIVERSO" not in u, "numero più nuovo con impronta: KIT NUOVO", u)
-        scrivi(fonte, "docs/kit-progetto/VERSIONE", "kit 23.54 · 23/10/2026 · Preferenze v23\n")
-        controlla("KIT NUOVO" not in riga(cartella, RVC_KIT_URL=url, RVC_KIT_TOKEN="segreto"), "kit 23.54 vecchio contro Kit 24", "")
-        scrivi(fonte, "docs/kit-progetto/VERSIONE", "kit 22.9 · 22/10/2026 · Preferenze v22\n")
-        controlla("KIT NUOVO" not in riga(cartella, RVC_KIT_URL=url), "kit più vecchio nella fonte: niente avviso", riga(cartella, RVC_KIT_URL=url))
+        pubblica("kit 23.54 · 23/10/2026 · Preferenze v23")
+        controlla("KIT NUOVO" not in casa(), "kit 23.54 vecchio contro Kit 24", "")
+        pubblica("kit 22.9 · 22/10/2026 · Preferenze v22")
+        controlla("KIT NUOVO" not in casa(), "kit più vecchio nella casa: niente avviso", casa())
+        scrivi(cartella, "docs/kit-progetto/DA-UNIRE.txt", "# file da unire\n.claude/hooks/uno.py\ntools/due.py\n")
+        u = casa()
+        controlla("KIT A METÀ: 2 file da unire" in u, "K11 caso 5: DA-UNIRE.txt di 2 righe", u)
+        os.remove(os.path.join(cartella, "docs/kit-progetto/DA-UNIRE.txt"))
         server.shutdown()
         server.server_close()
-        u = riga(cartella, RVC_KIT_URL=url)
-        controlla("Kit della fonte: " in u and "non raggiungibile" in u and "ATTENZIONE" not in u, "fonte spenta: una riga, nessun blocco", u)
+        u = casa()
+        controlla(u.count("Kit della fonte: non raggiungibile") == 1 and "ATTENZIONE" not in u and "chiave" not in u
+                  and "modulo" not in u, "K11 caso 4: casa spenta: una riga corta, senza chiave né modulo", u)
         scrivi(cartella, "tools/fai-kit.py", "print('OK: kit allineato')\n")
-        controlla("Kit della fonte" not in riga(cartella, RVC_KIT_URL=url), "nel repo fonte non si guarda la fonte", riga(cartella, RVC_KIT_URL=url))
+        controlla("Kit della fonte" not in casa(), "nel repo fonte non si guarda la fonte", casa())
         shutil.rmtree(fonte)
+    # C17 K11 caso 6: la riga AMBIENTE solo al primo avvio in questo contenitore (segno in .git/kit-ambiente-detto)
+    progetto_buono(cartella)
+    os.makedirs(os.path.join(cartella, ".git"), exist_ok=True)
+    primo, secondo = riga(cartella), esegui(cartella, "testo")[1]
+    controlla("AMBIENTE" in primo and "AMBIENTE" not in secondo, "K11 caso 6: secondo avvio, niente AMBIENTE", secondo)
+    shutil.rmtree(os.path.join(cartella, ".git"))
+    # C17 K11 caso 8: nella casa (c'è casa/elenco.txt) niente fonte; un hook fuori dai due elenchi → una riga «CASA»
+    if os.path.exists(os.path.join(QUI, "manifesto-kit.py")):
+        nella = tempfile.mkdtemp(prefix="casa-finta-")
+        subprocess.run(["git", "init", "-q"], cwd=nella, check=True)
+        progetto_buono(nella)
+        scrivi(nella, "casa/elenco.txt", "uguale  docs/kit-progetto/VERSIONE\n")
+        scrivi(nella, "casa/fuori-dal-kit.txt", "tools/manifesto-kit.py\n")
+        os.makedirs(os.path.join(nella, "tools"), exist_ok=True)
+        shutil.copy(os.path.join(QUI, "manifesto-kit.py"), os.path.join(nella, "tools", "manifesto-kit.py"))
+        scrivi(nella, ".claude/hooks/nuovo.py", "print(1)\n")
+        u = riga(nella)
+        controlla("CASA: 1 file fuori dai due elenchi (il robot non pubblica): .claude/hooks/nuovo.py" in u, "K11 caso 8: hook fuori", u)
+        scrivi(nella, "casa/fuori-dal-kit.txt", "tools/manifesto-kit.py\n.claude/hooks/nuovo.py\n")
+        controlla("CASA:" not in riga(nella), "K11 caso 8b: messo in un elenco → silenzio", riga(nella))
+        shutil.rmtree(nella)
     # C570 (Concierge 51, 03/12): finestra «auto» da 400k = compattazione a ~367k, 17k dopo la soglia delle consegne
     base_c = riga(cartella)
     scrivi(cartella, ".claude/hooks/handoff-check.py", "# finto\n")
