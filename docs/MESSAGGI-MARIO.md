@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-18 18:24 · 01WTjqUtM4X1
-5
-
 ## 2026-12-18 23:48 · 01WTjqUtM4X1
 Continua e finisci tutto al meglio ottimizzato al massimo usa anche fable al massimo se ti serve
 
@@ -215,3 +212,6 @@ Una domanda, ma quando utilizzi Sonnet per fare le ricerche così, le fa meno ac
 
 ## 2026-12-20 20:01 · 01WTjqUtM4X1
 facciamo una ricerca con opus max e togliamo dal kit che le ricerche importanti le fà il motore selezionato non opis per non perdere qualità di ragionamento di ricerca quelle fatte con sonnet ho paura che non sono performanti immaginati uno studio con fable o opus max come in questo caso e la base della ricerca la fa' sonnet medio dai non esiste è un problema
+
+## 2026-12-20 20:42 · 01WTjqUtM4X1
+1
