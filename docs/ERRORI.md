@@ -51,11 +51,11 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E30** (15/12) C10: sigillo rifatto a lavoro partito → `piano.py pronto` azzera la scelta del motore e ferma il «da solo» (provata: riga 361). Difesa: passo nuovo in «❓ Per Fable»; sigillo solo con Mario presente, con la scelta chiesta nello stesso messaggio.
 - **E31** (15/12) «Fino al riuso» contava il messaggio negato: caso 9 di `test-registro.py`.
 - **E32** (15/12) Voci del kit senza `[ -f ]`: parte 5 di `test-kit-uguale.py`.
-- **E33** (15/12, tornato 16/12) Passi a mano coi nomi del sito dati a Mario al telefono: nell'app le voci mancano o portano altrove (menu senza «Edit environment»; «connettore» al posto del plugin). Difesa: passo non provato sul telefono = «SOLO DAL COMPUTER» in testa e cosa NON toccare.
+- **E33** (15/12, tornato 16/12) Passi a mano coi nomi del sito dati a Mario al telefono: nell'app le voci mancano o portano altrove. Difesa: passo non provato sul telefono = «SOLO DAL COMPUTER» in testa e cosa NON toccare.
 - **E34** (15/12) C10 B27: «🛑» scritto nel testo di una domanda normale: `titolo-giallo.py` l'ha letta come decisiva e ha fermato il turno. Difesa: in una domanda normale «decisiva» si scrive a parole, senza il segno.
-- **E35** (16/12, C1) Sforzo: 8 cambi su 103 risposte in 5 giorni, 0 dal 13/12 (Mario: «non funziona nulla»). Causa provata (codice): abbassa solo in 4 casi, il resto «livello della chat». Difesa: una funzione che sceglie da sola si conta dopo 2 giorni; sceglie quasi mai → si ridisegna.
-- **E36** (16/12, tornato 20/12 = E47) Scorta unita con dentro un mio file a metà (scatta a ogni turno): conflitto, poi un hook vecchio nel ramo. Difesa: prima `git diff --stat HEAD <scorta>`: solo messaggi e archivio → unisco; file di lavoro → vale il ramo; mai `| tail` in una catena `&&`.
-- **E37** (16/12, C13) Fable della settimana finito, «senza niente di utile» (Mario). Cause: Fable al massimo anche per registrare e salvare; tanto contorno, poco prodotto; avviso del limite non guardato. Difesa: Fable solo per pensare e per i passi delicati; a Opus solo passi blindati da Fable.
+- **E35** (16/12, C1) Sforzo: 8 cambi su 103 risposte in 5 giorni (Mario: «non funziona nulla»). Causa provata: abbassa solo in 4 casi. Difesa: una funzione che sceglie da sola si conta dopo 2 giorni; sceglie quasi mai → si ridisegna.
+- **E36** (16/12, tornato 20/12 = E47) Scorta unita con dentro un mio file a metà: conflitto, poi un hook vecchio nel ramo. Difesa: prima `git diff --stat HEAD <scorta>`: solo messaggi e archivio → unisco; file di lavoro → vale il ramo; mai `| tail` in una catena `&&`.
+- **E37** (16/12, C13) Fable della settimana finito, «senza niente di utile». Cause: Fable al massimo anche per registrare e salvare; avviso del limite non guardato. Difesa: Fable solo per pensare e per i passi delicati; a Opus solo passi blindati da Fable.
 - **E38** (16/12) «LAVORO FINITO» sopra la riga Sforzo: `test-da-solo.py`.
 - **E39** (18/12, C17) Aiutanti Fable lanciati senza scegliere il pensiero (senza `effort` = «medio»); visto da Mario. Difesa: motore E pensiero scelti a ogni lancio, col perché (skill `chat-parallela` «Aiutanti»); controllo automatico in L1 di C17.
 - **E40** (18/12) Numero di scheda ridato: ora un numero preso non torna più (`test-numero-scheda.py`).
@@ -66,4 +66,5 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E45** (19/12) File del sì scritto a memoria, fuori formato, già su GitHub. Difesa: `test-file-del-si.py` nel giro; prima il «Formato» di `proposte/LEGGIMI.md`.
 - **E46** (20/12) Segnaposto intero in una prova: `manifesto-kit.py` la voleva «modello». Difesa: caso 24 di `test-manifesto-kit.py`; nelle prove il segnaposto va a pezzi.
 - **E48** (20/12) Hook nuovo collegato nel `settings.json` vivo e non nel suo modello (`casa/modelli/`): nei progetti non partiva. Difesa: il robot prova il kit nel progetto finto; file `modello` cambiato → cambio anche il modello.
-- **E49** (20/12) Ramo di lavoro cambiato, protezione di GitHub rimasta sul vecchio. Difesa: il robot non pubblica da un ramo non protetto (`pubblica-kit.py protetto`).
+- **E49** (20/12) Ramo di lavoro cambiato, protezione di GitHub rimasta sul vecchio. Difesa: il robot non pubblica da un ramo non protetto.
+- **E50** (20/12) Passo già provato («troppo presto, rifare il 21/12») rifatto e chiuso: il punto non portava la data. Difesa: prima di un passo cerco il suo nome nel Diario; il «non prima del» va nel punto.
