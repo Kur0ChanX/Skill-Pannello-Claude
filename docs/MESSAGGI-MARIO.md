@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-18 16:53 · 01WTjqUtM4X1
-Quando parli di impronta cosa significa?
-
-## 2026-12-18 16:59 · 01WTjqUtM4X1
-ok continua da solo
-
 ## 2026-12-18 17:05 · 01WTjqUtM4X1
 Scusami un attimo, ma se creiamo un kit, tipo un kit su un posto, comune per tutti, e tutti lo leggono, qual è il problema? Cioè, non capisco. Se creiamo un posto condiviso su tutti, tanto GitHub ce l'hanno tutti e due gli account. Se creiamo un posto su GitHub o su non lo so, sulla qualche idea del genere, creiamo un posto che lo possono leggere tutti e lì ognuno modifica, i due account possono modificare il kit, no? Che dici? E ovviamente con le tracce di chi l'ha fatto, per evitare problematiche, chi l'ha fatto e cosa hanno fatto. No, così non consumiamo, nessuno consuma niente. Ok, un po' di token, ma è normale, no? Anche in questo messaggio che ti sto mandando stavo utilizzando token, è normale.
 
@@ -215,3 +209,9 @@ hai migliorato e perfezionato parola per parola nelle preferenze?
 
 ## 2026-12-20 19:12 · 01WTjqUtM4X1
 possiamo aggiungere lettere parole nelle preferenze? quanto è il limite attuale controlla
+
+## 2026-12-20 19:22 · 01WTjqUtM4X1
+proviamo a migliorare il testo più performante e funzionale
+
+## 2026-12-20 19:36 · 01WTjqUtM4X1
+mandami testo incollabile
