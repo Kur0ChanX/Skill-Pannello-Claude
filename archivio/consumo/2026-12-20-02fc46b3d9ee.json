@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-20",
-"turni": 54,
-"peso": 31191396,
-"uscita": 1639165,
+"turni": 56,
+"peso": 31907457,
+"uscita": 1654762,
 "contesto_max": 343069,
 "anomalie": [
 "25k token scritti in un turno",
@@ -20,19 +20,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 8,
-"strumenti": 908,
+"strumenti": 927,
 "motori": {
-"opus": 18424796,
+"opus": 19140857,
 "fable": 12766600
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1092,
-114608120,
-1626059,
+1130,
+120592961,
+1657702,
 0,
-986064
+1001661
 ],
 "fable": [
 720,
@@ -42,7 +42,7 @@
 653101
 ]
 },
-"costo": 118.1,
+"costo": 119.8622,
 "costo_fredde": 6.2314,
 "memoria_scaduta": 7,
 "ricreati": 509287,
@@ -90,7 +90,7 @@
 "Stop 18 · There are uncommitted changes in": 2,
 "Stop 10 · Promessa a Mario senza voce": 3,
 "Stop 8 · Il turno finisce con una": 3,
-"Stop 8 · Segno delle domande nel titolo": 3,
+"Stop 8 · Segno delle domande nel titolo": 4,
 "Stop 11 · 📸 Foto o video di": 1,
 "Stop 7 · Scheda della pagina mancante (E53;": 1
 },
@@ -121,9 +121,9 @@
 "22:12 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «📗 🧩 Casa del Kit r20 ❓3 · riproposta a m»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q"
 ],
 "Stop 8 · Segno delle domande nel titolo": [
-"22:22 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r21 ❓2 · rami protetti» (era «📗 🧩 Casa del Kit r21 ❓2 · rami protetti»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domand",
 "22:35 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r21 ❓2 · rami protetti» (era «📗 🧩 Casa del Kit r21 ❓2 · rami protetti»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domand",
-"22:51 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r21 ❓3 · tetto da solo» (era «📗 🧩 Casa del Kit r21 ❓3 · tetto da solo»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domand"
+"22:51 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r21 ❓3 · tetto da solo» (era «📗 🧩 Casa del Kit r21 ❓3 · tetto da solo»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domand",
+"23:08 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r21 ❓2 · domande vecchie» (era «📗 🧩 Casa del Kit r21 ❓2 · domande vecchie»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, do"
 ],
 "Stop 11 · 📸 Foto o video di": [
 "22:22 · 📸 Foto o video di questa sessione in archivio/, non mandati a Mario e senza riga in «## 0. Aspetta Mario» (C516, E498): archivio/C17/foto/ (1 file). Per Mario → mandali ORA con la domanda, oppure scri"
