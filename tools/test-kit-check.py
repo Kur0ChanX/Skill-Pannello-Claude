@@ -287,6 +287,11 @@ try:
         scrivi(cartella, "docs/kit-progetto/DA-UNIRE.txt", "# file da unire\n.claude/hooks/uno.py\ntools/due.py\n")
         u = casa()
         controlla("KIT A METÀ: 2 file da unire" in u, "K11 caso 5: DA-UNIRE.txt di 2 righe", u)
+        controlla("sì di Mario" not in u, "K11 caso 5: senza sorveglianti niente frase sul sì", u)
+        scrivi(cartella, "docs/kit-progetto/DA-UNIRE.txt", "# Kit 82\n.claude/hooks/guardia.py · sì di Mario\ntools/due.py\n")
+        u = casa()
+        controlla("KIT A METÀ: 2 file da unire" in u and "1 righe «· sì di Mario»" in u and "SOLO col sì di Mario" in u,
+                  "collaudo di Fable: la riga del sorvegliante si toglie solo col sì di Mario", u)
         os.remove(os.path.join(cartella, "docs/kit-progetto/DA-UNIRE.txt"))
         server.shutdown()
         server.server_close()

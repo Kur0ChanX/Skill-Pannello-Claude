@@ -501,6 +501,30 @@ with tempfile.TemporaryDirectory() as BASE:
               and e.get("da-unire") == "0" and kit_righe == ["S a.txt", "S b.txt", "T tools/c.py"]
               and sc[-1] == f"S {VERSIONE}" and f"S {INSTALLATO}" in sc, "caso 36: ESITO e SCRITTI.txt", [out, sc])
 
+    # 38 (collaudo di Fable) · un file diventa cartella e una cartella diventa file → installato; --annulla rimette tutto
+    pubblica("f38", 82, k82({"tools/c.py/n.txt": ("uguale", "n\n"), "dd": ("uguale", "ora sono un file\n")}, via=["tools/c.py"]),
+             tolti=["tools/c.py", "dd/x.txt"], storico=["x1\n"])
+    d = progetto("c38", {"dd/x.txt": "x1\n"})
+    prima = foto(d)
+    rc, out = lancia(d, "f38")
+    fatto = leggi(d, "tools/c.py/n.txt") == "n\n" and leggi(d, "dd") == "ora sono un file\n"
+    rc2, out2 = lancia(d, "f38", "--annulla")
+    dopo = foto(d)
+    dopo.pop(ESITO_KIT, None)
+    controlla(rc == 0 and fatto and rc2 == 0 and dopo == prima, "caso 38: file che diventa cartella e viceversa", out + out2)
+
+    # 39 (collaudo di Fable) · un modello che manca non si scrive coi segnaposto: DA UNIRE «· modello nuovo», lo crea la chat
+    V, I = pubblica("f39", 82, k82({"nuovo.cfg": ("modello", f"nome = {SEGNO}\n"), "a.txt": A2}))
+    d = progetto("c39")
+    rc, out = lancia(d, "f39")
+    controlla(rc == 1 and leggi(d, "nuovo.cfg") is None and "nuovo.cfg · modello nuovo" in (leggi(d, DA_UNIRE) or "").splitlines(),
+              "caso 39: modello che manca → DA UNIRE, non scritto", out)
+    scrivi(d, "nuovo.cfg", "nome = Vero\n")
+    via_da_unire(d)
+    rc, out = lancia(d, "f39")
+    controlla(rc == 0 and leggi(d, "nuovo.cfg") == "nome = Vero\n" and leggi(d, "a.txt") == "a2\n" and leggi(d, VERSIONE) == V,
+              "caso 39: creato dalla chat → installato, il modello resta suo", out)
+
     server.shutdown()
 
 print(f"{conta[0]} controlli · {conta[0] - len(fallite)} verdi · {len(fallite)} rossi")
