@@ -62,6 +62,7 @@ FUORI = {
     'riquadro-sessioni': 'aggiorna il riquadro Sessioni, non stampa mai',
     'handoff-check': 'contesto pieno e consegne (registro, contatori)',
     'da-solo': 'modo «da solo»: sveglia prima del messaggio (registro, memoria della sessione)',
+    'kit-aggiorna': 'aggiorna il kit in sottofondo (rete, git), non guarda il testo e non ferma mai',
 }
 HOOK = re.compile(r'\.claude/hooks/([\w.-]+)\.py')
 MEMORIA_GIT = ('domande-ultime.json', 'scorta-msg.md', 'promesse-viste.json')
