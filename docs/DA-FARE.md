@@ -21,6 +21,7 @@
 | C1 | Sforzo 0.10.2: giorno di prova finito senza difetti nuovi (15/12; storia in `docs/lavori-in-corso/C1-sforzo-e-kit.md`). Pubblicata su `main` il 15/12 (`987db4e`). Manca: Mario la vede nel negozio; proposta per accenderla nelle altre chat (prima una, poi le altre). 👁 Lo vedi: dal negozio delle mod la voce «sforzo» · prova: `main` contiene `sforzo/` | Claude | media |
 
 ## 0. Aspetta Mario
+- 20/12 · 📒 Casa del Kit r19 · 📮 B360 · ❓ C17, quale motore per gli aiutanti che fanno ricerche (Sonnet costa la metà per parola ma è meno approfondito; Opus a pensiero basso costa poco di più): 1 · Prova di confronto alla prossima ricerca, poi decido coi numeri (consiglio) · 2 · Lascia così · 3 · Subito Opus a pensiero basso per le ricerche
 Una riga per ogni cosa che aspetta Mario (skill domande).
 - 20/12 · 📒 Casa del Kit r19 · 📮 B359 · 👉 C17: incollare le Preferenze nuove (testo in chat il 20/12) nel riquadro delle istruzioni di claude.ai, nei tre account: https://claude.ai/settings
 - 20/12 · 📒 Casa del Kit r16 · 📮 B354 · ❓ C17, le regole di lavoro che ogni chat legge all'avvio, più due procedure (quella per le chat che lavorano insieme e quella p: 1 · Sì, applica il testo così . 👍 Pro: le regole dicono la strada vera e passo subito all'aper (consiglio) · 2 · No, cambia qualcosa: scrivimi cosa. 👍 Pro: il testo esce come lo vuoi tu. 👎 Contro: l'aper
