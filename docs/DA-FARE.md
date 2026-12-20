@@ -22,7 +22,6 @@
 
 ## 0. Aspetta Mario
 - 20/12 · 📒 Casa del Kit r19 · 📮 B361 · ❓ C12, 7 idee degli utenti esperti da aggiungere alle Preferenze nuove (sincerità, cambio minimo, «non lo so», prima la conclusione, finito definito prima, niente frasi di circostanza, potatura delle regole; testo da 672 a 746 parole): 1 · Sì, tutte (consiglio) · 2 · Solo alcune: scrivimi quali · 3 · No, resta il testo di adesso
-- 20/12 · 📒 Casa del Kit r19 · 📮 B360 · ❓ C17, quale motore per gli aiutanti che fanno ricerche (Sonnet costa la metà per parola ma è meno approfondito; Opus a pensiero basso costa poco di più): 1 · Prova di confronto alla prossima ricerca, poi decido coi numeri (consiglio) · 2 · Lascia così · 3 · Subito Opus a pensiero basso per le ricerche
 Una riga per ogni cosa che aspetta Mario (skill domande).
 - 20/12 · 📒 Casa del Kit r19 · 📮 B359 · 👉 C17: incollare le Preferenze nuove (testo in chat il 20/12) nel riquadro delle istruzioni di claude.ai, nei tre account: https://claude.ai/settings
 - 20/12 · 📒 Casa del Kit r16 · 📮 B354 · ❓ C17, le regole di lavoro che ogni chat legge all'avvio, più due procedure (quella per le chat che lavorano insieme e quella p: 1 · Sì, applica il testo così . 👍 Pro: le regole dicono la strada vera e passo subito all'aper (consiglio) · 2 · No, cambia qualcosa: scrivimi cosa. 👍 Pro: il testo esce come lo vuoi tu. 👎 Contro: l'aper

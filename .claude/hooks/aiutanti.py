@@ -8,9 +8,14 @@ caro): circa un terzo della spesa. Ora ci sono `.claude/agents/cercatore.md` (So
 PreToolUse su `Agent`: tipo generico (`general-purpose`, `claude` o nessuno) SENZA `model` → nega e dice cosa usare.
 Passano: ogni altro tipo (`cercatore`, `analista`, `fork`, `Explore`…) e un `model` scritto apposta (anche `fable`,
 skill fable-opus). Il pensiero della chat principale non cambia: cambia solo chi fa il lavoro meccanico.
+Ricerche sul web e studi (20/12, Mario: «immaginati uno studio con fable o opus max … e la base della ricerca la fa sonnet
+medio dai non esiste è un problema»): un aiutante il cui brief usa strumenti o parole del web (web_search, WebFetch,
+Parallel Search, «ricerca sul web»…) con motore leggero (Sonnet, Haiku, anche `cercatore` senza `model`) o con pensiero
+basso, medio o non scelto → nega. Passano `fork` (motore della chat) e Opus o Fable con `effort` alto, extra o max.
 Un guasto dell'hook lascia passare (non ferma il lavoro). Prova: python3 -I tools/test-aiutanti.py
 """
 import json
+import re
 import sys
 
 GENERICI = {'', 'general-purpose', 'claude'}
@@ -19,6 +24,29 @@ MOTIVO = ('Aiutante generico senza motore scelto: prenderebbe quello della chat 
           'prove) o `analista` (Opus: rapporti con giudizio, revisioni, verifiche); per un lavoro che chiede un motore '
           'preciso scrivi `model` (Fable solo col piano della skill fable-opus). Se nell\'elenco non ci sono, scrivi '
           '`model`.')
+
+RICERCA = re.compile(r'web_search|web_fetch|WebSearch|WebFetch|Parallel[_ ]?Search|ricerc\w*\s+(?:sul\s+|su\s+|nel\s+)?web\b'
+                     r'|\bsul\s+web\b', re.I)
+LEGGERI = ('sonnet', 'haiku')
+PIENI = {'high', 'xhigh', 'max'}
+MOTORE_DEL_TIPO = {'cercatore': 'sonnet', 'analista': 'opus'}
+
+
+def ricerca_debole(i):
+    """→ il difetto di un aiutante di ricerca sul web (motore leggero o pensiero basso), '' se va bene."""
+    tipo = str(i.get('subagent_type') or '').strip()
+    if tipo == 'fork' or not RICERCA.search(str(i.get('prompt') or '') + ' ' + str(i.get('description') or '')):
+        return ''
+    motore = str(i.get('model') or '').strip().lower() or MOTORE_DEL_TIPO.get(tipo, '')
+    if any(x in motore for x in LEGGERI):
+        return f'motore leggero ({motore})'
+    pensiero = str(i.get('effort') or '').strip().lower()
+    return '' if pensiero in PIENI else f'pensiero {pensiero or "non scelto (resta medio)"}'
+
+
+def nega(motivo):
+    print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
+                                             'permissionDecisionReason': motivo}}, ensure_ascii=False))
 
 
 def main():
@@ -29,10 +57,15 @@ def main():
     if d.get('tool_name') != 'Agent':
         return 0
     i = d.get('tool_input') or {}
-    if str(i.get('subagent_type') or '').strip() not in GENERICI or str(i.get('model') or '').strip():
+    if str(i.get('subagent_type') or '').strip() in GENERICI and not str(i.get('model') or '').strip():
+        nega(MOTIVO)
         return 0
-    print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
-                                             'permissionDecisionReason': MOTIVO}}, ensure_ascii=False))
+    difetto = ricerca_debole(i)
+    if difetto:
+        nega(f'Ricerca sul web con {difetto}: le ricerche importanti le fa il motore della chat, allo stesso livello '
+             '(Mario 20/12: «immaginati uno studio con fable o opus max … e la base della ricerca la fa sonnet medio dai '
+             'non esiste è un problema»). Usa `analista` con `model` uguale a quello della chat (opus o fable) ed `effort` '
+             'uguale (di norma max), oppure `fork`. Lavoro meccanico senza web (file, misure, prove): `cercatore`.')
     return 0
 
 
