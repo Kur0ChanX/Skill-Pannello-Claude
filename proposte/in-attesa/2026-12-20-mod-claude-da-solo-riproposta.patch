@@ -1,0 +1,45 @@
+Proposta per il kit · 20/12/2026 · Mod Claude, chat «Casa del Kit» (C16, E58)
+Classe: ROSSA (codice di un controllo e una riga aggiunta a una prova che c'era). Aspetta il sì di Mario.
+File: .claude/hooks/da-solo.py, tools/test-da-solo.py
+
+COSA È SUCCESSO
+La riproposta di fine messaggio (C16 pezzo 4) ricopia la domanda B364 col suo 🛑. da-solo.py conta ogni 🛑 fuori da
+«Aspettano te» come domanda NUOVA: alle 23:31 ha messo il modo «da solo» in attesa di Mario («CHIUSO»), senza motivo.
+
+LA CORREZIONE
+decisiva() salta le righe con «🔁» (le righe «🔁 te la ripropongo» di tools/riproponi.py). Una 🛑 nuova ferma ancora.
+
+LA PROVA
+Codice vecchio: decisiva(riproposta) = True (rossa); nuovo: False; una 🛑 nuova: True. test-da-solo.py tutto verde col caso nuovo.
+Da aggiungere alla stessa domanda: il testo «CHIUSO (…)» mostra un «spento» vecchio («FERMA») invece del motivo vero (attesa).
+
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index dc20937..bdafa56 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -371,8 +371,9 @@ RIGA_SFORZO = re.compile(r"^[\s_*]*🧠\s*Sforzo:")
+ 
+ 
+ def decisiva(testi):
+-    """Una 🛑 nuova nel turno (quelle del blocco «⚠️ Aspettano te» sono vecchie e non contano)."""
+-    return any(DECISIVA.search(senza_aspettano(t)) for t in testi)
++    """Una 🛑 nuova nel turno (quelle del blocco «⚠️ Aspettano te» sono vecchie e non contano; C16, E58: neanche le
++    righe «🔁 te la ripropongo» di tools/riproponi.py, già chieste prima)."""
++    return any(DECISIVA.search("\n".join(r for r in senza_aspettano(t).splitlines() if "🔁" not in r)) for t in testi)
+ 
+ 
+ def lavoro_finito(testi):
+diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
+index 0b3c50b..637f6fb 100644
+--- a/tools/test-da-solo.py
++++ b/tools/test-da-solo.py
+@@ -231,6 +231,9 @@ conta("4 turno", "finisce con ⚠️ ATTENZIONE + ⚠️ Aspettano te: chiede",
+       caso([M(ON)], fine="✅ FATTO\nFatto." + C + "⚠️ ATTENZIONE\nIl limite è al 70%." + C + ASPETTANO) is True)
+ conta("4 turno", "❓ DOMANDE con 🛑 nuova: niente sveglia",
+       caso([M(ON)], fine="✅ FATTO\nx" + C + "❓ DOMANDE\n**DOMANDA B11** 🛑\n1. sì (consiglio)\n2. no") is False)
++conta("4 turno", "C16, E58: 🛑 riproposta («🔁 te la ripropongo») non è nuova: chiede la sveglia",
++      caso([M(ON)], fine="✅ FATTO\nx" + C + "❓ DOMANDE\n**DOMANDA B364 · 🔁 te la ripropongo** 🛑 · quanto?\n"
++                                              "1 · tetto lungo\n2 · nessun tetto") is True)
+ conta("4 turno", "🛑 nuova senza blocco ❓: niente sveglia",
+       caso([M(ON)], fine="DOMANDA B12 🛑: pubblico la mod?\n1 sì · 2 no") is False)
+ conta("4 turno", "domanda a Mario in fondo, senza blocco: chiede lo stesso (19/12, resta in sospeso)",
