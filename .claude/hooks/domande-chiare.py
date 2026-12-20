@@ -150,7 +150,7 @@ def difetti(testo):
     b = blocco(testo)
     if b is None:
         return []
-    if promemoria(b):
+    if promemoria(b) or '🔁' in b:  # C16: una domanda riproposta è già stata controllata quando è nata
         return []
     out = []
     if '📌' not in b:
