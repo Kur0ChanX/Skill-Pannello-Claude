@@ -1,5 +1,5 @@
 {
- "impronta": "4c27dde7",
+ "impronta": "68c7fb4b",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -138,6 +138,12 @@
    "sha256": "06fd4a81c5ae95fe17ad35b6f4fb78d9d0c7857a9c62be978875b1c8b475e5fe",
    "tipo": "modello",
    "da": "casa/modelli/.claude/hooks/handoff-check.py.modello"
+  },
+  {
+   "percorso": ".claude/hooks/kit-aggiorna.py",
+   "sha256": "149ec5a8cd20cf3ab7712c5a0a3c6b336f71514f12f36eb1f6ee886fd26afd02",
+   "tipo": "uguale",
+   "da": ".claude/hooks/kit-aggiorna.py"
   },
   {
    "percorso": ".claude/hooks/kit-check.py",
@@ -426,6 +432,12 @@
    "sha256": "f588c967653c893f1aa3833a409fd9b97f942aceafebf264e2304d00602d75e6",
    "tipo": "uguale",
    "da": "docs/kit-progetto/CAMBIO-ACCOUNT.md"
+  },
+  {
+   "percorso": "docs/kit-progetto/LEGGIMI-AGGIORNA.md",
+   "sha256": "d07e87887b36dfd79da822fa6a177e6d72b4db1613831cf62939ab39d35a0714",
+   "tipo": "uguale",
+   "da": "docs/kit-progetto/LEGGIMI-AGGIORNA.md"
   },
   {
    "percorso": "docs/kit-progetto/PREFERENZE-CHAT.txt",
@@ -786,6 +798,12 @@
    "sha256": "75d1656ccdf75d5b4eeaae1087d746f21df5059f6d4e80d3a94abf396560bb81",
    "tipo": "uguale",
    "da": "tools/test-installa-kit.py"
+  },
+  {
+   "percorso": "tools/test-kit-aggiorna.py",
+   "sha256": "bd5a610e1688e4da3edcaea7fde34382182bd949883e412e0c3ce4e10359efc6",
+   "tipo": "uguale",
+   "da": "tools/test-kit-aggiorna.py"
   },
   {
    "percorso": "tools/test-kit-check.py",
