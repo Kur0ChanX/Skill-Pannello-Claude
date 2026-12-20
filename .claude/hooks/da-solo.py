@@ -28,6 +28,11 @@ Due modi, memoria PER SESSIONE in <git>/.git/da-solo/<session_id>.json:
       chiude il modo solo se dall'ultimo messaggio di Mario un turno ha scritto «LAVORO FINITO» (campo `finito`
       della memoria); sennò il modo resta acceso e il giro conta nel tetto.
       Legge anche i messaggi di Mario arrivati a metà turno (in coda), una volta sola ciascuno.
+      Mario 20/12 («Si ferma dopo che ha fatto l'ultimo suo compitino, non continua, non ragiona da solo in quello che
+      manca»): «LAVORO FINITO» vale solo con sopra la riga «Cercato: …» (dove ho cercato altro lavoro); senza, lo Stop
+      chiede UNA volta di cercare. Al tetto (ore o ripartenze) lo Stop chiede UNA volta di dirlo a Mario con una
+      notifica, così il modo non si ferma mai in silenzio. «Si ferma …», «fermati solo per …», «aspetta però X prima
+      di Y» non spengono (prova del 20/12: spegnevano).
 Messaggi degli aiutanti (agent_id) e testi di sistema: ignorati. Secondo giro (`stop_hook_active`) e qualunque errore:
 silenzio, uscita 0. Ora finta per le prove: variabile DA_SOLO_ORA (ISO). Prova: python3 -I tools/test-da-solo.py
 Storia: prototipo e 81 casi veri in archivio/C9/rapporti/16-*; scelta della sveglia in docs/lavori-in-corso/C9-*.md.
@@ -42,6 +47,9 @@ SVEGLIA_TESTO = "da solo: riprendi dal punto esatto del lavoro in corso"
 
 I = re.I
 APRI = r"(?:(?:ok|okay|sì|si|poi|e|ed|allora|bene|perfetto|dai|ora|adesso|no|vai|anzi|\d+)[\s,.!:]+)*"
+# 20/12 («Si ferma dopo che ha fatto…», «Si ferma e basta»): «si» senza accento e senza punteggiatura è il «si» di «si
+# ferma» (descrive), non un «sì»: per fermare vuole la virgola («si, ferma»).
+APRI_F = APRI.replace("sì|si|", "sì|si(?=[,.!:])|")
 ORDINI = [
     re.compile(r"\bvai\s+avanti\b", I),
     re.compile(r"^\s*" + APRI + r"(?:continua|continuiamo|prosegui|procedi)\b", I),
@@ -53,6 +61,7 @@ ORDINI = [
     # fermi solo per le domande»): «devi/puoi andare avanti» e «ti fermi solo per/se/quando» vogliono dire «vai avanti»
     re.compile(r"\b(?:devi|puoi|dovete|potete)\s+andare\s+avanti\b", I),
     re.compile(r"\bti\s+fermi\s+solo\s+(?:per|se|quando)\b", I),
+    re.compile(r"\bfermati\s+(?:solo|soltanto)\s+(?:per|se|quando|in\s+caso)\b", I),  # 20/12, come E714
 ]
 # «se vai avanti…», «non vai avanti», e le parole riportate: «devo sempre dirti vai avanti, …?»
 NON_ORDINE = re.compile(r"\b(?:se|non|quando|perché|dire|dirti|dico|detto|scrivo|scrivere|scriverti)\s+(?:\w+\s+){0,2}$", I)
@@ -60,10 +69,13 @@ ORA_FINE = re.compile(r"\b(?:fino\s+(?:alle|al\b[^.?!\n]{0,25}?\bdelle)|ti\s+fer
                       r"\s*(\d{1,2})(?:[:.](\d{2}))?", I)
 ORA_ENTRO = re.compile(r"\bentro\s+le\s*(\d{1,2})(?:[:.](\d{2}))?", I)  # ora di fine solo se c'è già un ordine
 FERMI = [
-    re.compile(r"^\s*" + APRI + r"(?:ferma(?:ti)?|fermo|stop|pausa|aspetta(?:mi)?|alt|stai\s+fermo)\b", I),
+    re.compile(r"^\s*" + APRI_F + r"(?:fermati|stop|pausa|alt|stai\s+fermo)\b(?!\s+(?:solo|soltanto)\b)", I),
+    # «ferma», «fermo», «aspetta» fermano solo in un pezzo corto («aspetta un attimo che guardo»); «aspetta però il giro
+    # delle prove prima di unire», dopo un ordine, è una condizione (20/12)
+    re.compile(r"^\s*" + APRI_F + r"(?:ferma|fermo|aspetta(?:mi)?)\b(?=(?:\s+[^\s,]+){0,5}\s*[.!]*\s*$)", I),
     # E714: «basta» ferma solo come frase a sé («basta», «ok basta», «basta così»); «…, e basta, e poi continuiamo» = «tutto qui»
     re.compile(r"^\s*(?:(?:ok|okay|sì|si|allora|dai|ora|adesso|no|anzi)[\s,.!:]+)*basta(?:\s+così)?(?:\s+grazie)?\s*[.!]*\s*$", I),
-    re.compile(r"(?<!non )\bfermati\b(?!\s+alle)", I),
+    re.compile(r"(?<!non )\bfermati\b(?!\s+(?:alle|solo|soltanto)\b)", I),
     re.compile(r"\bnon\s+(?:continuare|andare\s+avanti|proseguire|ripartire)\b", I),
 ]
 # senza «?»: solo parole che chiedono sempre («perché», «come», «quando» possono anche spiegare)
@@ -195,7 +207,7 @@ def applica(s, testo, ora):
     if tipo == "IGNORA":
         return s
     # Mario ha scritto: niente più attesa e «LAVORO FINITO» dimenticato (vale fino al suo messaggio dopo)
-    s = dict(s, giri=0, ultimo_mario=ora.isoformat(), visto=ora.isoformat(), in_attesa=False, finito=False)
+    s = dict(s, giri=0, ultimo_mario=ora.isoformat(), visto=ora.isoformat(), in_attesa=False, finito=False, tetto_detto=False)
     if tipo == "ORDINE":
         s.update(attivo=True, fino=scadenza(fine, ora).isoformat(), frase=testo.strip()[:80])
     elif tipo == "FERMA":
@@ -372,10 +384,19 @@ def lavoro_finito(testi):
     return bool((crude and "LAVORO FINITO" in crude[-1]) or (grezze and "LAVORO FINITO" in grezze[-1]))
 
 
+# Mario 20/12: prima di «LAVORO FINITO» cerco altro lavoro da fare da solo; la riga dice dove ho guardato.
+CERCATO = re.compile(r"(?m)^[\s>*_•-]*(?:🔍\s*)?\**Cercato\**\s*:\s*\S.{30,}")
+
+
+def cercato(testi):
+    """La riga «Cercato: …» (almeno ~30 caratteri) nell'ultimo messaggio."""
+    return bool(testi) and bool(CERCATO.search(senza_aspettano(testi[-1])))
+
+
 def aspetta_mario(testi):
     """Solo una 🛑 nuova o «LAVORO FINITO» fanno aspettare Mario (regola del 19/12). ❓ DOMANDE normali, 👉 DA FARE TU
     e una domanda nelle ultime righe restano in sospeso: il modo va avanti e la sveglia si chiede lo stesso."""
-    return decisiva(testi) or lavoro_finito(testi)
+    return decisiva(testi) or (lavoro_finito(testi) and cercato(testi))
 
 
 def chiuso(c):
@@ -461,7 +482,7 @@ def decidi(dati):
         testi.append(ultimo)  # il registro può non avere ancora l'ultimo messaggio
     if inizio == "sveglia" and s.get("attivo") and s.get("contato") != chiave:
         s["giri"], s["contato"] = s.get("giri", 0) + 1, chiave
-    if lavoro_finito(testi):
+    if lavoro_finito(testi) and cercato(testi):
         s["finito"] = True  # vale fino al prossimo messaggio di Mario (applica lo azzera)
     if inizio == "sveglia" and s.get("finito") and not [n for n in strumenti if n not in GIRO_VUOTO_OK]:
         # ripartito dopo «LAVORO FINITO» e niente da fare: il modo si chiude. Senza «LAVORO FINITO» un giro a vuoto
@@ -471,11 +492,27 @@ def decidi(dati):
         s["in_attesa"] = True  # 🛑 nuova o LAVORO FINITO: si riparte solo dopo un messaggio di Mario
     if json.dumps(s, sort_keys=True) != prima:
         scrivi(f, s)
+    if (s.get("attivo") and not dati.get("stop_hook_active") and not s.get("tetto_detto") and data(s.get("fino"))
+            and not acceso(s, ora)
+            and (s.get("giri", 0) >= MAX_GIRI or fine_modo(s) > ora - D.timedelta(hours=1))):
+        s["tetto_detto"] = True  # Mario 20/12: «mi ritrovo sempre la chat ferma … senza un motivo»
+        scrivi(f, s)
+        perche = (f"{s.get('giri', 0)} ripartenze di fila senza un messaggio di Mario" if s.get("giri", 0) >= MAX_GIRI
+                  else f"ora di fine {ora_roma(fine_modo(s))}")
+        return (f"{SEGNO} al tetto ({perche}): il modo si ferma qui. Scrivi a Mario UNA riga (perché ti fermi; per "
+                f"riprendere basta «continua da solo») e mandagli una notifica (PushNotification); niente sveglia.")
     in_volo = (data(s.get("sveglia_fino")) or MAI) > ora
     bt = dati.get("background_tasks")
     sfondo = bool(bt) if isinstance(bt, list) else bool(aperti)
     if dati.get("stop_hook_active") or not acceso(s, ora) or s.get("in_attesa") or in_volo or sfondo:
         return ""  # secondo giro: memoria aggiornata, ma mai un secondo blocco (difetto A)
+    if lavoro_finito(testi):  # «LAVORO FINITO» senza la riga «Cercato:» (Mario 20/12)
+        return (f"{SEGNO}: «LAVORO FINITO» senza la riga «Cercato:» (Mario 20/12: «non ragiona da solo in quello che "
+                f"manca»). Prima cerca altro lavoro da fare da solo: passi aperti del piano non bloccati, voci di "
+                f"docs/DA-FARE.md che non aspettano Mario, buchi, conflitti, funzioni mancanti, migliorie, prove "
+                f"mancanti (skill nuova-funzione). Trovato: fallo, poi la sveglia (send_later, delay_minutes 1). "
+                f"Niente: sopra «LAVORO FINITO» la riga «Cercato: <dove hai guardato; perché resta solo lavoro di "
+                f"Mario o di Fable>».")
     return (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(s))} (Mario: «{s.get('frase', '')[:50]}»), "
             f"ripartenze {s.get('giri', 0)} di {MAX_GIRI}: manca la sveglia per ripartire. Metti send_later "
             f"(delay_minutes 1, messaggio «{SVEGLIA_TESTO}»), poi chiudi con UNA riga, senza ripetere il messaggio. "
