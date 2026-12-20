@@ -10,7 +10,7 @@ Su `set_session_title` e `create_session` (strumenti di claude-code-remote) cont
   con la Compattazione Ynoy (.claude/riassunto.json) al posto del numero la versione «r<N>» del contatore (B311);
 - cosa fa: al massimo 3 parole e ~24 caratteri.
 - C454 (Mario 04/11 16:5x «io nelle sessioni non vedo nessun punto di domanda»; prima C423): subito dopo il numero,
-  facoltativo, « ❓N» = N risposte che Mario deve dare alle domande di QUESTA sessione (righe in «## 0. Aspetta Mario»
+  facoltativo, « ❓N» = N cose che aspettano Mario in QUESTA sessione, domande e cose da fare, mai i 🔎 (B363; righe in «## 0. Aspetta Mario»
   con il suo nome e numero), su verde e giallo; mai sulle chiuse (rosso o nero), mai «→ NN» (B48, Mario 20/11 00:22
   «risolvimi i punti di domanda falsi … [solo quando] qualcuno mi ha fatto una domanda»). Mai il «❔».
 - C536 (Mario 22/11, la Controllo 12 appena aperta con «❓1»): `create_session` mai col «❓»: la sessione nuova non ha
@@ -95,8 +95,8 @@ def controlla(titolo, tabella=None, nuova=False, versione=None):
     if re.search(r'[#⭐]|\bP\d', catena):
         return 'il numero va senza #, ⭐ né P, subito dopo il nome della catena (Principale 466, Dov\'è 8)'
     if re.search(r'[❔❓]', catena) and not re.search(r' ❓[1-9]\d*(?: → \d+)?$', catena):
-        return ('il segno delle domande è « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande di QUESTA '
-                'sessione (Principale 535 ❓2); mai il «❔» (C454)')
+        return ('il segno delle domande è « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA '
+                'sessione, domande e cose da fare (Principale 535 ❓2); mai il «❔» (C454, B363)')
     # B311 (Mario 10/12: «solo concierge e r», «diamogli un nome e una versione»; 20:1x «perché ti chiami ancora con il
     # numero correggi il problema dalla radice»): catena con la Compattazione Ynoy → la versione «r<N>» al posto del numero
     # da quando la chat nasce (+1 a ogni riassunto e a ogni chat nuova, mai indietro; contatore in ponte-riassunto.py).

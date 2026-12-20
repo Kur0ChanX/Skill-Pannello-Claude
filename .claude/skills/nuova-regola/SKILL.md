@@ -1,6 +1,6 @@
 ---
 name: nuova-regola
-description: "Usala ogni volta che Mario dà o cambia una regola sul modo di lavorare e per ogni cambio del kit: conflitti, dove va (hook, REGOLE, skill, diario), versione e pacchetto."
+description: "Usala ogni volta che Mario dà o cambia una regola sul modo di lavorare e per ogni cambio del kit: conflitti, dove va (hook, REGOLE, skill, diario), elenchi del kit e sì di Mario."
 ---
 
 # Regola nuova
@@ -20,9 +20,9 @@ description: "Usala ogni volta che Mario dà o cambia una regola sul modo di lav
 |---|---|---|
 | deve valere sempre e un programma la può controllare | C · imposto | hook in `.claude/hooks/` + prova `tools/test-<nome>.py`, acceso in `.claude/settings.json` |
 | vieta un comando | C · imposto | `permissions.deny` in `.claude/settings.json` + guardia `.claude/hooks/guardia.py` (con il caso in `tools/test-guardia.py`) |
-| vieta un comando o un indirizzo, in un progetto che riceve il kit (anche la difesa di un errore) | C · imposto | voce in `.claude/progetto.json` › `"difese"` (`id`, `schema`, `messaggio`, esempi `blocca` e `passa`; la prova è `tools/test-guardia.py`), mai dentro un file del kit (C469); correzione utile a tutti: `docs/PER-IL-KIT.md` |
+| vieta un comando o un indirizzo, in un progetto che riceve il kit (anche la difesa di un errore) | C · imposto | voce in `.claude/progetto.json` › `"difese"` (`id`, `schema`, `messaggio`, esempi `blocca` e `passa`; la prova è `tools/test-guardia.py`), mai dentro un file del kit (C469); correzione utile a tutti: proposta alla casa del kit (skill `chat-parallela` «Proposta per il kit») |
 | dice come parlare a Mario, in tutte le chat | D + A | «COME PARLARMI» di `docs/PREFERENZE-CLAUDE.md` e `docs/kit-progetto/REGOLE.md` |
-| è una procedura a passi | B · a richiesta | skill `.claude/skills/<nome>/SKILL.md` (nel kit con `fai-kit.py`) |
+| è una procedura a passi | B · a richiesta | skill `.claude/skills/<nome>/SKILL.md` (nel kit: la sua riga in `casa/elenco.txt`, punto 3) |
 | è corta e vale per tutti i progetti | A · sempre | `docs/kit-progetto/REGOLE.md` |
 | vale solo per questo progetto | — | `CLAUDE.md` del progetto; solo per una zona del codice → `.claude/rules/<zona>.md` con `paths:` |
 | è la lezione di un errore | — | una riga in `docs/ERRORI.md`, la storia in `docs/ERRORI-STORIA.md` |
@@ -35,26 +35,26 @@ Una frase si dimentica, un hook no: se si può controllare, va imposta. Una rego
 ## 2. Scrivo
 - Una idea per riga, senza storia: date, citazioni di Mario e perché vanno in `docs/STORIA-REGOLE.md`.
 - Regola di Mario su come parlargli: anche in «COME PARLARMI» di `docs/PREFERENZE-CLAUDE.md`; le regole di lavoro nei progetti solo nel kit (`REGOLE.md`, skill, hook): in `PREFERENZE-CLAUDE.md` niente copia (lotto L6, kit 38.0).
-- Tetti: quelli di `CLAUDE.md` e `REGOLE.md` stanno solo in `TETTI` dell'hook `kit-check.py` (un posto solo: qui niente numeri); `PREFERENZE-CHAT.txt` 2.520 caratteri (`tools/fai-kit.py`, dove c'è). Regola valida che deve restare sempre caricata e non ci sta nemmeno coi «Due livelli» (riga sotto): alzo il tetto del minimo (`kit-check.py`, e `fai-kit.py` dove c'è) e lo dico a Mario in una riga, senza chiedere prima (Mario 12/11); stringerla fino a perdere lucidità no. `PREFERENZE-CHAT.txt` non sale (limite di claude.ai, E155).
+- Tetti: quelli di `CLAUDE.md` e `REGOLE.md` stanno solo in `TETTI` dell'hook `kit-check.py` (un posto solo: qui niente numeri); `PREFERENZE-CHAT.txt` 2.520 caratteri. Regola valida che deve restare sempre caricata e non ci sta nemmeno coi «Due livelli» (riga sotto): il tetto si alza del minimo in `kit-check.py`, nella casa del kit, dentro lo stesso sì di Mario della regola che non ci sta (è un hook: cambio importante, punto 3); stringerla fino a perdere lucidità no. `PREFERENZE-CHAT.txt` non sale (limite di claude.ai, E155).
 - Misure o prove a mano degli hook (da Bash, fuori dalle `tools/test-*.py`): solo in una copia del repo (`git worktree add` o un clone nella scratchpad), mai nel registro vero dei consumi (`.git/consumo/`, `archivio/consumo/`); `spreco-token.py` lanciato senza `CLAUDE_PROJECT_DIR` non scrive (C511 p.10).
-- **Due livelli** (oltre il tetto di `REGOLE.md`): mai togliere parole a una regola per starci (E236). Nella regola resta il «cosa», corto e a parole intere; il «come» (passi, esempi, casi) va INTERO in una skill del kit, e la regola finisce col rimando «→ skill `nome`». Una skill nuova costa anche la sua descrizione, sempre caricata: conviene solo per un blocco grande; sennò il blocco va in una skill che c'è già. `fai-kit.py` si ferma se un rimando non ha la sua skill nel kit. Nel `CLAUDE.md` del progetto e in `PREFERENZE-CHAT.txt` invece si accorcia senza cambiare il senso.
+- **Due livelli** (oltre il tetto di `REGOLE.md`): mai togliere parole a una regola per starci (E236). Nella regola resta il «cosa», corto e a parole intere; il «come» (passi, esempi, casi) va INTERO in una skill del kit, e la regola finisce col rimando «→ skill `nome`». Una skill nuova costa anche la sua descrizione, sempre caricata: conviene solo per un blocco grande; sennò il blocco va in una skill che c'è già. `tools/test-rimandi-regole.py` è rosso se un rimando di `REGOLE.md` non ha la sua skill nel kit. Nel `CLAUDE.md` del progetto e in `PREFERENZE-CHAT.txt` invece si accorcia senza cambiare il senso.
 
-## 3. Versione e kit (solo nel progetto fonte del kit, quello con `tools/fai-kit.py`)
-1. `docs/kit-progetto/VERSIONE` = «Kit N · gg/mm/aaaa · Preferenze vP» (dal Kit 39, Mario 18/11: numero intero di 2 cifre). N sale di 1 a ogni versione del kit; P = versione delle Preferenze, sale solo se cambia il loro testo.
-2. La stessa versione in testa a `REGOLE.md` («Kit N · gg/mm/aaaa») e quella delle Preferenze in testa a `docs/PREFERENZE-CLAUDE.md` («vP · gg/mm/aaaa · …»).
-3. `python3 -I tools/fai-kit.py`: copia le skill del kit, impostazioni e Preferenze; genera `PREFERENZE-CHAT.txt`; si ferma oltre i tetti o con versioni diverse.
-4. `python3 -I tools/fai-pacchetto.py`: pacchetto per gli altri progetti. Poi tutte le prove (`python3 -I tools/tutte-le-prove.py`: 4 alla volta, stampa solo le rosse) e `--controlla` di tutti e due.
-- Progetto che non è la fonte: il kit non lo cambio. Se serve subito, la regola va nel `CLAUDE.md` del progetto; una riga in `docs/DA-FARE.md` («regola da portare nel kit») e lo dico a Mario.
+## 3. Versione e kit (solo nella casa del kit, il repo con `casa/elenco.txt`)
+1. `docs/kit-progetto/VERSIONE`, `MANIFESTO.json`, `IMPRONTE.txt` e la prima riga di `REGOLE.md` li scrive solo il robot che pubblica (`.github/workflows/pubblica-kit.yml`): una chat non li tocca. Il numero del kit sale di 1 a ogni uscita.
+2. File nuovo, tolto o rinominato in `.claude/hooks/`, `.claude/skills/`, `.claude/agents/`, `tools/` o `.github/workflows/`: la sua riga nell'elenco giusto, nello STESSO commit (`casa/elenco.txt` se viaggia, `casa/fuori-dal-kit.txt` se resta qui, `casa/tolti.txt` se il kit non lo ha più).
+3. Cambio importante (rosso per `python3 -I tools/classe-cambio.py <prima> <dopo>`: hook, strumenti, regole, skill, aiutanti, permessi, tetti): il sì di Mario si chiede in una chat aperta su questo repo e vale 30 giorni; il file del sì va nello STESSO push del cambio, nel formato di `proposte/LEGGIMI.md`.
+4. Prima del push: `python3 -I tools/tutte-le-prove.py` (4 alla volta, stampa solo le rosse).
+- Progetto che non è la casa: il kit non lo cambio. Se serve subito, la regola va nel `CLAUDE.md` del progetto; la correzione per tutti parte come proposta (skill `chat-parallela` «Proposta per il kit») e lo dico a Mario.
+- Kit nuovo con file da unire (avviso «KIT A METÀ», `docs/kit-progetto/DA-UNIRE.txt`): unito un file tolgo la sua riga; una riga «· sì di Mario» la tolgo SOLO dopo il suo sì in chat, perché toglierla vale come il suo sì.
 
-## 4. Pulizia (a ogni versione nuova del kit: nella fonte dopo il punto 3, negli altri progetti dopo il pacchetto)
+## 4. Pulizia (a ogni versione nuova del kit)
 1. `python3 -I tools/pulizia-kit.py`: file di `docs/` e `.claude/` orfani o mai usati (nessun file li cita), citati solo dalla storia, doppi (stesso contenuto). Skill, aiutanti, regole per zona, copie del kit e pacchetto non contano.
 2. `/doctor prompt-audit`, **solo quando una regola cambia SENSO, o una volta al mese** (C450, Mario 04/11 «solo pro»; Mario 23/10: un giro intero legge ~5 milioni di token); per spostamenti e righe nuove no: il controllo mirato dei conflitti resta `cerca-regola.py` a ogni regola (passo 1); sennò una riga «Audit: saltato (righe nuove, nessun senso cambiato)». Controlla le istruzioni che si caricano (`CLAUDE.md`, import, skill, regole, hook). Lo lancio in una copia del repo con origine finta, così non tocca il ramo e non riempie la chat: `env -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_REMOTE_SESSION_ID claude -p "/doctor prompt-audit" --allowedTools Read Grep Glob` (uscita in un file; leggo solo il riassunto).
 3. A Mario una riga per file (lista numerata: togliere con `git rm` o spostare in `archivio/`) e una riga per problema dell'audit (con la correzione proposta). **Mai cancellare né spostare da soli**: solo i numeri che Mario sceglie. Niente da segnalare: una riga «Pulizia: niente da togliere».
 
 ## 5. A Mario
 - Cambiata la chat (livello D): al massimo UNA volta al giorno, a fine giornata (Mario 23/10: «non a ogni cambio»); i cambi del giorno si sommano nella stessa versione. Il testo INTERO di `docs/kit-progetto/PREFERENZE-CHAT.txt` in UN solo riquadro, da incollare in https://claude.ai/settings/general (riquadro delle preferenze personali: cancella tutto e incolla) in ogni account. Mai «sostituisci la riga…»: non si capisce dove finisce.
-- La domanda «La mando anche agli altri progetti?» con scelte numerate (elenco nel `CLAUDE.md`; progetto indipendente: niente). Le regole delle funzioni di un progetto non si mandano.
-- Con il sì: alle sessioni attive nell'ultima ora (`list_sessions` mine, `limit` 4 a pagine con `after_id`: la guardia blocca di più, E23) UN messaggio (`send_message`) con la riga di VERSIONE e il comando `python3 -I tools/scarica-kit.py --cartella <scratchpad>/kit-nuovo` (le parti intere in chat costano troppo); se là dice «non trovato» (copia vecchia, cercava fino a 12 parti): in `tools/scarica-kit.py` `range(1, 13)` → `range(1, 100)` e rilancia; se manca la chiave: là l'avviso «CHIAVE DEL KIT» di `kit-check.py` fa aprire il modulo sicuro (Kit 58, mai le variabili d'ambiente); finché la chiave non c'è, Mario allega le parti; per le altre una riga in coda in `docs/DA-FARE.md`.
+- Una regola del kit arriva a tutti i progetti col numero dopo: ogni progetto si aggiorna da solo (hook `kit-aggiorna.py`, `docs/kit-progetto/LEGGIMI-AGGIORNA.md`). Niente messaggi alle altre chat. Le regole delle funzioni di un progetto non si mandano.
 
 ## Lezioni dal diario
 - **E414** Un hook che legge i miei messaggi salta le righe che ripetono parole d'altri («Ho capito:», «⚠️ Aspettano te», citazioni) e non legge due celle di tabella come una frase (4 fermate false su 12 il 12/11). Ogni falso: prova rossa e verde coi casi veri di `archivio/consumo/`.
