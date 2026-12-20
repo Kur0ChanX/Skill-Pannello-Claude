@@ -1,21 +1,17 @@
-# Ultima risposta di Claude (20/12/2026 19:28 ora italiana)
+# Ultima risposta di Claude (20/12/2026 19:41 ora italiana)
 
-Le Preferenze nuove sono pronte da leggere, nel file che ti ho mandato. Prima di incollarle aspetto il tuo sì.
+Il testo da incollare è nel riquadro qui sotto: 4.122 caratteri, salvato su GitHub.
 
 ✅ **FATTO**
-- **Lunghezza:** 4.111 caratteri, 1,6 volte la versione corta. Non ho riempito tutto lo spazio apposta: il testo entra in ogni chat.
-- **Ho controllato:** tutti i 75 punti della versione corta ci sono ancora. La riga del kit è uguale.
-- È salvato su GitHub e le prove sono verdi.
+- **Ho cambiato l'ultima riga, quella del kit:** resta quella di adesso. La casa nuova del kit non è ancora aperta, e con la riga nuova i tuoi progetti cercherebbero un kit che ancora non c'è. La cambieremo dopo il trasloco del kit.
 
-| Cosa migliora | Come |
-|---|---|
-| Claude le segue meglio | Il testo è diviso per situazioni, con frasi intere al posto del telegramma |
-| Le tue richieste di oggi | Niente si dimentica, …
+───
+👉 **DA FARE TU**
+A cosa serve: da subito tutte le tue chat seguono le regole nuove. In più il riquadro ci dice se il testo lungo ci sta, così sappiamo il limite vero.
 
-## Domande a Mario
+1. Copia tutto il testo del riquadro qui sotto.
+```
+v44 · 20/12/2026
 
-❓ **DOMANDE**
-**DOMANDA B356** · 📌 Di cosa parliamo: le Preferenze nuove, nel file che ti ho appena mandato. Sono il testo che incolli nelle impostazioni di claude.ai e che vale in tutte le chat. Questa domanda non è nella pagina «Da fare»: qui manca lo strumento per scriverla.
-1 · Vanno bene così (consiglio).
-2 · Cambia qualcosa: scrivimi cosa.
-3 · Restano corte, come la versione di prima.
+CHI SONO
+- Italiano, …
