@@ -1,9 +1,14 @@
-# Ultima risposta di Claude (20/12/2026 11:48 ora italiana)
+# Ultima risposta di Claude (20/12/2026 12:54 ora italiana)
 
 ✅ **FATTO**
-- **Il robot che pubblica il kit è finito e provato su GitHub.** Secondo giro, lanciato a mano con tutte le prove: verde in 3 minuti, sia sul kit sia sul progetto finto. Salvato su GitHub (salvataggio `2158690`).
-- Finché la casa è chiusa il robot non pubblica niente: guarda lo stato in 4 secondi e si ferma lì.
+- **Ho misurato se la cura dei consumi del 15/12 ha funzionato.** Confronto fra la chat di prima (12-15/12) e questa (18-20/12):
 
-───
-💡 **PARERE**
-- Prima di aprire la casa faccio rileggere il file del robot a un aiutante «avversario» (uno che cerca i difetti): è il file che scrive nel ramo da cui tutti i progetti prendono il kit, quindi vale un secondo paio d'occhi. Parte dopo il riassunto …
+| Cosa | Prima | Adesso | Esito |
+|---|---|---|---|
+| Lavoro speso in salvataggi, titoli e diari | 32 % | 25 % | meglio |
+| Volte che un controllo mi ferma a fine messaggio | 1 su 4 | 1 su 6 | meglio |
+| Aiutante che gira troppo a lungo | 24 % | 19 % | meglio |
+| Lavori ripetitivi fatti da me invece che da un aiutante | 9 serie al giorno | 14 al giorno | peggio |
+
+  Limite: sono due chat diverse con lavori diversi, quindi vale come indicazione.
+- **Ho …
