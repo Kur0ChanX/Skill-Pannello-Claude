@@ -277,6 +277,12 @@ def main():
                                                       2, ".claude/hooks/nuovo.py"))
     uno("7b un hook in una cartella scritta con le maiuscole", lambda: esce(
         repo(cambi={".claude/Hooks/nuovo.py": "print(1)\n"}), 2, ".claude/Hooks/nuovo.py"))
+
+    def caso7c():
+        c, u = lancia(repo(cambi={".claude/hooks/due parole.py": "print(1)\n"}), "--controlla")
+        ok = c == 2 and "rinomina il file: .claude/hooks/due parole.py" in u and "fuori dai due elenchi" not in u
+        return ok or f"uscita {c}: {u.strip()[-300:]}"
+    uno("7c un hook col nome con lo spazio: «rinomina il file», non «va in elenco» (K5.1)", caso7c)
     uno("8 un file in tutti e due gli elenchi", lambda: esce(
         repo(cambi={ELENCO: BASE[ELENCO] + "uguale  tools/solo-qui.py\n"}), 2, "tools/solo-qui.py"))
     uno("9 impronta calcolata a mano", caso9)

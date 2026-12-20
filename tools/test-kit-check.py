@@ -288,6 +288,11 @@ try:
         u = casa()
         controlla("KIT A METÀ: 2 file da unire" in u, "K11 caso 5: DA-UNIRE.txt di 2 righe", u)
         controlla("sì di Mario" not in u, "K11 caso 5: senza sorveglianti niente frase sul sì", u)
+        with open(os.path.join(cartella, "docs/kit-progetto/DA-UNIRE.txt"), "wb") as f:  # K11.1: byte che non sono UTF-8
+            f.write(b"# file da unire\n.claude/hooks/uno.py\ntools/du\xff\xfe.py\n")
+        u = casa()
+        controlla("KIT A MET\u00c0: 2 file da unire" in u and "non \u00e8 riuscito a leggere" not in u,
+                  "K11.1: un byte non UTF-8 non spegne gli avvisi", u)
         scrivi(cartella, "docs/kit-progetto/DA-UNIRE.txt", "# Kit 82\n.claude/hooks/guardia.py · sì di Mario\ntools/due.py\n")
         u = casa()
         controlla("KIT A METÀ: 2 file da unire" in u and "1 righe «· sì di Mario»" in u and "SOLO col sì di Mario" in u,
@@ -321,6 +326,14 @@ try:
         controlla("CASA: 1 file fuori dai due elenchi (il robot non pubblica): .claude/hooks/nuovo.py" in u, "K11 caso 8: hook fuori", u)
         scrivi(nella, "casa/fuori-dal-kit.txt", "tools/manifesto-kit.py\n.claude/hooks/nuovo.py\n")
         controlla("CASA:" not in riga(nella), "K11 caso 8b: messo in un elenco → silenzio", riga(nella))
+        scrivi(nella, "casa/elenco.txt", "uguale  docs/kit-progetto/VERSIONE\nuguale  tools/manca.py\n")
+        u = riga(nella)
+        controlla("CASA: il manifesto non torna (il robot non pubblica):" in u and "tools/manca.py" in u
+                  and "fuori dai due elenchi" not in u, "K11.2: un file dell'elenco che non c'è → riga CASA", u)
+        scrivi(nella, ".claude/hooks/altro.py", "print(1)\n")
+        u = riga(nella)
+        controlla("CASA: 1 file fuori dai due elenchi" in u and "CASA: il manifesto non torna" in u and "tools/manca.py" in u,
+                  "K11.2: file fuori E altro errore → tutte e due le righe", u)
         shutil.rmtree(nella)
     # C570 (Concierge 51, 03/12): finestra «auto» da 400k = compattazione a ~367k, 17k dopo la soglia delle consegne
     base_c = riga(cartella)
