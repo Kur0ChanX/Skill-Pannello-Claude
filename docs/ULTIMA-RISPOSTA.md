@@ -1,11 +1,9 @@
-# Ultima risposta di Claude (20/12/2026 01:13 ora italiana)
+# Ultima risposta di Claude (20/12/2026 01:46 ora italiana)
 
 ✅ **FATTO**
-- **Lo scarico del kit e il controllo all'avvio ora usano la casa nuova, e sono salvati** (salvataggio `0d80db9`). Tutte le 77 prove sono verdi.
-- All'avvio ogni progetto dirà in una riga se c'è un kit nuovo e cosa succede: se si installa da solo, se l'aggiornamento è spento o fermo, o se è in ritardo di giorni. Così ci accorgiamo subito se si rompe.
-- Ho tolto tutti i passi della chiave del kit: la casa nuova è pubblica, la chiave non serve più.
-- L'avviso sull'ambiente condiviso ora esce una volta sola per contenitore, non a ogni riavvio.
+- Ho chiuso il passo L0, la domanda su quale lavoro fare per primo fra quelli accanto al trasloco. Non avevi risposto entro sabato 19/12 alle 12, quindi il piano dice di partire da L1: Sforzo che sceglie da solo motore e quanto ragionare. È un passo per Fable. Salvato su GitHub (`c577bfd`).
+- Stanotte ho finito tre programmi: quello che installa il kit nei progetti, il cancello prima di ogni invio a GitHub e il controllo del manifesto. Tutti provati, tutte le 78 prove verdi.
 
 ───
 💡 **PARERE**
-- Mancano ancora …
+- **Con Opus qui ho finito.** I passi che restano sono di Fable: l'apertura della casa …
