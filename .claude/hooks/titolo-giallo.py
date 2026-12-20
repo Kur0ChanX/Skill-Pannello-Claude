@@ -36,6 +36,9 @@ risponde, e con lei il segno. Titolo senza catena o rosso/nero: silenzio (le chi
 C536 (Mario 22/11: «il ❓N solo se in QUESTA sessione c'è una domanda nuova o ancora in sospeso»; la Controllo 12 appena
 aperta aveva «❓1» senza domande, con una riga a suo nome scritta dalla sessione di prima): le righe contano solo se in
 questa sessione un messaggio di Claude ha chiesto qualcosa a Mario (blocco «❓» o «👉 DA FARE TU», in tutta la trascrizione).
+B363 (Mario 20/12 «la 1»: conta tutto ciò che aspetta Mario nella chat, domande e cose da fare, non i controlli, sempre;
+la chat ferma diventa gialla): C536 superata, le righe della chat contano anche senza domanda in chat; a fine turno un
+titolo verde col « ❓N» diventa giallo (`in_giallo`). Causa provata il 20/12: Principale r28 verde senza ❓ con 2 righe.
 C561 (Mario 30/11 13:44, B170 = 1: «togliele da domande … di tutti i progetti, … di kit»): un controllo (riga con «🔎»
 subito dopo la data, `CONTROLLO`) non è una domanda: non conta nel « ❓N». Il blocco «🔎 DA PROVARE» del messaggio vuole
 lo stesso la riga di oggi e il titolo, come «❓» e «👉 DA FARE TU» (un controllo aspetta Mario e non si deve perdere).
@@ -198,6 +201,15 @@ def versioni_mie(progetto, nome):
     return (base, r) if 0 < base <= r else None
 
 
+def in_giallo(titolo):
+    """B363 (Mario 20/12: «la chat ferma diventa gialla»): titolo verde col « ❓N» → lo stesso col giallo della catena."""
+    t = str(titolo or '')
+    for v, g in zip(VERDI, GIALLI):
+        if t.startswith(v) and '❓' in t:
+            return g + t[len(v):]
+    return t
+
+
 def segno_domande(titolo, righe, ha_chiesto=lambda: True, progetto=None):
     """→ '' se il segno delle domande nel titolo è giusto, sennò il titolo corretto (C423). `ha_chiesto()` False = questa
     sessione non ha mai chiesto niente a Mario in chat: niente «❓», anche con righe a suo nome (C536). `progetto` = dove
@@ -316,13 +328,14 @@ def main():
         ultimo = [verde_dell_hook(dati, ultimo[-1]) or ultimo[-1]]
     righe = righe_aspetta(progetto)
     percorso = dati.get('transcript_path') or ''
-    ha_chiesto = (lambda: True) if domanda else (lambda: chiesto(percorso))
+    ha_chiesto = lambda: True  # noqa: E731  B363 (Mario 20/12 «la 1»): le righe aperte contano sempre (C536 superata)
     if not domanda and not giallo:
-        giusto = segno_domande(ultimo[-1], righe, ha_chiesto, progetto)
+        giusto = in_giallo(segno_domande(ultimo[-1], righe, ha_chiesto, progetto) or ultimo[-1])
+        giusto = '' if giusto == ultimo[-1] else giusto
         if giusto:
             # Risparmio 29 (C455 D1): titolo giusto e titolo di adesso nei primi 200 caratteri (esempi di spreco-token.py)
-            print(f'Segno delle domande nel titolo «{giusto}» (era «{ultimo[-1]}»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in chat da QUESTA sessione (righe col suo nome e numero in «{SEZIONE_0}»), '
-                  f'niente se non ne ha fatte; C536): rinomina SOLO col titolo «{giusto}» '
+            print(f'Segno delle domande nel titolo «{giusto}» (era «{ultimo[-1]}»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande e cose da fare, mai i controlli; verde col « ❓» a fine turno → giallo (righe col suo nome e numero in «{SEZIONE_0}»), '
+                  f'B363): rinomina SOLO col titolo «{giusto}» '
                   '(set_session_title). NON riscrivere il messaggio; chiudi con 3-5 parole' + ALTRI + '.', file=sys.stderr)
             return 2
         return 0

@@ -183,7 +183,7 @@ controlla(c == 2 and "Principale 1 ❓2 · lavoro" in err, "verde senza ❓N con
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("🟢 🧪 Principale 1 ❔ · lavoro"), esito()])
 controlla(c == 2 and "Principale 1 ❓2 · lavoro" in err, "verde col vecchio ❔: blocca col titolo nuovo", err)
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("🟢 🧪 Principale 1 ❓2 · lavoro"), esito()])
-controlla(c == 0, "verde con ❓2 e 2 domande aperte: passa", err)
+controlla(c == 2 and "«🟡 🧪 Principale 1 ❓2 · lavoro»" in err, "B363: verde con ❓2 a fine turno: blocca per il giallo", err)
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("🟢 🧪 Principale 1 ❓1 · lavoro"), esito()])
 controlla(c == 2 and "Principale 1 ❓2 · lavoro" in err, "numero sbagliato (❓1 con 2 righe): blocca col numero giusto", err)
 c, err = stop(SOLO, [titolo("🟢 🧪 Principale 1 ❓2 · lavoro"), esito(), utente("1"), esito()], progetto=SENZA_SEZIONE)
@@ -206,7 +206,7 @@ with open(os.path.join(VERS, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("💚 🧪 Concierge r3 · lavoro"), esito()], progetto=VERS)
 controlla(c == 2 and "Concierge r3 ❓1 · lavoro" in err, "B311: versione r3, una riga sua (non la 157 né la r13): blocca con ❓1", err)
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("💚 🧪 Concierge r3 ❓1 · lavoro"), esito()], progetto=VERS)
-controlla(c == 0, "B311: versione r3 con ❓1 giusto: passa", err)
+controlla(c == 2 and "«💛 🧪 Concierge r3 ❓1 · lavoro»" in err, "B311+B363: versione r3 con ❓1 giusto ma verde: giallo", err)
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("💚 🧪 Concierge r13 · lavoro"), esito()], progetto=VERS)
 controlla(c == 2 and "Concierge r13 ❓2 · lavoro" in err, "D3: versione r13 senza contatore: righe r3 e r13 (non la 157): ❓2", err)
 # C19 T1 D3 (19/12, casi 2, 4, 5 e 6 del registro 02fc): dopo il riassunto r7 → r8 le righe scritte da «r7» contano ancora.
@@ -226,7 +226,7 @@ c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("📗 🧪 Casa del Kit r8 · 
 controlla(c == 2 and "Casa del Kit r8 ❓2 · lavoro" in err,
           "D3: titolo r8, righe r7 e r8 (👉 conta; 🔎, altra catena e numero semplice no): blocca con ❓2", err)
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("📗 🧪 Casa del Kit r8 ❓2 · lavoro"), esito()], progetto=RIASS)
-controlla(c == 0, "D3: titolo r8 con ❓2 giusto: passa", err)
+controlla(c == 2 and "«📒 🧪 Casa del Kit r8 ❓2 · lavoro»" in err, "B363: D3: titolo r8 con ❓2 giusto ma verde: giallo", err)
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("📗 🧪 Casa del Kit r8 ❓1 · lavoro"), esito()], progetto=RIASS)
 controlla(c == 2 and "Casa del Kit r8 ❓2 · lavoro" in err, "D3: titolo r8 con ❓1 (solo la riga r8): blocca col ❓2", err)
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("🟢 🧪 Principale 467 · lavoro"), esito()], progetto=RIASS)
@@ -236,7 +236,7 @@ controlla(c == 2 and "Casa del Kit 12 ❓1 · lavoro" in err, "D3: numero sempli
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("🟢 🧪 Principale r5 · lavoro"), esito()], progetto=RIASS)
 controlla(c == 2 and "Principale r5 ❓1 · lavoro" in err, "D3: Principale r5: la riga r2 conta, le 466 e 467 no: ❓1", err)
 c, err = stop(SOLO, [titolo("📗 🧪 Casa del Kit r8 · lavoro"), esito(), utente("1"), esito()], progetto=RIASS)
-controlla(c == 0, "D3: righe r7/r8 ma nessuna domanda in chat (C536): niente ❓, passa", err)
+controlla(c == 2 and "📒 🧪 Casa del Kit r8 ❓" in err, "B363: righe r7/r8 senza domande in chat: contano lo stesso, giallo", err)
 # C19 T1 D3, dubbio 1 dell'aiutante: due chat della stessa catena non si contano le righe. Il contatore delle versioni
 # (.claude/riassunti/<Nome>.json) dice da quale «r» parte ogni chat: la vecchia (base 1, r 8) conta r7 e r8, la nuova
 # (base 9) solo le sue; una chat che il contatore non conosce conta da r1 al suo numero.
@@ -278,11 +278,11 @@ c, err = stop(SOLO, [CHIESTA, titolo("📗 🧪 Giri 92 · lavoro"), esito(), ut
 controlla(c == 2 and "Giri 92 ❓1 · lavoro" in err, "solo la riga della Giri 92 conta (le 2 della 91 e della 88 no)", err)
 # C536 (Mario 22/11, la Controllo 12 appena aperta con «❓1»): la riga conta solo se QUESTA sessione ha chiesto in chat.
 c, err = stop(SOLO, [titolo("📗 🧪 Giri 92 · lavoro"), esito(), utente("1"), esito()], progetto=EREDI)
-controlla(c == 0, "riga a suo nome scritta dalla sessione di prima, nessuna domanda in chat: niente ❓, passa", err)
+controlla(c == 2 and "«📒 🧪 Giri 92 ❓1 · lavoro»" in err, "B363: riga a suo nome senza domande in chat: conta, giallo", err)
 c, err = stop(SOLO, [titolo("📗 🧪 Giri 92 ❓1 · lavoro"), esito(), utente("1"), esito()], progetto=EREDI)
-controlla(c == 2 and "«📗 🧪 Giri 92 · lavoro»" in err and "C536" in err, "❓1 senza domande in chat: blocca per toglierlo", err)
+controlla(c == 2 and "«📒 🧪 Giri 92 ❓1 · lavoro»" in err, "B363: verde col ❓1 a fine turno: blocca per il giallo", err)
 c, err = stop(SOLO, [detto("Esempio:\n```\n❓ DOMANDE\n```"), titolo("📗 🧪 Giri 92 · lavoro"), esito(), utente("1"), esito()], progetto=EREDI)
-controlla(c == 0, "❓ solo dentro un blocco di codice in chat: non è una domanda, niente ❓", err)
+controlla(c == 2 and "«📒 🧪 Giri 92 ❓1 · lavoro»" in err, "B363: ❓ nel codice non serve più: la riga conta, giallo", err)
 c, err = stop(SOLO, [detto(PASSI), titolo("📗 🧪 Giri 92 · lavoro"), esito(), utente("1"), esito()], progetto=EREDI)
 controlla(c == 2 and "Giri 92 ❓1 · lavoro" in err, "passo a mano chiesto in un turno prima: conta, vuole ❓1", err)
 c, err = stop(DOMANDA, [utente("x"), titolo("📒 🧪 Giri 92 ❓1 · rispondi"), esito()], progetto=EREDI)
@@ -307,7 +307,7 @@ controlla(c == 2 and "Bacheca 24 ❓2 · lavoro" in err, "2 controlli 🔎 (anch
 c, err = stop(SOLO, [CHIESTA, titolo("📗 🧪 Bacheca 24 ❓4 · lavoro"), esito(), utente("1"), esito()], progetto=CTL)
 controlla(c == 2 and "Bacheca 24 ❓2 · lavoro" in err, "❓4 coi controlli contati: blocca col ❓2", err)
 c, err = stop(SOLO, [CHIESTA, titolo("📗 🧪 Bacheca 24 ❓2 · lavoro"), esito(), utente("1"), esito()], progetto=CTL)
-controlla(c == 0, "❓2 giusto (🔎 nel testo dopo la chat non fa controllo): passa", err)
+controlla(c == 2 and "«📒 🧪 Bacheca 24 ❓2 · lavoro»" in err, "B363: ❓2 giusto (🔎 nel testo dopo la chat non fa controllo) ma verde: giallo", err)
 PROVA = "✅ FATTO\n- cosa\n───\n🔎 DA PROVARE\n1. Apri l'app e guarda se c'è · 1 · sì · 2 · no"
 c, err = stop(PROVA, [utente("x"), esito()], progetto=SENZA_RIGA)
 controlla(c == 2 and "rinomina" in err and "Aspetta Mario" in err, "blocco «🔎 DA PROVARE»: vuole titolo e riga di oggi come una domanda", err)
@@ -366,7 +366,7 @@ out, fuori = inizio_auto()
 controlla(out == "", "01-2: altro inizio senza titoli nuovi: è già verde, silenzio", out)
 scrivi([detto("lavoro fatto")], "a")
 c, err = stop_auto(SOLO)
-controlla(c == 0, "01-2: verde dell'hook col segno giusto, niente per Mario: passa", err)
+controlla(c == 2 and "«🟡 🧩 Principale r3 ❓1 · scegli migliorie»" in err, "B363: 01-2: verde dell'hook col segno giusto, niente per Mario ma verde: giallo", err)
 c, err = stop_auto(DOMANDA)
 controlla(c == 2 and "rinomina la sessione" in err and "(titolo adesso «🟢 🧩 Principale r3" in err,
           "01-2: il verde dell'hook non vale come titolo dato nel turno: con una domanda blocca e dice il titolo vero", err)
@@ -378,11 +378,11 @@ out, fuori = inizio_auto()
 controlla(fuori.get("sessionTitle") == V0, "01-2: stesse parole e stesso segno delle domande del giallo", out)
 scrivi([detto("lavoro fatto")], "a")
 c, err = stop_auto(SOLO)
-controlla(c == 2 and f"rinomina SOLO col titolo «{V1}»" in err and f"(era «{V0}»" in err,
-          "01-2: allo Stop l'ultimo titolo è il verde dell'hook: il segno delle domande si corregge sul verde", err)
+controlla(c == 2 and f"rinomina SOLO col titolo «{G1}»" in err and f"(era «{V0}»" in err,
+          "01-2: allo Stop l'ultimo titolo è il verde dell'hook: segno delle domande corretto e giallo (B363)", err)
 scrivi([titolo("🟢 🧩 Principale r3 ❓1 · altro lavoro"), esito()], "a")
 c, err = stop_auto(SOLO)
-controlla(c == 0, "01-2: titolo dato dalla chat dopo il verde dell'hook: vale quello del registro", err)
+controlla(c == 2 and "«🟡 🧩 Principale r3 ❓1 · altro lavoro»" in err, "01-2+B363: titolo dato dalla chat dopo il verde dell'hook: vale quello del registro, e giallo", err)
 for giallo, verde in (("💛 🧪 Scorte 70 · guarda", "💚 🧪 Scorte 70 · guarda"), ("✴️ 🧪 Atlante 57 · scegli foto", "✳️ 🧪 Atlante 57 · scegli foto"),
                       ("🟨 🧪 Dov'è 8 ❓2 · foto da ridare", "🟩 🧪 Dov'è 8 ❓2 · foto da ridare"), ("📒 🧪 Giri 92 · rispondi", "📗 🧪 Giri 92 · rispondi")):
     scrivi([utente("a"), titolo(giallo), esito(), utente("1")])
