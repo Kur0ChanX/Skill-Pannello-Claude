@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-20 00:25 · 01WTjqUtM4X1
-via
-
 ## 2026-12-20 10:06 · 01WTjqUtM4X1
 vai continua fino a finire tutto e dimmi quanto manca
 
@@ -224,3 +221,6 @@ fatto save changes
 
 ## 2026-12-20 23:02 · 01WTjqUtM4X1
 vai avanti da solo
+
+## 2026-12-20 23:06 · 01WTjqUtM4X1
+fatto save charges
