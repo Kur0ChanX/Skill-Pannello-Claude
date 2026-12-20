@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-18 14:01 · 01Rwcxc48Y5h
-e gli studi e tutto quanto, tutto il resto.
-
 ## 2026-12-18 14:59 · 01WTjqUtM4X1
 Forse ho fatto un casino, ho fatto continuare tutto il lavoro nell'altra chat dimenticandomi di questa. Come possiamo... Adesso la chat ha un bel po' di coda da fare. Cosa possiamo fare per non perdere lucidità di pensiero, memoria e tutto quanto?
 
@@ -123,3 +120,6 @@ via
 
 ## 2026-12-20 10:06 · 01WTjqUtM4X1
 vai continua fino a finire tutto e dimmi quanto manca
+
+## 2026-12-20 10:33 · 01WTjqUtM4X1
+tra quanto pubblichiamo?
