@@ -1,5 +1,5 @@
 {
- "impronta": "c5ba551c",
+ "impronta": "b52bbe95",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -801,7 +801,7 @@
   },
   {
    "percorso": "tools/test-kit-aggiorna.py",
-   "sha256": "62a3190e08c9ebd4cd3944ce28cd23df39e9d4485a94d3998a8c35c6ba928bb4",
+   "sha256": "0ec3c8d5b9dea8e0e2ab8f24c71641124a964940421b59cab59b539cfdc001c7",
    "tipo": "uguale",
    "da": "tools/test-kit-aggiorna.py"
   },

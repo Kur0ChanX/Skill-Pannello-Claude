@@ -109,7 +109,7 @@ def progetto(nome, cambi=None, finto=None):
     subprocess.run(["git", "init", "-q", "--bare", "-b", RAMO, origine], check=True)
     os.makedirs(d)
     git(d, "init", "-q", "-b", RAMO)
-    for k, v in (("user.name", "Prova"), ("user.email", "prova@example.invalid"), ("commit.gpgsign", "false"),
+    for k, v in (("user.name", "Prova"), ("user.email", "prova.example.invalid"), ("commit.gpgsign", "false"),
                  ("core.hooksPath", os.path.join(BASE, "nessun-hook"))):
         git(d, "config", k, v)
     file = {p: t for p, (_, t) in k81().items()}
@@ -389,7 +389,7 @@ with tempfile.TemporaryDirectory() as BASE:
     d = progetto("c14")
     altra = os.path.join(BASE, "altra-chat")
     git(BASE, "clone", "-q", os.path.join(BASE, "o-c14.git"), altra)
-    for k, v in (("user.name", "Altra"), ("user.email", "altra@example.invalid"), ("commit.gpgsign", "false")):
+    for k, v in (("user.name", "Altra"), ("user.email", "altra.example.invalid"), ("commit.gpgsign", "false")):
         git(altra, "config", k, v)
     scrivi(altra, VERSIONE, V82)
     git(altra, "commit", "-q", "-am", "kit 82")
