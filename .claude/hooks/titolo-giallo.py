@@ -82,8 +82,12 @@ def decisiva(testo):
     return DECISIVA in ASPETTANO_TE.sub(' ', BLOCCHI_CODICE.sub(' ', testo))
 
 
+# C16 (20/12): un blocco «🔁 te la ripropongo» (tools/riproponi.py) è una cosa già chiesta, con la sua riga: non chiede di nuovo
+RIPROPOSTA = re.compile(r'(?m)^[\s>*#_]*(?:❓[^\n]*|👉\s*DA FARE TU[^\n]*)\n(?=[^\n]*🔁)')
+
+
 def tocca_a_mario(testo):
-    return bool(TOCCA_A_MARIO.search(BLOCCHI_CODICE.sub(' ', testo)))
+    return bool(TOCCA_A_MARIO.search(RIPROPOSTA.sub('', BLOCCHI_CODICE.sub(' ', testo))))
 
 
 def chiesto(percorso):

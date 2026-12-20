@@ -15,6 +15,7 @@ Si usa solo in un messaggio senza una domanda NUOVA (B358: un numero da solo ris
 Uscita 0 (niente da riproporre: niente su stdout) · 1 errore (il perché su stderr). Prova: python3 -I tools/test-riproponi.py
 """
 import argparse
+import glob
 import datetime
 import importlib.util
 import json
@@ -77,13 +78,18 @@ def da_controllare(riga, progetto, oggi=None):
         return ''
     oggi = oggi or datetime.date.today()
     anno = oggi.year if (int(m[2]), int(m[1])) <= (oggi.month, oggi.day) else oggi.year - 1
+    # 20/12 23:2x: «--since=AAAA-MM-GG» git lo legge all'ora di ADESSO (saltava i commit di quel giorno) → da mezzanotte;
+    # i commit del kit hanno per titolo il titolo della chat, senza la sigla: contano quelli sul diario del lavoro
+    diario = sorted(glob.glob(os.path.join(progetto, 'docs', 'lavori-in-corso', f'{c[1]}-*.md')))
+    dove = ['--', os.path.relpath(diario[0], progetto)] if diario else [f'--grep={c[1]}']
     try:
-        out = subprocess.run(['git', '-C', progetto, 'log', f'--since={anno}-{int(m[2]):02d}-{int(m[1]):02d}',
-                              '--format=%h %s', f'--grep={c[1]}', '-n', '5'],
+        out = subprocess.run(['git', '-C', progetto, 'log', f'--since={anno}-{int(m[2]):02d}-{int(m[1]):02d} 00:00',
+                              '--format=%h %ad %s', '--date=format:%d/%m %H:%M', '-n', '5'] + dove,
                              capture_output=True, text=True, timeout=20).stdout.strip()
     except Exception:
         out = ''
-    return '\n'.join([f'CONTROLLO B{TIPO.search(riga).group(1)} (vale ancora?): commit su {c[1]} dal {m[1]}/{m[2]}:',
+    return '\n'.join([f'CONTROLLO B{TIPO.search(riga).group(1)} (vale ancora?): commit su {c[1]} dal {m[1]}/{m[2]}'
+                      + (f' (leggi la coda di {dove[1]}):' if diario and out else ':'),
                       out or '(nessuno)',
                       'Superata, con prova: togli la riga e dillo in una riga. In conflitto col codice: riscrivila col '
                       'fatto nuovo. Nel dubbio resta.'])

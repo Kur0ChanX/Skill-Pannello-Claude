@@ -35,6 +35,7 @@ Secondo giro (`stop_hook_active`), niente blocco delle domande, qualunque errore
 Prova: python3 -I tools/test-domande-chiare.py
 """
 import difflib
+import importlib.util
 import json
 import os
 import re
@@ -150,7 +151,7 @@ def difetti(testo):
     b = blocco(testo)
     if b is None:
         return []
-    if promemoria(b):
+    if promemoria(b) or '🔁' in b:  # C16: una domanda riproposta è già stata controllata quando è nata
         return []
     out = []
     if '📌' not in b:
@@ -190,6 +191,40 @@ def segno_mario(gitdir):
         return os.path.getmtime(os.path.join(gitdir, 'scorta-msg.md'))
     except OSError:
         return 0
+
+
+def riproposta_mancante(finale, percorso, progetto, gitdir):
+    """C16 pezzo 4 (Mario 20/12: «trovare un modo che non vengano scordate»): le domande e le cose da fare di QUESTA
+    chat ancora aperte in «Aspetta Mario» tornano in fondo al messaggio, UNA volta per messaggio di Mario (i riavvii
+    della sveglia non cambiano `segno_mario`). → (blocchi di tools/riproponi.py, suoi CONTROLLO); ('', '') = niente."""
+    if not gitdir or not percorso:
+        return '', ''
+    segno = segno_mario(gitdir)
+    vista = os.path.join(gitdir, 'riproposta-vista.json')
+    try:
+        with open(vista, encoding='utf-8') as f:
+            if json.load(f).get('segno') == segno:
+                return '', ''
+    except Exception:
+        pass
+    if '🔁' in finale:  # già riproposte in questo messaggio: segnate, niente doppioni fino al prossimo messaggio di Mario
+        with open(vista, 'w', encoding='utf-8') as f:
+            json.dump({'segno': segno}, f)
+        return '', ''
+    qui = os.path.dirname(os.path.abspath(__file__))
+    s = importlib.util.spec_from_file_location('titolo_giallo', os.path.join(qui, 'titolo-giallo.py'))
+    tg = importlib.util.module_from_spec(s)
+    s.loader.exec_module(tg)
+    bersagli = []
+    titoli = tg.titoli_del_turno(percorso, tutta=True, bersagli=bersagli) or []
+    sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
+    if not titoli or (sid and (not bersagli or bersagli[0].split('_', 1)[-1] != sid)):
+        return '', ''  # titolo di un'altra chat: le sue righe non sono mie
+    r = subprocess.run([sys.executable, '-I', os.path.join(qui, '..', '..', 'tools', 'riproponi.py'), '--titolo', titoli[-1],
+                        '--progetto', progetto], capture_output=True, text=True, timeout=30)
+    with open(vista, 'w', encoding='utf-8') as f:
+        json.dump({'segno': segno}, f)
+    return (r.stdout.strip(), r.stderr.strip()) if r.returncode == 0 else ('', '')
 
 
 def mandati_nel_turno(percorso):
@@ -356,6 +391,21 @@ def main():
                   'in chat. Riscrivi solo quella riga.', file=sys.stderr)
             return 2
     b = blocco(finale)
+    if not dati.get('stop_hook_active') and (b is None or '🔁' in finale):  # con una domanda nuova si aspetta Mario
+        progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+        try:
+            blocchi, controlli = riproposta_mancante(finale, dati.get('transcript_path') or '', progetto, cartella_git())
+        except Exception:
+            blocchi, controlli = '', ''
+        if blocchi:
+            print('Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose '
+                  'da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata; '
+                  'superata con prova → togli la riga da docs/DA-FARE.md e al posto del suo blocco UNA riga «B<n> '
+                  'superata: <prova>»; nel dubbio resta. Poi chiudi: senza strumenti, solo una riga `───` e i blocchi così '
+                  'come sono (il messaggio di prima resta); se hai usato strumenti, l\'app nasconde il messaggio di prima: '
+                  'riscrivilo in breve e poi `───` e i blocchi.' + ('\n\n' + controlli if controlli else '')
+                  + '\n\n' + blocchi, file=sys.stderr)
+            return 2
     if b is None:
         return 0
     gitdir = cartella_git()

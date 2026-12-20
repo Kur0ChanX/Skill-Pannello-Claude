@@ -281,6 +281,13 @@ c, err = stop(SOLO, [titolo("📗 🧪 Giri 92 · lavoro"), esito(), utente("1")
 controlla(c == 2 and "«📒 🧪 Giri 92 ❓1 · lavoro»" in err, "B363: riga a suo nome senza domande in chat: conta, giallo", err)
 c, err = stop(SOLO, [titolo("📗 🧪 Giri 92 ❓1 · lavoro"), esito(), utente("1"), esito()], progetto=EREDI)
 controlla(c == 2 and "«📒 🧪 Giri 92 ❓1 · lavoro»" in err, "B363: verde col ❓1 a fine turno: blocca per il giallo", err)
+# C16 (20/12): i blocchi «🔁 te la ripropongo» non sono richieste nuove (niente riga di oggi)
+import importlib.util as _U
+_s = _U.spec_from_file_location("tg", HOOK); tg = _U.module_from_spec(_s); _s.loader.exec_module(tg)
+controlla(not tg.tocca_a_mario("Fatto.\n───\n❓ DOMANDE\n**DOMANDA B14** · 🔁 te la ripropongo · x?\n1 · sì\n2 · no"),
+          "C16: sola domanda 🔁: non chiede la riga di oggi")
+controlla(not tg.tocca_a_mario("Fatto.\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare"), "C16: sola cosa 🔁: idem")
+controlla(tg.tocca_a_mario("❓ DOMANDE\n**DOMANDA B16** 🛑 · nuova?\n1 · sì\n2 · no"), "C16: domanda nuova: chiede ancora")
 # C16 (20/12 23:07): col modo «da solo» la sveglia nel turno fa ripartire la chat: il verde col ❓ resta verde
 c, err = stop(SOLO, [titolo("📗 🧪 Giri 92 ❓1 · lavoro"), esito(), utente("1"), esito(), {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "s1", "name": "mcp__claude-code-remote__send_later", "input": {"delay_minutes": 1, "message": "da solo"}}]}}, esito()], progetto=EREDI)
 controlla(c == 0, "C16: sveglia (send_later) nel turno: il verde col ❓1 resta verde", err)
