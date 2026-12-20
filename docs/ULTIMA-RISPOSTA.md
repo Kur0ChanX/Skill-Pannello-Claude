@@ -1,13 +1,11 @@
-# Ultima risposta di Claude (20/12/2026 13:33 ora italiana)
-
-Ho capito: vuoi sapere quanto lavoro resta che deve fare Fable, e intanto vado avanti.
+# Ultima risposta di Claude (20/12/2026 14:01 ora italiana)
 
 ✅ **FATTO**
-- **Quanto manca con Fable:** dei 19 passi aperti, 15 sono di Fable e 4 li può eseguire Opus.
+- **Disegno di Sforzo: prima parte scritta e salvata su GitHub.** Ho fatto leggere com'è fatta oggi la mod e cosa la piattaforma le permette.
+- **Perché oggi non cambia quasi mai:** sceglie guardando solo le parole del tuo messaggio. «1» e «via» non dicono quanto è difficile il lavoro che aprono.
+- **Cosa ho scoperto:** la mod può cambiare da sola anche il motore (da Fable a Opus e ritorno), non solo il pensiero. E vede la percentuale del limite settimanale.
+- **Le scelte prese, nel piano:**
 
-| Passi di Fable | Quanti | Quando |
-|---|---|---|
-| Fattibili subito, senza aspettare nessuno | 2 | adesso: le tue Preferenze riga per riga e il disegno di Sforzo |
-| Forse fattibili subito | 2 | la revisione di tutte le regole e lo studio «niente si dimentica»: devo prima rileggere da cosa dipendono |
-| Aspettano te | 3 | il sì al testo delle regole, i 2 minuti su GitHub, la prova dal computer |
-| …
+| Scelta | Cosa cambia per te |
+|---|---|
+| Decide chi conosce il lavoro | A fine …
