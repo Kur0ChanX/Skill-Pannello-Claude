@@ -312,11 +312,18 @@ def main():
         lambda d: (scrivi(d, "lista.txt", "tools/manca.py\n"),
                    esce(d, 2, "tools/manca.py", argomenti=("--impronta-di", "lista.txt")))[1])(repo()))
     uno("23 segnaposto e nome piegato uguali agli altri programmi della casa", caso_uguali)
+    def caso24():  # E46: un difetto degli elenchi della casa vera si vede nel giro, prima del commit
+        radice = os.path.dirname(QUI)
+        if not os.path.exists(os.path.join(radice, "casa", "elenco.txt")):
+            return True  # fuori dalla casa: niente da guardare
+        r = lancia(radice, "--controlla")
+        return True if r[0] != 2 else "la casa vera ha elenchi sbagliati: " + r[1][-300:]
+    uno("24 la casa vera: --controlla non dà 2 (1 = manifesto solo vecchio va bene)", caso24)
     shutil.rmtree(CARTELLA, ignore_errors=True)
     if fallite:
         print(f"FALLITA: {len(fallite)} casi rossi")
         return 1
-    print("manifesto-kit: tutti i casi verdi (15 del piano più 10 limite)")
+    print("manifesto-kit: tutti i casi verdi (15 del piano più 11 limite)")
     return 0
 
 

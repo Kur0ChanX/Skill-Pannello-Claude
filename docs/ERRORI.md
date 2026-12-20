@@ -59,8 +59,9 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E38** (16/12) «LAVORO FINITO» sopra la riga Sforzo: `test-da-solo.py`.
 - **E39** (18/12, C17) Aiutanti Fable lanciati senza scegliere il pensiero (senza `effort` = «medio»); visto da Mario. Difesa: motore E pensiero scelti a ogni lancio, col perché (skill `chat-parallela` «Aiutanti»); controllo automatico in L1 di C17.
 - **E40** (18/12) Numero di scheda ridato: ora un numero preso non torna più (`test-numero-scheda.py`).
-- **E41** (19/12, C17) Base64 guardato e ricopiato «a occhio» nel pensiero per capire un pezzo rotto: 101k token scritti in un turno (avviso `spreco-token.py`; quanta parte è il base64: stima). Difesa: dati lunghi (base64, impronte) solo con un programma, mai a mano.
-- **E42** (19/12, C17) Commit `625249d` col titolo non vero (dentro solo `riti.json`): programma fallito, comando andato avanti («;»). Torna RVC E20 ed E36: le parole non bastano. Difesa: commit in un comando suo, visto l'esito; controllo proposto in C19 F36.
+- **E41** (19/12, C17) Base64 guardato e ricopiato «a occhio» nel pensiero per capire un pezzo rotto: 101k token scritti in un turno. Difesa: dati lunghi (base64, impronte) solo con un programma, mai a mano.
+- **E42** (19/12, C17) Commit `625249d` col titolo non vero (dentro solo `riti.json`): programma fallito, comando andato avanti («;»). Torna RVC E20 ed E36: le parole non bastano. Difesa: commit in un comando suo, visto l'esito.
 - **E43** (19/12) Prova nuova legata a un file vero: verde nella copia, rossa al primo uso vero. Difesa: prove su progetti finti; il giro si rifà dopo l'ultimo cambio.
 - **E44** (19/12) Commit partito con una prova rossa («| tail» copriva l'esito): `lavoro.py firma` rifiuta se le prove sono rosse o vecchie.
-- **E45** (19/12, C17) File del sì scritto a memoria: una riga fuori formato e l'ora presa dal ponte, già su GitHub (non si riscrive: rifatto in un file nuovo). Difesa: `test-file-del-si.py` nel giro; prima il «Formato» di `proposte/LEGGIMI.md`.
+- **E45** (19/12, C17) File del sì scritto a memoria: una riga fuori formato e l'ora presa dal ponte, già su GitHub. Difesa: `test-file-del-si.py` nel giro; prima il «Formato» di `proposte/LEGGIMI.md`.
+- **E46** (20/12, C17) Segnaposto intero in una prova (K10): `manifesto-kit.py` la voleva «modello» e nessun controllo lo diceva. Difesa: caso 24 di `test-manifesto-kit.py`; nelle prove il segnaposto va a pezzi.
