@@ -22,7 +22,6 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 20/12 · 📒 Casa del Kit r15 · 📮 B353 · ❓ C17, il kit vive in un archivio pubblico su GitHub: chiunque lo può leggere: 1 · Resta com'è . 👍 Pro: la protezione dell'albergo resta identica, zero lavoro, niente da rif (consiglio) · 2 · La tolgo dal kit e la metto solo nel progetto dell'albergo. 👍 Pro: il kit pubblico non par
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%». ✔ 18/12 (L10): vale.
 - 14/12 · 🔎 · 🟡 Principale r6 · 📮 B13 · Sforzo E10/E12: una sola riga «🧠 Sforzo» in fondo alle risposte (causa nuova: le copiavo io; filtro 0.7.4 acceso dal turno dopo le 01:5x). 👁 Lo vedi: in fondo alle risposte, una riga «🧠 Sforzo» sola · prova: conteggio delle righe nel registro della chat e «righe tolte» in `/sforzo conto`. Anche (r9): scrivi «/sforzo aiutanti» → Cosa devi vedere: «🧠 Aiutanti «sotto»: …». ✔ 18/12 (L10): vale.

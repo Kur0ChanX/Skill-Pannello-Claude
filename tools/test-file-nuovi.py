@@ -46,7 +46,7 @@ try:
     prog = os.path.join(base, "progetto")
     os.makedirs(prog)
     git(prog, "init", "-q")
-    git(prog, "config", "user.email", "prova@esempio.it")
+    git(prog, "config", "user.email", "prova@example.com")
     git(prog, "config", "user.name", "Prova")
     scrivi(prog, "docs/DA-FARE.md", "| C1 | voce |\n")
     git(prog, "add", "-A")

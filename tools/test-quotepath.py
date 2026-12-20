@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory() as base:
     prog = os.path.join(base, "progetto")
     os.makedirs(os.path.join(prog, "docs"))
     git(prog, "init", "-q")
-    git(prog, "config", "user.email", "prova@esempio.it")
+    git(prog, "config", "user.email", "prova@example.com")
     git(prog, "config", "user.name", "Prova")
     with open(os.path.join(prog, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write("| C1 | voce |\n")
