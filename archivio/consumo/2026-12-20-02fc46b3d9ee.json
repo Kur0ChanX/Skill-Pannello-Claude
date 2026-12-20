@@ -2,12 +2,11 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-20",
-"turni": 40,
-"peso": 25101841,
-"uscita": 1325750,
+"turni": 43,
+"peso": 26039800,
+"uscita": 1390970,
 "contesto_max": 343069,
 "anomalie": [
-"25k token scritti in un turno",
 "61k token scritti in un turno",
 "un turno ha aggiunto 134k token al contesto",
 "97k token scritti in un turno",
@@ -16,23 +15,24 @@
 "79k token scritti in un turno",
 "25k token scritti in un turno",
 "25k token scritti in un turno",
-"27k token scritti in un turno"
+"27k token scritti in un turno",
+"31k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 8,
-"strumenti": 723,
+"strumenti": 766,
 "motori": {
-"opus": 12335241,
+"opus": 13273200,
 "fable": 12766600
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-704,
-75584432,
-1130280,
+788,
+79874696,
+1276479,
 0,
-672649
+737869
 ],
 "fable": [
 720,
@@ -42,10 +42,10 @@
 653101
 ]
 },
-"costo": 100.0592,
-"costo_fredde": 5.6616,
-"memoria_scaduta": 6,
-"ricreati": 438060,
+"costo": 103.3916,
+"costo_fredde": 6.2314,
+"memoria_scaduta": 7,
+"ricreati": 509287,
 "fredde": [
 [
 93,
@@ -76,6 +76,11 @@
 74,
 1,
 0
+],
+[
+71,
+1,
+0
 ]
 ],
 "blocchi": {
@@ -84,7 +89,7 @@
 "Stop 3 · Consegne non su GitHub (C226,": 1,
 "Stop 18 · There are uncommitted changes in": 1,
 "Stop 10 · Promessa a Mario senza voce": 3,
-"Stop 8 · Il turno finisce con una": 1
+"Stop 8 · Il turno finisce con una": 2
 },
 "esempi_blocchi": {
 "Stop 17 · There are uncommitted changes in": [
@@ -106,7 +111,8 @@
 "19:41 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «La cambieremo dopo il trasloco del kit.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei"
 ],
 "Stop 8 · Il turno finisce con una": [
-"19:18 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «📗 🧩 Casa del Kit r19 ❓3 · Preferenze gen»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q"
+"19:18 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «📗 🧩 Casa del Kit r19 ❓3 · Preferenze gen»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q",
+"20:39 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «📗 🧩 Casa del Kit r20 ❓4 · Idee per Prefe»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo q"
 ]
 },
 "fable_leggeri": 4
