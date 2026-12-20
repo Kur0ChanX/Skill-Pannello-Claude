@@ -22,7 +22,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 20/12 · 📒 Casa del Kit r19 · 📮 B356 · ❓ C17, le tue Preferenze nuove, più chiare e un po' più lunghe (4.000 caratteri circa, documento mandato il 20/12): 1 · Vanno bene così (consiglio) · 2 · Cambia qualcosa: scrivimi cosa · 3 · Restano corte
+- 20/12 · 📒 Casa del Kit r19 · 📮 B359 · 👉 C17: incollare le Preferenze nuove (testo in chat il 20/12) nel riquadro delle istruzioni di claude.ai, nei tre account: https://claude.ai/settings
 - 20/12 · 📒 Casa del Kit r16 · 📮 B354 · ❓ C17, le regole di lavoro che ogni chat legge all'avvio, più due procedure (quella per le chat che lavorano insieme e quella p: 1 · Sì, applica il testo così . 👍 Pro: le regole dicono la strada vera e passo subito all'aper (consiglio) · 2 · No, cambia qualcosa: scrivimi cosa. 👍 Pro: il testo esce come lo vuoi tu. 👎 Contro: l'aper
 - 20/12 · 📒 Casa del Kit r16 · 📮 B355 · 👉 C17: su GitHub aggiungere il ramo nuovo alla regola «Rami protetti» (2 minuti, passi in chat il 20/12): https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules → «Rami protetti» → «Add target» → nome `claude/kit-ramo-definitivo` → «Save changes». Serve prima dell'apertura della casa del kit; poi «fatto» e lo controllo io da qui (`gh api …/rules/branches/…`).
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
