@@ -1,9 +1,6 @@
-# Ultima risposta di Claude (20/12/2026 11:48 ora italiana)
+# Ultima risposta di Claude (20/12/2026 12:22 ora italiana)
 
 ✅ **FATTO**
-- **Il robot che pubblica il kit è finito e provato su GitHub.** Secondo giro, lanciato a mano con tutte le prove: verde in 3 minuti, sia sul kit sia sul progetto finto. Salvato su GitHub (salvataggio `2158690`).
-- Finché la casa è chiusa il robot non pubblica niente: guarda lo stato in 4 secondi e si ferma lì.
-
-───
-💡 **PARERE**
-- Prima di aprire la casa faccio rileggere il file del robot a un aiutante «avversario» (uno che cerca i difetti): è il file che scrive nel ramo da cui tutti i progetti prendono il kit, quindi vale un secondo paio d'occhi. Parte dopo il riassunto …
+- **Trovata la causa del ramo non protetto.** Il 13/12 avevi protetto su GitHub il ramo di lavoro. Il 18/12 il ramo di lavoro è cambiato e la protezione è rimasta sul vecchio. Errore mio: al cambio non l'ho fatta spostare. È nel diario degli errori, con la difesa.
+- **La difesa: il robot non pubblica più il kit da un ramo non protetto.** Prima di pubblicare chiede a GitHub se il ramo è protetto; se non lo è, si ferma. Provato su GitHub con un giro a mano, verde: oggi risponde giusto «non protetto».
+- **Controllato un dubbio dell'aiutante**: nessuna prova scrive su GitHub mentre …
