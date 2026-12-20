@@ -15,10 +15,12 @@ Si usa solo in un messaggio senza una domanda NUOVA (B358: un numero da solo ris
 Uscita 0 (niente da riproporre: niente su stdout) · 1 errore (il perché su stderr). Prova: python3 -I tools/test-riproponi.py
 """
 import argparse
+import datetime
 import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -62,6 +64,31 @@ def blocco_domanda(riga, progetto):
     return '\n'.join(righe)
 
 
+DATA = re.compile(r'^\s*-\s*(\d{1,2})/(\d{1,2})\b')
+CODICE = re.compile(r'[❓👉] *([A-Z]\d+)\b')
+
+
+def da_controllare(riga, progetto, oggi=None):
+    """Mario 20/12 («verificare le domande riproposte vecchie se sono sempre valide … se rispondo possono creare
+    conflitti perché magari abbiamo già scritto sul codice»): i commit sul suo lavoro dopo la data della riga, per chi
+    ripropone (stderr, mai a Mario)."""
+    m, c = DATA.search(riga), CODICE.search(riga)
+    if not m or not c:
+        return ''
+    oggi = oggi or datetime.date.today()
+    anno = oggi.year if (int(m[2]), int(m[1])) <= (oggi.month, oggi.day) else oggi.year - 1
+    try:
+        out = subprocess.run(['git', '-C', progetto, 'log', f'--since={anno}-{int(m[2]):02d}-{int(m[1]):02d}',
+                              '--format=%h %s', f'--grep={c[1]}', '-n', '5'],
+                             capture_output=True, text=True, timeout=20).stdout.strip()
+    except Exception:
+        out = ''
+    return '\n'.join([f'CONTROLLO B{TIPO.search(riga).group(1)} (vale ancora?): commit su {c[1]} dal {m[1]}/{m[2]}:',
+                      out or '(nessuno)',
+                      'Superata, con prova: togli la riga e dillo in una riga. In conflitto col codice: riscrivila col '
+                      'fatto nuovo. Nel dubbio resta.'])
+
+
 def blocco_cosa(riga):
     m = TIPO.search(riga)
     return f'👉 DA FARE TU\n🔁 Te la ripropongo · B{m.group(1)} · {LAVORO.sub("", riga[m.end():].strip())}'
@@ -88,10 +115,12 @@ def main():
     if domande:
         r = prossima(domande, str(stato.get('domanda', '')))
         fuori.append(blocco_domanda(r, arg.progetto))
+        print(da_controllare(r, arg.progetto), file=sys.stderr)
         nuovo['domanda'] = TIPO.search(r).group(1)
     if cose:
         r = prossima(cose, str(stato.get('cosa', '')))
         fuori.append(blocco_cosa(r))
+        print(da_controllare(r, arg.progetto), file=sys.stderr)
         nuovo['cosa'] = TIPO.search(r).group(1)
     if fuori:
         print('\n\n'.join(fuori))

@@ -57,4 +57,21 @@ c, out2, err = lancia("--guarda")
 controlla(out2 == out, "--guarda non fa avanzare il giro", out2)
 c, out, err = lancia(titolo="📒 🧩 Altra chat 4 · lavoro")
 controlla(c == 0 and out == "", "chat senza righe sue: niente da riproporre, esce 0", out + err)
+# Mario 20/12: prima di riproporre, vale ancora? I commit sul lavoro della riga dopo la sua data (stderr)
+import datetime, importlib.util
+G = tempfile.mkdtemp()
+subprocess.run(["git", "init", "-q", G], check=True)
+subprocess.run(["git", "-C", G, "-c", "user.name=p", "-c", "user.email=p@p", "commit", "-q", "--allow-empty", "-m",
+                "C17: regola nuova già scritta"], check=True)
+sp = importlib.util.spec_from_file_location("rip", ATTREZZO); rip = importlib.util.module_from_spec(sp)
+sp.loader.exec_module(rip)
+oggi = datetime.date.today()
+riga_c = f"- {oggi.day}/{oggi.month} · 📒 Prova r1 · 📮 B90 · ❓ C17, vale ancora? 1 · sì"
+txt = rip.da_controllare(riga_c, G)
+controlla("CONTROLLO B90" in txt and "C17: regola nuova già scritta" in txt and "Nel dubbio resta" in txt,
+          "controllo di validità: commit dopo la data sul lavoro della riga", txt)
+controlla("(nessuno)" in rip.da_controllare(riga_c.replace("C17", "C99"), G), "nessun commit sul lavoro: (nessuno)")
+controlla(rip.da_controllare("- riga senza data né lavoro", G) == "", "riga senza data o lavoro: niente")
+c, out, err = lancia("--guarda")
+controlla("CONTROLLO B" in err and "CONTROLLO" not in out, "il controllo va su stderr, mai nel blocco per Mario", err)
 print(f"OK: {ok_n} controlli")
