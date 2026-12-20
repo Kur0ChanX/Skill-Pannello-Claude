@@ -44,7 +44,7 @@ def git(cartella, *argomenti):
 
 
 def utente(cartella):
-    git(cartella, "config", "user.email", "prova@esempio.it")
+    git(cartella, "config", "user.email", "prova@example.com")
     git(cartella, "config", "user.name", "Prova")
 
 

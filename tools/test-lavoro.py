@@ -42,7 +42,7 @@ def modulo(percorso, nome):
 
 
 def git(cartella, *a):
-    return subprocess.run(['git', '-c', 'user.name=Prova', '-c', 'user.email=prova@esempio.it', *a], cwd=cartella,
+    return subprocess.run(['git', '-c', 'user.name=Prova', '-c', 'user.email=prova@example.com', *a], cwd=cartella,
                           capture_output=True, text=True, errors='replace', timeout=20)
 
 
@@ -241,7 +241,7 @@ if veri['C17'] and pi:
                   'C17 vero: la riga è nel «Diario dell\'esecuzione» del piano')
 
 # ---------- firma ----------
-CODA_A = 'Co-Authored-By: Claude Prova <noreply@esempio.it>\nClaude-Session: https://claude.ai/code/session_AAA111'
+CODA_A = 'Co-Authored-By: Claude Prova <noreply@example.com>\nClaude-Session: https://claude.ai/code/session_AAA111'
 with tempfile.TemporaryDirectory() as base:
     prog = progetto(base)
     for msg in ('vecchio\n\n' + CODA_A, 'altra chat\n\nCo-Authored-By: Altro <a@b>\nClaude-Session: https://x/session_BBB222',
