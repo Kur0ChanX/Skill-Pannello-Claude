@@ -40,9 +40,9 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E18** (14/12) Funzione doppia in un hook: la ferma `test-kit-check.py`.
 - **E19** (14/12) Aiutanti generici sul motore caro: li ferma l'hook `aiutanti.py`.
 - **E20** (14/12; tornato 2 volte) Ore dei diari scritte a stima. Difesa: l'ora la mette un programma o il commit, mai battuta a mano; `ora-futura.py` legge anche «16:2x».
-- **E21** (14/12) C9: prezzi dati a memoria nel brief di un aiutante (Opus 5/25, lettura 0,1×): spesa detta a Mario 526 $ invece di ~301 $. Difesa: prezzi solo da fonte con data (skill `ricerca-aggiornata`, `archivio/C9/rapporti/05-mondo.md`), anche nei brief.
+- **E21** (14/12) C9: prezzi dati a memoria nel brief di un aiutante (spesa detta 526 $ invece di ~301 $). Difesa: prezzi solo da fonte con data (skill `ricerca-aggiornata`, `archivio/C9/rapporti/05-mondo.md`), anche nei brief.
 - **E22** (14/12) Ordine lungo letto come domanda: casi veri in `test-da-solo.py`.
-- **E23** (14/12) C9: testo con gli apici rovesci scritto da un «heredoc» senza apici: la shell ha tolto quei pezzi da 2 righe del file del lavoro (già su GitHub, riparate subito). Difesa: heredoc sempre con gli apici (`<<'PY'`), i percorsi come variabili.
+- **E23** (14/12) C9: testo con gli apici rovesci scritto da un «heredoc» senza apici: la shell ha tolto quei pezzi da 2 righe del file del lavoro. Difesa: heredoc sempre con gli apici (`<<'PY'`), i percorsi come variabili.
 - **E24** (14/12) C9: `ArtifactData query` di tutta una raccolta, anche con `out_dir`, stampa un elenco enorme. Difesa: `where` stretto e `limit` fino a 40, o un aiutante; mai tutta la raccolta.
 - **E25** (14/12) C9: una chat che stampa il proprio registro può bloccarsi a ogni turno («reasoning_extraction»; causa: ipotesi). Difesa: i conti li fa il codice, solo numeri in chat. Se capita: altro modello, poi chat nuova.
 - **E27** (15/12) C10: un hook lanciato a mano senza argomenti resta appeso: aspetta i dati dell'evento (provata). Difesa: sempre `</dev/null` e `timeout 20`; i comandi di un hook si leggono nel file, non lanciandolo a vuoto.
@@ -56,7 +56,7 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E36** (16/12, tornato 20/12 = E47) Scorta unita con dentro un mio file a metà. Difesa: prima `git diff --stat HEAD <scorta>`: solo messaggi e archivio → unisco; file di lavoro → vale il ramo; mai `| tail` in una catena `&&`.
 - **E37** (16/12, C13) Fable della settimana finito, «senza niente di utile». Cause: Fable al massimo anche per registrare e salvare; avviso del limite non guardato. Difesa: Fable solo per pensare e per i passi delicati; a Opus solo passi blindati da Fable.
 - **E38** (16/12) «LAVORO FINITO» sopra la riga Sforzo: `test-da-solo.py`.
-- **E39** (18/12, C17) Aiutanti Fable lanciati senza scegliere il pensiero (senza `effort` = «medio»); visto da Mario. Difesa: motore E pensiero scelti a ogni lancio, col perché (skill `chat-parallela` «Aiutanti»); controllo automatico in L1 di C17.
+- **E39** (18/12, C17) Aiutanti Fable lanciati senza scegliere il pensiero (senza `effort` = «medio»). Difesa: motore E pensiero scelti a ogni lancio, col perché (skill `chat-parallela` «Aiutanti»); controllo automatico in L1 di C17.
 - **E40** (15/12 come E26, 18/12) Numero di scheda usato o ridato: ora un numero preso non torna più (`test-numero-scheda.py`).
 - **E41** (19/12) Base64 ricopiato «a occhio» nel pensiero: 101k token in un turno. Difesa: dati lunghi (base64, impronte) solo con un programma.
 - **E42** (19/12) Commit `625249d` col titolo non vero: programma fallito, comando andato avanti («;»). Difesa: commit in un comando suo, visto l'esito.
@@ -69,4 +69,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E50** (20/12) Passo già provato («troppo presto, rifare il 21/12») rifatto e chiuso: il punto non portava la data. Difesa: prima di un passo cerco il suo nome nel Diario; il «non prima del» va nel punto.
 - **E51** (20/12, C17 L7) Preferenze proposte a 2.765 caratteri, tetto 2.520: lo misurava solo `fai-kit.py`, rimasto in RVC. Difesa: ogni testo delle Preferenze si misura prima di mostrarlo; il controllo torna nel kit (K19).
 - **E52** (20/12) Commit 3ac71f1 con la firma vecchia: la firma aveva rifiutato, ma con `;` il commit è partito lo stesso. Difesa: `firma … && git commit`.
-- **E53** (20/12) C17: dal 18/12 nessuna domanda della chat è andata nella pagina «Da fare»: qui il suo strumento manca e niente avvisava. Difesa: se manca, lo dico a Mario e la domanda va intera in chat; controllo: B358.
+- **E53** (20/12) C17: dal 18/12 nessuna domanda della chat nella pagina «Da fare» (strumento mancante, nessun avviso); il «c'è già?» non vedeva il lavoro C16 sullo stesso tema. Difesa: `domande-chiare.py` ferma la domanda nuova senza scheda; `cerca-regola.py` guarda anche i lavori aperti.

@@ -896,5 +896,35 @@ with tempfile.TemporaryDirectory() as tmp:
               and 0 <= rotto_avvio.find("segni di conflitto") < rotto_avvio.find("Leggi docs/ERRORI.md"),
               "E708: avvio vero su un ramo coi segni → l'ATTENZIONE c'è, prima della frase fissa: "
               + rotto_avvio[max(0, rotto_avvio.find("ATTENZIONE: segni")):][:70])
+# B358 (20/12): «--tutte» = tutte le cose di Mario aperte, dalla più vecchia, col lavoro che bloccano; «--tutte C<n>» = solo quel lavoro
+import tempfile as _tf58
+tmp58 = _tf58.mkdtemp()
+os.makedirs(os.path.join(tmp58, "docs", "lavori-in-corso"))
+with open(os.path.join(tmp58, "docs", "lavori-in-corso", "C16-niente-si-dimentica.md"), "w", encoding="utf-8") as f:
+    f.write("# C16 · Niente si dimentica (16/12/2026)\n")
+with open(os.path.join(tmp58, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+    f.write("# Da fare\n\n## 0. Aspetta Mario\n"
+            "- 20/12 · 📒 Casa del Kit r19 · 📮 B358 · ❓ C16, come non dimenticare le cose | aperte: 1 · Sì · 2 · No\n"
+            "- 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token\n"
+            "- 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: caricare il file dal computer\n"
+            "\n## 1. Lavori\n")
+
+
+def tutte58(*a):
+    return subprocess.run([sys.executable, "-I", HOOK, "--tutte", *a], cwd=tmp58, capture_output=True, text=True,
+                          env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp58, AVVIO_OGGI="2026-12-20"), timeout=30)
+
+
+r58 = tutte58()
+l58 = r58.stdout.strip().split("\n")
+controlla(r58.returncode == 0 and len(l58) == 6 and l58[0] == "📋 Le tue cose aperte: 3, dalla più vecchia"
+          and l58[3] == "| 6 | 🔎 B11 · Conto vero dei token | — |" and l58[4] == "| 4 | 👉 B25 · caricare il file dal computer | C9 |"
+          and l58[5] == "| 0 | ❓ B358 · come non dimenticare le cose / aperte: 1 · Sì · 2 · No | C16 · Niente si dimentica |",
+          "B358: --tutte, dalla più vecchia, col lavoro che bloccano: " + repr(l58))
+r58 = tutte58("C16")
+controlla(r58.returncode == 1 and r58.stdout.startswith("⚠️ C16 è «a metà»: aspetta Mario su 1 cosa\n"),
+          "B358: --tutte C16 → «a metà», uscita 1: " + repr(r58.stdout[:80]))
+r58 = tutte58("C99")
+controlla(r58.returncode == 0 and "si può dire «fatto»" in r58.stdout, "B358: --tutte C99 senza righe → «fatto», uscita 0: " + repr(r58.stdout[:80]))
 print(f"ERRORI: {errori}")
 sys.exit(1 if errori else 0)

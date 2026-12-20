@@ -112,6 +112,7 @@ uguale  tools/test-artifact-salva.py
 uguale  tools/test-avvio-check.py
 uguale  tools/test-cancello-fatto.py
 uguale  tools/test-cerca-chat.py
+uguale  tools/test-cerca-regola.py
 uguale  tools/test-chiave-ambiente.py
 uguale  tools/test-confronta-foto.py
 uguale  tools/test-consegne-push.py

@@ -26,6 +26,10 @@ Scelta al posto di Mario (kit 56, B123; Mario 27/11 01:10 «se non rispondo sceg
 «togli la regola che scegli tu»): una riga che dice che senza risposta la chat sceglie («⏭ vado col 1 (consiglio)
 finché…», «se non rispondi, vado col 2», «senza risposta scelgo io») blocca UNA volta. Non contano: blocchi ```,
 righe citate (>), testo fra «…» (la regola tolta, citata), il blocco «Aspettano te».
+Scheda della pagina (E53; Mario 20/12 «trovare un modo che non vengano scordate», B358 = 1): «DOMANDA B<n>» nel blocco
+con un numero preso da QUESTA chat (`docs/misure/numeri-scheda/<sessione>.txt` di tools/numero-scheda.py) e nel registro
+nessuna chiamata allo strumento della pagina «Da fare per Mario» con «B<n>»: blocca UNA volta, salvo «non è nella pagina»
+nel messaggio (strumento mancante, detto a Mario). Le domande vecchie rifatte (numero di un'altra chat) non contano.
 Il turno parte dall'ultimo messaggio che non è del sistema (transcript_path).
 Secondo giro (`stop_hook_active`), niente blocco delle domande, qualunque errore: silenzio, uscita 0.
 Prova: python3 -I tools/test-domande-chiare.py
@@ -273,6 +277,39 @@ def media_mancanti(finale, mandati, progetto, sessione=''):
     return out
 
 
+PAGINA = re.compile(r'"name"\s*:\s*"(?:ArtifactData|mcp__claude-artifacts__\w+)"')
+NUMERO_DOMANDA = re.compile(r'DOMANDA\W{0,4}B(\d+)\b')
+
+
+def numeri_della_chat(progetto):
+    """E53: → numeri delle schede presi da QUESTA chat (tools/numero-scheda.py: un file per chat, uno per riga)."""
+    chi = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1][:12]
+    chi = re.sub(r'[^A-Za-z0-9]', '', chi) or 'locale'
+    try:
+        with open(os.path.join(progetto, 'docs', 'misure', 'numeri-scheda', chi + '.txt'), encoding='utf-8') as f:
+            return set(f.read().split())
+    except OSError:
+        return set()
+
+
+def schede_mancanti(finale, percorso, progetto):
+    """E53: → numeri delle domande NUOVE di questa chat («DOMANDA B<n>» nel blocco, numero preso da questa chat) senza
+    una chiamata allo strumento della pagina con «B<n>» nel registro; vuoto = va bene (anche con «non è nella pagina»)."""
+    b = blocco(finale)
+    if b is None or 'non è nella pagina' in finale.lower():
+        return []
+    nostri = numeri_della_chat(progetto)
+    nuovi = [n for n in dict.fromkeys(NUMERO_DOMANDA.findall(b)) if n in nostri]
+    if not nuovi:
+        return []
+    try:
+        with open(percorso, encoding='utf-8') as f:
+            chiamate = [r for r in f if PAGINA.search(r)]
+    except OSError:
+        chiamate = []
+    return [n for n in nuovi if not any(re.search(r'B' + n + r'\b', r) for r in chiamate)]
+
+
 def main():
     try:
         dati = json.load(sys.stdin)
@@ -308,6 +345,15 @@ def main():
             print('Scelta al posto di Mario (kit 56, B123; Mario 27/11: «togli la regola che scegli tu»): «'
                   + '» · «'.join(scelte[:3]) + '». Ogni scelta chiesta aspetta Mario: il lavoro che ne dipende si ferma, il '
                   'resto va avanti, la domanda resta in «Aspettano te». Riscrivi solo quelle righe.', file=sys.stderr)
+            return 2
+        schede = schede_mancanti(finale, dati.get('transcript_path') or '', progetto)
+        if schede:
+            print('Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): '
+                  + ', '.join('DOMANDA B' + n for n in schede) + ' è nuova di questa chat ma nel registro non c\'è la sua '
+                  'scheda nella pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy). Scrivila '
+                  '(skill `domande` «Scheda della pagina»). Se qui lo strumento della pagina non c\'è (ToolSearch vuoto): '
+                  'accanto alla domanda «(non è nella pagina «Da fare»: qui lo strumento manca)», e la domanda resta intera '
+                  'in chat. Riscrivi solo quella riga.', file=sys.stderr)
             return 2
     b = blocco(finale)
     if b is None:

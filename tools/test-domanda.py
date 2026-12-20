@@ -102,7 +102,7 @@ def righe_zero(p):
 def numero_preso(p):
     try:
         with open(os.path.join(p, "docs", "misure", "numeri-scheda", "PROVA1234567.txt"), encoding="utf-8") as f:
-            return f.read().strip()
+            return (f.read().split() or [""])[-1]  # E53: il file della chat tiene tutti i numeri presi, l'ultimo in fondo
     except OSError:
         return ""
 
