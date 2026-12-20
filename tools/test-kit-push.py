@@ -183,6 +183,14 @@ def caso9():
     return nega(r.push(), GUARDIA)
 
 
+def caso10():  # collaudo di Fable: il giudice rotto non chiude la porta (lo ferma il robot)
+    r = Repo()
+    r.guardia()
+    r.scrivi("tools/classe-cambio.py", "import sys\nsys.exit(2)\n")
+    riga = stato(r)
+    return silenzio(r.push()) if riga.startswith("ferma: rossa senza sì: classe-cambio.py") else f"riga inattesa: {riga}"
+
+
 uno("1 progetto senza casa/elenco.txt → silenzio", caso1)
 uno("2 nella casa, commit verde (prova nuova con la sua riga) → silenzio", caso2)
 uno("3 guardia.py cambiata senza file del sì → deny col nome del file", caso3)
@@ -192,8 +200,9 @@ uno("6 pubblica-kit.py che non risponde entro il tempo → silenzio", caso6)
 uno("7 file del sì giusto ma frase non ancora nell'archivio → il push passa", caso7)
 uno("8 file del sì scritto male → deny che nomina proposte/LEGGIMI.md", caso8)
 uno("9 sì già su origin e cambio nuovo senza un sì nuovo → deny", caso9)
+uno("10 giudice rotto (classe-cambio.py esce 2) → silenzio", caso10)
 shutil.rmtree(CARTELLA, ignore_errors=True)
 if fallite:
-    print(f"FALLITA: {len(fallite)} casi rossi su 9")
+    print(f"FALLITA: {len(fallite)} casi rossi su 10")
     sys.exit(1)
-print("kit-push: i 9 casi del piano verdi")
+print("kit-push: i 9 casi del piano e il 10 del collaudo verdi")

@@ -1,5 +1,5 @@
 {
- "impronta": "f59f3a91",
+ "impronta": "4c27dde7",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -141,13 +141,13 @@
   },
   {
    "percorso": ".claude/hooks/kit-check.py",
-   "sha256": "26b741c7f8f34cd326a218f16b40a4689e0b248855c34486a0394dfef2d8243f",
+   "sha256": "4b5747a5a2504faa1e70a2b93fb7967b14ae9e50c16c226478e28c9343301450",
    "tipo": "uguale",
    "da": ".claude/hooks/kit-check.py"
   },
   {
    "percorso": ".claude/hooks/kit-push.py",
-   "sha256": "63a0fb7e80334fc02e7aac150351aec780c82c639b3684d6905db17d9c4f2e49",
+   "sha256": "fb2947479990a21f4ab9c53fbe1721a5b377507784c23614c0684af3ec71aaaa",
    "tipo": "uguale",
    "da": ".claude/hooks/kit-push.py"
   },
@@ -543,7 +543,7 @@
   },
   {
    "percorso": "tools/installa-kit.py",
-   "sha256": "a860066224bd1b3e7e0f0bc7f64ce1fcc3e9981e9daedb0da93fff71db7a55f1",
+   "sha256": "3e1569263eefffc5c9307fd92abe44e0286b15cf8c74461857397c20cef8a1d0",
    "tipo": "uguale",
    "da": "tools/installa-kit.py"
   },
@@ -783,19 +783,19 @@
   },
   {
    "percorso": "tools/test-installa-kit.py",
-   "sha256": "079afef444780afdcf41f1d851c6d352f7d9cda5c5ce344544d0ef4bf548b4af",
+   "sha256": "75d1656ccdf75d5b4eeaae1087d746f21df5059f6d4e80d3a94abf396560bb81",
    "tipo": "uguale",
    "da": "tools/test-installa-kit.py"
   },
   {
    "percorso": "tools/test-kit-check.py",
-   "sha256": "74cb189f6c017e6b38b871e169077e8f122d2e19a5cdee93b819e4c122b014a1",
+   "sha256": "5c7786da83f0f85de89d81cbba7f1000374a15beb76fbd7b4aeda1bde0618d35",
    "tipo": "uguale",
    "da": "tools/test-kit-check.py"
   },
   {
    "percorso": "tools/test-kit-push.py",
-   "sha256": "90763ccf44064ce4f83e5f414a07daab711d4ec70990eeaebcae0bb39ee2d8d3",
+   "sha256": "e4cb5ec0904a8c965fb7b46def5ba3b20ac02d9f805499b6e752a4821a1f0a4a",
    "tipo": "uguale",
    "da": "tools/test-kit-push.py"
   },

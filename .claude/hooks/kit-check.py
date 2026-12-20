@@ -160,9 +160,12 @@ def da_unire(base):
     testo = leggi(base, KIT + "/DA-UNIRE.txt")
     if testo is None:
         return ""
-    n = sum(1 for r in testo.splitlines() if r.strip() and not r.startswith("#"))
-    return (f"KIT A METÀ: {n} file da unire (elenco in {KIT}/DA-UNIRE.txt); uniti tutti, togli quel file: l'hook installa "
-            "il resto alla fine del turno.")
+    righe = [r for r in testo.splitlines() if r.strip() and not r.startswith("#")]
+    n, si = len(righe), sum(1 for r in righe if r.rstrip().endswith("· sì di Mario"))
+    return (f"KIT A METÀ: {n} file da unire (elenco in {KIT}/DA-UNIRE.txt); unito un file togli la sua riga, tolte tutte "
+            "togli quel file: l'hook installa il resto alla fine del turno."
+            + (f" {si} righe «· sì di Mario» (guardia o permessi): la riga si toglie SOLO col sì di Mario in chat, "
+               "perché toglierla vale come il suo sì." if si else ""))
 
 
 def difese_rotte(base):
