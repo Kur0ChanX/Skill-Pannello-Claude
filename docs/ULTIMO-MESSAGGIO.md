@@ -1,3 +1,4 @@
-# Ultimo messaggio di Mario (20/12/2026 22:15 ora italiana)
+# Ultimo messaggio di Mario (20/12/2026 22:35 ora italiana)
 
-ora?
+Poi ho un problema con il continuo da solo. Quando ti dico continua da solo, ehm, io voglio che continui fino a che non ti fermo io, e ti fermi, solo se ci sono delle risposte o delle domande che sono importanti e ne va a discapito delle funzionalità o della continuazione delle app. O funzioni o qualsiasi altra cosa, però per il resto devi continuare tu fin dove puoi continuare da solo senza il mio intervento.
+Il continuo da solo non funziona, mi ritrovo sempre la chat ferma. Senza una domanda, senza un motivo. Si ferma dopo che ha fatto l'ultimo suo compitino, non continua, non ragiona da solo in quello che manca, in dove può andare avanti. In dove si può migliorare, se mancano funzioni, se ci sono dei buchi, se dei conflitti, se si possono fare migliorie, se ci manca qualcosa da ultimare. ehm, Lavori fermi, non ragiona in questo modo per completare l'app. Si ferma e basta.
