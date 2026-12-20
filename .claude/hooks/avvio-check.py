@@ -1267,6 +1267,7 @@ def tutte_aperte(voce=""):
             segno = next((s for s in ("🛑", "👉", "🔎") if s in r), "❓")
             cosa = re.split(r"📮\s*B\d+\s*·\s*", r, maxsplit=1)[-1]
             cosa = re.sub(r"^C\d+[,:]\s*", "", re.sub(r"^[❓👉🔎🛑\s·]+", "", cosa)).replace("|", "/")
+            cosa = re.sub(r"https?://\S+", "(link)", cosa)  # un link tagliato non funziona: intero sta nella riga
             cosa = cosa if len(cosa) <= 90 else cosa[:89].rstrip() + "…"
             t = lavori.get(c.group(1), "") if c else ""
             lavoro = (t if t.startswith(c.group(1)) else (c.group(1) + " · " + t).rstrip(" ·")) if c else "—"
