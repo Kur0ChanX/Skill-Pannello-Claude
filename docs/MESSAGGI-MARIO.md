@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-18 17:05 · 01WTjqUtM4X1
-Scusami un attimo, ma se creiamo un kit, tipo un kit su un posto, comune per tutti, e tutti lo leggono, qual è il problema? Cioè, non capisco. Se creiamo un posto condiviso su tutti, tanto GitHub ce l'hanno tutti e due gli account. Se creiamo un posto su GitHub o su non lo so, sulla qualche idea del genere, creiamo un posto che lo possono leggere tutti e lì ognuno modifica, i due account possono modificare il kit, no? Che dici? E ovviamente con le tracce di chi l'ha fatto, per evitare problematiche, chi l'ha fatto e cosa hanno fatto. No, così non consumiamo, nessuno consuma niente. Ok, un po' di token, ma è normale, no? Anche in questo messaggio che ti sto mandando stavo utilizzando token, è normale.
-
-## 2026-12-18 17:07 · 01WTjqUtM4X1
-Scusa, siccome penso sono cose che fanno tutti, no? Per chi lavora su Claude Code, come lavorano i professionisti? Cioè, magari noi ci stiamo complicando la vita ci stiamo infilando in idee difficili quando magari la gente utilizza delle idee che non abbiamo ancora menzionato. Come fanno i professionisti e gli utenti di Claude Code?
-
 ## 2026-12-18 17:15 · 01WTjqUtM4X1
 Conta che adesso noi lavoriamo in compattazione, quindi abbiamo principalmente chat sempre le stesse. Magari lo possiamo fare andare a spinta. Chi non ce l'ha magari, non lo so, li incollo qualcosa uguale per tutti o magari non lo so, una volta al giorno verificano se ci sono aggiornamenti senza sprecare troppi token, o forse qualcosa in più magari ogni paio d'ore senza consumare troppi token. Se ci sono nuove versioni le installano e mi chiedono se voglio installarla, cioè non lo so, non saprei, mi serve un tuo aiuto.
 
@@ -215,3 +209,9 @@ proviamo a migliorare il testo più performante e funzionale
 
 ## 2026-12-20 19:36 · 01WTjqUtM4X1
 mandami testo incollabile
+
+## 2026-12-20 19:43 · 01WTjqUtM4X1
+Poi una volta che mi incolli il testo, puoi verificare che cosa utilizzano nelle preferenze gli utenti professionisti nei forum, o la gente o le persone del settore, o ragazzi insomma che sviluppano app per aiutare per migliorare le funzioni di Claude, che cosa utilizzano nelle preferenze. Puoi guardare su forum, Reddit, su siti specializzati di utenti che utilizzano cosa mettono nelle preferenze. Puoi fare una ricerca, magari c'è qualche idea che ci sta sfuggendo che ci può tornare utile.
+
+## 2026-12-20 19:46 · 01WTjqUtM4X1
+Una domanda, ma quando utilizzi Sonnet per fare le ricerche così, le fa meno accurate, meno approfondite? E ci conviene utilizzare Sonnet per delle ricerche approfondite? Oppure è uguale, non cambia niente?
