@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (20/12/2026 10:06 ora italiana)
+# Ultimo messaggio di Mario (20/12/2026 10:35 ora italiana)
 
-vai continua fino a finire tutto e dimmi quanto manca
+aggiungi un agente solo per fare prima e meglio
