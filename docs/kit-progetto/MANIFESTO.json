@@ -1,5 +1,5 @@
 {
- "impronta": "4c27dde7",
+ "impronta": "c5ba551c",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -138,6 +138,12 @@
    "sha256": "06fd4a81c5ae95fe17ad35b6f4fb78d9d0c7857a9c62be978875b1c8b475e5fe",
    "tipo": "modello",
    "da": "casa/modelli/.claude/hooks/handoff-check.py.modello"
+  },
+  {
+   "percorso": ".claude/hooks/kit-aggiorna.py",
+   "sha256": "f450ce1dc144ac46459caf27da5da1b5a0ab5f568063a9f9946da9c903d68c54",
+   "tipo": "uguale",
+   "da": ".claude/hooks/kit-aggiorna.py"
   },
   {
    "percorso": ".claude/hooks/kit-check.py",
@@ -357,7 +363,7 @@
   },
   {
    "percorso": ".github/workflows/pulisci-scorte.yml",
-   "sha256": "f509b20fa72062298d5725cf8a7fcc48d66e718162e202f7dbb92662721ef040",
+   "sha256": "b55d245fde118e912657eabaa5f51ba5ac2c169a8eefe747f2fc69f4b82f86fb",
    "tipo": "modello",
    "da": "casa/modelli/.github/workflows/pulisci-scorte.yml.modello"
   },
@@ -426,6 +432,12 @@
    "sha256": "f588c967653c893f1aa3833a409fd9b97f942aceafebf264e2304d00602d75e6",
    "tipo": "uguale",
    "da": "docs/kit-progetto/CAMBIO-ACCOUNT.md"
+  },
+  {
+   "percorso": "docs/kit-progetto/LEGGIMI-AGGIORNA.md",
+   "sha256": "d07e87887b36dfd79da822fa6a177e6d72b4db1613831cf62939ab39d35a0714",
+   "tipo": "uguale",
+   "da": "docs/kit-progetto/LEGGIMI-AGGIORNA.md"
   },
   {
    "percorso": "docs/kit-progetto/PREFERENZE-CHAT.txt",
@@ -567,7 +579,7 @@
   },
   {
    "percorso": "tools/prevolo.py",
-   "sha256": "d082b8abbf393e17770ae13636d4c1241d89b98aa97348b2ebf301f33e371933",
+   "sha256": "67a62240df8fdc6fc364f45b0c4819efb5335df45b38df88ee4753201a4e2f37",
    "tipo": "uguale",
    "da": "tools/prevolo.py"
   },
@@ -786,6 +798,12 @@
    "sha256": "75d1656ccdf75d5b4eeaae1087d746f21df5059f6d4e80d3a94abf396560bb81",
    "tipo": "uguale",
    "da": "tools/test-installa-kit.py"
+  },
+  {
+   "percorso": "tools/test-kit-aggiorna.py",
+   "sha256": "62a3190e08c9ebd4cd3944ce28cd23df39e9d4485a94d3998a8c35c6ba928bb4",
+   "tipo": "uguale",
+   "da": "tools/test-kit-aggiorna.py"
   },
   {
    "percorso": "tools/test-kit-check.py",
