@@ -158,6 +158,7 @@ uguale  tools/test-pulisci-scorte.py
 uguale  tools/test-quotepath.py
 uguale  tools/test-registro.py
 uguale  tools/test-regole-prove.py
+uguale  tools/test-rimandi-regole.py
 uguale  tools/test-riproponi.py
 uguale  tools/test-riquadro-sessioni.py
 uguale  tools/test-scarica-kit.py
