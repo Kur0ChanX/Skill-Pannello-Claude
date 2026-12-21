@@ -22,7 +22,6 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 21/12 · 📒 Casa del Kit r29 · 📮 B374 · ❓ C13, la mod Sforzo, quella che a ogni tuo messaggio sceglie quanto far ragionare Claude: 1 · La tengo, ma spengo la scelta dello sforzo e la riga in fondo alle risposte: resta solo il (consiglio) · 2 · La tengo com'è e Fable finisce la versione intelligente. 👍 Pro: il risparmio vero, se ries · 3 · La tolgo del tutto. 👍 Pro: la cosa più semplice. 👎 Contro: perdi l'avviso «settimana quasi · 4 · La lascio com'è. 👍 Pro: nessun lavoro. 👎 Contro: la riga in fondo a ogni risposta resta, e
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%». ✔ 18/12 (L10): vale.
 
