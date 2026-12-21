@@ -5,7 +5,6 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 21/12 · Cancellare la vecchia chiave Gemini (la nuova è già in Ynoy).
 - 21/12 · 🟡 Principale 1 · dove mettere leggi-video: nel kit o solo in questo progetto
 
 ## 1. Claude da solo
