@@ -32,3 +32,4 @@
 - Niente altro in corso in questa chat.
 - Aspetta Mario: risposta alla domanda B2 (come dividere le chat). Alla risposta: girarla alla Casa del Kit e togliere la riga.
 - 21/12 21:13 la Casa del Kit ha confermato le richieste delle 20:40-20:56 (skill YouTube nel kit, titoli nuovi, sì senza postino, dieta del kit): le domande a Mario su quei punti le fa lei, una alla volta; io non le rifaccio. La B2 (come dividere le chat) è nata dopo, dalla richiesta diretta di Mario delle 21:10: resta qui e l'esito va girato alla Casa.
+- 21/12 21:24 Mario: «Main va bene». Letto così (mia interpretazione, detta a Mario): «Main» è il nome della chat capo di ogni progetto, al posto di «Principale» e del «Capo» che avevo proposto. NON letto come sì a unire la PR 1 in `main`: resta in bozza. La B2 (quante chat) resta aperta. Il nome lo cambia la Casa del Kit in tutti i progetti (regola 🔒 «Titoli»): qui il titolo resta «Principale» finché esce il kit nuovo.
