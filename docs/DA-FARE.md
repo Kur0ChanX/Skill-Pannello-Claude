@@ -5,7 +5,6 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- Sì alle proposte in attesa, da scrivere nella chat della Casa del Kit.
 - Chiave Gemini incollata in chat: prima la nuova in Ynoy (`KeyGemini`), poi cancellare la vecchia.
 
 ## 1. Claude da solo
