@@ -1,9 +1,14 @@
-# Ultima risposta di Claude (21/12/2026 22:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 23:34 ora italiana)
 
-Controllo finito: il **Kit 94** si scarica bene anche da fuori, e i 5 file che ho confrontato sono uguali agli originali.
+Ho capito: **prima correggo i 3 difetti, poi mando il messaggio ai 5 progetti**.
 
-Ho dato anche lo sguardo al **kit più leggero**: avevi ragione, non ci sono file inutili o doppi e c'è poco da togliere. Per me è chiuso.
+✅ **FATTO**
+I 3 difetti sono corretti e il **Kit 95** è uscito:
+- **Dati mancanti:** se in un file resta un dato da riempire, il kit non si installa a vuoto e la chat sa quale file sistemare.
+- **Controlli del progetto:** un controllo che appartiene solo a quel progetto non viene più preso per un difetto del kit.
+- **Installazione annullata:** la chat viene avvisata ogni volta, non solo la prima.
 
-⚠️ **ATTENZIONE** · **Token**: il turno del Kit 94 ha aggiunto 104 mila token alla chat, per le letture dei controlli e il rapporto dell'aiutante. Da qui leggo solo i pezzi che servono.
+───
 
-⚙️ Motore: resta com'è (Opus · Extra)
+⚠️ **ATTENZIONE**
+**Il messaggio ai 5 progetti non è ancora partito.** Ho provato il Kit 95 su un progetto …
