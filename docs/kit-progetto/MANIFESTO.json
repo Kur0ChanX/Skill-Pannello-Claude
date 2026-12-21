@@ -1,5 +1,5 @@
 {
- "impronta": "5b450aa0",
+ "impronta": "75773ecd",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -135,7 +135,7 @@
   },
   {
    "percorso": ".claude/hooks/handoff-check.py",
-   "sha256": "06fd4a81c5ae95fe17ad35b6f4fb78d9d0c7857a9c62be978875b1c8b475e5fe",
+   "sha256": "79001c700e1fb508e32952f37edf335bad7af9f361f750262898b25322ce0702",
    "tipo": "modello",
    "da": "casa/modelli/.claude/hooks/handoff-check.py.modello"
   },
@@ -453,13 +453,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "ebbc25b961b9b94d5ddb4f1c5c0526e664db9352436a6aa25c9314803404e085",
+   "sha256": "45d3e8ac6f39140a7bf5c4a4f0d01a0a5d7471ddba48ee3598c6908451782556",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "5a2822a9fd3223b8dde8864c297620cf4378d25b8c09fe31293b27fe03faf78b",
+   "sha256": "13f372c362b687aa714bf79fcec04c28e6373e27fce14a3ad8698c3e811cccad",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -789,7 +789,7 @@
   },
   {
    "percorso": "tools/test-handoff-check.py",
-   "sha256": "e7ef2b60e03149017329897d384281c9f4b0b8831f5e5dc26cd3db83cc3181d5",
+   "sha256": "417ff4be1e46076cbfd37d7e64651b48b2bec75647e700c3b917124fa4ef9eb5",
    "tipo": "uguale",
    "da": "tools/test-handoff-check.py"
   },
