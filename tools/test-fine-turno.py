@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+# Prova di tools/fine-turno.py (C17, Mario 21/12 «un messaggio solo»): un comando prima del messaggio finale dice cosa
+# sistemare, il titolo giusto e le righe da copiare in fondo. Uso: python3 -I tools/test-fine-turno.py
+import json, os, subprocess, sys, tempfile, time
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+ok_n = 0
+
+
+def controlla(cond, nome, extra=""):
+    global ok_n
+    if not cond:
+        print("FALLITA:", nome, "·", extra)
+        sys.exit(1)
+    ok_n += 1
+
+
+T = tempfile.mkdtemp(prefix="fine-turno-")
+P, FUORI = os.path.join(T, "p"), os.path.join(T, "origine.git")
+OGGI = time.strftime("%d/%m")
+
+
+def git(*cosa):
+    r = subprocess.run(["git", "-C", P, "-c", "user.name=p", "-c", "user.email=p@p", *cosa], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return r.stdout
+
+
+subprocess.run(["git", "init", "-q", "--bare", FUORI], check=True)
+subprocess.run(["git", "init", "-q", "-b", "lavoro", P], check=True)
+git("remote", "add", "origin", FUORI)
+os.makedirs(os.path.join(P, "docs"))
+
+
+def aspetta(*righe):
+    with open(os.path.join(P, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(["# Da fare", "", "## 0. Aspetta Mario", "", *righe, "", "## 1. Altro", ""]))
+
+
+def salva():
+    git("add", "-A")
+    git("commit", "-q", "--allow-empty", "-m", "prova")
+    git("push", "-q", "origin", "lavoro")
+
+
+REG = os.path.join(T, "SESS.jsonl")
+
+
+def lancia(*extra, titolo="📗 🧩 Prova r1 · lavoro", voci=()):
+    with open(REG, "w", encoding="utf-8") as f:
+        for v in [{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "mcp__x__set_session_title", "input": {
+                "session_id": "session_X", "title": titolo}}]}}, {"type": "user", "message": {"role": "user", "content": "vai"}}, *voci]:
+            f.write(json.dumps(v) + "\n")
+    amb = {k: v for k, v in os.environ.items() if k not in ("FORMA_FERMA", "CLAUDE_CODE_REMOTE_SESSION_ID", "CLAUDE_PROJECT_DIR")}
+    r = subprocess.run([sys.executable, "-I", os.path.join(QUI, "fine-turno.py"), "--progetto", P, "--registro", REG, *extra],
+                       capture_output=True, text=True, timeout=100, env=amb)
+    return r.returncode, r.stdout, r.stderr
+
+
+aspetta()
+salva()
+c, out, err = lancia()
+controlla(c == 0 and "DA SISTEMARE" not in out and "TITOLO" not in out and "DOMANDA" not in out, "tutto salvato e niente in sospeso: niente da fare", out + err)
+open(os.path.join(P, "nuovo.txt"), "w").write("x")
+c, out, err = lancia()
+controlla(c == 1 and "1 file non ancora in un commit (nuovo.txt)" in out, "file non salvato: lo dice col nome", out + err)
+git("add", "-A"); git("commit", "-q", "-m", "x")
+c, out, err = lancia()
+controlla(c == 1 and "1 commit non ancora su GitHub" in out, "commit non mandato: lo dice", out + err)
+CODA = [{"type": "queue-operation", "operation": "enqueue", "timestamp": "2026-12-21T20:16:21Z",
+         "content": "<task-notification><task-type>queued-remote-notifications</task-type><summary>1 unread notification "
+                    "(message from another Claude session: 1)</summary></task-notification>"}]
+c, out, err = lancia(voci=CODA)
+controlla("ReadNotifications" in out, "notifica in coda: la dice PRIMA del messaggio", out + err)
+
+VECCHIA = f"- 01/12 · 📒 Prova r1 · 📮 B5 · ❓ la vecchia: 1 · Sì · 2 · No"
+NUOVA = f"- {OGGI} · 📒 Prova r1 · 📮 B9 · ❓ la nuova: 1 · Blu · 2 · Rosso"
+aspetta(NUOVA, VECCHIA)
+salva()
+c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
+controlla(c == 1 and "TITOLO (set_session_title): 📒 🧩 Prova r1 ❓2 · scegli colore" in out, "domanda nuova: titolo giallo, col conto e il «cosa fa»", out + err)
+controlla("🔁 DOMANDA B5" in out and "\n21 · Sì" in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
+          "con la nuova torna la vecchia, da ricontrollare; la nuova non due volte", out + err)
+controlla(out.index("🔁 DOMANDA B5") < out.index("Aspettano te"), "in fondo: domande, poi «Aspettano te»", out)
+c, out2, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
+controlla(out2 == out, "rilanciato nello stesso turno: le stesse domande", out2)
+aspetta(NUOVA)
+salva()
+c, out, err = lancia("--domanda", "B9")
+controlla("B5" not in out, "vecchia superata e tolta: rilanciato, non c'è più", out + err)
+
+# il fondo una volta sola per messaggio di Mario, e «GIÀ DETTO» quando la chat la sveglia un'altra (foto di Mario 21/12 21:55)
+MSG, NOTA = os.path.join(P, ".git", "scorta-msg.md"), os.path.join(QUI, "..", ".claude", "hooks", "nota-turno.py")
+open(MSG, "w").write("vai")
+os.utime(MSG, (1000, 1000))
+c, out, err = lancia()
+controlla("⚠️ Aspettano te: 1" in out and "(le stesse di prima)" not in out and "GIÀ DETTO" not in out, "primo messaggio dopo Mario: il fondo intero", out + err)
+fondo = out[out.index("⚠️ Aspettano te"):].strip()
+DETTO = "✅ FATTO\n- Il ponte con l'app della Spa è in coda, parte dopo la versione nuova.\n\n" + fondo
+subprocess.run([sys.executable, "-I", NOTA, "stop"], input=json.dumps({"session_id": "S", "transcript_path": REG, "last_assistant_message": DETTO}),
+               text=True, check=True, env=dict(os.environ, CLAUDE_PROJECT_DIR=P))
+SVEGLIATA = [{"type": "assistant", "message": {"content": [{"type": "text", "text": DETTO}]}},
+             {"type": "user", "message": {"role": "user", "content": "<task-notification><summary>x</summary></task-notification>"}}]
+c, out, err = lancia(voci=SVEGLIATA)
+controlla("GIÀ DETTO" in out and "- Il ponte con l'app della Spa è in coda" in out and "Aspettano te" not in out,
+          "svegliata da un'altra chat: dice cosa è già detto, niente fondo", out + err)
+os.utime(MSG, (2000, 2000))
+c, out, err = lancia(voci=[*SVEGLIATA, {"type": "user", "message": {"role": "user", "content": "e poi?"}}])
+controlla("GIÀ DETTO" not in out and "⚠️ Aspettano te: 1 (le stesse di prima)" in out and "- " not in out[out.index("⚠️ Aspettano te"):],
+          "Mario ha scritto, lista uguale: una riga", out + err)
+aspetta(NUOVA, f"- {OGGI} · 📒 Prova r1 · 📮 B12 · 👉 apri la pagina")
+salva()
+c, out, err = lancia(voci=[*SVEGLIATA, {"type": "user", "message": {"role": "user", "content": "e poi?"}}])
+controlla("⚠️ Aspettano te: 2" in out and "le stesse" not in out and "B12" in out, "lista cambiata: di nuovo intera", out + err)
+c, out, err = lancia(titolo="🔴 🧩 Prova r1 · chiusa")
+controlla("TITOLO" not in out, "chat chiusa: niente titolo", out + err)
+print(f"OK fine-turno: {ok_n} controlli")

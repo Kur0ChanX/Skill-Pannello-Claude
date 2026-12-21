@@ -84,7 +84,7 @@ Le ultime tre sezioni sono aperte a chi esegue; tutto il resto è sigillato.
 9. Prove, foto e PR come sempre. **Le regole del kit vincono sul piano**: un piano non decide quando si pubblica (vale solo «Via di mezzo» della skill `pr`) e un passo che aspetta Fable non ferma il lavoro che non ne dipende.
 
 ## Cambio di motore
-- Lo fa solo Mario (menu del motore o `/model`); io lo propongo solo a «piano pronto». Mai una skill o un comando che cambia motore da solo (il motore della chat; non è un cambio il passo singolo con Haiku per un saluto della mod Sforzo, scelta di Mario 12/12: la memoria di Opus resta intatta).
+- Lo fa solo Mario (menu del motore o `/model`); io lo propongo solo a «piano pronto». Mai una skill o un comando che cambia motore da solo.
 - Copioni (Workflow): caso per caso, mai ereditati da una chat di prima (C483, skill `compattazione` «Avvio»); partono solo se Mario lo scrive in questa chat.
 - Stessa chat: **prima scrivi /compact, poi cambia motore**. Perché: il motore nuovo rilegge tutta la chat senza memoria veloce (Opus→Fable a 171k: 2,74 $ in una chiamata, C575 D13); dopo il riassunto rilegge poco. Vicino alla soglia: prima il riassunto (arriva da solo), poi il motore.
 - Soglia nel tempo 1 (piano senza sigillo): la chat si riassume e continua (Compattazione Ynoy); il file del lavoro nomina il piano col «Primo passo aperto». Chat nuova della catena (cambio account) con un altro motore: lo dice nella riga «🧠» e fa solo il lavoro che non aspetta Fable (skill `compattazione` «Avvio»).

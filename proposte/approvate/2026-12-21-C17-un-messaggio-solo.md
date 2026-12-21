@@ -1,0 +1,34 @@
+# B377, idea A: la forma si controlla prima del messaggio, mai due volte lo stesso testo; fino a 3 domande in fondo; i controlli nell'app li fa Claude.
+Sì di Mario 21/12/2026 21:43: «Un messaggio solo, secondo me, ci potrebbe stare, ottimizzato al massimo»
+- .claude/hooks/domande-chiare.py
+- .claude/hooks/nastro-check.py
+- .claude/hooks/nota-turno.py
+- .claude/hooks/notifiche-lette.py
+- .claude/hooks/promesse.py
+- .claude/hooks/titolo-giallo.py
+- .claude/settings.json
+- .claude/skills/compattazione/SKILL.md
+- .claude/skills/domande/SKILL.md
+- .claude/skills/fable-opus/SKILL.md
+- .claude/skills/pr/SKILL.md
+- casa/elenco.txt
+- casa/modelli/.claude/settings.json.modello
+- docs/ERRORI.md
+- docs/PREFERENZE-CLAUDE.md
+- docs/STORIA-REGOLE.md
+- docs/kit-progetto/PREFERENZE-CHAT.txt
+- docs/kit-progetto/REGOLE.md
+- tools/domanda.py
+- tools/fine-turno.py
+- tools/prevolo.py
+- tools/riproponi.py
+- tools/test-domanda.py
+- tools/test-domande-chiare.py
+- tools/test-fine-turno.py
+- tools/test-nastro-check.py
+- tools/test-nota-turno.py
+- tools/test-notifiche-lette.py
+- tools/test-promesse.py
+- tools/test-riproponi.py
+- tools/test-tetti.py
+- tools/test-titolo-giallo.py

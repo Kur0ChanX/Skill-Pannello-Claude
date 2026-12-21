@@ -3,6 +3,8 @@
 # Uso: python3 -I tools/test-domande-chiare.py
 import json, os, subprocess, sys, tempfile, time
 
+os.environ["FORMA_FERMA"] = "1"  # C17: qui il difetto si deve vedere; allo Stop vero è una nota (tools/test-nota-turno.py)
+
 QUI = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(QUI, "..", ".claude", "hooks", "domande-chiare.py")
 ok_n = 0
@@ -325,8 +327,8 @@ controlla(c == 0 and not err, "C16: secondo giro: mai la riproposta", f"{c} {err
 c, err = stop_rip(FATTO, bersaglio="session_ALTRA")
 controlla(c == 0 and not err, "C16: ultimo titolo dato a un'altra chat: le sue righe non sono mie", f"{c} {err}")
 c, err = stop_rip(FATTO)
-controlla(c == 2 and "C16" in err and "🔁" in err and "B90" in err and "CONTROLLO B90" in err,
-          "C16: righe mie aperte: in fondo al messaggio, coi CONTROLLO", f"{c} {err}")
+controlla(c == 2 and "C16" in err and "🔁" in err and "B90" in err and "CONTROLLO B90" not in err,
+          "C16: righe mie aperte: in fondo al messaggio; la più recente, di oggi, senza CONTROLLO (Mario 21/12)", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16: stesso messaggio di Mario (riavvio della sveglia): una volta sola", f"{c} {err}")
 mario_scrive()
@@ -349,13 +351,16 @@ c, err = stop_rip(FATTO, titolo="📗 🧩 Altra r1 · lavoro")
 controlla(c == 0 and not err, "C16: chat senza righe sue: niente", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16: … e segnata anche allora (niente giri a vuoto fino al prossimo messaggio)", f"{c} {err}")
-# C16 trappola 7 (21/12, B369 alle 11:05): messaggio con una domanda NUOVA (blocco ❓ senza «🔁»): niente riproposta (si
-# aspetta Mario), ma il messaggio di Mario conta come servito: alla sveglia dopo (Mario non ha scritto) non torna niente
+# C17 (Mario 21/12 21:43, «in fondo … le domande nuove per priorità … la seconda … e la terza una vecchia»): messaggio con
+# una domanda NUOVA e altre aperte: tornano anche le altre, corte, con numeri loro (21 · 22); supera la trappola 7 di C16
 mario_scrive()
 c, err = stop_rip(BUONA)
-controlla(c == 0 and not err, "C16 t7: domanda nuova: passa senza riproposta", f"{c} {err}")
+controlla(c == 2 and "🔁 DOMANDA B90" in err and "21 · Verde" in err and "CONTROLLO B90" in err,
+          "C17: domanda nuova: con lei torna la più importante fra le altre, con CONTROLLO", f"{c} {err}")
+c, err = stop_rip(BUONA + "\n🔁 DOMANDA B90 · la più importante fra le altre\n📌 Che colore?\n21 · Verde\n22 · Blu", attivo=True)
+controlla(c == 0 and not err, "C17: nuova e riproposta insieme: passa", f"{c} {err}")
 c, err = stop_rip(FATTO)
-controlla(c == 0 and not err, "C16 t7: … e alla sveglia dopo niente riproposta della domanda appena fatta", f"{c} {err}")
+controlla(c == 0 and not err, "C16 t7: … e alla sveglia dopo niente riproposta", f"{c} {err}")
 mario_scrive()
 c, err = stop_rip(FATTO)
 controlla(c == 2 and "B90" in err, "C16 t7: Mario scrive di nuovo: la riproposta torna", f"{c} {err}")
@@ -364,4 +369,7 @@ c, err = stop_rip(BUONA, attivo=True)
 controlla(c == 0 and not err, "C16 t7: domanda nuova riscritta dopo un altro blocco (secondo giro): passa", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16 t7: … e segna anche lei (come i «🔁» della trappola 6)", f"{c} {err}")
+mario_scrive()
+c, err = stop_rip("❓ DOMANDE\nDOMANDA B91\n1 · Verde\n2 · Blu\n\n🔁 DOMANDA B90 · una rimasta indietro\n📌 Che colore?\n21 · Sì")
+controlla(c == 2 and "manca la riga «📌" in err, "C17: con una riproposta accanto, la domanda nuova si controlla lo stesso", f"{c} {err}")
 print(f"OK domande-chiare: {ok_n} controlli")
