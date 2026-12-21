@@ -196,7 +196,7 @@ controlla(c == 0 and "B348" in out2 and [r for r in righe_zero(P) if "B348" in r
 blocco = out.split("--- blocco da incollare ---\n", 1)[1]
 nuovo_titolo = re.search(r"^Titolo: (.+)$", out, re.M).group(1)
 REG2 = registro("reg2", [utente("vai"), titolo(nuovo_titolo)])
-r = subprocess.run([sys.executable, "-I", PREVOLO, "--progetto", P, "--registro", REG2], input="✅ FATTO\n- pronto il piano.\n\n───\n" + blocco,
+r = subprocess.run([sys.executable, "-I", PREVOLO, "--progetto", P, "--registro", REG2], input="✅ FATTO\n- pronto il piano.\n\n───\n" + blocco + "\n(non è nella pagina «Da fare»: qui lo strumento manca)\n",
                    capture_output=True, text=True, timeout=60, env=ambiente())
 controlla(r.returncode == 0, "messaggio col blocco pronto + titolo dato: pre-volo verde", r.stdout + r.stderr)
 
