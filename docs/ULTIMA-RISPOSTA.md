@@ -1,15 +1,18 @@
-# Ultima risposta di Claude (21/12/2026 13:45 ora italiana)
+# Ultima risposta di Claude (21/12/2026 14:00 ora italiana)
 
-Ho capito: chiedi se le regole sui numeri di versione vanno in una skill a parte, da usare solo dove serve, così il kit resta leggero.
+Ho capito: resti in questo account fino alle 19 e andiamo avanti qui con Opus, al livello che serve.
 
-💡 **PARERE**
-- **Sì, una skill a parte è la strada migliore.** Di una skill il kit tiene sempre in memoria solo la descrizione (una riga). Il testo intero lo legge solo quando serve.
-- **Un ritocco:** la faccio partire da sola ogni volta che pubblico una versione. Basta una riga nella skill delle pubblicazioni, che leggo già ogni volta. Così non devi ricordarti di dirmelo in ogni progetto.
-- **Le eccezioni** (per esempio RVC, se tiene i numeri tipo «v110») …
+✅ **FATTO**
+- **Versioni delle app: la bozza della skill è pronta e salvata su GitHub.** Si basa sulle regole ufficiali usate dalle app professionali: semver.org (versione 2.0.0) e keepachangelog.com (versione 2.0.0 del 7 giugno 2026). Le ho lette oggi, 21/12.
+  - Il numero ha 3 parti, per esempio **0.4.1**.
+  - L'ultima parte sale per le correzioni (0.4.1 → 0.4.2).
+  - Quella di mezzo sale per le funzioni nuove (0.4.2 → 0.5.0).
+  - La 1.0.0 arriva quando l'app ha raggiunto il suo scopo ed è …
 
 ## Domande a Mario
 
-❓ DOMANDE
-DOMANDA B372 (non è nella pagina «Da fare»: qui manca lo strumento per scriverci)
-📌 Di cosa parliamo: questo account Claude ha usato il 92 % dei token della settimana. Ripartono oggi alle 19:00. La regola del kit dice che vicino al limite passo il lavoro all'altro account: faccio le consegne complete, poi tu avvii la chat nuova nell'altro account, da https://claude.ai/code. Però le consegne costano molti token (stima: buona parte di quello che resta), e il limite riparte fra circa 5 ore. Il lavoro è già tutto salvato su GitHub.
-1 · Resto qui fino alle 19:00, leggero: solo domande e …
+❓ **DOMANDE**
+🔁 DOMANDA B371 (non è nella pagina «Da fare»: qui non ho lo strumento per scriverci)
+📌 Di cosa parliamo: il riassunto automatico delle chat. Quando una chat è piena, si riassume da sola e continua. In RVC un riassunto ha attaccato il risultato di una prova alla prova sbagliata. Così un lavoro sembrava provato, ma non lo era. La chat Dov'è di RVC propone una cura in due pezzi:
+- il riassunto scrive ogni risultato con la sua occasione: quale prova, quando, prima o dopo la correzione;
+- l'elenco preparato per il riassunto porta già il conto esatto di ogni prova, per esempio «0 su …
