@@ -9,6 +9,8 @@ Una riga per ogni cosa che aspetta Mario (skill domande).
 ## 1. Claude da solo
 - Mandare io alla Casa del Kit ogni richiesta di Mario, mai lui da postino. 👁 Lo vedi: nella chat della Casa del Kit compaiono i messaggi «Dalla chat leggi-video» · prova: lettura della chat della Casa.
 - Pacchetto `.skill` di leggi-video a Mario quando la lettura vera di 19HDQ9HppOA va tutta bene (tentativo 22/12 9:15). 👁 Lo vedi: file `.skill` mandato in chat · prova: scheda.md e trascrizione.md fino a 37:08, lette dal file vero.
+- Prova d'uso vero della skill YouTube dopo il pacchetto: parte con una frase normale e con `/youtube`. 🤖 Lo chiude Claude: scheda di un video fatta partendo dalle due forme.
+- PR 1 (in bozza, verso `main`): giro completo delle prove e unione dopo la lettura vera con Gemini. 🤖 Lo chiude Claude: giro verde sull'ultimo commit e PR unita.
 
 ## 2. Claude dopo scelta o ok di Mario
 
