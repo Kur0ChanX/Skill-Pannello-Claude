@@ -1,7 +1,7 @@
-# Ultima risposta di Claude (21/12/2026 10:36 ora italiana)
+# Ultima risposta di Claude (21/12/2026 11:05 ora italiana)
 
-Diario e domanda ora sono su GitHub. Il robot riparte e si fermerà allo stesso punto: per ora non cambia niente, aspetta la tua scelta.
+Aspetto la tua risposta sulla prova delle Preferenze. Intanto non inizio lavori lunghi: tra poco la chat si riassume da sola.
 
 ───
-DOMANDA B367 · 🔁 te la ripropongo (non è nella pagina «Da fare»: qui lo strumento manca)
-📌 Di cosa parliamo: il robot che da oggi pubblica il kit da questo progetto (la «casa del kit») si è fermato al primo giro, prima di pubblicare. Le prove sono tutte verdi. Lo ha fermato il controllo della pulizia, che guarda che nel kit (è pubblico) non finiscano siti o indirizzi veri. Ha trovato 3 volte «esempio.it»: un sito finto che 2 prove usano per controllare …
+DOMANDA B369 · 🔁 te la ripropongo (non è nella pagina «Da fare»: qui lo strumento manca)
+📌 Di cosa parliamo: per far uscire il Kit 84 con le Preferenze 47, le prove del kit devono essere verdi. Una prova controlla che le cose «decisive» delle tue Preferenze (dati veri, soldi, cose irreversibili) ci siano anche nelle regole del kit. Nella versione 47 la frase è scritta un po' diversa («Domande decisive», in un altro ordine): la prova non la trova più e diventa …
