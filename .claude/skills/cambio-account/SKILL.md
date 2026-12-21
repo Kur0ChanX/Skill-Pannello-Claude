@@ -11,6 +11,7 @@ Mario ha più account Claude; il lavoro vive su GitHub, mai solo nel contenitore
 ## Quando
 - Mario scrive «cambio account», oppure il limite settimanale sta per finire.
 - L'avviso `get_session` → `rate_limit_info.status` = `allowed_warning` NON è una percentuale (visto già al 51%): da solo non fa partire il cambio. La percentuale vera la vede solo Mario in **Utilizzo**.
+- Il limite riparte fra poche ore: resto qui, niente cambio (Mario 21/12: «non passo nessun account perché alle 7 di stasera ho ancora l'8%»). Se avanza tanto e sta per ripartire, lo dico e propongo il lavoro pesante già in lista (Mario 13/12 e 21/12).
 
 ## Passi
 1. Tutto su GitHub: commit e push fino a `git rev-parse HEAD` = `origin/<ramo>`; nel file del lavoro `docs/lavori-in-corso/<C>.md` il punto esatto e il prossimo passo (`tools/lavoro.py punto`) e le parole di Mario non ancora scritte. Anche un solo controllo falso: mi fermo e scrivo a Mario.

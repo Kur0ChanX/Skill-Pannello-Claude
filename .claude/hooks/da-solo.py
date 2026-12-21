@@ -94,6 +94,7 @@ SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|An
 # (prova B4 di tools/test-spreco-token.py). da-solo non lo usa per fermare: dal 21/12 ferma solo il blocco ❓ DOMANDE
 # dell'ultimo messaggio (DOMANDA_FINE, aspetta_mario); 👉 DA FARE TU resta in sospeso e il modo va avanti.
 DOMANDA_FINE = re.compile(r"(?m)^[\s>*_#]*❓\s*\**\s*DOMANDE")
+TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+B?\d")
 ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
 # 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata. «LAVORO FINITO» conta solo nell'ultima riga.
 DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)])")
@@ -401,10 +402,21 @@ def cercato(testi):
     return bool(testi) and bool(CERCATO.search(senza_aspettano(testi[-1])))
 
 
+def domanda_nuova(testo):
+    """Il blocco ❓ DOMANDE ha una domanda mai chiesta prima. Con sole domande riproposte («🔁», tools/fine-turno.py) il modo
+    va avanti: ciò che dipende da loro è già fermo (B380; Mario 21/12 20:07: «Ti fermi quando vedi una domanda importante»)."""
+    testo = senza_aspettano(testo)
+    m = DOMANDA_FINE.search(testo)
+    if not m:
+        return False
+    teste = [r for r in testo[m.end():].splitlines() if TESTA_DOMANDA.search(r)]
+    return not teste or any("🔁" not in r for r in teste)
+
+
 def aspetta_mario(testi):
-    """Una ❓ DOMANDE nell'ultimo messaggio (Mario 21/12), una 🛑 nuova o «LAVORO FINITO» fanno aspettare Mario.
+    """Una ❓ DOMANDE nuova nell'ultimo messaggio (Mario 21/12), una 🛑 nuova o «LAVORO FINITO» fanno aspettare Mario.
     👉 DA FARE TU e una domanda sciolta nelle ultime righe restano in sospeso: il modo va avanti."""
-    return (decisiva(testi) or (bool(testi) and bool(DOMANDA_FINE.search(senza_aspettano(testi[-1]))))
+    return (decisiva(testi) or (bool(testi) and domanda_nuova(testi[-1]))
             or (lavoro_finito(testi) and cercato(testi)))
 
 
