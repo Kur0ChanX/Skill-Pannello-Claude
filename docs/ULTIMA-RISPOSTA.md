@@ -1,5 +1,6 @@
-# Ultima risposta di Claude (21/12/2026 19:01 ora italiana)
+# Ultima risposta di Claude (21/12/2026 19:33 ora italiana)
 
-La domanda B373 resta scritta nel file del lavoro: te la rifaccio solo quando mi riscrivi. Intanto vado avanti da solo col Kit 88.
+Il Kit 89 è pronto in locale. Stanno girando tutte le prove del kit: se sono verdi lo salvo e lo pubblico, poi riparto da solo.
 
-⚠️ **Aspettano te:** B373 (pubblicare le 3 pulizie nel negozio) · B25 (solo dal computer: caricare il kit di prova tra i plugin).
+⚠️ **Aspettano te: 1**
+- B25 · dal 16/12 · 🟡 Principale r27 · C9

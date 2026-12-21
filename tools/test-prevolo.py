@@ -200,4 +200,39 @@ c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--registro", REG, proge
 controlla(c == 1 and "domande-chiare:" in out, "progetto da CLAUDE_PROJECT_DIR", out + err)
 controlla(impronta(P) == PRIMA, "stato del progetto identico anche dopo tutte le prove")
 
+# 13. C16 trappola 7 (21/12): la riproposta di domande-chiare guarda .git/riproposta-vista.json. Già fatta per
+# l'ultimo messaggio di Mario → lo Stop vero passa: il pre-volo deve dire lo stesso (prima non copiava quel file).
+RIP = progetto("rip", [f"{OGGI} · 📒 Casa del Kit r9 · 📮 B351 · ❓ colore del tasto: 1 · verde (consiglio) · 2 · blu"])
+TIT = {"type": "assistant", "message": {"role": "assistant", "content": [
+    {"type": "tool_use", "id": "t9", "name": "mcp__claude-code-remote__set_session_title",
+     "input": {"session_id": "session_PROVA", "title": "📒 🧩 Casa del Kit r9 ❓1 · colore"}}]}}
+REG_RIP = registro("reg-rip", [utente("vai"), TIT])
+os.makedirs(os.path.join(RIP, "tools"))
+shutil.copy(os.path.join(RADICE, "tools", "riproponi.py"), os.path.join(RIP, "tools", "riproponi.py"))
+SEGNO = os.path.join(RIP, ".git", "scorta-msg.md")
+with open(SEGNO, "w", encoding="utf-8") as f:
+    f.write("messaggio di Mario\n")
+FATTO = file_bozza("fatto", "✅ FATTO\n- Prove verdi.\n")
+c, out, err, s = lancia(FATTO, "--progetto", RIP, "--registro", REG_RIP)
+controlla(c == 1 and "rimaste indietro" in out, "riproposta non ancora fatta: il pre-volo la chiede, come lo Stop", out + err)
+with open(os.path.join(RIP, ".git", "riproposta-vista.json"), "w", encoding="utf-8") as f:
+    json.dump({"segno": os.path.getmtime(SEGNO)}, f)
+c, out, err, s = lancia(FATTO, "--progetto", RIP, "--registro", REG_RIP)
+controlla(c == 0 and "rimaste indietro" not in out, "riproposta già fatta per questo messaggio di Mario: passa, come lo Stop",
+          out + err)
+
+# 14. C16 trappola 7: il secondo giro dello Stop (stop_hook_active) si legge dal registro: dopo un blocco dello Stop gli
+# hook non ripetono i controlli del primo giro (domande-chiare: niente blocco delle domande); prima era sempre False.
+BLOCCO = {"type": "user", "isMeta": True, "hookFeedback": {"event": "Stop"},
+          "message": {"role": "user", "content": "Stop hook feedback:\n[command hook 7]: riscrivi il blocco."}}
+ESITO = {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t", "content": "ok"}]}}
+REG_2 = registro("reg-2", [utente("vai"), titolo("📒 🧩 Casa del Kit r9 ❓1 · regole unite"), BLOCCO, ESITO])
+c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--progetto", P, "--registro", REG_2)
+controlla("domande-chiare:" not in out, "dopo un blocco dello Stop (secondo giro): domande-chiare zitto, come lo Stop vero",
+          out + err)
+REG_3 = registro("reg-3", [utente("vai"), BLOCCO, titolo("📒 🧩 Casa del Kit r9 ❓1 · regole unite"), utente("e allora?")])
+c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--progetto", P, "--registro", REG_3)
+controlla(c == 1 and "domande-chiare:" in out, "messaggio nuovo dopo il blocco: di nuovo primo giro", out + err)
+controlla(impronta(P) == PRIMA, "stato del progetto identico anche dopo le prove della trappola 7")
+
 print(f"ok {ok_n} controlli · ERRORI: 0")
