@@ -5,7 +5,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 21/12 · 🟡 Principale r5 · 📮 B2 · ❓ come dividere le chat di ogni progetto: 1 · Capo più una chat fissa per ogni mansione (la tua idea): sai sempre dove andare, ma l'elen · 2 · Capo più chat solo a compito: elenco corto, ogni chat si chiude a lavoro finito, ma nessun · 3 · Capo più 2 o 3 chat fisse per le parti grandi dell'app, e chat a compito per il resto: ele (consiglio)
+- 21/12 · 🟡 Principale r5 · 📮 B2 · ❓ quante chat fisse in ogni progetto oltre alla Main: 1 · una per ogni parte dell'app, senza numero massimo, e chat a tempo per i lavoretti (consiglio) · 2 · solo chat a tempo
 
 ## 1. Claude da solo
 - Mandare io alla Casa del Kit ogni richiesta di Mario, mai lui da postino. 👁 Lo vedi: nella chat della Casa del Kit compaiono i messaggi «Dalla chat leggi-video» · prova: lettura della chat della Casa.
