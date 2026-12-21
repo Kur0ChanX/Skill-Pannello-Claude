@@ -1,0 +1,40 @@
+{
+"account": "108763",
+"sessione": "3e847abc81aa",
+"giorno": "2026-12-21",
+"turni": 5,
+"peso": 608827,
+"uscita": 11110,
+"contesto_max": 279238,
+"anomalie": [],
+"remota": "01WTjqUwTK9K",
+"aiutanti": 0,
+"strumenti": 18,
+"motori": {
+"opus": 608827
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+43,
+5132152,
+32015,
+0,
+11110
+]
+},
+"costo": 1.5049,
+"blocchi": {
+"Stop 9 · Promessa a Mario senza voce": 2,
+"Stop 6 · Posto da aprire senza collegamento": 1
+},
+"esempi_blocchi": {
+"Stop 9 · Promessa a Mario senza voce": [
+"19:22 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Mia promessa: ti mando il pacchetto `.skill` quando la lettura vera va tutta bene, forse domani dopo le 9:15.». Nella sua voce (o in una nuova",
+"19:27 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Dopo, la Casa le mette nel Kit 89, che poi arriva da solo anche in questo progetto». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove "
+],
+"Stop 6 · Posto da aprire senza collegamento": [
+"19:27 · Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti i progetti»): «1. Apri la chat della **Casa del Kit**.». Su quella riga il link intero e clicca"
+]
+}
+}
