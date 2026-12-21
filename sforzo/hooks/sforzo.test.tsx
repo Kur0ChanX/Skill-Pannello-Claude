@@ -420,11 +420,19 @@ describe('nella chat', () => {
     expect(visti).toEqual(['low', 'xhigh'])
   })
 
-  test('Claude sa che la riga la scrive solo la mod', async ($, on) => {
+  test('Claude sa che la riga la scrive solo la mod (scelta accesa dalle prove)', async ($, on) => {
     on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'x', scope: 'shared' }] }))
+    await avvio($, on, [])
     const r = await $.prompt.compose({ model: 'opus', promptModel: 'opus', surfaces: [], tools: [], outputStyle: null, traits: [] } as any)
     expect(r.sections.at(-1)).toMatchObject({ id: 'sforzo:riga', scope: 'session' })
     expect(r.sections.at(-1)?.text).toContain('non scriverle mai')
+  })
+
+  test('B374: scelta spenta come nella chat vera → niente regola della riga nelle istruzioni', async ($, on) => {
+    on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'x', scope: 'shared' }] }))
+    await avvio($, on, [], 1000, false, PER_PASSO, false)
+    const r = await $.prompt.compose({ model: 'opus', promptModel: 'opus', surfaces: [], tools: [], outputStyle: null, traits: [] } as any)
+    expect(r.sections.some((x: { id: string }) => x.id === 'sforzo:riga')).toBe(false)
   })
 
   test('/sforzo alto fissa il livello, e la riga lo mostra sul telefono', async ($, on) => {
