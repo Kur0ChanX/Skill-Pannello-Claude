@@ -64,15 +64,15 @@ def main():
                             blocco("tools/uguale.py", "uguale\n"), blocco(".claude/hooks/gancio.py", "gancio\n"),
                             blocco_impronte("v1\n")],
               testa="### `tools/finto.py` è citato qui ma non è un file\n\n")
-        parte(parti, 2, 2, [blocco(".claude/skills/consegne/SKILL.md", "Progetto " + S("PROGETTO") + " " + S("ICONA") + "\n"),
+        parte(parti, 2, 2, [blocco(".claude/skills/compattazione/SKILL.md", "Progetto " + S("PROGETTO") + " " + S("ICONA") + "\n"),
                             blocco("tools/test-guardia.py", "REPO = {'owner': '" + S("OWNER") + "', 'repo': '" + S("NOME-REPO") + "'}\n"),
                             blocco("CLAUDE.md", "# " + S("PROGETTO") + " " + S("ICONA") + " · regole del progetto\n"),
                             blocco("docs/ERRORI.md", "diario del kit\n"), blocco("moduli/app-con-prove.md", "guida\n"),
-                            blocco("docs/DA-FARE.md", "# Da fare\n"), blocco("docs/PASSAGGIO-CONSEGNE.md", "Sessione attuale: #01\n"),
+                            blocco("docs/DA-FARE.md", "# Da fare\n"), blocco("docs/STORIA-REGOLE.md", "Storia: #01\n"),
                             blocco(".github/workflows/x.yml", "on: push\n"), blocco(".mcp.json", "{}\n")])
         scrivi(progetto, "tools/cambiato.py", "v1\n")
         scrivi(progetto, "tools/uguale.py", "uguale\n")
-        scrivi(progetto, ".claude/skills/consegne/SKILL.md", "Progetto Bottega 🧵\n")  # segnaposto già sostituiti
+        scrivi(progetto, ".claude/skills/compattazione/SKILL.md", "Progetto Bottega 🧵\n")  # segnaposto già sostituiti
         scrivi(progetto, "docs/ERRORI.md", "il mio diario\n")
         scrivi(progetto, "docs/DA-FARE.md", "# Da fare mio\n")
 
@@ -95,7 +95,7 @@ def main():
                   "segnaposto fuori da .claude/: elencato, non scritto")
         controlla("CLAUDE.md · punto 5" in out and leggi(progetto, "CLAUDE.md") is None, "CLAUDE.md: mai scritto")
         controlla(leggi(progetto, "docs/ERRORI.md") == "il mio diario\n" and "docs/ERRORI.md · c'è già" in out, "ERRORI.md: si tiene il suo")
-        controlla(leggi(progetto, "docs/DA-FARE.md") == "# Da fare mio\n" and leggi(progetto, "docs/PASSAGGIO-CONSEGNE.md") == "Sessione attuale: #01\n",
+        controlla(leggi(progetto, "docs/DA-FARE.md") == "# Da fare mio\n" and leggi(progetto, "docs/STORIA-REGOLE.md") == "Storia: #01\n",
                   "file di partenza: scritto solo se manca")
         controlla(leggi(progetto, "moduli/app-con-prove.md") is None and "moduli/app-con-prove.md · guida" in out, "moduli/: non va nel progetto")
         controlla(leggi(progetto, ".github/workflows/x.yml") is None and leggi(progetto, ".mcp.json") is None, ".github/ e .mcp.json: solo Write")
@@ -134,7 +134,7 @@ def main():
         rc, out = lancia(progetto2, parti, "--scrivi", "--anche-claude")
         controlla(rc == 0 and leggi(progetto2, ".claude/hooks/gancio.py") == "gancio\n" and "con l'ok scritto di Mario" in out,
                   "p.3: --anche-claude scrive .claude/hooks/ " + out[-300:].replace("\n", " | "))
-        controlla(leggi(progetto2, ".claude/skills/consegne/SKILL.md") is None and leggi(progetto2, ".mcp.json") is None
+        controlla(leggi(progetto2, ".claude/skills/compattazione/SKILL.md") is None and leggi(progetto2, ".mcp.json") is None
                   and leggi(progetto2, ".github/workflows/x.yml") is None and leggi(progetto2, "CLAUDE.md") is None,
                   "p.3: segnaposto, .mcp.json, .github/ e CLAUDE.md: sempre a Write")
         # collaudo 38.52: un .claude/settings.json del progetto, diverso dal kit, non si sovrascrive neanche con --anche-claude

@@ -10,7 +10,7 @@ fine). Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se nel 
 Le versioni dell'app (v67) si vedono nell'app e vanno bene. Il testo fra `…` conta, quello nei blocchi ``` no.
 Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): se la stessa domanda (testo simile) è già
 comparsa e Mario non ha scritto dopo (lo dice .git/scorta-msg.md di scorta.py, riscritto a ogni suo messaggio), blocca:
-la domanda si toglie, resta scritta nelle consegne. L'ultima domanda mostrata sta in .git/domande-ultime.json.
+la domanda si toglie, resta scritta nel file del lavoro (docs/lavori-in-corso). L'ultima domanda mostrata sta in .git/domande-ultime.json.
 Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata … risolvere per
 sempre»): blocca UNA volta anche se nel turno lo strumento dei file (SendUserFile) non ha mandato
   - un video, e la domanda parla di una cosa che si muove (animazione, onda, sfumatura, transizione, scorrimento…);
@@ -424,7 +424,7 @@ def main():
             prima = {}
         if prima.get('segno') == segno and simile(prima.get('testo', ''), b):
             print('Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l\'hai già fatta e Mario '
-                  'non ha scritto dopo. Togli il blocco «❓» da questo messaggio: la domanda resta nelle consegne e si '
+                  'non ha scritto dopo. Togli il blocco «❓» da questo messaggio: la domanda resta nel file del lavoro e si '
                   'rifà solo se Mario scrive d\'altro.', file=sys.stderr)
             return 2
         d = difetti(finale)

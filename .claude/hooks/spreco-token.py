@@ -41,7 +41,7 @@ USCITA_KB = 40            # un esito di strumento più grande (≈ 12k token)
 RIPETUTO = 4              # stesso strumento con lo stesso ingresso, nello stesso turno
 CRESCITA_TURNO = 100_000  # contesto cresciuto in un turno solo
 AVVIO = 130_000           # contesto dopo le letture d'avvio (prime AVVIO_CHIAMATE chiamate del primo turno)
-# C469 A10: le letture d'avvio (CLAUDE, ERRORI, consegne, messaggi) stanno nelle prime ~12 chiamate; prima si misurava la
+# C469 A10: le letture d'avvio (CLAUDE, ERRORI, lavoro in corso, messaggi) stanno nelle prime ~12 chiamate; prima si misurava la
 # fine del primo turno e una sessione che lavora tutta in un turno solo passava per «avvio pesante».
 AVVIO_CHIAMATE = 12
 USCITA_TURNO = 25_000     # token scritti da Claude in un turno
@@ -460,16 +460,6 @@ def conta_blocchi(dati, tutte):
     scrivi_totale(nome, tot)
 
 
-def avviso_handoff(dati):
-    """C575 F6: True se handoff-check ha già dato l'avviso della soglia a questa sessione (stesso file e stesso nome che usa lui)."""
-    sid = str(dati.get('session_id') or 'x').replace('/', '_')
-    try:
-        with open(os.path.join(os.path.expanduser('~'), '.claude', 'handoff-check', sid + '.json'), encoding='utf-8') as f:
-            return bool(json.load(f).get('avvisato'))
-    except Exception:
-        return False
-
-
 def salva_consumo(dati, c, nuove):
     """Totale del giorno della sessione in <cartella_consumo>/<data>-<sessione>.json."""
     nome, tot = leggi_totale(dati)
@@ -500,16 +490,9 @@ def salva_consumo(dati, c, nuove):
         tot['memoria_scaduta'] = tot.get('memoria_scaduta', 0) + c['scadute']
         tot['ricreati'] = tot.get('ricreati', 0) + c['ricreati']
         tot['fredde'] = ((tot.get('fredde') or []) + (c.get('fredde') or []))[-20:]
-    # C575 F6: costo vero delle consegne, misurato da solo. `avvio` = primo turno della sessione (una volta);
-    # `passaggio` = turni dopo l'avviso della soglia di handoff-check (fino al riassunto, che lo rimette a 0).
+    # C575 F6: costo dell'avvio, misurato da solo. `avvio` = primo turno della sessione (una volta).
     if c.get('primo_turno') and 'avvio' not in tot:
         tot['avvio'] = {'peso': c['peso'], 'costo': c.get('costo'), 'chiamate': c.get('chiamate', 0), 'contesto': c.get('ctx_avvio', 0), 'grezzi': list(c.get('grezzi') or [0] * 5)}
-    if avviso_handoff(dati):
-        pa = tot.setdefault('passaggio', {'peso': 0, 'costo': 0, 'turni': 0})
-        pa['peso'] += c['peso']
-        pa['costo'] = round(pa['costo'] + (c.get('costo') or 0), 4)
-        pa['turni'] += 1
-        pa['grezzi'] = [x + y for x, y in zip(pa.get('grezzi') or [0] * 5, c.get('grezzi') or [0] * 5)]  # per il contatore stimato
     tot['uscita'] += c['uscita']
     tot['contesto_max'] = max(tot['contesto_max'], c['ctx_fine'])
     tot['anomalie'] = (tot['anomalie'] + nuove)[-10:]

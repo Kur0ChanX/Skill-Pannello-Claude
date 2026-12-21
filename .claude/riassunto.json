@@ -1,6 +1,5 @@
 {
-  "nota": "Compattazione Ynoy (Kit 76, Mario 11/12): la chat si riassume da sola a ~300k e continua, senza consegne. Metodo per catena in «catene»; quiz di memoria uno al giorno per catena (se la memoria cala si torna alle consegne; SPENTO finché manca tools/quiz-riassunto.py: ponte-riassunto.py tace, nota 3 di docs/per-il-kit/LEGGIMI.md); rete «consegne» se il riassunto non parte.",
-  "metodo": "riassunto",
+  "nota": "Compattazione Ynoy (Kit 76, Mario 11/12): la chat si riassume da sola a ~300k e continua; mai passaggi di consegne (C17 Q5, Mario 21/12). Valori letti da .claude/hooks/soglia-riassunto.py; quiz di memoria uno al giorno per catena (SPENTO finché manca tools/quiz-riassunto.py: ponte-riassunto.py tace).",
   "finestra": 395000,
   "da_fermo": true,
   "preavvisi": [
@@ -8,6 +7,5 @@
     270000
   ],
   "quiz": "giorno",
-  "rete": "consegne",
   "catene": {}
 }

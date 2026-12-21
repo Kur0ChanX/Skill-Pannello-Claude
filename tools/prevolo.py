@@ -52,7 +52,6 @@ DENTRO = {
 FUORI = {
     'scorta': 'copia di sicurezza su git, non ferma mai',
     'cancello-fatto': 'file del codice cambiati e prove della sessione (git, registro); il testo solo per «fatto»',
-    'consegne-push': 'documenti non su GitHub (git)',
     'notifiche-lette': 'notifiche in coda non lette (registro)',
     'giri-fermi': 'giri di GitHub dopo un push (rete)',
     'nastro-check': 'unione di una PR nel turno: nastro e notifica',
@@ -60,7 +59,7 @@ FUORI = {
     'turno-breve': 'azzera il tempo del turno, non ferma mai',
     'spreco-token': 'conti dei token del turno, non ferma mai',
     'riquadro-sessioni': 'aggiorna il riquadro Sessioni, non stampa mai',
-    'handoff-check': 'contesto pieno e consegne (registro, contatori)',
+    'soglia-riassunto': 'contesto pieno e riassunto (registro, contatori)',
     'da-solo': 'modo «da solo»: sveglia prima del messaggio (registro, memoria della sessione)',
     'kit-aggiorna': 'aggiorna il kit in sottofondo (rete, git), non guarda il testo e non ferma mai',
 }

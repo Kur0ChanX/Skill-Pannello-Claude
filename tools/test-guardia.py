@@ -66,7 +66,7 @@ BASH = [
     ("env CI=1 npm run prove > /tmp/p.log 2>&1", "passa"), ("set -e; npm ci", "passa"),
     ("git commit -m 'Pocket: guardia di hotelcinquestelle'", "passa"),
     # F04: mai «[skip ci]» nei commit (i workflow su push hanno già `paths`; nello squash GitHub lo incolla e main non pubblica)
-    ("git commit -m 'Consegne 510: tetto delle parole [skip ci]'", "deny"), ("git add -A && git commit -qm 'Catene: x [skip ci]'", "deny"),
+    ("git commit -m 'Archivio 510: tetto delle parole [skip ci]'", "deny"), ("git add -A && git commit -qm 'Catene: x [skip ci]'", "deny"),
     ("git commit -m '[CI SKIP] nastro'", "deny"), ("git commit -am 'x' -m 'skip-checks: true'", "deny"),
     ("git commit -m 'Guardia: niente skip ci nei commit'", "passa"), ("grep -n 'skip ci' .claude/hooks/guardia.py", "passa"),
     ("git log -1 --format=%s origin/versione-v142 | grep -c '\\[skip ci\\]'", "passa"),
@@ -99,19 +99,19 @@ ALTRI = [
     ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo", "access": "write"}, "deny"),
     ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo"}, "ask"),
     ("Read", {"file_path": "/x"}, "passa"),
-    # E132: lo squash senza messaggio incolla i «[skip ci]» delle consegne e main non pubblica
+    # E132: lo squash senza messaggio incolla i «[skip ci]» dei commit automatici e main non pubblica
     ("mcp__github__merge_pull_request", {"pullNumber": 60, "merge_method": "squash"}, "deny"),
     ("mcp__github__merge_pull_request", {"pullNumber": 60, "commit_title": "v63 (#60)", "commit_message": "  "}, "deny"),
     ("mcp__github__merge_pull_request", {"pullNumber": 60, "commit_title": "v63 (#60)",
-                                         "commit_message": "Permessi.\n\nConsegne #247 [skip ci]"}, "deny"),
+                                         "commit_message": "Permessi.\n\nArchivio #247 [skip ci]"}, "deny"),
     ("mcp__github__merge_pull_request", {"pullNumber": 60, "commit_title": "v63 [CI SKIP]", "commit_message": "x"}, "deny"),
     ("mcp__github__merge_pull_request", {"pullNumber": 60, "commit_title": "v63 (#60)",
                                          "commit_message": "Permessi per profilo modificabili dall'app."}, "passa"),
     ("WebFetch", {"url": "https://app.pc000.hotelcinquestelle.cloud/receptionMobile/", "prompt": "x"}, "deny"),
     ("WebFetch", {"url": "https://firebase.google.com/docs", "prompt": "x"}, "passa"),
-    ("mcp__github__push_files", {"branch": "x", "message": "Consegne [skip ci]", "files": []}, "deny"),
+    ("mcp__github__push_files", {"branch": "x", "message": "Archivio [skip ci]", "files": []}, "deny"),
     ("mcp__github__create_or_update_file", {"path": "a.md", "message": "nota [skip ci]", "content": "x", "branch": "x"}, "deny"),
-    ("mcp__github__push_files", {"branch": "x", "message": "Consegne 512", "files": []}, "passa"),
+    ("mcp__github__push_files", {"branch": "x", "message": "Archivio 512", "files": []}, "passa"),
 ]
 # C6 10-1: forme dei comandi vietati che passavano (la guardia vedeva solo il comando scritto pulito a inizio riga).
 # Solo testo dato alla guardia: qui niente viene eseguito.

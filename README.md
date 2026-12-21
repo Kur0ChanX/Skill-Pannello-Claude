@@ -7,5 +7,5 @@ Negozio di plugin «ynoy» per Claude Code.
   - Pause lunghe: tiene viva la memoria veloce con un «battito» ogni ~56 minuti, fino a 8 ore; le chat da 250k in su le riassume da ferme (`/sforzo fermo`, `/sforzo battito`).
   - Contesto: strumenti rari dietro la ricerca, skill vecchie e promemoria dei task fuori dalla chat (`/sforzo strumenti`).
   - `/sforzo conto`: spesa vera del giorno, limiti dell'account, risparmi.
-  - Col kit Ynoy non abbassa mai: vicino al riassunto, nel primo messaggio dopo un riassunto, nelle consegne, nelle correzioni chieste dai controlli del kit.
+  - Col kit Ynoy non abbassa mai: vicino al riassunto, nel primo messaggio dopo un riassunto, nelle correzioni chieste dai controlli del kit.
 - `ambiente/avvio.sh`: righe che lo script d'avvio degli ambienti lancia prima della chat (es. controllo del kit).

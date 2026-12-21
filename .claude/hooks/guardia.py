@@ -375,7 +375,7 @@ def main():
         testo = f"{ingresso.get('commit_title') or ''}\n{ingresso.get('commit_message') or ''}"
         if not str(ingresso.get("commit_message") or "").strip():
             esito("deny", "unione senza commit_message (E132): GitHub incollerebbe i messaggi di tutti i commit, "
-                          "anche i «[skip ci]» delle consegne, e la pubblicazione su main non partirebbe. "
+                          "anche i «[skip ci]» dei commit automatici, e la pubblicazione su main non partirebbe. "
                           "Passa commit_title e un commit_message corto con cosa cambia.")
         if re.search(SALTA_CI, testo, re.I):
             esito("deny", "il messaggio dell'unione contiene «[skip ci]» o simili (E132): su main non partirebbe la pubblicazione.")
