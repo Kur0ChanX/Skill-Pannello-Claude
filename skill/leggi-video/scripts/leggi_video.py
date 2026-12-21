@@ -443,6 +443,40 @@ def da_trascrizione(vid, meta, cartella, opz):
     return stato
 
 
+def diagnosi(vid, modello, da=0, dormi=time.sleep):
+    """Prove piccole per capire un errore ripetuto, una cosa alla volta, con il tempo di ogni risposta:
+    testo semplice → 2 minuti di video col motore classico → stessi 2 minuti col motore nuovo
+    (Interactions API) → 10 minuti col motore classico."""
+    domanda = {"text": "Descrivi in una riga cosa si vede e cosa si dice."}
+    video_nuovo = {"type": "video", "uri": f"https://www.youtube.com/watch?v={vid}", "mime_type": "video/mp4",
+                   "processing": {"type": "static", "start_offset": f"{da}s", "end_offset": f"{da + 120}s",
+                                  "fps": 1}}
+    classico = f"{API}/models/{modello}:generateContent"
+    prove = [
+        ("testo semplice", classico, {"contents": [{"role": "user", "parts": [{"text": "Rispondi solo: ok"}]}]}),
+        ("video 2 min, motore classico", classico,
+         {"contents": [{"role": "user", "parts": [parte_video(vid, da, da + 120, 1.0), domanda]}]}),
+        ("video 2 min, motore nuovo", f"{API}/interactions",
+         {"model": modello, "store": False, "input": [video_nuovo, {"type": "text", **domanda}]}),
+        ("video 10 min, motore classico", classico,
+         {"contents": [{"role": "user", "parts": [parte_video(vid, da, da + 600, 1.0), domanda]}]}),
+    ]
+    print(f"Diagnosi su {modello}, video da {orario(da)}:")
+    for nome, url, corpo in prove:
+        inizio = time.monotonic()
+        try:
+            with apri(url, corpo, timeout=600) as r:
+                r.read()
+            esito = "ok"
+        except ErroreApi as e:
+            esito = f"errore {e.stato} «{_messaggio(e.testo)}»"
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            esito = f"rete o tempo scaduto: {e}"
+        print(f"  {nome}: {esito} — risposta in {time.monotonic() - inizio:.0f} s")
+        dormi(10)
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("link", nargs="?")
@@ -463,6 +497,8 @@ def main(argv=None):
     p.add_argument("--fonte", default="sito pubblico", help="indirizzo della pagina da cui viene la trascrizione")
     p.add_argument("--nota", action="append", help="nota da salvare in fonte.json (si può ripetere)")
     p.add_argument("--prova", action="store_true")
+    p.add_argument("--diagnosi", action="store_true",
+                   help="4 prove piccole per capire un errore che si ripete (usa --da per il punto del video)")
     opz = p.parse_args(argv)
     g = Gemini(opz.modelli, opz.max_richieste)
 
@@ -485,6 +521,8 @@ def main(argv=None):
             parti = [parte_video(vid, 0, opz.minuti_pezzo * 60, opz.fps), {"text": "…prompt…"}]
             print(json.dumps({"contents": [{"role": "user", "parts": parti}]}, indent=2, ensure_ascii=False))
             return 0
+        if opz.diagnosi:
+            return diagnosi(vid, g.modelli[0], secondi(opz.da) if opz.da else 0)
         meta = metadati(vid)
         cartella = os.path.join(opz.cartella, vid)
         os.makedirs(cartella, exist_ok=True)

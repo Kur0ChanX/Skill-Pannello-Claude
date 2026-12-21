@@ -200,6 +200,29 @@ class Quote(unittest.TestCase):
             gemini(f, max_richieste=2).genera([{"text": "x"}])
 
 
+class Diagnosi(unittest.TestCase):
+    def test_quattro_prove_e_tempi(self):
+        import io
+        f = Finto(io.BytesIO(b"{}"), lv.ErroreApi(503, '{"error": {"message": "High demand."}}'),
+                  io.BytesIO(b"{}"), TimeoutError("timed out"))
+        vecchio, lv.apri = lv.apri, f
+        uscita = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(uscita):
+                self.assertEqual(lv.diagnosi("abcdefghijk", "m1", 1800, dormi=lambda s: None), 0)
+        finally:
+            lv.apri = vecchio
+        testo = uscita.getvalue()
+        self.assertIn("testo semplice: ok", testo)
+        self.assertIn("motore classico: errore 503 «High demand.»", testo)
+        self.assertIn("motore nuovo: ok", testo)
+        self.assertIn("rete o tempo scaduto", testo)
+        self.assertIn("/interactions", f.chiamate[2][0])
+        video = f.chiamate[2][1]["input"][0]
+        self.assertEqual(video["processing"]["start_offset"], "1800s")
+        self.assertEqual(f.chiamate[3][1]["contents"][0]["parts"][0]["videoMetadata"]["endOffset"], "2400s")
+
+
 class FileFinali(Base):
     def test_scheda_e_indice(self):
         f = Finto(sse("[00:10] A: uno\n[FINE VIDEO]"), sse("# Video di prova\n## In breve\nTesto."))

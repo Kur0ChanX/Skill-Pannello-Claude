@@ -58,7 +58,11 @@ codice copiati alla lettera) e poi `scheda.md` in italiano, col formato di `refe
   rilanciare lo stesso comando riprende.
 - Uscite: 0 fatto · 2 chiave · 3 tetto o quota finiti: di' alla persona fin dove è arrivato e che si
   riprende domani dopo le 9 · 4 errore: leggi il messaggio. Se dice «sovraccarico», rilancia una volta dopo 5 minuti (riprende
-  da dove si è fermato). Dopo 2 tentativi falliti passa al passo 4 e dillo.
+  da dove si è fermato). Se lo stesso errore torna, non dare la colpa a Google a occhio: lancia
+  `--diagnosi --da <punto dove si è fermato>` (4 richieste piccole) e decidi dai risultati.
+  Solo il testo semplice fallisce anche lui → è davvero Google. Il pezzo piccolo va e il grande no →
+  pezzi più corti (`--minuti-pezzo 10`). Il motore nuovo va e il classico no → dillo: va cambiato lo
+  script. Dopo 2 tentativi falliti passa al passo 4 e dillo.
 - Un video lungo richiede minuti: lancialo in background e intanto rispondi.
 - Se Google cambia i nomi dei modelli (errore «non disponibile»), cerca quelli attuali gratuiti per i
   video e passali con `--modelli nome1,nome2`.
