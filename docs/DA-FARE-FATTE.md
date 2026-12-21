@@ -15,3 +15,4 @@
 - 18/12 · B345 (C17 D6: dove gira l'aggiornamento del kit nei progetti) → risposta di Mario 18:24 «5»: la chat si aggiorna da sola con un hook. Le due prove della scelta riuscite (Diario di C17).
 - 18/12 · C15 (ripartenza quando torna Fable) → chiusa: Fable lavora qui dal 18/12 (aiutante in C17, Mario 16:26 «se ti serve Fable usa Fable»); la sveglia del 20/12 non è più fra quelle attive; C13 P2 e C6 restano nelle loro righe (K24 di C17).
 - ✔ 19/12 01:07 · B347 (C17: chi salva i passi delicati): Mario «1» e Fable rimesso in chat; K6 salvato da Fable il 19/12.
+- 21/12 · Chiuse con la mod Sforzo/Serbatoio tolta (B376 = 2, Mario 21/12 20:38; ramo b42aaef, main e8a5375): C13 Sforzo intelligente, C2 Migliorie Sforzo, C1 Sforzo 0.10.2, 🔎 B11 (`/sforzo conto`), 🔎 B20 (Sforzo nel negozio).
