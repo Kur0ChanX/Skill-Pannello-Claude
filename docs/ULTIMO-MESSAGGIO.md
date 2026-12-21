@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 20:35 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 20:39 ora italiana)
 
-Chiave cancellata. In cosa andiamo avanti adesso?
+Facciamola nel kit e poi cambiamo, non chiamiamola principale, cioè guarda, ti do un consiglio. Quando c'è una nuova sessione, cioè io come faccio a capire che cosa è principale, cioè cosa significa principale di cosa? Ti faccio vedere io sul telefono, io leggo sul telefono il cerchio giallo, il puzzle, poi principale, R1 e 3 puntini, non leggo nient'altro, cioè io non capisco così. Devi mettere un titolo nella sessione attinente a quello che a quello che parla la sessione. Non va bene così, ma non va bene come, cioè va messo come regola.
