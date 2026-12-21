@@ -1,16 +1,11 @@
-# Ultima risposta di Claude (21/12/2026 21:51 ora italiana)
+# Ultima risposta di Claude (21/12/2026 22:46 ora italiana)
 
-Ho capito: scelta 1. Una Main più una chat fissa per ogni parte dell'app. Niente messaggi ogni ora, e niente sistema fatto solo di chat per un lavoro solo.
+Ho capito: vuoi l'elenco di ciò che è rimasto a metà. Ho controllato adesso le liste, il compito di domani, GitHub e la Casa del Kit.
 
-───
-✅ FATTO
-- Domanda B2 chiusa e salvata su GitHub: ho controllato che la copia online è uguale alla mia.
-- Le tue parole sono arrivate alla Casa del Kit in un messaggio unico, così l'ho svegliata una volta sola. Prova: messaggio consegnato.
+**Sì, restano 4 cose in questa chat, tutte mie, e una risposta tua nella Casa del Kit.** Stasera qui non c'è altro da fare: aspettano tutte la prova di domani.
 
-Ecco cosa hai deciso:
-
-| Cosa | Scelta |
-|---|---|
-| Chat capo | Una per progetto, si chiama Main |
-| Parti dell'app | Una chat fissa ciascuna, senza numero massimo |
-| Lavoretti | Una chat …
+| Cosa resta qui | A che punto è | Cosa aspetta |
+|---|---|---|
+| Lettura vera del video con Gemini | Compito attivo | Domani 22/12 alle 9:15, parte da solo |
+| Pacchetto della skill YouTube per te | Codice pronto e provato con prove finte | La lettura di domani |
+| Prova d'uso di `/youtube` | Mai …
