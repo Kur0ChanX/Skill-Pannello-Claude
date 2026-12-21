@@ -145,3 +145,6 @@ Causa (dai numeri di `get_session`): r2 aveva il riassunto automatico a **345k**
 - Idea nuova (da provare, NON ancora fatta): il lavoro lo dichiaro io. A fine risposta lascio alla mod una nota nascosta sul prossimo lavoro (leggero, normale, difficile); al messaggio di Mario la mod parte da lì e sceglie su tutta la scala, su e giù; le parole di Mario vincono sempre. Da provare per prima cosa: se la mod riesce a leggere la nota nel flusso del testo e a toglierla prima che arrivi a Mario. Il codice a un aiutante su Opus, io controllo.
 - B32 (riscritta): 1 rifarla così, con la prova piccola prima (consiglio) · 2 spegnerla oggi · 3 lasciarla com'è. PUNTO ESATTO: aspetto la risposta; niente codice prima.
 - 16/12 09:28 · B32 = 1 (Mario: la vuole intelligente davvero, motore e pensiero scelti dal lavoro). Lavoro nuovo: `docs/lavori-in-corso/C13-sforzo-intelligente.md`. Qui resta solo la storia della 0.10.2.
+
+## Diario
+- 21/12 10:04 · B13 (controllo 🔎 del 14/12: una sola riga «🧠 Sforzo» in fondo alle risposte) chiuso col silenzio-assenso della pagina «Da fare» (21/12 08:54 UTC, «Scelta 1: va»): l'avviso è arrivato per sbaglio a RVC (la chat della scheda, Principale r14, non è più attiva) e me l'ha girato la Principale r40 di RVC. Riga tolta da Da fare. La scheda nella pagina resta in stato «risposta»: qui lo strumento della pagina manca.
