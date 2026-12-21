@@ -31,3 +31,4 @@
   Riesce → confronto con la scheda pubblica, pacchetto `.skill` (name youtube) a Mario. 503 → nessun nuovo tentativo, dirlo. Uscita 2 → la figlia ha ancora la chiave vecchia: Mario la riavvia.
 - Niente altro in corso in questa chat.
 - Aspetta Mario: risposta alla domanda B2 (come dividere le chat). Alla risposta: girarla alla Casa del Kit e togliere la riga.
+- 21/12 21:13 la Casa del Kit ha confermato le richieste delle 20:40-20:56 (skill YouTube nel kit, titoli nuovi, sì senza postino, dieta del kit): le domande a Mario su quei punti le fa lei, una alla volta; io non le rifaccio. La B2 (come dividere le chat) è nata dopo, dalla richiesta diretta di Mario delle 21:10: resta qui e l'esito va girato alla Casa.
