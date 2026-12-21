@@ -111,20 +111,20 @@ with tempfile.TemporaryDirectory() as d:
     with open(os.path.join(y, '.claude', 'riassunto.json'), 'w', encoding='utf-8') as f:
         json.dump({'metodo': 'riassunto'}, f)
     cs = 'mcp__claude-code-remote__create_session'
-    prova('Compattazione Ynoy: numero della sessione → no, dice la versione', '🟢 🧪 Principale 467 · colori', False, cartella=y, sid='cse_S1',
-          dice='Principale r1')
-    prova('Compattazione Ynoy: la versione giusta r1', '🟢 🧪 Principale r1 · colori', True, cartella=y, sid='cse_S1')
-    prova('Compattazione Ynoy: versione sbagliata r2', '🟡 🧪 Principale r2 · colori', False, cartella=y, sid='cse_S1', dice='Principale r1')
-    prova('Compattazione Ynoy: chat nuova col numero → no', '🟢 🧪 Principale 467 · nuova', False, cs, y, sid='cse_S1', dice='Principale r2')
-    prova('Compattazione Ynoy: chat nuova con la versione riservata r2', '🟢 🧪 Principale r2 · nuova', True, cs, y, sid='cse_S1')
-    prova('Compattazione Ynoy: chi l\'ha aperta resta r1', '🔴 🧪 Principale r1 · chiusa', True, cartella=y, sid='cse_S1')
-    prova('Compattazione Ynoy: la chat nuova si rinomina r2', '🟢 🧪 Principale r2 · lavoro', True, cartella=y, sid='cse_S2')
+    prova('Compattazione Ynoy: numero della sessione → no, dice la versione', '🟢 🧪 Main 467 · colori', False, cartella=y, sid='cse_S1',
+          dice='Main r1')
+    prova('Compattazione Ynoy: la versione giusta r1', '🟢 🧪 Main r1 · colori', True, cartella=y, sid='cse_S1')
+    prova('Compattazione Ynoy: versione sbagliata r2', '🟡 🧪 Main r2 · colori', False, cartella=y, sid='cse_S1', dice='Main r1')
+    prova('Compattazione Ynoy: chat nuova col numero → no', '🟢 🧪 Main 467 · nuova', False, cs, y, sid='cse_S1', dice='Main r2')
+    prova('Compattazione Ynoy: chat nuova con la versione riservata r2', '🟢 🧪 Main r2 · nuova', True, cs, y, sid='cse_S1')
+    prova('Compattazione Ynoy: chi l\'ha aperta resta r1', '🔴 🧪 Main r1 · chiusa', True, cartella=y, sid='cse_S1')
+    prova('Compattazione Ynoy: la chat nuova si rinomina r2', '🟢 🧪 Main r2 · lavoro', True, cartella=y, sid='cse_S2')
     prova('Compattazione Ynoy: titolo di un\'altra sessione (session_id) → non controllato', '🔴 🧪 Principale 465 · chiusa', True, cartella=y,
           sid='cse_S2', bersaglio='session_VECCHIA')
-    with open(os.path.join(y, '.claude', 'riassunti', 'Principale.json'), encoding='utf-8') as f:
+    with open(os.path.join(y, '.claude', 'riassunti', 'Main.json'), encoding='utf-8') as f:
         cont = json.load(f)
     prova('Compattazione Ynoy: contatore r2, nessuna riservata' if cont.get('r') == 2 and not cont.get('prossima') else f'Compattazione Ynoy: contatore {cont}',
-          '🟢 🧪 Principale r2 · lavoro', cont.get('r') == 2 and not cont.get('prossima'), cartella=y, sid='cse_S2')
+          '🟢 🧪 Main r2 · lavoro', cont.get('r') == 2 and not cont.get('prossima'), cartella=y, sid='cse_S2')
 
 # C6 01-1 (in prova): con .claude/progetto.json › "titolo_auto": {"segno": true} il « ❓N» sbagliato lo corregge l'hook
 # (updatedInput) invece di farlo scoprire allo Stop. Interruttore spento (di serie): uscita vuota, come oggi.
@@ -177,13 +177,13 @@ with tempfile.TemporaryDirectory() as d:
         return c
 
     acceso, assente, falso = finta('acceso', True), finta('assente', None), finta('falso', False)
-    GIALLO, GIALLO1 = '🟡 🧩 Principale r4 · progetto privato', '🟡 🧩 Principale r4 ❓1 · progetto privato'
-    VERDE, VERDE1 = '🟢 🧩 Principale r4 · progetto privato', '🟢 🧩 Principale r4 ❓1 · progetto privato'
+    GIALLO, GIALLO1 = '🟡 🧩 Main r4 · progetto privato', '🟡 🧩 Main r4 ❓1 · progetto privato'
+    VERDE, VERDE1 = '🟢 🧩 Main r4 · progetto privato', '🟢 🧩 Main r4 ❓1 · progetto privato'
     auto('01-1: giallo senza ❓ e una riga sua → l\'hook mette ❓1 (updatedInput)', GIALLO, GIALLO1, acceso)
     auto('01-1: interruttore assente → come oggi (uscita vuota)', GIALLO, '', assente)
     auto('01-1: interruttore false → come oggi (uscita vuota)', GIALLO, '', falso)
     auto('01-1: giallo già giusto → niente', GIALLO1, '', acceso)
-    auto('01-1: giallo con ❓2 e una riga sola → ❓1', '🟡 🧩 Principale r4 ❓2 · progetto privato', GIALLO1, acceso)
+    auto('01-1: giallo con ❓2 e una riga sola → ❓1', '🟡 🧩 Main r4 ❓2 · progetto privato', GIALLO1, acceso)
     auto('01-1: verde, ha già chiesto in chat → ❓1', VERDE, VERDE1, acceso, voci=[HA_CHIESTO])
     auto('01-1: verde, mai chiesto in chat (C536) → non tocco, giudica lo Stop', VERDE, '', acceso)
     auto('01-1: verde con ❓1, mai chiesto in chat → non lo tolgo', VERDE1, '', acceso)
@@ -193,15 +193,15 @@ with tempfile.TemporaryDirectory() as d:
     # C19 T1 D3: «r<N>» = la stessa chat dopo un riassunto: la riga r4 conta anche per la r5 (prima: niente); la riga
     # «Principale 5» (numero semplice) no.
     r5, r6 = finta('r5', True, r=5), finta('r6', True, r=6, base=6)
-    auto('01-1: riga di un\'altra versione (r4) per la r5 → ❓1', '🟡 🧩 Principale r5 · progetto privato',
-         '🟡 🧩 Principale r5 ❓1 · progetto privato', r5)
-    auto('01-1: r6, righe r4 e 5 → niente', '🟡 🧩 Principale r6 · progetto privato', '', r6)
+    auto('01-1: riga di un\'altra versione (r4) per la r5 → ❓1', '🟡 🧩 Main r5 · progetto privato',
+         '🟡 🧩 Main r5 ❓1 · progetto privato', r5)
+    auto('01-1: r6, righe r4 e 5 → niente', '🟡 🧩 Main r6 · progetto privato', '', r6)
     auto('01-1: titolo di un\'altra sessione → non tocco', GIALLO, '', acceso, bersaglio='session_ALTRA')
-    auto('01-1: rosso → niente', '🔴 🧩 Principale r4 · chiusa', '', acceso)
-    auto('01-1: create_session non si corregge mai (C536)', '🟡 🧩 Principale r5 · nuova', '', acceso,
+    auto('01-1: rosso → niente', '🔴 🧩 Main r4 · chiusa', '', acceso)
+    auto('01-1: create_session non si corregge mai (C536)', '🟡 🧩 Main r5 · nuova', '', acceso,
          strumento='mcp__claude-code-remote__create_session')
     auto('01-1: "segno": "allow" → anche permissionDecision allow', GIALLO, GIALLO1, finta('allow', 'allow'), permesso='allow')
-    prova('01-1: interruttore acceso, forma sbagliata → nega come prima', '🟡 🧩 Principale r4 ❓ · progetto privato', False,
+    prova('01-1: interruttore acceso, forma sbagliata → nega come prima', '🟡 🧩 Main r4 ❓ · progetto privato', False,
           cartella=acceso, sid='cse_S9', bersaglio='session_S9', dice='C454')
 
 print('Tutto verde' if not errori else f'ERRORI: {errori}')

@@ -8,21 +8,27 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
 ## Chi fa cosa (`docs/CHI-FA-COSA.md`)
 - Prima di un lavoro: `git fetch` + merge, leggo il file. Lavoro (o un file da toccare) già di un'altra chat → non lo tocco: le scrivo o scelgo altro.
 - Lavoro libero → scrivo la mia riga, commit e push SUBITO (solo documenti: vanno bene anche con una PR pronta). Finito (unito in `main`) o lasciato: tolgo la riga.
-- Zone fisse nel file: la principale tiene PR, unione e pubblicazione della versione in corso; la parallela solo la sua zona.
+- Zone fisse nel file: la Main tiene PR, unione e pubblicazione della versione in corso; la parallela solo la sua zona.
 - La PR la apre chi è pronta, da sola, dopo aver scritto nel file «PR N aperta»: l'altra la legge e non ne apre una seconda. Una versione alla volta: il lavoro della chat senza PR entra nella versione dopo (ramo-copia: skill `pr`).
 - Dopo l'unione chi ha unito fa subito `git merge origin/main` nel ramo comune, push, e lo scrive all'altra.
 - Domande a Mario: ognuna solo sul suo lavoro. Mario risponde nella chat sbagliata → chi la legge la gira all'altra con `send_message`, parola per parola.
 - Richiesta di Mario nella zona dell'altra: la faccio io se me la chiede in questa chat, ma prima scrivo la riga nel file e avviso l'altra.
 - I messaggi fra le chat sono solo cortesia: mai aspettarli. Se una è pronta, va da sola.
 
+## Main e chat fisse (B378, Mario 21/12)
+- Ogni progetto: una chat capo, «Main», più una chat fissa per ogni parte dell'app che ha lavoro (es. Concierge, Dov'è, Accessi), senza un numero massimo. Una funzione nuova di una parte che ha già la sua chat va lì.
+- Una chat ferma non consuma: resta aperta, anche per settimane. La sveglia o il messaggio di un'altra chat le fa rileggere tutto (guida «Costs», 21/12/2026): `send_message` solo se le serve per lavorare, tutto in uno; mai solo per tenerla attiva (Mario: «non l'avrei fatta»).
+- Lavoretto fuori dalle parti: una chat per quel lavoro solo; finito, l'archivia Mario (rossa, skill `compattazione` «Titoli»); torna l'argomento → si riapre quella, mai una nuova; torna spesso → diventa la chat fissa di quella parte. Mai eliminare una chat.
+- Una chat archiviata non riceve messaggi (guida Claude Code sul web, 21/12/2026): quelle che la Main deve chiamare restano aperte.
+
 ## La chat parallela
-- Serve per un lavoro grande in una zona separata, che non tocca i file della principale.
+- Serve per un lavoro grande in una zona separata, che non tocca i file della Main.
 - Catena nuova: nome di una parola, che non cambia mai, e prima forma libera della tabella «## Catene» di `docs/CHI-FA-COSA.md` (riserva: libri 📗 📒 📕 📓); versione da r1; fissi per tutta la catena; chi la apre scrive la riga. Quante parallele insieme lo decide Mario (REGOLE «Chat e carico»). Titoli: skill `compattazione` «Titoli».
 - Prompt di avvio: «[AVVIO] Sei la chat parallela <zona> <NN> di <progetto> (ramo <ramo>)» + fetch e merge del ramo + file da leggere (`CLAUDE.md`, `docs/ERRORI.md`, il suo file del lavoro `docs/lavori-in-corso/<C>.md`).
 - Con quella frase la scorta si segna «parallela»: ramo `scorta-parallela-<AAAAMMGG>-<id sessione>/<ramo>` (uno per sessione, C352: due parallele insieme non si pestano), messaggio di Mario in `docs/ULTIMO-MESSAGGIO-PARALLELA.md`. Aperta a mano senza la frase: primo comando `python3 -I .claude/hooks/scorta.py ruolo parallela`.
 - All'avvio unisce solo la sua scorta; quella della principale non si unisce (al massimo `git show <scorta>:<file del messaggio>`).
-- Vive finché ha lavoro nella sua zona. Alla soglia: Compattazione Ynoy (si riassume e continua, `REGOLE.md`); lo stato sempre nel suo file del lavoro.
-- Finito il lavoro: riga di chiusura nel suo file del lavoro, push, titolo col segno «chiusa» della sua catena, `<segno chiusa> <icona> <Nome> r<N> · <cosa ha fatto>` (es. «🟥 <icona> Dov'è r8 · online + Porter»; regola «Titoli»; data di chiusura nella tabella «## Catene»; le sue righe di «## 0. Aspetta Mario» restano), nessuna sessione nuova; le sue zone tornano alla principale in `docs/CHI-FA-COSA.md` e un `send_message` alla principale.
+- La chat fissa di una parte resta aperta anche senza lavoro; quella di un lavoretto finché ha lavoro. Alla soglia: Compattazione Ynoy (si riassume e continua, `REGOLE.md`); lo stato sempre nel suo file del lavoro.
+- Finito un lavoretto: riga di chiusura nel suo file del lavoro, push, titolo col segno «chiusa» della sua catena, `<segno chiusa> <icona> <Nome> r<N> · <cosa ha fatto>` (es. «🟥 <icona> Dov'è r8 · online + Porter»; regola «Titoli»; data di chiusura nella tabella «## Catene»; le sue righe di «## 0. Aspetta Mario» restano), nessuna sessione nuova; le sue zone tornano alla Main in `docs/CHI-FA-COSA.md` e un `send_message` alla Main.
 
 ## Aiuto fra le chat
 - Evento atteso dall'altra (unione, PR, risposta di Mario arrivata qui): `send_message` SUBITO. L'altra può non avere sveglie.
@@ -35,7 +41,7 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
 
 ## Carico
 - Per guardare le altre sessioni: `list_sessions` sempre con `limit` 4.
-- Prima di passare un lavoro a un'altra chat (anche alla principale) guardo i suoi lavori in corso in `docs/CHI-FA-COSA.md`.
+- Prima di passare un lavoro a un'altra chat (anche alla Main) guardo i suoi lavori in corso in `docs/CHI-FA-COSA.md`.
 - Richiesta piccola con l'altra chat carica: la faccio io, se non pesta la sua zona; sennò chat a parte. Passata a una chat carica si perde o arriva tardissimo.
 - Lavoro grosso mentre l'altra ha un lavoro grosso: chat a parte, mai in coda alla sua.
 - Ogni chat cose diverse, mai accavallate: zone e file in `docs/CHI-FA-COSA.md`, le parole di Mario girate intere.

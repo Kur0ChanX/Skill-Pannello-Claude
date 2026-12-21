@@ -148,6 +148,7 @@ uguale  tools/test-pagella.py
 uguale  tools/test-piano.py
 uguale  tools/test-ponte-riassunto.py
 uguale  tools/test-fine-turno.py
+uguale  tools/test-nome-main.py
 uguale  tools/test-nota-turno.py
 uguale  tools/test-prevolo.py
 uguale  tools/test-promesse.py

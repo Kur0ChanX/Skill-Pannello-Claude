@@ -3,10 +3,10 @@
 
 Su `set_session_title` e `create_session` (strumenti di claude-code-remote) controlla il titolo:
     <segno della catena> <icona progetto> <Nome> <numero> · <cosa fa>
-- segno = catena (forma) + stato (colore): Principale 🟢 lavora · 🟡 tocca a Mario · 🔴 chiusa · ⚫ bloccata;
+- segno = catena (forma) + stato (colore): Main (la chat capo, prima «Principale») 🟢 lavora · 🟡 tocca a Mario · 🔴 chiusa · ⚫ bloccata;
   Dov'è 🟩 🟨 🟥 ⬛; Scorte 💚 💛 ❤️ 🖤; Atlante ✳️ ✴️ ❌ ✖️; catena nuova (riserva) 📗 📒 📕 📓;
 - icona del progetto (quella scritta nel suo CLAUDE.md): una emoji, senza lettere né numeri;
-- Nome della catena in una parola, fisso (Principale, Dov'è, Scorte, Atlante), spazio, numero senza # né P; mai in fondo;
+- Nome della catena in una parola, fisso (Main, Dov'è, Scorte, Atlante), spazio, numero senza # né P; mai in fondo;
   con la Compattazione Ynoy (.claude/riassunto.json) al posto del numero la versione «r<N>» del contatore (B311);
 - cosa fa: al massimo 3 parole e ~24 caratteri.
 - C454 (Mario 04/11 16:5x «io nelle sessioni non vedo nessun punto di domanda»; prima C423): subito dopo il numero,
@@ -15,7 +15,7 @@ Su `set_session_title` e `create_session` (strumenti di claude-code-remote) cont
   «risolvimi i punti di domanda falsi … [solo quando] qualcuno mi ha fatto una domanda»). Mai il «❔».
 - C536 (Mario 22/11, la Controllo 12 appena aperta con «❓1»): `create_session` mai col «❓»: la sessione nuova non ha
   ancora chiesto niente (le domande di prima restano in «⚠️ Aspettano te»).
-I cerchi sono solo della catena «Principale». Se `docs/CHI-FA-COSA.md` ha la tabella «## Catene» (| Catena | Forma | …),
+I cerchi sono solo della chat capo «Main». Se `docs/CHI-FA-COSA.md` ha la tabella «## Catene» (| Catena | Forma | …),
 il segno deve essere della forma di quella catena.
 Eccezione: i titoli che cominciano con «✗ DOPPIONE» (E44).
 Titolo sbagliato → nega lo strumento col motivo e un esempio giusto. Qualunque errore del controllo: silenzio.
@@ -35,11 +35,11 @@ FORME = {
     'stelle': ('✳️', '✴️', '❌', '✖️'),
     'libri': ('📗', '📒', '📕', '📓'),
 }
-PRINCIPALE = 'principale'
+CAPO = ('main', 'principale')  # la chat capo: «Main» (B378, Mario 21/12), prima «Principale»; stessa catena, stessi cerchi
 TETTO_COSA = 24
 STRUMENTO = re.compile(r'(?:^|__)(set_session_title|create_session)$')
-ESEMPI = ('«🟢 <icona> Principale 466 · colori Planner» · «🟨 <icona> Dov\'è 8 · foto da ridare» · «❤️ <icona> Scorte 67 · v118 online» '
-          '· con domande di questa sessione «🟢 <icona> Principale 535 ❓2 · minibar» · chiusa «🔴 <icona> Principale 534 · chiusa»')
+ESEMPI = ('«🟢 <icona> Main r46 · colori Planner» · «🟨 <icona> Dov\'è r8 · foto da ridare» · «❤️ <icona> Scorte r67 · v118 online» '
+          '· con domande di questa sessione «🟢 <icona> Main r53 ❓2 · minibar» · chiusa «🔴 <icona> Main r53 · chiusa»')
 
 
 def forma_di(segno):
@@ -93,20 +93,23 @@ def controlla(titolo, tabella=None, nuova=False, versione=None):
         return 'manca « · » fra il nome della catena col numero e cosa fa'
     catena, cosa = resto.split(' · ', 1)
     if re.search(r'[#⭐]|\bP\d', catena):
-        return 'il numero va senza #, ⭐ né P, subito dopo il nome della catena (Principale 466, Dov\'è 8)'
+        return 'il numero va senza #, ⭐ né P, subito dopo il nome della catena (Main 466, Dov\'è 8)'
     if re.search(r'[❔❓]', catena) and not re.search(r' ❓[1-9]\d*(?: → \d+)?$', catena):
         return ('il segno delle domande è « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA '
-                'sessione, domande e cose da fare (Principale 535 ❓2); mai il «❔» (C454, B363)')
+                'sessione, domande e cose da fare (Main 535 ❓2); mai il «❔» (C454, B363)')
     # B311 (Mario 10/12: «solo concierge e r», «diamogli un nome e una versione»; 20:1x «perché ti chiami ancora con il
     # numero correggi il problema dalla radice»): catena con la Compattazione Ynoy → la versione «r<N>» al posto del numero
     # da quando la chat nasce (+1 a ogni riassunto e a ogni chat nuova, mai indietro; contatore in ponte-riassunto.py).
     m = re.fullmatch(rf"({NOME}) (\d+|r[1-9]\d*)(?: ❓(\d+)(?: → (\d+))?)?", catena)
     if m and ' ' in m.group(1) and m.group(1).lower() not in (tabella or {}):
         return (f'«{m.group(1)}»: un nome di più parole solo se la catena è scritta così nella tabella «## Catene» '
-                'di docs/CHI-FA-COSA.md (C18); sennò una parola sola (Principale 466)')
+                'di docs/CHI-FA-COSA.md (C18); sennò una parola sola (Main 466)')
     if not m:
-        return (f'«{catena}»: serve il nome della catena in una parola, spazio, numero (Principale 466, Scorte 68) '
+        return (f'«{catena}»: serve il nome della catena in una parola, spazio, numero (Main 466, Scorte 68) '
                 'o, dopo un riassunto, la versione «r<N>» (Concierge r3)')
+    if versione is not None and m.group(1).lower() == 'principale':
+        return (f'la chat capo si chiama «Main» (B378, Mario 21/12): il titolo è «Main r{versione}»; cambia in «Main» anche il nome '
+                'nella sua riga della tabella «## Catene» di docs/CHI-FA-COSA.md (versione, domande e storia restano)')
     if versione is not None and not m.group(2).startswith('r'):
         return (f'Compattazione Ynoy (B311, Mario 10/12 «perché ti chiami ancora con il numero»): niente numero della sessione, '
                 f'al suo posto la versione della chat «{m.group(1)} r{versione}»')
@@ -123,10 +126,10 @@ def controlla(titolo, tabella=None, nuova=False, versione=None):
                 'restano in «⚠️ Aspettano te» (C536)')
     if m.group(3) and stato >= 2:
         return 'sessione chiusa (rosso o nero): niente «❓» (B48, Mario 20/11: il «❓» solo sulla chat che aspetta la risposta)'
-    if nome == PRINCIPALE and forma != 'cerchi':
-        return 'la catena Principale usa i cerchi: 🟢 lavora · 🟡 tocca a Mario · 🔴 chiusa · ⚫ bloccata'
-    if nome != PRINCIPALE and forma == 'cerchi':
-        return 'i cerchi (🟢🟡🔴⚫) sono solo della catena Principale: le altre usano la forma scritta in docs/CHI-FA-COSA.md'
+    if nome in CAPO and forma != 'cerchi':
+        return 'la chat capo «Main» usa i cerchi: 🟢 lavora · 🟡 tocca a Mario · 🔴 chiusa · ⚫ bloccata'
+    if nome not in CAPO and forma == 'cerchi':
+        return 'i cerchi (🟢🟡🔴⚫) sono solo della chat capo «Main»: le altre usano la forma scritta in docs/CHI-FA-COSA.md'
     attesa = (tabella or {}).get(nome)
     if attesa and attesa != forma:
         return f'la catena «{m.group(1)}» ha i segni {" ".join(FORME[attesa])} in docs/CHI-FA-COSA.md, non {segno}'
@@ -227,7 +230,7 @@ def main():
     print(json.dumps({'hookSpecificOutput': {
         'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
         'permissionDecisionReason': f'Titolo «{titolo}»: {motivo}. Forma: <segno della catena> <icona> <Nome> <numero> · <cosa fa>, '
-                                    f'con la Compattazione Ynoy <Nome> r<N> al posto del numero (Principale r1) '
+                                    f'con la Compattazione Ynoy <Nome> r<N> al posto del numero (Main r1) '
                                     f'(REGOLE.md «Titoli», skill compattazione «Titoli»). Esempi: {ESEMPI}.'}}, ensure_ascii=False))
     return 0
 
