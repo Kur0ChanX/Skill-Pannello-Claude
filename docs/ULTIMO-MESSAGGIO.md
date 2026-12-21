@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 20:35 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 20:41 ora italiana)
 
-Chiave cancellata. In cosa andiamo avanti adesso?
+Scusa, ma fai in modo che glieli invii tu i messaggi? Perché devo fare io da postino?
