@@ -31,7 +31,7 @@ API = "https://generativelanguage.googleapis.com/v1beta"
 OEMBED = "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="
 QUI = os.path.dirname(os.path.abspath(__file__))
 FORMATO = os.path.join(QUI, "..", "references", "formato-scheda.md")
-MODELLI = "gemini-helium"  # solo il migliore gratuito: mai un ripiego più debole da solo (Mario 21/12)
+MODELLI = "gemini-helium,gemini-3.8-flash"  # il migliore, poi la riserva (limite del giorno suo); mai un Lite
 FINE = "[FINE VIDEO]"
 VARIABILI = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "KeyGemini")  # dove cercare la chiave, in ordine
 
@@ -138,7 +138,13 @@ class Gemini:
     """Chiamate con tetto, attese sulla quota al minuto e cambio modello sulla quota del giorno."""
 
     def __init__(self, modelli, max_richieste, dormi=time.sleep, apri=apri):
-        self.modelli = [m.strip() for m in modelli.split(",") if m.strip()]
+        self.modelli = []
+        for m in (m.strip() for m in modelli.split(",")):
+            if "lite" in m.lower():  # il modello leggero di quando la quota finisce: lavora male (Mario 21/12)
+                print(f"  {m}: escluso, un modello Lite non legge video, audio e traduzioni", file=sys.stderr)
+            elif m:
+                self.modelli.append(m)
+        self.primo = self.modelli[0] if self.modelli else ""
         self.max_richieste, self.richieste = max_richieste, 0
         self.dormi, self.apri = dormi, apri
         self.pensiero = True  # thinkingLevel basso; tolto da solo se il modello non lo accetta
@@ -373,6 +379,9 @@ def leggi_video(vid, meta, cartella, opz, g):
                 stato["note"].append(f"fine trovata a {orario(inizio)} (400: {e.testo[:120]})")
                 break
             raise
+        if modello != g.primo and not any(f"letto con {modello}" in n for n in stato["note"]):
+            stato["note"].append(f"da {orario(inizio)} letto con {modello}, il modello di riserva "
+                                 f"({g.primo} finito o sovraccarico)")
         if motivo == "MAX_TOKENS" and durata > 300:  # risposta tagliata: pezzo a metà
             durata //= 2
             print(f"  risposta troppo lunga: rifaccio con pezzi da {durata // 60} min", file=sys.stderr)

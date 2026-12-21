@@ -53,16 +53,17 @@ Lo script legge il video a pezzi da 30 minuti (audio + un'immagine al secondo), 
 codice copiati alla lettera) e poi `scheda.md` in italiano, col formato di `references/formato-scheda.md`.
 
 - **Tetto**: al massimo 14 richieste e 8 pezzi (4 ore di video) per avvio. Sulla quota al minuto
-  aspetta; sulla quota del giorno o se Google resta sovraccarico (errore 5xx) si ferma. Salva dopo
-  ogni pezzo: rilanciare lo stesso comando riprende.
+  aspetta; sulla quota del giorno o se Google resta sovraccarico (errore 5xx) passa al modello di
+  riserva (gemini-3.8-flash, con un suo limite del giorno) e poi si ferma. Salva dopo ogni pezzo:
+  rilanciare lo stesso comando riprende. I pezzi letti con la riserva sono segnati nelle note.
 - **Limite del giorno**: sul piano gratuito circa 20 richieste al giorno per modello (stima di siti
   esterni del 19/12: il numero vero è nella pagina dei limiti di AI Studio), azzerate alle 9 italiane.
   Contano anche le richieste fallite (400, 503): per questo un 503 si riprova una volta sola, e prima
   di rilanciare dopo un errore conta quante ne restano. Un video di 30 minuti costa 2 richieste
   (lettura + scheda), uno di un'ora 3.
-- **Solo il modello migliore**: mai un modello più debole come ripiego (Flash, Lite, versioni vecchie),
-  nemmeno quando il migliore è finito o sovraccarico. Legge immagini e traduce male e dimentica cose:
-  meglio fermarsi e dirlo che un lavoro fatto male (la persona, 21/12).
+- **Mai un modello Lite**: il modello leggero che Gemini usa quando la quota finisce lavora male su
+  immagini, trascrizioni audio e traduzioni (la persona, 21/12). Lo script lo esclude da solo: quota
+  finita su tutti e due i modelli = ci si ferma e lo si dice.
 - Uscite: 0 fatto · 2 chiave · 3 tetto o quota finiti: di' alla persona fin dove è arrivato e che si
   riprende domani dopo le 9 · 4 errore: leggi il messaggio. Se dice «sovraccarico», rilancia una volta dopo 5 minuti (riprende
   da dove si è fermato). Se lo stesso errore torna, non dare la colpa a Google a occhio: lancia
@@ -71,8 +72,8 @@ codice copiati alla lettera) e poi `scheda.md` in italiano, col formato di `refe
   pezzi più corti (`--minuti-pezzo 10`). Il motore nuovo va e il classico no → dillo: va cambiato lo
   script. Dopo 2 tentativi falliti passa al passo 4 e dillo.
 - Un video lungo richiede minuti: lancialo in background e intanto rispondi.
-- Se Google cambia i nomi dei modelli (errore «non disponibile»), cerca il successore dello stesso
-  livello (pagina dei modelli e note di rilascio di oggi) e passalo con `--modelli nome`.
+- Se Google cambia i nomi dei modelli (errore «non disponibile»), cerca i successori dello stesso
+  livello (pagina dei modelli e note di rilascio di oggi), mai un Lite, e passali con `--modelli nome1,nome2`.
 - Sul piano gratuito Google usa ciò che riceve per migliorare i suoi prodotti: qui riceve solo il link
   di un video pubblico e le istruzioni, niente dati della persona.
 

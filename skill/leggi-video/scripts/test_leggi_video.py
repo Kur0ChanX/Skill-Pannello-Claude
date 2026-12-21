@@ -104,6 +104,15 @@ class Lettura(Base):
         self.assertEqual(st["token"]["ingresso"], 2000)
         corpo = f.chiamate[1][1]
         self.assertEqual(corpo["contents"][0]["parts"][0]["videoMetadata"]["startOffset"], "1800s")
+        self.assertEqual(st["note"], [])  # tutto col primo modello: nessuna nota
+
+    def test_riserva_segnata_nelle_note(self):
+        f = Finto(sse("[00:10] A: uno"), lv.ErroreApi(429, "PerDay"), sse("[00:05] A: due\n[FINE VIDEO]"))
+        st = lv.leggi_video("abcdefghijk", META, self.cart, opz(), gemini(f))
+        self.assertTrue(st["completo"])
+        self.assertEqual([p["modello"] for p in st["pezzi"]], ["m1", "m2"])
+        self.assertEqual(len(st["note"]), 1)
+        self.assertIn("da 30:00 letto con m2, il modello di riserva", st["note"][0])
 
     def test_fine_trovata_col_400(self):
         f = Finto(sse("[00:10] A: uno"), lv.ErroreApi(400, "start_offset beyond video duration"))
@@ -201,6 +210,10 @@ class Quote(unittest.TestCase):
         g = gemini(f, modelli="m1")
         self.assertEqual(g.genera([{"text": "x"}])[0], "ok")
         self.assertEqual(g.attese, [20, 40])
+
+    def test_lite_escluso(self):
+        g = lv.Gemini("gemini-3.5-flash-lite,gemini-helium,Gemini-Lite-X", 5)
+        self.assertEqual(g.modelli, ["gemini-helium"])
 
     def test_tetto_richieste(self):
         f = Finto(lv.ErroreApi(503, "busy"), lv.ErroreApi(503, "busy"))
