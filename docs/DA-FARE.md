@@ -19,7 +19,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 21/12 · 📒 Casa del Kit r30 · 📮 B377 · ❓ le 5 idee nuove per il kit scritte qui sopra: 1 · Tutte e 5, nell'ordine in cui le ho scritte. 👍 Pro: non devi più pensarci. 👎 Contro: è cir · 2 · Per ora solo la 1 e la 2: tolgono i messaggi doppi e il peso del kit. Le altre tre partono (consiglio) · 3 · Scegli tu: scrivimi i numeri delle idee che vuoi, per esempio «1, 3». 👍 Pro: decidi idea p
+- 21/12 · 📒 Casa del Kit r30 · 📮 B377 · ❓ le 5 idee nuove per il kit (dalla A alla E) scritte qui sopra: 1 · Tutte e 5, nell'ordine in cui le ho scritte. 👍 Pro: non devi più pensarci. 👎 Contro: è cir · 2 · Per ora solo la A e la B: tolgono i messaggi doppi e il peso del kit. Le altre tre partono (consiglio) · 3 · Scegli tu: scrivimi le lettere delle idee che vuoi, per esempio «A, C». 👍 Pro: decidi idea p
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 
 - 15/12 · 🔎 · 🟢 Principale r24 · 📮 B21 · C9: prova della riga scritta dal codice. Apri questa chat (https://claude.ai/code/session_01Rwcxc48Y5hXGint4YFYwaN) → vai al mio messaggio con «B21» → guarda subito sotto · Cosa devi vedere: una riga che inizia con «🧪 Prova della riga (C9)». Dimmi anche se guardi dal telefono o dal PC. Foto (esempio finto): `archivio/C9/prova-riga-dove-guardare.png`. ✔ 18/12 (L10): vale, nel dubbio resta.
