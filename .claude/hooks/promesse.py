@@ -277,6 +277,23 @@ def di_forma(testo, dati):
         return True
 
 
+def senza_esito(progetto, dati):
+    """C16: messaggi di Mario senza esito scritto. Solo una nota al messaggio dopo, mai un fermo: rete per chi salta fine-turno."""
+    try:
+        s = importlib.util.spec_from_file_location('richieste', os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'richieste.py'))
+        ri = importlib.util.module_from_spec(s)
+        s.loader.exec_module(ri)
+        chi = ri.scorta().sessione_di(dati)
+        ri.inizia(progetto, chi)
+        senza = ri.mancano(progetto, chi)
+        if senza:
+            di_forma(f'{len(senza)} messaggi di Mario senza un esito scritto (il primo: {ri.breve(senza[0][0])} «{senza[0][3]}…»). '
+                     'Per ognuno: `python3 -I tools/richieste.py riga …` (forme in testa al file); non fatta → voce in Da fare.', dati)
+    except Exception:  # noqa: BLE001
+        pass  # il guasto lo dice fine-turno.py
+
+
 def stop(dati):
     if dati.get('stop_hook_active'):
         return 0
@@ -284,6 +301,7 @@ def stop(dati):
     percorso = dati.get('transcript_path') or ''
     if leggi(progetto, DA_FARE) is None:
         return 0
+    senza_esito(progetto, dati)
     finale = dati.get('last_assistant_message') or (ultimo_testo(percorso) if os.path.isfile(percorso) else '')
     voci = aperte(progetto)
     frasi = [f for f in frasi_promesse(finale) if not gia_aperta(f, voci)]
