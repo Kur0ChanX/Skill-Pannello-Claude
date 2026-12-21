@@ -2,7 +2,7 @@
 DOMANDA B378
 📌 Di cosa parliamo: due cose che hai già detto in altre chat. Valgono per tutti i progetti solo se me lo confermi qui.
 
-A · **Nomi delle chat.** La chat capo di ogni progetto si chiama «Main» invece di «Principale», più una chat fissa per ogni parte dell'app (in RVC: Concierge, Dov'è, Accessi), senza un numero massimo. I lavoretti in una chat che poi chiudi.
+A · **Nomi delle chat.** La chat capo di ogni progetto si chiama «Main» invece di «Principale», più una chat fissa per ogni parte dell'app (in RVC: Concierge, Dov'è, Accessi), senza un numero massimo. I lavoretti in una chat che archivi quando è finita e riapri se l'argomento torna.
 - Pro: trovi subito dove scrivere, e ogni chat rilegge solo la sua parte.
 - Contro: più chat da seguire nell'elenco.
 
