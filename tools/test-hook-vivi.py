@@ -58,7 +58,7 @@ for riga in righe_guardia:
 presenti = sorted(f for f in os.listdir(HOOKS) if f.endswith(".py"))
 usati = {c[1] for c in comandi}
 def importato(f):
-    """C504: un modulo comune (es. fable_segno.py) è vivo se lo importa un hook collegato."""
+    """C504: un modulo comune (es. modulo_comune.py) è vivo se lo importa un hook collegato."""
     nome = re.escape(f[:-3])
     return "-" not in f and any(re.search(rf"^\s*(?:from {nome} import|import {nome}\b)",
                                           open(os.path.join(HOOKS, u), encoding="utf-8").read(), re.M)

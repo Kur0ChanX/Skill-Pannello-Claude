@@ -17,7 +17,7 @@ Quattro posti per le prove, ognuno con la sua bravura e i suoi limiti. GitHub no
 ## Come scelgo (ogni volta)
 1. `python3 -I tools/scegli-giro.py <caso>` (`lavoro` · `versione` · `urgenza` · `rosso` · `lunedi`): conta i minuti (~40 s) e scrive «DOVE» e il perché. Regole dentro: prove della parte cambiata e prove rosse sempre qui; versione e urgenza sul PC di casa se è acceso ai giri, sennò su Blacksmith (~17 min), poi GitHub oltre la riserva, poi il contenitore; il lunedì su GitHub (secondo parere, `prove.yml` lo manda lì da solo), sennò Blacksmith se avanza, sennò si salta. Niente doppio giro completo nel contenitore prima della PR (Mario #296): stesse prove, ~35 min persi (E162).
 2. PC di casa scelto → etichetta `giro-casa` sulla PR PRIMA di segnarla pronta, poi i passi della skill `pr` («Ordine dei posti»). GitHub scelto → etichetta `giro-github` sulla PR PRIMA di segnarla pronta. Contenitore scelto → giro completo verde qui, poi etichetta `giro-locale` (il giro fuori si salta), pronta e unione. Senza etichetta: Blacksmith (variabile `PROVE_RUNNER`).
-3. Il numero dei minuti nelle consegne con la data (serve a sapere se ricontare all'avvio).
+3. Il numero dei minuti nel file del lavoro con la data (serve a sapere se ricontare all'avvio).
 
 ## Perché non finiscono più (E113, storia in `docs/ERRORI-STORIA.md`)
 - Regole dei giri (contano quante volte girano, uno per versione, niente `synchronize`, unione solo col verde sull'ultimo commit): skill `pr` «Minuti» e «Dalla bozza all'unione».
@@ -31,7 +31,7 @@ Quattro posti per le prove, ognuno con la sua bravura e i suoi limiti. GitHub no
 
 ## Lezioni dal diario
 - **E516** «Minuti di GitHub finiti» detto a Mario con una 🛑 (Giri 96): `conta-minuti.py` contava anche i giri del PC di casa (`self-hosted`); veri ~1155 su 2000. Prima di «è finito» una prova dal vero (un lavoro piccolo che parte); macchina nuova = rifaccio la verifica dei conti.
-- **E168** (Mario 31/10 23:50) L'Atlante si aggiorna da solo ogni 3 ore di giorno, a ogni versione su `main` e a mano: niente più giri a ogni consegna (457 partenze in 2,5 giorni); a mano solo se Mario lo chiede.
+- **E168** (Mario 31/10 23:50) L'Atlante si aggiorna da solo ogni 3 ore di giorno, a ogni versione su `main` e a mano: niente più giri a ogni salvataggio (457 partenze in 2,5 giorni); a mano solo se Mario lo chiede.
 - **E215** Un conto che legge un elenco dal server si confronta col `total_count` (le ricerche di GitHub si fermano a 1000 giri: 853 minuti segnati, 3830 veri).
 - **E218** Un lavoro fermo per un tetto di GitHub passa su Blacksmith da solo, in una riga, senza chiedere (C290, E162; 29/10 «non dovresti neanche chiederlo»).
 - **E396 (C476 P13, kit 38.28)** Giro chiesto con un push in coda da oltre 5 minuti senza lavori, o mai nato: lancio a mano (`actions_run_trigger` › `run_workflow`), UNA volta; mai «si sblocca da solo». Quale e come lo dice `python3 -I tools/giri-fermi.py` (sola lettura; l'hook `giri-fermi.py` lo chiede da solo a fine turno, solo dopo un push su un file d'innesco). Fermo anche il lancio a mano: non si rilancia ancora, si dice a Mario coi fatti. Lavoro che aspetta da oltre 3 minuti una macchina di casa (kit 38.29): lo stesso strumento dice come passarlo al server. La causa solo se sta scritta nella pagina dei guasti di GitHub (E398).

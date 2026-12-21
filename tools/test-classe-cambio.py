@@ -25,7 +25,7 @@ PROVA, PROVA_M, PROVA_JS = "tools/test-kit-check.py", "tools/test-guardia.py", "
 PROVA_E = "tools/test-errori.py"
 DOPPIO = "- Prima di un lavoro leggo il file dei lavori in corso e scrivo la mia riga.\n"
 SOLA = "- Questa riga vive solo nella skill uno, in nessun altro posto del kit.\n"
-COL_SEGNO = "- La skill delle consegne è infatti una regola bloccata 🔒, come quella del cambio di account.\n"
+COL_SEGNO = "- La skill della chiusura è infatti una regola bloccata 🔒, come quella del cambio di account.\n"
 MINUTI = "- Oltre 2000 minuti nel mese non lancio più nessun giro fuori da qui.\n"
 SECONDI = "- Le prove locali durano al massimo 90 secondi.\n"
 DUE_NUMERI = "- Al massimo 3 aiutanti e 20 minuti di attesa infatti per ogni lavoro grande della settimana.\n"
@@ -105,7 +105,7 @@ BASE = {
     DUE: "---\nname: due\ndescription: Usala quando due chat lavorano infatti insieme.\n---\n# Due\n\n" + DOPPIO
          + "- Il lavoro dell'altra chat non si tocca.\n" + COL_SEGNO + DOPO_SEGNO
          + "\n# Altro\n- Qui si scrivono inoltre le note di servizio.\n",
-    CHIUSA: "---\nname: chiusa\ndescription: Passaggio di consegne. Regola bloccata 🔒.\n---\n# Chiusa\n\n"
+    CHIUSA: "---\nname: chiusa\ndescription: Chiusura del lavoro. Regola bloccata 🔒.\n---\n# Chiusa\n\n"
             "- Le otto fasi si fanno tutte, in ordine, e ogni controllo deve infatti essere vero.\n",
     REGOLE: "# Regole di lavoro · Kit 76 · 11/12/2026\nSeconda riga del file, col suo testo.\n\n## Come parlo\n"
             "- Frasi corte e semplici, una idea per frase, paragrafi ovviamente brevi.\n- Comandi lunghi in sottofondo.\n- Le uscite lunghe vanno in un file.\n" + PARENTESI + "\n"

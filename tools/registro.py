@@ -183,8 +183,8 @@ def documenti():
                               "eta_giorni_mediana": mediana(eta_righe), "eta_giorni_massima": max(eta_righe) if eta_righe else None},
             "promesse_aperte": sum("👁" in r for r in da_fare.split("\n")),
             "lavori_in_tabella": len(re.findall(r"^\| [A-Z]\d+ \|", da_fare, re.M)), "da_fare_byte": len(da_fare.encode()),
-            "fatte": peso("docs/DA-FARE-FATTE*.md"), "consegne": peso("docs/**/*ONSEGNE*.md"),
-            "prossima_sessione_byte": len(leggi("docs/PROSSIMA-SESSIONE.md").encode()), "diario": peso("docs/DIARIO*.md"),
+            "fatte": peso("docs/DA-FARE-FATTE*.md"),
+            "diario": peso("docs/DIARIO*.md"),
             "catene": len(re.findall(r"^\| ", leggi("docs/CHI-FA-COSA.md"), re.M)),
             "lavori_in_corso": peso("docs/lavori-in-corso/*.md"), "misure": peso("docs/misure/*"),
             "guide": peso("docs/GUID*.md"), "archivio": peso("archivio/**/*"),
@@ -416,7 +416,7 @@ def registro_di_base():
 
 def sessioni_7_giorni():
     """Chat diverse che hanno salvato negli ultimi 7 giorni: identificativi nelle righe «Claude-Session:» dei commit
-    del ramo corrente (senza --all). È un INDIZIO: molte chat in pochi giorni = il progetto passa ancora le consegne."""
+    del ramo corrente (senza --all). È un INDIZIO: molte chat in pochi giorni = il progetto apre ancora chat nuove."""
     try:
         corpi = comando('git', 'log', '--since=7.days', '--format=%b')
     except Exception:
