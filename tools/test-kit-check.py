@@ -404,10 +404,10 @@ for p in sorted(glob.glob(os.path.join(QUI, "..", ".claude", "hooks", "*.py")) +
 # («ciò che vede chi usa l'app» là è «cosa cambia per chi usa l'app»: le altre con le stesse parole)
 import re as _re
 with open(os.path.join(QUI, "..", "docs", "kit-progetto", "PREFERENZE-CHAT.txt"), encoding="utf-8") as f:
-    _decisive = _re.search(r"🛑 decisive \(([^)]*)\)", f.read())
+    _decisive = _re.search(r"🛑 (?:Domande )?decisive \(([^)]*)\)", f.read())  # v47 (B369): «🛑 Domande decisive (…)»
 with open(os.path.join(QUI, "..", "docs", "kit-progetto", "REGOLE.md"), encoding="utf-8") as f:
     _chiedo = next((r for r in f if "Chiedo solo:" in r), "")
-_voci = [v.strip() for v in _decisive.group(1).split(",")][1:] if _decisive else []
+_voci = [v.strip() for v in _decisive.group(1).split(",") if "chi usa" not in v] if _decisive else []  # «chi usa…» = «cosa cambia per chi usa l'app»
 controlla(_voci and all(v in _chiedo for v in _voci), "REGOLE «Chiedo solo» con le 🛑 decisive delle Preferenze",
           [v for v in _voci if v not in _chiedo])
 print(f"OK: {ok_n} controlli della versione del kit passati")
