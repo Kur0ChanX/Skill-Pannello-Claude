@@ -54,3 +54,6 @@ Perché, scusa, perché costa di più se ho, cioè, se ho diverse sezioni? Ce n'
 
 ## 2026-12-21 21:44 · 01WTjqUwTK9K
 Cosa significa chat a tempo? Ti avevo chiesto questa cosa se si poteva, mi avevi spiegato che continua, scusami, che rilegge token se scade il tempo di una sessione, lui la va a rileggere tutta. Mi avevi dato tipo una cosa così. C'è tipo un tempo che la sessione rimane tipo con la memoria, dopo un po' si disattiva la memoria, la sessione e deve rileggere tutto. Si può migliorare questa cosa?
+
+## 2026-12-21 21:46 · 01WTjqUwTK9K
+Ovviamente deve avere più pro che contro le scelte che facciamo.

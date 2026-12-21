@@ -1,21 +1,16 @@
-# Ultima risposta di Claude (21/12/2026 21:37 ora italiana)
+# Ultima risposta di Claude (21/12/2026 21:46 ora italiana)
 
-Ho capito: vuoi sapere perché più chat dovrebbero costare di più, se quelle non chiamate restano ferme.
-🧠 Opus · Extra
+Ho capito: vuoi sapere cosa vuol dire «chat a tempo» e se la memoria che scade si può migliorare. E ogni scelta deve avere più pro che contro: qui sotto ci sono tutti e due.
 
-Hai ragione tu, ho sbagliato io. Una chat ferma non consuma niente. Avevo scritto «costa di più» senza misurarlo, e il limite di 2 o 3 chat fisse cade.
+**Chat a tempo**: nome scelto male da me, non c'entra con l'orologio. È una chat aperta per un lavoro solo, che chiudi quando è finito. Esempio: «cambia il colore di un pulsante», fatto, chiusa. Da ora la chiamo «chat per un lavoro solo».
 
-───
-✅ FATTO
-Ho guardato i consumi veri di questa chat e la [guida ufficiale sui consumi](https://code.claude.com/docs/en/costs) (copia del 20/12/2026).
-
-- **Dividere per parti fa risparmiare.** A ogni risposta una chat rilegge tutta la sua storia. Se Concierge, Dov'è e Accessi stanno insieme, ogni domanda su uno rilegge …
+**La memoria che scade**: ricordi bene. Si chiama **cache** (una copia pronta della chat, come la RAM rispetto al disco). La durata non si può allungare, ma si può far rileggere molto …
 
 ## Domande a Mario
 
 ❓ DOMANDE
 DOMANDA B2
-📌 Di cosa parliamo: quante chat fisse tenere in ogni progetto, oltre alla Main. Si vede nell'elenco delle sessioni sul telefono. La rifaccio perché avevo sbagliato il motivo del costo, e quel motivo reggeva il mio consiglio. La risposta serve alla Casa del Kit per scrivere la regola.
-1 · Main più una chat fissa per ogni parte dell'app, senza un numero massimo; i lavoretti piccoli in una chat a tempo che poi chiudi · 2 · Main più solo chat a tempo: elenco più corto, ma ogni volta la chat deve ristudiare quella parte dell'app
+📌 Di cosa parliamo: quante chat fisse tenere in ogni progetto, oltre alla Main. Si vede nell'elenco delle sessioni sul telefono. La riscrivo perché «chat a tempo» non era chiaro. La risposta serve alla Casa del Kit per scrivere la regola.
+1 · Main più una chat fissa per ogni parte dell'app, senza un numero massimo; i lavoretti in una chat per un lavoro solo, che poi chiudi · 2 · Main più solo chat per un lavoro solo: elenco più corto, ma ogni volta la chat deve ristudiare quella parte dell'app
 Consiglio: 1, la tua idea.
-Rispondi qui col …
+Rispondi qui col numero (non è nella pagina «Da …
