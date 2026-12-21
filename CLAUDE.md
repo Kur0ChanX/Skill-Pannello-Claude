@@ -14,7 +14,6 @@ Le mod di Mario per Claude Code, nel negozio di plugin «ynoy».
 - Negozio = ramo `main` (`.claude-plugin/marketplace.json`): pubblicare una mod = unirla su `main`, solo col sì di Mario. Il lavoro si fa sul ramo unico.
 - Su `main` solo il workflow `pulisci-scorte.yml` (notte: scorte e archivio dei messaggi, B15): cambiato nel ramo → copia su `main`.
 - `sessioni/`: pannello Sessioni (chat divise per progetto; zero token). Si aggiorna da `main` (copia in `~/.claude/skills`: `sessioni/pubblicata.json`; prima di unire `tools/test-pubblicata.py`).
-- `sforzo/`: mod Sforzo, in prova: sceglie quanto far ragionare Claude a ogni messaggio (col kit: `docs/lavori-in-corso/C1-sforzo-e-kit.md`).
 - `ambiente/avvio.sh`: righe che lo script d'avvio degli ambienti lancia prima della chat.
 - Brief modello degli aiutanti: `archivio/C10/rapporti/00-brief-plugin.md`.
 - Prove di una mod: `claude plugin validate <cartella>`, `claude plugin test <cartella>`; dal vivo da `~/.claude/dev-mods/<sessione>/<mod>/`.

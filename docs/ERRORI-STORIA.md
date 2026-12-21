@@ -96,3 +96,6 @@ Il 13/12 Mario ha creato su GitHub la regola «Rami protetti» (niente cancellaz
 ## E12 ed E35 (13/12 e 16/12, mod Sforzo) · tolte da ERRORI.md il 21/12: la mod non sceglie più lo sforzo (B374)
 - **E12** (13/12) Sforzo: 3 correzioni di fila per una causa sbagliata. Difesa: dopo 2 tentativi falliti cambio metodo; prima di correggere, una misura che separa le ipotesi; «provata» solo se l'esperimento vede il colpevole all'opera.
 - **E35** (16/12, C1) Sforzo: 8 cambi su 103 risposte in 5 giorni. Causa provata: abbassa solo in 4 casi. Difesa: una funzione che sceglie da sola si conta dopo 2 giorni; sceglie quasi mai → si ridisegna.
+
+## E4 (12/12, mod Sforzo) · tolta da ERRORI.md il 21/12
+- **E4** (12/12; falsi ritorni 18, 20, 21/12) La riga «🧠 Sforzo» del registro è della mod (prova 21/12). Le mie copie le conta `conto.copiate` in `~/.claude/plugins/store/sforzo_inline-*.json` e il filtro le toglie (E10): mai contarle dal registro. · chiusa 21/12: mod tolta (B376)

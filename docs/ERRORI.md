@@ -30,7 +30,6 @@ Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `d
 Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md` del kit.
 
 ## Errori di questo progetto
-- **E4** (12/12; falsi ritorni 18, 20, 21/12) La riga «🧠 Sforzo» del registro è della mod (prova 21/12). Le mie copie le conta `conto.copiate` in `~/.claude/plugins/store/sforzo_inline-*.json` e il filtro le toglie (E10): mai contarle dal registro.
 - **E11** (13/12, tornato 21/12 = E60, E61) Controlli di fine turno ripetuti: 39 fermate in 7 giorni al 21/12 (titolo, riga di oggi, «❓N»). Difesa: riga di oggi (`domanda.py`) → titolo (`titolo.py`) → `prevolo.py` sulla bozza → messaggio.
 - **E13** (13/12) 22 aiutanti lanciati senza stimare il costo: limite delle 5 ore finito in 13 minuti, zero rapporti. Difesa: metro `archivio/C6/metro/consumo.py` prima di ogni lancio, aiutanti che scrivono subito il rapporto, scaglioni.
 - **E15** (13/12) C6: tutti gli aiutanti su Fable: il limite di 5 ore ha fatto da tappo. Difesa: per ogni gruppo il motore più leggero che basta, e 1-2 di prova col metro prima degli altri.

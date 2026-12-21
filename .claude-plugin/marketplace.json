@@ -11,11 +11,6 @@
       "name": "sessioni",
       "source": "./sessioni",
       "description": "Colonna «Sessioni»: l'elenco delle chat accanto alla conversazione"
-    },
-    {
-      "name": "sforzo",
-      "source": "./sforzo",
-      "description": "Sforzo automatico: a ogni messaggio sceglie quanto far ragionare Claude"
     }
   ]
 }

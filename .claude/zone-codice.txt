@@ -1,3 +1,2 @@
 sessioni/
-sforzo/
 ambiente/
