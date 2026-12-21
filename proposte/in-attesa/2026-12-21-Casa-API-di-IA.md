@@ -50,3 +50,16 @@ sovraccarico di Google senza prova (poi provato a piccoli passi: anche il solo t
 ## Domanda per Mario (in fila)
 - API-IA: 1 · sì, solo la sezione nella skill `ricerca-aggiornata` più la lezione negli errori (consiglio) ·
   2 · come la propone la chat leggi-video, anche con la riga in `REGOLE.md` · 3 · lascia com'è.
+
+## Aggiunta (21/12 15:48, dalla stessa chat)
+Parole di Mario, intere (~15:50, in quella chat): «Mi raccomando, non utilizzare mai la versione super leggera, quella
+light, quella di quando finisci i token, perché fa veramente schifo. Serve solo per dare delle risposte brevi, non per
+leggere foto, non per tradurre, perché si dimentica tantissime cose. Quindi meglio nessun lavoro che un lavoro fatto
+male.»
+Riga proposta per la stessa sezione: «Solo il modello migliore disponibile per il lavoro vero (leggere foto e video,
+tradurre, studiare): mai un modello più debole come ripiego (Lite, Flash, Haiku, versioni vecchie, il modello di quando
+la quota finisce), nemmeno se il migliore è finito o sovraccarico. Meglio fermarsi e dirlo che un lavoro fatto male.
+Un modello leggero va bene solo per risposte brevi.»
+Nota mia: con `ERRORI.md` riga 37 («il motore più leggero che basta») non c'è contrasto se la riga dice chiaro che per
+foto, traduzioni e studio «basta» solo il migliore; da scrivere nella stessa riga 37 quando si applica. Fatto là:
+leggi-video senza ripiego su gemini-3.8-flash (commit 996a6e7 del loro ramo).
