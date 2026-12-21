@@ -1,1 +1,6 @@
 __pycache__/
+# Letture dei video: la trascrizione è testo di altri e questo repository è pubblico
+studi-video/*/trascrizione.md
+studi-video/*/approfondimenti.md
+studi-video-gemini/
+skill/leggi-video/evals/*/files/studi-video/*/trascrizione.md

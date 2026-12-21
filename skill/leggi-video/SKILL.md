@@ -87,7 +87,12 @@ un'idea chiave. Correggi ciò che è sbagliato. Guarda le `note` di `fonte.json`
 tagliata, parlato tradotto perché Google blocca la copia alla lettera) e riportale se contano.
 
 Poi fai in modo che la lettura resti: in una sessione cloud il contenitore si cancella, quindi fai commit
-di `studi-video/<id>/` e `studi-video/INDICE.md` sul ramo di lavoro e manda su GitHub.
+sul ramo di lavoro e manda su GitHub. Prima guarda se il repository è pubblico
+(`gh api repos/PROPRIETARIO/NOME --jq .private`; se non riesci a saperlo, trattalo come pubblico):
+- privato → `studi-video/<id>/` intero e `studi-video/INDICE.md`;
+- pubblico → solo `scheda.md`, `fonte.json` e `INDICE.md`. La trascrizione e gli approfondimenti sono
+  testo e immagini di altri: pubblicarli interi non va bene. Mettili in `.gitignore` e di' alla persona
+  che nelle chat future resterà la scheda, e i dettagli si recuperano con lo zoom (`--chiedi`).
 
 ## 6. Rispondi a ciò che la persona vuole
 
