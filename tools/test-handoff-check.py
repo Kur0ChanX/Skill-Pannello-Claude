@@ -180,12 +180,28 @@ prova("C528: 260k, «at» RFC3339 con offset fra 2 ore → negata", negata(svegl
 prova("C528: «at» illeggibile → passa (mai bloccare per sbaglio)", sveglia("s8", 260_000, at="domani mattina") is None)
 prova("C528: dentro un aiutante (agent_id) → passa", sveglia("s9", 260_000, agente="a1", delay_minutes=90) is None)
 
-# C575: catena in prova «senza consegne» (soglia 300k, finestra locale 395000): alla soglia «/compact», mai consegne.
-R = "cse_01ABCDEFGHIJKL"
-scrivi_prova({"catene": [{"catena": "Principale", "soglia": 300000,
-             "senza_consegne": True, "finestra": 395000, "fino_al": "2099-12-31"}]})
+# C575 D1: interruttore unico .claude/riassunto.json (metodo per catena); prova-soglia.json dà solo la soglia (G3).
+RJ = os.path.join(progetto, ".claude", "riassunto.json")
 locale = os.path.join(progetto, ".claude", "settings.local.json")
 os.makedirs(os.path.dirname(locale), exist_ok=True)
+VECCHIA = "senza" + "_consegne"  # chiave della prova di prima in prova-soglia.json: dal G3 nessuno la legge più
+
+
+def scrivi_rj(catene, **cima):
+    with open(RJ, "w", encoding="utf-8") as f:
+        json.dump({"metodo": "consegne", "finestra": 395000, "da_fermo": True, "preavvisi": [200000, 270000],
+                   "catene": catene, **cima}, f)
+
+
+def scrivi_locale(d):
+    with open(locale, "w") as f:
+        json.dump(d, f)
+
+
+# C575: catena col metodo «riassunto» (finestra 395000 → «/compact» da 325k; preavvisi spenti qui): mai consegne.
+R = "cse_01ABCDEFGHIJKL"
+scrivi_prova({"catena": "Principale", "soglia": 350000})
+scrivi_rj({"Principale": {"metodo": "riassunto", "fino_al": "2099-12-31"}}, da_fermo=False, preavvisi=[])
 if os.path.exists(locale):
     os.remove(locale)
 prova("C575: 290k sotto la soglia → muto", lancia("z1", 290_000, remota=R) is None)
@@ -202,43 +218,26 @@ with open(locale, "w") as f:
 lancia("z1", 290_000, remota=R)
 prova("C575: file locale illeggibile → lasciato com'è", open(locale).read() == "{rotto")
 os.remove(locale)
-t = testo(lancia("z2", 310_000, remota=R))
-prova("C575: 310k → chiede «/compact» a Mario, niente consegne", "/compact" in t and "HANDOFF" not in t)
-t = testo(lancia("z2", 320_000, remota=R))
+t = testo(lancia("z2", 330_000, remota=R))
+prova("C575: 330k → chiede «/compact» a Mario, niente consegne", "/compact" in t and "HANDOFF" not in t)
+t = testo(lancia("z2", 340_000, remota=R))
 prova("C575: messaggio dopo → solo la riga corta", "ricorda a Mario" in t and "HANDOFF" not in t)
-prova("C575: durante il turno, dopo la richiesta → muto", lancia("z2", 330_000, "tool", remota=R) is None)
+prova("C575: durante il turno, dopo la richiesta → muto", lancia("z2", 345_000, "tool", remota=R) is None)
 t = testo(lancia("z2", 120_000, "compact", remota=R))
 prova("C575: dopo il riassunto → rileggi e continua, niente consegne", "RIASSUNTO FATTO" in t and "HANDOFF" not in t)
 prova("C575: primo messaggio dopo il riassunto, nel registro ancora 396k prima del confine → muto",
       lancia("z2", 396_000, remota=R, riassunto=True) is None)
 prova("C575: dopo il riassunto, 150k → muto (nessuna consegna)", lancia("z2", 150_000, remota=R) is None)
-t = testo(lancia("z2", 305_000, remota=R))
-prova("C575: giro dopo, di nuovo a 305k → chiede di nuovo «/compact»", "/compact" in t and "HANDOFF" not in t)
-prova("C575: sveglia lunga a 310k → passa (niente consegne da fare prima)",
-      lancia("z3", 310_000, "sveglia", remota=R, tool_name="mcp__claude-code-remote__send_later",
+t = testo(lancia("z2", 330_000, remota=R))
+prova("C575: giro dopo, di nuovo a 330k → chiede di nuovo «/compact»", "/compact" in t and "HANDOFF" not in t)
+prova("C575: sveglia lunga a 330k → passa (niente consegne da fare prima)",
+      lancia("z3", 330_000, "sveglia", remota=R, tool_name="mcp__claude-code-remote__send_later",
              tool_input={"delay_minutes": 90}) is None)
 prova("C575: un'altra chat a 360k → consegne come sempre",
       "OBBLIGATORIO" in testo(lancia("z4", 360_000, remota="cse_01ALTRASESSIONE")))
-scrivi_prova({"catene": [{"catena": "Principale", "soglia": 300000,
-             "senza_consegne": True, "finestra": 395000, "fino_al": "2020-01-01"}]})
+scrivi_rj({"Principale": {"metodo": "riassunto", "fino_al": "2020-01-01"}}, da_fermo=False, preavvisi=[])
 prova("C575: prova finita (fino_al passato) → consegne a 350k come sempre",
       "OBBLIGATORIO" in testo(lancia("z5", 360_000, remota=R)))
-scrivi_prova(None)
-
-# C575 D1: interruttore unico .claude/riassunto.json (metodo per catena); senza il file vale prova-soglia.json come prima.
-RJ = os.path.join(progetto, ".claude", "riassunto.json")
-
-
-def scrivi_rj(catene, **cima):
-    with open(RJ, "w", encoding="utf-8") as f:
-        json.dump({"metodo": "consegne", "finestra": 395000, "da_fermo": True, "preavvisi": [200000, 270000],
-                   "catene": catene, **cima}, f)
-
-
-def scrivi_locale(d):
-    with open(locale, "w") as f:
-        json.dump(d, f)
-
 
 scrivi_prova({"catena": "Principale", "soglia": 350000})
 scrivi_rj({"Principale": {"metodo": "riassunto", "fino_al": "2099-12-31"}})
@@ -313,9 +312,12 @@ with open(imp, "w", encoding="utf-8") as f:
 prova("P2: alle consegne con finestra 600000, 201k → niente consegne (soglia 350k)", "OBBLIGATORIO" not in testo(lancia("c5", 201_000, remota=R)))
 os.remove(imp)
 os.remove(RJ)
-scrivi_prova({"catene": [{"catena": "Principale", "soglia": 300000, "senza_consegne": True, "finestra": 395000, "fino_al": "2099-12-31"}]})
+scrivi_prova({"catene": [{"catena": "Principale", "soglia": 300000, VECCHIA: True, "finestra": 395000, "fino_al": "2099-12-31"}]})
+scrivi_locale({"altra": 1})
 t = testo(lancia("d4", 310_000, remota=R))
-prova("D1 caso 4: file mancante → vale prova-soglia.json come prima (310k chiede «/compact»)", "/compact" in t and "HANDOFF" not in t)
+prova("G3: senza riassunto.json la chiave vecchia di prova-soglia.json non conta → consegne alla sua soglia (300k), niente «/compact»",
+      "OBBLIGATORIO" in t and "/compact" not in t)
+prova("G3: senza riassunto.json la «finestra» di prova-soglia.json non tocca il file locale", json.load(open(locale)) == {"altra": 1})
 scrivi_prova(None)
 os.remove(locale)
 
