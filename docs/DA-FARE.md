@@ -19,14 +19,15 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 21/12 · 🛑 · 📒 Casa del Kit r33 · 📮 B381 · ❓ questo progetto su GitHub è pubblico, perché tutti i tuoi progetti devono poter scaricare il kit senza chiave: 1 · Separo le due cose: un progetto nuovo pubblico con dentro solo il kit, e questo diventa pr (consiglio) · 2 · Resta tutto pubblico, ma da oggi i tuoi messaggi interi non li salvo più qui. 👍 Pro: nessu · 3 · Resta tutto com'è. 👍 Pro: nessun lavoro. 👎 Contro: ogni messaggio nuovo che scrivi qui è l
-- 21/12 · 📒 Casa del Kit r33 · 📮 B380 · ❓ ho confrontato tutti i tuoi messaggi di dicembre col kit: 1 · Le correggo tutte in un Kit 97, poi mando il messaggio. 👍 Pro: i progetti partono già col  (consiglio) · 2 · Mando subito il messaggio e correggo dopo. 👍 Pro: i progetti partono prima. 👎 Contro: inta
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 
 - 15/12 · 🔎 · 🟢 Principale r24 · 📮 B21 · C9: prova della riga scritta dal codice. Apri questa chat (https://claude.ai/code/session_01Rwcxc48Y5hXGint4YFYwaN) → vai al mio messaggio con «B21» → guarda subito sotto · Cosa devi vedere: una riga che inizia con «🧪 Prova della riga (C9)». Dimmi anche se guardi dal telefono o dal PC. Foto (esempio finto): `archivio/C9/prova-riga-dove-guardare.png`. ✔ 18/12 (L10): vale, nel dubbio resta.
 
 ## 1. Claude da solo
 - 21/12 · C17 · Nomi «Main» + chat fisse e riga del motore: usciti col Kit 94. 👁 Lo vedi: elenco delle chat di ogni progetto → la capo si chiama «Main» · prova: `list_sessions` dopo l'arrivo del kit lì (K20, K30).
+- 22/12 · C16 · **Nessuna tua richiesta si perde** (Mario 22/12 00:10): registro delle richieste, e prima di ogni pubblicazione l'elenco di cosa manca. Disegno in `docs/lavori-in-corso/C16-niente-si-dimentica.md`. 👁 Lo vedi: una chat di un tuo progetto → messaggio di una versione pubblicata → riga «📋 Manca ancora» · Cosa devi vedere: le tue richieste ancora aperte, con parole tue · prova: Kit pubblicato e giro sul progetto finto.
+- 22/12 · C17 · **Kit pubblico separato dai diari** (B381 = 1): repo nuovo pubblico col solo kit, questo privato; solo dopo la verifica della strada. 👁 Lo vedi: GitHub → questo progetto → etichetta accanto al nome · Cosa devi vedere: «Private» · prova: pagina letta senza accesso (404) e kit scaricato dall'indirizzo nuovo.
+- 22/12 · C17 · 12 correzioni del rapporto 45 nel Kit 97 (B380 = 1). 🤖 Lo chiude Claude: prove verdi e Kit 97 scaricato.
 - 21/12 · C17 · K20: mandare `archivio/C17/primo-messaggio.md` ai 5 progetti (B379 = 1) quando il Kit 95 è uscito e scaricato: `send_message` alle chat di questo account, le altre le incolla Mario. 👁 Lo vedi: ogni progetto ti fa UNA domanda «Lo accendo qui?» e poi dice «aggiornamento da solo acceso: sì» · prova: il rapporto del passo 7 di ogni chat.
 - 21/12 · C17 · Proposta di RVC (chat NZXT) mai chiesta a Mario: ponte anche alla chat segnata «chiusa» per sbaglio, e preavviso del riassunto «fra 30 e 75 mila token». Testo: `proposte/in-attesa/2026-12-21-RVC-C575-ponte-chiusa-e-preavviso.md` (rossa: vuole il suo sì).
 - 21/12 · C17 · Passi del piano ancora da fare dopo i progetti (C17, «- [ ]»): K30 RVC, K23 e K32 via il giro vecchio, K26, K28 (dopo B25), K29, L6, L9, L11 (revisione di TUTTE le regole, con Fable). 🤖 Lo chiude Claude: ogni passo spuntato nel piano.
