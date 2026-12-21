@@ -218,6 +218,8 @@ def parte_video(vid, inizio=None, fine=None, fps=None):
     if meta:  # con videoMetadata serve STATIC, altrimenti Google risponde 400
         parte["videoMetadata"] = meta
         parte["mediaProcessing"] = "STATIC"
+        # con mediaProcessing Google vuole anche il tipo di file (prova vera del 21/12/2026)
+        parte["fileData"]["mimeType"] = "video/mp4"
     return parte
 
 

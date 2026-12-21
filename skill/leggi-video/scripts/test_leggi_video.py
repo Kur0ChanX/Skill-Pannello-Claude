@@ -85,6 +85,7 @@ class Pezzi(unittest.TestCase):
         self.assertNotIn("mediaProcessing", lv.parte_video("x" * 11))
         p = lv.parte_video("x" * 11, 0, 1800, 1.0)
         self.assertEqual(p["mediaProcessing"], "STATIC")
+        self.assertEqual(p["fileData"]["mimeType"], "video/mp4")
         self.assertEqual(p["videoMetadata"], {"startOffset": "0s", "endOffset": "1800s", "fps": 1.0})
 
 
