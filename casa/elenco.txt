@@ -39,6 +39,7 @@ uguale  .claude/hooks/scorta.py
 uguale  .claude/hooks/soglia-riassunto.py
 uguale  .claude/hooks/spreco-token.py
 uguale  .claude/hooks/titolo-forma.py
+uguale  .claude/hooks/nota-turno.py
 uguale  .claude/hooks/titolo-giallo.py
 uguale  .claude/hooks/turno-breve.py
 uguale  .claude/hooks/uscite-corte.py
@@ -98,6 +99,7 @@ uguale  tools/prevolo.py
 uguale  tools/pulisci-scorte.py
 uguale  tools/pulizia-kit.py
 uguale  tools/registro.py
+uguale  tools/fine-turno.py
 uguale  tools/riproponi.py
 uguale  tools/scarica-kit.py
 modello  tools/scegli-giro.py
@@ -145,6 +147,8 @@ uguale  tools/test-pacco.py
 uguale  tools/test-pagella.py
 uguale  tools/test-piano.py
 uguale  tools/test-ponte-riassunto.py
+uguale  tools/test-fine-turno.py
+uguale  tools/test-nota-turno.py
 uguale  tools/test-prevolo.py
 uguale  tools/test-promesse.py
 uguale  tools/test-pulisci-scorte.py

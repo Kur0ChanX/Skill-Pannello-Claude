@@ -14,6 +14,7 @@ Prova: python3 -I tools/test-notifiche-lette.py
 """
 import datetime
 import json
+import os
 import re
 import sys
 
@@ -71,6 +72,8 @@ def main():
     coda, letta = ultimi_orari(dati["transcript_path"])
     if not coda or coda <= letta:
         return 0
+    if os.environ.get("FORMA_FERMA") != "1":
+        return 0  # C17 (21/12): la notifica fa ripartire da sola la chat appena il turno finisce; fermare fa solo un doppione
     print(f"Notifica non letta (in coda dalle {ora_italiana(coda)}: messaggio di un'altra chat o GitHub, E357): "
           "chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), "
           "correggi il messaggio finale.", file=sys.stderr)
