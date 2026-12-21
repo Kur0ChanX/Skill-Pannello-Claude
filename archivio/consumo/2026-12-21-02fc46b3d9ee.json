@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-21",
-"turni": 64,
-"peso": 27340369,
-"uscita": 881675,
+"turni": 65,
+"peso": 27651889,
+"uscita": 893983,
 "contesto_max": 343089,
 "anomalie": [
 "42k token scritti in un turno",
@@ -20,21 +20,21 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 15,
-"strumenti": 912,
+"strumenti": 932,
 "motori": {
-"opus": 27340369
+"opus": 27651889
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1870,
-198053986,
-2499781,
+1910,
+199733133,
+2565401,
 0,
-881675
+893983
 ]
 },
-"costo": 77.25,
+"costo": 78.3571,
 "costo_fredde": 6.6313,
 "memoria_scaduta": 4,
 "ricreati": 828912,
@@ -78,7 +78,8 @@
 "Stop 6 · Cose rimaste indietro (C16; Mario": 3,
 "Stop 7 · Segno delle domande nel titolo": 5,
 "Stop 6 · Scheda della pagina mancante (E53;": 1,
-"Stop 9 · Promessa a Mario senza voce": 2
+"Stop 9 · Promessa a Mario senza voce": 2,
+"Stop 6 · Domanda a Mario poco chiara": 1
 },
 "esempi_blocchi": {
 "Stop 7 · Scheda della pagina mancante (E53;": [
@@ -157,6 +158,9 @@
 "Stop 9 · Promessa a Mario senza voce": [
 "19:29 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Restano 2 domande, che ti farò dopo, una alla volta». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o",
 "19:33 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Stanno girando tutte le prove del kit: se sono verdi lo salvo e lo pubblico, poi riparto da solo.». Nella sua voce (o in una nuova) scrivi «👁 "
+],
+"Stop 6 · Domanda a Mario poco chiara": [
+"20:06 · Domanda a Mario poco chiara («❓ **DOMANDE** **B376** · Cosa facciamo del Serbatoio? 1. Tol», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce"
 ]
 }
 }

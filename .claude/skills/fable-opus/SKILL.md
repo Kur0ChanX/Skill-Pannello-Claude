@@ -9,7 +9,7 @@ Perché: Fable ragiona meglio ma costa di più; Opus esegue bene un piano chiaro
 
 ## Quando scatta
 - La chat lavora con Fable (lo dice l'hook del motore) all'inizio di un lavoro grande o vago, o Mario scrive «pensa con Fable» / «ultracode».
-- Domanda, lettura o lavoro piccolo con Fable: rispondo e basta, niente piano (e la riga «⬇️ basta Opus», skill `nuova-funzione` «Motore giusto»).
+- Domanda, lettura o lavoro piccolo con Fable: rispondo e basta, niente piano (e in ultima riga «⚙️ Motore: Opus», skill `nuova-funzione` «Motore giusto»).
 - Un lavoro, un solo pensatore: il tempo 1 lo fa UNA chat. Prima di pensare guardo `docs/CHI-FA-COSA.md`; un'altra chat con lo stesso lavoro legge il piano e non rianalizza (E311).
 
 ## Chi esegue ogni passo
