@@ -1,0 +1,47 @@
+{
+"account": "108763",
+"sessione": "02fc46b3d9ee",
+"giorno": "2026-12-21",
+"turni": 1,
+"peso": 1286252,
+"uscita": 61001,
+"contesto_max": 229780,
+"anomalie": [
+"61k token scritti in un turno"
+],
+"remota": "01WTjqUtM4X1",
+"aiutanti": 0,
+"strumenti": 36,
+"motori": {
+"opus": 1286252
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+72,
+6939521,
+229778,
+0,
+61001
+]
+},
+"costo": 4.4464,
+"costo_fredde": 1.1614,
+"memoria_scaduta": 1,
+"ricreati": 145171,
+"fredde": [
+[
+145,
+505,
+0
+]
+],
+"blocchi": {
+"Stop 7 · Scheda della pagina mancante (E53;": 1
+},
+"esempi_blocchi": {
+"Stop 7 · Scheda della pagina mancante (E53;": [
+"08:18 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B364 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» "
+]
+}
+}
