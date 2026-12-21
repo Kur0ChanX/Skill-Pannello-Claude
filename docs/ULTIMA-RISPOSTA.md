@@ -1,10 +1,13 @@
-# Ultima risposta di Claude (21/12/2026 10:04 ora italiana)
+# Ultima risposta di Claude (21/12/2026 10:13 ora italiana)
 
 ✅ **FATTO**
-- **B366:** ho applicato le 6 correzioni (una l'ho dovuta adattare). Passano tutte le 84 prove e tutto è salvato su GitHub.
-- **Apertura della casa del kit:** ho scritto «pronti» all'Officina di RVC e aspetto la sua risposta.
-- **B13 chiuso:** si chiude per silenzio-assenso della pagina «Da fare»: 7 giorni senza risposta, quindi vale «va». Era il controllo che in fondo alle risposte ci sia una sola riga 🧠 Sforzo. L'avviso era finito per sbaglio in una chat di RVC, che me l'ha girato.
+- **Apertura della casa del kit:** l'Officina di RVC ha cominciato a rispondermi. Mi manda il suo file di lavoro in 3 parti e poi le risposte alle mie domande. Nel file ci sono tue parole private e dati dell'hotel: lo leggo qui e non va nel repo pubblico.
+- Dopo il riavvio ho unito la copia di sicurezza della chat. Conteneva solo messaggi e archivio.
 
 ───
 👉 DA FARE TU
-🔁 Te la ripropongo · B359 · incollare le Preferenze v46 (testo in chat il …
+🔁 Te la ripropongo · B359 · incollare le Preferenze v46 (testo in chat il 20/12, B362 «1») nel riquadro delle istruzioni di claude.ai, nei tre account: https://claude.ai/settings
+
+───
+⚠️ **ATTENZIONE**
+- Spreco: un …
