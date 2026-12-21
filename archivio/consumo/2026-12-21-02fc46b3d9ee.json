@@ -2,30 +2,30 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-21",
-"turni": 2,
-"peso": 1413677,
-"uscita": 65849,
-"contesto_max": 238760,
+"turni": 4,
+"peso": 2138400,
+"uscita": 92781,
+"contesto_max": 293656,
 "anomalie": [
 "61k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 0,
-"strumenti": 39,
+"strumenti": 61,
 "motori": {
-"opus": 1413677
+"opus": 2138400
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-80,
-7880079,
-237075,
+122,
+13321306,
+273794,
 0,
-65849
+92781
 ]
 },
-"costo": 4.7899,
+"costo": 6.7107,
 "costo_fredde": 1.1614,
 "memoria_scaduta": 1,
 "ricreati": 145171,
@@ -40,7 +40,8 @@
 "Stop 7 · Scheda della pagina mancante (E53;": 1,
 "Stop 10 · Promessa a Mario senza voce": 1,
 "Stop 8 · Titolo giallo in questo turno": 1,
-"Stop 7 · Cose rimaste indietro (C16; Mario": 1
+"Stop 7 · Cose rimaste indietro (C16; Mario": 1,
+"Stop 5 · Notifica non letta (in coda": 1
 },
 "esempi_blocchi": {
 "Stop 7 · Scheda della pagina mancante (E53;": [
@@ -54,6 +55,9 @@
 ],
 "Stop 7 · Cose rimaste indietro (C16; Mario": [
 "08:23 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+],
+"Stop 5 · Notifica non letta (in coda": [
+"08:56 · Notifica non letta (in coda dalle 08:49: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ]
 }
 }
