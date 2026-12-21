@@ -1,5 +1,5 @@
 {
- "impronta": "65487ef9",
+ "impronta": "3aa81879",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -447,13 +447,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "23b9d2b8dbeba26bcb00e5df56135626380fc8960264c1b3024f10946dbd4e32",
+   "sha256": "3bff7c74a211a1680714300385103824c7dc60a78d852a8103e2a3dd932edc7c",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "ed3748069893a5d1a0381633181cc8f904f84e81d255969bff89b865cf52d479",
+   "sha256": "51837285c37f72eeedc8f57cc04bfd20dc0ac80c6a4e63808a1b53ad77497256",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -891,7 +891,7 @@
   },
   {
    "percorso": "tools/test-prevolo.py",
-   "sha256": "8ed549bd84e6778e0be6b00bd56c8c2d09f4bec47f18dab70283dc0fb41c9ca5",
+   "sha256": "fc1b7a9e6bae88572a7bdfb8d2ae4c84a9684c43b743332fa6f83a754659b860",
    "tipo": "uguale",
    "da": "tools/test-prevolo.py"
   },
