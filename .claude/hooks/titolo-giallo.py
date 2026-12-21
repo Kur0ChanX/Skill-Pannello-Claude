@@ -66,7 +66,7 @@ TOCCA_A_MARIO = re.compile(r'^[\s>*#_]*(?:❓|👉\s*DA FARE TU|🔎\s*DA PROVAR
 CONTROLLO = re.compile(r'^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎')
 TITOLO = re.compile(r'(?:^|__)set_session_title$')
 GIALLI = ('🟡', '🟨', '💛', '✴️', '📒')
-ROSSI = ('🔴', '❤️', '❌', '🟥', '📕')  # sessione chiusa: non si rinomina più (skill consegne, fase 6)
+ROSSI = ('🔴', '❤️', '❌', '🟥', '📕')  # sessione chiusa: non si rinomina più (skill compattazione «Titoli»)
 DA_FARE = os.path.join('docs', 'DA-FARE.md')
 SEZIONE_0 = '## 0. Aspetta Mario'
 

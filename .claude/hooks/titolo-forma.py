@@ -39,7 +39,7 @@ PRINCIPALE = 'principale'
 TETTO_COSA = 24
 STRUMENTO = re.compile(r'(?:^|__)(set_session_title|create_session)$')
 ESEMPI = ('«🟢 <icona> Principale 466 · colori Planner» · «🟨 <icona> Dov\'è 8 · foto da ridare» · «❤️ <icona> Scorte 67 · v118 online» '
-          '· con domande di questa sessione «🟢 <icona> Principale 535 ❓2 · minibar» · chiusa «🔴 <icona> Principale 534 · consegne»')
+          '· con domande di questa sessione «🟢 <icona> Principale 535 ❓2 · minibar» · chiusa «🔴 <icona> Principale 534 · chiusa»')
 
 
 def forma_di(segno):
@@ -228,7 +228,7 @@ def main():
         'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
         'permissionDecisionReason': f'Titolo «{titolo}»: {motivo}. Forma: <segno della catena> <icona> <Nome> <numero> · <cosa fa>, '
                                     f'con la Compattazione Ynoy <Nome> r<N> al posto del numero (Principale r1) '
-                                    f'(REGOLE.md «Titoli», skill consegne fase 6). Esempi: {ESEMPI}.'}}, ensure_ascii=False))
+                                    f'(REGOLE.md «Titoli», skill compattazione «Titoli»). Esempi: {ESEMPI}.'}}, ensure_ascii=False))
     return 0
 
 

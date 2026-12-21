@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Ponte del riassunto (C575 fase 2, kit): la chat che si riassume da sola deve sapere ALMENO quanto una chat nuova
-dopo le consegne (Mario 09/12: «base minima migliore in tutto … al mio metodo passaggio di consegne progressive»).
+"""Ponte del riassunto (C575 fase 2, kit): la chat che si riassume da sola deve ricordare il lavoro come prima del
+riassunto (Mario 09/12: «base minima migliore in tutto»). La chat resta sempre la stessa (Mario 21/12: niente più
+passaggi a una chat nuova); una chat nuova della stessa catena (cambio account, chat morta) parte da `erede <catena>`.
 
 Due momenti, due hook (guida ufficiale `code.claude.com/docs/en/hooks`, letta il 09/12):
   prima  · PreCompact: quello che stampa diventa istruzione per il riassunto (tetto 10.000 caratteri). In più salva una
@@ -9,6 +10,8 @@ Due momenti, due hook (guida ufficiale `code.claude.com/docs/en/hooks`, letta il
   dopo   · SessionStart «compact», parte A: testo ESATTO rimesso nella chat (tetto 10.000 caratteri per testo, oltre
            finisce in un file che nessuno legge): parole dell'utente, mio ultimo messaggio, stato di git.
   dopo2  · parte B (secondo hook): salvataggi, code dei file del lavoro, «Aspettano te», promesse, regole di zona.
+  erede <catena> · lo stato vero della catena solo da GitHub, per la chat nuova che la continua.
+  riprendi <mia> · per avvio-check: sessione fuori dalla tabella «## Catene» → una riga «CHAT NUOVA».
            In tutte e due: parti per importanza, ognuna col suo tetto; una parte che manca si scrive «MANCA».
            `dopo --a-mano` e `dopo2 --a-mano [--registro FILE]`: lo stesso testo, semplice, per rifarlo a mano.
 Zero token del modello: registro della chat e git. Mai un blocco: ogni errore → silenzio.
@@ -405,8 +408,8 @@ T_QUIZ = ('QUIZ DI LUCIDITÀ previsto per questo riassunto: è la PRIMA azione, 
 
 
 def quiz_previsto(nome):
-    """C575 F2: T-QUIZ solo per una catena col metodo «riassunto» e il quiz «sempre» (il «campione» è del passo G2).
-    Le chiavi della catena in .claude/riassunto.json valgono fino a `fino_al`, poi quelle in cima (come handoff-check)."""
+    """C575 F2: T-QUIZ col quiz «sempre» (o «giorno» senza quiz di oggi); ogni catena è «riassunto» (21/12: la chiave
+    «metodo» non conta più). Le chiavi della catena in .claude/riassunto.json valgono fino a `fino_al`, poi quelle in cima."""
     if not os.path.isfile(os.path.join(DIR, 'tools', 'quiz-riassunto.py')):
         return False  # punto 3 di Mod Claude (12/12): progetto senza il programma del quiz → niente riga che fallisce
     try:
@@ -417,8 +420,6 @@ def quiz_previsto(nome):
     c = (rj.get('catene') or {}).get(nome) if nome else None
     if not isinstance(c, dict) or dt.date.today().isoformat() > str(c.get('fino_al', '2099-12-31')):
         c = {}
-    if c.get('metodo', rj.get('metodo')) != 'riassunto':
-        return False
     modo = c.get('quiz', rj.get('quiz'))
     if modo == 'giorno':
         return not quiz_di_oggi(nome)
@@ -455,16 +456,9 @@ def porta_misura(percorso):
 
 
 def metodo_riassunto(nome):
-    """Metodo della catena in .claude/riassunto.json: le sue chiavi fino a `fino_al`, poi quelle in cima (come handoff-check)."""
-    try:
-        with open(os.path.join(DIR, '.claude', 'riassunto.json'), encoding='utf-8') as f:
-            rj = json.load(f)
-    except (OSError, ValueError):
-        return False
-    c = (rj.get('catene') or {}).get(nome) if nome else None
-    if not isinstance(c, dict) or dt.date.today().isoformat() > str(c.get('fino_al', '2099-12-31')):
-        c = {}
-    return c.get('metodo', rj.get('metodo')) == 'riassunto'
+    """Ogni catena lavora col riassunto (Mario 21/12: niente più passaggi a una chat nuova): sempre vero, anche se
+    .claude/riassunto.json ha ancora una chiave «metodo». Resta per chi la chiama (titolo-forma.py)."""
+    return True
 
 
 def _versioni(nome):
@@ -524,7 +518,7 @@ def versione_chat(nome, sid=None):
 
 
 def riserva_prossima(nome, sid=None, mia_catena=''):
-    """B311: versione della chat NUOVA che sto per aprire (create_session, consegne): l'ultima data + 1, segnata come
+    """B311: versione della chat NUOVA che sto per aprire (create_session): l'ultima data + 1, segnata come
     «prossima» (la prende la prima chat nuova della catena). Prima registra me, se sono della stessa catena, così la
     prossima non me la prendo io. Rifatta: stessa risposta. → (r, percorso) o None."""
     sid = sid if sid is not None else mia_firma()
@@ -583,7 +577,7 @@ def quiz_di_oggi(nome):
 
 
 def scorta_da_unire():
-    """C9 (nuova, 14/12): dopo un riassunto senza consegne nessuno unisce più la PROPRIA scorta (l'avvio la guarda solo
+    """C9 (nuova, 14/12): dopo un riassunto nessuno unisce più la PROPRIA scorta (l'avvio la guarda solo
     in una sessione nuova) e il registro dei messaggi di Mario nel ramo resta indietro. Solo riferimenti locali scritti da
     scorta.py (`refs/<nome>` e `refs/remotes/origin/<nome>`): niente rete, e mai un merge qui dentro (albero sporco o
     conflitto lascerebbero il ramo a metà mentre parte il riassunto). Una riga, o '' (nel dubbio: muto)."""
@@ -665,7 +659,8 @@ def parte_a(cc, percorso, p, ripiego):
     fisse.append(f'DETTAGLI (numero, comando, errore, decisione): tre uscite. Ne sei certo e sta qui o nel riassunto → '
                  f'dillo. Non sei certo → cercalo: `python3 -I tools/cerca-chat.py <parole>{reg}`, poi `grep` in docs/ e '
                  f'`git log`. Non lo trovi → di\' «non risulta», mai una cifra plausibile.')
-    fisse.append('Se un altro hook chiede le consegne (chat non in prova), vale quello: questo ponte non lo sostituisce.')
+    fisse.append('Quiz basso o ponte mancato: ⚠️ ATTENZIONE a Mario in una riga e rileggi il file del lavoro '
+                 '(docs/lavori-in-corso/<C>.md); la chat continua.')
     ramo = ramo_di_lavoro()
     if tardi('stato di git', f'`git fetch origin {ramo} && git status --short`'):
         sporchi = davanti = indietro = ''
@@ -719,7 +714,7 @@ def parte_a(cc, percorso, p, ripiego):
                           f"Ognuno ha il suo esito (fatto, risposta data, o voce in docs/DA-FARE.md)? Quello scoperto → voce adesso." +
                           ''.join(f'\n- {q}: {" ".join(t.split()[:12])}…' for q, t in brevi[len(brevi) - k:]), 1500))
     else:
-        manca.append("parole dell'utente → `python3 -I tools/consegne.py miei`")
+        manca.append("parole dell'utente → `python3 -I tools/cerca-chat.py --chi mario --max 3`")
     if p.get('a') and not ripiego and not tardi('arrivato durante il riassunto', '`python3 -I tools/cerca-chat.py --chi mario --max 3`'):
         nuovi = arrivati(percorso, p['a'], cc.testo_di)
         if nuovi:
@@ -1000,7 +995,7 @@ def main():
     else:
         ingresso = leggi_ingresso()
     if ingresso.get('agent_id'):
-        return 0  # gli aiutanti non hanno consegne né ponte
+        return 0  # gli aiutanti non hanno ponte
     inizio = time.time()
     if modo == 'prima':
         cc, pronto = cerca_chat(), False

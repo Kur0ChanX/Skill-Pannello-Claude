@@ -2,7 +2,7 @@
 # Prova della scorta automatica (hook scorta.py e avvio-check.py) su repo finti temporanei.
 # C148: una scorta per chat (principale e parallela), ruolo dal prompt di avvio o dalla trascrizione, push non in avanti.
 # C252: la scorta di un altro contenitore non si copre mai (E154).
-# C291: registro dei messaggi di Mario (docs/MESSAGGI-MARIO.md) e conto all'avvio dei messaggi dopo l'handoff.
+# C291: registro dei messaggi di Mario (docs/MESSAGGI-MARIO.md).
 # Uso: python3 tools/test-scorta.py
 import json, os, subprocess, sys, tempfile, time
 
@@ -395,7 +395,7 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(aspetta_chiusa(altro, parte_c), "C276: ramo a parte unito nel ramo → chiuso dalla scorta normale")
     controlla("SCORTA A PARTE" not in avvio(), "C276: ramo a parte chiuso: all'avvio niente avviso")
 
-# 10. C291: registro dei messaggi di Mario (non solo l'ultimo) e avviso all'avvio dei messaggi dopo l'handoff
+# 10. C291: registro dei messaggi di Mario (non solo l'ultimo) 
 with tempfile.TemporaryDirectory() as tmp:
     sh("git", "init", "-q", "--bare", os.path.join(tmp, "origin.git"), cwd=tmp)
     a = os.path.join(tmp, "a")
@@ -404,9 +404,9 @@ with tempfile.TemporaryDirectory() as tmp:
         git(a, "config", k, v)
     git(a, "checkout", "-q", "-b", "claude/prova-1")
     os.makedirs(os.path.join(a, "docs"))
-    open(os.path.join(a, "docs", "PASSAGGIO-CONSEGNE.md"), "w").write("consegne\n")
+    open(os.path.join(a, "docs", "BASE.md"), "w").write("base\n")
     git(a, "add", "-A")
-    sh("git", "commit", "-q", "-m", "consegne", cwd=a, env=dict(os.environ, GIT_COMMITTER_DATE="2020-01-01T00:00:00+0000"))
+    sh("git", "commit", "-q", "-m", "base", cwd=a, env=dict(os.environ, GIT_COMMITTER_DATE="2020-01-01T00:00:00+0000"))
     git(a, "push", "-q", "-u", "origin", "claude/prova-1")
     hook(a, "msg", {"prompt": "primo messaggio", "session_id": "session_01AAAAAAAAAAAAAA"})
     hook(a, "msg", {"prompt": "<system-reminder>avviso</system-reminder>"})
@@ -426,9 +426,6 @@ with tempfile.TemporaryDirectory() as tmp:
     b = clona(tmp, "b")
     git(b, "fetch", "-q", "origin", f"+refs/heads/{nome_a}:refs/remotes/origin/{nome_a}")
     env = dict(os.environ, CLAUDE_PROJECT_DIR=b)
-    out = sh(sys.executable, os.path.join(HOOKS, "avvio-check.py"), cwd=b, inp="{}", env=env)
-    controlla("MESSAGGI DOPO L'HANDOFF della chat principale: 2 dal 2020-01-01" in out,
-              "C291: all'avvio il conto dei messaggi dopo l'ultimo commit delle consegne (scorta non unita)")
     # C352: il contenitore nuovo è della stessa sessione (riavvio): la scorta per sessione è la sua
     hook(b, "msg", {"prompt": "terzo messaggio", "session_id": "session_01AAAAAAAAAAAAAA"}, nopush=True)
     reg_b = open(os.path.join(git(b, "rev-parse", "--absolute-git-dir"), "scorta-registro.md")).read()
@@ -439,13 +436,6 @@ with tempfile.TemporaryDirectory() as tmp:
     reg_b = open(os.path.join(git(b, "rev-parse", "--absolute-git-dir"), "scorta-registro.md")).read()
     controlla(reg_b.count("\n## ") == 40 and "riga 44" in reg_b and "primo messaggio" not in reg_b,
               "C291: tiene gli ultimi 40")
-    # consegne scritte dopo i messaggi: niente avviso
-    open(os.path.join(a, "docs", "PASSAGGIO-CONSEGNE.md"), "w").write("consegne nuove\n")
-    sh("git", "commit", "-qam", "consegne nuove", cwd=a, env=dict(os.environ, GIT_COMMITTER_DATE="2099-01-01T00:00:00+0000"))
-    controlla("MESSAGGI DOPO" not in sh(sys.executable, os.path.join(HOOKS, "avvio-check.py"), cwd=a, inp="{}",
-                                         env=dict(os.environ, CLAUDE_PROJECT_DIR=a)),
-              "C291: messaggi già prima delle consegne: niente avviso")
-
 # 11. I20: allo Stop l'inizio dell'ultima risposta di Claude, segreti tolti, nella scorta della propria chat
 with tempfile.TemporaryDirectory() as tmp:
     sh("git", "init", "-q", "--bare", os.path.join(tmp, "origin.git"), cwd=tmp)
@@ -511,7 +501,7 @@ with tempfile.TemporaryDirectory() as tmp:
     git(a, "add", "-A")
     git(a, "commit", "-q", "-m", "primo")
     git(a, "push", "-q", "-u", "origin", "claude/prova-1")
-    avvio_p44 = "[AVVIO] Chat parallela P44 «Handoff veloce» di RVC: git fetch origin claude/prova-1\nSei la chat parallela: leggi"
+    avvio_p44 = "[AVVIO] Chat parallela P44 «Lampo veloce» di RVC: git fetch origin claude/prova-1\nSei la chat parallela: leggi"
     hook(a, "msg", {"prompt": avvio_p44, "session_id": "session_01PPPPPPPPPPPPPP"})
     controlla(ruolo_file(a) == "parallela", "C352: «Sei la chat parallela» sulla seconda riga → parallela")
     hook(a, "msg", {"prompt": "lavoro della P44", "session_id": "session_01PPPPPPPPPPPPPP"})
@@ -617,7 +607,7 @@ with tempfile.TemporaryDirectory() as tmp:
     avvio = lambda repo, dati: sh(sys.executable, os.path.join(HOOKS, "avvio-check.py"), cwd=repo, inp=json.dumps(dati),
                                   env=dict(os.environ, CLAUDE_PROJECT_DIR=repo))
     sess_file = lambda repo: open(os.path.join(git(repo, "rev-parse", "--absolute-git-dir"), "scorta-sessione")).read().strip()
-    # sessione P (chat parallela «Handoff»)
+    # sessione P (chat parallela «Lampo»)
     hook(a, "msg", {"prompt": AVVIO_PAR, "session_id": "session_01PPPPPPPPPPPPPP"})
     open(os.path.join(a, "p.txt"), "w").write("lavoro P\n")
     out = hook_out(a, "stop", {"session_id": "session_01PPPPPPPPPPPPPP"})
@@ -673,14 +663,9 @@ with tempfile.TemporaryDirectory() as tmp:
     out = avvio(c, {"session_id": "session_01QQQQQQQQQQQQQQ"})
     controlla("giorni non guardate: 1" in out and "01OLDOLD" not in out,
               "C352: scorta più vecchia di 14 giorni → una riga col conto, niente fetch")
-    # tools/consegne.py: le scorte non unite vedono i nomi nuovi (la propria, col lavoro ormai nel commit, non conta)
-    git(c, "add", "-A")
+        git(c, "add", "-A")
     git(c, "checkout", sq2, "--", "archivio")  # E331: avvio di b e di c = una voce solo nello stesso minuto
     git(c, "commit", "-qm", "lavoro Q nel ramo")
-    out = sh(sys.executable, "-c", "import sys; sys.path.insert(0, 'tools'); import consegne; print(consegne.scorte_non_unite('claude/prova-1'))",
-             cwd=QUI + "/..", env=dict(os.environ, CLAUDE_PROJECT_DIR=c))
-    controlla(nome_p in out and "scorta-principale/claude/prova-1" in out and nome_q not in out and "01OLDOLD" not in out,
-              "C352: consegne.py elenca le scorte per sessione non unite (la propria unita no, le vecchie no)")
     # 14. C352 (P47): le scorte si scaricano in UN fetch (112 fetch = 65 s, oltre il limite dell'hook: avviso perso);
     # un ramo sparito fa fallire il fetch insieme → si riprova uno per uno; tempo finito → avviso, non hook fermato
     prova = ("import importlib.util, json, sys; sys.path.insert(0, {h!r}); "
@@ -701,7 +686,7 @@ with tempfile.TemporaryDirectory() as tmp:
               "C352: tempo dell'avvio finito → avviso con il comando a mano, niente hook fermato")
 
     # 15. C352 (P48): id della sessione dalla variabile del cloud CLAUDE_CODE_REMOTE_SESSION_ID (cse_01… = la session_01…
-    # delle consegne), che vince sullo stdin dell'hook (in cloud porta l'id locale del CLI); senza variabile resta lo stdin.
+    # dei documenti), che vince sullo stdin dell'hook (in cloud porta l'id locale del CLI); senza variabile resta lo stdin.
     env_z = dict(os.environ, CLAUDE_PROJECT_DIR=e, CLAUDE_CODE_REMOTE_SESSION_ID="cse_01ZZZZZZZZZZZZZZ", JONA_SCORTA_NOPUSH="0")
     out = sh(sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {HOOKS!r}); import scorta; "
              "print(scorta.sessione_di({}), scorta.sessione_di({'session_id': 'session_01PPPPPPPPPPPPPP'}), scorta.sessione_corta('cse_01WTjqUtzw5oABCDEF'))",
