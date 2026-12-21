@@ -36,6 +36,19 @@ SEZIONI = ('parole di mario', 'già deciso', 'non toccare', 'pensieri difficili'
 SEGNI = ('🧠', '🔧', '💎')
 SPUNTA = re.compile(r'^- \[([ xX])\] ')
 PUSH = re.compile(r'(^|[;&|(]\s*)git\s+push\b')  # come kit-push.py: il comando vero, non la parola in un testo
+
+def e_push(cmd):
+    """Un push vero anche dopo «do», «then», «bash -c»… (Principale r40 di RVC, 21/12): la stessa forma della guardia,
+    senza una regola copiata. Se la guardia non si carica: la regola di prima più «do/then/else»."""
+    try:
+        s = importlib.util.spec_from_file_location('guardia', os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                                           'guardia.py'))
+        g = importlib.util.module_from_spec(s)
+        s.loader.exec_module(g)
+        return bool(re.search(g.PUSH, g.forma_normale(cmd)))
+    except Exception:  # noqa: BLE001
+        return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
+
 # Solo il comando vero (python … piano.py pronto): «piano.py: pronto» in un messaggio di commit fermava il commit (Giri 57).
 PRONTO_CMD = re.compile(r'\bpython3?\b[^\n;&|]*?piano\.py["\']?\s+pronto\b')
 CARTELLA = 'docs/lavori-in-corso/'
@@ -453,7 +466,7 @@ def nega(motivo):
 
 def prima(dati):
     cmd = (dati.get('tool_input') or {}).get('command') or ''
-    push, sigilla = bool(PUSH.search(cmd)), bool(PRONTO_CMD.search(cmd))
+    push, sigilla = e_push(cmd), bool(PRONTO_CMD.search(cmd))
     if not push and not sigilla:
         return ''
     ff = fermo_fable()
