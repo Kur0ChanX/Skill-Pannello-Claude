@@ -61,7 +61,12 @@ codice copiati alla lettera) e poi `scheda.md` in italiano, col formato di `refe
 - **Tetto**: al massimo 14 richieste e 8 pezzi (4 ore di video) per avvio. Sulla quota al minuto
   aspetta; sulla quota del giorno o se Google resta sovraccarico (errore 5xx) passa al modello di
   riserva (gemini-3.8-flash, con un suo limite del giorno) e poi si ferma. Salva dopo ogni pezzo:
-  rilanciare lo stesso comando riprende. I pezzi letti con la riserva sono segnati nelle note.
+  rilanciare lo stesso comando riprende (il tetto dei pezzi vale per ogni avvio). I pezzi letti con
+  la riserva sono segnati nelle note.
+- **Cambio di strada sullo stesso video**: Gemini sopra una lettura dalla trascrizione pubblica la
+  sposta in `trascrizione-pubblica.md` e `scheda-pubblica.md` e rilegge da capo. Una trascrizione
+  pubblica sopra una lettura Gemini (anche a metà) non la tocca: va in `trascrizione-pubblica.md`;
+  la scheda allora la scrivi tu dalle due insieme. La scheda vecchia resta se Google risponde vuoto.
 - **Limite del giorno**: sul piano gratuito circa 20 richieste al giorno per modello (stima di siti
   esterni del 19/12: il numero vero è nella pagina dei limiti di AI Studio), azzerate alle 9 italiane.
   Contano anche le richieste fallite (400, 503): per questo un 503 si riprova una volta sola, e prima
@@ -72,10 +77,10 @@ codice copiati alla lettera) e poi `scheda.md` in italiano, col formato di `refe
   Neon e Carbon): pensa troppo e finisce subito le richieste. Mai un Lite (il modello leggero di
   quando la quota finisce): lavora male su immagini, trascrizioni audio e traduzioni. Lo script li
   esclude da solo; quota finita su tutti e due = ci si ferma e lo si dice.
-- Uscite: 0 fatto · 2 chiave · 3 tetto o quota finiti: di' alla persona fin dove è arrivato e che si
+- Uscite: 0 fatto · 1 comando sbagliato (leggi il messaggio, correggi, rilancia) · 2 chiave · 3 tetto o quota finiti: di' alla persona fin dove è arrivato e che si
   riprende domani dopo le 9 · 4 errore: leggi il messaggio. Se dice «sovraccarico», rilancia una volta dopo 5 minuti (riprende
   da dove si è fermato). Se lo stesso errore torna, non dare la colpa a Google a occhio: lancia
-  `--diagnosi --da <punto dove si è fermato>` (4 richieste piccole, che contano nel limite del giorno) e decidi dai risultati.
+  `--diagnosi --da <punto dove si è fermato> --durata MM:SS` (4 richieste piccole, mai oltre la fine, che contano nel limite del giorno) e decidi dai risultati.
   Solo il testo semplice fallisce anche lui → è davvero Google. Il pezzo piccolo va e il grande no →
   pezzi più corti (`--minuti-pezzo 10`). Il motore nuovo va e il classico no → dillo: va cambiato lo
   script. Dopo 2 tentativi falliti passa al passo 4 e dillo.

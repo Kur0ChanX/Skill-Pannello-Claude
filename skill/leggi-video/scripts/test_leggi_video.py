@@ -53,6 +53,12 @@ class Base(unittest.TestCase):
         self.cart = os.path.join(self.dir, "abcdefghijk")
         os.makedirs(self.cart)
 
+    def scrivi(self, nome, testo):
+        f = os.path.join(self.dir, nome)
+        with open(f, "w", encoding="utf-8") as fh:
+            fh.write(testo)
+        return f
+
     def leggi(self, f):
         return lv._testo(os.path.join(self.cart, f))
 
@@ -221,6 +227,50 @@ class Lettura(Base):
         st = lv.leggi_video("abcdefghijk", META, self.cart, opz(minuti_pezzo=5), gemini(f))
         self.assertIn("MAX_TOKENS", st["note"][0])
 
+    # Secondo controllo dell'aiutante (21/12 sera)
+    def test_gemini_sopra_la_trascrizione_pubblica_la_tiene(self):
+        lv.da_trascrizione("abcdefghijk", META, self.cart,
+                           argparse.Namespace(da_trascrizione=self.scrivi("pub.txt", "[00:01] A: pubblico"),
+                                              fonte="sito", nota=None))
+        with open(os.path.join(self.cart, "scheda.md"), "w") as fh:
+            fh.write("scheda vecchia")
+        st = lv.leggi_video("abcdefghijk", META, self.cart, opz(), gemini(Finto(sse("[00:10] A: gemini"))),
+                            durata_video=60)
+        self.assertTrue(st["completo"])
+        self.assertTrue(st["immagini"])
+        self.assertIn("A: gemini", self.leggi("trascrizione.md"))
+        self.assertIn("A: pubblico", self.leggi("trascrizione-pubblica.md"))
+        self.assertEqual(self.leggi("scheda-pubblica.md"), "scheda vecchia")
+
+    def test_trascrizione_pubblica_non_cancella_gemini_a_meta(self):
+        f = Finto(sse("[00:10] A: gemini"))
+        with self.assertRaises(lv.TettoRaggiunto):
+            lv.leggi_video("abcdefghijk", META, self.cart, opz(), gemini(f, max_richieste=1), durata_video=2228)
+        lv.da_trascrizione("abcdefghijk", META, self.cart,
+                           argparse.Namespace(da_trascrizione=self.scrivi("pub.txt", "[00:01] A: pubblico"),
+                                              fonte="sito", nota=None))
+        self.assertIn("A: gemini", self.leggi("trascrizione.md"))
+        self.assertIn("A: pubblico", self.leggi("trascrizione-pubblica.md"))
+        st = self.stato()
+        self.assertFalse(st["completo"])
+        self.assertEqual(st["fino_a"], 1800)  # si riprende da 30:00
+
+    def test_max_tokens_dimezza_la_finestra_vera(self):
+        f = Finto(sse("[00:10] A: uno"), sse("x", fine="MAX_TOKENS"), sse("[00:05] A: due"), sse("[00:05] A: tre"))
+        lv.leggi_video("abcdefghijk", META, self.cart, opz(), gemini(f), durata_video=2228)
+        fini = [self.video(c)["endOffset"] for c in f.chiamate]
+        self.assertEqual(fini, ["1800s", "2228s", "2100s", "2228s"])  # niente richieste uguali ripetute
+
+    def test_tetto_per_avvio_e_ripresa(self):
+        f = Finto(sse("[00:10] A: uno"))
+        st = lv.leggi_video("abcdefghijk", META, self.cart, opz(max_pezzi=1), gemini(f), durata_video=2228)
+        self.assertTrue(st["tagliato"])
+        f2 = Finto(sse("[00:05] A: due"))
+        st = lv.leggi_video("abcdefghijk", META, self.cart, opz(max_pezzi=1), gemini(f2), durata_video=2228)
+        self.assertTrue(st["completo"])
+        self.assertFalse(st["tagliato"])  # il tetto di prima non resta appiccicato
+        self.assertFalse(any(n.startswith("fermato al tetto") for n in st["note"]))
+
 
 class Quote(unittest.TestCase):
     def test_quota_al_minuto_aspetta(self):
@@ -335,6 +385,16 @@ class FileFinali(Base):
         self.assertIn("Note sulla lettura", prompt)
         self.assertIn("manca la parte finale", prompt)
 
+    def test_scheda_vuota_non_cancella_quella_buona(self):
+        f = Finto(sse("[00:10] A: uno\n[FINE VIDEO]"), sse("", fine="SAFETY"))
+        g = gemini(f)
+        lv.leggi_video("abcdefghijk", META, self.cart, opz(), g)
+        with open(os.path.join(self.cart, "scheda.md"), "w") as fh:
+            fh.write("scheda buona")
+        with self.assertRaises(lv.ErroreApi):
+            lv.fai_scheda("abcdefghijk", META, self.cart, g)
+        self.assertEqual(self.leggi("scheda.md"), "scheda buona")
+
     def test_da_trascrizione(self):
         testo = os.path.join(self.dir, "t.txt")
         with open(testo, "w", encoding="utf-8") as fh:
@@ -348,6 +408,37 @@ class FileFinali(Base):
         self.assertIn("SOLO PARLATO", self.leggi("trascrizione.md"))
         self.assertIn("minuti approssimativi", st["note"])
         self.assertIn("solo parlato: slide, codice e demo non visti", st["note"])
+
+
+class Comandi(unittest.TestCase):
+    def esci(self, *argv):
+        with open(os.devnull, "w") as nulla, contextlib.redirect_stderr(nulla), contextlib.redirect_stdout(nulla):
+            return lv.main(list(argv))
+
+    def test_comandi_sbagliati_escono_con_1(self):
+        d = tempfile.mkdtemp()
+        self.assertEqual(self.esci(), 1)  # manca il link
+        self.assertEqual(self.esci("--opzione-che-non-esiste"), 1)
+        self.assertEqual(self.esci("abcdefghijk", "--diagnosi", "--da", "3o:00"), 1)
+        self.assertEqual(self.esci("--controlla", "--modelli", "gemini-pro"), 1)
+        self.assertEqual(self.esci("abcdefghijk", "--solo-scheda", "--cartella", d), 1)
+
+    def test_diagnosi_mai_oltre_la_fine(self):
+        chiamate = []
+
+        def finto(url, corpo=None, timeout=900):
+            chiamate.append(corpo)
+            return contextlib.nullcontext(__import__("io").BytesIO(b"{}"))
+        vecchio, lv.apri = lv.apri, finto
+        try:
+            with open(os.devnull, "w") as nulla, contextlib.redirect_stdout(nulla):
+                lv.diagnosi("abcdefghijk", "m1", da=1800, dormi=lambda s: None, durata=2228)
+        finally:
+            lv.apri = vecchio
+        fini = [c["contents"][0]["parts"][0]["videoMetadata"]["endOffset"] for c in chiamate if "contents" in c
+                and "videoMetadata" in c["contents"][0]["parts"][0]]
+        self.assertEqual(fini, ["1920s", "2228s"])
+        self.assertEqual(chiamate[2]["input"][0]["processing"]["end_offset"], "1920s")
 
 
 class Controllo(unittest.TestCase):

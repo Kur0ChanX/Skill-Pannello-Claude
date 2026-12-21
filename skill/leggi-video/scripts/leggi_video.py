@@ -16,7 +16,7 @@ Chiave: variabile GEMINI_API_KEY, GOOGLE_API_KEY o KeyGemini, oppure segreto di 
 proxy per generativelanguage.googleapis.com con intestazione x-goog-api-key. Mai stampata.
 
 File in <cartella>/<id>/: trascrizione.md, scheda.md, fonte.json, approfondimenti.md.
-Uscita: 0 ok · 2 chiave mancante o non valida · 3 tetto o quota finiti · 4 altro errore.
+Uscita: 0 ok · 1 comando sbagliato · 2 chiave mancante o non valida · 3 tetto o quota finiti · 4 altro errore.
 """
 import argparse
 import datetime
@@ -136,6 +136,23 @@ def leggi_sse(righe):
 
 def _chiave_rifiutata(e):
     return e.stato in (401, 403) or "API_KEY_INVALID" in e.testo or "API key not valid" in e.testo
+
+
+class ComandoSbagliato(Exception):
+    """Opzioni sbagliate o file che mancano: uscita 1, mai confusa con «chiave mancante» (2)."""
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ComandoSbagliato(message)
+
+
+def tempo(t):
+    """Come secondi(), ma un tempo scritto male è un comando sbagliato, non un crash."""
+    try:
+        return secondi(t)
+    except ValueError:
+        raise ComandoSbagliato(f"tempo «{t}» non valido: scrivi MM:SS o H:MM:SS (es. 37:08)") from None
 
 
 class Gemini:
@@ -347,6 +364,10 @@ def carica_stato(cartella, vid, meta):
     f = os.path.join(cartella, "fonte.json")
     if os.path.exists(f):
         return json.loads(_testo(f))
+    return stato_nuovo(vid, meta)
+
+
+def stato_nuovo(vid, meta):
     return {"id": vid, "link": f"https://youtu.be/{vid}", **meta, "metodo": None,
             "immagini": None, "letto_il": None, "pezzi": [], "fino_a": 0, "completo": False,
             "tagliato": False, "modelli": [], "token": {"ingresso": 0, "uscita": 0}, "note": []}
@@ -381,7 +402,18 @@ def _somma_uso(stato, g):
 
 def leggi_video(vid, meta, cartella, opz, g, durata_video=None):
     stato = carica_stato(cartella, vid, meta)
-    stato.update(metodo="gemini", immagini=True, fps=opz.fps)
+    if stato.get("metodo") and stato["metodo"] != "gemini":
+        # C'era una lettura dalla trascrizione pubblica: la tengo a parte e riparto da zero con Gemini.
+        for nome in ("trascrizione", "scheda"):
+            vecchio = os.path.join(cartella, f"{nome}.md")
+            if os.path.exists(vecchio):
+                os.replace(vecchio, os.path.join(cartella, f"{nome}-pubblica.md"))
+        print("  c'era la lettura dalla trascrizione pubblica: spostata in trascrizione-pubblica.md e "
+              "scheda-pubblica.md; ora leggo con Gemini da capo", file=sys.stderr)
+        stato = stato_nuovo(vid, meta)
+    stato.update(metodo="gemini", immagini=True, fps=opz.fps, tagliato=False)
+    stato["note"] = [n for n in stato["note"] if not n.startswith("fermato al tetto")]
+    letti = 0  # pezzi letti in QUESTO avvio: il tetto vale per avvio, rilanciare riprende
     if durata_video:
         stato["durata"] = durata_video
     fine_video = stato.get("durata")  # se si sa, nessuna richiesta oltre la fine del video
@@ -395,7 +427,7 @@ def leggi_video(vid, meta, cartella, opz, g, durata_video=None):
         if fine_video and inizio >= fine_video:
             stato["completo"] = True
             break
-        if len(stato["pezzi"]) >= opz.max_pezzi:
+        if letti >= opz.max_pezzi:
             stato["tagliato"] = True
             stato["note"].append(f"fermato al tetto di {opz.max_pezzi} pezzi, a {orario(inizio)}")
             break
@@ -419,8 +451,8 @@ def leggi_video(vid, meta, cartella, opz, g, durata_video=None):
         if modello != g.primo and not any(f"letto con {modello}" in n for n in stato["note"]):
             stato["note"].append(f"da {orario(inizio)} letto con {modello}, il modello di riserva "
                                  f"({g.primo} finito o sovraccarico)")
-        if motivo == "MAX_TOKENS" and durata > 300:  # risposta tagliata: pezzo a metà
-            durata //= 2
+        if motivo == "MAX_TOKENS" and fine - inizio > 300:  # risposta tagliata: pezzo a metà
+            durata = max(300, (fine - inizio) // 2)
             print(f"  risposta troppo lunga: rifaccio con pezzi da {durata // 60} min", file=sys.stderr)
             continue
         if motivo == "RECITATION" and not parafrasi:  # Google blocca la copia alla lettera
@@ -445,6 +477,7 @@ def leggi_video(vid, meta, cartella, opz, g, durata_video=None):
         stato["pezzi"].append({"da": inizio, "a": fine, "modello": modello, "fine": motivo})
         stato["fino_a"] = inizio = fine
         stato["completo"] = finito
+        letti += 1
         _somma_uso(stato, g)
         salva_stato(cartella, stato)  # dopo ogni pezzo: se si interrompe, si riprende da qui
         if not finito:
@@ -464,15 +497,23 @@ def fai_scheda(vid, meta, cartella, g):
     if stato.get("note"):
         metodo += ". Note sulla lettura, da riportare nella scheda: " + "; ".join(stato["note"])
     print("  scrivo la scheda …", file=sys.stderr)
-    testo, _, _ = g.genera([{"text": prompt_scheda(meta, vid, metodo, trasc)}])
-    with open(os.path.join(cartella, "scheda.md"), "w", encoding="utf-8") as f:
-        f.write(testo.strip() + "\n")
+    testo, motivo, _ = g.genera([{"text": prompt_scheda(meta, vid, metodo, trasc)}])
+    if motivo != "STOP" or not testo.strip():
+        raise ErroreApi(200, f"scheda NON scritta: risposta {motivo or 'senza fine'} "
+                             f"({len(testo.strip())} caratteri). La scheda di prima resta; rilancia con --solo-scheda")
+    f = os.path.join(cartella, "scheda.md")
+    with open(f + ".tmp", "w", encoding="utf-8") as fh:
+        fh.write(testo.strip() + "\n")
+    os.replace(f + ".tmp", f)
     _somma_uso(stato, g)
     salva_stato(cartella, stato)
 
 
 def chiedi(vid, meta, cartella, opz, g):
-    da, a = secondi(opz.da or 0), secondi(opz.a) if opz.a else None
+    da, a = tempo(opz.da or 0), tempo(opz.a) if opz.a else None
+    fine_video = tempo(opz.durata) if opz.durata else carica_stato(cartella, vid, meta).get("durata")
+    if fine_video and (a is None or a > fine_video):  # mai oltre la fine del video
+        a = fine_video
     parti = [parte_video(vid, da, a, opz.fps_zoom),
              {"text": f"Video «{meta['titolo']}». Guarda e ascolta questo pezzo con attenzione "
                       f"(tempi del video intero, formato MM:SS) e rispondi in italiano, "
@@ -489,10 +530,21 @@ def chiedi(vid, meta, cartella, opz, g):
 
 def da_trascrizione(vid, meta, cartella, opz):
     testo = _testo(opz.da_trascrizione)
+    stato = carica_stato(cartella, vid, meta)
+    if stato.get("metodo") == "gemini" and stato["pezzi"]:
+        # Non cancello la lettura Gemini (anche a metà): la trascrizione pubblica va accanto.
+        with open(os.path.join(cartella, "trascrizione-pubblica.md"), "w", encoding="utf-8") as f:
+            f.write(f"# {meta['titolo']}\ntrascrizione pubblica da {opz.fonte}: SOLO PARLATO\n\n{testo.strip()}\n")
+        stato["note"].append(f"trascrizione pubblica salvata a parte (trascrizione-pubblica.md), da {opz.fonte}")
+        salva_stato(cartella, stato)
+        print(f"C'è già una lettura Gemini fino a {orario(stato['fino_a'])}"
+              f"{'' if stato['completo'] else ' (a metà)'}: la trascrizione pubblica è in "
+              "trascrizione-pubblica.md. Per la scheda usa le due insieme.", file=sys.stderr)
+        return stato
     with open(os.path.join(cartella, "trascrizione.md"), "w", encoding="utf-8") as f:
         f.write(f"# {meta['titolo']}\n{meta['canale']} · https://youtu.be/{vid} · "
                 f"trascrizione pubblica da {opz.fonte}: SOLO PARLATO, niente immagini\n\n{testo.strip()}\n")
-    stato = carica_stato(cartella, vid, meta)
+    stato = stato_nuovo(vid, meta)
     tempi = len(TEMPO.findall(testo))
     stato.update(metodo=f"trascrizione pubblica: {opz.fonte}", immagini=False, completo=True,
                  letto_il=datetime.date.today().strftime("%d/%m/%Y"))
@@ -503,23 +555,29 @@ def da_trascrizione(vid, meta, cartella, opz):
     return stato
 
 
-def diagnosi(vid, modello, da=0, dormi=time.sleep):
+def diagnosi(vid, modello, da=0, dormi=time.sleep, durata=None):
     """Prove piccole per capire un errore ripetuto, una cosa alla volta, con il tempo di ogni risposta:
     testo semplice → 2 minuti di video col motore classico → stessi 2 minuti col motore nuovo
     (Interactions API) → 10 minuti col motore classico."""
     domanda = {"text": "Descrivi in una riga cosa si vede e cosa si dice."}
+    fine2, fine10 = da + 120, da + 600
+    if durata:  # mai oltre la fine del video: un 400 lì farebbe sbagliare la diagnosi
+        if da + 60 > durata:
+            da = max(0, durata - 600)
+            fine2, fine10 = da + 120, da + 600
+        fine2, fine10 = min(fine2, durata), min(fine10, durata)
     video_nuovo = {"type": "video", "uri": f"https://www.youtube.com/watch?v={vid}", "mime_type": "video/mp4",
-                   "processing": {"type": "static", "start_offset": f"{da}s", "end_offset": f"{da + 120}s",
+                   "processing": {"type": "static", "start_offset": f"{da}s", "end_offset": f"{fine2}s",
                                   "fps": 1}}
     classico = f"{API}/models/{modello}:generateContent"
     prove = [
         ("testo semplice", classico, {"contents": [{"role": "user", "parts": [{"text": "Rispondi solo: ok"}]}]}),
         ("video 2 min, motore classico", classico,
-         {"contents": [{"role": "user", "parts": [parte_video(vid, da, da + 120, 1.0), domanda]}]}),
+         {"contents": [{"role": "user", "parts": [parte_video(vid, da, fine2, 1.0), domanda]}]}),
         ("video 2 min, motore nuovo", f"{API}/interactions",
          {"model": modello, "store": False, "input": [video_nuovo, {"type": "text", **domanda}]}),
-        ("video 10 min, motore classico", classico,
-         {"contents": [{"role": "user", "parts": [parte_video(vid, da, da + 600, 1.0), domanda]}]}),
+        (f"video {(fine10 - da) // 60} min, motore classico", classico,
+         {"contents": [{"role": "user", "parts": [parte_video(vid, da, fine10, 1.0), domanda]}]}),
     ]
     print(f"Diagnosi su {modello}, video da {orario(da)}:")
     for nome, url, corpo in prove:
@@ -538,7 +596,7 @@ def diagnosi(vid, modello, da=0, dormi=time.sleep):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = Parser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("link", nargs="?")
     p.add_argument("--cartella", default="studi-video")
     p.add_argument("--modelli", default=MODELLI)
@@ -560,10 +618,16 @@ def main(argv=None):
     p.add_argument("--prova", action="store_true")
     p.add_argument("--diagnosi", action="store_true",
                    help="4 prove piccole per capire un errore che si ripete (usa --da per il punto del video)")
-    opz = p.parse_args(argv)
+    try:
+        opz = p.parse_args(argv)
+    except ComandoSbagliato as e:
+        print(f"COMANDO SBAGLIATO: {e}", file=sys.stderr)
+        return 1
     g = Gemini(opz.modelli, opz.max_richieste)
 
     try:
+        if not g.modelli:
+            raise ComandoSbagliato("nessun modello valido in --modelli (solo livello Flash)")
         if opz.controlla:
             modello = g.modelli[0]
             try:
@@ -584,24 +648,30 @@ def main(argv=None):
             print(json.dumps({"contents": [{"role": "user", "parts": parti}]}, indent=2, ensure_ascii=False))
             return 0
         if opz.diagnosi:
-            return diagnosi(vid, g.modelli[0], secondi(opz.da) if opz.da else 0)
+            return diagnosi(vid, g.modelli[0], tempo(opz.da) if opz.da else 0,
+                            durata=tempo(opz.durata) if opz.durata else None)
         meta = metadati(vid)
         cartella = os.path.join(opz.cartella, vid)
         os.makedirs(cartella, exist_ok=True)
         if opz.da_trascrizione:
-            aggiorna_indice(opz.cartella, da_trascrizione(vid, meta, cartella, opz))
+            stato = da_trascrizione(vid, meta, cartella, opz)
+            if stato.get("metodo") == "gemini":  # lettura Gemini tenuta: la pubblica è accanto
+                return 0
+            aggiorna_indice(opz.cartella, stato)
             print(f"Salvata in {cartella}/trascrizione.md. Ora scrivi tu scheda.md (formato-scheda.md).")
             return 0
         if opz.chiedi:
             chiedi(vid, meta, cartella, opz, g)
             return 0
         if not opz.solo_scheda:
-            durata = (secondi(opz.durata) if opz.durata
+            durata = (tempo(opz.durata) if opz.durata
                       else carica_stato(cartella, vid, meta).get("durata") or durata_youtube(vid))
             stato = leggi_video(vid, meta, cartella, opz, g, durata)
             if not stato["completo"] and not stato["tagliato"]:
                 print("Lettura a metà: rilancia lo stesso comando per riprendere.", file=sys.stderr)
                 return 4
+        if not os.path.exists(os.path.join(cartella, "trascrizione.md")):
+            raise ComandoSbagliato(f"in {cartella} non c'è trascrizione.md: prima leggi il video (senza --solo-scheda)")
         fai_scheda(vid, meta, cartella, g)
         stato = carica_stato(cartella, vid, meta)
         aggiorna_indice(opz.cartella, stato)
@@ -611,6 +681,9 @@ def main(argv=None):
         for n in stato["note"]:
             print(f"  nota: {n}", file=sys.stderr)
         return 0
+    except ComandoSbagliato as e:
+        print(f"COMANDO SBAGLIATO: {e}", file=sys.stderr)
+        return 1
     except ChiaveMancante as e:
         print("CHIAVE GEMINI mancante o non valida. In cloud: segreto di rete per "
               "generativelanguage.googleapis.com (intestazione x-goog-api-key). "
