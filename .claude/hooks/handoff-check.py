@@ -42,7 +42,7 @@ def soglia_prova():
             riga = next((l for l in righe if l.startswith(f"| {c.get('catena', 'Principale')} |")), "")
             m = re.search(r"`session_([A-Za-z0-9]+)`", riga)
             if m and m.group(1) == mio:
-                PROVA.update(c)
+                PROVA.update({k: c[k] for k in ("catena", "soglia", "fino_al") if k in c})  # C575 G3: solo la soglia
                 soglia = max(250000, min(int(c.get("soglia", 0)), 350000))
                 break
         else:
@@ -53,8 +53,8 @@ def soglia_prova():
 
 
 # C575 D1: interruttore unico .claude/riassunto.json. Metodo di una catena = catene[<catena>].metodo se c'è e «fino_al»
-# non è passato, sennò «metodo» in cima. Col file, «senza_consegne» e «finestra» di prova-soglia.json non contano più
-# (una fonte sola); senza il file vale prova-soglia.json come prima (progetto non aggiornato = consegne, lato sicuro).
+# non è passato, sennò «metodo» in cima. Una fonte sola (C575 G3): prova-soglia.json dà solo la soglia; senza
+# riassunto.json il metodo è «consegne» (progetto non aggiornato = consegne, lato sicuro).
 # Metodo «riassunto»: niente consegne; la richiesta di «/compact» scatta a 0,8 × (finestra − 20000) + 25000 (325k, rete D16).
 def metodo_della_catena(base, righe, mio, oggi):
     import re
@@ -63,8 +63,6 @@ def metodo_della_catena(base, righe, mio, oggi):
             rj = json.load(f)
     except (OSError, ValueError):
         return None
-    for k in ("senza_consegne", "finestra"):
-        PROVA.pop(k, None)
     catena = next((l.split("|")[1].strip() for l in righe
                    if (lambda m: m and m.group(1) == mio)(re.search(r"`session_([A-Za-z0-9]+)`", l))), "")
     c = (rj.get("catene") or {}).get(catena) or {}
@@ -74,7 +72,6 @@ def metodo_della_catena(base, righe, mio, oggi):
                  preavvisi=[int(x) for x in (rj.get("preavvisi") or [])][:2])
     if metodo != "riassunto" or fin < 100000:
         return soglia_consegne_corta(base)
-    PROVA["senza_consegne"] = True
     if c.get("rete", rj.get("rete")) == "consegne":  # C575 B301 (Mario 10/12 «non voglio rompere nulla»): catena passata al riassunto fuori
         PROVA["rete"] = "consegne"  # dalla prova. Se il riassunto a ~300k non parte (finestra letta solo dalla ripartenza della
         return RETE_DA              # macchina), il metodo di prima: consegne da RETE_DA, mai «/compact» a mano.
@@ -107,13 +104,13 @@ def soglia_consegne_corta(base):
 PROVA = {}
 if "CTX_SOGLIA" not in os.environ:
     SOGLIA_TOKENS = soglia_prova() or SOGLIA_TOKENS
-# C575 (Mario 08/12 «si nzxt», B261: 1): prova «senza consegne» della catena con "senza_consegne" in prova-soglia.json.
+# C575 (Mario 08/12 «si nzxt», B261: 1; G3: unica fonte .claude/riassunto.json): catena col metodo «riassunto».
 # Alla soglia niente consegne: Claude chiede a Mario «/compact» (il riassunto a mano). Dopo il riassunto niente consegne:
 # si rileggono i messaggi di Mario e «Aspettano te» e si continua. Dettagli vecchi cercati nel registro, mai a memoria
 # (studio arXiv 2611.39334, 29/11/2026: col solo riassunto 22-35 % di risposte giuste, col registro e la ricerca 81-94 %). "finestra": autoCompactWindow scritto in
 # .claude/settings.local.json (solo in questo contenitore, fuori da GitHub) se manca; se la chat lo legge, il riassunto
 # parte da solo a ~0,8 × (finestra − 20k). Rete di sicurezza: il riassunto automatico di .claude/settings.json (464k).
-SENZA = bool(PROVA.get("senza_consegne"))
+SENZA = PROVA.get("metodo") == "riassunto" and int(PROVA.get("finestra") or 0) >= 100000
 
 
 # C575 (NZXT 132, Mario 08/12 18:3x «deve farlo a 300.000»): il 2° riassunto è partito a 232k, non a 300k. Causa provata
