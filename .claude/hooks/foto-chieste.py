@@ -19,8 +19,7 @@ Foto «di questa sessione»: aggiunte o rifatte da un commit del registro dei mo
 Modi:
   (niente)   hook Stop: con foto aperte blocca la fine del turno (uscita 2, una riga su stderr), una volta per turno
              finché restano aperte: ogni uscita è un comando solo e lascia traccia (invio, riga, `git mv`).
-  --aperte [--trascrizione FILE]   le cartelle aperte, una per riga; uscita 1 se ce ne sono (`tools/consegne.py
-             controlla`: niente handoff con foto aperte).
+  --aperte [--trascrizione FILE]   le cartelle aperte, una per riga; uscita 1 se ce ne sono.
   --arretrati [GIORNI]   stima una tantum (di base 14 giorni): cartelle di foto aggiunte da chiunque e mai citate in
              una riga «- gg/mm ·» nella storia di `docs/DA-FARE.md` che c'è (copia corta = stima); sempre uscita 0.
 Domande nella pagina (C572, Kit 75; prima `bacheca.mjs --controlla` della 📌 Bacheca): una riga di OGGI in «## 0.

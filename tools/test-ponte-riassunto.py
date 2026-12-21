@@ -331,7 +331,7 @@ b8 = [CONF('10:00'), U('10:01', 'vai'),
       U('10:05', '<task-notification>\n<task-id>x</task-id>\n<tool-use-id>bg2</tool-use-id>\n<status>completed</status>', 'task-notification'),
       CHB('10:06', 'ag1', 'Agent', {'subagent_type': 'correttore', 'description': 'AIUTANTE SENZA ESITO', 'prompt': 'x'}),
       CHB('10:07', 'ag2', 'Agent', {'subagent_type': 'correttore', 'description': 'AIUTANTE IN PRIMO PIANO', 'prompt': 'x', 'run_in_background': False}),
-      CHB('10:08', 'sk1', 'Skill', {'skill': 'consegne'}),
+      CHB('10:08', 'sk1', 'Skill', {'skill': 'compattazione'}),
       IO('10:09', 'SECONDO MIO messaggio'),
       IO('10:10', 'TERZO MIO ultimo messaggio'), CONF('10:59')]
 scrivi('b8.jsonl', b8)
@@ -355,12 +355,12 @@ b8e = testo_di(lancia('dopo2', ING('b8e.jsonl'))[1])
 controlla(b8e.count('**E12**') == 1 and 'SECONDA VERSIONE' in b8e and 'PRIMA VERSIONE' not in b8e and 'E900 RIGA NUOVA' in b8e and 'E001' not in b8e,
           f'03-2: voce E12 riscritta in 2 commit dopo `da` → una riga sola, quella del file di adesso ({b8e.count("**E12**")} righe E12)')
 
-controlla('consegne (rileggila prima di rifarne i passi)' in b8t, 'B3 caso 3: skill usate nel tratto, con «rileggila», nella parte B')
+controlla('compattazione (rileggila prima di rifarne i passi)' in b8t, 'B3 caso 3: skill usate nel tratto, con «rileggila», nella parte B')
 controlla("ALTRI MIEI MESSAGGI" in b8t and 'PRIMO MIO uno due tre quattro cinque sei sette otto nove dieci' in b8t
           and 'undici' not in b8t and 'SECONDO MIO' in b8t and 'TERZO MIO' not in b8t, 'B3 caso 4: altri miei messaggi nella parte B (prime 12 parole; l\'ultimo no)')
 riga = next((x for x in t1.split('\n') if x.startswith('SALVATAGGI')), '')
 controlla('non si rifà' in riga, f'B1 caso 7: il titolo dei SALVATAGGI dice che un passo già salvato non si rifà ({riga[:60]!r})')
-# C575 F2: riga T-QUIZ subito dopo la testa della parte A, solo col quiz «sempre» (e metodo riassunto)
+# C575 F2: riga T-QUIZ subito dopo la testa della parte A, solo col quiz «sempre» (ogni catena col riassunto, 21/12)
 (d / '.claude').mkdir(exist_ok=True)
 # C6 03-5: senza tools/quiz-riassunto.py il ponte non chiede un quiz che non si può fare (nei ponti veri: 3 chiamate a vuoto)
 (d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'riassunto', 'quiz': 'giorno'}), encoding='utf-8')
@@ -369,13 +369,13 @@ controlla(not (d / 'tools' / 'quiz-riassunto.py').exists() and 'PONTE DEL RIASSU
           '03-5: quiz «giorno» ma tools/quiz-riassunto.py non c\'è → ponte A senza «QUIZ DI LUCIDITÀ»')
 (d / 'tools' / 'quiz-riassunto.py').write_text('# finto: alle prove sotto (F2, B301) basta che il file ci sia\n', encoding='utf-8')
 for quiz_, metodo_, atteso in (
-('sempre', 'riassunto', True), ('mai', 'riassunto', False), ('sempre', 'consegne', False)):
+('sempre', 'riassunto', True), ('mai', 'riassunto', False), ('sempre', 'altro', True)):
     (d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': metodo_, 'quiz': quiz_}), encoding='utf-8')
     rc, out = lancia('dopoA', json.dumps({'transcript_path': str(reg)}))
     ctx = json.loads(out)['hookSpecificOutput']['additionalContext'] if out.strip() else ''
     pezzi_a = ctx.split('\n\n')
     controlla((len(pezzi_a) > 1 and pezzi_a[1].startswith('QUIZ DI LUCIDITÀ previsto')) == atteso and ctx.count('QUIZ DI LUCIDITÀ') == int(atteso),
-              f'F2: quiz «{quiz_}», metodo {metodo_} → T-QUIZ {"seconda riga" if atteso else "assente"}')
+              f'F2: quiz «{quiz_}», chiave vecchia «metodo» {metodo_} (non conta) → T-QUIZ {"seconda riga" if atteso else "assente"}')
 # Punto 3 di Mod Claude (12/12): progetto senza tools/quiz-riassunto.py → niente riga del quiz che fallisce
 (d / 'tools' / 'quiz-riassunto.py').unlink()
 (d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'riassunto', 'quiz': 'sempre'}), encoding='utf-8')
@@ -392,8 +392,8 @@ def previsto(nome):
     return r.stdout.strip()
 
 
-(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'consegne', 'quiz': 'mai', 'catene': {
-    'Cucina Due': {'metodo': 'riassunto', 'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
+(d / '.claude' / 'riassunto.json').write_text(json.dumps({'quiz': 'mai', 'catene': {
+    'Cucina Due': {'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
 tab = d / 'docs' / 'misure' / 'c575-serie-cucina-due.md'
 tab.parent.mkdir(parents=True, exist_ok=True)
 if tab.exists():
@@ -406,7 +406,7 @@ tab.write_text(testa_t + f'| 1 | {ieri} | 9 | 10 | 0 | 0 | giusta | 3 | intero |
 controlla(previsto('Cucina Due') == 'True', 'B301: riga solo di ieri → quiz')
 tab.write_text(testa_t + f'| 2 | {oggi.strftime("%d/%m")} | — | — | — | — | — | — | intero | no | no | ANNULLATO (x) |\n', encoding='utf-8')
 controlla(previsto('Cucina Due') == 'False', 'B301: riga di oggi (anche annullata) → niente secondo quiz oggi')
-controlla(previsto('Altra') == 'False', 'B301: catena non scritta (metodo consegne in cima) → niente quiz')
+controlla(previsto('Altra') == 'False', 'B301: catena non scritta (quiz «mai» in cima) → niente quiz')
 # B311 (Mario 10/12 «diamogli un nome e una versione»): versione «r<N>» della chat, che non torna mai a 1 nella catena
 def versione(nome, n, sid):
     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
@@ -416,8 +416,8 @@ def versione(nome, n, sid):
     return r.stdout.strip() or r.stderr[-300:]
 
 
-(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'consegne', 'catene': {
-    'Cucina': {'metodo': 'riassunto', 'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
+(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'altro', 'rete': 'altro', 'catene': {
+    'Cucina': {'metodo': 'altro', 'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
 vfile = d / '.claude' / 'riassunti' / 'Cucina.json'
 if vfile.exists():
     vfile.unlink()
@@ -449,7 +449,7 @@ controlla(versione('Cucina', 2, 'cse_G') == '11 True', 'B311 radice: chat nuova 
 vfile.write_text(json.dumps({'sessione': 'X', 'base': 0, 'r': 20}), encoding='utf-8')
 controlla(funz("m.versione_chat('Cucina')", 'cse_X') == '20' and funz("m.versione_chat('Cucina')", 'cse_Y') == '21',
           'B311 radice: file di prima {sessione, base, r} letto (X resta r20, nuova r21)')
-controlla(versione('Altra', 1, 'cse_A') == '1 False', 'B311: catena alle consegne → metodo_riassunto falso (niente riga del titolo)')
+controlla(versione('Altra', 1, 'cse_A') == '1 True', 'B311: ogni catena col riassunto, chiavi vecchie «metodo» e «rete» ignorate')
 controlla(versione('../x', 1, 'cse_A').startswith('None'), 'B311: nome strano → nessun file')
 # C18 (Mario 18/12 «Casa del Kit»): nome di più parole → file col trattino; «r2» non è una parola del nome
 controlla(funz("m._versioni('Casa del Kit')", 'cse_A') == '.claude/riassunti/Casa-del-Kit.json', 'C18: più parole → Casa-del-Kit.json')
@@ -461,10 +461,19 @@ tab.unlink()
 AMB.pop('CLAUDE_CODE_REMOTE_SESSION_ID')
 rc, out = lancia('dopo', json.dumps({'transcript_path': str(reg)}))
 controlla('forse anche di altre chat' in out, 'fuori dal cloud (senza firma): salvataggi dai file toccati, con l\'avviso')
-# C575 E2: «erede <catena>» per chi continua una catena col riassunto (solo da GitHub, senza registro)
+# C575 E2: «erede <catena>» per la chat nuova che continua una catena (solo da GitHub, senza registro)
 (d / 'docs' / 'CHI-FA-COSA.md').write_text('# Chi fa cosa\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n'
-                                          '|---|---|---|---|---|---|\n| Prova | libri | 📗 📒 📕 📓 | 5 | `session_ABC123DEF456GHI` | — |\n\n## Lavori\n', encoding='utf-8')
+                                          '|---|---|---|---|---|---|\n| Prova | libri | 📗 📒 📕 📓 | 5 | `session_ABC123DEF456GHI` | — |\n'
+                                          '| Muta | stelle | ✳️ | r2 | `session_MUT000MUT000XY` | — |\n\n## Lavori\n', encoding='utf-8')
 (d / 'docs' / 'lavori-in-corso' / 'C1-mio.md').write_text('# C1\n' + 'riga vecchia\n' * 300 + 'PUNTO ESATTO DELL\'EREDE\n', encoding='utf-8')
+# 21/12: gli ultimi messaggi alla catena dagli ultimi 2 file di archivio/messaggi-mario/ (il terzo, più vecchio, no)
+arch = d / 'archivio' / 'messaggi-mario'
+arch.mkdir(parents=True, exist_ok=True)
+(arch / '2026-10.md').write_text('# Ottobre\n\n## 2026-10-30 09:00 · ABC123DEF456\nMSG TROPPO VECCHIO\n', encoding='utf-8')
+(arch / '2026-11.md').write_text('# Novembre\n\n## 2026-11-29 09:00 · ABC123DEF456\nMSG UNO\n\n## 2026-11-30 09:00 · ABC123DEF456\nMSG DUE\n', encoding='utf-8')
+(arch / '2026-12.md').write_text('# Dicembre\n\n## 2026-12-01 09:00 · ALTRACHAT001\nMSG DI UN\'ALTRA\n\n'
+                                 '## 2026-12-02 10:15 · ABC123DEF456\nMSG TRE\n> Rispondeva a:\n> CITAZIONE\n\n'
+                                 '## 2026-12-03 11:30 · ABC123DEF456\nMSG QUATTRO\nseconda riga\n', encoding='utf-8')
 subprocess.run(G + ['add', '-A'], check=True)
 subprocess.run(G + ['commit', '-qm', 'C1: punto esatto\n\nClaude-Session: https://claude.ai/code/session_ABC123DEF456GHI'], check=True)
 ramo_t = subprocess.run(G + ['rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True).stdout.strip()
@@ -474,6 +483,13 @@ subprocess.run(G + ['push', '-q', 'origin', f'HEAD:refs/heads/{ramo_t}'], check=
 rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
 controlla(rc_e.stdout.startswith('EREDE di Prova') and 'C1: punto esatto' in rc_e.stdout and 'PUNTO ESATTO DELL\'EREDE' in rc_e.stdout
           and 'SCORTA' not in rc_e.stdout and len(rc_e.stdout) < 9500, 'E2: erede → testa, commit della catena e coda del lavoro, sotto 9.500')
+controlla(rc_e.stdout.splitlines()[0] == 'EREDE di Prova: lo stato vero della catena, solo da GitHub (commit firmati, scorte, code del '
+          'lavoro, ultimi messaggi, attese).', f'21/12: prima riga dell\'erede, solo GitHub ({rc_e.stdout.splitlines()[0][:70]!r})')
+msg_e = rc_e.stdout.split("ULTIMI 3 MESSAGGI DELL'UTENTE ALLA CATENA:\n", 1)[-1].split('\n\n', 1)[0]
+controlla(msg_e.splitlines() == ['- 2026-11-30 09:00: MSG DUE', '- 2026-12-02 10:15: MSG TRE', '- 2026-12-03 11:30: MSG QUATTRO seconda riga'],
+          f'21/12: ultimi 3 messaggi della catena da archivio/messaggi-mario/ (non d\'altre, non citazioni, non il file vecchio): {msg_e[:160]!r}')
+rc_m = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Muta'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+controlla('MANCA: messaggi → archivio/messaggi-mario/' in rc_m.stdout, '21/12: catena senza messaggi nell\'archivio → riga MANCA')
 scorta_t = f'scorta-parallela-20261209-ABC123DE/{ramo_t}'
 subprocess.run(G + ['checkout', '-qb', scorta_t], check=True)
 (d / 'app' / 'a.js').write_text('lavoro nella scorta', encoding='utf-8')
@@ -485,18 +501,22 @@ rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input
 controlla(f'SCORTA con lavoro non unito: {scorta_t}' in rc_e.stdout, 'E2: erede con una scorta non unita → riga SCORTA')
 rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Nessuna'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
 controlla(rc_e.returncode == 1 and 'non trovata' in rc_e.stdout, 'E2: erede di una catena che non c\'è → «non trovata»')
-# C575 E2: «superate <mia>» (righe CONSEGNE SUPERATE per avvio-check)
-(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'consegne', 'catene': {'Prova': {'metodo': 'riassunto'}}}), encoding='utf-8')
-sup = lambda mia: subprocess.run([sys.executable, '-I', str(HOOK), 'superate', mia], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d).stdout
-s1 = sup('altrachat001')
-controlla(s1.startswith('CONSEGNE SUPERATE (Prova)') and 'ferme al mai' in s1 and 'erede Prova' in s1, f'E2: commit più nuovi delle consegne → riga ({s1[:60]!r})')
-controlla(sup('ABC123DEF456') == '', 'E2: sessione già nella riga della catena → muto')
-(d / 'docs' / 'CONSEGNE-PARALLELA-PROVA.md').write_text('# consegne\n', encoding='utf-8')
-subprocess.run(G + ['add', '-A'], check=True)
-subprocess.run(G + ['commit', '-qm', 'consegne della Prova'], check=True, env={**os.environ, 'GIT_COMMITTER_DATE': '2030-01-01T10:00:00Z', 'GIT_AUTHOR_DATE': '2030-01-01T10:00:00Z'})
-controlla(sup('altrachat001') == '', 'E2: consegne più nuove dei commit della catena → muto')
-(d / '.claude' / 'riassunto.json').unlink()
-controlla(sup('altrachat001') == '', 'E2: senza riassunto.json → muto')
+# 21/12: «riprendi <mia>» (riga CHAT NUOVA per avvio-check): sessione fuori dalla tabella «## Catene» → una riga
+rip = lambda mia: subprocess.run([sys.executable, '-I', str(HOOK), 'riprendi', mia], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d).stdout
+r1 = rip('altrachat001')
+controlla(r1.startswith('CHAT NUOVA (cambio account o chat morta?): se Mario ha scritto il nome di una catena (Prova, Muta), sei quella catena: ')
+          and '`python3 -I .claude/hooks/ponte-riassunto.py erede <catena>`' in r1 and 'skill `compattazione`' in r1
+          and r1.rstrip().endswith('Con un messaggio generico chiedi quale.') and r1.count('\n') == 1, f'riprendi: sessione nuova → una riga ({r1[:70]!r})')
+controlla(rip('ABC123DEF456') == '' and rip('MUT000MUT000') == '', 'riprendi: sessione già in una riga della tabella → muto')
+controlla(rip('') == '', 'riprendi: sessione ignota (fuori dal cloud) → muto')
+chi_t = (d / 'docs' / 'CHI-FA-COSA.md').read_text(encoding='utf-8')
+(d / 'docs' / 'CHI-FA-COSA.md').write_text('# Chi fa cosa\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n'
+                                          + ''.join(f'| C{k} | x | 🟢 | r1 | `session_SESS{k:08d}XX` | — |\n' for k in range(1, 9)), encoding='utf-8')
+r8 = rip('altrachat001')
+controlla('(C1, C2, C3, C4, C5, C6)' in r8 and 'C7' not in r8, f'riprendi: al massimo 6 catene nella riga ({r8[60:130]!r})')
+(d / 'docs' / 'CHI-FA-COSA.md').write_text('# Chi fa cosa\n\n## Lavori\n', encoding='utf-8')
+controlla(rip('altrachat001') == '', 'riprendi: senza tabella «## Catene» → muto')
+(d / 'docs' / 'CHI-FA-COSA.md').write_text(chi_t, encoding='utf-8')
 # E503 (11/12): chat CHIUSA della sua catena che si riassume → niente ponte, contatore, titolo né quiz
 (d / 'docs').mkdir(exist_ok=True)
 (d / 'docs' / 'CHI-FA-COSA.md').write_text('## Catene\n| Catena | Cosa | Segni | Numero | Sessioni | Chiusa il |\n|---|---|---|---|---|---|\n'

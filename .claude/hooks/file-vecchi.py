@@ -24,7 +24,7 @@ import sys
 
 TEMPO = 4  # secondi al massimo per ogni comando git (E224: l'hook resta ben sotto il suo limite)
 PERCORSI_TMP = re.compile(r'''(/tmp/[^\s'"`;|&<>()]+)''')
-NON_CONTANO = ('docs/', 'archivio/')  # cambiano a ogni consegna e scorta: non rendono vecchia una copia dell'app
+NON_CONTANO = ('docs/', 'archivio/')  # cambiano a ogni scorta: non rendono vecchia una copia dell'app
 VOLUTI = re.compile(r'prima|vecchi', re.I)
 MAX_ELENCO = 8
 MAX_MEMORIA = 400

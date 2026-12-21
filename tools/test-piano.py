@@ -406,7 +406,7 @@ def prova():
         os.remove(os.path.join(p, '.git', f'fermo-fable-{ID}.json'))
         # 14. Silenzio di Mario oltre MINUTI: secondo SILENZIO.
         os.environ['CLAUDE_PROJECT_DIR'] = p
-        for valore, atteso, una_volta in (('opus', 'consegne', True), ('fable', 'esegui tu con Fable', True),
+        for valore, atteso, una_volta in (('opus', 'passa a Opus', True), ('fable', 'esegui tu con Fable', True),
                                           ('aspetta', '⏸ PIANO PRONTO', False)):
             mm = modulo()
             mm.SILENZIO = valore

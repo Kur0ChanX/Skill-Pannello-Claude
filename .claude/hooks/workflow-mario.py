@@ -116,8 +116,8 @@ def main():
         return 0
     if parole:
         return nega(f'Mario l\'ha spento in questa chat («{parole}»). Riparte solo se scrive di nuovo «ultracode» qui.')
-    return nega('Mario non ha scritto «ultracode» in QUESTA chat (un messaggio girato da un\'altra chat, una sveglia o le '
-                'consegne non valgono). Chiedigli UNA riga, dicendo quanti aiutanti partono e la stima; intanto lavora '
+    return nega('Mario non ha scritto «ultracode» in QUESTA chat (un messaggio girato da un\'altra chat, una sveglia o un riassunto '
+                'non valgono). Chiedigli UNA riga, dicendo quanti aiutanti partono e la stima; intanto lavora '
                 'con gli aiutanti dedicati.')
 
 

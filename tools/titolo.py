@@ -5,7 +5,7 @@ Uso: python3 -I tools/titolo.py "<segno>" "<cosa fa>" [--titolo "<titolo di ades
                                  [--progetto CARTELLA] [--ho-chiesto]
 Stampa UNA riga: «<segno> <icona> <Nome> <numero>[ ❓N] · <cosa fa>».
 - Icona, Nome e numero: dal titolo di adesso, cioè `--titolo` oppure l'ultimo set_session_title del registro della chat
-  (`--registro`, sennò il .jsonl più recente in ~/.claude/projects/<cartella del progetto>/, come tools/consegne.py).
+  (`--registro`, sennò il .jsonl più recente in ~/.claude/projects/<cartella del progetto>/).
   Numero «r<N>»: se .claude/riassunti/<Nome>.json ha la versione di QUESTA sessione (CLAUDE_CODE_REMOTE_SESSION_ID),
   vale quella (dopo un riassunto r8 → r9).
 - N: `segno_domande` di .claude/hooks/titolo-giallo.py (lo stesso conto del controllo dello Stop, modulo importato).
