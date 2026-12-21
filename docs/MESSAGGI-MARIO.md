@@ -1,0 +1,6 @@
+# Messaggi di Mario (ultimi 40, ora italiana)
+
+Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
+
+## 2026-12-21 19:20 · 01WTjqUwTK9K
+Gemini lo mettiamo gratuito, la voce diciamo che va bene. Due proposte di kit aspettano il mio sì, valuta bene e poi scegli tu. Avvisi di sicurezza, 2 valori segreti scritti in chiaro nell'ambiente RVC. Questi tanto li utilizzo, l'ambiente lo vedo solo io, non preoccuparti. Basta che nessuno può vedere il mio ambiente, ecco, solo se entra nel mio account, ma se nel mio account lo utilizzo solo io è sicuro, no? Ma io non appesantirei il kit, magari lo posso accendere io a comando, no? A spinta, cosa dici? Almeno non va a appesantire che ogni volta deve leggere la skill, no? Il kit ogni volta legge la skill anche quando non c'è bisogno, no? Va bene Gemini Flash? Come posso cancellare la chiave incollata su in chat?
