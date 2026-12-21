@@ -1,5 +1,5 @@
 {
- "impronta": "ca46ef6c",
+ "impronta": "5b450aa0",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -417,7 +417,7 @@
   },
   {
    "percorso": "docs/PREFERENZE-CLAUDE.md",
-   "sha256": "215cd90efca00dd7e6eaa423e3e462aaeb6bf9356257e692d2a3a567162a0b17",
+   "sha256": "cc55ed4e3fd4d9c28669ddb5ff11f1863461295127bb8027423b5aeaafed7ad1",
    "tipo": "uguale",
    "da": "docs/PREFERENZE-CLAUDE.md"
   },
@@ -441,7 +441,7 @@
   },
   {
    "percorso": "docs/kit-progetto/PREFERENZE-CHAT.txt",
-   "sha256": "4b3fb78938e2633b1a00029fe2f56c25f4f73abc2738e0b09009d457ca4993b9",
+   "sha256": "f0e404dc33765e69a3bd8b7981d3dd9b4020219e664885392348a1d9a595cedb",
    "tipo": "uguale",
    "da": "docs/kit-progetto/PREFERENZE-CHAT.txt"
   },
@@ -453,13 +453,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "d0308506cd2554d1b39c9e174f7ed289bce4f65261d3a6417f81b8c6d6ad0d34",
+   "sha256": "ebbc25b961b9b94d5ddb4f1c5c0526e664db9352436a6aa25c9314803404e085",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "fa75fb1a151b4ae43a6dc157d93e71c1f39936c7f0213a2975a381d1bb58ee9e",
+   "sha256": "5a2822a9fd3223b8dde8864c297620cf4378d25b8c09fe31293b27fe03faf78b",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -819,7 +819,7 @@
   },
   {
    "percorso": "tools/test-kit-check.py",
-   "sha256": "137b23ce0a68727af508d6f842879803af7370330f6dd4f7fd3b3145d89cb892",
+   "sha256": "8d2b25fbf5b721d2936f060cb030d4f9dff5d413bb466b7b5a6d17dccbda9f38",
    "tipo": "uguale",
    "da": "tools/test-kit-check.py"
   },
