@@ -1,0 +1,95 @@
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index f38d8ce3..89937a27 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -35,7 +35,7 @@ DIR = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+ 
+ ISTRUZIONI = """ISTRUZIONI IN PIÙ PER IL RIASSUNTO (ponte v3). Tieni i 9 titoli dello schema: qui c'è solo cosa mettere in ogni voce.
+ Subito dopo, un programma rimette nella chat, parola per parola: gli ultimi messaggi dell'utente, il mio ultimo messaggio, lo stato di git, domande e promesse aperte, la coda dei file del lavoro, l'indice del tratto (voci, file, prove). Quindi: ogni fatto UNA volta sola, niente copie di quelle parti.
+-Italiano, a punti, al massimo 1.500 parole. Codici, percorsi, commit e numeri ESATTI; ogni percentuale o confronto col suo VERSO a parole («costa il 6 % in meno»), mai solo «+» o «−»; un valore di cui non sei certo non scriverlo a occhio: scrivi «→ cercare: <parole>».
++Italiano, a punti, al massimo 1.500 parole. Codici, percorsi, commit e numeri ESATTI, ogni numero con la sua OCCASIONE (quale prova o misura, quando, su quale codice: prima o dopo la correzione; se cambia nel tratto, l'ultimo e «prima N»); ogni percentuale o confronto col suo VERSO a parole («costa il 6 % in meno»), mai solo «+» o «−»; un valore di cui non sei certo non scriverlo a occhio: scrivi «→ cercare: <parole>».
+ In testa, prima della voce 1, due righe: «ULTIMA RICHIESTA: <parole dell'utente>» e «PROSSIMO PASSO: <uno solo, col comando>».
+ 1. Richieste dell'utente ancora aperte, una riga l'una, con le sue parole chiave fra «»; di quelle chiuse solo il codice.
+ 2. Solo i fatti imparati in questo tratto e usati per decidere: valore, unità, fonte, data, «misura» o «stima». Al massimo 10 righe; se è già in un file: il percorso e il numero che ha deciso.
+diff --git a/tools/cerca-chat.py b/tools/cerca-chat.py
+index bb03bbb2..b1f751a4 100644
+--- a/tools/cerca-chat.py
++++ b/tools/cerca-chat.py
+@@ -551,6 +551,24 @@ def esito_prova(errore, testo):
+     return '✓' if re.search(r'\b\d+ passed', testo) else '?'
+ 
+ 
++def conto(testo):
++    """«verdi/totale» dall'ultima riga finale di una prova (Playwright, Vitest, «N/M prove»), '' se non si sa: il numero
++    esatto viaggia nell'indice con la sua prova, così il riassunto non lo attacca a un'altra (E744)."""
++    righe = [r for r in testo.split('\n') if re.search(r'\d+ (?:passed|failed|flaky)\b|(?<![\d/.:])\d+/\d+\s+(?:prove|casi|controlli|test|verdi)\b', r, re.I)]
++    if not righe:
++        return ''
++    r = next((x for x in reversed(righe) if re.match(r'\s*Tests\b', x)), righe[-1])
++    m = re.search(r'(?<![\d/.:])(\d+)/(\d+)\s+(?:prove|casi|controlli|test|verdi)\b', r, re.I)
++    if m:
++        return f'{m[1]}/{m[2]}'
++    n = {}  # Playwright scrive «1 failed», «1 flaky» e «29 passed» su righe diverse: si sommano (Vitest: la riga «Tests»)
++    for v, k in re.findall(r'(\d+) (passed|failed|flaky)\b', r if re.match(r'\s*Tests\b', r) else '\n'.join(righe)):
++        n[k] = int(v)
++    if 'passed' not in n and 'failed' not in n:
++        return ''
++    return f"{n.get('passed', 0)}/{sum(n.values())}"
++
++
+ def esiti_prove(nomi, errore, uscita):
+     """L'esito di ogni prova lanciata da un comando. Una sola: esito_prova. Più d'una: le righe finali (sommari) in ordine, ma
+     solo se sono tante quante le prove (sennò non si sa di chi è l'uscita: ?); con il comando in errore un ✓ diventa ?."""
+@@ -616,7 +634,7 @@ def indice(percorso, da=None, a=None, dir_progetto=None):
+                 scritti += [x for x in pezzo.split() if not x.startswith('-') and x not in ('.', '-A')]
+             nomi = list(dict.fromkeys(x or y for x, y in PROVA.findall(cmd)))
+             for x, esito in zip(nomi, esiti_prove(nomi, errore, uscita)):
+-                prove.setdefault(x, []).append((esito, n))
++                prove.setdefault(x, []).append((esito + (' ' + conto(uscita) if len(nomi) == 1 and conto(uscita) else ''), n))
+             if 'git commit' in cmd and not errore:
+                 h = re.search(r'\[[^\]\s]+ ([0-9a-f]{7,40})\]', uscita)
+                 salvati.append(h.group(1) if h else '')
+@@ -649,7 +667,8 @@ def indice(percorso, da=None, a=None, dir_progetto=None):
+             uscita.append('File letti più volte: ' + ' · '.join(letti2[:4]))
+         if prove:
+             uscita.append('Prove (ultimo esito): ' + ' · '.join(
+-                f"{x} {prove[x][-1][0]}" + (' (prima ✗)' if prove[x][-1][0] != '✗' and any(e == '✗' for e, _ in prove[x][:-1]) else '')
++                f"{x} {prove[x][-1][0]}" + (f" (prima {next(e for e, _ in reversed(prove[x][:-1]) if e[0] == '✗')})"
++                                            if prove[x][-1][0][0] != '✗' and any(e[0] == '✗' for e, _ in prove[x][:-1]) else '')
+                 for x in ordine_prove[:quante[2]]))
+         if aiutanti:
+             uscita.append('Aiutanti: ' + ' · '.join(
+diff --git a/tools/test-cerca-chat.py b/tools/test-cerca-chat.py
+index be7510e8..965e8fdf 100644
+--- a/tools/test-cerca-chat.py
++++ b/tools/test-cerca-chat.py
+@@ -195,11 +195,15 @@ atteso = ["INDICE DEL TRATTO 08/12 11:00→08/12 11:30 · 14 chiamate · 2 messa
+           'Voci: C575 B12 E358',
+           'File scritti: tools/z.py · docs/b.md · app/a.js',
+           'File letti più volte: docs/c.md',
+-          'Prove (ultimo esito): npm test ✗ · test-x.py ✓ (prima ✗)',
++          'Prove (ultimo esito): npm test ✗ 0/2 · test-x.py ✓ (prima ✗)',
+           'Aiutanti: correttore ×1 (Quiz 11: voto delle risposte lunghe)',
+           'Skill: pr (rileggila prima di rifarne i passi) · Rapporti: archivio/C575/rapporti/r2.md · archivio/C575/rapporti/r1.md',
+           'Blocchi di hook o guardie: 1 («Pacchetto del kit indietro (E358), hai cambiato mo»)',
+           "Domande all'utente: nessuna · Voci B nuove: B12 · Salvataggi: 1, ultimo 1a2b3c4"]
++for testo, atteso_c in (('  Test Files  1 passed (1)\n      Tests  1 failed | 4 passed (5)', '4/5'),
++                        ('  1 failed\n  x\n  29 passed (1.2m)', '29/30'), ('  1 flaky\n  11 passed (40s)', '11/12'),
++                        ('79/79 prove verdi', '79/79'), ('ERRORI: 0', ''), ('nessuna prova', '')):
++    controlla(cc.conto(testo) == atteso_c, f'E744: conto({testo[:30]!r}) = {atteso_c!r} ({cc.conto(testo)!r})')
+ try:
+     ind = cc.indice(f.name, Z('10:00'), Z('10:30'), dir_progetto='/p')
+ except Exception as e:
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 1827997d..1d48b66d 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -70,7 +70,7 @@ def lancia(modo, ingresso):
+ 
+ 
+ rc, out = lancia('prima', '{}')
+-controlla(rc == 0 and all(x in out for x in ('ogni fatto UNA volta', 'ULTIMA RICHIESTA', 'Se il ponte manca', 'VERSO a parole')) and len(out.strip()) <= 2900,
++controlla(rc == 0 and all(x in out for x in ('ogni fatto UNA volta', 'ULTIMA RICHIESTA', 'Se il ponte manca', 'VERSO a parole', 'OCCASIONE')) and len(out.strip()) <= 2900,
+           f'B4: `prima` stampa le istruzioni nuove (T-ISTR), al massimo 2.900 caratteri ({len(out.strip())})')
+ rc, out = lancia('dopo', json.dumps({'transcript_path': str(reg), 'source': 'compact'}))
+ t = json.loads(out)['hookSpecificOutput']['additionalContext']
