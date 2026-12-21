@@ -2,31 +2,32 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-21",
-"turni": 14,
-"peso": 5904531,
-"uscita": 218603,
+"turni": 24,
+"peso": 8829340,
+"uscita": 316068,
 "contesto_max": 343089,
 "anomalie": [
 "61k token scritti in un turno",
-"42k token scritti in un turno"
+"42k token scritti in un turno",
+"33k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 0,
-"strumenti": 178,
+"strumenti": 277,
 "motori": {
-"opus": 5904531
+"opus": 8829340
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-368,
-41946885,
-493168,
+564,
+64378735,
+648450,
 0,
-218603
+316068
 ]
 },
-"costo": 16.7082,
+"costo": 24.387,
 "costo_fredde": 1.1614,
 "memoria_scaduta": 1,
 "ricreati": 145171,
@@ -43,9 +44,10 @@
 "Stop 8 · Titolo giallo in questo turno": 1,
 "Stop 7 · Cose rimaste indietro (C16; Mario": 1,
 "Stop 5 · Notifica non letta (in coda": 4,
-"Stop 8 · Segno delle domande nel titolo": 2,
-"Stop": 2,
-"Stop 18 · There are 2 unpushed commit(s)": 1
+"Stop 8 · Segno delle domande nel titolo": 4,
+"Stop": 3,
+"Stop 18 · There are 2 unpushed commit(s)": 1,
+"Stop 18 · There are uncommitted changes in": 7
 },
 "esempi_blocchi": {
 "Stop 7 · Scheda della pagina mancante (E53;": [
@@ -67,15 +69,22 @@
 "10:14 · Notifica non letta (in coda dalle 10:14: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ],
 "Stop 8 · Segno delle domande nel titolo": [
-"09:18 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r22 ❓2 · pensa in italiano» (era «📗 🧩 Casa del Kit r22 ❓2 · pensa in italiano»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat",
-"09:22 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r22 ❓2 · pensa in italiano» (era «📗 🧩 Casa del Kit r22 ❓2 · pensa in italiano»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat"
+"09:22 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r22 ❓2 · pensa in italiano» (era «📗 🧩 Casa del Kit r22 ❓2 · pensa in italiano»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat",
+"10:49 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r24 ❓1 · apertura kit» (era «📗 🧩 Casa del Kit r24 ❓1 · apertura kit»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande ",
+"11:05 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r24 ❓1 · preferenze nuove» (era «📗 🧩 Casa del Kit r24 ❓1 · preferenze nuove»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, "
 ],
 "Stop": [
 "09:18 · Modo «da solo» acceso fino alle 12:03 (Mario: «continua da solo»), ripartenze 3 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto ",
-"09:22 · Modo «da solo» acceso fino alle 12:03 (Mario: «continua da solo»), ripartenze 4 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto "
+"09:22 · Modo «da solo» acceso fino alle 12:03 (Mario: «continua da solo»), ripartenze 4 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto ",
+"11:05 · Modo «da solo» acceso fino alle 12:03 (Mario: «continua da solo»), ripartenze 1 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto "
 ],
 "Stop 18 · There are 2 unpushed commit(s)": [
 "10:34 · There are 2 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 18 · There are uncommitted changes in": [
+"11:10 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
+"11:12 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
+"11:14 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ]
 }
 }
