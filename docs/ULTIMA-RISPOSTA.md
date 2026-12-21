@@ -1,11 +1,24 @@
-# Ultima risposta di Claude (21/12/2026 20:24 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:47 ora italiana)
 
-👉 DA FARE TU
-A cosa serve: rendere inutile la vecchia chiave, che è rimasta scritta in chat. Così nessuno può usarla a tuo nome.
-1. Apri https://aistudio.google.com/apikey
-2. Trova la chiave vecchia: è quella creata prima di oggi.
-3. Cancellala. Il nome esatto del pulsante non l'ho potuto verificare: se non lo trovi, mandami una foto della pagina.
+Ho capito: vuoi lavorare in modo ordinato e professionale, dividere le sessioni per funzione, e vuoi che te lo dica quando lavori all'arrangio. Ho supposto che la chiave nuova sia già nell'ambiente «Ynoy» e che la vecchia non serva più.
+🧠 Opus · Extra
 
-Dimmi a che passo sei.
+Il controllo del codice della skill è partito con un aiutante. Ti scrivo il risultato appena finisce.
 
-Le schede nella pagina «Da fare per Mario» non posso farle: in questo progetto il kit blocca le pagine pubblicate.
+───
+💡 PARERE
+Hai ragione: dalle tue foto l'ordine manca. Ma non è colpa tua. Lo crea soprattutto il sistema dei titoli del kit.
+
+| Cosa vedo | Perché è un problema |
+|---|---|
+| 12-13 sessioni aperte insieme | Non le segue nessuno, nemmeno un …
+
+## Domande a Mario
+
+❓ DOMANDE
+📌 Di cosa parliamo: lo schema qui sopra cambia come si chiamano e si dividono le sessioni in tutti i tuoi progetti. Lo cambia la Casa del Kit, e io le mando la proposta.
+1 · La mando alla Casa così com'è. **Consiglio questa.**
+2 · Prima la correggi tu.
+3 · Lasciamo le cose come sono.
+
+Rispondi col numero.

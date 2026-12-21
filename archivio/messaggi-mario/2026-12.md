@@ -21,3 +21,21 @@ Poi per la chiave Gemini ho ricaricato la chiave sull'ambiente Inoi.
 
 ## 2026-12-21 20:35 · 01WTjqUwTK9K
 Chiave cancellata. In cosa andiamo avanti adesso?
+
+## 2026-12-21 20:39 · 01WTjqUwTK9K
+Facciamola nel kit e poi cambiamo, non chiamiamola principale, cioè guarda, ti do un consiglio. Quando c'è una nuova sessione, cioè io come faccio a capire che cosa è principale, cioè cosa significa principale di cosa? Ti faccio vedere io sul telefono, io leggo sul telefono il cerchio giallo, il puzzle, poi principale, R1 e 3 puntini, non leggo nient'altro, cioè io non capisco così. Devi mettere un titolo nella sessione attinente a quello che a quello che parla la sessione. Non va bene così, ma non va bene come, cioè va messo come regola.
+
+## 2026-12-21 20:41 · 01WTjqUwTK9K
+Scusa, ma fai in modo che glieli invii tu i messaggi? Perché devo fare io da postino?
+
+## 2026-12-21 20:41 · 01WTjqUwTK9K
+Questo è quello che vedo io.
+
+## 2026-12-21 20:43 · 01WTjqUwTK9K
+Sta ancora pensando alla domanda che gli ho fatto.
+
+## 2026-12-21 20:44 · 01WTjqUwTK9K
+fai il controllo del codice della skill con l'aiutante
+
+## 2026-12-21 20:47 · 01WTjqUwTK9K
+ho incollato la nuova chiave. Poi ti faccio una domanda, guarda, vuole lavorare in modo professionale perché sono molto arrangiato. Mi devi dare anche tu dei consigli se vedi che lavoro in modo poco professionale, mi serve ordine, proprio ordine di lavoro, deve essere ordinato, sembra che lavoro un po' all'arrangio, che metto sempre, non mi sembra che tu una persona che usa quello di modo professionale. Guarda ad esempio il casino che ho nelle sessioni, guarda anche i nomi non si capiscono bene, cioè guarda un po', ma li vorrei dividere in base alle funzioni per lavorare al meglio, per dividere i compiti, ecco, guarda un po'. Faccio giusto 2 screenshot così, un po' a caso.
