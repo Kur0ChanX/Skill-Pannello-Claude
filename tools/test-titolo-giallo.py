@@ -4,6 +4,8 @@
 # Uso: python3 -I tools/test-titolo-giallo.py
 import json, os, subprocess, sys, tempfile
 
+os.environ["FORMA_FERMA"] = "1"  # C17: qui il difetto si deve vedere; allo Stop vero è una nota (tools/test-nota-turno.py)
+
 QUI = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(QUI, "..", ".claude", "hooks", "titolo-giallo.py")
 TMP = tempfile.mkdtemp()

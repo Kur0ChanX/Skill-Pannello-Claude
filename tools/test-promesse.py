@@ -3,6 +3,8 @@
 # Uso: python3 -I tools/test-promesse.py
 import json, os, shutil, subprocess, sys, tempfile
 
+os.environ["FORMA_FERMA"] = "1"  # C17: qui il difetto si deve vedere; allo Stop vero è una nota (tools/test-nota-turno.py)
+
 QUI = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(QUI, "..", ".claude", "hooks", "promesse.py")
 ok_n = 0
@@ -158,6 +160,11 @@ rc, out = modo("--controlla", fatte=finita)
 controlla(rc == 1 and "C320" in out, "finita senza la prova vista", out)
 finita = FATTE + "| C320 | ✅ **Riquadri** 👁 Visto da Mario: 29/10 · foto archivio/C320/08-sito.png | Claude | — |\n"
 controlla(modo("--controlla", fatte=finita)[0] == 0, "finita con la foto")
+# C17 (Mario 21/12 «prova tu, mi dici se nell'app funziona»): la chiude Claude, ma solo con una prova
+for prova, buona in (("foto archivio/C320/08-sito.png", True), ("giro https://github.com/x/y/actions/runs/123", True),
+                     ("commit 847733d98", True), ("l'ho guardata", False), ("lettura", False)):
+    finita = FATTE + f"| C320 | ✅ **Riquadri** 👁 Visto da Claude: 21/12 · {prova} | Claude | — |\n"
+    controlla((modo("--controlla", fatte=finita)[0] == 0) is buona, f"Visto da Claude: «{prova}» → {'passa' if buona else 'rossa'}")
 
 # Il Da fare vero del progetto è in ordine (progetto appena installato senza docs/DA-FARE.md: salto)
 if os.path.exists(os.path.join(QUI, "..", "docs", "DA-FARE.md")):

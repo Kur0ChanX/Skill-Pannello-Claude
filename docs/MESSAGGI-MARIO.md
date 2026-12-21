@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-20 23:02 · 01WTjqUtM4X1
-vai avanti da solo
-
 ## 2026-12-20 23:06 · 01WTjqUtM4X1
 fatto save charges
 
@@ -121,3 +118,6 @@ In che senso un mese di lavoro? Rifammi tutte le proposte con i pro e i contro, 
 
 ## 2026-12-21 21:43 · 01WTjqUtM4X1
 Allora, ti dico già, la D noi utilizziamo le foto, quindi sicuramente le foto costano molto meno di fare dei video. La E, ho paura che faccia conflitti, c'è alta possibilità che faccia dei conflitti, cosa ne so, cose che non mi servono a un progetto, me le salva anche per l'altro che magari mi servono. Il cliente finto facciamo il giro sempre su nzxt e lo facciamo di notte anche per 6-8 ore, che controlla tutti gli errori e la mattina li verifica. Non so perché non li hai verificate tu queste cose, te le devo ricordare io. Ti ho messo Fable al massimo, mi proponi cose assurde. Sembra che ti sia cancellata la memoria. Kit più leggero puoi dare uno sguardo, ma non penso che ci sia tanto da togliere. Un messaggio solo, secondo me, ci potrebbe stare, ottimizzato al massimo, che sia performante e curato nei dettagli. E poi vorrei aggiungere, mi chiedi sempre di visionare se nell'app funziona. Cioè prova tu, mi dici se nell'app funziona. Si può bypassare questo controllo? Cioè quando fa il giro non lo verifica direttamente, quando faccio i giri dell'NZXT non lo verifica direttamente i giri su GitHub nel mio computer. Perché devo sempre controllare? Se mi dici sempre tipo promesse o qualcosa del genere, controlla se funziona questa cosa che ho appena fatto. Cioè mi si riempie tantissimo la chat di queste cose. Poi c'è il grande problema che non so se abbiamo finalmente, devi controllare se già il lavoro in corso o meno, il grande problema delle domande che mi rimangono indietro dei progetti, e quindi scrivo altro, la domanda salta, non rispondo e diciamo che quasi la perdo. Quindi ogni fine della domanda, in fondo alla pagina, mi deve uscire le domande nuove per priorità, in ordine per priorità, prima diciamo le più recenti e poi magari una seconda, una terza in ordine di, fai che la seconda in ordine di priorità e la terza una vecchia domanda lasciata in sospeso che sia ancora valida, che non crei conflitti, perché una domanda vecchia potrebbe essere problematica se visto che siamo andati avanti col codice o con le scelte, una domanda vecchia potrebbe creare dei problemi, va revisionata, ma diciamo che vanno un po' revisionate tutte, magari non l'ultima, non c'è bisogno nell'ultima perché me l'ha appena fatta. Ecco, queste sono le cose che mi servono attualmente.
+
+## 2026-12-21 21:55 · 01WTjqUtM4X1
+Guarda, vedi che mi scrivi doppiamente, mi scrivi le cose due volte. Vedi, questo problema bisogna proprio risolverlo dalla radice proprio nel kit.

@@ -41,20 +41,67 @@ def lancia(*extra, titolo=TITOLO):
     return r.returncode, r.stdout, r.stderr
 
 
+import datetime as _d
+_oggi = _d.date.today()
+_g = lambda n: (_oggi - _d.timedelta(days=n)).strftime("%d/%m")
+def righe(*r):
+    with open(os.path.join(P, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(["# Da fare", "", "## 0. Aspetta Mario", ""] + list(r) + ["", "## 1. Altro", ""]))
+def giro_da_capo():
+    for f in os.listdir(os.path.join(P, ".git")):
+        os.remove(os.path.join(P, ".git", f))
+R13 = f"- {_g(2)} · 📒 Casa del Kit r2 · 📮 B13 · 👉 C17: abilitare la chiave sul sito: https://esempio.test/chiavi"
+R15 = f"- {_g(1)} · 🔎 · 📒 Casa del Kit r3 · 📮 B15 · Controllo: apri la pagina e guarda il bottone"
+R16 = f"- {_g(2)} · 🟡 Principale r9 · 📮 B16 · ❓ C9, domanda di un'altra chat: 1 · Sì · 2 · No"
+R20 = f"- {_g(0)} · 📒 Casa del Kit r3 · 📮 B20 · ❓ C17, quale nome per la chat: 1 · Main (consiglio) · 2 · Capo"
+R14 = f"- {_g(1)} · 🛑 · 📒 Casa del Kit r3 · 📮 B14 · ❓ C17, quale colore per il bottone: 1 · Blu (consiglio) · 2 · Rosso"
+R12 = f"- {_g(9)} · 📒 Casa del Kit r1 · 📮 B12 · ❓ C17, la domanda vecchia: 1 · A · 2 · B"
+R11 = f"- {_g(12)} · 📒 Casa del Kit r1 · 📮 B11 · ❓ C17, la più vecchia: 1 · Sì · 2 · No"
+with open(os.path.join(P, "docs", "domande", "B12.txt"), "w", encoding="utf-8") as f:
+    f.write("❓ DOMANDE\nDOMANDA B12\n📌 Di cosa parliamo: la domanda vecchia, intera.\n1 · A, la prima. 👍 Pro: facile. 👎 Contro: "
+            "lenta.\n2 · B 👍 Pro: rapida.\n💡 Consiglio: la 2, perché è rapida.\n")
+righe(R20, R14, R16, R15, R13, R12, R11)
+
+# Mario 21/12 21:43: la più recente, poi la seconda per priorità, poi una vecchia ancora valida
 c, out, err = lancia()
-controlla(c == 0 and "DOMANDA B14 · 🔁 te la ripropongo" in out, "1° messaggio: prima la 🛑 (B14), anche se più nuova", out + err)
-controlla("📌 Di cosa parliamo: quale colore per il bottone" in out and "\n1 · Blu (consiglio)\n2 · Rosso" in out
-          and "C17" not in out, "dalla riga: domanda e scelte una per riga, senza la sigla del lavoro", out)
+controlla(c == 0 and out.index("DOMANDA B20 · 🔁") < out.index("🔁 DOMANDA B14") < out.index("🔁 DOMANDA B11"),
+          "tre domande: la più recente, la più importante (🛑), la più vecchia", out + err)
+controlla("📌 Di cosa parliamo: quale nome per la chat" in out and "\n1 · Main (consiglio)\n2 · Capo" in out and "C17" not in out,
+          "la prima intera, coi numeri 1 · 2, senza la sigla del lavoro", out)
+controlla("\n21 · Blu (consiglio)\n22 · Rosso\n23 · non serve più (la tolgo)" in out and "\n31 · Sì\n32 · No\n33 · non serve più" in out,
+          "seconda e terza con numeri loro (21, 31) e «non serve più»: un numero solo basta", out)
+controlla("basta il numero" in out and "«1, 21»" in out, "come rispondere, con l'esempio", out)
 controlla("👉 DA FARE TU\n🔁 Te la ripropongo · B13 · abilitare la chiave sul sito: https://esempio.test/chiavi" in out,
           "una cosa da fare, col suo link", out)
 controlla("B15" not in out and "B16" not in out, "mai il controllo 🔎 né la riga di un'altra chat", out)
+controlla("CONTROLLO B14" in err and "CONTROLLO B11" in err and "CONTROLLO B20" not in err and "CONTROLLO" not in out,
+          "da ricontrollare: le vecchie sì, quella di oggi no (Mario: «non c'è bisogno nell'ultima»); mai nel testo per lui", err)
 c, out, err = lancia()
-controlla(c == 0 and "DOMANDA B12 · 🔁 te la ripropongo" in out and "la domanda vecchia, intera." in out,
-          "2° messaggio: a giro la B12, dal suo file intero", out + err)
+controlla("🔁 DOMANDA B12" in out and "B11" not in out, "2° messaggio: la terza gira (B12)", out + err)
+controlla("📌 la domanda vecchia, intera." in out and "\n31 · A, la prima\n32 · B (consiglio)\n33 · non serve più" in out
+          and "Pro" not in out, "corta dal suo file: senza pro e contro, col consiglio segnato", out)
 c, out, err = lancia("--guarda")
-controlla("DOMANDA B14" in out, "3° (--guarda): di nuovo la B14, il giro ricomincia", out)
 c, out2, err = lancia("--guarda")
-controlla(out2 == out, "--guarda non fa avanzare il giro", out2)
+controlla("🔁 DOMANDA B11" in out and out2 == out, "--guarda non fa avanzare il giro", out + out2)
+c, out, err = lancia("--nuove", "B20", "--guarda")
+controlla("B20" not in out and out.startswith("🔁 DOMANDA B14") and "\n21 · Blu" in out and "\n31 · Sì" in out and "👉" not in out,
+          "domanda nuova già nel messaggio: solo le altre due, coi numeri 21 e 31, niente cosa da fare", out + err)
+c, out, err = lancia("--nuove", "B20,B14", "--guarda")
+controlla(out.count("DOMANDA B") == 1 and "\n31 · " in out, "due nuove: una sola vecchia, sempre tre in tutto", out + err)
+c, out, err = lancia("--nuove", "B20,B14,B12", "--guarda")
+controlla(c == 0 and out == "", "tre nuove: niente altro", out + err)
+giro_da_capo()
+righe(R20.replace(" · 📒", " · ❗ · 📒", 1), R14.replace("🛑", "❗"), R12.replace(" · 📒", " · ❗ · 📒", 1), R11)
+visti = [lancia()[1].split("🔁 DOMANDA B")[1][:2] for _ in range(3)]
+controlla(visti == ["14", "12", "14"], "a pari importanza (❗) la seconda gira: nessuna resta nascosta", str(visti))
+giro_da_capo()
+righe(R12)
+c, out, err = lancia()
+controlla(out.startswith("❓ DOMANDE\nDOMANDA B12 · 🔁") and "21 ·" not in out and "basta il numero" not in out,
+          "una sola aperta: solo lei, intera", out + err)
+controlla("CONTROLLO B12" in err, "… e da ricontrollare, perché non è di oggi", err)
+giro_da_capo()
+righe(R20, R14, R16, R15, R13, R12, R11)
 c, out, err = lancia(titolo="📒 🧩 Altra chat 4 · lavoro")
 controlla(c == 0 and out == "", "chat senza righe sue: niente da riproporre, esce 0", out + err)
 # Mario 20/12: prima di riproporre, vale ancora? I commit sul lavoro della riga dopo la sua data (stderr)
