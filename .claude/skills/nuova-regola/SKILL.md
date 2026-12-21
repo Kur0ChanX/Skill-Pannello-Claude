@@ -10,6 +10,7 @@ description: "Usala ogni volta che Mario dà o cambia una regola sul modo di lav
 1. `python3 -I tools/cerca-regola.py <2-3 parole e sinonimi>`: cerca in `CLAUDE.md`, `REGOLE.md`, Preferenze, diario, skill, regole per zona, hook, aiutanti e `settings.json` (righe corte, al massimo 40). Niente trovato: provo un sinonimo.
 2. Guardo ogni esito (possono essere più di uno):
    - **Già coperta** (stesso senso): non la scrivo una seconda volta. A Mario una riga: dove sta già (`file:riga`). Se il testo nuovo è più chiaro, sostituisco quello vecchio nello stesso posto.
+   - **Già decisa da Mario** (non si richiede): il ragionamento interno può restare in inglese (21/12); a lui sempre in italiano.
    - **Contraddice** una regola che c'è: non scrivo niente. Domanda a Mario con scelte numerate e il mio consiglio: «1 · tengo quella di prima (testo, dove) · 2 · tengo la nuova (testo) · 3 · le unisco (testo)». Una regola 🔒 resta finché Mario non dà il consenso esplicito.
    - **Spreca token o peggiora il lavoro** (anche se l'ha chiesta Mario): lo dico col perché (stima di token, tempo o rischio) e propongo una versione migliore: «1 · la tua · 2 · la mia». Scrivo quella scelta.
    - **Nuova e senza problemi**: vado al punto 1.
@@ -33,6 +34,7 @@ Una frase si dimentica, un hook no: se si può controllare, va imposta. Una rego
 **Una proposta alla volta**: si cambia un controllo per volta; una settimana dopo si rilancia la pagella e si guardano gli stessi numeri (fermate, costo del rifare, rumore, errori tornati). Numeri migliori: il cambio resta. Peggiori: si torna indietro e lo si scrive nel diario del lavoro.
 
 ## 2. Scrivo
+- **Regola tolta o cambiata = via ogni traccia** (Mario 21/12 «Perché lasci spazzatura?»): `cerca-regola.py` col nome della regola vecchia, e in tutti i file del kit si toglie o si riscrive ciò che la nomina ancora.
 - Una idea per riga, senza storia: date, citazioni di Mario e perché vanno in `docs/STORIA-REGOLE.md`.
 - Regola di Mario su come parlargli: anche in «COME PARLARMI» di `docs/PREFERENZE-CLAUDE.md`; le regole di lavoro nei progetti solo nel kit (`REGOLE.md`, skill, hook): in `PREFERENZE-CLAUDE.md` niente copia (lotto L6, kit 38.0).
 - Tetti: quelli di `CLAUDE.md` e `REGOLE.md` stanno solo in `TETTI` dell'hook `kit-check.py` (un posto solo: qui niente numeri); `PREFERENZE-CHAT.txt` 2.520 caratteri. Regola valida che deve restare sempre caricata e non ci sta nemmeno coi «Due livelli» (riga sotto): il tetto si alza del minimo in `kit-check.py`, nella casa del kit, dentro lo stesso sì di Mario della regola che non ci sta (è un hook: cambio importante, punto 3); stringerla fino a perdere lucidità no. `PREFERENZE-CHAT.txt` non sale (limite di claude.ai, E155).
