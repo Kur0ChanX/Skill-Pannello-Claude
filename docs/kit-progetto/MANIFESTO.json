@@ -1,5 +1,5 @@
 {
- "impronta": "26d04984",
+ "impronta": "3303b2b6",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -33,7 +33,7 @@
   },
   {
    "percorso": ".claude/hooks/avvio-check.py",
-   "sha256": "a52fa88b94b136c300bfafab1ea57207e8d6bd2bbda2a09450b1256bf4d9fa3e",
+   "sha256": "c8a4bf2ed516c3cefa752ad0f55387f35940bcab6f67b0ac248aa14919fe3fd0",
    "tipo": "uguale",
    "da": ".claude/hooks/avvio-check.py"
   },
@@ -177,7 +177,7 @@
   },
   {
    "percorso": ".claude/hooks/ponte-riassunto.py",
-   "sha256": "33b69db87f79afd9e52c01bdbe9e003658380d55c6f6ca5a12c734c0550c90c4",
+   "sha256": "f3cd75f16f6d7f76bd9b61503e5bb4dd6ab6409d74211602e6b5e74ff28075b0",
    "tipo": "uguale",
    "da": ".claude/hooks/ponte-riassunto.py"
   },
@@ -207,13 +207,13 @@
   },
   {
    "percorso": ".claude/hooks/soglia-riassunto.py",
-   "sha256": "23575a8444e9c819f243fd6a210b0194aa5746ae4195e04eec6ca4fcb0e26548",
+   "sha256": "67bd2342f201cc4da820055c0cbd4c4317b49f96db8af6473f6d7e1f99bb6169",
    "tipo": "uguale",
    "da": ".claude/hooks/soglia-riassunto.py"
   },
   {
    "percorso": ".claude/hooks/spreco-token.py",
-   "sha256": "14f2b92a9fd1711701f4a2959aeb5782ec2489eebe6ce456c1c0e3d49db0c0d5",
+   "sha256": "5a38f902190cfeef87fb6c83fa84086a694a476a4345dc8b57601cc32bb001a7",
    "tipo": "uguale",
    "da": ".claude/hooks/spreco-token.py"
   },
@@ -267,13 +267,13 @@
   },
   {
    "percorso": ".claude/skills/cambio-account/SKILL.md",
-   "sha256": "894ed73a95d492c5b129f542f7d166653242e9bf15deaa77f0e13006ecda5e26",
+   "sha256": "c0064444cfd333293fb3879985c5f4199cfbde113de599357ba39d51cdeb8e5c",
    "tipo": "uguale",
    "da": ".claude/skills/cambio-account/SKILL.md"
   },
   {
    "percorso": ".claude/skills/chat-parallela/SKILL.md",
-   "sha256": "c8fcf1a6d02c1f2126e23c6b840c39d35dd775ec45ed035b9caa6b48ad9e1acb",
+   "sha256": "352d43e69741fcf76426a08256709374f6c28925bc3f86ac0f2485ceb6bf93c0",
    "tipo": "uguale",
    "da": ".claude/skills/chat-parallela/SKILL.md"
   },
@@ -297,7 +297,7 @@
   },
   {
    "percorso": ".claude/skills/fable-opus/SKILL.md",
-   "sha256": "ffd208230b613bbef1837d30d8bac1c30290b5510120543d41188e641f8555fe",
+   "sha256": "2ae81aefb659164254ed7b586a22d448381a98d47354c1bda173c0d003396310",
    "tipo": "uguale",
    "da": ".claude/skills/fable-opus/SKILL.md"
   },
@@ -387,7 +387,7 @@
   },
   {
    "percorso": "docs/ERRORI.md",
-   "sha256": "b417f2d09d3944b9bcc8e9e397980d40f03caf44e6588f601168e4191263d87a",
+   "sha256": "137ddf06bfa8c6571035a9745941850b62be87abc43c9aa37540d827e18e2ab8",
    "tipo": "solo-se-manca",
    "da": "casa/modelli/docs/ERRORI.md"
   },
@@ -411,7 +411,7 @@
   },
   {
    "percorso": "docs/kit-progetto/CAMBIO-ACCOUNT.md",
-   "sha256": "5293261376ad9cb635b1c10203eb63459b94cce9318905908505980ba334a9d0",
+   "sha256": "b5f707183958026f782a42007ddcd78394437cc155c0309c3c90a04c8bffc6be",
    "tipo": "uguale",
    "da": "docs/kit-progetto/CAMBIO-ACCOUNT.md"
   },
@@ -435,13 +435,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "4759f8c542d7ba707b679b6704bf63800c49f0bd712102cf877e345286c847e4",
+   "sha256": "db6151f8b978e8df6eea467cbb29e9aad7599e8ad44cf6b1285d2c1e436c49ab",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "604265c8b0689060c628f53836396478dde0ba4da2cb8799756c1a3261a4e421",
+   "sha256": "ea5d0436149f1225740cd35047053281232140896030bc8f71f85f776e91409e",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -849,7 +849,7 @@
   },
   {
    "percorso": "tools/test-ponte-riassunto.py",
-   "sha256": "a87f42526da9ee6fd6b88eff911f4dad490fe40d8357ff46729ce79c67efa2ae",
+   "sha256": "de0823ca9c62bb04357c1995563abb40c4af3c573b6da114445da2f4ce050121",
    "tipo": "uguale",
    "da": "tools/test-ponte-riassunto.py"
   },
@@ -963,7 +963,7 @@
   },
   {
    "percorso": "tools/test-spreco-token.py",
-   "sha256": "c7092b80080efaa2aff2cefbf26eb6a670f64e16ded2e18f81b196b1b0b1f6fa",
+   "sha256": "502fad3e8fde4b5708660e1455426555f057a8065c5e36024f921572a4939c17",
    "tipo": "uguale",
    "da": "tools/test-spreco-token.py"
   },
