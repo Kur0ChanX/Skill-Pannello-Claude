@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 13:47 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 15:52 ora italiana)
 
-No, no, non passo nessun account perché alle 7 di stasera ho ancora l'8% e sono tantissimi token, visto che la mia abbonamento è da 200 euro. Continuiamo qui quello che possiamo fare con Opus, ecco, livello extra o max, in base alle esigenze.
+Poi cancella tutto ciò che è passaggio di consegne. Non ci deve più essere. Perché ci sono tracce di questa roba? Perché lasci spazzatura? Non voglio più i passaggi di consegne, non li voglio più. Se ha l'idea significa che lo vede da qualche parte e tu stai lasciando un sacco di spazzatura vecchia. Nella domanda B371 va bene la 1, quella come tuo consiglio.
