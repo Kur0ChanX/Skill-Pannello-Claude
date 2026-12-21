@@ -35,7 +35,7 @@ DIR = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
 
 ISTRUZIONI = """ISTRUZIONI IN PIÙ PER IL RIASSUNTO (ponte v3). Tieni i 9 titoli dello schema: qui c'è solo cosa mettere in ogni voce.
 Subito dopo, un programma rimette nella chat, parola per parola: gli ultimi messaggi dell'utente, il mio ultimo messaggio, lo stato di git, domande e promesse aperte, la coda dei file del lavoro, l'indice del tratto (voci, file, prove). Quindi: ogni fatto UNA volta sola, niente copie di quelle parti.
-Italiano, a punti, al massimo 1.500 parole. Codici, percorsi, commit e numeri ESATTI; ogni percentuale o confronto col suo VERSO a parole («costa il 6 % in meno»), mai solo «+» o «−»; un valore di cui non sei certo non scriverlo a occhio: scrivi «→ cercare: <parole>».
+Italiano, a punti, al massimo 1.500 parole. Codici, percorsi, commit e numeri ESATTI, ogni numero con la sua OCCASIONE (quale prova o misura, quando, su quale codice: prima o dopo la correzione; se cambia nel tratto, l'ultimo e «prima N»); ogni percentuale o confronto col suo VERSO a parole («costa il 6 % in meno»), mai solo «+» o «−»; un valore di cui non sei certo non scriverlo a occhio: scrivi «→ cercare: <parole>».
 In testa, prima della voce 1, due righe: «ULTIMA RICHIESTA: <parole dell'utente>» e «PROSSIMO PASSO: <uno solo, col comando>».
 1. Richieste dell'utente ancora aperte, una riga l'una, con le sue parole chiave fra «»; di quelle chiuse solo il codice.
 2. Solo i fatti imparati in questo tratto e usati per decidere: valore, unità, fonte, data, «misura» o «stima». Al massimo 10 righe; se è già in un file: il percorso e il numero che ha deciso.
