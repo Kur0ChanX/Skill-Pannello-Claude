@@ -1,11 +1,14 @@
-# Ultima risposta di Claude (21/12/2026 20:24 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:41 ora italiana)
 
-👉 DA FARE TU
-A cosa serve: rendere inutile la vecchia chiave, che è rimasta scritta in chat. Così nessuno può usarla a tuo nome.
-1. Apri https://aistudio.google.com/apikey
-2. Trova la chiave vecchia: è quella creata prima di oggi.
-3. Cancellala. Il nome esatto del pulsante non l'ho potuto verificare: se non lo trovi, mandami una foto della pagina.
+Ho capito: non vuoi fare da postino tra le chat, e nella tua foto il titolo in cima si taglia proprio prima dell'argomento.
+Opus ha sbagliato alcuni comandi in questo turno. Se capita ancora, conviene passare a Fable: lo cambi tu dal menu del motore.
 
-Dimmi a che passo sei.
+───
+✅ FATTO
+- I messaggi alla Casa li mando già io, ogni volta. Il blocco è una regola della Casa: accetta un sì solo se lo scrivi nella sua chat. Serve a evitare che una chat si inventi un tuo sì.
+- Ho proposto alla Casa di cambiarla. Il kit salva già da solo ogni tuo messaggio su GitHub, con ora e sessione. La Casa può leggere il tuo sì lì, …
 
-Le schede nella pagina «Da fare per Mario» non posso farle: in questo progetto il kit blocca le pagine pubblicate.
+## Domande a Mario
+
+❓ DOMANDE
+Hai scritto il sì nella chat della Casa del Kit?
