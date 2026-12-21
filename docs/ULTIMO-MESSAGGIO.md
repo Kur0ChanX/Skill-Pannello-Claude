@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 13:47 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 15:51 ora italiana)
 
-No, no, non passo nessun account perché alle 7 di stasera ho ancora l'8% e sono tantissimi token, visto che la mia abbonamento è da 200 euro. Continuiamo qui quello che possiamo fare con Opus, ecco, livello extra o max, in base alle esigenze.
+No, perché non mettere quella frase ehm, meglio nessun lavoro che un lavoro fatto male con i modelli leggeri perché può essere interpretato diversamente. Metti che non è con Gemini la versione light, quella quando finisci i token, di non utilizzarla per lavori importanti, quindi lettura delle foto, trascrizioni audio e quant'altro, perché lavora male. Solo però il motore è quello quando finisci i token, la versione light, prima si chiamava light, adesso non lo so.
