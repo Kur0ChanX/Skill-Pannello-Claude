@@ -38,8 +38,7 @@ PROMESSE = [
     re.compile(r"\b(?:vedrai|vedrete|troverai|potrai)\b", re.I),
     re.compile(r"\bsar(?:à|anno)\s+(?:pront|online|caricat|visibil|nell|in\s+app|attiv|fatt|complet)", re.I),
     re.compile(rf"\b(?:lo|la|li|le|ne|l'|ti)\s?(?:{PRESENTE})\b", re.I),  # Risparmio 29: «ti mando le foto» (P1)
-    re.compile(rf"\b(?:poi|dopo|appena\s+\S+|subito|stasera|stanotte|domani|fra\s+poco|tra\s+poco|entro\s+\S+)\s+"
-               rf"(?:{PRESENTE})\b", re.I),
+    re.compile(rf"\b(?:stasera|stanotte|domani|fra\s+poco|tra\s+poco|entro\s+\S+)\s+(?:{PRESENTE})\b", re.I),
     # Risparmio 29 (C455 P1, Mario 18/11 «1»): via «entra nella vN»: stato delle versioni, già nel nastro di Da fare
     # Risparmio 25 (blocchi falsi del 12/11): «mi arriva l'avviso» è di Claude, non una promessa; la finestra non passa
     # il «|» (due celle di tabella: «la spunta arriva tardi | scritto 10 secondi dopo»)
@@ -48,6 +47,10 @@ PROMESSE = [
     re.compile(r"\b(?:appena|dopo|stasera|domani|entro|con\s+la\s+v\d+)\b[^.!?\n|]{0,60}?"
                r"(?<!mi )\b(?:arriva|arrivano|diventa|diventano|compare|compaiono)\b", re.I),
 ]
+# L5 (C17, 20/12; 3 blocchi su 7 in 3 giorni, nessuno una promessa vera): «Poi accendo il robot», «poi correggo il kit»
+# sono il prossimo passo del lavoro in corso, che sta già in coda al file del lavoro. Ferma solo con un segno dell'app
+# o un tempo oltre la sessione nella stessa frase («poi pubblico la versione», «dopo lo metto online»).
+PASSO = re.compile(rf"\b(?:poi|dopo|appena\s+\S+|subito)\s+(?:{PRESENTE})\b", re.I)
 CODICE = re.compile(r'```.*?```', re.S)
 # C6 08-3 / 07-3 (13/12: 3-5 blocchi su 7 erano previsioni): la frase che si dichiara stima o ipotesi non promette
 STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)
@@ -192,7 +195,7 @@ def frasi_promesse(testo):
             salto = True
         if salto or not riga.strip() or riga.rstrip().endswith('?') or SCELTA.match(riga) or SE_MARIO.search(riga):
             continue
-        for modello in PROMESSE:
+        for modello in PROMESSE + [PASSO]:
             frase = None
             for m in modello.finditer(riga):
                 if NEGATA.search(riga[:m.start()]):
@@ -201,6 +204,8 @@ def frasi_promesse(testo):
                 inizio = inizio + 2 if inizio >= 0 else 0
                 fine = riga.find('. ', m.end())
                 f = riga[inizio:fine if fine > 0 else len(riga)].strip(' *_>-·|')
+                if modello is PASSO and not DELL_APP.search(f):
+                    continue
                 if not CONDIZIONE.match(f) and not STIMA.search(f) and not (IN_CHAT.search(f) and not DELL_APP.search(f)):
                     frase = f[:140]
                     break
