@@ -1,5 +1,9 @@
-# Ultima risposta di Claude (21/12/2026 19:01 ora italiana)
+# Ultima risposta di Claude (21/12/2026 19:12 ora italiana)
 
-La domanda B373 resta scritta nel file del lavoro: te la rifaccio solo quando mi riscrivi. Intanto vado avanti da solo col Kit 88.
+Le prove del kit stanno ancora girando. Quando finiscono riparto da solo: se sono tutte verdi, salvo e faccio uscire il Kit 88.
 
-⚠️ **Aspettano te:** B373 (pubblicare le 3 pulizie nel negozio) · B25 (solo dal computer: caricare il kit di prova tra i plugin).
+La domanda B374 sulla mod Sforzo è nel messaggio qui sopra e aspetta il tuo numero.
+
+⚠️ **Aspettano te: 2**
+- B374 · oggi · questa chat · la mod Sforzo
+- B25 · dal 16/12 · 🟡 Principale r27 · C9

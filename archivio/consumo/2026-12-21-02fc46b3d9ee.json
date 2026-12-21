@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-21",
-"turni": 48,
-"peso": 22368709,
-"uscita": 768689,
+"turni": 51,
+"peso": 23148579,
+"uscita": 798466,
 "contesto_max": 343089,
 "anomalie": [
 "42k token scritti in un turno",
@@ -20,21 +20,21 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 13,
-"strumenti": 732,
+"strumenti": 779,
 "motori": {
-"opus": 22368709
+"opus": 23148579
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1488,
-157132590,
-2248414,
+1584,
+162159361,
+2350984,
 0,
-768689
+798466
 ]
 },
-"costo": 64.7936,
+"costo": 67.2154,
 "costo_fredde": 6.6313,
 "memoria_scaduta": 4,
 "ricreati": 828912,
@@ -71,12 +71,13 @@
 "Stop 18 · There are 2 unpushed commit(s)": 1,
 "Stop 18 · There are uncommitted changes in": 8,
 "Stop 7 · Posto da aprire senza collegamento": 1,
-"Stop 16 · There are uncommitted changes in": 1,
+"Stop 16 · There are uncommitted changes in": 2,
 "Stop 5 · GIRI FERMI (hook, C476 P13):": 1,
 "Stop 4 · Notifica non letta (in coda": 1,
 "Stop 6 · Domanda ripetuta (Mario 27/10: «non": 2,
 "Stop 6 · Cose rimaste indietro (C16; Mario": 2,
-"Stop 7 · Segno delle domande nel titolo": 1
+"Stop 7 · Segno delle domande nel titolo": 1,
+"Stop 6 · Scheda della pagina mancante (E53;": 1
 },
 "esempi_blocchi": {
 "Stop 7 · Scheda della pagina mancante (E53;": [
@@ -121,7 +122,8 @@
 "16:21 · Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti i progetti»): «- **Al posto delle consegne:** la chat resta sempre la stessa. Quando ». Su quel"
 ],
 "Stop 16 · There are uncommitted changes in": [
-"16:45 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+"16:45 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
+"19:11 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ],
 "Stop 5 · GIRI FERMI (hook, C476 P13):": [
 "16:57 · GIRI FERMI (hook, C476 P13): STATO: ATTESA"
@@ -139,6 +141,9 @@
 ],
 "Stop 7 · Segno delle domande nel titolo": [
 "18:57 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r28 ❓1 · aiutanti al massimo» (era «📗 🧩 Casa del Kit r28 ❓1 · aiutanti al massimo»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA "
+],
+"Stop 6 · Scheda della pagina mancante (E53;": [
+"19:11 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B374 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» "
 ]
 }
 }
