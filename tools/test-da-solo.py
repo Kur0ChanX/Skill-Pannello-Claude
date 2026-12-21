@@ -231,6 +231,9 @@ conta("4 turno", "finisce con ⚠️ ATTENZIONE + ⚠️ Aspettano te: chiede",
       caso([M(ON)], fine="✅ FATTO\nFatto." + C + "⚠️ ATTENZIONE\nIl limite è al 70%." + C + ASPETTANO) is True)
 conta("4 turno", "❓ DOMANDE con 🛑 nuova: niente sveglia",
       caso([M(ON)], fine="✅ FATTO\nx" + C + "❓ DOMANDE\n**DOMANDA B11** 🛑\n1. sì (consiglio)\n2. no") is False)
+conta("4 turno", "C16, E58: 🛑 riproposta («🔁 te la ripropongo») non è nuova: chiede la sveglia",
+      caso([M(ON)], fine="✅ FATTO\nx" + C + "❓ DOMANDE\n**DOMANDA B364 · 🔁 te la ripropongo** 🛑 · quanto?\n"
+                                              "1 · tetto lungo\n2 · nessun tetto") is True)
 conta("4 turno", "🛑 nuova senza blocco ❓: niente sveglia",
       caso([M(ON)], fine="DOMANDA B12 🛑: pubblico la mod?\n1 sì · 2 no") is False)
 conta("4 turno", "domanda a Mario in fondo, senza blocco: chiede lo stesso (19/12, resta in sospeso)",

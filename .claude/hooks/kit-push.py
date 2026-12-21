@@ -9,6 +9,7 @@ male» o «ferma: sì scaduto». Il giudice rotto («…: classe-cambio.py non r
 (il cancello vero resta il robot, che senza sì nell'archivio non pubblica).
 Prova: python3 -I tools/test-kit-push.py
 """
+import importlib.util
 import json
 import os
 import re
@@ -16,6 +17,19 @@ import subprocess
 import sys
 
 PUSH = re.compile(r'(^|[;&|(]\s*)git\s+push\b')  # come numeri-doppi.py: solo il comando vero, non la parola in un testo
+
+def e_push(cmd):
+    """Un push vero anche dopo «do», «then», «bash -c»… (Principale r40 di RVC, 21/12): la stessa forma della guardia,
+    senza una regola copiata. Se la guardia non si carica: la regola di prima più «do/then/else»."""
+    try:
+        s = importlib.util.spec_from_file_location('guardia', os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                                           'guardia.py'))
+        g = importlib.util.module_from_spec(s)
+        s.loader.exec_module(g)
+        return bool(re.search(g.PUSH, g.forma_normale(cmd)))
+    except Exception:  # noqa: BLE001
+        return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
+
 SCRIPT = os.path.join('tools', 'pubblica-kit.py')
 FERMA = ('ferma: rossa senza sì', 'ferma: file del sì scritto male', 'ferma: sì scaduto')
 GIUDICE_ROTTO = 'ferma: rossa senza sì: classe-cambio.py'  # il giudice non ha giudicato: è un errore, non un sì che manca
@@ -36,7 +50,7 @@ def main():
     except Exception:  # noqa: BLE001
         return 0
     cmd = (dati.get('tool_input') or {}).get('command') or ''
-    if not PUSH.search(cmd):
+    if not e_push(cmd):
         return 0
     cartella = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
     if not os.path.isfile(os.path.join(cartella, 'casa', 'elenco.txt')) or not os.path.isfile(os.path.join(cartella, SCRIPT)):

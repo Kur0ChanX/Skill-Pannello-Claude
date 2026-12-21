@@ -97,5 +97,62 @@ with tempfile.TemporaryDirectory() as radice:
         tutti = f.read().split()
 controlla(tutti == ['6', '7'], f'E53: il file della chat tiene tutti i numeri presi · {tutti}')
 
+# L5 (C17, 20/12): due chat nello stesso momento. Ognuna ha il suo clone; «GitHub» è un repo finto in una cartella.
+def due_chat(passi):
+    """passi = [(chi, azione)]: 'prendi' → numero e avvisi; 'spingi' → commit e push del conto; 'stacca' → senza rete.
+    → [(numero, avvisi)] delle sole 'prendi'."""
+    with tempfile.TemporaryDirectory() as base:
+        amb = {k: v for k, v in os.environ.items() if k != 'CLAUDE_CODE_REMOTE_SESSION_ID'}
+
+        def git(dove, *a):
+            return subprocess.run(['git', '-C', dove, '-c', 'user.name=prova', '-c', 'user.email=prova', *a],
+                                  capture_output=True, text=True, timeout=30, env=amb)
+        origine = os.path.join(base, 'github.git')
+        subprocess.run(['git', 'init', '-q', '--bare', origine], capture_output=True, timeout=30)
+        uno = os.path.join(base, 'UNO')
+        os.makedirs(os.path.join(uno, 'docs'))
+        os.makedirs(os.path.join(uno, '.claude'))
+        subprocess.run(['git', 'init', '-q', uno], capture_output=True, timeout=30)
+        git(uno, 'checkout', '-q', '-b', 'ramo')
+        with open(os.path.join(uno, 'docs', 'DA-FARE.md'), 'w', encoding='utf-8') as f:
+            f.write('📮 B5\n')
+        with open(os.path.join(uno, '.claude', 'ramo-di-lavoro.txt'), 'w', encoding='utf-8') as f:
+            f.write('ramo\n')
+        git(uno, 'add', '-A')
+        git(uno, 'commit', '-q', '-m', 'base')
+        git(uno, 'remote', 'add', 'origin', origine)
+        git(uno, 'push', '-q', '-u', 'origin', 'ramo')
+        due = os.path.join(base, 'DUE')
+        subprocess.run(['git', 'clone', '-q', '-b', 'ramo', origine, due], capture_output=True, timeout=30)
+        dove = {'UNO': (uno, 'session_UNOUNOUNOUNO1'), 'DUE': (due, 'session_DUEDUEDUEDUE2')}
+        esiti = []
+        for chi, azione in passi:
+            cartella, sessione = dove[chi]
+            if azione == 'prendi':
+                u = subprocess.run([sys.executable, '-I', STRUMENTO, cartella], capture_output=True, text=True, timeout=60,
+                                   env={**amb, 'CLAUDE_CODE_REMOTE_SESSION_ID': sessione})
+                esiti.append((u.stdout.strip(), u.stderr.strip()))
+            elif azione == 'spingi':
+                git(cartella, 'add', '-A')
+                git(cartella, 'commit', '-q', '-m', 'conto')
+                git(cartella, 'pull', '-q', '--no-rebase', '--no-edit', 'origin', 'ramo')
+                git(cartella, 'push', '-q', 'origin', 'ramo')
+            elif azione == 'stacca':
+                git(cartella, 'remote', 'set-url', 'origin', os.path.join(base, 'non-esiste.git'))
+        return esiti
+
+
+e = due_chat([('UNO', 'prendi'), ('UNO', 'spingi'), ('DUE', 'prendi')])
+controlla([n for n, _ in e] == ['B6', 'B7'],
+          f'L5: UNO prende B6 e lo spinge; DUE, che non ha ancora unito, prende B7 (guarda il ramo su GitHub) · {[n for n, _ in e]}')
+e = due_chat([('UNO', 'prendi'), ('DUE', 'prendi'), ('UNO', 'spingi'), ('DUE', 'prendi')])
+controlla([n for n, _ in e] == ['B6', 'B6', 'B7'] and 'B6' in e[2][1] and not e[0][1] and not e[1][1],
+          f'L5: presi insieme prima di ogni push (B6 e B6): alla presa dopo DUE è avvisata che B6 è doppio · {e}')
+e = due_chat([('DUE', 'stacca'), ('DUE', 'prendi')])
+controlla(e[0][0] == 'B6' and 'rete' in e[0][1], f'L5: senza rete il numero arriva lo stesso, con una riga che lo dice · {e}')
+e = due_chat([('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi')])
+controlla([n for n, _ in e] == ['B6', 'B7', 'B8'] and not any(a for _, a in e),
+          f'L5: una chat sola che prende e spinge: nessun avviso (il suo file su GitHub non è «un\'altra chat») · {e}')
+
 print('Tutto verde' if not errori else f'{errori} rosse')
 sys.exit(1 if errori else 0)

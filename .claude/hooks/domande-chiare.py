@@ -82,7 +82,9 @@ def manca_a_cosa_serve(testo):
         return False
     resto = pulito[m.start():]
     fine = FINE.search(resto)
-    return not re.search(r'a cosa serve', resto[:fine.start()] if fine else resto, re.I)
+    pezzo = resto[:fine.start()] if fine else resto
+    # C16 trappola 4 (21/12): una cosa riproposta («🔁», tools/riproponi.py) ha avuto il suo «A cosa serve» quando è nata
+    return '🔁' not in pezzo and not re.search(r'a cosa serve', pezzo, re.I)
 
 
 # kit 55 (E562): «Apri l'Atlante», «vai in «📌 Bacheca»», «vai su Settings»: il posto si apre da un link. Solo le forme
@@ -331,7 +333,8 @@ def schede_mancanti(finale, percorso, progetto):
     """E53: → numeri delle domande NUOVE di questa chat («DOMANDA B<n>» nel blocco, numero preso da questa chat) senza
     una chiamata allo strumento della pagina con «B<n>» nel registro; vuoto = va bene (anche con «non è nella pagina»)."""
     b = blocco(finale)
-    if b is None or 'non è nella pagina' in finale.lower():
+    # C16 trappola 5 (21/12): una domanda riproposta («🔁») ha avuto la sua scheda, o la nota, quando è nata
+    if b is None or '🔁' in b or 'non è nella pagina' in finale.lower():
         return []
     nostri = numeri_della_chat(progetto)
     nuovi = [n for n in dict.fromkeys(NUMERO_DOMANDA.findall(b)) if n in nostri]
@@ -391,7 +394,9 @@ def main():
                   'in chat. Riscrivi solo quella riga.', file=sys.stderr)
             return 2
     b = blocco(finale)
-    if not dati.get('stop_hook_active') and (b is None or '🔁' in finale):  # con una domanda nuova si aspetta Mario
+    # con una domanda nuova si aspetta Mario. C16 trappola 6 (21/12): anche al secondo giro un messaggio con «🔁» segna la
+    # riproposta come vista (sennò, se un altro controllo l'aveva fermato, al messaggio dopo tornava uguale)
+    if (b is None or '🔁' in finale) and (not dati.get('stop_hook_active') or '🔁' in finale):
         progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
         try:
             blocchi, controlli = riproposta_mancante(finale, dati.get('transcript_path') or '', progetto, cartella_git())
