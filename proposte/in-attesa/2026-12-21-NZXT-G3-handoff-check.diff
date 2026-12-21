@@ -1,0 +1,158 @@
+--- a/.claude/hooks/handoff-check.py
++++ b/.claude/hooks/handoff-check.py
+@@ -42,7 +42,7 @@
+             riga = next((l for l in righe if l.startswith(f"| {c.get('catena', 'Principale')} |")), "")
+             m = re.search(r"`session_([A-Za-z0-9]+)`", riga)
+             if m and m.group(1) == mio:
+-                PROVA.update(c)
++                PROVA.update({k: c[k] for k in ("catena", "soglia", "fino_al") if k in c})  # C575 G3: solo la soglia
+                 soglia = max(250000, min(int(c.get("soglia", 0)), 350000))
+                 break
+         else:
+@@ -53,8 +53,8 @@
+ 
+ 
+ # C575 D1: interruttore unico .claude/riassunto.json. Metodo di una catena = catene[<catena>].metodo se c'è e «fino_al»
+-# non è passato, sennò «metodo» in cima. Col file, «senza_consegne» e «finestra» di prova-soglia.json non contano più
+-# (una fonte sola); senza il file vale prova-soglia.json come prima (progetto non aggiornato = consegne, lato sicuro).
++# non è passato, sennò «metodo» in cima. Una fonte sola (C575 G3): prova-soglia.json dà solo la soglia; senza
++# riassunto.json il metodo è «consegne» (progetto non aggiornato = consegne, lato sicuro).
+ # Metodo «riassunto»: niente consegne; la richiesta di «/compact» scatta a 0,8 × (finestra − 20000) + 25000 (325k, rete D16).
+ def metodo_della_catena(base, righe, mio, oggi):
+     import re
+@@ -63,8 +63,6 @@
+             rj = json.load(f)
+     except (OSError, ValueError):
+         return None
+-    for k in ("senza_consegne", "finestra"):
+-        PROVA.pop(k, None)
+     catena = next((l.split("|")[1].strip() for l in righe
+                    if (lambda m: m and m.group(1) == mio)(re.search(r"`session_([A-Za-z0-9]+)`", l))), "")
+     c = (rj.get("catene") or {}).get(catena) or {}
+@@ -74,7 +72,6 @@
+                  preavvisi=[int(x) for x in (rj.get("preavvisi") or [])][:2])
+     if metodo != "riassunto" or fin < 100000:
+         return soglia_consegne_corta(base)
+-    PROVA["senza_consegne"] = True
+     if c.get("rete", rj.get("rete")) == "consegne":  # C575 B301 (Mario 10/12 «non voglio rompere nulla»): catena passata al riassunto fuori
+         PROVA["rete"] = "consegne"  # dalla prova. Se il riassunto a ~300k non parte (finestra letta solo dalla ripartenza della
+         return RETE_DA              # macchina), il metodo di prima: consegne da RETE_DA, mai «/compact» a mano.
+@@ -107,13 +104,13 @@
+ PROVA = {}
+ if "CTX_SOGLIA" not in os.environ:
+     SOGLIA_TOKENS = soglia_prova() or SOGLIA_TOKENS
+-# C575 (Mario 08/12 «si nzxt», B261: 1): prova «senza consegne» della catena con "senza_consegne" in prova-soglia.json.
++# C575 (Mario 08/12 «si nzxt», B261: 1; G3: unica fonte .claude/riassunto.json): catena col metodo «riassunto».
+ # Alla soglia niente consegne: Claude chiede a Mario «/compact» (il riassunto a mano). Dopo il riassunto niente consegne:
+ # si rileggono i messaggi di Mario e «Aspettano te» e si continua. Dettagli vecchi cercati nel registro, mai a memoria
+ # (studio arXiv 2611.39334, 29/11/2026: col solo riassunto 22-35 % di risposte giuste, col registro e la ricerca 81-94 %). "finestra": autoCompactWindow scritto in
+ # .claude/settings.local.json (solo in questo contenitore, fuori da GitHub) se manca; se la chat lo legge, il riassunto
+ # parte da solo a ~0,8 × (finestra − 20k). Rete di sicurezza: il riassunto automatico di .claude/settings.json (464k).
+-SENZA = bool(PROVA.get("senza_consegne"))
++SENZA = PROVA.get("metodo") == "riassunto" and int(PROVA.get("finestra") or 0) >= 100000
+ 
+ 
+ # C575 (NZXT 132, Mario 08/12 18:3x «deve farlo a 300.000»): il 2° riassunto è partito a 232k, non a 300k. Causa provata
+--- a/tools/test-handoff-check.py
++++ b/tools/test-handoff-check.py
+@@ -180,12 +180,28 @@
+ prova("C528: «at» illeggibile → passa (mai bloccare per sbaglio)", sveglia("s8", 260_000, at="domani mattina") is None)
+ prova("C528: dentro un aiutante (agent_id) → passa", sveglia("s9", 260_000, agente="a1", delay_minutes=90) is None)
+ 
+-# C575: catena in prova «senza consegne» (soglia 300k, finestra locale 395000): alla soglia «/compact», mai consegne.
+-R = "cse_01ABCDEFGHIJKL"
+-scrivi_prova({"catene": [{"catena": "Principale", "soglia": 300000,
+-             "senza_consegne": True, "finestra": 395000, "fino_al": "2099-12-31"}]})
++# C575 D1: interruttore unico .claude/riassunto.json (metodo per catena); prova-soglia.json dà solo la soglia (G3).
++RJ = os.path.join(progetto, ".claude", "riassunto.json")
+ locale = os.path.join(progetto, ".claude", "settings.local.json")
+ os.makedirs(os.path.dirname(locale), exist_ok=True)
++VECCHIA = "senza" + "_consegne"  # chiave della prova di prima in prova-soglia.json: dal G3 nessuno la legge più
++
++
++def scrivi_rj(catene, **cima):
++    with open(RJ, "w", encoding="utf-8") as f:
++        json.dump({"metodo": "consegne", "finestra": 395000, "da_fermo": True, "preavvisi": [200000, 270000],
++                   "catene": catene, **cima}, f)
++
++
++def scrivi_locale(d):
++    with open(locale, "w") as f:
++        json.dump(d, f)
++
++
++# C575: catena col metodo «riassunto» (finestra 395000 → «/compact» da 325k; preavvisi spenti qui): mai consegne.
++R = "cse_01ABCDEFGHIJKL"
++scrivi_prova({"catena": "Principale", "soglia": 350000})
++scrivi_rj({"Principale": {"metodo": "riassunto", "fino_al": "2099-12-31"}}, da_fermo=False, preavvisi=[])
+ if os.path.exists(locale):
+     os.remove(locale)
+ prova("C575: 290k sotto la soglia → muto", lancia("z1", 290_000, remota=R) is None)
+@@ -202,43 +218,26 @@
+ lancia("z1", 290_000, remota=R)
+ prova("C575: file locale illeggibile → lasciato com'è", open(locale).read() == "{rotto")
+ os.remove(locale)
+-t = testo(lancia("z2", 310_000, remota=R))
+-prova("C575: 310k → chiede «/compact» a Mario, niente consegne", "/compact" in t and "HANDOFF" not in t)
+-t = testo(lancia("z2", 320_000, remota=R))
++t = testo(lancia("z2", 330_000, remota=R))
++prova("C575: 330k → chiede «/compact» a Mario, niente consegne", "/compact" in t and "HANDOFF" not in t)
++t = testo(lancia("z2", 340_000, remota=R))
+ prova("C575: messaggio dopo → solo la riga corta", "ricorda a Mario" in t and "HANDOFF" not in t)
+-prova("C575: durante il turno, dopo la richiesta → muto", lancia("z2", 330_000, "tool", remota=R) is None)
++prova("C575: durante il turno, dopo la richiesta → muto", lancia("z2", 345_000, "tool", remota=R) is None)
+ t = testo(lancia("z2", 120_000, "compact", remota=R))
+ prova("C575: dopo il riassunto → rileggi e continua, niente consegne", "RIASSUNTO FATTO" in t and "HANDOFF" not in t)
+ prova("C575: primo messaggio dopo il riassunto, nel registro ancora 396k prima del confine → muto",
+       lancia("z2", 396_000, remota=R, riassunto=True) is None)
+ prova("C575: dopo il riassunto, 150k → muto (nessuna consegna)", lancia("z2", 150_000, remota=R) is None)
+-t = testo(lancia("z2", 305_000, remota=R))
+-prova("C575: giro dopo, di nuovo a 305k → chiede di nuovo «/compact»", "/compact" in t and "HANDOFF" not in t)
+-prova("C575: sveglia lunga a 310k → passa (niente consegne da fare prima)",
+-      lancia("z3", 310_000, "sveglia", remota=R, tool_name="mcp__claude-code-remote__send_later",
++t = testo(lancia("z2", 330_000, remota=R))
++prova("C575: giro dopo, di nuovo a 330k → chiede di nuovo «/compact»", "/compact" in t and "HANDOFF" not in t)
++prova("C575: sveglia lunga a 330k → passa (niente consegne da fare prima)",
++      lancia("z3", 330_000, "sveglia", remota=R, tool_name="mcp__claude-code-remote__send_later",
+              tool_input={"delay_minutes": 90}) is None)
+ prova("C575: un'altra chat a 360k → consegne come sempre",
+       "OBBLIGATORIO" in testo(lancia("z4", 360_000, remota="cse_01ALTRASESSIONE")))
+-scrivi_prova({"catene": [{"catena": "Principale", "soglia": 300000,
+-             "senza_consegne": True, "finestra": 395000, "fino_al": "2020-01-01"}]})
++scrivi_rj({"Principale": {"metodo": "riassunto", "fino_al": "2020-01-01"}}, da_fermo=False, preavvisi=[])
+ prova("C575: prova finita (fino_al passato) → consegne a 350k come sempre",
+       "OBBLIGATORIO" in testo(lancia("z5", 360_000, remota=R)))
+-scrivi_prova(None)
+-
+-# C575 D1: interruttore unico .claude/riassunto.json (metodo per catena); senza il file vale prova-soglia.json come prima.
+-RJ = os.path.join(progetto, ".claude", "riassunto.json")
+-
+-
+-def scrivi_rj(catene, **cima):
+-    with open(RJ, "w", encoding="utf-8") as f:
+-        json.dump({"metodo": "consegne", "finestra": 395000, "da_fermo": True, "preavvisi": [200000, 270000],
+-                   "catene": catene, **cima}, f)
+-
+-
+-def scrivi_locale(d):
+-    with open(locale, "w") as f:
+-        json.dump(d, f)
+-
+ 
+ scrivi_prova({"catena": "Principale", "soglia": 350000})
+ scrivi_rj({"Principale": {"metodo": "riassunto", "fino_al": "2099-12-31"}})
+@@ -313,9 +312,12 @@
+ prova("P2: alle consegne con finestra 600000, 201k → niente consegne (soglia 350k)", "OBBLIGATORIO" not in testo(lancia("c5", 201_000, remota=R)))
+ os.remove(imp)
+ os.remove(RJ)
+-scrivi_prova({"catene": [{"catena": "Principale", "soglia": 300000, "senza_consegne": True, "finestra": 395000, "fino_al": "2099-12-31"}]})
++scrivi_prova({"catene": [{"catena": "Principale", "soglia": 300000, VECCHIA: True, "finestra": 395000, "fino_al": "2099-12-31"}]})
++scrivi_locale({"altra": 1})
+ t = testo(lancia("d4", 310_000, remota=R))
+-prova("D1 caso 4: file mancante → vale prova-soglia.json come prima (310k chiede «/compact»)", "/compact" in t and "HANDOFF" not in t)
++prova("G3: senza riassunto.json la chiave vecchia di prova-soglia.json non conta → consegne alla sua soglia (300k), niente «/compact»",
++      "OBBLIGATORIO" in t and "/compact" not in t)
++prova("G3: senza riassunto.json la «finestra» di prova-soglia.json non tocca il file locale", json.load(open(locale)) == {"altra": 1})
+ scrivi_prova(None)
+ os.remove(locale)
+ 
