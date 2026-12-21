@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 20:35 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 20:47 ora italiana)
 
-Chiave cancellata. In cosa andiamo avanti adesso?
+ho incollato la nuova chiave. Poi ti faccio una domanda, guarda, vuole lavorare in modo professionale perché sono molto arrangiato. Mi devi dare anche tu dei consigli se vedi che lavoro in modo poco professionale, mi serve ordine, proprio ordine di lavoro, deve essere ordinato, sembra che lavoro un po' all'arrangio, che metto sempre, non mi sembra che tu una persona che usa quello di modo professionale. Guarda ad esempio il casino che ho nelle sessioni, guarda anche i nomi non si capiscono bene, cioè guarda un po', ma li vorrei dividere in base alle funzioni per lavorare al meglio, per dividere i compiti, ecco, guarda un po'. Faccio giusto 2 screenshot così, un po' a caso.

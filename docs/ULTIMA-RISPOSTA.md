@@ -1,11 +1,19 @@
-# Ultima risposta di Claude (21/12/2026 20:24 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:50 ora italiana)
 
-👉 DA FARE TU
-A cosa serve: rendere inutile la vecchia chiave, che è rimasta scritta in chat. Così nessuno può usarla a tuo nome.
-1. Apri https://aistudio.google.com/apikey
-2. Trova la chiave vecchia: è quella creata prima di oggi.
-3. Cancellala. Il nome esatto del pulsante non l'ho potuto verificare: se non lo trovi, mandami una foto della pagina.
+Ho capito: un aiutante doveva controllare tutto il codice della skill.
 
-Dimmi a che passo sei.
+───
+✅ FATTO
+L'aiutante ha controllato tutto il codice in meno di 3 minuti. Ha trovato 8 difetti veri, tutti rari nell'uso di tutti i giorni. Li ho corretti tutti.
 
-Le schede nella pagina «Da fare per Mario» non posso farle: in questo progetto il kit blocca le pagine pubblicate.
+| Difetto | Cosa poteva succedere | Ora |
+|---|---|---|
+| Lettura con Gemini sopra una già fatta dal testo pubblico | Cancellava la scheda buona | La tiene a parte |
+| Testo pubblico sopra una lettura Gemini | Cancellava la lettura Gemini | Lo mette accanto |
+| Scheda vuota da Google | Cancellava la scheda buona | La vecchia resta |
+| Risposta troppo lunga …
+
+## Domande a Mario
+
+❓ DOMANDE
+La domanda sull'ordine delle sessioni è ancora aperta: 1 · mando lo schema alla Casa del Kit · 2 · prima lo correggi tu · 3 · lasciamo così.
