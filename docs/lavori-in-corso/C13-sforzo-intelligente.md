@@ -243,4 +243,15 @@ Tappa 1 = S1, S2, S3, S5, S6, S7, S10 (pensiero dalla nota, diario, conto: va da
 - PUNTO ESATTO (16/12 17:36): in pausa fino al ritorno di Fable. Nessun lavoro prima. P2 non iniziato.
 - PROSSIMO PASSO: con Fable, P2 (disegno): tabella delle scelte, conto «conviene cambiare?», diario e allenamento dentro i paletti della B33 = 1; poi «piano pronto» e P3 a Opus. Senza Fable solo lavori meccanici (misura B6 dal 19/12).
 
-PUNTO ESATTO (21/12 19:14): Progetto della mod nuova (dalla Sforzo): prima la skill plugin-authoring per sapere cosa una mod può mostrare nell'app, poi la specifica corta qui, poi il codice.
+
+## Strada nuova (21/12, B374, carta bianca di Mario): da «Sforzo» a «Serbatoio»
+Il piano «sforzo intelligente» qui sopra è chiuso (storia). Lo sforzo e il motore li sceglie Mario.
+- **Via**: la scelta di sforzo e motore a ogni messaggio; la riga «🧠 Sforzo: …» in fondo alle risposte; i comandi che servivano solo a quello.
+- **Resta** (non sceglie il motore, fa risparmiare): il battito (nelle pause rilegge la memoria veloce poco prima che scada: stima del 13/12, ~550k contro ~3.500k su 7 pause); il riassunto da fermo vicino alla soglia; il file dei limiti che legge `spreco-token.py` (avviso della settimana): stesso nome e stessa forma (`sforzo_*.json`, `costi.limiti`).
+- **Nuovo · banda «⛽ Serbatoio»** sopra la casella di scrittura (componente `AbovePrompt`, anche sul telefono), una riga corta coi dati che il motore dà già (`$.session.usage()`, zero token): settimana % e quando riparte; 5 ore %; chat: quanto manca al riassunto (~300k); memoria veloce calda («rispondi entro N min: costa meno») o fredda. Colori: verde, giallo da 80%, rosso da 95%.
+- **Nuovo · avvisi** (toast) una volta per gradino: settimana 80, 90, 95%; 5 ore 90%.
+- **Nome**: la cartella e il nome tecnico restano `sforzo` (lo usano `progetto.json` › mod_in_prova e `spreco-token.py`); il nome che Mario vede diventa «Serbatoio». Versione 0.12.0.
+- **Prove**: prove della mod rifatte sui pezzi che restano + banda (casi: niente dati, settimana 85%, chat a 280k, memoria fredda); foto della banda a Mario prima di pubblicare.
+- **Occhio critico**: senza abbonamento i limiti non arrivano → la banda mostra solo chat e memoria; due chat insieme: ognuna la sua banda, i limiti sono dell'account (uguali); senza rete: dati dell'ultima risposta, mai inventati.
+
+PUNTO ESATTO (21/12 19:16): Serbatoio: 1) togliere la scelta dello sforzo e la riga da register.tsx (tenere battito, riassunto da fermo, file dei limiti); 2) banda e avvisi; 3) prove e foto; 4) pubblicazione col sì di Mario.
