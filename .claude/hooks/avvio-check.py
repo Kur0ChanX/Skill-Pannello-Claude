@@ -736,6 +736,26 @@ def promesse_aperte(riavvio=False):
     return r.stdout.strip()
 
 
+def piano_di_lavoro(mia, riavvio=False):
+    """C16 (Mario 22/12 «ti recuperi quelle che ancora non hai fatto»): la testa della coda delle sue richieste."""
+    script = os.path.join(CWD or ".", "tools", "richieste.py")
+    if not os.path.isfile(script):
+        return ""
+    try:
+        import importlib.util
+        s = importlib.util.spec_from_file_location("richieste", script)
+        ri = importlib.util.module_from_spec(s)
+        s.loader.exec_module(ri)
+        blocco, senza = ri.conto(CWD or ".", True).split("\n"), ri.mancano(CWD or ".", mia or "")
+    except Exception as e:  # noqa: BLE001  un registro rotto non ferma l'avvio, ma si dice
+        return f"PIANO DI LAVORO (C16) non letto: {type(e).__name__}: lancia python3 -I tools/richieste.py piano."
+    if not blocco[0] and not senza:
+        return ""
+    coda = "" if riavvio or len(blocco) < 2 else " " + " | ".join(r[:140] for r in blocco[1:4]) + ". Riparti dalla 1"
+    return ("PIANO DI LAVORO (C16, skill `domande`): " + (blocco[0].split(": ", 1)[-1] if blocco[0] else "0 aperte") + "." + coda + ("." if coda else "")
+            + (f" Messaggi di Mario senza esito: {len(senza)} → tools/richieste.py mancano." if senza else ""))
+
+
 def risposte_atlante():
     # C518 (Bacheca 2, 19/11): le risposte che Mario tocca nell'Atlante (📌 Bacheca, 👁, idee) arrivano in
     # atlante/risposte.json, ma le leggeva solo la chat Atlante (chiusa il 18/11): nessuna chat le vedeva più.
@@ -1231,7 +1251,8 @@ if __name__ == "__main__":
         segno = ""
     riavvio = False
     avvisi, tempi = [], []
-    passi = ["ramo", "scorte", "altri rami", "chat nuova", "Aspetta Mario", "da ripetere", "promesse", "pagella", "difetti dei giri"]
+    passi = ["ramo", "scorte", "altri rami", "chat nuova", "Aspetta Mario", "da ripetere", "scrematura", "promesse",
+             "piano di lavoro", "risposte dell'Atlante", "pagella", "difetti dei giri"]  # lo stesso ordine delle fasi qui sotto
     difetti = avvia_difetti()  # C505: in sottofondo, letto alla fine
 
     def fase(nome, funzione, *argomenti):
@@ -1285,6 +1306,7 @@ if __name__ == "__main__":
             avvisi += [fase("Aspetta Mario", aspetta_mario, riavvio), fase("da ripetere", ripeti_avvio),
                        fase("scrematura", scrematura, riavvio),
                        fase("promesse", promesse_aperte, riavvio),
+                       fase("piano di lavoro", piano_di_lavoro, mia, riavvio),
                        fase("risposte dell'Atlante", risposte_atlante)]
         avvisi.append(fase("pagella", pagella_settimana))  # C19 T5 P2: una volta a settimana, solo il comando
         avvisi.append(fase("difetti dei giri", riga_difetti, difetti))
