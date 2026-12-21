@@ -2,37 +2,39 @@
 "account": "108763",
 "sessione": "3e847abc81aa",
 "giorno": "2026-12-21",
-"turni": 8,
-"peso": 1077600,
-"uscita": 13758,
+"turni": 9,
+"peso": 1136575,
+"uscita": 14897,
 "contesto_max": 279238,
 "anomalie": [],
 "remota": "01WTjqUwTK9K",
 "aiutanti": 0,
-"strumenti": 23,
+"strumenti": 24,
 "motori": {
-"opus": 1077600
+"opus": 1136575
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-57,
-6610452,
-278166,
+61,
+7128160,
+279370,
 0,
-13758
+14897
 ]
 },
-"costo": 3.8227,
+"costo": 3.9587,
 "blocchi": {
 "Stop 9 · Promessa a Mario senza voce": 2,
 "Stop 6 · Posto da aprire senza collegamento": 1,
-"Stop 7 · Il turno finisce con una": 2,
+"Stop 7 · Il turno finisce con una": 3,
 "Stop 6 · Foto e video (E240, E247;": 2,
 "Stop 10 · 📮 2 righe di oggi": 2,
 "Stop 16 · There are untracked files in": 1,
 "Stop 6 · «👉 DA FARE TU» senza": 1,
-"Stop 7 · Segno delle domande nel titolo": 1
+"Stop 7 · Segno delle domande nel titolo": 1,
+"Stop 6 · Domanda a Mario poco chiara": 1,
+"Stop 10 · 📮 1 righe di oggi": 1
 },
 "esempi_blocchi": {
 "Stop 9 · Promessa a Mario senza voce": [
@@ -44,7 +46,8 @@
 ],
 "Stop 7 · Il turno finisce con una": [
 "19:41 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi ad aspettare Ma",
-"20:22 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 🧩 Principale r1 ❓3 · nome skill video»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo qu"
+"20:22 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 🧩 Principale r1 ❓3 · nome skill video»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo qu",
+"20:35 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 🧩 Principale r1 · comando /youtube»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo quest"
 ],
 "Stop 6 · Foto e video (E240, E247;": [
 "19:41 · Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»): la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo con `tests/e2e/vid",
@@ -62,6 +65,12 @@
 ],
 "Stop 7 · Segno delle domande nel titolo": [
 "20:24 · Segno delle domande nel titolo «🟡 🧩 Principale r1 · comando /youtube» (era «🟡 🧩 Principale r1 ❓2 · comando /youtube»; C454, « ❓N»): rinomina SOLO col titolo «🟡 🧩 Principale r1 · comando /youtube» (set"
+],
+"Stop 6 · Domanda a Mario poco chiara": [
+"20:35 · Domanda a Mario poco chiara («❓ DOMANDE 📌 Di cosa parliamo: la skill «youtube» oggi vive s», C233, E145): mancano le scelte numerate «1 · … · 2 · …». NON riscrivere la domanda intera: Mario l'ha già l"
+],
+"Stop 10 · 📮 1 righe di oggi": [
+"20:35 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale 1 · dove mettere leggi-video: nel kit o solo in») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ]
 },
 "costo_fredde": 1.9372,
