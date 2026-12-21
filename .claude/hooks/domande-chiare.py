@@ -148,12 +148,27 @@ def promemoria(b):
     return bool(PROMEMORIA_NUMERO.search(b) and PROMEMORIA_PAROLE.search(b) and not SCELTA(1).search(b))
 
 
+def parte_nuova(b):
+    """C17 (Mario 21/12: tre domande in fondo): la domanda NUOVA del blocco, cioè le righe prima della prima «🔁»; None se
+    il blocco ha solo domande riproposte."""
+    if b is None or '🔁' not in b:
+        return b
+    prima = []
+    for r in b.splitlines():
+        if '🔁' in r:
+            break
+        prima.append(r)
+    prima = '\n'.join(prima)
+    return prima if '📌' in prima or SCELTA(1).search(prima) or NUMERO_DOMANDA.search(prima) else None
+
+
 def difetti(testo):
     """→ elenco dei difetti del blocco delle domande (vuoto = va bene)."""
     b = blocco(testo)
     if b is None:
         return []
-    if promemoria(b) or '🔁' in b:  # C16: una domanda riproposta è già stata controllata quando è nata
+    b = parte_nuova(b)  # C16: una domanda riproposta («🔁») è già stata controllata quando è nata
+    if b is None or promemoria(b):
         return []
     out = []
     if '📌' not in b:
@@ -207,10 +222,11 @@ def segna_vista(gitdir):
         pass
 
 
-def riproposta_mancante(finale, percorso, progetto, gitdir):
+def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
     """C16 pezzo 4 (Mario 20/12: «trovare un modo che non vengano scordate»): le domande e le cose da fare di QUESTA
     chat ancora aperte in «Aspetta Mario» tornano in fondo al messaggio, UNA volta per messaggio di Mario (i riavvii
-    della sveglia non cambiano `segno_mario`). → (blocchi di tools/riproponi.py, suoi CONTROLLO); ('', '') = niente."""
+    della sveglia non cambiano `segno_mario`). `nuove`: numeri delle domande nuove già nel messaggio (Mario 21/12: con la
+    nuova escono anche la più importante e una vecchia). → (blocchi di tools/riproponi.py, suoi CONTROLLO); ('', '') = niente."""
     if not gitdir or not percorso:
         return '', ''
     segno = segno_mario(gitdir)
@@ -235,7 +251,7 @@ def riproposta_mancante(finale, percorso, progetto, gitdir):
     if not titoli or (sid and (not bersagli or bersagli[0].split('_', 1)[-1] != sid)):
         return '', ''  # titolo di un'altra chat: le sue righe non sono mie
     r = subprocess.run([sys.executable, '-I', os.path.join(qui, '..', '..', 'tools', 'riproponi.py'), '--titolo', titoli[-1],
-                        '--progetto', progetto], capture_output=True, text=True, timeout=30)
+                        '--progetto', progetto, '--nuove', ','.join(nuove)], capture_output=True, text=True, timeout=30)
     with open(vista, 'w', encoding='utf-8') as f:
         json.dump({'segno': segno}, f)
     return (r.stdout.strip(), r.stderr.strip()) if r.returncode == 0 else ('', '')
@@ -346,7 +362,8 @@ def schede_mancanti(finale, percorso, progetto):
     una chiamata allo strumento della pagina con «B<n>» nel registro; vuoto = va bene (anche con «non è nella pagina»)."""
     b = blocco(finale)
     # C16 trappola 5 (21/12): una domanda riproposta («🔁») ha avuto la sua scheda, o la nota, quando è nata
-    if b is None or '🔁' in b or 'non è nella pagina' in finale.lower():
+    b = parte_nuova(b)
+    if b is None or 'non è nella pagina' in finale.lower():
         return []
     nostri = numeri_della_chat(progetto)
     nuovi = [n for n in dict.fromkeys(NUMERO_DOMANDA.findall(b)) if n in nostri]
@@ -358,6 +375,20 @@ def schede_mancanti(finale, percorso, progetto):
     except OSError:
         chiamate = []
     return [n for n in nuovi if not any(re.search(r'B' + n + r'\b', r) for r in chiamate)]
+
+
+def di_forma(testo, dati):
+    """Difetto di sola forma (C17, Mario 21/12 «un messaggio solo»): nota per il messaggio dopo, non un fermo
+    (.claude/hooks/nota-turno.py). → True se il turno si ferma lo stesso (FORMA_FERMA=1, o modulo che manca)."""
+    try:
+        s = importlib.util.spec_from_file_location('nota_turno', os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        return m.ferma('domande-chiare', testo, str(dati.get('session_id') or ''))
+    except Exception:  # noqa: BLE001
+        print(testo, file=sys.stderr)
+        return True
 
 
 def main():
@@ -378,44 +409,46 @@ def main():
                   file=sys.stderr)
             return 2
         if manca_a_cosa_serve(finale):
-            print('«👉 DA FARE TU» senza «A cosa serve» (kit 37.2, Mario: «regola per tutti i progetti»): prima riga del '
-                  'blocco «A cosa serve: …» (cosa ottiene Mario, l\'app o il lavoro). Riscrivi solo quel blocco.',
-                  file=sys.stderr)
-            return 2
+            if di_forma('«👉 DA FARE TU» senza «A cosa serve» (kit 37.2, Mario: «regola per tutti i progetti»): prima riga del '
+                  'blocco «A cosa serve: …» (cosa ottiene Mario, l\'app o il lavoro). Riscrivi solo quel blocco.', dati):
+                return 2
         senza = posti_senza_link(finale)
         if senza:
-            print('Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti '
+            if di_forma('Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti '
                   'i progetti»): «' + '» · «'.join(senza[:3]) + '». Su quella riga il link intero e cliccabile (mai in un '
                   'riquadro di codice; con l\'indirizzo diretto della pagina se c\'è, es. la pagina «Da fare per Mario»). Cosa sul PC di Mario senza '
-                  'indirizzo: scrivi dove sta («sul desktop», «sul tuo PC, senza link»). Riscrivi solo quelle righe.',
-                  file=sys.stderr)
-            return 2
+                  'indirizzo: scrivi dove sta («sul desktop», «sul tuo PC, senza link»). Riscrivi solo quelle righe.', dati):
+                return 2
         scelte = scelte_al_posto_di_mario(finale)
         if scelte:
-            print('Scelta al posto di Mario (kit 56, B123; Mario 27/11: «togli la regola che scegli tu»): «'
+            if di_forma('Scelta al posto di Mario (kit 56, B123; Mario 27/11: «togli la regola che scegli tu»): «'
                   + '» · «'.join(scelte[:3]) + '». Ogni scelta chiesta aspetta Mario: il lavoro che ne dipende si ferma, il '
-                  'resto va avanti, la domanda resta in «Aspettano te». Riscrivi solo quelle righe.', file=sys.stderr)
-            return 2
+                  'resto va avanti, la domanda resta in «Aspettano te». Riscrivi solo quelle righe.', dati):
+                return 2
         schede = schede_mancanti(finale, dati.get('transcript_path') or '', progetto)
         if schede:
-            print('Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): '
+            if di_forma('Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): '
                   + ', '.join('DOMANDA B' + n for n in schede) + ' è nuova di questa chat ma nel registro non c\'è la sua '
                   'scheda nella pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy). Scrivila '
                   '(skill `domande` «Scheda della pagina»). Se qui lo strumento della pagina non c\'è (ToolSearch vuoto): '
                   'accanto alla domanda «(non è nella pagina «Da fare»: qui lo strumento manca)», e la domanda resta intera '
-                  'in chat. Riscrivi solo quella riga.', file=sys.stderr)
-            return 2
+                  'in chat. Riscrivi solo quella riga.', dati):
+                return 2
     b = blocco(finale)
     # con una domanda nuova si aspetta Mario. C16 trappola 6 (21/12): anche al secondo giro un messaggio con «🔁» segna la
     # riproposta come vista (sennò, se un altro controllo l'aveva fermato, al messaggio dopo tornava uguale)
-    if b is not None and '🔁' not in finale:
+    nuova = b is not None and '🔁' not in finale
+    if nuova and dati.get('stop_hook_active'):
         segna_vista(cartella_git())
-    elif (b is None or '🔁' in finale) and (not dati.get('stop_hook_active') or '🔁' in finale):
+    elif not dati.get('stop_hook_active') or '🔁' in finale:
         progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
         try:
-            blocchi, controlli = riproposta_mancante(finale, dati.get('transcript_path') or '', progetto, cartella_git())
+            blocchi, controlli = riproposta_mancante(finale, dati.get('transcript_path') or '', progetto, cartella_git(),
+                                                     NUMERO_DOMANDA.findall(b) if nuova else ())
         except Exception:
             blocchi, controlli = '', ''
+        if nuova and not blocchi:
+            segna_vista(cartella_git())
         if blocchi:
             print('Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose '
                   'da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata; '
@@ -437,18 +470,18 @@ def main():
         except Exception:
             prima = {}
         if prima.get('segno') == segno and simile(prima.get('testo', ''), b):
-            print('Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l\'hai già fatta e Mario '
+            if di_forma('Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l\'hai già fatta e Mario '
                   'non ha scritto dopo. Togli il blocco «❓» da questo messaggio: la domanda resta nel file del lavoro e si '
-                  'rifà solo se Mario scrive d\'altro.', file=sys.stderr)
-            return 2
+                  'rifà solo se Mario scrive d\'altro.', dati):
+                return 2
         d = difetti(finale)
         if d:
             # Risparmio 29 (C455 D1): l'inizio della domanda nei primi 200 caratteri, che spreco-token.py salva negli esempi
-            print('Domanda a Mario poco chiara («' + ' '.join(str(b).split())[:60] + '», C233, E145): ' + '; '.join(d) + '. NON riscrivere la domanda intera: Mario l\'ha già letta '
+            if di_forma('Domanda a Mario poco chiara («' + ' '.join(str(b).split())[:60] + '», C233, E145): ' + '; '.join(d) + '. NON riscrivere la domanda intera: Mario l\'ha già letta '
               '(E255, E393; Mario 11/11 «non dare risposte uguali una dietro l\'altra»). In chat UNA riga con la sola correzione '
               '(es. «P4 = far ripartire il PC da solo»), e correggi la riga in docs/DA-FARE.md. La prossima volta: questo '
-              'controllo PRIMA del messaggio (📌 Di cosa parliamo, scelte «1 · … · 2 · …», niente sigle).', file=sys.stderr)
-            return 2  # la domanda giusta è quella riscritta: si segna al secondo giro
+              'controllo PRIMA del messaggio (📌 Di cosa parliamo, scelte «1 · … · 2 · …», niente sigle).', dati):
+                return 2  # la domanda giusta è quella riscritta: si segna al secondo giro
     if stato:
         with open(stato, 'w', encoding='utf-8') as f:
             json.dump({'testo': b, 'segno': segno}, f, ensure_ascii=False)

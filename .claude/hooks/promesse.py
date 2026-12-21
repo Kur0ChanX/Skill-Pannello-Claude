@@ -19,6 +19,7 @@ Secondo giro (`stop_hook_active`), progetto senza Da fare, qualunque errore: sil
 Prova: python3 -I tools/test-promesse.py
 """
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -259,6 +260,20 @@ def gia_vista(progetto, frase):
     return False
 
 
+def di_forma(testo, dati):
+    """Difetto di sola forma (C17, Mario 21/12 «un messaggio solo»): nota per il messaggio dopo, non un fermo
+    (.claude/hooks/nota-turno.py). → True se il turno si ferma lo stesso (FORMA_FERMA=1, o modulo che manca)."""
+    try:
+        s = importlib.util.spec_from_file_location('nota_turno', os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        return m.ferma('promesse', testo, str(dati.get('session_id') or ''))
+    except Exception:  # noqa: BLE001
+        print(testo, file=sys.stderr)
+        return True
+
+
 def stop(dati):
     if dati.get('stop_hook_active'):
         return 0
@@ -271,10 +286,11 @@ def stop(dati):
     frasi = [f for f in frasi_promesse(finale) if not gia_aperta(f, voci)]
     if not frasi or gia_vista(progetto, frasi[0]):
         return 0
-    print(f'Promessa a Mario senza voce 👁 in {DA_FARE} (C331): «{frasi[0]}». Nella sua voce (o in una nuova) scrivi '
+    if di_forma(f'Promessa a Mario senza voce 👁 in {DA_FARE} (C331): «{frasi[0]}». Nella sua voce (o in una nuova) scrivi '
           '«👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>», commit e push; poi chiudi il turno '
-          'con UNA riga che non ripete il messaggio. Se non è una promessa, chiudi con una riga sola.', file=sys.stderr)
-    return 2
+          'con UNA riga che non ripete il messaggio. Se non è una promessa, chiudi con una riga sola.', dati):
+        return 2
+    return 0
 
 
 def main():
