@@ -8,7 +8,7 @@
 // della chat (provato: «effort» degli hook e CLAUDE_EFFORT restano quelli della chat). Il riassunto della Compattazione
 // Ynoy non passa di qui (provato con un /compact vero: nessuna richiesta nella mod), quindi è sempre al livello pieno.
 // Mai abbassare, invece: nella zona dei preavvisi del kit (dal 2° preavviso di .claude/riassunto.json, sennò 270k),
-// nel primo messaggio dopo un riassunto (si rilegge il ponte), nelle consegne (parole o skill/script/create_session),
+// nel primo messaggio dopo un riassunto (si rilegge il ponte), all'apertura di una chat nuova (parole, cambio account o create_session),
 // e dopo un controllo del kit che fa ripartire Claude a fine risposta (Stop bloccato: si corregge a livello pieno).
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, TurnStepChunk } from 'claude-code'
@@ -62,8 +62,8 @@ const A_FONDO = parole(
     'rifai', 'rifallo', 'hai sbagliato', 'hai saltato', 'non funziona', 'non va bene',
   ].join('|'),
 )
-// Passaggio di consegne (la «rete» del kit quando il riassunto non parte): sempre al livello della chat.
-const CONSEGNE = parole('consegne|passaggio di consegne|passa le consegne|handoff|sessione nuova|nuova sessione|chat nuova|nuova chat')
+// Chat nuova (parallela, cambio account): sempre al livello della chat.
+const CHAT_NUOVA = parole('sessione nuova|nuova sessione|chat nuova|nuova chat|cambio account')
 const RAPIDO = parole('rapido|veloce|al volo|in breve|breve|ferma|stop')
 // «ok grazie» sì, «ok» da solo no: spesso vuol dire «procedi» (Mario 12/12, scelta 4: Haiku solo per i saluti).
 const SALUTI = /^((ok|okay|perfetto|ottimo|va bene)[\s,.!]*)?(grazie( mille| tante)?|ciao|buongiorno|buonasera|buonanotte|notte|a dopo|a domani)[\s.!,]*(ciao|grazie)?[\s.!]*$/
@@ -117,7 +117,7 @@ const scegliBase = (testo: string, conFoto: boolean, mie: Mie): Scelta => {
   if (fondo.length > 0) return { livello: 'xhigh', verso: 'su', motivo: `hai scritto «${fondo[0]}»`, correzione: true }
   const tua = mie.su.find(w => w && conta(parole(esc(w)), senzaSegni(s)).length > 0)
   if (tua) return { livello: 'xhigh', verso: 'su', motivo: `hai scritto «${tua}» (parola tua)`, correzione: true }
-  if (conta(CONSEGNE, s).length > 0) return { livello: null, verso: null, motivo: 'passaggio di consegne: livello della chat' }
+  if (conta(CHAT_NUOVA, s).length > 0) return { livello: null, verso: null, motivo: 'chat nuova: livello della chat' }
 
   const difficili = [...new Set(conta(DIFFICILE, s))]
   const codice = /```|traceback|exception|\bat [\w.$]+ ?\(.*:\d+/.test(testo)
@@ -160,11 +160,11 @@ export const proteggi = (s: Scelta, p: { contesto: number; zona: number; dopoRia
   return s
 }
 
-/** Una chiamata che vuol dire «sto facendo le consegne»: skill o script delle consegne, o una sessione nuova. */
-export const tocca_consegne = (tool: string, x: Record<string, unknown>): boolean =>
-  (tool === 'Skill' && /consegne/i.test(String(x.skill ?? ''))) ||
-  (tool === 'Bash' && /consegne\.py/.test(String(x.command ?? ''))) ||
-  (tool === 'Read' && /skills\/consegne\//.test(String(x.file_path ?? ''))) ||
+/** Una chiamata che apre una chat nuova o la fa ripartire nella stessa catena: `create_session`, la skill
+ *  `cambio-account` o `ponte-riassunto.py erede` (chat nuova dopo un cambio account o una chat morta). */
+export const tocca_chat_nuova = (tool: string, x: Record<string, unknown>): boolean =>
+  (tool === 'Skill' && /cambio-account/i.test(String(x.skill ?? ''))) ||
+  (tool === 'Bash' && /ponte-riassunto\.py["']?\s+erede\b/.test(String(x.command ?? ''))) ||
   tool.endsWith('create_session')
 
 /** L'ultimo preavviso di .claude/riassunto.json del kit; ZONA_BASE se non c'è o non torna. */
@@ -655,7 +655,7 @@ const nomeCorto = (n: string): string => n.split('__').pop() ?? n
 export const testoStrumenti = (spento: boolean, s?: Partial<Pesi>): string => {
   const righe = [
     `🧰 Strumenti rari dietro la ricerca: ${spento ? 'spento' : 'acceso'} (${DIFFERITI.map(nomeCorto).join(', ')}).`,
-    'Vale dalla prossima chat nuova. Quando servono, Claude li carica con un passo in più.',
+    'Vale per le chat che partono dopo (non serve aprirne una apposta). Quando servono, Claude li carica con un passo in più.',
     'Dopo un riassunto, delle skill usate prima resta il testo solo di quelle delle ultime 3 ore; via i promemoria dei task (stesso interruttore).',
   ]
   if (s?.pesi?.length) {
@@ -730,7 +730,7 @@ export const testoPassi = (giu: number, tot: number, a: Livello, rotto: boolean)
   giu ? `${giu} passi su ${tot} ${/^[AEIOU]/.test(NOMI[a]) ? 'ad' : 'a'} ${NOMI[a]}${rotto ? ' · poi pieno (memoria)' : ''}` : ''
 
 /** Il livello di un passo. base = scelta del messaggio o chat; pieno = una difesa (errore recente, zona del riassunto,
- *  consegne, memoria rotta, prova di confronto) vuole almeno il livello della chat. Routine: un livello sotto, mai sotto Alto
+ *  chat nuova, memoria rotta, prova di confronto) vuole almeno il livello della chat. Routine: un livello sotto, mai sotto Alto
  *  (non si sa quale passo sarà la risposta finale); un messaggio già alleggerito resta com'è. */
 export const livelloPasso = (p: { chat: Livello; base: Livello; classe: Classe; pieno: boolean }): Livello => {
   const i = (l: Livello): number => ORDINE.indexOf(l)
@@ -985,7 +985,7 @@ export const register: Register = on => {
 
     return rigaSotto({ da: p.da, a: p.a, motivo: motivoTurno, protetta, poi, fisso, motore: motoreTurno ?? undefined, nota, passi: testoPassi(giuTurno, passiTurno, livelloGiu, rotto) })
   }
-  // Torna al livello della chat per il resto del turno (consegne, controlli del kit, riassunto).
+  // Torna al livello della chat per il resto del turno (chat nuova, controlli del kit, riassunto).
   const rialza = (perche: string) => {
     if (corrente?.verso !== 'giu') return
     corrente = null
@@ -1335,9 +1335,9 @@ export const register: Register = on => {
     return { sections: [...r.sections, { id: 'sforzo:riga', text: REGOLA_RIGA, scope: 'session' as const }] }
   }).catch(($, e, next) => next(e)) // un guasto qui non ferma mai la chat
 
-  // Consegne in corso (skill, script, sessione nuova): il resto del turno al livello della chat.
+  // Chat nuova (create_session, cambio account): il resto del turno al livello della chat.
   on('tool.call', async ($, e, next) => {
-    if (tocca_consegne(e.tool, e as unknown as Record<string, unknown>) && (await copiaAttiva($, mio))) rialza('consegne')
+    if (tocca_chat_nuova(e.tool, e as unknown as Record<string, unknown>) && (await copiaAttiva($, mio))) rialza('chat nuova')
     if (e.tool === 'Skill' && (e as { agentId?: unknown }).agentId === undefined) {
       try {
         const nome = String((e as { skill?: unknown }).skill ?? '')
