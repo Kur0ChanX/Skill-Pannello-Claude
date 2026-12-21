@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Prova di .claude/hooks/nota-turno.py (C17, Mario 21/12 «un messaggio solo»): i difetti di sola forma non fermano lo Stop,
 # tornano come nota al messaggio dopo; le cose gravi fermano ancora. Uso: python3 -I tools/test-nota-turno.py
+import datetime, zoneinfo
 import json, os, subprocess, sys, tempfile, time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -20,7 +21,7 @@ P = tempfile.mkdtemp(prefix="nota-")
 subprocess.run(["git", "init", "-q", P], check=True)
 os.makedirs(os.path.join(P, "docs"))
 NOTE = os.path.join(P, ".git", "note-turno.json")
-OGGI = time.strftime("%d/%m")
+OGGI = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome")).strftime("%d/%m")  # come gli hook: in UTC era rossa dopo mezzanotte (E69)
 
 
 def aspetta(*righe):

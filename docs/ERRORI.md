@@ -68,3 +68,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E66** (21/12) Mario legge le cose due volte. Cause provate: fermi dello Stop per la sola forma; chat svegliata da un'altra che ripete tutto. Difesa: `tools/fine-turno.py` PRIMA del messaggio («GIÀ DETTO», fondo una volta), `nota-turno.py` al posto dei fermi.
 - **E67** (21/12) Kit 91: `REGOLE.md` sopra il tetto, nessuna prova l'ha visto. Difesa: `tools/test-tetti.py`.
 - **E68** (21/12) Il kit si annullava nei progetti (segnaposto non riempiti, hook del progetto dato per difetto, secondo annullo muto): progetto finto troppo pulito. Difesa: il finto di `manifesto-kit.py` ha un hook suo e `INSTALLATO.txt`; prima di un invio, giro vero su un finto.
+- **E69** (22/12) Prova del kit rossa solo da mezzanotte all'una: data in UTC contro la data di Roma degli hook. Difesa: nelle prove la data come negli hook (`Europe/Rome`).

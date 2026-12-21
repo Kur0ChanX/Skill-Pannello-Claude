@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Prova di tools/fine-turno.py (C17, Mario 21/12 «un messaggio solo»): un comando prima del messaggio finale dice cosa
 # sistemare, il titolo giusto e le righe da copiare in fondo. Uso: python3 -I tools/test-fine-turno.py
+import datetime, zoneinfo
 import json, os, subprocess, sys, tempfile, time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +18,7 @@ def controlla(cond, nome, extra=""):
 
 T = tempfile.mkdtemp(prefix="fine-turno-")
 P, FUORI = os.path.join(T, "p"), os.path.join(T, "origine.git")
-OGGI = time.strftime("%d/%m")
+OGGI = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome")).strftime("%d/%m")  # come gli hook: in UTC era rossa dopo mezzanotte (E69)
 
 
 def git(*cosa):
