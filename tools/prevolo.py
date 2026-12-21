@@ -58,6 +58,7 @@ FUORI = {
     'giri-fermi': 'giri di GitHub dopo un push (rete)',
     'nastro-check': 'unione di una PR nel turno: nastro e notifica',
     'foto-chieste': 'foto nei commit della sessione e righe di oggi senza «📮» (git; la riga la scrive tools/domanda.py)',
+    'nota-turno': 'ricorda il fondo già mostrato e annota i doppioni, non ferma mai (prima: tools/fine-turno.py, «GIÀ DETTO»)',
     'turno-breve': 'azzera il tempo del turno, non ferma mai',
     'spreco-token': 'conti dei token del turno, non ferma mai',
     'riquadro-sessioni': 'aggiorna il riquadro Sessioni, non stampa mai',
@@ -125,6 +126,10 @@ def prepara(progetto, finta, registro, bozza):
     for rel in (os.path.join('docs', 'DA-FARE.md'), os.path.join('docs', 'CHI-FA-COSA.md'),
                 os.path.join('.claude', 'progetto.json')):
         copia(os.path.join(progetto, rel), os.path.join(finta, rel))
+    # C17 (21/12): senza i numeri delle schede il pre-volo diceva «tutto bene» e lo Stop vero fermava («scheda mancante»)
+    for rel in (os.path.join('docs', 'misure', 'numeri-scheda'), os.path.join('docs', 'domande')):
+        if os.path.isdir(os.path.join(progetto, rel)):
+            shutil.copytree(os.path.join(progetto, rel), os.path.join(finta, rel))
     riassunti = os.path.join(progetto, '.claude', 'riassunti')
     if os.path.isdir(riassunti):
         shutil.copytree(riassunti, os.path.join(finta, '.claude', 'riassunti'))
@@ -268,7 +273,7 @@ def _controlla(bozza, progetto, registro, da_fare, finta, fermate, mancati, gira
     dati = {'session_id': sessione, 'transcript_path': trascrizione, 'cwd': finta, 'hook_event_name': 'Stop',
             'stop_hook_active': secondo_giro(trascrizione), 'last_assistant_message': bozza}
     amb = senza_git(os.environ)
-    amb.update(CLAUDE_PROJECT_DIR=finta, TMPDIR=os.path.join(finta, 'tmp'), TITOLO_GIALLO_STATO=os.path.join(finta, 'tmp'))
+    amb.update(FORMA_FERMA='1', CLAUDE_PROJECT_DIR=finta, TMPDIR=os.path.join(finta, 'tmp'), TITOLO_GIALLO_STATO=os.path.join(finta, 'tmp'))
     fine = time.monotonic() + TUTTO
     for nome, argomenti in da_fare:
         resta = min(TETTO, fine - time.monotonic())

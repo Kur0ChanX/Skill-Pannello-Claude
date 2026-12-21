@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+# Prova di .claude/hooks/nota-turno.py (C17, Mario 21/12 «un messaggio solo»): i difetti di sola forma non fermano lo Stop,
+# tornano come nota al messaggio dopo; le cose gravi fermano ancora. Uso: python3 -I tools/test-nota-turno.py
+import json, os, subprocess, sys, tempfile, time
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+HOOK = os.path.join(QUI, "..", ".claude", "hooks")
+ok_n = 0
+
+
+def controlla(cond, nome, extra=""):
+    global ok_n
+    if not cond:
+        print("FALLITA:", nome, "·", extra)
+        sys.exit(1)
+    ok_n += 1
+
+
+P = tempfile.mkdtemp(prefix="nota-")
+subprocess.run(["git", "init", "-q", P], check=True)
+os.makedirs(os.path.join(P, "docs"))
+NOTE = os.path.join(P, ".git", "note-turno.json")
+OGGI = time.strftime("%d/%m")
+
+
+def aspetta(*righe):
+    with open(os.path.join(P, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(["# Da fare", "", "## 0. Aspetta Mario", "", *righe, "", "## 1. Altro", ""]))
+
+
+def lancia(nome, messaggio="", *argomenti, sessione="S1", titolo=None, forma=False, extra=()):
+    reg = os.path.join(P, "reg.jsonl")
+    voci = [{"type": "user", "message": {"role": "user", "content": "vai"}}]
+    if titolo:
+        voci.append({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "mcp__x__set_session_title",
+                                                                  "input": {"session_id": "session_S1", "title": titolo}}]}})
+    voci += list(extra)
+    with open(reg, "w", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(v) for v in voci) + "\n")
+    amb = {k: v for k, v in os.environ.items() if k not in ("FORMA_FERMA", "CLAUDE_CODE_REMOTE_SESSION_ID")}
+    amb.update(CLAUDE_PROJECT_DIR=P, **({"FORMA_FERMA": "1"} if forma else {}))
+    r = subprocess.run([sys.executable, "-I", os.path.join(HOOK, nome + ".py"), *argomenti], input=json.dumps(
+        {"session_id": sessione, "transcript_path": reg, "cwd": P, "stop_hook_active": False,
+         "last_assistant_message": messaggio}), capture_output=True, text=True, timeout=30, env=amb)
+    return r.returncode, r.stdout, r.stderr
+
+
+aspetta()
+LINK = "✅ FATTO\n- Per vederlo apri la pagina delle impostazioni."
+c, out, err = lancia("domande-chiare", LINK, forma=True)
+controlla(c == 2 and "senza collegamento" in err and not os.path.exists(NOTE), "prima del messaggio (FORMA_FERMA): ferma e lo dice", err)
+c, out, err = lancia("domande-chiare", LINK)
+controlla(c == 0 and not err and os.path.exists(NOTE), "allo Stop vero: il turno finisce, la nota è scritta", f"{c} {err}")
+c, out, err = lancia("domande-chiare", LINK)
+controlla(len(json.load(open(NOTE))) == 1, "stesso difetto due volte: una nota sola", open(NOTE).read())
+PROM = "✅ FATTO\n- Domani caricherò l'inventario nuovo della biancheria."
+c, out, err = lancia("promesse", PROM)
+controlla(c == 0 and len(json.load(open(NOTE))) == 2, "promessa senza voce: nota, non un fermo", f"{c} {err}")
+c, out, err = lancia("nota-turno", "", "inizio", sessione="ALTRA")
+controlla(c == 0 and out == "" and len(json.load(open(NOTE))) == 2, "note di un'altra sessione: non le tocco", out)
+c, out, err = lancia("nota-turno", "", "inizio")
+controlla("NON riscriverlo" in out and "senza collegamento" in out and "Promessa a Mario" in out and len(out) < 1300,
+          "messaggio dopo: le note tornano, corte, e dicono di non riscrivere", out)
+controlla(not os.path.exists(NOTE), "… una volta sola")
+c, out, err = lancia("nota-turno", "", "inizio")
+controlla(c == 0 and out == "", "niente note: niente uscita", out)
+
+DOM = "❓ DOMANDE\nDOMANDA B7\n📌 Di cosa parliamo: il colore.\n1 · Blu\n2 · Rosso"
+c, out, err = lancia("titolo-giallo", DOM, titolo="📒 🧩 Prova r1 · domanda")
+controlla(c == 2 and "Aspetta Mario" in err, "GRAVE: domanda senza la sua riga in «Aspetta Mario»: ferma (si perderebbe)", f"{c} {err}")
+aspetta(f"- {OGGI} · 📒 Prova r1 · 📮 B7 · ❓ il colore: 1 · Blu · 2 · Rosso")
+c, out, err = lancia("titolo-giallo", DOM)
+controlla(c == 0 and not err and "titolo-giallo" in open(NOTE).read(), "manca solo il titolo: nota, non un fermo", f"{c} {err}")
+c, out, err = lancia("lingua-check", "I have finished the work and it is all done, the tests are green and you will see it in the app.")
+controlla(c == 2, "GRAVE: messaggio in inglese: ferma ancora", f"{c} {err}")
+
+# notifica in coda: la piattaforma fa ripartire la chat da sola
+CODA = [{"type": "queue-operation", "operation": "enqueue", "timestamp": "2026-12-21T20:16:21Z",
+         "content": "<task-notification><task-type>queued-remote-notifications</task-type><summary>1 unread notification "
+                    "(message from another Claude session: 1)</summary></task-notification>"}]
+c, out, err = lancia("notifiche-lette", "ok", extra=CODA)
+controlla(c == 0 and not err, "notifica non letta: lo Stop non ferma", f"{c} {err}")
+c, out, err = lancia("notifiche-lette", "ok", extra=CODA, forma=True)
+controlla(c == 2 and "ReadNotifications" in err, "… ma prima del messaggio (fine-turno.py) si vede", f"{c} {err}")
+
+with open(NOTE, "w") as f:
+    f.write("{rotto")
+c, out, err = lancia("nota-turno", "", "inizio")
+controlla(c == 0, "file delle note rotto: mai un errore", f"{c} {err}")
+c, out, err = lancia("domande-chiare", LINK)
+controlla(c == 0 and "senza collegamento" in open(NOTE).read(), "… e la nota dopo si scrive lo stesso", f"{c} {err}")
+S = json.load(open(os.path.join(QUI, "..", ".claude", "settings.json"), encoding="utf-8"))
+controlla(any("nota-turno.py" in h["command"] and "inizio" in h["command"] for b in S["hooks"]["UserPromptSubmit"] for h in b["hooks"]),
+          "accesa in .claude/settings.json (UserPromptSubmit)")
+print(f"OK nota-turno: {ok_n} controlli")

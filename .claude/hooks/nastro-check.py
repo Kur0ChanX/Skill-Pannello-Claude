@@ -13,6 +13,7 @@ Secondo giro (`stop_hook_active`), trascrizione assente o illeggibile, qualunque
 Prova: python3 -I tools/test-nastro-check.py
 """
 import datetime
+import importlib.util
 import json
 import os
 import re
@@ -86,6 +87,20 @@ def riga_online(progetto):
     return ''
 
 
+def di_forma(testo, dati):
+    """Difetto di sola forma (C17, Mario 21/12 «un messaggio solo»): nota per il messaggio dopo, non un fermo
+    (.claude/hooks/nota-turno.py). → True se il turno si ferma lo stesso (FORMA_FERMA=1, o modulo che manca)."""
+    try:
+        s = importlib.util.spec_from_file_location('nota_turno', os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        return m.ferma('nastro-check', testo, str(dati.get('session_id') or ''))
+    except Exception:  # noqa: BLE001
+        print(testo, file=sys.stderr)
+        return True
+
+
 def main():
     try:
         dati = json.load(sys.stdin)
@@ -109,9 +124,9 @@ def main():
                     f'{giorno} <ora> · <3 parole>», poi «🧪 In prova» e «⏳ Dopo» spostate; commit e push')
     if manca_notifica:
         cosa.append('manda la notifica sul telefono (PushNotification): «🚀 v<N> online · <segno e catena> · <3 parole>»')
-    print('Versione unita in questo turno: ' + '; poi '.join(cosa) + '. NON riscrivere il messaggio: Mario l\'ha già letto (E255); chiudi con una riga di 3-5 parole (se un altro avviso di questo Stop chiede di riscrivere una parte, riscrivi solo quella).',
-          file=sys.stderr)
-    return 2
+    if di_forma('Versione unita in questo turno: ' + '; poi '.join(cosa) + '. NON riscrivere il messaggio: Mario l\'ha già letto (E255); chiudi con una riga di 3-5 parole (se un altro avviso di questo Stop chiede di riscrivere una parte, riscrivi solo quella).', dati):
+        return 2
+    return 0
 
 
 if __name__ == '__main__':
