@@ -21,3 +21,6 @@ Poi per la chiave Gemini ho ricaricato la chiave sull'ambiente Inoi.
 
 ## 2026-12-21 20:35 · 01WTjqUwTK9K
 Chiave cancellata. In cosa andiamo avanti adesso?
+
+## 2026-12-21 20:39 · 01WTjqUwTK9K
+Facciamola nel kit e poi cambiamo, non chiamiamola principale, cioè guarda, ti do un consiglio. Quando c'è una nuova sessione, cioè io come faccio a capire che cosa è principale, cioè cosa significa principale di cosa? Ti faccio vedere io sul telefono, io leggo sul telefono il cerchio giallo, il puzzle, poi principale, R1 e 3 puntini, non leggo nient'altro, cioè io non capisco così. Devi mettere un titolo nella sessione attinente a quello che a quello che parla la sessione. Non va bene così, ma non va bene come, cioè va messo come regola.
