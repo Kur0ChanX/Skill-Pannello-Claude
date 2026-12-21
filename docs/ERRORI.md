@@ -67,3 +67,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E65** (21/12, leggi-video) Colpa data a Google (503) senza prova; campo nuovo obbligatorio non visto perché l'API era scritta a memoria. Difesa: skill `ricerca-aggiornata` «API di IA».
 - **E66** (21/12) Mario legge le cose due volte. Cause provate: fermi dello Stop per la sola forma; chat svegliata da un'altra che ripete tutto. Difesa: `tools/fine-turno.py` PRIMA del messaggio («GIÀ DETTO», fondo una volta), `nota-turno.py` al posto dei fermi.
 - **E67** (21/12) Kit 91: `REGOLE.md` sopra il tetto, nessuna prova l'ha visto. Difesa: `tools/test-tetti.py`.
+- **E68** (21/12) Il kit si annullava nei progetti (segnaposto non riempiti, hook del progetto dato per difetto, secondo annullo muto): prove solo nella casa. Difesa: casi 5c e 6b di `test-kit-aggiorna`, 10 di `test-prevolo`; prima di un invio, giro su un progetto finto.

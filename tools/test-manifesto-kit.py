@@ -4,7 +4,7 @@
 # Nessun file vero del progetto (salvo il confronto dei segnaposto con tools/estrai-kit.py e del nome piegato con
 # tools/classe-cambio.py), niente rete.
 # Controprova: `--programma <file>` prova un altro programma al posto di quello vero (uno sbagliato deve dare FALLITA).
-import hashlib, importlib.util, json, os, shutil, subprocess, sys, tempfile
+import hashlib, importlib.util, json, os, re, shutil, subprocess, sys, tempfile
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 PROGRAMMA = os.path.join(QUI, "manifesto-kit.py")
@@ -240,6 +240,10 @@ def caso_uguali():
     prog = carica("manifesto_provato", os.path.relpath(PROGRAMMA, QUI))
     if tuple(prog.SEGNAPOSTO) != tuple(carica("estrai_kit", "estrai-kit.py").SEGNAPOSTO):
         return "SEGNAPOSTO diversi da tools/estrai-kit.py"
+    with open(os.path.join(QUI, "..", ".claude", "hooks", "kit-aggiorna.py"), encoding="utf-8") as f:
+        nomi = re.search(r"^NOMI = \((.*?)\)", f.read(), re.M)
+    if not nomi or sorted(f"<{n}>" for n in re.findall(r'"([A-Z-]+)"', nomi[1])) != sorted(prog.SEGNAPOSTO):
+        return "NOMI di .claude/hooks/kit-aggiorna.py diversi dai SEGNAPOSTO del manifesto"
     cc = carica("classe_cambio", "classe-cambio.py")
     nomi = (".claude/Hooks/x.py", "CASA/elenco.txt", ".MCP.json", "tools\\x.py", "toolś/x.py", "ﬁle.py", "a. /b ",
             "İstanbul/ı.py", "doc\u200bs/x.md", ".claude/skills/x/SKILL.md")

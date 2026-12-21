@@ -188,7 +188,13 @@ imp["hooks"]["Stop"][0]["hooks"].append({"type": "command", "command": 'python3 
 with open(os.path.join(NUOVO, ".claude", "settings.json"), "w", encoding="utf-8") as f:
     json.dump(imp, f)
 c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", NUOVO, "--registro", REG)
-controlla(c == 1 and "sconosciuto" in out and "non classificato" in out, "hook Stop non classificato: lo dice", out + err)
+controlla("non classificato" not in out and "sconosciuto" not in out, "hook Stop solo del progetto (B379): non è un difetto del kit, niente rosso", out + err)
+c, out, err, s = lancia("--elenco", "--progetto", NUOVO)
+controlla(c == 0 and "del progetto: sconosciuto" in out, "… e l'elenco lo chiama «del progetto»", out + err)
+os.makedirs(os.path.join(NUOVO, "casa"))
+open(os.path.join(NUOVO, "casa", "elenco.txt"), "w").close()
+c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", NUOVO, "--registro", REG)
+controlla(c == 1 and "sconosciuto" in out and "non classificato" in out, "nella casa del kit: hook Stop non classificato, lo dice", out + err)
 
 # 11. Le impostazioni vere: ogni hook dello Stop è classificato (dentro o fuori), nessuno sconosciuto.
 c, out, err, s = lancia("--elenco", "--progetto", RADICE)
