@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-20 19:12 · 01WTjqUtM4X1
-possiamo aggiungere lettere parole nelle preferenze? quanto è il limite attuale controlla
-
-## 2026-12-20 19:22 · 01WTjqUtM4X1
-proviamo a migliorare il testo più performante e funzionale
-
 ## 2026-12-20 19:36 · 01WTjqUtM4X1
 mandami testo incollabile
 
@@ -132,3 +126,9 @@ La questione degli aggiornamenti del numero delle versioni non saprei se metterl
 
 ## 2026-12-21 13:47 · 01WTjqUtM4X1
 No, no, non passo nessun account perché alle 7 di stasera ho ancora l'8% e sono tantissimi token, visto che la mia abbonamento è da 200 euro. Continuiamo qui quello che possiamo fare con Opus, ecco, livello extra o max, in base alle esigenze.
+
+## 2026-12-21 15:46 · 01WTjqUtM4X1
+Ricordati che i problemi vanno risolti dalla causa, cioè conoscendo e capendo la causa dalla radice. Non voglio mettere delle pezze. Ad esempio, la sessione dov'è su RVC mi ha richiesto prima cosa che aspettava Fable e non ha continuato. Gli ho detto continua da solo e si è fermato perché un lavoro serviva a Fable e non ha pubblicato quello che doveva pubblicare, che aveva già pronto, e poi se aveva piccole correzioni da fare poteva farle benissimo con Opus e non l'ha fatto, quindi cosa molto grave. E poi mi ha scritto di copiare un testo e metterlo su una nuova sessione, cioè, ma va proprio contro tutto il lavoro e soldi che abbiamo messo nel kit, cioè, ma com'è possibile? E poi mi ha detto, sì ho sbagliato, andiamo avanti, cioè senza pensare a qual è stata la causa del problema, dalla radice, di provare a capire perché è successo questo e correggerlo in modo profondo, non mettendo una pezza. Io non voglio lavorare così, te lo dico già. Mi ha fatto consumare un sacco di soldi con Fable e questo è il risultato. Adesso, per non farti capire che sono bugiardo, ti invio gli screenshot del lavoro schifoso che hai fatto con Fable.
+
+## 2026-12-21 15:47 · 01WTjqUtM4X1
+Non so se fidarmi onestamente.

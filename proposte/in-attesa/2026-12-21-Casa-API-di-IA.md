@@ -1,0 +1,52 @@
+# Proposta dalla chat «leggi-video» (session_01WTjqUwTK9Kfkh6eEZynp9g, stesso repo, ramo claude/eager-fermi-ej46ed)
+
+Stato: ROSSA (skill e forse `REGOLE.md`). Arrivata il 21/12 alle 15:43. Il sì va chiesto in questa chat.
+Parole di Mario in quella chat (21/12, circa 15:45, riportate intere da lei): «Metti nel kit che quando devi mettere
+un API ad esempio Gemini, ChatGPT, tante altre, mettile in modo generico, deve verificare se è cambiato qualcosa
+attualmente e se vedi che un progetto ha senza consumare troppi token però nel funzionamento, ecco, non mentre fai la
+regola. Se noti che è un progetto che stiamo lavorando ha una chiave Gemini eccetera, devi verificare se è ancora
+funzionante e aggiornarla con le nuove dritte, ecco, Google o intelligenza artificiale in modo generico che sia.»
+
+## Cosa è successo (21/12, in quella chat)
+La skill leggi-video chiamava Gemini a memoria: 3 errori di fila. Un campo diventato obbligatorio («mime_type must be
+set when media_processing is specified», 400); un canale nuovo (Interactions API) non conosciuto; un 503 dato al
+sovraccarico di Google senza prova (poi provato a piccoli passi: anche il solo testo dava 503 in 1 s).
+
+## La proposta (di quella chat)
+1. `REGOLE.md` riga 84, in coda: «API di intelligenza artificiale (Gemini, ChatGPT, Claude e simili): prima di metterle
+   o toccarle le novità di oggi; nei progetti con una chiave, il controllo che funzioni ancora (→ skill
+   `ricerca-aggiornata` «API di IA»).»
+2. Skill `ricerca-aggiornata`, sezione nuova «API di IA»:
+   - metto o tocco un'API di IA: prima UNA ricerca (novità ufficiali del mese, pagina dei modelli, guida di
+     migrazione, prezzi e limiti gratuiti); nomi dei modelli, indirizzi e campi dalla documentazione di oggi;
+   - controllo di salute durante il lavoro (mai mentre scrivo regole, mai a ogni messaggio), se il progetto usa una
+     chiave di IA, al primo lavoro che tocca quella parte e al massimo una volta ogni 7 giorni: (1) la chiave risponde?
+     una chiamata gratuita che non genera niente, l'elenco dei modelli (Gemini: GET
+     https://generativelanguage.googleapis.com/v1beta/models, provato il 21/12; Claude: GET /v1/models); (2) i modelli
+     scritti nel codice sono ancora nell'elenco, non spenti né reindirizzati? (3) solo se 1 o 2 trova qualcosa:
+     novità ufficiali e aggiornamento (correzione ovvia e sicura, come un modello spento → il successore indicato dal
+     servizio: la faccio e la dico; il resto a Mario col perché); data dell'ultimo controllo in una riga del progetto;
+     costo se va tutto bene: 1-2 richieste gratuite, nessuna ricerca;
+   - errore che si ripete: mai la colpa al servizio a occhio; prove piccole una alla volta col tempo di risposta
+     (solo testo → richiesta piccola → richiesta grande; canale vecchio e nuovo); fallisce anche il solo testo → è il
+     servizio: forum ufficiali con la data di oggi, detto con le prove.
+3. `ERRORI.md`: «Colpa data a Google (503) senza prova; campo nuovo obbligatorio non visto perché l'API era scritta a
+   memoria. Difesa: skill `ricerca-aggiornata` «API di IA».»
+- Gradino dopo, solo idea: avviso di `avvio-check.py` con una chiave di IA e l'ultimo controllo oltre 7 giorni.
+
+## Cosa ne penso (Casa del Kit, 21/12)
+- Niente riga nuova in `REGOLE.md`: la riga 84 manda già a `ricerca-aggiornata` per «servizi che cambiano», e le API
+  di IA lo sono. `REGOLE.md` è vicino al tetto e Mario vuole un kit leggero (13:44, sulle versioni). Basta la sezione
+  nella skill e, nella sua descrizione (sempre caricata), le parole «API di IA», così parte quando serve.
+- La sezione è buona e costa poco: 1-2 richieste gratuite a settimana per progetto, con la chiave del progetto
+  stesso (regola «Ogni progetto i suoi limiti»).
+- `ERRORI.md` della casa ha 32 byte liberi: la riga entra solo spostando in `ERRORI-STORIA.md` una riga vecchia.
+- ⚠️ Conflitto da decidere a parte con Mario: la chiave Gemini sta nella variabile d'ambiente `KeyGemini`, contro la
+  regola «chiavi mai nelle variabili d'ambiente» (hook `chiave-ambiente.py`). Motivo: il modulo sicuro non si apre
+  nell'app del telefono e il modulo delle impostazioni ha rifiutato l'intestazione `x-goog-api-key`. Da provare: il
+  modulo sicuro aperto dal computer. Va deciso insieme a dove sta la skill leggi-video (domanda aperta in quella chat).
+- Il ramo `claude/eager-fermi-ej46ed` NON si unisce finché Mario non sceglie dove sta leggi-video (lo chiede lei).
+
+## Domanda per Mario (in fila)
+- API-IA: 1 · sì, solo la sezione nella skill `ricerca-aggiornata` più la lezione negli errori (consiglio) ·
+  2 · come la propone la chat leggi-video, anche con la riga in `REGOLE.md` · 3 · lascia com'è.
