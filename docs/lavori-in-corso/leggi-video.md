@@ -48,3 +48,9 @@
 - Aspetto da Mario solo la B2. Appena risponde: UN messaggio alla Casa del Kit con: scelta B2 · correzione «una chat ferma non consuma» · riassunto da fermo assente in cloud · proposta: sopra i 200 mila, a fine turno, la chat dice a Mario «se ti fermi oltre un'ora scrivi /compact». Poi tolgo la riga B2 da Da fare.
 - 22/12 9:15: compito programmato della lettura Gemini (voce sopra, invariato).
 - 21/12 21:5x Mario: «Ovviamente deve avere più pro che contro le scelte che facciamo.» → ogni scelta che gli propongo ha pro e contro accanto (anche nel messaggio alla Casa).
+- 21/12 sera Mario, risposta alla B2: «Guarda, l'unica cosa che avrei dei grossi dubbi a non farla è un messaggio ogni ora per tenere la sveglia, non l'avrei fatta. Solo chat per un lavoro solo, no. Quindi non solo chat per un lavoro solo, non neanche un messaggio ogni ora per tenerla attiva. E della domanda B2 ti rispondo 1.»
+  - B2 CHIUSA = 1: Main più una chat fissa per ogni parte dell'app, senza numero massimo; lavoretti in una chat per un lavoro solo, poi chiusa. NO a messaggi periodici per tenere sveglia una chat (non riproporlo). Mandato tutto alla Casa del Kit in un messaggio.
+
+## PUNTO ESATTO (sostituisce quello sopra)
+- Niente aspetta Mario in questa chat. Titoli, skill nel kit, regole delle chat: li porta avanti la Casa del Kit, che scrive qui l'esito.
+- Prossimo passo: 22/12 9:15, compito programmato della lettura Gemini (voce «Punto esatto e prossimo passo» più sopra, invariata).
