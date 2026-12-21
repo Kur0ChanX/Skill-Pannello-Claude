@@ -5,6 +5,8 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 21/12 · 🟡 Principale 1 · scegliere il nome del comando della skill video (1 leggi-video · 2 video · 3 yt)
+- 21/12 · 🟡 Principale 1 · dove mettere leggi-video: nel kit o solo in questo progetto
 - Chiave Gemini incollata in chat: prima la nuova in Ynoy (`KeyGemini`), poi cancellare la vecchia.
 
 ## 1. Claude da solo
