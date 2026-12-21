@@ -10,3 +10,6 @@ Sì a tutte le proposte in attesa, come le ha valutate la chat leggi-video.
 
 ## 2026-12-21 19:28 · 01WTjqUwTK9K
 come chiamiamo la skill video per chiamarla?
+
+## 2026-12-21 20:21 · 01WTjqUwTK9K
+Però questa skill è valida solo su YouTube, no? Quindi tipo un comando guarda il video su YouTube o leggi il video su YouTube, visiona il video su YouTube, visiona questo video su YouTube, studia questo video su YouTube, cose del genere.
