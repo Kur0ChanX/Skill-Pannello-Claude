@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 20:03 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 20:09 ora italiana)
 
-Allora, la riga del serbatoio non c'è, non saprei neanche a cosa servisse questo serbatoio.
+Poi se non rispondo alle domande e vado avanti, lui non le tralascia, me le ripropone in ordine di priorità, di importanza. Comunque lui mi ripropone nel tempo tutte le domande, magari una o due per massimo, facciamo tre domande massimo se è proprio urgente per risposta, in ordine sempre di priorità delle più urgenti per il lavoro o quelle che ti bloccano il lavoro. Comunque anche le vecchie, va verificato se le vecchie sono ancora valide, se la domanda è ancora valida e attinente, oppure siamo andati avanti così nel lavoro che potrebbe creare conflitti. Insomma, va esaminata la domanda vecchia, tutte alla fine vanno esaminate.
