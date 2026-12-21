@@ -58,3 +58,10 @@
   - Risposta data: archiviare e riaprire non costa niente di per sé; costa la rilettura intera se è passata più di un'ora, uguale a una chat lasciata aperta e ferma. Regola precisata: lavoretto finito = archiviata; stesso argomento che torna = si riapre quella, non una nuova; se torna spesso diventa chat fissa; mai eliminarla. Una chat archiviata non riceve messaggi (guida claude-code-on-the-web, 21/12), quindi quelle che la Main deve chiamare restano aperte.
   - Precisazione mandata alla Casa del Kit. Punto esatto invariato (22/12 9:15 lettura Gemini).
 - 21/12 22:5x Mario: «Riesci a mandarmelo tu il kit 48? Scusami, la preferenza è 48?» → dato in chat il testo intero di `docs/kit-progetto/PREFERENZE-CHAT.txt` dal ramo della Casa (v48, Kit 93), passi B3. Cambia dalla v47: domande in fondo fino a 3, prove dell'app le fa Claude. Al «fatto»: togliere la riga B3 e UN messaggio alla Casa del Kit (v48 incollata, in quanti account), così non gliela ridà.
+
+## PUNTO ESATTO (21/12 22:55, sostituisce quelli sopra)
+- Aspetta Mario: solo B3 (incollare le Preferenze v48). Prima il suo «fatto», poi tolgo la riga e mando UN messaggio alla Casa del Kit.
+- 22/12 9:15 parte il compito programmato: PRIMA la lettura Gemini nella sessione figlia, POI confronto schede, pacchetto `.skill` (name youtube) a Mario, prova d'uso di `/youtube`, giro completo e unione della PR 1. 503 → nessun nuovo tentativo. Uscita 2 → Mario riavvia la figlia.
+- Decisioni da non rifare: Gemini gratuito; niente messaggi periodici per tenere sveglia una chat; Main più una chat fissa per ogni parte; lavoretti archiviati e riaperti se l'argomento torna.
+- Aiutanti e comandi in sottofondo aperti: nessuno.
+
