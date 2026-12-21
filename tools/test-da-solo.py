@@ -266,16 +266,21 @@ conta("4 turno", "Workflow lanciato e ancora aperto: non chiede",
       caso([M(ON)], righe_turno=[riga("strumento", nome="Workflow", inp={})]) is False)
 c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
 conta("4 turno", "secondo giro dello stesso fine turno (stop_hook_active): non chiede di nuovo", c.stop(attivo=True) is False)
-# 5 · tetto
-conta("5 tetto", "«fino alle 9» detto alle 11 (ora italiana): non 22 ore, al massimo 8",
-      caso([M("continua da solo fino alle 9")], quando_stop=9 * 60) is False)
+# 5 · tetto (B364 «1», 21/12: i valori si leggono dall'hook, così la prova segue il tetto scelto da Mario)
+import re as _re
+_SRC = open(HOOK, encoding="utf-8").read()
+ORE_BASE, ORE_MAX, MAX_GIRI = (int(_re.search(rf"^{n} = (\d+)", _SRC, _re.M)[1]) for n in ("ORE_BASE", "ORE_MAX", "MAX_GIRI"))
+conta("5 tetto", "B364: tetto di 12 ore e 30 ripartenze", (ORE_BASE, ORE_MAX, MAX_GIRI) == (12, 12, 30))
+conta("5 tetto", f"«fino alle 9» detto alle 11 (ora italiana): non 22 ore, al massimo {ORE_MAX}",
+      caso([M("continua da solo fino alle 9")], quando_stop=(ORE_MAX + 1) * 60) is False)
 c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
-conta("5 tetto", "senza ora: a 4 ore e 1 min avvisa Mario UNA volta, niente sveglia (20/12)",
-      c.stop(241) is True and "al tetto" in c.ultimo and "send_later" not in c.ultimo)
-conta("5 tetto", "… e non lo richiede allo Stop dopo", c.stop(243) is False)
-c.mario("grazie", 250); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
-conta("5 tetto", "… Mario scrive dopo il tetto: niente avviso doppio né sveglia", c.stop(252) is False)
-conta("5 tetto", "senza ora: a 3 ore chiede", caso([M(ON)], quando_stop=180) is True)
+B = ORE_BASE * 60
+conta("5 tetto", f"senza ora: a {ORE_BASE} ore e 1 min avvisa Mario UNA volta, niente sveglia (20/12)",
+      c.stop(B + 1) is True and "al tetto" in c.ultimo and "send_later" not in c.ultimo)
+conta("5 tetto", "… e non lo richiede allo Stop dopo", c.stop(B + 3) is False)
+c.mario("grazie", B + 10); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
+conta("5 tetto", "… Mario scrive dopo il tetto: niente avviso doppio né sveglia", c.stop(B + 12) is False)
+conta("5 tetto", f"senza ora: a {ORE_BASE - 1} ore chiede", caso([M(ON)], quando_stop=B - 60) is True)
 conta("5 tetto", "«fino alle 15» (ora italiana) alle 14:30: chiede", caso([M("continua da solo fino alle 15")],
                                                                           quando_stop=3 * 60 + 30) is True)
 c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto.")); c.stop(1)
@@ -286,16 +291,17 @@ c.sveglia()
 conta("5 tetto", "… e il modo resta acceso anche alla sveglia dopo (19/12)", c.stop(5) is True)
 c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto.")); c.stop(1)
 esiti = []
-for k in range(1, 11):
+for k in range(1, MAX_GIRI + 1):
     c.sveglia()
     esiti.append(c.stop(1 + 2 * k))
-    if k == 5:  # lo stesso fine turno letto altre 2 volte: con un doppio conto la 8ª non chiederebbe più
+    if k == 5:  # lo stesso fine turno letto altre 2 volte: con un doppio conto l'ultima non chiederebbe più
         c.stop(1 + 2 * k), c.stop(1 + 2 * k)
-conta("5 tetto", "ripartenze 1-9 con lavoro: chiede ogni volta (stesso fine turno contato una volta)", all(esiti[:9]))
-conta("5 tetto", "10ª ripartenza di fila senza Mario: avvisa Mario, niente sveglia (20/12)",
-      esiti[9] is True and "al tetto" in c.ultimo and "ripartenze" in c.ultimo)
-c.mario("grazie", 40); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
-conta("5 tetto", "un messaggio di Mario azzera le ripartenze: chiede", c.stop(41) is True)
+conta("5 tetto", f"ripartenze 1-{MAX_GIRI - 1} con lavoro: chiede ogni volta (stesso fine turno contato una volta)",
+      all(esiti[:MAX_GIRI - 1]))
+conta("5 tetto", f"{MAX_GIRI}ª ripartenza di fila senza Mario: avvisa Mario, niente sveglia (20/12)",
+      esiti[MAX_GIRI - 1] is True and "al tetto" in c.ultimo and "ripartenze" in c.ultimo)
+c.mario("grazie", 2 * MAX_GIRI + 10); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
+conta("5 tetto", "un messaggio di Mario azzera le ripartenze: chiede", c.stop(2 * MAX_GIRI + 11) is True)
 # 6 · attesa
 c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"),
                                     riga("claude", "❓ DOMANDE\n**DOMANDA B15**\n1 · sì\n2 · no")); c.stop(5)
@@ -380,13 +386,13 @@ c.aggiungi(riga("fine-aiutante", n=c.aumenta(), tid="x2"), riga("strumento"), ri
 conta("9 sguardo", "F · notifica con la sveglia ancora in volo: non ne chiede una seconda", c.stop(2) is False)
 conta("9 sguardo", "F · sveglia mai arrivata dopo 5 minuti: chiede", c.stop(7) is True)
 c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto.")); c.stop(1)
-for k in range(1, 10):
+for k in range(1, MAX_GIRI):
     c.sveglia(); c.stop(1 + 2 * k)
-conta("9 sguardo", "G · alla 10ª ripartenza il promemoria dice «l'ultima»", "l'ultima" in run("prompt", {
-    "prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 21))
-c.sveglia(); c.stop(21)
+conta("9 sguardo", f"G · alla {MAX_GIRI}ª ripartenza il promemoria dice «l'ultima»", "l'ultima" in run("prompt", {
+    "prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 2 * MAX_GIRI + 1))
+c.sveglia(); c.stop(2 * MAX_GIRI + 1)
 conta("9 sguardo", "G · a modo chiuso il promemoria dice «CHIUSO»", "CHIUSO" in run("prompt", {
-    "prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 23))
+    "prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 2 * MAX_GIRI + 3))
 c = Chat(); c.mario(ON)
 c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "❓ DOMANDE\n**DOMANDA B2**\n1 sì\n2 no")); c.stop(2)
 run("prompt", {"prompt": "", "cwd": c.cwd, "session_id": c.sid}, 4)
