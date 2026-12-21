@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 00:19 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 00:35 ora italiana)
 
-Sì, ma se non metto un verbo al futuro tu non le salvi? Cioè come funziona? Ho paura che ci dimentichiamo qualcosa se ci vuole per forza un verbo al futuro da parte mia.
+Una volta che hai fatto quello che ti ho detto, mi raccomando, pubblica, almeno non ci dimentichiamo più nulla, e ovviamente, visto che non ci dimentichiamo più nulla, controlla tutto quello che non abbiamo ancora fatto. Ti faccio un esempio stupido, tipo non abbiamo aggiunto la correzione dei nomi delle sessioni, tipo main, ma ci sono tantissime altre cose che ci stiamo dimenticando di fare. Completiamo tutto il kit, mi raccomando, non tralasciamo niente.
