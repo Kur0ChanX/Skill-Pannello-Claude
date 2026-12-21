@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 20:03 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 20:07 ora italiana)
 
-Allora, la riga del serbatoio non c'è, non saprei neanche a cosa servisse questo serbatoio.
+Conta che aspettando te, spesso su una risposta che mi dai me lo scrivi 2 o 3 volte. Correggi questa cosa. Mi raccomando, sempre alla fine della chat, se c'è una domanda, non continuare, mettiamola nel kit, così almeno non si perdono domande. Ti fermi quando vedi una domanda importante. Alla fine, se mi scrivi che cosa ti servirebbe come motore alla fine di tutto, alla fine, come ultima riga, tipo mi scrivi cosa ne so, metti Opus o metti Fable, però valuta bene che le regole devono essere che Fable si utilizza solo per le cose dove è necessario Fable, che Opus non ci riesce, ecco. Oppure cose molto delicate, o lavori delicati. Quindi Fable cosa fa? Ragiona e fa le cose che può fare solo Fable, e per le cose più semplici le fa Opus, come se fosse un direttore d'orchestra. Fable è come se fosse un architetto, un ingegnere o un muratore, e Opus è il manovale, ecco.
