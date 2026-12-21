@@ -93,6 +93,14 @@ const DELICATA = 'parola delicata'
 const RISPOSTA = 'rispondi alla mia domanda: livello della chat'
 // Un messaggio alleggerito che diventa un lavoro lungo torna al livello della chat (idea dai forum, 12/12).
 export const PASSI_LUNGO = 10
+// B374 (Mario 21/12: «lo sforzo lo scelgo io»): la mod non cambia più sforzo né motore, né della chat né degli aiutanti,
+// e non scrive più la riga «🧠 Sforzo». Restano battito, riassunto da fermo, limiti, strumenti e skill (Serbatoio).
+export const SCELTA = false
+/** Solo le prove la riaccendono (come PROVA_PER_PASSO), per tenere provato il codice della scelta finché resta; nessun
+ *  comando della mod la scrive: nella chat vera vale SCELTA. Letta all'avvio. */
+export const PROVA_SCELTA = 'prova-scelta'
+let sceglie: boolean = SCELTA
+export const sceltaAccesa = (): boolean => sceglie
 // Cose che costano care se sbagliate: dati, soldi, chiavi, cose che non si annullano.
 const DELICATE = /(^|[^a-z0-9])(cancell\w*|elimin\w*|password|chiav[ei]|segret\w*|soldi|pagament\w*|pubblic\w*|unisci|merge|push|reset|dati veri|irreversibil\w*|sicurezza|database|migrazion\w*)(?=[^a-z0-9]|$)/
 
@@ -980,6 +988,7 @@ export const register: Register = on => {
   let ultimo: { testo: string; abbassato: boolean } | null = null
   // La riga del turno, se c'è: solo per un messaggio di Mario, quando la mod ha cambiato o protetto il livello.
   const rigaTurno = (fisso: boolean): string => {
+    if (!sceglie) return ''
     const p = primo
     if (!daMario || !p || !eLivello(p.da) || !eLivello(p.a)) return ''
 
@@ -1005,8 +1014,10 @@ export const register: Register = on => {
     }
     try {
       acceso = PER_PASSO || (await $.store.get(PROVA_PER_PASSO)) === true // la chiave la scrivono solo le prove (C6 04-1)
+      sceglie = SCELTA || (await $.store.get(PROVA_SCELTA)) === true // B374: la chiave la scrivono solo le prove
     } catch {
       acceso = PER_PASSO
+      sceglie = SCELTA
     }
     await $.command.register({
       name: 'sforzo',
@@ -1118,7 +1129,7 @@ export const register: Register = on => {
       // Di serie un gradino sotto la chat, mai sotto Alto, salvo livello scelto apposta; «pieno» = com'era. Mai una riga 🧠.
       if (e.index !== 0 || !eLivello(e.effort) || !(await copiaAttiva($, mio))) return yield* next(e)
       const suo = e.effort
-      const giu = (await leggiAiutanti($)) === 'sotto' ? livelloAiutante(suo, livChat) : undefined
+      const giu = sceglie && (await leggiAiutanti($)) === 'sotto' ? livelloAiutante(suo, livChat) : undefined
       try {
         // Scatola nera: anche il primo passo di ogni aiutante, per vedere dal registro se il motore obbedisce. Salvata subito:
         // un aiutante può finire dopo il turno della chat, e che turn.complete scatti anche per lui non è provato.
@@ -1141,9 +1152,9 @@ export const register: Register = on => {
       if (corrente?.verso === 'giu' && (await read($, contesto)) >= zona) rialza('chat vicina al riassunto')
       if (corrente?.verso === 'giu' && e.index >= PASSI_LUNGO) rialza('lavoro più lungo del previsto')
       const m = await read($, modo)
-      nuovo = decidi(m, corrente, attuale)
+      nuovo = sceglie ? decidi(m, corrente, attuale) : undefined
       passiTurno += 1
-      if (perPassoAcceso() && e.index > 0 && m === 'auto' && rottureSessione < 2) {
+      if (sceglie && perPassoAcceso() && e.index > 0 && m === 'auto' && rottureSessione < 2) {
         const classe = classePasso
         let pieno = pienoPassi > 0 || pienoTurno || rotto || (await read($, contesto)) >= zona
         if (classe === 'routine' && !pieno) {
@@ -1160,7 +1171,7 @@ export const register: Register = on => {
       }
       classePasso = 'routine'
       const primoPasso = daMario && !primo
-      motore = motoreDa(corrente, { modo: m, contesto: await read($, contesto), primoPasso, modello: e.model })
+      motore = sceglie ? motoreDa(corrente, { modo: m, contesto: await read($, contesto), primoPasso, modello: e.model }) : undefined
       if (primoPasso) {
         primo = { da: attuale, a: nuovo ?? attuale }
         motoreTurno = { da: e.model, a: motore ?? e.model, poi: false }
@@ -1330,6 +1341,7 @@ export const register: Register = on => {
     } catch {
       // la spia è solo una misura: mai un guasto per lei
     }
+    if (!sceglie) return r // B374: la riga non c'è più, la regola nemmeno (le copie vecchie le toglie il filtro)
     if (r.sections.some(x => x.id === 'sforzo:riga')) return r // un'altra copia l'ha già messa (la regola vale sempre)
 
     return { sections: [...r.sections, { id: 'sforzo:riga', text: REGOLA_RIGA, scope: 'session' as const }] }

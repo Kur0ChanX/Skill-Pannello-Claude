@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { PROMEMORIA_VIA, filtraSkill, SKILL_USATE, SKILL_RECENTI, DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiPausa, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, BATTITO_DA, COMPATTA_DA, MAX_BATTITI, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
+import { PROMEMORIA_VIA, filtraSkill, SKILL_USATE, SKILL_RECENTI, DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiPausa, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, BATTITO_DA, COMPATTA_DA, MAX_BATTITI, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, PROVA_SCELTA, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
   testoConto, scegli, stimaRisparmio, tocca_chat_nuova, zonaDalKit } from './register'
 
 const BAND = {
@@ -222,7 +222,7 @@ describe('nella chat', () => {
   let archivioMuto = false // finge una copia rimasta indietro, che non legge più l'archivio
   let archivio = new Map<string, unknown>() // $.store finto, in memoria // finge un'altra copia della mod più vicina al motore, che scrive già la sua riga
   // perPasso = true riaccende il per passo nella mod sotto prova (spento dalla 0.8.1, C6 04-1): la chiave nell'archivio è l'unico filo.
-  const avvio = async ($: any, on: any, visti: unknown[], contesto = 1000, stopBlocca = false, perPasso = PER_PASSO) => {
+  const avvio = async ($: any, on: any, visti: unknown[], contesto = 1000, stopBlocca = false, perPasso = PER_PASSO, scelta = true) => {
     on('command.register', () => ({ value: { command: 'sforzo' } }))
     on('classic.Stop', () => (stopBlocca ? { block: 'cancello-fatto: manca la prova' } : {}))
     on('fs.read', () => ({ value: RIASSUNTO_KIT }))
@@ -239,6 +239,7 @@ describe('nella chat', () => {
     archivioMuto = false
     archivio = new Map<string, unknown>()
     if (perPasso) archivio.set(PROVA_PER_PASSO, true)
+    if (scelta) archivio.set(PROVA_SCELTA, true) // B374: le prove della scelta la riaccendono; la chat vera no
     const versioni = new Map<string, number>() // come l'archivio vero: la versione cambia a ogni scrittura
     on('store.get', (_: unknown, e: any) => {
       if (archivioMuto) throw new Error('archivio non raggiungibile')
@@ -299,6 +300,22 @@ describe('nella chat', () => {
     expect(await passo($, 'xhigh')).toBe('ok') // avviso automatico: nessuna riga
     expect((await fine($)).text).toBe('ok')
     expect(visti).toEqual(['low', 'high', 'low', 'low', 'xhigh']) // il 2° è l'aiutante: Extra come la chat → Alto (dalla 0.8.2)
+  })
+
+  test('B374: scelta spenta come nella chat vera: «grazie» resta al livello della chat, niente Haiku, niente riga, aiutanti com’erano', async ($, on) => {
+    const visti: unknown[] = []
+    await avvio($, on, visti, 1000, false, PER_PASSO, false)
+    await scrivo($, 'grazie')
+    expect(await passo($, 'xhigh', undefined, true)).toBe('ok')
+    expect(await passo($, 'xhigh', 'agente-1')).toBe('ok')
+    expect(await passo($, 'xhigh')).toBe('ok')
+    expect((await fine($)).text).toBe('ok')
+    await scrivo($, '/sforzo basso')
+    await scrivo($, 'fai la funzione nuova')
+    expect(await passo($, 'xhigh')).toBe('ok')
+    expect((await fine($)).text).toBe('ok')
+    expect(visti).toEqual(['xhigh', 'xhigh', 'xhigh', 'xhigh'])
+    expect(modelli.every(m => !String(m).includes('haiku'))).toBe(true)
   })
 
   test('turno finito senza testo: la riga resta come nota sotto', async ($, on) => {
