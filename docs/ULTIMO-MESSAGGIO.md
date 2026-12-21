@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 23:11 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 00:14 ora italiana)
 
-1
+Vai tutte e due come consiglio, però se sei sicuro che è ottimizzato al massimo devi esserne sicuro prima di accettare. Poi un'altra cosa ti vorrei chiedere, adesso come ad esempio tu mi hai pubblicato senza, cioè io non lo sapevo che ti mancavano queste cose da fare, e questo è un problema, perché è da lì che nasce i problemi delle cose non fatte o lasciate a metà. Quindi cerchiamo di risolvere questa cosa. Tipo adesso io ti ho dovuto dire ci stiamo dimenticando qualcosa, e tu hai controllato e mi hai detto che effettivamente c'erano tantissime cose da finire. Vedi, questo qui è un problema grave che io mi trascino in tutti i progetti e le cose rimangono a metà. Io che penso che sono in linea, ma in realtà mi sto lasciando indietro un sacco di cose. Guarda quanto era grave, guarda quante cose stavamo lasciando a metà adesso. Immaginati in progetti seri che cosa potrebbe capitare.
