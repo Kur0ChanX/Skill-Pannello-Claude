@@ -1,11 +1,9 @@
-# Ultima risposta di Claude (21/12/2026 20:24 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:43 ora italiana)
 
-👉 DA FARE TU
-A cosa serve: rendere inutile la vecchia chiave, che è rimasta scritta in chat. Così nessuno può usarla a tuo nome.
-1. Apri https://aistudio.google.com/apikey
-2. Trova la chiave vecchia: è quella creata prima di oggi.
-3. Cancellala. Il nome esatto del pulsante non l'ho potuto verificare: se non lo trovi, mandami una foto della pagina.
+Ho capito: la Casa del Kit sta ancora lavorando alla tua domanda, e i miei 4 messaggi le sono arrivati.
 
-Dimmi a che passo sei.
+Allora non c'è niente da fare adesso: la lasciamo finire. Quando ha finito, legge i miei messaggi da sola, e le tue parole le trova già salvate su GitHub. Tu non devi copiare niente.
 
-Le schede nella pagina «Da fare per Mario» non posso farle: in questo progetto il kit blocca le pagine pubblicate.
+Il tuo messaggio a lei sembra un «carta bianca» su regole, funzioni e skill. Se è così, probabilmente copre anche le mie due richieste: la skill YouTube nel kit e i titoli col nome dell'argomento. Lo vedremo dalla sua risposta.
+
+Intanto domani alle 9:15 parte da solo il tentativo di Gemini sugli ultimi 7 …
