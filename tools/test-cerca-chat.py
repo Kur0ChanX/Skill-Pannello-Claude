@@ -195,11 +195,15 @@ atteso = ["INDICE DEL TRATTO 08/12 11:00→08/12 11:30 · 14 chiamate · 2 messa
           'Voci: C575 B12 E358',
           'File scritti: tools/z.py · docs/b.md · app/a.js',
           'File letti più volte: docs/c.md',
-          'Prove (ultimo esito): npm test ✗ · test-x.py ✓ (prima ✗)',
+          'Prove (ultimo esito): npm test ✗ 0/2 · test-x.py ✓ (prima ✗)',
           'Aiutanti: correttore ×1 (Quiz 11: voto delle risposte lunghe)',
           'Skill: pr (rileggila prima di rifarne i passi) · Rapporti: archivio/C575/rapporti/r2.md · archivio/C575/rapporti/r1.md',
           'Blocchi di hook o guardie: 1 («Pacchetto del kit indietro (E358), hai cambiato mo»)',
           "Domande all'utente: nessuna · Voci B nuove: B12 · Salvataggi: 1, ultimo 1a2b3c4"]
+for testo, atteso_c in (('  Test Files  1 passed (1)\n      Tests  1 failed | 4 passed (5)', '4/5'),
+                        ('  1 failed\n  x\n  29 passed (1.2m)', '29/30'), ('  1 flaky\n  11 passed (40s)', '11/12'),
+                        ('79/79 prove verdi', '79/79'), ('ERRORI: 0', ''), ('nessuna prova', '')):
+    controlla(cc.conto(testo) == atteso_c, f'E744: conto({testo[:30]!r}) = {atteso_c!r} ({cc.conto(testo)!r})')
 try:
     ind = cc.indice(f.name, Z('10:00'), Z('10:30'), dir_progetto='/p')
 except Exception as e:

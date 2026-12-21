@@ -551,6 +551,24 @@ def esito_prova(errore, testo):
     return '✓' if re.search(r'\b\d+ passed', testo) else '?'
 
 
+def conto(testo):
+    """«verdi/totale» dall'ultima riga finale di una prova (Playwright, Vitest, «N/M prove»), '' se non si sa: il numero
+    esatto viaggia nell'indice con la sua prova, così il riassunto non lo attacca a un'altra (E744)."""
+    righe = [r for r in testo.split('\n') if re.search(r'\d+ (?:passed|failed|flaky)\b|(?<![\d/.:])\d+/\d+\s+(?:prove|casi|controlli|test|verdi)\b', r, re.I)]
+    if not righe:
+        return ''
+    r = next((x for x in reversed(righe) if re.match(r'\s*Tests\b', x)), righe[-1])
+    m = re.search(r'(?<![\d/.:])(\d+)/(\d+)\s+(?:prove|casi|controlli|test|verdi)\b', r, re.I)
+    if m:
+        return f'{m[1]}/{m[2]}'
+    n = {}  # Playwright scrive «1 failed», «1 flaky» e «29 passed» su righe diverse: si sommano (Vitest: la riga «Tests»)
+    for v, k in re.findall(r'(\d+) (passed|failed|flaky)\b', r if re.match(r'\s*Tests\b', r) else '\n'.join(righe)):
+        n[k] = int(v)
+    if 'passed' not in n and 'failed' not in n:
+        return ''
+    return f"{n.get('passed', 0)}/{sum(n.values())}"
+
+
 def esiti_prove(nomi, errore, uscita):
     """L'esito di ogni prova lanciata da un comando. Una sola: esito_prova. Più d'una: le righe finali (sommari) in ordine, ma
     solo se sono tante quante le prove (sennò non si sa di chi è l'uscita: ?); con il comando in errore un ✓ diventa ?."""
@@ -616,7 +634,7 @@ def indice(percorso, da=None, a=None, dir_progetto=None):
                 scritti += [x for x in pezzo.split() if not x.startswith('-') and x not in ('.', '-A')]
             nomi = list(dict.fromkeys(x or y for x, y in PROVA.findall(cmd)))
             for x, esito in zip(nomi, esiti_prove(nomi, errore, uscita)):
-                prove.setdefault(x, []).append((esito, n))
+                prove.setdefault(x, []).append((esito + (' ' + conto(uscita) if len(nomi) == 1 and conto(uscita) else ''), n))
             if 'git commit' in cmd and not errore:
                 h = re.search(r'\[[^\]\s]+ ([0-9a-f]{7,40})\]', uscita)
                 salvati.append(h.group(1) if h else '')
@@ -649,7 +667,8 @@ def indice(percorso, da=None, a=None, dir_progetto=None):
             uscita.append('File letti più volte: ' + ' · '.join(letti2[:4]))
         if prove:
             uscita.append('Prove (ultimo esito): ' + ' · '.join(
-                f"{x} {prove[x][-1][0]}" + (' (prima ✗)' if prove[x][-1][0] != '✗' and any(e == '✗' for e, _ in prove[x][:-1]) else '')
+                f"{x} {prove[x][-1][0]}" + (f" (prima {next(e for e, _ in reversed(prove[x][:-1]) if e[0] == '✗')})"
+                                            if prove[x][-1][0][0] != '✗' and any(e[0] == '✗' for e, _ in prove[x][:-1]) else '')
                 for x in ordine_prove[:quante[2]]))
         if aiutanti:
             uscita.append('Aiutanti: ' + ' · '.join(

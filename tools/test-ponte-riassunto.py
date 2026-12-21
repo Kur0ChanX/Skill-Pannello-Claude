@@ -70,7 +70,7 @@ def lancia(modo, ingresso):
 
 
 rc, out = lancia('prima', '{}')
-controlla(rc == 0 and all(x in out for x in ('ogni fatto UNA volta', 'ULTIMA RICHIESTA', 'Se il ponte manca', 'VERSO a parole')) and len(out.strip()) <= 2900,
+controlla(rc == 0 and all(x in out for x in ('ogni fatto UNA volta', 'ULTIMA RICHIESTA', 'Se il ponte manca', 'VERSO a parole', 'OCCASIONE')) and len(out.strip()) <= 2900,
           f'B4: `prima` stampa le istruzioni nuove (T-ISTR), al massimo 2.900 caratteri ({len(out.strip())})')
 rc, out = lancia('dopo', json.dumps({'transcript_path': str(reg), 'source': 'compact'}))
 t = json.loads(out)['hookSpecificOutput']['additionalContext']
