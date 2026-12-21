@@ -22,7 +22,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 21/12 · 📒 Casa del Kit r22 · 📮 B365 · ❓ C17, in che lingua ragiona Claude (risposte sempre in italiano): il 20/12 (B361) hai scelto inglese, oggi (B365) italiano: 1 · resta l'inglese (consiglio) · 2 · italiano
+- 21/12 · 📒 Casa del Kit r24 · 📮 B368 · ❓ C17, Preferenze nuove (versione 47, cambia solo la riga del kit): 1 · vanno bene, le metto nel kit e poi le incolli (consiglio) · 2 · prima le rileggo (scheda non nella pagina «Da fare»: qui lo strumento manca)
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%». ✔ 18/12 (L10): vale.
 

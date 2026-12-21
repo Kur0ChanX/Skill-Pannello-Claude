@@ -1,0 +1,6 @@
+❓ DOMANDE
+DOMANDA B368 (non è nella pagina «Da fare»: qui lo strumento manca)
+📌 Di cosa parliamo: le Preferenze sono il testo che incolli nelle impostazioni di Claude, in tutti e 3 gli account: ogni chat lo legge prima di tutto. Il 20/12 hai approvato la versione 46 (domanda B362), ma non l'hai incollata perché diceva di prendere il kit da RVC. Da oggi il kit esce da questo progetto, quindi ho fatto la versione 47: è uguale alla 46, cambia solo la riga del kit. Prima: «solo da …/RVC/…/scarica-kit.py (chiave: request_credential; …)». Dopo: «solo da …/Skill-Pannello-Claude/…/scarica-kit.py (pubblico, senza chiave; …)». Non c'è niente da vedere nell'app: per questo niente foto; il testo intero è nel file che ti mando qui.
+1 · Va bene: la metto nel kit (esce il Kit 84), poi ti do i passi per incollarla nei 3 account. 👍 Pro: ogni chat prende il kit dal posto giusto. 👎 Contro: circa 5 minuti tuoi per incollarla (stima).
+2 · Prima la rileggo tutta e ti dico cosa cambiare. 👍 Pro: controlli ogni riga. 👎 Contro: intanto le chat leggono ancora la versione 43, con la riga del kit vecchia.
+Consiglio: 1, perché il resto l'hai già approvato il 20/12 e la riga nuova serve da oggi.
