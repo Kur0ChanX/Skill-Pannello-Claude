@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (21/12/2026 19:34 ora italiana)
+# Ultima risposta di Claude (21/12/2026 19:44 ora italiana)
 
-Non è una promessa per l'app: è il prossimo passo di questo turno, e le modifiche non salvate aspettano solo l'esito delle prove.
+Sveglia messa: intanto vado avanti col lavoro che non dipende dalla B375.
