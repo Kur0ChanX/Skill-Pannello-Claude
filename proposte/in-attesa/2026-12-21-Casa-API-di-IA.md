@@ -22,7 +22,7 @@ sovraccarico di Google senza prova (poi provato a piccoli passi: anche il solo t
    - controllo di salute durante il lavoro (mai mentre scrivo regole, mai a ogni messaggio), se il progetto usa una
      chiave di IA, al primo lavoro che tocca quella parte e al massimo una volta ogni 7 giorni: (1) la chiave risponde?
      una chiamata gratuita che non genera niente, l'elenco dei modelli (Gemini: GET
-     https://generativelanguage.googleapis.com/v1beta/models, provato il 21/12; Claude: GET /v1/models); (2) i modelli
+     generativelanguage.googleapis.com/v1beta/models, provato il 21/12; Claude: GET /v1/models); (2) i modelli
      scritti nel codice sono ancora nell'elenco, non spenti né reindirizzati? (3) solo se 1 o 2 trova qualcosa:
      novità ufficiali e aggiornamento (correzione ovvia e sicura, come un modello spento → il successore indicato dal
      servizio: la faccio e la dico; il resto a Mario col perché); data dell'ultimo controllo in una riga del progetto;

@@ -2,8 +2,8 @@
 
 Stato: bozza, ROSSA (skill nuova + 2 righe in skill che ci sono). Aspetta le domande V1 e V2 e il sì di Mario.
 Parole intere di Mario: `docs/lavori-in-corso/C17-casa-del-kit.md`, righe del 21/12 13:36 e 13:48.
-Fonti, lette il 21/12/2026: Semantic Versioning 2.0.0 (https://semver.org/spec/v2.0.0.html); Keep a Changelog 2.0.0
-del 07/06/2026 (https://keepachangelog.com/en/2.0.0/; la pagina principale mostra ancora la 1.1.0, stesso formato).
+Fonti, lette il 21/12/2026: Semantic Versioning 2.0.0 (semver.org/spec/v2.0.0.html); Keep a Changelog 2.0.0
+del 07/06/2026 (keepachangelog.com/en/2.0.0/; la pagina principale mostra ancora la 1.1.0, stesso formato).
 
 ## Cosa cambia nel kit (4 file)
 1. NUOVO `.claude/skills/versioni/SKILL.md`: testo qui sotto.
