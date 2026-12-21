@@ -52,6 +52,7 @@ uguale  .claude/skills/chat-parallela/SKILL.md
 uguale  .claude/skills/compattazione/SKILL.md
 uguale  .claude/skills/debug/SKILL.md
 uguale  .claude/skills/domande/SKILL.md
+uguale  .claude/skills/domande/GIRO-DEL-PASSATO.md
 uguale  .claude/skills/fable-opus/SKILL.md
 uguale  .claude/skills/foto/SKILL.md
 uguale  .claude/skills/minuti-github/SKILL.md
