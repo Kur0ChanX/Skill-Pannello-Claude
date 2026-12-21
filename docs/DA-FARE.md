@@ -5,7 +5,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 21/12 · 🟡 Principale r5 · 📮 B2 · ❓ quante chat fisse in ogni progetto oltre alla Main: 1 · una per ogni parte dell'app, senza numero massimo, e chat a tempo per i lavoretti (consiglio) · 2 · solo chat a tempo
+- 21/12 · 🟡 Principale r5 · 📮 B2 · ❓ quante chat fisse in ogni progetto oltre alla Main: 1 · una per ogni parte dell'app, senza numero massimo, e i lavoretti in una chat per un lavoro solo che poi chiudi (consiglio) · 2 · solo chat per un lavoro solo
 
 ## 1. Claude da solo
 - Mandare io alla Casa del Kit ogni richiesta di Mario, mai lui da postino. 👁 Lo vedi: nella chat della Casa del Kit compaiono i messaggi «Dalla chat leggi-video» · prova: lettura della chat della Casa.

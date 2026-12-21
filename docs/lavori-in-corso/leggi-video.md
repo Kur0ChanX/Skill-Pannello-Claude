@@ -38,3 +38,12 @@
   - Misurato in questa chat: pausa di 41 minuti = quasi tutto riletto a prezzo ridotto (795 nuovi, 247.332 dalla memoria); pausa di 2 ore e 15 = 294.750 riscritti a prezzo pieno. Prima richiesta della chat: 82.532 in tutto.
   - Fonte: code.claude.com/docs/en/costs e /prompt-caching (copie del 19-20/12/2026): consumano da ferme solo per compiti programmati, messaggi di altre chat, eventi, riassunto da ferma.
   - Alla risposta: UN solo messaggio alla Casa del Kit con la scelta e la correzione sul costo (ogni messaggio la sveglia).
+- 21/12 21:4x Mario: «Cosa significa chat a tempo? Ti avevo chiesto questa cosa se si poteva, mi avevi spiegato che continua, scusami, che rilegge token se scade il tempo di una sessione, lui la va a rileggere tutta. Mi avevi dato tipo una cosa così. C'è tipo un tempo che la sessione rimane tipo con la memoria, dopo un po' si disattiva la memoria, la sessione e deve rileggere tutto. Si può migliorare questa cosa?»
+  - «Chat a tempo» → da ora «chat per un lavoro solo». B2 riscritta così, sempre aperta.
+  - Memoria veloce (prompt cache), da code.claude.com/docs/en/prompt-caching: 1 ora nel piano, è il massimo (5 minuti coi crediti extra); ogni richiesta fa ripartire l'ora; si azzera anche cambiando motore.
+  - Misurato oggi qui: 4 riletture intere a prezzo pieno su 2,40 milioni scritti (992.033, il 41%): 17:48Z pausa di 135 minuti (294.750), 18:40Z causa non accertata (242.145, ipotesi: kit appena installato), 19:54Z cambio motore (320.344), 20:24Z cambio motore (134.794). Dopo un riassunto: 72-120 mila.
+  - Riassunto da fermo: la guida (settings-reference, 21/12) lo dà per terminale, VS Code e app da computer, NON per le sessioni cloud; qui dopo 135 minuti a 352 mila non è partito. Contrasta con la nota del kit in PROPOSTE.md («lo prepara anche in cloud»).
+
+## PUNTO ESATTO (21/12 21:5x)
+- Aspetto da Mario solo la B2. Appena risponde: UN messaggio alla Casa del Kit con: scelta B2 · correzione «una chat ferma non consuma» · riassunto da fermo assente in cloud · proposta: sopra i 200 mila, a fine turno, la chat dice a Mario «se ti fermi oltre un'ora scrivi /compact». Poi tolgo la riga B2 da Da fare.
+- 22/12 9:15: compito programmato della lettura Gemini (voce sopra, invariato).
