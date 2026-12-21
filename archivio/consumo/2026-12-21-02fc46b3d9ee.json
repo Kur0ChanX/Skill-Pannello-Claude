@@ -2,37 +2,37 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-21",
-"turni": 70,
-"peso": 30516070,
-"uscita": 1055275,
+"turni": 72,
+"peso": 32230886,
+"uscita": 1130505,
 "contesto_max": 343089,
 "anomalie": [
-"59k token scritti in un turno",
-"55k token scritti in un turno",
-"un turno ha aggiunto 136k token al contesto",
-"95k token scritti in un turno",
 "4 aiutanti in un turno",
 "42k token scritti in un turno",
 "5 aiutanti in un turno",
 "39k token scritti in un turno",
 "77k token scritti in un turno",
-"39k token scritti in un turno"
+"39k token scritti in un turno",
+"avvio pesante: 143k token dopo le letture d'avvio (tetto 130k)",
+"39k token scritti in un turno",
+"un turno ha aggiunto 104k token al contesto",
+"35k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 21,
-"strumenti": 1025,
+"aiutanti": 22,
+"strumenti": 1100,
 "motori": {
-"opus": 29378241,
+"opus": 31093057,
 "fable": 1137829
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-2053,
-209658036,
-2818012,
+2153,
+219737143,
+3082536,
 0,
-977574
+1052804
 ],
 "fable": [
 32,
@@ -42,7 +42,7 @@
 77701
 ]
 },
-"costo": 92.6101,
+"costo": 98.2471,
 "costo_fredde": 10.6194,
 "memoria_scaduta": 6,
 "ricreati": 1132551,
@@ -189,6 +189,19 @@
 ],
 "Stop 10 · 📸 Foto o video di": [
 "20:20 · 📸 Foto o video di questa sessione in archivio/, non mandati a Mario e senza riga in «## 0. Aspetta Mario» (C516, E498): archivio/C13/ (1 file). Per Mario → mandali ORA con la domanda, oppure scrivi su"
+]
+},
+"avvio": {
+"peso": 875196,
+"costo": 3.0340032000000003,
+"chiamate": 33,
+"contesto": 143527,
+"grezzi": [
+61,
+4761776,
+161858,
+0,
+39327
 ]
 }
 }

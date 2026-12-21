@@ -1,21 +1,20 @@
-# Ultima risposta di Claude (21/12/2026 21:26 ora italiana)
+# Ultima risposta di Claude (21/12/2026 22:51 ora italiana)
 
-🧠 Opus · Extra
+Ho capito: **sì a tutte e due**. Sono nel **Kit 94**, già pubblicato con tutte le prove verdi. Lo scaricamento da fuori lo sto ancora controllando.
 
-Dalla chat leggi-video è arrivato il tuo «Main va bene»: la chat capo di ogni progetto si chiamerebbe «Main» al posto di «Principale». L'ho segnato. È una regola bloccata, quindi ti chiedo conferma qui quando arriviamo ai titoli.
+✅ **FATTO**
+- **Nomi delle chat**: la chat capo si chiama «Main», più una chat fissa per ogni parte dell'app. Ogni «Principale» prenderà il nome nuovo quando riceve il kit. Tiene la sua versione (la «r» col numero) e le domande aperte.
+- **Lavoretti**: la chat la archivi quando è finita e la riapri se l'argomento torna. Non eliminarla mai: si perde per sempre.
+- **Riga del motore**: la vedi già in fondo a questo messaggio.
+- **Una cosa in più**, …
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
 
-DOMANDA B377 · 🔁 te la ripropongo (non è nella pagina «Da fare»: qui lo strumento manca)
+**DOMANDA B379** (non è nella pagina «Da fare»: qui lo strumento manca)
 
-📌 Di cosa parliamo: le 5 idee per il kit, dalla A alla E, spiegate qui sopra coi tempi e i consumi.
-
-1 · Tutte e 5, una dopo l'altra: circa 6 ore di lavoro (stima).
-
-2 · Subito A, D ed E; la C alla prossima versione di un'app; della B solo un assaggio con 5 casi.
-
-3 · Scegli tu le lettere, per esempio «A, C».
-
-💡 Consiglio: la 2, perché A, D ed E costano poco e si sentono subito.
+📌 Di cosa parliamo: gli altri 5 progetti (Guida Disneyland, Jona Ordini, SPA Sensorial, EdilCannas, Pronti in Tavola) hanno ancora il kit vecchio, coi messaggi doppi. Ho pronto il messaggio che accende lì l'aggiornamento automatico. Provato su due progetti finti funziona, ma mai al primo colpo. I motivi sono 3 difetti del kit:
+- nei file nuovi restano parole da riempire, e il kit non lo dice;
+- un controllo fatto apposta per un progetto fa fallire le prove del kit;
+- se l'installazione fallisce due volte, …
