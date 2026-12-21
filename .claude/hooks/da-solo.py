@@ -17,12 +17,12 @@ Due modi, memoria PER SESSIONE in <git>/.git/da-solo/<session_id>.json:
       Acceso: ricorda la sveglia con una riga di contesto; con lavori in sottofondo ancora aperti (stessa regola
       dello Stop) dice invece che la sveglia non serve (C19 T1bis P8).
   stop (Stop): acceso e nessuna sveglia in questo turno → ferma la fine del turno UNA volta e chiede la sveglia.
-      Regola di Mario del 19/12 («ti interrompi solo se hai domande da farmi importantissime … le domande puoi
-      farmele in un secondo momento e le lasci in sospeso … e vai avanti fino a quanto puoi»): non chiede niente
-      SOLO se nel turno c'è una 🛑 nuova (non quelle di «⚠️ Aspettano te») o «LAVORO FINITO» (con l'una o l'altro
-      resta in attesa finché Mario scrive), oppure una sveglia o un lavoro in sottofondo ancora aperto (aiutante,
-      Workflow, Monitor, comando in sottofondo). ❓ DOMANDE normali, 👉 DA FARE TU, una domanda nelle ultime righe,
-      🔎 DA PROVARE e ⚠️ ATTENZIONE NON fermano: restano in sospeso e la sveglia si chiede lo stesso.
+      Regola di Mario del 21/12 («sempre alla fine della chat, se c'è una domanda, non continuare … così almeno
+      non si perdono domande»; prima, dal 19/12, solo la 🛑 fermava): non chiede niente se l'ultimo messaggio ha un
+      blocco ❓ DOMANDE (non quelle di «⚠️ Aspettano te»), una 🛑 nuova o «LAVORO FINITO» (resta in attesa finché
+      Mario scrive: niente ripartenze che riscrivono la domanda), oppure una sveglia o un lavoro in sottofondo
+      ancora aperto (aiutante, Workflow, Monitor, comando in sottofondo). 👉 DA FARE TU, una domanda sciolta nelle
+      ultime righe, 🔎 DA PROVARE e ⚠️ ATTENZIONE NON fermano: restano in sospeso e la sveglia si chiede lo stesso.
       Tetto: MAX_GIRI ripartenze di fila senza un messaggio di Mario; scadenza (ora detta, al massimo ORE_MAX ore
       dopo l'ultimo messaggio di Mario; senza ora ORE_BASE). Giro a vuoto (ripartenza che usa solo GIRO_VUOTO_OK):
       chiude il modo solo se dall'ultimo messaggio di Mario un turno ha scritto «LAVORO FINITO» (campo `finito`
@@ -91,8 +91,9 @@ SALUTO = re.compile(r"^\W*(?:ok|okay|grazie|ok grazie|fatto|fatto salvato|sì|si
 SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod )")
 
 # Blocco che chiede a Mario, solo come intestazione a inizio riga (C9, difetto C). Riga uguale in spreco-token.py
-# (prova B4 di tools/test-spreco-token.py). Dal 19/12 da-solo NON lo usa più per fermare: ❓ DOMANDE e 👉 DA FARE TU
-# senza 🛑 restano in sospeso e il modo va avanti (aspetta_mario).
+# (prova B4 di tools/test-spreco-token.py). da-solo non lo usa per fermare: dal 21/12 ferma solo il blocco ❓ DOMANDE
+# dell'ultimo messaggio (DOMANDA_FINE, aspetta_mario); 👉 DA FARE TU resta in sospeso e il modo va avanti.
+DOMANDA_FINE = re.compile(r"(?m)^[\s>*_#]*❓\s*\**\s*DOMANDE")
 ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
 # 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata. «LAVORO FINITO» conta solo nell'ultima riga.
 DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)])")
@@ -300,9 +301,10 @@ def su_prompt(dati):
         testo = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} (Mario: «{n.get('frase', '')[:50]}»). "
                  f"Finito un pezzo: PRIMA del messaggio finale metti la sveglia "
                  f"(send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»), anche dopo una domanda di Mario "
-                 f"(rispondi e continua), una ❓ DOMANDE normale o un 👉 DA FARE TU: restano in sospeso e vai avanti "
-                 f"col lavoro che non ne dipende. Niente sveglia solo con una 🛑 nuova (domanda importantissima) "
-                 f"o «LAVORO FINITO» nell'ultima riga.")
+                 f"(rispondi e continua) o un 👉 DA FARE TU: restano in sospeso e vai avanti col lavoro che non ne dipende. "
+                 f"Niente sveglia con una ❓ DOMANDE nell'ultimo messaggio (Mario 21/12: con una domanda non si "
+                 f"continua; prima finisci il lavoro che non ne dipende, poi la domanda per ultima), con una 🛑 o "
+                 f"con «LAVORO FINITO» nell'ultima riga.")
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": testo}},
                          ensure_ascii=False))
     return 0
@@ -399,9 +401,10 @@ def cercato(testi):
 
 
 def aspetta_mario(testi):
-    """Solo una 🛑 nuova o «LAVORO FINITO» fanno aspettare Mario (regola del 19/12). ❓ DOMANDE normali, 👉 DA FARE TU
-    e una domanda nelle ultime righe restano in sospeso: il modo va avanti e la sveglia si chiede lo stesso."""
-    return decisiva(testi) or (lavoro_finito(testi) and cercato(testi))
+    """Una ❓ DOMANDE nell'ultimo messaggio (Mario 21/12), una 🛑 nuova o «LAVORO FINITO» fanno aspettare Mario.
+    👉 DA FARE TU e una domanda sciolta nelle ultime righe restano in sospeso: il modo va avanti."""
+    return (decisiva(testi) or (bool(testi) and bool(DOMANDA_FINE.search(senza_aspettano(testi[-1]))))
+            or (lavoro_finito(testi) and cercato(testi)))
 
 
 def chiuso(c):
@@ -521,8 +524,8 @@ def decidi(dati):
     return (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(s))} (Mario: «{s.get('frase', '')[:50]}»), "
             f"ripartenze {s.get('giri', 0)} di {MAX_GIRI}: manca la sveglia per ripartire. Metti send_later "
             f"(delay_minutes 1, messaggio «{SVEGLIA_TESTO}»), poi chiudi con UNA riga, senza ripetere il messaggio. "
-            f"❓ DOMANDE normali e 👉 DA FARE TU restano in sospeso: la sveglia va messa lo stesso e continui col "
-            f"lavoro che non ne dipende. Niente sveglia solo con una 🛑 nuova (domanda importantissima) o, se è tutto "
+            f"👉 DA FARE TU resta in sospeso: la sveglia va messa lo stesso e continui col lavoro che non ne dipende. "
+            f"Niente sveglia con una ❓ DOMANDE nell'ultimo messaggio (Mario 21/12), con una 🛑 nuova o, se è tutto "
             f"finito, con «LAVORO FINITO» nell'ultima riga.")
 
 

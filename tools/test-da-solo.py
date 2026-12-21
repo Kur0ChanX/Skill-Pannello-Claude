@@ -428,16 +428,22 @@ c = Chat(); c.mario(ON)
 out = c.mario("a che punto sei?", 5)
 c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Sono al passo 3; continuo col 4."))
 conta(G10, "domanda di Mario col modo acceso: riga «acceso» e a fine turno chiede", "acceso" in out and c.stop(8) is True)
-conta(G10, "❓ DOMANDE normale a fine turno: chiede la sveglia", caso([M(ON)], fine="✅ FATTO\nx" + C +
-      "❓ DOMANDE\n**DOMANDA B20** · a cosa serve: scegliere il colore\n1. blu (consiglio)\n2. verde") is True)
+conta(G10, "❓ DOMANDE normale a fine turno: niente sveglia (Mario 21/12)", caso([M(ON)], fine="✅ FATTO\nx" + C +
+      "❓ DOMANDE\n**DOMANDA B20** · a cosa serve: scegliere il colore\n1. blu (consiglio)\n2. verde") is False)
+conta(G10, "❓ **DOMANDE** in grassetto a fine turno: niente sveglia", caso([M(ON)], fine="✅ FATTO\nx" + C +
+      "❓ **DOMANDE**\n**B20** · colore?\n1 · blu\n2 · verde") is False)
 conta(G10, "👉 DA FARE TU a fine turno: chiede la sveglia",
       caso([M(ON)], fine="✅ FATTO\nx" + C + "👉 DA FARE TU\nApri il link e premi Salva.") is True)
 conta(G10, "domanda nelle ultime righe: chiede la sveglia",
       caso([M(ON)], fine="✅ FATTO\nx\nTi va bene il blu?") is True)
 conta(G10, "🛑 nuova: niente sveglia", caso([M(ON)], fine="✅ FATTO\nx" + C +
       "❓ DOMANDE\n**DOMANDA B21** 🛑 · cancello i dati veri?\n1. sì\n2. no (consiglio)") is False)
-conta(G10, "🛑 solo nel blocco «⚠️ Aspettano te» e ❓ normale: chiede",
-      caso([M(ON)], fine="✅ FATTO\nx" + C + "❓ DOMANDE\n**DOMANDA B22**\n1. sì\n2. no" + C + ASPETTANO) is True)
+conta(G10, "🛑 solo nel blocco «⚠️ Aspettano te» e ❓ normale: niente sveglia (Mario 21/12)",
+      caso([M(ON)], fine="✅ FATTO\nx" + C + "❓ DOMANDE\n**DOMANDA B22**\n1. sì\n2. no" + C + ASPETTANO) is False)
+conta(G10, "🛑 solo nel blocco «⚠️ Aspettano te», nessuna ❓: chiede",
+      caso([M(ON)], fine="✅ FATTO\nx" + C + ASPETTANO) is True)
+conta(G10, "❓ solo nel blocco «⚠️ Aspettano te»: chiede",
+      caso([M(ON)], fine="✅ FATTO\nx" + C + "⚠️ Aspettano te\n- 21/12 · ❓ DOMANDE B376 · Serbatoio") is True)
 conta(G10, "«LAVORO FINITO»: niente sveglia", caso([M(ON)], fine="✅ FATTO\nTutto.\nCercato: passi del piano, Da fare e occhio critico; resta solo lavoro che aspetta Mario (B355).\nLAVORO FINITO") is False)
 c = Chat(); c.mario(ON)
 c.aggiungi(riga("strumento"), riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}),
