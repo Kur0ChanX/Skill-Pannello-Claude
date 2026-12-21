@@ -149,7 +149,8 @@ def caso10():
     trovati = sorted(os.path.relpath(os.path.join(r, n), finto).replace(os.sep, "/")
                      for r, cartelle, nomi in os.walk(finto) if ".git" not in os.path.relpath(r, finto).split(os.sep)
                      for n in nomi)
-    if trovati != [".claude/hooks/uno.py", ".claude/settings.json", "docs/DA-FARE.md"]:
+    if trovati != [".claude/hooks/solo-di-qui.py", ".claude/hooks/uno.py", ".claude/settings.json", "docs/DA-FARE.md",
+                   "docs/kit-progetto/INSTALLATO.txt"]:
         return f"file nel progetto finto: {trovati}"
     if not os.path.isdir(os.path.join(finto, ".git")):
         return "niente git init"
@@ -159,7 +160,8 @@ def caso10():
     testi = {p: open(os.path.join(finto, *p.split("/")), encoding="utf-8").read() for p in trovati}
     if any(s in t for t in testi.values() for s in VALORI):
         return "segnaposto rimasto"
-    if testi[".claude/settings.json"] != '{"ramo": "claude/ramo-finto"}\n':
+    letto = json.loads(testi[".claude/settings.json"])
+    if letto.get("ramo") != "claude/ramo-finto" or "solo-di-qui.py" not in str(letto.get("hooks", {}).get("Stop")):
         return f"modello riempito male: {testi['.claude/settings.json']!r}"
     if testi["docs/DA-FARE.md"] != "# Da fare di Progetto Finto\n" or "B999" in "".join(testi.values()):
         return "le carte di questo progetto sono finite nel progetto finto"

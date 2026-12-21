@@ -2,7 +2,7 @@
 # Prova di tools/prevolo.py (C19 T4 S3): i controlli di fine turno che guardano il TESTO, fatti girare sulla bozza PRIMA
 # del messaggio, con i moduli veri degli hook (copiati in un progetto finto) e senza toccare lo stato del progetto.
 # Uso: python3 -I tools/test-prevolo.py
-import hashlib, json, os, shutil, subprocess, sys, tempfile, time
+import hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(QUI)
@@ -190,7 +190,7 @@ with open(os.path.join(NUOVO, ".claude", "settings.json"), "w", encoding="utf-8"
 c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", NUOVO, "--registro", REG)
 controlla("non classificato" not in out and "sconosciuto" not in out, "hook Stop solo del progetto (B379): non è un difetto del kit, niente rosso", out + err)
 c, out, err, s = lancia("--elenco", "--progetto", NUOVO)
-controlla(c == 0 and "del progetto: sconosciuto" in out, "… e l'elenco lo chiama «del progetto»", out + err)
+controlla(c == 0 and re.search(r"del progetto: .*\bsconosciuto\b", out), "… e l'elenco lo chiama «del progetto»", out + err)
 os.makedirs(os.path.join(NUOVO, "casa"))
 open(os.path.join(NUOVO, "casa", "elenco.txt"), "w").close()
 c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", NUOVO, "--registro", REG)
