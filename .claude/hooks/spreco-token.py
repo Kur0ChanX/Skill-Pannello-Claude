@@ -301,7 +301,7 @@ def consiglio_motore(c, mot):
     mot['fila'] = mot.get('fila', 0) + 1 if fable_leggero(c) else 0
     scelta = None
     if mot['fila'] >= FABLE_FILA:
-        quando = (f"dalla prossima chat (qui il contesto è {c['ctx_fine'] // 1000}k: cambiare adesso lo rilegge tutto e costa di più)"
+        quando = (f"dopo il prossimo riassunto o /compact (qui il contesto è {c['ctx_fine'] // 1000}k: cambiare adesso lo rilegge tutto e costa di più)"
                   if c['ctx_fine'] > CAMBIO_ADESSO else 'anche adesso (contesto piccolo)')
         scelta = ('giu', f"⬇️ {mot['fila']} turni di fila su Fable senza file scritti e con poco ragionamento: per domande e "
                          f'letture basta Opus (Sonnet per le sole domande), {quando}')
