@@ -1,9 +1,14 @@
-# Ultima risposta di Claude (21/12/2026 22:56 ora italiana)
+# Ultima risposta di Claude (21/12/2026 23:45 ora italiana)
 
-Controllo finito: il **Kit 94** si scarica bene anche da fuori, e i 5 file che ho confrontato sono uguali agli originali.
+Ho capito: vuoi la certezza che nel kit ci sia **tutto** quello che hai chiesto.
 
-Ho dato anche lo sguardo al **kit più leggero**: avevi ragione, non ci sono file inutili o doppi e c'è poco da togliere. Per me è chiuso.
+**Risposta onesta: non ne sono ancora sicuro, e qualcosa era rimasto fuori dalla lista.** Un aiutante sta leggendo tutti i tuoi messaggi di dicembre, uno per uno, e cerca ogni richiesta nei file del kit. Quando finisce ti do la tabella: c'è, a metà, manca.
 
-⚠️ **ATTENZIONE** · **Token**: il turno del Kit 94 ha aggiunto 104 mila token alla chat, per le letture dei controlli e il rapporto dell'aiutante. Da qui leggo solo i pezzi che servono.
+✅ **FATTO**
+Il **Kit 96** è uscito. Sul progetto finto si è installato bene al primo colpo, una volta riempiti i dati del progetto.
 
-⚙️ Motore: resta com'è (Opus · Extra)
+🔍 **Cosa ho trovato finora**
+
+| Cosa | Stato |
+|---|---|
+| Una proposta arrivata da RVC sul riassunto delle chat | Non te …
