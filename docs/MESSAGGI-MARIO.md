@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-20 10:06 · 01WTjqUtM4X1
-vai continua fino a finire tutto e dimmi quanto manca
-
-## 2026-12-20 10:33 · 01WTjqUtM4X1
-tra quanto pubblichiamo?
-
 ## 2026-12-20 10:35 · 01WTjqUtM4X1
 aggiungi un agente solo per fare prima e meglio
 
@@ -224,3 +218,9 @@ vai avanti da solo
 
 ## 2026-12-20 23:06 · 01WTjqUtM4X1
 fatto save charges
+
+## 2026-12-21 08:03 · 01WTjqUtM4X1
+continua da solo
+
+## 2026-12-21 08:48 · 01WTjqUtM4X1
+1
