@@ -3,7 +3,7 @@
 deve valere sempre: valuta un hook che lo ricorda quando il turno finisce con ❓ DOMANDE o 👉 DA FARE TU»; 31/10 ~23:10:
 «Ogni cosa che aspetta Mario … diventa subito una riga nella sezione nuova «## 0. Aspetta Mario», in cima a DA-FARE»).
 
-Gialli = segno «tocca a Mario» di ogni catena (kit 30.7): 🟡 Principale · 🟨 Dov'è · 💛 Scorte · ✴️ Atlante · 📒 riserva.
+Gialli = segno «tocca a Mario» di ogni catena (kit 30.7): 🟡 Main · 🟨 Dov'è · 💛 Scorte · ✴️ Atlante · 📒 riserva.
 E245 (Mario 1/11 01:45): il colore dice cosa fa la sessione ADESSO: verde finché lavora, anche con una domanda aperta;
 giallo solo quando si ferma ad aspettare Mario; all'avvio sempre verde; ripartita a lavorare dopo il giallo, subito verde.
 Se il messaggio finale ha il blocco «❓» (domande) o «👉 DA FARE TU» (passi a mano), blocca la fine del turno UNA volta
@@ -221,7 +221,10 @@ def versioni_mie(progetto, nome):
     if not sid or not progetto:
         return None
     try:
-        with open(os.path.join(progetto, '.claude', 'riassunti', f"{nome.replace(' ', '-')}.json"), encoding='utf-8') as f:
+        file = os.path.join(progetto, '.claude', 'riassunti', f"{nome.replace(' ', '-')}.json")
+        if nome.lower() == 'main' and not os.path.isfile(file):  # B378: il contatore di prima, finché non nasce il nuovo
+            file = os.path.join(progetto, '.claude', 'riassunti', 'Principale.json')
+        with open(file, encoding='utf-8') as f:
             s = (json.load(f).get('sessioni') or {}).get(sid) or {}
         base, r = int(s.get('base') or 0), int(s.get('r') or 0)
     except (OSError, ValueError, TypeError, AttributeError):
@@ -256,7 +259,9 @@ def righe_mie(titolo, righe, progetto=None):
         a, numero = max(a, int(numero[1:])), r'r(\d+)'
     else:
         numero = re.escape(numero)
-    giro = rf"(?:^|[\s·]){re.escape(nome)} {numero}\b" + (rf"|(?:^|[\s·])[#⭐]{numero}\b" if nome.lower() == 'principale' else '')
+    capo = nome.lower() in ('main', 'principale')  # B378: la chat capo, nome nuovo e vecchio
+    giro = (rf"(?:^|[\s·]){'(?:Main|Principale)' if capo else re.escape(nome)} {numero}\b"
+            + (rf"|(?:^|[\s·])[#⭐]{numero}\b" if capo else ''))
     return [r for r in righe if not CONTROLLO.match(r) and any(  # C561: un controllo 🔎 non è una domanda
         not a or any(da <= int(g) <= a for g in x.groups() if g) for x in re.finditer(giro, r))]
 
@@ -407,7 +412,7 @@ def main():
     cosa = []
     if manca_titolo:
         cosa.append('rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi '
-                    'ad aspettare Mario («<🟡|🟨|💛|✴️|📒> <icona> <Nome> <numero> · <cosa fa>», es. «🟡 <icona> Principale 466 ❓1 · '
+                    'ad aspettare Mario («<🟡|🟨|💛|✴️|📒> <icona> <Nome> <numero> · <cosa fa>», es. «🟡 <icona> Main r46 ❓1 · '
                     'scegli foto», più la notifica sul telefono con PushNotification, se lo strumento c\'è), col verde se continui '
                     'a lavorare da sola (E245: il colore dice cosa fai adesso)')
     if manca_riga:

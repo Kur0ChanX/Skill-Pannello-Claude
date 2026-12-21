@@ -183,6 +183,11 @@ def mia_firma():
     return (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
 
 
+def nome_capo(nome):
+    """B378 (Mario 21/12): la chat capo si chiama «Main»; «Principale» è il nome di prima, stessa catena."""
+    return 'Main' if (nome or '').strip().lower() in ('principale', 'main') else nome
+
+
 def catena(pz):
     """Nome della catena: riga di docs/CHI-FA-COSA.md con la mia sessione, sennò l'ultimo titolo messo."""
     firma = mia_firma()
@@ -193,7 +198,7 @@ def catena(pz):
                 if riga.startswith('## '):
                     dentro = riga.strip() == '## Catene'
                 elif dentro and riga.startswith('| ') and f'session_{firma}' in riga:
-                    return riga.split('|')[1].strip()
+                    return nome_capo(riga.split('|')[1].strip())
         except OSError:
             pass
     for _, _, tipo, testo in reversed(pz):
@@ -468,12 +473,16 @@ def _versioni(nome):
     # C18 (Mario 18/12 «Casa del Kit»): fino a 4 parole, file col trattino (Casa-del-Kit.json); «r2» non è una parola
     if not nome or not re.fullmatch(r"[^\W\d_][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3}", nome):
         return None, None
+    nome = nome_capo(nome)
     rel = os.path.join('.claude', 'riassunti', f"{nome.replace(' ', '-')}.json")
-    try:
-        with open(os.path.join(DIR, rel), encoding='utf-8') as f:
-            v = json.load(f)
-    except (OSError, ValueError):
-        v = {}
+    v = {}
+    for file in [rel] + ([os.path.join('.claude', 'riassunti', 'Principale.json')] if nome == 'Main' else []):  # B378: la storia resta
+        try:
+            with open(os.path.join(DIR, file), encoding='utf-8') as f:
+                v = json.load(f)
+            break
+        except (OSError, ValueError):
+            continue
     v = v if isinstance(v, dict) else {}
 
     def num(x):
@@ -522,7 +531,7 @@ def riserva_prossima(nome, sid=None, mia_catena=''):
     «prossima» (la prende la prima chat nuova della catena). Prima registra me, se sono della stessa catena, così la
     prossima non me la prendo io. Rifatta: stessa risposta. → (r, percorso) o None."""
     sid = sid if sid is not None else mia_firma()
-    if mia_catena == nome and sid:
+    if nome_capo(mia_catena) == nome_capo(nome) and sid:
         versione_chat(nome, sid)
     rel, d = _versioni(nome)
     if not rel:
@@ -879,7 +888,8 @@ def chiave_catena(nome):
     «casa del kit.» → «casa del kit»)."""
     t = re.sub(r'❓\s*\d*', ' ', (nome or '').split('·')[0])
     t = ''.join(c if c.isalnum() or c.isspace() else ' ' for c in t)
-    return ' '.join(p for p in t.lower().split() if not re.fullmatch(r'r\d+', p))
+    t = ' '.join(p for p in t.lower().split() if not re.fullmatch(r'r\d+', p))
+    return 'main' if t == 'principale' else t  # B378: due nomi, una catena
 
 
 def catena_vera(nome):
