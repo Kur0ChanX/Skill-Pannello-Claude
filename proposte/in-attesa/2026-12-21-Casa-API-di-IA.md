@@ -71,3 +71,14 @@ di gemini-helium è circa 20 al giorno (stima di due siti del 19/12; Google rima
 503 quattro volte e ha bruciato ~15 richieste su 20 (corretto là, commit 089c56f).
 Riga proposta: «Errori e limiti gratuiti: prima di riprovare guardo se le richieste fallite contano nel limite del
 giorno (su Gemini sì). Se contano: un solo nuovo tentativo, e diagnosi con poche richieste.»
+
+## Correzione di Mario (21/12 ~15:55, in questa chat) · SOSTITUISCE la «Riga proposta» della prima aggiunta
+Parole intere: «No, perché non mettere quella frase ehm, meglio nessun lavoro che un lavoro fatto male con i modelli
+leggeri perché può essere interpretato diversamente. Metti che non è con Gemini la versione light, quella quando finisci
+i token, di non utilizzarla per lavori importanti, quindi lettura delle foto, trascrizioni audio e quant'altro, perché
+lavora male. Solo però il motore è quello quando finisci i token, la versione light, prima si chiamava light, adesso non
+lo so.»
+Riga nuova: «Gemini: il modello leggero che il servizio usa quando la quota del modello migliore è finita (prima si
+chiamava «Lite»; il nome di oggi dalla documentazione) mai per lavori importanti: lettura di foto, trascrizioni audio,
+traduzioni e simili. Per quei lavori, quota finita = ci si ferma e lo si dice.» Niente frase generale sui modelli leggeri.
+Da fare quando si applica: il nome di oggi del modello leggero di Gemini, con fonte e data (skill ricerca-aggiornata).
