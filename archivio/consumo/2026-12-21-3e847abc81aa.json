@@ -2,26 +2,26 @@
 "account": "108763",
 "sessione": "3e847abc81aa",
 "giorno": "2026-12-21",
-"turni": 19,
-"peso": 2943248,
-"uscita": 89832,
+"turni": 21,
+"peso": 3247295,
+"uscita": 101020,
 "contesto_max": 295851,
 "anomalie": [],
 "remota": "01WTjqUwTK9K",
 "aiutanti": 0,
-"strumenti": 83,
+"strumenti": 95,
 "motori": {
-"opus": 2389341,
+"opus": 2693388,
 "fable": 553907
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-125,
-14812065,
-495495,
+141,
+17014485,
+517774,
 0,
-57728
+68916
 ],
 "fable": [
 28,
@@ -31,7 +31,7 @@
 32104
 ]
 },
-"costo": 12.4086,
+"costo": 13.2512,
 "blocchi": {
 "Stop 9 · Promessa a Mario senza voce": 3,
 "Stop 6 · Posto da aprire senza collegamento": 1,
