@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 00:19 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 00:31 ora italiana)
 
-Sì, ma se non metto un verbo al futuro tu non le salvi? Cioè come funziona? Ho paura che ci dimentichiamo qualcosa se ci vuole per forza un verbo al futuro da parte mia.
+Poi attenzione, questo è quello che mi viene in mente a me, ma tu sicuramente hai soluzioni ancora molto più performanti e ottimizzate al meglio per il mio metodo di lavoro da inserire nel kit. Cose stabili, ottimizzate per il tuo modo e il mio modo di lavorare. Tanto l'obiettivo è sempre quello, non mi devo tralasciare cose a metà, cose che ti ho richiesto, funzioni parzialmente fatte, non voglio iniziare l'app e chiuderla bene. Qualsiasi progetto che faccio non voglio tralasciare nulla, per questo ti dico anche abbiamo fatto tutto quel lavoro sulle domande, su non perdere domande, perché fa parte tutto di questa situazione delle dimenticanze, ecco.

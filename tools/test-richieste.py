@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+# Prova di tools/richieste.py (C16): ogni messaggio di Mario ha un esito, ogni «fatta» una prova che si ritrova.
+# Progetto finto in una cartella temporanea. Uso: python3 -I tools/test-richieste.py
+import os, shutil, subprocess, sys, tempfile
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+T = tempfile.mkdtemp(prefix="richieste-")
+P = os.path.join(T, "p")
+IO, ALTRA = "01AAAAAAAAAA", "01BBBBBBBBBB"
+n = [0]
+
+
+def controlla(cond, nome, extra=""):
+    n[0] += 1
+    if not cond:
+        print("FALLITA:", nome, "·", str(extra)[:500])
+        shutil.rmtree(T, ignore_errors=True)
+        sys.exit(1)
+
+
+def git(*cosa, data=None):
+    amb = dict(os.environ, **({"GIT_AUTHOR_DATE": data, "GIT_COMMITTER_DATE": data} if data else {}))
+    r = subprocess.run(["git", "-C", P, "-c", "user.name=p", "-c", "user.email=p@p.invalid", "-c", "commit.gpgsign=false",
+                        "-c", "core.hooksPath=/dev/null", *cosa], capture_output=True, text=True, env=amb)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+def scrivi(rel, testo):
+    p = os.path.join(P, *rel.split("/"))
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(testo)
+
+
+def r(*cosa, chi=IO, ora="2026-12-21 22:00"):
+    amb = dict(os.environ, CLAUDE_PROJECT_DIR=P, CLAUDE_CODE_REMOTE_SESSION_ID="cse_" + chi + "xyz", RICHIESTE_ADESSO=ora)
+    x = subprocess.run([sys.executable, "-I", os.path.join(QUI, "richieste.py"), *cosa], capture_output=True, text=True, env=amb)
+    assert "Traceback" not in x.stderr, x.stderr
+    return x.returncode, x.stdout.strip()
+
+
+os.makedirs(P)
+subprocess.run(["git", "init", "-q", "-b", "lavoro", P], check=True)
+controlla(r("mancano") == (0, "") and r("conto") == (0, "📋 Ti devo ancora: 0") and r("verifica")[0] == 0,
+          "9 · progetto senza archivio: muto")
+
+lungo = "vorrei " + "una cosa e poi un'altra " * 12
+MESSAGGI = [("2026-12-19 09:00", IO, "messaggio di prima dell'inizio, non dovuto"),
+            ("2026-12-21 10:00", IO, "1"), ("2026-12-21 10:01", IO, "Ok, 21"),
+            ("2026-12-21 10:02", IO, "ok ma aggiungi il tasto"),
+            ("2026-12-21 10:03", IO, "il pulsante deve essere blu"),
+            ("2026-12-21 10:04", IO, lungo),
+            ("2026-12-21 10:05", IO, "lascia perdere il pulsante blu"),
+            ("2026-12-21 10:06", IO, "🎙️ chiamata a voce: niente"),
+            ("2026-12-21 10:07", IO + " (girato alla Dov'è)", "roba di un'altra chat"),
+            ("2026-12-21 10:08", IO + " (girato dalla Dov'è)", "RICHIESTA DI MARIO 21/12 10:00: metti il logo"),
+            ("2026-12-21 10:09", ALTRA, "la foto va più grande"),
+            ("2026-12-21 10:10", IO, "stesso minuto primo messaggio"), ("2026-12-21 10:10", IO, "stesso minuto secondo messaggio")]
+scrivi("archivio/messaggi-mario/2026-12.md", "# Archivio\n" + "".join(f"\n## {q} · {s}\n{t}\n> Rispondeva a: niente\n" for q, s, t in MESSAGGI))
+scrivi("docs/DA-FARE.md", "# Da fare\n")
+scrivi("app.md", "Il tasto **nuovo** c'è già da prima.\nLa frase vecchia resta qui.\n")
+git("add", "-A")
+git("commit", "-q", "-m", "inizio", data="2026-12-20T10:00:00+01:00")
+controlla(r("conto")[1].endswith(": 0") and not os.path.isdir(os.path.join(P, "docs", "richieste")), "conto e verifica non scrivono niente")
+controlla("10:02" in r("mancano")[1] and "19/12" not in r("mancano")[1], "parte da solo, dalle ultime 24 ore: il passato è un giro a parte")
+r("mancano", chi=ALTRA)
+controlla(os.listdir(os.path.join(P, "docs", "richieste")) == [f"inizio-{IO}.txt"], "la data d'inizio la scrive una chat sola")
+
+c, u = r("riga", "21/12 10:02", "niente", "aggiungi il tasto")
+controlla(c == 1 and "motivo" in u, "2 · «niente» senza motivo: rifiutato", u)
+m = r("mancano")[1]
+controlla("21/12 10:00 ·" not in m and "21/12 10:01 ·" not in m and "10:02 · senza esito · «ok ma aggiungi il tasto»" in m, "1 · «1» e «Ok, 21» saltati, «ok ma…» no", m)
+controlla("19/12" not in m and "10:06" not in m and "10:07" not in m and "10:08" in m, "9, 10 · prima dell'inizio, voce e girati no; RICHIESTA DI MARIO sì", m)
+controlla(m.count("10:10") == 1 and "10:09" not in m, "due messaggi nello stesso minuto: una voce; il messaggio dell'altra chat, fresco, no", m)
+controlla("10:09 (chat " + ALTRA in r("mancano", ora="2026-12-22 11:30")[1], "8 · dopo 24 ore lo vede chiunque")
+
+c, u = r("riga", "21/12 10:04", "fatta", "una cosa e poi un'altra", "app.md «Il tasto nuovo»")
+controlla(c == 1 and "1/N" in u, "3 · messaggio lungo senza n/N: rifiutato", u)
+c, u = r("riga", "21/12 10:04", "1/3", "niente", "una cosa", "domanda, risposto")
+controlla(c == 0 and "10:04 · 1 esiti su 3" in r("mancano")[1], "3 · 1 esito su 3: manca ancora", u)
+
+c, u = r("riga", "21/12 10:02", "fatta", "aggiungi il tasto", "app.md «testo che non esiste»")
+controlla(c == 1 and "non trovo" in u, "4 · prova inesistente: rifiutata", u)
+c, u = r("riga", "21/12 10:02", "fatta", "aggiungi il tasto", "app.md «c'è già da prima»")
+controlla(c == 1 and "già prima" in u, "4 · testo nato prima del messaggio: «c'era»", u)
+controlla(r("riga", "21/12 10:02", "c'era", "aggiungi il tasto", "app.md «Il tasto nuovo c'è»")[0] == 0, "4 · «c'era» accettata, senza badare ai grassetti")
+c, u = r("riga", "21/12 10:03", "fatta", "pulsante blu", "app.md senza «frase vecchia resta»")
+controlla(c == 1 and "c'è ancora" in u, "5 · frase vecchia ancora nel file: rifiutata", u)
+scrivi("app.md", "Il tasto nuovo c'è\ngià da prima.\nPulsante blu acceso adesso.\n")
+c, u = r("riga", "21/12 10:03", "fatta", "pulsante blu", "app.md «Pulsante blu acceso» + app.md senza «frase vecchia resta»")
+controlla(c == 0, "fatta: testo nuovo e frase vecchia tolta", u)
+controlla(r("verifica")[0] == 0, "6 · stesso testo con a capo diverso: regge")
+git("add", "-A")
+git("commit", "-q", "-m", "blu", data="2026-12-21T12:00:00+01:00")
+sha = git("rev-parse", "HEAD")
+c, u = r("riga", "21/12 10:10", "fatta", "stesso minuto", "commit " + sha[:10])
+controlla(c == 0, "prova con un commit del ramo", u)
+scrivi("app.md", "Il tasto nuovo c'è già da prima.\n")
+c, u = r("verifica")
+controlla(c == 1 and "«pulsante blu»" in u, "6 · fatta e poi rotta: verifica la vede", u)
+controlla("«pulsante blu» (era fatta, si è rotta)" in r("conto")[1], "… e Mario la rivede fra le aperte", r("conto")[1])
+
+c, u = r("riga", "21/12 10:08", "aperta", "metti il logo")
+controlla(c == 1 and "DA-FARE" in u, "7 · aperta senza la voce in Da fare: rifiutata", u)
+scrivi("docs/DA-FARE.md", "# Da fare\n- 21/12 10:08 · logo in alto\n")
+controlla(r("riga", "21/12 10:08", "aperta", "metti il logo")[0] == 0 and "- 21/12 · «metti il logo»" in r("conto")[1], "7 · con la voce: aperta e nel conto")
+scrivi("docs/DA-FARE.md", "# Da fare\n")
+controlla(r("verifica")[0] == 1, "7 · la voce sparisce da Da fare: verifica la segnala")
+c, u = r("riga", "21/12 10:03", "ritirata", "pulsante blu", "21/12 23:59")
+controlla(c == 1, "11 · ritirata da un messaggio che non c'è: rifiutata", u)
+controlla(r("riga", "21/12 10:03", "ritirata", "pulsante blu", "21/12 10:05")[0] == 0 and "pulsante" not in r("conto")[1], "11 · ritirata: esce dal conto")
+controlla(r("riga", "21/12 10:05", "passata", "lascia il pulsante", "Main")[0] == 1, "passata senza la sessione: rifiutata")
+
+scrivi("docs/DA-FARE.md", "# Da fare\n- 21/12 10:09 · foto grande\n- 21/12 10:08 · logo\n")
+controlla(r("riga", "21/12 10:09", "aperta", "foto più grande", chi=ALTRA)[0] == 0, "l'altra chat scrive nel suo file")
+nomi = sorted(os.listdir(os.path.join(P, "docs", "richieste")))
+controlla(nomi == [f"2026-12-{IO}.md", f"2026-12-{ALTRA}.md", f"inizio-{IO}.txt"], "8 · un file per chat", nomi)
+controlla(r("riga", "21/12 10:09", "niente", "foto più grande", "provata, va bene", ora="2026-12-22 11:30")[0] == 0
+          and "foto" not in r("conto")[1], "chiusa da un'altra chat: chiusa")
+controlla(any("10:02" in x for x in r("campione")[1].splitlines()[:3]), "campione: prima «niente», «c'era» e i lunghi", r("campione")[1])
+shutil.rmtree(T, ignore_errors=True)
+print(f"OK richieste: {n[0]} controlli")
