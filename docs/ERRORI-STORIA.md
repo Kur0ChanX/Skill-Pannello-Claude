@@ -86,3 +86,7 @@ Il 13/12 Mario ha creato su GitHub la regola «Rami protetti» (niente cancellaz
 - 21/12 · E55 accorciato in ERRORI, testo intero: **E55** (20/12) B355: passi a mano senza il menu di «Add target» (punto «da confermare» nella guida, saltato da un secondo percorso). Difesa: ogni foto di un sito aggiorna la guida; il punto da confermare va nel passo; un percorso solo (skill `domande` «Passi a mano»).
 - 21/12 · E4 tornato alle 10:46: di nuovo la riga «🧠 Sforzo» scritta da me in fondo al messaggio (la copio dai miei messaggi vecchi, dove la mette la mod).
 - 21/12 · E4: nel registro di questa sessione 69 miei messaggi con la riga «🧠 Sforzo» (copiata per imitazione); la mod la toglie dal messaggio (filtro E10 quater), quindi Mario di solito non la vede.
+
+## Righe intere spostate da ERRORI.md (21/12, tetto)
+- **E50** (20/12) Passo già provato («troppo presto, rifare il 21/12») rifatto e chiuso: il punto non portava la data. Difesa: prima di un passo cerco il suo nome nel Diario; il «non prima del» va nel punto.
+- **E52** (20/12) Commit 3ac71f1 con la firma vecchia: la firma aveva rifiutato, ma con `;` il commit è partito lo stesso. Difesa: solo `git commit -q -F "$(python3 -I tools/lavoro.py firma '<titolo>')"`; mai `;` o `|` dopo la firma (tornato il 20/12, 7eb211c).

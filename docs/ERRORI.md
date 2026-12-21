@@ -54,9 +54,9 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E42** (19/12) Commit `625249d` col titolo non vero: programma fallito, comando andato avanti («;»). Difesa: commit in un comando suo, visto l'esito.
 - **E43** (19/12) Prova nuova legata a un file vero: verde nella copia, rossa al primo uso vero. Difesa: prove su progetti finti; il giro si rifà dopo l'ultimo cambio.
 - **E45** (19/12) File del sì scritto a memoria, fuori formato, già su GitHub. Difesa: `test-file-del-si.py` nel giro; prima il «Formato» di `proposte/LEGGIMI.md`.
-- **E50** (20/12) Passo già provato («troppo presto, rifare il 21/12») rifatto e chiuso: il punto non portava la data. Difesa: prima di un passo cerco il suo nome nel Diario; il «non prima del» va nel punto.
+- **E50** (20/12) Passo già provato rifatto: il punto non portava la data. Difesa: date nel punto (storia in ERRORI-STORIA).
 - **E51** (20/12, C17 L7) Preferenze proposte a 2.765 caratteri, tetto 2.520: lo misurava solo `fai-kit.py`, rimasto in RVC. Difesa: ogni testo delle Preferenze si misura prima di mostrarlo; il controllo torna nel kit (K19).
-- **E52** (20/12) Commit 3ac71f1 con la firma vecchia: la firma aveva rifiutato, ma con `;` il commit è partito lo stesso. Difesa: solo `git commit -q -F "$(python3 -I tools/lavoro.py firma '<titolo>')"`; mai `;` o `|` dopo la firma (tornato il 20/12, 7eb211c).
+- **E52** (20/12) Commit partito con la firma rifiutata (`;`). Difesa: `&&` dopo la firma (storia in ERRORI-STORIA).
 - **E53** (20/12) Dal 18/12 nessuna domanda della chat nella pagina «Da fare» (strumento mancante); il «c'è già?» non vedeva il lavoro C16. Difesa: `domande-chiare.py` ferma la domanda nuova senza scheda; `cerca-regola.py` guarda anche i lavori aperti.
 - **E54** (20/12) C12: ricerca importante data a Sonnet medio (regola del cercatore): poco profonda. Difesa: `aiutanti.py` nega le ricerche sul web deboli.
 - **E55** (20/12) B355: passi a mano senza un menu «da confermare». Difesa: skill `domande` «Passi a mano».
@@ -66,3 +66,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E59** (21/12) «Promessa a Mario senza voce»: 36 fermate in 7 giorni, 9 frasi su 13 non erano promesse. Difesa: `promesse.py` corretto (B366).
 - **E62** (21/12) B365 (30/11: italiano nel ragionamento) rifatta contro B361 (20/12: inglese). Causa: il «vale ancora?» guarda solo i commit dello stesso lavoro. Difesa: prima di rifare, cercare il tema in tutti i lavori (da mettere in `riproponi.py`).
 - **E63** (21/12) Patch vecchia nel gruppo B366. Difesa: `git apply --check` di tutte prima della domanda.
+- **E64** (21/12) Kit 85 rosso al robot: cambio d'un file «modello» senza `casa/modelli/`; falso segreto («key=») in una proposta. Difesa: prima del push i 3 passi del robot (prove, progetto finto, pulizia `--giro`).

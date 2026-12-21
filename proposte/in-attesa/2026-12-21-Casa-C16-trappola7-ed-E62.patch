@@ -217,7 +217,7 @@ index 8876003..01449f5 100644
 +            coseno = sum(peso(w) ** 2 for w in comuni) / (norma * (math.sqrt(sum(peso(w) ** 2 for w in r)) or 1))
 +            if coseno >= soglia:
 +                punti.append((coseno, dove, testo))
-+    punti.sort(key=lambda x: -x[0])
++    punti.sort(reverse=True)  # dalla più vicina (coseno, poi file e riga)
 +    return [f'{dove} · {testo[:150]}' for _, dove, testo in punti[:quante]]
 +
 +
