@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-check.py\" 2>/dev/null || true",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/soglia-riassunto.py\" 2>/dev/null || true",
             "timeout": 10
           },
           {
@@ -82,7 +82,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-check.py\" compact 2>/dev/null || true",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/soglia-riassunto.py\" compact 2>/dev/null || true",
             "timeout": 10
           },
           {
@@ -132,11 +132,6 @@
             "type": "command",
             "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/cancello-fatto.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 15
-          },
-          {
-            "type": "command",
-            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/consegne-push.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" stop",
-            "timeout": 20
           },
           {
             "type": "command",
@@ -195,10 +190,6 @@
           },
           {
             "type": "command",
-            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-check.py\"; [ -f \"$f\" ] || exit 1; python3 \"$f\" stop"
-          },
-          {
-            "type": "command",
             "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/da-solo.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" stop",
             "timeout": 10
           },
@@ -254,16 +245,6 @@
           {
             "type": "command",
             "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-nuova-sessione.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "mcp__claude-code-remote__send_later",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-check.py\" sveglia 2>/dev/null || true",
             "timeout": 10
           }
         ]
@@ -379,7 +360,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-check.py\" tool 2>/dev/null || true",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/soglia-riassunto.py\" tool 2>/dev/null || true",
             "timeout": 10
           },
           {
@@ -401,11 +382,6 @@
             "type": "command",
             "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-js.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
             "timeout": 30
-          },
-          {
-            "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/consegne-push.py\" tool 2>/dev/null || true",
-            "timeout": 15
           },
           {
             "type": "command",
