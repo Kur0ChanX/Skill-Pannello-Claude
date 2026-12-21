@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-21 08:48 · 01WTjqUtM4X1
-1
-
 ## 2026-12-21 09:53 · 01WTjqUtM4X1
 B366 1
 
@@ -120,4 +117,7 @@ Guarda, vedi che mi scrivi doppiamente, mi scrivi le cose due volte. Vedi, quest
 Mi raccomando, continua poi con quello che stavi facendo, con il sistema a domanda, e chiudilo. Cioè non perderti se ti faccio una nuova domanda. Ricordati di chiudere quelle vecchie e poi continuare con le nuove. Se no fai dei lavori a metà.
 
 ## 2026-12-21 22:38 · 01WTjqUtM4X1
+1
+
+## 2026-12-21 23:11 · 01WTjqUtM4X1
 1
