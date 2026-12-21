@@ -47,3 +47,4 @@
 ## PUNTO ESATTO (21/12 21:5x)
 - Aspetto da Mario solo la B2. Appena risponde: UN messaggio alla Casa del Kit con: scelta B2 · correzione «una chat ferma non consuma» · riassunto da fermo assente in cloud · proposta: sopra i 200 mila, a fine turno, la chat dice a Mario «se ti fermi oltre un'ora scrivi /compact». Poi tolgo la riga B2 da Da fare.
 - 22/12 9:15: compito programmato della lettura Gemini (voce sopra, invariato).
+- 21/12 21:5x Mario: «Ovviamente deve avere più pro che contro le scelte che facciamo.» → ogni scelta che gli propongo ha pro e contro accanto (anche nel messaggio alla Casa).
