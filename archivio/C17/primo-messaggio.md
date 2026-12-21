@@ -1,4 +1,4 @@
-# Primo messaggio del kit (K20) · uguale per tutti i progetti · provato su due progetti finti il 21/12/2026 (Kit 93, poi le correzioni del 95) · si manda da «Ciao» in giù, senza cambiarlo · non va a RVC (K30) né alla casa del kit
+# Primo messaggio del kit (K20) · uguale per tutti i progetti · provato su due progetti finti il 21/12/2026 (ultima prova col Kit 96: installato al primo colpo, 215 secondi) · si manda da «Ciao» in giù, senza cambiarlo · non va a RVC (K30) né alla casa del kit
 
 Ciao. Questo messaggio viene dalla casa del kit. Accende qui l'aggiornamento automatico del kit: poi ogni kit nuovo si installa da solo. Fai i passi in ordine. Se un passo non riesce o un permesso viene negato, fermati lì e dillo a Mario: non cercare un'altra strada. Niente push forzati, niente comandi che cancellano. Nel rapporto finale niente nomi di persone, indirizzi o chiavi. Dove c'è `K=…` metti il percorso intero di una cartella nuova nella tua scratchpad, fuori dal progetto, sempre la stessa.
 
