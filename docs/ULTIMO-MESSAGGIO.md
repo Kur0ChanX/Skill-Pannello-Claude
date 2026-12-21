@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 19:56 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 20:03 ora italiana)
 
-Allora, la prima cosa, RVC non è usata ogni giorno da persone vere attualmente. La stiamo sviluppando ancora. Quindi ci sta, man mano che ci avviciniamo al 100% tu vai alla 1.0, ecco. La vorrei studiare un po' così. Man mano che va a completarsi, quando è la versione stabile, che le funzioni principali ed è stabile con gli errori corretti, tutti gli errori principali, e pensi che sia usabile nella completezza, mettiamolo 1.0. Gli aggiornamenti minori vanno di 0.1 e gli aggiornamenti maggiori vanno, cioè gli aggiornamenti minori vanno di 0.01, gli aggiornamenti maggiori vanno di 0.1 e poi arriva quella stabile, che è la 1.0 arriverà, no?
+Allora, la riga del serbatoio non c'è, non saprei neanche a cosa servisse questo serbatoio.
