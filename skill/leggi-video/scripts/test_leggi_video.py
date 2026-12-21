@@ -180,19 +180,27 @@ class Quote(unittest.TestCase):
         self.assertNotIn("generationConfig", f.chiamate[1][1])
 
     def test_sovraccarico_cambia_modello(self):
-        f = Finto(*[lv.ErroreApi(503, "overloaded")] * 4, sse("ok"))
+        f = Finto(*[lv.ErroreApi(503, "overloaded")] * 2, sse("ok"))
         g = gemini(f)
         testo, _, modello = g.genera([{"text": "x"}])
         self.assertEqual((testo, modello), ("ok", "m2"))
-        self.assertEqual(g.attese, [20, 40, 60])  # niente attesa inutile dopo l'ultimo tentativo
+        self.assertEqual(g.attese, [60])  # un solo nuovo tentativo: anche i 503 contano nel limite del giorno
 
     def test_sovraccarico_sull_ultimo_modello(self):
         google = '{"error": {"code": 503, "message": "High demand. Try later.", "status": "UNAVAILABLE"}}'
-        f = Finto(*[lv.ErroreApi(503, google)] * 4)
+        f = Finto(*[lv.ErroreApi(503, google)] * 2)
+        g = gemini(f, modelli="m1")
         with self.assertRaises(lv.ErroreApi) as e:
-            gemini(f, modelli="m1").genera([{"text": "x"}])
-        self.assertIn("m1: 4 tentativi", e.exception.testo)  # dice quale modello
+            g.genera([{"text": "x"}])
+        self.assertEqual(g.richieste, 2)
+        self.assertIn("m1: 2 tentativi", e.exception.testo)  # dice quale modello
         self.assertIn("«High demand. Try later.»", e.exception.testo)  # solo la frase di Google
+
+    def test_rete_tre_tentativi(self):
+        f = Finto(TimeoutError("t"), TimeoutError("t"), sse("ok"))
+        g = gemini(f, modelli="m1")
+        self.assertEqual(g.genera([{"text": "x"}])[0], "ok")
+        self.assertEqual(g.attese, [20, 40])
 
     def test_tetto_richieste(self):
         f = Finto(lv.ErroreApi(503, "busy"), lv.ErroreApi(503, "busy"))

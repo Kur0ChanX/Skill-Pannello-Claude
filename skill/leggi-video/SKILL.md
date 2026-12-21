@@ -55,13 +55,18 @@ codice copiati alla lettera) e poi `scheda.md` in italiano, col formato di `refe
 - **Tetto**: al massimo 14 richieste e 8 pezzi (4 ore di video) per avvio. Sulla quota al minuto
   aspetta; sulla quota del giorno o se Google resta sovraccarico (errore 5xx) si ferma. Salva dopo
   ogni pezzo: rilanciare lo stesso comando riprende.
+- **Limite del giorno**: sul piano gratuito circa 20 richieste al giorno per modello (stima di siti
+  esterni del 19/12: il numero vero è nella pagina dei limiti di AI Studio), azzerate alle 9 italiane.
+  Contano anche le richieste fallite (400, 503): per questo un 503 si riprova una volta sola, e prima
+  di rilanciare dopo un errore conta quante ne restano. Un video di 30 minuti costa 2 richieste
+  (lettura + scheda), uno di un'ora 3.
 - **Solo il modello migliore**: mai un modello più debole come ripiego (Flash, Lite, versioni vecchie),
   nemmeno quando il migliore è finito o sovraccarico. Legge immagini e traduce male e dimentica cose:
   meglio fermarsi e dirlo che un lavoro fatto male (la persona, 21/12).
 - Uscite: 0 fatto · 2 chiave · 3 tetto o quota finiti: di' alla persona fin dove è arrivato e che si
   riprende domani dopo le 9 · 4 errore: leggi il messaggio. Se dice «sovraccarico», rilancia una volta dopo 5 minuti (riprende
   da dove si è fermato). Se lo stesso errore torna, non dare la colpa a Google a occhio: lancia
-  `--diagnosi --da <punto dove si è fermato>` (4 richieste piccole) e decidi dai risultati.
+  `--diagnosi --da <punto dove si è fermato>` (4 richieste piccole, che contano nel limite del giorno) e decidi dai risultati.
   Solo il testo semplice fallisce anche lui → è davvero Google. Il pezzo piccolo va e il grande no →
   pezzi più corti (`--minuti-pezzo 10`). Il motore nuovo va e il classico no → dillo: va cambiato lo
   script. Dopo 2 tentativi falliti passa al passo 4 e dillo.

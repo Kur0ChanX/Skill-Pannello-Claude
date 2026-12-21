@@ -171,8 +171,10 @@ class Gemini:
 
     def _prova(self, modello, parti):
         url = f"{API}/models/{modello}:streamGenerateContent?alt=sse"
-        tentativi, ultimo = 4, ""
-        for tentativo in range(tentativi):
+        # Anche le richieste fallite (400, 503) contano nel limite del giorno (~20 sul piano gratuito):
+        # un 503 si riprova UNA volta sola, dopo 60 s.
+        server, rete, ultimo = 0, 0, ""
+        while True:
             if self.richieste >= self.max_richieste:
                 raise TettoRaggiunto(f"tetto di {self.max_richieste} richieste raggiunto")
             self.richieste += 1
@@ -196,16 +198,22 @@ class Gemini:
                     print(f"  quota al minuto piena: aspetto {attesa} s", file=sys.stderr)
                     self.dormi(attesa)
                     continue
-                if e.stato in (500, 502, 503, 504):
-                    ultimo = f"{e.stato} «{_messaggio(e.testo)}»"
-                else:
+                if e.stato not in (500, 502, 503, 504):
                     raise
+                server += 1
+                ultimo = f"{e.stato} «{_messaggio(e.testo)}»"
+                if server >= 2:
+                    break
+                print(f"  {modello}: Google risponde {e.stato}; riprovo una volta fra 60 s", file=sys.stderr)
+                self.dormi(60)
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                rete += 1
                 ultimo = f"rete: {e}"
+                if rete >= 3:
+                    break
                 print(f"  {ultimo}; riprovo", file=sys.stderr)
-            if tentativo < tentativi - 1:  # dopo l'ultimo tentativo non serve aspettare
-                self.dormi(20 * (tentativo + 1))
-        raise Sovraccarico(503, f"{modello}: {tentativi} tentativi falliti; ultimo errore: {ultimo}")
+                self.dormi(20 * rete)
+        raise Sovraccarico(503, f"{modello}: {max(server, rete)} tentativi falliti; ultimo errore: {ultimo}")
 
 
 def _messaggio(testo):
