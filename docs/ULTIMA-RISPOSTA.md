@@ -1,5 +1,11 @@
-# Ultima risposta di Claude (21/12/2026 19:01 ora italiana)
+# Ultima risposta di Claude (21/12/2026 19:24 ora italiana)
 
-La domanda B373 resta scritta nel file del lavoro: te la rifaccio solo quando mi riscrivi. Intanto vado avanti da solo col Kit 88.
+✅ **FATTO** (salvato su GitHub)
+- **Kit 88 uscito.** Il robot ha finito senza errori. Le chat nuove lo prendono da sole: niente più tracce dei passaggi di consegne.
+- **Serbatoio, passo 1:** la mod non cambia più sforzo e motore, né per la chat né per gli aiutanti (le chat secondarie che lavorano per me). Non scrive più la riga «🧠 Sforzo». Prove: 76 su 76 verdi. Non è ancora accesa qui né pubblicata: prima faccio la riga del Serbatoio.
 
-⚠️ **Aspettano te:** B373 (pubblicare le 3 pulizie nel negozio) · B25 (solo dal computer: caricare il kit di prova tra i plugin).
+───
+
+💡 **PARERE**
+La chat «leggi-video» mi ha scritto. Consiglia il sì a 4 proposte per il kit:
+- dati di prova prima dei dati veri e account giusto prima di …
