@@ -83,4 +83,26 @@ controlla("(nessuno)" in rip.da_controllare(riga_c.replace("C17", "C99"), G), "n
 controlla(rip.da_controllare("- riga senza data né lavoro", G) == "", "riga senza data o lavoro: niente")
 c, out, err = lancia("--guarda")
 controlla("CONTROLLO B" in err and "CONTROLLO" not in out, "il controllo va su stderr, mai nel blocco per Mario", err)
+# E62 (21/12): B365 (30/11, «pensa in italiano») rifatta contro B361 (20/12, ragionamento in inglese) perché il controllo
+# guardava solo il lavoro della riga: anche le risposte di Mario sullo stesso tema negli altri diari, le più vicine prima
+with open(os.path.join(G, "docs", "lavori-in-corso", "C12-preferenze.md"), "w", encoding="utf-8") as f:
+    f.write("# C12\n- 20/12 20:43 · Mario 20/12 20:4x, B361: «1» → testo v45 col ragionamento in inglese, risposte sempre in "
+            "italiano. Preferenze v45 nei tre account.\n"
+            "- 20/12 21:53 · Mario 20/12 21:5x, B363 «1»: le domande rimaste indietro tornano in fondo, con una skill.\n"
+            "- 20/12 22:10 · Nota senza risposta: preferenze e italiano, solo appunti.\n"
+            "- 20/12 11:25 · K27 CHIUSO (Fable): Mario «1» a B350: giro della pulizia da 178 punti, 26 scusati, token e skill "
+            "nelle prove verdi, archivio dei rapporti, eccezioni, tabella dei numeri e versioni del robot.\n"
+            + "- 20/12 · appunto sui token della skill.\n" * 4)
+# la domanda vera di E62 (B365 del 21/12): la risposta B361 deve venire prima della riga lunga che ha solo parole comuni
+riga_t = (f"- {oggi.day}/{oggi.month} · 📒 Prova r1 · 📮 B365 · ❓ C17, Vuoi la regola «pensa in italiano» anche nelle "
+          "regole del kit? 1 · Sì: aggiungo la frase e alzo il limite di 10 token (consiglio) · 2 · Sì, ma faccio spazio in "
+          "una skill · 3 · Non serve più: basta la riga delle Preferenze")
+txt = rip.da_controllare(riga_t, G)
+controlla("TEMA B365" in txt and "C12-preferenze.md:2 · " in txt and "B361" in txt,
+          "E62: risposta di Mario sullo stesso tema in un altro lavoro: la mostra, col file e la riga", txt)
+controlla("C12-preferenze.md:5 · " not in txt or txt.index("C12-preferenze.md:2 · ") < txt.index("C12-preferenze.md:5 · "),
+          "E62: la più vicina prima: la riga lunga con sole parole comuni dopo", txt)
+controlla("B363" not in txt and "solo appunti" not in txt, "E62: tema diverso o riga senza risposta di Mario: no", txt)
+controlla("TEMA" not in rip.da_controllare(riga_c, G), "E62: nessuna risposta sullo stesso tema: niente blocco TEMA")
+controlla("TEMA" not in rip.da_controllare(riga_t.replace("B365", "B361"), G), "E62: la riga della stessa domanda non conta")
 print(f"OK: {ok_n} controlli")
