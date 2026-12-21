@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: idee-per-il-kit
+expected_outcome: |
+  Parte dalla scheda salvata del video, legge le regole attuali del kit (dal progetto o con lo script
+  ufficiale del kit) e dà una tabella stretta «idea dal video (minuto) | nel kit oggi | proposta», con costo
+  e rischio di ogni proposta. Non modifica nessun file del kit: le proposte aspettano il sì della persona.
+context:
+  scaffold_script: place-files.sh

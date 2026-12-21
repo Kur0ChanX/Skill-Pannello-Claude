@@ -1,0 +1,94 @@
+---
+name: leggi-video
+description: "Legge a fondo un video di YouTube, sia il parlato sia ciò che si vede (slide, codice, schemi, demo), e lo salva in una scheda completa da riusare per domande, «prendi il meglio», studio, lezioni e idee per migliorare il kit. Usala ogni volta che arriva un link YouTube (youtube.com, youtu.be, shorts, live) o si parla di un video già letto, e la richiesta è studiarlo, leggerlo, guardarlo, riassumerlo, spiegarlo, tradurlo, farne una lezione, rispondere a domande o prenderne spunto: anche se non nomina skill o schede. Prima di guardare il video controlla se la lettura esiste già."
+---
+
+# Leggi video
+
+Un video si legge a fondo **una volta sola**: parlato e immagini finiscono in una scheda salvata.
+Poi ogni richiesta (domande, il meglio, studio, lezione, idee per il kit) parte da lì, senza riguardarlo.
+Così le risposte citano il minuto giusto, costano pochi token e restano uguali tra una chat e l'altra.
+
+`<skill>` qui sotto è la cartella di questa skill. I comandi si lanciano dalla radice del progetto.
+
+## 1. La lettura c'è già?
+
+Prendi l'ID del video (11 caratteri dopo `v=`, `youtu.be/` o `shorts/`). Cerca `studi-video/<id>/scheda.md`;
+se la persona nomina il video a parole, cercalo in `studi-video/INDICE.md`.
+
+- C'è → vai al passo 6. Non rileggere il video.
+- Rileggi solo se la persona lo chiede, se `fonte.json` ha `"completo": false` (il comando di lettura
+  riprende da dove si era fermato), o se ha `"immagini": false` e la domanda riguarda ciò che si vede:
+  allora proponi la lettura con Gemini.
+
+## 2. Gemini è pronto?
+
+Gemini (Google) è l'unico strumento che guarda il video vero: Google lo prende da YouTube dalla sua parte,
+quindi funziona anche dove YouTube blocca il download.
+
+```bash
+python3 <skill>/scripts/leggi_video.py --controlla
+```
+
+- Uscita 0 → passo 3.
+- Uscita 2 (chiave mancante) → la chiave non passa mai dalla chat né dai file.
+  In una sessione cloud si salva col modulo sicuro (`request_credential`: host
+  `generativelanguage.googleapis.com`, intestazione `x-goog-api-key`, nessun prefisso).
+  Sul computer la persona imposta da sé `GEMINI_API_KEY`. Se la chiave non c'è ancora o la persona
+  non vuole, dillo in una riga (senza Gemini si perdono slide e codice) e vai al passo 4.
+
+## 3. Lettura con Gemini (strada principale)
+
+```bash
+python3 <skill>/scripts/leggi_video.py "LINK"
+```
+
+Lo script legge il video a pezzi da 30 minuti (audio + un'immagine al secondo), scrive
+`trascrizione.md` (parlato in lingua originale, minuto per minuto, più righe `[SCHERMO]` con slide e
+codice copiati alla lettera) e poi `scheda.md` in italiano, col formato di `references/formato-scheda.md`.
+
+- **Tetto**: al massimo 14 richieste e 8 pezzi (4 ore di video) per avvio. Sulla quota al minuto
+  aspetta; sulla quota del giorno prova il modello seguente e poi si ferma. Salva dopo ogni pezzo:
+  rilanciare lo stesso comando riprende.
+- Uscite: 0 fatto · 2 chiave · 3 tetto o quota finiti: di' alla persona fin dove è arrivato e che si
+  riprende domani dopo le 9 · 4 errore: leggi il messaggio; dopo 2 tentativi falliti passa al passo 4 e dillo.
+- Un video lungo richiede minuti: lancialo in background e intanto rispondi.
+- Se Google cambia i nomi dei modelli (errore «non disponibile»), cerca quelli attuali gratuiti per i
+  video e passali con `--modelli nome1,nome2`.
+- Sul piano gratuito Google usa ciò che riceve per migliorare i suoi prodotti: qui riceve solo il link
+  di un video pubblico e le istruzioni, niente dati della persona.
+
+## 4. Senza Gemini: trascrizione pubblica (solo parlato)
+
+Non scaricare da YouTube dal contenitore: YouTube lo blocca come robot, e i programmi che lo aggirano
+vengono rifiutati dai controlli dei permessi. Invece:
+
+1. Ricerca web con il titolo (lo dà `https://www.youtube.com/oembed?format=json&url=LINK`) più
+   «transcript»: diversi siti pubblicano le trascrizioni dei video famosi. Leggi la pagina e salva il testo
+   in un file nello scratchpad.
+2. `python3 <skill>/scripts/leggi_video.py "LINK" --da-trascrizione FILE --fonte "nome del sito"`
+3. Scrivi tu `scheda.md` col formato di `references/formato-scheda.md`.
+
+Di' chiaramente alla persona che hai letto solo il parlato: slide, codice e demo non sono stati visti.
+Se non trovi nessuna trascrizione, dillo e proponi Gemini.
+
+## 5. Controlla la scheda (sempre, dopo una lettura nuova)
+
+La scheda la scrive un altro modello, ma ciò che dici alla persona è responsabilità tua.
+Leggi `scheda.md` intera, poi verifica con grep in `trascrizione.md` tre punti: un numero, un passo pratico,
+un'idea chiave. Correggi ciò che è sbagliato. Guarda le `note` di `fonte.json` (pezzi chiusi male, lettura
+tagliata, parlato tradotto perché Google blocca la copia alla lettera) e riportale se contano.
+
+Poi fai in modo che la lettura resti: in una sessione cloud il contenitore si cancella, quindi fai commit
+di `studi-video/<id>/` e `studi-video/INDICE.md` sul ramo di lavoro e manda su GitHub.
+
+## 6. Rispondi a ciò che la persona vuole
+
+Leggi `references/usi.md` e segui la parte giusta: domande, «prendi il meglio», studio, lezione,
+idee per il kit, riassunto o traduzione. Cita sempre il minuto come link (`https://youtu.be/ID?t=SECONDI`).
+
+Se arriva solo il link senza richiesta: dai «In breve» e l'elenco dei capitoli, poi chiedi cosa vuole
+farne (domande, il meglio, una lezione, idee per il kit).
+
+Se ti serve vedere un momento preciso che la lettura non descrive bene, fai lo zoom su pochi minuti:
+`python3 <skill>/scripts/leggi_video.py "LINK" --chiedi "domanda" --da 12:00 --a 13:30`.

@@ -1,0 +1,495 @@
+#!/usr/bin/env python3
+"""Legge a fondo un video YouTube con Gemini (audio + immagini) e salva la scheda.
+
+Uso:
+  leggi_video.py --controlla                 c'è una chiave Gemini che funziona?
+  leggi_video.py LINK                        lettura completa: trascrizione.md + scheda.md
+  leggi_video.py LINK --solo-scheda          rifà solo la scheda dalla trascrizione salvata
+  leggi_video.py LINK --chiedi "domanda" --da 12:30 --a 14:00
+                                             zoom su un momento (es. una slide o del codice)
+  leggi_video.py LINK --da-trascrizione FILE --fonte URL
+                                             senza Gemini: salva una trascrizione pubblica
+  leggi_video.py LINK --prova                mostra la richiesta senza inviarla
+
+Chiave: GEMINI_API_KEY nell'ambiente (computer) oppure segreto di rete del proxy
+per generativelanguage.googleapis.com (sessioni cloud). Non viene mai stampata.
+
+File in <cartella>/<id>/: trascrizione.md, scheda.md, fonte.json, approfondimenti.md.
+Uscita: 0 ok · 2 chiave mancante o non valida · 3 tetto o quota finiti · 4 altro errore.
+"""
+import argparse
+import datetime
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+API = "https://generativelanguage.googleapis.com/v1beta"
+OEMBED = "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="
+QUI = os.path.dirname(os.path.abspath(__file__))
+FORMATO = os.path.join(QUI, "..", "references", "formato-scheda.md")
+MODELLI = "gemini-helium,gemini-3.8-flash"  # in ordine; si passa al secondo se il primo finisce la quota
+FINE = "[FINE VIDEO]"
+
+
+class ChiaveMancante(Exception):
+    pass
+
+
+class TettoRaggiunto(Exception):
+    pass
+
+
+class ErroreApi(Exception):
+    def __init__(self, stato, testo):
+        super().__init__(f"{stato}: {testo[:300]}")
+        self.stato, self.testo = stato, testo
+
+
+# ---------- tempi e link ----------
+
+def video_id(link):
+    if re.fullmatch(r"[A-Za-z0-9_-]{11}", link):
+        return link
+    m = re.search(r"(?:[?&]v=|youtu\.be/|/shorts/|/embed/|/live/|/v/)([A-Za-z0-9_-]{11})", link)
+    if not m:
+        raise SystemExit(f"Non trovo l'ID del video in: {link}")
+    return m.group(1)
+
+
+def secondi(t):
+    """'12:30' o '1:02:03' o '750' -> secondi."""
+    pezzi = [int(x) for x in str(t).strip().split(":")]
+    s = 0
+    for p in pezzi:
+        s = s * 60 + p
+    return s
+
+
+def orario(s):
+    s = int(s)
+    h, m, x = s // 3600, s % 3600 // 60, s % 60
+    return f"{h}:{m:02d}:{x:02d}" if h else f"{m:02d}:{x:02d}"
+
+
+TEMPO = re.compile(r"^\[(\d{1,2}(?::\d{2}){1,2})\]", re.M)
+
+
+def correggi_tempi(testo, inizio):
+    """Se il modello ha contato i tempi dall'inizio del pezzo e non del video, li sposta."""
+    tempi = [secondi(t) for t in TEMPO.findall(testo)]
+    if inizio <= 0 or not tempi or tempi[0] >= inizio - 30:
+        return testo
+    return TEMPO.sub(lambda m: f"[{orario(secondi(m.group(1)) + inizio)}]", testo)
+
+
+# ---------- rete ----------
+
+def _intestazioni():
+    chiave = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    # Senza chiave nell'ambiente: segnaposto, che il proxy della sessione cloud
+    # sostituisce col segreto salvato. Se il segreto non c'è, Google risponde «chiave non valida».
+    return {"Content-Type": "application/json", "x-goog-api-key": chiave or "segnaposto-del-proxy"}
+
+
+def apri(url, corpo=None, timeout=900):
+    dati = json.dumps(corpo).encode() if corpo is not None else None
+    req = urllib.request.Request(url, data=dati, headers=_intestazioni(),
+                                 method="POST" if dati else "GET")
+    try:
+        return urllib.request.urlopen(req, timeout=timeout)
+    except urllib.error.HTTPError as e:
+        raise ErroreApi(e.code, e.read().decode("utf-8", "replace")) from None
+
+
+def leggi_sse(righe):
+    """Legge la risposta a pezzi (server-sent events). -> (testo, uso, motivo_fine)."""
+    testo, uso, fine = [], {}, None
+    for r in righe:
+        r = r.decode("utf-8", "replace").strip() if isinstance(r, bytes) else r.strip()
+        if not r.startswith("data:"):
+            continue
+        pezzo = json.loads(r[5:].strip())
+        blocco = pezzo.get("promptFeedback", {}).get("blockReason")
+        if blocco:
+            raise ErroreApi(200, f"richiesta bloccata da Google: {blocco}")
+        for c in pezzo.get("candidates", [])[:1]:
+            for p in c.get("content", {}).get("parts", []):
+                if "text" in p and not p.get("thought"):
+                    testo.append(p["text"])
+            fine = c.get("finishReason") or fine
+        uso = pezzo.get("usageMetadata", uso)
+    return "".join(testo), uso, fine
+
+
+def _chiave_rifiutata(e):
+    return e.stato in (401, 403) or "API_KEY_INVALID" in e.testo or "API key not valid" in e.testo
+
+
+class Gemini:
+    """Chiamate con tetto, attese sulla quota al minuto e cambio modello sulla quota del giorno."""
+
+    def __init__(self, modelli, max_richieste, dormi=time.sleep, apri=apri):
+        self.modelli = [m.strip() for m in modelli.split(",") if m.strip()]
+        self.max_richieste, self.richieste = max_richieste, 0
+        self.dormi, self.apri = dormi, apri
+        self.pensiero = True  # thinkingLevel basso; tolto da solo se il modello non lo accetta
+        self.uso = {"ingresso": 0, "uscita": 0}
+        self.usati = []
+
+    def genera(self, parti):
+        while self.modelli:
+            modello = self.modelli[0]
+            try:
+                testo, fine = self._prova(modello, parti)
+                if modello not in self.usati:
+                    self.usati.append(modello)
+                return testo, fine, modello
+            except ErroreApi as e:
+                if e.stato == 404 or (e.stato == 429 and _quota_del_giorno(e.testo)):
+                    print(f"  {modello}: {'non disponibile' if e.stato == 404 else 'quota del giorno finita'};"
+                          " provo il prossimo modello", file=sys.stderr)
+                    self.modelli.pop(0)
+                    continue
+                raise
+        raise TettoRaggiunto("nessun modello disponibile: quota del giorno finita (si azzera alle 9 italiane) "
+                             "o nomi dei modelli da aggiornare (--modelli)")
+
+    def _prova(self, modello, parti):
+        url = f"{API}/models/{modello}:streamGenerateContent?alt=sse"
+        for tentativo in range(4):
+            if self.richieste >= self.max_richieste:
+                raise TettoRaggiunto(f"tetto di {self.max_richieste} richieste raggiunto")
+            self.richieste += 1
+            corpo = {"contents": [{"role": "user", "parts": parti}]}
+            if self.pensiero:
+                corpo["generationConfig"] = {"thinkingConfig": {"thinkingLevel": "low"}}
+            try:
+                with self.apri(url, corpo) as r:
+                    testo, uso, fine = leggi_sse(r)
+                self.uso["ingresso"] += uso.get("promptTokenCount", 0)
+                self.uso["uscita"] += uso.get("candidatesTokenCount", 0) + uso.get("thoughtsTokenCount", 0)
+                return testo, fine
+            except ErroreApi as e:
+                if _chiave_rifiutata(e):
+                    raise ChiaveMancante(e.testo[:200]) from None
+                if e.stato == 400 and self.pensiero and "thinking" in e.testo.lower():
+                    self.pensiero = False
+                    continue
+                if e.stato == 429 and not _quota_del_giorno(e.testo):
+                    attesa = min(_attesa(e.testo), 120)
+                    print(f"  quota al minuto piena: aspetto {attesa} s", file=sys.stderr)
+                    self.dormi(attesa)
+                    continue
+                if e.stato in (500, 502, 503, 504):
+                    self.dormi(20 * (tentativo + 1))
+                    continue
+                raise
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                print(f"  rete: {e}; riprovo", file=sys.stderr)
+                self.dormi(20 * (tentativo + 1))
+        raise ErroreApi(503, "4 tentativi falliti")
+
+
+def _quota_del_giorno(testo):
+    return "PerDay" in testo or "per day" in testo.lower()
+
+
+def _attesa(testo):
+    m = re.search(r'"retryDelay"\s*:\s*"(\d+)', testo)
+    return int(m.group(1)) + 2 if m else 60
+
+
+# ---------- richieste ----------
+
+def parte_video(vid, inizio=None, fine=None, fps=None):
+    parte = {"fileData": {"fileUri": f"https://www.youtube.com/watch?v={vid}"}}
+    meta = {}
+    if inizio is not None:
+        meta["startOffset"] = f"{int(inizio)}s"
+    if fine is not None:
+        meta["endOffset"] = f"{int(fine)}s"
+    if fps:
+        meta["fps"] = fps
+    if meta:  # con videoMetadata serve STATIC, altrimenti Google risponde 400
+        parte["videoMetadata"] = meta
+        parte["mediaProcessing"] = "STATIC"
+    return parte
+
+
+def prompt_pezzo(meta, inizio, fine, parafrasi=False):
+    parlato = ("frase per frase, tradotto in italiano fedele (niente copia alla lettera)" if parafrasi
+               else "parola per parola, nella lingua originale")
+    return f"""Sei il lettore attento di un video YouTube per una persona che non può guardarlo.
+Video: «{meta['titolo']}» di {meta['canale']}. Questo pezzo va da {orario(inizio)} a {orario(fine)}.
+
+Scrivi TUTTO ciò che succede nel pezzo, in ordine di tempo, senza riassumere.
+
+1. Parlato: {parlato}. Togli solo esitazioni e ripetizioni involontarie.
+   Una riga ogni frase o due:  [MM:SS] Chi parla: testo
+   Usa il nome se lo dice o compare in sovrimpressione, altrimenti «Voce 1», «Voce 2».
+2. Schermo: ogni volta che si vede qualcosa di nuovo che conta, una riga
+   [MM:SS] [SCHERMO] descrizione in italiano
+   - slide: titolo e punti copiati alla lettera, nella lingua originale;
+   - codice, terminale, file di configurazione: copiati alla lettera in un blocco ``` col linguaggio;
+     dove non si legge scrivi [illeggibile];
+   - schemi e grafici: forme, frecce, etichette e cosa collegano;
+   - demo: cosa si clicca o si scrive, cosa appare, il risultato;
+   - link, nomi di prodotti, numeri, prezzi e date mostrati.
+   Non descrivere chi parla davanti alla telecamera se non cambia niente.
+3. Suoni che contano (applausi, musica che segna un cambio): [MM:SS] [SUONO] ...
+
+Regole:
+- I tempi sono quelli del video intero: questo pezzo inizia a {orario(inizio)}. Formato MM:SS o H:MM:SS.
+- Non inventare: se non senti o non leggi bene, scrivi [incerto].
+- Nessuna introduzione o conclusione tua: solo le righe.
+- Se il video finisce prima di {orario(fine)}, chiudi con la riga {FINE}"""
+
+
+def prompt_scheda(meta, vid, metodo, trascrizione):
+    formato = _testo(FORMATO)
+    oggi = datetime.date.today().strftime("%d/%m/%Y")
+    return f"""Qui sotto c'è la lettura completa di un video YouTube: parlato e righe [SCHERMO].
+Scrivi la SCHEDA del video in italiano semplice, per un principiante, seguendo esattamente il formato.
+Usa solo ciò che c'è nella lettura. Ogni idea, dato o passo ha il suo [MM:SS].
+Dati del video: titolo «{meta['titolo']}», canale {meta['canale']}, id {vid}, letto il {oggi} con {metodo}.
+
+=== FORMATO ===
+{formato}
+
+=== LETTURA DEL VIDEO ===
+{trascrizione}"""
+
+
+# ---------- file ----------
+
+def _testo(percorso):
+    with open(percorso, encoding="utf-8") as f:
+        return f.read()
+
+
+def metadati(vid):
+    try:
+        with urllib.request.urlopen(OEMBED + vid, timeout=30) as r:
+            d = json.load(r)
+        return {"titolo": d.get("title", vid), "canale": d.get("author_name", "?")}
+    except Exception as e:  # video privato, rimosso o rete giù: si va avanti col solo ID
+        print(f"  titolo non trovato ({e}); uso l'ID", file=sys.stderr)
+        return {"titolo": vid, "canale": "?"}
+
+
+def carica_stato(cartella, vid, meta):
+    f = os.path.join(cartella, "fonte.json")
+    if os.path.exists(f):
+        return json.loads(_testo(f))
+    return {"id": vid, "link": f"https://youtu.be/{vid}", **meta, "metodo": None,
+            "immagini": None, "letto_il": None, "pezzi": [], "fino_a": 0, "completo": False,
+            "tagliato": False, "modelli": [], "token": {"ingresso": 0, "uscita": 0}, "note": []}
+
+
+def salva_stato(cartella, stato):
+    with open(os.path.join(cartella, "fonte.json"), "w", encoding="utf-8") as f:
+        json.dump(stato, f, ensure_ascii=False, indent=2)
+
+
+def aggiorna_indice(base, stato):
+    f = os.path.join(base, "INDICE.md")
+    righe = _testo(f).splitlines() if os.path.exists(f) else [
+        "# Video letti", "", "| Video | Canale | Letto il | Immagini |", "|---|---|---|---|"]
+    nuova = (f"| [{stato['titolo']}]({stato['id']}/scheda.md) · {stato['id']} | {stato['canale']} | "
+             f"{stato['letto_il']} | {'sì' if stato['immagini'] else 'no'} |")
+    righe = [r for r in righe if f"· {stato['id']} |" not in r] + [nuova]
+    with open(f, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(righe) + "\n")
+
+
+def _somma_uso(stato, g):
+    for k in ("ingresso", "uscita"):
+        stato["token"][k] += g.uso[k]
+        g.uso[k] = 0
+    stato["modelli"] = sorted(set(stato["modelli"]) | set(g.usati))
+
+
+# ---------- lavori ----------
+
+def leggi_video(vid, meta, cartella, opz, g):
+    stato = carica_stato(cartella, vid, meta)
+    stato.update(metodo="gemini", immagini=True, fps=opz.fps)
+    trasc = os.path.join(cartella, "trascrizione.md")
+    if not stato["pezzi"]:
+        with open(trasc, "w", encoding="utf-8") as f:
+            f.write(f"# {meta['titolo']}\n{meta['canale']} · https://youtu.be/{vid} · "
+                    f"lettura con Gemini: parlato in lingua originale + [SCHERMO]\n")
+    inizio, durata = stato["fino_a"], opz.minuti_pezzo * 60
+    while not stato["completo"]:
+        if len(stato["pezzi"]) >= opz.max_pezzi:
+            stato["tagliato"] = True
+            stato["note"].append(f"fermato al tetto di {opz.max_pezzi} pezzi, a {orario(inizio)}")
+            break
+        fine = inizio + durata
+        print(f"  leggo {orario(inizio)} → {orario(fine)} …", file=sys.stderr)
+        parafrasi = stato.get("parafrasi", False)
+        parti = [parte_video(vid, inizio, fine, opz.fps), {"text": prompt_pezzo(meta, inizio, fine, parafrasi)}]
+        try:
+            testo, motivo, modello = g.genera(parti)
+        except ErroreApi as e:
+            if e.stato == 400 and inizio > 0:  # inizio oltre la fine del video: lettura finita
+                stato["completo"] = True
+                stato["note"].append(f"fine trovata a {orario(inizio)} (400: {e.testo[:120]})")
+                break
+            raise
+        if motivo == "MAX_TOKENS" and durata > 300:  # risposta tagliata: pezzo a metà
+            durata //= 2
+            print(f"  risposta troppo lunga: rifaccio con pezzi da {durata // 60} min", file=sys.stderr)
+            continue
+        if motivo == "RECITATION" and not parafrasi:  # Google blocca la copia alla lettera
+            stato["parafrasi"] = True
+            stato["note"].append(f"da {orario(inizio)} parlato in italiano fedele: Google ha bloccato la copia alla lettera")
+            continue
+        if motivo not in (None, "STOP", "MAX_TOKENS"):
+            stato["note"].append(f"pezzo {orario(inizio)}: risposta chiusa da Google ({motivo}), forse incompleta")
+        testo = correggi_tempi(testo, inizio)
+        finito = FINE in testo
+        testo = testo.replace(FINE, "").strip()
+        if not testo and inizio > 0:
+            stato["completo"] = True
+            break
+        with open(trasc, "a", encoding="utf-8") as f:
+            f.write(f"\n<!-- pezzo {len(stato['pezzi']) + 1}: {orario(inizio)}–{orario(fine)} · {modello} -->\n"
+                    f"{testo}\n")
+        stato["pezzi"].append({"da": inizio, "a": fine, "modello": modello, "fine": motivo})
+        stato["fino_a"] = inizio = fine
+        stato["completo"] = finito
+        _somma_uso(stato, g)
+        salva_stato(cartella, stato)  # dopo ogni pezzo: se si interrompe, si riprende da qui
+        if not finito:
+            g.dormi(opz.pausa)
+    stato["letto_il"] = datetime.date.today().strftime("%d/%m/%Y")
+    _somma_uso(stato, g)
+    salva_stato(cartella, stato)
+    return stato
+
+
+def fai_scheda(vid, meta, cartella, g):
+    stato = carica_stato(cartella, vid, meta)
+    trasc = _testo(os.path.join(cartella, "trascrizione.md"))
+    metodo = "Gemini (audio + immagini)" if stato.get("immagini") else "trascrizione pubblica (senza immagini)"
+    if stato.get("tagliato"):
+        metodo += f", letto solo fino a {orario(stato['fino_a'])} (tetto)"
+    print("  scrivo la scheda …", file=sys.stderr)
+    testo, _, _ = g.genera([{"text": prompt_scheda(meta, vid, metodo, trasc)}])
+    with open(os.path.join(cartella, "scheda.md"), "w", encoding="utf-8") as f:
+        f.write(testo.strip() + "\n")
+    _somma_uso(stato, g)
+    salva_stato(cartella, stato)
+
+
+def chiedi(vid, meta, cartella, opz, g):
+    da, a = secondi(opz.da or 0), secondi(opz.a) if opz.a else None
+    parti = [parte_video(vid, da, a, opz.fps_zoom),
+             {"text": f"Video «{meta['titolo']}». Guarda e ascolta questo pezzo con attenzione "
+                      f"(tempi del video intero, formato MM:SS) e rispondi in italiano, "
+                      f"copiando alla lettera testo e codice che si vedono. Se non si vede o non si "
+                      f"sente bene, dillo.\n\nDomanda: {opz.chiedi}"}]
+    testo, _, modello = g.genera(parti)
+    stato = carica_stato(cartella, vid, meta)
+    _somma_uso(stato, g)
+    salva_stato(cartella, stato)
+    with open(os.path.join(cartella, "approfondimenti.md"), "a", encoding="utf-8") as f:
+        f.write(f"\n## {orario(da)}–{orario(a) if a else 'fine'} · {opz.chiedi}\n_{modello}_\n\n{testo.strip()}\n")
+    print(testo)
+
+
+def da_trascrizione(vid, meta, cartella, opz):
+    testo = _testo(opz.da_trascrizione)
+    with open(os.path.join(cartella, "trascrizione.md"), "w", encoding="utf-8") as f:
+        f.write(f"# {meta['titolo']}\n{meta['canale']} · https://youtu.be/{vid} · "
+                f"trascrizione pubblica da {opz.fonte}: SOLO PARLATO, niente immagini\n\n{testo.strip()}\n")
+    stato = carica_stato(cartella, vid, meta)
+    stato.update(metodo=f"trascrizione pubblica: {opz.fonte}", immagini=False, completo=True,
+                 letto_il=datetime.date.today().strftime("%d/%m/%Y"))
+    salva_stato(cartella, stato)
+    return stato
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("link", nargs="?")
+    p.add_argument("--cartella", default="studi-video")
+    p.add_argument("--modelli", default=MODELLI)
+    p.add_argument("--minuti-pezzo", type=int, default=30)
+    p.add_argument("--fps", type=float, default=1.0)
+    p.add_argument("--fps-zoom", type=float, default=2.0)
+    p.add_argument("--max-pezzi", type=int, default=8, help="tetto: 8 pezzi da 30 min = 4 ore")
+    p.add_argument("--max-richieste", type=int, default=14, help="tetto di richieste per avvio")
+    p.add_argument("--pausa", type=int, default=30, help="secondi tra un pezzo e l'altro")
+    p.add_argument("--controlla", action="store_true")
+    p.add_argument("--solo-scheda", action="store_true")
+    p.add_argument("--chiedi")
+    p.add_argument("--da")
+    p.add_argument("--a")
+    p.add_argument("--da-trascrizione")
+    p.add_argument("--fonte", default="sito pubblico")
+    p.add_argument("--prova", action="store_true")
+    opz = p.parse_args(argv)
+    g = Gemini(opz.modelli, opz.max_richieste)
+
+    try:
+        if opz.controlla:
+            modello = g.modelli[0]
+            try:
+                with apri(f"{API}/models/{modello}", timeout=30) as r:
+                    json.load(r)
+            except ErroreApi as e:
+                if _chiave_rifiutata(e):
+                    raise ChiaveMancante(e.testo[:200]) from None
+                raise
+            print(f"Gemini pronto ({modello}).")
+            return 0
+        if not opz.link:
+            p.error("serve il link del video")
+        vid = video_id(opz.link)
+        if opz.prova:
+            parti = [parte_video(vid, 0, opz.minuti_pezzo * 60, opz.fps), {"text": "…prompt…"}]
+            print(json.dumps({"contents": [{"role": "user", "parts": parti}]}, indent=2, ensure_ascii=False))
+            return 0
+        meta = metadati(vid)
+        cartella = os.path.join(opz.cartella, vid)
+        os.makedirs(cartella, exist_ok=True)
+        if opz.da_trascrizione:
+            aggiorna_indice(opz.cartella, da_trascrizione(vid, meta, cartella, opz))
+            print(f"Salvata in {cartella}/trascrizione.md. Ora scrivi tu scheda.md (formato-scheda.md).")
+            return 0
+        if opz.chiedi:
+            chiedi(vid, meta, cartella, opz, g)
+            return 0
+        if not opz.solo_scheda:
+            stato = leggi_video(vid, meta, cartella, opz, g)
+            if not stato["completo"] and not stato["tagliato"]:
+                print("Lettura a metà: rilancia lo stesso comando per riprendere.", file=sys.stderr)
+                return 4
+        fai_scheda(vid, meta, cartella, g)
+        stato = carica_stato(cartella, vid, meta)
+        aggiorna_indice(opz.cartella, stato)
+        print(f"Fatto: {cartella}/scheda.md e trascrizione.md · letti {orario(stato['fino_a'])}"
+              f"{' (TAGLIATO dal tetto)' if stato['tagliato'] else ''} · modelli {', '.join(stato['modelli'])}"
+              f" · token {stato['token']['ingresso']} in / {stato['token']['uscita']} out · richieste {g.richieste}")
+        return 0
+    except ChiaveMancante as e:
+        print("CHIAVE GEMINI mancante o non valida. In cloud: segreto di rete per "
+              "generativelanguage.googleapis.com (intestazione x-goog-api-key). "
+              f"Sul computer: variabile GEMINI_API_KEY. Dettaglio: {e}", file=sys.stderr)
+        return 2
+    except TettoRaggiunto as e:
+        print(f"FERMATO: {e}. Quello già letto è salvato; rilancia per riprendere.", file=sys.stderr)
+        return 3
+    except ErroreApi as e:
+        print(f"ERRORE Gemini {e}", file=sys.stderr)
+        return 4
+
+
+if __name__ == "__main__":
+    sys.exit(main())
