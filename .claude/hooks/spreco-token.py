@@ -612,48 +612,6 @@ def due_tempi(prima, ora):
     return ''
 
 
-def mod_sforzo():
-    """C6 01-4: la mod Sforzo è fra le mod in prova del progetto (.claude/progetto.json › "mod_in_prova")."""
-    try:
-        with open(os.path.join(progetto(), '.claude', 'progetto.json'), encoding='utf-8') as f:
-            return 'sforzo' in (json.load(f).get('mod_in_prova') or [])
-    except Exception:
-        return False
-
-
-LIMITE_GRADINI = (80, 90, 95)  # C6 voce 5: % della settimana dell'account; da 90 la skill cambio-account
-
-
-def limite_settimana():
-    """C6 voce 5 (14/12): i limiti dell'account il motore li dà alle mod (`$.session.usage().rateLimits`); la mod Sforzo li
-    salva a ogni fine turno (`costi.limiti` nel suo archivio). → (percento più alto, riparte) della settimana, o None
-    (niente mod, settimana già ripartita). Prima servivano le foto della pagina dell'utilizzo."""
-    cartella = os.environ.get('SPRECO_STORE') or os.path.expanduser('~/.claude/plugins/store')
-    adesso = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
-    trovati = []
-    for p in sorted(glob.glob(os.path.join(cartella, 'sforzo_*.json'))):
-        try:
-            with open(p, encoding='utf-8') as f:
-                v = json.load(f)
-            v = v.get('values', v)
-            for lim in (v.get('costi') or {}).get('limiti') or []:
-                r = str(lim.get('resetsAt') or '')
-                if str(lim.get('kind') or '').startswith('seven_day') and r[:19] > adesso:
-                    trovati.append((int(lim.get('percentUsed') or 0), r))
-        except Exception:
-            continue
-    return max(trovati) if trovati else None
-
-
-def riparte_italiano(iso):
-    try:
-        import zoneinfo
-        d = datetime.datetime.fromisoformat(iso.replace('Z', '+00:00')).astimezone(zoneinfo.ZoneInfo('Europe/Rome'))
-        return d.strftime('%d/%m alle %H:%M')
-    except Exception:
-        return iso[8:10] + '/' + iso[5:7] + ' alle ' + iso[11:16] + ' UTC'
-
-
 def ultimo_messaggio(dati):
     """Il testo dell'ultimo messaggio della chat a Mario: l'ultima risposta con del testo nella coda del registro
     (il testo scritto fra gli strumenti viene prima, e l'app lo nasconde); '' se non si trova."""
@@ -715,30 +673,17 @@ def inizio(dati):
     ora = motore_e_impegno(dati)
     visto = st.get('visto') or ''
     if ora and ora != visto:
-        if not mod_sforzo():  # C6 01-4: la mod Sforzo dice «righe 🧠 non scriverle mai»: niente ordine opposto
-            righe.append(f'MOTORE E IMPEGNO (C458): questa chat lavora con {ora}. Scrivi a Mario UNA riga «🧠 {ora}» subito '
-                         'sotto «Ho capito» (o in testa), solo in questa risposta.')
+        righe.append(f'MOTORE E IMPEGNO (C458): questa chat lavora con {ora}. Scrivi a Mario UNA riga «🧠 {ora}» subito '
+                     'sotto «Ho capito» (o in testa), solo in questa risposta.')
         tempi = due_tempi(visto, ora)
         if tempi:
             righe.append(tempi)
         visto = ora
-    sett = st.get('settimana') or {}
-    lim = limite_settimana()
-    if lim:
-        pct, riparte = lim
-        if sett.get('riparte') != riparte:
-            sett = {'riparte': riparte, 'gradino': 0}
-        gradino = max((g for g in LIMITE_GRADINI if pct >= g), default=0)
-        if gradino > (sett.get('gradino') or 0):
-            sett['gradino'] = gradino
-            righe.append(f'LIMITE SETTIMANALE (C6 voce 5): l\'account ha usato il {pct} % della settimana (riparte il '
-                         f'{riparte_italiano(riparte)}). Una riga a Mario in «⚠️ ATTENZIONE»'
-                         + ('; da 90 %: skill cambio-account (REGOLE «Cambio account»).' if gradino >= 90 else '.'))
     if righe:
         contesto('UserPromptSubmit', ' '.join(righe))
     # Risparmio 18: i blocchi già contati restano (azzerati, a ogni turno nuovo si ricontavano tutti)
     scrivi_stato(dati, {'chiamate': {}, 'detti': [], 'motore': mot, 'visto': visto,
-                        'blocchi_visti': st.get('blocchi_visti') or [], 'settimana': sett, 'telefono': telefono})
+                        'blocchi_visti': st.get('blocchi_visti') or [], 'telefono': telefono})
     return 0
 
 
