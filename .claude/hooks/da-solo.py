@@ -39,9 +39,11 @@ Storia: prototipo e 81 casi veri in archivio/C9/rapporti/16-*; scelta della sveg
 """
 import datetime as D, json, os, re, sys
 
-ORE_BASE = 4      # senza ora detta: 4 ore dall'ordine
-ORE_MAX = 8       # anche con un'ora detta, mai più di 8 ore dall'ultimo messaggio di Mario
-MAX_GIRI = 10     # ripartenze di fila senza un messaggio di Mario
+# B364 «1» (Mario 21/12 08:48): «Tetto lungo: 12 ore e 30 ripartenze, poi la notifica» (prima 4 ore, al massimo 8, e 10)
+ORE_BASE = 12     # senza ora detta: 12 ore dall'ordine
+ORE_MAX = 12      # anche con un'ora detta, mai più di 12 ore dall'ultimo messaggio di Mario
+MAX_GIRI = 30     # ripartenze di fila senza un messaggio di Mario
+ORE_SFONDO = 4    # un lavoro in sottofondo aperto da più di 4 ore senza notifica non conta più (prima era ORE_BASE)
 SEGNO = "Modo «da solo»"
 SVEGLIA_TESTO = "da solo: riprendi dal punto esatto del lavoro in corso"
 
@@ -246,12 +248,12 @@ def sveglia_arrivata(testo):
 
 def in_sottofondo(dati, s, ora, p=""):
     """C19 T1bis P8 (F3): quanti lavori in sottofondo sono ancora aperti, con la stessa regola dello Stop
-    (`background_tasks` del motore se c'è, sennò la memoria `aperti` meno quelli di oltre ORE_BASE ore e quello che
+    (`background_tasks` del motore se c'è, sennò la memoria `aperti` meno quelli di oltre ORE_SFONDO ore e quello che
     questa notifica dice finito)."""
     bt = dati.get("background_tasks")
     if isinstance(bt, list):
         return len(bt)
-    vivi = {k for k, v in (s.get("aperti") or {}).items() if (data(v) or MAI) >= ora - D.timedelta(hours=ORE_BASE)}
+    vivi = {k for k, v in (s.get("aperti") or {}).items() if (data(v) or MAI) >= ora - D.timedelta(hours=ORE_SFONDO)}
     vivi.discard(id_finito(p))
     return len(vivi)
 
@@ -474,7 +476,7 @@ def decidi(dati):
     aperti.update(lanci)
     for tid in finiti:
         aperti.pop(tid, None)
-    for tid in [k for k, v in aperti.items() if (data(v) or MAI) < ora - D.timedelta(hours=ORE_BASE)]:
+    for tid in [k for k, v in aperti.items() if (data(v) or MAI) < ora - D.timedelta(hours=ORE_SFONDO)]:
         aperti.pop(tid)  # mai visto finire: dopo 4 ore non conta più
     s["aperti"] = aperti
     if sveglia:
