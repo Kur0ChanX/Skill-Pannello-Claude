@@ -1,1 +1,1 @@
-{ "name": "sforzo", "version": "0.10.3", "description": "Sforzo automatico: a ogni messaggio sceglie quanto far ragionare Claude (veloce per le cose semplici, di più per quelle difficili).", "types": "./types/index.d.ts" }
+{"name": "sforzo", "version": "0.12.0", "description": "Serbatoio: sopra la casella di scrittura quanto resta della settimana e delle 5 ore, quanto manca al riassunto della chat e se la memoria veloce è pronta; avvisi a 80, 90, 95%. Nelle pause tiene viva la memoria. Lo sforzo lo sceglie la persona.", "types": "./types/index.d.ts"}
