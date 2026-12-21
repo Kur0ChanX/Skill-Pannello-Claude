@@ -860,4 +860,4 @@ Lettura a freddo dei limiti (18/12 · aiutante Opus, sola lettura: `archivio/C17
   - NOTE, niente da fare: K5.2 (contano anche i file non ancora in git: voluto), K11.3 («KIT A METÀ: 0 file»: l'istruzione «togli quel file» è giusta), K11.4 (avvio lento con la rete lenta: si misura in K20).
   - Errore mio visto dalla lettura (K8.2): ho unito la scorta quando dentro c'era già `kit-aggiorna.py` a metà → riga nuova in `docs/ERRORI.md` (prima di unire una scorta: `git diff --stat`, solo messaggi e archivio).
 
-PUNTO ESATTO (21/12 20:20): Kit 91 mandato (61341cb, prove 82 su 82, file del sì 2026-12-21-C17-domanda-ferma-e-motore.md): il robot «Pubblica il kit» era ancora in coda. Al prossimo turno: python3 -I tools/giri-fermi.py; verde → fetch + merge --ff-only e una riga qui. Aspetta Mario: B376.
+PUNTO ESATTO (21/12 20:20): Kit 91 uscito (f7fa0a5 + puntatore 78326b0, impronta fe81a969). Aspetta Mario: B376 (Serbatoio, in C13); poi proposta NZXT punti 2 e 3, dubbio 7.
