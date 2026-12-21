@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 20:35 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 20:44 ora italiana)
 
-Chiave cancellata. In cosa andiamo avanti adesso?
+fai il controllo del codice della skill con l'aiutante
