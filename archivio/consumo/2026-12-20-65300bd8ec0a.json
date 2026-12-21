@@ -1,0 +1,45 @@
+{
+"account": "cba507",
+"sessione": "65300bd8ec0a",
+"giorno": "2026-12-20",
+"turni": 2,
+"peso": 400159,
+"uscita": 5730,
+"contesto_max": 214907,
+"anomalie": [],
+"remota": "01Rwcxc48Y5h",
+"aiutanti": 0,
+"strumenti": 6,
+"motori": {
+"opus": 400159
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+14,
+1046664,
+213463,
+0,
+5730
+]
+},
+"costo": 2.0317,
+"costo_fredde": 1.6337,
+"memoria_scaduta": 1,
+"ricreati": 204217,
+"fredde": [
+[
+204,
+2273,
+0
+]
+],
+"blocchi": {
+"Stop 8 · Segno delle domande nel titolo": 1
+},
+"esempi_blocchi": {
+"Stop 8 · Segno delle domande nel titolo": [
+"14:11 · Segno delle domande nel titolo «🟢 🧩 Principale r43 ❓1 · in pausa» (era «🟢 🧩 Principale r43 · in pausa»; C454: « ❓N» dopo il numero, N = risposte che Mario deve dare alle domande fatte in chat da QUEST"
+]
+}
+}
