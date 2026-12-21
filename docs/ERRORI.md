@@ -30,7 +30,7 @@ Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `d
 Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md` del kit.
 
 ## Errori di questo progetto
-- **E4** (12/12, tornato: 10 righe dal 18/12, 1 il 21/12) Riga «🧠 Sforzo» scritta da me. Difese: la mod dice di non scriverla; il suo filtro la toglie (E10). La riga nel registro può essere della mod: la prova è `/sforzo conto` (righe copiate).
+- **E4** (12/12, tornato: 10 righe dal 18/12, 2 il 21/12) Riga «🧠 Sforzo» scritta da me. Difese: la mod dice di non scriverla; il suo filtro la toglie (E10). La riga nel registro può essere della mod: la prova è `/sforzo conto` (righe copiate).
 - **E11** (13/12, tornato 21/12 = E60, E61) Controlli di fine turno ripetuti: 39 fermate in 7 giorni al 21/12 (titolo, riga di oggi, «❓N»). Difesa: riga di oggi (`domanda.py`) → titolo (`titolo.py`) → `prevolo.py` sulla bozza → messaggio.
 - **E12** (13/12) Sforzo: 3 correzioni di fila per una causa sbagliata. Difesa: dopo 2 tentativi falliti cambio metodo; prima di correggere, una misura che separa le ipotesi; «provata» solo se l'esperimento vede il colpevole all'opera.
 - **E13** (13/12) 22 aiutanti lanciati senza stimare il costo: limite delle 5 ore finito in 13 minuti, zero rapporti. Difesa: metro `archivio/C6/metro/consumo.py` prima di ogni lancio, aiutanti che scrivono subito il rapporto, scaglioni.
@@ -59,10 +59,10 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E52** (20/12) Commit 3ac71f1 con la firma vecchia: la firma aveva rifiutato, ma con `;` il commit è partito lo stesso. Difesa: solo `git commit -q -F "$(python3 -I tools/lavoro.py firma '<titolo>')"`; mai `;` o `|` dopo la firma (tornato il 20/12, 7eb211c).
 - **E53** (20/12) Dal 18/12 nessuna domanda della chat nella pagina «Da fare» (strumento mancante); il «c'è già?» non vedeva il lavoro C16. Difesa: `domande-chiare.py` ferma la domanda nuova senza scheda; `cerca-regola.py` guarda anche i lavori aperti.
 - **E54** (20/12) C12: ricerca importante data a Sonnet medio (regola del cercatore): poco profonda. Difesa: `aiutanti.py` nega le ricerche sul web deboli.
-- **E55** (20/12) B355: passi a mano senza il menu di «Add target» (punto «da confermare» nella guida, saltato da un secondo percorso). Difesa: ogni foto di un sito aggiorna la guida; il punto da confermare va nel passo; un percorso solo (skill `domande` «Passi a mano»).
+- **E55** (20/12) B355: passi a mano senza un menu «da confermare». Difesa: skill `domande` «Passi a mano».
 - **E56** (20/12) Modo «da solo» fermo senza motivo: frasi di Mario lette come «ferma», «LAVORO FINITO» senza cercare altro, tetto muto. Difesa: `da-solo.py` (riga «Cercato:», avviso al tetto) e `test-da-solo.py`.
 - **E57** (20/12) C16: il controllo «vale ancora?» di `riproponi.py` diceva sempre «(nessuno)»; la prova passava con un commit inventato. Difesa: prove con dati come quelli veri; date di git sempre con l'ora («… 00:00»).
 - **E58** (20/12) C16: la 🛑 della domanda riproposta ha fermato il modo «da solo». Difesa: prima di scrivere segni nel messaggio, `grep` degli hook che li leggono e prova insieme; `da-solo.py` corretto (B366).
 - **E59** (21/12) «Promessa a Mario senza voce»: 36 fermate in 7 giorni, 9 frasi su 13 non erano promesse. Difesa: `promesse.py` corretto (B366).
-- **E62** (21/12) Ragionamento in inglese contro le Preferenze, anche dopo il riassunto. Difesa: B365.
+- **E62** (21/12) B365 (30/11: italiano nel ragionamento) rifatta contro B361 (20/12: inglese). Causa: il «vale ancora?» guarda solo i commit dello stesso lavoro. Difesa: prima di rifare, cercare il tema in tutti i lavori (da mettere in `riproponi.py`).
 - **E63** (21/12) Patch vecchia nel gruppo B366. Difesa: `git apply --check` di tutte prima della domanda.
