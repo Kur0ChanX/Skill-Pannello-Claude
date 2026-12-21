@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-20 10:44 · 01WTjqUtM4X1
-metti un aiutante per velocizzare i tempi tenendo la massima qualità
-
 ## 2026-12-20 11:21 · 01WTjqUtM4X1
 1
 
@@ -224,3 +221,6 @@ continua da solo
 
 ## 2026-12-21 09:53 · 01WTjqUtM4X1
 B366 1
+
+## 2026-12-21 10:37 · 01WTjqUtM4X1
+1
