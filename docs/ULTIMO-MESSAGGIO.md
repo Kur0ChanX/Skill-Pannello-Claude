@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 19:01 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 19:14 ora italiana)
 
-1, pubblicale tutte e 3 Riverifica tutto con la massima attenzione, controlla conflitti, perfezionamenti, ottimizzazioni, pubblica.
+Valutato al meglio, sono disposto a togliere la, la scelta a sforzo. Magari cosa me lo possiamo ottimizzare? Tanto ho capito che è molto meglio che scelgo io lo sforzo perché si potrebbero capitare delle compressioni in base a quello che scrivo, magari le frasi piccole abbassi lo sforzo invece sono cose importanti da fare, insomma diciamo che lo sforzo lo scelgo io, ma come possiamo trasformarla questa mode sforzo? Come possiamo renderla utile senza scegliere il motore, ecco, non lo so, magari trasformiamolo in qualcosa di un po' diverso, completamente diverso. Ti do carta bianca, dai.

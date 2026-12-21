@@ -13,7 +13,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, TurnStepChunk } from 'claude-code'
 
-import type { Aiutanti, Conto, Gruppo, Livello, Mie, Modo, Nera, Scelta, Usato } from '../types'
+import type { Aiutanti, Conto, Gruppo, Livello, Mie, Modo, Nera, Scelta, Serbatoio, Usato } from '../types'
 
 const ORDINE: Livello[] = ['low', 'medium', 'high', 'xhigh', 'max']
 const NOMI: Record<Livello, string> = {
@@ -33,6 +33,8 @@ const modo = atom({ plugin: 'sforzo', key: 'modo' } as const, 'auto' as Modo)
 // Quanto è lunga la chat (token dell'ultima richiesta) e se si è appena riassunta: restano anche quando la mod si ricarica.
 const contesto = atom({ plugin: 'sforzo', key: 'contesto' } as const, 0)
 const dopoRiassunto = atom({ plugin: 'sforzo', key: 'dopoRiassunto' } as const, false)
+// B374: il Serbatoio, l'ultima misura del motore (limiti dell'account, chat, memoria veloce) che la banda disegna.
+const serbatoio = atom({ plugin: 'sforzo', key: 'serbatoio' } as const, null as Serbatoio | null, { shape: 'serbatoio-1' })
 
 // Zona dei preavvisi del kit: da qui in su mai abbassare. Se il progetto ha .claude/riassunto.json vale il suo ultimo preavviso.
 const ZONA_BASE = 270_000
@@ -931,11 +933,98 @@ const riassunto = async ($: EngineInterface): Promise<string> => {
 
 // ---------- gli agganci ----------
 
+/** B374 (Mario 21/12: «come possiamo renderla utile senza scegliere il motore»): il Serbatoio. Cosa resta dei limiti
+ *  dell'account e della chat, dai dati che il motore dà già a ogni risposta (`session.measure`): zero token. */
+export const SOGLIA_BASE = 300_000
+/** La soglia del riassunto: ~0,8 × (finestra − 20k) di .claude/riassunto.json (come soglia-riassunto.py); senza: SOGLIA_BASE. */
+export const sogliaDalKit = (testo: string | null): number => {
+  try {
+    const f = (JSON.parse(testo ?? '') as { finestra?: unknown }).finestra
+
+    return typeof f === 'number' && f >= 100_000 && f <= 2_000_000 ? Math.round(0.8 * (f - 20_000)) : SOGLIA_BASE
+  } catch {
+    return SOGLIA_BASE
+  }
+}
+const GIORNI = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab']
+/** Ora italiana corta («9:05»; con il giorno «lun 9:05»); '' se la data non si legge. */
+export const oraRoma = (quando: string | number, conGiorno = false): string => {
+  try {
+    const d = new Date(quando)
+    if (Number.isNaN(d.getTime())) return ''
+    const t = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(d)
+    const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(t)
+    if (!m) return ''
+    const ora = `${Number(m[4])}:${m[5]}`
+
+    return conGiorno ? `${GIORNI[new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay()]} ${ora}` : ora
+  } catch {
+    return ''
+  }
+}
+/** Dalla misura del motore al Serbatoio. Un dato che manca resta fuori: mai inventato. */
+export const serbatoioDa = (u: { context?: { tokens?: number }; rateLimits?: readonly Limite[]; promptCache?: { isWarm: boolean; expiresAt?: number } }, soglia: number): Serbatoio => {
+  const lim = (k: string) => {
+    const x = (u.rateLimits ?? []).find(r => r.kind === k)
+
+    return x ? { p: x.percentUsed, ...(x.resetsAt ? { reset: x.resetsAt } : {}) } : undefined
+  }
+  const settimana = lim('seven_day')
+  const cinque = lim('five_hour')
+
+  return {
+    ...(settimana ? { settimana } : {}),
+    ...(cinque ? { cinque } : {}),
+    contesto: u.context?.tokens ?? 0,
+    soglia,
+    ...(u.promptCache?.expiresAt !== undefined ? { memoriaFino: u.promptCache.expiresAt } : {}),
+  }
+}
+export type Spia = 'ok' | 'giallo' | 'rosso'
+export const spia = (p: number): Spia => (p >= 95 ? 'rosso' : p >= 80 ? 'giallo' : 'ok')
+/** Le righe della banda: limiti dell'account (se ci sono) e chat con la memoria veloce. */
+export const righeSerbatoio = (s: Serbatoio, ora: number): { testo: string; spia: Spia }[] => {
+  const out: { testo: string; spia: Spia }[] = []
+  const lim: string[] = []
+  let peggio = 0
+  for (const [nome, x, giorno] of [['Settimana', s.settimana, true], ['5 ore', s.cinque, false]] as const) {
+    if (!x) continue
+    const quando = x.reset ? oraRoma(x.reset, giorno) : ''
+    lim.push(`${nome} ${Math.round(x.p)}%${quando ? ` (riparte ${quando})` : ''}`)
+    peggio = Math.max(peggio, x.p)
+  }
+  if (lim.length) out.push({ testo: `⛽ ${lim.join(' · ')}`, spia: spia(peggio) })
+  const pezzi: string[] = []
+  if (s.contesto > 0) pezzi.push(`💬 Chat ${Math.round(s.contesto / 1000)}k su ${Math.round(s.soglia / 1000)}k, poi si riassume`)
+  if (s.memoriaFino !== undefined) {
+    pezzi.push(s.memoriaFino > ora
+      ? `🧊 memoria pronta fino alle ${oraRoma(s.memoriaFino)}: rispondere prima costa meno`
+      : '🧊 memoria scaduta: la prossima risposta rilegge tutta la chat')
+  }
+  if (pezzi.length) out.push({ testo: pezzi.join(' · '), spia: s.soglia > 0 ? spia((100 * s.contesto) / s.soglia) : 'ok' })
+
+  return out
+}
+export const GRADINI = [80, 90, 95] as const
+export const AVVISI = 'serbatoio-avvisi'
+/** L'avviso a comparsa della settimana: una volta per gradino (80, 90, 95%) e per settimana (cambia `reset`). */
+export const avvisoSettimana = (prima: { reset?: string; gradino: number } | undefined, x: { p: number; reset?: string } | undefined): { testo: string; stato: { reset?: string; gradino: number } } | null => {
+  if (!x) return null
+  const base = prima && prima.reset === x.reset ? prima.gradino : 0
+  const g = [...GRADINI].reverse().find(v => x.p >= v) ?? 0
+  if (g <= base) return null
+  const quando = x.reset ? oraRoma(x.reset, true) : ''
+
+  return { testo: `⛽ Settimana al ${Math.round(x.p)}%${quando ? `: riparte ${quando}` : ''}`, stato: { ...(x.reset ? { reset: x.reset } : {}), gradino: g } }
+}
+
 export const register: Register = on => {
   const mio = nuovoSegno()
   // La scelta del messaggio in corso; null = il turno non viene da un messaggio di Mario (resta tutto com'è).
   let corrente: Scelta | null = null
   let zona = ZONA_BASE
+  let soglia = SOGLIA_BASE // B374: la soglia del riassunto per la banda
+  let memTimer: { cancel(): void } | undefined
   // Per la riga sotto la risposta: il turno viene da un messaggio di Mario, cosa è partito, cosa è stato protetto.
   const fermo: FermoStato = { nuovo: false, letta: 0, mio, battiti: 0, battitoNo: false }
   const pesi = new Map<string, number>() // C8 B: misura degli strumenti, salvata al primo prompt dopo un cambio
@@ -1024,9 +1113,12 @@ export const register: Register = on => {
       description: 'Quanto far ragionare Claude: /sforzo auto|basso|medio|alto|extra|max · su/giu/togli <parole> · parole · dimentica · conto · aiutanti sotto|pieno',
     })
     try {
-      zona = zonaDalKit(await $.fs.read('.claude/riassunto.json'))
+      const kit = await $.fs.read('.claude/riassunto.json')
+      zona = zonaDalKit(kit)
+      soglia = sogliaDalKit(kit)
     } catch {
       zona = ZONA_BASE // progetto senza kit o senza riassunto.json
+      soglia = SOGLIA_BASE
     }
 
     return next(e)
@@ -1530,6 +1622,7 @@ export const register: Register = on => {
 
       return { text: testoStrumenti((await $.store.get(STRUMENTI_SPENTO)) === true, ((await $.store.get(STRUMENTI)) ?? undefined) as Partial<Pesi> | undefined) }
     }
+    if (!sceglie) return { text: 'Lo sforzo lo scegli tu dal selettore dell’app: la mod non lo cambia più (B374). Qui: /sforzo battito, fermo o strumenti.' }
     const altro = await comandoParole($, parola)
     if (altro) return { text: altro }
     const m = DA_PAROLA[parola] ?? DA_PAROLA[parola.replace(/\s+/g, '')]
@@ -1541,43 +1634,49 @@ export const register: Register = on => {
     return { text: `🧠 Ragionamento ${nomeModo(m)}.` }
   })
 
-  // La riga sopra la casella di scrittura: cosa ha scelto e i tasti per cambiarlo.
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.props.hasSurvey) return next(e)
-    const { Box, Button, Text } = $.ui.resolve(e)
-    const m = await read($, modo)
-    const s = await read($, scelta)
-    const u = await read($, usato)
-
-    let riga: string
-    if (m !== 'auto') riga = `🧠 Ragionamento fisso: ${NOMI[m]} (solo questa chat)`
-    else if (!u) riga = '🧠 Ragionamento automatico: sceglie da solo a ogni messaggio'
-    else {
-      const a = eLivello(u.a) ? NOMI[u.a] : u.a
-      const cambiato = u.a !== u.da
-      riga = `🧠 Auto: ${a}${cambiato ? ` (invece di ${eLivello(u.da) ? NOMI[u.da] : u.da})` : ''}${s.motivo ? ` · ${s.motivo}` : ''}`
+  // B374: la misura del motore (limiti, chat, memoria veloce) → il Serbatoio della banda; avviso a comparsa a 80, 90, 95%.
+  on('session.measure', async ($, e, next) => {
+    try {
+      if (await copiaAttiva($, mio)) {
+        const s = serbatoioDa(e, soglia)
+        await update($, serbatoio, () => s)
+        const prima = ((await $.store.get(AVVISI)) ?? undefined) as { reset?: string; gradino: number } | undefined
+        const a = avvisoSettimana(prima, s.settimana)
+        if (a) {
+          await $.store.set(AVVISI, a.stato)
+          $.ui.toast(a.testo)
+        }
+        // La memoria scade da sola: allo scadere la banda si ridisegna e dice «scaduta».
+        memTimer?.cancel()
+        memTimer = undefined
+        const ora = await $.clock.now()
+        if (s.memoriaFino !== undefined && s.memoriaFino > ora) {
+          memTimer = $.clock.after(s.memoriaFino - ora + 1_000, () => void update($, serbatoio, x => (x ? { ...x } : x)))
+        }
+      }
+    } catch {
+      // la banda è solo un aiuto: mai un guasto per lei
     }
 
-    const tasti: { id: string; etichetta: string; m: Modo }[] = [
-      { id: 'auto', etichetta: 'Auto', m: 'auto' },
-      { id: 'low', etichetta: 'Basso', m: 'low' },
-      { id: 'medium', etichetta: 'Medio', m: 'medium' },
-      { id: 'high', etichetta: 'Alto', m: 'high' },
-      { id: 'xhigh', etichetta: 'Extra', m: 'xhigh' },
-    ]
+    return next(e)
+  }).catch(($, e, next) => next(e))
+
+  // La banda sopra la casella di scrittura (B374): il Serbatoio, anche sul telefono. Senza dati: niente banda.
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (e.props.hasSurvey) return next(e)
+    const s = await read($, serbatoio)
+    if (!s) return next(e)
+    const righe = righeSerbatoio(s, await $.clock.now())
+    if (!righe.length) return next(e)
+    const { Box, Text } = $.ui.resolve(e)
 
     return (
       <Box flexDirection="column">
-        <Text dimColor wrap="truncate-end">{riga}</Text>
-        <Box flexDirection="row" flexWrap="wrap" columnGap={1}>
-          {tasti.map(t => (
-            <Button
-              key={`sforzo-${t.id}`}
-              label={m === t.m ? `● ${t.etichetta}` : t.etichetta}
-              onPress={() => void update($, modo, () => t.m)}
-            />
-          ))}
-        </Box>
+        {righe.map((r, i) => (
+          <Text key={`serbatoio-${i}`} dimColor={r.spia === 'ok'} color={r.spia === 'rosso' ? 'error' : r.spia === 'giallo' ? 'warning' : undefined} wrap="truncate-end">
+            {r.testo}
+          </Text>
+        ))}
       </Box>
     )
   })
