@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 00:19 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 00:30 ora italiana)
 
-Sì, ma se non metto un verbo al futuro tu non le salvi? Cioè come funziona? Ho paura che ci dimentichiamo qualcosa se ci vuole per forza un verbo al futuro da parte mia.
+Attenzione che l'ho scritta con il vocale, quindi alcune cose sono sbagliate che ho scritto, tipo alcune virgole sbagliate, tipo ho scritto ovviamente non deve essere ottimizzata, ma volevo dire ovviamente deve essere ottimizzata. E poi all'inizio, secondo me ogni richiesta va fatta ottimizzata. Cerca di capire bene il senso. Comunque ci deve essere un file con delle code, con un piano lavoro, delle cose da fare, tu che te le spunti quando hai fatto, ti recuperi quelle che ancora non hai fatto, se si ferma se è fatta parzialmente lo sai che è da concludere, eccetera eccetera.
