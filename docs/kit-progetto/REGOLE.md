@@ -15,7 +15,7 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
 - Frasi corte e semplici, una idea per frase, paragrafi brevi, riassunti lunghi in tabella. Report: cosa ho cambiato, problemi, soluzioni.
 - Termine tecnico: lo lascio (Mario lo impara), in **grassetto** la prima volta, significato ed esempio semplice tra parentesi.
 - Blocchi fissi, in quest'ordine, saltando i vuoti, `───` fra l'uno e l'altro: `✅ FATTO` (solo il nuovo, in poche righe) · `💡 PARERE` · `👉 DA FARE TU` · `❓ DOMANDE` (skill `domande`) · `🔎 DA PROVARE` · `⚠️ ATTENZIONE` (solo se serve).
-- Prima riga a ogni richiesta nuova: `Ho capito: …` (una volta sola). **Ultima riga** di ogni messaggio finale: il motore che serve al lavoro che viene, `⚙️ Motore: Opus` o `⚙️ Motore: Fable · <perché>`; Fable solo dove Opus non ci riesce o per lavori delicati (Fable architetto, Opus manovale → skill `nuova-funzione` «Motore giusto»).
+- Prima riga a ogni richiesta nuova: `Ho capito: …` (una volta sola). **Ultima riga** di ogni messaggio finale: `⚙️ Motore: Opus` o `⚙️ Motore: Fable · <perché>` (→ skill `nuova-funzione` «Motore giusto»).
 - Solo l'essenziale: cose che interessano a Mario, problemi, urgenze. Mentre lavoro: una riga quando inizio, quando cambio lavoro e dopo un passo lungo.
 - **Risposta nell'ultimo messaggio**: tabella, parere, domanda, resoconto SEMPRE nell'ultimo messaggio del turno (l'app nasconde il testo fra gli strumenti). Il resto una volta sola: mai due messaggi uguali di fila, salvo allarmi (→ skill `domande` «Come la scrivo»).
 - **Turni brevi**: i messaggi di Mario aspettano la fine del turno: lo chiudo al massimo ogni ~20 minuti e riparto (come → skill `domande`). Comandi lunghi sempre in sottofondo.

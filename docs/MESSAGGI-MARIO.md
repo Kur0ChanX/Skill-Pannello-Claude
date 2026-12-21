@@ -3,10 +3,6 @@
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
 ## 2026-12-20 22:35 · 01WTjqUtM4X1
-Poi ho un problema con il continuo da solo. Quando ti dico continua da solo, ehm, io voglio che continui fino a che non ti fermo io, e ti fermi, solo se ci sono delle risposte o delle domande che sono importanti e ne va a discapito delle funzionalità o della continuazione delle app. O funzioni o qualsiasi altra cosa, però per il resto devi continuare tu fin dove puoi continuare da solo senza il mio intervento.
-Il continuo da solo non funziona, mi ritrovo sempre la chat ferma. Senza una domanda, senza un motivo. Si ferma dopo che ha fatto l'ultimo suo compitino, non continua, non ragiona da solo in quello che manca, in dove può andare avanti. In dove si può migliorare, se mancano funzioni, se ci sono dei buchi, se dei conflitti, se si possono fare migliorie, se ci manca qualcosa da ultimare. ehm, Lavori fermi, non ragiona in questo modo per completare l'app. Si ferma e basta.
-
-## 2026-12-20 22:35 · 01WTjqUtM4X1
 [Latest talk, last line 2026-12-20 21:25 UTC, 2 minutes before the next message]
 [2026-12-20 21:25 UTC] Voice assistant: Ti controllo cosa resta.
 [Latest talk, last line 2026-12-20 21:28 UTC, 1 minute before the next message]
@@ -128,3 +124,6 @@ Poi se non rispondo alle domande e vado avanti, lui non le tralascia, me le ripr
 
 ## 2026-12-21 20:11 · 01WTjqUtM4X1
 Ma non si può ottimizzare qualcosa per questa memoria veloce? No, però come ti ho detto, questi dati se clicco in alto a destra nell'app mi dice l'utilizzo, mi dice finestra di contesto, mi dice tutti i modelli utilizzati, mi dice Fable, mi dice i limiti settimanali, quando si rimposta, insomma ho tutti i dati a portata di mano, quindi boh, non capisco il serbatoio.
+
+## 2026-12-21 20:37 · 01WTjqUtM4X1
+No, io l'avrei proprio tolto il serbatoio. Fai tutte le cose che ti ho detto e poi prova a cercare un'altra idea che potrebbe migliorarmi con il kit. Fai una ricerca approfondita e fammi le 5 migliori tue idee che ci mancano per lavorare al meglio, per aiutarmi. Qualsiasi regola, qualsiasi funzione, qualsiasi skill, qualsiasi, ti do completamente la carta bianca. Pensa in modo accurato, approfondito, anche fuori dagli schemi. Usa la creatività, l'intelletto, la genialità.
