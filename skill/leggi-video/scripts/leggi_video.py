@@ -31,7 +31,7 @@ API = "https://generativelanguage.googleapis.com/v1beta"
 OEMBED = "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="
 QUI = os.path.dirname(os.path.abspath(__file__))
 FORMATO = os.path.join(QUI, "..", "references", "formato-scheda.md")
-MODELLI = "gemini-helium,gemini-3.8-flash"  # in ordine; si passa al secondo se il primo finisce la quota
+MODELLI = "gemini-helium"  # solo il migliore gratuito: mai un ripiego più debole da solo (Mario 21/12)
 FINE = "[FINE VIDEO]"
 VARIABILI = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "KeyGemini")  # dove cercare la chiave, in ordine
 
@@ -556,7 +556,7 @@ def main(argv=None):
     except ErroreApi as e:
         print(f"ERRORE Gemini {e}", file=sys.stderr)
         if isinstance(e, Sovraccarico):
-            print("Google è sovraccarico su tutti i modelli. Quello già letto è salvato: "
+            print("Google è sovraccarico. Quello già letto è salvato: "
                   "rilancia tra qualche minuto e riprende da dove si è fermato.", file=sys.stderr)
         return 4
 
