@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 19:01 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 19:08 ora italiana)
 
-1, pubblicale tutte e 3 Riverifica tutto con la massima attenzione, controlla conflitti, perfezionamenti, ottimizzazioni, pubblica.
+Poi una domanda, ma la mod sforzo ci serve o la togliamo? Perché ho dei dubbi. Cioè, funziona o no?
