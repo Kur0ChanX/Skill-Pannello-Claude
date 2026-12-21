@@ -1,10 +1,10 @@
-# Ultima risposta di Claude (21/12/2026 10:04 ora italiana)
+# Ultima risposta di Claude (21/12/2026 10:18 ora italiana)
 
 ✅ **FATTO**
-- **B366:** ho applicato le 6 correzioni (una l'ho dovuta adattare). Passano tutte le 84 prove e tutto è salvato su GitHub.
-- **Apertura della casa del kit:** ho scritto «pronti» all'Officina di RVC e aspetto la sua risposta.
-- **B13 chiuso:** si chiude per silenzio-assenso della pagina «Da fare»: 7 giorni senza risposta, quindi vale «va». Era il controllo che in fondo alle risposte ci sia una sola riga 🧠 Sforzo. L'avviso era finito per sbaglio in una chat di RVC, che me l'ha girato.
+- **Apertura della casa del kit:** ho segnato che la parte di RVC del trasloco la fa la chat Principale di RVC. Dal lato di RVC non c'è niente di nuovo da confrontare.
+- Prima di pubblicare controllo un dettaglio: qui il numero del kit dice ancora 76, mentre l'ultimo uscito da RVC è l'82.
 
 ───
-👉 DA FARE TU
-🔁 Te la ripropongo · B359 · incollare le Preferenze v46 (testo in chat il …
+⚠️ **Aspettano te**
+- B365 · regola «pensa in italiano» nel kit
+- B25 · caricare la prova del kit su claude.ai (solo dal computer)
