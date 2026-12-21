@@ -2108,8 +2108,8 @@ export async function destinatario($: EngineInterface, a: Richiesta['a'], ultima
   return null
 }
 
-// v0.9.1 · Origine di una scheda SENZA `chat_nata` (scritta prima del 04/12): `chat` cambia a ogni passaggio di
-// consegne, quindi il messaggio d'origine può stare in una chat più vecchia della catena. Si leggono la chat scritta e
+// v0.9.1 · Origine di una scheda SENZA `chat_nata` (scritta prima del 04/12): `chat` cambia a ogni chat nuova
+// della catena, quindi il messaggio d'origine può stare in una chat più vecchia della catena. Si leggono la chat scritta e
 // le ANELLI_ORIGINE-1 prima di lei nella catena (chiuse comprese, non i doppioni, stesso repo; senza chat scritta: le
 // ultime); vince il messaggio PIÙ VECCHIO con la parola, non il primo trovato (i richiami vengono dopo).
 const ANELLI_ORIGINE = 12
@@ -2354,7 +2354,7 @@ async function leggiSchede($: EngineInterface, subito = false): Promise<void> {
       // Il progetto col nome della colonna (i tasti in cima): dal repo, se no dal nome scritto nella scheda.
       c.progetto = gruppi.get(norma(ultimoPezzo(repo))) ?? gruppi.get(norma(c.progetto)) ?? nomeProgetto(ultimoPezzo(repo) || c.progetto)
       // v0.10.1 (Mario 08/12 14:13: «mi dice la sessione sbagliata, dentro non ci sono domande»): con `chat_nata` il
-      // tocco apre la chat dove la domanda è NATA (lì si legge). `chat` la catena la sposta a ogni passaggio di consegne:
+      // tocco apre la chat dove la domanda è NATA (lì si legge). `chat` la catena la sposta a ogni chat nuova:
       // serve al postino, non a leggere.
       const nataIn = oggetto(d.chat_nata) && /^session_[A-Za-z0-9]{8,64}$/.test(String(d.chat_nata.id)) ? d.chat_nata : null
       if (nataIn) {

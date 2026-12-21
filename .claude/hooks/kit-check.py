@@ -277,8 +277,8 @@ def guardia_ambiente():
             "righe da incollare a mano (E607).")
 
 
-SOGLIA_CONSEGNE = 350000  # come handoff-check.py (C469 C1)
-MARGINE_CONSEGNE = 100000  # token che servono alle consegne fra la soglia e la compattazione automatica
+PREAVVISI = (200000, 270000)  # come VALORI di soglia-riassunto.py; li cambia «preavvisi» di .claude/riassunto.json
+MARGINE_RIASSUNTO = 30000  # spazio dopo l'ultimo preavviso per scrivere il punto esatto (soglia-riassunto.py: «fra circa 30k»)
 RISERVA_COMPATTAZIONE = 33000  # la compattazione scatta ~33k prima della finestra (code.claude.com model-config, 03/12/2026)
 RISERVA_USCITA = 20000  # finestra effettiva = finestra − 20k (get_session › autocompact_state, Colonna 20, 03/12/2026)
 
@@ -294,24 +294,32 @@ def token_finestra(valore):
     return max(n, 100000) if n > 0 else None
 
 
+def ultimo_preavviso(base):
+    """L'ultimo preavviso del riassunto (soglia-riassunto.py), da .claude/riassunto.json come lo legge lui: senza il file
+    o la chiave valgono PREAVVISI; i primi 2; nessuno (lista vuota) → 0. File illeggibile → PREAVVISI."""
+    try:
+        with open(os.path.join(base, ".claude", "riassunto.json"), encoding="utf-8") as f:
+            rj = json.load(f)
+        pv = [int(x) for x in (rj.get("preavvisi", PREAVVISI) or [])][:2] if isinstance(rj, dict) else list(PREAVVISI)
+    except (OSError, ValueError, TypeError):
+        pv = list(PREAVVISI)
+    return max(pv) if pv else 0
+
+
 def finestra_compattazione(base):
-    """C570 (Concierge 51, 03/12): coi modelli da 1M la finestra «auto» ora è 400k, cioè compattazione a ~367k, solo 17k
-    dopo la soglia delle consegne: consegne tagliate a metà. Il kit fissa `autoCompactWindow` in .claude/settings.json;
-    la variabile CLAUDE_CODE_AUTO_COMPACT_WINDOW dell'ambiente vince sul file. Solo nei progetti con handoff-check.py.
+    """C570 (Concierge 51, 03/12), rifatto il 21/12 per la Compattazione Ynoy (niente più passaggi a una chat nuova): la
+    compattazione automatica deve scattare almeno MARGINE_RIASSUNTO dopo l'ultimo preavviso del riassunto (soglia-riassunto.py),
+    sennò il punto esatto nel file del lavoro non arriva prima del riassunto. Il kit fissa `autoCompactWindow` in
+    .claude/settings.json (la rete finché la macchina non riparte); la variabile CLAUDE_CODE_AUTO_COMPACT_WINDOW
+    dell'ambiente vince sul file. Solo nei progetti con soglia-riassunto.py; la chiave «metodo» di .claude/riassunto.json
+    non conta più (ogni catena col riassunto).
     Kit 72 (Colonna 20, 03/12): il cloud mette da sé CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80, cioè compattazione all'80 % della
     finestra effettiva (finestra − 20k): con 500000 scattava a 384k (letto con get_session), non a ~467k; con 600000 a 464k."""
-    if not os.path.isfile(os.path.join(base, ".claude", "hooks", "handoff-check.py")):
+    if not os.path.isfile(os.path.join(base, ".claude", "hooks", "soglia-riassunto.py")):
         return ""
-    try:  # C575 P2 (Mario 10/12): col metodo «riassunto» in cima a .claude/riassunto.json la compattazione è il metodo;
-        with open(os.path.join(base, ".claude", "riassunto.json"), encoding="utf-8") as f:  # le catene tornate alle
-            if json.load(f).get("metodo") == "riassunto":  # consegne passano la mano prima (handoff-check.py)
-                return ""
-    except (OSError, ValueError, AttributeError):
-        pass
-    try:
-        soglia = int(os.environ.get("CTX_SOGLIA", SOGLIA_CONSEGNE))
-    except ValueError:
-        soglia = SOGLIA_CONSEGNE
+    soglia = ultimo_preavviso(base)
+    if not soglia:
+        return ""
     fonte, finestra = "variabile CLAUDE_CODE_AUTO_COMPACT_WINDOW", None
     if os.environ.get("CLAUDE_CODE_AUTO_COMPACT_WINDOW", "").strip():
         finestra = token_finestra(os.environ["CLAUDE_CODE_AUTO_COMPACT_WINDOW"])
@@ -331,12 +339,32 @@ def finestra_compattazione(base):
         if pct.isdigit() and 1 <= int(pct) <= 100 and (finestra - RISERVA_USCITA) * int(pct) // 100 < scatta:
             scatta = (finestra - RISERVA_USCITA) * int(pct) // 100
             fonte += f", con la percentuale del cloud: {pct} % (CLAUDE_AUTOCOMPACT_PCT_OVERRIDE)"
-    if scatta - soglia >= MARGINE_CONSEGNE:
+    if scatta - soglia >= MARGINE_RIASSUNTO:
         return ""
     return (f"ATTENZIONE compattazione (C570): la compattazione automatica scatta a circa {scatta // 1000}k ({fonte}), "
-            f"solo {max(scatta - soglia, 0) // 1000}k dopo la soglia delle consegne ({soglia // 1000}k): le consegne "
-            "rischiano di essere tagliate a metà. Rimedio: «autoCompactWindow»: 600000 in .claude/settings.json (kit 72) "
+            f"solo {max(scatta - soglia, 0) // 1000}k dopo l'ultimo preavviso del riassunto ({soglia // 1000}k, "
+            "soglia-riassunto.py): il punto esatto nel file del lavoro rischia di non arrivare prima del riassunto. Rimedio: «autoCompactWindow»: 600000 in .claude/settings.json (kit 72) "
             "e nessuna variabile più bassa nell'ambiente. Dillo a Mario nel blocco «⚠️» (una riga).")
+
+
+SPAZZATURA = ("docs/PASSAGGIO-CONSEGNE.md", "docs/PROSSIMA-SESSIONE.md")  # Mario 21/12: niente più passaggi a una chat nuova
+
+
+def spazzatura_kit(base):
+    """Mario 21/12 («perché lasci spazzatura?»): finché nel progetto c'è un file dei vecchi passaggi a una chat nuova
+    (SPAZZATURA e docs/CONSEGNE-PARALLELA-*.md), una riga che dice di spostarli in archivio; sennò ''."""
+    try:
+        cartella = os.path.join(base, "docs")
+        file = [f for f in SPAZZATURA if os.path.isfile(os.path.join(base, f))] + sorted(
+            "docs/" + n for n in os.listdir(cartella)
+            if re.fullmatch(r"CONSEGNE-PARALLELA-.+\.md", n) and os.path.isfile(os.path.join(cartella, n)))
+    except OSError:
+        file = [f for f in SPAZZATURA if os.path.isfile(os.path.join(base, f))]
+    if not file:
+        return ""
+    elenco = ", ".join(file[:4]) + (f" e altri {len(file) - 4}" if len(file) > 4 else "")
+    return (f"SPAZZATURA DEL KIT: {elenco} non servono più (niente consegne, skill `compattazione`): spostali con `git mv` "
+            "in archivio/consegne/, togli i rimandi, commit.")
 
 
 def per_riavvio(base, testo, vecchio=300):
@@ -347,7 +375,7 @@ def per_riavvio(base, testo, vecchio=300):
             return testo
     except OSError:
         return testo
-    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|KIT A METÀ|CASA:|AMBIENTE|Kit \d)", testo)
+    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|KIT A METÀ|CASA:|AMBIENTE|SPAZZATURA|Kit \d)", testo)
                     if p.startswith(("ATTENZIONE", "KIT NUOVO", "KIT DIVERSO", "KIT A METÀ", "CASA:")))
 
 
@@ -372,8 +400,8 @@ if __name__ == "__main__":
         aspetta_avvio(base)
     try:
         # C569: la guardia dell'ambiente prima di tutto (vale anche senza kit) e resta anche al riavvio (è un ATTENZIONE)
-        testo = per_riavvio(base, " ".join(a for a in (guardia_ambiente(), finestra_compattazione(base), controlla(base))
-                                           if a))
+        testo = per_riavvio(base, " ".join(a for a in (guardia_ambiente(), finestra_compattazione(base), spazzatura_kit(base),
+                                                       controlla(base)) if a))
     except Exception as e:  # un errore della prova non deve mai fermare l'avvio
         testo = f"ATTENZIONE kit: kit-check.py non è riuscito a leggere i file ({type(e).__name__})."
     if sys.argv[1:] == ["testo"]:  # solo per la prova tools/test-kit-check.py

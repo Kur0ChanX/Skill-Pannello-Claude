@@ -62,7 +62,7 @@ Si carica da sola quando apro con Read, Edit o Write un file del codice.
 - (Solo con Firestore) **RVC E45** Mai `mergeFields` con `increment`. **RVC E46** Regole: un solo controllo per cambio (limite 1000 espressioni). **RVC E47** Letture dal server solo per documenti confermati.
 
 ## Fatti utili
-(qui i fatti tecnici del progetto: comandi, link della prova, versioni; NON nelle consegne)
+(qui i fatti tecnici del progetto: comandi, link della prova, versioni; NON nel diario)
 ```
 
 ## 4. File da copiare dal repo RVC

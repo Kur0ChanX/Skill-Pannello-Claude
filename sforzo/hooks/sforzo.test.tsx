@@ -1,7 +1,7 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
 import { PROMEMORIA_VIA, filtraSkill, SKILL_USATE, SKILL_RECENTI, DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiPausa, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, BATTITO_DA, COMPATTA_DA, MAX_BATTITI, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
-  testoConto, scegli, stimaRisparmio, tocca_consegne, zonaDalKit } from './register'
+  testoConto, scegli, stimaRisparmio, tocca_chat_nuova, zonaDalKit } from './register'
 
 const BAND = {
   plugin: 'sforzo',
@@ -19,7 +19,7 @@ const BAND = {
 
 // Il .claude/riassunto.json del Kit 76, com'è nel pacchetto.
 const RIASSUNTO_KIT = JSON.stringify({
-  metodo: 'riassunto', finestra: 395000, da_fermo: true, preavvisi: [200000, 270000], quiz: 'giorno', rete: 'consegne', catene: {},
+  finestra: 395000, da_fermo: true, preavvisi: [200000, 270000], quiz: 'giorno', catene: {},
 })
 
 describe('le regole', () => {
@@ -49,8 +49,8 @@ describe('le regole', () => {
     expect(scegli('ok vai').livello).toBe(null)
     expect(scegli('pianoforte nuovo').livello).toBe(null)
   })
-  test('consegne: mai abbassare', () => {
-    expect(scegli('rapido: passa le consegne').livello).toBe(null)
+  test('chat nuova: mai abbassare', () => {
+    expect(scegli('rapido: cambio account').livello).toBe(null)
     expect(scegli('ciao, apri la sessione nuova').livello).toBe(null)
   })
   test('tetto e minimo rispetto alla chat', () => {
@@ -130,12 +130,11 @@ describe('col kit', () => {
     expect(proteggi(scegli('grazie'), { ...p, dopoRiassunto: true }).livello).toBe(null)
     expect(proteggi(scegli('c’è un bug'), { ...p, contesto: 280000 }).livello).toBe('high') // alzare resta
   })
-  test('riconosce le consegne nelle chiamate', () => {
-    expect(tocca_consegne('Skill', { skill: 'consegne' })).toBe(true)
-    expect(tocca_consegne('Bash', { command: 'python3 -I tools/consegne.py fatti --id x' })).toBe(true)
-    expect(tocca_consegne('Read', { file_path: '/home/user/X/.claude/skills/consegne/SKILL.md' })).toBe(true)
-    expect(tocca_consegne('mcp__claude-code-remote__create_session', {})).toBe(true)
-    expect(tocca_consegne('Bash', { command: 'git status' })).toBe(false)
+  test('riconosce una chat nuova nelle chiamate', () => {
+    expect(tocca_chat_nuova('Skill', { skill: 'cambio-account' })).toBe(true)
+    expect(tocca_chat_nuova('mcp__claude-code-remote__create_session', {})).toBe(true)
+    expect(tocca_chat_nuova('Skill', { skill: 'compattazione' })).toBe(false)
+    expect(tocca_chat_nuova('Bash', { command: 'git status' })).toBe(false)
   })
 })
 
@@ -369,12 +368,12 @@ describe('nella chat', () => {
     expect((await fine($)).text).toBe('ok') // la riga era già nella prima risposta
   })
 
-  test('consegne iniziate nel turno: da lì livello della chat', async ($, on) => {
+  test('chat nuova aperta nel turno: da lì livello della chat', async ($, on) => {
     const visti: unknown[] = []
     await avvio($, on, visti)
     await scrivo($, 'grazie')
     await passo($, 'xhigh')
-    await $.tool.call({ tool: 'Skill', skill: 'consegne' } as any)
+    await $.tool.call({ tool: 'Skill', skill: 'cambio-account' } as any)
     await passo($, 'xhigh')
     expect(visti).toEqual(['low', 'xhigh'])
   })

@@ -46,12 +46,7 @@ with tempfile.TemporaryDirectory() as d:
     prova('senza source_revision', {k: v for k, v in giusta.items() if k != 'source_revision'}, False, d)
     prova('ramo sbagliato', dict(giusta, source_revision='main'), False, d)
     prova('senza model (E295)', {k: v for k, v in giusta.items() if k != 'model'}, False, d)
-    prova('motore Fable senza il segno C472 (E295)', dict(giusta, model='claude-fable-5-2'), False, d)
-    # C472 (Mario 10/11 12:10 «1»): lavoro di Fable a metà (segno nel testo d'avvio) → la sessione nuova nasce già con Fable
-    con_segno = dict(giusta, prompt='[AVVIO] ⛔ FABLE (C472) la sessione di prima lavorava con Fable …')
-    prova('C472: segno Fable + model Fable', dict(con_segno, model='claude-fable-5-2'), True, d)
-    prova('C472: segno Fable + model Opus', con_segno, False, d)
-    prova('C472: segno Fable senza model', {k: v for k, v in con_segno.items() if k != 'model'}, False, d)
+    prova('motore Fable al posto di quello di questa sessione (C474)', dict(giusta, model='claude-fable-5-2'), False, d)
     # C474 (Mario 10/11 13:19): la nuova continua con motore e impegno di QUESTA sessione, letti dal registro
     senza_effort = {k: v for k, v in giusta.items() if k != 'effort'}
     prova('C474: senza effort', senza_effort, False, d)
@@ -81,8 +76,7 @@ with tempfile.TemporaryDirectory() as d:
     prova('K14: postina giusta da un progetto (qui impegno medio)', postina, True, d, registro=opus)
     prova('K14: postina senza il segno in testa', dict(postina, prompt='[AVVIO] 📮 PROPOSTA PER IL KIT …'), False, d)
     prova('K14: postina col ramo del progetto', dict(postina, source_revision=RAMO), False, d)
-    prova('K14: postina con Fable e il segno C472', dict(postina, model='claude-fable-5-2',
-                                                         prompt=postina['prompt'] + ' ⛔ FABLE (C472)'), False, d)
+    prova('K14: postina con Fable', dict(postina, model='claude-fable-5-2'), False, d)
     prova('K14: postina con impegno medio', dict(postina, effort='medium'), False, d, registro=opus)
     with tempfile.TemporaryDirectory() as casa:
         os.makedirs(os.path.join(casa, '.git'))

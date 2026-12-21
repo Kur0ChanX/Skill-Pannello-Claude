@@ -545,7 +545,7 @@ def inizio(dati):
         scrivi_json(percorso, st)
         if SILENZIO == 'opus':
             testi.append(f'⏰ PIANO PRONTO (C487): {MINUTI} minuti senza risposta di Mario. Se sei ancora Fable e non ha '
-                         'scelto: passaggio di consegne col segno ▶️ PIANO PRONTO (skill consegne, `tools/consegne_piano.py`).')
+                         'scelto: passa a Opus col cambio di motore (skill fable-opus) e riparti dal primo passo aperto.')
         else:
             testi.append(f'⏰ PIANO PRONTO (C487): {MINUTI} minuti senza risposta di Mario: esegui tu con Fable dal primo '
                          'passo aperto e dillo a Mario.')
