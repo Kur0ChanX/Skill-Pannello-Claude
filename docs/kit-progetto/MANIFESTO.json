@@ -1,5 +1,5 @@
 {
- "impronta": "237b343a",
+ "impronta": "60b5c86d",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -345,7 +345,7 @@
   },
   {
    "percorso": ".claude/skills/versioni/SKILL.md",
-   "sha256": "4b38696fc4664b912ec0c142e21fe9ed1fe21b311014ccb72cf64bcd53896556",
+   "sha256": "2ab3665a715d610e61e5fa998e27b596925296eada24a375c9fecc85ce00c515",
    "tipo": "uguale",
    "da": ".claude/skills/versioni/SKILL.md"
   },
@@ -441,13 +441,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "e8ae1348ed36f3d82deb873b4c187f80bd00f9e26666d4e882f574da4178f93c",
+   "sha256": "f33b4b499b89851ba5eabc92116ec138a17fbdff1cf9bf814e35034497be6c32",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "10719fabd4c6a95fd4f3ed872acf643875549d16afc195104196274d6bd8d7fc",
+   "sha256": "acd03bbe54f80d0d631b2096980926b34977ee5fb15a96de9e89c0c083853ecc",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
