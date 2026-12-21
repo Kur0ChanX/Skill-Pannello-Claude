@@ -22,6 +22,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 21/12 · 📒 Casa del Kit r23 · 📮 B366 · ❓ C17, Approvi i cambi al kit che aspettano il tuo sì? 1 · Sì a tutto: tengo i 2 lavori e applico le 6 correzioni (consiglio) · 2 · Sì solo ad alcuni: scrivimi i numeri dell'elenco, per esempio «2: 1, 3, 7» · 3 · No per ora: tolgo i 2 lavori dal ramo e lascio ferme le correzioni
 - 21/12 · 📒 Casa del Kit r22 · 📮 B365 · ❓ C17, Vuoi la regola «pensa in italiano» anche nelle regole del kit? 1 · Sì: aggiungo la frase e alzo il limite di 10 token, quasi niente (consiglio) · 2 · Sì, ma faccio spazio spostando un altro pezzo delle regole in una skill · 3 · Non serve più: basta la riga delle Preferenze
 - 20/12 · 📒 Casa del Kit r20 · 📮 B359 · 👉 C17: incollare le Preferenze v46 (testo in chat il 20/12, B362 «1») nel riquadro delle istruzioni di claude.ai, nei tre account: https://claude.ai/settings
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
