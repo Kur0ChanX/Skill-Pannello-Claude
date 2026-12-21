@@ -2,26 +2,26 @@
 "account": "108763",
 "sessione": "3e847abc81aa",
 "giorno": "2026-12-21",
-"turni": 15,
-"peso": 2148175,
-"uscita": 53713,
+"turni": 16,
+"peso": 2409194,
+"uscita": 59784,
 "contesto_max": 295851,
 "anomalie": [],
 "remota": "01WTjqUwTK9K",
 "aiutanti": 0,
-"strumenti": 53,
+"strumenti": 60,
 "motori": {
-"opus": 1594268,
+"opus": 1855287,
 "fable": 553907
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-90,
-11166378,
-295595,
+97,
+11695315,
+437806,
 0,
-21609
+27680
 ],
 "fable": [
 28,
@@ -31,7 +31,7 @@
 32104
 ]
 },
-"costo": 9.3578,
+"costo": 10.7227,
 "blocchi": {
 "Stop 9 · Promessa a Mario senza voce": 3,
 "Stop 6 · Posto da aprire senza collegamento": 1,
@@ -96,9 +96,9 @@
 "21:16 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B2 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» (h"
 ]
 },
-"costo_fredde": 3.8505,
-"memoria_scaduta": 2,
-"ricreati": 361727,
+"costo_fredde": 4.9289,
+"memoria_scaduta": 3,
+"ricreati": 496521,
 "fredde": [
 [
 242,
@@ -108,6 +108,11 @@
 [
 119,
 1,
+0
+],
+[
+164,
+6,
 0
 ]
 ]
