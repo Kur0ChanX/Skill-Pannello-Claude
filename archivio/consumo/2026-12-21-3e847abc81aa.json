@@ -2,28 +2,28 @@
 "account": "108763",
 "sessione": "3e847abc81aa",
 "giorno": "2026-12-21",
-"turni": 5,
-"peso": 608827,
-"uscita": 11110,
+"turni": 6,
+"peso": 968786,
+"uscita": 12307,
 "contesto_max": 279238,
 "anomalie": [],
 "remota": "01WTjqUwTK9K",
 "aiutanti": 0,
-"strumenti": 18,
+"strumenti": 20,
 "motori": {
-"opus": 608827
+"opus": 968786
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-43,
-5132152,
-32015,
+49,
+5617653,
+276349,
 0,
-11110
+12307
 ]
 },
-"costo": 1.5049,
+"costo": 3.5806,
 "blocchi": {
 "Stop 9 · Promessa a Mario senza voce": 2,
 "Stop 6 · Posto da aprire senza collegamento": 1
@@ -36,5 +36,15 @@
 "Stop 6 · Posto da aprire senza collegamento": [
 "19:27 · Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti i progetti»): «1. Apri la chat della **Casa del Kit**.». Su quella riga il link intero e clicca"
 ]
-}
+},
+"costo_fredde": 1.9372,
+"memoria_scaduta": 1,
+"ricreati": 242145,
+"fredde": [
+[
+242,
+12,
+0
+]
+]
 }
