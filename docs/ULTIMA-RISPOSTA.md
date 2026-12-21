@@ -1,7 +1,10 @@
-# Ultima risposta di Claude (21/12/2026 10:36 ora italiana)
+# Ultima risposta di Claude (21/12/2026 11:07 ora italiana)
 
-Diario e domanda ora sono su GitHub. Il robot riparte e si fermerà allo stesso punto: per ora non cambia niente, aspetta la tua scelta.
+✅ **FATTO**
+- **Richiesta della chat NZXT di RVC:** è una pulizia del controllo che decide quando fare le consegne. Il cambio si applica al kit della casa e le sue prove sono verdi (95 su 95). Non l'ho applicato: aspetta il tuo sì, che ti chiederò dopo la domanda già aperta.
 
 ───
-DOMANDA B367 · 🔁 te la ripropongo (non è nella pagina «Da fare»: qui lo strumento manca)
-📌 Di cosa parliamo: il robot che da oggi pubblica il kit da questo progetto (la «casa del kit») si è fermato al primo giro, prima di pubblicare. Le prove sono tutte verdi. Lo ha fermato il controllo della pulizia, che guarda che nel kit (è pubblico) non finiscano siti o indirizzi veri. Ha trovato 3 volte «esempio.it»: un sito finto che 2 prove usano per controllare …
+⚠️ Aspettano te: 2
+- Casa del Kit r24 · B369 · C17, sì per cambiare 2 righe della prova…
+-  · B25 · 16/12 · 🟡 Principale r27 · 👉 C9
+- 🔎 Da provare: 3 (prove nell'app, non sono domande): pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)
