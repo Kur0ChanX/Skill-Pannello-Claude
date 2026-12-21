@@ -54,3 +54,6 @@
 ## PUNTO ESATTO (sostituisce quello sopra)
 - Niente aspetta Mario in questa chat. Titoli, skill nel kit, regole delle chat: li porta avanti la Casa del Kit, che scrive qui l'esito.
 - Prossimo passo: 22/12 9:15, compito programmato della lettura Gemini (voce «Punto esatto e prossimo passo» più sopra, invariata).
+- 21/12 21:5x Mario: «Sì, ma una chat apposta chiusa lavoro finito, magari in quel momento è finito il lavoro, però poi magari con nuove funzioni quella chat si riattiva. Se si chiude e si riapre, non consuma più token? Boh, dimmi tu.»
+  - Risposta data: archiviare e riaprire non costa niente di per sé; costa la rilettura intera se è passata più di un'ora, uguale a una chat lasciata aperta e ferma. Regola precisata: lavoretto finito = archiviata; stesso argomento che torna = si riapre quella, non una nuova; se torna spesso diventa chat fissa; mai eliminarla. Una chat archiviata non riceve messaggi (guida claude-code-on-the-web, 21/12), quindi quelle che la Main deve chiamare restano aperte.
+  - Precisazione mandata alla Casa del Kit. Punto esatto invariato (22/12 9:15 lettura Gemini).
