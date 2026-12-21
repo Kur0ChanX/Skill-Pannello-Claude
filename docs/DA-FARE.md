@@ -19,12 +19,15 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 21/12 · 📒 Casa del Kit r32 · 📮 B379 · ❓ C17, accendere il kit nuovo negli altri 5 progetti: 1 · Prima correggo i 3 difetti, poi lo mando a tutti e 5 (consiglio) · 2 · Lo mando subito com'è · 3 · Non mandarlo ancora
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 
 - 15/12 · 🔎 · 🟢 Principale r24 · 📮 B21 · C9: prova della riga scritta dal codice. Apri questa chat (https://claude.ai/code/session_01Rwcxc48Y5hXGint4YFYwaN) → vai al mio messaggio con «B21» → guarda subito sotto · Cosa devi vedere: una riga che inizia con «🧪 Prova della riga (C9)». Dimmi anche se guardi dal telefono o dal PC. Foto (esempio finto): `archivio/C9/prova-riga-dove-guardare.png`. ✔ 18/12 (L10): vale, nel dubbio resta.
 
 ## 1. Claude da solo
-- 21/12 · C17 · B378 = 1: nel kit (Kit 94) i nomi «Main» + chat fisse per parte dell'app, e l'ultima riga con motore e impegno o «resta com'è». All'uscita: numero del kit a NZXT e leggi-video. 👁 Lo vedi: elenco delle chat di ogni progetto → la capo si chiama «Main» · prova: `list_sessions` dopo l'arrivo del kit lì.
+- 21/12 · C17 · Nomi «Main» + chat fisse e riga del motore: usciti col Kit 94. 👁 Lo vedi: elenco delle chat di ogni progetto → la capo si chiama «Main» · prova: `list_sessions` dopo l'arrivo del kit lì (K20, K30).
+- 21/12 · C17 · Prima di K20, 3 difetti del kit trovati dalla prova (`archivio/C17/rapporti/44-primo-messaggio.md`): (a) i segnaposto dei modelli restano nei file uniti e il testo dell'hook non lo dice; (b) un hook Stop solo del progetto fa rosse `test-prevolo`, `test-domanda`, `test-hook-mancante`; (c) dopo il secondo annullo dello stesso kit la chat non riceve la riga. Poi il messaggio: via il passo 7 (provato qui), «Kit N» al posto di 93.
+- 21/12 · C17 · Proposte di leggi-video ancora da chiedere a Mario: la Main assegna alle altre chat solo lavori già approvati da lui; quando cambia Accessi la Main avvisa le chat toccate; riga «prima /compact» sopra 200 mila token se si ferma più di un'ora.
 - 21/12 · C17 · Il rimedio ai messaggi doppi (Kit 93) arriva negli altri progetti col messaggio di K20, in RVC con K30. 👁 Lo vedi: chat Principale di RVC → un messaggio finale solo, lista «Aspettano te» una volta · prova: lettura della chat dopo K30.
 - 21/12 · C17 · Giro di notte NZXT (B377 C): c'è già (Programma del Giro intelligente, ogni notte alle 03:00, 4 ore; si può mettere 6-8 ore), solo per RVC, dati finti. Manca: per ogni «👁 Lo vedi» un percorso scritto come prova, che il giro esegue e di cui salva la foto. Fatti interi nel diario C17.
 - 21/12 · C17 · Kit più leggero (B377 B): solo uno sguardo, poi una riga a Mario.
