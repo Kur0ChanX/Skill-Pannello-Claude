@@ -501,6 +501,9 @@ rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input
 controlla(f'SCORTA con lavoro non unito: {scorta_t}' in rc_e.stdout, 'E2: erede con una scorta non unita → riga SCORTA')
 rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Nessuna'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
 controlla(rc_e.returncode == 1 and 'non trovata' in rc_e.stdout, 'E2: erede di una catena che non c\'è → «non trovata»')
+controlla('Catene con sessioni: Prova, Muta.' in rc_e.stdout, f'Q5 bis: catena che non c\'è → elenco dei nomi ({rc_e.stdout[-60:]!r})')
+rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', '📗 🧩 prova r4 ❓1 · piano.'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+controlla(rc_e.returncode == 0 and rc_e.stdout.startswith('EREDE di Prova: '), f'Q5 bis: nome col titolo intero (segno, rN, ❓, «·», punto) → la catena Prova ({rc_e.stdout[:40]!r})')
 # 21/12: «riprendi <mia>» (riga CHAT NUOVA per avvio-check): sessione fuori dalla tabella «## Catene» → una riga
 rip = lambda mia: subprocess.run([sys.executable, '-I', str(HOOK), 'riprendi', mia], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d).stdout
 r1 = rip('altrachat001')

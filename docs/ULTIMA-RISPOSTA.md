@@ -1,19 +1,25 @@
-# Ultima risposta di Claude (21/12/2026 20:50 ora italiana)
+# Ultima risposta di Claude (21/12/2026 21:17 ora italiana)
 
-Ho capito: un aiutante doveva controllare tutto il codice della skill.
+Ho capito: vuoi una chat capo per ogni progetto che divide il lavoro a chat con un nome chiaro, più un gruppo a parte per l'account Ynoy, e chiedi se è una cattiva idea. Suppongo che «i noi» sia Ynoy.
+🧠 Fable · Extra
+
+Non è una cattiva idea: è buona. Le cambierei 3 cose.
 
 ───
 ✅ FATTO
-L'aiutante ha controllato tutto il codice in meno di 3 minuti. Ha trovato 8 difetti veri, tutti rari nell'uso di tutti i giorni. Li ho corretti tutti.
+- Le tue parole e il mio parere sono già alla Casa del Kit, senza postino. Prova: messaggio consegnato.
+- Salvato su GitHub: ho controllato che la copia online è uguale alla mia.
 
-| Difetto | Cosa poteva succedere | Ora |
+───
+💡 PARERE
+
+| La tua idea | Va bene? | Cosa cambierei |
 |---|---|---|
-| Lettura con Gemini sopra una già fatta dal testo pubblico | Cancellava la scheda buona | La tiene a parte |
-| Testo pubblico sopra una lettura Gemini | Cancellava la lettura Gemini | Lo mette accanto |
-| Scheda vuota da Google | Cancellava la scheda buona | La vecchia resta |
-| Risposta troppo lunga …
+| Un capo per progetto | ✅ Sì | Il capo non scrive codice: …
 
 ## Domande a Mario
 
 ❓ DOMANDE
-La domanda sull'ordine delle sessioni è ancora aperta: 1 · mando lo schema alla Casa del Kit · 2 · prima lo correggi tu · 3 · lasciamo così.
+DOMANDA B2
+📌 Di cosa parliamo: come dividere le chat di ogni progetto. Si vede nell'elenco delle sessioni sul telefono. Lo chiedo adesso perché lo schema è già alla Casa del Kit e va completato con la tua scelta. La risposta decide quante chat restano aperte e che nomi hanno.
+1 · Capo più una chat fissa per ogni mansione (la tua idea): sai sempre dove andare, ma l'elenco resta lungo e ogni chat costa di più · 2 · Capo più chat solo a compito: elenco corto, ogni chat si chiude a lavoro finito, ma nessuna conosce a fondo una parte dell'app · 3 · Capo più 2 o 3 chat fisse per le parti …

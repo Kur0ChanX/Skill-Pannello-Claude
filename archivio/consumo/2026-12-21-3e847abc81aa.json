@@ -2,16 +2,17 @@
 "account": "108763",
 "sessione": "3e847abc81aa",
 "giorno": "2026-12-21",
-"turni": 13,
-"peso": 1594268,
-"uscita": 21609,
+"turni": 15,
+"peso": 2148175,
+"uscita": 53713,
 "contesto_max": 295851,
 "anomalie": [],
 "remota": "01WTjqUwTK9K",
 "aiutanti": 0,
-"strumenti": 38,
+"strumenti": 53,
 "motori": {
-"opus": 1594268
+"opus": 1594268,
+"fable": 553907
 },
 "bilancia": 2,
 "grezzi": {
@@ -21,9 +22,16 @@
 295595,
 0,
 21609
+],
+"fable": [
+28,
+1844483,
+167129,
+0,
+32104
 ]
 },
-"costo": 5.0305,
+"costo": 9.3578,
 "blocchi": {
 "Stop 9 · Promessa a Mario senza voce": 3,
 "Stop 6 · Posto da aprire senza collegamento": 1,
@@ -34,7 +42,9 @@
 "Stop 6 · «👉 DA FARE TU» senza": 1,
 "Stop 7 · Segno delle domande nel titolo": 4,
 "Stop 6 · Domanda a Mario poco chiara": 2,
-"Stop 10 · 📮 1 righe di oggi": 5
+"Stop 10 · 📮 1 righe di oggi": 5,
+"Stop 4 · Notifica non letta (in coda": 1,
+"Stop 6 · Scheda della pagina mancante (E53;": 1
 },
 "esempi_blocchi": {
 "Stop 9 · Promessa a Mario senza voce": [
@@ -78,15 +88,26 @@
 "20:41 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «Sì nella chat della Casa del Kit: skill youtube nel kit e ti») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
 "20:43 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «Sì nella chat della Casa del Kit: skill youtube nel kit e ti») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
 "20:47 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale 1 · ordine delle sessioni: 1 · mando lo schema ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+],
+"Stop 4 · Notifica non letta (in coda": [
+"21:16 · Notifica non letta (in coda dalle 21:13: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+],
+"Stop 6 · Scheda della pagina mancante (E53;": [
+"21:16 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B2 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» (h"
 ]
 },
-"costo_fredde": 1.9372,
-"memoria_scaduta": 1,
-"ricreati": 242145,
+"costo_fredde": 3.8505,
+"memoria_scaduta": 2,
+"ricreati": 361727,
 "fredde": [
 [
 242,
 12,
+0
+],
+[
+119,
+1,
 0
 ]
 ]
