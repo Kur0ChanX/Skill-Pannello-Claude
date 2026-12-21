@@ -155,8 +155,7 @@ class Gemini:
                 return testo, fine, modello
             except Sovraccarico as e:
                 if len(self.modelli) > 1:
-                    print(f"  {modello}: Google sovraccarico ({e.testo[:120]}); provo il prossimo modello",
-                          file=sys.stderr)
+                    print(f"  {modello}: Google sovraccarico; provo {self.modelli[1]}", file=sys.stderr)
                     self.modelli.pop(0)
                     continue
                 raise
@@ -198,7 +197,7 @@ class Gemini:
                     self.dormi(attesa)
                     continue
                 if e.stato in (500, 502, 503, 504):
-                    ultimo = f"{e.stato} {e.testo[:200]}"
+                    ultimo = f"{e.stato} «{_messaggio(e.testo)}»"
                 else:
                     raise
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
@@ -206,7 +205,15 @@ class Gemini:
                 print(f"  {ultimo}; riprovo", file=sys.stderr)
             if tentativo < tentativi - 1:  # dopo l'ultimo tentativo non serve aspettare
                 self.dormi(20 * (tentativo + 1))
-        raise Sovraccarico(503, f"{tentativi} tentativi falliti; ultimo errore: {ultimo}")
+        raise Sovraccarico(503, f"{modello}: {tentativi} tentativi falliti; ultimo errore: {ultimo}")
+
+
+def _messaggio(testo):
+    """Solo la frase di Google, senza il JSON intorno."""
+    try:
+        return json.loads(testo)["error"]["message"]
+    except (ValueError, KeyError, TypeError):
+        return testo.strip()[:200]
 
 
 def _quota_del_giorno(testo):

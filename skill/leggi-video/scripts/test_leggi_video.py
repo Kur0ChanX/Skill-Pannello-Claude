@@ -187,10 +187,12 @@ class Quote(unittest.TestCase):
         self.assertEqual(g.attese, [20, 40, 60])  # niente attesa inutile dopo l'ultimo tentativo
 
     def test_sovraccarico_sull_ultimo_modello(self):
-        f = Finto(*[lv.ErroreApi(503, "overloaded")] * 4)
+        google = '{"error": {"code": 503, "message": "High demand. Try later.", "status": "UNAVAILABLE"}}'
+        f = Finto(*[lv.ErroreApi(503, google)] * 4)
         with self.assertRaises(lv.ErroreApi) as e:
             gemini(f, modelli="m1").genera([{"text": "x"}])
-        self.assertIn("overloaded", e.exception.testo)  # il testo vero di Google arriva fino a te
+        self.assertIn("m1: 4 tentativi", e.exception.testo)  # dice quale modello
+        self.assertIn("«High demand. Try later.»", e.exception.testo)  # solo la frase di Google
 
     def test_tetto_richieste(self):
         f = Finto(lv.ErroreApi(503, "busy"), lv.ErroreApi(503, "busy"))
