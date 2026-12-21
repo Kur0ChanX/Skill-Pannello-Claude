@@ -59,6 +59,7 @@ uguale  .claude/skills/nuova-regola/SKILL.md
 uguale  .claude/skills/pr/SKILL.md
 uguale  .claude/skills/ricerca-aggiornata/SKILL.md
 uguale  .claude/skills/unione-pr/SKILL.md
+uguale  .claude/skills/versioni/SKILL.md
 solo-se-manca  .gitattributes
 modello  .github/workflows/pulisci-scorte.yml
 uguale  .mcp.json
