@@ -19,6 +19,8 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 21/12 · 🛑 · 📒 Casa del Kit r33 · 📮 B381 · ❓ questo progetto su GitHub è pubblico, perché tutti i tuoi progetti devono poter scaricare il kit senza chiave: 1 · Separo le due cose: un progetto nuovo pubblico con dentro solo il kit, e questo diventa pr (consiglio) · 2 · Resta tutto pubblico, ma da oggi i tuoi messaggi interi non li salvo più qui. 👍 Pro: nessu · 3 · Resta tutto com'è. 👍 Pro: nessun lavoro. 👎 Contro: ogni messaggio nuovo che scrivi qui è l
+- 21/12 · 📒 Casa del Kit r33 · 📮 B380 · ❓ ho confrontato tutti i tuoi messaggi di dicembre col kit: 1 · Le correggo tutte in un Kit 97, poi mando il messaggio. 👍 Pro: i progetti partono già col  (consiglio) · 2 · Mando subito il messaggio e correggo dopo. 👍 Pro: i progetti partono prima. 👎 Contro: inta
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 
 - 15/12 · 🔎 · 🟢 Principale r24 · 📮 B21 · C9: prova della riga scritta dal codice. Apri questa chat (https://claude.ai/code/session_01Rwcxc48Y5hXGint4YFYwaN) → vai al mio messaggio con «B21» → guarda subito sotto · Cosa devi vedere: una riga che inizia con «🧪 Prova della riga (C9)». Dimmi anche se guardi dal telefono o dal PC. Foto (esempio finto): `archivio/C9/prova-riga-dove-guardare.png`. ✔ 18/12 (L10): vale, nel dubbio resta.
