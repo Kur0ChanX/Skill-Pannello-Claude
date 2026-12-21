@@ -1,4 +1,4 @@
-# Regole di lavoro · Kit 94 · 21/12/2026
+# Regole di lavoro · Kit 95 · 21/12/2026
 
 Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vince). Due livelli: qui le regole corte, a parole intere, sempre caricate; il «come» (passi, esempi) nelle skill indicate con «→», che leggo prima di quel lavoro.
 🔒 = regola bloccata: non la cambio, ammorbidisco o tolgo senza il consenso esplicito di Mario.

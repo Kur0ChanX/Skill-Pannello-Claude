@@ -1,5 +1,5 @@
 {
- "impronta": "e81817af",
+ "impronta": "65487ef9",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -123,7 +123,7 @@
   },
   {
    "percorso": ".claude/hooks/kit-aggiorna.py",
-   "sha256": "f450ce1dc144ac46459caf27da5da1b5a0ab5f568063a9f9946da9c903d68c54",
+   "sha256": "c2617303bec3ef3ff55a58c8b563c8bc9d66f3a1311e4cc60b7acb385ac1b2fa",
    "tipo": "uguale",
    "da": ".claude/hooks/kit-aggiorna.py"
   },
@@ -447,13 +447,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "013da0dd3f0eb31b6e29754d501afa350515baa6e6d490aa853ad9f0f3249f69",
+   "sha256": "23b9d2b8dbeba26bcb00e5df56135626380fc8960264c1b3024f10946dbd4e32",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "1a0c01469371a098a7113ee2b772d394cd73df74aef69d410e233350fb8cfa29",
+   "sha256": "ed3748069893a5d1a0381633181cc8f904f84e81d255969bff89b865cf52d479",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -567,7 +567,7 @@
   },
   {
    "percorso": "tools/prevolo.py",
-   "sha256": "b0a19b929d7a6143daeecaad7d01fdef8ae91b1a9165dc2dcd882238cde28814",
+   "sha256": "30e7418b7282fb76353b7484c99178f1b6ec12d3ec5beb1477942893401dae5b",
    "tipo": "uguale",
    "da": "tools/prevolo.py"
   },
@@ -771,7 +771,7 @@
   },
   {
    "percorso": "tools/test-hook-mancante.py",
-   "sha256": "107fedfd7a211c0fb4f9606f8d05e0e2cbede492ce4a7d5243e95e1a87b497d6",
+   "sha256": "8d7d538e859397cf20e16cd546de8dd7e5f68b1f16ffaff3088d287d00e97ec8",
    "tipo": "uguale",
    "da": "tools/test-hook-mancante.py"
   },
@@ -789,7 +789,7 @@
   },
   {
    "percorso": "tools/test-kit-aggiorna.py",
-   "sha256": "0ec3c8d5b9dea8e0e2ab8f24c71641124a964940421b59cab59b539cfdc001c7",
+   "sha256": "0c1eb1c3019176a90d241efd201709ec2b42776806d7eb759f31c719dcddf335",
    "tipo": "uguale",
    "da": "tools/test-kit-aggiorna.py"
   },
@@ -891,7 +891,7 @@
   },
   {
    "percorso": "tools/test-prevolo.py",
-   "sha256": "a63dd09973f05a9835775c30985554c1559b13895883aa85874c765db6aff95f",
+   "sha256": "8ed549bd84e6778e0be6b00bd56c8c2d09f4bec47f18dab70283dc0fb41c9ca5",
    "tipo": "uguale",
    "da": "tools/test-prevolo.py"
   },
