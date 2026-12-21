@@ -1,16 +1,11 @@
-# Ultima risposta di Claude (21/12/2026 21:51 ora italiana)
+# Ultima risposta di Claude (21/12/2026 21:57 ora italiana)
 
-Ho capito: scelta 1. Una Main più una chat fissa per ogni parte dell'app. Niente messaggi ogni ora, e niente sistema fatto solo di chat per un lavoro solo.
+Ho capito: vuoi sapere se chiudere una chat e poi riaprirla consuma di più.
+
+**No. Chiudere e riaprire non costa niente in più.** Costa la pausa: passata un'ora, la prima risposta rilegge tutta la chat. Succede uguale se la lasci aperta e ferma.
+
+Hai ragione anche sul resto: «chiusa» era troppo secco. Se l'argomento torna, si riapre quella chat, non se ne apre una nuova.
 
 ───
 ✅ FATTO
-- Domanda B2 chiusa e salvata su GitHub: ho controllato che la copia online è uguale alla mia.
-- Le tue parole sono arrivate alla Casa del Kit in un messaggio unico, così l'ho svegliata una volta sola. Prova: messaggio consegnato.
-
-Ecco cosa hai deciso:
-
-| Cosa | Scelta |
-|---|---|
-| Chat capo | Una per progetto, si chiama Main |
-| Parti dell'app | Una chat fissa ciascuna, senza numero massimo |
-| Lavoretti | Una chat …
+- Controllato sulla [guida ufficiale delle chat in cloud](https://code.claude.com/docs/en/claude-code-on-the-web): una chat archiviata si può rimettere in elenco, e la conversazione resta. Non l'ho provato dal …
