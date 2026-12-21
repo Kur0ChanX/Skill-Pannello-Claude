@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-21 09:53 · 01WTjqUtM4X1
-B366 1
-
 ## 2026-12-21 10:37 · 01WTjqUtM4X1
 1
 
@@ -121,3 +118,6 @@ Mi raccomando, continua poi con quello che stavi facendo, con il sistema a doman
 
 ## 2026-12-21 23:11 · 01WTjqUtM4X1
 1
+
+## 2026-12-21 23:43 · 01WTjqUtM4X1
+Sei sicuro che non stiamo tralasciando nulla del kit? Tutto quello che abbiamo pensato e richiesto è confermato, c'è?
