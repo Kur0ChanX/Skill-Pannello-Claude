@@ -22,7 +22,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 21/12 · 📒 Casa del Kit r28 · 📮 B373 · ❓ C17, la mod Sforzo, quella che sceglie quanto far ragionare Claude a ogni messaggio: 1 · Sì, pubblicala. 👍 Pro: nessuna traccia delle consegne neanche nella mod; tutto il resto fu (consiglio) · 2 · Non ancora. 👍 Pro: la mod resta quella di adesso. 👎 Contro: nella mod che usi restano paro
+- 21/12 · 📒 Casa del Kit r28 · 📮 B373 · ❓ C17, 3 tracce delle consegne nel negozio delle mod (la mod Sforzo, la sua descrizione, le righe che partono prima di ogni chat): 1 · Sì, pubblicale tutte e 3. 👍 Pro: nessuna traccia delle consegne nel negozio (consiglio) · 2 · Non ancora. 👎 Contro: un progetto senza kit potrebbe ancora proporti un passaggio di consegne · domanda intera: docs/domande/B373.txt
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%». ✔ 18/12 (L10): vale.
 
