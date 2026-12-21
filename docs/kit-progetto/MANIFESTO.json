@@ -1,5 +1,5 @@
 {
- "impronta": "3aa81879",
+ "impronta": "0e8aef98",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -63,7 +63,7 @@
   },
   {
    "percorso": ".claude/hooks/da-solo.py",
-   "sha256": "bac7b2a2d8f52c6f4092f4b0f028fbf2bff3588508307fb6707786013e6066ce",
+   "sha256": "8f07fe7aa8218990a89d648553564b63c917dbc6596e2ae62c52e075952fbbbf",
    "tipo": "uguale",
    "da": ".claude/hooks/da-solo.py"
   },
@@ -273,19 +273,19 @@
   },
   {
    "percorso": ".claude/skills/cambio-account/SKILL.md",
-   "sha256": "409380abf22f79513a1df66354ae51641218c3142a23b3a30858ba615a091e6a",
+   "sha256": "4046f6423e5b4cd9e29d0caf029fa083bda756adca50fae017f91729210c7dba",
    "tipo": "uguale",
    "da": ".claude/skills/cambio-account/SKILL.md"
   },
   {
    "percorso": ".claude/skills/chat-parallela/SKILL.md",
-   "sha256": "8f9d66c00181fb6608d21b35af1b16866481400b05988d05d71a7caeb06d179c",
+   "sha256": "9b8a429ec8767d2a610c5541833aa873e2f0f5dd957604528fdc6809070a4ddd",
    "tipo": "uguale",
    "da": ".claude/skills/chat-parallela/SKILL.md"
   },
   {
    "percorso": ".claude/skills/compattazione/SKILL.md",
-   "sha256": "6b73adf9d7649dc7d65e52178d797f937ee68626d0369f2182b538303b53cc46",
+   "sha256": "78dd174e3b7c3183f0ab83b798dfacdba8d12cec218780fb4abfa95648486f02",
    "tipo": "uguale",
    "da": ".claude/skills/compattazione/SKILL.md"
   },
@@ -297,7 +297,7 @@
   },
   {
    "percorso": ".claude/skills/domande/SKILL.md",
-   "sha256": "cde6cc60e9d6440bce6cdf6fd6f035a406c87d1b16d7a38894c9e6f2a0896fe4",
+   "sha256": "627047d96ba862c844e2346546f4b47f166b944493fc154d3f651c117b2b3987",
    "tipo": "uguale",
    "da": ".claude/skills/domande/SKILL.md"
   },
@@ -327,7 +327,7 @@
   },
   {
    "percorso": ".claude/skills/nuova-regola/SKILL.md",
-   "sha256": "7a33119ca5661f7fc8c5bf42fd6acad62ea7c82646fa2cc036b3584e454c121a",
+   "sha256": "23144f3b8ff50ae5cc9ce2a0be5b9496eb02609da204112c8372938112187837",
    "tipo": "uguale",
    "da": ".claude/skills/nuova-regola/SKILL.md"
   },
@@ -411,7 +411,7 @@
   },
   {
    "percorso": "docs/PREFERENZE-CLAUDE.md",
-   "sha256": "e25604a3d81d730cbb5d2489b76a98d1bf3d8b514c4bb99b9c6aa5e9e94feb8f",
+   "sha256": "0dc0fe21f631382e42b8a2db258aad1f6bbc9be7e24b61bff43f88a19e48c262",
    "tipo": "uguale",
    "da": "docs/PREFERENZE-CLAUDE.md"
   },
@@ -435,25 +435,25 @@
   },
   {
    "percorso": "docs/kit-progetto/PREFERENZE-CHAT.txt",
-   "sha256": "da3a7671b22b7cdd0eeea29cc0ebed28bdafca74f3a82bce4d1d993b984c2f51",
+   "sha256": "ddcb01b63ec0e5532b27b0f2822e0d9991fa40473ee1ac7a4266e5137f52f96e",
    "tipo": "uguale",
    "da": "docs/kit-progetto/PREFERENZE-CHAT.txt"
   },
   {
    "percorso": "docs/kit-progetto/PROPOSTE.md",
-   "sha256": "299101171fce4620290f7c1e0a97a864710c3b9ed6c3f7d50921e7d6c672141e",
+   "sha256": "9ef47867ef90e6f0352ddf31d281c7c3f640f0fe581b8751412b9174534ee765",
    "tipo": "uguale",
    "da": "docs/kit-progetto/PROPOSTE.md"
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "3bff7c74a211a1680714300385103824c7dc60a78d852a8103e2a3dd932edc7c",
+   "sha256": "201f722a79ff70c71ab185db4e15d61d582036632055365c6ea35d267ac50b4c",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "51837285c37f72eeedc8f57cc04bfd20dc0ac80c6a4e63808a1b53ad77497256",
+   "sha256": "1affab12c44a19d3a12a3e4430b96143973db1605b54bc360330546a96b9401b",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -687,7 +687,7 @@
   },
   {
    "percorso": "tools/test-da-solo.py",
-   "sha256": "b61ec7789460557900d0de3483a5188e9456962aa8234975f8274cb284754a16",
+   "sha256": "0668e6c18bf8a23bd4b3e1637785352f33178ae1b904398c85ae2ddaa03ca5e8",
    "tipo": "uguale",
    "da": "tools/test-da-solo.py"
   },
@@ -735,7 +735,7 @@
   },
   {
    "percorso": "tools/test-fine-turno.py",
-   "sha256": "d5a284906cea5ca0543cae4d8376f81a7a619f2185d9f2b52a99db8252d84596",
+   "sha256": "4a7ce6323272409e4055782eb91665ed59336081111072f27a3f237ff91dfb1d",
    "tipo": "uguale",
    "da": "tools/test-fine-turno.py"
   },
@@ -831,7 +831,7 @@
   },
   {
    "percorso": "tools/test-nota-turno.py",
-   "sha256": "a9ab83147feec448e6507305cdbd257cb046a42ff880c7152bc5a4a0004051b2",
+   "sha256": "43313e6625cb19c05d997764a1d87a45cffe744d09b3a948d25eaae20bceeffd",
    "tipo": "uguale",
    "da": "tools/test-nota-turno.py"
   },
