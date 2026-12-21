@@ -2,16 +2,17 @@
 "account": "108763",
 "sessione": "3e847abc81aa",
 "giorno": "2026-12-21",
-"turni": 13,
-"peso": 1594268,
-"uscita": 21609,
+"turni": 14,
+"peso": 1886005,
+"uscita": 33513,
 "contesto_max": 295851,
 "anomalie": [],
 "remota": "01WTjqUwTK9K",
 "aiutanti": 0,
-"strumenti": 38,
+"strumenti": 44,
 "motori": {
-"opus": 1594268
+"opus": 1594268,
+"fable": 291737
 },
 "bilancia": 2,
 "grezzi": {
@@ -21,9 +22,16 @@
 295595,
 0,
 21609
+],
+"fable": [
+12,
+620504,
+136124,
+0,
+11904
 ]
 },
-"costo": 5.0305,
+"costo": 7.8088,
 "blocchi": {
 "Stop 9 · Promessa a Mario senza voce": 3,
 "Stop 6 · Posto da aprire senza collegamento": 1,
@@ -80,13 +88,18 @@
 "20:47 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale 1 · ordine delle sessioni: 1 · mando lo schema ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ]
 },
-"costo_fredde": 1.9372,
-"memoria_scaduta": 1,
-"ricreati": 242145,
+"costo_fredde": 3.8505,
+"memoria_scaduta": 2,
+"ricreati": 361727,
 "fredde": [
 [
 242,
 12,
+0
+],
+[
+119,
+1,
 0
 ]
 ]
