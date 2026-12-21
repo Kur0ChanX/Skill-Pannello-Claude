@@ -82,3 +82,17 @@ Riga nuova: «Gemini: il modello leggero che il servizio usa quando la quota del
 chiamava «Lite»; il nome di oggi dalla documentazione) mai per lavori importanti: lettura di foto, trascrizioni audio,
 traduzioni e simili. Per quei lavori, quota finita = ci si ferma e lo si dice.» Niente frase generale sui modelli leggeri.
 Da fare quando si applica: il nome di oggi del modello leggero di Gemini, con fonte e data (skill ricerca-aggiornata).
+
+## Terza aggiunta (21/12 15:54, dalla stessa chat, girata su richiesta di Mario) · SOSTITUISCE la «Riga nuova» della correzione
+Parole intere di Mario (~16:05, in quella chat): «Ecco, io non vorrei utilizzare il Pro perché finisce subito le
+richieste, il vecchio Pro. Vorrei utilizzare il vecchio Flash, quindi l'equivalente, e non voglio utilizzare la versione
+Lite, perché se utilizziamo la versione equivalente al Pro facciamo due ricerche, due o tre letture di foto, 2
+trascrizioni e finisce tutto, perché pensa più del dovuto. Il Flash va bene, il Lite no, non ce la fa.»
+Fonte citata da quella chat (21/12): guida ufficiale di migrazione di Google (repo google-gemini/gemini-skills,
+references/migration.md, tabella «Deprecated Models»): sostituti di 2.5/3.5/3.7-flash → gemini-helium; di 2.5-pro →
+gemini-4-neon o gemini-4-carbon (limite 0 sul piano gratuito).
+Riga proposta: «Gemini nei progetti: solo il livello Flash (oggi Elio, gemini-helium; riserva 3.8 Flash), col pensiero
+basso. Mai il livello Pro (oggi Neon e Carbon): pensa più del dovuto e finisce subito le richieste. Mai il Lite (il
+modello leggero di quando la quota finisce): lavora male su foto, trascrizioni audio e traduzioni. I nomi cambiano: il
+livello giusto si legge ogni volta nella guida di migrazione e nella pagina dei modelli.»
+Fatto là: commit 074128a (torna la riserva 3.8 Flash, esclusi i nomi con «lite») e 443053e (esclusi anche pro, neon, carbon).
