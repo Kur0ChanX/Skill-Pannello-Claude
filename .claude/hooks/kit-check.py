@@ -25,7 +25,7 @@ import time
 
 KIT = "docs/kit-progetto"
 IMPORTA = "@docs/kit-progetto/REGOLE.md"
-TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7320))  # token, tetti di Mario (23/10; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up), uguali a tools/fai-kit.py
+TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7330))  # token, tetti di Mario (23/10; REGOLE 7330 dal kit 84, B365 «pensa in italiano»; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up), uguali a tools/fai-kit.py
 CARATTERI_PER_TOKEN = 2.1  # stima tarata su /context vero (23/10), come tools/fai-kit.py
 PREFERENZE = (KIT + "/PREFERENZE-CHAT.txt", "docs/PREFERENZE-CLAUDE.md")
 # Dal Kit 39 (Mario 18/11 «va bene 2 cifre»): «Kit N», un numero che cresce di 1; si legge ancora la forma vecchia «kit N.M».
