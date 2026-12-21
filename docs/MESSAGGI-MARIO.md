@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-20 14:39 · 01WTjqUtM4X1
-1
-
 ## 2026-12-20 14:45 · 01WTjqUtM4X1
 un attenzione particolare alle domande o richieste dimenticate bisogna trovare un modo che non vengano scordate l che mo dimentico di rispondere a domande o cose da fare per avere un app stabile e comoleta se no vanno nel dimenticatoio e l'app va avanti a scrivere e una volta finita le funzioni sono parziali e non complete per le mie cose non fatte decise o risposte attenzione alla gestione del limiti dell'app esempio firebase cloudflare github api aiuti di ia varie ecc ecc ecc attenzione a non sprecare token, anche con risposte doppie o prolisse quando non servono, mi deve dare una mano a portare a termine l'app senza dimenticanze importanti. ecc ecc ecc
 
@@ -132,3 +129,6 @@ preferenze incollate 47
 
 ## 2026-12-21 11:16 · 01WTjqUtM4X1
 B369 1
+
+## 2026-12-21 13:22 · 01WTjqUtM4X1
+1 b370

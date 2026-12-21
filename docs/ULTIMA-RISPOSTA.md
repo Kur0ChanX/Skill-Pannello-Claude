@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (21/12/2026 11:15 ora italiana)
+# Ultima risposta di Claude (21/12/2026 11:42 ora italiana)
 
-Resta nella scorta: la prova è ancora rossa.
+Titolo sistemato, aspetto te.
