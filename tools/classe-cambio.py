@@ -66,7 +66,7 @@ REGOLE = KP + 'REGOLE.md'
 ELENCO, FUORI = 'casa/elenco.txt', 'casa/fuori-dal-kit.txt'
 # nomi ESATTI: sono eccezioni verso «non conta»
 SERVIZIO = frozenset((KP + 'VERSIONE', REGOLE, KP + 'MANIFESTO.json', KP + 'IMPRONTE.txt', 'casa/pubblicata.json'))
-SETTE = frozenset('docs/' + n for n in ('DA-FARE.md', 'ERRORI.md', 'CHI-FA-COSA.md', 'PASSAGGIO-CONSEGNE.md',
+SETTE = frozenset('docs/' + n for n in ('DA-FARE.md', 'ERRORI.md', 'CHI-FA-COSA.md',
                                         'STORIA-REGOLE.md', 'ACCOUNT.md', 'GUIDE-GIUSTE.md'))
 PROVA_NUOVA = re.compile(r'tools/test-[A-Za-z0-9_.-]+\.(py|mjs)')  # V1: solo lettere, cifre e . _ - del nostro alfabeto
 RIGA_NUOVA = re.compile(r'uguale  (tools/test-[A-Za-z0-9_.-]+\.(?:py|mjs))')  # la sua riga, alla lettera: tipo, due spazi, nome
@@ -82,7 +82,7 @@ CARTELLE = ('.github', 'casa', '.claude/hooks', '.claude/agents', '.claude/skill
 IMPOSTAZIONI = chiavi(('.claude/settings.json', '.claude/settings.local.json'))
 PREFERENZE = chiavi((KP + 'PREFERENZE-CHAT.txt', 'docs/PREFERENZE-CLAUDE.md'))
 FISSI = IMPOSTAZIONI | PREFERENZE | chiavi(('.mcp.json', '.claude/riassunto.json', '.claude/CLAUDE.md', 'CLAUDE.local.md'))
-MOTORI = chiavi(('workflow-motore.py', 'fermo-fable.py', 'fable_segno.py', 'controlla-nuova-sessione.py'))
+MOTORI = chiavi(('workflow-motore.py', 'fermo-fable.py', 'controlla-nuova-sessione.py'))
 PROVA = re.compile(r'tools/test-[^/]+\.(py|mjs)')
 INDIRIZZO = re.compile(r'(?i:[a-z][a-z0-9+.-]*://|www\.|authorization|bearer\s|request_credential)|\w@\w|TOKEN|SECRET|PASSWORD'
                        r'|API_KEY|\b\d{1,3}(?:\.\d{1,3}){3}\b')  # un indirizzo o una chiave, comunque scritti

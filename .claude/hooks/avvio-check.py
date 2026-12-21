@@ -8,18 +8,14 @@
 #   - sessione partita su un altro ramo (es. quello creato dalla piattaforma) → passa al ramo
 #     scritto in .claude/ramo-di-lavoro.txt, solo se non si perde nessun commit (E12).
 # Non tocca niente se ci sono modifiche non salvate o se il commit attuale non è su GitHub.
-import datetime, json, os, re, subprocess, sys, time, unicodedata
+import datetime, json, os, re, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:  # C352: merge simulato; sessione; scorte per sessione (scorta-<ruolo>-<data>-<id>/<ramo>)
     from scorta import (lavoro_della_scorta, sessione_corta, sessione_di, sessione_della_scorta, scorte_vive,
-                        leggi_nome_scorta, scrivi_sessione, oggi, catena_di, SCORTE_GIORNI, VOCE, ora_voce)
+                        scrivi_sessione, oggi, catena_di, SCORTE_GIORNI)
 except Exception:  # noqa: BLE001
     SCORTE_GIORNI = 14
-    VOCE = re.compile(r"^## (\d{4}-\d{2}-\d{2} ~?\d{2}:\d[\dx]) · (\S.*)$")  # come scorta.py (C469 fase 1)
-
-    def ora_voce(quando):
-        return str(quando).replace("~", "").replace("x", "0")
 
     def catena_di(base, mia):
         return None
@@ -38,12 +34,6 @@ except Exception:  # noqa: BLE001
 
     def scorte_vive(ramo, timeout=30):
         return None
-
-    def leggi_nome_scorta(nome, ramo=None):
-        m = re.fullmatch(r"scorta-(principale|parallela)/(.+?)((?:-ferma-)\d{8}-\d{6}-[0-9a-f]+)?", str(nome or ""))
-        if not m or (ramo and m.group(2) != ramo):
-            return None
-        return {"nome": m.group(0), "ruolo": m.group(1), "data": "", "id": "", "ramo": m.group(2), "ferma": m.group(3) or ""}
 
     def scrivi_sessione(gitdir, chi, data=""):
         pass
@@ -519,8 +509,8 @@ def sei_chiusa(mia, catena):
     aperta = catena.get("attiva") or "nessuna (catena chiusa)"
     return (f"ATTENZIONE: SEI CHIUSA (E503): la sessione aperta della catena «{catena.get('nome', '')}» è {aperta}, non tu "
             "(docs/CHI-FA-COSA.md). Niente lavoro nuovo e nessuna scorta della catena da unire: avvisa Mario e digli dove continuare."
-            + (" Sei la PRIMA sessione della riga: se ti ha appena aperta la sessione di prima e tu non hai fatto consegne di "
-               "chiusura, è sbagliata la colonna «Chiusa il» (E527, Codice 43): rimettila a «—», commit e push, poi lavora."
+            + (" Sei la PRIMA sessione della riga: se ti ha appena aperta la sessione di prima e tu non hai chiuso la "
+               "catena, è sbagliata la colonna «Chiusa il» (E527, Codice 43): rimettila a «—», commit e push, poi lavora."
                if catena.get("chiusa") and (catena.get("ids") or [""])[0] == mia else ""))
 
 
@@ -718,76 +708,17 @@ def controlla_scorta(mia=""):
     return " ".join(avvisi)
 
 
-FILE_REGISTRO = {"principale": "docs/MESSAGGI-MARIO.md", "parallela": "docs/MESSAGGI-MARIO-PARALLELA.md"}  # come scorta.py
-
-
-def consegne_di(ruolo, mia):
-    """C469 fase 1 (rapporto 11 voce 1): (file delle consegne, id della catena o None) da cui contare i messaggi dopo
-    il passaggio. Principale: PASSAGGIO-CONSEGNE.md. Parallela: le consegne della SUA catena (CHI-FA-COSA.md); se la
-    catena non si trova, le consegne parallele più VECCHIE fra quelle salvate negli ultimi 14 giorni (meglio contare di
-    più). Prima per tutti si contava dal file della Principale: Mario scrive alla Fix chiusa, la Principale consegna
-    dopo, la Fix nuova non aveva l'avviso."""
-    if ruolo != "parallela":
-        return "docs/PASSAGGIO-CONSEGNE.md", None
-    c = catena_di(CWD or ".", mia)
-    if c:
-        nome = re.sub(r"[^A-Za-z0-9]", "", unicodedata.normalize("NFKD", c["nome"]).encode("ascii", "ignore").decode()).upper()
-        f = f"docs/CONSEGNE-PARALLELA-{nome}.md"
-        if git("log", "-1", "--format=%ct", "HEAD", "--", f):
-            return f, set(c["ids"]) - {mia}
-    file = sorted(set(git("log", "--since=14.days", "--format=", "--name-only", "HEAD", "--",
-                          "docs/CONSEGNE-PARALLELA-*.md").split()))
-    piu_vecchio = min(file, key=lambda f: int(git("log", "-1", "--format=%ct", "HEAD", "--", f) or 0), default="")
-    return piu_vecchio, None
-
-
 PONTE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ponte-riassunto.py")
 
 
-def consegne_superate(mia):
-    """C575 E2: righe «CONSEGNE SUPERATE» delle catene col riassunto (le calcola `ponte-riassunto.py superate`)."""
+def da_riprendere(mia):
+    """Mario 21/12 (niente più passaggi a una chat nuova): sessione fuori dalla tabella «## Catene» → la riga «CHAT NUOVA»
+    (la calcola `ponte-riassunto.py riprendi <mia>`); sennò, o col ponte che manca, niente."""
     try:
-        return subprocess.run([sys.executable, "-I", PONTE, "superate", mia or ""], capture_output=True, text=True,
+        return subprocess.run([sys.executable, "-I", PONTE, "riprendi", mia or ""], capture_output=True, text=True,
                               timeout=20, cwd=CWD or ".").stdout.strip()
     except Exception:  # noqa: BLE001
         return ""
-
-
-def messaggi_dopo_handoff(mia=""):
-    # C291 (Mario 27/10 «1ok»): i messaggi di Mario arrivati dopo l'ultimo commit delle consegne (alla sessione chiusa,
-    # o durante un riavvio) sono nel registro di scorta.py: li conto dal ramo e dalla scorta non ancora unita.
-    ramo = git("symbolic-ref", "-q", "--short", "HEAD")
-    if not ramo:
-        return ""
-    mio = ruolo_salvato()
-    if not mio:  # Principale 573 (10/11): contenitore nuovo, ruolo non ancora scritto → lo dice la tabella «Catene»
-        c = catena_di(CWD or ".", mia)  # (sennò contava anche il registro della parallela: 40 messaggi d'altri)
-        mio = ("principale" if c["nome"] == "Principale" else "parallela") if c else ""
-    avvisi = []
-    for ruolo, file in FILE_REGISTRO.items():
-        if mio and ruolo != mio:
-            continue
-        consegne, ids = consegne_di(ruolo, mia)
-        quando = git("log", "-1", "--format=%ct", "HEAD", "--", consegne) if consegne else ""
-        try:
-            from zoneinfo import ZoneInfo
-            dal = datetime.datetime.fromtimestamp(int(quando), ZoneInfo("Europe/Rome")).strftime("%Y-%m-%d %H:%M")
-        except Exception:
-            continue
-        voci = 0  # la scorta contiene il registro del ramo più i messaggi nuovi: vale la fonte più lunga
-        # C352: tutte le scorte di questo ruolo scaricate da controlla_scorta (per sessione e nome vecchio)
-        scorte = [r for r in git("for-each-ref", "--format=%(refname)", "refs/remotes/origin/").splitlines()
-                  if (v := leggi_nome_scorta(r, ramo)) and v["ruolo"] == ruolo and not v["ferma"]]
-        for rif in ("HEAD", *scorte):
-            rc, testo = run("show", f"{rif}:{file}")
-            if rc == 0:
-                voci = max(voci, sum(1 for riga in testo.splitlines() if (m := VOCE.match(riga)) and ora_voce(m.group(1)) >= dal
-                                     and (not ids or (m.group(2).split() or [''])[0] in ids)))  # C469: della mia catena
-        if voci:
-            avvisi.append(f"MESSAGGI DOPO L'HANDOFF della chat {ruolo}: {voci} dal {dal} (ultimo commit di "
-                          f"{consegne}{', sessioni della mia catena' if ids else ''}) in {file}, dopo il merge della propria scorta: leggili TUTTI prima di lavorare "
-                          f"e confrontali con docs/DA-FARE.md (C291).")
-    return " ".join(avvisi)
 
 
 def promesse_aperte(riavvio=False):
@@ -832,9 +763,9 @@ def risposte_atlante():
 
 
 def aspetta_mario(riavvio=False):
-    # C369 (Mario 31/10 ~23:10): le righe di «## 0. Aspetta Mario» restano all'handoff; la sessione nuova parte SEMPRE
-    # verde (E245, Mario 1/11 01:45: il colore dice cosa fa adesso), le ricorda a Mario e cancella le sveglie della
-    # vecchia (solo quelle legate alla vecchia, mai delle altre chat).
+    # C369 (Mario 31/10 ~23:10): le righe di «## 0. Aspetta Mario» restano anche per una chat nuova della catena; questa
+    # parte SEMPRE verde (E245, Mario 1/11 01:45: il colore dice cosa fa adesso), le ricorda a Mario e cancella le
+    # sveglie della vecchia (solo quelle legate alla vecchia, mai delle altre chat).
     try:
         with open(os.path.join(CWD or ".", "docs", "DA-FARE.md"), encoding="utf-8") as f:
             testo = f.read()
@@ -848,13 +779,6 @@ def aspetta_mario(riavvio=False):
             righe.append(riga)
     principale = sum(1 for r in righe if re.search(r"(?:^|[\s·])(?:#|⭐|Principale )\d+\b", r))
     controlli = sum(1 for r in righe if CONTROLLO.match(r))
-    vecchia = ""
-    try:
-        with open(os.path.join(CWD or ".", "docs", "PASSAGGIO-CONSEGNE.md"), encoding="utf-8") as f:
-            m = re.search(r"^Sessione attuale: #\d+ \(dopo la #\d+ `(session_\w+)`", f.read(), re.M)
-        vecchia = f" (principale: `{m.group(1)}`)" if m else ""
-    except OSError:
-        pass
     if riavvio:  # C469 fase 2: al riavvio le righe e basta (titolo e sveglie li hai già sistemati al primo avvio)
         testa = (f"ASPETTA MARIO: {len(righe)} righe: " + " | ".join(r.strip()[2:][:160] for r in righe[:8]) + ". "
                  if righe else "ASPETTA MARIO: nessuna riga. ")
@@ -875,7 +799,7 @@ def aspetta_mario(riavvio=False):
                  "niente codice che dipende dalla risposta, né sveglie che ci lavorano sopra (solo lavori indipendenti): "
                  + " | ".join(stop[:5]) + ". " + testa)
     return (testa + f"SVEGLIE (E248): prima rifai tue (send_later, una per lavoro) quelle che servono ancora, poi cancella solo "
-            f"quelle con persistent_session_id = la sessione vecchia della tua chat{vecchia}; `send_later` bloccato (8 di 8) → non cancellarle.")
+            f"quelle con persistent_session_id = la sessione vecchia della tua chat; `send_later` bloccato (8 di 8) → non cancellarle.")
 
 
 # La versione del kit e delle Preferenze la controlla kit-check.py (C250, kit v23), che parte subito dopo.
@@ -1169,7 +1093,7 @@ def aspettano_te(catena="", quante=3):
 
 MEMORIA_RIAVVIO = "avvio-riavvio-frasi.json"  # C6 01-3: in .git/, le frasi fisse già stampate intere in questa sessione
 # C6 01-3: SOLO queste frasi si accorciano al riavvio (elenco chiuso: una frase nuova resta intera finché non entra qui).
-# Mai SCORTA/SCORTE, ATTENZIONE, messaggi dopo l'handoff, Aspetta Mario, né il ramo «avanti» (commit da inviare).
+# Mai SCORTA/SCORTE, ATTENZIONE, CHAT NUOVA, Aspetta Mario, né il ramo «avanti» (commit da inviare).
 FISSE = re.compile(r"RIAVVIO del contenitore, stessa sessione: |Avvio: ramo \S+ allineato a GitHub\. Fetch e merge già fatti "
                    r"dall'hook: non rifarli\.$|PROMESSE APERTE a Mario: \S+\.$")
 VISIBILE = 9000  # oltre ~10.000 caratteri Claude Code mostra solo l'inizio: una frase più in là non conta come «già detta»
@@ -1305,7 +1229,7 @@ if __name__ == "__main__":
         segno = ""
     riavvio = False
     avvisi, tempi = [], []
-    passi = ["ramo", "scorte", "altri rami", "messaggi di Mario", "Aspetta Mario", "da ripetere", "promesse", "pagella", "difetti dei giri"]
+    passi = ["ramo", "scorte", "altri rami", "chat nuova", "Aspetta Mario", "da ripetere", "promesse", "pagella", "difetti dei giri"]
     difetti = avvia_difetti()  # C505: in sottofondo, letto alla fine
 
     def fase(nome, funzione, *argomenti):
@@ -1331,14 +1255,14 @@ if __name__ == "__main__":
         avvisi.append(fase("scorte", controlla_scorta, mia))
         avvisi.append(segni_conflitto())  # E708 (Kit 81 di RVC, preso con C17 K4): dopo le scorte, che sono unioni
         avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
-        avvisi.append(fase("consegne superate", consegne_superate, mia))  # C575 E2
+        avvisi.append(fase("chat nuova", da_riprendere, mia))  # 21/12: sessione fuori da «## Catene» → riga «CHAT NUOVA»
         # C469 fase 2 (rapporto 14 voce 6): riavvio del contenitore = scorta di questa sessione già su GitHub, o «resume».
         # La conversazione c'è ancora: solo i dati di adesso, via le frasi fisse (~900 token a ogni riavvio).
         riavvio = GIA_PARTITA["si"] or (isinstance(dati, dict) and dati.get("source") == "resume")
         frase = ("RIAVVIO del contenitore, stessa sessione: le regole d'avvio le hai già; qui solo i dati di adesso."
                  if riavvio else
-                 "Leggi docs/ERRORI.md (diario degli errori) prima di lavorare. I «Prossimi passi» delle consegne sono "
-                 "un piano da ricontrollare, non un ordine: prima di ognuno l'occhio critico (già fatto? doppione? un file "
+                 "Leggi docs/ERRORI.md (diario degli errori) prima di lavorare. Il punto esatto in coda al file del lavoro "
+                 "(docs/lavori-in-corso/<C>.md) è un piano da ricontrollare, non un ordine: prima di ognuno l'occhio critico (già fatto? doppione? un file "
                  "o una voce che fa già quel lavoro? C333).")
         # C469 fase 3 (rapporto 11 voce 6): oltre ~10.000 caratteri Claude Code mostra solo l'inizio dell'avviso: prima
         # ATTENZIONE (ramo, scorta), poi messaggi di Mario e decisive, la frase fissa in fondo (al riavvio resta in testa)
@@ -1354,10 +1278,9 @@ if __name__ == "__main__":
             avvisi.append(f"LISTE NON STAMPATE (E330): {motivo}"
                           ": i file di adesso sono vecchi. Dopo fetch e merge riusciti rileggile: python3 -I "
                           ".claude/hooks/avvio-check.py --aspettano <tua catena> e python3 -I .claude/hooks/promesse.py "
-                          "--aperte; i messaggi di Mario dalla scheda d'avvio (tools/consegne.py avvio).")
+                          "--aperte.")
         else:
-            avvisi += [fase("messaggi di Mario", messaggi_dopo_handoff, mia),
-                       fase("Aspetta Mario", aspetta_mario, riavvio), fase("da ripetere", ripeti_avvio),
+            avvisi += [fase("Aspetta Mario", aspetta_mario, riavvio), fase("da ripetere", ripeti_avvio),
                        fase("scrematura", scrematura, riavvio),
                        fase("promesse", promesse_aperte, riavvio),
                        fase("risposte dell'Atlante", risposte_atlante)]
@@ -1374,7 +1297,8 @@ if __name__ == "__main__":
         avvisi.insert(0, f"ATTENZIONE avvio lento: oltre {TEMPO_HOOK} s ({', '.join(tempi + [FASE['ora'] + ' fermato'])})"
                          f"{'; non controllati: ' + mancano if mancano else ''}. Prima di lavorare rilancia: "
                          "AVVIO_A_MANO=1 python3 -I .claude/hooks/avvio-check.py < /dev/null dopo il push (la seconda volta è veloce: i rami sono già "
-                         "scaricati); poi leggi docs/ERRORI.md e le consegne.")
+                         "scaricati); poi leggi docs/ERRORI.md e il punto esatto in coda al file del lavoro "
+                         "(docs/lavori-in-corso/<C>.md).")
     finally:
         if difetti is not None and difetti.poll() is None:
             difetti.terminate()

@@ -25,7 +25,6 @@ tools/test-archivio-messaggi.py · AIzaSyA1234567890123456789012345
 # non è una chiave: è il pezzo dell'espressione regolare che riconosce i gettoni di GitHub
 .claude/hooks/scorta.py · github_pat_)[A-Za-z0-9_]{20,}",
 # non è posta: è l'inizio di un indirizzo git via SSH (`git@github.com:proprietario/repo`), con un repo finto
-tools/test-consegne.py · git@github.com
 # sito inventato, bersaglio di un comando che la guardia nega (la prova non usa la rete)
 casa/modelli/tools/test-guardia.py.modello · esempio.com
 # non è un sito: nel commento c'è scritto «https://…/Owner/Nome» coi puntini
