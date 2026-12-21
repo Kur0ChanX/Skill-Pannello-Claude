@@ -7,13 +7,15 @@ Uso: python3 -I tools/fine-turno.py [--domanda B380] [--cosa "<3 parole>"] [--ti
                                      [--registro FILE] [--progetto CARTELLA]
 Si lancia a lavoro finito e salvato, prima di scrivere a Mario. Niente bozza: il messaggio si scrive una volta sola.
 Stampa, saltando le parti vuote:
-- «DA SISTEMARE PRIMA»: lavoro non salvato su GitHub, e ciò che dicono gli hook veri dello Stop (GUARDA) fatti girare
+- «DA SISTEMARE PRIMA»: lavoro non salvato su GitHub, messaggi di Mario senza un esito scritto e «fatte» che non reggono più
+  (tools/richieste.py, C16), e ciò che dicono gli hook veri dello Stop (GUARDA) fatti girare
   adesso, tutti insieme: notifiche non lette, giri fermi, foto mai chieste, nastro, codice cambiato senza prove;
 - «GIÀ DETTO»: Mario non ha scritto dopo il mio ultimo messaggio (mi ha svegliata un'altra chat, una sveglia, un giro):
   le righe che ha già letto, da non ripetere (foto di Mario 21/12 21:55: «mi scrivi le cose due volte»);
 - «TITOLO»: il titolo da dare con set_session_title, se quello di adesso non va (giallo se il messaggio chiede a Mario);
 - «CONTROLLA»: per ogni domanda vecchia, vale ancora? (tools/riproponi.py). Superata: via la riga e si rilancia;
-- «FONDO»: le ultime righe del messaggio, da copiare così: domande riproposte (con `--domanda` solo le altre) e «⚠️
+- «FONDO»: le ultime righe del messaggio, da copiare così: domande riproposte (con `--domanda` solo le altre), «📋 Ti devo
+  ancora» (le sue richieste aperte, con le sue parole) e «⚠️
   Aspettano te», una volta sola per ogni suo messaggio; lista uguale all'ultima mostrata: una riga. Rilanciato nello stesso turno dà le stesse domande, finché le righe di Da fare non cambiano.
 Una domanda nuova si prepara prima con tools/domanda.py (forma, numero, riga). La forma del testo (link, sigle, promesse)
 la guarda lo Stop, che non ferma: la nota torna col messaggio dopo (.claude/hooks/nota-turno.py).
@@ -111,6 +113,39 @@ def riproposte(progetto, gitdir, titolo, nuove, dc, righe):
     return r.stdout.strip(), r.stderr.strip()
 
 
+def richieste(progetto):
+    """→ (cosa sistemare, blocco «📋 Ti devo ancora»): ogni messaggio di Mario ha un esito, ogni «fatta» regge ancora (C16)."""
+    try:
+        ri = modulo('richieste', 'tools', 'richieste.py')
+        chi = ri.scorta().sessione_di({})
+        ri.inizia(progetto, chi)
+        senza, giu = ri.mancano(progetto, chi), ri.cadute(progetto)
+        out = [f'messaggio di Mario {perche}: {ri.breve(q)}{"" if s == chi else f" (chat {s})"} «{t}…» → tools/richieste.py riga'
+               for q, s, perche, t in senza[:8]]
+        out += [f'altri {len(senza) - 8} messaggi senza esito: tools/richieste.py mancano'] if len(senza) > 8 else []
+        out += [f'richiesta che non regge più: {ri.breve(q)} «{p}» · {perche}' for q, p, perche in giu[:5]]
+        return out, ri.conto(progetto)
+    except Exception as e:  # noqa: BLE001
+        return [f'registro delle richieste rotto (tools/richieste.py): {type(e).__name__} {str(e)[:120]}'], ''
+
+
+def una_volta(gitdir, segno, blocco):
+    """Il blocco intero se è cambiato dall'ultimo messaggio di Mario, sennò una riga; rilanciato nello stesso turno, uguale."""
+    file = os.path.join(gitdir, 'ti-devo-visto.json')
+    try:
+        with open(file, encoding='utf-8') as f:
+            v = json.load(f)
+    except Exception:  # noqa: BLE001
+        v = {}
+    prima = v.get('prima', '') if v.get('segno') == segno else v.get('testo', '')
+    try:
+        with open(file, 'w', encoding='utf-8') as f:
+            json.dump({'segno': segno, 'testo': blocco, 'prima': prima}, f, ensure_ascii=False)
+    except OSError:
+        pass
+    return blocco.split('\n')[0] + ' (le stesse di prima)' if blocco and blocco == prima else blocco
+
+
 def main():
     a = argparse.ArgumentParser(description='Tutto ciò che va fatto e copiato prima del messaggio finale a Mario.')
     a.add_argument('--domanda', default='', help='domanda nuova nel messaggio (B380; più di una con la virgola)')
@@ -129,9 +164,10 @@ def main():
     sessione = os.path.splitext(os.path.basename(registro))[0]
     dati = {'session_id': sessione, 'transcript_path': registro, 'cwd': progetto, 'hook_event_name': 'Stop',
             'stop_hook_active': False, 'last_assistant_message': '✅ FATTO: fatto e provato.'}
+    senza_esito, devo = richieste(progetto)
     with ThreadPoolExecutor(max_workers=len(GUARDA)) as insieme:
         lavori = [insieme.submit(hook, n, t, dati, progetto) for n, t in GUARDA.items()] if registro else []
-        da_fare = [x for x in [non_salvato(progetto)] + [f.result() for f in lavori] if x]
+        da_fare = [x for x in [non_salvato(progetto)] + senza_esito + [f.result() for f in lavori] if x]
     if not registro:
         da_fare.append('registro della chat non trovato: notifiche, giri, foto e prove non controllati (passa --registro)')
 
@@ -177,7 +213,8 @@ def main():
         righe_dette = [r[:110] for t in detti for r in nt.righe_piene(t)]
         pezzi.insert(1 if da_fare else 0, 'GIÀ DETTO (Mario non ha scritto dopo: NON ripeterlo; solo il nuovo, in 1-3 righe; niente di nuovo per lui = '
                      'una riga):\n' + '\n'.join('- ' + r for r in righe_dette[-14:]))
-    fondo = [x for x in (blocchi, aspettano) if x]
+    devo = '' if detti else una_volta(gitdir, dc.segno_mario(gitdir), devo)
+    fondo = [x for x in (blocchi, devo, aspettano) if x]
     if fondo:
         pezzi.append('FONDO (copialo così, poi la riga «⚙️ Motore»):\n' + '\n\n───\n'.join(fondo))
     print('\n\n'.join(pezzi) or 'fine turno: niente da sistemare, niente da aggiungere')

@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 00:19 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 00:26 ora italiana)
 
-Sì, ma se non metto un verbo al futuro tu non le salvi? Cioè come funziona? Ho paura che ci dimentichiamo qualcosa se ci vuole per forza un verbo al futuro da parte mia.
+Secondo me ogni richiesta fatta che rimane tipo in ottimizzato, ovviamente, se no si crea veramente un caos di letture. Ogni richiesta, ogni funzione praticamente rimane in sospeso fin quando non viene completata e rimane fatta. Se no rimane in coda, se no rimane fatta parzialmente, se no e altre cose che ti inventi tu, che ci deve essere una coda di priorità delle cose da fare, è tipo uno schema, no? Uno schema, un piano lavoro, ecco, senza dimenticarci funzioni o richieste che ho fatto. Studiatela al meglio, che è importantissimo. Ovviamente non deve essere ottimizzata bene per non sprecare un'infinità di token, deve essere stabile.

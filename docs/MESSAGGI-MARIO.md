@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-21 10:49 · 01WTjqUtM4X1
-B365 1
-
 ## 2026-12-21 10:50 · 01WTjqUtM4X1
 Però attenzione, mi avevi detto che ragionando in inglese mi migliora le risposte. Ma l'hai detto tu, forse non ti ricordi alcune cose che mi dici e questo è un problema perché mi ripeti le domande e si creano conflitti. Attenzione.
 
@@ -121,3 +118,6 @@ Vai tutte e due come consiglio, però se sei sicuro che è ottimizzato al massim
 
 ## 2026-12-22 00:19 · 01WTjqUtM4X1
 Sì, ma se non metto un verbo al futuro tu non le salvi? Cioè come funziona? Ho paura che ci dimentichiamo qualcosa se ci vuole per forza un verbo al futuro da parte mia.
+
+## 2026-12-22 00:26 · 01WTjqUtM4X1
+Secondo me ogni richiesta fatta che rimane tipo in ottimizzato, ovviamente, se no si crea veramente un caos di letture. Ogni richiesta, ogni funzione praticamente rimane in sospeso fin quando non viene completata e rimane fatta. Se no rimane in coda, se no rimane fatta parzialmente, se no e altre cose che ti inventi tu, che ci deve essere una coda di priorità delle cose da fare, è tipo uno schema, no? Uno schema, un piano lavoro, ecco, senza dimenticarci funzioni o richieste che ho fatto. Studiatela al meglio, che è importantissimo. Ovviamente non deve essere ottimizzata bene per non sprecare un'infinità di token, deve essere stabile.

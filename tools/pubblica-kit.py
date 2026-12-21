@@ -286,6 +286,10 @@ def main(argv):
                 print(f'ferma: argomento sconosciuto «{resto[0]}»')
                 return 1
         riga, uscita = stato(da, senza)
+        if riga.startswith('da pubblicare'):  # C16: una richiesta di Mario segnata «fatta» che non regge più ferma l'uscita
+            c, u = programma('richieste.py', 'verifica')
+            if c:
+                riga, uscita = f'ferma: richiesta rotta: {(u.strip() or "richieste.py non parte").splitlines()[0][:200]}', 1
         print(riga)
         return uscita
     if argv == ['prepara']:
