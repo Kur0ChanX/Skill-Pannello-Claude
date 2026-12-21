@@ -409,8 +409,12 @@ def da_trascrizione(vid, meta, cartella, opz):
         f.write(f"# {meta['titolo']}\n{meta['canale']} · https://youtu.be/{vid} · "
                 f"trascrizione pubblica da {opz.fonte}: SOLO PARLATO, niente immagini\n\n{testo.strip()}\n")
     stato = carica_stato(cartella, vid, meta)
+    tempi = len(TEMPO.findall(testo))
     stato.update(metodo=f"trascrizione pubblica: {opz.fonte}", immagini=False, completo=True,
                  letto_il=datetime.date.today().strftime("%d/%m/%Y"))
+    stato["note"] = ["solo parlato: slide, codice e demo non visti",
+                     f"{tempi} tempi [MM:SS] nella trascrizione: i minuti citati sono precisi solo quanto la fonte"]
+    stato["note"] += opz.nota or []
     salva_stato(cartella, stato)
     return stato
 
@@ -432,7 +436,8 @@ def main(argv=None):
     p.add_argument("--da")
     p.add_argument("--a")
     p.add_argument("--da-trascrizione")
-    p.add_argument("--fonte", default="sito pubblico")
+    p.add_argument("--fonte", default="sito pubblico", help="indirizzo della pagina da cui viene la trascrizione")
+    p.add_argument("--nota", action="append", help="nota da salvare in fonte.json (si può ripetere)")
     p.add_argument("--prova", action="store_true")
     opz = p.parse_args(argv)
     g = Gemini(opz.modelli, opz.max_richieste)

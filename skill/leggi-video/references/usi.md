@@ -6,7 +6,8 @@ Riguardare il video costa una richiesta Gemini: fallo solo con lo zoom (`--chied
 
 Ogni volta che citi il video, metti il minuto come link: `[12:30](https://youtu.be/ID?t=750)`.
 Tieni separati «il video dice» e «il mio parere». Prezzi, versioni, limiti e stato «beta» cambiano:
-prima di usarli per una decisione, verificali con una ricerca web e scrivi data e fonte.
+prima di usarli per una decisione, verificali con una ricerca web e scrivi data e fonte. Vale la fonte
+ufficiale (listino o documentazione di chi vende il prodotto); blog e articoli solo se quella non c'è, e dillo.
 
 ## Domande sul video
 - Risposta corta, in italiano semplice, col minuto.
@@ -20,6 +21,8 @@ prima di usarli per una decisione, verificali con una ricerca web e scrivi data 
 ## «Prendi il meglio» / «cosa mi serve»
 - Da 3 a 7 punti che servono davvero alla persona e ai suoi progetti. Per ognuno: cosa, perché le serve,
   come usarlo subito (un passo pratico), minuto.
+- Adatta il passo pratico a come lavora la persona (per esempio dal telefono: cosa si può fare lì e dove si tocca).
+  Se il video non lo dice, cercalo nella documentazione ufficiale e scrivi che viene da lì, non dal video.
 - Lascia fuori pubblicità, cose già note e cose che non userà. Dì cosa hai lasciato fuori in una riga.
 
 ## «Studialo» / «spiegamelo»

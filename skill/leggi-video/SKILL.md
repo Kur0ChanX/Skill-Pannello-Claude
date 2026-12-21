@@ -66,15 +66,17 @@ vengono rifiutati dai controlli dei permessi. Invece:
 1. Ricerca web con il titolo (lo dà `https://www.youtube.com/oembed?format=json&url=LINK`) più
    «transcript»: diversi siti pubblicano le trascrizioni dei video famosi. Leggi la pagina e salva il testo
    in un file nello scratchpad.
-2. `python3 <skill>/scripts/leggi_video.py "LINK" --da-trascrizione FILE --fonte "nome del sito"`
-3. Scrivi tu `scheda.md` col formato di `references/formato-scheda.md`.
+2. `python3 <skill>/scripts/leggi_video.py "LINK" --da-trascrizione FILE --fonte "indirizzo della pagina"`
+   (aggiungi `--nota "..."` per ciò che va ricordato, per esempio «i minuti dopo 24:17 sono approssimativi»).
+3. Scrivi tu `scheda.md` col formato di `references/formato-scheda.md`. Mentre scrivi, controlla ogni numero
+   e ogni passo pratico nella trascrizione: qui il controllo del passo 5 lo fai già scrivendo.
 
 Di' chiaramente alla persona che hai letto solo il parlato: slide, codice e demo non sono stati visti.
 Se non trovi nessuna trascrizione, dillo e proponi Gemini.
 
 ## 5. Controlla la scheda (sempre, dopo una lettura nuova)
 
-La scheda la scrive un altro modello, ma ciò che dici alla persona è responsabilità tua.
+La scheda di Gemini la scrive un altro modello, ma ciò che dici alla persona è responsabilità tua.
 Leggi `scheda.md` intera, poi verifica con grep in `trascrizione.md` tre punti: un numero, un passo pratico,
 un'idea chiave. Correggi ciò che è sbagliato. Guarda le `note` di `fonte.json` (pezzi chiusi male, lettura
 tagliata, parlato tradotto perché Google blocca la copia alla lettera) e riportale se contano.

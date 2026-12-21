@@ -205,11 +205,14 @@ class FileFinali(Base):
         with open(testo, "w", encoding="utf-8") as fh:
             fh.write("Hello world")
         lv.metadati = lambda vid: META  # niente rete
-        rc = lv.main(["abcdefghijk", "--cartella", self.dir, "--da-trascrizione", testo, "--fonte", "sito"])
+        rc = lv.main(["abcdefghijk", "--cartella", self.dir, "--da-trascrizione", testo, "--fonte", "sito",
+                      "--nota", "minuti approssimativi"])
         self.assertEqual(rc, 0)
         st = json.loads(lv._testo(os.path.join(self.cart, "fonte.json")))
         self.assertEqual((st["immagini"], st["completo"]), (False, True))
         self.assertIn("SOLO PARLATO", self.leggi("trascrizione.md"))
+        self.assertIn("minuti approssimativi", st["note"])
+        self.assertIn("solo parlato: slide, codice e demo non visti", st["note"])
 
 
 class Controllo(unittest.TestCase):
