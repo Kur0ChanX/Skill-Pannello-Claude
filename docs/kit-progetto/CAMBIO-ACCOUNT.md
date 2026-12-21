@@ -1,7 +1,6 @@
 # Cambio account: i 3 passi di Mario (kit 27.2)
 
-Solo Mario può farli. Tutto il resto (consegne, push, titoli) lo fa la sessione che chiude.
-Titolo e testo «[AVVIO]» della sessione nuova sono sempre su GitHub, in `docs/PROSSIMA-SESSIONE.md` del progetto (repo e ramo nel suo `CLAUDE.md`).
+Solo Mario può farli. Tutto il resto (push, file del lavoro, titoli) lo fa la chat che chiude: niente testi da copiare.
 Nomi dei pulsanti presi dalle pagine di aiuto di Claude (lette il 23/10/2026): la finestra può cambiare un po' da account ad account.
 
 ## 1. Preferenze nel profilo
@@ -23,11 +22,10 @@ Perché: Claude cerca con Parallel, nelle chat normali e nelle sessioni dei prog
 5. Premi **Add**.
 - Rischio: le domande escono verso Parallel; Claude non ci mette mai nomi, chiavi o dati dei progetti.
 
-## 3. Aprire la sessione nuova
-Di solito la apre Claude da sola (`create_session`). Tocca a te solo a 8 sessioni di fila, al cambio account o se Claude te lo dice.
-1. Apri su GitHub `docs/PROSSIMA-SESSIONE.md` del progetto: dentro ci sono repo, ramo, motore, titolo e testo «[AVVIO]».
-2. Apri https://claude.ai/code e scegli repo e ramo scritti nel file; il motore come dice il file (l'impegno non serve sceglierlo).
-3. Incolla il testo «[AVVIO]» e invia. La sessione si dà da sola il titolo scritto nel file.
+## 3. Riaprire la chat nell'altro account
+Serve solo al cambio account (o se una chat si è rotta): di solito la chat resta sempre la stessa.
+1. Apri https://claude.ai/code con l'altro account e scegli il repo del progetto (è scritto nel suo `CLAUDE.md`; il ramo lo sceglie la chat da sola).
+2. Scrivi solo il nome della chat (es. «Casa del Kit») e invia: riparte da sola dal punto esatto e si dà il titolo giusto.
 
 ## Solo la prima volta su un account nuovo
 - **GitHub collegato** (senza, le sessioni non leggono e non salvano i progetti): apri https://claude.ai/connect-github e premi **Connect** (o **Authorize**) con l'utente GitHub giusto; poi installa l'app «Claude» sui repository dei progetti: https://github.com/apps/claude/installations/select_target → scegli il proprietario → **All repositories** (o solo quelli dei progetti) → **Install** (se c'è già: **Configure** e controlla le spunte).

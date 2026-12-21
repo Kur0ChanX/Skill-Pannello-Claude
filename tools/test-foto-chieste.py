@@ -114,7 +114,7 @@ try:
     controlla(hook(prog, reg, secondo_giro=True)[0] == 0, "secondo giro: silenzio")
     controlla(hook(prog, reg)[0] == 2, "turno dopo, ancora aperte: ferma di nuovo")
 
-    # 3 · Modo --aperte (consegne): uscita 1 e le cartelle.
+    # 3 · Modo --aperte: uscita 1 e le cartelle.
     codice, _, uscita = hook(prog, None, argomenti=("--aperte", "--trascrizione", reg.file))
     controlla(codice == 1 and "archivio/C1/foto-609/ (2 file)" in uscita, "--aperte: uscita 1 con le cartelle")
 

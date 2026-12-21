@@ -67,7 +67,7 @@ try:
               "Write su un file che c'è già passa")
     for libero in ("docs/lavori-in-corso/C1.md", "docs/misure/m.json", "docs/piani-finiti/p.md",
                    "docs/kit-progetto/pacchetto/P.md", "docs/kit-progetto/NUOVO-DEL-KIT.md", "archivio/C1/foto.md", "app/src/nuovo.js",
-                   "docs/PROSSIMA-SESSIONE.md", "docs/CHI-FA-COSA.md", "docs/kit-progetto/REGOLE.md.prima-del-kit",
+                   "docs/CHI-FA-COSA.md", "docs/kit-progetto/REGOLE.md.prima-del-kit",
                    "docs/ERRORI.md.prima-del-kit"):  # C511 p.7: file del kit e copie di prima del kit
         controlla(hook(prog, "Write", {"file_path": os.path.join(prog, libero)}) == "", "libero: " + libero)
     controlla(hook(prog, "Write", {"file_path": os.path.join(base, "fuori", "docs", "X.md")}) == "",
@@ -84,9 +84,9 @@ try:
     git(prog, "add", "docs/STAGED.md")
     controlla("docs/STAGED.md" in hook(prog, "Bash", {"command": "git commit -qm x"}),
               "git commit con file nuovo già aggiunto: fermato")
-    scrivi(prog, "docs/PROSSIMA-SESSIONE.md")  # C511 p.7: prima consegna, creato con un comando
+    scrivi(prog, "docs/CHI-FA-COSA.md")  # C511 p.7: creato con un comando
     scrivi(prog, "docs/DA-FARE.md.prima-del-kit")
-    controlla(hook(prog, "Bash", {"command": "git add -A"}) == "", "p.7: PROSSIMA-SESSIONE e .prima-del-kit al git add: passano")
+    controlla(hook(prog, "Bash", {"command": "git add -A"}) == "", "p.7: CHI-FA-COSA e .prima-del-kit al git add: passano")
     scrivi(prog, "docs/lavori-in-corso/C2.md")
     controlla(hook(prog, "Bash", {"command": "git -C . add docs"}) == "", "solo file liberi o già visti: passa")
     git(prog, "add", "-A")

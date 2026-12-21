@@ -20,5 +20,5 @@ done
 [ -n "$senza" ] || exit 0
 grep -qF "$segno" "$f" 2>/dev/null && exit 0
 mkdir -p "$HOME/.claude"
-printf '\n%s\n⚠️ Il progetto %s non ha il kit Ynoy (manca docs/kit-progetto/). Dillo a Mario nel primo messaggio e segui le sue Preferenze sul kit; intanto valgono le regole di catena: passaggio di consegne a ~300.000 token, consegne scritte, aspetta Mario.\n' \
+printf '\n%s\n⚠️ Il progetto %s non ha il kit Ynoy (manca docs/kit-progetto/). Dillo a Mario nel primo messaggio e segui le sue Preferenze sul kit; intanto valgono le regole di catena: la chat si riassume da sola e continua, lo stato sta nel file del lavoro, aspetta Mario.\n' \
   "$segno" "$senza" >>"$f"

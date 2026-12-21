@@ -176,7 +176,7 @@ c, err = stop_media(RICORDO, [("mario", "[AVVIO]")], sessione="c9c6a68f-locale",
 controlla(c == 2 and "archivio/c1/colori.png" in err, "cloud: catena dall'id dell'ambiente, foto da rimandare", f"{c} {err}")
 c, err = stop_media(RICORDO, [("mario", "[AVVIO]")], sessione="c9c6a68f-locale", remoto="cse_altra")
 controlla(c == 0 and not err, "cloud: sessione fuori dalla tabella = niente catena, passa", f"{c} {err}")
-# Rodato dal vivo (09/11, Risparmio 10): righe «Catena N → M» (dopo un handoff) e la riga corta «⚠️ Aspettano te».
+# Rodato dal vivo (09/11, Risparmio 10): righe «Catena N → M» (dopo un cambio account) e la riga corta «⚠️ Aspettano te».
 open(os.path.join(TMP, "archivio", "c1", "logo.png"), "w").write("x")
 with open(os.path.join(TMP, "docs", "DA-FARE.md"), "w") as f:
     f.write("# Da fare\n## 0. Aspetta Mario\n- 09/11 · 💛 Scorte 70 → 71 · colori del logo (`archivio/c1/logo.png`): 1 · 2.\n\n## 1. Altro\n")
@@ -230,7 +230,7 @@ controlla(c == 0 and not err, "posto senza link al secondo giro: passa", f"{c} {
 GIUSTO = VERO.replace("1. Apri l'Atlante e tocca 🔄.", "1. Apri l'Atlante https://atlante.esempio.test/#bacheca e tocca 🔄.")
 GIUSTO = GIUSTO.replace("2. Vai in «📌 Bacheca» › **B125**: rispondi «1».", "2. Vai in «📌 Bacheca» › **B125**:\n   https://atlante.esempio.test/#bacheca")
 passa(GIUSTO, "link sulla stessa riga o sulla riga subito dopo: passa")
-for frase in ("- A3 entra nella v170 e la v169 resta piccola.", "- La sessione nuova la apri tu da docs/PROSSIMA-SESSIONE.md.",
+for frase in ("- A3 entra nella v170 e la v169 resta piccola.", "- La chat nuova la apri tu col nome della catena.",
               "- Vai col consiglio 1.", "- L'app si apre da sola.", "> Mario: «apri l'Atlante»",
               "```\napri la pagina\nvai su GitHub\n```", "Ho capito: vuoi che apra la Bacheca: apri l'Atlante.",
               "1. Apri la cartella «Prove» (è sul desktop).", "1. Apri «Prove - Stato» dall'icona sul PC.",
