@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (21/12/2026 13:22 ora italiana)
+# Ultimo messaggio di Mario (21/12/2026 13:36 ora italiana)
 
-1 b370
+Vorrei aggiungere nel kit che le versioni, allora, tutte le app dovrebbero avere delle versioni, come alla fine anche RVC, però vorrei che in modo progressivo delle versioni dell'app, ovviamente magari puoi creare anche una skill o qualcosa del genere per le mie app, che va praticamente, arriva alla versione 1 quando il programma è già arrivato, diciamo, al goal ed è stabile, e quindi che va in progressione, magari 0.1, magari gli aggiornamenti minori vanno di virgola, o magari ad esempio 0.1 punto 1, il punto 1 finale magari è un aggiornamento minore, magari se fa il passaggio dal 0.1 al 0.2 magari un aggiornamento maggiore, ecco. Come si fanno nelle app alla fine professionali, e poi con tutto lo storico di quello che è stato aggiunto come nell'app RVC, ecco.
