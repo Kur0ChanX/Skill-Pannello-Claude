@@ -329,7 +329,7 @@ def pezzi_comando(cmd, filtra):
     return ps
 
 
-CODICE = ('sforzo/', 'sessioni/', 'tools/', 'ambiente/', '.claude/')
+CODICE = ('sessioni/', 'tools/', 'ambiente/', '.claude/')
 CARTA = ('docs/DA-FARE', 'docs/CHI-FA-COSA', 'docs/ERRORI', 'docs/MESSAGGI-MARIO', 'docs/ULTIMA-RISPOSTA',
          'docs/PROSSIMA-SESSIONE', 'docs/DIARIO', 'docs/per-il-kit/', '.claude/riassunti/')
 CHAT_T = {'mcp__claude-code-remote__' + x for x in

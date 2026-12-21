@@ -168,7 +168,6 @@ for rel in (".claude/hooks/spreco-token.py", "tools/gemello-token.py", "tools/re
     os.makedirs(os.path.join(COPIA, os.path.dirname(rel)), exist_ok=True)
     shutil.copy(os.path.join(RADICE, rel), os.path.join(COPIA, rel))
 subprocess.run(["git", "init", "-q", COPIA], check=True)
-NEGOZIO = tempfile.mkdtemp()
 TURNO = os.path.join(CART, "turno.jsonl")
 with open(TURNO, "w", encoding="utf-8") as f:
     for v in (mario("ciao", "2026-11-03T09:00:00.000Z", "t1"), ass("h1", "claude-opus-5-5", (100000, 0, 0, 100), "2026-11-03T09:01:00.000Z"),
@@ -180,7 +179,7 @@ def tre(sess):
     reg = json.loads(misura(COPIA, FINTO, "--json", script=os.path.join(COPIA, "tools", "registro.py")).stdout)["voci"]["spesa_chat_usd"]
     gem = modulo(os.path.join(COPIA, "tools", "gemello-token.py"), "gemello_" + sess).costo("claude-opus-5-5", inp=1_000_000)
     amb = dict(os.environ, CLAUDE_PROJECT_DIR=COPIA, CLAUDE_CODE_ACCOUNT_UUID="conto-A", SPRECO_OGGI="2026-11-03",
-               SPRECO_NO_GIT="1", SPRECO_STORE=NEGOZIO)
+               SPRECO_NO_GIT="1")
     subprocess.run([sys.executable, "-I", os.path.join(COPIA, ".claude", "hooks", "spreco-token.py"), "fine"],
                    input=json.dumps({"session_id": sess, "transcript_path": TURNO}), capture_output=True, text=True, timeout=30, env=amb)
     with open(os.path.join(COPIA, ".git", "consumo", f"2026-11-03-{sess}.json"), encoding="utf-8") as f:

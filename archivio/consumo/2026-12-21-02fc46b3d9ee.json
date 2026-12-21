@@ -2,12 +2,11 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-21",
-"turni": 65,
-"peso": 27651889,
-"uscita": 893983,
+"turni": 67,
+"peso": 28679437,
+"uscita": 934199,
 "contesto_max": 343089,
 "anomalie": [
-"42k token scritti in un turno",
 "33k token scritti in un turno",
 "26k token scritti in un turno",
 "59k token scritti in un turno",
@@ -16,25 +15,26 @@
 "95k token scritti in un turno",
 "4 aiutanti in un turno",
 "42k token scritti in un turno",
-"5 aiutanti in un turno"
+"5 aiutanti in un turno",
+"39k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 15,
-"strumenti": 932,
+"strumenti": 979,
 "motori": {
-"opus": 27651889
+"opus": 28679437
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1910,
-199733133,
-2565401,
+2014,
+206997962,
+2645306,
 0,
-893983
+934199
 ]
 },
-"costo": 78.3571,
+"costo": 81.2541,
 "costo_fredde": 6.6313,
 "memoria_scaduta": 4,
 "ricreati": 828912,
@@ -76,10 +76,12 @@
 "Stop 4 · Notifica non letta (in coda": 3,
 "Stop 6 · Domanda ripetuta (Mario 27/10: «non": 3,
 "Stop 6 · Cose rimaste indietro (C16; Mario": 3,
-"Stop 7 · Segno delle domande nel titolo": 5,
+"Stop 7 · Segno delle domande nel titolo": 6,
 "Stop 6 · Scheda della pagina mancante (E53;": 1,
 "Stop 9 · Promessa a Mario senza voce": 2,
-"Stop 6 · Domanda a Mario poco chiara": 1
+"Stop 6 · Domanda a Mario poco chiara": 1,
+"Stop 7 · Il turno finisce con una": 1,
+"Stop 10 · 📸 Foto o video di": 1
 },
 "esempi_blocchi": {
 "Stop 7 · Scheda della pagina mancante (E53;": [
@@ -149,8 +151,8 @@
 ],
 "Stop 7 · Segno delle domande nel titolo": [
 "19:14 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r29 ❓1 · domanda B374» (era «📗 🧩 Casa del Kit r29 ❓1 · domanda B374»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande ",
-"19:14 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r29 ❓1 · domanda B374» (era «📗 🧩 Casa del Kit r29 ❓1 · domanda B374»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande ",
-"19:47 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r29 ❓1 · domanda B375» (era «📗 🧩 Casa del Kit r29 ❓1 · domanda B375»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande "
+"19:47 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r29 ❓1 · domanda B375» (era «📗 🧩 Casa del Kit r29 ❓1 · domanda B375»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande ",
+"20:21 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r30 ❓1 · Serbatoio» (era «📗 🧩 Casa del Kit r30 ❓1 · Serbatoio»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande e cose"
 ],
 "Stop 6 · Scheda della pagina mancante (E53;": [
 "19:11 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B374 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» "
@@ -161,6 +163,12 @@
 ],
 "Stop 6 · Domanda a Mario poco chiara": [
 "20:06 · Domanda a Mario poco chiara («❓ **DOMANDE** **B376** · Cosa facciamo del Serbatoio? 1. Tol», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le sce"
+],
+"Stop 7 · Il turno finisce con una": [
+"20:20 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «📗 🧩 Casa del Kit r30 ❓1 · Serbatoio»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo"
+],
+"Stop 10 · 📸 Foto o video di": [
+"20:20 · 📸 Foto o video di questa sessione in archivio/, non mandati a Mario e senza riga in «## 0. Aspetta Mario» (C516, E498): archivio/C13/ (1 file). Per Mario → mandali ORA con la domanda, oppure scrivi su"
 ]
 }
 }
