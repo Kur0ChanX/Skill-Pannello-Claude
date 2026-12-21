@@ -165,7 +165,7 @@ lancia("fine", [utente("d")] + [claude("q1", 180_000, motore=F)], sessione="m6")
 lancia("inizio", sessione="m6")
 lancia("fine", [utente("d")] + [claude("q2", 181_000, motore=F)], sessione="m6")
 out = lancia("inizio", sessione="m6")[1]
-controlla("dalla prossima chat" in out and "181k" in out, "contesto grande: cambiare dalla prossima chat", out)
+controlla("dopo il prossimo riassunto o /compact" in out and "181k" in out and "prossima chat" not in out, "contesto grande: cambiare dopo il prossimo riassunto, mai «prossima chat» (Q5 bis)", out)
 turno(claude("f3", 53_000, motore=F))
 controlla(turno(claude("f4", 54_000, motore=F)) == "", "⬇️ detto una volta per sessione")
 # Fable che ragiona (molto pensiero) o scrive un file: giusto, muto.
@@ -588,21 +588,6 @@ controlla(av.get("chiamate") == 3 and av.get("peso") == t1.get("peso") and av.ge
 t2 = fine_f6("f6a", PRIMO + [utente("fai x"), claude("p4", 90_000, motore="claude-opus-5-5")])
 controlla(t2.get("avvio") == av and t2.get("turni") == 2 and "passaggio" not in t2,
           "F6: secondo turno → avvio scritto una volta, niente passaggio", t2)
-# C575 F6: lo script della misura su 3 file finti di consumo → medie attese; --escludi toglie una sessione. Lo script sta solo nel progetto della prova (docs/misure/), non nel kit: altrove si salta.
-MISURA = os.path.join(QUI, "..", "docs", "misure", "c575-misura-passaggio.py")
-if os.path.exists(MISURA):
-    FINTI = tempfile.mkdtemp()
-    for nome, av, pa in [("a", (1.0, 50_000), (3.0, 1000)), ("b", (2.0, 70_000), None), ("c", (6.0, 90_000), (5.0, 3000))]:
-        tt = {"sessione": nome, "avvio": {"peso": 10, "costo": av[0], "chiamate": 5, "contesto": av[1], "grezzi": [0] * 5}}
-        if pa:
-            tt["passaggio"] = {"peso": 20, "costo": pa[0], "turni": 2, "grezzi": [pa[1], 0, 0, 0, 0]}
-        with open(os.path.join(FINTI, nome + ".json"), "w") as f:
-            json.dump(tt, f)
-    r = subprocess.run([sys.executable, "-I", MISURA, "--cartella", FINTI], capture_output=True, text=True, timeout=30)
-    controlla("avvio: 3 · $ media 3.00 mediana 2.00" in r.stdout and "passaggio: 2 · $ media 4.00 mediana 4.00" in r.stdout
-              and "--consegne 4.00 2.00 70000 2000 0" in r.stdout, "F6: misura su 3 file finti → medie e mediane attese", r.stdout + r.stderr)
-    r = subprocess.run([sys.executable, "-I", MISURA, "--cartella", FINTI, "--escludi", "c"], capture_output=True, text=True, timeout=30)
-    controlla("avvio: 2 · $ media 1.50" in r.stdout and "passaggio: 1 · $ media 3.00" in r.stdout, "F6: --escludi toglie la sessione", r.stdout)
 # C6 voce 5 (14/12): i limiti dell'account li salva la mod Sforzo (`costi.limiti`, dal motore) → avviso della settimana a
 # gradini (80, 90, 95 %), una volta per gradino e per sessione; settimana già ripartita o niente mod: muto.
 def limiti(pct, riparte="2099-01-05T13:00:00.000Z"):

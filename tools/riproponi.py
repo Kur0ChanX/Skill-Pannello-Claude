@@ -19,6 +19,7 @@ import glob
 import datetime
 import importlib.util
 import json
+import math
 import os
 import re
 import subprocess
@@ -69,13 +70,75 @@ DATA = re.compile(r'^\s*-\s*(\d{1,2})/(\d{1,2})\b')
 CODICE = re.compile(r'[❓👉] *([A-Z]\d+)\b')
 
 
+# E62 (21/12): B365 (30/11, «pensa in italiano») rifatta contro B361 (20/12, ragionamento in inglese): il «vale ancora?»
+# guardava solo il lavoro della riga, e le risposte di Mario sono numeri. Anche le risposte di Mario sullo stesso tema in
+# TUTTI i diari (righe con «N» e un altro B<n>): parole in comune (prime 6 lettere), pesate per rarità (coseno).
+PAROLA = re.compile(r'[a-zàèéìòù]{5,}', re.I)
+COMUNI = frozenset('''adesso altra altre altri altro ancora anche avere basta bisogno cambio chiede chiesta chiesto
+    consiglio cosa cose dalla dalle dallo della delle dello domanda domande dopo fatto fatta faccio fatte prima quando
+    quello quella quelle quelli questa queste questo quindi resta resto serve sempre senza sotto sopra tutte tutti tutto
+    mario claude regola regole lavoro lavori niente nella nelle nello sulla sulle sullo perché ogni solo stesso stessa
+    vuoi'''.split())
+RISPOSTA = re.compile(r'^\s*-\s*\d{1,2}/\d{1,2}\b.*«\d+»')
+
+
+def radici(testo):
+    return {p.lower()[:6] for p in PAROLA.findall(testo) if p.lower() not in COMUNI}
+
+
+def stesso_tema(riga, progetto, quante=3, soglia=0.1):
+    """Le risposte di Mario (diari di docs/lavori-in-corso e docs/piani-finiti) sullo stesso tema della riga, dalla più
+    vicina: «<file>:<riga> · <testo>». Vicinanza = coseno delle parole in comune (almeno 2), pesate per rarità su tutte
+    le righe dei diari: le righe lunghe non vincono solo perché lunghe. Mai la riga della stessa domanda."""
+    m = TIPO.search(riga)
+    mie = radici(riga[m.end():]) if m else set()
+    if len(mie) < 2:
+        return []
+    tutte, risposte = [], []
+    for f in sorted(glob.glob(os.path.join(progetto, 'docs', 'lavori-in-corso', '*.md'))
+                    + glob.glob(os.path.join(progetto, 'docs', 'piani-finiti', '*.md'))):
+        try:
+            with open(f, encoding='utf-8') as d:
+                for n, testo in enumerate(d, 1):
+                    r = radici(testo)
+                    tutte.append(r)
+                    if RISPOSTA.search(testo) and set(re.findall(r'\bB(\d+)\b', testo)) - {m.group(1)}:
+                        risposte.append((f'{os.path.relpath(f, progetto)}:{n}', testo.strip(), r))
+        except (OSError, UnicodeDecodeError):
+            continue
+    volte = {}
+    for r in tutte:
+        for w in r:
+            volte[w] = volte.get(w, 0) + 1
+
+    def peso(w):
+        return math.log((len(tutte) + 1) / (volte.get(w, 0) + 1))
+
+    norma = math.sqrt(sum(peso(w) ** 2 for w in mie)) or 1
+    punti = []
+    for dove, testo, r in risposte:
+        comuni = mie & r
+        if len(comuni) >= 2:
+            coseno = sum(peso(w) ** 2 for w in comuni) / (norma * (math.sqrt(sum(peso(w) ** 2 for w in r)) or 1))
+            if coseno >= soglia:
+                punti.append((coseno, dove, testo))
+    punti.sort(reverse=True)  # dalla più vicina (coseno, poi file e riga)
+    return [f'{dove} · {testo[:150]}' for _, dove, testo in punti[:quante]]
+
+
 def da_controllare(riga, progetto, oggi=None):
     """Mario 20/12 («verificare le domande riproposte vecchie se sono sempre valide … se rispondo possono creare
     conflitti perché magari abbiamo già scritto sul codice»): i commit sul suo lavoro dopo la data della riga, per chi
     ripropone (stderr, mai a Mario)."""
+    tema = stesso_tema(riga, progetto) if TIPO.search(riga) else []
+    if tema:
+        tema = ([f'TEMA B{TIPO.search(riga).group(1)} (E62: stesso tema in altri lavori? leggi prima di rifarla): risposte '
+                 'di Mario con parole in comune:'] + tema
+                + ['Una risposta più nuova della domanda che decide la stessa cosa: superata (togli la riga e dillo). In '
+                   'conflitto: rifalla dicendo cosa avevi scelto e quando.'])
     m, c = DATA.search(riga), CODICE.search(riga)
     if not m or not c:
-        return ''
+        return '\n'.join(tema)
     oggi = oggi or datetime.date.today()
     anno = oggi.year if (int(m[2]), int(m[1])) <= (oggi.month, oggi.day) else oggi.year - 1
     # 20/12 23:2x: «--since=AAAA-MM-GG» git lo legge all'ora di ADESSO (saltava i commit di quel giorno) → da mezzanotte;
@@ -92,7 +155,7 @@ def da_controllare(riga, progetto, oggi=None):
                       + (f' (leggi la coda di {dove[1]}):' if diario and out else ':'),
                       out or '(nessuno)',
                       'Superata, con prova: togli la riga e dillo in una riga. In conflitto col codice: riscrivila col '
-                      'fatto nuovo. Nel dubbio resta.'])
+                      'fatto nuovo. Nel dubbio resta.'] + tema)
 
 
 def blocco_cosa(riga):

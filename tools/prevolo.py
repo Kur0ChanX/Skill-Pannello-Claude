@@ -13,14 +13,16 @@ Stop ha un hook che qui non è classificato: mai un «tutto bene» falso.
   stesso ingresso dello Stop: nessuna copia delle regole. Un errore dentro `main` qui si vede (lo Stop lo ingoierebbe).
 - Niente effetti: gli hook girano in una cartella temporanea con le COPIE di ciò che leggono (docs/DA-FARE.md,
   docs/CHI-FA-COSA.md, .claude/progetto.json, .claude/riassunti/, memoria in .git: domande-ultime.json, scorta-msg.md,
-  promesse-viste.json; `archivio/` solo da leggere) e una trascrizione finta: la coda del registro della chat (gli
-  ultimi 2 MB, come titolo-giallo.py) più la bozza come ultimo messaggio dell'assistente. Lo stato vero non cambia.
+  promesse-viste.json, riproposta-*.json; `archivio/` solo da leggere) e una trascrizione finta: la coda del registro
+  della chat (gli ultimi 2 MB, come titolo-giallo.py) più la bozza come ultimo messaggio dell'assistente. Lo stato vero
+  non cambia. `stop_hook_active` come lo Stop vero: True se il turno è ripartito da un blocco dello Stop (registro).
 - Registro della chat: `--registro`, sennò il .jsonl più recente di ~/.claude/projects/<cartella del progetto>/ (come
   tools/titolo.py). Senza registro titolo-giallo non si può controllare (titolo del turno): «non controllato».
 Prova: python3 -I tools/test-prevolo.py
 """
 import argparse
 import contextlib
+import glob
 import importlib.util
 import io
 import json
@@ -64,7 +66,8 @@ FUORI = {
     'kit-aggiorna': 'aggiorna il kit in sottofondo (rete, git), non guarda il testo e non ferma mai',
 }
 HOOK = re.compile(r'\.claude/hooks/([\w.-]+)\.py')
-MEMORIA_GIT = ('domande-ultime.json', 'scorta-msg.md', 'promesse-viste.json')
+# C16 trappola 7 (21/12): anche la riproposta (vista e giro): senza, il pre-volo la chiedeva quando lo Stop vero passava
+MEMORIA_GIT = ('domande-ultime.json', 'scorta-msg.md', 'promesse-viste.json', 'riproposta-*.json')
 
 
 class Scaduto(BaseException):
@@ -130,7 +133,8 @@ def prepara(progetto, finta, registro, bozza):
     subprocess.run(['git', 'init', '-q', finta], check=True, capture_output=True, timeout=10, env=senza_git(os.environ))
     vera = cartella_git(progetto)
     for nome in MEMORIA_GIT if vera else ():
-        copia(os.path.join(vera, nome), os.path.join(finta, '.git', nome))
+        for da in glob.glob(os.path.join(vera, nome)):
+            copia(da, os.path.join(finta, '.git', os.path.basename(da)))
     os.makedirs(os.path.join(finta, 'tmp'))
     trascrizione = os.path.join(finta, 'registro.jsonl')
     with open(trascrizione, 'wb') as f:
@@ -223,6 +227,37 @@ def controlla(bozza, progetto, registro=None, solo=None):
                 os.unlink(collegamento)  # solo il collegamento: l'archivio vero non si tocca
 
 
+def secondo_giro(trascrizione):
+    """`stop_hook_active` vero (C16 trappola 7, 21/12; prima sempre False): True se il turno di adesso è ripartito da un
+    blocco dello Stop. All'indietro nel registro, saltate risposte, esiti degli strumenti e note: la prima voce che ha
+    avviato il turno è un «Stop hook feedback» → True; un messaggio vero (Mario, una sveglia, una notifica) → False."""
+    try:
+        with open(trascrizione, 'rb') as f:
+            righe = f.read().split(b'\n')
+    except OSError:
+        return False
+    for riga in reversed(righe):
+        try:
+            d = json.loads(riga)
+        except ValueError:
+            continue
+        if not isinstance(d, dict) or d.get('type') != 'user':
+            continue
+        contenuto = (d.get('message') or {}).get('content')
+        testo = contenuto if isinstance(contenuto, str) else ''
+        if isinstance(contenuto, list):
+            if any(isinstance(b, dict) and b.get('type') == 'tool_result' for b in contenuto):
+                continue
+            testo = ''.join(str(b.get('text') or '') for b in contenuto if isinstance(b, dict))
+        riscontro = d.get('hookFeedback') if isinstance(d.get('hookFeedback'), dict) else {}
+        if riscontro.get('event') == 'Stop' or testo.lstrip().startswith('Stop hook feedback:'):
+            return True
+        if d.get('isMeta'):
+            continue
+        return False
+    return False
+
+
 def _controlla(bozza, progetto, registro, da_fare, finta, fermate, mancati, girati):
     """Il pre-volo dentro il progetto finto `finta`: prepara, poi un hook alla volta col tetto di tempo."""
     try:
@@ -231,7 +266,7 @@ def _controlla(bozza, progetto, registro, da_fare, finta, fermate, mancati, gira
         return fermate, mancati + [f'non controllato: progetto finto non pronto ({type(e).__name__}: {e})'], girati
     sessione = os.path.splitext(os.path.basename(registro))[0] if registro else 'prevolo'
     dati = {'session_id': sessione, 'transcript_path': trascrizione, 'cwd': finta, 'hook_event_name': 'Stop',
-            'stop_hook_active': False, 'last_assistant_message': bozza}
+            'stop_hook_active': secondo_giro(trascrizione), 'last_assistant_message': bozza}
     amb = senza_git(os.environ)
     amb.update(CLAUDE_PROJECT_DIR=finta, TMPDIR=os.path.join(finta, 'tmp'), TITOLO_GIALLO_STATO=os.path.join(finta, 'tmp'))
     fine = time.monotonic() + TUTTO
