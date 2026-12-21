@@ -244,7 +244,30 @@ class Kit:
             os.chmod(dove, stat.S_IMODE(os.stat(self.su_disco(p if self.file_vero(p) else self.da(p))).st_mode))
             if any(s.encode() in dati for s in SEGNAPOSTO):
                 rimasti.append(('segnaposto rimasto nel progetto finto', p))
+        self.come_vero(cartella)
         return rimasti
+
+    def come_vero(self, cartella):
+        """Un progetto vero ha l'elenco dei file installati e hook suoi: senza, le prove che lì sono rosse qui non si vedono (E68)."""
+        righe = [f"{self.impronta16(p)}  {self.impronta16(p) if self.tipi[p] == 'uguale' else '-'}  {p}\n" for p in sorted(self.tipi)]
+        elenco = os.path.join(cartella, 'docs', 'kit-progetto', 'INSTALLATO.txt')
+        os.makedirs(os.path.dirname(elenco), exist_ok=True)
+        with open(elenco, 'w', encoding='utf-8') as f:
+            f.write(''.join(righe))
+        dove = os.path.join(cartella, '.claude', 'settings.json')
+        if not os.path.isfile(dove):
+            return
+        with open(dove, encoding='utf-8') as f:
+            impostazioni = json.load(f)
+        with open(os.path.join(cartella, '.claude', 'hooks', 'solo-di-qui.py'), 'w', encoding='utf-8') as f:
+            f.write('"""Hook finto dello Stop, solo di questo progetto: non fa niente."""\n')
+        gruppi = impostazioni.setdefault('hooks', {}).setdefault('Stop', [])
+        if not gruppi:
+            gruppi.append({'hooks': []})
+        gruppi[0]['hooks'].append(  # senza la guardia «se il file c'è»: gli hook dei progetti sono spesso scritti così
+            {'type': 'command', 'command': 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/solo-di-qui.py"', 'timeout': 10})
+        with open(dove, 'w', encoding='utf-8') as f:
+            json.dump(impostazioni, f, ensure_ascii=False, indent=2)
 
 
 def radice():
