@@ -1,7 +1,6 @@
 ---
-name: leggi-video
-disable-model-invocation: true  # parte solo a comando: /leggi-video LINK (Mario 21/12: kit leggero)
-description: "Legge a fondo un video di YouTube, sia il parlato sia ciò che si vede (slide, codice, schemi, demo), e lo salva in una scheda completa da riusare per domande, «prendi il meglio», studio, lezioni e idee per migliorare il kit. Usala ogni volta che arriva un link YouTube (youtube.com, youtu.be, shorts, live) o si parla di un video già letto, e la richiesta è studiarlo, leggerlo, guardarlo, riassumerlo, spiegarlo, tradurlo, farne una lezione, rispondere a domande o prenderne spunto: anche se non nomina skill o schede. Prima di guardare il video controlla se la lettura esiste già."
+name: youtube
+description: "Studia a fondo un video YouTube (parlato + slide, codice, demo) e salva la scheda. Usala per un link YouTube o frasi come «guarda/leggi/studia questo video su YouTube», o un video già letto."
 ---
 
 # Leggi video
