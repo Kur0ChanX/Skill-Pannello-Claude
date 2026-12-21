@@ -21,7 +21,13 @@
 - Titoli e ordine delle sessioni: schema mandato alla Casa (icona del progetto resta in testa, niente «Principale», 3 colori, una sessione capo per progetto). Mario: «manda lo schema delle sessioni alla Casa del Kit Però il simbolino mi indirizza molto».
 - Metodo di lavoro: letta la guida ufficiale code.claude.com/docs/en/best-practices (16/12/2026); proposta «dieta del kit» mandata alla Casa. Decide Mario da lei.
 
+## 21/12 21:10 · come dividere le chat (parole di Mario)
+«Sì, io avrei fatto tipo una principale e poi lei divide i compiti. Magari c'è una chat che fa quel lavoro, che fa solo quelle funzioni lì. C'è una chat che all'incirca come sto facendo io, dai, forse è ottimale già così. Forse bisogna rinominare bene le sessioni. Magari mettere RVC principale, ad esempio, e poi gli aiutanti, insomma, hanno un nome specifico. Tipo, si può chiamare RVC dov'è, RVC concierge, e le altre magari dell'account, cosa ne so, i noi, direttamente dell'account, i noi, boh, i noi Claude principale, qualcosa del genere, non per forza così mi devi aiutare tu in questo per i nomi. Così ho una principale per progetto con ogni sessione gli aiutanti divisi per mansioni. Poi ho i noi, la parte diciamo, dell'account generale di Claude, che magari uno si occupa del kit, uno si occupa delle skill, magari uno, boh, non lo so, delle preferenze forse, o del file MD, Cloud MD, non lo so, questo mi devi aiutare tu, per questo te lo chiedo. Così è divisa, no? C'è un capo che gestisce ogni progetto, che manda il lavoro agli aiutanti, poi c'è il suo lavoro principale, e niente, poi c'è la parte dell'account di Claude, suddiviso sempre. Che ne pensi? Se è una cattiva idea, dimmelo.»
+- Mio parere dato: idea buona con 3 correzioni (chat fisse solo per le parti grandi, il resto a compito; la parte dell'account è UNA chat, la Casa del Kit; il capo assegna lavoro solo se cambia la regola «un'altra chat mi chiede: solo col sì di Mario»). Nomi: icona del progetto + funzione, «Capo» al posto di «Principale».
+- Domanda B2 a Mario (1 fisse per mansione · 2 solo a compito · 3 mista, consiglio 3). Parole e parere mandati alla Casa del Kit.
+
 ## Punto esatto e prossimo passo (coda)
 - 22/12 9:15: il compito programmato fa rileggere il video alla sessione figlia (`--cartella studi-video-gemini --durata 37:08`).
   Riesce → confronto con la scheda pubblica, pacchetto `.skill` (name youtube) a Mario. 503 → nessun nuovo tentativo, dirlo. Uscita 2 → la figlia ha ancora la chiave vecchia: Mario la riavvia.
 - Niente altro in corso in questa chat.
+- Aspetta Mario: risposta alla domanda B2 (come dividere le chat). Alla risposta: girarla alla Casa del Kit e togliere la riga.
