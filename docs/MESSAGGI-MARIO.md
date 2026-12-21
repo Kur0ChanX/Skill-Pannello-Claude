@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-20 22:13 · 01WTjqUtM4X1
-1 Ok, ti rispondo a questa domanda, però tu devi verificare le domande riproposte vecchie se sono sempre valide, però prima bisogna verificare se sono sempre valide, se sono domande non più necessarie o se rispondo possono creare conflitti perché magari abbiamo già scritto sul codice.
-
 ## 2026-12-20 22:15 · 01WTjqUtM4X1
 ora?
 
@@ -132,3 +129,6 @@ Valutato al meglio, sono disposto a togliere la, la scelta a sforzo. Magari cosa
 
 ## 2026-12-21 19:28 · 01WTjqUtM4X1
 Sì a tutte le proposte in attesa, come le ha valutate la chat leggi-video.
+
+## 2026-12-21 19:56 · 01WTjqUtM4X1
+Allora, la prima cosa, RVC non è usata ogni giorno da persone vere attualmente. La stiamo sviluppando ancora. Quindi ci sta, man mano che ci avviciniamo al 100% tu vai alla 1.0, ecco. La vorrei studiare un po' così. Man mano che va a completarsi, quando è la versione stabile, che le funzioni principali ed è stabile con gli errori corretti, tutti gli errori principali, e pensi che sia usabile nella completezza, mettiamolo 1.0. Gli aggiornamenti minori vanno di 0.1 e gli aggiornamenti maggiori vanno, cioè gli aggiornamenti minori vanno di 0.01, gli aggiornamenti maggiori vanno di 0.1 e poi arriva quella stabile, che è la 1.0 arriverà, no?

@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (21/12/2026 19:34 ora italiana)
+# Ultima risposta di Claude (21/12/2026 19:55 ora italiana)
 
-Non è una promessa per l'app: è il prossimo passo di questo turno, e le modifiche non salvate aspettano solo l'esito delle prove.
+La domanda B375 resta nel file del lavoro: te la rifaccio solo quando mi riscrivi.
