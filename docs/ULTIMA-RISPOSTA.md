@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (21/12/2026 19:41 ora italiana)
+# Ultima risposta di Claude (21/12/2026 20:22 ora italiana)
 
-Il nome del comando aspetta la tua scelta. Qui non serve un video, perché non c'è niente che si muove da mostrarti.
+Non posso fare le schede nella pagina «Da fare per Mario»: in questo progetto il kit blocca le pagine pubblicate. Le domande restano qui in chat.

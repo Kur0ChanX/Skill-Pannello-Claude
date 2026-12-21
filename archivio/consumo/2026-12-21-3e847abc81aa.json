@@ -2,33 +2,34 @@
 "account": "108763",
 "sessione": "3e847abc81aa",
 "giorno": "2026-12-21",
-"turni": 6,
-"peso": 968786,
-"uscita": 12307,
+"turni": 7,
+"peso": 1077600,
+"uscita": 13758,
 "contesto_max": 279238,
 "anomalie": [],
 "remota": "01WTjqUwTK9K",
 "aiutanti": 0,
-"strumenti": 20,
+"strumenti": 23,
 "motori": {
-"opus": 968786
+"opus": 1077600
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-49,
-5617653,
-276349,
+57,
+6610452,
+278166,
 0,
-12307
+13758
 ]
 },
-"costo": 3.5806,
+"costo": 3.8227,
 "blocchi": {
 "Stop 9 · Promessa a Mario senza voce": 2,
 "Stop 6 · Posto da aprire senza collegamento": 1,
-"Stop 7 · Il turno finisce con una": 1,
-"Stop 6 · Foto e video (E240, E247;": 1
+"Stop 7 · Il turno finisce con una": 2,
+"Stop 6 · Foto e video (E240, E247;": 2,
+"Stop 10 · 📮 2 righe di oggi": 1
 },
 "esempi_blocchi": {
 "Stop 9 · Promessa a Mario senza voce": [
@@ -39,10 +40,15 @@
 "19:27 · Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti i progetti»): «1. Apri la chat della **Casa del Kit**.». Su quella riga il link intero e clicca"
 ],
 "Stop 7 · Il turno finisce con una": [
-"19:41 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi ad aspettare Ma"
+"19:41 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi ad aspettare Ma",
+"20:22 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 🧩 Principale r1 ❓3 · nome skill video»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo qu"
 ],
 "Stop 6 · Foto e video (E240, E247;": [
-"19:41 · Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»): la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo con `tests/e2e/vid"
+"19:41 · Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»): la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo con `tests/e2e/vid",
+"20:22 · Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»): la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo con `tests/e2e/vid"
+],
+"Stop 10 · 📮 2 righe di oggi": [
+"20:22 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale 1 · scegliere il nome del comando della skill v») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
 ]
 },
 "costo_fredde": 1.9372,
