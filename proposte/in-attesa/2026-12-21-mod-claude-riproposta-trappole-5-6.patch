@@ -1,0 +1,71 @@
+Proposta per il kit · 21/12/2026 · Mod Claude, chat «Casa del Kit» (C16, trappole 5 e 6 della riproposta)
+Classe: ROSSA (codice di un controllo e righe aggiunte a una prova che c'era). Aspetta il sì di Mario.
+File: .claude/hooks/domande-chiare.py, tools/test-domande-chiare.py
+
+COSA È SUCCESSO
+21/12 08:18-08:22: la domanda B364 riproposta («🔁») è stata fermata dal controllo della scheda della pagina (trappola 5:
+la scheda, o la nota «non è nella pagina», si decide quando la domanda nasce). La riscrittura è passata al secondo giro,
+che salta la riproposta: la riproposta non si è segnata come vista e al messaggio dopo è tornata uguale (trappola 6):
+Mario l'avrebbe letta 3 volte in 4 minuti.
+
+LA CORREZIONE
+- schede_mancanti(): salta i blocchi con «🔁», come difetti().
+- main(): anche al secondo giro un messaggio con «🔁» segna la riproposta come vista (senza mai fermare).
+
+LA PROVA
+test-domande-chiare.py, 3 controlli nuovi: col codice vecchio rossi (t5, e t6 con la sola correzione t5), col nuovo
+108 controlli verdi; test-titolo-giallo.py verde.
+
+diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
+index a27fc1c..78bd096 100644
+--- a/.claude/hooks/domande-chiare.py
++++ b/.claude/hooks/domande-chiare.py
+@@ -331,7 +331,8 @@ def schede_mancanti(finale, percorso, progetto):
+     """E53: → numeri delle domande NUOVE di questa chat («DOMANDA B<n>» nel blocco, numero preso da questa chat) senza
+     una chiamata allo strumento della pagina con «B<n>» nel registro; vuoto = va bene (anche con «non è nella pagina»)."""
+     b = blocco(finale)
+-    if b is None or 'non è nella pagina' in finale.lower():
++    # C16 trappola 5 (21/12): una domanda riproposta («🔁») ha avuto la sua scheda, o la nota, quando è nata
++    if b is None or '🔁' in b or 'non è nella pagina' in finale.lower():
+         return []
+     nostri = numeri_della_chat(progetto)
+     nuovi = [n for n in dict.fromkeys(NUMERO_DOMANDA.findall(b)) if n in nostri]
+@@ -391,7 +392,9 @@ def main():
+                   'in chat. Riscrivi solo quella riga.', file=sys.stderr)
+             return 2
+     b = blocco(finale)
+-    if not dati.get('stop_hook_active') and (b is None or '🔁' in finale):  # con una domanda nuova si aspetta Mario
++    # con una domanda nuova si aspetta Mario. C16 trappola 6 (21/12): anche al secondo giro un messaggio con «🔁» segna la
++    # riproposta come vista (sennò, se un altro controllo l'aveva fermato, al messaggio dopo tornava uguale)
++    if (b is None or '🔁' in finale) and (not dati.get('stop_hook_active') or '🔁' in finale):
+         progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+         try:
+             blocchi, controlli = riproposta_mancante(finale, dati.get('transcript_path') or '', progetto, cartella_git())
+diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
+index b0ed7dc..134147b 100644
+--- a/tools/test-domande-chiare.py
++++ b/tools/test-domande-chiare.py
+@@ -284,6 +284,9 @@ c, err = stop_media(SCHEDA + " (non è nella pagina «Da fare»: qui lo strument
+ controlla(c == 0, "E53: strumento mancante detto a Mario: passa", f"{c} {err}")
+ c, err = stop_media(SCHEDA.replace("B358", "B200"), [("mario", "ok")], remoto="cse_PAGINAPAGINA")
+ controlla(c == 0, "E53: domanda vecchia rifatta (numero di un'altra chat): passa", f"{c} {err}")
++c, err = stop_media(SCHEDA.replace("DOMANDA B358 ·", "DOMANDA B358 · 🔁 te la ripropongo ·"), [("mario", "ok")],
++                   remoto="cse_PAGINAPAGINA")
++controlla(c == 0, "C16 t5: domanda riproposta («🔁») senza scheda nel registro: passa (decisa quando è nata)", f"{c} {err}")
+ c, err = stop_media(SCHEDA, [("mario", "ok")], attivo=True, remoto="cse_PAGINAPAGINA")
+ controlla(c == 0, "E53: secondo giro: passa", f"{c} {err}")
+ # C16 pezzo 4 (Mario 20/12 «trovare un modo che non vengano scordate»): a fine messaggio, UNA volta per messaggio di
+@@ -333,6 +336,13 @@ controlla(c == 0 and not err, "C16: già riproposte nel messaggio: passa", f"{c}
+ c, err = stop_rip(FATTO)
+ controlla(c == 0 and not err, "C16: … e segnate: niente doppione al riavvio dopo", f"{c} {err}")
+ mario_scrive()
++# C16 trappola 6 (21/12): il messaggio coi blocchi «🔁» fermato da un altro controllo e riscritto (secondo giro)
++mario_scrive()
++c, err = stop_rip(FATTO + "\n───\n❓ DOMANDE\n**DOMANDA B90 · 🔁 te la ripropongo** · colore?\n1 · Verde\n2 · Blu", attivo=True)
++controlla(c == 0 and not err, "C16 t6: secondo giro con «🔁»: passa", f"{c} {err}")
++c, err = stop_rip(FATTO)
++controlla(c == 0 and not err, "C16 t6: … e la riproposta è segnata: niente doppione al messaggio dopo", f"{c} {err}")
++mario_scrive()
+ c, err = stop_rip(FATTO, titolo="📗 🧩 Altra r1 · lavoro")
+ controlla(c == 0 and not err, "C16: chat senza righe sue: niente", f"{c} {err}")
+ c, err = stop_rip(FATTO)
