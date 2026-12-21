@@ -24,7 +24,7 @@ Perché: Claude cerca con Parallel, nelle chat normali e nelle sessioni dei prog
 
 ## 3. Riaprire la chat nell'altro account
 Serve solo al cambio account (o se una chat si è rotta): di solito la chat resta sempre la stessa.
-1. Apri https://claude.ai/code con l'altro account e scegli il repo del progetto (è scritto nel suo `CLAUDE.md`; il ramo lo sceglie la chat da sola).
+1. Apri https://claude.ai/code con l'altro account e scegli il repo del progetto (è scritto nel suo `CLAUDE.md`; il ramo lo sceglie la chat da sola, ma dove il kit non sta su `main`, come nella casa del kit, scegli il ramo di lavoro scritto nel `CLAUDE.md`, es. `claude/kit-ramo-definitivo`).
 2. Scrivi solo il nome della chat (es. «Casa del Kit») e invia: riparte da sola dal punto esatto e si dà il titolo giusto.
 
 ## Solo la prima volta su un account nuovo

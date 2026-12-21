@@ -10,7 +10,7 @@
 #   solo col riassunto da fermo acceso (può partire a ogni pausa lunga sopra i 200k).
 # - Dopo il riassunto: T_DOPO (il ponte lo scrive ponte-riassunto.py).
 # - Riassunto non partito oltre SOGLIA (la finestra si legge solo alla ripartenza della macchina): una riga, una volta per
-#   tratto. La rete è il riassunto automatico di .claude/settings.json (autoCompactWindow 600000: ~464k nel cloud),
+#   tratto. La rete è il riassunto automatico di .claude/settings.json (autoCompactWindow 395000, la stessa finestra),
 #   quindi la chat continua; niente «/compact» a mano (B301, Mario 10/12).
 # Mai dentro un aiutante (agent_id) né per le chiamate di una mod («toolu_plugin_», C560).
 import json, os, sys
@@ -49,7 +49,7 @@ T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra circa 30k token la chat si rias
         "push di quel file (solo lui: `git commit -m … -- <file>`) e dei pezzi finiti; un pezzo a metà resta alla scorta; "
         "3) niente aiutanti nuovi né lavori lunghi nuovi fino al riassunto. Poi continua.")
 T_OLTRE = ("📝 {ctx}k: il riassunto non è ancora partito (la finestra si legge solo alla ripartenza della macchina). Continua "
-           "qui: partirà da solo più avanti (~464k). File del lavoro sempre col punto esatto e il prossimo passo; mai una "
+           "qui: partirà da solo più avanti. ADESSO nel file del lavoro il punto esatto e il prossimo passo, commit e push; mai una "
            "chat nuova per continuare.")
 
 
