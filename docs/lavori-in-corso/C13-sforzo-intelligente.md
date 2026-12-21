@@ -243,6 +243,7 @@ Tappa 1 = S1, S2, S3, S5, S6, S7, S10 (pensiero dalla nota, diario, conto: va da
 - 21/12 19:28 · Serbatoio passo 2 FATTO: banda «⛽ Serbatoio» (session.measure → settimana, 5 ore, chat su 300k, memoria veloce; giallo da 80, rosso da 95), avviso a comparsa a 80/90/95% una volta per settimana, /sforzo senza le parole dello sforzo (resta conto, battito, fermo, strumenti). Prove 79/79, validate ok.
 - 21/12 19:40 · Serbatoio passo 3: versione 0.12.0, descrizione e README nuovi; prove 79/79, validate ok; copiata nella copia viva di questa chat (si ricarica a fine turno). Manca: foto della banda dal telefono di Mario (🔎), poi pulizia del codice morto della scelta, poi pubblicazione su main col sì di Mario.
 - 21/12 19:47 · 19:48 aiutante general-purpose (Opus, stima ~150-250k token) lanciato: toglie il codice morto della scelta da sforzo/ (register.tsx, prove, tipi), tiene battito, fermo, costi/limiti (sforzo_*.json per spreco-token.py), strumenti, skill, filtro delle righe copiate, Serbatoio; niente commit. Al ritorno: rileggere il diff, 3 controlli (plugin test, validate, test-spreco-token), commit, copia viva.
+- 21/12 19:54 · Pulizia fatta dall'aiutante (Opus, 181k token, 30 chiamate) e ricontrollata da me: register.tsx 1683 → 798 righe, prove 1174 → 642 (32 verdi), tipi 49 → 9; validate ok; test-spreco-token 145 ok (file dei limiti invariato). turn.step: la richiesta passa sempre com'era (solo filtro e misure). Tenuti per scelta: in /sforzo conto la riga delle pause e delle righe copiate tolte. Copiata nella copia viva.
 - PUNTO ESATTO (16/12 17:36): in pausa fino al ritorno di Fable. Nessun lavoro prima. P2 non iniziato.
 - PROSSIMO PASSO: con Fable, P2 (disegno): tabella delle scelte, conto «conviene cambiare?», diario e allenamento dentro i paletti della B33 = 1; poi «piano pronto» e P3 a Opus. Senza Fable solo lavori meccanici (misura B6 dal 19/12).
 
@@ -257,4 +258,4 @@ Il piano «sforzo intelligente» qui sopra è chiuso (storia). Lo sforzo e il mo
 - **Prove**: prove della mod rifatte sui pezzi che restano + banda (casi: niente dati, settimana 85%, chat a 280k, memoria fredda); foto della banda a Mario prima di pubblicare.
 - **Occhio critico**: senza abbonamento i limiti non arrivano → la banda mostra solo chat e memoria; due chat insieme: ognuna la sua banda, i limiti sono dell'account (uguali); senza rete: dati dell'ultima risposta, mai inventati.
 
-PUNTO ESATTO (21/12 19:47): Aspetto l'aiutante della pulizia di sforzo/ (non toccare sforzo/ intanto), la foto 🔎 della banda e B375.
+PUNTO ESATTO (21/12 19:54): Aspetto la foto 🔎 della banda e B375; poi pubblicazione del Serbatoio 0.12.0 su main col sì di Mario.

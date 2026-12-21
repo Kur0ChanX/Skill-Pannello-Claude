@@ -1,7 +1,7 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { PROMEMORIA_VIA, filtraSkill, SKILL_USATE, SKILL_RECENTI, DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiPausa, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, BATTITO_DA, COMPATTA_DA, MAX_BATTITI, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, PROVA_SCELTA, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
-  testoConto, scegli, stimaRisparmio, tocca_chat_nuova, zonaDalKit, sogliaDalKit, oraRoma, serbatoioDa, righeSerbatoio, avvisoSettimana } from './register'
+import { PROMEMORIA_VIA, filtraSkill, SKILL_USATE, SKILL_RECENTI, DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiPausa, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, BATTITO_DA, COMPATTA_DA, MAX_BATTITI, COPIA, NON_SCEGLIE, nuovoFiltro, rigaCopiata,
+  sogliaDalKit, oraRoma, serbatoioDa, righeSerbatoio, avvisoSettimana } from './register'
 
 const BAND = {
   plugin: 'sforzo',
@@ -22,56 +22,8 @@ const RIASSUNTO_KIT = JSON.stringify({
   finestra: 395000, da_fermo: true, preavvisi: [200000, 270000], quiz: 'giorno', catene: {},
 })
 
-describe('le regole', () => {
-  test('messaggi semplici: meno ragionamento', () => {
-    expect(scegli('grazie!').livello).toBe('low')
-    expect(scegli('Ciao').livello).toBe('low')
-    expect(scegli('rapido: che versione è?').livello).toBe('low')
-    expect(scegli('quanto costa?').livello).toBe('medium')
-    // C6 14-1: una domanda breve che chiede un lavoro non si abbassa (2 sbagli su 53 messaggi veri)
-    expect(scegli('si può migliorare questa skill?').livello).toBe(null)
-    expect(scegli('se è meglio prendi tutto automode e miglioralo no?').livello).toBe(null)
-    expect(scegli('hai altro da finire?').livello).toBe('medium')
-    expect(scegli('ok cosa ci manca?').livello).toBe('medium')
-  })
-  test('lavori difficili: più ragionamento', () => {
-    expect(scegli('c’è un bug nel login').livello).toBe('high')
-    expect(scegli('Spiegami perché non funziona, fai un piano').livello).toBe('xhigh')
-    expect(scegli('pensaci bene prima di rispondere').livello).toBe('xhigh')
-    expect(scegli('massima cura attenzione e ragionamento e genialità').livello).toBe('xhigh')
-    expect(scegli('rapido: c’è un errore').livello).toBe('medium')
-  })
-  test('nessun segnale: resta il livello della chat', () => {
-    expect(scegli('prova questo', true).livello).toBe(null)
-    expect(scegli('prova questo').livello).toBe(null)
-    expect(scegli('2').livello).toBe(null)
-    expect(scegli('sì').livello).toBe(null)
-    expect(scegli('ok vai').livello).toBe(null)
-    expect(scegli('pianoforte nuovo').livello).toBe(null)
-  })
-  test('chat nuova: mai abbassare', () => {
-    expect(scegli('rapido: cambio account').livello).toBe(null)
-    expect(scegli('ciao, apri la sessione nuova').livello).toBe(null)
-  })
-  test('tetto e minimo rispetto alla chat', () => {
-    expect(decidi('auto', scegli('grazie'), 'xhigh')).toBe('low')
-    expect(decidi('auto', scegli('quanto costa?'), 'low')).toBe(undefined) // mai alzare per una domanda breve
-    expect(decidi('auto', scegli('c’è un bug'), 'xhigh')).toBe(undefined) // mai abbassare un lavoro difficile
-    expect(decidi('auto', scegli('c’è un bug'), 'medium')).toBe('high')
-    expect(decidi('high', null, 'xhigh')).toBe('high')
-    expect(decidi('auto', null, 'xhigh')).toBe(undefined)
-  })
-})
-
-describe('la riga sotto la risposta', () => {
-  const base = { da: 'xhigh' as const, a: 'xhigh' as const, motivo: '', protetta: '', poi: '', fisso: false }
-  test('nomi come nel selettore dell’app', () => {
-    expect(rigaSotto({ ...base, a: 'low', motivo: 'solo un saluto o un grazie' })).toBe('🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie')
-    expect(rigaSotto({ ...base, protetta: 'chat vicina al riassunto' })).toBe('🧠 Sforzo: resta Extra · chat vicina al riassunto')
-    expect(rigaSotto({ ...base, a: 'high', fisso: true })).toBe('🧠 Sforzo: Alto invece di Extra (fisso da te)')
-    expect(rigaSotto({ ...base, motivo: 'nessun segnale: livello della chat' })).toBe('🧠 Sforzo: Extra · nessun cambio')
-    expect(rigaSotto({ ...base, motore: { da: 'claude-opus-5-5', a: 'claude-opus-5-5', poi: false } })).toBe('🧠 Sforzo: Opus · Extra · nessun cambio')
-  })
+// Le chat vecchie hanno nel contesto le righe «🧠 Sforzo» di prima del B374: Claude le può ancora copiare. Il filtro resta.
+describe('il filtro delle righe copiate', () => {
   test('riconosce una riga copiata, non una frase di Claude che la cita', () => {
     expect(rigaCopiata('_🧠 Sforzo: Opus · Extra · nessun cambio_')).toBe(true)
     expect(rigaCopiata('  _🧠 Sforzo: Opus')).toBe(true)
@@ -96,150 +48,26 @@ describe('la riga sotto la risposta', () => {
   })
 })
 
-describe('parole delicate (idea da Reddit, 12/12)', () => {
-  test('una domanda breve con una parola delicata non si abbassa', () => {
-    expect(scegli('posso cancellare il ramo?').livello).toBe(null)
-    expect(scegli('posso cancellare il ramo?').motivo).toBe('parola delicata «cancellare»')
-    expect(scegli('che ore sono?').livello).toBe('medium')
-    expect(scegli('grazie').livello).toBe('low')
-  })
-})
-
-describe('prova di confronto (12/12)', () => {
-  test('il conto dà la cifra solo con abbastanza messaggi', () => {
-    const c = { dal: '12/12/2026', alleggeriti: 5, haiku: 0, cent: 0, misura: { bassi: { n: 5, uscita: 1000, letti: 0 }, pieni: { n: 5, uscita: 3000, letti: 0 } } }
-    expect(testoConto(c)).toContain('circa 4,0 centesimi di dollaro risparmiati')
-    expect(testoConto({ ...c, misura: { ...c.misura, pieni: { n: 2, uscita: 800, letti: 0 } } })).toContain('ora 5 alleggeriti e 2 pieni')
-    // alleggeriti che rileggono di più (rifanno lavoro): lo dice, niente risparmio finto
-    expect(testoConto({ ...c, misura: { ...c.misura, bassi: { n: 5, uscita: 1000, letti: 5_000_000 } } })).toContain('la mod va rivista')
-  })
-})
-
-describe('col kit', () => {
-  test('zona dei preavvisi letta dal riassunto.json del kit', () => {
-    expect(zonaDalKit(RIASSUNTO_KIT)).toBe(270000)
-    expect(zonaDalKit(JSON.stringify({ preavvisi: [200000, 250000] }))).toBe(250000)
-    expect(zonaDalKit(null)).toBe(270000)
-    expect(zonaDalKit('non è json')).toBe(270000)
-    expect(zonaDalKit(JSON.stringify({ preavvisi: [5] }))).toBe(270000)
-  })
-  test('le difese tolgono solo gli abbassamenti', () => {
-    const p = { contesto: 0, zona: 270000, dopoRiassunto: false }
-    expect(proteggi(scegli('grazie'), p).livello).toBe('low')
-    expect(proteggi(scegli('grazie'), { ...p, contesto: 280000 }).livello).toBe(null)
-    expect(proteggi(scegli('grazie'), { ...p, dopoRiassunto: true }).livello).toBe(null)
-    expect(proteggi(scegli('c’è un bug'), { ...p, contesto: 280000 }).livello).toBe('high') // alzare resta
-  })
-  test('riconosce una chat nuova nelle chiamate', () => {
-    expect(tocca_chat_nuova('Skill', { skill: 'cambio-account' })).toBe(true)
-    expect(tocca_chat_nuova('mcp__claude-code-remote__create_session', {})).toBe(true)
-    expect(tocca_chat_nuova('Skill', { skill: 'compattazione' })).toBe(false)
-    expect(tocca_chat_nuova('Bash', { command: 'python3 -I .claude/hooks/ponte-riassunto.py erede "Casa del Kit"' })).toBe(true)
-    expect(tocca_chat_nuova('Bash', { command: 'python3 -I .claude/hooks/ponte-riassunto.py dopo' })).toBe(false)
-    expect(tocca_chat_nuova('Bash', { command: 'git status' })).toBe(false)
-  })
-})
-
-describe('migliorie 12/12 (Mario: «4 tutte e tre»)', () => {
-  const mie = (x: Partial<{ su: string[]; giu: string[]; imparate: string[] }>) => ({ su: [], giu: [], imparate: [], ...x })
-  test('Haiku solo per i saluti, «ok» da solo no', () => {
-    expect(scegli('grazie').motore).toBe('haiku')
-    expect(scegli('ok grazie!').motore).toBe('haiku')
-    expect(scegli('ok').livello).toBe(null)
-    expect(scegli('quanto costa?').motore).toBeUndefined()
-  })
-  test('parole tue e messaggi imparati', () => {
-    expect(scegli('pensaci tu', false, mie({ su: ['pensaci tu'] }))).toMatchObject({ livello: 'xhigh', correzione: true })
-    expect(scegli('Ok!', false, mie({ giu: ['ok'] }))).toMatchObject({ livello: 'low', verso: 'giu' })
-    expect(scegli('Ok!', false, mie({ giu: ['ok'] })).motore).toBeUndefined()
-    expect(scegli('ok procedi', false, mie({ giu: ['ok'] })).livello).toBe(null)
-    expect(scegli('grazie!', false, mie({ imparate: ['grazie'] })).livello).toBe(null)
-    expect(scegli('c’è un bug', false, mie({ imparate: ['c e un bug'] })).livello).toBe('high') // alzare resta
-  })
-  test('motore: chat corta, primo passo, modo automatico', () => {
-    const s = scegli('grazie')
-    const p = { modo: 'auto' as const, contesto: 30_000, primoPasso: true, modello: 'claude-opus-5-5' }
-    expect(motoreDa(s, p)).toBe('haiku')
-    expect(motoreDa(s, { ...p, contesto: HAIKU_FINO })).toBeUndefined()
-    expect(motoreDa(s, { ...p, contesto: 0 })).toBeUndefined() // misura che manca: niente Haiku
-    expect(motoreDa(s, { ...p, primoPasso: false })).toBeUndefined()
-    expect(motoreDa(s, { ...p, modo: 'high' })).toBeUndefined()
-    expect(motoreDa(scegli('ok'), p)).toBeUndefined()
-  })
-  test('riga col motore e stima del risparmio', () => {
-    const base = { da: 'xhigh' as const, a: 'low' as const, motivo: 'solo un saluto o un grazie', protetta: '', poi: '', fisso: false }
-    expect(rigaSotto({ ...base, motore: { da: 'claude-opus-5-5', a: 'haiku', poi: true } }))
-      .toBe('🧠 Sforzo: Haiku invece di Opus · solo un saluto o un grazie · poi Opus')
-    expect(rigaSotto({ ...base, a: 'xhigh', nota: 'imparato: «grazie» non lo alleggerisco più' }))
-      .toBe('🧠 Sforzo: imparato: «grazie» non lo alleggerisco più')
-    const c = stimaRisparmio({ input_tokens: 10, output_tokens: 300, cache_read_input_tokens: 0, cache_creation_input_tokens: 30_000 })
-    expect(c > 0.55 && c < 0.62).toBe(true) // ~0,59 centesimi: senza dettaglio la scrittura conta a 1 ora (in cloud lo è sempre)
-    const cinque = stimaRisparmio({ input_tokens: 10, output_tokens: 300, cache_read_input_tokens: 0, cache_creation_input_tokens: 30_000, ephemeral_5m_input_tokens: 30_000 })
-    expect(cinque > 0.7 && cinque < 0.9).toBe(true) // ~0,81: memoria da 5 minuti, costa meno
-    const ora = stimaRisparmio({ input_tokens: 10, output_tokens: 300, cache_read_input_tokens: 0, cache_creation_input_tokens: 30_000, ephemeral_1h_input_tokens: 30_000 })
-    expect(Math.abs(ora - c) < 1e-9).toBe(true)
-  })
-})
-
-describe('Sforzo per passo (13/12)', () => {
-  test('esito: errore solo con un segno vero, le prove verdi sono routine', () => {
-    expect(classeEsito({ result: { stdout: 'PUSH_OK' } })).toBe('routine')
-    expect(classeEsito({ result: ' 36 pass\n 0 fail' })).toBe('routine')
-    expect(classeEsito({ result: ' 35 pass\n 1 fail' })).toBe('errore')
-    expect(classeEsito({ result: 'Traceback (most recent call last)' })).toBe('errore')
-    expect(classeEsito({ result: 'Exit code 2' })).toBe('errore')
-    expect(classeEsito({ deny: 'bloccato dalla guardia' })).toBe('errore')
-    expect(classeEsito({ result: 'ok', isError: true })).toBe('errore')
-    expect(classeEsito(undefined)).toBe('routine')
-  })
-  test('firma: lo stesso errore ripetuto ha la stessa firma, anche con numeri diversi', () => {
-    expect(firmaErrore({ result: 'Exit code 1\nfatal: rifiutato alle 10:31' })).toBe(firmaErrore({ result: 'Exit code 1\nfatal: rifiutato alle 10:42' }))
-    expect(firmaErrore({ result: 'PUSH_OK' })).toBe(null)
-    expect(testoPassi(6, 9, 'high', false)).toBe('6 passi su 9 ad Alto')
-    expect(testoPassi(2, 5, 'medium', true)).toBe('2 passi su 5 a Medio · poi pieno (memoria)')
-    expect(testoPassi(0, 5, 'high', false)).toBe('')
-  })
-  test('livello: routine un gradino sotto ma mai sotto Alto, errore pieno, inizio come il messaggio', () => {
-    const c = { chat: 'xhigh' as const, base: 'xhigh' as const, pieno: false }
-    expect(livelloPasso({ ...c, classe: 'inizio' })).toBe('xhigh')
-    expect(livelloPasso({ ...c, classe: 'routine' })).toBe('high')
-    expect(livelloPasso({ ...c, classe: 'errore' })).toBe('xhigh')
-    expect(livelloPasso({ ...c, classe: 'controllo' })).toBe('xhigh')
-    expect(livelloPasso({ ...c, classe: 'routine', pieno: true })).toBe('xhigh')
-    expect(livelloPasso({ ...c, chat: 'high', base: 'high', classe: 'routine' })).toBe('high') // mai sotto Alto
-    expect(livelloPasso({ ...c, base: 'low', classe: 'routine' })).toBe('low') // «grazie»: resta com'era
-    expect(livelloPasso({ ...c, base: 'low', classe: 'errore' })).toBe('xhigh') // un errore riporta al pieno
-    expect(livelloPasso({ ...c, chat: 'max', base: 'max', classe: 'routine' })).toBe('xhigh')
-  })
-})
-
 describe('nella chat', () => {
   let modelli: string[] = []
-  let rompiHaiku = false
-  let copiaSotto = false
-  let esito: unknown = { result: {} } // quello che risponde lo strumento finto
+  let copiaSotto = false // finge una copia vecchia della mod, più vicina al motore, che scrive ancora la sua riga
   let imita = false // finge Claude che copia le righe Sforzo dei messaggi prima (E10 quater)
   let archivioMuto = false // finge una copia rimasta indietro, che non legge più l'archivio
-  let archivio = new Map<string, unknown>() // $.store finto, in memoria // finge un'altra copia della mod più vicina al motore, che scrive già la sua riga
-  // perPasso = true riaccende il per passo nella mod sotto prova (spento dalla 0.8.1, C6 04-1): la chiave nell'archivio è l'unico filo.
-  const avvio = async ($: any, on: any, visti: unknown[], contesto = 1000, stopBlocca = false, perPasso = PER_PASSO, scelta = true) => {
+  let archivio = new Map<string, unknown>() // $.store finto, in memoria
+  const avvio = async ($: any, on: any, visti: unknown[], contesto = 1000) => {
     on('command.register', () => ({ value: { command: 'sforzo' } }))
-    on('classic.Stop', () => (stopBlocca ? { block: 'cancello-fatto: manca la prova' } : {}))
+    on('classic.Stop', () => ({}))
     on('fs.read', () => ({ value: RIASSUNTO_KIT }))
     on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
     on('prompt.submit', (_: unknown, e: any) => ({ text: e.text }))
     on('turn.complete', (_: unknown, e: any) => ({ text: e.answer }))
-    on('tool.call', () => esito)
+    on('tool.call', () => ({ result: {} }))
     on('session.compact', (_: unknown, e: any) => ({ messages: e.messages }))
     modelli = []
-    rompiHaiku = false
     copiaSotto = false
     imita = false
-    esito = { result: {} }
     archivioMuto = false
     archivio = new Map<string, unknown>()
-    if (perPasso) archivio.set(PROVA_PER_PASSO, true)
-    if (scelta) archivio.set(PROVA_SCELTA, true) // B374: le prove della scelta la riaccendono; la chat vera no
     const versioni = new Map<string, number>() // come l'archivio vero: la versione cambia a ogni scrittura
     on('store.get', (_: unknown, e: any) => {
       if (archivioMuto) throw new Error('archivio non raggiungibile')
@@ -255,19 +83,16 @@ describe('nella chat', () => {
       return { value: e.ifVersion !== undefined ? { isSet: true, version: v + 1 } : undefined }
     })
     on('turn.step', async function* (_: unknown, e: any) {
-      if (rompiHaiku && e.model === 'haiku') throw new Error('modello non disponibile')
       visti.push(e.effort)
       modelli.push(e.model)
       const usage = { input_tokens: contesto, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, model: 'opus' }
       if (e.messageCount === 2) yield { kind: 'tool', index: 1, id: 'x', name: 'Bash' } // un passo che chiama uno strumento
-      // I pezzi «engine» (apertura e chiusura del blocco) li manda solo il motore vero: qui non si possono finti.
-      // Che la riga entri prima della chiusura lo prova la chat dal vivo (registro della chat, 12/12).
       yield { kind: 'text', index: 0, text: 'ok', ref: 1 }
       if (imita) {
         yield { kind: 'text', index: 0, text: '\n\n_🧠 Sfo', ref: 2 }
         yield { kind: 'text', index: 0, text: 'rzo: Opus · Extra · nessun cambio_\n\n_🧠 Sforzo: Opus · Extra · nessun cambio_', ref: 3 }
       }
-      if (copiaSotto && e.messageCount !== 2) yield { kind: 'text', index: 0, text: `${INIZIO_RIGA}Opus · Medio · nessun cambio_` }
+      if (copiaSotto && e.messageCount !== 2) yield { kind: 'text', index: 0, text: '\n\n_🧠 Sforzo: Opus · Medio · nessun cambio_' }
       yield { kind: 'stop', stopReason: e.messageCount === 2 ? 'tool_use' : 'end_turn', usage }
 
       return { turnId: e.turnId, index: e.index, answer: 'ok', toolUses: [], stopReason: 'end_turn', usage }
@@ -285,166 +110,6 @@ describe('nella chat', () => {
   let turno = 0 // ogni messaggio un turno nuovo, col suo nome (come nel motore vero)
   const scrivo = ($: any, text: string, kind = 'bridge') => ((turno += 1), $.prompt.submit({ text, wait: false, origin: { kind } }))
   const fine = ($: any) => $.turn.complete({ turnId: `t${turno}`, reason: 'answer', answer: 'ok' } as any)
-
-  test('«grazie» va su basso; avvisi automatici com’erano; sotto-agenti un gradino sotto la chat (C6 04-4), senza riga', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    await scrivo($, 'grazie')
-    expect(await passo($, 'xhigh', undefined, true)).toBe('ok') // passo con uno strumento: niente riga
-    expect(await passo($, 'xhigh', 'agente-1')).toBe('ok') // sotto-agente: niente riga
-    // ultima risposta: la riga dentro il testo (il telefono la vede), una volta sola, e niente nota doppia
-    expect(await passo($, 'xhigh')).toBe('ok\n\n_🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie_')
-    expect(await passo($, 'xhigh')).toBe('ok')
-    expect((await fine($)).text).toBe('ok')
-    await scrivo($, 'grazie', 'task-notification')
-    expect(await passo($, 'xhigh')).toBe('ok') // avviso automatico: nessuna riga
-    expect((await fine($)).text).toBe('ok')
-    expect(visti).toEqual(['low', 'high', 'low', 'low', 'xhigh']) // il 2° è l'aiutante: Extra come la chat → Alto (dalla 0.8.2)
-  })
-
-  test('B374: scelta spenta come nella chat vera: «grazie» resta al livello della chat, niente Haiku, niente riga, aiutanti com’erano', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 1000, false, PER_PASSO, false)
-    await scrivo($, 'grazie')
-    expect(await passo($, 'xhigh', undefined, true)).toBe('ok')
-    expect(await passo($, 'xhigh', 'agente-1')).toBe('ok')
-    expect(await passo($, 'xhigh')).toBe('ok')
-    expect((await fine($)).text).toBe('ok')
-    await scrivo($, '/sforzo basso')
-    await scrivo($, 'fai la funzione nuova')
-    expect(await passo($, 'xhigh')).toBe('ok')
-    expect((await fine($)).text).toBe('ok')
-    expect(visti).toEqual(['xhigh', 'xhigh', 'xhigh', 'xhigh'])
-    expect(modelli.every(m => !String(m).includes('haiku'))).toBe(true)
-  })
-
-  test('turno finito senza testo: la riga resta come nota sotto', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    await scrivo($, 'grazie')
-    await passo($, 'xhigh', undefined, true)
-    expect((await fine($)).text).toBe('🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie')
-  })
-
-  test('messaggio arrivato a metà lavoro: mai abbassare, una riga sola (guasto 12/12)', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    await scrivo($, 'scrivi la funzione nuova e prova tutto')
-    await passo($, 'xhigh', undefined, true)
-    await scrivo($, 'se è meglio prendi tutto automode no?')
-    await passo($, 'xhigh', undefined, true)
-    expect(visti.at(-1)).toBe('xhigh')
-    const r = await passo($, 'xhigh')
-    expect(r.match(/🧠 Sforzo/g)?.length).toBe(1)
-    expect(r).not.toContain('Medio')
-    await fine($)
-  })
-
-  test('«perfetto grazie» dopo una mia domanda è un via: livello della chat', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    await scrivo($, 'prepara il piano')
-    await passo($, 'xhigh')
-    await $.turn.complete({ turnId: 't', reason: 'answer', answer: 'Piano pronto. Rispondi col numero.' } as any)
-    await scrivo($, 'perfetto grazie')
-    expect(await passo($, 'xhigh')).toContain('resta Extra · rispondi alla mia domanda')
-    expect(visti.at(-1)).toBe('xhigh')
-    await fine($) // risposta senza domanda: il prossimo «grazie» torna un saluto
-    await scrivo($, 'grazie')
-    expect(await passo($, 'xhigh')).toContain('solo un saluto o un grazie')
-  })
-
-  test('messaggio alleggerito che diventa un lavoro lungo: torna al livello della chat', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 200_000)
-    await scrivo($, 'grazie')
-    await passo($, 'xhigh', undefined, true)
-    expect(visti.at(-1)).toBe('low')
-    for await (const _ of $.turn.step({ turnId: 't', index: 10, model: 'opus', effort: 'xhigh', messageCount: 2 })) { /* passo lungo */ }
-    expect(visti.at(-1)).toBe('xhigh') // non più Basso: ora è un lavoro vero, torna il livello della chat (per passo spento, C6 04-1)
-    await fine($)
-  })
-
-  test('«rifai» dopo un alleggerito: alza, impara e il costo va sugli alleggeriti', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 200_000)
-    await scrivo($, 'grazie')
-    await passo($, 'xhigh')
-    await fine($)
-    await scrivo($, 'rifai')
-    expect(await passo($, 'xhigh')).toContain('imparato')
-    await fine($)
-  })
-
-  test('un controllo del kit che blocca la fine: la correzione va al livello della chat', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 1000, true)
-    await scrivo($, 'grazie')
-    await passo($, 'xhigh')
-    await $.classic.Stop({ stop_hook_active: false } as any)
-    await passo($, 'xhigh')
-    expect(visti).toEqual(['low', 'xhigh'])
-    expect((await fine($)).text).toBe('ok') // la riga era già nella prima risposta
-  })
-
-  test('chat nuova aperta nel turno: da lì livello della chat', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    await scrivo($, 'grazie')
-    await passo($, 'xhigh')
-    await $.tool.call({ tool: 'Skill', skill: 'cambio-account' } as any)
-    await passo($, 'xhigh')
-    expect(visti).toEqual(['low', 'xhigh'])
-  })
-
-  test('dopo il riassunto (Compattazione Ynoy) il primo messaggio riparte a livello pieno, poi torna normale', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    await $.session.compact({ trigger: 'auto', messages: [{ role: 'user', text: 'riassunto', toolUses: [] }] } as any)
-    await scrivo($, 'ok grazie')
-    await passo($, 'xhigh')
-    await fine($)
-    await scrivo($, 'grazie')
-    await passo($, 'xhigh')
-    expect(visti).toEqual(['xhigh', 'low'])
-  })
-
-  test('chat nella zona dei preavvisi del kit (270k): niente abbassamenti', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 280_000)
-    await scrivo($, 'ciao')
-    await passo($, 'xhigh') // il primo passo misura la chat: 280k
-    await fine($)
-    await scrivo($, 'grazie')
-    expect(await passo($, 'xhigh')).toBe('ok\n\n_🧠 Sforzo: resta Extra · chat vicina al riassunto_')
-    expect(visti).toEqual(['low', 'xhigh'])
-  })
-
-  test('Claude sa che la riga la scrive solo la mod (scelta accesa dalle prove)', async ($, on) => {
-    on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'x', scope: 'shared' }] }))
-    await avvio($, on, [])
-    const r = await $.prompt.compose({ model: 'opus', promptModel: 'opus', surfaces: [], tools: [], outputStyle: null, traits: [] } as any)
-    expect(r.sections.at(-1)).toMatchObject({ id: 'sforzo:riga', scope: 'session' })
-    expect(r.sections.at(-1)?.text).toContain('non scriverle mai')
-  })
-
-  test('B374: scelta spenta come nella chat vera → niente regola della riga nelle istruzioni', async ($, on) => {
-    on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'x', scope: 'shared' }] }))
-    await avvio($, on, [], 1000, false, PER_PASSO, false)
-    const r = await $.prompt.compose({ model: 'opus', promptModel: 'opus', surfaces: [], tools: [], outputStyle: null, traits: [] } as any)
-    expect(r.sections.some((x: { id: string }) => x.id === 'sforzo:riga')).toBe(false)
-  })
-
-  test('/sforzo alto fissa il livello (scelta accesa dalle prove)', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    const r = await $.command.run({ command: 'sforzo', args: 'alto' } as any)
-    expect(JSON.stringify(r)).toContain('fisso su «Alto»')
-    await scrivo($, 'grazie')
-    await passo($, 'xhigh')
-    expect(visti).toEqual(['high'])
-
-  })
   const giro = async ($: any, testo: string) => {
     await scrivo($, testo)
     const t = await passo($, 'xhigh')
@@ -452,278 +117,71 @@ describe('nella chat', () => {
 
     return t
   }
+  const cmd = async ($: any, args: string) => JSON.stringify(await $.command.run({ command: 'sforzo', args } as any))
 
-  test('chat corta: «grazie» va su Haiku, poi impara da «pensaci bene», e il conto lo conta', async ($, on) => {
+  test('B374: «grazie» e un lavoro: sforzo e motore com’erano, nessuna riga 🧠 Sforzo, nessuna regola nelle istruzioni', async ($, on) => {
+    on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'x', scope: 'shared' }] }))
     const visti: unknown[] = []
-    await avvio($, on, visti, 20_000)
-    await giro($, 'prova questo') // prima misura della chat
-    expect(await giro($, 'grazie')).toBe('ok\n\n_🧠 Sforzo: Haiku invece di Opus · solo un saluto o un grazie_')
-    expect(modelli).toEqual(['opus', 'haiku'])
-    expect(await giro($, 'pensaci bene')).toContain('imparato: «grazie» non lo alleggerisco più')
-    expect(await giro($, 'grazie')).toBe('ok\n\n_🧠 Sforzo: resta Extra · mi avevi corretto su questo messaggio: livello della chat_')
-    expect(modelli.at(-1)).toBe('opus')
-    const conto = JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))
-    expect(conto).toContain('Messaggi alleggeriti: 1')
-    expect(conto).toContain('Risposte con Haiku: 1')
-    await $.command.run({ command: 'sforzo', args: 'dimentica' } as any)
-    await giro($, 'grazie')
-    expect(modelli.at(-1)).toBe('haiku')
-  })
-  test('chat lunga: niente Haiku, solo ragionamento più basso', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 100_000)
-    await giro($, 'prova questo')
-    expect(await giro($, 'grazie')).toBe('ok\n\n_🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie_')
-    expect(modelli).toEqual(['opus', 'opus'])
-  })
-  test('Haiku che non risponde: la stessa richiesta riparte col motore della chat', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 20_000)
-    await giro($, 'prova questo')
-    rompiHaiku = true
-    expect(await giro($, 'grazie')).toBe('ok\n\n_🧠 Sforzo: Basso invece di Extra · solo un saluto o un grazie_')
-    expect(modelli).toEqual(['opus', 'opus'])
-  })
-  test('/sforzo su, giu, togli, parole', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 100_000)
-    const cmd = async (args: string) => JSON.stringify(await $.command.run({ command: 'sforzo', args } as any))
-    expect(await cmd('su Pensaci tu!')).toContain('«pensaci tu»')
-    expect(await cmd('giù ok')).toContain('«ok»')
-    expect(await cmd('parole')).toContain('«pensaci tu»')
-    await giro($, 'prova questo')
-    await giro($, 'pensaci tu')
-    expect(visti.at(-1)).toBe('xhigh')
-    expect(await giro($, 'ok')).toContain('Basso invece di Extra · «ok» (parola tua)')
-    expect(await cmd('togli ok')).toContain('Tolta')
-    // tolta la parola: niente cambio, ma la riga c'è lo stesso (Mario 12/12, scelta 1)
-    expect(await giro($, 'ok')).toBe('ok\n\n_🧠 Sforzo: Opus · Extra · nessun cambio_')
-    expect(await cmd('alto')).toContain('fisso su «Alto»') // i livelli funzionano come prima
-  })
-
-  // E10 (12/12): la mod girava in 2-3 copie insieme e ognuna scriveva la sua riga (foto di Mario delle 23:50).
-  test('una copia sotto ha già scritto la riga: resta una riga sola, quella della copia attiva', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    copiaSotto = true
-    const t = await giro($, 'prova questo')
-    expect(t.split('🧠 Sforzo').length - 1).toBe(1)
-    expect(t).not.toContain('Medio') // la riga giusta è quella di chi ha scelto il livello davvero mandato
-  })
-  test('per passo: dopo un comando riuscito Alto, dopo un errore Extra per 3 passi, la riga conta i passi', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 1000, false, true) // C6 04-1: nella mod è spento; qui lo riaccendo per tenere provato il codice che resta
-    await scrivo($, 'sistema il pannello e prova tutto')
-    await passo($, 'xhigh', undefined, true, 0) // primo passo: scelta del messaggio
-    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
-    await passo($, 'xhigh', undefined, true, 1) // routine → Alto
-    esito = { result: 'Exit code 1\nTraceback (most recent call last)' }
-    await $.tool.call({ tool: 'Bash', command: 'x' } as any)
-    esito = { result: {} }
-    await passo($, 'xhigh', undefined, true, 2) // errore → Extra
-    await $.tool.call({ tool: 'Bash', command: 'y' } as any)
-    await passo($, 'xhigh', undefined, true, 3) // ancora pieno (2° dopo l'errore)
-    await $.tool.call({ tool: 'Bash', command: 'z' } as any)
-    await passo($, 'xhigh', undefined, true, 4) // ancora pieno (3°)
-    await $.tool.call({ tool: 'Bash', command: 'w' } as any)
-    const t = await passo($, 'xhigh', undefined, false, 5) // routine → Alto, ultima risposta
-    await fine($)
-    expect(visti).toEqual(['xhigh', 'high', 'xhigh', 'xhigh', 'xhigh', 'high'])
-    expect(t).toContain('2 passi su 6 ad Alto')
-    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('alleggeriti: 2 su 5')
-  })
-  // C6 04-2: il passo che porta un messaggio nuovo di Mario (in coda, a metà turno) non è «routine».
-  test('C6 04-2: per passo riacceso, un messaggio di Mario arrivato a metà turno non parte un gradino sotto la chat', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 1000, false, true) // la difesa serve solo col per passo acceso: la provo così
-    await scrivo($, 'sistema il pannello e prova tutto')
-    await passo($, 'max', undefined, true, 0)
-    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
-    await $.prompt.submit({ text: 'alle 14 voglio che hai finito', wait: false, origin: { kind: 'bridge' } }) // stesso turno
-    await passo($, 'max', undefined, true, 1) // porta il messaggio nuovo: livello della chat
-    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
-    await passo($, 'max', undefined, true, 2) // dal passo dopo torna la routine
-    await fine($)
-    expect(visti).toEqual(['max', 'max', 'xhigh'])
-  })
-  // C6 04-1: sui soli esiti degli strumenti il motore non manda un livello nuovo (registro: 0 cambi su 370 passi).
-  test('C6 04-1: a metà turno la mod non chiede livelli che il motore non manda; riga e conto non contano passi', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    await scrivo($, 'sistema il pannello e prova tutto')
-    await passo($, 'xhigh', undefined, true, 0)
-    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
-    await passo($, 'xhigh', undefined, true, 1)
-    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
-    const t = await passo($, 'xhigh', undefined, false, 2)
-    await fine($)
-    expect(visti).toEqual(['xhigh', 'xhigh', 'xhigh'])
-    expect(t).not.toContain('passi su')
-    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).not.toContain('Passi dopo un comando')
-    // i numeri della 0.8.0 rimasti nell'archivio («21 su 37») non si mostrano più
-    const vecchio = { dal: '13/12/2026', alleggeriti: 0, haiku: 0, cent: 0, misura: { bassi: { n: 0, uscita: 0, letti: 0 }, pieni: { n: 0, uscita: 0, letti: 0 } }, passi: { giu: 21, tot: 37, rotture: 0 } }
-    expect(testoConto(vecchio)).not.toContain('Passi dopo un comando')
-  })
-  // C6 04-3: scatola nera. Cosa la mod ha visto e chiesto a ogni passo, nell'archivio: zero token, niente nel contesto.
-  test('C6 04-3: scatola nera, una riga per passo nell’archivio (ultime 300); il conto non ne ricava numeri', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 100_000)
-    archivio.set('nera', Array.from({ length: 299 }, () => ({ vecchia: true })))
-    await scrivo($, 'sistema il pannello e prova tutto')
-    await passo($, 'xhigh', undefined, true, 0)
-    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
-    await passo($, 'xhigh', undefined, true, 1)
-    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
-    await passo($, 'xhigh', undefined, false, 2)
-    await fine($)
-    const nera = (archivio.get('nera') ?? []) as any[]
-    expect(nera.length).toBe(300) // 299 vecchie + 3 nuove: restano le ultime 300
-    const t = `t${turno}`
-    expect(nera.slice(-3).map(r => [r.turno, r.passo, r.visto, r.chiesto, r.messaggi])).toEqual([[t, 0, 'xhigh', 'xhigh', 2], [t, 1, 'xhigh', 'xhigh', 2], [t, 2, 'xhigh', 'xhigh', 1]])
-    expect(typeof nera.at(-1).ora).toBe('string')
-    const conto = async () => JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))
-    await giro($, 'grazie') // primo passo: il motore porta Extra, la mod chiede Basso
-    const ultima = ((archivio.get('nera') ?? []) as any[]).at(-1)
-    expect([ultima.passo, ultima.visto, ultima.chiesto]).toEqual([0, 'xhigh', 'low'])
-    // «visto» diverso da «chiesto» è la mod che lavora, non un guasto: nessun contatore né riga del conto (sarebbe un altro E14)
-    expect((archivio.get('conto') as any)?.scarti).toBeUndefined()
-    expect(await conto()).not.toContain('Scarti')
-  })
-  // C6 04-6: un livello più basso che fa fare un passo in più non fa risparmiare: il confronto conta anche i passi.
-  test('C6 04-6: la prova di confronto conta i passi per messaggio', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 100_000)
-    await giro($, 'prova questo') // prima misura della chat: poi niente Haiku
-    await scrivo($, 'grazie')
-    await passo($, 'xhigh', undefined, true, 0)
-    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
-    await passo($, 'xhigh', undefined, true, 1)
-    await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
-    await passo($, 'xhigh', undefined, false, 2)
-    await fine($)
-    const bassi = (archivio.get('conto') as any).misura.bassi
-    expect([bassi.n, bassi.passi, bassi.conPassi]).toEqual([1, 3, 1])
-    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('Passi per messaggio: alleggeriti 3,0 · pieni —')
-    // messaggi contati prima della 0.8.1 (senza passi): la media usa solo quelli coi passi; senza, la riga non c'è
-    const g = { n: 5, uscita: 1000, letti: 0 }
-    const c = { dal: '12/12/2026', alleggeriti: 5, haiku: 0, cent: 0, misura: { bassi: g, pieni: g } }
-    expect(testoConto(c)).not.toContain('Passi per messaggio')
-    expect(testoConto({ ...c, misura: { bassi: { ...g, passi: 9, conPassi: 2 }, pieni: { ...g, passi: 4, conPassi: 4 } } })).toContain('Passi per messaggio: alleggeriti 4,5 · pieni 1,0')
-  })
-  test('per passo: lo stesso errore due volte tiene il livello pieno fino a fine turno', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 1000, false, true) // C6 04-1: nella mod è spento; qui lo riaccendo per tenere provato il codice che resta
-    await scrivo($, 'sistema il pannello e prova tutto')
-    await passo($, 'xhigh', undefined, true, 0)
-    esito = { result: 'Exit code 1\nfatal: rifiutato' }
-    for (let i = 1; i <= 6; i++) {
-      if (i <= 2) await $.tool.call({ tool: 'Bash', command: 'git push' } as any)
-      else {
-        esito = { result: {} }
-        await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
-      }
-      await passo($, 'xhigh', undefined, true, i)
+    await avvio($, on, visti, 20_000) // chat corta: prima del B374 qui «grazie» andava su Haiku e Basso, «bug» saliva
+    for (const [testo, chat] of [['c’è un bug, pensaci bene e fai un piano', 'medium'], ['grazie', 'xhigh']] as const) {
+      await scrivo($, testo)
+      expect(await passo($, chat, undefined, true)).toBe('ok') // passo con uno strumento
+      expect(await passo($, 'max', 'agente-1')).toBe('ok') // aiutante: com'era
+      expect(await passo($, chat, undefined, false, 1)).toBe('ok') // ultima risposta: niente riga
+      expect((await fine($)).text).toBe('ok') // e niente nota sotto
     }
-    await fine($)
-    expect(visti.slice(1).every(x => x === 'xhigh')).toBe(true)
-  })
-  // E10 quater (13/12, foto delle 01:45 con 5 righe): Claude copiava le righe dei messaggi prima.
-  test('Claude copia le righe dei messaggi prima: tolte tutte, resta la riga vera, e il conto lo segna', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    imita = true
-    const t = await giro($, 'prova questo')
-    expect(t.split('🧠 Sforzo').length - 1).toBe(1)
-    expect(t.startsWith('ok')).toBe(true)
-    expect(JSON.stringify(await $.command.run({ command: 'sforzo', args: 'conto' } as any))).toContain('per imitazione e tolte: 2')
-  })
-  test('riga già prenotata da un\'altra copia in questo turno: niente seconda riga', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    await scrivo($, 'prova questo')
-    archivio.set(RIGA, `t${turno}`) // un'altra copia ha già scritto la riga di questo turno
+    await cmd($, 'basso') // una parola dello sforzo non fissa più niente
+    await scrivo($, 'grazie', 'task-notification')
     expect(await passo($, 'xhigh')).toBe('ok')
-    await fine($)
-    expect(await giro($, 'prova questo')).toContain('🧠 Sforzo') // il turno dopo la riga torna
+    expect((await fine($)).text).toBe('ok')
+    expect(visti).toEqual(['medium', 'max', 'medium', 'xhigh', 'max', 'xhigh', 'xhigh'])
+    expect(modelli.every(m => m === 'opus')).toBe(true)
+    const r = await $.prompt.compose({ model: 'opus', promptModel: 'opus', surfaces: [], tools: [], outputStyle: null, traits: [] } as any)
+    expect(r.sections.map((x: { id: string }) => x.id)).toEqual(['intro'])
+    expect(archivio.get('riga-del-turno')).toBeUndefined()
+    expect(archivio.get('nera')).toBeUndefined()
   })
-  test('copia che non legge più l\'archivio: sta ferma, niente riga e livello com\'era (foto delle 01:36)', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti, 20_000)
-    archivioMuto = true
-    expect(await giro($, 'grazie')).toBe('ok')
-    expect(visti).toEqual(['xhigh'])
+
+  test('/sforzo: le parole dello sforzo rimandano al selettore; senza parole lo stato; conto solo spesa, limiti e pause', async ($, on) => {
+    await avvio($, on, [])
+    for (const p of ['auto', 'basso', 'medio', 'alto', 'extra', 'max', 'su pensaci tu', 'giù ok', 'togli ok', 'parole', 'dimentica', 'aiutanti pieno', 'boh']) {
+      expect(await cmd($, p)).toContain(NON_SCEGLIE)
+    }
+    expect(NON_SCEGLIE).toBe('Lo sforzo lo scegli tu dal selettore dell’app: la mod non lo cambia più (B374). Qui: /sforzo battito, fermo, strumenti o conto.')
+    expect(archivio.get('parole')).toBeUndefined() // niente salvato
+    expect(archivio.get('aiutanti')).toBeUndefined()
+    const s = await cmd($, '')
+    expect(s).toContain('selettore dell’app')
+    expect(s).toContain('Pause lunghe: acceso · battito: acceso · strumenti rari dietro la ricerca: acceso')
+    expect(s).not.toContain('Ragionamento')
+    await cmd($, 'strumenti spento')
+    expect(await cmd($, '')).toContain('strumenti rari dietro la ricerca: spento')
+    const c = await cmd($, 'conto')
+    expect(c).toContain('Spesa vera')
+    expect(c).toContain('Pause: riassunti 0 · battiti 0')
+    for (const via of ['lleggerit', 'Haiku', 'onfronto', 'Conto della mod']) expect(c).not.toContain(via)
   })
-  test('una copia vecchia lascia passare tutto: niente riga, livello e motore com’erano', async ($, on) => {
+
+  // E10 quater (13/12, foto delle 01:45 con 5 righe): Claude copiava le righe dei messaggi prima. E10: copie vecchie della mod.
+  test('righe 🧠 Sforzo copiate da Claude o scritte da una copia vecchia: tolte tutte, e il conto lo segna', async ($, on) => {
+    await avvio($, on, [])
+    imita = true
+    expect(await giro($, 'prova questo')).toBe('ok\n\n\n')
+    imita = false
+    copiaSotto = true
+    expect(await giro($, 'prova questo')).toBe('ok\n\n')
+    expect(await cmd($, 'conto')).toContain('per imitazione e tolte dal filtro: 3')
+    expect((archivio.get('conto') as any).copiate).toBe(3)
+  })
+  test('copia che non legge più l\'archivio o copia vecchia: sta ferma, lascia passare tutto com\'era (foto delle 01:36)', async ($, on) => {
     const visti: unknown[] = []
     await avvio($, on, visti, 20_000)
     archivio.set(COPIA, 'segno-di-una-copia-caricata-dopo')
-    expect(await giro($, 'grazie')).toBe('ok') // da sola andrebbe su Haiku con la riga
-    expect(visti).toEqual(['xhigh'])
-    expect(modelli).toEqual(['opus'])
-  })
-
-  // C6 04-4 (Mario 13/12, scelta 1): di serie ogni aiutante parte un gradino sotto la chat, mai sotto Alto;
-  // /sforzo aiutanti pieno li lascia come la chat. La mod sa solo cosa ha CHIESTO: nessun numero nuovo per l'utente.
-  const cmdA = async ($: any, args: string) => JSON.stringify(await $.command.run({ command: 'sforzo', args } as any))
-  test('C6 04-4 a: di serie un aiutante a Max parte a Extra, senza riga 🧠', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    expect(await passo($, 'max', 'agente-1', true, 0)).toBe('ok')
-    expect(visti).toEqual(['xhigh'])
-  })
-  test('C6 04-4 b: /sforzo aiutanti pieno li lascia come la chat, sotto li riabbassa, senza altro dice lo stato', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    expect(await cmdA($, 'aiutanti')).toContain('un gradino sotto') // di serie
-    expect(await cmdA($, 'aiutanti pieno')).toContain('stesso livello della chat')
-    expect(archivio.get('aiutanti')).toBe('pieno')
-    await passo($, 'max', 'agente-1', true, 0)
-    expect(await cmdA($, 'aiutanti')).toContain('stesso livello della chat')
-    expect(await cmdA($, 'aiutanti sotto')).toContain('un gradino sotto')
-    expect(archivio.get('aiutanti')).toBe('sotto')
-    await passo($, 'max', 'agente-2', true, 0)
-    archivio.set('aiutanti', 'boh') // valore strano: vale «sotto»
-    await passo($, 'max', 'agente-3', true, 0)
-    expect(await cmdA($, 'aiutanti')).toContain('un gradino sotto')
-    expect(await cmdA($, 'aiutanti forse')).toContain('/sforzo aiutanti sotto') // parola sbagliata: dice cosa scrivere
-    expect(archivio.get('aiutanti')).toBe('boh') // e non salva niente
-    expect(visti).toEqual(['max', 'xhigh', 'xhigh'])
-  })
-  test('C6 04-4 c: aiutante ad Alto o meno resta com’è; un livello scelto apposta (diverso dalla chat) non si tocca', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    await passo($, 'high', 'agente-1', true, 0)
-    await passo($, 'medium', 'agente-2', true, 0)
-    await scrivo($, 'prova questo')
-    await passo($, 'max', undefined, true, 0) // la chat è su Max
-    await passo($, 'xhigh', 'agente-3', true, 0) // Extra scelto apposta per lui: resta
-    await passo($, 'max', 'agente-4', true, 0) // Max preso dalla chat: un gradino sotto
-    await fine($)
-    expect(visti).toEqual(['high', 'medium', 'max', 'xhigh', 'xhigh'])
-  })
-  test('C6 04-4 d: i passi dopo il primo di un aiutante restano com’erano', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    expect(await passo($, 'max', 'agente-1', true, 1)).toBe('ok')
-    expect(await passo($, 'max', 'agente-1', false, 2)).toBe('ok')
-    expect(visti).toEqual(['max', 'max'])
-    expect(archivio.get('nera')).toBeUndefined() // nessuna riga per i passi dopo il primo
-  })
-  test('C6 04-4 e: scatola nera, la riga del primo passo di ogni aiutante con agente, visto e chiesto', async ($, on) => {
-    const visti: unknown[] = []
-    await avvio($, on, visti)
-    await passo($, 'max', 'agente-1', true, 0)
-    const nera = (archivio.get('nera') ?? []) as any[] // salvata subito: un aiutante può finire dopo il turno della chat
-    expect(nera.map(r => [r.agente, r.passo, r.visto, r.chiesto])).toEqual([['agente-1', 0, 'max', 'xhigh']])
-    expect(typeof nera[0]?.ora).toBe('string')
-    await cmdA($, 'aiutanti pieno')
-    await passo($, 'max', 'agente-2', true, 0)
-    await scrivo($, 'prova questo')
-    await passo($, 'max')
-    await fine($)
-    const dopo = (archivio.get('nera') ?? []) as any[]
-    expect(dopo.map(r => [r.agente ?? null, r.visto, r.chiesto])).toEqual([['agente-1', 'max', 'xhigh'], ['agente-2', 'max', 'max'], [null, 'max', 'max']])
-    expect(await cmdA($, 'conto')).not.toContain('iutant') // nessun numero nuovo nel conto
+    imita = true
+    expect(await giro($, 'grazie')).toContain('🧠 Sforzo') // il filtro lo fa la copia attiva, non questa
+    archivioMuto = true
+    expect(await giro($, 'grazie')).toContain('🧠 Sforzo')
+    expect(visti).toEqual(['xhigh', 'xhigh'])
   })
 })
 
@@ -842,6 +300,17 @@ describe('C8 riassunto da fermo', () => {
     await turno($, 'fai il lavoro lungo')
     await clock.advance(3 * 3_600_000)
     expect(fatti).toEqual([])
+  })
+  test('riassunto vero nella pausa: la chat riparte corta, niente secondo «/compact»', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000_000 })
+    const { fatti, archivio } = prepara(on, 250_000)
+    await $.session.start({ cwd: '/tmp/x' } as any)
+    await turno($, 'fai il lavoro lungo')
+    await clock.advance(30 * 60_000)
+    await $.session.compact({ trigger: 'auto', messages: [{ role: 'user', text: 'riassunto', toolUses: [] }] } as any)
+    await clock.advance(30 * 60_000)
+    expect(fatti).toEqual([])
+    expect((archivio.get(FERMO) as any)?.ultimo).toBe('piccola')
   })
   const battiti = (on: any, letti: number) => {
     const forks: string[] = []
@@ -1171,4 +640,3 @@ describe('B374 Serbatoio', () => {
     expect(avvisi[0]).toContain('Settimana al 91%: riparte lun 9:00')
   })
 })
-
