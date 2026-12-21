@@ -24,7 +24,7 @@ RIGHE = [
     "- 20/12 · 🔎 · 📒 Casa del Kit r3 · 📮 B15 · Controllo: apri la pagina e guarda il bottone",
     "- 20/12 · 🛑 · 📒 Casa del Kit r3 · 📮 B14 · ❓ C17, quale colore per il bottone: 1 · Blu (consiglio) · 2 · Rosso",
     "- 19/12 · 🟡 Principale r9 · 📮 B16 · ❓ C9, domanda di un'altra chat: 1 · Sì · 2 · No",
-    "- 19/12 · 📒 Casa del Kit r2 · 📮 B13 · 👉 C17: abilitare la chiave sul sito: https://esempio.it/chiavi",
+    "- 19/12 · 📒 Casa del Kit r2 · 📮 B13 · 👉 C17: abilitare la chiave sul sito: https://esempio.test/chiavi",
     "- 18/12 · 📒 Casa del Kit r1 · 📮 B12 · ❓ C17, la domanda vecchia: 1 · A · 2 · B",
     "", "## 1. Altro", "",
 ]
@@ -45,7 +45,7 @@ c, out, err = lancia()
 controlla(c == 0 and "DOMANDA B14 · 🔁 te la ripropongo" in out, "1° messaggio: prima la 🛑 (B14), anche se più nuova", out + err)
 controlla("📌 Di cosa parliamo: quale colore per il bottone" in out and "\n1 · Blu (consiglio)\n2 · Rosso" in out
           and "C17" not in out, "dalla riga: domanda e scelte una per riga, senza la sigla del lavoro", out)
-controlla("👉 DA FARE TU\n🔁 Te la ripropongo · B13 · abilitare la chiave sul sito: https://esempio.it/chiavi" in out,
+controlla("👉 DA FARE TU\n🔁 Te la ripropongo · B13 · abilitare la chiave sul sito: https://esempio.test/chiavi" in out,
           "una cosa da fare, col suo link", out)
 controlla("B15" not in out and "B16" not in out, "mai il controllo 🔎 né la riga di un'altra chat", out)
 c, out, err = lancia()
