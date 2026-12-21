@@ -1,5 +1,5 @@
 {
- "impronta": "60b5c86d",
+ "impronta": "fe81a969",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -63,7 +63,7 @@
   },
   {
    "percorso": ".claude/hooks/da-solo.py",
-   "sha256": "7d107d51c17e55de17c44342e354449938b4a30e362c91d75594b869de8ef1a4",
+   "sha256": "bac7b2a2d8f52c6f4092f4b0f028fbf2bff3588508307fb6707786013e6066ce",
    "tipo": "uguale",
    "da": ".claude/hooks/da-solo.py"
   },
@@ -291,13 +291,13 @@
   },
   {
    "percorso": ".claude/skills/domande/SKILL.md",
-   "sha256": "31f3d3d639951ee95118fae4795e5ed50df5409a1ce33898bde2d76f6d37217c",
+   "sha256": "625685f0acbcf07a10fb83a924fb834a0d56776504f609c9b40982d80546d858",
    "tipo": "uguale",
    "da": ".claude/skills/domande/SKILL.md"
   },
   {
    "percorso": ".claude/skills/fable-opus/SKILL.md",
-   "sha256": "2ae81aefb659164254ed7b586a22d448381a98d47354c1bda173c0d003396310",
+   "sha256": "1e46fd29389096b2e506e8d3edb0f7e631282c432586e7b26c195bbd032931c4",
    "tipo": "uguale",
    "da": ".claude/skills/fable-opus/SKILL.md"
   },
@@ -315,7 +315,7 @@
   },
   {
    "percorso": ".claude/skills/nuova-funzione/SKILL.md",
-   "sha256": "5caa4546e3937b9c8b1d61aedf96d411934889c6f7c333c32d434dc6c61b0890",
+   "sha256": "3b9a84cfdb47a133e5962b455d6a1725e50bbc1aebd520cd960383c5b12c87a7",
    "tipo": "uguale",
    "da": ".claude/skills/nuova-funzione/SKILL.md"
   },
@@ -441,13 +441,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "f33b4b499b89851ba5eabc92116ec138a17fbdff1cf9bf814e35034497be6c32",
+   "sha256": "c3a6a156bee157b5e2e34f74adee1b9600d2003a51a541c3f5a589126c396cc7",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "acd03bbe54f80d0d631b2096980926b34977ee5fb15a96de9e89c0c083853ecc",
+   "sha256": "886cf5773afd78230c040db9702eadd5ba1bcf1a526df50b215aca54c9074348",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -675,7 +675,7 @@
   },
   {
    "percorso": "tools/test-da-solo.py",
-   "sha256": "3d7ff481bb168a548342e81d4cd2aee73a998ce2d565ed9b9f1dacfa0eaea169",
+   "sha256": "b61ec7789460557900d0de3483a5188e9456962aa8234975f8274cb284754a16",
    "tipo": "uguale",
    "da": "tools/test-da-solo.py"
   },
