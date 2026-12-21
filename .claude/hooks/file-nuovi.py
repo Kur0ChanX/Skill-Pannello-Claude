@@ -6,7 +6,7 @@ Prima di un file nuovo in `docs/` ferma Claude UNA volta per quel file e chiede:
 (esempio: il registro `docs/PROMESSE.md` rifaceva le voci di Da fare). Due casi:
   Write su un file di `docs/` che non c'è ancora;
   Bash con `git add` o `git commit` mentre in `docs/` c'è un file nuovo (non ancora nel ramo), creato con un comando.
-Liberi: `docs/lavori-in-corso/`, `docs/misure/`, `docs/piani-finiti/`, `docs/kit-progetto/` (file di lavoro
+Liberi: `docs/lavori-in-corso/`, `docs/misure/`, `docs/piani-finiti/`, `docs/kit-progetto/`, `docs/richieste/` (file di lavoro
 e il kit con le sue copie); i file che il kit stesso crea, `docs/CHI-FA-COSA.md`,
 e le copie `*.prima-del-kit` (kit 38.51, C511 p.7: fermavano l'installazione senza motivo).
 Lo stesso file si ferma una volta sola (.git/file-nuovi-visti.json): al secondo tentativo passa.
@@ -21,7 +21,7 @@ import sys
 
 # C511 voce 8 della seconda verifica: tutta la cartella del kit (la scrivono fai-kit.py e l'installazione, anche file
 # nuovi di una versione futura), non solo il pacchetto
-LIBERI = ('docs/lavori-in-corso/', 'docs/misure/', 'docs/piani-finiti/', 'docs/kit-progetto/')
+LIBERI = ('docs/lavori-in-corso/', 'docs/misure/', 'docs/piani-finiti/', 'docs/kit-progetto/', 'docs/richieste/')
 DEL_KIT = ('docs/CHI-FA-COSA.md', 'docs/ACCOUNT.md', 'docs/GUIDE-GIUSTE.md')  # C511 p.7 p.15: li crea il kit (installazione)
 GIT_ADD = re.compile(r'\bgit\s+(?:-C\s+\S+\s+)?(?:add|commit)\b')
 
