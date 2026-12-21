@@ -3,9 +3,6 @@
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
 ## 2026-12-20 22:50 · 01WTjqUtM4X1
-fatto save changes
-
-## 2026-12-20 22:50 · 01WTjqUtM4X1
 [Latest talk, last line 2026-12-20 21:35 UTC, 3 minutes before the next message]
 [2026-12-20 21:30 UTC] Voice assistant: Lo aggiungo.
 [2026-12-20 21:35 UTC] Voice assistant: Sul kit, quel lavoro ora è fermo e aspetta te: serve il tuo «Save changes» nella regola dei rami protetti su GitHub.
@@ -123,3 +120,6 @@ No, io l'avrei proprio tolto il serbatoio. Fai tutte le cose che ti ho detto e p
 
 ## 2026-12-21 20:38 · 01WTjqUtM4X1
 No, io l'avrei proprio tolto il serbatoio. Fai tutte le cose che ti ho detto e poi prova a cercare un'altra idea che potrebbe migliorarmi con il kit. Fai una ricerca approfondita e fammi le 5 migliori tue idee che ci mancano per lavorare al meglio, per aiutarmi. Qualsiasi regola, qualsiasi funzione, qualsiasi skill, qualsiasi, ti do completamente la carta bianca. Pensa in modo accurato, approfondito, anche fuori dagli schemi. Usa la creatività, l'intelletto, la genialità.
+
+## 2026-12-21 21:20 · 01WTjqUtM4X1
+In che senso un mese di lavoro? Rifammi tutte le proposte con i pro e i contro, cosa guadagniamo, cosa perdiamo, i consumi, quanto consumiamo di più in token, quanti ne guadagniamo, insomma, rifammela. E quanto ci vuole a crearla, a creare questa funzione. E spiegala in modo semplice, ecco.
