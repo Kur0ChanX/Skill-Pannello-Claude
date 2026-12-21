@@ -2,22 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-20 22:16 · 01WTjqUtM4X1
-Avevamo anche una regola in passato che non so se è ancora valida, se è funzionale, se ci fa consumare un sacco di token, se funziona o no, che praticamente ogni screenshot che mandavo su siti tipo ad esempio GitHub, Cloudflare di guide che devo fare io manualmente, tu ti salvavi la nuova guida con i nuovi tasti, perché spesso non mi dici dei passaggi perché non conosci bene magari il nuovo aggiornamento del sito, non sai com'è fatto, hai un database vecchio diciamo, e quindi tu ti salvavi le nuove guide e mi dicevi passo per passo dove devo andare, come ad esempio adesso tu mi hai detto vai su rami protetti, poi add target, ma quando clicco add target mi si apre una nuova finestra che rimango bloccato perché non so cosa devo fare, quindi la tua guida è incompleta. Ecco, io vorrei evitare questo tipo di problemi, quindi ti avevo proposto che negli screenshot che ti avevo mandato tu ti salvavi le correzioni o la posizione dei tasti, dove andare, la posizione delle impostazioni o dove inserire le cose, insomma in modo generale, così lo salvavi e per le prossime volte avevi una guida più dettagliata e chiara e corretta.
-
-## 2026-12-20 22:25 · 01WTjqUtM4X1
-Fatto, lasciamolo. Lasciamo attivo questa nuova regola che ogni sito che mi fai fare, mi fai andare tu manualmente, cosa ne so, GitHub, Cloudflare, Firestone o qualsiasi altro sito dove tu non hai abbastanza informazioni, quando ti invio io lo screenshot, oppure quando ti dico io mi sono bloccato qui, non c'è questo tasto, l'hanno spostato, oppure dimmi dove andare, ecco, dopo che abbiamo finito tutto, tu ti salvi quella guida e per una prossima volta non ricominciamo da zero, ma mi dai la guida corretta con i passaggi corretti.
-
-## 2026-12-20 22:27 · 01WTjqUtM4X1
-Ok, va bene. Poi per il resto del kit siamo agli sgoccioli, no? Abbiamo quasi tutto, no?
-
-## 2026-12-20 22:27 · 01WTjqUtM4X1
-[Latest talk, last line 2026-12-20 21:25 UTC, less than a minute before the next message]
-[2026-12-20 21:24 UTC] Voice assistant: Ok, me ne occupo io.
-[2026-12-20 21:24 UTC] Speaker not verified: Cosa ne pensi?
-[2026-12-20 21:24 UTC] Voice assistant: Secondo me è una buona idea, perché toglie proprio il problema delle guide a metà. Però ci sono tre rischi. I siti cambiano ancora, quindi ogni guida deve avere la data e va ricontrollata se è vecchia. Va salvata solo dopo che i passaggi hanno funzionato davvero. E dagli screenshot non bisogna mai salvare chiavi, password o dati personali.
-[2026-12-20 21:25 UTC] Voice assistant: La nuova regola sulle guide dei siti richiederà qualche minuto. Il lavoro va avanti anche se chiudi la chiamata, e vedrai com'è andata nella sessione. Puoi aspettare, chiedermi altro da fare dopo, oppure riattaccare.
-
 ## 2026-12-20 22:35 · 01WTjqUtM4X1
 Poi ho un problema con il continuo da solo. Quando ti dico continua da solo, ehm, io voglio che continui fino a che non ti fermo io, e ti fermi, solo se ci sono delle risposte o delle domande che sono importanti e ne va a discapito delle funzionalità o della continuazione delle app. O funzioni o qualsiasi altra cosa, però per il resto devi continuare tu fin dove puoi continuare da solo senza il mio intervento.
 Il continuo da solo non funziona, mi ritrovo sempre la chat ferma. Senza una domanda, senza un motivo. Si ferma dopo che ha fatto l'ultimo suo compitino, non continua, non ragiona da solo in quello che manca, in dove può andare avanti. In dove si può migliorare, se mancano funzioni, se ci sono dei buchi, se dei conflitti, se si possono fare migliorie, se ci manca qualcosa da ultimare. ehm, Lavori fermi, non ragiona in questo modo per completare l'app. Si ferma e basta.
@@ -132,3 +116,15 @@ Allora, la prima cosa, RVC non è usata ogni giorno da persone vere attualmente.
 
 ## 2026-12-21 20:03 · 01WTjqUtM4X1
 Allora, la riga del serbatoio non c'è, non saprei neanche a cosa servisse questo serbatoio.
+
+## 2026-12-21 20:07 · 01WTjqUtM4X1
+Conta che aspettando te, spesso su una risposta che mi dai me lo scrivi 2 o 3 volte. Correggi questa cosa. Mi raccomando, sempre alla fine della chat, se c'è una domanda, non continuare, mettiamola nel kit, così almeno non si perdono domande. Ti fermi quando vedi una domanda importante. Alla fine, se mi scrivi che cosa ti servirebbe come motore alla fine di tutto, alla fine, come ultima riga, tipo mi scrivi cosa ne so, metti Opus o metti Fable, però valuta bene che le regole devono essere che Fable si utilizza solo per le cose dove è necessario Fable, che Opus non ci riesce, ecco. Oppure cose molto delicate, o lavori delicati. Quindi Fable cosa fa? Ragiona e fa le cose che può fare solo Fable, e per le cose più semplici le fa Opus, come se fosse un direttore d'orchestra. Fable è come se fosse un architetto, un ingegnere o un muratore, e Opus è il manovale, ecco.
+
+## 2026-12-21 20:08 · 01WTjqUtM4X1
+Sì, ma io lo vedo qui, non capisco il senso del serbatoio. Ecco, dimmi in che cosa potrebbe aiutarmi, ecco, tangibile.
+
+## 2026-12-21 20:09 · 01WTjqUtM4X1
+Poi se non rispondo alle domande e vado avanti, lui non le tralascia, me le ripropone in ordine di priorità, di importanza. Comunque lui mi ripropone nel tempo tutte le domande, magari una o due per massimo, facciamo tre domande massimo se è proprio urgente per risposta, in ordine sempre di priorità delle più urgenti per il lavoro o quelle che ti bloccano il lavoro. Comunque anche le vecchie, va verificato se le vecchie sono ancora valide, se la domanda è ancora valida e attinente, oppure siamo andati avanti così nel lavoro che potrebbe creare conflitti. Insomma, va esaminata la domanda vecchia, tutte alla fine vanno esaminate.
+
+## 2026-12-21 20:11 · 01WTjqUtM4X1
+Ma non si può ottimizzare qualcosa per questa memoria veloce? No, però come ti ho detto, questi dati se clicco in alto a destra nell'app mi dice l'utilizzo, mi dice finestra di contesto, mi dice tutti i modelli utilizzati, mi dice Fable, mi dice i limiti settimanali, quando si rimposta, insomma ho tutti i dati a portata di mano, quindi boh, non capisco il serbatoio.
