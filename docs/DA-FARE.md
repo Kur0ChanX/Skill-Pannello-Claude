@@ -5,7 +5,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 21/12 · 🟡 Principale 1 · dove mettere la skill youtube: 1 · nel kit · 2 · solo qui · 3 · tutte e due
+- 21/12 · Sì nella chat della Casa del Kit: skill youtube nel kit e titoli col nome dell'argomento (niente «Principale»).
 
 ## 1. Claude da solo
 - Pacchetto `.skill` di leggi-video a Mario quando la lettura vera di 19HDQ9HppOA va tutta bene (tentativo 22/12 9:15). 👁 Lo vedi: file `.skill` mandato in chat · prova: scheda.md e trascrizione.md fino a 37:08, lette dal file vero.
