@@ -2,13 +2,11 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-21",
-"turni": 67,
-"peso": 28679437,
-"uscita": 934199,
+"turni": 70,
+"peso": 30516070,
+"uscita": 1055275,
 "contesto_max": 343089,
 "anomalie": [
-"33k token scritti in un turno",
-"26k token scritti in un turno",
 "59k token scritti in un turno",
 "55k token scritti in un turno",
 "un turno ha aggiunto 136k token al contesto",
@@ -16,28 +14,38 @@
 "4 aiutanti in un turno",
 "42k token scritti in un turno",
 "5 aiutanti in un turno",
+"39k token scritti in un turno",
+"77k token scritti in un turno",
 "39k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 15,
-"strumenti": 979,
+"aiutanti": 21,
+"strumenti": 1025,
 "motori": {
-"opus": 28679437
+"opus": 29378241,
+"fable": 1137829
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-2014,
-206997962,
-2645306,
+2053,
+209658036,
+2818012,
 0,
-934199
+977574
+],
+"fable": [
+32,
+3819021,
+293912,
+0,
+77701
 ]
 },
-"costo": 81.2541,
-"costo_fredde": 6.6313,
-"memoria_scaduta": 4,
-"ricreati": 828912,
+"costo": 92.6101,
+"costo_fredde": 10.6194,
+"memoria_scaduta": 6,
+"ricreati": 1132551,
 "fredde": [
 [
 145,
@@ -58,6 +66,16 @@
 203,
 101,
 0
+],
+[
+194,
+6,
+0
+],
+[
+108,
+2,
+1
 ]
 ],
 "blocchi": {
@@ -72,12 +90,12 @@
 "Stop 18 · There are uncommitted changes in": 8,
 "Stop 7 · Posto da aprire senza collegamento": 1,
 "Stop 16 · There are uncommitted changes in": 5,
-"Stop 5 · GIRI FERMI (hook, C476 P13):": 2,
-"Stop 4 · Notifica non letta (in coda": 3,
+"Stop 5 · GIRI FERMI (hook, C476 P13):": 3,
+"Stop 4 · Notifica non letta (in coda": 5,
 "Stop 6 · Domanda ripetuta (Mario 27/10: «non": 3,
 "Stop 6 · Cose rimaste indietro (C16; Mario": 3,
 "Stop 7 · Segno delle domande nel titolo": 6,
-"Stop 6 · Scheda della pagina mancante (E53;": 1,
+"Stop 6 · Scheda della pagina mancante (E53;": 2,
 "Stop 9 · Promessa a Mario senza voce": 2,
 "Stop 6 · Domanda a Mario poco chiara": 1,
 "Stop 7 · Il turno finisce con una": 1,
@@ -132,12 +150,13 @@
 ],
 "Stop 5 · GIRI FERMI (hook, C476 P13):": [
 "16:57 · GIRI FERMI (hook, C476 P13): STATO: ATTESA",
-"20:00 · GIRI FERMI (hook, C476 P13): STATO: ATTESA"
+"20:00 · GIRI FERMI (hook, C476 P13): STATO: ATTESA",
+"20:57 · GIRI FERMI (hook, C476 P13): STATO: ATTESA"
 ],
 "Stop 4 · Notifica non letta (in coda": [
-"17:05 · Notifica non letta (in coda dalle 17:04: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
-"19:23 · Notifica non letta (in coda dalle 19:21: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
-"19:29 · Notifica non letta (in coda dalle 19:27: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+"19:29 · Notifica non letta (in coda dalle 19:27: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"20:57 · Notifica non letta (in coda dalle 20:55: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"21:24 · Notifica non letta (in coda dalle 21:16: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ],
 "Stop 6 · Domanda ripetuta (Mario 27/10: «non": [
 "17:05 · Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l'hai già fatta e Mario non ha scritto dopo. Togli il blocco «❓» da questo messaggio: la domanda resta nel file del lavoro e si",
@@ -155,7 +174,8 @@
 "20:21 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r30 ❓1 · Serbatoio» (era «📗 🧩 Casa del Kit r30 ❓1 · Serbatoio»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande e cose"
 ],
 "Stop 6 · Scheda della pagina mancante (E53;": [
-"19:11 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B374 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» "
+"19:11 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B374 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» ",
+"21:24 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B377 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» "
 ],
 "Stop 9 · Promessa a Mario senza voce": [
 "19:29 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Restano 2 domande, che ti farò dopo, una alla volta». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o",
