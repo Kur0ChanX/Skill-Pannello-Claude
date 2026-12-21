@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-21",
-"turni": 10,
-"peso": 4978044,
-"uscita": 184293,
+"turni": 14,
+"peso": 5904531,
+"uscita": 218603,
 "contesto_max": 343089,
 "anomalie": [
 "61k token scritti in un turno",
@@ -12,21 +12,21 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 0,
-"strumenti": 148,
+"strumenti": 178,
 "motori": {
-"opus": 4978044
+"opus": 5904531
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-306,
-35411120,
-412129,
+368,
+41946885,
+493168,
 0,
-184293
+218603
 ]
 },
-"costo": 14.0662,
+"costo": 16.7082,
 "costo_fredde": 1.1614,
 "memoria_scaduta": 1,
 "ricreati": 145171,
@@ -42,9 +42,10 @@
 "Stop 10 · Promessa a Mario senza voce": 2,
 "Stop 8 · Titolo giallo in questo turno": 1,
 "Stop 7 · Cose rimaste indietro (C16; Mario": 1,
-"Stop 5 · Notifica non letta (in coda": 2,
+"Stop 5 · Notifica non letta (in coda": 4,
 "Stop 8 · Segno delle domande nel titolo": 2,
-"Stop": 2
+"Stop": 2,
+"Stop 18 · There are 2 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop 7 · Scheda della pagina mancante (E53;": [
@@ -61,8 +62,9 @@
 "08:23 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
 ],
 "Stop 5 · Notifica non letta (in coda": [
-"08:56 · Notifica non letta (in coda dalle 08:49: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
-"10:03 · Notifica non letta (in coda dalle 09:59: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+"10:03 · Notifica non letta (in coda dalle 09:59: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"10:13 · Notifica non letta (in coda dalle 10:12: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"10:14 · Notifica non letta (in coda dalle 10:14: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ],
 "Stop 8 · Segno delle domande nel titolo": [
 "09:18 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r22 ❓2 · pensa in italiano» (era «📗 🧩 Casa del Kit r22 ❓2 · pensa in italiano»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat",
@@ -71,6 +73,9 @@
 "Stop": [
 "09:18 · Modo «da solo» acceso fino alle 12:03 (Mario: «continua da solo»), ripartenze 3 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto ",
 "09:22 · Modo «da solo» acceso fino alle 12:03 (Mario: «continua da solo»), ripartenze 4 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto "
+],
+"Stop 18 · There are 2 unpushed commit(s)": [
+"10:34 · There are 2 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 }
 }
