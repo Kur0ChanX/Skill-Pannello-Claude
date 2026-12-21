@@ -101,6 +101,7 @@ uguale  tools/pulizia-kit.py
 uguale  tools/registro.py
 uguale  tools/fine-turno.py
 uguale  tools/riproponi.py
+uguale  tools/richieste.py
 uguale  tools/scarica-kit.py
 modello  tools/scegli-giro.py
 uguale  tools/taglia-foto.py
@@ -148,6 +149,7 @@ uguale  tools/test-pagella.py
 uguale  tools/test-piano.py
 uguale  tools/test-ponte-riassunto.py
 uguale  tools/test-fine-turno.py
+uguale  tools/test-richieste.py
 uguale  tools/test-nome-main.py
 uguale  tools/test-nota-turno.py
 uguale  tools/test-prevolo.py

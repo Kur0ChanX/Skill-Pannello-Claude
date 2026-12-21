@@ -105,6 +105,26 @@ def caso22():
     return True
 
 
+def caso23():
+    # C16: una richiesta di Mario segnata «fatta» che non regge più ferma l'uscita; un messaggio senza esito no
+    r = Repo()
+    r.scrivi("tools/test-nuovo.py", "print('ok, tasto verde')\n")
+    r.scrivi("casa/elenco.txt", BASE["casa/elenco.txt"] + "uguale  tools/test-nuovo.py\n")
+    r.archivio("voglio il tasto verde", titolo="2026-12-10 11:00")
+    r.archivio("e questa nessuno l'ha ancora guardata", titolo="2026-12-10 11:05")
+    r.scrivi("docs/richieste/inizio-01FINTO0000.txt", "2026-12-10 10:00\n")
+    r.scrivi("docs/richieste/2026-12-01FINTO0000.md",
+             "2026-12-10 11:00 · 01FINTO0000 · 1/1 · fatta · «il tasto verde» · prova: tools/test-nuovo.py «print('ok, tasto verde')»\n")
+    r.commit()
+    esito = atteso(r.lancia("stato"), 0, "da pubblicare: verde")
+    if esito is not True:
+        return f"con un messaggio senza esito: {esito}"
+    r.scrivi("tools/test-nuovo.py", "print('cambiato')\n")
+    r.commit()
+    c, riga = r.lancia("stato")
+    return True if c == 1 and riga.startswith("ferma: richiesta rotta: 10/12 11:00 · «il tasto verde»") else f"avuto {(c, riga)}"
+
+
 def atteso(r, uscita, riga):
     return True if r == (uscita, riga) else f"avuto {r}, atteso {(uscita, riga)}"
 
@@ -361,11 +381,12 @@ def main():
         "1\n\n> Rispondeva a:\n> DOMANDA B1\n> 1 · sì\n> 2 · no", True))
     uno("21 riga Lettera: scritto bene; il file madre non copre niente", caso21)
     uno("22 ramo protetto: tutte e due le regole; una sola, nessuna, risposta rotta o vuota = ferma", caso22)
+    uno("23 richiesta fatta e poi rotta: ferma; messaggio senza esito: non ferma", caso23)
     shutil.rmtree(CARTELLA, ignore_errors=True)
     if fallite:
         print(f"FALLITA: {len(fallite)} casi rossi")
         return 1
-    print("pubblica-kit: tutti i 22 casi verdi")
+    print("pubblica-kit: tutti i 23 casi verdi")
     return 0
 
 
