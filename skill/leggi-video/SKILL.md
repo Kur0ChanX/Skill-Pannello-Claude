@@ -61,9 +61,11 @@ codice copiati alla lettera) e poi `scheda.md` in italiano, col formato di `refe
   Contano anche le richieste fallite (400, 503): per questo un 503 si riprova una volta sola, e prima
   di rilanciare dopo un errore conta quante ne restano. Un video di 30 minuti costa 2 richieste
   (lettura + scheda), uno di un'ora 3.
-- **Mai un modello Lite**: il modello leggero che Gemini usa quando la quota finisce lavora male su
-  immagini, trascrizioni audio e traduzioni (la persona, 21/12). Lo script lo esclude da solo: quota
-  finita su tutti e due i modelli = ci si ferma e lo si dice.
+- **Solo livello Flash** (la persona, 21/12): oggi Elio (gemini-helium, che Google indica come
+  successore dei vecchi Flash) col pensiero basso, e 3.8 Flash di riserva. Mai il livello Pro (oggi
+  Neon e Carbon): pensa troppo e finisce subito le richieste. Mai un Lite (il modello leggero di
+  quando la quota finisce): lavora male su immagini, trascrizioni audio e traduzioni. Lo script li
+  esclude da solo; quota finita su tutti e due = ci si ferma e lo si dice.
 - Uscite: 0 fatto · 2 chiave · 3 tetto o quota finiti: di' alla persona fin dove è arrivato e che si
   riprende domani dopo le 9 · 4 errore: leggi il messaggio. Se dice «sovraccarico», rilancia una volta dopo 5 minuti (riprende
   da dove si è fermato). Se lo stesso errore torna, non dare la colpa a Google a occhio: lancia
@@ -73,7 +75,8 @@ codice copiati alla lettera) e poi `scheda.md` in italiano, col formato di `refe
   script. Dopo 2 tentativi falliti passa al passo 4 e dillo.
 - Un video lungo richiede minuti: lancialo in background e intanto rispondi.
 - Se Google cambia i nomi dei modelli (errore «non disponibile»), cerca i successori dello stesso
-  livello (pagina dei modelli e note di rilascio di oggi), mai un Lite, e passali con `--modelli nome1,nome2`.
+  livello Flash (pagina dei modelli e note di rilascio di oggi), mai Pro né Lite, e passali con
+  `--modelli nome1,nome2`.
 - Sul piano gratuito Google usa ciò che riceve per migliorare i suoi prodotti: qui riceve solo il link
   di un video pubblico e le istruzioni, niente dati della persona.
 

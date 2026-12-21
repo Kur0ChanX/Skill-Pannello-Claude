@@ -211,9 +211,10 @@ class Quote(unittest.TestCase):
         self.assertEqual(g.genera([{"text": "x"}])[0], "ok")
         self.assertEqual(g.attese, [20, 40])
 
-    def test_lite_escluso(self):
-        g = lv.Gemini("gemini-3.5-flash-lite,gemini-helium,Gemini-Lite-X", 5)
-        self.assertEqual(g.modelli, ["gemini-helium"])
+    def test_lite_e_pro_esclusi(self):
+        g = lv.Gemini("gemini-3.5-flash-lite,gemini-helium,Gemini-Lite-X,gemini-3.1-pro-preview,"
+                      "gemini-4-neon,gemini-4-carbon,gemini-3.8-flash,gemini-prova", 5)
+        self.assertEqual(g.modelli, ["gemini-helium", "gemini-3.8-flash", "gemini-prova"])
 
     def test_tetto_richieste(self):
         f = Finto(lv.ErroreApi(503, "busy"), lv.ErroreApi(503, "busy"))
