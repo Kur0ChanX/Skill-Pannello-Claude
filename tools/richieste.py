@@ -17,18 +17,21 @@ richiesta); una richiesta resta aperta finché non è «fatta» con una prova ch
     prova:   `<file> «pezzo di testo»` · `<file> senza «frase vecchia»` · `test <file>` · `commit <sha>` · `foto <file>`,
              anche più d'una con « + » in mezzo. Oltre 40 parole il messaggio vuole n/N: quante richieste ci sono dentro.
   richieste.py righe            come `riga`, tante insieme da stdin: `GG/MM HH:MM | [n/N |] esito | parole | [p1 |] dettaglio`
+  richieste.py prima <N>        Mario scrive «prima la 3»: la riga 3 del blocco che ha letto passa in testa alla coda
   richieste.py mancano          messaggi senza esito: i miei, e quelli di altre chat fermi da oltre 24 ore
   richieste.py verifica         ricontrolla prove e voci di tutte le righe (uscita 1 se una è caduta)
   richieste.py conto [--intero] il blocco per Mario «📋 Piano di lavoro: N aperte», nell'ordine in cui le faccio
   richieste.py piano            il piano intero: la coda numerata, quante chiuse, quanti messaggi ancora da guardare
   richieste.py campione         le righe che l'aiutante della settimana ricontrolla coi messaggi veri
-Ordine della coda: priorità, poi le rotte (erano fatte), poi quelle a metà (un lavoro iniziato si chiude prima del nuovo),
+Ordine della coda: quelle che Mario ha messo in testa, poi la priorità, poi le rotte (erano fatte), poi quelle a metà (un lavoro iniziato si chiude prima del nuovo),
 poi le più vecchie; in fondo quelle che aspettano Mario.
-File: docs/richieste/<AAAA-MM>-<sessione>.md, uno per chat e mese (due chat non si scontrano); docs/richieste/inizio-<sessione>.txt
+File: docs/richieste/<AAAA-MM>-<sessione>.md, uno per chat e mese (due chat non si scontrano: chi cambia
+la riga di un'altra chat la riscrive nel suo file con «· v2», e vale la versione più alta); docs/richieste/inizio-<sessione>.txt
 = da quando ogni messaggio è dovuto: parte da solo dai messaggi delle ultime 24 ore, il passato è un giro a parte (ma una
 riga si può scrivere anche per un messaggio più vecchio). Senza archivio dei messaggi: muto. Prova: tools/test-richieste.py"""
 import datetime
 import importlib.util
+import json
 import os
 import re
 import subprocess
@@ -42,7 +45,7 @@ APERTI = {'metà': 1, 'coda': 2, 'aspetta': 3}  # il numero è il posto nella co
 NOMI = {'rotta': 'da rifare', 'metà': 'a metà', 'coda': 'in coda', 'aspetta': 'in attesa di te'}
 LUNGO, VECCHIO_ORE, GIRATA = 40, 24, 'RICHIESTA DI MARIO'
 RIGA = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d) · (\S+) · (\d+)/(\d+) · (fatta|c'era|metà|coda|aspetta|ritirata|unita|passata|niente) · «(.*?)»"
-                  r'(?: · (.*))?$')
+                  r'(?: · (.*?))?(?: · v(\d+))?$')
 CORTA = re.compile(r"(?:b?\d+[.,:;)]*|ok|okay|sì|si|vai|no|grazie|fatto|continua|certo|perfetto)[.,!]*", re.I)
 ROMA = ZoneInfo('Europe/Rome')
 
@@ -138,16 +141,18 @@ def inizia(progetto, sessione):
 
 
 def righe(progetto):
-    """[(file, quando, sessione, n, N, esito, parole, dettaglio)]"""
-    cart, fuori = os.path.join(progetto, *CARTELLA.split('/')), []
+    """[(file, quando, sessione, n, N, esito, parole, dettaglio)]: per ogni richiesta la versione più alta (pari: la chiusa)."""
+    cart, trovate = os.path.join(progetto, *CARTELLA.split('/')), {}
     for nome in sorted(os.listdir(cart)) if os.path.isdir(cart) else []:
         if re.fullmatch(r'\d{4}-\d\d-\w+\.md', nome):
             for r in (leggi(progetto, f'{CARTELLA}/{nome}') or '').splitlines():
                 m = RIGA.match(r)
                 if m:
-                    fuori.append((nome, m[1], m[2], int(m[3]), int(m[4]), m[5], m[6], m[7] or ''))
-    chiuse = {x[1:4] for x in fuori if x[5] not in APERTI}  # la stessa richiesta aperta qui e chiusa da un'altra chat: chiusa
-    return [x for x in fuori if x[5] not in APERTI or x[1:4] not in chiuse]
+                    x = (nome, m[1], m[2], int(m[3]), int(m[4]), m[5], m[6], m[7] or '')
+                    peso = (int(m[8] or 1), m[5] not in APERTI)
+                    if x[1:4] not in trovate or peso > trovate[x[1:4]][0]:
+                        trovate[x[1:4]] = (peso, x)
+    return [x for _, x in trovate.values()]
 
 
 def liscio(testo):
@@ -188,8 +193,8 @@ def una_prova(progetto, prova, dopo=None):
 
 
 def priorita(dettaglio):
-    """«p1 · resto» → (1, 'resto'); senza priorità scritta vale 2."""
-    m = re.match(r'p([123])(?:\s*·\s*|\s+|$)(.*)', dettaglio or '', re.S)
+    """«p1 · resto» → (1, 'resto'); senza priorità scritta vale 2; p0 = messa in testa da Mario (la scrive solo `prima`)."""
+    m = re.match(r'p([0-3])(?:\s*·\s*|\s+|$)(.*)', dettaglio or '', re.S)
     return (int(m[1]), m[2].strip()) if m else (2, (dettaglio or '').strip())
 
 
@@ -263,7 +268,7 @@ def coda(progetto):
 def voce(n, x):
     p, _, q, parole, stato, nota = x
     return (f'{n}. {q[8:10]}/{q[5:7]} · «{parole}» · {NOMI[stato]}' + (f': {nota}' if nota else '')
-            + (' · urgente' if p == 1 and stato != 'rotta' else ' · dopo' if p == 3 else ''))
+            + (' · prima, come hai detto' if p == 0 else ' · urgente' if p == 1 and stato != 'rotta' else ' · dopo' if p == 3 else ''))
 
 
 def conto(progetto, intero=False):
@@ -293,11 +298,11 @@ def piano(progetto, sessione):
     return '\n'.join(fuori + ([f'❔ Messaggi tuoi ancora da guardare: {len(senza)}'] if senza else []))
 
 
-def scrivi(progetto, sessione, ora, pezzo, esito, parole, dettaglio):
+def scrivi(progetto, sessione, ora, pezzo, esito, parole, dettaglio, chi=''):
     """'' se scritta, sennò il perché del rifiuto."""
     sono = tutti(progetto)  # anche più vecchi dell'inizio: non dovuti, ma si possono segnare
     trovati = [k for k in sono if breve(k[0]) == ora or k[0] == ora]
-    trovati = [k for k in trovati if k[1] == sessione] or trovati
+    trovati = [k for k in trovati if k[1] == (chi or sessione)] or trovati
     if not trovati:
         return f'nessun messaggio di Mario da chiudere alle «{ora}» (forma: GG/MM HH:MM)'
     k = trovati[-1]
@@ -319,13 +324,37 @@ def scrivi(progetto, sessione, ora, pezzo, esito, parole, dettaglio):
     elif esito in ('fatta', "c'era") and not dettaglio.startswith('prova: '):
         dettaglio = 'prova: ' + dettaglio
     rel = f'{CARTELLA}/{k[0][:7]}-{sessione}.md'
-    vecchie = (leggi(progetto, rel) or '').splitlines()
-    inizio = f'{k[0]} · {k[1]} · {n}/'
-    nuove = [r for r in vecchie if r.strip() and not r.startswith(inizio)]
-    nuove.append(f'{inizio}{tot} · {esito} · «{parole}»' + (f' · {dettaglio}' if dettaglio else ''))
+    inizio, altre = f'{k[0]} · {k[1]} · {n}/', 0
+    for nome in os.listdir(os.path.join(progetto, *CARTELLA.split('/'))) if os.path.isdir(os.path.join(progetto, *CARTELLA.split('/'))) else []:
+        for r in (leggi(progetto, f'{CARTELLA}/{nome}') or '').splitlines():
+            m = RIGA.match(r) if r.startswith(inizio) and not rel.endswith('/' + nome) else None
+            altre = max(altre, int(m[8] or 1)) if m else altre
+    # via la mia riga di prima, e quelle dello stesso messaggio contate con un N diverso (1/3 rifatto 1/2)
+    nuove = [r for r in (leggi(progetto, rel) or '').splitlines() if r.strip() and not r.startswith(inizio)
+             and not (r.startswith(f'{k[0]} · {k[1]} · ') and (m := RIGA.match(r)) and int(m[4]) != tot)]
+    nuove.append(f'{inizio}{tot} · {esito} · «{parole}»' + (f' · {dettaglio}' if dettaglio else '') + (f' · v{altre + 1}' if altre else ''))
+    os.makedirs(os.path.join(progetto, *CARTELLA.split('/')), exist_ok=True)
     with open(os.path.join(progetto, *rel.split('/')), 'w', encoding='utf-8') as f:
         f.write('\n'.join(sorted(nuove)) + '\n')
     return ''
+
+
+def prima(progetto, sessione, numero):
+    """«prima la 3» di Mario: la riga 3 del blocco che ha LETTO (non della coda di adesso) passa in testa. → cosa dire."""
+    gitdir = git(progetto, 'rev-parse', '--absolute-git-dir') or ''
+    try:
+        with open(os.path.join(gitdir, 'ti-devo-visto.json'), encoding='utf-8') as f:
+            letto = json.load(f).get('testo') or ''
+    except (OSError, ValueError, AttributeError):
+        letto = ''
+    adesso_ = conto(progetto, True)
+    m = next((m for t in (letto, adesso_) for r in t.splitlines() for m in [re.match(rf'{numero}\. (\d\d/\d\d) · «(.*?)»', r)] if m), None)
+    x = next((x for x in righe(progetto) if m and x[5] in APERTI and x[6] == m[2] and f'{x[1][8:10]}/{x[1][5:7]}' == m[1]), None)
+    if not x:
+        return f'NON trovata: riga {numero}' + (f' («{m[2]}» non è più aperta)' if m else '')
+    resto = priorita(x[7])[1]
+    perche = scrivi(progetto, sessione, x[1], f'{x[3]}/{x[4]}', x[5], x[6], 'p0' + (f' · {resto}' if resto else ''), chi=x[2])
+    return f'NON scritta: {perche}' if perche else f'in testa: «{x[6]}»'
 
 
 def campione(progetto):
@@ -365,6 +394,10 @@ def main(argv):
         if cosa == 'righe':
             print(f'{len(da_fare) - rifiutate} scritte · {rifiutate} rifiutate')
         return 1 if rifiutate else 0
+    if cosa == 'prima' and len(argv) == 2 and argv[1].isdigit():
+        detto = prima(progetto, sessione, int(argv[1]))
+        print(detto)
+        return 1 if detto.startswith('NON') else 0
     if cosa == 'mancano':
         for q, ses, perche, testo in mancano(progetto, sessione):
             print(f'{breve(q)}{"" if ses == sessione else f" (chat {ses})"} · {perche} · «{testo}»')
