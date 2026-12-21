@@ -1,0 +1,6 @@
+❓ DOMANDE
+DOMANDA B367 (non è nella pagina «Da fare»: qui lo strumento manca)
+📌 Di cosa parliamo: il robot che da oggi pubblica il kit da questo progetto (la «casa del kit») si è fermato al primo giro, prima di pubblicare. Le prove sono tutte verdi. Lo ha fermato il controllo della pulizia, che guarda che nel kit (è pubblico) non finiscano siti o indirizzi veri. Ha trovato 3 volte «esempio.it»: un sito finto che 2 prove usano per controllare i link lunghi. Per chi usa le app non cambia niente in nessuno dei due casi, e non c'è niente da vedere: per questo niente foto. Perché adesso: senza la tua scelta il primo kit della casa non esce. Se non rispondi: il robot resta fermo e il kit continua a uscire da RVC.
+1 · Cambio il sito finto delle 2 prove in «esempio.test». 👍 Pro: i nomi che finiscono in «.test» sono riservati alle prove in tutto il mondo; il controllo li lascia passare da solo e resta severo con i siti veri. 👎 Contro: tocco 2 file di prova (3 righe) e li riprovo.
+2 · Aggiungo «esempio.it» alla lista delle eccezioni della pulizia. 👍 Pro: le prove restano come sono. 👎 Contro: la lista si allunga, e «esempio.it» può essere il sito vero di qualcuno.
+Consiglio: 1, perché è la strada che il controllo stesso prevede per le prove.

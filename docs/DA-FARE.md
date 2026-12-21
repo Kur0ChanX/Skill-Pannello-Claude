@@ -22,6 +22,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 21/12 · 📒 Casa del Kit r24 · 📮 B367 · ❓ C17, il robot del kit è fermo per il sito finto «esempio.it» in 2 prove: 1 · lo cambio in «esempio.test» (consiglio) · 2 · lo aggiungo alle eccezioni della pulizia (scheda non nella pagina «Da fare»: qui lo strumento manca)
 - 21/12 · 📒 Casa del Kit r22 · 📮 B365 · ❓ C17, Vuoi la regola «pensa in italiano» anche nelle regole del kit? 1 · Sì: aggiungo la frase e alzo il limite di 10 token, quasi niente (consiglio) · 2 · Sì, ma faccio spazio spostando un altro pezzo delle regole in una skill · 3 · Non serve più: basta la riga delle Preferenze
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%». ✔ 18/12 (L10): vale.
