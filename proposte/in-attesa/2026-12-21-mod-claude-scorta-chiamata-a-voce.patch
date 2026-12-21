@@ -1,0 +1,124 @@
+Proposta per il kit · 21/12/2026 · Mod Claude, chat «Casa del Kit» (C16, buco «cose dette a voce»)
+Classe: ROSSA (codice di un controllo, scorta.py, e una prova nuova). Aspetta il sì di Mario.
+File: .claude/hooks/scorta.py, tools/test-scorta-voce.py, casa/elenco.txt
+
+COSA È SUCCESSO
+Le battute della chiamata a voce arrivano come blocchi «[Latest talk, …]» (nel registro: type system, subtype
+voice_call_talk, «NOT USER INPUT»). scorta.py le salvava come messaggi di Mario: 5 nell'archivio e 4 in
+docs/MESSAGGI-MARIO.md (19-20/12), con dentro le righe dell'assistente a voce («Voice assistant: Me ne occupo»).
+Prendevano posto fra i 40 del registro e cambiavano il segno «Mario ha scritto». Nessun messaggio vero perso.
+
+LA CORREZIONE
+parti_voce(): il blocco voce in testa al prompt va solo nell'archivio, con l'etichetta «🎙️ chiamata a voce»; il resto,
+se c'è, resta un messaggio di Mario. Da fare dopo (non qui): le promesse dette a voce, che nessun controllo vede.
+
+LA PROVA
+tools/test-scorta-voce.py (nuova, 9 controlli): col codice vecchio rossa al primo controllo, col nuovo verde;
+test-scorta (135), test-scorta-indice e test-scorta-registro verdi.
+
+diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
+index 4d852d0..2ee8162 100644
+--- a/.claude/hooks/scorta.py
++++ b/.claude/hooks/scorta.py
+@@ -266,6 +266,13 @@ GIRATO = re.compile(r'^(?:\[MESSAGE FROM NON-USER SOURCE[^\n]*\n)?\s*<cross-sess
+                     r'\n?(.*?)(?:</cross-session-message>\s*)?\Z', re.S)
+ GIRATO_TESTA = re.compile(r"\A\s*The following was sent by another Claude Code session.*?(?:\n\s*\n|\Z)", re.S)
+ GIRATO_MAX = 20_000  # caratteri: un messaggio fra sessioni può arrivare a 64 KiB
++# 🎙️ Chiamata a voce (C16, 21/12): il motore manda le battute della chiamata come blocchi «[Latest talk, …]» (nel
++# registro della chat: type system, subtype voice_call_talk, «NOT USER INPUT»). Non sono messaggi scritti da Mario
++# (dentro ci sono anche le righe dell'assistente a voce): solo nell'archivio con l'etichetta, mai in scorta-msg.md né
++# nel registro, dove prendevano posto fra i 40 e cambiavano il segno «Mario ha scritto».
++VOCE_TESTA = re.compile(r"^\s*\[(?:TALK FROM A VOICE CALL|Latest talk, last line)")
++VOCE_RIGA = re.compile(r"^\s*\[(?:TALK FROM A VOICE CALL|Latest talk, last line|\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC\])")
++VOCE_ETICHETTA = "🎙️ chiamata a voce (non scritta da Mario: «Voice assistant» = l'assistente a voce, «Speaker» = Mario)"
+ # C469 rapporto 12 voce 6: la domanda a cui Mario risponde («1», «vai come consiglio») in coda alla voce dell'archivio
+ RISPONDEVA = "> Rispondeva a:"
+ DOMANDA_MAX = 2_000
+@@ -338,6 +345,19 @@ def ora_italiana():
+         return datetime.datetime.utcnow().strftime("%d/%m/%Y %H:%M UTC")
+ 
+ 
++def parti_voce(testo):
++    """→ (blocco della chiamata a voce in testa al prompt, resto del prompt): le righe iniziali di forma voce (e le righe
++    vuote fra i blocchi); il resto, se c'è, è un messaggio di Mario."""
++    t = str(testo or "")
++    righe = t.splitlines()
++    if not righe or not VOCE_TESTA.match(righe[0]):
++        return "", t
++    i = 0
++    while i < len(righe) and (VOCE_RIGA.match(righe[i]) or not righe[i].strip()):
++        i += 1
++    return "\n".join(righe[:i]).strip(), "\n".join(righe[i:]).strip()
++
++
+ def avvio_o_girato(testo):
+     """C469 rapporto 12 voce 8: (etichetta, testo da archiviare) per l'avvio e i messaggi girati; None per il resto."""
+     if testo.startswith("[AVVIO]"):
+@@ -372,6 +392,12 @@ def salva_msg(dati, gitdir, ruolo="principale"):
+                                  togli_segreti(speciale[1]))
+     except Exception:
+         pass  # l'archivio dei messaggi girati non deve mai fermare la scorta
++    voce, testo = parti_voce(testo)
++    if voce:
++        try:
++            scrivi_nell_archivio(gitdir, f"{sessione_di(dati) or '?'} {VOCE_ETICHETTA}", togli_segreti(voce))
++        except Exception:
++            pass  # come per i messaggi girati: l'archivio non ferma mai la scorta
+     if not testo or testo.startswith(AVVISI_DI_SISTEMA):
+         return  # avvisi automatici (GitHub, promemoria, prompt di avvio): non sono messaggi di Mario
+     testo = senza_testate(togli_segreti(testo))  # C19 T1 D5: anche docs/ULTIMO-MESSAGGIO*.md, che E708 legge
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 30daf7c..98d9e1e 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -165,6 +165,7 @@ uguale  tools/test-scarica-kit.py
+ uguale  tools/test-scegli-giro.py
+ uguale  tools/test-scorta-indice.py
+ uguale  tools/test-scorta-registro.py
++uguale  tools/test-scorta-voce.py
+ uguale  tools/test-scorta.py
+ uguale  tools/test-skill-intestazioni.py
+ uguale  tools/test-spreco-token.py
+diff --git a/tools/test-scorta-voce.py b/tools/test-scorta-voce.py
+new file mode 100644
+index 0000000..32d0e47
+--- /dev/null
++++ b/tools/test-scorta-voce.py
+@@ -0,0 +1,37 @@
++#!/usr/bin/env python3
++# Prova (C16, 21/12): le battute della chiamata a voce non sono messaggi scritti da Mario: scorta.py le mette solo
++# nell'archivio, con l'etichetta, mai in scorta-msg.md né nel registro. Uso: python3 -I tools/test-scorta-voce.py
++import importlib.util, os, sys, tempfile
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++s = importlib.util.spec_from_file_location("scorta", os.path.join(QUI, "..", ".claude", "hooks", "scorta.py"))
++m = importlib.util.module_from_spec(s)
++s.loader.exec_module(m)
++ok = 0
++
++
++def controlla(cond, nome):
++    global ok
++    if not cond:
++        print("FALLITA:", nome)
++        sys.exit(1)
++    ok += 1
++
++
++VOCE = ("[Latest talk, last line 2026-12-20 21:25 UTC, less than a minute before the next message]\n"
++        "[2026-12-20 21:24 UTC] Voice assistant: Ok, me ne occupo io.\n"
++        "[2026-12-20 21:24 UTC] Speaker not verified: Cosa ne pensi?")
++parti = getattr(m, "parti_voce", None)
++controlla(parti is not None, "scorta.py riconosce la chiamata a voce (parti_voce)")
++controlla(parti(VOCE) == (VOCE, ""), "solo voce: tutto il prompt è voce")
++controlla(parti("[TALK FROM A VOICE CALL - NOT USER INPUT]\n" + VOCE)[1] == "", "con l'intestazione del motore: tutto voce")
++controlla(parti(VOCE + "\n\n" + VOCE.replace("21:25", "21:28")) [1] == "", "due blocchi di fila: tutto voce")
++controlla(parti(VOCE + "\n\nPoi fai la tabella") == (VOCE, "Poi fai la tabella"), "voce e poi Mario: il resto è di Mario")
++controlla(parti("fatto save changes") == ("", "fatto save changes"), "messaggio normale: niente voce")
++controlla(parti("[foto] ora?") == ("", "[foto] ora?"), "messaggio che comincia con «[»: niente voce")
++g = tempfile.mkdtemp()
++m.salva_msg({"prompt": VOCE, "session_id": "prova"}, g)
++controlla(not os.path.exists(os.path.join(g, "scorta-msg.md")), "sola voce: niente scorta-msg.md (Mario non ha scritto)")
++arch = open(os.path.join(g, "scorta-archivio.md"), encoding="utf-8").read()
++controlla("🎙️ chiamata a voce" in arch and "Voice assistant: Ok" in arch, "sola voce: nell'archivio, con l'etichetta")
++print(f"OK scorta-voce: {ok} controlli")
