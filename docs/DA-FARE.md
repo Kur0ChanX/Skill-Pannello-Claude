@@ -22,7 +22,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 21/12 · Casa del Kit r30 · 📮 B376 · C13: Serbatoio, la banda non si vede sul telefono: 1 via la banda (consiglio) · 2 via la mod · 3 capire perché.
+- 21/12 · Casa del Kit r30 · 📮 B376 · C13: Serbatoio, la riga è un doppione di «Utilizzo» dell'app: 1 via la riga, resta la mod nascosta (avviso 80-95% e memoria nelle pause; consiglio) · 2 via tutta la mod.
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%». ✔ 18/12 (L10): vale.
 
