@@ -244,4 +244,19 @@ controlla(rc == 2 and "riquadro nuovo" in err, "D3: PARERE chiuso dal «──�
 rc, err = stop(f"💡 **PARERE**\nStasera pubblico la versione.\n───\n{PROMESSA}")
 controlla(rc == 2 and "riquadro nuovo" in err and "pubblico" not in err, "D3: ferma per la frase fuori dal PARERE, non per quella dentro", err[-200:])
 
+# C16: messaggi di Mario senza esito → una nota per il messaggio dopo, mai un fermo (neanche qui, con FORMA_FERMA)
+p = progetto()
+os.makedirs(os.path.join(p, "archivio", "messaggi-mario"))
+os.makedirs(os.path.join(p, "docs", "richieste"))
+with open(os.path.join(p, "archivio", "messaggi-mario", "2026-12.md"), "w", encoding="utf-8") as fh:
+    fh.write("# Archivio\n\n## 2026-12-21 10:05 · 01PROVA00000\nvoglio il tasto verde in alto\n")
+with open(os.path.join(p, "docs", "richieste", "inizio-01PROVA00000.txt"), "w", encoding="utf-8") as fh:
+    fh.write("2026-12-21 10:00\n")
+r = subprocess.run([sys.executable, "-I", HOOK], input=json.dumps({"last_assistant_message": "Prove verdi.", "stop_hook_active": False}),
+                   capture_output=True, text=True, timeout=20, env={**os.environ, "CLAUDE_PROJECT_DIR": p, "CLAUDE_CODE_REMOTE_SESSION_ID": "cse_01PROVA00000"})
+controlla(r.returncode == 0 and "1 messaggi di Mario senza un esito scritto" in r.stderr and "voglio il tasto verde" in r.stderr,
+          "C16: messaggio senza esito: lo dice e non ferma", r.stderr[-300:])
+controlla(sorted(os.listdir(os.path.join(p, "docs", "richieste"))) == ["inizio-01PROVA00000.txt"], "C16: lo Stop non scrive file")
+shutil.rmtree(p)
+
 print(f"test-promesse: {ok_n} controlli ok")
