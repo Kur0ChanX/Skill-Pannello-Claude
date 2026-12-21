@@ -2,45 +2,51 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-21",
-"turni": 29,
-"peso": 10445376,
-"uscita": 363040,
+"turni": 30,
+"peso": 12182555,
+"uscita": 389475,
 "contesto_max": 343089,
 "anomalie": [
 "61k token scritti in un turno",
 "42k token scritti in un turno",
-"33k token scritti in un turno"
+"33k token scritti in un turno",
+"26k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 0,
-"strumenti": 337,
+"strumenti": 378,
 "motori": {
-"opus": 10445376
+"opus": 12182555
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-688,
-76439775,
-788408,
+774,
+88562142,
+1102553,
 0,
-363040
+389475
 ]
 },
-"costo": 28.8588,
-"costo_fredde": 1.1614,
-"memoria_scaduta": 1,
-"ricreati": 145171,
+"costo": 34.3255,
+"costo_fredde": 3.3786,
+"memoria_scaduta": 2,
+"ricreati": 422320,
 "fredde": [
 [
 145,
 505,
 0
+],
+[
+277,
+100,
+0
 ]
 ],
 "blocchi": {
 "Stop 7 · Scheda della pagina mancante (E53;": 1,
-"Stop 10 · Promessa a Mario senza voce": 2,
+"Stop 10 · Promessa a Mario senza voce": 3,
 "Stop 8 · Titolo giallo in questo turno": 1,
 "Stop 7 · Cose rimaste indietro (C16; Mario": 1,
 "Stop 5 · Notifica non letta (in coda": 4,
@@ -55,7 +61,8 @@
 ],
 "Stop 10 · Promessa a Mario senza voce": [
 "08:23 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Entrano nella lista delle modifiche che ti farò approvare tutte insieme.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Ma",
-"09:22 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Le frasi dette dall'assistente a voce finiranno nell'archivio con l'etichetta «», non più tra i tuoi messaggi». Nella sua voce (o in una nuova"
+"09:22 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Le frasi dette dall'assistente a voce finiranno nell'archivio con l'etichetta «», non più tra i tuoi messaggi». Nella sua voce (o in una nuova",
+"13:39 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Lo metto nel kit dopo le domande che ho già in fila.». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto "
 ],
 "Stop 8 · Titolo giallo in questo turno": [
 "08:23 · Titolo giallo in questo turno (titolo adesso «📒 🧩 Casa del Kit r22 ❓2 · aspetta B364»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per ogni cosa che aspetta Mario («- 2"

@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-20 14:45 · 01WTjqUtM4X1
-un attenzione particolare alle domande o richieste dimenticate bisogna trovare un modo che non vengano scordate l che mo dimentico di rispondere a domande o cose da fare per avere un app stabile e comoleta se no vanno nel dimenticatoio e l'app va avanti a scrivere e una volta finita le funzioni sono parziali e non complete per le mie cose non fatte decise o risposte attenzione alla gestione del limiti dell'app esempio firebase cloudflare github api aiuti di ia varie ecc ecc ecc attenzione a non sprecare token, anche con risposte doppie o prolisse quando non servono, mi deve dare una mano a portare a termine l'app senza dimenticanze importanti. ecc ecc ecc
-
-## 2026-12-20 14:59 · 01WTjqUtM4X1
-1
-
 ## 2026-12-20 16:05 · 01WTjqUtM4X1
 hai migliorato e perfezionato parola per parola nelle preferenze?
 
@@ -132,3 +126,9 @@ B369 1
 
 ## 2026-12-21 13:22 · 01WTjqUtM4X1
 1 b370
+
+## 2026-12-21 13:36 · 01WTjqUtM4X1
+Vorrei aggiungere nel kit che le versioni, allora, tutte le app dovrebbero avere delle versioni, come alla fine anche RVC, però vorrei che in modo progressivo delle versioni dell'app, ovviamente magari puoi creare anche una skill o qualcosa del genere per le mie app, che va praticamente, arriva alla versione 1 quando il programma è già arrivato, diciamo, al goal ed è stabile, e quindi che va in progressione, magari 0.1, magari gli aggiornamenti minori vanno di virgola, o magari ad esempio 0.1 punto 1, il punto 1 finale magari è un aggiornamento minore, magari se fa il passaggio dal 0.1 al 0.2 magari un aggiornamento maggiore, ecco. Come si fanno nelle app alla fine professionali, e poi con tutto lo storico di quello che è stato aggiunto come nell'app RVC, ecco.
+
+## 2026-12-21 13:44 · 01WTjqUtM4X1
+La questione degli aggiornamenti del numero delle versioni non saprei se metterlo come skill in modo separato, così magari ti dico ad esempio su un progetto, per la questione dei numeri utilizza la skill X, così non andiamo a appesantire la lettura del kit. Che dici? È il modo migliore?
