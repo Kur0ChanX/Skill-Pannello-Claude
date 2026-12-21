@@ -195,6 +195,18 @@ def segno_mario(gitdir):
         return 0
 
 
+def segna_vista(gitdir):
+    """C16 trappola 7 (21/12, B369 alle 11:05): un messaggio con una domanda NUOVA serve il messaggio di Mario come una
+    riproposta: segnato, così alla sveglia dopo (Mario non ha scritto) non torna la domanda appena fatta. Mai un errore."""
+    if not gitdir:
+        return
+    try:
+        with open(os.path.join(gitdir, 'riproposta-vista.json'), 'w', encoding='utf-8') as f:
+            json.dump({'segno': segno_mario(gitdir)}, f)
+    except OSError:
+        pass
+
+
 def riproposta_mancante(finale, percorso, progetto, gitdir):
     """C16 pezzo 4 (Mario 20/12: «trovare un modo che non vengano scordate»): le domande e le cose da fare di QUESTA
     chat ancora aperte in «Aspetta Mario» tornano in fondo al messaggio, UNA volta per messaggio di Mario (i riavvii
@@ -396,7 +408,9 @@ def main():
     b = blocco(finale)
     # con una domanda nuova si aspetta Mario. C16 trappola 6 (21/12): anche al secondo giro un messaggio con «🔁» segna la
     # riproposta come vista (sennò, se un altro controllo l'aveva fermato, al messaggio dopo tornava uguale)
-    if (b is None or '🔁' in finale) and (not dati.get('stop_hook_active') or '🔁' in finale):
+    if b is not None and '🔁' not in finale:
+        segna_vista(cartella_git())
+    elif (b is None or '🔁' in finale) and (not dati.get('stop_hook_active') or '🔁' in finale):
         progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
         try:
             blocchi, controlli = riproposta_mancante(finale, dati.get('transcript_path') or '', progetto, cartella_git())

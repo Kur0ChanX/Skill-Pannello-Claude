@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-20 21:39 · 01WTjqUtM4X1
-i punti di domanda devono essere veritiero qualcosa lasciato in sospeso
-
-## 2026-12-20 21:50 · 01WTjqUtM4X1
-Ok, la 1, ma facciamo in modo che se rimango indietro domande importanti, domande che vanno a complicare se non rispondo la qualità dell'app, me le riporta alla fine. Così non rimangono indietro le domande o le cose da fare. Cioè, perché se le lasciamo indietro con una chat così lunga io non le vedrò mai più. Quindi bisogna trovare una soluzione alle cose da fare lasciate indietro e a prescindere comunque dalle cose da fare Mario, perché non sempre lo vado a guardare quel file. Quindi me le deve riproporre se sono cose che devo control verificare io il funzionamento. Magari no, perché tanto alla fine funziona, la maggior parte delle cose funzionano sempre e poi le posso constatare direttamente provando l'app. Però se sono domande, se sono cose che devo fare, se sono cosa te posso dire, magari io che devo fare delle cose manualmente su un sito per abilitare, per qualsiasi cosa me lo devi riproporre in fondo alla chat, perché sennò si vanno a perdere. Ecco, un sistema per non perderle mi serve. Poi inventatelo tu in modo smart. E il punto di domanda serviva proprio per questo, ma attualmente mi serve veramente poco quel punto di domanda.
-
-## 2026-12-20 22:05 · 01WTjqUtM4X1
-fatto? finito?
-
 ## 2026-12-20 22:13 · 01WTjqUtM4X1
 1 Ok, ti rispondo a questa domanda, però tu devi verificare le domande riproposte vecchie se sono sempre valide, però prima bisogna verificare se sono sempre valide, se sono domande non più necessarie o se rispondo possono creare conflitti perché magari abbiamo già scritto sul codice.
 
@@ -132,3 +123,12 @@ aggiungi 3 agenti da 5 minuti massimo e salva subito dopo.
 
 ## 2026-12-21 19:01 · 01WTjqUtM4X1
 1, pubblicale tutte e 3 Riverifica tutto con la massima attenzione, controlla conflitti, perfezionamenti, ottimizzazioni, pubblica.
+
+## 2026-12-21 19:08 · 01WTjqUtM4X1
+Poi una domanda, ma la mod sforzo ci serve o la togliamo? Perché ho dei dubbi. Cioè, funziona o no?
+
+## 2026-12-21 19:14 · 01WTjqUtM4X1
+Valutato al meglio, sono disposto a togliere la, la scelta a sforzo. Magari cosa me lo possiamo ottimizzare? Tanto ho capito che è molto meglio che scelgo io lo sforzo perché si potrebbero capitare delle compressioni in base a quello che scrivo, magari le frasi piccole abbassi lo sforzo invece sono cose importanti da fare, insomma diciamo che lo sforzo lo scelgo io, ma come possiamo trasformarla questa mode sforzo? Come possiamo renderla utile senza scegliere il motore, ecco, non lo so, magari trasformiamolo in qualcosa di un po' diverso, completamente diverso. Ti do carta bianca, dai.
+
+## 2026-12-21 19:28 · 01WTjqUtM4X1
+Sì a tutte le proposte in attesa, come le ha valutate la chat leggi-video.
