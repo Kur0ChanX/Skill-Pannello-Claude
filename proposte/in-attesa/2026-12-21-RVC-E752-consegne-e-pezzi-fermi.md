@@ -55,3 +55,6 @@ Correzione proposta (consiglio): togliere il conflitto, non aggiungere un hook.
   automatico, ma con l'avviso chiaro · 3 · lascia com'è.
 - E752-2: 1 · tolgo il conflitto nei piani e aggiungo la riga «⏳ Pronto» (consiglio) · 2 · l'hook delle 3 ore
   come lo propone Dov'è · 3 · lascia com'è.
+
+## Superata (21/12 ~15:50)
+La parte 1 qui sopra era una pezza (avviso e domanda). Cause alla radice e passi: diario C17, riga del 21/12 ~15:50 (P1-P5).
