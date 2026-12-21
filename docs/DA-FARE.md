@@ -5,7 +5,6 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 21/12 · 🟡 Principale 1 · ordine delle sessioni: 1 · mando lo schema alla Casa del Kit · 2 · prima lo correggi tu · 3 · lasciamo così
 
 ## 1. Claude da solo
 - Mandare io alla Casa del Kit ogni richiesta di Mario, mai lui da postino. 👁 Lo vedi: nella chat della Casa del Kit compaiono i messaggi «Dalla chat leggi-video» · prova: lettura della chat della Casa.
