@@ -1,5 +1,5 @@
 {
- "impronta": "75773ecd",
+ "impronta": "d0d74bb6",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -195,7 +195,7 @@
   },
   {
    "percorso": ".claude/hooks/ponte-riassunto.py",
-   "sha256": "05c5d3df55730f91ec30e1d07022c7d99da2b966e3fe1f446bf027d77afe6a61",
+   "sha256": "186b0484c0e8bad13c010765433223f05d1d4cbc1d12785dcb6f20e82e72628d",
    "tipo": "uguale",
    "da": ".claude/hooks/ponte-riassunto.py"
   },
@@ -309,7 +309,7 @@
   },
   {
    "percorso": ".claude/skills/fable-opus/SKILL.md",
-   "sha256": "7c3c887f617472b02212f6b46864380c9c2aa8de1be76025a84985e4265f0587",
+   "sha256": "7e19caeaef6f24976ae394ed20f8141e1d8dc101700a8e314ac0565e0f2221c2",
    "tipo": "uguale",
    "da": ".claude/skills/fable-opus/SKILL.md"
   },
@@ -453,13 +453,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "45d3e8ac6f39140a7bf5c4a4f0d01a0a5d7471ddba48ee3598c6908451782556",
+   "sha256": "2dbe065027181bbbe389567d92f0ca5168d78651b8405066f10058031771b1af",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "13f372c362b687aa714bf79fcec04c28e6373e27fce14a3ad8698c3e811cccad",
+   "sha256": "d42251b2e91dfeed167d1af0d996592fe5f76be35ce0deaa137681496ae11eb3",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -483,7 +483,7 @@
   },
   {
    "percorso": "tools/cerca-chat.py",
-   "sha256": "0c6847a0eb3d4af859d9e5a263fd6203794ca30276987a13d4a45b8b357b8f75",
+   "sha256": "b4ff97c94a1a1b5d4ff5d1cead9e448e79e14684658fc5cdde8c2a69b4e04558",
    "tipo": "uguale",
    "da": "tools/cerca-chat.py"
   },
@@ -663,7 +663,7 @@
   },
   {
    "percorso": "tools/test-cerca-chat.py",
-   "sha256": "ea8099c8de796c0d5d7d5a5e277c9c2a5bde5bdfbc97d9dd6e49a1d91c07c6b2",
+   "sha256": "7bca8318bb16321679a26bbff48abf36986a2b73f219803384a039ca26a35126",
    "tipo": "uguale",
    "da": "tools/test-cerca-chat.py"
   },
@@ -897,7 +897,7 @@
   },
   {
    "percorso": "tools/test-ponte-riassunto.py",
-   "sha256": "7e61cc500e758ec4d82343212c9b79dbb40be11954d25e01679f5a71c09c959b",
+   "sha256": "0b325b577f5fc69f980f5bcc61da68e5840e94262506f2f3a3b90673754d3e48",
    "tipo": "uguale",
    "da": "tools/test-ponte-riassunto.py"
   },
