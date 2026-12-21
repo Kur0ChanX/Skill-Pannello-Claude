@@ -134,6 +134,8 @@ describe('col kit', () => {
     expect(tocca_chat_nuova('Skill', { skill: 'cambio-account' })).toBe(true)
     expect(tocca_chat_nuova('mcp__claude-code-remote__create_session', {})).toBe(true)
     expect(tocca_chat_nuova('Skill', { skill: 'compattazione' })).toBe(false)
+    expect(tocca_chat_nuova('Bash', { command: 'python3 -I .claude/hooks/ponte-riassunto.py erede "Casa del Kit"' })).toBe(true)
+    expect(tocca_chat_nuova('Bash', { command: 'python3 -I .claude/hooks/ponte-riassunto.py dopo' })).toBe(false)
     expect(tocca_chat_nuova('Bash', { command: 'git status' })).toBe(false)
   })
 })

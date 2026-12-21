@@ -160,9 +160,11 @@ export const proteggi = (s: Scelta, p: { contesto: number; zona: number; dopoRia
   return s
 }
 
-/** Una chiamata che apre una chat nuova: `create_session` o la skill `cambio-account`. */
+/** Una chiamata che apre una chat nuova o la fa ripartire nella stessa catena: `create_session`, la skill
+ *  `cambio-account` o `ponte-riassunto.py erede` (chat nuova dopo un cambio account o una chat morta). */
 export const tocca_chat_nuova = (tool: string, x: Record<string, unknown>): boolean =>
   (tool === 'Skill' && /cambio-account/i.test(String(x.skill ?? ''))) ||
+  (tool === 'Bash' && /ponte-riassunto\.py["']?\s+erede\b/.test(String(x.command ?? ''))) ||
   tool.endsWith('create_session')
 
 /** L'ultimo preavviso di .claude/riassunto.json del kit; ZONA_BASE se non c'è o non torna. */
@@ -653,7 +655,7 @@ const nomeCorto = (n: string): string => n.split('__').pop() ?? n
 export const testoStrumenti = (spento: boolean, s?: Partial<Pesi>): string => {
   const righe = [
     `🧰 Strumenti rari dietro la ricerca: ${spento ? 'spento' : 'acceso'} (${DIFFERITI.map(nomeCorto).join(', ')}).`,
-    'Vale dalla prossima chat nuova. Quando servono, Claude li carica con un passo in più.',
+    'Vale per le chat che partono dopo (non serve aprirne una apposta). Quando servono, Claude li carica con un passo in più.',
     'Dopo un riassunto, delle skill usate prima resta il testo solo di quelle delle ultime 3 ore; via i promemoria dei task (stesso interruttore).',
   ]
   if (s?.pesi?.length) {
