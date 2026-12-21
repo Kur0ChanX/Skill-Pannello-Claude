@@ -203,6 +203,11 @@ def esegui(percorso, argomenti, dati, amb, finta, tetto=TETTO):
     return (codice if isinstance(codice, int) else (0 if codice is None else 1)), uscita.getvalue(), errori.getvalue()
 
 
+def nella_casa(progetto):
+    """Solo nella casa del kit un hook dello Stop fuori dalle due liste è un difetto: in un progetto è un hook suo (B379)."""
+    return os.path.isfile(os.path.join(progetto, 'casa', 'elenco.txt'))
+
+
 def controlla(bozza, progetto, registro=None, solo=None):
     """→ (fermate, non_controllati, girati): righe «nome: cosa correggere», righe «non controllato: …», nomi girati.
     `solo`: i nomi degli hook da far girare (sennò tutti quelli di DENTRO registrati nello Stop)."""
@@ -213,7 +218,7 @@ def controlla(bozza, progetto, registro=None, solo=None):
         return [], [f'non controllato: .claude/settings.json ({type(e).__name__}: {e})'], []
     if solo is None:
         for nome, _ in elenco:
-            if nome not in DENTRO and nome not in FUORI:
+            if nome not in DENTRO and nome not in FUORI and nella_casa(progetto):
                 mancati.append(f'non classificato: hook dello Stop «{nome}» (mettilo in DENTRO o FUORI di tools/prevolo.py)')
     da_fare = [(n, a) for n, a in elenco if n in DENTRO and (solo is None or n in solo)]
     if solo is not None:
@@ -311,10 +316,11 @@ def elenco(progetto):
     righe.append('dentro: ' + ', '.join(n for n in nomi if n in DENTRO))
     righe.append('fuori: ' + ' · '.join(f'{n} ({FUORI[n]})' for n in nomi if n in FUORI))
     ignoti = [n for n in nomi if n not in DENTRO and n not in FUORI]
+    casa = nella_casa(progetto)
     if ignoti:
-        righe.append('non classificato: ' + ', '.join(ignoti))
+        righe.append(('non classificato: ' if casa else 'del progetto: ') + ', '.join(ignoti))
     print('\n'.join(righe))
-    return 1 if ignoti else 0
+    return 1 if ignoti and casa else 0
 
 
 def main():

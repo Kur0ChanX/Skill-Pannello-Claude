@@ -284,6 +284,15 @@ with tempfile.TemporaryDirectory() as BASE:
     controlla(n == 1 and leggi(d, "a.txt") == "a1\n" and testa(d) == capo and detto(d).count("NON installato") == 1,
               "caso 5: dopo 3 ore quel kit non si reinstalla", (n, detto(d)))
 
+    # 5c · la chat corregge e toglie la riga, ma è rossa ancora → anche il secondo annullo si dice (B379, 21/12: era muto)
+    os.remove(os.path.join(d, *ESITO_KIT.split("/")))
+    git(d, "add", "-A")
+    git(d, "commit", "-q", "-m", "riprovo")
+    open(os.path.join(d, ".git", "kit-aggiorna", "da-dire.txt"), "w").close()
+    lavora(d, "rossa", T0 + 6 * ORA)
+    controlla(leggi(d, "a.txt") == "a1\n" and detto(d).count("KIT 82 NON installato: prove del kit rosse (test-rossa.py)") == 1,
+              "caso 5c: secondo annullo dello stesso kit → la chat lo sa", detto(d))
+
     # 5b · rossa anche col kit di prima → la riga lo dice (non è colpa del kit)
     d = progetto("c5b")
     scrivi(d, "rompi", "")
@@ -308,6 +317,25 @@ with tempfile.TemporaryDirectory() as BASE:
     controlla(leggi(d, "b.txt") == "b2\n" and leggi(d, VERSIONE) != V81 and leggi(d, "a.txt") == "a1\nriga del progetto\n"
               and "b.txt" in nel_commit(d) and detto(d).count("pronto, NON installato") == 1 and "installato da solo" in detto(d),
               "caso 6: tolto DA-UNIRE.txt → si installa senza aspettare le 2 ore", (n, detto(d)))
+
+    # 6b · unito un file preso da un modello ma coi segnaposto → non installa e dice quali; riempiti → installa al turno dopo
+    d = progetto("c6b", cambi={"a.txt": "a1\nriga del progetto\n"})
+    lavora(d, "due", T0)
+    controlla("<OWNER>" in detto(d), "caso 6b: la domanda dice di riempire i segnaposto", detto(d))
+    scrivi(d, "a.txt", "a2\nrepo <OWNER>/<NOME-REPO>\n")
+    os.remove(os.path.join(d, *DA_UNIRE.split("/")))
+    git(d, "add", "-A")
+    git(d, "commit", "-q", "-m", "unito")
+    capo = testa(d)
+    lavora(d, "due", T0 + 120)
+    controlla(leggi(d, "b.txt") == "b1\n" and testa(d) == capo and "a.txt (<NOME-REPO>, <OWNER>)" in detto(d) and not segni(d)
+              and tentativi(d, "82:" + versione(82, k82({"b.txt": ("uguale", "b2\n")}))[1]) == 0,
+              "caso 6b: segnaposto rimasti → niente installazione, nessun tentativo speso, la chat sa quali", (detto(d), stato(d)))
+    scrivi(d, "a.txt", "a2\nrepo mario/prova\n")
+    git(d, "commit", "-q", "-am", "riempito")
+    lavora(d, "due", T0 + 180)
+    controlla(leggi(d, "b.txt") == "b2\n" and "installato da solo" in detto(d), "caso 6b: riempiti → si installa senza aspettare 2 ore",
+              (detto(d), stato(d)))
 
     # 7 · KIT-FERMO.txt → nessuna lettura
     d = progetto("c7", cambi={FERMO: "fermo: lo ha chiesto Mario\n"})

@@ -39,6 +39,7 @@ TETTI = {"totale": 540, "attesa": 30, "serve": 20, "versione": 10, "fetch": 30, 
 RE_ESITO = re.compile(r"^ESITO (\S+) kit=(\S+) impronta=(\S+) scritti=(\d+) tolti=(\d+) da-unire=(\d+)$")
 RE_KIT = re.compile(r"Kit (\d+) ·")
 RE_IMPRONTA = re.compile(r"· impronta ([0-9a-f]{8})\b")
+SEGNAPOSTO = re.compile(r"<(?:OWNER|NOME-REPO|REPO|RAMO|PROGETTO|ICONA|ALTRI|INDIRIZZO-ANTEPRIMA)>")  # dei modelli (casa/modelli/)
 RE_PROVA = re.compile(r"tools/test-[\w.-]+\.py")
 A_METÀ = ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply", "index.lock")
 ATTENZIONE = "Dillo a Mario in «⚠️ ATTENZIONE»."
@@ -187,6 +188,17 @@ class Lavoro:
         self.stato["riprove"] = n
         self.salva()
 
+    def segnaposto(self):
+        """→ «file (<OWNER>, <REPO>)» per i file di DA-UNIRE.txt che la chat ha chiuso ma non riempito; '' = niente."""
+        if self.stato.get("aspetta") != "da unire" or os.path.exists(os.path.join(self.base, DA_UNIRE)):
+            return ""
+        fuori = []
+        for p in self.stato.get("uniti") or []:
+            trovati = sorted(set(SEGNAPOSTO.findall(leggi(self.base, p) or "")))
+            if trovati:
+                fuori.append(f"{p} ({', '.join(trovati)})")
+        return ", ".join(fuori)
+
     def scritti(self):
         t = leggi(self.git_dir, "kit-prima", "SCRITTI.txt") or ""
         return [r[2:] for r in t.splitlines() if r[:2] in ("S ", "T ")]
@@ -267,6 +279,12 @@ class Lavoro:
         chiuso_dalla_chat = self.stato.get("aspetta") == "da unire" and not os.path.exists(os.path.join(b, DA_UNIRE))
         if controllo and self.ora() - float(controllo) < DUE_ORE and not chiuso_dalla_chat:
             return
+        restano = self.segnaposto()  # B379: prima della rete e senza spendere un tentativo
+        if restano:
+            self.dire(f"segnaposto:{restano}:{int(self.ora() // DUE_ORE)}", (
+                f"KIT pronto, NON installato: nei file uniti restano segnaposto da riempire: {restano}. Metti i dati di questo "
+                "progetto e salva: l'hook installa alla fine del turno."))
+            return
         if not self.repo_a_posto():  # (4)
             return self.riprova(togli_ora=False)
         self.stato.update(riprove=0, controllo=self.ora(), aspetta=None)  # (5) l'ora PRIMA della rete
@@ -331,6 +349,8 @@ class Lavoro:
             self.scritto = False  # DA-UNIRE.txt e INSTALLATO.txt restano: non si rimettono
             self.commit(scritti, f"Kit {n} pronto, file da unire (hook kit-aggiorna)")
             self.stato["aspetta"] = "da unire"
+            self.stato["uniti"] = [r.split(" · ")[0].strip() for r in (leggi(b, DA_UNIRE) or "").splitlines()
+                                   if r.strip() and os.path.basename(r.split(" · ")[0].strip()) and not r.startswith("#")]
             self.salva()
             self.dire(f"domanda:{kit}", (
                 f"KIT {n} pronto, NON installato: {e[6]} file vogliono te (elenco in {DA_UNIRE}: righe di questo progetto, "
@@ -338,7 +358,9 @@ class Lavoro:
                 "file, togli le righe, per ultimo il file; quelli con « · sì di Mario» non li scrivi tu, basta togliere la "
                 "riga, ma SOLO se Mario ha detto sì a quel cambio di guardia o permessi (toglierla vale come il suo sì); "
                 "quelli con « · modello nuovo» li crei tu dal testo del kit (python3 -I tools/scarica-kit.py --leggi "
-                "casa/modelli/<percorso>.modello). Il resto lo installa l'hook alla fine del turno."))
+                "casa/modelli/<percorso>.modello) e ne riempi i segnaposto (<OWNER>, <NOME-REPO>, <REPO>, <RAMO>, <PROGETTO>, "
+                "<ICONA>, <ALTRI>, <INDIRIZZO-ANTEPRIMA>): finché ne resta uno l'hook non installa. Il resto lo installa l'hook "
+                "alla fine del turno."))
             return self.chiudi()
         # (10) le prove del kit, poi (11) il commit dei soli file scritti
         nomi = sorted(r.split("  ", 2)[2] for r in (leggi(b, INSTALLATO) or "").splitlines() if r.count("  ") >= 2)
@@ -352,6 +374,7 @@ class Lavoro:
         sha = self.commit(scritti, f"Kit {n} installato dall'hook kit-aggiorna" + (f" · casa {casa[1][:12]}" if casa else "")
                           + f" · impronta {e[3]}")
         self.scritto = False
+        self.stato.pop("uniti", None)
         quanti = int(e[4]) + int(e[5])
         if sha is None:
             self.dire(f"fatto:{kit}", f"KIT {n} installato da solo dall'hook ({quanti} file, prove del kit verdi), ma il commit "
@@ -392,7 +415,7 @@ class Lavoro:
             if anche and not lente:
                 coda = (f" {', '.join(os.path.basename(p) for p in anche)}: rosse anche col kit di prima: non è colpa del "
                         f"kit; corrette, togli la riga da {os.path.basename(ESITO_KIT)}.")
-        self.dire(f"annullo:{kit}", f"KIT {n} NON installato: prove del kit rosse ({motivo}); rimesso il kit di prima, qui si "
+        self.dire(f"annullo:{kit}:{int(self.ora())}", f"KIT {n} NON installato: prove del kit rosse ({motivo}); rimesso il kit di prima, qui si "
                                     f"aspetta il kit dopo. {ATTENZIONE}{coda}")
         self.chiudi()
 
