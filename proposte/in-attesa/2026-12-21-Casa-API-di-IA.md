@@ -63,3 +63,11 @@ Un modello leggero va bene solo per risposte brevi.»
 Nota mia: con `ERRORI.md` riga 37 («il motore più leggero che basta») non c'è contrasto se la riga dice chiaro che per
 foto, traduzioni e studio «basta» solo il migliore; da scrivere nella stessa riga 37 quando si applica. Fatto là:
 leggi-video senza ripiego su gemini-3.8-flash (commit 996a6e7 del loro ramo).
+
+## Seconda aggiunta (21/12 15:51, dalla stessa chat)
+Fatto con fonte (forum ufficiale discuss.ai.google.dev, filo «Free tier… AI Studio Usage shows No data available»,
+26/11/2026): sul piano gratuito di Gemini anche le richieste fallite (400, 503) contano nel limite del giorno; il limite
+di gemini-helium è circa 20 al giorno (stima di due siti del 19/12; Google rimanda ad AI Studio). Lo script ripeteva ogni
+503 quattro volte e ha bruciato ~15 richieste su 20 (corretto là, commit 089c56f).
+Riga proposta: «Errori e limiti gratuiti: prima di riprovare guardo se le richieste fallite contano nel limite del
+giorno (su Gemini sì). Se contano: un solo nuovo tentativo, e diagnosi con poche richieste.»
