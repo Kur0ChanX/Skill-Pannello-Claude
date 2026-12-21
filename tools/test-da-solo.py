@@ -134,7 +134,7 @@ ACCENDONO = [  # da spento, un solo messaggio: chiede la sveglia
     ("ok continua da solo", 444), ("ok continua da solo con la la mod cambio motore se è perfetto", 447),
     ("ok continua da solo per un bel po'", 456),
     ("ok continua da solo se vuoi aggiungi aiutanti che ti servono per migliorare il lavoro non per velocizzare", 468),
-    ("[AVVIO] Leggi CLAUDE.md, docs/ERRORI.md e docs/PASSAGGIO-CONSEGNE.md; continua da sola dai «Prossimi passi».", 72),
+    ("[AVVIO] Leggi CLAUDE.md, docs/ERRORI.md e docs/lavori-in-corso/C1.md; continua da sola dai «Prossimi passi».", 72),
     ("pausa pranzo, continua da solo", "critica"), ("non ti fermare, finisci la ricerca", "nuova"),
     # P0 (C9, 14/12): un ordine lungo che inizia con «si può» non è una domanda; un ordine prima della virgola vale
     ("si può migliorare ancora il tutto fai uno studio accusato e super profondo del tutto pensa fuori dagli schemi "
@@ -163,7 +163,7 @@ NON_ACCENDONO = [  # da spento: niente sveglia
     ("riparti tu alle  13:21  ricordati lavoro finito alle 14", 319),
     ("Spiegami come si comporta lui può solo scendere come potenza e poi il modore non lo cambia?!?", 39),
     ("si può migliorare questa skill?", 58), ("ho paura che ho buttato un mucchio di token e ora ho un lavoro a metà", 334),
-    ("fammi la domanda sulla regola delle consegne", 352), ("cambia metodo", 250),
+    ("fammi la domanda sulla regola dei titoli", 352), ("cambia metodo", 250),
     ("il pannello si aggiorna da solo?", "critica"), ("perché il test non continua?", "critica"),
     ("se vai avanti così finisci i token", "nuova"), ("devo sempre dirti vai avanti?", "nuova"),
     ("devo sempre dirti vai avanti, o fai da solo?", "P0: parole riportate"), ("come mai vai avanti da solo", "P0"),
@@ -185,7 +185,7 @@ RESTANO = [  # da acceso: chiede ancora la sveglia (risposte, grazie, aggiunte e
     ("1", 313), ("grazie", 9), ("metti più aiutanti", 271), ("2", "B14"),
     ("e valutare bene anche sonnet e pensiero basso con strategie innovative", 450),
     ("in generale  se metti aiutanti priorità a migliorare il lavoro non solo a velocità", 471),
-    ("fammi la domanda sulla regola delle consegne", 352), ("leggi la sonda e togli le righe doppie", 247),
+    ("fammi la domanda sulla regola dei titoli", 352), ("leggi la sonda e togli le righe doppie", 247),
     ("Vai una ricerca lunga accurata per migliorare tutto e ripeto tutto il kit che abbiamo creato dall'inizio se ci "
      "sono conflitti su regole ecc poi anche per la compattazione", 459),
     ("Fanne un altro super accurato che dura ore voglio delle soluzioni geniali", "14/12 14:16"),

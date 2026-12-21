@@ -22,7 +22,6 @@ import tempfile
 ELENCO = [
     ('docs/DA-FARE.md', 40, 400),  # C469 L10: voci oltre 400 caratteri (prima 600); 320 a fine migrazione
     ('docs/CHI-FA-COSA.md', 8, 400),  # kit 38.21 (Principale 573, 10/11): 9 catene = 7,4 KB di righe di tutte; prima 6
-    ('docs/PASSAGGIO-CONSEGNE.md', 15, 0),
     ('docs/ERRORI.md', 10, 300),  # C352: lezioni in una riga, storia in ERRORI-STORIA.md; C469 A6: due livelli, tetto 10 KB
     ('CLAUDE.md', 30, 0),
 ]

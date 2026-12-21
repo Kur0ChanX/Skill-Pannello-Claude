@@ -12,7 +12,7 @@ Tre modi:
       righe che finiscono con «?», scelte «1 · …», frasi negate («non lo metto») o legate a una risposta di Mario
       («se dici sì…»), il blocco «💡 PARERE» fino al «───» (C19 T1 D3). La stessa frase blocca una volta sola
       (.git/promesse-viste.json).
-  --aperte     le voci con 👁, una per riga (avvio, consegne, prima di ogni versione); --breve: una riga sola.
+  --aperte     le voci con 👁, una per riga (avvio, prima di ogni versione); --breve: una riga sola.
   --lotto [N]  le N più vecchie (di base 10) pronte per il lotto a Mario (skill domande «Lavori aperti e chat», C469 B5).
   --controlla  ogni voce con 👁 ha «Lo vedi» e «prova»; ogni voce finita con 👁 ha «Visto da Mario» con la prova.
 Secondo giro (`stop_hook_active`), progetto senza Da fare, qualunque errore: silenzio, uscita 0.
@@ -72,8 +72,8 @@ CONDIZIONE = re.compile(r'^[\s>*_]*se\s', re.I)  # Risparmio 29 (C455 P3): «Se 
 NEGATA = re.compile(r'\bnon\b[^.!?\n]{0,18}$', re.I)
 STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)  # Mod Claude C6 08-3: stime e ipotesi non sono promesse
 # Risparmio 41 (C455, B236 = 1; 31 dei 79 blocchi del 26/11-04/12): «te lo mando», «ti mostro le foto», «ti scrivo» =
-# una consegna in chat, non una cosa che Mario vede nell'app (la 👁 si chiude solo lì): niente voce. Foto e video non
-# mandati li ferma già foto-chieste.py alle consegne. Con un segno dell'app (vedrai, versione, online…) o un tempo oltre la
+# un invio in chat, non una cosa che Mario vede nell'app (la 👁 si chiude solo lì): niente voce. Foto e video non
+# mandati li ferma già foto-chieste.py. Con un segno dell'app (vedrai, versione, online…) o un tempo oltre la
 # sessione (stasera, domani, entro…) blocca come prima.
 IN_CHAT = re.compile(r'\b(?:ti|te\s+(?:lo|la|li|le|ne))\s+(?:mando|mostro|porto|scrivo|rimetto|mander[òo]|mostrer[òo]|porter[òo]|scriver[òo])\b', re.I)
 DELL_APP = re.compile(r"\b(?:vedrai|vedrete|troverai|potrai|versione|online|pubblic\w*|nell'app|stasera|stanotte|domani|dopodomani|settimana|entro)\b|\bv\d+\b", re.I)

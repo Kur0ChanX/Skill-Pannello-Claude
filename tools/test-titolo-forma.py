@@ -78,9 +78,9 @@ with tempfile.TemporaryDirectory() as d:
     prova('senza icona', '🟢 Principale 466 · kit', False, cartella=d)
     prova('❓N col verde (domande aperte, C454)', '🟢 🧪 Principale 535 ❓5 · colori Planner', True, cartella=d)
     prova('❓N col giallo (ferma, C454)', '🟨 🧪 Dov\'è 8 ❓1 · foto da ridare', True, cartella=d)
-    prova('❓N → NN sul rosso (B48: non si usa più)', '🔴 🧪 Principale 534 ❓5 → 535 · consegne', False, cartella=d)
-    prova('❓N sul rosso (B48: chiusa senza ❓)', '🔴 🧪 Principale 534 ❓2 · consegne', False, cartella=d)
-    prova('rosso senza ❓ (chiusa)', '🔴 🧪 Principale 534 · consegne', True, cartella=d)
+    prova('❓N → NN sul rosso (B48: non si usa più)', '🔴 🧪 Principale 534 ❓5 → 535 · chiusa', False, cartella=d)
+    prova('❓N sul rosso (B48: chiusa senza ❓)', '🔴 🧪 Principale 534 ❓2 · chiusa', False, cartella=d)
+    prova('rosso senza ❓ (chiusa)', '🔴 🧪 Principale 534 · chiusa', True, cartella=d)
     prova('❓N → NN sul verde', '🟢 🧪 Principale 535 ❓5 → 536 · colori', False, cartella=d)
     prova('❓ senza numero (vecchio C423)', '🟡 🧪 Principale 466 ❓ · colori', False, cartella=d)
     prova('❔ (vecchio C423)', '🟢 🧪 Principale 466 ❔ · colori', False, cartella=d)
@@ -109,7 +109,7 @@ with tempfile.TemporaryDirectory() as d:
     with open(os.path.join(y, 'docs', 'CHI-FA-COSA.md'), 'w', encoding='utf-8') as f:
         f.write(CHI.replace('| 466 | x |', '| 466 | `session_S1` |'))
     with open(os.path.join(y, '.claude', 'riassunto.json'), 'w', encoding='utf-8') as f:
-        json.dump({'metodo': 'riassunto', 'catene': {'Risparmio': {'metodo': 'consegne'}}}, f)
+        json.dump({'metodo': 'riassunto'}, f)
     cs = 'mcp__claude-code-remote__create_session'
     prova('Compattazione Ynoy: numero della sessione → no, dice la versione', '🟢 🧪 Principale 467 · colori', False, cartella=y, sid='cse_S1',
           dice='Principale r1')
@@ -117,11 +117,10 @@ with tempfile.TemporaryDirectory() as d:
     prova('Compattazione Ynoy: versione sbagliata r2', '🟡 🧪 Principale r2 · colori', False, cartella=y, sid='cse_S1', dice='Principale r1')
     prova('Compattazione Ynoy: chat nuova col numero → no', '🟢 🧪 Principale 467 · nuova', False, cs, y, sid='cse_S1', dice='Principale r2')
     prova('Compattazione Ynoy: chat nuova con la versione riservata r2', '🟢 🧪 Principale r2 · nuova', True, cs, y, sid='cse_S1')
-    prova('Compattazione Ynoy: chi l\'ha aperta resta r1', '🔴 🧪 Principale r1 · consegne', True, cartella=y, sid='cse_S1')
+    prova('Compattazione Ynoy: chi l\'ha aperta resta r1', '🔴 🧪 Principale r1 · chiusa', True, cartella=y, sid='cse_S1')
     prova('Compattazione Ynoy: la chat nuova si rinomina r2', '🟢 🧪 Principale r2 · lavoro', True, cartella=y, sid='cse_S2')
     prova('Compattazione Ynoy: titolo di un\'altra sessione (session_id) → non controllato', '🔴 🧪 Principale 465 · chiusa', True, cartella=y,
           sid='cse_S2', bersaglio='session_VECCHIA')
-    prova('Compattazione Ynoy: catena tornata alle consegne → numero', '📗 🧪 Risparmio 12 · rapporto', True, cartella=y, sid='cse_S3')
     with open(os.path.join(y, '.claude', 'riassunti', 'Principale.json'), encoding='utf-8') as f:
         cont = json.load(f)
     prova('Compattazione Ynoy: contatore r2, nessuna riservata' if cont.get('r') == 2 and not cont.get('prossima') else f'Compattazione Ynoy: contatore {cont}',
@@ -162,13 +161,16 @@ def auto(nome, titolo, atteso, cartella, voci=(), bersaglio='session_S9', permes
 
 
 with tempfile.TemporaryDirectory() as d:
-    def finta(nome, interruttore, da_fare=RIGHE):
+    def finta(nome, interruttore, da_fare=RIGHE, r=4, base=4):
         c = os.path.join(d, nome)
         os.makedirs(os.path.join(c, '.claude'))
         os.makedirs(os.path.join(c, 'docs'))
         for file, testo in (('CHI-FA-COSA.md', CHI), ('DA-FARE.md', da_fare)):
             with open(os.path.join(c, 'docs', file), 'w', encoding='utf-8') as f:
                 f.write(testo)
+        os.makedirs(os.path.join(c, '.claude', 'riassunti'))  # la chat di prova (S9) è già nel contatore, alla r<r>
+        with open(os.path.join(c, '.claude', 'riassunti', 'Principale.json'), 'w', encoding='utf-8') as f:
+            json.dump({'r': r, 'prossima': None, 'sessioni': {'S9': {'base': base, 'r': r}}}, f)
         if interruttore is not None:
             with open(os.path.join(c, '.claude', 'progetto.json'), 'w', encoding='utf-8') as f:
                 json.dump({'giro': 'locale', 'titolo_auto': {'segno': interruttore, 'verde': False}}, f)
@@ -190,12 +192,13 @@ with tempfile.TemporaryDirectory() as d:
          GIALLO1, '', finta('senza-righe', True, '# Da fare\n\n## 0. Aspetta Mario\n\n## 1. Claude da solo\n'))
     # C19 T1 D3: «r<N>» = la stessa chat dopo un riassunto: la riga r4 conta anche per la r5 (prima: niente); la riga
     # «Principale 5» (numero semplice) no.
+    r5, r6 = finta('r5', True, r=5), finta('r6', True, r=6, base=6)
     auto('01-1: riga di un\'altra versione (r4) per la r5 → ❓1', '🟡 🧩 Principale r5 · progetto privato',
-         '🟡 🧩 Principale r5 ❓1 · progetto privato', acceso)
-    auto('01-1: numero semplice 6, righe r4 e 5 → niente', '🟡 🧩 Principale 6 · progetto privato', '', acceso)
+         '🟡 🧩 Principale r5 ❓1 · progetto privato', r5)
+    auto('01-1: r6, righe r4 e 5 → niente', '🟡 🧩 Principale r6 · progetto privato', '', r6)
     auto('01-1: titolo di un\'altra sessione → non tocco', GIALLO, '', acceso, bersaglio='session_ALTRA')
-    auto('01-1: rosso → niente', '🔴 🧩 Principale r4 · consegne', '', acceso)
-    auto('01-1: create_session non si corregge mai (C536)', '🟡 🧩 Principale 5 · nuova', '', acceso,
+    auto('01-1: rosso → niente', '🔴 🧩 Principale r4 · chiusa', '', acceso)
+    auto('01-1: create_session non si corregge mai (C536)', '🟡 🧩 Principale r5 · nuova', '', acceso,
          strumento='mcp__claude-code-remote__create_session')
     auto('01-1: "segno": "allow" → anche permissionDecision allow', GIALLO, GIALLO1, finta('allow', 'allow'), permesso='allow')
     prova('01-1: interruttore acceso, forma sbagliata → nega come prima', '🟡 🧩 Principale r4 ❓ · progetto privato', False,

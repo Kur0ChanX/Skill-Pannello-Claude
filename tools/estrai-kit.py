@@ -5,7 +5,7 @@
 # o allegate da Mario; arrivate solo come messaggi, i file si scrivono con Write come prima.
 # Non scrive MAI: .claude/, .mcp.json, .github/ (file che cambiano come lavora Claude o cosa gira: solo Write, file per
 # file, con l'ok scritto di Mario, E69), CLAUDE.md (punto 5 della parte 1) e i file con segnaposto. Li elenca con la
-# parte e le righe da leggere. moduli/ non va nel progetto; ERRORI, DA-FARE, PASSAGGIO-CONSEGNE e STORIA-REGOLE solo se mancano.
+# parte e le righe da leggere. moduli/ non va nel progetto; ERRORI, DA-FARE e STORIA-REGOLE solo se mancano.
 # Uso, dalla cartella del progetto:
 #   python3 -I tools/estrai-kit.py <cartella delle parti>            → prova: dice cosa farebbe, non scrive niente
 #   python3 -I tools/estrai-kit.py <cartella delle parti> --scrivi   → scrive i file fuori da .claude/
@@ -33,7 +33,7 @@ RECINTO = "~" * 5  # come in fai-pacchetto.py del kit (scritto così: il segno i
 # Scritti spezzati: un segnaposto intero in questo file lo metterebbe fra quelli da sostituire a mano.
 SEGNAPOSTO = tuple("<" + n + ">" for n in ("PROGETTO", "ICONA", "REPO", "OWNER", "NOME-REPO", "RAMO", "ALTRI", "INDIRIZZO-ANTEPRIMA"))
 PROTETTI = (".claude/", ".mcp.json", ".github/", "CLAUDE.md")  # solo Write della sessione (E69)
-SOLO_SE_MANCA = ("docs/ERRORI.md", "docs/DA-FARE.md", "docs/PASSAGGIO-CONSEGNE.md", "docs/STORIA-REGOLE.md",  # file del progetto
+SOLO_SE_MANCA = ("docs/ERRORI.md", "docs/DA-FARE.md", "docs/STORIA-REGOLE.md",  # file del progetto
                  "docs/CHI-FA-COSA.md", "docs/ACCOUNT.md", "docs/GUIDE-GIUSTE.md", ".gitattributes",
                  ".claude/riassunto.json")  # Kit 76  # C511 p.13 p.15 p.25
 TETTO_CLAUDE = 1000  # token stimati di CLAUDE.md: uguale a TETTO_CLAUDE di tools/fai-kit.py e TETTI di kit-check.py

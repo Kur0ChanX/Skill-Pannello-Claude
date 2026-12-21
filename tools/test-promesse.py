@@ -97,8 +97,8 @@ for nome, testo in (
         ("condizione dopo un punto (P3)", "Prove verdi. Se viene rosso, prima lo correggo (circa 2 ore, stima)."),
         ("«frase» non è «fra» (P2)", "Alle ragazze arriva una frase generica che si adatta a qualsiasi cosa scriva."),
         ("«fra» non di tempo (P2)", "Il testo arriva da Drive stesso, cioè dal ponte fra Claude e Drive."),
-        # Risparmio 41 (C455, B236 = 1): consegna in chat, niente da vedere nell'app (31 dei 79 blocchi del 26/11-04/12)
-        ("consegna in chat", "Te lo mando appena finisce il giro."),
+        # Risparmio 41 (C455, B236 = 1): invio in chat, niente da vedere nell'app (31 dei 79 blocchi del 26/11-04/12)
+        ("invio in chat", "Te lo mando appena finisce il giro."),
         ("foto in chat", "Poi ti mando le foto nuove a confronto con le vecchie."),
         ("domanda dopo", "Dopo la tua risposta te le porto una per messaggio."),
         ("disegno prima del codice", "Prima di scrivere il codice ti mostro un disegno."),
