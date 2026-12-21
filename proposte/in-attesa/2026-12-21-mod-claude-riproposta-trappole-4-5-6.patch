@@ -1,26 +1,40 @@
-Proposta per il kit · 21/12/2026 · Mod Claude, chat «Casa del Kit» (C16, trappole 5 e 6 della riproposta)
+Proposta per il kit · 21/12/2026 · Mod Claude, chat «Casa del Kit» (C16, trappole 4, 5 e 6 della riproposta)
 Classe: ROSSA (codice di un controllo e righe aggiunte a una prova che c'era). Aspetta il sì di Mario.
 File: .claude/hooks/domande-chiare.py, tools/test-domande-chiare.py
+(Sostituisce la patch delle trappole 5 e 6 dello stesso giorno: un pezzo solo per lo stesso file.)
 
 COSA È SUCCESSO
-21/12 08:18-08:22: la domanda B364 riproposta («🔁») è stata fermata dal controllo della scheda della pagina (trappola 5:
-la scheda, o la nota «non è nella pagina», si decide quando la domanda nasce). La riscrittura è passata al secondo giro,
-che salta la riproposta: la riproposta non si è segnata come vista e al messaggio dopo è tornata uguale (trappola 6):
-Mario l'avrebbe letta 3 volte in 4 minuti.
+21/12 08:16-08:22, con la riproposta in fondo al messaggio (tools/riproponi.py, blocchi «🔁»):
+- trappola 4: il blocco «👉 DA FARE TU» riproposto non ha la riga «A cosa serve» e il controllo lo fermava;
+- trappola 5: la domanda B364 riproposta fermata dal controllo della scheda della pagina (decisa quando è nata);
+- trappola 6: la riscrittura passa al secondo giro, che saltava la riproposta: non segnata come vista, al messaggio
+  dopo tornava uguale (Mario l'avrebbe letta 3 volte in 4 minuti).
 
 LA CORREZIONE
-- schede_mancanti(): salta i blocchi con «🔁», come difetti().
+- manca_a_cosa_serve() e schede_mancanti(): saltano i blocchi con «🔁», come difetti();
 - main(): anche al secondo giro un messaggio con «🔁» segna la riproposta come vista (senza mai fermare).
+Da fare dopo (non qui): salvare l'«A cosa serve» di una cosa da fare quando nasce, per riproporlo.
 
 LA PROVA
-test-domande-chiare.py, 3 controlli nuovi: col codice vecchio rossi (t5, e t6 con la sola correzione t5), col nuovo
-108 controlli verdi; test-titolo-giallo.py verde.
+test-domande-chiare.py, 4 controlli nuovi: col codice vecchio rossi (t4 e t5; t6 con la sola correzione t5),
+col nuovo 109 controlli verdi; test-titolo-giallo.py verde.
 
 diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
-index a27fc1c..78bd096 100644
+index a27fc1c..a4099f7 100644
 --- a/.claude/hooks/domande-chiare.py
 +++ b/.claude/hooks/domande-chiare.py
-@@ -331,7 +331,8 @@ def schede_mancanti(finale, percorso, progetto):
+@@ -82,7 +82,9 @@ def manca_a_cosa_serve(testo):
+         return False
+     resto = pulito[m.start():]
+     fine = FINE.search(resto)
+-    return not re.search(r'a cosa serve', resto[:fine.start()] if fine else resto, re.I)
++    pezzo = resto[:fine.start()] if fine else resto
++    # C16 trappola 4 (21/12): una cosa riproposta («🔁», tools/riproponi.py) ha avuto il suo «A cosa serve» quando è nata
++    return '🔁' not in pezzo and not re.search(r'a cosa serve', pezzo, re.I)
+ 
+ 
+ # kit 55 (E562): «Apri l'Atlante», «vai in «📌 Bacheca»», «vai su Settings»: il posto si apre da un link. Solo le forme
+@@ -331,7 +333,8 @@ def schede_mancanti(finale, percorso, progetto):
      """E53: → numeri delle domande NUOVE di questa chat («DOMANDA B<n>» nel blocco, numero preso da questa chat) senza
      una chiamata allo strumento della pagina con «B<n>» nel registro; vuoto = va bene (anche con «non è nella pagina»)."""
      b = blocco(finale)
@@ -30,7 +44,7 @@ index a27fc1c..78bd096 100644
          return []
      nostri = numeri_della_chat(progetto)
      nuovi = [n for n in dict.fromkeys(NUMERO_DOMANDA.findall(b)) if n in nostri]
-@@ -391,7 +392,9 @@ def main():
+@@ -391,7 +394,9 @@ def main():
                    'in chat. Riscrivi solo quella riga.', file=sys.stderr)
              return 2
      b = blocco(finale)
@@ -42,10 +56,19 @@ index a27fc1c..78bd096 100644
          try:
              blocchi, controlli = riproposta_mancante(finale, dati.get('transcript_path') or '', progetto, cartella_git())
 diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
-index b0ed7dc..134147b 100644
+index b0ed7dc..1b76662 100644
 --- a/tools/test-domande-chiare.py
 +++ b/tools/test-domande-chiare.py
-@@ -284,6 +284,9 @@ c, err = stop_media(SCHEDA + " (non è nella pagina «Da fare»: qui lo strument
+@@ -207,6 +207,8 @@ c, err = stop(SENZA, attivo=True)
+ controlla(c == 0 and not err, "«👉 DA FARE TU» al secondo giro: passa", f"{c} {err}")
+ c, err = stop(CON)
+ controlla(c == 0 and not err, "«👉 DA FARE TU» con «A cosa serve»: passa", f"{c} {err}")
++c, err = stop("✅ FATTO\n- ok\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare le Preferenze")
++controlla(c == 0 and not err, "C16 t4: cosa riproposta («🔁») senza «A cosa serve»: passa (detto quando è nata)", f"{c} {err}")
+ c, err = stop("✅ FATTO\n- ok\n───\n👉 DA FARE TU\n1. passo\n───\nA cosa serve: in un altro blocco")
+ controlla(c == 2, "«A cosa serve» fuori dal blocco non conta", f"{c} {err}")
+ 
+@@ -284,6 +286,9 @@ c, err = stop_media(SCHEDA + " (non è nella pagina «Da fare»: qui lo strument
  controlla(c == 0, "E53: strumento mancante detto a Mario: passa", f"{c} {err}")
  c, err = stop_media(SCHEDA.replace("B358", "B200"), [("mario", "ok")], remoto="cse_PAGINAPAGINA")
  controlla(c == 0, "E53: domanda vecchia rifatta (numero di un'altra chat): passa", f"{c} {err}")
@@ -55,7 +78,7 @@ index b0ed7dc..134147b 100644
  c, err = stop_media(SCHEDA, [("mario", "ok")], attivo=True, remoto="cse_PAGINAPAGINA")
  controlla(c == 0, "E53: secondo giro: passa", f"{c} {err}")
  # C16 pezzo 4 (Mario 20/12 «trovare un modo che non vengano scordate»): a fine messaggio, UNA volta per messaggio di
-@@ -333,6 +336,13 @@ controlla(c == 0 and not err, "C16: già riproposte nel messaggio: passa", f"{c}
+@@ -333,6 +338,13 @@ controlla(c == 0 and not err, "C16: già riproposte nel messaggio: passa", f"{c}
  c, err = stop_rip(FATTO)
  controlla(c == 0 and not err, "C16: … e segnate: niente doppione al riavvio dopo", f"{c} {err}")
  mario_scrive()
