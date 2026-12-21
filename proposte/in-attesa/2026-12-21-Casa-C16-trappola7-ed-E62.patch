@@ -1,0 +1,348 @@
+# C16 trappola 7 ed E62: tre difese del promemoria delle domande (Casa del Kit r25, 21/12/2026)
+
+Si applica con `git apply <questo file>` (il testo prima del primo «diff --git» lo salta).
+
+## Cosa è successo
+1. Il pre-volo (tools/prevolo.py) diceva «Cose rimaste indietro» quando lo Stop vero passava: 2 volte il 21/12.
+   Cause: non copiava .git/riproposta-vista.json nel progetto finto e metteva sempre stop_hook_active=False.
+2. Un messaggio con una domanda NUOVA non segnava la riproposta come vista: alla sveglia dopo, senza che Mario avesse
+   scritto, domande-chiare chiedeva di riproporre la domanda appena fatta (B369, 21/12 11:05).
+3. E62: B365 (30/11, «pensa in italiano») è stata rifatta contro B361 (20/12, ragionamento in inglese): il «vale
+   ancora?» di tools/riproponi.py guardava solo i commit del lavoro della riga, e le risposte di Mario sono numeri.
+
+## Correzione
+1. tools/prevolo.py: copia anche .git/riproposta-*.json; stop_hook_active letto dal registro (vero se il turno è
+   ripartito da un «Stop hook feedback»).
+2. .claude/hooks/domande-chiare.py: messaggio con una domanda nuova (blocco ❓ senza «🔁») → riproposta segnata come
+   vista, anche al secondo giro (come i «🔁» della trappola 6).
+3. tools/riproponi.py: il CONTROLLO aggiunge «TEMA B<n>»: le risposte di Mario sullo stesso tema in tutti i diari
+   (docs/lavori-in-corso, docs/piani-finiti), al massimo 3, per vicinanza delle parole pesate per rarità. Sui diari
+   veri, per la domanda B365 di stamattina mette per prima la riga di B361.
+
+## Prova (rossa prima, verde dopo)
+- tools/test-prevolo.py: 20 → 25 controlli. Senza la correzione 1 è rossa «riproposta già fatta …: passa»; senza la
+  lettura del secondo giro è rossa «dopo un blocco dello Stop (secondo giro) …».
+- tools/test-domande-chiare.py: 109 → 114. Senza la correzione 2 è rossa «… e alla sveglia dopo niente riproposta».
+- tools/test-riproponi.py: 13 → 18. Senza la correzione 3 è rossa «E62: risposta di Mario sullo stesso tema …».
+
+diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
+index a4099f7..051a04d 100644
+--- a/.claude/hooks/domande-chiare.py
++++ b/.claude/hooks/domande-chiare.py
+@@ -195,6 +195,18 @@ def segno_mario(gitdir):
+         return 0
+ 
+ 
++def segna_vista(gitdir):
++    """C16 trappola 7 (21/12, B369 alle 11:05): un messaggio con una domanda NUOVA serve il messaggio di Mario come una
++    riproposta: segnato, così alla sveglia dopo (Mario non ha scritto) non torna la domanda appena fatta. Mai un errore."""
++    if not gitdir:
++        return
++    try:
++        with open(os.path.join(gitdir, 'riproposta-vista.json'), 'w', encoding='utf-8') as f:
++            json.dump({'segno': segno_mario(gitdir)}, f)
++    except OSError:
++        pass
++
++
+ def riproposta_mancante(finale, percorso, progetto, gitdir):
+     """C16 pezzo 4 (Mario 20/12: «trovare un modo che non vengano scordate»): le domande e le cose da fare di QUESTA
+     chat ancora aperte in «Aspetta Mario» tornano in fondo al messaggio, UNA volta per messaggio di Mario (i riavvii
+@@ -396,7 +408,9 @@ def main():
+     b = blocco(finale)
+     # con una domanda nuova si aspetta Mario. C16 trappola 6 (21/12): anche al secondo giro un messaggio con «🔁» segna la
+     # riproposta come vista (sennò, se un altro controllo l'aveva fermato, al messaggio dopo tornava uguale)
+-    if (b is None or '🔁' in finale) and (not dati.get('stop_hook_active') or '🔁' in finale):
++    if b is not None and '🔁' not in finale:
++        segna_vista(cartella_git())
++    elif (b is None or '🔁' in finale) and (not dati.get('stop_hook_active') or '🔁' in finale):
+         progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+         try:
+             blocchi, controlli = riproposta_mancante(finale, dati.get('transcript_path') or '', progetto, cartella_git())
+diff --git a/tools/prevolo.py b/tools/prevolo.py
+index 7f2d9a6..f674183 100644
+--- a/tools/prevolo.py
++++ b/tools/prevolo.py
+@@ -13,14 +13,16 @@ Stop ha un hook che qui non è classificato: mai un «tutto bene» falso.
+   stesso ingresso dello Stop: nessuna copia delle regole. Un errore dentro `main` qui si vede (lo Stop lo ingoierebbe).
+ - Niente effetti: gli hook girano in una cartella temporanea con le COPIE di ciò che leggono (docs/DA-FARE.md,
+   docs/CHI-FA-COSA.md, .claude/progetto.json, .claude/riassunti/, memoria in .git: domande-ultime.json, scorta-msg.md,
+-  promesse-viste.json; `archivio/` solo da leggere) e una trascrizione finta: la coda del registro della chat (gli
+-  ultimi 2 MB, come titolo-giallo.py) più la bozza come ultimo messaggio dell'assistente. Lo stato vero non cambia.
++  promesse-viste.json, riproposta-*.json; `archivio/` solo da leggere) e una trascrizione finta: la coda del registro
++  della chat (gli ultimi 2 MB, come titolo-giallo.py) più la bozza come ultimo messaggio dell'assistente. Lo stato vero
++  non cambia. `stop_hook_active` come lo Stop vero: True se il turno è ripartito da un blocco dello Stop (registro).
+ - Registro della chat: `--registro`, sennò il .jsonl più recente di ~/.claude/projects/<cartella del progetto>/ (come
+   tools/titolo.py). Senza registro titolo-giallo non si può controllare (titolo del turno): «non controllato».
+ Prova: python3 -I tools/test-prevolo.py
+ """
+ import argparse
+ import contextlib
++import glob
+ import importlib.util
+ import io
+ import json
+@@ -65,7 +67,8 @@ FUORI = {
+     'kit-aggiorna': 'aggiorna il kit in sottofondo (rete, git), non guarda il testo e non ferma mai',
+ }
+ HOOK = re.compile(r'\.claude/hooks/([\w.-]+)\.py')
+-MEMORIA_GIT = ('domande-ultime.json', 'scorta-msg.md', 'promesse-viste.json')
++# C16 trappola 7 (21/12): anche la riproposta (vista e giro): senza, il pre-volo la chiedeva quando lo Stop vero passava
++MEMORIA_GIT = ('domande-ultime.json', 'scorta-msg.md', 'promesse-viste.json', 'riproposta-*.json')
+ 
+ 
+ class Scaduto(BaseException):
+@@ -131,7 +134,8 @@ def prepara(progetto, finta, registro, bozza):
+     subprocess.run(['git', 'init', '-q', finta], check=True, capture_output=True, timeout=10, env=senza_git(os.environ))
+     vera = cartella_git(progetto)
+     for nome in MEMORIA_GIT if vera else ():
+-        copia(os.path.join(vera, nome), os.path.join(finta, '.git', nome))
++        for da in glob.glob(os.path.join(vera, nome)):
++            copia(da, os.path.join(finta, '.git', os.path.basename(da)))
+     os.makedirs(os.path.join(finta, 'tmp'))
+     trascrizione = os.path.join(finta, 'registro.jsonl')
+     with open(trascrizione, 'wb') as f:
+@@ -224,6 +228,37 @@ def controlla(bozza, progetto, registro=None, solo=None):
+                 os.unlink(collegamento)  # solo il collegamento: l'archivio vero non si tocca
+ 
+ 
++def secondo_giro(trascrizione):
++    """`stop_hook_active` vero (C16 trappola 7, 21/12; prima sempre False): True se il turno di adesso è ripartito da un
++    blocco dello Stop. All'indietro nel registro, saltate risposte, esiti degli strumenti e note: la prima voce che ha
++    avviato il turno è un «Stop hook feedback» → True; un messaggio vero (Mario, una sveglia, una notifica) → False."""
++    try:
++        with open(trascrizione, 'rb') as f:
++            righe = f.read().split(b'\n')
++    except OSError:
++        return False
++    for riga in reversed(righe):
++        try:
++            d = json.loads(riga)
++        except ValueError:
++            continue
++        if not isinstance(d, dict) or d.get('type') != 'user':
++            continue
++        contenuto = (d.get('message') or {}).get('content')
++        testo = contenuto if isinstance(contenuto, str) else ''
++        if isinstance(contenuto, list):
++            if any(isinstance(b, dict) and b.get('type') == 'tool_result' for b in contenuto):
++                continue
++            testo = ''.join(str(b.get('text') or '') for b in contenuto if isinstance(b, dict))
++        riscontro = d.get('hookFeedback') if isinstance(d.get('hookFeedback'), dict) else {}
++        if riscontro.get('event') == 'Stop' or testo.lstrip().startswith('Stop hook feedback:'):
++            return True
++        if d.get('isMeta'):
++            continue
++        return False
++    return False
++
++
+ def _controlla(bozza, progetto, registro, da_fare, finta, fermate, mancati, girati):
+     """Il pre-volo dentro il progetto finto `finta`: prepara, poi un hook alla volta col tetto di tempo."""
+     try:
+@@ -232,7 +267,7 @@ def _controlla(bozza, progetto, registro, da_fare, finta, fermate, mancati, gira
+         return fermate, mancati + [f'non controllato: progetto finto non pronto ({type(e).__name__}: {e})'], girati
+     sessione = os.path.splitext(os.path.basename(registro))[0] if registro else 'prevolo'
+     dati = {'session_id': sessione, 'transcript_path': trascrizione, 'cwd': finta, 'hook_event_name': 'Stop',
+-            'stop_hook_active': False, 'last_assistant_message': bozza}
++            'stop_hook_active': secondo_giro(trascrizione), 'last_assistant_message': bozza}
+     amb = senza_git(os.environ)
+     amb.update(CLAUDE_PROJECT_DIR=finta, TMPDIR=os.path.join(finta, 'tmp'), TITOLO_GIALLO_STATO=os.path.join(finta, 'tmp'))
+     fine = time.monotonic() + TUTTO
+diff --git a/tools/riproponi.py b/tools/riproponi.py
+index 8876003..01449f5 100644
+--- a/tools/riproponi.py
++++ b/tools/riproponi.py
+@@ -19,6 +19,7 @@ import glob
+ import datetime
+ import importlib.util
+ import json
++import math
+ import os
+ import re
+ import subprocess
+@@ -69,13 +70,75 @@ DATA = re.compile(r'^\s*-\s*(\d{1,2})/(\d{1,2})\b')
+ CODICE = re.compile(r'[❓👉] *([A-Z]\d+)\b')
+ 
+ 
++# E62 (21/12): B365 (30/11, «pensa in italiano») rifatta contro B361 (20/12, ragionamento in inglese): il «vale ancora?»
++# guardava solo il lavoro della riga, e le risposte di Mario sono numeri. Anche le risposte di Mario sullo stesso tema in
++# TUTTI i diari (righe con «N» e un altro B<n>): parole in comune (prime 6 lettere), pesate per rarità (coseno).
++PAROLA = re.compile(r'[a-zàèéìòù]{5,}', re.I)
++COMUNI = frozenset('''adesso altra altre altri altro ancora anche avere basta bisogno cambio chiede chiesta chiesto
++    consiglio cosa cose dalla dalle dallo della delle dello domanda domande dopo fatto fatta faccio fatte prima quando
++    quello quella quelle quelli questa queste questo quindi resta resto serve sempre senza sotto sopra tutte tutti tutto
++    mario claude regola regole lavoro lavori niente nella nelle nello sulla sulle sullo perché ogni solo stesso stessa
++    vuoi'''.split())
++RISPOSTA = re.compile(r'^\s*-\s*\d{1,2}/\d{1,2}\b.*«\d+»')
++
++
++def radici(testo):
++    return {p.lower()[:6] for p in PAROLA.findall(testo) if p.lower() not in COMUNI}
++
++
++def stesso_tema(riga, progetto, quante=3, soglia=0.1):
++    """Le risposte di Mario (diari di docs/lavori-in-corso e docs/piani-finiti) sullo stesso tema della riga, dalla più
++    vicina: «<file>:<riga> · <testo>». Vicinanza = coseno delle parole in comune (almeno 2), pesate per rarità su tutte
++    le righe dei diari: le righe lunghe non vincono solo perché lunghe. Mai la riga della stessa domanda."""
++    m = TIPO.search(riga)
++    mie = radici(riga[m.end():]) if m else set()
++    if len(mie) < 2:
++        return []
++    tutte, risposte = [], []
++    for f in sorted(glob.glob(os.path.join(progetto, 'docs', 'lavori-in-corso', '*.md'))
++                    + glob.glob(os.path.join(progetto, 'docs', 'piani-finiti', '*.md'))):
++        try:
++            with open(f, encoding='utf-8') as d:
++                for n, testo in enumerate(d, 1):
++                    r = radici(testo)
++                    tutte.append(r)
++                    if RISPOSTA.search(testo) and set(re.findall(r'\bB(\d+)\b', testo)) - {m.group(1)}:
++                        risposte.append((f'{os.path.relpath(f, progetto)}:{n}', testo.strip(), r))
++        except (OSError, UnicodeDecodeError):
++            continue
++    volte = {}
++    for r in tutte:
++        for w in r:
++            volte[w] = volte.get(w, 0) + 1
++
++    def peso(w):
++        return math.log((len(tutte) + 1) / (volte.get(w, 0) + 1))
++
++    norma = math.sqrt(sum(peso(w) ** 2 for w in mie)) or 1
++    punti = []
++    for dove, testo, r in risposte:
++        comuni = mie & r
++        if len(comuni) >= 2:
++            coseno = sum(peso(w) ** 2 for w in comuni) / (norma * (math.sqrt(sum(peso(w) ** 2 for w in r)) or 1))
++            if coseno >= soglia:
++                punti.append((coseno, dove, testo))
++    punti.sort(key=lambda x: -x[0])
++    return [f'{dove} · {testo[:150]}' for _, dove, testo in punti[:quante]]
++
++
+ def da_controllare(riga, progetto, oggi=None):
+     """Mario 20/12 («verificare le domande riproposte vecchie se sono sempre valide … se rispondo possono creare
+     conflitti perché magari abbiamo già scritto sul codice»): i commit sul suo lavoro dopo la data della riga, per chi
+     ripropone (stderr, mai a Mario)."""
++    tema = stesso_tema(riga, progetto) if TIPO.search(riga) else []
++    if tema:
++        tema = ([f'TEMA B{TIPO.search(riga).group(1)} (E62: stesso tema in altri lavori? leggi prima di rifarla): risposte '
++                 'di Mario con parole in comune:'] + tema
++                + ['Una risposta più nuova della domanda che decide la stessa cosa: superata (togli la riga e dillo). In '
++                   'conflitto: rifalla dicendo cosa avevi scelto e quando.'])
+     m, c = DATA.search(riga), CODICE.search(riga)
+     if not m or not c:
+-        return ''
++        return '\n'.join(tema)
+     oggi = oggi or datetime.date.today()
+     anno = oggi.year if (int(m[2]), int(m[1])) <= (oggi.month, oggi.day) else oggi.year - 1
+     # 20/12 23:2x: «--since=AAAA-MM-GG» git lo legge all'ora di ADESSO (saltava i commit di quel giorno) → da mezzanotte;
+@@ -92,7 +155,7 @@ def da_controllare(riga, progetto, oggi=None):
+                       + (f' (leggi la coda di {dove[1]}):' if diario and out else ':'),
+                       out or '(nessuno)',
+                       'Superata, con prova: togli la riga e dillo in una riga. In conflitto col codice: riscrivila col '
+-                      'fatto nuovo. Nel dubbio resta.'])
++                      'fatto nuovo. Nel dubbio resta.'] + tema)
+ 
+ 
+ def blocco_cosa(riga):
+diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
+index 1b76662..6470d15 100644
+--- a/tools/test-domande-chiare.py
++++ b/tools/test-domande-chiare.py
+@@ -349,4 +349,19 @@ c, err = stop_rip(FATTO, titolo="📗 🧩 Altra r1 · lavoro")
+ controlla(c == 0 and not err, "C16: chat senza righe sue: niente", f"{c} {err}")
+ c, err = stop_rip(FATTO)
+ controlla(c == 0 and not err, "C16: … e segnata anche allora (niente giri a vuoto fino al prossimo messaggio)", f"{c} {err}")
++# C16 trappola 7 (21/12, B369 alle 11:05): messaggio con una domanda NUOVA (blocco ❓ senza «🔁»): niente riproposta (si
++# aspetta Mario), ma il messaggio di Mario conta come servito: alla sveglia dopo (Mario non ha scritto) non torna niente
++mario_scrive()
++c, err = stop_rip(BUONA)
++controlla(c == 0 and not err, "C16 t7: domanda nuova: passa senza riproposta", f"{c} {err}")
++c, err = stop_rip(FATTO)
++controlla(c == 0 and not err, "C16 t7: … e alla sveglia dopo niente riproposta della domanda appena fatta", f"{c} {err}")
++mario_scrive()
++c, err = stop_rip(FATTO)
++controlla(c == 2 and "B90" in err, "C16 t7: Mario scrive di nuovo: la riproposta torna", f"{c} {err}")
++mario_scrive()
++c, err = stop_rip(BUONA, attivo=True)
++controlla(c == 0 and not err, "C16 t7: domanda nuova riscritta dopo un altro blocco (secondo giro): passa", f"{c} {err}")
++c, err = stop_rip(FATTO)
++controlla(c == 0 and not err, "C16 t7: … e segna anche lei (come i «🔁» della trappola 6)", f"{c} {err}")
+ print(f"OK domande-chiare: {ok_n} controlli")
+diff --git a/tools/test-prevolo.py b/tools/test-prevolo.py
+index 3ec45ea..f053770 100644
+--- a/tools/test-prevolo.py
++++ b/tools/test-prevolo.py
+@@ -200,4 +200,39 @@ c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--registro", REG, proge
+ controlla(c == 1 and "domande-chiare:" in out, "progetto da CLAUDE_PROJECT_DIR", out + err)
+ controlla(impronta(P) == PRIMA, "stato del progetto identico anche dopo tutte le prove")
+ 
++# 13. C16 trappola 7 (21/12): la riproposta di domande-chiare guarda .git/riproposta-vista.json. Già fatta per
++# l'ultimo messaggio di Mario → lo Stop vero passa: il pre-volo deve dire lo stesso (prima non copiava quel file).
++RIP = progetto("rip", [f"{OGGI} · 📒 Casa del Kit r9 · 📮 B351 · ❓ colore del tasto: 1 · verde (consiglio) · 2 · blu"])
++TIT = {"type": "assistant", "message": {"role": "assistant", "content": [
++    {"type": "tool_use", "id": "t9", "name": "mcp__claude-code-remote__set_session_title",
++     "input": {"session_id": "session_PROVA", "title": "📒 🧩 Casa del Kit r9 ❓1 · colore"}}]}}
++REG_RIP = registro("reg-rip", [utente("vai"), TIT])
++os.makedirs(os.path.join(RIP, "tools"))
++shutil.copy(os.path.join(RADICE, "tools", "riproponi.py"), os.path.join(RIP, "tools", "riproponi.py"))
++SEGNO = os.path.join(RIP, ".git", "scorta-msg.md")
++with open(SEGNO, "w", encoding="utf-8") as f:
++    f.write("messaggio di Mario\n")
++FATTO = file_bozza("fatto", "✅ FATTO\n- Prove verdi.\n")
++c, out, err, s = lancia(FATTO, "--progetto", RIP, "--registro", REG_RIP)
++controlla(c == 1 and "rimaste indietro" in out, "riproposta non ancora fatta: il pre-volo la chiede, come lo Stop", out + err)
++with open(os.path.join(RIP, ".git", "riproposta-vista.json"), "w", encoding="utf-8") as f:
++    json.dump({"segno": os.path.getmtime(SEGNO)}, f)
++c, out, err, s = lancia(FATTO, "--progetto", RIP, "--registro", REG_RIP)
++controlla(c == 0 and "rimaste indietro" not in out, "riproposta già fatta per questo messaggio di Mario: passa, come lo Stop",
++          out + err)
++
++# 14. C16 trappola 7: il secondo giro dello Stop (stop_hook_active) si legge dal registro: dopo un blocco dello Stop gli
++# hook non ripetono i controlli del primo giro (domande-chiare: niente blocco delle domande); prima era sempre False.
++BLOCCO = {"type": "user", "isMeta": True, "hookFeedback": {"event": "Stop"},
++          "message": {"role": "user", "content": "Stop hook feedback:\n[command hook 7]: riscrivi il blocco."}}
++ESITO = {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t", "content": "ok"}]}}
++REG_2 = registro("reg-2", [utente("vai"), titolo("📒 🧩 Casa del Kit r9 ❓1 · regole unite"), BLOCCO, ESITO])
++c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--progetto", P, "--registro", REG_2)
++controlla("domande-chiare:" not in out, "dopo un blocco dello Stop (secondo giro): domande-chiare zitto, come lo Stop vero",
++          out + err)
++REG_3 = registro("reg-3", [utente("vai"), BLOCCO, titolo("📒 🧩 Casa del Kit r9 ❓1 · regole unite"), utente("e allora?")])
++c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--progetto", P, "--registro", REG_3)
++controlla(c == 1 and "domande-chiare:" in out, "messaggio nuovo dopo il blocco: di nuovo primo giro", out + err)
++controlla(impronta(P) == PRIMA, "stato del progetto identico anche dopo le prove della trappola 7")
++
+ print(f"ok {ok_n} controlli · ERRORI: 0")
+diff --git a/tools/test-riproponi.py b/tools/test-riproponi.py
+index 81fe026..82a7a72 100644
+--- a/tools/test-riproponi.py
++++ b/tools/test-riproponi.py
+@@ -83,4 +83,26 @@ controlla("(nessuno)" in rip.da_controllare(riga_c.replace("C17", "C99"), G), "n
+ controlla(rip.da_controllare("- riga senza data né lavoro", G) == "", "riga senza data o lavoro: niente")
+ c, out, err = lancia("--guarda")
+ controlla("CONTROLLO B" in err and "CONTROLLO" not in out, "il controllo va su stderr, mai nel blocco per Mario", err)
++# E62 (21/12): B365 (30/11, «pensa in italiano») rifatta contro B361 (20/12, ragionamento in inglese) perché il controllo
++# guardava solo il lavoro della riga: anche le risposte di Mario sullo stesso tema negli altri diari, le più vicine prima
++with open(os.path.join(G, "docs", "lavori-in-corso", "C12-preferenze.md"), "w", encoding="utf-8") as f:
++    f.write("# C12\n- 20/12 20:43 · Mario 20/12 20:4x, B361: «1» → testo v45 col ragionamento in inglese, risposte sempre in "
++            "italiano. Preferenze v45 nei tre account.\n"
++            "- 20/12 21:53 · Mario 20/12 21:5x, B363 «1»: le domande rimaste indietro tornano in fondo, con una skill.\n"
++            "- 20/12 22:10 · Nota senza risposta: preferenze e italiano, solo appunti.\n"
++            "- 20/12 11:25 · K27 CHIUSO (Fable): Mario «1» a B350: giro della pulizia da 178 punti, 26 scusati, token e skill "
++            "nelle prove verdi, archivio dei rapporti, eccezioni, tabella dei numeri e versioni del robot.\n"
++            + "- 20/12 · appunto sui token della skill.\n" * 4)
++# la domanda vera di E62 (B365 del 21/12): la risposta B361 deve venire prima della riga lunga che ha solo parole comuni
++riga_t = (f"- {oggi.day}/{oggi.month} · 📒 Prova r1 · 📮 B365 · ❓ C17, Vuoi la regola «pensa in italiano» anche nelle "
++          "regole del kit? 1 · Sì: aggiungo la frase e alzo il limite di 10 token (consiglio) · 2 · Sì, ma faccio spazio in "
++          "una skill · 3 · Non serve più: basta la riga delle Preferenze")
++txt = rip.da_controllare(riga_t, G)
++controlla("TEMA B365" in txt and "C12-preferenze.md:2 · " in txt and "B361" in txt,
++          "E62: risposta di Mario sullo stesso tema in un altro lavoro: la mostra, col file e la riga", txt)
++controlla("C12-preferenze.md:5 · " not in txt or txt.index("C12-preferenze.md:2 · ") < txt.index("C12-preferenze.md:5 · "),
++          "E62: la più vicina prima: la riga lunga con sole parole comuni dopo", txt)
++controlla("B363" not in txt and "solo appunti" not in txt, "E62: tema diverso o riga senza risposta di Mario: no", txt)
++controlla("TEMA" not in rip.da_controllare(riga_c, G), "E62: nessuna risposta sullo stesso tema: niente blocco TEMA")
++controlla("TEMA" not in rip.da_controllare(riga_t.replace("B365", "B361"), G), "E62: la riga della stessa domanda non conta")
+ print(f"OK: {ok_n} controlli")
