@@ -35,8 +35,10 @@ python3 <skill>/scripts/leggi_video.py --controlla
   In una sessione cloud si salva col modulo sicuro (`request_credential`: host
   `generativelanguage.googleapis.com`, intestazione `x-goog-api-key`, nessun prefisso).
   L'app del telefono può non riuscire a mostrare il modulo («Non è possibile consentire questa richiesta qui»):
-  allora non riproporlo, ma spiega che la chiave si aggiunge nelle impostazioni dell'ambiente cloud
-  (Modifica → Network secrets, con lo stesso indirizzo e la stessa intestazione).
+  allora non riproporlo. Nelle impostazioni dell'ambiente l'app può rifiutare l'intestazione `x-goog-api-key`,
+  e con un'altra intestazione Google non legge la chiave: in quel caso, senza far riprovare, si usa una
+  variabile dell'ambiente `KeyGemini` (o `GEMINI_API_KEY`), che lo script legge, e si permette il sito
+  `generativelanguage.googleapis.com`. Dillo: la variabile è scritta in chiaro nelle impostazioni.
   Sul computer la persona imposta da sé `GEMINI_API_KEY`. Se la chiave non c'è ancora o la persona
   non vuole, dillo in una riga (senza Gemini si perdono slide e codice) e vai al passo 4.
 

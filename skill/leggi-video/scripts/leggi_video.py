@@ -11,8 +11,8 @@ Uso:
                                              senza Gemini: salva una trascrizione pubblica
   leggi_video.py LINK --prova                mostra la richiesta senza inviarla
 
-Chiave: GEMINI_API_KEY nell'ambiente (computer) oppure segreto di rete del proxy
-per generativelanguage.googleapis.com (sessioni cloud). Non viene mai stampata.
+Chiave: variabile GEMINI_API_KEY, GOOGLE_API_KEY o KeyGemini, oppure segreto di rete del
+proxy per generativelanguage.googleapis.com con intestazione x-goog-api-key. Mai stampata.
 
 File in <cartella>/<id>/: trascrizione.md, scheda.md, fonte.json, approfondimenti.md.
 Uscita: 0 ok · 2 chiave mancante o non valida · 3 tetto o quota finiti · 4 altro errore.
@@ -33,6 +33,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 FORMATO = os.path.join(QUI, "..", "references", "formato-scheda.md")
 MODELLI = "gemini-helium,gemini-3.8-flash"  # in ordine; si passa al secondo se il primo finisce la quota
 FINE = "[FINE VIDEO]"
+VARIABILI = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "KeyGemini")  # dove cercare la chiave, in ordine
 
 
 class ChiaveMancante(Exception):
@@ -89,7 +90,7 @@ def correggi_tempi(testo, inizio):
 # ---------- rete ----------
 
 def _intestazioni():
-    chiave = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    chiave = next((os.environ[n].strip() for n in VARIABILI if os.environ.get(n, "").strip()), None)
     # Senza chiave nell'ambiente: segnaposto, che il proxy della sessione cloud
     # sostituisce col segreto salvato. Se il segreto non c'è, Google risponde «chiave non valida».
     return {"Content-Type": "application/json", "x-goog-api-key": chiave or "segnaposto-del-proxy"}
@@ -486,7 +487,7 @@ def main(argv=None):
     except ChiaveMancante as e:
         print("CHIAVE GEMINI mancante o non valida. In cloud: segreto di rete per "
               "generativelanguage.googleapis.com (intestazione x-goog-api-key). "
-              f"Sul computer: variabile GEMINI_API_KEY. Dettaglio: {e}", file=sys.stderr)
+              f"Oppure variabile GEMINI_API_KEY o KeyGemini. Dettaglio: {e}", file=sys.stderr)
         return 2
     except TettoRaggiunto as e:
         print(f"FERMATO: {e}. Quello già letto è salvato; rilancia per riprendere.", file=sys.stderr)

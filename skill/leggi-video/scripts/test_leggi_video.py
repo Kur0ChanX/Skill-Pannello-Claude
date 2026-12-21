@@ -225,5 +225,20 @@ class Controllo(unittest.TestCase):
             lv.apri = vero
 
 
+class Chiave(unittest.TestCase):
+    def test_legge_keygemini(self):
+        salvate = {n: os.environ.pop(n) for n in lv.VARIABILI if n in os.environ}
+        try:
+            self.assertEqual(lv._intestazioni()["x-goog-api-key"], "segnaposto-del-proxy")
+            os.environ["KeyGemini"] = "  chiave-finta \n"
+            self.assertEqual(lv._intestazioni()["x-goog-api-key"], "chiave-finta")
+            os.environ["GEMINI_API_KEY"] = "prima"
+            self.assertEqual(lv._intestazioni()["x-goog-api-key"], "prima")
+        finally:
+            for n in lv.VARIABILI:
+                os.environ.pop(n, None)
+            os.environ.update(salvate)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
