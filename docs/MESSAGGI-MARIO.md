@@ -2,21 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-20 20:01 · 01WTjqUtM4X1
-facciamo una ricerca con opus max e togliamo dal kit che le ricerche importanti le fà il motore selezionato non opis per non perdere qualità di ragionamento di ricerca quelle fatte con sonnet ho paura che non sono performanti immaginati uno studio con fable o opus max come in questo caso e la base della ricerca la fa' sonnet medio dai non esiste è un problema
-
-## 2026-12-20 20:42 · 01WTjqUtM4X1
-1
-
-## 2026-12-20 21:19 · 01WTjqUtM4X1
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].pdf" esamina questo studio in modo critico profondo accurato e valuta se può tornare utile qualcosa
-
-## 2026-12-20 21:32 · 01WTjqUtM4X1
-1
-
-## 2026-12-20 21:35 · 01WTjqUtM4X1
-per il risparmio token non c'è nulla?
-
 ## 2026-12-20 21:39 · 01WTjqUtM4X1
 i punti di domanda devono essere veritiero qualcosa lasciato in sospeso
 
@@ -132,3 +117,18 @@ No, perché non mettere quella frase ehm, meglio nessun lavoro che un lavoro fat
 
 ## 2026-12-21 15:52 · 01WTjqUtM4X1
 Poi cancella tutto ciò che è passaggio di consegne. Non ci deve più essere. Perché ci sono tracce di questa roba? Perché lasci spazzatura? Non voglio più i passaggi di consegne, non li voglio più. Se ha l'idea significa che lo vede da qualche parte e tu stai lasciando un sacco di spazzatura vecchia. Nella domanda B371 va bene la 1, quella come tuo consiglio.
+
+## 2026-12-21 18:49 · 01WTjqUtM4X1
+hai 12 minuti, fai un lavoro di 10 minuti cercando di utilizzare tutti i token, hai il 5% di token, almeno li finiamo, però non lasciare, fai step by step, non lasciare lavoro per la settimana successiva, ecco. Quindi mettiti un timer 10 minuti a partire da ora.
+
+## 2026-12-21 18:49 · 01WTjqUtM4X1
+utilizza qualche agente a livello massimo.
+
+## 2026-12-21 18:51 · 01WTjqUtM4X1
+aggiungi 3 agenti per 6 minuti
+
+## 2026-12-21 18:55 · 01WTjqUtM4X1
+aggiungi 3 agenti da 5 minuti massimo e salva subito dopo.
+
+## 2026-12-21 19:01 · 01WTjqUtM4X1
+1, pubblicale tutte e 3 Riverifica tutto con la massima attenzione, controlla conflitti, perfezionamenti, ottimizzazioni, pubblica.
