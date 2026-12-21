@@ -64,4 +64,4 @@
 - 22/12 9:15 parte il compito programmato: PRIMA la lettura Gemini nella sessione figlia, POI confronto schede, pacchetto `.skill` (name youtube) a Mario, prova d'uso di `/youtube`, giro completo e unione della PR 1. 503 → nessun nuovo tentativo. Uscita 2 → Mario riavvia la figlia.
 - Decisioni da non rifare: Gemini gratuito; niente messaggi periodici per tenere sveglia una chat; Main più una chat fissa per ogni parte; lavoretti archiviati e riaperti se l'argomento torna.
 - Aiutanti e comandi in sottofondo aperti: nessuno.
-
+- Nello stesso messaggio alla Casa, un falso allarme: `domande-chiare.py` («Cose rimaste indietro») ripropone anche la voce 👉 nata nello stesso messaggio che la mostra per intero (visto con B3 il 21/12).
