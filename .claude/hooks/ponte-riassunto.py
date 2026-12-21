@@ -873,9 +873,24 @@ def tabella_catene():
     return out
 
 
+def chiave_catena(nome):
+    """Il nome come lo scrive Mario → chiave di confronto (C17 Q5 bis, buco A del rapporto 39): solo la parte prima di
+    «·», senza « rN», « ❓N», emoji, punteggiatura, maiuscole e spazi doppi («📗 🧩 Casa del Kit r4 ❓1 · piano»,
+    «casa del kit.» → «casa del kit»)."""
+    t = re.sub(r'❓\s*\d*', ' ', (nome or '').split('·')[0])
+    t = ''.join(c if c.isalnum() or c.isspace() else ' ' for c in t)
+    return ' '.join(p for p in t.lower().split() if not re.fullmatch(r'r\d+', p))
+
+
+def catena_vera(nome):
+    """(nome scritto nella tabella, id corti delle sessioni) della catena di <nome>; (None, None) se non c'è."""
+    k = chiave_catena(nome)
+    return next(((n, ids) for n, ids in tabella_catene() if k and chiave_catena(n) == k), (None, None))
+
+
 def sessioni_catena(nome):
     """Id corti (12) delle sessioni della riga di <nome>; None se la riga non c'è."""
-    return next((ids for n, ids in tabella_catene() if n.lower() == nome.lower()), None)
+    return catena_vera(nome)[1]
 
 
 def da_riprendere(mia):
@@ -914,10 +929,13 @@ def messaggi_catena(base, ids, quanti=3):
 def erede(nome):
     """C575 E2: lo stato vero di una catena, per la chat nuova che la continua (cambio account, chat morta): solo da
     GitHub, senza registro (commit firmati, scorte non unite, code del lavoro, ultimi messaggi, attese). < 9.500."""
-    ids = sessioni_catena(nome)
+    vero, ids = catena_vera(nome)
     if not ids:
-        print(f'Catena «{nome}» non trovata nella tabella «## Catene» di docs/CHI-FA-COSA.md (o senza sessioni).')
+        nomi = ', '.join(n for n, i in tabella_catene() if i) or 'nessuna'
+        print(f'Catena «{nome}» non trovata nella tabella «## Catene» di docs/CHI-FA-COSA.md (o senza sessioni). '
+              f'Catene con sessioni: {nomi}.')
         return 1
+    nome = vero
     ramo = ramo_di_lavoro()
     preso = fetch(ramo)
     base = f'origin/{ramo}' if git('rev-parse', '-q', '--verify', f'origin/{ramo}') else 'HEAD'

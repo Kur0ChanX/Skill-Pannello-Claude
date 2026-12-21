@@ -662,7 +662,7 @@ def controlla_scorta(mia=""):
             # E391 (Risparmio 32, 18/11): la scorta della sessione prima della mia, nella MIA catena, era detta «non della
             # tua» e dentro c'era un messaggio di Mario arrivato dopo il passaggio: le catene vanno in fila, quindi è chiusa.
             avvisi.append(f"SCORTA della sessione {chi}, la precedente della tua catena «{catena['nome']}» (chiusa): ha lavoro "
-                          f"non presente nel ramo (spesso messaggi di Mario arrivati dopo il passaggio, E391). git diff --stat "
+                          f"non presente nel ramo (spesso messaggi di Mario arrivati dopo il cambio di chat, E391). git diff --stat "
                           f"HEAD {remoto}, poi git merge {remoto} (i file più nuovi del ramo restano), git push e leggi "
                           f"{FILE_MSG[ruolo]}.")
         elif mia and chi and chi != mia:
