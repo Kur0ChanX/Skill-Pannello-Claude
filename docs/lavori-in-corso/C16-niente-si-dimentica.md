@@ -32,6 +32,19 @@ Si può passare ad altro, ma niente resta indietro: ogni progetto, scelta da far
 - «C'è già?» anche nei lavori aperti: `tools/cerca-regola.py` (prova `test-cerca-regola.py`).
 - Entrano nei progetti con la prossima versione del kit. Lo studio di Fable resta per i «Buchi possibili».
 
+## Disegno «Registro delle richieste» (22/12/2026, Opus; da controllare a freddo con Fable prima del codice)
+**Parole di Mario 22/12 ~00:10** (intere in C17, riga 856): «tu mi hai pubblicato senza, cioè io non lo sapevo che ti mancavano queste cose da fare … è da lì che nasce i problemi delle cose non fatte o lasciate a metà … un problema grave che io mi trascino in tutti i progetti … Io che penso che sono in linea, ma in realtà mi sto lasciando indietro un sacco di cose.»
+**Causa (verificata nel codice)**: ciò che c'è ricorda le MIE domande a lui («Aspetta Mario», `riproponi.py`) e le MIE promesse (`promesse.py` guarda i verbi al futuro nei miei messaggi). Nessuno tiene il conto delle SUE richieste: una richiesta che non prometto non lascia traccia. Numeri del 21/12 (rapporto 45): 16 richieste a metà o mancanti, 11 senza una riga da nessuna parte; il kit è uscito lo stesso 96 volte senza dirglielo.
+**Seconda causa**: «fatto» lo dico io, sulla mia parola; nessuno ricontrolla dopo (una regola nuova può smentire una richiesta vecchia: conflitti C1-C4 del rapporto 45).
+
+Regola in una frase: ogni messaggio di Mario ha un esito scritto, ogni «fatto» ha una prova che un programma sa ritrovare, e prima di pubblicare Mario legge cosa manca.
+1. **Un file solo**, `docs/RICHIESTE.md`, una riga per richiesta (un messaggio può averne più d'una): `21/12 21:20 · «pro e contro, token e tempo» · <esito>`. Esiti: `fatta · prova <file> «pezzo di testo»` (o prova/foto/commit) · `aperta → DA-FARE` (il testo di cosa manca sta solo lì, con la stessa data e ora) · `ritirata · <data del messaggio che la ritira>` · `niente` (domanda a cui ho risposto, saluto). Le risposte di solo numero o «ok» le salta il programma: il loro esito sta nella domanda.
+2. **`tools/richieste.py`** (zero token finché non c'è niente): `mancano` = messaggi di Mario senza esito (dal registro della chat e dall'archivio) · `riga` = scrive l'esito e lo rifiuta se la prova non si trova · `verifica` = ricontrolla TUTTE le prove delle richieste fatte (il pezzo di testo c'è ancora? la prova esiste?) e dice quelle cadute · `conto` = «N fatte · N aperte · N senza esito» con l'elenco delle aperte in parole di Mario.
+3. **Dove scatta**: `fine-turno.py` (prima del messaggio, mai dopo: niente messaggi doppi) mette in «DA SISTEMARE PRIMA» i messaggi senza esito. Prima di pubblicare (kit: `pubblica-kit.py stato`; app: skill `pr` e `unione-pr`) `richieste.py verifica`: messaggi senza esito o prove cadute = non si pubblica; richieste aperte = si può, ma il messaggio della pubblicazione porta «📋 Manca ancora: …».
+4. **Occhio non mio**: a versione finita, e almeno una volta a settimana, un aiutante che non ha fatto il lavoro rilegge solo i messaggi arrivati dall'ultimo controllo contro il prodotto vero. Costo misurato il 21/12: 323 mila token per 293 messaggi, 4 minuti e mezzo; solo i nuovi di una settimana: circa un terzo (stima).
+5. **Primo giro in ogni progetto**: quando il kit arriva, lo stesso controllo sui messaggi vecchi (se l'archivio c'è), con la tabella a Mario: c'è, a metà, manca.
+**Dubbi miei**: (a) un file in più contro «una cosa in un posto solo»: basta `DA-FARE.md`? (b) la riga per ogni messaggio la scrivo io: se la salto o la scrivo pigra («niente»)? (c) più chat sullo stesso ramo: conflitti su un file solo; (d) progetti senza archivio dei messaggi; (e) prova «pezzo di testo» fragile quando il testo si riscrive bene; (f) quanto pesa a ogni turno.
+
 ## Collegamenti
 - C8: soglia del riassunto verificata per il consumo il 16/12; la lucidità si misura qui.
 - C14: «niente dimenticato» diventa una misura del giro che impara.
