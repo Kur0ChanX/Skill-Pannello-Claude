@@ -13,3 +13,11 @@ come chiamiamo la skill video per chiamarla?
 
 ## 2026-12-21 20:21 · 01WTjqUwTK9K
 Però questa skill è valida solo su YouTube, no? Quindi tipo un comando guarda il video su YouTube o leggi il video su YouTube, visiona il video su YouTube, visiona questo video su YouTube, studia questo video su YouTube, cose del genere.
+
+## 2026-12-21 20:23 · 01WTjqUwTK9K
+con le frasi normali più il comando /youtube
+
+Poi per la chiave Gemini ho ricaricato la chiave sull'ambiente Inoi.
+
+## 2026-12-21 20:35 · 01WTjqUwTK9K
+Chiave cancellata. In cosa andiamo avanti adesso?
