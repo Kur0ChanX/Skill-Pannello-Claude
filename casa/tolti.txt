@@ -1,2 +1,12 @@
 # File che il kit aveva e non ha più (C17, GD 9): un percorso per riga. Il programma «installa» li toglie solo se intatti.
 .claude/hooks/avvio_liste.py
+.claude/hooks/consegne-push.py
+.claude/hooks/fable_segno.py
+.claude/hooks/handoff-check.py
+.claude/skills/consegne/SKILL.md
+docs/PASSAGGIO-CONSEGNE.md
+tools/consegne.py
+tools/consegne_scheda.py
+tools/test-consegne-push.py
+tools/test-consegne.py
+tools/test-handoff-check.py

@@ -10,12 +10,10 @@ uguale  .claude/hooks/artifact-salva.py
 uguale  .claude/hooks/avvio-check.py
 uguale  .claude/hooks/cancello-fatto.py
 uguale  .claude/hooks/chiave-ambiente.py
-uguale  .claude/hooks/consegne-push.py
 uguale  .claude/hooks/controlla-js.py
 uguale  .claude/hooks/controlla-nuova-sessione.py
 uguale  .claude/hooks/da-solo.py
 uguale  .claude/hooks/domande-chiare.py
-uguale  .claude/hooks/fable_segno.py
 uguale  .claude/hooks/fermo-fable.py
 uguale  .claude/hooks/file-nuovi.py
 uguale  .claude/hooks/file-snelli.py
@@ -24,7 +22,6 @@ uguale  .claude/hooks/foto-check.py
 uguale  .claude/hooks/foto-chieste.py
 uguale  .claude/hooks/giri-fermi.py
 uguale  .claude/hooks/guardia.py
-modello  .claude/hooks/handoff-check.py
 uguale  .claude/hooks/kit-aggiorna.py
 uguale  .claude/hooks/kit-check.py
 uguale  .claude/hooks/kit-push.py
@@ -39,6 +36,7 @@ uguale  .claude/hooks/promesse.py
 uguale  .claude/hooks/regole-prove.py
 uguale  .claude/hooks/riquadro-sessioni.py
 uguale  .claude/hooks/scorta.py
+uguale  .claude/hooks/soglia-riassunto.py
 uguale  .claude/hooks/spreco-token.py
 uguale  .claude/hooks/titolo-forma.py
 uguale  .claude/hooks/titolo-giallo.py
@@ -50,7 +48,7 @@ solo-se-manca  .claude/riassunto.json
 modello  .claude/settings.json
 uguale  .claude/skills/cambio-account/SKILL.md
 uguale  .claude/skills/chat-parallela/SKILL.md
-modello  .claude/skills/consegne/SKILL.md
+uguale  .claude/skills/compattazione/SKILL.md
 uguale  .claude/skills/debug/SKILL.md
 uguale  .claude/skills/domande/SKILL.md
 uguale  .claude/skills/fable-opus/SKILL.md
@@ -70,7 +68,6 @@ solo-se-manca  docs/CHI-FA-COSA.md
 solo-se-manca  docs/DA-FARE.md
 solo-se-manca  docs/ERRORI.md
 solo-se-manca  docs/GUIDE-GIUSTE.md
-solo-se-manca  docs/PASSAGGIO-CONSEGNE.md
 uguale  docs/PREFERENZE-CLAUDE.md
 solo-se-manca  docs/STORIA-REGOLE.md
 uguale  docs/kit-progetto/CAMBIO-ACCOUNT.md
@@ -85,8 +82,6 @@ uguale  tools/archivio-messaggi.py
 uguale  tools/cerca-chat.py
 uguale  tools/cerca-regola.py
 uguale  tools/confronta-foto.py
-uguale  tools/consegne.py
-uguale  tools/consegne_scheda.py
 uguale  tools/copioni-workflow/audit-kit-wf_41b0b070-92f.js
 uguale  tools/copioni-workflow/c6-correzioni-wf_54c46d30-a7d.js
 uguale  tools/copioni-workflow/esperimento-riassunto-prep-wf_d15de7db-a9c.js
@@ -116,8 +111,6 @@ uguale  tools/test-cerca-chat.py
 uguale  tools/test-cerca-regola.py
 uguale  tools/test-chiave-ambiente.py
 uguale  tools/test-confronta-foto.py
-uguale  tools/test-consegne-push.py
-uguale  tools/test-consegne.py
 uguale  tools/test-controlla-js.py
 uguale  tools/test-controlla-nuova-sessione.py
 uguale  tools/test-da-solo.py
@@ -134,7 +127,6 @@ uguale  tools/test-gemello-token.py
 uguale  tools/test-giri-fermi.py
 modello  tools/test-guardia.py
 uguale  tools/test-installa-kit.py
-uguale  tools/test-handoff-check.py
 uguale  tools/test-hook-mancante.py
 uguale  tools/test-hook-vivi.py
 uguale  tools/test-kit-aggiorna.py
@@ -169,6 +161,7 @@ uguale  tools/test-scorta-registro.py
 uguale  tools/test-scorta-voce.py
 uguale  tools/test-scorta.py
 uguale  tools/test-skill-intestazioni.py
+uguale  tools/test-soglia-riassunto.py
 uguale  tools/test-spreco-token.py
 uguale  tools/test-titolo-forma.py
 uguale  tools/test-titolo-giallo.py

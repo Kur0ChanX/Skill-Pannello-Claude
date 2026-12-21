@@ -335,19 +335,23 @@ try:
         controlla("CASA: 1 file fuori dai due elenchi" in u and "CASA: il manifesto non torna" in u and "tools/manca.py" in u,
                   "K11.2: file fuori E altro errore → tutte e due le righe", u)
         shutil.rmtree(nella)
-    # C570 (Concierge 51, 03/12): finestra «auto» da 400k = compattazione a ~367k, 17k dopo la soglia delle consegne
+    # C570 (Concierge 51, 03/12), rifatto il 21/12 per la Compattazione Ynoy: la compattazione automatica deve scattare
+    # almeno 30k dopo l'ultimo preavviso del riassunto (soglia-riassunto.py: 270k di base, «preavvisi» di riassunto.json)
     base_c = riga(cartella)
-    scrivi(cartella, ".claude/hooks/handoff-check.py", "# finto\n")
+    scrivi(cartella, ".claude/hooks/soglia-riassunto.py", "# finto\n")
+    controlla(riga(cartella) == base_c, "C570: finestra «auto» (~367k) e preavvisi di base (270k) → silenzio", riga(cartella))
+    scrivi(cartella, ".claude/riassunto.json", json.dumps({"preavvisi": [300000, 350000]}))
     g = riga(cartella)
     controlla(g.startswith("ATTENZIONE compattazione (C570)") and "367k" in g and "manca «autoCompactWindow»" in g
-              and g.endswith(base_c), "C570: handoff senza finestra → avviso in testa, poi la riga di sempre", g)
+              and "ultimo preavviso del riassunto (350k, soglia-riassunto.py)" in g and g.endswith(base_c),
+              "C570: senza finestra, 17k dopo l'ultimo preavviso → avviso in testa, poi la riga di sempre", g)
     controlla("367k" in riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="80"),
               "Kit 72: senza finestra la percentuale del cloud non cambia i ~367k misurati", riga(cartella))
     scrivi(cartella, ".claude/settings.json", json.dumps({"autoCompactWindow": 500000}))
     controlla(riga(cartella) == base_c, "C570: finestra 500000 nel file, sul PC (~467k) → silenzio", riga(cartella))
-    g = riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="80")
-    controlla("ATTENZIONE compattazione" in g and "384k" in g and "percentuale del cloud: 80 %" in g and "600000" in g,
-              "Kit 72: 500000 nel cloud (80 % di 480k = 384k, letto con get_session) → avviso col rimedio 600000", g)
+    g = riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="70")
+    controlla("ATTENZIONE compattazione" in g and "336k" in g and "percentuale del cloud: 70 %" in g and "600000" in g,
+              "Kit 72: 500000 nel cloud al 70 % (336k) → avviso col rimedio 600000", g)
     scrivi(cartella, ".claude/settings.json", json.dumps({"autoCompactWindow": 600000}))
     controlla(riga(cartella) == base_c, "Kit 72: finestra 600000 sul PC (~567k) → silenzio", riga(cartella))
     controlla(riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="80") == base_c, "Kit 72: 600000 nel cloud (464k) → silenzio",
@@ -363,22 +367,45 @@ try:
               riga(cartella, CLAUDE_CODE_AUTO_COMPACT_WINDOW="1M"))
     controlla(riga(cartella, CLAUDE_CODE_AUTO_COMPACT_WINDOW="xyz") == base_c,
               "C570: variabile illeggibile → vale il file", riga(cartella, CLAUDE_CODE_AUTO_COMPACT_WINDOW="xyz"))
-    # C575 P2 (Mario 10/12): col riassunto in cima a .claude/riassunto.json la compattazione a 300k è il metodo: silenzio
+    # 21/12: preavvisi di base (270k): 395000 nel cloud = 300k, il riassunto stesso dopo il 2° preavviso → silenzio;
+    # 300000 = 224k, prima del 2° preavviso → avviso, anche con le chiavi vecchie «metodo» e «rete» (non contano più)
+    scrivi(cartella, ".claude/riassunto.json", json.dumps({"metodo": "riassunto", "rete": "altro"}))
     scrivi(cartella, ".claude/settings.json", json.dumps({"autoCompactWindow": 395000}))
-    g = riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="80")
-    controlla("ATTENZIONE compattazione" in g, "P2: 395000 con le consegne → avviso come prima", g)
-    scrivi(cartella, ".claude/riassunto.json", json.dumps({"metodo": "riassunto"}))
-    controlla(riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="80") == base_c, "P2: 395000 col riassunto in cima → silenzio",
+    controlla(riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="80") == base_c, "21/12: 395000 nel cloud (300k), preavvisi di base → silenzio",
               riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="80"))
-    os.remove(os.path.join(cartella, ".claude", "riassunto.json"))
+    scrivi(cartella, ".claude/settings.json", json.dumps({"autoCompactWindow": 300000}))
+    g = riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="80")
+    controlla("ATTENZIONE compattazione" in g and "224k" in g and "(270k, soglia-riassunto.py)" in g,
+              "21/12: 300000 nel cloud (224k) → avviso, la chiave «metodo» non lo spegne più", g)
+    scrivi(cartella, ".claude/riassunto.json", json.dumps({"preavvisi": []}))
+    controlla(riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="80") == base_c, "21/12: preavvisi spenti → silenzio",
+              riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="80"))
+    scrivi(cartella, ".claude/riassunto.json", json.dumps({"preavvisi": [300000, 350000]}))
     scrivi(cartella, ".claude/settings.json", json.dumps({"autoCompactWindow": "boh"}))
     g = riga(cartella)
     controlla("manca «autoCompactWindow»" in g, "C570: valore illeggibile nel file → come se mancasse", g)
-    controlla(riga(cartella, CTX_SOGLIA="250000") == base_c, "C570: soglia più bassa (prova della soglia) → 117k bastano",
-              riga(cartella, CTX_SOGLIA="250000"))
+    os.remove(os.path.join(cartella, ".claude", "riassunto.json"))
     os.remove(os.path.join(cartella, ".claude/settings.json"))
-    os.remove(os.path.join(cartella, ".claude/hooks/handoff-check.py"))
-    controlla(riga(cartella) == base_c, "C570: progetto senza handoff-check.py → silenzio", riga(cartella))
+    scrivi(cartella, ".claude/riassunto.json", json.dumps({"preavvisi": [300000, 350000]}))
+    os.remove(os.path.join(cartella, ".claude/hooks/soglia-riassunto.py"))
+    controlla(riga(cartella) == base_c, "C570: progetto senza soglia-riassunto.py → silenzio", riga(cartella))
+    os.remove(os.path.join(cartella, ".claude", "riassunto.json"))
+    # 21/12 (Mario: «perché lasci spazzatura?»): file dei vecchi passaggi a una chat nuova → riga SPAZZATURA DEL KIT
+    controlla("SPAZZATURA" not in base_c, "21/12: senza file vecchi → nessuna riga SPAZZATURA", base_c)
+    scrivi(cartella, "docs/PASSAGGIO-CONSEGNE.md", "vecchio\n")
+    g = riga(cartella)
+    controlla(g.startswith("SPAZZATURA DEL KIT: docs/PASSAGGIO-CONSEGNE.md non servono più (niente consegne, skill "
+                           "`compattazione`): spostali con `git mv` in archivio/consegne/, togli i rimandi, commit.")
+              and g.endswith(base_c), "21/12: un file vecchio → la riga in testa, poi quella di sempre", g)
+    os.remove(os.path.join(cartella, "docs/PASSAGGIO-CONSEGNE.md"))
+    scrivi(cartella, "docs/PROSSIMA-SESSIONE.md", "vecchio\n")
+    scrivi(cartella, "docs/CONSEGNE-PARALLELA-FIX.md", "vecchio\n")
+    g = riga(cartella)
+    controlla(g.startswith("SPAZZATURA DEL KIT: docs/PROSSIMA-SESSIONE.md, docs/CONSEGNE-PARALLELA-FIX.md non servono più")
+              and g.count("SPAZZATURA") == 1, "21/12: due file vecchi → una riga sola con tutti e due", g)
+    os.remove(os.path.join(cartella, "docs/PROSSIMA-SESSIONE.md"))
+    os.remove(os.path.join(cartella, "docs/CONSEGNE-PARALLELA-FIX.md"))
+    controlla(riga(cartella) == base_c, "21/12: file spostati → la riga sparisce", riga(cartella))
     # C469 B2: difese del progetto buone → nessuna riga; una voce rotta → la riga con «1»
     scrivi(cartella, ".claude/progetto.json", json.dumps({"difese": [{"id": "PT E1", "schema": r"drop\s+table", "messaggio": "no",
                                                                      "blocca": ["drop table x"]}]}))

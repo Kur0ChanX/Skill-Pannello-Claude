@@ -24,7 +24,7 @@
 # una volta unito nel ramo); avvio-check.py segnala i rami a parte aperti degli ultimi 7 giorni.
 # C352 (Mario 30/10 «1 ok»): una scorta per SESSIONE, non per ruolo: scorta-<ruolo>-<AAAAMMGG>-<id corto>/<ramo>
 # (data del primo salvataggio, id = i primi 12 caratteri della sessione (E226: con 8 era uguale per tutte le sessioni del giorno); .git/scorta-sessione tiene «<id> <data>»).
-# Prima la scorta-parallela era UNA per tutte le chat parallele (Atlante, Inventario, Handoff): ogni parallela nuova
+# Prima la scorta-parallela era UNA per tutte le chat parallele (Atlante, Inventario, Lampo): ogni parallela nuova
 # trovava il lavoro dell'altra, si fermava e lavorava «a parte» (un ramo -ferma- in più al giorno, 112 conflitti di
 # codice vecchio il 29/10). Ora nessuno scrive nella scorta di un altro; all'avvio avvio-check.py elenca TUTTE le scorte
 # vive del ramo (scorte_vive) e dice di chi sono. Senza id della sessione resta il nome vecchio scorta-<ruolo>/<ramo>,
@@ -45,7 +45,7 @@ FILE_RISPOSTA = {"principale": "docs/ULTIMA-RISPOSTA.md", "parallela": "docs/ULT
 RISPOSTA_MAX = 600  # caratteri: basta per capire di cosa parla, non diventa una copia della chat
 CODA_TRASCRIZIONE = 2_000_000  # byte letti dalla fine della trascrizione (le risposte lunghe con strumenti pesano)
 # C469 fase 1: una forma sola delle testate, anche di quelle scritte a mano («~11:0x», «· 01Ab… (girato alla …)»), usata
-# anche da avvio-check.py e tools/consegne.py: prima 3 lettori su 4 le prendevano per testo della voce di prima.
+# anche da avvio-check.py: prima 3 lettori su 4 le prendevano per testo della voce di prima.
 VOCE = re.compile(r"^## (\d{4}-\d{2}-\d{2} ~?\d{2}:\d[\dx]) · (\S.*)$")
 # E710: righe-segno di un conflitto di git (<<<<<<< ======= >>>>>>> |||||||). C19 T1 D5 (F39): nel testo di Mario
 # si COPRONO con uno spazio davanti (senza_testate), non si tolgono; fuori dalle voci solo quelle di un conflitto vero
@@ -64,7 +64,7 @@ FILE_SCORTA = tuple(FILE_MSG.values()) + tuple(FILE_REGISTRO.values()) + tuple(F
 # C469 fase 1 (Mario 04/11 «ho paura di perdere cose che ho scritto»): archivio di TUTTI i messaggi di Mario, senza tetto,
 # un file al mese per tutte le chat. Lo scrive la scorta (copia locale in .git/scorta-archivio.md), si unisce voce per
 # voce (driver «archivio»: nome nuovo, un contenitore col codice vecchio lascia il conflitto invece di tagliare a 40).
-# Mai letto all'avvio: si cerca con git grep. Il registro (ultimi 40) resta per l'avvio e le consegne.
+# Mai letto all'avvio: si cerca con git grep. Il registro (ultimi 40) resta per l'avvio.
 ARCHIVIO = "archivio/messaggi-mario"
 CONSUMO = "archivio/consumo/"  # totali dei token (C434): solo dati della scorta, mai lavoro da unire (Mod Claude C6 11-1)
 TESTA_ARCHIVIO = ("# Archivio dei messaggi di Mario · {mese} (tutte le chat, ora italiana)\n\n"
@@ -88,7 +88,7 @@ def configura_driver():
 
 
 def sessione_corta(sessione):
-    # C352: id della sessione del cloud (session_01… nelle consegne, cse_01… nella variabile): stesso id, prefisso diverso.
+    # C352: id della sessione del cloud (session_01… nei documenti, cse_01… nella variabile): stesso id, prefisso diverso.
     # E226: 12 caratteri (con 8 le sessioni di un giorno erano uguali); in locale l'id è un uuid: resta il primo blocco.
     return (re.match(r"[A-Za-z0-9]*", re.sub(r"^(session|cse)_", "", str(sessione or ""))).group(0))[:12]
 
@@ -134,7 +134,7 @@ def catena_di(base, mia):
 
 def sessione_di(dati):
     """C352 (P48): id corto della sessione. Prima la variabile ufficiale del cloud CLAUDE_CODE_REMOTE_SESSION_ID (è la
-    sessione scritta nelle consegne e in CHI-FA-COSA, stabile anche se il contenitore riparte); sennò il session_id dello
+    sessione scritta nei documenti e in CHI-FA-COSA, stabile anche se il contenitore riparte); sennò il session_id dello
     stdin dell'hook (in cloud è l'id locale del CLI, es. acf049a1-…: non si ritrova in nessun documento; in locale è l'unico)."""
     return sessione_corta(os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID") or (dati or {}).get("session_id"))
 

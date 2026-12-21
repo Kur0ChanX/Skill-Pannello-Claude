@@ -565,16 +565,11 @@ r = subprocess.run([sys.executable, "-I", HOOK, "fine"], input=json.dumps({"sess
                    capture_output=True, text=True, timeout=30, env=amb, cwd=MANO)
 scritti = [os.path.relpath(os.path.join(d, n), MANO) for d, _, ff in os.walk(MANO) for n in ff if n != "t.jsonl"]
 controlla(r.returncode == 0 and scritti == [], "C511 p.10: a mano (senza CLAUDE_PROJECT_DIR) non scrive nel registro", scritti)
-# C575 F6: costo vero delle consegne, misurato da solo. Casa finta: lo stato dell'avviso di handoff-check sta in ~/.claude/handoff-check/.
+# C575 F6: costo dell'avvio, misurato da solo. Casa finta.
 CASA = tempfile.mkdtemp()
 
 
-def fine_f6(sess, voci, avvisato=None):
-    stato = os.path.join(CASA, ".claude", "handoff-check")
-    os.makedirs(stato, exist_ok=True)
-    if avvisato is not None:
-        with open(os.path.join(stato, sess + ".json"), "w") as f:
-            json.dump({"n": 3, "avvisato": avvisato}, f)
+def fine_f6(sess, voci):
     with open(os.path.join(TMP, "f6.jsonl"), "w", encoding="utf-8") as f:
         for v in voci:
             f.write(json.dumps(v) + "\n")
@@ -592,15 +587,7 @@ controlla(av.get("chiamate") == 3 and av.get("peso") == t1.get("peso") and av.ge
           "F6: primo turno → avvio con peso, costo e 3 chiamate", t1)
 t2 = fine_f6("f6a", PRIMO + [utente("fai x"), claude("p4", 90_000, motore="claude-opus-5-5")])
 controlla(t2.get("avvio") == av and t2.get("turni") == 2 and "passaggio" not in t2,
-          "F6: secondo turno → avvio scritto una volta, niente passaggio senza avviso", t2)
-TURNO_A = [utente("ciao"), claude("q1", 360_000, motore="claude-opus-5-5"), utente("consegne"), claude("q2", 361_000, motore="claude-opus-5-5")]
-t3 = fine_f6("f6b", TURNO_A, avvisato=1)
-t4 = fine_f6("f6b", TURNO_A + [utente("chiudi"), claude("q3", 362_000, motore="claude-opus-5-5"), claude("q4", 363_000, motore="claude-opus-5-5")], avvisato=1)
-pa = t4.get("passaggio") or {}
-controlla(pa.get("turni") == 2 and pa.get("peso") == t4.get("peso") - t3.get("peso") + (t3.get("passaggio") or {}).get("peso", -1)
-          and pa.get("peso", 0) > 0 and "costo" in pa and pa.get("grezzi", [0, 0])[1] == 361_000 + 362_000 + 363_000 - 30, "F6: avviso dato → passaggio sommato turno per turno", t4)
-t5 = fine_f6("f6c", TURNO_A, avvisato=0)
-controlla("passaggio" not in t5, "F6: avvisato 0 (dopo un riassunto) → niente passaggio", t5)
+          "F6: secondo turno → avvio scritto una volta, niente passaggio", t2)
 # C575 F6: lo script della misura su 3 file finti di consumo → medie attese; --escludi toglie una sessione. Lo script sta solo nel progetto della prova (docs/misure/), non nel kit: altrove si salta.
 MISURA = os.path.join(QUI, "..", "docs", "misure", "c575-misura-passaggio.py")
 if os.path.exists(MISURA):

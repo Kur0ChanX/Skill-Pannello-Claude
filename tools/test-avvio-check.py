@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(r.returncode == 0 and uscita != "", f"esce sempre con un avviso valido (uscita {r.returncode})")
     controlla(durata < 10, f"entro il tetto, non dopo i tentativi del fetch ({durata:.0f} s)")
     controlla(uscita.startswith("ATTENZIONE avvio lento") and "ramo fermato" in uscita
-              and "non controllati: scorte, altri rami, messaggi di Mario, Aspetta Mario, da ripetere, promesse" in uscita,
+              and "non controllati: scorte, altri rami, chat nuova, Aspetta Mario, da ripetere, promesse" in uscita,
               "dice quale passo si è fermato e cosa non ha controllato: " + uscita[:120])
     controlla("python3 -I .claude/hooks/avvio-check.py" in uscita, "dice come rifarlo")
     controlla(not os.path.exists(os.path.join(repo, ".git", "avvio-in-corso")), "segno «avvio-in-corso» tolto")
@@ -69,9 +69,8 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(git(repo, "config", "--get", "merge.impostazioni.driver") == "python3 -I tools/unisci-json.py %O %A %B",
               "driver delle impostazioni detto lo stesso (E325)")
 
-# Principale 573 (10/11): contenitore nuovo, ruolo non ancora salvato; la sessione è nella riga «Principale» della tabella
-# «Catene» → l'avviso dei messaggi dopo l'handoff guarda solo il registro della principale (prima contava anche quello
-# della parallela: «40 messaggi della chat parallela», falso allarme da ~3k token a ogni avvio della Principale).
+# Mario 21/12 (niente più passaggi a una chat nuova): sessione fuori dalla tabella «## Catene» → riga «CHAT NUOVA» col
+# nome delle catene (la calcola `ponte-riassunto.py riprendi`, qui dall'avvio intero); sessione nella tabella → niente.
 with tempfile.TemporaryDirectory() as tmp:
     git(tmp, "init", "-q", "--bare", "origin.git")
     repo = os.path.join(tmp, "repo")
@@ -88,10 +87,7 @@ with tempfile.TemporaryDirectory() as tmp:
         env_data = dict(os.environ, GIT_COMMITTER_DATE=data, GIT_AUTHOR_DATE=data) if data else None
         subprocess.run(["git", "commit", "-q", "-m", rel], cwd=repo, env=env_data, check=True)
 
-    scrivi("docs/PASSAGGIO-CONSEGNE.md", "consegne\n", "2020-01-01T00:00:00+0000")
     scrivi("docs/MESSAGGI-MARIO.md", "# Registro\n\n## 2099-01-01 10:00 · 01PRINCIPALE\nmio\n")
-    scrivi("docs/CONSEGNE-PARALLELA-PROVA.md", "consegne della parallela\n")
-    scrivi("docs/MESSAGGI-MARIO-PARALLELA.md", "# Registro\n\n## 2099-01-01 10:00 · 01PARALL0000\nd'altri\n")
     git(repo, "push", "-q", "-u", "origin", "claude/prova")
     env = dict(os.environ, CLAUDE_PROJECT_DIR=repo, CLAUDE_CODE_REMOTE_SESSION_ID="session_01PRINCIPALE0",
                AVVIO_TEMPO_HOOK="60")
@@ -105,15 +101,18 @@ with tempfile.TemporaryDirectory() as tmp:
             return r.stdout
 
     uscita = avvio()
-    controlla("MESSAGGI DOPO L'HANDOFF della chat parallela" in uscita,
-              "senza tabella «Catene» né ruolo salvato: conta anche la parallela (meglio contare di più)")
-    scrivi("docs/CHI-FA-COSA.md", "# Chi fa cosa\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n"
-           "|---|---|---|---|---|---|\n| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 5 | `session_01PRINCIPALE0` | — |\n\n## Lavori\n")
+    controlla("CHAT NUOVA" not in uscita and "MESSAGGI DOPO" not in uscita, "senza tabella «Catene»: niente riga CHAT NUOVA")
+    testa_chi = ("# Chi fa cosa\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
+                 "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 5 | `session_{}` | — |\n\n## Lavori\n")
+    scrivi("docs/CHI-FA-COSA.md", testa_chi.format("01ALTRASESS00"))
     git(repo, "push", "-q", "origin", "claude/prova")
     uscita = avvio()
-    controlla("MESSAGGI DOPO L'HANDOFF della chat parallela" not in uscita
-              and "MESSAGGI DOPO L'HANDOFF della chat principale: 1 dal 2020-01-01" in uscita,
-              "Principale 573: sessione nella riga «Principale» → solo il registro della principale: " + uscita[:160])
+    controlla("CHAT NUOVA (cambio account o chat morta?): se Mario ha scritto il nome di una catena (Principale)" in uscita
+              and "ponte-riassunto.py erede <catena>" in uscita, "21/12: sessione fuori dalla tabella → riga CHAT NUOVA: " + uscita[:160])
+    scrivi("docs/CHI-FA-COSA.md", testa_chi.format("01PRINCIPALE0"))
+    git(repo, "push", "-q", "origin", "claude/prova")
+    uscita = avvio()
+    controlla("CHAT NUOVA" not in uscita, "21/12: sessione nella riga «Principale» → niente riga CHAT NUOVA: " + uscita[:160])
     # C511 p.14: ramo di lavoro di un'altra chat (non una scorta) con lavoro nuovo → riga «ALTRI RAMI»; main, scorte e
     # rami fermi da oltre 7 giorni no
     for nome, data in (("claude/altra-chat", None), ("claude/chat-vecchia", "2020-02-01T00:00:00+0000"), ("main", None),
@@ -670,7 +669,7 @@ for catena, atteso in (({"nome": "NZXT", "ids": ["xxxxxxxxxx1", "miamiamia01"]},
         u = f"ECCEZIONE {e!r}"
     vista = "guardata" if presi and "ferme da più" not in u else "vecchia" if not presi and "ferme da più" in u else f"? {u[:120]}"
     controlla(vista == atteso, f"E1: scorta di 20 giorni {'della mia catena' if catena else 'fuori da ogni catena'} → {atteso} ({vista})")
-# C575 E2: «CONSEGNE SUPERATE» le calcola `ponte-riassunto.py superate <mia>` (casi nella sua prova); qui il collegamento
+# 21/12: la riga «CHAT NUOVA» la calcola `ponte-riassunto.py riprendi <mia>` (casi nella sua prova); qui il collegamento
 _s = importlib.util.spec_from_file_location("avvio_e2", HOOK)
 av2 = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(av2)
@@ -678,9 +677,9 @@ _finto = tempfile.mkdtemp()
 av2.PONTE = os.path.join(_finto, "ponte.py")
 with open(av2.PONTE, "w", encoding="utf-8") as f:
     f.write("import sys\nprint('RIGA', *sys.argv[1:])\n")
-controlla(av2.consegne_superate("miamiamia001") == "RIGA superate miamiamia001", "E2: avvio chiede al ponte «superate <mia>» e ne passa la riga")
+controlla(av2.da_riprendere("miamiamia001") == "RIGA riprendi miamiamia001", "21/12: avvio chiede al ponte «riprendi <mia>» e ne passa la riga")
 av2.PONTE = os.path.join(_finto, "non-esiste.py")
-controlla(av2.consegne_superate("miamiamia001") == "", "E2: ponte mancante → muto, avvio intero")
+controlla(av2.da_riprendere("miamiamia001") == "", "21/12: ponte mancante → muto, avvio intero")
 # E5 Mod Claude (12/12): le mod in prova di .claude/progetto.json › "mod_in_prova" tornano nella cartella dei mod della chat nuova.
 with tempfile.TemporaryDirectory() as tmp:
     repo, conf = os.path.join(tmp, "repo"), os.path.join(tmp, "conf")
@@ -713,7 +712,7 @@ with tempfile.TemporaryDirectory() as tmp:
     else:
         os.environ["CLAUDE_CONFIG_DIR"] = vecchia_conf
 # C6 01-3 (13/12): al RIAVVIO le frasi fisse identiche all'ultimo riavvio della stessa sessione non si ripetono (rimando
-# «il resto come al riavvio delle HH:MM»); SCORTA, ATTENZIONE, messaggi dopo l'handoff e Aspetta Mario sempre interi;
+# «il resto come al riavvio delle HH:MM»); SCORTA, ATTENZIONE, CHAT NUOVA e Aspetta Mario sempre interi;
 # dopo un riassunto, sessione diversa o registro illeggibile: tutto di nuovo.
 FRASE = "RIAVVIO del contenitore, stessa sessione: le regole d'avvio le hai già; qui solo i dati di adesso."
 RAMO = "Avvio: ramo claude/prova allineato a GitHub. Fetch e merge già fatti dall'hook: non rifarli."
@@ -721,7 +720,7 @@ PROM = "PROMESSE APERTE a Mario: 1."
 AZIONI = ["SCORTA della chat principale: origin/scorta-x ha lavoro non presente nel ramo. È della tua sessione (s1: riavvio): "
           "uniscila. SCORTE con lavoro non presente nel ramo (1): origin/scorta-y. Se è una chat ancora attiva NON unirla (E97).",
           "ATTENZIONE mod in prova (E5): copia di sforzo fallita. Avvisa Mario.",
-          "MESSAGGI DOPO L'HANDOFF della chat principale: 3 dal 2026-12-12 09:36: leggili TUTTI prima di lavorare (C291).",
+          "CHAT NUOVA (cambio account o chat morta?): se Mario ha scritto il nome di una catena (Principale), sei quella catena.",
           "ASPETTA MARIO: 1 righe: 12/12 · Principale r4 · 👉 alla chat del kit: applica la patch."]
 acc, conta = getattr(av, "accorcia_riavvio", None), getattr(av, "riassunti", None)
 controlla(acc is not None and conta is not None, "01-3: avvio-check.py ha accorcia_riavvio e riassunti (frasi fisse del RIAVVIO una volta sola)")
@@ -736,7 +735,7 @@ with tempfile.TemporaryDirectory() as tmp:
         controlla("il resto come al riavvio delle 12:12" in secondo and secondo.startswith("RIAVVIO del contenitore (12:46)")
                   and FRASE not in secondo and RAMO not in secondo and PROM not in secondo and len(secondo) < len(primo),
                   "01-3: secondo RIAVVIO, stesso stato → frasi fisse non ripetute, rimando all'ora del primo: " + secondo[:90])
-        controlla(all(a in secondo for a in AZIONI), "01-3: SCORTA, ATTENZIONE, messaggi dopo l'handoff e Aspetta Mario sempre interi")
+        controlla(all(a in secondo for a in AZIONI), "01-3: SCORTA, ATTENZIONE, CHAT NUOVA e Aspetta Mario sempre interi")
         terzo = giro([FRASE, RAMO, *AZIONI, "PROMESSE APERTE a Mario: 2."], "13:03")
         controlla("PROMESSE APERTE a Mario: 2." in terzo and RAMO not in terzo and "riavvio delle 12:12" in terzo,
                   "01-3: frase fissa cambiata → ristampata, le altre no")
