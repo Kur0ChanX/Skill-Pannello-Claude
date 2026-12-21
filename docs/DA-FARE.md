@@ -22,7 +22,6 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 21/12 · 🛑 · 📒 Casa del Kit r29 · 📮 B375 · ❓ C17, il numero di versione delle app: 1 · Passano anche loro alle 3 parti. Al primo uso ti chiedo se l'app è già finita e usata ogni (consiglio) · 2 · Tengono i loro numeri; le 3 parti solo per le app nuove. 👍 Pro: niente cambia per chi usa 
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 - 14/12 · 🔎 · 🟡 Principale r11 · 📮 B11 · Conto vero dei token: scrivere `/sforzo conto` in chat e guardare «💶 Spesa vera oggi» e «Limiti: 5 ore …% · settimana …%». ✔ 18/12 (L10): vale.
 
@@ -33,7 +32,6 @@ Una riga per ogni cosa che aspetta Mario (skill domande).
 - 18/12 · C17 · Prova, senza fretta: lo script d'avvio dell'ambiente scarica dalla casa le regole del kit (`~/.claude/CLAUDE.md`) senza chiavi né minuti (fonti in `archivio/C17/rapporti/10-come-fanno-i-professionisti.md`) · 👁 Lo vedi: in Casa del Kit, il rapporto della prova in `archivio/C17/rapporti/` · prova: uscita del comando in una sessione di prova.
 - 21/12 · C17 · Versioni delle app (richiesta di Mario 21/12 13:3x, diario C17 riga 783): regola del kit + skill, 3 numeri (0.x fino all'obiettivo, 1.0.0 stabile) e storico delle novità; dopo le domande in fila · 👁 Lo vedi: apri una tua app aggiornata → Impostazioni → Novità · Cosa devi vedere: il numero a 3 cifre (es. 0.3.1) e l'elenco di cosa è cambiato in ogni versione · prova: foto dell'app vera
 - 21/12 · C17 · Via ogni passaggio di consegne dal kit (Mario 21/12 15:52, diario C17 riga 797; uscito col Kit 87 il 21/12, c9c5255): prima l'inventario, poi via regole, skill, hook, prove e file; il lavoro continua dal file del lavoro. 👁 Lo vedi: nessuna chat, in nessun progetto, ti chiede più di aprire una chat nuova o di incollare un testo; nel kit nessuna regola o file di consegne.
-- 21/12 · C17 · Versioni delle app (sì di Mario 21/12 alle proposte, Kit 89): V1 = 1 (gancio dalla skill pr, come valutato da leggi-video); resta la domanda V2 🛑 (app coi numeri vecchi; rapporto archivio/C17/rapporti/37-versioni-lettura-a-freddo.md), dopo l'uscita del Kit 89. 👁 Lo vedi: in chat Casa del Kit, la domanda V2 col blocco ❓ · prova: le tue risposte scritte nel diario C17.
 
 ## 2. Claude dopo scelta o ok di Mario
 
