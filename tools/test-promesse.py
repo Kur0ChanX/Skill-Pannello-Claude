@@ -69,7 +69,9 @@ def modo(*argomenti, **kw):
 # Promesse vere senza voce con 👁 → blocco
 for frase in ("Caricherò l'inventario attuale della biancheria.", "Te lo mando appena finisce il giro e lo vedrai nell'app.",
               "Ti mando la fattura con la v100.", "Ti mostro le foto: domani la trovi online.", "Domani vedrai il riquadro nuovo.",
-              "I riquadri diventano uguali appena finisce la prova.", "Stasera pubblico la versione."):
+              "I riquadri diventano uguali appena finisce la prova.", "Stasera pubblico la versione.",
+              # L5 (20/12): «poi + verbo» resta una promessa col segno dell'app o un tempo oltre la sessione
+              "Poi pubblico la versione nuova.", "Subito dopo carico le foto nell'app.", "Poi lo sistemo."):
     rc, err = stop("✅ FATTO\n" + frase)
     controlla(rc == 2 and "DA-FARE.md" in err and "👁" in err, "promessa bloccata: " + frase, err)
 
@@ -104,7 +106,11 @@ for nome, testo in (
         # Mod Claude C6 08-3 (13/12): stime e ipotesi non sono promesse
         ("stima (C6 08-3)", "Stasera pubblico la versione, è una stima."),
         ("stime (C6 08-3)", "Domani vedrai il riquadro nuovo: stime del giro di stanotte."),
-        ("ipotesi (C6 08-3)", "Ipotesi: i riquadri diventano uguali appena finisce la prova.")):
+        ("ipotesi (C6 08-3)", "Ipotesi: i riquadri diventano uguali appena finisce la prova."),
+        # L5 (C17, 20/12): il prossimo passo del lavoro in corso non è una promessa (3 blocchi veri del 18-20/12)
+        ("prossimo passo (L5)", "Poi accendo il robot."),
+        ("prossimo passo con un'altra chat (L5)", "Poi mando le 7 domande all'Officina r1 e ti faccio la prima domanda."),
+        ("ordine dei lavori (L5)", "Prima finisco il trasloco del kit via da RVC, poi correggo il kit.")):
     rc, err = stop(testo)
     controlla(rc == 0, "non bloccata: " + nome, err)
 

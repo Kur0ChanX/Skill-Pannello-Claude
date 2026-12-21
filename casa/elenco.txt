@@ -155,6 +155,7 @@ uguale  tools/test-ponte-riassunto.py
 uguale  tools/test-prevolo.py
 uguale  tools/test-promesse.py
 uguale  tools/test-pulisci-scorte.py
+uguale  tools/test-push-nei-cicli.py
 uguale  tools/test-quotepath.py
 uguale  tools/test-registro.py
 uguale  tools/test-regole-prove.py
@@ -165,6 +166,7 @@ uguale  tools/test-scarica-kit.py
 uguale  tools/test-scegli-giro.py
 uguale  tools/test-scorta-indice.py
 uguale  tools/test-scorta-registro.py
+uguale  tools/test-scorta-voce.py
 uguale  tools/test-scorta.py
 uguale  tools/test-skill-intestazioni.py
 uguale  tools/test-spreco-token.py

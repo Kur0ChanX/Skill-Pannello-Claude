@@ -266,6 +266,13 @@ GIRATO = re.compile(r'^(?:\[MESSAGE FROM NON-USER SOURCE[^\n]*\n)?\s*<cross-sess
                     r'\n?(.*?)(?:</cross-session-message>\s*)?\Z', re.S)
 GIRATO_TESTA = re.compile(r"\A\s*The following was sent by another Claude Code session.*?(?:\n\s*\n|\Z)", re.S)
 GIRATO_MAX = 20_000  # caratteri: un messaggio fra sessioni può arrivare a 64 KiB
+# 🎙️ Chiamata a voce (C16, 21/12): il motore manda le battute della chiamata come blocchi «[Latest talk, …]» (nel
+# registro della chat: type system, subtype voice_call_talk, «NOT USER INPUT»). Non sono messaggi scritti da Mario
+# (dentro ci sono anche le righe dell'assistente a voce): solo nell'archivio con l'etichetta, mai in scorta-msg.md né
+# nel registro, dove prendevano posto fra i 40 e cambiavano il segno «Mario ha scritto».
+VOCE_TESTA = re.compile(r"^\s*\[(?:TALK FROM A VOICE CALL|Latest talk, last line)")
+VOCE_RIGA = re.compile(r"^\s*\[(?:TALK FROM A VOICE CALL|Latest talk, last line|\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC\])")
+VOCE_ETICHETTA = "🎙️ chiamata a voce (non scritta da Mario: «Voice assistant» = l'assistente a voce, «Speaker» = Mario)"
 # C469 rapporto 12 voce 6: la domanda a cui Mario risponde («1», «vai come consiglio») in coda alla voce dell'archivio
 RISPONDEVA = "> Rispondeva a:"
 DOMANDA_MAX = 2_000
@@ -338,6 +345,19 @@ def ora_italiana():
         return datetime.datetime.utcnow().strftime("%d/%m/%Y %H:%M UTC")
 
 
+def parti_voce(testo):
+    """→ (blocco della chiamata a voce in testa al prompt, resto del prompt): le righe iniziali di forma voce (e le righe
+    vuote fra i blocchi); il resto, se c'è, è un messaggio di Mario."""
+    t = str(testo or "")
+    righe = t.splitlines()
+    if not righe or not VOCE_TESTA.match(righe[0]):
+        return "", t
+    i = 0
+    while i < len(righe) and (VOCE_RIGA.match(righe[i]) or not righe[i].strip()):
+        i += 1
+    return "\n".join(righe[:i]).strip(), "\n".join(righe[i:]).strip()
+
+
 def avvio_o_girato(testo):
     """C469 rapporto 12 voce 8: (etichetta, testo da archiviare) per l'avvio e i messaggi girati; None per il resto."""
     if testo.startswith("[AVVIO]"):
@@ -372,6 +392,12 @@ def salva_msg(dati, gitdir, ruolo="principale"):
                                  togli_segreti(speciale[1]))
     except Exception:
         pass  # l'archivio dei messaggi girati non deve mai fermare la scorta
+    voce, testo = parti_voce(testo)
+    if voce:
+        try:
+            scrivi_nell_archivio(gitdir, f"{sessione_di(dati) or '?'} {VOCE_ETICHETTA}", togli_segreti(voce))
+        except Exception:
+            pass  # come per i messaggi girati: l'archivio non ferma mai la scorta
     if not testo or testo.startswith(AVVISI_DI_SISTEMA):
         return  # avvisi automatici (GitHub, promemoria, prompt di avvio): non sono messaggi di Mario
     testo = senza_testate(togli_segreti(testo))  # C19 T1 D5: anche docs/ULTIMO-MESSAGGIO*.md, che E708 legge

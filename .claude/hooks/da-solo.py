@@ -373,8 +373,9 @@ RIGA_SFORZO = re.compile(r"^[\s_*]*🧠\s*Sforzo:")
 
 
 def decisiva(testi):
-    """Una 🛑 nuova nel turno (quelle del blocco «⚠️ Aspettano te» sono vecchie e non contano)."""
-    return any(DECISIVA.search(senza_aspettano(t)) for t in testi)
+    """Una 🛑 nuova nel turno (quelle del blocco «⚠️ Aspettano te» sono vecchie e non contano; C16, E58: neanche le
+    righe «🔁 te la ripropongo» di tools/riproponi.py, già chieste prima)."""
+    return any(DECISIVA.search("\n".join(r for r in senza_aspettano(t).splitlines() if "🔁" not in r)) for t in testi)
 
 
 def lavoro_finito(testi):
