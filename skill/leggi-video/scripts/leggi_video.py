@@ -370,7 +370,7 @@ def leggi_video(vid, meta, cartella, opz, g):
             stato["note"].append(f"fermato al tetto di {opz.max_pezzi} pezzi, a {orario(inizio)}")
             break
         fine = inizio + durata
-        print(f"  leggo {orario(inizio)} → {orario(fine)} …", file=sys.stderr)
+        print(f"  leggo da {orario(inizio)}: pezzo di {durata // 60} min o fino alla fine del video …", file=sys.stderr)
         parafrasi = stato.get("parafrasi", False)
         parti = [parte_video(vid, inizio, fine, opz.fps), {"text": prompt_pezzo(meta, inizio, fine, parafrasi)}]
         try:
@@ -531,7 +531,8 @@ def main(argv=None):
                 if _chiave_rifiutata(e):
                     raise ChiaveMancante(e.testo[:200]) from None
                 raise
-            print(f"Gemini pronto ({modello}).")
+            print(f"Chiave valida, modello {modello} trovato. Questo controllo non genera niente (costa 0 "
+                  "richieste): Google può rispondere lo stesso 503. Per saperlo: --diagnosi (4 richieste).")
             return 0
         if not opz.link:
             p.error("serve il link del video")
