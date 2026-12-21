@@ -7,8 +7,6 @@ import json, os, subprocess, sys, tempfile
 QUI = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(QUI, "..", ".claude", "hooks", "spreco-token.py")
 TMP = tempfile.mkdtemp()
-NEGOZIO = tempfile.mkdtemp()  # C6 voce 5: archivio finto delle mod (vuoto = nessun limite letto)
-os.environ["SPRECO_STORE"] = NEGOZIO
 os.makedirs(os.path.join(TMP, ".git"))
 ok_n = 0
 
@@ -372,19 +370,12 @@ out = lancia("inizio", MIx, sessione="mi4")[1]
 controlla("🧠 Opus · Extra" in out, "E332: senza impegno nell'hook, quello vero del registro (non il file comune)", out)
 out = lancia("inizio", [utente("ciao")], sessione="mi2", effort={"level": "medium"})[1]
 controlla("C458" not in out, "C458: motore ancora ignoto (primo messaggio), muto", out)
-# C6 01-4: con la mod Sforzo in prova (.claude/progetto.json › "mod_in_prova") la riga «🧠» non si chiede: la mod dice «non
-# scriverle mai» (sforzo/hooks/register.tsx), due ordini opposti nello stesso turno. La regola dei due tempi resta.
+# C6 01-4, B376 (21/12): la mod Sforzo è tolta per sempre; nessuna mod in prova spegne la riga «🧠» (C458).
 PJ = os.path.join(TMP, ".claude", "progetto.json")
-with open(PJ, "w", encoding="utf-8") as f:
-    json.dump({"mod_in_prova": ["sforzo"]}, f)
-out = lancia("inizio", MI, sessione="mi5", effort={"level": "medium"})[1]
-controlla("MOTORE E IMPEGNO" not in out and "🧠" not in out, "01-4: mod Sforzo in prova → niente «MOTORE E IMPEGNO»", out)
-out = lancia("inizio", MI2, sessione="mi5", effort={"level": "medium"})[1]
-controlla("FABLE PENSA, OPUS ESEGUE" in out and "MOTORE E IMPEGNO" not in out, "01-4: con Sforzo, al passaggio a Fable resta la riga dei due tempi", out)
 with open(PJ, "w", encoding="utf-8") as f:
     json.dump({"mod_in_prova": ["altra"]}, f)
 out = lancia("inizio", MI, sessione="mi6", effort={"level": "medium"})[1]
-controlla("MOTORE E IMPEGNO (C458)" in out, "01-4: un'altra mod in prova → la riga C458 resta", out)
+controlla("MOTORE E IMPEGNO (C458)" in out, "01-4: una mod in prova → la riga C458 resta", out)
 os.remove(PJ)
 
 # Regola «Fable pensa, Opus esegue» (kit 36.0): riga dei due tempi al cambio di motore, muta negli altri casi.
@@ -588,27 +579,6 @@ controlla(av.get("chiamate") == 3 and av.get("peso") == t1.get("peso") and av.ge
 t2 = fine_f6("f6a", PRIMO + [utente("fai x"), claude("p4", 90_000, motore="claude-opus-5-5")])
 controlla(t2.get("avvio") == av and t2.get("turni") == 2 and "passaggio" not in t2,
           "F6: secondo turno → avvio scritto una volta, niente passaggio", t2)
-# C6 voce 5 (14/12): i limiti dell'account li salva la mod Sforzo (`costi.limiti`, dal motore) → avviso della settimana a
-# gradini (80, 90, 95 %), una volta per gradino e per sessione; settimana già ripartita o niente mod: muto.
-def limiti(pct, riparte="2099-01-05T13:00:00.000Z"):
-    with open(os.path.join(NEGOZIO, "sforzo_inline-x.json"), "w") as f:
-        json.dump({"values": {"costi": {"limiti": [{"kind": "five_hour", "percentUsed": 99},
-                                                   {"kind": "seven_day", "percentUsed": pct, "resetsAt": riparte}]}}}, f)
-limiti(50)
-c, out = lancia("inizio", sessione="lim")
-controlla(c == 0 and "LIMITE SETTIMANALE" not in out, "limiti: settimana al 50 % → muto (anche col 99 % delle 5 ore)", out)
-limiti(83)
-c, out = lancia("inizio", sessione="lim")
-controlla("LIMITE SETTIMANALE" in out and "83 %" in out and "cambio-account" not in out, "limiti: 83 % → una riga, senza cambio account", out)
-c, out = lancia("inizio", sessione="lim")
-controlla("LIMITE SETTIMANALE" not in out, "limiti: stesso gradino → muto", out)
-limiti(91)
-c, out = lancia("inizio", sessione="lim")
-controlla("91 %" in out and "cambio-account" in out, "limiti: 91 % → di nuovo, con la skill cambio-account", out)
-limiti(97, riparte="2020-01-01T00:00:00.000Z")
-c, out = lancia("inizio", sessione="lim2")
-controlla("LIMITE SETTIMANALE" not in out, "limiti: dato vecchio (settimana già ripartita) → muto", out)
-os.remove(os.path.join(NEGOZIO, "sforzo_inline-x.json"))
 # C10 A1: una sola tabella dei prezzi, quella di tools/gemello-token.py. Con il gemello: gli stessi numeri di prima al
 # centesimo per Fable, Opus e Sonnet; Haiku adesso ha un prezzo. Senza: costo None e UNA riga all'avvio per sessione.
 import importlib.util, shutil

@@ -1,8 +1,6 @@
 {
   "giro": "locale",
-  "mod_in_prova": [
-    "sforzo"
-  ],
+  "mod_in_prova": [],
   "titolo_auto": {
     "segno": true,
     "verde": true
