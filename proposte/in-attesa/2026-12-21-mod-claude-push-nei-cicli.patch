@@ -1,0 +1,170 @@
+Proposta per il kit · 21/12/2026 · Mod Claude, chat «Casa del Kit» (segnalata dalla Principale r40 di RVC, dal Concierge r46, C598)
+Classe: ROSSA (codice di tre controlli di sicurezza dei salvataggi e una prova nuova). Aspetta il sì di Mario.
+File: .claude/hooks/kit-push.py, .claude/hooks/numeri-doppi.py, .claude/hooks/piano.py, tools/test-push-nei-cicli.py, casa/elenco.txt
+
+COSA È SUCCESSO
+I controlli dei salvataggi riconoscevano un push solo con `(^|[;&|(]\s*)git\s+push\b` sul testo grezzo: un push dopo
+«do» o «then» («for b in a; do git push origin $b; done», «if true; then git push; fi») passava senza controllo
+(il cancello del sì, i numeri doppi, il piano). La guardia invece lo vede, con forma_normale e INIZIO.
+
+LA CORREZIONE
+Una funzione e_push() in ognuno dei tre controlli usa forma_normale e PUSH della guardia (niente regola copiata); se la
+guardia non si carica, la regola di prima più «do/then/else».
+
+LA PROVA
+tools/test-push-nei-cicli.py (nuova, 6 casi per controllo, anche 2 testi che NON sono push): col codice vecchio
+12 su 18 (rossa), col nuovo 18 su 18; test-kit-push, test-numeri-doppi e test-piano verdi.
+
+diff --git a/.claude/hooks/kit-push.py b/.claude/hooks/kit-push.py
+index 7d1b8eb..bd8e382 100644
+--- a/.claude/hooks/kit-push.py
++++ b/.claude/hooks/kit-push.py
+@@ -9,6 +9,7 @@ male» o «ferma: sì scaduto». Il giudice rotto («…: classe-cambio.py non r
+ (il cancello vero resta il robot, che senza sì nell'archivio non pubblica).
+ Prova: python3 -I tools/test-kit-push.py
+ """
++import importlib.util
+ import json
+ import os
+ import re
+@@ -16,6 +17,19 @@ import subprocess
+ import sys
+ 
+ PUSH = re.compile(r'(^|[;&|(]\s*)git\s+push\b')  # come numeri-doppi.py: solo il comando vero, non la parola in un testo
++
++def e_push(cmd):
++    """Un push vero anche dopo «do», «then», «bash -c»… (Principale r40 di RVC, 21/12): la stessa forma della guardia,
++    senza una regola copiata. Se la guardia non si carica: la regola di prima più «do/then/else»."""
++    try:
++        s = importlib.util.spec_from_file_location('guardia', os.path.join(os.path.dirname(os.path.abspath(__file__)),
++                                                                           'guardia.py'))
++        g = importlib.util.module_from_spec(s)
++        s.loader.exec_module(g)
++        return bool(re.search(g.PUSH, g.forma_normale(cmd)))
++    except Exception:  # noqa: BLE001
++        return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
++
+ SCRIPT = os.path.join('tools', 'pubblica-kit.py')
+ FERMA = ('ferma: rossa senza sì', 'ferma: file del sì scritto male', 'ferma: sì scaduto')
+ GIUDICE_ROTTO = 'ferma: rossa senza sì: classe-cambio.py'  # il giudice non ha giudicato: è un errore, non un sì che manca
+@@ -36,7 +50,7 @@ def main():
+     except Exception:  # noqa: BLE001
+         return 0
+     cmd = (dati.get('tool_input') or {}).get('command') or ''
+-    if not PUSH.search(cmd):
++    if not e_push(cmd):
+         return 0
+     cartella = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+     if not os.path.isfile(os.path.join(cartella, 'casa', 'elenco.txt')) or not os.path.isfile(os.path.join(cartella, SCRIPT)):
+diff --git a/.claude/hooks/numeri-doppi.py b/.claude/hooks/numeri-doppi.py
+index cc1a346..a4b0a5b 100644
+--- a/.claude/hooks/numeri-doppi.py
++++ b/.claude/hooks/numeri-doppi.py
+@@ -10,12 +10,26 @@ Cosa guardare: `.claude/numeri-doppi.json` del progetto, un elenco di
+ Senza il file: solo docs/DA-FARE.md, righe «| C<n> |». Origin più avanti: lo dice git (push rifiutato); dopo il merge
+ questo controllo vede i doppioni. Qualunque errore: silenzio, uscita 0. Prova: python3 -I tools/test-numeri-doppi.py
+ """
++import importlib.util
+ import json
+ import os
+ import re
+ import sys
+ 
+ PUSH = re.compile(r'(^|[;&|(]\s*)git\s+push\b')  # solo il comando vero, non la parola dentro un testo
++
++def e_push(cmd):
++    """Un push vero anche dopo «do», «then», «bash -c»… (Principale r40 di RVC, 21/12): la stessa forma della guardia,
++    senza una regola copiata. Se la guardia non si carica: la regola di prima più «do/then/else»."""
++    try:
++        s = importlib.util.spec_from_file_location('guardia', os.path.join(os.path.dirname(os.path.abspath(__file__)),
++                                                                           'guardia.py'))
++        g = importlib.util.module_from_spec(s)
++        s.loader.exec_module(g)
++        return bool(re.search(g.PUSH, g.forma_normale(cmd)))
++    except Exception:  # noqa: BLE001
++        return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
++
+ DI_BASE = [{"file": "docs/DA-FARE.md", "modello": r"^\| (C\d+) \|", "cosa": "voci di docs/DA-FARE.md",
+             "rimedio": "dai a una il prossimo C libero (dopo git fetch e git grep) e scrivi «era Cxx doppio»"}]
+ 
+@@ -62,7 +76,7 @@ def main():
+     try:
+         dati = json.load(sys.stdin)
+         cmd = (dati.get('tool_input') or {}).get('command') or ''
+-        if not PUSH.search(cmd):
++        if not e_push(cmd):
+             return 0
+         cartella = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or '.'
+         p = problemi(cartella)
+diff --git a/.claude/hooks/piano.py b/.claude/hooks/piano.py
+index 20e25b6..949cb57 100644
+--- a/.claude/hooks/piano.py
++++ b/.claude/hooks/piano.py
+@@ -36,6 +36,19 @@ SEZIONI = ('parole di mario', 'già deciso', 'non toccare', 'pensieri difficili'
+ SEGNI = ('🧠', '🔧', '💎')
+ SPUNTA = re.compile(r'^- \[([ xX])\] ')
+ PUSH = re.compile(r'(^|[;&|(]\s*)git\s+push\b')  # come kit-push.py: il comando vero, non la parola in un testo
++
++def e_push(cmd):
++    """Un push vero anche dopo «do», «then», «bash -c»… (Principale r40 di RVC, 21/12): la stessa forma della guardia,
++    senza una regola copiata. Se la guardia non si carica: la regola di prima più «do/then/else»."""
++    try:
++        s = importlib.util.spec_from_file_location('guardia', os.path.join(os.path.dirname(os.path.abspath(__file__)),
++                                                                           'guardia.py'))
++        g = importlib.util.module_from_spec(s)
++        s.loader.exec_module(g)
++        return bool(re.search(g.PUSH, g.forma_normale(cmd)))
++    except Exception:  # noqa: BLE001
++        return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
++
+ # Solo il comando vero (python … piano.py pronto): «piano.py: pronto» in un messaggio di commit fermava il commit (Giri 57).
+ PRONTO_CMD = re.compile(r'\bpython3?\b[^\n;&|]*?piano\.py["\']?\s+pronto\b')
+ CARTELLA = 'docs/lavori-in-corso/'
+@@ -453,7 +466,7 @@ def nega(motivo):
+ 
+ def prima(dati):
+     cmd = (dati.get('tool_input') or {}).get('command') or ''
+-    push, sigilla = bool(PUSH.search(cmd)), bool(PRONTO_CMD.search(cmd))
++    push, sigilla = e_push(cmd), bool(PRONTO_CMD.search(cmd))
+     if not push and not sigilla:
+         return ''
+     ff = fermo_fable()
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 30daf7c..c1a5a70 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -155,6 +155,7 @@ uguale  tools/test-ponte-riassunto.py
+ uguale  tools/test-prevolo.py
+ uguale  tools/test-promesse.py
+ uguale  tools/test-pulisci-scorte.py
++uguale  tools/test-push-nei-cicli.py
+ uguale  tools/test-quotepath.py
+ uguale  tools/test-registro.py
+ uguale  tools/test-regole-prove.py
+diff --git a/tools/test-push-nei-cicli.py b/tools/test-push-nei-cicli.py
+new file mode 100644
+index 0000000..03cfae5
+--- /dev/null
++++ b/tools/test-push-nei-cicli.py
+@@ -0,0 +1,21 @@
++#!/usr/bin/env python3
++# Prova (Principale r40 di RVC, 21/12): i controlli dei salvataggi vedono un push anche dentro «do» e «then», come la
++# guardia, e non la parola «git push» dentro un testo. Uso: python3 -I tools/test-push-nei-cicli.py
++import importlib.util, os, sys
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++CASI = [("for b in a; do git push origin $b; done", True), ("if true; then git push; fi", True),
++        ("git push -u origin x", True), ("cd x && git push", True),
++        ("echo 'git push' > x.txt", False), ("git log --grep='git push'", False)]
++rossi = 0
++for nome in ("kit-push", "numeri-doppi", "piano"):
++    s = importlib.util.spec_from_file_location(nome.replace("-", "_"), os.path.join(QUI, "..", ".claude", "hooks", nome + ".py"))
++    m = importlib.util.module_from_spec(s)
++    s.loader.exec_module(m)
++    vede = getattr(m, "e_push", None) or (lambda c, m=m: bool(m.PUSH.search(c)))
++    for cmd, atteso in CASI:
++        if vede(cmd) != atteso:
++            rossi += 1
++            print(f"FALLITA: {nome}: «{cmd}» visto come push = {not atteso}, atteso {atteso}")
++print(f"{'ROSSO' if rossi else 'OK'} push nei cicli: {len(CASI) * 3 - rossi} su {len(CASI) * 3}")
++sys.exit(1 if rossi else 0)
