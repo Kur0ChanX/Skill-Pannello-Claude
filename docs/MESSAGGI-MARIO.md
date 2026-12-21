@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-21 10:44 · 01WTjqUtM4X1
-Mi confermi che le preferenze e regole e file Claude.MD è perfetto e ottimizzato al massimo e non si può più migliorare attualmente per aiutarmi come un amico assistente programmatore professionale e super intelligente e  con idee geniali a lavorare al meglio in modo smart professionale e senza sprechi token e con luccidità di pensiero e metodi di lavoro evoluti e intelligenti da programmatore
-
 ## 2026-12-21 10:49 · 01WTjqUtM4X1
 B365 1
 
@@ -121,3 +118,6 @@ Sei sicuro che non stiamo tralasciando nulla del kit? Tutto quello che abbiamo p
 
 ## 2026-12-22 00:14 · 01WTjqUtM4X1
 Vai tutte e due come consiglio, però se sei sicuro che è ottimizzato al massimo devi esserne sicuro prima di accettare. Poi un'altra cosa ti vorrei chiedere, adesso come ad esempio tu mi hai pubblicato senza, cioè io non lo sapevo che ti mancavano queste cose da fare, e questo è un problema, perché è da lì che nasce i problemi delle cose non fatte o lasciate a metà. Quindi cerchiamo di risolvere questa cosa. Tipo adesso io ti ho dovuto dire ci stiamo dimenticando qualcosa, e tu hai controllato e mi hai detto che effettivamente c'erano tantissime cose da finire. Vedi, questo qui è un problema grave che io mi trascino in tutti i progetti e le cose rimangono a metà. Io che penso che sono in linea, ma in realtà mi sto lasciando indietro un sacco di cose. Guarda quanto era grave, guarda quante cose stavamo lasciando a metà adesso. Immaginati in progetti seri che cosa potrebbe capitare.
+
+## 2026-12-22 00:19 · 01WTjqUtM4X1
+Sì, ma se non metto un verbo al futuro tu non le salvi? Cioè come funziona? Ho paura che ci dimentichiamo qualcosa se ci vuole per forza un verbo al futuro da parte mia.
