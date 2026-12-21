@@ -1,10 +1,9 @@
-# Ultima risposta di Claude (21/12/2026 10:04 ora italiana)
+# Ultima risposta di Claude (21/12/2026 10:14 ora italiana)
 
 ✅ **FATTO**
-- **B366:** ho applicato le 6 correzioni (una l'ho dovuta adattare). Passano tutte le 84 prove e tutto è salvato su GitHub.
-- **Apertura della casa del kit:** ho scritto «pronti» all'Officina di RVC e aspetto la sua risposta.
-- **B13 chiuso:** si chiude per silenzio-assenso della pagina «Da fare»: 7 giorni senza risposta, quindi vale «va». Era il controllo che in fondo alle risposte ci sia una sola riga 🧠 Sforzo. L'avviso era finito per sbaglio in una chat di RVC, che me l'ha girato.
+- **Apertura della casa del kit:** l'Officina di RVC mi ha mandato tutto il suo file di lavoro. L'ultimo kit uscito da RVC è il numero 82. In RVC ha scritto che da lì non si pubblica più. Aspetto la sua conferma finale, poi la casa pubblica il primo kit nuovo. Il file contiene tue parole private, quindi non lo metto nel repo pubblico.
+- Dopo il riavvio ho unito la copia di sicurezza della chat. Conteneva solo messaggi e archivio.
 
 ───
 👉 DA FARE TU
-🔁 Te la ripropongo · B359 · incollare le Preferenze v46 (testo in chat il …
+🔁 Te la ripropongo · B359 · incollare le Preferenze v46 (testo in chat il 20/12, B362 «1») nel riquadro delle istruzioni di claude.ai, …
