@@ -14,7 +14,7 @@ diversamente lo scrive nel suo `CLAUDE.md`, che vince.
 |---|---|---|---|
 | terza · correzione | 0.4.0 → 0.4.1 | solo correzioni: difetti, testi, velocità; niente di nuovo da imparare | io |
 | seconda · aggiornamento | 0.4.1 → 0.5.0 | funzioni nuove, o cambi che chi usa l'app nota; la terza torna a 0 | io |
-| prima · traguardo | 0.9.3 → 1.0.0 | da 0 a 1: l'app ha raggiunto il suo scopo ed è stabile. Dopo la 1: solo per un cambio grosso nel modo di usarla (dati da spostare, un modo vecchio che sparisce); le altre due tornano a 0 | solo Mario 🛑 |
+| prima · traguardo | 0.9.3 → 1.0.0 | da 0 a 1: l'app ha raggiunto il suo scopo ed è stabile (Mario 21/12: funzioni principali complete, errori principali corretti, usabile tutta). Dopo la 1: solo per un cambio grosso nel modo di usarla (dati da spostare, un modo vecchio che sparisce); le altre due tornano a 0 | la propongo io con le prove, la conferma solo Mario 🛑 |
 - Prima della 1.0.0 l'app è in costruzione: tutto può ancora cambiare.
 - Più cose nella stessa versione: sale la parte più alta (una funzione nuova e 3 correzioni → 0.5.0).
 - Ogni pubblicazione ha un numero nuovo. Un numero pubblicato non si riusa mai, anche se la versione era rotta:
@@ -47,6 +47,7 @@ diversamente lo scrive nel suo `CLAUDE.md`, che vince.
 ## Primo numero di un progetto
 - App nuova, o app con un numero mai deciso: 0.1.0.
 - `.claude/numeri-doppi.json`: lo crea la chat che dà il primo numero, nello stesso commit, con le 2 righe (passo 4).
-- App con numeri vecchi (es. v45): restano coi loro numeri finché Mario non sceglie (domanda V2 🛑 aperta, diario C17); le 3 parti intanto solo per le app nuove. Lo storico vecchio resta sotto, coi suoi
+- App con numeri vecchi ancora in sviluppo (es. RVC v1xx; Mario 21/12, B375): passano alle 3 parti da 0.<X>.0, X = a che
+  punto è l'app (lo propongo con le funzioni fatte e quelle che mancano, Mario conferma). Lo storico vecchio resta sotto, coi suoi
   numeri, con la riga «Da qui i numeri a 3 parti».
 - RVC: prova rossa in RVC prima del cambio, se il codice confronta la versione come numero (es. per le Novità).
