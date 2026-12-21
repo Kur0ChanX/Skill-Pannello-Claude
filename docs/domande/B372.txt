@@ -1,0 +1,6 @@
+❓ DOMANDE
+DOMANDA B372 (non è nella pagina «Da fare»: qui manca lo strumento per scriverci)
+📌 Di cosa parliamo: questo account Claude ha usato il 92 % dei token della settimana, che ripartono oggi alle 19:00. La regola del kit dice: vicino al limite passo il lavoro all'altro account (consegne complete, poi tu avvii la chat nuova nell'altro account, da https://claude.ai/code). Però le consegne costano molti token (stima: buona parte di quello che resta) e il limite riparte fra circa 5 ore. Il lavoro è già tutto salvato su GitHub.
+1 · Resto qui fino alle 19:00, leggero: solo domande e risposte, niente lavori grossi. 👍 Pro: niente consegne e niente passaggi per te. 👎 Contro: se il limite finisce prima, la chat si ferma di colpo; riparti dall'altro account con una frase che ti do io, e il lavoro non si perde.
+2 · Cambio account adesso: faccio le consegne e ti do il testo da incollare nell'altro account. 👍 Pro: nessun rischio di fermata. 👎 Contro: le consegne usano molti token e tu devi avviare la chat nell'altro account (https://claude.ai/code).
+Consiglio: 1, perché il limite riparte fra poche ore e il lavoro è già al sicuro.
