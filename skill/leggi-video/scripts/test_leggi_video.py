@@ -179,6 +179,19 @@ class Quote(unittest.TestCase):
         self.assertIn("generationConfig", f.chiamate[0][1])
         self.assertNotIn("generationConfig", f.chiamate[1][1])
 
+    def test_sovraccarico_cambia_modello(self):
+        f = Finto(*[lv.ErroreApi(503, "overloaded")] * 4, sse("ok"))
+        g = gemini(f)
+        testo, _, modello = g.genera([{"text": "x"}])
+        self.assertEqual((testo, modello), ("ok", "m2"))
+        self.assertEqual(g.attese, [20, 40, 60])  # niente attesa inutile dopo l'ultimo tentativo
+
+    def test_sovraccarico_sull_ultimo_modello(self):
+        f = Finto(*[lv.ErroreApi(503, "overloaded")] * 4)
+        with self.assertRaises(lv.ErroreApi) as e:
+            gemini(f, modelli="m1").genera([{"text": "x"}])
+        self.assertIn("overloaded", e.exception.testo)  # il testo vero di Google arriva fino a te
+
     def test_tetto_richieste(self):
         f = Finto(lv.ErroreApi(503, "busy"), lv.ErroreApi(503, "busy"))
         with self.assertRaises(lv.TettoRaggiunto):

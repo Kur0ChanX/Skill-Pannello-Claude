@@ -53,10 +53,12 @@ Lo script legge il video a pezzi da 30 minuti (audio + un'immagine al secondo), 
 codice copiati alla lettera) e poi `scheda.md` in italiano, col formato di `references/formato-scheda.md`.
 
 - **Tetto**: al massimo 14 richieste e 8 pezzi (4 ore di video) per avvio. Sulla quota al minuto
-  aspetta; sulla quota del giorno prova il modello seguente e poi si ferma. Salva dopo ogni pezzo:
+  aspetta; sulla quota del giorno o se Google resta sovraccarico (errore 5xx) prova il modello
+  seguente e poi si ferma. Salva dopo ogni pezzo:
   rilanciare lo stesso comando riprende.
 - Uscite: 0 fatto · 2 chiave · 3 tetto o quota finiti: di' alla persona fin dove è arrivato e che si
-  riprende domani dopo le 9 · 4 errore: leggi il messaggio; dopo 2 tentativi falliti passa al passo 4 e dillo.
+  riprende domani dopo le 9 · 4 errore: leggi il messaggio. Se dice «sovraccarico», rilancia una volta dopo 5 minuti (riprende
+  da dove si è fermato). Dopo 2 tentativi falliti passa al passo 4 e dillo.
 - Un video lungo richiede minuti: lancialo in background e intanto rispondi.
 - Se Google cambia i nomi dei modelli (errore «non disponibile»), cerca quelli attuali gratuiti per i
   video e passali con `--modelli nome1,nome2`.

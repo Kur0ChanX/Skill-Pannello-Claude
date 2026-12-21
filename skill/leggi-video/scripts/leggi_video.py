@@ -50,6 +50,10 @@ class ErroreApi(Exception):
         self.stato, self.testo = stato, testo
 
 
+class Sovraccarico(ErroreApi):
+    """Google ha risposto errore del server (5xx) o la rete è caduta a ogni tentativo."""
+
+
 # ---------- tempi e link ----------
 
 def video_id(link):
@@ -149,6 +153,13 @@ class Gemini:
                 if modello not in self.usati:
                     self.usati.append(modello)
                 return testo, fine, modello
+            except Sovraccarico as e:
+                if len(self.modelli) > 1:
+                    print(f"  {modello}: Google sovraccarico ({e.testo[:120]}); provo il prossimo modello",
+                          file=sys.stderr)
+                    self.modelli.pop(0)
+                    continue
+                raise
             except ErroreApi as e:
                 if e.stato == 404 or (e.stato == 429 and _quota_del_giorno(e.testo)):
                     print(f"  {modello}: {'non disponibile' if e.stato == 404 else 'quota del giorno finita'};"
@@ -161,7 +172,8 @@ class Gemini:
 
     def _prova(self, modello, parti):
         url = f"{API}/models/{modello}:streamGenerateContent?alt=sse"
-        for tentativo in range(4):
+        tentativi, ultimo = 4, ""
+        for tentativo in range(tentativi):
             if self.richieste >= self.max_richieste:
                 raise TettoRaggiunto(f"tetto di {self.max_richieste} richieste raggiunto")
             self.richieste += 1
@@ -186,13 +198,15 @@ class Gemini:
                     self.dormi(attesa)
                     continue
                 if e.stato in (500, 502, 503, 504):
-                    self.dormi(20 * (tentativo + 1))
-                    continue
-                raise
+                    ultimo = f"{e.stato} {e.testo[:200]}"
+                else:
+                    raise
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-                print(f"  rete: {e}; riprovo", file=sys.stderr)
+                ultimo = f"rete: {e}"
+                print(f"  {ultimo}; riprovo", file=sys.stderr)
+            if tentativo < tentativi - 1:  # dopo l'ultimo tentativo non serve aspettare
                 self.dormi(20 * (tentativo + 1))
-        raise ErroreApi(503, "4 tentativi falliti")
+        raise Sovraccarico(503, f"{tentativi} tentativi falliti; ultimo errore: {ultimo}")
 
 
 def _quota_del_giorno(testo):
@@ -496,6 +510,9 @@ def main(argv=None):
         return 3
     except ErroreApi as e:
         print(f"ERRORE Gemini {e}", file=sys.stderr)
+        if isinstance(e, Sovraccarico):
+            print("Google è sovraccarico su tutti i modelli. Quello già letto è salvato: "
+                  "rilancia tra qualche minuto e riprende da dove si è fermato.", file=sys.stderr)
         return 4
 
 
