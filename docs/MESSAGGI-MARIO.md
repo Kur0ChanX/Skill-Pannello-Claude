@@ -48,3 +48,9 @@ Sì, io avrei fatto tipo una principale e poi lei divide i compiti. Magari c'è 
 
 ## 2026-12-21 21:24 · 01WTjqUwTK9K
 Main va bene
+
+## 2026-12-21 21:35 · 01WTjqUwTK9K
+Perché, scusa, perché costa di più se ho, cioè, se ho diverse sezioni? Ce n'è una che ho concierge che è su RVC, che è proprio quasi un'app a sé dentro l'app, poi ne ho una magari che gestisce, cosa ne so, una funzione di dov'è, che fa parte dei pacchi, una che gestisce gli accessi. Se me ne serve qualche altra, cioè con tre forse non bastano. Ma quanti malus ho se ho più sessioni con ognuna un compito diverso? Perché dovrei consumare più token? Non dovrebbero svegliarsi quelle non chiamate Le sessioni non chiamate dal lavoro.
+
+## 2026-12-21 21:44 · 01WTjqUwTK9K
+Cosa significa chat a tempo? Ti avevo chiesto questa cosa se si poteva, mi avevi spiegato che continua, scusami, che rilegge token se scade il tempo di una sessione, lui la va a rileggere tutta. Mi avevi dato tipo una cosa così. C'è tipo un tempo che la sessione rimane tipo con la memoria, dopo un po' si disattiva la memoria, la sessione e deve rileggere tutto. Si può migliorare questa cosa?
