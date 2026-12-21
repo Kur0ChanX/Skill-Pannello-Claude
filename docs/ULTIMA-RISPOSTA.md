@@ -1,7 +1,6 @@
-# Ultima risposta di Claude (21/12/2026 10:36 ora italiana)
+# Ultima risposta di Claude (21/12/2026 11:14 ora italiana)
 
-Diario e domanda ora sono su GitHub. Il robot riparte e si fermerà allo stesso punto: per ora non cambia niente, aspetta la tua scelta.
-
-───
-DOMANDA B367 · 🔁 te la ripropongo (non è nella pagina «Da fare»: qui lo strumento manca)
-📌 Di cosa parliamo: il robot che da oggi pubblica il kit da questo progetto (la «casa del kit») si è fermato al primo giro, prima di pubblicare. Le prove sono tutte verdi. Lo ha fermato il controllo della pulizia, che guarda che nel kit (è pubblico) non finiscano siti o indirizzi veri. Ha trovato 3 volte «esempio.it»: un sito finto che 2 prove usano per controllare …
+⚠️ **ATTENZIONE**
+- In RVC una chat ha chiamato «Kit 83» un cambio fatto dopo il trasloco del kit, quindi ora esistono due «Kit 83» diversi.
+- Il prossimo kit della casa, l'84, li sostituisce tutti e due.
+- Quella chat mi ha chiesto di mettere il suo cambio nel kit, e anche la chat NZXT ne ha chiesto uno. Te li chiederò qui, uno per volta, dopo la domanda sulla prova.
