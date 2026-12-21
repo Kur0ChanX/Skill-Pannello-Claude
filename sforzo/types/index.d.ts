@@ -14,6 +14,9 @@ export type Scelta = {
   correzione?: boolean
 }
 
+// B374: il Serbatoio (ultima misura del motore). p = percento usato; reset = ISO; memoriaFino = ms di $.clock.now().
+export type Serbatoio = { settimana?: { p: number; reset?: string }; cinque?: { p: number; reset?: string }; contesto: number; soglia: number; memoriaFino?: number }
+
 // Le parole di Mario (in $.store: valgono in tutte le chat). `giu` vale solo se è tutto il messaggio.
 export type Mie = { su: string[]; giu: string[]; imparate: string[] }
 
@@ -41,6 +44,6 @@ export type Modo = 'auto' | Livello
 
 declare module 'claude-code' {
   interface PluginState {
-    sforzo: { scelta: Shaped<Scelta>; usato: Shaped<Usato | null>; modo: Modo; contesto: number; dopoRiassunto: boolean }
+    sforzo: { scelta: Shaped<Scelta>; usato: Shaped<Usato | null>; modo: Modo; contesto: number; dopoRiassunto: boolean; serbatoio: Shaped<Serbatoio | null> }
   }
 }

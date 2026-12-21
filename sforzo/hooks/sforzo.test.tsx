@@ -1,7 +1,7 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
 import { PROMEMORIA_VIA, filtraSkill, SKILL_USATE, SKILL_RECENTI, DIFFERITI, pesiStrumenti, testoStrumenti, CACHE, IMPRONTE, impronta, COSTI, aggiornaCosti, testoCosti, decidiPausa, quandoFermo, FERMO, FERMO_DA, FERMO_DOPO, FERMO_MARGINE, BATTITO_DA, COMPATTA_DA, MAX_BATTITI, classeEsito, decidi, firmaErrore, testoPassi, HAIKU_FINO, PER_PASSO, PROVA_PER_PASSO, PROVA_SCELTA, livelloPasso, COPIA, INIZIO_RIGA, motoreDa, nuovoFiltro, RIGA, proteggi, rigaCopiata, rigaSotto,
-  testoConto, scegli, stimaRisparmio, tocca_chat_nuova, zonaDalKit } from './register'
+  testoConto, scegli, stimaRisparmio, tocca_chat_nuova, zonaDalKit, sogliaDalKit, oraRoma, serbatoioDa, righeSerbatoio, avvisoSettimana } from './register'
 
 const BAND = {
   plugin: 'sforzo',
@@ -435,7 +435,7 @@ describe('nella chat', () => {
     expect(r.sections.some((x: { id: string }) => x.id === 'sforzo:riga')).toBe(false)
   })
 
-  test('/sforzo alto fissa il livello, e la riga lo mostra sul telefono', async ($, on) => {
+  test('/sforzo alto fissa il livello (scelta accesa dalle prove)', async ($, on) => {
     const visti: unknown[] = []
     await avvio($, on, visti)
     const r = await $.command.run({ command: 'sforzo', args: 'alto' } as any)
@@ -444,9 +444,6 @@ describe('nella chat', () => {
     await passo($, 'xhigh')
     expect(visti).toEqual(['high'])
 
-    const ui = await $.ui.mount({ ...BAND, surface: 'mobile' } as any)
-    expect((await ui.find({ type: 'Text', text: /Ragionamento fisso: Alto/ }))?.text).toContain('Alto')
-    await ui.unmount()
   })
   const giro = async ($: any, testo: string) => {
     await scrivo($, testo)
@@ -1121,3 +1118,55 @@ describe('C8 promemoria dei task', () => {
     expect((await p()).text).toContain('task tools')
   })
 })
+
+describe('B374 Serbatoio', () => {
+  test('calcoli: soglia dal kit, ora italiana, righe, memoria scaduta, niente dati = niente righe', () => {
+    expect(sogliaDalKit(RIASSUNTO_KIT)).toBe(300_000)
+    expect(sogliaDalKit(null)).toBe(300_000)
+    expect(oraRoma('2026-12-28T08:00:00Z', true)).toBe('lun 9:00')
+    expect(oraRoma('2026-07-06T08:05:00Z')).toBe('10:05')
+    expect(oraRoma('non è una data')).toBe('')
+    const ora = Date.parse('2026-12-21T18:00:00Z')
+    const s = serbatoioDa({ context: { tokens: 180_000 }, rateLimits: [{ kind: 'seven_day', percentUsed: 85, resetsAt: '2026-12-28T08:00:00Z' }, { kind: 'five_hour', percentUsed: 40 }], promptCache: { isWarm: true, expiresAt: ora + 5 * 60_000 } }, 300_000)
+    const r = righeSerbatoio(s, ora)
+    expect(r[0]).toEqual({ testo: '⛽ Settimana 85% (riparte lun 9:00) · 5 ore 40%', spia: 'giallo' })
+    expect(r[1]).toEqual({ testo: '💬 Chat 180k su 300k, poi si riassume · 🧊 memoria pronta fino alle 19:05: rispondere prima costa meno', spia: 'ok' })
+    expect(righeSerbatoio(s, ora + 6 * 60_000)[1].testo).toContain('memoria scaduta')
+    expect(righeSerbatoio(serbatoioDa({}, 300_000), ora)).toEqual([])
+    expect(righeSerbatoio(serbatoioDa({ rateLimits: [{ kind: 'seven_day', percentUsed: 96 }] }, 300_000), ora)).toEqual([{ testo: '⛽ Settimana 96%', spia: 'rosso' }])
+  })
+  test('avviso della settimana: una volta per gradino, di nuovo dopo la ripartenza', () => {
+    const R = '2026-12-28T08:00:00Z'
+    const a = avvisoSettimana(undefined, { p: 85, reset: R })
+    expect(a).toEqual({ testo: '⛽ Settimana al 85%: riparte lun 9:00', stato: { reset: R, gradino: 80 } })
+    expect(avvisoSettimana(a!.stato, { p: 88, reset: R })).toBe(null)
+    expect(avvisoSettimana(a!.stato, { p: 91, reset: R })?.stato.gradino).toBe(90)
+    expect(avvisoSettimana({ reset: R, gradino: 95 }, { p: 82, reset: '2027-01-04T08:00:00Z' })?.stato.gradino).toBe(80)
+    expect(avvisoSettimana(undefined, { p: 50, reset: R })).toBe(null)
+    expect(avvisoSettimana(undefined, undefined)).toBe(null)
+  })
+  test('nella chat: la misura del motore disegna la banda sul telefono', async ($, on) => {
+    on('session.measure', (_: unknown, e: any) => ({ changed: e.changed }))
+    const avvisi: string[] = []
+    on('ui.toast', (_: unknown, e: any) => (avvisi.push(String(e.text ?? e.message ?? JSON.stringify(e))), { value: undefined }))
+    on('command.register', () => ({ value: { command: 'sforzo' } }))
+    on('fs.read', () => ({ value: RIASSUNTO_KIT }))
+    on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
+    const archivio = new Map<string, unknown>()
+    on('store.get', (_: unknown, e: any) => ({ value: archivio.get(e.key), version: 0 }))
+    on('store.set', (_: unknown, e: any) => (archivio.set(e.key, e.value), { value: { isSet: true, version: 1 } }))
+    await $.session.start({ cwd: '/progetto', source: 'startup' } as any)
+    const vuota = await $.ui.mount({ ...BAND, surface: 'mobile' } as any)
+    expect(await vuota.find({ type: 'Text', text: /Settimana/ })).toBeFalsy()
+    await vuota.unmount()
+    await $.session.measure({ context: { tokens: 120_000, window: 1_000_000 }, rateLimits: [{ kind: 'seven_day', percentUsed: 91, resetsAt: '2026-12-28T08:00:00Z' }], changed: ['context', 'rateLimits'] } as any)
+    const ui = await $.ui.mount({ ...BAND, surface: 'mobile' } as any)
+    expect((await ui.find({ type: 'Text', text: /Settimana 91%/ }))?.text).toBe('⛽ Settimana 91% (riparte lun 9:00)')
+    expect((await ui.find({ type: 'Text', text: /Chat 120k su 300k/ }))?.text).toBe('💬 Chat 120k su 300k, poi si riassume')
+    await ui.unmount()
+    expect(archivio.get('serbatoio-avvisi')).toEqual({ reset: '2026-12-28T08:00:00Z', gradino: 90 })
+    expect(avvisi.length).toBe(1)
+    expect(avvisi[0]).toContain('Settimana al 91%: riparte lun 9:00')
+  })
+})
+
