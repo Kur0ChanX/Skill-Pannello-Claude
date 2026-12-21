@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-21",
-"turni": 25,
-"peso": 8933154,
-"uscita": 316650,
+"turni": 28,
+"peso": 9935663,
+"uscita": 345160,
 "contesto_max": 343089,
 "anomalie": [
 "61k token scritti in un turno",
@@ -13,21 +13,21 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 0,
-"strumenti": 280,
+"strumenti": 323,
 "motori": {
-"opus": 8933154
+"opus": 9935663
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-570,
-65349315,
-651522,
+656,
+72632557,
+756761,
 0,
-316650
+345160
 ]
 },
-"costo": 24.6174,
+"costo": 27.4865,
 "costo_fredde": 1.1614,
 "memoria_scaduta": 1,
 "ricreati": 145171,
