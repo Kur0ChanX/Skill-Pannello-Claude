@@ -2,36 +2,37 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-21",
-"turni": 31,
-"peso": 12393141,
-"uscita": 396524,
+"turni": 38,
+"peso": 15803523,
+"uscita": 509400,
 "contesto_max": 343089,
 "anomalie": [
 "61k token scritti in un turno",
 "42k token scritti in un turno",
 "33k token scritti in un turno",
-"26k token scritti in un turno"
+"26k token scritti in un turno",
+"59k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 0,
-"strumenti": 382,
+"strumenti": 491,
 "motori": {
-"opus": 12393141
+"opus": 15803523
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-786,
-90190102,
-1112579,
+1014,
+113187812,
+1549382,
 0,
-396524
+509400
 ]
 },
-"costo": 34.8723,
-"costo_fredde": 3.3786,
-"memoria_scaduta": 2,
-"ricreati": 422320,
+"costo": 45.2247,
+"costo_fredde": 5.0038,
+"memoria_scaduta": 3,
+"ricreati": 625472,
 "fredde": [
 [
 145,
@@ -42,16 +43,21 @@
 277,
 100,
 0
+],
+[
+203,
+60,
+0
 ]
 ],
 "blocchi": {
 "Stop 7 · Scheda della pagina mancante (E53;": 1,
 "Stop 10 · Promessa a Mario senza voce": 3,
 "Stop 8 · Titolo giallo in questo turno": 1,
-"Stop 7 · Cose rimaste indietro (C16; Mario": 1,
-"Stop 5 · Notifica non letta (in coda": 4,
-"Stop 8 · Segno delle domande nel titolo": 5,
-"Stop": 3,
+"Stop 7 · Cose rimaste indietro (C16; Mario": 2,
+"Stop 5 · Notifica non letta (in coda": 7,
+"Stop 8 · Segno delle domande nel titolo": 8,
+"Stop": 5,
 "Stop 18 · There are 2 unpushed commit(s)": 1,
 "Stop 18 · There are uncommitted changes in": 8
 },
@@ -68,22 +74,23 @@
 "08:23 · Titolo giallo in questo turno (titolo adesso «📒 🧩 Casa del Kit r22 ❓2 · aspetta B364»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per ogni cosa che aspetta Mario («- 2"
 ],
 "Stop 7 · Cose rimaste indietro (C16; Mario": [
-"08:23 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+"08:23 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
+"15:50 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
 ],
 "Stop 5 · Notifica non letta (in coda": [
-"10:03 · Notifica non letta (in coda dalle 09:59: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
-"10:13 · Notifica non letta (in coda dalle 10:12: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
-"10:14 · Notifica non letta (in coda dalle 10:14: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+"15:45 · Notifica non letta (in coda dalle 15:43: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"15:50 · Notifica non letta (in coda dalle 15:50: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr",
+"16:04 · Notifica non letta (in coda dalle 15:54: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
 ],
 "Stop 8 · Segno delle domande nel titolo": [
-"10:49 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r24 ❓1 · apertura kit» (era «📗 🧩 Casa del Kit r24 ❓1 · apertura kit»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande ",
-"11:05 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r24 ❓1 · preferenze nuove» (era «📗 🧩 Casa del Kit r24 ❓1 · preferenze nuove»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, ",
-"11:41 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r25 ❓1 · cambi chiesti» (era «📗 🧩 Casa del Kit r25 ❓1 · cambi chiesti»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domand"
+"15:45 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r26 ❓1 · versioni delle app» (era «📗 🧩 Casa del Kit r26 ❓1 · versioni delle app»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA ch",
+"15:50 · Segno delle domande nel titolo «📒 🧩 Casa del Kit r26 ❓1 · cause alla radice» (era «📗 🧩 Casa del Kit r26 ❓1 · cause alla radice»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat",
+"16:04 · Segno delle domande nel titolo «📗 🧩 Casa del Kit r26 · cause alla radice» (era «📗 🧩 Casa del Kit r26 ❓1 · cause alla radice»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, d"
 ],
 "Stop": [
-"09:18 · Modo «da solo» acceso fino alle 12:03 (Mario: «continua da solo»), ripartenze 3 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto ",
-"09:22 · Modo «da solo» acceso fino alle 12:03 (Mario: «continua da solo»), ripartenze 4 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto ",
-"11:05 · Modo «da solo» acceso fino alle 12:03 (Mario: «continua da solo»), ripartenze 1 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto "
+"11:05 · Modo «da solo» acceso fino alle 12:03 (Mario: «continua da solo»), ripartenze 1 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo: riprendi dal punto esatto ",
+"15:45 · Modo «da solo»: «LAVORO FINITO» senza la riga «Cercato:» (Mario 20/12: «non ragiona da solo in quello che manca»). Prima cerca altro lavoro da fare da solo: passi aperti del piano non bloccati, voci d",
+"15:50 · Modo «da solo» acceso fino alle 01:47 (Mario: «No, no, non passo nessun account perché alle 7 di »), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «d"
 ],
 "Stop 18 · There are 2 unpushed commit(s)": [
 "10:34 · There are 2 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
