@@ -1,6 +1,6 @@
-# Righe d'avvio prese dalla fonte pubblica (Kur0ChanX/strumenti-claude, ambiente/avvio.sh): girano PRIMA della chat,
-# quindi zero token. Lo script d'avvio di ogni ambiente le scarica e le lancia: per cambiarle basta pubblicarle,
-# senza ritoccare gli ambienti.
+# Righe d'avvio da lanciare PRIMA della chat (zero token). ATTENZIONE (21/12): lo script d'avvio dell'ambiente visto
+# il 15/12 (archivio/C10/foto-mario/mario-2026-12-15-script-avvio-ambiente.sh.txt) NON le scarica: mette solo il pannello
+# Sessioni. Per usarle, lo script d'avvio deve scaricarle da qui (ramo main) e lanciarle; gli altri ambienti: non visti.
 #
 # Controllo del kit (Mario 03-04/12): se un progetto della chat non ha il kit Ynoy, UNA riga nelle istruzioni della chat
 # (~/.claude/CLAUDE.md), così la chat lo dice a Mario e segue le regole di catena. Il kit NON si legge: si guarda solo

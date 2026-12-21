@@ -1,6 +1,6 @@
 ❓ DOMANDE
 DOMANDA B373 (corretta: ora sono 3 cose, non 1)
-📌 Di cosa parliamo: nel negozio delle mod restano 3 tracce delle consegne. (a) La mod Sforzo, quella che sceglie quanto far ragionare Claude a ogni messaggio: dice ancora frasi come «passa le consegne». (b) La sua descrizione nella pagina del negozio. (c) Le righe che partono prima di ogni chat: a un progetto senza kit dicono ancora «passaggio di consegne a ~300.000 token». Le ho tolte tutte e 3, con le prove verdi. Per arrivare alle tue chat vanno pubblicate, e per questo serve il tuo sì.
+📌 Di cosa parliamo: nel negozio delle mod restano 3 tracce delle consegne. (a) La mod Sforzo, quella che sceglie quanto far ragionare Claude a ogni messaggio: dice ancora frasi come «passa le consegne». (b) La sua descrizione nella pagina del negozio. (c) Le righe pensate per partire prima di ogni chat: a un progetto senza kit dicono ancora «passaggio di consegne a ~300.000 token» (oggi, per quanto visto, nessun ambiente le scarica: è pulizia). Le ho tolte tutte e 3, con le prove verdi. Per arrivare alle tue chat vanno pubblicate, e per questo serve il tuo sì.
 1 · Sì, pubblicale tutte e 3. 👍 Pro: nessuna traccia delle consegne nel negozio; tutto il resto funziona come prima. 👎 Contro: niente di serio; le chat le prendono quando si riaprono.
-2 · Non ancora. 👍 Pro: resta tutto com'è adesso. 👎 Contro: restano le frasi vecchie; un progetto senza kit potrebbe ancora proporti un passaggio di consegne.
+2 · Non ancora. 👍 Pro: resta tutto com'è adesso. 👎 Contro: restano le frasi vecchie nel negozio; se un giorno un ambiente scarica quelle righe, ti riproporrebbe le consegne.
 Consiglio: 1, perché è la stessa pulizia che mi hai chiesto e le prove sono verdi.
