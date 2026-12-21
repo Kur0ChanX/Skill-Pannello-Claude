@@ -4,6 +4,7 @@
 Uso:
   leggi_video.py --controlla                 c'è una chiave Gemini che funziona?
   leggi_video.py LINK                        lettura completa: trascrizione.md + scheda.md
+  leggi_video.py LINK --durata 37:08         idem, con la durata (se non la trova su YouTube)
   leggi_video.py LINK --solo-scheda          rifà solo la scheda dalla trascrizione salvata
   leggi_video.py LINK --chiedi "domanda" --da 12:30 --a 14:00
                                              zoom su un momento (es. una slide o del codice)
@@ -19,6 +20,7 @@ Uscita: 0 ok · 2 chiave mancante o non valida · 3 tetto o quota finiti · 4 al
 """
 import argparse
 import datetime
+import http.client
 import json
 import os
 import re
@@ -194,6 +196,8 @@ class Gemini:
                     testo, uso, fine = leggi_sse(r)
                 self.uso["ingresso"] += uso.get("promptTokenCount", 0)
                 self.uso["uscita"] += uso.get("candidatesTokenCount", 0) + uso.get("thoughtsTokenCount", 0)
+                if fine is None:  # il flusso si è chiuso prima della fine: testo a metà, non va salvato
+                    raise ConnectionError("risposta interrotta prima della fine")
                 return testo, fine
             except ErroreApi as e:
                 if _chiave_rifiutata(e):
@@ -214,7 +218,8 @@ class Gemini:
                     break
                 print(f"  {modello}: Google risponde {e.stato}; riprovo una volta fra 60 s", file=sys.stderr)
                 self.dormi(60)
-            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            except (urllib.error.URLError, TimeoutError, ConnectionError,
+                    http.client.HTTPException, json.JSONDecodeError) as e:
                 rete += 1
                 ultimo = f"rete: {e}"
                 if rete >= 3:
@@ -321,6 +326,23 @@ def metadati(vid):
         return {"titolo": vid, "canale": "?"}
 
 
+def durata_youtube(vid):
+    """Durata in secondi dalla pagina pubblica del video; None se non si trova (rete chiusa, pagina diversa)."""
+    try:
+        req = urllib.request.Request(f"https://www.youtube.com/watch?v={vid}",
+                                     headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "it"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            pagina = r.read(5_000_000).decode("utf-8", "replace")
+        m = re.search(r'"lengthSeconds"\s*:\s*"(\d+)"', pagina)
+        if m:
+            return int(m.group(1))
+        motivo = "non è nella pagina"
+    except Exception as e:  # noqa: BLE001 - è solo un aiuto: senza durata si legge lo stesso
+        motivo = str(e)[:100]
+    print(f"  durata non trovata ({motivo}): se la sai, rilancia con --durata MM:SS", file=sys.stderr)
+    return None
+
+
 def carica_stato(cartella, vid, meta):
     f = os.path.join(cartella, "fonte.json")
     if os.path.exists(f):
@@ -331,8 +353,10 @@ def carica_stato(cartella, vid, meta):
 
 
 def salva_stato(cartella, stato):
-    with open(os.path.join(cartella, "fonte.json"), "w", encoding="utf-8") as f:
-        json.dump(stato, f, ensure_ascii=False, indent=2)
+    f = os.path.join(cartella, "fonte.json")
+    with open(f + ".tmp", "w", encoding="utf-8") as fh:
+        json.dump(stato, fh, ensure_ascii=False, indent=2)
+    os.replace(f + ".tmp", f)  # tutto o niente: se si interrompe a metà, il file vecchio resta intero
 
 
 def aggiorna_indice(base, stato):
@@ -355,9 +379,12 @@ def _somma_uso(stato, g):
 
 # ---------- lavori ----------
 
-def leggi_video(vid, meta, cartella, opz, g):
+def leggi_video(vid, meta, cartella, opz, g, durata_video=None):
     stato = carica_stato(cartella, vid, meta)
     stato.update(metodo="gemini", immagini=True, fps=opz.fps)
+    if durata_video:
+        stato["durata"] = durata_video
+    fine_video = stato.get("durata")  # se si sa, nessuna richiesta oltre la fine del video
     trasc = os.path.join(cartella, "trascrizione.md")
     if not stato["pezzi"]:
         with open(trasc, "w", encoding="utf-8") as f:
@@ -365,20 +392,28 @@ def leggi_video(vid, meta, cartella, opz, g):
                     f"lettura con Gemini: parlato in lingua originale + [SCHERMO]\n")
     inizio, durata = stato["fino_a"], opz.minuti_pezzo * 60
     while not stato["completo"]:
+        if fine_video and inizio >= fine_video:
+            stato["completo"] = True
+            break
         if len(stato["pezzi"]) >= opz.max_pezzi:
             stato["tagliato"] = True
             stato["note"].append(f"fermato al tetto di {opz.max_pezzi} pezzi, a {orario(inizio)}")
             break
         fine = inizio + durata
+        if fine_video:
+            fine = min(fine, fine_video)
         print(f"  leggo da {orario(inizio)}: pezzo di {durata // 60} min o fino alla fine del video …", file=sys.stderr)
         parafrasi = stato.get("parafrasi", False)
         parti = [parte_video(vid, inizio, fine, opz.fps), {"text": prompt_pezzo(meta, inizio, fine, parafrasi)}]
         try:
             testo, motivo, modello = g.genera(parti)
         except ErroreApi as e:
-            if e.stato == 400 and inizio > 0:  # inizio oltre la fine del video: lettura finita
+            # Durata ignota: un 400 dopo il primo pezzo di solito vuol dire «inizio oltre la fine».
+            # Durata nota: non chiediamo mai oltre la fine, quindi un 400 è un errore vero.
+            if e.stato == 400 and inizio > 0 and not fine_video:
                 stato["completo"] = True
-                stato["note"].append(f"fine trovata a {orario(inizio)} (400: {e.testo[:120]})")
+                stato["note"].append(f"fine presa da un errore di Google a {orario(inizio)} (durata non nota): "
+                                     f"se il video è più lungo, manca la parte finale ({_messaggio(e.testo)[:120]})")
                 break
             raise
         if modello != g.primo and not any(f"letto con {modello}" in n for n in stato["note"]):
@@ -392,14 +427,18 @@ def leggi_video(vid, meta, cartella, opz, g):
             stato["parafrasi"] = True
             stato["note"].append(f"da {orario(inizio)} parlato in italiano fedele: Google ha bloccato la copia alla lettera")
             continue
-        if motivo not in (None, "STOP", "MAX_TOKENS"):
+        if motivo != "STOP":
             stato["note"].append(f"pezzo {orario(inizio)}: risposta chiusa da Google ({motivo}), forse incompleta")
         testo = correggi_tempi(testo, inizio)
-        finito = FINE in testo
+        finito = FINE in testo or bool(fine_video and fine >= fine_video)
         testo = testo.replace(FINE, "").strip()
-        if not testo and inizio > 0:
-            stato["completo"] = True
-            break
+        if not testo:  # niente da salvare
+            if inizio > 0 and motivo == "STOP" and not fine_video:
+                stato["completo"] = True
+                stato["note"].append(f"risposta vuota a {orario(inizio)}: presa come fine del video (durata non nota)")
+                break
+            raise ErroreApi(200, f"risposta vuota da Google per il pezzo da {orario(inizio)} ({motivo}): "
+                                 "lettura NON finita, rilancia per riprendere")
         with open(trasc, "a", encoding="utf-8") as f:
             f.write(f"\n<!-- pezzo {len(stato['pezzi']) + 1}: {orario(inizio)}–{orario(fine)} · {modello} -->\n"
                     f"{testo}\n")
@@ -422,6 +461,8 @@ def fai_scheda(vid, meta, cartella, g):
     metodo = "Gemini (audio + immagini)" if stato.get("immagini") else "trascrizione pubblica (senza immagini)"
     if stato.get("tagliato"):
         metodo += f", letto solo fino a {orario(stato['fino_a'])} (tetto)"
+    if stato.get("note"):
+        metodo += ". Note sulla lettura, da riportare nella scheda: " + "; ".join(stato["note"])
     print("  scrivo la scheda …", file=sys.stderr)
     testo, _, _ = g.genera([{"text": prompt_scheda(meta, vid, metodo, trasc)}])
     with open(os.path.join(cartella, "scheda.md"), "w", encoding="utf-8") as f:
@@ -504,6 +545,7 @@ def main(argv=None):
     p.add_argument("--minuti-pezzo", type=int, default=30)
     p.add_argument("--fps", type=float, default=1.0)
     p.add_argument("--fps-zoom", type=float, default=2.0)
+    p.add_argument("--durata", help="durata del video (MM:SS o H:MM:SS); se manca la cerco su YouTube")
     p.add_argument("--max-pezzi", type=int, default=8, help="tetto: 8 pezzi da 30 min = 4 ore")
     p.add_argument("--max-richieste", type=int, default=14, help="tetto di richieste per avvio")
     p.add_argument("--pausa", type=int, default=30, help="secondi tra un pezzo e l'altro")
@@ -554,7 +596,9 @@ def main(argv=None):
             chiedi(vid, meta, cartella, opz, g)
             return 0
         if not opz.solo_scheda:
-            stato = leggi_video(vid, meta, cartella, opz, g)
+            durata = (secondi(opz.durata) if opz.durata
+                      else carica_stato(cartella, vid, meta).get("durata") or durata_youtube(vid))
+            stato = leggi_video(vid, meta, cartella, opz, g, durata)
             if not stato["completo"] and not stato["tagliato"]:
                 print("Lettura a metà: rilancia lo stesso comando per riprendere.", file=sys.stderr)
                 return 4
@@ -564,6 +608,8 @@ def main(argv=None):
         print(f"Fatto: {cartella}/scheda.md e trascrizione.md · letti {orario(stato['fino_a'])}"
               f"{' (TAGLIATO dal tetto)' if stato['tagliato'] else ''} · modelli {', '.join(stato['modelli'])}"
               f" · token {stato['token']['ingresso']} in / {stato['token']['uscita']} out · richieste {g.richieste}")
+        for n in stato["note"]:
+            print(f"  nota: {n}", file=sys.stderr)
         return 0
     except ChiaveMancante as e:
         print("CHIAVE GEMINI mancante o non valida. In cloud: segreto di rete per "

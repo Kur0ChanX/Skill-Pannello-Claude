@@ -1,6 +1,7 @@
 """Prove di leggi_video.py con un Gemini finto (nessuna rete). Lancia: python3 test_leggi_video.py"""
 import argparse
 import contextlib
+import http.client
 import json
 import os
 import sys
@@ -156,6 +157,70 @@ class Lettura(Base):
         self.assertEqual(t.count("# Video di prova"), 1)
         self.assertIn("A: uno", t)
 
+    # Controllo dell'agente (21/12): la ripresa di domani legge 30:00-37:08 di un video di 2228 s.
+    def video(self, f):
+        return f[1]["contents"][0]["parts"][0]["videoMetadata"]
+
+    def stato(self):
+        return lv.carica_stato(self.cart, "abcdefghijk", META)
+
+    def test_durata_nota_niente_richieste_oltre_la_fine(self):
+        f = Finto(sse("[00:10] A: uno"), sse("[00:05] A: due"))  # il modello non scrive [FINE VIDEO]
+        st = lv.leggi_video("abcdefghijk", META, self.cart, opz(), gemini(f), durata_video=2228)
+        self.assertTrue(st["completo"])
+        self.assertEqual(len(f.chiamate), 2)  # niente terza richiesta oltre la fine
+        self.assertEqual(self.video(f.chiamate[1])["endOffset"], "2228s")
+        self.assertEqual(st["fino_a"], 2228)
+        self.assertFalse(os.path.exists(os.path.join(self.cart, "fonte.json.tmp")))  # salvataggio tutto-o-niente
+
+    def test_ripresa_con_durata_salvata(self):
+        f = Finto(sse("[00:10] A: uno"))
+        with self.assertRaises(lv.TettoRaggiunto):
+            lv.leggi_video("abcdefghijk", META, self.cart, opz(), gemini(f, max_richieste=1), durata_video=2228)
+        f2 = Finto(sse("[00:05] A: due"))  # la durata viene da fonte.json
+        st = lv.leggi_video("abcdefghijk", META, self.cart, opz(), gemini(f2))
+        self.assertTrue(st["completo"])
+        self.assertEqual(self.video(f2.chiamate[0]), {"startOffset": "1800s", "endOffset": "2228s", "fps": 1.0})
+
+    def test_400_con_durata_nota_non_chiude_la_lettura(self):
+        f = Finto(sse("[00:10] A: uno"), lv.ErroreApi(400, "INVALID_ARGUMENT"))
+        with self.assertRaises(lv.ErroreApi):
+            lv.leggi_video("abcdefghijk", META, self.cart, opz(), gemini(f), durata_video=2228)
+        st = self.stato()
+        self.assertFalse(st["completo"])
+        self.assertEqual(st["fino_a"], 1800)  # si riprende da 30:00
+
+    def test_400_senza_durata_lascia_una_nota(self):
+        f = Finto(sse("[00:10] A: uno"), lv.ErroreApi(400, "start_offset beyond video duration"))
+        st = lv.leggi_video("abcdefghijk", META, self.cart, opz(), gemini(f))
+        self.assertTrue(st["completo"])
+        self.assertIn("manca la parte finale", st["note"][0])
+
+    def test_risposta_vuota_bloccata_non_chiude_la_lettura(self):
+        f = Finto(sse("[00:10] A: uno"), sse("", fine="SAFETY"))
+        with self.assertRaises(lv.ErroreApi) as e:
+            lv.leggi_video("abcdefghijk", META, self.cart, opz(), gemini(f))
+        self.assertIn("NON finita", str(e.exception))
+        st = self.stato()
+        self.assertFalse(st["completo"])
+        self.assertEqual(st["fino_a"], 1800)
+
+    def test_risposta_interrotta_si_riprova(self):
+        f = Finto(sse("[00:10] A: mez", fine=None), http.client.IncompleteRead(b""),
+                  sse("[00:10] A: uno intero\n[FINE VIDEO]"))
+        g = gemini(f)
+        st = lv.leggi_video("abcdefghijk", META, self.cart, opz(), g)
+        self.assertEqual(len(st["pezzi"]), 1)
+        t = self.leggi("trascrizione.md")
+        self.assertIn("A: uno intero", t)
+        self.assertNotIn("A: mez", t)  # il testo a metà non si salva
+        self.assertEqual(g.attese, [20, 40])
+
+    def test_pezzo_corto_tagliato_ha_la_nota(self):
+        f = Finto(sse("[00:10] A: uno", fine="MAX_TOKENS"), sse("[00:05] A: due\n[FINE VIDEO]"))
+        st = lv.leggi_video("abcdefghijk", META, self.cart, opz(minuti_pezzo=5), gemini(f))
+        self.assertIn("MAX_TOKENS", st["note"][0])
+
 
 class Quote(unittest.TestCase):
     def test_quota_al_minuto_aspetta(self):
@@ -260,6 +325,15 @@ class FileFinali(Base):
         lv.aggiorna_indice(self.dir, st)  # due volte: una riga sola
         indice = lv._testo(os.path.join(self.dir, "INDICE.md"))
         self.assertEqual(indice.count("abcdefghijk |"), 1)
+
+    def test_scheda_riporta_le_note(self):
+        f = Finto(sse("[00:10] A: uno"), lv.ErroreApi(400, "fuori dal video"), sse("# Scheda"))
+        g = gemini(f)
+        lv.leggi_video("abcdefghijk", META, self.cart, opz(), g)
+        lv.fai_scheda("abcdefghijk", META, self.cart, g)
+        prompt = f.chiamate[2][1]["contents"][0]["parts"][0]["text"]
+        self.assertIn("Note sulla lettura", prompt)
+        self.assertIn("manca la parte finale", prompt)
 
     def test_da_trascrizione(self):
         testo = os.path.join(self.dir, "t.txt")

@@ -45,13 +45,19 @@ python3 <skill>/scripts/leggi_video.py --controlla
 ## 3. Lettura con Gemini (strada principale)
 
 ```bash
-python3 <skill>/scripts/leggi_video.py "LINK"
+python3 <skill>/scripts/leggi_video.py "LINK" --durata MM:SS
 ```
 
 Lo script legge il video a pezzi da 30 minuti (audio + un'immagine al secondo), scrive
 `trascrizione.md` (parlato in lingua originale, minuto per minuto, più righe `[SCHERMO]` con slide e
 codice copiati alla lettera) e poi `scheda.md` in italiano, col formato di `references/formato-scheda.md`.
 
+- **Durata**: passala sempre con `--durata` (si vede nella pagina del video, nei risultati di
+  ricerca, o la dice la persona). Senza, lo script la cerca su YouTube, ma dai server cloud YouTube
+  spesso risponde 429 (prova del 21/12). Con la durata non chiede mai pezzi oltre la fine, e un
+  errore 400 non viene scambiato per «video finito». Senza, capisce la fine da `[FINE VIDEO]` o da
+  un 400, e lo scrive nelle note. Le note (riserva, fine incerta, pezzi tagliati) finiscono anche
+  nella scheda e si stampano alla fine.
 - **Tetto**: al massimo 14 richieste e 8 pezzi (4 ore di video) per avvio. Sulla quota al minuto
   aspetta; sulla quota del giorno o se Google resta sovraccarico (errore 5xx) passa al modello di
   riserva (gemini-3.8-flash, con un suo limite del giorno) e poi si ferma. Salva dopo ogni pezzo:
