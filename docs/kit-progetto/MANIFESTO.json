@@ -1,5 +1,5 @@
 {
- "impronta": "fe81a969",
+ "impronta": "8bbfbab8",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -213,7 +213,7 @@
   },
   {
    "percorso": ".claude/hooks/spreco-token.py",
-   "sha256": "5a38f902190cfeef87fb6c83fa84086a694a476a4345dc8b57601cc32bb001a7",
+   "sha256": "4c5f049dda22a87ef6a0373064cb21a0ea52c95abf0d9348e143a2c3011c0377",
    "tipo": "uguale",
    "da": ".claude/hooks/spreco-token.py"
   },
@@ -315,7 +315,7 @@
   },
   {
    "percorso": ".claude/skills/nuova-funzione/SKILL.md",
-   "sha256": "3b9a84cfdb47a133e5962b455d6a1725e50bbc1aebd520cd960383c5b12c87a7",
+   "sha256": "c644068c52cdc54dbd51f0d79d21070b6ee53fbc0a7bd765a8e8cdee8c9209f4",
    "tipo": "uguale",
    "da": ".claude/skills/nuova-funzione/SKILL.md"
   },
@@ -441,13 +441,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "c3a6a156bee157b5e2e34f74adee1b9600d2003a51a541c3f5a589126c396cc7",
+   "sha256": "604979e67287ae867e917e9b12f8b776dd09fcc8e42b17d25a597047ccaef4f4",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "886cf5773afd78230c040db9702eadd5ba1bcf1a526df50b215aca54c9074348",
+   "sha256": "d906f99b88c7ae548bcfe97f634b646f152f8587f5da80b300dc45cbcce51a0f",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -573,7 +573,7 @@
   },
   {
    "percorso": "tools/registro.py",
-   "sha256": "ac2752fe78cfe49f6087fc9e869aada4de31033bc50a9afe256998785aa65873",
+   "sha256": "edf7a23d6534d9ec780298457e14e284fad6dcf5035e6ae10ce30cb8e27731f3",
    "tipo": "uguale",
    "da": "tools/registro.py"
   },
@@ -891,7 +891,7 @@
   },
   {
    "percorso": "tools/test-registro.py",
-   "sha256": "a465a6d616dc04542963c6505faf4cb155624a2b93f1d29018585605e2486a68",
+   "sha256": "15c9dd2a59f22fc4999b81e3b7787909af6134e6658fc2b51d1419c06d098588",
    "tipo": "uguale",
    "da": "tools/test-registro.py"
   },
@@ -969,7 +969,7 @@
   },
   {
    "percorso": "tools/test-spreco-token.py",
-   "sha256": "502fad3e8fde4b5708660e1455426555f057a8065c5e36024f921572a4939c17",
+   "sha256": "920dbe3dedd43bbac1ff76f7e3f541fc2596bd30c251f6699a463e2d829a3ef7",
    "tipo": "uguale",
    "da": "tools/test-spreco-token.py"
   },
