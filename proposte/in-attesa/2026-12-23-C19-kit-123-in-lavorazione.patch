@@ -1,0 +1,264 @@
+diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
+index 760f55c..378f32b 100644
+--- a/.claude/hooks/nota-turno.py
++++ b/.claude/hooks/nota-turno.py
+@@ -73,7 +73,7 @@ def ferma(nome, testo, sessione=''):
+ 
+ 
+ CODA = 3_000_000  # byte del registro da leggere, dalla fine
+-MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session)|\[SYSTEM NOTIFICATION|'
++MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session|agent-message|wake\b)|\[SYSTEM NOTIFICATION|Another Claude session|'
+                       r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded)')
+ FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n[ \t]*[-•*].*$)*', re.M)
+ 
+diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
+index 9f10976..1d8849f 100644
+--- a/.claude/hooks/titolo-giallo.py
++++ b/.claude/hooks/titolo-giallo.py
+@@ -335,8 +335,25 @@ def verde_dell_hook(dati, ultimo):
+         return ''
+ 
+ 
++def nota_turno():
++    s = importlib.util.spec_from_file_location('nota_turno', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
++    m = importlib.util.module_from_spec(s)
++    s.loader.exec_module(m)
++    return m
++
++
++def di_macchina(testo):
++    """Il messaggio che apre il turno l'ha mandato una macchina (notifica, aiutante, altra chat)? L'elenco è in nota-turno.py."""
++    try:
++        return bool(nota_turno().MACCHINA.match(str(testo or '')))
++    except Exception:  # noqa: BLE001  modulo che manca: come prima
++        return False
++
++
+ def inizio(dati):
+     """UserPromptSubmit: ultimo titolo giallo → promemoria del verde (E245). Mai blocca."""
++    if di_macchina(dati.get('prompt')):
++        return 0  # una notifica non è la risposta di Mario: la domanda aspetta ancora, il giallo resta (G2-12, 23/12)
+     percorso = dati.get('transcript_path') or ''
+     bersagli = []
+     titoli = titoli_del_turno(percorso, tutta=True, bersagli=bersagli)
+@@ -422,9 +439,12 @@ def main():
+         return 0
+     giorno = oggi()
+     manca_titolo = domanda and not titoli
+-    manca_riga = righe is not None and not any(giorno in r for r in righe)
++    # La riga si riconosce dal numero B del messaggio, non dalla data: una cosa di ieri ancora aperta non si ridata (G2-12).
++    # La data di oggi serve solo a una domanda senza numero; senza domanda (giallo e basta) basta che ci sia una riga
++    sue = [r for r in righe or [] if set(re.findall(r'\bB\d+\b', r)) & set(re.findall(r'\bB\d+\b', finale or ''))]
++    manca_riga = righe is not None and not (any(giorno in r for r in righe) or sue or (righe and not domanda))
+     manca_stop = (domanda and decisiva(finale) and righe is not None and not manca_riga
+-                  and not any(giorno in r and DECISIVA in r for r in righe))
++                  and not any((giorno in r or r in sue) and DECISIVA in r for r in righe))
+     if not manca_titolo and not manca_riga and not manca_stop:
+         giusto = segno_domande((titoli or ultimo)[-1], righe, ha_chiesto, progetto)
+         if giusto:
+diff --git a/archivio/C17/prova-primo-messaggio-1.sh b/archivio/C17/prova-primo-messaggio-1.sh
+index 1fc0b85..b1e0284 100644
+--- a/archivio/C17/prova-primo-messaggio-1.sh
++++ b/archivio/C17/prova-primo-messaggio-1.sh
+@@ -1,6 +1,6 @@
+-# Segue i passi 1, 2, 3, 5 e 6 di archivio/C17/primo-messaggio.md su un progetto finto (niente GitHub vero: origin è una cartella)
++# Segue i passi 1, 2, 3, 5 e 6 di docs/kit-progetto/PRIMO-MESSAGGIO.md su un progetto finto (niente GitHub vero: origin è una cartella)
+ set -eo pipefail
+-P=/tmp/claude-0/s/221577547265/scratchpad; M=/home/user/Skill-Pannello-Claude/archivio/C17/primo-messaggio.md; T=$(mktemp -d $P/primo-XXXX); K=$T/kit-casa; cd $T
++P=/tmp/claude-0/s/221577547265/scratchpad; M=/home/user/Skill-Pannello-Claude/docs/kit-progetto/PRIMO-MESSAGGIO.md; T=$(mktemp -d $P/primo-XXXX); K=$T/kit-casa; cd $T
+ git init -q --bare origine.git; git clone -q origine.git prog 2>/dev/null; cd prog; git config user.name Prova; git config user.email p@example.com
+ git checkout -q -b claude/lavoro; mkdir -p .claude; echo claude/lavoro > .claude/ramo-di-lavoro.txt; printf '# Progetto finto\n' > CLAUDE.md; echo '{"permissions":{"allow":[]},"hooks":{}}' > .claude/settings.json; git add -A; git commit -qm inizio; git push -q -u origin claude/lavoro
+ # passo 1 e 2: i comandi presi dal messaggio, parola per parola
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 41ce7f1..2b6d68e 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -79,6 +79,7 @@ solo-se-manca  docs/STORIA-REGOLE.md
+ uguale  docs/kit-progetto/CAMBIO-ACCOUNT.md
+ uguale  docs/kit-progetto/LEGGIMI-AGGIORNA.md
+ uguale  docs/kit-progetto/PREFERENZE-CHAT.txt
++uguale  docs/kit-progetto/PRIMO-MESSAGGIO.md
+ uguale  docs/kit-progetto/PROPOSTE.md
+ uguale  docs/kit-progetto/REGOLE.md
+ uguale  docs/kit-progetto/VERSIONE
+diff --git a/archivio/C17/primo-messaggio.md b/docs/kit-progetto/PRIMO-MESSAGGIO.md
+similarity index 83%
+rename from archivio/C17/primo-messaggio.md
+rename to docs/kit-progetto/PRIMO-MESSAGGIO.md
+index 8a8a29b..294ee75 100644
+--- a/archivio/C17/primo-messaggio.md
++++ b/docs/kit-progetto/PRIMO-MESSAGGIO.md
+@@ -1,4 +1,6 @@
+-# Primo messaggio del kit (K20) · uguale per tutti i progetti · provato su due progetti finti il 21/12/2026 (ultima prova il 22/12 dal nuovo indirizzo `kit-ynoy`, col Kit 113: installato al primo colpo, 224 secondi) · si manda da «Ciao» in giù, senza cambiarlo · non va a RVC (K30) né alla casa del kit
++# Primo messaggio del kit: accende l'aggiornamento automatico in un progetto
++
++Per la chat di un progetto dove Mario incolla la riga col link a questo file (K20). Leggilo intero, poi fai i passi nell'ordine. Se nella sua riga ci sono forma e sigla dei titoli, a kit installato mettile in `.claude/progetto.json`: `"titoli": {"forma": "…", "sigla": "…"}` (le altre voci restano). Provato su un progetto finto col Kit 122 il 23/12/2026.
+ 
+ Ciao. Questo messaggio viene dalla casa del kit. Accende qui l'aggiornamento automatico del kit: poi ogni kit nuovo si installa da solo. Fai i passi in ordine. Se un passo non riesce o un permesso viene negato, fermati lì e dillo a Mario: non cercare un'altra strada. Niente push forzati, niente comandi che cancellano. Nel rapporto finale niente nomi di persone, indirizzi o chiavi. Dove c'è `K=…` metti il percorso intero di una cartella nuova nella tua scratchpad, fuori dal progetto, sempre la stessa.
+ 
+@@ -11,7 +13,7 @@ for v in KIT_URL RVC_KIT_URL RVC_KIT_TOKEN; do printenv "$v" >/dev/null && echo
+ Aggiungi a parole: quali altri progetti stanno sotto lo stesso account di GitHub (dividono i minuti); su quale dei due account Claude lavori; se `.claude/settings.json` ha hook che sono solo di questo progetto. Tre cose da dire a Mario nella domanda del passo 4, se ci sono: un giro di GitHub che parte a ogni push su `tools/` o `.claude/` (il commit del kit parte col tuo push: costerebbe minuti a questo progetto); il ramo diverso da `ramo-di-lavoro.txt` (l'hook lavora solo sul ramo di lavoro); `RVC_KIT_URL` presente (va tolta dall'ambiente: fa leggere la fonte vecchia ai comandi a mano).
+ 
+ **1 · La rete.** `python3 -I -c "import urllib.request as u; r = u.urlopen('https://raw.githubusercontent.com/Kur0ChanX/kit-ynoy/claude/kit-ramo-definitivo/casa/pubblicata.json', timeout=15); print(r.status, r.read().decode())"`
+-Deve stampare `200` e il numero del kit. Se no, fermati qui (si ferma solo questo progetto). A Mario il passo a mano: apre <https://claude.ai/code>, sceglie l'ambiente di questo progetto, lo modifica e in «Network access» mette «Limited» con «Allow package managers» acceso, oppure scrive `raw.githubusercontent.com` in «Allowed domains». Poi rilanci il comando.
++Deve stampare `200` e il numero del kit. Se no, fermati qui (si ferma solo questo progetto). **Se è 404**, rilancia con un file pubblico qualunque (`https://raw.githubusercontent.com/github/gitignore/main/Python.gitignore`): 404 anche lì = nell'ambiente c'è una chiave vecchia salvata per quel sito, che il proxy aggiunge a ogni richiesta. Il kit è pubblico e non la usa: controlla che nessun programma del progetto legga file privati da lì, poi Mario apre l'ambiente (menu nella barra del titolo della chat, «Edit»), in «Network secrets» toglie la voce `raw.githubusercontent.com` e, se c'è, la variabile `RVC_KIT_TOKEN`. **Se la rete è chiusa**, a Mario il passo a mano: apre <https://claude.ai/code>, sceglie l'ambiente di questo progetto, lo modifica e in «Network access» mette «Limited» con «Allow package managers» acceso, oppure scrive `raw.githubusercontent.com` in «Allowed domains». Poi rilanci il comando.
+ 
+ **2 · Scarica tre file e controlla la loro sha256** (nel progetto non entra ancora niente). Devono uscire tre righe «sha256 giusta» e una riga col kit; con «KIT ROTTO» o un errore fermati:
+ ```bash
+@@ -41,7 +43,7 @@ Poi aggiungi DUE righe a `.claude/settings.json` con lo strumento Edit, mai con
+ - poi scrivi `docs/kit-progetto/KIT-FERMO.txt` (dentro: «Prova del fermo, si toglie al turno dopo»), se `.gitignore` non ha la riga `__pycache__/` aggiungila, fai commit dei file toccati, push, e chiudi il turno.
+ 
+ **6 · La prova del fermo, poi la prima installazione.** Al turno dopo: `python3 -I tools/installa-kit.py --serve` deve dire «no: fermo in questo progetto» e la cartella `.git/kit-aggiorna/` non deve esserci. Poi togli `KIT-FERMO.txt` (commit) e chiudi il turno: l'hook lavora da solo in sottofondo, per qualche minuto. Al messaggio dopo ti dà una riga:
+-- «KIT N pronto, NON installato: n file vogliono te»: la prima volta è normale. Fai a Mario la domanda che la riga chiede, poi unisci i file. Le righe di questo progetto restano. Nei file presi da un modello riempi i segnaposto: `grep -n '<OWNER>\|<NOME-REPO>\|<REPO>\|<RAMO>\|<PROGETTO>\|<ICONA>\|<ALTRI>\|<INDIRIZZO-ANTEPRIMA>'` sui file uniti non deve trovare niente (finché ne resta uno l'hook non installa e te lo ridice). Tolto `DA-UNIRE.txt` (commit), il resto si installa alla fine del turno.
++- «KIT N pronto, NON installato: n file vogliono te»: la prima volta è normale. Fai a Mario la domanda che la riga chiede, poi unisci i file. Le righe di questo progetto restano. Nei file presi da un modello riempi i segnaposto: `grep -nE '<(OWNER|NOME-REPO|REPO|RAMO|PROGETTO|ICONA|ALTRI|INDIRIZZO-ANTEPRIMA)>'` sui file uniti non deve trovare niente (finché ne resta uno l'hook non installa e te lo ridice). Tolto `DA-UNIRE.txt` (commit), il resto si installa alla fine del turno.
+ - «KIT N NON installato: prove rosse»: i file sono tornati com'erano. Guarda quali prove e correggi: di solito è la riga di un hook persa nell'unione di `.claude/settings.json`. Poi togli la riga da `docs/kit-progetto/ESITO-KIT.txt` (commit). L'hook riprova da solo dopo 2 ore, alla fine di un turno. Se va male ancora te lo ridice: dopo la seconda volta fermati e dillo a Mario.
+ - «KIT N installato da solo»: fatto. Se dopo 10 minuti non arriva nessuna riga e `.git/kit-aggiorna/stato.json` non c'è, l'hook non è partito: dillo a Mario.
+ 
+diff --git a/tools/registro.py b/tools/registro.py
+index e3fe4e7..f197da9 100644
+--- a/tools/registro.py
++++ b/tools/registro.py
+@@ -41,6 +41,7 @@ import statistics
+ import subprocess
+ import sys
+ import time
++import zoneinfo
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ 
+@@ -56,7 +57,7 @@ cc = _carica('cerca_chat', 'cerca-chat.py')
+ gt = _carica('gemello_token', 'gemello-token.py')
+ 
+ P = os.getcwd()  # cartella del progetto: la fissa main()
+-OGGI = datetime.date.today()
++OGGI = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome")).date()  # E89: in UTC, dopo mezzanotte, una voce di oggi pareva di un anno fa
+ DOC = re.compile(r"^(docs/|archivio/|\.claude/riassunti/)|\.(md|txt|png|jpg|jpeg|webp|mp4|webm|pdf)$", re.I)
+ Conta = collections.Counter
+ 
+diff --git a/tools/riproponi.py b/tools/riproponi.py
+index f6adf28..76fcac4 100644
+--- a/tools/riproponi.py
++++ b/tools/riproponi.py
+@@ -29,6 +29,13 @@ import os
+ import re
+ import subprocess
+ import sys
++import time
++
++# E89: tutto il programma in ora italiana, git compreso. In UTC, fra mezzanotte e le 2, «oggi» era ancora ieri: la domanda
++# appena scritta passava per vecchia (e la prova rossa annullava il kit nei progetti)
++os.environ['TZ'] = 'Europe/Rome'
++if hasattr(time, 'tzset'):
++    time.tzset()
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ RADICE = os.path.dirname(QUI)
+diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
+index 5824571..9ec20f4 100644
+--- a/tools/test-domande-chiare.py
++++ b/tools/test-domande-chiare.py
+@@ -306,7 +306,7 @@ os.remove(IMPOSTAZIONI)
+ # Mario, le domande e le cose da fare di QUESTA chat ancora aperte tornano in fondo (tools/riproponi.py)
+ c, err = stop("❓ DOMANDE\n**DOMANDA B14 · 🔁 te la ripropongo** · Quale colore?\n1 · Verde\n2 · Blu")
+ controlla(c == 0 and not err, "C16: domanda riproposta (🔁) già controllata quando è nata: niente «poco chiara»", f"{c} {err}")
+-oggi = time.strftime("%d/%m")
++oggi = __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Europe/Rome")).strftime("%d/%m")  # E89
+ open(os.path.join(TMP, "docs", "DA-FARE.md"), "w").write(
+     f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
+ VISTA = os.path.join(GITDIR, "riproposta-vista.json")
+diff --git a/tools/test-riproponi.py b/tools/test-riproponi.py
+index c27b953..3c42123 100644
+--- a/tools/test-riproponi.py
++++ b/tools/test-riproponi.py
+@@ -1,7 +1,11 @@
+ #!/usr/bin/env python3
+ # Prova di tools/riproponi.py (C16, Mario 20/12: «me le deve riproporre in fondo alla chat»): una domanda e una cosa da
+ # fare della chat, 🛑 prima, a giro; mai i controlli 🔎 né le righe di altre chat. Uso: python3 -I tools/test-riproponi.py
+-import os, subprocess, sys, tempfile
++import os, subprocess, sys, tempfile, time
++
++FUORI = dict(os.environ)               # il programma parte con l'orologio della macchina…
++os.environ["TZ"] = "Europe/Rome"       # …la prova conta i giorni in ora italiana (E89)
++time.tzset()
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ ATTREZZO = os.path.join(QUI, "riproponi.py")
+@@ -37,7 +41,7 @@ TITOLO = "📒 🧩 Casa del Kit r3 · lavoro"
+ 
+ def lancia(*extra, titolo=TITOLO):
+     r = subprocess.run([sys.executable, "-I", ATTREZZO, "--titolo", titolo, "--progetto", P, "--sessione", "prova", *extra],
+-                       capture_output=True, text=True, timeout=30)
++                       capture_output=True, text=True, timeout=30, env=FUORI)
+     return r.returncode, r.stdout, r.stderr
+ 
+ 
+diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
+index a6f696f..dfa8ffc 100644
+--- a/tools/test-tutte-le-prove.py
++++ b/tools/test-tutte-le-prove.py
+@@ -195,4 +195,21 @@ with tempfile.TemporaryDirectory() as base:
+     controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo 1 s" in u and "test-pacchetto-nuovo" not in u,
+               "10 test-pacchetto-nuovo non scade col tetto corto, le altre sì", u)
+ 
++# 11 · E89: ogni prova gira con un orologio dove NON è il giorno italiano, qualunque sia l'ora: un programma che prende
++# «oggi» dalla macchina è rosso qui, non a mezzanotte in un progetto. Si guardano tutte le 24 ore, senza aspettarle
++with tempfile.TemporaryDirectory() as base:
++    d = nuova(base, "orologio", giorno="import datetime, zoneinfo\n"
++              "roma = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')).date()\n"
++              "print('SPIA-GIORNO'); raise SystemExit(0 if datetime.date.today() != roma else 1)")
++    c, u = gira(d)
++    controlla(c == 0, "11 dentro una prova «oggi» della macchina non è il giorno italiano", u)
++import datetime as _dt, importlib.util as _iu, zoneinfo as _zi
++_s = _iu.spec_from_file_location("tlp", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tutte-le-prove.py"))
++_m = _iu.module_from_spec(_s); _s.loader.exec_module(_m)
++for mese in (1, 7):  # ora solare e ora legale
++    for ora in range(24):
++        roma = _dt.datetime(2026, mese, 15, ora, 59, tzinfo=_zi.ZoneInfo("Europe/Rome"))
++        la = roma.astimezone(_zi.ZoneInfo(_m.altro_giorno(ora)))
++        controlla(la.date() != roma.date(), f"11 alle {ora}:59 di un giorno del mese {mese}: altro giorno", la)
++
+ print(f"OK · {ok_n} controlli · ERRORI 0")
+diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
+index 6c97eb5..3722af3 100644
+--- a/tools/tutte-le-prove.py
++++ b/tools/tutte-le-prove.py
+@@ -6,6 +6,7 @@
+ # senza tastiera e in un gruppo di processi suo: a tempo scaduto si ferma tutto il gruppo, figli compresi (E27).
+ # A giro finito l'esito va in .git/ (tools/lavoro.py): `lavoro.py firma` rifiuta il commit se è rosso o vecchio (E44).
+ import argparse
++import datetime
+ import glob
+ import os
+ import queue
+@@ -15,6 +16,7 @@ import sys
+ import tempfile
+ import threading
+ import time
++import zoneinfo
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ CODA = 5          # righe mostrate di una prova rossa
+@@ -35,6 +37,13 @@ def ferma(p):
+         pass
+ 
+ 
++def altro_giorno(ora=None):
++    """Il fuso dove adesso NON è il giorno italiano. E89: «oggi» preso dall'orologio della macchina era rosso solo da
++    mezzanotte alle 2, nei progetti; così è rosso qui, a ogni ora, prima che il kit esca."""
++    ora = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome")).hour if ora is None else ora
++    return "Etc/GMT+12" if ora < 12 else "Etc/GMT-14"
++
++
+ def lancia(percorso, tempo, radice):
+     inizio = time.monotonic()
+     with tempfile.TemporaryFile() as uscita:
+@@ -42,7 +51,8 @@ def lancia(percorso, tempo, radice):
+                              stderr=subprocess.STDOUT, cwd=radice, start_new_session=True,
+                              # senza la cartella del progetto vero: gli hook rotti apposta dalle prove non sporcano il suo
+                              # .git/hook-guasti.log (B385), e il giro è uguale lanciato a mano o da un hook
+-                             env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
++                             env={**{k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"},
++                                  "TZ": altro_giorno()})
+         with _lucchetto:
+             _vivi.add(p)
+         scaduto = False
