@@ -37,8 +37,10 @@ def leggi(d, rel):
     return open(p, encoding="utf-8").read() if os.path.isfile(p) else None
 
 
-def manifesto(*da):
-    scrivi(CASA, KP + "MANIFESTO.json", json.dumps({"file": [{"percorso": x, "da": x} for x in da]}))
+def elenco(*da):
+    """casa/elenco.txt coi testi `da`: un modello si scrive col nome che avrà nel progetto."""
+    m = "casa/modelli/"
+    scrivi(CASA, "casa/elenco.txt", "".join(f"modello  {x[len(m):-len('.modello')]}\n" if x.startswith(m) else f"uguale  {x}\n" for x in da))
 
 
 def lancia(*a):
@@ -54,15 +56,18 @@ def tutto(d):
 for d in (CASA, LA):
     os.makedirs(d)
     git(d, "init", "-q", "-b", "main")
+SERVONO = ("tools/manifesto-kit.py", "tools/test-manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py")
 KIT = ("tools/uno.py", "casa/modelli/CLAUDE.md.modello", KP + "REGOLE.md", KP + "VERSIONE")
-for p in KIT + ("tools/manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py", "casa/elenco.txt",
-                "casa/fuori-dal-kit.txt", "casa/tolti.txt", "casa/modelli/valori-finti.json"):
+for p in KIT + SERVONO + ("casa/modelli/valori-finti.json",):
     scrivi(CASA, p, f"testo di {p}\n")
+scrivi(CASA, "casa/fuori-dal-kit.txt", "\n".join(SERVONO + ("tools/solo-qui.py",)) + "\n")
+scrivi(CASA, "casa/tolti.txt", "# niente\n")
 scrivi(CASA, KP + "REGOLE.md", "# Regole · Kit 9\n- una\n")
 for p in ("archivio/messaggi-mario/2026-12.md", "docs/DA-FARE.md", ".claude/settings.json", "proposte/a.md", "tools/solo-qui.py"):
     scrivi(CASA, p, "segreto della casa\n")
 scrivi(CASA, "casa/nomi-privati.txt", "# nomi che non escono\nProgetto Segreto\nalbergo.invalid\n")
-manifesto(*KIT)
+elenco(*KIT)
+scrivi(CASA, KP + "MANIFESTO.json", json.dumps({"file": []}))  # vecchio: dopo il cambio lo scrive solo il robot di là
 os.chmod(os.path.join(CASA, "tools", "uno.py"), 0o755)
 for p, t in ((KP + "REGOLE.md", "# Regole · Kit 100\n- vecchia\n"), (KP + "VERSIONE", "Kit 100\n"), ("casa/pubblicata.json", "{}\n"),
              ("casa/esito.json", "{}\n"), (".github/workflows/pubblica.yml", "robot\n"), ("README.md", "ciao\n"), ("tools/vecchio.py", "via\n")):
@@ -76,7 +81,7 @@ c, u = lancia()
 controlla(c == 0 and "tolti 1: tools/vecchio.py" in u, "copia: dice nuovi, cambiati, tolti", u)
 di_la = tutto(LA)
 controlla(not any("segreto della casa" in (t or "") for t in di_la.values()) and "casa/nomi-privati.txt" not in di_la, "diari, impostazioni e lista dei nomi non escono", sorted(di_la))
-controlla(set(di_la) - {"tools/vecchio.py"} == set(KIT) | {"tools/manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py",
+controlla(set(di_la) - {"tools/vecchio.py"} == set(KIT) | set(SERVONO) | {
           "casa/elenco.txt", "casa/fuori-dal-kit.txt", "casa/tolti.txt", "casa/modelli/valori-finti.json", "casa/pubblicata.json", "casa/esito.json",
           ".github/workflows/pubblica.yml", "README.md"}, "di là c'è la lista chiusa e niente di più", sorted(di_la))
 controlla(di_la[KP + "REGOLE.md"] == "# Regole · Kit 100\n- una\n", "REGOLE: testo nuovo, prima riga di là", di_la[KP + "REGOLE.md"])
@@ -95,13 +100,21 @@ c, u = lancia()
 controlla(c == 1 and "tools/uno.py:2: «Progetto Segreto»" in u and tutto(LA) == prima, "nome privato: fermo, col posto giusto, e di là niente cambia", u)
 scrivi(CASA, "tools/uno.py", "x\n")
 for cattivo in ("archivio/messaggi-mario/2026-12.md", "docs/DA-FARE.md", ".claude/settings.json", "proposte/a.md", "casa/nomi-privati.txt"):
-    manifesto(*KIT, cattivo)
+    elenco(*KIT, cattivo)
     c, u = lancia()
     controlla(c == 1 and f"{cattivo}: non può uscire" in u and tutto(LA) == prima, f"{cattivo} infilato nell'elenco: fermo", u)
 os.symlink(os.path.join(CASA, "archivio", "messaggi-mario", "2026-12.md"), os.path.join(CASA, "tools", "finto.py"))
-manifesto(*KIT, "tools/finto.py")
+elenco(*KIT, "tools/finto.py")
 controlla(lancia()[0] == 1 and "è un link" in lancia()[1], "link verso un diario: fermo", lancia()[1])
-manifesto(*KIT)
+os.remove(os.path.join(CASA, "tools", "finto.py"))
+elenco(*KIT)
+scrivi(CASA, "tools/nuovo.py", "nuovo\n")
+c, u = lancia()
+controlla(c == 1 and "tools/nuovo.py" in u and tutto(LA) == prima, "file nuovo fuori dai due elenchi: fermo", u)
+elenco(*KIT, "tools/nuovo.py")
+c, u = lancia()
+controlla(c == 0 and leggi(LA, "tools/nuovo.py") == "nuovo\n", "file nuovo del kit col MANIFESTO vecchio: parte lo stesso", u)
+prima = tutto(LA)
 os.remove(os.path.join(CASA, "casa", "nomi-privati.txt"))
 controlla(lancia()[0] == 1 and tutto(LA) == prima, "senza la lista dei nomi non parte")
 shutil.rmtree(T, ignore_errors=True)

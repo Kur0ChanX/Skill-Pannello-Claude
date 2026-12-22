@@ -1,30 +1,25 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 01:24 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+Ho capito: vuoi sapere che problema c'è a lasciare le tue frasi.
 
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
+**Nessuno, hai ragione tu.** Alle regole non fanno male, anzi mi aiutano a capirle. Volevo toglierle solo per **privacy**, perché nel progetto pubblico le può leggere chiunque.
 
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
+Ora ho cercato dentro le frasi: non c'è il nome dell'albergo né quello dei progetti. Parlano solo di come vuoi che lavori. Riscriverle costava token e rischiava di peggiorare le regole, quindi **restano parola per parola**.
 
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
+💡 **PARERE:** da togliere sono solo i nomi dei progetti e il sito dell'albergo, che stanno in altri punti dei file, più i codici …
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
 
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
+🛑 **DOMANDA B382, aggiornata** (non è nella pagina «Da fare»: qui lo strumento manca)
+📌 **Di cosa parliamo:** il kit avrà un progetto pubblico tutto suo, e questo diventerà privato. Quello che entra in un progetto pubblico resta nella sua storia, quindi pulisco prima.
 
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
+**Cosa tolgo prima di renderlo pubblico?**
 
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+**1 · Solo i nomi dei progetti, il sito dell'albergo e i codici delle chat.**
+- 👍 Niente porta più all'albergo né ai progetti, e le regole restano come sono.
+- 👎 Chi legge vede il nome Mario e le tue frasi.
+- Costo: circa 70 mila token (stima).
+
+**2 · Come la 1, ma …

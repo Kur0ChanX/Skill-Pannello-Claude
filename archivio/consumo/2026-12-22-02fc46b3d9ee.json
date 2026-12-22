@@ -1,0 +1,72 @@
+{
+"account": "108763",
+"sessione": "02fc46b3d9ee",
+"giorno": "2026-12-22",
+"turni": 7,
+"peso": 4475059,
+"uscita": 226946,
+"contesto_max": 328114,
+"anomalie": [
+"31k token scritti in un turno",
+"102k token scritti in un turno",
+"34k token scritti in un turno"
+],
+"remota": "01WTjqUtM4X1",
+"aiutanti": 5,
+"strumenti": 121,
+"motori": {
+"opus": 2780577,
+"fable": 1694482
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+120,
+16261884,
+478643,
+0,
+111193
+],
+"fable": [
+66,
+6786431,
+349606,
+0,
+115753
+]
+},
+"costo": 20.8875,
+"costo_fredde": 5.0028,
+"memoria_scaduta": 4,
+"ricreati": 432276,
+"fredde": [
+[
+101,
+0,
+0
+],
+[
+128,
+4,
+1
+],
+[
+196,
+0,
+0
+],
+[
+115,
+0,
+0
+]
+],
+"blocchi": {
+"Stop 17 · There are 1 unpushed commit(s)": 1
+},
+"esempi_blocchi": {
+"Stop 17 · There are 1 unpushed commit(s)": [
+"01:02 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+]
+}
+}
