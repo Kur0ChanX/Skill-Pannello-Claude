@@ -63,7 +63,7 @@ LETTORE_CF = r"^\s*(?:cd\s+[\w./-]+\s*&&\s*)?node\s+tools/cloudflare/lettore\.mj
 CHIAVE_CF = r"CLOUDFLARE_LETTURA"
 RETE = (r"(?:^|[\s;&|(`/=])(?:curl|wget|https?|nc|ncat|netcat|socat|openssl|telnet|ssh|python3?|node|npx|deno|bun"
         r"|chromium|chrome|google-chrome|playwright|lynx|w3m|links|aria2c)\b")
-STAMPA_AMBIENTE = INIZIO + r"(?:env|printenv|export\s+-p|declare\s+-[a-zA-Z]*x|set)\s*(?:$|[|;&>)])"
+STAMPA_AMBIENTE = INIZIO + r"(?<![\w.]\()(?:env|printenv|export\s+-p|declare\s+-[a-zA-Z]*x|set)\s*(?:$|[|;&>)])"   # non «nome(set)» di Python
 # Parole che fanno saltare i workflow di un push (documentazione di GitHub Actions, «Skipping workflow runs»).
 SALTA_CI = r"\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks:\s*true"
 

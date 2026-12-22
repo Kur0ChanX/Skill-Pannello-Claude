@@ -125,7 +125,7 @@ def main(argv):
         gruppo = (f'URGENTE: {" ".join(urgente.split())} · ' if urgente else '') + '; '.join(cosa for _, cosa in reversed(fermi))
         with open(FILE, 'w', encoding='utf-8') as f:
             f.write(scrivi_riga(testo, USCITE, f'- {t:%d/%m/%Y %H:%M} · {gruppo}'))
-        print(f'chiesta: {len(fermi)} pezzi escono col prossimo push')
+        print(f'chiesta: {len(fermi)} pezzi escono col prossimo push, se il sì è già nell\'archivio dei messaggi (sennò il robot dice «attesa» e tace)')
         return 0
     print(__doc__.split('\n\n')[1])
     return 2

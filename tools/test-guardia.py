@@ -68,6 +68,8 @@ BASH = [
     ("cd /home/user/RVC && node tools/pocket/lettore.mjs osserva --uscita /tmp/p > /tmp/p.log 2>&1", "passa"),
     ("grep -n hotelcinquestelle docs/DA-FARE.md", "passa"), ("[ -n \"$POCKET_URL\" ] && echo sì", "passa"),
     ("env CI=1 npm run prove > /tmp/p.log 2>&1", "passa"), ("set -e; npm ci", "passa"),
+    # C19 G8 (22/12): «nome(set)» è una chiamata di Python scritta in un heredoc, non il comando `set` fra parentesi
+    ("python3 -I - <<'E'\nd = collections.defaultdict(set)\nE", "passa"), ("x=$(set)", "deny"), ("(set)", "deny"), ("echo a; (env)", "deny"),
     ("git commit -m 'Pocket: guardia di hotelcinquestelle'", "passa"),
     # F04: mai «[skip ci]» nei commit (i workflow su push hanno già `paths`; nello squash GitHub lo incolla e main non pubblica)
     ("git commit -m 'Archivio 510: tetto delle parole [skip ci]'", "deny"), ("git add -A && git commit -qm 'Catene: x [skip ci]'", "deny"),
