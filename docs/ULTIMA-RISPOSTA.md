@@ -1,30 +1,10 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 09:27 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+✅ **FATTO**
+- **Il Kit 107 è uscito** con le tre correzioni. L'ho riscaricato da fuori: 185 file giusti su 185.
+- **Forme approvate, titoli nuovi a metà.** Il programma che li compone è scritto e le sue prove sono verdi. Adesso aggiorno le altre prove e le regole scritte.
 
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
-
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
-
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
-
-## Domande a Mario
-
-❓ **DOMANDE**
-
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
-
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
-
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+───
+💡 **PARERE**
+- **Le chat non sprecheranno tentativi.** Se una scrive il titolo alla vecchia maniera, il programma lo gira da solo nella forma nuova.
+- **Prima i titoli, poi il kit pubblico.** Aprendo il pubblico adesso, i titoli nuovi arriverebbero agli altri progetti molto più tardi. Quindi la riga da incollare per …
