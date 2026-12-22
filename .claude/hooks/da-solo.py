@@ -472,6 +472,9 @@ def chiuso(c):
     return bool(FINITO.search(c))
 
 
+NOME_SFONDO = re.compile(r"(?:running in background with ID|agentId):\s*([\w-]+)")
+
+
 def id_finito(c):
     m = re.search(r"<tool-use-id>\s*([\w-]+)\s*</tool-use-id>", c)
     return m.group(1) if m and chiuso(c) else None
@@ -487,6 +490,7 @@ def decidi(dati):
     prima = json.dumps(s, sort_keys=True)
     righe, inizio, chiave = turno(dati["transcript_path"])
     aperti = dict(s.get("aperti") or {})  # lavori in sottofondo: id → ora del lancio (anche fra un turno e l'altro)
+    nomi = dict(s.get("nomi") or {})  # nome del lavoro in sottofondo (lo usa TaskStop) → id del lancio
     lanci, letture, finiti = {}, set(), set()  # id del lancio → ora; id delle ReadNotifications; id finiti
     testi, strumenti, sveglia = [], [], None
     if inizio == "sveglia":
@@ -517,6 +521,9 @@ def decidi(dati):
                 if tid in lanci and x.get("is_error"):  # lancio rifiutato: niente in sottofondo (difetto E)
                     lanci.pop(tid)
                     aperti.pop(tid, None)
+                nome_suo = NOME_SFONDO.search(testo_di(x.get("content"))) if tid in lanci else None
+                if nome_suo:
+                    nomi[nome_suo[1]] = tid
                 if tid in letture and "scheduled trigger" in json.dumps(x.get("content"), ensure_ascii=False):
                     sveglia = None  # la sveglia è suonata a metà turno ed è stata letta (difetto I)
                     s.pop("sveglia_fino", None)
@@ -533,6 +540,8 @@ def decidi(dati):
                         except Exception:
                             rit = 1
                         sveglia = quando + D.timedelta(minutes=rit + 3)
+                    elif nome == "TaskStop":  # fermato da me: la notizia «finito» non arriva mai (22/12, contato aperto 4 ore)
+                        finiti.add(nomi.get(str(inp.get("task_id") or inp.get("shell_id") or "")))
                     elif nome == "ReadNotifications":
                         letture.add(tid)
                     elif nome in SFONDO_NOMI or (nome in AIUTANTI and inp.get("run_in_background") is not False) \
@@ -543,7 +552,7 @@ def decidi(dati):
         aperti.pop(tid, None)
     for tid in [k for k, v in aperti.items() if (data(v) or MAI) < ora - D.timedelta(hours=ORE_SFONDO)]:
         aperti.pop(tid)  # mai visto finire: dopo 4 ore non conta più
-    s["aperti"] = aperti
+    s["aperti"], s["nomi"] = aperti, {k: v for k, v in nomi.items() if v in aperti}
     if sveglia:
         s["sveglia_fino"] = sveglia.isoformat()
     ultimo = str(dati.get("last_assistant_message") or "").strip()

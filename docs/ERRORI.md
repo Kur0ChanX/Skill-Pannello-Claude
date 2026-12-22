@@ -69,3 +69,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E67** (21/12) Kit 91: `REGOLE.md` sopra il tetto, nessuna prova l'ha visto. Difesa: `tools/test-tetti.py`.
 - **E68** (21/12) Il kit si annullava nei progetti (segnaposto non riempiti, hook del progetto dato per difetto, secondo annullo muto): progetto finto troppo pulito. Difesa: il finto di `manifesto-kit.py` ha un hook suo e `INSTALLATO.txt`; prima di un invio, giro vero su un finto.
 - **E69** (22/12) Prova del kit rossa solo da mezzanotte all'una: data in UTC contro la data di Roma degli hook. Difesa: nelle prove la data come negli hook (`Europe/Rome`).
+- **E70** (22/12) La chat non metteva la sveglia per «1 lavoro in sottofondo» che non c'era: un comando fermato con TaskStop non manda la notizia «finito» e `da-solo.py` lo contava aperto 4 ore. Difesa: il fermo chiude il conto, 3 casi in `test-da-solo.py`.
