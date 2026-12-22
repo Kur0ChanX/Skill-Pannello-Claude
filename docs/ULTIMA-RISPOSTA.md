@@ -1,30 +1,11 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 10:58 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+Ho capito: vuoi corretto anche il conto doppio di RVC. **Causa trovata e corretta.** Manca il giro completo delle prove, che sta girando.
 
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
+✅ **FATTO**
+- **Difetto di RVC:** quando una chat ristampava a mano il promemoria del riassunto, il kit contava un riassunto in più. Ora ristampa l'ultimo e il numero non sale. L'ho provato anche sul registro vero di questa chat: resta r41.
+- **Kit 111 uscito, col nuovo indirizzo.** È anche a quello vecchio: un progetto di prova fermo al 108 l'ha trovato, si è aggiornato da solo e ora guarda `kit-ynoy`.
 
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
-
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
-
-## Domande a Mario
-
-❓ **DOMANDE**
-
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
-
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
-
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+───
+💡 **PARERE**
+RVC e Jona devono fare lo stesso …
