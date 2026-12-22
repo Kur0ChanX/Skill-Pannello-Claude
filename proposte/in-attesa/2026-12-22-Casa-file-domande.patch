@@ -1,0 +1,47 @@
+# Il controllo dei file nuovi (file-nuovi.py) non ferma più docs/domande/B<n>.txt, che scrive tools/domanda.py.
+# Successo: 4 fermate a vuoto su 12 dal 21/12 21:00 al 22/12 02:00 UTC. Prova: rossa prima, 79 controlli ok dopo; altri file in docs/domande/ restano fermati.
+# Classe: rossa. NON approvata: serve un sì di Mario a questo cambio. Si applica con: git apply <questo file>
+diff --git a/.claude/hooks/file-nuovi.py b/.claude/hooks/file-nuovi.py
+index 63508a4..950c0a0 100644
+--- a/.claude/hooks/file-nuovi.py
++++ b/.claude/hooks/file-nuovi.py
+@@ -7,7 +7,8 @@ Prima di un file nuovo in `docs/` ferma Claude UNA volta per quel file e chiede:
+   Write su un file di `docs/` che non c'è ancora;
+   Bash con `git add` o `git commit` mentre in `docs/` c'è un file nuovo (non ancora nel ramo), creato con un comando.
+ Liberi: `docs/lavori-in-corso/`, `docs/misure/`, `docs/piani-finiti/`, `docs/kit-progetto/`, `docs/richieste/` (file di lavoro
+-e il kit con le sue copie); i file che il kit stesso crea, `docs/CHI-FA-COSA.md`,
++e il kit con le sue copie); i file che il kit stesso crea, `docs/CHI-FA-COSA.md` e i blocchi delle domande
++`docs/domande/B<n>.txt` (li scrive tools/domanda.py; pagella del 22/12: 4 fermate a vuoto su 12),
+ e le copie `*.prima-del-kit` (kit 38.51, C511 p.7: fermavano l'installazione senza motivo).
+ Lo stesso file si ferma una volta sola (.git/file-nuovi-visti.json): al secondo tentativo passa.
+ Qualunque errore: silenzio, uscita 0.
+@@ -23,11 +24,12 @@ import sys
+ # nuovi di una versione futura), non solo il pacchetto
+ LIBERI = ('docs/lavori-in-corso/', 'docs/misure/', 'docs/piani-finiti/', 'docs/kit-progetto/', 'docs/richieste/')
+ DEL_KIT = ('docs/CHI-FA-COSA.md', 'docs/ACCOUNT.md', 'docs/GUIDE-GIUSTE.md')  # C511 p.7 p.15: li crea il kit (installazione)
++DOMANDA = re.compile(r'docs/domande/B\d+\.txt')
+ GIT_ADD = re.compile(r'\bgit\s+(?:-C\s+\S+\s+)?(?:add|commit)\b')
+ 
+ 
+ def da_controllare(rel):
+-    return (rel.startswith('docs/') and not rel.startswith(LIBERI) and rel not in DEL_KIT
++    return (rel.startswith('docs/') and not rel.startswith(LIBERI) and rel not in DEL_KIT and not DOMANDA.fullmatch(rel)
+             and not rel.endswith('.prima-del-kit'))
+ 
+ 
+diff --git a/tools/test-file-nuovi.py b/tools/test-file-nuovi.py
+index 0a1e185..353ba4f 100644
+--- a/tools/test-file-nuovi.py
++++ b/tools/test-file-nuovi.py
+@@ -70,6 +70,11 @@ try:
+                    "docs/CHI-FA-COSA.md", "docs/kit-progetto/REGOLE.md.prima-del-kit",
+                    "docs/ERRORI.md.prima-del-kit"):  # C511 p.7: file del kit e copie di prima del kit
+         controlla(hook(prog, "Write", {"file_path": os.path.join(prog, libero)}) == "", "libero: " + libero)
++    # Pagella del 22/12: 4 fermate su 12 erano il blocco di una domanda, che scrive tools/domanda.py (docs/domande/B<n>.txt).
++    scrivi(prog, "docs/domande/B388.txt")
++    controlla(hook(prog, "Bash", {"command": "git add -A && git commit -m 'B388'"}) == "", "blocco di una domanda B<n>.txt: passa")
++    controlla("docs/domande/IDEE.md" in hook(prog, "Write", {"file_path": os.path.join(prog, "docs/domande/IDEE.md")}),
++              "altro file in docs/domande/: fermato")
+     controlla(hook(prog, "Write", {"file_path": os.path.join(base, "fuori", "docs", "X.md")}) == "",
+               "fuori dal progetto: passa")
+ 
