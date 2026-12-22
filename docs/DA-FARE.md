@@ -18,6 +18,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 22/12 · 📒 Casa del Kit r46 · 📮 B419 · ❓ C14, metto nel kit queste tre correzioni? 1 · Sì, tutte e tre (consiglio) · 2 · Solo la prima · 3 · No, lascia com'è
 - 22/12 · 📒 Casa del Kit r46 · 📮 B418 · 👉 C20: rilanciare `/elenco` dal telefono (corretto alle 19:01 coi casi veri di Mario) e dire se va bene o cosa cambiare. Serve a pubblicare l'elenco per il telefono.
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: caricare dal computer il plugin di prova (solo dal computer: dal telefono l'app apre i connettori, che sono un'altra cosa), `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 

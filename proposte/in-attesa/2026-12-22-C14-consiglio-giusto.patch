@@ -21,14 +21,14 @@ index ed5c019..cffd002 100644
  
  
 diff --git a/tools/test-domanda.py b/tools/test-domanda.py
-index 2c300f1..d68dd88 100644
+index 2c300f1..b8fb1b8 100644
 --- a/tools/test-domanda.py
 +++ b/tools/test-domanda.py
 @@ -220,4 +220,29 @@ c, out, err = lancia(file_blocco("importante", GIUSTA.replace("il trasloco", "il
  controlla(c == 0 and [r for r in righe_zero(P) if "B349" in r] == mie and "aggiornata" in out,
            "rifatta senza --importante: data di oggi, il «❗» resta", out + err + "\n".join(righe_zero(P)))
  
-+# «← consiglio» accanto a una scelta (Jona 22/12, B38 e B40): vale quella, mai il numero della scelta dopo.
++# «← consiglio» accanto a una scelta (segnalato da un progetto, 22/12): vale quella, mai il numero della scelta dopo.
 +import importlib.util
 +
 +
