@@ -322,6 +322,31 @@ scrivi('b7.jsonl', tratto1 + [CONF('10:59')])
 (COPIE / 'b7' / 'ponte-pronto.json').write_text(json.dumps({'da': T('10:00'), 'a': T('10:30'), 'utente': [[T('10:01'), 'x']]}), encoding='utf-8')
 t = testo_di(lancia('dopo', ING('b7.jsonl'))[1])
 controlla('MANCA: indice → `python3 -I tools/cerca-chat.py --indice`' in t and 'INDICE DEL TRATTO' not in t, 'B2: ponte preparato senza indice → riga MANCA col comando')
+# 22/12/2026 (RVC Main, r71 → r73): il ponte rifatto a mano, quando la chat ha già ripreso (3 righe o più dopo il confine),
+# ristampa l'ultimo ponte: stesso tratto, stesso numero, stessa versione. Prima ne contava uno nuovo.
+def a_mano(nome, modo='dopo'):
+    r = subprocess.run([sys.executable, '-I', str(HOOK), modo, '--a-mano', '--registro', str(d / nome)],
+                       capture_output=True, text=True, env=AMB, cwd=d)
+    return r.stdout
+
+
+testa = lambda x: _re.search(r'PONTE DEL RIASSUNTO n\. (\d+).*?tratto ([^:]+:\d+)→', x).groups()  # la fine no: senza `prima` è l'ora vera, le ore del registro qui sono finte
+ripresa = [IO('11:01', 'riprendo', fine=False), U('11:02', 'ok'), IO('11:03', 'lavoro', fine=False), U('11:04', 'vai')]
+for nome_m, con_prima in (('m1.jsonl', True), ('m2.jsonl', False)):
+    scrivi(nome_m, tratto1)
+    if con_prima:
+        lancia('prima', ING(nome_m))
+    scrivi(nome_m, tratto1 + [CONF('10:59')])
+    vero = testo_di(lancia('dopo', ING(nome_m))[1])
+    scrivi(nome_m, tratto1 + [CONF('10:59')] + ripresa)
+    rifatto = a_mano(nome_m)
+    detto = 'con' if con_prima else 'senza'
+    controlla(testa(rifatto) == testa(vero), f'a mano ({detto} `prima`): stesso numero e stesso tratto ({testa(vero)} · {testa(rifatto)})')
+    controlla(testa(a_mano(nome_m)) == testa(vero) and f'PONTE DEL RIASSUNTO n. {testa(vero)[0]} ' in a_mano(nome_m, 'dopo2'),
+              f'a mano ({detto} `prima`) due volte, e la parte B: il numero non sale')
+    controlla(('`prima` non era partito' in rifatto) == (not con_prima), f'a mano ({detto} `prima`): «non era partito» solo se è vero')
+scrivi(nome_m, tratto1 + [CONF('10:59')] + ripresa + [CONF('11:59')])
+controlla(int(testa(testo_di(lancia('dopo', ING(nome_m))[1]))[0]) == int(testa(vero)[0]) + 1, 'dopo un ponte rifatto a mano, il riassunto vero seguente sale di 1')
 # C575 B3: parti nuove (in sospeso nella parte A; errori nuovi, skill e altri miei messaggi nella parte B)
 CHB = lambda m, i, nome, inp: {'type': 'assistant', 'timestamp': T(m), 'message': {'content': [{'type': 'tool_use', 'id': i, 'name': nome, 'input': inp}]}}
 b8 = [CONF('10:00'), U('10:01', 'vai'),

@@ -13,7 +13,7 @@ Due momenti, due hook (guida ufficiale `code.claude.com/docs/en/hooks`, letta il
   erede <catena> · lo stato vero della catena solo da GitHub, per la chat nuova che la continua.
   riprendi <mia> · per avvio-check: sessione fuori dalla tabella «## Catene» → una riga «CHAT NUOVA».
            In tutte e due: parti per importanza, ognuna col suo tetto; una parte che manca si scrive «MANCA».
-           `dopo --a-mano` e `dopo2 --a-mano [--registro FILE]`: lo stesso testo, semplice, per rifarlo a mano.
+           `dopo --a-mano` e `dopo2 --a-mano [--registro FILE]`: l'ultimo ponte, stesso numero, in testo semplice.
 Zero token del modello: registro della chat e git. Mai un blocco: ogni errore → silenzio.
 Collaudo Fable del 09/12 (15 buchi): corretti 1-12 e 15; aperti 13 (regole parola per parola), 14 (riassunto da fermo).
 """
@@ -344,6 +344,32 @@ def pronto_per(cc, percorso):
         pass
     p = dal_registro(cc, percorso, da, None)
     p['n'] = cc.numero_riassunto(percorso)  # C575 C3: dal diario, seme compreso
+    return {**VUOTO, **p}, True
+
+
+def rifatto(cc, percorso):
+    """`--a-mano`: l'ULTIMO ponte, ristampato. La chat di solito ha già ripreso (3 righe o più dopo il confine): per
+    `pronto_per` sarebbe un tratto nuovo, col numero e la versione su di 1 (RVC Main 22/12/2026: r71 → r73).
+    → (pronto, ripiego) come `pronto_per`, o None se il registro non ha ancora un riassunto."""
+    conf, totale = [], 0
+    for r in cc.righe(percorso):
+        if 'compactMetadata' in r:
+            conf.append((r.get('timestamp'), totale))
+        elif r.get('type') in ('user', 'assistant') and not r.get('isCompactSummary'):
+            totale += 1
+    if not conf:
+        return None
+    a, fine = conf[-1]
+    da = next((q for q, n in reversed(conf[:-1]) if fine - n >= 3), None)  # la stessa regola di cerca-chat `tratto_da`
+    try:
+        with open(os.path.join(cc.cartella(percorso), 'ponte-pronto.json'), encoding='utf-8') as f:
+            p = json.load(f)
+        if isinstance(p, dict) and p.get('da') == da and 'utente' in p:
+            return {**VUOTO, **p}, False
+    except (OSError, ValueError):
+        pass
+    p = dal_registro(cc, percorso, da, a)
+    p['n'] = sum(1 for r in cc.aggiorna_diario(percorso) if r.get('evento') == 'confine')
     return {**VUOTO, **p}, True
 
 
@@ -842,11 +868,11 @@ def parte_b(cc, percorso, p, ripiego):
     return componi([testa] + ([RIPIEGO] if ripiego else []) + [f'MANCA: {m}' for m in manca], [], altre)
 
 
-def ponte(ingresso, parte='A'):
+def ponte(ingresso, parte='A', a_mano=False):
     percorso = ingresso.get('transcript_path') or ''
     cc = cerca_chat()
     if cc and percorso and os.path.exists(percorso):
-        p, ripiego = pronto_per(cc, percorso)
+        p, ripiego = (rifatto(cc, percorso) if a_mano else None) or pronto_per(cc, percorso)
         if parte == 'A':
             try:
                 cc.scrivi_stato(percorso, da=p.get('da'), a=p.get('a') or adesso())
@@ -1047,7 +1073,7 @@ def main():
                       'niente titolo «r» e niente commit del contatore in .claude/riassunti/: non lavorare, di\' a Mario dove continuare.'}},
                       ensure_ascii=False))
             return 0
-        testo = ponte(ingresso, 'A' if modo == 'dopo' else 'B')
+        testo = ponte(ingresso, 'A' if modo == 'dopo' else 'B', a_mano='--a-mano' in args)
         if '--a-mano' in args:
             print(testo)
             return 0  # rifatto a mano: niente riga nel diario
