@@ -65,3 +65,10 @@
 - Decisioni da non rifare: Gemini gratuito; niente messaggi periodici per tenere sveglia una chat; Main più una chat fissa per ogni parte; lavoretti archiviati e riaperti se l'argomento torna.
 - Aiutanti e comandi in sottofondo aperti: nessuno.
 - Nello stesso messaggio alla Casa, un falso allarme: `domande-chiare.py` («Cose rimaste indietro») ripropone anche la voce 👉 nata nello stesso messaggio che la mostra per intero (visto con B3 il 21/12).
+
+## PUNTO ESATTO (22/12 02:00, sostituisce quelli sopra)
+- B3 CHIUSA: Mario 22/12 01:55 «fatto» = Preferenze v48 incollate (la sua pagina non la vedo: vale la sua parola). Detto alla Casa del Kit in un messaggio, col falso allarme di domande-chiare.
+- Preferenze v49 uscita intanto: una riga sola cambiata (promesse). Consiglio dato a Mario: non incollarla adesso, aspettare la casa nuova del kit (B381), che può cambiare l'ultima riga: così incolla una volta sola. Gliela dà la Casa.
+- B378 = 1 (Mario, nella Casa): «Main» è regola dal Kit 94. Qui il Kit 100 si installa da solo a fine turno (controllo ogni 2 ore): dopo, il titolo diventa «Main».
+- 22/12 9:15: PRIMA lettura Gemini nella sessione figlia, POI confronto schede, pacchetto `.skill` (name youtube) a Mario, prova d'uso di `/youtube`, giro completo e unione della PR 1. 503 → nessun nuovo tentativo. Uscita 2 → Mario riavvia la figlia.
+- Niente aspetta Mario in questa chat. Aiutanti e comandi in sottofondo: nessuno.
