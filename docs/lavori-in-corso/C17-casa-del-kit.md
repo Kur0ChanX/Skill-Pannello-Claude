@@ -947,5 +947,6 @@ Lettura a freddo dei limiti (18/12 · aiutante Opus, sola lettura: `archivio/C17
 - 22/12 19:41 · Voce «robot che rifà le prove»: superata dal repo separato (prova: Kit 118), chiusa senza cambi.
 - 22/12 19:43 · Domande «da chiedere» ricontrollate: 2 difese di C12 già nel kit dall'89, titoli nuovi già nel 108, «DA PROVARE» già tolto da REGOLE: tolte da Da fare. Vere rimaste: skill YouTube, sì senza postino, skill accesso di Jona, 3 proposte di leggi-video.
 - 22/12 19:46 · Skill YouTube letta (43 prove finte verdi, stato della sua chat del 22/12 10:29): la lettura vera con Gemini manca, aspetta la B6 di Mario in quella chat. Domanda sul kit rimandata a dopo.
+- 22/12 19:47 · «Postino»: già risolto da C565; il sì dato in un'altra chat resta non valido qui (scelta mia, detta a Mario).
 
-PUNTO ESATTO (22/12 19:46): 1) Mario: Preferenze v50 (B421), elenco (B420), B6 nella chat Skill. 2) Pezzo libero: domanda «sì dato in un'altra chat».
+PUNTO ESATTO (22/12 19:47): 1) Mario: B421, B420, B6 nella chat Skill. 2) Pezzo libero: richiesta 15/12 «pubblica da solo deve fare le scelte migliori in autonomia»: controllare cosa c'è già e cosa manca.
