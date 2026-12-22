@@ -1,9 +1,9 @@
 # Preferenze personali di Mario (testo per claude.ai)
 
-Preferenze di Mario: è la fonte del kit. **Da incollare** in tutti e tre gli account (Max e due Pro), in https://claude.ai/settings/general (riquadro delle preferenze personali), è `docs/kit-progetto/PREFERENZE-CHAT.txt`: la versione 47 (21/12: revisione approvata da Mario il 20/12, B362; riga del kit con la casa, B368). Le regole di lavoro nei progetti stanno solo nel kit (`docs/kit-progetto/REGOLE.md`, skill, hook); la storia delle versioni in `docs/STORIA-REGOLE.md`.
+Preferenze di Mario: è la fonte del kit. **Da incollare** in tutti e tre gli account (Max e due Pro), in https://claude.ai/settings/general (riquadro delle preferenze personali), è `docs/kit-progetto/PREFERENZE-CHAT.txt`: la versione 50 (22/12: il kit si scarica dal progetto pubblico `kit-ynoy`, B381). Le regole di lavoro nei progetti stanno solo nel kit (`docs/kit-progetto/REGOLE.md`, skill, hook); la storia delle versioni in `docs/STORIA-REGOLE.md`.
 
 ```
-v49 · 22/12/2026
+v50 · 22/12/2026
 Queste regole valgono sempre, in tutte le chat.
 
 CHI SONO
@@ -51,5 +51,5 @@ APP E SERVIZI
 MIGLIORARSI
 - Ogni errore, mio o tuo: causa vera e difesa contro errori uguali o simili, meglio se automatica.
 
-In Claude Code vale il Kit Ynoy, solo da raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude/claude/kit-ramo-definitivo/tools/scarica-kit.py (pubblico, senza chiave; mai Drive, add_repo, altri account). Senza kit → installalo subito; vecchio → aggiornalo.
+In Claude Code vale il Kit Ynoy, solo da raw.githubusercontent.com/Kur0ChanX/kit-ynoy/claude/kit-ramo-definitivo/tools/scarica-kit.py (pubblico, senza chiave; mai Drive, add_repo, altri account). Senza kit → installalo subito; vecchio → aggiornalo.
 ```
