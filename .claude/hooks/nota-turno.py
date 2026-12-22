@@ -126,10 +126,42 @@ def finali(registro):
     return out
 
 
+# C20 (Mario 22/12 «la domanda mi interessa in fondo alla pagina»): un link apre la chat sull'ultimo messaggio; se la chat
+# scrive ancora dopo una domanda senza risposta, il messaggio si chiude con la domanda in breve, coi numeri già letti.
+ANCORA = re.compile(r'^[\s>*_]*🔁[\s*_]*ANCORA APERTA\b.*(?:\n(?!\s*(?:───|⚙️|⚠️)).*)*', re.M)
+RIPETE = re.compile(r'🔁|te la ripropongo|la più importante fra le altre|una rimasta indietro')
+
+
+def ancora_aperte(gitdir, progetto):
+    """→ «🔁 ANCORA APERTA · B<n> · domanda» e le scelte senza pro e contro, per le domande dell'ultimo blocco ❓ che Mario ha
+    letto e a cui non ha risposto (non ha più scritto, la riga è ancora in Da fare); '' = niente."""
+    try:
+        with open(os.path.join(gitdir, 'domande-ultime.json'), encoding='utf-8') as f:
+            ultime = json.load(f)
+        if ultime.get('segno') != os.path.getmtime(os.path.join(gitdir, 'scorta-msg.md')):
+            return ''
+        with open(os.path.join(progetto, 'docs', 'DA-FARE.md'), encoding='utf-8') as f:
+            aperte = set(re.findall(r'^\s*- .*?📮 B(\d+) · ❓', f.read(), re.M))
+    except (OSError, ValueError, AttributeError):
+        return ''
+    out, dentro = [], None
+    for r in str(ultime.get('testo') or '').split('\n'):
+        r = re.sub(r'[*_`>]', '', r).strip().lstrip('-• ')
+        m = re.match(r'(?:🔁\s*)?DOMANDA\b\s*(?:B(\d+))?(.*)', r)
+        if m:
+            dentro = {'n': m[1], 'titolo': RIPETE.sub('', m[2]).strip(' ·🛑❗️'), 'scelte': []} if m[1] in aperte else None
+            out += [dentro] if dentro else []
+        elif dentro and r.startswith('📌') and not dentro['titolo']:
+            dentro['titolo'] = re.sub(r'^📌\s*(?:Di cosa parliamo:)?\s*', '', r)[:110]
+        elif dentro and re.match(r'\d+ · ', r):
+            dentro['scelte'].append('- ' + re.split(r'\s*(?:👍|👎|Pro:|Contro:)', r)[0].rstrip(' .'))
+    return '\n\n'.join(f"**🔁 ANCORA APERTA · B{d['n']} · {d['titolo']}**\n" + '\n'.join(d['scelte']) for d in out)
+
+
 def righe_piene(testo):
-    """→ le righe che dicono qualcosa (30 lettere o più), senza segni e senza il fondo «Aspettano te»."""
+    """→ le righe che dicono qualcosa (30 lettere o più), senza segni e senza il fondo («Aspettano te», «ANCORA APERTA»)."""
     out = []
-    for r in FONDO.sub('', testo).split('\n'):
+    for r in ANCORA.sub('', FONDO.sub('', testo)).split('\n'):
         r = ' '.join(re.sub(r'[*_`>#|]', ' ', r).split()).lstrip('-•· ')
         if len(r) >= 30 and not r.startswith(('⚙️', '🧠', '🔁', '📌')):
             out.append(r)
@@ -155,6 +187,12 @@ def stop(dati):
         except OSError:
             segno = 0
         scrivi(os.path.join(os.path.dirname(file), 'fondo-visto.json'), {'segno': segno, 'fondo': m.group(0).strip()})
+    breve = ancora_aperte(os.path.dirname(file), os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or '.') if file else ''
+    mancano = [n for n in re.findall(r'ANCORA APERTA · B(\d+)', breve) if not re.search(rf'\bB{n}\b', FONDO.sub('', testo))]
+    if mancano:
+        ferma('domanda-in-fondo', 'In fondo al messaggio mancava la domanda ancora aperta: B' + ', B'.join(mancano) + '. Mario apre '
+              'la chat e la cerca lì (22/12). Al prossimo messaggio copia il FONDO di tools/fine-turno.py («🔁 ANCORA APERTA»).',
+              str(dati.get('session_id') or ''))
     doppie = ripetute(testo, finali(dati.get('transcript_path') or ''))
     if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo))):
         ferma('doppione', f'Hai ripetuto a Mario {len(doppie)} righe che aveva già letto senza aver scritto in mezzo («'

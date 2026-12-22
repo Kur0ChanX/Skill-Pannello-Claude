@@ -240,7 +240,8 @@ def main():
         pezzi.insert(1 if da_fare else 0, 'GIÀ DETTO (Mario non ha scritto dopo: NON ripeterlo; solo il nuovo, in 1-3 righe; niente di nuovo per lui = '
                      'una riga):\n' + '\n'.join('- ' + r for r in righe_dette[-14:]))
     devo = '' if detti else una_volta(gitdir, dc.segno_mario(gitdir), devo)
-    fondo = [x for x in (blocchi, devo, aspettano) if x]
+    ancora = nt.ancora_aperte(gitdir, progetto) if detti and not nuove and not blocchi else ''  # C20: la domanda resta in fondo
+    fondo = [x for x in (blocchi, ancora, devo, aspettano) if x]
     if fondo:
         pezzi.append('FONDO (copialo così, poi la riga «⚙️ Motore»):\n' + '\n\n───\n'.join(fondo))
     print('\n\n'.join(pezzi) or 'fine turno: niente da sistemare, niente da aggiungere')
