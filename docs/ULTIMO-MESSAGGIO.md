@@ -1,3 +1,5 @@
-# Ultimo messaggio di Mario (22/12/2026 00:19 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 08:38 ora italiana)
 
-Sì, ma se non metto un verbo al futuro tu non le salvi? Cioè come funziona? Ho paura che ci dimentichiamo qualcosa se ci vuole per forza un verbo al futuro da parte mia.
+D'ora in poi i cambi importanti che trovo da solo li preparo, li provo e li metto in attesa. Il kit si migliora più piano, ma niente cambia senza che tu lo sappia.
+
+in che senso si migliora più piano.....
