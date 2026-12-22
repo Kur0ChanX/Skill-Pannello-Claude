@@ -1,30 +1,23 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 10:43 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+Ho capito: hai acceso l'interruttore. Funziona.
 
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
+✅ **FATTO**
+- **Il Kit 110 è uscito da `kit-ynoy`, da solo**, con le tue tre correzioni. L'ho controllato da fuori: 187 file giusti su 187.
+- **Il robot vecchio si è fermato**, come doveva. Il **passo 5 è finito**.
+- **Il passo 6 è pronto.** In una prova in piccolo, un progetto fermo al Kit 108 ha trovato il kit nuovo ed è passato da solo al nuovo indirizzo. Le prove complete stanno ancora girando: se una è rossa, prima la correggo.
 
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
-
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
+───
+💡 **PARERE**
+La prova in piccolo è servita. Ha trovato due difetti nel passaggio, uno dei quali avrebbe …
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
 
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
+**DOMANDA B409 · Faccio passare i tuoi progetti al nuovo indirizzo del kit?**
 
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
+📌 Di cosa parliamo: RVC e Jona cercano ancora il kit all'indirizzo vecchio, cioè in questo progetto, e lì non esce più niente. **A cosa serve:** con il sì ricevono da soli le tre correzioni e tutti i kit futuri. Senza, restano fermi al Kit 108.
 
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+- **1 · Sì, falli passare (consiglio).** Esce il Kit 111 con l'indirizzo nuovo, e lo metto una volta sola anche a quello vecchio, così lo trovano. Pro: fanno tutto da soli. Contro: alla fine ci sarà da rincollare le Preferenze nei tuoi account, una volta.
+- …
