@@ -190,3 +190,6 @@
 - 14/12 08:5x 20-2 fatta: `pannello_vecchio()` in `avvio-check.py` (segno al primo sguardo, avviso dopo un'ora se ancora vecchia; 8 controlli nuovi, prova intera verde; dal vivo muto, copia 0.11.0 allineata). Nota 27 per il kit. Restano 20-3, 20-5, 20-6.
 - 14/12 08:5x 20-3 fatta: `sessioni/hooks/aggiorna.test.tsx` (7 prove, rete e disco finti, fonte giusta controllata); `claude plugin test sessioni` 7/7; due guasti messi apposta (fonte RVC, controllo del numero tolto) presi. Non è nell'elenco della pubblicazione.
 - 14/12 08:5x 20-5 e 20-6 fatte sul ramo: pannello **0.11.1** (suPc non lancia più errori, timer dei 15 secondi con la rete di sicurezza, `action` obbligatoria in `posta`: tipi puliti con i tipi del motore, prima 1 errore). Prove 7/7, validate ok, `test-pubblicata.py` verde. NON pubblicata: `pubblicata.json` resta 0.11.0 (le copie non cambiano). Pubblicarla = col sì di Mario (domanda alla sveglia C1, insieme a Sforzo). Rapporto 20: restano solo 20-8 e 20-9 (con Mario, dopo).
+
+## Diario
+- 22/12 08:32 · MARIO 22/12 (risposta alla B387, parole intere): «b387 1» = pubblicare il pannello Sessioni 0.11.1. In corso: prove, poi PR verso main col solo pannello.
