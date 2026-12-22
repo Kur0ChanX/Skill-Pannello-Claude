@@ -316,12 +316,27 @@ export function colore(progetto: string): string {
   return ALTRI_COLORI[h % ALTRI_COLORI.length]!
 }
 
-function nomeProgetto(p: string): string {
+// C20: a ogni disegno il pannello rifaceva gli stessi conti su 2000 titoli (200 ms). Un titolo dà sempre la stessa
+// risposta: si calcola una volta e si ricorda.
+function ricorda<R>(f: (testo: string) => R): (testo: string) => R {
+  let note = new Map<string, R>()
+
+  return testo => {
+    if (note.has(testo)) return note.get(testo)!
+    if (note.size >= 8000) note = new Map()
+    const r = f(testo)
+    note.set(testo, r)
+
+    return r
+  }
+}
+
+const nomeProgetto = ricorda((p: string): string => {
   if (!p) return ALTRE
   const n = norma(p)
 
   return ORDINE.find(o => norma(o) === n) ?? p
-}
+})
 
 function progettoDaTitolo(titolo: string): string {
   for (const pezzo of titolo.trim().split(/\s+/).slice(0, 3)) {
@@ -335,17 +350,17 @@ function progettoDaTitolo(titolo: string): string {
 // «❓N» nel titolo (kit: domande di QUELLA sessione ancora aperte, mai un promemoria).
 const DOMANDE = /\s*❓\uFE0F?\s*(\d*)/u
 
-function domande(titolo: string): number {
+const domande = ricorda((titolo: string): number => {
   const m = titolo.match(DOMANDE)
 
   return m ? Number(m[1] || 1) : 0
-}
+})
 
 const senzaDomande = (titolo: string) => titolo.replace(DOMANDE, '')
 
 // Chat finite: «✓ CHIUSA …», «✗ DOPPIONE · non usare», «… · si può cancellare».
-export const chiusa = (titolo: string): boolean =>
-  /^\s*[✓✔✗✘]|\bCHIUSA\b|DOPPIONE|non usare|si può cancellare/iu.test(titolo)
+export const chiusa = ricorda((titolo: string): boolean =>
+  /^\s*[✓✔✗✘]|\bCHIUSA\b|DOPPIONE|non usare|si può cancellare/iu.test(titolo))
 
 // Titoletto del giorno nell'elenco (ora italiana come `quando`).
 export function periodo(iso: string, adesso: Date): string {
@@ -361,27 +376,38 @@ export function periodo(iso: string, adesso: Date): string {
 }
 
 // Catena per i tasti: solo coi titoli del kit (icona del progetto), così «Fix 2 bug» non diventa una catena.
-const catenaKit = (titolo: string) => (progettoDaTitolo(titolo) ? catena(titolo) : null)
+const catenaKit = ricorda((titolo: string): string | null => (progettoDaTitolo(titolo) ? catena(titolo) : null))
 
 // Colore del titolo (kit, «## Catene» di docs/CHI-FA-COSA.md): verde lavora · giallo aspetta Mario · rosso chiusa · nero bloccata.
 const GIALLI = ['🟡', '🟨', '📒', '✴', '💛']
 const NERI = ['⚫', '⬛', '📓', '✖', '🖤']
 
-function coloreDelTitolo(titolo: string): 'giallo' | 'nero' | '' {
-  const primo = (titolo.trim().split(/\s+/)[0] ?? '').replace(/\uFE0F/g, '')
-  if (GIALLI.includes(primo)) return 'giallo'
-  if (NERI.includes(primo)) return 'nero'
+// C20: il colore sta fra i segni prima del nome («🛎️ 🟡 Main r52»), non per forza primo: guardando solo il primo, con i
+// titoli di oggi nessuna chat risultava gialla.
+export const coloreDelTitolo = ricorda((titolo: string): 'giallo' | 'nero' | '' => {
+  for (const pezzo of titolo.trim().split(/\s+/).slice(0, 3)) {
+    if (/\p{L}/u.test(pezzo)) break
+    const segno = pezzo.replace(/\uFE0F/g, '')
+    if (GIALLI.includes(segno)) return 'giallo'
+    if (NERI.includes(segno)) return 'nero'
+  }
 
   return ''
-}
+})
 
 // v0.5.5 (foto di Mario 02/12 20:50: 80 tasti «giro», «al», «di»…): il «Nome numero» vale solo all'inizio del titolo,
 // dopo le icone; prima si prendeva in qualunque punto («… giro 3, GitHub» → catena «giro»).
-function catena(titolo: string): string | null {
-  const m = titolo.replace(/^[^\p{L}]*/u, '').match(/^(\p{L}[\p{L}'’]*)\s+\d+(?![\d/.,:])/u)
+// C20: vale anche «Nome r43» del kit di oggi, col nome fino a 4 parole («Casa del Kit r43»): senza, una chat rimpiazzata
+// (cambio account, chat morta) restava accanto a quella nuova con le stesse domande.
+const NOME_VERSIONE = /^(\p{L}[\p{L}'’]*(?:\s+\p{L}[\p{L}'’]*){0,3}?)\s+r(\d+)(?![\p{L}\d/.,:])/u
+const NOME_NUMERO = /^(\p{L}[\p{L}'’]*)\s+(\d+)(?![\d/.,:])/u
+export const nomeENumero = ricorda((titolo: string): { nome: string; n: number } | null => {
+  const t = titolo.replace(/^[^\p{L}]*/u, '')
+  const m = NOME_VERSIONE.exec(t) ?? NOME_NUMERO.exec(t)
 
-  return m?.[1] ?? null
-}
+  return m ? { nome: m[1]!, n: Number(m[2]) } : null
+})
+const catena = (titolo: string): string | null => nomeENumero(titolo)?.nome ?? null
 
 // Il server risponde con del testo attorno al JSON: prendo il primo oggetto intero.
 function primoJson(testo: string): any {
@@ -686,16 +712,16 @@ export const ultimoTesto = async ($: EngineInterface, sessione: string): Promise
 const PROVA = /(?:^|[^\p{L}])(?:prov[ae]|sond[ae])(?!\p{L})|si può cancellare/iu
 
 // Catena del kit con il suo numero. Basta un'icona davanti (anche di un progetto che la colonna non conosce: «👨🏻‍🍳»).
-function anello(titolo: string): { nome: string; n: number } | null {
+const anello = ricorda((titolo: string): { nome: string; n: number } | null => {
   const prefisso = /^[^\p{L}]*/u.exec(titolo)?.[0] ?? ''
   if (!progettoDaTitolo(titolo) && !/\p{Extended_Pictographic}/u.test(prefisso)) return null
-  const m = titolo.slice(prefisso.length).match(/^(\p{L}[\p{L}'’]*)\s+(\d+)(?![\d/.,:])/u)
+  const m = nomeENumero(titolo)
 
-  return m ? { nome: m[1]!.toLowerCase(), n: Number(m[2]) } : null
-}
+  return m ? { nome: m.nome.toLowerCase(), n: m.n } : null
+})
 
 // Kit vecchio: «… #19 · Fornitori · …» → nome «fornitori» (il pezzo dopo il numero; se manca, quello prima).
-function conCancelletto(titolo: string): { nome: string; n: number } | null {
+const conCancelletto = ricorda((titolo: string): { nome: string; n: number } | null => {
   const m = /#(\d{1,5})(?!\d)/u.exec(titolo)
   if (!m) return null
   const pulisci = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
@@ -704,7 +730,7 @@ function conCancelletto(titolo: string): { nome: string; n: number } | null {
   const nome = dopo || prima
 
   return nome ? { nome, n: Number(m[1]) } : null
-}
+})
 
 export function superate(tutte: readonly Sessione[]): Set<string> {
   const via = new Set<string>()

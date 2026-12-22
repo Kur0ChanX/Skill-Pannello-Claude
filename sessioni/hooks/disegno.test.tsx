@@ -2,7 +2,7 @@
 // Questo file NON va nell'elenco «file» di `sessioni/pubblicata.json`. Uso: claude plugin test sessioni
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { azzeraPasso } from './register'
+import { azzeraPasso, coloreDelTitolo, nomeENumero, superate } from './register'
 
 const ORA = Date.parse('2026-12-22T11:00:00Z')
 const fa = (minuti: number): string => new Date(ORA - minuti * 60_000).toISOString()
@@ -110,5 +110,29 @@ describe('il pannello montato', () => {
       expect(await cE(ui, /^3 cose ti aspettano$/)).toBe(1)
       await ui.unmount()
     }
+  })
+})
+
+describe('i titoli di oggi («icona colore Nome r43 · cosa»)', () => {
+  test('nome e versione, anche col nome di più parole', () => {
+    expect(nomeENumero('🧩 📗 Casa del Kit r43 · pannello nuovo')).toEqual({ nome: 'Casa del Kit', n: 43 })
+    expect(nomeENumero('🛎️ 🟢 Main r52 ❓1 · pulizie')).toEqual({ nome: 'Main', n: 52 })
+    expect(nomeENumero('🛎️ Principale 188 · giro')).toEqual({ nome: 'Principale', n: 188 })
+    expect(nomeENumero('🛎️ Correggo in fretta 2 difetti')).toBe(null)
+  })
+  test('giallo e nero anche dopo l\'icona del progetto', () => {
+    expect(coloreDelTitolo('🛎️ 🟡 Main r52 · x')).toBe('giallo')
+    expect(coloreDelTitolo('🧩 📒 Skill r21 · x')).toBe('giallo')
+    expect(coloreDelTitolo('🟡 Main 12')).toBe('giallo')
+    expect(coloreDelTitolo('🧩 📓 Skill r21 · x')).toBe('nero')
+    expect(coloreDelTitolo('🧩 📗 Skill r21 · foto 🟡')).toBe('')
+  })
+  test('una chat rimpiazzata da quella dopo della stessa catena non si mostra più', () => {
+    const s = (id: string, titolo: string, creata: string, progetto = 'RVC') => ({ id, titolo, creata, aggiornata: creata, secchio: '', progetto, cosa: '', chiede: '', padre: '' })
+    const via = superate([
+      s('v', '🛎️ 🟡 Main r52 ❓1 · x', '2026-12-01T10:00:00Z'), s('n', '🛎️ 🟢 Main r53 · x', '2026-12-20T10:00:00Z'),
+      s('altra', '🛎️ 🟡 Concierge r9 ❓1 · x', '2026-12-01T10:00:00Z'), s('altroProgetto', '👨🏻‍🍳 🟡 Main r3 ❓1 · x', '2026-12-01T10:00:00Z', 'Jona-ordini'),
+    ])
+    expect([...via]).toEqual(['v'])
   })
 })
