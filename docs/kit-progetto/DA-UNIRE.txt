@@ -1,4 +1,0 @@
-# Kit 106 · impronta ae98334e
-.claude/conta-minuti.py
-tools/scegli-giro.py
-tools/test-guardia.py
