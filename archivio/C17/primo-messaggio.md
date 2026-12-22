@@ -10,14 +10,14 @@ for v in KIT_URL RVC_KIT_URL RVC_KIT_TOKEN; do printenv "$v" >/dev/null && echo 
 ```
 Aggiungi a parole: quali altri progetti stanno sotto lo stesso account di GitHub (dividono i minuti); su quale dei due account Claude lavori; se `.claude/settings.json` ha hook che sono solo di questo progetto. Tre cose da dire a Mario nella domanda del passo 4, se ci sono: un giro di GitHub che parte a ogni push su `tools/` o `.claude/` (il commit del kit parte col tuo push: costerebbe minuti a questo progetto); il ramo diverso da `ramo-di-lavoro.txt` (l'hook lavora solo sul ramo di lavoro); `RVC_KIT_URL` presente (va tolta dall'ambiente: fa leggere la fonte vecchia ai comandi a mano).
 
-**1 · La rete.** `python3 -I -c "import urllib.request as u; r = u.urlopen('https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude/claude/kit-ramo-definitivo/casa/pubblicata.json', timeout=15); print(r.status, r.read().decode())"`
+**1 · La rete.** `python3 -I -c "import urllib.request as u; r = u.urlopen('https://raw.githubusercontent.com/Kur0ChanX/kit-ynoy/claude/kit-ramo-definitivo/casa/pubblicata.json', timeout=15); print(r.status, r.read().decode())"`
 Deve stampare `200` e il numero del kit. Se no, fermati qui (si ferma solo questo progetto). A Mario il passo a mano: apre <https://claude.ai/code>, sceglie l'ambiente di questo progetto, lo modifica e in «Network access» mette «Limited» con «Allow package managers» acceso, oppure scrive `raw.githubusercontent.com` in «Allowed domains». Poi rilanci il comando.
 
 **2 · Scarica tre file e controlla la loro sha256** (nel progetto non entra ancora niente). Devono uscire tre righe «sha256 giusta» e una riga col kit; con «KIT ROTTO» o un errore fermati:
 ```bash
 K=/percorso/della/tua/scratchpad/kit-casa
 python3 -I - "$K" <<'FINE'
-import hashlib, json, os, sys, urllib.request; C = "https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude/"
+import hashlib, json, os, sys, urllib.request; C = "https://raw.githubusercontent.com/Kur0ChanX/kit-ynoy/"
 leggi = lambda rel: urllib.request.urlopen(C + rel, timeout=15).read()
 p = json.loads(leggi("claude/kit-ramo-definitivo/casa/pubblicata.json"))
 m = {v["percorso"]: v for v in json.loads(leggi(p["commit"] + "/docs/kit-progetto/MANIFESTO.json"))["file"]}
