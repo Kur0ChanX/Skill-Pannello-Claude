@@ -17,3 +17,5 @@ tools/test-per-il-kit.py
 tools/test-pubblica-kit.py
 tools/test-pubblicata.py
 .github/workflows/pubblica-kit.yml
+tools/copia-pubblico.py
+tools/test-copia-pubblico.py
