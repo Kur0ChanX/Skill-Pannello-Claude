@@ -1,5 +1,5 @@
 {
- "impronta": "3e7a77b8",
+ "impronta": "ae98334e",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -15,9 +15,9 @@
   },
   {
    "percorso": ".claude/conta-minuti.py",
-   "sha256": "ca4f4b3f019bfa6112618fabf2c36c05a9ef70efe909851bbe2a8edd4543a69d",
-   "tipo": "modello",
-   "da": "casa/modelli/.claude/conta-minuti.py.modello"
+   "sha256": "0e10b79499cea86b1f762a21c8d217d71b8971115f7a979b53b1f73bcd7d0799",
+   "tipo": "uguale",
+   "da": ".claude/conta-minuti.py"
   },
   {
    "percorso": ".claude/hooks/aiutanti.py",
@@ -81,7 +81,7 @@
   },
   {
    "percorso": ".claude/hooks/file-nuovi.py",
-   "sha256": "f26164ec141b89f072617c3adfa45287c582b89ed4a706e0b7dcf626eb264ae7",
+   "sha256": "3f09666afc93d70683bd20bd382f2b8cf35e39e53fdb058743c32b9b7b68a009",
    "tipo": "uguale",
    "da": ".claude/hooks/file-nuovi.py"
   },
@@ -453,13 +453,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "c178d61410e89417bdb10598c8e9fe6be1a12c289e5f8c8caeb683004ff7d520",
+   "sha256": "63a36906d9120327fd4937c51716ab2106e9585f3e0cde93ff1bdfc913a553e1",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "bf556a2a72a3fe7539356c46c35a56e8509ff93387470ea412b93781e1f15181",
+   "sha256": "d157f1b30c13d54e2cb1545886e6b6c36d131dc865f7bba51d52645e279f949e",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -609,7 +609,7 @@
   },
   {
    "percorso": "tools/riproponi.py",
-   "sha256": "d39768e3dcce49833dbd41c600753578680689fbf2e44a4653660e2ae401a4dd",
+   "sha256": "3fe019ace60892a4a2c7c799c949b42d1f29d18c3438b89af2a1bc2bd01418db",
    "tipo": "uguale",
    "da": "tools/riproponi.py"
   },
@@ -621,9 +621,9 @@
   },
   {
    "percorso": "tools/scegli-giro.py",
-   "sha256": "35be295e6d20c4cc564f12b44f315bf49396438e65b57b46ed28f6aed9aae304",
-   "tipo": "modello",
-   "da": "casa/modelli/tools/scegli-giro.py.modello"
+   "sha256": "c54ae82674b417e662f5cdba36d398f9374fe9d17044b3ddcd7b159c2b4b5ca3",
+   "tipo": "uguale",
+   "da": "tools/scegli-giro.py"
   },
   {
    "percorso": "tools/taglia-foto.py",
@@ -741,7 +741,7 @@
   },
   {
    "percorso": "tools/test-file-nuovi.py",
-   "sha256": "ce058076ab4327322043d1eeeb5d9c8b45cbe97d79be716b339dc5ba1dd981d0",
+   "sha256": "770bf7aac6d861211350d6ad2bd5ada7a0490cce9ff4399e10f40e2abee1f978",
    "tipo": "uguale",
    "da": "tools/test-file-nuovi.py"
   },
@@ -789,9 +789,9 @@
   },
   {
    "percorso": "tools/test-guardia.py",
-   "sha256": "e2d63a3b73f7dafabc7b1bf5edb2bc038b05e762b432e7573490ae41dad6d0c5",
-   "tipo": "modello",
-   "da": "casa/modelli/tools/test-guardia.py.modello"
+   "sha256": "47ac9231df7f92281352dc2b310c83cd0b15d15eca6e8f44417c7e6dda215a38",
+   "tipo": "uguale",
+   "da": "tools/test-guardia.py"
   },
   {
    "percorso": "tools/test-hook-mancante.py",
@@ -969,7 +969,7 @@
   },
   {
    "percorso": "tools/test-riproponi.py",
-   "sha256": "3cc49d2bd899c6c3af55bc5614a5cfdb46267af058893cf47b9ece2c12016d62",
+   "sha256": "7f64394566a82527a84556e881399796eda682417a8e4fa339670c7510140e39",
    "tipo": "uguale",
    "da": "tools/test-riproponi.py"
   },
@@ -987,7 +987,7 @@
   },
   {
    "percorso": "tools/test-scegli-giro.py",
-   "sha256": "26661656b766d7916fbdba5eacad196aa117b3c5a063d43c2dbd816b211fc350",
+   "sha256": "ede21dbd50d6f0acb3f4044377f64e58f848f84155c5a299a49d813a3e2c9008",
    "tipo": "uguale",
    "da": "tools/test-scegli-giro.py"
   },
