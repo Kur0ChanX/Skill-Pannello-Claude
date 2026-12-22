@@ -9,6 +9,9 @@
 **Mario 22/12 11:38 (parole intere, risposta alla B411):** «sì, e metti anche le risposte col clic Per attenzione futuristica intendo cioè non solo i colori, ma la grafica. Adesso è fatto tutto molto scuro e riesco a differenziare meno le cose, e meno visivamente, e meno intuitivo, ecco, con i colori così scuri. Quando dicevo futuristica dicevo a livello proprio di disegno, di template, ecco, super moderno. Però i colori li hai praticamente tolti tutti e sembra tutta la stessa cosa. Non riesco bene a differenziare, non è schematico, non lo vedo ordinato.»
 - Deciso: risposte col clic SÌ (punto 14 della specifica). Il disegno scuro NO: troppo scuro, colori tolti, gruppi tutti uguali. «Futuristico» = la struttura, non il buio. Quindi: colori pieni, icone, gruppi che si riconoscono da soli. I punti 1, 6, 10 e 12 si riscrivono sul disegno scelto con la domanda nuova.
 
+**Mario 22/12 12:14 (parole intere, risposta alla B412):** «Allora, va bene come tuo consiglio, avrei semplicemente fatto i colori più meno pastello, cioè più moderni. Così sembra proprio un gioco per bambini. E anche la parte di sotto, quella in attesa, differenziali un po'. La parte finale, quella dove c'è scritto da provare più tardi, fatte, forse perse.»
+- Deciso: disegno B a corsie, colori meno pastello e più moderni, le quattro caselle in fondo ben diverse fra loro. Disegno finale: `archivio/C20/7-disegno-scelto.png` e `8-disegno-scelto-riga-aperta.png` (codice: `archivio/C20/lavoro/disegno-scelto.cjs`).
+
 ## Cosa non va oggi (letto dal codice, 0.11.2)
 - Una chat può stare in 4 posti: «Errori», «Lavorano», «Da fare per te», «In cima» e poi «Tutte».
 - L'urgenza è spezzata: gli errori sopra, chi lavora in mezzo, le domande sotto.
@@ -16,18 +19,18 @@
 - I numeri in alto contano TUTTE le chat del progetto (es. 214), non quelle che aspettano Mario.
 
 ## Specifica
-1. **Testata**: un anello luminoso col numero grande delle cose che aspettano Mario, diviso per urgenza (rosso, giallo); accanto le tre righe «da fare adesso», «ti chiedono», «chat al lavoro», che sono anche la legenda dei colori. I conti stanno SOLO qui: i titoli dei gruppi non li ripetono. Zero: anello verde intero, «Niente ti aspetta».
+1. **Testata**: «N cose ti aspettano» e il tasto aggiorna; sotto i progetti, quadratino di colore e nome. Zero: «Niente ti aspetta».
 2. **Progetti**: pallino di colore, nome corto, numero = cose che aspettano Mario (non le chat).
-3. **Adesso** (rosso): permessi, decisive 🛑, chat in errore o bloccate.
+3. **Adesso** (corsia rossa, fulmine): permessi, decisive 🛑, chat in errore o bloccate. Ogni corsia: a sinistra la fascia piena con icona, numero e nome, a destra le righe. Il numero sta SOLO lì.
 4. **Ti chiedono** (giallo): domande e passi a mano. Prima le chat ferme per Mario, poi le più vecchie. Da più di un giorno: tempo in giallo.
 5. **Lavorano** (verde): una riga per chat, cosa fa, da quanto.
-6. **In fondo**: quattro caselle uguali (Da provare, Più tardi, Fatte, Forse perse; a zero sono spente) e la ricerca fra tutte le chat, che dentro ha fissate, chiuse e catene.
+6. **In fondo**: quattro caselle, ognuna col suo colore e la sua icona (Da provare blu, Più tardi viola, Fatte grigio, Forse perse prugna), nome e numero; a zero sono spente. Poi la ricerca fra tutte le chat, che dentro ha fissate, chiuse e catene.
 7. **Una chat sta in un posto solo**, il più urgente che merita; più cose della stessa chat stanno nella stessa scheda.
 8. **Clic sulla scheda** = si apre: testo intero, scelte, e solo lì i tasti «Apri la chat», «Fatto», «Più tardi».
 9. La domanda di QUESTA chat resta in cima, com'è oggi, nella stessa forma.
-10. **Aspetto**: sfondo quasi nero suo, bordi sottili, angoli tondi, niente emoji; il colore non è mai da solo, c'è sempre la scritta. Da provare sull'app del PC col tema chiaro.
+10. **Aspetto**: sfondo blu ardesia, righe chiare, angoli poco tondi, icone a linea sottile; il colore non è mai da solo, c'è sempre la scritta. Da provare sull'app del PC col tema chiaro.
 11. **Impaginazione**: una colonna sola, margini uguali, spazi sempre dalla stessa scala, tre grandezze di testo (titolo, riga, nota). Tempi e numeri allineati a destra.
-12. **Colori**: tre soli colori di urgenza (rosso, giallo, verde) e un pallino per progetto; tutto il resto neutro.
+12. **Colori**: rosso `#c4163a`, ambra `#f29a02` con scritta `#231500`, petrolio `#007a6c`, sfondo `#1a1f2b`, caselle `#2a3142`, righe `#f6f7f9`; in fondo `#0062c4`, `#5b3fd1`, `#566074`, `#a8325f`; progetti Jona `#a35a00`, Mod Claude `#5b3fd1`, RVC `#0062c4`.
 13. **Veloce**: si apre con l'elenco salvato e si aggiorna dopo; di ogni cassetto chiuso si calcola solo il numero; al massimo 60 righe disegnate. Si misura prima e dopo con 2000 chat finte.
 14. **Una grossa mano** (idea, la decide Mario): dentro la scheda ogni scelta numerata è un tasto; il clic copia la risposta («B38: 1») e «Apri la chat» porta lì, resta da incollare.
 - **Spariscono** (coperti dall'ordine unico): filtri per tipo, menu «Ordine», «Una alla volta», «In cima».
@@ -50,4 +53,4 @@
 
 - 22/12 11:38 · Terzo disegno, due strutture a colori pieni: A a blocchi chiari, B a corsie blu (`archivio/C20/4`, `5`, `6`). Allineamenti a posto a 444 px.
 
-PUNTO ESATTO (22/12 11:39): ASPETTO MARIO: quale disegno (1 = B a corsie; 2 = A a blocchi; 3 = corsie con sfondo chiaro; 4 = nessuno). Risposte col clic già decise. Poi: riscrivere i punti 1, 6, 10, 12, prova rossa «una chat in un posto solo», funzione pura che divide in gruppi, disegno in sessioni/hooks/register.tsx, misura con 2000 chat finte, foto dal codice vero prima di pubblicare la 0.12.0.
+PUNTO ESATTO (22/12 12:16): Disegno SCELTO (B412 = 1, B a corsie, colori nuovi): niente altra domanda sul disegno. ORDINE: 1) prova rossa in sessioni/hooks/ «una chat con errore, domanda e lavoro sta in un posto solo», poi funzione pura corsie() che divide in Adesso, Ti chiedono, Al lavoro (regole: punti 3-7); 2) disegno in register.tsx (il ritorno del ui.render, da «return (<Box flexDirection=column gap=1>», circa riga 2850): corsie con Box backgroundColor, icone con Svg, righe come Button, riga aperta con scelte e $.ui.copy; tolti filtri per tipo, menu Ordine, Una alla volta, In cima; 3) misura con 2000 chat finte prima e dopo; 4) foto dal codice VERO a Mario e suo sì; 5) versione 0.12.0 come la 0.11.2 (PR da claude/nifty-mendel-9r3a4n, due commit, merge mai squash, giro intero prima). Tipi grafici: skill plugin-authoring, file types/claude-code.d.ts (BoxProps, ButtonProps, SvgProps).
