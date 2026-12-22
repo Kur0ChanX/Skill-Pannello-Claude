@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 01:55 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 01:58 ora italiana)
 
-fatto
+mandarmela tutta copiabile tanto ci metto 2 secondi
