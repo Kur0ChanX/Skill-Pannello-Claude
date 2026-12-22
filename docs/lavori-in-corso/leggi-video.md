@@ -91,3 +91,9 @@
 - Mio errore di piano: «Mario riavvia la figlia». La documentazione dell'ambiente (letta il 22/12) dice che una variabile d'ambiente nuova vale solo in una SESSIONE NUOVA. La figlia è nata il 21/12 alle 15:09, la chiave è stata cambiata verso le 20:46.
 - IPOTESI (non provata): la figlia usa ancora la chiave vecchia, cancellata. Altra possibilità: chiave nuova copiata male. Le distingue la lettura in una sessione nuova.
 - Aspetta Mario: B6. Col 1 → `create_session` nell'ambiente env_01V9bMMsKNNAJk7HcFdd6RzK (Ynoy), ramo claude/eager-fermi-ej46ed, stesso comando una volta sola, niente commit né push; dire a Mario che la vecchia si può archiviare. Ancora 401 → chiave da rifare, a Mario i passi. Col 2 → niente.
+
+## PUNTO ESATTO (22/12 09:50, sostituisce quelli sopra)
+- Questa chat si chiama «Skill» (non più «Main»): parole di Mario del 22/12 09:15 nella Casa del Kit, verificate in `archivio/messaggi-mario/2026-12.md` riga 1917 del ramo claude/kit-ramo-definitivo. Fatto: contatore `.claude/riassunti/Skill.json` (r6), tabella «Catene», righe di «Aspetta Mario». Il titolo nella forma nuova «🧩 📒 Skill r6» lo rifiuta ancora il controllo del Kit 100: fino al Kit 108 resta «🟡 🧩 Skill r6».
+- Aspettano Mario: B6 (sessione nuova per la lettura Gemini, passi nel punto delle 09:20) e B7 (Kit 108).
+- B7 = 1 → unire `.claude/conta-minuti.py`, `tools/scegli-giro.py`, `tools/test-guardia.py`: basta il testo del kit (`tools/scarica-kit.py --leggi <file>`), confrontati il 22/12: il nome del repo si legge da origin, nessuna riga nostra da salvare. Poi via DA-UNIRE.txt, `tools/installa-kit.py`, `tools/tutte-le-prove.py`, e in `CLAUDE.md` la riga dei titoli nella forma nuova (icona, colore, nome, versione; colore = libro 📗 📒 📕).
+- Il ramo claude/kit-ramo-definitivo NON si unisce in questo: il kit entra solo con l'installatore.
