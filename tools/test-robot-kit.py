@@ -84,6 +84,8 @@ casa.scrivi("casa/elenco.txt", casa.leggi("casa/elenco.txt") + "uguale  tools/tu
 casa.scrivi("casa/fuori-dal-kit.txt", "".join(f"tools/{n}\n" for n in VERI + FINTI))
 casa.scrivi("casa/tolti.txt", "# niente\n")
 casa.scrivi("casa/modelli/valori-finti.json", testo("casa/modelli/valori-finti.json"))
+for n in ("casa/host-permessi.txt", "casa/pulito-eccezioni.txt"):
+    casa.scrivi(n, testo(n))
 casa.scrivi("casa/nomi-privati.txt", "Progetto Segreto\n")
 inizio = casa.commit("casa pronta")
 NUDO = os.path.join(T, "pubblico.git")
