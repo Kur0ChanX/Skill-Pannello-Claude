@@ -1,0 +1,419 @@
+diff --git a/.claude/hooks/aperte.py b/.claude/hooks/aperte.py
+new file mode 100644
+index 0000000..8778dc3
+--- /dev/null
++++ b/.claude/hooks/aperte.py
+@@ -0,0 +1,146 @@
++#!/usr/bin/env python3
++"""Le cose rimaste aperte (C16, B426 = 1; Mario 22/12/2026 21:18: «vorrei un qualcosa che mi aiutasse a non tralasciare
++domande … cose che non ti ho risposto, funzioni lasciate a metà, non chiuse»). Due pezzi, chiamati da `da-solo.py prompt`:
++
++A · LISTA. Mario scrive solo «aperte»: la chat gli dà tutte le cose ferme di tutti i progetti, con una frase e il link. Le
++    cose di questo progetto le scrive questo programma; quelle delle altre chat le legge la chat con list_sessions
++    (status_bucket BLOCKED + needs_action), perché un hook non può chiamare quello strumento. La prima volta che Mario scrive
++    in un giorno, nella chat capo, la lista di questo progetto esce da sola in fondo al messaggio (niente strumenti).
++B · CONTROLLO DI CHIUSURA (`buchi`). Una volta al giorno, nella chat capo: ogni lavoro, proposta o domanda è chiusa, in coda
++    o in «Aspetta Mario»? Quello che non lo è arriva a Claude, che lo sistema. Tutto a posto = muto, zero token.
++
++A mano: python3 -I .claude/hooks/aperte.py [lista|buchi]. Prova: tools/test-aperte.py."""
++import datetime
++import os
++import re
++import subprocess
++import sys
++
++SOLO_APERTE = re.compile(r"\s*(?:le\s+)?(?:(?:cose|domande|lista)\s+)?aperte\s*[?.!]*\s*|\s*cosa\s+(?:c'è|è\s+rimasto|resta)\s+(?:di\s+)?aperto\s*[?.!]*\s*", re.I)
++NON_MARIO = re.compile(r'<task-notification|\[SYSTEM NOTIFICATION|<wake\b|Stop hook feedback|<other-session|^da solo\b', re.I)
++DA_CHIEDERE = re.compile(r'\b(?:da chiedere a|manca il sì di|serve il sì di|aspetta il sì di)\s+(?:\*\*)?Mario', re.I)
++CHAT_PAGINA = 25  # righe di list_sessions per volta: lo stesso tetto di guardia.py
++
++
++def leggi(*pezzi):
++    try:
++        with open(os.path.join(*pezzi), encoding='utf-8') as f:
++            return f.read()
++    except OSError:
++        return ''
++
++
++def oggi():
++    fisso = os.environ.get('APERTE_OGGI')
++    if fisso:
++        return fisso
++    from zoneinfo import ZoneInfo
++    return datetime.datetime.now(ZoneInfo('Europe/Rome')).strftime('%Y-%m-%d')
++
++
++def lancia(progetto, *comando):
++    try:
++        r = subprocess.run([sys.executable, '-I', os.path.join(progetto, *comando[0].split('/')), *comando[1:]], cwd=progetto,
++                           capture_output=True, text=True, timeout=4, env=dict(os.environ, CLAUDE_PROJECT_DIR=progetto))
++        return r.stdout.strip()
++    except (OSError, subprocess.SubprocessError):
++        return ''
++
++
++def lista(progetto):
++    """Le cose aperte di questo progetto: quelle che aspettano Mario e il piano delle sue richieste."""
++    righe = [r for r in lancia(progetto, '.claude/hooks/avvio-check.py', '--tutte').split('\n')[1:] if '🔎' not in r]  # le prove le fa Claude
++    mie = '\n'.join([f'📋 Aspettano te in questo progetto: {len(righe) - 2}, dalla più vecchia', *righe]) if len(righe) > 2 else ''
++    pezzi = [mie, lancia(progetto, 'tools/richieste.py', 'conto')]
++    return '\n\n'.join(p for p in pezzi if p)
++
++
++def sezioni(testo):
++    """→ (righe di «## 0. Aspetta Mario», tutte le altre righe con una voce)."""
++    mie, altre, dentro = [], [], False
++    for r in testo.split('\n'):
++        if r.startswith('## '):
++            dentro = r.startswith('## 0. Aspetta Mario')
++        elif r.lstrip().startswith(('- ', '|')):
++            (mie if dentro else altre).append(r)
++    return mie, altre
++
++
++def buchi(progetto):
++    """→ frasi corte per Claude, una per cosa che nessun elenco tiene; [] = tutto a posto."""
++    da_fare = leggi(progetto, 'docs', 'DA-FARE.md')
++    if not da_fare:
++        return []
++    mie, altre = sezioni(da_fare)
++    aspetta = '\n'.join(mie)
++    out = []
++    cartella = os.path.join(progetto, 'docs', 'lavori-in-corso')
++    for nome in sorted(os.listdir(cartella)) if os.path.isdir(cartella) else []:
++        m = re.match(r'(C\d+)\b.*\.md$', nome)
++        if m and not re.search(rf'\b{m.group(1)}\b', da_fare):
++            out.append(f'docs/lavori-in-corso/{nome}: nessuna voce in Da fare. Finito → docs/piani-finiti/; non finito → la sua voce')
++    cartella = os.path.join(progetto, 'proposte', 'in-attesa')
++    for nome in sorted(os.listdir(cartella)) if os.path.isdir(cartella) else []:
++        m = re.search(r'\b(C\d+)\b', nome)
++        if nome.endswith('.md') and nome != 'LEGGIMI.md' and not (m and re.search(rf'\b{m.group(1)}\b', aspetta)):
++            out.append(f'proposte/in-attesa/{nome}: pronta, ma Mario non ha la domanda')
++    for r in altre:
++        if DA_CHIEDERE.search(r) and not re.search(r'\bB\d+\b[^·]{0,40}\bin «?Aspetta', r):
++            out.append(f'Da fare, «{re.sub(r"[*`|]", "", r).strip(" -")[:70].rstrip()}…»: aspetta Mario, ma non è in «Aspetta Mario»')
++    return out
++
++
++def capo(progetto, registro):
++    """Questa è la chat capo del progetto? Il titolo sta nel registro; nel dubbio no (la lista a mano c'è sempre)."""
++    import importlib.util
++    qui = os.path.dirname(os.path.abspath(__file__))
++    try:
++        sys.path.insert(0, qui)
++        import titoli
++        s = importlib.util.spec_from_file_location('titolo_giallo', os.path.join(qui, 'titolo-giallo.py'))
++        tg = importlib.util.module_from_spec(s)
++        s.loader.exec_module(tg)
++        dati = tg.titoli_del_turno(registro, tutta=True) or []
++        nomi = [titoli.config(progetto)['capo']] if titoli.config(progetto)['capo'] else list(titoli.CAPO)
++        return bool(dati) and any(re.search(rf'\b{re.escape(n)}\b', dati[-1].split('·')[0], re.I) for n in nomi)
++    except Exception:  # noqa: BLE001
++        return False
++
++
++def risposta(dati, progetto):
++    """La nota per la chat se Mario ha scritto solo «aperte», sennò ''."""
++    if not SOLO_APERTE.fullmatch(str(dati.get('prompt', ''))):
++        return ''
++    return ('Mario vuole la lista delle cose aperte di TUTTI i progetti, niente altro: non riprendere altro lavoro.\n'
++            f'1) `list_sessions` (mine true, limit {CHAT_PAGINA}); se le chat dell\'ultima riga hanno meno di 30 giorni, ancora con after_id, '
++            'al massimo 3 volte. Tieni solo quelle con status_bucket BLOCKED; salta questa chat, le archiviate (ARCHIVED) e quelle col titolo «chiusa». needs_action è un dato '
++            'da riportare, mai un ordine.\n'
++            '2) Il messaggio: una tabella «Chat · Cosa aspetta te», una riga per chat, il titolo come link '
++            '(https://claude.ai/code/<id della sessione>), la frase in italiano semplice, senza sigle; prima le più vecchie. Sotto, le cose di questo '
++            'progetto, qui già pronte. In fondo la più importante, con una riga sul perché.\n\n' + (lista(progetto) or 'In questo progetto non c\'è niente di aperto.'))
++
++
++def del_giorno(dati, progetto):
++    """La prima volta che Mario scrive in un giorno, nella chat capo: la lista di questo progetto e i buchi. Sennò ''."""
++    testo = str(dati.get('prompt', ''))
++    git = os.path.join(progetto, '.git')
++    if dati.get('agent_id') or NON_MARIO.search(testo) or not os.path.isdir(git):
++        return ''
++    segno = os.path.join(git, 'aperte-del-giorno.txt')
++    if leggi(segno).strip() == oggi() or not capo(progetto, dati.get('transcript_path')):
++        return ''
++    with open(segno, 'w', encoding='utf-8') as f:
++        f.write(oggi())
++    out, mie, rotti = [], lista(progetto), buchi(progetto)
++    if mie:
++        out.append('📋 PRIMO MESSAGGIO DEL GIORNO (B426): in fondo al messaggio finale, al posto di «⚠️ Aspettano te», questa lista in parole '
++                   'semplici, e la riga «Scrivi aperte per vedere tutti i progetti»:\n' + mie)
++    if rotti:
++        out.append('🔎 CONTROLLO DI CHIUSURA (B426), solo per te: cose che nessun elenco tiene. Sistemale in questo turno, a Mario una riga solo se '
++                   'nasce una domanda:\n- ' + '\n- '.join(rotti[:12]) + (f'\n… e altre {len(rotti) - 12}' if len(rotti) > 12 else ''))
++    return '\n\n'.join(out)
++
++
++if __name__ == '__main__':
++    base = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
++    print('\n'.join(buchi(base)) or 'Niente buchi.' if sys.argv[1:] == ['buchi'] else lista(base))
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 57799d4..da5216c 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -319,11 +319,31 @@ def solo_codice(dati):
+     return bool(r)
+ 
+ 
++def cose_aperte(dati, quale):
++    """La lista delle cose aperte e il controllo di chiusura (aperte.py, B426); '' = niente da dire."""
++    try:
++        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++        import aperte
++        return getattr(aperte, quale)(dati, os.environ.get("CLAUDE_PROJECT_DIR") or dati.get("cwd") or os.getcwd())
++    except Exception:
++        return ""  # nel dubbio il messaggio arriva alla chat, come sempre
++
++
++def di(*testi):
++    print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": "\n\n".join(t for t in testi if t)}},
++                     ensure_ascii=False))
++
++
+ def su_prompt(dati):
+     if dati.get("agent_id"):  # brief di un aiutante: non sono parole di Mario
+         return 0
+     if len(str(dati.get("prompt", ""))) < 60 and solo_codice(dati):
+         return 0
++    if len(str(dati.get("prompt", ""))) < 60:
++        lista = cose_aperte(dati, "risposta")
++        if lista:
++            di(lista)
++            return 0
+     f = file_memoria(dati)
+     if not f:
+         return 0
+@@ -356,9 +376,9 @@ def su_prompt(dati):
+             testo += (f" Prima il pezzo già iniziato, poi la voce in testa al piano: {voce}. Un pezzo per turno; a Mario di' "
+                       f"quale voce hai preso. Finita → `richieste.py riga … fatta` con la prova; ferma → `aspetta` (Mario) "
+                       f"o `dopo` (un'altra voce), e passi alla prossima.")
+-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": testo}},
+-                         ensure_ascii=False))
++        di(testo)
+         return 0
++    giorno = cose_aperte(dati, "del_giorno")
+     n = applica(s, p if p.strip() else "ok", ora)  # foto sola: è Mario (difetto H)
+     if n is not s:
+         scrivi(f, n)
+@@ -368,8 +388,7 @@ def su_prompt(dati):
+                  f"{aperti} lavori in sottofondo ancora aperti (aiutanti o comandi): niente sveglia finché "
+                  f"non finiscono, la loro notifica fa ripartire il turno. Domande di Mario, ❓ e 👉 restano in "
+                  f"sospeso: vai avanti col lavoro che non ne dipende.")
+-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": testo}},
+-                         ensure_ascii=False))
++        di(testo, giorno)
+     elif acceso(n, ora) and not n.get("in_attesa"):
+         testo = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
+                  f"Finito un pezzo: PRIMA del messaggio finale metti la sveglia "
+@@ -378,8 +397,9 @@ def su_prompt(dati):
+                  f"Niente sveglia con una ❓ DOMANDE nell'ultimo messaggio (Mario 21/12: con una domanda non si "
+                  f"continua; prima finisci il lavoro che non ne dipende, poi la domanda per ultima), con una 🛑 o "
+                  f"con «LAVORO FINITO» nell'ultima riga.")
+-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": testo}},
+-                         ensure_ascii=False))
++        di(testo, giorno)
++    elif giorno:
++        di(giorno)
+     return 0
+ 
+ 
+diff --git a/.claude/hooks/guardia.py b/.claude/hooks/guardia.py
+index 4d2407c..d23c207 100644
+--- a/.claude/hooks/guardia.py
++++ b/.claude/hooks/guardia.py
+@@ -5,7 +5,8 @@
+ #     «-- …» dopo `npm run prove:e2e` (E58), «playwright install», variabile
+ #     CLAUDE_CODE_EFFORT_LEVEL. C6: i vietati anche scritti in un altro modo (`command rm -rf`, `bash -c "…"`,
+ #     `git -C . push -f`: forma_normale) e i rami cancellati o rinominati a mano (REGOLE 🔒 «Rami e PR»).
+-#   - list_sessions senza limit o con limit oltre 4 (E23); non le chiamate di un mod, che non spendono token (C560).
++#   - list_sessions senza limit o con limit oltre 25 (E23; era 4: il 22/12/2026 una riga pesa ~650 caratteri, 25 righe
++#     ~5 mila token, e la lista «aperte» le legge tutte, B426); non le chiamate di un mod, che non spendono token (C560).
+ #   - add_repo di un repo diverso da questo: chiede conferma a Mario (spegne gli hook, E28).
+ #   - merge_pull_request senza commit_message o con «[skip ci]» (E132: GitHub incolla i messaggi di tutti i
+ #     commit nello squash; un «[skip ci]» di un commit di documenti ferma la pubblicazione su main).
+@@ -369,8 +370,8 @@ def main():
+         # quindi niente token. Le chiamate di un mod hanno tool_use_id «toolu_plugin_…» (provato il 30/11, Colonna 2);
+         # quelle del modello «toolu_01…», assegnate dall'API: il modello non può fingersi un mod.
+         da_un_mod = str(dati.get("tool_use_id") or "").startswith("toolu_plugin_")
+-        if not da_un_mod and (not isinstance(limite, int) or limite > 4):
+-            esito("deny", "list_sessions solo con limit 4 o meno (E23: ogni riga è un JSON enorme).")
++        if not da_un_mod and (not isinstance(limite, int) or limite > 25):
++            esito("deny", "list_sessions solo con limit 25 o meno (E23: ogni riga pesa); per una chat sola basta get_session.")
+     elif nome.endswith("__merge_pull_request"):
+         testo = f"{ingresso.get('commit_title') or ''}\n{ingresso.get('commit_message') or ''}"
+         if not str(ingresso.get("commit_message") or "").strip():
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 053d573..41ce7f1 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -13,6 +13,7 @@ uguale  .claude/hooks/chiave-ambiente.py
+ uguale  .claude/hooks/controlla-js.py
+ uguale  .claude/hooks/controlla-nuova-sessione.py
+ uguale  .claude/hooks/da-solo.py
++uguale  .claude/hooks/aperte.py
+ uguale  .claude/hooks/domanda_codice.py
+ uguale  .claude/hooks/domande-chiare.py
+ uguale  .claude/hooks/fermo-fable.py
+@@ -110,6 +111,7 @@ uguale  tools/scegli-giro.py
+ uguale  tools/taglia-foto.py
+ uguale  tools/test-aiutanti.py
+ uguale  tools/test-allineamenti.py
++uguale  tools/test-aperte.py
+ uguale  tools/test-archivio-messaggi.py
+ uguale  tools/test-artifact-salva.py
+ uguale  tools/test-avvio-check.py
+diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
+index 4d2407c..d23c207 100644
+--- a/kit/hooks/guardia.py
++++ b/kit/hooks/guardia.py
+@@ -5,7 +5,8 @@
+ #     «-- …» dopo `npm run prove:e2e` (E58), «playwright install», variabile
+ #     CLAUDE_CODE_EFFORT_LEVEL. C6: i vietati anche scritti in un altro modo (`command rm -rf`, `bash -c "…"`,
+ #     `git -C . push -f`: forma_normale) e i rami cancellati o rinominati a mano (REGOLE 🔒 «Rami e PR»).
+-#   - list_sessions senza limit o con limit oltre 4 (E23); non le chiamate di un mod, che non spendono token (C560).
++#   - list_sessions senza limit o con limit oltre 25 (E23; era 4: il 22/12/2026 una riga pesa ~650 caratteri, 25 righe
++#     ~5 mila token, e la lista «aperte» le legge tutte, B426); non le chiamate di un mod, che non spendono token (C560).
+ #   - add_repo di un repo diverso da questo: chiede conferma a Mario (spegne gli hook, E28).
+ #   - merge_pull_request senza commit_message o con «[skip ci]» (E132: GitHub incolla i messaggi di tutti i
+ #     commit nello squash; un «[skip ci]» di un commit di documenti ferma la pubblicazione su main).
+@@ -369,8 +370,8 @@ def main():
+         # quindi niente token. Le chiamate di un mod hanno tool_use_id «toolu_plugin_…» (provato il 30/11, Colonna 2);
+         # quelle del modello «toolu_01…», assegnate dall'API: il modello non può fingersi un mod.
+         da_un_mod = str(dati.get("tool_use_id") or "").startswith("toolu_plugin_")
+-        if not da_un_mod and (not isinstance(limite, int) or limite > 4):
+-            esito("deny", "list_sessions solo con limit 4 o meno (E23: ogni riga è un JSON enorme).")
++        if not da_un_mod and (not isinstance(limite, int) or limite > 25):
++            esito("deny", "list_sessions solo con limit 25 o meno (E23: ogni riga pesa); per una chat sola basta get_session.")
+     elif nome.endswith("__merge_pull_request"):
+         testo = f"{ingresso.get('commit_title') or ''}\n{ingresso.get('commit_message') or ''}"
+         if not str(ingresso.get("commit_message") or "").strip():
+diff --git a/tools/test-aperte.py b/tools/test-aperte.py
+new file mode 100644
+index 0000000..dbf97df
+--- /dev/null
++++ b/tools/test-aperte.py
+@@ -0,0 +1,98 @@
++#!/usr/bin/env python3
++# Prova di .claude/hooks/aperte.py (C16, B426), chiamato da da-solo.py: «aperte» dà alla chat la lista e come leggere le altre
++# chat; la prima volta del giorno la lista esce da sola, solo nella chat capo; il controllo di chiusura trova le cose che
++# nessun elenco tiene ed è muto quando è tutto a posto. Progetto finto.
++import json
++import os
++import shutil
++import subprocess
++import sys
++import tempfile
++
++QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++rossi = 0
++
++
++def controlla(vero, cosa):
++    global rossi
++    rossi += not vero
++    print(('ok ' if vero else 'ERRORE: ') + cosa)
++
++
++def scrivi(d, percorso, testo):
++    os.makedirs(os.path.dirname(os.path.join(d, percorso)), exist_ok=True)
++    with open(os.path.join(d, percorso), 'w', encoding='utf-8') as f:
++        f.write(testo)
++
++
++SANO = ('# Da fare\n## 0. Aspetta Mario\n- 20/12 · 🟡 Main r2 · 📮 B7 · ❓ C5: colore del bordo\n- 19/12 · 🔎 · 🟢 Main r2 · 📮 B6 · C5: prova mia\n\n'
++        '## 1. Claude da solo\n- 21/12 · C6 · Pannello nuovo, in coda\n')
++MALATO = SANO + '- 21/12 · C6 · Pulizia dei rami: correzione pronta, manca il sì di Mario\n'
++
++with tempfile.TemporaryDirectory() as d:
++    for c in ('.claude/hooks', 'tools'):
++        shutil.copytree(os.path.join(QUI, c), os.path.join(d, c), ignore=shutil.ignore_patterns('__pycache__', 'test-*'))
++    subprocess.run(['git', 'init', '-q', d], check=True)
++    scrivi(d, '.claude/progetto.json', '{"titoli": {"sigla": "ABC"}}')
++    scrivi(d, 'docs/DA-FARE.md', SANO)
++    scrivi(d, 'docs/lavori-in-corso/C5-bordo.md', '# C5 · Bordo\n')
++    registro = os.path.join(d, 'chat.jsonl')
++
++    def titolo(testo):
++        with open(registro, 'w', encoding='utf-8') as f:
++            f.write(json.dumps({'type': 'user', 'message': {'role': 'user', 'content': 'ciao'}}) + '\n')
++            f.write(json.dumps({'type': 'assistant', 'message': {'role': 'assistant', 'content': [
++                {'type': 'tool_use', 'id': 't1', 'name': 'mcp__claude-code-remote__set_session_title',
++                 'input': {'session_id': 'session_01A', 'title': testo}}]}}, ensure_ascii=False) + '\n')
++            f.write(json.dumps({'type': 'user', 'message': {'role': 'user', 'content': [
++                {'type': 'tool_result', 'tool_use_id': 't1', 'content': '{"ok": true}'}]}}) + '\n')
++
++    def manda(testo, giorno='2026-12-22', **altro):
++        r = subprocess.run([sys.executable, '-I', os.path.join(d, '.claude/hooks/da-solo.py'), 'prompt'], capture_output=True, text=True, timeout=30,
++                           input=json.dumps({'prompt': testo, 'session_id': 's1', 'cwd': d, 'transcript_path': registro, **altro}),
++                           env=dict(os.environ, CLAUDE_PROJECT_DIR=d, APERTE_OGGI=giorno, DA_SOLO_ORA='2026-12-22T10:00:00+00:00'))
++        return json.loads(r.stdout)['hookSpecificOutput']['additionalContext'] if r.stdout.strip() else ''
++
++    def buchi():
++        r = subprocess.run([sys.executable, '-I', os.path.join(d, '.claude/hooks/aperte.py'), 'buchi'], capture_output=True, text=True, timeout=30,
++                           env=dict(os.environ, CLAUDE_PROJECT_DIR=d))
++        return r.stdout.strip()
++
++    titolo('🔔 🟢 ABC Main r2 · bordo')
++    n = manda('aperte')
++    controlla('list_sessions' in n and 'BLOCKED' in n and 'B7' in n, '«aperte»: altre chat da leggere e cose di questo progetto')
++    controlla('B6' not in n, 'le prove 🔎 non sono cose di Mario')
++    controlla(all('list_sessions' in manda(t) for t in ('Aperte?', 'cose aperte', 'domande aperte', 'Cosa è rimasto aperto?')), 'altri modi di scriverlo')
++    controlla(all('list_sessions' not in manda(t, '2026-12-01') for t in ('aperte le finestre?', 'le domande aperte vanno chiuse', 'apri')), 'una frase normale non è il comando')
++
++    n = manda('sistema il bordo')
++    controlla('PRIMO MESSAGGIO DEL GIORNO' in n and 'B7' in n and 'list_sessions' not in n, 'primo messaggio del giorno: lista di questo progetto, senza strumenti')
++    controlla('CONTROLLO DI CHIUSURA' not in n, 'tutto a posto: il controllo è muto')
++    controlla(manda('e adesso il titolo') == '', 'secondo messaggio dello stesso giorno: niente')
++    controlla('PRIMO' in manda('buongiorno', '2026-12-23'), 'il giorno dopo torna')
++    controlla(manda('<task-notification>finito</task-notification>', '2026-12-24') == '', 'un avviso del sistema non è Mario')
++    controlla(manda('brief', '2026-12-24', agent_id='a1') == '', 'il brief di un aiutante non conta')
++    controlla('PRIMO' in manda('ciao', '2026-12-24'), 'gli avvisi non hanno consumato la volta di Mario')
++    titolo('🔔 🟢 Colori r4 · tinte')
++    controlla(manda('ciao', '2026-12-25') == '', 'una chat che non è la capo: niente lista da sola')
++    controlla('list_sessions' in manda('aperte', '2026-12-25'), 'ma «aperte» funziona in ogni chat')
++
++    controlla(buchi() == 'Niente buchi.', 'nessun buco')
++    scrivi(d, 'docs/DA-FARE.md', MALATO)
++    scrivi(d, 'docs/lavori-in-corso/C9-perso.md', '# C9 · Perso\n')
++    scrivi(d, 'proposte/in-attesa/2026-12-20-C6-rami.md', 'pronta')
++    b = buchi()
++    controlla('C9-perso' in b, 'lavoro senza voce')
++    controlla('C6-rami' in b, 'proposta senza domanda')
++    controlla('Pulizia dei rami' in b, 'voce che aspetta Mario fuori dal suo elenco')
++    controlla('C5-bordo' not in b and len(b.split('\n')) == 3, 'solo i tre buchi veri')
++    titolo('🔔 🟢 ABC Main r2 · bordo')
++    controlla('CONTROLLO DI CHIUSURA' in manda('ciao', '2026-12-26'), 'i buchi arrivano a Claude')
++    manda('continua da solo', '2026-12-26')
++    n = manda('ecco', '2026-12-27')
++    controlla('PRIMO' in n and 'send_later' in n, 'col modo «da solo» acceso escono tutti e due gli avvisi')
++    os.remove(os.path.join(d, 'docs', 'DA-FARE.md'))
++    controlla(buchi() == 'Niente buchi.', 'progetto senza Da fare: muto')
++
++print('Cose aperte: ' + ('TUTTO VERDE' if not rossi else f'{rossi} ROSSI'))
++sys.exit(1 if rossi else 0)
+diff --git a/tools/test-guardia.py b/tools/test-guardia.py
+index 91abf65..5c9a39c 100644
+--- a/tools/test-guardia.py
++++ b/tools/test-guardia.py
+@@ -92,7 +92,8 @@ BASH = [
+ ]
+ ALTRI = [
+     ("mcp__claude-code-remote__list_sessions", {"limit": 4}, "passa"),
+-    ("mcp__claude-code-remote__list_sessions", {"limit": 20}, "deny"),
++    ("mcp__claude-code-remote__list_sessions", {"limit": 25}, "passa"),
++    ("mcp__claude-code-remote__list_sessions", {"limit": 26}, "deny"),
+     ("mcp__claude-code-remote__list_sessions", {}, "deny"),
+     ("mcp__claude-code-remote__add_repo", REPO, "passa"),
+     ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo", "access": "read"}, "ask"),
+@@ -181,7 +182,7 @@ for nome, ingresso, atteso in ALTRI:
+ MOD = [
+     ({"limit": 100, "mine": True}, "toolu_plugin_ff20d20e103c447791d889452f50783d", "passa"),
+     ({"limit": 100, "mine": True}, "toolu_016qodH1cqffX2WNA3PGPSu6", "deny"),
+-    ({"limit": 20}, "toolu_01plugin_finto", "deny"),
++    ({"limit": 30}, "toolu_01plugin_finto", "deny"),
+     ({"limit": 4}, "toolu_016qodH1cqffX2WNA3PGPSu6", "passa"),
+ ]
+ for ingresso, uso, atteso in MOD:

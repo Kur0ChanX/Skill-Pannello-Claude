@@ -1,0 +1,9 @@
+❓ DOMANDE
+DOMANDA B428: faccio pulire ogni notte anche i rami di scorta vecchi?
+📌 Di cosa parliamo: i rami di scorta sono copie automatiche del lavoro su GitHub. Oggi la pulizia guarda solo quelli del ramo di adesso: in RVC ne sono rimasti 255. A cosa serve: tenere GitHub in ordine.
+• Si cancella solo una copia di una chat chiusa e già tutta salvata nel ramo vero. Le altre restano.
+• Cancellare un ramo non si annulla: per questo te lo chiedo.
+1 · Sì, pulisci anche quelli
+2 · No, lasciali
+
+💡 Consiglio: la 1, perché quello che si cancella è già salvato altrove.
