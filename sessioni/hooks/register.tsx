@@ -5,7 +5,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import { corsie, giaInCorsia, risposta, type Riga as RigaCorsia } from './corsie'
+import { corsie, giaInCorsia, risposta, scelte, type Riga as RigaCorsia } from './corsie'
 import { C, disegna, nomeCorto, type Casella } from './disegno'
 import { rispondi, type Voce } from './elenco'
 import type { Comune, Cosa, Domanda, Foto, Memoria, RigaFoto, Scheda, Sessione, Sezioni, Tipo } from '../types'
@@ -936,7 +936,7 @@ function comeCose(s: Sessione, pezzi: readonly Pezzo[], mess: Messaggio): Cosa[]
 // «Nome numero» nel titolo) si butta: vale il blocco completo di quella chat.
 const haRif = (titolo: string, rif: string): boolean =>
   stessaChat(rif, titolo) || new RegExp(`(^|[^\\p{L}])${rif.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\d)`, 'u').test(titolo)
-const codiceDi = (c: Cosa): string => /\bB\d{1,4}\b/u.exec(`${c.titolo}\n${c.testo.split('\n')[0] ?? ''}`)?.[0] ?? ''
+const codiceDi = (c: Pick<Cosa, 'titolo' | 'testo'>): string => /\bB\d{1,4}\b/u.exec(`${c.titolo}\n${c.testo.split('\n')[0] ?? ''}`)?.[0] ?? ''
 const senzaSegni = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 // Doppioni: ogni chat del kit ripete le cose delle altre. Una riga sola per progetto + testo (senza segni, minuscolo).
@@ -2521,13 +2521,31 @@ const testoFinale = (x: any, giu = 0): string => {
 
   return ''
 }
-async function blocchiDi($: EngineInterface, s: Sessione): Promise<Cosa[]> {
-  const fine = await chiama($, 'list_events', { session_id: s.id, kinds: ['result'], limit: 100 }).catch(() => null)
-  for (const ev of (Array.isArray(fine?.data) ? [...fine.data] : []).reverse()) {
-    const testo = testoFinale(ev)
-    const pezzi = testo ? estraiCose(testo, nomeNelTitolo(s)).filter(x => x.tipo !== 'controllo') : []
-    if (pezzi.length) return comeCose(s, pezzi, { testo, msg: String(ev?.uuid ?? ''), quando: String(ev?.created_at ?? ''), tasti: [] })
+// Quanto dice di una domanda: 2 = ha le scelte, 1 = ha un testo (tabella), 0 = solo il titolo («⚠️ Aspettano te»).
+const quantoDice = (testo: string): number => (scelte(testo).length ? 2 : testo.trim().includes('\n') ? 1 : 0)
+const corta = (c: Pick<Cosa, 'tipo' | 'titolo' | 'testo'>): boolean =>
+  (c.tipo === 'domanda' || c.tipo === 'decisiva') && quantoDice(c.testo) < 2 && codiceDi(c) !== ''
+// `gia` = cose già lette. Le corte prendono il testo intero dal messaggio di prima con lo stesso codice (Mario 22/12 20:0x:
+// tre decisive senza scelte, perché l'ultimo messaggio le nominava soltanto).
+async function blocchiDi($: EngineInterface, s: Sessione, gia: readonly Cosa[] = []): Promise<Cosa[]> {
+  let cose: Cosa[] = [...gia]
+  let letti = 0
+  const basta = (ev: any, testo: string): boolean => {
+    if (!testo) return false
+    letti++
+    const pezzi = estraiCose(testo, nomeNelTitolo(s)).filter(x => x.tipo !== 'controllo')
+    if (pezzi.length === 0) return false
+    if (cose.length === 0) cose = comeCose(s, pezzi, { testo, msg: String(ev?.uuid ?? ''), quando: String(ev?.created_at ?? ''), tasti: [] })
+    else cose = cose.map(c => {
+      const intera = corta(c) ? pezzi.find(p => codiceDi(p) === codiceDi(c) && quantoDice(p.testo) > quantoDice(c.testo)) : undefined
+      return intera ? { ...c, titolo: intera.titolo, testo: intera.testo } : c
+    })
+
+    return !cose.some(corta)
   }
+  const fine = await chiama($, 'list_events', { session_id: s.id, kinds: ['result'], limit: 100 }).catch(() => null)
+  for (const ev of (Array.isArray(fine?.data) ? [...fine.data] : []).reverse()) if (basta(ev, testoFinale(ev))) return cose
+  if (letti > 0 && cose.length > 0) return cose
   let prima: string | undefined
   for (let p = 0; p < PAGINE_EVENTI; p++) {
     const j = await chiama($, 'list_events', { session_id: s.id, kinds: ['assistant'], limit: 100, ...(prima ? { before_id: prima } : {}) })
@@ -2536,15 +2554,13 @@ async function blocchiDi($: EngineInterface, s: Sessione): Promise<Cosa[]> {
       const ev = eventi[i]
       const msg = ev?.assistant?.internal_anthropic_catchall?.message ?? ev?.assistant?.message
       const testo = (Array.isArray(msg?.content) ? msg.content : []).map((b: any) => (b?.type === 'text' ? String(b.text ?? '') : '')).join('\n').trim()
-      if (!testo) continue
-      const pezzi = estraiCose(testo, nomeNelTitolo(s)).filter(x => x.tipo !== 'controllo')
-      if (pezzi.length) return comeCose(s, pezzi, { testo, msg: String(ev?.uuid ?? ''), quando: String(ev?.created_at ?? ''), tasti: [] })
+      if (basta(ev, testo)) return cose
     }
     prima = j?.first_id
     if (!j?.has_more || !prima) break
   }
 
-  return []
+  return cose
 }
 
 // Il server dà la lista in ordine di creazione: la lettura veloce si ferma alle prime già note e non vede che una chat vecchia
@@ -2596,6 +2612,10 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
     const trovate = await blocchiDi($, s).catch(() => [])
     if (trovate.length) lette[s.id] = { ...lette[s.id]!, cose: trovate }
   })
+  const corte = Object.keys(lette).map(id => perId.get(id)).filter((s): s is Sessione => !!s && !mute.includes(s) && lette[s.id]!.cose.some(corta))
+  await aGruppi(corte, INSIEME, async s => {
+    lette[s.id] = { ...lette[s.id]!, cose: await blocchiDi($, s, lette[s.id]!.cose).catch(() => lette[s.id]!.cose) }
+  })
   await segna('domande di chi lavora')
   const via = new Set(await read($, fatte))
   const rimandate = await read($, rinvii)
@@ -2614,7 +2634,7 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
     const i = iconaDi(s.titolo)
     if (!i) continue
     const m = conti.get(nomeProgetto(s.progetto)) ?? new Map<string, number>()
-    // L'icona vera è quella della chat capo; le altre contano poco (Disneyland usciva 🃏, foto di Mario 22/12 19:33).
+    // L'icona vera è quella della chat capo; le altre contano poco (un progetto usciva 🃏, foto di Mario 22/12 19:33).
     conti.set(nomeProgetto(s.progetto), m.set(i, (m.get(i) ?? 0) + (/(?:^|[^\p{L}])(?:Principale|Main)\s/u.test(s.titolo) ? 1000 : 1)))
   }
   const icona = (progetto: string): string => [...(conti.get(progetto) ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0].split('\u200D').pop() ?? colore(progetto) // il telefono spezza le emoji unite (👨🏻‍🍳): resta l'ultima
@@ -2623,7 +2643,7 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
   const indirizzo = (id: string): string => `https://claude.ai/code/${id}`
   const stati = statiChat(tutte, adesso)
   const voci: Voce[] = daFare.filter(c => !archiviate.has(c.sessione)).map(c => ({
-    progetto: nomeCorto(c.progetto), icona: icona(c.progetto), tipo: c.riserva ? 'ferma' : c.tipo, titolo: c.titolo, testo: c.testo, codice: codiceDi(c),
+    progetto: nomeCorto(c.progetto), icona: icona(c.progetto), tipo: c.riserva ? 'ferma' : c.tipo, titolo: c.titolo, testo: c.testo, codice: codiceDi(c), segnate: domande(perId.get(c.sessione)?.titolo ?? ''),
     chat: breve(c.chat), link: c.link || indirizzo(c.sessione), qui: c.sessione === questa, quando: c.quando,
   }))
   // Rete di sicurezza: una chat viva col ❓, gialla o ferma non sparisce mai, anche se nei suoi messaggi non trovo la domanda.
@@ -2655,7 +2675,7 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
   const qui = perId.get(questa)
   // L'app mette «sessioni: » davanti alla prima riga: un titolo lì mostrerebbe i «###».
   const n = voci.filter(v => v.tipo !== 'ferma').length
-  const pagina = `${n === 1 ? 'una cosa ti aspetta' : `${n} cose ti aspettano`} in tutto.\n\n${rispondi(voci, lavorano, args, qui ? nomeCorto(nomeProgetto(qui.progetto)) : '', comando, [...conti.keys()].map(nomeCorto))}`
+  const pagina = `${args.trim() ? 'un progetto solo.' : n === 1 ? 'una cosa ti aspetta in tutto.' : `${n} cose ti aspettano in tutto.`}\n\n${rispondi(voci, lavorano, args, qui ? nomeCorto(nomeProgetto(qui.progetto)) : '', comando, [...conti.keys()].map(nomeCorto))}`
   const testo = vecchie && !args.trim() ? `${pagina}\n\n💤 ${vecchie === 1 ? 'Un\'altra chat ferma' : `Altre ${vecchie} chat ferme`} da più di 3 giorni, senza una domanda.` : pagina
 
   return vecchio ? `⚠️ Adesso le chat non si leggono: questo è l'elenco di prima.\n\n${testo}` : testo

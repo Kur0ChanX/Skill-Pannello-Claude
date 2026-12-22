@@ -6,7 +6,7 @@ import { azzeraPasso, coloreDelTitolo, coseDi, nomeENumero, stessaChat, superate
 
 const ORA = Date.parse('2026-12-22T11:00:00Z')
 const fa = (minuti: number): string => new Date(ORA - minuti * 60_000).toISOString()
-type Finta = { id: string; title: string; status_bucket: string; min: number; repo: string; testo?: string; finale?: string; stato?: string; adesso?: Record<string, unknown> } // adesso: com'è davvero, se la lista è rimasta indietro
+type Finta = { id: string; title: string; status_bucket: string; min: number; repo: string; testo?: string; finale?: string; prima?: string[]; stato?: string; adesso?: Record<string, unknown> } // adesso: com'è davvero, se la lista è rimasta indietro
 const ORDINI = '❓ DOMANDE\n**DOMANDA B38 · Disattivare una persona: cosa succede ai suoi ordini?**\nQuando una persona lascia il lavoro, i suoi ordini restano nello storico.\n1 · **Restano col suo nome** (il mio consiglio)\n2 · **Passano a chi gestisce**\n3 · **Decido volta per volta**'
 const CHAT: Finta[] = [
   { id: 'session_a', repo: 'RVC', title: '🛎️ 🔴 Video r4 · ferma', status_bucket: 'SESSION_STATUS_BUCKET_FAILED', min: 12 },
@@ -36,7 +36,7 @@ export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = 
     }
     if (e.tool === 'list_events') {
       const c = chat.find(x => x.id === a.session_id)
-      if (a.kinds?.[0] === 'result') return di({ data: c?.finale ? [{ created_at: fa(c.min), uuid: 'f', result: { subtype: 'success', result: c.finale } }] : [], has_more: false })
+      if (a.kinds?.[0] === 'result') return di({ data: c?.finale ? [...(c.prima ?? []), c.finale].map((r, i) => ({ created_at: fa(c.min), uuid: 'f' + i, result: { subtype: 'success', result: r } })) : [], has_more: false })
       return di({ data: c?.testo ? [{ created_at: fa(c.min), assistant: { uuid: 'm-' + c.id, message: { content: [{ type: 'text', text: c.testo }] } } }] : [], has_more: false })
     }
 
@@ -176,6 +176,23 @@ describe('il pannello montato', () => {
     expect(text).toContain('👉 **B360 · Accendere gli avvisi di spesa**')
     expect(text).not.toContain('B370')
     expect(text).toContain('RVC · 3')
+  })
+  test('una domanda nominata in breve prende testo e scelte dal messaggio di prima (Mario 22/12, tre decisive senza scelte)', async ($, on) => {
+    const breve = '⚠️ Aspettano te: 8\n- 🛑 RVC Main r81 · B342 · Chi sposta una camera\n- 🛑 RVC Main r81 · B351 · Il tasto in alto'
+    const intera = '❓ DOMANDE\n**DOMANDA B342 🛑 · Quando si sposta una camera, chi lo deve sapere?**\n📌 Di cosa parliamo: oggi lo vede solo chi la sposta, gli altri se ne accorgono dopo.\n1 · **Tutti subito**\n2 · **Solo i capi**\n\n💡 Consiglio: la 2, perché basta.'
+    const tabella = '**Domande (2)**\n\n| Codice | Domanda | Consiglio |\n|---|---|---|\n| B351 | Il tasto resta in alto o va in basso? | 2 · in basso |'
+    const main: Finta = { id: 'session_m', repo: 'RVC', title: '🛎️ 🟢 RVC Main r81 ❓8 · apertura', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1, testo: 'Leggo.', finale: breve, prima: [intera, tabella, 'Tutto salvato.'] }
+    const ferma: Finta = { ...main, id: 'session_f', repo: 'Jona-ordini', title: '👨🏻‍🍳 🟡 Main r10 ❓2 · aspetta', status_bucket: 'SESSION_STATUS_BUCKET_REVIEW_READY', testo: breve.replace(/RVC Main r81/g, 'Main r10') }
+    mondo(on, [main, ferma], [], true, 'mobile')
+    for (const progetto of ['rvc', 'jona']) {
+      const { text = '' } = await $.command.run({ command: 'sessioni', args: progetto })
+      expect(text).toContain('🔴 **B342 · Quando si sposta una camera, chi lo deve sapere?**')
+      expect(text).toContain('oggi lo vede solo chi la sposta')
+      expect(text).toContain('- **1** · Tutti subito\n- **2** · Solo i capi ← consiglio')
+      expect(text).toContain('B351 · Il tasto resta in alto o va in basso?')
+      expect(text).toContain('Il consiglio della chat: 2 · in basso')
+      expect(text.includes('ne segna 8: le altre 6')).toBe(progetto === 'rvc')
+    }
   })
   test('la capo con la sigla nel titolo riconosce le sue righe senza sigla', () => {
     expect(stessaChat('Main r78', '🛎️ 🟢 RVC Main r79 ❓8 · prove')).toBe(true)

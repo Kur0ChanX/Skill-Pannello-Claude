@@ -11,6 +11,7 @@ export type Voce = {
   titolo: string
   testo: string
   codice?: string // «B38»
+  segnate?: number // quante ne dice il titolo della chat («❓8»)
   chat: string
   link: string
   qui: boolean // è nella chat aperta: il link non porterebbe da nessuna parte (E77)
@@ -110,11 +111,13 @@ function intera(v: Voce): string {
   if (v.tipo === 'ferma') return breve(v).slice(2)
   const s = scelte(v.testo)
   const spiega = contesto(v)
+  // Il consiglio sta nella scelta («(consiglio)», «← consiglio») o in fondo («💡 Consiglio: la 1»).
+  const migliore = Number(/💡[\s*]*(?:Il mio )?consiglio[\s*:]*(?:la |il )?[\s*«]*(\d)/iu.exec(v.testo)?.[1] ?? 0)
 
   return [
     `${SEGNO[v.tipo]} **${codice ? codice + ' · ' : ''}${accorcia(frase, 160)}**`,
     ...(spiega ? [spiega] : []),
-    ...(s.length ? [s.map(x => `- **${x.n}** · ${accorcia(x.testo, 90)}${x.consiglio ? ' ← consiglio' : ''}`).join('\n')] : []),
+    ...(s.length ? [s.map(x => `- **${x.n}** · ${accorcia(x.testo.replace(/\s*←\s*consiglio.*$/iu, ''), 90)}${x.consiglio || x.n === migliore || /←\s*consiglio/iu.test(`${x.testo} ${x.nota}`) ? ' ← consiglio' : ''}`).join('\n')] : []),
     v.qui ? '*È in questa chat: rispondi qui sotto.*' : `👉 ${collega(`Rispondi in «${v.chat}»`, v.link)}`,
   ].join('\n\n')
 }
@@ -127,7 +130,15 @@ export function paginaProgetto(g: Gruppo, pagina: number, chiave: string, comand
     p < pagine ? `Pagina dopo: \`/${comando} ${chiave} ${p + 1}\`` : '', `Tutti i progetti: \`/${comando}\``,
   ].filter(Boolean).join(' · ')
 
-  return [`${testata(g)} · ${g.voci.length}${pagine > 1 ? ` · pagina ${p} di ${pagine}` : ''}`, pezzo.map(intera).join('\n\n---\n\n'), '---', coda].join('\n\n')
+  // Il titolo della chat ne segna di più di quelle che ho trovato nei suoi messaggi: si dice, non si nasconde.
+  const inPiu = [...new Set(g.voci.map(v => v.chat))].map(chat => {
+    const sue = g.voci.filter(v => v.chat === chat)
+    const altre = Math.max(0, ...sue.map(v => v.segnate ?? 0)) - sue.length
+
+    return altre > 0 ? `«${chat}» ne segna ${altre + sue.length}: ${altre === 1 ? "l'altra la trovi" : `le altre ${altre} le trovi`} aprendo la chat.` : ''
+  }).filter(Boolean)
+
+  return [`${testata(g)} · ${g.voci.length}${pagine > 1 ? ` · pagina ${p} di ${pagine}` : ''}`, pezzo.map(intera).join('\n\n---\n\n'), '---', ...inPiu, coda].join('\n\n')
 }
 
 // «/sessioni», «/sessioni rvc», «/sessioni rvc 2», «/sessioni mod claude».
