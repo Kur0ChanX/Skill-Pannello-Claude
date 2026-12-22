@@ -72,3 +72,5 @@
 - B378 = 1 (Mario, nella Casa): «Main» è regola dal Kit 94. Qui il Kit 100 si installa da solo a fine turno (controllo ogni 2 ore): dopo, il titolo diventa «Main».
 - 22/12 9:15: PRIMA lettura Gemini nella sessione figlia, POI confronto schede, pacchetto `.skill` (name youtube) a Mario, prova d'uso di `/youtube`, giro completo e unione della PR 1. 503 → nessun nuovo tentativo. Uscita 2 → Mario riavvia la figlia.
 - Niente aspetta Mario in questa chat. Aiutanti e comandi in sottofondo: nessuno.
+- 22/12 02:0x Mario: «mandarmela tutta copiabile tanto ci metto 2 secondi» → testo intero v49 dato in chat, voce B5. Al «fatto»: togliere la riga e dirlo alla Casa del Kit (la sua voce C12 vuole dargliela lei).
+- Kit 100 pronto, 2 file da unire (`docs/kit-progetto/DA-UNIRE.txt`): `.claude/settings.json` (solo 2 righe in più: nota-turno.py a Stop e UserPromptSubmit) e `CLAUDE.md` (esempio del titolo «Main r12» al posto di «Principale 12»; la sezione «App con prove» non serve qui). Domanda B4. Col sì: unire i 2 file, togliere le righe da DA-UNIRE.txt, il resto lo installa l'hook; poi titolo «Main».

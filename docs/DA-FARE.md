@@ -5,6 +5,8 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 22/12 · 🟡 Principale r5 · 📮 B5 · 👉 incollare le Preferenze v49 (testo intero dato in chat) su https://claude.ai/settings/general in ogni account, poi scrivere «fatto»
+- 22/12 · 🟡 Principale r5 · 📮 B4 · ❓ il kit nuovo, versione 100, è pronto per questo progetto ma aspetta il tuo sì: 1 · Unisco adesso: spariscono i messaggi doppi, e la chat prende il nome «Main»; contro, un pi (consiglio) · 2 · Dopo la prova delle 9:15: prima della prova non cambia niente; contro, fino ad allora rest
 
 ## 1. Claude da solo
 - Mandare io alla Casa del Kit ogni richiesta di Mario, mai lui da postino. 👁 Lo vedi: nella chat della Casa del Kit compaiono i messaggi «Dalla chat leggi-video» · prova: lettura della chat della Casa.
