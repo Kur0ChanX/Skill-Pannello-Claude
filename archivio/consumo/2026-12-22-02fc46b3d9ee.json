@@ -2,13 +2,11 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-22",
-"turni": 89,
-"peso": 34063574,
-"uscita": 1282671,
+"turni": 90,
+"peso": 34871143,
+"uscita": 1317780,
 "contesto_max": 344565,
 "anomalie": [
-"29k token scritti in un turno",
-"4 uscite di strumento enormi (207 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "un turno ha aggiunto 115k token al contesto",
 "50k token scritti in un turno",
 "3 uscite di strumento enormi (640 KB la più grande): leggere a pezzi (grep -n, sed -n)",
@@ -16,23 +14,25 @@
 "avvio pesante: 257k token dopo le letture d'avvio (tetto 130k)",
 "31k token scritti in un turno",
 "1 uscite di strumento enormi (149 KB la più grande): leggere a pezzi (grep -n, sed -n)",
-"31k token scritti in un turno"
+"31k token scritti in un turno",
+"stesso comando 4+ volte (ReadNotifications): giro a vuoto",
+"35k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 5,
-"strumenti": 1208,
+"strumenti": 1249,
 "motori": {
-"opus": 32369092,
+"opus": 33176661,
 "fable": 1694482
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1750,
-215125775,
-4016141,
+1796,
+218840959,
+4224509,
 0,
-1166918
+1202027
 ],
 "fable": [
 66,
@@ -42,10 +42,10 @@
 115753
 ]
 },
-"costo": 110.0813,
-"costo_fredde": 13.3498,
-"memoria_scaduta": 14,
-"ricreati": 1475681,
+"costo": 113.1936,
+"costo_fredde": 14.2207,
+"memoria_scaduta": 15,
+"ricreati": 1584540,
 "fredde": [
 [
 101,
@@ -115,6 +115,11 @@
 [
 105,
 0,
+0
+],
+[
+108,
+18,
 0
 ]
 ],
