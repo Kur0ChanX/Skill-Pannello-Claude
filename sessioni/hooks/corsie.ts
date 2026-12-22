@@ -79,3 +79,19 @@ export function risposta(c: Cosa, n: number): string {
 
   return codice ? `${codice}: ${n}` : `«${c.titolo.trim()}»: ${n}`
 }
+
+// La domanda di QUESTA chat, letta subito dal motore, è già in una corsia (letta dal server)? Allora non si mostra due volte.
+const CODICI = /\bB\d{1,4}\b/gu
+const liscio = (t: string): string => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+export function giaInCorsia(domanda: string, c: Corsie): boolean {
+  const codici = new Set(domanda.match(CODICI) ?? [])
+  const testo = liscio(domanda)
+
+  return [...c.adesso, ...c.chiedono].some(r => {
+    if (!r.cosa) return false
+    if ((r.cosa.titolo.match(CODICI) ?? []).some(x => codici.has(x))) return true
+    const titolo = liscio(r.cosa.titolo)
+
+    return titolo.length >= 12 && testo.includes(titolo)
+  })
+}

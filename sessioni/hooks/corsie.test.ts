@@ -2,7 +2,7 @@
 // Questo file NON va nell'elenco «file» di `sessioni/pubblicata.json`. Uso: claude plugin test sessioni
 import { describe, expect, test } from 'claude-code/testing'
 
-import { corsie, risposta, scelte, type Fonte } from './corsie'
+import { corsie, giaInCorsia, risposta, scelte, type Fonte } from './corsie'
 import type { Cosa, Sessione, Tipo } from '../types'
 
 const ORA = '2026-12-22T10:00:00.000Z'
@@ -77,5 +77,16 @@ describe('risposte col clic', () => {
     expect(risposta(cosa('a', 'domanda', { titolo: 'DOMANDA B412 · Quale disegno?' }), 1)).toBe('B412: 1')
     expect(risposta(cosa('a', 'domanda', { titolo: 'Quale disegno?', testo }), 2)).toBe('B412: 2')
     expect(risposta(cosa('a', 'domanda', { titolo: 'Vanno bene le foto?' }), 2)).toBe('«Vanno bene le foto?»: 2')
+  })
+})
+
+describe('la domanda di questa chat non si vede due volte', () => {
+  const c = corsie(fonte({ cose: [cosa('a', 'domanda', { titolo: 'DOMANDA B412 · Quale disegno?' }), cosa('b', 'domanda', { titolo: 'Vanno bene le foto?' })] }))
+  test('stesso codice, o stesso titolo: già in corsia', () => {
+    expect(giaInCorsia('DOMANDA B412 · Quale disegno preferisci?\n1 · A', c)).toBe(true)
+    expect(giaInCorsia('**Vanno bene le foto?** Guardale.', c)).toBe(true)
+  })
+  test('una domanda nuova: si mostra', () => {
+    expect(giaInCorsia('DOMANDA B413 · Altra cosa?', c)).toBe(false)
   })
 })
