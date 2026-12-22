@@ -242,6 +242,16 @@ with tempfile.TemporaryDirectory() as tmp:
               "C561: 2 controlli (anche dopo 🔴) fuori dalla lista e dal conto: " + repr(ctl))
     controlla(ctl[-1] == "- 🔎 Da provare: 2 (prove nell'app, non sono domande): pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "C561: in fondo la riga col conto dei controlli: " + repr(ctl[-1]))
+    # B386 (Mario 22/12): la pagina è di un altro account → niente link a una pagina che qui non si riempie
+    os.makedirs(os.path.join(tmp, ".claude"), exist_ok=True)
+    with open(os.path.join(tmp, ".claude", "progetto.json"), "w", encoding="utf-8") as f:
+        f.write('{"pagina_da_fare": "altro account"}')
+    qui = blocco("Giri", "1")
+    controlla(not any("claude.ai/artifact" in r or "pagina" in r for r in qui) and qui[-2].startswith("- poi altre 2")
+              and qui[-2].endswith(": te le ripropongo in chat")
+              and qui[-1] == "- 🔎 Da provare: 2 (prove nell'app, non sono domande): le faccio io, sono in docs/DA-FARE.md",
+              "B386: pagina di un altro account: niente link, le altre in chat: " + repr(qui))
+    os.remove(os.path.join(tmp, ".claude", "progetto.json"))
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write("# Da fare\n\n## 0. Aspetta Mario\n- 09/11 · 🔎 · 🟨 Dov'è 50 · v151 online: guarda il pacco\n\n## 1. Lavori\n")
     controlla(blocco("Giri") == ["⚠️ Aspettano te: 0", "- 🔎 Da provare: 1 (prove nell'app, non sono domande): pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)"],

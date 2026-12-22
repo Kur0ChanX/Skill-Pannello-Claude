@@ -293,6 +293,15 @@ c, err = stop_media(SCHEDA.replace("DOMANDA B358 ·", "DOMANDA B358 · 🔁 te l
 controlla(c == 0, "C16 t5: domanda riproposta («🔁») senza scheda nel registro: passa (decisa quando è nata)", f"{c} {err}")
 c, err = stop_media(SCHEDA, [("mario", "ok")], attivo=True, remoto="cse_PAGINAPAGINA")
 controlla(c == 0, "E53: secondo giro: passa", f"{c} {err}")
+# B386 (Mario 22/12): il progetto dichiara che la pagina è di un altro account → nessuna scheda da chiedere
+IMPOSTAZIONI = os.path.join(TMP, ".claude", "progetto.json")
+os.makedirs(os.path.dirname(IMPOSTAZIONI), exist_ok=True)
+for valore, atteso in (('{"pagina_da_fare": "altro account"}', 0), ('{"pagina_da_fare": true}', 2), ('{rotto', 2)):
+    with open(IMPOSTAZIONI, "w", encoding="utf-8") as f:
+        f.write(valore)
+    c, err = stop_media(SCHEDA, [("mario", "ok")], remoto="cse_PAGINAPAGINA")
+    controlla(c == atteso, f"B386: progetto.json {valore}: esce {atteso}", f"{c} {err}")
+os.remove(IMPOSTAZIONI)
 # C16 pezzo 4 (Mario 20/12 «trovare un modo che non vengano scordate»): a fine messaggio, UNA volta per messaggio di
 # Mario, le domande e le cose da fare di QUESTA chat ancora aperte tornano in fondo (tools/riproponi.py)
 c, err = stop("❓ DOMANDE\n**DOMANDA B14 · 🔁 te la ripropongo** · Quale colore?\n1 · Verde\n2 · Blu")

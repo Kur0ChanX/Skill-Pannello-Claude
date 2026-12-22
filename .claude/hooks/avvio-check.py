@@ -920,6 +920,16 @@ def scrematura(riavvio=False):
 # C561 (Mario 30/11 13:44 «togliele da domande … mettili in un'altra … di kit»): controllo = «🔎» fra i segni dopo la
 # data; uguale a CONTROLLO di titolo-giallo.py e SEGNI_INIZIO di bacheca.mjs (E158). C572: la pagina di tutti i progetti.
 PAGINA_DA_FARE = "https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy"
+
+
+def pagina_qui():
+    """B386 (Mario 22/12): False se `.claude/progetto.json` dice "pagina_da_fare": "altro account" (la pagina da qui non si
+    scrive: il link porterebbe a schede che non ci sono). Senza la chiave, o col file rotto, la pagina c'è."""
+    try:
+        with open(os.path.join(CWD or ".", ".claude", "progetto.json"), encoding="utf-8") as f:
+            return json.load(f).get("pagina_da_fare", True) is True
+    except (OSError, ValueError, AttributeError):
+        return True
 CONTROLLO = re.compile(r"^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎")
 # C572: «📮 B<n>» = scheda nella pagina «Da fare per Mario»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
 NELLA_PAGINA = re.compile(r"📮\s*B(\d+)\b")
@@ -1051,8 +1061,10 @@ def aspettano_te(catena="", quante=3):
     righe = [r for r in righe if not CONTROLLO.match(r)]
     # C572 (Mario 04/12 16:26 «non usiamo piú la bachecca … ora c'è cose da fare»): domande e controlli di tutti i progetti
     # sono schede della pagina «Da fare per Mario»; il link sempre (Mario 27/11: «mandami il collegamento sempre»).
-    riga_controlli = ("- 🔎 Da provare: " + str(controlli) + " (prove nell'app, non sono domande): pagina «Da fare per Mario» ("
-                      + PAGINA_DA_FARE + ")") if controlli else ""
+    con_pagina = pagina_qui()
+    riga_controlli = ("- 🔎 Da provare: " + str(controlli) + " (prove nell'app, non sono domande): "
+                      + ("pagina «Da fare per Mario» (" + PAGINA_DA_FARE + ")" if con_pagina
+                         else "le faccio io, sono in docs/DA-FARE.md")) if controlli else ""
     if not righe:
         return f"⚠️ Aspettano te: 0\n{riga_controlli}" if controlli else ""
     # C18 (18/12): nella colonna Numero anche la versione «r2» delle catene con la Compattazione Ynoy («Casa del Kit»)
@@ -1128,7 +1140,7 @@ def aspettano_te(catena="", quante=3):
         stop = sum(1 for v in altre if v[4])
         importanti = sum(1 for v in altre if v[0][1] == 1)
         conti = ", ".join(x for x in (f"{stop} decisive 🛑" if stop else "", f"{importanti} importanti ❗" if importanti else "") if x)
-        dove = ": tutte nella pagina «Da fare per Mario» (" + PAGINA_DA_FARE + ")"
+        dove = ": tutte nella pagina «Da fare per Mario» (" + PAGINA_DA_FARE + ")" if con_pagina else ": te le ripropongo in chat"
         fuori.append(f"- poi altre {len(altre)}" + (f" ({conti})" if conti else "") + dove)
     if riga_controlli:
         fuori.append(riga_controlli)
