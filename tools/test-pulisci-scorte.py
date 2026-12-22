@@ -107,14 +107,17 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = pulisci(repo, "--unite", "--mia", "01HHHHHHHHHH")
     if os.environ.get("PROVA_VERBOSA"):
         print(rc, out)
-    controlla(rc == 0 and "già nel ramo (o col solo commit automatico): 2;" in out and "da guardare): 1." in out and "(1 aperte in docs/CHI-FA-COSA.md, più questa)" in out
+    controlla(rc == 0 and "già nel ramo (o col solo commit automatico): 3;" in out and "da guardare): 1; di altri rami: 1." in out and "(1 aperte in docs/CHI-FA-COSA.md, più questa)" in out
               and "01FFFFFFFFFF" in out and "01GGGGGGGGGG" in out and "01EEEEEEEEEE" not in out.split("Toglierebbe")[1]
-              and "01DDDDDD" not in out.split("Toglierebbe")[1], "--unite a secco: via le 2 di sessioni chiuse, tenuta quella col lavoro")
+              and "01DDDDDD" not in out.split("Toglierebbe")[1], "--unite a secco: via le 3 di sessioni chiuse, tenuta quella col lavoro")
     rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
     dopo = rami_remoti(repo)
-    controlla(rc == 0 and "Cancellate 2 di 2." in out
+    controlla(rc == 0 and "Cancellate 3 di 3." in out
               and f"scorta-principale-{recente}-01FFFFFFFFFF/{ramo}" not in dopo and f"scorta-parallela-{recente}-01GGGGGGGGGG/{ramo}" not in dopo,
               "--unite --cancella: via le 2 di sessioni chiuse")
+    # Ramo di lavoro cambiato: le scorte del ramo di prima non le guardava più nessuno (RVC 22/12: 255 rami, ~210 mai elencati).
+    controlla(f"scorta-parallela-{vecchia}-01CCCCCC/claude/altro-ramo" not in dopo and f"scorta-principale/{ramo}" in dopo,
+              "--unite: via anche la scorta del ramo di prima, se è di una chat chiusa e già tutta nel ramo")
     controlla(f"scorta-principale-{recente}-01EEEEEEEEEE/{ramo}" in dopo and f"scorta-parallela-{recente}-01HHHHHHHHHH/{ramo}" in dopo
               and f"scorta-parallela-{vecchia}-01DDDDDD/{ramo}" in dopo and f"scorta-principale/{ramo}" in dopo,
               "--unite: restano la sessione aperta, la mia, quella col lavoro e il nome vecchio")
@@ -136,14 +139,30 @@ with tempfile.TemporaryDirectory() as tmp:
         git(repo, "checkout", "-q", ramo)
         git(repo, "checkout", "-q", "--", ".")
         git(repo, "branch", "-q", "-D", "tmp")
-    rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
+    # Tetto di tempo (22/12): una scorta di un ALTRO ramo col solo commit automatico va aperta per guardarla (lenta). A tempo
+    # finito passa alla notte dopo: mai tolta senza guardarla, mai dimenticata. Quelle del ramo di lavoro si guardano sempre.
+    git(repo, "checkout", "-q", "-b", "tmp")
+    open(ultimo, "w").write("# Ultimo messaggio (01LLLLLLLLLL)\n")
+    git(repo, "add", ultimo)
+    git(repo, "commit", "-q", "-m", "Scorta automatica 01LLLLLLLLLL")
+    git(repo, "push", "-q", "origin", f"HEAD:refs/heads/scorta-principale-{recente}-01LLLLLLLLLL/claude/altro-ramo")
+    git(repo, "checkout", "-q", ramo)
+    git(repo, "checkout", "-q", "--", ".")
+    git(repo, "branch", "-q", "-D", "tmp")
+    rc, out = pulisci(repo, "--unite", "--cancella", "--tempo", "0", "--mia", "01HHHHHHHHHH")
     dopo = rami_remoti(repo)
     if os.environ.get("PROVA_VERBOSA"):
         print(rc, out)
+    controlla(f"scorta-principale-{recente}-01LLLLLLLLLL/claude/altro-ramo" in dopo and "rimandate alla notte dopo (tetto di 0 secondi per le scorte degli altri rami): 1" in out,
+              "tetto di tempo: la scorta lenta di un altro ramo passa alla notte dopo, non tolta e detta nel resoconto")
     controlla(rc == 0 and "Cancellate 1 di 1." in out and f"scorta-principale-{recente}-01JJJJJJJJJJ/{ramo}" not in dopo,
               "C2: via la scorta chiusa col solo commit automatico e i messaggi già nel ramo")
     controlla(f"scorta-principale-{recente}-01KKKKKKKKKK/{ramo}" in dopo and f"scorta-parallela-{vecchia}-01DDDDDD/{ramo}" in dopo,
               "C2: restano quella con un messaggio di Mario mai arrivato e quella col lavoro")
+    rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
+    controlla(rc == 0 and "Cancellate 1 di 1." in out and "rimandate" not in out
+              and f"scorta-principale-{recente}-01LLLLLLLLLL/claude/altro-ramo" not in rami_remoti(repo),
+              "tetto di tempo: la notte dopo (col tempo) la scorta dell'altro ramo si guarda e va via")
     # 4c. C469: cancellazione rifiutata dal remoto (come il contenitore in cloud, 09/11 «0 di 171»): dopo 3 rifiuti si ferma
     for sess in ("01MMMMMMMMMM", "01NNNNNNNNNN", "01PPPPPPPPPP", "01QQQQQQQQQQ"):
         git(repo, "push", "-q", "origin", f"{base}:refs/heads/scorta-principale-{recente}-{sess}/{ramo}")
