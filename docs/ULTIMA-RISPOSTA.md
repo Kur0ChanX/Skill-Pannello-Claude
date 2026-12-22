@@ -1,17 +1,7 @@
-# Ultima risposta di Claude (22/12/2026 18:43 ora italiana)
+# Ultima risposta di Claude (22/12/2026 18:51 ora italiana)
 
-Il comando di prova adesso è attivo in questa chat.
+✅ **FATTO: il Kit 117 è fuori** e l'ho controllato, i file ci sono tutti. Da questo kit, se una chat scrive ancora dopo una domanda, te la rimette in fondo in breve.
 
-👉 **DA FARE TU** (B418)
-A cosa serve: sapere se nell'elenco delle domande, dal telefono, posso mettere i link da toccare.
+**Cambio la prova dal telefono:** lascia stare `/provalink`. Al suo posto provi direttamente l'elenco vero, con le tue domande di adesso e i link. Si sta attivando in questa chat: ti scrivo appena è pronto, tra un paio di minuti.
 
-1. Qui, dal telefono, scrivi e invia:
-```
-/provalink
-```
-2. Escono tre righe: **A**, **B** e **C**. Tocca il link di ognuna. A e C portano alla chat «Main» di RVC, B alla «Main» di Jona.
-3. Dimmi quali si aprono, per esempio «A e B sì, C no». Se non se ne apre nessuna, scrivi «nessuna» o manda la foto.
-
-Intanto vado avanti con l'elenco: la tua risposta mi serve solo per la forma dei link.
-
-⚙️ Motore: Opus 5.6, resta …
+⚙️ Motore: Opus 5.6, resta com'è
