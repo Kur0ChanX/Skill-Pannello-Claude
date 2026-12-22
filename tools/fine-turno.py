@@ -146,6 +146,23 @@ def una_volta(gitdir, segno, blocco):
     return blocco.split('\n')[0] + ' (le stesse di prima)' if blocco and blocco == prima else blocco
 
 
+def motore_senza_prezzo(progetto, registro):
+    """E73: solo nella casa del kit. Il motore della chat non è in PREZZI del gemello → una riga, così la chat lo aggiunge
+    subito e le misure del kit non restano cieche; '' se c'è, se non si sa o a ogni errore."""
+    if not registro or not os.path.isfile(os.path.join(progetto, 'casa', 'elenco.txt')):
+        return ''
+    try:
+        with open(registro, 'rb') as f:
+            f.seek(max(0, os.path.getsize(registro) - 300_000))
+            motori = re.findall(r'"model": ?"(claude-[\w.-]+)', f.read().decode('utf-8', 'ignore'))
+        if not motori or motori[-1] in modulo('gemello_token', 'tools', 'gemello-token.py').PREZZI:
+            return ''
+    except Exception:  # noqa: BLE001 (un avviso in più non deve mai fermare il fine turno)
+        return ''
+    return (f'MOTORE SENZA PREZZO: {motori[-1]} non è in PREZZI di tools/gemello-token.py, le misure del kit lo contano 0. '
+            'Cerca il prezzo ufficiale (skill `ricerca-aggiornata`) e aggiungilo con la fonte, con la sua prova.')
+
+
 def main():
     a = argparse.ArgumentParser(description='Tutto ciò che va fatto e copiato prima del messaggio finale a Mario.')
     a.add_argument('--domanda', default='', help='domanda nuova nel messaggio (B380; più di una con la virgola)')
@@ -175,6 +192,10 @@ def main():
                            capture_output=True, text=True, timeout=20).stdout.strip()  # B385: un hook rotto non lavora e non lo dice
     if rotti:
         da_fare.insert(0, rotti)
+
+    nuovo = motore_senza_prezzo(progetto, registro)
+    if nuovo:
+        da_fare.append(nuovo)
 
     righe = tg.righe_aspetta(progetto) or []
     gitdir = git(progetto, 'rev-parse', '--absolute-git-dir') or ''

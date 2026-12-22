@@ -30,6 +30,7 @@ Prova: python3 -I tools/test-registro.py
 """
 import bisect
 import collections
+import contextlib
 import datetime
 import glob
 import importlib.util
@@ -1187,9 +1188,31 @@ def ha_prezzo(m):
         return False
 
 
+@contextlib.contextmanager
+def senza_fermarsi():
+    """E73: un motore che il gemello non prezza fermerebbe la misura con ErroreGemello. Qui dentro vale 0 ed è contato a
+    parte nel dizionario che si riceve ({motore: chiamate}): mai un prezzo inventato (E21), mai una misura ferma."""
+    vero, manca = gt.costo, Conta()
+
+    def costo(m, *x, **k):
+        if ha_prezzo(m):
+            return vero(m, *x, **k)
+        manca[gt.modello(m)] += 1
+        return 0.0
+    gt.costo = costo
+    try:
+        yield manca
+    finally:
+        gt.costo = vero
+
+
+def riga_senza_prezzo(manca):
+    return ('⚠️ motori senza prezzo, contati a costo 0: ' + ', '.join(f'{m} ({n} chiamate)' for m, n in sorted(manca.items()))
+            + '. Cerca il prezzo ufficiale (skill `ricerca-aggiornata`) e aggiungilo a PREZZI di tools/gemello-token.py con la fonte.')
+
+
 def pagella(reg, giorni, ora):
-    """Il conto della settimana: soli numeri e nomi tecnici. Un motore che il gemello non prezza fermerebbe tutto con
-    ErroreGemello: qui (e solo qui) costo 0 e chiamate contate a parte, mai un prezzo inventato (E21)."""
+    """Il conto della settimana: soli numeri e nomi tecnici. Un motore senza prezzo vale 0 ed è contato a parte."""
     da, a = iso_ms(ora - datetime.timedelta(days=giorni)), iso_ms(ora)
     oggi, dal = datetime.date.fromisoformat(giorno_it(a)), datetime.date.fromisoformat(giorno_it(da))
     anno, numero, _ = oggi.isocalendar()
@@ -1205,16 +1228,9 @@ def pagella(reg, giorni, ora):
     if not (reg and os.path.isfile(reg)):
         return E
     E['registro_mb'] = round(os.path.getsize(reg) / 1e6, 1)
-    vero = gt.costo
-
-    def costo(m, *x, **k):
-        return vero(m, *x, **k) if ha_prezzo(m) else 0.0
-    gt.costo = costo
-    try:
+    with senza_fermarsi():
         b = blocchi(reg, da, a)
         C, _ = casi_bolletta(reg, da, a)
-    finally:
-        gt.costo = vero
     R = [{'controllo': 'fine turno ' + n, 'fermate': v['volte'], 'rifare_usd': round(v['spesa_dopo_usd'], 4),
           'quasi_uguali': v['riscritture_quasi_uguali'], 'rumore_pct': round(100 * v['riscritture_quasi_uguali'] / v['volte'], 1)}
          for n, v in b['fine_turno'].items()]
@@ -1387,16 +1403,22 @@ def main(argv):
         except ValueError:
             print('giorno non valido: usa la forma 2026-12-12 oppure 2026-12-12:2026-12-14', file=sys.stderr)
             return 2
-        b = bolletta(reg, da, a, prima) if reg and os.path.isfile(reg) else None
+        with senza_fermarsi() as manca:
+            b = bolletta(reg, da, a, prima) if reg and os.path.isfile(reg) else None
+        if b and manca:
+            b['senza_prezzo'] = dict(manca)
         if not os.environ.get('CLAUDE_PROJECT_DIR'):
             print(json.dumps(b, ensure_ascii=False, indent=1) if opz.get('json') else
-                  (tabella_bolletta(b) if b else 'registro assente'))
+                  (tabella_bolletta(b) + ('\n' + riga_senza_prezzo(manca) if manca else '') if b else 'registro assente'))
         return 0
     if args[0] == 'blocchi':
-        b = blocchi(reg, da, a) if reg and os.path.isfile(reg) else None
+        with senza_fermarsi() as manca:
+            b = blocchi(reg, da, a) if reg and os.path.isfile(reg) else None
+        if b and manca:
+            b['senza_prezzo'] = dict(manca)
         if not os.environ.get('CLAUDE_PROJECT_DIR'):
             print(json.dumps(b, ensure_ascii=False, indent=1) if opz.get('json') else
-                  (tabella_blocchi(b) if b else 'registro assente'))
+                  (tabella_blocchi(b) + ('\n' + riga_senza_prezzo(manca) if manca else '') if b else 'registro assente'))
         return 0
     if args[0] == 'pagella':
         try:
