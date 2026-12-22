@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 18:25 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 19:12 ora italiana)
 
-Ma vabbè, il pannello, ti ho detto del pannello di spegnere nel telefonino, ma per un semplice motivo, non che non mi servisse, ma perché non funziona. Cioè, a quanto ho capito, non posso aprire quel pannello dal telefonino. Cioè, non penso di aver capito bene, no?
+Allora, slash elenco è molto confuso. Non capisco quale progetto mi sta facendo la domanda, è tutto grigio. È un grosso, grosso caos. Non so se può darmi una mano fatto in questo modo.

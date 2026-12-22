@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 08:32 · 01WTjqUtM4X1
-b387 1
-
-## 2026-12-22 08:33 · 01WTjqUtM4X1
-388 1
-
 ## 2026-12-22 08:37 · 01WTjqUtM4X1
 b383 fatto
 
@@ -123,3 +117,9 @@ No, la domanda mi interessa in fondo alla pagina. Per la domanda B416, ok, per i
 
 ## 2026-12-22 18:25 · 01WTjqUtM4X1
 Ma vabbè, il pannello, ti ho detto del pannello di spegnere nel telefonino, ma per un semplice motivo, non che non mi servisse, ma perché non funziona. Cioè, a quanto ho capito, non posso aprire quel pannello dal telefonino. Cioè, non penso di aver capito bene, no?
+
+## 2026-12-22 18:55 · 01WTjqUtM4X1
+questi 3  di prova link aprono queste chat
+
+## 2026-12-22 19:12 · 01WTjqUtM4X1
+Allora, slash elenco è molto confuso. Non capisco quale progetto mi sta facendo la domanda, è tutto grigio. È un grosso, grosso caos. Non so se può darmi una mano fatto in questo modo.
