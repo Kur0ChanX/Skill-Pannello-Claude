@@ -85,3 +85,9 @@
 - Lettura vera LANCIATA: comando mandato alla sessione figlia (session_01WTjqUv1CUy847fhMBSUrgM) una volta sola, mai un secondo tentativo. Aspetto il suo messaggio con uscita, note, scheda e trascrizione.
 - Uscita 0 → confronto con `studi-video/19HDQ9HppOA/scheda.md`, pacchetto `.skill` (name youtube) a Mario, prova d'uso di `/youtube`, poi giro completo e PR 1. 503 → lo dico a Mario e basta. Uscita 2 → Mario riavvia la figlia.
 - Ramo `claude/nifty-mendel-9r3a4n` (mod sessioni e sforzo, di un'altra chat): non lo unisco, non serve a questo lavoro.
+
+## PUNTO ESATTO (22/12 09:20, sostituisce quelli sopra)
+- Lettura delle 9:15: uscita 2, Google 401 «API key not valid». Un solo tentativo, nessun file nuovo. Nella sessione figlia restano i pezzi vecchi fino a 29:53.
+- Mio errore di piano: «Mario riavvia la figlia». La documentazione dell'ambiente (letta il 22/12) dice che una variabile d'ambiente nuova vale solo in una SESSIONE NUOVA. La figlia è nata il 21/12 alle 15:09, la chiave è stata cambiata verso le 20:46.
+- IPOTESI (non provata): la figlia usa ancora la chiave vecchia, cancellata. Altra possibilità: chiave nuova copiata male. Le distingue la lettura in una sessione nuova.
+- Aspetta Mario: B6. Col 1 → `create_session` nell'ambiente env_01V9bMMsKNNAJk7HcFdd6RzK (Ynoy), ramo claude/eager-fermi-ej46ed, stesso comando una volta sola, niente commit né push; dire a Mario che la vecchia si può archiviare. Ancora 401 → chiave da rifare, a Mario i passi. Col 2 → niente.
