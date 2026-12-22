@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 00:19 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 00:54 ora italiana)
 
-Sì, ma se non metto un verbo al futuro tu non le salvi? Cioè come funziona? Ho paura che ci dimentichiamo qualcosa se ci vuole per forza un verbo al futuro da parte mia.
+Però rimane, quando installiamo nel progetto bisogna fare in modo che almeno una volta un bel giro in modo accurato di tutta l'app per vedere le cose fatte, cioè le cose più che altro, non quelle fatte, più che altro le cose, cioè poi vedilo tu, sei tu l'esperto, io mi fido di quello che valuti tu, le cose ancora da fare, le cose lasciate a metà, le cose che aspettano a me. Io farei proprio un bel giro, almeno la prima volta che si installa il kit, no? O magari, non lo so, ottimizzalo tu, però se non facciamo un bel giro nel progetto è difficile poi metterla in funzione, questa cosa molto utile che stiamo facendo su questa miglioria delle dimenticanze, ecco, e anche quella delle domande, ovviamente.

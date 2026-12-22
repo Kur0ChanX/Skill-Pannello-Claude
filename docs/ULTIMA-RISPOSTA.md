@@ -1,30 +1,13 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 01:02 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+Ho capito: alla prima installazione ogni progetto deve fare un giro accurato di tutta l'app, per trovare cosa manca, cosa è a metà e cosa aspetta te.
+🧠 Opus · Extra
 
-| Esito | Quante |
+✅ **FATTO**
+- **Il giro è nel kit.** Dopo l'installazione, la chat di ogni progetto se lo trova scritto a ogni avvio finché non l'ha fatto.
+- **Prove del kit tutte verdi.** Il **Kit 99** è su GitHub e il robot lo sta pubblicando: non l'ho ancora scaricato da fuori.
+
+| Il giro | Cosa controlla |
 |---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
-
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
-
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
-
-## Domande a Mario
-
-❓ **DOMANDE**
-
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
-
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
-
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+| **1 · Le carte** | Tutti i tuoi messaggi, le liste, i piani, le domande senza risposta |
+| **2 · L'app** | Ogni schermata, …
