@@ -30,9 +30,21 @@ index 6467d38..967bb23 100644
      if ultimi:  # C6 03-4: l'ultima sta intera in testa (ULTIMA RICHIESTA VERA): qui solo il rimando, sennò 4.000 caratteri due volte
          # C6 13-3: TUTTE le parole dell'utente del tratto intere (prima: 3 intere e 8 a 12 parole), dalla più nuova, fino a
 diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
-index 9f10976..d2a6202 100644
+index 9f10976..b9e0005 100644
 --- a/.claude/hooks/titolo-giallo.py
 +++ b/.claude/hooks/titolo-giallo.py
+@@ -11,9 +11,9 @@ Se il messaggio finale ha il blocco «❓» (domande) o «👉 DA FARE TU» (pas
+ - in questo turno la sessione è stata rinominata (`set_session_title`): col giallo se dopo il messaggio si ferma ad
+   aspettare Mario («<giallo> <icona> <Nome> <numero> · <cosa fa>», più la notifica sul telefono, se lo strumento c'è),
+   col verde se continua a lavorare da sola (giro di prove, sveglia, altro lavoro);
+-- `docs/DA-FARE.md` ha la sezione «## 0. Aspetta Mario» con almeno una riga con la data di oggi (ora italiana, «gg/mm»).
++- `docs/DA-FARE.md` ha la sezione «## 0. Aspetta Mario» con almeno una riga con la data di oggi (ora italiana, «gg/mm») o col numero B del messaggio.
+   Progetto senza `docs/DA-FARE.md`: questo controllo si salta.
+-Anche senza domande nel messaggio: un titolo giallo dato in questo turno vuole la riga di oggi nella sezione 0.
++Anche senza domande nel messaggio: un titolo giallo dato in questo turno vuole almeno una riga aperta nella sezione 0.
+ Il turno comincia all'ultimo messaggio «utente» che non è un esito di strumento (Mario, un avviso o una sveglia).
+ Con l'argomento «inizio» (hook UserPromptSubmit): se l'ultimo titolo dato alla sessione è giallo, ricorda (senza bloccare)
+ di rinominarla SUBITO col verde se in questo turno lavora.
 @@ -335,8 +335,25 @@ def verde_dell_hook(dati, ultimo):
          return ''
  
@@ -237,9 +249,18 @@ index 9cd6bef..e34248f 100644
  - **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare, salvo un ordine scritto di Mario che lo copre: lo dico e continuo.
  - Regola nuova sul modo di lavorare: → skill `nuova-regola`.
 diff --git a/tools/domanda.py b/tools/domanda.py
-index cffd002..3136ab1 100644
+index cffd002..1063c60 100644
 --- a/tools/domanda.py
 +++ b/tools/domanda.py
+@@ -18,7 +18,7 @@ Uso: python3 -I tools/domanda.py [<file del blocco>] [--decisiva] [--lavoro C19]
+    pronto con «DOMANDA B<n>». 🛑: con `--decisiva`, se il blocco ha già «🛑», o se la sua riga ce l'ha già.
+    ❗ (importante per l'app, F38; ordine di `avvio-check.py --aspettano`): con `--importante` o se la sua riga ce l'ha già.
+ 3. Rilanciato sulla stessa domanda (stesso testo della riga, o «DOMANDA B<n>» già nel blocco): stesso numero, nessuna
+-   riga in più; se la riga è di un altro giorno la riporta a oggi (skill: «Domanda rifatta: data di oggi»).
++   riga in più; la riga di un altro giorno tiene la sua data di nascita (skill: «Domanda rifatta»).
+ NON fa commit né push (gli hook che guardano i comandi git della chat li salterebbe) e NON scrive la scheda della
+ pagina «Da fare per Mario» (strumento della chat): lo ricorda in una riga.
+ Esce 0 = pronto (o forma giusta con --guarda) · 1 = forma sbagliata o qualcosa manca (il perché in poche righe).
 @@ -182,7 +182,7 @@ def main():
      dato = int(dato.group(1)) if dato and dato.group(1) else None
      prova = con_numero(blocco, dato, arg.decisiva, dc)
@@ -249,6 +270,23 @@ index cffd002..3136ab1 100644
      elenco = scelte(dc.blocco(prova) or prova, dc)
      problemi = fermate + mancati
      n_consiglio = consiglio(prova, elenco)
+@@ -243,13 +243,14 @@ def main():
+         except RuntimeError as e:
+             print(f'domanda.py: {e}')
+             return 1
+-    riga = f'- {tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + ('❗ · ' if importante else '') + f'{giallo} {nome} {numero} · 📮 B{n} · {cosa}'
++    nata = re.match(r'- (\d\d/\d\d(?: \d\d:\d\d)?) · ', righe[trovata[0]]) if trovata else None
++    riga = f'- {nata.group(1) if nata else tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + ('❗ · ' if importante else '') + f'{giallo} {nome} {numero} · 📮 B{n} · {cosa}'
+     if trovata and righe[trovata[0]] == riga:
+         scritto = 'riga già scritta, niente di nuovo'
+     else:
+         if trovata:
+             righe[trovata[0]] = riga
+-            scritto = 'riga aggiornata (data di oggi)'
++            scritto = 'riga aggiornata'
+         else:
+             dove = inizio + 1
+             while dove < fine and righe[dove].strip() and not righe[dove].startswith('- '):
 diff --git a/tools/fine-turno.py b/tools/fine-turno.py
 index 3d2d009..574b24f 100644
 --- a/tools/fine-turno.py
@@ -301,7 +339,7 @@ index f6adf28..76fcac4 100644
  QUI = os.path.dirname(os.path.abspath(__file__))
  RADICE = os.path.dirname(QUI)
 diff --git a/tools/test-domanda.py b/tools/test-domanda.py
-index b8fb1b8..178310f 100644
+index b8fb1b8..64c3f3c 100644
 --- a/tools/test-domanda.py
 +++ b/tools/test-domanda.py
 @@ -132,6 +132,20 @@ DOMANDA: quale progetto prova per primo il kit nuovo?
@@ -325,6 +363,26 @@ index b8fb1b8..178310f 100644
  P = progetto("p")
  REG = registro("reg", [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")])
  BASE = ["--progetto", P, "--registro", REG]
+@@ -207,7 +221,7 @@ c, out, err = lancia(file_blocco("giusta2", GIUSTA.replace("il trasloco", "la pr
+ controlla(c == 1 and "--titolo" in (out + err) and impronta(P) == prima, "senza titolo: errore, niente numero", out + err)
+ 
+ # 9. F38: «❗» (importante per l'app) con --importante dopo la data (dopo «🛑» se c'è); una riga vecchia con «❗» rifatta
+-# torna a oggi e il «❗» resta (mai tolto da un rilancio).
++# tiene la data di quando è nata (G2-12: sennò una domanda vecchia sembra nuova e non si ricontrolla) e il «❗».
+ c, out, err = lancia(file_blocco("importante", GIUSTA.replace("il trasloco", "il menu")), *BASE, "--importante")
+ mie = [r for r in righe_zero(P) if "B349" in r]
+ controlla(c == 0 and len(mie) == 1 and re.match(rf"^- {OGGI} · ❗ · 📒 Casa del Kit r9 · 📮 B349 · ❓ ", mie[0]),
+@@ -217,8 +231,8 @@ with open(os.path.join(P, "docs", "DA-FARE.md"), encoding="utf-8") as f:
+ with open(os.path.join(P, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+     f.write(testo.replace(mie[0], mie[0].replace(f"- {OGGI} · ", "- 02/12 · ")))
+ c, out, err = lancia(file_blocco("importante", GIUSTA.replace("il trasloco", "il menu")), *BASE)
+-controlla(c == 0 and [r for r in righe_zero(P) if "B349" in r] == mie and "aggiornata" in out,
+-          "rifatta senza --importante: data di oggi, il «❗» resta", out + err + "\n".join(righe_zero(P)))
++controlla(c == 0 and [r for r in righe_zero(P) if "B349" in r] == [mie[0].replace(f"- {OGGI} · ", "- 02/12 · ")] and "già scritta" in out,
++          "rifatta senza --importante: la data resta quella di nascita, il «❗» pure", out + err + "\n".join(righe_zero(P)))
+ 
+ # «← consiglio» accanto a una scelta (segnalato da un progetto, 22/12): vale quella, mai il numero della scelta dopo.
+ import importlib.util
 diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
 index 5824571..9ec20f4 100644
 --- a/tools/test-domande-chiare.py
