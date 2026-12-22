@@ -1034,6 +1034,28 @@ def segni_conflitto():
             "giusto (nell'archivio dei messaggi: tutto il testo), poi commit e push (E708).")
 
 
+def link_chat(nome, numero=""):
+    """L'indirizzo della chat «Nome r<N>», dal contatore delle versioni (.claude/riassunti/<Nome>.json): la sessione che è
+    arrivata a quel numero, sennò l'ultima; "" se il contatore non c'è (la voce resta scritta, mai un link sbagliato)."""
+    try:
+        with open(os.path.join(CWD or ".", ".claude", "riassunti", re.sub(r"\s+", "-", nome.strip()) + ".json"), encoding="utf-8") as f:
+            sessioni = json.load(f)["sessioni"]
+        coppie = sorted((int(v.get("r") or 0), k) for k, v in sessioni.items() if re.fullmatch(r"\w+", k))
+    except Exception:  # noqa: BLE001
+        return ""
+    n = int(numero[1:]) if re.fullmatch(r"r\d+", numero) else 0
+    buone = [c for c in coppie if n and c[0] >= n] or coppie[-1:]
+    return "https://claude.ai/code/session_" + buone[0][1] if buone else ""
+
+
+def voce_coi_link(nome, numero, titolo):
+    """C20 (Mario 22/12: «le domande cliccabili … anche nelle sessioni»): tutta la voce è un link alla sua chat. Un link
+    apre la sessione, mai un messaggio preciso (guida di Claude «Open the Claude mobile app with a link», 06/05/2026)."""
+    voce = " ".join(x for x in (nome, numero) if x) + " · " + titolo
+    dove = link_chat(nome, numero) if nome else ""
+    return "[" + voce.replace("[", "(").replace("]", ")") + "](" + dove + ")" if dove else voce
+
+
 def aspettano_te(catena="", quante=3):
     # Mario 12/11 12:3x (Giri 49): «meno righe una volta che ne faccio una però ritorna una nuova che non si vedeva o
     # nuova appena uscita in ordine di sessione catena corrente poi le altre e di urgenza». Il blocco in fondo a ogni
@@ -1081,18 +1103,21 @@ def aspettano_te(catena="", quante=3):
         if primo is None and re.search(r"(?:^|[\s·])[#⭐]\d+\b", r):
             m = re.search(r"[#⭐](\d+)\b", r)
             return "Principale", m.group(1), m.end()
-        return (primo[1], primo[2], primo[3]) if primo else ("", "", 0)
+        if primo is None:  # C20: catena di prima, che non è più fra i nomi («🟡 Principale r27 · …»): il nome è scritto lì
+            m = re.search(r"·\s*[^\w\s]+\s+([^\W\d_][\w’' ]*?) (r[1-9]\d*)\s*(?=·|$)", r)
+            return (m.group(1), m.group(2), m.end()) if m else ("", "", 0)
+        return primo[1], primo[2], primo[3]
 
     def corto(r, fine):
         resto = r[fine:].lstrip(" ·")
-        resto = re.sub(r"^❓\s*", "", resto)  # F38: la domanda di tools/domanda.py («📮 B<n> · ❓ …») senza il segno
+        resto = re.sub(r"^[❓👉]\s*", "", resto)  # F38: la domanda di tools/domanda.py («📮 B<n> · ❓ …») senza il segno
         if resto.startswith("📌") or not resto.strip():
             m = re.search(r"Di cosa parliamo:\s*", resto)
             resto = resto[m.end():] if m else resto
         else:  # Bacheca 2: solo «📌 Di cosa parliamo» (la riga «La «📌 Bacheca» vera…» diventava «La «»)
             resto = re.split(r"📌\s*Di cosa parliamo", resto)[0]
         resto = re.sub(r"\(C\d+[^)]*\)", "", resto.replace("`", ""))
-        resto = re.sub(r"^\s*C\d+\s*:\s*", "", resto)
+        resto = re.sub(r"^\s*C\d+\s*[:,]\s*", "", resto)
         for pezzo in re.split(r"[:(?]|\.\s", resto):
             if len(pezzo.split()) >= 3:
                 resto = pezzo
@@ -1134,7 +1159,7 @@ def aspettano_te(catena="", quante=3):
     fuori = ([ripeti] if ripeti else []) + [f"⚠️ Aspettano te: {len(voci)}"]
     for chiave, nome, numero, titolo, stop in voci[:quante]:
         segno = "🛑 " if stop else "❗ " if chiave[1] == 1 else ""
-        fuori.append("- " + segno + " ".join(x for x in (nome, numero) if x) + " · " + titolo)
+        fuori.append("- " + segno + voce_coi_link(nome, numero, titolo))
     altre = voci[quante:]
     if altre:
         stop = sum(1 for v in altre if v[4])
