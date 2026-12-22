@@ -1,14 +1,13 @@
-# Ultima risposta di Claude (21/12/2026 22:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 01:56 ora italiana)
 
-Ho capito: vuoi da me il testo delle Preferenze versione 48, da incollare. Sì, è la 48. Il kit invece è alla 93, e quello si aggiorna da solo.
-
-Il testo qui sotto è quello intero, preso adesso dal kit pubblicato. Rispetto alla 47 cambiano solo due cose:
-
-| Cosa | Prima (47) | Adesso (48) |
-|---|---|---|
-| Domande | Una alla volta | In fondo, al massimo 3 |
-| Prove dell'app | Non era scritto | Le fa Claude; a te solo i gusti |
+Ho capito: hai incollato le Preferenze 48. Suppongo in tutti i tuoi account: se ne manca uno, dimmelo.
 
 ───
-👉 DA FARE TU · B3
-A cosa serve: tutte le chat nuove seguono le regole aggiornate. Si fa anche dal telefono (non è nella pagina «Da fare»: qui lo strumento manca). …
+✅ FATTO
+- Voce B3 chiusa e salvata su GitHub: ho controllato che la copia online è uguale alla mia. La tua pagina delle impostazioni non la posso vedere, quindi vale la tua parola.
+- Avvisata la Casa del Kit, così non ti ridà la 48. Prova: messaggio consegnato.
+- «Main» è diventato regola: hai risposto 1 alla Casa. Questa chat prende il nome nuovo appena si aggiorna il kit, che lo fa da solo.
+
+───
+💡 PARERE
+Mentre incollavi è uscita la **versione 49**. Cambia una riga sola: «prima di …
