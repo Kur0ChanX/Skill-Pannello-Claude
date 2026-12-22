@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 00:19 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 11:22 ora italiana)
 
-Sì, ma se non metto un verbo al futuro tu non le salvi? Cioè come funziona? Ho paura che ci dimentichiamo qualcosa se ci vuole per forza un verbo al futuro da parte mia.
+Mi raccomando, cura anche il colpo d'occhio del pannello sessioni del PC, cioè deve essere anche un ordine visivo, ci deve essere come impaginazione, come colori, come ordine proprio, ordine in generale. E poi deve essere performante, deve essere funzionale, proprio mi deve dare una grossa mano.
