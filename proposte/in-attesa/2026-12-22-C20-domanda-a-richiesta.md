@@ -1,5 +1,6 @@
-# C20 · Domanda a richiesta («B400» e la domanda torna in chat) · in attesa della prova dal telefono e del sì di Mario
+# C20 · Domanda a richiesta («B400» e la chat rifà la domanda) · in attesa del sì di Mario (B425)
 Mario 22/12 20:49: «Teniamo solo se scrivo il numero della domanda, ad esempio B400 e passa, lei mi rifà la domanda».
-Correzione: `da-solo.py prompt` chiama `domanda-codice.py`. Messaggio col solo codice → la domanda torna intera dalla scheda (`docs/domande/`) o dal registro della chat, senza motore. Con le foto, o se il testo non si trova → parte il motore con la nota giusta.
-Prova: `tools/test-domanda-codice.py` verde; motore vero in un progetto finto: 0 chiamate, 0 $. Da vedere: se il telefono mostra il testo.
-Manca, da fare solo se la prova riesce: nota-turno.py e titolo-giallo.py non devono consumare la nota né mettere il verde su questi messaggi; richieste.py non deve contarli come richieste; prova con la chat che sta lavorando.
+Come: `da-solo.py prompt` chiama `domanda-codice.py`; messaggio col solo codice → il testo intero (scheda in `docs/domande/` o registro della chat) e le foto arrivano alla chat, che li copia. Se non si trova, la chat lo cerca.
+Scartato: rimetterla senza motore (`decision: block`). Dal telefono (foto di Mario 22/12 21:08) il testo è tagliato prima delle scelte, con gli asterischi, il riquadro «Un plugin o un hook ha bloccato questo messaggio» e il tasto «Riprova».
+Prova: `tools/test-domanda-codice.py`, `test-da-solo.py`, `test-richieste.py` verdi. Resta il giro intero, dopo il sì.
+File: .claude/hooks/da-solo.py · .claude/hooks/domanda-codice.py · tools/test-domanda-codice.py · tools/richieste.py · casa/elenco.txt

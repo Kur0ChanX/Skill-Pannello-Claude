@@ -1,14 +1,14 @@
 diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
-index 970344e..3d7c756 100644
+index 970344e..f34345e 100644
 --- a/.claude/hooks/da-solo.py
 +++ b/.claude/hooks/da-solo.py
-@@ -300,9 +300,28 @@ def in_sottofondo(dati, s, ora, p=""):
+@@ -300,9 +300,33 @@ def in_sottofondo(dati, s, ora, p=""):
      return len(vivi)
  
  
 +def solo_codice(dati):
-+    """Mario ha scritto solo il codice di una domanda («B400»): la domanda torna in chat, di base senza svegliare il motore
-+    (domanda-codice.py). True = messaggio già servito: il modo «da solo» non lo conta."""
++    """Mario ha scritto solo il codice di una domanda («B400»): la chat gliela rifà, dal testo già
++    scritto (domanda-codice.py). True = messaggio già servito: il modo «da solo» non lo conta."""
 +    import importlib.util
 +    qui = os.path.dirname(os.path.abspath(__file__))
 +    try:
@@ -19,6 +19,11 @@ index 970344e..3d7c756 100644
 +    except Exception:
 +        return False  # nel dubbio il messaggio arriva alla chat, come sempre
 +    if r:
++        f = file_memoria(dati)
++        s = leggi(f) if f else None
++        if s and acceso(s, adesso()) and not s.get("in_attesa"):  # stava lavorando: la domanda rifatta non lo ferma
++            r["hookSpecificOutput"]["additionalContext"] += (
++                f"\n\n{SEGNO} acceso: PRIMA del messaggio la sveglia (send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»).")
 +        print(json.dumps(r, ensure_ascii=False))
 +    return bool(r)
 +
@@ -33,15 +38,15 @@ index 970344e..3d7c756 100644
          return 0
 diff --git a/.claude/hooks/domanda-codice.py b/.claude/hooks/domanda-codice.py
 new file mode 100644
-index 0000000..b4d1b10
+index 0000000..a350055
 --- /dev/null
 +++ b/.claude/hooks/domanda-codice.py
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,135 @@
 +#!/usr/bin/env python3
-+"""Mario scrive solo il codice di una domanda («B400», «b 400?», «domanda B400») e la domanda torna in chat, intera.
-+Di base NON sveglia il motore: il testo esiste già e lo rimette questo programma (zero token, anche in una chat ferma da
-+giorni, dove una riga di Claude farebbe rileggere tutta la chat a prezzo pieno). Mario 22/12/2026 20:49, dopo la B424.
-+Il motore serve solo se la domanda aveva foto (deve rimandarle) o se il testo non si trova: allora parte con la nota giusta.
++"""Mario scrive solo il codice di una domanda («B400», «b 400?», «domanda B400») e la chat gliela rifà, intera e con le foto.
++Il testo esiste già: qui si trova e si passa alla chat, che lo copia (una chiamata sola, niente ricerche). Mario 22/12/2026
++20:49, dopo la B424. Provato e scartato: rimetterlo da qui senza motore (`decision: block`); sul telefono esce tagliato
++prima delle scelte, con gli asterischi e il tasto «Riprova» (foto 22/12 21:08).
 +Lo chiama `da-solo.py prompt` (UserPromptSubmit), prima di tutto il resto. Prova: tools/test-domanda-codice.py.
 +
 +Dove cerca: 1) docs/domande/<codice>.txt (la scheda scritta da tools/domanda.py) · 2) il registro di questa chat, l'ultimo
@@ -161,20 +166,17 @@ index 0000000..b4d1b10
 +        # Una riga vuota fra le righe: il telefono unirebbe le scelte una dietro l'altra.
 +        corpo = '\n\n'.join(r.strip() for r in testo.split('\n') if r.strip())
 +        testi.append('\n\n'.join(x for x in (f'🔁 {c}', nota, corpo, '' if nota else f'👉 Per rispondere scrivi: {c} 1 (o l\'altro numero)') if x))
-+    if mancano or foto:
-+        nota = []
-+        if testi:
-+            nota.append('Mario vuole rivedere una domanda, niente altro. Ricopiala così com\'è, senza riscriverla e senza riprendere altro lavoro:\n' + '\n\n───\n\n'.join(testi))
-+        if foto:
-+            nota.append('Prima del testo rimanda queste foto (SendUserFile): ' + ', '.join(dict.fromkeys(foto)))
-+        if mancano:
-+            nota.append(f'Non trovo il testo di {", ".join(mancano)} né in docs/domande/ né in questa chat: cercalo (tools/cerca-chat.py, docs/DA-FARE.md, '
-+                        'pagina «Da fare»), poi riscrivi la domanda intera in fondo, con le scelte e le sue foto. È di un\'altra chat → digli quale, col link. Già risposta → digli cosa ha scelto e quando.')
++    nota = []
++    if testi:
++        nota.append('Mario vuole rivedere una domanda, niente altro. Il messaggio è solo questo testo, copiato così com\'è (grassetto sulle scelte), senza riprendere '
++                    'altro lavoro e senza strumenti, salvo le foto:\n\n' + '\n\n───\n\n'.join(testi))
++    if foto:
++        nota.append('Prima del testo rimanda queste foto (SendUserFile): ' + ', '.join(dict.fromkeys(foto)))
++    if mancano:
++        nota.append(f'Non trovo il testo di {", ".join(mancano)} né in docs/domande/ né in questa chat: cercalo (tools/cerca-chat.py, docs/DA-FARE.md, '
++                    'pagina «Da fare»), poi riscrivi la domanda intera in fondo, con le scelte e le sue foto. È di un\'altra chat → digli quale, col link. Già risposta → digli cosa ha scelto e quando.')
 +
-+        return {'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'additionalContext': '\n\n'.join(nota)}}
-+
-+    return {'decision': 'block', 'reason': '\n\n───\n\n'.join(testi),
-+            'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'suppressOriginalPrompt': True}}
++    return {'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'additionalContext': '\n\n'.join(nota)}}
 diff --git a/casa/elenco.txt b/casa/elenco.txt
 index 6cc5505..34e33d7 100644
 --- a/casa/elenco.txt
@@ -195,15 +197,28 @@ index 6cc5505..34e33d7 100644
  uguale  tools/test-domanda.py
  uguale  tools/test-domande-chiare.py
  uguale  tools/test-fermo-fable.py
+diff --git a/tools/richieste.py b/tools/richieste.py
+index aa4bcae..9b8af99 100644
+--- a/tools/richieste.py
++++ b/tools/richieste.py
+@@ -50,7 +50,7 @@ NOMI = {'rotta': 'da rifare', 'metà': 'a metà', 'coda': 'in coda', 'dopo': 'fe
+ LUNGO, VECCHIO_ORE, GIRATA = 40, 24, 'RICHIESTA DI MARIO'
+ RIGA = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d) · (\S+) · (\d+)/(\d+) · (fatta|c'era|metà|coda|dopo|aspetta|ritirata|unita|passata|niente) · «(.*?)»"
+                   r'(?: · (.*?))?(?: · v(\d+))?$')
+-CORTA = re.compile(r"(?:b?\d+[.,:;)]*|ok|okay|sì|si|vai|no|grazie|fatto|continua|certo|perfetto)[.,!]*", re.I)
++CORTA = re.compile(r"(?:b?\d+[.,:;)?]*|ok|okay|sì|si|vai|no|grazie|fatto|continua|certo|perfetto)[.,!]*", re.I)
+ ROMA = ZoneInfo('Europe/Rome')
+ 
+ 
 diff --git a/tools/test-domanda-codice.py b/tools/test-domanda-codice.py
 new file mode 100644
-index 0000000..8c33380
+index 0000000..2aa29d9
 --- /dev/null
 +++ b/tools/test-domanda-codice.py
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,71 @@
 +#!/usr/bin/env python3
-+# Prova di .claude/hooks/domanda-codice.py (chiamato da da-solo.py prompt): «B400» da solo rimette in chat la domanda senza
-+# svegliare il motore; con le foto, o se il testo non si trova, parte il motore con la nota giusta. Progetto finto.
++# Prova di .claude/hooks/domanda-codice.py (chiamato da da-solo.py prompt): «B400» da solo fa arrivare alla chat il testo
++# intero della domanda, da copiare, con le sue foto. Progetto finto.
 +import json, os, subprocess, sys, tempfile
 +
 +QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -242,7 +257,7 @@ index 0000000..8c33380
 +        riga('assistant', testo('⚠️ Aspettano te: 1\n- B502 · nominata e basta\nResta la **DOMANDA B501**, sopra.'))]))
 +
 +    def manda(p, **altro):
-+        r = subprocess.run([sys.executable, '-I', HOOK, 'prompt'], input=json.dumps({'session_id': 's', 'prompt': p, 'transcript_path': registro, **altro}),
++        r = subprocess.run([sys.executable, '-I', HOOK, 'prompt'], input=json.dumps({'session_id': 's', 'prompt': p, 'transcript_path': registro, 'cwd': d, **altro}),
 +                           capture_output=True, text=True, env={**os.environ, 'CLAUDE_PROJECT_DIR': d}, timeout=20)
 +        try:
 +            return json.loads(r.stdout)
@@ -252,18 +267,22 @@ index 0000000..8c33380
 +
 +    for p in ('B400', 'b 400?', 'domanda B400', '400', ' B400. '):
 +        r = manda(p)
-+        controlla(r.get('decision') == 'block' and 'Che colore' in r['reason'] and '1 · Sì\n\n2 · No' in r['reason'] and 'scrivi: B400 1' in r['reason'], f'«{p}»: la domanda torna intera, motore fermo')
++        controlla('decision' not in r and 'Che colore' in nota(r) and '1 · Sì\n\n2 · No' in nota(r) and 'scrivi: B400 1' in nota(r), f'«{p}»: la domanda torna intera')
 +    r = manda('B401')
-+    controlla(r.get('decision') == 'block' and 'Hai già risposto: Mario 22/12 20:36: «401 1»' in r['reason'] and 'Per rispondere' not in r['reason'], 'già risposta: lo dice, e non chiede di rispondere')
++    controlla('decision' not in r and 'Hai già risposto: Mario 22/12 20:36: «401 1»' in nota(r) and 'Per rispondere' not in nota(r), 'già risposta: lo dice, e non chiede di rispondere')
 +    r = manda('B400 e B501')
-+    controlla(r.get('decision') == 'block' and 'Che colore' in r['reason'] and 'Solo in chat' in r['reason'] and '📋' not in r['reason'], 'due domande insieme; quella solo in chat viene dal registro')
++    controlla('decision' not in r and 'Che colore' in nota(r) and 'Solo in chat' in nota(r) and '📋' not in nota(r), 'due domande insieme; quella solo in chat viene dal registro')
 +    for p in ('B400 1', '423 1', '1', '21', '999', 'B400 non mi piace', 'metti B400 nel kit', 'vai'):
 +        r = manda(p)
 +        controlla(r.get('decision') is None and 'rivedere una domanda' not in nota(r) and 'Non trovo il testo' not in nota(r), f'«{p}»: è una risposta o un ordine, arriva alla chat')
 +    r = manda('B500')
-+    controlla(r.get('decision') is None and 'archivio/colori.jpg' in nota(r) and 'note.txt' not in nota(r) and 'Quale foto' in nota(r), 'domanda con foto: parte il motore, con testo e foto da rimandare')
++    controlla(r.get('decision') is None and 'archivio/colori.jpg' in nota(r) and 'note.txt' not in nota(r) and 'Quale foto' in nota(r), 'domanda con foto: testo e foto da rimandare')
 +    r = manda('B502')
-+    controlla(r.get('decision') is None and 'Non trovo il testo di B502' in nota(r), 'testo che non si trova: il motore lo cerca, mai una domanda inventata')
++    controlla(r.get('decision') is None and 'Non trovo il testo di B502' in nota(r), 'testo che non si trova: la chat lo cerca, mai una domanda inventata')
++    controlla('send_later' not in nota(manda('B400')), 'modo «da solo» spento: nessuna sveglia')
++    subprocess.run(['git', 'init', '-q', d], check=True)
++    manda('continua da solo')
++    controlla('send_later' in nota(manda('B400')), 'modo «da solo» acceso: la domanda rifatta non ferma il lavoro')
 +    controlla(manda('B400', agent_id='a1') == {}, 'il messaggio a un aiutante non è di Mario')
 +
 +print(f'Domanda a richiesta: {"TUTTO VERDE" if not rossi else str(len(rossi)) + " ROSSI"}')
