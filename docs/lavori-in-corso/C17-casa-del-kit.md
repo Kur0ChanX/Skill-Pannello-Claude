@@ -948,5 +948,6 @@ Lettura a freddo dei limiti (18/12 · aiutante Opus, sola lettura: `archivio/C17
 - 22/12 19:43 · Domande «da chiedere» ricontrollate: 2 difese di C12 già nel kit dall'89, titoli nuovi già nel 108, «DA PROVARE» già tolto da REGOLE: tolte da Da fare. Vere rimaste: skill YouTube, sì senza postino, skill accesso di Jona, 3 proposte di leggi-video.
 - 22/12 19:46 · Skill YouTube letta (43 prove finte verdi, stato della sua chat del 22/12 10:29): la lettura vera con Gemini manca, aspetta la B6 di Mario in quella chat. Domanda sul kit rimandata a dopo.
 - 22/12 19:47 · «Postino»: già risolto da C565; il sì dato in un'altra chat resta non valido qui (scelta mia, detta a Mario).
+- 22/12 21:20 · B421 fatta (Mario 22/12 21:15 «B421 incollato»): passo 7 di B381 chiuso, l'8 era pronto dal 16:30. Kit 120 in uscita con la domanda a richiesta (B425 = 1).
 
-PUNTO ESATTO (22/12 19:47): 1) Mario: B421, B420, B6 nella chat Skill. 2) Pezzo libero: richiesta 15/12 «pubblica da solo deve fare le scelte migliori in autonomia»: controllare cosa c'è già e cosa manca.
+PUNTO ESATTO (22/12 21:20): K20: mandare archivio/C17/primo-messaggio.md ai progetti (B379 = 1), uno alla volta se Mario è già pieno di domande; poi K30; passo 9 (Make private) ultimo, di Mario.
