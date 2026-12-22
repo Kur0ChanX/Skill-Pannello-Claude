@@ -1,0 +1,87 @@
+{
+"account": "108763",
+"sessione": "02fc46b3d9ee",
+"giorno": "2026-12-22",
+"turni": 9,
+"peso": 5646141,
+"uscita": 280855,
+"contesto_max": 328114,
+"anomalie": [
+"31k token scritti in un turno",
+"102k token scritti in un turno",
+"34k token scritti in un turno",
+"un turno ha aggiunto 102k token al contesto",
+"49k token scritti in un turno"
+],
+"remota": "01WTjqUtM4X1",
+"aiutanti": 5,
+"strumenti": 166,
+"motori": {
+"opus": 3951659,
+"fable": 1694482
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+182,
+23908535,
+588091,
+0,
+165102
+],
+"fable": [
+66,
+6786431,
+349606,
+0,
+115753
+]
+},
+"costo": 24.3709,
+"costo_fredde": 5.0028,
+"memoria_scaduta": 4,
+"ricreati": 432276,
+"fredde": [
+[
+101,
+0,
+0
+],
+[
+128,
+4,
+1
+],
+[
+196,
+0,
+0
+],
+[
+115,
+0,
+0
+]
+],
+"blocchi": {
+"Stop 17 · There are 1 unpushed commit(s)": 2,
+"Stop 7 · Titolo giallo in questo turno": 1,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 1,
+"Stop 17 · There are 3 unpushed commit(s)": 1
+},
+"esempi_blocchi": {
+"Stop 17 · There are 1 unpushed commit(s)": [
+"01:02 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
+"01:38 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 7 · Titolo giallo in questo turno": [
+"01:38 · Titolo giallo in questo turno (titolo adesso «📒 🧩 Casa del Kit r35 · Kit 100 esce»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per ogni cosa che aspetta Mario («- 22/1"
+],
+"Stop 6 · Cose rimaste indietro (C16; Mario": [
+"01:41 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+],
+"Stop 17 · There are 3 unpushed commit(s)": [
+"01:41 · There are 3 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+]
+}
+}
