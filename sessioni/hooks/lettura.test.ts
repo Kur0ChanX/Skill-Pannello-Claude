@@ -54,6 +54,9 @@ describe('il messaggio di oggi', () => {
   test('un promemoria della stessa domanda scritta sopra non si conta due volte', () => {
     expect(cose('❓ DOMANDE\n**DOMANDA B7 · Installo il kit?**\n1 · Sì\n2 · No\n───\n⚠️ Aspettano te: 1\n- B7 · installare il kit', '')).toEqual(['domanda | Installo il kit? | '])
   })
+  test('la 🛑 scritta dopo il codice (forma di tools/domanda.py)', () => {
+    expect(cose('❓ DOMANDE\n**DOMANDA B413 🛑 · Pubblico il pannello nuovo?**\n\n- **1 · Sì (consiglio).**\n- **2 · No.**')).toEqual(['decisiva | Pubblico il pannello nuovo? | '])
+  })
   test('il formato di prima vale ancora', () => {
     expect(cose('❓ DOMANDE\n**DOMANDA 1** 🛑 Quale colore?\n1 · A\n2 · B\n**DOMANDA 2** Quale nome?\n───\n⚠️ Aspettano te\n- Principale 27 · la foto')).toEqual([
       'decisiva | Quale colore? | ', 'domanda | Quale nome? | ', 'domanda | Principale 27 · la foto | Principale 27',

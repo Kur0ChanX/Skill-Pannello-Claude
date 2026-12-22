@@ -1,0 +1,79 @@
+// Il pannello VERO montato con chat finte (C20): cosa si vede, i clic, il telefono. Rete, negozio e orologio finti.
+// Questo file NON va nell'elenco «file» di `sessioni/pubblicata.json`. Uso: claude plugin test sessioni
+import { describe, expect, mock, test } from 'claude-code/testing'
+
+import { azzeraPasso } from './register'
+
+const FATTE: string[] = []
+const DOPO = {}
+const ORA = Date.parse('2026-12-22T11:00:00Z')
+const fa = (minuti: number): string => new Date(ORA - minuti * 60_000).toISOString()
+type Finta = { id: string; title: string; status_bucket: string; min: number; repo: string; testo?: string }
+const ORDINI = '❓ **DOMANDE**\n\n🛑 **DOMANDA B38 · Disattivare una persona: cosa succede ai suoi ordini?**\n\n📌 Di cosa parliamo: quando una persona lascia il lavoro, i suoi ordini restano nello storico. **A cosa serve:** chi legge gli ordini vecchi capisce chi li ha fatti.\n\n- **1 · Restano col suo nome (consiglio).** Pro: lo storico è vero.\n- **2 · Passano a chi gestisce.** Contro: non si sa più chi ha ordinato.\n- **3 · Decido volta per volta.**'
+const CHAT: Finta[] = [
+  { id: 'session_a', repo: 'RVC', title: '🛎️ 🔴 Video r4 · ferma', status_bucket: 'SESSION_STATUS_BUCKET_FAILED', min: 12 },
+  { id: 'session_b', repo: 'Jona-ordini', title: '👨🏻‍🍳 🟡 Principale r31 ❓1 · persone', status_bucket: 'SESSION_STATUS_BUCKET_BLOCKED', min: 180, testo: ORDINI },
+  { id: 'session_c', repo: 'Skill-Pannello-Claude', title: '🧩 🟡 Skill r21 ❓1 · kit', status_bucket: 'SESSION_STATUS_BUCKET_COMPLETED', min: 1500, testo: '❓ DOMANDE\n**DOMANDA B7 · Installo qui il kit nuovo?**\n1 · **Sì** (il mio consiglio)\n2 · **No**' },
+  { id: 'session_d', repo: 'RVC', title: '🛎️ 🟢 Main r52 · pulizie', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1 },
+  { id: 'session_e', repo: 'Skill-Pannello-Claude', title: '🧩 🟢 Casa r43 · pannello nuovo', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 2 },
+]
+const riga = (c: Finta) => ({ id: c.id, title: c.title, status_bucket: c.status_bucket, created_at: fa(c.min + 3000), updated_at: fa(c.min) })
+
+export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = []) {
+  azzeraPasso()
+  const orologio = mock.clock(on, { now: ORA })
+  mock.store(on, { fatte: FATTE, dopo: DOPO, ...Object.fromEntries(chat.map(c => ['repo:' + c.id, c.repo])) })
+  on('session.surfaces', async () => ({ value: ['desktop'] }))
+  on('ui.copy', async (_: unknown, e: { text: string }) => { copie.push(e.text); return { value: undefined } })
+  on('ui.open', async () => ({ value: undefined }))
+  on('command.run', async () => ({ text: '' }))
+  on('mcp.call', async (_: unknown, e: any) => {
+    const di = (j: unknown) => ({ value: { content: [{ type: 'text', text: JSON.stringify(j) }], isError: false } })
+    const a = e.args ?? e.input ?? {}
+    if (e.tool === 'list_sessions') return di({ data: chat.map(riga), has_more: false })
+    if (e.tool === 'list_events') {
+      const c = chat.find(x => x.id === a.session_id)
+      return di({ data: c?.testo ? [{ created_at: fa(c.min), assistant: { uuid: 'm-' + c.id, message: { content: [{ type: 'text', text: c.testo }] } } }] : [], has_more: false })
+    }
+
+    return { value: { content: [{ type: 'text', text: 'non c\'è' }], isError: true } }
+  })
+
+  return orologio
+}
+export async function apriPannello($: any, orologio: { advance: (ms: number) => Promise<void> }, surface = 'desktop') {
+  await $.command.run({ command: 'sessioni', args: '' })
+  await orologio.advance(400_000)
+
+  return $.ui.mount({ plugin: 'sessioni', component: 'Pane', requestId: 'sessioni', props: {}, surface })
+}
+
+type Montato = { find: (q: any) => Promise<any>; findAll: (q: any) => Promise<any[]>; press: (q: any) => Promise<unknown>; drawn: () => Promise<unknown> }
+export async function premi(ui: Montato, testo: RegExp): Promise<void> {
+  const tasto = (await ui.findAll({ type: 'Button' })).find(b => testo.test(String(b.props?.label ?? '')))
+  if (!tasto) throw new Error(`nessun tasto ${testo}`)
+  await ui.press({ key: tasto.props.key })
+}
+
+const D = (codice: string, testo: string, s: string[], capo = '❓ DOMANDE') => `${capo}\n**DOMANDA ${codice} · ${testo}**\n` + s.map((x, i) => `${i + 1} · **${x}**${i === 0 ? ' (il mio consiglio)' : ''}`).join('\n')
+const B = 'SESSION_STATUS_BUCKET_'
+const VERE: Finta[] = [
+  { id: 'session_1', repo: 'RVC', title: '🛎️ 🔴 Video r4 · ferma', status_bucket: B + 'FAILED', min: 12 },
+  { id: 'session_2', repo: 'Jona-ordini', title: '👨🏻‍🍳 🟡 Principale r31 ❓1 · persone', status_bucket: B + 'BLOCKED', min: 180, testo: ORDINI },
+  { id: 'session_3', repo: 'RVC', title: '🛎️ 🟡 Concierge r9 ❓2 · foto', status_bucket: B + 'COMPLETED', min: 95, testo: D('B51', 'Le foto della versione nuova vanno bene?', ['Sì, pubblica', 'No, ti dico cosa cambiare']) + '\n\n👉 DA FARE TU\n1. Carica il file di prova, solo dal computer' },
+  { id: 'session_4', repo: 'Skill-Pannello-Claude', title: '🧩 📒 Skill r21 ❓1 · kit', status_bucket: B + 'COMPLETED', min: 1500, testo: D('B7', 'Installo qui il kit nuovo?', ['Sì', 'No']) },
+  { id: 'session_5', repo: 'pronti-in-tavola', title: '🍝 🟡 Main r6 ❓1 · menù', status_bucket: B + 'COMPLETED', min: 3100, testo: D('B12', 'Il menù della sera si vede già dal pomeriggio?', ['Sì, dalle 16', 'No, solo la sera']) },
+  { id: 'session_6', repo: 'RVC', title: '🛎️ 🟢 Main r52 · pulizie delle camere', status_bucket: B + 'WORKING', min: 1 },
+  { id: 'session_7', repo: 'Skill-Pannello-Claude', title: '🧩 📗 Casa del Kit r43 · pannello nuovo', status_bucket: B + 'WORKING', min: 2 },
+  { id: 'session_8', repo: 'Jona-ordini', title: '👨🏻‍🍳 🟡 Fornitori r4 ❓1 · listini', status_bucket: B + 'COMPLETED', min: 14000, testo: D('B20', 'I listini vecchi si tengono?', ['Sì', 'No']) },
+  { id: 'session_9', repo: 'Jona-ordini', title: '👨🏻‍🍳 🟡 Cucina r8 ❓1 · stampa', status_bucket: B + 'COMPLETED', min: 700, testo: '🔎 DA PROVARE\n1. La stampa degli ordini esce su un foglio solo?' },
+]
+test('foto', { timeoutMs: 60000 } as any, async ($, on) => {
+  const ui = await apriPannello($, mondo(on, VERE))
+  const scatta = async (nome: string) => console.log(`ALBERO ${nome} ` + JSON.stringify(await ui.drawn()))
+  await scatta('1-chiuso')
+  await premi(ui, /^Disattivare/); await scatta('2-riga-aperta')
+  await premi(ui, /^2 · Passano/); await premi(ui, /^Più tardi$/); await scatta('3-risposta-copiata')
+  await premi(ui, /^4 ore$/); await premi(ui, /^Più tardi: \d/); await scatta('4-casella-aperta')
+  await premi(ui, /^Cerca fra/); await scatta('5-cerca')
+})

@@ -2639,6 +2639,7 @@ export const register: Register = on => {
     const quale = await read($, casellaAperta)
     const sez = await read($, sezioni)
     const testoStato = await read($, stato)
+    const nonLegge = testoStato.startsWith('Non riesco')
     const arrivata = await read($, scaricata)
     const chiesta = await read($, domanda)
     const memoria = await read($, comune)
@@ -2675,6 +2676,7 @@ export const register: Register = on => {
     const quadro = disegna(elementi, {
       corsie: treCorsie,
       aspettano: treCorsie.adesso.length + treCorsie.chiedono.length,
+      attesa: tutte.length > 0 || testoStato.startsWith('Aggiornato') ? '' : nonLegge ? 'Non riesco a leggere le chat' : 'Carico le chat…',
       progetti: nomi.map(id => ({ id, nome: nomeCorto(id) })),
       scelto,
       aperta: aperto,
@@ -2780,7 +2782,7 @@ export const register: Register = on => {
           ) : null}
         </Box>
         <Box key="piede" flexDirection="row" flexWrap="wrap" gap="sm" alignItems="center" justifyContent="space-between">
-          {nota(testoStato || 'Carico…')}
+          <Text color={nonLegge ? STATI.warning : C.chiara} size="footnote">{testoStato || 'Carico…'}</Text>
           {memoria === 'spento' ? nota('Fatte e Più tardi valgono solo in questa chat') : null}
           {nota(`v${VERSIONE}${arrivata && arrivata !== VERSIONE ? ` · arriva la v${arrivata}` : ''}`)}
           <Link key="pagina" href={PAGINA}><Text color={C.chiara} size="footnote" weight="semibold">Pagina sempre accesa ↗</Text></Link>
