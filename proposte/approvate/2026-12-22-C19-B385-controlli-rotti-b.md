@@ -1,5 +1,6 @@
 # C19 (B385): a) un controllo che si rompe lascia traccia, e l'avvio e il fine turno la mostrano; b) un passo 💎 lo esegue la chat su Fable (skill fable-opus); c) E37 allineato.
-Sì di Mario 22/12/2026 02:13: «b385 tutti e 3»
+# Rifà 2026-12-22-C19-B385-controlli-rotti.md: lì la frase era un pezzo sotto i 20 caratteri e il robot non la trova (regola 3). Stesso sì, stessi file.
+Sì di Mario 22/12/2026 02:13: «b384 1 b385 tutti e 3  b386 da consiglio»
 - casa/elenco.txt
 - .claude/skills/fable-opus/SKILL.md
 - tools/controlli-rotti.py
