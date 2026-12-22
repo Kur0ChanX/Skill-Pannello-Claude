@@ -107,14 +107,17 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = pulisci(repo, "--unite", "--mia", "01HHHHHHHHHH")
     if os.environ.get("PROVA_VERBOSA"):
         print(rc, out)
-    controlla(rc == 0 and "già nel ramo (o col solo commit automatico): 2;" in out and "da guardare): 1." in out and "(1 aperte in docs/CHI-FA-COSA.md, più questa)" in out
+    controlla(rc == 0 and "già nel ramo (o col solo commit automatico): 3;" in out and "da guardare): 1; di altri rami: 1." in out and "(1 aperte in docs/CHI-FA-COSA.md, più questa)" in out
               and "01FFFFFFFFFF" in out and "01GGGGGGGGGG" in out and "01EEEEEEEEEE" not in out.split("Toglierebbe")[1]
-              and "01DDDDDD" not in out.split("Toglierebbe")[1], "--unite a secco: via le 2 di sessioni chiuse, tenuta quella col lavoro")
+              and "01DDDDDD" not in out.split("Toglierebbe")[1], "--unite a secco: via le 3 di sessioni chiuse, tenuta quella col lavoro")
     rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
     dopo = rami_remoti(repo)
-    controlla(rc == 0 and "Cancellate 2 di 2." in out
+    controlla(rc == 0 and "Cancellate 3 di 3." in out
               and f"scorta-principale-{recente}-01FFFFFFFFFF/{ramo}" not in dopo and f"scorta-parallela-{recente}-01GGGGGGGGGG/{ramo}" not in dopo,
               "--unite --cancella: via le 2 di sessioni chiuse")
+    # Ramo di lavoro cambiato: le scorte del ramo di prima non le guardava più nessuno (RVC 22/12: 255 rami, ~210 mai elencati).
+    controlla(f"scorta-parallela-{vecchia}-01CCCCCC/claude/altro-ramo" not in dopo and f"scorta-principale/{ramo}" in dopo,
+              "--unite: via anche la scorta del ramo di prima, se è di una chat chiusa e già tutta nel ramo")
     controlla(f"scorta-principale-{recente}-01EEEEEEEEEE/{ramo}" in dopo and f"scorta-parallela-{recente}-01HHHHHHHHHH/{ramo}" in dopo
               and f"scorta-parallela-{vecchia}-01DDDDDD/{ramo}" in dopo and f"scorta-principale/{ramo}" in dopo,
               "--unite: restano la sessione aperta, la mia, quella col lavoro e il nome vecchio")

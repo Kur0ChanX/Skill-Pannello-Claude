@@ -83,8 +83,9 @@ def ramo_di_lavoro():
         return ""
 
 
-def scorte(ramo):
-    """[(nome, sha, data AAAAMMGG o '')] delle scorte del ramo su GitHub, dai soli nomi (ls-remote)."""
+def scorte(ramo, tutti=False):
+    """[(nome, sha, data AAAAMMGG o '')] delle scorte del ramo su GitHub, dai soli nomi (ls-remote). `tutti` = anche quelle
+    di un altro ramo: quando il ramo di lavoro cambia, quelle del ramo di prima non le guardava più nessuno (RVC 22/12)."""
     rc, out = run("ls-remote", "--heads", "origin", "scorta-*")
     if rc:
         raise SystemExit("ls-remote fallito: GitHub non risponde")
@@ -92,7 +93,7 @@ def scorte(ramo):
     for riga in out.splitlines():
         sha, _, rif = riga.partition("\t")
         m = NOME.fullmatch(rif.removeprefix("refs/heads/"))
-        if m and m.group(4) == ramo:
+        if m and (tutti or m.group(4) == ramo):
             voci.append((m.group(0), sha, m.group(5) or m.group(2) or "", m.group(3) or ""))
     return voci
 
@@ -260,7 +261,7 @@ def main(argv=None):
         print(f"Consumo dalle scorte chiuse: {len(nuovi)} file più avanti di quelli del ramo, scritti nella cartella di lavoro.")
         return 0
     configura_driver()  # C469: senza i driver un registro o l'archivio cambiato sui due lati sembrerebbe un conflitto
-    voci = scorte(a.ramo)
+    voci = scorte(a.ramo, tutti=a.unite)
     attive = sessioni_attive(BASE) if a.unite else set()
     if a.unite and not attive:  # senza docs/CHI-FA-COSA.md (o hook scorta.py) tutte le chat sembrerebbero chiuse: mai
         raise SystemExit("--unite: nessuna sessione aperta letta da docs/CHI-FA-COSA.md (file o .claude/hooks/scorta.py mancanti): mi fermo")
@@ -268,7 +269,7 @@ def main(argv=None):
     if a.unite:
         print(f"Scorte del ramo {a.ramo} su GitHub: {len(voci)}; di sessioni chiuse ({len(attive)} aperte in docs/CHI-FA-COSA.md"
               f"{', più questa' if a.mia else ''}) e già nel ramo (o col solo commit automatico): {len(via)}; di sessioni chiuse con lavoro non nel ramo "
-              f"(restano, da guardare): {len(tenute)}.")
+              f"(restano, da guardare): {len(tenute)}; di altri rami: {sum(NOME.fullmatch(v[0]).group(4) != a.ramo for v in voci)}.")
     else:
         print(f"Scorte del ramo {a.ramo} su GitHub: {len(voci)}; più vecchie di {a.giorni} giorni e già nel ramo: {len(via)}; "
               f"vecchie con lavoro non nel ramo (restano, da guardare): {len(tenute)}.")
