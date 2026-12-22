@@ -2,21 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 09:17 · 01WTjqUtM4X1
-facciamo che i colori sono uguali per progetto cambiano forma se un progetto diverso
-
-## 2026-12-22 09:19 · 01WTjqUtM4X1
-poi continua da solo il resto
-
-## 2026-12-22 09:21 · 01WTjqUtM4X1
-le forme vanno bene, continua da solo
-
-## 2026-12-22 10:24 · 01WTjqUtM4X1
-sì, tutte e tre le correzioni
-
-## 2026-12-22 10:27 · 01WTjqUtM4X1
-Una domanda, rispondimi semplicemente. Perché il kit noia abbiamo messo 2 rami? Qual è l'utilizzo? Qual è il vantaggio di non aver lasciato tutto com'era?
-
 ## 2026-12-22 10:32 · 01WTjqUtM4X1
 ho la chiave
 
@@ -121,3 +106,18 @@ togli l'elenco, uso il filtro dell'app Teniamo solo se scrivo il numero della do
 
 ## 2026-12-22 21:02 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" mi hai risposto così, vedi errori e problemi o conflitti o altro?
+
+## 2026-12-22 21:07 · 01WTjqUtM4X1
+B423
+
+## 2026-12-22 21:12 · 01WTjqUtM4X1
+b423
+
+## 2026-12-22 21:12 · 01WTjqUtM4X1
+sì, mettila in tutti i progetti
+
+## 2026-12-22 21:15 · 01WTjqUtM4X1
+B421 incollato
+
+## 2026-12-22 21:18 · 01WTjqUtM4X1
+425 si 1 Diciamo che questa funzione la stiamo aggiungendo tanto per fare, anche se non mi sembra proprio una funzione, cioè scrivo un numero, lui capisce che mi deve riscrivere la chat. Peccato, la volevo senza sprecare token, che era più utile, ma così, cioè nel senso, ti dico, i numeri io dove li trovo, cioè se non mi ricordo la chat, cioè ti spiego, te l'ho detto 1000 volte, ho dei problemi a tralasciare delle domande in computer perché la chat continua ad andare avanti e delle funzioni, delle parti o delle cose che dovevo fare io non fatte, e non parlo di prova a vedere se funziona, perché quello lo devi fare tu anche nei giri notturni. Quindi vorrei un qualcosa che mi aiutasse a non tralasciare domande, che in parte l'abbiamo già corretto nei progetti, cose che non ti sono dimenticato di fare, cose che non ti ho risposto, funzioni lasciate a metà, non chiuse, cose non chiuse in generale. Ecco, questo mi serve. Senza stravolgere tutto il kit, che stavamo andando bene, ci siamo un po' incartati adesso per diverse ore in questo cavolo di pannello che funziona nel PC ma nel telefono no. Riprendiamo in mano tutta la situazione e proseguiamo avanti col kit come stavamo facendo. Magari buttami giù 2 idee ottimizzate per quello che ti ho scritto adesso, se possiamo aggiungere qualcosa, possiamo ottimizzare qualcosa e basta. Poi continuiamo nel kit, che stiamo andando belli spediti, ma ci siamo incartati solo in questo cavolo di pannello per telefono.
