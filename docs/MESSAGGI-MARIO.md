@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 01:17 · 01WTjqUtM4X1
-Togliere le frasi lunghe e togliere i codici dalle chat implica qualcosa a livello di lucidità e di chiarezza nella lettura tua?
-
 ## 2026-12-22 01:23 · 01WTjqUtM4X1
 Ma domanda, ma perché devi togliere le frasi lunghe? Perché? Qual è il problema di lasciarle?
 
@@ -123,3 +120,6 @@ sì, pubblica il pannello nuovo
 
 ## 2026-12-22 16:20 · 01WTjqUtM4X1
 e continua da solo
+
+## 2026-12-22 16:46 · 01WTjqUtM4X1
+mi piace molto le chat cliccabili e mi piacerebbe avere anche le domande cliccabili e ti manda nella chat e nella pagina della domanda completa
