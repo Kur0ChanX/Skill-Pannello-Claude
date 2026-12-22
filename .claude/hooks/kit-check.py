@@ -313,8 +313,8 @@ def ultimo_preavviso(base):
 def finestra_compattazione(base):
     """C570 (Concierge 51, 03/12), rifatto il 21/12 per la Compattazione Ynoy (niente più passaggi a una chat nuova): la
     compattazione automatica deve scattare almeno MARGINE_RIASSUNTO dopo l'ultimo preavviso del riassunto (soglia-riassunto.py),
-    sennò il punto esatto nel file del lavoro non arriva prima del riassunto. Il kit fissa `autoCompactWindow` in
-    .claude/settings.json (la rete finché la macchina non riparte); la variabile CLAUDE_CODE_AUTO_COMPACT_WINDOW
+    sennò il punto esatto nel file del lavoro non arriva prima del riassunto. `autoCompactWindow` la calcola
+    soglia-riassunto.py in .claude/settings.local.json; quella di .claude/settings.json è la rete finché la macchina non riparte; la variabile CLAUDE_CODE_AUTO_COMPACT_WINDOW
     dell'ambiente vince sul file. Solo nei progetti con soglia-riassunto.py; la chiave «metodo» di .claude/riassunto.json
     non conta più (ogni catena col riassunto).
     Kit 72 (Colonna 20, 03/12): il cloud mette da sé CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80, cioè compattazione all'80 % della
@@ -328,13 +328,16 @@ def finestra_compattazione(base):
     if os.environ.get("CLAUDE_CODE_AUTO_COMPACT_WINDOW", "").strip():
         finestra = token_finestra(os.environ["CLAUDE_CODE_AUTO_COMPACT_WINDOW"])
     if finestra is None:
-        fonte = "«autoCompactWindow» di .claude/settings.json"
-        try:
-            with open(os.path.join(base, ".claude", "settings.json"), encoding="utf-8") as f:
-                imp = json.load(f)
-            finestra = token_finestra(imp.get("autoCompactWindow")) if isinstance(imp, dict) else None
-        except (OSError, ValueError):
-            finestra = None
+        for nome_file in ("settings.local.json", "settings.json"):  # il locale vince: lo ricalcola soglia-riassunto.py (C19)
+            fonte = f"«autoCompactWindow» di .claude/{nome_file}"
+            try:
+                with open(os.path.join(base, ".claude", nome_file), encoding="utf-8") as f:
+                    imp = json.load(f)
+                finestra = token_finestra(imp.get("autoCompactWindow")) if isinstance(imp, dict) else None
+            except (OSError, ValueError):
+                finestra = None
+            if finestra is not None:
+                break
     scatta = (finestra or 400000) - RISERVA_COMPATTAZIONE
     if finestra is None:
         fonte = "finestra «auto» da 400k: manca «autoCompactWindow» in .claude/settings.json"
@@ -347,8 +350,9 @@ def finestra_compattazione(base):
         return ""
     return (f"ATTENZIONE compattazione (C570): la compattazione automatica scatta a circa {scatta // 1000}k ({fonte}), "
             f"solo {max(scatta - soglia, 0) // 1000}k dopo l'ultimo preavviso del riassunto ({soglia // 1000}k, "
-            "soglia-riassunto.py): il punto esatto nel file del lavoro rischia di non arrivare prima del riassunto. Rimedio: «autoCompactWindow»: 600000 in .claude/settings.json (kit 72) "
-            "e nessuna variabile più bassa nell'ambiente. Dillo a Mario nel blocco «⚠️» (una riga).")
+            "soglia-riassunto.py): il punto esatto nel file del lavoro rischia di non arrivare prima del riassunto. Rimedio: niente a mano, soglia-riassunto.py ricalcola "
+            "la finestra al primo messaggio e vale dalla prossima ripartenza della macchina. Se l'avviso torna: guarda «riassunto_a» e "
+            "«preavvisi» in .claude/riassunto.json e le variabili dell'ambiente, e dillo a Mario nel blocco «⚠️» (una riga).")
 
 
 SPAZZATURA = ("docs/PASSAGGIO-CONSEGNE.md", "docs/PROSSIMA-SESSIONE.md")  # Mario 21/12: niente più passaggi a una chat nuova

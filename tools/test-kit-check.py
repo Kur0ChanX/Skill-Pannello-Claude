@@ -354,8 +354,12 @@ try:
     scrivi(cartella, ".claude/settings.json", json.dumps({"autoCompactWindow": 500000}))
     controlla(riga(cartella) == base_c, "C570: finestra 500000 nel file, sul PC (~467k) → silenzio", riga(cartella))
     g = riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="70")
-    controlla("ATTENZIONE compattazione" in g and "336k" in g and "percentuale del cloud: 70 %" in g and "600000" in g,
-              "Kit 72: 500000 nel cloud al 70 % (336k) → avviso col rimedio 600000", g)
+    controlla("ATTENZIONE compattazione" in g and "336k" in g and "percentuale del cloud: 70 %" in g and "600000" not in g and "riassunto_a" in g,
+              "C19: 500000 nel cloud al 70 % (336k) → avviso; il rimedio non è più 600000 (464k), contro i 300k decisi", g)
+    scrivi(cartella, ".claude/settings.local.json", json.dumps({"autoCompactWindow": 600000}))
+    controlla(riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="70") == base_c, "C19: il file locale (lo scrive soglia-riassunto.py) vince su settings.json",
+              riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="70"))
+    os.remove(os.path.join(cartella, ".claude/settings.local.json"))
     scrivi(cartella, ".claude/settings.json", json.dumps({"autoCompactWindow": 600000}))
     controlla(riga(cartella) == base_c, "Kit 72: finestra 600000 sul PC (~567k) → silenzio", riga(cartella))
     controlla(riga(cartella, CLAUDE_AUTOCOMPACT_PCT_OVERRIDE="80") == base_c, "Kit 72: 600000 nel cloud (464k) → silenzio",
