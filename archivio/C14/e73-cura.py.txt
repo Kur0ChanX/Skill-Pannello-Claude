@@ -1,0 +1,98 @@
+def cambia(f,*c):
+    t=open(f,encoding='utf-8').read()
+    for a,b in c:
+        assert t.count(a)==1,(f,t.count(a),a[:80]); t=t.replace(a,b)
+    open(f,'w',encoding='utf-8').write(t)
+cambia('tools/gemello-token.py',("""    'claude-opus-4-8': (5.0, 25.0, 6.25, 10.0, 0.50),
+""","""    'claude-opus-4-8': (5.0, 25.0, 6.25, 10.0, 0.50),
+    # E73: usciti il 21/12/2026. Fonte: platform.claude.com/docs/en/models/opus-5-6/overview, letta il 22/12/2026 (Sonnet 5.6:
+    # 2 e 10, lettura al 5%, nella tabella di confronto della stessa pagina; scritture 1,25 e 2 volte l'entrata, pagina prompt-caching).
+    'claude-opus-5-6': (4.0, 20.0, 5.0, 8.0, 0.20),
+    'claude-sonnet-5-6': (2.0, 10.0, 2.5, 4.0, 0.10),
+"""),("    son = [e for e in primi.values() if e['modello'] == 'claude-sonnet-5-5'] or","    son = [e for e in primi.values() if e['modello'].startswith('claude-sonnet-')] or"))
+cambia('tools/registro.py',("""def pagella(reg, giorni, ora):
+    \"\"\"Il conto della settimana: soli numeri e nomi tecnici. Un motore che il gemello non prezza fermerebbe tutto con
+    ErroreGemello: qui (e solo qui) costo 0 e chiamate contate a parte, mai un prezzo inventato (E21).\"\"\"
+""","""@contextlib.contextmanager
+def senza_fermarsi():
+    \"\"\"E73: un motore che il gemello non prezza fermerebbe la misura con ErroreGemello. Qui dentro vale 0 ed è contato a
+    parte nel dizionario che si riceve ({motore: chiamate}): mai un prezzo inventato (E21), mai una misura ferma.\"\"\"
+    vero, manca = gt.costo, Conta()
+
+    def costo(m, *x, **k):
+        if ha_prezzo(m):
+            return vero(m, *x, **k)
+        manca[gt.modello(m)] += 1
+        return 0.0
+    gt.costo = costo
+    try:
+        yield manca
+    finally:
+        gt.costo = vero
+
+
+def riga_senza_prezzo(manca):
+    return ('⚠️ motori senza prezzo, contati a costo 0: ' + ', '.join(f'{m} ({n} chiamate)' for m, n in sorted(manca.items()))
+            + '. Cerca il prezzo ufficiale (skill `ricerca-aggiornata`) e aggiungilo a PREZZI di tools/gemello-token.py con la fonte.')
+
+
+def pagella(reg, giorni, ora):
+    \"\"\"Il conto della settimana: soli numeri e nomi tecnici. Un motore senza prezzo vale 0 ed è contato a parte.\"\"\"
+"""),("""    vero = gt.costo
+
+    def costo(m, *x, **k):
+        return vero(m, *x, **k) if ha_prezzo(m) else 0.0
+    gt.costo = costo
+    try:
+        b = blocchi(reg, da, a)
+        C, _ = casi_bolletta(reg, da, a)
+    finally:
+        gt.costo = vero
+""","""    with senza_fermarsi():
+        b = blocchi(reg, da, a)
+        C, _ = casi_bolletta(reg, da, a)
+"""),("""        b = bolletta(reg, da, a, prima) if reg and os.path.isfile(reg) else None
+        if not os""","""        with senza_fermarsi() as manca:
+            b = bolletta(reg, da, a, prima) if reg and os.path.isfile(reg) else None
+        if b and manca:
+            b['senza_prezzo'] = dict(manca)
+        if not os"""),("""                  (tabella_bolletta(b) if b else 'registro assente'))
+""","""                  (tabella_bolletta(b) + ('\\n' + riga_senza_prezzo(manca) if manca else '') if b else 'registro assente'))
+"""),("""        b = blocchi(reg, da, a) if reg and os.path.isfile(reg) else None
+        if not os""","""        with senza_fermarsi() as manca:
+            b = blocchi(reg, da, a) if reg and os.path.isfile(reg) else None
+        if b and manca:
+            b['senza_prezzo'] = dict(manca)
+        if not os"""),("""                  (tabella_blocchi(b) if b else 'registro assente'))
+""","""                  (tabella_blocchi(b) + ('\\n' + riga_senza_prezzo(manca) if manca else '') if b else 'registro assente'))
+"""))
+cambia('tools/fine-turno.py',("""    righe = tg.righe_aspetta(progetto) or []
+    gitdir =""","""    nuovo = motore_senza_prezzo(progetto, registro)
+    if nuovo:
+        da_fare.append(nuovo)
+
+    righe = tg.righe_aspetta(progetto) or []
+    gitdir ="""))
+t=open('tools/fine-turno.py',encoding='utf-8').read()
+a='\ndef main('
+assert t.count(a)==1
+t=t.replace(a,'''
+def motore_senza_prezzo(progetto, registro):
+    """E73: solo nella casa del kit. Il motore della chat non è in PREZZI del gemello → una riga, così la chat lo aggiunge
+    subito e le misure del kit non restano cieche; '' se c'è, se non si sa o a ogni errore."""
+    if not registro or not os.path.isfile(os.path.join(progetto, 'casa', 'elenco.txt')):
+        return ''
+    try:
+        with open(registro, 'rb') as f:
+            f.seek(max(0, os.path.getsize(registro) - 300_000))
+            motori = re.findall(r'"model": ?"(claude-[\\w.-]+)', f.read().decode('utf-8', 'ignore'))
+        if not motori or motori[-1] in modulo('gemello_token', 'tools', 'gemello-token.py').PREZZI:
+            return ''
+    except Exception:  # noqa: BLE001 (un avviso in più non deve mai fermare il fine turno)
+        return ''
+    return (f'MOTORE SENZA PREZZO: {motori[-1]} non è in PREZZI di tools/gemello-token.py, le misure del kit lo contano 0. '
+            'Cerca il prezzo ufficiale (skill `ricerca-aggiornata`) e aggiungilo con la fonte, con la sua prova.')
+
+
+def main(''')
+open('tools/fine-turno.py','w',encoding='utf-8').write(t)

@@ -55,17 +55,14 @@ with open(os.path.join(CASA, ".claude", "settings.json"), encoding="utf-8") as h
 
 
 def del_kit():
-    """I file del kit: nella casa da casa/elenco.txt, nei progetti dal manifesto; None se non c'è nessuno dei due."""
-    try:
-        with open(os.path.join(CASA, "casa", "elenco.txt"), encoding="utf-8") as h:
-            return {r.split()[1] for r in h if len(r.split()) > 1}
-    except OSError:
-        pass
-    try:
-        with open(os.path.join(CASA, "docs", "kit-progetto", "MANIFESTO.json"), encoding="utf-8") as h:
-            return {v["percorso"] for v in json.load(h)["file"]}
-    except (OSError, ValueError, KeyError):
-        return None
+    """I file del kit: nella casa da casa/elenco.txt, nei progetti da INSTALLATO.txt (il percorso è l'ultima parola); None senza i due."""
+    for via in (("casa", "elenco.txt"), ("docs", "kit-progetto", "INSTALLATO.txt")):
+        try:
+            with open(os.path.join(CASA, *via), encoding="utf-8") as h:
+                return {r.split()[-1] for r in h if len(r.split()) > 1}
+        except OSError:
+            continue
+    return None
 
 
 # un hook che ha solo il progetto (RVC ne ha 4) non lo giudica il kit: sennò rifiuterebbe ogni kit nuovo (robot giro 237)
