@@ -63,3 +63,12 @@ Guarda, l'unica cosa che avrei dei grossi dubbi a non farla è un messaggio ogni
 
 ## 2026-12-21 21:57 · 01WTjqUwTK9K
 Sì, ma una chat apposta chiusa lavoro finito, magari in quel momento è finito il lavoro, però poi magari con nuove funzioni quella chat si riattiva. Se si chiude e si riapre, non consuma più token? Boh, dimmi tu.
+
+## 2026-12-21 22:45 · 01WTjqUwTK9K
+Ma ci resta qualcosa da fare che è rimasto in sospeso?
+
+## 2026-12-21 22:48 · 01WTjqUwTK9K
+Riesci a mandarmelo tu il kit 48? Scusami, la preferenza è 48?
+
+## 2026-12-22 01:55 · 01WTjqUwTK9K
+fatto
