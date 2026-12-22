@@ -1,0 +1,22 @@
+12741 ms
+**⚡ Adesso: 1**
+- [Approva il permesso che ti chiede: apri la chat.](https://claude.ai/code/session_01WTjqUwT32aG2VRdFBw18Gv)
+  strumenti-claude · Strumenti 8 · pagina, colonna vuota, ordine · ieri 10:51
+
+**❓ Ti chiedono: 7**
+- [Opus · Medio La lettura con Gemini non è partita: Google ha rifiutato la chiave. Il codice di uscita è 2.](https://claude.ai/code/session_01WTjqUv1CUy847fhMBSUrgM)
+  Mod Claude · Prova vera leggi-video con Gemini · 9 ore fa
+- [Vuoi che apra una chat di prova nuova nell'ambiente Ynoy e rilanci lì la lettura con Gemini, una volta sola?](https://claude.ai/code/session_01WTjqUwTK9Kfkh6eEZynp9g)
+  Mod Claude · Skill r6 · chiave Gemini · 8 ore fa
+- [ATTENZIONE: sulla B40 c'è un fatto nuovo. La chat Casa del Kit dice che l'ultimo kit è il 117 e che arriva da un indirizzo nuovo (kit-ynoy). Qui l'aggiornamento legge ancora il vecchio indirizzo, e](https://claude.ai/code/session_01WTjqUu6yDpB9YoZBkWUzez)
+  Jona · Main r9 · domanda B40 · 1 min fa
+- [Non era un tuo messaggio: la pagina «Da fare» ha mandato a questa chat chiusa tre risposte «per silenzio» (7 giorni senza risposta, vale il consiglio). Le ho rimandate alla chat Concierge aperta; qui](https://claude.ai/code/session_01WTjqUwgiHhUw9Qh6WY5f3D)
+  RVC · Concierge 158 · email, piano carta · 18/12 15:10
+- [Cercandole tutte ne esce una quarta: anche la ricerca dentro la chat. Correggo anche quella e aggiungo una prova che le controlla tutte.](https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG)
+  RVC · RVC Main r79 · prove dell'aspetto · 1 min fa
+- [Continua nella chat Principale aperta: https://claude.ai/code/session01WTjqUugijeHTF361XcZ6rG](https://claude.ai/code/session_01WTjqUx67iUMF3QV4g5RU4v)
+  RVC · Principale 682 · B316, file grandi · ieri 09:54
+- Qui, dal telefono, scrivi e invia: · è in questa chat
+  Mod Claude · Casa del Kit r46 · elenco dal telefono · adesso
+
+Al lavoro: 0

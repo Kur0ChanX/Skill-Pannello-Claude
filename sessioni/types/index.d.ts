@@ -39,6 +39,8 @@ export type Cosa = {
   // la chat della scheda, o la pagina); vecchia = scheda importata (con `fonte`, senza `chat_nata`): sta fra le vecchie.
   link?: string
   vecchia?: boolean
+  // C20 (22/12): riga di riserva senza una domanda riconoscibile (prime righe del messaggio): nell'elenco scritto sta in fondo.
+  riserva?: boolean
   // v0.11.0: la priorità della scheda (1 blocca, 2 normale, 3 poco urgente): ordina «Da fare per te» dopo le 🛑.
   priorita?: number
 }

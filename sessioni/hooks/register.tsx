@@ -570,12 +570,21 @@ const CHIEDE_PERMESSO = /^[\s"'«*_`>#-]*(?:approva|consenti|autorizza|dai\s+(?:
 const RILEGGI_MS = 30 * 60_000 // v0.6.3 (punto 4): anche senza novità, una chat da fare si rilegge ogni 30 minuti
 
 // `msg` e `quando`: il messaggio da cui viene il pezzo, se non è quello del testo letto (domande coi tasti dell'app).
-type Pezzo = { tipo: Tipo; titolo: string; testo: string; rif: string; msg?: string; quando?: string }
+type Pezzo = { tipo: Tipo; titolo: string; testo: string; rif: string; msg?: string; quando?: string; riserva?: boolean }
 
 // Prima riga utile di un blocco, senza segni di Markdown né «A cosa serve».
 // «[📌 Bacheca](https://…)» → «📌 Bacheca»: nel pannello e nella pagina un indirizzo in mezzo al testo è solo rumore.
 export const senzaLink = (t: string): string => t.replace(/\[([^\]]*)\]\((?:https?:\/\/|#)[^)\s]*\)/g, '$1')
 const RIASSUNTO = /^(?:poi\s+altr[ei]\s+\d+|e\s+altr[ei]\s+\d+|(?:🔎\s*)?Da provare:\s*\d+)/iu
+
+// Un passo che comincia con «Qui, dal telefono, scrivi:» non dice niente da solo: vale il suo «A cosa serve».
+function titoloPasso(righe: readonly string[]): string {
+  const prima = primaRiga(righe)
+  if (!prima.endsWith(':')) return prima
+  const serve = righe.map(r => /^A cosa serve\s*:\s*(.+)$/iu.exec(r.replace(/[*_`>#]/g, '').trim())?.[1]).find(Boolean)
+
+  return serve ? (serve[0]!.toUpperCase() + serve.slice(1)).slice(0, 160) : prima
+}
 
 function primaRiga(righe: readonly string[]): string {
   for (const r of righe) {
@@ -629,7 +638,7 @@ export function estraiCose(testo: string, questaChat = ''): Pezzo[] {
       const corpo = ora.righe.join('\n').trim()
       const titolo = ora.tipo === 'decisiva' || ora.tipo === 'domanda'
         ? primaRiga([ora.testa.replace(/^.*?DOMANDA\s+[A-Z]{0,2}\d{1,4}(?:[\s*_`:·\u2013\u2014-]|\u{1F6D1}|\uFE0F)*/u, ''), ...ora.righe])
-        : primaRiga(ora.righe)
+        : titoloPasso(ora.righe)
       if (titolo) fuori.push({ tipo: ora.tipo, titolo, testo: [ora.testa, corpo].join('\n').trim().slice(0, TETTO_TESTO), rif: '' })
     }
     ora = null
@@ -826,6 +835,13 @@ function primeRighe(testo: string): string {
     .slice(0, 200)
 }
 
+// L'ultima frase con «?» del messaggio, senza segni di Markdown ('' = nessuna).
+function ultimaDomanda(testo: string): string {
+  const frasi = senzaLink(testo).replace(/[*_`>#]/g, '').match(/[^.!?\n]{12,220}\?/gu) ?? []
+
+  return (frasi.pop() ?? '').replace(/^[\s\-•·\d.)]+/u, '').trim()
+}
+
 // Le cose di UNA chat: i blocchi del suo ultimo messaggio e le domande coi tasti; se non c'è niente (o, con la chat
 // ferma, solo controlli e voci di altre chat), almeno una riga di riserva: così una chat ferma compare SEMPRE.
 const nomeNelTitolo = (s: Sessione): string => (nomeENumero(s.titolo) ? s.titolo : '')
@@ -840,9 +856,13 @@ export function coseDi(s: Sessione, m: string | Messaggio): Cosa[] {
   // Le voci di altre chat (`rif`) non bastano: come doppioni possono sparire (punto 2), e la chat sparirebbe con loro.
   if (pezzi.length === 0 || (ferma && !pezzi.some(p => p.tipo !== 'controllo' && !p.rif))) {
     // Nessun blocco del kit: le prime righe del messaggio; senza messaggio letto (ancora), lo stato del server.
-    const righe = primeRighe(mess.testo)
-    const frase = righe || s.chiede || s.cosa || (ferma ? 'La chat è ferma e aspetta te: aprila.' : 'Aspetta una tua risposta: apri la chat.')
-    pezzi.push({ tipo: 'domanda', titolo: frase.slice(0, 200), testo: (mess.testo || frase).slice(0, TETTO_TESTO), rif: '' })
+    // C20 (22/12, elenco di Mario dal telefono): prima quello che la chat chiede davvero; una chat che lavora ha come ultimo
+    // messaggio una frase di cronaca, quindi dice solo quante cose ha per Mario.
+    const lavora = /WORKING/.test(s.secchio)
+    const n = domande(s.titolo)
+    const vera = (ferma && s.chiede) || (lavora ? '' : ultimaDomanda(mess.testo)) || (n > 0 && lavora ? `Ha ${n === 1 ? 'una cosa' : `${n} cose`} per te: apri la chat.` : '')
+    const frase = vera || primeRighe(mess.testo) || s.chiede || s.cosa || (ferma ? 'La chat è ferma e aspetta te: aprila.' : 'Aspetta una tua risposta: apri la chat.')
+    pezzi.push({ tipo: 'domanda', titolo: frase.slice(0, 200), testo: (mess.testo || frase).slice(0, TETTO_TESTO), rif: '', ...(vera ? {} : { riserva: true }) })
   }
 
   return comeCose(s, pezzi, mess)
@@ -865,6 +885,7 @@ function comeCose(s: Sessione, pezzi: readonly Pezzo[], mess: Messaggio): Cosa[]
       quando: p.quando || mess.quando || s.aggiornata || s.creata,
       rif: p.rif,
       msg: p.msg ?? mess.msg,
+      ...(p.riserva ? { riserva: true } : {}),
     }))
     .filter(c => (visti.has(c.id) ? false : (visti.add(c.id), true)))
 }
@@ -2440,6 +2461,7 @@ function statiChat(tutte: readonly Sessione[], adesso: Date): { lavorano: Sessio
 
 // Dal telefono il pannello non si disegna (foto di Mario 22/12 18:40, B417): «/sessioni» risponde con l'elenco scritto.
 const SCRITTE = 15
+const accorcia = (t: string, n = 110): string => (t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/u, '') + '…')
 const NON_LETTE = 'Non riesco a leggere le sessioni'
 const linkScritto = (testo: string, url: string): string => `[${testo.replace(/\[/g, '(').replace(/\]/g, ')')}](${url})`
 export async function elencoScritto($: EngineInterface): Promise<string> {
@@ -2457,8 +2479,9 @@ export async function elencoScritto($: EngineInterface): Promise<string> {
   const rimandate = await read($, rinvii)
   const daFare = conSchede(coseDaMostrare(await read($, cose), tutte, adesso), await read($, schede))
     .filter(c => !via.has(chiaveFatta(c)) && !rinviata(rimandate, c, adesso) && recente(c, adesso))
+  const stati = statiChat(tutte, adesso)
   const tre = corsie({
-    cose: daFare, ...statiChat(tutte, adesso), ferme: new Set(tutte.filter(s => s.secchio.endsWith('BLOCKED')).map(s => s.id)),
+    cose: daFare, ...stati, ferme: new Set(tutte.filter(s => s.secchio.endsWith('BLOCKED')).map(s => s.id)),
     nome: s => nomeChat(s), progetto: s => nomeProgetto(s.progetto),
   })
   let posto = SCRITTE
@@ -2467,7 +2490,7 @@ export async function elencoScritto($: EngineInterface): Promise<string> {
     posto -= mostrate.length
     if (righe.length === 0) return []
     const voci = mostrate.map(r => {
-      const titolo = titoloDi(r)
+      const titolo = accorcia(titoloDi(r))
       const qui = !!questaCoda && r.sessione === 'session_' + questaCoda
       const dove = [nomeCorto(r.progetto), titolo === r.chat ? '' : r.chat, fa(r.quando, adesso)].filter(Boolean).join(' · ')
 
@@ -2476,9 +2499,18 @@ export async function elencoScritto($: EngineInterface): Promise<string> {
 
     return [`**${nome}: ${righe.length}**`, ...voci, ...(righe.length > mostrate.length ? [`- … e altre ${righe.length - mostrate.length}`] : []), '']
   }
-  const righe = [...(vecchio ? ['⚠️ Adesso le chat non si leggono: questo è l\'elenco di prima.', ''] : []), ...parte('⚡ Adesso', tre.adesso), ...parte('❓ Ti chiedono', tre.chiedono)]
+  const vere = tre.chiedono.filter(r => !r.cosa?.riserva)
+  const ferme = tre.chiedono.filter(r => r.cosa?.riserva)
+  const lavorano = stati.lavorano.map(s => nomeChat(s))
+  const inFila = (l: readonly string[]): string => l.slice(0, 5).join(', ') + (l.length > 5 ? ` e altre ${l.length - 5}` : '')
+  const coda = [
+    ...(ferme.length ? [`💤 Ferme, senza una domanda chiara: ${inFila(ferme.map(r => linkScritto(r.chat, `https://claude.ai/code/${r.sessione}`)))}`, ''] : []),
+    `🟢 Al lavoro: ${lavorano.length ? inFila(lavorano) : 'nessuna'}`,
+  ]
+  const testa = vecchio ? ['⚠️ Adesso le chat non si leggono: questo è l\'elenco di prima.', ''] : []
+  const corpo = [...parte('⚡ Adesso', tre.adesso), ...parte('❓ Ti chiedono', vere)]
 
-  return tre.adesso.length + tre.chiedono.length === 0 ? `${vecchio ? righe[0] + '\n' : ''}Niente ti aspetta. Al lavoro: ${tre.lavoro.length}.` : [...righe, `Al lavoro: ${tre.lavoro.length}`].join('\n')
+  return [...testa, ...(corpo.length ? corpo : ['Niente ti aspetta.', '']), ...coda].join('\n')
 }
 
 export const register: Register = on => {

@@ -2,7 +2,7 @@
 // Questo file NON va nell'elenco «file» di `sessioni/pubblicata.json`. Uso: claude plugin test sessioni
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { azzeraPasso, coloreDelTitolo, nomeENumero, superate } from './register'
+import { azzeraPasso, coloreDelTitolo, coseDi, nomeENumero, superate } from './register'
 
 const ORA = Date.parse('2026-12-22T11:00:00Z')
 const fa = (minuti: number): string => new Date(ORA - minuti * 60_000).toISOString()
@@ -55,6 +55,35 @@ export async function premi(ui: Montato, testo: RegExp): Promise<void> {
 }
 const cE = async (ui: Montato, testo: RegExp): Promise<number> => (await ui.findAll({ type: 'Text' })).filter(x => testo.test(x.text)).length
 
+// L'elenco vero di Mario dal telefono, 22/12 18:58 (archivio/C20/18-elenco-telefono-22-12.txt): su 7 «domande» 5 erano cronaca.
+describe('la riga di una chat senza una domanda nel formato del kit', () => {
+  const s = (secchio: string, titolo: string, chiede = ''): any =>
+    ({ id: 'x', titolo, progetto: 'RVC', secchio, chiede, cosa: '', creata: fa(900), aggiornata: fa(1), padre: '' })
+  const una = (x: any, testo: string) => coseDi(x, testo).filter(c => c.tipo !== 'controllo')[0]!
+  test('una chat che lavora dice quante cose ha, mai la frase di cronaca', () => {
+    const c = una(s('SESSION_STATUS_BUCKET_WORKING', '🛎️ 🟢 RVC Main r79 ❓8 · prove'), 'Cercandole tutte ne esce una quarta. Correggo anche quella e aggiungo una prova.')
+    expect(c.titolo).toBe('Ha 8 cose per te: apri la chat.')
+    expect(c.riserva).toBe(undefined)
+  })
+  test('una chat ferma dice quello che chiede davvero', () => {
+    const c = una(s('SESSION_STATUS_BUCKET_BLOCKED', '🟡 👨🏻‍🍳 Main r9 · B40', 'Vuoi che unisca i 3 file del kit?'), 'ATTENZIONE: sulla B40 c\'è un fatto nuovo.')
+    expect(c.titolo).toBe('Vuoi che unisca i 3 file del kit?')
+  })
+  test('senza «cosa chiede» vale l\'ultima frase con «?»', () => {
+    const c = una(s('SESSION_STATUS_BUCKET_BLOCKED', '🧩 🟡 Skill r6 · chiave'), 'La lettura non è partita.\n\n**Vuoi che rilanci la lettura una volta sola?**\n\n⚙️ Motore: Opus')
+    expect(c.titolo).toBe('Vuoi che rilanci la lettura una volta sola?')
+    expect(c.riserva).toBe(undefined)
+  })
+  test('nessuna domanda: resta la riga, segnata «riserva»', () => {
+    const c = una(s('SESSION_STATUS_BUCKET_BLOCKED', '🛎️ 🟡 Principale 682 · file'), 'Continua nella chat Principale aperta.')
+    expect(c.riserva).toBe(true)
+  })
+  test('«DA FARE TU» che comincia con «scrivi e invia:» prende il suo «A cosa serve»', () => {
+    const c = una(s('SESSION_STATUS_BUCKET_COMPLETED', '🧩 📒 Casa del Kit r46 ❓1 · elenco'), '👉 **DA FARE TU** (B418)\nA cosa serve: controllare l\'elenco vero.\n\nQui, dal telefono, scrivi e invia:\n```\n/elenco\n```')
+    expect(c.titolo).toBe('Controllare l\'elenco vero.')
+  })
+})
+
 describe('il pannello montato', () => {
   test('ogni cosa si vede una volta sola, senza sigle, coi numeri giusti', async ($, on) => {
     const ui = await apriPannello($, mondo(on))
@@ -90,7 +119,8 @@ describe('il pannello montato', () => {
     expect(text).toContain('**❓ Ti chiedono: 2**')
     expect(text).toContain('[Disattivare una persona: cosa succede ai suoi ordini?](https://claude.ai/code/session_b)')
     expect(text).toContain('- Installo qui il kit nuovo? · è in questa chat')
-    expect(text).toContain('Al lavoro: 2')
+    expect(text).toContain('🟢 Al lavoro: ')
+    expect(text).not.toContain('nessuna')
     expect(text).not.toContain('Pannello Sessioni aperto')
   })
   test('dal telefono senza rete: «/sessioni» lo dice, col motivo, e non apre niente', async ($, on) => {
