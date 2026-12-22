@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 08:49 · 01WTjqUtM4X1
-forse Kit vecchio o non funzionante o mancante nel kit
-
 ## 2026-12-22 08:52 · 01WTjqUtM4X1
 poi continua il resto
 
@@ -121,3 +118,6 @@ avvisami quando RVC mostra le domande vere
 
 ## 2026-12-22 20:01 · 01WTjqUtM4X1
 Se io dico continua da solo, lui continua da solo e si ferma solo in caso di domande importanti che deve fare a me. Nel caso possiamo fare che lui lavora tutto quello diciamo che lavora tutto quello che può fare lui in autonomia, e quando ha finito tutte le cose che può fare in autonomia, quando c'è una domanda importante si ferma e aspetta la mia risposta. Però prima fa tutto quello che non c'è bisogno che rispondo io. Quando c'è una domanda importante lui si ferma, mi lascia la domanda alla fine del testo e aspetta la mia risposta. Una volta che rispondo, lui continua a rifare tutto il lavoro che può fare lui da solo in autonomia, e poi se c'è di nuovo, ripeto, una domanda delicata o una scelta che veramente cambia il modo di funzionare il programma o l'applicazione che sia, e lui mi fa la domanda. Per scelte piccole non rischiose, lui pensa al meglio, si fa anche degli autoesami per vedere veramente se sta effettuando la scelta migliore. Non prende delle scelte così alla leggera, ecco, li esamina a fondo e poi va avanti, ecco. Quindi non so se hai capito bene.
+
+## 2026-12-22 20:11 · 01WTjqUtM4X1
+Ti spiego un problema. Se io clicco mi manda uno di queste, ad esempio, no? Io ho cliccato su l'elenco RVC e sotto ho cliccato su B342 che dice assegna housekeeping, il capo del ricevimento spostano a capo. Il capo del ricevimento spostano a camera. Rispondi in RVC main R81. Ok. Io clicco lì, poi mi va direttamente sulla chat. La chat è una chat infinita, la sessione, no? È una sessione infinita. Io mi sono messo a scrollare per un paio di minuti, però quella domanda io non la trovo, cioè, quindi sto impazzendo, ecco, a cercare quella domanda. E questo è il problema, capito? Cioè io clicco lì, mi va la sessione, però poi la domanda non la trovo.
