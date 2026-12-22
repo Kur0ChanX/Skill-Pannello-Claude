@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 20:36 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 20:49 ora italiana)
 
-423 1
+togli l'elenco, uso il filtro dell'app Teniamo solo se scrivo il numero della domanda, ad esempio B400 e passa, lei mi rifà la domanda. E poi è possibile magari che se metto il numero di una domanda, solo il numero della domanda, lei... Allora, forse con Opus mi devi dire quanto basta per far riscrivere al meglio, con magari far riscrivere al meglio la domanda, o magari riportare solo la domanda con le foto, se ci sono le foto, per riscrivermela. Che cosa serve? Opus extra, Opus medio, oppure Sonnet extra, Sonnet medio, oppure Haiku, perché se no si potrebbe fare, poi dimmi tu se è valido, se io scrivo il numero di una domanda, tu mi passi direttamente al motore, solo per quella, solo per riscrivermi la domanda, poi il resto funziona tutto come era prima, solo perché forse per riscrivermi la domanda, se mi dimentico il motore, che magari è Opus extra, secondo me sto consumando un sacco di token, oppure no, non ne consumo un sacco. Questa cosa non la so, te la volevo chiedere.
