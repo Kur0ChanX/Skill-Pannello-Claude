@@ -945,5 +945,6 @@ Lettura a freddo dei limiti (18/12 · aiutante Opus, sola lettura: `archivio/C17
 - 22/12 19:00 · JONA Main (22/12 18:57): Kit 105, fermo per DA-UNIRE (conta-minuti.py, scegli-giro.py, test-guardia.py) e sul vecchio indirizzo; ha chiesto a Mario (sua B40). Risposto coi fatti: sì di Mario B409 «sì, falli passare al nuovo indirizzo», niente da cambiare a mano, il 111 dal vecchio indirizzo fa da ponte. Il «108» detto a Mario stamattina era sbagliato. v128 online.
 - 22/12 19:36 · Passo 7 di B381: Preferenze v50 date a Mario in chat (B421), uguali al file pubblico di kit-ynoy (confronto delle 19:37).
 - 22/12 19:41 · Voce «robot che rifà le prove»: superata dal repo separato (prova: Kit 118), chiusa senza cambi.
+- 22/12 19:43 · Domande «da chiedere» ricontrollate: 2 difese di C12 già nel kit dall'89, titoli nuovi già nel 108, «DA PROVARE» già tolto da REGOLE: tolte da Da fare. Vere rimaste: skill YouTube, sì senza postino, skill accesso di Jona, 3 proposte di leggi-video.
 
-PUNTO ESATTO (22/12 19:41): 1) Mario: Preferenze v50 (B421); senza, K20 e il passo 9 aspettano. 2) Risposta di RVC Main sulla forma delle domande → C20. 3) Pezzi liberi: difese da chiedere di C12, proposte di leggi-video da preparare. Fable: K32, L6, L11, K26, K29, L9.
+PUNTO ESATTO (22/12 19:43): 1) Mario: Preferenze v50 (B421). 2) Risposta di RVC Main → C20. 3) Preparare la domanda sulla skill YouTube (conflitto con chiave-ambiente.py).
