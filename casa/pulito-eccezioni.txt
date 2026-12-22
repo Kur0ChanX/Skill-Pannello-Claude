@@ -26,11 +26,11 @@ tools/test-archivio-messaggi.py · AIzaSyA1234567890123456789012345
 .claude/hooks/scorta.py · github_pat_)[A-Za-z0-9_]{20,}",
 # non è posta: è l'inizio di un indirizzo git via SSH (`git@github.com:proprietario/repo`), con un repo finto
 # sito inventato, bersaglio di un comando che la guardia nega (la prova non usa la rete)
-tools/test-guardia.py · esempio.com
+casa/modelli/tools/test-guardia.py.modello · esempio.com
 # non è un sito: nel commento c'è scritto «https://…/Owner/Nome» coi puntini
 .claude/hooks/controlla-nuova-sessione.py · …
 # non è un sito: indirizzo finto di una lettera («https://x/session_BBB222») in una prova
 tools/test-lavoro.py · x
 # il sito del gestionale dell'albergo, dentro comandi che la guardia nega apposta: resta com'è, scelta di Mario del
 # 20/12/2026 (domanda B353, risposta «1»); non ci sono password né dati di ospiti
-tools/test-guardia.py · app.pc000.hotelcinquestelle.cloud
+casa/modelli/tools/test-guardia.py.modello · app.pc000.hotelcinquestelle.cloud

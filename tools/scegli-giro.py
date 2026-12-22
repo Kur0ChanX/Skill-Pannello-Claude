@@ -14,7 +14,6 @@ Progetto senza prove su GitHub (kit 38.51, C511 p.11): `"giro": "locale"` in `.c
 sempre «prove in locale», senza leggere minuti né macchine fuori (che lì non ci sono); il lunedì niente giro.
 """
 import json
-import os
 import subprocess
 import sys
 from datetime import datetime
@@ -31,22 +30,8 @@ DURATA_CORSIA = {'blacksmith': 12, 'github': 40, 'locale': 20}
 RISERVA_CORREZIONI = 0
 GIRI_DI_SCORTA = 2  # un giro fuori parte solo se ne restano almeno 2 (il primo può venire rosso)
 GIRI_AL_GIORNO = 2  # stima per le versioni, giri rossi compresi: il giro del lunedì non deve toglierli
+REPO = 'Kur0ChanX/Skill-Pannello-Claude'
 NOMI = {'blacksmith': 'Blacksmith', 'github': 'GitHub', 'casa': 'il PC di casa'}  # le macchine dei giri fuori
-
-
-def repo():
-    """«proprietario/nome» dall'indirizzo di origin, anche dietro il proxy del contenitore; '' se non si legge. Così il file è
-    uguale in ogni progetto (idea di RVC, 22/12)."""
-    try:
-        url = subprocess.run(['git', 'config', '--get', 'remote.origin.url'], capture_output=True, text=True, timeout=10,
-                             cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        return ''
-    pezzi = [p for p in url.rstrip('/').removesuffix('.git').replace(':', '/').split('/') if p]
-    return '/'.join(pezzi[-2:]) if len(pezzi) >= 2 else ''
-
-
-REPO = repo()
 
 
 def api(percorso):
