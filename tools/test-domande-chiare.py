@@ -351,6 +351,25 @@ c, err = stop_rip(FATTO, titolo="📗 🧩 Altra r1 · lavoro")
 controlla(c == 0 and not err, "C16: chat senza righe sue: niente", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16: … e segnata anche allora (niente giri a vuoto fino al prossimo messaggio)", f"{c} {err}")
+# 22/12 (da leggi-video, visto anche qui con B383): una cosa da fare NUOVA, intera nel messaggio, tornava «rimasta indietro»
+DAFARE = os.path.join(TMP, "docs", "DA-FARE.md")
+con_b90 = open(DAFARE).read()
+COSA = "👉 C17: creare la cartella del progetto · A cosa serve: ci va il kit"
+open(DAFARE, "w").write(f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B91 · {COSA}\n")
+MOSTRATA = FATTO + "\n───\n👉 DA FARE TU\n**B91** · crea la cartella: https://esempio.test/nuova\nA cosa serve: ci va il kit."
+mario_scrive()
+c, err = stop_rip(MOSTRATA)
+controlla(c == 0 and not err, "cosa da fare nuova, già intera nel messaggio: non torna «rimasta indietro»", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "… e alla sveglia dopo nemmeno", f"{c} {err}")
+mario_scrive()
+c, err = stop_rip(FATTO + "\n⚠️ Aspettano te: 1\n- Prova r3 · B91 · creare la cartella")
+controlla(c == 2 and "B91" in err, "nominata solo nell'elenco «Aspettano te»: torna", f"{c} {err}")
+open(DAFARE, "a").write(f"- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
+mario_scrive()
+c, err = stop_rip(MOSTRATA)
+controlla(c == 2 and "B90" in err and "B91" not in err, "cosa mostrata e una domanda aperta: torna solo la domanda", f"{c} {err}")
+open(DAFARE, "w").write(con_b90)
 # C17 (Mario 21/12 21:43, «in fondo … le domande nuove per priorità … la seconda … e la terza una vecchia»): messaggio con
 # una domanda NUOVA e altre aperte: tornano anche le altre, corte, con numeri loro (21 · 22); supera la trappola 7 di C16
 mario_scrive()

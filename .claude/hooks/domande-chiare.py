@@ -73,16 +73,23 @@ def blocco(testo):
 DA_FARE = re.compile(r'^[\s>*#_]*👉[^\n]*DA FARE TU', re.M)
 
 
-def manca_a_cosa_serve(testo):
-    """kit 37.2 (da un altro progetto, Mario «regola per tutti i progetti ed account»): il blocco «👉 DA FARE TU» (fino a
-    «───» o alla fine) parte da «A cosa serve: …». → True se manca."""
+def blocco_da_fare(testo):
+    """→ il blocco «👉 DA FARE TU» (fino a «───» o alla fine) senza i riquadri di codice; '' se non c'è."""
     pulito = BLOCCHI_CODICE.sub(' ', testo)
     m = DA_FARE.search(pulito)
     if not m:
-        return False
+        return ''
     resto = pulito[m.start():]
     fine = FINE.search(resto)
-    pezzo = resto[:fine.start()] if fine else resto
+    return resto[:fine.start()] if fine else resto
+
+
+def manca_a_cosa_serve(testo):
+    """kit 37.2 (da un altro progetto, Mario «regola per tutti i progetti ed account»): il blocco «👉 DA FARE TU» (fino a
+    «───» o alla fine) parte da «A cosa serve: …». → True se manca."""
+    pezzo = blocco_da_fare(testo)
+    if not pezzo:
+        return False
     # C16 trappola 4 (21/12): una cosa riproposta («🔁», tools/riproponi.py) ha avuto il suo «A cosa serve» quando è nata
     return '🔁' not in pezzo and not re.search(r'a cosa serve', pezzo, re.I)
 
@@ -251,7 +258,8 @@ def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
     if not titoli or (sid and (not bersagli or bersagli[0].split('_', 1)[-1] != sid)):
         return '', ''  # titolo di un'altra chat: le sue righe non sono mie
     r = subprocess.run([sys.executable, '-I', os.path.join(qui, '..', '..', 'tools', 'riproponi.py'), '--titolo', titoli[-1],
-                        '--progetto', progetto, '--nuove', ','.join(nuove)], capture_output=True, text=True, timeout=30)
+                        '--progetto', progetto, '--nuove', ','.join(nuove),
+                        '--mostrate', ','.join(re.findall(r'\bB(\d+)\b', blocco_da_fare(finale)))], capture_output=True, text=True, timeout=30)
     with open(vista, 'w', encoding='utf-8') as f:
         json.dump({'segno': segno}, f)
     return (r.stdout.strip(), r.stderr.strip()) if r.returncode == 0 else ('', '')
