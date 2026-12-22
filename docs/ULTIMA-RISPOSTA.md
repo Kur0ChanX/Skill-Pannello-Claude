@@ -1,17 +1,12 @@
-# Ultima risposta di Claude (22/12/2026 18:43 ora italiana)
+# Ultima risposta di Claude (22/12/2026 19:01 ora italiana)
 
-Il comando di prova adesso è attivo in questa chat.
+Ho capito: hai lanciato l'elenco dal telefono, e funziona. I link ci sono e ci ha messo circa 13 secondi. Però **5 delle 7 «domande» non erano domande**: erano frasi di cronaca prese dall'ultimo messaggio di quelle chat.
 
-👉 **DA FARE TU** (B418)
-A cosa serve: sapere se nell'elenco delle domande, dal telefono, posso mettere i link da toccare.
+✅ **FATTO: l'ho corretto usando i tuoi casi veri**
 
-1. Qui, dal telefono, scrivi e invia:
-```
-/provalink
-```
-2. Escono tre righe: **A**, **B** e **C**. Tocca il link di ognuna. A e C portano alla chat «Main» di RVC, B alla «Main» di Jona.
-3. Dimmi quali si aprono, per esempio «A e B sì, C no». Se non se ne apre nessuna, scrivi «nessuna» o manda la foto.
-
-Intanto vado avanti con l'elenco: la tua risposta mi serve solo per la forma dei link.
-
-⚙️ Motore: Opus 5.6, resta …
+| Prima | Adesso |
+|---|---|
+| RVC Main: «Cercandole tutte ne esce una quarta…» | «Ha 8 cose per te», perché sta ancora lavorando |
+| Jona: un avviso tagliato a metà | la domanda che ti sta facendo |
+| Chat vecchie come Principale 682 | una riga sola in fondo: «Ferme, senza una domanda chiara» |
+| «Al lavoro: 0» | i nomi …
