@@ -1,0 +1,8 @@
+❓ DOMANDE
+DOMANDA B424: dal telefono, come vuoi trovare le domande delle tue chat?
+📌 Di cosa parliamo: l'elenco scritto (/elenco) che stiamo provando da stasera nella chat «Casa del Kit», perché il pannello sul telefono non si apre. A cosa serve: decidere se buttarlo o tenerlo, e smettere di girarci intorno.
+1 · Togli l'elenco: uso il filtro dell'app e le domande in fondo alla chat, fino a 3
+2 · Tieni l'elenco com'è adesso, senza altri lavori sopra
+3 · Studia il passaggio ai «Progetti» di Claude, prima su un progetto solo
+
+💡 Consiglio: la 1, perché fa la stessa cosa con quello che l'app ha già, senza codice da mantenere.
