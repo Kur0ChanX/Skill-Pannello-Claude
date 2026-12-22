@@ -18,7 +18,6 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 22/12 · 📒 Casa del Kit r47 · 📮 B422 · ❓ C11: «pubblica da solo», cosa fare con le scelte che non si annullano (dati veri, soldi): 1 pubblica il resto e lascia ferma quella parte (consiglio) · 2 decide da sola · 3 si ferma e chiede. Scheda: `docs/domande/B422.txt`. Serve a scrivere la regola «pubblica da solo» per tutti i progetti.
 - 22/12 · 📒 Casa del Kit r47 · 📮 B421 · 👉 C17: incollare le Preferenze v50 (`docs/kit-progetto/PREFERENZE-CHAT.txt`) in https://claude.ai/settings/general in ogni account. Serve alle chat nuove per prendere il kit dall'indirizzo pubblico.
 - 22/12 · 📗 Casa del Kit r47 · 📮 B420 · 👉 C20: provare dal telefono, nella chat «Casa del Kit», `/elenco` e `/elenco rvc` (rifatto per progetto) e dire se tenerlo, cambiarlo o toglierlo. Serve a decidere se pubblicarlo in tutti i progetti.
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: caricare dal computer il plugin di prova (solo dal computer: dal telefono l'app apre i connettori, che sono un'altra cosa), `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).

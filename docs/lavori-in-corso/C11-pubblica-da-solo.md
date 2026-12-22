@@ -3,7 +3,7 @@
 MARIO 15/12 12:06 (parola per parola): «se dico publica da solo deve fare le scelte migliori in assoluto in autonomia e publicare da solo mi capita che dico publica da solo e mi fa' domande»
 MARIO 15/12 12:06: «mettilo in coda questa correzione»
 
-Stato: APERTO il 22/12, aspetta la B422. Vale per tutti i progetti: è una regola del kit (quando si fa: skill `nuova-regola`).
+Stato: APERTO il 22/12, B422 risposta il 22/12 20:01 (a parole sue). Vale per tutti i progetti: è una regola del kit (quando si fa: skill `nuova-regola`).
 
 ## Cosa ho capito
 - Con «pubblica da solo» Mario dà insieme il sì a pubblicare e la delega su ogni scelta. La chat non fa domande: sceglie il meglio, pubblica, poi racconta.
@@ -20,4 +20,18 @@ Stato: APERTO il 22/12, aspetta la B422. Vale per tutti i progetti: è una regol
 - Dopo la risposta a B27; al più tardi nel tempo 1 della tappa 3 di C10. Lavoro di Fable: è il testo di una regola 🔒, serve il sì di Mario sul testo. Stima: 30-45 minuti.
 - Prima del testo: contare nei registri quante volte, dopo un ordine «pubblica … da solo», è nata una domanda, e da quale regola (soli numeri e nomi delle regole).
 
-PUNTO ESATTO (22/12 19:51): risposta alla B422 → contare nei registri le domande nate dopo «pubblica da solo» → testo della regola (Fable) → sì di Mario sul testo.
+MARIO 22/12 20:01 (parola per parola, risposta alla B422): «Se io dico continua da solo, lui continua da solo e si ferma solo in caso di domande importanti che deve fare a me. Nel caso possiamo fare che lui lavora tutto quello diciamo che lavora tutto quello che può fare lui in autonomia, e quando ha finito tutte le cose che può fare in autonomia, quando c'è una domanda importante si ferma e aspetta la mia risposta. Però prima fa tutto quello che non c'è bisogno che rispondo io. Quando c'è una domanda importante lui si ferma, mi lascia la domanda alla fine del testo e aspetta la mia risposta. Una volta che rispondo, lui continua a rifare tutto il lavoro che può fare lui da solo in autonomia, e poi se c'è di nuovo, ripeto, una domanda delicata o una scelta che veramente cambia il modo di funzionare il programma o l'applicazione che sia, e lui mi fa la domanda. Per scelte piccole non rischiose, lui pensa al meglio, si fa anche degli autoesami per vedere veramente se sta effettuando la scelta migliore. Non prende delle scelte così alla leggera, ecco, li esamina a fondo e poi va avanti, ecco. Quindi non so se hai capito bene.»
+
+## Cosa vuole (lettura mia, 22/12 20:05)
+1. Prima TUTTO il lavoro che non ha bisogno di lui; la domanda importante (anche 🛑) solo quando il resto è finito, in fondo al messaggio; poi fermo fino alla risposta; poi si riparte uguale.
+2. Domanda importante = delicata, o che cambia davvero come funziona il programma o l'app. Il resto lo decide la chat.
+3. Scelte piccole non rischiose: le decide la chat, ma con un autoesame vero, mai alla leggera.
+Vicina alla scelta 1 della B422: la parte che non si annulla aspetta; in più la domanda arriva davvero, per ultima. Vale per «continua da solo»; per «pubblica da solo» lo stesso (IPOTESI mia, da dirgli).
+
+## Cosa c'è già e cosa manca (controllato il 22/12)
+- Punto 1 già scritto (skill `domande` righe «Da solo» e «Va avanti da solo»), ma non rispettato. CAUSA PROVATA nel codice: `da-solo.py`, funzione `decidi`, variabile `libera`: con una domanda nel messaggio l'hook lascia fermare la chat anche se `voce` (la prossima del piano) c'è. Successo a me alle 19:51 con la B422.
+- Punto 3: manca l'autoesame. C'è solo «Fermati e pensa» per i lavori difficili.
+- Nell'archivio di dicembre: 39 ordini «da solo» su 385 messaggi (conteggio a parole).
+- Correzione: una riga nell'hook (cambio rosso: sì di Mario), testo della skill dalle sue parole.
+
+PUNTO ESATTO (22/12 20:05): preparo la correzione in una copia (`git worktree` in scratchpad/w-c11), con prova rossa e verde, e la metto in `proposte/in-attesa/`; NON nel ramo. Poi il testo a Mario col sì, PER ULTIMO, dopo il lavoro libero del piano.
