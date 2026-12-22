@@ -181,7 +181,8 @@ class Kit:
             self.problemi.append(('il manifesto non può stare nell\'elenco (conterrebbe sé stesso)', MANIFESTO))
         piegati_elenco = {chiave(p): p for p in self.tipi}
         for p, tipo in sorted(self.tipi.items()):
-            if not self.file_vero(p):
+            # B381: un file col suo testo in casa/modelli/ può mancare (nel repo pubblico del kit c'è solo il modello)
+            if not self.file_vero(p) and (self.da(p) == p or not self.file_vero(self.da(p))):
                 self.problemi.append(('nell\'elenco ma non c\'è (o non è un file vero)', p))
             if tipo == 'modello' and not self.file_vero(self.da(p)):
                 self.problemi.append(('modello senza il suo testo in casa/modelli/', self.da(p)))
