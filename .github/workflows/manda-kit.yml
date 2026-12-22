@@ -5,6 +5,7 @@
 # Qui si giudica il sì di Mario e si copia la lista chiusa; prove intere e numero li fa il robot di là
 # (casa/pubblico/pubblica-kit.yml). La base del giudizio è l'ultima copia arrivata («Dalla casa <sha>»): un invio
 # fallito si riprova da solo al push dopo. Prova: python3 -I tools/test-robot-kit.py
+# Esce solo un gruppo chiesto in proposte/uscite.txt, al massimo ogni 12 ore salvo urgenza (tools/uscita-kit.py, Mario 22/12).
 # Minuti: macchina da 1 core, 0,002 $ al minuto nei repo privati, tetto 15 minuti (docs.github.com, lette il 22/12/2026).
 name: Manda il kit
 
@@ -26,6 +27,7 @@ on:
       - 'docs/kit-progetto/**'
       - 'moduli/**'
       - 'proposte/approvate/**'
+      - 'proposte/uscite.txt'
       - 'tools/**'
   workflow_dispatch:
 
@@ -75,6 +77,15 @@ jobs:
             "0:da pubblicare"*) ;;
             0:*|3:*) exit 0 ;;
             *) echo "::error::$RIGA"; exit 1 ;;
+          esac
+          set +e
+          RIGA=$(python3 -I tools/uscita-kit.py decidi --da "$ULTIMA"); ESITO=$?
+          set -e
+          echo "${RIGA:-uscita-kit.py è uscito $ESITO senza dire niente}" >> "$GITHUB_STEP_SUMMARY"
+          case "$ESITO" in
+            0) ;;
+            3) exit 0 ;;
+            *) echo "::error::${RIGA:-uscita-kit.py è uscito $ESITO senza dire niente}"; exit 1 ;;
           esac
           python3 -I tools/test-pubblica-kit.py
           python3 -I tools/test-copia-pubblico.py

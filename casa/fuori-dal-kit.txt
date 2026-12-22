@@ -21,3 +21,5 @@ tools/test-copia-pubblico.py
 .github/workflows/manda-kit.yml
 .github/workflows/manda-pannello.yml
 tools/test-robot-kit.py
+tools/uscita-kit.py
+tools/test-uscita-kit.py

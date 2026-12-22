@@ -71,7 +71,7 @@ for nome, corpo in (("sleep", "exit 0"), ("curl", f'cat "{PROTETTO}"')):
     os.chmod(f.name, 0o755)
 with open(PROTETTO, "w", encoding="utf-8") as f:
     f.write('[{"type":"deletion"},{"type":"non_fast_forward"}]')
-VERI = ("copia-pubblico.py", "pubblica-kit.py", "manifesto-kit.py", "classe-cambio.py", "test-file-del-si.py")
+VERI = ("copia-pubblico.py", "uscita-kit.py", "pubblica-kit.py", "manifesto-kit.py", "classe-cambio.py", "test-file-del-si.py")
 FINTI = ("test-pubblica-kit.py", "test-copia-pubblico.py", "test-manifesto-kit.py", "test-kit-pulito.py")
 casa = tpk.Repo()
 casa.git("checkout", "-q", "-b", RAMO)
@@ -87,6 +87,7 @@ casa.scrivi("casa/modelli/valori-finti.json", testo("casa/modelli/valori-finti.j
 for n in ("casa/host-permessi.txt", "casa/pulito-eccezioni.txt"):
     casa.scrivi(n, testo(n))
 casa.scrivi("casa/nomi-privati.txt", "Progetto Segreto\n")
+casa.scrivi("proposte/uscite.txt", "# Uscite\n\n## Da parte\n\n## Uscite\n")
 inizio = casa.commit("casa pronta")
 NUDO = os.path.join(T, "pubblico.git")
 subprocess.run(["git", "init", "-q", "--bare", "-b", RAMO, NUDO], check=True)
@@ -132,6 +133,11 @@ def invio():
         return gira(MANDA, "Giudica il sì, copia, manda", casa.d)
     finally:
         shutil.rmtree(la, ignore_errors=True)
+
+
+def chiedi(cosa, quando):
+    """Un'uscita chiesta in proposte/uscite.txt (tools/uscita-kit.py)."""
+    casa.scrivi("proposte/uscite.txt", casa.leggi("proposte/uscite.txt").replace("## Uscite\n", f"## Uscite\n- {quando} · {cosa}\n"))
 
 
 def clone():
@@ -193,7 +199,11 @@ casa.commit("il sì")
 c, detto, _ = invio()
 controlla(c == 0 and "attesa" in detto and punta() == prima, "sì non ancora nell'archivio: aspetta, senza errore", detto)
 casa.archivio(tpk.FRASE)
-dalla = casa.commit("messaggi")
+casa.commit("messaggi")
+c, detto, _ = invio()
+controlla(c == 0 and "nessuna uscita chiesta" in detto and punta() == prima, "sì arrivato ma nessuna uscita chiesta: resta da parte", detto)
+chiedi("primo gruppo", "10/12/2026 10:00")
+dalla = casa.commit("uscita chiesta")
 # il primo push viene rifiutato, come quando il robot di là scrive nello stesso momento
 rifiuta = os.path.join(NUDO, "hooks", "pre-receive")
 os.makedirs(os.path.dirname(rifiuta), exist_ok=True)
@@ -211,13 +221,19 @@ controlla(c == 0 and di_la(KP + "VERSIONE").startswith("Kit 83 "), "la copia man
 # --- ciò che va storto ---
 casa.scrivi("tools/tutte-le-prove.py", "import sys\nprint('ROSSA test-x.py · esce 1')\nsys.exit(1)\n")
 casa.si("2026-12-10-prove", file=("tools/tutte-le-prove.py",))
+chiedi("la prova", "10/12/2026 11:00")
 casa.commit("prova che cade")
+c, detto, _ = invio()
+controlla(c == 0 and "meno di 12 ore" in detto and di_la("tools/tutte-le-prove.py") == "print('1 prove')", "un'ora dopo l'altra uscita: resta da parte", detto)
+chiedi("la prova, il giorno dopo", "11/12/2026 11:00")
+casa.commit("uscita del giorno dopo")
 controlla(invio()[0] == 0, "la prova rossa di là la trova il robot di là")
 c, detto = robot()
 esito = json.loads(di_la("casa/esito.json"))
 controlla(c == 1 and di_la(KP + "VERSIONE").startswith("Kit 83 ") and esito["esito"] == "rosso" and "ROSSA test-x.py" in esito["motivo"], "prova rossa: niente numero, e l'esito dice quale", (detto, esito))
 casa.scrivi("tools/tutte-le-prove.py", "print('2 prove')\n")
 casa.si("2026-12-10-prove-bis", file=("tools/tutte-le-prove.py",))
+chiedi("URGENTE: prova rossa di là · rimessa", "11/12/2026 12:00")
 casa.commit("prova rimessa")
 controlla(invio()[0] == 0, "l'invio riparte anche dopo un esito rosso")
 with open(PROTETTO, "w", encoding="utf-8") as f:
@@ -235,6 +251,7 @@ controlla(c == 0 and di_la(KP + "VERSIONE").startswith("Kit 84 ") and json.loads
 prima = punta()
 casa.scrivi(HOOK, "print('vale per Progetto Segreto')\n")
 casa.si("2026-12-10-nome")
+chiedi("URGENTE: prova · nome privato", "11/12/2026 13:00")
 casa.commit("nome privato")
 c, detto, _ = invio()
 controlla(c == 1 and "«Progetto Segreto»" in detto and punta() == prima, "nome privato in un file: fermo, di là niente", detto)

@@ -1,0 +1,9 @@
+# Le uscite del kit, a gruppi (lo scrive tools/uscita-kit.py; il robot manda-kit.yml manda solo un'uscita chiesta qui).
+Prima di questo elenco: Kit 121 · 22/12/2026 22:24
+
+## Da parte
+- 22/12/2026 22:35 · ogni problema si risolve da dove nasce, mai pezze; i conflitti li cerco io, momento per momento (Preferenze v51)
+- 22/12/2026 22:31 · il kit esce a gruppi, al massimo ogni 12 ore
+- 22/12/2026 22:31 · scrivi «aperte» e vedi tutto ciò che è rimasto aperto in quel progetto; una volta al giorno la lista torna intera da sola
+
+## Uscite
