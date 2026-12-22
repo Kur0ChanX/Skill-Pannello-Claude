@@ -2,11 +2,11 @@
 // Questo file NON va nell'elenco «file» di `sessioni/pubblicata.json`. Uso: claude plugin test sessioni
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { azzeraPasso, coloreDelTitolo, coseDi, nomeENumero, stessaChat, superate } from './register'
+import { azzeraPasso, coloreDelTitolo, coseDi, estraiCose, nomeENumero, stessaChat, superate } from './register'
 
 const ORA = Date.parse('2026-12-22T11:00:00Z')
 const fa = (minuti: number): string => new Date(ORA - minuti * 60_000).toISOString()
-type Finta = { id: string; title: string; status_bucket: string; min: number; repo: string; testo?: string; finale?: string; prima?: string[]; mezzo?: string[]; stato?: string; adesso?: Record<string, unknown> } // adesso: com'è davvero, se la lista è rimasta indietro
+type Finta = { id: string; title: string; status_bucket: string; min: number; repo: string; testo?: string; stato?: string }
 const ORDINI = '❓ DOMANDE\n**DOMANDA B38 · Disattivare una persona: cosa succede ai suoi ordini?**\nQuando una persona lascia il lavoro, i suoi ordini restano nello storico.\n1 · **Restano col suo nome** (il mio consiglio)\n2 · **Passano a chi gestisce**\n3 · **Decido volta per volta**'
 const CHAT: Finta[] = [
   { id: 'session_a', repo: 'RVC', title: '🛎️ 🔴 Video r4 · ferma', status_bucket: 'SESSION_STATUS_BUCKET_FAILED', min: 12 },
@@ -30,20 +30,8 @@ export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = 
     const a = e.args ?? e.input ?? {}
     if (!rete) return { value: { content: [{ type: 'text', text: 'rete assente' }], isError: true } }
     if (e.tool === 'list_sessions') return di({ data: chat.map(riga), has_more: false })
-    if (e.tool === 'get_session') {
-      const c = chat.find(x => x.id === a.session_id)
-      if (c?.adesso) return di({ ...riga(c), ...c.adesso })
-    }
     if (e.tool === 'list_events') {
       const c = chat.find(x => x.id === a.session_id)
-      if (a.kinds?.[0] === 'result') return di({ data: c?.finale ? [...(c.prima ?? []), c.finale].map((r, i) => ({ created_at: fa(c.min), uuid: 'f' + i, result: { subtype: 'success', result: r } })) : [], has_more: false })
-      if (c?.mezzo) {
-        const tutti = c.mezzo.map((t, i) => ({ id: 'e' + i, created_at: fa(c.min), assistant: { uuid: 'z' + i, message: { content: [{ type: 'text', text: t }] } } }))
-        const fine = a.before_id ? tutti.findIndex(x => x.id === a.before_id) : tutti.length
-        const pagina = tutti.slice(Math.max(0, fine - 100), fine)
-
-        return di({ data: pagina, first_id: pagina[0]?.id, has_more: fine > 100 })
-      }
       return di({ data: c?.testo ? [{ created_at: fa(c.min), assistant: { uuid: 'm-' + c.id, message: { content: [{ type: 'text', text: c.testo }] } } }] : [], has_more: false })
     }
 
@@ -122,125 +110,24 @@ describe('il pannello montato', () => {
     await premi(ui, /^Qui: Disattivare/)
     expect(await cE(ui, /^Restano col suo nome$/)).toBe(1)
   })
-  test('dal telefono «/sessioni» risponde con l\'elenco scritto (B417, foto del 22/12)', async ($, on) => {
-    mondo(on, CHAT, [], true, 'mobile')
-    on('env.get', async (_: unknown, e: { name: string }) => ({ value: e.name === 'CLAUDE_CODE_REMOTE_SESSION_ID' ? 'cse_c' : undefined }))
-    const { text = '' } = await $.command.run({ command: 'sessioni', args: '' })
-    expect(text).toContain('### 🛎️ RVC')
-    expect(text).toContain('- 🔴 [Video r4: ferma per un errore](https://claude.ai/code/session_a)')
-    expect(text).toContain('### 🍳 JONA')
-    expect(text.startsWith('#')).toBe(false)
-    expect(text).toContain('- ❓ [Disattivare una persona: cosa succede ai suoi ordini?](https://claude.ai/code/session_b)')
-    expect(text).toContain('- ❓ Installo qui il kit nuovo? *(è in questa chat)*')
-    expect(text).toContain('🟢 Al lavoro: ')
-    const jona = (await $.command.run({ command: 'sessioni', args: 'jona' })).text ?? ''
-    expect(jona).toContain('**B38 · Disattivare una persona: cosa succede ai suoi ordini?**')
-    expect(jona).not.toContain('RVC')
-    expect(text).not.toContain('Pannello Sessioni aperto')
-  })
-  test('una chat viva col ❓ non sparisce mai: niente «niente ti aspetta» (Mario 22/12, RVC Main ❓8)', async ($, on) => {
-    const main: Finta = { id: 'session_m', repo: 'RVC', title: '🛎️ 🟢 RVC Main r79 ❓8 · prove', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1, testo: 'Cercandole tutte ne esce una quarta.' }
-    const assegna: Finta = { id: 'session_n', repo: 'RVC', title: '📒 🛎️ Assegna r16 · aspetta Mario', status_bucket: 'SESSION_STATUS_BUCKET_REVIEW_READY', min: 4000, testo: 'Ho finito il collaudo e chiudo qui.' }
-    mondo(on, [main, assegna], [], true, 'mobile')
-    const { text = '' } = await $.command.run({ command: 'sessioni', args: 'rvc' })
-    expect(text).toContain('8 cose per te')
-    expect(text).toContain('Assegna r16')
-    expect(text).not.toContain('niente ti aspetta')
-  })
-  test('una chat vecchia cambiata dopo la lista si vede com\'è adesso (22/12: la lista è in ordine di nascita)', async ($, on) => {
-    const jona: Finta = { ...CHAT[1]! }
-    const capo: Finta = { id: 'session_v', repo: 'RVC', title: '🛎️ 🟢 RVC Main r79 · lavora', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 2 }
-    mondo(on, [jona, capo], [], true, 'mobile')
-    const prima = (await $.command.run({ command: 'sessioni', args: '' })).text ?? ''
-    expect(prima).toContain('Disattivare una persona')
-    expect(prima).not.toContain('per te](')
-    jona.adesso = { session_status: 'SESSION_STATUS_ARCHIVED' }
-    capo.adesso = { title: '🛎️ 🟡 RVC Main r79 ❓3 · aspetta', status_bucket: 'SESSION_STATUS_BUCKET_REVIEW_READY' }
-    const dopo = (await $.command.run({ command: 'sessioni', args: '' })).text ?? ''
-    expect(dopo).not.toContain('Disattivare una persona')
-    expect(dopo).toContain('session_v')
-  })
-  test('chi lavora mostra le domande vere del turno finito; le ferme vecchie solo contate', async ($, on) => {
-    const main: Finta = { id: 'session_m', repo: 'RVC', title: '🛎️ 🟢 RVC Main r79 ❓1 · prove', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1, testo: 'Lancio le prove.', finale: ORDINI }
-    const vecchia: Finta = { id: 'session_o', repo: 'RVC', title: '📒 🛎️ Consulto 7 · ferma', status_bucket: 'SESSION_STATUS_BUCKET_REVIEW_READY', min: 9000, testo: 'Ho finito.' }
-    mondo(on, [main, vecchia], [], true, 'mobile')
-    const { text = '' } = await $.command.run({ command: 'sessioni', args: '' })
-    expect(text).toContain('Disattivare una persona')
-    expect(text).not.toContain('Consulto 7')
-    expect(text).toContain('Un\'altra chat ferma da più di 3 giorni')
-  })
-  test('le domande scritte in tabella (forma vera di RVC Main, 22/12 19:25)', async ($, on) => {
-    const finale = ['Ecco le cose aperte.', '', '**🛑 Decisive (3): il lavoro è fermo finché non rispondi**', '', '| Codice | Domanda | Consiglio |', '|---|---|---|', '| B342 | Chi vede gli incassi della giornata? | 1 · solo chi gestisce |', '',
-      '**Domande (17)**', '', '| Codice | Domanda | Consiglio |', '|---|---|---|', '| B351 | Il tasto resta in alto? | 2 · in basso |', '',
-      '**👉 Da fare a mano (7)**', '', '| Codice | Cosa | Tempo |', '|---|---|---|', '| B360 | Accendere gli avvisi di spesa | 5 minuti |', '',
-      '**🔎 Da guardare (7)**', '', '| Codice | Cosa | Tempo |', '|---|---|---|', '| B370 | La foto della mappa | 1 minuto |', '', '💡 **PARERE**', 'Parti dalle prime due.'].join('\n')
-    const main: Finta = { id: 'session_m', repo: 'RVC', title: '🛎️ 🟢 RVC Main r80 ❓8 · prove', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1, testo: 'Leggo.', finale }
-    mondo(on, [main], [], true, 'mobile')
-    const { text = '' } = await $.command.run({ command: 'sessioni', args: 'rvc' })
-    expect(text).toContain('🔴 **B342 · Chi vede gli incassi della giornata?**')
-    expect(text).toContain('Il consiglio della chat: 1 · solo chi gestisce')
-    expect(text).toContain('❓ **B351 · Il tasto resta in alto?**')
-    expect(text).toContain('👉 **B360 · Accendere gli avvisi di spesa**')
-    expect(text).not.toContain('B370')
-    expect(text).toContain('RVC · 3')
-  })
-  test('una domanda nominata in breve prende testo e scelte dal messaggio di prima (Mario 22/12, tre decisive senza scelte)', async ($, on) => {
-    const breve = '⚠️ Aspettano te: 8\n- 🛑 RVC Main r81 · B342 · Chi sposta una camera\n- 🛑 RVC Main r81 · B351 · Il tasto in alto'
-    const intera = '❓ DOMANDE\n**DOMANDA B342 🛑 · Quando si sposta una camera, chi lo deve sapere?**\n📌 Di cosa parliamo: oggi lo vede solo chi la sposta, gli altri se ne accorgono dopo.\n1 · **Tutti subito**\n2 · **Solo i capi**\n\n💡 Consiglio: la 2, perché basta.'
-    const tabella = '**Domande (2)**\n\n| Codice | Domanda | Consiglio |\n|---|---|---|\n| B351 | Il tasto resta in alto o va in basso? | 2 · in basso |'
-    const main: Finta = { id: 'session_m', repo: 'RVC', title: '🛎️ 🟢 RVC Main r81 ❓8 · apertura', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1, testo: 'Leggo.', finale: breve, prima: [intera, tabella, 'Tutto salvato.'] }
-    const ferma: Finta = { ...main, id: 'session_f', repo: 'Jona-ordini', title: '👨🏻‍🍳 🟡 Main r10 ❓2 · aspetta', status_bucket: 'SESSION_STATUS_BUCKET_REVIEW_READY', testo: breve.replace(/RVC Main r81/g, 'Main r10') }
-    mondo(on, [main, ferma], [], true, 'mobile')
-    for (const progetto of ['rvc', 'jona']) {
-      const { text = '' } = await $.command.run({ command: 'sessioni', args: progetto })
-      expect(text).toContain('🔴 **B342 · Quando si sposta una camera, chi lo deve sapere?**')
-      expect(text).toContain('oggi lo vede solo chi la sposta')
-      expect(text).toContain('- **1** · Tutti subito\n- **2** · Solo i capi ← consiglio')
-      expect(text).toContain('B351 · Il tasto resta in alto o va in basso?')
-      expect(text).toContain('Il consiglio della chat: 2 · in basso')
-      expect(text.includes('ne segna 8: le altre 6')).toBe(progetto === 'rvc')
-      expect(text).toContain('e scrivi `B342: 1` (o l\'altro numero). Non serve cercarla.')
-      expect(text).toContain('e scrivi `B351?`: te la riscrive intera in fondo.')
-      expect(text).toContain('`/sessioni b342`')
-    }
-    const sola = (await $.command.run({ command: 'sessioni', args: 'B342' })).text ?? ''
-    expect(sola).toContain('### 🛎️ RVC · B342')
-    expect(sola).toContain('📌 Di cosa parliamo: oggi lo vede solo chi la sposta, gli altri se ne accorgono dopo.')
-    expect(sola).toContain('💡 Consiglio: la 2, perché basta.')
-    expect((await $.command.run({ command: 'sessioni', args: 'b999' })).text).toContain('Non trovo la domanda B999')
-  })
-  test('la domanda intera si trova anche fuori dai messaggi finali, e indietro di giorni se si chiede quella sola (Mario 22/12 20:17, B342: «solo il titolo»)', async ($, on) => {
-    const breve = '⚠️ Aspettano te: 2\n- 🛑 RVC Main r81 · B342 · Chi sposta una camera\n- 🛑 RVC Main r81 · B359 · Carta a garanzia'
-    const intera = (b: string) => `❓ DOMANDE\n**DOMANDA ${b} 🛑 · Domanda intera ${b}?**\n📌 Di cosa parliamo: testo di ${b}.\n1 · **Tutti**\n2 · **Solo i capi**\n\n💡 Consiglio: la 2, perché basta.`
-    const cronaca = (n: number) => Array.from({ length: n }, (_, i) => `Leggo il file ${i}.`)
-    const main: Finta = { id: 'session_m', repo: 'RVC', title: '🛎️ 🟢 RVC Main r81 ❓2 · apertura', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1, testo: 'Leggo.', finale: breve,
-      mezzo: [intera('B359'), ...cronaca(1500), intera('B342'), ...cronaca(150)] }
-    mondo(on, [main], [], true, 'mobile')
-    const tutte = (await $.command.run({ command: 'sessioni', args: 'rvc' })).text ?? ''
-    expect(tutte).toContain('Domanda intera B342?')
-    expect(tutte).toContain('- **1** · Tutti\n- **2** · Solo i capi ← consiglio')
-    const lontana = (await $.command.run({ command: 'sessioni', args: 'b359' })).text ?? ''
-    expect(lontana).toContain('testo di B359.')
-    expect(lontana).toContain('e scrivi `B359: 1`')
-  })
   test('la capo con la sigla nel titolo riconosce le sue righe senza sigla', () => {
     expect(stessaChat('Main r78', '🛎️ 🟢 RVC Main r79 ❓8 · prove')).toBe(true)
     expect(stessaChat('Assegna r16', '🛎️ 🟢 RVC Main r79 ❓8 · prove')).toBe(false)
   })
   test('una chat archiviata non compare, anche col ❓ nel titolo (Mario 22/12: «mi apre chat anche archiviate»)', async ($, on) => {
     const via: Finta = { ...CHAT[1]!, id: 'session_z', title: '🛎️ 🟡 Concierge 158 ❓2 · email', repo: 'RVC', stato: 'SESSION_STATUS_ARCHIVED', testo: ORDINI.replace('B38', 'B99').replace('Disattivare', 'Archiviare') }
-    mondo(on, [...CHAT, via], [], true, 'mobile')
-    const { text = '' } = await $.command.run({ command: 'sessioni', args: '' })
-    expect(text).toContain('Disattivare una persona')
-    expect(text).not.toContain('Archiviare una persona')
-    expect(text).not.toContain('Concierge')
+    const ui = await apriPannello($, mondo(on, [...CHAT, via]))
+    expect(await cE(ui, /^Disattivare una persona/)).toBe(1)
+    expect(await cE(ui, /Archiviare una persona|Concierge/)).toBe(0)
   })
-  test('dal telefono senza rete: «/sessioni» lo dice, col motivo, e non apre niente', async ($, on) => {
+  test('le domande scritte in tabella hanno il loro consiglio (forma vera di RVC Main, 22/12 19:25)', () => {
+    const cose = estraiCose('**🛑 Decisive (1)**\n\n| Codice | Domanda | Consiglio |\n|---|---|---|\n| B342 | Chi sposta una camera? | 1 · tutti |\n\n**👉 Da fare a mano (1)**\n\n| B351 | Prova il tasto | 5 minuti |')
+    expect(cose.map(c => `${c.tipo} ${c.titolo}`)).toEqual(['decisiva Chi sposta una camera?', 'passo Prova il tasto'])
+    expect(cose[0]!.testo).toContain('Il consiglio della chat: 1 · tutti')
+  })
+  test('dal telefono «/sessioni» dice dove guardare, senza leggere le chat', async ($, on) => {
     mondo(on, CHAT, [], false, 'mobile')
-    const { text = '' } = await $.command.run({ command: 'sessioni', args: '' })
-    expect(text).toContain('Non riesco a leggere le sessioni')
-    expect(text).toContain('Riprova fra un minuto.')
-    expect(text).not.toContain('Niente ti aspetta')
+    expect((await $.command.run({ command: 'sessioni', args: '' })).text).toContain('Needs input')
   })
   test('riga aperta: le scelte si cliccano e la risposta è copiata', async ($, on) => {
     const copie: string[] = []

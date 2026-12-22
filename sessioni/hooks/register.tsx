@@ -5,9 +5,8 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import { corsie, giaInCorsia, risposta, scelte, type Riga as RigaCorsia } from './corsie'
+import { corsie, giaInCorsia, risposta, type Riga as RigaCorsia } from './corsie'
 import { C, disegna, nomeCorto, type Casella } from './disegno'
-import { rispondi, type Voce } from './elenco'
 import type { Comune, Cosa, Domanda, Foto, Memoria, RigaFoto, Scheda, Sessione, Sezioni, Tipo } from '../types'
 
 const PANE = 'sessioni'
@@ -797,8 +796,6 @@ export const ultimoTesto = async ($: EngineInterface, sessione: string): Promise
 // (a) è della stessa catena del kit con numero più alto, oppure (b) è sua figlia (`padre`) e non è una prova né chiusa,
 // oppure (c) ha lo stesso nome con «#numero» più alto (kit vecchio: «ATTIVA · #19 · Fornitori · da v0.10»).
 const PROVA = /(?:^|[^\p{L}])(?:prov[ae]|sond[ae])(?!\p{L})|si può cancellare/iu
-// Per nasconderla vale solo il NOME della chat: «RVC Main r79 · prove dell'aspetto» è una chat vera che sta provando (22/12).
-const diProva = (titolo: string): boolean => PROVA.test(titolo.split(' · ')[0]!)
 
 // Catena del kit con il suo numero. Basta un'icona davanti (anche di un progetto che la colonna non conosce: «👨🏻‍🍳»).
 const anello = ricorda((titolo: string): { nome: string; n: number } | null => {
@@ -1436,14 +1433,9 @@ async function progetti($: EngineInterface, nuove: readonly Sessione[]): Promise
 // `tutte`: lettura completa (tutte le pagine; v0.7.0: alla fine toglie le chat che il server non dà più).
 // `differenza` (v0.7.0, avvio con l'elenco salvato): pagine dalla più nuova finché una è tutta nota e uguale; non toglie
 // mai niente. Altrimenti il giro veloce: solo la prima pagina (5 con la guardia del kit).
-let lettura: Promise<void> = Promise.resolve() // la lettura in corso: chi risponde per iscritto la aspetta, i clic no
 async function carica($: EngineInterface, tutte: boolean, differenza = false): Promise<void> {
   if (inCorso) return
   inCorso = true
-  lettura = leggiChat($, tutte, differenza)
-  await lettura
-}
-async function leggiChat($: EngineInterface, tutte: boolean, differenza: boolean): Promise<void> {
   const complete = tutte || (!tutteLette && !differenza)
   const aDifferenza = differenza && !complete
   const nuove: Sessione[] = []
@@ -1513,7 +1505,7 @@ async function leggiChat($: EngineInterface, tutte: boolean, differenza: boolean
     const perche = String((err as Error)?.message ?? err).slice(0, 160)
     // Quello che è già nel pannello resta; le pagine lette ma non ancora scritte si aggiungono.
     await scriviLette().catch(() => undefined)
-    await scriviStato($, `${NON_LETTE}: ${perche}`).catch(() => undefined)
+    await scriviStato($, `Non riesco a leggere le sessioni: ${perche}`).catch(() => undefined)
   } finally {
     inCorso = false
   }
@@ -2501,205 +2493,6 @@ function statiChat(tutte: readonly Sessione[], adesso: Date): { lavorano: Sessio
   return { lavorano, errori }
 }
 
-// ── Dal telefono (C20, Mario 22/12) ── lì il pannello non si disegna: «/sessioni» risponde per iscritto (testo: elenco.ts).
-const NON_LETTE = 'Non riesco a leggere le sessioni'
-// Segni di stato davanti al titolo (cerchi, quadrati, cuori, libri): non sono l'icona del progetto.
-const SEGNO_STATO = /^[\u{1F534}\u{1F535}\u{1F7E0}-\u{1F7EB}\u26AA\u26AB\u2B1B\u2B1C\u2764\u{1F9E1}\u{1F499}-\u{1F49C}\u{1F90D}\u{1F90E}\u{1F5A4}\u{1F4D2}-\u{1F4D9}\u2713\u2714\u2717\u2718\u2753]/u
-const PITTOGRAMMA = /\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D\p{Extended_Pictographic}\uFE0F?)*/gu
-export const iconaDi = (titolo: string): string =>
-  (/^[^\p{L}]*/u.exec(titolo)?.[0].match(PITTOGRAMMA) ?? []).find(x => !SEGNO_STATO.test(x)) ?? ''
-
-// Le domande vere di una chat che sta lavorando: l'ultimo suo messaggio coi blocchi del kit (l'ultimo in assoluto è cronaca).
-// Prima i messaggi finali dei turni (uno per turno: una pagina copre giorni), poi, se non bastano, tutti i messaggi.
-const testoFinale = (x: any, giu = 0): string => {
-  if (!x || typeof x !== 'object' || giu > 5) return ''
-  if (typeof x.result === 'string' && x.result.trim()) return x.result.trim()
-  for (const v of Object.values(x)) {
-    const t = testoFinale(v, giu + 1)
-    if (t) return t
-  }
-
-  return ''
-}
-// Quanto dice di una domanda: 2 = ha le scelte, 1 = ha un testo (tabella), 0 = solo il titolo («⚠️ Aspettano te»).
-const quantoDice = (testo: string): number => (scelte(testo).length ? 2 : testo.trim().includes('\n') ? 1 : 0)
-const corta = (c: Pick<Cosa, 'tipo' | 'titolo' | 'testo'>): boolean =>
-  (c.tipo === 'domanda' || c.tipo === 'decisiva') && quantoDice(c.testo) < 2 && codiceDi(c) !== ''
-// `gia` = cose già lette. Le corte prendono il testo intero dal messaggio di prima con lo stesso codice (Mario 22/12 20:0x:
-// tre decisive senza scelte, perché l'ultimo messaggio le nominava soltanto).
-// `solo` = il codice chiesto da solo («/sessioni b342»): si cerca più indietro, perché la domanda può avere giorni (Mario 22/12
-// 20:17, usciva «solo il titolo»: la ricerca si fermava ai messaggi finali anche quando il testo non c'era).
-const intere = new Map<string, Pick<Cosa, 'titolo' | 'testo'>>() // testi già trovati, per non rileggere ogni volta
-const PAGINE_SOLA = 30
-const ENTRO_MS = 8_000 // tempo massimo della ricerca indietro; una domanda sola può aspettare di più
-async function blocchiDi($: EngineInterface, s: Sessione, gia: readonly Cosa[] = [], solo = ''): Promise<Cosa[]> {
-  let cose: Cosa[] = [...gia]
-  const inizio = await $.clock.now()
-  const manca = (c: Cosa): boolean => corta(c) && (!solo || codiceDi(c).toLowerCase() === solo)
-  const basta = (ev: any, testo: string): boolean => {
-    if (!testo) return false
-    const pezzi = estraiCose(testo, nomeNelTitolo(s)).filter(x => x.tipo !== 'controllo')
-    if (pezzi.length === 0) return false
-    if (cose.length === 0) cose = comeCose(s, pezzi, { testo, msg: String(ev?.uuid ?? ''), quando: String(ev?.created_at ?? ''), tasti: [] })
-    else cose = cose.map(c => {
-      const intera = corta(c) ? pezzi.find(p => codiceDi(p) === codiceDi(c) && quantoDice(p.testo) > quantoDice(c.testo)) : undefined
-      if (intera) intere.set(`${s.id}:${codiceDi(c)}`, { titolo: intera.titolo, testo: intera.testo })
-
-      return intera ? { ...c, titolo: intera.titolo, testo: intera.testo } : c
-    })
-
-    return !cose.some(manca)
-  }
-  let prima: string | undefined
-  for (let p = 0; p < (solo ? 5 : 1); p++) {
-    const fine = await chiama($, 'list_events', { session_id: s.id, kinds: ['result'], limit: 100, ...(prima ? { before_id: prima } : {}) }).catch(() => null)
-    for (const ev of (Array.isArray(fine?.data) ? [...fine.data] : []).reverse()) if (basta(ev, testoFinale(ev))) return cose
-    prima = fine?.first_id
-    if (!fine?.has_more || !prima) break
-  }
-  cose = cose.map(c => {
-    const nota = corta(c) ? intere.get(`${s.id}:${codiceDi(c)}`) : undefined
-
-    return nota && quantoDice(nota.testo) > quantoDice(c.testo) ? { ...c, ...nota } : c
-  })
-  if (cose.length > 0 && !cose.some(manca)) return cose
-  prima = undefined
-  for (let p = 0; p < (solo ? PAGINE_SOLA : PAGINE_EVENTI); p++) {
-    if (p > 0 && (await $.clock.now()) - inizio > ENTRO_MS * (solo ? 3 : 1)) break
-    const j = await chiama($, 'list_events', { session_id: s.id, kinds: ['assistant'], limit: 100, ...(prima ? { before_id: prima } : {}) })
-    const eventi: any[] = Array.isArray(j?.data) ? j.data : []
-    for (let i = eventi.length - 1; i >= 0; i--) {
-      const ev = eventi[i]
-      const msg = ev?.assistant?.internal_anthropic_catchall?.message ?? ev?.assistant?.message
-      const testo = (Array.isArray(msg?.content) ? msg.content : []).map((b: any) => (b?.type === 'text' ? String(b.text ?? '') : '')).join('\n').trim()
-      if (basta(ev, testo)) return cose
-    }
-    prima = j?.first_id
-    if (!j?.has_more || !prima) break
-  }
-
-  return cose
-}
-
-// Il server dà la lista in ordine di creazione: la lettura veloce si ferma alle prime già note e non vede che una chat vecchia
-// ma attiva è cambiata (nata il 10/12, ferma da un minuto). Le vive si rileggono una per una: poche e svelte.
-const VIVE_MAX = 40
-async function rinfresca($: EngineInterface): Promise<Set<string>> {
-  const tutte = await read($, elenco)
-  const via = superate(tutte)
-  const da = (await $.clock.now()) - GIORNI_COSE * GIORNO_MS
-  const vive = tutte.filter(s => !via.has(s.id) && !finita(s) && Date.parse(s.aggiornata || s.creata) > da)
-    .sort((a, b) => b.aggiornata.localeCompare(a.aggiornata)).slice(0, VIVE_MAX)
-  const nuove: Sessione[] = []
-  await aGruppi(vive, INSIEME * 2, async s => {
-    const r = await chiama($, 'get_session', { session_id: s.id }).catch(() => null)
-    if (r?.id === s.id) nuove.push(daRiga(r))
-  })
-  if (nuove.length) await unisci($, nuove)
-
-  return new Set(nuove.map(s => s.id))
-}
-
-export const tempi: Record<string, number> = {} // quanto dura ogni pezzo dell'ultimo elenco (ms), per misurare
-export async function elencoScritto($: EngineInterface, args = '', comando = 'sessioni'): Promise<string> {
-  let da = await $.clock.now()
-  const segna = async (pezzo: string) => {
-    const ora = await $.clock.now()
-    tempi[pezzo] = ora - da
-    da = ora
-  }
-  await lettura
-  const fredda = (await read($, elenco)).length === 0
-  await carica($, false, true)
-  await segna('chat')
-  const fresche = fredda ? null : await rinfresca($) // null = lista appena letta tutta: è già fresca
-  await segna('chat vive')
-  await Promise.all([aggiornaCose($), leggiSchede($, true).catch(() => undefined)])
-  await segna('domande')
-  const tutte = await read($, elenco)
-  const adesso = new Date(await $.clock.now())
-  const detto = await read($, stato)
-  const vecchio = detto.startsWith(NON_LETTE)
-  if (tutte.length === 0) return `${vecchio ? detto : NON_LETTE}. Riprova fra un minuto.`
-  await nomeQuesta($, tutte)
-  const perId = new Map(tutte.map(s => [s.id, s] as const))
-  const lette = { ...(await read($, cose)) }
-  const solo = /^\s*([a-z]{1,2}\d{1,4})\s*$/i.exec(args)?.[1]?.toLowerCase() ?? ''
-  const mute = Object.keys(lette).map(id => perId.get(id)).filter((s): s is Sessione =>
-    !!s && /WORKING/.test(s.secchio) && domande(s.titolo) > 0 && lette[s.id]!.cose.every(c => c.titolo.startsWith('Ha ')))
-  await aGruppi(mute, INSIEME, async s => {
-    const trovate = await blocchiDi($, s, [], solo).catch(() => [])
-    if (trovate.length) lette[s.id] = { ...lette[s.id]!, cose: trovate }
-  })
-  const corte = Object.keys(lette).map(id => perId.get(id)).filter((s): s is Sessione => !!s && !mute.includes(s) && lette[s.id]!.cose.some(c => corta(c) && (!solo || codiceDi(c).toLowerCase() === solo)))
-  await aGruppi(corte, INSIEME, async s => {
-    lette[s.id] = { ...lette[s.id]!, cose: await blocchiDi($, s, lette[s.id]!.cose, solo).catch(() => lette[s.id]!.cose) }
-  })
-  await segna('domande di chi lavora')
-  const via = new Set(await read($, fatte))
-  const rimandate = await read($, rinvii)
-  const daFare = conSchede(coseDaMostrare(lette, tutte, adesso), await read($, schede)).filter(c =>
-    c.tipo !== 'controllo' && !via.has(chiaveFatta(c)) && !rinviata(rimandate, c, adesso) && recente(c, adesso) &&
-    !diProva(perId.get(c.sessione)?.titolo ?? '') && !(c.riserva && adesso.getTime() - Date.parse(c.quando) > GIORNO_MS))
-  // Archiviare non sposta la chat in cima alla lista: quelle che si mostrano si ricontrollano una per una.
-  const archiviate = new Set<string>()
-  await aGruppi(fresche ? [...new Set(daFare.map(c => c.sessione))].filter(id => !fresche.has(id)) : [], INSIEME, async id => {
-    if (archiviata(await chiama($, 'get_session', { session_id: id }).catch(() => null))) archiviate.add(id)
-  })
-  await segna('archiviate')
-
-  const conti = new Map<string, Map<string, number>>()
-  for (const s of tutte) {
-    const i = iconaDi(s.titolo)
-    if (!i) continue
-    const m = conti.get(nomeProgetto(s.progetto)) ?? new Map<string, number>()
-    // L'icona vera è quella della chat capo; le altre contano poco (un progetto usciva 🃏, foto di Mario 22/12 19:33).
-    conti.set(nomeProgetto(s.progetto), m.set(i, (m.get(i) ?? 0) + (/(?:^|[^\p{L}])(?:Principale|Main)\s/u.test(s.titolo) ? 1000 : 1)))
-  }
-  const icona = (progetto: string): string => [...(conti.get(progetto) ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0].split('\u200D').pop() ?? colore(progetto) // il telefono spezza le emoji unite (👨🏻‍🍳): resta l'ultima
-  const breve = (chat: string): string => chat.split(' · ')[0]!.trim()
-  const questa = questaCoda ? 'session_' + questaCoda : ''
-  const indirizzo = (id: string): string => `https://claude.ai/code/${id}`
-  const stati = statiChat(tutte, adesso)
-  const voci: Voce[] = daFare.filter(c => !archiviate.has(c.sessione)).map(c => ({
-    progetto: nomeCorto(c.progetto), icona: icona(c.progetto), tipo: c.riserva ? 'ferma' : c.tipo, titolo: c.titolo, testo: c.testo, codice: codiceDi(c), segnate: domande(perId.get(c.sessione)?.titolo ?? ''),
-    chat: breve(c.chat), link: c.link || indirizzo(c.sessione), qui: c.sessione === questa, quando: c.quando,
-  }))
-  // Rete di sicurezza: una chat viva col ❓, gialla o ferma non sparisce mai, anche se nei suoi messaggi non trovo la domanda.
-  const conVoce = new Set(daFare.map(c => c.sessione))
-  let rete = 0
-  let vecchie = 0 // ferme da più di 3 giorni e senza una domanda: solo il conto, in fondo
-  for (const s of daLeggere(tutte, adesso)) {
-    const n = domande(s.titolo)
-    if (conVoce.has(s.id) || archiviate.has(s.id) || diProva(s.titolo)) continue
-    if (n === 0 && coloreDelTitolo(s.titolo) !== 'giallo' && !/BLOCKED/.test(s.secchio)) continue
-    if (n === 0 && s.id === questa) continue
-    if (n === 0 && adesso.getTime() - Date.parse(s.aggiornata || s.creata) > 3 * GIORNO_MS) {
-      vecchie++
-      continue
-    }
-    const p = nomeProgetto(s.progetto)
-    const chat = breve(nomeChat(s))
-    rete++
-    voci.push({ progetto: nomeCorto(p), icona: icona(p), tipo: n > 0 ? 'domanda' : 'ferma', titolo: n === 0 ? `${chat}: ferma` : `${chat}: ${n === 1 ? 'una cosa' : `${n} cose`} per te`, testo: '', chat, link: indirizzo(s.id), qui: s.id === questa, quando: s.aggiornata })
-  }
-  Object.assign(tempi, { voci: voci.length, daRete: rete, chiLavora: mute.length, fredda: Number(fredda), rilette: fresche?.size ?? 0 })
-  const gia = new Set(voci.map(v => v.link.split('/').pop()))
-  for (const s of stati.errori) {
-    if (gia.has(s.id) || conVoce.has(s.id) || diProva(s.titolo)) continue
-    const p = nomeProgetto(s.progetto)
-    voci.push({ progetto: nomeCorto(p), icona: icona(p), tipo: 'errore', titolo: `${breve(nomeChat(s))}: ferma per un errore`, testo: '', chat: breve(nomeChat(s)), link: indirizzo(s.id), qui: s.id === questa, quando: s.aggiornata })
-  }
-  const lavorano = stati.lavorano.map(s => ({ progetto: nomeCorto(nomeProgetto(s.progetto)), icona: icona(nomeProgetto(s.progetto)) }))
-  const qui = perId.get(questa)
-  // L'app mette «sessioni: » davanti alla prima riga: un titolo lì mostrerebbe i «###».
-  const n = voci.filter(v => v.tipo !== 'ferma').length
-  const pagina = `${/^\s*[a-z]{1,2}\d{1,4}\s*$/i.test(args) ? 'una domanda sola.' : args.trim() ? 'un progetto solo.' : n === 1 ? 'una cosa ti aspetta in tutto.' : `${n} cose ti aspettano in tutto.`}\n\n${rispondi(voci, lavorano, args, qui ? nomeCorto(nomeProgetto(qui.progetto)) : '', comando, [...conti.keys()].map(nomeCorto))}`
-  const testo = vecchie && !args.trim() ? `${pagina}\n\n💤 ${vecchie === 1 ? 'Un\'altra chat ferma' : `Altre ${vecchie} chat ferme`} da più di 3 giorni, senza una domanda.` : pagina
-
-  return vecchio ? `⚠️ Adesso le chat non si leggono: questo è l'elenco di prima.\n\n${testo}` : testo
-}
-
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -2781,9 +2574,9 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'sessioni' }, async ($, e) => {
+  on('command.run', { command: 'sessioni' }, async $ => {
     const dove = await $.session.surfaces().catch(() => [] as string[])
-    if (dove.length > 0 && dove.every(x => x === 'mobile')) return { text: await elencoScritto($, String(e.args ?? '')) }
+    if (dove.length > 0 && dove.every(x => x === 'mobile')) return { text: 'Sul telefono il pannello non si apre. Nella lista delle chat scegli il filtro «Needs input» (aspettano te): in fondo a ognuna c\'è la domanda.' }
     await apri($)
     if (await suPc($)) void carica($, true)
 
