@@ -198,7 +198,7 @@ async function apri($: EngineInterface): Promise<void> {
 // contrario, E586 di RVC: da riprovare). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` e di `pubblicata.json` (lo controlla `tools/test-pubblicata.py`, prima di unire su `main`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.12.0'
+export const VERSIONE = '0.13.0'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 // v0.11.2: il repo pubblico del kit; quello di prima diventa privato e risponderebbe 404 per sempre.
@@ -2680,6 +2680,7 @@ export const register: Register = on => {
       progetti: nomi.map(id => ({ id, nome: nomeCorto(id) })),
       scelto,
       aperta: aperto,
+      qui: questaCoda ? 'session_' + questaCoda : '',
       rimanda: sk.rimanda,
       copiata: await read($, copiata),
       testi: det,

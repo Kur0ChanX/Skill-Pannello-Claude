@@ -1,7 +1,7 @@
 {
   "nome": "sessioni",
-  "versione": "0.12.0",
-  "commit": "88182d964b5adaec1d99fb167bf44ffa8c51fe7e",
+  "versione": "0.13.0",
+  "commit": "6d78d90e5d7ffc4b6c958aae11937e2df23c5488",
   "file": [
     ".claude-plugin/plugin.json",
     "hooks/hooks.json",
