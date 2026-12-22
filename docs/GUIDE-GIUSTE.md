@@ -16,6 +16,11 @@ Provata il 20/12/2026 da Mario dal telefono per il ramo `claude/kit-ramo-definit
 Controllo da una chat (lettura, permessa): `gh api repos/<proprietario>/<repo>/rulesets` e `gh api repos/<proprietario>/<repo>/rules/branches/<ramo>`.
 Provata il 13/12/2026: Mario l'ha creata dal telefono in 6 minuti con questi passi (foto in `archivio/C6/mario-2026-12-13-08*-github-regola*.jpg`); la lettura da una chat l'ha confermata.
 
+## GitHub · dare all'app Claude un repo nuovo · dalla guida ufficiale letta il 22/12/2026, non ancora vista in una foto
+Fonte: https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps
+1. https://github.com/settings/installations → accanto a **Claude** → **Configure**.
+2. «Repository access»: **All repositories** = già a posto. **Only select repositories** → menu **Select repositories** → il repo nuovo → **Save**.
+
 ## Claude Code · dove si legge lo script d'avvio di un ambiente · controllata il 15/12/2026
 A cosa serve: leggere o cambiare lo script d'avvio (l'elenco di comandi che l'ambiente esegue quando si prepara).
 - **Dal sito, nel browser** (guida ufficiale code.claude.com/docs/en/cloud-environments, copia del 14/12/2026; non provata da me, sta dietro l'accesso): apri la chat su claude.ai/code › menu **⋯** dopo il titolo › **Edit environment** › finestra «Edit cloud environment» › riga **Setup script**. Oppure, dalla schermata di una chat nuova, il selettore dell'ambiente sotto il riquadro del messaggio.

@@ -1,0 +1,15 @@
+# manda-kit.yml (robot spento): la lista dei file che fanno partire l'invio prende anche .claude/conta-minuti.py, che con la B388 viaggia nel kit.
+# Successo: giro del 22/12 08:3x, test-robot-kit.py rossa; con la riga è verde. Senza, il Kit 106 (B388) non esce.
+# Classe: rossa (.github/). NON approvata: serve un sì di Mario. Si applica con: git apply <questo file>
+diff --git a/.github/workflows/manda-kit.yml b/.github/workflows/manda-kit.yml
+index 7a7b659..65bf2a9 100644
+--- a/.github/workflows/manda-kit.yml
++++ b/.github/workflows/manda-kit.yml
+@@ -15,6 +15,7 @@ on:
+     # Tutto ciò che viaggia, più i sì e i messaggi di Mario: senza questi ultimi un sì «in attesa» non ripartirebbe mai.
+     paths:
+       - '.claude/agents/**'
++      - '.claude/conta-minuti.py'
+       - '.claude/hooks/**'
+       - '.claude/skills/**'
+       - '.gitattributes'

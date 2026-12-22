@@ -1,0 +1,6 @@
+❓ DOMANDE
+DOMANDA B389
+📌 Di cosa parliamo: tre correzioni piccole al kit, già scritte e provate, ferme perché cambiano dei controlli. **A cosa serve:** a) fa uscire il Kit 106 con la tua B388: aggiunge il file che conta i minuti alla lista del robot, ora spento, che manderà il kit al progetto pubblico; b) il controllo dei file nuovi smette di fermarsi sui file che il kit crea per le domande; c) avvisa me quando una domanda scritta a mano ha saltato il controllo della forma, come è successo da B384 a B387.
+1 · sì, tutte e tre (consiglio)
+2 · solo la a
+3 · nessuna: tolgo anche la B388 dal prossimo kit
