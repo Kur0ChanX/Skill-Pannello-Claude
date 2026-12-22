@@ -1,30 +1,14 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 09:09 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
-
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
-
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
-
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
+✅ **FATTO**
+- **Il Kit 106 è uscito.** L'accesso funziona e tutto il lavoro di stamattina è su GitHub. Ho riscaricato il kit da fuori: 185 file giusti su 185.
+- **Il passo 4 è pronto**, cioè portare il kit nel progetto pubblico `kit-ynoy`. Dopo il tuo sì e il Kit 107 ti do una riga sola da incollare in una chat nuova.
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
-
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
-
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
-
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+**DOMANDA B403**
+📌 Di cosa parliamo: tre correzioni piccole al kit, già scritte e provate in una copia. **A cosa serve:**
+- **a)** porta nel progetto pubblico i 3 file che mancavano: senza, il primo kit pubblico si blocca;
+- **b)** evita le 22 lezioni doppie che le chat di RVC leggono a ogni avvio: il kit non le aggiunge più, e RVC può togliere quelle che ha;
+- **c)** il programma che dà il numero alle domande non crea più una cartella sbagliata se sbaglio a chiamarlo.
