@@ -620,18 +620,23 @@ MAI = D.datetime(2000, 1, 1, tzinfo=D.timezone.utc)
 
 
 def main():
-    try:
-        modo = sys.argv[1]
-        dati = json.load(sys.stdin)
-        if modo == "prompt":
-            return su_prompt(dati)
-        motivo = decidi(dati)
-        if motivo:
-            print(json.dumps({"decision": "block", "reason": motivo}, ensure_ascii=False))
-        return 0
-    except Exception:
-        return 0
+    modo = sys.argv[1]
+    dati = json.load(sys.stdin)
+    if modo == "prompt":
+        return su_prompt(dati)
+    motivo = decidi(dati)
+    if motivo:
+        print(json.dumps({"decision": "block", "reason": motivo}, ensure_ascii=False))
+    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as guasto:  # noqa: BLE001
+        try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+            with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+                g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+        except Exception:  # noqa: BLE001
+            pass
+        sys.exit(0)

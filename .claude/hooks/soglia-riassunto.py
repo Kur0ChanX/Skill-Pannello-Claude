@@ -19,6 +19,18 @@ BASE = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.join(os.path.dirname(os.p
 VALORI = {"finestra": 395000, "da_fermo": True, "preavvisi": [200000, 270000]}
 
 
+def guasto(tipo, errore, _traccia):
+    """Errore non previsto: resta scritto, lo mostra tools/controlli-rotti.py (B385). L'uscita resta quella di Python."""
+    try:
+        with open(os.path.join(os.environ["CLAUDE_PROJECT_DIR"], ".git", "hook-guasti.log"), "a", encoding="utf-8") as g:
+            g.write(f"{os.path.basename(__file__)} · {tipo.__name__}: {errore}\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+
+sys.excepthook = guasto
+
+
 def leggi_valori():
     try:
         with open(os.path.join(BASE, ".claude", "riassunto.json"), encoding="utf-8") as f:

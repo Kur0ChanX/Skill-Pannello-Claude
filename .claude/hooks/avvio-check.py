@@ -73,6 +73,25 @@ class Scaduto(BaseException):
     """Tetto dell'hook raggiunto (BaseException: gli «except Exception» dei passi non la fermano)."""
 
 
+def guasto(tipo, errore, _traccia):
+    """Errore non previsto: resta scritto, lo mostra tools/controlli-rotti.py (B385). L'uscita resta quella di Python."""
+    try:
+        with open(os.path.join(os.environ["CLAUDE_PROJECT_DIR"], ".git", "hook-guasti.log"), "a", encoding="utf-8") as g:
+            g.write(f"{os.path.basename(__file__)} · {tipo.__name__}: {errore}\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def controlli_rotti():
+    """B385 (Mario 22/12): i controlli che si sono rotti, una riga; '' se lavorano tutti."""
+    programma = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "controlli-rotti.py")
+    try:
+        r = subprocess.run([sys.executable, "-I", programma, "--progetto", CWD or ".", "--visti"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return "ATTENZIONE: " + r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else ""
+
+
 def _scaduto(*_):
     raise Scaduto()
 
@@ -1232,6 +1251,7 @@ def tutte_aperte(voce=""):
 
 
 if __name__ == "__main__":
+    sys.excepthook = guasto
     if len(sys.argv) > 1 and sys.argv[1] == "--tutte":  # B358: tutte le cose di Mario aperte, o di un lavoro (--tutte C17)
         uscita = tutte_aperte(sys.argv[2] if len(sys.argv) > 2 else "")
         print(uscita)
@@ -1278,6 +1298,7 @@ if __name__ == "__main__":
         avvisi.append(mod_in_prova(dati))  # E5 Mod Claude
         avvisi.append(pannello_vecchio())  # C6 20-2
         avvisi.append(attributi_mancanti())  # C511 p.25
+        avvisi.append(controlli_rotti())  # B385
         avvisi.append(fase("scorte", controlla_scorta, mia))
         avvisi.append(segni_conflitto())  # E708 (Kit 81 di RVC, preso con C17 K4): dopo le scorte, che sono unioni
         avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
