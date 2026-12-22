@@ -243,10 +243,12 @@ class Lavoro:
         è «fuori tempo» (tempo finito = rossa)."""
         fine = time.monotonic() + max(0, min(self.tetti[tetto], self.resta()))
         coda, vive, rosse, lente = list(nomi), [], [], []
+        # le prove rompono hook apposta: senza la cartella del progetto non sporcano il suo .git/hook-guasti.log (B385)
+        ambiente = {k: v for k, v in self.env.items() if k != "CLAUDE_PROJECT_DIR"}
         while vive or (coda and time.monotonic() < fine):
             while coda and len(vive) < int(self.tetti["insieme"]) and time.monotonic() < fine:
                 n = coda.pop(0)
-                vive.append((n, subprocess.Popen([sys.executable, "-I", n], cwd=self.base, env=self.env,
+                vive.append((n, subprocess.Popen([sys.executable, "-I", n], cwd=self.base, env=ambiente,
                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), time.monotonic()))
             time.sleep(0.05)
             for v in list(vive):
@@ -471,6 +473,10 @@ def main(argv):
 if __name__ == "__main__":
     try:
         main(sys.argv[1:])
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as guasto:  # noqa: BLE001
+        try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+            with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+                g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+        except Exception:  # noqa: BLE001
+            pass
     sys.exit(0)
