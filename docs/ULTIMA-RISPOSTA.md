@@ -1,14 +1,15 @@
-# Ultima risposta di Claude (22/12/2026 02:03 ora italiana)
+# Ultima risposta di Claude (22/12/2026 09:46 ora italiana)
 
-Ho capito: Preferenze 49 incollate, e kit da unire adesso.
-
-**Il Kit 100 è installato in questo progetto.** Dell'installazione non è rimasto niente a metà.
+**È pronto il Kit 108, ma aspetta il tuo sì.** Con lui arrivano i titoli nuovi che hai chiesto stamattina.
 
 ───
 ✅ FATTO
-- **Kit:** dalla versione 91 alla 100. Ho fatto girare tutte le prove del kit e sono verdi. Anche quelle della skill YouTube.
-- **Nome:** questa chat adesso si chiama «Main».
-- **Preferenze 49:** voce chiusa, e la Casa del Kit lo sa. Prova: messaggio consegnato.
-- **Salvato su GitHub:** ho controllato che la copia online è uguale alla mia.
+- **Nome:** questa chat ora si chiama «Skill», come hai scritto alle 9:15 nella Casa del Kit. Ho controllato le tue parole prima di cambiarlo.
+- **Il numero dopo
 
-Cosa cambia per te: i controlli sulla sola forma non mi fanno più riscrivere la stessa …
+## Domande a Mario
+
+❓:** sono le cose che aspettano te in questa chat. Adesso sono 2, ed è giusto.
+- **Colore:** qui è un libro: 📗 lavora, 📒 aspetta te, 📕 chiusa.
+
+**Non ancora a posto:** nel titolo il libro sta ancora prima del simbolo 🧩. Tu lo vuoi dopo, ma il kit installato qui rifiuta quell'ordine. Il 108 lo accetta.
