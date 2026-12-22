@@ -1,5 +1,5 @@
 {
- "impronta": "c020e35e",
+ "impronta": "1e91dd4a",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -453,13 +453,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "1d7a4290cefefa030a588388ebb1df1cf3e6f0b1822589d6f8a900e41393e5d3",
+   "sha256": "62c24aa90e97e2b46d2634ca6a04fce8ba7be123505590901e277e45b58ed48f",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "daa34151c25e10d717ded5a2c8dd28dbed2a6f242eb37b72d4a27f02e7a0d350",
+   "sha256": "7c3dfa9cd9b12935c5c6d5d3bb88cef91598a8cf18c8739b5d25540e84f6f9c4",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -537,13 +537,13 @@
   },
   {
    "percorso": "tools/fine-turno.py",
-   "sha256": "c09b6797a0b049b6bd34edfe01e24cecf37d0a3a7cab06762b6862a15995d51d",
+   "sha256": "37b45169daf8515474a7dc42300f6ddd6bf2334b5c0edf5953c8d9a8e3cc2ad1",
    "tipo": "uguale",
    "da": "tools/fine-turno.py"
   },
   {
    "percorso": "tools/gemello-token.py",
-   "sha256": "f1d154285fe8fb4b5d90b9e08f4f63935dd579b15e4682d270452a365caafa1e",
+   "sha256": "64eca3bc801af333ca04a218e983da8673091eb46052ea80a656bd63064695f7",
    "tipo": "uguale",
    "da": "tools/gemello-token.py"
   },
@@ -597,7 +597,7 @@
   },
   {
    "percorso": "tools/registro.py",
-   "sha256": "edf7a23d6534d9ec780298457e14e284fad6dcf5035e6ae10ce30cb8e27731f3",
+   "sha256": "7e388455f9b14ae9b99b084dddbf20f0b752868f72f8a59cda3835061b4c3d23",
    "tipo": "uguale",
    "da": "tools/registro.py"
   },
@@ -759,7 +759,7 @@
   },
   {
    "percorso": "tools/test-fine-turno.py",
-   "sha256": "fc4000d39e7a03964447b82dfb127e11b5f6394ccda25c4e8fafb8709dc884ae",
+   "sha256": "2894e2504358bb52895001fd8fa95fe5f507988fab9e690d0e7ad83289b057e1",
    "tipo": "uguale",
    "da": "tools/test-fine-turno.py"
   },
@@ -777,7 +777,7 @@
   },
   {
    "percorso": "tools/test-gemello-token.py",
-   "sha256": "42ca34d0dc00840bb353e79ece882aeb85390dc58ea06462c469518556e97793",
+   "sha256": "554d80ddfd85ee9259dd1ff895f65353ecd1eba77697351a0045b0fcd77fe372",
    "tipo": "uguale",
    "da": "tools/test-gemello-token.py"
   },
@@ -945,7 +945,7 @@
   },
   {
    "percorso": "tools/test-registro.py",
-   "sha256": "15c9dd2a59f22fc4999b81e3b7787909af6134e6658fc2b51d1419c06d098588",
+   "sha256": "e4b83d7a5c3d9328c8ebe1ac83cc607fd08222dd05da0040593dea14453980ef",
    "tipo": "uguale",
    "da": "tools/test-registro.py"
   },
