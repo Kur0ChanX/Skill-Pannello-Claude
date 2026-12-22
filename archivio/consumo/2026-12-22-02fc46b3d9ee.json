@@ -1,0 +1,141 @@
+{
+"account": "108763",
+"sessione": "02fc46b3d9ee",
+"giorno": "2026-12-22",
+"turni": 32,
+"peso": 15420255,
+"uscita": 629313,
+"contesto_max": 344241,
+"anomalie": [
+"31k token scritti in un turno",
+"102k token scritti in un turno",
+"34k token scritti in un turno",
+"un turno ha aggiunto 102k token al contesto",
+"49k token scritti in un turno",
+"44k token scritti in un turno",
+"39k token scritti in un turno",
+"25k token scritti in un turno",
+"26k token scritti in un turno"
+],
+"remota": "01WTjqUtM4X1",
+"aiutanti": 5,
+"strumenti": 535,
+"motori": {
+"opus": 13725773,
+"fable": 1694482
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+742,
+87232786,
+1947162,
+0,
+513560
+],
+"fable": [
+66,
+6786431,
+349606,
+0,
+115753
+]
+},
+"costo": 54.8798,
+"costo_fredde": 8.8092,
+"memoria_scaduta": 9,
+"ricreati": 908095,
+"fredde": [
+[
+101,
+0,
+0
+],
+[
+128,
+4,
+1
+],
+[
+196,
+0,
+0
+],
+[
+115,
+0,
+0
+],
+[
+103,
+0,
+0
+],
+[
+103,
+0,
+0
+],
+[
+100,
+0,
+0
+],
+[
+206,
+0,
+0
+],
+[
+108,
+0,
+0
+]
+],
+"blocchi": {
+"Stop 17 · There are 1 unpushed commit(s)": 5,
+"Stop 7 · Titolo giallo in questo turno": 1,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 4,
+"Stop 17 · There are 3 unpushed commit(s)": 2,
+"Stop 17 · There are 2 unpushed commit(s)": 2,
+"Stop": 1,
+"Stop 17 · There are 7 unpushed commit(s)": 1,
+"Stop 17 · There are 6 unpushed commit(s)": 1,
+"Stop 17 · There are untracked files in": 1
+},
+"esempi_blocchi": {
+"Stop 17 · There are 1 unpushed commit(s)": [
+"02:59 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
+"08:46 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
+"09:38 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 7 · Titolo giallo in questo turno": [
+"01:38 · Titolo giallo in questo turno (titolo adesso «📒 🧩 Casa del Kit r35 · Kit 100 esce»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per ogni cosa che aspetta Mario («- 22/1"
+],
+"Stop 6 · Cose rimaste indietro (C16; Mario": [
+"01:44 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
+"02:06 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
+"08:36 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+],
+"Stop 17 · There are 3 unpushed commit(s)": [
+"01:41 · There are 3 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
+"08:40 · There are 3 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 2 unpushed commit(s)": [
+"02:06 · There are 2 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
+"02:52 · There are 2 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop": [
+"02:06 · Modo «da solo» acceso fino alle 13:55 (Mario: «continua da solo tutto»), ripartenze 1 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «cont"
+],
+"Stop 17 · There are 7 unpushed commit(s)": [
+"08:36 · There are 7 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are 6 unpushed commit(s)": [
+"09:03 · There are 6 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 17 · There are untracked files in": [
+"09:42 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
+]
+}
+}
