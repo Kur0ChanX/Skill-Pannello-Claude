@@ -1,8 +1,8 @@
 ❓ DOMANDE
 🛑 DOMANDA B382
-📌 Di cosa parliamo: il kit avrà un progetto pubblico tutto suo, e questo diventerà privato. Prima del primo invio pulisco i file, perché quello che entra in un progetto pubblico resta nella sua storia. Nei file del kit oggi ci sono il tuo nome (circa 1.500 volte), 294 tue frasi fra virgolette, i nomi dei tuoi progetti (193 volte) e il sito del gestionale dell'albergo.
+📌 Di cosa parliamo: il kit avrà un progetto pubblico tutto suo, e questo diventerà privato. Prima del primo invio pulisco i file, perché quello che entra in un progetto pubblico resta nella sua storia. Le tue frasi restano: ho cercato dentro e non ci sono né l'albergo né i progetti.
 Cosa tolgo prima di renderlo pubblico?
-1 · Tolgo le frasi lunghe, i nomi dei progetti, il sito dell'albergo e i codici delle chat. Restano «Mario» e le frasi corte. 👍 Pro: i file del kit non portano più a te né all'albergo, e le regole restano chiare. 👎 Contro: chi legge vede il nome Mario. Costo: circa 100 mila token, mezz'ora (stime).
-2 · Tolgo tutto, anche «Mario»: nelle regole diventa «il proprietario». 👍 Pro: di te non resta niente. 👎 Contro: cambio 137 file, con più rischio di errori. Costo: circa 300 mila token, un'ora (stime).
-3 · Lascio tutto com'è. 👍 Pro: nessun costo, parto subito. 👎 Contro: progetti, albergo e frasi restano leggibili da tutti.
-💡 Consiglio: la 1, perché toglie quello che porta a te e lascia le regole come funzionano oggi.
+1 · Tolgo solo i nomi dei progetti, il sito dell'albergo e i codici delle chat. Le tue frasi e «Mario» restano come sono. 👍 Pro: niente porta più all'albergo né ai progetti, e le regole non cambiano di una parola. 👎 Contro: chi legge vede il nome Mario e le tue frasi. Costo: circa 70 mila token (stima).
+2 · Come la 1, ma tolgo anche «Mario»: diventa «il proprietario». 👍 Pro: il tuo nome non c'è più. 👎 Contro: cambio 137 file, con più rischio di errori. Costo: circa 270 mila token (stima).
+3 · Lascio tutto com'è. 👍 Pro: nessun costo. 👎 Contro: i nomi dei progetti e il sito dell'albergo restano leggibili da tutti.
+💡 Consiglio: la 1, perché toglie solo quello che porta all'albergo e ai progetti, e le regole restano come funzionano oggi.
