@@ -1,4 +1,5 @@
 # Da fare · voci finite
+- 22/12 · C14 · **Tre correzioni nel kit** (B405 = 1, 📋 Mario 22/12 10:24 «sì, tutte e tre le correzioni»): a) via il blocco «🔎 DA PROVARE» da REGOLE; b) quiz; c) titolo di un'altra chat. Il sì: `proposte/approvate/2026-12-22-C14-tre-cure.md`. Vanno nel kit dopo B404 e dopo il passo 5 di B381 (dalla prima copia pubblica i kit di qui si fermano finché `KIT_PUBBLICO` non è acceso). 👁 Lo vedi: `docs/kit-progetto/VERSIONE` del kit nuovo · prova: kit scaricato da fuori. 👁 Visto da Claude: 22/12 · Kit 110 su kit-ynoy, commit 1552cb9, impronta c148d4ed, 187 file su 187 giusti da fuori (commit di qui 5cf490f).
 - 12/12 C1 · riga di Sforzo visibile sul telefono, dentro la risposta (v0.4.1; foto di Mario 09:15 `archivio/C1/mario-2026-12-12-0915-telefono-riga-ok.jpg`).
 - 12/12 · B1 migliorie Sforzo → Mario 09:47 «4 tutte e tre» (diventa C2).
 - 12/12 · B2 ok per correggere il kit → Mario 10:3x «1 sì, correggi rete del riassunto e mod all'avvio» (C3, E5 fatti).
