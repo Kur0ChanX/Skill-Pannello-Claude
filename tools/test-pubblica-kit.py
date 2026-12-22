@@ -105,6 +105,27 @@ def caso22():
     return True
 
 
+def caso23():
+    # B381: nel repo pubblico il sì non c'è; decide il manifesto. Nella casa la stessa strada è chiusa
+    r = Repo()
+    if r.lancia("prepara", "--si-altrove")[0] != 0 or not r.leggi(KP + "VERSIONE").startswith("Kit 82 "):
+        return "prepara --si-altrove non scrive il Kit 82: " + str(r.lancia("stato", "--si-altrove"))
+    r.commit("Kit 82")
+    esito = atteso(r.lancia("stato", "--si-altrove"), 0, "niente da pubblicare")
+    if esito is not True:
+        return f"dopo il numero: {esito}"
+    r.scrivi(HOOK, "print('cambiato, e senza nessun sì')\n")
+    r.commit()
+    esito = atteso(r.lancia("stato", "--si-altrove"), 0, "da pubblicare: verde")
+    if esito is not True:
+        return f"file cambiato: {esito}"
+    if r.lancia("stato")[0] != 1:
+        return "stato senza --si-altrove doveva fermare la rossa senza sì"
+    r.archivio("ciao")
+    c, riga = r.lancia("stato", "--si-altrove")
+    return True if c == 1 and "qui c'è la casa" in riga and r.lancia("prepara", "--si-altrove")[0] == 1 else f"nella casa: {(c, riga)}"
+
+
 def atteso(r, uscita, riga):
     return True if r == (uscita, riga) else f"avuto {r}, atteso {(uscita, riga)}"
 
@@ -361,11 +382,12 @@ def main():
         "1\n\n> Rispondeva a:\n> DOMANDA B1\n> 1 · sì\n> 2 · no", True))
     uno("21 riga Lettera: scritto bene; il file madre non copre niente", caso21)
     uno("22 ramo protetto: tutte e due le regole; una sola, nessuna, risposta rotta o vuota = ferma", caso22)
+    uno("23 repo pubblico: --si-altrove guarda solo il manifesto, e nella casa è chiuso", caso23)
     shutil.rmtree(CARTELLA, ignore_errors=True)
     if fallite:
         print(f"FALLITA: {len(fallite)} casi rossi")
         return 1
-    print("pubblica-kit: tutti i 22 casi verdi")
+    print("pubblica-kit: tutti i 23 casi verdi")
     return 0
 
 
