@@ -1,9 +1,9 @@
-# Ultima risposta di Claude (22/12/2026 21:57 ora italiana)
+# Ultima risposta di Claude (22/12/2026 22:11 ora italiana)
 
-Tutti e 4 gli aiutanti hanno finito e i rapporti sono salvati. Altri tre fatti, oltre a quelli di prima:
+Ho capito: il verdetto lo vuoi adesso, i rami li decido io e li faccio subito dopo, e vuoi sapere se il kit pesa troppo e cosa si può togliere.
 
-| Cosa ho misurato | Risultato |
-|---|---|
-| La cura del 19/12 sugli aiutanti | **Ha funzionato**: dal 72 % della spesa a meno dell'1 %. |
-| La cura del 19/12 sulle fermate | **Non ha funzionato**: in 4-6 turni su 10 un controllo mi ferma ancora a fine turno, come allora. Oggi 31 fermate su 34 vengono da 3 controlli soli. |
-| Il controllo unico prima del messaggio (`fine-turno.py`) | **Non basta**: oggi 21 fermate su 34 sono arrivate anche dopo averlo lanciato. Non guarda le stesse cose …
+✅ **FATTO**
+- **«Domattina» era solo una stima prudente, non una scelta.** Pensavo servissero altri giri di misure: sono bastati questi. Il verdetto è qui sotto.
+- **Rami: partono adesso**, è il prossimo pezzo. I «rami» sono le copie di sicurezza che ogni chat lascia su GitHub. Da quando abbiamo cambiato ramo di lavoro, quelle vecchie non le pulisce più nessuno. La correzione fa pulire anche quelle, e toglie solo ciò che è già salvato.
+
+**Controllo …
