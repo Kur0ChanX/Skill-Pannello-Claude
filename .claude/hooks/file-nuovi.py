@@ -7,7 +7,8 @@ Prima di un file nuovo in `docs/` ferma Claude UNA volta per quel file e chiede:
   Write su un file di `docs/` che non c'è ancora;
   Bash con `git add` o `git commit` mentre in `docs/` c'è un file nuovo (non ancora nel ramo), creato con un comando.
 Liberi: `docs/lavori-in-corso/`, `docs/misure/`, `docs/piani-finiti/`, `docs/kit-progetto/`, `docs/richieste/` (file di lavoro
-e il kit con le sue copie); i file che il kit stesso crea, `docs/CHI-FA-COSA.md`,
+e il kit con le sue copie); i file che il kit stesso crea, `docs/CHI-FA-COSA.md` e i blocchi delle domande
+`docs/domande/B<n>.txt` (li scrive tools/domanda.py; pagella del 22/12: 4 fermate a vuoto su 12),
 e le copie `*.prima-del-kit` (kit 38.51, C511 p.7: fermavano l'installazione senza motivo).
 Lo stesso file si ferma una volta sola (.git/file-nuovi-visti.json): al secondo tentativo passa.
 Qualunque errore: silenzio, uscita 0.
@@ -23,11 +24,12 @@ import sys
 # nuovi di una versione futura), non solo il pacchetto
 LIBERI = ('docs/lavori-in-corso/', 'docs/misure/', 'docs/piani-finiti/', 'docs/kit-progetto/', 'docs/richieste/')
 DEL_KIT = ('docs/CHI-FA-COSA.md', 'docs/ACCOUNT.md', 'docs/GUIDE-GIUSTE.md')  # C511 p.7 p.15: li crea il kit (installazione)
+DOMANDA = re.compile(r'docs/domande/B\d+\.txt')
 GIT_ADD = re.compile(r'\bgit\s+(?:-C\s+\S+\s+)?(?:add|commit)\b')
 
 
 def da_controllare(rel):
-    return (rel.startswith('docs/') and not rel.startswith(LIBERI) and rel not in DEL_KIT
+    return (rel.startswith('docs/') and not rel.startswith(LIBERI) and rel not in DEL_KIT and not DOMANDA.fullmatch(rel)
             and not rel.endswith('.prima-del-kit'))
 
 

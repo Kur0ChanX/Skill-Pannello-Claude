@@ -4,7 +4,7 @@
 # solo-se-manca = il progetto lo riceve una volta e poi è suo (testo in casa/modelli/<percorso>, se c'è).
 uguale  .claude/agents/analista.md
 uguale  .claude/agents/cercatore.md
-modello  .claude/conta-minuti.py
+uguale  .claude/conta-minuti.py
 uguale  .claude/hooks/aiutanti.py
 uguale  .claude/hooks/artifact-salva.py
 uguale  .claude/hooks/avvio-check.py
@@ -105,7 +105,7 @@ uguale  tools/fine-turno.py
 uguale  tools/riproponi.py
 uguale  tools/richieste.py
 uguale  tools/scarica-kit.py
-modello  tools/scegli-giro.py
+uguale  tools/scegli-giro.py
 uguale  tools/taglia-foto.py
 uguale  tools/test-aiutanti.py
 uguale  tools/test-allineamenti.py
@@ -132,7 +132,7 @@ uguale  tools/test-foto-check.py
 uguale  tools/test-foto-chieste.py
 uguale  tools/test-gemello-token.py
 uguale  tools/test-giri-fermi.py
-modello  tools/test-guardia.py
+uguale  tools/test-guardia.py
 uguale  tools/test-installa-kit.py
 uguale  tools/test-hook-mancante.py
 uguale  tools/test-hook-vivi.py

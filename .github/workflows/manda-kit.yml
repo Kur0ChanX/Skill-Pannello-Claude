@@ -15,6 +15,7 @@ on:
     # Tutto ciò che viaggia, più i sì e i messaggi di Mario: senza questi ultimi un sì «in attesa» non ripartirebbe mai.
     paths:
       - '.claude/agents/**'
+      - '.claude/conta-minuti.py'
       - '.claude/hooks/**'
       - '.claude/skills/**'
       - '.gitattributes'
