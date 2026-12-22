@@ -1,0 +1,15 @@
+# Parole che non devono uscire dalla casa: tools/copia-pubblico.py si ferma se una è in un file da copiare (B382 = 1).
+# Una per riga, maiuscole uguali, parola intera. Questo file resta qui.
+# Restano fuori apposta, perché i programmi li usano: RVC (sigle degli errori, lucchetto delle prove, variabili),
+# il nome del gestionale (la guardia ferma gli accessi a mano), JONA_SCORTA_NOPUSH.
+Jona
+Jona Ordini
+jona-ordini
+Pronti in Tavola
+pronti-in-tavola
+EdilCannas
+Edil Cannas
+edilcannas
+SPA Sensorial
+Sensorial
+Disneyland

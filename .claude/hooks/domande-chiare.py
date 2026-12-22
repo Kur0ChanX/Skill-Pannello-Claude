@@ -74,7 +74,7 @@ DA_FARE = re.compile(r'^[\s>*#_]*👉[^\n]*DA FARE TU', re.M)
 
 
 def manca_a_cosa_serve(testo):
-    """kit 37.2 (Pronti in Tavola, Mario «regola per tutti i progetti ed account»): il blocco «👉 DA FARE TU» (fino a
+    """kit 37.2 (da un altro progetto, Mario «regola per tutti i progetti ed account»): il blocco «👉 DA FARE TU» (fino a
     «───» o alla fine) parte da «A cosa serve: …». → True se manca."""
     pulito = BLOCCHI_CODICE.sub(' ', testo)
     m = DA_FARE.search(pulito)
