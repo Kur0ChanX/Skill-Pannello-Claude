@@ -1,5 +1,5 @@
-# C19 · «oggi» in ora italiana (E89), per il Kit 123
-Patch accanto (`2026-12-23-C19-ora-italiana.patch`): 6 file. Classe rossa: aspetta il sì di Mario, in una domanda sola coi difetti trovati dall'aiutante (G2-12).
+# C19 e C17 · «oggi» in ora italiana (E89) e il primo messaggio in una riga (K20), per il Kit 123
+Patch accanto (`2026-12-23-C19-ora-italiana.patch`): 9 file. Classe rossa: aspetta il sì di Mario, in una domanda sola coi difetti trovati dall'aiutante (G2-12).
 
 | Cosa non andava | Prova | Correzione |
 |---|---|---|
@@ -10,6 +10,8 @@ Patch accanto (`2026-12-23-C19-ora-italiana.patch`): 6 file. Classe rossa: aspet
 
 **Difesa contro errori simili** (è la seconda volta: E69): `tools/tutte-le-prove.py` fa girare ogni prova con un orologio dove in quel momento NON è il giorno italiano. Un difetto così è rosso a ogni ora, qui, prima che il kit esca. Provato su tutte le 24 ore, d'inverno e d'estate.
 
+**Il primo messaggio in una riga (C17, K20):** il testo che accende il kit in un progetto diventa un file del kit (`docs/kit-progetto/PRIMO-MESSAGGIO.md`, prima in `archivio/C17/`). Dove la casa non può scrivere (SPA ed EdilCannas, altro account) Mario incolla una riga col link invece di 8.600 caratteri dal telefono.
+
 **Gli altri punti con la data della macchina, guardati e lasciati**: `kit-check.py` (giorni dall'uscita, avvisa oltre 2), `avvio-check.py` (scorte vecchie di giorni, scrematura ogni 7), `pulisci-scorte.py` (30 giorni), `ponte-riassunto.py` (fine di una prova a data): un'ora di scarto non cambia niente di ciò che fanno.
 
-**Dopo il sì:** applicare la patch, file del sì in `approvate/`, `uscita-kit.py aggiungi`, prove, push.
+**Dopo il sì:** applicare la patch, aggiornare i rimandi a `archivio/C17/primo-messaggio.md` in Da fare e diario, file del sì in `approvate/`, `uscita-kit.py aggiungi`, prove, push.

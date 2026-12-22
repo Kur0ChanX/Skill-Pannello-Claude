@@ -1,3 +1,52 @@
+diff --git a/archivio/C17/prova-primo-messaggio-1.sh b/archivio/C17/prova-primo-messaggio-1.sh
+index 1fc0b85..b1e0284 100644
+--- a/archivio/C17/prova-primo-messaggio-1.sh
++++ b/archivio/C17/prova-primo-messaggio-1.sh
+@@ -1,6 +1,6 @@
+-# Segue i passi 1, 2, 3, 5 e 6 di archivio/C17/primo-messaggio.md su un progetto finto (niente GitHub vero: origin è una cartella)
++# Segue i passi 1, 2, 3, 5 e 6 di docs/kit-progetto/PRIMO-MESSAGGIO.md su un progetto finto (niente GitHub vero: origin è una cartella)
+ set -eo pipefail
+-P=/tmp/claude-0/s/221577547265/scratchpad; M=/home/user/Skill-Pannello-Claude/archivio/C17/primo-messaggio.md; T=$(mktemp -d $P/primo-XXXX); K=$T/kit-casa; cd $T
++P=/tmp/claude-0/s/221577547265/scratchpad; M=/home/user/Skill-Pannello-Claude/docs/kit-progetto/PRIMO-MESSAGGIO.md; T=$(mktemp -d $P/primo-XXXX); K=$T/kit-casa; cd $T
+ git init -q --bare origine.git; git clone -q origine.git prog 2>/dev/null; cd prog; git config user.name Prova; git config user.email p@example.com
+ git checkout -q -b claude/lavoro; mkdir -p .claude; echo claude/lavoro > .claude/ramo-di-lavoro.txt; printf '# Progetto finto\n' > CLAUDE.md; echo '{"permissions":{"allow":[]},"hooks":{}}' > .claude/settings.json; git add -A; git commit -qm inizio; git push -q -u origin claude/lavoro
+ # passo 1 e 2: i comandi presi dal messaggio, parola per parola
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 41ce7f1..2b6d68e 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -79,6 +79,7 @@ solo-se-manca  docs/STORIA-REGOLE.md
+ uguale  docs/kit-progetto/CAMBIO-ACCOUNT.md
+ uguale  docs/kit-progetto/LEGGIMI-AGGIORNA.md
+ uguale  docs/kit-progetto/PREFERENZE-CHAT.txt
++uguale  docs/kit-progetto/PRIMO-MESSAGGIO.md
+ uguale  docs/kit-progetto/PROPOSTE.md
+ uguale  docs/kit-progetto/REGOLE.md
+ uguale  docs/kit-progetto/VERSIONE
+diff --git a/archivio/C17/primo-messaggio.md b/docs/kit-progetto/PRIMO-MESSAGGIO.md
+similarity index 91%
+rename from archivio/C17/primo-messaggio.md
+rename to docs/kit-progetto/PRIMO-MESSAGGIO.md
+index 8a8a29b..c161aec 100644
+--- a/archivio/C17/primo-messaggio.md
++++ b/docs/kit-progetto/PRIMO-MESSAGGIO.md
+@@ -1,4 +1,6 @@
+-# Primo messaggio del kit (K20) · uguale per tutti i progetti · provato su due progetti finti il 21/12/2026 (ultima prova il 22/12 dal nuovo indirizzo `kit-ynoy`, col Kit 113: installato al primo colpo, 224 secondi) · si manda da «Ciao» in giù, senza cambiarlo · non va a RVC (K30) né alla casa del kit
++# Primo messaggio del kit: accende l'aggiornamento automatico in un progetto
++
++Per la chat di un progetto dove Mario incolla la riga col link a questo file (K20). Leggilo intero, poi fai i passi nell'ordine. Se nella sua riga ci sono forma e sigla dei titoli, a kit installato mettile in `.claude/progetto.json`: `"titoli": {"forma": "…", "sigla": "…"}` (le altre voci restano). Provato su un progetto finto col Kit 122 il 23/12/2026.
+ 
+ Ciao. Questo messaggio viene dalla casa del kit. Accende qui l'aggiornamento automatico del kit: poi ogni kit nuovo si installa da solo. Fai i passi in ordine. Se un passo non riesce o un permesso viene negato, fermati lì e dillo a Mario: non cercare un'altra strada. Niente push forzati, niente comandi che cancellano. Nel rapporto finale niente nomi di persone, indirizzi o chiavi. Dove c'è `K=…` metti il percorso intero di una cartella nuova nella tua scratchpad, fuori dal progetto, sempre la stessa.
+ 
+@@ -41,7 +43,7 @@ Poi aggiungi DUE righe a `.claude/settings.json` con lo strumento Edit, mai con
+ - poi scrivi `docs/kit-progetto/KIT-FERMO.txt` (dentro: «Prova del fermo, si toglie al turno dopo»), se `.gitignore` non ha la riga `__pycache__/` aggiungila, fai commit dei file toccati, push, e chiudi il turno.
+ 
+ **6 · La prova del fermo, poi la prima installazione.** Al turno dopo: `python3 -I tools/installa-kit.py --serve` deve dire «no: fermo in questo progetto» e la cartella `.git/kit-aggiorna/` non deve esserci. Poi togli `KIT-FERMO.txt` (commit) e chiudi il turno: l'hook lavora da solo in sottofondo, per qualche minuto. Al messaggio dopo ti dà una riga:
+-- «KIT N pronto, NON installato: n file vogliono te»: la prima volta è normale. Fai a Mario la domanda che la riga chiede, poi unisci i file. Le righe di questo progetto restano. Nei file presi da un modello riempi i segnaposto: `grep -n '<OWNER>\|<NOME-REPO>\|<REPO>\|<RAMO>\|<PROGETTO>\|<ICONA>\|<ALTRI>\|<INDIRIZZO-ANTEPRIMA>'` sui file uniti non deve trovare niente (finché ne resta uno l'hook non installa e te lo ridice). Tolto `DA-UNIRE.txt` (commit), il resto si installa alla fine del turno.
++- «KIT N pronto, NON installato: n file vogliono te»: la prima volta è normale. Fai a Mario la domanda che la riga chiede, poi unisci i file. Le righe di questo progetto restano. Nei file presi da un modello riempi i segnaposto: `grep -nE '<(OWNER|NOME-REPO|REPO|RAMO|PROGETTO|ICONA|ALTRI|INDIRIZZO-ANTEPRIMA)>'` sui file uniti non deve trovare niente (finché ne resta uno l'hook non installa e te lo ridice). Tolto `DA-UNIRE.txt` (commit), il resto si installa alla fine del turno.
+ - «KIT N NON installato: prove rosse»: i file sono tornati com'erano. Guarda quali prove e correggi: di solito è la riga di un hook persa nell'unione di `.claude/settings.json`. Poi togli la riga da `docs/kit-progetto/ESITO-KIT.txt` (commit). L'hook riprova da solo dopo 2 ore, alla fine di un turno. Se va male ancora te lo ridice: dopo la seconda volta fermati e dillo a Mario.
+ - «KIT N installato da solo»: fatto. Se dopo 10 minuti non arriva nessuna riga e `.git/kit-aggiorna/stato.json` non c'è, l'hook non è partito: dillo a Mario.
+ 
 diff --git a/tools/registro.py b/tools/registro.py
 index e3fe4e7..f197da9 100644
 --- a/tools/registro.py
