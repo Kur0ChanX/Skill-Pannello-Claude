@@ -1,5 +1,5 @@
 {
- "impronta": "1e91dd4a",
+ "impronta": "3e7a77b8",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -123,7 +123,7 @@
   },
   {
    "percorso": ".claude/hooks/kit-aggiorna.py",
-   "sha256": "eb3012716b35438155e2794f8e26d4b1d0967c3a61cafe43f388eff9479bdc7a",
+   "sha256": "49eea890b19ddf76a41cbe1c976f0f015a6c17397c4c4b4d67a93d19746f298b",
    "tipo": "uguale",
    "da": ".claude/hooks/kit-aggiorna.py"
   },
@@ -435,7 +435,7 @@
   },
   {
    "percorso": "docs/kit-progetto/LEGGIMI-AGGIORNA.md",
-   "sha256": "d07e87887b36dfd79da822fa6a177e6d72b4db1613831cf62939ab39d35a0714",
+   "sha256": "a459d1e716896d0e0286132bb735431ee09a42bea0cd181a9af1fc1531de9157",
    "tipo": "uguale",
    "da": "docs/kit-progetto/LEGGIMI-AGGIORNA.md"
   },
@@ -453,13 +453,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "62c24aa90e97e2b46d2634ca6a04fce8ba7be123505590901e277e45b58ed48f",
+   "sha256": "c178d61410e89417bdb10598c8e9fe6be1a12c289e5f8c8caeb683004ff7d520",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "7c3dfa9cd9b12935c5c6d5d3bb88cef91598a8cf18c8739b5d25540e84f6f9c4",
+   "sha256": "bf556a2a72a3fe7539356c46c35a56e8509ff93387470ea412b93781e1f15181",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -555,7 +555,7 @@
   },
   {
    "percorso": "tools/installa-kit.py",
-   "sha256": "3e1569263eefffc5c9307fd92abe44e0286b15cf8c74461857397c20cef8a1d0",
+   "sha256": "f50b69cc735e70e3672ca7629fb8cfaca387efbeef1f4d8bb7af0ba8bbb6455d",
    "tipo": "uguale",
    "da": "tools/installa-kit.py"
   },
@@ -813,7 +813,7 @@
   },
   {
    "percorso": "tools/test-kit-aggiorna.py",
-   "sha256": "0c1eb1c3019176a90d241efd201709ec2b42776806d7eb759f31c719dcddf335",
+   "sha256": "e8ebc2f2b8d88d66f8c97afd8b59f3f03c43abd4e0841e3f897ba5ed5e455ff8",
    "tipo": "uguale",
    "da": "tools/test-kit-aggiorna.py"
   },
