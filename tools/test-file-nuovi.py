@@ -65,7 +65,7 @@ try:
     # File che c'è già, cartelle libere, fuori da docs/: passano.
     controlla(hook(prog, "Write", {"file_path": os.path.join(prog, "docs/DA-FARE.md")}) == "",
               "Write su un file che c'è già passa")
-    for libero in ("docs/lavori-in-corso/C1.md", "docs/misure/m.json", "docs/piani-finiti/p.md",
+    for libero in ("docs/richieste/2026-12-01PROVA.md", "docs/lavori-in-corso/C1.md", "docs/misure/m.json", "docs/piani-finiti/p.md",
                    "docs/kit-progetto/pacchetto/P.md", "docs/kit-progetto/NUOVO-DEL-KIT.md", "archivio/C1/foto.md", "app/src/nuovo.js",
                    "docs/CHI-FA-COSA.md", "docs/kit-progetto/REGOLE.md.prima-del-kit",
                    "docs/ERRORI.md.prima-del-kit"):  # C511 p.7: file del kit e copie di prima del kit
