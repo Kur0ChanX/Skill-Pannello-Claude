@@ -2,7 +2,7 @@
 # Prova di .claude/hooks/nota-turno.py (C17, Mario 21/12 «un messaggio solo»): i difetti di sola forma non fermano lo Stop,
 # tornano come nota al messaggio dopo; le cose gravi fermano ancora. Uso: python3 -I tools/test-nota-turno.py
 import datetime, zoneinfo
-import json, os, subprocess, sys, tempfile, time
+import importlib.util, json, os, subprocess, sys, tempfile, time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(QUI, "..", ".claude", "hooks")
@@ -125,6 +125,40 @@ os.remove(NOTE)
 c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, FERMO, USATO, *detto, SVEGLIA, *detto])
 controlla(os.path.exists(NOTE), "riscritto e poi ripetuto alla sveglia: doppione", err)
 os.remove(NOTE)
+# C20 (Mario 22/12 «la domanda mi interessa in fondo alla pagina»): domanda aperta e la chat scrive ancora → in breve, in fondo
+GIT, FARE = os.path.join(P, ".git"), os.path.join(P, "docs", "DA-FARE.md")
+prima_fare = open(FARE, encoding="utf-8").read() if os.path.exists(FARE) else None
+os.makedirs(os.path.dirname(FARE), exist_ok=True)
+open(FARE, "w", encoding="utf-8").write("## 0. Aspetta Mario\n- 22/12 · 🛑 · 📒 Prova r1 · 📮 B16 · ❓ C2, Pubblico?\n- 22/12 · 📒 Prova r1 · 📮 B15 · ❓ C2, In fondo?\n")
+if not os.path.exists(os.path.join(GIT, "scorta-msg.md")):
+    open(os.path.join(GIT, "scorta-msg.md"), "w").write("vai")
+SEGNO = os.path.getmtime(os.path.join(GIT, "scorta-msg.md"))
+CHIESTA = ("❓ **DOMANDE**\n**DOMANDA B16 🛑 · Pubblico il pannello con le domande da toccare?**\n📌 È la colonna Sessioni sul computer.\n"
+           "- **1 · Sì, pubblicalo (consiglio).** Pro: arriva da solo ovunque. Contro: una freccetta in più.\n- **2 · Prima cambia qualcosa.** Contro: resta quello di oggi.\n\n"
+           "**DOMANDA B15 · 🔁 te la ripropongo**\n📌 Di cosa parliamo: dove vuoi la domanda.\n21 · In fondo 👍 si vede 👎 torna\n22 · Una volta\n\n**DOMANDA B14 · Già risposta?**\n31 · Sì\n")
+json.dump({"testo": CHIESTA, "segno": SEGNO}, open(os.path.join(GIT, "domande-ultime.json"), "w"))
+s = importlib.util.spec_from_file_location("nt_c20", os.path.join(QUI, "..", ".claude", "hooks", "nota-turno.py"))
+nt = importlib.util.module_from_spec(s)
+s.loader.exec_module(nt)
+BREVE = ("**🔁 ANCORA APERTA · B16 · Pubblico il pannello con le domande da toccare?**\n- 1 · Sì, pubblicalo (consiglio)\n- 2 · Prima cambia qualcosa\n\n"
+         "**🔁 ANCORA APERTA · B15 · dove vuoi la domanda.**\n- 21 · In fondo\n- 22 · Una volta")
+controlla(nt.ancora_aperte(GIT, P) == BREVE, "in breve: stessi numeri, senza pro e contro, senza quella già risposta", nt.ancora_aperte(GIT, P))
+NUOVO = "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri."
+c, out, err = lancia("nota-turno", NUOVO + "\n\n───\n⚠️ Aspettano te: 1\n- Prova r1 · B16 · Pubblico · è in questa chat", "stop", extra=[*detto, SVEGLIA])
+controlla(c == 0 and "domanda-in-fondo" in open(NOTE).read() and "B16, B15" in open(NOTE).read(), "manca in fondo: nota (la lista non basta), mai un fermo", err)
+os.remove(NOTE)
+c, out, err = lancia("nota-turno", NUOVO + "\n\n───\n" + BREVE + "\n\n⚙️ Motore: resta", "stop",
+                     extra=[{"type": "assistant", "message": {"content": [{"type": "text", "text": NUOVO.replace("altra app", "app di prima") + "\n\n" + BREVE}]}}, SVEGLIA])
+controlla("ANCORA APERTA" not in "".join(nt.righe_piene(NUOVO + "\n\n" + BREVE)) and nt.righe_piene(BREVE) == [], "la forma breve non conta come doppione", err)
+if os.path.exists(NOTE):
+    os.remove(NOTE)
+os.utime(os.path.join(GIT, "scorta-msg.md"), (SEGNO + 5, SEGNO + 5))
+controlla(nt.ancora_aperte(GIT, P) == "", "Mario ha scritto dopo la domanda: niente forma breve", nt.ancora_aperte(GIT, P))
+os.remove(os.path.join(GIT, "domande-ultime.json"))
+if prima_fare is None:
+    os.remove(FARE)
+else:
+    open(FARE, "w", encoding="utf-8").write(prima_fare)
 
 with open(NOTE, "w") as f:
     f.write("{rotto")
