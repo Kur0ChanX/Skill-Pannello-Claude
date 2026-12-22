@@ -1,30 +1,12 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 09:51 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+Ho lavorato alla voce «le app mi chiedono ancora di provare» e ho ricevuto le risposte delle altre chat.
 
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
-
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
-
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
+✅ **FATTO**
+- **Il numero dopo il
 
 ## Domande a Mario
 
-❓ **DOMANDE**
-
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
-
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
-
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+❓:** RVC l'ha ricontato e il suo 9 era giusto, tutte domande vere. Adesso sono 8.
+- **Alle gialle di RVC manca proprio il numero:** Concierge ne ha 10 aperte, Assegna 2, Accessi 1. Dovrebbe comparire quando ripartono col Kit 108: lo controllo io.
+- **«Le app mi chiedono di provare»:** RVC aveva il kit vecchio, come dicevi tu. Ma ho trovato anche un difetto nel kit: una regola dice «provo io», un'altra teneva fisso nei messaggi il blocco «🔎 DA PROVARE». Ho preparato la correzione, che toglie quel blocco.
