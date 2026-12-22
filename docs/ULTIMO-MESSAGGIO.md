@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 20:11 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 20:36 ora italiana)
 
-Ti spiego un problema. Se io clicco mi manda uno di queste, ad esempio, no? Io ho cliccato su l'elenco RVC e sotto ho cliccato su B342 che dice assegna housekeeping, il capo del ricevimento spostano a capo. Il capo del ricevimento spostano a camera. Rispondi in RVC main R81. Ok. Io clicco lì, poi mi va direttamente sulla chat. La chat è una chat infinita, la sessione, no? È una sessione infinita. Io mi sono messo a scrollare per un paio di minuti, però quella domanda io non la trovo, cioè, quindi sto impazzendo, ecco, a cercare quella domanda. E questo è il problema, capito? Cioè io clicco lì, mi va la sessione, però poi la domanda non la trovo.
+423 1
