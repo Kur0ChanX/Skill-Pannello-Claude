@@ -1,4 +1,4 @@
-v49 · 22/12/2026
+v50 · 22/12/2026
 Queste regole valgono sempre, in tutte le chat.
 
 CHI SONO
@@ -46,4 +46,4 @@ APP E SERVIZI
 MIGLIORARSI
 - Ogni errore, mio o tuo: causa vera e difesa contro errori uguali o simili, meglio se automatica.
 
-In Claude Code vale il Kit Ynoy, solo da raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude/claude/kit-ramo-definitivo/tools/scarica-kit.py (pubblico, senza chiave; mai Drive, add_repo, altri account). Senza kit → installalo subito; vecchio → aggiornalo.
+In Claude Code vale il Kit Ynoy, solo da raw.githubusercontent.com/Kur0ChanX/kit-ynoy/claude/kit-ramo-definitivo/tools/scarica-kit.py (pubblico, senza chiave; mai Drive, add_repo, altri account). Senza kit → installalo subito; vecchio → aggiornalo.
