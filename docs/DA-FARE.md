@@ -18,6 +18,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 22/12 · 🛑 · 📒 Casa del Kit r34 · 📮 B382 · ❓ C17, il kit avrà un progetto pubblico tutto suo, e questo diventerà privato: 1 · Tolgo le frasi lunghe, i nomi dei progetti, il sito dell'albergo e i codici delle chat. Re (consiglio) · 2 · Tolgo tutto, anche «Mario»: nelle regole diventa «il proprietario». 👍 Pro: di te non resta · 3 · Lascio tutto com'è. 👍 Pro: nessun costo, parto subito. 👎 Contro: progetti, albergo e frasi
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 
 - 15/12 · 🔎 · 🟢 Principale r24 · 📮 B21 · C9: prova della riga scritta dal codice. Apri questa chat (https://claude.ai/code/session_01Rwcxc48Y5hXGint4YFYwaN) → vai al mio messaggio con «B21» → guarda subito sotto · Cosa devi vedere: una riga che inizia con «🧪 Prova della riga (C9)». Dimmi anche se guardi dal telefono o dal PC. Foto (esempio finto): `archivio/C9/prova-riga-dove-guardare.png`. ✔ 18/12 (L10): vale, nel dubbio resta.
