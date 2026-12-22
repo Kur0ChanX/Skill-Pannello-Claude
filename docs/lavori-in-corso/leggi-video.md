@@ -100,7 +100,7 @@
 - 22/12 09:52 · la Casa ha consigliato di unire il suo ramo al posto dell'installatore. Provato con `git merge-tree`, senza unire: 95 conflitti, 820 file estranei nella PR 1, 51 righe in più in settings.json; `casa/elenco.txt` sta solo nel suo ramo, non qui né in main. Quindi NO: resta l'installatore, e B7 resta di Mario. Detto alla Casa.
 - 22/12 10:25 · Mario: «Domanda B7, vai come consiglio.» → B7 = 1, unisco e installo il Kit 108. B6 ancora aperta: non ha risposto.
 
-## PUNTO ESATTO (22/12 10:35, sostituisce quelli sopra)
+## PUNTO ESATTO (22/12 10:29, sostituisce quelli sopra)
 - Kit 108 INSTALLATO (82 file, niente da unire): 78 prove del kit verdi su 78, 43 della skill verdi. Copia di prima: commit 14fa7cbd.
 - Titoli nuovi: `.claude/progetto.json` con forma «libri» e capo «Casa del Kit», come nel ramo della Casa (forme approvate da Mario 22/12 09:21, C17-casa-del-kit.md riga 874); esempio in `CLAUDE.md` corretto. Titolo: «🧩 📒 Skill r6 …».
 - Aspetta Mario: solo B6 (sessione nuova per la lettura Gemini; passi nel punto delle 09:20). Dopo la lettura: pacchetto `.skill`, prova di `/youtube`, giro completo, PR 1.
