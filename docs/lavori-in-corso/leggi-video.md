@@ -80,3 +80,8 @@
 ## PUNTO ESATTO (22/12, dopo il Kit 100; sostituisce quelli sopra)
 - Niente aspetta Mario in questa chat. La chat si chiama «Main».
 - Programmata alle 9:15 del 22/12: PRIMA lettura Gemini nella sessione figlia, POI confronto schede, pacchetto `.skill` (name youtube) a Mario, prova d'uso di `/youtube`, giro completo e unione della PR 1. 503 → nessun nuovo tentativo. Uscita 2 → Mario riavvia la figlia.
+
+## PUNTO ESATTO (22/12 09:16, sostituisce quelli sopra)
+- Lettura vera LANCIATA: comando mandato alla sessione figlia (session_01WTjqUv1CUy847fhMBSUrgM) una volta sola, mai un secondo tentativo. Aspetto il suo messaggio con uscita, note, scheda e trascrizione.
+- Uscita 0 → confronto con `studi-video/19HDQ9HppOA/scheda.md`, pacchetto `.skill` (name youtube) a Mario, prova d'uso di `/youtube`, poi giro completo e PR 1. 503 → lo dico a Mario e basta. Uscita 2 → Mario riavvia la figlia.
+- Ramo `claude/nifty-mendel-9r3a4n` (mod sessioni e sforzo, di un'altra chat): non lo unisco, non serve a questo lavoro.
