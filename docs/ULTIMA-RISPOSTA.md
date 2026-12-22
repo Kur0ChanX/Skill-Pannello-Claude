@@ -1,12 +1,13 @@
-# Ultima risposta di Claude (22/12/2026 22:46 ora italiana)
+# Ultima risposta di Claude (22/12/2026 23:03 ora italiana)
 
-Continuo la caccia ai conflitti, voce 1 del piano. Ora le coppie vere sono 10.
+Ho capito: risolvere da solo tutti i conflitti trovati.
 
-- **Una correzione:** il conflitto «da solo» che ti avevo detto non esiste. Quel testo si legge male, ma non si contraddice.
-- **Soglia del riassunto, provata:** 49 riassunti su 49 sono partiti a circa 345 mila token, mai ai 300 mila decisi. Il kit fa il conto con una formula che il programma non usa.
-- **Nuovi:**
+✅ **FATTO: conflitti risolti**
 
-| Cosa si scontra | Danno |
+Le 93 prove sono verdi e tutto è su GitHub. Qui valgono già; negli altri progetti arrivano col Kit 122, che può uscire da domani alle 10:24.
+
+| Conflitto | Cosa cambia per te |
 |---|---|
-| L'avviso «spreco» conta i token di un turno, ma «vai avanti da solo» vuole turni lunghi | 27 avvisi solo oggi, quasi sempre per lavoro normale |
-| Una regola …
+| La chat si riassumeva a 345 mila token invece dei 300 mila decisi | Dovrebbe consumare meno. Se il cloud cambia ancora i suoi numeri, il kit si adatta da solo |
+| «Chiudi il turno ogni 20 minuti» contro «finisci il lavoro» | Chiudo quando il pezzo è finito e salvato, o prima se mi scrivi |
+| I controlli scattavano dopo …
