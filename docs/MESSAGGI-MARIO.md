@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 02:13 · 01WTjqUtM4X1
-b384 1 b385 tutti e 3  b386 da consiglio
-
-## 2026-12-22 02:16 · 01WTjqUtM4X1
-continua da solo con il kit con cura e attenzioni verificando le migliori solizioni senza conflitti e cercando problemi da risolvere risolvendo con idee geniale che funzionano il kit ricorda deve automigliorarsi correggersi da solo mentre lavora nel tempo
-
 ## 2026-12-22 08:32 · 01WTjqUtM4X1
 b387 1
 
@@ -123,3 +117,9 @@ Se clicco la domanda mi apre questa pagina, non mi apre la pagina della sessione
 
 ## 2026-12-22 18:12 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" Guarda, esamina un po' il video, esamina se ci sono anche altri errori, però i link, quelli blu, come vedi, clicco ma non aprono proprio, cioè nessuno funziona, guarda, mi aprono anche pagine, boh, non lo so.
+
+## 2026-12-22 18:22 · 01WTjqUtM4X1
+No, la domanda mi interessa in fondo alla pagina. Per la domanda B416, ok, per il computer nessun problema, per il telefonino come funziona?
+
+## 2026-12-22 18:25 · 01WTjqUtM4X1
+Ma vabbè, il pannello, ti ho detto del pannello di spegnere nel telefonino, ma per un semplice motivo, non che non mi servisse, ma perché non funziona. Cioè, a quanto ho capito, non posso aprire quel pannello dal telefonino. Cioè, non penso di aver capito bene, no?
