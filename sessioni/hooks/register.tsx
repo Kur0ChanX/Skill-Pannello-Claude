@@ -6,7 +6,8 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import { corsie, giaInCorsia, risposta, type Riga as RigaCorsia } from './corsie'
-import { C, disegna, nomeCorto, titoloDi, type Casella } from './disegno'
+import { C, disegna, nomeCorto, type Casella } from './disegno'
+import { rispondi, type Voce } from './elenco'
 import type { Comune, Cosa, Domanda, Foto, Memoria, RigaFoto, Scheda, Sessione, Sezioni, Tipo } from '../types'
 
 const PANE = 'sessioni'
@@ -43,7 +44,7 @@ const fissate = atom({ plugin: 'sessioni', key: 'fissate' } as const, [] as stri
 const CATENE_TASTI = 5 // catene mostrate come tasti; le altre nella tendina
 // v0.6.0 «Da fare per te» (Mario 02/12 sera: «mi perdo domande, passi a mano, permessi… la chat si ferma, io mi
 // dimentico e nascono problemi»; «1-1, 2-1, 3-1»; «mettimi dei filtri: urgenza, priorità, progetti»).
-const cose = atom({ plugin: 'sessioni', key: 'cose' } as const, {} as Record<string, { agg: string; letta: string; cose: Cosa[] }>)
+const cose = atom({ plugin: 'sessioni', key: 'cose' } as const, {} as Record<string, { agg: string; letta: string; cose: Cosa[] }>, { shape: 'cose-2' }) // 2: titoli presi dalla domanda vera
 // v0.6.5: il progetto non sta più qui (un solo selettore, `vista.progetto`); un valore vecchio salvato non si legge più.
 const fatte = atom({ plugin: 'sessioni', key: 'fatte' } as const, [] as string[])
 // v0.6.4: la chat (riga) aperta con «▾ leggi»; prima era la cosa. Un valore vecchio non trova nessuna riga: tutte chiuse.
@@ -2464,64 +2465,102 @@ function statiChat(tutte: readonly Sessione[], adesso: Date): { lavorano: Sessio
   return { lavorano, errori }
 }
 
-// Dal telefono il pannello non si disegna (foto di Mario 22/12 18:40, B417): «/sessioni» risponde con l'elenco scritto.
-const SCRITTE = 15
-const accorcia = (t: string, n = 110): string => (t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/u, '') + '…')
+// ── Dal telefono (C20, Mario 22/12) ── lì il pannello non si disegna: «/sessioni» risponde per iscritto (testo: elenco.ts).
 const NON_LETTE = 'Non riesco a leggere le sessioni'
-const linkScritto = (testo: string, url: string): string => `[${testo.replace(/\[/g, '(').replace(/\]/g, ')')}](${url})`
-export async function elencoScritto($: EngineInterface): Promise<string> {
+// Segni di stato davanti al titolo (cerchi, quadrati, cuori, libri): non sono l'icona del progetto.
+const SEGNO_STATO = /^[\u{1F534}\u{1F535}\u{1F7E0}-\u{1F7EB}\u26AA\u26AB\u2B1B\u2B1C\u2764\u{1F9E1}\u{1F499}-\u{1F49C}\u{1F90D}\u{1F90E}\u{1F5A4}\u{1F4D2}-\u{1F4D9}\u2713\u2714\u2717\u2718\u2753]/u
+const PITTOGRAMMA = /\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D\p{Extended_Pictographic}\uFE0F?)*/gu
+export const iconaDi = (titolo: string): string =>
+  (/^[^\p{L}]*/u.exec(titolo)?.[0].match(PITTOGRAMMA) ?? []).find(x => !SEGNO_STATO.test(x)) ?? ''
+
+// Le domande vere di una chat che sta lavorando: l'ultimo suo messaggio coi blocchi del kit (l'ultimo in assoluto è cronaca).
+async function blocchiDi($: EngineInterface, s: Sessione): Promise<Cosa[]> {
+  let prima: string | undefined
+  for (let p = 0; p < PAGINE_EVENTI; p++) {
+    const j = await chiama($, 'list_events', { session_id: s.id, kinds: ['assistant'], limit: 100, ...(prima ? { before_id: prima } : {}) })
+    const eventi: any[] = Array.isArray(j?.data) ? j.data : []
+    for (let i = eventi.length - 1; i >= 0; i--) {
+      const ev = eventi[i]
+      const msg = ev?.assistant?.internal_anthropic_catchall?.message ?? ev?.assistant?.message
+      const testo = (Array.isArray(msg?.content) ? msg.content : []).map((b: any) => (b?.type === 'text' ? String(b.text ?? '') : '')).join('\n').trim()
+      if (!testo) continue
+      const pezzi = estraiCose(testo, nomeNelTitolo(s)).filter(x => x.tipo !== 'controllo')
+      if (pezzi.length) return comeCose(s, pezzi, { testo, msg: String(ev?.uuid ?? ''), quando: String(ev?.created_at ?? ''), tasti: [] })
+    }
+    prima = j?.first_id
+    if (!j?.has_more || !prima) break
+  }
+
+  return []
+}
+
+export const tempi: Record<string, number> = {} // quanto dura ogni pezzo dell'ultimo elenco (ms), per misurare
+export async function elencoScritto($: EngineInterface, args = '', comando = 'sessioni'): Promise<string> {
+  let da = await $.clock.now()
+  const segna = async (pezzo: string) => {
+    const ora = await $.clock.now()
+    tempi[pezzo] = ora - da
+    da = ora
+  }
   await lettura
   await carica($, false, true)
-  await aggiornaCose($)
-  await leggiSchede($, true).catch(() => undefined)
+  await segna('chat')
+  await Promise.all([aggiornaCose($), leggiSchede($, true).catch(() => undefined)])
+  await segna('domande')
   const tutte = await read($, elenco)
   const adesso = new Date(await $.clock.now())
   const detto = await read($, stato)
   const vecchio = detto.startsWith(NON_LETTE)
   if (tutte.length === 0) return `${vecchio ? detto : NON_LETTE}. Riprova fra un minuto.`
   await nomeQuesta($, tutte)
+  const perId = new Map(tutte.map(s => [s.id, s] as const))
+  const lette = { ...(await read($, cose)) }
+  const mute = Object.keys(lette).map(id => perId.get(id)).filter((s): s is Sessione =>
+    !!s && /WORKING/.test(s.secchio) && domande(s.titolo) > 0 && lette[s.id]!.cose.every(c => c.titolo.startsWith('Ha ')))
+  await aGruppi(mute, INSIEME, async s => {
+    const trovate = await blocchiDi($, s).catch(() => [])
+    if (trovate.length) lette[s.id] = { ...lette[s.id]!, cose: trovate }
+  })
+  await segna('domande di chi lavora')
   const via = new Set(await read($, fatte))
   const rimandate = await read($, rinvii)
-  const daFare = conSchede(coseDaMostrare(await read($, cose), tutte, adesso), await read($, schede))
-    .filter(c => !via.has(chiaveFatta(c)) && !rinviata(rimandate, c, adesso) && recente(c, adesso))
-  const viste = [...new Set(daFare.map(c => c.sessione))]
-  const via2 = new Set<string>()
-  await aGruppi(viste, INSIEME, async id => {
-    const r = await chiama($, 'get_session', { session_id: id }).catch(() => null)
-    if (archiviata(r)) via2.add(id)
+  const daFare = conSchede(coseDaMostrare(lette, tutte, adesso), await read($, schede)).filter(c =>
+    c.tipo !== 'controllo' && !via.has(chiaveFatta(c)) && !rinviata(rimandate, c, adesso) && recente(c, adesso) &&
+    !PROVA.test(perId.get(c.sessione)?.titolo ?? '') && !(c.riserva && adesso.getTime() - Date.parse(c.quando) > GIORNO_MS))
+  // Archiviare non sposta la chat in cima alla lista: quelle che si mostrano si ricontrollano una per una.
+  const archiviate = new Set<string>()
+  await aGruppi([...new Set(daFare.map(c => c.sessione))], INSIEME, async id => {
+    if (archiviata(await chiama($, 'get_session', { session_id: id }).catch(() => null))) archiviate.add(id)
   })
-  const stati = statiChat(tutte, adesso)
-  const tre = corsie({
-    cose: daFare.filter(c => !via2.has(c.sessione)), ...stati, ferme: new Set(tutte.filter(s => s.secchio.endsWith('BLOCKED')).map(s => s.id)),
-    nome: s => nomeChat(s), progetto: s => nomeProgetto(s.progetto),
-  })
-  let posto = SCRITTE
-  const parte = (nome: string, righe: readonly RigaCorsia[]): string[] => {
-    const mostrate = righe.slice(0, posto)
-    posto -= mostrate.length
-    if (righe.length === 0) return []
-    const voci = mostrate.map(r => {
-      const titolo = accorcia(titoloDi(r))
-      const qui = !!questaCoda && r.sessione === 'session_' + questaCoda
-      const dove = [nomeCorto(r.progetto), titolo === r.chat ? '' : r.chat, fa(r.quando, adesso)].filter(Boolean).join(' · ')
+  await segna('archiviate')
 
-      return `- ${qui ? titolo : linkScritto(titolo, r.cosa?.link || `https://claude.ai/code/${r.sessione}`)}${qui ? ' · è in questa chat' : ''}\n  ${dove}`
-    })
-
-    return [`**${nome}: ${righe.length}**`, ...voci, ...(righe.length > mostrate.length ? [`- … e altre ${righe.length - mostrate.length}`] : []), '']
+  const conti = new Map<string, Map<string, number>>()
+  for (const s of tutte) {
+    const i = iconaDi(s.titolo)
+    if (!i) continue
+    const m = conti.get(nomeProgetto(s.progetto)) ?? new Map<string, number>()
+    conti.set(nomeProgetto(s.progetto), m.set(i, (m.get(i) ?? 0) + 1))
   }
-  const vere = tre.chiedono.filter(r => !r.cosa?.riserva)
-  const ferme = tre.chiedono.filter(r => r.cosa?.riserva)
-  const lavorano = stati.lavorano.map(s => nomeChat(s))
-  const inFila = (l: readonly string[]): string => l.slice(0, 5).join(', ') + (l.length > 5 ? ` e altre ${l.length - 5}` : '')
-  const coda = [
-    ...(ferme.length ? [`💤 Ferme, senza una domanda chiara: ${inFila(ferme.map(r => linkScritto(r.chat, `https://claude.ai/code/${r.sessione}`)))}`, ''] : []),
-    `🟢 Al lavoro: ${lavorano.length ? inFila(lavorano) : 'nessuna'}`,
-  ]
-  const testa = vecchio ? ['⚠️ Adesso le chat non si leggono: questo è l\'elenco di prima.', ''] : []
-  const corpo = [...parte('⚡ Adesso', tre.adesso), ...parte('❓ Ti chiedono', vere)]
+  const icona = (progetto: string): string => [...(conti.get(progetto) ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0] ?? colore(progetto)
+  const breve = (chat: string): string => chat.split(' · ')[0]!.trim()
+  const questa = questaCoda ? 'session_' + questaCoda : ''
+  const indirizzo = (id: string): string => `https://claude.ai/code/${id}`
+  const stati = statiChat(tutte, adesso)
+  const voci: Voce[] = daFare.filter(c => !archiviate.has(c.sessione)).map(c => ({
+    progetto: nomeCorto(c.progetto), icona: icona(c.progetto), tipo: c.riserva ? 'ferma' : c.tipo, titolo: c.titolo, testo: c.testo, codice: codiceDi(c),
+    chat: breve(c.chat), link: c.link || indirizzo(c.sessione), qui: c.sessione === questa, quando: c.quando,
+  }))
+  const gia = new Set(daFare.map(c => c.sessione))
+  for (const s of stati.errori) {
+    if (gia.has(s.id) || PROVA.test(s.titolo)) continue
+    const p = nomeProgetto(s.progetto)
+    voci.push({ progetto: nomeCorto(p), icona: icona(p), tipo: 'errore', titolo: `${breve(nomeChat(s))}: ferma per un errore`, testo: '', chat: breve(nomeChat(s)), link: indirizzo(s.id), qui: s.id === questa, quando: s.aggiornata })
+  }
+  const lavorano = stati.lavorano.map(s => ({ progetto: nomeCorto(nomeProgetto(s.progetto)), icona: icona(nomeProgetto(s.progetto)) }))
+  const qui = perId.get(questa)
+  const testo = rispondi(voci, lavorano, args, qui ? nomeCorto(nomeProgetto(qui.progetto)) : '', comando, [...conti.keys()].map(nomeCorto))
 
-  return [...testa, ...(corpo.length ? corpo : ['Niente ti aspetta.', '']), ...coda].join('\n')
+  return vecchio ? `⚠️ Adesso le chat non si leggono: questo è l'elenco di prima.\n\n${testo}` : testo
 }
 
 export const register: Register = on => {
@@ -2605,9 +2644,9 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'sessioni' }, async $ => {
+  on('command.run', { command: 'sessioni' }, async ($, e) => {
     const dove = await $.session.surfaces().catch(() => [] as string[])
-    if (dove.length > 0 && dove.every(x => x === 'mobile')) return { text: await elencoScritto($) }
+    if (dove.length > 0 && dove.every(x => x === 'mobile')) return { text: await elencoScritto($, String(e.args ?? '')) }
     await apri($)
     if (await suPc($)) void carica($, true)
 

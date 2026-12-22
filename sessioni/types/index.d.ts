@@ -101,7 +101,7 @@ declare module 'claude-code' {
       conChiuse: boolean
       fissate: string[]
       // agg = chiave della lettura (secchio|titolo|chiede|cosa); letta = ora dell'ultima lettura (ISO)
-      cose: Record<string, { agg: string; letta: string; cose: Cosa[] }>
+      cose: Shaped<Record<string, { agg: string; letta: string; cose: Cosa[] }>>
       fatte: string[]
       aperta: string
       // v0.12.0: casella aperta in fondo; ultima risposta copiata («chiave|numero»).
