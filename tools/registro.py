@@ -425,8 +425,9 @@ def sessioni_7_giorni():
     return len({m.rstrip('/').rsplit('/', 1)[-1] for m in SESSIONE.findall(corpi)})
 
 
-# C10 B5b · I nomi dei fine turno respinti. Il registro scrive solo «[command hook N]»: il nome viene dalla lista di OGGI
-# del progetto, e vale finché quella lista cambia solo in coda. In cloud la lista ha una voce in più, in fondo: il
+# C10 B5b · I nomi dei fine turno respinti. Il registro scrive solo «[command hook N]»: il nome viene prima dal TESTO del
+# motivo, cercato nei controlli (nome_dal_testo, C19 G6), poi dal numero nella lista di OGGI, che vale finché la lista
+# cambia solo in coda. In cloud la lista ha una voce in più, in fondo: il
 # controllo della piattaforma sulle modifiche non salvate (messaggi in inglese; visti «There are uncommitted…» e
 # «There are untracked…»). Prima di B5b i suoi 16 blocchi del 12-14/12 prendevano il nome del 16º hook di oggi.
 PIATTAFORMA = 'There are '
@@ -443,6 +444,21 @@ def nomi_fine_turno():
         return []
 
 
+def nome_dal_testo(testo, sorgenti):
+    """Il controllo che ha scritto `testo`: l'unico che ha nel codice il suo inizio (dal pezzo più lungo al più corto).
+    '' se nessuno o più d'uno. `sorgenti` = {nome: codice}."""
+    for lungo in (60, 45, 32, 24, 18, 12):
+        pezzo = testo[:lungo]
+        chi = [n for n, codice in sorgenti.items() if len(pezzo) >= 10 and pezzo in codice]
+        if len(chi) == 1:
+            return chi[0]
+    return ''
+
+
+def sorgenti_controlli(nomi):
+    return {n: leggi('.claude/hooks/' + n) or '' for n in dict.fromkeys(nomi) if n != '?'}
+
+
 def fine_turno_respinti(righe, dentro, respinti):
     """Fine turno respinti nella finestra (passi-sonnet.py, (b)): i riassunti con hookErrors (`respinti`), più i
     blocchi Stop non già coperti. → (indici di tutti i riassunti di fine turno, {indice respinto: [hook]})."""
@@ -457,6 +473,7 @@ def fine_turno_respinti(righe, dentro, respinti):
             if not any(j in insieme for j in vicini):
                 insieme.update(vicini[:1])
     nomi = nomi_fine_turno()
+    sorgenti = sorgenti_controlli(nomi) if insieme else {}
     etichette = {}
     for i in sorted(insieme):
         et = []
@@ -469,6 +486,8 @@ def fine_turno_respinti(righe, dentro, respinti):
             num = int(n.group(1))
             if isinstance(voci, int) and num == voci and (num > len(nomi) or str(e)[n.end():].startswith(PIATTAFORMA)):
                 et.append('piattaforma')
+            elif nome_dal_testo(str(e)[n.end():], sorgenti):
+                et.append(nome_dal_testo(str(e)[n.end():], sorgenti))
             else:
                 et.append(nomi[num - 1] if 0 < num <= len(nomi) else 'hook ' + n.group(1))
         etichette[i] = sorted(set(et or ['blocco senza riassunto']))
@@ -1211,6 +1230,21 @@ def riga_senza_prezzo(manca):
             + '. Cerca il prezzo ufficiale (skill `ricerca-aggiornata`) e aggiungilo a PREZZI di tools/gemello-token.py con la fonte.')
 
 
+def giorni_veri(reg, da, a):
+    """Quanti giorni della finestra il registro copre davvero (C19, 22/12: una chat nata da un giorno confrontata con 4
+    giorni e mezzo dava «fermate 43 → 249, peggio», e al giorno erano 43 e 57). None se non si sa."""
+    try:
+        with open(reg, encoding='utf-8', errors='replace') as f:
+            for _, riga in zip(range(200), f):
+                m = re.search(r'"timestamp": ?"([^"]+)"', riga)
+                if m:
+                    inizio = max(leggi_ora(da), leggi_ora(m.group(1)))
+                    return max(0.1, round((leggi_ora(a) - inizio).total_seconds() / 86400, 1))
+    except (OSError, ValueError):
+        pass
+    return None
+
+
 def pagella(reg, giorni, ora):
     """Il conto della settimana: soli numeri e nomi tecnici. Un motore senza prezzo vale 0 ed è contato a parte."""
     da, a = iso_ms(ora - datetime.timedelta(days=giorni)), iso_ms(ora)
@@ -1228,6 +1262,7 @@ def pagella(reg, giorni, ora):
     if not (reg and os.path.isfile(reg)):
         return E
     E['registro_mb'] = round(os.path.getsize(reg) / 1e6, 1)
+    E['giorni_veri'] = giorni_veri(reg, da, a)
     with senza_fermarsi():
         b = blocchi(reg, da, a)
         C, _ = casi_bolletta(reg, da, a)
@@ -1260,7 +1295,8 @@ def pagella(reg, giorni, ora):
 def riga_pagella(E):
     """La riga di docs/misure/pagella-storia.jsonl: soli numeri e nomi tecnici."""
     A, R = E['aiutanti'] or {}, E['errori'] or {}
-    return {'settimana': E['settimana'], 'giorno': E['giorno'], 'giorni': E['giorni'], 'fermate': E['fermate'],
+    return {'settimana': E['settimana'], 'giorno': E['giorno'], 'giorni': E['giorni'], 'giorni_veri': E.get('giorni_veri'),
+            'fermate': E['fermate'],
             'rumore_pct': E['rumore_pct'], 'rifare_usd': E['rifare_usd'],
             'controlli': {x['controllo']: x['fermate'] for x in E['controlli'] or []},
             'errori_tornati': R.get('tornati'), 'errori_da_alzare': R.get('da_alzare', []),
@@ -1317,17 +1353,22 @@ def freccia(ora, prima):
 def tabella_pagella(E, prima, stato):
     f = E['finestra']
     righe = [f"Pagella · settimana {E['settimana']} · ultimi {E['giorni']} giorni: {f['da'][:16]} → {f['a'][:16]} (UTC) · "
-             + (f"registro {E['registro_mb']} MB" if E['registro_mb'] is not None else 'registro assente')]
+             + (f"registro {E['registro_mb']} MB" if E['registro_mb'] is not None else 'registro assente')
+             + (f", copre {E['giorni_veri']} giorni" if E.get('giorni_veri') else '')]
     pc = (prima or {}).get('controlli') if prima else None
+    g, gp = E.get('giorni_veri'), (prima or {}).get('giorni_veri')
+    al_giorno = bool(g and gp)      # tutte e due le settimane sanno quanti giorni coprono: si confronta AL GIORNO
+    quota = lambda n, giorni: n if n is None or not al_giorno else round(n / giorni, 1)
     if E['controlli'] is None:
         righe.append('registro assente: controlli, rumore e aiutanti non misurati')
     elif not E['controlli']:
         righe.append('nessuna fermata nella finestra')
     else:
-        righe.append('controllo · fermate (settimana prima) · $ rifare · rumore = riscritto quasi uguale')
+        righe.append(f"controllo · fermate{' · al giorno' if al_giorno else ''} (settimana prima) · $ rifare · rumore = riscritto quasi uguale")
         for x in E['controlli'][:PRIMI]:
-            vs = '' if not isinstance(pc, dict) else (f"{freccia(x['fermate'], pc[x['controllo']])} ({pc[x['controllo']]})"
-                                                       if x['controllo'] in pc else ' nuovo')
+            qui, la = quota(x['fermate'], g), quota((pc or {}).get(x['controllo']), gp) if isinstance(pc, dict) else None
+            vs = '' if not isinstance(pc, dict) else ((f" · {qui}" if al_giorno else '') + (f"{freccia(qui, la)} ({la})"
+                                                       if x['controllo'] in pc else ' nuovo'))
             righe.append(f"{x['controllo']} · {x['fermate']}{vs} · {x['rifare_usd']:.2f} $ · "
                          + ('—' if x['rumore_pct'] is None else f"rumore {x['rumore_pct']} %"))
         if len(E['controlli']) > PRIMI:
@@ -1354,12 +1395,12 @@ def tabella_pagella(E, prima, stato):
             if ora is None:
                 return f"{nome} —"
             return f"{nome} {fmt.format(ora)}{unita}{freccia(ora, p)} ({'—' if p is None else fmt.format(p)})"
-        righe.append(f"rispetto a {prima.get('settimana')}: " + ' · '.join([
-            c('fermate', E['fermate'], prima.get('fermate')),
+        righe.append(f"rispetto a {prima.get('settimana')}{f', al giorno ({g} giorni contro {gp})' if al_giorno else ' (totali: non si sa quanti giorni copriva, non dire meglio o peggio)'}: " + ' · '.join([
+            c('fermate', quota(E['fermate'], g), quota(prima.get('fermate'), gp)),
             c('rumore', E['rumore_pct'], prima.get('rumore_pct'), unita=' %'),
-            c('$ rifare', E['rifare_usd'], prima.get('rifare_usd'), '{:.2f}'),
-            c('errori tornati', (R or {}).get('tornati'), prima.get('errori_tornati')),
-            c('$ aiutanti', A['usd'] if A else None, prima.get('aiutanti_usd'), '{:.2f}')]))
+            c('$ rifare', quota(E['rifare_usd'], g), quota(prima.get('rifare_usd'), gp), '{:.2f}'),
+            c('errori tornati (nella settimana)', (R or {}).get('tornati'), prima.get('errori_tornati')),
+            c('$ aiutanti', quota(A['usd'], g) if A else None, quota(prima.get('aiutanti_usd'), gp), '{:.2f}')]))
     righe.append(f"storia: {STORIA_PAGELLA} · " + {'nuova': 'riga nuova', 'aggiornata': 'riga della settimana aggiornata',
                                                    'errore': 'non scritta (errore di scrittura)'}.get(stato, 'non scritta (registro assente)'))
     return '\n'.join(righe)

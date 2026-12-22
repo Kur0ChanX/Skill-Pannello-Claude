@@ -191,6 +191,19 @@ try:
     alfa = next((x for x in L if "alfa.py" in x), "")
     beta = next((x for x in L if "beta.py" in x), "")
     controlla("2 ▼ (5)" in alfa and "nuovo" in beta, "frecce per controllo: alfa ▼ da 5, beta nuovo", (alfa, beta))
+    # C19 G6 (22/12): settimane con giorni diversi si confrontano AL GIORNO; se la prima non sa i suoi giorni, lo dice
+    controlla("non dire meglio o peggio" in testo and "copre" in testo, "settimana prima senza giorni veri: niente giudizio", testo)
+    STO = os.path.join(PROJ, "docs", "misure", "pagella-storia.jsonl")
+    com_era = open(STO, encoding="utf-8").read()
+    gv = json.loads(com_era.strip().split("\n")[-1])["giorni_veri"]
+    with open(STO, "w", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps({**json.loads(x), "giorni_veri": gv / 10} if '"2026-W50"' in x else json.loads(x), ensure_ascii=False)
+                          for x in com_era.strip().split("\n")) + "\n")
+    rg = pagella().stdout
+    controlla("al giorno (" in rg and "fermate 0" in rg and "▼" in rg.split("rispetto a")[1].split("·")[1],
+              "stesso registro, settimana prima dieci volte più corta: al giorno le fermate SCENDONO (nei totali salivano)", rg)
+    with open(STO, "w", encoding="utf-8") as f:
+        f.write(com_era)
     err = next((x for x in L if x.startswith("errori tornati")), "")
     controlla("E20 ×2 ⬆ difesa da alzare (3 in tutto)" in err and "E4 ×2 ⬆" in err and "E36 ×1" in err and "RVC E20 ×1" in err
               and "E33" not in err, "riga degli errori tornati", err)

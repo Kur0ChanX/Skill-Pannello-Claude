@@ -84,6 +84,8 @@ FERMI = [
     # E714: «basta» ferma solo come frase a sé («basta», «ok basta», «basta così»); «…, e basta, e poi continuiamo» = «tutto qui»
     re.compile(r"^\s*(?:(?:ok|okay|sì|si|allora|dai|ora|adesso|no|anzi)[\s,.!:]+)*basta(?:\s+così)?(?:\s+grazie)?\s*[.!]*\s*$", I),
     re.compile(r"(?<!non )\bfermati\b(?!\s+(?:alle|solo|soltanto)\b)", I),
+    # «cambio account» (skill `cambio-account`): questa chat si chiude, una sveglia la riaprirebbe accanto alla nuova (C19 G2-11)
+    re.compile(r"^\s*" + APRI_F + r"(?:cambio|cambia|cambiamo)\s+account\b(?=(?:\s+[^\s,?]+){0,5}\s*[.!]*\s*$)", I),
     re.compile(r"\bnon\s+(?:continuare|andare\s+avanti|proseguire|ripartire)\b", I),
 ]
 # senza «?»: solo parole che chiedono sempre («perché», «come», «quando» possono anche spiegare)
@@ -543,6 +545,11 @@ def id_finito(c):
     return m.group(1) if m and chiuso(c) else None
 
 
+def suonata(fino, quando):
+    """La sveglia con quella scadenza (`sveglia_fino` = la sua ora + 3 minuti) a quell'ora era già suonata?"""
+    return (data(fino) or MAI) <= quando + D.timedelta(minutes=3)
+
+
 def decidi(dati):
     if dati.get("agent_id"):
         return ""
@@ -557,7 +564,9 @@ def decidi(dati):
     lanci, letture, finiti = {}, set(), set()  # id del lancio → ora; id delle ReadNotifications; id finiti
     testi, strumenti, sveglia = [], [], None
     if inizio == "sveglia":
-        s.pop("sveglia_fino", None)  # la sveglia in volo è arrivata
+        partito = data(jl(righe[0]).get("timestamp")) or ora
+        if suonata(s.get("sveglia_fino"), partito):  # quella che suona più tardi resta in volo (C19 G2-11)
+            s.pop("sveglia_fino", None)
     for n, r in enumerate(righe):
         d = jl(r)
         if d.get("isSidechain"):
@@ -587,9 +596,13 @@ def decidi(dati):
                 nome_suo = NOME_SFONDO.search(testo_di(x.get("content"))) if tid in lanci else None
                 if nome_suo:
                     nomi[nome_suo[1]] = tid
-                if tid in letture and "scheduled trigger" in json.dumps(x.get("content"), ensure_ascii=False):
-                    sveglia = None  # la sveglia è suonata a metà turno ed è stata letta (difetto I)
-                    s.pop("sveglia_fino", None)
+                # la sveglia è suonata a metà turno ed è stata letta (difetto I). «origin:» = l'intestazione della notifica:
+                # «scheduled trigger» da solo c'è in OGNI lettura, nella parte fissa della piattaforma (C19 G2-11)
+                if tid in letture and "origin: scheduled trigger" in json.dumps(x.get("content"), ensure_ascii=False):
+                    if sveglia and suonata(sveglia.isoformat(), quando):
+                        sveglia = None
+                    if suonata(s.get("sveglia_fino"), quando):
+                        s.pop("sveglia_fino", None)
         elif d.get("type") == "assistant":
             for x in d.get("message", {}).get("content", []):
                 if x.get("type") == "text" and x.get("text", "").strip():

@@ -188,13 +188,20 @@ def main():
     sessione = os.path.splitext(os.path.basename(registro))[0]
     dati = {'session_id': sessione, 'transcript_path': registro, 'cwd': progetto, 'hook_event_name': 'Stop',
             'stop_hook_active': False, 'last_assistant_message': '✅ FATTO: fatto e provato.'}
+    con_domanda = dict(dati, last_assistant_message='✅ FATTO: fatto e provato.\n\n❓ DOMANDE\n**DOMANDA**\n1 · sì\n2 · no')
     senza_esito, devo = richieste(progetto, sessione)
     with ThreadPoolExecutor(max_workers=len(GUARDA)) as insieme:
         lavori = [insieme.submit(hook, n, t, dati, progetto) for n, t in GUARDA.items()] if registro else []
-        solo = insieme.submit(hook, 'da-solo', 20, dati, progetto, 'stop') if registro and not nuove else None  # con una domanda nuova si aspetta
+        solo = insieme.submit(hook, 'da-solo', 20, con_domanda if nuove else dati, progetto, 'stop') if registro else None
         da_fare = [x for x in [non_salvato(progetto)] + senza_esito + [f.result() for f in lavori] if x]
         ripresa = solo.result() if solo else ''
-    sveglia = re.search(r'manca la sveglia.*?messaggio («.+?»)\), poi', ripresa)
+    dopo = ''
+    if nuove and 'PER ULTIMA' in ripresa:  # C19 G2-11: nel piano c'è una voce libera, la domanda aspetta la fine del lavoro
+        dopo = (f'DOMANDA B{nuove.replace(",", ", B")} DOPO: nel piano c\'è ancora lavoro da fare senza Mario. Resta scritta in «Aspetta Mario»; '
+                'in questo messaggio NON c\'è, gliela fai quando il lavoro libero è finito. Se quel lavoro aspetta proprio la sua '
+                'risposta: tools/richieste.py riga … aspetta, poi rilancia questo comando.')
+        nuove = ''
+    sveglia = re.search(r'(?:manca la sveglia|PER ULTIMA).*?messaggio («.+?»)\)(?:, poi| e chiudi)', ripresa, re.S)
     if ripresa and not sveglia:
         da_fare.append(ripresa)
     if not registro:
@@ -211,7 +218,9 @@ def main():
 
     righe = tg.righe_aspetta(progetto) or []
     gitdir = git(progetto, 'rev-parse', '--absolute-git-dir') or ''
-    da_solo = not nuove and dc.da_solo(dati)  # C19: da solo il messaggio non aspetta risposte, le domande vecchie dopo
+    # C19: da solo il messaggio non aspetta risposte, le domande vecchie dopo; ma se nel piano non c'è più niente da fare
+    # senza Mario («'' = nessuna voce libera») il «dopo» è adesso (G2-11)
+    da_solo = not nuove and dc.da_solo(dati) and modulo('da_solo', '.claude', 'hooks', 'da-solo.py').voce_del_piano(dati) != ''
     blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe) if titolo and not da_solo else ('', '')
     chiede = bool(nuove) or '🔁' in blocchi
     giusto = ''
@@ -224,7 +233,7 @@ def main():
         nel_turno = tg.titoli_del_turno(registro) if registro else []
         if giusto == titolo and (nel_turno or not chiede):
             giusto = ''
-    pezzi = []
+    pezzi = [dopo] if dopo else []
     if da_fare:
         pezzi.append('DA SISTEMARE PRIMA:\n' + '\n'.join('- ' + x for x in da_fare))
     if sveglia:

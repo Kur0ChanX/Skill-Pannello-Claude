@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 22:48 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 23:24 ora italiana)
 
-vai avanti da solo e risolvi tutti i conflitti trovati
+sì, mettile tutte nel Kit 122

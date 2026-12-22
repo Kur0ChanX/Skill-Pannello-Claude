@@ -276,6 +276,17 @@ controlla(nomi_blocco("[command hook 16]: Manca la sveglia", 16) == ["da-solo.py
 controlla(nomi_blocco("Modo «da solo» acceso fino alle 21:59: prima la sveglia", 17) == ["da-solo.py"]
           and nomi_blocco("Un altro messaggio senza numero", 17) == ["senza numero"],
           "B5b caso 5: senza numero → il nome scritto in SENZA_NUMERO, sennò «senza numero»")
+# C19 G6 (22/12): tolto un hook dalla lista, i numeri di prima slittavano e 120 fermate su 155 prendevano il nome di un altro
+os.makedirs(os.path.join(PROJ16, ".claude", "hooks"), exist_ok=True)
+for _n, _t in (("h03.py", "print('Notifica non letta (in coda dalle ' + ora)"), ("h05.py", "print(f'GIRI FERMI (C476): {x}')"),
+               ("h06.py", "print('Foto da mandare a Mario, subito: ' + a)"), ("h07.py", "print('Foto da mandare a Mario, dopo: ' + b)")):
+    with open(os.path.join(PROJ16, ".claude", "hooks", _n), "w", encoding="utf-8") as f:
+        f.write(_t)
+controlla(nomi_blocco("[command hook 9]: Notifica non letta (in coda dalle 21:10): leggila", 17) == ["h03.py"],
+          "G6 caso 1: il numero dice h09, il testo è di h03 → h03")
+controlla(nomi_blocco("[command hook 9]: GIRI FERMI (C476): pubblica-kit", 17) == ["h05.py"], "G6 caso 2: testo dentro una f-string")
+controlla(nomi_blocco("[command hook 7]: Foto da mandare a Mario, subito: x", 17) == ["h06.py"], "G6 caso 3: due controlli con lo stesso inizio → decide il pezzo più lungo")
+controlla(nomi_blocco("[command hook 9]: testo di un controllo che non c'è più", 17) == ["h09.py"], "G6 caso 4: testo sconosciuto → il numero, come prima")
 sys.path.insert(0, QUI)
 _s = importlib.util.spec_from_file_location("registro_b5b", REG)
 _R = importlib.util.module_from_spec(_s)
