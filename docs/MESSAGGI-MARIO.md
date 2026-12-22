@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 17:43 · 01WTjqUtM4X1
-Se clicco la domanda mi apre questa pagina, non mi apre la pagina della sessione che mi fa vedere la domanda.
-
-## 2026-12-22 18:12 · 01WTjqUtM4X1
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" Guarda, esamina un po' il video, esamina se ci sono anche altri errori, però i link, quelli blu, come vedi, clicco ma non aprono proprio, cioè nessuno funziona, guarda, mi aprono anche pagine, boh, non lo so.
-
 ## 2026-12-22 18:22 · 01WTjqUtM4X1
 No, la domanda mi interessa in fondo alla pagina. Per la domanda B416, ok, per il computer nessun problema, per il telefonino come funziona?
 
@@ -121,3 +115,11 @@ Aggiungi un agente opus extra per migliorare il tutto al massimo
 
 ## 2026-12-23 00:05 · 01WTjqUtM4X1
 Valuta anche se leggi o pensi cose non più necessarie o cose più volte erroneamente che ti crea problemi rallentamenti di pensiero o conflitti
+
+## 2026-12-23 00:43 · 01WTjqUtM4X1
+aggiungi un agente per aiutarti a completare al meglio
+
+## 2026-12-23 00:46 · 01WTjqUtM4X1
+continua da solo e completa il Kit 123
+
+Può uscire dalle 11:57 perché queste fate metti sempre date domani sveglie wuando un lavoro si può fare subito non si aspetta
