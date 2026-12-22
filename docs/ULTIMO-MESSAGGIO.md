@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 18:12 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 18:25 ora italiana)
 
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" Guarda, esamina un po' il video, esamina se ci sono anche altri errori, però i link, quelli blu, come vedi, clicco ma non aprono proprio, cioè nessuno funziona, guarda, mi aprono anche pagine, boh, non lo so.
+Ma vabbè, il pannello, ti ho detto del pannello di spegnere nel telefonino, ma per un semplice motivo, non che non mi servisse, ma perché non funziona. Cioè, a quanto ho capito, non posso aprire quel pannello dal telefonino. Cioè, non penso di aver capito bene, no?
