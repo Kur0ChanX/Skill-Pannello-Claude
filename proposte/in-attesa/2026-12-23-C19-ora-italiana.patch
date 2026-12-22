@@ -24,10 +24,10 @@ index 41ce7f1..2b6d68e 100644
  uguale  docs/kit-progetto/REGOLE.md
  uguale  docs/kit-progetto/VERSIONE
 diff --git a/archivio/C17/primo-messaggio.md b/docs/kit-progetto/PRIMO-MESSAGGIO.md
-similarity index 91%
+similarity index 83%
 rename from archivio/C17/primo-messaggio.md
 rename to docs/kit-progetto/PRIMO-MESSAGGIO.md
-index 8a8a29b..c161aec 100644
+index 8a8a29b..294ee75 100644
 --- a/archivio/C17/primo-messaggio.md
 +++ b/docs/kit-progetto/PRIMO-MESSAGGIO.md
 @@ -1,4 +1,6 @@
@@ -38,6 +38,15 @@ index 8a8a29b..c161aec 100644
  
  Ciao. Questo messaggio viene dalla casa del kit. Accende qui l'aggiornamento automatico del kit: poi ogni kit nuovo si installa da solo. Fai i passi in ordine. Se un passo non riesce o un permesso viene negato, fermati lì e dillo a Mario: non cercare un'altra strada. Niente push forzati, niente comandi che cancellano. Nel rapporto finale niente nomi di persone, indirizzi o chiavi. Dove c'è `K=…` metti il percorso intero di una cartella nuova nella tua scratchpad, fuori dal progetto, sempre la stessa.
  
+@@ -11,7 +13,7 @@ for v in KIT_URL RVC_KIT_URL RVC_KIT_TOKEN; do printenv "$v" >/dev/null && echo
+ Aggiungi a parole: quali altri progetti stanno sotto lo stesso account di GitHub (dividono i minuti); su quale dei due account Claude lavori; se `.claude/settings.json` ha hook che sono solo di questo progetto. Tre cose da dire a Mario nella domanda del passo 4, se ci sono: un giro di GitHub che parte a ogni push su `tools/` o `.claude/` (il commit del kit parte col tuo push: costerebbe minuti a questo progetto); il ramo diverso da `ramo-di-lavoro.txt` (l'hook lavora solo sul ramo di lavoro); `RVC_KIT_URL` presente (va tolta dall'ambiente: fa leggere la fonte vecchia ai comandi a mano).
+ 
+ **1 · La rete.** `python3 -I -c "import urllib.request as u; r = u.urlopen('https://raw.githubusercontent.com/Kur0ChanX/kit-ynoy/claude/kit-ramo-definitivo/casa/pubblicata.json', timeout=15); print(r.status, r.read().decode())"`
+-Deve stampare `200` e il numero del kit. Se no, fermati qui (si ferma solo questo progetto). A Mario il passo a mano: apre <https://claude.ai/code>, sceglie l'ambiente di questo progetto, lo modifica e in «Network access» mette «Limited» con «Allow package managers» acceso, oppure scrive `raw.githubusercontent.com` in «Allowed domains». Poi rilanci il comando.
++Deve stampare `200` e il numero del kit. Se no, fermati qui (si ferma solo questo progetto). **Se è 404**, rilancia con un file pubblico qualunque (`https://raw.githubusercontent.com/github/gitignore/main/Python.gitignore`): 404 anche lì = nell'ambiente c'è una chiave vecchia salvata per quel sito, che il proxy aggiunge a ogni richiesta. Il kit è pubblico e non la usa: controlla che nessun programma del progetto legga file privati da lì, poi Mario apre l'ambiente (menu nella barra del titolo della chat, «Edit»), in «Network secrets» toglie la voce `raw.githubusercontent.com` e, se c'è, la variabile `RVC_KIT_TOKEN`. **Se la rete è chiusa**, a Mario il passo a mano: apre <https://claude.ai/code>, sceglie l'ambiente di questo progetto, lo modifica e in «Network access» mette «Limited» con «Allow package managers» acceso, oppure scrive `raw.githubusercontent.com` in «Allowed domains». Poi rilanci il comando.
+ 
+ **2 · Scarica tre file e controlla la loro sha256** (nel progetto non entra ancora niente). Devono uscire tre righe «sha256 giusta» e una riga col kit; con «KIT ROTTO» o un errore fermati:
+ ```bash
 @@ -41,7 +43,7 @@ Poi aggiungi DUE righe a `.claude/settings.json` con lo strumento Edit, mai con
  - poi scrivi `docs/kit-progetto/KIT-FERMO.txt` (dentro: «Prova del fermo, si toglie al turno dopo»), se `.gitignore` non ha la riga `__pycache__/` aggiungila, fai commit dei file toccati, push, e chiudi il turno.
  
