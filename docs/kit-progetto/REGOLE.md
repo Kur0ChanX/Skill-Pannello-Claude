@@ -18,7 +18,7 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
 - Prima riga a ogni richiesta nuova: `Ho capito: …` (una volta sola). **Ultima riga** del messaggio finale: `⚙️ Motore: <quale · impegno, o resta com'è>` (→ skill `nuova-funzione` «Motore giusto»).
 - Solo l'essenziale: cose che interessano a Mario, problemi, urgenze. Mentre lavoro: una riga quando inizio, quando cambio lavoro e dopo un passo lungo.
 - **Risposta nell'ultimo messaggio**: tabella, parere, domanda, resoconto SEMPRE nell'ultimo messaggio del turno (l'app nasconde il testo fra gli strumenti). **Un messaggio solo**: prima `tools/fine-turno.py`, poi non lo riscrivo (→ skill `domande`).
-- **Turni brevi**: i messaggi di Mario aspettano la fine del turno: lo chiudo al massimo ogni ~20 minuti e riparto (come → skill `domande`). Comandi lunghi sempre in sottofondo.
+- **Turni**: i messaggi di Mario mi arrivano anche a turno aperto: lo chiudo a pezzo finito e spedito, prima se ha scritto lui (→ skill `domande`). Comandi lunghi sempre in sottofondo.
 - Tutto ciò che chiedo a Mario dice prima a cosa serve; ogni posto che gli dico di aprire, col suo link cliccabile; cose da fare a mano → skill `domande` «Passi a mano»; foto: skill `foto`. Ogni immagine che Mario vede, anche di lavoro, ha la sua scritta in alto.
 
 ## Parere e occhio critico

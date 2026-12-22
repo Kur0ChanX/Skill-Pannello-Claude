@@ -57,7 +57,7 @@ Una frase si dimentica, un hook no: se si può controllare, va imposta. Una rego
 3. A Mario una riga per file (lista numerata: togliere con `git rm` o spostare in `archivio/`) e una riga per problema dell'audit (con la correzione proposta). **Mai cancellare né spostare da soli**: solo i numeri che Mario sceglie. Niente da segnalare: una riga «Pulizia: niente da togliere».
 
 ## 5. A Mario
-- Cambiata la chat (livello D): al massimo UNA volta al giorno, a fine giornata (Mario 23/10: «non a ogni cambio»); i cambi del giorno si sommano nella stessa versione. Il testo INTERO di `docs/kit-progetto/PREFERENZE-CHAT.txt` in UN solo riquadro, da incollare in https://claude.ai/settings/general (riquadro delle preferenze personali: cancella tutto e incolla) in ogni account. Mai «sostituisci la riga…»: non si capisce dove finisce.
+- Cambiata la chat (livello D): il testo lo dà SOLO la chat della casa del kit (gli altri progetti niente), al massimo UNA volta al giorno, a fine giornata (Mario 23/10: «non a ogni cambio»); i cambi del giorno si sommano nella stessa versione. Il testo INTERO di `docs/kit-progetto/PREFERENZE-CHAT.txt` in UN solo riquadro, da incollare in https://claude.ai/settings/general (riquadro delle preferenze personali: cancella tutto e incolla) in ogni account. Mai «sostituisci la riga…»: non si capisce dove finisce.
 - Una regola del kit arriva a tutti i progetti col numero dopo: ogni progetto si aggiorna da solo (hook `kit-aggiorna.py`, `docs/kit-progetto/LEGGIMI-AGGIORNA.md`). Niente messaggi alle altre chat. Le regole delle funzioni di un progetto non si mandano.
 
 ## Lezioni dal diario
