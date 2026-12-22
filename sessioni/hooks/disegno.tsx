@@ -131,7 +131,10 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
             <Button key={`s-${r.chiave}-${s.n}`} label={`${s.n} · ${s.testo}`} plain onPress={e => a.copia(r, s.n, e.surface)}>
               <Box flexDirection="row" gap="md" alignItems="center" paddingX="md" paddingY="sm" borderStyle="round" borderColor={fatta ? LATI.lavoro.fondo : '#cfd4de'} backgroundColor={C.bianco}>
                 <Text color={C.ambra} weight="bold" tabular>{String(s.n)}</Text>
-                <Box flexGrow={1} flexShrink={1}><Text color={C.scritta}>{s.testo}</Text></Box>
+                <Box flexGrow={1} flexShrink={1} flexDirection="column">
+                  <Text color={C.scritta} weight="semibold">{s.testo}</Text>
+                  {s.nota ? <Text color={C.nota} size="footnote">{s.nota}</Text> : null}
+                </Box>
                 {fatta ? <Text color={LATI.lavoro.fondo} size="footnote" weight="semibold">copiata, incollala</Text> : s.consiglio ? <Text color={C.nota} size="footnote">consiglio</Text> : null}
               </Box>
             </Button>
@@ -155,13 +158,13 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
     const titolo = titoloDi(r)
 
     return (
-      <Box key={`b-${dove}-${r.chiave}`} flexDirection="column" flexGrow={1} backgroundColor={C.riga}>
+      <Box key={`b-${dove}-${r.chiave}`} flexDirection="column" flexGrow={1} justifyContent="center" backgroundColor={C.riga}>
         <Button key={`a-${dove}-${r.chiave}`} label={titolo} plain onPress={() => a.apri(r)}>
           <Box flexDirection="column" gap="xs" paddingX="md" paddingY="sm">
             <Text color={C.scritta} weight="semibold" maxLines={d.aperta === r.chiave ? undefined : 2}>{titolo}</Text>
             <Box flexDirection="row" gap="sm" alignItems="center">
               <Text color={tinta(r.progetto)[0]} size="footnote" weight="semibold">{nomeCorto(r.progetto)}</Text>
-              <Box flexGrow={1} flexShrink={1}>{titolo === r.chat ? null : <Text color={C.nota} size="footnote" wrap="truncate-end">{r.chat}</Text>}</Box>
+              <Box flexGrow={1} flexShrink={1}>{!r.cosa && dove === 'adesso' ? <Text color={C.nota} size="footnote" wrap="truncate-end">si è fermata con un errore</Text> : titolo === r.chat ? null : <Text color={C.nota} size="footnote" wrap="truncate-end">{r.chat}</Text>}</Box>
               <Text color={vecchia ? C.ambra : C.nota} size="footnote" weight={vecchia ? 'semibold' : 'regular'} tabular>{d.tempo(r.quando)}</Text>
             </Box>
           </Box>
@@ -194,7 +197,7 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
           {righe.slice(0, quante).map(r => riga(r, k))}
           {righe.length > IN_CORSIA ? inPiu(`l-${k}`, d.lunga ? 'Mostra meno' : `Mostra tutte (${righe.length})`, a.lunga) : null}
           {d.lunga && righe.length > TETTO ? <Box paddingX="md" paddingY="sm" backgroundColor={C.riga}><Text color={C.nota} size="footnote">{`… e altre ${righe.length - TETTO}: scegli un progetto in alto`}</Text></Box> : null}
-          {codaVecchie ? inPiu('vecchie', d.conVecchie ? 'Nascondi le più vecchie di 7 giorni' : `Altre ${d.vecchie} più vecchie di 7 giorni`, a.vecchie) : null}
+          {codaVecchie ? inPiu('vecchie', d.conVecchie ? 'Nascondi le più vecchie di 7 giorni' : d.vecchie === 1 ? 'Un\'altra, più vecchia di 7 giorni' : `Altre ${d.vecchie}, più vecchie di 7 giorni`, a.vecchie) : null}
         </Box>
       </Box>
     )

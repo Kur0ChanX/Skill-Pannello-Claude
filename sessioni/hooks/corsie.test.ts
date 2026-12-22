@@ -61,9 +61,9 @@ describe('risposte col clic', () => {
   const testo = 'DOMANDA B412 · Quale disegno?\n\n- **1 · Disegno B, a corsie (consiglio).** Pro: schematico.\n- **2 · Disegno A.** Pro: colori.\n3 · Nessuno dei due\nAltro testo 5 · no'
   test('numero, testo corto e consiglio', () => {
     expect(scelte(testo)).toEqual([
-      { n: 1, testo: 'Disegno B, a corsie', consiglio: true },
-      { n: 2, testo: 'Disegno A', consiglio: false },
-      { n: 3, testo: 'Nessuno dei due', consiglio: false },
+      { n: 1, testo: 'Disegno B, a corsie', consiglio: true, nota: 'Pro: schematico.' },
+      { n: 2, testo: 'Disegno A', consiglio: false, nota: 'Pro: colori.' },
+      { n: 3, testo: 'Nessuno dei due', consiglio: false, nota: '' },
     ])
   })
   test('una scelta sola, o numeri con un buco: nessun tasto', () => {

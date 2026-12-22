@@ -55,7 +55,7 @@ export function corsie(f: Fonte): Corsie {
   return { adesso: [...urgenti.flatMap(righe), ...rotte.flatMap(righe), ...errori], chiedono: altre.flatMap(righe), lavoro: diChat(f.lavorano, viste) }
 }
 
-export type Scelta = { n: number; testo: string; consiglio: boolean }
+export type Scelta = { n: number; testo: string; consiglio: boolean; nota: string } // nota = la spiegazione (pro, contro)
 const RIGA_SCELTA = /^[\s>*_•-]*(\d{1,2})\s*·\s+(.+)$/u
 // Le scelte numerate di UNA domanda, col testo corto per il tasto. Numeri ripetuti (due domande) o con un buco: nessuna.
 export function scelte(testo: string): Scelta[] {
@@ -66,8 +66,10 @@ export function scelte(testo: string): Scelta[] {
     if (Number(m[1]) !== fuori.length + 1) return []
     const intero = m[2]!.replace(/^(?:\*\*|__)/u, '') // «1 · **Testo** …» e «**1 · Testo** …»: tutti e due
     const grassetto = /^(.*?)\*\*/u.exec(intero)?.[1] ?? intero
+    const coda = grassetto === intero ? '' : intero.slice(intero.indexOf('**') + 2)
+    const nota = coda.replace(/^\s*\((?:il mio )?consiglio\)/iu, '').replace(/\*\*|__|`/g, '').replace(/^[\s.:;–—-]+/u, '').trim()
     const corto = grassetto.replace(/\s*\((?:il mio )?consiglio\)/iu, '').replace(/[*_`]/g, '').replace(/[\s.:;]+$/u, '')
-    fuori.push({ n: Number(m[1]), testo: corto.trim(), consiglio: /\((?:il mio )?consiglio\)/iu.test(intero) })
+    fuori.push({ n: Number(m[1]), testo: corto.trim(), consiglio: /\((?:il mio )?consiglio\)/iu.test(intero), nota })
   }
 
   return fuori.length >= 2 ? fuori : []

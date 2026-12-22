@@ -84,12 +84,15 @@ export const inizio = (t: string): string => t.replace(/\s+/g, ' ').trim().slice
 
 // Davanti al titolo di un blocco il modello può mettere segni di Markdown: «## ❓ DOMANDE», «**DOMANDA 1**», «> …».
 const SEGNI = '[\\s#>*_`]*'
-const TITOLO_DOMANDE = new RegExp(`^${SEGNI}❓\\uFE0F?\\s*DOMAND[AE]`, 'u')
-const PRIMA_DOMANDA = new RegExp(`^${SEGNI}DOMANDA\\s+1(?!\\d)`, 'u')
-const UNA_DOMANDA = new RegExp(`^${SEGNI}DOMANDA\\s+(\\d{1,2})(?!\\d)`, 'u')
+// I segni possono stare anche in mezzo: «❓ **DOMANDE**», «⚠️ **Aspettano te: 2**», «🛑 **DOMANDA B7 · …».
+// C20: il numero di una domanda oggi è il codice della sua scheda («DOMANDA B412»); vale ancora «DOMANDA 2».
+const NUMERO_DOMANDA = '(?:[A-Z]{1,2}\\d{1,4}|\\d{1,2})(?![\\p{L}\\d])'
+const TITOLO_DOMANDE = new RegExp(`^${SEGNI}❓\\uFE0F?${SEGNI}DOMAND[AE]`, 'u')
+const PRIMA_DOMANDA = new RegExp(`^${SEGNI}(?:🛑${SEGNI})?DOMANDA\\s+(?:1(?!\\d)|[A-Z]{1,2}\\d)`, 'u')
+const UNA_DOMANDA = new RegExp(`^${SEGNI}(?:(?:🛑|❓|❗)\\uFE0F?${SEGNI})*DOMANDA\\s+(${NUMERO_DOMANDA})`, 'u')
 // Dove finisce il blocco delle domande: la riga di stacco del kit («───») o il titolo di un altro blocco fisso.
 const FINE_BLOCCO = new RegExp(
-  `^${SEGNI}(?:[─━—-]{3,}\\s*$|✅\\uFE0F?\\s*FATTO|💡\\s*PARERE|👉\\s*DA FARE|🔎\\s*DA PROVARE|⚠\\uFE0F?\\s*(?:ATTENZIONE|Aspettano))`,
+  `^${SEGNI}(?:[─━—-]{3,}\\s*$|⚙|(?:✅|💡|👉|🔎|⚠)\\uFE0F?${SEGNI}(?:FATTO|PARERE|DA FARE|DA PROVARE|ATTENZIONE|Aspettano))`,
   'u',
 )
 // Messaggi che il kit o il motore scrivono al posto di una persona e che il motore di una chat già avviata non ha
@@ -106,7 +109,7 @@ function diPersona(r: Riga, noti: readonly string[]): boolean {
 // Numeri delle scelte «1 · … · 2 · …» (skill `domande`), in fila da 1: servono ai tasti di risposta (passo D4).
 function scelteDi(testo: string): string[] {
   const visti = new Set<number>()
-  const pulito = testo.replace(/DOMANDA\s+\d+/gu, ' ')
+  const pulito = testo.replace(/DOMANDA\s+[A-Z]{0,2}\d+/gu, ' ')
   for (const m of pulito.matchAll(/(?:^|[\s«(*·])(\d{1,2})\s*·\s+\S/gmu)) visti.add(Number(m[1]))
   const fila: string[] = []
   for (let n = 1; visti.has(n) && n <= 9; n++) fila.push(String(n))
@@ -316,12 +319,27 @@ export function colore(progetto: string): string {
   return ALTRI_COLORI[h % ALTRI_COLORI.length]!
 }
 
-function nomeProgetto(p: string): string {
+// C20: a ogni disegno il pannello rifaceva gli stessi conti su 2000 titoli (200 ms). Un titolo dà sempre la stessa
+// risposta: si calcola una volta e si ricorda.
+function ricorda<R>(f: (testo: string) => R): (testo: string) => R {
+  let note = new Map<string, R>()
+
+  return testo => {
+    if (note.has(testo)) return note.get(testo)!
+    if (note.size >= 8000) note = new Map()
+    const r = f(testo)
+    note.set(testo, r)
+
+    return r
+  }
+}
+
+const nomeProgetto = ricorda((p: string): string => {
   if (!p) return ALTRE
   const n = norma(p)
 
   return ORDINE.find(o => norma(o) === n) ?? p
-}
+})
 
 function progettoDaTitolo(titolo: string): string {
   for (const pezzo of titolo.trim().split(/\s+/).slice(0, 3)) {
@@ -335,17 +353,17 @@ function progettoDaTitolo(titolo: string): string {
 // «❓N» nel titolo (kit: domande di QUELLA sessione ancora aperte, mai un promemoria).
 const DOMANDE = /\s*❓\uFE0F?\s*(\d*)/u
 
-function domande(titolo: string): number {
+const domande = ricorda((titolo: string): number => {
   const m = titolo.match(DOMANDE)
 
   return m ? Number(m[1] || 1) : 0
-}
+})
 
 const senzaDomande = (titolo: string) => titolo.replace(DOMANDE, '')
 
 // Chat finite: «✓ CHIUSA …», «✗ DOPPIONE · non usare», «… · si può cancellare».
-export const chiusa = (titolo: string): boolean =>
-  /^\s*[✓✔✗✘]|\bCHIUSA\b|DOPPIONE|non usare|si può cancellare/iu.test(titolo)
+export const chiusa = ricorda((titolo: string): boolean =>
+  /^\s*[✓✔✗✘]|\bCHIUSA\b|DOPPIONE|non usare|si può cancellare/iu.test(titolo))
 
 // Titoletto del giorno nell'elenco (ora italiana come `quando`).
 export function periodo(iso: string, adesso: Date): string {
@@ -361,27 +379,38 @@ export function periodo(iso: string, adesso: Date): string {
 }
 
 // Catena per i tasti: solo coi titoli del kit (icona del progetto), così «Fix 2 bug» non diventa una catena.
-const catenaKit = (titolo: string) => (progettoDaTitolo(titolo) ? catena(titolo) : null)
+const catenaKit = ricorda((titolo: string): string | null => (progettoDaTitolo(titolo) ? catena(titolo) : null))
 
 // Colore del titolo (kit, «## Catene» di docs/CHI-FA-COSA.md): verde lavora · giallo aspetta Mario · rosso chiusa · nero bloccata.
 const GIALLI = ['🟡', '🟨', '📒', '✴', '💛']
 const NERI = ['⚫', '⬛', '📓', '✖', '🖤']
 
-function coloreDelTitolo(titolo: string): 'giallo' | 'nero' | '' {
-  const primo = (titolo.trim().split(/\s+/)[0] ?? '').replace(/\uFE0F/g, '')
-  if (GIALLI.includes(primo)) return 'giallo'
-  if (NERI.includes(primo)) return 'nero'
+// C20: il colore sta fra i segni prima del nome («🛎️ 🟡 Main r52»), non per forza primo: guardando solo il primo, con i
+// titoli di oggi nessuna chat risultava gialla.
+export const coloreDelTitolo = ricorda((titolo: string): 'giallo' | 'nero' | '' => {
+  for (const pezzo of titolo.trim().split(/\s+/).slice(0, 3)) {
+    if (/\p{L}/u.test(pezzo)) break
+    const segno = pezzo.replace(/\uFE0F/g, '')
+    if (GIALLI.includes(segno)) return 'giallo'
+    if (NERI.includes(segno)) return 'nero'
+  }
 
   return ''
-}
+})
 
 // v0.5.5 (foto di Mario 02/12 20:50: 80 tasti «giro», «al», «di»…): il «Nome numero» vale solo all'inizio del titolo,
 // dopo le icone; prima si prendeva in qualunque punto («… giro 3, GitHub» → catena «giro»).
-function catena(titolo: string): string | null {
-  const m = titolo.replace(/^[^\p{L}]*/u, '').match(/^(\p{L}[\p{L}'’]*)\s+\d+(?![\d/.,:])/u)
+// C20: vale anche «Nome r43» del kit di oggi, col nome fino a 4 parole («Casa del Kit r43»): senza, una chat rimpiazzata
+// (cambio account, chat morta) restava accanto a quella nuova con le stesse domande.
+const NOME_VERSIONE = /^(\p{L}[\p{L}'’]*(?:\s+\p{L}[\p{L}'’]*){0,3}?)\s+r(\d+)(?![\p{L}\d/.,:])/u
+const NOME_NUMERO = /^(\p{L}[\p{L}'’]*)\s+(\d+)(?![\d/.,:])/u
+export const nomeENumero = ricorda((titolo: string): { nome: string; n: number } | null => {
+  const t = titolo.replace(/^[^\p{L}]*/u, '')
+  const m = NOME_VERSIONE.exec(t) ?? NOME_NUMERO.exec(t)
 
-  return m?.[1] ?? null
-}
+  return m ? { nome: m[1]!, n: Number(m[2]) } : null
+})
+const catena = (titolo: string): string | null => nomeENumero(titolo)?.nome ?? null
 
 // Il server risponde con del testo attorno al JSON: prendo il primo oggetto intero.
 function primoJson(testo: string): any {
@@ -533,7 +562,7 @@ const PAGINE_EVENTI = 6 // pagine da 100 eventi lette a ritroso per trovare l'ul
 const GIORNI_COSE = 365
 const TETTO_TESTO = 3000
 
-const testa = (r: string) => r.replace(/^[\s#>*_`]+/u, '')
+const testa = (r: string) => r.replace(/[#>*_`]+/gu, '').trimStart()
 // v0.6.3 (punto 6): la parola «permesso» in mezzo alla frase non basta più (falsi 🔐: «scegli la modalità che chiede il
 // permesso»). Sonda del 02/12: negli eventi delle chat ferme non c'è una richiesta di permesso riconoscibile (vedi il
 // piano), quindi vale la regola di riserva: 🔐 solo se la chat è ferma e «cosa chiede» COMINCIA con la richiesta.
@@ -557,6 +586,38 @@ function primaRiga(righe: readonly string[]): string {
   return ''
 }
 
+// Una riga di «⚠️ Aspettano te»: chat, codice e frase stanno in ordine diverso da un kit all'altro («Principale 27 · …»,
+// «B25 · dal 16/12 · 🟡 Principale r27 · C9», «18/12 · 🛑 · Casa del Kit r3 · B345 · dove gira il robot»).
+export function voceElenco(voce: string): { rif: string; codice: string; titolo: string } {
+  let rif = ''
+  let codice = ''
+  const resto: string[] = []
+  for (const p of voce.split(/\s+·\s+/u).map(x => x.trim())) {
+    const nudo = p.replace(/^[^\p{L}\p{N}«"(]+/u, '')
+    if (nudo === '' || /^(?:dal\s+)?\d{1,2}\/\d{1,2}(?:\s+\d{1,2}:\d{2})?$/u.test(nudo)) continue
+    if (!codice && /^[A-Z]{1,2}\d{1,4}$/.test(nudo) && nudo.startsWith('B')) codice = nudo
+    else if (!rif && nomeENumero(nudo)) {
+      const m = /^\p{L}[\p{L}'’ ]*?\s+r?\d+/u.exec(nudo)![0]
+      rif = m
+      const coda = nudo.slice(m.length).replace(/^[\s:·–—-]+/u, '')
+      if (coda) resto.push(coda)
+    } else resto.push(p)
+  }
+  const frase = resto.join(' · ')
+  const titolo = frase.length >= 8 ? frase : [rif, frase].filter(Boolean).join(' · ')
+
+  return { rif, codice, titolo: (titolo || voce).slice(0, 160) }
+}
+// Stessa chat: col kit di oggi la versione sale a ogni riassunto e la chat è sempre quella («r27» poi «r30»); coi numeri di
+// una volta ogni numero era una chat diversa.
+export function stessaChat(rif: string, titolo: string): boolean {
+  const a = nomeENumero(rif)
+  const b = nomeENumero(titolo)
+  if (!a || !b || a.nome.toLowerCase() !== b.nome.toLowerCase()) return false
+
+  return /\sr\d+/u.test(rif) ? b.n >= a.n : a.n === b.n
+}
+
 // Le cose che aspettano Mario nel testo di UN messaggio, coi blocchi fissi del kit: «DOMANDA N» (🛑 = decisiva),
 // «👉 DA FARE TU», «🔎 DA PROVARE», «⚠️ Aspettano te» (cose di altre chat della catena, una per riga: `rif`).
 export function estraiCose(testo: string, questaChat = ''): Pezzo[] {
@@ -567,7 +628,7 @@ export function estraiCose(testo: string, questaChat = ''): Pezzo[] {
     if (ora.tipo !== 'elenco') {
       const corpo = ora.righe.join('\n').trim()
       const titolo = ora.tipo === 'decisiva' || ora.tipo === 'domanda'
-        ? primaRiga([ora.testa.replace(/^.*?DOMANDA\s+\d{1,2}(?:[\s*_`:\u2013\u2014-]|\u{1F6D1}|\uFE0F)*/u, ''), ...ora.righe])
+        ? primaRiga([ora.testa.replace(/^.*?DOMANDA\s+[A-Z]{0,2}\d{1,4}(?:[\s*_`:·\u2013\u2014-]|\u{1F6D1}|\uFE0F)*/u, ''), ...ora.righe])
         : primaRiga(ora.righe)
       if (titolo) fuori.push({ tipo: ora.tipo, titolo, testo: [ora.testa, corpo].join('\n').trim().slice(0, TETTO_TESTO), rif: '' })
     }
@@ -607,9 +668,12 @@ export function estraiCose(testo: string, questaChat = ''): Pezzo[] {
       // kit («poi altre 29: …», «🔎 Da provare: 10 …») non sono cose da fare.
       const voce = senzaLink(m[1]!).replace(/[*_`]/g, '').trim()
       if (RIASSUNTO.test(voce)) continue
-      const rif = /^(?:[^\p{L}]*)(\p{L}[\p{L}'’]*\s+\d+)/u.exec(voce)?.[1] ?? ''
-      if (rif && questaChat && rif === questaChat) continue // la chat stessa: le sue cose sono già nei suoi blocchi
-      fuori.push({ tipo: /🛑/u.test(voce) ? 'decisiva' : 'domanda', titolo: voce.slice(0, 160), testo: voce, rif })
+      const { rif, codice, titolo } = voceElenco(voce)
+      // Una cosa della chat stessa, o già scritta intera qui sopra (stesso codice): una volta sola.
+      if (codice && fuori.some(p => haParola(p.testo.split('\n')[0] ?? '', codice))) continue
+      const sua = rif !== '' && questaChat !== '' && stessaChat(rif, questaChat)
+      if (sua && !codice) continue // le sue cose sono già nei suoi blocchi
+      fuori.push({ tipo: /🛑/u.test(voce) ? 'decisiva' : 'domanda', titolo, testo: voce, rif: sua ? '' : rif })
       continue
     }
     if (ora) ora.righe.push(riga)
@@ -686,16 +750,16 @@ export const ultimoTesto = async ($: EngineInterface, sessione: string): Promise
 const PROVA = /(?:^|[^\p{L}])(?:prov[ae]|sond[ae])(?!\p{L})|si può cancellare/iu
 
 // Catena del kit con il suo numero. Basta un'icona davanti (anche di un progetto che la colonna non conosce: «👨🏻‍🍳»).
-function anello(titolo: string): { nome: string; n: number } | null {
+const anello = ricorda((titolo: string): { nome: string; n: number } | null => {
   const prefisso = /^[^\p{L}]*/u.exec(titolo)?.[0] ?? ''
   if (!progettoDaTitolo(titolo) && !/\p{Extended_Pictographic}/u.test(prefisso)) return null
-  const m = titolo.slice(prefisso.length).match(/^(\p{L}[\p{L}'’]*)\s+(\d+)(?![\d/.,:])/u)
+  const m = nomeENumero(titolo)
 
-  return m ? { nome: m[1]!.toLowerCase(), n: Number(m[2]) } : null
-}
+  return m ? { nome: m.nome.toLowerCase(), n: m.n } : null
+})
 
 // Kit vecchio: «… #19 · Fornitori · …» → nome «fornitori» (il pezzo dopo il numero; se manca, quello prima).
-function conCancelletto(titolo: string): { nome: string; n: number } | null {
+const conCancelletto = ricorda((titolo: string): { nome: string; n: number } | null => {
   const m = /#(\d{1,5})(?!\d)/u.exec(titolo)
   if (!m) return null
   const pulisci = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
@@ -704,7 +768,7 @@ function conCancelletto(titolo: string): { nome: string; n: number } | null {
   const nome = dopo || prima
 
   return nome ? { nome, n: Number(m[1]) } : null
-}
+})
 
 export function superate(tutte: readonly Sessione[]): Set<string> {
   const via = new Set<string>()
@@ -764,7 +828,7 @@ function primeRighe(testo: string): string {
 
 // Le cose di UNA chat: i blocchi del suo ultimo messaggio e le domande coi tasti; se non c'è niente (o, con la chat
 // ferma, solo controlli e voci di altre chat), almeno una riga di riserva: così una chat ferma compare SEMPRE.
-const nomeNelTitolo = (s: Sessione) => /^(\p{L}[\p{L}'’]*\s+\d+)/u.exec(s.titolo.replace(/^[^\p{L}]*/u, ''))?.[1] ?? ''
+const nomeNelTitolo = (s: Sessione): string => (nomeENumero(s.titolo) ? s.titolo : '')
 
 export function coseDi(s: Sessione, m: string | Messaggio): Cosa[] {
   const mess: Messaggio = typeof m === 'string' ? { ...NIENTE, testo: m } : m
@@ -807,22 +871,36 @@ function comeCose(s: Sessione, pezzi: readonly Pezzo[], mess: Messaggio): Cosa[]
 
 // v0.6.3 (punto 2): la voce di «⚠️ Aspettano te» che indica una chat letta di suo (una chat del suo progetto con quel
 // «Nome numero» nel titolo) si butta: vale il blocco completo di quella chat.
-const haRif = (titolo: string, rif: string) =>
-  new RegExp(`(^|[^\\p{L}])${rif.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\d)`, 'u').test(titolo)
+const haRif = (titolo: string, rif: string): boolean =>
+  stessaChat(rif, titolo) || new RegExp(`(^|[^\\p{L}])${rif.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\d)`, 'u').test(titolo)
+const codiceDi = (c: Cosa): string => /\bB\d{1,4}\b/u.exec(`${c.titolo}\n${c.testo.split('\n')[0] ?? ''}`)?.[0] ?? ''
 const senzaSegni = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 // Doppioni: ogni chat del kit ripete le cose delle altre. Una riga sola per progetto + testo (senza segni, minuscolo).
 // Le cose della chat stessa non si buttano mai (una chat ferma deve comparire): si buttano solo le voci col `rif`.
 export function senzaDoppioni(lista: readonly Cosa[], lette: readonly Sessione[]): Cosa[] {
-  const proprie = lista.filter(c => !c.rif)
-  const visti = new Set(proprie.map(c => `${c.progetto}|${senzaSegni(c.titolo)}`))
+  // C20: due chat dello stesso progetto che fanno la STESSA domanda (stesso codice di scheda): resta la più recente.
+  const ultimaCol = new Map<string, Cosa>()
+  for (const c of lista) {
+    const k = c.rif ? '' : codiceDi(c)
+    const prima = k ? ultimaCol.get(`${c.progetto}|${k}`) : undefined
+    if (k && (!prima || c.quando > prima.quando)) ultimaCol.set(`${c.progetto}|${k}`, c)
+  }
+  const proprie = lista.filter(c => {
+    const k = c.rif ? '' : codiceDi(c)
+
+    return !c.rif && (!k || ultimaCol.get(`${c.progetto}|${k}`) === c)
+  })
+  const visti = new Set([...proprie.map(c => `${c.progetto}|${senzaSegni(c.titolo)}`), ...ultimaCol.keys()])
   const fuori = [...proprie]
   for (const c of lista) {
     if (!c.rif) continue
     if (lette.some(s => s.id !== c.sessione && nomeProgetto(s.progetto) === c.progetto && haRif(s.titolo, c.rif))) continue
     const k = `${c.progetto}|${senzaSegni(c.titolo)}`
-    if (visti.has(k)) continue
+    const codice = codiceDi(c)
+    if (visti.has(k) || (codice && visti.has(`${c.progetto}|${codice}`))) continue
     visti.add(k)
+    if (codice) visti.add(`${c.progetto}|${codice}`)
     fuori.push(c)
   }
 
@@ -2549,7 +2627,8 @@ export const register: Register = on => {
     const quanteDopo = neiCassetti.filter(dopoQuesta).length
     const perseQui = perseTutte.filter(c => !fatta(c) && !rinviata(rimandate, c, adesso))
     const mostrateOra = sk.periodo === 'tutte' ? daFare : daFare.filter(c => recente(c, adesso))
-    const ferme = new Set(tutte.filter(s => segno(s, ultimaDi.has(s.id))?.chiave === 'aspetta').map(s => s.id))
+    // Ferma davvero = lo dice il server; il giallo del titolo lo ha ogni chat con una domanda e non distingue niente.
+    const ferme = new Set(tutte.filter(s => s.secchio.endsWith('BLOCKED')).map(s => s.id))
     const treCorsie = corsie({
       cose: mostrateOra, errori: erroriQui, lavorano: lavoranoQui, ferme, nome: s => nomeChat(s), progetto: s => nomeProgetto(s.progetto),
     })
