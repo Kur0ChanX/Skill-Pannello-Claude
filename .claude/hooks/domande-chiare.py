@@ -489,8 +489,8 @@ def main():
             prima = {}
         if prima.get('segno') == segno and simile(prima.get('testo', ''), b):
             if di_forma('Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l\'hai già fatta e Mario '
-                  'non ha scritto dopo. Togli il blocco «❓» da questo messaggio: la domanda resta nel file del lavoro e si '
-                  'rifà solo se Mario scrive d\'altro.', dati):
+                  'non ha scritto dopo. Al posto del blocco «❓» metti la forma breve («🔁 ANCORA APERTA», la dà '
+                  'tools/fine-turno.py): intera si rifà solo se Mario scrive d\'altro.', dati):
                 return 2
         d = difetti(finale)
         if d:
