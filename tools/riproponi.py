@@ -2,7 +2,7 @@
 """Riproposta in fondo al messaggio (C16; Mario 20/12: «se rimango indietro domande importanti … me le deve riproporre
 in fondo alla chat … un sistema per non perderle mi serve»).
 
-Uso: python3 -I tools/riproponi.py --titolo "<titolo di adesso>" [--nuove B380,B381] [--progetto CARTELLA]
+Uso: python3 -I tools/riproponi.py --titolo "<titolo di adesso>" [--nuove B380,B381] [--mostrate B383] [--progetto CARTELLA]
                                     [--sessione ID] [--guarda]
 Stampa, per il fondo del messaggio finale di QUESTA chat, le domande aperte fino a 3 in tutto (Mario 21/12 21:43: «prima
 le più recenti, poi la seconda in ordine di priorità e la terza una vecchia domanda lasciata in sospeso che sia ancora
@@ -247,13 +247,15 @@ def main():
     a.add_argument('--progetto', default=RADICE)
     a.add_argument('--sessione', default=os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or 'locale')
     a.add_argument('--nuove', default='', help='domande nuove già nel messaggio (B380,B381): qui escono solo le altre')
+    a.add_argument('--mostrate', default='', help='cose da fare già intere nel messaggio (B383): non tornano come rimaste indietro')
     a.add_argument('--guarda', action='store_true', help='stampa senza far avanzare il giro')
     arg = a.parse_args()
     tg = titolo_giallo()
     mie = [r for r in tg.righe_mie(arg.titolo, tg.righe_aspetta(arg.progetto) or [], arg.progetto) if TIPO.search(r)]
     domande = [r for r in mie if TIPO.search(r).group(2) == '❓']
     nuove = re.findall(r'\d+', arg.nuove)
-    cose = ordinate([r for r in mie if TIPO.search(r).group(2) == '👉'])
+    mostrate = set(re.findall(r'\d+', arg.mostrate))
+    cose = ordinate([r for r in mie if TIPO.search(r).group(2) == '👉' and numero(r).lstrip('B') not in mostrate])
     stato_file = os.path.join(arg.progetto, '.git', f'riproposta-{re.sub(r"[^A-Za-z0-9_-]", "", arg.sessione)}.json')
     try:
         with open(stato_file, encoding='utf-8') as f:

@@ -80,14 +80,15 @@ FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n[ \t]*[-•*].*
 
 def finali(registro):
     """→ i messaggi finali che Mario ha letto dopo il suo ultimo messaggio, dal più vecchio (vuoto = ha appena scritto).
-    Il testo in coda al registro non conta: allo Stop è il messaggio di adesso."""
+    Il testo in coda al registro non conta: allo Stop è il messaggio di adesso. Un messaggio fermato da un controllo
+    dello Stop e poi coperto dagli strumenti non è letto: l'app lo nasconde (22/12)."""
     try:
         with open(registro, 'rb') as f:
             f.seek(max(0, os.path.getsize(registro) - CODA))
             righe = f.read().split(b'\n')
     except OSError:
         return []
-    out, testo = [], ''
+    out, testo, fermato = [], '', False
     for riga in righe:
         try:
             d = json.loads(riga)
@@ -108,13 +109,18 @@ def finali(registro):
         scritto = '\n'.join(str(b.get('text') or '') for b in pezzi if b.get('type') == 'text').strip()
         if d.get('type') == 'assistant':
             if any(b.get('type') == 'tool_use' for b in pezzi):
-                testo = ''  # testo fra gli strumenti: l'app lo nasconde, non è un messaggio finale
+                testo, fermato = '', False  # testo fra gli strumenti: l'app lo nasconde, non è un messaggio finale
             elif scritto:
-                testo = scritto
+                if fermato and testo:
+                    out.append(testo)  # riscritto senza strumenti: li vede tutti e due
+                testo, fermato = scritto, False
         elif d.get('type') == 'user' and not any(b.get('type') == 'tool_result' for b in pezzi) and (scritto or pezzi):
+            if scritto.startswith('Stop hook feedback'):
+                fermato = True
+                continue
             if testo:
                 out.append(testo)
-            testo = ''
+            testo, fermato = '', False
             if not d.get('isMeta') and not MACCHINA.match(scritto):
                 out = []  # ha scritto Mario: da qui si riparte
     return out
