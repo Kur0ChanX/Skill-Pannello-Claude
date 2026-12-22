@@ -434,6 +434,69 @@ index 9cd6bef..be14aa8 100644
  - File snelli: nei file che creo o tocco resta solo ciò che serve; finito e storia nei file di storia, piani finiti in `docs/piani-finiti/`, nelle voci aperte solo cosa manca.
  - **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare, salvo un ordine scritto di Mario che lo copre: lo dico e continuo.
  - Regola nuova sul modo di lavorare: → skill `nuova-regola`.
+diff --git a/kit/hooks/lingua-check.py b/kit/hooks/lingua-check.py
+index 9569e3d..3069834 100644
+--- a/kit/hooks/lingua-check.py
++++ b/kit/hooks/lingua-check.py
+@@ -6,9 +6,12 @@ Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se il messaggi
+   - si contano le parole che ci sono solo in inglese (the, and, will, I'm…) e quelle solo in italiano (il, che, è…);
+   - inglese se le parole inglesi sono almeno 2 e almeno il triplo di quelle italiane.
+ Parole uguali nelle due lingue o usate anche in italiano (a, in, come, test, merge, push…) non contano.
++Avvisa (nota al messaggio dopo, mai un fermo: nota-turno.py) se rimando a «domani» senza scrivere il perché nella stessa riga:
++Mario 22/12 22:00 e 23:53, 23/12 00:46 «quando un lavoro si può fare subito non si aspetta» (E93; 11 volte in 475 messaggi).
+ Secondo giro (`stop_hook_active`), messaggio vuoto o illeggibile, qualunque errore: silenzio, uscita 0.
+ Prova: python3 -I tools/test-lingua-check.py
+ """
++import importlib.util
+ import json
+ import os
+ import re
+@@ -32,6 +35,8 @@ io tu noi voi loro mio mia tuo tua suo sua ecco dice scrivi
+ CODICE = re.compile(r'```.*?```|`[^`\n]*`', re.S)
+ CITAZIONI = re.compile(r'«[^»]*»|"[^"\n]*"|“[^”\n]*”')
+ INDIRIZZI = re.compile(r'https?://\S+|\S*[/\\]\S*|\b\w+\.\w+(?:\.\w+)*\b')
++ATTESA = re.compile(r'\b(?:domani|domattina|dopodomani)\b', re.I)
++PERCHE = re.compile(r'perch[éè]|\bserv(?:e|ono)\b|finché', re.I)
+ PAROLE = re.compile(r"[A-Za-zÀ-ÿ]+(?:'[A-Za-z]+)?")
+ 
+ 
+@@ -56,6 +61,22 @@ def in_inglese(testo):
+     return en >= 2 and en >= 3 * it
+ 
+ 
++def rimanda(testo):
++    """→ la prima riga che rimanda a domani senza un perché, '' se non c'è."""
++    for riga in CITAZIONI.sub(' ', CODICE.sub(' ', testo)).split('\n'):
++        if ATTESA.search(riga) and not PERCHE.search(riga):
++            return ' '.join(riga.split())
++    return ''
++
++
++def nota(testo, sessione):
++    """→ True se il turno si ferma lo stesso (FORMA_FERMA=1: prove e pre-volo)."""
++    s = importlib.util.spec_from_file_location('nota_turno', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
++    m = importlib.util.module_from_spec(s)
++    s.loader.exec_module(m)
++    return m.ferma('lingua-check', testo, sessione)
++
++
+ def main():
+     try:
+         dati = json.load(sys.stdin)
+@@ -64,8 +85,12 @@ def main():
+     if dati.get('stop_hook_active'):
+         return 0
+     finale = dati.get('last_assistant_message')
+-    if not isinstance(finale, str) or not finale.strip() or not in_inglese(finale):
++    if not isinstance(finale, str) or not finale.strip():
+         return 0
++    if not in_inglese(finale):
++        riga = rimanda(finale)
++        return 2 if riga and nota(f'Rimandi a domani senza un perché: «{riga[:90]}». Si può fare subito? Fallo adesso. Sennò scrivi '
++                                  'il motivo nella stessa riga (REGOLE.md «Prova»).', str(dati.get('session_id') or '')) else 0
+     print('Messaggio per Mario in inglese (E139): riscrivilo tutto in italiano, frasi corte. '
+           'Codice, comandi e nomi tecnici possono restare come sono.', file=sys.stderr)
+     return 2
 diff --git a/tools/domanda.py b/tools/domanda.py
 index cffd002..5c7f01d 100644
 --- a/tools/domanda.py
@@ -473,7 +536,7 @@ index cffd002..5c7f01d 100644
              dove = inizio + 1
              while dove < fine and righe[dove].strip() and not righe[dove].startswith('- '):
 diff --git a/tools/fine-turno.py b/tools/fine-turno.py
-index 3d2d009..574b24f 100644
+index 3d2d009..3276f0a 100644
 --- a/tools/fine-turno.py
 +++ b/tools/fine-turno.py
 @@ -188,6 +188,7 @@ def main():
@@ -484,6 +547,17 @@ index 3d2d009..574b24f 100644
      con_domanda = dict(dati, last_assistant_message='✅ FATTO: fatto e provato.\n\n❓ DOMANDE\n**DOMANDA**\n1 · sì\n2 · no')
      senza_esito, devo = richieste(progetto, sessione)
      with ThreadPoolExecutor(max_workers=len(GUARDA)) as insieme:
+@@ -233,6 +234,10 @@ def main():
+         nel_turno = tg.titoli_del_turno(registro) if registro else []
+         if giusto == titolo and (nel_turno or not chiede):
+             giusto = ''
++        lungo = modulo('titolo_forma', '.claude', 'hooks', 'titolo-forma.py').controlla(giusto) if giusto and arg.cosa else ''
++        if lungo.startswith('cosa fa'):  # sennò il titolo proposto qui lo rifiuta titolo-forma.py (due volte il 23/12)
++            da_fare.append(f'titolo: {lungo}: rilancia con --cosa più corto')
++            giusto = ''
+     pezzi = [dopo] if dopo else []
+     if da_fare:
+         pezzi.append('DA SISTEMARE PRIMA:\n' + '\n'.join('- ' + x for x in da_fare))
 diff --git a/tools/registro.py b/tools/registro.py
 index e3fe4e7..f197da9 100644
 --- a/tools/registro.py
@@ -583,10 +657,19 @@ index 5824571..9ec20f4 100644
      f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
  VISTA = os.path.join(GITDIR, "riproposta-vista.json")
 diff --git a/tools/test-fine-turno.py b/tools/test-fine-turno.py
-index bd054b0..50ab025 100644
+index bd054b0..b031ad8 100644
 --- a/tools/test-fine-turno.py
 +++ b/tools/test-fine-turno.py
-@@ -200,6 +200,22 @@ controlla(out2 == out, "piano: rilanciato nello stesso turno, uguale", out2)
+@@ -91,6 +91,8 @@ VECCHIA = f"- 01/12 · 📒 Prova r1 · 📮 B5 · ❓ la vecchia: 1 · Sì · 2
+ NUOVA = f"- {OGGI} · 📒 Prova r1 · 📮 B9 · ❓ la nuova: 1 · Blu · 2 · Rosso"
+ aspetta(NUOVA, VECCHIA)
+ salva()
++c, out, err = lancia("--domanda", "B9", "--cosa", "scegli il colore del tasto")
++controlla(c == 1 and "TITOLO (set" not in out and "al massimo 3 parole" in out, "«cosa fa» troppo lungo: lo dice qui, non propone un titolo che titolo-forma.py rifiuta (23/12)", out + err)
+ c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
+ controlla(c == 1 and "TITOLO (set_session_title): 📒 🧩 Prova r1 ❓2 · scegli colore" in out, "domanda nuova: titolo giallo, col conto e il «cosa fa»", out + err)
+ controlla("🔁 DOMANDA B5" in out and "\n21 · Sì" in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
+@@ -200,6 +202,22 @@ controlla(out2 == out, "piano: rilanciato nello stesso turno, uguale", out2)
  os.utime(MSG, (4000, 4000))
  c, out, err = lancia()
  controlla("📋 Piano di lavoro: 1 aperte (1 in coda) (le stesse di prima)" in out and "\n1. " not in out, "Mario ha scritto, coda uguale: una riga", out + err)
