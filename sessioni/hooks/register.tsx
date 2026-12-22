@@ -2527,27 +2527,45 @@ const corta = (c: Pick<Cosa, 'tipo' | 'titolo' | 'testo'>): boolean =>
   (c.tipo === 'domanda' || c.tipo === 'decisiva') && quantoDice(c.testo) < 2 && codiceDi(c) !== ''
 // `gia` = cose già lette. Le corte prendono il testo intero dal messaggio di prima con lo stesso codice (Mario 22/12 20:0x:
 // tre decisive senza scelte, perché l'ultimo messaggio le nominava soltanto).
-async function blocchiDi($: EngineInterface, s: Sessione, gia: readonly Cosa[] = []): Promise<Cosa[]> {
+// `solo` = il codice chiesto da solo («/sessioni b342»): si cerca più indietro, perché la domanda può avere giorni (Mario 22/12
+// 20:17, usciva «solo il titolo»: la ricerca si fermava ai messaggi finali anche quando il testo non c'era).
+const intere = new Map<string, Pick<Cosa, 'titolo' | 'testo'>>() // testi già trovati, per non rileggere ogni volta
+const PAGINE_SOLA = 30
+const ENTRO_MS = 8_000 // tempo massimo della ricerca indietro; una domanda sola può aspettare di più
+async function blocchiDi($: EngineInterface, s: Sessione, gia: readonly Cosa[] = [], solo = ''): Promise<Cosa[]> {
   let cose: Cosa[] = [...gia]
-  let letti = 0
+  const inizio = await $.clock.now()
+  const manca = (c: Cosa): boolean => corta(c) && (!solo || codiceDi(c).toLowerCase() === solo)
   const basta = (ev: any, testo: string): boolean => {
     if (!testo) return false
-    letti++
     const pezzi = estraiCose(testo, nomeNelTitolo(s)).filter(x => x.tipo !== 'controllo')
     if (pezzi.length === 0) return false
     if (cose.length === 0) cose = comeCose(s, pezzi, { testo, msg: String(ev?.uuid ?? ''), quando: String(ev?.created_at ?? ''), tasti: [] })
     else cose = cose.map(c => {
       const intera = corta(c) ? pezzi.find(p => codiceDi(p) === codiceDi(c) && quantoDice(p.testo) > quantoDice(c.testo)) : undefined
+      if (intera) intere.set(`${s.id}:${codiceDi(c)}`, { titolo: intera.titolo, testo: intera.testo })
+
       return intera ? { ...c, titolo: intera.titolo, testo: intera.testo } : c
     })
 
-    return !cose.some(corta)
+    return !cose.some(manca)
   }
-  const fine = await chiama($, 'list_events', { session_id: s.id, kinds: ['result'], limit: 100 }).catch(() => null)
-  for (const ev of (Array.isArray(fine?.data) ? [...fine.data] : []).reverse()) if (basta(ev, testoFinale(ev))) return cose
-  if (letti > 0 && cose.length > 0) return cose
   let prima: string | undefined
-  for (let p = 0; p < PAGINE_EVENTI; p++) {
+  for (let p = 0; p < (solo ? 5 : 1); p++) {
+    const fine = await chiama($, 'list_events', { session_id: s.id, kinds: ['result'], limit: 100, ...(prima ? { before_id: prima } : {}) }).catch(() => null)
+    for (const ev of (Array.isArray(fine?.data) ? [...fine.data] : []).reverse()) if (basta(ev, testoFinale(ev))) return cose
+    prima = fine?.first_id
+    if (!fine?.has_more || !prima) break
+  }
+  cose = cose.map(c => {
+    const nota = corta(c) ? intere.get(`${s.id}:${codiceDi(c)}`) : undefined
+
+    return nota && quantoDice(nota.testo) > quantoDice(c.testo) ? { ...c, ...nota } : c
+  })
+  if (cose.length > 0 && !cose.some(manca)) return cose
+  prima = undefined
+  for (let p = 0; p < (solo ? PAGINE_SOLA : PAGINE_EVENTI); p++) {
+    if (p > 0 && (await $.clock.now()) - inizio > ENTRO_MS * (solo ? 3 : 1)) break
     const j = await chiama($, 'list_events', { session_id: s.id, kinds: ['assistant'], limit: 100, ...(prima ? { before_id: prima } : {}) })
     const eventi: any[] = Array.isArray(j?.data) ? j.data : []
     for (let i = eventi.length - 1; i >= 0; i--) {
@@ -2606,15 +2624,16 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
   await nomeQuesta($, tutte)
   const perId = new Map(tutte.map(s => [s.id, s] as const))
   const lette = { ...(await read($, cose)) }
+  const solo = /^\s*([a-z]{1,2}\d{1,4})\s*$/i.exec(args)?.[1]?.toLowerCase() ?? ''
   const mute = Object.keys(lette).map(id => perId.get(id)).filter((s): s is Sessione =>
     !!s && /WORKING/.test(s.secchio) && domande(s.titolo) > 0 && lette[s.id]!.cose.every(c => c.titolo.startsWith('Ha ')))
   await aGruppi(mute, INSIEME, async s => {
-    const trovate = await blocchiDi($, s).catch(() => [])
+    const trovate = await blocchiDi($, s, [], solo).catch(() => [])
     if (trovate.length) lette[s.id] = { ...lette[s.id]!, cose: trovate }
   })
-  const corte = Object.keys(lette).map(id => perId.get(id)).filter((s): s is Sessione => !!s && !mute.includes(s) && lette[s.id]!.cose.some(corta))
+  const corte = Object.keys(lette).map(id => perId.get(id)).filter((s): s is Sessione => !!s && !mute.includes(s) && lette[s.id]!.cose.some(c => corta(c) && (!solo || codiceDi(c).toLowerCase() === solo)))
   await aGruppi(corte, INSIEME, async s => {
-    lette[s.id] = { ...lette[s.id]!, cose: await blocchiDi($, s, lette[s.id]!.cose).catch(() => lette[s.id]!.cose) }
+    lette[s.id] = { ...lette[s.id]!, cose: await blocchiDi($, s, lette[s.id]!.cose, solo).catch(() => lette[s.id]!.cose) }
   })
   await segna('domande di chi lavora')
   const via = new Set(await read($, fatte))

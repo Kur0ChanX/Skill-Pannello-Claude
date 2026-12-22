@@ -6,7 +6,7 @@ import { azzeraPasso, coloreDelTitolo, coseDi, nomeENumero, stessaChat, superate
 
 const ORA = Date.parse('2026-12-22T11:00:00Z')
 const fa = (minuti: number): string => new Date(ORA - minuti * 60_000).toISOString()
-type Finta = { id: string; title: string; status_bucket: string; min: number; repo: string; testo?: string; finale?: string; prima?: string[]; stato?: string; adesso?: Record<string, unknown> } // adesso: com'è davvero, se la lista è rimasta indietro
+type Finta = { id: string; title: string; status_bucket: string; min: number; repo: string; testo?: string; finale?: string; prima?: string[]; mezzo?: string[]; stato?: string; adesso?: Record<string, unknown> } // adesso: com'è davvero, se la lista è rimasta indietro
 const ORDINI = '❓ DOMANDE\n**DOMANDA B38 · Disattivare una persona: cosa succede ai suoi ordini?**\nQuando una persona lascia il lavoro, i suoi ordini restano nello storico.\n1 · **Restano col suo nome** (il mio consiglio)\n2 · **Passano a chi gestisce**\n3 · **Decido volta per volta**'
 const CHAT: Finta[] = [
   { id: 'session_a', repo: 'RVC', title: '🛎️ 🔴 Video r4 · ferma', status_bucket: 'SESSION_STATUS_BUCKET_FAILED', min: 12 },
@@ -37,6 +37,13 @@ export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = 
     if (e.tool === 'list_events') {
       const c = chat.find(x => x.id === a.session_id)
       if (a.kinds?.[0] === 'result') return di({ data: c?.finale ? [...(c.prima ?? []), c.finale].map((r, i) => ({ created_at: fa(c.min), uuid: 'f' + i, result: { subtype: 'success', result: r } })) : [], has_more: false })
+      if (c?.mezzo) {
+        const tutti = c.mezzo.map((t, i) => ({ id: 'e' + i, created_at: fa(c.min), assistant: { uuid: 'z' + i, message: { content: [{ type: 'text', text: t }] } } }))
+        const fine = a.before_id ? tutti.findIndex(x => x.id === a.before_id) : tutti.length
+        const pagina = tutti.slice(Math.max(0, fine - 100), fine)
+
+        return di({ data: pagina, first_id: pagina[0]?.id, has_more: fine > 100 })
+      }
       return di({ data: c?.testo ? [{ created_at: fa(c.min), assistant: { uuid: 'm-' + c.id, message: { content: [{ type: 'text', text: c.testo }] } } }] : [], has_more: false })
     }
 
@@ -201,6 +208,20 @@ describe('il pannello montato', () => {
     expect(sola).toContain('📌 Di cosa parliamo: oggi lo vede solo chi la sposta, gli altri se ne accorgono dopo.')
     expect(sola).toContain('💡 Consiglio: la 2, perché basta.')
     expect((await $.command.run({ command: 'sessioni', args: 'b999' })).text).toContain('Non trovo la domanda B999')
+  })
+  test('la domanda intera si trova anche fuori dai messaggi finali, e indietro di giorni se si chiede quella sola (Mario 22/12 20:17, B342: «solo il titolo»)', async ($, on) => {
+    const breve = '⚠️ Aspettano te: 2\n- 🛑 RVC Main r81 · B342 · Chi sposta una camera\n- 🛑 RVC Main r81 · B359 · Carta a garanzia'
+    const intera = (b: string) => `❓ DOMANDE\n**DOMANDA ${b} 🛑 · Domanda intera ${b}?**\n📌 Di cosa parliamo: testo di ${b}.\n1 · **Tutti**\n2 · **Solo i capi**\n\n💡 Consiglio: la 2, perché basta.`
+    const cronaca = (n: number) => Array.from({ length: n }, (_, i) => `Leggo il file ${i}.`)
+    const main: Finta = { id: 'session_m', repo: 'RVC', title: '🛎️ 🟢 RVC Main r81 ❓2 · apertura', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1, testo: 'Leggo.', finale: breve,
+      mezzo: [intera('B359'), ...cronaca(1500), intera('B342'), ...cronaca(150)] }
+    mondo(on, [main], [], true, 'mobile')
+    const tutte = (await $.command.run({ command: 'sessioni', args: 'rvc' })).text ?? ''
+    expect(tutte).toContain('Domanda intera B342?')
+    expect(tutte).toContain('- **1** · Tutti\n- **2** · Solo i capi ← consiglio')
+    const lontana = (await $.command.run({ command: 'sessioni', args: 'b359' })).text ?? ''
+    expect(lontana).toContain('testo di B359.')
+    expect(lontana).toContain('e scrivi `B359: 1`')
   })
   test('la capo con la sigla nel titolo riconosce le sue righe senza sigla', () => {
     expect(stessaChat('Main r78', '🛎️ 🟢 RVC Main r79 ❓8 · prove')).toBe(true)
