@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 01:42 · 01WTjqUtM4X1
-Il vantaggio di aver creato questa cosa della lista delle cose da fare per non perderle, quindi abbiamo detto cose fatte, cose parzialmente fatte. Il vantaggio però deve essere che lui va avanti da solo, cioè non c'è bisogno che glielo devo dire io, sa già cosa deve fare con le sue priorità, se no non ha senso, se no in un progetto metto un agente che mi dice controllami quello che hai da fare e lui lo fa, cioè se no non avrebbe senso, deve essere autonomo a capire cosa ha da fare.
-
 ## 2026-12-22 01:55 · 01WTjqUtM4X1
 continua da solo tutto
 
@@ -123,3 +120,6 @@ come hai fatto qui ma migliorando ulteriormente
 
 ## 2026-12-22 17:40 · 01WTjqUtM4X1
 sì, in tutte le chat e nel pannello
+
+## 2026-12-22 17:43 · 01WTjqUtM4X1
+Se clicco la domanda mi apre questa pagina, non mi apre la pagina della sessione che mi fa vedere la domanda.
