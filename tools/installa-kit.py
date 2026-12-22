@@ -89,6 +89,20 @@ def con_ereditate(attuale, kit):
     return attuale[:i] + ("" if i == 0 or attuale[:i].endswith("\n\n") else "\n") + blocco + attuale[i:]
 
 
+def nate_qui(progetto, kit):
+    """True se le lezioni ereditate del kit vengono da QUESTO progetto («… ereditate da <nome>», nome = repo di origin): il
+    suo diario le ha già coi suoi numeri, la sezione sarebbe doppia (visto in RVC col Kit 105, 22/12/2026)."""
+    da = re.search(r"^" + re.escape(EREDITATE) + r" da (\S+)", kit, re.M)
+    if not da:
+        return False
+    try:
+        url = subprocess.run(["git", "config", "--get", "remote.origin.url"], cwd=progetto, capture_output=True, text=True,
+                             timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return url.rstrip("/").removesuffix(".git").replace(":", "/").split("/")[-1].lower() == da[1].lower()
+
+
 def leggi_progetto(progetto, rel):
     try:
         with open(os.path.join(progetto, rel), encoding="utf-8", newline="") as f:
@@ -283,7 +297,7 @@ def giudica(base, kit, tolti, storico):
         elif tipo == "solo-se-manca":
             if A is None:
                 g["scrivere"][rel] = K
-            elif rel == ERRORI and At is not None and con_ereditate(At, Kt) != At:  # D1 lettera n
+            elif rel == ERRORI and At is not None and con_ereditate(At, Kt) != At and not nate_qui(base, Kt):  # D1 lettera n
                 g["scrivere"][rel] = con_ereditate(At, Kt).encode("utf-8")
         elif A is None:
             if sorvegliante(rel) and not annunciato:

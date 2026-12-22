@@ -22,8 +22,10 @@ import sys
 sys.dont_write_bytecode = True  # un __pycache__ in tools/ sarebbe un file fuori dagli elenchi (di là non c'è .gitignore)
 KP = 'docs/kit-progetto/'
 MANIFESTO, REGOLE, NOMI = KP + 'MANIFESTO.json', KP + 'REGOLE.md', 'casa/nomi-privati.txt'
-ELENCHI = ('casa/elenco.txt', 'casa/fuori-dal-kit.txt', 'casa/tolti.txt', 'casa/modelli/valori-finti.json')
-ROBOT = ('tools/manifesto-kit.py', 'tools/test-manifesto-kit.py', 'tools/test-kit-pulito.py', 'tools/pubblica-kit.py')
+ELENCHI = ('casa/elenco.txt', 'casa/fuori-dal-kit.txt', 'casa/tolti.txt', 'casa/modelli/valori-finti.json',
+           'casa/host-permessi.txt', 'casa/pulito-eccezioni.txt')  # le ultime due: la pulizia (test-kit-pulito.py) che il robot di là fa su sé stesso
+ROBOT = ('tools/manifesto-kit.py', 'tools/test-manifesto-kit.py', 'tools/test-kit-pulito.py', 'tools/pubblica-kit.py',
+         'tools/classe-cambio.py')  # l'ultimo lo legge test-manifesto-kit.py (caso 23)
 DI_LA = (KP + 'VERSIONE', MANIFESTO, KP + 'IMPRONTE.txt', 'casa/pubblicata.json', 'casa/esito.json', 'README.md', 'LICENSE', '.gitignore')
 DI_LA_CARTELLE = ('.git/', '.github/')
 VIETATI = ('archivio/', 'proposte/', 'sessioni/', '.git/', '.github/', 'docs/')

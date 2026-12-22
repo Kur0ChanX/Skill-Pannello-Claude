@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 00:19 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 09:15 ora italiana)
 
-Sì, ma se non metto un verbo al futuro tu non le salvi? Cioè come funziona? Ho paura che ci dimentichiamo qualcosa se ci vuole per forza un verbo al futuro da parte mia.
+si aggiungi anche che nei titoli delle sessioni imqueste correzioni casa del kit è il mail però non chiamarlo mainnmanlui e come se lo fosse poi prima di ogni main scrivi in nome del progetto corto o PIT= pronti in tavola o RVC o SPA ecc main invece della parallela della casa può essere chiamato skill è non è un main ma effettua funzioni di casa in questo caso skill poi dopo il punto di domanda c'è un numero , sono il numero di domande? ed è corretto? controlla il tutto accuratamente poi prima metti la emogi del progetto poi il colore e verifica se funzionano bene i colori e se pesano troppi token i cambi colore e verifica anche il resto dalla foto se ti va bene
