@@ -1,0 +1,39 @@
+diff --git a/.claude/hooks/guardia.py b/.claude/hooks/guardia.py
+index 4d2407c..6e86c94 100644
+--- a/.claude/hooks/guardia.py
++++ b/.claude/hooks/guardia.py
+@@ -63,7 +63,7 @@ LETTORE_CF = r"^\s*(?:cd\s+[\w./-]+\s*&&\s*)?node\s+tools/cloudflare/lettore\.mj
+ CHIAVE_CF = r"CLOUDFLARE_LETTURA"
+ RETE = (r"(?:^|[\s;&|(`/=])(?:curl|wget|https?|nc|ncat|netcat|socat|openssl|telnet|ssh|python3?|node|npx|deno|bun"
+         r"|chromium|chrome|google-chrome|playwright|lynx|w3m|links|aria2c)\b")
+-STAMPA_AMBIENTE = INIZIO + r"(?:env|printenv|export\s+-p|declare\s+-[a-zA-Z]*x|set)\s*(?:$|[|;&>)])"
++STAMPA_AMBIENTE = INIZIO + r"(?<![\w.]\()(?:env|printenv|export\s+-p|declare\s+-[a-zA-Z]*x|set)\s*(?:$|[|;&>)])"   # non «nome(set)» di Python
+ # Parole che fanno saltare i workflow di un push (documentazione di GitHub Actions, «Skipping workflow runs»).
+ SALTA_CI = r"\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks:\s*true"
+ 
+diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
+index 4d2407c..6e86c94 100644
+--- a/kit/hooks/guardia.py
++++ b/kit/hooks/guardia.py
+@@ -63,7 +63,7 @@ LETTORE_CF = r"^\s*(?:cd\s+[\w./-]+\s*&&\s*)?node\s+tools/cloudflare/lettore\.mj
+ CHIAVE_CF = r"CLOUDFLARE_LETTURA"
+ RETE = (r"(?:^|[\s;&|(`/=])(?:curl|wget|https?|nc|ncat|netcat|socat|openssl|telnet|ssh|python3?|node|npx|deno|bun"
+         r"|chromium|chrome|google-chrome|playwright|lynx|w3m|links|aria2c)\b")
+-STAMPA_AMBIENTE = INIZIO + r"(?:env|printenv|export\s+-p|declare\s+-[a-zA-Z]*x|set)\s*(?:$|[|;&>)])"
++STAMPA_AMBIENTE = INIZIO + r"(?<![\w.]\()(?:env|printenv|export\s+-p|declare\s+-[a-zA-Z]*x|set)\s*(?:$|[|;&>)])"   # non «nome(set)» di Python
+ # Parole che fanno saltare i workflow di un push (documentazione di GitHub Actions, «Skipping workflow runs»).
+ SALTA_CI = r"\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks:\s*true"
+ 
+diff --git a/tools/test-guardia.py b/tools/test-guardia.py
+index 91abf65..130fb14 100644
+--- a/tools/test-guardia.py
++++ b/tools/test-guardia.py
+@@ -68,6 +68,8 @@ BASH = [
+     ("cd /home/user/RVC && node tools/pocket/lettore.mjs osserva --uscita /tmp/p > /tmp/p.log 2>&1", "passa"),
+     ("grep -n hotelcinquestelle docs/DA-FARE.md", "passa"), ("[ -n \"$POCKET_URL\" ] && echo sì", "passa"),
+     ("env CI=1 npm run prove > /tmp/p.log 2>&1", "passa"), ("set -e; npm ci", "passa"),
++    # C19 G8 (22/12): «nome(set)» è una chiamata di Python scritta in un heredoc, non il comando `set` fra parentesi
++    ("python3 -I - <<'E'\nd = collections.defaultdict(set)\nE", "passa"), ("x=$(set)", "deny"), ("(set)", "deny"), ("echo a; (env)", "deny"),
+     ("git commit -m 'Pocket: guardia di hotelcinquestelle'", "passa"),
+     # F04: mai «[skip ci]» nei commit (i workflow su push hanno già `paths`; nello squash GitHub lo incolla e main non pubblica)
+     ("git commit -m 'Archivio 510: tetto delle parole [skip ci]'", "deny"), ("git add -A && git commit -qm 'Catene: x [skip ci]'", "deny"),
