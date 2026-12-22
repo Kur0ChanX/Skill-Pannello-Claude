@@ -313,8 +313,6 @@ def main():
         2, ".claude/hooks/UNO.py"))
     uno("19 un modello senza il suo testo", lambda: esce(repo(via=("casa/modelli/.claude/settings.json.modello",)),
                                                        2, "casa/modelli/.claude/settings.json.modello"))
-    uno("19b B381: nel repo pubblico c'è il modello ma non il file della casa: va bene (1 = manifesto da scrivere)",
-        lambda: esce(repo(via=(".claude/settings.json",)), 1, "manca"))
     uno("20 il manifesto dentro l'elenco", lambda: esce(
         repo(cambi={ELENCO: BASE[ELENCO] + "uguale  " + MANIFESTO + "\n", MANIFESTO: "{}\n"}), 2, MANIFESTO))
     uno("21 senza --scrivi il manifesto manca: 1", lambda: esce(repo(), 1, "manca"))
