@@ -48,7 +48,7 @@ describe('un progetto solo', () => {
     expect(t).toContain('❓ **B38 · Disattivare una persona: cosa succede ai suoi ordini?**')
     expect(t).toContain('quando una persona lascia il lavoro.')
     expect(t).toContain('- **1** · Restano col suo nome ← consiglio')
-    expect(t).toContain('👉 [Rispondi in «Main»](https://claude.ai/code/session_x)')
+    expect(t).toContain('👉 [Apri «Main»](https://claude.ai/code/session_x) e scrivi `B38: 1`')
     expect(t).not.toContain('RVC')
   })
   test('5 per pagina, col comando per la pagina dopo; una pagina che non c\'è dà l\'ultima', () => {

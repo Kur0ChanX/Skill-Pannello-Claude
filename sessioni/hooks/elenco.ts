@@ -102,7 +102,32 @@ function contesto(v: Voce): string {
   const spilla = pulite.map(r => /^📌?\s*Di cosa parliamo\s*:\s*(.+)$/iu.exec(r)?.[1]).find(Boolean)
   const altra = pulite.find(r => r.length > 25 && !/^(?:\d+\s*[·.)]|💡|📌|❓|A cosa serve|⚙️|[─-]{3})/u.test(r) && norma(r) !== norma(v.titolo))
 
-  return accorcia(spilla ?? altra ?? '', 170)
+  return accorcia(spilla ?? altra ?? '', 260)
+}
+
+// Come si risponde SENZA cercare la domanda (Mario 22/12 20:10: «clicco lì, mi va la sessione, però poi la domanda non la
+// trovo»): il link apre la chat ma non un suo punto; il codice basta, la chat sa di quale domanda si parla.
+function comeRispondere(v: Voce, codice: string, quante: number): string {
+  if (v.qui) return codice && quante ? `*È in questa chat: scrivi qui sotto* \`${codice}: 1\` *(o l'altro numero).*` : '*È in questa chat: rispondi qui sotto.*'
+  if (!codice) return `👉 ${collega(`Rispondi in «${v.chat}»`, v.link)}`
+  const apri = `👉 ${collega(`Apri «${v.chat}»`, v.link)}`
+  if (v.tipo === 'passo') return `${apri}. Quando hai fatto scrivi \`${codice} fatto\`.`
+
+  return quante ? `${apri} e scrivi \`${codice}: 1\` (o l'altro numero). Non serve cercarla.` : `${apri} e scrivi \`${codice}?\`: te la riscrive intera in fondo.`
+}
+
+// «/sessioni b342»: una domanda sola, con tutto il suo testo.
+function tutta(v: Voce, comando: string): string {
+  const { codice: scritto, frase } = pulisci(v.titolo)
+  const codice = scritto || (v.codice ?? '')
+  const corpo = v.testo.split('\n').slice(1).join('\n').trim()
+
+  return [
+    `### ${v.icona} ${v.progetto.toUpperCase()} · ${codice}`, `${SEGNO[v.tipo]} **${frase}**`,
+    // Una riga per capoverso: il telefono unirebbe le scelte una dietro l'altra.
+    ...(corpo ? [corpo.split('\n').map(r => r.trim()).filter(Boolean).join('\n\n')] : ["Nei messaggi della chat c'è solo il titolo."]),
+    comeRispondere(v, codice, scelte(v.testo).length), '---', `Le altre di questo progetto: \`/${comando} ${norma(v.progetto)}\``,
+  ].join('\n\n')
 }
 
 function intera(v: Voce): string {
@@ -118,7 +143,7 @@ function intera(v: Voce): string {
     `${SEGNO[v.tipo]} **${codice ? codice + ' · ' : ''}${accorcia(frase, 160)}**`,
     ...(spiega ? [spiega] : []),
     ...(s.length ? [s.map(x => `- **${x.n}** · ${accorcia(x.testo.replace(/\s*←\s*consiglio.*$/iu, ''), 90)}${x.consiglio || x.n === migliore || /←\s*consiglio/iu.test(`${x.testo} ${x.nota}`) ? ' ← consiglio' : ''}`).join('\n')] : []),
-    v.qui ? '*È in questa chat: rispondi qui sotto.*' : `👉 ${collega(`Rispondi in «${v.chat}»`, v.link)}`,
+    comeRispondere(v, codice, s.length),
   ].join('\n\n')
 }
 
@@ -138,7 +163,9 @@ export function paginaProgetto(g: Gruppo, pagina: number, chiave: string, comand
     return altre > 0 ? `«${chat}» ne segna ${altre + sue.length}: ${altre === 1 ? "l'altra la trovi" : `le altre ${altre} le trovi`} aprendo la chat.` : ''
   }).filter(Boolean)
 
-  return [`${testata(g)} · ${g.voci.length}${pagine > 1 ? ` · pagina ${p} di ${pagine}` : ''}`, pezzo.map(intera).join('\n\n---\n\n'), '---', ...inPiu, coda].join('\n\n')
+  const esempio = pezzo.map(v => pulisci(v.titolo).codice || (v.codice ?? '')).find(Boolean)
+
+  return [`${testata(g)} · ${g.voci.length}${pagine > 1 ? ` · pagina ${p} di ${pagine}` : ''}`, pezzo.map(intera).join('\n\n---\n\n'), '---', ...inPiu, ...(esempio ? [`Una domanda con tutto il testo: \`/${comando} ${esempio.toLowerCase()}\``] : []), coda].join('\n\n')
 }
 
 // «/sessioni», «/sessioni rvc», «/sessioni rvc 2», «/sessioni mod claude».
@@ -146,6 +173,11 @@ export function rispondi(voci: readonly Voce[], lavorano: readonly Lavora[], arg
   const m = /^(.*?)(?:\s+(\d{1,2}))?$/u.exec(args.trim())
   const cerca = norma(m?.[1] ?? '')
   if (!cerca) return paginaIniziale(voci, lavorano, qui, comando)
+  if (/^[a-z]{1,2}\d{1,4}$/.test(cerca)) {
+    const sue = voci.filter(v => norma(pulisci(v.titolo).codice || (v.codice ?? '')) === cerca)
+
+    return sue.length ? sue.map(v => tutta(v, comando)).join('\n\n') : `Non trovo la domanda ${cerca.toUpperCase()}: forse hai già risposto.\n\nTutti i progetti: \`/${comando}\``
+  }
   const g = gruppi(voci, qui)
   const nomi = g.map(x => x.nome)
   const trovato = g.find(x => norma(x.nome) === cerca) ?? g.find(x => norma(x.nome).startsWith(cerca)) ?? g.find(x => norma(x.nome).includes(cerca))

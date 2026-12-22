@@ -192,7 +192,15 @@ describe('il pannello montato', () => {
       expect(text).toContain('B351 · Il tasto resta in alto o va in basso?')
       expect(text).toContain('Il consiglio della chat: 2 · in basso')
       expect(text.includes('ne segna 8: le altre 6')).toBe(progetto === 'rvc')
+      expect(text).toContain('e scrivi `B342: 1` (o l\'altro numero). Non serve cercarla.')
+      expect(text).toContain('e scrivi `B351?`: te la riscrive intera in fondo.')
+      expect(text).toContain('`/sessioni b342`')
     }
+    const sola = (await $.command.run({ command: 'sessioni', args: 'B342' })).text ?? ''
+    expect(sola).toContain('### 🛎️ RVC · B342')
+    expect(sola).toContain('📌 Di cosa parliamo: oggi lo vede solo chi la sposta, gli altri se ne accorgono dopo.')
+    expect(sola).toContain('💡 Consiglio: la 2, perché basta.')
+    expect((await $.command.run({ command: 'sessioni', args: 'b999' })).text).toContain('Non trovo la domanda B999')
   })
   test('la capo con la sigla nel titolo riconosce le sue righe senza sigla', () => {
     expect(stessaChat('Main r78', '🛎️ 🟢 RVC Main r79 ❓8 · prove')).toBe(true)

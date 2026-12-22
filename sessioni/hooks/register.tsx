@@ -2675,7 +2675,7 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
   const qui = perId.get(questa)
   // L'app mette «sessioni: » davanti alla prima riga: un titolo lì mostrerebbe i «###».
   const n = voci.filter(v => v.tipo !== 'ferma').length
-  const pagina = `${args.trim() ? 'un progetto solo.' : n === 1 ? 'una cosa ti aspetta in tutto.' : `${n} cose ti aspettano in tutto.`}\n\n${rispondi(voci, lavorano, args, qui ? nomeCorto(nomeProgetto(qui.progetto)) : '', comando, [...conti.keys()].map(nomeCorto))}`
+  const pagina = `${/^\s*[a-z]{1,2}\d{1,4}\s*$/i.test(args) ? 'una domanda sola.' : args.trim() ? 'un progetto solo.' : n === 1 ? 'una cosa ti aspetta in tutto.' : `${n} cose ti aspettano in tutto.`}\n\n${rispondi(voci, lavorano, args, qui ? nomeCorto(nomeProgetto(qui.progetto)) : '', comando, [...conti.keys()].map(nomeCorto))}`
   const testo = vecchie && !args.trim() ? `${pagina}\n\n💤 ${vecchie === 1 ? 'Un\'altra chat ferma' : `Altre ${vecchie} chat ferme`} da più di 3 giorni, senza una domanda.` : pagina
 
   return vecchio ? `⚠️ Adesso le chat non si leggono: questo è l'elenco di prima.\n\n${testo}` : testo

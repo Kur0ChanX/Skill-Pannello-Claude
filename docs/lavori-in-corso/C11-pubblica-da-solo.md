@@ -36,5 +36,6 @@ Vicina alla scelta 1 della B422: la parte che non si annulla aspetta; in più la
 
 - 22/12 20:04 · Correzione PRONTA, non nel kit: `proposte/in-attesa/2026-12-22-C11-domanda-per-ultima.patch` (+ .md). test-da-solo.py: rossa senza, verde con. Trappola trovata: dopo il blocco `in_attesa` restava acceso e al pezzo dopo la sveglia non veniva più chiesta (corretto e provato). Il testo l'ho scritto io dalle parole di Mario (non Fable): dirglielo.
 - 22/12 20:08 · Giro intero nella copia con la correzione: 89 verdi su 90; la rossa era una mia nota del pannello col nome di un progetto (register.tsx), tolta e rifatta verde.
+- 22/12 20:12 · Piano ripassato: nessuna voce libera per Opus (le altre aspettano Mario, Fable o l'arrivo del kit nei progetti). Fatta la domanda B423, per ultima.
 
-PUNTO ESATTO (22/12 20:08): 1) Ripassare le voci libere del piano e segnare quelle che aspettano Mario. 2) PER ULTIMA la domanda: «metto nel kit questa correzione?» (patch in proposte/in-attesa/2026-12-22-C11-domanda-per-ultima.patch). Col sì: patch nel ramo, file del sì col numero B (nome libero, E78), scorta unita, push, attendi-kit.sh 119, git worktree remove di w-c11.
+PUNTO ESATTO (22/12 20:12): Risposta alla B423. Col sì: patch nel ramo (proposte/in-attesa/2026-12-22-C11-domanda-per-ultima.patch), file del sì 2026-12-22-C11-B423.md, scorta unita, push, attendi-kit.sh 119, git worktree remove di scratchpad/w-c11. Con la 2: togliere dalla skill la frase «Pubblica da solo».
