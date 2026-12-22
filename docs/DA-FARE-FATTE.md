@@ -29,3 +29,4 @@
 - 22/12 · C17 · **Progetto pubblico vuoto creato** (B383): Mario «b383 fatto» e «non ho messo add readme»; nome consigliato `kit-ynoy` (non ne ha detto un altro). Da vedere dalla chat del passo 4.
 - 22/12 · C17 · **Regola «Rami protetti» nel progetto pubblico e accesso dell'app Claude** (B390): Mario «390 fatto». Non letta da questa chat (non può leggere altri repo): la controlla la chat del passo 4.
 - 22/12 · C14 · **Tre correzioni** (B389 = 1, Mario 08:45): a) `.claude/conta-minuti.py` nella lista di `manda-kit.yml` (robot spento); b) `file-nuovi.py` lascia passare `docs/domande/B<n>.txt`; c) `riproponi.py` avvisa se una domanda non è mai passata da `domanda.py`. Prove rosse prima, verdi dopo. Escono col Kit 106. Misura il 29/12: 0 fermate a vuoto su `docs/domande/`.
+- 22/12 · C17 · **Accesso dell'app Claude rimesso** (B402): Mario «402 fatto» (All repositories); prova: `git push --dry-run` accettato.
