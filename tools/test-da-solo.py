@@ -352,6 +352,25 @@ c.stop(2)
 p8 = c.mario("poi guarda anche la pagina", 5)
 conta("7 promemoria", "P8 · aiutante in volo, Mario scrive: niente «metti la sveglia», dice che è in sottofondo",
       "metti la sveglia" not in p8 and "sottofondo" in p8 and contesto_valido(p8))
+def lancio(c, tid, testo, ferma=None):
+    """Un comando in sottofondo (forma vera del registro, 21/12 23:14) e, volendo, il TaskStop che lo ferma."""
+    c.aggiungi(riga("strumento", id=tid, inp={"command": "sleep 99", "run_in_background": True}),
+               {"type": "user", "isSidechain": False, "message": {"role": "user", "content": [
+                   {"type": "tool_result", "tool_use_id": tid, "content": testo, "is_error": False}]}})
+    return c.aggiungi(riga("strumento", nome="TaskStop", id="ts", inp={"task_id": ferma}), riga("risultato")) if ferma else c
+
+
+IN_SFONDO = "Command running in background with ID: bnu4sxqem. Output is being written to: /tmp/x.output."
+f7 = Chat(); f7.mario(ON)
+conta("7 promemoria", "comando in sottofondo fermato con TaskStop: non è più aperto, chiede la sveglia",
+      lancio(f7, "B1", IN_SFONDO, "bnu4sxqem").aggiungi(riga("claude", "Fermato.")).stop(3))
+f7 = Chat(); f7.mario(ON); lancio(f7, "B2", IN_SFONDO).aggiungi(riga("claude", "Lanciato.")).stop(3)
+f7.mario("poi guarda la pagina", 5)
+f7.aggiungi(riga("strumento", nome="TaskStop", id="ts", inp={"task_id": "bnu4sxqem"}), riga("risultato"), riga("claude", "Fermato."))
+conta("7 promemoria", "… anche fermato in un turno dopo", f7.stop(6))
+f7 = Chat(); f7.mario(ON)
+conta("7 promemoria", "… fermato un ALTRO lavoro: questo resta aperto",
+      not lancio(f7, "B3", IN_SFONDO, "b0000altro").aggiungi(riga("claude", "Fermato l'altro.")).stop(3))
 conta("7 promemoria", "P8 · ripartenza con l'aiutante ancora in volo: niente «la sveglia» da mettere",
       "la sveglia (send_later" not in run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 6))
 conta("7 promemoria", "P8 · arriva la fine dell'aiutante: la riga torna a dire «metti la sveglia»",
