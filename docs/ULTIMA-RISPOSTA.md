@@ -1,30 +1,18 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 11:05 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+✅ **FATTO**
+**Il Kit 112 è uscito**, con la correzione del difetto di RVC. L'ho controllato da fuori: 187 file giusti su 187.
 
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
-
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
-
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
+───
+💡 **PARERE**
+Al progetto privato mancano tre cose: il pannello (domanda qui sotto), RVC e Jona passati al nuovo indirizzo, e le Preferenze da rincollare. Quelle te le preparo a fine giornata.
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
 
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
+**DOMANDA B410 · Pubblico il pannello Sessioni 0.11.2?**
 
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
+📌 Di cosa parliamo: il pannello Sessioni è la colonna con l'elenco delle chat. Oggi si aggiorna leggendo questo progetto, che diventerà privato: da quel giorno non troverebbe più niente e resterebbe fermo per sempre. **A cosa serve:** la 0.11.2 legge da `kit-ynoy`, e un piccolo robot ce la manda da solo a ogni versione nuova.
 
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+- **1 · Sì, pubblicalo (consiglio).** Pro: i pannelli che hai già aperti si aggiornano da soli, senza rincollare niente. Contro: nel pannello pubblico restano i nomi di tre progetti (Pronti in …
