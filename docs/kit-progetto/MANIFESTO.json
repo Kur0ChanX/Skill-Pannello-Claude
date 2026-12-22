@@ -1,5 +1,5 @@
 {
- "impronta": "860225e9",
+ "impronta": "49cccd8d",
  "file": [
   {
    "percorso": ".claude/agents/analista.md",
@@ -69,7 +69,7 @@
   },
   {
    "percorso": ".claude/hooks/domande-chiare.py",
-   "sha256": "1ebae9e09c846d37144853d78f819e9db2a165c5cc4a10f9b5d6fb23430dbf7b",
+   "sha256": "55a487ccae3cfc41b209dfa63c8ed44e066518d0ab7d2ec69a192a1242126a12",
    "tipo": "uguale",
    "da": ".claude/hooks/domande-chiare.py"
   },
@@ -153,7 +153,7 @@
   },
   {
    "percorso": ".claude/hooks/nota-turno.py",
-   "sha256": "2ccd119a4c5cbfbc931fc29ffc4963893b86360de55c87aaf150bd8802f25166",
+   "sha256": "9a71864cfb6459ab4ea998d0a9fbf6c91c72412628840fc99948645bcf34401d",
    "tipo": "uguale",
    "da": ".claude/hooks/nota-turno.py"
   },
@@ -453,13 +453,13 @@
   },
   {
    "percorso": "docs/kit-progetto/REGOLE.md",
-   "sha256": "49e2a6c23f95adfeb8af78f48ea20e1e2f64268e79a10f71f0c55d139f6336e1",
+   "sha256": "98eb33297947a5210cbff3d80fda8a17a0eb298941056f07529deeba63b1d7c3",
    "tipo": "uguale",
    "da": "docs/kit-progetto/REGOLE.md"
   },
   {
    "percorso": "docs/kit-progetto/VERSIONE",
-   "sha256": "47e3a57a9b4f699ca822f6daec0b3103fc10709b54b50a516ab44ca2f144db07",
+   "sha256": "c4cb64688369495a26d2961700f3bd4c920b69810b5bcd2d692af9e36efc0f2f",
    "tipo": "uguale",
    "da": "docs/kit-progetto/VERSIONE"
   },
@@ -603,7 +603,7 @@
   },
   {
    "percorso": "tools/riproponi.py",
-   "sha256": "331c594253cdcf4997b10e1f4ad257761187472f966a6ba80eac952c8c8eeeb7",
+   "sha256": "d39768e3dcce49833dbd41c600753578680689fbf2e44a4653660e2ae401a4dd",
    "tipo": "uguale",
    "da": "tools/riproponi.py"
   },
@@ -711,7 +711,7 @@
   },
   {
    "percorso": "tools/test-domande-chiare.py",
-   "sha256": "f815ce0f35871aadab823290f051dc87479ddd14ef1631a02d280394c3f9e930",
+   "sha256": "e09ba37d8561a830b5d84f6b930df80bcd9e2c0df6faf6b208ecb31d08ddc3ee",
    "tipo": "uguale",
    "da": "tools/test-domande-chiare.py"
   },
@@ -843,7 +843,7 @@
   },
   {
    "percorso": "tools/test-nota-turno.py",
-   "sha256": "43313e6625cb19c05d997764a1d87a45cffe744d09b3a948d25eaae20bceeffd",
+   "sha256": "50faaa6b65cfe071f34a85bb91560150ca8489161b89229d774b7e41a409b056",
    "tipo": "uguale",
    "da": "tools/test-nota-turno.py"
   },
