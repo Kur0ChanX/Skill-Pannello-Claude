@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+# Prova di .claude/hooks/aperte.py (C16, B426, B427), chiamato da da-solo.py: «aperte» dà alla chat la lista di questo
+# progetto; al primo messaggio del giorno fine-turno.py torna a mostrarla intera; il controllo di chiusura, solo nella chat
+# capo, trova le cose che nessun elenco tiene ed è muto quando è tutto a posto. Progetto finto.
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+rossi = 0
+
+
+def controlla(vero, cosa):
+    global rossi
+    rossi += not vero
+    print(('ok ' if vero else 'ERRORE: ') + cosa)
+
+
+def scrivi(d, percorso, testo):
+    os.makedirs(os.path.dirname(os.path.join(d, percorso)), exist_ok=True)
+    with open(os.path.join(d, percorso), 'w', encoding='utf-8') as f:
+        f.write(testo)
+
+
+SANO = ('# Da fare\n## 0. Aspetta Mario\n- 20/12 · 🟡 Main r2 · 📮 B7 · ❓ C5: colore del bordo\n- 19/12 · 🔎 · 🟢 Main r2 · 📮 B6 · C5: prova mia\n\n'
+        '## 1. Claude da solo\n- 21/12 · C6 · Pannello nuovo, in coda\n')
+MALATO = SANO + '- 21/12 · C6 · Pulizia dei rami: correzione pronta, manca il sì di Mario\n'
+
+with tempfile.TemporaryDirectory() as d:
+    for c in ('.claude/hooks', 'tools'):
+        shutil.copytree(os.path.join(QUI, c), os.path.join(d, c), ignore=shutil.ignore_patterns('__pycache__', 'test-*'))
+    subprocess.run(['git', 'init', '-q', d], check=True)
+    scrivi(d, '.claude/progetto.json', '{"titoli": {"sigla": "ABC"}}')
+    scrivi(d, 'docs/DA-FARE.md', SANO)
+    scrivi(d, 'docs/lavori-in-corso/C5-bordo.md', '# C5 · Bordo\n')
+    registro = os.path.join(d, 'chat.jsonl')
+
+    def titolo(testo):
+        with open(registro, 'w', encoding='utf-8') as f:
+            f.write(json.dumps({'type': 'user', 'message': {'role': 'user', 'content': 'ciao'}}) + '\n')
+            f.write(json.dumps({'type': 'assistant', 'message': {'role': 'assistant', 'content': [
+                {'type': 'tool_use', 'id': 't1', 'name': 'mcp__claude-code-remote__set_session_title',
+                 'input': {'session_id': 'session_01A', 'title': testo}}]}}, ensure_ascii=False) + '\n')
+            f.write(json.dumps({'type': 'user', 'message': {'role': 'user', 'content': [
+                {'type': 'tool_result', 'tool_use_id': 't1', 'content': '{"ok": true}'}]}}) + '\n')
+
+    def manda(testo, giorno='2026-12-22', **altro):
+        r = subprocess.run([sys.executable, '-I', os.path.join(d, '.claude/hooks/da-solo.py'), 'prompt'], capture_output=True, text=True, timeout=30,
+                           input=json.dumps({'prompt': testo, 'session_id': 's1', 'cwd': d, 'transcript_path': registro, **altro}),
+                           env=dict(os.environ, CLAUDE_PROJECT_DIR=d, APERTE_OGGI=giorno, DA_SOLO_ORA='2026-12-22T10:00:00+00:00'))
+        return json.loads(r.stdout)['hookSpecificOutput']['additionalContext'] if r.stdout.strip() else ''
+
+    def buchi():
+        r = subprocess.run([sys.executable, '-I', os.path.join(d, '.claude/hooks/aperte.py'), 'buchi'], capture_output=True, text=True, timeout=30,
+                           env=dict(os.environ, CLAUDE_PROJECT_DIR=d, APERTE_OGGI='2026-12-22'))
+        return r.stdout.strip()
+
+    def ricordo(metti=False):
+        """Ciò che fine-turno.py ricorda di aver già mostrato: `metti` lo scrive, sennò dice se c'è ancora."""
+        file = [os.path.join(d, '.git', n) for n in ('fondo-visto.json', 'ti-devo-visto.json')]
+        if metti:
+            for f in file:
+                open(f, 'w').write('{}')
+        return all(os.path.exists(f) for f in file)
+
+    titolo('🔔 🟢 ABC Main r2 · bordo')
+    n = manda('aperte')
+    controlla('B7' in n and 'Aspettano te' in n, '«aperte»: le cose di questo progetto')
+    controlla('list_sessions' not in n, 'le altre chat non si leggono (B427 = 2)')
+    controlla('B6' not in n, 'le prove 🔎 non sono cose di Mario')
+    controlla(all('B7' in manda(t) for t in ('Aperte?', 'cose aperte', 'domande aperte', 'Cosa è rimasto aperto?')), 'altri modi di scriverlo')
+    controlla(all('B7' not in manda(t) for t in ('aperte le finestre?', 'le domande aperte vanno chiuse', 'apri')), 'una frase normale non è il comando')
+
+    ricordo(True)
+    controlla(manda('sistema il bordo', '2026-12-23') == '' and not ricordo(), 'primo messaggio del giorno: la lista torna intera, senza testo in più')
+    ricordo(True)
+    controlla(manda('e adesso il titolo', '2026-12-23') == '' and ricordo(), 'secondo messaggio dello stesso giorno: resta corta')
+    controlla(manda('<task-notification>finito</task-notification>', '2026-12-24') == '' and ricordo(), 'un avviso del sistema non è Mario')
+    controlla(manda('da solo: riprendi dal punto esatto', '2026-12-24') == '' and ricordo(), 'la mia sveglia non è Mario')
+    controlla(manda('brief', '2026-12-24', agent_id='a1') == '' and ricordo(), 'il brief di un aiutante non conta')
+    controlla(manda('ciao', '2026-12-24') == '' and not ricordo(), 'gli avvisi non hanno consumato la volta di Mario')
+
+    controlla(buchi() == 'Niente buchi.', 'nessun buco')
+    scrivi(d, 'docs/DA-FARE.md', MALATO)
+    scrivi(d, 'docs/lavori-in-corso/C9-perso.md', '# C9 · Perso\n')
+    scrivi(d, 'proposte/in-attesa/2026-12-20-C6-rami.md', 'pronta')
+    b = buchi()
+    controlla('C9-perso' in b, 'lavoro senza voce')
+    controlla('C6-rami' in b, 'proposta senza domanda')
+    controlla('Pulizia dei rami' in b, 'voce che aspetta Mario fuori dal suo elenco')
+    controlla('C5-bordo' not in b and len(b.split('\n')) == 3, 'solo i tre buchi veri')
+    scrivi(d, 'proposte/uscite.txt', '## Da parte\n- 22/12/2026 10:00 · uno\n- 20/12/2026 10:00 · due\n\n## Uscite\n- 01/12/2026 10:00 · vecchia\n')
+    controlla('1 pezzi del kit da parte' in buchi(), 'casa del kit: un pezzo da parte da 2 giorni si dice')
+    os.remove(os.path.join(d, 'proposte', 'uscite.txt'))
+    titolo('🔔 🟢 Colori r4 · tinte')
+    controlla(manda('ciao', '2026-12-25') == '', 'una chat che non è la capo: niente controllo')
+    controlla('B7' in manda('aperte', '2026-12-25'), 'ma «aperte» funziona in ogni chat')
+    titolo('🔔 🟢 ABC Main r2 · bordo')
+    controlla('CONTROLLO DI CHIUSURA' in manda('ciao', '2026-12-26'), 'nella chat capo i buchi arrivano a Claude')
+    n = manda('aperte', '2026-12-27')
+    controlla('CONTROLLO DI CHIUSURA' in n and 'B7' in n, '«aperte» come primo messaggio del giorno: lista e buchi insieme')
+    controlla('CONTROLLO DI CHIUSURA' not in manda('aperte', '2026-12-27'), 'i buchi una volta sola al giorno')
+    controlla('send_later' not in manda('aperte', '2026-12-27'), 'chat ferma: niente sveglia')
+    manda('continua da solo', '2026-12-27')
+    n = manda('ecco', '2026-12-28')
+    controlla('CONTROLLO DI CHIUSURA' in n and 'send_later' in n, 'col modo «da solo» acceso escono tutti e due gli avvisi')
+    controlla('send_later' in manda('aperte', '2026-12-28'), '«aperte» non ferma chi lavora da solo')
+    os.remove(os.path.join(d, 'docs', 'DA-FARE.md'))
+    controlla(buchi() == 'Niente buchi.', 'progetto senza Da fare: muto')
+
+print('Cose aperte: ' + ('TUTTO VERDE' if not rossi else f'{rossi} ROSSI'))
+sys.exit(1 if rossi else 0)

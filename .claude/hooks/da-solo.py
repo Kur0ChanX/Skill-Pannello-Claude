@@ -310,13 +310,33 @@ def solo_codice(dati):
     except Exception:
         return False  # nel dubbio il messaggio arriva alla chat, come sempre
     if r:
-        f = file_memoria(dati)
-        s = leggi(f) if f else None
-        if s and acceso(s, adesso()) and not s.get("in_attesa"):  # stava lavorando: la domanda rifatta non lo ferma
-            r["hookSpecificOutput"]["additionalContext"] += (
-                f"\n\n{SEGNO} acceso: PRIMA del messaggio la sveglia (send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»).")
+        r["hookSpecificOutput"]["additionalContext"] += e_la_sveglia(dati)
         print(json.dumps(r, ensure_ascii=False))
     return bool(r)
+
+
+def e_la_sveglia(dati):
+    """Una domanda rifatta o la lista «aperte» non fermano chi stava lavorando da solo."""
+    f = file_memoria(dati)
+    s = leggi(f) if f else None
+    if s and acceso(s, adesso()) and not s.get("in_attesa"):
+        return f"\n\n{SEGNO} acceso: PRIMA del messaggio la sveglia (send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»)."
+    return ""
+
+
+def cose_aperte(dati, quale):
+    """La lista delle cose aperte e il controllo di chiusura (aperte.py, B426); '' = niente da dire."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import aperte
+        return getattr(aperte, quale)(dati, os.environ.get("CLAUDE_PROJECT_DIR") or dati.get("cwd") or os.getcwd())
+    except Exception:
+        return ""  # nel dubbio il messaggio arriva alla chat, come sempre
+
+
+def di(*testi):
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": "\n\n".join(t for t in testi if t)}},
+                     ensure_ascii=False))
 
 
 def su_prompt(dati):
@@ -324,6 +344,11 @@ def su_prompt(dati):
         return 0
     if len(str(dati.get("prompt", ""))) < 60 and solo_codice(dati):
         return 0
+    if len(str(dati.get("prompt", ""))) < 60:
+        lista = cose_aperte(dati, "risposta")
+        if lista:
+            di(lista + e_la_sveglia(dati))
+            return 0
     f = file_memoria(dati)
     if not f:
         return 0
@@ -356,9 +381,9 @@ def su_prompt(dati):
             testo += (f" Prima il pezzo già iniziato, poi la voce in testa al piano: {voce}. Un pezzo per turno; a Mario di' "
                       f"quale voce hai preso. Finita → `richieste.py riga … fatta` con la prova; ferma → `aspetta` (Mario) "
                       f"o `dopo` (un'altra voce), e passi alla prossima.")
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": testo}},
-                         ensure_ascii=False))
+        di(testo)
         return 0
+    giorno = cose_aperte(dati, "del_giorno")
     n = applica(s, p if p.strip() else "ok", ora)  # foto sola: è Mario (difetto H)
     if n is not s:
         scrivi(f, n)
@@ -368,8 +393,7 @@ def su_prompt(dati):
                  f"{aperti} lavori in sottofondo ancora aperti (aiutanti o comandi): niente sveglia finché "
                  f"non finiscono, la loro notifica fa ripartire il turno. Domande di Mario, ❓ e 👉 restano in "
                  f"sospeso: vai avanti col lavoro che non ne dipende.")
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": testo}},
-                         ensure_ascii=False))
+        di(testo, giorno)
     elif acceso(n, ora) and not n.get("in_attesa"):
         testo = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
                  f"Finito un pezzo: PRIMA del messaggio finale metti la sveglia "
@@ -378,8 +402,9 @@ def su_prompt(dati):
                  f"Niente sveglia con una ❓ DOMANDE nell'ultimo messaggio (Mario 21/12: con una domanda non si "
                  f"continua; prima finisci il lavoro che non ne dipende, poi la domanda per ultima), con una 🛑 o "
                  f"con «LAVORO FINITO» nell'ultima riga.")
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": testo}},
-                         ensure_ascii=False))
+        di(testo, giorno)
+    elif giorno:
+        di(giorno)
     return 0
 
 

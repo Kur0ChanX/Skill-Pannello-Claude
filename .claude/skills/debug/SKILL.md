@@ -27,6 +27,7 @@ Ognuna con la sua previsione: «se la causa è X, cambiando Y il guasto sparisce
 Una per ipotesi, una cosa alla volta. Righe di controllo con un segno unico (`[DEBUG-a4f2]`): a fine lavoro un `grep` le trova e le tolgo tutte. Lentezze: prima misuro, poi cambio.
 
 ## 5 · Correzione e prova fissa
+**Prima di correggere: da dove nasce?** (Mario 22/12: «non mettere pezze») Metto in fila tutto ciò che scatta in quel momento: regole, skill, hook, robot, piattaforma. Due cose giuste da sole si scontrano? Una dà per vero un fatto che non lo è più? Poi confronto 2-3 soluzioni, in quest'ordine: togliere la causa · separare le due cose che si scontrano · un controllo in più, solo se la causa non si può togliere. Caso vero: 38 uscite del kit in 2 giorni; «salva dopo ogni pezzo» e «il robot pubblica a ogni salvataggio» erano giusti da soli.
 La prova fissa la scrivo prima della correzione, dove il guasto succede davvero (stesso percorso, stesse chiamate). Un banco che non può riprodurlo dà falsa sicurezza: se il posto giusto non c'è, lo scrivo come scoperta. Rossa senza correzione → correzione → verde → rilancio la prova del punto 1 sul caso intero.
 
 ## 6 · Chiusura
