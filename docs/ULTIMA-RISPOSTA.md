@@ -1,12 +1,13 @@
-# Ultima risposta di Claude (22/12/2026 12:38 ora italiana)
+# Ultima risposta di Claude (22/12/2026 16:36 ora italiana)
 
-✅ **FATTO:** il giro intero è finito, **tutto verde**: 92 prove su 92 qui e 78 su 78 nel progetto finto.
+✅ **FATTO: messaggio per i progetti provato** (voce 1 del piano, «kit separato»)
 
-Il programma lo segna «fallito» solo perché intanto avevo salvato su GitHub altri ritocchi al pannello. Quei ritocchi hanno passato le 45 prove del pannello, ma non il giro intero. Per questo lo rifaccio sulla versione finale prima di pubblicare.
+È il messaggio che accende l'aggiornamento automatico negli altri progetti. Ora scarica il kit dal nuovo indirizzo pubblico. L'ho provato su un progetto finto: il Kit 113 si è installato in circa 4 minuti, con le prove verdi. Prima ho unito io 4 file, come farà la chat di ogni progetto.
 
-## Domande a Mario
+**Cosa manca per chiudere il kit separato:**
 
-❓ **DOMANDE**
-Resta aperta la **DOMANDA B413 🛑 · Pubblico il pannello Sessioni nuovo?** Le tre foto sono qui sopra.
-- **1 · Sì, pubblicalo (consiglio).** Pro: arriva da solo a tutti i progetti. Contro: sul tuo computer spazi e caratteri possono essere un po' diversi dalle foto.
-- **2 · Prima cambia qualcosa.** Scrivimi cosa. Contro: intanto resta il pannello vecchio.
+| Passo | Chi |
+|---|---|
+| Incollare le Preferenze nuove (v50): ti do il testo stasera | tu |
+| Mandare il messaggio ai progetti, dopo le Preferenze | io |
+| Rendere privato questo …
