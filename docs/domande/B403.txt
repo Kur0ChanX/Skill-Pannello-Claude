@@ -1,0 +1,11 @@
+❓ DOMANDE
+DOMANDA B403
+📌 Di cosa parliamo: tre correzioni piccole al kit, già scritte e provate in una copia. **A cosa serve:**
+- **a)** porta nel progetto pubblico i 3 file che mancavano: senza, il primo kit pubblico si blocca;
+- **b)** toglie a RVC le 22 lezioni doppie che le sue chat leggono a ogni avvio;
+- **c)** il programma che dà il numero alle domande non crea più una cartella sbagliata se sbaglio a chiamarlo.
+
+Metto queste tre correzioni nel kit e pubblico il Kit 107?
+1 · sì, tutte e tre (consiglio)
+2 · solo la a
+3 · nessuna: il kit pubblico resta fermo
