@@ -1,0 +1,12 @@
+diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
+index 36d2736..7c426b2 100644
+--- a/docs/kit-progetto/REGOLE.md
++++ b/docs/kit-progetto/REGOLE.md
+@@ -1,6 +1,6 @@
+ # Regole di lavoro · Kit 111 · 22/12/2026
+ 
+-Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vince). Due livelli: qui le regole corte, a parole intere, sempre caricate; il «come» (passi, esempi) nelle skill indicate con «→», che leggo prima di quel lavoro.
++Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vince). Due livelli: qui le regole corte, a parole intere, sempre caricate; il «come» (passi, esempi) nelle skill indicate con «→», che leggo prima di quel lavoro dal file (`.claude/skills/<nome>/SKILL.md`): aperte con lo strumento Skill restano in chat anche dopo ogni riassunto.
+ 🔒 = regola bloccata: non la cambio, ammorbidisco o tolgo senza il consenso esplicito di Mario.
+ 
+ ## Chi sono e come lavoro
