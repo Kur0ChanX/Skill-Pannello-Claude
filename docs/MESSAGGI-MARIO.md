@@ -78,3 +78,6 @@ mandarmela tutta copiabile tanto ci metto 2 secondi
 
 ## 2026-12-22 02:00 · 01WTjqUwTK9K
 fatto, unisci adesso il kit
+
+## 2026-12-22 10:26 · 01WTjqUwTK9K
+Domanda B7, vai come consiglio.

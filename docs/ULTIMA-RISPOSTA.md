@@ -1,14 +1,15 @@
-# Ultima risposta di Claude (22/12/2026 02:03 ora italiana)
+# Ultima risposta di Claude (22/12/2026 10:29 ora italiana)
 
-Ho capito: Preferenze 49 incollate, e kit da unire adesso.
+Ho capito: B7 = 1, unisco adesso il kit nuovo.
 
-**Il Kit 100 è installato in questo progetto.** Dell'installazione non è rimasto niente a metà.
+**Il Kit 108 è installato.** Tutte le prove sono verdi, anche quelle della skill YouTube.
 
 ───
 ✅ FATTO
-- **Kit:** dalla versione 91 alla 100. Ho fatto girare tutte le prove del kit e sono verdi. Anche quelle della skill YouTube.
-- **Nome:** questa chat adesso si chiama «Main».
-- **Preferenze 49:** voce chiusa, e la Casa del Kit lo sa. Prova: messaggio consegnato.
-- **Salvato su GitHub:** ho controllato che la copia online è uguale alla mia.
+- **Titolo:** ora è come lo volevi, prima 🧩 e poi il libro: «🧩 📒 Skill r6
 
-Cosa cambia per te: i controlli sulla sola forma non mi fanno più riscrivere la stessa …
+## Domande a Mario
+
+❓1 · chiave Gemini».
+- **Regole del progetto:** ho corretto l'esempio del titolo, che diceva ancora «Main».
+- **Salvato su GitHub:** la copia online è uguale alla mia.
