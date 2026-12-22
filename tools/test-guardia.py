@@ -11,6 +11,10 @@ COMANDO = [sys.executable, "-I"] + ([os.path.join(KIT, "hooks", "lancia.py"), "g
 if KIT:
     sys.dont_write_bytecode = True      # più sotto la guardia si importa anche come modulo: niente __pycache__ nel plugin
     os.environ["CLAUDE_PLUGIN_ROOT"] = KIT
+# Il progetto di chi lancia la prova, dall'indirizzo di origin: il file è uguale in ogni progetto (idea di RVC, 22/12).
+_PEZZI = [p for p in subprocess.run(["git", "config", "--get", "remote.origin.url"], capture_output=True, text=True, cwd=QUI)
+          .stdout.strip().rstrip("/").removesuffix(".git").replace(":", "/").split("/") if p]
+REPO = dict(zip(("owner", "repo"), _PEZZI[-2:]))
 
 
 def decide(nome, ingresso, corpo="", uso="", **finti):
@@ -90,7 +94,7 @@ ALTRI = [
     ("mcp__claude-code-remote__list_sessions", {"limit": 4}, "passa"),
     ("mcp__claude-code-remote__list_sessions", {"limit": 20}, "deny"),
     ("mcp__claude-code-remote__list_sessions", {}, "deny"),
-    ("mcp__claude-code-remote__add_repo", {"owner": "Kur0ChanX", "repo": "Skill-Pannello-Claude"}, "passa"),
+    ("mcp__claude-code-remote__add_repo", REPO, "passa"),
     ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo", "access": "read"}, "ask"),
     ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo"}, "ask"),  # C511 p.16
     ("mcp__claude-code-remote__add_repo", {"owner": "esempio-estraneo", "repo": "altro-repo", "access": "push"}, "deny"),
@@ -199,7 +203,6 @@ for corpo, atteso in CORPI:
         errori += 1
         print(f"✗ unione con corpo «{corpo[:50]}»: atteso {atteso}, avuto {avuto}")
 # C413 (Mario «si» 02/11, E257): PR non in bozza o segnata pronta con «[skip ci]» in cima al ramo di partenza = nessun giro.
-REPO = {"owner": "Kur0ChanX", "repo": "Skill-Pannello-Claude"}
 SALTA, VERO = "v141 online: nastro [skip ci]", "v142: Porter in fila, chi c'è al desk"
 PR = [
     ("mcp__github__create_pull_request", {**REPO, "title": "v142", "head": "versione-v142", "base": "main", "draft": False}, SALTA, "", "deny"),
