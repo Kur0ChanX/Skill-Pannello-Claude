@@ -191,10 +191,11 @@ async function apri($: EngineInterface): Promise<void> {
 // contrario, E586 di RVC: da riprovare). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` e di `pubblicata.json` (lo controlla `tools/test-pubblicata.py`, prima di unire su `main`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.11.1'
+export const VERSIONE = '0.11.2'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
-const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
+// v0.11.2: il repo pubblico del kit; quello di prima diventa privato e risponderebbe 404 per sempre.
+const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/kit-ynoy'
 const RAMO = 'main'
 const CARTELLA_FONTE = 'sessioni' // dove sta il pannello dentro la fonte
 const CARTELLA = '.claude/skills/sessioni' // dove sta la copia dell'utente, sotto la sua casa
@@ -297,8 +298,7 @@ const ALTRE = 'Altre'
 
 const norma = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 
-// Colore di ogni progetto sul suo tasto (Mario 02/12 sera: RVC verde, Pronti in Tavola beige, Disneyland blu, Jona
-// Ordini marroncino; «e così via»). I tasti dell'app non hanno colori propri: un quadratino colorato davanti al nome.
+// Colore di ogni progetto sul suo tasto (Mario 02/12 sera: uno per progetto, «e così via»). I tasti dell'app non hanno colori propri: un quadratino colorato davanti al nome.
 // Il beige non esiste fra i quadratini: il più vicino è il giallo.
 const COLORI: Record<string, string> = { rvc: '🟩', prontiintavola: '🟨', disneylandparisguida: '🟦', jonaordini: '🟫' }
 const ALTRI_COLORI = ['🟪', '🟧', '🟥', '⬜']
@@ -427,7 +427,7 @@ async function chiama($: EngineInterface, tool: string, args: Record<string, unk
 }
 
 // C560 (Colonna 5, 30/11): il riassunto «dal vivo» del server (`task_summary`, chat al lavoro) è in inglese anche per le
-// chat che parlano italiano («Searching work items more loosely in to-do lists», Principale 188 di Pronti in Tavola);
+// chat che parlano italiano («Searching work items more loosely in to-do lists», Principale 188);
 // quello di fine turno (`recent_action`, `needs_action`) è in italiano. Mario vuole capire tutto (Preferenze: italiano):
 // una frase inglese non si mostra (il titolo dice già in italiano cosa fa la chat). Zero token: solo parole contate.
 const PAROLE_EN = new Set(['the', 'and', 'of', 'to', 'for', 'with', 'from', 'into', 'on', 'by', 'while', 'after', 'before', 'this', 'that', 'is', 'are', 'its', 'their', 'whether', 'you', 'your', 'or', 'put', 'write', 'at', 'as', 'an', 'be', 'it', 'if', 'then', 'when', 'which', 'not', 'has', 'have', 'was', 'were', 'will', 'can', 'should', 'need', 'needs', 'here', 'there', 'new', 'newer', 'please', 'waiting', 'choose', 'confirm', 'approve', 'review', 'reply', 'answer', 'user'])
@@ -470,7 +470,7 @@ function daRiga(r: any): Sessione {
   }
 }
 
-// v0.5.4 (Mario 02/12, Jona Ordini · Principale 150): nei progetti col kit la guardia del progetto (E23) rifiuta
+// v0.5.4 (Mario 02/12, Principale 150): nei progetti col kit la guardia del progetto (E23) rifiuta
 // `list_sessions` con più di 4 righe («Guardia: list_sessions solo con limit 4 o meno»). Allora la colonna chiede quante
 // ne dice la guardia, pagina dopo pagina, e se lo ricorda fino al ricarico. Zero token: il modello non c'entra.
 let passo = 100
@@ -2079,8 +2079,8 @@ async function anelli($: EngineInterface, tutte: Sessione[], a: Richiesta['a'], 
 async function stessoRepo($: EngineInterface, s: Sessione, repo: string): Promise<boolean> {
   const voluto = ultimoPezzo(repo)
   if (!voluto) return true
-  // v0.9.2: il progetto dall'icona del titolo (🍝 = pronti-in-tavola) basta, senza chiedere al server: nelle chat col
-  // kit la guardia può rifiutare get_session e il repo restava '' per sempre (B35 di Pronti, 04/12 11:35, mai portata).
+  // v0.9.2: il progetto dall'icona del titolo basta, senza chiedere al server: nelle chat col
+  // kit la guardia può rifiutare get_session e il repo restava '' per sempre (B35, 04/12 11:35, mai portata).
   if (s.progetto) return norma(s.progetto) === norma(voluto)
   let r = (await $.store.get('repo:' + s.id)) as string | undefined
   if (r === undefined) {
