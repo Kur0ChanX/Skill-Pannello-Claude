@@ -158,7 +158,7 @@ Il costo più grande di ieri però non sono i controlli: sono gli aiutanti (73 %
 - Rileggere tutto da capo come il giro 1 (R1-R6): già fatto il 19/12.
 - Tanti aiutanti Fable: il giro 1 dice che gli aiutanti sono il 73 % della spesa. Qui: fatti ai cercatori (Sonnet, pensiero medio, perché sono conti e ricerche), Fable solo per pensare.
 
-### Lettura dei fatti (Fable, 22/12 22:05; ipotesi finché G2-6…G2-8 non le provano)
+### Lettura dei fatti (Fable, 22/12 21:57; ipotesi finché G2-6…G2-8 non le provano)
 - LAVORO VECCHIO: regge. Blocchi di sicurezza uguali al 19/12; dopo le 16:46 del 22/12 nel kit quasi solo aggiunte. Resta da ricontrollare una a una ogni cosa allentata dal 19/12 (tabella di G2-1).
 - I1 CONFERMATA: sempre caricato 10.760 → circa 12.500 token (+16 %), hook 41 → 43, skill 13 → 14; fine turno fermati 19,2 % → 22,1 %. Curata solo la spesa degli aiutanti (72 % → 0,7 %).
 - I2 CONFERMATA: 16 controlli allo Stop; 113 fine turno respinti in settimana (155 voci); il 22/12 34 voci, di cui 31 da tre controlli (piattaforma 14, domande-chiare 9, da-solo 8) e 21 arrivate DOPO `fine-turno.py` nello stesso turno: il cancello non guarda ciò che guardano loro. 23 turni su 54 con 2 o più fermate (massimo 14).
