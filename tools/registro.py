@@ -425,8 +425,9 @@ def sessioni_7_giorni():
     return len({m.rstrip('/').rsplit('/', 1)[-1] for m in SESSIONE.findall(corpi)})
 
 
-# C10 B5b · I nomi dei fine turno respinti. Il registro scrive solo «[command hook N]»: il nome viene dalla lista di OGGI
-# del progetto, e vale finché quella lista cambia solo in coda. In cloud la lista ha una voce in più, in fondo: il
+# C10 B5b · I nomi dei fine turno respinti. Il registro scrive solo «[command hook N]»: il nome viene prima dal TESTO del
+# motivo, cercato nei controlli (nome_dal_testo, C19 G6), poi dal numero nella lista di OGGI, che vale finché la lista
+# cambia solo in coda. In cloud la lista ha una voce in più, in fondo: il
 # controllo della piattaforma sulle modifiche non salvate (messaggi in inglese; visti «There are uncommitted…» e
 # «There are untracked…»). Prima di B5b i suoi 16 blocchi del 12-14/12 prendevano il nome del 16º hook di oggi.
 PIATTAFORMA = 'There are '
@@ -443,6 +444,21 @@ def nomi_fine_turno():
         return []
 
 
+def nome_dal_testo(testo, sorgenti):
+    """Il controllo che ha scritto `testo`: l'unico che ha nel codice il suo inizio (dal pezzo più lungo al più corto).
+    '' se nessuno o più d'uno. `sorgenti` = {nome: codice}."""
+    for lungo in (60, 45, 32, 24, 18, 12):
+        pezzo = testo[:lungo]
+        chi = [n for n, codice in sorgenti.items() if len(pezzo) >= 10 and pezzo in codice]
+        if len(chi) == 1:
+            return chi[0]
+    return ''
+
+
+def sorgenti_controlli(nomi):
+    return {n: leggi('.claude/hooks/' + n) or '' for n in dict.fromkeys(nomi) if n != '?'}
+
+
 def fine_turno_respinti(righe, dentro, respinti):
     """Fine turno respinti nella finestra (passi-sonnet.py, (b)): i riassunti con hookErrors (`respinti`), più i
     blocchi Stop non già coperti. → (indici di tutti i riassunti di fine turno, {indice respinto: [hook]})."""
@@ -457,6 +473,7 @@ def fine_turno_respinti(righe, dentro, respinti):
             if not any(j in insieme for j in vicini):
                 insieme.update(vicini[:1])
     nomi = nomi_fine_turno()
+    sorgenti = sorgenti_controlli(nomi) if insieme else {}
     etichette = {}
     for i in sorted(insieme):
         et = []
@@ -469,6 +486,8 @@ def fine_turno_respinti(righe, dentro, respinti):
             num = int(n.group(1))
             if isinstance(voci, int) and num == voci and (num > len(nomi) or str(e)[n.end():].startswith(PIATTAFORMA)):
                 et.append('piattaforma')
+            elif nome_dal_testo(str(e)[n.end():], sorgenti):
+                et.append(nome_dal_testo(str(e)[n.end():], sorgenti))
             else:
                 et.append(nomi[num - 1] if 0 < num <= len(nomi) else 'hook ' + n.group(1))
         etichette[i] = sorted(set(et or ['blocco senza riassunto']))
