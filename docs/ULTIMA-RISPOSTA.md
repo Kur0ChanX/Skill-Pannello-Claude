@@ -1,12 +1,10 @@
-# Ultima risposta di Claude (22/12/2026 12:38 ora italiana)
+# Ultima risposta di Claude (22/12/2026 16:24 ora italiana)
 
-✅ **FATTO:** il giro intero è finito, **tutto verde**: 92 prove su 92 qui e 78 su 78 nel progetto finto.
+⏳ **La pubblicazione è pronta, manca solo il giro intero delle prove**, che sta girando adesso. Se è verde, pubblico subito e te lo scrivo; se è rosso, correggo prima.
 
-Il programma lo segna «fallito» solo perché intanto avevo salvato su GitHub altri ritocchi al pannello. Quei ritocchi hanno passato le 45 prove del pannello, ma non il giro intero. Per questo lo rifaccio sulla versione finale prima di pubblicare.
+✅ Intanto ho provato l'aggiornamento con rete e disco finti: il pannello che hai oggi (0.11.2) prende da solo la 0.12.0.
 
-## Domande a Mario
-
-❓ **DOMANDE**
-Resta aperta la **DOMANDA B413 🛑 · Pubblico il pannello Sessioni nuovo?** Le tre foto sono qui sopra.
-- **1 · Sì, pubblicalo (consiglio).** Pro: arriva da solo a tutti i progetti. Contro: sul tuo computer spazi e caratteri possono essere un po' diversi dalle foto.
-- **2 · Prima cambia qualcosa.** Scrivimi cosa. Contro: intanto resta il pannello vecchio.
+───
+👉 **DA FARE TU**
+A cosa serve: sbloccare due chat ferme, che aspettano solo una tua risposta. Senza, RVC resta al Kit 108.
+1. **RVC:** apri [Main r76](https://claude.ai/code/[segreto tolto dalla scorta]). Ti chiede se sostituire 3 programmi di servizio con le copie nuove del kit. Il mio consiglio è **1 …
