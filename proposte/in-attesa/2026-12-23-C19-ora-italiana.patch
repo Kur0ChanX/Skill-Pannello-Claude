@@ -1,0 +1,148 @@
+diff --git a/tools/registro.py b/tools/registro.py
+index e3fe4e7..f197da9 100644
+--- a/tools/registro.py
++++ b/tools/registro.py
+@@ -41,6 +41,7 @@ import statistics
+ import subprocess
+ import sys
+ import time
++import zoneinfo
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ 
+@@ -56,7 +57,7 @@ cc = _carica('cerca_chat', 'cerca-chat.py')
+ gt = _carica('gemello_token', 'gemello-token.py')
+ 
+ P = os.getcwd()  # cartella del progetto: la fissa main()
+-OGGI = datetime.date.today()
++OGGI = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome")).date()  # E89: in UTC, dopo mezzanotte, una voce di oggi pareva di un anno fa
+ DOC = re.compile(r"^(docs/|archivio/|\.claude/riassunti/)|\.(md|txt|png|jpg|jpeg|webp|mp4|webm|pdf)$", re.I)
+ Conta = collections.Counter
+ 
+diff --git a/tools/riproponi.py b/tools/riproponi.py
+index f6adf28..76fcac4 100644
+--- a/tools/riproponi.py
++++ b/tools/riproponi.py
+@@ -29,6 +29,13 @@ import os
+ import re
+ import subprocess
+ import sys
++import time
++
++# E89: tutto il programma in ora italiana, git compreso. In UTC, fra mezzanotte e le 2, «oggi» era ancora ieri: la domanda
++# appena scritta passava per vecchia (e la prova rossa annullava il kit nei progetti)
++os.environ['TZ'] = 'Europe/Rome'
++if hasattr(time, 'tzset'):
++    time.tzset()
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ RADICE = os.path.dirname(QUI)
+diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
+index 5824571..9ec20f4 100644
+--- a/tools/test-domande-chiare.py
++++ b/tools/test-domande-chiare.py
+@@ -306,7 +306,7 @@ os.remove(IMPOSTAZIONI)
+ # Mario, le domande e le cose da fare di QUESTA chat ancora aperte tornano in fondo (tools/riproponi.py)
+ c, err = stop("❓ DOMANDE\n**DOMANDA B14 · 🔁 te la ripropongo** · Quale colore?\n1 · Verde\n2 · Blu")
+ controlla(c == 0 and not err, "C16: domanda riproposta (🔁) già controllata quando è nata: niente «poco chiara»", f"{c} {err}")
+-oggi = time.strftime("%d/%m")
++oggi = __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Europe/Rome")).strftime("%d/%m")  # E89
+ open(os.path.join(TMP, "docs", "DA-FARE.md"), "w").write(
+     f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
+ VISTA = os.path.join(GITDIR, "riproposta-vista.json")
+diff --git a/tools/test-riproponi.py b/tools/test-riproponi.py
+index c27b953..3c42123 100644
+--- a/tools/test-riproponi.py
++++ b/tools/test-riproponi.py
+@@ -1,7 +1,11 @@
+ #!/usr/bin/env python3
+ # Prova di tools/riproponi.py (C16, Mario 20/12: «me le deve riproporre in fondo alla chat»): una domanda e una cosa da
+ # fare della chat, 🛑 prima, a giro; mai i controlli 🔎 né le righe di altre chat. Uso: python3 -I tools/test-riproponi.py
+-import os, subprocess, sys, tempfile
++import os, subprocess, sys, tempfile, time
++
++FUORI = dict(os.environ)               # il programma parte con l'orologio della macchina…
++os.environ["TZ"] = "Europe/Rome"       # …la prova conta i giorni in ora italiana (E89)
++time.tzset()
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ ATTREZZO = os.path.join(QUI, "riproponi.py")
+@@ -37,7 +41,7 @@ TITOLO = "📒 🧩 Casa del Kit r3 · lavoro"
+ 
+ def lancia(*extra, titolo=TITOLO):
+     r = subprocess.run([sys.executable, "-I", ATTREZZO, "--titolo", titolo, "--progetto", P, "--sessione", "prova", *extra],
+-                       capture_output=True, text=True, timeout=30)
++                       capture_output=True, text=True, timeout=30, env=FUORI)
+     return r.returncode, r.stdout, r.stderr
+ 
+ 
+diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
+index a6f696f..dfa8ffc 100644
+--- a/tools/test-tutte-le-prove.py
++++ b/tools/test-tutte-le-prove.py
+@@ -195,4 +195,21 @@ with tempfile.TemporaryDirectory() as base:
+     controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo 1 s" in u and "test-pacchetto-nuovo" not in u,
+               "10 test-pacchetto-nuovo non scade col tetto corto, le altre sì", u)
+ 
++# 11 · E89: ogni prova gira con un orologio dove NON è il giorno italiano, qualunque sia l'ora: un programma che prende
++# «oggi» dalla macchina è rosso qui, non a mezzanotte in un progetto. Si guardano tutte le 24 ore, senza aspettarle
++with tempfile.TemporaryDirectory() as base:
++    d = nuova(base, "orologio", giorno="import datetime, zoneinfo\n"
++              "roma = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')).date()\n"
++              "print('SPIA-GIORNO'); raise SystemExit(0 if datetime.date.today() != roma else 1)")
++    c, u = gira(d)
++    controlla(c == 0, "11 dentro una prova «oggi» della macchina non è il giorno italiano", u)
++import datetime as _dt, importlib.util as _iu, zoneinfo as _zi
++_s = _iu.spec_from_file_location("tlp", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tutte-le-prove.py"))
++_m = _iu.module_from_spec(_s); _s.loader.exec_module(_m)
++for mese in (1, 7):  # ora solare e ora legale
++    for ora in range(24):
++        roma = _dt.datetime(2026, mese, 15, ora, 59, tzinfo=_zi.ZoneInfo("Europe/Rome"))
++        la = roma.astimezone(_zi.ZoneInfo(_m.altro_giorno(ora)))
++        controlla(la.date() != roma.date(), f"11 alle {ora}:59 di un giorno del mese {mese}: altro giorno", la)
++
+ print(f"OK · {ok_n} controlli · ERRORI 0")
+diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
+index 6c97eb5..3722af3 100644
+--- a/tools/tutte-le-prove.py
++++ b/tools/tutte-le-prove.py
+@@ -6,6 +6,7 @@
+ # senza tastiera e in un gruppo di processi suo: a tempo scaduto si ferma tutto il gruppo, figli compresi (E27).
+ # A giro finito l'esito va in .git/ (tools/lavoro.py): `lavoro.py firma` rifiuta il commit se è rosso o vecchio (E44).
+ import argparse
++import datetime
+ import glob
+ import os
+ import queue
+@@ -15,6 +16,7 @@ import sys
+ import tempfile
+ import threading
+ import time
++import zoneinfo
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ CODA = 5          # righe mostrate di una prova rossa
+@@ -35,6 +37,13 @@ def ferma(p):
+         pass
+ 
+ 
++def altro_giorno(ora=None):
++    """Il fuso dove adesso NON è il giorno italiano. E89: «oggi» preso dall'orologio della macchina era rosso solo da
++    mezzanotte alle 2, nei progetti; così è rosso qui, a ogni ora, prima che il kit esca."""
++    ora = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome")).hour if ora is None else ora
++    return "Etc/GMT+12" if ora < 12 else "Etc/GMT-14"
++
++
+ def lancia(percorso, tempo, radice):
+     inizio = time.monotonic()
+     with tempfile.TemporaryFile() as uscita:
+@@ -42,7 +51,8 @@ def lancia(percorso, tempo, radice):
+                              stderr=subprocess.STDOUT, cwd=radice, start_new_session=True,
+                              # senza la cartella del progetto vero: gli hook rotti apposta dalle prove non sporcano il suo
+                              # .git/hook-guasti.log (B385), e il giro è uguale lanciato a mano o da un hook
+-                             env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
++                             env={**{k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"},
++                                  "TZ": altro_giorno()})
+         with _lucchetto:
+             _vivi.add(p)
+         scaduto = False
