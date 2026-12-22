@@ -1,0 +1,45 @@
+{
+"account": "108763",
+"sessione": "d4a02fe16c5f",
+"giorno": "2026-12-22",
+"turni": 1,
+"peso": 113847,
+"uscita": 563,
+"contesto_max": 121189,
+"anomalie": [],
+"remota": "01WTjqUv1CUy",
+"aiutanti": 0,
+"strumenti": 3,
+"motori": {
+"opus": 113847
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+8,
+425175,
+54805,
+0,
+563
+]
+},
+"costo": 0.5348,
+"costo_fredde": 0.4147,
+"memoria_scaduta": 1,
+"ricreati": 51840,
+"fredde": [
+[
+118,
+1002,
+0
+]
+],
+"blocchi": {
+"Stop 3 · Messaggio per Mario in inglese": 1
+},
+"esempi_blocchi": {
+"Stop 3 · Messaggio per Mario in inglese": [
+"09:16 · Messaggio per Mario in inglese (E139): riscrivilo tutto in italiano, frasi corte. Codice, comandi e nomi tecnici possono restare come sono."
+]
+}
+}
