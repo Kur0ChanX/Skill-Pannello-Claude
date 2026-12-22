@@ -121,7 +121,7 @@ index 6467d38..967bb23 100644
      if ultimi:  # C6 03-4: l'ultima sta intera in testa (ULTIMA RICHIESTA VERA): qui solo il rimando, sennò 4.000 caratteri due volte
          # C6 13-3: TUTTE le parole dell'utente del tratto intere (prima: 3 intere e 8 a 12 parole), dalla più nuova, fino a
 diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
-index 9f10976..451868c 100644
+index 9f10976..6c9c463 100644
 --- a/.claude/hooks/titolo-giallo.py
 +++ b/.claude/hooks/titolo-giallo.py
 @@ -11,9 +11,9 @@ Se il messaggio finale ha il blocco «❓» (domande) o «👉 DA FARE TU» (pas
@@ -136,7 +136,7 @@ index 9f10976..451868c 100644
  Il turno comincia all'ultimo messaggio «utente» che non è un esito di strumento (Mario, un avviso o una sveglia).
  Con l'argomento «inizio» (hook UserPromptSubmit): se l'ultimo titolo dato alla sessione è giallo, ricorda (senza bloccare)
  di rinominarla SUBITO col verde se in questo turno lavora.
-@@ -335,8 +335,48 @@ def verde_dell_hook(dati, ultimo):
+@@ -335,8 +335,49 @@ def verde_dell_hook(dati, ultimo):
          return ''
  
  
@@ -180,12 +180,24 @@ index 9f10976..451868c 100644
 +
  def inizio(dati):
      """UserPromptSubmit: ultimo titolo giallo → promemoria del verde (E245). Mai blocca."""
-+    if di_macchina(dati.get('prompt')):
-+        return 0  # una notifica non è la risposta di Mario: la domanda aspetta ancora, il giallo resta (G2-12, 23/12)
++    # una notifica non è la risposta di Mario: il verde da solo no (G2-12: 11 volte verde con la domanda aperta), il promemoria
++    # sì, perché «verde finché lavora» vale lo stesso se riprendo un lavoro (G2-13)
++    macchina = di_macchina(dati.get('prompt'))
      percorso = dati.get('transcript_path') or ''
      bersagli = []
      titoli = titoli_del_turno(percorso, tutta=True, bersagli=bersagli)
-@@ -373,11 +413,7 @@ def di_forma(testo, dati):
+@@ -347,7 +388,9 @@ def inizio(dati):
+     # è di QUESTA sessione e lo stato si salva; sennò il promemoria di oggi.
+     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+     sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
+-    if acceso(progetto, 'verde') and sid and bersagli and bersagli[0].split('_', 1)[-1] == sid:
++    if macchina and verde_dell_hook(dati, titoli[-1]):
++        return 0  # è già verde: il giallo nel registro è quello di prima
++    if not macchina and acceso(progetto, 'verde') and sid and bersagli and bersagli[0].split('_', 1)[-1] == sid:
+         giallo = titoli[-1].lstrip()
+         verde = forma_titoli.giusto(forma_titoli.con_stato(giallo, 0), progetto)  # un titolo nella forma di prima si gira qui
+         if verde == giallo:
+@@ -373,11 +416,7 @@ def di_forma(testo, dati):
      """Difetto di sola forma (C17, Mario 21/12 «un messaggio solo»): nota per il messaggio dopo, non un fermo
      (.claude/hooks/nota-turno.py). → True se il turno si ferma lo stesso (FORMA_FERMA=1, o modulo che manca)."""
      try:
@@ -198,7 +210,7 @@ index 9f10976..451868c 100644
      except Exception:  # noqa: BLE001
          print(testo, file=sys.stderr)
          return True
-@@ -422,9 +458,12 @@ def main():
+@@ -422,9 +461,12 @@ def main():
          return 0
      giorno = oggi()
      manca_titolo = domanda and not titoli
@@ -213,7 +225,7 @@ index 9f10976..451868c 100644
      if not manca_titolo and not manca_riga and not manca_stop:
          giusto = segno_domande((titoli or ultimo)[-1], righe, ha_chiesto, progetto)
          if giusto:
-@@ -440,10 +479,10 @@ def main():
+@@ -440,10 +482,10 @@ def main():
                      'a lavorare da sola (E245: il colore dice cosa fai adesso)')
      if manca_riga:
          cosa.append(f'scrivi in docs/DA-FARE.md, sezione «{SEZIONE_0}» in cima, una riga per ogni cosa che aspetta Mario '
@@ -227,6 +239,19 @@ index 9f10976..451868c 100644
                      '(«- gg/mm · 🛑 · <segno giallo> <Nome> <numero> · …»), poi commit e push (C422)')
      # Risparmio 41 (C455): il titolo di adesso nei primi 200 caratteri (esempi di spreco-token.py): al riconto si vede quante
      # «rinomina» avevano già il giallo del turno prima (voluto: le 3 parole devono dire la domanda nuova) e quante il verde.
+diff --git a/.claude/skills/compattazione/SKILL.md b/.claude/skills/compattazione/SKILL.md
+index 32c5114..a48f96a 100644
+--- a/.claude/skills/compattazione/SKILL.md
++++ b/.claude/skills/compattazione/SKILL.md
+@@ -37,7 +37,7 @@ Il «come» delle righe di `REGOLE.md` «🔒 Sessioni e Compattazione Ynoy». R
+ - **Cosa fa** = il LAVORO, non il passo (C19, Mario 22/12: 86 cambi in un giorno): il titolo si cambia solo se cambiano il colore, il « ❓N», la versione o il lavoro. Al massimo 3 parole, circa 20 caratteri (Mario; `titolo-forma.py` ferma oltre 24); alla chiusura, cosa ha fatto. La catena con una versione in prova lo scrive: «<icona> 🟢 Scorte r67 · v118 in prova». Icona del progetto: nel suo `CLAUDE.md`.
+ - **Il colore dice cosa fa la chat ADESSO** (E245): verde finché lavora, anche con una domanda aperta per Mario; giallo solo quando si ferma e aspetta Mario (le 3 parole dicono cosa deve fare lui); rosso chiusa; nero bloccata.
+ - **Segno delle domande** (C454, Mario 04/11 «io nelle sessioni non vedo nessun punto di domanda»), subito dopo la versione: « ❓N», N = risposte attese dalle domande fatte da QUESTA chat (righe in «## 0. Aspetta Mario» col suo nome e versione, es. «Casa del Kit r27»; una riga con «3 domande» conta 3), su ogni colore, verde compreso; mai un controllo 🔎; niente quando Mario ha risposto (righe tolte). Contano sempre tutte le righe aperte della catena, anche appena aperta o dopo un riassunto (B363, Mario 20/12: sennò «non le vedrò mai più»; supera B48 e C536). Chiusa: niente «❓» (le domande aperte restano nella pagina «Da fare per Mario» e in «⚠️ Aspettano te»). Mai il «❔» (bianco, non si vede). Lo controllano `titolo-forma.py` (mai «→ NN», mai «❓» sulle chiuse) e `titolo-giallo.py` (a fine turno dà il titolo giusto da mettere: un solo strumento, zero letture).
+-- **Cambi**: avvio sempre verde, anche con righe sue in «## 0. Aspetta Mario»; fine turno con domanda, foto o passo a mano: giallo se poi si ferma, verde se continua da sola (prove, sveglia, altro lavoro); in ogni caso riga in «## 0. Aspetta Mario», e col giallo la notifica sul telefono (hook `titolo-giallo.py`); riparte a lavorare dopo il giallo (Mario risponde o altro): SUBITO verde (promemoria dello stesso hook quando Mario scrive); chiusa rosso; bloccata nero (+ notifica). Le chat già chiuse non si rinominano.
++- **Cambi**: avvio sempre verde, anche con righe sue in «## 0. Aspetta Mario»; fine turno con domanda, foto o passo a mano: giallo se poi si ferma, verde se continua da sola (prove, sveglia, altro lavoro); in ogni caso riga in «## 0. Aspetta Mario», e col giallo la notifica sul telefono (hook `titolo-giallo.py`); riparte a lavorare dopo il giallo (Mario risponde o altro): SUBITO verde (promemoria dello stesso hook a ogni messaggio; una notifica letta e basta lascia il giallo); chiusa rosso; bloccata nero (+ notifica). Le chat già chiuse non si rinominano.
+ - Stessi segni e nomi nel «Nastro delle versioni» e in «## 0. Aspetta Mario» (senza icona né sigla: «🟢 Main r46», «🟡 Scorte r68»).
+ - Esempi: «<icona> 🟢 <SIGLA> Main r46 · colori Planner» · «<icona> 🟡 Dov'è r8 ❓1 · foto da ridare» · «<icona> 🔴 Scorte r67 · v118 online». Sbagliato in altro (versione, nome, troppe parole): lo ferma `titolo-forma.py` (eccezione «✗ DOPPIONE»).
+ - **«## 0. Aspetta Mario»** (C369): una riga si toglie solo quando Mario risponde, in qualunque chat; una chat nuova della catena le trova e le ricorda (qui sopra, «Avvio»).
 diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
 index e8baa19..e720725 100644
 --- a/.claude/skills/domande/SKILL.md
@@ -686,7 +711,7 @@ index ed3720c..2a9a700 100644
  c, detto = robot()
  esito = json.loads(di_la("casa/esito.json"))
 diff --git a/tools/test-titolo-giallo.py b/tools/test-titolo-giallo.py
-index c991ac6..1a72f21 100644
+index c991ac6..01a579b 100644
 --- a/tools/test-titolo-giallo.py
 +++ b/tools/test-titolo-giallo.py
 @@ -124,8 +124,30 @@ controlla(c == 0, "niente per Mario: la riga non serve")
@@ -721,7 +746,7 @@ index c991ac6..1a72f21 100644
  c, _ = stop(SOLO, [CHIESTA, utente("ciao"), titolo("🟡 🧪 Principale 1 ❓2 · Planner colori"), esito()])
  controlla(c == 0, "titolo giallo senza domande con la riga di oggi (2 righe → ❓2): passa")
  c, _ = stop(DOMANDA, GIALLO, attivo=True, progetto=SENZA_RIGA)
-@@ -138,19 +160,24 @@ controlla(r.returncode == 0 and len(r.stdout.strip()) == 5 and r.stdout.strip()[
+@@ -138,19 +160,22 @@ controlla(r.returncode == 0 and len(r.stdout.strip()) == 5 and r.stdout.strip()[
  
  
  
@@ -740,14 +765,43 @@ index c991ac6..1a72f21 100644
  
  c, out = inizio([utente("a"), titolo("🟢 🧪 Principale 1 · lavoro"), esito(), titolo("🟡 🧪 Principale 1 · scegli foto"), esito(), utente("1")])
  controlla(c == 0 and "TITOLO GIALLO" in out and "verde" in out and "scegli foto" in out, "inizio: ultimo titolo giallo (turni prima) → promemoria", out)
-+for che, p, atteso in (("notifica", "<task-notification>\n<status>pending</status>", False), ("avviso del sistema", "<system-reminder>\n[SYSTEM NOTIFICATION", False),
-+                       ("rapporto di un aiutante", "Another Claude session sent a message:\n<agent-message from=\"a\">", False),
-+                       ("testo incollato da Mario", "<pasted_content id=\"1\">ciao</pasted_content>", True), ("Mario", "la 1", True)):
++for che, p in (("notifica", "<task-notification>\n<status>pending</status>"), ("Mario", "la 1")):
 +    c, out = inizio([utente("a"), titolo("🟡 🧪 Principale 1 · scegli foto"), esito()], prompt=p)
-+    controlla(c == 0 and ("TITOLO GIALLO" in out) is atteso, f"G2-12: turno aperto da {che}: " + ("promemoria del verde" if atteso else "il giallo resta"), out)
++    controlla(c == 0 and "TITOLO GIALLO" in out, f"turno aperto da {che}, verde automatico spento: promemoria", out)
  c, out = inizio([utente("a"), titolo("🟡 🧪 Principale 1 · foto"), esito(), titolo("🟢 🧪 Principale 1 · lavoro"), esito(), utente("1")])
  controlla(c == 0 and out == "", "inizio: ultimo titolo verde → silenzio", out)
  c, out = inizio([utente("a"), esito()])
+@@ -352,10 +377,10 @@ def scrivi(voci, modo="w"):
+             f.write(json.dumps(v, ensure_ascii=False) + "\n")
+ 
+ 
+-def inizio_auto(progetto=AUTO, sid="cse_s", stato=STATO):
++def inizio_auto(prompt=None, progetto=AUTO, sid="cse_s", stato=STATO):
+     """→ (uscita, hookSpecificOutput). I titoli di `titolo()` sono dati alla sessione «s»: `sid` «cse_s» = questa sessione."""
+     amb = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, TITOLO_GIALLO_STATO=stato, CLAUDE_CODE_REMOTE_SESSION_ID=sid)
+-    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"session_id": "prova-auto", "transcript_path": REG}),
++    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"session_id": "prova-auto", "transcript_path": REG, "prompt": prompt}),
+                        capture_output=True, text=True, timeout=30, env=amb)
+     try:
+         return r.stdout, json.loads(r.stdout)["hookSpecificOutput"]
+@@ -378,6 +403,17 @@ controlla(fuori.get("sessionTitle") == V1 and fuori.get("hookEventName") == "Use
+           and "TITOLO GIALLO" not in out, "01-2: ultimo titolo giallo → sessionTitle col verde della catena, senza promemoria", out)
+ out, fuori = inizio_auto()
+ controlla(out == "", "01-2: altro inizio senza titoli nuovi: è già verde, silenzio", out)
++# G2-12: una notifica non è la risposta di Mario (la domanda è ancora aperta): niente verde da solo, solo il promemoria
++out, fuori = inizio_auto("<task-notification>\n<status>completed</status>")
++controlla(out == "", "G2-13: notifica col verde già messo dall'hook: silenzio", out)
++for che, p, suo in (("notifica", "<task-notification>\n<status>completed</status>", False), ("avviso del sistema", "<system-reminder>\n[SYSTEM NOTIFICATION", False),
++                    ("rapporto di un aiutante", "Another Claude session sent a message:\n<agent-message from=\"a\">", False),
++                    ("testo incollato da Mario", "<pasted_content id=\"1\">ciao</pasted_content>", True), ("Mario", "la 1", True)):
++    os.remove(os.path.join(STATO, "titolo-verde-prova-auto.json")) if os.path.exists(os.path.join(STATO, "titolo-verde-prova-auto.json")) else None
++    out, fuori = inizio_auto(p)
++    controlla(("sessionTitle" in fuori) is suo and ("TITOLO GIALLO" in out) is not suo, f"G2-12: turno aperto da {che}: " + ("verde" if suo else "il giallo resta, col promemoria"), out)
++scrivi([CHIESTA, utente("a"), titolo(G1), esito(), utente("1")])
++inizio_auto()
+ scrivi([detto("lavoro fatto")], "a")
+ c, err = stop_auto(SOLO)
+ controlla(c == 2 and "«🧩 🟡 Principale r3 ❓1 · scegli migliorie»" in err, "B363: 01-2: verde dell'hook col segno giusto, niente per Mario ma verde: giallo", err)
 diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
 index a6f696f..dfa8ffc 100644
 --- a/tools/test-tutte-le-prove.py
