@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (23/12/2026 00:05 ora italiana)
+# Ultimo messaggio di Mario (23/12/2026 00:49 ora italiana)
 
-Valuta anche se leggi o pensi cose non più necessarie o cose più volte erroneamente che ti crea problemi rallentamenti di pensiero o conflitti
+non a orario metti un aggiornamento a funzione utile
