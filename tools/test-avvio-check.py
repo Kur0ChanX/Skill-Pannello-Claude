@@ -839,6 +839,29 @@ with tempfile.TemporaryDirectory() as tmp:
                           env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
     controlla(casa[0] == "⚠️ Aspettano te: 2" and len(casa) > 1 and casa[1].startswith("- Casa del Kit r2 · Scegli"),
               "C18: catena «Casa del Kit» con «r2» in tabella: la sua riga per prima: " + repr(casa))
+    # C20 (Mario 22/12 «le domande cliccabili … anche nelle sessioni»): tutta la voce è un link alla sua chat
+    def link_voci(contatori, righe):
+        for nome, sessioni in contatori.items():
+            os.makedirs(os.path.join(tmp, ".claude", "riassunti"), exist_ok=True)
+            with open(os.path.join(tmp, ".claude", "riassunti", nome + ".json"), "w", encoding="utf-8") as f:
+                json.dump({"r": 9, "sessioni": sessioni}, f)
+        with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+            f.write("# Da fare\n\n## 0. Aspetta Mario\n" + righe + "\n## 1. Lavori\n")
+        return subprocess.run([sys.executable, "-I", HOOK, "--aspettano", "Casa del Kit"], cwd=tmp, capture_output=True, text=True,
+                              env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
+
+    B = "https://claude.ai/code/session_"
+    riga = "- 18/12 · 📒 Casa del Kit r2 · 📮 B41 · ❓ C17, Scegli la strada [nuova] del kit: 1 · A · 2 · B\n"
+    v = link_voci({"Casa-del-Kit": {"01AAA": {"r": 2}, "01BBB": {"r": 9}}}, riga)
+    controlla(v[1:] == ["- [Casa del Kit r2 · B41 · Scegli la strada (nuova) del kit](" + B + "01AAA)"],
+              "C20: voce intera = link alla sessione che aveva quel numero, senza sigla del lavoro: " + repr(v))
+    v = link_voci({"Casa-del-Kit": {"01AAA": {"r": 2}, "01BBB": {"r": 9}}}, riga.replace("r2", "r5"))
+    controlla(v[1].endswith("](" + B + "01BBB)"), "C20: numero arrivato nella seconda sessione: " + repr(v))
+    v = link_voci({"Vecchia": {"01CCC": {"r": 3}}}, "- 16/12 · 🟡 Vecchia r27 · 📮 B25 · 👉 C9: caricare il plugin di prova\n")
+    controlla(v[1:] == ["- [Vecchia r27 · B25 · caricare il plugin di prova](" + B + "01CCC)"],
+              "C20: catena di prima, fuori dalla tabella: nome e link lo stesso: " + repr(v))
+    v = link_voci({}, "- 16/12 · 🟡 Altra r2 · 📮 B26 · 👉 C9: caricare il plugin di prova\n")
+    controlla(v[1:] == ["- Altra r2 · B26 · caricare il plugin di prova"], "C20: senza contatore niente link inventato: " + repr(v))
 # E708 (Kit 81 di RVC, 15/12; preso qui con K4 di C17): segni di conflitto rimasti nei DOCUMENTI del ramo dopo un'unione
 # finita male (nel codice li vedono già le prove: non si compila). `segni_conflitto` li cerca in md, txt e json di HEAD,
 # a inizio riga, e l'avvio lo dice fra i primi avvisi. I segni qui non sono mai scritti interi: si fanno con «* 7».
