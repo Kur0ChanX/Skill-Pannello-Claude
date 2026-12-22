@@ -313,8 +313,11 @@ def su_prompt(dati):
             return 0
         k = s.get("giri", 0) + 1
         aperti = in_sottofondo(dati, s, ora)
-        if not acceso(s, ora) or s.get("in_attesa"):
-            testo = f"{SEGNO} CHIUSO ({s.get('spento') or 'tetto o scadenza'}): finisci il pezzo e chiudi, niente sveglia nuova."
+        if not acceso(s, ora):  # `spento` resta dal «ferma» di prima: vale solo se il modo è spento davvero
+            motivo = "tetto o scadenza" if s.get("attivo") else s.get("spento") or "tetto o scadenza"
+            testo = f"{SEGNO} CHIUSO ({motivo}): finisci il pezzo e chiudi, niente sveglia nuova."
+        elif s.get("in_attesa"):
+            testo = f"{SEGNO} IN PAUSA: aspetta la risposta di Mario. Finisci il pezzo che non ne dipende e chiudi, niente sveglia nuova."
         elif k >= MAX_GIRI:
             testo = f"{SEGNO}: ripartenza {k} di {MAX_GIRI}, l'ultima: finisci il pezzo e chiudi, niente sveglia nuova."
         elif aperti:  # C19 T1bis P8: la notifica di chi è in volo fa ripartire il turno, come per lo Stop

@@ -54,7 +54,7 @@ T_DOPO = ("RIASSUNTO FATTO: si continua qui. Leggi il PONTE DEL RIASSUNTO qui ac
 T_P1 = ("📝 {ctx}k (riassunto, 1° avviso): da ora, PRIMA di chiudere ogni turno: nel file del lavoro il punto esatto e il "
         "prossimo passo (2-3 righe), commit e push di quel file e dei pezzi finiti (il lavoro a metà lo salva la scorta). "
         "Nient'altro adesso.")
-T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra circa 30k token la chat si riassume da sola. ADESSO, in poche righe: "
+T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra 30 e 75k token la chat si riassume da sola. ADESSO, in poche righe: "
         "1) nel file del lavoro (docs/lavori-in-corso/…): le decisioni col perché non ancora scritte, anche quelle solo "
         "pensate; le conclusioni degli aiutanti non ancora su file; i vincoli d'ordine del prossimo passo («prima X, poi Y»); "
         "il punto esatto e il prossimo passo; aiutanti e comandi in sottofondo aperti e cosa aspetti da ognuno; 2) commit e "

@@ -564,6 +564,12 @@ r9 = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps(
 dopo9 = {p_.name: p_.read_text(encoding='utf-8') for p_ in (d / '.claude' / 'riassunti').glob('*.json')} if (d / '.claude' / 'riassunti').exists() else {}
 controlla(r9.returncode == 0 and 'SEI CHIUSA (E503)' in r9.stdout and 'ZZZ999YYY888' in r9.stdout and 'QUIZ' not in r9.stdout and dopo9 == cont,
           f'E503: chat chiusa → solo l\'avviso, contatore intatto ({r9.stdout[:90]!r})')
+# C575 (21/12): se la tabella sbaglia, la chat viva non perde l'ultima richiesta dell'utente
+r9r = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': str(reg)}), capture_output=True, text=True,
+                     env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ABC123DEF456GHI'}, cwd=d)
+dopo9r = {p_.name: p_.read_text(encoding='utf-8') for p_ in (d / '.claude' / 'riassunti').glob('*.json')} if (d / '.claude' / 'riassunti').exists() else {}
+controlla('SEI CHIUSA (E503)' in r9r.stdout and 'ULTIMA RICHIESTA VERA (dal registro, ' in r9r.stdout and 'dopo --a-mano' in r9r.stdout
+          and 'QUIZ' not in r9r.stdout and dopo9r == cont, f'C575: chat chiusa col registro → avviso e ultima richiesta, contatore intatto ({r9r.stdout[-300:]!r})')
 r9b = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': ''}), capture_output=True, text=True,
                      env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999YYY888XX'}, cwd=d)
 controlla('SEI CHIUSA' not in r9b.stdout and 'PONTE' in r9b.stdout, 'E503: la sessione aperta della catena ha il suo ponte')

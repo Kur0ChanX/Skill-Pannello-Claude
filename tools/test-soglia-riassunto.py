@@ -57,6 +57,7 @@ prova("200k → 1° avviso", testo(lancia("a", 205_000)).startswith("📝 205k (
 prova("1° avviso una volta sola", lancia("a", 210_000) is None)
 o = lancia("a", 272_000, "tool")
 prova("270k (anche dentro un turno) → 2° avviso", testo(o).startswith("⏳ 272k") and o["hookSpecificOutput"]["hookEventName"] == "PostToolUse")
+prova("2° avviso: la distanza dal riassunto è una forbice (la soglia vera cambia da chat a chat: 300k o 345k)", "fra 30 e 75k token" in testo(o))
 prova("2° avviso una volta sola", lancia("a", 280_000) is None)
 prova("oltre la soglia (325k) → una riga, la chat continua, niente /compact",
       "partirà da solo" in testo(lancia("a", 330_000)) and "/compact" not in testo(lancia("b", 330_000)))

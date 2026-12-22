@@ -220,4 +220,29 @@ c, out, err = lancia(file_blocco("importante", GIUSTA.replace("il trasloco", "il
 controlla(c == 0 and [r for r in righe_zero(P) if "B349" in r] == mie and "aggiornata" in out,
           "rifatta senza --importante: data di oggi, il «❗» resta", out + err + "\n".join(righe_zero(P)))
 
+# «← consiglio» accanto a una scelta (segnalato da un progetto, 22/12): vale quella, mai il numero della scelta dopo.
+import importlib.util
+
+
+def modulo(nome, *percorso):
+    s = importlib.util.spec_from_file_location(nome, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), *percorso))
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+dom, dc = modulo("domanda", "tools", "domanda.py"), modulo("dc", ".claude", "hooks", "domande-chiare.py")
+for nome, scelte_, atteso in (
+        ("a capo", "1 · blu ← consiglio\n2 · verde\n", 1), ("in una riga", "1 · blu ← consiglio · 2 · verde\n", 1),
+        ("la seconda di tre", "1 · blu\n2 · verde ← consiglio\n3 · rosso\n", 2),
+        ("l'ultima", "1 · blu\n2 · verde ← consiglio\n", 2), ("in grassetto", "1 · blu **← consiglio**\n2 · verde\n", 1),
+        ("numeri in grassetto", "**1** · blu **← consiglio**\n**2** · verde\n", (1, None)),
+        ("con la riga 💡", "1 · blu ← consiglio\n2 · verde\n\n💡 Consiglio: la 1, si legge meglio\n", 1),
+        ("solo la riga 💡", "1 · blu\n2 · verde\n\n💡 Consiglio: la 2, si legge meglio\n", 2)):
+    blocco_ = "❓ DOMANDE\nDOMANDA B1: colore?\n" + scelte_
+    elenco_ = dom.scelte(blocco_, dc)
+    dato = dom.consiglio(blocco_, elenco_)
+    controlla(dato in (atteso if isinstance(atteso, tuple) else (atteso,)), f"«← consiglio» {nome}", f"dà {dato}, attesa {atteso}")
+    controlla(all("consiglio" not in dom.pulito(dom.CONSIGLIO_TRA.sub("", x)) for _, x in elenco_), f"«← consiglio» {nome}: tolto dal testo", str(elenco_))
+
 print(f"ok {ok_n} controlli · ERRORI: 0")
