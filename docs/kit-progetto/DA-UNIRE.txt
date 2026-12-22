@@ -1,3 +1,0 @@
-# Kit 100 · impronta aed1ae1a
-.claude/settings.json
-CLAUDE.md

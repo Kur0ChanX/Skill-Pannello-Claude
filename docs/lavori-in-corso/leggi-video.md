@@ -74,3 +74,4 @@
 - Niente aspetta Mario in questa chat. Aiutanti e comandi in sottofondo: nessuno.
 - 22/12 02:0x Mario: «mandarmela tutta copiabile tanto ci metto 2 secondi» → testo intero v49 dato in chat, voce B5. Al «fatto»: togliere la riga e dirlo alla Casa del Kit (la sua voce C12 vuole dargliela lei).
 - Kit 100 pronto, 2 file da unire (`docs/kit-progetto/DA-UNIRE.txt`): `.claude/settings.json` (solo 2 righe in più: nota-turno.py a Stop e UserPromptSubmit) e `CLAUDE.md` (esempio del titolo «Main r12» al posto di «Principale 12»; la sezione «App con prove» non serve qui). Domanda B4. Col sì: unire i 2 file, togliere le righe da DA-UNIRE.txt, il resto lo installa l'hook; poi titolo «Main».
+- 22/12 Mario: «fatto, unisci adesso il kit» → B5 chiusa (Preferenze v49 incollate) e B4 = 1 (unire adesso il Kit 100). Uniti `.claude/settings.json` (2 righe di nota-turno.py) e `CLAUDE.md` (titolo «Main r12»).
