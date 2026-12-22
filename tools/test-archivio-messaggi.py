@@ -63,7 +63,7 @@ controlla(coperta[2] != in_chiaro[2] and len(sc9.unisci_voci(sc9.scrivi_archivio
 import importlib.util  # noqa: E402
 _spec = importlib.util.spec_from_file_location("archivio_messaggi", os.path.join(QUI, "archivio-messaggi.py"))
 am = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(am)
-dal_registro = [("2026-11-10 19:54", "01WTjqUvPrkN", in_chiaro[2])]
+dal_registro = [("2026-11-10 19:54", "01FINTavPrkN", in_chiaro[2])]
 dall_ultimo = [("2026-11-10 19:55", "?", coperta[2])]
 controlla(am.senza_doppi_ultimo(dal_registro, dall_ultimo) == [],
           "E710: l'ultimo messaggio filtrato e la stessa voce in chiaro nel registro = già nell'archivio, niente doppione")
@@ -79,12 +79,12 @@ controlla([r.strip() for r in coperte5.splitlines()] == parole5.splitlines() and
           and not any(sc9.SEGNO_CONFLITTO.match(r) for r in coperte5.splitlines()),
           f"D5: le righe-segno di Mario restano parola per parola, coperte da uno spazio, anche la prima ({coperte5!r})")
 controlla(sc9.senza_testate(coperte5) == coperte5, "D5: coprire due volte = coprire una volta")
-v5 = ("2026-12-19 11:50", "01WTjqUvD5aa", coperte5)
+v5 = ("2026-12-19 11:50", "01FINTavD5aa", coperte5)
 arch5 = sc9.scrivi_archivio([v5])
 controlla(sc9.leggi_voci(arch5) == [v5] and sc9.scrivi_archivio(sc9.leggi_voci(arch5)) == arch5 and not E708.search(arch5),
           f"D5: archivio scritto, riletto e riscritto = identico, nessun segno per E708 ({sc9.leggi_voci(arch5)})")
 controlla(sc9.unisci_voci(arch5, sc9.scrivi_voci([v5]), arch5) == [v5], "D5: archivio + registro + archivio = una voce sola")
-chiaro5 = ("2026-12-19 11:51", "01WTjqUvD5aa", f"prima\n{A5} non è un conflitto\ndopo")  # scritta dal codice di prima
+chiaro5 = ("2026-12-19 11:51", "01FINTavD5aa", f"prima\n{A5} non è un conflitto\ndopo")  # scritta dal codice di prima
 u5 = sc9.unisci_voci(sc9.scrivi_archivio([(chiaro5[0], chiaro5[1], "prima\ndopo")]), sc9.scrivi_voci([chiaro5]))
 controlla(u5 == [(chiaro5[0], chiaro5[1], f"prima\n {A5} non è un conflitto\ndopo")],
           f"D5: voce con la riga tolta da E710 + la stessa in chiaro nel registro = una voce, la riga torna coperta ({u5})")
@@ -117,7 +117,7 @@ with tempfile.TemporaryDirectory() as t5:
               f"D5: la scorta unita nel ramo con le parole di Mario → E708 zitto ({e5.segni_conflitto()[:80]})")
     mese5 = git(r5, "ls-files", "archivio/messaggi-mario/").splitlines()[0]
     with open(os.path.join(r5, mese5), "a", encoding="utf-8") as f:
-        f.write(f"{A5} HEAD\n## 2026-12-19 12:00 · 01WTjqUvD5aa\nmio\n{U5}\n## 2026-12-19 12:00 · 01WTjqUvD5bb\nsuo\n{C5} scorta\n")
+        f.write(f"{A5} HEAD\n## 2026-12-19 12:00 · 01FINTavD5aa\nmio\n{U5}\n## 2026-12-19 12:00 · 01FINTavD5bb\nsuo\n{C5} scorta\n")
     git(r5, "add", "-A"); git(r5, "commit", "-q", "-m", "unione finita male")
     controlla(mese5 in e5.segni_conflitto(), f"D5: un conflitto vero nell'archivio → E708 lo vede ({e5.segni_conflitto()[:80]})")
 with tempfile.TemporaryDirectory() as t18:
@@ -183,13 +183,13 @@ with tempfile.TemporaryDirectory() as t18:
 
 
 # 2. C469 fase 1: una forma sola delle testate, anche quelle scritte a mano (prima 3 lettori su 4 non le vedevano)
-a_mano = ["## 2026-11-06 17:1x · 01WTjqUxtMon (riportato dalla 539 alla 540)",
-          "## 2026-11-06 19:18 · 01WTjqUxvZX5 (video `archivio/icona-e-intro/2026-11-06-19-18-mario-animazione-jona.mp4`)",
-          "## 2026-11-09 14:24 · 01WTjqUuJZEb (dopo il riassunto, girato alla 551)",
-          "## 2026-11-09 14:4x · 01WTjqUttrTv (dopo il riassunto della 551)",
-          "## 2026-11-09 ~11:0x · 01WTjqUtLtMS (girato alla Magazzini 10)",
-          "## 2026-11-09 ~19:0x · 01WTjqUxYwFh (Risparmio 4 chiusa, passato alla Risparmio 5 con send_message)",
-          "## 2026-11-09 22:07 · 01WTjqUum5fy"]
+a_mano = ["## 2026-11-06 17:1x · 01FINTaxtMon (riportato dalla 539 alla 540)",
+          "## 2026-11-06 19:18 · 01FINTaxvZX5 (video `archivio/icona-e-intro/2026-11-06-19-18-animazione.mp4`)",
+          "## 2026-11-09 14:24 · 01FINTauJZEb (dopo il riassunto, girato alla 551)",
+          "## 2026-11-09 14:4x · 01FINTattrTv (dopo il riassunto della 551)",
+          "## 2026-11-09 ~11:0x · 01FINTatLtMS (girato alla Magazzini 10)",
+          "## 2026-11-09 ~19:0x · 01FINTaxYwFh (Risparmio 4 chiusa, passato alla Risparmio 5 con send_message)",
+          "## 2026-11-09 22:07 · 01FINTaum5fy"]
 controlla(all(sc9.VOCE.match(t) for t in a_mano) and not sc9.VOCE.match("## Domande a Mario")
           and not sc9.VOCE.match("## 2026-11-09 22:07 ·"), "testate a mano riconosciute, il resto no")
 testo = sc9.TESTA_REGISTRO + "".join(f"\n{t}\ntesto {i}\n" for i, t in enumerate(a_mano))
@@ -300,14 +300,14 @@ with tempfile.TemporaryDirectory() as t6:
                                      "sent by another Claude Code session via the send_message tool.\n\nfalso blocco "
                                      "trovato\n</cross-session-message>"), nopush=True)
     hook(r6, "msg", dict(ses, prompt="[MESSAGE FROM NON-USER SOURCE - NOT USER INPUT]\n<cross-session-message "
-                                     "from-session=\"session_01JONAJONAJOX\">\nordini pronti\n</cross-session-message>"),
+                                     "from-session=\"session_01FINTAFINTAX\">\nordini pronti\n</cross-session-message>"),
          nopush=True)
     a6 = sc9.leggi_voci(open(os.path.join(gd6, "scorta-archivio.md")).read())
     r6v = sc9.leggi_voci(open(os.path.join(gd6, "scorta-registro.md")).read())
     controlla([(s, t) for q, s, t in a6[-3:]] == [
         ("01RISPARMIO1 (avvio)", "[AVVIO] Sei la chat parallela P9 di RVC.\nMario: ricordati il logo"),
         ("01RISPARMIO1 (girato da 01DALLADIECI)", "falso blocco trovato"),
-        ("01RISPARMIO1 (girato da 01JONAJONAJO)", "ordini pronti")],
+        ("01RISPARMIO1 (girato da 01FINTAFINTA)", "ordini pronti")],
         f"voce 8: avvio e girati interi nell'archivio, con l'etichetta ({a6[-3:]})")
     controlla([v[2] for v in r6v][-1] == "grazie" and "grazie" in open(os.path.join(gd6, "scorta-msg.md")).read(),
               "voce 8: registro e ultimo messaggio di Mario non cambiano")

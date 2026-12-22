@@ -736,6 +736,29 @@ def promesse_aperte(riavvio=False):
     return r.stdout.strip()
 
 
+def piano_di_lavoro(mia, riavvio=False):
+    """C16 (Mario 22/12 «ti recuperi quelle che ancora non hai fatto»): la testa della coda delle sue richieste."""
+    script = os.path.join(CWD or ".", "tools", "richieste.py")
+    if not os.path.isfile(script):
+        return ""
+    try:
+        import importlib.util
+        s = importlib.util.spec_from_file_location("richieste", script)
+        ri = importlib.util.module_from_spec(s)
+        s.loader.exec_module(ri)
+        blocco, senza = ri.conto(CWD or ".", True).split("\n"), ri.mancano(CWD or ".", mia or "")
+        giro = [] if riavvio else ri.giro_manca(CWD or ".")
+    except Exception as e:  # noqa: BLE001  un registro rotto non ferma l'avvio, ma si dice
+        return f"PIANO DI LAVORO (C16) non letto: {type(e).__name__}: lancia python3 -I tools/richieste.py piano."
+    if not blocco[0] and not senza and not giro:
+        return ""
+    coda = "" if riavvio or len(blocco) < 2 else " " + " | ".join(r[:140] for r in blocco[1:4]) + ". Riparti dalla 1"
+    return ("PIANO DI LAVORO (C16, skill `domande`): " + (blocco[0].split(": ", 1)[-1] if blocco[0] else "0 aperte") + "." + coda + ("." if coda else "")
+            + (f" Messaggi di Mario senza esito: {len(senza)} → tools/richieste.py mancano." if senza else "")
+            + (f" GIRO DEL PASSATO, manca: {' e '.join(giro)} (una volta per progetto, Mario 22/12): chiuso il lavoro iniziato, "
+               "fallo coi passi di .claude/skills/domande/GIRO-DEL-PASSATO.md." if giro else ""))
+
+
 def risposte_atlante():
     # C518 (Bacheca 2, 19/11): le risposte che Mario tocca nell'Atlante (📌 Bacheca, 👁, idee) arrivano in
     # atlante/risposte.json, ma le leggeva solo la chat Atlante (chiusa il 18/11): nessuna chat le vedeva più.
@@ -777,7 +800,7 @@ def aspetta_mario(riavvio=False):
             dentro = riga.startswith("## 0. Aspetta Mario")
         elif dentro and riga.lstrip().startswith("- "):
             righe.append(riga)
-    principale = sum(1 for r in righe if re.search(r"(?:^|[\s·])(?:#|⭐|Principale )\d+\b", r))
+    principale = sum(1 for r in righe if re.search(r"(?:^|[\s·])(?:#|⭐|(?:Main|Principale) r?)\d+\b", r))
     controlli = sum(1 for r in righe if CONTROLLO.match(r))
     if riavvio:  # C469 fase 2: al riavvio le righe e basta (titolo e sveglie li hai già sistemati al primo avvio)
         testa = (f"ASPETTA MARIO: {len(righe)} righe: " + " | ".join(r.strip()[2:][:160] for r in righe[:8]) + ". "
@@ -785,7 +808,7 @@ def aspetta_mario(riavvio=False):
         stop = [r.strip()[2:][:120] for r in righe if "🛑" in r]
         return (f"🛑 DECISIVE (C422): {len(stop)}: " + " | ".join(stop[:5]) + ". " if stop else "") + testa
     testa = (f"ASPETTA MARIO (C369, skill `domande`): {len(righe)} righe in «## 0. Aspetta Mario» di docs/DA-FARE.md "
-             f"(Principale: {principale}; altre catene: {len(righe) - principale}"
+             f"(Main: {principale}; altre catene: {len(righe) - principale}"
              + (f"; 🔎 Da provare: {controlli}, controlli e non domande: fuori da « ❓N» e dalla lista, nel blocco solo il loro conto, C561"
                 if controlli else "") + "): titolo VERDE della tua catena, « ❓N» solo per righe di domande con il TUO numero di sessione "
              "(appena aperta: niente «❓»; C454, B48, E245); in fondo a ogni messaggio il blocco «⚠️ Aspettano te: N» (tutte le righe della tua catena, poi le altre a turno fino a 3), stampato da `python3 -I .claude/hooks/avvio-check.py --aspettano <tua catena>` (skill `domande`) "
@@ -833,7 +856,7 @@ def riga_difetti(proc, tetto=25):
     righe = (out or "").strip().splitlines()
     if not righe:
         return ""
-    return (f"{righe[0][:400]} Li prende la catena Giri; se non c'è una Giri aperta, la Principale: `leggi`, voci in "
+    return (f"{righe[0][:400]} Li prende la catena Giri; se non c'è una Giri aperta, la Main: `leggi`, voci in "
             "docs/DA-FARE.md, commit, poi `consegnati <id>` (C505).")
 
 
@@ -1014,7 +1037,9 @@ def aspettano_te(catena="", quante=3):
     if not righe:
         return f"⚠️ Aspettano te: 0\n{riga_controlli}" if controlli else ""
     # C18 (18/12): nella colonna Numero anche la versione «r2» delle catene con la Compattazione Ynoy («Casa del Kit»)
-    nomi = re.findall(r"^\| ([^|*`]+?) \| [^|]+ \| [^|]+ \| (?:\d+|r[1-9]\d*) \|", tabella, re.M) or ["Principale"]
+    nomi = re.findall(r"^\| ([^|*`]+?) \| [^|]+ \| [^|]+ \| (?:\d+|r[1-9]\d*) \|", tabella, re.M) or ["Main"]
+    capo = ("Main", "Principale")  # B378 (Mario 21/12): la chat capo, nome nuovo e vecchio: una catena sola
+    nomi += [n for n in capo if set(capo) & set(nomi) and n not in nomi]
 
     def di_chi(r):
         primo = None
@@ -1066,7 +1091,7 @@ def aspettano_te(catena="", quante=3):
         nome, numero, fine = di_chi(r)
         data = re.match(r"(\d{1,2})/(\d{1,2})", r)
         quando = (int(data.group(2)), int(data.group(1))) if data else (99, 99)
-        mia = 0 if catena and nome == catena else 1
+        mia = 0 if catena and (nome == catena or (nome in capo and catena in capo)) else 1
         titolo = f"B{pagina.group(1)} · {corto(r, fine)}" if pagina else (scheda(r) or corto(r, fine))
         peso = 0 if "🛑" in r else 1 if IMPORTANTE.search(r) else 2  # F38: 🛑, poi ❗, poi le altre
         voci.append(((mia, peso, quando, i), nome, numero, titolo, "🛑" in r))
@@ -1229,7 +1254,8 @@ if __name__ == "__main__":
         segno = ""
     riavvio = False
     avvisi, tempi = [], []
-    passi = ["ramo", "scorte", "altri rami", "chat nuova", "Aspetta Mario", "da ripetere", "promesse", "pagella", "difetti dei giri"]
+    passi = ["ramo", "scorte", "altri rami", "chat nuova", "Aspetta Mario", "da ripetere", "scrematura", "promesse",
+             "piano di lavoro", "risposte dell'Atlante", "pagella", "difetti dei giri"]  # lo stesso ordine delle fasi qui sotto
     difetti = avvia_difetti()  # C505: in sottofondo, letto alla fine
 
     def fase(nome, funzione, *argomenti):
@@ -1283,6 +1309,7 @@ if __name__ == "__main__":
             avvisi += [fase("Aspetta Mario", aspetta_mario, riavvio), fase("da ripetere", ripeti_avvio),
                        fase("scrematura", scrematura, riavvio),
                        fase("promesse", promesse_aperte, riavvio),
+                       fase("piano di lavoro", piano_di_lavoro, mia, riavvio),
                        fase("risposte dell'Atlante", risposte_atlante)]
         avvisi.append(fase("pagella", pagella_settimana))  # C19 T5 P2: una volta a settimana, solo il comando
         avvisi.append(fase("difetti dei giri", riga_difetti, difetti))

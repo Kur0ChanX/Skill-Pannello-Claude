@@ -75,3 +75,8 @@
 - 22/12 02:0x Mario: «mandarmela tutta copiabile tanto ci metto 2 secondi» → testo intero v49 dato in chat, voce B5. Al «fatto»: togliere la riga e dirlo alla Casa del Kit (la sua voce C12 vuole dargliela lei).
 - Kit 100 pronto, 2 file da unire (`docs/kit-progetto/DA-UNIRE.txt`): `.claude/settings.json` (solo 2 righe in più: nota-turno.py a Stop e UserPromptSubmit) e `CLAUDE.md` (esempio del titolo «Main r12» al posto di «Principale 12»; la sezione «App con prove» non serve qui). Domanda B4. Col sì: unire i 2 file, togliere le righe da DA-UNIRE.txt, il resto lo installa l'hook; poi titolo «Main».
 - 22/12 Mario: «fatto, unisci adesso il kit» → B5 chiusa (Preferenze v49 incollate) e B4 = 1 (unire adesso il Kit 100). Uniti `.claude/settings.json` (2 righe di nota-turno.py) e `CLAUDE.md` (titolo «Main r12»).
+- Kit 100 INSTALLATO il 22/12 (60 file, niente da unire), 76 prove verdi su 76, 43 della skill video verdi. Copia di prima di settings.json e CLAUDE.md nel commit e7d33298.
+
+## PUNTO ESATTO (22/12, dopo il Kit 100; sostituisce quelli sopra)
+- Niente aspetta Mario in questa chat. La chat si chiama «Main».
+- Programmata alle 9:15 del 22/12: PRIMA lettura Gemini nella sessione figlia, POI confronto schede, pacchetto `.skill` (name youtube) a Mario, prova d'uso di `/youtube`, giro completo e unione della PR 1. 503 → nessun nuovo tentativo. Uscita 2 → Mario riavvia la figlia.

@@ -3,7 +3,8 @@
 risolvi il problema dalla base per tutto claude senza futuri conflitti», poi «è diverso o mezzo doppione?»).
 
 Una promessa è una voce di Da fare con «👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>».
-La voce va in `docs/DA-FARE-FATTE.md` solo con «👁 Visto da Mario: <data> · <foto in archivio/, lettura o commit>».
+La voce va in `docs/DA-FARE-FATTE.md` solo con «👁 Visto da Claude: <data> · <foto in archivio/, giro o commit>» (Mario
+21/12: «prova tu»), o «👁 Visto da Mario: … · <foto, lettura o commit>» per ciò che una macchina non vede.
 Tre modi:
   (nessun argomento) hook Stop: se il messaggio finale promette a Mario qualcosa al futuro («caricherò», «lo metto»,
       «vedrai», «entra nella v100», «diventano interi appena…») e la frase non parla di una voce con 👁 (almeno 2 parole
@@ -19,6 +20,7 @@ Secondo giro (`stop_hook_active`), progetto senza Da fare, qualunque errore: sil
 Prova: python3 -I tools/test-promesse.py
 """
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -80,7 +82,9 @@ DELL_APP = re.compile(r"\b(?:vedrai|vedrete|troverai|potrai|versione|online|pubb
 PERCORSO_DA = 558  # E574: le promesse dalla C558 col percorso passo passo; le vecchie si riscrivono via via
 FACILI_DA = 591  # E682: dalla C591 ogni voce 🔴 o 🟠 ha la sua frase in atlante/atlante.json › lavoriFacili
 LO_VEDI = re.compile(r'👁\s*Lo vedi:\s*(?P<dove>[^|]+?)\s*·\s*prova:\s*(?P<prova>[^|]+)', re.I)
-VISTO = re.compile(r'👁\s*Visto da Mario:[^|]*?(?:archivio/\S+|\blettura\b|\b[0-9a-f]{8,40}\b)', re.I)
+# C17 (Mario 21/12 «prova tu, mi dici se nell'app funziona»): chiusa anche da Claude, con una foto, un giro o un commit
+VISTO = re.compile(r'👁\s*Visto da (?:Mario:[^|]*?(?:archivio/\S+|\blettura\b|\b[0-9a-f]{8,40}\b)'
+                   r'|Claude:[^|]*?(?:archivio/\S+|https://\S+|\b[0-9a-f]{8,40}\b))', re.I)
 TITOLO = re.compile(r'\*\*(.+?)\*\*')
 PAROLA = re.compile(r'[a-zà-ù]{4,}', re.I)
 VUOTE = {'nella', 'della', 'dalla', 'delle', 'degli', 'nelle', 'sulla', 'questo', 'questa', 'quello', 'quella', 'prima',
@@ -160,7 +164,7 @@ def controlla(progetto):
     for c in righe_tabelle(leggi(progetto, FATTE)):
         cosa = ' '.join(c[1:2])
         if SEGNO_FINITA.search(cosa) and not VISTO.search(cosa):
-            difetti.append(f'{c[0]} finita senza «👁 Visto da Mario: <data> · <foto in archivio/, lettura o commit>»')
+            difetti.append(f'{c[0]} finita senza «👁 Visto da Claude: <data> · <foto in archivio/, giro o commit>» (o «Visto da Mario»)')
     return difetti
 
 
@@ -259,6 +263,36 @@ def gia_vista(progetto, frase):
     return False
 
 
+def di_forma(testo, dati):
+    """Difetto di sola forma (C17, Mario 21/12 «un messaggio solo»): nota per il messaggio dopo, non un fermo
+    (.claude/hooks/nota-turno.py). → True se il turno si ferma lo stesso (FORMA_FERMA=1, o modulo che manca)."""
+    try:
+        s = importlib.util.spec_from_file_location('nota_turno', os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        return m.ferma('promesse', testo, str(dati.get('session_id') or ''))
+    except Exception:  # noqa: BLE001
+        print(testo, file=sys.stderr)
+        return True
+
+
+def senza_esito(progetto, dati):
+    """C16: messaggi di Mario senza esito scritto. Solo una nota al messaggio dopo, mai un fermo: rete per chi salta fine-turno."""
+    try:
+        s = importlib.util.spec_from_file_location('richieste', os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'richieste.py'))
+        ri = importlib.util.module_from_spec(s)
+        s.loader.exec_module(ri)
+        chi = ri.scorta().sessione_di(dati)
+        senza = ri.mancano(progetto, chi)  # il registro lo fa partire fine-turno.py: uno Stop non scrive file
+        if senza:
+            di_forma(f'{len(senza)} messaggi di Mario senza un esito scritto (il primo: {ri.breve(senza[0][0])} «{senza[0][3]}…»). '
+                     'Per ognuno: `python3 -I tools/richieste.py riga …` (forme in testa al file); non fatta → voce in Da fare.', dati)
+    except Exception:  # noqa: BLE001
+        pass  # il guasto lo dice fine-turno.py
+
+
 def stop(dati):
     if dati.get('stop_hook_active'):
         return 0
@@ -266,15 +300,17 @@ def stop(dati):
     percorso = dati.get('transcript_path') or ''
     if leggi(progetto, DA_FARE) is None:
         return 0
+    senza_esito(progetto, dati)
     finale = dati.get('last_assistant_message') or (ultimo_testo(percorso) if os.path.isfile(percorso) else '')
     voci = aperte(progetto)
     frasi = [f for f in frasi_promesse(finale) if not gia_aperta(f, voci)]
     if not frasi or gia_vista(progetto, frasi[0]):
         return 0
-    print(f'Promessa a Mario senza voce 👁 in {DA_FARE} (C331): «{frasi[0]}». Nella sua voce (o in una nuova) scrivi '
+    if di_forma(f'Promessa a Mario senza voce 👁 in {DA_FARE} (C331): «{frasi[0]}». Nella sua voce (o in una nuova) scrivi '
           '«👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>», commit e push; poi chiudi il turno '
-          'con UNA riga che non ripete il messaggio. Se non è una promessa, chiudi con una riga sola.', file=sys.stderr)
-    return 2
+          'con UNA riga che non ripete il messaggio. Se non è una promessa, chiudi con una riga sola.', dati):
+        return 2
+    return 0
 
 
 def main():
@@ -291,8 +327,8 @@ def main():
         quante = int(dopo[0]) if dopo and dopo[0].isdigit() else 10
         voci = aperte(progetto)
         scelte = sorted(voci, key=numero_voce)[:quante]
-        print(f'LOTTO «👁» per Mario: le {len(scelte)} più vecchie di {len(voci)}. Per ognuna: foto o prova, poi '
-              '«1 va · 2 non va (cosa) · 3 non serve più»; 1 e 3 la chiudono, 2 la riapre col difetto.')
+        print(f'LOTTO «👁» da provare: le {len(scelte)} più vecchie di {len(voci)}. Per ognuna: provala nell\'app come '
+              'una persona, con la foto; va → «👁 Visto da Claude: <data> · <prova>»; non va → si riapre col difetto.')
         for i, v in enumerate(scelte, 1):
             print(f'{i}. {v["n"]} · {v["titolo"]} · lo vedi: {v["dove"]} · prova: {v["prova"]} · {v["chi"]}')
         return 0

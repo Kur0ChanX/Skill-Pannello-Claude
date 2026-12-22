@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Numeri doppi fra chat parallele (kit 37.2; da Pronti in Tavola C89, Mario «come consiglio», per tutti i progetti).
+"""Numeri doppi fra chat parallele (kit 37.2; da un altro progetto, C89, Mario «come consiglio», per tutti i progetti).
 
 PreToolUse (Bash): prima di un `git push` (anche «commit && push» nello stesso comando) legge i file come sono adesso e
 ferma il push («deny» col motivo) se due voci hanno lo stesso numero: due chat sullo stesso ramo avevano preso lo stesso
-numero (voce C di Da fare, versione dell'app), 3 volte l'08/11 a Pronti in Tavola.
+numero (voce C di Da fare, versione dell'app), 3 volte l'08/11 in un altro progetto.
 Cosa guardare: `.claude/numeri-doppi.json` del progetto, un elenco di
   {"file": percorso, "modello": regex con un gruppo (il numero), "cosa": nome, "rimedio": cosa fare,
    "presente": regex facoltativa con un gruppo: quel numero deve stare fra quelli trovati (es. la versione dell'app)}.

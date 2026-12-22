@@ -58,6 +58,7 @@ FUORI = {
     'giri-fermi': 'giri di GitHub dopo un push (rete)',
     'nastro-check': 'unione di una PR nel turno: nastro e notifica',
     'foto-chieste': 'foto nei commit della sessione e righe di oggi senza «📮» (git; la riga la scrive tools/domanda.py)',
+    'nota-turno': 'ricorda il fondo già mostrato e annota i doppioni, non ferma mai (prima: tools/fine-turno.py, «GIÀ DETTO»)',
     'turno-breve': 'azzera il tempo del turno, non ferma mai',
     'spreco-token': 'conti dei token del turno, non ferma mai',
     'riquadro-sessioni': 'aggiorna il riquadro Sessioni, non stampa mai',
@@ -125,6 +126,10 @@ def prepara(progetto, finta, registro, bozza):
     for rel in (os.path.join('docs', 'DA-FARE.md'), os.path.join('docs', 'CHI-FA-COSA.md'),
                 os.path.join('.claude', 'progetto.json')):
         copia(os.path.join(progetto, rel), os.path.join(finta, rel))
+    # C17 (21/12): senza i numeri delle schede il pre-volo diceva «tutto bene» e lo Stop vero fermava («scheda mancante»)
+    for rel in (os.path.join('docs', 'misure', 'numeri-scheda'), os.path.join('docs', 'domande')):
+        if os.path.isdir(os.path.join(progetto, rel)):
+            shutil.copytree(os.path.join(progetto, rel), os.path.join(finta, rel))
     riassunti = os.path.join(progetto, '.claude', 'riassunti')
     if os.path.isdir(riassunti):
         shutil.copytree(riassunti, os.path.join(finta, '.claude', 'riassunti'))
@@ -198,6 +203,11 @@ def esegui(percorso, argomenti, dati, amb, finta, tetto=TETTO):
     return (codice if isinstance(codice, int) else (0 if codice is None else 1)), uscita.getvalue(), errori.getvalue()
 
 
+def nella_casa(progetto):
+    """Solo nella casa del kit un hook dello Stop fuori dalle due liste è un difetto: in un progetto è un hook suo (B379)."""
+    return os.path.isfile(os.path.join(progetto, 'casa', 'elenco.txt'))
+
+
 def controlla(bozza, progetto, registro=None, solo=None):
     """→ (fermate, non_controllati, girati): righe «nome: cosa correggere», righe «non controllato: …», nomi girati.
     `solo`: i nomi degli hook da far girare (sennò tutti quelli di DENTRO registrati nello Stop)."""
@@ -208,7 +218,7 @@ def controlla(bozza, progetto, registro=None, solo=None):
         return [], [f'non controllato: .claude/settings.json ({type(e).__name__}: {e})'], []
     if solo is None:
         for nome, _ in elenco:
-            if nome not in DENTRO and nome not in FUORI:
+            if nome not in DENTRO and nome not in FUORI and nella_casa(progetto):
                 mancati.append(f'non classificato: hook dello Stop «{nome}» (mettilo in DENTRO o FUORI di tools/prevolo.py)')
     da_fare = [(n, a) for n, a in elenco if n in DENTRO and (solo is None or n in solo)]
     if solo is not None:
@@ -268,7 +278,7 @@ def _controlla(bozza, progetto, registro, da_fare, finta, fermate, mancati, gira
     dati = {'session_id': sessione, 'transcript_path': trascrizione, 'cwd': finta, 'hook_event_name': 'Stop',
             'stop_hook_active': secondo_giro(trascrizione), 'last_assistant_message': bozza}
     amb = senza_git(os.environ)
-    amb.update(CLAUDE_PROJECT_DIR=finta, TMPDIR=os.path.join(finta, 'tmp'), TITOLO_GIALLO_STATO=os.path.join(finta, 'tmp'))
+    amb.update(FORMA_FERMA='1', CLAUDE_PROJECT_DIR=finta, TMPDIR=os.path.join(finta, 'tmp'), TITOLO_GIALLO_STATO=os.path.join(finta, 'tmp'))
     fine = time.monotonic() + TUTTO
     for nome, argomenti in da_fare:
         resta = min(TETTO, fine - time.monotonic())
@@ -306,10 +316,11 @@ def elenco(progetto):
     righe.append('dentro: ' + ', '.join(n for n in nomi if n in DENTRO))
     righe.append('fuori: ' + ' · '.join(f'{n} ({FUORI[n]})' for n in nomi if n in FUORI))
     ignoti = [n for n in nomi if n not in DENTRO and n not in FUORI]
+    casa = nella_casa(progetto)
     if ignoti:
-        righe.append('non classificato: ' + ', '.join(ignoti))
+        righe.append(('non classificato: ' if casa else 'del progetto: ') + ', '.join(ignoti))
     print('\n'.join(righe))
-    return 1 if ignoti else 0
+    return 1 if ignoti and casa else 0
 
 
 def main():

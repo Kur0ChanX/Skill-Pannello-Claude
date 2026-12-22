@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prova di .claude/hooks/numeri-doppi.py (kit 37.2, da Pronti in Tavola C89): repo finti con voci doppie o giuste.
+"""Prova di .claude/hooks/numeri-doppi.py (kit 37.2, da un altro progetto, C89): repo finti con voci doppie o giuste.
 Uso: python3 -I tools/test-numeri-doppi.py"""
 import json, os, subprocess, sys, tempfile
 

@@ -181,7 +181,8 @@ def main():
     dato = PAROLA.search(blocco)
     dato = int(dato.group(1)) if dato and dato.group(1) else None
     prova = con_numero(blocco, dato, arg.decisiva, dc)
-    fermate, mancati, _ = pv.controlla(prova, progetto, registro or '', solo=CONTROLLI)
+    # la scheda della pagina si scrive dopo il numero: qui non può esserci ancora
+    fermate, mancati, _ = pv.controlla(prova + '\n(non è nella pagina: controllo della forma)\n', progetto, registro or '', solo=CONTROLLI)
     elenco = scelte(dc.blocco(prova) or prova, dc)
     problemi = fermate + mancati
     n_consiglio = consiglio(prova, elenco)

@@ -3,6 +3,8 @@
 # Uso: python3 -I tools/test-promesse.py
 import json, os, shutil, subprocess, sys, tempfile
 
+os.environ["FORMA_FERMA"] = "1"  # C17: qui il difetto si deve vedere; allo Stop vero è una nota (tools/test-nota-turno.py)
+
 QUI = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(QUI, "..", ".claude", "hooks", "promesse.py")
 ok_n = 0
@@ -143,7 +145,7 @@ controlla(rc == 0 and "C312" in vecchie and "C404" in vecchie and "C405" not in 
 # C469 B5: --lotto N = le N più vecchie, numerate, con le scelte per Mario
 rc, out = modo("--lotto", "3", da_fare=molte)
 righe = [r for r in out.splitlines() if r[:2] in ("1.", "2.", "3.", "4.")]
-controlla(rc == 0 and "le 3 più vecchie di 12" in out and "1 va · 2 non va" in out and len(righe) == 3
+controlla(rc == 0 and "le 3 più vecchie di 12" in out and "provala nell'app" in out and "Visto da Claude" in out and len(righe) == 3
           and righe[0].startswith("1. C312") and righe[2].startswith("3. C402"), "--lotto 3", out)
 rc, out = modo("--lotto", da_fare=molte)
 controlla(rc == 0 and "le 10 più vecchie di 12" in out, "--lotto di base 10", out)
@@ -158,6 +160,11 @@ rc, out = modo("--controlla", fatte=finita)
 controlla(rc == 1 and "C320" in out, "finita senza la prova vista", out)
 finita = FATTE + "| C320 | ✅ **Riquadri** 👁 Visto da Mario: 29/10 · foto archivio/C320/08-sito.png | Claude | — |\n"
 controlla(modo("--controlla", fatte=finita)[0] == 0, "finita con la foto")
+# C17 (Mario 21/12 «prova tu, mi dici se nell'app funziona»): la chiude Claude, ma solo con una prova
+for prova, buona in (("foto archivio/C320/08-sito.png", True), ("giro https://github.com/x/y/actions/runs/123", True),
+                     ("commit 847733d98", True), ("l'ho guardata", False), ("lettura", False)):
+    finita = FATTE + f"| C320 | ✅ **Riquadri** 👁 Visto da Claude: 21/12 · {prova} | Claude | — |\n"
+    controlla((modo("--controlla", fatte=finita)[0] == 0) is buona, f"Visto da Claude: «{prova}» → {'passa' if buona else 'rossa'}")
 
 # Il Da fare vero del progetto è in ordine (progetto appena installato senza docs/DA-FARE.md: salto)
 if os.path.exists(os.path.join(QUI, "..", "docs", "DA-FARE.md")):
@@ -236,5 +243,20 @@ rc, err = stop(f"✅ FATTO\n- Prove verdi.\n───\n💡 **PARERE**\nStrada s
 controlla(rc == 2 and "riquadro nuovo" in err, "D3: PARERE chiuso dal «───», promessa dopo: ferma per quella", err[-200:])
 rc, err = stop(f"💡 **PARERE**\nStasera pubblico la versione.\n───\n{PROMESSA}")
 controlla(rc == 2 and "riquadro nuovo" in err and "pubblico" not in err, "D3: ferma per la frase fuori dal PARERE, non per quella dentro", err[-200:])
+
+# C16: messaggi di Mario senza esito → una nota per il messaggio dopo, mai un fermo (neanche qui, con FORMA_FERMA)
+p = progetto()
+os.makedirs(os.path.join(p, "archivio", "messaggi-mario"))
+os.makedirs(os.path.join(p, "docs", "richieste"))
+with open(os.path.join(p, "archivio", "messaggi-mario", "2026-12.md"), "w", encoding="utf-8") as fh:
+    fh.write("# Archivio\n\n## 2026-12-21 10:05 · 01PROVA00000\nvoglio il tasto verde in alto\n")
+with open(os.path.join(p, "docs", "richieste", "inizio-01PROVA00000.txt"), "w", encoding="utf-8") as fh:
+    fh.write("2026-12-21 10:00\n")
+r = subprocess.run([sys.executable, "-I", HOOK], input=json.dumps({"last_assistant_message": "Prove verdi.", "stop_hook_active": False}),
+                   capture_output=True, text=True, timeout=20, env={**os.environ, "CLAUDE_PROJECT_DIR": p, "CLAUDE_CODE_REMOTE_SESSION_ID": "cse_01PROVA00000"})
+controlla(r.returncode == 0 and "1 messaggi di Mario senza un esito scritto" in r.stderr and "voglio il tasto verde" in r.stderr,
+          "C16: messaggio senza esito: lo dice e non ferma", r.stderr[-300:])
+controlla(sorted(os.listdir(os.path.join(p, "docs", "richieste"))) == ["inizio-01PROVA00000.txt"], "C16: lo Stop non scrive file")
+shutil.rmtree(p)
 
 print(f"test-promesse: {ok_n} controlli ok")

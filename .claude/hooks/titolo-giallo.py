@@ -3,7 +3,7 @@
 deve valere sempre: valuta un hook che lo ricorda quando il turno finisce con ❓ DOMANDE o 👉 DA FARE TU»; 31/10 ~23:10:
 «Ogni cosa che aspetta Mario … diventa subito una riga nella sezione nuova «## 0. Aspetta Mario», in cima a DA-FARE»).
 
-Gialli = segno «tocca a Mario» di ogni catena (kit 30.7): 🟡 Principale · 🟨 Dov'è · 💛 Scorte · ✴️ Atlante · 📒 riserva.
+Gialli = segno «tocca a Mario» di ogni catena (kit 30.7): 🟡 Main · 🟨 Dov'è · 💛 Scorte · ✴️ Atlante · 📒 riserva.
 E245 (Mario 1/11 01:45): il colore dice cosa fa la sessione ADESSO: verde finché lavora, anche con una domanda aperta;
 giallo solo quando si ferma ad aspettare Mario; all'avvio sempre verde; ripartita a lavorare dopo il giallo, subito verde.
 Se il messaggio finale ha il blocco «❓» (domande) o «👉 DA FARE TU» (passi a mano), blocca la fine del turno UNA volta
@@ -50,6 +50,7 @@ lo mette l'hook (`sessionTitle`) al posto del promemoria; lo segna in un file di
 Prova: python3 -I tools/test-titolo-giallo.py
 """
 import datetime
+import importlib.util
 import json
 import os
 import re
@@ -220,7 +221,10 @@ def versioni_mie(progetto, nome):
     if not sid or not progetto:
         return None
     try:
-        with open(os.path.join(progetto, '.claude', 'riassunti', f"{nome.replace(' ', '-')}.json"), encoding='utf-8') as f:
+        file = os.path.join(progetto, '.claude', 'riassunti', f"{nome.replace(' ', '-')}.json")
+        if nome.lower() == 'main' and not os.path.isfile(file):  # B378: il contatore di prima, finché non nasce il nuovo
+            file = os.path.join(progetto, '.claude', 'riassunti', 'Principale.json')
+        with open(file, encoding='utf-8') as f:
             s = (json.load(f).get('sessioni') or {}).get(sid) or {}
         base, r = int(s.get('base') or 0), int(s.get('r') or 0)
     except (OSError, ValueError, TypeError, AttributeError):
@@ -255,7 +259,9 @@ def righe_mie(titolo, righe, progetto=None):
         a, numero = max(a, int(numero[1:])), r'r(\d+)'
     else:
         numero = re.escape(numero)
-    giro = rf"(?:^|[\s·]){re.escape(nome)} {numero}\b" + (rf"|(?:^|[\s·])[#⭐]{numero}\b" if nome.lower() == 'principale' else '')
+    capo = nome.lower() in ('main', 'principale')  # B378: la chat capo, nome nuovo e vecchio
+    giro = (rf"(?:^|[\s·]){'(?:Main|Principale)' if capo else re.escape(nome)} {numero}\b"
+            + (rf"|(?:^|[\s·])[#⭐]{numero}\b" if capo else ''))
     return [r for r in righe if not CONTROLLO.match(r) and any(  # C561: un controllo 🔎 non è una domanda
         not a or any(da <= int(g) <= a for g in x.groups() if g) for x in re.finditer(giro, r))]
 
@@ -340,6 +346,20 @@ def inizio(dati):
     return 0
 
 
+def di_forma(testo, dati):
+    """Difetto di sola forma (C17, Mario 21/12 «un messaggio solo»): nota per il messaggio dopo, non un fermo
+    (.claude/hooks/nota-turno.py). → True se il turno si ferma lo stesso (FORMA_FERMA=1, o modulo che manca)."""
+    try:
+        s = importlib.util.spec_from_file_location('nota_turno', os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        return m.ferma('titolo-giallo', testo, str(dati.get('session_id') or ''))
+    except Exception:  # noqa: BLE001
+        print(testo, file=sys.stderr)
+        return True
+
+
 def main():
     try:
         dati = json.load(sys.stdin)
@@ -372,10 +392,10 @@ def main():
         giusto = '' if giusto == ultimo[-1] else giusto
         if giusto:
             # Risparmio 29 (C455 D1): titolo giusto e titolo di adesso nei primi 200 caratteri (esempi di spreco-token.py)
-            print(f'Segno delle domande nel titolo «{giusto}» (era «{ultimo[-1]}»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande e cose da fare, mai i controlli; verde col « ❓» a fine turno → giallo (righe col suo nome e numero in «{SEZIONE_0}»), '
+            if di_forma(f'Segno delle domande nel titolo «{giusto}» (era «{ultimo[-1]}»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande e cose da fare, mai i controlli; verde col « ❓» a fine turno → giallo (righe col suo nome e numero in «{SEZIONE_0}»), '
                   f'B363): rinomina SOLO col titolo «{giusto}» '
-                  '(set_session_title). NON riscrivere il messaggio; chiudi con 3-5 parole' + ALTRI + '.', file=sys.stderr)
-            return 2
+                  '(set_session_title). NON riscrivere il messaggio; chiudi con 3-5 parole' + ALTRI + '.', dati):
+                return 2
         return 0
     giorno = oggi()
     manca_titolo = domanda and not titoli
@@ -385,14 +405,14 @@ def main():
     if not manca_titolo and not manca_riga and not manca_stop:
         giusto = segno_domande((titoli or ultimo)[-1], righe, ha_chiesto, progetto)
         if giusto:
-            print(f'Segno delle domande nel titolo «{giusto}» (era «{(titoli or ultimo)[-1]}»; C454, « ❓N»): rinomina SOLO col titolo «{giusto}» (set_session_title). NON '
-                  'riscrivere il messaggio; chiudi con 3-5 parole' + ALTRI + '.', file=sys.stderr)
-            return 2
+            if di_forma(f'Segno delle domande nel titolo «{giusto}» (era «{(titoli or ultimo)[-1]}»; C454, « ❓N»): rinomina SOLO col titolo «{giusto}» (set_session_title). NON '
+                  'riscrivere il messaggio; chiudi con 3-5 parole' + ALTRI + '.', dati):
+                return 2
         return 0
     cosa = []
     if manca_titolo:
         cosa.append('rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi '
-                    'ad aspettare Mario («<🟡|🟨|💛|✴️|📒> <icona> <Nome> <numero> · <cosa fa>», es. «🟡 <icona> Principale 466 ❓1 · '
+                    'ad aspettare Mario («<🟡|🟨|💛|✴️|📒> <icona> <Nome> <numero> · <cosa fa>», es. «🟡 <icona> Main r46 ❓1 · '
                     'scegli foto», più la notifica sul telefono con PushNotification, se lo strumento c\'è), col verde se continui '
                     'a lavorare da sola (E245: il colore dice cosa fai adesso)')
     if manca_riga:
@@ -404,10 +424,13 @@ def main():
                     '(«- gg/mm · 🛑 · <segno giallo> <Nome> <numero> · …»), poi commit e push (C422)')
     # Risparmio 41 (C455): il titolo di adesso nei primi 200 caratteri (esempi di spreco-token.py): al riconto si vede quante
     # «rinomina» avevano già il giallo del turno prima (voluto: le 3 parole devono dire la domanda nuova) e quante il verde.
-    print(('Il turno finisce con una domanda o un passo a mano per Mario' if domanda else 'Titolo giallo in questo turno')
+    testo = (('Il turno finisce con una domanda o un passo a mano per Mario' if domanda else 'Titolo giallo in questo turno')
           + f' (titolo adesso «{(titoli or ultimo)[-1][:40]}»): ' + '; poi '.join(cosa) + '. NON riscrivere il '
           'messaggio: Mario l\'ha già letto (E255, «3 messaggi di fila uguali»); chiudi con una riga di 3-5 parole' + ALTRI + '. La '
-          'prossima volta: PRIMA del messaggio finale.', file=sys.stderr)
+          'prossima volta: PRIMA del messaggio finale.')
+    if not manca_riga and not manca_stop:  # manca solo il titolo: forma. Senza la riga la domanda si perde: ferma
+        return 2 if di_forma(testo, dati) else 0
+    print(testo, file=sys.stderr)
     return 2
 
 

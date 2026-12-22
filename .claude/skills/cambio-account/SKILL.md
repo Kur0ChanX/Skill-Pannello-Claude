@@ -11,11 +11,12 @@ Mario ha più account Claude; il lavoro vive su GitHub, mai solo nel contenitore
 ## Quando
 - Mario scrive «cambio account», oppure il limite settimanale sta per finire.
 - L'avviso `get_session` → `rate_limit_info.status` = `allowed_warning` NON è una percentuale (visto già al 51%): da solo non fa partire il cambio. La percentuale vera la vede solo Mario in **Utilizzo**.
+- Il limite riparte fra poche ore: resto qui, niente cambio (Mario 21/12: «non passo nessun account perché alle 7 di stasera ho ancora l'8%»). Se avanza tanto e sta per ripartire, lo dico e propongo il lavoro pesante già in lista (Mario 13/12 e 21/12).
 
 ## Passi
 1. Tutto su GitHub: commit e push fino a `git rev-parse HEAD` = `origin/<ramo>`; nel file del lavoro `docs/lavori-in-corso/<C>.md` il punto esatto e il prossimo passo (`tools/lavoro.py punto`) e le parole di Mario non ancora scritte. Anche un solo controllo falso: mi fermo e scrivo a Mario.
 2. La chat nuova NON la apro io: nascerebbe nell'account senza token.
-3. Titolo di questa chat col segno «chiusa» della sua catena: `<segno chiusa> <icona> <Nome> r<N> · <cosa ha fatto>` (es. «🔴 <icona> Principale r27 · cambio account»; skill `compattazione` «Titoli»). Le righe di «## 0. Aspetta Mario» in `docs/DA-FARE.md` restano.
+3. Titolo di questa chat col segno «chiusa» della sua catena: `<segno chiusa> <icona> <Nome> r<N> · <cosa ha fatto>` (es. «🔴 <icona> Main r27 · cambio account»; skill `compattazione` «Titoli»). Le righe di «## 0. Aspetta Mario» in `docs/DA-FARE.md` restano.
 4. A Mario, nell'ultimo messaggio, i passi: aprire https://claude.ai/code con l'altro account, sul repo esatto del `CLAUDE.md` (dove il kit non sta su `main`, anche il ramo di lavoro del `CLAUDE.md`, es. `claude/kit-ramo-definitivo`), e scrivere solo il nome della chat (es. «Casa del Kit»): riparte da sola dal punto esatto. Una riga per ogni chat da riprendere.
 5. Una riga a Mario: i suoi passi una tantum (Preferenze nel profilo, Parallel nella chat) sono in `docs/kit-progetto/CAMBIO-ACCOUNT.md`. Quale account per quale servizio: rubrica `docs/ACCOUNT.md` (mai password); passi a mano coi pulsanti esatti: la `docs/GUIDA-<servizio>.md` che c'è, sennò `docs/GUIDE-GIUSTE.md` (skill `domande`).
 - Un solo account attivo per progetto alla volta; tutti i progetti passano insieme. Le versioni continuano: la chat nuova prende «r<N>» + 1.
