@@ -580,13 +580,21 @@ def decidi(dati):
         return (f"{SEGNO}: «LAVORO FINITO» non è vero, nel piano c'è una voce da fare senza Mario: {voce}. Metti la sveglia "
                 f"(send_later, delay_minutes 1, messaggio «da solo, piano: {voce}») e chiudi con UNA riga. Se non si può "
                 f"fare adesso, scrivi perché nel piano: `richieste.py riga … aspetta` (Mario) o `dopo` (un'altra voce).")
+    if voce and testi and acceso(s, ora) and not s.get("in_attesa") and (data(s.get("sveglia_fino")) or MAI) <= ora \
+            and (decisiva(testi) or domanda_nuova(testi[-1])):
+        # Mario 22/12 20:01: «prima fa tutto quello che non c'è bisogno che rispondo io», poi la domanda in fondo e si ferma.
+        scrivi(f, s)
+        return (f"{SEGNO}: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: {voce}. "
+                f"La domanda resta scritta in «Aspetta Mario» e gliela rifai quando il lavoro libero è finito. Metti la sveglia "
+                f"(send_later, delay_minutes 1, messaggio «da solo, piano: {voce}») e chiudi con UNA riga. Se quella voce aspetta "
+                f"la risposta, scrivilo nel piano: `richieste.py riga … aspetta` (Mario) o `dopo` (un'altra voce).")
     if lavoro_finito(testi) and cercato(testi):
         s["finito"] = True  # vale fino al prossimo messaggio di Mario (applica lo azzera)
     if inizio == "sveglia" and s.get("finito") and not [n for n in strumenti if n not in GIRO_VUOTO_OK]:
         # ripartito dopo «LAVORO FINITO» e niente da fare: il modo si chiude. Senza «LAVORO FINITO» un giro a vuoto
         # lascia il modo acceso (Mario 19/12: «vai avanti fino a quanto puoi»); conta nel tetto dei giri qui sopra.
         s["attivo"], s["spento"] = False, "giro a vuoto dopo LAVORO FINITO"
-    if aspetta_mario(testi):
+    if aspetta_mario(testi) and (data(s.get("sveglia_fino")) or MAI) <= ora:  # con la sveglia messa sta finendo il lavoro libero
         s["in_attesa"] = True  # 🛑 nuova o LAVORO FINITO: si riparte solo dopo un messaggio di Mario
     if json.dumps(s, sort_keys=True) != prima:
         scrivi(f, s)
