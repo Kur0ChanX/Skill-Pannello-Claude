@@ -1,30 +1,22 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 11:32 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+Ho capito: vuoi il pannello Sessioni moderno, veloce e utile, con le cose urgenti visibili subito. Ho fatto il disegno; il codice parte dopo il tuo ok.
 
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
+✅ **FATTO**
+- **Pannello 0.11.2 pubblicato:** ora si aggiorna da `kit-ynoy`. In una prova, una copia vecchia è passata da sola alla versione nuova. L'aspetto è ancora quello di prima.
+- **Kit 113 uscito:** ho allineato anche il programmino che aggiorna il pannello all'avvio. Una prova rossa mi ha mostrato che guardava ancora il vecchio indirizzo.
+- **Disegno nuovo:** è nelle foto 1 e 2, con dati di esempio.
 
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
-
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
+───
+💡 **PARERE**
+- **Oggi c'è …
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
 
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
+**DOMANDA B411 · Ti piace il disegno nuovo del pannello Sessioni?**
 
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
+📌 Di cosa parliamo: è la colonna che vedi dal computer accanto alla chat. Guarda le foto 1 e 2 (il disegno nuovo) e la 3 (com'è oggi). **A cosa serve:** in cima un numero grande dice quante cose ti aspettano. Sotto, in ordine: rosso «Adesso», giallo «Ti chiedono», verde «Al lavoro». Il resto sta in quattro caselle in fondo.
 
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+- **1 · Sì, e metti anche le risposte col clic (consiglio).** Dentro la scheda ogni scelta è un tasto: un clic copia la risposta già scritta, tu la incolli nella chat. Pro: non riscrivi …
