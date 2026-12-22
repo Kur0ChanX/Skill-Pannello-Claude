@@ -1,0 +1,54 @@
+# riproponi.py: una domanda scritta a mano in «0. Aspetta Mario», mai mostrata, esce come «🔁 te la ripropongo» e salta i controlli di forma.
+# Successo: B384, B385, B386, B387 (22/12). Cura: un avviso alla chat (stderr), nessun fermo in più. Prova: rossa prima, verde dopo; verdi anche domande-chiare, nota-turno, prevolo, fine-turno.
+# Classe: rossa. NON approvata: serve un sì di Mario a questo cambio. Si applica con: git apply <questo file>
+diff --git a/tools/riproponi.py b/tools/riproponi.py
+index 8252c2d..f6adf28 100644
+--- a/tools/riproponi.py
++++ b/tools/riproponi.py
+@@ -236,6 +236,17 @@ def da_controllare(riga, progetto, oggi=None):
+                       'fatto nuovo. Nel dubbio resta.'] + tema)
+ 
+ 
++def mai_chiesta(riga, progetto):
++    """22/12: B384-B387, scritte a mano in Da fare senza tools/domanda.py, uscite la prima volta come «🔁» e quindi senza
++    i controlli di forma. Manca docs/domande/B<n>.txt → un avviso per chi ripropone (stderr), mai un fermo; '' = c'è."""
++    n = numero(riga).lstrip('B')
++    if os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt')):
++        return ''
++    return (f'MAI CHIESTA? B{n}: non c\'è docs/domande/B{n}.txt, la riga è scritta a mano. Mario non l\'ha ancora vista: è '
++            'nuova, togli «🔁» e controlla la forma con tools/domanda.py --guarda («A cosa serve», consiglio). L\'ha già '
++            'vista: salva il blocco in quel file.')
++
++
+ def blocco_cosa(riga):
+     m = TIPO.search(riga)
+     return f'👉 DA FARE TU\n🔁 Te la ripropongo · B{m.group(1)} · {LAVORO.sub("", riga[m.end():].strip())}'
+@@ -267,6 +278,9 @@ def main():
+     pezzi = []
+     for posto, (ruolo, r) in enumerate(scelte, min(len(nuove), 3) + 1):
+         pezzi.append(blocco_domanda(r, arg.progetto) if posto == 1 else corta(r, arg.progetto, posto, ruolo))
++        avviso = mai_chiesta(r, arg.progetto)
++        if avviso:
++            print(avviso, file=sys.stderr)
+         if giorno(r) != datetime.date.today() or ruolo != 'recente':
+             print(da_controllare(r, arg.progetto), file=sys.stderr)
+         nuovo[ruolo] = numero(r)
+diff --git a/tools/test-riproponi.py b/tools/test-riproponi.py
+index 06ed694..c27b953 100644
+--- a/tools/test-riproponi.py
++++ b/tools/test-riproponi.py
+@@ -152,4 +152,14 @@ controlla("C12-preferenze.md:5 · " not in txt or txt.index("C12-preferenze.md:2
+ controlla("B363" not in txt and "solo appunti" not in txt, "E62: tema diverso o riga senza risposta di Mario: no", txt)
+ controlla("TEMA" not in rip.da_controllare(riga_c, G), "E62: nessuna risposta sullo stesso tema: niente blocco TEMA")
+ controlla("TEMA" not in rip.da_controllare(riga_t.replace("B365", "B361"), G), "E62: la riga della stessa domanda non conta")
++# 22/12: B384-B387 scritte a mano in «0. Aspetta Mario» (senza tools/domanda.py) sono uscite la PRIMA volta come «🔁»,
++# e i controlli di forma saltano ciò che ha «🔁»: chi ripropone lo deve sapere (stderr, mai un fermo)
++righe(f"- {_g(0)} · 📒 Casa del Kit r3 · 📮 B95 · ❓ C17, Tengo il file? 1 · sì (consiglio) · 2 · no")
++giro_da_capo()
++c, out, err = lancia("--guarda")
++controlla("MAI CHIESTA? B95" in err and "MAI CHIESTA" not in out, "domanda senza docs/domande/B<n>.txt: avviso su stderr", err)
++with open(os.path.join(P, "docs", "domande", "B95.txt"), "w", encoding="utf-8") as f:
++    f.write("DOMANDA B95\n📌 Di cosa parliamo: tengo il file?\n1 · sì (consiglio)\n2 · no\n")
++c, out, err = lancia("--guarda")
++controlla("B95" in out and "MAI CHIESTA" not in err, "domanda col suo blocco: nessun avviso", err)
+ print(f"OK: {ok_n} controlli")

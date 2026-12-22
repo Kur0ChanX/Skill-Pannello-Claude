@@ -1,0 +1,5 @@
+❓ DOMANDE
+DOMANDA B387
+📌 Di cosa parliamo: pubblicare il pannello Sessioni 0.11.1. **A cosa serve:** se cade la rete il pannello non dà più errore; a vista non cambia niente. Prove 7 su 7 il 14/12, da rifare prima di unire.
+1 · pubblicalo (consiglio)
+2 · aspetta la prossima novità che si vede
