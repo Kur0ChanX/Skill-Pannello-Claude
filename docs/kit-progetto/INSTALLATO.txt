@@ -1,6 +1,6 @@
 48d0099ecb870bdc  48d0099ecb870bdc  .claude/agents/analista.md
 6fa5de43e939a316  6fa5de43e939a316  .claude/agents/cercatore.md
-ca4f4b3f019bfa61  -  .claude/conta-minuti.py
+0e10b79499cea86b  -  .claude/conta-minuti.py
 6634c67f17dbe989  6634c67f17dbe989  .claude/hooks/aiutanti.py
 03706c5fb56fa4cc  03706c5fb56fa4cc  .claude/hooks/artifact-salva.py
 e9f257c3f83ccac4  e9f257c3f83ccac4  .claude/hooks/avvio-check.py
@@ -92,7 +92,7 @@ edf7a23d6534d9ec  edf7a23d6534d9ec  tools/registro.py
 923ce262fb7f3505  923ce262fb7f3505  tools/richieste.py
 331c594253cdcf49  331c594253cdcf49  tools/riproponi.py
 a761631345532f6d  a761631345532f6d  tools/scarica-kit.py
-5ebc5faea5325115  -  tools/scegli-giro.py
+c54ae82674b417e6  -  tools/scegli-giro.py
 dfa9eb92b01ff889  dfa9eb92b01ff889  tools/taglia-foto.py
 1ba717a672fd7c1c  1ba717a672fd7c1c  tools/test-aiutanti.py
 7d885625e637dfb2  7d885625e637dfb2  tools/test-allineamenti.py
@@ -119,7 +119,7 @@ cd7d988eb393c775  cd7d988eb393c775  tools/test-foto-check.py
 2a6eeb7e2840c18a  2a6eeb7e2840c18a  tools/test-foto-chieste.py
 42ca34d0dc00840b  42ca34d0dc00840b  tools/test-gemello-token.py
 5dc6114cd1bce7cb  5dc6114cd1bce7cb  tools/test-giri-fermi.py
-e2d63a3b73f7dafa  -  tools/test-guardia.py
+47ac9231df7f9228  -  tools/test-guardia.py
 8d7d538e859397cf  8d7d538e859397cf  tools/test-hook-mancante.py
 17c11b7517fa5628  17c11b7517fa5628  tools/test-hook-vivi.py
 75d1656ccdf75d5b  75d1656ccdf75d5b  tools/test-installa-kit.py
