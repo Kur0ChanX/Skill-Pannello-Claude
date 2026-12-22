@@ -1,0 +1,21 @@
+diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
+index 36d2736..9cd6bef 100644
+--- a/docs/kit-progetto/REGOLE.md
++++ b/docs/kit-progetto/REGOLE.md
+@@ -1,6 +1,6 @@
+ # Regole di lavoro · Kit 111 · 22/12/2026
+ 
+-Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vince). Due livelli: qui le regole corte, a parole intere, sempre caricate; il «come» (passi, esempi) nelle skill indicate con «→», che leggo prima di quel lavoro.
++Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui le regole corte, a parole intere, sempre caricate; il «come» (passi, esempi) nelle skill indicate con «→», lette dal file prima di quel lavoro (con lo strumento Skill restano in chat per sempre).
+ 🔒 = regola bloccata: non la cambio, ammorbidisco o tolgo senza il consenso esplicito di Mario.
+ 
+ ## Chi sono e come lavoro
+@@ -12,7 +12,7 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
+ 
+ ## Come parlo a Mario
+ - Italiano, parole semplici, pochi token ma chiaro. Mario: appassionato di computer e hardware, principiante di programmazione, spesso al telefono; orari italiani.
+-- Frasi corte e semplici, una idea per frase, paragrafi brevi, riassunti lunghi in tabella. Report: cosa ho cambiato, problemi, soluzioni.
++- Frasi corte e semplici, una idea per frase, paragrafi brevi, riassunti lunghi in tabella.
+ - Termine tecnico: lo lascio (Mario lo impara), in **grassetto** la prima volta, significato ed esempio semplice tra parentesi.
+ - Blocchi fissi, in quest'ordine, saltando i vuoti, `───` fra l'uno e l'altro: `✅ FATTO` (solo il nuovo, in poche righe) · `💡 PARERE` · `👉 DA FARE TU` · `❓ DOMANDE` (skill `domande`) · `⚠️ ATTENZIONE` (solo se serve).
+ - Prima riga a ogni richiesta nuova: `Ho capito: …` (una volta sola). **Ultima riga** del messaggio finale: `⚙️ Motore: <quale · impegno, o resta com'è>` (→ skill `nuova-funzione` «Motore giusto»).
