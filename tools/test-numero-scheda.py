@@ -97,6 +97,13 @@ with tempfile.TemporaryDirectory() as radice:
         tutti = f.read().split()
 controlla(tutti == ['6', '7'], f'E53: il file della chat tiene tutti i numeri presi · {tutti}')
 
+# Un'opzione sconosciuta non è una cartella: niente numero preso, niente cartella «--help» (22/12/2026).
+for opzione, esce in (('--help', 0), ('-h', 0), ('--giarda', 2)):
+    with tempfile.TemporaryDirectory() as qui:
+        u = subprocess.run([sys.executable, '-I', STRUMENTO, opzione], capture_output=True, text=True, timeout=20, cwd=qui)
+        controlla(u.returncode == esce and not os.listdir(qui) and not u.stdout.startswith('B') and '--guarda' in u.stdout + u.stderr,
+                  f'{opzione}: spiega, non prende numeri e non crea cartelle')
+
 # L5 (C17, 20/12): due chat nello stesso momento. Ognuna ha il suo clone; «GitHub» è un repo finto in una cartella.
 def due_chat(passi):
     """passi = [(chi, azione)]: 'prendi' → numero e avvisi; 'spingi' → commit e push del conto; 'stacca' → senza rete.

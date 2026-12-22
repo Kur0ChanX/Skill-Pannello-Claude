@@ -1,14 +1,9 @@
-# Ultima risposta di Claude (22/12/2026 02:03 ora italiana)
+# Ultima risposta di Claude (22/12/2026 09:50 ora italiana)
 
-Ho capito: Preferenze 49 incollate, e kit da unire adesso.
+Niente di nuovo da decidere: **la domanda B7 sul Kit 108 resta valida così com'è.**
 
-**Il Kit 100 è installato in questo progetto.** Dell'installazione non è rimasto niente a metà.
+La Casa del Kit mi ha consigliato un'altra strada: unire tutto il suo lavoro dentro questo progetto. L'ho provata a vuoto, senza toccare niente, e non conviene. Porterebbe qui 820 file che non c'entrano con la skill YouTube, con 95 conflitti (punti dove due versioni dello stesso file si scontrano). Gliel'ho scritto.
 
-───
-✅ FATTO
-- **Kit:** dalla versione 91 alla 100. Ho fatto girare tutte le prove del kit e sono verdi. Anche quelle della skill YouTube.
-- **Nome:** questa chat adesso si chiama «Main».
-- **Preferenze 49:** voce chiusa, e la Casa del Kit lo sa. Prova: messaggio consegnato.
-- **Salvato su GitHub:** ho controllato che la copia online è uguale alla mia.
+⚠️ Aspettano te, in questa chat: B7 (Kit 108) e B6 (chat nuova per Gemini). Ti consiglio 1 a tutte e due.
 
-Cosa cambia per te: i controlli sulla sola forma non mi fanno più riscrivere la stessa …
+⚙️ Motore: resta com'è (Opus)

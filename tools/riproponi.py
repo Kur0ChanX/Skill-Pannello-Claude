@@ -2,7 +2,7 @@
 """Riproposta in fondo al messaggio (C16; Mario 20/12: «se rimango indietro domande importanti … me le deve riproporre
 in fondo alla chat … un sistema per non perderle mi serve»).
 
-Uso: python3 -I tools/riproponi.py --titolo "<titolo di adesso>" [--nuove B380,B381] [--progetto CARTELLA]
+Uso: python3 -I tools/riproponi.py --titolo "<titolo di adesso>" [--nuove B380,B381] [--mostrate B383] [--progetto CARTELLA]
                                     [--sessione ID] [--guarda]
 Stampa, per il fondo del messaggio finale di QUESTA chat, le domande aperte fino a 3 in tutto (Mario 21/12 21:43: «prima
 le più recenti, poi la seconda in ordine di priorità e la terza una vecchia domanda lasciata in sospeso che sia ancora
@@ -236,6 +236,17 @@ def da_controllare(riga, progetto, oggi=None):
                       'fatto nuovo. Nel dubbio resta.'] + tema)
 
 
+def mai_chiesta(riga, progetto):
+    """22/12: B384-B387, scritte a mano in Da fare senza tools/domanda.py, uscite la prima volta come «🔁» e quindi senza
+    i controlli di forma. Manca docs/domande/B<n>.txt → un avviso per chi ripropone (stderr), mai un fermo; '' = c'è."""
+    n = numero(riga).lstrip('B')
+    if os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt')):
+        return ''
+    return (f'MAI CHIESTA? B{n}: non c\'è docs/domande/B{n}.txt, la riga è scritta a mano. Mario non l\'ha ancora vista: è '
+            'nuova, togli «🔁» e controlla la forma con tools/domanda.py --guarda («A cosa serve», consiglio). L\'ha già '
+            'vista: salva il blocco in quel file.')
+
+
 def blocco_cosa(riga):
     m = TIPO.search(riga)
     return f'👉 DA FARE TU\n🔁 Te la ripropongo · B{m.group(1)} · {LAVORO.sub("", riga[m.end():].strip())}'
@@ -247,13 +258,15 @@ def main():
     a.add_argument('--progetto', default=RADICE)
     a.add_argument('--sessione', default=os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or 'locale')
     a.add_argument('--nuove', default='', help='domande nuove già nel messaggio (B380,B381): qui escono solo le altre')
+    a.add_argument('--mostrate', default='', help='cose da fare già intere nel messaggio (B383): non tornano come rimaste indietro')
     a.add_argument('--guarda', action='store_true', help='stampa senza far avanzare il giro')
     arg = a.parse_args()
     tg = titolo_giallo()
     mie = [r for r in tg.righe_mie(arg.titolo, tg.righe_aspetta(arg.progetto) or [], arg.progetto) if TIPO.search(r)]
     domande = [r for r in mie if TIPO.search(r).group(2) == '❓']
     nuove = re.findall(r'\d+', arg.nuove)
-    cose = ordinate([r for r in mie if TIPO.search(r).group(2) == '👉'])
+    mostrate = set(re.findall(r'\d+', arg.mostrate))
+    cose = ordinate([r for r in mie if TIPO.search(r).group(2) == '👉' and numero(r).lstrip('B') not in mostrate])
     stato_file = os.path.join(arg.progetto, '.git', f'riproposta-{re.sub(r"[^A-Za-z0-9_-]", "", arg.sessione)}.json')
     try:
         with open(stato_file, encoding='utf-8') as f:
@@ -265,6 +278,9 @@ def main():
     pezzi = []
     for posto, (ruolo, r) in enumerate(scelte, min(len(nuove), 3) + 1):
         pezzi.append(blocco_domanda(r, arg.progetto) if posto == 1 else corta(r, arg.progetto, posto, ruolo))
+        avviso = mai_chiesta(r, arg.progetto)
+        if avviso:
+            print(avviso, file=sys.stderr)
         if giorno(r) != datetime.date.today() or ruolo != 'recente':
             print(da_controllare(r, arg.progetto), file=sys.stderr)
         nuovo[ruolo] = numero(r)

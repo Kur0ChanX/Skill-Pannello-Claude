@@ -114,6 +114,17 @@ os.remove(NOTE)
 STRUMENTO = [{"type": "assistant", "message": {"content": [{"type": "text", "text": UNO}, {"type": "tool_use", "name": "Bash", "input": {}}]}}]
 c, out, err = lancia("nota-turno", UNO, "stop", extra=[*STRUMENTO, SVEGLIA])
 controlla(not os.path.exists(NOTE), "testo scritto fra gli strumenti: l'app lo nasconde, non è già letto", err)
+# 22/12 03:09: domande-chiare ferma e dice «se hai usato strumenti riscrivilo», poi nota-turno sgridava perché riscritto
+FERMO = {"type": "user", "isMeta": True, "message": {"role": "user", "content": "Stop hook feedback:\n[command hook 6]: Cose rimaste indietro"}}
+USATO = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {}}]}}
+c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, FERMO, FERMO, USATO, *detto])
+controlla(not os.path.exists(NOTE), "fermato da un controllo, poi strumenti: il primo è nascosto, riscriverlo non è un doppione", err)
+c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, FERMO, *detto])
+controlla(os.path.exists(NOTE), "fermato e ripetuto SENZA strumenti: Mario li vede tutti e due, è un doppione", err)
+os.remove(NOTE)
+c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, FERMO, USATO, *detto, SVEGLIA, *detto])
+controlla(os.path.exists(NOTE), "riscritto e poi ripetuto alla sveglia: doppione", err)
+os.remove(NOTE)
 
 with open(NOTE, "w") as f:
     f.write("{rotto")

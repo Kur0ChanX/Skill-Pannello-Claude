@@ -11,6 +11,7 @@
 #   python3 -I tools/installa-kit.py --annulla [--perche <nomi>]
 #                                               → rimette i file dell'ultima scrittura (copie in .git/kit-prima/) e
 #                                                 scrive in ESITO-KIT.txt «Kit N · impronta x · annullato: prove rosse (…)»
+#   python3 -I tools/installa-kit.py --annulla --riprova → li rimette e basta: nessuna riga, quel kit resta da installare
 # Per ogni file del manifesto: manca → scritto (un modello che manca: «DA UNIRE · modello nuovo», lo crea la chat) · solo-se-manca che c'è → suo (docs/ERRORI.md: si rinnova solo
 # «## Lezioni ereditate») · uguale e «intatto» (copia esatta di un testo del kit: impronta nello storico IMPRONTE.txt
 # della fonte, o il «puro» di INSTALLATO.txt) → riscritto · righe del progetto, modello, .github/ → mai toccati: «DA
@@ -86,6 +87,20 @@ def con_ereditate(attuale, kit):
     primo = re.search(r"^## ", attuale, re.M)
     i = primo.start() if primo else len(attuale)
     return attuale[:i] + ("" if i == 0 or attuale[:i].endswith("\n\n") else "\n") + blocco + attuale[i:]
+
+
+def nate_qui(progetto, kit):
+    """True se le lezioni ereditate del kit vengono da QUESTO progetto («… ereditate da <nome>», nome = repo di origin): il
+    suo diario le ha già coi suoi numeri, la sezione sarebbe doppia (visto in RVC col Kit 105, 22/12/2026)."""
+    da = re.search(r"^" + re.escape(EREDITATE) + r" da (\S+)", kit, re.M)
+    if not da:
+        return False
+    try:
+        url = subprocess.run(["git", "config", "--get", "remote.origin.url"], cwd=progetto, capture_output=True, text=True,
+                             timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return url.rstrip("/").removesuffix(".git").replace(":", "/").split("/")[-1].lower() == da[1].lower()
 
 
 def leggi_progetto(progetto, rel):
@@ -282,7 +297,7 @@ def giudica(base, kit, tolti, storico):
         elif tipo == "solo-se-manca":
             if A is None:
                 g["scrivere"][rel] = K
-            elif rel == ERRORI and At is not None and con_ereditate(At, Kt) != At:  # D1 lettera n
+            elif rel == ERRORI and At is not None and con_ereditate(At, Kt) != At and not nate_qui(base, Kt):  # D1 lettera n
                 g["scrivere"][rel] = con_ereditate(At, Kt).encode("utf-8")
         elif A is None:
             if sorvegliante(rel) and not annunciato:
@@ -489,7 +504,7 @@ def esegui(base, n, imp, kit, g, prova):
     return uscita
 
 
-def annulla(base, perche):
+def annulla(base, perche, riprova=False):
     kp = cartella_prima(base)
     if not os.path.isfile(os.path.join(kp, "SCRITTI.txt")):
         print("Niente da annullare: non c'è un'installazione da rimettere (.git/kit-prima/).")
@@ -497,6 +512,10 @@ def annulla(base, perche):
     with open(os.path.join(kp, "KIT.txt"), encoding="utf-8") as f:
         kit_riga = f.read().strip()
     n = rimetti(base, kp)
+    if riprova:
+        shutil.rmtree(kp)
+        print(f"Annullato: {n} file rimessi com'erano; {kit_riga} resta da installare.")
+        return 0
     riga = f"{kit_riga} · annullato: prove rosse" + (f" ({perche})" if perche else "")
     vecchio = leggi_progetto(base, ESITO_KIT) or ""
     if riga not in vecchio.splitlines():
@@ -511,11 +530,13 @@ def main(argv):
         base = progetto()
         if argv == ["--serve"]:
             return serve(base)
+        if argv == ["--annulla", "--riprova"]:
+            return annulla(base, "", riprova=True)
         if argv[:1] == ["--annulla"] and (len(argv) == 1 or (len(argv) >= 3 and argv[1] == "--perche")):
             return annulla(base, ", ".join(argv[2:]))
         if argv in ([], ["--prova"]):
             return installa(base, prova=bool(argv))
-        print("Uso: python3 -I tools/installa-kit.py [--prova | --serve | --annulla [--perche <nomi>]]")
+        print("Uso: python3 -I tools/installa-kit.py [--prova | --serve | --annulla [--riprova | --perche <nomi>]]")
         return 2
     except Exception as e:  # ogni errore non previsto: uscita 2, mai 1
         print(f"Guasto del programma installa: {(str(e) or type(e).__name__).splitlines()[0]}")

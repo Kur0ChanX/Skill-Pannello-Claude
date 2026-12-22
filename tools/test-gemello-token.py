@@ -124,6 +124,9 @@ def prova_prezzi(g):
     # C19 T5 (19/12): un aiutante è girato su Opus 4.8 e senza il suo prezzo `registro.py blocchi` si fermava
     c = g.costo('claude-opus-4-8', inp=1_000_000, out=1_000_000, w5=1_000_000, w1=1_000_000, rd=1_000_000)
     assert vicino(c, 5.0 + 25.0 + 6.25 + 10.0 + 0.50), 'prezzi Opus 4.8: %.4f invece di 46.75' % c
+    # E73: i motori usciti il 21/12/2026, stessi prezzi dei 5.5
+    assert vicino(g.costo('claude-opus-5-6', inp=1_000_000, out=1_000_000, w5=1_000_000, w1=1_000_000, rd=1_000_000), 37.20), 'prezzi Opus 5.6'
+    assert vicino(g.costo('claude-sonnet-5-6', inp=1_000_000, out=1_000_000, w5=1_000_000, w1=1_000_000, rd=1_000_000), 18.60), 'prezzi Sonnet 5.6'
     try:
         g.costo('claude-ignoto-9', out=1)
     except g.ErroreGemello:

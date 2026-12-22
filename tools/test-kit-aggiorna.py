@@ -482,15 +482,21 @@ with tempfile.TemporaryDirectory() as BASE:
               and not os.path.exists(os.path.join(d, ".git", "FETCH_HEAD")),
               "caso 19: index.lock nato durante l'attesa → ora tolta, riprove 1, nessun fetch", (stato(d), segni(d)))
 
-    # 20 · una prova più lunga del suo tetto → annullo col motivo «tempo», file uguali a prima, un tentativo in più
+    # 20 · una prova più lunga del suo tetto = non provato, non rosso (idea di RVC, 22/12): file uguali a prima, nessuna riga
+    # che ferma quel kit, nessun tentativo contato, si riprova dopo 2 ore; alla terza volta si ferma e lo dice
     _, IL = pubblica("lenta", 82, k82({"tools/test-lenta.py": ("uguale", LENTA)}))
     d = progetto("c20")
     prima, t = foto(d), time.monotonic()
-    lavora(d, "lenta", T0, tetti="una=1")
+    for volta in (1, 2):
+        lavora(d, "lenta", T0 + (volta - 1) * 7300, tetti="una=1")
+        controlla(foto(d) == prima and tentativi(d, f"82:{IL}") == 0 and not segni(d) and f"({volta} di 3)" in detto(d)
+                  and "prove del kit rosse" not in detto(d) and time.monotonic() - t < 40,
+                  f"caso 20: tempo finito, volta {volta} → file di prima, nessun blocco, si riprova", (detto(d), stato(d)))
+    lavora(d, "lenta", T0 + 2 * 7300, tetti="una=1")
     riga = f"Kit 82 · impronta {IL} · annullato: prove rosse (tempo: test-lenta.py)\n"
     controlla(foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, f"82:{IL}") == 1 and not segni(d)
-              and "KIT 82 NON installato: prove del kit rosse (tempo: test-lenta.py)" in detto(d) and time.monotonic() - t < 20,
-              "caso 20: prova oltre il tetto → annullo col motivo «tempo»", (detto(d), stato(d), time.monotonic() - t))
+              and "KIT 82 NON installato: tempo finito 3 volte (test-lenta.py)" in detto(d),
+              "caso 20: tempo finito per la terza volta → fermo, con la riga e il motivo", (detto(d), stato(d)))
 
     # 21 · tempo che non basta per rilanciare le rosse → la riga dell'ANNULLO lo dice
     d = progetto("c21")

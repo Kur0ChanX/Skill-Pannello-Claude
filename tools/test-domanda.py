@@ -163,7 +163,7 @@ controlla(len(mie) == 1 and re.match(rf"^- {OGGI} · 📒 Casa del Kit r9 · �
           "riga di oggi: data, giallo e catena dal titolo, 📮 B347, lavoro", "\n".join(righe_zero(P)))
 controlla("1 · Sì: metti il testo unito" in mie[0] and "(consiglio)" in mie[0] and "3 · Aspetta" in mie[0]
           and "\n" not in mie[0] and "🛑" not in mie[0], "scelte in una riga col consiglio, niente 🛑", mie[0])
-controlla("📒 🧩 Casa del Kit r9 ❓1 · " in out, "titolo giallo da titolo.py col « ❓1»", out)
+controlla("🧩 🟡 Casa del Kit r9 ❓1 · " in out, "titolo giallo da titolo.py col « ❓1»", out)
 controlla("DOMANDA B347" in out and "1 · Sì: metti" in out, "blocco pronto con «DOMANDA B347»", out)
 controlla("scheda" in out and "commit" in out, "ricorda la scheda della pagina e il commit (non li fa)", out)
 FILE_B = os.path.join(P, "docs", "domande", "B347.txt")  # C16: il blocco intero, per la riproposta

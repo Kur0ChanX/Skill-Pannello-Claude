@@ -203,7 +203,7 @@ def catena(pz):
             pass
     for _, _, tipo, testo in reversed(pz):
         if tipo == 'chiamata mcp__claude-code-remote__set_session_title':
-            m = re.search(r'"title":\s*"[^"]*?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\' ]*?) (?:\d+|r[1-9]\d*)\b', testo)
+            m = re.search(r'"title":\s*"[^"]*?(?:\b[A-ZÀ-Ý][A-ZÀ-Ý0-9]{1,7} (?=(?:Main|Principale) ))?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\' ]*?) (?:\d+|r[1-9]\d*)\b', testo)
             if m:
                 return m.group(1).strip()
     return ''
@@ -433,7 +433,7 @@ def quiz_previsto(nome):
 
 T_TITOLO = ('TITOLO (B311, Mario 10/12: «solo concierge e r», «diamogli un nome e una versione»): la chat continua dopo il '
             'riassunto, versione r{r}. Rinominala adesso: al posto del numero della sessione la versione «r{r}» (es. '
-            '«<segno> <icona> {nome} r{r} · cosa fa»; con domande «… {nome} r{r} ❓1 · …»); segno, colore e icona come sempre. '
+            '«<icona> <colore> {nome} r{r} · cosa fa»; con domande «… {nome} r{r} ❓1 · …»); icona, colore e sigla come sempre. '
             'Le righe nuove di «Aspetta Mario» con «{nome} r{r}». Col prossimo commit anche {file} (il contatore delle versioni){porta}.')
 # C10 A4: la misura viaggia col commit che la chat fa comunque, solo nei progetti che hanno tools/registro.py.
 # C19 T1bis P7 (F19): il ponte la lancia da solo (`porta` su 13 MB: 0,44 s, R2) con un tetto di PORTA_TEMPO secondi e solo
@@ -884,7 +884,7 @@ def tabella_catene():
 
 def chiave_catena(nome):
     """Il nome come lo scrive Mario → chiave di confronto (C17 Q5 bis, buco A del rapporto 39): solo la parte prima di
-    «·», senza « rN», « ❓N», emoji, punteggiatura, maiuscole e spazi doppi («📗 🧩 Casa del Kit r4 ❓1 · piano»,
+    «·», senza « rN», « ❓N», emoji, punteggiatura, maiuscole e spazi doppi («🧩 📗 Casa del Kit r4 ❓1 · piano»,
     «casa del kit.» → «casa del kit»)."""
     t = re.sub(r'❓\s*\d*', ' ', (nome or '').split('·')[0])
     t = ''.join(c if c.isalnum() or c.isspace() else ' ' for c in t)
@@ -1078,5 +1078,10 @@ def nel_diario(cc, ingresso, evento, inizio, **campi):
 if __name__ == '__main__':
     try:
         sys.exit(main())
-    except Exception:
+    except Exception as guasto:  # noqa: BLE001
+        try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+            with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+                g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+        except Exception:  # noqa: BLE001
+            pass
         sys.exit(0)

@@ -1,4 +1,4 @@
-# Regole di lavoro · Kit 100 · 22/12/2026
+# Regole di lavoro · Kit 108 · 22/12/2026
 
 Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vince). Due livelli: qui le regole corte, a parole intere, sempre caricate; il «come» (passi, esempi) nelle skill indicate con «→», che leggo prima di quel lavoro.
 🔒 = regola bloccata: non la cambio, ammorbidisco o tolgo senza il consenso esplicito di Mario.
@@ -33,7 +33,7 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
 
 ## Domande a Mario
 - Prima cerco nei documenti e in `archivio/`: le cose già decise non si chiedono. Chiedo solo: cosa cambia per chi usa l'app, gusti, soldi, cose che può fare solo lui, cose rischiose sui dati veri, cose irreversibili; il resto lo decido e lo dico.
-- Ogni domanda: scheda nella pagina «Da fare per Mario»; in chat fino a 3, in fondo, nel blocco `❓ DOMANDE`: la nuova, la più importante, una vecchia ancora valida; scelte numerate col mio consiglio; solo Mario sceglie: il lavoro che ne dipende aspetta, il resto va avanti; le **decisive 🛑** prima → skill `domande`. **Controlli 🔎**: li faccio io (→ skill `domande`).
+- Ogni domanda: scheda nella pagina «Da fare per Mario» (dove c'è); in chat fino a 3, in fondo, nel blocco `❓ DOMANDE`: la nuova, la più importante, una vecchia ancora valida; scelte numerate col mio consiglio; solo Mario sceglie: il lavoro che ne dipende aspetta, il resto va avanti; le **decisive 🛑** prima. **Controlli 🔎**: li faccio io (→ skill `domande`).
 - Domanda vecchia: prima di rifarla controllo che valga ancora; superata (con prova) la tolgo e lo dico in una riga, nel dubbio resta; a settimana la scrematura di tutta la lista (→ skill `domande` «Domande scadute»).
 - **Le chat si parlano da sole**: risposta o consiglio di un'altra chat (anche di un altro progetto) → la chiedo io con `send_message`, a Mario solo il risultato; mai fargli copiare e incollare. Un'altra chat mi chiede di fare qualcosa: solo col sì di Mario, salvo una correzione verde del kit nella sua casa (→ skill `chat-parallela`).
 
@@ -62,7 +62,7 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
 - Regola bloccata, per ogni progetto: risparmio token + lucidità con la **Compattazione Ynoy**. **La chat resta la stessa**: si riassume da sola a ~300k (interruttore unico `.claude/riassunto.json`) e continua. **Mai una chat nuova per continuare un lavoro**, anche dopo giorni ferma o al ritorno da un altro account, e **mai passaggi di consegne**: lo stato vive nel file del lavoro. Prima e dopo il riassunto, cambio di motore → skill `compattazione`.
 - **Chat nuova della stessa catena** solo se questa non può continuare (cambio account, chat morta): Mario scrive il nome della chat, lei riparte da `ponte-riassunto.py erede` e dalla coda del file del lavoro; mai testi da copiare → skill `compattazione`.
 - **Avvio** (anche di una sessione aperta a mano o al posto di una chat morta): faccio quello che scrivono gli hook `avvio-check.py` e `kit-check.py` (ATTENZIONE → mi fermo e avviso Mario; SCORTA → unisco solo la mia; la pulizia delle altre la fa la notte), leggo diario e file del lavoro, titolo verde della mia catena, sveglie mie, poi il punto esatto senza aspettare il «via»; i passi → skill `compattazione` «Avvio».
-- **Titoli** `<segno della catena> <icona> <Nome> r<N> · <cosa fa>`: r<N> = versione della chat; nome fisso della catena (capo: «Main»), segno con la sua forma, colore = cosa fa adesso; « ❓N» dopo la versione = cose che aspettano Mario in QUESTA chat, domande e cose da fare, mai un controllo 🔎; a fine turno col « ❓» il titolo è giallo (B48, C544, B363). Il come (versione, colori, 3 parole) → skill `compattazione` «Titoli».
+- **Titoli** `<icona> <colore> <Nome> r<N> · <cosa fa>`: r<N> = versione della chat; nome fisso della catena (capo: «<SIGLA> Main»); forma del colore = il progetto, colore = cosa fa adesso; « ❓N» dopo la versione = cose che aspettano Mario in QUESTA chat, domande e cose da fare, mai un controllo 🔎; a fine turno col « ❓» il titolo è giallo (B48, C544, B363). Il come (versione, colori, 3 parole) → skill `compattazione` «Titoli».
 
 ## 🔒 Rami e PR
 - Un solo ramo di lavoro per progetto (`.claude/ramo-di-lavoro.txt`), l'hook di avvio passa da solo a quel ramo. Nessun ramo si cancella o si rinomina mai a mano; eccezione (C450): le `scorta-*` di una sessione chiusa già tutte nel ramo o col solo commit automatico e nessun messaggio di Mario perso (C469 C2; `pulisci-scorte.py --unite`, ogni notte su GitHub) e quelle di oltre 30 giorni.

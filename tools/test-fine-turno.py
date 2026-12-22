@@ -68,6 +68,18 @@ controlla(c == 1 and "1 file non ancora in un commit (nuovo.txt)" in out, "file 
 git("add", "-A"); git("commit", "-q", "-m", "x")
 c, out, err = lancia()
 controlla(c == 1 and "1 commit non ancora su GitHub" in out, "commit non mandato: lo dice", out + err)
+# E73: nella casa del kit un motore nuovo senza prezzo si dice, così la chat lo aggiunge; negli altri progetti no
+MOTORE = [{"type": "assistant", "message": {"model": "claude-ignoto-9", "content": [{"type": "text", "text": "x"}]}},
+          {"type": "assistant", "message": {"model": "<synthetic>", "content": [{"type": "text", "text": "x"}]}}]
+c, out, err = lancia(voci=MOTORE)
+controlla("MOTORE SENZA PREZZO" not in out, "progetto che non è la casa: niente avviso sul prezzo", out + err)
+os.makedirs(os.path.join(P, "casa"))
+open(os.path.join(P, "casa", "elenco.txt"), "w").write("uguale  tools/x.py\n")
+c, out, err = lancia(voci=MOTORE)
+controlla("MOTORE SENZA PREZZO: claude-ignoto-9" in out, "nella casa: l'avviso col nome del motore", out + err)
+c, out, err = lancia(voci=[{"type": "assistant", "message": {"model": "claude-opus-5-5[1m]", "content": []}}])
+controlla("MOTORE SENZA PREZZO" not in out, "motore col prezzo (anche con [1m]): zitto", out + err)
+os.remove(os.path.join(P, "casa", "elenco.txt")); os.rmdir(os.path.join(P, "casa"))
 CODA = [{"type": "queue-operation", "operation": "enqueue", "timestamp": "2026-12-21T20:16:21Z",
          "content": "<task-notification><task-type>queued-remote-notifications</task-type><summary>1 unread notification "
                     "(message from another Claude session: 1)</summary></task-notification>"}]

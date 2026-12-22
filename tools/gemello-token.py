@@ -37,6 +37,10 @@ PREZZI = {
     # C19 T5: Opus 4.8 (motore vecchio, su cui può cadere un aiutante). Fonte: platform.claude.com/docs/en/about-claude/pricing
     # e /docs/en/models/opus-4-8/overview, lette il 19/12/2026 (listino in vigore dal 09/11/2026).
     'claude-opus-4-8': (5.0, 25.0, 6.25, 10.0, 0.50),
+    # E73: usciti il 21/12/2026. Fonte: platform.claude.com/docs/en/models/opus-5-6/overview, letta il 22/12/2026 (Sonnet 5.6:
+    # 2 e 10, lettura al 5%, nella tabella di confronto della stessa pagina; scritture 1,25 e 2 volte l'entrata, pagina prompt-caching).
+    'claude-opus-5-6': (4.0, 20.0, 5.0, 8.0, 0.20),
+    'claude-sonnet-5-6': (2.0, 10.0, 2.5, 4.0, 0.10),
 }
 PREZZI_FONTE = 'archivio/C9/rapporti/05-mondo.md riga 51 (prompt-caching, acquisita 12/12/2026), letto 14/12/2026'
 ALIAS = {'opus': 'claude-opus-5-5', 'fable': 'claude-fable-5-2', 'sonnet': 'claude-sonnet-5-5',
@@ -669,7 +673,7 @@ def avvio_aiutante(G):
     for e in G['chiamate']:
         if e['chi'] != 'chat' and e['chi'] not in primi:
             primi[e['chi']] = e
-    son = [e for e in primi.values() if e['modello'] == 'claude-sonnet-5-5'] or list(primi.values())
+    son = [e for e in primi.values() if e['modello'].startswith('claude-sonnet-')] or list(primi.values())
     if not son:
         return dict(ctx=30_000, costo=0.1, n=0)
     ctx = st.mean(e['ctx'] for e in son)

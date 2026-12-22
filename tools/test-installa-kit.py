@@ -196,6 +196,14 @@ def funzioni():
               and ik.con_ereditate("# P\n\n## Mie\n- M\n", kit) == "# P\n\n## Lezioni ereditate\n- L1\n- L2\n\n## Mie\n- M\n"
               and ik.con_ereditate("# P\n- M\n", kit) == "# P\n- M\n\n## Lezioni ereditate\n- L1\n- L2\n\n"
               and ik.con_ereditate(ERR_PROG, "# K senza sezione\n") == ERR_PROG, "funzione con_ereditate: 4 forme")
+    nate = ERR_KIT.replace("ereditate", "ereditate da Finto (numeri «Finto E..»)")
+    for origine, atteso in (("https://github.com/Uno/finto.git", True), ("http://proxy@127.0.0.1:4000/git/Uno/Finto", True),
+                            ("https://github.com/Uno/finto-due", False), ("https://github.com/Finto/altro", False), (None, False)):
+        q = tempfile.mkdtemp(dir=BASE)
+        subprocess.run(["git", "init", "-q"], cwd=q, check=True)
+        if origine:
+            subprocess.run(["git", "remote", "add", "origin", origine], cwd=q, check=True)
+        controlla(ik.nate_qui(q, nate) is atteso and ik.nate_qui(q, ERR_KIT) is False, f"funzione nate_qui: origin {origine}")
     # 34 gemelle: gli stessi ingressi alle funzioni di qui e a quelle di estrai-kit.py → stesso risultato
     if not os.path.exists(ESTRAI):
         print("caso 34 saltato: tools/estrai-kit.py non c'è")
@@ -368,6 +376,13 @@ with tempfile.TemporaryDirectory() as BASE:
     rc, out = lancia(d, "f16")
     controlla(rc == 0 and leggi(d, "docs/ERRORI.md") == ERR_PROG.replace("- L1\n", "- L1\n- L2\n")
               and leggi(d, DA_UNIRE) is None and "S docs/ERRORI.md" in scritti(d), "caso 16: lezioni ereditate rinnovate", out)
+    # 16 bis · nel progetto dove quelle lezioni sono nate la sezione non si aggiunge: sarebbero doppie (RVC, 22/12/2026)
+    pubblica("f16b", 82, k82({"docs/ERRORI.md": ("solo-se-manca", ERR2.replace("ereditate", "ereditate da Finto")), "a.txt": A2}))
+    MIO = "# Errori\n\n## Mie\n- **E1** la L1, nata qui\n"
+    d = progetto("16b", {"docs/ERRORI.md": MIO})
+    subprocess.run(["git", "remote", "add", "origin", "https://github.com/Uno/Finto.git"], cwd=d, check=True)
+    rc, out = lancia(d, "f16b")
+    controlla(rc == 0 and leggi(d, "docs/ERRORI.md") == MIO and leggi(d, "a.txt") == A2[1], "caso 16 bis: nate qui, niente righe doppie", out)
 
     # 17 · la stessa sezione già uguale → ERRORI.md non toccato
     pubblica("f17", 82, k82({"docs/ERRORI.md": ("solo-se-manca", "# Altro titolo\n\n## Lezioni ereditate\n- L1\n"),
