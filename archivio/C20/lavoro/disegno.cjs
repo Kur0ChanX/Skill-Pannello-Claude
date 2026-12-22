@@ -1,7 +1,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), D = __dirname
 const R = '#ff6b6b', G = '#ffc04d', V = '#3ddc97', JON = '#e0a072', MOD = '#a78bfa', RVC = '#5cc8ff'
 const css = `
-*{box-sizing:border-box;margin:0}body{width:430px;background:#0d0e12;font:15px/1.4 Inter,sans-serif;color:#f2f3f7;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;margin:0}body{width:444px;background:#0d0e12;font:15px/1.4 Inter,sans-serif;color:#f2f3f7;-webkit-font-smoothing:antialiased}
 .et{padding:12px 20px;font-weight:700;font-size:16px;color:#fff;background:#2f7d4f}.et small{display:block;font-weight:500;font-size:13px;opacity:.92}
 .p{padding:22px 20px 18px}.hero{display:flex;align-items:center;gap:20px}.ring{position:relative;width:112px;height:112px;flex:none}.ring svg{display:block;overflow:visible}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:42px;font-weight:650;letter-spacing:-1px;line-height:1}
@@ -39,7 +39,7 @@ const B = `<div class=et>DOPO · NUOVA, dopo un clic sulla scheda<small>La sched
 ;(async () => {
   const b = await chromium.launch(), out = {}
   for (const [n, h] of Object.entries({ 'f1-nuovo': A, 'f2-aperta': B })) {
-    const p = await b.newPage({ viewport: { width: 430, height: 400 }, deviceScaleFactor: 2 }); await p.setContent(`<!doctype html><meta charset=utf-8><style>${css}</style>${h}`); await p.evaluate(() => document.fonts.ready)
+    const p = await b.newPage({ viewport: { width: 444, height: 400 }, deviceScaleFactor: 2 }); await p.setContent(`<!doctype html><meta charset=utf-8><style>${css}</style>${h}`); await p.evaluate(() => document.fonts.ready)
     out[n] = await p.evaluate(() => [document.body.scrollHeight, document.documentElement.scrollWidth]); fs.writeFileSync(`${D}/${n}.html`, await p.content()); await p.screenshot({ path: `${D}/${n}.png`, fullPage: true }); await p.close()
   }
   console.log(JSON.stringify(out)); await b.close()
