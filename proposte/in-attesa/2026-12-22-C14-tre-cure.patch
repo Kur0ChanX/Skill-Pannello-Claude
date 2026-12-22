@@ -3,6 +3,7 @@ a) prove nelle app (Mario 22/12 08:48 «le app mi chiedono ancora da provare»):
 b) quiz del riassunto (da RVC 08:58): il promemoria dice di lanciarlo da solo; la chat passata da «Principale» a «Main» tiene la sua voce e la sua serie.
 c) titoli: rinominare un'altra chat non cambia più il titolo che i programmi credono mio.
 Prove rosse senza la cura e verdi con la cura: test-ponte-riassunto, test-titolo, test-titolo-giallo. La a) è solo testo.
+Giro intero sul commit di prova bbddd754 (22/12, 09:28 ora del contenitore UTC): 91 prove su 91 e 78 su 78 nel progetto finto. Dentro c'è anche il file del sì (proposte/approvate), da inviare nello stesso push.
 
 diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
 index b114ebdf..be450313 100644
@@ -111,6 +112,21 @@ index ecfe730f..80406b52 100644
  - Prima riga a ogni richiesta nuova: `Ho capito: …` (una volta sola). **Ultima riga** del messaggio finale: `⚙️ Motore: <quale · impegno, o resta com'è>` (→ skill `nuova-funzione` «Motore giusto»).
  - Solo l'essenziale: cose che interessano a Mario, problemi, urgenze. Mentre lavoro: una riga quando inizio, quando cambio lavoro e dopo un passo lungo.
  - **Risposta nell'ultimo messaggio**: tabella, parere, domanda, resoconto SEMPRE nell'ultimo messaggio del turno (l'app nasconde il testo fra gli strumenti). **Un messaggio solo**: prima `tools/fine-turno.py`, poi non lo riscrivo (→ skill `domande`).
+diff --git a/proposte/approvate/2026-12-22-C14-tre-cure.md b/proposte/approvate/2026-12-22-C14-tre-cure.md
+new file mode 100644
+index 00000000..8b8500e4
+--- /dev/null
++++ b/proposte/approvate/2026-12-22-C14-tre-cure.md
+@@ -0,0 +1,9 @@
++# C14 (domanda B405, scelta 1): a) via il blocco DA PROVARE dai blocchi fissi di REGOLE; b) quiz del riassunto; c) titolo dato a un'altra chat.
++Sì di Mario 22/12/2026 10:24: «sì, tutte e tre le correzioni»
++- .claude/hooks/ponte-riassunto.py
++- .claude/hooks/titolo-giallo.py
++- .claude/skills/domande/SKILL.md
++- docs/kit-progetto/REGOLE.md
++- tools/test-ponte-riassunto.py
++- tools/test-titolo-giallo.py
++- tools/test-titolo.py
 diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
 index a807ba9f..5552aa3b 100644
 --- a/tools/test-ponte-riassunto.py
