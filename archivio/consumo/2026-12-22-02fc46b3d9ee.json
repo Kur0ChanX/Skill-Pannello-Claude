@@ -2,10 +2,10 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-22",
-"turni": 51,
-"peso": 22145729,
-"uscita": 891923,
-"contesto_max": 344241,
+"turni": 54,
+"peso": 23755312,
+"uscita": 922579,
+"contesto_max": 344565,
 "anomalie": [
 "6 uscite di strumento enormi (384 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "avvio pesante: 211k token dopo le letture d'avvio (tetto 130k)",
@@ -20,19 +20,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 5,
-"strumenti": 771,
+"strumenti": 816,
 "motori": {
-"opus": 20451247,
+"opus": 22060830,
 "fable": 1694482
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1116,
-133675673,
-2561372,
+1183,
+143977845,
+2902188,
 0,
-776170
+806826
 ],
 "fable": [
 66,
@@ -42,10 +42,10 @@
 115753
 ]
 },
-"costo": 74.3359,
-"costo_fredde": 9.5932,
-"memoria_scaduta": 10,
-"ricreati": 1006093,
+"costo": 79.7362,
+"costo_fredde": 11.6709,
+"memoria_scaduta": 11,
+"ricreati": 1265807,
 "fredde": [
 [
 101,
@@ -96,24 +96,29 @@
 98,
 0,
 0
+],
+[
+259,
+222,
+0
 ]
 ],
 "blocchi": {
-"Stop 17 · There are 1 unpushed commit(s)": 5,
+"Stop 17 · There are 1 unpushed commit(s)": 6,
 "Stop 7 · Titolo giallo in questo turno": 1,
 "Stop 6 · Cose rimaste indietro (C16; Mario": 4,
 "Stop 17 · There are 3 unpushed commit(s)": 2,
 "Stop 17 · There are 2 unpushed commit(s)": 2,
-"Stop": 2,
+"Stop": 3,
 "Stop 17 · There are 7 unpushed commit(s)": 1,
 "Stop 17 · There are 6 unpushed commit(s)": 1,
 "Stop 17 · There are untracked files in": 1
 },
 "esempi_blocchi": {
 "Stop 17 · There are 1 unpushed commit(s)": [
-"02:59 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
 "08:46 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
-"09:38 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+"09:38 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
+"16:24 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ],
 "Stop 7 · Titolo giallo in questo turno": [
 "01:38 · Titolo giallo in questo turno (titolo adesso «📒 🧩 Casa del Kit r35 · Kit 100 esce»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per ogni cosa che aspetta Mario («- 22/1"
@@ -133,7 +138,8 @@
 ],
 "Stop": [
 "02:06 · Modo «da solo» acceso fino alle 13:55 (Mario: «continua da solo tutto»), ripartenze 1 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «cont",
-"10:28 · Modo «da solo» acceso fino alle 21:21 (Mario: «le forme vanno bene, continua da solo»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano"
+"10:28 · Modo «da solo» acceso fino alle 21:21 (Mario: «le forme vanno bene, continua da solo»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano",
+"16:27 · Modo «da solo» acceso fino alle 04:20 (Mario: «e continua da solo»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «kit sepa"
 ],
 "Stop 17 · There are 7 unpushed commit(s)": [
 "08:36 · There are 7 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
