@@ -99,3 +99,14 @@ Il 13/12 Mario ha creato su GitHub la regola «Rami protetti» (niente cancellaz
 
 ## E4 (12/12, mod Sforzo) · tolta da ERRORI.md il 21/12
 - **E4** (12/12; falsi ritorni 18, 20, 21/12) La riga «🧠 Sforzo» del registro è della mod (prova 21/12). Le mie copie le conta `conto.copiate` in `~/.claude/plugins/store/sforzo_inline-*.json` e il filtro le toglie (E10): mai contarle dal registro. · chiusa 21/12: mod tolta (B376)
+
+## Righe intere spostate da ERRORI.md (22/12, tetto): la difesa è già un hook o una prova
+- **E40** (15/12 come E26, 18/12) Numero di scheda usato o ridato: ora un numero preso non torna più (`test-numero-scheda.py`).
+- **E54** (20/12) C12: ricerca importante data a Sonnet medio (regola del cercatore): poco profonda. Difesa: `aiutanti.py` nega le ricerche sul web deboli.
+- **E56** (20/12) Modo «da solo» fermo senza motivo: frasi di Mario lette come «ferma», «LAVORO FINITO» senza cercare altro, tetto muto. Difesa: `da-solo.py` (riga «Cercato:», avviso al tetto) e `test-da-solo.py`.
+- **E59** (21/12) «Promessa a Mario senza voce»: 36 fermate in 7 giorni, 9 frasi su 13 non erano promesse. Difesa: `promesse.py` corretto (B366).
+- **E67** (21/12) Kit 91: `REGOLE.md` sopra il tetto, nessuna prova l'ha visto. Difesa: `tools/test-tetti.py`.
+- **E68** (21/12) Il kit si annullava nei progetti (segnaposto non riempiti, hook del progetto dato per difetto, secondo annullo muto): progetto finto troppo pulito. Difesa: il finto di `manifesto-kit.py` ha un hook suo e `INSTALLATO.txt`; prima di un invio, giro vero su un finto.
+- **E70** (22/12) La chat non metteva la sveglia per «1 lavoro in sottofondo» che non c'era: un comando fermato con TaskStop non manda la notizia «finito» e `da-solo.py` lo contava aperto 4 ore. Difesa: il fermo chiude il conto, 3 casi in `test-da-solo.py`.
+- **E71** (22/12) B383 detta due volte: `domande-chiare.py` riproponeva una cosa appena scritta, `nota-turno.py` sgridava per la riscrittura. Difesa: ciò che è già nel messaggio non torna, un messaggio nascosto dagli strumenti non è «già letto»; 7 casi.
+- **E72** (22/12) 40 hook su 40, se si rompevano, tacevano: «except: esci 0» nascondeva l'errore. Difesa: la coda scrive `.git/hook-guasti.log`, `controlli-rotti.py` lo mostra all'avvio e a fine turno; la prova li rompe tutti.
