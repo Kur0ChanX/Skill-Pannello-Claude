@@ -1,0 +1,2 @@
+- 22/12/2026 00:56 · carte · 133 voci grezze da Da fare, piani, rapporto 45 e proposte: 18 richieste aperte (22/12)
+- 22/12/2026 00:56 · app · nessuna app: qui c'è il kit, coperto dal rapporto 45 (293 messaggi) e dalle prove

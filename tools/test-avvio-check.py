@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(r.returncode == 0 and uscita != "", f"esce sempre con un avviso valido (uscita {r.returncode})")
     controlla(durata < 10, f"entro il tetto, non dopo i tentativi del fetch ({durata:.0f} s)")
     controlla(uscita.startswith("ATTENZIONE avvio lento") and "ramo fermato" in uscita
-              and "non controllati: scorte, altri rami, chat nuova, Aspetta Mario, da ripetere, promesse" in uscita,
+              and "non controllati: scorte, altri rami, chat nuova, Aspetta Mario, da ripetere, scrematura, promesse, piano di lavoro" in uscita,
               "dice quale passo si è fermato e cosa non ha controllato: " + uscita[:120])
     controlla("python3 -I .claude/hooks/avvio-check.py" in uscita, "dice come rifarlo")
     controlla(not os.path.exists(os.path.join(repo, ".git", "avvio-in-corso")), "segno «avvio-in-corso» tolto")
@@ -929,5 +929,33 @@ with open(os.path.join(tmp58, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f
     f.write("## 0. Aspetta Mario\n- 19/12 · 🔎 · 🟡 Principale r1 · 📮 B30 · Apri https://esempio.test/una/pagina/lunga → guarda il tasto\n\n## 1. Lavori\n")
 r58 = tutte58()
 controlla("| 1 | 🔎 B30 · Apri (link) → guarda il tasto | — |" in r58.stdout, "B358: link tolti dalla tabella (tagliati non funzionano): " + repr(r58.stdout[-90:]))
+# C16 (Mario 22/12 «ti recuperi quelle che ancora non hai fatto»): all'avvio la testa della coda delle sue richieste
+with tempfile.TemporaryDirectory() as tmp:
+    os.makedirs(os.path.join(tmp, "tools"))
+    os.makedirs(os.path.join(tmp, ".claude", "hooks"))
+    vecchio, av.CWD = av.CWD, tmp
+    controlla(av.piano_di_lavoro("01PROVA00000") == "", "C16: progetto senza registro → silenzio")
+    for f in ("tools/richieste.py", ".claude/hooks/scorta.py"):
+        shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", *f.split("/")), os.path.join(tmp, *f.split("/")))
+    r = av.piano_di_lavoro("01PROVA00000")
+    controlla("0 aperte." in r and "GIRO DEL PASSATO, manca: carte e app" in r and "GIRO-DEL-PASSATO.md" in r, "C16: kit appena installato → il giro del passato è da fare: " + r)
+    controlla(av.piano_di_lavoro("01PROVA00000", riavvio=True) == "", "C16: … e al riavvio non si ripete")
+    os.makedirs(os.path.join(tmp, "docs", "richieste"))
+    open(os.path.join(tmp, "docs", "richieste", "giro-passato.md"), "w", encoding="utf-8").write("- 22/12/2026 01:00 · carte · 10 voci\n- 22/12/2026 02:00 · app · 5 schermate\n")
+    controlla(av.piano_di_lavoro("01PROVA00000") == "", "C16: giro finito e niente di aperto → silenzio")
+    for p, t in (("docs/DA-FARE.md", "- 21/12 10:05 · tasto\n"), ("docs/richieste/inizio-01PROVA00000.txt", "2026-12-21 10:00\n"),
+                 ("docs/richieste/2026-12-01PROVA00000.md", "2026-12-21 10:05 · 01PROVA00000 · 1/1 · coda · «il tasto verde» · p2\n"),
+                 ("archivio/messaggi-mario/2026-12.md", "# A\n\n## 2026-12-21 10:05 · 01PROVA00000\nvoglio il tasto verde\n\n"
+                  "## 2026-12-21 10:09 · 01PROVA00000\nquesta non l'ha guardata nessuno\n")):
+        os.makedirs(os.path.dirname(os.path.join(tmp, p)), exist_ok=True)
+        open(os.path.join(tmp, p), "w", encoding="utf-8").write(t)
+    r = av.piano_di_lavoro("01PROVA00000")
+    controlla(r.startswith("PIANO DI LAVORO") and "1 aperte (1 in coda). 1. 21/12 · «il tasto verde» · in coda. Riparti dalla 1." in r
+              and "senza esito: 1" in r, "C16: la testa della coda e i messaggi senza esito: " + r)
+    r = av.piano_di_lavoro("01PROVA00000", riavvio=True)
+    controlla("1 aperte" in r and "tasto verde" not in r, "C16: al riavvio solo i numeri: " + r)
+    open(os.path.join(tmp, "tools", "richieste.py"), "w").write("raise ValueError\n")
+    controlla("non letto" in av.piano_di_lavoro("01PROVA00000"), "C16: registro rotto → l'avvio lo dice e va avanti")
+    av.CWD = vecchio
 print(f"ERRORI: {errori}")
 sys.exit(1 if errori else 0)
