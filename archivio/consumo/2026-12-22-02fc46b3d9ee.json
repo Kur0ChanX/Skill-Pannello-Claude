@@ -2,37 +2,37 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-22",
-"turni": 58,
-"peso": 26235156,
-"uscita": 1005915,
+"turni": 61,
+"peso": 27794642,
+"uscita": 1069505,
 "contesto_max": 344565,
 "anomalie": [
-"1 uscite di strumento enormi (484 KB la più grande): leggere a pezzi (grep -n, sed -n)",
-"5 uscite di strumento enormi (413 KB la più grande): leggere a pezzi (grep -n, sed -n)",
-"avvio pesante: 156k token dopo le letture d'avvio (tetto 130k)",
-"64k token scritti in un turno",
 "avvio pesante: 256k token dopo le letture d'avvio (tetto 130k)",
 "1 uscite di strumento enormi (101 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "29k token scritti in un turno",
 "4 uscite di strumento enormi (207 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "un turno ha aggiunto 115k token al contesto",
-"50k token scritti in un turno"
+"50k token scritti in un turno",
+"3 uscite di strumento enormi (640 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"avvio pesante: 175k token dopo le letture d'avvio (tetto 130k)",
+"avvio pesante: 257k token dopo le letture d'avvio (tetto 130k)",
+"31k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 5,
-"strumenti": 910,
+"strumenti": 980,
 "motori": {
-"opus": 24540674,
+"opus": 26100160,
 "fable": 1694482
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1315,
-160877265,
-3200660,
+1399,
+170882147,
+3393431,
 0,
-890162
+953752
 ],
 "fable": [
 66,
@@ -42,7 +42,7 @@
 115753
 ]
 },
-"costo": 87.1711,
+"costo": 91.9864,
 "costo_fredde": 12.2353,
 "memoria_scaduta": 12,
 "ricreati": 1336363,
@@ -117,7 +117,8 @@
 "Stop": 3,
 "Stop 17 · There are 7 unpushed commit(s)": 1,
 "Stop 17 · There are 6 unpushed commit(s)": 1,
-"Stop 17 · There are untracked files in": 1
+"Stop 17 · There are untracked files in": 1,
+"Stop 10 · 📸 Foto o video di": 1
 },
 "esempi_blocchi": {
 "Stop 17 · There are 1 unpushed commit(s)": [
@@ -154,6 +155,9 @@
 ],
 "Stop 17 · There are untracked files in": [
 "09:42 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 10 · 📸 Foto o video di": [
+"18:43 · 📸 Foto o video di questa sessione in archivio/, non mandati a Mario e senza riga in «## 0. Aspetta Mario» (C516, E498): archivio/C20/ (1 file). Per Mario → mandali ORA con la domanda, oppure scrivi su"
 ]
 },
 "avvio": {
