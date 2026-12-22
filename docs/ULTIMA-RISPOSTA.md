@@ -1,19 +1,10 @@
-# Ultima risposta di Claude (22/12/2026 19:15 ora italiana)
+# Ultima risposta di Claude (22/12/2026 19:45 ora italiana)
 
-Ho capito: rifaccio l'elenco da capo, **diviso per progetto**, e poi decidi tu se tenerlo.
+**Puoi riprovare l'elenco: adesso sa leggere le domande di RVC.** Ti ho mandato anche la notifica.
 
-- **Pagina iniziale:** un blocco per progetto con la sua icona a colori, le urgenti prima e una riga corta per domanda.
-- **Un progetto solo:** con `/sessioni rvc` vedi solo le sue domande, intere e con le scelte, 5 per pagina.
-- **Archiviate:** il difetto è corretto e non compaiono più. Sul computer la correzione arriva con la prossima versione del pannello.
-- **Limite:** il testo grigio lo decide l'app e non posso cambiarlo. Il colore lo portano le icone.
+✅ **FATTO**
+- **Causa confermata da RVC Main:** alle 19:25 ti ha scritto 34 cose aperte in **tabelle**, e l'elenco leggeva solo i blocchi normali. Per questo diceva solo «8 cose».
+- **Correzione:** ora legge anche le tabelle. Dovresti vedere prima le 3 decisive 🔴, poi 17 domande e 7 cose da fare a mano, ognuna col suo codice, 5 per pagina. Le decisive e le domande hanno anche il consiglio.
+- **Restano fuori le 7 «da guardare»:** sono controlli, non domande.
 
-Lo costruisco, lo provo e ti mando la foto …
-
-## Domande a Mario
-
-❓ **DOMANDE**
-**DOMANDA B419 · 🔁 te la ripropongo: metto nel kit queste tre correzioni?**
-📌 Di cosa parliamo: tre piccoli difetti dei programmi che guidano le chat. A cosa serve: senza il tuo sì restano come sono in tutti i progetti.
-- **Consiglio giusto**: nell'elenco «Aspettano te» la scritta «(consiglio)» poteva finire sulla scelta sbagliata.
-- **Pausa detta bene**: quando una chat aspetta la tua risposta, il suo promemoria dice «in pausa» e non più «chiuso».
-- **Niente richieste perse**: una chat segnata come chiusa per sbaglio, dopo il riassunto, non dimentica più la tua ultima …
+Le 69 prove sono verdi, compresa …
