@@ -1,0 +1,5 @@
+❓ DOMANDE
+DOMANDA B388
+📌 Di cosa parliamo: tre file del kit che ogni progetto deve sistemare a mano a ogni kit nuovo, solo perché contengono il nome del progetto. **A cosa serve:** il nome lo leggono da soli dall'indirizzo GitHub, così quei tre file si aggiornano da soli. È già scritto e provato (tutto verde). Te lo chiedo perché uno dei tre è la prova della guardia (il controllo che blocca i comandi pericolosi): la guardia non cambia.
+1 · sì, mettilo nel kit (consiglio)
+2 · no, lascia com'è

@@ -18,6 +18,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 22/12 · 📒 Casa del Kit r37 · 📮 B388 · ❓ C14, tre file del kit che ogni progetto deve sistemare a mano a ogni kit nuovo, solo perché contengono il nome del progetto: 1 · sì, mettilo nel kit (consiglio) · 2 · no, lascia com'è
 - 22/12 · 📒 Casa del Kit r36 · 📮 B383 · 👉 C17: creare il progetto pubblico VUOTO del kit (B381, passo 3): https://github.com/new?name=kit-ynoy&owner=Kur0ChanX&visibility=public · nome consigliato `kit-ynoy`, può cambiarlo; poi mi dice «fatto» e il nome. Subito dopo: la regola «Rami protetti» nel repo nuovo (passo 3b)
 - 22/12 · 📒 Casa del Kit r36 · 📮 B387 · ❓ C6: pubblicare il pannello Sessioni 0.11.1. A cosa serve: se cade la rete il pannello non dà più errore; a vista non cambia niente. Prove 7 su 7 il 14/12, da rifare prima di unire. 1 · pubblicalo (consiglio) · 2 · aspetta la prossima novità che si vede
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
