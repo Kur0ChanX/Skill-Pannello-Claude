@@ -18,8 +18,6 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 22/12 · 📒 Casa del Kit r47 · 📮 B421 · 👉 C17: incollare le Preferenze v50 (`docs/kit-progetto/PREFERENZE-CHAT.txt`) in https://claude.ai/settings/general in ogni account. Serve alle chat nuove per prendere il kit dall'indirizzo pubblico.
-- 22/12 · 📒 Casa del Kit r48 · 📮 B425 · ❓ C20: scrivi solo il codice di una domanda e la chat te la riscrive intera, con le foto: la metto in tutti i progetti? 1 sì (consiglio) · 2 solo qui · 3 no. Richiesta 22/12 20:49. Scheda: `docs/domande/B425.txt`. Serve a ritrovare una domanda senza scorrere.
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: caricare dal computer il plugin di prova (solo dal computer: dal telefono l'app apre i connettori, che sono un'altra cosa), `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 
 - 15/12 · 🔎 · 🟢 Principale r24 · 📮 B21 · C9: prova della riga scritta dal codice. Apri questa chat (https://claude.ai/code/session_01Rwcxc48Y5hXGint4YFYwaN) → vai al mio messaggio con «B21» → guarda subito sotto · Cosa devi vedere: una riga che inizia con «🧪 Prova della riga (C9)». Dimmi anche se guardi dal telefono o dal PC. Foto (esempio finto): `archivio/C9/prova-riga-dove-guardare.png`. ✔ 18/12 (L10): vale, nel dubbio resta.
