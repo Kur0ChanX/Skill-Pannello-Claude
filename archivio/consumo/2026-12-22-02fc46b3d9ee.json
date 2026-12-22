@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-22",
-"turni": 51,
-"peso": 22145729,
-"uscita": 891923,
+"turni": 52,
+"peso": 22798964,
+"uscita": 902110,
 "contesto_max": 344241,
 "anomalie": [
 "6 uscite di strumento enormi (384 KB la più grande): leggere a pezzi (grep -n, sed -n)",
@@ -20,19 +20,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 5,
-"strumenti": 771,
+"strumenti": 784,
 "motori": {
-"opus": 20451247,
+"opus": 21104482,
 "fable": 1694482
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1116,
-133675673,
-2561372,
+1135,
+136122787,
+2847428,
 0,
-776170
+786357
 ],
 "fable": [
 66,
@@ -42,10 +42,10 @@
 115753
 ]
 },
-"costo": 74.3359,
-"costo_fredde": 9.5932,
-"memoria_scaduta": 10,
-"ricreati": 1006093,
+"costo": 77.3176,
+"costo_fredde": 11.6709,
+"memoria_scaduta": 11,
+"ricreati": 1265807,
 "fredde": [
 [
 101,
@@ -96,10 +96,15 @@
 98,
 0,
 0
+],
+[
+259,
+222,
+0
 ]
 ],
 "blocchi": {
-"Stop 17 · There are 1 unpushed commit(s)": 5,
+"Stop 17 · There are 1 unpushed commit(s)": 6,
 "Stop 7 · Titolo giallo in questo turno": 1,
 "Stop 6 · Cose rimaste indietro (C16; Mario": 4,
 "Stop 17 · There are 3 unpushed commit(s)": 2,
@@ -111,9 +116,9 @@
 },
 "esempi_blocchi": {
 "Stop 17 · There are 1 unpushed commit(s)": [
-"02:59 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
 "08:46 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
-"09:38 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+"09:38 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
+"16:24 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ],
 "Stop 7 · Titolo giallo in questo turno": [
 "01:38 · Titolo giallo in questo turno (titolo adesso «📒 🧩 Casa del Kit r35 · Kit 100 esce»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per ogni cosa che aspetta Mario («- 22/1"
