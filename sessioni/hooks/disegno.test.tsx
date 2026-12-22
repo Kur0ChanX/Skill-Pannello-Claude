@@ -6,7 +6,7 @@ import { azzeraPasso, coloreDelTitolo, coseDi, nomeENumero, stessaChat, superate
 
 const ORA = Date.parse('2026-12-22T11:00:00Z')
 const fa = (minuti: number): string => new Date(ORA - minuti * 60_000).toISOString()
-type Finta = { id: string; title: string; status_bucket: string; min: number; repo: string; testo?: string; stato?: string; adesso?: Record<string, unknown> } // adesso: com'è davvero, se la lista è rimasta indietro
+type Finta = { id: string; title: string; status_bucket: string; min: number; repo: string; testo?: string; finale?: string; stato?: string; adesso?: Record<string, unknown> } // adesso: com'è davvero, se la lista è rimasta indietro
 const ORDINI = '❓ DOMANDE\n**DOMANDA B38 · Disattivare una persona: cosa succede ai suoi ordini?**\nQuando una persona lascia il lavoro, i suoi ordini restano nello storico.\n1 · **Restano col suo nome** (il mio consiglio)\n2 · **Passano a chi gestisce**\n3 · **Decido volta per volta**'
 const CHAT: Finta[] = [
   { id: 'session_a', repo: 'RVC', title: '🛎️ 🔴 Video r4 · ferma', status_bucket: 'SESSION_STATUS_BUCKET_FAILED', min: 12 },
@@ -36,6 +36,7 @@ export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = 
     }
     if (e.tool === 'list_events') {
       const c = chat.find(x => x.id === a.session_id)
+      if (a.kinds?.[0] === 'result') return di({ data: c?.finale ? [{ created_at: fa(c.min), uuid: 'f', result: { subtype: 'success', result: c.finale } }] : [], has_more: false })
       return di({ data: c?.testo ? [{ created_at: fa(c.min), assistant: { uuid: 'm-' + c.id, message: { content: [{ type: 'text', text: c.testo }] } } }] : [], has_more: false })
     }
 
@@ -150,6 +151,15 @@ describe('il pannello montato', () => {
     const dopo = (await $.command.run({ command: 'sessioni', args: '' })).text ?? ''
     expect(dopo).not.toContain('Disattivare una persona')
     expect(dopo).toContain('session_v')
+  })
+  test('chi lavora mostra le domande vere del turno finito; le ferme vecchie solo contate', async ($, on) => {
+    const main: Finta = { id: 'session_m', repo: 'RVC', title: '🛎️ 🟢 RVC Main r79 ❓1 · prove', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1, testo: 'Lancio le prove.', finale: ORDINI }
+    const vecchia: Finta = { id: 'session_o', repo: 'RVC', title: '📒 🛎️ Consulto 7 · ferma', status_bucket: 'SESSION_STATUS_BUCKET_REVIEW_READY', min: 9000, testo: 'Ho finito.' }
+    mondo(on, [main, vecchia], [], true, 'mobile')
+    const { text = '' } = await $.command.run({ command: 'sessioni', args: '' })
+    expect(text).toContain('Disattivare una persona')
+    expect(text).not.toContain('Consulto 7')
+    expect(text).toContain('Un\'altra chat ferma da più di 3 giorni')
   })
   test('la capo con la sigla nel titolo riconosce le sue righe senza sigla', () => {
     expect(stessaChat('Main r78', '🛎️ 🟢 RVC Main r79 ❓8 · prove')).toBe(true)

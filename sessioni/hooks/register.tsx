@@ -2479,7 +2479,24 @@ export const iconaDi = (titolo: string): string =>
   (/^[^\p{L}]*/u.exec(titolo)?.[0].match(PITTOGRAMMA) ?? []).find(x => !SEGNO_STATO.test(x)) ?? ''
 
 // Le domande vere di una chat che sta lavorando: l'ultimo suo messaggio coi blocchi del kit (l'ultimo in assoluto è cronaca).
+// Prima i messaggi finali dei turni (uno per turno: una pagina copre giorni), poi, se non bastano, tutti i messaggi.
+const testoFinale = (x: any, giu = 0): string => {
+  if (!x || typeof x !== 'object' || giu > 5) return ''
+  if (typeof x.result === 'string' && x.result.trim()) return x.result.trim()
+  for (const v of Object.values(x)) {
+    const t = testoFinale(v, giu + 1)
+    if (t) return t
+  }
+
+  return ''
+}
 async function blocchiDi($: EngineInterface, s: Sessione): Promise<Cosa[]> {
+  const fine = await chiama($, 'list_events', { session_id: s.id, kinds: ['result'], limit: 100 }).catch(() => null)
+  for (const ev of (Array.isArray(fine?.data) ? [...fine.data] : []).reverse()) {
+    const testo = testoFinale(ev)
+    const pezzi = testo ? estraiCose(testo, nomeNelTitolo(s)).filter(x => x.tipo !== 'controllo') : []
+    if (pezzi.length) return comeCose(s, pezzi, { testo, msg: String(ev?.uuid ?? ''), quando: String(ev?.created_at ?? ''), tasti: [] })
+  }
   let prima: string | undefined
   for (let p = 0; p < PAGINE_EVENTI; p++) {
     const j = await chiama($, 'list_events', { session_id: s.id, kinds: ['assistant'], limit: 100, ...(prima ? { before_id: prima } : {}) })
@@ -2580,10 +2597,16 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
   // Rete di sicurezza: una chat viva col ❓, gialla o ferma non sparisce mai, anche se nei suoi messaggi non trovo la domanda.
   const conVoce = new Set(daFare.map(c => c.sessione))
   let rete = 0
+  let vecchie = 0 // ferme da più di 3 giorni e senza una domanda: solo il conto, in fondo
   for (const s of daLeggere(tutte, adesso)) {
     const n = domande(s.titolo)
     if (conVoce.has(s.id) || archiviate.has(s.id) || diProva(s.titolo)) continue
     if (n === 0 && coloreDelTitolo(s.titolo) !== 'giallo' && !/BLOCKED/.test(s.secchio)) continue
+    if (n === 0 && s.id === questa) continue
+    if (n === 0 && adesso.getTime() - Date.parse(s.aggiornata || s.creata) > 3 * GIORNO_MS) {
+      vecchie++
+      continue
+    }
     const p = nomeProgetto(s.progetto)
     const chat = breve(nomeChat(s))
     rete++
@@ -2598,7 +2621,8 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
   }
   const lavorano = stati.lavorano.map(s => ({ progetto: nomeCorto(nomeProgetto(s.progetto)), icona: icona(nomeProgetto(s.progetto)) }))
   const qui = perId.get(questa)
-  const testo = rispondi(voci, lavorano, args, qui ? nomeCorto(nomeProgetto(qui.progetto)) : '', comando, [...conti.keys()].map(nomeCorto))
+  const pagina = rispondi(voci, lavorano, args, qui ? nomeCorto(nomeProgetto(qui.progetto)) : '', comando, [...conti.keys()].map(nomeCorto))
+  const testo = vecchie && !args.trim() ? `${pagina}\n\n💤 ${vecchie === 1 ? 'Un\'altra chat ferma' : `Altre ${vecchie} chat ferme`} da più di 3 giorni, senza una domanda.` : pagina
 
   return vecchio ? `⚠️ Adesso le chat non si leggono: questo è l'elenco di prima.\n\n${testo}` : testo
 }
