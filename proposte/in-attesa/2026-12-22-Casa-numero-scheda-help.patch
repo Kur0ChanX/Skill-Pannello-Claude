@@ -1,0 +1,33 @@
+diff --git a/tools/numero-scheda.py b/tools/numero-scheda.py
+index 5afce65..076f355 100644
+--- a/tools/numero-scheda.py
++++ b/tools/numero-scheda.py
+@@ -158,6 +158,10 @@ def prendi(radice, numero):
+ 
+ if __name__ == "__main__":
+     argomenti = [a for a in sys.argv[1:] if a != "--guarda"]
++    if any(a.startswith("-") for a in argomenti):  # «--help» o un'opzione sbagliata non è una cartella (22/12/2026)
++        print("uso: python3 -I tools/numero-scheda.py [cartella del progetto] [--guarda]\n"
++              "stampa il prossimo numero B libero e lo prende; --guarda: lo stampa e basta")
++        sys.exit(0 if set(argomenti) <= {"--help", "-h"} else 2)
+     radice = argomenti[0] if argomenti else "."
+     lontano, altri, avviso = su_github(radice)
+     for n, nome in doppi(radice, altri):
+diff --git a/tools/test-numero-scheda.py b/tools/test-numero-scheda.py
+index fea3861..a72b151 100644
+--- a/tools/test-numero-scheda.py
++++ b/tools/test-numero-scheda.py
+@@ -97,6 +97,13 @@ with tempfile.TemporaryDirectory() as radice:
+         tutti = f.read().split()
+ controlla(tutti == ['6', '7'], f'E53: il file della chat tiene tutti i numeri presi · {tutti}')
+ 
++# Un'opzione sconosciuta non è una cartella: niente numero preso, niente cartella «--help» (22/12/2026).
++for opzione, esce in (('--help', 0), ('-h', 0), ('--giarda', 2)):
++    with tempfile.TemporaryDirectory() as qui:
++        u = subprocess.run([sys.executable, '-I', STRUMENTO, opzione], capture_output=True, text=True, timeout=20, cwd=qui)
++        controlla(u.returncode == esce and not os.listdir(qui) and not u.stdout.startswith('B') and '--guarda' in u.stdout + u.stderr,
++                  f'{opzione}: spiega, non prende numeri e non crea cartelle')
++
+ # L5 (C17, 20/12): due chat nello stesso momento. Ognuna ha il suo clone; «GitHub» è un repo finto in una cartella.
+ def due_chat(passi):
+     """passi = [(chi, azione)]: 'prendi' → numero e avvisi; 'spingi' → commit e push del conto; 'stacca' → senza rete.

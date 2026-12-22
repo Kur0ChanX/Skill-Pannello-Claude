@@ -9,7 +9,7 @@ Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `d
 - **RVC E7** Prima di chiedere a Mario (o di scrivere un prompt a un aiutante), `grep` in documenti e archivio.
 - **RVC E11** Chat nuova solo per una catena nuova, cambio account o chat morta, mai per continuare (skill `compattazione`).
 - **RVC E19** «unrelated histories» dopo uno squash: prima `git fetch --unshallow origin`, poi merge normale.
-- **RVC E20** Mai `prove … | grep … && git commit`: prima l'esito delle prove, poi il commit a parte. Tornato il 22/12 in un copione (`… --giro | tail -1`: rosso letto come verde, Kit 106): in testa sempre `set -eo pipefail`.
+- **RVC E20** Mai `prove … | grep … && git commit`: prima l'esito delle prove, poi il commit a parte. Tornato il 22/12 (`--giro | tail -1`): passi che salvano in un file con `set -eo pipefail`, lanciato con `bash`: a mano `set -e` NON ferma.
 - **RVC E21** Mai inventare il nome di un pulsante. Nel selettore: medium = «Medio», high = «Alto», xhigh = «Extra».
 - **RVC E23 E32 E33 E36** Prima `grep -n`, poi solo le righe utili. All'avvio niente `list_sessions` completo, `actions_list`, `list_events`, `Artifact read` di controllo.
 - **RVC E24** Un solo ramo. Il ramo nuovo per sessione ha diviso il lavoro in due.

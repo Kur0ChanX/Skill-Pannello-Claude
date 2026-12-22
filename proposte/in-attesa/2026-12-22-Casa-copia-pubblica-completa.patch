@@ -1,0 +1,78 @@
+diff --git a/tools/copia-pubblico.py b/tools/copia-pubblico.py
+index 4af79bd..e536eb6 100644
+--- a/tools/copia-pubblico.py
++++ b/tools/copia-pubblico.py
+@@ -22,8 +22,10 @@ import sys
+ sys.dont_write_bytecode = True  # un __pycache__ in tools/ sarebbe un file fuori dagli elenchi (di là non c'è .gitignore)
+ KP = 'docs/kit-progetto/'
+ MANIFESTO, REGOLE, NOMI = KP + 'MANIFESTO.json', KP + 'REGOLE.md', 'casa/nomi-privati.txt'
+-ELENCHI = ('casa/elenco.txt', 'casa/fuori-dal-kit.txt', 'casa/tolti.txt', 'casa/modelli/valori-finti.json')
+-ROBOT = ('tools/manifesto-kit.py', 'tools/test-manifesto-kit.py', 'tools/test-kit-pulito.py', 'tools/pubblica-kit.py')
++ELENCHI = ('casa/elenco.txt', 'casa/fuori-dal-kit.txt', 'casa/tolti.txt', 'casa/modelli/valori-finti.json',
++           'casa/host-permessi.txt', 'casa/pulito-eccezioni.txt')  # le ultime due: la pulizia (test-kit-pulito.py) che il robot di là fa su sé stesso
++ROBOT = ('tools/manifesto-kit.py', 'tools/test-manifesto-kit.py', 'tools/test-kit-pulito.py', 'tools/pubblica-kit.py',
++         'tools/classe-cambio.py')  # l'ultimo lo legge test-manifesto-kit.py (caso 23)
+ DI_LA = (KP + 'VERSIONE', MANIFESTO, KP + 'IMPRONTE.txt', 'casa/pubblicata.json', 'casa/esito.json', 'README.md', 'LICENSE', '.gitignore')
+ DI_LA_CARTELLE = ('.git/', '.github/')
+ VIETATI = ('archivio/', 'proposte/', 'sessioni/', '.git/', '.github/', 'docs/')
+diff --git a/tools/test-copia-pubblico.py b/tools/test-copia-pubblico.py
+index 7cfb4c9..78824ae 100644
+--- a/tools/test-copia-pubblico.py
++++ b/tools/test-copia-pubblico.py
+@@ -56,9 +56,10 @@ def tutto(d):
+ for d in (CASA, LA):
+     os.makedirs(d)
+     git(d, "init", "-q", "-b", "main")
+-SERVONO = ("tools/manifesto-kit.py", "tools/test-manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py")
++SERVONO = ("tools/manifesto-kit.py", "tools/test-manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py", "tools/classe-cambio.py")
+ KIT = ("tools/uno.py", "casa/modelli/CLAUDE.md.modello", KP + "REGOLE.md", KP + "VERSIONE")
+-for p in KIT + SERVONO + ("casa/modelli/valori-finti.json",):
++LISTE = ("casa/host-permessi.txt", "casa/pulito-eccezioni.txt")  # le legge la pulizia che il robot di là fa su sé stesso
++for p in KIT + SERVONO + LISTE + ("casa/modelli/valori-finti.json",):
+     scrivi(CASA, p, f"testo di {p}\n")
+ scrivi(CASA, "casa/fuori-dal-kit.txt", "\n".join(SERVONO + ("tools/solo-qui.py",)) + "\n")
+ scrivi(CASA, "casa/tolti.txt", "# niente\n")
+@@ -81,7 +82,7 @@ c, u = lancia()
+ controlla(c == 0 and "tolti 1: tools/vecchio.py" in u, "copia: dice nuovi, cambiati, tolti", u)
+ di_la = tutto(LA)
+ controlla(not any("segreto della casa" in (t or "") for t in di_la.values()) and "casa/nomi-privati.txt" not in di_la, "diari, impostazioni e lista dei nomi non escono", sorted(di_la))
+-controlla(set(di_la) - {"tools/vecchio.py"} == set(KIT) | set(SERVONO) | {
++controlla(set(di_la) - {"tools/vecchio.py"} == set(KIT) | set(SERVONO) | set(LISTE) | {
+           "casa/elenco.txt", "casa/fuori-dal-kit.txt", "casa/tolti.txt", "casa/modelli/valori-finti.json", "casa/pubblicata.json", "casa/esito.json",
+           ".github/workflows/pubblica.yml", "README.md"}, "di là c'è la lista chiusa e niente di più", sorted(di_la))
+ controlla(di_la[KP + "REGOLE.md"] == "# Regole · Kit 100\n- una\n", "REGOLE: testo nuovo, prima riga di là", di_la[KP + "REGOLE.md"])
+@@ -117,5 +118,21 @@ controlla(c == 0 and leggi(LA, "tools/nuovo.py") == "nuovo\n", "file nuovo del k
+ prima = tutto(LA)
+ os.remove(os.path.join(CASA, "casa", "nomi-privati.txt"))
+ controlla(lancia()[0] == 1 and tutto(LA) == prima, "senza la lista dei nomi non parte")
++
++# La copia VERA della casa, con dentro gli stessi controlli che fa il robot di là: coi file finti i due buchi del 22/12/2026
++# (liste della pulizia e classe-cambio.py non copiati) non si vedevano, e il primo kit pubblico sarebbe stato rosso.
++VERA = os.path.dirname(os.path.dirname(os.path.abspath(PROGRAMMA)))
++if os.path.isfile(os.path.join(VERA, "casa", "nomi-privati.txt")):
++    di_la = os.path.join(T, "vera")
++    os.makedirs(di_la)
++    git(di_la, "init", "-q", "-b", "main")
++    scrivi(di_la, ".gitignore", "__pycache__/\n*.pyc\n")
++    for p in (KP + "VERSIONE", KP + "IMPRONTE.txt", "casa/pubblicata.json"):  # questi e .gitignore li mette la prima copia, a mano
++        scrivi(di_la, p, leggi(VERA, p))
++    r = subprocess.run([sys.executable, "-I", PROGRAMMA, "--in", di_la], cwd=VERA, capture_output=True, text=True)
++    controlla(r.returncode == 0, "copia vera: parte", r.stdout + r.stderr)
++    for prova in (("tools/test-manifesto-kit.py",), ("tools/test-kit-pulito.py", "--giro")):
++        r = subprocess.run([sys.executable, "-I", *prova], cwd=di_la, capture_output=True, text=True)
++        controlla(r.returncode == 0, f"copia vera: di là {prova[0]} è verde", (r.stdout + r.stderr)[-400:])
+ shutil.rmtree(T, ignore_errors=True)
+ print(f"OK copia-pubblico: {ok_n} controlli")
+diff --git a/tools/test-robot-kit.py b/tools/test-robot-kit.py
+index db99989..9021152 100644
+--- a/tools/test-robot-kit.py
++++ b/tools/test-robot-kit.py
+@@ -84,6 +84,8 @@ casa.scrivi("casa/elenco.txt", casa.leggi("casa/elenco.txt") + "uguale  tools/tu
+ casa.scrivi("casa/fuori-dal-kit.txt", "".join(f"tools/{n}\n" for n in VERI + FINTI))
+ casa.scrivi("casa/tolti.txt", "# niente\n")
+ casa.scrivi("casa/modelli/valori-finti.json", testo("casa/modelli/valori-finti.json"))
++for n in ("casa/host-permessi.txt", "casa/pulito-eccezioni.txt"):
++    casa.scrivi(n, testo(n))
+ casa.scrivi("casa/nomi-privati.txt", "Progetto Segreto\n")
+ inizio = casa.commit("casa pronta")
+ NUDO = os.path.join(T, "pubblico.git")

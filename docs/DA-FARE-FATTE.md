@@ -30,3 +30,4 @@
 - 22/12 · C17 · **Regola «Rami protetti» nel progetto pubblico e accesso dell'app Claude** (B390): Mario «390 fatto». Non letta da questa chat (non può leggere altri repo): la controlla la chat del passo 4.
 - 22/12 · C14 · **Tre correzioni** (B389 = 1, Mario 08:45): a) `.claude/conta-minuti.py` nella lista di `manda-kit.yml` (robot spento); b) `file-nuovi.py` lascia passare `docs/domande/B<n>.txt`; c) `riproponi.py` avvisa se una domanda non è mai passata da `domanda.py`. Prove rosse prima, verdi dopo. Escono col Kit 106. Misura il 29/12: 0 fermate a vuoto su `docs/domande/`.
 - 22/12 · C17 · **Accesso dell'app Claude rimesso** (B402): Mario «402 fatto» (All repositories); prova: `git push --dry-run` accettato.
+- 22/12 · C14 · **Kit 106 uscito** (B388 e B389): commit ddbed64ea5d8, impronta ae98334e; 185 file su 185 giusti scaricati da fuori.
