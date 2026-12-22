@@ -100,8 +100,8 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
   // Il terminale non ha i disegnini: lì bastano le scritte.
   const Svg = 'Svg' in el ? el.Svg : null
   const segno = (source: string, alt: string, lato: number) => (Svg ? <Svg source={source} alt={alt} width={lato} height={lato} /> : null)
-  const tasto = (key: string, label: string, onPress: (e: { surface?: unknown }) => unknown, pieno = false) => (
-    <Button key={key} label={label} plain onPress={onPress}>
+  const tasto = (key: string, label: string, onPress: (e: { surface?: unknown }) => unknown, pieno = false, voce = label) => (
+    <Button key={key} label={voce} plain onPress={onPress}>
       <Box paddingX="md" paddingY="xs" borderStyle="round" borderColor={pieno ? C.scritta : '#cfd4de'} backgroundColor={pieno ? C.scritta : C.bianco}>
         <Text color={pieno ? C.bianco : C.scritta} size="footnote" weight="semibold">{label}</Text>
       </Box>
@@ -142,7 +142,6 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
           )
         })}
         <Box flexDirection="row" flexWrap="wrap" gap="sm" alignItems="center" marginTop="xs">
-          <Link href={c?.link || `https://claude.ai/code/${r.sessione}`}><Text color={LATI.lavoro.fondo} weight="semibold">Apri la chat ↗</Text></Link>
           {!c ? null : dove === 'dopo' || dove === 'fatte' ? tasto(`r-${r.chiave}`, 'Rimetti', () => a.rimetti(c)) : tasto(`f-${r.chiave}`, 'Fatto', () => a.fatto(c), true)}
           {!c || dove === 'dopo' || dove === 'fatte' ? null : tasto(`p-${r.chiave}`, 'Più tardi', () => a.dopo(r))}
         </Box>
@@ -157,19 +156,21 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
   const riga = (r: Riga, dove: string) => {
     const vecchia = dove !== 'lavoro' && dove !== 'fatte' && d.daUnGiorno(r.quando)
     const titolo = titoloDi(r)
+    const verbo = d.aperta === r.chiave ? 'Chiudi' : r.cosa?.tipo === 'controllo' || dove === 'fatte' ? 'Leggi' : 'Rispondi'
 
     return (
       <Box key={`b-${dove}-${r.chiave}`} flexDirection="column" flexGrow={1} justifyContent="center" backgroundColor={C.riga}>
-        <Button key={`a-${dove}-${r.chiave}`} label={titolo} plain onPress={() => a.apri(r)}>
-          <Box flexDirection="column" gap="xs" paddingX="md" paddingY="sm">
-            <Text color={C.scritta} weight="semibold" maxLines={d.aperta === r.chiave ? undefined : 2}>{titolo}</Text>
+        <Box flexDirection="row" alignItems="center" gap="md" paddingX="md" paddingY="sm">
+          <Box flexGrow={1} flexShrink={1} flexDirection="column" gap="xs">
+            <Text maxLines={d.aperta === r.chiave ? undefined : 2}><Link href={r.cosa?.link || `https://claude.ai/code/${r.sessione}`}><Text color={C.scritta} weight="semibold">{titolo}</Text><Text color={C.nota} weight="semibold">{' ↗'}</Text></Link></Text>
             <Box flexDirection="row" gap="sm" alignItems="center">
               <Text color={tinta(r.progetto)[0]} size="footnote" weight="semibold">{nomeCorto(r.progetto)}</Text>
               <Box flexGrow={1} flexShrink={1}>{!r.cosa && dove === 'adesso' ? <Text color={C.nota} size="footnote" wrap="truncate-end">si è fermata con un errore</Text> : titolo === r.chat ? null : <Text color={C.nota} size="footnote" wrap="truncate-end">{r.chat}</Text>}</Box>
               <Text color={vecchia ? C.ambra : C.nota} size="footnote" weight={vecchia ? 'semibold' : 'regular'} tabular>{d.tempo(r.quando)}</Text>
             </Box>
           </Box>
-        </Button>
+          {r.cosa ? tasto(`a-${dove}-${r.chiave}`, verbo, () => a.apri(r), false, `${verbo}: ${titolo}`) : null}
+        </Box>
         {d.aperta === r.chiave ? dentro(r, dove) : null}
       </Box>
     )
