@@ -2,6 +2,7 @@
 """Prove di tools/scegli-giro.py: un caso per strada (python3 -I tools/test-scegli-giro.py)."""
 import importlib.util
 import pathlib
+import re
 
 spec = importlib.util.spec_from_file_location('sg', pathlib.Path(__file__).with_name('scegli-giro.py'))
 sg = importlib.util.module_from_spec(spec)
@@ -156,6 +157,47 @@ altri = [
     # (in un progetto senza prove.yml, es. appena installato dal pacchetto del kit, il controllo non c'è: E349)
     ('prove.yml ha ancora il lavoro «prove»', not YML.exists() or '\n  prove:\n' in YML.read_text(encoding='utf-8'), True),
 ]
+
+
+# B384 (Mario 22/12, difetto visto in RVC): la durata viene dagli ultimi giri veri, non dal numero fisso di ottobre.
+def giri_finti(*durate, macchina=BS):
+    """Un finto GitHub: un giro riuscito per durata (minuti; None = lavoro «prove» saltato), dal più nuovo."""
+    def leggi(percorso):
+        if 'workflows/prove.yml/runs' in percorso:
+            return {'workflow_runs': [{'id': 100 + i, 'created_at': f'2026-12-{22 - i:02d}T08:00:00Z'} for i in range(len(durate))]}
+        i = int(re.search(r'/runs/(\d+)/', percorso).group(1)) - 100
+        d = durate[i]
+        if d is None:
+            return {'jobs': [{'name': 'prove', 'conclusion': 'skipped', 'labels': macchina}]}
+        fine = f'2026-12-{22 - i:02d}T{8 + d // 60:02d}:{d % 60:02d}:00Z'
+        return {'jobs': [{'name': 'prove', 'conclusion': 'success', 'labels': macchina,
+                          'started_at': f'2026-12-{22 - i:02d}T08:00:00Z', 'completed_at': fine}]}
+    return leggi
+
+
+def durata(*d, macchina=BS):
+    return sg.durate_vere(sg.giri_veri(giri_finti(*d, macchina=macchina)))
+
+
+def con_durata(caso, bs, *d):
+    return sg.scegli(caso, minuti(gh=100, bs=bs), False, durata(*d))
+
+
+altri += [
+    ('B384: i tre giri di RVC (91, 62, 62) → 72 minuti', durata(91, 62, 62)['blacksmith'], 72),
+    ('B384: 100 minuti liberi: a 17 minuti due giri ci stanno, a 72 no → GitHub', con_durata('versione', 2900, 91, 62, 62)[0], 'github'),
+    ('B384: 150 minuti liberi: due giri da 72 ci stanno', con_durata('versione', 2850, 91, 62, 62)[0], 'blacksmith'),
+    ('B384: il minuto detto a Mario è quello vero', '~72 min' in con_durata('versione', 0, 91, 62, 62)[1], True),
+    ('B384: contano gli ultimi 3 giri interi, non i vecchi', durata(60, 60, 60, 90, 90)['blacksmith'], 60),
+    ('B384: i giri corti (solo documenti, ~4 min) e i saltati non abbassano la media', durata(4, 62, None, 5, 62)['blacksmith'], 62),
+    ('B384: solo giri corti: nessun giro intero visto → resta il numero fisso', durata(4, 5), {}),
+    ('B384: nessun giro → resta il numero fisso', (durata(), con_durata('versione', 0)[0]), ({}, 'blacksmith')),
+    ('B384: ogni macchina ha la sua durata', durata(100, 120, macchina=GH), {'github': 110}),
+    ('B384: ore mancanti o storte: quel giro non conta',
+     sg.durate_vere([('blacksmith', '2026-12-22', None), ('blacksmith', '2026-12-21', 40)]), {'blacksmith': 40}),
+    ('B384: la correzione cresce in proporzione (stima)', '~51 min' in con_durata('correzione', 0, 91, 62, 62)[1], True),
+    ('B384: la correzione non scende sotto la sua stima', '~12 min' in con_durata('correzione', 0, 10, 10, 10)[1], True),
+]
 for nome, avuto, atteso in altri:
     if avuto != atteso:
         rossi += 1
@@ -164,7 +206,6 @@ casi = casi + altri
 
 # E516 (Mario 20/11): il conto dei minuti divide i lavori per macchina. `.claude/conta-minuti.py` lavora appena si
 # apre (chiama GitHub): qui si prova solo la sua funzione pura, presa dal testo. (GitHub, Blacksmith, PC di casa).
-import re
 sorgente = (pathlib.Path(__file__).parent.parent / '.claude' / 'conta-minuti.py').read_text(encoding='utf-8')
 spazio = {'re': re}
 exec(re.search(r'^def minuti_del_lavoro\(.*?(?=^def )', sorgente, re.S | re.M).group(0), spazio)

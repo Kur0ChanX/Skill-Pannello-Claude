@@ -1,6 +1,7 @@
-# C19 (B385a): un controllo che si rompe lascia traccia, e l'avvio e il fine turno la mostrano.
+# C19 (B385): a) un controllo che si rompe lascia traccia, e l'avvio e il fine turno la mostrano; b) un passo 💎 lo esegue la chat su Fable (skill fable-opus); c) E37 allineato.
 Sì di Mario 22/12/2026 02:13: «b385 tutti e 3»
 - casa/elenco.txt
+- .claude/skills/fable-opus/SKILL.md
 - tools/controlli-rotti.py
 - tools/fine-turno.py
 - tools/test-controlli-rotti.py

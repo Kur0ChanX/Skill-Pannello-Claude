@@ -365,13 +365,23 @@ def numeri_della_chat(progetto):
         return set()
 
 
+def pagina_qui(progetto):
+    """B386 (Mario 22/12): False se `.claude/progetto.json` dice "pagina_da_fare": "altro account" (come foto-chieste.py):
+    la scheda da qui non si può scrivere, quindi non si chiede. Senza la chiave, o col file rotto, si chiede."""
+    try:
+        with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
+            return json.load(f).get('pagina_da_fare', True) is True
+    except (OSError, ValueError, AttributeError):
+        return True
+
+
 def schede_mancanti(finale, percorso, progetto):
     """E53: → numeri delle domande NUOVE di questa chat («DOMANDA B<n>» nel blocco, numero preso da questa chat) senza
     una chiamata allo strumento della pagina con «B<n>» nel registro; vuoto = va bene (anche con «non è nella pagina»)."""
     b = blocco(finale)
     # C16 trappola 5 (21/12): una domanda riproposta («🔁») ha avuto la sua scheda, o la nota, quando è nata
     b = parte_nuova(b)
-    if b is None or 'non è nella pagina' in finale.lower():
+    if b is None or 'non è nella pagina' in finale.lower() or not pagina_qui(progetto):
         return []
     nostri = numeri_della_chat(progetto)
     nuovi = [n for n in dict.fromkeys(NUMERO_DOMANDA.findall(b)) if n in nostri]
