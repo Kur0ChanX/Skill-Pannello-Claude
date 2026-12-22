@@ -2,7 +2,7 @@
 """Porta il kit, e SOLO il kit, nella copia locale del repo pubblico (B381; disegno: archivio/C17/rapporti/46 sezione G).
 
 Uso: python3 -I tools/copia-pubblico.py --in <cartella del clone pubblico> [--da-dove]
-Lista chiusa: i testi del manifesto (campo `da`), gli elenchi di casa/ e i programmi che servono al robot di là (ROBOT).
+Lista chiusa: i testi degli elenchi del kit (`da` di manifesto-kit.py), gli elenchi di casa/ e i programmi che servono al robot di là (ROBOT).
 Tutto il resto non parte: diari, messaggi, proposte, impostazioni vive. Niente rete, niente commit, niente push.
 - Si ferma PRIMA di scrivere (uscita 1) se un percorso cade in una cartella vietata, è un link, o se in un file c'è una
   parola di casa/nomi-privati.txt (una per riga, maiuscole uguali; il file resta qui): dice file e riga.
@@ -13,16 +13,17 @@ Stampa nuovi, cambiati, tolti. Esce 0 copiato · 1 fermo · 2 uso sbagliato · 3
 `pubblica-kit.py stato --da <sha>`; niente copie ancora = riga vuota, uscita 3.
 Prova: python3 -I tools/test-copia-pubblico.py
 """
-import json
+import importlib.util
 import os
 import re
 import subprocess
 import sys
 
+sys.dont_write_bytecode = True  # un __pycache__ in tools/ sarebbe un file fuori dagli elenchi (di là non c'è .gitignore)
 KP = 'docs/kit-progetto/'
 MANIFESTO, REGOLE, NOMI = KP + 'MANIFESTO.json', KP + 'REGOLE.md', 'casa/nomi-privati.txt'
 ELENCHI = ('casa/elenco.txt', 'casa/fuori-dal-kit.txt', 'casa/tolti.txt', 'casa/modelli/valori-finti.json')
-ROBOT = ('tools/manifesto-kit.py', 'tools/test-kit-pulito.py', 'tools/pubblica-kit.py')
+ROBOT = ('tools/manifesto-kit.py', 'tools/test-manifesto-kit.py', 'tools/test-kit-pulito.py', 'tools/pubblica-kit.py')
 DI_LA = (KP + 'VERSIONE', MANIFESTO, KP + 'IMPRONTE.txt', 'casa/pubblicata.json', 'casa/esito.json', 'README.md', 'LICENSE', '.gitignore')
 DI_LA_CARTELLE = ('.git/', '.github/')
 VIETATI = ('archivio/', 'proposte/', 'sessioni/', '.git/', '.github/', 'docs/')
@@ -40,12 +41,12 @@ def leggi(radice, rel):
 
 def lista(qui):
     """→ (percorsi da copiare, problemi)."""
-    try:
-        voci = json.loads(leggi(qui, MANIFESTO) or b'')['file']
-        percorsi = {v['da'] for v in voci} | set(ELENCHI) | set(ROBOT)
-    except (ValueError, KeyError, TypeError):
-        return set(), [f'{MANIFESTO} manca o è scritto male']
-    percorsi -= set(DI_LA)
+    # Gli elenchi, non MANIFESTO.json: quello lo aggiorna solo il robot di là, e qui resterebbe vecchio (22/12/2026)
+    spec = importlib.util.spec_from_file_location('manifesto_kit', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'manifesto-kit.py'))
+    mk = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mk)
+    kit = mk.Kit(qui)
+    percorsi = ({kit.da(p) for p in kit.tipi} | set(ELENCHI) | set(ROBOT)) - set(DI_LA)
     problemi = []
     for p in sorted(percorsi):
         vero = os.path.realpath(os.path.join(qui, *p.split('/')))
@@ -55,7 +56,7 @@ def lista(qui):
             problemi.append(f'{p}: non c\'è')
         elif vero != os.path.join(os.path.realpath(qui), *p.split('/')):
             problemi.append(f'{p}: è un link')
-    return percorsi, problemi
+    return percorsi, problemi or [f'{p}: {motivo}' for motivo, p in kit.problemi]
 
 
 def nomi_trovati(qui, percorsi):

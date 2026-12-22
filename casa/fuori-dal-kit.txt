@@ -19,3 +19,5 @@ tools/test-pubblicata.py
 .github/workflows/pubblica-kit.yml
 tools/copia-pubblico.py
 tools/test-copia-pubblico.py
+.github/workflows/manda-kit.yml
+tools/test-robot-kit.py

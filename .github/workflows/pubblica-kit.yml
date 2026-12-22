@@ -32,6 +32,8 @@ env:
 
 jobs:
   prove:
+    # B381: acceso il repo pubblico del kit (variabile KIT_PUBBLICO), il numero lo dà il robot di là e questo sta fermo.
+    if: vars.KIT_PUBBLICO == ''
     runs-on: ${{ vars.PROVE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     outputs:

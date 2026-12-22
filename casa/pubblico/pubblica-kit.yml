@@ -1,0 +1,142 @@
+# Il robot del repo pubblico del kit: prove, numero, puntatore. Si mette a mano in .github/workflows/ di quel repo
+# (il token della casa non può toccare i workflow). L'originale vive nella casa: casa/pubblico/pubblica-kit.yml.
+# Parte quando la casa manda una copia («Dalla casa <sha>»). Il sì di Mario l'ha già giudicato la casa: qui conta il
+# manifesto (`--si-altrove`). Le prove girano nel progetto finto, come in un progetto vero: nella radice mancano le
+# impostazioni. L'esito finisce in casa/esito.json, che la casa legge dal web senza accesso ai giri: un «rosso» vale
+# finché di là non arriva una copia dopo il suo `commit`.
+# Minuti: repo pubblico, macchine standard gratis (docs.github.com «GitHub Actions billing», letta il 22/12/2026).
+name: Pubblica il kit
+
+on:
+  push:
+    branches:
+      - claude/kit-ramo-definitivo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pubblica-kit
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RAMO: claude/kit-ramo-definitivo
+  GIRO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      stato: ${{ steps.stato.outputs.stato }}
+      commit: ${{ steps.stato.outputs.commit }}
+      motivo: ${{ steps.stato.outputs.motivo || steps.prove.outputs.motivo }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: claude/kit-ramo-definitivo
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Stato
+        id: stato
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ferma() { echo "motivo=$1" >> "$GITHUB_OUTPUT"; echo "::error::$1"; exit 1; }
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          set +e
+          RIGA=$(python3 -I tools/pubblica-kit.py stato --si-altrove); ESITO=$?
+          set -e
+          RIGA=${RIGA:-"pubblica-kit.py stato è uscito $ESITO senza dire niente"}
+          echo "Punta \`$(git rev-parse --short HEAD)\` · $RIGA" >> "$GITHUB_STEP_SUMMARY"
+          case "$ESITO:$RIGA" in
+            "0:da pubblicare"*) ;;
+            0:*) echo "stato=niente" >> "$GITHUB_OUTPUT"; exit 0 ;;
+            *) ferma "$RIGA" ;;
+          esac
+          # Una storia riscritta da fuori farebbe uscire due volte lo stesso numero: ramo non protetto = fermo.
+          set +e
+          RIGA=$(curl -fsS --max-time 30 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+                 "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/rules/branches/$RAMO" | python3 -I tools/pubblica-kit.py protetto); ESITO=$?
+          set -e
+          [ "$ESITO" = 0 ] || ferma "${RIGA:-la domanda a GitHub sul ramo protetto non è riuscita}"
+          echo "stato=da pubblicare" >> "$GITHUB_OUTPUT"
+
+      - name: Prove
+        id: prove
+        if: steps.stato.outputs.stato == 'da pubblicare'
+        run: |
+          tutte() {
+            python3 -I tools/test-manifesto-kit.py &&
+            python3 -I tools/manifesto-kit.py --progetto-finto "$RUNNER_TEMP/finto" &&
+            (cd "$RUNNER_TEMP/finto" && python3 -I tools/tutte-le-prove.py) &&
+            python3 -I tools/test-kit-pulito.py --giro
+          }
+          if tutte 2>&1 | tee "$RUNNER_TEMP/prove.txt"; then
+            echo "Prove verdi, pulizia a zero punti." >> "$GITHUB_STEP_SUMMARY"
+          else
+            MOTIVO=$(grep -m 3 "^ROSSA\|^FALLITA" "$RUNNER_TEMP/prove.txt" || tail -n 1 "$RUNNER_TEMP/prove.txt")
+            echo "motivo=$(echo "$MOTIVO" | tr '\n' ' ' | cut -c1-300)" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+  pubblica:
+    needs: prove
+    if: needs.prove.outputs.stato == 'da pubblicare'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: claude/kit-ramo-definitivo
+          fetch-depth: 0
+
+      # Una copia arrivata intanto ha già il suo giro in coda: questo si ferma, e il numero lo dà quello.
+      - name: Numero, due commit del robot, un push
+        env:
+          PROVATO: ${{ needs.prove.outputs.commit }}
+        run: |
+          altra() { echo "Intanto è arrivata una copia nuova: il numero lo dà il suo giro." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          [ "$(git rev-parse HEAD)" = "$PROVATO" ] || altra
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          N=$(python3 -I tools/pubblica-kit.py prepara --data "$(TZ=Europe/Rome date +%d/%m/%Y)" --si-altrove) || { echo "::error::$N"; exit 1; }
+          git add docs/kit-progetto/VERSIONE docs/kit-progetto/REGOLE.md docs/kit-progetto/MANIFESTO.json docs/kit-progetto/IMPRONTE.txt
+          git commit -q -m "Kit $N"
+          python3 -I tools/pubblica-kit.py puntatore "$(git rev-parse HEAD)"
+          printf '{"esito": "verde", "numero": %s, "commit": "%s", "giro": "%s"}\n' "$N" "$PROVATO" "$GIRO" > casa/esito.json
+          git add casa/pubblicata.json casa/esito.json
+          git commit -q -m "Kit $N · puntatore"
+          if git push -q origin "HEAD:$RAMO"; then echo "Pubblicato il Kit $N." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git fetch -q origin "+refs/heads/$RAMO:refs/remotes/origin/$RAMO"
+          [ "$(git rev-parse "origin/$RAMO")" = "$PROVATO" ] || altra
+          echo "::error::Kit NON pubblicato: push rifiutato."; exit 1
+
+  racconta:
+    needs: [prove, pubblica]
+    if: always() && (needs.prove.result != 'success' || needs.pubblica.result == 'failure' || needs.pubblica.result == 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: claude/kit-ramo-definitivo
+      - name: Scrive l'esito rosso
+        env:
+          PROVATO: ${{ needs.prove.outputs.commit }}
+          MOTIVO: ${{ needs.prove.outputs.motivo || 'giro fermo, il motivo è nel collegamento' }}
+        run: |
+          python3 -I -c 'import json, os; print(json.dumps({"esito": "rosso", "commit": os.environ["PROVATO"], "motivo": os.environ["MOTIVO"], "giro": os.environ["GIRO"]}, ensure_ascii=False))' > casa/esito.json
+          git add casa/esito.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Esito: rosso"
+          git push -q origin "HEAD:$RAMO"
