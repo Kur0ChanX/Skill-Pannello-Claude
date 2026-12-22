@@ -18,7 +18,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 22/12 · 📒 Casa del Kit r41 · 📮 B407 · 👉 C17, passo 5 di B381: creare la chiave che scrive solo in `kit-ynoy` (pagina già riempita) e metterla nel segreto `KIT_PUBBLICO_TOKEN` di questo progetto. Guida intera: `archivio/C17/passo-5/guida-chiave.md`. Dopo il suo «fatto»: la variabile `KIT_PUBBLICO` (interruttore, per ultima).
+- 22/12 · 📒 Casa del Kit r41 · 📮 B408 · 👉 C17, passo 5 di B381, ultima cosa: accendere l'interruttore, cioè la variabile `KIT_PUBBLICO` = `Kur0ChanX/kit-ynoy` in https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/variables/actions/new (chiave B407 messa da Mario 22/12 10:33).
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: SOLO DAL COMPUTER (dal telefono l'app apre i connettori, che sono un'altra cosa), caricare `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 
 - 15/12 · 🔎 · 🟢 Principale r24 · 📮 B21 · C9: prova della riga scritta dal codice. Apri questa chat (https://claude.ai/code/session_01Rwcxc48Y5hXGint4YFYwaN) → vai al mio messaggio con «B21» → guarda subito sotto · Cosa devi vedere: una riga che inizia con «🧪 Prova della riga (C9)». Dimmi anche se guardi dal telefono o dal PC. Foto (esempio finto): `archivio/C9/prova-riga-dove-guardare.png`. ✔ 18/12 (L10): vale, nel dubbio resta.
