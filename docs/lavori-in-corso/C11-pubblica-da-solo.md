@@ -38,5 +38,6 @@ Vicina alla scelta 1 della B422: la parte che non si annulla aspetta; in più la
 - 22/12 20:08 · Giro intero nella copia con la correzione: 89 verdi su 90; la rossa era una mia nota del pannello col nome di un progetto (register.tsx), tolta e rifatta verde.
 - 22/12 20:12 · Piano ripassato: nessuna voce libera per Opus (le altre aspettano Mario, Fable o l'arrivo del kit nei progetti). Fatta la domanda B423, per ultima.
 - 22/12 20:40 · MARIO 22/12 20:36: «423 1» → B423 = 1. Correzione nel kit (f1644fe), 90 prove verdi su 90; robot in corso per il Kit 119.
+- 22/12 20:43 · Kit 119 pubblicato e verde (22/12 20:43), confrontato da fuori. Copie w-c11 e w-c14 tolte.
 
-PUNTO ESATTO (22/12 20:40): Quando esce il 119: controllo da fuori, git worktree remove di scratchpad/w-c11.
+PUNTO ESATTO (22/12 20:43): Niente: C11 finito. Fra una settimana guardare se le chat «da solo» lasciano la domanda per ultima.
