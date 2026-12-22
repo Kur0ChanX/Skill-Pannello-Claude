@@ -162,6 +162,21 @@ describe('il pannello montato', () => {
     expect(text).not.toContain('Consulto 7')
     expect(text).toContain('Un\'altra chat ferma da più di 3 giorni')
   })
+  test('le domande scritte in tabella (forma vera di RVC Main, 22/12 19:25)', async ($, on) => {
+    const finale = ['Ecco le cose aperte.', '', '**🛑 Decisive (3): il lavoro è fermo finché non rispondi**', '', '| Codice | Domanda | Consiglio |', '|---|---|---|', '| B342 | Chi vede gli incassi della giornata? | 1 · solo chi gestisce |', '',
+      '**Domande (17)**', '', '| Codice | Domanda | Consiglio |', '|---|---|---|', '| B351 | Il tasto resta in alto? | 2 · in basso |', '',
+      '**👉 Da fare a mano (7)**', '', '| Codice | Cosa | Tempo |', '|---|---|---|', '| B360 | Accendere gli avvisi di spesa | 5 minuti |', '',
+      '**🔎 Da guardare (7)**', '', '| Codice | Cosa | Tempo |', '|---|---|---|', '| B370 | La foto della mappa | 1 minuto |', '', '💡 **PARERE**', 'Parti dalle prime due.'].join('\n')
+    const main: Finta = { id: 'session_m', repo: 'RVC', title: '🛎️ 🟢 RVC Main r80 ❓8 · prove', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1, testo: 'Leggo.', finale }
+    mondo(on, [main], [], true, 'mobile')
+    const { text = '' } = await $.command.run({ command: 'sessioni', args: 'rvc' })
+    expect(text).toContain('🔴 **B342 · Chi vede gli incassi della giornata?**')
+    expect(text).toContain('Il consiglio della chat: 1 · solo chi gestisce')
+    expect(text).toContain('❓ **B351 · Il tasto resta in alto?**')
+    expect(text).toContain('👉 **B360 · Accendere gli avvisi di spesa**')
+    expect(text).not.toContain('B370')
+    expect(text).toContain('RVC · 3')
+  })
   test('la capo con la sigla nel titolo riconosce le sue righe senza sigla', () => {
     expect(stessaChat('Main r78', '🛎️ 🟢 RVC Main r79 ❓8 · prove')).toBe(true)
     expect(stessaChat('Assegna r16', '🛎️ 🟢 RVC Main r79 ❓8 · prove')).toBe(false)

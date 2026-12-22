@@ -638,7 +638,38 @@ export function stessaChat(rif: string, titolo: string): boolean {
 
 // Le cose che aspettano Mario nel testo di UN messaggio, coi blocchi fissi del kit: «DOMANDA N» (🛑 = decisiva),
 // «👉 DA FARE TU», «🔎 DA PROVARE», «⚠️ Aspettano te» (cose di altre chat della catena, una per riga: `rif`).
+// Gli elenchi lunghi stanno in tabelle, un titolo per tipo (RVC Main, 22/12 19:25): «**🛑 Decisive (3)…**», «**Domande (17)**»,
+// «**👉 Da fare a mano (7)**», «**🔎 Da guardare (7)**», sotto «| B342 | domanda | consiglio |».
+const RIGA_TABELLA = /^\s*\|\s*[*`]*([A-Z]{1,2}\d{1,4})[*`]*\s*\|\s*(.+?)\s*\|(?:\s*(.*?)\s*\|)?\s*$/u
+function daTabelle(testo: string): Pezzo[] {
+  const fuori: Pezzo[] = []
+  let tipo: Tipo | '' = ''
+  for (const riga of testo.split('\n')) {
+    const m = RIGA_TABELLA.exec(riga)
+    if (m && tipo) {
+      const titolo = senzaLink(m[2]!).replace(/[*_`]/g, '').trim()
+      const nota = senzaLink(m[3] ?? '').replace(/[*_`]/g, '').trim()
+      const cosa = tipo === 'passo' || tipo === 'controllo' ? 'Tempo' : 'Il consiglio della chat'
+      fuori.push({ tipo, titolo, testo: `DOMANDA ${m[1]} · ${titolo}${nota ? `\n${cosa}: ${nota}` : ''}`.slice(0, TETTO_TESTO), rif: '' })
+      continue
+    }
+    if (!riga.trim() || /^\s*\|/u.test(riga)) continue
+    const t = riga.replace(/[*_`#]/g, '').trim()
+    tipo = /^🛑\s*Decisiv/iu.test(t) ? 'decisiva' : /^(?:❓\uFE0F?\s*)?Domande\b/iu.test(t) ? 'domanda'
+      : /^👉\s*Da fare/iu.test(t) ? 'passo' : /^🔎\s*Da (?:guardare|provare)/iu.test(t) ? 'controllo' : ''
+  }
+
+  return fuori
+}
 export function estraiCose(testo: string, questaChat = ''): Pezzo[] {
+  const inTabella = daTabelle(testo)
+  if (inTabella.length) {
+    // Le righe di tabella si tolgono: quel che resta si legge coi blocchi di sempre, senza doppioni.
+    const resto = estraiCose(testo.split('\n').filter(r => !/^\s*\|/u.test(r) && !/^[\s*]*(?:👉\s*Da fare a mano|🔎\s*Da guardare)/iu.test(r)).join('\n'), questaChat)
+    const codici = inTabella.map(p => p.testo.split(' ')[1]!)
+
+    return [...inTabella, ...resto.filter(p => !codici.some(c => haParola(p.testo.split('\n')[0] ?? '', c)))]
+  }
   const fuori: Pezzo[] = []
   let ora: { tipo: Tipo | 'elenco'; testa: string; righe: string[] } | null = null
   const chiudi = () => {
