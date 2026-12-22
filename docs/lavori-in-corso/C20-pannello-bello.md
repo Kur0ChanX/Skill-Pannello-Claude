@@ -6,6 +6,9 @@
 
 **Mario 22/12 11:24 (parole intere):** «studiati una bella grafica super ordinata e molto professionale e moderna, molto moderna, come se fosse, dai, futuristica. Cioè, andiamo al passo con i tempi e guardiamo anche oltre che cosa si può fare per la voglio proprio curata e a colpo d'occhio vedo subito quello che mi interessa, senza avere un disordine e un caos.»
 
+**Mario 22/12 11:38 (parole intere, risposta alla B411):** «sì, e metti anche le risposte col clic Per attenzione futuristica intendo cioè non solo i colori, ma la grafica. Adesso è fatto tutto molto scuro e riesco a differenziare meno le cose, e meno visivamente, e meno intuitivo, ecco, con i colori così scuri. Quando dicevo futuristica dicevo a livello proprio di disegno, di template, ecco, super moderno. Però i colori li hai praticamente tolti tutti e sembra tutta la stessa cosa. Non riesco bene a differenziare, non è schematico, non lo vedo ordinato.»
+- Deciso: risposte col clic SÌ (punto 14 della specifica). Il disegno scuro NO: troppo scuro, colori tolti, gruppi tutti uguali. «Futuristico» = la struttura, non il buio. Quindi: colori pieni, icone, gruppi che si riconoscono da soli. I punti 1, 6, 10 e 12 si riscrivono sul disegno scelto con la domanda nuova.
+
 ## Cosa non va oggi (letto dal codice, 0.11.2)
 - Una chat può stare in 4 posti: «Errori», «Lavorano», «Da fare per te», «In cima» e poi «Tutte».
 - L'urgenza è spezzata: gli errori sopra, chi lavora in mezzo, le domande sotto.
@@ -42,7 +45,9 @@
 
 ## Diario
 - 22/12 11:22 · Disegno fatto con dati di esempio (`archivio/C20/lavoro/primo-disegno.png`), allineamenti a posto a 430 px. Codice non ancora toccato.
-- 22/12 11:24 · Secondo disegno, moderno, dopo le parole di Mario: `archivio/C20/1-pannello-nuovo.png` e `2-scheda-aperta.png`, allineamenti a posto a 430 px.
+- 22/12 11:24 · Secondo disegno, moderno, dopo le parole di Mario: `archivio/C20/lavoro/secondo-disegno-*.png`, allineamenti a posto a 430 px.
 - 22/12 11:32 · Disegno moderno e domanda mandati a Mario (riga in Aspetta Mario).
 
-PUNTO ESATTO (22/12 11:32): ASPETTO MARIO sul disegno: 1 = sì, con le risposte col clic; 2 = sì, solo il disegno; 3 = cambia qualcosa. Poi: prova rossa «una chat in un posto solo», funzione pura che divide in gruppi, disegno in sessioni/hooks/register.tsx, misura con 2000 chat finte, foto dal codice vero a Mario prima di pubblicare la 0.12.0.
+- 22/12 11:38 · Terzo disegno, due strutture a colori pieni: A a blocchi chiari, B a corsie blu (`archivio/C20/4`, `5`, `6`). Allineamenti a posto a 444 px.
+
+PUNTO ESATTO (22/12 11:39): ASPETTO MARIO: quale disegno (1 = B a corsie; 2 = A a blocchi; 3 = corsie con sfondo chiaro; 4 = nessuno). Risposte col clic già decise. Poi: riscrivere i punti 1, 6, 10, 12, prova rossa «una chat in un posto solo», funzione pura che divide in gruppi, disegno in sessioni/hooks/register.tsx, misura con 2000 chat finte, foto dal codice vero prima di pubblicare la 0.12.0.
