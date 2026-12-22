@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 21:45 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 22:32 ora italiana)
 
-No, scusami, per i rami probabilmente ti ho scritto male. Per i rami seguiamo il tuo consiglio. Facciamoli in coda però. Prima occupiamoci della domanda che ti ho fatto.
+forse c'è una regola che crea il conflitto.... come regola generale aggiungi oer l'account le correzioni per i problemi vanno controllati da dove provengono esaminate e valutati con cura la soluzioni migliori disponibili con genialità e intelligenza non mettere pezze
