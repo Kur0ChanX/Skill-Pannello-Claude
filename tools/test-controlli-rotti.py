@@ -51,7 +51,26 @@ controlla(lancia(p) == (0, ""), "già visti: non tornano")
 
 # ogni controllo di settings.json scrive il suo errore: `main` cambiato apposta perché si rompa (la guardia no: lei blocca e lo dice)
 with open(os.path.join(CASA, ".claude", "settings.json"), encoding="utf-8") as h:
-    NOMI = sorted(set(re.findall(r"\.claude/hooks/([\w.-]+\.py)", h.read())) - {"guardia.py"})
+    NOMI = set(re.findall(r"\.claude/hooks/([\w.-]+\.py)", h.read())) - {"guardia.py"}
+
+
+def del_kit():
+    """I file del kit: nella casa da casa/elenco.txt, nei progetti dal manifesto; None se non c'è nessuno dei due."""
+    try:
+        with open(os.path.join(CASA, "casa", "elenco.txt"), encoding="utf-8") as h:
+            return {r.split()[1] for r in h if len(r.split()) > 1}
+    except OSError:
+        pass
+    try:
+        with open(os.path.join(CASA, "docs", "kit-progetto", "MANIFESTO.json"), encoding="utf-8") as h:
+            return {v["percorso"] for v in json.load(h)["file"]}
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+# un hook che ha solo il progetto (RVC ne ha 4) non lo giudica il kit: sennò rifiuterebbe ogni kit nuovo (robot giro 237)
+KIT = del_kit()
+NOMI = sorted(f for f in NOMI if KIT is None or ".claude/hooks/" + f in KIT)
 SENZA_MAIN = {"avvio-check.py", "soglia-riassunto.py", "nota-turno.py", "riquadro-sessioni.py"}  # codice in fondo al file: si guarda che scrivano
 DA_SOLI = {"kit-check.py"}  # il suo guasto lo scrive già in chat all'avvio
 MAIN = re.compile(r"(?m)^def main\([^\n]*\n")
