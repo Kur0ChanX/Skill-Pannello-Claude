@@ -15,9 +15,11 @@ tools/test-lancia.py
 tools/test-manifesto-kit.py
 tools/test-per-il-kit.py
 tools/test-pubblica-kit.py
+tools/test-manda-pannello.py
 tools/test-pubblicata.py
 .github/workflows/pubblica-kit.yml
 tools/copia-pubblico.py
 tools/test-copia-pubblico.py
 .github/workflows/manda-kit.yml
+.github/workflows/manda-pannello.yml
 tools/test-robot-kit.py

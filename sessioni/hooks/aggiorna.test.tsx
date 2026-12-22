@@ -6,7 +6,7 @@ import { describe, expect, test } from 'claude-code/testing'
 import { aggiornaDaSolo, piuNuova, type Strumenti } from './register'
 
 // La fonte giusta (20-1: una fonte sbagliata risponde «già l'ultima» e nessuno si aggiorna più).
-const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude'
+const FONTE = 'https://raw.githubusercontent.com/Kur0ChanX/kit-ynoy'
 const COMMIT = 'a'.repeat(40)
 const RADICE = '/casa/.claude/skills/sessioni'
 
