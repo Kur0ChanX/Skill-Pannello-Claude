@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-22",
-"turni": 95,
-"peso": 36369468,
-"uscita": 1374705,
+"turni": 96,
+"peso": 36668334,
+"uscita": 1388399,
 "contesto_max": 344565,
 "anomalie": [
 "3 uscite di strumento enormi (640 KB la più grande): leggere a pezzi (grep -n, sed -n)",
@@ -20,19 +20,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 5,
-"strumenti": 1291,
+"strumenti": 1307,
 "motori": {
-"opus": 34674986,
+"opus": 34973852,
 "fable": 1694482
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1866,
-229503128,
-4342440,
+1881,
+230448449,
+4451119,
 0,
-1258952
+1272646
 ],
 "fable": [
 66,
@@ -42,10 +42,10 @@
 115753
 ]
 },
-"costo": 117.4083,
-"costo_fredde": 14.2207,
-"memoria_scaduta": 15,
-"ricreati": 1584540,
+"costo": 118.7407,
+"costo_fredde": 14.7641,
+"memoria_scaduta": 16,
+"ricreati": 1652470,
 "fredde": [
 [
 101,
@@ -121,6 +121,11 @@
 108,
 18,
 0
+],
+[
+106,
+2,
+0
 ]
 ],
 "blocchi": {
@@ -129,7 +134,7 @@
 "Stop 6 · Cose rimaste indietro (C16; Mario": 9,
 "Stop 17 · There are 3 unpushed commit(s)": 2,
 "Stop 17 · There are 2 unpushed commit(s)": 2,
-"Stop": 7,
+"Stop": 8,
 "Stop 17 · There are 7 unpushed commit(s)": 1,
 "Stop 17 · There are 6 unpushed commit(s)": 1,
 "Stop 17 · There are untracked files in": 1,
@@ -159,9 +164,9 @@
 "02:52 · There are 2 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ],
 "Stop": [
-"19:46 · Modo «da solo» acceso fino alle 04:20 (Mario: «e continua da solo»), ripartenze 5 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «controll",
 "21:06 · Modo «da solo» acceso fino alle 08:01 (Mario: «Se io dico continua da solo, lui continua da solo »), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «d",
-"21:12 · Modo «da solo» acceso fino alle 08:01 (Mario: «Se io dico continua da solo, lui continua da solo »), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «d"
+"21:12 · Modo «da solo» acceso fino alle 08:01 (Mario: «Se io dico continua da solo, lui continua da solo »), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «d",
+"21:20 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 22/12 · «kit separato, devi esserne sicuro prima di accettare» · a metà. La domanda resta s"
 ],
 "Stop 17 · There are 7 unpushed commit(s)": [
 "08:36 · There are 7 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
