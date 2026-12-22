@@ -1,17 +1,12 @@
-# Ultima risposta di Claude (22/12/2026 18:43 ora italiana)
+# Ultima risposta di Claude (22/12/2026 19:15 ora italiana)
 
-Il comando di prova adesso è attivo in questa chat.
+Ho capito: l'elenco va **rifatto da capo e diviso per progetto**. Ci metto il meglio che so fare, poi decidi tu se tenerlo.
 
-👉 **DA FARE TU** (B418)
-A cosa serve: sapere se nell'elenco delle domande, dal telefono, posso mettere i link da toccare.
+✅ **Chat archiviate: difetto trovato e corretto.** Il server mi diceva quali erano archiviate e il programma non lo guardava. Succede anche nel pannello sul computer, che si sistema con la prossima versione. Le 55 prove sono verdi.
 
-1. Qui, dal telefono, scrivi e invia:
-```
-/provalink
-```
-2. Escono tre righe: **A**, **B** e **C**. Tocca il link di ognuna. A e C portano alla chat «Main» di RVC, B alla «Main» di Jona.
-3. Dimmi quali si aprono, per esempio «A e B sì, C no». Se non se ne apre nessuna, scrivi «nessuna» o manda la foto.
+💡 **Come lo rifaccio**
 
-Intanto vado avanti con l'elenco: la tua risposta mi serve solo per la forma dei link.
-
-⚙️ Motore: Opus 5.6, resta …
+| Cosa | Come diventa |
+|---|---|
+| **Pagina iniziale** | un blocco per progetto, con la sua icona a colori; sotto, una riga corta per domanda |
+| **Un progetto solo** | scrivi `/sessioni rvc` e vedi solo le domande …
