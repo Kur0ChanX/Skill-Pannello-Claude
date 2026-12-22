@@ -628,7 +628,10 @@ export function voceElenco(voce: string): { rif: string; codice: string; titolo:
 export function stessaChat(rif: string, titolo: string): boolean {
   const a = nomeENumero(rif)
   const b = nomeENumero(titolo)
-  if (!a || !b || a.nome.toLowerCase() !== b.nome.toLowerCase()) return false
+  if (!a || !b) return false
+  // La capo può avere la sigla davanti: «RVC Main r79» nel titolo, «Main r78» nelle sue righe (Mario 22/12, «RVC: niente ti aspetta»).
+  const [x, y] = [a.nome.toLowerCase(), b.nome.toLowerCase()]
+  if (x !== y && !x.endsWith(' ' + y) && !y.endsWith(' ' + x)) return false
 
   return /\sr\d+/u.test(rif) ? b.n >= a.n : a.n === b.n
 }
@@ -763,6 +766,8 @@ export const ultimoTesto = async ($: EngineInterface, sessione: string): Promise
 // (a) è della stessa catena del kit con numero più alto, oppure (b) è sua figlia (`padre`) e non è una prova né chiusa,
 // oppure (c) ha lo stesso nome con «#numero» più alto (kit vecchio: «ATTIVA · #19 · Fornitori · da v0.10»).
 const PROVA = /(?:^|[^\p{L}])(?:prov[ae]|sond[ae])(?!\p{L})|si può cancellare/iu
+// Per nasconderla vale solo il NOME della chat: «RVC Main r79 · prove dell'aspetto» è una chat vera che sta provando (22/12).
+const diProva = (titolo: string): boolean => PROVA.test(titolo.split(' · ')[0]!)
 
 // Catena del kit con il suo numero. Basta un'icona davanti (anche di un progetto che la colonna non conosce: «👨🏻‍🍳»).
 const anello = ricorda((titolo: string): { nome: string; n: number } | null => {
@@ -2494,6 +2499,25 @@ async function blocchiDi($: EngineInterface, s: Sessione): Promise<Cosa[]> {
   return []
 }
 
+// Il server dà la lista in ordine di creazione: la lettura veloce si ferma alle prime già note e non vede che una chat vecchia
+// ma attiva è cambiata (nata il 10/12, ferma da un minuto). Le vive si rileggono una per una: poche e svelte.
+const VIVE_MAX = 40
+async function rinfresca($: EngineInterface): Promise<Set<string>> {
+  const tutte = await read($, elenco)
+  const via = superate(tutte)
+  const da = (await $.clock.now()) - GIORNI_COSE * GIORNO_MS
+  const vive = tutte.filter(s => !via.has(s.id) && !finita(s) && Date.parse(s.aggiornata || s.creata) > da)
+    .sort((a, b) => b.aggiornata.localeCompare(a.aggiornata)).slice(0, VIVE_MAX)
+  const nuove: Sessione[] = []
+  await aGruppi(vive, INSIEME * 2, async s => {
+    const r = await chiama($, 'get_session', { session_id: s.id }).catch(() => null)
+    if (r?.id === s.id) nuove.push(daRiga(r))
+  })
+  if (nuove.length) await unisci($, nuove)
+
+  return new Set(nuove.map(s => s.id))
+}
+
 export const tempi: Record<string, number> = {} // quanto dura ogni pezzo dell'ultimo elenco (ms), per misurare
 export async function elencoScritto($: EngineInterface, args = '', comando = 'sessioni'): Promise<string> {
   let da = await $.clock.now()
@@ -2503,8 +2527,11 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
     da = ora
   }
   await lettura
+  const fredda = (await read($, elenco)).length === 0
   await carica($, false, true)
   await segna('chat')
+  const fresche = fredda ? null : await rinfresca($) // null = lista appena letta tutta: è già fresca
+  await segna('chat vive')
   await Promise.all([aggiornaCose($), leggiSchede($, true).catch(() => undefined)])
   await segna('domande')
   const tutte = await read($, elenco)
@@ -2526,10 +2553,10 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
   const rimandate = await read($, rinvii)
   const daFare = conSchede(coseDaMostrare(lette, tutte, adesso), await read($, schede)).filter(c =>
     c.tipo !== 'controllo' && !via.has(chiaveFatta(c)) && !rinviata(rimandate, c, adesso) && recente(c, adesso) &&
-    !PROVA.test(perId.get(c.sessione)?.titolo ?? '') && !(c.riserva && adesso.getTime() - Date.parse(c.quando) > GIORNO_MS))
+    !diProva(perId.get(c.sessione)?.titolo ?? '') && !(c.riserva && adesso.getTime() - Date.parse(c.quando) > GIORNO_MS))
   // Archiviare non sposta la chat in cima alla lista: quelle che si mostrano si ricontrollano una per una.
   const archiviate = new Set<string>()
-  await aGruppi([...new Set(daFare.map(c => c.sessione))], INSIEME, async id => {
+  await aGruppi(fresche ? [...new Set(daFare.map(c => c.sessione))].filter(id => !fresche.has(id)) : [], INSIEME, async id => {
     if (archiviata(await chiama($, 'get_session', { session_id: id }).catch(() => null))) archiviate.add(id)
   })
   await segna('archiviate')
@@ -2550,9 +2577,22 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
     progetto: nomeCorto(c.progetto), icona: icona(c.progetto), tipo: c.riserva ? 'ferma' : c.tipo, titolo: c.titolo, testo: c.testo, codice: codiceDi(c),
     chat: breve(c.chat), link: c.link || indirizzo(c.sessione), qui: c.sessione === questa, quando: c.quando,
   }))
-  const gia = new Set(daFare.map(c => c.sessione))
+  // Rete di sicurezza: una chat viva col ❓, gialla o ferma non sparisce mai, anche se nei suoi messaggi non trovo la domanda.
+  const conVoce = new Set(daFare.map(c => c.sessione))
+  let rete = 0
+  for (const s of daLeggere(tutte, adesso)) {
+    const n = domande(s.titolo)
+    if (conVoce.has(s.id) || archiviate.has(s.id) || diProva(s.titolo)) continue
+    if (n === 0 && coloreDelTitolo(s.titolo) !== 'giallo' && !/BLOCKED/.test(s.secchio)) continue
+    const p = nomeProgetto(s.progetto)
+    const chat = breve(nomeChat(s))
+    rete++
+    voci.push({ progetto: nomeCorto(p), icona: icona(p), tipo: n > 0 ? 'domanda' : 'ferma', titolo: n === 0 ? `${chat}: ferma` : `${chat}: ${n === 1 ? 'una cosa' : `${n} cose`} per te`, testo: '', chat, link: indirizzo(s.id), qui: s.id === questa, quando: s.aggiornata })
+  }
+  Object.assign(tempi, { voci: voci.length, daRete: rete, chiLavora: mute.length, fredda: Number(fredda), rilette: fresche?.size ?? 0 })
+  const gia = new Set(voci.map(v => v.link.split('/').pop()))
   for (const s of stati.errori) {
-    if (gia.has(s.id) || PROVA.test(s.titolo)) continue
+    if (gia.has(s.id) || conVoce.has(s.id) || diProva(s.titolo)) continue
     const p = nomeProgetto(s.progetto)
     voci.push({ progetto: nomeCorto(p), icona: icona(p), tipo: 'errore', titolo: `${breve(nomeChat(s))}: ferma per un errore`, testo: '', chat: breve(nomeChat(s)), link: indirizzo(s.id), qui: s.id === questa, quando: s.aggiornata })
   }
@@ -2573,7 +2613,7 @@ export const register: Register = on => {
       void apri($)
       // v0.7.0: con l'elenco salvato, subito quello e poi la lettura a differenza; senza, tutto come prima.
       void partenza($).catch(() => undefined)
-    }
+    } else void carica($, false, true).catch(() => undefined) // dal telefono: l'elenco è già letto quando Mario lo chiede (10 s la prima volta)
     const salvate = await $.store.get('fissate')
     if (Array.isArray(salvate)) await update($, fissate, () => salvate.filter((x): x is string => typeof x === 'string'))
     const giaFatte = await $.store.get('fatte')
