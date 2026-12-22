@@ -1,0 +1,270 @@
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 970344e..3d7c756 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -300,9 +300,28 @@ def in_sottofondo(dati, s, ora, p=""):
+     return len(vivi)
+ 
+ 
++def solo_codice(dati):
++    """Mario ha scritto solo il codice di una domanda («B400»): la domanda torna in chat, di base senza svegliare il motore
++    (domanda-codice.py). True = messaggio già servito: il modo «da solo» non lo conta."""
++    import importlib.util
++    qui = os.path.dirname(os.path.abspath(__file__))
++    try:
++        sp = importlib.util.spec_from_file_location("domanda_codice", os.path.join(qui, "domanda-codice.py"))
++        m = importlib.util.module_from_spec(sp)
++        sp.loader.exec_module(m)
++        r = m.risposta(dati, os.environ.get("CLAUDE_PROJECT_DIR") or dati.get("cwd") or os.getcwd())
++    except Exception:
++        return False  # nel dubbio il messaggio arriva alla chat, come sempre
++    if r:
++        print(json.dumps(r, ensure_ascii=False))
++    return bool(r)
++
++
+ def su_prompt(dati):
+     if dati.get("agent_id"):  # brief di un aiutante: non sono parole di Mario
+         return 0
++    if len(str(dati.get("prompt", ""))) < 60 and solo_codice(dati):
++        return 0
+     f = file_memoria(dati)
+     if not f:
+         return 0
+diff --git a/.claude/hooks/domanda-codice.py b/.claude/hooks/domanda-codice.py
+new file mode 100644
+index 0000000..b4d1b10
+--- /dev/null
++++ b/.claude/hooks/domanda-codice.py
+@@ -0,0 +1,138 @@
++#!/usr/bin/env python3
++"""Mario scrive solo il codice di una domanda («B400», «b 400?», «domanda B400») e la domanda torna in chat, intera.
++Di base NON sveglia il motore: il testo esiste già e lo rimette questo programma (zero token, anche in una chat ferma da
++giorni, dove una riga di Claude farebbe rileggere tutta la chat a prezzo pieno). Mario 22/12/2026 20:49, dopo la B424.
++Il motore serve solo se la domanda aveva foto (deve rimandarle) o se il testo non si trova: allora parte con la nota giusta.
++Lo chiama `da-solo.py prompt` (UserPromptSubmit), prima di tutto il resto. Prova: tools/test-domanda-codice.py.
++
++Dove cerca: 1) docs/domande/<codice>.txt (la scheda scritta da tools/domanda.py) · 2) il registro di questa chat, l'ultimo
++messaggio che ha la domanda con le sue scelte. Se Mario ha già risposto (docs/DA-FARE-FATTE.md) lo dice in testa."""
++import json
++import os
++import re
++
++UN_CODICE = r'b\s?\d{1,4}'
++SOLI = re.compile(rf'\s*(?:la\s+)?(?:domanda\s+)?({UN_CODICE}(?:(?:\s*[,;·]\s*|\s+(?:e\s+)?){UN_CODICE}){{0,2}})\s*[?.!]*\s*', re.I)
++NUDO = re.compile(r'\s*(?:domanda\s+)?(\d{3,4})\s*[?.!]*\s*', re.I)  # «400»: solo se quella domanda esiste davvero
++SCELTA = re.compile(r'^[\s*>-]*\d{1,2}\s*[*]*\s*[·.)]', re.M)
++FINE = re.compile(r'^\W*DOMANDA\s+[A-Z]?\d|^\s*[─━—-]{3,}\s*$|^\s*⚙|^\s*Fonti\s*:|^\s*(?:👉|⚠️?|📋)\s')
++IMMAGINE = re.compile(r'\.(?:png|jpe?g|webp|gif|mp4)$', re.I)
++
++
++def leggi(percorso):
++    try:
++        with open(percorso, encoding='utf-8') as f:
++            return f.read()
++    except OSError:
++        return ''
++
++
++def scheda(progetto, codice):
++    return leggi(os.path.join(progetto, 'docs', 'domande', f'{codice}.txt')).strip()
++
++
++def codici(testo, progetto):
++    """['B400'] se il messaggio è SOLO il codice di una o più domande (al massimo 3), sennò []."""
++    m = SOLI.fullmatch(testo or '')
++    if m:
++        return list(dict.fromkeys('B' + n for n in re.findall(r'\d{1,4}', m.group(1))))
++    m = NUDO.fullmatch(testo or '')
++    codice = 'B' + m.group(1) if m else ''
++
++    return [codice] if codice and (scheda(progetto, codice) or stato(progetto, codice)[0]) else []
++
++
++def stato(progetto, codice):
++    """('aperta' | 'risposta' | '', com'è finita)."""
++    segno = re.compile(rf'📮 {codice}\b')
++    if any(segno.search(r) for r in leggi(os.path.join(progetto, 'docs', 'DA-FARE.md')).split('\n')):
++        return 'aperta', ''
++    for riga in reversed(leggi(os.path.join(progetto, 'docs', 'DA-FARE-FATTE.md')).split('\n')):
++        if segno.search(riga):
++            return 'risposta', riga.rsplit('✅', 1)[1].strip()[:200] if '✅' in riga else ''
++
++    return '', ''
++
++
++def blocco(testo, codice):
++    """La domanda dentro un messaggio, dalla riga di testa alla fine del consiglio; '' se lì è solo nominata."""
++    righe = testo.split('\n')
++    testa = re.compile(rf'^\W*DOMANDA\s+{codice}\b')
++    for i in range(len(righe) - 1, -1, -1):
++        if not testa.search(righe[i]):
++            continue
++        fine = next((j for j in range(i + 1, len(righe)) if FINE.search(righe[j])), len(righe))
++        pezzo = '\n'.join(righe[i:fine]).strip()
++        if SCELTA.search(pezzo):
++            return pezzo
++
++    return ''
++
++
++def dal_registro(percorso, voluti):
++    """{codice: (testo, [foto mandate nello stesso turno])} dall'ultimo messaggio della chat con la domanda intera."""
++    trovate, foto = {}, []
++    chiavi = [c.encode() for c in voluti]
++    try:
++        f = open(percorso, 'rb')
++    except (OSError, TypeError):
++        return trovate
++    with f:
++        for riga in f:
++            mia = b'"type":"assistant"' in riga or b'"type": "assistant"' in riga
++            if not mia:
++                if b'"type":"user"' in riga and b'tool_result' not in riga:
++                    foto = []  # un messaggio nuovo: le foto di prima non sono di questa domanda
++                continue
++            if b'SendUserFile' not in riga and not any(c in riga for c in chiavi):
++                continue
++            try:
++                pezzi = json.loads(riga)['message']['content']
++            except Exception:  # noqa: BLE001
++                continue
++            for p in pezzi if isinstance(pezzi, list) else []:
++                if p.get('type') == 'tool_use' and str(p.get('name', '')).endswith('SendUserFile'):
++                    foto += [x for x in (p.get('input') or {}).get('files', []) if IMMAGINE.search(str(x))]
++                elif p.get('type') == 'text':
++                    for c in voluti:
++                        b = blocco(p.get('text', ''), c)
++                        if b:
++                            trovate[c] = (b, list(dict.fromkeys(foto)))
++
++    return trovate
++
++
++def risposta(dati, progetto):
++    """Il JSON da stampare se Mario ha scritto solo un codice, sennò None."""
++    voluti = codici(str(dati.get('prompt', '')), progetto)
++    if not voluti:
++        return None
++    registro = dal_registro(dati.get('transcript_path'), voluti)
++    testi, foto, mancano = [], [], []
++    for c in voluti:
++        detto, sue = registro.get(c, ('', []))
++        testo = scheda(progetto, c) or detto
++        testo = re.sub(r'^\s*[*#]*\s*❓\uFE0F?\s*[*]*DOMANDE[*]*\s*\n', '', testo)
++        come, fine = stato(progetto, c)
++        if not testo:
++            mancano.append(c)
++            continue
++        foto += [x for x in sue if os.path.isfile(os.path.join(progetto, x))]
++        nota = f'✅ Hai già risposto: {fine}' if come == 'risposta' and fine else '✅ Questa è già chiusa.' if come == 'risposta' else ''
++        # Una riga vuota fra le righe: il telefono unirebbe le scelte una dietro l'altra.
++        corpo = '\n\n'.join(r.strip() for r in testo.split('\n') if r.strip())
++        testi.append('\n\n'.join(x for x in (f'🔁 {c}', nota, corpo, '' if nota else f'👉 Per rispondere scrivi: {c} 1 (o l\'altro numero)') if x))
++    if mancano or foto:
++        nota = []
++        if testi:
++            nota.append('Mario vuole rivedere una domanda, niente altro. Ricopiala così com\'è, senza riscriverla e senza riprendere altro lavoro:\n' + '\n\n───\n\n'.join(testi))
++        if foto:
++            nota.append('Prima del testo rimanda queste foto (SendUserFile): ' + ', '.join(dict.fromkeys(foto)))
++        if mancano:
++            nota.append(f'Non trovo il testo di {", ".join(mancano)} né in docs/domande/ né in questa chat: cercalo (tools/cerca-chat.py, docs/DA-FARE.md, '
++                        'pagina «Da fare»), poi riscrivi la domanda intera in fondo, con le scelte e le sue foto. È di un\'altra chat → digli quale, col link. Già risposta → digli cosa ha scelto e quando.')
++
++        return {'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'additionalContext': '\n\n'.join(nota)}}
++
++    return {'decision': 'block', 'reason': '\n\n───\n\n'.join(testi),
++            'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'suppressOriginalPrompt': True}}
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 6cc5505..34e33d7 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -13,6 +13,7 @@ uguale  .claude/hooks/chiave-ambiente.py
+ uguale  .claude/hooks/controlla-js.py
+ uguale  .claude/hooks/controlla-nuova-sessione.py
+ uguale  .claude/hooks/da-solo.py
++uguale  .claude/hooks/domanda-codice.py
+ uguale  .claude/hooks/domande-chiare.py
+ uguale  .claude/hooks/fermo-fable.py
+ uguale  .claude/hooks/file-nuovi.py
+@@ -121,6 +122,7 @@ uguale  tools/test-controlla-js.py
+ uguale  tools/test-controlla-nuova-sessione.py
+ uguale  tools/test-controlli-rotti.py
+ uguale  tools/test-da-solo.py
++uguale  tools/test-domanda-codice.py
+ uguale  tools/test-domanda.py
+ uguale  tools/test-domande-chiare.py
+ uguale  tools/test-fermo-fable.py
+diff --git a/tools/test-domanda-codice.py b/tools/test-domanda-codice.py
+new file mode 100644
+index 0000000..8c33380
+--- /dev/null
++++ b/tools/test-domanda-codice.py
+@@ -0,0 +1,67 @@
++#!/usr/bin/env python3
++# Prova di .claude/hooks/domanda-codice.py (chiamato da da-solo.py prompt): «B400» da solo rimette in chat la domanda senza
++# svegliare il motore; con le foto, o se il testo non si trova, parte il motore con la nota giusta. Progetto finto.
++import json, os, subprocess, sys, tempfile
++
++QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++HOOK = os.path.join(QUI, '.claude', 'hooks', 'da-solo.py')
++rossi = []
++
++
++def controlla(cond, nome):
++    print(('ok ' if cond else 'ERRORE: ') + nome)
++    if not cond:
++        rossi.append(nome)
++
++
++def scrivi(percorso, testo):
++    os.makedirs(os.path.dirname(percorso), exist_ok=True)
++    with open(percorso, 'w', encoding='utf-8') as f:
++        f.write(testo)
++
++
++with tempfile.TemporaryDirectory() as d:
++    domanda = lambda c, t: f'❓ DOMANDE\n**DOMANDA {c} · {t}?**\n📌 Di cosa parliamo: prova.\n1 · Sì\n2 · No\n\n💡 Consiglio: la 1, perché basta.'
++    scrivi(f'{d}/docs/domande/B400.txt', domanda('B400', 'Che colore'))
++    scrivi(f'{d}/docs/domande/B401.txt', domanda('B401', 'Che forma'))
++    scrivi(f'{d}/docs/DA-FARE.md', '## 0. Aspetta Mario\n- 22/12 · 📮 B400 · ❓ colore\n')
++    scrivi(f'{d}/docs/DA-FARE-FATTE.md', '- 22/12 · 📮 B401 · ❓ forma ✅ Mario 22/12 20:36: «401 1»\n')
++    scrivi(f'{d}/archivio/colori.jpg', 'x')
++    riga = lambda tipo, pezzi: json.dumps({'type': tipo, 'message': {'content': pezzi}}, ensure_ascii=False, separators=(',', ':'))
++    testo = lambda t: [{'type': 'text', 'text': t}]
++    registro = f'{d}/registro.jsonl'
++    scrivi(registro, '\n'.join([
++        riga('user', testo('fammi vedere')),
++        riga('assistant', [{'type': 'tool_use', 'name': 'SendUserFile', 'input': {'files': ['archivio/colori.jpg', 'note.txt']}}]),
++        riga('assistant', testo(domanda('B500', 'Quale foto') + '\n\n⚙️ Motore: resta')),
++        riga('user', testo('altro')),
++        riga('assistant', testo(domanda('B501', 'Solo in chat') + '\n───\n📋 Piano')),
++        riga('assistant', testo('⚠️ Aspettano te: 1\n- B502 · nominata e basta\nResta la **DOMANDA B501**, sopra.'))]))
++
++    def manda(p, **altro):
++        r = subprocess.run([sys.executable, '-I', HOOK, 'prompt'], input=json.dumps({'session_id': 's', 'prompt': p, 'transcript_path': registro, **altro}),
++                           capture_output=True, text=True, env={**os.environ, 'CLAUDE_PROJECT_DIR': d}, timeout=20)
++        try:
++            return json.loads(r.stdout)
++        except ValueError:
++            return {}
++    nota = lambda r: (r.get('hookSpecificOutput') or {}).get('additionalContext', '')
++
++    for p in ('B400', 'b 400?', 'domanda B400', '400', ' B400. '):
++        r = manda(p)
++        controlla(r.get('decision') == 'block' and 'Che colore' in r['reason'] and '1 · Sì\n\n2 · No' in r['reason'] and 'scrivi: B400 1' in r['reason'], f'«{p}»: la domanda torna intera, motore fermo')
++    r = manda('B401')
++    controlla(r.get('decision') == 'block' and 'Hai già risposto: Mario 22/12 20:36: «401 1»' in r['reason'] and 'Per rispondere' not in r['reason'], 'già risposta: lo dice, e non chiede di rispondere')
++    r = manda('B400 e B501')
++    controlla(r.get('decision') == 'block' and 'Che colore' in r['reason'] and 'Solo in chat' in r['reason'] and '📋' not in r['reason'], 'due domande insieme; quella solo in chat viene dal registro')
++    for p in ('B400 1', '423 1', '1', '21', '999', 'B400 non mi piace', 'metti B400 nel kit', 'vai'):
++        r = manda(p)
++        controlla(r.get('decision') is None and 'rivedere una domanda' not in nota(r) and 'Non trovo il testo' not in nota(r), f'«{p}»: è una risposta o un ordine, arriva alla chat')
++    r = manda('B500')
++    controlla(r.get('decision') is None and 'archivio/colori.jpg' in nota(r) and 'note.txt' not in nota(r) and 'Quale foto' in nota(r), 'domanda con foto: parte il motore, con testo e foto da rimandare')
++    r = manda('B502')
++    controlla(r.get('decision') is None and 'Non trovo il testo di B502' in nota(r), 'testo che non si trova: il motore lo cerca, mai una domanda inventata')
++    controlla(manda('B400', agent_id='a1') == {}, 'il messaggio a un aiutante non è di Mario')
++
++print(f'Domanda a richiesta: {"TUTTO VERDE" if not rossi else str(len(rossi)) + " ROSSI"}')
++sys.exit(1 if rossi else 0)
