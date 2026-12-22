@@ -45,6 +45,7 @@ AVVIO = 130_000           # contesto dopo le letture d'avvio (prime AVVIO_CHIAMA
 # fine del primo turno e una sessione che lavora tutta in un turno solo passava per «avvio pesante».
 AVVIO_CHIAMATE = 12
 USCITA_TURNO = 25_000     # token scritti da Claude in un turno
+USCITA_DA_SOLO = 100_000  # lo stesso col modo «da solo» acceso: Mario ha chiesto turni lunghi (C19, 22/12: 27 avvisi in un giorno)
 AIUTANTI = 3              # aiutanti (Agent) lanciati in un turno
 AIUTANTI_FABLE = 6        # con Fable, tempo 1 di «Fable pensa, Opus esegue» (Mario 09/11 alla Codice 4 «aiutanti Fable come consiglio»)
 SCADUTA = 50_000          # C455: una chiamata che riscrive più di tanto nella memoria veloce = memoria scaduta (~1 ora di
@@ -316,7 +317,18 @@ def consiglio_motore(c, mot):
     return scelta
 
 
-def anomalie(c):
+def da_solo_acceso(dati):
+    """Il modo «da solo» di questa chat è acceso? (memoria di da-solo.py: «attivo» e «fino»). Nel dubbio no: si avvisa."""
+    try:
+        with open(os.path.join(progetto(), '.git', 'da-solo', os.path.basename(str(dati.get('session_id') or 'x')) + '.json'),
+                  encoding='utf-8') as f:
+            s = json.load(f)
+        return s.get('attivo') is True and datetime.datetime.fromisoformat(s['fino']) > datetime.datetime.now(datetime.timezone.utc)
+    except Exception:
+        return False
+
+
+def anomalie(c, da_solo=False):
     a = []
     if c['grandi']:
         a.append(f"{len(c['grandi'])} uscite di strumento enormi ({max(c['grandi'])} KB la più grande): leggere a pezzi (grep -n, sed -n)")
@@ -327,9 +339,9 @@ def anomalie(c):
     crescita = c['ctx_fine'] - (avvio if c['primo_turno'] else c['ctx_prima'])
     if c['primo_turno'] and avvio > AVVIO:
         a.append(f"avvio pesante: {avvio // 1000}k token dopo le letture d'avvio (tetto {AVVIO // 1000}k)")
-    elif crescita > CRESCITA_TURNO:
+    elif crescita > CRESCITA_TURNO and not da_solo:  # da solo il contesto cresce fino al riassunto: è il lavoro
         a.append(f"un turno ha aggiunto {crescita // 1000}k token al contesto")
-    if c['uscita'] > USCITA_TURNO:
+    if c['uscita'] > (USCITA_DA_SOLO if da_solo else USCITA_TURNO):
         a.append(f"{c['uscita'] // 1000}k token scritti in un turno")
     if c['aiutanti'] > (AIUTANTI_FABLE if c['motore'] == 'fable' else AIUTANTI):
         a.append(f"{c['aiutanti']} aiutanti in un turno")
@@ -548,7 +560,7 @@ def fine(dati):
         return 0
     c = conti_turno(tutte)
     c['strumenti_nuovi'] = strumenti_nuovi(tutte)
-    nuove = anomalie(c)
+    nuove = anomalie(c, da_solo_acceso(dati))
     st = leggi_stato(dati)
     if nuove:
         st['da_dire'] = (st.get('da_dire') or []) + nuove
@@ -667,14 +679,15 @@ def inizio(dati):
                      'UNA riga in «⚠️ ATTENZIONE» (cosa, quanto, perché) e da ora lavora nel modo che costa meno; niente altro.')
     mot = st.get('motore') or {}
     if mot.get('da_dire'):
-        righe.append(f"MOTORE ({CODICE_MOTORE}): {mot.pop('da_dire')}. Dillo a Mario in UNA riga subito sotto «Ho capito» "
+        righe.append(f"MOTORE ({CODICE_MOTORE}): {mot.pop('da_dire')}. Dillo a Mario nell'ultima riga «⚙️ Motore: …» "
                      '(il motore lo cambia lui: /model o il menu del motore nell\'app).')
     # C458 (Mario 04/11): con che motore e impegno lavora la chat, UNA riga solo quando cambia (zero token se no).
     ora = motore_e_impegno(dati)
     visto = st.get('visto') or ''
     if ora and ora != visto:
-        righe.append(f'MOTORE E IMPEGNO (C458): questa chat lavora con {ora}. Scrivi a Mario UNA riga «🧠 {ora}» subito '
-                     'sotto «Ho capito» (o in testa), solo in questa risposta.')
+        # C19 (Mario 22/12): prima chiedeva anche una riga in testa, e il motore si leggeva due volte nello stesso messaggio
+        righe.append(f'MOTORE E IMPEGNO (C458): questa chat lavora con {ora}: serve per l\'ultima riga «⚙️ Motore», non '
+                     'scriverlo altrove.')
         tempi = due_tempi(visto, ora)
         if tempi:
             righe.append(tempi)

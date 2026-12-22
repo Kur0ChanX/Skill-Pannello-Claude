@@ -21,9 +21,12 @@ def trascrizione(token, riassunto=False):
     return p
 
 
-def lancia(sid, token, arg=None, riassunto=False, **extra):
+def lancia(sid, token, arg=None, riassunto=False, pct="80", **extra):
     dati = {"session_id": sid, "transcript_path": trascrizione(token, riassunto), **extra}
     amb = dict(os.environ, HOME=casa, CLAUDE_PROJECT_DIR=progetto)
+    amb.pop("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE", None)
+    if pct:
+        amb["CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"] = pct  # la percentuale la mette il cloud, non il kit
     r = subprocess.run([sys.executable, "-I", HOOK] + ([arg] if arg else []), input=json.dumps(dati),
                        capture_output=True, text=True, env=amb, timeout=10)
     return json.loads(r.stdout) if r.stdout.strip() else None
@@ -57,7 +60,7 @@ prova("200k → 1° avviso", testo(lancia("a", 205_000)).startswith("📝 205k (
 prova("1° avviso una volta sola", lancia("a", 210_000) is None)
 o = lancia("a", 272_000, "tool")
 prova("270k (anche dentro un turno) → 2° avviso", testo(o).startswith("⏳ 272k") and o["hookSpecificOutput"]["hookEventName"] == "PostToolUse")
-prova("2° avviso: la distanza dal riassunto è una forbice (la soglia vera cambia da chat a chat: 300k o 345k)", "fra 30 e 75k token" in testo(o))
+prova("2° avviso: dice fra quanto parte (300k − 270k)", "fra circa 30k token" in testo(o))
 prova("2° avviso una volta sola", lancia("a", 280_000) is None)
 prova("oltre la soglia (325k) → una riga, la chat continua, niente /compact",
       "partirà da solo" in testo(lancia("a", 330_000)) and "/compact" not in testo(lancia("b", 330_000)))
@@ -96,6 +99,29 @@ scrivi(RJ, {"finestra": 50000})
 prova("finestra sotto 100000 → muto e niente file locale", lancia("i", 300_000) is None and not os.path.exists(LOCALE))
 scrivi(RJ, {"finestra": "rotta"})
 prova("finestra illeggibile → muto", lancia("j", 300_000) is None)
+
+# C19 (Mario 22/12): il cloud ha portato da solo la percentuale da 80 a 92 e il riassunto partiva a 345k invece che a 300k
+# (49 volte su 49). La finestra si calcola dalla percentuale vera: si riassume a 300k con qualunque valore.
+def scatta(finestra, pct):
+    """Come fa il programma: percentuale della finestra effettiva (− 20k), mai oltre finestra − 33k."""
+    return min((finestra - 20000) * pct // 100, finestra - 33000)
+
+
+for vecchio in ({"finestra": 395000}, {}, {"riassunto_a": 300000}):
+    for p in ("80", "92", "100", "50"):
+        scrivi(RJ, vecchio)
+        lancia("p" + p, 150_000, pct=p)
+        f_ = leggi(LOCALE)["autoCompactWindow"]
+        prova(f"cloud al {p} %, riassunto.json {vecchio} → riassunto fra 300k e 301k ({scatta(f_, int(p)) // 1000}k)", 300_000 <= scatta(f_, int(p)) <= 301_000)
+for p in ("", "boh", "0", "150"):
+    lancia("q" + p, 150_000, pct=p)
+    prova(f"percentuale «{p}» assente o rotta → 333000 (300k + 33k di riserva)", leggi(LOCALE)["autoCompactWindow"] == 333000)
+scrivi(RJ, {"finestra": 500000})
+lancia("r", 150_000, pct="92")
+prova("finestra scelta a mano (non quella di serie) → rispettata", leggi(LOCALE)["autoCompactWindow"] == 500000)
+prova("finestra scelta a mano → «oltre» si conta da quella (441k + 25k)", lancia("r", 440_000, pct="92") is not None and "non è ancora partito" not in testo(lancia("r2", 440_000, pct="92")))
+scrivi(RJ, {"riassunto_a": 300000})
+prova("al 92 % «oltre» parte dai 325k, non prima", "non è ancora partito" in testo(lancia("s", 326_000, pct="92")) and "non è ancora partito" not in testo(lancia("s2", 320_000, pct="92")))
 
 # Nessuna traccia delle consegne nei testi dell'hook (C17 Q5).
 with open(HOOK, encoding="utf-8") as f:

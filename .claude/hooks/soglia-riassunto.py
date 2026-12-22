@@ -3,20 +3,32 @@
 # Nato il 21/12/2026 (C17 Q5) dalle sole parti del riassunto del vecchio hook della soglia. Argomento: nessuno = UserPromptSubmit · «tool» = PostToolUse · «compact» = SessionStart
 # dopo un riassunto. Valori in .claude/riassunto.json (interruttore unico); senza il file valgono quelli del kit (VALORI).
 # - Scrive «autoCompactWindow» (= «finestra») e «idleCompaction» in .claude/settings.local.json (solo in questo
-#   contenitore, fuori da GitHub): la chat si riassume da sola a ~0,8 × (finestra − 20k), ~300k con 395000. «da_fermo»
+#   contenitore, fuori da GitHub): la chat si riassume da sola a «riassunto_a» (300k). La finestra la calcola
+#   finestra_per(): il programma parte a percentuale × (finestra − 20k), e la percentuale la mette il cloud
+#   (CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: 80 fino al 3/12, 92 il 22/12, e con 395000 fissi partiva a 345k). «da_fermo»
 #   vero: anche dopo circa un'ora ferma sopra i 200k (chiave tolta); falso: spento («idleCompaction»: false). Chiavi che
 #   mancano: aggiunte senza toccare le altre; file illeggibile: lasciato com'è (mai sovrascrivere a caso).
 # - Due preavvisi («preavvisi», 200k e 270k), una volta per tratto: il file del lavoro sempre col punto esatto. Il primo
 #   solo col riassunto da fermo acceso (può partire a ogni pausa lunga sopra i 200k).
 # - Dopo il riassunto: T_DOPO (il ponte lo scrive ponte-riassunto.py).
 # - Riassunto non partito oltre SOGLIA (la finestra si legge solo alla ripartenza della macchina): una riga, una volta per
-#   tratto. La rete è il riassunto automatico di .claude/settings.json (autoCompactWindow 395000, la stessa finestra),
+#   tratto. La rete è il riassunto automatico di .claude/settings.json (autoCompactWindow 395000: a 300-345k),
 #   quindi la chat continua; niente «/compact» a mano (B301, Mario 10/12).
 # Mai dentro un aiutante (agent_id) né per le chiamate di una mod («toolu_plugin_», C560).
 import json, os, sys
 
 BASE = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-VALORI = {"finestra": 395000, "da_fermo": True, "preavvisi": [200000, 270000]}
+VALORI = {"riassunto_a": 300000, "da_fermo": True, "preavvisi": [200000, 270000]}
+DI_SERIE = 395000  # la «finestra» scritta dal kit fino al 121 in .claude/riassunto.json: voleva dire 300k, si ricalcola
+
+
+def finestra_per(token):
+    """La finestra che fa partire il riassunto a `token`, con la percentuale che ha messo il cloud (kit-check.py, C570:
+    il programma parte al minore fra percentuale × (finestra − 20k) e finestra − 33k)."""
+    pct = os.environ.get("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE", "").strip()
+    pct = int(pct) if pct.isdigit() and 1 <= int(pct) <= 100 else 0
+    f = max(token + 33000, token * 100 // pct + 20000 if pct else 0)
+    return -(-f // 1000) * 1000
 
 
 def guasto(tipo, errore, _traccia):
@@ -42,19 +54,23 @@ def leggi_valori():
 
 V = leggi_valori()
 try:
-    FINESTRA = int(V.get("finestra") or 0)
+    A_MANO = int(V.get("finestra") or 0) if "finestra" in V else DI_SERIE
+    RIASSUNTO_A = int(V.get("riassunto_a") or 0)
+    FINESTRA = finestra_per(RIASSUNTO_A) if A_MANO == DI_SERIE else A_MANO  # un'altra finestra scelta a mano si rispetta
+    if A_MANO != DI_SERIE:
+        RIASSUNTO_A = FINESTRA - 33000
     PV = [int(x) for x in (V.get("preavvisi") or [])][:2]
 except (TypeError, ValueError):
-    FINESTRA, PV = 0, []
+    FINESTRA, RIASSUNTO_A, PV = 0, 0, []
 DA_FERMO = V.get("da_fermo") is True
-SOGLIA = int(0.8 * (FINESTRA - 20000)) + 25000  # 25k dopo il riassunto atteso (325k con 395000)
+SOGLIA = RIASSUNTO_A + 25000  # 25k dopo il riassunto atteso
 
 T_DOPO = ("RIASSUNTO FATTO: si continua qui. Leggi il PONTE DEL RIASSUNTO qui accanto (parti A e B) e riprendi dal punto "
           "in cui eri. Se il ponte non c'è: python3 -I .claude/hooks/ponte-riassunto.py dopo --a-mano")
 T_P1 = ("📝 {ctx}k (riassunto, 1° avviso): da ora, PRIMA di chiudere ogni turno: nel file del lavoro il punto esatto e il "
         "prossimo passo (2-3 righe), commit e push di quel file e dei pezzi finiti (il lavoro a metà lo salva la scorta). "
         "Nient'altro adesso.")
-T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra 30 e 75k token la chat si riassume da sola. ADESSO, in poche righe: "
+T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra circa {fra}k token la chat si riassume da sola. ADESSO, in poche righe: "
         "1) nel file del lavoro (docs/lavori-in-corso/…): le decisioni col perché non ancora scritte, anche quelle solo "
         "pensate; le conclusioni degli aiutanti non ancora su file; i vincoli d'ordine del prossimo passo («prima X, poi Y»); "
         "il punto esatto e il prossimo passo; aiutanti e comandi in sottofondo aperti e cosa aspetti da ognuno; 2) commit e "
@@ -150,7 +166,7 @@ if ctx >= SOGLIA:
     sys.exit(0)
 if len(PV) == 2:
     if ctx >= PV[1] and not st.get("p2"):
-        dici(T_P2.format(ctx=ctx // 1000), {**st, "p1": 1, "p2": 1})
+        dici(T_P2.format(ctx=ctx // 1000, fra=max(5, round((RIASSUNTO_A - PV[1]) / 1000))), {**st, "p1": 1, "p2": 1})
     if PV[0] <= ctx < PV[1] and DA_FERMO and not st.get("p1"):
         dici(T_P1.format(ctx=ctx // 1000), {**st, "p1": 1})
 sys.exit(0)

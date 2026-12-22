@@ -72,6 +72,36 @@ doppio = claude("d", 75_000, out=20_000)
 c, out = lancia("fine", BASE + [doppio, doppio])
 c, out = lancia("inizio")
 controlla(out == "", "stesso id due volte: 20k scritti, non 40k (sotto il tetto)", out)
+# C19 (Mario 22/12): col modo «da solo» acceso i turni lunghi li ha chiesti lui: niente avviso a 40k scritti o +130k di
+# contesto; oltre 100k scritti sì; un comando a vuoto si dice sempre. Modo spento, scaduto o di un'altra chat: come prima.
+SOLO = os.path.join(TMP, ".git", "da-solo")
+os.makedirs(SOLO)
+
+
+def da_solo(sessione="s-solo", **stato):
+    with open(os.path.join(SOLO, sessione + ".json"), "w", encoding="utf-8") as f:
+        json.dump(stato, f)
+
+
+lungo = BASE + [claude("w1", 75_000, out=40_000), claude("w2", 200_000)]
+ACCESO = {"attivo": True, "fino": "2099-01-01T00:00:00+00:00"}
+for nome, stato, parla in (("acceso", ACCESO, False), ("spento", {**ACCESO, "attivo": False}, True),
+                           ("scaduto", {**ACCESO, "fino": "2020-01-01T00:00:00+00:00"}, True)):
+    da_solo(**stato)
+    lancia("fine", lungo, sessione="s-solo")
+    out = lancia("inizio", sessione="s-solo")[1]
+    controlla(("40k token scritti" in out) == parla and ("un turno ha aggiunto" in out) == parla, f"«da solo» {nome}: turno lungo " + ("detto" if parla else "muto"), out)
+da_solo(**ACCESO)
+lancia("fine", BASE + [claude("w3", 75_000, out=120_000)], sessione="s-solo")
+out = lancia("inizio", sessione="s-solo")[1]
+controlla("120k token scritti" in out, "«da solo» acceso, oltre 100k scritti: detto", out)
+lancia("fine", voci, sessione="s-solo")
+out = lancia("inizio", sessione="s-solo")[1]
+controlla("giro a vuoto" in out and "50 KB" in out, "«da solo» acceso: comando a vuoto e uscita enorme detti lo stesso", out)
+lancia("fine", lungo, sessione="s-altra")
+out = lancia("inizio", sessione="s-altra")[1]
+controlla("40k token scritti" in out, "«da solo» acceso in un'altra chat: qui come prima", out)
+os.remove(os.path.join(SOLO, "s-solo.json"))
 # Avvio pesante.
 c, out = lancia("fine", [utente("[AVVIO]"), claude("a", 150_000)], sessione="s2")
 c, out = lancia("inizio", sessione="s2")
@@ -157,7 +187,7 @@ def turno(*voci_claude, sessione="m1"):
 
 controlla(turno(claude("f1", 50_000, motore=F)) == "", "Fable leggero, primo turno: muto")
 out = turno(claude("f2", 52_000, motore=F))
-controlla("MOTORE (C454)" in out and "⬇️ 2 turni" in out and "Ho capito" in out and "SPRECO" not in out, "Fable leggero 2 di fila: ⬇️ una riga", out)
+controlla("MOTORE (C454)" in out and "⬇️ 2 turni" in out and "«⚙️ Motore" in out and "Ho capito" not in out and "SPRECO" not in out, "Fable leggero 2 di fila: ⬇️ una riga", out)
 controlla("anche adesso" in out, "contesto piccolo: si può cambiare subito", out)
 lancia("fine", [utente("d")] + [claude("q1", 180_000, motore=F)], sessione="m6")
 lancia("inizio", sessione="m6")
@@ -350,27 +380,28 @@ controlla("strumenti_nuovi" not in tot, "B2 caso 3: senza elenco → il guardian
 # C458: motore e impegno, una riga solo quando cambiano (zero token se no).
 MI = [utente("ciao"), claude("a", 60_000, motore="claude-opus-5-5"), utente("fai x")]
 out = lancia("inizio", MI, sessione="mi1", effort={"level": "medium"})[1]
-controlla("MOTORE E IMPEGNO (C458)" in out and "🧠 Opus · Medio" in out, "C458: prima volta, la riga c'è", out)
+controlla("MOTORE E IMPEGNO (C458)" in out and "Opus · Medio" in out, "C458: prima volta, la riga c'è", out)
+controlla("🧠" not in out and "«⚙️ Motore»" in out and "Ho capito" not in out, "C19: il motore si scrive solo nell'ultima riga, non due volte", out)
 out = lancia("inizio", MI, sessione="mi1", effort={"level": "medium"})[1]
 controlla("C458" not in out, "C458: niente cambiato, muto", out)
 out = lancia("inizio", MI, sessione="mi1", effort={"level": "high"})[1]
-controlla("🧠 Opus · Alto" in out, "C458: impegno cambiato, di nuovo la riga", out)
+controlla("Opus · Alto" in out, "C458: impegno cambiato, di nuovo la riga", out)
 MI2 = MI[:2] + [claude("b", 61_000, motore="claude-fable-5-1"), utente("y")]
 out = lancia("inizio", MI2, sessione="mi1", effort={"level": "high"})[1]
-controlla("🧠 Fable · Alto" in out, "C458: motore cambiato, di nuovo la riga", out)
+controlla("Fable · Alto" in out, "C458: motore cambiato, di nuovo la riga", out)
 os.makedirs(os.path.join(TMP, ".claude"), exist_ok=True)
 with open(os.path.join(TMP, ".claude", "settings.json"), "w", encoding="utf-8") as f:
     json.dump({"effortLevel": "medium"}, f)
 out = lancia("inizio", MI, sessione="mi3")[1]
-controlla("🧠 Opus · Medio" in out, "C458: senza impegno nell'hook, quello del progetto", out)
+controlla("Opus · Medio" in out, "C458: senza impegno nell'hook, quello del progetto", out)
 # E332 (Risparmio 17): la sessione aperta con create_session ha il SUO impegno (Extra), il file comune dice Medio: vale il
 # registro della sessione («effort» delle risposte), il file solo se il registro non lo dice
 MIx = [utente("ciao"), dict(claude("a", 60_000, motore="claude-opus-5-5"), effort="xhigh"), utente("fai x")]
 out = lancia("inizio", MIx, sessione="mi4")[1]
-controlla("🧠 Opus · Extra" in out, "E332: senza impegno nell'hook, quello vero del registro (non il file comune)", out)
+controlla("Opus · Extra" in out, "E332: senza impegno nell'hook, quello vero del registro (non il file comune)", out)
 out = lancia("inizio", [utente("ciao")], sessione="mi2", effort={"level": "medium"})[1]
 controlla("C458" not in out, "C458: motore ancora ignoto (primo messaggio), muto", out)
-# C6 01-4, B376 (21/12): la mod Sforzo è tolta per sempre; nessuna mod in prova spegne la riga «🧠» (C458).
+# C6 01-4, B376 (21/12): la mod Sforzo è tolta per sempre; nessuna mod in prova spegne la riga del motore (C458).
 PJ = os.path.join(TMP, ".claude", "progetto.json")
 with open(PJ, "w", encoding="utf-8") as f:
     json.dump({"mod_in_prova": ["altra"]}, f)
@@ -384,13 +415,13 @@ out = lancia("inizio", MF, sessione="ft1", effort={"level": "high"})[1]
 controlla("FABLE PENSA, OPUS ESEGUE" in out and "tempo 1" in out and "skill fable-opus" in out, "Fable: riga del tempo 1", out)
 controlla("💎" in out and "resta a Fable" in out, "Fable: la riga del tempo 1 dice dei 💎 e di «resta a Fable» (C487 R4)", out)
 out = lancia("inizio", MF, sessione="ft1", effort={"level": "xhigh"})[1]
-controlla("🧠 Fable · Extra" in out and "FABLE PENSA" not in out, "Fable, cambia solo l'impegno: niente seconda riga", out)
+controlla("Fable · Extra" in out and "FABLE PENSA" not in out, "Fable, cambia solo l'impegno: niente seconda riga", out)
 MF2 = MF[:2] + [claude("b", 61_000, motore=O), utente("y")]
 out = lancia("inizio", MF2, sessione="ft1", effort={"level": "xhigh"})[1]
 controlla("tempo 2" in out and "primo passo aperto" in out, "da Fable a Opus: riga del tempo 2", out)
 controlla("saltali" in out and "se c'è un piano di Fable" in out, "da Fable a Opus: salta i 💎 (C487 R4)", out)
 out = lancia("inizio", MI, sessione="ft2", effort={"level": "medium"})[1]
-controlla("🧠 Opus · Medio" in out and "FABLE PENSA" not in out, "solo Opus: niente riga dei due tempi", out)
+controlla("Opus · Medio" in out and "FABLE PENSA" not in out, "solo Opus: niente riga dei due tempi", out)
 
 # Aiutanti: 5 con Fable (tempo 1) muti, 5 con Opus avviso (tetto 6 e 3).
 for mot, sess, atteso in (("claude-fable-5-1", "ag1", False), ("claude-opus-5-5", "ag2", True)):
