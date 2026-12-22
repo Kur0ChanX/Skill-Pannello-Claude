@@ -1,1 +1,3 @@
 __pycache__/
+# impostazioni di questo contenitore, le scrive .claude/hooks/soglia-riassunto.py (C19): mai su GitHub
+.claude/settings.local.json
