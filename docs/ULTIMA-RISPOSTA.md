@@ -1,17 +1,18 @@
-# Ultima risposta di Claude (22/12/2026 18:43 ora italiana)
+# Ultima risposta di Claude (22/12/2026 18:53 ora italiana)
 
-Il comando di prova adesso è attivo in questa chat.
+Ottima prova: nella risposta di un comando **il telefono disegna i link**, anche quelli corti con solo il titolo. È la forma più ordinata e userò quella.
+
+L'elenco vero adesso è attivo in questa chat.
 
 👉 **DA FARE TU** (B418)
-A cosa serve: sapere se nell'elenco delle domande, dal telefono, posso mettere i link da toccare.
+A cosa serve: vedere l'elenco con le tue domande vere, prima di pubblicarlo in tutti i progetti.
 
 1. Qui, dal telefono, scrivi e invia:
 ```
-/provalink
+/elenco
 ```
-2. Escono tre righe: **A**, **B** e **C**. Tocca il link di ognuna. A e C portano alla chat «Main» di RVC, B alla «Main» di Jona.
-3. Dimmi quali si aprono, per esempio «A e B sì, C no». Se non se ne apre nessuna, scrivi «nessuna» o manda la foto.
-
-Intanto vado avanti con l'elenco: la tua risposta mi serve solo per la forma dei link.
-
-⚙️ Motore: Opus 5.6, resta …
+2. Aspetta qualche secondo: legge le tue chat. Quanto ci mette di preciso non lo so ancora, lo misuro con questa prova.
+3. Tocca il titolo di una domanda di un'altra chat.
+4. Dimmi:
+   - si apre la chat giusta?
+   - le …
