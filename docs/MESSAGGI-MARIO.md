@@ -2,75 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-21 10:49 · 01WTjqUtM4X1
-B365 1
-
-## 2026-12-21 10:50 · 01WTjqUtM4X1
-Però attenzione, mi avevi detto che ragionando in inglese mi migliora le risposte. Ma l'hai detto tu, forse non ti ricordi alcune cose che mi dici e questo è un problema perché mi ripeti le domande e si creano conflitti. Attenzione.
-
-## 2026-12-21 10:55 · 01WTjqUtM4X1
-1
-
-## 2026-12-21 10:59 · 01WTjqUtM4X1
-1
-
-## 2026-12-21 11:00 · 01WTjqUtM4X1
-preferenze incollate 47
-
-## 2026-12-21 11:16 · 01WTjqUtM4X1
-B369 1
-
-## 2026-12-21 13:22 · 01WTjqUtM4X1
-1 b370
-
-## 2026-12-21 13:36 · 01WTjqUtM4X1
-Vorrei aggiungere nel kit che le versioni, allora, tutte le app dovrebbero avere delle versioni, come alla fine anche RVC, però vorrei che in modo progressivo delle versioni dell'app, ovviamente magari puoi creare anche una skill o qualcosa del genere per le mie app, che va praticamente, arriva alla versione 1 quando il programma è già arrivato, diciamo, al goal ed è stabile, e quindi che va in progressione, magari 0.1, magari gli aggiornamenti minori vanno di virgola, o magari ad esempio 0.1 punto 1, il punto 1 finale magari è un aggiornamento minore, magari se fa il passaggio dal 0.1 al 0.2 magari un aggiornamento maggiore, ecco. Come si fanno nelle app alla fine professionali, e poi con tutto lo storico di quello che è stato aggiunto come nell'app RVC, ecco.
-
-## 2026-12-21 13:44 · 01WTjqUtM4X1
-La questione degli aggiornamenti del numero delle versioni non saprei se metterlo come skill in modo separato, così magari ti dico ad esempio su un progetto, per la questione dei numeri utilizza la skill X, così non andiamo a appesantire la lettura del kit. Che dici? È il modo migliore?
-
-## 2026-12-21 13:47 · 01WTjqUtM4X1
-No, no, non passo nessun account perché alle 7 di stasera ho ancora l'8% e sono tantissimi token, visto che la mia abbonamento è da 200 euro. Continuiamo qui quello che possiamo fare con Opus, ecco, livello extra o max, in base alle esigenze.
-
-## 2026-12-21 15:46 · 01WTjqUtM4X1
-Ricordati che i problemi vanno risolti dalla causa, cioè conoscendo e capendo la causa dalla radice. Non voglio mettere delle pezze. Ad esempio, la sessione dov'è su RVC mi ha richiesto prima cosa che aspettava Fable e non ha continuato. Gli ho detto continua da solo e si è fermato perché un lavoro serviva a Fable e non ha pubblicato quello che doveva pubblicare, che aveva già pronto, e poi se aveva piccole correzioni da fare poteva farle benissimo con Opus e non l'ha fatto, quindi cosa molto grave. E poi mi ha scritto di copiare un testo e metterlo su una nuova sessione, cioè, ma va proprio contro tutto il lavoro e soldi che abbiamo messo nel kit, cioè, ma com'è possibile? E poi mi ha detto, sì ho sbagliato, andiamo avanti, cioè senza pensare a qual è stata la causa del problema, dalla radice, di provare a capire perché è successo questo e correggerlo in modo profondo, non mettendo una pezza. Io non voglio lavorare così, te lo dico già. Mi ha fatto consumare un sacco di soldi con Fable e questo è il risultato. Adesso, per non farti capire che sono bugiardo, ti invio gli screenshot del lavoro schifoso che hai fatto con Fable.
-
-## 2026-12-21 15:47 · 01WTjqUtM4X1
-Non so se fidarmi onestamente.
-
-## 2026-12-21 15:48 · 01WTjqUtM4X1
-Sì, ma poi non voglio che mi si presenti in nessun progetto problemi del genere o simili.
-
-## 2026-12-21 15:51 · 01WTjqUtM4X1
-No, perché non mettere quella frase ehm, meglio nessun lavoro che un lavoro fatto male con i modelli leggeri perché può essere interpretato diversamente. Metti che non è con Gemini la versione light, quella quando finisci i token, di non utilizzarla per lavori importanti, quindi lettura delle foto, trascrizioni audio e quant'altro, perché lavora male. Solo però il motore è quello quando finisci i token, la versione light, prima si chiamava light, adesso non lo so.
-
-## 2026-12-21 15:52 · 01WTjqUtM4X1
-Poi cancella tutto ciò che è passaggio di consegne. Non ci deve più essere. Perché ci sono tracce di questa roba? Perché lasci spazzatura? Non voglio più i passaggi di consegne, non li voglio più. Se ha l'idea significa che lo vede da qualche parte e tu stai lasciando un sacco di spazzatura vecchia. Nella domanda B371 va bene la 1, quella come tuo consiglio.
-
-## 2026-12-21 18:49 · 01WTjqUtM4X1
-hai 12 minuti, fai un lavoro di 10 minuti cercando di utilizzare tutti i token, hai il 5% di token, almeno li finiamo, però non lasciare, fai step by step, non lasciare lavoro per la settimana successiva, ecco. Quindi mettiti un timer 10 minuti a partire da ora.
-
-## 2026-12-21 18:49 · 01WTjqUtM4X1
-utilizza qualche agente a livello massimo.
-
-## 2026-12-21 18:51 · 01WTjqUtM4X1
-aggiungi 3 agenti per 6 minuti
-
-## 2026-12-21 18:55 · 01WTjqUtM4X1
-aggiungi 3 agenti da 5 minuti massimo e salva subito dopo.
-
-## 2026-12-21 19:01 · 01WTjqUtM4X1
-1, pubblicale tutte e 3 Riverifica tutto con la massima attenzione, controlla conflitti, perfezionamenti, ottimizzazioni, pubblica.
-
-## 2026-12-21 19:08 · 01WTjqUtM4X1
-Poi una domanda, ma la mod sforzo ci serve o la togliamo? Perché ho dei dubbi. Cioè, funziona o no?
-
-## 2026-12-21 19:14 · 01WTjqUtM4X1
-Valutato al meglio, sono disposto a togliere la, la scelta a sforzo. Magari cosa me lo possiamo ottimizzare? Tanto ho capito che è molto meglio che scelgo io lo sforzo perché si potrebbero capitare delle compressioni in base a quello che scrivo, magari le frasi piccole abbassi lo sforzo invece sono cose importanti da fare, insomma diciamo che lo sforzo lo scelgo io, ma come possiamo trasformarla questa mode sforzo? Come possiamo renderla utile senza scegliere il motore, ecco, non lo so, magari trasformiamolo in qualcosa di un po' diverso, completamente diverso. Ti do carta bianca, dai.
-
-## 2026-12-21 19:28 · 01WTjqUtM4X1
-Sì a tutte le proposte in attesa, come le ha valutate la chat leggi-video.
-
 ## 2026-12-21 19:56 · 01WTjqUtM4X1
 Allora, la prima cosa, RVC non è usata ogni giorno da persone vere attualmente. La stiamo sviluppando ancora. Quindi ci sta, man mano che ci avviciniamo al 100% tu vai alla 1.0, ecco. La vorrei studiare un po' così. Man mano che va a completarsi, quando è la versione stabile, che le funzioni principali ed è stabile con gli errori corretti, tutti gli errori principali, e pensi che sia usabile nella completezza, mettiamolo 1.0. Gli aggiornamenti minori vanno di 0.1 e gli aggiornamenti maggiori vanno, cioè gli aggiornamenti minori vanno di 0.01, gli aggiornamenti maggiori vanno di 0.1 e poi arriva quella stabile, che è la 1.0 arriverà, no?
 
@@ -121,3 +52,74 @@ Vai tutte e due come consiglio, però se sei sicuro che è ottimizzato al massim
 
 ## 2026-12-22 00:19 · 01WTjqUtM4X1
 Sì, ma se non metto un verbo al futuro tu non le salvi? Cioè come funziona? Ho paura che ci dimentichiamo qualcosa se ci vuole per forza un verbo al futuro da parte mia.
+
+## 2026-12-22 00:26 · 01WTjqUtM4X1
+Secondo me ogni richiesta fatta che rimane tipo in ottimizzato, ovviamente, se no si crea veramente un caos di letture. Ogni richiesta, ogni funzione praticamente rimane in sospeso fin quando non viene completata e rimane fatta. Se no rimane in coda, se no rimane fatta parzialmente, se no e altre cose che ti inventi tu, che ci deve essere una coda di priorità delle cose da fare, è tipo uno schema, no? Uno schema, un piano lavoro, ecco, senza dimenticarci funzioni o richieste che ho fatto. Studiatela al meglio, che è importantissimo. Ovviamente non deve essere ottimizzata bene per non sprecare un'infinità di token, deve essere stabile.
+
+## 2026-12-22 00:30 · 01WTjqUtM4X1
+Attenzione che l'ho scritta con il vocale, quindi alcune cose sono sbagliate che ho scritto, tipo alcune virgole sbagliate, tipo ho scritto ovviamente non deve essere ottimizzata, ma volevo dire ovviamente deve essere ottimizzata. E poi all'inizio, secondo me ogni richiesta va fatta ottimizzata. Cerca di capire bene il senso. Comunque ci deve essere un file con delle code, con un piano lavoro, delle cose da fare, tu che te le spunti quando hai fatto, ti recuperi quelle che ancora non hai fatto, se si ferma se è fatta parzialmente lo sai che è da concludere, eccetera eccetera.
+
+## 2026-12-22 00:31 · 01WTjqUtM4X1
+Poi attenzione, questo è quello che mi viene in mente a me, ma tu sicuramente hai soluzioni ancora molto più performanti e ottimizzate al meglio per il mio metodo di lavoro da inserire nel kit. Cose stabili, ottimizzate per il tuo modo e il mio modo di lavorare. Tanto l'obiettivo è sempre quello, non mi devo tralasciare cose a metà, cose che ti ho richiesto, funzioni parzialmente fatte, non voglio iniziare l'app e chiuderla bene. Qualsiasi progetto che faccio non voglio tralasciare nulla, per questo ti dico anche abbiamo fatto tutto quel lavoro sulle domande, su non perdere domande, perché fa parte tutto di questa situazione delle dimenticanze, ecco.
+
+## 2026-12-22 00:35 · 01WTjqUtM4X1
+Una volta che hai fatto quello che ti ho detto, mi raccomando, pubblica, almeno non ci dimentichiamo più nulla, e ovviamente, visto che non ci dimentichiamo più nulla, controlla tutto quello che non abbiamo ancora fatto. Ti faccio un esempio stupido, tipo non abbiamo aggiunto la correzione dei nomi delle sessioni, tipo main, ma ci sono tantissime altre cose che ci stiamo dimenticando di fare. Completiamo tutto il kit, mi raccomando, non tralasciamo niente.
+
+## 2026-12-22 00:52 · 01WTjqUtM4X1
+vai con opus
+
+## 2026-12-22 00:54 · 01WTjqUtM4X1
+Però rimane, quando installiamo nel progetto bisogna fare in modo che almeno una volta un bel giro in modo accurato di tutta l'app per vedere le cose fatte, cioè le cose più che altro, non quelle fatte, più che altro le cose, cioè poi vedilo tu, sei tu l'esperto, io mi fido di quello che valuti tu, le cose ancora da fare, le cose lasciate a metà, le cose che aspettano a me. Io farei proprio un bel giro, almeno la prima volta che si installa il kit, no? O magari, non lo so, ottimizzalo tu, però se non facciamo un bel giro nel progetto è difficile poi metterla in funzione, questa cosa molto utile che stiamo facendo su questa miglioria delle dimenticanze, ecco, e anche quella delle domande, ovviamente.
+
+## 2026-12-22 01:17 · 01WTjqUtM4X1
+Togliere le frasi lunghe e togliere i codici dalle chat implica qualcosa a livello di lucidità e di chiarezza nella lettura tua?
+
+## 2026-12-22 01:23 · 01WTjqUtM4X1
+Ma domanda, ma perché devi togliere le frasi lunghe? Perché? Qual è il problema di lasciarle?
+
+## 2026-12-22 01:31 · 01WTjqUtM4X1
+1 solo se non crea nessun problema togliere quelle cose
+
+## 2026-12-22 01:40 · 01WTjqUtM4X1
+preparami il link per il progetto pubblico vuoto
+
+## 2026-12-22 01:42 · 01WTjqUtM4X1
+Il vantaggio di aver creato questa cosa della lista delle cose da fare per non perderle, quindi abbiamo detto cose fatte, cose parzialmente fatte. Il vantaggio però deve essere che lui va avanti da solo, cioè non c'è bisogno che glielo devo dire io, sa già cosa deve fare con le sue priorità, se no non ha senso, se no in un progetto metto un agente che mi dice controllami quello che hai da fare e lui lo fa, cioè se no non avrebbe senso, deve essere autonomo a capire cosa ha da fare.
+
+## 2026-12-22 01:55 · 01WTjqUtM4X1
+continua da solo tutto
+
+## 2026-12-22 02:13 · 01WTjqUtM4X1
+b384 1 b385 tutti e 3  b386 da consiglio
+
+## 2026-12-22 02:16 · 01WTjqUtM4X1
+continua da solo con il kit con cura e attenzioni verificando le migliori solizioni senza conflitti e cercando problemi da risolvere risolvendo con idee geniale che funzionano il kit ricorda deve automigliorarsi correggersi da solo mentre lavora nel tempo
+
+## 2026-12-22 08:32 · 01WTjqUtM4X1
+b387 1
+
+## 2026-12-22 08:33 · 01WTjqUtM4X1
+388 1
+
+## 2026-12-22 08:37 · 01WTjqUtM4X1
+b383 fatto
+
+## 2026-12-22 08:37 · 01WTjqUtM4X1
+non ho messo add readme
+
+## 2026-12-22 08:38 · 01WTjqUtM4X1
+D'ora in poi i cambi importanti che trovo da solo li preparo, li provo e li metto in attesa. Il kit si migliora più piano, ma niente cambia senza che tu lo sappia.
+
+in che senso si migliora più piano.....
+
+## 2026-12-22 08:44 · 01WTjqUtM4X1
+390 fatto
+
+## 2026-12-22 08:45 · 01WTjqUtM4X1
+1 · sì, tutte e tre (consiglio)
+
+## 2026-12-22 08:48 · 01WTjqUtM4X1
+metti in coda che le app mi chiedono ancora da provare non puoi provarle tu o il mio nzxt? e se lo fai segnali che è stato fatto davvero e non lo richiede più?
+
+## 2026-12-22 08:49 · 01WTjqUtM4X1
+forse Kit vecchio o non funzionante o mancante nel kit
