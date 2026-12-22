@@ -1,8 +1,8 @@
 Proposta (C14, 22/12): tre cure piccole. Serve il sì di Mario. Da applicare dopo la prima copia pubblica (B404), nella casa che in quel momento dà i numeri.
-a) quiz del riassunto (da RVC 08:58): il promemoria dice di lanciarlo da solo; la chat passata da «Principale» a «Main» tiene la sua voce e la sua serie.
-b) titoli: rinominare un'altra chat non cambia più il titolo che i programmi credono mio.
-c) prove nelle app (Mario 22/12 08:48 «le app mi chiedono ancora da provare»): il blocco «🔎 DA PROVARE» esce dai blocchi fissi di REGOLE, dove contraddiceva «Li faccio io»; resta nella skill domande, solo per ciò che una macchina non vede. REGOLE si accorcia (era a 2 token dal tetto).
-Prove rosse senza la cura e verdi con la cura: test-ponte-riassunto, test-titolo, test-titolo-giallo. La c) è solo testo.
+a) prove nelle app (Mario 22/12 08:48 «le app mi chiedono ancora da provare»): il blocco «🔎 DA PROVARE» esce dai blocchi fissi di REGOLE, dove contraddiceva «Li faccio io»; resta nella skill domande, solo per ciò che una macchina non vede. REGOLE si accorcia (era a 2 token dal tetto).
+b) quiz del riassunto (da RVC 08:58): il promemoria dice di lanciarlo da solo; la chat passata da «Principale» a «Main» tiene la sua voce e la sua serie.
+c) titoli: rinominare un'altra chat non cambia più il titolo che i programmi credono mio.
+Prove rosse senza la cura e verdi con la cura: test-ponte-riassunto, test-titolo, test-titolo-giallo. La a) è solo testo.
 
 diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
 index b114ebdf..be450313 100644

@@ -1,0 +1,14 @@
+❓ DOMANDE
+
+**DOMANDA B405 · Metto nel kit le tre correzioni pronte?**
+
+📌 Di cosa parliamo: tre correzioni piccole al kit, già scritte. **A cosa serve:**
+- **a)** nei messaggi delle app sparisce il blocco fisso «🔎 DA PROVARE», che spinge le chat a chiederti prove che possono fare da sole;
+- **b)** il **quiz** (le domande che la chat si fa dopo un riassunto, per capire se ricorda bene) non si annulla più per sbaglio: a RVC è costato circa 64 mila token;
+- **c)** se una chat rinomina un'altra chat, non scambia più quel titolo per il suo.
+
+- **1 · Sì, tutte e tre (consiglio).** Pro: meno richieste a te e meno token buttati. Contro: un kit in più da installare, ma lo fa da solo.
+- **2 · Solo la a.** Pro: cambia il minimo. Contro: gli altri due errori possono tornare.
+- **3 · No, per ora niente.** Pro: niente cambia. Contro: le app possono continuare a chiederti di provare.
+
+Escono dopo la copia pubblica (B404), così non la bloccano. Token: ne ho già spesi per scriverle, ne restano pochi per pubblicarle; il tempo è circa 15 minuti (stima).
