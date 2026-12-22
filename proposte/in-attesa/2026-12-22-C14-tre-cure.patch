@@ -1,0 +1,189 @@
+Proposta (C14, 22/12): tre cure piccole. Serve il sì di Mario. Da applicare dopo la prima copia pubblica (B404), nella casa che in quel momento dà i numeri.
+a) quiz del riassunto (da RVC 08:58): il promemoria dice di lanciarlo da solo; la chat passata da «Principale» a «Main» tiene la sua voce e la sua serie.
+b) titoli: rinominare un'altra chat non cambia più il titolo che i programmi credono mio.
+c) prove nelle app (Mario 22/12 08:48 «le app mi chiedono ancora da provare»): il blocco «🔎 DA PROVARE» di REGOLE dice che vale solo per ciò che una macchina non vede; prima contraddiceva «Li faccio io».
+Prove rosse senza la cura e verdi con la cura: test-ponte-riassunto, test-titolo, test-titolo-giallo. La c) è solo testo.
+
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index b114ebdf..be450313 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -409,7 +409,7 @@ RIPIEGO = '(ponte calcolato dopo il riassunto: `prima` non era partito)'
+ 
+ 
+ T_QUIZ = ('QUIZ DI LUCIDITÀ previsto per questo riassunto: è la PRIMA azione, prima di aprire qualunque file: '
+-          'python3 -I tools/quiz-riassunto.py prepara')
++          'python3 -I tools/quiz-riassunto.py prepara (DA SOLO: nessun altro comando nello stesso messaggio, sennò è annullato)')
+ 
+ 
+ def quiz_previsto(nome):
+@@ -422,7 +422,8 @@ def quiz_previsto(nome):
+             rj = json.load(f)
+     except (OSError, ValueError):
+         return False
+-    c = (rj.get('catene') or {}).get(nome) if nome else None
++    # «Principale» e «Main» sono la stessa catena (B378): la voce scritta col nome di prima vale ancora
++    c = next((v for n, v in (rj.get('catene') or {}).items() if chiave_catena(n) == chiave_catena(nome)), None) if nome else None
+     if not isinstance(c, dict) or dt.date.today().isoformat() > str(c.get('fino_al', '2099-12-31')):
+         c = {}
+     modo = c.get('quiz', rj.get('quiz'))
+@@ -571,18 +572,21 @@ def quiz_di_oggi(nome):
+     """C575 B301 (Mario 10/12 «si ok a concierge ma monitorato … non voglio … consumare di più»): col quiz «giorno» un quiz
+     solo al primo riassunto del giorno (ora italiana). Fatto oggi = una riga con la data di oggi nella tabella della catena,
+     docs/misure/c575-serie-<sigla>.md (la scrive tools/quiz-riassunto.py voto o annulla). Tabella che non c'è = nessun quiz."""
+-    sigla = re.sub(r'[^a-z0-9]+', '-', nome.lower()).strip('-')
++    sigle = {re.sub(r'[^a-z0-9]+', '-', n.lower()).strip('-')
++             for n in ((nome, 'Main', 'Principale') if chiave_catena(nome) == 'main' else (nome,))}  # B378: due nomi, una catena
+     try:
+         from zoneinfo import ZoneInfo
+         oggi = dt.datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m')
+     except Exception:
+         oggi = dt.date.today().strftime('%d/%m')
+-    try:
+-        with open(os.path.join(DIR, 'docs', 'misure', f'c575-serie-{sigla}.md'), encoding='utf-8') as f:
+-            testo = f.read()
+-    except OSError:
+-        return False
+-    return bool(re.search(rf'^\|\s*\d+\s*\|\s*{oggi}\s*\|', testo, re.M))
++    for sigla in sigle:
++        try:
++            with open(os.path.join(DIR, 'docs', 'misure', f'c575-serie-{sigla}.md'), encoding='utf-8') as f:
++                if re.search(rf'^\|\s*\d+\s*\|\s*{oggi}\s*\|', f.read(), re.M):
++                    return True
++        except OSError:
++            continue
++    return False
+ 
+ 
+ def scorta_da_unire():
+diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
+index 25b30944..9f109766 100644
+--- a/.claude/hooks/titolo-giallo.py
++++ b/.claude/hooks/titolo-giallo.py
+@@ -141,6 +141,14 @@ def inizio_turno(voce):
+     return False
+ 
+ 
++def di_un_altra(sessione):
++    """→ True se la sessione è scritta per intero e non è questa: rinominare un'altra chat non cambia il MIO titolo (22/12: dopo
++    aver rinominato un'altra chat, tools/titolo.py proponeva il titolo di quella). Id che manca o non si riconosce: False."""
++    mia = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
++    m = re.fullmatch(r'(?:session|cse)_(\w{12,})', str(sessione or ''))
++    return bool(mia and m and m.group(1) != mia)
++
++
+ def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
+     """→ i titoli dati alla sessione nel turno in corso (`tutta`: in tutta la trascrizione, ultimi 2 MB), in ordine;
+     None se la trascrizione non si legge. C6 01-2: `da` = tutti i titoli dati dopo quel byte del registro; `bersagli` =
+@@ -164,7 +172,8 @@ def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
+         contenuto = (voce.get('message') or {}).get('content') if voce.get('type') == 'assistant' else None
+         if isinstance(contenuto, list):
+             for b in contenuto:
+-                if isinstance(b, dict) and b.get('type') == 'tool_use' and TITOLO.search(str(b.get('name', ''))):
++                if (isinstance(b, dict) and b.get('type') == 'tool_use' and TITOLO.search(str(b.get('name', '')))
++                        and not di_un_altra((b.get('input') or {}).get('session_id'))):
+                     titoli.append(str((b.get('input') or {}).get('title', '')))
+                     if bersagli is not None:
+                         bersagli.append(str((b.get('input') or {}).get('session_id', '')))
+diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
+index bff09c9b..43ae9be6 100644
+--- a/.claude/skills/domande/SKILL.md
++++ b/.claude/skills/domande/SKILL.md
+@@ -46,7 +46,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
+ - **A Mario solo** ciò che una macchina non vede: gusti (foto da approvare: è una domanda), impronta, fotocamera, notifiche e Google sul suo telefono, un iPhone vero, un suo account. Uno per messaggio, solo se blocca una pubblicazione; gli altri nella pagina «Da fare per Mario», senza parlarne in chat.
+ - **Resta domanda** (blocco `❓ DOMANDE`): ogni scelta, anche su una foto: «va bene così o cambio?» su una cosa nuova (disegno, testo, colore), gusti, soldi, strade; i passi a mano (BIOS, segreti, accendere una levetta) restano in `👉 DA FARE TU`. Dubbio: domanda.
+ - **Niente da provare = niente blocco** (C9-2-6): mai un `🔎 DA PROVARE` con «non serve niente da te»: ferma il turno (titolo-giallo) e fa rileggere tutta la chat.
+-- **Nel messaggio**: blocco `🔎 DA PROVARE`, dopo `❓ DOMANDE`; ogni controllo numerato con «A cosa serve», il posto col link, cosa deve vedere, e le risposte «1 · va · 2 · non va (scrivimi cosa vedi)». Foto del posto come per le domande.
++- **Nel messaggio** (solo ciò che una macchina non vede, riga «A Mario solo»): blocco `🔎 DA PROVARE`, dopo `❓ DOMANDE`; ogni controllo numerato con «A cosa serve», il posto col link, cosa deve vedere, e le risposte «1 · va · 2 · non va (scrivimi cosa vedi)». Foto del posto come per le domande.
+ - **Riga in «Aspetta Mario»**: `- gg/mm · 🔎 · <segno> <Nome> <numero> · …` (stesso posto del 🛑; con 🔴: `gg/mm · 🔴 · 🔎 · …`). Un controllo non è mai 🛑 (non decide niente). Scheda della pagina come le altre (`tipo: "controllo"`, con la foto della prova fatta da me).
+ - **Cosa cambia**: il « ❓N» del titolo e la lista di «⚠️ Aspettano te» contano domande e cose da fare, mai i controlli (B363, Mario 20/12 «la 1»); in chat neanche il loro conto (`fine-turno.py` lo toglie). Nella pagina «Da fare per Mario» hanno il tipo «controllo». Una regola sola per riconoscerli: «🔎» fra i segni dopo la data (`CONTROLLO` in `titolo-giallo.py` e `avvio-check.py`, `SEGNI_INIZIO` in `bacheca.mjs`).
+ - **Risposta**: «va» → riga via, scheda chiusa, promessa 👁 chiusa se era la sua prova; «non va» → è un difetto: lo correggo e il controllo torna con la data nuova.
+diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
+index ecfe730f..29a72794 100644
+--- a/docs/kit-progetto/REGOLE.md
++++ b/docs/kit-progetto/REGOLE.md
+@@ -14,7 +14,7 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
+ - Italiano, parole semplici, pochi token ma chiaro. Mario: appassionato di computer e hardware, principiante di programmazione, spesso al telefono; orari italiani.
+ - Frasi corte e semplici, una idea per frase, paragrafi brevi, riassunti lunghi in tabella. Report: cosa ho cambiato, problemi, soluzioni.
+ - Termine tecnico: lo lascio (Mario lo impara), in **grassetto** la prima volta, significato ed esempio semplice tra parentesi.
+-- Blocchi fissi, in quest'ordine, saltando i vuoti, `───` fra l'uno e l'altro: `✅ FATTO` (solo il nuovo, in poche righe) · `💡 PARERE` · `👉 DA FARE TU` · `❓ DOMANDE` (skill `domande`) · `🔎 DA PROVARE` · `⚠️ ATTENZIONE` (solo se serve).
++- Blocchi fissi, in quest'ordine, saltando i vuoti, `───` fra l'uno e l'altro: `✅ FATTO` (solo il nuovo, in poche righe) · `💡 PARERE` · `👉 DA FARE TU` · `❓ DOMANDE` (skill `domande`) · `🔎 DA PROVARE` (solo ciò che una macchina non vede: il resto lo provo io) · `⚠️ ATTENZIONE` (solo se serve).
+ - Prima riga a ogni richiesta nuova: `Ho capito: …` (una volta sola). **Ultima riga** del messaggio finale: `⚙️ Motore: <quale · impegno, o resta com'è>` (→ skill `nuova-funzione` «Motore giusto»).
+ - Solo l'essenziale: cose che interessano a Mario, problemi, urgenze. Mentre lavoro: una riga quando inizio, quando cambio lavoro e dopo un passo lungo.
+ - **Risposta nell'ultimo messaggio**: tabella, parere, domanda, resoconto SEMPRE nell'ultimo messaggio del turno (l'app nasconde il testo fra gli strumenti). **Un messaggio solo**: prima `tools/fine-turno.py`, poi non lo riscrivo (→ skill `domande`).
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index a807ba9f..5552aa3b 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -407,6 +407,15 @@ controlla(previsto('Cucina Due') == 'True', 'B301: riga solo di ieri → quiz')
+ tab.write_text(testa_t + f'| 2 | {oggi.strftime("%d/%m")} | — | — | — | — | — | — | intero | no | no | ANNULLATO (x) |\n', encoding='utf-8')
+ controlla(previsto('Cucina Due') == 'False', 'B301: riga di oggi (anche annullata) → niente secondo quiz oggi')
+ controlla(previsto('Altra') == 'False', 'B301: catena non scritta (quiz «mai» in cima) → niente quiz')
++# RVC 22/12: la chat passa da «Principale» a «Main» (B378) → voce e tabella col nome di prima valgono ancora
++prima_rj = (d / '.claude' / 'riassunto.json').read_text(encoding='utf-8')
++(d / '.claude' / 'riassunto.json').write_text(json.dumps({'quiz': 'mai', 'catene': {'Principale': {'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
++controlla(previsto('Main') == 'True', 'B378: voce «Principale», chat «Main» → quiz')
++vecchia = tab.parent / 'c575-serie-principale.md'
++vecchia.write_text(testa_t + f'| 67 | {oggi.strftime("%d/%m")} | 9 | 10 | 0 | 0 | giusta | 3 | intero | no | no | valido |\n', encoding='utf-8')
++controlla(previsto('Main') == 'False', 'B378: quiz di oggi scritto nella tabella «principale» → niente secondo quiz')
++vecchia.unlink()
++(d / '.claude' / 'riassunto.json').write_text(prima_rj, encoding='utf-8')
+ # B311 (Mario 10/12 «diamogli un nome e una versione»): versione «r<N>» della chat, che non torna mai a 1 nella catena
+ def versione(nome, n, sid):
+     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
+diff --git a/tools/test-titolo-giallo.py b/tools/test-titolo-giallo.py
+index e504a9ba..c991ac69 100644
+--- a/tools/test-titolo-giallo.py
++++ b/tools/test-titolo-giallo.py
+@@ -28,9 +28,9 @@ def esito():
+     return {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t", "content": "ok"}]}}
+ 
+ 
+-def titolo(t, nome="mcp__claude-code-remote__set_session_title"):
++def titolo(t, nome="mcp__claude-code-remote__set_session_title", sessione="s"):
+     return {"type": "assistant", "message": {"role": "assistant", "content": [
+-        {"type": "tool_use", "id": "t", "name": nome, "input": {"session_id": "s", "title": t}}]}}
++        {"type": "tool_use", "id": "t", "name": nome, "input": {"session_id": sessione, "title": t}}]}}
+ 
+ 
+ OGGI = "01/11"
+@@ -410,6 +410,11 @@ for nome, argomenti in (("interruttore assente", {"progetto": CON_RIGA}), ("tito
+ scrivi([utente("a"), titolo("🧪 🟢 Principale r3 · lavoro"), esito(), utente("1")])
+ out, fuori = inizio_auto()
+ controlla(out == "", "01-2: ultimo titolo verde → silenzio", out)
++# 22/12: rinominata un'altra chat (gialla) dopo il mio verde → a inizio turno niente verde messo a me col nome di quella
++scrivi([utente("a"), titolo("🧪 🟢 Principale r3 · lavoro", sessione="session_QUESTA123456"),
++        titolo("🧪 🟡 Skill r6 ❓1 · chiave", sessione="session_ALTRA7654321"), esito(), utente("1")])
++out, fuori = inizio_auto(sid="cse_QUESTA123456")
++controlla(out == "", "titolo giallo dato a un'altra chat: non è il mio, silenzio", out)
+ # Forma nuova (Mario 22/12/2026)
+ scrivi([utente("a"), titolo("🟢 🧪 Principale r3 · lavoro"), esito(), utente("1")])
+ out, fuori = inizio_auto()
+diff --git a/tools/test-titolo.py b/tools/test-titolo.py
+index 0b766299..b0e23032 100644
+--- a/tools/test-titolo.py
++++ b/tools/test-titolo.py
+@@ -40,9 +40,9 @@ def registro(nome, voci):
+     return r
+ 
+ 
+-def titolo(t):
++def titolo(t, sessione="s"):
+     return {"type": "assistant", "message": {"role": "assistant", "content": [
+-        {"type": "tool_use", "id": "t", "name": "mcp__claude-code-remote__set_session_title", "input": {"session_id": "s", "title": t}}]}}
++        {"type": "tool_use", "id": "t", "name": "mcp__claude-code-remote__set_session_title", "input": {"session_id": sessione, "title": t}}]}}
+ 
+ 
+ def detto(testo):
+@@ -104,6 +104,11 @@ c, out, err = lancia("🟢", "lavoro", "--registro", REG, "--progetto", R9)
+ controlla(c == 0 and out == "🧩 📗 Casa del Kit r9 ❓1 · lavoro\n", "forma scelta dal progetto: libri", repr(out) + err)
+ c, out, err = lancia("📗", "lavoro", "--titolo", "🧩 🟢 KIT Main 5 · prima", "--progetto", R9)
+ controlla(c == 0 and out == "🧩 📗 KIT Main 5 · lavoro\n", "titolo già nuovo: sigla una volta sola", repr(out) + err)
++# 22/12: la chat ha rinominato UN'ALTRA chat dopo il suo ultimo titolo → il mio titolo resta il mio
++ALTRUI = registro("altrui", [utente("a"), titolo("🧩 🟢 Casa del Kit r8 · lavoro", "session_PROVA1234567"),
++                             titolo("🧩 🟡 Skill r6 ❓1 · chiave", "session_ALTRA7654321"), utente("b")])
++c, out, err = lancia("🟢", "lavoro", "--registro", ALTRUI, "--progetto", VUOTO)
++controlla(c == 0 and out == "🧩 🟢 Casa del Kit r8 · lavoro\n", "titolo dato a un'altra chat: non è il mio", repr(out) + err)
+ VUOTO_REG = registro("nessun-titolo", [utente("a"), detto("ciao")])
+ c, out, err = lancia("📗", "lavoro", "--registro", VUOTO_REG, "--progetto", KIT)
+ controlla(c != 0 and out == "" and "--titolo" in err, "nessun titolo nel registro: errore che chiede --titolo", repr(out) + err)
