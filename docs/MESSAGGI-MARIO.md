@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 08:44 · 01WTjqUtM4X1
-390 fatto
-
 ## 2026-12-22 08:45 · 01WTjqUtM4X1
 1 · sì, tutte e tre (consiglio)
 
@@ -121,3 +118,6 @@ Cioè, magari fai che per ogni sessione, cioè per ogni progetto mi fa vedere an
 
 ## 2026-12-22 19:17 · 01WTjqUtM4X1
 1
+
+## 2026-12-22 19:29 · 01WTjqUtM4X1
+avvisami quando posso riprovare l'elenco
