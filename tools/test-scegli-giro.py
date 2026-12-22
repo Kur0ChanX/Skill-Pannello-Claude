@@ -180,7 +180,7 @@ def repo_di(file, url):
 
 
 for programma in ('tools/scegli-giro.py', '.claude/conta-minuti.py'):
-    for url, atteso in (('https://github.com/Finto-Owner/finto.repo.git', 'Finto-Owner/finto.repo'), ('git@github.com:finto/repo', 'finto/repo'),
+    for url, atteso in (('https://github.com/Finto-Owner/finto.repo.git', 'Finto-Owner/finto.repo'), ('git@casa-finta:finto/repo', 'finto/repo'),
                         ('http://proxy@127.0.0.1:4000/git/finto/repo/', 'finto/repo'), (None, '')):
         altri.append((f'{programma}: REPO da origin {url}', repo_di(programma, url), atteso))
 
