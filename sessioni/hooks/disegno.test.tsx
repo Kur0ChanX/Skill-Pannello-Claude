@@ -2,7 +2,7 @@
 // Questo file NON va nell'elenco «file» di `sessioni/pubblicata.json`. Uso: claude plugin test sessioni
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { azzeraPasso, coloreDelTitolo, coseDi, nomeENumero, superate } from './register'
+import { azzeraPasso, coloreDelTitolo, coseDi, nomeENumero, stessaChat, superate } from './register'
 
 const ORA = Date.parse('2026-12-22T11:00:00Z')
 const fa = (minuti: number): string => new Date(ORA - minuti * 60_000).toISOString()
@@ -30,6 +30,10 @@ export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = 
     const a = e.args ?? e.input ?? {}
     if (!rete) return { value: { content: [{ type: 'text', text: 'rete assente' }], isError: true } }
     if (e.tool === 'list_sessions') return di({ data: chat.map(riga), has_more: false })
+    if (e.tool === 'get_session') {
+      const c = chat.find(x => x.id === a.session_id)
+      if (c?.adesso) return di({ ...riga(c), ...c.adesso })
+    }
     if (e.tool === 'list_events') {
       const c = chat.find(x => x.id === a.session_id)
       return di({ data: c?.testo ? [{ created_at: fa(c.min), assistant: { uuid: 'm-' + c.id, message: { content: [{ type: 'text', text: c.testo }] } } }] : [], has_more: false })
@@ -124,6 +128,19 @@ describe('il pannello montato', () => {
     expect(jona).toContain('**B38 · Disattivare una persona: cosa succede ai suoi ordini?**')
     expect(jona).not.toContain('RVC')
     expect(text).not.toContain('Pannello Sessioni aperto')
+  })
+  test('una chat viva col ❓ non sparisce mai: niente «niente ti aspetta» (Mario 22/12, RVC Main ❓8)', async ($, on) => {
+    const main: Finta = { id: 'session_m', repo: 'RVC', title: '🛎️ 🟢 RVC Main r79 ❓8 · prove', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1, testo: 'Cercandole tutte ne esce una quarta.' }
+    const assegna: Finta = { id: 'session_n', repo: 'RVC', title: '📒 🛎️ Assegna r16 · aspetta Mario', status_bucket: 'SESSION_STATUS_BUCKET_REVIEW_READY', min: 4000, testo: 'Ho finito il collaudo e chiudo qui.' }
+    mondo(on, [main, assegna], [], true, 'mobile')
+    const { text = '' } = await $.command.run({ command: 'sessioni', args: 'rvc' })
+    expect(text).toContain('8 cose per te')
+    expect(text).toContain('Assegna r16')
+    expect(text).not.toContain('niente ti aspetta')
+  })
+  test('la capo con la sigla nel titolo riconosce le sue righe senza sigla', () => {
+    expect(stessaChat('Main r78', '🛎️ 🟢 RVC Main r79 ❓8 · prove')).toBe(true)
+    expect(stessaChat('Assegna r16', '🛎️ 🟢 RVC Main r79 ❓8 · prove')).toBe(false)
   })
   test('una chat archiviata non compare, anche col ❓ nel titolo (Mario 22/12: «mi apre chat anche archiviate»)', async ($, on) => {
     const via: Finta = { ...CHAT[1]!, id: 'session_z', title: '🛎️ 🟡 Concierge 158 ❓2 · email', repo: 'RVC', stato: 'SESSION_STATUS_ARCHIVED', testo: ORDINI.replace('B38', 'B99').replace('Disattivare', 'Archiviare') }
