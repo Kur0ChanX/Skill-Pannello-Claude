@@ -7,7 +7,10 @@ Uso (dalla cartella del repo):
       3: «attesa: sì non ancora nell'archivio: <file del sì>»; 1: ogni «ferma: …».
       Senza --da la base è il commit di casa/pubblicata.json; con --da (il cancello di K16) quel commit, anche a casa
       chiusa. --senza-archivio (SOLO il cancello di K16): l'archivio non si guarda, tutto il resto vale uguale.
-  python3 -I tools/pubblica-kit.py prepara [--data GG/MM/AAAA]
+      --si-altrove (SOLO il robot del repo pubblico del kit, B381): il sì di Mario l'ha già giudicato la casa prima di
+      mandare la copia; qui conta solo il manifesto: giusto = «niente da pubblicare», vecchio = «da pubblicare: verde».
+      Dove c'è archivio/ o proposte/ (la casa) è «ferma»: non è una strada per saltare il sì.
+  python3 -I tools/pubblica-kit.py prepara [--data GG/MM/AAAA] [--si-altrove]
       Solo se stato dice «da pubblicare: verde» o «apertura». Numero = puntatore + 1. Scrive VERSIONE, la prima riga di
       REGOLE.md, MANIFESTO.json, e aggiunge a IMPRONTE.txt le impronte16 nuove. Stampa il numero. Niente commit.
       La data del kit è quella dell'ultimo commit; il robot passa --data col giorno in cui pubblica (K8.4: un sì
@@ -200,11 +203,25 @@ def stato(da=None, senza_archivio=False):
     return esito or ('da pubblicare: verde', 0)
 
 
-def prepara(data=None):
+def stato_altrove():
+    """Nel repo pubblico: (riga, uscita) senza sì né archivio, che lì non ci sono."""
+    if any(os.path.isdir(os.path.join(RADICE, d)) for d in ('archivio', 'proposte')):
+        return 'ferma: --si-altrove vale solo nel repo pubblico del kit, qui c\'è la casa', 1
+    if leggi(PUBBLICATA) is None:
+        return 'casa chiusa', 0
+    c, u = programma('manifesto-kit.py', '--controlla')
+    if c == 0:
+        return 'niente da pubblicare', 0
+    if c == 1:
+        return 'da pubblicare: verde', 0
+    return f'ferma: manifesto: {(u.strip().splitlines() or ["non parte"])[0][:200]}', 1
+
+
+def prepara(data=None, altrove=False):
     if data is not None and not re.fullmatch(r'\d{2}/\d{2}/\d{4}', data):
         print(f'prepara: --data vuole gg/mm/aaaa, non «{data[:20]}»')
         return 1
-    riga, _ = stato()
+    riga, _ = stato_altrove() if altrove else stato()
     if riga not in ('da pubblicare: verde', 'da pubblicare: apertura'):
         print(f'prepara: niente da fare ({riga})')
         return 1
@@ -275,6 +292,10 @@ def main(argv):
         print('ferma: non sono in un repo git')
         return 1
     RADICE = r.stdout.strip()
+    if argv == ['stato', '--si-altrove']:
+        riga, uscita = stato_altrove()
+        print(riga)
+        return uscita
     if argv[:1] == ['stato']:
         resto, da, senza = argv[1:], None, False
         while resto:
@@ -288,10 +309,12 @@ def main(argv):
         riga, uscita = stato(da, senza)
         print(riga)
         return uscita
+    altrove = argv[:1] == ['prepara'] and argv[-1] == '--si-altrove'
+    argv = argv[:-1] if altrove else argv
     if argv == ['prepara']:
-        return prepara()
+        return prepara(altrove=altrove)
     if len(argv) == 3 and argv[:2] == ['prepara', '--data']:
-        return prepara(argv[2])
+        return prepara(argv[2], altrove)
     if len(argv) == 2 and argv[0] == 'puntatore':
         return puntatore(argv[1])
     print('uso: pubblica-kit.py stato [--da COMMIT] [--senza-archivio] | prepara [--data GG/MM/AAAA] | puntatore COMMIT | protetto')

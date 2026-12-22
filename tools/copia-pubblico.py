@@ -22,7 +22,7 @@ import sys
 KP = 'docs/kit-progetto/'
 MANIFESTO, REGOLE, NOMI = KP + 'MANIFESTO.json', KP + 'REGOLE.md', 'casa/nomi-privati.txt'
 ELENCHI = ('casa/elenco.txt', 'casa/fuori-dal-kit.txt', 'casa/tolti.txt', 'casa/modelli/valori-finti.json')
-ROBOT = ('tools/manifesto-kit.py', 'tools/test-kit-pulito.py', 'tools/pubblica-kit.py', 'tools/classe-cambio.py')
+ROBOT = ('tools/manifesto-kit.py', 'tools/test-kit-pulito.py', 'tools/pubblica-kit.py')
 DI_LA = (KP + 'VERSIONE', MANIFESTO, KP + 'IMPRONTE.txt', 'casa/pubblicata.json', 'casa/esito.json', 'README.md', 'LICENSE', '.gitignore')
 DI_LA_CARTELLE = ('.git/', '.github/')
 VIETATI = ('archivio/', 'proposte/', 'sessioni/', '.git/', '.github/', 'docs/')

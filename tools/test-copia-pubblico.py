@@ -55,7 +55,7 @@ for d in (CASA, LA):
     os.makedirs(d)
     git(d, "init", "-q", "-b", "main")
 KIT = ("tools/uno.py", "casa/modelli/CLAUDE.md.modello", KP + "REGOLE.md", KP + "VERSIONE")
-for p in KIT + ("tools/manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py", "tools/classe-cambio.py", "casa/elenco.txt",
+for p in KIT + ("tools/manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py", "casa/elenco.txt",
                 "casa/fuori-dal-kit.txt", "casa/tolti.txt", "casa/modelli/valori-finti.json"):
     scrivi(CASA, p, f"testo di {p}\n")
 scrivi(CASA, KP + "REGOLE.md", "# Regole · Kit 9\n- una\n")
@@ -76,7 +76,7 @@ c, u = lancia()
 controlla(c == 0 and "tolti 1: tools/vecchio.py" in u, "copia: dice nuovi, cambiati, tolti", u)
 di_la = tutto(LA)
 controlla(not any("segreto della casa" in (t or "") for t in di_la.values()) and "casa/nomi-privati.txt" not in di_la, "diari, impostazioni e lista dei nomi non escono", sorted(di_la))
-controlla(set(di_la) - {"tools/vecchio.py"} == set(KIT) | {"tools/manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py", "tools/classe-cambio.py",
+controlla(set(di_la) - {"tools/vecchio.py"} == set(KIT) | {"tools/manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py",
           "casa/elenco.txt", "casa/fuori-dal-kit.txt", "casa/tolti.txt", "casa/modelli/valori-finti.json", "casa/pubblicata.json", "casa/esito.json",
           ".github/workflows/pubblica.yml", "README.md"}, "di là c'è la lista chiusa e niente di più", sorted(di_la))
 controlla(di_la[KP + "REGOLE.md"] == "# Regole · Kit 100\n- una\n", "REGOLE: testo nuovo, prima riga di là", di_la[KP + "REGOLE.md"])
