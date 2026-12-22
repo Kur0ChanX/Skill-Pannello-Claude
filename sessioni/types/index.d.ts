@@ -50,7 +50,8 @@ export type Filtri = { tipo: string; ordine: string; controlli: boolean }
 export type Scheda = { periodo: 'recenti' | 'tutte'; cassetto: '' | 'fatte' | 'dopo'; una: boolean; salta: string[]; rimanda: string }
 // v0.6.5: sezioni della colonna chiuse («fare», «lavorano», «chat»); lunga = «Da fare» mostra tutte le righe, non 6.
 // v0.6.6: perse = «🕳 Forse perse» aperta (al contrario delle altre: chiusa all'avvio; un valore vecchio senza il campo = chiusa).
-export type Sezioni = { chiuse: string[]; lunga: boolean; perse?: boolean }
+// v0.12.0: tutte = «Cerca fra N chat» aperto (chiuso all'avvio); lunga vale per tutte le corsie.
+export type Sezioni = { chiuse: string[]; lunga: boolean; perse?: boolean; tutte?: boolean }
 
 // v0.8.0 · Pezzo 5 (docs/PIANO-COLONNA.md): memoria comune fra le chat, nel quaderno della pagina «Da fare per Mario».
 // '' = non ancora saputo; 'ok' = il quaderno ha risposto; 'spento' = rifiutato o 3 errori di fila (solo negozio locale).
