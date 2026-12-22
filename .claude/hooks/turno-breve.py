@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Turni brevi (C218, E129; Mario 21/10: «quello che consuma meno token… trova un sistema»).
+"""Turni lunghi (C218, E129; Mario 21/10: «quello che consuma meno token… trova un sistema»).
 
-Un messaggio di Mario mandato mentre un turno gira aspetta in coda la fine del turno. Questo hook misura quanto dura
-il turno e, oltre TURNO_MINUTI (20), ricorda a Claude di chiuderlo con una riga di stato e la ripresa in sottofondo.
+C19 (Mario 22/12, conflitti): il turno si chiude quando il pezzo è finito, provato e su GitHub, non a tempo. Prima la
+soglia era 20 minuti perché «i messaggi di Mario aspettano la fine del turno»: oggi arrivano anche a turno aperto (105 dal
+18 al 22/12), e chiudere prima del tempo lasciava prove a metà e commit non spediti (la piattaforma fermava il turno).
+Resta una rete: oltre TURNO_MINUTI (60) lo ricorda, perché le risposte Mario le vede solo a turno chiuso.
 - `stop` (Stop): il turno è finito → memoria azzerata.
 - `tool` (PostToolUse, ogni strumento): il primo strumento dopo uno stop segna l'inizio; oltre la soglia avvisa
   (additionalContext), poi di nuovo ogni RIPETI minuti. Più di PAUSA minuti senza strumenti = turno nuovo
@@ -16,8 +18,8 @@ import sys
 import tempfile
 import time
 
-SOGLIA = 20
-RIPETI = 5
+SOGLIA = 60
+RIPETI = 10
 INTERO = 30  # minuti fra due avvisi col testo intero (C469 fase 2)
 PAUSA = 15
 
@@ -83,10 +85,9 @@ def main():
             m['avvisato'] = adesso
             if adesso - m.get('intero', 0) >= INTERO * 60:  # C469 fase 2: il testo intero ogni 30 minuti, sennò corto
                 m['intero'] = adesso
-                avviso = (f'⏱ Turno lungo (C218): lavori da {int(durata)} min senza chiudere il turno e i messaggi di'
-                          ' Mario aspettano in coda. Finito il pezzetto in corso: Bash in sottofondo `sleep 60; echo'
-                          ' "ripresa automatica: …"`, poi l\'ultimo messaggio a Mario (riga di stato, domande aperte in'
-                          ' fondo) e chiudi il turno. Comandi lunghi (prove, build) sempre in sottofondo.')
+                avviso = (f'⏱ Turno lungo (C218): lavori da {int(durata)} min e Mario vede le risposte solo a turno chiuso. Al'
+                          ' primo pezzo finito, provato e spedito su GitHub: `tools/fine-turno.py`, la ripresa (skill `domande`'
+                          ' «Turni»), il messaggio. Mai chiudere con prove in corso o commit non spediti.')
             else:
                 avviso = f'⏱ Turno lungo (C218): {int(durata)} min. Chiudi il turno come detto.'
         m['ultimo'] = adesso

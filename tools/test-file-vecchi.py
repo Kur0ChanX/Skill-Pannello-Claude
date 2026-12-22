@@ -27,6 +27,8 @@ def hook(progetto, strumento, entrata, sessione="s1", grezzo=None):
         return ""
     dati = json.loads(r.stdout)["hookSpecificOutput"]
     controlla(dati["hookEventName"] == "PreToolUse", "formato PreToolUse")
+    if "permissionDecision" not in dati:
+        return "AVVISO " + dati["additionalContext"]
     controlla(dati["permissionDecision"] == "deny", "ferma con deny")
     return dati["permissionDecisionReason"]
 
@@ -110,7 +112,8 @@ try:
     copia = os.path.join(base, "k4", "copia")
     git(prog, "worktree", "add", "-q", "--detach", copia, vecchio)
     m = hook(prog, "Bash", {"command": f"cd {copia} && node f.cjs uscita"})
-    controlla("Copia vecchia" in m and "app/src/altro.js" in m, "worktree vecchio: fermato coi file diversi")
+    controlla(m.startswith("AVVISO") and "Copia vecchia" in m and "app/src/altro.js" in m, "C19: worktree vecchio: avviso coi file diversi, il comando passa")
+    controlla("rifai lo stesso comando" not in m, "C19: l'avviso non chiede di rifare il comando")
     controlla("docs/DA-FARE.md" not in m, "worktree vecchio: docs/ non conta")
     controlla(hook(prog, "Bash", {"command": f"ls {copia}/app"}) == "", "worktree vecchio: secondo tentativo passa")
     prima = os.path.join(base, "k4", "prima")
@@ -120,7 +123,14 @@ try:
     git(prog, "worktree", "add", "-q", "--detach", nuovo, "HEAD")
     controlla(hook(prog, "Bash", {"command": f"ls {nuovo}/app/src"}) == "", "worktree al commit di adesso: passa")
     m = hook(prog, "Edit", {"file_path": os.path.join(copia, "app/src/ui/logo.js")}, "s5")
-    controlla("Copia vecchia" in m, "Edit dentro una copia vecchia: fermato")
+    controlla(m.startswith("AVVISO") and "Copia vecchia" in m, "Edit dentro un worktree vecchio: avviso (all'unione lo ferma git)")
+    # C19 (22/12): contatori, proposte e la scheda della casa cambiano a ogni giro: non rendono vecchia una copia
+    fermo = os.path.join(base, "ferma")
+    git(prog, "worktree", "add", "-q", "--detach", fermo, "HEAD")
+    for nome in (".claude/riassunti/Casa.json", "proposte/in-attesa/x.md", "casa/pubblicata.json"):
+        scrivi(prog, nome)
+    git(prog, "add", "-A"); git(prog, "commit", "-q", "-m", "contatori")
+    controlla(hook(prog, "Bash", {"command": f"ls {fermo}/app"}) == "", "C19: cambiati solo contatori e proposte: zitto")
 
     # Caso 4, copia semplice (cp -r): diversa → fermata; uguale → passa; cambia il progetto → fermata di nuovo.
     semplice = os.path.join(base, "semplice")
@@ -128,7 +138,7 @@ try:
     controlla(hook(prog, "Bash", {"command": f"node {semplice}/app/x.cjs"}) == "", "copia uguale al progetto: passa")
     scrivi(prog, "app/src/ui/logo.js", "logo 2 corretto\n")
     m = hook(prog, "Bash", {"command": f"node {semplice}/app/x.cjs"})
-    controlla("Copia vecchia" in m and "app/src/ui/logo.js" in m, "progetto corretto dopo la copia: fermato")
+    controlla(not m.startswith("AVVISO") and "Copia vecchia" in m and "app/src/ui/logo.js" in m, "progetto corretto dopo la copia senza git: fermato")
     controlla(hook(prog, "Bash", {"command": f"node {semplice}/app/x.cjs"}) == "", "copia semplice: secondo passa")
     scrivi(prog, "app/src/altro.js", "altro 3\n")
     controlla(hook(prog, "Bash", {"command": f"node {semplice}/app/x.cjs"}) != "", "altra correzione: fermato di nuovo")

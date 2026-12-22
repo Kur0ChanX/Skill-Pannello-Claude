@@ -102,6 +102,27 @@ salva()
 c, out, err = lancia("--domanda", "B9")
 controlla("B5" not in out, "vecchia superata e tolta: rilanciato, non c'è più", out + err)
 
+# C19 (Mario 22/12): col modo «da solo» acceso la sveglia la dice QUESTO comando, non lo Stop dopo il messaggio; e le
+# domande vecchie non tornano a metà lavoro. Con una domanda nuova: niente sveglia, e le vecchie tornano.
+aspetta(NUOVA, VECCHIA)
+salva()
+SOLO = os.path.join(P, ".git", "da-solo", "SESS.json")
+os.makedirs(os.path.dirname(SOLO), exist_ok=True)
+ACCESO = {"attivo": True, "fino": "2099-01-01T00:00:00+00:00", "ultimo_mario": "2098-12-31T23:00:00+00:00", "giri": 0}
+json.dump(ACCESO, open(SOLO, "w"))
+c, out, err = lancia()
+controlla("SVEGLIA (send_later, delay_minutes 1): «da solo" in out and "DA SISTEMARE" not in out, "da solo acceso senza sveglia: la dice prima", out + err)
+controlla("DOMANDA B5" not in out, "da solo acceso: le domande vecchie aspettano la fine del lavoro", out + err)
+controlla(json.load(open(SOLO)) == ACCESO, "guardare non cambia la memoria del modo «da solo»", open(SOLO).read())
+c, out, err = lancia("--domanda", "B9")
+controlla("SVEGLIA" not in out and "🔁 DOMANDA B5" in out, "da solo con una domanda nuova: niente sveglia, le vecchie tornano", out + err)
+c, out, err = lancia(voci=[{"type": "assistant", "timestamp": "2098-12-31T23:30:00Z", "message": {"content": [
+    {"type": "tool_use", "id": "S1", "name": "mcp__claude-code-remote__send_later", "input": {"delay_minutes": 1}}]}}])
+controlla("SVEGLIA" not in out, "sveglia già messa: zitto", out + err)
+os.remove(SOLO)
+aspetta(NUOVA)
+salva()
+
 # il fondo una volta sola per messaggio di Mario, e «GIÀ DETTO» quando la chat la sveglia un'altra (foto di Mario 21/12 21:55)
 MSG, NOTA = os.path.join(P, ".git", "scorta-msg.md"), os.path.join(QUI, "..", ".claude", "hooks", "nota-turno.py")
 open(MSG, "w").write("vai")

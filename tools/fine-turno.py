@@ -12,6 +12,7 @@ Stampa, saltando le parti vuote:
   adesso, tutti insieme: notifiche non lette, giri fermi, foto mai chieste, nastro, codice cambiato senza prove;
 - «GIÀ DETTO»: Mario non ha scritto dopo il mio ultimo messaggio (mi ha svegliata un'altra chat, una sveglia, un giro):
   le righe che ha già letto, da non ripetere (foto di Mario 21/12 21:55: «mi scrivi le cose due volte»);
+- «SVEGLIA»: col modo «da solo» acceso, la ripresa da mettere (C19: prima la chiedeva solo lo Stop, DOPO il messaggio);
 - «TITOLO»: il titolo da dare con set_session_title, se quello di adesso non va (giallo se il messaggio chiede a Mario);
 - «CONTROLLA»: per ogni domanda vecchia, vale ancora? (tools/riproponi.py). Superata: via la riga e si rilancia;
 - «FONDO»: le ultime righe del messaggio, da copiare così: domande riproposte (con `--domanda` solo le altre), «📋 Piano di
@@ -69,19 +70,25 @@ def non_salvato(progetto):
     return 'lavoro non salvato: ' + '; '.join(out) if out else ''
 
 
-def hook(nome, tetto, dati, progetto):
+def hook(nome, tetto, dati, progetto, *modo):
     """L'hook vero dello Stop, con lo stesso ingresso, prima del messaggio. → riga da sistemare o ''."""
     file = os.path.join(RADICE, '.claude', 'hooks', nome + '.py')
     if not os.path.isfile(file):
         return ''
     try:
-        r = subprocess.run([sys.executable, '-I', file], input=json.dumps(dati), capture_output=True, text=True, timeout=tetto,
-                           cwd=progetto, env=dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FORMA_FERMA='1'))
+        r = subprocess.run([sys.executable, '-I', file, *modo], input=json.dumps(dati), capture_output=True, text=True, timeout=tetto,
+                           cwd=progetto, env=dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FORMA_FERMA='1', DA_SOLO_GUARDA='1'))
     except subprocess.TimeoutExpired:
         return f'{nome}: non controllato (oltre {tetto} secondi)'
-    if r.returncode != 2:
+    motivo = r.stderr if r.returncode == 2 else ''
+    if not motivo and r.stdout.lstrip().startswith('{'):  # da-solo.py ferma con «decision: block»
+        try:
+            motivo = json.loads(r.stdout).get('reason') or ''
+        except ValueError:
+            motivo = ''
+    if not motivo:
         return ''
-    testo = ' '.join(r.stderr.split())
+    testo = ' '.join(motivo.split())
     return f'{nome}: {testo if len(testo) <= 420 else testo[:419] + "…"}'
 
 
@@ -184,7 +191,12 @@ def main():
     senza_esito, devo = richieste(progetto, sessione)
     with ThreadPoolExecutor(max_workers=len(GUARDA)) as insieme:
         lavori = [insieme.submit(hook, n, t, dati, progetto) for n, t in GUARDA.items()] if registro else []
+        solo = insieme.submit(hook, 'da-solo', 20, dati, progetto, 'stop') if registro and not nuove else None  # con una domanda nuova si aspetta
         da_fare = [x for x in [non_salvato(progetto)] + senza_esito + [f.result() for f in lavori] if x]
+        ripresa = solo.result() if solo else ''
+    sveglia = re.search(r'manca la sveglia.*?messaggio («.+?»)\), poi', ripresa)
+    if ripresa and not sveglia:
+        da_fare.append(ripresa)
     if not registro:
         da_fare.append('registro della chat non trovato: notifiche, giri, foto e prove non controllati (passa --registro)')
 
@@ -199,12 +211,13 @@ def main():
 
     righe = tg.righe_aspetta(progetto) or []
     gitdir = git(progetto, 'rev-parse', '--absolute-git-dir') or ''
-    blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe) if titolo else ('', '')
+    da_solo = not nuove and dc.da_solo(dati)  # C19: da solo il messaggio non aspetta risposte, le domande vecchie dopo
+    blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe) if titolo and not da_solo else ('', '')
     chiede = bool(nuove) or '🔁' in blocchi
     giusto = ''
     if titolo and not titolo.lstrip().startswith(tg.ROSSI):
         giusto = tg.segno_domande(titolo, righe, lambda: True, progetto) or titolo
-        if chiede or not tg.sveglia_nel_turno(registro):
+        if chiede or not (sveglia or tg.sveglia_nel_turno(registro)):
             giusto = tg.in_giallo(giusto)
         if arg.cosa and ' · ' in giusto:
             giusto = giusto.rsplit(' · ', 1)[0] + ' · ' + arg.cosa
@@ -214,6 +227,8 @@ def main():
     pezzi = []
     if da_fare:
         pezzi.append('DA SISTEMARE PRIMA:\n' + '\n'.join('- ' + x for x in da_fare))
+    if sveglia:
+        pezzi.append(f'SVEGLIA (send_later, delay_minutes 1): {sveglia[1]}' + (' · nello stesso passo del TITOLO' if giusto else ''))
     if giusto:
         pezzi.append(f'TITOLO (set_session_title): {giusto}')
     if controlli:

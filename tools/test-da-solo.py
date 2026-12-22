@@ -375,6 +375,15 @@ conta("7 promemoria", "P8 · ripartenza con l'aiutante ancora in volo: niente «
       "la sveglia (send_later" not in run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 6))
 conta("7 promemoria", "P8 · arriva la fine dell'aiutante: la riga torna a dire «metti la sveglia»",
       "metti la sveglia" in run("prompt", {"prompt": fine("Z"), "cwd": c.cwd, "session_id": c.sid}, 7))
+# C19 G1 (22/12): 182 volte in un giorno il testo lungo a ogni notifica o avviso; ora solo ai messaggi veri di Mario
+g1 = Chat(); lungo = g1.mario(ON)
+corto = run("prompt", {"prompt": fine("Q"), "cwd": g1.cwd, "session_id": g1.sid}, 3)
+conta("7 promemoria", "G1 · notifica di un lavoro finito: una riga corta, meno di 160 caratteri di testo",
+      contesto_valido(corto) and "metti la sveglia" in corto and len(json.loads(corto)["hookSpecificOutput"]["additionalContext"]) < 160)
+conta("7 promemoria", "G1 · messaggio di Mario: il testo intero, con chi domanda a chi",
+      "se Mario ti chiede" in lungo and "se nel messaggio finale fai TU una domanda a lui" in lungo and "LAVORO FINITO" in lungo)
+conta("7 promemoria", "G1 · avviso di sistema a modo spento: zitto",
+      run("prompt", {"prompt": fine("Q"), "cwd": Chat().cwd, "session_id": "mai-vista"}, 3).strip() == "")
 conta("7 promemoria", "P8 · background_tasks vuoto (campo del motore) vince sulla memoria: «metti la sveglia»",
       "metti la sveglia" in run("prompt", {"prompt": "ok", "cwd": c.cwd, "session_id": c.sid, "background_tasks": []}, 8))
 # 9 · secondo sguardo (analista 14/12, difetti A-I)

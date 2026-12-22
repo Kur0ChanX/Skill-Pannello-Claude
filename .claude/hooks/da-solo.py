@@ -193,6 +193,8 @@ def leggi(f):
 
 
 def scrivi(f, s):
+    if os.environ.get("DA_SOLO_GUARDA") == "1":  # tools/fine-turno.py chiede prima del messaggio: guarda e non tocca
+        return
     os.makedirs(os.path.dirname(f), exist_ok=True)
     tmp = f + ".tmp"
     with open(tmp, "w", encoding="utf-8") as h:
@@ -281,6 +283,12 @@ def ora_roma(t):
 def acceso(s, ora):
     return bool(s.get("attivo")) and data(s.get("fino")) is not None and ora < fine_modo(s) \
         and s.get("giri", 0) < MAX_GIRI
+
+
+def acceso_ora(dati):
+    """Il modo è acceso adesso in questa chat? Lo chiedono spreco-token.py, domande-chiare.py e tools/fine-turno.py."""
+    f = file_memoria(dati)
+    return bool(f) and acceso(leggi(f), adesso())
 
 
 def sveglia_arrivata(testo):
@@ -388,6 +396,13 @@ def su_prompt(dati):
     if n is not s:
         scrivi(f, n)
     aperti = in_sottofondo(dati, n, ora, p)
+    if SISTEMA.match(p):  # G1 (C19, 22/12): notifica o avviso, non parole di Mario: una riga, il testo intero l'ha già letto
+        breve = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))}: "
+                 + (f"{aperti} lavori in sottofondo ancora aperti, niente sveglia." if aperti
+                    else "metti la sveglia prima del messaggio finale.")) if acceso(n, ora) and not n.get("in_attesa") else ""
+        if breve or giorno:
+            di(*[x for x in (breve, giorno) if x])
+        return 0
     if acceso(n, ora) and not n.get("in_attesa") and aperti:  # C19 T1bis P8 (F3): come lo Stop, niente sveglia
         testo = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
                  f"{aperti} lavori in sottofondo ancora aperti (aiutanti o comandi): niente sveglia finché "
@@ -397,11 +412,10 @@ def su_prompt(dati):
     elif acceso(n, ora) and not n.get("in_attesa"):
         testo = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
                  f"Finito un pezzo: PRIMA del messaggio finale metti la sveglia "
-                 f"(send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»), anche dopo una domanda di Mario "
-                 f"(rispondi e continua) o un 👉 DA FARE TU: restano in sospeso e vai avanti col lavoro che non ne dipende. "
-                 f"Niente sveglia con una ❓ DOMANDE nell'ultimo messaggio (Mario 21/12: con una domanda non si "
-                 f"continua; prima finisci il lavoro che non ne dipende, poi la domanda per ultima), con una 🛑 o "
-                 f"con «LAVORO FINITO» nell'ultima riga.")
+                 f"(send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»). Vale anche se Mario ti chiede "
+                 f"qualcosa (rispondi e continui) e se gli lasci un 👉 DA FARE TU (resta in sospeso). Niente sveglia solo "
+                 f"se nel messaggio finale fai TU una domanda a lui (❓ DOMANDE o 🛑: va per ultima, dopo tutto il lavoro "
+                 f"che non ne dipende) o se scrivi «LAVORO FINITO» nell'ultima riga.")
         di(testo, giorno)
     elif giorno:
         di(giorno)
@@ -668,9 +682,8 @@ def decidi(dati):
     return (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(s))} ({chi_lo_vuole(s)}), "
             f"ripartenze {s.get('giri', 0)} di {MAX_GIRI}: manca la sveglia per ripartire. Metti send_later "
             f"(delay_minutes 1, messaggio «{f'da solo, piano: {voce}' if voce else SVEGLIA_TESTO}»), poi chiudi con UNA riga, senza ripetere il messaggio. "
-            f"👉 DA FARE TU resta in sospeso: la sveglia va messa lo stesso e continui col lavoro che non ne dipende. "
-            f"Niente sveglia con una ❓ DOMANDE nell'ultimo messaggio (Mario 21/12), con una 🛑 nuova o, se è tutto "
-            f"finito, con «LAVORO FINITO» nell'ultima riga.")
+            f"Un 👉 DA FARE TU resta in sospeso e la sveglia va messa lo stesso. Niente sveglia solo se nel messaggio finale fai "
+            f"TU una domanda a Mario (❓ DOMANDE o 🛑 nuova) o, se è tutto finito, con «LAVORO FINITO» nell'ultima riga.")
 
 
 MAI = D.datetime(2000, 1, 1, tzinfo=D.timezone.utc)

@@ -236,9 +236,13 @@ def controlla(base):
     avvisi.append(controlla_fonte(base))
     avvisi.append(da_unire(base))
     avvisi.append(controlla_casa(base, numero(m), impronta_di(versione)))
+    # C19 (Mario 22/12, conflitti): il testo da incollare lo dà UNA chat sola, quella della casa del kit; sennò ogni progetto
+    # dava a Mario lo stesso testo la stessa sera
+    casa = os.path.isfile(os.path.join(base, "casa", "elenco.txt"))
     avvisi.append(f"Kit {kit} ({data}), Preferenze v{pref}. Confrontala con la riga «v…» delle Preferenze di claude.ai: più "
-                  f"vecchie o senza riga → NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
-                  "nuova-regola §5); più nuove → aggiorna il kit e dillo in una riga.")
+                  "vecchie o senza riga → " + (f"NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
+                  "nuova-regola §5)" if casa else "niente: il testo nuovo glielo dà solo la casa del kit")
+                  + "; più nuove → aggiorna il kit e dillo in una riga.")
     avvisi.append(ambiente(base))
     return " ".join(a for a in avvisi if a)
 

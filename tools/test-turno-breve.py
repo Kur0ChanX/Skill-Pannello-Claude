@@ -36,41 +36,43 @@ try:
     # Turno corto: niente avviso.
     controlla(hook(mem, "tool", 0) == "", "primo strumento: zitto")
     controlla(hook(mem, "tool", 10) == "", "10 min: zitto")
-    controlla(hook(mem, "tool", 19) == "", "19 min: zitto")
-    # Oltre 20 minuti: avviso con i minuti e la ripresa in sottofondo.
-    a = hook(mem, "tool", 21)
-    controlla("21 min" in a and "sottofondo" in a and "C218" in a, "21 min: avviso")
-    controlla(hook(mem, "tool", 23) == "", "avviso non ripetuto prima di 5 min")
-    b = hook(mem, "tool", 27)
-    controlla("27 min" in b and "sottofondo" not in b, "avviso ripetuto dopo 5 min, corto (C469: intero ogni 30 min)")
-    controlla(hook(mem, "tool", 33, dati={"tool_name": "Bash", "agent_id": "a1"}) == "", "C469: a un aiutante niente avviso")
-    controlla(hook(mem, "tool", 34, dati={"tool_name": "mcp__claude-code-remote__list_sessions", "tool_use_id": "toolu_plugin_x1"}) == "",
+    # C19 (Mario 22/12): i suoi messaggi arrivano anche a turno aperto; il turno si chiude a pezzo finito, non ogni 20 minuti
+    for m_ in (20, 30, 40, 50, 59):
+        controlla(hook(mem, "tool", m_) == "", f"{m_} min: zitto")
+    # Oltre 60 minuti: avviso con i minuti e come chiudere.
+    a = hook(mem, "tool", 61)
+    controlla("61 min" in a and "pezzo" in a and "C218" in a and "aspettano in coda" not in a, "61 min: avviso, senza la premessa falsa")
+    controlla(hook(mem, "tool", 68) == "", "avviso non ripetuto prima di 10 min")
+    b = hook(mem, "tool", 72)
+    controlla("72 min" in b and "pezzo" not in b, "avviso ripetuto dopo 10 min, corto (C469: intero ogni 30 min)")
+    controlla(hook(mem, "tool", 83, dati={"tool_name": "Bash", "agent_id": "a1"}) == "", "C469: a un aiutante niente avviso")
+    controlla(hook(mem, "tool", 84, dati={"tool_name": "mcp__claude-code-remote__list_sessions", "tool_use_id": "toolu_plugin_x1"}) == "",
               "C560: chiamata di un mod (pannello) = niente avviso")
-    controlla("sottofondo" not in hook(mem, "tool", 40), "C469: 40 min, ancora corto")
-    controlla("sottofondo" in hook(mem, "tool", 51), "C469: 30 min dopo il primo intero, di nuovo intero")
+    controlla("pezzo" not in hook(mem, "tool", 85), "C469: 85 min, ancora corto")
+    controlla("pezzo" in hook(mem, "tool", 96), "C469: 30 min dopo il primo intero, di nuovo intero")
     # Fine del turno: si riparte da zero.
-    controlla(hook(mem, "stop", 28) == "", "stop: zitto")
-    controlla(hook(mem, "tool", 30) == "", "turno nuovo: zitto")
-    controlla(hook(mem, "tool", 45) == "", "turno nuovo 15 min: zitto")
-    controlla("20 min" in hook(mem, "tool", 50), "turno nuovo: avviso a 20 min dall'inizio nuovo")
+    controlla(hook(mem, "stop", 128) == "", "stop: zitto")
+    controlla(hook(mem, "tool", 130, soglia=20) == "", "turno nuovo: zitto")
+    controlla(hook(mem, "tool", 145, soglia=20) == "", "turno nuovo 15 min: zitto")
+    controlla("20 min" in hook(mem, "tool", 150, soglia=20), "turno nuovo: avviso a 20 min dall'inizio nuovo")
     # Stop perso (riavvio): dopo più di 15 min senza strumenti il turno è nuovo.
-    controlla(hook(mem, "tool", 70) == "", "pausa lunga senza stop = turno nuovo")
-    controlla(hook(mem, "tool", 85) == "", "15 min dopo la pausa: zitto")
+    controlla(hook(mem, "tool", 170, soglia=20) == "", "pausa lunga senza stop = turno nuovo")
+    controlla(hook(mem, "tool", 185, soglia=20) == "", "15 min dopo la pausa: zitto")
     # Comando lungo in primo piano (10 min fra due strumenti): stesso turno.
-    controlla("25 min" in hook(mem, "tool", 95), "10 min fra due strumenti: stesso turno")
+    controlla("25 min" in hook(mem, "tool", 195, soglia=20), "10 min fra due strumenti: stesso turno")
     # Soglia scelta da fuori (TURNO_MINUTI) e soglia sbagliata.
-    hook(mem, "stop", 96)
-    controlla(hook(mem, "tool", 100, soglia=5) == "", "soglia 5: zitto all'inizio")
-    controlla("6 min" in hook(mem, "tool", 106, soglia=5), "soglia 5: avviso a 6 min")
-    hook(mem, "stop", 107)
-    hook(mem, "tool", 110, soglia="x")
-    controlla(hook(mem, "tool", 125, soglia="x") == "", "soglia sbagliata = 20")
+    hook(mem, "stop", 196)
+    controlla(hook(mem, "tool", 200, soglia=5) == "", "soglia 5: zitto all'inizio")
+    controlla("6 min" in hook(mem, "tool", 206, soglia=5), "soglia 5: avviso a 6 min")
+    hook(mem, "stop", 207)
+    hook(mem, "tool", 210, soglia="x")
+    controlla(hook(mem, "tool", 222, soglia="x") == "" and hook(mem, "tool", 234, soglia="x") == "", "soglia sbagliata = 60")
     # Memoria rotta: niente errore, riparte.
     for f in os.listdir(mem):
         open(os.path.join(mem, f), "w").write("{rotto")
-    controlla(hook(mem, "tool", 200) == "", "memoria rotta: riparte zitto")
-    controlla(hook(mem, "tool", 210) == "", "memoria rotta: 10 min dopo zitto")
-    controlla("21 min" in hook(mem, "tool", 221), "memoria rotta: poi misura")
+    controlla(hook(mem, "tool", 300, soglia=20) == "", "memoria rotta: riparte zitto")
+    controlla(hook(mem, "tool", 310, soglia=20) == "", "memoria rotta: 10 min dopo zitto")
+    controlla("21 min" in hook(mem, "tool", 321, soglia=20), "memoria rotta: poi misura")
 
     # C9 (15/12): prova della riga scritta dal codice a fine turno: solo con l'interruttore, una volta sola.
     def fine_turno(minuto):

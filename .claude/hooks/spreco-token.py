@@ -31,6 +31,7 @@ Prova: python3 -I tools/test-spreco-token.py
 import datetime
 import glob
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -318,12 +319,12 @@ def consiglio_motore(c, mot):
 
 
 def da_solo_acceso(dati):
-    """Il modo «da solo» di questa chat è acceso? (memoria di da-solo.py: «attivo» e «fino»). Nel dubbio no: si avvisa."""
+    """Il modo «da solo» di questa chat è acceso? (da-solo.py). Nel dubbio no: si avvisa come prima."""
     try:
-        with open(os.path.join(progetto(), '.git', 'da-solo', os.path.basename(str(dati.get('session_id') or 'x')) + '.json'),
-                  encoding='utf-8') as f:
-            s = json.load(f)
-        return s.get('attivo') is True and datetime.datetime.fromisoformat(s['fino']) > datetime.datetime.now(datetime.timezone.utc)
+        s = importlib.util.spec_from_file_location('da_solo', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'da-solo.py'))
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        return m.acceso_ora(dict(dati, cwd=progetto()))
     except Exception:
         return False
 

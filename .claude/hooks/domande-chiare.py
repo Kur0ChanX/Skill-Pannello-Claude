@@ -409,6 +409,18 @@ def di_forma(testo, dati):
         return True
 
 
+def da_solo(dati):
+    """Il modo «da solo» è acceso in questa chat? (da-solo.py); nel dubbio no."""
+    try:
+        s = importlib.util.spec_from_file_location('da_solo', os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), 'da-solo.py'))
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        return m.acceso_ora(dict(dati, cwd=os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd')))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def main():
     try:
         dati = json.load(sys.stdin)
@@ -458,6 +470,8 @@ def main():
     nuova = b is not None and '🔁' not in finale
     if nuova and dati.get('stop_hook_active'):
         segna_vista(cartella_git())
+    elif not nuova and '🔁' not in finale and da_solo(dati):
+        pass  # C19 (22/12): da solo il messaggio non aspetta risposte: le vecchie tornano con la prima domanda nuova o a modo spento
     elif not dati.get('stop_hook_active') or '🔁' in finale:
         progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
         try:

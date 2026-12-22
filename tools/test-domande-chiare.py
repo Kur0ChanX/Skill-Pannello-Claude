@@ -379,6 +379,21 @@ mario_scrive()
 c, err = stop_rip(MOSTRATA)
 controlla(c == 2 and "B90" in err and "B91" not in err, "cosa mostrata e una domanda aperta: torna solo la domanda", f"{c} {err}")
 open(DAFARE, "w").write(con_b90)
+# C19 (Mario 22/12): col modo «da solo» acceso il messaggio non aspetta una risposta: le domande vecchie non lo fermano e
+# non si segnano viste; con una domanda NUOVA, o a modo spento, tornano come prima
+SOLO = os.path.join(GITDIR, "da-solo", "s.json")
+os.makedirs(os.path.dirname(SOLO), exist_ok=True)
+mario_scrive()
+json.dump({"attivo": True, "fino": "2099-01-01T00:00:00+00:00", "ultimo_mario": "2098-12-31T23:00:00+00:00"}, open(SOLO, "w"))
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "C19: da solo acceso: niente riproposta", f"{c} {err}")
+c, err = stop_rip(BUONA)
+controlla(c == 2 and "B90" in err, "C19: da solo acceso ma domanda nuova: la riproposta c'è", f"{c} {err}")
+json.dump({"attivo": False, "fino": "2099-01-01T00:00:00+00:00"}, open(SOLO, "w"))
+mario_scrive()
+c, err = stop_rip(FATTO)
+controlla(c == 2 and "B90" in err, "C19: da solo spento: la riproposta torna", f"{c} {err}")
+os.remove(SOLO)
 # C17 (Mario 21/12 21:43, «in fondo … le domande nuove per priorità … la seconda … e la terza una vecchia»): messaggio con
 # una domanda NUOVA e altre aperte: tornano anche le altre, corte, con numeri loro (21 · 22); supera la trappola 7 di C16
 mario_scrive()

@@ -2,7 +2,9 @@
 """File vecchi (hook PreToolUse Edit|Write|Bash, E319; Mario 09/11 23:38: «aggiungi una regola che stai attento a non
 prendere file vecchi non aggiornati»; prima, 23:17: «stai lavorando su un file vecchio … l'hai fatto molte volte»).
 
-Ferma Claude UNA volta per caso e sessione (al secondo tentativo passa) e dice cosa controllare. Quattro casi:
+Ferma Claude UNA volta per caso e sessione (al secondo tentativo passa) e dice cosa controllare. Una copia fatta con git
+(worktree, clone) è solo un AVVISO, il comando passa: un file vecchio lo ferma git all'unione (C19, 22/12: 20 fermate in 5
+giorni, 16 rifatte uguali, nessuna aveva preso un file vecchio). Quattro casi:
   1. ramo indietro: Edit/Write su un file che il ramo remoto (dall'ultimo `git fetch`) ha cambiato in commit che il
      ramo locale non ha ancora → prima il merge, poi si rilegge il file.
   2. gemelli: Edit/Write su un file di un gruppo «a | b» di `.claude/gemelli.txt` (lo stesso disegno in più file)
@@ -24,7 +26,7 @@ import sys
 
 TEMPO = 4  # secondi al massimo per ogni comando git (E224: l'hook resta ben sotto il suo limite)
 PERCORSI_TMP = re.compile(r'''(/tmp/[^\s'"`;|&<>()]+)''')
-NON_CONTANO = ('docs/', 'archivio/')  # cambiano a ogni scorta: non rendono vecchia una copia dell'app
+NON_CONTANO = ('docs/', 'archivio/', 'proposte/', '.claude/riassunti/', 'casa/pubblicata.json')  # diari e contatori: non rendono vecchia una copia
 VOLUTI = re.compile(r'prima|vecchi', re.I)
 MAX_ELENCO = 8
 MAX_MEMORIA = 400
@@ -147,7 +149,8 @@ def file_diversi(progetto, cartella):
 def caso_copia(progetto, cartella):
     if VOLUTI.search(os.path.basename(cartella)):
         return None
-    if os.path.exists(os.path.join(cartella, '.git')):
+    con_git = os.path.exists(os.path.join(cartella, '.git'))
+    if con_git:
         sua = git(cartella, 'rev-parse', 'HEAD')
         testa = git(progetto, 'rev-parse', 'HEAD')
         if not sua or not testa or sua == testa or git(progetto, 'cat-file', '-t', sua) != 'commit':
@@ -161,6 +164,10 @@ def caso_copia(progetto, cartella):
     if not diversi:
         return None
     impronta = hashlib.sha1('\n'.join(diversi).encode()).hexdigest()[:12]
+    if con_git:
+        return ('avviso|copia|%s|%s' % (cartella, impronta),
+                f'🕰️ Copia vecchia (E319): {cartella} {cosa}. File diversi: {elenco(diversi)}. Il comando è passato: se '
+                'lavori su uno di questi file, prima portalo alla versione di adesso; gli altri li unisce git.')
     return ('copia|%s|%s' % (cartella, impronta),
             f'🕰️ Copia vecchia (E319): {cartella} {cosa}. File diversi: {elenco(diversi)}. Se sono le tue modifiche '
             'volute o il «prima» di un confronto, rifai lo stesso comando: passa (meglio: «prima» nel nome della '
@@ -223,7 +230,12 @@ def main():
     visti = (visti + [k for k, _ in nuovi])[-MAX_MEMORIA:]
     with open(mem, 'w', encoding='utf-8') as f:
         json.dump(visti, f)
-    motivo = '\n'.join(m for _, m in nuovi) + '\nControllato e va bene così: rifai lo stesso comando, passa.'
+    fermi = [m for k, m in nuovi if '|avviso|' not in k]
+    if not fermi:
+        print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse',
+                                                 'additionalContext': '\n'.join(m for _, m in nuovi)}}, ensure_ascii=False))
+        return 0
+    motivo = '\n'.join(fermi) + '\nControllato e va bene così: rifai lo stesso comando, passa.'
     print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
                                              'permissionDecisionReason': motivo}}, ensure_ascii=False))
     return 0
