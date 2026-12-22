@@ -142,7 +142,6 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
           )
         })}
         <Box flexDirection="row" flexWrap="wrap" gap="sm" alignItems="center" marginTop="xs">
-          <Link href={c?.link || `https://claude.ai/code/${r.sessione}`}><Text color={LATI.lavoro.fondo} weight="semibold">Apri la chat ↗</Text></Link>
           {!c ? null : dove === 'dopo' || dove === 'fatte' ? tasto(`r-${r.chiave}`, 'Rimetti', () => a.rimetti(c)) : tasto(`f-${r.chiave}`, 'Fatto', () => a.fatto(c), true)}
           {!c || dove === 'dopo' || dove === 'fatte' ? null : tasto(`p-${r.chiave}`, 'Più tardi', () => a.dopo(r))}
         </Box>
@@ -157,19 +156,29 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
   const riga = (r: Riga, dove: string) => {
     const vecchia = dove !== 'lavoro' && dove !== 'fatte' && d.daUnGiorno(r.quando)
     const titolo = titoloDi(r)
+    const verbo = d.aperta === r.chiave ? 'Chiudi' : r.cosa?.tipo === 'controllo' || dove === 'fatte' ? 'Leggi' : 'Rispondi'
 
     return (
       <Box key={`b-${dove}-${r.chiave}`} flexDirection="column" flexGrow={1} justifyContent="center" backgroundColor={C.riga}>
-        <Button key={`a-${dove}-${r.chiave}`} label={titolo} plain onPress={() => a.apri(r)}>
-          <Box flexDirection="column" gap="xs" paddingX="md" paddingY="sm">
-            <Text color={C.scritta} weight="semibold" maxLines={d.aperta === r.chiave ? undefined : 2}>{titolo}</Text>
+        <Box flexDirection="row" alignItems="center" gap="md" paddingX="md" paddingY="sm">
+          <Box flexGrow={1} flexShrink={1} flexDirection="column" gap="xs">
+            <Text maxLines={d.aperta === r.chiave ? undefined : 2}><Link href={r.cosa?.link || `https://claude.ai/code/${r.sessione}`}><Text color={C.scritta} weight="semibold">{titolo}</Text><Text color={C.nota} weight="semibold">{'\u00a0↗'}</Text></Link></Text>
             <Box flexDirection="row" gap="sm" alignItems="center">
-              <Text color={tinta(r.progetto)[0]} size="footnote" weight="semibold">{nomeCorto(r.progetto)}</Text>
+              <Box flexShrink={0}><Text color={tinta(r.progetto)[0]} size="footnote" weight="semibold">{nomeCorto(r.progetto)}</Text></Box>
               <Box flexGrow={1} flexShrink={1}>{!r.cosa && dove === 'adesso' ? <Text color={C.nota} size="footnote" wrap="truncate-end">si è fermata con un errore</Text> : titolo === r.chat ? null : <Text color={C.nota} size="footnote" wrap="truncate-end">{r.chat}</Text>}</Box>
-              <Text color={vecchia ? C.ambra : C.nota} size="footnote" weight={vecchia ? 'semibold' : 'regular'} tabular>{d.tempo(r.quando)}</Text>
+              <Box flexShrink={0}><Text color={vecchia ? C.ambra : C.nota} size="footnote" weight={vecchia ? 'semibold' : 'regular'} tabular>{d.tempo(r.quando)}</Text></Box>
             </Box>
           </Box>
-        </Button>
+          {r.cosa ? (
+            <Box flexShrink={0}>
+              <Button key={`a-${dove}-${r.chiave}`} label={`${verbo}: ${titolo}`} plain onPress={() => a.apri(r)}>
+                <Box paddingX="sm" paddingY="sm" borderStyle="round" borderColor={C.filo} backgroundColor={C.bianco}>
+                  {Svg ? segno(disegnino(d.aperta === r.chiave ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>', C.scritta, 18), verbo, 18) : <Text color={C.scritta} size="footnote" weight="semibold">{verbo}</Text>}
+                </Box>
+              </Button>
+            </Box>
+          ) : null}
+        </Box>
         {d.aperta === r.chiave ? dentro(r, dove) : null}
       </Box>
     )

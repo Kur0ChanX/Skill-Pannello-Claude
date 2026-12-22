@@ -64,11 +64,17 @@ describe('il pannello montato', () => {
     expect(await cE(ui, /^Video r4 · ferma$/)).toBe(1)
     expect(await cE(ui, /^(Adesso|Ti chiedono|Al lavoro)$/)).toBe(3)
   })
+  test('il titolo di ogni riga è un link alla sua chat (C20, 22/12: «le domande cliccabili»)', async ($, on) => {
+    const ui = await apriPannello($, mondo(on))
+    const link = (await ui.findAll({ type: 'Link' })).map(x => `${x.text} ${x.props.href}`)
+    expect(link.some(x => /Disattivare una persona: cosa succede ai suoi ordini\?\s↗ https:\/\/claude\.ai\/code\/session_b$/.test(x))).toBe(true)
+    expect(link.some(x => /Video r4 · ferma\s↗ https:\/\/claude\.ai\/code\/session_a$/.test(x))).toBe(true)
+  })
   test('riga aperta: le scelte si cliccano e la risposta è copiata', async ($, on) => {
     const copie: string[] = []
     const ui = await apriPannello($, mondo(on, CHAT, copie))
     expect(await cE(ui, /Restano col suo nome/)).toBe(0)
-    await premi(ui, /^Disattivare/)
+    await premi(ui, /^(Rispondi|Leggi|Chiudi): Disattivare/)
     expect(await cE(ui, /^Restano col suo nome$/)).toBe(1)
     expect(await cE(ui, /^consiglio$/)).toBe(1)
     await premi(ui, /^2 · Passano/)
@@ -76,23 +82,23 @@ describe('il pannello montato', () => {
     expect(copie[0]).toContain('2')
     expect(copie[0]).toContain('B38')
     expect(await cE(ui, /^copiata, incollala$/)).toBe(1)
-    await premi(ui, /^Disattivare/)
+    await premi(ui, /^(Rispondi|Leggi|Chiudi): Disattivare/)
     expect(await cE(ui, /Restano col suo nome/)).toBe(0)
   })
   test('Fatto e Rimetti: la cosa va in «Fatte» e torna', async ($, on) => {
     const ui = await apriPannello($, mondo(on))
-    await premi(ui, /^Installo qui/)
+    await premi(ui, /^(Rispondi|Leggi|Chiudi): Installo qui/)
     await premi(ui, /^Fatto$/)
     expect(await cE(ui, /^2 cose ti aspettano$/)).toBe(1)
     await premi(ui, /^Fatte: 1$/)
-    await premi(ui, /^Installo qui/)
+    await premi(ui, /^(Rispondi|Leggi|Chiudi): Installo qui/)
     await premi(ui, /^Rimetti$/)
     expect(await cE(ui, /^3 cose ti aspettano$/)).toBe(1)
   })
   test('Più tardi: 4 ore, poi torna da sola', async ($, on) => {
     const orologio = mondo(on)
     const ui = await apriPannello($, orologio)
-    await premi(ui, /^Installo qui/)
+    await premi(ui, /^(Rispondi|Leggi|Chiudi): Installo qui/)
     await premi(ui, /^Più tardi$/)
     await premi(ui, /^4 ore$/)
     expect(await cE(ui, /^2 cose ti aspettano$/)).toBe(1)
@@ -116,10 +122,10 @@ describe('il pannello montato', () => {
   test('titolo lunghissimo: due righe da chiuso, intero da aperto', async ($, on) => {
     const lungo = 'Una domanda molto lunga che continua ancora e ancora '.repeat(3).trim() + '?'
     const ui = await apriPannello($, mondo(on, [{ ...CHAT[2]!, testo: `❓ DOMANDE\n**DOMANDA B9 · ${lungo}**\n1 · Sì\n2 · No` }]))
-    const riga = async () => (await ui.findAll({ type: 'Text' })).find((x: any) => /^Una domanda molto/.test(x.text))
-    expect((await riga()).props.maxLines).toBe(2)
-    await premi(ui, /^Una domanda molto/)
-    expect((await riga()).props.maxLines).toBe(undefined)
+    const corte = async () => (await ui.findAll({ type: 'Text' })).filter((x: any) => /Una domanda molto/.test(x.text) && x.props.maxLines === 2).length
+    expect(await corte()).toBe(1)
+    await premi(ui, /^(Rispondi|Leggi|Chiudi): Una domanda molto/)
+    expect(await corte()).toBe(0)
   })
   test('senza rete: niente «Niente ti aspetta» finto, dice che non riesce a leggere', async ($, on) => {
     const ui = await apriPannello($, mondo(on, CHAT, [], false))
