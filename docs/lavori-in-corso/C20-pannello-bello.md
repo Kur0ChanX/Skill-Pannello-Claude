@@ -59,4 +59,6 @@
 - 22/12 12:36 · Scelte mie: «ferma» = solo quello che dice il server (il giallo ce l'hanno tutte le chat con una domanda); sotto ogni scelta anche la sua spiegazione; `tools/test-manda-pannello.py` controlla i nomi dei clienti in tutti i file del pannello.
 - Foto dal codice vero: `archivio/C20/9`, `10`, `11` (albero vero di `ui.drawn()` tradotto in pagina da `archivio/C20/lavoro/albero.cjs`: spazi e caratteri dell'app del PC sono una stima).
 
-PUNTO ESATTO (22/12 12:36): aspetto il sì di Mario alle foto (domanda in Aspetta Mario). Poi PASSO 5: file del sì, giro intero verde sull'ultimo commit (`giro-pan3.sh`, copia nuova), 0.12.0 come la 0.11.2: ramo `claude/nifty-mendel-9r3a4n` ripreso da `main`, due commit (file: register.tsx, disegno.tsx, corsie.ts, types/index.d.ts, plugin.json, hooks.json; poi `pubblicata.json` con 6 file e il commit), PR, unione con merge, MAI squash; robot verde; lettura da fuori.
+- 22/12 16:20 · MARIO: «sì, pubblica il pannello nuovo» (B413 = 1). Giro intero del commit f02ad3b verde (92 su 92, 78 su 78), da rifare sull'ultimo.
+
+PUNTO ESATTO (22/12 12:36): PASSO 5 in corso, col sì di Mario: giro intero verde sull'ultimo commit (`giro-pan3.sh`, copia nuova), 0.12.0 come la 0.11.2: ramo `claude/nifty-mendel-9r3a4n` ripreso da `main`, due commit (file: register.tsx, disegno.tsx, corsie.ts, types/index.d.ts, plugin.json, hooks.json; poi `pubblicata.json` con 6 file e il commit), PR, unione con merge, MAI squash; robot verde; lettura da fuori.
