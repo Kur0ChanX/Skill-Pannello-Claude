@@ -97,3 +97,4 @@
 - Aspettano Mario: B6 (sessione nuova per la lettura Gemini, passi nel punto delle 09:20) e B7 (Kit 108).
 - B7 = 1 → unire `.claude/conta-minuti.py`, `tools/scegli-giro.py`, `tools/test-guardia.py`: basta il testo del kit (`tools/scarica-kit.py --leggi <file>`), confrontati il 22/12: il nome del repo si legge da origin, nessuna riga nostra da salvare. Poi via DA-UNIRE.txt, `tools/installa-kit.py`, `tools/tutte-le-prove.py`, e in `CLAUDE.md` la riga dei titoli nella forma nuova (icona, colore, nome, versione; colore = libro 📗 📒 📕).
 - Il ramo claude/kit-ramo-definitivo NON si unisce in questo: il kit entra solo con l'installatore.
+- 22/12 09:52 · la Casa ha consigliato di unire il suo ramo al posto dell'installatore. Provato con `git merge-tree`, senza unire: 95 conflitti, 820 file estranei nella PR 1, 51 righe in più in settings.json; `casa/elenco.txt` sta solo nel suo ramo, non qui né in main. Quindi NO: resta l'installatore, e B7 resta di Mario. Detto alla Casa.
