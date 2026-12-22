@@ -117,6 +117,14 @@ SVEGLIATA = [{"type": "assistant", "message": {"content": [{"type": "text", "tex
 c, out, err = lancia(voci=SVEGLIATA)
 controlla("GIÀ DETTO" in out and "- Il ponte con l'app della Spa è in coda" in out and "Aspettano te" not in out,
           "svegliata da un'altra chat: dice cosa è già detto, niente fondo", out + err)
+# C20 (Mario 22/12): domanda aperta, la chat scrive ancora → il fondo la riporta in breve
+ULTIME = os.path.join(P, ".git", "domande-ultime.json")
+json.dump({"testo": "❓ DOMANDE\n**DOMANDA B9 · Che colore?**\n1 · Blu Pro: si vede\n2 · Rosso", "segno": 1000.0}, open(ULTIME, "w"))
+c, out, err = lancia(voci=SVEGLIATA)
+controlla(out.rstrip().endswith("**🔁 ANCORA APERTA · B9 · Che colore?**\n- 1 · Blu\n- 2 · Rosso"), "domanda aperta: in breve, per ultima", out + err)
+c, out, err = lancia()
+controlla("ANCORA APERTA" not in out, "primo messaggio dopo Mario: la domanda intera, non la breve", out + err)
+os.remove(ULTIME)
 os.utime(MSG, (2000, 2000))
 c, out, err = lancia(voci=[*SVEGLIATA, {"type": "user", "message": {"role": "user", "content": "e poi?"}}])
 controlla("GIÀ DETTO" not in out and "⚠️ Aspettano te: 1 (le stesse di prima)" in out and "- " not in out[out.index("⚠️ Aspettano te"):],
