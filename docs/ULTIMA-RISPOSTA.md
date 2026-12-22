@@ -1,30 +1,27 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 08:40 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+Ho capito: vuoi sapere perché ho scritto «più piano».
 
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
+**Trovo e provo le correzioni alla stessa velocità di prima.** Rallenta solo l'uscita, perché quelle importanti aspettano il tuo sì. Esempio: stanotte ho preparato due correzioni e sono ancora ferme, mentre prima le avrei pubblicate subito. Più avanti, coi numeri in mano, potrai decidere quali correzioni piccole escono da sole: è già nel piano.
 
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
-
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
+───
+✅ **FATTO**
+- **Il progetto pubblico è segnato come creato.** Hai fatto bene a non mettere il README: deve essere vuoto.
+- **Il Kit 106 non è uscito.** Le prove complete hanno trovato un …
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
+**DOMANDA B389**
+📌 Di cosa parliamo: tre correzioni piccole al kit, già provate.
+**A cosa serve:**
+- **a)** aggiunge il file che conta i minuti alla lista del robot, ora spento: fa uscire il Kit 106;
+- **b)** il controllo dei file nuovi non si ferma più sui file che il kit crea per le domande;
+- **c)** avvisa me quando una domanda scritta a mano ha saltato il controllo della forma.
 
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
+Metto queste tre correzioni nel kit e pubblico il Kit 106?
+1 · sì, tutte e tre (consiglio)
+2 · solo la a
+3 · nessuna: tolgo anche la B388 dal prossimo kit
 
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
-
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+⚙️ Motore: Opus 5.6, resta com'è
