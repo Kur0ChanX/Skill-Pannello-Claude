@@ -70,6 +70,11 @@ try:
                    "docs/CHI-FA-COSA.md", "docs/kit-progetto/REGOLE.md.prima-del-kit",
                    "docs/ERRORI.md.prima-del-kit"):  # C511 p.7: file del kit e copie di prima del kit
         controlla(hook(prog, "Write", {"file_path": os.path.join(prog, libero)}) == "", "libero: " + libero)
+    # Pagella del 22/12: 4 fermate su 12 erano il blocco di una domanda, che scrive tools/domanda.py (docs/domande/B<n>.txt).
+    scrivi(prog, "docs/domande/B388.txt")
+    controlla(hook(prog, "Bash", {"command": "git add -A && git commit -m 'B388'"}) == "", "blocco di una domanda B<n>.txt: passa")
+    controlla("docs/domande/IDEE.md" in hook(prog, "Write", {"file_path": os.path.join(prog, "docs/domande/IDEE.md")}),
+              "altro file in docs/domande/: fermato")
     controlla(hook(prog, "Write", {"file_path": os.path.join(base, "fuori", "docs", "X.md")}) == "",
               "fuori dal progetto: passa")
 

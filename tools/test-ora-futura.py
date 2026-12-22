@@ -101,7 +101,7 @@ git(d, 'merge', '-q', '--no-ff', '-m', 'unione', 'altra')
 controlla(esito(d)[1] == '', 'ultimo commit = unione (lavoro di un\'altra chat): silenzio')
 rc, out = esito(tempfile.mkdtemp())
 controlla(rc == 0 and out == '', 'cartella senza git: silenzio, uscita 0')
-rc, out = esito('.', ingresso='non è json')
+rc, out = esito(tempfile.mkdtemp(), ingresso='non è json')
 controlla(rc == 0 and out == '', 'ingresso rotto: silenzio, uscita 0')
 
 # C6 01-5: i falsi allarmi veri del 12-13/12, e gli orari davvero sbagliati che devono ancora dare l'avviso

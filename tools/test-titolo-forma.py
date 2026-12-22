@@ -62,10 +62,10 @@ with tempfile.TemporaryDirectory() as d:
     prova('formato vecchio', '🟡 🧪⭐ Import clienti 1:08 · #465', False, cartella=d)
     prova('numero in fondo', '🟢 🧪 Principale · kit titoli · 465', False, cartella=d)
     prova('con la P', '🟩 🧪 Dov\'è P8 · cose ospiti', False, cartella=d)
-    prova('cerchio su un\'altra catena', '🟡 🧪 Dov\'è 8 · da ridare', False, cartella=d)
-    prova('forma di un\'altra catena', '🟨 🧪 Scorte 68 · cambio lenzuola', False, cartella=d)
-    prova('Atlante coi libri (forma vecchia)', '📗 🧪 Atlante 56 · correzioni', False, cartella=d)
-    prova('quadrato sulla principale', '🟩 🧪 Principale 466 · kit', False, cartella=d)
+    prova('cerchio su un\'altra catena: lo gira l\'hook', '🟡 🧪 Dov\'è 8 · da ridare', True, cartella=d, dice='"title": "🧪 🟡 Dov\'è 8 · da ridare"')
+    prova('forma di un\'altra catena: lo gira l\'hook', '🟨 🧪 Scorte 68 · cambio lenzuola', True, cartella=d, dice='"title": "🧪 🟡 Scorte 68 · cambio lenzuola"')
+    prova('Atlante coi libri (forma vecchia): lo gira l\'hook', '📗 🧪 Atlante 56 · correzioni', True, cartella=d, dice='"title": "🧪 🟢 Atlante 56 · correzioni"')
+    prova('quadrato sulla principale: lo gira l\'hook', '🟩 🧪 Principale 466 · kit', True, cartella=d, dice='"title": "🧪 🟢 Principale 466 · kit"')
     prova('troppe parole', '🟢 🧪 Principale 466 · import dei clienti di tutti', False, cartella=d)
     prova('senza nome della catena', '🟢 🧪 466 · kit', False, cartella=d)
     prova('nome di due parole', '🟢 🧪 Chat principale 466 · kit', False, cartella=d)
@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as d:
     prova('C18: nome di più parole scritto nella tabella', '📗 🧪 Casa del Kit 2 · piano del kit', True, cartella=d)
     prova('C18: più parole col ❓', '📒 🧪 Casa del Kit 2 ❓1 · scegli strada', True, cartella=d)
     prova('C18: più parole NON nella tabella', '📗 🧪 Casa del Bosco 2 · piano', False, cartella=d)
-    prova('C18: più parole, forma sbagliata', '🟩 🧪 Casa del Kit 2 · piano', False, cartella=d)
+    prova('C18: più parole, forma sbagliata: lo gira l\'hook', '🟩 🧪 Casa del Kit 2 · piano', True, cartella=d, dice='"title": "🧪 🟢 Casa del Kit 2 · piano"')
     prova('vecchio ✅', '✅ 🧪 Principale 465 · fatto', False, cartella=d)
     prova('senza icona', '🟢 Principale 466 · kit', False, cartella=d)
     prova('❓N col verde (domande aperte, C454)', '🟢 🧪 Principale 535 ❓5 · colori Planner', True, cartella=d)
@@ -87,12 +87,12 @@ with tempfile.TemporaryDirectory() as d:
     prova('❓0', '🟢 🧪 Principale 466 ❓0 · colori', False, cartella=d)
     # C469 rapporto 15 voce 5: Forma «libri (riserva)» (le catene coi libri): il controllo vale anche per loro
     prova('Risparmio coi libri (riserva)', '📗 🧪 Risparmio 11 · rapporto 12', True, cartella=d)
-    prova('Risparmio coi cerchi', '🟢 🧪 Risparmio 11 · rapporto 12', False, cartella=d)
-    prova('Risparmio con le stelle', '✳️ 🧪 Risparmio 11 · rapporto 12', False, cartella=d)
+    prova('Risparmio coi cerchi: lo gira l\'hook', '🟢 🧪 Risparmio 11 · rapporto 12', True, cartella=d, dice='"title": "🧪 🟢 Risparmio 11 · rapporto 12"')
+    prova('Risparmio con le stelle: lo gira l\'hook', '✳️ 🧪 Risparmio 11 · rapporto 12', True, cartella=d, dice='"title": "🧪 🟢 Risparmio 11 · rapporto 12"')
     vuota = os.path.join(d, 'vuota')
     os.makedirs(vuota)
     prova('senza tabella, catena nuova coi libri', '📒 🧪 Cantina 1 · scegli vini', True, cartella=vuota)
-    prova('senza tabella, cerchi a una catena nuova', '🟢 🧪 Cantina 1 · scegli vini', False, cartella=vuota)
+    prova('senza tabella, cerchi a una catena nuova: lo gira l\'hook', '🟢 🧪 Cantina 1 · scegli vini', True, cartella=vuota, dice='"title": "🧪 🟢 Cantina 1 · scegli vini"')
     # B311 (Mario 10/12 «solo concierge e r», «diamogli un nome e una versione»): dopo un riassunto «Nome r<N>»
     prova('B311 versione dopo il riassunto', '📗 🧪 Risparmio r3 · rapporto 12', True, cartella=d)
     prova('B311 versione con domande', '📒 🧪 Risparmio r12 ❓2 · rapporto 12', True, cartella=d)
@@ -125,6 +125,31 @@ with tempfile.TemporaryDirectory() as d:
         cont = json.load(f)
     prova('Compattazione Ynoy: contatore r2, nessuna riservata' if cont.get('r') == 2 and not cont.get('prossima') else f'Compattazione Ynoy: contatore {cont}',
           '🟢 🧪 Main r2 · lavoro', cont.get('r') == 2 and not cont.get('prossima'), cartella=y, sid='cse_S2')
+
+# Forma nuova (Mario 22/12/2026): icona, colore nella forma del progetto, sigla davanti a Main; scelte in .claude/progetto.json
+def del_progetto(d, conf, repo='/finto/uno/ABC.git'):
+    for c in ('.claude', '.git', 'docs'):
+        os.makedirs(os.path.join(d, c), exist_ok=True)
+    with open(os.path.join(d, '.git', 'config'), 'w', encoding='utf-8') as f:
+        f.write(f'[remote "origin"]\n\turl = {repo}\n')
+    with open(os.path.join(d, '.claude', 'progetto.json'), 'w', encoding='utf-8') as f:
+        json.dump({'titoli': conf} if conf else {}, f)
+    with open(os.path.join(d, 'docs', 'CHI-FA-COSA.md'), 'w', encoding='utf-8') as f:
+        f.write(CHI)
+    return d
+
+
+with tempfile.TemporaryDirectory() as d:
+    abc, kit = del_progetto(os.path.join(d, 'a'), None), del_progetto(os.path.join(d, 'b'), {'forma': 'libri', 'capo': 'Casa del Kit'})
+    prova('nuova: giusta, niente da girare', '🔔 🟢 ABC Main 68 ❓9 · Kit 105', True, cartella=abc)
+    prova('nuova: dalla forma di prima, con la sigla', '🟢 🔔 Main 68 ❓9 · Kit 105', True, cartella=abc, dice='"title": "🔔 🟢 ABC Main 68 ❓9 · Kit 105"')
+    prova('nuova: la parallela prende la forma del progetto', '💛 🔔 Magazzino 48 · aspetta dominio', True, cartella=abc, dice='"title": "🔔 🟡 Magazzino 48 · aspetta dominio"')
+    prova('nuova: la forma scelta dal progetto', '🧩 🟡 Casa del Kit 39 ❓1 · Kit 107', True, cartella=kit, dice='"title": "🧩 📒 Casa del Kit 39 ❓1 · Kit 107"')
+    prova('nuova: «Main» dove la capo ha un altro nome', '🧩 📗 Main 5 · lettura video', False, cartella=kit, dice='«Casa del Kit»')
+    prova('nuova: Skill nello stesso progetto', '🧩 📗 Skill 5 · lettura video', True, cartella=kit)
+    prova('nuova: sigla davanti a una parallela', '🔔 🟢 ABC Magazzino 48 · foto', False, cartella=abc)
+    prova('nuova: chat nuova', '🟢 🔔 Main 69 · menu', True, 'mcp__claude-code-remote__create_session', abc, dice='"title": "🔔 🟢 ABC Main 69 · menu"')
+    prova('nuova: chat di un altro progetto, non tocco', '🧩 📗 Skill 5 · lettura video', True, cartella=abc, sid='session_S1', bersaglio='session_S2')
 
 # C6 01-1 (in prova): con .claude/progetto.json › "titolo_auto": {"segno": true} il « ❓N» sbagliato lo corregge l'hook
 # (updatedInput) invece di farlo scoprire allo Stop. Interruttore spento (di serie): uscita vuota, come oggi.
@@ -177,13 +202,13 @@ with tempfile.TemporaryDirectory() as d:
         return c
 
     acceso, assente, falso = finta('acceso', True), finta('assente', None), finta('falso', False)
-    GIALLO, GIALLO1 = '🟡 🧩 Main r4 · progetto privato', '🟡 🧩 Main r4 ❓1 · progetto privato'
-    VERDE, VERDE1 = '🟢 🧩 Main r4 · progetto privato', '🟢 🧩 Main r4 ❓1 · progetto privato'
+    GIALLO, GIALLO1 = '🧩 🟡 Main r4 · progetto privato', '🧩 🟡 Main r4 ❓1 · progetto privato'
+    VERDE, VERDE1 = '🧩 🟢 Main r4 · progetto privato', '🧩 🟢 Main r4 ❓1 · progetto privato'
     auto('01-1: giallo senza ❓ e una riga sua → l\'hook mette ❓1 (updatedInput)', GIALLO, GIALLO1, acceso)
     auto('01-1: interruttore assente → come oggi (uscita vuota)', GIALLO, '', assente)
     auto('01-1: interruttore false → come oggi (uscita vuota)', GIALLO, '', falso)
     auto('01-1: giallo già giusto → niente', GIALLO1, '', acceso)
-    auto('01-1: giallo con ❓2 e una riga sola → ❓1', '🟡 🧩 Main r4 ❓2 · progetto privato', GIALLO1, acceso)
+    auto('01-1: giallo con ❓2 e una riga sola → ❓1', '🧩 🟡 Main r4 ❓2 · progetto privato', GIALLO1, acceso)
     auto('01-1: verde, ha già chiesto in chat → ❓1', VERDE, VERDE1, acceso, voci=[HA_CHIESTO])
     auto('01-1: verde, mai chiesto in chat (C536) → non tocco, giudica lo Stop', VERDE, '', acceso)
     auto('01-1: verde con ❓1, mai chiesto in chat → non lo tolgo', VERDE1, '', acceso)
@@ -193,15 +218,15 @@ with tempfile.TemporaryDirectory() as d:
     # C19 T1 D3: «r<N>» = la stessa chat dopo un riassunto: la riga r4 conta anche per la r5 (prima: niente); la riga
     # «Principale 5» (numero semplice) no.
     r5, r6 = finta('r5', True, r=5), finta('r6', True, r=6, base=6)
-    auto('01-1: riga di un\'altra versione (r4) per la r5 → ❓1', '🟡 🧩 Main r5 · progetto privato',
-         '🟡 🧩 Main r5 ❓1 · progetto privato', r5)
-    auto('01-1: r6, righe r4 e 5 → niente', '🟡 🧩 Main r6 · progetto privato', '', r6)
+    auto('01-1: riga di un\'altra versione (r4) per la r5 → ❓1', '🧩 🟡 Main r5 · progetto privato',
+         '🧩 🟡 Main r5 ❓1 · progetto privato', r5)
+    auto('01-1: r6, righe r4 e 5 → niente', '🧩 🟡 Main r6 · progetto privato', '', r6)
     auto('01-1: titolo di un\'altra sessione → non tocco', GIALLO, '', acceso, bersaglio='session_ALTRA')
-    auto('01-1: rosso → niente', '🔴 🧩 Main r4 · chiusa', '', acceso)
-    auto('01-1: create_session non si corregge mai (C536)', '🟡 🧩 Main r5 · nuova', '', acceso,
+    auto('01-1: rosso → niente', '🧩 🔴 Main r4 · chiusa', '', acceso)
+    auto('01-1: create_session non si corregge mai (C536)', '🧩 🟡 Main r5 · nuova', '', acceso,
          strumento='mcp__claude-code-remote__create_session')
     auto('01-1: "segno": "allow" → anche permissionDecision allow', GIALLO, GIALLO1, finta('allow', 'allow'), permesso='allow')
-    prova('01-1: interruttore acceso, forma sbagliata → nega come prima', '🟡 🧩 Main r4 ❓ · progetto privato', False,
+    prova('01-1: interruttore acceso, forma sbagliata → nega come prima', '🧩 🟡 Main r4 ❓ · progetto privato', False,
           cartella=acceso, sid='cse_S9', bersaglio='session_S9', dice='C454')
 
 print('Tutto verde' if not errori else f'ERRORI: {errori}')

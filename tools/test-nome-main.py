@@ -60,7 +60,7 @@ controlla('"deny"' in out and "Main r7" in out and "Catene" in out, "«Principal
 out = titolo(P, "🟢 🧪 Main r1 · colori")
 controlla('"deny"' in out and "Main r7" in out, "la versione non riparte da 1", out)
 out = titolo(P, "🟩 🧪 Main r7 · colori")
-controlla('"deny"' in out and "cerchi" in out, "«Main» usa i cerchi", out)
+controlla('"deny"' not in out and "🧪 🟢 Main r7 · colori" in out, "la forma è del progetto: la gira l'hook (Mario 22/12)", out)
 out = titolo(P, "🟢 🧪 Main r7 ❓1 · colori")
 controlla('"deny"' not in out, "col segno delle domande passa", out)
 out = dentro(P, "titolo-giallo.py", "r = m.righe_aspetta(sys.argv[1] and '.'); print(m.segno_domande('🟡 🧪 Main r7 · colori', r, progetto='.'))")

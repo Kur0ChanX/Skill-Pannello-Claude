@@ -73,16 +73,23 @@ def blocco(testo):
 DA_FARE = re.compile(r'^[\s>*#_]*👉[^\n]*DA FARE TU', re.M)
 
 
-def manca_a_cosa_serve(testo):
-    """kit 37.2 (da un altro progetto, Mario «regola per tutti i progetti ed account»): il blocco «👉 DA FARE TU» (fino a
-    «───» o alla fine) parte da «A cosa serve: …». → True se manca."""
+def blocco_da_fare(testo):
+    """→ il blocco «👉 DA FARE TU» (fino a «───» o alla fine) senza i riquadri di codice; '' se non c'è."""
     pulito = BLOCCHI_CODICE.sub(' ', testo)
     m = DA_FARE.search(pulito)
     if not m:
-        return False
+        return ''
     resto = pulito[m.start():]
     fine = FINE.search(resto)
-    pezzo = resto[:fine.start()] if fine else resto
+    return resto[:fine.start()] if fine else resto
+
+
+def manca_a_cosa_serve(testo):
+    """kit 37.2 (da un altro progetto, Mario «regola per tutti i progetti ed account»): il blocco «👉 DA FARE TU» (fino a
+    «───» o alla fine) parte da «A cosa serve: …». → True se manca."""
+    pezzo = blocco_da_fare(testo)
+    if not pezzo:
+        return False
     # C16 trappola 4 (21/12): una cosa riproposta («🔁», tools/riproponi.py) ha avuto il suo «A cosa serve» quando è nata
     return '🔁' not in pezzo and not re.search(r'a cosa serve', pezzo, re.I)
 
@@ -251,7 +258,8 @@ def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
     if not titoli or (sid and (not bersagli or bersagli[0].split('_', 1)[-1] != sid)):
         return '', ''  # titolo di un'altra chat: le sue righe non sono mie
     r = subprocess.run([sys.executable, '-I', os.path.join(qui, '..', '..', 'tools', 'riproponi.py'), '--titolo', titoli[-1],
-                        '--progetto', progetto, '--nuove', ','.join(nuove)], capture_output=True, text=True, timeout=30)
+                        '--progetto', progetto, '--nuove', ','.join(nuove),
+                        '--mostrate', ','.join(re.findall(r'\bB(\d+)\b', blocco_da_fare(finale)))], capture_output=True, text=True, timeout=30)
     with open(vista, 'w', encoding='utf-8') as f:
         json.dump({'segno': segno}, f)
     return (r.stdout.strip(), r.stderr.strip()) if r.returncode == 0 else ('', '')
@@ -357,13 +365,23 @@ def numeri_della_chat(progetto):
         return set()
 
 
+def pagina_qui(progetto):
+    """B386 (Mario 22/12): False se `.claude/progetto.json` dice "pagina_da_fare": "altro account" (come foto-chieste.py):
+    la scheda da qui non si può scrivere, quindi non si chiede. Senza la chiave, o col file rotto, si chiede."""
+    try:
+        with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
+            return json.load(f).get('pagina_da_fare', True) is True
+    except (OSError, ValueError, AttributeError):
+        return True
+
+
 def schede_mancanti(finale, percorso, progetto):
     """E53: → numeri delle domande NUOVE di questa chat («DOMANDA B<n>» nel blocco, numero preso da questa chat) senza
     una chiamata allo strumento della pagina con «B<n>» nel registro; vuoto = va bene (anche con «non è nella pagina»)."""
     b = blocco(finale)
     # C16 trappola 5 (21/12): una domanda riproposta («🔁») ha avuto la sua scheda, o la nota, quando è nata
     b = parte_nuova(b)
-    if b is None or 'non è nella pagina' in finale.lower():
+    if b is None or 'non è nella pagina' in finale.lower() or not pagina_qui(progetto):
         return []
     nostri = numeri_della_chat(progetto)
     nuovi = [n for n in dict.fromkeys(NUMERO_DOMANDA.findall(b)) if n in nostri]
@@ -491,5 +509,10 @@ def main():
 if __name__ == '__main__':
     try:
         sys.exit(main())
-    except Exception:
+    except Exception as guasto:  # noqa: BLE001
+        try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+            with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+                g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+        except Exception:  # noqa: BLE001
+            pass
         sys.exit(0)

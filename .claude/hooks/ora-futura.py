@@ -118,10 +118,18 @@ def main():
                      'Se è un programma voluto: scrivilo («entro le», «programmata alle», «stima») o ignora.')
             print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': testo}},
                              ensure_ascii=False))
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception:  # noqa: BLE001  (lo scrive la coda qui sotto)
+        raise
     return 0
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as guasto:  # noqa: BLE001
+        try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+            with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+                g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+        except Exception:  # noqa: BLE001
+            pass
+        sys.exit(0)

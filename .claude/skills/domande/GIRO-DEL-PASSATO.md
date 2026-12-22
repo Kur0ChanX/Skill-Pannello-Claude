@@ -23,3 +23,4 @@ App grande: un gruppo di schermate per turno, segnando dove sono arrivato nel fi
 
 ## 4 · A Mario
 Una tabella: quante a metà, mai iniziate, rotte, in attesa di lui, e quelle che toglierei (numerate); poi il «📋 Piano di lavoro» intero. Comincio dalla prima riga senza aspettare, salvo le 🛑.
+- **Finito il giro si parte**: le voci scritte da questa chat sono il suo lavoro, e la chat le fa da sola in ordine (skill `domande` «Piano di lavoro», «Va avanti da solo»). A Mario una riga: quante voci, quale comincia adesso, quali aspettano lui.

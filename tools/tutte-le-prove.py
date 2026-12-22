@@ -39,7 +39,10 @@ def lancia(percorso, tempo, radice):
     inizio = time.monotonic()
     with tempfile.TemporaryFile() as uscita:
         p = subprocess.Popen([sys.executable, "-I", percorso], stdin=subprocess.DEVNULL, stdout=uscita,
-                             stderr=subprocess.STDOUT, cwd=radice, start_new_session=True)
+                             stderr=subprocess.STDOUT, cwd=radice, start_new_session=True,
+                             # senza la cartella del progetto vero: gli hook rotti apposta dalle prove non sporcano il suo
+                             # .git/hook-guasti.log (B385), e il giro è uguale lanciato a mano o da un hook
+                             env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
         with _lucchetto:
             _vivi.add(p)
         scaduto = False

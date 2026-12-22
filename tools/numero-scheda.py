@@ -158,6 +158,10 @@ def prendi(radice, numero):
 
 if __name__ == "__main__":
     argomenti = [a for a in sys.argv[1:] if a != "--guarda"]
+    if any(a.startswith("-") for a in argomenti):  # «--help» o un'opzione sbagliata non è una cartella (22/12/2026)
+        print("uso: python3 -I tools/numero-scheda.py [cartella del progetto] [--guarda]\n"
+              "stampa il prossimo numero B libero e lo prende; --guarda: lo stampa e basta")
+        sys.exit(0 if set(argomenti) <= {"--help", "-h"} else 2)
     radice = argomenti[0] if argomenti else "."
     lontano, altri, avviso = su_github(radice)
     for n, nome in doppi(radice, altri):

@@ -152,4 +152,14 @@ controlla("C12-preferenze.md:5 · " not in txt or txt.index("C12-preferenze.md:2
 controlla("B363" not in txt and "solo appunti" not in txt, "E62: tema diverso o riga senza risposta di Mario: no", txt)
 controlla("TEMA" not in rip.da_controllare(riga_c, G), "E62: nessuna risposta sullo stesso tema: niente blocco TEMA")
 controlla("TEMA" not in rip.da_controllare(riga_t.replace("B365", "B361"), G), "E62: la riga della stessa domanda non conta")
+# 22/12: B384-B387 scritte a mano in «0. Aspetta Mario» (senza tools/domanda.py) sono uscite la PRIMA volta come «🔁»,
+# e i controlli di forma saltano ciò che ha «🔁»: chi ripropone lo deve sapere (stderr, mai un fermo)
+righe(f"- {_g(0)} · 📒 Casa del Kit r3 · 📮 B95 · ❓ C17, Tengo il file? 1 · sì (consiglio) · 2 · no")
+giro_da_capo()
+c, out, err = lancia("--guarda")
+controlla("MAI CHIESTA? B95" in err and "MAI CHIESTA" not in out, "domanda senza docs/domande/B<n>.txt: avviso su stderr", err)
+with open(os.path.join(P, "docs", "domande", "B95.txt"), "w", encoding="utf-8") as f:
+    f.write("DOMANDA B95\n📌 Di cosa parliamo: tengo il file?\n1 · sì (consiglio)\n2 · no\n")
+c, out, err = lancia("--guarda")
+controlla("B95" in out and "MAI CHIESTA" not in err, "domanda col suo blocco: nessun avviso", err)
 print(f"OK: {ok_n} controlli")
