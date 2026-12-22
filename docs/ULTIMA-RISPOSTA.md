@@ -1,11 +1,9 @@
-# Ultima risposta di Claude (22/12/2026 23:29 ora italiana)
+# Ultima risposta di Claude (22/12/2026 23:47 ora italiana)
 
-Ho capito: tutte le correzioni del secondo gruppo entrano nel Kit 122.
+Ho capito: la correzione della sveglia entra nel Kit 122, poi continuo da solo.
 
 ✅ **FATTO**
 
-- **Correzioni applicate:** da adesso valgono in questo progetto e sono su GitHub. Agli altri progetti arrivano col Kit 122.
-- **Kit 122 già collaudato:** prove tutte verdi, 93 qui e 79 in un progetto finto. Il controllo che decide se il kit può uscire dice «da pubblicare: verde».
-- **Un intoppo evitato:** il tuo sì non era ancora nell'archivio dei messaggi. Domani il kit sarebbe rimasto fermo senza avvisare nessuno. L'ho sistemato stasera.
-
-**Adesso mi fermo fino a domani.** Il resto del lavoro urgente ha …
+- **Sveglia con l'orario corretta:** prima il controllo calcolava da solo quando suonava, e sbagliava. Ora legge l'ora vera nella risposta della piattaforma.
+- **Altri tre casi sistemati:** una sveglia rifiutata, una cancellata e un promemoria lontano (per esempio fra 2 giorni) contavano come «riparto da sola». La chat poteva restare ferma senza dirtelo.
+- **Prova dal vero:** ho rimesso la sveglia di domani con l'orario. Il controllo vecchio la leggeva «stasera alle 23:49», quello nuovo legge …
