@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 01:17 · 01WTjqUtM4X1
-Togliere le frasi lunghe e togliere i codici dalle chat implica qualcosa a livello di lucidità e di chiarezza nella lettura tua?
-
-## 2026-12-22 01:23 · 01WTjqUtM4X1
-Ma domanda, ma perché devi togliere le frasi lunghe? Perché? Qual è il problema di lasciarle?
-
-## 2026-12-22 01:31 · 01WTjqUtM4X1
-1 solo se non crea nessun problema togliere quelle cose
-
 ## 2026-12-22 01:40 · 01WTjqUtM4X1
 preparami il link per il progetto pubblico vuoto
 
@@ -123,3 +114,12 @@ sì, pubblica il pannello nuovo
 
 ## 2026-12-22 16:20 · 01WTjqUtM4X1
 e continua da solo
+
+## 2026-12-22 16:46 · 01WTjqUtM4X1
+mi piace molto le chat cliccabili e mi piacerebbe avere anche le domande cliccabili e ti manda nella chat e nella pagina della domanda completa
+
+## 2026-12-22 16:48 · 01WTjqUtM4X1
+anche nelle sessioni non solo pannello
+
+## 2026-12-22 16:48 · 01WTjqUtM4X1
+come hai fatto qui ma migliorando ulteriormente
