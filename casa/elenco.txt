@@ -13,6 +13,7 @@ uguale  .claude/hooks/chiave-ambiente.py
 uguale  .claude/hooks/controlla-js.py
 uguale  .claude/hooks/controlla-nuova-sessione.py
 uguale  .claude/hooks/da-solo.py
+uguale  .claude/hooks/domanda-codice.py
 uguale  .claude/hooks/domande-chiare.py
 uguale  .claude/hooks/fermo-fable.py
 uguale  .claude/hooks/file-nuovi.py
@@ -121,6 +122,7 @@ uguale  tools/test-controlla-js.py
 uguale  tools/test-controlla-nuova-sessione.py
 uguale  tools/test-controlli-rotti.py
 uguale  tools/test-da-solo.py
+uguale  tools/test-domanda-codice.py
 uguale  tools/test-domanda.py
 uguale  tools/test-domande-chiare.py
 uguale  tools/test-fermo-fable.py

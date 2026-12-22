@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+# Prova di .claude/hooks/domanda-codice.py (chiamato da da-solo.py prompt): «B400» da solo rimette in chat la domanda senza
+# svegliare il motore; con le foto, o se il testo non si trova, parte il motore con la nota giusta. Progetto finto.
+import json, os, subprocess, sys, tempfile
+
+QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HOOK = os.path.join(QUI, '.claude', 'hooks', 'da-solo.py')
+rossi = []
+
+
+def controlla(cond, nome):
+    print(('ok ' if cond else 'ERRORE: ') + nome)
+    if not cond:
+        rossi.append(nome)
+
+
+def scrivi(percorso, testo):
+    os.makedirs(os.path.dirname(percorso), exist_ok=True)
+    with open(percorso, 'w', encoding='utf-8') as f:
+        f.write(testo)
+
+
+with tempfile.TemporaryDirectory() as d:
+    domanda = lambda c, t: f'❓ DOMANDE\n**DOMANDA {c} · {t}?**\n📌 Di cosa parliamo: prova.\n1 · Sì\n2 · No\n\n💡 Consiglio: la 1, perché basta.'
+    scrivi(f'{d}/docs/domande/B400.txt', domanda('B400', 'Che colore'))
+    scrivi(f'{d}/docs/domande/B401.txt', domanda('B401', 'Che forma'))
+    scrivi(f'{d}/docs/DA-FARE.md', '## 0. Aspetta Mario\n- 22/12 · 📮 B400 · ❓ colore\n')
+    scrivi(f'{d}/docs/DA-FARE-FATTE.md', '- 22/12 · 📮 B401 · ❓ forma ✅ Mario 22/12 20:36: «401 1»\n')
+    scrivi(f'{d}/archivio/colori.jpg', 'x')
+    riga = lambda tipo, pezzi: json.dumps({'type': tipo, 'message': {'content': pezzi}}, ensure_ascii=False, separators=(',', ':'))
+    testo = lambda t: [{'type': 'text', 'text': t}]
+    registro = f'{d}/registro.jsonl'
+    scrivi(registro, '\n'.join([
+        riga('user', testo('fammi vedere')),
+        riga('assistant', [{'type': 'tool_use', 'name': 'SendUserFile', 'input': {'files': ['archivio/colori.jpg', 'note.txt']}}]),
+        riga('assistant', testo(domanda('B500', 'Quale foto') + '\n\n⚙️ Motore: resta')),
+        riga('user', testo('altro')),
+        riga('assistant', testo(domanda('B501', 'Solo in chat') + '\n───\n📋 Piano')),
+        riga('assistant', testo('⚠️ Aspettano te: 1\n- B502 · nominata e basta\nResta la **DOMANDA B501**, sopra.'))]))
+
+    def manda(p, **altro):
+        r = subprocess.run([sys.executable, '-I', HOOK, 'prompt'], input=json.dumps({'session_id': 's', 'prompt': p, 'transcript_path': registro, **altro}),
+                           capture_output=True, text=True, env={**os.environ, 'CLAUDE_PROJECT_DIR': d}, timeout=20)
+        try:
+            return json.loads(r.stdout)
+        except ValueError:
+            return {}
+    nota = lambda r: (r.get('hookSpecificOutput') or {}).get('additionalContext', '')
+
+    for p in ('B400', 'b 400?', 'domanda B400', '400', ' B400. '):
+        r = manda(p)
+        controlla(r.get('decision') == 'block' and 'Che colore' in r['reason'] and '1 · Sì\n\n2 · No' in r['reason'] and 'scrivi: B400 1' in r['reason'], f'«{p}»: la domanda torna intera, motore fermo')
+    r = manda('B401')
+    controlla(r.get('decision') == 'block' and 'Hai già risposto: Mario 22/12 20:36: «401 1»' in r['reason'] and 'Per rispondere' not in r['reason'], 'già risposta: lo dice, e non chiede di rispondere')
+    r = manda('B400 e B501')
+    controlla(r.get('decision') == 'block' and 'Che colore' in r['reason'] and 'Solo in chat' in r['reason'] and '📋' not in r['reason'], 'due domande insieme; quella solo in chat viene dal registro')
+    for p in ('B400 1', '423 1', '1', '21', '999', 'B400 non mi piace', 'metti B400 nel kit', 'vai'):
+        r = manda(p)
+        controlla(r.get('decision') is None and 'rivedere una domanda' not in nota(r) and 'Non trovo il testo' not in nota(r), f'«{p}»: è una risposta o un ordine, arriva alla chat')
+    r = manda('B500')
+    controlla(r.get('decision') is None and 'archivio/colori.jpg' in nota(r) and 'note.txt' not in nota(r) and 'Quale foto' in nota(r), 'domanda con foto: parte il motore, con testo e foto da rimandare')
+    r = manda('B502')
+    controlla(r.get('decision') is None and 'Non trovo il testo di B502' in nota(r), 'testo che non si trova: il motore lo cerca, mai una domanda inventata')
+    controlla(manda('B400', agent_id='a1') == {}, 'il messaggio a un aiutante non è di Mario')
+
+print(f'Domanda a richiesta: {"TUTTO VERDE" if not rossi else str(len(rossi)) + " ROSSI"}')
+sys.exit(1 if rossi else 0)
