@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 18:12 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 18:22 ora italiana)
 
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" Guarda, esamina un po' il video, esamina se ci sono anche altri errori, però i link, quelli blu, come vedi, clicco ma non aprono proprio, cioè nessuno funziona, guarda, mi aprono anche pagine, boh, non lo so.
+No, la domanda mi interessa in fondo alla pagina. Per la domanda B416, ok, per il computer nessun problema, per il telefonino come funziona?
