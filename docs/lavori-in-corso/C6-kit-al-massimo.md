@@ -193,3 +193,4 @@
 
 ## Diario
 - 22/12 08:32 · MARIO 22/12 (risposta alla B387, parole intere): «b387 1» = pubblicare il pannello Sessioni 0.11.1. In corso: prove, poi PR verso main col solo pannello.
+- 22/12 08:35 · Pannello 0.11.1 PUBBLICATO (B387 = 1): PR 2, unione normale 53101dc su main (due commit: codice c7f03f4, puntatore 21b2e09), scaricato da fuori; main unito nel ramo. Errore mio per strada: un «cd» fallito e il comando andato avanti (come E42, E52), commit col titolo sbagliato corretto prima dell'invio; da allora «set -e» in testa ai comandi che salvano.
