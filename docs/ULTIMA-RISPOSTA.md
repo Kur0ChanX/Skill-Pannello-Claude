@@ -1,8 +1,17 @@
-# Ultima risposta di Claude (22/12/2026 17:53 ora italiana)
+# Ultima risposta di Claude (22/12/2026 18:43 ora italiana)
 
-✅ **Correzione: RVC è già al Kit 114, non ferma al 108.** Me l'ha appena scritto la sua chat: il mio numero era vecchio. Mi chiedeva a che kit sono gli altri progetti e le ho risposto. Il giro negli altri progetti non è ancora finito.
+Il comando di prova adesso è attivo in questa chat.
 
-👉 **DA FARE TU** · A cosa serve: sbloccare Jona, che sta unendo la sua versione 128.
-Apri [Main r9 · conferma il permesso](https://claude.ai/code/[segreto tolto dalla scorta]): c'è una finestra che aspetta il tuo sì o no. Prima leggi cosa chiede.
+👉 **DA FARE TU** (B418)
+A cosa serve: sapere se nell'elenco delle domande, dal telefono, posso mettere i link da toccare.
 
-⚠️ **ATTENZIONE** · Token: il turno di prima è stato pesante, 115 mila token in più, per colpa delle prove del …
+1. Qui, dal telefono, scrivi e invia:
+```
+/provalink
+```
+2. Escono tre righe: **A**, **B** e **C**. Tocca il link di ognuna. A e C portano alla chat «Main» di RVC, B alla «Main» di Jona.
+3. Dimmi quali si aprono, per esempio «A e B sì, C no». Se non se ne apre nessuna, scrivi «nessuna» o manda la foto.
+
+Intanto vado avanti con l'elenco: la tua risposta mi serve solo per la forma dei link.
+
+⚙️ Motore: Opus 5.6, resta …
