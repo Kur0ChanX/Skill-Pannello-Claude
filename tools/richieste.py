@@ -12,6 +12,7 @@ richiesta); una richiesta resta aperta finché non è «fatta» con una prova ch
              messaggio che la ritira) · unita "…" "GG/MM HH:MM" (è la stessa richiesta di quel messaggio, che ha la sua
              riga: nel piano Mario la legge una volta sola) · passata "…" "<chat> · session_…" · niente "…" "<motivo, 2-4 parole>" (domanda, saluto)
     aperte:  coda "…" (non iniziata) · metà "…" "<prova della parte fatta>" · aspetta "…" "<domanda B… o cosa serve da Mario>"
+             · dopo "…" "GG/MM HH:MM" (ferma finché quella richiesta è aperta; chiusa quella, torna libera da sola)
              Cosa manca sta scritto UNA volta sola, nella voce di docs/DA-FARE.md che porta la stessa data e ora «GG/MM HH:MM».
              p1 = urgente o blocca altro · p2 = normale (se non scrivo niente) · p3 = dopo (rifiniture).
     prova:   `<file> «pezzo di testo»` · `<file> senza «frase vecchia»` · `test <file>` · `commit <sha>` · `foto <file>`,
@@ -22,6 +23,7 @@ richiesta); una richiesta resta aperta finché non è «fatta» con una prova ch
   richieste.py verifica         ricontrolla prove e voci di tutte le righe (uscita 1 se una è caduta)
   richieste.py conto [--intero] il blocco per Mario «📋 Piano di lavoro: N aperte», nell'ordine in cui le faccio
   richieste.py piano            il piano intero: la coda numerata, quante chiuse, quanti messaggi ancora da guardare
+  richieste.py prossima         la prima voce di QUESTA chat che si può fare senza Mario (la legge da-solo.py per ripartire); niente = riga vuota
   richieste.py giro <carte|app> "<cosa visto>"   segna il giro del passato, da fare una volta per progetto (docs/richieste/giro-passato.md;
                                 come si fa: .claude/skills/domande/GIRO-DEL-PASSATO.md)
   richieste.py campione         le righe che l'aiutante della settimana ricontrolla coi messaggi veri
@@ -42,11 +44,11 @@ from zoneinfo import ZoneInfo
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARTELLA, DA_FARE, TI_DEVO = 'docs/richieste', 'docs/DA-FARE.md', '📋 Piano di lavoro'
-ESITI = ('fatta', "c'era", 'metà', 'coda', 'aspetta', 'ritirata', 'unita', 'passata', 'niente')
-APERTI = {'metà': 1, 'coda': 2, 'aspetta': 3}  # il numero è il posto nella coda a pari priorità (0 = era fatta, si è rotta)
-NOMI = {'rotta': 'da rifare', 'metà': 'a metà', 'coda': 'in coda', 'aspetta': 'in attesa di te'}
+ESITI = ('fatta', "c'era", 'metà', 'coda', 'dopo', 'aspetta', 'ritirata', 'unita', 'passata', 'niente')
+APERTI = {'metà': 1, 'coda': 2, 'dopo': 2, 'aspetta': 3}  # il numero è il posto nella coda a pari priorità (0 = era fatta, si è rotta)
+NOMI = {'rotta': 'da rifare', 'metà': 'a metà', 'coda': 'in coda', 'dopo': 'ferme', 'aspetta': 'in attesa di te'}
 LUNGO, VECCHIO_ORE, GIRATA = 40, 24, 'RICHIESTA DI MARIO'
-RIGA = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d) · (\S+) · (\d+)/(\d+) · (fatta|c'era|metà|coda|aspetta|ritirata|unita|passata|niente) · «(.*?)»"
+RIGA = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d) · (\S+) · (\d+)/(\d+) · (fatta|c'era|metà|coda|dopo|aspetta|ritirata|unita|passata|niente) · «(.*?)»"
                   r'(?: · (.*?))?(?: · v(\d+))?$')
 CORTA = re.compile(r"(?:b?\d+[.,:;)]*|ok|okay|sì|si|vai|no|grazie|fatto|continua|certo|perfetto)[.,!]*", re.I)
 ROMA = ZoneInfo('Europe/Rome')
@@ -215,6 +217,17 @@ def regge(progetto, chiave, esito, dettaglio, nuovo=False):
     if esito in APERTI:
         if breve(chiave) not in (leggi(progetto, DA_FARE) or ''):
             return f'in {DA_FARE} non c\'è una voce con «{breve(chiave)}»: lì sta scritto cosa manca'
+        if esito == 'dopo' and nuovo:
+            viste, davanti = {breve(chiave)}, [dettaglio]
+            while davanti:  # mai due voci che si aspettano a vicenda: starebbero ferme per sempre
+                d = davanti.pop()
+                if d in viste:
+                    return f'«{d}» aspetta (anche passando da un\'altra) proprio questa voce'
+                sue = [x for x in righe(progetto) if breve(x[1]) == d]
+                if not sue:
+                    return f'nessuna riga del messaggio «{d}» da aspettare'
+                viste.add(d)
+                davanti += [priorita(x[7])[1] for x in sue if x[5] == 'dopo']
         return 'manca cosa aspetti da Mario (la domanda B…, o 2-4 parole)' if esito == 'aspetta' and not dettaglio else ''
     if not nuovo:
         return ''  # ritirata, passata, niente: controllate quando si scrivono, poi non cambiano
@@ -254,22 +267,30 @@ def cadute(progetto):
             for perche in [regge(progetto, q, esito, dett)] if perche]
 
 
-def coda(progetto):
-    """[(priorità, posto, quando, parole, stato, nota)] delle richieste non finite, nell'ordine in cui si fanno."""
+def coda(progetto, sessione=''):
+    """[(priorità, posto, quando, parole, stato, nota)] delle richieste non finite, nell'ordine in cui si fanno.
+    sessione = solo le voci di quella chat."""
     rotte = {(q, p) for q, p, _ in cadute(progetto)}
-    fuori = set()
-    for _, q, _, _, _, e, parole, dett in righe(progetto):
+    fuori, tutte = set(), righe(progetto)
+    for nome, q, _, _, _, e, parole, dett in tutte:
+        if sessione and not nome.endswith(f'-{sessione}.md'):
+            continue  # la voce è della chat che ha scritto la sua ultima riga: mai due chat sullo stesso lavoro
         if e in APERTI:
             p, resto = priorita(dett)
-            fuori.add((p, APERTI[e], q, parole, e, resto if e == 'aspetta' else ''))
+            posto, nota = APERTI[e], resto if e == 'aspetta' else ''
+            if e == 'dopo':
+                nota = next((x[6] for x in tutte if x[5] in APERTI and breve(x[1]) == resto), '')
+                posto, e = (3, 'dopo') if nota else (2, 'coda')
+            fuori.add((p, posto, q, parole, e, nota))
         elif (q, parole) in rotte:
             fuori.add((1, 0, q, parole, 'rotta', ''))
-    return sorted(fuori, key=lambda x: (x[1] == 3,) + x)  # in fondo quelle che aspettano Mario
+    return sorted(fuori, key=lambda x: (x[1] == 3,) + x)  # in fondo quelle che aspettano Mario o un'altra voce
 
 
 def voce(n, x):
     p, _, q, parole, stato, nota = x
-    return (f'{n}. {q[8:10]}/{q[5:7]} · «{parole}» · {NOMI[stato]}' + (f': {nota}' if nota else '')
+    nome = f"aspetta un'altra: «{nota}»" if stato == 'dopo' else NOMI[stato] + (f': {nota}' if nota else '')
+    return (f'{n}. {q[8:10]}/{q[5:7]} · «{parole}» · {nome}'
             + (' · prima, come hai detto' if p == 0 else ' · urgente' if p == 1 and stato != 'rotta' else ' · dopo' if p == 3 else ''))
 
 
@@ -282,6 +303,12 @@ def conto(progetto, intero=False):
     mostra = c if intero else c[:5]
     fuori = [f'{TI_DEVO}: {len(c)} aperte ({quanti})'] + [voce(n, x) for n, x in enumerate(mostra, 1)]
     return '\n'.join(fuori + ([f'… e altre {len(c) - len(mostra)}'] if len(c) > len(mostra) else []))
+
+
+def prossima(progetto, sessione):
+    """La prima voce di questa chat che si può fare adesso, senza Mario; '' se non ce n'è."""
+    x = next((x for x in coda(progetto, sessione) if x[1] != 3), None) if sessione else None
+    return f'{x[2][8:10]}/{x[2][5:7]} · «{x[3]}» · {NOMI[x[4]]}' if x else ''
 
 
 def giro_manca(progetto):
@@ -420,6 +447,9 @@ def main(argv):
         return 1 if giu else 0
     if cosa == 'conto':
         print(conto(progetto, '--intero' in argv) or f'{TI_DEVO}: 0')
+        return 0
+    if cosa == 'prossima':
+        print(prossima(progetto, sessione))
         return 0
     if cosa == 'piano':
         print(piano(progetto, sessione) or f'{TI_DEVO}: ancora nessuna riga')

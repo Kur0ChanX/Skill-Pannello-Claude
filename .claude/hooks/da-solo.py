@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Modo «da solo» (C9, B14 = 2, Mario 14/12 16:10): con «continua da solo» lavoro senza aspettare un suo «vai avanti».
 
+Dal 22/12 parte anche SENZA ordine (C16, Mario 01:42 «deve essere autonomo a capire cosa ha da fare»): se nel piano di
+lavoro (tools/richieste.py prossima) c'è una voce di questa chat che si può fare senza di lui, il modo si accende da solo
+per ORE_BASE ore dal suo ultimo messaggio, e la ripartenza nomina quella voce. «ferma» lo tiene spento fino a un ordine
+o per ORE_BASE ore.
+
 Come riparto: finito un pezzo, PRIMA del messaggio finale metto una sveglia (`send_later`, 1 minuto). Così ogni
 resoconto resta l'ultimo messaggio del suo turno (l'app nasconde il testo fra gli strumenti) e i messaggi di Mario
 entrano fra un turno e l'altro (aspettano la fine del turno: regola «turni brevi»). Mai un turno lungo ore.
@@ -37,7 +42,7 @@ Messaggi degli aiutanti (agent_id) e testi di sistema: ignorati. Secondo giro (`
 silenzio, uscita 0. Ora finta per le prove: variabile DA_SOLO_ORA (ISO). Prova: python3 -I tools/test-da-solo.py
 Storia: prototipo e 81 casi veri in archivio/C9/rapporti/16-*; scelta della sveglia in docs/lavori-in-corso/C9-*.md.
 """
-import datetime as D, json, os, re, sys
+import datetime as D, json, os, re, subprocess, sys
 
 # B364 «1» (Mario 21/12 08:48): «Tetto lungo: 12 ore e 30 ripartenze, poi la notifica» (prima 4 ore, al massimo 8, e 10)
 ORE_BASE = 12     # senza ora detta: 12 ore dall'ordine
@@ -206,6 +211,30 @@ def scadenza(fine, ora):
     return min(f.astimezone(D.timezone.utc), tetto)
 
 
+def voce_del_piano(dati):
+    """La prima voce del piano che questa chat può fare senza Mario («22/12 · «…» · in coda»); '' se non c'è o non si sa."""
+    c = cartella(dati.get("cwd"))
+    radice = os.path.dirname(os.path.dirname(c)) if c else ""
+    if not os.path.isdir(os.path.join(radice, "docs", "richieste")):
+        return ""
+    programma = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "richieste.py")
+    try:
+        r = subprocess.run([sys.executable, "-I", programma, "--progetto", radice, "prossima"], capture_output=True, text=True, timeout=15)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except Exception:
+        return ""
+
+
+def dal_piano(s, voce, ora):
+    """Accende il modo se c'è una voce libera e Mario non l'ha fermato; vale ORE_BASE ore dal suo ultimo messaggio."""
+    mario, ferma = data(s.get("ultimo_mario")), data(s.get("ferma_il"))
+    if not voce or s.get("attivo") or not mario or (ferma and mario < ferma + D.timedelta(hours=ORE_BASE)):
+        return
+    if s.get("spento") == "tetto" and s.get("tetto_detto"):
+        return
+    s.update(attivo=True, fino=(mario + D.timedelta(hours=ORE_BASE)).isoformat(), frase="piano di lavoro", dal_piano=True)
+
+
 def applica(s, testo, ora):
     tipo, fine = classifica(testo)
     if tipo == "IGNORA":
@@ -215,9 +244,11 @@ def applica(s, testo, ora):
     if s.get("attivo") and data(s.get("fino")) and not acceso(s, ora):
         s.update(attivo=False, spento="tetto")  # scaduto per l'ora: l'avviso a Mario c'è già stato (20/12)
     if tipo == "ORDINE":
-        s.update(attivo=True, fino=scadenza(fine, ora).isoformat(), frase=testo.strip()[:80])
+        s.update(attivo=True, fino=scadenza(fine, ora).isoformat(), frase=testo.strip()[:80], dal_piano=False, ferma_il=None)
     elif tipo == "FERMA":
-        s.update(attivo=False, spento=tipo, frase=testo.strip()[:80])
+        s.update(attivo=False, spento=tipo, frase=testo.strip()[:80], ferma_il=ora.isoformat())
+    elif s.get("attivo") and s.get("dal_piano"):  # acceso dal piano: le ore ripartono da ogni suo messaggio
+        s["fino"] = scadenza(None, ora).isoformat()
     # DOMANDA (Mario 19/12): il modo resta com'è, come una richiesta nuova; rispondo e continuo
     return s
 
