@@ -15,7 +15,7 @@
 # ramo (is-ancestor un istante prima): i commit restano nella storia del ramo, sparisce solo l'etichetta. Un commit
 # arrivato dopo = punta non antenata = resta. Lo lancia l'hook di avvio in sottofondo; un solo giro alla volta (lucchetto).
 #      python3 -I tools/pulisci-scorte.py --unite --cancella
-import argparse, datetime, fcntl, json, os, re, subprocess, sys
+import argparse, datetime, fcntl, json, os, random, re, subprocess, sys, time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 BASE = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(QUI)
@@ -37,6 +37,12 @@ except Exception:  # noqa: BLE001
     def sessione_corta(sessione):
         return (re.match(r"[A-Za-z0-9]*", re.sub(r"^(session|cse)_", "", str(sessione or ""))).group(0))[:12]
 GIORNI = 30
+# Tetto di tempo (22/12): una scorta di un ALTRO ramo non ancora nel ramo di lavoro va aperta per guardarla, circa 1 secondo
+# l'una (misura: 6 scorte, 6,8 s), e il lavoro su GitHub si ferma a 5 minuti: con 200 scorte del ramo di prima non finirebbe
+# mai. Oltre TEMPO secondi le altre passano alla notte dopo, in un ordine che cambia ogni notte: nessuna resta sempre in fondo.
+# Quelle del ramo di lavoro e quelle già nel ramo (controllo veloce) si guardano sempre tutte.
+TEMPO = 120
+RIMANDATE = []  # lasciate alla notte dopo dall'ultimo `scegli`
 TESTA_MSG = re.compile(r"^\+?## (\d{4}-\d{2}-\d{2} \S+) · ([A-Za-z0-9]+)", re.M)  # «## 2026-11-09 18:27 · 01FINTaxYwFh»
 NOME = re.compile(r"scorta-(principale|parallela)(?:-(\d{8})-([A-Za-z0-9]{1,12}))?/(.+?)(?:-ferma-(\d{8})-\d{6}-[0-9a-f]+)?")
 FILTRO = "blob:limit=200k"  # E381: testi e codice sì (279 MB in tutta la storia, 11/11), foto no (arrivano solo se servono)
@@ -83,8 +89,9 @@ def ramo_di_lavoro():
         return ""
 
 
-def scorte(ramo):
-    """[(nome, sha, data AAAAMMGG o '')] delle scorte del ramo su GitHub, dai soli nomi (ls-remote)."""
+def scorte(ramo, tutti=False):
+    """[(nome, sha, data AAAAMMGG o '')] delle scorte del ramo su GitHub, dai soli nomi (ls-remote). `tutti` = anche quelle
+    di un altro ramo: quando il ramo di lavoro cambia, quelle del ramo di prima non le guardava più nessuno (RVC 22/12)."""
     rc, out = run("ls-remote", "--heads", "origin", "scorta-*")
     if rc:
         raise SystemExit("ls-remote fallito: GitHub non risponde")
@@ -92,12 +99,12 @@ def scorte(ramo):
     for riga in out.splitlines():
         sha, _, rif = riga.partition("\t")
         m = NOME.fullmatch(rif.removeprefix("refs/heads/"))
-        if m and m.group(4) == ramo:
+        if m and (tutti or m.group(4) == ramo):
             voci.append((m.group(0), sha, m.group(5) or m.group(2) or "", m.group(3) or ""))
     return voci
 
 
-def scegli(voci, ramo, giorni=GIORNI, oggi=None, unite=False, attive=None, mia=""):
+def scegli(voci, ramo, giorni=GIORNI, oggi=None, unite=False, attive=None, mia="", tempo=None):
     """(da_cancellare, tenute_con_lavoro): vecchie e già nel ramo → via; vecchie ma con lavoro non nel ramo → elencate.
     Con `unite` (C450): a ogni età, solo le scorte con l'id di una sessione che non è aperta (`attive`) né `mia`."""
     oggi = oggi or datetime.date.today()
@@ -105,6 +112,9 @@ def scegli(voci, ramo, giorni=GIORNI, oggi=None, unite=False, attive=None, mia="
     if unite:
         attive = set(attive or ())
         vecchie = [v for v in voci if v[3] and v[3] not in attive and v[3] != mia]
+        altre = [v for v in vecchie if NOME.fullmatch(v[0]).group(4) != ramo]
+        random.Random(oggi.toordinal()).shuffle(altre)  # ordine diverso ogni notte, uguale nella stessa notte
+        vecchie = [v for v in vecchie if NOME.fullmatch(v[0]).group(4) == ramo] + altre
     else:
         vecchie = [v for v in voci if v[2] and v[2] < limite]
     if not vecchie:
@@ -117,10 +127,14 @@ def scegli(voci, ramo, giorni=GIORNI, oggi=None, unite=False, attive=None, mia="
     if run("rev-parse", "--is-shallow-repository")[1] == "true":  # clone poco profondo: senza storia is-ancestor dice no
         run("fetch", "-q", "--unshallow", "origin", timeout=600)
     via, tenute = [], []
+    RIMANDATE.clear()
     visti = messaggi_nel_ramo(ramo) if unite else set()
+    inizio = time.monotonic()
     for v in vecchie:
         if run("merge-base", "--is-ancestor", v[1], f"origin/{ramo}")[0] == 0:
             via.append(v)
+        elif unite and tempo is not None and NOME.fullmatch(v[0]).group(4) != ramo and time.monotonic() - inizio >= tempo:
+            RIMANDATE.append(v)  # di un altro ramo, da aprire, a tempo finito: alla notte dopo (mai tolta senza guardarla)
         elif unite and solo_automatica(v, ramo, visti):
             via.append(v)
         else:
@@ -241,6 +255,7 @@ def main(argv=None):
     p.add_argument("--cancella", action="store_true", help="cancella davvero (di base solo prova a secco)")
     p.add_argument("--ramo", default=ramo_di_lavoro())
     p.add_argument("--giorni", type=int, default=GIORNI)
+    p.add_argument("--tempo", type=int, default=TEMPO, help="con --unite: secondi per le scorte lente degli altri rami; le altre alla notte dopo")
     p.add_argument("--elenco", action="store_true", help="C469 A1: tutte le tenute (di base le prime 10)")
     p.add_argument("--unite", action="store_true", help="C450: a ogni età, le scorte di sessioni chiuse già tutte nel ramo")
     p.add_argument("--consumo", action="store_true", help="Risparmio 25: i file di consumo delle scorte chiuse nella cartella di lavoro (niente cancellato)")
@@ -260,18 +275,20 @@ def main(argv=None):
         print(f"Consumo dalle scorte chiuse: {len(nuovi)} file più avanti di quelli del ramo, scritti nella cartella di lavoro.")
         return 0
     configura_driver()  # C469: senza i driver un registro o l'archivio cambiato sui due lati sembrerebbe un conflitto
-    voci = scorte(a.ramo)
+    voci = scorte(a.ramo, tutti=a.unite)
     attive = sessioni_attive(BASE) if a.unite else set()
     if a.unite and not attive:  # senza docs/CHI-FA-COSA.md (o hook scorta.py) tutte le chat sembrerebbero chiuse: mai
         raise SystemExit("--unite: nessuna sessione aperta letta da docs/CHI-FA-COSA.md (file o .claude/hooks/scorta.py mancanti): mi fermo")
-    via, tenute = scegli(voci, a.ramo, a.giorni, unite=a.unite, attive=attive, mia=a.mia)
+    via, tenute = scegli(voci, a.ramo, a.giorni, unite=a.unite, attive=attive, mia=a.mia, tempo=a.tempo)
     if a.unite:
         print(f"Scorte del ramo {a.ramo} su GitHub: {len(voci)}; di sessioni chiuse ({len(attive)} aperte in docs/CHI-FA-COSA.md"
               f"{', più questa' if a.mia else ''}) e già nel ramo (o col solo commit automatico): {len(via)}; di sessioni chiuse con lavoro non nel ramo "
-              f"(restano, da guardare): {len(tenute)}.")
+              f"(restano, da guardare): {len(tenute)}; di altri rami: {sum(NOME.fullmatch(v[0]).group(4) != a.ramo for v in voci)}.")
     else:
         print(f"Scorte del ramo {a.ramo} su GitHub: {len(voci)}; più vecchie di {a.giorni} giorni e già nel ramo: {len(via)}; "
               f"vecchie con lavoro non nel ramo (restano, da guardare): {len(tenute)}.")
+    if RIMANDATE:
+        print(f"  rimandate alla notte dopo (tetto di {a.tempo} secondi per le scorte degli altri rami): {len(RIMANDATE)}")
     for nome, _, data, _ in (tenute if a.elenco else tenute[:10]):  # C469 A1: in chat solo 10 (181 righe = ~6k token)
         print(f"  tenuta: {nome} ({data[:4]}-{data[4:6]}-{data[6:]})")
     if len(tenute) > 10 and not a.elenco:
