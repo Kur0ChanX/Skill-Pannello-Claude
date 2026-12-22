@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 16:20 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 17:40 ora italiana)
 
-e continua da solo
+sì, in tutte le chat e nel pannello
