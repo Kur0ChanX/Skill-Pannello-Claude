@@ -171,6 +171,11 @@ def main():
     if not registro:
         da_fare.append('registro della chat non trovato: notifiche, giri, foto e prove non controllati (passa --registro)')
 
+    rotti = subprocess.run([sys.executable, '-I', os.path.join(RADICE, 'tools', 'controlli-rotti.py'), '--progetto', progetto, '--visti'],
+                           capture_output=True, text=True, timeout=20).stdout.strip()  # B385: un hook rotto non lavora e non lo dice
+    if rotti:
+        da_fare.insert(0, rotti)
+
     righe = tg.righe_aspetta(progetto) or []
     gitdir = git(progetto, 'rev-parse', '--absolute-git-dir') or ''
     blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe) if titolo else ('', '')

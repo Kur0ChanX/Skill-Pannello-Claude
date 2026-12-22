@@ -10,6 +10,7 @@ sostituisce la risposta prima che arrivi alla chat, nella stessa forma. Se la fo
 o qualcosa va storto, non stampa niente: la chat riceve la risposta originale (mai peggio di oggi).
 """
 import json
+import os
 import sys
 
 # strumento → campi da tenere della risposta (dentro "ccr", come la manda il server)
@@ -75,5 +76,10 @@ def main():
 if __name__ == '__main__':
     try:
         sys.exit(main())
-    except Exception:
+    except Exception as guasto:  # noqa: BLE001
+        try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+            with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+                g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+        except Exception:  # noqa: BLE001
+            pass
         sys.exit(0)
