@@ -50,7 +50,7 @@ NOMI = {'rotta': 'da rifare', 'metà': 'a metà', 'coda': 'in coda', 'dopo': 'fe
 LUNGO, VECCHIO_ORE, GIRATA = 40, 24, 'RICHIESTA DI MARIO'
 RIGA = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d) · (\S+) · (\d+)/(\d+) · (fatta|c'era|metà|coda|dopo|aspetta|ritirata|unita|passata|niente) · «(.*?)»"
                   r'(?: · (.*?))?(?: · v(\d+))?$')
-CORTA = re.compile(r"(?:b?\d+[.,:;)]*|ok|okay|sì|si|vai|no|grazie|fatto|continua|certo|perfetto)[.,!]*", re.I)
+CORTA = re.compile(r"(?:b?\d+[.,:;)?]*|ok|okay|sì|si|vai|no|grazie|fatto|continua|certo|perfetto)[.,!]*", re.I)
 ROMA = ZoneInfo('Europe/Rome')
 
 
