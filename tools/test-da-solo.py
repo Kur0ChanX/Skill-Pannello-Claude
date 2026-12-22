@@ -586,6 +586,19 @@ r = subprocess.run([sys.executable, "-I", HOOK, "stop"], capture_output=True, te
     {"transcript_path": "/non/esiste.jsonl", "cwd": CASE, "session_id": "S9"}))
 conta("8 errori", "registro assente: uscita 0 e silenzio", r.returncode == 0 and r.stdout == "")
 
+# C14, scritta sbagliata (22/12): in pausa per una domanda diceva «CHIUSO (FERMA)», motivo preso da un «ferma» vecchio.
+c = Chat(); c.mario("ferma"); c.mario(ON)
+c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "❓ DOMANDE\n**DOMANDA B2**\n1 sì\n2 no")); c.stop(2)
+detto = run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 4)
+conta(G10, "in pausa per una domanda: «IN PAUSA», mai «CHIUSO» né «FERMA»",
+      "IN PAUSA" in detto and "CHIUSO" not in detto and "FERMA" not in detto and "niente sveglia" in detto)
+c = Chat(); c.mario("ferma"); c.mario(ON)
+detto = run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 60 * 24)
+conta(G10, "scaduto dopo un «ferma» vecchio: il motivo è la scadenza", "CHIUSO (tetto o scadenza)" in detto)
+c = Chat(); c.mario(ON); c.mario("ferma")
+conta(G10, "«ferma» vero: resta «CHIUSO (FERMA)»",
+      "CHIUSO (FERMA)" in run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 4))
+
 tutto = True
 for g, v in gruppi.items():
     ok = sum(x for _, x in v)

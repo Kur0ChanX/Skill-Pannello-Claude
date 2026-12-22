@@ -2,12 +2,11 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-22",
-"turni": 62,
-"peso": 27865760,
-"uscita": 1071053,
+"turni": 70,
+"peso": 30543133,
+"uscita": 1157954,
 "contesto_max": 344565,
 "anomalie": [
-"avvio pesante: 256k token dopo le letture d'avvio (tetto 130k)",
 "1 uscite di strumento enormi (101 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "29k token scritti in un turno",
 "4 uscite di strumento enormi (207 KB la più grande): leggere a pezzi (grep -n, sed -n)",
@@ -16,23 +15,24 @@
 "3 uscite di strumento enormi (640 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "avvio pesante: 175k token dopo le letture d'avvio (tetto 130k)",
 "avvio pesante: 257k token dopo le letture d'avvio (tetto 130k)",
-"31k token scritti in un turno"
+"31k token scritti in un turno",
+"1 uscite di strumento enormi (149 KB la più grande): leggere a pezzi (grep -n, sed -n)"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 5,
-"strumenti": 982,
+"strumenti": 1079,
 "motori": {
-"opus": 26171278,
+"opus": 28848651,
 "fable": 1694482
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1402,
-171489651,
-3395531,
+1556,
+190404089,
+3676547,
 0,
-955300
+1042201
 ],
 "fable": [
 66,
@@ -42,10 +42,10 @@
 115753
 ]
 },
-"costo": 92.1557,
-"costo_fredde": 12.2353,
-"memoria_scaduta": 12,
-"ricreati": 1336363,
+"costo": 99.9253,
+"costo_fredde": 12.7981,
+"memoria_scaduta": 13,
+"ricreati": 1406717,
 "fredde": [
 [
 101,
@@ -106,19 +106,24 @@
 107,
 2,
 0
+],
+[
+106,
+0,
+0
 ]
 ],
 "blocchi": {
 "Stop 17 · There are 1 unpushed commit(s)": 6,
 "Stop 7 · Titolo giallo in questo turno": 1,
-"Stop 6 · Cose rimaste indietro (C16; Mario": 4,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 5,
 "Stop 17 · There are 3 unpushed commit(s)": 2,
 "Stop 17 · There are 2 unpushed commit(s)": 2,
 "Stop": 3,
 "Stop 17 · There are 7 unpushed commit(s)": 1,
 "Stop 17 · There are 6 unpushed commit(s)": 1,
 "Stop 17 · There are untracked files in": 1,
-"Stop 10 · 📸 Foto o video di": 1
+"Stop 10 · 📸 Foto o video di": 2
 },
 "esempi_blocchi": {
 "Stop 17 · There are 1 unpushed commit(s)": [
@@ -130,9 +135,9 @@
 "01:38 · Titolo giallo in questo turno (titolo adesso «📒 🧩 Casa del Kit r35 · Kit 100 esce»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per ogni cosa che aspetta Mario («- 22/1"
 ],
 "Stop 6 · Cose rimaste indietro (C16; Mario": [
-"01:44 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
 "02:06 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
-"08:36 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+"08:36 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
+"19:15 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
 ],
 "Stop 17 · There are 3 unpushed commit(s)": [
 "01:41 · There are 3 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
@@ -157,7 +162,8 @@
 "09:42 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
 ],
 "Stop 10 · 📸 Foto o video di": [
-"18:43 · 📸 Foto o video di questa sessione in archivio/, non mandati a Mario e senza riga in «## 0. Aspetta Mario» (C516, E498): archivio/C20/ (1 file). Per Mario → mandali ORA con la domanda, oppure scrivi su"
+"18:43 · 📸 Foto o video di questa sessione in archivio/, non mandati a Mario e senza riga in «## 0. Aspetta Mario» (C516, E498): archivio/C20/ (1 file). Per Mario → mandali ORA con la domanda, oppure scrivi su",
+"19:15 · 📸 Foto o video di questa sessione in archivio/, non mandati a Mario e senza riga in «## 0. Aspetta Mario» (C516, E498): archivio/C20/ (1 file). Per Mario → mandali ORA con la domanda, oppure scrivi su"
 ]
 },
 "avvio": {

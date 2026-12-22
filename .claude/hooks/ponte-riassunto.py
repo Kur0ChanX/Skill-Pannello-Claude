@@ -1036,6 +1036,21 @@ def chiusa_da(ingresso):
         return ''
 
 
+def ultima_richiesta(ingresso):
+    """C575 (21/12): la tabella «## Catene» può sbagliare; anche alla chat «chiusa» resta l'ultima richiesta dell'utente."""
+    try:
+        percorso = ingresso.get('transcript_path') or ''
+        if not os.path.exists(percorso):
+            return ''
+        p, _ = pronto_per(cerca_chat(), percorso)
+        quando, testo = p['utente'][-1]
+        return (f'\nULTIMA RICHIESTA VERA (dal registro, {quando} ora italiana): «{taglia_utente(testo, 4000)}». Se è un lavoro chiesto a '
+                'QUESTA chat, la tabella «## Catene» può essere sbagliata: rispondi, dillo a Mario, e il ponte intero lo dà '
+                '`python3 -I .claude/hooks/ponte-riassunto.py dopo --a-mano`.')
+    except Exception:
+        return ''
+
+
 def main():
     args = sys.argv[1:]
     modo = args[0] if args else ''
@@ -1070,7 +1085,7 @@ def main():
             if modo == 'dopo':
                 print(json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext':
                       f'SEI CHIUSA (E503): la sessione aperta della tua catena è {aperta}. Dopo questo riassunto niente quiz, '
-                      'niente titolo «r» e niente commit del contatore in .claude/riassunti/: non lavorare, di\' a Mario dove continuare.'}},
+                      'niente titolo «r» e niente commit del contatore in .claude/riassunti/: non lavorare, di\' a Mario dove continuare.' + ultima_richiesta(ingresso)}},
                       ensure_ascii=False))
             return 0
         testo = ponte(ingresso, 'A' if modo == 'dopo' else 'B', a_mano='--a-mano' in args)

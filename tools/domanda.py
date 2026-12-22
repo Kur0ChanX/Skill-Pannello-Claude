@@ -39,7 +39,7 @@ SEZIONE_0 = '## 0. Aspetta Mario'
 CONTROLLI = ('domande-chiare', 'lingua-check')  # gli hook dello Stop che guardano il testo della domanda da sola
 PAROLA = re.compile(r'DOMANDA(?:\s+B(\d+))?(?![A-Za-z])')
 PUNTINA = re.compile(r'📌\s*\**\s*Di cosa parliamo\s*\**\s*:\s*\**\s*(.*)', re.I)
-CONSIGLIO_TRA = re.compile(r'\((?:il\s+mio\s+)?consiglio\)', re.I)
+CONSIGLIO_TRA = re.compile(r'\((?:il\s+mio\s+)?consiglio\)|[←⬅]\s*(?:il\s+mio\s+)?consiglio\b', re.I)
 CONSIGLIO = re.compile(r'consiglio\W{0,6}(?:è\s+)?(?:la\s+|il\s+|scelta\s+)?(\d)\b', re.I)
 RIGA_NUMERO = re.compile(r'📮\s*B(\d+)\s*·\s*(.*)$')
 
@@ -80,7 +80,7 @@ def consiglio(blocco, elenco):
     for n, testo in elenco:
         if CONSIGLIO_TRA.search(testo):
             return n
-    m = CONSIGLIO.search(blocco.replace('*', ''))
+    m = CONSIGLIO.search(CONSIGLIO_TRA.sub('', blocco.replace('*', '')))  # «← consiglio» seguito dalla scelta dopo non è «consiglio 2»
     return int(m.group(1)) if m else None
 
 

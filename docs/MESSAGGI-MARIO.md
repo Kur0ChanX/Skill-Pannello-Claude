@@ -2,23 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 08:32 · 01WTjqUtM4X1
-b387 1
-
-## 2026-12-22 08:33 · 01WTjqUtM4X1
-388 1
-
-## 2026-12-22 08:37 · 01WTjqUtM4X1
-b383 fatto
-
-## 2026-12-22 08:37 · 01WTjqUtM4X1
-non ho messo add readme
-
-## 2026-12-22 08:38 · 01WTjqUtM4X1
-D'ora in poi i cambi importanti che trovo da solo li preparo, li provo e li metto in attesa. Il kit si migliora più piano, ma niente cambia senza che tu lo sappia.
-
-in che senso si migliora più piano.....
-
 ## 2026-12-22 08:44 · 01WTjqUtM4X1
 390 fatto
 
@@ -123,3 +106,18 @@ No, la domanda mi interessa in fondo alla pagina. Per la domanda B416, ok, per i
 
 ## 2026-12-22 18:25 · 01WTjqUtM4X1
 Ma vabbè, il pannello, ti ho detto del pannello di spegnere nel telefonino, ma per un semplice motivo, non che non mi servisse, ma perché non funziona. Cioè, a quanto ho capito, non posso aprire quel pannello dal telefonino. Cioè, non penso di aver capito bene, no?
+
+## 2026-12-22 18:55 · 01WTjqUtM4X1
+questi 3  di prova link aprono queste chat
+
+## 2026-12-22 19:12 · 01WTjqUtM4X1
+Allora, slash elenco è molto confuso. Non capisco quale progetto mi sta facendo la domanda, è tutto grigio. È un grosso, grosso caos. Non so se può darmi una mano fatto in questo modo.
+
+## 2026-12-22 19:13 · 01WTjqUtM4X1
+Contando il fatto che mi apre chat anche archiviate, cioè c'è un grosso disordine, caos. È tutto un listone grigio.
+
+## 2026-12-22 19:14 · 01WTjqUtM4X1
+Cioè, magari fai che per ogni sessione, cioè per ogni progetto mi fa vedere anche per ogni sessione, mi fa vedere le domande solo di quel, non lo so, mi fa vedere solo le domande di quel progetto, o non saprei. Ma però va migliorata parecchio, perché così veramente ma va migliorata in tutto. Così non prova a dare del tuo meglio e poi valuto se tenerla o no. Prova a dare del tuo meglio in tutto. In grafica, in paginazioni, in ottimizzazione, in ordine, in tutto quanto.
+
+## 2026-12-22 19:17 · 01WTjqUtM4X1
+1
