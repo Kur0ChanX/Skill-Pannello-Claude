@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 08:44 · 01WTjqUtM4X1
-390 fatto
-
-## 2026-12-22 08:45 · 01WTjqUtM4X1
-1 · sì, tutte e tre (consiglio)
-
-## 2026-12-22 08:48 · 01WTjqUtM4X1
-metti in coda che le app mi chiedono ancora da provare non puoi provarle tu o il mio nzxt? e se lo fai segnali che è stato fatto davvero e non lo richiede più?
-
 ## 2026-12-22 08:49 · 01WTjqUtM4X1
 forse Kit vecchio o non funzionante o mancante nel kit
 
@@ -121,3 +112,12 @@ Cioè, magari fai che per ogni sessione, cioè per ogni progetto mi fa vedere an
 
 ## 2026-12-22 19:17 · 01WTjqUtM4X1
 1
+
+## 2026-12-22 19:29 · 01WTjqUtM4X1
+avvisami quando posso riprovare l'elenco
+
+## 2026-12-22 19:35 · 01WTjqUtM4X1
+avvisami quando RVC mostra le domande vere
+
+## 2026-12-22 20:01 · 01WTjqUtM4X1
+Se io dico continua da solo, lui continua da solo e si ferma solo in caso di domande importanti che deve fare a me. Nel caso possiamo fare che lui lavora tutto quello diciamo che lavora tutto quello che può fare lui in autonomia, e quando ha finito tutte le cose che può fare in autonomia, quando c'è una domanda importante si ferma e aspetta la mia risposta. Però prima fa tutto quello che non c'è bisogno che rispondo io. Quando c'è una domanda importante lui si ferma, mi lascia la domanda alla fine del testo e aspetta la mia risposta. Una volta che rispondo, lui continua a rifare tutto il lavoro che può fare lui da solo in autonomia, e poi se c'è di nuovo, ripeto, una domanda delicata o una scelta che veramente cambia il modo di funzionare il programma o l'applicazione che sia, e lui mi fa la domanda. Per scelte piccole non rischiose, lui pensa al meglio, si fa anche degli autoesami per vedere veramente se sta effettuando la scelta migliore. Non prende delle scelte così alla leggera, ecco, li esamina a fondo e poi va avanti, ecco. Quindi non so se hai capito bene.
