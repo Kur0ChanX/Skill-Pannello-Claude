@@ -107,6 +107,7 @@ ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
 # 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata. «LAVORO FINITO» conta solo nell'ultima riga.
 DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)])")
 SVEGLIA_NOMI = ("mcp__claude-code-remote__send_later",)
+SVEGLIA_VIA = "mcp__claude-code-remote__delete_trigger"
 SFONDO_NOMI = ("Workflow", "Monitor")
 AIUTANTI = ("Agent", "Task")
 FINITO = re.compile(r"<status>\s*(?:completed|failed|killed|stopped|cancell?ed|error)", I)
@@ -545,6 +546,26 @@ def id_finito(c):
     return m.group(1) if m and chiuso(c) else None
 
 
+def risposta_sveglia(testo):
+    """La risposta di send_later: `fire_at` e `trigger_id` di QUESTA sveglia (dentro `other_reminders` ci sono le altre)."""
+    try:
+        d = json.loads(testo)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def riparte(s, fino):
+    """Una sveglia fa ripartire il modo solo se suona prima della sua fine: un promemoria fra 2 giorni no (C19, 22/12)."""
+    t = data(fino)
+    return bool(t) and not (s.get("attivo") and data(s.get("fino")) and t > fine_modo(s) + D.timedelta(minutes=3))
+
+
+def in_volo(s, ora):
+    """C'è una sveglia che deve ancora suonare e che fa ripartire il modo?"""
+    return riparte(s, s.get("sveglia_fino")) and data(s["sveglia_fino"]) > ora
+
+
 def suonata(fino, quando):
     """La sveglia con quella scadenza (`sveglia_fino` = la sua ora + 3 minuti) a quell'ora era già suonata?"""
     return (data(fino) or MAI) <= quando + D.timedelta(minutes=3)
@@ -562,11 +583,13 @@ def decidi(dati):
     aperti = dict(s.get("aperti") or {})  # lavori in sottofondo: id → ora del lancio (anche fra un turno e l'altro)
     nomi = dict(s.get("nomi") or {})  # nome del lavoro in sottofondo (lo usa TaskStop) → id del lancio
     lanci, letture, finiti = {}, set(), set()  # id del lancio → ora; id delle ReadNotifications; id finiti
-    testi, strumenti, sveglia = [], [], None
+    testi, strumenti = [], []
+    sveglie = {}  # id del lancio → [ora in cui suona + 3 minuti, id della sveglia]
     if inizio == "sveglia":
         partito = data(jl(righe[0]).get("timestamp")) or ora
         if suonata(s.get("sveglia_fino"), partito):  # quella che suona più tardi resta in volo (C19 G2-11)
             s.pop("sveglia_fino", None)
+            s.pop("sveglia_id", None)
     for n, r in enumerate(righe):
         d = jl(r)
         if d.get("isSidechain"):
@@ -593,16 +616,23 @@ def decidi(dati):
                 if tid in lanci and x.get("is_error"):  # lancio rifiutato: niente in sottofondo (difetto E)
                     lanci.pop(tid)
                     aperti.pop(tid, None)
+                if tid in sveglie and x.get("is_error"):  # sveglia rifiutata: non suona
+                    sveglie.pop(tid)
+                elif tid in sveglie:  # l'ora vera la dà la piattaforma, anche per una sveglia con l'orario (`at`)
+                    detto = risposta_sveglia(testo_di(x.get("content")))
+                    if data(detto.get("fire_at")):
+                        sveglie[tid][0] = data(detto["fire_at"]) + D.timedelta(minutes=3)
+                    sveglie[tid][1] = detto.get("trigger_id")
                 nome_suo = NOME_SFONDO.search(testo_di(x.get("content"))) if tid in lanci else None
                 if nome_suo:
                     nomi[nome_suo[1]] = tid
                 # la sveglia è suonata a metà turno ed è stata letta (difetto I). «origin:» = l'intestazione della notifica:
                 # «scheduled trigger» da solo c'è in OGNI lettura, nella parte fissa della piattaforma (C19 G2-11)
                 if tid in letture and "origin: scheduled trigger" in json.dumps(x.get("content"), ensure_ascii=False):
-                    if sveglia and suonata(sveglia.isoformat(), quando):
-                        sveglia = None
+                    sveglie = {k: v for k, v in sveglie.items() if not suonata(v[0].isoformat(), quando)}
                     if suonata(s.get("sveglia_fino"), quando):
                         s.pop("sveglia_fino", None)
+                        s.pop("sveglia_id", None)
         elif d.get("type") == "assistant":
             for x in d.get("message", {}).get("content", []):
                 if x.get("type") == "text" and x.get("text", "").strip():
@@ -615,7 +645,13 @@ def decidi(dati):
                             rit = float(inp.get("delay_minutes") or 1)
                         except Exception:
                             rit = 1
-                        sveglia = quando + D.timedelta(minutes=rit + 3)
+                        sveglie[tid] = [quando + D.timedelta(minutes=rit + 3), None]
+                    elif nome == SVEGLIA_VIA:  # cancellata da me: non suona più
+                        via = inp.get("trigger_id")
+                        sveglie = {k: v for k, v in sveglie.items() if v[1] != via}
+                        if via and s.get("sveglia_id") == via:
+                            s.pop("sveglia_fino", None)
+                            s.pop("sveglia_id", None)
                     elif nome == "TaskStop":  # fermato da me: la notizia «finito» non arriva mai (22/12, contato aperto 4 ore)
                         finiti.add(nomi.get(str(inp.get("task_id") or inp.get("shell_id") or "")))
                     elif nome == "ReadNotifications":
@@ -629,8 +665,9 @@ def decidi(dati):
     for tid in [k for k, v in aperti.items() if (data(v) or MAI) < ora - D.timedelta(hours=ORE_SFONDO)]:
         aperti.pop(tid)  # mai visto finire: dopo 4 ore non conta più
     s["aperti"], s["nomi"] = aperti, {k: v for k, v in nomi.items() if v in aperti}
-    if sveglia:
-        s["sveglia_fino"] = sveglia.isoformat()
+    buone = [v for v in sveglie.values() if riparte(s, v[0].isoformat())]
+    if buone:
+        s["sveglia_fino"], s["sveglia_id"] = buone[-1][0].isoformat(), buone[-1][1]
     ultimo = str(dati.get("last_assistant_message") or "").strip()
     if ultimo and (not testi or testi[-1].strip() != ultimo):
         testi.append(ultimo)  # il registro può non avere ancora l'ultimo messaggio
@@ -647,13 +684,13 @@ def decidi(dati):
                     f"«Piano finito» se `python3 -I tools/richieste.py piano` è vuoto, sennò «Nel piano restano solo cose tue: <quali>»; "
                     f"niente sveglia, riparte quando scrive.")
     libera = not (decisiva(testi) or (testi and domanda_nuova(testi[-1])) or s.get("in_attesa")
-                  or (data(s.get("sveglia_fino")) or MAI) > ora)  # con una domanda aspetta Mario, con la sveglia riparte già
+                  or in_volo(s, ora))  # con una domanda aspetta Mario, con la sveglia riparte già
     if voce and lavoro_finito(testi) and acceso(s, ora) and libera:  # una voce libera nel piano: il lavoro non è finito
         scrivi(f, s)
         return (f"{SEGNO}: «LAVORO FINITO» non è vero, nel piano c'è una voce da fare senza Mario: {voce}. Metti la sveglia "
                 f"(send_later, delay_minutes 1, messaggio «da solo, piano: {voce}») e chiudi con UNA riga. Se non si può "
                 f"fare adesso, scrivi perché nel piano: `richieste.py riga … aspetta` (Mario) o `dopo` (un'altra voce).")
-    if voce and testi and acceso(s, ora) and not s.get("in_attesa") and (data(s.get("sveglia_fino")) or MAI) <= ora \
+    if voce and testi and acceso(s, ora) and not s.get("in_attesa") and not in_volo(s, ora) \
             and (decisiva(testi) or domanda_nuova(testi[-1])):
         # Mario 22/12 20:01: «prima fa tutto quello che non c'è bisogno che rispondo io», poi la domanda in fondo e si ferma.
         scrivi(f, s)
@@ -667,7 +704,7 @@ def decidi(dati):
         # ripartito dopo «LAVORO FINITO» e niente da fare: il modo si chiude. Senza «LAVORO FINITO» un giro a vuoto
         # lascia il modo acceso (Mario 19/12: «vai avanti fino a quanto puoi»); conta nel tetto dei giri qui sopra.
         s["attivo"], s["spento"] = False, "giro a vuoto dopo LAVORO FINITO"
-    if aspetta_mario(testi) and (data(s.get("sveglia_fino")) or MAI) <= ora:  # con la sveglia messa sta finendo il lavoro libero
+    if aspetta_mario(testi) and not in_volo(s, ora):  # con la sveglia messa sta finendo il lavoro libero
         s["in_attesa"] = True  # 🛑 nuova o LAVORO FINITO: si riparte solo dopo un messaggio di Mario
     if json.dumps(s, sort_keys=True) != prima:
         scrivi(f, s)
@@ -680,10 +717,9 @@ def decidi(dati):
                   else f"ora di fine {ora_roma(fine_modo(s))}")
         return (f"{SEGNO} al tetto ({perche}): il modo si ferma qui. Scrivi a Mario UNA riga (perché ti fermi; per "
                 f"riprendere basta «continua da solo») e mandagli una notifica (PushNotification); niente sveglia.")
-    in_volo = (data(s.get("sveglia_fino")) or MAI) > ora
     bt = dati.get("background_tasks")
     sfondo = bool(bt) if isinstance(bt, list) else bool(aperti)
-    if secondo or not acceso(s, ora) or s.get("in_attesa") or in_volo or sfondo:
+    if secondo or not acceso(s, ora) or s.get("in_attesa") or in_volo(s, ora) or sfondo:
         return ""  # secondo giro: memoria aggiornata, ma mai un secondo blocco (difetto A)
     if lavoro_finito(testi):  # «LAVORO FINITO» senza la riga «Cercato:» (Mario 20/12)
         return (f"{SEGNO}: «LAVORO FINITO» senza la riga «Cercato:» (Mario 20/12: «non ragiona da solo in quello che "
