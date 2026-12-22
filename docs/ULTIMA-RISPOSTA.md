@@ -1,30 +1,23 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 01:12 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+✅ **FATTO**
+- **Kit 99 uscito**: l'ho scaricato da fuori e i controlli tornano. Anche il diario ora è su GitHub.
 
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
+───
 
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
-
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
+⚠️ **ATTENZIONE**
+- **Quello che è già uscito non torna indietro**: finora questo progetto è stato pubblico e GitHub conta 12.879 copie scaricate in 14 giorni. Penso che siano quasi tutte delle nostre chat, ma è un'ipotesi. Renderlo privato protegge da lì in poi.
+- **Il nome del tuo account GitHub** si vedrà comunque, con ogni scelta qui sotto.
+- **Token**: 34 mila scritti nel turno del giro del passato, per procedura, prove e piano insieme. Da qui faccio pezzi più piccoli.
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
 
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
+🛑 **DOMANDA B382**
+📌 **Di cosa parliamo:** il kit avrà un progetto pubblico tutto suo, e questo diventerà privato. Prima del primo invio pulisco i file, perché quello che entra in un progetto pubblico resta nella sua storia. Nei file del kit oggi ci sono il tuo nome (circa 1.500 volte), 294 tue frasi fra virgolette, i nomi dei tuoi progetti (193 volte) e il sito del gestionale dell'albergo.
 
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
+**Cosa tolgo prima di renderlo pubblico?**
 
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+**1 · Tolgo le frasi lunghe, i nomi dei progetti, il sito dell'albergo e i codici delle chat.** Restano «Mario» e le frasi corte.
+- 👍 I file del …
