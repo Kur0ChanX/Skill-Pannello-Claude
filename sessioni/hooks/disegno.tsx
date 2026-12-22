@@ -11,6 +11,7 @@ export type Casella = 'prova' | 'dopo' | 'fatte' | 'perse'
 export type Quadro = {
   corsie: Corsie
   aspettano: number
+  attesa: string // non vuota = le chat non sono ancora lette (o non si riesce): mai «Niente ti aspetta»
   progetti: { id: string; nome: string }[]
   scelto: string
   aperta: string // chiave della riga aperta
@@ -223,7 +224,7 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
   return (
     <Box key="corsie" flexDirection="column" gap="md">
       <Box flexDirection="row" alignItems="center" justifyContent="space-between">
-        <Text color={C.bianco} size="title" weight="bold">{n === 0 ? 'Niente ti aspetta' : n === 1 ? '1 cosa ti aspetta' : `${n} cose ti aspettano`}</Text>
+        <Text color={C.bianco} size="title" weight="bold">{d.attesa !== '' ? d.attesa : n === 0 ? 'Niente ti aspetta' : n === 1 ? '1 cosa ti aspetta' : `${n} cose ti aspettano`}</Text>
         <Button key="aggiorna" label="Aggiorna" plain onPress={() => a.aggiorna()}>
           <Box paddingX="sm" paddingY="xs">{segno(disegnino('<path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v5h-5"/>', C.chiara, 20), "Aggiorna", 20)}</Box>
         </Button>

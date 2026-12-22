@@ -17,7 +17,7 @@ const CHAT: Finta[] = [
 ]
 const riga = (c: Finta) => ({ id: c.id, title: c.title, status_bucket: c.status_bucket, created_at: fa(c.min + 3000), updated_at: fa(c.min) })
 
-export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = []) {
+export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = [], rete = true) {
   azzeraPasso()
   const orologio = mock.clock(on, { now: ORA })
   mock.store(on, Object.fromEntries(chat.map(c => ['repo:' + c.id, c.repo])))
@@ -28,6 +28,7 @@ export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = 
   on('mcp.call', async (_: unknown, e: any) => {
     const di = (j: unknown) => ({ value: { content: [{ type: 'text', text: JSON.stringify(j) }], isError: false } })
     const a = e.args ?? e.input ?? {}
+    if (!rete) return { value: { content: [{ type: 'text', text: 'rete assente' }], isError: true } }
     if (e.tool === 'list_sessions') return di({ data: chat.map(riga), has_more: false })
     if (e.tool === 'list_events') {
       const c = chat.find(x => x.id === a.session_id)
@@ -102,6 +103,28 @@ describe('il pannello montato', () => {
     const ui = await apriPannello($, mondo(on, []))
     expect(await cE(ui, /^Niente ti aspetta$/)).toBe(1)
     expect(await cE(ui, /^(Adesso|Ti chiedono|Al lavoro)$/)).toBe(0)
+  })
+  test('80 domande: 6 righe, poi «Mostra tutte» fino a 60, e lo dice', async ($, on) => {
+    const tante = Array.from({ length: 80 }, (_, i): Finta => ({ id: `session_t${i}`, repo: 'RVC', title: `🛎️ 🟡 Alfa${String.fromCharCode(97 + Math.floor(i / 26), 97 + (i % 26))} r1 ❓1 · x`, status_bucket: 'SESSION_STATUS_BUCKET_COMPLETED', min: 10 + i, testo: `❓ **DOMANDE**\n**DOMANDA B${100 + i} · Domanda numero ${i}?**\n1 · Sì\n2 · No` }))
+    const ui = await apriPannello($, mondo(on, tante))
+    expect(await cE(ui, /^80 cose ti aspettano$/)).toBe(1)
+    expect(await cE(ui, /^Domanda numero \d+\?$/)).toBe(6)
+    await premi(ui, /^Mostra tutte \(80\)$/)
+    expect(await cE(ui, /^Domanda numero \d+\?$/)).toBe(60)
+    expect(await cE(ui, /altre 20/)).toBe(1)
+  })
+  test('titolo lunghissimo: due righe da chiuso, intero da aperto', async ($, on) => {
+    const lungo = 'Una domanda molto lunga che continua ancora e ancora '.repeat(3).trim() + '?'
+    const ui = await apriPannello($, mondo(on, [{ ...CHAT[2]!, testo: `❓ DOMANDE\n**DOMANDA B9 · ${lungo}**\n1 · Sì\n2 · No` }]))
+    const riga = async () => (await ui.findAll({ type: 'Text' })).find((x: any) => /^Una domanda molto/.test(x.text))
+    expect((await riga()).props.maxLines).toBe(2)
+    await premi(ui, /^Una domanda molto/)
+    expect((await riga()).props.maxLines).toBe(undefined)
+  })
+  test('senza rete: niente «Niente ti aspetta» finto, dice che non riesce a leggere', async ($, on) => {
+    const ui = await apriPannello($, mondo(on, CHAT, [], false))
+    expect(await cE(ui, /^Niente ti aspetta$/)).toBe(0)
+    expect(await cE(ui, /^Non riesco a leggere le chat$/)).toBe(1)
   })
   test('si disegna anche in VS Code e nel terminale', async ($, on) => {
     const orologio = mondo(on)
