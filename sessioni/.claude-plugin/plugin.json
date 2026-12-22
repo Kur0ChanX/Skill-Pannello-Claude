@@ -1,1 +1,1 @@
-{ "name": "sessioni", "version": "0.12.0", "description": "Pannello Sessioni: a corsie, cosa fare adesso, chi ti chiede qualcosa e chi lavora; un clic apre la domanda, copia la risposta o apre la chat.", "types": "./types/index.d.ts" }
+{ "name": "sessioni", "version": "0.13.0", "description": "Pannello Sessioni: a corsie, cosa fare adesso, chi ti chiede qualcosa e chi lavora; un clic sulla domanda apre la sua chat, uno sulla freccetta le risposte da copiare.", "types": "./types/index.d.ts" }
