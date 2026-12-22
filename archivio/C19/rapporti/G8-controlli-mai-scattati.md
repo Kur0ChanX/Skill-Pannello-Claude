@@ -13,4 +13,4 @@ Limite: conta solo questa chat. Un controllo mai scattato qui può servire nelle
 
 Note in chat (non fermano, ma si pagano a ogni passo), migliaia di caratteri in 5 giorni: ponte del riassunto 477 (51 riassunti), «da solo» 206 (accorciato il 22/12), riavvii e avvio 75, spreco 37 (soglia cambiata il 22/12), forma del messaggio 31, «secondo sguardo» 16.
 Il numero del controllo nel registro non basta: 15 fermate che il primo conto dava a controlla-nuova-sessione sono della piattaforma (modifiche non salvate, commit non spediti: 35 in tutto col testo).
-Trovato per strada: la guardia scambia `defaultdict(set)` di Python per un comando → `proposte/in-attesa/2026-12-22-C19-guardia-python.md`.
+Trovato per strada: la guardia scambia `defaultdict(set)` di Python per un comando → `proposte/in-attesa/2026-12-22-C19-secondo-gruppo.md`.
