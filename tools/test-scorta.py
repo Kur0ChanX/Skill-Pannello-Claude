@@ -119,7 +119,7 @@ with tempfile.TemporaryDirectory() as tmp:
     head0 = git(repo, "rev-parse", "HEAD")
 
     # 1. messaggio + lavoro non salvato
-    hook(repo, "msg", {"prompt": "Ciao Jona, prova della scorta"})
+    hook(repo, "msg", {"prompt": "Ciao Gino, prova della scorta"})
     controlla(git(repo, "status", "--porcelain") == "", "il messaggio salvato non sporca git status")
     open(os.path.join(repo, "a.txt"), "w").write("due\n")
     open(os.path.join(repo, "nuovo.txt"), "w").write("nuovo\n")
@@ -170,8 +170,8 @@ with tempfile.TemporaryDirectory() as tmp:
     s3 = remoto_scorta(repo)
     controlla("secondo messaggio" in git(repo, "show", f"{s3}:docs/ULTIMO-MESSAGGIO.md"), "prompt di avvio ignorato")
 
-    # 3c-bis. un messaggio di un'altra sessione (send_message, es. Jona) non prende il posto del messaggio di Mario
-    hook(repo, "msg", {"prompt": "<cross-session-message from-session=\"session_FINTA\">\nciao da Jona\n</cross-session-message>"})
+    # 3c-bis. un messaggio di un'altra sessione (send_message) non prende il posto del messaggio di Mario
+    hook(repo, "msg", {"prompt": "<cross-session-message from-session=\"session_FINTA\">\nciao da Gino\n</cross-session-message>"})
     open(os.path.join(repo, "a.txt"), "w").write("quattro-bis\n")
     hook(repo, "stop")
     s3 = remoto_scorta(repo)
@@ -690,9 +690,9 @@ with tempfile.TemporaryDirectory() as tmp:
     # dei documenti), che vince sullo stdin dell'hook (in cloud porta l'id locale del CLI); senza variabile resta lo stdin.
     env_z = dict(os.environ, CLAUDE_PROJECT_DIR=e, CLAUDE_CODE_REMOTE_SESSION_ID="cse_01ZZZZZZZZZZZZZZ", JONA_SCORTA_NOPUSH="0")
     out = sh(sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {HOOKS!r}); import scorta; "
-             "print(scorta.sessione_di({}), scorta.sessione_di({'session_id': 'session_01PPPPPPPPPPPPPP'}), scorta.sessione_corta('cse_01WTjqUtzw5oABCDEF'))",
+             "print(scorta.sessione_di({}), scorta.sessione_di({'session_id': 'session_01PPPPPPPPPPPPPP'}), scorta.sessione_corta('cse_01FINTatzw5oABCDEF'))",
              cwd=e, env=env_z)
-    controlla(out == "01ZZZZZZZZZZ 01ZZZZZZZZZZ 01WTjqUtzw5o", "C352/E226: sessione_di: la variabile del cloud vince sullo stdin, prefisso cse_ tolto, 12 caratteri")
+    controlla(out == "01ZZZZZZZZZZ 01ZZZZZZZZZZ 01FINTatzw5o", "C352/E226: sessione_di: la variabile del cloud vince sullo stdin, prefisso cse_ tolto, 12 caratteri")
     out = sh(sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {HOOKS!r}); import scorta; "
              "print(scorta.sessione_di({'session_id': 'acf049a1-9d34-5fc2'}), '|', scorta.sessione_di({}))", cwd=e, env=dict(os.environ, CLAUDE_PROJECT_DIR=e))
     controlla(out == "acf049a1 |", "C352: senza variabile resta lo stdin (id locale), senza niente ''")
@@ -813,7 +813,7 @@ with tempfile.TemporaryDirectory() as t18:
               "voce 10: invio fallito → al giro dopo riparte, senza una scorta nuova")
     aspetta_file(os.path.join(r18, ".git", "scorta-spinta")); time.sleep(0.5)  # E455
 
-# 19. PT E155 (Kit 51; sezione 20 di Pronti in Tavola, Mario 21/11 «1 Correggilo e mettilo come regola per tutti»): voce
+# 19. PT E155 (Kit 51; sezione 20 di un altro progetto, Mario 21/11 «1 Correggilo e mettilo come regola per tutti»): voce
 #     già nell'archivio intero del ramo ma uscita dal suo registro → NON è nuova e la scorta che la porta è «niente»
 #     (prima ogni scorta vecchia con quella voce diceva «1 nuovi» all'avvio)
 with tempfile.TemporaryDirectory() as t19:
@@ -871,14 +871,14 @@ with tempfile.TemporaryDirectory() as t20:
 # 21. E711 (16/12): la voce «?» (rifatta dall'ultimo messaggio) uguale a una con la sessione vera è un doppione, anche col
 #     dato personale coperto da una parte sola e a 1 minuto di distanza; resta la vera col testo più lungo. Il driver
 #     dell'archivio unisce senza conflitto una scorta che si porta dietro i doppioni di prima.
-vera21 = "## 2026-12-11 10:34 · 01WTjqUvcZyr\nnell'altro account nome@example.com\n"
+vera21 = "## 2026-12-11 10:34 · 01FINTavcZyr\nnell'altro account nome@example.com\n"
 ignota21 = "## 2026-12-11 10:35 · ?\nnell'altro account [dato personale tolto dalla scorta]\n"
 altra21 = "## 2026-12-11 10:40 · ?\nun messaggio diverso\n"
 u21 = sc9.unisci_voci(vera21, ignota21 + altra21)
-controlla([v[1] for v in u21] == ["01WTjqUvcZyr", "?"], f"E711: la «?» uguale alla vera sparisce, l'altra resta ({u21})")
+controlla([v[1] for v in u21] == ["01FINTavcZyr", "?"], f"E711: la «?» uguale alla vera sparisce, l'altra resta ({u21})")
 lunga21 = "## 2026-12-11 10:34 · ?\nnell'altro account nome@example.com\n> Rispondeva a: la domanda\n"
 u21b = sc9.unisci_voci(vera21, lunga21)
-controlla(len(u21b) == 1 and u21b[0][1] == "01WTjqUvcZyr" and "Rispondeva" in u21b[0][2],
+controlla(len(u21b) == 1 and u21b[0][1] == "01FINTavcZyr" and "Rispondeva" in u21b[0][2],
           f"E711: resta la sessione vera col testo più lungo ({u21b})")
 with tempfile.TemporaryDirectory() as t21:
     nostro21, loro21 = os.path.join(t21, "a.md"), os.path.join(t21, "b.md")

@@ -200,7 +200,7 @@ controlla(c == 0 and not err, "blocco «⚠️ Aspettano te» con le righe «- �
 c, err = stop_media(BLOCCO + "\n\nPoi: colori del logo (Scorte 71) da rifare.", [("mario", "[AVVIO]")])
 controlla(c == 2 and "archivio/c1/logo.png" in err, "il blocco finisce alla riga vuota: la catena nominata DOPO chiede ancora la foto", f"{c} {err}")
 
-# kit 37.2 (Pronti in Tavola, Mario «regola per tutti i progetti»): «👉 DA FARE TU» parte da «A cosa serve»
+# kit 37.2 (da un altro progetto, Mario «regola per tutti i progetti»): «👉 DA FARE TU» parte da «A cosa serve»
 SENZA = "✅ FATTO\n- ok\n───\n👉 DA FARE TU\n1. Apri la pagina https://esempio.test/\n2. Tocca Salva\n───\n⚠️ ATTENZIONE\n- niente"
 CON = SENZA.replace("👉 DA FARE TU\n", "👉 DA FARE TU\nA cosa serve: così l'app vede la chiave.\n")
 c, err = stop(SENZA)
