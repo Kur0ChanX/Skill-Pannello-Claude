@@ -17,7 +17,8 @@ def ora(minuti):
 
 
 def run(modo, dati, minuto):
-    env = dict(os.environ, DA_SOLO_ORA=ora(minuto))
+    env = dict(os.environ, DA_SOLO_ORA=ora(minuto), CLAUDE_CODE_REMOTE_SESSION_ID="cse_01AAAAAAAAAAxyz")
+    env.pop("CLAUDE_PROJECT_DIR", None)
     r = subprocess.run([sys.executable, "-I", HOOK, modo], input=json.dumps(dati), capture_output=True, text=True,
                        env=env, timeout=20)
     return r.stdout
@@ -473,6 +474,64 @@ with open(c.p, "w", encoding="utf-8") as h:
 motivo = run("stop", {"transcript_path": c.p, "cwd": c.cwd, "session_id": c.sid}, 3)
 conta(G10, "avviso a fine turno: dice che ❓ e 👉 restano in sospeso, niente sveglia solo con 🛑 o LAVORO FINITO",
       "in sospeso" in motivo and "🛑" in motivo and "LAVORO FINITO" in motivo)
+# 12 · piano (C16, Mario 22/12 01:42 «deve essere autonomo a capire cosa ha da fare»): parte da solo, senza un ordine
+G12 = "12 piano"
+
+
+def col_piano(*voci, di="01AAAAAAAAAA", ordine="aggiungi il logo in alto", minuto=0):
+    """Una chat col suo piano: voci = (esito, parole, dettaglio); Mario scrive una cosa qualunque, non un ordine."""
+    c = Chat()
+    d = os.path.join(c.cwd, "docs", "richieste")
+    os.makedirs(d)
+    with open(os.path.join(d, f"2026-12-{di}.md"), "w", encoding="utf-8") as h:
+        for i, (esito, parole, dett) in enumerate(voci, 10):
+            h.write(f"2026-12-13 09:{i} · {di} · 1/1 · {esito} · «{parole}»" + (f" · {dett}" if dett else "") + "\n")
+    c.mario(ordine, minuto)
+    return c.aggiungi(riga("strumento"), riga("risultato"))
+
+
+LIBERA = ("coda", "metti il logo nuovo", "p1")
+c = col_piano(LIBERA, ("coda", "cambia i colori", "")).aggiungi(riga("claude", "Pezzo finito e salvato."))
+conta(G12, "voce libera e nessun ordine: chiede la sveglia e nomina la voce", c.stop(3) and "metti il logo nuovo" in c.ultimo)
+conta(G12, "alla ripartenza dice quale voce fare", "metti il logo nuovo" in run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 5))
+c.sveglia()
+conta(G12, "finito quel pezzo riparte ancora", c.stop(8))
+c = col_piano(("aspetta", "scegli il colore", "B12")).aggiungi(riga("claude", "Fatto."))
+conta(G12, "solo voci che aspettano Mario: sta fermo", not c.stop(3))
+c = col_piano(LIBERA, di="01BBBBBBBBBB").aggiungi(riga("claude", "Fatto."))
+conta(G12, "voce di un'altra chat: non la tocca", not c.stop(3))
+c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto.\n\n❓ DOMANDE\n1. Rosso o blu?"))
+conta(G12, "domanda nuova per Mario: sta fermo (21/12)", not c.stop(3))
+c = col_piano(LIBERA, ordine="ferma").aggiungi(riga("claude", "Fermo."))
+conta(G12, "«ferma»: sta fermo", not c.stop(3))
+c.mario("che ore sono?", 60)
+c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Le 12."))
+conta(G12, "un'ora dopo «ferma» un altro messaggio non lo riaccende", not c.stop(62))
+c.mario("cambia il titolo", 60 * 13)
+c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Cambiato."))
+conta(G12, "il giorno dopo (12 ore) torna autonomo", c.stop(60 * 13 + 2))
+c = col_piano(LIBERA).aggiungi(riga("claude", "Cercato: ovunque\nLAVORO FINITO"))
+conta(G12, "«LAVORO FINITO» con una voce libera: non è vero, la nomina", c.stop(3) and "metti il logo nuovo" in c.ultimo)
+conta(G12, "… ma al secondo giro non insiste", not c.stop(3, attivo=True))
+c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto.\n\n❓ DOMANDE\n1. Rosso o blu?\n\nLAVORO FINITO"))
+conta(G12, "«LAVORO FINITO» con una domanda per Mario: aspetta lui", not c.stop(3))
+c = col_piano(LIBERA).aggiungi(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="t9"),
+                               riga("claude", "Fatto.\nLAVORO FINITO"))
+conta(G12, "«LAVORO FINITO» con la sveglia già messa: riparte da sola, tace", not c.stop(3))
+c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto."))
+conta(G12, "l'avviso non mette in bocca a Mario parole non sue", c.stop(3) and "Mario: «piano" not in c.ultimo and "dal piano di lavoro" in c.ultimo)
+RIP = lambda c, m: run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, m)
+conta(G12, "alla prima ripartenza dal piano fa guardare il limite settimanale", "rate_limit_info" in RIP(c, 5))
+c.sveglia().stop(6)
+conta(G12, "… alla seconda no (costa)", "rate_limit_info" not in RIP(c, 8))
+c = col_piano(LIBERA, ordine=ON).aggiungi(riga("claude", "Fatto."))
+c.stop(3)
+conta(G12, "con l'ordine di Mario il limite non lo ferma", "rate_limit_info" not in RIP(c, 5))
+c = col_piano(LIBERA, ordine=ON).aggiungi(riga("claude", "Fatto."))
+conta(G12, "con «continua da solo» dice anche la voce", c.stop(3) and "metti il logo nuovo" in c.ultimo)
+c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto."))
+conta(G12, "12 ore dopo l'ultimo messaggio di Mario si ferma e lo dice, una volta", c.stop(3) and c.sveglia().stop(60 * 12 + 5) and "al tetto" in c.ultimo
+      and not c.sveglia().stop(60 * 12 + 9))
 # 8 · errori: silenzio
 r = subprocess.run([sys.executable, "-I", HOOK, "stop"], input="non json", capture_output=True, text=True)
 conta("8 errori", "ingresso rotto: uscita 0 e silenzio", r.returncode == 0 and r.stdout == "")
