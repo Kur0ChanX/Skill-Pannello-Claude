@@ -1,0 +1,8 @@
+❓ DOMANDE
+**DOMANDA B414 · Le domande cliccabili vanno bene così?**
+
+📌 Di cosa parliamo: oggi, quando ti elenco le cose che aspettano, tocchi solo il nome della chat. Da ora si tocca anche la domanda e si apre la sua pagina intera. Un link apre un posto solo, quindi i tocchi sono due: uno per la chat, uno per la domanda.
+
+- **1 · Sì, in tutte le chat e nel pannello (consiglio).** Pro: dalla pagina leggi tutto, e in cima c'è il link per tornare nella chat a rispondere. Contro: la pagina sta su GitHub, quindi sul telefono devi essere entrato col tuo account.
+- **2 · Un tocco solo, sulla chat.** Pro: niente pagina in più. Contro: nella chat la domanda la devi cercare scorrendo.
+- **3 · Cambia qualcosa.** Scrivimi cosa. Contro: aspetti un altro esempio.
