@@ -1,17 +1,21 @@
-# Ultima risposta di Claude (22/12/2026 18:43 ora italiana)
+# Ultima risposta di Claude (22/12/2026 18:48 ora italiana)
 
-Il comando di prova adesso è attivo in questa chat.
+**L'elenco per il telefono è scritto.** Le 48 prove del pannello sono verdi, ma non è pubblicato e non l'ho ancora visto girare su un telefono vero.
 
-👉 **DA FARE TU** (B418)
-A cosa serve: sapere se nell'elenco delle domande, dal telefono, posso mettere i link da toccare.
+Scrivi `/sessioni` dal telefono e leggi:
+- **⚡ Adesso**: le cose urgenti
+-
 
-1. Qui, dal telefono, scrivi e invia:
-```
-/provalink
-```
-2. Escono tre righe: **A**, **B** e **C**. Tocca il link di ognuna. A e C portano alla chat «Main» di RVC, B alla «Main» di Jona.
-3. Dimmi quali si aprono, per esempio «A e B sì, C no». Se non se ne apre nessuna, scrivi «nessuna» o manda la foto.
+## Domande a Mario
 
-Intanto vado avanti con l'elenco: la tua risposta mi serve solo per la forma dei link.
+❓ Ti chiedono**: le domande che ti aspettano, di tutti i progetti
+- quante chat stanno lavorando
 
-⚙️ Motore: Opus 5.6, resta …
+Ne mostra al massimo 15, le più urgenti per prime. Sul computer si apre il pannello, come sempre.
+
+**Kit 117 in ritardo, per un errore mio.** Il robot lo pubblica solo quando trova il tuo sì nell'archivio dei messaggi, e io non ce l'avevo ancora messo. Ora c'è e il giro è ripartito: ti dico quando è fuori.
+
+**👉 ANCORA APERTA · B418**
+Scrivi qui `/provalink` dal telefono e dimmi quali link si aprono: A, B, C o nessuno. Mi serve per finire l'elenco.
+
+⚙️ Motore: Opus 5.6, resta com'è
