@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 16:48 · 01WTjqUtM4X1
-come hai fatto qui ma migliorando ulteriormente
-
 ## 2026-12-22 17:40 · 01WTjqUtM4X1
 sì, in tutte le chat e nel pannello
 
@@ -121,3 +118,6 @@ ma perché domani non ti capisco cavolo....
 
 ## 2026-12-22 23:56 · 01WTjqUtM4X1
 sì, fai uscire il Kit 122 stasera e continuaaaa da solooooo
+
+## 2026-12-23 00:00 · 01WTjqUtM4X1
+Aggiungi un agente opus extra per migliorare il tutto al massimo
