@@ -72,3 +72,6 @@ Riesci a mandarmelo tu il kit 48? Scusami, la preferenza è 48?
 
 ## 2026-12-22 01:55 · 01WTjqUwTK9K
 fatto
+
+## 2026-12-22 01:58 · 01WTjqUwTK9K
+mandarmela tutta copiabile tanto ci metto 2 secondi
