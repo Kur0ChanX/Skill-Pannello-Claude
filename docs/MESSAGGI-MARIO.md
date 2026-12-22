@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 09:17 · 01WTjqUtM4X1
-facciamo che i colori sono uguali per progetto cambiano forma se un progetto diverso
-
-## 2026-12-22 09:19 · 01WTjqUtM4X1
-poi continua da solo il resto
-
-## 2026-12-22 09:21 · 01WTjqUtM4X1
-le forme vanno bene, continua da solo
-
 ## 2026-12-22 10:24 · 01WTjqUtM4X1
 sì, tutte e tre le correzioni
 
@@ -121,3 +112,12 @@ togli l'elenco, uso il filtro dell'app Teniamo solo se scrivo il numero della do
 
 ## 2026-12-22 21:02 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" mi hai risposto così, vedi errori e problemi o conflitti o altro?
+
+## 2026-12-22 21:07 · 01WTjqUtM4X1
+B423
+
+## 2026-12-22 21:12 · 01WTjqUtM4X1
+b423
+
+## 2026-12-22 21:12 · 01WTjqUtM4X1
+sì, mettila in tutti i progetti

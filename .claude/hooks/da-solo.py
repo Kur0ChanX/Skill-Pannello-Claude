@@ -300,8 +300,32 @@ def in_sottofondo(dati, s, ora, p=""):
     return len(vivi)
 
 
+def solo_codice(dati):
+    """Mario ha scritto solo il codice di una domanda («B400»): la chat gliela rifà, dal testo già
+    scritto (domanda-codice.py). True = messaggio già servito: il modo «da solo» non lo conta."""
+    import importlib.util
+    qui = os.path.dirname(os.path.abspath(__file__))
+    try:
+        sp = importlib.util.spec_from_file_location("domanda_codice", os.path.join(qui, "domanda-codice.py"))
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        r = m.risposta(dati, os.environ.get("CLAUDE_PROJECT_DIR") or dati.get("cwd") or os.getcwd())
+    except Exception:
+        return False  # nel dubbio il messaggio arriva alla chat, come sempre
+    if r:
+        f = file_memoria(dati)
+        s = leggi(f) if f else None
+        if s and acceso(s, adesso()) and not s.get("in_attesa"):  # stava lavorando: la domanda rifatta non lo ferma
+            r["hookSpecificOutput"]["additionalContext"] += (
+                f"\n\n{SEGNO} acceso: PRIMA del messaggio la sveglia (send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»).")
+        print(json.dumps(r, ensure_ascii=False))
+    return bool(r)
+
+
 def su_prompt(dati):
     if dati.get("agent_id"):  # brief di un aiutante: non sono parole di Mario
+        return 0
+    if len(str(dati.get("prompt", ""))) < 60 and solo_codice(dati):
         return 0
     f = file_memoria(dati)
     if not f:
