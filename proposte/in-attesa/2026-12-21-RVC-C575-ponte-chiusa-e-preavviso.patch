@@ -1,0 +1,77 @@
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index 7e6e3f3..b3531e2 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -1036,6 +1036,21 @@ def chiusa_da(ingresso):
+         return ''
+ 
+ 
++def ultima_richiesta(ingresso):
++    """C575 (RVC, 21/12): la tabella «## Catene» può sbagliare; anche alla chat «chiusa» resta l'ultima richiesta dell'utente."""
++    try:
++        percorso = ingresso.get('transcript_path') or ''
++        if not os.path.exists(percorso):
++            return ''
++        p, _ = pronto_per(cerca_chat(), percorso)
++        quando, testo = p['utente'][-1]
++        return (f'\nULTIMA RICHIESTA VERA (dal registro, {quando} ora italiana): «{taglia_utente(testo, 4000)}». Se è un lavoro chiesto a '
++                'QUESTA chat, la tabella «## Catene» può essere sbagliata: rispondi, dillo a Mario, e il ponte intero lo dà '
++                '`python3 -I .claude/hooks/ponte-riassunto.py dopo --a-mano`.')
++    except Exception:
++        return ''
++
++
+ def main():
+     args = sys.argv[1:]
+     modo = args[0] if args else ''
+@@ -1070,7 +1085,7 @@ def main():
+             if modo == 'dopo':
+                 print(json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext':
+                       f'SEI CHIUSA (E503): la sessione aperta della tua catena è {aperta}. Dopo questo riassunto niente quiz, '
+-                      'niente titolo «r» e niente commit del contatore in .claude/riassunti/: non lavorare, di\' a Mario dove continuare.'}},
++                      'niente titolo «r» e niente commit del contatore in .claude/riassunti/: non lavorare, di\' a Mario dove continuare.' + ultima_richiesta(ingresso)}},
+                       ensure_ascii=False))
+             return 0
+         testo = ponte(ingresso, 'A' if modo == 'dopo' else 'B', a_mano='--a-mano' in args)
+diff --git a/.claude/hooks/soglia-riassunto.py b/.claude/hooks/soglia-riassunto.py
+index 62d2418..ecb60df 100644
+--- a/.claude/hooks/soglia-riassunto.py
++++ b/.claude/hooks/soglia-riassunto.py
+@@ -54,7 +54,7 @@ T_DOPO = ("RIASSUNTO FATTO: si continua qui. Leggi il PONTE DEL RIASSUNTO qui ac
+ T_P1 = ("📝 {ctx}k (riassunto, 1° avviso): da ora, PRIMA di chiudere ogni turno: nel file del lavoro il punto esatto e il "
+         "prossimo passo (2-3 righe), commit e push di quel file e dei pezzi finiti (il lavoro a metà lo salva la scorta). "
+         "Nient'altro adesso.")
+-T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra circa 30k token la chat si riassume da sola. ADESSO, in poche righe: "
++T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra 30 e 75k token la chat si riassume da sola. ADESSO, in poche righe: "
+         "1) nel file del lavoro (docs/lavori-in-corso/…): le decisioni col perché non ancora scritte, anche quelle solo "
+         "pensate; le conclusioni degli aiutanti non ancora su file; i vincoli d'ordine del prossimo passo («prima X, poi Y»); "
+         "il punto esatto e il prossimo passo; aiutanti e comandi in sottofondo aperti e cosa aspetti da ognuno; 2) commit e "
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 9c36613..a38660b 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -564,6 +564,12 @@ r9 = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps(
+ dopo9 = {p_.name: p_.read_text(encoding='utf-8') for p_ in (d / '.claude' / 'riassunti').glob('*.json')} if (d / '.claude' / 'riassunti').exists() else {}
+ controlla(r9.returncode == 0 and 'SEI CHIUSA (E503)' in r9.stdout and 'ZZZ999YYY888' in r9.stdout and 'QUIZ' not in r9.stdout and dopo9 == cont,
+           f'E503: chat chiusa → solo l\'avviso, contatore intatto ({r9.stdout[:90]!r})')
++# C575, proposta di RVC (21/12): se la tabella sbaglia, la chat viva non perde l'ultima richiesta dell'utente
++r9r = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': str(reg)}), capture_output=True, text=True,
++                     env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ABC123DEF456GHI'}, cwd=d)
++dopo9r = {p_.name: p_.read_text(encoding='utf-8') for p_ in (d / '.claude' / 'riassunti').glob('*.json')} if (d / '.claude' / 'riassunti').exists() else {}
++controlla('SEI CHIUSA (E503)' in r9r.stdout and 'ULTIMA RICHIESTA VERA (dal registro, ' in r9r.stdout and 'dopo --a-mano' in r9r.stdout
++          and 'QUIZ' not in r9r.stdout and dopo9r == cont, f'C575: chat chiusa col registro → avviso e ultima richiesta, contatore intatto ({r9r.stdout[-300:]!r})')
+ r9b = subprocess.run([sys.executable, '-I', str(HOOK), 'dopo'], input=json.dumps({'transcript_path': ''}), capture_output=True, text=True,
+                      env={**AMB, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'cse_ZZZ999YYY888XX'}, cwd=d)
+ controlla('SEI CHIUSA' not in r9b.stdout and 'PONTE' in r9b.stdout, 'E503: la sessione aperta della catena ha il suo ponte')
+diff --git a/tools/test-soglia-riassunto.py b/tools/test-soglia-riassunto.py
+index aedfa47..edcba51 100644
+--- a/tools/test-soglia-riassunto.py
++++ b/tools/test-soglia-riassunto.py
+@@ -57,6 +57,7 @@ prova("200k → 1° avviso", testo(lancia("a", 205_000)).startswith("📝 205k (
+ prova("1° avviso una volta sola", lancia("a", 210_000) is None)
+ o = lancia("a", 272_000, "tool")
+ prova("270k (anche dentro un turno) → 2° avviso", testo(o).startswith("⏳ 272k") and o["hookSpecificOutput"]["hookEventName"] == "PostToolUse")
++prova("2° avviso: la distanza dal riassunto è una forbice (la soglia vera cambia da chat a chat: 300k o 345k)", "fra 30 e 75k token" in testo(o))
+ prova("2° avviso una volta sola", lancia("a", 280_000) is None)
+ prova("oltre la soglia (325k) → una riga, la chat continua, niente /compact",
+       "partirà da solo" in testo(lancia("a", 330_000)) and "/compact" not in testo(lancia("b", 330_000)))
