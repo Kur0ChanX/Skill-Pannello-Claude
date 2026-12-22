@@ -1,0 +1,114 @@
+// Il pannello VERO montato con chat finte (C20): cosa si vede, i clic, il telefono. Rete, negozio e orologio finti.
+// Questo file NON va nell'elenco «file» di `sessioni/pubblicata.json`. Uso: claude plugin test sessioni
+import { describe, expect, mock, test } from 'claude-code/testing'
+
+import { azzeraPasso } from './register'
+
+const ORA = Date.parse('2026-12-22T11:00:00Z')
+const fa = (minuti: number): string => new Date(ORA - minuti * 60_000).toISOString()
+type Finta = { id: string; title: string; status_bucket: string; min: number; repo: string; testo?: string }
+const ORDINI = '❓ DOMANDE\n**DOMANDA B38 · Disattivare una persona: cosa succede ai suoi ordini?**\nQuando una persona lascia il lavoro, i suoi ordini restano nello storico.\n1 · **Restano col suo nome** (il mio consiglio)\n2 · **Passano a chi gestisce**\n3 · **Decido volta per volta**'
+const CHAT: Finta[] = [
+  { id: 'session_a', repo: 'RVC', title: '🛎️ 🔴 Video r4 · ferma', status_bucket: 'SESSION_STATUS_BUCKET_FAILED', min: 12 },
+  { id: 'session_b', repo: 'Jona-ordini', title: '👨🏻‍🍳 🟡 Principale r31 ❓1 · persone', status_bucket: 'SESSION_STATUS_BUCKET_BLOCKED', min: 180, testo: ORDINI },
+  { id: 'session_c', repo: 'Skill-Pannello-Claude', title: '🧩 🟡 Skill r21 ❓1 · kit', status_bucket: 'SESSION_STATUS_BUCKET_COMPLETED', min: 1500, testo: '❓ DOMANDE\n**DOMANDA B7 · Installo qui il kit nuovo?**\n1 · **Sì** (il mio consiglio)\n2 · **No**' },
+  { id: 'session_d', repo: 'RVC', title: '🛎️ 🟢 Main r52 · pulizie', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1 },
+  { id: 'session_e', repo: 'Skill-Pannello-Claude', title: '🧩 🟢 Casa r43 · pannello nuovo', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 2 },
+]
+const riga = (c: Finta) => ({ id: c.id, title: c.title, status_bucket: c.status_bucket, created_at: fa(c.min + 3000), updated_at: fa(c.min) })
+
+export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = []) {
+  azzeraPasso()
+  const orologio = mock.clock(on, { now: ORA })
+  mock.store(on, Object.fromEntries(chat.map(c => ['repo:' + c.id, c.repo])))
+  on('session.surfaces', async () => ({ value: ['desktop'] }))
+  on('ui.copy', async (_: unknown, e: { text: string }) => { copie.push(e.text); return { value: undefined } })
+  on('ui.open', async () => ({ value: undefined }))
+  on('command.run', async () => ({ text: '' }))
+  on('mcp.call', async (_: unknown, e: any) => {
+    const di = (j: unknown) => ({ value: { content: [{ type: 'text', text: JSON.stringify(j) }], isError: false } })
+    const a = e.args ?? e.input ?? {}
+    if (e.tool === 'list_sessions') return di({ data: chat.map(riga), has_more: false })
+    if (e.tool === 'list_events') {
+      const c = chat.find(x => x.id === a.session_id)
+      return di({ data: c?.testo ? [{ created_at: fa(c.min), assistant: { uuid: 'm-' + c.id, message: { content: [{ type: 'text', text: c.testo }] } } }] : [], has_more: false })
+    }
+
+    return { value: { content: [{ type: 'text', text: 'non c\'è' }], isError: true } }
+  })
+
+  return orologio
+}
+export async function apriPannello($: any, orologio: { advance: (ms: number) => Promise<void> }, surface = 'desktop') {
+  await $.command.run({ command: 'sessioni', args: '' })
+  await orologio.advance(400_000)
+
+  return $.ui.mount({ plugin: 'sessioni', component: 'Pane', requestId: 'sessioni', props: {}, surface })
+}
+
+type Montato = { find: (q: any) => Promise<any>; findAll: (q: any) => Promise<any[]>; press: (q: any) => Promise<unknown>; drawn: () => Promise<unknown> }
+export async function premi(ui: Montato, testo: RegExp): Promise<void> {
+  const tasto = (await ui.findAll({ type: 'Button' })).find(b => testo.test(String(b.props?.label ?? '')))
+  if (!tasto) throw new Error(`nessun tasto ${testo}`)
+  await ui.press({ key: tasto.props.key })
+}
+const cE = async (ui: Montato, testo: RegExp): Promise<number> => (await ui.findAll({ type: 'Text' })).filter(x => testo.test(x.text)).length
+
+describe('il pannello montato', () => {
+  test('ogni cosa si vede una volta sola, senza sigle, coi numeri giusti', async ($, on) => {
+    const ui = await apriPannello($, mondo(on))
+    expect(await cE(ui, /^3 cose ti aspettano$/)).toBe(1)
+    expect(await cE(ui, /^Disattivare una persona: cosa succede ai suoi ordini\?$/)).toBe(1)
+    expect(await cE(ui, /DOMANDE|B38|B7\b/)).toBe(0)
+    expect(await cE(ui, /^Video r4 · ferma$/)).toBe(1)
+    expect(await cE(ui, /^(Adesso|Ti chiedono|Al lavoro)$/)).toBe(3)
+  })
+  test('riga aperta: le scelte si cliccano e la risposta è copiata', async ($, on) => {
+    const copie: string[] = []
+    const ui = await apriPannello($, mondo(on, CHAT, copie))
+    expect(await cE(ui, /Restano col suo nome/)).toBe(0)
+    await premi(ui, /^Disattivare/)
+    expect(await cE(ui, /^Restano col suo nome$/)).toBe(1)
+    expect(await cE(ui, /^consiglio$/)).toBe(1)
+    await premi(ui, /^2 · Passano/)
+    expect(copie.length).toBe(1)
+    expect(copie[0]).toContain('2')
+    expect(copie[0]).toContain('B38')
+    expect(await cE(ui, /^copiata, incollala$/)).toBe(1)
+    await premi(ui, /^Disattivare/)
+    expect(await cE(ui, /Restano col suo nome/)).toBe(0)
+  })
+  test('Fatto e Rimetti: la cosa va in «Fatte» e torna', async ($, on) => {
+    const ui = await apriPannello($, mondo(on))
+    await premi(ui, /^Installo qui/)
+    await premi(ui, /^Fatto$/)
+    expect(await cE(ui, /^2 cose ti aspettano$/)).toBe(1)
+    await premi(ui, /^Fatte: 1$/)
+    await premi(ui, /^Installo qui/)
+    await premi(ui, /^Rimetti$/)
+    expect(await cE(ui, /^3 cose ti aspettano$/)).toBe(1)
+  })
+  test('Più tardi: 4 ore, poi torna da sola', async ($, on) => {
+    const orologio = mondo(on)
+    const ui = await apriPannello($, orologio)
+    await premi(ui, /^Installo qui/)
+    await premi(ui, /^Più tardi$/)
+    await premi(ui, /^4 ore$/)
+    expect(await cE(ui, /^2 cose ti aspettano$/)).toBe(1)
+    await premi(ui, /^Più tardi: 1$/)
+    expect(await cE(ui, /^Installo qui/)).toBe(1)
+  })
+  test('niente da fare: lo dice, senza corsie vuote', async ($, on) => {
+    const ui = await apriPannello($, mondo(on, []))
+    expect(await cE(ui, /^Niente ti aspetta$/)).toBe(1)
+    expect(await cE(ui, /^(Adesso|Ti chiedono|Al lavoro)$/)).toBe(0)
+  })
+  test('si disegna anche in VS Code e nel terminale', async ($, on) => {
+    const orologio = mondo(on)
+    for (const dove of ['vscode', 'terminal']) {
+      const ui = await apriPannello($, orologio, dove)
+      expect(await cE(ui, /^3 cose ti aspettano$/)).toBe(1)
+      await ui.unmount()
+    }
+  })
+})

@@ -525,13 +525,6 @@ async function fissa($: EngineInterface, id: string): Promise<void> {
 
 // ── «Da fare per te» (v0.6.0) ──
 // Ordine di urgenza deciso con Mario (02/12, DOMANDA 1 «1»): prima quello che FERMA la chat.
-export const TIPI: readonly { tipo: Tipo; icona: string; nome: string }[] = [
-  { tipo: 'permesso', icona: '🔐', nome: 'Permessi' },
-  { tipo: 'decisiva', icona: '🛑', nome: 'Decisive' },
-  { tipo: 'domanda', icona: '❓', nome: 'Domande' },
-  { tipo: 'passo', icona: '👉', nome: 'Passi a mano' },
-  { tipo: 'controllo', icona: '🔎', nome: 'Controlli' },
-]
 const URGENZA: Record<Tipo, number> = { permesso: 0, decisiva: 1, domanda: 2, passo: 3, controllo: 4 }
 const ICONA: Record<Tipo, string> = { permesso: '🔐', decisiva: '🛑', domanda: '❓', passo: '👉', controllo: '🔎' }
 const OGNI_COSE_MS = 5 * 60_000 // lettura delle cose da fare: ogni 5 minuti

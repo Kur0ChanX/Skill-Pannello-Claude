@@ -135,7 +135,10 @@ controlla(rc == 0 and not giudizio()[0], "rilanciato: arriva", out)
 # Il pannello vero va in un posto pubblico: nomi dei progetti solo dove servono al programma (B382), mai nelle note.
 with open(os.path.join(RADICE, "casa", "nomi-privati.txt"), encoding="utf-8") as f:
     privati = [r.strip() for r in f if r.strip() and not r.startswith("#")]
-note = [f"{i}: {n}" for i, r in enumerate(vero.split("\n"), 1) for n in privati if n in r and not re.search(r"^\s*'[^']+': '|^const (ORDINE|COLORI)\b", r)]
+# Tutti i file di codice che partono, non solo il primo (C20: il disegno e le corsie stanno in file loro).
+codice = {n: open(os.path.join(RADICE, "sessioni", "hooks", n), encoding="utf-8").read() for n in sorted(os.listdir(os.path.join(RADICE, "sessioni", "hooks"))) if n.endswith((".ts", ".tsx")) and ".test." not in n}
+note = [f"{f}:{i}: {n}" for f, testo in codice.items() for i, r in enumerate(testo.split("\n"), 1) for n in privati if n in r and not re.search(r"^\s*'[^']+': '|^const (ORDINE|COLORI)\b", r)]
+controlla(len(codice) >= 3, "il controllo dei nomi legge anche corsie e disegno", sorted(codice))
 controlla(not note, "nomi dei progetti nelle note del pannello", note)
 controlla("Kur0ChanX/kit-ynoy" in vero and "Skill-Pannello-Claude" not in vero, "il pannello guarda l'indirizzo nuovo")
 shutil.rmtree(T, ignore_errors=True)

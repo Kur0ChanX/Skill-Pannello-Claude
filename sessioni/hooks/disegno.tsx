@@ -58,25 +58,41 @@ const RINVII = [['4ore', '4 ore'], ['domani', 'Domani alle 8'], ['settimana', '7
 const IN_CORSIA = 6 // righe per corsia, poi «mostra tutte»
 const TETTO = 60 // righe disegnate al massimo per corsia o casella
 
-// Colore di un progetto: [sulle righe chiare, sullo sfondo scuro]. Gli altri ne prendono uno fisso dal loro nome.
-const TINTE: Record<string, readonly [string, string]> = {
-  rvc: ['#0062c4', '#4aa3ff'], jonaordini: ['#a35a00', '#f0a24a'], skillpannelloclaude: ['#5b3fd1', '#9d86ff'], prontiintavola: ['#8a6a00', '#e3c04a'], disneylandparisguida: ['#0b7285', '#4fc3d9'],
+// Colore di un progetto: «sulle righe chiare» «sullo sfondo scuro». Gli altri ne prendono uno fisso dal loro nome.
+const TINTE: Record<string, string> = {
+  'rvc': '#0062c4 #4aa3ff',
+  'jonaordini': '#a35a00 #f0a24a',
+  'skillpannelloclaude': '#5b3fd1 #9d86ff',
+  'prontiintavola': '#8a6a00 #e3c04a',
+  'disneylandparisguida': '#0b7285 #4fc3d9',
 }
-const ALTRE_TINTE = [['#a8325f', '#ee82a9'], ['#3d7a1f', '#8fd36a'], ['#7a4a35', '#d3a18a'], ['#566074', '#c3cad8']] as const
-const NOMI: Record<string, string> = { jonaordini: 'Jona', skillpannelloclaude: 'Mod Claude', prontiintavola: 'Pronti in Tavola', disneylandparisguida: 'Disneyland' }
+const ALTRE_TINTE = ['#a8325f #ee82a9', '#3d7a1f #8fd36a', '#7a4a35 #d3a18a', '#566074 #c3cad8']
+const NOMI: Record<string, string> = {
+  'jonaordini': 'Jona',
+  'skillpannelloclaude': 'Mod Claude',
+  'prontiintavola': 'Pronti in Tavola',
+  'disneylandparisguida': 'Disneyland',
+}
 const norma = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 export const nomeCorto = (progetto: string): string => NOMI[norma(progetto)] ?? progetto
 export function tinta(progetto: string): readonly [string, string] {
   const n = norma(progetto)
   let somma = 0
   for (const x of n) somma = (somma * 31 + x.charCodeAt(0)) % 9973
+  const [chiaro, scuro] = (TINTE[n] ?? ALTRE_TINTE[somma % ALTRE_TINTE.length]!).split(' ')
 
-  return TINTE[n] ?? ALTRE_TINTE[somma % ALTRE_TINTE.length]!
+  return [chiaro!, scuro!]
 }
 
 const disegnino = (dentro: string, colore: string, lato: number): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${lato}" height="${lato}" viewBox="0 0 24 24" fill="none" stroke="${colore}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${dentro}</svg>`
-export const titoloDi = (r: Riga): string => (r.cosa ? r.cosa.titolo : r.di?.chiede || r.di?.cosa || r.chat).trim() || '(senza titolo)'
+// Il titolo senza il capo del blocco («❓ DOMANDE») e senza la sigla («DOMANDA B38 ·»): a colpo d'occhio serve la domanda.
+const CAPO = /^[^\p{L}\p{N}«"(]*(?:(?:DOMANDE|DA FARE TU|DOMANDA)\b[^\p{L}\p{N}«"(]*)*(?:[A-Z]{1,2}\d{1,4}\s*·\s*)?/u
+export const titoloDi = (r: Riga): string => {
+  const intero = (r.cosa ? r.cosa.titolo : r.di?.chiede || r.di?.cosa || r.chat).trim()
+
+  return intero.replace(CAPO, '').trim() || intero || '(senza titolo)'
+}
 
 export function disegna(el: Elementi, d: Quadro, a: Azioni) {
   const { Box, Text, Button, Link } = el
@@ -95,8 +111,15 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
     const c = r.cosa
     const testo = c ? (c.rif ? d.testi[c.id] ?? 'Leggo la domanda completa…' : c.testo) : ''
     const fila = c && c.tipo !== 'controllo' ? scelte(testo) : []
+    // Il titolo sta già sopra: né ripetuto, né il capo del blocco.
+    const nelTitolo = (x: string): boolean => {
+      const pulita = x.replace(/[*_`]/g, '').trim()
+      const senza = pulita.replace(CAPO, '').trim()
+
+      return senza === '' || senza === titoloDi(r)
+    }
     const numerata = /^[\s>*_•-]*\d{1,2}\s*·\s/u
-    const righe = testo.split('\n').filter(x => x.trim() !== '' && x.trim() !== titoloDi(r) && !(fila.length > 0 && numerata.test(x)))
+    const righe = testo.split('\n').filter(x => x.trim() !== '' && !nelTitolo(x) && !(fila.length > 0 && numerata.test(x)))
 
     return (
       <Box key={`d-${r.chiave}`} flexDirection="column" gap="xs" paddingX="md" paddingBottom="md">
@@ -132,7 +155,7 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
     const titolo = titoloDi(r)
 
     return (
-      <Box key={`b-${dove}-${r.chiave}`} flexDirection="column" backgroundColor={C.riga}>
+      <Box key={`b-${dove}-${r.chiave}`} flexDirection="column" flexGrow={1} backgroundColor={C.riga}>
         <Button key={`a-${dove}-${r.chiave}`} label={titolo} plain onPress={() => a.apri(r)}>
           <Box flexDirection="column" gap="xs" paddingX="md" paddingY="sm">
             <Text color={C.scritta} weight="semibold" maxLines={d.aperta === r.chiave ? undefined : 2}>{titolo}</Text>
@@ -162,7 +185,7 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
 
     return (
       <Box key={`c-${k}`} flexDirection="row" alignItems="stretch" overflow="hidden" borderStyle="round" borderColor={l.fondo} backgroundColor={l.fondo}>
-        <Box width={10} flexShrink={0} flexDirection="column" alignItems="center" justifyContent="center" gap="xs" paddingY="md">
+        <Box width={11} flexShrink={0} flexDirection="column" alignItems="center" justifyContent="center" gap="xs" paddingY="md">
           {segno(disegnino(l.icona, l.su, 24), l.nome, 24)}
           <Text color={l.su} size="title" weight="bold" tabular>{String(righe.length)}</Text>
           <Text color={l.su} size="footnote" weight="semibold">{l.nome}</Text>
@@ -181,7 +204,7 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
     const accesa = n > 0 || d.casella === x.k
 
     return (
-      <Box key={`k-${x.k}`} width="50%" flexShrink={1}>
+      <Box key={`k-${x.k}`} width="50%" flexShrink={1} flexDirection="column">
         <Button key={`casella-${x.k}`} label={`${x.nome}: ${n}`} plain onPress={() => a.casella(x.k)}>
           <Box flexDirection="row" alignItems="center" gap="md" overflow="hidden" borderStyle="round" borderColor={d.casella === x.k ? C.bianco : C.casella} backgroundColor={C.casella} paddingRight="md">
             <Box paddingX="md" paddingY="md" backgroundColor={accesa ? x.fondo : C.casella}>{segno(disegnino(x.icona, accesa ? C.bianco : C.chiara, 20), "", 20)}</Box>

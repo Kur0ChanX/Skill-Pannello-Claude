@@ -64,7 +64,7 @@ export function scelte(testo: string): Scelta[] {
     const m = RIGA_SCELTA.exec(r)
     if (!m) continue
     if (Number(m[1]) !== fuori.length + 1) return []
-    const intero = m[2]!
+    const intero = m[2]!.replace(/^(?:\*\*|__)/u, '') // «1 · **Testo** …» e «**1 · Testo** …»: tutti e due
     const grassetto = /^(.*?)\*\*/u.exec(intero)?.[1] ?? intero
     const corto = grassetto.replace(/\s*\((?:il mio )?consiglio\)/iu, '').replace(/[*_`]/g, '').replace(/[\s.:;]+$/u, '')
     fuori.push({ n: Number(m[1]), testo: corto.trim(), consiglio: /\((?:il mio )?consiglio\)/iu.test(intero) })

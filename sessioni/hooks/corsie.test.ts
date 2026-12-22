@@ -90,3 +90,16 @@ describe('la domanda di questa chat non si vede due volte', () => {
     expect(giaInCorsia('DOMANDA B413 · Altra cosa?', c)).toBe(false)
   })
 })
+
+describe('le scelte scritte nei due modi', () => {
+  const attese = ['Restano col suo nome', 'Passano a chi gestisce']
+  test('grassetto dopo il numero', () => {
+    const s = scelte('1 · **Restano col suo nome** (il mio consiglio): come oggi.\n2 · **Passano a chi gestisce**: si vedono lì.')
+    expect(s.map(x => x.testo)).toEqual(attese)
+    expect(s.map(x => x.consiglio)).toEqual([true, false])
+  })
+  test('grassetto che prende anche il numero, o nessun grassetto', () => {
+    expect(scelte('**1 · Restano col suo nome** (consiglio)\n**2 · Passano a chi gestisce**').map(x => x.testo)).toEqual(attese)
+    expect(scelte('1 · Restano col suo nome (consiglio)\n2 · Passano a chi gestisce.').map(x => x.testo)).toEqual(attese)
+  })
+})
