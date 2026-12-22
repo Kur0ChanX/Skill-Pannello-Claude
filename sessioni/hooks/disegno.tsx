@@ -15,6 +15,7 @@ export type Quadro = {
   progetti: { id: string; nome: string }[]
   scelto: string
   aperta: string // chiave della riga aperta
+  qui: string // la chat dove sta questo pannello: un link verso di lei non farebbe niente
   rimanda: string // chiave della riga con le scelte di «Più tardi»
   copiata: string // «chiave|numero» dell'ultima risposta copiata
   testi: Record<string, string> // testo intero delle cose che ricordano un'altra chat
@@ -156,16 +157,23 @@ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
   const riga = (r: Riga, dove: string) => {
     const vecchia = dove !== 'lavoro' && dove !== 'fatte' && d.daUnGiorno(r.quando)
     const titolo = titoloDi(r)
+    const qui = r.sessione === d.qui
     const verbo = d.aperta === r.chiave ? 'Chiudi' : r.cosa?.tipo === 'controllo' || dove === 'fatte' ? 'Leggi' : 'Rispondi'
 
     return (
       <Box key={`b-${dove}-${r.chiave}`} flexDirection="column" flexGrow={1} justifyContent="center" backgroundColor={C.riga}>
         <Box flexDirection="row" alignItems="center" gap="md" paddingX="md" paddingY="sm">
           <Box flexGrow={1} flexShrink={1} flexDirection="column" gap="xs">
-            <Text maxLines={d.aperta === r.chiave ? undefined : 2}><Link href={r.cosa?.link || `https://claude.ai/code/${r.sessione}`}><Text color={C.scritta} weight="semibold">{titolo}</Text><Text color={C.nota} weight="semibold">{'\u00a0↗'}</Text></Link></Text>
+            {qui && r.cosa ? (
+              <Button key={`t-${dove}-${r.chiave}`} label={`Qui: ${titolo}`} plain onPress={() => a.apri(r)}>
+                <Text color={C.scritta} weight="semibold" maxLines={d.aperta === r.chiave ? undefined : 2}>{titolo}</Text>
+              </Button>
+            ) : qui ? <Text color={C.scritta} weight="semibold" maxLines={2}>{titolo}</Text> : (
+              <Text maxLines={d.aperta === r.chiave ? undefined : 2}><Link href={r.cosa?.link || `https://claude.ai/code/${r.sessione}`}><Text color={C.scritta} weight="semibold">{titolo}</Text><Text color={C.nota} weight="semibold">{'\u00a0↗'}</Text></Link></Text>
+            )}
             <Box flexDirection="row" gap="sm" alignItems="center">
               <Box flexShrink={0}><Text color={tinta(r.progetto)[0]} size="footnote" weight="semibold">{nomeCorto(r.progetto)}</Text></Box>
-              <Box flexGrow={1} flexShrink={1}>{!r.cosa && dove === 'adesso' ? <Text color={C.nota} size="footnote" wrap="truncate-end">si è fermata con un errore</Text> : titolo === r.chat ? null : <Text color={C.nota} size="footnote" wrap="truncate-end">{r.chat}</Text>}</Box>
+              <Box flexGrow={1} flexShrink={1}>{!r.cosa && dove === 'adesso' ? <Text color={C.nota} size="footnote" wrap="truncate-end">si è fermata con un errore</Text> : qui ? <Text color={C.nota} size="footnote">questa chat</Text> : titolo === r.chat ? null : <Text color={C.nota} size="footnote" wrap="truncate-end">{r.chat}</Text>}</Box>
               <Box flexShrink={0}><Text color={vecchia ? C.ambra : C.nota} size="footnote" weight={vecchia ? 'semibold' : 'regular'} tabular>{d.tempo(r.quando)}</Text></Box>
             </Box>
           </Box>

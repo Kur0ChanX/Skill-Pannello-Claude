@@ -70,6 +70,17 @@ describe('il pannello montato', () => {
     expect(link.some(x => /Disattivare una persona: cosa succede ai suoi ordini\?\s↗ https:\/\/claude\.ai\/code\/session_b$/.test(x))).toBe(true)
     expect(link.some(x => /Video r4 · ferma\s↗ https:\/\/claude\.ai\/code\/session_a$/.test(x))).toBe(true)
   })
+  test('la domanda della chat aperta non è un link: il tocco apre le risposte (E77, video del 22/12)', async ($, on) => {
+    const orologio = mondo(on)
+    on('env.get', async (_: unknown, e: { name: string }) => ({ value: e.name === 'CLAUDE_CODE_REMOTE_SESSION_ID' ? 'cse_b' : undefined }))
+    const ui = await apriPannello($, orologio)
+    const link = (await ui.findAll({ type: 'Link' })).map(x => String(x.props.href))
+    expect(link.some(x => x.endsWith('/session_b'))).toBe(false)
+    expect(link.some(x => x.endsWith('/session_a'))).toBe(true)
+    expect(await cE(ui, /^questa chat$/)).toBe(1)
+    await premi(ui, /^Qui: Disattivare/)
+    expect(await cE(ui, /^Restano col suo nome$/)).toBe(1)
+  })
   test('riga aperta: le scelte si cliccano e la risposta è copiata', async ($, on) => {
     const copie: string[] = []
     const ui = await apriPannello($, mondo(on, CHAT, copie))

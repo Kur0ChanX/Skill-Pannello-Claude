@@ -1053,6 +1053,13 @@ def voce_coi_link(nome, numero, titolo):
     apre la sessione, mai un messaggio preciso (guida di Claude «Open the Claude mobile app with a link», 06/05/2026)."""
     voce = " ".join(x for x in (nome, numero) if x) + " · " + titolo
     dove = link_chat(nome, numero) if nome else ""
+    # E77 (video di Mario, 22/12 18:03): il link alla chat già aperta non fa niente, quello a una chat dell'altro account dà
+    # «Impossibile caricare». L'inizio dell'id (7 segni) è lo stesso per le chat di un account (1.102 commit, 12-22/12).
+    sua, mia = dove.rsplit("session_", 1)[-1], os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID", "").split("_", 1)[-1]
+    if dove and mia and sua[:7] != mia[:7]:
+        return voce + " · rispondi qui"
+    if dove and sua == mia:
+        return voce + " · è in questa chat"
     return "[" + voce.replace("[", "(").replace("]", ")") + "](" + dove + ")" if dove else voce
 
 
