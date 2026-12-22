@@ -36,6 +36,13 @@ TIPO = re.compile(r'📮 B(\d+) · (❓|👉) *')
 LAVORO = re.compile(r'^[A-Z]\d+[A-Z]?\d*[,:] *')  # «C17, …» / «C17: …»: sigla del lavoro, mai da sola davanti a Mario
 
 
+def pagina_domanda():
+    s = importlib.util.spec_from_file_location('pagina_domanda', os.path.join(QUI, 'pagina-domanda.py'))
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
 def titolo_giallo():
     s = importlib.util.spec_from_file_location('titolo_giallo', os.path.join(RADICE, '.claude', 'hooks', 'titolo-giallo.py'))
     m = importlib.util.module_from_spec(s)
@@ -129,7 +136,8 @@ def blocco_domanda(riga, progetto):
         with open(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt'), encoding='utf-8') as f:
             testo = f.read().strip()
         testo = testo.replace(f'DOMANDA B{n}', f'DOMANDA B{n} · 🔁 te la ripropongo', 1)
-        return testo if testo.startswith('❓') else '❓ DOMANDE\n' + testo
+        testo = testo if testo.startswith('❓') else '❓ DOMANDE\n' + testo
+        return pagina_domanda().con_link(progetto, n, testo)  # C20: «🔗 Apri la pagina», solo se è su GitHub
     except OSError:
         pass
     corpo = LAVORO.sub('', riga[TIPO.search(riga).end():].strip())

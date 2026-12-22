@@ -19,6 +19,8 @@ Uso: python3 -I tools/domanda.py [<file del blocco>] [--decisiva] [--lavoro C19]
    ❗ (importante per l'app, F38; ordine di `avvio-check.py --aspettano`): con `--importante` o se la sua riga ce l'ha già.
 3. Rilanciato sulla stessa domanda (stesso testo della riga, o «DOMANDA B<n>» già nel blocco): stesso numero, nessuna
    riga in più; se la riga è di un altro giorno la riporta a oggi (skill: «Domanda rifatta: data di oggi»).
+Scrive anche la pagina da toccare, docs/domande/B<n>.md, e mette il suo link nel blocco (tools/pagina-domanda.py, C20):
+commit e push PRIMA del messaggio, sennò il link è rotto.
 NON fa commit né push (gli hook che guardano i comandi git della chat li salterebbe) e NON scrive la scheda della
 pagina «Da fare per Mario» (strumento della chat): lo ricorda in una riga.
 Esce 0 = pronto (o forma giusta con --guarda) · 1 = forma sbagliata o qualcosa manca (il perché in poche righe).
@@ -267,6 +269,9 @@ def main():
             f.write(con_numero(blocco, n, decisiva, dc))
     except OSError:
         pass
+    # 3c. C20 (Mario 22/12, B414 = 1): la pagina della domanda, da toccare (docs/domande/B<n>.md), e il suo link nel blocco.
+    pd = modulo('pagina_domanda', os.path.join(QUI, 'pagina-domanda.py'))
+    pd.scrivi(progetto, n, nome, pd.questa_chat() or pd.chat(progetto, nome, numero))
 
     # 4. Titolo giallo (tools/titolo.py conta il « ❓N» con la riga nuova) e blocco pronto.
     r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'titolo.py'), giallo, arg.cosa or f'domanda B{n}',
@@ -278,7 +283,7 @@ def main():
     print(f'A mano: scheda B{n} nella pagina «Da fare per Mario» (skill domande «Scheda della pagina»), set_session_title '
           f'col titolo e notifica sul telefono, commit e push di {DA_FARE}, docs/misure/numeri-scheda/ e docs/domande/; poi il messaggio col blocco.')
     print('--- blocco da incollare ---')
-    print(con_numero(blocco, n, decisiva, dc), end='')
+    print(pd.con_link(progetto, n, con_numero(blocco, n, decisiva, dc), anche_non_salvata=True), end='')
     return 0 if r.returncode == 0 and nuovo else 1
 
 
