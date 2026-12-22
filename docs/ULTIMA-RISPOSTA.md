@@ -1,30 +1,15 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 01:41 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+B383 vale ancora: è di pochi minuti fa. I 3 salvataggi in attesa li mando su GitHub appena il robot finisce il Kit 100, sennò rifà tutte le prove.
 
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
+───
 
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
+👉 **DA FARE TU**
 
-🔧 **I buchi che contano per te**
+🔁 **B383 · creare il progetto pubblico vuoto del kit**
 
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
+**A cosa serve:** è la casa pubblica del kit. Quando funziona, questo progetto coi tuoi messaggi diventa privato.
 
-## Domande a Mario
-
-❓ **DOMANDE**
-
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
-
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
-
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+1. Apri il link: https://github.com/new?name=kit-ynoy&owner=Kur0ChanX&visibility=public
+2. Controlla **Owner** `Kur0ChanX`, **Repository name** `kit-ynoy` (nome consigliato, puoi cambiarlo) e **Visibility** **Public**.
+3. Lascia spento tutto il resto: …
