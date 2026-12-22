@@ -3,9 +3,6 @@
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
 ## 2026-12-22 16:48 · 01WTjqUtM4X1
-anche nelle sessioni non solo pannello
-
-## 2026-12-22 16:48 · 01WTjqUtM4X1
 come hai fatto qui ma migliorando ulteriormente
 
 ## 2026-12-22 17:40 · 01WTjqUtM4X1
@@ -121,3 +118,6 @@ continua da solo
 
 ## 2026-12-22 23:53 · 01WTjqUtM4X1
 ma perché domani non ti capisco cavolo....
+
+## 2026-12-22 23:56 · 01WTjqUtM4X1
+sì, fai uscire il Kit 122 stasera e continuaaaa da solooooo
