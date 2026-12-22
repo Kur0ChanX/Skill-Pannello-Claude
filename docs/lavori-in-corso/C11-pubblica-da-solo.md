@@ -34,4 +34,6 @@ Vicina alla scelta 1 della B422: la parte che non si annulla aspetta; in più la
 - Nell'archivio di dicembre: 39 ordini «da solo» su 385 messaggi (conteggio a parole).
 - Correzione: una riga nell'hook (cambio rosso: sì di Mario), testo della skill dalle sue parole.
 
-PUNTO ESATTO (22/12 20:05): preparo la correzione in una copia (`git worktree` in scratchpad/w-c11), con prova rossa e verde, e la metto in `proposte/in-attesa/`; NON nel ramo. Poi il testo a Mario col sì, PER ULTIMO, dopo il lavoro libero del piano.
+- 22/12 20:10 · Correzione PRONTA, non nel kit: `proposte/in-attesa/2026-12-22-C11-domanda-per-ultima.patch` (+ .md). test-da-solo.py: rossa senza, verde con. Trappola trovata: dopo il blocco `in_attesa` restava acceso e al pezzo dopo la sveglia non veniva più chiesta (corretto e provato). Il testo l'ho scritto io dalle parole di Mario (non Fable): dirglielo.
+
+PUNTO ESATTO (22/12 20:10): 1) giro intero delle prove nella copia scratchpad/w-c11 (uscita in scratchpad/tutte-c11.txt). 2) Finire le voci libere del piano. 3) PER ULTIMA la domanda: «metto nel kit questa correzione?». Col sì: patch nel ramo, file del sì `proposte/approvate/2026-12-22-C11-B<n>.md` (nome libero, E78), scorta unita, push, attendi-kit.sh 119, `git worktree remove` di w-c11.

@@ -1,0 +1,70 @@
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index b1a70c0..970344e 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -580,13 +580,21 @@ def decidi(dati):
+         return (f"{SEGNO}: «LAVORO FINITO» non è vero, nel piano c'è una voce da fare senza Mario: {voce}. Metti la sveglia "
+                 f"(send_later, delay_minutes 1, messaggio «da solo, piano: {voce}») e chiudi con UNA riga. Se non si può "
+                 f"fare adesso, scrivi perché nel piano: `richieste.py riga … aspetta` (Mario) o `dopo` (un'altra voce).")
++    if voce and testi and acceso(s, ora) and not s.get("in_attesa") and (data(s.get("sveglia_fino")) or MAI) <= ora \
++            and (decisiva(testi) or domanda_nuova(testi[-1])):
++        # Mario 22/12 20:01: «prima fa tutto quello che non c'è bisogno che rispondo io», poi la domanda in fondo e si ferma.
++        scrivi(f, s)
++        return (f"{SEGNO}: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: {voce}. "
++                f"La domanda resta scritta in «Aspetta Mario» e gliela rifai quando il lavoro libero è finito. Metti la sveglia "
++                f"(send_later, delay_minutes 1, messaggio «da solo, piano: {voce}») e chiudi con UNA riga. Se quella voce aspetta "
++                f"la risposta, scrivilo nel piano: `richieste.py riga … aspetta` (Mario) o `dopo` (un'altra voce).")
+     if lavoro_finito(testi) and cercato(testi):
+         s["finito"] = True  # vale fino al prossimo messaggio di Mario (applica lo azzera)
+     if inizio == "sveglia" and s.get("finito") and not [n for n in strumenti if n not in GIRO_VUOTO_OK]:
+         # ripartito dopo «LAVORO FINITO» e niente da fare: il modo si chiude. Senza «LAVORO FINITO» un giro a vuoto
+         # lascia il modo acceso (Mario 19/12: «vai avanti fino a quanto puoi»); conta nel tetto dei giri qui sopra.
+         s["attivo"], s["spento"] = False, "giro a vuoto dopo LAVORO FINITO"
+-    if aspetta_mario(testi):
++    if aspetta_mario(testi) and (data(s.get("sveglia_fino")) or MAI) <= ora:  # con la sveglia messa sta finendo il lavoro libero
+         s["in_attesa"] = True  # 🛑 nuova o LAVORO FINITO: si riparte solo dopo un messaggio di Mario
+     if json.dumps(s, sort_keys=True) != prima:
+         scrivi(f, s)
+diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
+index ce42859..d651ef6 100644
+--- a/.claude/skills/domande/SKILL.md
++++ b/.claude/skills/domande/SKILL.md
+@@ -18,7 +18,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
+ - Scritta come a chi la legge per la prima volta, di facile apprendimento (Mario 31/10 19:0x): cos'è la cosa in una riga, dove la tocca nell'app, cosa succede con ogni scelta (il giorno dopo, per le colleghe), il consiglio col perché. Mai dare per saputo il contesto di ieri.
+ 
+ - **Turni brevi**: il turno si chiude con una riga di stato e un comando in sottofondo che mi risveglia, poi riparto. Avviso della piattaforma «uncommitted changes» a lavoro a metà: salvo e spingo solo i documenti, il codice non provato resta nel contenitore (lo copre `scorta.py`); rispondo in 3 parole (C455, 176 blocchi in 7 giorni).
+-- **Da solo** (Mario 14/12, B14 = 2; 16/12, B27 = 2; 20/12): parte solo col suo ordine «continua da solo» e va avanti finché Mario non lo ferma; la sveglia è `send_later` di 1 minuto, messa PRIMA del messaggio finale. Una sua domanda o un passo a mano 👉 non lo fermano: rispondo, e continuo col lavoro che non dipende dalla risposta. Una mia domanda ❓ (anche riproposta 🔁) va per ultima (Mario 21/12: «se c'è una domanda, non continuare … così almeno non si perdono domande»): prima finisco il lavoro che non ne dipende, poi il messaggio con la domanda e niente sveglia; si riparte quando Mario scrive (sennò ogni ripartenza la riscrive). Finito un pezzo cerco da solo altro lavoro e lo faccio: passi aperti del piano non bloccati, voci di `docs/DA-FARE.md` che non aspettano Mario, buchi, conflitti, funzioni mancanti, migliorie, prove mancanti (skill `nuova-funzione`); mai fermarmi di mia iniziativa per il costo dei token (l'avviso di `spreco-token.py` cambia il modo di lavorare, non ferma). Niente sveglia con una ❓ o una 🛑 nel messaggio finale, con «LAVORO FINITO» e sopra la riga «Cercato: …» (dove ho guardato; resta solo lavoro di Mario o di Fable), al tetto (lo dico a Mario con una notifica) o con «ferma», «pausa», «aspetta» detti da soli. Lo fa rispettare l'hook `da-solo.py`.
++- **Da solo** (Mario 14/12, B14 = 2; 16/12, B27 = 2; 20/12): parte solo col suo ordine «continua da solo» e va avanti finché Mario non lo ferma; la sveglia è `send_later` di 1 minuto, messa PRIMA del messaggio finale. Una sua domanda o un passo a mano 👉 non lo fermano: rispondo, e continuo col lavoro che non dipende dalla risposta. Una mia domanda ❓ (anche riproposta 🔁) va per ultima (Mario 21/12: «se c'è una domanda, non continuare … così almeno non si perdono domande»): prima finisco TUTTO il lavoro che posso fare senza di lui (anche le altre voci del piano, anche con una 🛑; Mario 22/12: «prima fa tutto quello che non c'è bisogno che rispondo io»), poi il messaggio con la domanda in fondo e niente sveglia; si riparte quando Mario scrive, e si ricomincia allo stesso modo. Domanda = solo una scelta delicata o che cambia davvero come funziona l'app o il programma. Le scelte piccole e non rischiose le faccio io, mai alla leggera: **autoesame** prima di andare avanti (almeno 2 strade; cosa si rompe se sbaglio; si può annullare?; una prova o un fatto che dia torto alla mia preferita); a Mario una riga su cosa ho scelto e perché. «Pubblica da solo» vale uguale: scelgo, provo e pubblico col giro verde; resta fuori solo la parte che non si annulla (dati veri, soldi), che gli chiedo per ultima. Finito un pezzo cerco da solo altro lavoro e lo faccio: passi aperti del piano non bloccati, voci di `docs/DA-FARE.md` che non aspettano Mario, buchi, conflitti, funzioni mancanti, migliorie, prove mancanti (skill `nuova-funzione`); mai fermarmi di mia iniziativa per il costo dei token (l'avviso di `spreco-token.py` cambia il modo di lavorare, non ferma). Niente sveglia con una ❓ o una 🛑 nel messaggio finale, con «LAVORO FINITO» e sopra la riga «Cercato: …» (dove ho guardato; resta solo lavoro di Mario o di Fable), al tetto (lo dico a Mario con una notifica) o con «ferma», «pausa», «aspetta» detti da soli. Lo fa rispettare l'hook `da-solo.py`.
+ - **Una volta sola**: le righe di stato contano come dette, `✅ FATTO` porta solo il nuovo. **Turno che non ha fatto partire Mario** (messaggio di un'altra chat, sveglia, giro finito): ha già letto il messaggio di prima → solo il nuovo per lui in 1-3 righe, niente liste né domande già date (solo, in fondo, quella ancora aperta in breve: «🔁 ANCORA APERTA»); niente di nuovo = una riga; cosa ha già letto lo dice `tools/fine-turno.py` («GIÀ DETTO»). Hook che ripete: 3-5 parole.
+ 
+ ## Passi a mano
+diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
+index 44333ea..e26188b 100644
+--- a/tools/test-da-solo.py
++++ b/tools/test-da-solo.py
+@@ -520,7 +520,15 @@ conta(G12, "solo voci che aspettano Mario: sta fermo", not c.stop(3))
+ c = col_piano(LIBERA, di="01BBBBBBBBBB").aggiungi(riga("claude", "Fatto."))
+ conta(G12, "voce di un'altra chat: non la tocca", not c.stop(3))
+ c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto.\n\n❓ DOMANDE\n1. Rosso o blu?"))
+-conta(G12, "domanda nuova per Mario: sta fermo (21/12)", not c.stop(3))
++conta(G12, "domanda con una voce libera: prima il lavoro, la domanda per ultima (Mario 22/12)", c.stop(3) and "metti il logo nuovo" in c.ultimo and "PER ULTIMA" in c.ultimo)
++c.aggiungi(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="t7"), riga("claude", "Vado avanti col logo."))
++conta(G12, "… messa la sveglia, al secondo giro tace", not c.stop(4, attivo=True))
++c.sveglia()
++conta(G12, "… e al pezzo dopo riparte ancora: non è rimasto «in attesa»", c.stop(8) and "send_later" in c.ultimo)
++c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto.\n\n❓ DOMANDE\n**DOMANDA B16** 🛑\n1 · sì\n2 · no"))
++conta(G12, "anche una decisiva 🛑 aspetta la fine del lavoro libero", c.stop(3) and "PER ULTIMA" in c.ultimo)
++c = col_piano(("aspetta", "scegli il colore", "B12")).aggiungi(riga("claude", "Fatto.\n\n❓ DOMANDE\n1. Rosso o blu?"))
++conta(G12, "domanda e niente più da fare senza Mario: sta fermo e lo aspetta", not c.stop(3))
+ c = col_piano(LIBERA, ordine="ferma").aggiungi(riga("claude", "Fermo."))
+ conta(G12, "«ferma»: sta fermo", not c.stop(3))
+ c.mario("che ore sono?", 60)
+@@ -533,7 +541,7 @@ c = col_piano(LIBERA).aggiungi(riga("claude", "Cercato: ovunque\nLAVORO FINITO")
+ conta(G12, "«LAVORO FINITO» con una voce libera: non è vero, la nomina", c.stop(3) and "metti il logo nuovo" in c.ultimo)
+ conta(G12, "… ma al secondo giro non insiste", not c.stop(3, attivo=True))
+ c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto.\n\n❓ DOMANDE\n1. Rosso o blu?\n\nLAVORO FINITO"))
+-conta(G12, "«LAVORO FINITO» con una domanda per Mario: aspetta lui", not c.stop(3))
++conta(G12, "«LAVORO FINITO» con una domanda e una voce libera: prima la voce", c.stop(3) and "PER ULTIMA" in c.ultimo)
+ c = col_piano(LIBERA).aggiungi(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="t9"),
+                                riga("claude", "Fatto.\nLAVORO FINITO"))
+ conta(G12, "«LAVORO FINITO» con la sveglia già messa: riparte da sola, tace", not c.stop(3))
