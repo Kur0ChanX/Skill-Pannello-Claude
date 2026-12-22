@@ -1,19 +1,18 @@
-# Ultima risposta di Claude (22/12/2026 19:15 ora italiana)
+# Ultima risposta di Claude (22/12/2026 19:50 ora italiana)
 
-Ho capito: rifaccio l'elenco da capo, **diviso per progetto**, e poi decidi tu se tenerlo.
+Ho preso la tua richiesta del 15/12: scrivi «pubblica da solo» e le chat ti fanno domande lo stesso. Nel kit quella regola manca ancora, e per scriverla mi serve una tua scelta. Qui mi fermo e aspetto te.
 
-- **Pagina iniziale:** un blocco per progetto con la sua icona a colori, le urgenti prima e una riga corta per domanda.
-- **Un progetto solo:** con `/sessioni rvc` vedi solo le sue domande, intere e con le scelte, 5 per pagina.
-- **Archiviate:** il difetto è corretto e non compaiono più. Sul computer la correzione arriva con la prossima versione del pannello.
-- **Limite:** il testo grigio lo decide l'app e non posso cambiarlo. Il colore lo portano le icone.
-
-Lo costruisco, lo provo e ti mando la foto …
+───
+👉 **DA FARE TU**, quando vuoi:
+- **B420**, a cosa serve: decidere se tenere l'elenco. Qui dal telefono scrivi `/elenco rvc`.
+- **B421**, a cosa serve: far prendere il kit dal nuovo indirizzo. Incolla le Preferenze v50 in https://claude.ai/settings/general.
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
-**DOMANDA B419 · 🔁 te la ripropongo: metto nel kit queste tre correzioni?**
-📌 Di cosa parliamo: tre piccoli difetti dei programmi che guidano le chat. A cosa serve: senza il tuo sì restano come sono in tutti i progetti.
-- **Consiglio giusto**: nell'elenco «Aspettano te» la scritta «(consiglio)» poteva finire sulla scelta sbagliata.
-- **Pausa detta bene**: quando una chat aspetta la tua risposta, il suo promemoria dice «in pausa» e non più «chiuso».
-- **Niente richieste perse**: una chat segnata come chiusa per sbaglio, dopo il riassunto, non dimentica più la tua ultima …
+**DOMANDA B422 · Quando scrivi «pubblica da solo», cosa faccio con le scelte che non si possono annullare?**
+📌 Di cosa parliamo: la regola nuova direbbe che la chat sceglie il meglio, fa tutte le prove, pubblica e alla fine ti racconta cosa ha scelto. Resta un caso difficile: cancellare dati veri, spendere soldi o altre cose da cui non si torna indietro.
+A cosa serve: niente più domande a metà lavoro, in tutti i progetti.
+
+1 · **Pubblica tutto il resto e lascia ferma solo quella parte**, detta in una riga alla fine ← consiglio
+2 · **Decide da sola anche quella**: nessuna …
