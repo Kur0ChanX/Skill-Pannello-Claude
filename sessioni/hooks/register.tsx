@@ -2583,9 +2583,10 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
     const i = iconaDi(s.titolo)
     if (!i) continue
     const m = conti.get(nomeProgetto(s.progetto)) ?? new Map<string, number>()
-    conti.set(nomeProgetto(s.progetto), m.set(i, (m.get(i) ?? 0) + 1))
+    // L'icona vera è quella della chat capo; le altre contano poco (Disneyland usciva 🃏, foto di Mario 22/12 19:33).
+    conti.set(nomeProgetto(s.progetto), m.set(i, (m.get(i) ?? 0) + (/(?:^|[^\p{L}])(?:Principale|Main)\s/u.test(s.titolo) ? 1000 : 1)))
   }
-  const icona = (progetto: string): string => [...(conti.get(progetto) ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0] ?? colore(progetto)
+  const icona = (progetto: string): string => [...(conti.get(progetto) ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0].split('\u200D').pop() ?? colore(progetto) // il telefono spezza le emoji unite (👨🏻‍🍳): resta l'ultima
   const breve = (chat: string): string => chat.split(' · ')[0]!.trim()
   const questa = questaCoda ? 'session_' + questaCoda : ''
   const indirizzo = (id: string): string => `https://claude.ai/code/${id}`
@@ -2621,7 +2622,9 @@ export async function elencoScritto($: EngineInterface, args = '', comando = 'se
   }
   const lavorano = stati.lavorano.map(s => ({ progetto: nomeCorto(nomeProgetto(s.progetto)), icona: icona(nomeProgetto(s.progetto)) }))
   const qui = perId.get(questa)
-  const pagina = rispondi(voci, lavorano, args, qui ? nomeCorto(nomeProgetto(qui.progetto)) : '', comando, [...conti.keys()].map(nomeCorto))
+  // L'app mette «sessioni: » davanti alla prima riga: un titolo lì mostrerebbe i «###».
+  const n = voci.filter(v => v.tipo !== 'ferma').length
+  const pagina = `${n === 1 ? 'una cosa ti aspetta' : `${n} cose ti aspettano`} in tutto.\n\n${rispondi(voci, lavorano, args, qui ? nomeCorto(nomeProgetto(qui.progetto)) : '', comando, [...conti.keys()].map(nomeCorto))}`
   const testo = vecchie && !args.trim() ? `${pagina}\n\n💤 ${vecchie === 1 ? 'Un\'altra chat ferma' : `Altre ${vecchie} chat ferme`} da più di 3 giorni, senza una domanda.` : pagina
 
   return vecchio ? `⚠️ Adesso le chat non si leggono: questo è l'elenco di prima.\n\n${testo}` : testo
