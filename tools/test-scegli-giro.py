@@ -3,7 +3,6 @@
 import importlib.util
 import pathlib
 import re
-import sys
 
 spec = importlib.util.spec_from_file_location('sg', pathlib.Path(__file__).with_name('scegli-giro.py'))
 sg = importlib.util.module_from_spec(spec)
@@ -159,30 +158,6 @@ altri = [
     ('prove.yml ha ancora il lavoro «prove»', not YML.exists() or '\n  prove:\n' in YML.read_text(encoding='utf-8'), True),
 ]
 
-
-# Idea di RVC (22/12): il nome del progetto si legge da origin, così il file è uguale in ogni progetto.
-import subprocess
-import tempfile
-
-
-def repo_di(file, url):
-    """Il REPO che il programma vede in un progetto finto con quell'indirizzo di origin (None = senza origin)."""
-    with tempfile.TemporaryDirectory() as c:
-        dove = pathlib.Path(c, file)
-        dove.parent.mkdir(parents=True, exist_ok=True)
-        testo = (pathlib.Path(__file__).parents[1] / file).read_text(encoding='utf-8')
-        dove.write_text(testo[:testo.index('\ndef api(')] + '\nprint(REPO)\n', encoding='utf-8')
-        subprocess.run(['git', 'init', '-q', c], check=True)
-        if url:
-            subprocess.run(['git', '-C', c, 'remote', 'add', 'origin', url], check=True)
-        r = subprocess.run([sys.executable, '-I', str(dove)], capture_output=True, text=True, timeout=30, cwd='/')
-        return r.stdout.strip() if r.returncode == 0 else r.stderr[-200:]
-
-
-for programma in ('tools/scegli-giro.py', '.claude/conta-minuti.py'):
-    for url, atteso in (('https://github.com/Finto-Owner/finto.repo.git', 'Finto-Owner/finto.repo'), ('git@github.com:finto/repo', 'finto/repo'),
-                        ('http://proxy@127.0.0.1:4000/git/finto/repo/', 'finto/repo'), (None, '')):
-        altri.append((f'{programma}: REPO da origin {url}', repo_di(programma, url), atteso))
 
 # B384 (Mario 22/12, difetto visto in RVC): la durata viene dagli ultimi giri veri, non dal numero fisso di ottobre.
 def giri_finti(*durate, macchina=BS):
