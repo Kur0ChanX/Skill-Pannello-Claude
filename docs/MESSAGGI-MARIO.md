@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 16:46 · 01WTjqUtM4X1
-mi piace molto le chat cliccabili e mi piacerebbe avere anche le domande cliccabili e ti manda nella chat e nella pagina della domanda completa
-
 ## 2026-12-22 16:48 · 01WTjqUtM4X1
 anche nelle sessioni non solo pannello
 
@@ -121,3 +118,6 @@ correggi anche il difetto della sveglia e mettilo nel Kit 122
 
 ## 2026-12-22 23:36 · 01WTjqUtM4X1
 continua da solo
+
+## 2026-12-22 23:53 · 01WTjqUtM4X1
+ma perché domani non ti capisco cavolo....

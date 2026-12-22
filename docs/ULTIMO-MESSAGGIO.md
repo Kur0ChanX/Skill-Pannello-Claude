@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 23:36 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 23:53 ora italiana)
 
-continua da solo
+ma perché domani non ti capisco cavolo....
