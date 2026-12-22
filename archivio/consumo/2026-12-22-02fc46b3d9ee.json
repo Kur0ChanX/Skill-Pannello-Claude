@@ -2,12 +2,11 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-22",
-"turni": 70,
-"peso": 30543133,
-"uscita": 1157954,
+"turni": 83,
+"peso": 32905449,
+"uscita": 1240792,
 "contesto_max": 344565,
 "anomalie": [
-"1 uscite di strumento enormi (101 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "29k token scritti in un turno",
 "4 uscite di strumento enormi (207 KB la più grande): leggere a pezzi (grep -n, sed -n)",
 "un turno ha aggiunto 115k token al contesto",
@@ -16,23 +15,24 @@
 "avvio pesante: 175k token dopo le letture d'avvio (tetto 130k)",
 "avvio pesante: 257k token dopo le letture d'avvio (tetto 130k)",
 "31k token scritti in un turno",
-"1 uscite di strumento enormi (149 KB la più grande): leggere a pezzi (grep -n, sed -n)"
+"1 uscite di strumento enormi (149 KB la più grande): leggere a pezzi (grep -n, sed -n)",
+"31k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 5,
-"strumenti": 1079,
+"strumenti": 1174,
 "motori": {
-"opus": 28848651,
+"opus": 31210967,
 "fable": 1694482
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1556,
-190404089,
-3676547,
+1698,
+206748870,
+3927351,
 0,
-1042201
+1125039
 ],
 "fable": [
 66,
@@ -42,10 +42,10 @@
 115753
 ]
 },
-"costo": 99.9253,
-"costo_fredde": 12.7981,
-"memoria_scaduta": 13,
-"ricreati": 1406717,
+"costo": 106.8579,
+"costo_fredde": 13.3498,
+"memoria_scaduta": 14,
+"ricreati": 1475681,
 "fredde": [
 [
 101,
@@ -111,15 +111,20 @@
 106,
 0,
 0
+],
+[
+105,
+0,
+0
 ]
 ],
 "blocchi": {
 "Stop 17 · There are 1 unpushed commit(s)": 6,
 "Stop 7 · Titolo giallo in questo turno": 1,
-"Stop 6 · Cose rimaste indietro (C16; Mario": 5,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 7,
 "Stop 17 · There are 3 unpushed commit(s)": 2,
 "Stop 17 · There are 2 unpushed commit(s)": 2,
-"Stop": 3,
+"Stop": 5,
 "Stop 17 · There are 7 unpushed commit(s)": 1,
 "Stop 17 · There are 6 unpushed commit(s)": 1,
 "Stop 17 · There are untracked files in": 1,
@@ -135,9 +140,9 @@
 "01:38 · Titolo giallo in questo turno (titolo adesso «📒 🧩 Casa del Kit r35 · Kit 100 esce»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per ogni cosa che aspetta Mario («- 22/1"
 ],
 "Stop 6 · Cose rimaste indietro (C16; Mario": [
-"02:06 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
-"08:36 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
-"19:15 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+"19:15 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
+"19:30 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
+"19:35 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
 ],
 "Stop 17 · There are 3 unpushed commit(s)": [
 "01:41 · There are 3 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository.",
@@ -148,9 +153,9 @@
 "02:52 · There are 2 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ],
 "Stop": [
-"02:06 · Modo «da solo» acceso fino alle 13:55 (Mario: «continua da solo tutto»), ripartenze 1 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «cont",
-"10:28 · Modo «da solo» acceso fino alle 21:21 (Mario: «le forme vanno bene, continua da solo»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano",
-"16:27 · Modo «da solo» acceso fino alle 04:20 (Mario: «e continua da solo»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «kit sepa"
+"16:27 · Modo «da solo» acceso fino alle 04:20 (Mario: «e continua da solo»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «kit sepa",
+"19:45 · Modo «da solo» acceso fino alle 04:20 (Mario: «e continua da solo»), ripartenze 4 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «controll",
+"19:46 · Modo «da solo» acceso fino alle 04:20 (Mario: «e continua da solo»), ripartenze 5 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «controll"
 ],
 "Stop 17 · There are 7 unpushed commit(s)": [
 "08:36 · There are 7 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
