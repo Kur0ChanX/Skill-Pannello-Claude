@@ -1,8 +1,27 @@
-# Ultima risposta di Claude (22/12/2026 17:53 ora italiana)
+# Ultima risposta di Claude (22/12/2026 18:20 ora italiana)
 
-✅ **Correzione: RVC è già al Kit 114, non ferma al 108.** Me l'ha appena scritto la sua chat: il mio numero era vecchio. Mi chiedeva a che kit sono gli altri progetti e le ho risposto. Il giro negli altri progetti non è ancora finito.
+Ho capito: tocchi i link blu e non si apre niente, oppure esce una pagina d'errore. Hai ragione. Era colpa mia: ti avevo scritto «Provalo» senza controllare dove portavano.
 
-👉 **DA FARE TU** · A cosa serve: sbloccare Jona, che sta unendo la sua versione 128.
-Apri [Main r9 · conferma il permesso](https://claude.ai/code/[segreto tolto dalla scorta]): c'è una finestra che aspetta il tuo sì o no. Prima leggi cosa chiede.
+**Cosa si vede nel video**
 
-⚠️ **ATTENZIONE** · Token: il turno di prima è stato pesante, 115 mila token in più, per colpa delle prove del …
+| Link toccato | Cosa succede | Perché |
+|---|---|---|
+| B416 e B415 | niente, anche toccando più volte | portano a **questa** chat, che è già aperta |
+| B25 | «Impossibile caricare» | è una chat vecchia, dell'altro account |
+
+Il link di Jona («Main r9») nel video non lo tocchi. Ho controllato: quella chat esiste in questo account, quindi dovrebbe aprirsi.
+
+✅ **FATTO**
+- **Nelle chat:** il …
+
+## Domande a Mario
+
+❓ **DOMANDE**
+**DOMANDA B416 🛑 · Pubblico il pannello con le domande da toccare?**
+📌 È la colonna Sessioni sul computer, quella della foto di prima.
+- **1 · Sì, pubblicalo (consiglio).** Pro: arriva da solo in tutti i progetti. Contro: per leggere le risposte senza cambiare chat tocchi la freccetta.
+- **2 · Prima cambia qualcosa.** Scrivimi cosa. Contro: intanto resta quello di oggi.
+
+**DOMANDA B415 · Vuoi trovare la domanda sempre in fondo alla chat?**
+📌 Un link apre la chat, non il punto preciso. Se la domanda è più su, devi cercarla.
+- **21 · Sì, in breve (consiglio).** Pro: apri la chat …
