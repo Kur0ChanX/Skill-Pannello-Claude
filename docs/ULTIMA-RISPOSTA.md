@@ -1,30 +1,13 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 08:46 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+Ho capito: B389 = 1, tutte e tre le correzioni, e il Kit 106 esce.
 
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
+✅ **FATTO**
+- **Le tre correzioni e la B388 sono dentro**, salvate qui. Le prove delle parti cambiate sono verdi; quelle complete girano adesso, circa 5 minuti (stima). Invio solo se è tutto verde.
+- **Ho provato la prima copia per `kit-ynoy` in una cartella finta.** Partono 192 file, tutti del kit: niente diari, messaggi o impostazioni tue.
 
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
+───
+💡 **PARERE**
+Prima faccio uscire il Kit 106 da qui, poi porto quello nel progetto pubblico. Facendo il contrario, i due progetti darebbero lo stesso numero a due kit diversi.
 
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
-
-## Domande a Mario
-
-❓ **DOMANDE**
-
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
-
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
-
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+Dopo …
