@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 00:19 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 01:17 ora italiana)
 
-Sì, ma se non metto un verbo al futuro tu non le salvi? Cioè come funziona? Ho paura che ci dimentichiamo qualcosa se ci vuole per forza un verbo al futuro da parte mia.
+Togliere le frasi lunghe e togliere i codici dalle chat implica qualcosa a livello di lucidità e di chiarezza nella lettura tua?
