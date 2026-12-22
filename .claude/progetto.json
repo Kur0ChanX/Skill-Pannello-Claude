@@ -8,5 +8,9 @@
   },
   "prova_riga": true,
   "avviso_meccanica": true,
-  "avviso_telefono": true
+  "avviso_telefono": true,
+  "titoli": {
+    "forma": "libri",
+    "capo": "Casa del Kit"
+  }
 }

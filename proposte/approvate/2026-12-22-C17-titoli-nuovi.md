@@ -1,0 +1,21 @@
+# C17, titoli delle chat: icona del progetto, colore nella forma del progetto, sigla davanti a Main; un modulo solo (titoli.py) e l'hook che gira da solo la forma di prima.
+Sì di Mario 22/12/2026 09:17: «facciamo che i colori sono uguali per progetto cambiano forma se un progetto diverso»
+- .claude/hooks/ponte-riassunto.py
+- .claude/hooks/titoli.py
+- .claude/hooks/titolo-forma.py
+- .claude/hooks/titolo-giallo.py
+- .claude/skills/cambio-account/SKILL.md
+- .claude/skills/chat-parallela/SKILL.md
+- .claude/skills/compattazione/SKILL.md
+- .claude/skills/domande/SKILL.md
+- casa/elenco.txt
+- docs/kit-progetto/REGOLE.md
+- tools/domanda.py
+- tools/test-controlli-rotti.py
+- tools/test-domanda.py
+- tools/test-nome-main.py
+- tools/test-titoli.py
+- tools/test-titolo-forma.py
+- tools/test-titolo-giallo.py
+- tools/test-titolo.py
+- tools/titolo.py

@@ -133,8 +133,8 @@ def titolo_di_adesso(arg, registro, tg, ti, progetto):
     adesso = ' '.join(adesso.split())
     m = tg.CATENA.match(adesso)
     if not m:
-        raise ValueError(f'«{adesso}» non ha la forma «<segno> <icona> <Nome> <numero> · <cosa fa>»: passa --titolo')
-    segno, nome, numero = adesso.split(' ', 1)[0], m.group(1), m.group(2)
+        raise ValueError(f'«{adesso}» non ha la forma «<icona> <colore> <Nome> <numero> · <cosa fa>»: passa --titolo')
+    segno, nome, numero = tg.forma_titoli.segno(adesso), m.group(1), m.group(2)
     giallo = dict(zip(tg.VERDI, tg.GIALLI)).get(segno, segno if segno in tg.GIALLI else '')
     if not giallo:
         raise ValueError(f'il titolo «{adesso}» non è verde né giallo (chat chiusa o bloccata): passa --titolo')

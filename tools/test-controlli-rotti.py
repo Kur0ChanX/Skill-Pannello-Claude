@@ -73,6 +73,14 @@ DA_SOLI = {"kit-check.py"}  # il suo guasto lo scrive già in chat all'avvio
 MAIN = re.compile(r"(?m)^def main\([^\n]*\n")
 
 
+MODULI = ("titoli.py",)  # non sono hook: li importano gli hook, e viaggiano con loro
+
+
+def aperto(f):
+    with open(os.path.join(CASA, ".claude", "hooks", f), encoding="utf-8") as h:
+        return h.read()
+
+
 def rompi(f):
     with open(os.path.join(CASA, ".claude", "hooks", f), encoding="utf-8") as h:
         testo = h.read()
@@ -81,7 +89,7 @@ def rompi(f):
     rotto, quanti = MAIN.subn("def main(*a, **k):\n    raise KeyError('prova')\n\n\ndef _main_vero(*a, **k):\n", testo)
     if quanti != 1:
         return f, "senza una «def main» sola", ""
-    p = progetto("h-" + f[:-3], {f: rotto})
+    p = progetto("h-" + f[:-3], {f: rotto, **{m: aperto(m) for m in MODULI if re.search(rf"(?m)^\s*import {m[:-3]}\b", testo)}})
     r = subprocess.run([sys.executable, "-I", os.path.join(p, ".claude", "hooks", f)], input="{}", capture_output=True, text=True, timeout=30,
                        cwd=p, env=dict(os.environ, CLAUDE_PROJECT_DIR=p))
     log = os.path.join(p, ".git", "hook-guasti.log")
@@ -92,6 +100,14 @@ def rompi(f):
 with ThreadPoolExecutor(4) as x:
     male = [f"{f}: {perche}" for f, perche, _ in x.map(rompi, NOMI) if perche]
 controlla(not male, f"{len(male)} controlli su {len(NOMI)} si rompono in silenzio", "\n  ".join(male))
+# kit installato a metà: il modulo manca → il guasto è scritto e la chat non si ferma
+for f in ("titolo-forma.py", "titolo-giallo.py"):
+    p = progetto("senza-" + f[:-3], {f: aperto(f)})
+    r = subprocess.run([sys.executable, "-I", os.path.join(p, ".claude", "hooks", f)], input="{}", capture_output=True, text=True, timeout=30,
+                       cwd=p, env=dict(os.environ, CLAUDE_PROJECT_DIR=p))
+    log = os.path.join(p, ".git", "hook-guasti.log")
+    scritto = open(log, encoding="utf-8").read() if os.path.exists(log) else ""
+    controlla(r.returncode == 0 and f"{f} · ModuleNotFoundError" in scritto, f"{f} senza titoli.py: scrive il guasto e passa", scritto + r.stderr[-300:])
 for f in ("avvio-check.py", "fine-turno.py"):
     with open(os.path.join(CASA, ".claude", "hooks", f) if f.startswith("avvio") else os.path.join(QUI, f), encoding="utf-8") as h:
         controlla("controlli-rotti.py" in h.read(), f"{f} mostra i controlli rotti")

@@ -3,7 +3,7 @@
 
 Uso: python3 -I tools/titolo.py "<segno>" "<cosa fa>" [--titolo "<titolo di adesso>"] [--registro FILE]
                                  [--progetto CARTELLA] [--ho-chiesto]
-Stampa UNA riga: «<segno> <icona> <Nome> <numero>[ ❓N] · <cosa fa>».
+Stampa UNA riga: «<icona> <colore> <Nome> <numero>[ ❓N] · <cosa fa>».
 - Icona, Nome e numero: dal titolo di adesso, cioè `--titolo` oppure l'ultimo set_session_title del registro della chat
   (`--registro`, sennò il .jsonl più recente in ~/.claude/projects/<cartella del progetto>/).
   Numero «r<N>»: se .claude/riassunti/<Nome>.json ha la versione di QUESTA sessione (CLAUDE_CODE_REMOTE_SESSION_ID),
@@ -82,11 +82,12 @@ def main():
     adesso = ' '.join(adesso.split())
     m = tg.CATENA.match(adesso)
     if not m:
-        return errore(f'«{adesso}» non ha la forma «<segno> <icona> <Nome> <numero>[ ❓N] · <cosa fa>»: passa --titolo')
-    icona, nome, numero = adesso.split(' ', 2)[1], m.group(1), m.group(2)
+        return errore(f'«{adesso}» non ha la forma «<icona> <colore> <Nome> <numero>[ ❓N] · <cosa fa>»: passa --titolo')
+    icona = next((p for p in adesso.split(' ', 2)[:2] if p not in tg.forma_titoli.SEGNI), '')
+    nome, numero = m.group(1), m.group(2)
     if numero.startswith('r'):
         numero = versione_mia(progetto, nome) or numero
-    base = f'{segno} {icona} {nome} {numero} · {cosa}'
+    base = tg.forma_titoli.giusto(f'{icona} {segno} {nome} {numero} · {cosa}', progetto)
     if True:  # B363 (Mario 20/12 «la 1»): le righe aperte contano sempre; `--ho-chiesto` resta per compatibilità
         ha_chiesto = lambda: True  # noqa: E731
     else:

@@ -2,10 +2,11 @@
 """Forma dei titoli delle sessioni (hook PreToolUse, kit 30.7; Mario 1/11 00:15 «titoli definitivi»).
 
 Su `set_session_title` e `create_session` (strumenti di claude-code-remote) controlla il titolo:
-    <segno della catena> <icona progetto> <Nome> <numero> · <cosa fa>
-- segno = catena (forma) + stato (colore): Main (la chat capo, prima «Principale») 🟢 lavora · 🟡 tocca a Mario · 🔴 chiusa · ⚫ bloccata;
-  Dov'è 🟩 🟨 🟥 ⬛; Scorte 💚 💛 ❤️ 🖤; Atlante ✳️ ✴️ ❌ ✖️; catena nuova (riserva) 📗 📒 📕 📓;
+    <icona progetto> <colore> [<SIGLA> ]<Nome> <numero> · <cosa fa>      (Mario 22/12/2026; prima il colore era davanti)
 - icona del progetto (quella scritta nel suo CLAUDE.md): una emoji, senza lettere né numeri;
+- colore = stato (verde lavora · giallo tocca a Mario · rosso chiusa · nero bloccata), nella FORMA del progetto, uguale per
+  tutte le sue chat; SIGLA del progetto solo davanti a «Main». Tutto in `titoli.py`, scelte in `.claude/progetto.json` › "titoli";
+- ordine, forma e sigla sbagliati NON fermano: il titolo lo gira questo hook (`updatedInput`), la chat non rifà niente;
 - Nome della catena in una parola, fisso (Main, Dov'è, Scorte, Atlante), spazio, numero senza # né P; mai in fondo;
   con la Compattazione Ynoy (.claude/riassunto.json) al posto del numero la versione «r<N>» del contatore (B311);
 - cosa fa: al massimo 3 parole e ~24 caratteri.
@@ -15,8 +16,6 @@ Su `set_session_title` e `create_session` (strumenti di claude-code-remote) cont
   «risolvimi i punti di domanda falsi … [solo quando] qualcuno mi ha fatto una domanda»). Mai il «❔».
 - C536 (Mario 22/11, la Controllo 12 appena aperta con «❓1»): `create_session` mai col «❓»: la sessione nuova non ha
   ancora chiesto niente (le domande di prima restano in «⚠️ Aspettano te»).
-I cerchi sono solo della chat capo «Main». Se `docs/CHI-FA-COSA.md` ha la tabella «## Catene» (| Catena | Forma | …),
-il segno deve essere della forma di quella catena.
 Eccezione: i titoli che cominciano con «✗ DOPPIONE» (E44).
 Titolo sbagliato → nega lo strumento col motivo e un esempio giusto. Qualunque errore del controllo: silenzio.
 C6 01-1 (in prova, spento di serie): con `.claude/progetto.json` › "titolo_auto": {"segno": true} un titolo giusto nella
@@ -28,30 +27,24 @@ import os
 import re
 import sys
 
-FORME = {
-    'cerchi': ('🟢', '🟡', '🔴', '⚫'),
-    'quadrati': ('🟩', '🟨', '🟥', '⬛'),
-    'cuori': ('💚', '💛', '❤️', '🖤'),
-    'stelle': ('✳️', '✴️', '❌', '✖️'),
-    'libri': ('📗', '📒', '📕', '📓'),
-}
-CAPO = ('main', 'principale')  # la chat capo: «Main» (B378, Mario 21/12), prima «Principale»; stessa catena, stessi cerchi
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import titoli  # noqa: E402
+except ImportError as guasto:  # kit installato a metà: si scrive il guasto (tools/controlli-rotti.py) e il titolo passa
+    if __name__ != '__main__':
+        raise
+    try:
+        with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+            g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+    except Exception:  # noqa: BLE001
+        pass
+    sys.exit(0)
+
+FORME, CAPO, NOME = titoli.FORME, titoli.CAPO, titoli.NOME
 TETTO_COSA = 24
 STRUMENTO = re.compile(r'(?:^|__)(set_session_title|create_session)$')
-ESEMPI = ('«🟢 <icona> Main r46 · colori Planner» · «🟨 <icona> Dov\'è r8 · foto da ridare» · «❤️ <icona> Scorte r67 · v118 online» '
-          '· con domande di questa sessione «🟢 <icona> Main r53 ❓2 · minibar» · chiusa «🔴 <icona> Main r53 · chiusa»')
-
-
-def forma_di(segno):
-    for nome, segni in FORME.items():
-        if segno in segni:
-            return nome
-    return None
-
-
-# C18 (Mario 18/12 «La sessione si può chiamare Casa del Kit»; «staccato» = sì): il nome della catena può avere fino
-# a 4 parole («Casa del Kit»), solo se la tabella «## Catene» lo ha così; «r2» o un numero non sono mai parole del nome.
-NOME = r"[^\W\d_][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3}"
+ESEMPI = ('«<icona> 🟢 ABC Main r46 · colori Planner» · «<icona> 🟡 Dov\'è r8 ❓1 · foto da ridare» · chiusa '
+          '«<icona> 🔴 Scorte r67 · v118 online»')
 
 
 def linee(progetto):
@@ -74,24 +67,31 @@ def linee(progetto):
     return uscita
 
 
-def controlla(titolo, tabella=None, nuova=False, versione=None):
+def controlla(titolo, tabella=None, nuova=False, versione=None, conf=None):
     """→ '' se il titolo va bene, sennò il motivo (una riga). `versione` = la «r<N>» che la chat deve avere (catena con la
-    Compattazione Ynoy, B311 dalla radice), None = catena coi numeri."""
+    Compattazione Ynoy, B311 dalla radice), None = catena coi numeri. `conf` = titoli.config del progetto."""
     t = ' '.join(str(titolo or '').split())
     if t.startswith('✗ DOPPIONE'):
         return ''
     parti = t.split(' ', 2)
     if len(parti) < 3:
-        return 'manca qualcosa: servono segno, icona, nome della catena col numero, « · » e cosa fa'
-    segno, icona, resto = parti
-    forma = forma_di(segno)
+        return 'manca qualcosa: servono icona, colore, nome della catena col numero, « · » e cosa fa'
+    icona, segno, resto = parti
+    if icona in titoli.SEGNI and segno not in titoli.SEGNI:
+        if conf:
+            return 'prima l\'icona del progetto, poi il colore (Mario 22/12)'
+        icona, segno = segno, icona  # titolo di un'altra chat, forse di un altro progetto: vale anche la forma di prima
+    forma = titoli.SEGNI.get(segno, ('', 0))[0]
     if not forma:
-        return f'«{segno}» non è un segno: il primo pezzo è il segno della catena col colore dello stato'
-    if re.search(r'[\w#·⭐]', icona) or forma_di(icona):
+        return f'«{segno}» non è un colore dei titoli: dopo l\'icona va il colore dello stato, nella forma del progetto'
+    if re.search(r'[\w#·⭐]', icona) or icona in titoli.SEGNI:
         return f'«{icona}» non è l\'icona del progetto (una emoji, quella del CLAUDE.md)'
     if ' · ' not in resto:
         return 'manca « · » fra il nome della catena col numero e cosa fa'
     catena, cosa = resto.split(' · ', 1)
+    conf = conf or {}
+    sigla = re.match(titoli.SIGLA, catena)[0]
+    catena = catena[len(sigla):]
     if re.search(r'[#⭐]|\bP\d', catena):
         return 'il numero va senza #, ⭐ né P, subito dopo il nome della catena (Main 466, Dov\'è 8)'
     if re.search(r'[❔❓]', catena) and not re.search(r' ❓[1-9]\d*(?: → \d+)?$', catena):
@@ -118,7 +118,7 @@ def controlla(titolo, tabella=None, nuova=False, versione=None):
     if nuova and versione is None and m.group(2).startswith('r'):
         return 'sessione nuova: il numero della catena (Concierge 159); la versione «r<N>» arriva col primo riassunto'
     nome = m.group(1).lower()
-    stato = FORME[forma].index(segno)  # 0 verde · 1 giallo · 2 rosso · 3 nero
+    stato = titoli.SEGNI[segno][1]  # 0 verde · 1 giallo · 2 rosso · 3 nero
     if m.group(4):
         return '«→ NN» non si usa più (B48): le domande di una sessione chiusa restano nella pagina «Da fare per Mario» e in «⚠️ Aspettano te»'
     if m.group(3) and nuova:
@@ -126,13 +126,13 @@ def controlla(titolo, tabella=None, nuova=False, versione=None):
                 'restano in «⚠️ Aspettano te» (C536)')
     if m.group(3) and stato >= 2:
         return 'sessione chiusa (rosso o nero): niente «❓» (B48, Mario 20/11: il «❓» solo sulla chat che aspetta la risposta)'
-    if nome in CAPO and forma != 'cerchi':
-        return 'la chat capo «Main» usa i cerchi: 🟢 lavora · 🟡 tocca a Mario · 🔴 chiusa · ⚫ bloccata'
-    if nome not in CAPO and forma == 'cerchi':
-        return 'i cerchi (🟢🟡🔴⚫) sono solo della chat capo «Main»: le altre usano la forma scritta in docs/CHI-FA-COSA.md'
-    attesa = (tabella or {}).get(nome)
-    if attesa and attesa != forma:
-        return f'la catena «{m.group(1)}» ha i segni {" ".join(FORME[attesa])} in docs/CHI-FA-COSA.md, non {segno}'
+    if nome in CAPO and conf.get('capo') and conf['capo'].lower() not in CAPO:
+        return (f'in questo progetto la chat capo si chiama «{conf["capo"]}»: le altre prendono il nome di cosa fanno, mai «Main» '
+                '(.claude/progetto.json › "titoli")')
+    if nome in CAPO and conf.get('sigla') and sigla.strip() != conf['sigla']:
+        return f'davanti a «{m.group(1)}» va la sigla del progetto: «{conf["sigla"]} {m.group(1)} {m.group(2)}»'
+    if conf.get('forma') and forma != conf['forma']:
+        return f'le chat di questo progetto usano {" ".join(FORME[conf["forma"]])}, non {segno} (.claude/progetto.json › "titoli")'
     if '·' in cosa or re.search(r'(?:#|\bP)\d+\s*$', cosa):
         return 'il numero va dopo il nome della catena, mai in fondo'
     parole = cosa.split()
@@ -148,7 +148,7 @@ def versione_attesa(titolo, progetto, nuova, bersaglio):
     (contatore in ponte-riassunto.py: la mia, o la prossima per una chat nuova); None = catena coi numeri, titolo di
     un'altra sessione o qualunque errore."""
     try:
-        m = re.match(rf"\S+ \S+ ({NOME}) ", ' '.join(str(titolo).split()))
+        m = re.match(rf"\S+ \S+ {titoli.SIGLA}({NOME}) ", ' '.join(str(titolo).split()))
         sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
         if not m or not sid or (not nuova and bersaglio and str(bersaglio).split('_', 1)[-1] != sid):
             return None
@@ -196,7 +196,7 @@ def segno_giusto(dati, titolo, progetto):
         if not m or not m.group(3):
             return None
         percorso = dati.get('transcript_path') or ''
-        if not t.startswith(tg.GIALLI) and not (os.path.isfile(percorso) and tg.chiesto(percorso)):
+        if titoli.stato(t) != 1 and not (os.path.isfile(percorso) and tg.chiesto(percorso)):
             return None
         return giusto, acceso
     except Exception:
@@ -216,10 +216,18 @@ def main():
         return 0
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
     nuova = strumento.group(1) == 'create_session'
-    motivo = controlla(titolo, linee(progetto), nuova=nuova,
+    chiesto, conf = titolo, {}
+    sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
+    bersaglio = str((dati.get('tool_input') or {}).get('session_id') or '').split('_', 1)[-1]
+    if nuova or not sid or not bersaglio or bersaglio == sid:  # il titolo di un'altra chat può essere di un altro progetto
+        conf = titoli.config(progetto)
+        titolo = titoli.giusto(titolo, progetto)
+    motivo = controlla(titolo, linee(progetto), nuova=nuova, conf=conf,
                        versione=versione_attesa(titolo, progetto, nuova, (dati.get('tool_input') or {}).get('session_id')))
     if not motivo:
         corretto = None if nuova else segno_giusto(dati, titolo, progetto)
+        if not corretto and titolo != ' '.join(str(chiesto).split()):
+            corretto = titolo, True  # girato nella forma nuova
         if corretto:
             # C6 01-1: `updatedInput` sostituisce TUTTO l'input (guida degli hook): tengo gli altri campi, cambio solo il titolo.
             uscita = {'hookEventName': 'PreToolUse', 'updatedInput': dict(dati.get('tool_input') or {}, title=corretto[0])}
@@ -229,7 +237,7 @@ def main():
         return 0
     print(json.dumps({'hookSpecificOutput': {
         'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
-        'permissionDecisionReason': f'Titolo «{titolo}»: {motivo}. Forma: <segno della catena> <icona> <Nome> <numero> · <cosa fa>, '
+        'permissionDecisionReason': f'Titolo «{titolo}»: {motivo}. Forma: <icona> <colore> [<SIGLA> ]<Nome> <numero> · <cosa fa>, '
                                     f'con la Compattazione Ynoy <Nome> r<N> al posto del numero (Main r1) '
                                     f'(REGOLE.md «Titoli», skill compattazione «Titoli»). Esempi: {ESEMPI}.'}}, ensure_ascii=False))
     return 0

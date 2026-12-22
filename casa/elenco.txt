@@ -38,6 +38,7 @@ uguale  .claude/hooks/riquadro-sessioni.py
 uguale  .claude/hooks/scorta.py
 uguale  .claude/hooks/soglia-riassunto.py
 uguale  .claude/hooks/spreco-token.py
+uguale  .claude/hooks/titoli.py
 uguale  .claude/hooks/titolo-forma.py
 uguale  .claude/hooks/nota-turno.py
 uguale  .claude/hooks/titolo-giallo.py
@@ -174,6 +175,7 @@ uguale  tools/test-scorta.py
 uguale  tools/test-skill-intestazioni.py
 uguale  tools/test-soglia-riassunto.py
 uguale  tools/test-spreco-token.py
+uguale  tools/test-titoli.py
 uguale  tools/test-titolo-forma.py
 uguale  tools/test-tetti.py
 uguale  tools/test-titolo-giallo.py

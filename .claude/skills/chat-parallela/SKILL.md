@@ -23,12 +23,12 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
 
 ## La chat parallela
 - Serve per un lavoro grande in una zona separata, che non tocca i file della Main.
-- Catena nuova: nome di una parola, che non cambia mai, e prima forma libera della tabella «## Catene» di `docs/CHI-FA-COSA.md` (riserva: libri 📗 📒 📕 📓); versione da r1; fissi per tutta la catena; chi la apre scrive la riga. Quante parallele insieme lo decide Mario (REGOLE «Chat e carico»). Titoli: skill `compattazione` «Titoli».
+- Catena nuova: nome di una parola, che non cambia mai, scritto nella tabella «## Catene» di `docs/CHI-FA-COSA.md` da chi la apre; colori nella forma del progetto, versione da r1. Quante parallele insieme lo decide Mario (REGOLE «Chat e carico»). Titoli: skill `compattazione` «Titoli».
 - Prompt di avvio: «[AVVIO] Sei la chat parallela <zona> <NN> di <progetto> (ramo <ramo>)» + fetch e merge del ramo + file da leggere (`CLAUDE.md`, `docs/ERRORI.md`, il suo file del lavoro `docs/lavori-in-corso/<C>.md`).
 - Con quella frase la scorta si segna «parallela»: ramo `scorta-parallela-<AAAAMMGG>-<id sessione>/<ramo>` (uno per sessione, C352: due parallele insieme non si pestano), messaggio di Mario in `docs/ULTIMO-MESSAGGIO-PARALLELA.md`. Aperta a mano senza la frase: primo comando `python3 -I .claude/hooks/scorta.py ruolo parallela`.
 - All'avvio unisce solo la sua scorta; quella della principale non si unisce (al massimo `git show <scorta>:<file del messaggio>`).
 - La chat fissa di una parte resta aperta anche senza lavoro; quella di un lavoretto finché ha lavoro. Alla soglia: Compattazione Ynoy (si riassume e continua, `REGOLE.md`); lo stato sempre nel suo file del lavoro.
-- Finito un lavoretto: riga di chiusura nel suo file del lavoro, push, titolo col segno «chiusa» della sua catena, `<segno chiusa> <icona> <Nome> r<N> · <cosa ha fatto>` (es. «🟥 <icona> Dov'è r8 · online + Porter»; regola «Titoli»; data di chiusura nella tabella «## Catene»; le sue righe di «## 0. Aspetta Mario» restano), nessuna sessione nuova; le sue zone tornano alla Main in `docs/CHI-FA-COSA.md` e un `send_message` alla Main.
+- Finito un lavoretto: riga di chiusura nel suo file del lavoro, push, titolo col segno «chiusa» della sua catena, `<icona> <segno chiusa> <Nome> r<N> · <cosa ha fatto>` (es. «<icona> 🔴 Dov'è r8 · online + Porter»; regola «Titoli»; data di chiusura nella tabella «## Catene»; le sue righe di «## 0. Aspetta Mario» restano), nessuna sessione nuova; le sue zone tornano alla Main in `docs/CHI-FA-COSA.md` e un `send_message` alla Main.
 
 ## Aiuto fra le chat
 - Evento atteso dall'altra (unione, PR, risposta di Mario arrivata qui): `send_message` SUBITO. L'altra può non avere sveglie.

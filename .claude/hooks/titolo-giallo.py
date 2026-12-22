@@ -57,6 +57,19 @@ import re
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import titoli as forma_titoli  # noqa: E402
+except ImportError as guasto:  # kit installato a metà: si scrive il guasto (tools/controlli-rotti.py) e il titolo passa
+    if __name__ != '__main__':
+        raise
+    try:
+        with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+            g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+    except Exception:  # noqa: BLE001
+        pass
+    sys.exit(0)
+
 # C469 fase 2 (rapporto 14 voce 4): gli avvisi dello stesso Stop arrivano insieme; niente ordini opposti
 ALTRI = ' (se un altro avviso di questo Stop chiede di riscrivere una parte, riscrivi solo quella)'
 
@@ -66,8 +79,8 @@ TOCCA_A_MARIO = re.compile(r'^[\s>*#_]*(?:❓|👉\s*DA FARE TU|🔎\s*DA PROVAR
 # anche dopo 🔴 · 🛑 · 📨). Stessa regola in avvio-check.py e in tools/atlante/bacheca.mjs (SEGNI_INIZIO), E158.
 CONTROLLO = re.compile(r'^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎')
 TITOLO = re.compile(r'(?:^|__)set_session_title$')
-GIALLI = ('🟡', '🟨', '💛', '✴️', '📒')
-ROSSI = ('🔴', '❤️', '❌', '🟥', '📕')  # sessione chiusa: non si rinomina più (skill compattazione «Titoli»)
+GIALLI = forma_titoli.GIALLI
+ROSSI = forma_titoli.ROSSI
 DA_FARE = os.path.join('docs', 'DA-FARE.md')
 SEZIONE_0 = '## 0. Aspetta Mario'
 
@@ -210,9 +223,9 @@ def righe_aspetta(progetto):
 
 
 # C18 (Mario 18/12 «Casa del Kit»): nome della catena fino a 4 parole; «r2» o un numero non sono parole del nome
-CATENA = re.compile(r"^\S+ \S+ ([^\W\d_][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3}) (\d+|r[1-9]\d*)( ❓\d+(?: → \d+)?| [❔❓])? · ")
+CATENA = forma_titoli.CATENA  # legge la forma nuova (icona, colore, sigla) e quella di prima
 DOMANDE_NELLA_RIGA = re.compile(r'(\d+) domande')
-VERDI = ('🟢', '🟩', '💚', '✳️', '📗')
+VERDI = forma_titoli.VERDI
 
 
 def versioni_mie(progetto, nome):
@@ -235,15 +248,12 @@ def versioni_mie(progetto, nome):
 def in_giallo(titolo):
     """B363 (Mario 20/12: «la chat ferma diventa gialla»): titolo verde col « ❓N» → lo stesso col giallo della catena."""
     t = str(titolo or '')
-    for v, g in zip(VERDI, GIALLI):
-        if t.startswith(v) and '❓' in t:
-            return g + t[len(v):]
-    return t
+    return forma_titoli.con_stato(t, 1) if forma_titoli.stato(t) == 0 and '❓' in t else t
 
 
 def righe_mie(titolo, righe, progetto=None):
     """→ le righe aperte di QUESTA chat, controlli 🔎 esclusi (lo stesso conto di `segno_domande`; C16, riproposta:
-    `tools/riproponi.py`); [] se il titolo non ha la forma «<segno> <icona> <Nome> <numero>»."""
+    `tools/riproponi.py`); [] se il titolo non ha la forma «<icona> <colore> <Nome> <numero>»."""
     t = ' '.join(str(titolo or '').split())
     m = CATENA.match(t)
     if not m or not righe:
@@ -274,8 +284,7 @@ def segno_domande(titolo, righe, ha_chiesto=lambda: True, progetto=None):
     m = CATENA.match(t)
     if not m or righe is None:
         return ''
-    segno = t.split(' ', 1)[0]
-    if segno not in VERDI and segno not in GIALLI:
+    if forma_titoli.stato(t) not in (0, 1):
         return ''
     aperte = 0
     for r in righe_mie(t, righe, progetto):
@@ -322,15 +331,18 @@ def inizio(dati):
     percorso = dati.get('transcript_path') or ''
     bersagli = []
     titoli = titoli_del_turno(percorso, tutta=True, bersagli=bersagli)
-    if not titoli or not titoli[-1].lstrip().startswith(GIALLI):
+    if not titoli or forma_titoli.stato(titoli[-1]) not in (0, 1):
         return 0
+    era_giallo = forma_titoli.stato(titoli[-1]) == 1
     # C6 01-2 (in prova): il verde lo mette l'hook, con le stesse parole e lo stesso « ❓N» del giallo. Solo se il giallo
     # è di QUESTA sessione e lo stato si salva; sennò il promemoria di oggi.
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
     sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
     if acceso(progetto, 'verde') and sid and bersagli and bersagli[0].split('_', 1)[-1] == sid:
         giallo = titoli[-1].lstrip()
-        verde = next(v + giallo[len(g):] for g, v in zip(GIALLI, VERDI) if giallo.startswith(g))
+        verde = forma_titoli.giusto(forma_titoli.con_stato(giallo, 0), progetto)  # un titolo nella forma di prima si gira qui
+        if verde == giallo:
+            return 0
         if verde_dell_hook(dati, titoli[-1]) == verde:
             return 0  # l'hook l'ha già messo e nessuno l'ha cambiato: è già verde
         try:
@@ -340,6 +352,8 @@ def inizio(dati):
             return 0
         except Exception:
             pass
+    if not era_giallo:
+        return 0
     print(json.dumps({'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'additionalContext': (
         f'TITOLO GIALLO (E245): «{titoli[-1][:80]}». Se lavori in questo turno: subito il verde della tua catena '
         '(set_session_title, « ❓N» come prima, C454); giallo solo ferma ad aspettare Mario.')}}, ensure_ascii=False))
@@ -375,9 +389,9 @@ def main():
     if titoli is None:
         return 0
     ultimo = titoli_del_turno(dati.get('transcript_path') or '', tutta=True) or ['']
-    if ultimo[-1].lstrip().startswith(ROSSI):
+    if forma_titoli.stato(ultimo[-1]) == 2:
         return 0  # sessione chiusa: niente titolo da dare, niente messaggio da riscrivere (E255)
-    giallo = bool(titoli) and titoli[-1].lstrip().startswith(GIALLI)
+    giallo = bool(titoli) and forma_titoli.stato(titoli[-1]) == 1
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
     if not titoli and acceso(progetto, 'verde'):
         # C6 01-2: il verde messo dall'hook a inizio turno è l'ultimo titolo vero, mai un «titolo dato nel turno»
@@ -412,7 +426,7 @@ def main():
     cosa = []
     if manca_titolo:
         cosa.append('rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi '
-                    'ad aspettare Mario («<🟡|🟨|💛|✴️|📒> <icona> <Nome> <numero> · <cosa fa>», es. «🟡 <icona> Main r46 ❓1 · '
+                    'ad aspettare Mario («<icona> <giallo del progetto> <Nome> <numero> · <cosa fa>», es. «<icona> 🟡 ABC Main r46 ❓1 · '
                     'scegli foto», più la notifica sul telefono con PushNotification, se lo strumento c\'è), col verde se continui '
                     'a lavorare da sola (E245: il colore dice cosa fai adesso)')
     if manca_riga:
