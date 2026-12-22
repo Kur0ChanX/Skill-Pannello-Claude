@@ -6,7 +6,7 @@ import { azzeraPasso, coloreDelTitolo, coseDi, nomeENumero, superate } from './r
 
 const ORA = Date.parse('2026-12-22T11:00:00Z')
 const fa = (minuti: number): string => new Date(ORA - minuti * 60_000).toISOString()
-type Finta = { id: string; title: string; status_bucket: string; min: number; repo: string; testo?: string }
+type Finta = { id: string; title: string; status_bucket: string; min: number; repo: string; testo?: string; stato?: string }
 const ORDINI = '❓ DOMANDE\n**DOMANDA B38 · Disattivare una persona: cosa succede ai suoi ordini?**\nQuando una persona lascia il lavoro, i suoi ordini restano nello storico.\n1 · **Restano col suo nome** (il mio consiglio)\n2 · **Passano a chi gestisce**\n3 · **Decido volta per volta**'
 const CHAT: Finta[] = [
   { id: 'session_a', repo: 'RVC', title: '🛎️ 🔴 Video r4 · ferma', status_bucket: 'SESSION_STATUS_BUCKET_FAILED', min: 12 },
@@ -15,7 +15,7 @@ const CHAT: Finta[] = [
   { id: 'session_d', repo: 'RVC', title: '🛎️ 🟢 Main r52 · pulizie', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 1 },
   { id: 'session_e', repo: 'Skill-Pannello-Claude', title: '🧩 🟢 Casa r43 · pannello nuovo', status_bucket: 'SESSION_STATUS_BUCKET_WORKING', min: 2 },
 ]
-const riga = (c: Finta) => ({ id: c.id, title: c.title, status_bucket: c.status_bucket, created_at: fa(c.min + 3000), updated_at: fa(c.min) })
+const riga = (c: Finta) => ({ id: c.id, title: c.title, status_bucket: c.status_bucket, session_status: c.stato ?? 'SESSION_STATUS_IDLE', created_at: fa(c.min + 3000), updated_at: fa(c.min) })
 
 export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = [], rete = true, dove: 'desktop' | 'mobile' = 'desktop') {
   azzeraPasso()
@@ -122,6 +122,14 @@ describe('il pannello montato', () => {
     expect(text).toContain('🟢 Al lavoro: ')
     expect(text).not.toContain('nessuna')
     expect(text).not.toContain('Pannello Sessioni aperto')
+  })
+  test('una chat archiviata non compare, anche col ❓ nel titolo (Mario 22/12: «mi apre chat anche archiviate»)', async ($, on) => {
+    const via: Finta = { ...CHAT[1]!, id: 'session_z', title: '🛎️ 🟡 Concierge 158 ❓2 · email', repo: 'RVC', stato: 'SESSION_STATUS_ARCHIVED', testo: ORDINI.replace('B38', 'B99').replace('Disattivare', 'Archiviare') }
+    mondo(on, [...CHAT, via], [], true, 'mobile')
+    const { text = '' } = await $.command.run({ command: 'sessioni', args: '' })
+    expect(text).toContain('Disattivare una persona')
+    expect(text).not.toContain('Archiviare una persona')
+    expect(text).not.toContain('Concierge')
   })
   test('dal telefono senza rete: «/sessioni» lo dice, col motivo, e non apre niente', async ($, on) => {
     mondo(on, CHAT, [], false, 'mobile')

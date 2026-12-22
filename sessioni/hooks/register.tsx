@@ -22,7 +22,7 @@ const REPO_PER_GIRO = 25 // sessioni senza icona: progetto letto dal server, poc
 
 // Cambiare il segno quando cambiano i campi di Sessione: scarta l'elenco salvato prima.
 const elenco = atom({ plugin: 'sessioni', key: 'elenco' } as const, [] as Sessione[], {
-  shape: 'sessioni-3', // v0.6.3: campo `padre`
+  shape: 'sessioni-4', // 0.14.0: le archiviate nel secchio (prima: 3, campo `padre`)
 })
 // Progetto, catena e pagina in un valore solo: un clic = un ridisegno (Mario 30/11: «ci mette un po' quando passo da un tasto all'altro»).
 // catena '' = tutte; le catene sono il «Nome» del titolo (Bacheca, NZXT, Risparmio…; Mario 30/11: «dividerle anche per ramo»).
@@ -477,7 +477,11 @@ export function inglese(frase: string): boolean {
   return en > it
 }
 
-function daRiga(r: any): Sessione {
+const archiviata = (r: any): boolean => /ARCHIVED/.test(String(r?.session_status ?? ''))
+// Finita: chiusa dal titolo o archiviata da Mario. Mai fra le cose da fare, mai nel quadro; nell'elenco sta con le chiuse.
+const finita = (s: Sessione): boolean => /ARCHIVED/.test(s.secchio) || chiusa(s.titolo)
+
+export function daRiga(r: any): Sessione {
   const titolo = String(r?.title ?? '')
   const dopoTurno = r?.post_turn_summary ?? {}
   const richiesta = typeof dopoTurno.needs_action === 'string' ? dopoTurno.needs_action.trim() : ''
@@ -494,7 +498,8 @@ function daRiga(r: any): Sessione {
     titolo,
     creata: String(r?.created_at ?? ''),
     aggiornata: String(r?.updated_at ?? ''),
-    secchio: String(r?.status_bucket ?? ''),
+    // Mario 22/12 19:1x: «mi apre chat anche archiviate»: lo stato «archiviata» sta a parte dal secchio (che resta «COMPLETED»).
+    secchio: archiviata(r) ? 'SESSION_STATUS_BUCKET_ARCHIVED' : String(r?.status_bucket ?? ''),
     progetto: progettoDaTitolo(titolo),
     // Cosa sta facendo (riassunto del server, solo se in italiano) e, se c'è, cosa chiede a Mario dopo l'ultimo turno.
     cosa: frasi.find(f => f && !inglese(f)) ?? '',
@@ -811,7 +816,7 @@ export function daLeggere(tutte: readonly Sessione[], adesso: Date): Sessione[] 
   const via = superate(tutte)
   const fuori: Sessione[] = []
   for (const s of tutte) {
-    if (via.has(s.id) || chiusa(s.titolo)) continue
+    if (via.has(s.id) || finita(s)) continue
     if (adesso.getTime() - Date.parse(s.aggiornata || s.creata) > GIORNI_COSE * 86_400_000) continue
     if (/BLOCKED/.test(s.secchio) || domande(s.titolo) > 0 || coloreDelTitolo(s.titolo) === 'giallo' || s.chiede) fuori.push(s)
   }
@@ -951,7 +956,7 @@ export function daControllare(tutte: readonly Sessione[], adesso: Date): Session
   const via = superate(tutte)
 
   return tutte.filter(s =>
-    via.has(s.id) && !chiusa(s.titolo) && !PROVA.test(s.titolo) &&
+    via.has(s.id) && !finita(s) && !PROVA.test(s.titolo) &&
     !(adesso.getTime() - Date.parse(s.aggiornata || s.creata) > GIORNI_COSE * 86_400_000) &&
     (/BLOCKED/.test(s.secchio) || domande(s.titolo) > 0 || coloreDelTitolo(s.titolo) === 'giallo' || !!s.chiede))
 }
@@ -1240,7 +1245,7 @@ function giaUguali(vecchie: readonly Sessione[], righe: readonly Sessione[], com
 // Di `chiede` tolto resta il segno «?» (diventa la frase fissa): serve a sapere che quella chat aspettava Mario
 // (`daLeggere`, «Forse perse»), il testo vero torna con la prima lettura completa («⟳ Aggiorna»).
 const SALVATO = 'elenco-salvato'
-const FORMA = 'elenco-1' // cambiare quando cambia la forma: un salvato con un altro segno si ignora
+const FORMA = 'elenco-2' // cambiare quando cambia la forma: un salvato con un altro segno si ignora
 const SALVA_OGNI_MS = 60_000 // al massimo una scrittura al minuto
 const TITOLO_SALVATO = 120
 const RIDOTTA_MS = 30 * 86_400_000
@@ -1248,7 +1253,7 @@ const BUCKET = 'SESSION_STATUS_BUCKET_'
 const CHIEDE_RIDOTTO = 'Ti chiede una cosa: apri la chat.'
 
 // La riga com'è dopo essere passata dal salvato (la lettura a differenza confronta così le righe vecchie).
-const ridotta = (s: Sessione, adesso: Date) => chiusa(s.titolo) || adesso.getTime() - Date.parse(s.aggiornata || s.creata) > RIDOTTA_MS
+const ridotta = (s: Sessione, adesso: Date) => finita(s) || adesso.getTime() - Date.parse(s.aggiornata || s.creata) > RIDOTTA_MS
 export function comeSalvata(s: Sessione, adesso: Date): Sessione {
   return ridotta(s, adesso)
     ? { ...s, titolo: s.titolo.slice(0, TITOLO_SALVATO), cosa: '', chiede: s.chiede ? CHIEDE_RIDOTTO : '' }
@@ -1903,7 +1908,7 @@ export function fotografia(
     cose: oggi.filter(libera).sort(ordine).slice(0, FOTO_COSE).map(rigaFoto),
     perse: forsePerse(lettePerse, oggi, tutte, adesso).filter(libera).slice(0, FOTO_PERSE).map(rigaFoto),
     lavorano: tutte
-      .filter(s => s.secchio.endsWith('WORKING') && !chiusa(s.titolo))
+      .filter(s => s.secchio.endsWith('WORKING') && !finita(s))
       .slice(0, FOTO_LAVORANO)
       .map(s => ({ titolo: tagliaTesto(nomeChat(s), 200), link: `https://claude.ai/code/${s.id}`, progetto: nomeProgetto(s.progetto) })),
   }
@@ -2133,7 +2138,7 @@ async function stessoRepo($: EngineInterface, s: Sessione, repo: string): Promis
 // La chat a cui portare: l'ultima della catena (numero più alto) dello stesso repo, fra quelle che la colonna conosce;
 // se no la chat scritta nella scheda. Per l'origine: la chat scritta (o quella col titolo uguale), mai l'ultima.
 export async function destinatario($: EngineInterface, a: Richiesta['a'], ultima: boolean): Promise<{ id: string; titolo: string } | null> {
-  const tutte = (await read($, elenco)).filter(s => !chiusa(s.titolo) && !/DOPPIONE/.test(s.titolo))
+  const tutte = (await read($, elenco)).filter(s => !finita(s) && !/DOPPIONE/.test(s.titolo))
   if (ultima) {
     const [primo] = await anelli($, tutte, a, 1)
     if (primo) return { id: primo.id, titolo: primo.titolo.slice(0, 80) }
@@ -2381,7 +2386,7 @@ async function leggiSchede($: EngineInterface, subito = false): Promise<void> {
       return
     }
     erroriDiFila = 0
-    const tutte = (await read($, elenco)).filter(s => !chiusa(s.titolo) && !/DOPPIONE/.test(s.titolo))
+    const tutte = (await read($, elenco)).filter(s => !finita(s) && !/DOPPIONE/.test(s.titolo))
     const gruppi = new Map(tutte.map(s => [norma(nomeProgetto(s.progetto)), nomeProgetto(s.progetto)]))
     const dove = new Map<string, { id: string; titolo: string } | null>()
     const fuori: Cosa[] = []
@@ -2440,7 +2445,7 @@ function statiChat(tutte: readonly Sessione[], adesso: Date): { lavorano: Sessio
   // le domande alla nuova (foto di Mario 30/11 13:47: «Aspettano te: 55» con Gameplay 8 e 9 mentre la 10 lavora).
   // Sessioni fuori dalle catene del kit ed errori: solo se toccate nelle ultime 48 ore (sennò un «⛔» del 22/11 per sempre).
   const nelQuadro = (s: Sessione): 'aspetta' | 'lavora' | 'errore' | null => {
-    if (chiusa(s.titolo)) return null // «✗ DOPPIONE · non usare», «✓ CHIUSA»: mai nel quadro (foto di Mario 02/12 21:1x)
+    if (finita(s)) return null // «✗ DOPPIONE · non usare», «✓ CHIUSA»: mai nel quadro (foto di Mario 02/12 21:1x)
     const ultima = ultimaDi.has(s.id)
     const st = segno(s, ultima)
     if (st?.chiave === 'lavora') return 'lavora'
@@ -2479,9 +2484,15 @@ export async function elencoScritto($: EngineInterface): Promise<string> {
   const rimandate = await read($, rinvii)
   const daFare = conSchede(coseDaMostrare(await read($, cose), tutte, adesso), await read($, schede))
     .filter(c => !via.has(chiaveFatta(c)) && !rinviata(rimandate, c, adesso) && recente(c, adesso))
+  const viste = [...new Set(daFare.map(c => c.sessione))]
+  const via2 = new Set<string>()
+  await aGruppi(viste, INSIEME, async id => {
+    const r = await chiama($, 'get_session', { session_id: id }).catch(() => null)
+    if (archiviata(r)) via2.add(id)
+  })
   const stati = statiChat(tutte, adesso)
   const tre = corsie({
-    cose: daFare, ...stati, ferme: new Set(tutte.filter(s => s.secchio.endsWith('BLOCKED')).map(s => s.id)),
+    cose: daFare.filter(c => !via2.has(c.sessione)), ...stati, ferme: new Set(tutte.filter(s => s.secchio.endsWith('BLOCKED')).map(s => s.id)),
     nome: s => nomeChat(s), progetto: s => nomeProgetto(s.progetto),
   })
   let posto = SCRITTE
@@ -2655,8 +2666,8 @@ export const register: Register = on => {
     // Con una parola cercata: tutte le chat di tutti i progetti che la hanno nel titolo.
     // Con «Tutti»: le chat di tutti i progetti.
     const base = parola ? tutte.filter(s => s.titolo.toLowerCase().includes(parola)) : scelto ? (gruppi.get(scelto) ?? []) : tutte
-    const quanteChiuse = base.filter(s => chiusa(s.titolo)).length
-    const lista = mostraChiuse ? base : base.filter(s => !chiusa(s.titolo))
+    const quanteChiuse = base.filter(s => finita(s)).length
+    const lista = mostraChiuse ? base : base.filter(s => !finita(s))
     const fissateOra = fisse.map(id => tutte.find(s => s.id === id)).filter((s): s is Sessione => !!s)
 
     const viste = new Set<string>()
