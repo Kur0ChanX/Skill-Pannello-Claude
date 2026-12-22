@@ -87,5 +87,6 @@ Regole di contorno (scelte mie, da provare a smontare nel disegno):
 - 22/12 11:01 · Giro intero verde (91 su 91, 78 su 78). Correzione del ponte rifatto a mano INVIATA.
 - 22/12 11:04 · Kit 112 FUORI (187 su 187): il ponte rifatto a mano non conta più doppio. RVC avvisata. Richiesta 10:54 chiusa.
 - PUNTO ESATTO: scelta registrata. Disegno di dettaglio e codice dopo C13 (una settimana di prova) e la tappa 1 di C10. Lavoro che viene prima: C13 P2, che aspetta l'ordine «continua da solo».
+- 22/12 18:58 · Due correzioni rosse pronte e provate, in proposte/in-attesa: 2026-12-22-C14-da-solo-in-pausa (scritta «IN PAUSA») e 2026-12-22-C14-consiglio-giusto (domanda.py segnava la scelta dopo, segnalato da Jona Main). Jona: v128 online; chiesto alla sua Main il numero del kit (22/12 18:58).
 
-PUNTO ESATTO (22/12 11:04): Resta la richiesta 08:48: vedere in RVC e Jona (dal Kit 110 in su) che non chiedono più prove a Mario. In coda, rosse: scritta «CHIUSO (FERMA)» di da-solo.py. 29/12: rileggere la pagella.
+PUNTO ESATTO (22/12 18:58): 1) Preparare la patch della proposta RVC C575 (punti 1 e 2, ponte-riassunto.py e soglia-riassunto.py). 2) UNA domanda a Mario col sì per le tre correzioni insieme. 3) File del sì, scorta unita PRIMA del push, Kit 118. Resta la richiesta 08:48 (prove chieste a Mario) e la pagella del 29/12.
