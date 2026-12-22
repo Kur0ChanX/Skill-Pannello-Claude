@@ -1,0 +1,76 @@
+Proposta (C14, dai difetti che RVC ha scritto il 22/12 alle 08:58). Serve il sì di Mario: tocca un programma dei controlli.
+Cosa cambia: il promemoria del quiz dice di lanciarlo da solo (RVC: quiz 67 annullato, ~64 mila token rifatti); la chat che passa da «Principale» a «Main» tiene la sua voce e la sua serie del quiz.
+Prova: tools/test-ponte-riassunto.py, rossa senza la cura e verde con la cura (22/12).
+
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index b114ebdf..be450313 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -409,7 +409,7 @@ RIPIEGO = '(ponte calcolato dopo il riassunto: `prima` non era partito)'
+ 
+ 
+ T_QUIZ = ('QUIZ DI LUCIDITÀ previsto per questo riassunto: è la PRIMA azione, prima di aprire qualunque file: '
+-          'python3 -I tools/quiz-riassunto.py prepara')
++          'python3 -I tools/quiz-riassunto.py prepara (DA SOLO: nessun altro comando nello stesso messaggio, sennò è annullato)')
+ 
+ 
+ def quiz_previsto(nome):
+@@ -422,7 +422,8 @@ def quiz_previsto(nome):
+             rj = json.load(f)
+     except (OSError, ValueError):
+         return False
+-    c = (rj.get('catene') or {}).get(nome) if nome else None
++    # «Principale» e «Main» sono la stessa catena (B378): la voce scritta col nome di prima vale ancora
++    c = next((v for n, v in (rj.get('catene') or {}).items() if chiave_catena(n) == chiave_catena(nome)), None) if nome else None
+     if not isinstance(c, dict) or dt.date.today().isoformat() > str(c.get('fino_al', '2099-12-31')):
+         c = {}
+     modo = c.get('quiz', rj.get('quiz'))
+@@ -571,18 +572,21 @@ def quiz_di_oggi(nome):
+     """C575 B301 (Mario 10/12 «si ok a concierge ma monitorato … non voglio … consumare di più»): col quiz «giorno» un quiz
+     solo al primo riassunto del giorno (ora italiana). Fatto oggi = una riga con la data di oggi nella tabella della catena,
+     docs/misure/c575-serie-<sigla>.md (la scrive tools/quiz-riassunto.py voto o annulla). Tabella che non c'è = nessun quiz."""
+-    sigla = re.sub(r'[^a-z0-9]+', '-', nome.lower()).strip('-')
++    sigle = {re.sub(r'[^a-z0-9]+', '-', n.lower()).strip('-')
++             for n in ((nome, 'Main', 'Principale') if chiave_catena(nome) == 'main' else (nome,))}  # B378: due nomi, una catena
+     try:
+         from zoneinfo import ZoneInfo
+         oggi = dt.datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m')
+     except Exception:
+         oggi = dt.date.today().strftime('%d/%m')
+-    try:
+-        with open(os.path.join(DIR, 'docs', 'misure', f'c575-serie-{sigla}.md'), encoding='utf-8') as f:
+-            testo = f.read()
+-    except OSError:
+-        return False
+-    return bool(re.search(rf'^\|\s*\d+\s*\|\s*{oggi}\s*\|', testo, re.M))
++    for sigla in sigle:
++        try:
++            with open(os.path.join(DIR, 'docs', 'misure', f'c575-serie-{sigla}.md'), encoding='utf-8') as f:
++                if re.search(rf'^\|\s*\d+\s*\|\s*{oggi}\s*\|', f.read(), re.M):
++                    return True
++        except OSError:
++            continue
++    return False
+ 
+ 
+ def scorta_da_unire():
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index a807ba9f..5552aa3b 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -407,6 +407,15 @@ controlla(previsto('Cucina Due') == 'True', 'B301: riga solo di ieri → quiz')
+ tab.write_text(testa_t + f'| 2 | {oggi.strftime("%d/%m")} | — | — | — | — | — | — | intero | no | no | ANNULLATO (x) |\n', encoding='utf-8')
+ controlla(previsto('Cucina Due') == 'False', 'B301: riga di oggi (anche annullata) → niente secondo quiz oggi')
+ controlla(previsto('Altra') == 'False', 'B301: catena non scritta (quiz «mai» in cima) → niente quiz')
++# RVC 22/12: la chat passa da «Principale» a «Main» (B378) → voce e tabella col nome di prima valgono ancora
++prima_rj = (d / '.claude' / 'riassunto.json').read_text(encoding='utf-8')
++(d / '.claude' / 'riassunto.json').write_text(json.dumps({'quiz': 'mai', 'catene': {'Principale': {'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
++controlla(previsto('Main') == 'True', 'B378: voce «Principale», chat «Main» → quiz')
++vecchia = tab.parent / 'c575-serie-principale.md'
++vecchia.write_text(testa_t + f'| 67 | {oggi.strftime("%d/%m")} | 9 | 10 | 0 | 0 | giusta | 3 | intero | no | no | valido |\n', encoding='utf-8')
++controlla(previsto('Main') == 'False', 'B378: quiz di oggi scritto nella tabella «principale» → niente secondo quiz')
++vecchia.unlink()
++(d / '.claude' / 'riassunto.json').write_text(prima_rj, encoding='utf-8')
+ # B311 (Mario 10/12 «diamogli un nome e una versione»): versione «r<N>» della chat, che non torna mai a 1 nella catena
+ def versione(nome, n, sid):
+     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
