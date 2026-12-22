@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 18:25 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 19:14 ora italiana)
 
-Ma vabbè, il pannello, ti ho detto del pannello di spegnere nel telefonino, ma per un semplice motivo, non che non mi servisse, ma perché non funziona. Cioè, a quanto ho capito, non posso aprire quel pannello dal telefonino. Cioè, non penso di aver capito bene, no?
+Cioè, magari fai che per ogni sessione, cioè per ogni progetto mi fa vedere anche per ogni sessione, mi fa vedere le domande solo di quel, non lo so, mi fa vedere solo le domande di quel progetto, o non saprei. Ma però va migliorata parecchio, perché così veramente ma va migliorata in tutto. Così non prova a dare del tuo meglio e poi valuto se tenerla o no. Prova a dare del tuo meglio in tutto. In grafica, in paginazioni, in ottimizzazione, in ordine, in tutto quanto.
