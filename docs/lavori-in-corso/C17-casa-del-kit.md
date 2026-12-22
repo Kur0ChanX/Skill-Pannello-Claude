@@ -946,5 +946,6 @@ Lettura a freddo dei limiti (18/12 · aiutante Opus, sola lettura: `archivio/C17
 - 22/12 19:36 · Passo 7 di B381: Preferenze v50 date a Mario in chat (B421), uguali al file pubblico di kit-ynoy (confronto delle 19:37).
 - 22/12 19:41 · Voce «robot che rifà le prove»: superata dal repo separato (prova: Kit 118), chiusa senza cambi.
 - 22/12 19:43 · Domande «da chiedere» ricontrollate: 2 difese di C12 già nel kit dall'89, titoli nuovi già nel 108, «DA PROVARE» già tolto da REGOLE: tolte da Da fare. Vere rimaste: skill YouTube, sì senza postino, skill accesso di Jona, 3 proposte di leggi-video.
+- 22/12 19:46 · Skill YouTube letta (43 prove finte verdi, stato della sua chat del 22/12 10:29): la lettura vera con Gemini manca, aspetta la B6 di Mario in quella chat. Domanda sul kit rimandata a dopo.
 
-PUNTO ESATTO (22/12 19:43): 1) Mario: Preferenze v50 (B421). 2) Risposta di RVC Main → C20. 3) Preparare la domanda sulla skill YouTube (conflitto con chiave-ambiente.py).
+PUNTO ESATTO (22/12 19:46): 1) Mario: Preferenze v50 (B421), elenco (B420), B6 nella chat Skill. 2) Pezzo libero: domanda «sì dato in un'altra chat».
