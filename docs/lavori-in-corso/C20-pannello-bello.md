@@ -43,5 +43,6 @@
 ## Diario
 - 22/12 11:22 · Disegno fatto con dati di esempio (`archivio/C20/lavoro/primo-disegno.png`), allineamenti a posto a 430 px. Codice non ancora toccato.
 - 22/12 11:24 · Secondo disegno, moderno, dopo le parole di Mario: `archivio/C20/1-pannello-nuovo.png` e `2-scheda-aperta.png`, allineamenti a posto a 430 px.
+- 22/12 11:32 · Disegno moderno e domanda mandati a Mario (riga in Aspetta Mario).
 
-PUNTO ESATTO (22/12 11:23): Disegno pronto in archivio/C20/ (1 nuovo, 2 con riga aperta, 3 di oggi). Prossimo passo: domanda a Mario col disegno (tools/domanda.py --lavoro C20), poi il codice in sessioni/hooks/register.tsx dalla prova rossa.
+PUNTO ESATTO (22/12 11:32): ASPETTO MARIO sul disegno: 1 = sì, con le risposte col clic; 2 = sì, solo il disegno; 3 = cambia qualcosa. Poi: prova rossa «una chat in un posto solo», funzione pura che divide in gruppi, disegno in sessioni/hooks/register.tsx, misura con 2000 chat finte, foto dal codice vero a Mario prima di pubblicare la 0.12.0.
