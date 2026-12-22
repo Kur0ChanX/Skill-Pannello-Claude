@@ -1,9 +1,8 @@
-# Ultima risposta di Claude (22/12/2026 16:52 ora italiana)
+# Ultima risposta di Claude (22/12/2026 17:53 ora italiana)
 
-✅ **FATTO: l'aggiornamento al Kit 114 funziona.** Un progetto finto col Kit 113 è passato da solo al 114 in circa 4 minuti. Le prove sono verdi e i due file vecchi sono spariti.
+✅ **Correzione: RVC è già al Kit 114, non ferma al 108.** Me l'ha appena scritto la sua chat: il mio numero era vecchio. Mi chiedeva a che kit sono gli altri progetti e le ho risposto. Il giro negli altri progetti non è ancora finito.
 
-⚠️ **ATTENZIONE** · Token: in questo turno una lettura è stata troppo grande (101 KB). Da ora leggo a pezzi.
+👉 **DA FARE TU** · A cosa serve: sbloccare Jona, che sta unendo la sua versione 128.
+Apri [Main r9 · conferma il permesso](https://claude.ai/code/[segreto tolto dalla scorta]): c'è una finestra che aspetta il tuo sì o no. Prima leggi cosa chiede.
 
-Resta aperta la [B414 · Le domande cliccabili vanno bene così?](https://github.com/Kur0ChanX/Skill-Pannello-Claude/blob/claude/kit-ramo-definitivo/docs/domande/B414.md): la trovi intera nel messaggio qui sopra.
-
-⚙️ Motore: Opus 5.6, resta com'è
+⚠️ **ATTENZIONE** · Token: il turno di prima è stato pesante, 115 mila token in più, per colpa delle prove del …
