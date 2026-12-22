@@ -18,6 +18,8 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 22/12 · 🛑 · 📒 Casa del Kit r44 · 📮 B416 · ❓ C20, Pubblico il pannello con le domande da toccare? 1 · Sì, pubblicalo . Pro: arriva da solo in tutti i progetti. Contro: per leggere le risposte  (consiglio) · 2 · Prima cambia qualcosa. Scrivimi cosa. Contro: intanto resta quello di oggi
+- 22/12 · 📒 Casa del Kit r44 · 📮 B415 · ❓ C20, Quando apri una chat, vuoi trovare la domanda sempre in fondo? 1 · Sì, in breve . Se scrivo ancora, chiudo il messaggio con la domanda e le sue scelte in 3-4 (consiglio) · 2 · No, una volta sola come oggi. Pro: niente ripetizioni. Contro: a volte la devi cercare
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: caricare dal computer il plugin di prova (solo dal computer: dal telefono l'app apre i connettori, che sono un'altra cosa), `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 
 - 15/12 · 🔎 · 🟢 Principale r24 · 📮 B21 · C9: prova della riga scritta dal codice. Apri questa chat (https://claude.ai/code/session_01Rwcxc48Y5hXGint4YFYwaN) → vai al mio messaggio con «B21» → guarda subito sotto · Cosa devi vedere: una riga che inizia con «🧪 Prova della riga (C9)». Dimmi anche se guardi dal telefono o dal PC. Foto (esempio finto): `archivio/C9/prova-riga-dove-guardare.png`. ✔ 18/12 (L10): vale, nel dubbio resta.

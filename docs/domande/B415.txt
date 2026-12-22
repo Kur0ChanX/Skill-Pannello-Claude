@@ -1,0 +1,7 @@
+❓ DOMANDE
+**DOMANDA B415 · Quando apri una chat, vuoi trovare la domanda sempre in fondo?**
+
+📌 Di cosa parliamo: un link apre la chat, ma non un messaggio preciso: Claude non lo permette. La chat si apre sull'ultimo messaggio. Oggi, se la chat scrive ancora dopo la domanda, tu devi scorrere in su per trovarla, perché mi avevi chiesto di non ripeterla.
+
+- **1 · Sì, in breve (consiglio).** Se scrivo ancora, chiudo il messaggio con la domanda e le sue scelte in 3-4 righe. Pro: tocchi la domanda e la vedi subito. Contro: se scorri la chat, la incontri più volte.
+- **2 · No, una volta sola come oggi.** Pro: niente ripetizioni. Contro: a volte la devi cercare.

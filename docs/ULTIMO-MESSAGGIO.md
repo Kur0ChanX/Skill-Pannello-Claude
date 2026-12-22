@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 17:40 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 17:43 ora italiana)
 
-sì, in tutte le chat e nel pannello
+Se clicco la domanda mi apre questa pagina, non mi apre la pagina della sessione che mi fa vedere la domanda.
