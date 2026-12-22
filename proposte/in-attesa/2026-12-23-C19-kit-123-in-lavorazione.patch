@@ -300,6 +300,31 @@ index f6adf28..76fcac4 100644
  
  QUI = os.path.dirname(os.path.abspath(__file__))
  RADICE = os.path.dirname(QUI)
+diff --git a/tools/test-domanda.py b/tools/test-domanda.py
+index b8fb1b8..178310f 100644
+--- a/tools/test-domanda.py
++++ b/tools/test-domanda.py
+@@ -132,6 +132,20 @@ DOMANDA: quale progetto prova per primo il kit nuovo?
+ 1 · la guida del parco (consiglio) · 2 · un altro progetto, dimmi quale
+ """
+ 
++# G2-12 (23/12): una domanda vecchia ancora aperta non fa rifiutare la nuova (4 volte il 22/12); la forma si controlla lo stesso
++V = progetto("vecchia")
++shutil.copytree(os.path.join(RADICE, "tools"), os.path.join(V, "tools"), ignore=shutil.ignore_patterns("__pycache__", "test-*"))  # l'hook usa riproponi.py di lì
++with open(os.path.join(V, "docs", "DA-FARE.md"), encoding="utf-8") as f:
++    t = f.read()
++with open(os.path.join(V, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++    f.write(t.replace("## 0. Aspetta Mario\n", "## 0. Aspetta Mario\n- 01/01 · 📒 Casa del Kit r9 · 📮 B5 · ❓ C17, la vecchia: 1 · Sì · 2 · No\n", 1))
++MIO = titolo("📗 🧩 Casa del Kit r9 · regole unite")
++MIO["message"]["content"][0]["input"]["session_id"] = "session_PROVA1234567"  # il titolo di QUESTA chat: sennò le righe non sono sue
++RV = registro("regv", [utente("vai"), MIO])
++for nome, blocco, atteso in (("giusta", GIUSTA, 0), ("senza puntina", SENZA_PUNTINA, 1), ("senza consiglio", SENZA_CONSIGLIO, 1), ("scelte 1.", FERMATA, 1)):
++    c, out, err = lancia(file_blocco("v-" + nome.replace(" ", "-"), blocco), "--guarda", "--progetto", V, "--registro", RV)
++    controlla(c == atteso and "B5" not in out, f"G2-12: con una vecchia aperta, domanda nuova {nome}: esce {atteso}", out + err)
++
+ P = progetto("p")
+ REG = registro("reg", [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")])
+ BASE = ["--progetto", P, "--registro", REG]
 diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
 index 5824571..9ec20f4 100644
 --- a/tools/test-domande-chiare.py
@@ -313,6 +338,63 @@ index 5824571..9ec20f4 100644
  open(os.path.join(TMP, "docs", "DA-FARE.md"), "w").write(
      f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
  VISTA = os.path.join(GITDIR, "riproposta-vista.json")
+diff --git a/tools/test-fine-turno.py b/tools/test-fine-turno.py
+index bd054b0..50ab025 100644
+--- a/tools/test-fine-turno.py
++++ b/tools/test-fine-turno.py
+@@ -200,6 +200,22 @@ controlla(out2 == out, "piano: rilanciato nello stesso turno, uguale", out2)
+ os.utime(MSG, (4000, 4000))
+ c, out, err = lancia()
+ controlla("📋 Piano di lavoro: 1 aperte (1 in coda) (le stesse di prima)" in out and "\n1. " not in out, "Mario ha scritto, coda uguale: una riga", out + err)
++# G2-12 (23/12): il verde messo dall'hook a inizio turno non è una chiamata nel registro: fine-turno.py vedeva ancora il giallo
++# di prima, diceva «a posto», e la chat restava verde con la domanda aperta
++aspetta(NUOVA)
++salva()
++GIALLO_SUO = "📒 🧩 Prova r1 ❓1 · lavoro"
++json.dump({"segno": os.path.getmtime(MSG)}, open(RIVISTA, "w"))  # la domanda Mario l'ha già davanti: è il messaggio dopo
++c, out, err = lancia(titolo=GIALLO_SUO)
++controlla("TITOLO" not in out, "titolo già giallo con la domanda aperta: niente da cambiare", out + err)
++os.environ["TITOLO_GIALLO_STATO"] = os.path.join(T, "stato")
++os.makedirs(os.environ["TITOLO_GIALLO_STATO"])
++json.dump({"registro": REG, "da": GIALLO_SUO, "titolo": "📗 🧩 Prova r1 ❓1 · lavoro", "byte": len(open(REG, "rb").readline())},
++          open(os.path.join(os.environ["TITOLO_GIALLO_STATO"], "titolo-verde-SESS.json"), "w"))
++c, out, err = lancia(titolo=GIALLO_SUO)
++controlla("TITOLO (set_session_title): " + GIALLO_SUO in out, "G2-12: l'hook aveva messo il verde e la domanda è aperta: rimette il giallo", out + err)
++del os.environ["TITOLO_GIALLO_STATO"]
++os.remove(RIVISTA)
+ c, out, err = lancia(titolo="🔴 🧩 Prova r1 · chiusa")
+ controlla("TITOLO" not in out, "chat chiusa: niente titolo", out + err)
+ print(f"OK fine-turno: {ok_n} controlli")
+diff --git a/tools/test-nota-turno.py b/tools/test-nota-turno.py
+index 56e21f1..e433392 100644
+--- a/tools/test-nota-turno.py
++++ b/tools/test-nota-turno.py
+@@ -111,6 +111,10 @@ controlla(not os.path.exists(NOTE), "… anche se ha scritto a metà turno", err
+ c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, SVEGLIA, META_MACCHINA])
+ controlla(os.path.exists(NOTE), "una notifica a metà turno non è Mario", err)
+ os.remove(NOTE)
++AIUTANTE = {"type": "user", "message": {"role": "user", "content": "Another Claude session sent a message:\n<agent-message from=\"a\">finito</agent-message>"}}
++c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, AIUTANTE])
++controlla(os.path.exists(NOTE), "G2-12: il rapporto di un aiutante non è Mario", err)
++os.remove(NOTE)
+ STRUMENTO = [{"type": "assistant", "message": {"content": [{"type": "text", "text": UNO}, {"type": "tool_use", "name": "Bash", "input": {}}]}}]
+ c, out, err = lancia("nota-turno", UNO, "stop", extra=[*STRUMENTO, SVEGLIA])
+ controlla(not os.path.exists(NOTE), "testo scritto fra gli strumenti: l'app lo nasconde, non è già letto", err)
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 024c5c4..f4f0a0a 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -263,8 +263,8 @@ scrivi('c13b.jsonl', tratto1)
+ lancia('prima', ING('c13b.jsonl'))
+ scrivi('c13b.jsonl', tratto1 + [CONF('10:59')])
+ t13b = testo_di(lancia('dopoA', ING('c13b.jsonl'))[1])
+-controlla('CAUSE SENZA ETICHETTA' not in t13b and 'non contate' in t13b and 'MANCA: CAUSE' not in t13b,
+-          'C6 13-5: riassunto non ancora nel registro → «non contate», detto senza riga MANCA')
++controlla('CAUSE' not in t13b and 'MANCA: CAUSE' not in t13b,
++          'C6 13-5: riassunto non ancora nel registro → nessuna riga (G2-12: era «non contate» 52 volte su 52)')
+ # C6 13-6: voto a macchina del riassunto nella riga «dopo» del diario (zero token, nessun modello)
+ try:
+     ev13 = {e.get('evento'): e for e in (json.loads(x) for x in open(COPIE / 'c13' / 'riassunti.jsonl', encoding='utf-8'))}
 diff --git a/tools/test-riproponi.py b/tools/test-riproponi.py
 index c27b953..3c42123 100644
 --- a/tools/test-riproponi.py
@@ -339,6 +421,59 @@ index c27b953..3c42123 100644
      return r.returncode, r.stdout, r.stderr
  
  
+diff --git a/tools/test-titolo-giallo.py b/tools/test-titolo-giallo.py
+index c991ac6..ab49be5 100644
+--- a/tools/test-titolo-giallo.py
++++ b/tools/test-titolo-giallo.py
+@@ -124,8 +124,20 @@ controlla(c == 0, "niente per Mario: la riga non serve")
+ for g in ("🟨 🧪 Dov'è 8 · foto", "💛 🧪 Scorte 68 · foto", "✴️ 🧪 Atlante 57 · foto", "📒 🧪 Cantina 1 · foto"):
+     c, _ = stop(DOMANDA, [utente("ciao"), titolo(g), esito()])
+     controlla(c == 0, f"giallo della parallela {g[0]}: passa (kit 30.7)")
++c, err = stop(SOLO, GIALLO, progetto=SENZA_SEZIONE)
++controlla(c == 2 and "Titolo giallo" in err and "Aspetta Mario" in err and "rinomina" not in err, "titolo giallo senza domande e senza nessuna riga: blocca per la riga (kit 30.6)", err)
+ c, err = stop(SOLO, GIALLO, progetto=SENZA_RIGA)
+-controlla(c == 2 and "Titolo giallo" in err and "Aspetta Mario" in err and "rinomina" not in err, "titolo giallo senza domande e senza riga di oggi: blocca per la riga (kit 30.6)", err)
++controlla("Aspetta Mario" not in err, "G2-12: titolo giallo senza domande, una riga di un altro giorno ancora aperta: basta quella", err)
++# G2-12 (23/12): una cosa di ieri ancora aperta non si ridata, la riga si riconosce dal numero B scritto nel messaggio
++DI_IERI = os.path.join(TMP, "di-ieri")
++os.makedirs(os.path.join(DI_IERI, "docs"))
++for segno, testo in (("", DOMANDA), ("🛑 · ", DOMANDA + "\n🛑 decisiva")):
++    with open(os.path.join(DI_IERI, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++        f.write(f"# Da fare\n\n## 0. Aspetta Mario\n- 31/10 · {segno}🟡 Principale 1 · 📮 B77 · ❓ i colori\n\n## 1. Claude da solo\n")
++    c, err = stop(testo + "\nDOMANDA B77", GIALLO, progetto=DI_IERI)
++    controlla("Aspetta Mario" not in err, f"G2-12: domanda di ieri col suo numero {segno}: passa senza cambiare la data", err)
++    c, err = stop(testo + "\nDOMANDA B78", GIALLO, progetto=DI_IERI)
++    controlla(c == 2 and "Aspetta Mario" in err, f"G2-12: numero che non ha una riga {segno}: ferma ancora", err)
+ c, _ = stop(SOLO, [CHIESTA, utente("ciao"), titolo("🟡 🧪 Principale 1 ❓2 · Planner colori"), esito()])
+ controlla(c == 0, "titolo giallo senza domande con la riga di oggi (2 righe → ❓2): passa")
+ c, _ = stop(DOMANDA, GIALLO, attivo=True, progetto=SENZA_RIGA)
+@@ -138,19 +150,24 @@ controlla(r.returncode == 0 and len(r.stdout.strip()) == 5 and r.stdout.strip()[
+ 
+ 
+ 
+-def inizio(voci, percorso=None):
++def inizio(voci, percorso=None, prompt=None):
+     if percorso is None:
+         percorso = os.path.join(TMP, "trascrizione-inizio.jsonl")
+         with open(percorso, "w", encoding="utf-8") as f:
+             for v in voci:
+                 f.write(json.dumps(v, ensure_ascii=False) + "\n")
+-    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"transcript_path": percorso}),
++    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"transcript_path": percorso, "prompt": prompt}),
+                        capture_output=True, text=True, timeout=30)
+     return r.returncode, r.stdout
+ 
+ 
+ c, out = inizio([utente("a"), titolo("🟢 🧪 Principale 1 · lavoro"), esito(), titolo("🟡 🧪 Principale 1 · scegli foto"), esito(), utente("1")])
+ controlla(c == 0 and "TITOLO GIALLO" in out and "verde" in out and "scegli foto" in out, "inizio: ultimo titolo giallo (turni prima) → promemoria", out)
++for che, p, atteso in (("notifica", "<task-notification>\n<status>pending</status>", False), ("avviso del sistema", "<system-reminder>\n[SYSTEM NOTIFICATION", False),
++                       ("rapporto di un aiutante", "Another Claude session sent a message:\n<agent-message from=\"a\">", False),
++                       ("testo incollato da Mario", "<pasted_content id=\"1\">ciao</pasted_content>", True), ("Mario", "la 1", True)):
++    c, out = inizio([utente("a"), titolo("🟡 🧪 Principale 1 · scegli foto"), esito()], prompt=p)
++    controlla(c == 0 and ("TITOLO GIALLO" in out) is atteso, f"G2-12: turno aperto da {che}: " + ("promemoria del verde" if atteso else "il giallo resta"), out)
+ c, out = inizio([utente("a"), titolo("🟡 🧪 Principale 1 · foto"), esito(), titolo("🟢 🧪 Principale 1 · lavoro"), esito(), utente("1")])
+ controlla(c == 0 and out == "", "inizio: ultimo titolo verde → silenzio", out)
+ c, out = inizio([utente("a"), esito()])
 diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
 index a6f696f..dfa8ffc 100644
 --- a/tools/test-tutte-le-prove.py
