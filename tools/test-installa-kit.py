@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Prova di tools/installa-kit.py (C17 K12): progetti finti (git init) e fonte finta (server locale, casa a due piani come
-# in test-scarica-kit.py: <fonte>/<ramo>/casa/pubblicata.json, poi <fonte>/<commit>/…). I 35 casi del piano (1-28 e
-# 31-37) più i casi delle funzioni copiate da tools/estrai-kit.py (sha, impronte_storiche, installato, intatto,
+# in test-scarica-kit.py: <fonte>/<ramo>/casa/pubblicata.json, poi <fonte>/<commit>/…). I casi del piano (1-28, 31-33 e
+# 35-37; il 34 è uscito con `estrai-kit.py`) più i casi delle funzioni del giudizio (sha, impronte_storiche, installato, intatto,
 # con_ereditate). Uso: python3 -I tools/test-installa-kit.py
 # Controprova: `--programma <file>` (uno sbagliato deve dare FALLITA; accanto deve esserci scarica-kit.py).
 import functools, hashlib, http.server, importlib.util, json, os, socket, subprocess, sys, tempfile, threading
@@ -10,7 +10,6 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(QUI, "installa-kit.py")
 if len(sys.argv) == 3 and sys.argv[1] == "--programma":
     SCRIPT = os.path.abspath(sys.argv[2])
-ESTRAI = os.path.join(QUI, "estrai-kit.py")
 RAMO = "claude/kit-ramo-definitivo"
 KP = "docs/kit-progetto"
 VERSIONE, INSTALLATO, DA_UNIRE, ESITO_KIT, FERMO = (KP + "/VERSIONE", KP + "/INSTALLATO.txt", KP + "/DA-UNIRE.txt",
@@ -172,7 +171,7 @@ class Fonte(http.server.SimpleHTTPRequestHandler):
 
 
 def funzioni():
-    """I casi delle funzioni copiate (presi dai casi di test-estrai-kit.py) e il caso 34 «gemelle»."""
+    """I casi delle funzioni del giudizio."""
     spec = importlib.util.spec_from_file_location("installa_kit", SCRIPT)
     ik = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ik)
@@ -204,24 +203,6 @@ def funzioni():
         if origine:
             subprocess.run(["git", "remote", "add", "origin", origine], cwd=q, check=True)
         controlla(ik.nate_qui(q, nate) is atteso and ik.nate_qui(q, ERR_KIT) is False, f"funzione nate_qui: origin {origine}")
-    # 34 gemelle: gli stessi ingressi alle funzioni di qui e a quelle di estrai-kit.py → stesso risultato
-    if not os.path.exists(ESTRAI):
-        print("caso 34 saltato: tools/estrai-kit.py non c'è")
-        return
-    spec = importlib.util.spec_from_file_location("estrai_kit", ESTRAI)
-    ek = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(ek)
-    testi = ["", "a1\n", "è\r\n", ERR_PROG, kit, "# P\n- M\n", "## Lezioni ereditate\n- solo\n"]
-    uguali = all(ik.sha(t) == ek.sha(t) for t in testi)
-    for f in ([("altro", "x")], [(IMP, righe)], [(IMP, "")]):
-        uguali &= ik.impronte_storiche(f) == ek.impronte_storiche(f)
-    uguali &= ik.installato(p) == ek.installato(p) and ik.installato(vuoto) == ek.installato(vuoto)
-    for args in (("x.txt", "vecchio", {s16("vecchio")}, {}), ("a.txt", "mio", set(), inst), ("b.txt", "mio", set(), inst)):
-        uguali &= ik.intatto(*args) == ek.intatto(*args)
-    for a in testi:
-        for b in testi:
-            uguali &= ik.con_ereditate(a, b) == ek.con_ereditate(a, b)
-    controlla(uguali, "caso 34: gemelle (le 5 funzioni uguali a quelle di estrai-kit.py)")
 
 
 with tempfile.TemporaryDirectory() as BASE:

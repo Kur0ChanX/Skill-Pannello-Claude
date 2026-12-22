@@ -7,6 +7,8 @@
 docs/PASSAGGIO-CONSEGNE.md
 tools/consegne.py
 tools/consegne_scheda.py
+tools/estrai-kit.py
 tools/test-consegne-push.py
 tools/test-consegne.py
+tools/test-estrai-kit.py
 tools/test-handoff-check.py

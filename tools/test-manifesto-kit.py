@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Cosa fa: prova tools/manifesto-kit.py (C17 K5): i 15 casi del piano, alla lettera, ognuno in un repo git finto, più
 # alcuni casi limite (dal 16). Come si prova: python3 -I tools/test-manifesto-kit.py
-# Nessun file vero del progetto (salvo il confronto dei segnaposto con tools/estrai-kit.py e del nome piegato con
+# Nessun file vero del progetto (salvo il confronto dei segnaposto con .claude/hooks/kit-aggiorna.py e del nome piegato con
 # tools/classe-cambio.py), niente rete.
 # Controprova: `--programma <file>` prova un altro programma al posto di quello vero (uno sbagliato deve dare FALLITA).
 import hashlib, importlib.util, json, os, re, shutil, subprocess, sys, tempfile
@@ -240,8 +240,6 @@ def carica(nome, file):
 def caso_uguali():
     """Il programma legge segnaposto e nomi come gli altri due programmi della casa."""
     prog = carica("manifesto_provato", os.path.relpath(PROGRAMMA, QUI))
-    if tuple(prog.SEGNAPOSTO) != tuple(carica("estrai_kit", "estrai-kit.py").SEGNAPOSTO):
-        return "SEGNAPOSTO diversi da tools/estrai-kit.py"
     with open(os.path.join(QUI, "..", ".claude", "hooks", "kit-aggiorna.py"), encoding="utf-8") as f:
         nomi = re.search(r"^NOMI = \((.*?)\)", f.read(), re.M)
     if not nomi or sorted(f"<{n}>" for n in re.findall(r'"([A-Z-]+)"', nomi[1])) != sorted(prog.SEGNAPOSTO):

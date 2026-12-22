@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # Installa nel progetto il kit della casa pubblica (C17 K12, GD 29). Lo lancia l'hook kit-aggiorna.py (K13) alla fine
 # di un turno; la chat lo lancia a mano solo per guardare (--prova). Sta in piedi da solo: le funzioni del giudizio
-# (sha, impronte_storiche, installato, intatto, con_ereditate e le loro aiutanti) sono COPIE di tools/estrai-kit.py
-# (in K23 restano solo qui; finché ci sono le due copie, il caso 34 della prova le vuole uguali).
+# (sha, impronte_storiche, installato, intatto, con_ereditate e le loro aiutanti) stanno solo qui.
 # Uso, dalla cartella del progetto:
 #   python3 -I tools/installa-kit.py           → scarica (tools/scarica-kit.py --cambiati, in una cartella temporanea
 #                                                 fuori dal progetto), decide file per file, scrive
@@ -54,7 +53,7 @@ class Rotto(Exception):
     """Il kit scaricato non torna (manifesto, percorsi, impronta): uscita 5, niente scritto."""
 
 
-# ── Copie da tools/estrai-kit.py (K12; in K23 restano solo qui). Il caso 34 della prova le vuole uguali. ──
+# ── Le funzioni del giudizio: cosa è intatto, cosa ha righe del progetto ──
 def sicuro(rel):
     """Solo percorsi dentro il progetto: il pacchetto è testo arrivato da fuori."""
     norm = os.path.normpath(rel)

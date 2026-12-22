@@ -44,7 +44,7 @@ FUORI_CONTO = frozenset((KP + 'VERSIONE', KP + 'IMPRONTE.txt', MANIFESTO))  # de
 GUARDATE = ('.claude/hooks', '.claude/skills', '.claude/agents', 'tools', '.github/workflows')
 INTOCCABILI = ('.claude/hooks/guardia.py', '.claude/settings.json')  # tolti.txt non li toglie mai, e niente sotto .github/
 CARICATI = ('claude.md', 'claude.local.md', 'skill.md')  # nomi che Claude Code carica da solo come istruzioni
-# Uguali a SEGNAPOSTO di tools/estrai-kit.py (la prova lo controlla).
+# Uguali ai NOMI di .claude/hooks/kit-aggiorna.py (la prova lo controlla).
 SEGNAPOSTO = tuple('<' + n + '>' for n in ('PROGETTO', 'ICONA', 'REPO', 'OWNER', 'NOME-REPO', 'RAMO', 'ALTRI',
                                            'INDIRIZZO-ANTEPRIMA'))
 RIGA_ELENCO = re.compile(r'(uguale|modello|solo-se-manca)  ([^\s#]+)')

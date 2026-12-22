@@ -91,7 +91,6 @@ uguale  tools/copioni-workflow/audit-kit-wf_41b0b070-92f.js
 uguale  tools/copioni-workflow/c6-correzioni-wf_54c46d30-a7d.js
 uguale  tools/copioni-workflow/esperimento-riassunto-prep-wf_d15de7db-a9c.js
 uguale  tools/domanda.py
-uguale  tools/estrai-kit.py
 uguale  tools/gemello-token.py
 uguale  tools/giri-fermi.py
 uguale  tools/installa-kit.py
@@ -124,7 +123,6 @@ uguale  tools/test-controlli-rotti.py
 uguale  tools/test-da-solo.py
 uguale  tools/test-domanda.py
 uguale  tools/test-domande-chiare.py
-uguale  tools/test-estrai-kit.py
 uguale  tools/test-fermo-fable.py
 uguale  tools/test-file-nuovi.py
 uguale  tools/test-file-snelli.py
