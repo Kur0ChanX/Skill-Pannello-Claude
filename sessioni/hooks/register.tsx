@@ -2680,6 +2680,7 @@ export const register: Register = on => {
       progetti: nomi.map(id => ({ id, nome: nomeCorto(id) })),
       scelto,
       aperta: aperto,
+      qui: questaCoda ? 'session_' + questaCoda : '',
       rimanda: sk.rimanda,
       copiata: await read($, copiata),
       testi: det,
