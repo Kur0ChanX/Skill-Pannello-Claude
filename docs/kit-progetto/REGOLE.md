@@ -14,7 +14,7 @@ Livello A del kit, importato dal `CLAUDE.md` del progetto (che nei dettagli vinc
 - Italiano, parole semplici, pochi token ma chiaro. Mario: appassionato di computer e hardware, principiante di programmazione, spesso al telefono; orari italiani.
 - Frasi corte e semplici, una idea per frase, paragrafi brevi, riassunti lunghi in tabella. Report: cosa ho cambiato, problemi, soluzioni.
 - Termine tecnico: lo lascio (Mario lo impara), in **grassetto** la prima volta, significato ed esempio semplice tra parentesi.
-- Blocchi fissi, in quest'ordine, saltando i vuoti, `───` fra l'uno e l'altro: `✅ FATTO` (solo il nuovo, in poche righe) · `💡 PARERE` · `👉 DA FARE TU` · `❓ DOMANDE` (skill `domande`) · `🔎 DA PROVARE` · `⚠️ ATTENZIONE` (solo se serve).
+- Blocchi fissi, in quest'ordine, saltando i vuoti, `───` fra l'uno e l'altro: `✅ FATTO` (solo il nuovo, in poche righe) · `💡 PARERE` · `👉 DA FARE TU` · `❓ DOMANDE` (skill `domande`) · `⚠️ ATTENZIONE` (solo se serve).
 - Prima riga a ogni richiesta nuova: `Ho capito: …` (una volta sola). **Ultima riga** del messaggio finale: `⚙️ Motore: <quale · impegno, o resta com'è>` (→ skill `nuova-funzione` «Motore giusto»).
 - Solo l'essenziale: cose che interessano a Mario, problemi, urgenze. Mentre lavoro: una riga quando inizio, quando cambio lavoro e dopo un passo lungo.
 - **Risposta nell'ultimo messaggio**: tabella, parere, domanda, resoconto SEMPRE nell'ultimo messaggio del turno (l'app nasconde il testo fra gli strumenti). **Un messaggio solo**: prima `tools/fine-turno.py`, poi non lo riscrivo (→ skill `domande`).

@@ -28,9 +28,9 @@ def esito():
     return {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t", "content": "ok"}]}}
 
 
-def titolo(t, nome="mcp__claude-code-remote__set_session_title"):
+def titolo(t, nome="mcp__claude-code-remote__set_session_title", sessione="s"):
     return {"type": "assistant", "message": {"role": "assistant", "content": [
-        {"type": "tool_use", "id": "t", "name": nome, "input": {"session_id": "s", "title": t}}]}}
+        {"type": "tool_use", "id": "t", "name": nome, "input": {"session_id": sessione, "title": t}}]}}
 
 
 OGGI = "01/11"
@@ -410,6 +410,11 @@ for nome, argomenti in (("interruttore assente", {"progetto": CON_RIGA}), ("tito
 scrivi([utente("a"), titolo("🧪 🟢 Principale r3 · lavoro"), esito(), utente("1")])
 out, fuori = inizio_auto()
 controlla(out == "", "01-2: ultimo titolo verde → silenzio", out)
+# 22/12: rinominata un'altra chat (gialla) dopo il mio verde → a inizio turno niente verde messo a me col nome di quella
+scrivi([utente("a"), titolo("🧪 🟢 Principale r3 · lavoro", sessione="session_QUESTA123456"),
+        titolo("🧪 🟡 Skill r6 ❓1 · chiave", sessione="session_ALTRA7654321"), esito(), utente("1")])
+out, fuori = inizio_auto(sid="cse_QUESTA123456")
+controlla(out == "", "titolo giallo dato a un'altra chat: non è il mio, silenzio", out)
 # Forma nuova (Mario 22/12/2026)
 scrivi([utente("a"), titolo("🟢 🧪 Principale r3 · lavoro"), esito(), utente("1")])
 out, fuori = inizio_auto()

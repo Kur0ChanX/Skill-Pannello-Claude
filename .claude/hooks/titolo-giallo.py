@@ -141,6 +141,14 @@ def inizio_turno(voce):
     return False
 
 
+def di_un_altra(sessione):
+    """→ True se la sessione è scritta per intero e non è questa: rinominare un'altra chat non cambia il MIO titolo (22/12: dopo
+    aver rinominato un'altra chat, tools/titolo.py proponeva il titolo di quella). Id che manca o non si riconosce: False."""
+    mia = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
+    m = re.fullmatch(r'(?:session|cse)_(\w{12,})', str(sessione or ''))
+    return bool(mia and m and m.group(1) != mia)
+
+
 def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
     """→ i titoli dati alla sessione nel turno in corso (`tutta`: in tutta la trascrizione, ultimi 2 MB), in ordine;
     None se la trascrizione non si legge. C6 01-2: `da` = tutti i titoli dati dopo quel byte del registro; `bersagli` =
@@ -164,7 +172,8 @@ def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
         contenuto = (voce.get('message') or {}).get('content') if voce.get('type') == 'assistant' else None
         if isinstance(contenuto, list):
             for b in contenuto:
-                if isinstance(b, dict) and b.get('type') == 'tool_use' and TITOLO.search(str(b.get('name', ''))):
+                if (isinstance(b, dict) and b.get('type') == 'tool_use' and TITOLO.search(str(b.get('name', '')))
+                        and not di_un_altra((b.get('input') or {}).get('session_id'))):
                     titoli.append(str((b.get('input') or {}).get('title', '')))
                     if bersagli is not None:
                         bersagli.append(str((b.get('input') or {}).get('session_id', '')))

@@ -409,7 +409,7 @@ RIPIEGO = '(ponte calcolato dopo il riassunto: `prima` non era partito)'
 
 
 T_QUIZ = ('QUIZ DI LUCIDITÀ previsto per questo riassunto: è la PRIMA azione, prima di aprire qualunque file: '
-          'python3 -I tools/quiz-riassunto.py prepara')
+          'python3 -I tools/quiz-riassunto.py prepara (DA SOLO: nessun altro comando nello stesso messaggio, sennò è annullato)')
 
 
 def quiz_previsto(nome):
@@ -422,7 +422,8 @@ def quiz_previsto(nome):
             rj = json.load(f)
     except (OSError, ValueError):
         return False
-    c = (rj.get('catene') or {}).get(nome) if nome else None
+    # «Principale» e «Main» sono la stessa catena (B378): la voce scritta col nome di prima vale ancora
+    c = next((v for n, v in (rj.get('catene') or {}).items() if chiave_catena(n) == chiave_catena(nome)), None) if nome else None
     if not isinstance(c, dict) or dt.date.today().isoformat() > str(c.get('fino_al', '2099-12-31')):
         c = {}
     modo = c.get('quiz', rj.get('quiz'))
@@ -571,18 +572,21 @@ def quiz_di_oggi(nome):
     """C575 B301 (Mario 10/12 «si ok a concierge ma monitorato … non voglio … consumare di più»): col quiz «giorno» un quiz
     solo al primo riassunto del giorno (ora italiana). Fatto oggi = una riga con la data di oggi nella tabella della catena,
     docs/misure/c575-serie-<sigla>.md (la scrive tools/quiz-riassunto.py voto o annulla). Tabella che non c'è = nessun quiz."""
-    sigla = re.sub(r'[^a-z0-9]+', '-', nome.lower()).strip('-')
+    sigle = {re.sub(r'[^a-z0-9]+', '-', n.lower()).strip('-')
+             for n in ((nome, 'Main', 'Principale') if chiave_catena(nome) == 'main' else (nome,))}  # B378: due nomi, una catena
     try:
         from zoneinfo import ZoneInfo
         oggi = dt.datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m')
     except Exception:
         oggi = dt.date.today().strftime('%d/%m')
-    try:
-        with open(os.path.join(DIR, 'docs', 'misure', f'c575-serie-{sigla}.md'), encoding='utf-8') as f:
-            testo = f.read()
-    except OSError:
-        return False
-    return bool(re.search(rf'^\|\s*\d+\s*\|\s*{oggi}\s*\|', testo, re.M))
+    for sigla in sigle:
+        try:
+            with open(os.path.join(DIR, 'docs', 'misure', f'c575-serie-{sigla}.md'), encoding='utf-8') as f:
+                if re.search(rf'^\|\s*\d+\s*\|\s*{oggi}\s*\|', f.read(), re.M):
+                    return True
+        except OSError:
+            continue
+    return False
 
 
 def scorta_da_unire():

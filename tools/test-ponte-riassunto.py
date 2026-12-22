@@ -407,6 +407,15 @@ controlla(previsto('Cucina Due') == 'True', 'B301: riga solo di ieri → quiz')
 tab.write_text(testa_t + f'| 2 | {oggi.strftime("%d/%m")} | — | — | — | — | — | — | intero | no | no | ANNULLATO (x) |\n', encoding='utf-8')
 controlla(previsto('Cucina Due') == 'False', 'B301: riga di oggi (anche annullata) → niente secondo quiz oggi')
 controlla(previsto('Altra') == 'False', 'B301: catena non scritta (quiz «mai» in cima) → niente quiz')
+# RVC 22/12: la chat passa da «Principale» a «Main» (B378) → voce e tabella col nome di prima valgono ancora
+prima_rj = (d / '.claude' / 'riassunto.json').read_text(encoding='utf-8')
+(d / '.claude' / 'riassunto.json').write_text(json.dumps({'quiz': 'mai', 'catene': {'Principale': {'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
+controlla(previsto('Main') == 'True', 'B378: voce «Principale», chat «Main» → quiz')
+vecchia = tab.parent / 'c575-serie-principale.md'
+vecchia.write_text(testa_t + f'| 67 | {oggi.strftime("%d/%m")} | 9 | 10 | 0 | 0 | giusta | 3 | intero | no | no | valido |\n', encoding='utf-8')
+controlla(previsto('Main') == 'False', 'B378: quiz di oggi scritto nella tabella «principale» → niente secondo quiz')
+vecchia.unlink()
+(d / '.claude' / 'riassunto.json').write_text(prima_rj, encoding='utf-8')
 # B311 (Mario 10/12 «diamogli un nome e una versione»): versione «r<N>» della chat, che non torna mai a 1 nella catena
 def versione(nome, n, sid):
     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
