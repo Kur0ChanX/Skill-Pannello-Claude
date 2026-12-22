@@ -85,6 +85,7 @@ Regole di contorno (scelte mie, da provare a smontare nel disegno):
 - 22/12 10:42 · TRE CURE USCITE nel Kit 110 (kit-ynoy, commit 1552cb9, impronta c148d4ed, 187 su 187 da fuori). RVC e Jona le ricevono col ponte del passo 6 di C17.
 - 22/12 10:58 · MARIO 22/12 10:54 (parole intere): «correggi anche il difetto segnalato da RVC» = sì al cambio di ponte-riassunto.py. CAUSA PROVATA: `dopo --a-mano` arriva quando la chat ha già 3 righe dopo il confine; `pronto_per` lo legge come tratto nuovo e `numero_riassunto` aggiunge 1. Anche il «`prima` non era partito» visto da RVC era un effetto dello stesso sbaglio (il tratto non combaciava col ponte preparato). CURA: funzione `rifatto()`, ristampa l'ultimo ponte. Prova: 5 rosse senza cura, 0 con; sul registro vero di questa chat resta n. 40 e r41.
 - 22/12 11:01 · Giro intero verde (91 su 91, 78 su 78). Correzione del ponte rifatto a mano INVIATA.
+- 22/12 11:04 · Kit 112 FUORI (187 su 187): il ponte rifatto a mano non conta più doppio. RVC avvisata. Richiesta 10:54 chiusa.
 - PUNTO ESATTO: scelta registrata. Disegno di dettaglio e codice dopo C13 (una settimana di prova) e la tappa 1 di C10. Lavoro che viene prima: C13 P2, che aspetta l'ordine «continua da solo».
 
-PUNTO ESATTO (22/12 11:01): 1) Kit 112 da fuori (casa/esito.json di kit-ynoy, 187 file); 2) rispondere a RVC (session_01WTjqUugijeHTF361XcZ6rG): causa, cura, tiene r73; 3) chiudere la richiesta 10:54 e la voce in Da fare. Resta la richiesta 08:48. 29/12: pagella.
+PUNTO ESATTO (22/12 11:04): Resta la richiesta 08:48: vedere in RVC e Jona (dal Kit 110 in su) che non chiedono più prove a Mario. In coda, rosse: scritta «CHIUSO (FERMA)» di da-solo.py. 29/12: rileggere la pagella.
