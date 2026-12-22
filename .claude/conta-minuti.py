@@ -25,14 +25,29 @@ import concurrent.futures as cf
 import datetime as dt
 import json
 import math
+import os
 import re
 import sys
 import subprocess
 from collections import Counter
 
-REPO = 'Kur0ChanX/Skill-Pannello-Claude'
 TOTALE = 2000
 TOTALE_BS = 3000  # Blacksmith gratis: minuti x64 2 vCPU al mese per organizzazione
+
+
+def repo():
+    """«proprietario/nome» dall'indirizzo di origin, anche dietro il proxy del contenitore; '' se non si legge. Così il file è
+    uguale in ogni progetto (idea di RVC, 22/12)."""
+    try:
+        url = subprocess.run(['git', 'config', '--get', 'remote.origin.url'], capture_output=True, text=True, timeout=10,
+                             cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ''
+    pezzi = [p for p in url.rstrip('/').removesuffix('.git').replace(':', '/').split('/') if p]
+    return '/'.join(pezzi[-2:]) if len(pezzi) >= 2 else ''
+
+
+REPO = repo()
 
 
 def api(percorso):
