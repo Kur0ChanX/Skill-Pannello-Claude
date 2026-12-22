@@ -123,6 +123,41 @@ Il costo più grande di ieri però non sono i controlli: sono gli aiutanti (73 %
 
 **Domanda per Mario (B348, fatta in chat il 19/12 02:52)**: a quali gruppi dice sì, e quando. 1 · tutti e quattro (1, 2, 3, 4), dopo il trasloco (consiglio) · 2 · solo difetti e regole (1 e 2), dopo il trasloco · 3 · altro, dimmi tu quali e quando.
 
+## Giro 2 · controllo generale del kit (Fable, Casa del Kit r49, 22/12 21:50) · Stato: fatti in raccolta
+### Parole di Mario (intere)
+- 22/12 21:38: «Allora, facciamo che lasciamo i rami aperti e poi possiamo risparmiare token che ogni sessione apre solo le domande, scegliamo o di quella sessione o direttamente del progetto. Io direi anche del progetto. Ogni progetto ha il suo aperte. Che dici? Comunque ho paura che facciamo un caos, fai un controllo generale di tutto quello che abbiamo fatto avevamo un piano ben preciso, poi abbiamo fatto quel caos con il pannello, cercare di portare il pannello del telefono, e ho paura che abbiamo creato un po' di conflitti o stiamo rovinando il lavoro vecchio, ecco, perché secondo me stiamo andando molto bene. Ti metto Fable così ragioni al meglio, però voglio che lo usi Fable per analizzare bene il tutto, così non utilizziamo Fable, non lo sprechiamo, ecco, lo utilizziamo per una bella causa, cioè facciamo un bel check del kit, di tutto il kit. esamina tutto il kit accuratamente, utilizza tecniche innovative, intelligenti e smart per ragionare se va bene, se ci sono conflitti, se è possibile migliorarlo, perfezionarlo, la situazione che migliora da solo nel tempo, eccetera. Se ci sono soluzioni migliori, oppure se dobbiamo togliere qualcosa, problemi, eccetera.»
+- 22/12 21:45: «No, scusami, per i rami probabilmente ti ho scritto male. Per i rami seguiamo il tuo consiglio. Facciamoli in coda però. Prima occupiamoci della domanda che ti ho fatto.»
+### Cosa ho capito
+- Paura: un «caos» dopo il pannello per il telefono, conflitti nuovi, lavoro vecchio rovinato. Vuole un verdetto su tutto il kit (va bene? conflitti? cosa togliere? cosa migliorare? come migliora da solo), con Fable usato per pensare.
+- Non ha chiesto codice nuovo adesso: le proposte passano dal cancello (`proposte/in-attesa/`, le rosse col suo sì). In coda DOPO questo controllo, con Opus: «aperte» per progetto (B427 = 2) e pulizia delle scorte (B428 = sì).
+- Non si rilegge tutto da capo: il giro 1 (Sintesi qui sopra, 19/12) l'ha già fatto. Qui si misura cosa è cambiato da allora e si prova se la cura ha funzionato.
+### Fatti già misurati (22/12 21:45)
+- Uscite del kit per giorno (messaggi dei commit «Kit N», qui e in kit-ynoy; G2-3 li rifà precisi): 3 il 18/12 · 1 il 19/12 · 18 il 21/12 · 26 il 22/12.
+- File più cambiati dal 12/12 (commit · righe di oggi): REGOLE.md 44 · 84; skill domande 33 · 130; da-solo.py 19 · 674; avvio-check.py 19 · 1416; ponte-riassunto.py 17 · 1132; settings.json 13; titolo-giallo.py 13 · 469; domande-chiare.py 12 · 518. Solo il 22/12: REGOLE 14, skill domande 10, da-solo 6.
+- Taglia: 43 hook (13.321 righe), 14 skill, 29 strumenti, 91 prove, REGOLE 15.645 caratteri. Giro 1: 41 controlli, 13 skill.
+- Pagella W52 (`tools/registro.py pagella`, 15→22/12): fermate 249 (settimana prima 43: dato grezzo, va diviso per i turni); rifare 47,68 $ a listino (10,40); in testa Bash negato 49, fine turno della piattaforma 35, nastro-check 25 (nuovo), domande-chiare 20, giri-fermi 18 (nuovo, rumore 11 %); aiutanti 263 $ a listino, di cui Fable 155.
+### Ipotesi da provare (nessuna è una conclusione)
+- I1 · La legge di crescita non è cambiata: a ogni errore un pezzo in più (il 22/12: E81-E83, `aperte`). Prova: i termometri del giro 1 rifatti (G2-4).
+- I2 · Il fine turno non ha un padrone: tanti controlli, ognuno giusto da solo, che insieme fermano e si rimbalzano; `fine-turno.py` non vede ciò che vedono loro. Prova: autopsia delle fermate (G2-5), matrice di composizione (G2-6).
+- I3 · Troppe uscite: gli altri progetti ricevono ogni correzione di correzione. Prova: G2-3. Cura possibile: un canale «riposato» (ai progetti solo il kit fermo da N ore; la casa prova il nuovo).
+- I4 · Le cose aperte vivono in circa 9 posti tenuti a mano (Da fare §0 e §1, richieste, lavori-in-corso, promesse, domande/, proposte/, CHI-FA-COSA, ERRORI, appunti del riassunto): E83 nasce lì. Cura possibile: un registro solo e il resto viste calcolate. Manca il comando che CHIUDE una domanda (il 22/12: 6 script scritti a mano).
+- I5 · Ogni cambio rosso chiede un sì: più uscite, più domande a Mario (il 22/12: B420-B428). Si lega a K29.
+- I6 · Le prove guardano i pezzi, non l'insieme: 91 verdi, e i conflitti si vedono solo dal vivo. Cura possibile: una prova di composizione e un banco di casi veri (inizio di L9).
+### Tecniche (in ordine di resa per token)
+| Sigla | Tecnica | Chi | Stato |
+|---|---|---|---|
+| G2-1 | Garanzie tolte o allentate: le prove lette come contratto, confronto fra 19/12, 22/12 08:45, 22/12 16:46 e adesso | cercatore | lanciato 21:44 → `archivio/C19/rapporti/G2-1-garanzie-cambiate.md` |
+| G2-3 | Stabilità delle uscite: quante sono correzioni dell'uscita prima | cercatore | lanciato 21:44 → `archivio/C19/rapporti/G2-3-stabilita-uscite.md` |
+| G2-4 | Gli stessi termometri del giro 1 (R3) rifatti sul 19-22/12: fermate per turno, token sempre caricati, costo degli aiutanti | cercatore | da lanciare |
+| G2-5 | Autopsia delle fermate: rito, difetto vero o falso allarme; `fine-turno.py` era passato?; catene di 2 o più; cosa nega Bash 49 volte | cercatore | da lanciare |
+| G2-6 | Matrice di composizione del fine turno: messaggi finti «perfetti» per tutti gli stati (da solo, domanda, sottofondo, titolo) contro TUTTI i controlli insieme | Fable | dopo G2-5 |
+| G2-7 | Banco dei casi veri: 20 situazioni prese da ERRORI.md, due lettori a freddo con le regole di oggi; dove sbagliano o non concordano la regola è ambigua | Fable prepara | dopo |
+| G2-8 | Disegni: registro unico delle cose aperte · fine turno con un cancello solo · canale riposato · classifica valore/costo di ogni controllo (cosa togliere) | Fable | dopo i fatti |
+| G2-9 | Verdetto per Mario in una tabella, poi piano col sigillo per Opus | Fable | alla fine |
+### Strade scartate
+- Rileggere tutto da capo come il giro 1 (R1-R6): già fatto il 19/12.
+- Tanti aiutanti Fable: il giro 1 dice che gli aiutanti sono il 73 % della spesa. Qui: fatti ai cercatori (Sonnet, pensiero medio, perché sono conti e ricerche), Fable solo per pensare.
+
 ## Diario
 - 19/12 00:33 · Fable (chat): file nato, istantanea del kit in `kit-HEAD/` nella scratchpad. Da lanciare: R1, R2 (analista, alto), R3, R5 (cercatore, medio); R4 lo fa Fable.
 - 19/12 00:39 · Fable (chat): dopo il riassunto n. 4. Quiz L4 fatto (risposte a memoria prima della chiave; voti dal secondo esaminatore; fase «con ricerca» saltata: F18). Skill `fable-opus` letta: C19 resta a Fable (è pensiero, nessun passo per Opus); gli aiutanti cercano e provano, i giudizi li dà Fable. Scorta NON unita adesso (F17): si unisce dopo i commit veri di K6 e K4. Lanciati R1, R2, R3, R5.
