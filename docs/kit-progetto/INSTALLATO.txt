@@ -40,7 +40,7 @@ b4897a210751dacd  b4897a210751dacd  .claude/hooks/titolo-giallo.py
 d968fadcd6e8a457  d968fadcd6e8a457  .claude/hooks/uscite-corte.py
 d178f5d33bf3ab1e  d178f5d33bf3ab1e  .claude/hooks/workflow-mario.py
 6d39fdc9e934ea26  6d39fdc9e934ea26  .claude/hooks/workflow-motore.py
-4ce9bae028e38427  4ce9bae028e38427  .claude/settings.json
+fd2140daa0aceb4c  -  .claude/settings.json
 c0064444cfd33329  c0064444cfd33329  .claude/skills/cambio-account/SKILL.md
 352d43e69741fcf7  352d43e69741fcf7  .claude/skills/chat-parallela/SKILL.md
 85019b62db029432  85019b62db029432  .claude/skills/compattazione/SKILL.md
@@ -57,7 +57,7 @@ e7fca552ee3290cb  e7fca552ee3290cb  .claude/skills/unione-pr/SKILL.md
 2ab3665a715d610e  2ab3665a715d610e  .claude/skills/versioni/SKILL.md
 b55d245fde118e91  -  .github/workflows/pulisci-scorte.yml
 fce4dbd6f3476e6b  fce4dbd6f3476e6b  .mcp.json
-673625781e5b3d49  -  CLAUDE.md
+90bfa45658966176  -  CLAUDE.md
 cc55ed4e3fd4d9c2  cc55ed4e3fd4d9c2  docs/PREFERENZE-CLAUDE.md
 b5f707183958026f  b5f707183958026f  docs/kit-progetto/CAMBIO-ACCOUNT.md
 d07e87887b36dfd7  d07e87887b36dfd7  docs/kit-progetto/LEGGIMI-AGGIORNA.md
