@@ -6,7 +6,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import { corsie, giaInCorsia, risposta, type Riga as RigaCorsia } from './corsie'
-import { C, disegna, nomeCorto, type Casella } from './disegno'
+import { C, disegna, nomeCorto, titoloDi, type Casella } from './disegno'
 import type { Comune, Cosa, Domanda, Foto, Memoria, RigaFoto, Scheda, Sessione, Sezioni, Tipo } from '../types'
 
 const PANE = 'sessioni'
@@ -1022,40 +1022,35 @@ async function passataPerse($: EngineInterface): Promise<void> {
 // (`updated_at` cambia anche così), più una volta ogni 30 minuti.
 const chiaveLettura = (s: Sessione) => [s.secchio, s.titolo, s.chiede, s.cosa].join('|')
 
-let coseInCorso = false
+let coseInCorso: Promise<void> | null = null
 // Legge le cose da fare: solo le chat cambiate dall'ultima lettura (chiave = data dell'ultima novità), 5 insieme.
-async function aggiornaCose($: EngineInterface): Promise<void> {
-  if (coseInCorso) return
-  coseInCorso = true
-  try {
-    const adesso = new Date(await $.clock.now())
-    const scelte = daLeggere(await read($, elenco), adesso)
-    const prima = await read($, cose)
-    const nuovo: Record<string, { agg: string; letta: string; cose: Cosa[] }> = {}
-    const daFare = scelte.filter(s => {
-      const v = prima[s.id]
-      const fresca = !!v && v.agg === chiaveLettura(s) && adesso.getTime() - Date.parse(v.letta) < RILEGGI_MS
-      if (fresca) nuovo[s.id] = v
-      return !fresca
-    })
-    await aGruppi(daFare, INSIEME, async s => {
-      try {
-        nuovo[s.id] = { agg: chiaveLettura(s), letta: adesso.toISOString(), cose: coseDi(s, await ultimoMessaggio($, s.id)) }
-      } catch {
-        nuovo[s.id] = prima[s.id] ?? { agg: '', letta: '', cose: coseDi(s, '') }
-      }
-    })
-    const uguali = Object.keys(nuovo).length === Object.keys(prima).length &&
-      Object.keys(nuovo).every(k => prima[k]?.agg === nuovo[k]?.agg && prima[k]?.letta === nuovo[k]?.letta)
-    if (!uguali) await update($, cose, () => nuovo)
-    await avvisaNuove($, nuovo, adesso)
-    // v0.8.0: la fotografia per la pagina (solo se cambiata, al massimo ogni 3 minuti; su un'altra fila).
-    await mandaFoto($, nuovo, adesso).catch(() => undefined)
-    // v0.6.6: dopo le cose di oggi, in sottofondo, le chat vecchie (poche per giro; mai dentro un clic né un disegno).
-    void passataPerse($).catch(() => undefined)
-  } finally {
-    coseInCorso = false
-  }
+const aggiornaCose = ($: EngineInterface): Promise<void> => (coseInCorso ??= leggiCose($).finally(() => { coseInCorso = null }))
+async function leggiCose($: EngineInterface): Promise<void> {
+  const adesso = new Date(await $.clock.now())
+  const scelte = daLeggere(await read($, elenco), adesso)
+  const prima = await read($, cose)
+  const nuovo: Record<string, { agg: string; letta: string; cose: Cosa[] }> = {}
+  const daFare = scelte.filter(s => {
+    const v = prima[s.id]
+    const fresca = !!v && v.agg === chiaveLettura(s) && adesso.getTime() - Date.parse(v.letta) < RILEGGI_MS
+    if (fresca) nuovo[s.id] = v
+    return !fresca
+  })
+  await aGruppi(daFare, INSIEME, async s => {
+    try {
+      nuovo[s.id] = { agg: chiaveLettura(s), letta: adesso.toISOString(), cose: coseDi(s, await ultimoMessaggio($, s.id)) }
+    } catch {
+      nuovo[s.id] = prima[s.id] ?? { agg: '', letta: '', cose: coseDi(s, '') }
+    }
+  })
+  const uguali = Object.keys(nuovo).length === Object.keys(prima).length &&
+    Object.keys(nuovo).every(k => prima[k]?.agg === nuovo[k]?.agg && prima[k]?.letta === nuovo[k]?.letta)
+  if (!uguali) await update($, cose, () => nuovo)
+  await avvisaNuove($, nuovo, adesso)
+  // v0.8.0: la fotografia per la pagina (solo se cambiata, al massimo ogni 3 minuti; su un'altra fila).
+  await mandaFoto($, nuovo, adesso).catch(() => undefined)
+  // v0.6.6: dopo le cose di oggi, in sottofondo, le chat vecchie (poche per giro; mai dentro un clic né un disegno).
+  void passataPerse($).catch(() => undefined)
 }
 
 // v0.6.4: il fumetto giornaliero «N cose ti aspettano» si toglie (col negozio per chat scattava in ogni chat nuova): al suo
@@ -2403,6 +2398,80 @@ async function leggiSchede($: EngineInterface, subito = false): Promise<void> {
   }
 }
 
+function statiChat(tutte: readonly Sessione[], adesso: Date): { lavorano: Sessione[]; errori: Sessione[] } {
+  // Quadro di tutti i progetti: l'ultima sessione di ogni catena (le altre una per una), divise per stato.
+  const capi = new Set<string>()
+  const ultimeTutte: Sessione[] = []
+  for (const s of tutte) {
+    const k = nomeProgetto(s.progetto) + '|' + (catenaKit(s.titolo) ?? s.id)
+    if (!capi.has(k)) {
+      capi.add(k)
+      ultimeTutte.push(s)
+    }
+  }
+  const ultimaDi = new Set(ultimeTutte.map(s => s.id))
+  // «Lavora» da tutte (il server lo sa adesso). Aspetta ed errore solo dall'ultima della catena: la vecchia ha passato
+  // le domande alla nuova (foto di Mario 30/11 13:47: «Aspettano te: 55» con Gameplay 8 e 9 mentre la 10 lavora).
+  // Sessioni fuori dalle catene del kit ed errori: solo se toccate nelle ultime 48 ore (sennò un «⛔» del 22/11 per sempre).
+  const nelQuadro = (s: Sessione): 'aspetta' | 'lavora' | 'errore' | null => {
+    if (chiusa(s.titolo)) return null // «✗ DOPPIONE · non usare», «✓ CHIUSA»: mai nel quadro (foto di Mario 02/12 21:1x)
+    const ultima = ultimaDi.has(s.id)
+    const st = segno(s, ultima)
+    if (st?.chiave === 'lavora') return 'lavora'
+    if (!ultima) return null
+    const recente = adesso.getTime() - Date.parse(s.aggiornata) < 48 * 3_600_000
+    if (!recente && !catenaKit(s.titolo)) return null
+    if (st?.chiave === 'aspetta') return 'aspetta'
+    if (st) return recente ? 'errore' : null
+    if (domande(s.titolo) > 0) return 'aspetta'
+
+    return null
+  }
+  const lavorano = tutte.filter(s => nelQuadro(s) === 'lavora')
+  const errori = tutte.filter(s => nelQuadro(s) === 'errore')
+
+  return { lavorano, errori }
+}
+
+// Dal telefono il pannello non si disegna (foto di Mario 22/12 18:40, B417): «/sessioni» risponde con l'elenco scritto.
+const SCRITTE = 15
+const linkScritto = (testo: string, url: string): string => `[${testo.replace(/\[/g, '(').replace(/\]/g, ')')}](${url})`
+export async function elencoScritto($: EngineInterface): Promise<string> {
+  await carica($, false, true)
+  await aggiornaCose($)
+  await leggiSchede($, true).catch(() => undefined)
+  const tutte = await read($, elenco)
+  const adesso = new Date(await $.clock.now())
+  if (tutte.length === 0) return 'Non riesco a leggere le chat: riprova fra un minuto.'
+  await nomeQuesta($, tutte)
+  const via = new Set(await read($, fatte))
+  const rimandate = await read($, rinvii)
+  const daFare = conSchede(coseDaMostrare(await read($, cose), tutte, adesso), await read($, schede))
+    .filter(c => !via.has(chiaveFatta(c)) && !rinviata(rimandate, c, adesso) && recente(c, adesso))
+  const tre = corsie({
+    cose: daFare, ...statiChat(tutte, adesso), ferme: new Set(tutte.filter(s => s.secchio.endsWith('BLOCKED')).map(s => s.id)),
+    nome: s => nomeChat(s), progetto: s => nomeProgetto(s.progetto),
+  })
+  let posto = SCRITTE
+  const parte = (nome: string, righe: readonly RigaCorsia[]): string[] => {
+    const mostrate = righe.slice(0, posto)
+    posto -= mostrate.length
+    if (righe.length === 0) return []
+    const voci = mostrate.map(r => {
+      const titolo = titoloDi(r)
+      const qui = !!questaCoda && r.sessione === 'session_' + questaCoda
+      const dove = [nomeCorto(r.progetto), titolo === r.chat ? '' : r.chat, fa(r.quando, adesso)].filter(Boolean).join(' · ')
+
+      return `- ${qui ? titolo : linkScritto(titolo, r.cosa?.link || `https://claude.ai/code/${r.sessione}`)}${qui ? ' · è in questa chat' : ''}\n  ${dove}`
+    })
+
+    return [`**${nome}: ${righe.length}**`, ...voci, ...(righe.length > mostrate.length ? [`- … e altre ${righe.length - mostrate.length}`] : []), '']
+  }
+  const righe = [...parte('⚡ Adesso', tre.adesso), ...parte('❓ Ti chiedono', tre.chiedono)]
+
+  return righe.length === 0 ? `Niente ti aspetta. Al lavoro: ${tre.lavoro.length}.` : [...righe, `Al lavoro: ${tre.lavoro.length}`].join('\n')
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -2485,6 +2554,8 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'sessioni' }, async $ => {
+    const dove = await $.session.surfaces().catch(() => [] as string[])
+    if (dove.length > 0 && dove.every(x => x === 'mobile')) return { text: await elencoScritto($) }
     await apri($)
     if (await suPc($)) void carica($, true)
 
@@ -2529,36 +2600,7 @@ export const register: Register = on => {
       ...[...gruppi.keys()].filter(k => !ORDINE.includes(k) && k !== ALTRE).sort(),
       ...(gruppi.has(ALTRE) ? [ALTRE] : []),
     ]
-    // Quadro di tutti i progetti: l'ultima sessione di ogni catena (le altre una per una), divise per stato.
-    const capi = new Set<string>()
-    const ultimeTutte: Sessione[] = []
-    for (const s of tutte) {
-      const k = nomeProgetto(s.progetto) + '|' + (catenaKit(s.titolo) ?? s.id)
-      if (!capi.has(k)) {
-        capi.add(k)
-        ultimeTutte.push(s)
-      }
-    }
-    const ultimaDi = new Set(ultimeTutte.map(s => s.id))
-    // «Lavora» da tutte (il server lo sa adesso). Aspetta ed errore solo dall'ultima della catena: la vecchia ha passato
-    // le domande alla nuova (foto di Mario 30/11 13:47: «Aspettano te: 55» con Gameplay 8 e 9 mentre la 10 lavora).
-    // Sessioni fuori dalle catene del kit ed errori: solo se toccate nelle ultime 48 ore (sennò un «⛔» del 22/11 per sempre).
-    const nelQuadro = (s: Sessione): 'aspetta' | 'lavora' | 'errore' | null => {
-      if (chiusa(s.titolo)) return null // «✗ DOPPIONE · non usare», «✓ CHIUSA»: mai nel quadro (foto di Mario 02/12 21:1x)
-      const ultima = ultimaDi.has(s.id)
-      const st = segno(s, ultima)
-      if (st?.chiave === 'lavora') return 'lavora'
-      if (!ultima) return null
-      const recente = adesso.getTime() - Date.parse(s.aggiornata) < 48 * 3_600_000
-      if (!recente && !catenaKit(s.titolo)) return null
-      if (st?.chiave === 'aspetta') return 'aspetta'
-      if (st) return recente ? 'errore' : null
-      if (domande(s.titolo) > 0) return 'aspetta'
-
-      return null
-    }
-    const lavorano = tutte.filter(s => nelQuadro(s) === 'lavora')
-    const errori = tutte.filter(s => nelQuadro(s) === 'errore')
+    const { lavorano, errori } = statiChat(tutte, adesso)
 
     const v = await read($, vista)
     // v0.6.5 (pezzo 3): UN solo selettore di progetto per tutta la colonna; '' = «Tutti» (prima: il primo progetto).

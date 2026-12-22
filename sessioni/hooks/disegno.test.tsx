@@ -17,11 +17,11 @@ const CHAT: Finta[] = [
 ]
 const riga = (c: Finta) => ({ id: c.id, title: c.title, status_bucket: c.status_bucket, created_at: fa(c.min + 3000), updated_at: fa(c.min) })
 
-export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = [], rete = true) {
+export function mondo(on: any, chat: readonly Finta[] = CHAT, copie: string[] = [], rete = true, dove: 'desktop' | 'mobile' = 'desktop') {
   azzeraPasso()
   const orologio = mock.clock(on, { now: ORA })
   mock.store(on, Object.fromEntries(chat.map(c => ['repo:' + c.id, c.repo])))
-  on('session.surfaces', async () => ({ value: ['desktop'] }))
+  on('session.surfaces', async () => ({ value: [dove] }))
   on('ui.copy', async (_: unknown, e: { text: string }) => { copie.push(e.text); return { value: undefined } })
   on('ui.open', async () => ({ value: undefined }))
   on('command.run', async () => ({ text: '' }))
@@ -80,6 +80,18 @@ describe('il pannello montato', () => {
     expect(await cE(ui, /^questa chat$/)).toBe(1)
     await premi(ui, /^Qui: Disattivare/)
     expect(await cE(ui, /^Restano col suo nome$/)).toBe(1)
+  })
+  test('dal telefono «/sessioni» risponde con l\'elenco scritto (B417, foto del 22/12)', async ($, on) => {
+    mondo(on, CHAT, [], true, 'mobile')
+    on('env.get', async (_: unknown, e: { name: string }) => ({ value: e.name === 'CLAUDE_CODE_REMOTE_SESSION_ID' ? 'cse_c' : undefined }))
+    const { text = '' } = await $.command.run({ command: 'sessioni', args: '' })
+    expect(text).toContain('**⚡ Adesso: 1**')
+    expect(text).toContain('[Video r4 · ferma](https://claude.ai/code/session_a)')
+    expect(text).toContain('**❓ Ti chiedono: 2**')
+    expect(text).toContain('[Disattivare una persona: cosa succede ai suoi ordini?](https://claude.ai/code/session_b)')
+    expect(text).toContain('- Installo qui il kit nuovo? · è in questa chat')
+    expect(text).toContain('Al lavoro: 2')
+    expect(text).not.toContain('Pannello Sessioni aperto')
   })
   test('riga aperta: le scelte si cliccano e la risposta è copiata', async ($, on) => {
     const copie: string[] = []
