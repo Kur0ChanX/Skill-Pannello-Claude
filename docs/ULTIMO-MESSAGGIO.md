@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (22/12/2026 19:17 ora italiana)
+# Ultimo messaggio di Mario (22/12/2026 19:35 ora italiana)
 
-1
+avvisami quando RVC mostra le domande vere
