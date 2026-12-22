@@ -1,22 +1,7 @@
-# Ultima risposta di Claude (22/12/2026 23:54 ora italiana)
+# Ultima risposta di Claude (23/12/2026 00:22 ora italiana)
 
-Hai ragione: mi sono spiegato male, e non serve per forza aspettare domani.
-
-**Perché avevo detto domani:** alle 22:29 mi hai chiesto di non fare aggiornamenti del kit per ogni piccolezza. Per rispettarlo ho messo una regola: almeno 12 ore fra un aggiornamento e l'altro. L'ultimo è uscito alle 22:24, quindi il prossimo cadeva domattina.
-
-**Dove ho sbagliato:** le 12 ore le ho scelte io, tu non le hai mai chieste. E questo aggiornamento non è una piccolezza: contiene 6 gruppi di correzioni, già provati e pronti.
-
-| Cosa | Quando si può fare |
-|---|---|
-| Uscita del Kit 122 | Anche stasera |
-| …
-
-## Domande a Mario
-
-❓ **DOMANDE**
-
-**DOMANDA B430 · Faccio uscire il Kit 122 stasera?**
-A cosa serve: le correzioni arrivano a tutti i tuoi progetti, non solo a questo.
-
-1 · Sì, stasera (**consiglio**: è pronto e provato, aspettare non porta niente)
-2 · No, domani alle 10:26
+✅ **FATTO**
+- **Kit 122 uscito** alle 00:01 e controllato da fuori: i file sono tutti giusti. Jona è avvisata.
+- **Aiutante Opus al lavoro** dalle 00:01. Gli ho passato anche la tua ultima domanda, cioè cosa leggo o ripenso per niente. Il rapporto non è ancora arrivato.
+- **Trovato un difetto del Kit 122.** Fra mezzanotte e l'una un controllo usa ancora la data di ieri, perché il computer in cloud segue l'ora di Londra. In quell'ora il kit si annulla da solo e torna quello di prima, senza altri danni.
+    - A RVC è successo davvero stanotte: può riprovare dopo l'una o aspettare il Kit …
