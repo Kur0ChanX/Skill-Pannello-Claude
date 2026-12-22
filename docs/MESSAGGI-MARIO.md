@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 17:40 · 01WTjqUtM4X1
-sì, in tutte le chat e nel pannello
-
 ## 2026-12-22 17:43 · 01WTjqUtM4X1
 Se clicco la domanda mi apre questa pagina, non mi apre la pagina della sessione che mi fa vedere la domanda.
 
@@ -121,3 +118,6 @@ sì, fai uscire il Kit 122 stasera e continuaaaa da solooooo
 
 ## 2026-12-23 00:00 · 01WTjqUtM4X1
 Aggiungi un agente opus extra per migliorare il tutto al massimo
+
+## 2026-12-23 00:05 · 01WTjqUtM4X1
+Valuta anche se leggi o pensi cose non più necessarie o cose più volte erroneamente che ti crea problemi rallentamenti di pensiero o conflitti
