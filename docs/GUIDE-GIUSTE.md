@@ -20,6 +20,7 @@ Provata il 13/12/2026: Mario l'ha creata dal telefono in 6 minuti con questi pas
 Fonte: https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps
 1. https://github.com/settings/installations → accanto a **Claude** → **Configure**.
 2. «Repository access»: **All repositories** = già a posto. **Only select repositories** → menu **Select repositories** → il repo nuovo → **Save**.
+   Tanti progetti (Mario 22/12/2026 «sono tantissimo i miei»): **All repositories** → **Save**. Vale anche per quelli creati dopo; in cambio non si può togliere l'app da uno solo.
 3. **La lista deve tenere TUTTI i progetti, non solo quello nuovo**: chi non è in lista perde i salvataggi. Visto il 22/12/2026: ultimo push riuscito 08:41, Mario fa questi passi per `kit-ynoy` (08:44), dalle 08:49 push negato con 403 «Claude doesn't have GitHub access to …» su `Skill-Pannello-Claude` (la lettura va ancora: il repo è pubblico). Causa probabile, da confermare con la schermata. Prima e dopo il cambio: `git push --dry-run` da una chat.
 
 ## Claude Code · dove si legge lo script d'avvio di un ambiente · controllata il 15/12/2026
