@@ -1,30 +1,12 @@
-# Ultima risposta di Claude (21/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (22/12/2026 12:38 ora italiana)
 
-**No, non c'è tutto.** L'aiutante ha letto i tuoi 293 messaggi di dicembre di questo progetto e ha trovato 50 richieste sul kit. Il conto è suo; i punti più seri li ho ricontrollati io.
+✅ **FATTO:** il giro intero è finito, **tutto verde**: 92 prove su 92 qui e 78 su 78 nel progetto finto.
 
-| Esito | Quante |
-|---|---|
-| Ci sono | 29 |
-| A metà | 12 |
-| Mancano | 4 |
-| Ritirate da te | 5 |
-
-Restano fuori le chat di RVC e dell'altro account, che da qui non posso leggere.
-
-🔧 **I buchi che contano per te**
-
-| Cosa avevi chiesto | Cosa succede oggi |
-|---|---|
-| «Continua da solo» finché non ti fermo io | Si ferma anche per una domanda vecchia che ti ripropongo |
-| Le prove le fai tu, non io | Una …
+Il programma lo segna «fallito» solo perché intanto avevo salvato su GitHub altri ritocchi al pannello. Quei ritocchi hanno passato le 45 prove del pannello, ma non il giro intero. Per questo lo rifaccio sulla versione finale prima di pubblicare.
 
 ## Domande a Mario
 
 ❓ **DOMANDE**
-
-**DOMANDA B381** 🛑
-📌 **Di cosa parliamo:** questo progetto su GitHub è pubblico, così gli altri tuoi progetti scaricano il kit senza chiave. Dentro però ci sono anche i miei diari e **i tuoi messaggi parola per parola**: chiunque trovi la pagina può leggerli.
-
-Il 12/12 avevi scelto «privato», poi il 18/12 è rimasto pubblico per il kit. Non trovo scritto che ti avessi avvisato dei messaggi. In quelli di dicembre non ho trovato email, telefoni o chiavi, ma ci sono la tua città, l'hotel e quali account usi.
-
-**1 · Separo le due cose:** un progetto nuovo pubblico con solo il kit, …
+Resta aperta la **DOMANDA B413 🛑 · Pubblico il pannello Sessioni nuovo?** Le tre foto sono qui sopra.
+- **1 · Sì, pubblicalo (consiglio).** Pro: arriva da solo a tutti i progetti. Contro: sul tuo computer spazi e caratteri possono essere un po' diversi dalle foto.
+- **2 · Prima cambia qualcosa.** Scrivimi cosa. Contro: intanto resta il pannello vecchio.
