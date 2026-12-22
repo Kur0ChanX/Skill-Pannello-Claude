@@ -61,5 +61,6 @@
 
 - 22/12 16:20 · MARIO: «sì, pubblica il pannello nuovo» (B413 = 1). Giro intero del commit f02ad3b verde (92 su 92, 78 su 78), da rifare sull'ultimo.
 - 22/12 16:22 · Versione pronta in locale (worktree pub-w della scratchpad): 88182d9 file, 33bc82a puntatore, da main 5278466; test-pubblicata verde. Salto dalla 0.11.2 installata alla 0.12.0 provato con rete e disco finti: 6 file, il codice penultimo, il numero per ultimo. I file di prova non vanno su main.
+- 22/12 16:26 · PUBBLICATA la 0.12.0: giro intero su 7c15be1 verde (92 su 92, 78 su 78), PR 4 unita con merge (8b88d5d), robot «Manda il pannello» verde, da fuori kit-ynoy 72b5fa28c505 con 6 file su 6 uguali, casa finta passata da sola da 0.11.2 a 0.12.0. Ramo riallineato a main.
 
-PUNTO ESATTO (22/12 16:22): giro intero su 7c15be1 in corso (copia pan4). Verde → push di 33bc82a su claude/nifty-mendel-9r3a4n, PR in bozza, pronta, unione con merge (MAI squash), robot «Manda il pannello» verde, lettura da fuori dei 6 file da kit-ynoy, prova del salto in casa finta (t40.sh), poi pubblicata.json anche nel ramo, C20 in DA-FARE-FATTE e riga a Mario. Niente push sul ramo prima della fine del giro. Dopo (modo da solo fino alle 04:20): C17, RVC e Jona al 111 o più; Preferenze v50 a fine giornata.
+PUNTO ESATTO (22/12 16:26): LAVORO FINITO. Se Mario dal computer vede qualcosa che stona (spazi e caratteri dell'app del PC non li posso vedere): correzione in sessioni/hooks/disegno.tsx, poi 0.12.1 con lo stesso giro (pub5.sh nella scratchpad).
