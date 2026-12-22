@@ -469,6 +469,42 @@ c.aggiungi(dict(riga("strumento", nome="mcp__claude-code-remote__send_later", in
 prima_sv = c.stop(2)
 c.sveglia()
 conta("9 sguardo", "I · il turno parte per una sveglia e un'altra suona fra mezz'ora: tace", prima_sv is False and c.stop(10) is False)
+# C19 (Mario 22/12 23:35 «correggi anche il difetto della sveglia»): l'ora vera è `fire_at` nella risposta di send_later. Prima si leggeva
+# solo `delay_minutes`: una sveglia con l'orario (`at`) contava «fra 1 minuto» e al turno dopo se ne chiedeva un'altra.
+def messa(c, inp, suona=None, tid="s1", trig="trig_1", err=False, minuto=2):
+    """Sveglia messa al minuto 2; `suona` = il minuto scritto nella risposta (`fire_at`), come la dà la piattaforma."""
+    testo = json.dumps({"fire_at": ora(suona), "now": ora(minuto), "trigger_id": trig}) if suona is not None else "at must be in the future"
+    return c.aggiungi(dict(riga("strumento", nome="mcp__claude-code-remote__send_later", inp=inp, id=tid), timestamp=ora(minuto)),
+                      dict(RISULTATO(tid, testo, err), timestamp=ora(minuto)), riga("claude", "Pezzo fatto."))
+
+
+ALLE = {"at": "2026-12-23T10:24:00[Europe/Rome]"}
+CANCELLA = lambda trig: riga("strumento", nome="mcp__claude-code-remote__delete_trigger", inp={"trigger_id": trig}, id="d1")
+c = Chat(); c.mario(ON)
+conta("9 sguardo", "J · sveglia con l'orario, suona fra 5 ore, turno finito dopo 28 minuti: tace", messa(c, ALLE, 300).stop(30) is False)
+c = Chat(); c.mario(ON)
+j = messa(c, ALLE, 300).stop(3)
+c.righe.append(riga("mario", "come va?", ts=ora(20), n=c.aumenta())); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Tutto bene."))
+conta("9 sguardo", "J · la stessa sveglia, turno dopo aperto da Mario: tace", j is False and c.stop(25) is False)
+c = Chat(); c.mario(ON)
+conta("9 sguardo", "J · sveglia con l'orario già passata: chiede", messa(c, ALLE, 10).stop(30) is True)
+c = Chat(); c.mario(ON)
+conta("9 sguardo", "J · sveglia rifiutata dalla piattaforma: chiede", messa(c, ALLE, None, err=True).stop(3) is True)
+c = Chat(); c.mario(ON)
+conta("9 sguardo", "J · promemoria fra 2 giorni, oltre la fine del modo: non fa ripartire, chiede", messa(c, ALLE, 2880).stop(3) is True)
+c = Chat(); c.mario(ON)
+messa(messa(c, {"delay_minutes": 10}, 12), ALLE, 2880, tid="s2", trig="trig_2")
+conta("9 sguardo", "J · sveglia vicina e poi un promemoria fra 2 giorni: vale la vicina, tace", c.stop(3) is False)
+c = Chat(); c.mario(ON)
+conta("9 sguardo", "J · sveglia messa e cancellata nello stesso turno: chiede",
+      messa(c, ALLE, 300).aggiungi(CANCELLA("trig_1"), riga("risultato"), riga("claude", "x")).stop(5) is True)
+c = Chat(); c.mario(ON)
+j = messa(c, ALLE, 300).stop(3)
+c.righe.append(riga("mario", "ok", ts=ora(20), n=c.aumenta())); c.aggiungi(CANCELLA("trig_1"), riga("risultato"), riga("claude", "Tolta."))
+conta("9 sguardo", "J · sveglia cancellata nel turno dopo: chiede", j is False and c.stop(25) is True)
+c = Chat(); c.mario(ON)
+messa(c, ALLE, 300).aggiungi(CANCELLA("trig_9"), riga("risultato"), riga("claude", "x"))
+conta("9 sguardo", "J · cancellata la sveglia di un altro lavoro, la mia resta: tace", c.stop(30) is False)
 c = Chat(); c.mario(ON); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "x"))
 c.righe.append({"type": "user", "isCompactSummary": True, "message": {"role": "user", "content": "Riassunto: ferma"}})
 conta("9 sguardo", "riassunto della chat non è un messaggio di Mario: chiede", c.stop(3) is True)
