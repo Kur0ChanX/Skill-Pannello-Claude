@@ -18,7 +18,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 22/12 · 📒 Casa del Kit r45 · 📮 B418 · 👉 C20: dal telefono, nella chat «Casa del Kit», scrivere `/elenco` (l'elenco vero, di prova; prende il posto di `/provalink`) e dire: 1) le domande sono quelle giuste? 2) toccando un titolo si apre la chat? 3) la riga «Prova: https…» in fondo si apre? Serve a finire l'elenco per il telefono.
+- 22/12 · 📒 Casa del Kit r46 · 📮 B418 · 👉 C20: dal telefono, nella chat «Casa del Kit», scrivere `/elenco` e dire se le domande sono quelle giuste o se ce n'è di vecchie. Serve a pubblicare l'elenco per il telefono. (I link si aprono: provato da Mario il 22/12 alle 18:54.)
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: caricare dal computer il plugin di prova (solo dal computer: dal telefono l'app apre i connettori, che sono un'altra cosa), `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 
 - 15/12 · 🔎 · 🟢 Principale r24 · 📮 B21 · C9: prova della riga scritta dal codice. Apri questa chat (https://claude.ai/code/session_01Rwcxc48Y5hXGint4YFYwaN) → vai al mio messaggio con «B21» → guarda subito sotto · Cosa devi vedere: una riga che inizia con «🧪 Prova della riga (C9)». Dimmi anche se guardi dal telefono o dal PC. Foto (esempio finto): `archivio/C9/prova-riga-dove-guardare.png`. ✔ 18/12 (L10): vale, nel dubbio resta.

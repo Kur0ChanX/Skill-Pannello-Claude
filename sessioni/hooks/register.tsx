@@ -1373,9 +1373,14 @@ async function progetti($: EngineInterface, nuove: readonly Sessione[]): Promise
 // `tutte`: lettura completa (tutte le pagine; v0.7.0: alla fine toglie le chat che il server non dà più).
 // `differenza` (v0.7.0, avvio con l'elenco salvato): pagine dalla più nuova finché una è tutta nota e uguale; non toglie
 // mai niente. Altrimenti il giro veloce: solo la prima pagina (5 con la guardia del kit).
+let lettura: Promise<void> = Promise.resolve() // la lettura in corso: chi risponde per iscritto la aspetta, i clic no
 async function carica($: EngineInterface, tutte: boolean, differenza = false): Promise<void> {
   if (inCorso) return
   inCorso = true
+  lettura = leggiChat($, tutte, differenza)
+  await lettura
+}
+async function leggiChat($: EngineInterface, tutte: boolean, differenza: boolean): Promise<void> {
   const complete = tutte || (!tutteLette && !differenza)
   const aDifferenza = differenza && !complete
   const nuove: Sessione[] = []
@@ -1445,7 +1450,7 @@ async function carica($: EngineInterface, tutte: boolean, differenza = false): P
     const perche = String((err as Error)?.message ?? err).slice(0, 160)
     // Quello che è già nel pannello resta; le pagine lette ma non ancora scritte si aggiungono.
     await scriviLette().catch(() => undefined)
-    await scriviStato($, `Non riesco a leggere le sessioni: ${perche}`).catch(() => undefined)
+    await scriviStato($, `${NON_LETTE}: ${perche}`).catch(() => undefined)
   } finally {
     inCorso = false
   }
@@ -2435,14 +2440,18 @@ function statiChat(tutte: readonly Sessione[], adesso: Date): { lavorano: Sessio
 
 // Dal telefono il pannello non si disegna (foto di Mario 22/12 18:40, B417): «/sessioni» risponde con l'elenco scritto.
 const SCRITTE = 15
+const NON_LETTE = 'Non riesco a leggere le sessioni'
 const linkScritto = (testo: string, url: string): string => `[${testo.replace(/\[/g, '(').replace(/\]/g, ')')}](${url})`
 export async function elencoScritto($: EngineInterface): Promise<string> {
+  await lettura
   await carica($, false, true)
   await aggiornaCose($)
   await leggiSchede($, true).catch(() => undefined)
   const tutte = await read($, elenco)
   const adesso = new Date(await $.clock.now())
-  if (tutte.length === 0) return 'Non riesco a leggere le chat: riprova fra un minuto.'
+  const detto = await read($, stato)
+  const vecchio = detto.startsWith(NON_LETTE)
+  if (tutte.length === 0) return `${vecchio ? detto : NON_LETTE}. Riprova fra un minuto.`
   await nomeQuesta($, tutte)
   const via = new Set(await read($, fatte))
   const rimandate = await read($, rinvii)
@@ -2467,9 +2476,9 @@ export async function elencoScritto($: EngineInterface): Promise<string> {
 
     return [`**${nome}: ${righe.length}**`, ...voci, ...(righe.length > mostrate.length ? [`- … e altre ${righe.length - mostrate.length}`] : []), '']
   }
-  const righe = [...parte('⚡ Adesso', tre.adesso), ...parte('❓ Ti chiedono', tre.chiedono)]
+  const righe = [...(vecchio ? ['⚠️ Adesso le chat non si leggono: questo è l\'elenco di prima.', ''] : []), ...parte('⚡ Adesso', tre.adesso), ...parte('❓ Ti chiedono', tre.chiedono)]
 
-  return righe.length === 0 ? `Niente ti aspetta. Al lavoro: ${tre.lavoro.length}.` : [...righe, `Al lavoro: ${tre.lavoro.length}`].join('\n')
+  return tre.adesso.length + tre.chiedono.length === 0 ? `${vecchio ? righe[0] + '\n' : ''}Niente ti aspetta. Al lavoro: ${tre.lavoro.length}.` : [...righe, `Al lavoro: ${tre.lavoro.length}`].join('\n')
 }
 
 export const register: Register = on => {

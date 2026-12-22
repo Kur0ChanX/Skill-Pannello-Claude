@@ -93,6 +93,13 @@ describe('il pannello montato', () => {
     expect(text).toContain('Al lavoro: 2')
     expect(text).not.toContain('Pannello Sessioni aperto')
   })
+  test('dal telefono senza rete: «/sessioni» lo dice, col motivo, e non apre niente', async ($, on) => {
+    mondo(on, CHAT, [], false, 'mobile')
+    const { text = '' } = await $.command.run({ command: 'sessioni', args: '' })
+    expect(text).toContain('Non riesco a leggere le sessioni')
+    expect(text).toContain('Riprova fra un minuto.')
+    expect(text).not.toContain('Niente ti aspetta')
+  })
   test('riga aperta: le scelte si cliccano e la risposta è copiata', async ($, on) => {
     const copie: string[] = []
     const ui = await apriPannello($, mondo(on, CHAT, copie))
