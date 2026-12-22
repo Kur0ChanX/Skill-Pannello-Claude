@@ -1,1 +1,1 @@
-{ "name": "sessioni", "version": "0.11.2", "description": "Pannello Sessioni: per ogni progetto le ultime in alto, poi tutte in fila; un clic apre la sessione.", "types": "./types/index.d.ts" }
+{ "name": "sessioni", "version": "0.12.0", "description": "Pannello Sessioni: a corsie, cosa fare adesso, chi ti chiede qualcosa e chi lavora; un clic apre la domanda, copia la risposta o apre la chat.", "types": "./types/index.d.ts" }
