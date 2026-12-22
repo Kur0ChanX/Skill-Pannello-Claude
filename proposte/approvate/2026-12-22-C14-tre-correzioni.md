@@ -1,10 +1,7 @@
-# C14 (domanda B419, scelta 1): consiglio sulla scelta giusta, promemoria «IN PAUSA», ultima richiesta anche alla chat segnata chiusa e preavviso «fra 30 e 75k».
-Sì di Mario 22/12/2026 19:17: «1»
-- .claude/hooks/da-solo.py
-- .claude/hooks/ponte-riassunto.py
-- .claude/hooks/soglia-riassunto.py
-- tools/domanda.py
-- tools/test-da-solo.py
-- tools/test-domanda.py
-- tools/test-ponte-riassunto.py
-- tools/test-soglia-riassunto.py
+# C14 (domanda B389, scelta 1): a) riga del robot spento; b) controllo dei file nuovi e blocchi delle domande; c) avviso sulla domanda mai vista.
+Sì di Mario 22/12/2026 08:45: «1 · sì, tutte e tre (consiglio)»
+- .github/workflows/manda-kit.yml
+- .claude/hooks/file-nuovi.py
+- tools/test-file-nuovi.py
+- tools/riproponi.py
+- tools/test-riproponi.py
