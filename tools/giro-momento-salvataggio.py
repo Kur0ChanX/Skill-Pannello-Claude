@@ -175,7 +175,7 @@ def due_computer(d):
     d.arriva('il primo computer', 'docs/lavori-in-corso/vecchio.md', prima)
     d.contenitore()
     d.scrive('docs/lavori-in-corso/nuovo.md', dopo)
-    testi = d.mario('Vai avanti')
+    testi = d.mario('Adesso guarda il menu')
     d.vuole('il secondo computer', testi, 'SCORTA FERMA', 'git merge')
     d.passa('il secondo computer', d.finisce(f'Ho scritto altri appunti.{MOTORE}'))
     fine = time.monotonic() + d.g.ATTESA_SCORTA
@@ -222,7 +222,7 @@ def github_rifiuta(d):
         time.sleep(3)
         testi = ''.join(d.macchina() + '\n' for _ in range(2))
         time.sleep(3)
-        testi += d.mario('Vai avanti')
+        testi += d.mario('Adesso guarda il menu')
     finally:
         os.remove(gancio)
     if not re.search(r'(?i)scorta[^\n]*(?:non arriva|rifiut|non è su GitHub)', testi):
@@ -262,7 +262,7 @@ def perso(d):
     c = d.c
     c.scrivi('docs/lavori-in-corso/da-cambiare.md', 'prima\n')
     c.scrivi('docs/lavori-in-corso/da-togliere.md', 'via\n')
-    c.scrivi('tools/giro-finto.sh', '#!/bin/sh\n')
+    c.scrivi('docs/lavori-in-corso/giro-finto.sh', '#!/bin/sh\n')
     c.salva('C900: base')
     commit, cambiato, nuovo = c.parola(), c.parola(), c.parola()
     c.scrivi('docs/lavori-in-corso/nel-commit.md', commit)
@@ -270,7 +270,7 @@ def perso(d):
     d.git('commit', '-q', '-m', 'C900: non mandato')
     c.scrivi('docs/lavori-in-corso/da-cambiare.md', cambiato)
     os.remove(os.path.join(c.copia, 'docs/lavori-in-corso/da-togliere.md'))
-    os.chmod(os.path.join(c.copia, 'tools/giro-finto.sh'), 0o755)
+    os.chmod(os.path.join(c.copia, 'docs/lavori-in-corso/giro-finto.sh'), 0o755)
     strano = 'docs/lavori-in-corso/però è così.md'
     c.scrivi(strano, nuovo)
     with open(os.path.join(c.copia, 'docs/lavori-in-corso/foto.bin'), 'wb') as f:
@@ -284,7 +284,7 @@ def perso(d):
             d.guasto(f'{rel} non torna com\'era')
     if os.path.exists(os.path.join(c.copia, 'docs/lavori-in-corso/da-togliere.md')):
         d.guasto('un file tolto torna indietro')
-    if not os.access(os.path.join(c.copia, 'tools/giro-finto.sh'), os.X_OK):
+    if not os.access(os.path.join(c.copia, 'docs/lavori-in-corso/giro-finto.sh'), os.X_OK):
         d.guasto('un programma torna senza il permesso di partire')
     with open(os.path.join(vecchia, 'docs/lavori-in-corso/foto.bin'), 'rb') as a, open(os.path.join(c.copia, 'docs/lavori-in-corso/foto.bin'), 'rb') as b:
         if a.read() != b.read():
