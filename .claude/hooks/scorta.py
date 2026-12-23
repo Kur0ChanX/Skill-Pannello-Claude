@@ -1146,7 +1146,17 @@ DEFINITIVO = re.compile(r"(?i)\bGH0\d\d\b|file size limit|rule violations|push p
 ATTESA = 900  # secondi: un invio che non riesce per poco non si dice, il giro dopo lo rimanda
 
 
-def segna_non_arriva(gitdir, errore):
+def rifiuto_definitivo(errore, *nomi):
+    """GitHub rifiuta per sempre? I segni si cercano nelle parole di GitHub, non nei nomi che git ripete nell'errore
+    (indirizzo del repo, ramo della scorta, impronta): con «secret» o «403» in un nome la rete giù, o un inciampo,
+    passavano per un rifiuto (C24 D9, provato)."""
+    testo = re.sub(r"\S+://\S+", " ", errore)
+    for nome in sorted((n for n in nomi if n), key=len, reverse=True):
+        testo = testo.replace(nome, " ")
+    return bool(DEFINITIVO.search(testo))
+
+
+def segna_non_arriva(gitdir, errore, definitivo):
     """La scorta non è su GitHub: in .git/scorta-ko da quando, la riga di git, e se riprovare non serve. Finché un invio riesce."""
     righe = [r for r in (x.strip() for x in errore.split("\n")) if r]
     dette = [r for r in righe if re.search(r"(?i)^remote:.*\w|error|rejected|denied|403", r)] or righe
@@ -1157,7 +1167,7 @@ def segna_non_arriva(gitdir, errore):
     except (OSError, ValueError, KeyError, TypeError):
         da = time.time()
     with open(segno, "w", encoding="utf-8") as f:
-        json.dump({"da": da, "definitivo": bool(DEFINITIVO.search(errore)),
+        json.dump({"da": da, "definitivo": definitivo,
                    "perche": togli_segreti(re.sub(r"^remote:\s*", "", dette[0]) if dette else "", lunghe=False)[:200]}, f)
 
 
@@ -1211,8 +1221,9 @@ def spingi(nuovo, nome, *chiudi):
             fcntl.flock(lucchetto, fcntl.LOCK_EX)
         except (ImportError, OSError):
             pass
+        nomi = (nome, nuovo, git("config", "--get", "remote.origin.url"))
         andato, errore = manda(nuovo, nome)
-        if not andato and not DEFINITIVO.search(errore):
+        if not andato and not rifiuto_definitivo(errore, *nomi):
             # perché non è andato lo dice GitHub, non l'errore: cosa c'è là adesso? (Senza risposta non si riprova: è la rete.)
             if run("fetch", "-q", "origin", f"+refs/heads/{nome}:refs/remotes/origin/{nome}", timeout=30)[0] == 0:
                 altra = git("rev-parse", "-q", "--verify", f"refs/remotes/origin/{nome}")
@@ -1228,7 +1239,7 @@ def spingi(nuovo, nome, *chiudi):
                 time.sleep(2)
                 andato, errore = manda(nuovo, nome)  # si poteva andare avanti: era un inciampo, basta il secondo tentativo
         if not andato:
-            segna_non_arriva(gitdir, errore)
+            segna_non_arriva(gitdir, errore, rifiuto_definitivo(errore, *nomi))
             return
         if os.path.exists(ko):
             os.remove(ko)
