@@ -1,0 +1,62 @@
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 51ecb85..58e10e6 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -96,7 +96,7 @@ CHIEDE = re.compile(r"^\s*(?:ma\s+)?(?:cosa|che\s+cosa|come\s+mai|dove|quale|qua
+ CORTA = 7
+ RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:B\d+\s*[:.]?\s*)?\d+\b|^\s*📮", I)
+ SALUTO = re.compile(r"^\W*(?:ok|okay|grazie|ok grazie|fatto|fatto salvato|sì|si|no|va bene|perfetto|bene)\W*$", I)
+-SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod )")
++SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod |Permission granted for this exact command)")
+ 
+ # Blocco che chiede a Mario, solo come intestazione a inizio riga (C9, difetto C). Riga uguale in spreco-token.py
+ # (prova B4 di tools/test-spreco-token.py). da-solo non lo usa per fermare: dal 21/12 ferma solo il blocco ❓ DOMANDE
+diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
+index f7a2838..3406901 100644
+--- a/.claude/hooks/scorta.py
++++ b/.claude/hooks/scorta.py
+@@ -259,7 +259,9 @@ def lavoro_della_scorta(scorta, head="HEAD", scadenza=None):
+ # "<cross-session-message" = messaggio di un'altra sessione (#62): non è un messaggio di Mario
+ # "<agent-message" = rapporto finale di un aiutante (strumento Agent, #73): non è un messaggio di Mario
+ AVVISI_DI_SISTEMA = ("<task-notification", "<system-reminder", "<wake ", "[SYSTEM NOTIFICATION", "[AVVIO]",
+-                     "<cross-session-message", "<agent-message", "[MESSAGE FROM NON-USER SOURCE")
++                     "<cross-session-message", "<agent-message", "[MESSAGE FROM NON-USER SOURCE",
++                     "Permission granted for this exact command")  # testo del tasto «consenti», non parole sue (C21)
++SOLA_FOTO = "(foto o file senza parole)"
+ # C469 rapporto 12 voce 8: l'avvio (Mario a volte ci aggiunge parole sue) e i messaggi girati da un'altra sessione vanno
+ # interi nell'ARCHIVIO con l'etichetta, mai nel registro né nell'ultimo messaggio (non sono messaggi di Mario)
+ GIRATO = re.compile(r'^(?:\[MESSAGE FROM NON-USER SOURCE[^\n]*\n)?\s*<cross-session-message from-session="([^"]*)"[^>]*>'
+@@ -385,6 +387,8 @@ def prendi_domanda(gitdir):
+ 
+ def salva_msg(dati, gitdir, ruolo="principale"):
+     testo = RIAVVIO.sub("", str(dati.get("prompt") or "")).strip()
++    if dati.get("prompt") == "":  # C21, 3 volte il 22/12: una foto mandata senza scrivere niente non lasciava traccia
++        testo = SOLA_FOTO
+     try:
+         speciale = avvio_o_girato(testo)
+         if speciale and speciale[1]:
+diff --git a/tools/test-giro-arrivi.py b/tools/test-giro-arrivi.py
+index 3a86a9b..94eb3e2 100644
+--- a/tools/test-giro-arrivi.py
++++ b/tools/test-giro-arrivi.py
+@@ -8,8 +8,8 @@ spec = importlib.util.spec_from_file_location('momenti', os.path.join(os.path.di
+ m = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(m)
+ ARRIVA, AVVIO, storto, senza = m.giro.arriva_un_messaggio, m.giro.avvio, m.hook_storto, m.senza
+-# Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
+-APERTI = ('sola foto', 'permesso dato col tasto')
++# Guasti veri che aspettano ancora la loro correzione: qui il nome del messaggio, finché non entra.
++APERTI = ()
+ 
+ 
+ def tipi(*nomi):
+@@ -19,6 +19,9 @@ def tipi(*nomi):
+ CASI = [
+     (ARRIVA, 'com\'è', None, None, [x for x in m.giro.MESSAGGI if x[0] not in APERTI]),
+     *((ARRIVA, f'guasto vero: {x}', None, f'messaggio {x}', tipi(x)) for x in APERTI),
++    (ARRIVA, 'foto senza traccia', storto('scorta.py', 'if dati.get("prompt") == "":', 'if False:'), 'nell\'archivio non c\'è', tipi('sola foto')),
++    (ARRIVA, 'permesso preso per Mario', storto('scorta.py', '"Permission granted for this exact command"', '"mai"'), 'passa per un messaggio di Mario',
++     tipi('permesso dato col tasto')),
+     (ARRIVA, 'archivio spento', senza(r'scorta\.py" msg'), 'nell\'archivio non c\'è', tipi('semplice')),
+     (ARRIVA, 'notifica presa per Mario', storto('scorta.py', '"<task-notification", ', ''), 'passa per un messaggio di Mario', tipi('sveglia')),
+     (ARRIVA, 'altra chat presa per Mario', storto('da-solo.py', r'(?:<|\[', r'(?:\['), 'accende il «da solo»', tipi('girato da un\'altra chat')),

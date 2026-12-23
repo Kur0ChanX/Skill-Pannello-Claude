@@ -26,4 +26,4 @@ Va bene così: il motore della chat lo cambia solo Mario (già studiato, non rip
 
 - FATTA la proposta: `proposte/in-attesa/2026-12-23-C22-fable-poi-opus` (.md e .patch), 390 prove dei piani verdi e altre 12, si applica.
 
-PUNTO ESATTO (23/12, dopo la proposta): PROSSIMO PASSO: appena Mario scrive, UNA domanda sola per il kit dopo il 124: «metto queste due correzioni?» = C22-fable-poi-opus + C21-cancello-muto (tools/domanda.py, --lavoro C22). Intanto C21: momenti avvio, arriva un messaggio, domande, da solo, titoli (docs/lavori-in-corso/C21-giro-di-notte.md). ASPETTO: B441 (sì alla riga della prova → Kit 124), B439, B440, B432. Una settimana dopo l'uscita: rifare la misura (script nel diario di C22: risposte di Fable per tipo di comando; prima 66% da manovale).
+PUNTO ESATTO (23/12): PROSSIMO PASSO: aspetta B443; i passi stanno in coda a docs/lavori-in-corso/C21-giro-di-notte.md. Una settimana dopo l'uscita: rifare la misura delle risposte di Fable (prima: 66% da manovale).
