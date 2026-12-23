@@ -775,7 +775,8 @@ def momento_a_parte(nome):
     return giro
 
 
-MOMENTI.update({'da solo': momento_a_parte('da-solo'), 'domande': momento_a_parte('domande'), 'titoli': momento_a_parte('titoli')})
+MOMENTI.update({'da solo': momento_a_parte('da-solo'), 'domande': momento_a_parte('domande'), 'titoli': momento_a_parte('titoli'),
+                'salvataggio': momento_a_parte('salvataggio')})
 
 
 def controlla_momenti(m, copie=(), caso=None):
