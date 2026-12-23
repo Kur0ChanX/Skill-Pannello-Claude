@@ -2,29 +2,30 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-23",
-"turni": 35,
-"peso": 19313939,
-"uscita": 712544,
+"turni": 47,
+"peso": 27817392,
+"uscita": 1089035,
 "contesto_max": 298607,
 "anomalie": [
 "stesso comando 4+ volte (ReadNotifications): giro a vuoto",
 "stesso comando 4+ volte (ReadNotifications): giro a vuoto"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 1,
-"strumenti": 817,
+"aiutanti": 3,
+"strumenti": 1123,
 "motori": {
-"opus": 18141540,
-"haiku": 1172399
+"opus": 24753404,
+"haiku": 1172399,
+"fable": 1891589
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1070,
-111520077,
-2891672,
+1451,
+150790492,
+3922521,
 0,
-674775
+953951
 ],
 "haiku": [
 77,
@@ -32,18 +33,20 @@
 313597,
 0,
 37769
+],
+"fable": [
+90,
+9558699,
+359243,
+0,
+97315
 ]
 },
-"costo": 59.6411,
-"costo_fredde": 10.6081,
-"memoria_scaduta": 14,
-"ricreati": 1523959,
+"costo": 92.8798,
+"costo_fredde": 16.3643,
+"memoria_scaduta": 21,
+"ricreati": 2053558,
 "fredde": [
-[
-102,
-0,
-0
-],
 [
 105,
 0,
@@ -108,11 +111,47 @@
 104,
 0,
 0
+],
+[
+106,
+0,
+0
+],
+[
+109,
+0,
+0
+],
+[
+103,
+0,
+0
+],
+[
+104,
+1,
+0
+],
+[
+107,
+0,
+0
+],
+[
+102,
+5,
+0
+],
+[
+125,
+5,
+1
 ]
 ],
 "blocchi": {
 "Stop": 2,
-"Stop 6 · Cose rimaste indietro (C16; Mario": 3
+"Stop 6 · Cose rimaste indietro (C16; Mario": 3,
+"SessionStart 8 · tempo scaduto": 1
 },
 "esempi_blocchi": {
 "Stop": [
@@ -123,6 +162,9 @@
 "09:38 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
 "10:28 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
 "10:28 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+],
+"SessionStart 8 · tempo scaduto": [
+"16:05"
 ]
 }
 }
