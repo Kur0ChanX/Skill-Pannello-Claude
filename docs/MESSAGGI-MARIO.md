@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 22:33 · 01WTjqUtM4X1
-ti avevo detto tante volte di verificare i conflitti ma non li trovi e te li faccio trovare sempre io non va bene te ne devi accorgere tu sempre
-
-## 2026-12-22 22:34 · 01WTjqUtM4X1
-anche il sistema di automigliorarsi serve a questo ma non sò quanto funziona l'auto perfezionamento in generale
-
 ## 2026-12-22 22:48 · 01WTjqUtM4X1
 vai avanti da solo e risolvi tutti i conflitti trovati
 
@@ -123,3 +117,9 @@ Mi raccomando, quando la regola in continua da solo, non lasciare domande indiet
 
 ## 2026-12-23 20:32 · 01WTjqUtM4X1
 b448 1
+
+## 2026-12-23 21:17 · 01WTjqUtM4X1
+chiedi un aiuto agente opus
+
+## 2026-12-23 21:18 · 01WTjqUtM4X1
+per completare il kit
