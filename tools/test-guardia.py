@@ -26,9 +26,14 @@ def decide(nome, ingresso, corpo="", uso="", **finti):
                        env={**os.environ, "CLAUDE_PROJECT_DIR": QUI, "CORPO_PR_PROVA": corpo, **finti})
     if r.returncode != 0:
         return "errore:" + r.stderr.strip()[-200:]
+    MOTIVO[0] = ""
     if not r.stdout.strip():
         return "passa"
+    MOTIVO[0] = json.loads(r.stdout)["hookSpecificOutput"].get("permissionDecisionReason") or ""
     return json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"]
+
+
+MOTIVO = [""]  # il perché dell'ultima decisione: serve a capire se viene da un file del progetto (C24 F1k, più sotto)
 
 
 BASH = [
@@ -169,16 +174,15 @@ C6_10_6 = [
 BASH += C6_10_1 + C6_10_2 + C6_10_6
 
 errori = 0
+MANCATE = []  # (strumento, ingresso, atteso, avuto, riga, motivo): giudicate più sotto, dove si sa quali difese ha QUESTO progetto
 for cmd, atteso in BASH:
     avuto = decide("Bash", {"command": cmd})
     if avuto != atteso:
-        errori += 1
-        print(f"✗ Bash «{cmd}»: atteso {atteso}, avuto {avuto}")
+        MANCATE.append(("Bash", {"command": cmd}, atteso, avuto, f"Bash «{cmd}»: atteso {atteso}, avuto {avuto}", MOTIVO[0]))
 for nome, ingresso, atteso in ALTRI:
     avuto = decide(nome, ingresso)
     if avuto != atteso:
-        errori += 1
-        print(f"✗ {nome} {ingresso}: atteso {atteso}, avuto {avuto}")
+        MANCATE.append((nome, ingresso, atteso, avuto, f"{nome} {ingresso}: atteso {atteso}, avuto {avuto}", MOTIVO[0]))
 # C560: il pannello «sessioni» (un mod) legge 100 sessioni per volta; il modello resta a 4 (E23).
 MOD = [
     ({"limit": 100, "mine": True}, "toolu_plugin_ff20d20e103c447791d889452f50783d", "passa"),
@@ -233,8 +237,7 @@ A_META = [
 for comando, meta, atteso in A_META:
     avuto = decide("Bash", {"command": comando}, MERGE_A_META_PROVA=meta)
     if avuto != atteso:
-        errori += 1
-        print(f"✗ «{comando}» (merge a metà {meta}): atteso {atteso}, avuto {avuto}")
+        MANCATE.append(("Bash", {"command": comando}, atteso, avuto, f"«{comando}» (merge a metà {meta}): atteso {atteso}, avuto {avuto}", MOTIVO[0]))
 # Il matcher della guardia in .claude/settings.json deve mandarle TUTTI gli strumenti che controlla (C469 B7: C413 era spento).
 impostazioni = json.load(open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8"))
 matcher = "|".join(h.get("matcher", "") for h in impostazioni["hooks"]["PreToolUse"]
@@ -275,6 +278,68 @@ def voce(**campi):
 
 G = guardia_come_modulo()
 DIFESE = []  # (descrizione, ok)
+# C24 F1k (23/12, resto di E99; provato: Kit 125 annullato in un progetto per una difesa senza esempi): `.claude/progetto.json`
+# è un file del PROGETTO. Le sue difese non fanno uscire rossa la prova del kit: all'arrivo di un kit nuovo l'hook lo
+# annullerebbe per un file che il kit non ha toccato, e una difesa giusta che ferma uno dei comandi qui sopra lo terrebbe
+# fuori per sempre. Qui si dice e basta («AVVISO»); con «--difese», la prova di chi scrive una difesa, i suoi esempi contano.
+SEVERA = "--difese" in sys.argv[1:]
+SUE_BUONE, SUE_ROTTE = G.difese_del_progetto(QUI)
+
+
+def di_una_difesa_sua(nome, ingresso, atteso, avuto):
+    """Il kit lasciava passare e una difesa di questo progetto ha deciso altro? Come la guardia: dopo le regole del kit,
+    la prima voce che trova lo schema decide, sotto lo stesso timer."""
+    if atteso != "passa" or nome not in G.STRUMENTI_DIFESE:
+        return False
+    testo = str(ingresso.get(G.STRUMENTI_DIFESE[nome]) or "")[:20000]
+    timer = hasattr(G.signal, "setitimer")
+    try:
+        if timer:
+            G.signal.signal(G.signal.SIGALRM, G._scaduto)
+            G.signal.setitimer(G.signal.ITIMER_REAL, G.TEMPO_DIFESE)
+        for v in SUE_BUONE:
+            if v["strumento"] == nome and v["re"].search(testo):
+                return avuto == v["decisione"]
+    except G.DifesaLenta:
+        pass
+    finally:
+        if timer:
+            G.signal.setitimer(G.signal.ITIMER_REAL, 0)
+    return False
+
+
+def del_kit():
+    """I file del kit: nella casa da casa/elenco.txt, nei progetti da docs/kit-progetto/INSTALLATO.txt (il percorso è l'ultima
+    parola); None senza i due. Gemella di quelle di tools/test-controlli-rotti.py e tools/test-quotepath.py."""
+    for via in (("casa", "elenco.txt"), ("docs", "kit-progetto", "INSTALLATO.txt")):
+        try:
+            with open(os.path.join(QUI, *via), encoding="utf-8") as h:
+                return {r.split()[-1] for r in h if len(r.split()) > 1}
+        except OSError:
+            continue
+    return None
+
+
+FILE_DEL_KIT = del_kit()
+
+
+def di_un_file_suo(atteso, motivo):
+    """Il kit lasciava passare e la guardia ha fermato il comando per file con una chiave che sono TUTTI del progetto (nel
+    suo albero di lavoro, mai salvati)? Lo stato dei file del progetto non lo giudica il kit. Un file del kit: rosso."""
+    if atteso != "passa" or FILE_DEL_KIT is None or "(C21): " not in motivo:
+        return False
+    nomi = [v.split()[0] for v in motivo.split("(C21): ", 1)[1].split(". ", 1)[0].split(" · ") if v.split()]
+    return bool(nomi) and not any(n in FILE_DEL_KIT for n in nomi)
+
+
+for nome, ingresso, atteso, avuto, riga, motivo in MANCATE:
+    if di_una_difesa_sua(nome, ingresso, atteso, avuto):
+        print(f"AVVISO (difesa di questo progetto, non del kit) · {riga}")
+    elif di_un_file_suo(atteso, motivo):
+        print(f"AVVISO (file di questo progetto con una chiave, non del kit) · {riga} · {motivo[:120]}")
+    else:
+        errori += 1
+        print(f"✗ {riga}")
 # C9 (giudizio tecnico 14/12): un PreToolUse fuori tempo NON blocca (docs hooks «Timeouts», 14/12/2026); la riserva
 # `|| echo deny` scatta solo se Python si rompe. Ogni riga della guardia in settings.json vuole "onFailure": "block"
 # (campo dei command hook dalla CLI 2.1.295; una CLI più vecchia lo ignora). Kit 79 (B334, punti 33 e 36 di Mod Claude).
@@ -334,22 +399,24 @@ with tempfile.TemporaryDirectory() as finto:
     secondi = time.perf_counter() - inizio
     lente = G.difese_lente(G.difese_del_progetto(finto)[0])
     DIFESE.append((f"13 regex lenta: {avuto} in {secondi:.2f} s, segnalata {len(lente)}", avuto == "passa" and secondi < 1 and len(lente) == 1))
-# Le difese di QUESTO progetto si provano coi loro esempi (G9)
-buone, rotte = G.difese_del_progetto(QUI)
-for riga in rotte + G.difese_lente(buone):
-    DIFESE.append((f"difese di questo progetto: {riga}", False))
-for v in buone:
-    if not v.get("blocca"):
-        DIFESE.append((f"difesa {v['n']} ({v['id']}): senza esempi «blocca»", False))
-    for esempio in v.get("blocca") or []:
-        DIFESE.append((f"difesa {v['n']} ({v['id']}) deve bloccare «{esempio}»", bool(v["re"].search(str(esempio)))))
-    for esempio in v.get("passa") or []:
-        DIFESE.append((f"difesa {v['n']} ({v['id']}) deve lasciar passare «{esempio}»", not v["re"].search(str(esempio))))
 for testo, ok in DIFESE:
     if not ok:
         errori += 1
         print(f"✗ difese del progetto · {testo}")
-totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(A_META) + len(STRUMENTI) + len(DIFESE)
+# Le difese di QUESTO progetto si provano coi loro esempi (G9): rosse solo con «--difese» (C24 F1k, qui sopra)
+SUE = [(f"difese di questo progetto: {riga}", False) for riga in SUE_ROTTE + G.difese_lente(SUE_BUONE)]
+for v in SUE_BUONE:
+    if not v.get("blocca"):
+        SUE.append((f"difesa {v['n']} ({v['id']}): senza esempi «blocca»", False))
+    for esempio in v.get("blocca") or []:
+        SUE.append((f"difesa {v['n']} ({v['id']}) deve bloccare «{esempio}»", bool(v["re"].search(str(esempio)))))
+    for esempio in v.get("passa") or []:
+        SUE.append((f"difesa {v['n']} ({v['id']}) deve lasciar passare «{esempio}»", not v["re"].search(str(esempio))))
+for testo, ok in SUE:
+    if not ok:
+        errori += SEVERA
+        print(("✗" if SEVERA else "AVVISO (file del progetto, non del kit: rosso con --difese)") + f" · difese di questo progetto · {testo}")
+totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(A_META) + len(STRUMENTI) + len(DIFESE) + (len(SUE) if SEVERA else 0)
 print((f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
       + (" · guardia del kit, dal lanciatore" if KIT else ""))
 sys.exit(1 if errori else 0)
