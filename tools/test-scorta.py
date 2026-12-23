@@ -200,8 +200,8 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla("secondo messaggio, di nuovo" in m and "restarted" not in m, "avviso del riavvio tolto dal messaggio vero")
 
     # 3d. E29: un segreto incollato in chat non arriva su GitHub (resto del messaggio intatto)
-    url = "https://script.google.com/macros/s/AKfycb" + "FINTO0123456789abcdefghi" + "jklmnopqrstuvwxyz_-ABCDEF/exec"  # C24 F1k: chiavi finte a pezzi, così la guardia del kit non prende questo file per un file con una chiave
-    segreti = [url, "AIzaSy" + "FINTA0123456789a" + "bcdefghijklmnopq", "ghp_FI" + "NTO0123456789a" + "bcdefghijklmnop",
+    url = "https:/" + "/script.goo" + "gle.com/macros/s/AKf" + "ycbFINTO0123456789abcdefghi" + "jklmnopqrstuvwxyz_-ABCDEF/exec"  # C24 F1k: chiavi finte a pezzi, così né la scorta né la pulizia del kit prendono questo file per un file con una chiave
+    segreti = [url, "AIzaSy" + "FINTA0123456789a" + "bcdefghijklmnopq", "gh" + "p_FINTO0123456789a" + "bcdefghijklmnop",
                "sk-ant" + "-api03-FINTA01" + "23456789abcdef", "FINTO9" + "x8y7z6w5v4u3t2s1" + "r0q9p8o7n6m5l4k3", "valore" + "-env-seg" + "reto-123"]
     testo = ("ecco il link " + url + " e la chiave " + " ".join(segreti[1:5]) + " e " + segreti[5] +
              " · normale https://claude.ai/code perché è così")

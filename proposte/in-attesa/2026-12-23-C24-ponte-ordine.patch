@@ -1,0 +1,233 @@
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index e9c7548b..61eab657 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -18,6 +18,7 @@ Zero token del modello: registro della chat e git. Mai un blocco: ogni errore 
+ Collaudo Fable del 09/12 (15 buchi): corretti 1-12 e 15; aperti 13 (regole parola per parola), 14 (riassunto da fermo).
+ """
+ import fnmatch
++import functools
+ import glob
+ import importlib.util
+ import json
+@@ -177,12 +178,15 @@ def coda_lavoro(testo, n):
+     return testo if len(testo) <= n else '…' + testo[-n:].strip()
+ 
+ 
++@functools.lru_cache(maxsize=None)
+ def cerca_chat():
+-    """Il modulo tools/cerca-chat.py (un posto solo per leggere il registro); None se manca."""
++    """Il modulo tools/cerca-chat.py (un posto solo per leggere il registro); None se manca. Sempre lo stesso, con la
++    memoria accesa: 8 letture intere (22 s) superavano il tetto dell'hook, 30 s, e il ponte mancava (C24 M2)."""
+     try:
+         spec = importlib.util.spec_from_file_location('cerca_chat', os.path.join(DIR, 'tools', 'cerca-chat.py'))
+         cc = importlib.util.module_from_spec(spec)
+         spec.loader.exec_module(cc)
++        cc.MEMORIA = {}
+         return cc
+     except Exception:
+         return None
+diff --git a/tools/cerca-chat.py b/tools/cerca-chat.py
+index b1f751a4..b91d13dd 100644
+--- a/tools/cerca-chat.py
++++ b/tools/cerca-chat.py
+@@ -70,31 +70,81 @@ def testo_di(contenuto):
+     return '' if contenuto is None else str(contenuto)
+ 
+ 
++MEMORIA = None  # C24 M2: il ponte ci mette {}: storia e registro si leggono una volta sola per lancio e restano qui
++
++
+ def righe(percorso, copie=False):
+-    """Le voci del registro (dict), in ordine; con copie=True prima la storia salvata dal ponte (storia-vecchia.jsonl,
++    """Le voci del registro (dict), in ordine; con copie=True anche la storia salvata dal ponte (storia-vecchia.jsonl,
+     storia.jsonl; senza storia le copie intere di prima di C575 C1), senza doppioni (uuid, o il testo per le righe che
+     non l'hanno, come mode e last-prompt: sono sia nella storia sia nel registro vivo)."""
++    if MEMORIA is None:
++        yield from (r for _, r in fondi(percorso, copie))
++        return
++    if percorso not in MEMORIA:
++        MEMORIA[percorso] = list(fondi(percorso, True))
++    yield from (r for vivo, r in MEMORIA[percorso] if copie or vivo)
++
++
++def leggi(nome, note=()):
++    """(impronta, ora, chiave, voce) per ogni riga buona di un file; una riga senza ora prende quella della riga prima.
++    `note` = {impronta: (ora, chiave)} del registro vivo: una riga identica non si interpreta di nuovo (voce None)."""
++    quando = ''
++    try:
++        with open(nome, 'rb') as f:
++            for b in f:
++                b = b.rstrip(b'\r\n')
++                h = hash(b)
++                if h in note:
++                    quando, k = note[h]
++                    yield h, quando, k, None
++                    continue
++                testo = b.decode('utf-8', 'ignore')
++                try:
++                    r = json.loads(testo)
++                except ValueError:
++                    continue
++                if not isinstance(r, dict) or MEMORIA is not None and tipo_della_riga(r) in SALTA_STORIA:
++                    continue  # in memoria niente righe pesanti che il ponte non usa
++                if isinstance(r.get('timestamp'), str):
++                    quando = r['timestamp']
++                yield h, quando, chiave(r, testo.encode('utf-8', 'ignore')), r
++    except OSError:
++        return
++
++
++def fondi(percorso, copie):
++    """(sta nel registro vivo?, voce) senza doppioni. C24 M1: l'ordine lo dà il registro vivo (è quello in cui le righe
++    sono state scritte; le ore no: tornano indietro anche di mezz'ora). Una riga che sta solo nella storia (registro
++    ripartito) entra prima della prima riga viva con un'ora maggiore. Prima si leggeva la storia e poi il registro: dopo
++    due rotazioni le righe più vecchie, rimaste solo nel registro, uscivano per ultime."""
+     d = os.path.join(COPIE, os.path.splitext(os.path.basename(percorso))[0])
+     storie = [x for x in (os.path.join(d, 'storia-vecchia.jsonl'), os.path.join(d, 'storia.jsonl')) if os.path.exists(x)]
+     file = (storie or sorted(glob.glob(os.path.join(d, '*.jsonl')))) if copie else []
+-    visti = set()
+-    for nome in file + [percorso]:
+-        try:
+-            with open(nome, encoding='utf-8', errors='ignore') as f:
+-                for riga in f:
+-                    try:
+-                        r = json.loads(riga)
+-                    except ValueError:
+-                        continue
+-                    if not isinstance(r, dict):
+-                        continue
+-                    k = chiave(r, riga.rstrip('\n').encode('utf-8', 'ignore'))
+-                    if k in visti:
+-                        continue
+-                    visti.add(k)
+-                    yield r
+-        except OSError:
+-            continue
++    note, vive = {}, leggi(percorso)
++    if file:
++        if MEMORIA is not None:  # il registro resta comunque in memoria: si legge una volta
++            vive = list(vive)
++        note = {h: (q, k) for h, q, k, _ in (vive if MEMORIA is not None else leggi(percorso))}
++    nel_vivo, visti, vive = {k for _, k in note.values()}, set(), iter(vive)
++    testa = next(vive, None)
++    for nome in file:
++        for _, quando, k, r in leggi(nome, note):
++            if k in visti:
++                continue
++            # riga anche nel vivo: si va avanti fin lì; solo nella storia: escono prima le righe vive più vecchie
++            while testa and (k not in visti if k in nel_vivo else testa[1] < quando):
++                if testa[2] not in visti:
++                    visti.add(testa[2])
++                    yield True, testa[3]
++                testa = next(vive, None)
++            if k not in nel_vivo:
++                visti.add(k)
++                yield False, r
++    while testa:
++        if testa[2] not in visti:
++            visti.add(testa[2])
++            yield True, testa[3]
++        testa = next(vive, None)
+ 
+ 
+ SALTA_STORIA = {'prompt_snapshot', 'deferred_tools_record', 'file-history-snapshot'}  # 57 % del peso, inutili alla ricerca
+diff --git a/tools/test-cerca-chat.py b/tools/test-cerca-chat.py
+index 965e8fdf..ae3e243b 100644
+--- a/tools/test-cerca-chat.py
++++ b/tools/test-cerca-chat.py
+@@ -291,6 +291,41 @@ except Exception as e:
+     ok5 = ok6 = False
+ controlla(ok5, 'C1 caso 5: storia oltre la soglia (1 kB finto) → storia-vecchia.jsonl e si riparte')
+ controlla(ok6, 'C1: righe(copie=True) legge storia vecchia, storia e registro vivo, senza doppioni')
++# C24 M1: l'ORDINE, non solo l'insieme (il caso sopra era verde col difetto): sempre quello in cui le righe sono state scritte
++def ordine_c24(nome, passi, vivo_dopo):
++    """Salva la storia a ogni passo (righe, tetto), poi legge col registro `vivo_dopo`: uuid a flusso e dalla memoria."""
++    f = os.path.join(CASA, nome + '.jsonl')
++    mette = lambda righe_: open(f, 'w', encoding='utf-8').write('\n'.join(righe_) + '\n')
++    for righe_, tetto in passi:
++        mette(righe_); cc.salva_storia(f, tetto=tetto)
++    mette(vivo_dopo)
++    flusso = [r.get('uuid') or r['type'] for r in cc.righe(f, copie=True)]
++    cc.MEMORIA = {}
++    memoria, vive = [r.get('uuid') or r['type'] for r in cc.righe(f, copie=True)], [r.get('uuid') or r['type'] for r in cc.righe(f)]
++    cc.MEMORIA = None
++    return flusso, memoria == flusso and vive == [r.get('uuid') or r['type'] for r in cc.righe(f)]
++
++
++r24 = [riga_c1(i) for i in range(12)]
++r24[4] = riga_c1(4, timestamp=Z('09:40'))  # scritta dopo, con un'ora di prima (messaggio in coda): resta al suo posto
++r24[6:6] = [json.dumps({'type': 'mode', 'mode': 'auto'})]  # senza ora né uuid
++u24 = [json.loads(x).get('uuid') or 'mode' for x in r24]
++due = [(r24[:4], 1), (r24[:8], 1), (r24[:11], 1)]
++stesso = [json.dumps(json.loads(x), indent=None, separators=(',', ':')) for x in r24]  # stesse righe, scritte con altri spazi
++for nome, passi, dopo_, atteso in (
++        ('storia intera', [(r24[:4], 10**9), (r24[:11], 10**9)], r24, u24),
++        ('ruotata una volta', due[:2], r24, u24),
++        ('ruotata due volte', due, r24, u24),
++        ('ripartito da capo', [(r24[:11], 10**9)], r24[8:], u24),
++        ('ripartito con righe nuove in testa', [(r24[:8], 10**9)], [riga_c1(50)] + r24[7:], u24[:7] + ['u50'] + u24[7:]),
++        ('ripartito senza righe in comune', [(r24[:8], 10**9)], r24[8:], u24),
++        ('ripartito, righe scritte con altri spazi', due[:2], stesso[7:], u24),
++        ('nel vivo manca una riga di mezzo', [(r24[:11], 10**9)], r24[:8] + r24[9:], u24)):
++    try:
++        avuto, pari = ordine_c24('c24-' + nome.replace(' ', '-').replace(',', ''), passi, dopo_)
++    except Exception as e:
++        avuto, pari = [f'ECCEZIONE {e!r}'], False
++    controlla(avuto == atteso and pari, f'C24 M1: ordine, {nome} ({" ".join(avuto)}; memoria uguale: {pari})')
+ cart = os.path.join(CASA, '.claude', 'registri-chat', 'c1b')
+ os.makedirs(cart)
+ vivo2 = os.path.join(CASA, 'c1b.jsonl')
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 07ff7f6d..2318cb23 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -802,6 +802,48 @@ subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', punta_x], check=True)  #
+ riga_s = next((x for x in testo_di(parte_a()).split('\n') if 'SCORTA DA' in x), '')
+ controlla(riga_s.startswith('SCORTA DA GUARDARE') and 'merge-tree non riuscito' in riga_s and 'senza rischi' not in riga_s,
+           'P9: git merge-tree non riuscito → «SCORTA DA GUARDARE», mai «senza rischi»: ' + riga_s[:200])
++# C24 M1: storia ruotata due volte (le righe più vecchie stanno solo nel registro vivo) o registro ripartito (stanno solo nella
++# storia): l'ultima richiesta è sempre quella nuova, anche se è arrivata a turno aperto
++_s = importlib.util.spec_from_file_location('cc24', d / 'tools' / 'cerca-chat.py'); C24 = importlib.util.module_from_spec(_s); _s.loader.exec_module(C24)
++C24.COPIE = str(COPIE)
++D24 = lambda g, m: f'2026-12-{g}T{m}:00Z'
++uman = lambda q, t: {'type': 'user', 'uuid': 'm' + q, 'timestamp': q, 'origin': {'kind': 'human'}, 'message': {'content': t}}
++lav = lambda g, o: [{'type': 'assistant', 'uuid': f'l{g}{o}{i}', 'timestamp': D24(g, f'{o}:{i}0'), 'message': {
++    'stop_reason': 'end_turn', 'content': [{'type': 'text', 'text': f'lavoro {g} {o} {i}'}]}} for i in range(4)]
++conf = lambda q: {'type': 'system', 'uuid': 'c' + q, 'timestamp': q, 'compactMetadata': {'trigger': 'auto'}}
++A24 = [uman(D24(20, '08:00'), 'VECCHIO UNO')] + lav(20, '09') + [uman(D24(21, '09:40'), 'VECCHIO DEL 21')] + lav(21, '10')
++B24 = [uman(D24(22, '09:00'), 'DEL 22')] + lav(22, '10') + [conf(D24(22, '11:00'))] + lav(22, '12')
++C24R = [{'type': 'attachment', 'uuid': 'q', 'timestamp': D24(23, '15:14'), 'attachment': {'type': 'queued_command', 'origin': {'kind': 'human'},
++         'prompt': [{'type': 'text', 'text': 'NUOVO A TURNO APERTO'}]}}] + lav(23, '16')
++fine24 = [conf(D24(23, '17:00'))]
++scrivi24 = lambda f, r: f.write_text(''.join(json.dumps(x) + '\n' for x in r), encoding='utf-8')
++for nome, passi, dopo_ in (('ruotata due volte', [(A24, 1), (A24 + B24, 1), (A24 + B24 + C24R, 1)], A24 + B24 + C24R + fine24),
++                           ('registro ripartito da capo', [(A24 + B24, 10**9)], [conf(D24(22, '11:00'))] + lav(22, '12') + C24R + fine24),
++                           ('ripartito dopo due rotazioni', [(A24, 1), (A24 + B24, 1), (A24 + B24 + C24R, 1)], lav(23, '16') + fine24)):
++    f24 = d / f"c24-{nome.replace(' ', '-')}.jsonl"
++    for r_, tetto_ in passi:
++        scrivi24(f24, r_); C24.salva_storia(str(f24), tetto=tetto_)
++    scrivi24(f24, dopo_)
++    testo_ = testo_di(lancia('dopoA', json.dumps({'transcript_path': str(f24), 'source': 'compact'}))[1])
++    ult = next((x for x in testo_.split('\n') if x.startswith('ULTIMA RICHIESTA VERA')), '(manca)')
++    controlla('«NUOVO A TURNO APERTO»' in ult, f'C24 M1: {nome} → l\'ultima richiesta è quella nuova: {ult[:105]}')
++# C24 M2: un lancio del ponte legge storia e registro UNA volta (erano circa 8: 22 s su 30 di tetto). Si contano i byte letti
++# davvero dal programma (/proc/self/io, solo Linux), non le chiamate: vale comunque sia scritto il codice.
++f24 = d / 'c24-letture.jsonl'
++grosse = [{**x, 'peso': 'x' * 250_000} for x in A24 + B24 + C24R]
++scrivi24(f24, grosse[:12]); C24.salva_storia(str(f24)); scrivi24(f24, grosse); C24.salva_storia(str(f24))
++CONTA = ('import runpy, sys\nsys.argv = sys.argv[1:]\nn = lambda: int(open("/proc/self/io").read().split()[1])\nx = n()\n'
++         'try:\n    runpy.run_path(sys.argv[0], run_name="__main__")\nexcept SystemExit:\n    pass\nprint(n() - x, file=sys.stderr)')
++intero = f24.stat().st_size + (COPIE / 'c24-letture' / 'storia.jsonl').stat().st_size
++if os.path.exists('/proc/self/io'):
++    for modo, pronto_ in (('dopo', False), ('dopo2', False), ('prima', False), ('dopo', True), ('dopo2', True)):
++        if not pronto_:
++            (COPIE / 'c24-letture' / 'ponte-pronto.json').unlink(missing_ok=True)
++        scrivi24(f24, grosse + ([] if modo == 'prima' else fine24))  # il confine arriva dopo `prima`
++        r = subprocess.run([sys.executable, '-I', '-c', CONTA, str(HOOK), modo], input=json.dumps({'transcript_path': str(f24)}),
++                           capture_output=True, text=True, env=AMB, cwd=d)
++        volte = int(r.stderr.split()[-1]) / intero
++        controlla(0.9 < volte < 1.5 and ('non era partito' not in r.stdout) == (pronto_ or modo == 'prima'), f'C24 M2: `{modo}` {"col" if pronto_ else "senza"} ponte pronto → storia e registro letti una volta ({volte:.1f})')
+ shutil.rmtree(o)
+ shutil.rmtree(c.parent)
+ shutil.rmtree(d)
