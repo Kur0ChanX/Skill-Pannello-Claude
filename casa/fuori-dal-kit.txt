@@ -26,3 +26,5 @@ tools/test-uscita-kit.py
 tools/giro-notte.py
 tools/test-giro-notte.py
 tools/test-ora-del-si.py
+tools/test-giro-momenti.py
+tools/test-prove-nel-finto.py
