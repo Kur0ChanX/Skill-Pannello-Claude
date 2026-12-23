@@ -1,6 +1,6 @@
-# Segue i passi 1, 2, 3, 5 e 6 di archivio/C17/primo-messaggio.md su un progetto finto (niente GitHub vero: origin è una cartella)
+# Segue i passi 1, 2, 3, 5 e 6 di docs/kit-progetto/PRIMO-MESSAGGIO.md su un progetto finto (niente GitHub vero: origin è una cartella)
 set -eo pipefail
-P=/tmp/claude-0/s/221577547265/scratchpad; M=/home/user/Skill-Pannello-Claude/archivio/C17/primo-messaggio.md; T=$(mktemp -d $P/primo-XXXX); K=$T/kit-casa; cd $T
+P=/tmp/claude-0/s/221577547265/scratchpad; M=/home/user/Skill-Pannello-Claude/docs/kit-progetto/PRIMO-MESSAGGIO.md; T=$(mktemp -d $P/primo-XXXX); K=$T/kit-casa; cd $T
 git init -q --bare origine.git; git clone -q origine.git prog 2>/dev/null; cd prog; git config user.name Prova; git config user.email p@example.com
 git checkout -q -b claude/lavoro; mkdir -p .claude; echo claude/lavoro > .claude/ramo-di-lavoro.txt; printf '# Progetto finto\n' > CLAUDE.md; echo '{"permissions":{"allow":[]},"hooks":{}}' > .claude/settings.json; git add -A; git commit -qm inizio; git push -q -u origin claude/lavoro
 # passo 1 e 2: i comandi presi dal messaggio, parola per parola

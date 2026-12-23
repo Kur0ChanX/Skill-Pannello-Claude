@@ -91,6 +91,8 @@ VECCHIA = f"- 01/12 · 📒 Prova r1 · 📮 B5 · ❓ la vecchia: 1 · Sì · 2
 NUOVA = f"- {OGGI} · 📒 Prova r1 · 📮 B9 · ❓ la nuova: 1 · Blu · 2 · Rosso"
 aspetta(NUOVA, VECCHIA)
 salva()
+c, out, err = lancia("--domanda", "B9", "--cosa", "scegli il colore del tasto")
+controlla(c == 1 and "TITOLO (set" not in out and "al massimo 3 parole" in out, "«cosa fa» troppo lungo: lo dice qui, non propone un titolo che titolo-forma.py rifiuta (23/12)", out + err)
 c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
 controlla(c == 1 and "TITOLO (set_session_title): 📒 🧩 Prova r1 ❓2 · scegli colore" in out, "domanda nuova: titolo giallo, col conto e il «cosa fa»", out + err)
 controlla("🔁 DOMANDA B5" in out and "\n21 · Sì" in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
@@ -200,6 +202,27 @@ controlla(out2 == out, "piano: rilanciato nello stesso turno, uguale", out2)
 os.utime(MSG, (4000, 4000))
 c, out, err = lancia()
 controlla("📋 Piano di lavoro: 1 aperte (1 in coda) (le stesse di prima)" in out and "\n1. " not in out, "Mario ha scritto, coda uguale: una riga", out + err)
+# G2-12 (23/12): il verde messo dall'hook a inizio turno non è una chiamata nel registro: fine-turno.py vedeva ancora il giallo
+# di prima, diceva «a posto», e la chat restava verde con la domanda aperta
+aspetta(NUOVA)
+salva()
+GIALLO_SUO = "📒 🧩 Prova r1 ❓1 · lavoro"
+json.dump({"segno": os.path.getmtime(MSG)}, open(RIVISTA, "w"))  # la domanda Mario l'ha già davanti: è il messaggio dopo
+c, out, err = lancia(titolo=GIALLO_SUO)
+controlla("TITOLO" not in out, "titolo già giallo con la domanda aperta: niente da cambiare", out + err)
+os.environ["TITOLO_GIALLO_STATO"] = os.path.join(T, "stato")
+os.makedirs(os.environ["TITOLO_GIALLO_STATO"])
+json.dump({"registro": REG, "da": GIALLO_SUO, "titolo": "📗 🧩 Prova r1 ❓1 · lavoro", "byte": len(open(REG, "rb").readline())},
+          open(os.path.join(os.environ["TITOLO_GIALLO_STATO"], "titolo-verde-SESS.json"), "w"))
+c, out, err = lancia(titolo=GIALLO_SUO)
+controlla("TITOLO (set_session_title): " + GIALLO_SUO in out, "G2-12: l'hook aveva messo il verde e la domanda è aperta: rimette il giallo", out + err)
+del os.environ["TITOLO_GIALLO_STATO"]
+# G2-13: tolta l'ultima cosa che aspettava Mario, il giallo finisce (una notifica non lo rimette verde da sola)
+aspetta()
+salva()
+c, out, err = lancia(titolo="📒 🧩 Prova r1 ❓1 · lavoro")
+controlla("TITOLO (set_session_title): 📗 🧩 Prova r1 · lavoro" in out, "niente aspetta più Mario: titolo verde", out + err)
+os.remove(RIVISTA)
 c, out, err = lancia(titolo="🔴 🧩 Prova r1 · chiusa")
 controlla("TITOLO" not in out, "chat chiusa: niente titolo", out + err)
 print(f"OK fine-turno: {ok_n} controlli")

@@ -1,7 +1,10 @@
-# Ultima risposta di Claude (23/12/2026 00:25 ora italiana)
+# Ultima risposta di Claude (23/12/2026 00:57 ora italiana)
 
-**Disneyland:** prima della domanda sul kit ti chiederà di togliere dal suo ambiente una vecchia chiave salvata, che probabilmente le impedisce di leggere il kit nuovo. Non serve più, perché il kit ora è pubblico; i passi te li dà quella chat.
+Ho capito: niente orari, un kit nuovo esce quando porta una funzione utile.
 
-L'aiutante sta ancora lavorando: quando arriva il suo rapporto riprendo da lì.
+✅ **FATTO**
+- **Uscita del kit:** ho tolto l'orologio delle 12 ore. Per far uscire un kit devo scrivere cosa ci guadagna chi lo usa. Se ho solo ritocchi, restano da parte e viaggiano con la funzione utile dopo.
+- **«Domani» senza motivo:** ora c'è una regola, più un controllo che me lo segnala. Sui messaggi di questa chat avrebbe segnalato circa 11 casi su 475.
+- **Pulizia dei rami:** fatta subito, senza aspettare le 05:17. Rami: tolta 1 copia, tenute 3 perché contengono lavoro non ancora unito.
 
-⚙️ Motore: resta com'è
+**Secondo …

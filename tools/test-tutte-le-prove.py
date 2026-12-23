@@ -195,4 +195,26 @@ with tempfile.TemporaryDirectory() as base:
     controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo 1 s" in u and "test-pacchetto-nuovo" not in u,
               "10 test-pacchetto-nuovo non scade col tetto corto, le altre sì", u)
 
+# 11 · E89: ogni prova gira con un orologio dove NON è il giorno italiano, qualunque sia l'ora: un programma che prende
+# «oggi» dalla macchina è rosso qui, non a mezzanotte in un progetto. Si guardano tutte le 24 ore, senza aspettarle
+with tempfile.TemporaryDirectory() as base:
+    d = nuova(base, "orologio", giorno="import datetime, zoneinfo\n"
+              "roma = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')).date()\n"
+              "print('SPIA-GIORNO'); raise SystemExit(0 if datetime.date.today() != roma else 1)")
+    c, u = gira(d)
+    controlla(c == 1, "11 in un progetto l'orologio non si tocca: le prove sue non devono annullare il kit (G2-13)", u)
+    casa = os.path.join(os.path.dirname(d), "casa")
+    os.makedirs(casa)
+    open(os.path.join(casa, "elenco.txt"), "w").close()
+    c, u = gira(d)
+    controlla(c == 0, "11 nella casa del kit, dentro una prova «oggi» della macchina non è il giorno italiano", u)
+import datetime as _dt, importlib.util as _iu, zoneinfo as _zi
+_s = _iu.spec_from_file_location("tlp", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tutte-le-prove.py"))
+_m = _iu.module_from_spec(_s); _s.loader.exec_module(_m)
+for mese in (1, 7):  # ora solare e ora legale
+    for ora in range(24):
+        roma = _dt.datetime(2026, mese, 15, ora, 59, tzinfo=_zi.ZoneInfo("Europe/Rome"))
+        la = roma.astimezone(_zi.ZoneInfo(_m.altro_giorno(ora)))
+        controlla(la.date() != roma.date(), f"11 alle {ora}:59 di un giorno del mese {mese}: altro giorno", la)
+
 print(f"OK · {ok_n} controlli · ERRORI 0")

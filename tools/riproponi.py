@@ -29,6 +29,13 @@ import os
 import re
 import subprocess
 import sys
+import time
+
+# E89: tutto il programma in ora italiana, git compreso. In UTC, fra mezzanotte e le 2, «oggi» era ancora ieri: la domanda
+# appena scritta passava per vecchia (e la prova rossa annullava il kit nei progetti)
+os.environ['TZ'] = 'Europe/Rome'
+if hasattr(time, 'tzset'):
+    time.tzset()
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(QUI)
