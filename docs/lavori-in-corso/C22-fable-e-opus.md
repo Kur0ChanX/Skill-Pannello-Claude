@@ -26,4 +26,4 @@ Va bene così: il motore della chat lo cambia solo Mario (già studiato, non rip
 
 - FATTA la proposta: `proposte/in-attesa/2026-12-23-C22-fable-poi-opus` (.md e .patch), 390 prove dei piani verdi e altre 12, si applica.
 
-PUNTO ESATTO (23/12): PROSSIMO PASSO: aspetta B443; i passi stanno in coda a docs/lavori-in-corso/C21-giro-di-notte.md. Una settimana dopo l'uscita: rifare la misura delle risposte di Fable (prima: 66% da manovale).
+PUNTO ESATTO (23/12): PROSSIMO PASSO: aspetta B446 (ha preso il posto di B443); i passi stanno in coda a docs/lavori-in-corso/C21-giro-di-notte.md. Una settimana dopo l'uscita: rifare la misura delle risposte di Fable (prima: 66% da manovale).
