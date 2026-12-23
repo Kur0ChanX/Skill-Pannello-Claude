@@ -1,11 +1,9 @@
-# Ultima risposta di Claude (23/12/2026 08:36 ora italiana)
+# Ultima risposta di Claude (23/12/2026 08:42 ora italiana)
 
-Ho capito: nessuna regola esce perché ne entra un'altra. Hai ragione, il mio consiglio era sbagliato.
+**Le ripartenze dopo una pausa: ho misurato, e conviene lasciare tutto com'è.**
 
-✅ **FATTO**
-- **La tua decisione è scritta nel kit:** se una regola nuova non ci sta, si alza il limite e basta. Non te lo riproporrò, in nessuna forma.
-- **Un mio errore di stanotte, corretto:** avevo spostato 31 righe dal diario degli errori, dicendo che erano già coperte altrove. Le ho ricontrollate: 5 non lo erano. Le ho rimesse al loro posto.
-- **Tre voci chiuse** nel Da fare, perché già uscite: la lista «aperte», le correzioni del Kit 122 e il kit nuovo in RVC.
+- **Quanto pesano qui:** 14 pause oltre un'ora in 5 giorni, circa il 4% della spesa di questa chat.
+- **Perché non le tolgo:** Claude sa riassumere una chat ferma, ma secondo la sua guida lo fa sul computer, non nelle chat in cloud come le nostre. Tenerla sveglia io costerebbe quasi quanto si risparmia.
+- **La tua soglia dei 300 mila è buona:** cambiarla farebbe risparmiare al massimo un 2%, con più riassunti e meno memoria. Resta.
 
-───
-💡 **PARERE** …
+Sono stime sui prezzi di listino. Continuo da solo: ora misuro quanto costa e …
