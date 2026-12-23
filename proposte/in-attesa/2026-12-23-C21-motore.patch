@@ -1,0 +1,88 @@
+diff --git a/.claude/hooks/fermo-fable.py b/.claude/hooks/fermo-fable.py
+index f9b30d7..f6a8757 100644
+--- a/.claude/hooks/fermo-fable.py
++++ b/.claude/hooks/fermo-fable.py
+@@ -4,6 +4,7 @@
+ - cambio (PostModelSwitch): salva il motore scelto da Mario (`to_model`).
+ Stato in .git/fermo-fable-<sessione>.json (fuori dal repo). Esce sempre 0: un errore non ferma mai la chat.
+ """
++import datetime
+ import json
+ import os
+ import re
+@@ -62,9 +63,41 @@ def dal_registro(dati):
+     return ''
+ 
+ 
++def risposto_dopo(dati, quando):
++    """Motore dell'ultima risposta a un messaggio arrivato dopo il cambio di Mario ('' = nessuna). Limite finito o motore
++    occupato: la piattaforma può rispondere con un altro motore senza dirlo a nessuno (C21). Un cambio fatto a metà
++    risposta vale dal messaggio dopo: quella risposta non conta."""
++    def secondi(riga):
++        return datetime.datetime.fromisoformat(str(riga.get('timestamp')).replace('Z', '+00:00')).timestamp()
++    try:
++        with open(dati.get('transcript_path') or '', 'rb') as f:
++            f.seek(max(0, os.path.getsize(f.name) - 300_000))
++            righe = f.read().decode('utf-8', 'ignore').splitlines()
++        trovato = ''
++        for r in reversed(righe):
++            if '"assistant"' not in r and '"user"' not in r:
++                continue
++            try:
++                d = json.loads(r)
++            except ValueError:
++                continue  # la prima riga della fetta è tagliata
++            m = d.get('message') or {}
++            if d.get('type') == 'assistant' and not trovato:
++                trovato = '' if str(m.get('model') or '<').startswith('<') else str(m['model'])
++            if secondi(d) <= quando:
++                return ''
++            c = m.get('content')
++            if trovato and d.get('type') == 'user' and (isinstance(c, str) or not any(
++                    isinstance(x, dict) and x.get('type') == 'tool_result' for x in c or [])):
++                return trovato
++        return trovato  # turno più lungo della fetta, tutta dopo il cambio
++    except Exception:
++        return ''
++
++
+ def motore_ora(dati, st):
+-    """Prima il cambio di Mario (PostModelSwitch), poi l'ultima risposta nel registro, poi il motore dell'avvio."""
+-    return st.get('cambio') or dal_registro(dati) or st.get('avvio') or ''
++    """Prima chi ha risposto dopo il cambio di Mario, poi il cambio (PostModelSwitch), poi l'ultima risposta, poi l'avvio."""
++    return (st.get('cambio') and risposto_dopo(dati, st.get('quando') or 0)) or st.get('cambio') or dal_registro(dati) or st.get('avvio') or ''
+ 
+ 
+ # Testi che Mario non scrive (E408, collaudo C487 B1): con uno di questi, dopo aver tolto i blocchi chiusi, niente testo.
+diff --git a/tools/test-fermo-fable.py b/tools/test-fermo-fable.py
+index 95a0be6..6bd39bc 100644
+--- a/tools/test-fermo-fable.py
++++ b/tools/test-fermo-fable.py
+@@ -66,6 +66,27 @@ def prova():
+             st = m.leggi(s2)
+             controlla(st.get("cambio") == "claude-opus-5-5" and int(st.get("quando") or 0) > 0, "cambio salvato con l'ora")
+             controlla(m.motore_ora(s2, st) == "claude-opus-5-5", "il cambio di Mario vince sul registro")
++            # C21: dopo il cambio vale chi risponde davvero (limite finito, motore occupato), dal messaggio dopo
++            def storia(*righe):
++                f = os.path.join(base, "storia.jsonl")
++                with open(f, "w", encoding="utf-8") as fh:
++                    for minuto, chi in righe:
++                        ora = f"2026-12-23T10:{minuto:02d}:00.000Z"
++                        fh.write(json.dumps({"type": "user", "timestamp": ora, "message": {"role": "user", "content": "vai"}} if chi == "mario" else
++                                            {"type": "user", "timestamp": ora, "message": {"role": "user", "content": [{"type": "tool_result", "content": "ok"}]}}
++                                            if chi == "strumento" else
++                                            {"type": "assistant", "timestamp": ora, "message": {"role": "assistant", "model": chi, "content": []}}) + "\n")
++                return {"session_id": "x", "transcript_path": f}
++            F, O, alle10 = "claude-fable-5-2", "claude-opus-5-6", 1798020600  # 23/12 10:10 UTC
++            scelta = {"cambio": F, "quando": alle10}
++            for nome_, righe, atteso in (
++                    ("nessuna risposta dopo il cambio: il cambio", ((1, "mario"), (2, O), (11, "mario")), F),
++                    ("risponde un altro motore: quello", ((1, "mario"), (2, O), (11, "mario"), (12, O)), O),
++                    ("… anche a metà lavoro, dopo uno strumento", ((11, "mario"), (12, F), (13, "strumento"), (14, O), (15, "strumento")), O),
++                    ("… e al messaggio dopo", ((11, "mario"), (12, O), (20, "mario")), O),
++                    ("cambio a metà risposta: quella risposta non conta", ((1, "mario"), (11, O), (12, "mario")), F),
++                    ("righe di sistema «<synthetic>»: saltate", ((11, "mario"), (12, F), (13, "<synthetic>")), F)):
++                controlla(m.motore_ora(storia(*righe), scelta) == atteso, "C21 · " + nome_)
+             # 4. Il modo tolto il 21/12 (C17 Q5) non fa più nulla.
+             controlla(hook(base, "inizio", dict(s, prompt="[AVVIO] ciao")) == "", "modo «inizio»: muto")
+         finally:
