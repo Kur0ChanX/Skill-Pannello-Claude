@@ -490,6 +490,25 @@ forno = d / '.claude' / 'riassunti' / 'Forno.json'
 controlla(json.loads(forno.read_text(encoding='utf-8'))['sessioni']['V'] == {'base': 1, 'r': 6, 'salti': [2, 4, 5]}, 'i numeri degli altri restano in «salti»')
 controlla(funz("m.riserva_prossima('Forno', None, 'Forno')", 'cse_V') == '7' and versione('Forno', 3, 'cse_V') == '8 True'
           and funz("m.versione_chat('Forno')", 'cse_N') == '7', 'riservata r7 a una chat che deve nascere: il mio riassunto fa r8, lei prende r7')
+# C24 F1b (rilettura del Kit 125): il ponte salta un riassunto della chat vecchia mentre l'erede c'è già → il numero dell'erede
+# resta in «salti» anche se il mio numero nuovo cade più su. Prima restava «mio», e con lui le domande dell'altra chat.
+def mie(titolo, righe, sid):
+    r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys,json; s=importlib.util.spec_from_file_location("g", sys.argv[1]); '
+                        'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(json.dumps(m.righe_mie(sys.argv[2], json.loads(sys.argv[3]), sys.argv[4]), ensure_ascii=False))',
+                        str(HOOK).replace('ponte-riassunto.py', 'titolo-giallo.py'), titolo, json.dumps(righe), str(d)],
+                       capture_output=True, text=True, env=dict(AMB, CLAUDE_CODE_REMOTE_SESSION_ID=sid), cwd=d)
+    return r.stdout.strip() or r.stderr[-300:]
+
+
+controlla([funz("m.versione_chat('Griglia')", x) for x in ('cse_V', 'cse_E')] == ['1', '2'], 'Griglia: la chat vecchia r1, l\'erede r2')
+controlla(versione('Griglia', 2, 'cse_V') == '4 True', 'C24 F1b: riassunto 1 saltato dal ponte, arriva il 2 → r4 (r2 è dell\'erede, r3 era del riassunto saltato)')
+controlla(versione('Griglia', 2, 'cse_V') == '4 True', 'C24 F1b: lo stesso riassunto rifatto → ancora r4')
+griglia = json.loads((d / '.claude' / 'riassunti' / 'Griglia.json').read_text(encoding='utf-8'))['sessioni']['V']
+controlla(griglia == {'base': 1, 'r': 4, 'salti': [2]}, f'C24 F1b: il numero dell\'erede resta in «salti» anche col riassunto saltato: {griglia}')
+righe_g = ['- 23/12 · 🟢 Griglia r2 · 📮 B9 · ❓ domanda dell\'altra chat', '- 23/12 · 🟢 Griglia r4 · 📮 B10 · ❓ domanda mia']
+controlla(mie('🏠 🟢 Griglia r4 · lavoro', righe_g, 'cse_V') == json.dumps(righe_g[1:], ensure_ascii=False),
+          f"C24 F1b: la domanda dell'altra chat (r2) non torna «mia»: {mie('🏠 🟢 Griglia r4 · lavoro', righe_g, 'cse_V')[:200]}")
+controlla(versione('Griglia', 1, 'cse_E') == '5 True' and versione('Griglia', 3, 'cse_V') == '6 True', 'C24 F1b: dopo il salto i numeri restano tutti nuovi (erede r5, vecchia r6)')
 forno.unlink()
 controlla(versione('Cucina', 1, 'cse_E') == '8 True', 'B311 radice: dopo il suo primo riassunto la chat r7 diventa r8')
 controlla(funz("m.riserva_prossima('Cucina', None, 'Altra')", 'cse_F') == '9'
