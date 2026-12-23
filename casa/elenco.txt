@@ -161,6 +161,7 @@ uguale  tools/test-richieste.py
 uguale  tools/test-nome-main.py
 uguale  tools/test-nota-turno.py
 uguale  tools/test-prevolo.py
+uguale  tools/test-primo-messaggio.py
 uguale  tools/test-promesse.py
 uguale  tools/test-pulisci-scorte.py
 uguale  tools/test-push-nei-cicli.py
