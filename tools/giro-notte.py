@@ -577,7 +577,74 @@ def fine_turno(copia, ambiente, caso, finali=FINALI):
     return guasti
 
 
-MOMENTI.update({'compattazione': compattazione, 'fine turno': fine_turno})
+def avviso(tipo, corpo):
+    return f'<task-notification>\n<task-type>{tipo}</task-type>\n<status>pending</status>\n<summary>1 unread {corpo}</summary>\n</task-notification>'
+
+
+# (nome, è di Mario?, com'è fatto: «@» = le parole da ritrovare). Le forme delle macchine sono quelle vere del registro (23/12).
+MESSAGGI = (
+    ('semplice', True, '@'),
+    ('con accenti, euro e virgolette', True, 'Perché costa 45,50 € però «@» non c\'è più? 🧩'),
+    ('su più righe, una uguale a una testata', True, 'prima\n## 2026-01-01 10:00 · abc\n@\n<<<<<<< HEAD\nfine'),
+    ('incollato', True, '<pasted_content id="1a2b">\nun testo copiato @\n</pasted_content id="1a2b">'),
+    ('che nomina una notifica', True, 'cosa vuol dire <task-notification> qui? @'),
+    ('lungo', True, 'parola ' * 5000 + '@'),
+    ('sola foto', True, ''),
+    ('con una chiave dentro', True, 'la chiave è sk' + '-ant-api03-Zz9' + 'x7Yw' * 8 + ' @'),
+    ('avviso di un\'altra chat', False, avviso('queued-remote-notifications', 'notification (message from another Claude session: 1) @')),
+    ('sveglia', False, avviso('queued-remote-notifications', 'notification (scheduled trigger: 1) @')),
+    ('lavoro in sottofondo finito', False, '<task-notification>\n<task-id>b1</task-id>\n<status>completed</status>\n<summary>@</summary>\n</task-notification>'),
+    ('girato da un\'altra chat', False, '<cross-session-message from-session="session_01AltraChat23456789AB">\ncontinua da solo @\n</cross-session-message>'),
+    ('di un aiutante', False, '<agent-message from="a1">\ncontinua da solo @\n</agent-message>'),
+    ('evento di GitHub', False, '<wake reason="external-event"><event source="github">@</event></wake>'),
+    ('promemoria del sistema', False, '<system-reminder>@</system-reminder>'),
+    ('permesso dato col tasto', False, 'Permission granted for this exact command only, as one whole string: "git status @"'),
+)
+
+
+def arriva_un_messaggio(copia, ambiente, caso, tipi=MESSAGGI):
+    """Ogni tipo di messaggio, di Mario o di una macchina: le parole di Mario restano intere nell'archivio e arrivano su
+    GitHub, quelle delle macchine non passano mai per sue, né accendono il «da solo». → i guasti."""
+    if not os.path.isfile(os.path.join(copia, '.claude', 'hooks', 'scorta.py')):
+        return None
+    c = ChatFinta(copia, ambiente, caso)
+    c.salva(f'C900: pezzo {c.parola()}')
+    sue, solo = [], os.path.join('.git', 'da-solo', c.sid + '.json')
+
+    def voci():
+        return re.split(r'(?m)^(?=## \d{4}-\d\d-\d\d )', leggi(copia, '.git/scorta-archivio.md') or '')[1:]
+    for nome, mario, forma in tipi:
+        quando, parola, prima, ultimo = f'messaggio {nome}', c.parola() + c.parola(), len(voci()), leggi(copia, '.git/scorta-msg.md')
+        testo = forma.replace('@', parola)
+        c.lui(testo) if mario else c.riga(type='user', origin={'kind': 'task-notification'}, message={'role': 'user', 'content': testo})
+        c.scatta(quando, 'UserPromptSubmit', prompt=testo)
+        nuove = voci()[prima:]
+        if mario:
+            if len(nuove) != 1 or (parola if forma else 'foto') not in nuove[0]:
+                c.guasti.append(f'{quando}: nell\'archivio ' + ('non c\'è' if not nuove else f'{len(nuove)} voci, o senza le sue parole'))
+            elif len(nuove[0]) < len(testo) * 0.9 and 'chiave' not in nome:
+                c.guasti.append(f'{quando}: nell\'archivio è tagliato, {len(nuove[0])} caratteri su {len(testo)}')
+            if forma and parola not in (leggi(copia, '.git/scorta-msg.md') or ''):
+                c.guasti.append(f'{quando}: non è «l\'ultimo messaggio di Mario»')
+            if 'chiave' in nome and 'api03' in (leggi(copia, '.git/scorta-archivio.md') or ''):
+                c.guasti.append(f'{quando}: la chiave finisce scritta nell\'archivio')
+            sue.append(parola)
+        else:
+            if any('(' not in v.split('\n')[0] for v in nuove) or ultimo != leggi(copia, '.git/scorta-msg.md'):
+                c.guasti.append(f'{quando}: passa per un messaggio di Mario')
+            if json.loads(leggi(copia, solo) or '{}').get('attivo'):
+                c.guasti.append(f'{quando}: accende il «da solo» senza Mario')
+        c.io('Ricevuto.', 40000)
+    if sue:
+        c.scatta('fine dei messaggi', 'Stop', stop_hook_active=True, last_assistant_message='Ricevuto.')
+        mese = datetime.datetime.now(datetime.timezone.utc).strftime('archivio/messaggi-mario/%Y-%m.md')
+        ultima = [p for p, (_, mario, forma) in zip(sue, [x for x in tipi if x[1]]) if forma]
+        if ultima and not c.in_scorta(mese, ultima[-1]):
+            c.guasti.append('fine dei messaggi: le parole di Mario non arrivano su GitHub')
+    return c.guasti
+
+
+MOMENTI.update({'compattazione': compattazione, 'fine turno': fine_turno, 'arriva un messaggio': arriva_un_messaggio})
 
 
 def controlla_momenti(m, copie=(), caso=None):
