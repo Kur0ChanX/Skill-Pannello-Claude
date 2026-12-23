@@ -160,7 +160,7 @@ def promessa(d):
     detto = d.commit('C954: promessa scritta')
     if 'C954' in detto:
         d.guasto(f'promessa scritta bene, eppure: {detto[:200]}')
-    c.salva('C954: promessa scritta')
+    d.git('push', '-q', 'origin', 'HEAD')
     d.finisce(testo.replace('Più tardi', 'Stasera'))
     if 'caricherò' in d.mario('Va bene, continua così'):
         d.guasto('la promessa ha la sua voce e la nota arriva lo stesso')
