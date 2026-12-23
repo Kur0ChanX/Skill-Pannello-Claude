@@ -1,9 +1,0 @@
-❓ DOMANDE
-DOMANDA
-📌 **Di cosa parliamo:** il controllo del kit ogni notte sul tuo NZXT. Oggi quel PC di notte sa fare solo il giro di RVC. Devo sapere per quale strada farci arrivare anche il kit.
-
-1 · **Dentro il programma di RVC.** Va cambiato quel programma. I risultati passerebbero dal server di RVC, che è del cliente: consumerebbe i suoi limiti.
-2 · **Come lavoro separato.** Il PC prende il giro direttamente dal progetto del kit, come fa già per Pronti in Tavola. I risultati restano nel kit. Serve una chiave del PC, e il progetto deve prima diventare privato: finché è pubblico, un estraneo potrebbe provare a far girare codice suo sul tuo PC.
-3 · **Niente notte.** Lo lancio io qui quando serve.
-
-**Consiglio: 2.** Non tocca i limiti del cliente, e il passaggio a privato è già nel piano.
