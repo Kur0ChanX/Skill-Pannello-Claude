@@ -11,7 +11,7 @@
 **Prove** (rifatte da me il 23/12 in una copia a parte, base `0a4f308`):
 - Nome strano: con la sola prova nuova sul programma di prima 3 rosse; con la correzione `test-scorta-chiavi.py` 65 verdi.
 - Git che fallisce (un git finto che esce con errore su un comando solo): sul programma senza la correzione 6 rosse, fra cui quella dal vivo (la scorta è partita lo stesso); con la correzione `test-scorta-chiavi.py` 71 verdi, `test-scorta.py` 132.
-- Le altre prove che nominano la scorta: vedi il diario del lavoro (C24, 23/12 sera).
+- Le altre 22 prove che nominano la scorta: 22 verdi su 22.
 - Sta insieme alle altre proposte in attesa (prove pulite, ponte, dubbi, fine turno): `git apply --check` una sopra l'altra.
 
 **Cosa cambia per le chat**: niente, finché git funziona. Con git guasto o lentissimo il lavoro a metà non viene salvato in quel giro, e la chat lo sa: è la scelta sicura, perché una chiave finita su GitHub non si ritira e una scorta saltata si rifà.
