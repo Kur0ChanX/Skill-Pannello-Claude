@@ -1,0 +1,455 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index c310737..031e87f 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -494,7 +494,8 @@ ATTRIBUTI = (  # C511 p.25: senza queste righe in .gitattributes i driver qui so
+     "docs/ULTIMO-MESSAGGIO.md merge=scorta", "docs/ULTIMO-MESSAGGIO-PARALLELA.md merge=scorta",
+     "docs/ULTIMA-RISPOSTA.md merge=scorta", "docs/ULTIMA-RISPOSTA-PARALLELA.md merge=scorta",
+     "docs/MESSAGGI-MARIO.md merge=registro", "docs/MESSAGGI-MARIO-PARALLELA.md merge=registro",
+-    "archivio/messaggi-mario/*.md merge=archivio", ".claude/settings.json merge=impostazioni")
++    "archivio/messaggi-mario/*.md merge=archivio", ".claude/settings.json merge=impostazioni",
++    "docs/richieste/*.md merge=union")  # C21: una riga per messaggio, due scorte della stessa chat si scontravano
+ 
+ 
+ def attributi_mancanti():
+diff --git a/.claude/hooks/guardia.py b/.claude/hooks/guardia.py
+index 6e86c94..378d77b 100644
+--- a/.claude/hooks/guardia.py
++++ b/.claude/hooks/guardia.py
+@@ -22,7 +22,7 @@
+ #     Voce rotta: saltata (le altre valgono); regex lenta: fermata dopo 0,3 s. Lo dicono kit-check.py e test-guardia.py.
+ # Se qualcosa va storto la guardia lascia passare (|| true nelle impostazioni): non blocca mai il lavoro per un suo errore.
+ # Prova: python3 -I tools/test-guardia.py
+-import json, os, re, signal, subprocess, sys
++import importlib.util, json, os, re, shlex, signal, subprocess, sys
+ from urllib.parse import quote
+ 
+ INIZIO = (r"(?:^|[;&|(`\n]|\$\()\s*(?:sudo\s+)?(?:env\s+\S+=\S*\s+)*"
+@@ -207,6 +207,49 @@ def codice_in_linea(normale):
+     return normale[m.start():] if m else ""
+ 
+ 
++GIT = r"\bgit\s+(?:-[Cc]\s+\S+\s+|-\S+\s+)*"
++
++
++def file_in_partenza(cmd):
++    """I file che questo comando mette in un commit o manda su GitHub (C21): pronti, presi da `git add`, nei commit non mandati."""
++    radice = os.environ.get("CLAUDE_PROJECT_DIR") or None
++
++    def elenco(*x):
++        r = subprocess.run(["git", "-c", "core.quotepath=off", *x], capture_output=True, text=True, errors="replace", timeout=10, cwd=radice)
++        return [p for p in r.stdout.split("\0") if p] if r.returncode == 0 else []
++    file = set(elenco("diff", "--cached", "--name-only", "-z", "--diff-filter=AMT", "HEAD"))
++    for pezzo in re.findall(GIT + r"add\s+([^;&|\n]+)", cmd):
++        try:
++            cosa = shlex.split(pezzo)
++        except ValueError:
++            cosa = pezzo.split()
++        dove = [x for x in cosa if not x.startswith("-")]
++        file.update(elenco("ls-files", "-m", "-o", "--exclude-standard", "-z", "--", *dove))
++    if re.search(GIT + r"commit\b[^;&|\n]*?\s-(?:-all\b|[b-zA-Z]*a)", cmd):
++        file.update(elenco("ls-files", "-m", "-z"))
++    if re.search(GIT + r"push\b", cmd):
++        file.update(elenco("diff", "--name-only", "-z", "--diff-filter=AMT", "@{upstream}...HEAD"))
++    return sorted(file)
++
++
++def controlla_chiavi(cmd):
++    """C21 (23/12, giro di prova): un file di chiavi in un commit o in un push. Ogni errore di questo controllo lascia passare."""
++    if not re.search(GIT + r"(?:add|commit|push)\b", cmd):
++        return
++    try:
++        spec = importlib.util.spec_from_file_location("scorta", os.path.join(os.path.dirname(os.path.abspath(__file__)), "scorta.py"))
++        scorta = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(scorta)
++        trovati = scorta.file_pericolosi(file_in_partenza(cmd), "@{upstream}" if re.search(GIT + r"push\b", cmd) else "HEAD")
++    except Exception:  # noqa: BLE001
++        return
++    if trovati:
++        esito("deny", "file che non devono andare su GitHub (C21): " + " · ".join(f"{p} {x}" for p, x in list(trovati.items())[:5]) +
++                      ". Le chiavi non stanno nei file: mettilo in .gitignore o fuori dalla cartella. Già in un commit non mandato: "
++                      "`git reset --soft @{upstream}`, poi rifai il commit senza. Chiave finta di una prova: spezzala in due pezzi. "
++                      "File voluto: il suo percorso in .claude/progetto.json › \"chiavi_ok\", col sì di Mario.")
++
++
+ def controlla_bash(cmd):
+     normale = forma_normale(cmd)
+     codice = codice_in_linea(normale)
+@@ -226,6 +269,7 @@ def controlla_bash(cmd):
+                           "fermati e chiedi a Mario.")
+     controlla_pocket(cmd)
+     controlla_cloudflare(cmd)
++    controlla_chiavi(cmd)
+     if re.search(PROVE, cmd) and re.search(COMMIT, cmd):
+         esito("deny", "prove e commit nello stesso comando (E20). Prima guarda l'esito delle prove, poi fai il commit in un comando a parte.")
+     if re.search(PROVE, cmd) and re.search(PUSH, cmd):
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index 61331c0..2e6c9a3 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -232,6 +232,9 @@ def file_della_chat(pz, solo_tratto=None):
+         scritti.update(re.findall(r'(?:>>?|\btee\b(?:\s+-a)?)\s*[^\s;&|<>]*?(' + lavoro + ')', cmd))
+         if re.search(r'\bsed\s+-i|\bwrite(?:_text)?\(', cmd):
+             scritti.update(re.findall(lavoro, cmd))
++        for c in re.findall(r'\blavoro\.py["\']?\s+(?:riga|punto)\s+["\']?([\w.-]+)', cmd):  # C21: scritto con lo strumento del kit
++            scritti.update(n for n in (os.path.relpath(x, DIR) for x in glob.glob(os.path.join(DIR, 'docs', 'lavori-in-corso', glob.escape(c) + '*.md')))
++                           if not (c[-1].isdigit() and os.path.basename(n)[len(c)].isdigit()))
+ 
+     return {n for n in scritti if not n.startswith('..')}, {n for n in letti if not n.startswith('..')}
+ 
+diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
+index 3406901..4408094 100644
+--- a/.claude/hooks/scorta.py
++++ b/.claude/hooks/scorta.py
+@@ -309,6 +309,14 @@ PERSONALI = [re.compile(p) for p in (
+ # sequenze lunghe di lettere e cifre insieme (gettoni sconosciuti); le parole normali non arrivano a 32 caratteri
+ GETTONE = re.compile(r"[A-Za-z0-9_\-]{32,}")
+ NOMI_SEGRETI = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|_URL$", re.I)
++# C21 (23/12, giro di prova): la scorta fotografa anche i file mai salvati. Uno con le chiavi finiva su GitHub (il repo può
++# essere pubblico), e una chiave riconosciuta o un file oltre 100 MB fa rifiutare a GitHub OGNI scorta: restano fuori, e la
++# chat lo sa. La stessa lista ferma il commit (guardia.py). Un file voluto: .claude/progetto.json › "chiavi_ok": ["percorso"].
++NOMI_CHIAVI = re.compile(r"(?:^|/)(?:\.env(?:\.(?!(?:example|sample|esempio|template|dist)$)[\w.-]+)?|[^/]+\.(?:pem|p12|pfx|p8|jks|keystore)|"
++                         r"id_(?:rsa|ed25519|ecdsa)|(?:credentials|service[-_]?account)[^/]*\.json|\.netrc)$", re.I)
++CHIAVI_DENTRO = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----(?:\\n|\s)*[A-Za-z0-9+/=]{20,}|\bgh[pousr]_[A-Za-z0-9]{36}|"
++                           r"\bgithub_pat_[A-Za-z0-9_]{50,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAKIA[0-9A-Z]{16}\b|\bsk-ant-[A-Za-z0-9_-]{20,}")
++TETTO_FILE, TETTO_LETTURA = 95_000_000, 3_000_000  # byte: GitHub rifiuta oltre 100 MB; oltre 3 MB si guarda solo il nome
+ FERMA = "-ferma-"  # C276: <scorta>-ferma-<AAAAMMGG-HHMMSS>-<xxxx>, il ramo a parte della scorta ferma
+ CHIUSA = "Scorta a parte chiusa"  # inizio del commit che chiude un ramo a parte (lo legge anche avvio-check.py)
+ 
+@@ -339,6 +347,53 @@ def git(*args, **kw):
+     return out if rc == 0 else ""
+ 
+ 
++def file_pericolosi(percorsi, base="HEAD"):
++    """→ {file: perché non deve andare su GitHub}, fra `percorsi`. Ciò che in `base` c'è già non conta: è già uscito."""
++    try:
++        with open(os.path.join(CWD, ".claude", "progetto.json"), encoding="utf-8") as f:
++            voluti = set(json.load(f).get("chiavi_ok") or [])
++    except (OSError, ValueError, AttributeError, TypeError):
++        voluti = set()
++    valori = [v for n, v in os.environ.items() if re.search(r"KEY|TOKEN|SECRET|PASSWORD", n, re.I) and len(v) >= 20]
++    fuori, fine = {}, time.monotonic() + 3
++    for p in percorsi:
++        intero = os.path.join(CWD, p)
++        if p in voluti or os.path.islink(intero) or not os.path.isfile(intero):
++            continue
++        peso = os.path.getsize(intero)
++        if peso > TETTO_FILE:
++            fuori[p] = f"pesa {peso // 1_000_000} MB, GitHub rifiuta oltre 100"
++        elif NOMI_CHIAVI.search(p) and run("cat-file", "-e", f"{base}:{p}")[0]:
++            fuori[p] = "è un file di chiavi"
++        elif peso <= TETTO_LETTURA and time.monotonic() < fine:
++            try:
++                with open(intero, encoding="utf-8", errors="replace") as f:
++                    testo = f.read()
++            except OSError:
++                continue
++            trovate = {m.group() for m in CHIAVI_DENTRO.finditer(testo)} | {v for v in valori if v in testo}
++            if trovate:
++                prima = git("show", f"{base}:{p}")
++                if any(t not in prima for t in trovate):
++                    fuori[p] = "contiene una chiave"
++    return fuori
++
++
++def lascia_fuori(gitdir, head, env):
++    """Toglie dall'indice della scorta i file pericolosi (uno già nel ramo torna com'è nel ramo) e li segna in .git/scorta-fuori."""
++    nuovi = [p for p in run("diff", "--cached", "--name-only", "-z", "--diff-filter=AMT", head, env=env)[1].split("\0") if p]
++    fuori = file_pericolosi(nuovi, head)
++    for p in fuori:
++        prima = git("ls-tree", head, "--", p).split()
++        run("update-index", *(["--cacheinfo", f"{prima[0]},{prima[2]},{p}"] if prima else ["--force-remove", "--", p]), env=env)
++    segno = os.path.join(gitdir, "scorta-fuori")
++    if fuori:
++        with open(segno, "w", encoding="utf-8") as f:
++            f.write("".join(f"{p} ({perche})\n" for p, perche in sorted(fuori.items())))
++    elif os.path.exists(segno):
++        os.remove(segno)
++
++
+ def ora_italiana():
+     try:
+         from zoneinfo import ZoneInfo
+@@ -884,6 +939,7 @@ def scorta(gitdir, ruolo="principale", push=True):
+         pronto = run("read-tree", head, env=env)[0] == 0
+     if not pronto or run("add", "-A", env=env, timeout=60)[0]:
+         return
++    lascia_fuori(gitdir, head, env)
+     msg = os.path.join(gitdir, "scorta-msg.md")
+     if os.path.exists(msg):
+         blob = git("hash-object", "-w", msg)
+@@ -1019,9 +1075,64 @@ def chiudi_a_parte(nome, punta):
+         os.remove(os.path.join(gitdir, "scorta-a-parte"))  # se si ferma di nuovo, apre un ramo a parte nuovo
+ 
+ 
++def segna_non_arriva(gitdir, errore):
++    """C21: la scorta non è arrivata. In .git/scorta-ko da quando e perché, finché un invio riesce."""
++    rete = re.search(r"(?i)could not resolve|couldn't connect|failed to connect|timed out|timeout|connection|unable to access(?!.*403)", errore)
++    righe = [r for r in (x.strip() for x in errore.split("\n")) if r]
++    dette = [r for r in righe if re.search(r"(?i)^remote:.*\w|error|rejected|denied|403", r)] or righe
++    segno = os.path.join(gitdir, "scorta-ko")
++    try:
++        with open(segno, encoding="utf-8") as f:
++            da = json.load(f)["da"]
++    except (OSError, ValueError, KeyError, TypeError):
++        da = time.time()
++    with open(segno, "w", encoding="utf-8") as f:
++        json.dump({"da": da, "rete": bool(rete), "perche": togli_segreti(re.sub(r"^remote:\s*", "", dette[0]) if dette else "")[:200]}, f)
++
++
++ATTESA_RETE = 900  # secondi: la rete che manca per poco non si dice, torna da sola
++
++
++def avviso_non_arriva(gitdir):
++    """C21: a ogni messaggio finché la scorta non arriva; i file lasciati fuori una volta sola per elenco."""
++    try:
++        with open(os.path.join(gitdir, "scorta-ko"), encoding="utf-8") as f:
++            ko = json.load(f)
++        if not ko["rete"] or time.time() - ko["da"] > ATTESA_RETE:
++            minuti = int((time.time() - ko["da"]) // 60)
++            print(f"SCORTA NON ARRIVA SU GITHUB da {minuti} minuti (C21): "
++                  f"{'GitHub non risponde' if ko['rete'] else 'GitHub la rifiuta'}: {ko['perche']}. Il lavoro non ancora salvato vive "
++                  "solo in questo contenitore: togli la causa (file troppo grande o con una chiave: fuori dalla cartella o in "
++                  ".gitignore), fai commit e push di quello che è pronto, e dillo a Mario se resta.")
++    except (OSError, ValueError, KeyError, TypeError):
++        pass
++    try:
++        with open(os.path.join(gitdir, "scorta-fuori"), encoding="utf-8") as f:
++            fuori = f.read()
++        detti = os.path.join(gitdir, "scorta-fuori-detti")
++        if not os.path.exists(detti) or open(detti, encoding="utf-8").read() != fuori:
++            with open(detti, "w", encoding="utf-8") as f:
++                f.write(fuori)
++            print("FUORI DALLA SCORTA (C21), non sono su GitHub: " + " · ".join(fuori.split("\n")[:6]).strip(" ·") + ". Le chiavi non stanno "
++                  "nei file: mettili in .gitignore o fuori dalla cartella. File voluto: il suo percorso in .claude/progetto.json › "
++                  "\"chiavi_ok\".")
++    except OSError:
++        pass
++
++
+ def spingi(nuovo, nome, *chiudi):
+-    if run("push", "-q", "origin", f"{nuovo}:refs/heads/{nome}", timeout=50)[0] == 0:
+-        gitdir = git("rev-parse", "--absolute-git-dir")
++    try:
++        r = subprocess.run(["git", "push", "-q", "origin", f"{nuovo}:refs/heads/{nome}"], capture_output=True, text=True,
++                           errors="replace", timeout=50, cwd=CWD)
++        andato, errore = r.returncode == 0, r.stderr
++    except Exception as e:  # noqa: BLE001 — tempo scaduto compreso
++        andato, errore = False, f"{type(e).__name__}: timed out"
++    gitdir = git("rev-parse", "--absolute-git-dir")
++    if gitdir and not andato and not re.search(r"non-fast-forward|fetch first", errore):
++        segna_non_arriva(gitdir, errore)
++    if andato:
++        if gitdir and os.path.exists(os.path.join(gitdir, "scorta-ko")):
++            os.remove(os.path.join(gitdir, "scorta-ko"))
+         if gitdir:  # C469 rapporto 12 voce 10: l'ultimo invio riuscito
+             with open(os.path.join(gitdir, "scorta-spinta"), "w", encoding="utf-8") as f:
+                 f.write(f"{nome} {nuovo}\n")
+@@ -1083,6 +1194,7 @@ def main():
+     if "msg" in sys.argv[1:]:
+         salva_msg(dati, gitdir, ruolo)
+         avviso_ferma(gitdir)
++        avviso_non_arriva(gitdir)
+     if "stop" in sys.argv[1:]:
+         try:
+             salva_risposta(dati, gitdir)
+diff --git a/.gitattributes b/.gitattributes
+index 79a8f0e..42f5c84 100644
+--- a/.gitattributes
++++ b/.gitattributes
+@@ -8,3 +8,4 @@ docs/MESSAGGI-MARIO.md merge=registro
+ docs/MESSAGGI-MARIO-PARALLELA.md merge=registro
+ archivio/messaggi-mario/*.md merge=archivio
+ .claude/settings.json merge=impostazioni
++docs/richieste/*.md merge=union
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 355acbc..36785a1 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -173,6 +173,7 @@ uguale  tools/test-riproponi.py
+ uguale  tools/test-riquadro-sessioni.py
+ uguale  tools/test-scarica-kit.py
+ uguale  tools/test-scegli-giro.py
++uguale  tools/test-scorta-chiavi.py
+ uguale  tools/test-scorta-indice.py
+ uguale  tools/test-scorta-registro.py
+ uguale  tools/test-scorta-voce.py
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 5362c79..19cfadb 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -504,7 +504,7 @@ with tempfile.TemporaryDirectory() as tmp:
+ # C511 p.25: .gitattributes senza le righe dei driver → avviso; installa.py le scrive tutte
+ with tempfile.TemporaryDirectory() as tmp:
+     av.CWD = tmp
+-    controlla("mancano 8 righe" in av.attributi_mancanti(), "C511 p.25: senza .gitattributes avviso con le 8 righe")
++    controlla("mancano 9 righe" in av.attributi_mancanti(), "C511 p.25: senza .gitattributes avviso con le 9 righe")
+     INSTALLA = os.path.join(os.path.dirname(HOOK), "..", "..", "docs", "kit-progetto", "installa.py")
+     if os.path.exists(INSTALLA):  # solo nel progetto fonte del kit: negli altri progetti installa.py non c'è
+         spec2 = importlib.util.spec_from_file_location("installa", INSTALLA)
+@@ -513,7 +513,7 @@ with tempfile.TemporaryDirectory() as tmp:
+         open(os.path.join(tmp, ".gitattributes"), "w").write(ins.SE_MANCANO[".gitattributes"])
+         controlla(av.attributi_mancanti() == "", "C511 p.25: il .gitattributes dell'installazione ha tutte le righe")
+     open(os.path.join(tmp, ".gitattributes"), "w").write("docs/ULTIMO-MESSAGGIO.md   merge=scorta\n")
+-    controlla("mancano 7 righe" in av.attributi_mancanti(), "C511 p.25: una riga c'è (spazi diversi), 7 mancano")
++    controlla("mancano 8 righe" in av.attributi_mancanti(), "C511 p.25: una riga c'è (spazi diversi), 8 mancano")
+ av.CWD = None
+ controlla(av.attributi_mancanti() == "" or "C511" in av.attributi_mancanti(), "repo vero letto")
+ # E391 (Risparmio 32, 18/11): la scorta della sessione precedente della MIA catena si unisce, quella di un'altra no.
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 7d6c2e0..28d8ea5 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -205,11 +205,15 @@ def scritti_con(cmd):
+ 
+ 
+ F_LAV = 'docs/lavori-in-corso/C1-sforzo-e-kit.md'
++(pathlib.Path(d) / F_LAV).write_text('# C1\n')  # lavoro.py cerca il file dal numero: deve esserci
+ for cmd, atteso in ((f"cat >> {F_LAV} <<'EOF'\nriga\nEOF\ngit add -A && git commit -q -m x", True),
+                     (f'echo x | tee -a "$CLAUDE_PROJECT_DIR"/{F_LAV}', True), (f"sed -i 's/a/b/' {F_LAV}", True),
+                     (f"python3 -c \"open('{F_LAV}', 'a').write('x')\"", True), (f'echo x >{F_LAV}', True),
++                    ("python3 -I tools/lavoro.py riga C1 'fatto' --punto 'manca'", True), ("python3 -I tools/lavoro.py punto 'C1-sforzo' x", True),
++                    ('python3 -I tools/lavoro.py salvato', False), ('python3 -I tools/lavoro.py riga C15 x', False),
+                     (f'cat {F_LAV} > /tmp/copia.md', False), (f'grep -n scelta {F_LAV} 2>&1 | head', False)):
+     controlla((F_LAV in scritti_con(cmd)) == atteso, f'03-3: «{cmd.splitlines()[0][:48]}» → {"scritto" if atteso else "non scritto"}')
++(pathlib.Path(d) / F_LAV).unlink()
+ 
+ # C575 B1: ponte preparato da `prima` (a memoria piena) e letto da `dopo`; ripiego; arrivati; tetti; aiutanti
+ def scrivi(nome, corpo):
+diff --git a/tools/test-scorta-chiavi.py b/tools/test-scorta-chiavi.py
+new file mode 100644
+index 0000000..a31cbec
+--- /dev/null
++++ b/tools/test-scorta-chiavi.py
+@@ -0,0 +1,131 @@
++#!/usr/bin/env python3
++# Chiavi e file enormi fuori dalla scorta e dai commit, e la scorta che GitHub rifiuta detta alla chat (C21, 23/12).
++# Repo finti temporanei, niente rete. Uso: python3 -I tools/test-scorta-chiavi.py · 0 = verde, 1 = rosso.
++import json
++import os
++import subprocess
++import sys
++import tempfile
++import time
++
++for x in ('CLAUDE_CODE_REMOTE_SESSION_ID', 'JONA_SCORTA_NOPUSH'):
++    os.environ.pop(x, None)
++HOOKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.claude', 'hooks')
++RAMO, errori, fatti = 'claude/prova-1', 0, 0
++GETTONE, PEM = 'ghp' + '_' + 'Ab3' * 12, '-----BEGIN ' + 'PRIVATE KEY-----\n' + 'MIIE' * 12 + '\n'
++
++
++def controlla(vero, cosa, mostra=''):
++    global errori, fatti
++    fatti += 1
++    if not vero:
++        errori += 1
++        print('FALLITA:', cosa, str(mostra)[-300:])
++
++
++def git(dove, *cosa):
++    return subprocess.run(['git', *cosa], cwd=dove, capture_output=True, text=True, timeout=60).stdout.strip()
++
++
++def scrivi(dove, rel, testo):
++    os.makedirs(os.path.dirname(os.path.join(dove, rel)) or dove, exist_ok=True)
++    with open(os.path.join(dove, rel), 'w', encoding='utf-8') as f:
++        f.write(testo)
++
++
++with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
++    origine, r = os.path.join(tmp, 'origin.git'), os.path.join(tmp, 'r')
++    git(tmp, 'init', '-q', '--bare', origine)
++    git(tmp, 'clone', '-q', origine, r)
++    for k, v in (('user.name', 'P'), ('user.email', 'p@example.com'), ('commit.gpgsign', 'false')):
++        git(r, 'config', k, v)
++    git(r, 'checkout', '-q', '-b', RAMO)
++    scrivi(r, 'a.txt', 'uno\n')
++    scrivi(r, 'web/.env.production', 'VITE_NOME=app\n')  # già nel ramo: scelta fatta prima, non si tocca
++    scrivi(r, 'tools/prova.py', f'FINTA = "{GETTONE}"\n')
++    git(r, 'add', '-A')
++    git(r, 'commit', '-q', '-m', 'base')
++    git(r, 'push', '-q', '-u', 'origin', RAMO)
++    ambiente = dict(os.environ, CLAUDE_PROJECT_DIR=r, PROVA_TOKEN='valore-segreto-lungo-1234567890')
++
++    def hook(nome, arg='', **dati):
++        x = subprocess.run([sys.executable, '-I', os.path.join(HOOKS, nome), *([arg] if arg else [])], cwd=r, input=json.dumps(dati), text=True,
++                           capture_output=True, env=ambiente, timeout=90)
++        return x.stdout + x.stderr
++
++    def in_scorta():
++        """I file della scorta, letti da GitHub finto, quando è arrivata l'ultima."""
++        for _ in range(60):
++            mia = git(r, 'for-each-ref', '--format=%(objectname)', 'refs/scorta-principale')
++            if mia and mia in git(origine, 'for-each-ref', '--format=%(objectname)', 'refs/heads'):
++                return git(origine, 'ls-tree', '-r', '--name-only', mia).split('\n'), mia
++            time.sleep(0.2)
++        return [], ''
++
++    cattivi = {'.env': 'A=1\n', '.env.local': 'A=1\n', 'conf/service-account.json': '{}', 'k/server.pem': 'x\n', 'k/id_rsa': 'x\n',
++               'nota.md': f'chiave {GETTONE[:-1]}X\n', 'k/privata.txt': PEM, 'log.txt': 'uso valore-segreto-lungo-1234567890\n'}
++    buoni = {'.env.example': 'A=\n', 'docs/ambiente.md': 'metti la chiave in .env\n', 'chiavi.md': 'le chiavi non stanno nei file\n',
++             'web/.env.production': 'VITE_NOME=app2\n', 'tools/prova.py': f'# uno\nFINTA = "{GETTONE}"\n'}
++    for rel, testo in {**cattivi, **buoni}.items():
++        scrivi(r, rel, testo)
++    with open(os.path.join(r, 'video.mp4'), 'wb') as f:
++        f.truncate(96_000_000)
++    hook('scorta.py', 'stop')
++    dentro, punta = in_scorta()
++    controlla(not [x for x in (*cattivi, 'video.mp4') if x in dentro], 'chiavi e file enormi fuori dalla scorta', [x for x in cattivi if x in dentro])
++    controlla(all(git(origine, 'show', f'{punta}:{x}') == t.strip() for x, t in buoni.items()), 'gli altri file ci sono, come sono adesso', dentro)
++    controlla(git(r, 'status', '--porcelain') and all(os.path.exists(os.path.join(r, x)) for x in cattivi), 'i file sul disco non si toccano')
++    detto = hook('scorta.py', 'msg', prompt='ciao')
++    controlla('FUORI DALLA SCORTA' in detto and '.env (è un file di chiavi)' in detto and GETTONE[:20] not in detto, 'la chat lo sa, senza la chiave', detto)
++    controlla('FUORI DALLA SCORTA' not in hook('scorta.py', 'msg', prompt='ancora'), 'detto una volta sola')
++
++    def ferma(comando):
++        x = hook('guardia.py', tool_name='Bash', tool_input={'command': comando})
++        return 'C21' in x and '"deny"' in x
++    for x in ('git add -A && git commit -m "x"', 'git add . && git commit -m x', 'git add .env', "git add 'k/id_rsa' a.txt", 'git -C . add --all'):
++        controlla(ferma(x), f'fermato: {x}')
++    for x in ('git add docs/ambiente.md && git commit -m "x"', 'git status', 'git commit -m "tolgo .env"', 'git push', 'cat .env.example', 'git log -p -- a.txt'):
++        controlla(not ferma(x), f'passa: {x}')
++    for x in (*cattivi, 'video.mp4'):
++        os.remove(os.path.join(r, x))
++    controlla(not ferma('git add -A && git commit -m "x"'), 'senza chiavi passa')
++    scrivi(r, 'a.txt', f'{GETTONE[:-1]}Z\n')
++    controlla(ferma('git commit -am "x"') and ferma('git commit --all -m x'), 'chiave in un file che c\'è già, con commit -a')
++    git(r, 'commit', '-q', '-am', 'con la chiave')
++    controlla(ferma('git push origin HEAD'), 'chiave in un commit non mandato: il push è fermato')
++    git(r, 'reset', '-q', '--soft', 'HEAD~1')
++    scrivi(r, '.claude/progetto.json', json.dumps({'chiavi_ok': ['a.txt']}))
++    controlla(not ferma('git add -A && git commit -m "x"'), 'file voluto: passa')
++    scrivi(r, '.claude/progetto.json', '[1]')
++    controlla(ferma('git add -A && git commit -m "x"'), 'progetto.json storto: il controllo resta')
++    scrivi(r, 'a.txt', 'uno\n')
++    os.remove(os.path.join(r, '.claude', 'progetto.json'))
++
++    gancio, ko = os.path.join(origine, 'hooks', 'pre-receive'), os.path.join(r, '.git', 'scorta-ko')
++    scrivi(origine, 'hooks/pre-receive', '#!/bin/sh\necho "error: GH013: Repository rule violations found" >&2\nexit 1\n')
++    os.chmod(gancio, 0o755)
++
++    def aspetta(c_e):
++        fine = time.time() + 20
++        while os.path.exists(ko) != c_e and time.time() < fine:
++            time.sleep(0.2)
++        return os.path.exists(ko) == c_e
++    scrivi(r, 'b.txt', 'due\n')
++    hook('scorta.py', 'stop')
++    controlla(aspetta(True), 'il rifiuto resta scritto')
++    detto = hook('scorta.py', 'msg', prompt='vai')
++    controlla('SCORTA NON ARRIVA' in detto and 'GH013' in detto, 'GitHub rifiuta: la chat lo sa, col perché', detto)
++    os.remove(gancio)
++    hook('scorta.py', 'stop')
++    controlla(aspetta(False) and 'NON ARRIVA' not in hook('scorta.py', 'msg', prompt='ok'), 'torna a funzionare: avviso finito')
++    git(r, 'remote', 'set-url', 'origin', 'http://127.0.0.1:9/niente.git')
++    scrivi(r, 'b.txt', 'tre\n')
++    hook('scorta.py', 'stop')
++    controlla(aspetta(True) and 'NON ARRIVA' not in hook('scorta.py', 'msg', prompt='e ora'), 'rete giù da poco: non lo dice')
++    if os.path.exists(ko):
++        dati = json.load(open(ko, encoding='utf-8'))
++        json.dump(dict(dati, da=time.time() - 1200), open(ko, 'w', encoding='utf-8'))
++    detto = hook('scorta.py', 'msg', prompt='e adesso')
++    controlla('SCORTA NON ARRIVA' in detto and 'non risponde' in detto, 'rete giù da 20 minuti: lo dice', detto)
++print(f'ERRORI: {errori}' if errori else f'OK scorta-chiavi: {fatti} controlli')
++sys.exit(1 if errori else 0)
