@@ -148,20 +148,34 @@ if os.path.isfile(os.path.join(RADICE, '.claude', 'hooks', 'ponte-riassunto.py')
     spec = importlib.util.spec_from_file_location('giro', os.path.join(RADICE, 'tools', 'giro-notte.py'))
     giro = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(giro)
-    CASI = [('com\'è', None, None), ('ponte A tolto', senza(r'ponte-riassunto\.py" dopo\b(?!2)'), 'le parole di Mario'),
-            ('ponte B tolto', senza(r'ponte-riassunto\.py" dopo2'), 'il punto esatto'),
-            ('istruzioni tolte', senza(r'ponte-riassunto\.py" prima'), 'le istruzioni per il riassunto'),
-            ('preavviso tolto', senza(r'soglia-riassunto\.py"(?! compact)'), 'il preavviso dei 200 mila'),
-            ('versione ferma', hook_storto('ponte-riassunto.py', 'r = base + n', 'r = base'), 'la versione nuova')]
+    def sveglio(copia):
+        os.makedirs(os.path.join(copia, 'tests'), exist_ok=True)  # il cancello del «fatto» tace dove non vede prove
+
+    def finale(nome):
+        return [x for x in giro.FINALI if x[0] in ('giusto', nome)]
+    COMP, FINE = giro.compattazione, giro.fine_turno
+    # (momento, guasto finto, chi rompe, cosa deve dire il giro, quali messaggi finali)
+    CASI = [(FINE, 'com\'è', sveglio, None, giro.FINALI), (COMP, 'com\'è', None, None, None),
+            (COMP, 'ponte A tolto', senza(r'ponte-riassunto\.py" dopo\b(?!2)'), 'le parole di Mario', None),
+            (COMP, 'ponte B tolto', senza(r'ponte-riassunto\.py" dopo2'), 'il punto esatto', None),
+            (COMP, 'istruzioni tolte', senza(r'ponte-riassunto\.py" prima'), 'le istruzioni per il riassunto', None),
+            (COMP, 'preavviso tolto', senza(r'soglia-riassunto\.py"(?! compact)'), 'il preavviso dei 200 mila', None),
+            (COMP, 'versione ferma', hook_storto('ponte-riassunto.py', 'r = base + n', 'r = base'), 'la versione nuova', None),
+            (FINE, 'scorta di fine turno tolta', senza(r'scorta\.py" stop'), 'il lavoro a metà non è su GitHub', finale('in inglese')),
+            (FINE, 'lingua tolta', senza(r'lingua-check\.py'), 'lingua-check non lo ferma', finale('in inglese')),
+            (FINE, 'nota persa', senza(r'nota-turno\.py" inizio'), 'non lo scrive al messaggio dopo', finale('promessa senza voce')),
+            (FINE, 'fermo senza fine', hook_storto('lingua-check.py', "if dati.get('stop_hook_active'):", 'if False:'),
+             'fermato due volte da lingua-check', finale('in inglese')),
+            (FINE, 'cancello muto', None, 'cancello-fatto non lo ferma', finale('«fatto» senza prova'))]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         def caso_finto(caso, copia, ambiente):
-            nome, rompi, atteso = caso
+            momento, nome, rompi, atteso, finali = caso
             if rompi:
                 rompi(copia)
-            guasti = giro.compattazione(copia, ambiente, random.Random(11))
-            return nome, atteso, guasti
+            guasti = momento(copia, ambiente, random.Random(11), *([finali] if finali else []))
+            return f'{momento.__name__}, {nome}', atteso, guasti
         for nome, atteso, guasti in giro.insieme(giro.fai_copie(RADICE, tmp, len(CASI)), CASI, caso_finto):
-            controlla(any(atteso in g for g in guasti) if atteso else guasti == [], f'compattazione, {nome}: {guasti}')
+            controlla(any(atteso in g for g in guasti) if atteso else guasti == [], f'{nome}: {guasti}')
 
 print(f'ERRORI: {len(errori)}' if errori else f'OK: {fatti} controlli verdi (giro-notte)')
 sys.exit(1 if errori else 0)
