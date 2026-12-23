@@ -192,7 +192,7 @@ def difese_rotte(base):
     if not errori:
         return ""
     return (f"⚠️ DIFESE DEL PROGETTO: {len(errori)} voci non attive o lente ({errori[0]}). Correggi `.claude/progetto.json` › "
-            "\"difese\"; prova: python3 -I tools/test-guardia.py")
+            "\"difese\"; prova: python3 -I tools/test-guardia.py --difese")
 
 
 def controlla(base):
