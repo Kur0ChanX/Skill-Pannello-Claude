@@ -9,7 +9,7 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 FOTO, storto = m.giro.MOMENTI['foto e misure'], m.hook_storto
 # Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
-APERTI = ('misura', 'foto da mandare', 'grafica cambiata')
+APERTI = ()
 TUTTI = ('misura', 'foto da mandare', 'prima e dopo', 'grafica cambiata', 'foto mai chiesta', 'foto non da chiedere', 'la guardo io')
 
 

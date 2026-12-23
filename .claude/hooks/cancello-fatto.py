@@ -27,7 +27,8 @@ from datetime import datetime
 FUORI = ('docs/', 'archivio/', '.claude/', 'node_modules/', 'dist/', '.git/')
 STRUMENTI_SCRITTURA = ('Edit', 'Write', 'MultiEdit', 'NotebookEdit')
 PROVA = re.compile(r'\b(vitest|playwright\s+test|pytest|node\s+--test|npm\s+(run\s+)?(test|prove[\w:-]*)\b|npm\s+t\b'
-                   r'|emulators:exec|tools/test-[\w-]+\.py|go\s+test|cargo\s+test)')
+                   r'|emulators:exec|claude\s+plugin\s+test|tools/test-[\w-]+\.py|go\s+test|cargo\s+test)')
+PROVA_ACCANTO = re.compile(r'(^|/)(test[-_][^/]+|[^/]+[._-](test|spec)\.\w+)$')
 FALLITA = re.compile(r'\b\d+\s+failed\b|\bFAILED\b|\bFALLITA\b|Tests?\s+\d+\s+failed|\bfailures?:\s*[1-9]', re.I)
 ZERO_FALLITE = re.compile(r'\b0\s+failed\b', re.I)  # «0 failed» = riuscita (C469 fase 2, rapporto 14 voce 16)
 
@@ -95,9 +96,13 @@ def ha_prove(progetto):
     try:
         with open(os.path.join(progetto, 'package.json'), encoding='utf-8') as f:
             script = json.load(f).get('scripts') or {}
-        return any(k == 'test' or k.startswith('prove') for k in script)
-    except Exception:
-        return False
+        if any(k == 'test' or k.startswith('prove') for k in script):
+            return True
+    except Exception:  # noqa: BLE001 (niente package.json: si guarda accanto al codice)
+        pass
+    # C21 (23/12, trovato dal giro del kit): le prove possono stare accanto al codice, dentro le zone (es. `x.test.ts`)
+    scelte = zone(progetto) or ()
+    return bool(scelte) and any(PROVA_ACCANTO.search(f) for f in git_righe(progetto, 'ls-files', '--', *scelte))
 
 
 def prova_in_corso():

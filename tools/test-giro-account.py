@@ -9,7 +9,7 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 ACCOUNT, storto, senza = m.giro.MOMENTI['cambio di account'], m.hook_storto, m.senza
 # Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
-APERTI = ('cambio pulito', 'token finiti', 'altra catena', 'punto lungo', 'terza chat', 'senza iscriversi')
+APERTI = ()
 TUTTI = ('cambio pulito', 'token finiti', 'nome scritto', 'altra catena', 'punto lungo', 'terza chat', 'senza iscriversi', 'senza rete')
 CASI = [
     *((ACCOUNT, f'com\'è: {x}', None, None, (x,)) for x in TUTTI if x not in APERTI),

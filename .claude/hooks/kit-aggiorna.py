@@ -16,7 +16,7 @@ Due righe in .claude/settings.json:
 Nella casa (c'è `casa/elenco.txt`), con `docs/kit-progetto/KIT-FERMO.txt` o senza `.git`: esce subito, in silenzio.
 MAI: push, cambio di ramo, `git add` di un file che non ha scritto installa-kit.py, rete diversa dalla casa e da
 `origin`, scritture fuori dai file del kit e dal suo stato. Stato (mai nel repo, sparisce col contenitore) in
-`.git/kit-aggiorna/`: stato.json (controllo, riprove, tentativi, aspetta, detti), lucchetto, in-corso, da-dire.txt.
+`.git/kit-aggiorna/`: stato.json (controllo, riprove, tentativi, aspetta, detti), lucchetto, in-corso, da-dire.txt, rosse.txt.
 Tempo: 540 secondi in tutto, e un tetto per pezzo (TETTI); rimettere e chiudere hanno un tempo loro; a 600 muore comunque.
 Il LAVORO si stacca dal processo che lo lancia (un figlio con una sessione sua) e l'hook torna subito: un hook «async»
 muore quando Claude Code esce (prova dal vivo (d) del 20/12, `claude -p`), e un lavoro morto a metà ferma quel kit.
@@ -30,6 +30,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 
 KP = "docs/kit-progetto"
@@ -96,6 +97,7 @@ def voce(base):
 class Lavoro:
     def __init__(self, base, git, adesso=None, fonte=None, tetti=None):
         self.base, self.git_dir, self.dir = base, git, os.path.join(git, "kit-aggiorna")
+        self.righe = {}  # prova rossa → la riga che dice cosa non va
         self.inizio = time.monotonic()
         self.sfasa = (adesso - time.time()) if adesso is not None else 0
         self.env = {k: v for k, v in os.environ.items() if k not in ("KIT_URL", "RVC_KIT_URL")}
@@ -253,11 +255,12 @@ class Lavoro:
         while vive or (coda and time.monotonic() < fine):
             while coda and len(vive) < int(self.tetti["insieme"]) and time.monotonic() < fine:
                 n = coda.pop(0)
+                detto = tempfile.TemporaryFile()  # ciò che la prova scrive: se è rossa si dice la riga (E99)
                 vive.append((n, subprocess.Popen([sys.executable, "-I", n], cwd=self.base, env=ambiente,
-                                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), time.monotonic()))
+                                                 stdout=detto, stderr=subprocess.STDOUT), time.monotonic(), detto))
             time.sleep(0.05)
             for v in list(vive):
-                n, p, t0 = v
+                n, p, t0, detto = v
                 uscita = p.poll()
                 if uscita is None and (time.monotonic() - t0 > self.tetti["una"] or time.monotonic() > fine):
                     p.kill()
@@ -268,7 +271,18 @@ class Lavoro:
                     vive.remove(v)
                     if uscita != 0:
                         rosse.append(n)
+                        if tetto == "prove":  # non il rilancio col kit di prima
+                            self.riga_rossa(n, detto)
         return rosse, lente + coda
+
+    def riga_rossa(self, n, detto):
+        """La prima riga che dice cosa non va, per l'avviso; le ultime 40 righe in .git/kit-aggiorna/rosse.txt."""
+        detto.seek(0)
+        righe = [r for r in detto.read().decode("utf-8", "replace").splitlines() if r.strip()]
+        male = [r.strip() for r in righe if re.match(r"\s*(ERR\b|FALLIT|ROSS|KO\b|\w*Error\b)", r)] or [r.strip() for r in righe[-1:]]
+        with open(os.path.join(self.dir, "rosse.txt"), "a" if self.righe else "w", encoding="utf-8") as f:
+            f.write(f"── {n}\n" + "\n".join(righe[-40:]) + "\n")
+        self.righe[os.path.basename(n)] = male[0][:200] if male else "esce senza dire niente"
 
     # ── il lavoro ──
     def lavora(self):
@@ -432,6 +446,9 @@ class Lavoro:
             if anche and not lente:
                 coda = (f" {', '.join(os.path.basename(p) for p in anche)}: rosse anche col kit di prima: non è colpa del "
                         f"kit; corrette, togli la riga da {os.path.basename(ESITO_KIT)}.")
+        if self.righe and not tempo:  # E99: senza la riga nessuno sa cosa correggere
+            coda = (" Riga rossa: " + " · ".join(f"{n}: «{r}»" for n, r in list(self.righe.items())[:3])
+                    + " (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit)." + coda)
         cosa = f"tempo finito {LENTE_MAX} volte ({tempo})" if tempo else f"prove del kit rosse ({motivo})"
         self.dire(f"annullo:{kit}:{int(self.ora())}", f"KIT {n} NON installato: {cosa}; rimesso il kit di prima, qui si "
                                     f"aspetta il kit dopo. {ATTENZIONE}{coda}")

@@ -9,7 +9,7 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 PROMESSE, storto, senza = m.giro.MOMENTI['promesse e richieste'], m.hook_storto, m.senza
 # Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
-APERTI = ('stesso minuto', 'chat morta', 'promessa tolta', 'promessa chiusa')
+APERTI = ()
 TUTTI = ('stesso minuto', 'fino in fondo', 'voce tolta', 'chat morta', 'due chat insieme', 'promessa', 'promessa tolta', 'promessa chiusa')
 CASI = [
     *((PROMESSE, f'com\'è: {x}', None, None, (x,)) for x in TUTTI if x not in APERTI),

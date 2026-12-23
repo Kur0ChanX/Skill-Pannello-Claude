@@ -129,6 +129,7 @@ def finali(registro):
 # C20 (Mario 22/12 «la domanda mi interessa in fondo alla pagina»): un link apre la chat sull'ultimo messaggio; se la chat
 # scrive ancora dopo una domanda senza risposta, il messaggio si chiude con la domanda in breve, coi numeri già letti.
 ANCORA = re.compile(r'^[\s>*_]*🔁[\s*_]*ANCORA APERTA\b.*(?:\n(?!\s*(?:───|⚙️|⚠️)).*)*', re.M)
+SENZA_PAGINA = re.compile(r'\(\s*non è nella pagina[^)]*\)')  # sennò la domanda in fondo diceva questo e non di cosa parla (23/12)
 RIPETE = re.compile(r'🔁|te la ripropongo|la più importante fra le altre|una rimasta indietro')
 
 
@@ -147,14 +148,17 @@ def ancora_aperte(gitdir, progetto):
     out, dentro = [], None
     for r in str(ultime.get('testo') or '').split('\n'):
         r = re.sub(r'[*_`>]', '', r).strip().lstrip('-• ')
-        m = re.match(r'(?:🔁\s*)?DOMANDA\b\s*(?:B(\d+))?(.*)', r)
+        m = re.match(r'(?:🔁\s*)?(?:DOMANDA\b|ANCORA APERTA\s*·)\s*(?:B(\d+))?(.*)', r)  # la seconda è spesso già in breve (23/12)
         if m:
-            dentro = {'n': m[1], 'titolo': RIPETE.sub('', m[2]).strip(' ·🛑❗️'), 'scelte': []} if m[1] in aperte else None
-            out += [dentro] if dentro else []
+            dentro = {'n': m[1], 'titolo': SENZA_PAGINA.sub('', RIPETE.sub('', m[2])).strip(' ·🛑❗️'), 'scelte': []} if m[1] in aperte else None
+            out += [dentro] if dentro and dentro['n'] not in [d['n'] for d in out] else []
         elif dentro and r.startswith('📌') and not dentro['titolo']:
-            dentro['titolo'] = re.sub(r'^📌\s*(?:Di cosa parliamo:)?\s*', '', r)[:110]
+            t = re.sub(r'^📌\s*(?:Di cosa parliamo:)?\s*', '', r)
+            dentro['titolo'] = t if len(t) <= 110 else t[:110].rsplit(' ', 1)[0].rstrip(' ,;:.') + '…'
         elif dentro and re.match(r'\d+ · ', r):
             dentro['scelte'].append('- ' + re.split(r'\s*(?:👍|👎|Pro:|Contro:)', r)[0].rstrip(' .'))
+        elif dentro and r.startswith('💡') and (m := re.search(r'\bla (\d+)\b', r)):  # il consiglio resta sulla sua scelta
+            dentro['scelte'] = [x + ' (consiglio)' if x.startswith(f'- {m[1]} · ') and '(consiglio)' not in x else x for x in dentro['scelte']]
     return '\n\n'.join(f"**🔁 ANCORA APERTA · B{d['n']} · {d['titolo']}**\n" + '\n'.join(d['scelte']) for d in out)
 
 

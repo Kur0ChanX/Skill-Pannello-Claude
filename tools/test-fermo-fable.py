@@ -66,6 +66,27 @@ def prova():
             st = m.leggi(s2)
             controlla(st.get("cambio") == "claude-opus-5-5" and int(st.get("quando") or 0) > 0, "cambio salvato con l'ora")
             controlla(m.motore_ora(s2, st) == "claude-opus-5-5", "il cambio di Mario vince sul registro")
+            # C21: dopo il cambio vale chi risponde davvero (limite finito, motore occupato), dal messaggio dopo
+            def storia(*righe):
+                f = os.path.join(base, "storia.jsonl")
+                with open(f, "w", encoding="utf-8") as fh:
+                    for minuto, chi in righe:
+                        ora = f"2026-12-23T10:{minuto:02d}:00.000Z"
+                        fh.write(json.dumps({"type": "user", "timestamp": ora, "message": {"role": "user", "content": "vai"}} if chi == "mario" else
+                                            {"type": "user", "timestamp": ora, "message": {"role": "user", "content": [{"type": "tool_result", "content": "ok"}]}}
+                                            if chi == "strumento" else
+                                            {"type": "assistant", "timestamp": ora, "message": {"role": "assistant", "model": chi, "content": []}}) + "\n")
+                return {"session_id": "x", "transcript_path": f}
+            F, O, alle10 = "claude-fable-5-2", "claude-opus-5-6", 1798020600  # 23/12 10:10 UTC
+            scelta = {"cambio": F, "quando": alle10}
+            for nome_, righe, atteso in (
+                    ("nessuna risposta dopo il cambio: il cambio", ((1, "mario"), (2, O), (11, "mario")), F),
+                    ("risponde un altro motore: quello", ((1, "mario"), (2, O), (11, "mario"), (12, O)), O),
+                    ("… anche a metà lavoro, dopo uno strumento", ((11, "mario"), (12, F), (13, "strumento"), (14, O), (15, "strumento")), O),
+                    ("… e al messaggio dopo", ((11, "mario"), (12, O), (20, "mario")), O),
+                    ("cambio a metà risposta: quella risposta non conta", ((1, "mario"), (11, O), (12, "mario")), F),
+                    ("righe di sistema «<synthetic>»: saltate", ((11, "mario"), (12, F), (13, "<synthetic>")), F)):
+                controlla(m.motore_ora(storia(*righe), scelta) == atteso, "C21 · " + nome_)
             # 4. Il modo tolto il 21/12 (C17 Q5) non fa più nulla.
             controlla(hook(base, "inizio", dict(s, prompt="[AVVIO] ciao")) == "", "modo «inizio»: muto")
         finally:

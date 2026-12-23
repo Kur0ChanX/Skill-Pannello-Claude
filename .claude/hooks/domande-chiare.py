@@ -503,7 +503,8 @@ def main():
                 prima = json.load(f)
         except Exception:
             prima = {}
-        if prima.get('segno') == segno and simile(prima.get('testo', ''), b):
+        # solo la parte nuova: le vecchie in breve si ripetono apposta, e facevano sembrare ripetuta una domanda nuova (23/12)
+        if prima.get('segno') == segno and simile(parte_nuova(prima.get('testo') or '') or '', parte_nuova(b) or ''):
             if di_forma('Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l\'hai già fatta e Mario '
                   'non ha scritto dopo. Al posto del blocco «❓» metti la forma breve («🔁 ANCORA APERTA», la dà '
                   'tools/fine-turno.py): intera si rifà solo se Mario scrive d\'altro.', dati):

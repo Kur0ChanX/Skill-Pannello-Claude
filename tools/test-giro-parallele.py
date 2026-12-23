@@ -9,7 +9,7 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 PARALLELE, storto, senza = m.giro.MOMENTI['chat parallele'], m.hook_storto, m.senza
 # Guasto vero trovato dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
-APERTI = ('stesso numero di domanda',)
+APERTI = ()
 TUTTI = ('apre una chat', 'nasce parallela', 'due parallele', 'stesso numero di voce', 'stesso numero di domanda', 'scorte unite', 'altri rami', 'aiutanti',
          'file fra chat')
 CASI = [

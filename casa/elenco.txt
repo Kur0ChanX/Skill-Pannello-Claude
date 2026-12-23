@@ -173,6 +173,7 @@ uguale  tools/test-riproponi.py
 uguale  tools/test-riquadro-sessioni.py
 uguale  tools/test-scarica-kit.py
 uguale  tools/test-scegli-giro.py
+uguale  tools/test-scorta-chiavi.py
 uguale  tools/test-scorta-indice.py
 uguale  tools/test-scorta-registro.py
 uguale  tools/test-scorta-voce.py

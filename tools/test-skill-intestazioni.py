@@ -63,9 +63,15 @@ def controlla(ok, nome):
     errori += 0 if ok else 1
 
 
+# E99: nei progetti si guardano solo i file del kit (INSTALLATO.txt): per un file solo loro il kit si annullava. None = casa: tutti
+_lista = os.path.join(QUI, "docs", "kit-progetto", "INSTALLATO.txt")
+DEL_KIT = {r.split(None, 2)[2].strip() for r in open(_lista, encoding="utf-8") if len(r.split(None, 2)) == 3
+           and not r.startswith("e3b0c442")} if os.path.isfile(_lista) and not os.path.isfile(os.path.join(QUI, "casa", "elenco.txt")) else None  # e3b0c442 = tolto dal kit, tenuto dal progetto
 nostre = []
 for s in sorted(glob.glob(os.path.join(QUI, ".claude", "skills", "*", "SKILL.md"))):
     n = os.path.basename(os.path.dirname(s))
+    if DEL_KIT is not None and f".claude/skills/{n}/SKILL.md" not in DEL_KIT:
+        continue
     nostre.append(n)
     m = re.match(r"---\n(.*?)\n---\n", open(s, encoding="utf-8").read(), re.S)
     y = intestazione(m.group(1)) if m else None

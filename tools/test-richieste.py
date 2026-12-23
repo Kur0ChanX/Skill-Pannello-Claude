@@ -96,6 +96,10 @@ git("add", "-A")
 git("commit", "-q", "-m", "blu", data="2026-12-21T12:00:00+01:00")
 sha = git("rev-parse", "HEAD")
 c, u = r("riga", "21/12 10:10", "fatta", "stesso minuto", "commit " + sha[:10])
+controlla(c == 1 and "2 messaggi" in u and "1/2" in u, "due messaggi nello stesso minuto, un esito solo: rifiutato", u)
+r("riga", "21/12 10:10", "2/2", "niente", "secondo messaggio", "prova del test")
+controlla("10:10 · 1 esiti su 2" in r("mancano")[1], "… chiuso uno, l'altro manca ancora", r("mancano")[1])
+c, u = r("riga", "21/12 10:10", "1/2", "fatta", "stesso minuto", "commit " + sha[:10])
 controlla(c == 0, "prova con un commit del ramo", u)
 scrivi("app.md", "Il tasto nuovo c'è già da prima.\n")
 c, u = r("verifica")
@@ -143,7 +147,7 @@ controlla(p[1:6] == ["1. 19/12 · «quella vecchia» · in coda · urgente", "2.
                      "3. 21/12 · «metti il logo» · in coda", "4. 21/12 · «la terza cosa» · in coda · dopo",
                      "5. 21/12 · «un'altra cosa» · in attesa di te: B381"],
           "coda: urgente, poi a metà prima del nuovo, poi le vecchie, «dopo», e in fondo quelle che aspettano Mario", p[1:6])
-controlla(p[6].startswith("✅ Chiuse: 1 fatte · 1 c'erano già · 1 ritirate da te · 2 domande e saluti") and "ancora da guardare: 1" in p[7] and p[8] == "🧭 Giro del passato: manca carte e app", "piano: le chiuse in una riga, i messaggi da guardare", p[6:])
+controlla(p[6].startswith("✅ Chiuse: 1 fatte · 1 c'erano già · 1 ritirate da te · 3 domande e saluti") and "ancora da guardare: 1" in p[7] and p[8] == "🧭 Giro del passato: manca carte e app", "piano: le chiuse in una riga, i messaggi da guardare", p[6:])
 controlla(r("verifica")[0] == 0 and r("conto")[1].splitlines()[1:] == p[1:6], "il blocco di fine messaggio è la stessa coda")
 c, u = r("riga", "21/12 10:11", "unita", "questa nessuno l'ha guardata", "21/12 23:59")
 controlla(c == 1 and "unirla" in u, "unita a un messaggio senza righe: rifiutata", u)
@@ -181,11 +185,34 @@ scrivi("docs/CHI-FA-COSA.md", CATENE % f"session_{ALTRA}xyz")
 controlla(r("prossima", chi=ALTRA)[1] == "20/12 · «voce di un'altra chat» · in coda", "chat di un'altra catena: solo le sue voci", r("prossima", chi=ALTRA))
 scrivi("docs/CHI-FA-COSA.md", CATENE % f"session_{IO}xyz, prima session_{ALTRA}xyz")
 controlla(r("prossima")[1] == "20/12 · «voce di un'altra chat» · in coda", "chat morta: la nuova della stessa catena prende le sue voci", r("prossima"))
+with open(os.path.join(P, "archivio", "messaggi-mario", "2026-12.md"), "a", encoding="utf-8") as f:
+    f.write(f"\n## 2026-12-21 21:50 · {ALTRA}\nultima richiesta mai guardata\n")
+controlla("21:50" in r("mancano")[1], "chat morta: i suoi messaggi mai guardati li vede subito la nuova, non dopo 24 ore", r("mancano")[1])
 controlla(r("prossima", chi=ALTRA) == (0, ""), "… e la vecchia, se torna, non fa lo stesso lavoro due volte", r("prossima", chi=ALTRA))
 os.remove(os.path.join(P, "docs", "CHI-FA-COSA.md"))
 controlla(r("riga", "20/12 09:02", "dopo", "cambia i colori", "20/12 09:01")[0] == 1, "due voci che si aspettano a vicenda: rifiutata")
 controlla(r("riga", "20/12 09:02", "dopo", "cambia i colori", "20/12 23:59")[0] == 1, "aspetta una voce che non c'è: rifiutata")
 scrivi("docs/richieste/2026-12-" + IO + ".md", open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), encoding="utf-8").read() + f"2026-12-20 09:02 · {IO} · 1/1 · niente · «cambia i colori» · non serve più · v9\n")
 controlla(r("prossima")[1] == "20/12 · «metti il logo» · in coda", "chiusa l'altra, la voce torna libera da sola", r("prossima"))
+
+
+def comandi_git():
+    """Quanti comandi git servono per sapere la prossima voce (il «da solo» lo chiede a ogni turno, con 10 secondi di tempo)."""
+    traccia = os.path.join(T, "traccia")
+    os.environ["GIT_TRACE2_EVENT"] = traccia
+    r("prossima")
+    del os.environ["GIT_TRACE2_EVENT"]
+    if not os.path.isfile(traccia):
+        return 0  # nessuna prova con un commit: git non parte
+    with open(traccia, encoding="utf-8") as f:
+        quanti = f.read().count('"event":"start"')
+    os.remove(traccia)
+    return quanti
+
+
+with open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), "a", encoding="utf-8") as f:
+    f.writelines(f"2026-12-20 08:{x} · {IO} · 1/1 · fatta · «cosa {x}» · prova: commit {sha}\n" for x in range(10, 40))
+quanti = comandi_git()
+controlla(0 < quanti < 5, "30 prove con un commit non vogliono 60 comandi: il tempo non cresce coi mesi", quanti)
 shutil.rmtree(T, ignore_errors=True)
 print(f"OK richieste: {n[0]} controlli")

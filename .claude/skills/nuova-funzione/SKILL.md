@@ -36,12 +36,12 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
 | **Cosa la migliorerebbe** | Un'idea in più, anche se non chiesta (poche righe). |
 
 ## 2. File da toccare sempre
-- **Testi:** ogni scritta da `t('…')`, chiave nuova in `app/src/lingue/it.js` (le altre lingue escono in italiano; EN e RO a fine versione: skill `i18n-sync`).
+- **Testi:** ogni scritta da `t('…')`, chiave nuova in `app/src/lingue/it.js` (le altre lingue escono in italiano; EN e RO a fine versione: skill `i18n-sync` del progetto, se c'è).
 - **Logica:** la parte che decide va in `app/src/logica/*.js` (provabile senza browser); il database in `app/src/dati/*.js` (con la riga di import del diario dei salvataggi, `dati/diario.js`); lo schermo in `app/src/ui/*.js`.
 - **Storico:** ogni azione lascia chi, cosa, quando (come `dati/azioni.js`: azione + evento nello stesso lotto).
 - **Regole:** `firestore.rules` + prova in `tests/regole/` (rossa prima, verde dopo; chi NON deve poter fare).
 - **Prove di unità:** `tests/<zona>.test.js` per la logica.
-- **Prove nel browser:** `tests/e2e/<zona>.spec.js` per il percorso vero (tocco → risultato, anche sul telefono dell'altro; skill `e2e-testing`).
+- **Prove nel browser:** `tests/e2e/<zona>.spec.js` per il percorso vero (tocco → risultato, anche sul telefono dell'altro; skill `e2e-testing` del progetto, se c'è).
 - **Novità della versione:** riga in «In arrivo» dello storico (skill `versioni`).
 - **Documenti:** `docs/APP.md` (come funziona) e `docs/DA-FARE.md` (nello stesso commit).
 - **Aspetto:** se cambia, foto prima/dopo e ok di Mario (skill `foto`, `design-system`, `accessibility`).

@@ -7,6 +7,8 @@ pensate da Fable: non le spunte, il titolo, il Diario, «❓ Per Fable» e il Co
 Comandi a mano (`python3 -I .claude/hooks/piano.py <modo> <file>`):
   pronto <file>     controlla la forma e mette il sigillo (solo Fable: con un altro motore il comando è negato)
   controlla <file>  0 = sigillo valido · 1 = ROTTO · 2 = senza sigillo
+  diamanti          i passi 💎 aperti di tutti i piani in docs/lavori-in-corso/ (C22): li stampa anche `inizio`, una volta,
+                    quando il motore della chat diventa Fable
   stato <file>      una riga: «senza sigillo» | «pronto · N passi aperti · primo: <nome>» | «rotto»
 E500: `stato`, `controlla` e `inizio` (al cambio di motore nella chat del sigillo) aggiungono una riga «⚠️ E500» se, a
 esecuzione non partita, dei file nominati dal piano sono cambiati dalla base del sigillo (carte e `archivio/` no).
@@ -505,10 +507,37 @@ def prima(dati):
     return ''
 
 
+def diamanti():
+    """C22: «C10: C6, C9 · C17: K20, K30», i passi 💎 non fatti di ogni piano aperto."""
+    cartella, trovati = os.path.join(progetto(), 'docs', 'lavori-in-corso'), []
+    for nome in sorted(os.listdir(cartella)) if os.path.isdir(cartella) else []:
+        aperti = [p['nome'] for p in lista_passi(blocco(leggi_testo(os.path.join(cartella, nome)) or '')) if p['segno'] == '💎' and not p['fatto']]
+        if aperti:
+            trovati.append(f'{nome.split("-")[0]}: {", ".join(aperti)}')
+    return ' · '.join(trovati)
+
+
+def fable_accesa(dati, chi):
+    """C22 (Mario 23/12): al cambio verso Fable, una volta sola, cosa può fare solo lei. Gli altri messaggi: muto."""
+    f = file_git('motore-visto', dati.get('session_id'))
+    if not f or not chi or (leggi_json(f) or {}).get('motore') == chi:
+        return ''
+    scrivi_json(f, {'motore': chi})
+    if chi != 'fable':
+        return ''
+    return ('🧠 FABLE ACCESA (C22): prima solo ciò che Opus non sa fare o farebbe male, in tutta la coda. Passi 💎 aperti: '
+            f'{diamanti() or "nessuno scritto, cercali nella coda"}. Il resto a Opus: skill fable-opus «Come passa a Opus».')
+
+
 def inizio(dati):
     ff = fermo_fable()
     chi = motore(dati, ff)
     t = ff.ripulito(dati.get('prompt')).lower()
+    accesa = fable_accesa(dati, chi)
+    return '\n'.join(x for x in (fermo_a_piano_pronto(dati, chi, t), accesa) if x)
+
+
+def fermo_a_piano_pronto(dati, chi, t):
     testi = []
     if chi != 'fable' and 'tutto con opus' in t and len(t) <= 120 and '?' not in t:
         f = file_git('piano-diamanti', dati.get('session_id'))
@@ -551,13 +580,16 @@ def inizio(dati):
                          'passo aperto e dillo a Mario.')
     else:
         testi.append(f'⏸ PIANO PRONTO (C487): il piano {file} è sigillato e Mario non ha ancora scelto il motore. Sei ancora '
-                     'Fable: NON eseguire i passi. Se Mario chiede altro, rispondi a quello. Se dice «via» o simile: una '
+                     'Fable: NON eseguire tu i passi («da solo»: aiutante Opus, skill «Come passa a Opus»). Se Mario chiede altro, rispondi a quello. Se dice «via» o simile: una '
                      'riga, «Sono ancora Fable: 1 · passo a Opus e riscrivo «via» (risparmi) · 2 · vai con Fable».')
     return '\n'.join(testi)
 
 
 def main(argomenti):
     modo = argomenti[0] if argomenti else ''
+    if modo == 'diamanti':
+        print(diamanti() or 'nessun passo 💎 aperto')
+        return 0
     if modo in ('pronto', 'controlla', 'stato'):
         if len(argomenti) < 2:
             print(f'Uso: python3 -I .claude/hooks/piano.py {modo} <file del lavoro>')

@@ -104,6 +104,24 @@ def finestra_locale():
         pass
 
 
+def solo_qui():
+    """Quel file è di questo computer: git non lo vede, anche dove il .gitignore del progetto non lo dice (C21)."""
+    try:
+        riga, p = ".claude/settings.local.json", os.path.join(BASE, ".git", "info", "exclude")
+        if not os.path.isdir(os.path.join(BASE, ".git")):
+            return
+        prima = ""
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                prima = f.read()
+        if riga not in prima.splitlines():
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "a", encoding="utf-8") as f:
+                f.write(("\n" if prima and not prima.endswith("\n") else "") + riga + "\n")
+    except Exception:
+        pass
+
+
 def misura(tp):
     """Contesto dell'ultima risposta; dopo un riassunto vale la misura di dopo (C575, 08/12: l'ultima misura nel
     registro resta quella di PRIMA finché Claude non risponde)."""
@@ -137,6 +155,7 @@ if evento == "PostToolUse" and str(data.get("tool_use_id") or "").startswith("to
 if FINESTRA < 100000:
     sys.exit(0)
 finestra_locale()
+solo_qui()
 
 sid = str(data.get("session_id") or "x").replace("/", "_")
 cartella = os.path.join(os.path.expanduser("~"), ".claude", "soglia-riassunto")

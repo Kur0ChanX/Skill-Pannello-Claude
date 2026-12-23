@@ -679,6 +679,41 @@ c = Chat(); c.mario(ON); c.mario("ferma")
 conta(G10, "«ferma» vero: resta «CHIUSO (FERMA)»",
       "CHIUSO (FERMA)" in run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 4))
 
+# 13 · contenitore nuovo (giro del kit, 23/12): la memoria in .git/da-solo non c'è più, il registro della chat sì. Prima il modo era
+# spento e nessuno lo diceva; adesso si rifà dal registro.
+G13 = "13 rinato"
+
+
+def rinasce(c, sid="S1", file_di=None):
+    """Lo stesso registro in un contenitore nuovo, senza la memoria. → (cosa dice alla sveglia, lo Stop dopo)."""
+    nuova = Chat(sid)
+    if os.path.isdir(os.path.join(c.cwd, "docs")):
+        shutil.copytree(os.path.join(c.cwd, "docs"), os.path.join(nuova.cwd, "docs"))
+    nuova.p, nuova.righe = os.path.join(nuova.cwd, f"{file_di or sid}.jsonl"), list(c.righe)
+    with open(nuova.p, "w", encoding="utf-8") as h:
+        h.write("\n".join(json.dumps(dict({"timestamp": ora(1)}, **x), ensure_ascii=False) for x in nuova.righe) + "\n")
+    return nuova, run("prompt", {"prompt": NOTIFICA, "cwd": nuova.cwd, "session_id": sid, "transcript_path": nuova.p}, 5)
+
+
+def lavorato(*messaggi, fine="Pezzo finito e salvato."):
+    c = Chat()
+    for m in messaggi:
+        c.mario(m)
+    return c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", fine))
+
+
+c, detto = rinasce(lavorato(ON).sveglia())
+conta(G13, "l'ordine torna, e il conto delle ripartenze pure", "ripartenza 2 di" in detto and "acceso fino alle" in detto)
+conta(G13, "e il fine turno chiede la sveglia", c.sveglia().stop(8))
+conta(G13, "«ferma» resta ferma", "CHIUSO (FERMA)" in rinasce(lavorato(ON, "ferma"))[1])
+CHIESTA = "❓ DOMANDE\n**DOMANDA B2**\n1 sì\n2 no"
+conta(G13, "una domanda aperta resta aperta", "IN PAUSA" in rinasce(lavorato(ON, fine=CHIESTA))[1])
+conta(G13, "anche se la sveglia è già nel registro", "IN PAUSA" in rinasce(lavorato(ON, fine=CHIESTA).aggiungi(riga("sveglia", n=9)))[1])
+conta(G13, "senza ordine riparte dal piano", "metti il logo nuovo" in rinasce(col_piano(LIBERA).aggiungi(riga("claude", "Fatto.")))[1])
+conta(G13, "il registro di un'altra chat non conta", rinasce(lavorato(ON), sid="S2", file_di="S1")[1] == "")
+c = lavorato()
+conta(G13, "chat senza messaggi di Mario: silenzio", rinasce(c)[1] == "")
+
 tutto = True
 for g, v in gruppi.items():
     ok = sum(x for _, x in v)

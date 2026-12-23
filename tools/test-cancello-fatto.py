@@ -149,6 +149,15 @@ try:
 
     os.rename(os.path.join(progetto, "package.json"), os.path.join(progetto, "package.vecchio"))
     controlla(t.esito()[0] == 0, "progetto senza prove note = silenzio")
+    # C21: prove accanto al codice, dentro le zone (niente package.json, niente tests/): il cancello si sveglia
+    accanto = subprocess.run(["git", "init", "-q"], cwd=progetto).returncode == 0 and scrivi(progetto, "app/tasto.test.ts", "x\n")
+    subprocess.run(["git", "add", "app/tasto.test.ts"], cwd=progetto, check=True)
+    controlla(t.esito()[0] == 2, "prove accanto al codice = il cancello guarda")
+    os.utime(accanto, (BASE - 60, BASE - 60))
+    t2 = Transcript(); t2.modifica(100, "app/a.js"); t2.prova(200, "claude plugin test app"); t2.finale("✅ FATTO")
+    os.remove(os.path.join(progetto, "test-results", ".last-run.json"))
+    controlla(t2.esito()[0] == 0, "«claude plugin test» riuscito = prova")
+    shutil.rmtree(os.path.join(progetto, ".git")); os.remove(accanto)
     os.rename(os.path.join(progetto, "package.vecchio"), os.path.join(progetto, "package.json"))
 
     # File cambiato con sed (niente Edit nel transcript): conta se è sporco e cambiato dopo l'inizio della sessione.

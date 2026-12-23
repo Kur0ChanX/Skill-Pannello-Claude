@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # Le prove che viaggiano col kit, nuove o cambiate dal kit prima, lanciate in un progetto finto come fa il robot
 # pubblico (E97, 23/12: verde nella casa, rossa là, perché leggeva un file di `casa/`; il Kit 124 è rimasto fermo).
+# Il progetto finto ha anche file SUOI (E99, 23/12: il Kit 124 annullato in RVC perché una prova guardava anche quelli): nessuna
+# prova del kit può essere rossa per un file che è solo del progetto.
 # Solo nella casa del kit. Uso: python3 -I tools/test-prove-nel-finto.py · 0 = verde, 1 = rosso.
 import concurrent.futures
 import os
@@ -21,6 +23,20 @@ def lancia(comando, cartella):
         return 1, 'oltre 170 secondi'
 
 
+def ospite(finto, vecchio):
+    """I file di un progetto vero, non del kit: funzioni doppie, un hook non collegato, una skill scritta a modo suo e, dappertutto,
+    il testo che il kit aveva prima (nel progetto i nomi vecchi restano)."""
+    doppia = '"""File del progetto, non del kit."""\n\n\ndef due():\n    return 1\n\n\ndef due():\n    return 2\n'
+    skill = '---\nname: ospite\ndescription: Una skill del progetto, scritta a modo suo.\n---\n# Ospite\n'
+    for p, testo in (('tools/ospite.py', doppia), ('.claude/hooks/ospite.py', doppia), ('.claude/skills/ospite/SKILL.md', skill + vecchio),
+                     ('tools/ospite/vecchio.md', vecchio), ('docs/ospite.md', vecchio),
+                     ('tools/ospite/pagina.mjs', ''.join(f'// {r}\n' for r in vecchio.splitlines()))):
+        p = os.path.join(finto, p)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'w', encoding='utf-8') as f:
+            f.write(testo)
+
+
 def giro(radice, prove):
     """→ [(prova, ultima riga)] delle rosse nel progetto finto fatto da `radice`."""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -28,6 +44,7 @@ def giro(radice, prove):
         esce, testo = lancia([*FINTO, finto], radice)
         if esce:
             return [('progetto finto', testo[-200:])]
+        ospite(finto, VECCHIO)
         prove = [p for p in prove if os.path.isfile(os.path.join(finto, p))]
         with concurrent.futures.ThreadPoolExecutor(3) as gruppo:
             esiti = list(gruppo.map(lambda p: lancia([sys.executable, '-I', p], finto), prove))
@@ -40,7 +57,13 @@ g, m, a, ora = (uscite + uscite)[1]
 toccate = subprocess.run(['git', 'log', f'--since={a}-{m}-{g} {ora} +0100', '--name-only', '--format=', '--', 'tools/test-*.py'], cwd=RADICE,
                          capture_output=True, text=True).stdout.split()
 sporche = [r[3:] for r in subprocess.run(['git', 'status', '--porcelain', '--', 'tools'], cwd=RADICE, capture_output=True, text=True).stdout.splitlines()]
-prove = sorted({p for p in toccate + sporche if re.fullmatch(r'tools/test-[\w-]+\.py', p)})
+# il testo tolto dal kit dopo l'uscita prima, e le prove che girano fra le cartelle: quelle si guardano sempre, anche se non cambiate
+base = subprocess.run(['git', 'log', '-1', '--format=%H', f'--before={a}-{m}-{g} {ora} +0100'], cwd=RADICE, capture_output=True, text=True).stdout.strip()
+VECCHIO = '\n'.join(r[1:] for r in subprocess.run(['git', 'diff', base, '--', '.claude/hooks', '.claude/skills', 'tools', 'docs/kit-progetto'], cwd=RADICE,
+                                                 capture_output=True, text=True, errors='replace').stdout.splitlines() if re.match(r'-(?!--)', r)) + '\n'
+girano = [f'tools/{n}' for n in os.listdir(os.path.join(RADICE, 'tools')) if re.fullmatch(r'test-[\w-]+\.py', n)
+          and re.search(r'os\.walk|glob\.|listdir', open(os.path.join(RADICE, 'tools', n), encoding='utf-8').read())]
+prove = sorted({p for p in toccate + sporche + girano if re.fullmatch(r'tools/test-[\w-]+\.py', p)})
 rosse = giro(RADICE, prove)
 for p, riga in rosse:
     print(f'ROSSA nel progetto finto: {p} · {riga}')
@@ -50,9 +73,12 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     subprocess.run(['git', 'clone', '-q', '--shared', RADICE, copia], check=True)
     with open(os.path.join(copia, 'tools/test-primo-messaggio.py'), 'a', encoding='utf-8') as f:
         f.write('\nopen(os.path.join(QUI, "casa", "tolti.txt")).read()\n')
-    finta = giro(copia, ['tools/test-primo-messaggio.py'])
-if [p for p, _ in finta] != ['tools/test-primo-messaggio.py']:
-    rosse.append(('guasto finto', 'una prova che legge casa/ non è uscita rossa'))
-    print('FALLITA: una prova che legge casa/ doveva essere rossa nel progetto finto:', finta)
-print(f'ERRORI: {len(rosse)}' if rosse else f'OK: {len(prove)} prove cambiate guardate nel progetto finto, più il guasto finto')
+    with open(os.path.join(copia, 'tools/test-nota-turno.py'), 'a', encoding='utf-8') as f:
+        f.write('\nimport os as _o\nassert not _o.path.exists(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "ospite.py"))\n')
+    guaste = ['tools/test-nota-turno.py', 'tools/test-primo-messaggio.py']
+    finta = giro(copia, guaste)
+if sorted(p for p, _ in finta) != guaste:
+    rosse.append(('guasto finto', 'una prova che legge casa/ o i file del progetto non è uscita rossa'))
+    print('FALLITA: una prova che legge casa/ o i file del progetto doveva essere rossa nel progetto finto:', finta)
+print(f'ERRORI: {len(rosse)}' if rosse else f'OK: {len(prove)} prove cambiate guardate nel progetto finto, più i 2 guasti finti')
 sys.exit(1 if rosse else 0)

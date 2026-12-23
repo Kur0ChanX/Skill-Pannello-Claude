@@ -167,6 +167,16 @@ def testa_coda(testo, n=900):
     return f'{testo[:n]}\n…(tagliati {len(testo) - 2 * n} caratteri)…\n{testo[-n:]}'
 
 
+def coda_lavoro(testo, n):
+    """La coda di un file del lavoro. Il punto esatto è l'ultimo paragrafo e il «PROSSIMO PASSO» sta al suo inizio: se è più
+    lungo di n si taglia in fondo, non in testa (C21: il 23/12 il ponte mostrava solo la fine, senza il prossimo passo)."""
+    testo = (testo or '').strip()
+    ultimo = re.split(r'\n\s*\n', testo)[-1]
+    if len(ultimo) > n and re.match(r'\W*PUNTO ESATTO', ultimo):
+        return ultimo[:n].rstrip() + '… (il punto continua nel file)'
+    return testo if len(testo) <= n else '…' + testo[-n:].strip()
+
+
 def cerca_chat():
     """Il modulo tools/cerca-chat.py (un posto solo per leggere il registro); None se manca."""
     try:
@@ -232,6 +242,9 @@ def file_della_chat(pz, solo_tratto=None):
         scritti.update(re.findall(r'(?:>>?|\btee\b(?:\s+-a)?)\s*[^\s;&|<>]*?(' + lavoro + ')', cmd))
         if re.search(r'\bsed\s+-i|\bwrite(?:_text)?\(', cmd):
             scritti.update(re.findall(lavoro, cmd))
+        for c in re.findall(r'\blavoro\.py["\']?\s+(?:riga|punto)\s+["\']?([\w.-]+)', cmd):  # C21: scritto con lo strumento del kit
+            scritti.update(n for n in (os.path.relpath(x, DIR) for x in glob.glob(os.path.join(DIR, 'docs', 'lavori-in-corso', glob.escape(c) + '*.md')))
+                           if not (c[-1].isdigit() and os.path.basename(n)[len(c)].isdigit()))
 
     return {n for n in scritti if not n.startswith('..')}, {n for n in letti if not n.startswith('..')}
 
@@ -517,7 +530,8 @@ def _versioni(nome):
             return max(0, int(x))
         except (TypeError, ValueError):
             return 0
-    ses = {str(k): {'base': num(d.get('base')), 'r': num(d.get('r'))}
+    ses = {str(k): dict({'base': num(d.get('base')), 'r': num(d.get('r'))}, **({'salti': [num(x) for x in d['salti']]}
+                                                                              if isinstance(d.get('salti'), list) and d['salti'] else {}))
            for k, d in (v.get('sessioni') or {}).items() if isinstance(d, dict)} if isinstance(v.get('sessioni'), dict) else {}
     if v.get('sessione') and str(v['sessione']) not in ses:
         ses[str(v['sessione'])] = {'base': num(v.get('base')), 'r': num(v.get('r'))}
@@ -572,7 +586,9 @@ def riserva_prossima(nome, sid=None, mia_catena=''):
 def versione_r(nome, n):
     """B311: versione «r<N>» della chat dopo il suo riassunto n: la sua versione di nascita + n; una chat nata col numero
     (prima del contatore) parte dall'ultima data. N non torna mai a 1 nella catena (due titoli uguali confonderebbero le
-    righe di «Aspetta Mario»); lo stesso riassunto rifatto dà lo stesso N. → (r, percorso) o None."""
+    righe di «Aspetta Mario»); lo stesso riassunto rifatto dà lo stesso N. Numeri già dati a un'altra chat della catena (l'erede
+    nata mentre questa era ferma, o la «prossima» riservata): si saltano e restano in «salti», così le sue righe non sono mie
+    (giro del kit, 23/12). → (r, percorso) o None."""
     try:
         n = int(n)
     except (TypeError, ValueError):
@@ -587,8 +603,13 @@ def versione_r(nome, n):
         base, d['prossima'] = d['prossima'], None
     else:
         base = d['r']
-    r = base + n
-    d['sessioni'][sid] = {'base': base, 'r': r}
+    mia = d['sessioni'].get(sid) or {'r': 0}
+    salti = mia.get('salti') or []
+    r = base + n + len(salti)
+    if mia['r'] < r <= d['r']:
+        salti = salti + list(range(r, d['r'] + 1))
+        r = d['r'] + 1
+    d['sessioni'][sid] = dict({'base': base, 'r': r}, **({'salti': salti} if salti else {}))
     d['r'] = max(d['r'], r)
     _salva_versioni(rel, d)
     return r, rel
@@ -818,10 +839,10 @@ def parte_b(cc, percorso, p, ripiego):
         'coda del file del lavoro', '`tail -c 1200 docs/lavori-in-corso/<C>.md`') else []
     for i, n in enumerate(scelti):
         try:
-            coda = open(os.path.join(DIR, n), encoding='utf-8').read()[-(1800 // len(scelti)):].strip()
+            coda = coda_lavoro(open(os.path.join(DIR, n), encoding='utf-8').read(), 1800 // len(scelti))
         except OSError:
             continue
-        altre.append((2 + i, 30 + i, f'CODA DI {n}:\n…{coda}', 1800 // len(scelti) + 80))
+        altre.append((2 + i, 30 + i, f'CODA DI {n}:\n{coda}', 1800 // len(scelti) + 120))
     if p.get('indice'):
         altre.append((0, 10, p['indice'], 1500))
     else:
@@ -921,10 +942,21 @@ def chiave_catena(nome):
     return 'main' if t == 'principale' else t  # B378: due nomi, una catena
 
 
+def contatori():
+    """[(nome, id corti)] dai contatori delle versioni (.claude/riassunti/): li scrive il titolo da solo, anche per una chat
+    che non si è mai messa nella tabella (C21: il 23/12 due sessioni su tre di questo ramo non c'erano)."""
+    try:
+        nomi = sorted(f[:-5].replace('-', ' ') for f in os.listdir(os.path.join(DIR, '.claude', 'riassunti')) if f.endswith('.json'))
+    except OSError:
+        return []
+    return [(n, [s[:12] for s in (_versioni(n)[1] or {}).get('sessioni', {}) if len(s) >= 10]) for n in nomi]
+
+
 def catena_vera(nome):
-    """(nome scritto nella tabella, id corti delle sessioni) della catena di <nome>; (None, None) se non c'è."""
+    """(nome vero, id corti delle sessioni) della catena di <nome>, da tabella e contatori insieme; (None, None) se non c'è."""
     k = chiave_catena(nome)
-    return next(((n, ids) for n, ids in tabella_catene() if k and chiave_catena(n) == k), (None, None))
+    trovate = [(n, ids) for n, ids in tabella_catene() + contatori() if k and chiave_catena(n) == k]
+    return (trovate[0][0], list(dict.fromkeys(i for _, ids in trovate for i in ids))) if trovate else (None, None)
 
 
 def sessioni_catena(nome):
@@ -950,6 +982,14 @@ def da_riprendere(mia):
 MESSAGGI = 'archivio/messaggi-mario'  # registro dei messaggi di Mario, un file al mese: AAAA-MM.md
 
 
+def messaggi_ed_attese(base, scorte, ids):
+    """Gli ultimi 3 messaggi nel ramo e quelli rimasti solo nelle scorte (al massimo 8): la chat è finita prima di unirle, o
+    prima di guardarli (C21; il 23/12, su 218 messaggi, 1 su 10 ci metteva più di 37 minuti a entrare nel ramo, uno 7 ore)."""
+    nel_ramo = messaggi_catena(base, ids, 10 ** 6)
+    soli = sorted({m for s in scorte for m in messaggi_catena(f'origin/{s}', ids, 10 ** 6)} - set(nel_ramo))
+    return [(q, taglia(t, 300)) for q, t in nel_ramo[-3:]] + [(f'{q} · ⚠️ SOLO NELLA SCORTA, forse mai guardato', taglia(t, 300)) for q, t in soli[-8:]]
+
+
 def messaggi_catena(base, ids, quanti=3):
     """Gli ultimi <quanti> messaggi dell'utente alla catena, dagli ultimi 2 file di archivio/messaggi-mario/ in <base>
     (`git show`): blocchi «## AAAA-MM-GG HH:MM · <id corto di 12>» con un id della catena. → [(quando, testo)]."""
@@ -970,8 +1010,8 @@ def erede(nome):
     GitHub, senza registro (commit firmati, scorte non unite, code del lavoro, ultimi messaggi, attese). < 9.500."""
     vero, ids = catena_vera(nome)
     if not ids:
-        nomi = ', '.join(n for n, i in tabella_catene() if i) or 'nessuna'
-        print(f'Catena «{nome}» non trovata nella tabella «## Catene» di docs/CHI-FA-COSA.md (o senza sessioni). '
+        nomi = ', '.join(dict.fromkeys(n for n, i in tabella_catene() + contatori() if i)) or 'nessuna'
+        print(f'Catena «{nome}» non trovata nella tabella «## Catene» di docs/CHI-FA-COSA.md né nei contatori (o senza sessioni). '
               f'Catene con sessioni: {nomi}.')
         return 1
     nome = vero
@@ -995,22 +1035,24 @@ def erede(nome):
         giudica = lambda s: _sc.lavoro_della_scorta(f'origin/{s}', base, time.time() + 40)
     except Exception:
         giudica = None
-    for s in scorte[:6]:
+    scorte = sorted(scorte, key=lambda s: re.search(r'-(\d{8})-', s).group(1), reverse=True)[:6]  # le più nuove
+    for s in scorte:
         git('fetch', '-q', 'origin', f'+refs/heads/{s}:refs/remotes/origin/{s}', tempo=15)
         n = git('rev-list', '--count', f'{base}..origin/{s}')
         if n and n != '0' and (giudica is None or giudica(s) == 'nuovo'):
-            pezzi.append(f'SCORTA con lavoro non unito: {s} → merge normale (skill `chat-parallela`, «Altri rami»); {n} commit.')
+            pezzi.append(f'SCORTA con lavoro non unito: {s} → merge normale (skill `chat-parallela`, «Altri rami») PRIMA di ripartire: '
+                         f'il file del lavoro lì può essere più nuovo della coda qui sotto; {n} commit.')
     lavori = []
     for h, _, _ in log:
         for f in git('show', '--name-only', '--format=', h).splitlines():
             if f.startswith('docs/lavori-in-corso/') and f.endswith('.md') and f not in lavori:
                 lavori.append(f)
     for f in lavori[:2]:
-        coda = git('show', f'{base}:{f}')[-(1800 // len(lavori[:2])):].strip()
+        coda = coda_lavoro(git('show', f'{base}:{f}'), 2400 // len(lavori[:2]))
         if coda:
-            pezzi.append(f'CODA DI {f}:\n…{coda}')
-    msg = messaggi_catena(base, ids)
-    pezzi.append('ULTIMI 3 MESSAGGI DELL\'UTENTE ALLA CATENA:\n' + '\n'.join(f'- {q}: ' + taglia(t, 300) for q, t in msg)
+            pezzi.append(f'CODA DI {f}:\n{coda}')
+    msg = messaggi_ed_attese(base, scorte, ids)
+    pezzi.append('ULTIMI MESSAGGI DELL\'UTENTE ALLA CATENA:\n' + '\n'.join(f'- {q}: {t}' for q, t in msg)
                  if msg else f'MANCA: messaggi → {MESSAGGI}/')
     asp = [x for x in lancia(os.path.join(DIR, '.claude', 'hooks', 'avvio-check.py'), '--aspettano', nome).splitlines() if x.strip()][:6]
     pezzi.append('\n'.join(asp) if asp else f'MANCA: «Aspettano te» → `python3 -I .claude/hooks/avvio-check.py --aspettano {nome}`')

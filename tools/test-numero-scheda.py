@@ -106,7 +106,8 @@ for opzione, esce in (('--help', 0), ('-h', 0), ('--giarda', 2)):
 
 # L5 (C17, 20/12): due chat nello stesso momento. Ognuna ha il suo clone; «GitHub» è un repo finto in una cartella.
 def due_chat(passi):
-    """passi = [(chi, azione)]: 'prendi' → numero e avvisi; 'spingi' → commit e push del conto; 'stacca' → senza rete.
+    """passi = [(chi, azione)]: 'prendi' → numero e avvisi; 'spingi' → commit e push del conto; 'scorta' → solo nella sua
+    copia automatica; 'stacca' → senza rete.
     → [(numero, avvisi)] delle sole 'prendi'."""
     with tempfile.TemporaryDirectory() as base:
         amb = {k: v for k, v in os.environ.items() if k != 'CLAUDE_CODE_REMOTE_SESSION_ID'}
@@ -144,6 +145,11 @@ def due_chat(passi):
                 git(cartella, 'commit', '-q', '-m', 'conto')
                 git(cartella, 'pull', '-q', '--no-rebase', '--no-edit', 'origin', 'ramo')
                 git(cartella, 'push', '-q', 'origin', 'ramo')
+            elif azione == 'scorta':  # la copia automatica del lavoro a metà: su GitHub, ma non nel ramo
+                git(cartella, 'add', '-A')
+                git(cartella, 'commit', '-q', '-m', 'scorta')
+                git(cartella, 'push', '-q', 'origin', f'HEAD:refs/heads/scorta-principale-20261223-{sessione.split("_")[1][:12]}/ramo')
+                git(cartella, 'reset', '-q', '--soft', 'HEAD~1')
             elif azione == 'stacca':
                 git(cartella, 'remote', 'set-url', 'origin', os.path.join(base, 'non-esiste.git'))
         return esiti
@@ -155,6 +161,9 @@ controlla([n for n, _ in e] == ['B6', 'B7'],
 e = due_chat([('UNO', 'prendi'), ('DUE', 'prendi'), ('UNO', 'spingi'), ('DUE', 'prendi')])
 controlla([n for n, _ in e] == ['B6', 'B6', 'B7'] and 'B6' in e[2][1] and not e[0][1] and not e[1][1],
           f'L5: presi insieme prima di ogni push (B6 e B6): alla presa dopo DUE è avvisata che B6 è doppio · {e}')
+# C21 (giro del kit, 23/12): il numero di UNO è solo nella sua scorta, non ancora nel ramo
+e = due_chat([('UNO', 'prendi'), ('UNO', 'scorta'), ('DUE', 'prendi'), ('UNO', 'prendi')])
+controlla([n for n, _ in e] == ['B6', 'B7', 'B7'] and not any(a for _, a in e[:3]), f'C21: numero preso, solo nella scorta → DUE prende il dopo · {e}')
 e = due_chat([('DUE', 'stacca'), ('DUE', 'prendi')])
 controlla(e[0][0] == 'B6' and 'rete' in e[0][1], f'L5: senza rete il numero arriva lo stesso, con una riga che lo dice · {e}')
 e = due_chat([('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi')])

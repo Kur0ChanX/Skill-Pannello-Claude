@@ -238,7 +238,7 @@ VERDI = forma_titoli.VERDI
 
 
 def versioni_mie(progetto, nome):
-    """→ (base, r) di QUESTA sessione dal contatore .claude/riassunti/<Nome>.json (ponte-riassunto.py, B311), sennò None."""
+    """→ (base, r, salti) di QUESTA sessione, salti = numeri in mezzo dati a un'altra chat, dal contatore .claude/riassunti/<Nome>.json (ponte-riassunto.py, B311), sennò None."""
     sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
     if not sid or not progetto:
         return None
@@ -248,10 +248,10 @@ def versioni_mie(progetto, nome):
             file = os.path.join(progetto, '.claude', 'riassunti', 'Principale.json')
         with open(file, encoding='utf-8') as f:
             s = (json.load(f).get('sessioni') or {}).get(sid) or {}
-        base, r = int(s.get('base') or 0), int(s.get('r') or 0)
+        base, r, salti = int(s.get('base') or 0), int(s.get('r') or 0), {int(x) for x in s.get('salti') or ()}
     except (OSError, ValueError, TypeError, AttributeError):
         return None
-    return (base, r) if 0 < base <= r else None
+    return (base, r, salti) if 0 < base <= r else None
 
 
 def in_giallo(titolo):
@@ -272,9 +272,9 @@ def righe_mie(titolo, righe, progetto=None):
     # C19 T1 D3: «r<N>» = versioni della STESSA chat dopo un riassunto (r7 → r8): contano le righe «<Nome> r<da base a N>»
     # di questa chat (contatore delle versioni; senza: da r1 a N). Una chat nuova della catena ha la sua base: le righe
     # della vecchia non le conta, né la vecchia le sue. Numero semplice («Principale 467»): solo lo stesso numero.
-    da = a = 0
+    da, a, salti = 0, 0, ()
     if numero.startswith('r'):
-        da, a = versioni_mie(progetto, nome) or (1, 0)
+        da, a, salti = versioni_mie(progetto, nome) or (1, 0, ())
         a, numero = max(a, int(numero[1:])), r'r(\d+)'
     else:
         numero = re.escape(numero)
@@ -282,7 +282,7 @@ def righe_mie(titolo, righe, progetto=None):
     giro = (rf"(?:^|[\s·]){'(?:Main|Principale)' if capo else re.escape(nome)} {numero}\b"
             + (rf"|(?:^|[\s·])[#⭐]{numero}\b" if capo else ''))
     return [r for r in righe if not CONTROLLO.match(r) and any(  # C561: un controllo 🔎 non è una domanda
-        not a or any(da <= int(g) <= a for g in x.groups() if g) for x in re.finditer(giro, r))]
+        not a or any(da <= int(g) <= a and int(g) not in salti for g in x.groups() if g) for x in re.finditer(giro, r))]
 
 
 def segno_domande(titolo, righe, ha_chiesto=lambda: True, progetto=None):
@@ -342,19 +342,33 @@ def nota_turno():
     return m
 
 
-def righe_sue(finale, righe):
-    """→ le righe di «Aspetta Mario» di ciò che il messaggio chiede, riconosciute dal numero B (G2-12); [] se la domanda nuova
-    non ha la sua. Un numero vecchio nel fondo «⚠️ Aspettano te», sotto «🔁» o nominato nel testo non vale per la nuova (G2-13)."""
+def senza_fondo(finale):
+    """→ il messaggio senza il fondo «⚠️ Aspettano te»."""
     try:
-        testo = nota_turno().FONDO.sub('', finale or '')
+        return nota_turno().FONDO.sub('', finale or '')
     except Exception:  # noqa: BLE001
-        testo = finale or ''
+        return finale or ''
+
+
+def parte_nuova(finale):
+    """→ il messaggio senza il fondo e senza ciò che è riproposto («🔁»)."""
     nuovo = []
-    for r in testo.split('\n'):
+    for r in senza_fondo(finale).split('\n'):
         if '🔁' in r:
             break
         nuovo.append(r)
-    nuovo = '\n'.join(nuovo)
+    return '\n'.join(nuovo)
+
+
+def numerata(finale):
+    """Il messaggio fa una domanda nuova col suo numero («DOMANDA B78»)?"""
+    return bool(re.search(r'DOMANDA\W{0,4}B\d', parte_nuova(finale)))
+
+
+def righe_sue(finale, righe):
+    """→ le righe di «Aspetta Mario» di ciò che il messaggio chiede, riconosciute dal numero B (G2-12); [] se la domanda nuova
+    non ha la sua. Un numero vecchio nel fondo «⚠️ Aspettano te», sotto «🔁» o nominato nel testo non vale per la nuova (G2-13)."""
+    nuovo = parte_nuova(finale)
     di = lambda n: [r for r in righe if re.search(rf'\bB{n}\b', r)]  # noqa: E731
     chieste = re.findall(r'DOMANDA\W{0,4}B(\d+)\b', nuovo)
     if chieste:
@@ -362,7 +376,7 @@ def righe_sue(finale, righe):
     if re.search(r'📌|\bDOMANDA\b|^\W*1\s*·', nuovo, re.M):
         return []
     m = re.search(r'👉|🔎', nuovo)
-    return [r for n in re.findall(r'\bB(\d+)\b', nuovo[m.start():] if m else testo) for r in di(n)]
+    return [r for n in re.findall(r'\bB(\d+)\b', nuovo[m.start():] if m else senza_fondo(finale)) for r in di(n)]
 
 
 def di_macchina(testo):
@@ -462,9 +476,10 @@ def main():
     giorno = oggi()
     manca_titolo = domanda and not titoli
     # La riga si riconosce dal numero B del messaggio, non dalla data: una cosa di ieri ancora aperta non si ridata (G2-12).
-    # La data di oggi serve solo a una domanda senza numero; senza domanda (giallo e basta) basta che ci sia una riga
+    # La data di oggi serve solo a una domanda senza numero (fino al 23/12 bastava la riga di oggi di un'ALTRA domanda, giro del
+    # kit); senza domanda (giallo e basta) basta che ci sia una riga
     sue = righe_sue(finale, righe or [])
-    manca_riga = righe is not None and not (any(giorno in r for r in righe) or sue or (righe and not domanda))
+    manca_riga = righe is not None and not (sue or (righe and not domanda) or (not numerata(finale) and any(giorno in r for r in righe)))
     manca_stop = (domanda and decisiva(finale) and righe is not None and not manca_riga
                   and not any((giorno in r or r in sue) and DECISIVA in r for r in righe))
     if not manca_titolo and not manca_riga and not manca_stop:

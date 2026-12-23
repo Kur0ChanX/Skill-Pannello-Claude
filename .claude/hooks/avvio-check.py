@@ -133,6 +133,14 @@ def ramo_scritto():
     return nome if nome and ok("check-ref-format", "--branch", nome) else ""
 
 
+def manca_ramo():
+    """C21: senza quel file ogni chat nuova resta sul ramo suo e non vede il lavoro delle altre."""
+    if ramo_scritto() or not os.path.isfile(os.path.join(CWD or ".", "docs", "kit-progetto", "VERSIONE")):
+        return ""
+    return ("ATTENZIONE ramo: manca .claude/ramo-di-lavoro.txt, quindi ogni chat nuova resta su un ramo suo e non vede il lavoro delle altre. Scrivici il "
+            "ramo dove sta il lavoro più nuovo (git branch -r --sort=-committerdate; mai main), poi commit e push.")
+
+
 def ramo_di_lavoro():
     attuale = git("symbolic-ref", "-q", "--short", "HEAD")
     scritto = ramo_scritto()
@@ -172,6 +180,11 @@ def ripara():
         if run("fetch", "-q", "origin", ramo, timeout=min(20, resto(TETTO_RIPARA)))[0] == 0:
             scaricato = True
             break
+        rc, c_e = run("ls-remote", "--heads", "origin", f"refs/heads/{ramo}", timeout=min(20, resto(TETTO_RIPARA)))
+        if rc == 0 and not c_e:  # C21: la rete va, è il ramo che su GitHub non c'è: niente attese né allarmi per un ramo nato adesso
+            if staccato:
+                return f"ATTENZIONE: il ramo di lavoro {ramo} (.claude/ramo-di-lavoro.txt) su GitHub non c'è. Avvisa Mario, non lavorare."
+            return f"Ramo {ramo} non ancora su GitHub: nessuna riparazione necessaria."
     if not scaricato:
         return f"ATTENZIONE: git fetch origin {ramo} fallito. Riprova a mano prima di lavorare."
     if not ok("rev-parse", "--verify", "-q", remoto):
@@ -494,7 +507,8 @@ ATTRIBUTI = (  # C511 p.25: senza queste righe in .gitattributes i driver qui so
     "docs/ULTIMO-MESSAGGIO.md merge=scorta", "docs/ULTIMO-MESSAGGIO-PARALLELA.md merge=scorta",
     "docs/ULTIMA-RISPOSTA.md merge=scorta", "docs/ULTIMA-RISPOSTA-PARALLELA.md merge=scorta",
     "docs/MESSAGGI-MARIO.md merge=registro", "docs/MESSAGGI-MARIO-PARALLELA.md merge=registro",
-    "archivio/messaggi-mario/*.md merge=archivio", ".claude/settings.json merge=impostazioni")
+    "archivio/messaggi-mario/*.md merge=archivio", ".claude/settings.json merge=impostazioni",
+    "docs/richieste/*.md merge=union")  # C21: una riga per messaggio, due scorte della stessa chat si scontravano
 
 
 def attributi_mancanti():
@@ -1353,6 +1367,7 @@ if __name__ == "__main__":
         avvisi.append(controlli_rotti())  # B385
         avvisi.append(fase("scorte", controlla_scorta, mia))
         avvisi.append(segni_conflitto())  # E708 (Kit 81 di RVC, preso con C17 K4): dopo le scorte, che sono unioni
+        avvisi.append(manca_ramo())
         avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
         avvisi.append(fase("chat nuova", da_riprendere, mia))  # 21/12: sessione fuori da «## Catene» → riga «CHAT NUOVA»
         # C469 fase 2 (rapporto 14 voce 6): riavvio del contenitore = scorta di questa sessione già su GitHub, o «resume».

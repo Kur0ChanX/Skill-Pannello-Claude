@@ -12,6 +12,7 @@ C · CONTROLLO DI CHIUSURA (`buchi`). Una volta al giorno, nella chat capo: ogni
 
 A mano: python3 -I .claude/hooks/aperte.py [lista|buchi]. Prova: tools/test-aperte.py."""
 import datetime
+import glob
 import os
 import re
 import subprocess
@@ -72,6 +73,20 @@ def sezioni(testo):
     return mie, altre
 
 
+def sparite(progetto, aspetta):
+    """Le domande scritte (docs/domande/) che non aspettano più Mario e non hanno una sua risposta da nessuna parte: la riga è stata
+    tolta per sbaglio e la domanda si perde in silenzio (giro del kit, 23/12)."""
+    numeri = {m[1] for x in glob.glob(os.path.join(progetto, 'docs', 'domande', 'B*.txt')) if (m := re.fullmatch(r'B(\d+)\.txt', os.path.basename(x)))}
+    numeri -= set(re.findall(r'\bB(\d+)\b', aspetta))
+    if numeri:
+        numeri -= set(re.findall(r'\bb\s?(\d+)\b', '\n'.join(leggi(x) for x in glob.glob(os.path.join(progetto, 'archivio', 'messaggi-mario', '*.md'))), re.I))
+    if numeri:
+        scritto = '\n'.join(leggi(x) for x in glob.glob(os.path.join(progetto, 'docs', '**', '*.md'), recursive=True))
+        numeri -= set(re.findall(r'\bB(\d+)\b[*» ]*(?:=|«\d|chius|superat|ritirat|unita)', scritto))
+        numeri -= set(re.findall(r'\bB(\d+)\b', leggi(progetto, 'docs', 'DA-FARE-FATTE.md')))
+    return sorted(numeri, key=int)
+
+
 def buchi(progetto):
     """→ frasi corte per Claude, una per cosa che nessun elenco tiene; [] = tutto a posto."""
     da_fare = leggi(progetto, 'docs', 'DA-FARE.md')
@@ -93,6 +108,10 @@ def buchi(progetto):
     for r in altre:
         if DA_CHIEDERE.search(r) and not re.search(r'\bB\d+\b[^·]{0,40}\bin «?Aspetta', r):
             out.append(f'Da fare, «{re.sub(r"[*`|]", "", r).strip(" -")[:70].rstrip()}…»: aspetta Mario, ma non è in «Aspetta Mario»')
+    perse = sparite(progetto, aspetta)
+    if perse:
+        out.append(f'domande senza la riga in «Aspetta Mario» e senza una risposta scritta: B{", B".join(perse[:8])}. Cerca la risposta (tools/cerca-chat.py '
+                   'B<n>): c\'è → «B<n> = <scelta>, <gg/mm>» in docs/DA-FARE-FATTE.md; non c\'è → la riga torna; non serve più → «B<n> superata: <prova>»')
     vecchi = [r for r in leggi(progetto, 'proposte', 'uscite.txt').split('## Uscite')[0].split('\n') if (g := giorni_fa(r)) is not None and g >= 2]
     if vecchi:  # solo nella casa del kit (tools/uscita-kit.py)
         out.append(f'proposte/uscite.txt: {len(vecchi)} pezzi del kit da parte da 2 giorni o più: portano una cosa utile? Allora escono subito (tools/uscita-kit.py esci --utile)')

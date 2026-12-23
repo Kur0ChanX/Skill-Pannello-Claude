@@ -23,10 +23,12 @@ controlla("tutto o niente" in testa and "handoff-check.py" in testa, "testa: fin
 controlla("· sì di Mario" in passi.get("4", ""), "passo 4: la domanda nomina i file «· sì di Mario»")
 controlla("chat nuova" in passi.get("4", ""), "passo 4: la domanda dice che la chat resta questa")
 controlla("passo 4" in passi.get("6", "") and "non nominato" in passi.get("6", ""), "passo 6: niente secondo sì per i file già nominati")
+controlla("git branch --show-current > .claude/ramo-di-lavoro.txt" in passi.get("5", ""), "passo 5: si scrive il ramo comune (C21)")
+controlla("origin/main:docs/kit-progetto/VERSIONE" in passi.get("7", ""), "passo 7: dice se main non ha il kit (C21)")
 # la pagina dice il vero: l'installatore scrive davvero quella coda, e il kit toglie davvero quel controllo
 controlla('" · sì di Mario"' in leggi("tools/installa-kit.py"), "installa-kit.py scrive ancora «· sì di Mario»")
 tolti = os.path.isfile(os.path.join(CASA, "casa", "tolti.txt"))  # c'è solo nella casa del kit, non nei progetti
 controlla(not tolti or ".claude/hooks/handoff-check.py" in leggi("casa/tolti.txt").split(), "casa/tolti.txt toglie handoff-check.py")
 if rosse:
     print("\n".join("ROSSA: " + r for r in rosse)); sys.exit(1)
-print("OK: 8 controlli verdi (primo-messaggio)")
+print("OK: 10 controlli verdi (primo-messaggio)")
