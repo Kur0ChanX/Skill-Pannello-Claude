@@ -9,3 +9,6 @@ In una riga: da riempire
 PRIMA PROVA 123 (coi 5 file suoi) ← 125 dopo il sì: ANNULLATO, rosse: test-avvio-check.py (da capire)
 123 → 125 dopo il sì, col computer occupato da altri lavori (carico 7 su 4 core): prove oltre 300 s → «lento 1 di 3», rimesso il 123. Da rifare col tetto più largo per avere il giudizio sulle prove.
 Falso guasto MIO: la prima `bacheca.mjs` finta non rispondeva a `--titoli` → `test-avvio-check.py` rossa anche col 123.
+17:05 · d123 (123 con i 5 file suoi, 125 installato a mano con installa-kit.py): 82 prove del kit su 82 verdi, in fila 579 s (due alla volta ≈ 290 s, tetto dell'hook 300 s). La più lenta: test-avvio-check.py 93 s, di cui 7 di processore.
+I quattro aggiornamenti dal vivo col carico a 6-7: tutti «lento 1 di 3», rimessi com'erano.
+17:15 · prima chat (strumenti/chat.py: avvio, 1° messaggio, Stop, 2° messaggio) prima e dopo il 125, coi file di scelta e senza: nessun blocco, nessun guasto. Righe nuove all'avvio: «.gitattributes: mancano 1 righe … docs/richieste/*.md merge=union»; senza ramo-di-lavoro.txt anche «ATTENZIONE ramo: manca .claude/ramo-di-lavoro.txt».
