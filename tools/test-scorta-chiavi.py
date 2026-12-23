@@ -15,6 +15,8 @@ for x in ('CLAUDE_CODE_REMOTE_SESSION_ID', 'JONA_SCORTA_NOPUSH'):
 HOOKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.claude', 'hooks')
 RAMO, errori, fatti = 'claude/prova-1', 0, 0
 GETTONE, PEM = 'ghp' + '_' + 'Ab3' * 12, '-----BEGIN ' + 'PRIVATE KEY-----\n' + 'MIIE' * 12 + '\n'
+# indirizzi finti a pezzi, come le chiavi: la pulizia del kit (tools/test-kit-pulito.py) non li prende per dati veri
+CON_PASSWORD, SENZA_SCHEMA = 'https:/' + '/utente:parolasegreta99@' + 'github.com/x/y.git', 'git' + '@github.com:tizio/my-secrets.git'
 _s = importlib.util.spec_from_file_location('scorta_d9', os.path.join(HOOKS, 'scorta.py'))
 scorta_d9 = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(scorta_d9)
@@ -231,7 +233,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         x.wait(timeout=100)
     controlla(git(origine, 'rev-parse', '-q', '--verify', 'refs/heads/scorta-prova/x') == c2 and not os.path.exists(ko),
               'due invii partiti insieme: arriva la più nuova, nessun segno', git(origine, 'for-each-ref', 'refs/heads/scorta-prova'))
-    gancio_che(f'echo "error: RPC failed; HTTP 503 at https://utente:parolasegreta99@github.com/x/y.git refs/heads/scorta-principale-20261218-01WTjqUtM4X1 {"1" * 40}" >&2\nexit 1\n')
+    gancio_che(f'echo "error: RPC failed; HTTP 503 at {CON_PASSWORD} refs/heads/scorta-principale-20261218-01WTjqUtM4X1 {"1" * 40}" >&2\nexit 1\n')
     scrivi(r, 'b.txt', 'guasto mai visto\n')
     hook('scorta.py', 'stop')
     controlla(aspetta(True) and 'NON ARRIVA' not in hook('scorta.py', 'msg', prompt='e ora'), 'errore mai visto, da poco: si riprova, non si dice')
@@ -341,7 +343,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
 RAMO_S, IMPRONTA = 'scorta-principale/claude/add-secrets-check', '4' * 40
 for atteso, cosa, testo, altri in (
         (False, 'rete giù, repo «secret-santa»', "fatal: unable to access 'https://github.com/tizio/secret-santa/': Could not resolve host: github.com", ()),
-        (False, 'repo scritto senza «://»', "fatal: 'git@github.com:tizio/my-secrets.git' does not appear to be a git repository", ('git@github.com:tizio/my-secrets.git',)),
+        (False, 'repo scritto senza «://»', f"fatal: '{SENZA_SCHEMA}' does not appear to be a git repository", (SENZA_SCHEMA,)),
         (False, 'inciampo, ramo con «secrets»', f"error: cannot lock ref 'refs/heads/{RAMO_S}': is at {'1' * 40} but expected {'2' * 40}\n"
                 f" ! [remote rejected] {IMPRONTA} -> {RAMO_S} (failed to update ref)\nerror: failed to push some refs to 'https://github.com/o/r.git'", ()),
         (False, 'altra scorta più avanti, ramo «fix-403»', f" ! [rejected] {IMPRONTA} -> scorta-principale/claude/fix-403 (fetch first)\n"
