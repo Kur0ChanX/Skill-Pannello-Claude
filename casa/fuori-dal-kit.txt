@@ -42,7 +42,6 @@ tools/giro-momento-parallele.py
 tools/giro-momento-promesse.py
 tools/giro-momento-salvataggio.py
 tools/giro-momento-titoli.py
-tools/test-giro-foto.py
 tools/test-giro-lavoro.py
 tools/test-giro-motore.py
 tools/test-giro-nascita.py
