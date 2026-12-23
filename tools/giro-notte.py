@@ -676,7 +676,9 @@ def avvio(copia, ambiente, caso, quali=AVVII):
 
     def contenitore():  # nuovo: dentro c'è solo ciò che sta su GitHub
         dove = f'{copia}-{c.parola()[:6]}'
-        git(copia, 'clone', '-q', origine, dove)
+        r = git(copia, 'clone', '-q', origine, dove)
+        if r.returncode:
+            raise OSError(f'contenitore nuovo non creato: {r.stderr.strip()[-200:]}')
         return dove
     nuova = c.copia = contenitore()
     c.ambiente = dict(c.ambiente, CLAUDE_PROJECT_DIR=nuova, CANCELLO_PROC=os.path.join(nuova, '.git', 'niente'))
