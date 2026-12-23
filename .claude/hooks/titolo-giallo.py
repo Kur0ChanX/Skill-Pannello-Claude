@@ -11,9 +11,9 @@ Se il messaggio finale ha il blocco «❓» (domande) o «👉 DA FARE TU» (pas
 - in questo turno la sessione è stata rinominata (`set_session_title`): col giallo se dopo il messaggio si ferma ad
   aspettare Mario («<giallo> <icona> <Nome> <numero> · <cosa fa>», più la notifica sul telefono, se lo strumento c'è),
   col verde se continua a lavorare da sola (giro di prove, sveglia, altro lavoro);
-- `docs/DA-FARE.md` ha la sezione «## 0. Aspetta Mario» con almeno una riga con la data di oggi (ora italiana, «gg/mm»).
+- `docs/DA-FARE.md` ha la sezione «## 0. Aspetta Mario» con almeno una riga con la data di oggi (ora italiana, «gg/mm») o col numero B del messaggio.
   Progetto senza `docs/DA-FARE.md`: questo controllo si salta.
-Anche senza domande nel messaggio: un titolo giallo dato in questo turno vuole la riga di oggi nella sezione 0.
+Anche senza domande nel messaggio: un titolo giallo dato in questo turno vuole almeno una riga aperta nella sezione 0.
 Il turno comincia all'ultimo messaggio «utente» che non è un esito di strumento (Mario, un avviso o una sveglia).
 Con l'argomento «inizio» (hook UserPromptSubmit): se l'ultimo titolo dato alla sessione è giallo, ricorda (senza bloccare)
 di rinominarla SUBITO col verde se in questo turno lavora.
@@ -22,7 +22,7 @@ E255 (Mario 1/11 ~09:10: «non voglio che rispondi in loop 3 volte in modo ugual
 soluzione intelligente»): sessione chiusa (ultimo titolo rosso: 🔴 ❤️ ❌ 🟥 📕) = silenzio, le chiuse non si rinominano;
 dopo il blocco MAI riscrivere il messaggio (Mario l'ha già letto): rinomina e chiudi con una riga di 3-5 parole.
 C422 (Mario 02/11 «domande decisive: fermati e aspetta, o un sistema salva token per non dimenticarle»): messaggio
-finale con una domanda decisiva («🛑» fuori dai blocchi di codice) → la riga di oggi in «## 0. Aspetta Mario» deve avere
+finale con una domanda decisiva («🛑» fuori dai blocchi di codice) → la sua riga in «## 0. Aspetta Mario» deve avere
 anche lei «🛑» (così l'avvio la ricorda per prima e nessuna sessione ci lavora sopra a caso).
 C454 (Mario 04/11 16:5x «io nelle sessioni non vedo nessun punto di domanda … mi dovresti mettere qualcosa in sospeso»;
 prima C423): segno delle domande subito dopo il numero del titolo, deciso dalle righe della catena in «## 0. Aspetta Mario»
@@ -41,7 +41,7 @@ la chat ferma diventa gialla): C536 superata, le righe della chat contano anche 
 titolo verde col « ❓N» diventa giallo (`in_giallo`). Causa provata il 20/12: Principale r28 verde senza ❓ con 2 righe.
 C561 (Mario 30/11 13:44, B170 = 1: «togliele da domande … di tutti i progetti, … di kit»): un controllo (riga con «🔎»
 subito dopo la data, `CONTROLLO`) non è una domanda: non conta nel « ❓N». Il blocco «🔎 DA PROVARE» del messaggio vuole
-lo stesso la riga di oggi e il titolo, come «❓» e «👉 DA FARE TU» (un controllo aspetta Mario e non si deve perdere).
+lo stesso la riga e il titolo, come «❓» e «👉 DA FARE TU» (un controllo aspetta Mario e non si deve perdere).
 C19 T1 D3 (19/12, «Segno delle domande» dopo ogni riassunto): titolo «<Nome> r<N>» → contano le righe «<Nome> r<da base a
 N>» di QUESTA chat (base e r in .claude/riassunti/<Nome>.json; senza il contatore: da r1 a N); una chat nuova della catena
 parte dalla sua base e non conta le righe della vecchia; col numero semplice solo lo stesso numero. Titolo: tools/titolo.py.
@@ -335,8 +335,49 @@ def verde_dell_hook(dati, ultimo):
         return ''
 
 
+def nota_turno():
+    s = importlib.util.spec_from_file_location('nota_turno', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+def righe_sue(finale, righe):
+    """→ le righe di «Aspetta Mario» di ciò che il messaggio chiede, riconosciute dal numero B (G2-12); [] se la domanda nuova
+    non ha la sua. Un numero vecchio nel fondo «⚠️ Aspettano te», sotto «🔁» o nominato nel testo non vale per la nuova (G2-13)."""
+    try:
+        testo = nota_turno().FONDO.sub('', finale or '')
+    except Exception:  # noqa: BLE001
+        testo = finale or ''
+    nuovo = []
+    for r in testo.split('\n'):
+        if '🔁' in r:
+            break
+        nuovo.append(r)
+    nuovo = '\n'.join(nuovo)
+    di = lambda n: [r for r in righe if re.search(rf'\bB{n}\b', r)]  # noqa: E731
+    chieste = re.findall(r'DOMANDA\W{0,4}B(\d+)\b', nuovo)
+    if chieste:
+        return [r for n in chieste for r in di(n)] if all(di(n) for n in chieste) else []
+    if re.search(r'📌|\bDOMANDA\b|^\W*1\s*·', nuovo, re.M):
+        return []
+    m = re.search(r'👉|🔎', nuovo)
+    return [r for n in re.findall(r'\bB(\d+)\b', nuovo[m.start():] if m else testo) for r in di(n)]
+
+
+def di_macchina(testo):
+    """Il messaggio che apre il turno l'ha mandato una macchina (notifica, aiutante, altra chat)? L'elenco è in nota-turno.py."""
+    try:
+        return bool(nota_turno().MACCHINA.match(str(testo or '')))
+    except Exception:  # noqa: BLE001  modulo che manca: come prima
+        return False
+
+
 def inizio(dati):
     """UserPromptSubmit: ultimo titolo giallo → promemoria del verde (E245). Mai blocca."""
+    # una notifica non è la risposta di Mario: il verde da solo no (G2-12: 11 volte verde con la domanda aperta), il promemoria
+    # sì, perché «verde finché lavora» vale lo stesso se riprendo un lavoro (G2-13)
+    macchina = di_macchina(dati.get('prompt'))
     percorso = dati.get('transcript_path') or ''
     bersagli = []
     titoli = titoli_del_turno(percorso, tutta=True, bersagli=bersagli)
@@ -347,7 +388,9 @@ def inizio(dati):
     # è di QUESTA sessione e lo stato si salva; sennò il promemoria di oggi.
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
     sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
-    if acceso(progetto, 'verde') and sid and bersagli and bersagli[0].split('_', 1)[-1] == sid:
+    if macchina and verde_dell_hook(dati, titoli[-1]):
+        return 0  # è già verde: il giallo nel registro è quello di prima
+    if not macchina and acceso(progetto, 'verde') and sid and bersagli and bersagli[0].split('_', 1)[-1] == sid:
         giallo = titoli[-1].lstrip()
         verde = forma_titoli.giusto(forma_titoli.con_stato(giallo, 0), progetto)  # un titolo nella forma di prima si gira qui
         if verde == giallo:
@@ -373,11 +416,7 @@ def di_forma(testo, dati):
     """Difetto di sola forma (C17, Mario 21/12 «un messaggio solo»): nota per il messaggio dopo, non un fermo
     (.claude/hooks/nota-turno.py). → True se il turno si ferma lo stesso (FORMA_FERMA=1, o modulo che manca)."""
     try:
-        s = importlib.util.spec_from_file_location('nota_turno', os.path.join(
-            os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
-        m = importlib.util.module_from_spec(s)
-        s.loader.exec_module(m)
-        return m.ferma('titolo-giallo', testo, str(dati.get('session_id') or ''))
+        return nota_turno().ferma('titolo-giallo', testo, str(dati.get('session_id') or ''))
     except Exception:  # noqa: BLE001
         print(testo, file=sys.stderr)
         return True
@@ -422,9 +461,12 @@ def main():
         return 0
     giorno = oggi()
     manca_titolo = domanda and not titoli
-    manca_riga = righe is not None and not any(giorno in r for r in righe)
+    # La riga si riconosce dal numero B del messaggio, non dalla data: una cosa di ieri ancora aperta non si ridata (G2-12).
+    # La data di oggi serve solo a una domanda senza numero; senza domanda (giallo e basta) basta che ci sia una riga
+    sue = righe_sue(finale, righe or [])
+    manca_riga = righe is not None and not (any(giorno in r for r in righe) or sue or (righe and not domanda))
     manca_stop = (domanda and decisiva(finale) and righe is not None and not manca_riga
-                  and not any(giorno in r and DECISIVA in r for r in righe))
+                  and not any((giorno in r or r in sue) and DECISIVA in r for r in righe))
     if not manca_titolo and not manca_riga and not manca_stop:
         giusto = segno_domande((titoli or ultimo)[-1], righe, ha_chiesto, progetto)
         if giusto:
@@ -440,10 +482,10 @@ def main():
                     'a lavorare da sola (E245: il colore dice cosa fai adesso)')
     if manca_riga:
         cosa.append(f'scrivi in docs/DA-FARE.md, sezione «{SEZIONE_0}» in cima, una riga per ogni cosa che aspetta Mario '
-                    f'(«- {giorno} · <segno giallo> <Nome> <numero> · <cosa deve fare Mario>», es. «🟨 Dov\'è 8»; domanda rifatta: data '
-                    'di oggi nella sua riga), poi commit e push')
+                    f'(«- {giorno} · <segno giallo> <Nome> <numero> · <cosa deve fare Mario>», es. «🟨 Dov\'è 8»; domanda rifatta: '
+                    'il suo numero B nel messaggio, la data resta quella di quando è nata), poi commit e push')
     if manca_stop:
-        cosa.append(f'il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga di oggi in «{SEZIONE_0}» '
+        cosa.append(f'il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga in «{SEZIONE_0}» '
                     '(«- gg/mm · 🛑 · <segno giallo> <Nome> <numero> · …»), poi commit e push (C422)')
     # Risparmio 41 (C455): il titolo di adesso nei primi 200 caratteri (esempi di spreco-token.py): al riconto si vede quante
     # «rinomina» avevano già il giallo del turno prima (voluto: le 3 parole devono dire la domanda nuova) e quante il verde.

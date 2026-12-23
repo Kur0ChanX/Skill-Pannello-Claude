@@ -468,7 +468,9 @@ def main():
     # con una domanda nuova si aspetta Mario. C16 trappola 6 (21/12): anche al secondo giro un messaggio con «🔁» segna la
     # riproposta come vista (sennò, se un altro controllo l'aveva fermato, al messaggio dopo tornava uguale)
     nuova = b is not None and '🔁' not in finale
-    if nuova and dati.get('stop_hook_active'):
+    if os.environ.get('DOMANDA_SOLA') == '1':
+        pass  # tools/domanda.py prova la forma di una domanda sola: non è il messaggio finale
+    elif nuova and dati.get('stop_hook_active'):
         segna_vista(cartella_git())
     elif not nuova and '🔁' not in finale and da_solo(dati):
         pass  # C19 (22/12): da solo il messaggio non aspetta risposte: le vecchie tornano con la prima domanda nuova o a modo spento

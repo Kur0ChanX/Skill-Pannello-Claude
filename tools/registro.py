@@ -41,6 +41,7 @@ import statistics
 import subprocess
 import sys
 import time
+import zoneinfo
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 
@@ -56,7 +57,7 @@ cc = _carica('cerca_chat', 'cerca-chat.py')
 gt = _carica('gemello_token', 'gemello-token.py')
 
 P = os.getcwd()  # cartella del progetto: la fissa main()
-OGGI = datetime.date.today()
+OGGI = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome")).date()  # E89: in UTC, dopo mezzanotte, una voce di oggi pareva di un anno fa
 DOC = re.compile(r"^(docs/|archivio/|\.claude/riassunti/)|\.(md|txt|png|jpg|jpeg|webp|mp4|webm|pdf)$", re.I)
 Conta = collections.Counter
 

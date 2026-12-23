@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 # Prova di tools/riproponi.py (C16, Mario 20/12: «me le deve riproporre in fondo alla chat»): una domanda e una cosa da
 # fare della chat, 🛑 prima, a giro; mai i controlli 🔎 né le righe di altre chat. Uso: python3 -I tools/test-riproponi.py
-import os, subprocess, sys, tempfile
+import os, subprocess, sys, tempfile, time
+
+FUORI = dict(os.environ)               # il programma parte con l'orologio della macchina…
+os.environ["TZ"] = "Europe/Rome"       # …la prova conta i giorni in ora italiana (E89)
+getattr(time, "tzset", lambda: None)()  # su Windows non c'è
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 ATTREZZO = os.path.join(QUI, "riproponi.py")
@@ -37,7 +41,7 @@ TITOLO = "📒 🧩 Casa del Kit r3 · lavoro"
 
 def lancia(*extra, titolo=TITOLO):
     r = subprocess.run([sys.executable, "-I", ATTREZZO, "--titolo", titolo, "--progetto", P, "--sessione", "prova", *extra],
-                       capture_output=True, text=True, timeout=30)
+                       capture_output=True, text=True, timeout=30, env=FUORI)
     return r.returncode, r.stdout, r.stderr
 
 
