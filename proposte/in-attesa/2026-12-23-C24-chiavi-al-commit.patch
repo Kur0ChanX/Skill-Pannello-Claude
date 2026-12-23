@@ -1,0 +1,32 @@
+diff --git b/tools/test-scorta-chiavi.py a/tools/test-scorta-chiavi.py
+index c186076..f31c94d 100644
+--- b/tools/test-scorta-chiavi.py
++++ a/tools/test-scorta-chiavi.py
+@@ -79,8 +79,27 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+     controlla('FUORI DALLA SCORTA' in detto and '.env (è un file di chiavi)' in detto and GETTONE[:20] not in detto, 'la chat lo sa, senza la chiave', detto)
+     controlla('FUORI DALLA SCORTA' not in hook('scorta.py', 'msg', prompt='ancora'), 'detto una volta sola')
+ 
++    def ferma(comando):
++        x = hook('guardia.py', tool_name='Bash', tool_input={'command': comando})
++        return 'C21' in x and '"deny"' in x
++    for x in ('git add -A && git commit -m "x"', 'git add . && git commit -m x', 'git add .env', "git add 'k/id_rsa' a.txt", 'git -C . add --all'):
++        controlla(ferma(x), f'fermato: {x}')
++    for x in ('git add docs/ambiente.md && git commit -m "x"', 'git status', 'git commit -m "tolgo .env"', 'git push', 'cat .env.example', 'git log -p -- a.txt'):
++        controlla(not ferma(x), f'passa: {x}')
+     for x in (*cattivi, 'video.mp4'):
+         os.remove(os.path.join(r, x))
++    controlla(not ferma('git add -A && git commit -m "x"'), 'senza chiavi passa')
++    scrivi(r, 'a.txt', f'{GETTONE[:-1]}Z\n')
++    controlla(ferma('git commit -am "x"') and ferma('git commit --all -m x'), 'chiave in un file che c\'è già, con commit -a')
++    git(r, 'commit', '-q', '-am', 'con la chiave')
++    controlla(ferma('git push origin HEAD'), 'chiave in un commit non mandato: il push è fermato')
++    git(r, 'reset', '-q', '--soft', 'HEAD~1')
++    scrivi(r, '.claude/progetto.json', json.dumps({'chiavi_ok': ['a.txt']}))
++    controlla(not ferma('git add -A && git commit -m "x"'), 'file voluto: passa')
++    scrivi(r, '.claude/progetto.json', '[1]')
++    controlla(ferma('git add -A && git commit -m "x"'), 'progetto.json storto: il controllo resta')
++    scrivi(r, 'a.txt', 'uno\n')
++    os.remove(os.path.join(r, '.claude', 'progetto.json'))
+ 
+     gancio, ko = os.path.join(origine, 'hooks', 'pre-receive'), os.path.join(r, '.git', 'scorta-ko')
+     scrivi(origine, 'hooks/pre-receive', '#!/bin/sh\necho "error: GH013: Repository rule violations found" >&2\nexit 1\n')
