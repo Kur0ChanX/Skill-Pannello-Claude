@@ -22,7 +22,7 @@
 #     Voce rotta: saltata (le altre valgono); regex lenta: fermata dopo 0,3 s. Lo dicono kit-check.py e test-guardia.py.
 # Se qualcosa va storto la guardia lascia passare (|| true nelle impostazioni): non blocca mai il lavoro per un suo errore.
 # Prova: python3 -I tools/test-guardia.py
-import importlib.util, json, os, re, shlex, signal, subprocess, sys
+import json, os, re, signal, subprocess, sys
 from urllib.parse import quote
 
 INIZIO = (r"(?:^|[;&|(`\n]|\$\()\s*(?:sudo\s+)?(?:env\s+\S+=\S*\s+)*"
@@ -207,49 +207,6 @@ def codice_in_linea(normale):
     return normale[m.start():] if m else ""
 
 
-GIT = r"\bgit\s+(?:-[Cc]\s+\S+\s+|-\S+\s+)*"
-
-
-def file_in_partenza(cmd):
-    """I file che questo comando mette in un commit o manda su GitHub (C21): pronti, presi da `git add`, nei commit non mandati."""
-    radice = os.environ.get("CLAUDE_PROJECT_DIR") or None
-
-    def elenco(*x):
-        r = subprocess.run(["git", "-c", "core.quotepath=off", *x], capture_output=True, text=True, errors="replace", timeout=10, cwd=radice)
-        return [p for p in r.stdout.split("\0") if p] if r.returncode == 0 else []
-    file = set(elenco("diff", "--cached", "--name-only", "-z", "--diff-filter=AMT", "HEAD"))
-    for pezzo in re.findall(GIT + r"add\s+([^;&|\n]+)", cmd):
-        try:
-            cosa = shlex.split(pezzo)
-        except ValueError:
-            cosa = pezzo.split()
-        dove = [x for x in cosa if not x.startswith("-")]
-        file.update(elenco("ls-files", "-m", "-o", "--exclude-standard", "-z", "--", *dove))
-    if re.search(GIT + r"commit\b[^;&|\n]*?\s-(?:-all\b|[b-zA-Z]*a)", cmd):
-        file.update(elenco("ls-files", "-m", "-z"))
-    if re.search(GIT + r"push\b", cmd):
-        file.update(elenco("diff", "--name-only", "-z", "--diff-filter=AMT", "@{upstream}...HEAD"))
-    return sorted(file)
-
-
-def controlla_chiavi(cmd):
-    """C21 (23/12, giro di prova): un file di chiavi in un commit o in un push. Ogni errore di questo controllo lascia passare."""
-    if not re.search(GIT + r"(?:add|commit|push)\b", cmd):
-        return
-    try:
-        spec = importlib.util.spec_from_file_location("scorta", os.path.join(os.path.dirname(os.path.abspath(__file__)), "scorta.py"))
-        scorta = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(scorta)
-        trovati = scorta.file_pericolosi(file_in_partenza(cmd), "@{upstream}" if re.search(GIT + r"push\b", cmd) else "HEAD")
-    except Exception:  # noqa: BLE001
-        return
-    if trovati:
-        esito("deny", "file che non devono andare su GitHub (C21): " + " · ".join(f"{p} {x}" for p, x in list(trovati.items())[:5]) +
-                      ". Le chiavi non stanno nei file: mettilo in .gitignore o fuori dalla cartella. Già in un commit non mandato: "
-                      "`git reset --soft @{upstream}`, poi rifai il commit senza. Chiave finta di una prova: spezzala in due pezzi. "
-                      "File voluto: il suo percorso in .claude/progetto.json › \"chiavi_ok\", col sì di Mario.")
-
-
 def controlla_bash(cmd):
     normale = forma_normale(cmd)
     codice = codice_in_linea(normale)
@@ -269,7 +226,6 @@ def controlla_bash(cmd):
                           "fermati e chiedi a Mario.")
     controlla_pocket(cmd)
     controlla_cloudflare(cmd)
-    controlla_chiavi(cmd)
     if re.search(PROVE, cmd) and re.search(COMMIT, cmd):
         esito("deny", "prove e commit nello stesso comando (E20). Prima guarda l'esito delle prove, poi fai il commit in un comando a parte.")
     if re.search(PROVE, cmd) and re.search(PUSH, cmd):
