@@ -111,6 +111,10 @@ controlla(not os.path.exists(NOTE), "… anche se ha scritto a metà turno", err
 c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, SVEGLIA, META_MACCHINA])
 controlla(os.path.exists(NOTE), "una notifica a metà turno non è Mario", err)
 os.remove(NOTE)
+AIUTANTE = {"type": "user", "message": {"role": "user", "content": "Another Claude session sent a message:\n<agent-message from=\"a\">finito</agent-message>"}}
+c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, AIUTANTE])
+controlla(os.path.exists(NOTE), "G2-12: il rapporto di un aiutante non è Mario", err)
+os.remove(NOTE)
 STRUMENTO = [{"type": "assistant", "message": {"content": [{"type": "text", "text": UNO}, {"type": "tool_use", "name": "Bash", "input": {}}]}}]
 c, out, err = lancia("nota-turno", UNO, "stop", extra=[*STRUMENTO, SVEGLIA])
 controlla(not os.path.exists(NOTE), "testo scritto fra gli strumenti: l'app lo nasconde, non è già letto", err)

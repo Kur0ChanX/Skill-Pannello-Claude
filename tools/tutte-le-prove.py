@@ -6,6 +6,7 @@
 # senza tastiera e in un gruppo di processi suo: a tempo scaduto si ferma tutto il gruppo, figli compresi (E27).
 # A giro finito l'esito va in .git/ (tools/lavoro.py): `lavoro.py firma` rifiuta il commit se è rosso o vecchio (E44).
 import argparse
+import datetime
 import glob
 import os
 import queue
@@ -15,6 +16,7 @@ import sys
 import tempfile
 import threading
 import time
+import zoneinfo
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 CODA = 5          # righe mostrate di una prova rossa
@@ -35,6 +37,19 @@ def ferma(p):
         pass
 
 
+def altro_giorno(ora=None):
+    """Il fuso dove adesso NON è il giorno italiano. E89: «oggi» preso dall'orologio della macchina era rosso solo da
+    mezzanotte alle 2, nei progetti; così è rosso qui, a ogni ora, prima che il kit esca."""
+    ora = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome")).hour if ora is None else ora
+    return "Etc/GMT+12" if ora < 12 else "Etc/GMT-14"
+
+
+def nella_casa(radice):
+    """Solo la casa del kit prova con l'orologio di un altro giorno: in un progetto le sue prove potrebbero cadere, e il kit
+    si annullerebbe per colpa nostra (G2-13)."""
+    return os.path.isfile(os.path.join(radice, "casa", "elenco.txt"))
+
+
 def lancia(percorso, tempo, radice):
     inizio = time.monotonic()
     with tempfile.TemporaryFile() as uscita:
@@ -42,7 +57,8 @@ def lancia(percorso, tempo, radice):
                              stderr=subprocess.STDOUT, cwd=radice, start_new_session=True,
                              # senza la cartella del progetto vero: gli hook rotti apposta dalle prove non sporcano il suo
                              # .git/hook-guasti.log (B385), e il giro è uguale lanciato a mano o da un hook
-                             env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
+                             env={**{k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"},
+                                  **({"TZ": altro_giorno()} if nella_casa(radice) else {})})
         with _lucchetto:
             _vivi.add(p)
         scaduto = False

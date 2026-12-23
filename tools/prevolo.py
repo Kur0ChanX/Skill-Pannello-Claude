@@ -47,7 +47,7 @@ DENTRO = {
     'lingua-check': 'messaggio in inglese',
     'domande-chiare': '📌, scelte «1 · … · 2 · …», sigle, «A cosa serve» del 👉, link, scelte al posto di Mario, '
                       'domanda ripetuta, foto e video della domanda',
-    'titolo-giallo': 'con ❓/👉/🔎 nel testo: titolo dato nel turno, riga di oggi in «0. Aspetta Mario», 🛑, « ❓N»',
+    'titolo-giallo': 'con ❓/👉/🔎 nel testo: titolo dato nel turno, la sua riga in «0. Aspetta Mario», 🛑, « ❓N»',
     'promesse': 'promesse al futuro senza voce 👁 in Da fare',
 }
 # Hook dello Stop che guardano altro: restano allo Stop vero.

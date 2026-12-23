@@ -124,8 +124,30 @@ controlla(c == 0, "niente per Mario: la riga non serve")
 for g in ("🟨 🧪 Dov'è 8 · foto", "💛 🧪 Scorte 68 · foto", "✴️ 🧪 Atlante 57 · foto", "📒 🧪 Cantina 1 · foto"):
     c, _ = stop(DOMANDA, [utente("ciao"), titolo(g), esito()])
     controlla(c == 0, f"giallo della parallela {g[0]}: passa (kit 30.7)")
+c, err = stop(SOLO, GIALLO, progetto=SENZA_SEZIONE)
+controlla(c == 2 and "Titolo giallo" in err and "Aspetta Mario" in err and "rinomina" not in err, "titolo giallo senza domande e senza nessuna riga: blocca per la riga (kit 30.6)", err)
 c, err = stop(SOLO, GIALLO, progetto=SENZA_RIGA)
-controlla(c == 2 and "Titolo giallo" in err and "Aspetta Mario" in err and "rinomina" not in err, "titolo giallo senza domande e senza riga di oggi: blocca per la riga (kit 30.6)", err)
+controlla("Aspetta Mario" not in err, "G2-12: titolo giallo senza domande, una riga di un altro giorno ancora aperta: basta quella", err)
+# G2-12 (23/12): una cosa di ieri ancora aperta non si ridata, la riga si riconosce dal numero B scritto nel messaggio
+DI_IERI = os.path.join(TMP, "di-ieri")
+os.makedirs(os.path.join(DI_IERI, "docs"))
+for segno, testo in (("", DOMANDA), ("🛑 · ", DOMANDA + "\n🛑 decisiva")):
+    with open(os.path.join(DI_IERI, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write(f"# Da fare\n\n## 0. Aspetta Mario\n- 31/10 · {segno}🟡 Principale 1 · 📮 B77 · ❓ i colori\n\n## 1. Claude da solo\n")
+    c, err = stop(testo + "\nDOMANDA B77", GIALLO, progetto=DI_IERI)
+    controlla("Aspetta Mario" not in err, f"G2-12: domanda di ieri col suo numero {segno}: passa senza cambiare la data", err)
+    c, err = stop(testo + "\nDOMANDA B78", GIALLO, progetto=DI_IERI)
+    controlla(c == 2 and "Aspetta Mario" in err, f"G2-12: numero che non ha una riga {segno}: ferma ancora", err)
+# G2-13 (23/12): una domanda NUOVA senza la sua riga non passa perché il messaggio nomina una cosa vecchia che la riga ce l'ha
+FONDO_VECCHIO = "\n\n───\n⚠️ Aspettano te: 1\n- Principale 1 · B77 · i colori · rispondi qui"
+for nome, testo in (("la vecchia è nel fondo", DOMANDA + "\nDOMANDA B78" + FONDO_VECCHIO),
+                    ("nuova senza numero, la vecchia nel fondo", DOMANDA + FONDO_VECCHIO),
+                    ("la vecchia torna sotto con «🔁»", DOMANDA + "\nDOMANDA B78\n\nDOMANDA B77 · 🔁 te la ripropongo\n1 · sì"),
+                    ("la vecchia nominata nel testo", "Come la B77.\n\n" + DOMANDA + "\nDOMANDA B78")):
+    c, err = stop(testo, GIALLO, progetto=DI_IERI)
+    controlla(c == 2 and "Aspetta Mario" in err, f"G2-13: domanda nuova senza riga, {nome}: ferma", err)
+c, err = stop("✅ FATTO\n- cosa\n\n❓ DOMANDE\nDOMANDA B77 · 🔁 te la ripropongo\n🛑 decisiva\n1 · sì\n2 · no", GIALLO, progetto=DI_IERI)
+controlla("Aspetta Mario" not in err, "G2-13: solo la vecchia riproposta: passa", err)
 c, _ = stop(SOLO, [CHIESTA, utente("ciao"), titolo("🟡 🧪 Principale 1 ❓2 · Planner colori"), esito()])
 controlla(c == 0, "titolo giallo senza domande con la riga di oggi (2 righe → ❓2): passa")
 c, _ = stop(DOMANDA, GIALLO, attivo=True, progetto=SENZA_RIGA)
@@ -138,19 +160,22 @@ controlla(r.returncode == 0 and len(r.stdout.strip()) == 5 and r.stdout.strip()[
 
 
 
-def inizio(voci, percorso=None):
+def inizio(voci, percorso=None, prompt=None):
     if percorso is None:
         percorso = os.path.join(TMP, "trascrizione-inizio.jsonl")
         with open(percorso, "w", encoding="utf-8") as f:
             for v in voci:
                 f.write(json.dumps(v, ensure_ascii=False) + "\n")
-    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"transcript_path": percorso}),
+    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"transcript_path": percorso, "prompt": prompt}),
                        capture_output=True, text=True, timeout=30)
     return r.returncode, r.stdout
 
 
 c, out = inizio([utente("a"), titolo("🟢 🧪 Principale 1 · lavoro"), esito(), titolo("🟡 🧪 Principale 1 · scegli foto"), esito(), utente("1")])
 controlla(c == 0 and "TITOLO GIALLO" in out and "verde" in out and "scegli foto" in out, "inizio: ultimo titolo giallo (turni prima) → promemoria", out)
+for che, p in (("notifica", "<task-notification>\n<status>pending</status>"), ("Mario", "la 1")):
+    c, out = inizio([utente("a"), titolo("🟡 🧪 Principale 1 · scegli foto"), esito()], prompt=p)
+    controlla(c == 0 and "TITOLO GIALLO" in out, f"turno aperto da {che}, verde automatico spento: promemoria", out)
 c, out = inizio([utente("a"), titolo("🟡 🧪 Principale 1 · foto"), esito(), titolo("🟢 🧪 Principale 1 · lavoro"), esito(), utente("1")])
 controlla(c == 0 and out == "", "inizio: ultimo titolo verde → silenzio", out)
 c, out = inizio([utente("a"), esito()])
@@ -352,10 +377,10 @@ def scrivi(voci, modo="w"):
             f.write(json.dumps(v, ensure_ascii=False) + "\n")
 
 
-def inizio_auto(progetto=AUTO, sid="cse_s", stato=STATO):
+def inizio_auto(prompt=None, progetto=AUTO, sid="cse_s", stato=STATO):
     """→ (uscita, hookSpecificOutput). I titoli di `titolo()` sono dati alla sessione «s»: `sid` «cse_s» = questa sessione."""
     amb = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, TITOLO_GIALLO_STATO=stato, CLAUDE_CODE_REMOTE_SESSION_ID=sid)
-    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"session_id": "prova-auto", "transcript_path": REG}),
+    r = subprocess.run([sys.executable, "-I", HOOK, "inizio"], input=json.dumps({"session_id": "prova-auto", "transcript_path": REG, "prompt": prompt}),
                        capture_output=True, text=True, timeout=30, env=amb)
     try:
         return r.stdout, json.loads(r.stdout)["hookSpecificOutput"]
@@ -378,6 +403,17 @@ controlla(fuori.get("sessionTitle") == V1 and fuori.get("hookEventName") == "Use
           and "TITOLO GIALLO" not in out, "01-2: ultimo titolo giallo → sessionTitle col verde della catena, senza promemoria", out)
 out, fuori = inizio_auto()
 controlla(out == "", "01-2: altro inizio senza titoli nuovi: è già verde, silenzio", out)
+# G2-12: una notifica non è la risposta di Mario (la domanda è ancora aperta): niente verde da solo, solo il promemoria
+out, fuori = inizio_auto("<task-notification>\n<status>completed</status>")
+controlla(out == "", "G2-13: notifica col verde già messo dall'hook: silenzio", out)
+for che, p, suo in (("notifica", "<task-notification>\n<status>completed</status>", False), ("avviso del sistema", "<system-reminder>\n[SYSTEM NOTIFICATION", False),
+                    ("rapporto di un aiutante", "Another Claude session sent a message:\n<agent-message from=\"a\">", False),
+                    ("testo incollato da Mario", "<pasted_content id=\"1\">ciao</pasted_content>", True), ("Mario", "la 1", True)):
+    os.remove(os.path.join(STATO, "titolo-verde-prova-auto.json")) if os.path.exists(os.path.join(STATO, "titolo-verde-prova-auto.json")) else None
+    out, fuori = inizio_auto(p)
+    controlla(("sessionTitle" in fuori) is suo and ("TITOLO GIALLO" in out) is not suo, f"G2-12: turno aperto da {che}: " + ("verde" if suo else "il giallo resta, col promemoria"), out)
+scrivi([CHIESTA, utente("a"), titolo(G1), esito(), utente("1")])
+inizio_auto()
 scrivi([detto("lavoro fatto")], "a")
 c, err = stop_auto(SOLO)
 controlla(c == 2 and "«🧩 🟡 Principale r3 ❓1 · scegli migliorie»" in err, "B363: 01-2: verde dell'hook col segno giusto, niente per Mario ma verde: giallo", err)
