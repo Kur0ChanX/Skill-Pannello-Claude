@@ -8,6 +8,8 @@
 
 **Mario 23/12 08:51 (parole intere):** «Ma deve coprire proprio tutto il kit, tutto completamente, compattazione, tutto. Non scrivere solo quello che ti dico io, ma visione cosa significa tutto.»
 
+**Mario 23/12 08:53 (parole intere):** «Mi raccomando, poi ogni funzione in più va aggiunta al giro, se no fa sempre gli stessi giri, e le prove devono essere, i controlli devono essere intelligenti.»
+
 ## Cosa vuole
 1. **App, tutti i progetti**: ogni volta che oggi una chat gli dice «prova se funziona» o «guarda se c'è», quella prova la fa di notte il suo PC.
 2. **Kit**: di notte, sul suo PC e senza Claude, un controllo completo: kit, regole, Preferenze, CLAUDE.md, skill, hook, strumenti, aiutanti, impostazioni. Problemi, conflitti, cose da rendere più leggere.
@@ -45,6 +47,14 @@
 - Regola nuova: una funzione è finita solo col suo **percorso scritto** (apri, tocca, cosa si deve vedere) accanto al «👁 Lo vedi». Di notte il PC lo esegue, fa la foto e chiude la voce; rosso → la chat corregge.
 - A Mario restano solo le cose che il PC non vede: iPhone vero, notifiche vere, ingresso con Google e impronta, dati veri, e i gusti.
 - File da cambiare: skill `nuova-funzione`, `domande` («Controlli 🔎»), hook `promesse.py` («👁» senza percorso → avviso). Gli altri progetti hanno bisogno del loro giro: oggi c'è solo RVC.
+
+## Parte C · Mai lo stesso giro, e controlli intelligenti (vale per il kit e per le app)
+1. **Il nuovo entra da solo.** Kit: la mappa. App: l'elenco delle funzioni viene dalle Novità e dalle voci «👁»; funzione senza percorso scritto = rosso, e non è «finita».
+2. **Ogni notte diverso.** Ordine, dati e strade si pescano a caso; il numero della pesca è scritto nel rapporto, così un rosso si rifà identico.
+3. **Prima dove serve.** Priorità: pezzi cambiati da ieri e quelli che li usano, pezzi rotti di recente, pezzi non provati da più notti. Le cose stabili a rotazione, nessuna oltre 7 notti senza prova.
+4. **Ogni errore vero diventa una prova fissa.** Un errore di `docs/ERRORI.md` senza la sua prova = rosso.
+5. **Si controllano anche i controlli.** In una copia il programma guasta apposta un pezzo (toglie una riga, gira una condizione): se nessuna prova se ne accorge, quella prova è finta → rosso.
+6. **Niente falsi allarmi.** Un rosso si rifà 3 volte: sempre rosso = guasto; a volte = «instabile», elenco a parte. Lo stesso rosso non torna ogni mattina come nuovo: «aperto da N notti».
 
 ## Passi
 - [ ] 0 · 🔴 Cambio d'anno (prova `e`, 31/12 → 01/01) prima di tutto: scade il 31/12
