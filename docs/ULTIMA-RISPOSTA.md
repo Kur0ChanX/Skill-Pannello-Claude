@@ -1,11 +1,11 @@
-# Ultima risposta di Claude (23/12/2026 08:36 ora italiana)
+# Ultima risposta di Claude (23/12/2026 08:55 ora italiana)
 
-Ho capito: nessuna regola esce perché ne entra un'altra. Hai ragione, il mio consiglio era sbagliato.
+Ho capito: vuoi che di notte il tuo NZXT faccia le prove che oggi chiedo a te, in tutti i progetti, e che controlli il kit intero, senza Claude.
 
-✅ **FATTO**
-- **La tua decisione è scritta nel kit:** se una regola nuova non ci sta, si alza il limite e basta. Non te lo riproporrò, in nessuna forma.
-- **Un mio errore di stanotte, corretto:** avevo spostato 31 righe dal diario degli errori, dicendo che erano già coperte altrove. Le ho ricontrollate: 5 non lo erano. Le ho rimesse al loro posto.
-- **Tre voci chiuse** nel Da fare, perché già uscite: la lista «aperte», le correzioni del Kit 122 e il kit nuovo in RVC.
+**Sì, si può fare, tutte e due le cose.** È già in cima al piano di lavoro.
 
 ───
-💡 **PARERE** …
+**1 · Le prove delle app, in tutti i progetti**
+- **Oggi:** il giro di notte c'è già (alle 3:00, 4 ore), ma solo per RVC e con dati finti.
+- **Come diventa:** ogni funzione nuova avrà il suo **percorso scritto** (una lista di passi: apri, tocca, cosa si deve vedere). Di notte il PC lo fa, scatta la foto e chiude la voce. Se non va, la chat corregge.
+- **A te restano …
