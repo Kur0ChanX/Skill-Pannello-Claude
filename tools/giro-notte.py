@@ -3,7 +3,8 @@
 e non sostituisce nessun controllo che fa Claude. Zero token, zero rete, zero chiavi: lavora solo in una copia.
 
 Regola madre: la MAPPA. I pezzi non stanno scritti qui: si leggono ogni volta dagli elenchi veri del progetto. Ogni pezzo
-deve avere almeno un controllo; senza = «NON COPERTO», anche se è nato ieri. Così «tutto» è un numero: coperti N su N.
+deve avere almeno un controllo; senza = «NON COPERTO», anche se è nato ieri. Così «tutto» è un numero: provati N su N, e a parte le
+regole a parole, che non si contano mai come provate.
 
   python3 -I tools/giro-notte.py [--progetto CARTELLA] [--prove] [--solo PAROLA] [--seme N] [--stato FILE] [--rapporto FILE] [--tutti]
     --prove      lancia anche tutte le prove del kit nella copia (qualche minuto); senza, dice solo quali pezzi ce l'hanno
@@ -371,8 +372,9 @@ def lancia_prove(m, prove, copie, caso, tempo=900):
 def rapporto(m, seme, con_prove, vecchi, tutti):
     stati = {k: m.stato(k) for k in m.pezzi}
     tipi = list(dict.fromkeys(t for t, _ in m.pezzi))
-    coperti = sum(s != SCOPERTO for s in stati.values())
-    fuori = [f'# Giro del kit · seme {seme}', f'**Coperti {coperti} su {len(stati)}** · ' + ' · '.join(
+    provati = sum(s in (VERDE, ROSSO) for s in stati.values())     # le regole a parole NON contano come provate
+    provabili = sum(s != PAROLE for s in stati.values())
+    fuori = [f'# Giro del kit · seme {seme}', f'**Provati {provati} su {provabili}** pezzi che un PC può provare (in tutto {len(stati)}) · ' + ' · '.join(
         f'{SEGNO[e]} {sum(s == e for s in stati.values())} {e}' for e in SEGNO), '',
         '| Pezzi | Quanti | 🟢 | 🔴 | ⚫ scoperti | 🟡 a parole |', '|---|---|---|---|---|---|']
     for t in tipi:

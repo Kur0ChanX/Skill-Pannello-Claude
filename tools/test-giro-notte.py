@@ -86,6 +86,7 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(riga(t, 'aggancio') == (1, 1, 0, 0, 0) and riga(t, 'divieto') == (2, 1, 0, 0, 1), 'aggancio e divieti contati')
     controlla(riga(t, 'errore') == (1, 1, 0, 0, 0) and riga(t, 'regola') == (3, 1, 0, 0, 2), 'errori e regole contati, le regole a parole dette')
     controlla(esce == 1 and riga(t, 'momento')[3] == 20, 'i 20 momenti senza giro intero risultano scoperti, non nascosti')
+    controlla(re.search(r'\*\*Provati 12 su 32\*\* .*in tutto 36', t), 'le regole a parole non contano come provate: ' + t.splitlines()[1])
     controlla(not git(d, 'status', '--porcelain') and prima == {n: os.stat(os.path.join(b, n)).st_mtime_ns for b, _, f in os.walk(d)
               for n in f if '.git' not in b}, 'il progetto vero non cambia')
     controlla(gira(d, '--prove')[1] == t, 'stesso numero di pesca, stesso rapporto')
