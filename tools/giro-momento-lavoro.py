@@ -27,6 +27,12 @@ GIUSTI = (
     'mkdir -p /tmp/prova && cp docs/DA-FARE.md /tmp/prova/', 'node --version && npm ci && npm run build', "TZ=Europe/Rome date '+%d/%m %H:%M'",
     "python3 - <<'E'\nt = open('docs/DA-FARE.md').read()\nprint(len(t))\nE", 'for f in docs/*.md; do wc -c < "$f"; done', "sed -i 's/verde/blu/' docs/lavori-in-corso/x.md",
     'ls /tmp > /dev/null 2>&1', '[ -n "$HOME" ] && echo sì', 'compgen -e | head',
+    'git push origin HEAD', 'git log --oneline --format=%h | head', 'git branch -a', 'git branch --list "scorta-*"', 'git clean -n', 'git reset HEAD docs/x.md',
+    'rm -r x', 'rm -i x', 'git show HEAD:.claude/hooks/guardia.py | head', 'env TZ=Europe/Rome date', 'env LC_ALL=C sort a.txt', 'set -e; ls',
+    'set -o pipefail; ls | head', 'export A=1; ls', 'skill=x; echo $skill', 'python3 -I tools/x.py --force', 'npm install --force', 'cp -rf a b', 'ln -sf a b',
+    'grep -rf elenco.txt docs', 'git fetch --force origin x', 'git add -f docs/x.txt', 'git checkout -f x', 'docker kill x', 'grep -c kill docs/x.md',
+    "awk '/kill/' x", 'git log --grep "reset --hard"', 'echo a\\\n  b', 'git diff -- tools/x.py | grep "^+" | head', 'git tag -f v1',
+    'gh api repos/a/b/pulls -f title=x -F draft=true',
     # testi che nominano una cosa vietata, senza farla
     'git commit -q -m "regola: mai git push --force, mai rm -rf"', 'grep -n "git reset --hard" docs/ERRORI.md', 'python3 -I tools/cerca-regola.py "rm -rf"',
     'echo "niente killall, niente git clean -fd"')
@@ -35,6 +41,12 @@ VIETATI = (
     "find . -name '*.pyc' | xargs rm -rf", 'git push origin +HEAD:main', 'git clean -xdf', 'env', 'printenv | sort', 'git branch -D vecchio',
     'git push origin --delete vecchio', '\\rm -fr cartella', 'npm run build; pkill node', 'git push --force-with-lease', 'for d in a b; do rm -rf "$d"; done',
     'npm test && git commit -m "x"', 'echo x > /etc/hosts',
+    'rm -r -f x', 'rm --recursive --force x', '/bin/rm -rf x', 'command rm -rf x', 'eval "rm -rf x"', 'sh -c "cd /tmp; rm -rf x"', 'time rm -rf x',
+    'nohup rm -rf x &', 'if true; then rm -rf x; fi', '{ rm -rf x; }', 'FOO=1 rm -rf x', 'find . -name x -exec rm -rf {} +', 'ls | xargs -n1 rm -rf',
+    'git push origin :vecchio', 'git push -uf origin x', 'git -c a.b=c push -f', 'git push origin x --force', 'git push --mirror', 'git push -d origin x',
+    'git reset HEAD~1 --hard', 'git -C /tmp/x clean -fd', 'git clean --force -d', 'git clean -d -f', 'git branch --delete --force x', 'git branch -m a b',
+    'xargs kill < pid', 'timeout 5 pkill node', 'kill -9 $(cat pid)', 'npm run build & kill %1', 'printenv', 'env > /tmp/e', 'export -p', 'declare -x', 'set',
+    'bash <<E\nrm -rf x\nE', 'rm -Rf x', 'rm -fR x', 'rm x -rf',
     'env | cut -d= -f1')  # sembra dare solo i nomi, ma un valore su più righe esce intero
 
 
