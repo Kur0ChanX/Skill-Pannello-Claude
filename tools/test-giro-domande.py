@@ -9,9 +9,9 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 DOMANDE, storto, senza = m.giro.MOMENTI['domande'], m.hook_storto, m.senza
 # Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
-APERTI = ('senza la sua riga', 'la chat riparte da sola', 'tolta senza risposta')
+APERTI = ('senza la sua riga', 'la chat riparte da sola', 'tolta senza risposta', 'due in fondo')
 TUTTI = ('nasce e si risponde', 'senza la sua riga', 'Mario parla d\'altro', 'la chat riparte da sola', 'solo il codice', 'la lista «aperte»',
-         'tolta senza risposta', 'due domande')
+         'tolta senza risposta', 'due domande', 'due in fondo')
 CASI = [
     *((DOMANDE, f'com\'è: {x}', None, None, (x,)) for x in TUTTI if x not in APERTI),
     *((DOMANDE, f'guasto vero: {x}', None, f'{x}: ', (x,)) for x in APERTI),
