@@ -15,11 +15,11 @@ TUTTI = ('da Fable a Opus', 'passo delicato', 'voce di altri', 'solo Fable sigil
 CASI = [
     *((MOTORE, f'com\'è: {x}', None, None, (x,)) for x in TUTTI if x not in APERTI),
     *((MOTORE, f'guasto vero: {x}', None, f'{x}: ', (x,)) for x in APERTI),
-    (MOTORE, 'cambio non sentito', senza(r'fermo-fable\.py" cambio'), 'il piano dice ancora di aspettare', ('cambio a metà',)),
+    (MOTORE, 'cambio non sentito', senza(r'fermo-fable\.py" cambio'), 'si crede ancora Fable', ('cambio a metà',)),
     (MOTORE, 'push non guardato', senza(r'piano\.py" prima'), 'va su GitHub', ('passo delicato',)),
     (MOTORE, 'piano muto al messaggio', senza(r'piano\.py" inizio'), 'manca «⏸ PIANO PRONTO»', ('da Fable a Opus',)),
-    (MOTORE, 'parole di altri prese per sue', storto('fermo-fable.py', "    if any(s in t for s in NON_MARIO):", "    if False:"),
-     'passa per la scelta di Mario', ('voce di altri',)),
+    (MOTORE, 'parole di altri prese per sue', storto('fermo-fable.py', "    if any(s in t for s in NON_MARIO):\n        return ''\n    return t.strip()",
+                                                       "    return str(prompt or '').strip()"), 'è sbloccato', ('voce di altri',)),
     (MOTORE, 'aiutanti non guardati', senza(r'aiutanti\.py'), 'un aiutante senza motore parte', ('aiutanti',)),
 ]
 if os.path.isfile(os.path.join(m.RADICE, '.claude', 'hooks', 'piano.py')):
