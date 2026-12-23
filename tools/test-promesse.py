@@ -264,14 +264,20 @@ VOCE = "| %s | **%s** 👁 Lo vedi: apri la pagina → in alto → il tasto · p
 TESTA = "# Da fare\n\n| N. | Cosa | Priorità |\n|---|---|---|\n"
 
 
-def dopo_il_commit(prima, poi, finite_prima, finite_poi):
+def dopo_il_commit(prima, poi, finite_prima, finite_poi, latino=()):
+    """latino: in quali dei due commit (0 = prima, 1 = dopo) il Da fare è un vecchio file in Latin-1: «è» è il byte E8,
+    che da solo non è UTF-8."""
     p = progetto(TESTA + prima, finite_prima)
     shutil.rmtree(os.path.join(p, ".git"))
-    for giro, (fare, finite) in enumerate(((None, None), (TESTA + poi, finite_poi))):
+    for giro, (fare, finite) in enumerate(((TESTA + prima, finite_prima), (TESTA + poi, finite_poi))):
         for rel, testo in (("DA-FARE.md", fare), ("DA-FARE-FATTE.md", finite)):
             if testo is not None:
-                with open(os.path.join(p, "docs", rel), "w", encoding="utf-8") as fh:
-                    fh.write(testo)
+                dati = testo.encode("utf-8")
+                if giro in latino and rel == "DA-FARE.md":
+                    dati = dati.replace("è".encode("utf-8"), b"\xe8")
+                    assert b"\xe8" in dati, "il caso non ha il byte che vuole provare"
+                with open(os.path.join(p, "docs", rel), "wb") as fh:
+                    fh.write(dati)
         for cosa in (["init", "-q"] if not giro else ["status"], ["add", "-A"], ["-c", "user.name=p", "-c", "user.email=p@p.invalid", "-c", "commit.gpgsign=false",
                      "-c", "core.hooksPath=/dev/null", "commit", "-q", "--allow-empty", "-m", "x"]):
             subprocess.run(["git", "-C", p, *cosa], check=True, capture_output=True)
@@ -289,5 +295,47 @@ for nome, poi, finite, atteso in (
         ("C41 non è C410", "", F + "- Chiuse insieme: C41, C411\n", "C410: promessa tolta")):
     rc, out = dopo_il_commit(UNO + DUE, poi, F, finite)
     controlla(rc == (1 if atteso else 0) and atteso in out, f"C21: promesse nell'ultimo commit: {nome}", out)
+
+# C24 D8 (provato nel Kit 125 non ancora uscito: «--controlla» zitto e uscita 0): un byte non UTF-8 nel Da fare, di adesso
+# o di prima dell'ultimo commit, non spegne il controllo.
+CAFFE = VOCE % ("C412", "Il caffè in camera")
+for nome, poi, latino, rc_atteso, atteso in (
+        ("nel Da fare di prima: la promessa tolta si dice lo stesso", CAFFE, (0,), 1, "C410: promessa tolta"),
+        ("in tutti e due: la promessa tolta si dice lo stesso", CAFFE, (0, 1), 1, "C410: promessa tolta"),
+        ("nel Da fare di adesso, niente tolto: «in ordine» detto davvero", UNO + CAFFE, (1,), 0, "in ordine (2 voci"),
+        ("in tutti e due, niente tolto: nessuna promessa «tolta» per il solo byte", UNO + CAFFE, (0, 1), 0, "in ordine (2 voci")):
+    rc, out = dopo_il_commit(UNO + CAFFE, poi, F, F, latino=latino)
+    controlla(rc == rc_atteso and atteso in out, f"D8: byte non UTF-8 {nome}", f"esce {rc} · {out!r}")
+
+
+def col_guasto(dentro, *argomenti, entrata=""):
+    """Una copia dell'hook con un guasto finto nella funzione `dentro`: (uscita, stderr)."""
+    with open(HOOK, encoding="utf-8") as fh:
+        testo = fh.read()
+    rotto = testo.replace(f"def {dentro}:\n", f"def {dentro}:\n    raise RuntimeError('guasto finto')\n", 1)
+    assert rotto != testo, f"non trovo «def {dentro}:» nell'hook"
+    p = progetto()
+    copia = os.path.join(p, "promesse.py")
+    with open(copia, "w", encoding="utf-8") as fh:
+        fh.write(rotto)
+    try:
+        r = subprocess.run([sys.executable, "-I", copia, *argomenti], input=entrata, capture_output=True, text=True,
+                           env={**os.environ, "CLAUDE_PROJECT_DIR": p}, timeout=20)
+        with open(os.path.join(p, ".git", "hook-guasti.log"), encoding="utf-8") as fh:
+            scritto = fh.read()
+        return r.returncode, r.stderr, scritto
+    finally:
+        shutil.rmtree(p)
+
+
+# Un guasto del controllo chiesto a mano si dice (uscita 3, mai 0 né 1); da hook non ferma la chat; resta scritto in tutti e due.
+rc, err, scritto = col_guasto("perse(progetto)", "--controlla")
+controlla(rc == 3 and "controllo non riuscito" in err and "guasto finto" in err and "guasto finto" in scritto,
+          "D8: guasto con --controlla: detto, uscita 3", f"esce {rc} · {err!r} · {scritto!r}")
+rc, err, scritto = col_guasto("aperte(progetto)", "--aperte")
+controlla(rc == 3 and "controllo non riuscito" in err, "D8: guasto con --aperte: detto, uscita 3", f"esce {rc} · {err!r}")
+rc, err, scritto = col_guasto("stop(dati)", entrata=json.dumps({"last_assistant_message": "Caricherò l'inventario.", "stop_hook_active": False}))
+controlla(rc == 0 and not err and "guasto finto" in scritto, "D8: guasto da hook: la chat non si ferma, il guasto resta scritto",
+          f"esce {rc} · {err!r} · {scritto!r}")
 
 print(f"test-promesse: {ok_n} controlli ok")
