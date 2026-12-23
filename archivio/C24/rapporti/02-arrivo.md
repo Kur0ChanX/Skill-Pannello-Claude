@@ -4,3 +4,5 @@ In una riga: da riempire
 ## (b) I file del progetto toccati o «da unire»
 ## (c) La prima chat dopo l'arrivo
 ## Dubbi e ipotesi
+(appunti grezzi, 23/12 16:35) Candidato rifatto in locale: Kit 125, impronta 4ef7e0b3 (copia-pubblico + prepara + puntatore, verde). E99 riprodotto: progetto col 123 vero e file suoi ← 124 vero = annullato, `test-avvio-check.py` fra le rosse.
+124 → 125 primo giro: NON installato, `DA-UNIRE.txt` = `.claude/hooks/guardia.py · sì di Mario`.
