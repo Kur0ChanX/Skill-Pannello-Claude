@@ -1,12 +1,10 @@
-# Ultima risposta di Claude (23/12/2026 20:31 ora italiana)
-
-Voce presa: la tua «verifica anche tutto quello rimasto indietro…» (16:20 e 20:19). L'aiutante ha finito e ho la risposta.
+# Ultima risposta di Claude (23/12/2026 20:55 ora italiana)
 
 ✅ FATTO
-**La risposta alla tua domanda:** quando scrivi mentre la chat lavora, il messaggio va in coda. Non si perde e il lavoro non si interrompe. Misurato su questa chat: 131 casi su 132.
+- **Il ponte è corretto, in una copia di prova** (il ponte è il programma che dopo un riassunto rimette le tue parole esatte). Due cose cambiano per te:
+  - dopo un riassunto la chat riparte dall'ultima cosa che hai scritto, non da una vecchia di giorni;
+  - il ponte non salta più per tempo scaduto: da circa 30 secondi a 6-12, sul registro vero di questa chat.
+- L'aiutante ha anche smentito una mia idea con una misura, e ha scelto una strada migliore. La rileggo io prima di proportela.
 
-L'aiutante ha però trovato 6 difetti veri. I tre che contano:
-
-| Difetto | Cosa vedi tu | Stato |
-|---|---|---|
-| Dopo un riassunto la chat può ripartire da una tua richiesta vecchia di giorni | Sembra aver dimenticato l'ultima cosa detta | Qui non è ancora successo, ma è vicino. In …
+💡 PARERE
+- Nel kit non entra niente di questo senza il tuo sì: te lo chiedo insieme alle altre …
