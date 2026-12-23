@@ -1,12 +1,7 @@
-# Ultima risposta di Claude (23/12/2026 10:31 ora italiana)
+# Ultima risposta di Claude (23/12/2026 10:38 ora italiana)
 
-Voce presa dalla coda: **la regola su Fable e Opus**. Come regola va bene e c'è già, ma non è ancora al massimo.
+✅ **FATTO:** la correzione della regola Fable e Opus è scritta e provata in una copia. **Non è ancora attiva:** cambia le regole del kit, quindi serve il tuo sì. Te lo chiedo appena esce il Kit 124, così non si mescolano due kit.
 
-**La misura:** ho guardato 1096 risposte di Fable in questa chat, dal 18 dicembre. Circa due terzi dei token che ha riletto sono andati in lavoro semplice: ricerche, salvataggi, prove, titoli. È una stima, fatta guardando che comando lanciava.
+Appena accendi Fable, la chat le mostra da sola l'elenco dei pezzi difficili ancora aperti. Nella prova ha trovato tutti gli 11 che ci sono oggi.
 
-**I 5 buchi trovati:**
-
-| Oggi | Come lo cambierei |
-|---|---|
-| Se restano meno di 3 passi semplici, li fa Fable | Li passa subito a un aiutante Opus |
-| Fable guarda un lavoro alla volta | Appena la accendi vede tutti i pezzi difficili …
+💡 **PARERE:** il passaggio dei pezzi semplici a Opus resta una regola scritta, nessun programma lo impone. Per questo, una settimana dopo l'uscita rifaccio la stessa misura: se Fable passa ancora due terzi del tempo su …
