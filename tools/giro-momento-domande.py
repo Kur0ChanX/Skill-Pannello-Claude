@@ -21,7 +21,7 @@ class Domanda:
         c.scrivi(c.lavoro, f'# C900\n\nPUNTO ESATTO: manca {c.parola()}\n')
         c.salva(f'C900: pezzo {c.parola()}', ore_fa=2)
         self.verde = f'🧩 📗 {c.nome} r{c.r0} · bottone'
-        self.titolo = self.verde
+        self.titolo = self.nuovo_titolo = self.verde
         self.mario('Fammi il bottone nuovo')
         c.io('Comincio.', 40000, ('mcp__claude-code-remote__set_session_title', {'session_id': 'session_' + c.sid, 'title': self.verde}))
 
@@ -147,7 +147,7 @@ def riparte(d):
     n = d.fatta('il colore del bottone')
     d.macchina()
     d.finisce(f'L\'altra chat ha finito il suo pezzo.{MOTORE}')
-    d.vuole('la chat scrive ancora e la domanda non è più in fondo', d.macchina(), f'B{n}')
+    d.vuole('la chat scrive ancora e la domanda non è più in fondo', d.macchina(), f'domanda ancora aperta: B{n}')
     fondo, titolo = d.fondo()
     testa = next((r for r in fondo.split('\n') if 'ANCORA APERTA' in r), '')
     d.vuole('il fondo dice di cosa parla la domanda', testa, f'B{n}', 'colore del bottone')
