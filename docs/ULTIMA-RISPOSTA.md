@@ -1,7 +1,12 @@
-# Ultima risposta di Claude (23/12/2026 10:38 ora italiana)
+# Ultima risposta di Claude (23/12/2026 12:56 ora italiana)
 
-✅ **FATTO:** la correzione della regola Fable e Opus è scritta e provata in una copia. **Non è ancora attiva:** cambia le regole del kit, quindi serve il tuo sì. Te lo chiedo appena esce il Kit 124, così non si mescolano due kit.
+Il promemoria in fondo ora tiene separate due domande aperte, ognuna col suo titolo. Per adesso funziona in una copia: entra se dici sì alla B444, scelta 1, insieme alle domande che si perdono. Fra poco riparto da solo col momento «salvataggio» del giro di prova.
 
-Appena accendi Fable, la chat le mostra da sola l'elenco dei pezzi difficili ancora aperti. Nella prova ha trovato tutti gli 11 che ci sono oggi.
+───
 
-💡 **PARERE:** il passaggio dei pezzi semplici a Opus resta una regola scritta, nessun programma lo impone. Per questo, una settimana dopo l'uscita rifaccio la stessa misura: se Fable passa ancora due terzi del tempo su …
+**🔁 ANCORA APERTA · B444 · le tre riparazioni: il kit in RVC, «continua da solo», le domande che si perdono**
+- 1 · Manda tutte e tre le riparazioni (consiglio)
+- 2 · Manda solo quella del kit in RVC
+- 3 · Non mandare niente: RVC resta al kit di prima
+
+**🔁 ANCORA APERTA · B443 · le altre tre correzioni pronte: Fable e Opus, il …

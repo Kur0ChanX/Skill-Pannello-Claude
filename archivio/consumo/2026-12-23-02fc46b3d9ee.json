@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-23",
-"turni": 29,
-"peso": 14572776,
-"uscita": 521418,
+"turni": 35,
+"peso": 19313939,
+"uscita": 712544,
 "contesto_max": 298607,
 "anomalie": [
 "stesso comando 4+ volte (ReadNotifications): giro a vuoto",
@@ -12,19 +12,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 1,
-"strumenti": 621,
+"strumenti": 817,
 "motori": {
-"opus": 13400377,
+"opus": 18141540,
 "haiku": 1172399
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-786,
-81191275,
-2289776,
+1070,
+111520077,
+2891672,
 0,
-483649
+674775
 ],
 "haiku": [
 77,
@@ -34,10 +34,10 @@
 37769
 ]
 },
-"costo": 44.9365,
-"costo_fredde": 9.5544,
-"memoria_scaduta": 12,
-"ricreati": 1392250,
+"costo": 59.6411,
+"costo_fredde": 10.6081,
+"memoria_scaduta": 14,
+"ricreati": 1523959,
 "fredde": [
 [
 102,
@@ -98,18 +98,30 @@
 106,
 0,
 0
+],
+[
+103,
+0,
+0
+],
+[
+104,
+0,
+0
 ]
 ],
 "blocchi": {
-"Stop": 1,
-"Stop 6 · Cose rimaste indietro (C16; Mario": 2
+"Stop": 2,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 3
 },
 "esempi_blocchi": {
 "Stop": [
-"01:21 · Modo «da solo» acceso fino alle 12:46 (Mario: «continua da solo e completa il Kit 123 Può uscire»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da"
+"01:21 · Modo «da solo» acceso fino alle 12:46 (Mario: «continua da solo e completa il Kit 123 Può uscire»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da",
+"11:06 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «nel mio NZXT si può fare un giro nel kit» · in coda. La domanda resta scritta in «"
 ],
 "Stop 6 · Cose rimaste indietro (C16; Mario": [
 "09:38 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
+"10:28 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
 "10:28 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
 ]
 }
