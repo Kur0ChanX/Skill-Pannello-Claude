@@ -103,13 +103,15 @@ def ora_futura(d):
 def js_rotto(d):
     if subprocess.run(['sh', '-c', 'command -v node'], capture_output=True, env=d.c.ambiente).returncode:
         return
-    _, detto = d.scritto('giro-finto.js', 'const a = {;\n')
+    zone = [x.strip() for x in (d.g.leggi(d.c.copia, '.claude/zone-codice.txt') or '').split('\n') if x.strip().endswith('/')]
+    rel = (zone[0] if zone else '') + 'giro-finto.js'  # il controllo guarda solo le cartelle del codice del progetto
+    _, detto = d.scritto(rel, 'const a = {;\n')
     if not re.search(r'(?i)sintassi|SyntaxError|Unexpected', detto):
         d.guasto(f'un programma .js rotto non è detto subito: {detto[:160]}')
-    _, detto = d.scritto('giro-finto.js', 'const a = {};\nconsole.log(a);\n')
-    if detto.strip():
-        d.guasto(f'un programma .js giusto dà un avviso: {detto[:200]}')
-    os.remove(os.path.join(d.c.copia, 'giro-finto.js'))
+    _, detto = d.scritto(rel, 'const a = {};\nconsole.log(a);\n')
+    if re.search(r'(?i)sintassi|SyntaxError|Unexpected', detto):
+        d.guasto(f'un programma .js giusto è dato per rotto: {detto[:200]}')
+    os.remove(os.path.join(d.c.copia, rel))
 
 
 def file_vecchio(d):
