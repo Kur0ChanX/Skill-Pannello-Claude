@@ -18,6 +18,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 23/12 · 📒 Casa del Kit r56 · 📮 B433 · ❓ C19, le regole che ogni chat tiene sempre in testa, dal primo messaggio all'ultimo: 1 · Limite fermo. Per ogni regola nuova che entra, una che c'è già esce: va intera in una sche (consiglio) · 2 · Come adesso. Il limite sale un poco quando serve. Le regole restano tutte in testa, ma ogn
 - 23/12 · 🧩 📗 Casa del Kit r56 · 📮 B432 · 👉 C17 (K20): incollare UNA riga nella chat Main di SPA Sensorial, EdilCannas e Pronti in Tavola (sono nell'altro account, da qui non si raggiungono): accende il kit che si aggiorna da solo. Riga: «Leggi questa pagina e fai i passi in ordine: https://raw.githubusercontent.com/Kur0ChanX/kit-ynoy/claude/kit-ramo-definitivo/docs/kit-progetto/PRIMO-MESSAGGIO.md · Titoli: forma <cuori|stelle|frutta>, sigla <SPA|EDIL|PIT>». Chiusa quando le tre chat dicono «aggiornamento da solo acceso: sì»
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: caricare dal computer il plugin di prova (solo dal computer: dal telefono l'app apre i connettori, che sono un'altra cosa), `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 
