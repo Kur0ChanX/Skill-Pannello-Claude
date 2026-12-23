@@ -7,3 +7,5 @@
 **Prove**: rimandi-regole, kit-check, manifesto-kit, kit-pulito verdi nella copia. È una regola a parole: nessun programma può provare che venga seguita.
 
 File: `docs/kit-progetto/REGOLE.md`, `.claude/skills/domande/SKILL.md`.
+
+**Ricontrollo chiesto da Mario** (23/12 10:45), buchi chiusi: 1 · una risposta a una mia domanda non aveva una riga (circa 1 messaggio su 5 fra i 124 arrivati a turno aperto, stima); 2 · più cose nello stesso messaggio: ognuna per conto suo; 3 · un'aggiunta su una voce che c'è già non fa un doppione; 4 · l'aggiunta aspetta la fine del pezzo, non di tutto il lavoro; 5 · una domanda a pochi minuti dalla fine del pezzo si risponde nello stesso messaggio; 6 · la regola stava scritta due volte nella stessa skill: ora è in un posto solo.

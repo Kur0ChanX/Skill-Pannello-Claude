@@ -147,7 +147,10 @@ def fai_copie(radice, dove, quante=INSIEME):
         ambiente = dict(base, HOME=casa, CLAUDE_PROJECT_DIR=copia, TMPDIR=tmp)
         origine = os.path.join(dove, f'origine{n}.git')  # una per copia: due chat finte non si rubano il push
         da = ['--no-hardlinks', radice] if not n else [os.path.join(dove, 'origine0.git')]
-        for c in (['git', 'clone', '-q', '--bare', *da, origine], ['git', 'clone', '-q', origine, copia]):
+        # l'ultimo commit, sempre sul ramo di lavoro: anche se il giro parte da una copia staccata, senza nome di ramo
+        ramo = 'refs/heads/' + next((x.strip() for x in (leggi(radice, '.claude/ramo-di-lavoro.txt') or '').split('\n') if re.match(r'[\w-]', x)), 'giro')
+        for c in (['git', 'clone', '-q', '--bare', *da, origine], ['git', '-C', origine, 'update-ref', ramo, 'HEAD'],
+                  ['git', '-C', origine, 'symbolic-ref', 'HEAD', ramo], ['git', 'clone', '-q', origine, copia]):
             r = subprocess.run(c, capture_output=True, text=True, timeout=300, env=ambiente)
             if r.returncode:
                 raise SystemExit(f'giro-notte: copia non riuscita: {r.stderr.strip()[-200:]}')

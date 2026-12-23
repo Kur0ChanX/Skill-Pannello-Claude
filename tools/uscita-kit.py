@@ -8,6 +8,8 @@ cosa utile a chi usa il kit, detta con `--utile`. Mai un orologio. I ritocchi pi
   python3 -I tools/uscita-kit.py esci --utile "<cosa guadagna chi lo usa>"      il gruppo intero esce col prossimo push
   python3 -I tools/uscita-kit.py esci --urgente "<perché>"                      lo stesso, per un guasto
   python3 -I tools/uscita-kit.py stato                                          cosa è da parte
+  python3 -I tools/uscita-kit.py pronto                                         dopo il commit e prima del push: esce davvero? (E98)
+      Fa da solo le tre domande del robot: ultima copia mandata, sì di Mario, uscita chiesta. 0 = «ESCE» · 1 = «NON ESCE: perché»
   python3 -I tools/uscita-kit.py decidi --da COMMIT     per il robot (.github/workflows/manda-kit.yml): COMMIT = ultima copia
       mandata. Uscita 0 «esce: …» · 3 «da parte: …» · 1 «ferma: …». Conta solo le righe scritte, mai l'orologio.
 Il file è proposte/uscite.txt e non viaggia. Prova: python3 -I tools/test-uscita-kit.py"""
@@ -16,8 +18,10 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 FILE = 'proposte/uscite.txt'
+PUBBLICO, RAMO = 'https://github.com/Kur0ChanX/kit-ynoy', 'claude/kit-ramo-definitivo'
 ATTESA, USCITE = '## Da parte', '## Uscite'
 QUANDO = r'(\d\d/\d\d/\d{4} \d\d:\d\d)'
 RIGA = re.compile(rf'^- {QUANDO} · (.+)$')
@@ -71,6 +75,25 @@ def decidi(da):
     return 'esce: ' + ' · '.join(cosa for _, cosa in nuove)[:300], 0
 
 
+def pronto(pubblico):
+    """Le domande che farà il robot, con l'ultima copia letta di là e non a memoria. → (riga, uscita)"""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as la:
+        if git('clone', '-q', '--bare', '--depth', '50', '-b', RAMO, pubblico, la)[0]:
+            return 'NON SO: il repo pubblico non risponde, riprova', 1
+        m = re.search(r'(?m)^Dalla casa ([0-9a-f]{40})$', git('-C', la, 'log', '--format=%B')[1])
+        numero = git('-C', la, 'show', f'{RAMO}:docs/kit-progetto/VERSIONE')[1].split(' · ')[0].strip()
+    if not m:
+        return 'NON ESCE: di là manca la riga «Dalla casa …» negli ultimi 50 salvataggi', 1
+    r = subprocess.run([sys.executable, '-I', 'tools/pubblica-kit.py', 'stato', '--da', m[1]], capture_output=True, text=True)
+    detto = (r.stdout or r.stderr).strip().split('\n')[-1]
+    di_la = f'di là c\'è {numero}, copia di {m[1][:7]}'
+    if r.returncode or not detto.startswith('da pubblicare'):
+        return f'NON ESCE: {detto or "stato muto"} · {di_la}', 1
+    detto, uscita = decidi(m[1])
+    return (f'ESCE col prossimo push · {di_la} · {detto}', 0) if uscita == 0 else (
+        f'NON ESCE: il sì c\'è, l\'uscita no ({detto}): `aggiungi`, poi `esci --utile` · {di_la}', 1)
+
+
 def scrivi_riga(testo, sezione, riga):
     """La riga in testa alla sezione."""
     assert testo.count(f'\n{sezione}\n') == 1, f'{FILE}: manca «{sezione}»'
@@ -80,6 +103,10 @@ def scrivi_riga(testo, sezione, riga):
 def main(argv):
     if argv[:1] == ['decidi'] and len(argv) == 3 and argv[1] == '--da':
         detto, uscita = decidi(argv[2])
+        print(detto)
+        return uscita
+    if argv[:1] == ['pronto'] and len(argv) <= 2:
+        detto, uscita = pronto(argv[1] if len(argv) == 2 else PUBBLICO)
         print(detto)
         return uscita
     testo, t = leggi(), adesso()

@@ -274,7 +274,7 @@ r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u, sys
                     "x = m.RIGA_CATENA.match(sys.argv[2]); print(x and (x.group(1), x.group(2)))", HOOK,
                     "- 18/12 · 📒 Casa del Kit r2 · scegli strada"], capture_output=True, text=True, timeout=30)
 controlla(r.stdout.strip() == "('Casa del Kit', 'r2')", "C18: riga di Aspetta Mario di una catena di più parole", r.stdout + r.stderr)
-# E53 (20/12, B358 = 1): domanda nuova della chat senza la scheda della pagina «Da fare per Mario»
+# E53 (20/12, B358 = 1): domanda nuova della chat senza la scheda della pagina «Stato Avanzamento Progetti»
 NUMERI = os.path.join(TMP, "docs", "misure", "numeri-scheda")
 os.makedirs(NUMERI, exist_ok=True)
 with open(os.path.join(NUMERI, "PAGINAPAGINA.txt"), "w") as f:

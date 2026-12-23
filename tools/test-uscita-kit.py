@@ -83,5 +83,34 @@ with tempfile.TemporaryDirectory() as d:
     c, detto = u('decidi', '--da', due)
     controlla(c == 0 and 'UTILE: vedi le chat per progetto · il pannello nuovo' in detto, 'il robot lo manda', detto)
 
+with tempfile.TemporaryDirectory() as d:  # E98 (23/12): il sì c'era, l'ordine «esci» no, e il robot verde non mandava niente
+    def g(dove, *a):
+        return subprocess.run(['git', '-c', 'user.name=x', '-c', 'user.email=x@example.invalid', *a], cwd=dove, capture_output=True, text=True).stdout.strip()
+
+    def scrivi(dove, nome, testo):
+        os.makedirs(os.path.dirname(os.path.join(dove, nome)), exist_ok=True)
+        with open(os.path.join(dove, nome), 'w', encoding='utf-8') as f:
+            f.write(testo)
+    casa, la = os.path.join(d, 'casa'), os.path.join(d, 'la')
+    vuoto = '# Uscite\n\n## Da parte\n\n## Uscite\n'
+    scrivi(casa, 'proposte/uscite.txt', vuoto)
+    scrivi(casa, 'tools/pubblica-kit.py', "print('da pubblicare: verde')\n")
+    scrivi(la, 'docs/kit-progetto/VERSIONE', 'Kit 7 · x\n')
+    for x in (casa, la):
+        g(x, 'init', '-q', '-b', 'claude/kit-ramo-definitivo'), g(x, 'add', '-A'), g(x, 'commit', '-q', '-m', 'uno')
+    qui = os.path.join(QUI, 'uscita-kit.py')
+
+    def p(dove=la):
+        r = subprocess.run([sys.executable, '-I', qui, 'pronto', dove], cwd=casa, capture_output=True, text=True)
+        return r.returncode, r.stdout
+    controlla(p()[0] == 1 and 'Dalla casa' in p()[1], 'pronto: di là nessuna copia', p()[1])
+    g(la, 'commit', '-q', '--allow-empty', '-m', 'File del kit\n\nDalla casa ' + g(casa, 'rev-parse', 'HEAD'))
+    controlla(p()[0] == 1 and "l'uscita no" in p()[1] and 'Kit 7' in p()[1], 'pronto: sì senza «esci» = NON ESCE', p()[1])
+    scrivi(casa, 'proposte/uscite.txt', vuoto + '- 23/12/2026 11:00 · UTILE: serve · cosa\n')
+    controlla(p()[0] == 0 and p()[1].startswith('ESCE'), 'pronto: con «esci» esce', p()[1])
+    scrivi(casa, 'tools/pubblica-kit.py', "print('attesa: sì non ancora nell\\'archivio')\nraise SystemExit(3)\n")
+    controlla(p()[0] == 1 and 'attesa' in p()[1], 'pronto: sì in attesa = NON ESCE', p()[1])
+    controlla(p(os.path.join(d, 'niente'))[0] == 1 and 'NON SO' in p(os.path.join(d, 'niente'))[1], 'pronto: di là non risponde')
+
 print('Uscite del kit: ' + ('TUTTO VERDE' if not rossi else f'{rossi} ROSSI'))
 sys.exit(1 if rossi else 0)

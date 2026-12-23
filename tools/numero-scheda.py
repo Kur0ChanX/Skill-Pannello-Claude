@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """C572 (Mario 04/12 16:26: «non usiamo piú la bachecca … ora c'è cose da fare»): il prossimo numero «B<n>» libero per una
-scheda della pagina «Da fare per Mario» (skill `domande` «Scheda della pagina»). Il più alto fra:
+scheda della pagina «Stato Avanzamento Progetti» (skill `domande` «Scheda della pagina»). Il più alto fra:
 - i segni «📮 B<n>» e i «B<n>» scritti in `docs/DA-FARE.md` e `docs/DA-FARE-FATTE.md`;
 - le schede vecchie della 📌 Bacheca (`atlante/bacheca.json` o, dopo C572 P4, `archivio/C572/bacheca.json`: `_ultimo` e chiavi).
 - i numeri già presi (C19 T1 D4): `docs/misure/numeri-scheda/<sessione>.txt`, un file per chat coi numeri presi, uno per riga (E53: così l'hook `domande-chiare.py` riconosce le domande nuove della chat).
