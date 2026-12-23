@@ -28,7 +28,7 @@ finché…», «se non rispondi, vado col 2», «senza risposta scelgo io») blo
 righe citate (>), testo fra «…» (la regola tolta, citata), il blocco «Aspettano te».
 Scheda della pagina (E53; Mario 20/12 «trovare un modo che non vengano scordate», B358 = 1): «DOMANDA B<n>» nel blocco
 con un numero preso da QUESTA chat (`docs/misure/numeri-scheda/<sessione>.txt` di tools/numero-scheda.py) e nel registro
-nessuna chiamata allo strumento della pagina «Da fare per Mario» con «B<n>»: blocca UNA volta, salvo «non è nella pagina»
+nessuna chiamata allo strumento della pagina «Stato Avanzamento Progetti» con «B<n>»: blocca UNA volta, salvo «non è nella pagina»
 nel messaggio (strumento mancante, detto a Mario). Le domande vecchie rifatte (numero di un'altra chat) non contano.
 Il turno parte dall'ultimo messaggio che non è del sistema (transcript_path).
 Secondo giro (`stop_hook_active`), niente blocco delle domande, qualunque errore: silenzio, uscita 0.
@@ -446,7 +446,7 @@ def main():
         if senza:
             if di_forma('Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti '
                   'i progetti»): «' + '» · «'.join(senza[:3]) + '». Su quella riga il link intero e cliccabile (mai in un '
-                  'riquadro di codice; con l\'indirizzo diretto della pagina se c\'è, es. la pagina «Da fare per Mario»). Cosa sul PC di Mario senza '
+                  'riquadro di codice; con l\'indirizzo diretto della pagina se c\'è, es. la pagina «Stato Avanzamento Progetti»). Cosa sul PC di Mario senza '
                   'indirizzo: scrivi dove sta («sul desktop», «sul tuo PC, senza link»). Riscrivi solo quelle righe.', dati):
                 return 2
         scelte = scelte_al_posto_di_mario(finale)
@@ -459,7 +459,7 @@ def main():
         if schede:
             if di_forma('Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): '
                   + ', '.join('DOMANDA B' + n for n in schede) + ' è nuova di questa chat ma nel registro non c\'è la sua '
-                  'scheda nella pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy). Scrivila '
+                  'scheda nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy). Scrivila '
                   '(skill `domande` «Scheda della pagina»). Se qui lo strumento della pagina non c\'è (ToolSearch vuoto): '
                   'accanto alla domanda «(non è nella pagina «Da fare»: qui lo strumento manca)», e la domanda resta intera '
                   'in chat. Riscrivi solo quella riga.', dati):

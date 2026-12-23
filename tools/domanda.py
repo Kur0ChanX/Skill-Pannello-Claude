@@ -20,7 +20,7 @@ Uso: python3 -I tools/domanda.py [<file del blocco>] [--decisiva] [--lavoro C19]
 3. Rilanciato sulla stessa domanda (stesso testo della riga, o «DOMANDA B<n>» già nel blocco): stesso numero, nessuna
    riga in più; la riga di un altro giorno tiene la sua data di nascita (skill: «Domanda rifatta»).
 NON fa commit né push (gli hook che guardano i comandi git della chat li salterebbe) e NON scrive la scheda della
-pagina «Da fare per Mario» (strumento della chat): lo ricorda in una riga.
+pagina «Stato Avanzamento Progetti» (strumento della chat): lo ricorda in una riga.
 Esce 0 = pronto (o forma giusta con --guarda) · 1 = forma sbagliata o qualcosa manca (il perché in poche righe).
 Prova: python3 -I tools/test-domanda.py
 """
@@ -277,7 +277,7 @@ def main():
     print(f'B{n} {stato} · {scritto} in {DA_FARE} «{SEZIONE_0}»')
     print(f'Riga: {riga}')
     print(f'Titolo: {nuovo}' if r.returncode == 0 and nuovo else f'Titolo: non pronto ({r.stderr.strip()[:160]})')
-    print(f'A mano: scheda B{n} nella pagina «Da fare per Mario» (skill domande «Scheda della pagina»), set_session_title '
+    print(f'A mano: scheda B{n} nella pagina «Stato Avanzamento Progetti» (skill domande «Scheda della pagina»), set_session_title '
           f'col titolo e notifica sul telefono, commit e push di {DA_FARE}, docs/misure/numeri-scheda/ e docs/domande/; poi il messaggio col blocco.')
     print('--- blocco da incollare ---')
     print(con_numero(blocco, n, decisiva, dc), end='')

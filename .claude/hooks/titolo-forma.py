@@ -120,7 +120,7 @@ def controlla(titolo, tabella=None, nuova=False, versione=None, conf=None):
     nome = m.group(1).lower()
     stato = titoli.SEGNI[segno][1]  # 0 verde · 1 giallo · 2 rosso · 3 nero
     if m.group(4):
-        return '«→ NN» non si usa più (B48): le domande di una sessione chiusa restano nella pagina «Da fare per Mario» e in «⚠️ Aspettano te»'
+        return '«→ NN» non si usa più (B48): le domande di una sessione chiusa restano nella pagina «Stato Avanzamento Progetti» e in «⚠️ Aspettano te»'
     if m.group(3) and nuova:
         return ('sessione nuova: niente «❓», non ha ancora chiesto niente a Mario; le domande della sessione di prima '
                 'restano in «⚠️ Aspettano te» (C536)')

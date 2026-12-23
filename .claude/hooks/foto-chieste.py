@@ -44,7 +44,7 @@ SEZIONE_0 = re.compile(r'^## 0\. Aspetta Mario.*?$(.*?)(?=^## |\Z)', re.M | re.S
 RIGA_ASPETTA = re.compile(r'^\+- \d\d/\d\d ·')
 DI_LAVORO = ('lavoro', 'rapporti', 'collaudo')
 MEMORIA = 'foto-chieste.json'
-NELLA_PAGINA = re.compile(r'📮\s*B\d+\b')  # scheda nella pagina «Da fare per Mario»: uguale a NELLA_PAGINA di avvio-check.py (E158)
+NELLA_PAGINA = re.compile(r'📮\s*B\d+\b')  # scheda nella pagina «Stato Avanzamento Progetti»: uguale a NELLA_PAGINA di avvio-check.py (E158)
 RIGA_DATA = re.compile(r'^-\s*(\d{1,2})/(\d{1,2})\s*·\s*(.*)$')
 OGGI_PROVA = os.environ.get('FOTO_CHIESTE_OGGI_PROVA')  # «gg/mm» al posto di oggi: solo per la prova
 TOLLERANZA = 5  # secondi fra l'ora del file e l'ora dell'invio
@@ -309,7 +309,7 @@ def oggi_roma():
 
 
 def pagina_raggiungibile(progetto):
-    """E7 di Mod Claude (12/12): la pagina «Da fare per Mario» è di un altro account → da qui 404, nessuna scheda
+    """E7 di Mod Claude (12/12): la pagina «Stato Avanzamento Progetti» è di un altro account → da qui 404, nessuna scheda
     possibile e il controllo bloccava a vuoto (13 fermate in un giorno, o un «📮 B<n>» finto). Il progetto lo dichiara
     in .claude/progetto.json › "pagina_da_fare": "altro account"; senza la chiave (o con true) il controllo resta."""
     try:
@@ -321,7 +321,7 @@ def pagina_raggiungibile(progetto):
 
 def senza_scheda(progetto):
     """C572 P4c (Kit 75, al posto di `bacheca.mjs --controlla`): le righe di OGGI in «## 0. Aspetta Mario» senza
-    «📮 B<n>» (la loro scheda nella pagina «Da fare per Mario»). Solo quelle di oggi: le più vecchie hanno la scheda
+    «📮 B<n>» (la loro scheda nella pagina «Stato Avanzamento Progetti»). Solo quelle di oggi: le più vecchie hanno la scheda
     della vecchia Bacheca o le rivede la scrematura. → una riga per la fermata; None se va tutto bene o senza sezione."""
     testo = sezione_zero(progetto)
     if not testo or not pagina_raggiungibile(progetto):
@@ -353,7 +353,7 @@ def main():
     fuori = aperte(progetto, dati.get('transcript_path') or '')
     riga_pagina = senza_scheda(progetto)  # prima del ritorno «niente foto»: foto e righe insieme = una fermata, due righe
     if riga_pagina:
-        print(f'📮 {riga_pagina} (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mario» (skill domande '
+        print(f'📮 {riga_pagina} (C572, Kit 75): per ognuna la scheda nella pagina «Stato Avanzamento Progetti» (skill domande '
               '«Scheda della pagina», numero da python3 -I tools/numero-scheda.py) e «📮 B<n>» nella riga, poi commit. '
               'A Mario non riscrivere il messaggio.', file=sys.stderr)
     if not fuori:

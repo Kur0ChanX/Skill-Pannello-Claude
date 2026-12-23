@@ -920,6 +920,7 @@ def scrematura(riavvio=False):
 # C561 (Mario 30/11 13:44 «togliele da domande … mettili in un'altra … di kit»): controllo = «🔎» fra i segni dopo la
 # data; uguale a CONTROLLO di titolo-giallo.py e SEGNI_INIZIO di bacheca.mjs (E158). C572: la pagina di tutti i progetti.
 PAGINA_DA_FARE = "https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy"
+NOME_PAGINA = "Stato Avanzamento Progetti"  # come lo legge Mario; cambia il nome → questa riga, le altre le trova la prova
 
 
 def pagina_qui():
@@ -931,7 +932,7 @@ def pagina_qui():
     except (OSError, ValueError, AttributeError):
         return True
 CONTROLLO = re.compile(r"^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎")
-# C572: «📮 B<n>» = scheda nella pagina «Da fare per Mario»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
+# C572: «📮 B<n>» = scheda nella pagina «Stato Avanzamento Progetti»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
 NELLA_PAGINA = re.compile(r"📮\s*B(\d+)\b")
 # F38 (Mario 19/12 02:15 «le domande … ogni tanto me le devi ripetere quelle rimaste in dietro e ancora valide in ordine
 # di tua priorità per l'app»): «❗» fra i segni della riga (« · ❗ · ») = importante per l'app, scritto dalla chat; senza
@@ -1103,10 +1104,10 @@ def aspettano_te(catena="", quante=3):
     controlli = sum(1 for r in righe if CONTROLLO.match(r))
     righe = [r for r in righe if not CONTROLLO.match(r)]
     # C572 (Mario 04/12 16:26 «non usiamo piú la bachecca … ora c'è cose da fare»): domande e controlli di tutti i progetti
-    # sono schede della pagina «Da fare per Mario»; il link sempre (Mario 27/11: «mandami il collegamento sempre»).
+    # sono schede della pagina «Stato Avanzamento Progetti»; il link sempre (Mario 27/11: «mandami il collegamento sempre»).
     con_pagina = pagina_qui()
     riga_controlli = ("- 🔎 Da provare: " + str(controlli) + " (prove nell'app, non sono domande): "
-                      + ("pagina «Da fare per Mario» (" + PAGINA_DA_FARE + ")" if con_pagina
+                      + (f"pagina «{NOME_PAGINA}» (" + PAGINA_DA_FARE + ")" if con_pagina
                          else "le faccio io, sono in docs/DA-FARE.md")) if controlli else ""
     if not righe:
         return f"⚠️ Aspettano te: 0\n{riga_controlli}" if controlli else ""
@@ -1185,7 +1186,7 @@ def aspettano_te(catena="", quante=3):
         stop = sum(1 for v in altre if v[4])
         importanti = sum(1 for v in altre if v[0][1] == 1)
         conti = ", ".join(x for x in (f"{stop} decisive 🛑" if stop else "", f"{importanti} importanti ❗" if importanti else "") if x)
-        dove = ": tutte nella pagina «Da fare per Mario» (" + PAGINA_DA_FARE + ")" if con_pagina else ": te le ripropongo in chat"
+        dove = f": tutte nella pagina «{NOME_PAGINA}» (" + PAGINA_DA_FARE + ")" if con_pagina else ": te le ripropongo in chat"
         fuori.append(f"- poi altre {len(altre)}" + (f" ({conti})" if conti else "") + dove)
     if riga_controlli:
         fuori.append(riga_controlli)

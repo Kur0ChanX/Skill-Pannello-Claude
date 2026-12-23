@@ -215,18 +215,18 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(giri[0] == "⚠️ Aspettano te: 5" and len(giri) == 5, "Giri: conto di tutte, 3 righe e il resto: " + repr(giri))
     controlla(giri[1].startswith("- 🛑 Giri 48 · Versione 17") and giri[2].startswith("- Giri 30 · PC di casa"),
               "Giri: prima la mia catena, la 🛑 in cima: " + repr(giri[1:3]))
-    controlla(giri[3].startswith("- 🛑 Principale 599") and giri[4] == "- poi altre 2: tutte nella pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
+    controlla(giri[3].startswith("- 🛑 Principale 599") and giri[4] == "- poi altre 2: tutte nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "Giri: poi le altre catene con la 🛑 prima, il resto contato: " + repr(giri[3:]))
     controlla(all("(C" not in r and "?" not in r for r in giri), "niente sigle tra parentesi né «?» nelle righe")
     principale = blocco("Principale", "2")
     controlla(principale[1].startswith("- 🛑 Principale 599") and principale[2].startswith("- Principale 590")
-              and principale[3] == "- poi altre 3 (1 decisive 🛑): tutte nella pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
+              and principale[3] == "- poi altre 3 (1 decisive 🛑): tutte nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "Principale, 2 righe: la sua 🛑, la sua più vecchia, poi il conto con le 🛑 nascoste: " + repr(principale))
     # Kit 57 (K1, C555): l'Atlante e il suo link solo dove c'è la Bacheca (tools/atlante/bacheca.mjs)
     os.makedirs(os.path.join(tmp, "tools", "atlante"))
     open(os.path.join(tmp, "tools", "atlante", "bacheca.mjs"), "w").write("\n")
     con = blocco("Principale", "2")
-    controlla(con[3] == "- poi altre 3 (1 decisive 🛑): tutte nella pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
+    controlla(con[3] == "- poi altre 3 (1 decisive 🛑): tutte nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "Kit 57: con la Bacheca il link dell'Atlante: " + repr(con[3:]))
     shutil.rmtree(os.path.join(tmp, "tools"))
     controlla(any(r.startswith("- Dov'è 50 · ") for r in blocco("Dov'è", "1")), "catena col nome con l'apostrofo")
@@ -240,7 +240,7 @@ with tempfile.TemporaryDirectory() as tmp:
     ctl = blocco("Giri")
     controlla(ctl[0] == "⚠️ Aspettano te: 3" and ctl[1].startswith("- 🛑 Giri 48") and not any("Giri 30" in r or "Dov'è 50" in r for r in ctl),
               "C561: 2 controlli (anche dopo 🔴) fuori dalla lista e dal conto: " + repr(ctl))
-    controlla(ctl[-1] == "- 🔎 Da provare: 2 (prove nell'app, non sono domande): pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
+    controlla(ctl[-1] == "- 🔎 Da provare: 2 (prove nell'app, non sono domande): pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "C561: in fondo la riga col conto dei controlli: " + repr(ctl[-1]))
     # B386 (Mario 22/12): la pagina è di un altro account → niente link a una pagina che qui non si riempie
     os.makedirs(os.path.join(tmp, ".claude"), exist_ok=True)
@@ -254,13 +254,13 @@ with tempfile.TemporaryDirectory() as tmp:
     os.remove(os.path.join(tmp, ".claude", "progetto.json"))
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write("# Da fare\n\n## 0. Aspetta Mario\n- 09/11 · 🔎 · 🟨 Dov'è 50 · v151 online: guarda il pacco\n\n## 1. Lavori\n")
-    controlla(blocco("Giri") == ["⚠️ Aspettano te: 0", "- 🔎 Da provare: 1 (prove nell'app, non sono domande): pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)"],
+    controlla(blocco("Giri") == ["⚠️ Aspettano te: 0", "- 🔎 Da provare: 1 (prove nell'app, non sono domande): pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)"],
               "C561: solo controlli: zero domande e il conto: " + repr(blocco("Giri")))
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write(da_fare.replace("Una riga per ogni cosa che aspetta Mario.\n", "Una riga per ogni cosa che aspetta Mario.\n"
                                 "- 30/11 · 📗 Giri 49 · Nella foto 🔎 la lente: va bene? 1 · sì · 2 · no\n"))
     controlla(blocco("Giri", "9")[0] == "⚠️ Aspettano te: 6", "C561: «🔎» nel testo dopo la chat non fa controllo")
-    # C572: la riga col segno «📮 B<n>» (scheda nella pagina «Da fare per Mario»): numero B e titolo corto dal resto
+    # C572: la riga col segno «📮 B<n>» (scheda nella pagina «Stato Avanzamento Progetti»): numero B e titolo corto dal resto
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write(da_fare.replace("Una riga per ogni cosa che aspetta Mario.\n", "Una riga per ogni cosa che aspetta Mario.\n"
                                 "- 04/12 · 📒 Giri 50 · 📮 B249 · 📌 Di cosa parliamo: La lente nuova della ricerca: va bene così\n"))
@@ -369,7 +369,7 @@ with tempfile.TemporaryDirectory() as tmp:
               "F38: nelle altre catene ❗ (anche «❗️») a parità la più vecchia: " + repr(senza_git))
     tre = blocco38("Principale")
     controlla(tre[1].startswith("- ❗ Principale 590") and tre[3].startswith("- 🛑 Giri 32")
-              and tre[4] == "- poi altre 2 (1 importanti ❗): tutte nella pagina «Da fare per Mario» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
+              and tre[4] == "- poi altre 2 (1 importanti ❗): tutte nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "F38: il conto delle ❗ nascoste: " + repr(tre))
     subprocess.run(["git", "init", "-q", tmp], check=True)
     primo = blocco38("Principale")
@@ -1000,5 +1000,15 @@ with tempfile.TemporaryDirectory() as tmp:
     open(os.path.join(tmp, "tools", "richieste.py"), "w").write("raise ValueError\n")
     controlla("non letto" in av.piano_di_lavoro("01PROVA00000"), "C16: registro rotto → l'avvio lo dice e va avanti")
     av.CWD = vecchio
+# B440 (23/12): il nome della pagina vive in NOME_PAGINA; regole, skill e strumenti dicono lo stesso, il vecchio sta solo nel rimando
+_casa, _vecchio, _dove = os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "«Da fare per " + "Mario»", []
+for _c, _, _nomi in [x for d in (".claude/hooks", ".claude/skills", "tools", "docs/kit-progetto") for x in os.walk(os.path.join(_casa, d))]:
+    for _n in _nomi:
+        if _n.endswith((".py", ".md", ".mjs")):
+            with open(os.path.join(_c, _n), encoding="utf-8", errors="replace") as _f:
+                _dove += [_n for r in _f if _vecchio in r and "fino al 23/12" not in r]
+controlla(not _dove, f"B440: nome vecchio della pagina ancora in {sorted(set(_dove))}")
+with open(os.path.join(_casa, "docs", "kit-progetto", "REGOLE.md"), encoding="utf-8") as _f:
+    controlla(f"«{av.NOME_PAGINA}»" in _f.read(), "B440: REGOLE.md chiama la pagina come NOME_PAGINA")
 print(f"ERRORI: {errori}")
 sys.exit(1 if errori else 0)
