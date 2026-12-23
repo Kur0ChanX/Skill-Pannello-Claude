@@ -1,0 +1,60 @@
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index 61eab657..5a7a9e37 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -485,13 +485,27 @@ T_TITOLO = ('TITOLO (B311, Mario 10/12: «solo concierge e r», «diamogli un no
+ T_PORTA = ' e, prima del commit, `python3 -I tools/registro.py porta`'
+ T_PORTA_FATTA = ' e la misura che il ponte ha già scritto ({esito}; `registro.py porta` non va rilanciato)'
+ PORTA_TEMPO = 5
++# C24 F4: il registro non riparte mai e `porta` lo legge 4 volte: a 212 MB vuole 8 s, qui non finiva mai e buttava 5 s a ogni
++# riassunto. Misurato a macchina carica: 100 MB 3,4-4,0 s, 130 MB 4,5-5,1 s. Oltre il peso non parte: resta il comando a mano.
++PORTA_PESO = 100 * 10**6
++
++
++def peso_porta(percorso):
++    """C24 F4: byte dei file che `registro.py porta` apre: i registri della cartella e quelli degli aiutanti."""
++    d, tot = glob.escape(os.path.dirname(os.path.abspath(percorso))), 0
++    for f in glob.glob(os.path.join(d, '*.jsonl')) + glob.glob(os.path.join(d, '*', 'subagents', '*.jsonl')):
++        try:
++            tot += os.path.getsize(f)
++        except OSError:
++            pass
++    return tot
+ 
+ 
+ def porta_misura(percorso):
+     """C19 T1bis P7: lancia `tools/registro.py porta` (scrive docs/misure/, mai un commit). → la sua riga d'esito, o ''
+-    se non è riuscito (errore, tempo finito, uscita strana): mai un'eccezione, il ponte va avanti."""
++    se non è riuscito (errore, tempo finito, uscita strana) o se il registro pesa più di PORTA_PESO: mai un'eccezione, il ponte va avanti."""
+     resto = OLTRE - (time.monotonic() - INIZIO)
+-    if resto < 1:
++    if resto < 1 or percorso and peso_porta(percorso) > PORTA_PESO:
+         return ''
+     amb = {k: v for k, v in os.environ.items() if k != 'CLAUDE_PROJECT_DIR'}  # con la variabile registro.py non stampa
+     try:
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 97c1edcb..926a1faf 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -671,6 +671,21 @@ controlla(spia.exists() and spia.read_text(encoding='utf-8').startswith('porta')
+ controlla('docs/misure/riti.json scritto · storia: riga aggiunta' in con and 'prima del commit, `python3 -I tools/registro.py porta`' not in con,
+           f'P7: nella riga del TITOLO solo l\'esito, niente comando da lanciare ({con[-160:]!r})')
+ spia.unlink() if spia.exists() else None
++# C24 F4: sopra PORTA_PESO `porta` non finisce nel suo tempo: il ponte non la lancia e chiede il comando. I due lati della
++# soglia, con un registro finto di un aiutante (file vuoto dentro, solo peso) accanto a quello della chat.
++finto_f4 = reg.parent / 'peso-f4' / 'subagents' / 'agent-f4.jsonl'
++finto_f4.parent.mkdir(parents=True)
++altri_f4 = sum(x.stat().st_size for x in [*reg.parent.glob('*.jsonl'), *reg.parent.glob('*/subagents/*.jsonl')])
++for oltre_f4 in (0, 1):
++    with open(finto_f4, 'wb') as f_f4:
++        f_f4.truncate(100 * 10**6 - altri_f4 + oltre_f4)
++    con = riga_titolo()
++    controlla(spia.exists() != bool(oltre_f4) and con.endswith(FRASE_A4) == bool(oltre_f4),
++              f'C24 F4: registro {"1 byte sopra" if oltre_f4 else "giusto a"} 100 MB → `porta` {"non parte, resta il comando a mano" if oltre_f4 else "parte"} ({con[-60:]!r})')
++    spia.unlink() if spia.exists() else None
++finto_f4.unlink()
++finto_f4.parent.rmdir()
++finto_f4.parent.parent.rmdir()
+ (d / 'tools' / 'registro.py').write_text('raise SystemExit("rotto")\n', encoding='utf-8')
+ con = riga_titolo()
+ controlla(con.endswith(FRASE_A4), f'P7 + A4: registro.py che si rompe → il ponte va avanti e chiede il comando come prima ({con[-110:]!r})')
