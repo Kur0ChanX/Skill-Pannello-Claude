@@ -1,6 +1,6 @@
 {
  "misura": 3,
- "quando": "2026-12-23T08:37Z",
+ "quando": "2026-12-23T08:38Z",
  "finestra": {
   "da": null,
   "a": null
@@ -89,13 +89,13 @@
  },
  "git": {
   "storia_corta": false,
-  "salvataggi_visti": 3702,
+  "salvataggi_visti": 3703,
   "giorni_attivi": 18,
   "primo_giorno": "2026-12-02",
   "ultimo_giorno": "2026-12-23",
-  "al_giorno_mediana": 186.0,
+  "al_giorno_mediana": 186.5,
   "al_giorno_massimo": 695,
-  "solo_documenti": 985,
+  "solo_documenti": 986,
   "unioni": 2295,
   "di_scorta": 2321,
   "per_ora_italiana": [
@@ -108,7 +108,7 @@
    1,
    44,
    240,
-   392,
+   393,
    160,
    212,
    122,
@@ -245,8 +245,8 @@
  "registro": {
   "file": 92,
   "primo": "2026-12-18T12:41:10.056Z",
-  "ultimo": "2026-12-23T08:37:52.952Z",
-  "chiamate": 8431,
+  "ultimo": "2026-12-23T08:38:08.179Z",
+  "chiamate": 8432,
   "per_motore": {
    "claude-opus-5-5": {
     "ingresso": 5596,
@@ -270,11 +270,11 @@
     "chiamate": 1096
    },
    "claude-opus-5-6": {
-    "ingresso": 3789,
-    "scritti_in_memoria": 9593103,
-    "letti_da_memoria": 444209187,
-    "uscita": 2551127,
-    "chiamate": 2002
+    "ingresso": 3791,
+    "scritti_in_memoria": 9595622,
+    "letti_da_memoria": 444365491,
+    "uscita": 2551601,
+    "chiamate": 2003
    },
    "claude-haiku-5-5": {
     "ingresso": 38,
@@ -334,7 +334,7 @@
    }
   },
   "impegno": {
-   "xhigh": 3897,
+   "xhigh": 3898,
    "?": 2,
    "max": 2281,
    "high": 1593,
@@ -385,7 +385,7 @@
    "foto": 1
   },
   "strumenti": {
-   "Bash": 7715,
+   "Bash": 7716,
    "mcp__claude-code-remote__set_session_title": 291,
    "ReadNotifications": 240,
    "mcp__claude-code-remote__send_later": 170,
@@ -427,10 +427,10 @@
   }
  },
  "voci": {
-  "chiamate_chat": 5785,
+  "chiamate_chat": 5786,
   "chiamate_aiutanti": 2644,
   "righe_rotte": 0,
-  "spesa_chat_usd": 701.1391,
+  "spesa_chat_usd": 701.2,
   "riti_pct": {
    "carta": 12.9,
    "chat": 11.8,
@@ -479,5 +479,5 @@
  },
  "registro_mb": 181.7,
  "chat_diverse_che_hanno_salvato_in_7_giorni": 2,
- "secondi": 7.1
+ "secondi": 6.6
 }
