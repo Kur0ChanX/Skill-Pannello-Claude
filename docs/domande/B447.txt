@@ -1,0 +1,8 @@
+❓ DOMANDE
+DOMANDA B447
+📌 Di cosa parliamo: i controlli sulle PR (la richiesta di pubblicare una versione su GitHub). A cosa serve: fermano un'unione fatta male, o una versione che non farebbe partire le prove. Oggi però guardano solo lo strumento vecchio di GitHub. Le chat usano ormai un comando del terminale (9 volte su 9 in questa chat), e lì nessun controllo guarda. Il giro di prova l'ha trovato dopo che avevi letto la B446: per questo non è fra le quattordici.
+
+1 · Metti la correzione nel kit dopo il 125.
+2 · Lascia tutto com'è.
+
+💡 Consiglio: la 1, perché senza quei controlli una versione può uscire senza prove. Prima di farla uscire la faccio passare dalle stesse prove sui fatti veri che sto facendo ora sulle quattordici.
