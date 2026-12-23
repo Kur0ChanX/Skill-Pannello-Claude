@@ -155,18 +155,63 @@ def promemoria(b):
     return bool(PROMEMORIA_NUMERO.search(b) and PROMEMORIA_PAROLE.search(b) and not SCELTA(1).search(b))
 
 
+TESTA_INTERA = re.compile(r'^[\s>*#_-]*(🔁\s*)?DOMANDA\W{0,4}B(\d+)\b')
+TESTA_BREVE = re.compile(r'^[\s>*#_-]*🔁')
+NUMERO_B = re.compile(r'\bB(\d+)\b')
+
+
+def pezzi(b):
+    """C24 F1e (23/12, dai fatti veri del 21/12): il blocco diviso nelle sue domande → [(numero o '', forma, testo)].
+    Forme: 'nuova' (anche senza titolo), 'riproposta' («DOMANDA B<n> · 🔁 te la ripropongo», intera), 'corta' («🔁 DOMANDA
+    B<n> · …», tools/riproponi.py), 'breve' («🔁 ANCORA APERTA · B<n>», tools/fine-turno.py). Una domanda comincia alla
+    riga che APRE con uno di questi titoli: un «🔁» o un «DOMANDA B<n>» citati dentro una frase non contano (E414)."""
+    out, testa = [], []
+    for r in (b or '').splitlines():
+        m = TESTA_INTERA.match(r)
+        if m:
+            out.append((m.group(2), 'corta' if m.group(1) else 'riproposta' if '🔁' in r else 'nuova', [r]))
+        elif TESTA_BREVE.match(r):
+            n = NUMERO_B.search(r)
+            out.append((n.group(1) if n else '', 'breve', [r]))
+        elif out:
+            out[-1][2].append(r)
+        else:
+            testa.append(r)
+    corpo = '\n'.join(testa)
+    # le righe sopra il primo titolo: una domanda senza numero, se ne hanno la forma; da sole sono tutto il blocco
+    if not out or '📌' in corpo or SCELTA(1).search(corpo):
+        out.insert(0, ('', 'nuova', testa))
+    return [(n, f, '\n'.join(r)) for n, f, r in out]
+
+
 def parte_nuova(b):
-    """C17 (Mario 21/12: tre domande in fondo): la domanda NUOVA del blocco, cioè le righe prima della prima «🔁»; None se
-    il blocco ha solo domande riproposte."""
+    """C17 (Mario 21/12: tre domande in fondo): le domande NUOVE del blocco, senza quelle riproposte («🔁» nel titolo);
+    None se il blocco ha solo domande riproposte. Dove stanno non conta: una nuova scritta sotto una riproposta si
+    controlla lo stesso (C24 F1e)."""
     if b is None or '🔁' not in b:
         return b
-    prima = []
-    for r in b.splitlines():
-        if '🔁' in r:
-            break
-        prima.append(r)
-    prima = '\n'.join(prima)
-    return prima if '📌' in prima or SCELTA(1).search(prima) or NUMERO_DOMANDA.search(prima) else None
+    nuove = [t for _, f, t in pezzi(b) if f == 'nuova']
+    return '\n'.join(nuove) if nuove else None
+
+
+def ripetuta(prima, ora):
+    """Mario 27/10 («non rifarmi le stesse domande in loop»): → True se una domanda di `ora` scritta per esteso c'era già
+    per esteso in `prima`. Il numero è il nome della domanda: stesso numero = la stessa, anche con le parole cambiate;
+    due numeri diversi = la stessa solo se il testo è quasi uguale (rifatta con un numero nuovo: le parole fisse di ogni
+    domanda, «Di cosa parliamo», «A cosa serve», «Consiglio», da sole non bastano); senza numero vale il testo simile.
+    La forma breve non conta mai: si ripete apposta (Mario 22/12). C24 F1e: prima si confrontava solo ciò che stava
+    sopra il primo «🔁», e una domanda rifatta intera col «🔁» nel titolo passava in silenzio (4 casi veri il 21/12)."""
+    vecchie = [(n, t) for n, f, t in pezzi(prima) if f != 'breve']
+    for n, f, t in pezzi(ora):
+        if f == 'breve':
+            continue
+        for n2, t2 in vecchie:
+            if n and n2:
+                if n == n2 or difflib.SequenceMatcher(None, normale(t2), normale(t)).ratio() >= 0.9:
+                    return True
+            elif simile(t2, t):
+                return True
+    return False
 
 
 def difetti(testo):
@@ -503,8 +548,8 @@ def main():
                 prima = json.load(f)
         except Exception:
             prima = {}
-        # solo la parte nuova: le vecchie in breve si ripetono apposta, e facevano sembrare ripetuta una domanda nuova (23/12)
-        if prima.get('segno') == segno and simile(parte_nuova(prima.get('testo') or '') or '', parte_nuova(b) or ''):
+        # domanda per domanda: le vecchie in breve si ripetono apposta, e facevano sembrare ripetuta una domanda nuova (23/12)
+        if prima.get('segno') == segno and ripetuta(prima.get('testo') or '', b):
             if di_forma('Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l\'hai già fatta e Mario '
                   'non ha scritto dopo. Al posto del blocco «❓» metti la forma breve («🔁 ANCORA APERTA», la dà '
                   'tools/fine-turno.py): intera si rifà solo se Mario scrive d\'altro.', dati):

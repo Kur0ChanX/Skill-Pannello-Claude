@@ -117,6 +117,44 @@ controlla(c == 0 and not err, "riscritta dopo il blocco del contesto: passa (sec
 c, err = stop(BUONA, tieni=True)
 controlla(c == 2 and "ripetuta" in err, "dopo la riscrittura è segnata: rifarla di nuovo blocca", f"{c} {err}")
 
+# C24 F1e (23/12, dai fatti veri del 21/12: B373, B374, B375, B377): la stessa domanda rifatta INTERA col titolo «DOMANDA
+# B<n> · 🔁 te la ripropongo», senza una parola di Mario in mezzo, è una ripetuta; in breve («🔁 ANCORA APERTA») no.
+INTERA = ("❓ DOMANDE\nDOMANDA B7\n📌 Di cosa parliamo: il colore del tasto in alto nella pagina delle camere. A cosa serve: "
+          "oggi si legge male.\n1 · Verde · 2 · Blu\n💡 Consiglio: la 1, perché si legge meglio.")
+RIFATTA = INTERA.replace("DOMANDA B7", "DOMANDA B7 · 🔁 te la ripropongo")
+IN_BREVE = "**🔁 ANCORA APERTA · B7 · il colore del tasto in alto nella pagina delle camere**\n- 1 · Verde (consiglio)\n- 2 · Blu"
+mario_scrive()
+c, err = stop(INTERA)
+controlla(c == 0, "domanda col numero, prima volta: passa", f"{c} {err}")
+c, err = stop(RIFATTA, tieni=True)
+controlla(c == 2 and "ripetuta" in err, "rifatta intera col «🔁» nel titolo, senza Mario in mezzo: blocca", f"{c} {err}")
+c, err = stop(RIFATTA.replace("il colore del tasto in alto", "(corretta) la tinta del bottone"), tieni=True)
+controlla(c == 2 and "ripetuta" in err, "rifatta intera con le parole cambiate, stesso numero: blocca", f"{c} {err}")
+c, err = stop("✅ FATTO\n- Continuo.\n\n───\n❓ DOMANDE\n" + IN_BREVE, tieni=True)
+controlla(c == 0 and not err, "la stessa in breve dentro il blocco: passa", f"{c} {err}")
+mario_scrive()
+c, err = stop(INTERA)
+c, err = stop("❓ DOMANDE\nDOMANDA B8\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina. A cosa serve: oggi non si "
+              "sente.\n1 · Campanella · 2 · Voce\n💡 Consiglio: la 1, perché è corta.\n\n" + IN_BREVE, tieni=True)
+controlla(c == 0 and not err, "domanda nuova e la vecchia in breve sotto: passa", f"{c} {err}")
+c, err = stop(INTERA.replace("DOMANDA B7", "DOMANDA B9"), tieni=True)
+controlla(c == 0 and not err, "la B7 tornata intera con un numero nuovo, ma l'ultima mostrata intera era un'altra: passa", f"{c} {err}")
+c, err = stop(INTERA.replace("DOMANDA B7", "DOMANDA B10"), tieni=True)
+controlla(c == 2 and "ripetuta" in err, "stesso testo rifatto subito con un numero nuovo: blocca", f"{c} {err}")
+# una domanda nuova scritta DOPO una riproposta si controlla lo stesso (prima il controllo guardava solo sopra il primo «🔁»)
+mario_scrive()
+c, err = stop("❓ DOMANDE\n🔁 DOMANDA B5 · una rimasta indietro\n📌 il suono degli ordini in cucina\n51 · Campanella\n52 · Voce\n\n"
+              "DOMANDA B11\nChe colore per il tasto?")
+controlla(c == 2 and "poco chiara" in err and "📌" in err, "domanda nuova sotto una riproposta: la forma si controlla", f"{c} {err}")
+mario_scrive()
+c, err = stop("❓ DOMANDE\n🔁 DOMANDA B5 · una rimasta indietro\n📌 il suono degli ordini in cucina\n51 · Campanella\n52 · Voce")
+controlla(c == 0 and not err, "solo una riproposta corta: nessun controllo di forma", f"{c} {err}")
+c, err = stop("❓ DOMANDE\n🔁 DOMANDA B5 · una rimasta indietro\n📌 il suono degli ordini in cucina\n51 · Campanella\n52 · Voce", tieni=True)
+controlla(c == 2 and "ripetuta" in err, "la riproposta corta rifatta uguale senza Mario in mezzo: blocca", f"{c} {err}")
+c, err = stop("❓ DOMANDE\nNel testo cito la riga «🔁 ANCORA APERTA» e la DOMANDA B5.\n📌 Di cosa parliamo: la forma del fondo. A cosa serve: "
+              "si legge meglio.\n1 · Corta · 2 · Lunga\n💡 Consiglio: la 1, perché basta.", tieni=False)
+controlla(c == 0 and not err, "«🔁» citato dentro una frase: la domanda è nuova e in forma, passa", f"{c} {err}")
+
 # Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»).
 def turno(*voci):
     """Scrive un transcript finto: voci = ("mario", testo) | ("sistema", testo) | ("file", [percorsi])."""

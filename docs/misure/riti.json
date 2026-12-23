@@ -1,6 +1,6 @@
 {
  "misura": 3,
- "quando": "2026-12-23T15:18Z",
+ "quando": "2026-12-23T16:49Z",
  "finestra": {
   "da": null,
   "a": null
@@ -10,11 +10,11 @@
  },
  "progetto": {
   "app": false,
-  "file": 1144,
+  "file": 1150,
   "estensioni": {
-   ".md": 465,
+   ".md": 469,
    ".py": 274,
-   ".txt": 112,
+   ".txt": 114,
    ".patch": 104,
    ".jpg": 63,
    ".json": 40,
@@ -89,13 +89,13 @@
  },
  "git": {
   "storia_corta": false,
-  "salvataggi_visti": 3857,
+  "salvataggi_visti": 3868,
   "giorni_attivi": 18,
   "primo_giorno": "2026-12-02",
   "ultimo_giorno": "2026-12-23",
   "al_giorno_mediana": 260.0,
   "al_giorno_massimo": 695,
-  "solo_documenti": 1018,
+  "solo_documenti": 1028,
   "unioni": 2364,
   "di_scorta": 2391,
   "per_ora_italiana": [
@@ -115,8 +115,8 @@
    192,
    168,
    209,
-   226,
-   104,
+   234,
+   107,
    132,
    272,
    246,
@@ -132,16 +132,16 @@
    "12": 43
   },
   "aspetta_mario": {
-   "righe": 4,
-   "decisive": 0,
+   "righe": 5,
+   "decisive": 1,
    "controlli": 1,
    "passi_a_mano": 2,
-   "eta_giorni_mediana": 3.5,
+   "eta_giorni_mediana": 0,
    "eta_giorni_massima": 8
   },
-  "promesse_aperte": 32,
+  "promesse_aperte": 33,
   "lavori_in_tabella": 16,
-  "da_fare_byte": 26021,
+  "da_fare_byte": 26536,
   "fatte": {
    "file": 1,
    "byte": 23257
@@ -153,7 +153,7 @@
   "catene": 8,
   "lavori_in_corso": {
    "file": 14,
-   "byte": 1243618
+   "byte": 1257370
   },
   "misure": {
    "file": 5,
@@ -164,8 +164,8 @@
    "byte": 6760
   },
   "archivio": {
-   "file": 518,
-   "byte": 18570486
+   "file": 520,
+   "byte": 18585093
   },
   "foto_e_video": {
    "file": 81,
@@ -243,10 +243,10 @@
  },
  "github": null,
  "registro": {
-  "file": 92,
+  "file": 94,
   "primo": "2026-12-18T12:41:10.056Z",
-  "ultimo": "2026-12-23T15:18:07.005Z",
-  "chiamate": 9036,
+  "ultimo": "2026-12-23T16:49:59.313Z",
+  "chiamate": 9169,
   "per_motore": {
    "claude-opus-5-5": {
     "ingresso": 5596,
@@ -263,11 +263,11 @@
     "chiamate": 2
    },
    "claude-fable-5-2": {
-    "ingresso": 2245,
-    "scritti_in_memoria": 6596173,
-    "letti_da_memoria": 237582111,
-    "uscita": 2551874,
-    "chiamate": 1109
+    "ingresso": 2347,
+    "scritti_in_memoria": 6818464,
+    "letti_da_memoria": 248780012,
+    "uscita": 2655637,
+    "chiamate": 1163
    },
    "claude-opus-5-6": {
     "ingresso": 4898,
@@ -312,11 +312,11 @@
     "chiamate": 61
    },
    "claude-opus-5-6 (aiutante)": {
-    "ingresso": 252,
-    "scritti_in_memoria": 1935608,
-    "letti_da_memoria": 17630020,
-    "uscita": 290657,
-    "chiamate": 125
+    "ingresso": 410,
+    "scritti_in_memoria": 4484183,
+    "letti_da_memoria": 26934544,
+    "uscita": 406710,
+    "chiamate": 204
    },
    "claude-haiku-5-5 (aiutante)": {
     "ingresso": 12,
@@ -334,24 +334,24 @@
    }
   },
   "impegno": {
-   "xhigh": 4502,
+   "xhigh": 4556,
    "?": 2,
    "max": 2281,
-   "high": 1593,
+   "high": 1672,
    "medium": 655,
    "low": 3
   },
   "turni": {
-   "quanti": 399,
+   "quanti": 404,
    "minuti_mediana": 2.8,
-   "minuti_somma": 2573,
-   "oltre_10_minuti": 86,
-   "minuti_di_quelli_oltre_10": 1710,
-   "oltre_20_minuti": 26
+   "minuti_somma": 2649,
+   "oltre_10_minuti": 88,
+   "minuti_di_quelli_oltre_10": 1780,
+   "oltre_20_minuti": 28
   },
   "fine_turno": {
-   "quante": 516,
-   "fermate": 117,
+   "quante": 522,
+   "fermate": 118,
    "fermate_in_serie": 1,
    "avvisi_per_numero_di_hook": {
     "8": 25,
@@ -359,8 +359,8 @@
     "17": 19,
     "5": 18,
     "7": 17,
+    "senza numero": 17,
     "10": 16,
-    "senza numero": 16,
     "18": 11,
     "16": 5,
     "4": 5,
@@ -369,10 +369,10 @@
     "11": 1
    },
    "secondi_di_hook_mediana": 5.6,
-   "secondi_di_hook_somma": 3351
+   "secondi_di_hook_somma": 3459
   },
-  "riassunti": 73,
-  "chiamate_degli_aiutanti": 2644,
+  "riassunti": 74,
+  "chiamate_degli_aiutanti": 2723,
   "skill_richiamate": {
    "nuova-regola": 7,
    "plugin-authoring": 3,
@@ -385,14 +385,14 @@
    "foto": 1
   },
   "strumenti": {
-   "Bash": 8386,
-   "mcp__claude-code-remote__set_session_title": 327,
-   "ReadNotifications": 265,
-   "mcp__claude-code-remote__send_later": 190,
+   "Bash": 8540,
+   "mcp__claude-code-remote__set_session_title": 333,
+   "ReadNotifications": 268,
+   "mcp__claude-code-remote__send_later": 193,
    "Read": 147,
-   "Write": 135,
-   "Agent": 98,
-   "SubagentHandback": 95,
+   "Write": 136,
+   "Agent": 100,
+   "SubagentHandback": 97,
    "mcp__claude-code-remote__send_message": 81,
    "Edit": 74,
    "mcp__Parallel_Search__web_search": 64,
@@ -427,43 +427,43 @@
   }
  },
  "voci": {
-  "chiamate_chat": 6390,
-  "chiamate_aiutanti": 2644,
+  "chiamate_chat": 6444,
+  "chiamate_aiutanti": 2723,
   "righe_rotte": 0,
-  "spesa_chat_usd": 766.4259,
+  "spesa_chat_usd": 776.3735,
   "riti_pct": {
-   "carta": 12.5,
-   "chat": 11.9,
+   "carta": 12.6,
+   "chat": 12.0,
    "pagina": 0.0,
-   "totale": 24.5
+   "totale": 24.6
   },
   "da_fare_pct": 7.2,
-  "codice_e_prove_pct": 26.5,
-  "documento_del_lavoro_pct": 13.4,
+  "codice_e_prove_pct": 26.7,
+  "documento_del_lavoro_pct": 13.2,
   "classi_pct": {
-   "prove e codice": 26.5,
-   "riti di carta": 12.5,
-   "riti di chat": 11.9,
+   "prove e codice": 26.7,
+   "riti di carta": 12.6,
+   "riti di chat": 12.0,
    "pagina": 0.0,
    "salvataggi": 0.0,
-   "documento del lavoro": 13.4,
+   "documento del lavoro": 13.2,
    "foto": 0.6,
    "aiutanti": 2.0,
    "skill": 1.1,
-   "letture": 4.3,
-   "altro": 22.1,
+   "letture": 4.2,
+   "altro": 22.0,
    "solo testo": 5.6
   },
-  "aiutanti_pct_della_chat": 36.3,
+  "aiutanti_pct_della_chat": 38.1,
   "fine_turno": {
-   "accettati": 399,
-   "respinti": 117,
+   "accettati": 404,
+   "respinti": 118,
    "respinti_per_hook": {
     "piattaforma": 35,
     "titolo-giallo.py": 33,
     "domande-chiare.py": 29,
     "notifiche-lette.py": 20,
-    "da-solo.py": 16,
+    "da-solo.py": 17,
     "promesse.py": 15,
     "giri-fermi.py": 5,
     "foto-chieste.py": 4,
@@ -471,13 +471,13 @@
    }
   },
   "vai_avanti": 17,
-  "messaggi_di_mario": 242,
-  "turni_oltre_10_minuti": 86,
-  "turni": 399,
-  "riassunti": 68,
+  "messaggi_di_mario": 243,
+  "turni_oltre_10_minuti": 88,
+  "turni": 404,
+  "riassunti": 69,
   "parte_fissa": 81549
  },
- "registro_mb": 202.9,
+ "registro_mb": 204.6,
  "chat_diverse_che_hanno_salvato_in_7_giorni": 2,
- "secondi": 8.5
+ "secondi": 7.6
 }
