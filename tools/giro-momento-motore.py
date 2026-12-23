@@ -49,9 +49,11 @@ class Chat(lavoro.Chat):
         """Mario cambia motore dall'app."""
         self.c.scatta(self.nome, 'PostModelSwitch', to_model=motore)
 
-    def risponde(self, motore):
-        """Una risposta nel registro, adesso, col motore che l'ha scritta davvero."""
-        self.c.ora = datetime.datetime.now(datetime.timezone.utc)
+    def risponde(self, motore, chiede=True):
+        """Un messaggio e la sua risposta nel registro, adesso, col motore che l'ha scritta davvero."""
+        if chiede:
+            self.c.ora = datetime.datetime.now(datetime.timezone.utc)
+            self.c.riga(type='user', message={'role': 'user', 'content': 'Vai avanti'})
         self.c.riga(type='assistant', message={'role': 'assistant', 'model': motore, 'stop_reason': 'end_turn', 'content': [{'type': 'text', 'text': 'Va bene.'}],
                                                'usage': {'input_tokens': 10, 'cache_read_input_tokens': 50000, 'cache_creation_input_tokens': 0, 'output_tokens': 10}})
 
@@ -171,6 +173,19 @@ def ripiego(d):
         d.guasto('Opus scelto, risponde Fable: Fable non può sigillare il suo piano')
 
 
+def a_meta(d):
+    """Mario cambia motore mentre Fable sta ancora scrivendo: dal messaggio dopo vale il motore nuovo."""
+    d.sigillato()
+    d.risponde(FABLE)
+    d.c.ora = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=60)
+    d.c.riga(type='user', message={'role': 'user', 'content': 'Vai avanti'})
+    d.cambia(OPUS)
+    d.c.ora = datetime.datetime.now(datetime.timezone.utc)
+    d.risponde(FABLE, chiede=False)
+    if '⏸' in d.mario('via'):
+        d.guasto('cambio fatto a metà risposta: al messaggio dopo la chat si crede ancora Fable')
+
+
 def contenitore_nuovo(d):
     """La memoria in .git è persa: il motore si legge dalle risposte."""
     d.c.scrivi(PIANO, TESTO)
@@ -201,7 +216,7 @@ def aiutanti(d):
 
 
 PASSI = {'da Fable a Opus': passaggio, 'passo delicato': delicato, 'voce di altri': voce_di_altri, 'solo Fable sigilla': solo_fable,
-         'esegue Fable': esegue_fable, 'motore di ripiego': ripiego, 'memoria persa': contenitore_nuovo, 'aiutanti': aiutanti}
+         'esegue Fable': esegue_fable, 'motore di ripiego': ripiego, 'cambio a metà': a_meta, 'memoria persa': contenitore_nuovo, 'aiutanti': aiutanti}
 CASI = tuple(PASSI)
 
 
