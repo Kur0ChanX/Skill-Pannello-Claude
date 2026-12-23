@@ -263,8 +263,8 @@ scrivi('c13b.jsonl', tratto1)
 lancia('prima', ING('c13b.jsonl'))
 scrivi('c13b.jsonl', tratto1 + [CONF('10:59')])
 t13b = testo_di(lancia('dopoA', ING('c13b.jsonl'))[1])
-controlla('CAUSE SENZA ETICHETTA' not in t13b and 'non contate' in t13b and 'MANCA: CAUSE' not in t13b,
-          'C6 13-5: riassunto non ancora nel registro → «non contate», detto senza riga MANCA')
+controlla('CAUSE' not in t13b and 'MANCA: CAUSE' not in t13b,
+          'C6 13-5: riassunto non ancora nel registro → nessuna riga (G2-12: era «non contate» 52 volte su 52)')
 # C6 13-6: voto a macchina del riassunto nella riga «dopo» del diario (zero token, nessun modello)
 try:
     ev13 = {e.get('evento'): e for e in (json.loads(x) for x in open(COPIE / 'c13' / 'riassunti.jsonl', encoding='utf-8'))}

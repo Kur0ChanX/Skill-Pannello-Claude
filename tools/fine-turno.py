@@ -188,6 +188,7 @@ def main():
     sessione = os.path.splitext(os.path.basename(registro))[0]
     dati = {'session_id': sessione, 'transcript_path': registro, 'cwd': progetto, 'hook_event_name': 'Stop',
             'stop_hook_active': False, 'last_assistant_message': '✅ FATTO: fatto e provato.'}
+    titolo = arg.titolo or tg.verde_dell_hook(dati, titolo) or titolo  # come lo Stop: conta il verde messo dall'hook (G2-12)
     con_domanda = dict(dati, last_assistant_message='✅ FATTO: fatto e provato.\n\n❓ DOMANDE\n**DOMANDA**\n1 · sì\n2 · no')
     senza_esito, devo = richieste(progetto, sessione)
     with ThreadPoolExecutor(max_workers=len(GUARDA)) as insieme:
@@ -228,10 +229,16 @@ def main():
         giusto = tg.segno_domande(titolo, righe, lambda: True, progetto) or titolo
         if chiede or not (sveglia or tg.sveglia_nel_turno(registro)):
             giusto = tg.in_giallo(giusto)
+        if not chiede and '❓' not in giusto and tg.forma_titoli.stato(giusto) == 1:
+            giusto = tg.forma_titoli.con_stato(giusto, 0)  # niente aspetta più Mario: il giallo finisce (G2-13)
         if arg.cosa and ' · ' in giusto:
             giusto = giusto.rsplit(' · ', 1)[0] + ' · ' + arg.cosa
         nel_turno = tg.titoli_del_turno(registro) if registro else []
         if giusto == titolo and (nel_turno or not chiede):
+            giusto = ''
+        lungo = modulo('titolo_forma', '.claude', 'hooks', 'titolo-forma.py').controlla(giusto) if giusto and arg.cosa else ''
+        if lungo.startswith('cosa fa'):  # sennò il titolo proposto qui lo rifiuta titolo-forma.py (due volte il 23/12)
+            da_fare.append(f'titolo: {lungo}: rilancia con --cosa più corto')
             giusto = ''
     pezzi = [dopo] if dopo else []
     if da_fare:

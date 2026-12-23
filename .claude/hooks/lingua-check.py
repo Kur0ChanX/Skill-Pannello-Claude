@@ -6,9 +6,12 @@ Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se il messaggi
   - si contano le parole che ci sono solo in inglese (the, and, will, I'm…) e quelle solo in italiano (il, che, è…);
   - inglese se le parole inglesi sono almeno 2 e almeno il triplo di quelle italiane.
 Parole uguali nelle due lingue o usate anche in italiano (a, in, come, test, merge, push…) non contano.
+Avvisa (nota al messaggio dopo, mai un fermo: nota-turno.py) se rimando a «domani» senza scrivere il perché nella stessa riga:
+Mario 22/12 22:00 e 23:53, 23/12 00:46 «quando un lavoro si può fare subito non si aspetta» (E93; 11 volte in 475 messaggi).
 Secondo giro (`stop_hook_active`), messaggio vuoto o illeggibile, qualunque errore: silenzio, uscita 0.
 Prova: python3 -I tools/test-lingua-check.py
 """
+import importlib.util
 import json
 import os
 import re
@@ -32,6 +35,8 @@ io tu noi voi loro mio mia tuo tua suo sua ecco dice scrivi
 CODICE = re.compile(r'```.*?```|`[^`\n]*`', re.S)
 CITAZIONI = re.compile(r'«[^»]*»|"[^"\n]*"|“[^”\n]*”')
 INDIRIZZI = re.compile(r'https?://\S+|\S*[/\\]\S*|\b\w+\.\w+(?:\.\w+)*\b')
+ATTESA = re.compile(r'\b(?:domani|domattina|dopodomani)\b', re.I)
+PERCHE = re.compile(r'perch[éè]|\bserv(?:e|ono)\b|finché', re.I)
 PAROLE = re.compile(r"[A-Za-zÀ-ÿ]+(?:'[A-Za-z]+)?")
 
 
@@ -56,6 +61,22 @@ def in_inglese(testo):
     return en >= 2 and en >= 3 * it
 
 
+def rimanda(testo):
+    """→ la prima riga che rimanda a domani senza un perché, '' se non c'è."""
+    for riga in CITAZIONI.sub(' ', CODICE.sub(' ', testo)).split('\n'):
+        if ATTESA.search(riga) and not PERCHE.search(riga):
+            return ' '.join(riga.split())
+    return ''
+
+
+def nota(testo, sessione):
+    """→ True se il turno si ferma lo stesso (FORMA_FERMA=1: prove e pre-volo)."""
+    s = importlib.util.spec_from_file_location('nota_turno', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m.ferma('lingua-check', testo, sessione)
+
+
 def main():
     try:
         dati = json.load(sys.stdin)
@@ -64,8 +85,12 @@ def main():
     if dati.get('stop_hook_active'):
         return 0
     finale = dati.get('last_assistant_message')
-    if not isinstance(finale, str) or not finale.strip() or not in_inglese(finale):
+    if not isinstance(finale, str) or not finale.strip():
         return 0
+    if not in_inglese(finale):
+        riga = rimanda(finale)
+        return 2 if riga and nota(f'Rimandi a domani senza un perché: «{riga[:90]}». Si può fare subito? Fallo adesso. Sennò scrivi '
+                                  'il motivo nella stessa riga (REGOLE.md «Prova»).', str(dati.get('session_id') or '')) else 0
     print('Messaggio per Mario in inglese (E139): riscrivilo tutto in italiano, frasi corte. '
           'Codice, comandi e nomi tecnici possono restare come sono.', file=sys.stderr)
     return 2

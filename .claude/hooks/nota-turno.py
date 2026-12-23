@@ -73,7 +73,7 @@ def ferma(nome, testo, sessione=''):
 
 
 CODA = 3_000_000  # byte del registro da leggere, dalla fine
-MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session)|\[SYSTEM NOTIFICATION|'
+MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session|agent-message|wake\b)|\[SYSTEM NOTIFICATION|Another Claude session|'
                       r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded)')
 FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n[ \t]*[-•*].*$)*', re.M)
 

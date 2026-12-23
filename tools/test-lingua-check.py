@@ -76,4 +76,14 @@ controlla(c == 0, "entrata illeggibile", err)
 c, err = stop(None, grezzo=json.dumps({"last_assistant_message": ["lista"]}))
 controlla(c == 0, "messaggio non testo", err)
 
+# 6. «Domani» senza un perché (Mario 22/12 22:00 e 23:53, 23/12 00:46: «quando un lavoro si può fare subito non si aspetta»)
+os.environ["FORMA_FERMA"] = "1"  # così la nota si vede subito
+for testo, atteso in (
+        ("Il Kit 122 può uscire da domani alle 10:24.", True), ("Stima: domattina.", True), ("- **Fatto**\n- La prova la faccio dopodomani", True),
+        ("La misura è domani, perché serve una giornata intera di lavoro.", False), ("Rispondo a «domani non ti capisco».", False),
+        ("Il giro è partito alle 21:00, stasera ho finito.", False), ("Il comando è `domani`.", False)):
+    c, err = stop(testo)
+    controlla((c == 2 and "domani" in err and "subito" in err) is atteso, f"attesa senza perché: {testo[:40]!r} → {'avvisa' if atteso else 'tace'}", err)
+del os.environ["FORMA_FERMA"]
+
 print(f"OK {ok_n}/{ok_n}: lingua-check")
