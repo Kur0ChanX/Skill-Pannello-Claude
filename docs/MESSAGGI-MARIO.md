@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 22:27 · 01WTjqUtM4X1
-vai Avanti da solo al meglio e con cura attenzione e con genialità
-
 ## 2026-12-22 22:29 · 01WTjqUtM4X1
 non aggiornare il kit a nuova versione se cambia pochissimo fai aggiornamenti più sensati se no facciamo 30 aggiornamenti in un ora
 
@@ -123,3 +120,6 @@ verifica anche tutto quello rimasto indietro o a metà tipo non sò un esempio t
 
 ## 2026-12-23 19:13 · 01WTjqUtM4X1
 b447 1
+
+## 2026-12-23 20:19 · 01WTjqUtM4X1
+verifica anche tutto quello rimasto indietro o a metà tipo non sò un esempio tra tanti se dopo che scrivo mentre lavora nelle chat si interrompe e mi risponde o non dimentica quello che stava facendo e va in coda
