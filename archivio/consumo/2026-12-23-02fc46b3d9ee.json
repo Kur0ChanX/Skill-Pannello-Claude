@@ -2,28 +2,29 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-23",
-"turni": 21,
-"peso": 10417331,
-"uscita": 369015,
+"turni": 27,
+"peso": 14097282,
+"uscita": 504733,
 "contesto_max": 298607,
 "anomalie": [
+"stesso comando 4+ volte (ReadNotifications): giro a vuoto",
 "stesso comando 4+ volte (ReadNotifications): giro a vuoto"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 1,
-"strumenti": 430,
+"strumenti": 597,
 "motori": {
-"opus": 9244932,
+"opus": 12924883,
 "haiku": 1172399
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-519,
-54330016,
-1724146,
+760,
+78613477,
+2182366,
 0,
-331246
+466964
 ],
 "haiku": [
 77,
@@ -33,10 +34,10 @@
 37769
 ]
 },
-"costo": 31.9901,
-"costo_fredde": 7.8983,
-"memoria_scaduta": 9,
-"ricreati": 1185245,
+"costo": 43.2279,
+"costo_fredde": 9.0104,
+"memoria_scaduta": 11,
+"ricreati": 1324246,
 "fredde": [
 [
 102,
@@ -82,14 +83,29 @@
 197,
 1,
 0
+],
+[
+106,
+0,
+0
+],
+[
+108,
+0,
+0
 ]
 ],
 "blocchi": {
-"Stop": 1
+"Stop": 1,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 2
 },
 "esempi_blocchi": {
 "Stop": [
 "01:21 · Modo «da solo» acceso fino alle 12:46 (Mario: «continua da solo e completa il Kit 123 Può uscire»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da"
+],
+"Stop 6 · Cose rimaste indietro (C16; Mario": [
+"09:38 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
+"10:28 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
 ]
 }
 }

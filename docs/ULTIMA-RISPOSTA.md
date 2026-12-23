@@ -1,14 +1,12 @@
-# Ultima risposta di Claude (23/12/2026 09:29 ora italiana)
+# Ultima risposta di Claude (23/12/2026 10:28 ora italiana)
 
-✅ **FATTO**
+───
+Tutte e due valgono ancora. I numeri sono gli stessi del messaggio qui sopra.
 
-**Il programma del giro di notte per il kit esiste e funziona.** L'ho lanciato qui: 3 minuti, senza rete e solo su copie del progetto. Non è ancora sul tuo NZXT.
+🔁 **DOMANDA B441** · la più importante
+📌 Il Kit 124 si è fermato una seconda volta. Una mia prova, quella della pagina che accende il kit in un progetto, legge un file che esiste solo qui: nei progetti si rompe.
+1 · Correggi quella riga della prova. Il controllo su quel file resta qui e nei progetti si salta. Il resto del kit non cambia (consiglio)
+2 · Lascia tutto com'è. Il Kit 124 resta fermo
 
-Ha letto da solo la lista vera dei pezzi: 915, comprese le singole righe delle regole.
-
-| Esito | Quanti | Cosa vuol dire |
-|---|---|---|
-| 🟢 a posto | 409 | file, controlli automatici, divieti e tutte le 94 prove |
-| 🔴 guasti | 2 | una skill del kit rimanda a due skill che esistono solo in RVC |
-| ⚫ scoperti | 44 | nessuno li prova ancora |
-| 🟡 a parole | 460 | regole che solo Claude può seguire: il PC non può …
+🔁 **DOMANDA B439** · una rimasta indietro
+📌 Cosa fa una chat quando le scrivi mentre sta lavorando. Oggi due righe …
