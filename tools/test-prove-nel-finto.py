@@ -5,6 +5,7 @@
 # prova del kit può essere rossa per un file che è solo del progetto.
 # Solo nella casa del kit. Uso: python3 -I tools/test-prove-nel-finto.py · 0 = verde, 1 = rosso.
 import concurrent.futures
+import json
 import os
 import re
 import subprocess
@@ -31,13 +32,52 @@ def ospite(finto, vecchio):
     for p, testo in (('tools/ospite.py', doppia), ('.claude/hooks/ospite.py', doppia), ('.claude/skills/ospite/SKILL.md', skill + vecchio),
                      ('tools/ospite/vecchio.md', vecchio), ('docs/ospite.md', vecchio),
                      ('tools/ospite/pagina.mjs', ''.join(f'// {r}\n' for r in vecchio.splitlines()))):
-        p = os.path.join(finto, p)
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, 'w', encoding='utf-8') as f:
-            f.write(testo)
+        scrivi(finto, p, testo)
+    # C24 F1k (23/12, resto di E99, provato da un aiutante: Kit 125 annullato per questi): file SUOI scritti male. Un programma che non
+    # si legge, una chiamata a git che il kit vieta nei suoi, difese senza esempi, con l'esempio sbagliato, monche, lente.
+    scrivi(finto, 'tools/ospite-rotto.py', 'def a_meta(:\n    return\n')
+    scrivi(finto, '.claude/hooks/ospite-rotto.py', 'questo non è python (\n')
+    scrivi(finto, '.claude/hooks/ospite-git.py', 'import subprocess\n\nsubprocess.run(["git", "-c", "core.quotepath=off", "status"], capture_output=True, text=True)\n')
+    try:
+        with open(os.path.join(finto, '.claude', 'progetto.json'), encoding='utf-8') as f:
+            suo = json.load(f)
+    except (OSError, ValueError):
+        suo = {}
+    suo['difese'] = list(suo.get('difese') or []) + [
+        {'id': 'rilascio', 'schema': 'npm publish', 'messaggio': 'Si rilascia dal robot.'},
+        {'id': 'storta', 'schema': 'npm unpublish', 'messaggio': 'Mai.', 'blocca': ['tutt\'altro'], 'passa': ['npm unpublish x']},
+        {'id': 'monca', 'schema': 'abc'},
+        {'id': 'lenta', 'schema': '(a+)+$', 'messaggio': 'Lenta.', 'blocca': ['aaa']},
+        {'id': 'rami', 'schema': 'git branch -a', 'messaggio': 'Qui i rami si guardano dal sito.', 'blocca': ['git branch -a']}]
+    scrivi(finto, '.claude/progetto.json', json.dumps(suo, ensure_ascii=False, indent=1) + '\n')
 
 
-def giro(radice, prove):
+def scrivi(finto, p, testo):
+    p = os.path.join(finto, p)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(testo)
+
+
+def difese_sue(finto):
+    """C24 F1k: la prova della guardia non giudica le difese del progetto (file suo): le dice («AVVISO») e basta, anche quando
+    una di loro ferma un comando che il kit lascia passare; con «--difese» invece i loro esempi contano. Qui si leggono le
+    righe, non l'uscita: in un progetto appena nato la guardia ferma ancora «git add -A» per la chiave finta di una prova
+    del kit (B448), e quello è un altro guasto."""
+    _, mite = lancia([sys.executable, '-I', 'tools/test-guardia.py'], finto)
+    esce, severa = lancia([sys.executable, '-I', 'tools/test-guardia.py', '--difese'], finto)
+    righe = mite.splitlines()
+    guasti = [r[:160] for r in righe if r.startswith('✗') and ('difes' in r or 'git branch -a' in r)]
+    if sum(r.startswith('AVVISO (file del progetto') for r in righe) < 5:
+        guasti.append('senza «--difese» mancano gli avvisi sulle difese scritte male: ' + mite[-160:])
+    if not any(r.startswith('AVVISO (difesa di questo progetto') and 'git branch -a' in r for r in righe):
+        guasti.append('una difesa giusta del progetto che ferma un comando della prova non è detta come avviso')
+    if not esce or sum(r.startswith('✗ · difese di questo progetto') for r in severa.splitlines()) < 5:
+        guasti.append('con «--difese» le difese scritte male non escono rosse: ' + severa[-160:])
+    return [('tools/test-guardia.py (difese del progetto)', g) for g in guasti]
+
+
+def giro(radice, prove, difese=False):
     """→ [(prova, ultima riga)] delle rosse nel progetto finto fatto da `radice`."""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         finto = os.path.join(tmp, 'finto')
@@ -48,7 +88,7 @@ def giro(radice, prove):
         prove = [p for p in prove if os.path.isfile(os.path.join(finto, p))]
         with concurrent.futures.ThreadPoolExecutor(3) as gruppo:
             esiti = list(gruppo.map(lambda p: lancia([sys.executable, '-I', p], finto), prove))
-        return [(p, (t.splitlines() or [''])[-1][:200]) for p, (e, t) in zip(prove, esiti) if e]
+        return [(p, (t.splitlines() or [''])[-1][:200]) for p, (e, t) in zip(prove, esiti) if e] + (difese_sue(finto) if difese else [])
 
 
 # righe «- GG/MM/AAAA HH:MM · …», dalla più nuova: la seconda è l'uscita prima di quella in corso
@@ -64,7 +104,7 @@ VECCHIO = '\n'.join(r[1:] for r in subprocess.run(['git', 'diff', base, '--', '.
 girano = [f'tools/{n}' for n in os.listdir(os.path.join(RADICE, 'tools')) if re.fullmatch(r'test-[\w-]+\.py', n)
           and re.search(r'os\.walk|glob\.|listdir', open(os.path.join(RADICE, 'tools', n), encoding='utf-8').read())]
 prove = sorted({p for p in toccate + sporche + girano if re.fullmatch(r'tools/test-[\w-]+\.py', p)})
-rosse = giro(RADICE, prove)
+rosse = giro(RADICE, prove, difese=True)
 for p, riga in rosse:
     print(f'ROSSA nel progetto finto: {p} · {riga}')
 # il controllo si accorge davvero: una prova che legge `casa/` deve uscire rossa

@@ -22,7 +22,7 @@ description: "Usala ogni volta che Mario dà o cambia una regola sul modo di lav
 |---|---|---|
 | deve valere sempre e un programma la può controllare | C · imposto | hook in `.claude/hooks/` + prova `tools/test-<nome>.py`, acceso in `.claude/settings.json` |
 | vieta un comando | C · imposto | `permissions.deny` in `.claude/settings.json` + guardia `.claude/hooks/guardia.py` (con il caso in `tools/test-guardia.py`) |
-| vieta un comando o un indirizzo, in un progetto che riceve il kit (anche la difesa di un errore) | C · imposto | voce in `.claude/progetto.json` › `"difese"` (`id`, `schema`, `messaggio`, esempi `blocca` e `passa`; la prova è `tools/test-guardia.py`), mai dentro un file del kit (C469); correzione utile a tutti: proposta alla casa del kit (skill `chat-parallela` «Proposta per il kit») |
+| vieta un comando o un indirizzo, in un progetto che riceve il kit (anche la difesa di un errore) | C · imposto | voce in `.claude/progetto.json` › `"difese"` (`id`, `schema`, `messaggio`, esempi `blocca` e `passa`; la prova è `tools/test-guardia.py --difese`), mai dentro un file del kit (C469); correzione utile a tutti: proposta alla casa del kit (skill `chat-parallela` «Proposta per il kit») |
 | dice come parlare a Mario, in tutte le chat | D + A | «COME PARLARMI» di `docs/PREFERENZE-CLAUDE.md` e `docs/kit-progetto/REGOLE.md` |
 | è una procedura a passi | B · a richiesta | skill `.claude/skills/<nome>/SKILL.md` (nel kit: la sua riga in `casa/elenco.txt`, punto 3) |
 | è corta e vale per tutti i progetti | A · sempre | `docs/kit-progetto/REGOLE.md` |
