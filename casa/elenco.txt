@@ -116,6 +116,7 @@ uguale  tools/test-aperte.py
 uguale  tools/test-archivio-messaggi.py
 uguale  tools/test-artifact-salva.py
 uguale  tools/test-avvio-check.py
+uguale  tools/test-cambio-anno.py
 uguale  tools/test-cancello-fatto.py
 uguale  tools/test-cerca-chat.py
 uguale  tools/test-cerca-regola.py
