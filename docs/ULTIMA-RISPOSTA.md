@@ -1,8 +1,7 @@
-# Ultima risposta di Claude (23/12/2026 18:16 ora italiana)
+# Ultima risposta di Claude (23/12/2026 18:59 ora italiana)
 
-Stesso lavoro (C24, voce «b 446 1»): il controllo di fine turno che rallentava con la chat ora legge solo il pezzo nuovo della conversazione. Su questa chat passa da circa 2 secondi a 0,05 a ogni fine turno, e non cresce più. Stesso risultato di prima sui dati veri; salvato su GitHub.
+Ho preso la voce delle 16:20, «verifica anche tutto quello rimasto indietro o a metà». Primo pezzo fatto e salvato su GitHub: il tuo esempio, misurato sui messaggi veri di questa chat.
 
-Continuo da solo con la prossima: le foto mandate senza parole, che oggi restano come messaggi da chiudere a mano.
-
-**🔁 ANCORA APERTA · B448 · come far arrivare il Kit 125 nei tuoi 5 progetti. A cosa serve: un aiutante ha rifatto l'arrivo del kit in…**
-- 1 · Il Kit 125 esce senza il pezzo che cambia la …
+- **Quando scrivi mentre lavoro:** è successo 129 volte. Il messaggio mi arriva subito ma non interrompe il lavoro: finisco il pezzo e poi ti rispondo.
+- **Quanto aspetti:** la metà delle volte fino a 7 minuti, 9 su 10 entro 14. Una volta sola più di mezz'ora: 37 minuti, il «b 446 1» di oggi.
+- **Dimenticati:** dal 22/12 nessun tuo messaggio è rimasto senza esito scritto. Le richieste ancora aperte nel piano …
