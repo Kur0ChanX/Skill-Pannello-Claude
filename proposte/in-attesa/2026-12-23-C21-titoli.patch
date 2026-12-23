@@ -1,0 +1,140 @@
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index 967bb23..61331c0 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -517,7 +517,8 @@ def _versioni(nome):
+             return max(0, int(x))
+         except (TypeError, ValueError):
+             return 0
+-    ses = {str(k): {'base': num(d.get('base')), 'r': num(d.get('r'))}
++    ses = {str(k): dict({'base': num(d.get('base')), 'r': num(d.get('r'))}, **({'salti': [num(x) for x in d['salti']]}
++                                                                              if isinstance(d.get('salti'), list) and d['salti'] else {}))
+            for k, d in (v.get('sessioni') or {}).items() if isinstance(d, dict)} if isinstance(v.get('sessioni'), dict) else {}
+     if v.get('sessione') and str(v['sessione']) not in ses:
+         ses[str(v['sessione'])] = {'base': num(v.get('base')), 'r': num(v.get('r'))}
+@@ -572,7 +573,9 @@ def riserva_prossima(nome, sid=None, mia_catena=''):
+ def versione_r(nome, n):
+     """B311: versione «r<N>» della chat dopo il suo riassunto n: la sua versione di nascita + n; una chat nata col numero
+     (prima del contatore) parte dall'ultima data. N non torna mai a 1 nella catena (due titoli uguali confonderebbero le
+-    righe di «Aspetta Mario»); lo stesso riassunto rifatto dà lo stesso N. → (r, percorso) o None."""
++    righe di «Aspetta Mario»); lo stesso riassunto rifatto dà lo stesso N. Numeri già dati a un'altra chat della catena (l'erede
++    nata mentre questa era ferma, o la «prossima» riservata): si saltano e restano in «salti», così le sue righe non sono mie
++    (giro del kit, 23/12). → (r, percorso) o None."""
+     try:
+         n = int(n)
+     except (TypeError, ValueError):
+@@ -587,8 +590,13 @@ def versione_r(nome, n):
+         base, d['prossima'] = d['prossima'], None
+     else:
+         base = d['r']
+-    r = base + n
+-    d['sessioni'][sid] = {'base': base, 'r': r}
++    mia = d['sessioni'].get(sid) or {'r': 0}
++    salti = mia.get('salti') or []
++    r = base + n + len(salti)
++    if mia['r'] < r <= d['r']:
++        salti = salti + list(range(r, d['r'] + 1))
++        r = d['r'] + 1
++    d['sessioni'][sid] = dict({'base': base, 'r': r}, **({'salti': salti} if salti else {}))
+     d['r'] = max(d['r'], r)
+     _salva_versioni(rel, d)
+     return r, rel
+diff --git a/.claude/hooks/titolo-forma.py b/.claude/hooks/titolo-forma.py
+index 6c685b5..6dc1982 100644
+--- a/.claude/hooks/titolo-forma.py
++++ b/.claude/hooks/titolo-forma.py
+@@ -226,7 +226,7 @@ def main():
+                        versione=versione_attesa(titolo, progetto, nuova, (dati.get('tool_input') or {}).get('session_id')))
+     if not motivo:
+         corretto = None if nuova else segno_giusto(dati, titolo, progetto)
+-        if not corretto and titolo != ' '.join(str(chiesto).split()):
++        if not corretto and titolo != str(chiesto):  # anche i soli spazi doppi: gli altri controlli leggono il titolo com'è
+             corretto = titolo, True  # girato nella forma nuova
+         if corretto:
+             # C6 01-1: `updatedInput` sostituisce TUTTO l'input (guida degli hook): tengo gli altri campi, cambio solo il titolo.
+diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
+index f852aea..ba5ae51 100644
+--- a/.claude/hooks/titolo-giallo.py
++++ b/.claude/hooks/titolo-giallo.py
+@@ -238,7 +238,7 @@ VERDI = forma_titoli.VERDI
+ 
+ 
+ def versioni_mie(progetto, nome):
+-    """→ (base, r) di QUESTA sessione dal contatore .claude/riassunti/<Nome>.json (ponte-riassunto.py, B311), sennò None."""
++    """→ (base, r, salti) di QUESTA sessione, salti = numeri in mezzo dati a un'altra chat, dal contatore .claude/riassunti/<Nome>.json (ponte-riassunto.py, B311), sennò None."""
+     sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
+     if not sid or not progetto:
+         return None
+@@ -248,10 +248,10 @@ def versioni_mie(progetto, nome):
+             file = os.path.join(progetto, '.claude', 'riassunti', 'Principale.json')
+         with open(file, encoding='utf-8') as f:
+             s = (json.load(f).get('sessioni') or {}).get(sid) or {}
+-        base, r = int(s.get('base') or 0), int(s.get('r') or 0)
++        base, r, salti = int(s.get('base') or 0), int(s.get('r') or 0), {int(x) for x in s.get('salti') or ()}
+     except (OSError, ValueError, TypeError, AttributeError):
+         return None
+-    return (base, r) if 0 < base <= r else None
++    return (base, r, salti) if 0 < base <= r else None
+ 
+ 
+ def in_giallo(titolo):
+@@ -272,9 +272,9 @@ def righe_mie(titolo, righe, progetto=None):
+     # C19 T1 D3: «r<N>» = versioni della STESSA chat dopo un riassunto (r7 → r8): contano le righe «<Nome> r<da base a N>»
+     # di questa chat (contatore delle versioni; senza: da r1 a N). Una chat nuova della catena ha la sua base: le righe
+     # della vecchia non le conta, né la vecchia le sue. Numero semplice («Principale 467»): solo lo stesso numero.
+-    da = a = 0
++    da, a, salti = 0, 0, ()
+     if numero.startswith('r'):
+-        da, a = versioni_mie(progetto, nome) or (1, 0)
++        da, a, salti = versioni_mie(progetto, nome) or (1, 0, ())
+         a, numero = max(a, int(numero[1:])), r'r(\d+)'
+     else:
+         numero = re.escape(numero)
+@@ -282,7 +282,7 @@ def righe_mie(titolo, righe, progetto=None):
+     giro = (rf"(?:^|[\s·]){'(?:Main|Principale)' if capo else re.escape(nome)} {numero}\b"
+             + (rf"|(?:^|[\s·])[#⭐]{numero}\b" if capo else ''))
+     return [r for r in righe if not CONTROLLO.match(r) and any(  # C561: un controllo 🔎 non è una domanda
+-        not a or any(da <= int(g) <= a for g in x.groups() if g) for x in re.finditer(giro, r))]
++        not a or any(da <= int(g) <= a and int(g) not in salti for g in x.groups() if g) for x in re.finditer(giro, r))]
+ 
+ 
+ def segno_domande(titolo, righe, ha_chiesto=lambda: True, progetto=None):
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index f4f0a0a..7d6c2e0 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -476,6 +476,17 @@ controlla(funz("m.riserva_prossima('Cucina', None, 'Cucina')", 'cse_D') == '7',
+ controlla(funz("m.riserva_prossima('Cucina', None, 'Cucina')", 'cse_D') == '7', 'B311 radice: riserva rifatta → la stessa r7')
+ controlla(funz("m.versione_chat('Cucina')", 'cse_D') == '6', 'B311 radice: chi ha aperto resta r6 (non si prende la prossima)')
+ controlla(funz("m.versione_chat('Cucina')", 'cse_E') == '7', 'B311 radice: la chat nuova prende la riservata r7')
++# giro del kit (23/12): la chat vecchia torna viva quando l'erede c'è già → mai due chat con lo stesso numero
++controlla([funz("m.versione_chat('Forno')", x) for x in ('cse_V', 'cse_E')] == ['1', '2'], 'Forno: la chat vecchia r1, l\'erede r2')
++controlla(versione('Forno', 1, 'cse_V') == '3 True', 'chat vecchia (r1) riassunta con l\'erede viva (r2) → r3, non r2')
++controlla(versione('Forno', 1, 'cse_V') == '3 True', 'lo stesso riassunto rifatto → ancora r3')
++controlla(versione('Forno', 1, 'cse_E') == '4 True', 'l\'erede (r2) si riassume → r4, non r3')
++controlla(versione('Forno', 2, 'cse_E') == '5 True' and versione('Forno', 2, 'cse_V') == '6 True', 'riassunti incrociati → sempre numeri nuovi')
++forno = d / '.claude' / 'riassunti' / 'Forno.json'
++controlla(json.loads(forno.read_text(encoding='utf-8'))['sessioni']['V'] == {'base': 1, 'r': 6, 'salti': [2, 4, 5]}, 'i numeri degli altri restano in «salti»')
++controlla(funz("m.riserva_prossima('Forno', None, 'Forno')", 'cse_V') == '7' and versione('Forno', 3, 'cse_V') == '8 True'
++          and funz("m.versione_chat('Forno')", 'cse_N') == '7', 'riservata r7 a una chat che deve nascere: il mio riassunto fa r8, lei prende r7')
++forno.unlink()
+ controlla(versione('Cucina', 1, 'cse_E') == '8 True', 'B311 radice: dopo il suo primo riassunto la chat r7 diventa r8')
+ controlla(funz("m.riserva_prossima('Cucina', None, 'Altra')", 'cse_F') == '9'
+           and json.loads(vfile.read_text(encoding='utf-8'))['prossima'] == 9, 'B311 radice: chat di un\'altra catena apre una Cucina → r9 riservata')
+diff --git a/tools/test-titolo-giallo.py b/tools/test-titolo-giallo.py
+index 01a579b..17c7084 100644
+--- a/tools/test-titolo-giallo.py
++++ b/tools/test-titolo-giallo.py
+@@ -296,6 +296,12 @@ c, err = stop_di("cse_SCONOSCIUTA", "📗 🧪 Casa del Kit r7 · lavoro")
+ controlla(c == 2 and "Casa del Kit r7 ❓1 · lavoro" in err, "D3: chat che il contatore non conosce, titolo r7: da r1 a r7, la r8 no: ❓1", err)
+ c, err = stop_di("cse_ROTTA", "📗 🧪 Casa del Kit r8 · lavoro")
+ controlla(c == 2 and "Casa del Kit r8 ❓2 · lavoro" in err, "D3: contatore con dati rotti: come senza contatore (da r1 a r8): ❓2", err)
++with open(os.path.join(RIASS, ".claude", "riassunti", "Casa-del-Kit.json"), "w", encoding="utf-8") as f:
++    f.write('{"r": 8, "prossima": null, "sessioni": {"VECCHIA": {"base": 6, "r": 8, "salti": [7]}, "EREDE": {"base": 7, "r": 7}}}')
++c, err = stop_di("cse_VECCHIA", "📗 🧪 Casa del Kit r8 · lavoro")
++controlla(c == 2 and "Casa del Kit r8 ❓1 · lavoro" in err, "giro 23/12: la r7 è dell'erede («salti»): alla vecchia conta solo la r8: ❓1", err)
++c, err = stop_di("cse_EREDE", "📗 🧪 Casa del Kit r7 · lavoro")
++controlla(c == 2 and "Casa del Kit r7 ❓1 · lavoro" in err, "giro 23/12: all'erede conta solo la sua r7: ❓1", err)
+ # B48 (Mario 20/11 00:22, Codice 33): contano solo le righe di QUESTA sessione (nome E numero), mai quelle ereditate.
+ EREDI = os.path.join(TMP, "ereditate")
+ os.makedirs(os.path.join(EREDI, "docs"), exist_ok=True)
