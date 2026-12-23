@@ -577,7 +577,156 @@ def fine_turno(copia, ambiente, caso, finali=FINALI):
     return guasti
 
 
-MOMENTI.update({'compattazione': compattazione, 'fine turno': fine_turno})
+def avviso(tipo, corpo):
+    return f'<task-notification>\n<task-type>{tipo}</task-type>\n<status>pending</status>\n<summary>1 unread {corpo}</summary>\n</task-notification>'
+
+
+# (nome, è di Mario?, com'è fatto: «@» = le parole da ritrovare). Le forme delle macchine sono quelle vere del registro (23/12).
+MESSAGGI = (
+    ('semplice', True, '@'),
+    ('con accenti, euro e virgolette', True, 'Perché costa 45,50 € però «@» non c\'è più? 🧩'),
+    ('su più righe, una uguale a una testata', True, 'prima\n## 2026-01-01 10:00 · abc\n@\n<<<<<<< HEAD\nfine'),
+    ('incollato', True, '<pasted_content id="1a2b">\nun testo copiato @\n</pasted_content id="1a2b">'),
+    ('che nomina una notifica', True, 'cosa vuol dire <task-notification> qui? @'),
+    ('lungo', True, 'parola ' * 5000 + '@'),
+    ('sola foto', True, ''),
+    ('con una chiave dentro', True, 'la chiave è sk' + '-ant-api03-Zz9' + 'x7Yw' * 8 + ' @'),
+    ('avviso di un\'altra chat', False, avviso('queued-remote-notifications', 'notification (message from another Claude session: 1) @')),
+    ('sveglia', False, avviso('queued-remote-notifications', 'notification (scheduled trigger: 1) @')),
+    ('lavoro in sottofondo finito', False, '<task-notification>\n<task-id>b1</task-id>\n<status>completed</status>\n<summary>@</summary>\n</task-notification>'),
+    ('girato da un\'altra chat', False, '<cross-session-message from-session="session_01AltraChat23456789AB">\ncontinua da solo @\n</cross-session-message>'),
+    ('di un aiutante', False, '<agent-message from="a1">\ncontinua da solo @\n</agent-message>'),
+    ('evento di GitHub', False, '<wake reason="external-event"><event source="github">@</event></wake>'),
+    ('promemoria del sistema', False, '<system-reminder>@</system-reminder>'),
+    ('permesso dato col tasto', False, 'Permission granted for this exact command only, as one whole string: "git status @"'),
+)
+
+
+def arriva_un_messaggio(copia, ambiente, caso, tipi=MESSAGGI):
+    """Ogni tipo di messaggio, di Mario o di una macchina: le parole di Mario restano intere nell'archivio e arrivano su
+    GitHub, quelle delle macchine non passano mai per sue, né accendono il «da solo». → i guasti."""
+    if not os.path.isfile(os.path.join(copia, '.claude', 'hooks', 'scorta.py')):
+        return None
+    c = ChatFinta(copia, ambiente, caso)
+    c.salva(f'C900: pezzo {c.parola()}')
+    sue, solo = [], os.path.join('.git', 'da-solo', c.sid + '.json')
+
+    def voci():
+        return re.split(r'(?m)^(?=## \d{4}-\d\d-\d\d )', leggi(copia, '.git/scorta-archivio.md') or '')[1:]
+    for nome, mario, forma in tipi:
+        quando, parola, prima, ultimo = f'messaggio {nome}', c.parola() + c.parola(), len(voci()), leggi(copia, '.git/scorta-msg.md')
+        testo = forma.replace('@', parola)
+        c.lui(testo) if mario else c.riga(type='user', origin={'kind': 'task-notification'}, message={'role': 'user', 'content': testo})
+        c.scatta(quando, 'UserPromptSubmit', prompt=testo)
+        nuove = voci()[prima:]
+        if mario:
+            if len(nuove) != 1 or (parola if forma else 'foto') not in nuove[0]:
+                c.guasti.append(f'{quando}: nell\'archivio ' + ('non c\'è' if not nuove else f'{len(nuove)} voci, o senza le sue parole'))
+            elif len(nuove[0]) < len(testo) * 0.9 and 'chiave' not in nome:
+                c.guasti.append(f'{quando}: nell\'archivio è tagliato, {len(nuove[0])} caratteri su {len(testo)}')
+            if forma and parola not in (leggi(copia, '.git/scorta-msg.md') or ''):
+                c.guasti.append(f'{quando}: non è «l\'ultimo messaggio di Mario»')
+            if 'chiave' in nome and 'api03' in (leggi(copia, '.git/scorta-archivio.md') or ''):
+                c.guasti.append(f'{quando}: la chiave finisce scritta nell\'archivio')
+            sue.append(parola)
+        else:
+            if any('(' not in v.split('\n')[0] for v in nuove) or ultimo != leggi(copia, '.git/scorta-msg.md'):
+                c.guasti.append(f'{quando}: passa per un messaggio di Mario')
+            if json.loads(leggi(copia, solo) or '{}').get('attivo'):
+                c.guasti.append(f'{quando}: accende il «da solo» senza Mario')
+        c.io('Ricevuto.', 40000)
+    if sue:
+        c.scatta('fine dei messaggi', 'Stop', stop_hook_active=True, last_assistant_message='Ricevuto.')
+        mese = datetime.datetime.now(datetime.timezone.utc).strftime('archivio/messaggi-mario/%Y-%m.md')
+        ultima = [p for p, (_, mario, forma) in zip(sue, [x for x in tipi if x[1]]) if forma]
+        if ultima and not c.in_scorta(mese, ultima[-1]):
+            c.guasti.append('fine dei messaggi: le parole di Mario non arrivano su GitHub')
+    return c.guasti
+
+
+AVVII = ('contenitore nuovo', 'ripresa', 'dopo giorni', 'chat nuova', 'senza rete')
+
+
+def avvio(copia, ambiente, caso, quali=AVVII):
+    """Il contenitore muore a metà lavoro: quello nuovo riparte da GitHub. Prima volta, ripresa, dopo giorni con un'altra chat
+    che ha lavorato, chat nuova, senza rete. → i guasti."""
+    def ha(hook):
+        return os.path.isfile(os.path.join(copia, '.claude', 'hooks', f'{hook}.py'))
+    if not ha('avvio-check') or not ha('scorta'):
+        return None
+    c = ChatFinta(copia, ambiente, caso)
+    frase, dentro = f'Fammi il bottone {c.parola()} «{c.parola()}»', c.parola()
+    sciolto = f'docs/lavori-in-corso/{c.parola()[:4]}-a-meta.md'
+    c.scrivi(c.lavoro, f'# C900\n\nPUNTO ESATTO: manca {c.parola()}\n')
+    c.salva(f'C900: pezzo {c.parola()}', ore_fa=2)
+    c.lui(frase)
+    c.scatta('prima', 'UserPromptSubmit', prompt=frase)
+    c.scrivi(sciolto, dentro)
+    c.io('Lavoro.', 40000)
+    c.scatta('prima', 'Stop', stop_hook_active=True, last_assistant_message='Lavoro.')
+    if not c.in_scorta(sciolto, dentro):
+        return c.guasti + ['prima: il lavoro a metà non è su GitHub']
+
+    def git(dove, *cosa):
+        return subprocess.run(['git', *cosa], cwd=dove, env=c.ambiente, capture_output=True, text=True)
+    origine = git(copia, 'remote', 'get-url', 'origin').stdout.strip()
+
+    def contenitore():  # nuovo: dentro c'è solo ciò che sta su GitHub
+        dove = f'{copia}-{c.parola()[:6]}'
+        git(copia, 'clone', '-q', origine, dove)
+        return dove
+    nuova = c.copia = contenitore()
+    c.ambiente = dict(c.ambiente, CLAUDE_PROJECT_DIR=nuova, CANCELLO_PROC=os.path.join(nuova, '.git', 'niente'))
+    c.dati = dict(c.dati, cwd=nuova, transcript_path=os.path.join(nuova, c.registro))
+    c.lui(frase)
+
+    def parte(quando, come='startup', **attesi):
+        if quando not in quali and quando != 'contenitore nuovo':
+            return ''
+        testi, _ = c.scatta(quando, 'SessionStart', come, source=come)
+        c.cerca(quando, testi, **attesi)
+        return '\n'.join(testi)
+    primo = parte('contenitore nuovo', il_lavoro_nella_scorta='SCORTA', la_domanda_aperta='B9001', il_diario_degli_errori='docs/ERRORI.md')
+    unisci = re.search(r'git merge (origin/scorta\S+?)[,.\s]', primo)
+    if not unisci or c.sid[:12] not in unisci[1]:
+        c.guasti.append('contenitore nuovo: non dice quale scorta unire')
+    else:  # quello che dice di fare si fa davvero
+        r = git(nuova, 'merge', '--no-edit', '-q', unisci[1])
+        if r.returncode:
+            c.guasti.append(f'contenitore nuovo: la scorta non si unisce: {(r.stdout + r.stderr).strip()[-160:]}')
+        if (leggi(nuova, sciolto) or '').strip() != dentro:
+            c.guasti.append('contenitore nuovo: il lavoro a metà non torna')
+        mese = datetime.datetime.now(datetime.timezone.utc).strftime('archivio/messaggi-mario/%Y-%m.md')
+        if frase not in (leggi(nuova, mese) or ''):
+            c.guasti.append('contenitore nuovo: le parole di Mario non tornano')
+        git(nuova, 'push', '-q', '--no-verify', 'origin', 'HEAD')
+    dopo = parte('ripresa', 'resume', la_ripresa='RIAVVIO', la_domanda_aperta='B9001')
+    if re.search(r'SCORTA della|ha lavoro non presente nel ramo \(', dopo):
+        c.guasti.append('ripresa: chiede ancora di unire una scorta già unita')
+    if len(dopo) > len(primo):
+        c.guasti.append(f'ripresa: ripete tutto, {len(dopo)} caratteri contro {len(primo)}')
+
+    if 'dopo giorni' in quali:  # intanto un'altra chat ha spinto sullo stesso ramo
+        altra, c.copia = c.parola(), contenitore()
+        c.scrivi('docs/lavori-in-corso/C901-altra-chat.md', altra)
+        c.salva(f'C901: altra chat {altra}')
+        c.copia = nuova
+        parte('dopo giorni', la_domanda_aperta='B9001')
+        if (leggi(nuova, 'docs/lavori-in-corso/C901-altra-chat.md') or '') != altra:
+            c.guasti.append('dopo giorni: il lavoro dell\'altra chat non arriva')
+
+    if 'chat nuova' in quali and ha('ponte-riassunto'):  # una chat che non sta nella tabella delle catene
+        mia, sua = c.sid, '01Nuova' + c.sid[6:19]
+        c.ambiente['CLAUDE_CODE_REMOTE_SESSION_ID'], c.dati = 'cse_' + sua, dict(c.dati, session_id=sua)
+        parte('chat nuova', la_riga_della_chat_nuova='CHAT NUOVA')
+        c.ambiente['CLAUDE_CODE_REMOTE_SESSION_ID'], c.dati = 'cse_' + mia, dict(c.dati, session_id=mia)
+    git(nuova, 'remote', 'set-url', 'origin', 'http://127.0.0.1:9/niente.git')
+    parte('senza rete', l_avviso='ATTENZIONE')
+    return c.guasti
+
+
+MOMENTI.update({'compattazione': compattazione, 'fine turno': fine_turno, 'arriva un messaggio': arriva_un_messaggio,
+                'avvio': avvio})
 
 
 def controlla_momenti(m, copie=(), caso=None):
