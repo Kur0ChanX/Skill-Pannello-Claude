@@ -28,10 +28,10 @@ index e9c7548b..61eab657 100644
      except Exception:
          return None
 diff --git a/tools/cerca-chat.py b/tools/cerca-chat.py
-index b1f751a4..b91d13dd 100644
+index b1f751a4..b4d659ca 100644
 --- a/tools/cerca-chat.py
 +++ b/tools/cerca-chat.py
-@@ -70,31 +70,81 @@ def testo_di(contenuto):
+@@ -70,34 +70,88 @@ def testo_di(contenuto):
      return '' if contenuto is None else str(contenuto)
  
  
@@ -71,6 +71,9 @@ index b1f751a4..b91d13dd 100644
 +                    continue
 +                if not isinstance(r, dict) or MEMORIA is not None and tipo_della_riga(r) in SALTA_STORIA:
 +                    continue  # in memoria niente righe pesanti che il ponte non usa
++                if MEMORIA is not None:  # C24 F4: né i campi pesanti che non legge (a flusso restano: registro.py ne usa uno)
++                    for campo in SALTA_CAMPI:
++                        r.pop(campo, None)
 +                if isinstance(r.get('timestamp'), str):
 +                    quando = r['timestamp']
 +                yield h, quando, chiave(r, testo.encode('utf-8', 'ignore')), r
@@ -132,11 +135,67 @@ index b1f751a4..b91d13dd 100644
  
  
  SALTA_STORIA = {'prompt_snapshot', 'deferred_tools_record', 'file-history-snapshot'}  # 57 % del peso, inutili alla ricerca
++SALTA_CAMPI = ('toolUseResult', 'wireToolInputs', 'rendered', 'serverClassifierContext')  # C24 F4: 60 MB su 185 nel registro vero
+ TETTO_STORIA = 100 * 1024 * 1024
+ COPIA_VECCHIA = re.compile(r'^\d{8}T\d{6}\.jsonl$')  # le copie intere di prima di C575 C1 (<ora UTC>.jsonl)
+ 
+@@ -138,7 +192,7 @@ def salva_storia(percorso, tetto=TETTO_STORIA):
+     fin = 0 if fin > os.path.getsize(percorso) else fin
+     fatte = st.get('storia_copie', [])
+     copie = [os.path.join(d, x) for x in sorted(os.listdir(d)) if COPIA_VECCHIA.match(x) and x not in fatte]
+-    visti = None
++    visti, ultima = None, ''
+     if fin == 0 or copie:  # solo da capo o versando copie serve sapere cosa c'è già
+         visti = set()
+         for x in (vecchia, storia):
+@@ -146,9 +200,31 @@ def salva_storia(percorso, tetto=TETTO_STORIA):
+                 with open(x, 'rb') as f:
+                     for riga in f:
+                         try:
+-                            visti.add(chiave(json.loads(riga), riga.rstrip(b'\n')))
++                            r = json.loads(riga)
++                            visti.add(chiave(r, riga.rstrip(b'\n')))
+                         except (ValueError, AttributeError):
+                             continue
++                        if isinstance(r.get('timestamp'), str):
++                            ultima = max(ultima, r['timestamp'])
++
++    def senza_scartate(righe_b):
++        """C24 F4: da capo dopo due rotazioni (stato perso) le righe più vecchie, già scartate, tornavano in coda alla storia
++        e, ripartito il registro, sembravano le ultime. Prima della prima riga viva già salvata (con uuid) restano solo le
++        righe più nuove di tutta la storia: la testa nuova di un registro ripartito."""
++        testa, quando = [], ''
++        for i, b in enumerate(righe_b):
++            try:
++                r = json.loads(b)
++            except ValueError:
++                continue
++            if not isinstance(r, dict):
++                continue
++            if r.get('uuid') in visti:
++                return testa + righe_b[i:]
++            quando = r['timestamp'] if isinstance(r.get('timestamp'), str) else quando
++            if quando > ultima:
++                testa.append(b)
++        return righe_b  # nessuna riga in comune: non si sa, si tiene tutto
+ 
+     def versa(righe_b, fuori):
+         for b in righe_b:
+@@ -173,7 +249,8 @@ def salva_storia(percorso, tetto=TETTO_STORIA):
+             f.seek(fin)
+             dati = f.read()
+         fine = dati.rfind(b'\n') + 1  # solo righe intere: l'ultima può essere a metà
+-        versa(dati[:fine].splitlines(keepends=True), fuori)
++        vive = dati[:fine].splitlines(keepends=True)
++        versa(senza_scartate(vive) if fin == 0 and os.path.exists(vecchia) else vive, fuori)
+     scrivi_stato(percorso, storia_fin=fin + fine, storia_impronta=impronta, storia_copie=fatte + [os.path.basename(x) for x in copie])
+ 
+ 
 diff --git a/tools/test-cerca-chat.py b/tools/test-cerca-chat.py
-index 965e8fdf..ae3e243b 100644
+index 965e8fdf..ff464036 100644
 --- a/tools/test-cerca-chat.py
 +++ b/tools/test-cerca-chat.py
-@@ -291,6 +291,41 @@ except Exception as e:
+@@ -291,6 +291,76 @@ except Exception as e:
      ok5 = ok6 = False
  controlla(ok5, 'C1 caso 5: storia oltre la soglia (1 kB finto) → storia-vecchia.jsonl e si riparte')
  controlla(ok6, 'C1: righe(copie=True) legge storia vecchia, storia e registro vivo, senza doppioni')
@@ -175,14 +234,49 @@ index 965e8fdf..ae3e243b 100644
 +    except Exception as e:
 +        avuto, pari = [f'ECCEZIONE {e!r}'], False
 +    controlla(avuto == atteso and pari, f'C24 M1: ordine, {nome} ({" ".join(avuto)}; memoria uguale: {pari})')
++# C24 F4: due rotazioni, stato della storia perso, registro ripartito corto: le righe già scartate non tornano in coda
++def stato_perso(nome, passi, dopo_, vivo_dopo):
++    f = os.path.join(CASA, nome + '.jsonl')
++    mette = lambda righe_: open(f, 'w', encoding='utf-8').write('\n'.join(righe_) + '\n')
++    for n in passi:
++        mette(r24[:n]); cc.salva_storia(f, tetto=1)
++    os.remove(os.path.join(cc.cartella(f), 'stato.json'))
++    mette(dopo_); cc.salva_storia(f)
++    mette(vivo_dopo)
++    return [r.get('uuid') or r['type'] for r in cc.righe(f, copie=True)]
++
++
++# in testa una riga senza uuid uguale a una già salvata (mode): non vale come «riga già salvata»
++for nome, passi, dopo_, vivo_dopo, atteso in (
++        ('due rotazioni', (4, 8, 11), r24, r24[11:], u24[4:]),
++        ('due rotazioni, riga senza uuid in testa', (4, 8, 11), [r24[6]] + r24, r24[11:], u24[4:]),
++        ('una rotazione: niente è stato scartato', (4, 8), r24, r24[11:], u24),
++        ('ripartito con testa nuova: resta', (4, 8, 11), [riga_c1(50)] + r24[9:], r24[11:], u24[4:] + ['u50']),
++        ('nessuna riga in comune: si tiene tutto', (4, 8, 10), r24[10:], r24[12:], u24[4:])):
++    try:
++        avuto = stato_perso('c24-perso-' + str(len(nome)), passi, dopo_, vivo_dopo)
++    except Exception as e:
++        avuto = [f'ECCEZIONE {e!r}']
++    controlla(avuto == atteso, f'C24 F4: stato perso, {nome} ({" ".join(avuto)})')
++# C24 F4: in memoria le righe entrano senza i 4 campi pesanti che il ponte non legge; a flusso restano (registro.py usa toolUseResult)
++f4 = os.path.join(CASA, 'c24-campi.jsonl')
++campi4 = ('toolUseResult', 'wireToolInputs', 'rendered', 'serverClassifierContext')
++open(f4, 'w', encoding='utf-8').write(riga_c1(0, **{k: {'x': 1} for k in campi4}) + '\n')
++flusso4 = next(cc.righe(f4))
++cc.MEMORIA = {}
++memoria4 = next(cc.righe(f4))
++cc.MEMORIA = None
++restano = [k for k in campi4 if k in memoria4]
++controlla(all(k in flusso4 for k in campi4) and memoria4 == {k: v for k, v in flusso4.items() if k not in campi4},
++          f'C24 F4: campi pesanti fuori dalla memoria, a flusso ci sono, il resto è uguale (in memoria restano: {restano})')
  cart = os.path.join(CASA, '.claude', 'registri-chat', 'c1b')
  os.makedirs(cart)
  vivo2 = os.path.join(CASA, 'c1b.jsonl')
 diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
-index 07ff7f6d..2318cb23 100644
+index 07ff7f6d..97c1edcb 100644
 --- a/tools/test-ponte-riassunto.py
 +++ b/tools/test-ponte-riassunto.py
-@@ -802,6 +802,48 @@ subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', punta_x], check=True)  #
+@@ -802,6 +802,54 @@ subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', punta_x], check=True)  #
  riga_s = next((x for x in testo_di(parte_a()).split('\n') if 'SCORTA DA' in x), '')
  controlla(riga_s.startswith('SCORTA DA GUARDARE') and 'merge-tree non riuscito' in riga_s and 'senza rischi' not in riga_s,
            'P9: git merge-tree non riuscito → «SCORTA DA GUARDARE», mai «senza rischi»: ' + riga_s[:200])
@@ -203,9 +297,15 @@ index 07ff7f6d..2318cb23 100644
 +scrivi24 = lambda f, r: f.write_text(''.join(json.dumps(x) + '\n' for x in r), encoding='utf-8')
 +for nome, passi, dopo_ in (('ruotata due volte', [(A24, 1), (A24 + B24, 1), (A24 + B24 + C24R, 1)], A24 + B24 + C24R + fine24),
 +                           ('registro ripartito da capo', [(A24 + B24, 10**9)], [conf(D24(22, '11:00'))] + lav(22, '12') + C24R + fine24),
-+                           ('ripartito dopo due rotazioni', [(A24, 1), (A24 + B24, 1), (A24 + B24 + C24R, 1)], lav(23, '16') + fine24)):
++                           ('ripartito dopo due rotazioni', [(A24, 1), (A24 + B24, 1), (A24 + B24 + C24R, 1)], lav(23, '16') + fine24),
++                           # C24 F4: None = stato della storia perso; al salvataggio dopo le righe già scartate non tornano in coda
++                           ('ripartito, due rotazioni e stato perso', [(A24, 1), (A24 + B24, 1), (A24 + B24 + C24R, 1), (None, 0),
++                            (A24 + B24 + C24R, 10**9)], lav(23, '16') + fine24)):
 +    f24 = d / f"c24-{nome.replace(' ', '-')}.jsonl"
 +    for r_, tetto_ in passi:
++        if r_ is None:
++            (COPIE / f24.stem / 'stato.json').unlink()
++            continue
 +        scrivi24(f24, r_); C24.salva_storia(str(f24), tetto=tetto_)
 +    scrivi24(f24, dopo_)
 +    testo_ = testo_di(lancia('dopoA', json.dumps({'transcript_path': str(f24), 'source': 'compact'}))[1])
