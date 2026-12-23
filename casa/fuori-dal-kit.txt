@@ -33,9 +33,11 @@ tools/giro-momento-da-solo.py
 tools/giro-momento-domande.py
 tools/test-giro-domande.py
 tools/giro-momento-lavoro.py
+tools/giro-momento-promesse.py
 tools/giro-momento-salvataggio.py
 tools/giro-momento-titoli.py
 tools/test-giro-lavoro.py
+tools/test-giro-promesse.py
 tools/test-giro-salvataggio.py
 tools/test-giro-titoli.py
 tools/test-prove-nel-finto.py
