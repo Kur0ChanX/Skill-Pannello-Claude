@@ -1,14 +1,22 @@
-# Ultima risposta di Claude (23/12/2026 09:29 ora italiana)
+# Ultima risposta di Claude (23/12/2026 09:38 ora italiana)
+
+Ho capito: le chat di SPA si chiudono una dopo l'altra e il lavoro che chiedi non parte. Nel video si vede bene.
 
 ✅ **FATTO**
 
-**Il programma del giro di notte per il kit esiste e funziona.** L'ho lanciato qui: 3 minuti, senza rete e solo su copie del progetto. Non è ancora sul tuo NZXT.
+**La causa, controllata nel codice.** In SPA il Kit 123 è rimasto a metà: mancano 53 file. Il kit si installa tutto o niente, quindi comanda ancora quello **vecchio**, che sopra i 250 mila token chiude la chat e ne apre un'altra. Risultato: 3 chat in 22 minuti.
 
-Ha letto da solo la lista vera dei pezzi: 915, comprese le singole righe delle regole.
+**Gli errori sono anche miei:**
+- la pagina che ho scritto per le chat non avvisava di questo e ti faceva dire due sì;
+- la riga che hai incollato aveva ancora le scelte da riempire. Da ora solo righe già …
 
-| Esito | Quanti | Cosa vuol dire |
-|---|---|---|
-| 🟢 a posto | 409 | file, controlli automatici, divieti e tutte le 94 prove |
-| 🔴 guasti | 2 | una skill del kit rimanda a due skill che esistono solo in RVC |
-| ⚫ scoperti | 44 | nessuno li prova ancora |
-| 🟡 a parole | 460 | regole che solo Claude può seguire: il PC non può …
+## Domande a Mario
+
+❓ **DOMANDE**
+**DOMANDA B437**
+📌 **Di cosa parliamo:** la pagina che le chat leggono per accendere il kit in un progetto. Oggi ti chiede due sì, e fra il primo e il secondo comanda ancora il kit vecchio, quello che chiude le chat.
+
+1 · **Un sì solo, all'inizio.** La domanda ti elenca subito anche i cambi ai divieti e ai permessi. Poi il kit si installa di fila e la chat resta quella.
+2 · **Due sì, come adesso.** Vedi i cambi ai divieti separati dal resto, ma il progetto può restare a metà come SPA.
+
+**Consiglio: 1.** Vedi le stesse informazioni, tutte insieme. Vale solo per quel numero di …
