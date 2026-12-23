@@ -1,7 +1,18 @@
-# Ultima risposta di Claude (23/12/2026 10:38 ora italiana)
+# Ultima risposta di Claude (23/12/2026 11:06 ora italiana)
 
-✅ **FATTO:** la correzione della regola Fable e Opus è scritta e provata in una copia. **Non è ancora attiva:** cambia le regole del kit, quindi serve il tuo sì. Te lo chiedo appena esce il Kit 124, così non si mescolano due kit.
+Ho capito: sì alla 441, il nome nuovo dalla foto, e la prima scelta per la 439 dopo averne cercato i buchi.
 
-Appena accendi Fable, la chat le mostra da sola l'elenco dei pezzi difficili ancora aperti. Nella prova ha trovato tutti gli 11 che ci sono oggi.
+✅ **FATTO**
+- **Il Kit 124 è uscito alle 11:02, tutto verde.** L'ho letto nel repo pubblico. I progetti lo prendono da soli.
+- **Nome della pagina:** nelle regole e nei messaggi del kit ora è «Stato Avanzamento Progetti», con lo stesso link. Dentro la pagina, in cima, si legge ancora «Da fare per te». Ho avvisato la chat di RVC, così il titolo non torna quello vecchio.
+- **Aggiunte mentre una chat lavora (439):** vanno in coda e il pezzo si finisce. Ho chiuso questi buchi:
+  - …
 
-💡 **PARERE:** il passaggio dei pezzi semplici a Opus resta una regola scritta, nessun programma lo impone. Per questo, una settimana dopo l'uscita rifaccio la stessa misura: se Fable passa ancora due terzi del tempo su …
+## Domande a Mario
+
+❓ **DOMANDE**
+**DOMANDA B443** (non è nella pagina «Da fare»: qui lo strumento manca)
+📌 Di cosa parliamo: tre correzioni pronte e provate in una copia. Insieme fanno il prossimo kit, che arriva da solo in tutti i progetti.
+
+- **Fable e Opus.** Appena accendi Fable, la chat fa prima i pezzi che Opus non sa fare, di tutta la coda. Quelli semplici li passa a un aiutante Opus. Se sono tanti si ferma e ti dice «metti Opus».
+- **Il controllo del «fatto».** Oggi in alcuni progetti non si accorge se una chat scrive «fatto» senza una prova. Così guarda anche le prove messe accanto al codice, che …
