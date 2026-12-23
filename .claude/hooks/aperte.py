@@ -73,16 +73,40 @@ def sezioni(testo):
     return mie, altre
 
 
+VOCE = re.compile(r'(?m)^(?=## \d{4}-\d\d-\d\d )')
+
+
+def risposte_di_mario(progetto):
+    """C24 F1f (23/12, dai fatti veri): → numeri delle domande a cui Mario ha risposto, cercati nelle SUE parole: l'archivio
+    del ramo e la copia locale non ancora unita (.git/scorta-archivio.md; la B446, «b 446 1», stava solo lì e risultava
+    senza risposta). Voce per voce: ha scritto lui il numero («b 446 1») → quella; non ha scritto numeri e rispondeva a
+    un messaggio con UNA sola domanda («si», «1») → quella. Un numero che sta solo nel messaggio citato («> Rispondeva
+    a:») non è una risposta: il fondo di ogni messaggio ripete le domande aperte, e così sembravano tutte chiuse."""
+    git = os.path.join(progetto, '.git')
+    if os.path.isfile(git):  # albero di lavoro a parte: «gitdir: <cartella>»
+        m = re.match(r'gitdir:\s*(.+)', leggi(git))
+        git = os.path.normpath(os.path.join(progetto, m.group(1).strip())) if m else git
+    testo = '\n'.join([leggi(x) for x in sorted(glob.glob(os.path.join(progetto, 'archivio', 'messaggi-mario', '*.md')))]
+                      + [leggi(git, 'scorta-archivio.md')])
+    numeri = set()
+    for voce in VOCE.split(testo):
+        righe = voce.split('\n')[1:]
+        sue = set(re.findall(r'\bb\s?(\d+)\b', '\n'.join(r for r in righe if not r.lstrip().startswith('>')), re.I))
+        citate = set(re.findall(r'\bB(\d+)\b', '\n'.join(r for r in righe if r.lstrip().startswith('>'))))
+        numeri |= sue or (citate if len(citate) == 1 else set())
+    return numeri
+
+
 def sparite(progetto, aspetta):
     """Le domande scritte (docs/domande/) che non aspettano più Mario e non hanno una sua risposta da nessuna parte: la riga è stata
     tolta per sbaglio e la domanda si perde in silenzio (giro del kit, 23/12)."""
     numeri = {m[1] for x in glob.glob(os.path.join(progetto, 'docs', 'domande', 'B*.txt')) if (m := re.fullmatch(r'B(\d+)\.txt', os.path.basename(x)))}
     numeri -= set(re.findall(r'\bB(\d+)\b', aspetta))
     if numeri:
-        numeri -= set(re.findall(r'\bb\s?(\d+)\b', '\n'.join(leggi(x) for x in glob.glob(os.path.join(progetto, 'archivio', 'messaggi-mario', '*.md'))), re.I))
+        numeri -= risposte_di_mario(progetto)
     if numeri:
         scritto = '\n'.join(leggi(x) for x in glob.glob(os.path.join(progetto, 'docs', '**', '*.md'), recursive=True))
-        numeri -= set(re.findall(r'\bB(\d+)\b[*» ]*(?:=|«\d|chius|superat|ritirat|unita)', scritto))
+        numeri -= set(re.findall(r'\bB(\d+)\b[*» ]*(?:=|«\d|chius|superat|ritirat|unita|rispost)', scritto))
         numeri -= set(re.findall(r'\bB(\d+)\b', leggi(progetto, 'docs', 'DA-FARE-FATTE.md')))
     return sorted(numeri, key=int)
 
