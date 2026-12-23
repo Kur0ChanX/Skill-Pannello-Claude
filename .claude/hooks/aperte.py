@@ -74,14 +74,18 @@ def sezioni(testo):
 
 
 VOCE = re.compile(r'(?m)^(?=## \d{4}-\d\d-\d\d )')
+# come comincia una risposta senza numero di domanda: una scelta («1», «la 2») o un sì o un no («Si può…?» non è un sì)
+SCELTA_CORTA = re.compile(r"\W*(?:(?:la|il)\s+)?\d{1,2}\b|\W*(?:sì\b|si(?=\W*\Z|\s*[,.;:!])|no\b)", re.I)
 
 
 def risposte_di_mario(progetto):
     """C24 F1f (23/12, dai fatti veri): → numeri delle domande a cui Mario ha risposto, cercati nelle SUE parole: l'archivio
     del ramo e la copia locale non ancora unita (.git/scorta-archivio.md; la B446, «b 446 1», stava solo lì e risultava
-    senza risposta). Voce per voce: ha scritto lui il numero («b 446 1») → quella; non ha scritto numeri e rispondeva a
-    un messaggio con UNA sola domanda («si», «1») → quella. Un numero che sta solo nel messaggio citato («> Rispondeva
-    a:») non è una risposta: il fondo di ogni messaggio ripete le domande aperte, e così sembravano tutte chiuse."""
+    senza risposta). Voce per voce: ha scritto lui il numero («b 446 1») → quella; non ha scritto numeri, rispondeva a
+    un messaggio con UNA sola domanda e comincia con una scelta («1», «la 2», «si», «no») → quella. Un numero che sta
+    solo nel messaggio citato («> Rispondeva a:», che la scorta aggiunge a OGNI suo messaggio dopo una domanda) non è
+    una risposta: il fondo di ogni messaggio ripete le domande aperte, e così sembravano tutte chiuse appena Mario
+    scriveva d'altro (24 su 56 il 23/12). Una risposta data a parole la scrive Claude («B<n> = <scelta>»)."""
     git = os.path.join(progetto, '.git')
     if os.path.isfile(git):  # albero di lavoro a parte: «gitdir: <cartella>»
         m = re.match(r'gitdir:\s*(.+)', leggi(git))
@@ -91,9 +95,10 @@ def risposte_di_mario(progetto):
     numeri = set()
     for voce in VOCE.split(testo):
         righe = voce.split('\n')[1:]
-        sue = set(re.findall(r'\bb\s?(\d+)\b', '\n'.join(r for r in righe if not r.lstrip().startswith('>')), re.I))
+        parole = '\n'.join(r for r in righe if not r.lstrip().startswith('>')).strip()
+        sue = set(re.findall(r'\bb\s?(\d+)\b', parole, re.I))
         citate = set(re.findall(r'\bB(\d+)\b', '\n'.join(r for r in righe if r.lstrip().startswith('>'))))
-        numeri |= sue or (citate if len(citate) == 1 else set())
+        numeri |= sue or (citate if len(citate) == 1 and SCELTA_CORTA.match(parole) else set())
     return numeri
 
 
@@ -107,6 +112,7 @@ def sparite(progetto, aspetta):
     if numeri:
         scritto = '\n'.join(leggi(x) for x in glob.glob(os.path.join(progetto, 'docs', '**', '*.md'), recursive=True))
         numeri -= set(re.findall(r'\bB(\d+)\b[*» ]*(?:=|«\d|chius|superat|ritirat|unita|rispost)', scritto))
+        numeri -= set(re.findall(r'\brispost\w*\s+(?:a|alla)\s+(?:la\s+)?B(\d+)\b', scritto))
         numeri -= set(re.findall(r'\bB(\d+)\b', leggi(progetto, 'docs', 'DA-FARE-FATTE.md')))
     return sorted(numeri, key=int)
 

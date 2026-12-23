@@ -95,7 +95,7 @@ with tempfile.TemporaryDirectory() as d:
     controlla('B10' not in buchi(), 'scelta scritta nel file del lavoro: chiusa')
     # C24 F1f (23/12, dai fatti veri): la risposta di Mario si cerca nelle SUE parole, anche in quelle non ancora unite
     # all'archivio del ramo (B446: «b 446 1» stava solo nella copia locale e la domanda risultava senza risposta)
-    for n in (11, 12, 13, 14, 15):
+    for n in (11, 12, 13, 14, 15, 17, 18):
         scrivi(d, f'docs/domande/B{n}.txt', f'DOMANDA B{n}')
     controlla('B11, B12, B13, B14, B15' in buchi(), 'cinque domande nuove senza riga e senza risposta: si dicono')
     scrivi(d, '.git/scorta-archivio.md', '## 2026-12-23 15:47 · x\nb 11 1\n')
@@ -103,12 +103,15 @@ with tempfile.TemporaryDirectory() as d:
     # il fondo di ogni messaggio ripete le domande aperte: se Mario risponde ad altro, quelle citate NON hanno una risposta
     scrivi(d, 'archivio/messaggi-mario/2026-12.md', '## 2026-12-23 16:00 · x\nfai anche il bordo\n\n> Rispondeva a:\n> **🔁 ANCORA APERTA · B12 · il '
            'colore**\n> - 1 · Verde\n> **🔁 ANCORA APERTA · B13 · il suono**\n> - 1 · Campanella\n\n## 2026-12-23 16:10 · x\nsi\n\n'
-           '> Rispondeva a:\n> DOMANDA B14\n> 📌 Di cosa parliamo: la foto\n> 1 · Grande · 2 · Piccola\n')
+           '> Rispondeva a:\n> DOMANDA B14\n> 📌 Di cosa parliamo: la foto\n> 1 · Grande · 2 · Piccola\n\n## 2026-12-23 16:20 · x\n'
+           'Intanto metti la foto nuova in alto\n\n> Rispondeva a:\n> DOMANDA B17\n> 1 · Sì · 2 · No\n\n## 2026-12-23 16:30 · x\n'
+           'Si può fare anche di notte?\n\n> Rispondeva a:\n> DOMANDA B18\n> 1 · Sì · 2 · No\n')
     b = buchi()
     controlla('B12, B13' in b, 'due domande solo citate nel messaggio a cui Mario rispondeva: restano senza risposta')
     controlla('B14' not in b, 'risposta senza numero a un messaggio con UNA sola domanda: chiusa')
-    scrivi(d, 'docs/lavori-in-corso/C6-pannello.md', '# C6\nB10 = 2 (Mario 20/12)\nStato: B15 risposta il 22/12 20:01 (a parole sue)\n')
-    controlla('B15' not in buchi() and 'B12, B13' in buchi(), '«B<n> risposta il …» scritto nel file del lavoro: chiusa')
+    controlla('B17, B18' in b, 'Mario scrive d\'altro dopo UNA domanda («Intanto…», «Si può…?»): resta senza risposta')
+    scrivi(d, 'docs/lavori-in-corso/C6-pannello.md', '# C6\nB10 = 2 (Mario 20/12)\nStato: B15 risposta il 22/12 20:01 (a parole sue)\nMario 22/12 (parole intere, risposta alla B18): «…»\n')
+    controlla(not re.search(r'B15|B18', buchi()) and 'B12, B13' in buchi() and 'B17' in buchi(), '«B<n> risposta il …» e «risposta alla B<n>» nel file del lavoro: chiuse')
     # una domanda pronta e non ancora fatta, tenuta in una voce di Da fare che cita il suo FILE, ha già il suo elenco
     scrivi(d, 'docs/domande/B16.txt', 'DOMANDA B16')
     controlla('B16' in buchi(), 'domanda pronta che nessuna voce tiene: si dice')
