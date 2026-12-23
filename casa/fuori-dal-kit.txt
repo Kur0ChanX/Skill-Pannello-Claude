@@ -25,3 +25,4 @@ tools/uscita-kit.py
 tools/test-uscita-kit.py
 tools/giro-notte.py
 tools/test-giro-notte.py
+tools/test-ora-del-si.py
