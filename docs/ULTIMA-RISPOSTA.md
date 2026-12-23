@@ -1,11 +1,23 @@
-# Ultima risposta di Claude (23/12/2026 08:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 09:04 ora italiana)
 
-Ho capito: vuoi che di notte il tuo NZXT faccia le prove che oggi chiedo a te, in tutti i progetti, e che controlli il kit intero, senza Claude.
+Mario ha scritto solo «b432». Non so se vuol dire «fatto» o «non ancora», quindi glielo chiedo.
 
-**Sì, si può fare, tutte e due le cose.** È già in cima al piano di lavoro.
+**Ho capito:** B432 è la riga da incollare nelle chat Main di SPA Sensorial, EdilCannas e Pronti in Tavola, che stanno nell'altro account. Mi hai scritto «b432» e devo sapere se la riga è già andata.
 
-───
-**1 · Le prove delle app, in tutti i progetti**
-- **Oggi:** il giro di notte c'è già (alle 3:00, 4 ore), ma solo per RVC e con dati finti.
-- **Come diventa:** ogni funzione nuova avrà il suo **percorso scritto** (una lista di passi: apri, tocca, cosa si deve vedere). Di notte il PC lo fa, scatta la foto e chiude la voce. Se non va, la chat corregge.
-- **A te restano …
+Correggo una cosa mia: nel messaggio di prima ho scritto che le tre righe pronte stavano nel messaggio delle 01:21. Non le ho trovate da nessuna parte, quindi quel rimando era sbagliato. Ecco la domanda intera, con la riga da copiare:
+
+## Domande a Mario
+
+❓ **DOMANDE**
+
+**B432 · la riga nelle tre chat Main** (serve a: accendere il kit che si aggiorna da solo anche in SPA Sensorial, EdilCannas e Pronti in Tavola)
+
+Scegli un numero:
+1. **Fatto**: le tre chat hanno risposto «aggiornamento da solo acceso: sì». Consiglio: se l'hai già mandata, scegli questo, così la chiudo.
+2. **Non ancora**: ti rimando la riga qui sotto, da incollare in ogni chat Main.
+3. **Non serve più**: la tolgo dalla lista.
+
+Riga da copiare (sostituisci `<cuori|stelle|frutta>` e `<SPA|EDIL|PIT>` con la forma e la sigla del progetto):
+
+```
+Leggi questa pagina e fai i passi in …
