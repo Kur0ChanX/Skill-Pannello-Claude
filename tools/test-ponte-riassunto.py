@@ -553,6 +553,26 @@ controlla(f'SCORTA con lavoro non unito: {scorta_t}' in rc_e.stdout, 'E2: erede 
 # C21 (giro del kit, 23/12): niente si perde fra la chat finita e la sua erede
 controlla('- 2026-12-03 12:00 · ⚠️ SOLO NELLA SCORTA, forse mai guardato: MSG MAI GUARDATO' in rc_e.stdout and 'MSG SOLO SUO' not in rc_e.stdout
           and rc_e.stdout.count('MSG QUATTRO') == 1, 'C21: messaggio rimasto solo nella scorta → lo dice, senza doppioni né messaggi d\'altre')
+# C24 F1b (rilettura del Kit 125): al cambio di mese ogni scorta si confronta col ramo SUGLI STESSI MESI. Prima il ramo leggeva
+# dicembre e gennaio, la scorta di dicembre novembre e dicembre, e tutto novembre (già nel ramo) usciva «forse mai guardato».
+scorta_g = f'scorta-parallela-20270103-ABC123DE/{ramo_t}'
+subprocess.run(G + ['checkout', '-qb', scorta_g], check=True)
+(arch / '2027-01.md').write_text('# Gennaio\n\n## 2027-01-03 07:00 · ABC123DEF456\nMSG NEL MESE NUOVO\n', encoding='utf-8')
+subprocess.run(G + ['add', 'archivio/messaggi-mario/2027-01.md'], check=True)
+subprocess.run(G + ['commit', '-qm', 'scorta: il primo messaggio del mese nuovo'], check=True)
+subprocess.run(G + ['push', '-q', 'origin', f'HEAD:refs/heads/{scorta_g}'], check=True, capture_output=True)
+subprocess.run(G + ['checkout', '-q', ramo_t], check=True)
+subprocess.run(G + ['branch', '-qD', scorta_g], check=True)
+(arch / '2027-01.md').write_text('# Gennaio\n\n## 2027-01-02 08:00 · ABC123DEF456\nMSG DI GENNAIO\n', encoding='utf-8')
+subprocess.run(G + ['add', 'archivio/messaggi-mario/2027-01.md'], check=True)
+subprocess.run(G + ['commit', '-qm', 'gennaio: un messaggio nuovo nel ramo'], check=True)
+subprocess.run(G + ['push', '-q', 'origin', f'HEAD:refs/heads/{ramo_t}'], check=True, capture_output=True)
+rc_g = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+msg_g = rc_g.stdout.split("ULTIMI MESSAGGI DELL'UTENTE ALLA CATENA:\n", 1)[-1].split('\n\n', 1)[0].splitlines()
+controlla(msg_g == ['- 2026-12-02 10:15: MSG TRE', '- 2026-12-03 11:30: MSG QUATTRO seconda riga', '- 2027-01-02 08:00: MSG DI GENNAIO',
+                    '- 2026-12-03 12:00 · ⚠️ SOLO NELLA SCORTA, forse mai guardato: MSG MAI GUARDATO',
+                    '- 2027-01-03 07:00 · ⚠️ SOLO NELLA SCORTA, forse mai guardato: MSG NEL MESE NUOVO'],
+          f'C24 F1b: mese nuovo → i messaggi vecchi già nel ramo non escono «forse mai guardato», restano i due veri: {msg_g!r}')
 (d / '.claude' / 'riassunti').mkdir(exist_ok=True)
 conta_t = d / '.claude' / 'riassunti' / 'Forno-Nuovo.json'
 conta_t.write_text(json.dumps({'r': 2, 'sessioni': {'ABC123DEF456': {'base': 1, 'r': 2}, 'X': {'base': 1, 'r': 1}}}), encoding='utf-8')

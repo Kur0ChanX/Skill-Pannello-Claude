@@ -984,20 +984,36 @@ MESSAGGI = 'archivio/messaggi-mario'  # registro dei messaggi di Mario, un file 
 
 def messaggi_ed_attese(base, scorte, ids):
     """Gli ultimi 3 messaggi nel ramo e quelli rimasti solo nelle scorte (al massimo 8): la chat è finita prima di unirle, o
-    prima di guardarli (C21; il 23/12, su 218 messaggi, 1 su 10 ci metteva più di 37 minuti a entrare nel ramo, uno 7 ore)."""
+    prima di guardarli (C21; il 23/12, su 218 messaggi, 1 su 10 ci metteva più di 37 minuti a entrare nel ramo, uno 7 ore).
+    Ogni scorta si confronta col ramo SUGLI STESSI MESI, i suoi ultimi 2 (C24 F1b): col ramo a dicembre e gennaio, una scorta
+    di dicembre porta novembre e dicembre, e tutto novembre, già nel ramo, usciva «forse mai guardato» a ogni mese nuovo."""
     nel_ramo = messaggi_catena(base, ids, 10 ** 6)
-    soli = sorted({m for s in scorte for m in messaggi_catena(f'origin/{s}', ids, 10 ** 6)} - set(nel_ramo))
-    return [(q, taglia(t, 300)) for q, t in nel_ramo[-3:]] + [(f'{q} · ⚠️ SOLO NELLA SCORTA, forse mai guardato', taglia(t, 300)) for q, t in soli[-8:]]
+    soli = set()
+    for s in scorte:
+        mesi = mesi_messaggi(f'origin/{s}')[-2:]
+        soli |= set(messaggi_catena(f'origin/{s}', ids, 10 ** 6, mesi)) - set(messaggi_catena(base, ids, 10 ** 6, mesi))
+    return ([(q, taglia(t, 300)) for q, t in nel_ramo[-3:]] +
+            [(f'{q} · ⚠️ SOLO NELLA SCORTA, forse mai guardato', taglia(t, 300)) for q, t in sorted(soli)[-8:]])
 
 
-def messaggi_catena(base, ids, quanti=3):
-    """Gli ultimi <quanti> messaggi dell'utente alla catena, dagli ultimi 2 file di archivio/messaggi-mario/ in <base>
-    (`git show`): blocchi «## AAAA-MM-GG HH:MM · <id corto di 12>» con un id della catena. → [(quando, testo)]."""
-    mesi = sorted(f for f in git('ls-tree', '--name-only', base, MESSAGGI + '/').splitlines()
-                  if re.fullmatch(re.escape(MESSAGGI) + r'/\d{4}-\d{2}\.md', f))[-2:]
+def mesi_messaggi(base):
+    """I file dei mesi di archivio/messaggi-mario/ in <base> (AAAA-MM.md), dal più vecchio."""
+    return sorted(f for f in git('ls-tree', '--name-only', base, MESSAGGI + '/').splitlines()
+                  if re.fullmatch(re.escape(MESSAGGI) + r'/\d{4}-\d{2}\.md', f))
+
+
+_LETTI = {}  # (base, file del mese) → testo: con 6 scorte il ramo si legge una volta sola
+
+
+def messaggi_catena(base, ids, quanti=3, mesi=None):
+    """Gli ultimi <quanti> messaggi dell'utente alla catena, dai file <mesi> di archivio/messaggi-mario/ in <base> (`git
+    show`; senza <mesi>: gli ultimi 2 che <base> ha; un mese che <base> non ha conta vuoto): blocchi
+    «## AAAA-MM-GG HH:MM · <id corto di 12>» con un id della catena. → [(quando, testo)]."""
     out = []
-    for f in mesi:
-        for b in re.split(r'(?m)^(?=## \d{4}-\d{2}-\d{2} \d{2}:\d{2} · )', git('show', f'{base}:{f}')):
+    for f in (mesi_messaggi(base)[-2:] if mesi is None else mesi):
+        if (base, f) not in _LETTI:
+            _LETTI[(base, f)] = git('show', f'{base}:{f}')
+        for b in re.split(r'(?m)^(?=## \d{4}-\d{2}-\d{2} \d{2}:\d{2} · )', _LETTI[(base, f)]):
             m = re.match(r'## (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) · (\S+)[^\n]*\n?(.*)', b, re.S)
             if m and m.group(2)[:12] in ids:
                 testo = ' '.join(r for r in m.group(3).splitlines() if not r.startswith('>'))
