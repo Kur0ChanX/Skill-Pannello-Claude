@@ -1,10 +1,11 @@
-# Ultima risposta di Claude (23/12/2026 20:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 23:32 ora italiana)
 
 ✅ FATTO
-- **Il ponte è corretto, in una copia di prova** (il ponte è il programma che dopo un riassunto rimette le tue parole esatte). Due cose cambiano per te:
-  - dopo un riassunto la chat riparte dall'ultima cosa che hai scritto, non da una vecchia di giorni;
-  - il ponte non salta più per tempo scaduto: da circa 30 secondi a 6-12, sul registro vero di questa chat.
-- L'aiutante ha anche smentito una mia idea con una misura, e ha scelto una strada migliore. La rileggo io prima di proportela.
+- **Il muro del ponte è stato misurato**, con la chat fatta crescere apposta a 2 e a 3 volte. Tempo e memoria salgono insieme al peso della chat: oggi 5-8 secondi, a tre volte tanto fino a 23, il tetto è 30. **Correggo la mia stima di prima**: i giorni sono 5-13, non 4-10.
+- **Un pezzo è già a posto** (prova rossa prima, verde dopo; devo ancora rifarlo io): il ponte non lancia più il secondo programma che non finiva mai. Dopo un riassunto la ripresa passa da circa 9-10 secondi a 4-5.
+- Tutto salvato su GitHub. Nel kit non è entrato niente.
+
+───
 
 💡 PARERE
-- Nel kit non entra niente di questo senza il tuo sì: te lo chiedo insieme alle altre …
+- L'aiutante si è fermato …
