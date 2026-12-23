@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 18:55 · 01WTjqUtM4X1
-questi 3  di prova link aprono queste chat
-
 ## 2026-12-22 19:12 · 01WTjqUtM4X1
 Allora, slash elenco è molto confuso. Non capisco quale progetto mi sta facendo la domanda, è tutto grigio. È un grosso, grosso caos. Non so se può darmi una mano fatto in questo modo.
 
@@ -123,3 +120,6 @@ come un kir e l'altro 12 ore soiegati meglio
 
 ## 2026-12-23 00:49 · 01WTjqUtM4X1
 non a orario metti un aggiornamento a funzione utile
+
+## 2026-12-23 08:33 · 01WTjqUtM4X1
+No, non voglio assolutamente togliere una regola se entra una regola nuova. Ma che discorso è? No, assolutamente. Continua da solo.
