@@ -29,7 +29,7 @@
 # codice vecchio il 29/10). Ora nessuno scrive nella scorta di un altro; all'avvio avvio-check.py elenca TUTTE le scorte
 # vive del ramo (scorte_vive) e dice di chi sono. Senza id della sessione resta il nome vecchio scorta-<ruolo>/<ramo>,
 # che si legge ancora. Le scorte di chat ferme da più di SCORTE_GIORNI non si guardano più all'avvio (una riga le conta).
-import datetime, glob, json, os, re, shutil, subprocess, sys, time
+import datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 
 CWD = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
 RUOLI = ("principale", "parallela")
@@ -350,49 +350,88 @@ def git(*args, **kw):
     return out if rc == 0 else ""
 
 
-def file_pericolosi(percorsi, base="HEAD"):
-    """→ {file: perché non deve andare su GitHub}, fra `percorsi`. Ciò che in `base` c'è già non conta: è già uscito."""
+TEMPO_CHIAVI = 3  # secondi per leggere dentro i file, a ogni scorta
+NON_GUARDATO = "non ancora controllato"
+
+
+def file_pericolosi(percorsi, base="HEAD", memoria=None):
+    """→ {file: perché non deve andare su GitHub}, fra `percorsi`. Ciò che in `base` c'è già non conta: è già uscito.
+    C24 D5: finito il tempo, un file non letto NON passa: esce NON_GUARDATO. `memoria` (un file) tiene quelli già letti e
+    puliti (peso, ora, nome), così la scorta dopo riparte da dove questa si è fermata; vale finché non cambiano le chiavi cercate."""
     try:
         with open(os.path.join(CWD, ".claude", "progetto.json"), encoding="utf-8") as f:
             voluti = set(json.load(f).get("chiavi_ok") or [])
     except (OSError, ValueError, AttributeError, TypeError):
         voluti = set()
     valori = [v for n, v in os.environ.items() if re.search(r"KEY|TOKEN|SECRET|PASSWORD", n, re.I) and len(v) >= 20]
-    fuori, fine = {}, time.monotonic() + 3
+    regole = hashlib.sha256("\0".join([CHIAVI_DENTRO.pattern, *sorted(valori)]).encode()).hexdigest()
+    try:
+        with open(memoria, encoding="utf-8") as f:
+            visti = json.load(f)
+        visti = set(visti["puliti"]) if visti["regole"] == regole else set()
+    except (OSError, ValueError, KeyError, TypeError):
+        visti = set()
+    puliti, fuori, fine = [], {}, time.monotonic() + TEMPO_CHIAVI
     for p in percorsi:
         intero = os.path.join(CWD, p)
         if p in voluti or os.path.islink(intero) or not os.path.isfile(intero):
             continue
-        peso = os.path.getsize(intero)
+        try:
+            st = os.stat(intero)
+        except OSError:
+            continue
+        peso, segno = st.st_size, f"{st.st_size} {st.st_mtime_ns} {p}"
         if peso > TETTO_FILE:
             fuori[p] = f"pesa {peso // 1_000_000} MB, GitHub rifiuta oltre 100"
         elif NOMI_CHIAVI.search(p) and run("cat-file", "-e", f"{base}:{p}")[0]:
             fuori[p] = "è un file di chiavi"
-        elif peso <= TETTO_LETTURA and time.monotonic() < fine:
+        elif peso > TETTO_LETTURA:
+            continue
+        elif segno in visti:
+            puliti.append(segno)
+        elif time.monotonic() >= fine:
+            fuori[p] = NON_GUARDATO
+        else:
             try:
                 with open(intero, encoding="utf-8", errors="replace") as f:
                     testo = f.read()
             except OSError:
                 continue
             trovate = {m.group() for m in CHIAVI_DENTRO.finditer(testo)} | {v for v in valori if v in testo}
-            if trovate:
-                prima = git("show", f"{base}:{p}")
-                if any(t not in prima for t in trovate):
-                    fuori[p] = "contiene una chiave"
+            if not trovate:
+                if time.time() - st.st_mtime > 2:  # appena scritto: stessa ora e stesso peso possono nascondere un cambio (E327)
+                    puliti.append(segno)
+            elif any(t not in git("show", f"{base}:{p}") for t in trovate):
+                fuori[p] = "contiene una chiave"
+    if memoria:
+        try:
+            with open(memoria + ".tmp", "w", encoding="utf-8") as f:
+                json.dump({"regole": regole, "puliti": puliti}, f)
+            os.replace(memoria + ".tmp", memoria)
+        except OSError:
+            pass
     return fuori
 
 
 def lascia_fuori(gitdir, head, env):
     """Toglie dall'indice della scorta i file pericolosi (uno già nel ramo torna com'è nel ramo) e li segna in .git/scorta-fuori."""
-    nuovi = [p for p in run("diff", "--cached", "--name-only", "-z", "--diff-filter=AMT", head, env=env)[1].split("\0") if p]
-    fuori = file_pericolosi(nuovi, head)
-    for p in fuori:
-        prima = git("ls-tree", head, "--", p).split()
-        run("update-index", *(["--cacheinfo", f"{prima[0]},{prima[2]},{p}"] if prima else ["--force-remove", "--", p]), env=env)
+    # C24 D1: --no-renames, sennò un file rinominato (git lo segna R) sfugge al filtro e la chiave che ha dentro va su GitHub
+    nuovi = [p for p in run("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", head, env=env)[1].split("\0") if p]
+    fuori = file_pericolosi(nuovi, head, os.path.join(gitdir, "scorta-guardati"))
+    if fuori:  # due comandi in tutto, anche con migliaia di file (C24 D5)
+        prima = {}
+        for riga in run("ls-tree", "-r", "-z", head)[1].split("\0"):
+            dati, _, p = riga.partition("\t")
+            if p in fuori:
+                prima[p] = dati.split()
+        run("update-index", "-z", "--index-info", env=env, inp="".join(f"{prima[p][0]} {prima[p][2]}\t{p}\0" for p in fuori if p in prima))
+        run("update-index", "--force-remove", "-z", "--stdin", env=env, inp="".join(p + "\0" for p in fuori if p not in prima))
     segno = os.path.join(gitdir, "scorta-fuori")
     if fuori:
+        attesa = sum(perche == NON_GUARDATO for perche in fuori.values())
         with open(segno, "w", encoding="utf-8") as f:
-            f.write("".join(f"{p} ({perche})\n" for p, perche in sorted(fuori.items())))
+            f.write((f"{attesa} file nuovi non ancora controllati (troppi insieme: entrano alle prossime scorte; se restano, commit e push tuoi)\n"
+                     if attesa else "") + "".join(f"{p} ({perche})\n" for p, perche in sorted(fuori.items()) if perche != NON_GUARDATO))
     elif os.path.exists(segno):
         os.remove(segno)
 

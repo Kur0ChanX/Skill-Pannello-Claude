@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # Chiavi e file enormi fuori dalla scorta e dai commit, e la scorta che GitHub rifiuta detta alla chat (C21, 23/12).
 # Repo finti temporanei, niente rete. Uso: python3 -I tools/test-scorta-chiavi.py · 0 = verde, 1 = rosso.
+import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,6 +15,9 @@ for x in ('CLAUDE_CODE_REMOTE_SESSION_ID', 'JONA_SCORTA_NOPUSH'):
 HOOKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.claude', 'hooks')
 RAMO, errori, fatti = 'claude/prova-1', 0, 0
 GETTONE, PEM = 'ghp' + '_' + 'Ab3' * 12, '-----BEGIN ' + 'PRIVATE KEY-----\n' + 'MIIE' * 12 + '\n'
+_s = importlib.util.spec_from_file_location('scorta_d9', os.path.join(HOOKS, 'scorta.py'))
+scorta_d9 = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(scorta_d9)
 
 
 def controlla(vero, cosa, mostra=''):
@@ -43,6 +48,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     scrivi(r, 'a.txt', 'uno\n')
     scrivi(r, 'web/.env.production', 'VITE_NOME=app\n')  # già nel ramo: scelta fatta prima, non si tocca
     scrivi(r, 'tools/prova.py', f'FINTA = "{GETTONE}"\n')
+    scrivi(r, 'conf/.env.sample', ''.join(f'NOME_{i}=\n' for i in range(30)))
+    scrivi(r, 'docs/lungo.md', ''.join(f'riga numero {i} della guida\n' for i in range(30)))
     git(r, 'add', '-A')
     git(r, 'commit', '-q', '-m', 'base')
     git(r, 'push', '-q', '-u', 'origin', RAMO)
@@ -81,6 +88,98 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
 
     for x in (*cattivi, 'video.mp4'):
         os.remove(os.path.join(r, x))
+
+    stato = os.path.join(tmp, 'stato')
+    os.makedirs(stato)
+
+    def giro(tempo=None):
+        """Un giro del controllo della scorta su un indice a parte → (file rimasti nell'indice, testo di scorta-fuori)."""
+        env = dict(ambiente, GIT_INDEX_FILE=os.path.join(tmp, 'indice-prova'))
+        shutil.copy2(os.path.join(r, '.git', 'index'), env['GIT_INDEX_FILE'])
+        subprocess.run(['git', 'add', '-A'], cwd=r, env=env, capture_output=True, timeout=60)
+        prima_t, prima_e = getattr(scorta_d9, 'TEMPO_CHIAVI', None), dict(os.environ)
+        scorta_d9.CWD = r
+        if tempo is not None:
+            scorta_d9.TEMPO_CHIAVI = tempo
+        os.environ.update(ambiente)
+        try:
+            scorta_d9.lascia_fuori(stato, 'HEAD', env)
+        finally:
+            scorta_d9.TEMPO_CHIAVI = prima_t
+            os.environ.clear()
+            os.environ.update(prima_e)
+        dentro = set(subprocess.run(['git', 'ls-files', '-z'], cwd=r, env=env, capture_output=True, text=True, timeout=60).stdout.split('\0'))
+        try:
+            with open(os.path.join(stato, 'scorta-fuori'), encoding='utf-8') as f:
+                return dentro, f.read()
+        except OSError:
+            return dentro, ''
+
+    # C24 D1: un file del ramo rinominato e riempito con una chiave (git lo chiama «rinominato» e il filtro lo saltava)
+    os.rename(os.path.join(r, 'conf', '.env.sample'), os.path.join(r, 'conf', '.env'))
+    os.rename(os.path.join(r, 'docs', 'lungo.md'), os.path.join(r, 'docs', 'lungo2.md'))
+    with open(os.path.join(r, 'docs', 'lungo2.md'), 'a', encoding='utf-8') as f:
+        f.write(f'chiave {GETTONE[:-1]}R\n')
+    visto = subprocess.run(['git', 'status', '--porcelain'], cwd=r, capture_output=True, text=True, timeout=60).stdout
+    git(r, 'add', '-A')
+    controlla('R  ' in git(r, 'status', '--porcelain'), 'D1: il caso è quello giusto, git li chiama rinominati', git(r, 'status', '--porcelain'))
+    git(r, 'reset', '-q')
+    dentro, detto = giro()
+    controlla('conf/.env' not in dentro and 'conf/.env (è un file di chiavi)' in detto, 'D1: file di chiavi nato da un rinomina: fuori', detto)
+    controlla('docs/lungo2.md' not in dentro and 'docs/lungo2.md (contiene una chiave)' in detto, 'D1: chiave dentro un file rinominato: fuori', detto)
+    controlla('conf/.env.sample' not in dentro and 'docs/lungo.md' not in dentro, 'D1: i nomi vecchi risultano tolti, come sul disco', sorted(dentro))
+    os.rename(os.path.join(r, 'conf', '.env'), os.path.join(r, 'conf', '.env.sample'))
+    os.remove(os.path.join(r, 'docs', 'lungo2.md'))
+    git(r, 'checkout', '-q', '--', 'docs/lungo.md')
+
+    # C24 D5: finito il tempo, un file non letto non passa; e la scorta dopo riparte da dove si era fermata
+    for i in range(1, 6):
+        scrivi(r, f'molti/p{i}.txt', f'pagina {i}\n')
+    scrivi(r, 'molti/z-chiave.txt', f'chiave {GETTONE[:-1]}Q\n')
+    passato = time.time() - 60  # scritti «un minuto fa»: i file appena toccati si rileggono sempre
+    for x in os.listdir(os.path.join(r, 'molti')):
+        os.utime(os.path.join(r, 'molti', x), (passato, passato))
+    molti = {f'molti/p{i}.txt' for i in range(1, 6)}
+    dentro, detto = giro(0)
+    controlla('molti/z-chiave.txt' not in dentro, 'D5: tempo finito, la chiave non letta resta fuori', sorted(x for x in dentro if x.startswith('molti/')))
+    controlla(not molti & dentro and 'non ancora controllati' in detto and 'molti/p1.txt' not in detto, 'D5: i non letti aspettano, detti in una riga sola col conto', detto)
+    controlla('a.txt' in dentro and 'chiavi.md' not in dentro, 'D5: ciò che è già nel ramo resta, il nuovo non letto aspetta', detto)
+    dentro, detto = giro()
+    controlla(molti <= dentro and 'molti/z-chiave.txt' not in dentro and 'molti/z-chiave.txt (contiene una chiave)' in detto
+              and 'non ancora controllati' not in detto, 'D5: col tempo che serve entrano tutti, la chiave no', detto)
+    scrivi(r, 'molti/p6.txt', 'pagina 6\n')
+    scrivi(r, 'molti/p1.txt', 'pagina 1 cambiata\n')
+    for x in ('p6.txt', 'p1.txt'):
+        os.utime(os.path.join(r, 'molti', x), (passato + 5, passato + 5))
+    dentro, detto = giro(0)
+    controlla({f'molti/p{i}.txt' for i in range(2, 6)} <= dentro, 'D5: i file già letti e non cambiati non si rileggono: dentro anche senza tempo', detto)
+    controlla('molti/p6.txt' not in dentro and 'molti/p1.txt' not in dentro and 'molti/z-chiave.txt' not in dentro,
+              'D5: il file nuovo, quello cambiato e la chiave: fuori', sorted(x for x in dentro if x.startswith('molti/')))
+    scrivi(r, 'molti/fresco.txt', 'appena scritto\n')
+    giro()
+    dentro, _ = giro(0)
+    controlla('molti/fresco.txt' not in dentro, 'D5: un file appena scritto non entra nella memoria (stessa ora, stesso peso: potrebbe cambiare)', sorted(dentro))
+    ambiente['ALTRA_PROVA_KEY'] = 'pagina 2 e altre venti lettere'
+    dentro, _ = giro(0)
+    controlla(not molti & dentro, 'D5: chiavi nuove nell\'ambiente: la memoria non vale più, si rilegge tutto', sorted(x for x in dentro if x.startswith('molti/')))
+    del ambiente['ALTRA_PROVA_KEY']
+    with open(os.path.join(stato, 'scorta-guardati'), 'w', encoding='utf-8') as f:
+        f.write('{rotto')
+    dentro, detto = giro()
+    controlla(molti - {'molti/p1.txt'} <= dentro and 'molti/z-chiave.txt' not in dentro, 'D5: memoria rotta = si rilegge, niente errori', detto)
+    shutil.rmtree(os.path.join(r, 'molti'))
+
+    # il file voluto da Mario (.claude/progetto.json › chiavi_ok): prima lo provava la guardia, ora la scorta
+    scrivi(r, 'a.txt', f'{GETTONE[:-1]}Z\n')
+    scrivi(r, '.claude/progetto.json', json.dumps({'chiavi_ok': ['a.txt']}))
+    controlla(GETTONE[:-1] + 'Z' in subprocess.run(['git', 'show', ':a.txt'], cwd=r, capture_output=True, text=True,
+              env=dict(ambiente, GIT_INDEX_FILE=os.path.join(tmp, 'indice-prova'))).stdout if giro() else False, 'file voluto: entra nella scorta')
+    scrivi(r, '.claude/progetto.json', '[1]')
+    giro()
+    controlla(subprocess.run(['git', 'show', ':a.txt'], cwd=r, capture_output=True, text=True,
+              env=dict(ambiente, GIT_INDEX_FILE=os.path.join(tmp, 'indice-prova'))).stdout == 'uno\n', 'progetto.json storto: il controllo resta, il file torna com\'è nel ramo')
+    scrivi(r, 'a.txt', 'uno\n')
+    os.remove(os.path.join(r, '.claude', 'progetto.json'))
 
     gancio, ko = os.path.join(origine, 'hooks', 'pre-receive'), os.path.join(r, '.git', 'scorta-ko')
     scrivi(origine, 'hooks/pre-receive', '#!/bin/sh\necho "error: GH013: Repository rule violations found" >&2\nexit 1\n')
@@ -236,10 +335,6 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     fermi()
 
 # I segni del rifiuto si cercano nelle parole di GitHub, non nei nomi (indirizzo, ramo, impronta) che git ripete nell'errore.
-import importlib.util
-_s = importlib.util.spec_from_file_location('scorta_d9', os.path.join(HOOKS, 'scorta.py'))
-scorta_d9 = importlib.util.module_from_spec(_s)
-_s.loader.exec_module(scorta_d9)
 RAMO_S, IMPRONTA = 'scorta-principale/claude/add-secrets-check', '4' * 40
 for atteso, cosa, testo, altri in (
         (False, 'rete giù, repo «secret-santa»', "fatal: unable to access 'https://github.com/tizio/secret-santa/': Could not resolve host: github.com", ()),
