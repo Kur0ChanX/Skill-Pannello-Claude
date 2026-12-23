@@ -170,6 +170,7 @@ def numero_di_domanda(d):
     if mio:
         d.c.in_scorta(mio[0], str(numeri[0]))
     main = d.altra('Altra')
+    d.mario('Fammi la copertina nuova', esito=False)
     numeri.append(d.chiede('la foto della copertina')[0])
     d.torno(main)
     if str(numeri[0]) == str(numeri[1]):
