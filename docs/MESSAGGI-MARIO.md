@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 19:12 · 01WTjqUtM4X1
-Allora, slash elenco è molto confuso. Non capisco quale progetto mi sta facendo la domanda, è tutto grigio. È un grosso, grosso caos. Non so se può darmi una mano fatto in questo modo.
-
-## 2026-12-22 19:13 · 01WTjqUtM4X1
-Contando il fatto che mi apre chat anche archiviate, cioè c'è un grosso disordine, caos. È tutto un listone grigio.
-
-## 2026-12-22 19:14 · 01WTjqUtM4X1
-Cioè, magari fai che per ogni sessione, cioè per ogni progetto mi fa vedere anche per ogni sessione, mi fa vedere le domande solo di quel, non lo so, mi fa vedere solo le domande di quel progetto, o non saprei. Ma però va migliorata parecchio, perché così veramente ma va migliorata in tutto. Così non prova a dare del tuo meglio e poi valuto se tenerla o no. Prova a dare del tuo meglio in tutto. In grafica, in paginazioni, in ottimizzazione, in ordine, in tutto quanto.
-
 ## 2026-12-22 19:17 · 01WTjqUtM4X1
 1
 
@@ -123,3 +114,12 @@ non a orario metti un aggiornamento a funzione utile
 
 ## 2026-12-23 08:33 · 01WTjqUtM4X1
 No, non voglio assolutamente togliere una regola se entra una regola nuova. Ma che discorso è? No, assolutamente. Continua da solo.
+
+## 2026-12-23 08:48 · 01WTjqUtM4X1
+Ti faccio una domanda, ma le prove che devo fare io delle applicazioni, quando mi dici prova se quello funziona, prova se si possono aggiungere tutte quelle prove nei giri nel mio NZXT la notte. E poi volevo chiederti se nella notte nel mio NZXT si può fare un giro nel kit, se funziona tutto, se ci sono un bel giro completo e curato nei dettagli, se funziona perfettamente tutto quanto, se ci sono problemi, conflitti, se si può ottimizzare qualcosa. Parlo del giro del mio NZXT e non di Claude.
+
+## 2026-12-23 08:49 · 01WTjqUtM4X1
+Parlo delle prove di tutti i progetti, quando mi dici nei progetti, quando mi chiedi prova se effettivamente quello funziona, verifica che c'è quella funzione che ho messo, tutte le cose che hai già messo nell'applicazione che devo visionare io si possono mettere nei giri. Parlo in generale di tutti i progetti, ecco, quando mi chiedi cose del genere.
+
+## 2026-12-23 08:49 · 01WTjqUtM4X1
+e poi è un bel test super completo del kit, con tutto il kit, regole, preferenze, Cloud MD, skill, tutto quanto. Adesso non ricordo tutto quanto, però mettilo tutto. È possibile farlo?

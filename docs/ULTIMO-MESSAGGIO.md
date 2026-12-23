@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (23/12/2026 08:33 ora italiana)
+# Ultimo messaggio di Mario (23/12/2026 08:49 ora italiana)
 
-No, non voglio assolutamente togliere una regola se entra una regola nuova. Ma che discorso è? No, assolutamente. Continua da solo.
+e poi è un bel test super completo del kit, con tutto il kit, regole, preferenze, Cloud MD, skill, tutto quanto. Adesso non ricordo tutto quanto, però mettilo tutto. È possibile farlo?
