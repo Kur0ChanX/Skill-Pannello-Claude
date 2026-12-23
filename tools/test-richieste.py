@@ -214,5 +214,21 @@ with open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), "a", encodin
     f.writelines(f"2026-12-20 08:{x} · {IO} · 1/1 · fatta · «cosa {x}» · prova: commit {sha}\n" for x in range(10, 40))
 quanti = comandi_git()
 controlla(0 < quanti < 5, "30 prove con un commit non vogliono 60 comandi: il tempo non cresce coi mesi", quanti)
+# C24 F1i (23/12, dai fatti veri del 22/12: 2 foto su 3 arrivate un minuto dopo il messaggio scritto): una foto mandata
+# senza parole vicino a un messaggio scritto della stessa chat è il suo allegato, non un messaggio in più da chiudere a mano
+FOTO = "(foto o file senza parole)"
+with open(os.path.join(P, "archivio", "messaggi-mario", "2026-12.md"), "a", encoding="utf-8") as f:
+    f.write("".join(f"\n## {q} · {s}\n{x}\n" for q, s, x in (
+        ("2026-12-21 21:00", IO, "metti la foto nuova in alto"), ("2026-12-21 21:01", IO, FOTO),
+        ("2026-12-21 21:20", IO, FOTO),
+        ("2026-12-21 21:30", IO, "guarda questa schermata"), ("2026-12-21 21:30", IO, FOTO),
+        ("2026-12-21 21:40", IO, FOTO), ("2026-12-21 21:42", IO, "ecco, la foto di prima è il bordo"),
+        ("2026-12-21 21:50", ALTRA, "la foto va più grande ancora"), ("2026-12-21 21:51", IO, FOTO))))
+m = r("mancano")[1]
+controlla("21:00" in m and "21:01" not in m, "foto un minuto dopo il messaggio scritto: è il suo allegato, non una voce in più", m)
+controlla("21:42" in m and "21:40" not in m, "foto due minuti prima del messaggio scritto: lo stesso", m)
+controlla("21:20" in m and "21:51" in m, "foto da sola, o vicina solo al messaggio di un'altra chat: resta una voce sua, va guardata", m)
+c, u = r("riga", "21/12 21:30", "fatta", "guarda questa schermata", "commit " + sha[:10])
+controlla(c == 0 and "2 messaggi" not in u, "messaggio e foto nello stesso minuto: un esito solo basta", u)
 shutil.rmtree(T, ignore_errors=True)
 print(f"OK richieste: {n[0]} controlli")

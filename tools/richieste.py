@@ -125,15 +125,46 @@ def da_solo_corta(testo):
     return len(parole) <= 3 and all(CORTA.fullmatch(p) for p in parole)
 
 
+FOTO_SOLA = '(foto o file senza parole)'  # la scrive la scorta (SOLA_FOTO) per una foto mandata senza scrivere niente
+FOTO_VICINA = 3  # minuti
+
+
+def solo_foto(testo):
+    return all(x.strip() == FOTO_SOLA for x in testo.split(POI))
+
+
 def quanti(testo):
-    """Quanti messaggi veri ci sono in quel minuto (i «1», «ok», «vai» non contano)."""
-    return max(sum(not da_solo_corta(x) for x in testo.split(POI)), 1)
+    """Quanti messaggi veri ci sono in quel minuto (i «1», «ok», «vai» non contano; una foto senza parole accanto a un
+    messaggio scritto è il suo allegato)."""
+    return max(sum(not da_solo_corta(x) and x.strip() != FOTO_SOLA for x in testo.split(POI)), 1)
+
+
+def allegato(k, voci):
+    """C24 F1i (23/12, dai fatti veri del 22/12): una foto mandata senza parole entro FOTO_VICINA minuti da un messaggio
+    scritto della stessa chat (prima o dopo) è il suo allegato: l'esito è quello del messaggio, non una voce in più da
+    chiudere a mano. Da sola resta una voce sua: va guardata e vuole il suo esito."""
+    if not solo_foto(voci[k]):
+        return False
+    try:
+        mia = datetime.datetime.strptime(k[0], '%Y-%m-%d %H:%M')
+    except ValueError:
+        return False
+    for (q, ses), testo in voci.items():
+        if ses != k[1] or (q, ses) == k or solo_foto(testo) or da_solo_corta(testo):
+            continue
+        try:
+            if abs((datetime.datetime.strptime(q, '%Y-%m-%d %H:%M') - mia).total_seconds()) <= FOTO_VICINA * 60:
+                return True
+        except ValueError:
+            continue
+    return False
 
 
 def messaggi(progetto):
     """Quelli che vogliono un esito: dopo l'inizio, e non solo «1», «ok», «vai» (il loro esito sta nella domanda)."""
     inizio = da_quando(progetto)
-    return {k: t for k, t in sorted(tutti(progetto).items()) if inizio and k[0] >= inizio and not da_solo_corta(t)}
+    voci = tutti(progetto)
+    return {k: t for k, t in sorted(voci.items()) if inizio and k[0] >= inizio and not da_solo_corta(t) and not allegato(k, voci)}
 
 
 def da_quando(progetto):
