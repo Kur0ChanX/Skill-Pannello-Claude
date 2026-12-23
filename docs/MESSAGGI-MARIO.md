@@ -2,21 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 20:49 · 01WTjqUtM4X1
-togli l'elenco, uso il filtro dell'app Teniamo solo se scrivo il numero della domanda, ad esempio B400 e passa, lei mi rifà la domanda. E poi è possibile magari che se metto il numero di una domanda, solo il numero della domanda, lei... Allora, forse con Opus mi devi dire quanto basta per far riscrivere al meglio, con magari far riscrivere al meglio la domanda, o magari riportare solo la domanda con le foto, se ci sono le foto, per riscrivermela. Che cosa serve? Opus extra, Opus medio, oppure Sonnet extra, Sonnet medio, oppure Haiku, perché se no si potrebbe fare, poi dimmi tu se è valido, se io scrivo il numero di una domanda, tu mi passi direttamente al motore, solo per quella, solo per riscrivermi la domanda, poi il resto funziona tutto come era prima, solo perché forse per riscrivermi la domanda, se mi dimentico il motore, che magari è Opus extra, secondo me sto consumando un sacco di token, oppure no, non ne consumo un sacco. Questa cosa non la so, te la volevo chiedere.
-
-## 2026-12-22 21:02 · 01WTjqUtM4X1
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" mi hai risposto così, vedi errori e problemi o conflitti o altro?
-
-## 2026-12-22 21:07 · 01WTjqUtM4X1
-B423
-
-## 2026-12-22 21:12 · 01WTjqUtM4X1
-b423
-
-## 2026-12-22 21:12 · 01WTjqUtM4X1
-sì, mettila in tutti i progetti
-
 ## 2026-12-22 21:15 · 01WTjqUtM4X1
 B421 incollato
 
@@ -123,3 +108,18 @@ Permission granted for this exact command only, as one whole string: "cd /home/u
 
 ## 2026-12-23 09:30 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" Guarda, ci sono ancora dei grossi problemi nelle chat. Guarda questo, grossissimi.
+
+## 2026-12-23 09:40 · 01WTjqUtM4X1
+un sì solo all'inizio, e il giro come lavoro separato
+
+## 2026-12-23 09:53 · 01WTjqUtM4X1
+È possibile che a volte può capitare che se ti mando un nuovo comando, parlo in generale di tutto Claude, ti scrivo un nuovo comando e interrompe quello che stava già facendo, perché a volte può creare dei problemi. Se è una correzione magari ok, ci sta, però se è una cosa da aggiungere non deve fermare quella che stava già facendo, no?
+
+## 2026-12-23 10:08 · 01WTjqUtM4X1
+correggi l'ora e fainuscire il kit
+
+## 2026-12-23 10:17 · 01WTjqUtM4X1
+Non so se ti interessa, ma ho aggiornato il nome da fare Mario. Adesso l'ho chiamato stato, avanzamenti, progetti, qualcosa del genere.
+
+## 2026-12-23 10:21 · 01WTjqUtM4X1
+metti in coda delle cose da fare se è ottimizzato al massimo la regola che quando metto Fable in qualsiasi tipo di impegno lui ragiona, fa tutto il piano che Opus non può fare, tipo ragionamento, correzioni che Opus non può fare. Cioè inizialmente si studia quello che può fare solo lui con la sua potenza, lavora al meglio tutto ciò che Opus non può fare o magari fa male, non riesce, e poi la cosa importante è che dà il compito a Opus di fare le cose più semplici, quello che non ha bisogno di Fable. Quindi si ferma Fable e dice magari passa a Opus, oppure passa direttamente a Opus se puoi farlo. Scegli tu. Perché voglio fare questo? Perché non voglio far fare a Fable dei compiti semplici che può fare un altro motore consumando menu token. Ecco, controlla se si potrebbero creare dei problemi, dei conflitti, insomma, se può andare bene come regola. È una regola molto molto importante.
