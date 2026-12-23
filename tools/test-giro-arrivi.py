@@ -25,7 +25,7 @@ CASI = [
     (ARRIVA, 'archivio spento', senza(r'scorta\.py" msg'), 'nell\'archivio non c\'è', tipi('semplice')),
     (ARRIVA, 'notifica presa per Mario', storto('scorta.py', '"<task-notification", ', ''), 'passa per un messaggio di Mario', tipi('sveglia')),
     (ARRIVA, 'altra chat presa per Mario', storto('da-solo.py', r'(?:<|\[', r'(?:\['), 'accende il «da solo»', tipi('girato da un\'altra chat')),
-    (ARRIVA, 'chiave scritta', storto('scorta.py', 'def togli_segreti(testo):\n', 'def togli_segreti(testo):\n    return testo\n'), 'la chiave finisce scritta', tipi('con una chiave dentro')),
+    (ARRIVA, 'chiave scritta', storto('scorta.py', 'def togli_segreti(testo, lunghe=True):\n', 'def togli_segreti(testo, lunghe=True):\n    return testo\n'), 'la chiave finisce scritta', tipi('con una chiave dentro')),
     (ARRIVA, 'testo tagliato', storto('scorta.py', 'testo = senza_testate(togli_segreti(testo))', 'testo = senza_testate(togli_segreti(testo))[-9000:]'),
      'è tagliato', tipi('lungo')),
     (ARRIVA, 'niente su GitHub', storto('scorta.py', 'def spingi(nuovo, nome, *chiudi):\n', 'def spingi(nuovo, nome, *chiudi):\n    return\n'), 'non arrivano su GitHub', tipi('semplice')),
