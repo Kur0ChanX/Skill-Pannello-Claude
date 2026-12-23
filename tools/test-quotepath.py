@@ -25,6 +25,23 @@ def git(cartella, *a):
     subprocess.run(["git", "-C", cartella, *a], check=True, capture_output=True)
 
 
+def del_kit():
+    """I file del kit: nella casa da casa/elenco.txt, nei progetti da docs/kit-progetto/INSTALLATO.txt (il percorso è l'ultima
+    parola); None senza i due. Gemella di quella di tools/test-controlli-rotti.py."""
+    for via in (("casa", "elenco.txt"), ("docs", "kit-progetto", "INSTALLATO.txt")):
+        try:
+            with open(os.path.join(RADICE, *via), encoding="utf-8") as h:
+                return {r.split()[-1] for r in h if len(r.split()) > 1}
+        except OSError:
+            continue
+    return None
+
+
+# C24 F1k (23/12, resto di E99; provato: Kit 125 annullato in un progetto): un programma che ha solo il progetto, anche
+# scritto male o con una chiamata a git senza errors=, non lo giudica il kit.
+KIT = del_kit()
+
+
 def chiamate_quotepath():
     """(file, riga, valore di errors o None) per ogni subprocess.run con 'core.quotepath=off' e text=True."""
     trovate = []
@@ -33,6 +50,8 @@ def chiamate_quotepath():
             if not nome.endswith(".py") or nome == os.path.basename(__file__):
                 continue
             percorso = os.path.join(cartella, nome)
+            if KIT is not None and os.path.relpath(percorso, RADICE).replace(os.sep, "/") not in KIT:
+                continue
             with open(percorso, encoding="utf-8") as f:
                 albero = ast.parse(f.read())
             for n in ast.walk(albero):
