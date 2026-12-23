@@ -1,10 +1,10 @@
-# Ultima risposta di Claude (23/12/2026 20:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 23:13 ora italiana)
 
 ✅ FATTO
-- **Il ponte è corretto, in una copia di prova** (il ponte è il programma che dopo un riassunto rimette le tue parole esatte). Due cose cambiano per te:
-  - dopo un riassunto la chat riparte dall'ultima cosa che hai scritto, non da una vecchia di giorni;
-  - il ponte non salta più per tempo scaduto: da circa 30 secondi a 6-12, sul registro vero di questa chat.
-- L'aiutante ha anche smentito una mia idea con una misura, e ha scelto una strada migliore. La rileggo io prima di proportela.
+- **Ricontrollate da me le 15 correzioni dell'ultimo aiutante** (nomi di file o messaggi con una lettera «strana» che facevano cadere o tacere i programmi). Ognuna: prova rossa sul programma di prima, verde dopo. Proposta pronta, salvata su GitHub. Per te non cambia niente che si veda: caso raro, è l'ultima della fila.
+- **Provate tutte le proposte una sopra l'altra**, come entreranno nel Kit 126. 7 su 9 stanno insieme.
 
-💡 PARERE
-- Nel kit non entra niente di questo senza il tuo sì: te lo chiedo insieme alle altre …
+───
+
+⚠️ ATTENZIONE
+- **Due proposte che ti avevo dato per pronte non lo erano più**: i controlli sulle PR fatte dal terminale (la tua «b447 1») e il controllo delle …
