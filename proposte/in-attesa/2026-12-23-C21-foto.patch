@@ -1,0 +1,284 @@
+diff --git a/.claude/hooks/foto-check.py b/.claude/hooks/foto-check.py
+index 3ed3bd1..38cd068 100644
+--- a/.claude/hooks/foto-check.py
++++ b/.claude/hooks/foto-check.py
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env python3
+ """Guardia delle foto a Mario (E294, Mario 04/11 18:2x: «mi stai rimandando le foto con lo scroll … a bassa risoluzione»).
+-PreToolUse su SendUserFile: ogni PNG mandato a Mario dev'essere in alta risoluzione (larghezza almeno 700 px, cioè
++PreToolUse su SendUserFile: ogni foto (PNG, JPG, WebP: C21-foto) mandata a Mario dev'essere in alta risoluzione (larghezza almeno 700 px, cioè
+ telefono a 2x) e NON una foto lunga da scroll (altezza oltre 2,2 volte la larghezza): quelle si tagliano con
+ tools/taglia-foto.py (skill `foto`). Le foto delle prove (`fullPage: true`) sono per le prove, non per Mario.
+ E313 (Mario 09/11 19:11 «le foto porter mi sembrano uguali … fai in modo che vedi il cambiamento più chiaro»):
+@@ -11,10 +11,10 @@ E433 (Mario 13/11 «tu guardi le immagini piccole … attenzione ai token»): Pr
+ (documentazione Claude «Vision», letta 13/11/2026: ⌈larghezza/28⌉ × ⌈altezza/28⌉ token; misurato nel registro della
+ sessione: 1092×1092 px da 22 KB = ~1.500 token). Si blocca sopra TETTO_TOKEN; i KB contano solo se i pixel non si leggono.
+ B77 (Mario 10/12 «1», C531): una foto NUOVA (non in git o cambiata) fatta DOPO l'ultimo cambio della grafica
+-(stile `app/src/**/*.css`, `app/src/ui`, `app/src/ospite`: ora in cui il file è cambiato sul disco) si blocca se l'ultima misura
++(`file_grafica`: la voce «grafica» di `.claude/progetto.json`, sennò `app/src`, sennò stile e pagine dovunque; ora in cui il file è cambiato sul disco) si blocca se l'ultima misura
+ di `tools/allineamenti.mjs` (`.git/allineamenti.json` › `ultima`, la scrivono anche le prove `centrature`) è più vecchia
+ di quel cambio. Foto che non è dell'app: «nonapp» nel nome del file.
+-Zero dipendenze: legge solo l'intestazione del PNG, la grandezza del file e i nomi. Esce 2 (blocca) con il motivo."""
++Zero dipendenze: legge solo l'intestazione della foto, la grandezza del file e i nomi. Esce 2 (blocca) con il motivo."""
+ import json
+ import os
+ import re
+@@ -68,8 +68,28 @@ def misura_jpeg(percorso):
+     return None
+ 
+ 
++def misura_webp(percorso):
++    """I tre modi di scrivere un WebP (VP8 con perdita, VP8L senza, VP8X esteso)."""
++    try:
++        with open(percorso, 'rb') as f:
++            b = f.read(30)
++    except OSError:
++        return None
++    if len(b) < 30 or b[:4] != b'RIFF' or b[8:12] != b'WEBP':
++        return None
++    if b[12:16] == b'VP8 ':
++        w, h = struct.unpack('<HH', b[26:30])
++        return w & 0x3FFF, h & 0x3FFF
++    if b[12:16] == b'VP8L':
++        n = int.from_bytes(b[21:25], 'little')
++        return (n & 0x3FFF) + 1, (n >> 14 & 0x3FFF) + 1
++    if b[12:16] == b'VP8X':
++        return int.from_bytes(b[24:27], 'little') + 1, int.from_bytes(b[27:30], 'little') + 1
++    return None
++
++
+ def misura(percorso):
+-    return misura_png(percorso) or misura_jpeg(percorso)
++    return misura_png(percorso) or misura_jpeg(percorso) or misura_webp(percorso)
+ 
+ 
+ def token_immagine(w, h):
+@@ -78,6 +98,11 @@ def token_immagine(w, h):
+ 
+ 
+ GRAFICA = ('app/src/*.css', 'app/src/**/*.css', 'app/src/ui', 'app/src/ospite')
++# C21-foto: i progetti che non tengono l'app in `app/src`: stile e pagine dovunque, fuori da documenti, prove e attrezzi
++GRAFICA_OVUNQUE = (*('*.' + x for x in ('css', 'scss', 'less', 'html', 'jsx', 'tsx', 'vue', 'svelte')),
++                   *(f':(exclude,glob)**/{x}/**' for x in ('docs', 'archivio', 'tests', 'test', 'tools', 'proposte', '.claude',
++                                                          'node_modules', 'dist', 'build')),
++                   ':(exclude)*.test.*', ':(exclude)*.spec.*')
+ NON_APP = re.compile(r'non-?app', re.I)
+ 
+ 
+@@ -89,12 +114,27 @@ def _git(radice, *argomenti):
+         return None
+ 
+ 
++def file_grafica(radice):
++    """I file della grafica: la voce «grafica» di `.claude/progetto.json` (elenco di cartelle o file), sennò `app/src`,
++    sennò stile e pagine dovunque siano."""
++    try:
++        with open(os.path.join(radice, '.claude', 'progetto.json'), encoding='utf-8') as f:
++            sue = json.load(f).get('grafica')
++    except (OSError, ValueError, AttributeError):
++        sue = None
++    sue = [x for x in sue if isinstance(x, str) and x.strip()] if isinstance(sue, list) else []
++    for dove in (sue, GRAFICA, GRAFICA_OVUNQUE):
++        elenco = dove and _git(radice, 'ls-files', '-com', '--exclude-standard', '--', *dove)
++        if elenco:
++            return set(elenco.splitlines())
++    return set()
++
++
+ def ultimo_cambio_grafica(radice):
+     """Secondi: l'ora più recente in cui un file della grafica è cambiato sul disco (lavoro, merge di un'altra chat).
+     Non l'ora del commit: si misura PRIMA del commit, e il commit non cambia il file."""
+     t = 0.0
+-    elenco = _git(radice, 'ls-files', '-com', '--exclude-standard', '--', *GRAFICA) or ''
+-    for nome in set(elenco.splitlines()):
++    for nome in file_grafica(radice):
+         try:
+             t = max(t, os.path.getmtime(os.path.join(radice, nome)))
+         except OSError:
+@@ -177,15 +217,16 @@ def main():
+     file = entrata.get('files') or []
+     problemi = []
+     for p in file:
+-        if not str(p).lower().endswith('.png'):
++        if not str(p).lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
+             continue
+-        m = misura_png(p)
++        m = misura(p)
+         if not m:
+             continue
+         w, h = m
+         nome = os.path.basename(p)
+-        if w < LARGHEZZA_MIN:
+-            problemi.append(f'{nome}: {w}×{h}, bassa risoluzione (serve deviceScaleFactor 2: almeno {LARGHEZZA_MIN} px di larghezza)')
++        if w < LARGHEZZA_MIN and not (NON_APP.search(nome) and not nome.lower().endswith('.png')):
++            problemi.append(f'{nome}: {w}×{h}, bassa risoluzione (serve deviceScaleFactor 2: almeno {LARGHEZZA_MIN} px di larghezza; '
++                            'foto di un prodotto o di un sito, non nostra: «nonapp» nel nome del file)')
+         elif h > RAPPORTO_MAX * w:
+             problemi.append(f'{nome}: {w}×{h}, foto lunga da scroll: tagliala con python3 -I tools/taglia-foto.py e manda i pezzi')
+     nomi = [os.path.splitext(os.path.basename(str(p)))[0] for p in file
+@@ -202,7 +243,7 @@ def main():
+             problemi.append(f'foto dell\'app non misurate ({", ".join(storte)}): la grafica è cambiata il {cambio}, dopo '
+                             'l\'ultima misura degli allineamenti (B77, C531). Prima: node tools/allineamenti.mjs <pagina> '
+                             '(o le prove centrature), correggi gli storti, rifai la foto. Non è una foto dell\'app: '
+-                            '«nonapp» nel nome del file')
++                            '«nonapp» nel nome del file. La grafica sta in altre cartelle: elencale in .claude/progetto.json › "grafica"')
+     if problemi:
+         print('FOTO BLOCCATA (skill foto, E294 E313): ' + ' · '.join(problemi), file=sys.stderr)
+         return 2
+diff --git a/tools/allineamenti.mjs b/tools/allineamenti.mjs
+index 27e3498..56631ff 100644
+--- a/tools/allineamenti.mjs
++++ b/tools/allineamenti.mjs
+@@ -24,6 +24,7 @@
+ // `allineamenti.py` prima che una foto dell'app parta verso Mario.
+ import fs from 'node:fs';
+ import path from 'node:path';
++import { createRequire } from 'node:module';
+ import { pathToFileURL } from 'node:url';
+ 
+ // `dentroTesto` più largo di `dentro`: Chrome disegna le scritte su pixel interi, quindi la STESSA cifra centrata dal CSS
+@@ -480,12 +481,24 @@ async function cerchia(page, problemi) {
+   }, problemi);
+ }
+ 
+-// Browser del progetto (Playwright); se la sua versione non ha il browser scaricato, quello già nel contenitore cloud.
+-export async function apriBrowser() {
+-  let playwright;
+-  try { playwright = await import('playwright'); } catch {
+-    try { playwright = await import('@playwright/test'); } catch { throw new Error('Playwright non c\'è: npm i -D @playwright/test'); }
++// Playwright del progetto; se non c'è, quello installato per tutto il computer (nel contenitore cloud c'è già, ma
++// `import` non guarda lì: senza questo la misura non partiva mai nei progetti senza Playwright loro, C21-foto).
++async function trovaPlaywright() {
++  for (const nome of ['playwright', '@playwright/test']) {
++    try { return await import(nome); } catch { /* si prova il prossimo */ }
++  }
++  const comuni = [...(process.env.NODE_PATH || '').split(path.delimiter), path.resolve(path.dirname(process.execPath), '..', 'lib', 'node_modules')];
++  for (const cartella of comuni.filter(Boolean)) {
++    for (const nome of ['playwright', '@playwright/test']) {
++      try { return createRequire(path.join(cartella, 'qui.js'))(path.join(cartella, nome)); } catch { /* si prova il prossimo */ }
++    }
+   }
++  throw new Error('Playwright non c\'è: npm i -D @playwright/test');
++}
++
++// Browser di Playwright; se la sua versione non ha il browser scaricato, quello già nel contenitore cloud.
++export async function apriBrowser() {
++  const playwright = await trovaPlaywright();
+   try { return await playwright.chromium.launch(); } catch (e) {
+     if (fs.existsSync('/opt/pw-browsers/chromium')) return playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+     throw new Error(`Browser non trovato: ${String(e.message).split('\n')[0]}`);
+diff --git a/tools/test-allineamenti.py b/tools/test-allineamenti.py
+index b7cfbe7..12278ee 100644
+--- a/tools/test-allineamenti.py
++++ b/tools/test-allineamenti.py
+@@ -9,7 +9,9 @@ uguali, scritta al centro del suo tasto, barra a colonne uguali, scritta disegna
+ icona del tasto spostata dal margine per una scritta nascosta): devono uscire SOLO i 7 storti, uno per caso. Poi la stessa pagina corretta (tutto a posto, uscita 0), l'errore d'uso (uscita 2), il segno della misura solo
+ dentro `.git` e le foto solo nella cartella data. Senza Playwright o senza browser la prova si salta, dicendolo."""
+ import json
++import os
+ import pathlib
++import shutil
+ import subprocess
+ import sys
+ import tempfile
+@@ -134,13 +136,28 @@ def browser_pronto(cartella):
+     return '' if r.returncode == 0 else (r.stderr.strip().splitlines() or ['errore'])[-1]
+ 
+ 
++def comune_del_computer(t):
++    """C21-foto: nel progetto Playwright non c'è, sul computer sì (NODE_PATH, come nel contenitore cloud): si usa quello."""
++    finto = t / 'comuni' / 'playwright'
++    finto.mkdir(parents=True)
++    (finto / 'package.json').write_text('{"name": "playwright", "main": "index.js"}', encoding='utf-8')
++    (finto / 'index.js').write_text("exports.chromium = { launch: async () => { throw new Error('preso dal computer'); } };", encoding='utf-8')
++    (t / 'allineamenti.mjs').write_text(PROGRAMMA.read_text(encoding='utf-8'), encoding='utf-8')
++    (t / 'pagina.html').write_text('<p>ciao</p>', encoding='utf-8')
++    r = subprocess.run(['node', 'allineamenti.mjs', 'pagina.html'], cwd=t, capture_output=True, text=True, timeout=60,
++                       env={**os.environ, 'NODE_PATH': str(t / 'comuni')})
++    ok('preso dal computer' in r.stdout + r.stderr, f'senza Playwright nel progetto si usa quello del computer: {(r.stdout + r.stderr)[-200:]}')
++    shutil.rmtree(t)
++
++
+ def main():
+     with tempfile.TemporaryDirectory() as t:
+         t = pathlib.Path(t)
++        comune_del_computer(t / 'senza-suo')
+         perche = browser_pronto(t)
+         if perche:
+             print(f'SALTATA: niente browser per le misure ({perche}). Si prova dove c\'è Playwright col suo browser.')
+-            return 0
++            return 1 if sbagli else 0
+ 
+         finta = t / 'finta.html'
+         finta.write_text(pagina(GIUSTI + STORTI), encoding='utf-8')
+diff --git a/tools/test-foto-check.py b/tools/test-foto-check.py
+index 4a4021a..face334 100644
+--- a/tools/test-foto-check.py
++++ b/tools/test-foto-check.py
+@@ -75,6 +75,29 @@ with tempfile.TemporaryDirectory() as d:
+     prova('E313 confronto + dopo intera: passa', [conf, do], False)
+     prova('E313 solo «dopo» (funzione nuova): passa', [do], False)
+     prova('E313 parole che contengono «dopo» (dopopranzo): passa', [png(d, 'dopopranzo.png', 780, 1600), pr], False)
++    # C21-foto: anche JPG e WebP (i tre modi di scriverlo) hanno una larghezza e un'altezza
++    def webp(nome, w, h, modo):
++        if modo == 'VP8 ':
++            corpo = b'\x00\x00\x00\x9d\x01\x2a' + struct.pack('<HH', w, h)
++        elif modo == 'VP8L':
++            corpo = b'\x2f' + ((w - 1) | (h - 1) << 14).to_bytes(4, 'little') + b'\x00' * 5
++        else:
++            corpo = b'\x00' * 4 + (w - 1).to_bytes(3, 'little') + (h - 1).to_bytes(3, 'little')
++        blocco = modo.encode() + struct.pack('<I', len(corpo)) + corpo
++        p = os.path.join(d, nome)
++        with open(p, 'wb') as f:
++            f.write(b'RIFF' + struct.pack('<I', len(blocco) + 4) + b'WEBP' + blocco)
++        return p
++    for modo, fai in (('jpg', jpeg), *((m, lambda n, w, h, m=m: webp(n, w, h, m)) for m in ('VP8 ', 'VP8L', 'VP8X'))):
++        fine = 'jpg' if modo == 'jpg' else 'webp'
++        prova(f'{modo} 780×1600: passa', [fai(f'a.{fine}', 780, 1600)], False)
++        prova(f'{modo} 390×800: bloccata', [fai(f'b.{fine}', 390, 800)], True)
++        prova(f'{modo} 780×4238: bloccata', [fai(f'c.{fine}', 780, 4238)], True)
++        prova(f'{modo} 390×500 di un sito («nonapp»): passa', [fai(f'lampada-nonapp.{fine}', 390, 500)], False)
++        prova(f'{modo} 780×4238 «nonapp»: bloccata', [fai(f'lunga-nonapp.{fine}', 780, 4238)], True)
++        prova(f'{modo} 1092×2202 da leggere: bloccata', [fai(f'd.{fine}', 1092, 2202)], True, 'Read')
++    prova('PNG 390 px «nonapp»: bloccata come prima', [png(d, 'grafico-nonapp.png', 390, 500)], True)
++    prova('WebP rotto: passa (niente da misurare)', [grande('rotto.webp', 100)], False)
+     r = subprocess.run([sys.executable, '-I', HOOK], input='non json', capture_output=True, text=True)
+     if r.returncode != 0:
+         errori += 1
+@@ -150,9 +173,35 @@ with tempfile.TemporaryDirectory() as d:
+     git(d, 'commit', '-qam', 'salvato dopo la misura')
+     atteso('misurato e poi salvato (commit dopo la misura)', manda(d, foto(d, 'archivio/salvata.png', ora + 50)), False)
+ 
++# C21-foto: la grafica fuori da `app/src` (sito di pagine, app con le cartelle di oggi) e la voce «grafica» del progetto
++for dove in ('src/stile.css', 'public/css/stile.css', 'src/pezzi/Tasto.jsx', 'index.html'):
++    with tempfile.TemporaryDirectory() as d:
++        git(d, 'init', '-q')
++        for rel, testo in ((dove, 'a'), ('docs/guida.html', 'a'), ('server/ore.py', 'a'), ('src/Tasto.test.jsx', 'a')):
++            pathlib.Path(d, rel).parent.mkdir(parents=True, exist_ok=True)
++            pathlib.Path(d, rel).write_text(testo)
++        ora = time.time()
++        os.utime(os.path.join(d, dove), (ora, ora))
++        atteso(f'grafica in {dove}, senza misura', manda(d, foto(d, 'camere.png', ora + 5)), True)
++        misura(d, ora + 10)
++        os.utime(os.path.join(d, 'docs/guida.html'), (ora + 20, ora + 20))
++        os.utime(os.path.join(d, 'server/ore.py'), (ora + 20, ora + 20))
++        os.utime(os.path.join(d, 'src/Tasto.test.jsx'), (ora + 20, ora + 20))
++        atteso(f'grafica in {dove}: misurata, poi cambiati un documento, il server e una prova', manda(d, foto(d, 'camere.png', ora + 30)), False)
++        pathlib.Path(d, 'temi').mkdir()
++        pathlib.Path(d, 'temi/colori.json').write_text('{}')
++        os.utime(os.path.join(d, 'temi/colori.json'), (ora + 40, ora + 40))
++        atteso('cartella dei colori non detta', manda(d, foto(d, 'camere.png', ora + 50)), False)
++        pathlib.Path(d, '.claude').mkdir()
++        pathlib.Path(d, '.claude/progetto.json').write_text('{"grafica": ["temi"]}')
++        atteso('cartella dei colori detta in progetto.json', manda(d, foto(d, 'camere.png', ora + 50)), True)
++        for rotto in ('{"grafica": "temi"}', '{"grafica": []}', '[1]', 'rotto'):
++            pathlib.Path(d, '.claude/progetto.json').write_text(rotto)
++            atteso(f'progetto.json {rotto}: come se non ci fosse', manda(d, foto(d, 'camere.png', ora + 50)), False)
++
+ for s in b77_sbagli:
+     print('NO  B77 ' + s)
+-print('ok  B77: 8 casi' if not b77_sbagli else '')
++print('ok  B77: 40 casi' if not b77_sbagli else '')
+ errori += len(b77_sbagli)
+ 
+ print(f'\n{"TUTTE VERDI" if not errori else f"{errori} ROSSE"} (foto-check)')
