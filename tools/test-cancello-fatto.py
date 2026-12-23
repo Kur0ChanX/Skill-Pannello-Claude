@@ -248,6 +248,51 @@ try:
     subprocess.run(git + ["commit", "-q", "-m", "altro"], cwd=progetto, check=True)
     scrivi(progetto, "docs/DA-FARE.md", "# Da fare\n| C312 | 🔴 **Schede** 👁 Lo vedi: Inizio | Claude | adesso |\n")
     controlla("E309" not in sguardo({"command": "git commit -qm x"}), "commit che non tocca Da fare = niente controllo")
+    # C24 F1h (23/12): il registro si legge una volta sola. Il pezzo già letto resta in memoria (.git/cancello-fatto.json) e a
+    # ogni fine turno si legge solo il nuovo: prima si rileggeva tutto, e il tempo cresceva con la chat (1,9 s a 205 MB).
+    def a_mano(percorso):
+        r = subprocess.run([sys.executable, "-I", HOOK], capture_output=True, text=True, cwd=progetto,
+                           input=json.dumps({"hook_event_name": "Stop", "transcript_path": percorso, "stop_hook_active": False}),
+                           env=dict(os.environ, CLAUDE_PROJECT_DIR=progetto, CANCELLO_PROC=vuota))
+        return r.returncode, r.stderr
+    subprocess.run(git + ["add", "-A"], cwd=progetto, check=True)
+    subprocess.run(git + ["commit", "-q", "-m", "tutto salvato"], cwd=progetto, check=True)
+    t = Transcript()
+    for i in range(150):
+        t.messaggio("riempitivo " * 20, 10 + i)
+    t.modifica(300, "app/a.js")
+    for i in range(150):
+        t.messaggio("riempitivo " * 20, 400 + i)
+    t.finale("Continuo col prossimo pezzo.", 800)
+    c, err = t.esito()
+    controlla(c == 0, "memoria: primo giro senza «fatto»: passa", err)
+    registro = os.path.join(cartella, "transcript.jsonl")
+    righe = open(registro, encoding="utf-8").read().split("\n")
+    k = next(i for i, r in enumerate(righe) if '"Edit"' in r)
+    righe[k], righe[k + 1] = " " * len(righe[k]), " " * len(righe[k + 1])  # il pezzo vecchio non c'è più: chi rilegge non lo trova
+    fatto = {"type": "assistant", "timestamp": iso(950), "message": {"role": "assistant", "content": [{"type": "text", "text": "✅ Fatto, funziona."}]}}
+    with open(registro, "w", encoding="utf-8") as f:
+        f.write("\n".join(righe) + json.dumps(fatto) + "\n")
+    c, err = a_mano(registro)
+    controlla(c == 2 and "app/a.js" in err, "memoria: la modifica vista al primo giro vale ancora, senza rileggere il pezzo vecchio", f"{c} {err}")
+    with open(registro, "a", encoding="utf-8") as f:
+        f.write(json.dumps(fatto)[:40])  # una riga ancora a metà in fondo: si aspetta il giro dopo, niente errore
+    c, err = a_mano(registro)
+    controlla(c == 2 and "app/a.js" in err, "memoria: riga a metà in fondo al registro: stesso esito", f"{c} {err}")
+    t = Transcript()  # un registro DIVERSO e più lungo allo stesso percorso: la memoria di prima non vale
+    for i in range(400):
+        t.messaggio("altro riempitivo " * 20, 2000 + i)
+    t.finale("✅ Fatto, funziona.", 2900)
+    c, err = t.esito()
+    controlla(c == 0, "memoria: un altro registro con lo stesso nome riparte da zero", f"{c} {err}")
+    t = Transcript()
+    t.modifica(100, "app/a.js")
+    t.finale("Vado avanti.", 200)
+    t.esito()
+    t.prova(300)
+    t.finale("✅ Fatto, funziona.", 400)
+    c, err = t.esito()
+    controlla(c == 0, "memoria: modifica nel pezzo vecchio, prova riuscita nel pezzo nuovo: passa", f"{c} {err}")
 finally:
     shutil.rmtree(cartella)
 

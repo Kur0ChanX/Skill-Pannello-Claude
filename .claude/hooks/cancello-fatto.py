@@ -17,6 +17,7 @@ al massimo una volta ogni 15 minuti (.git/secondo-sguardo.json); intero la prima
 mai negli aiutanti (C469). Mai blocca.
 Prova: python3 -I tools/test-cancello-fatto.py
 """
+import hashlib
 import json
 import os
 import re
@@ -129,54 +130,113 @@ def testo_risultato(blocco):
     return c if isinstance(c, str) else ''
 
 
+MEMORIA, MEMORIA_V, MEMORIE_MAX, IN_SOSPESO_MAX = 'cancello-fatto.json', 1, 4, 200
+
+
+def file_memoria(progetto):
+    cartella = os.path.join(progetto, '.git')
+    return os.path.join(cartella if os.path.isdir(cartella) else progetto, MEMORIA)
+
+
+def impronta(f, fino):
+    """Il pezzo già letto è ancora quello? Testa e coda del pezzo: il registro cresce solo in fondo."""
+    h = hashlib.sha1()
+    f.seek(0)
+    h.update(f.read(min(4096, fino)))
+    f.seek(max(0, fino - 4096))
+    h.update(f.read(min(4096, fino)))
+    return h.hexdigest()
+
+
 def leggi_transcript(percorso, progetto, scelte):
-    """→ (inizio della sessione, ultima modifica al codice, file, ultima prova riuscita, testo finale)."""
-    usi, sottofondo = {}, {}
-    inizio, modifica, file_mod, prova, finale = 0.0, 0.0, '', 0.0, []
-    with open(percorso, encoding='utf-8') as f:
-        for riga in f:
+    """→ (inizio della sessione, ultima modifica al codice, file, ultima prova riuscita, testo finale).
+    C24 F1h (23/12, misurato sui fatti veri): legge solo il pezzo NUOVO del registro. Ciò che ha già visto sta in
+    .git/cancello-fatto.json (fin dove ha letto e cosa ha trovato), perché rileggere tutto a ogni fine turno costava
+    1,9 s a 205 MB e cresceva con la chat, che resta la stessa per mesi. Il significato non cambia: ultima modifica
+    contro ultima prova riuscita di TUTTA la sessione. Un altro file con lo stesso nome, un file più corto o zone
+    cambiate: si riparte da zero."""
+    zone_ora = list(scelte or ())
+    nuova = lambda: {'zone': zone_ora, 'fino': 0, 'impronta': '', 'inizio': 0.0, 'modifica': 0.0, 'file': '',  # noqa: E731
+                     'prova': 0.0, 'usi': {}, 'sottofondo': [], 'finale': []}
+    mem = file_memoria(progetto)
+    try:
+        with open(mem, encoding='utf-8') as f:
+            tutte = json.load(f)
+        tutte = tutte['registri'] if tutte.get('v') == MEMORIA_V else {}
+    except Exception:  # noqa: BLE001 (memoria che manca o rotta: si rilegge tutto, una volta)
+        tutte = {}
+    s = tutte.pop(percorso, None)
+    if not isinstance(s, dict) or s.get('zone') != zone_ora:
+        s = nuova()
+    with open(percorso, 'rb') as f:
+        if s['fino'] and (os.path.getsize(percorso) < s['fino'] or impronta(f, s['fino']) != s['impronta']):
+            s = nuova()
+        usi, sottofondo, finale = s['usi'], set(s['sottofondo']), s['finale']
+        f.seek(s['fino'])
+        for grezza in f:
             try:
-                d = json.loads(riga)
-            except Exception:
+                d = json.loads(grezza)
+            except Exception:  # noqa: BLE001
+                if not grezza.endswith(b'\n'):
+                    break  # riga ancora a metà in fondo: la legge il giro dopo
+                s['fino'] += len(grezza)
+                continue
+            s['fino'] += len(grezza)
+            if not isinstance(d, dict):
                 continue
             m = d.get('message') or {}
             contenuto = m.get('content')
             quando = ora(d.get('timestamp') or '') or 0.0
-            inizio = inizio or quando
+            s['inizio'] = s['inizio'] or quando
             if d.get('type') == 'assistant' and isinstance(contenuto, list):
                 for b in contenuto:
                     if b.get('type') == 'tool_use':
-                        usi[b.get('id')] = (b.get('name'), b.get('input') or {})
+                        nome, entrata = b.get('name'), b.get('input') or {}
+                        if nome in STRUMENTI_SCRITTURA:  # in sospeso solo ciò che conta, fino al suo risultato
+                            usi[b.get('id')] = [nome, entrata.get('file_path') or entrata.get('notebook_path')]
+                        elif nome == 'Bash' and PROVA.search(entrata.get('command') or ''):
+                            usi[b.get('id')] = [nome, None]
                     elif b.get('type') == 'text' and b.get('text', '').strip():
                         finale.append(b['text'])
                 continue
             if d.get('type') != 'user':
                 continue
-            finale = []
+            finale.clear()
             blocchi = contenuto if isinstance(contenuto, list) else [{'type': 'text', 'text': contenuto or ''}]
             for b in blocchi:
                 if b.get('type') == 'text':
                     t = b.get('text') or ''
                     for tid, stato in re.findall(r'<task-id>([^<]+)</task-id>.*?<status>([^<]+)</status>', t, re.S):
                         if tid in sottofondo and stato.strip() == 'completed' and not fallita(t) and not ESCE_MALE.search(t):
-                            prova = max(prova, quando)
+                            s['prova'] = max(s['prova'], quando)
                     continue
                 if b.get('type') != 'tool_result':
                     continue
-                nome, entrata = usi.get(b.get('tool_use_id'), (None, {}))
+                nome, percorso_file = usi.pop(b.get('tool_use_id'), (None, None))
                 if b.get('is_error'):
                     continue
                 if nome in STRUMENTI_SCRITTURA:
-                    rel = relativo(entrata.get('file_path') or entrata.get('notebook_path'), progetto)
-                    if nel_codice(rel, scelte) and quando >= modifica:
-                        modifica, file_mod = quando, rel
-                elif nome == 'Bash' and PROVA.search(entrata.get('command') or ''):
+                    rel = relativo(percorso_file, progetto)
+                    if nel_codice(rel, scelte) and quando >= s['modifica']:
+                        s['modifica'], s['file'] = quando, rel
+                elif nome == 'Bash':
                     extra = d.get('toolUseResult') if isinstance(d.get('toolUseResult'), dict) else {}
                     if extra.get('backgroundTaskId'):
-                        sottofondo[extra['backgroundTaskId']] = True
+                        sottofondo.add(extra['backgroundTaskId'])
                     elif not fallita(testo_risultato(b)):
-                        prova = max(prova, quando)
-    return inizio, modifica, file_mod, prova, '\n'.join(finale)
+                        s['prova'] = max(s['prova'], quando)
+        s['impronta'] = impronta(f, s['fino']) if s['fino'] else ''
+    s['usi'] = dict(list(usi.items())[-IN_SOSPESO_MAX:])
+    s['sottofondo'] = sorted(sottofondo)[-IN_SOSPESO_MAX:]
+    s['finale'] = finale[-30:]
+    tutte[percorso] = s  # in fondo: l'ultimo usato; restano i MEMORIE_MAX più recenti
+    try:
+        with open(mem + '.tmp', 'w', encoding='utf-8') as f:
+            json.dump({'v': MEMORIA_V, 'registri': dict(list(tutte.items())[-MEMORIE_MAX:])}, f)
+        os.replace(mem + '.tmp', mem)
+    except OSError:
+        pass  # non salvata: la prossima volta rilegge da dove era, il risultato resta giusto
+    return s['inizio'], s['modifica'], s['file'], s['prova'], '\n'.join(s['finale'])
 
 
 def modifiche_sporche(progetto, scelte):
