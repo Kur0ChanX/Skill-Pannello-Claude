@@ -1,6 +1,6 @@
 # C24 · Fable: il lavoro difficile, dalla radice
 
-## Piano «Fable: il difficile, dalla radice» (Fable, Casa del Kit r69, 23/12 16:25) · Stato: §1 in corso · Primo passo aperto: F1
+## Piano «Fable: il difficile, dalla radice» (Fable, Casa del Kit r69, 23/12 16:18) · Stato: §1 in corso · Primo passo aperto: F1
 Sigillo: (resta a Fable: niente sigillo)
 🧠 Questo lavoro resta a Fable: i passi sono difetti senza causa provata e giudizi che nessuna prova scritta dà (skill `fable-opus`, 💎 d e b). Il lavoro da manovale va agli aiutanti Opus.
 
@@ -39,6 +39,6 @@ Sigillo: (resta a Fable: niente sigillo)
 3. IPOTESI (letto) · `avvio-check.py` `manca_ramo`: comincia con «ATTENZIONE», che per regola vuol dire «mi fermo e avviso Mario», ma poi dice alla chat di scegliere lei il ramo.
 
 ### Diario dell'esecuzione
-- 23/12 16:25 · Giro completo sul commit delle quattordici: 113 prove, 113 verdi (611 s). Kit trattenuto. Aperto questo lavoro.
+- 23/12 16:18 · Giro completo sul commit delle quattordici: 113 prove, 113 verdi (611 s). Kit trattenuto. Aperto questo lavoro.
 
-PUNTO ESATTO (23/12 16:25): PROSSIMO PASSO: F1. Lanciare i 2 aiutanti (F1c, F1d), poi F1a (prova rossa sul falso allarme, correzione dalla radice) e finire F1b (restano da leggere: da-solo, titolo-giallo, ponte-riassunto, promesse, fermo-fable, piano, foto-check, aperte, soglia-riassunto, nota-turno, cancello-fatto, domande-chiare, titolo-forma, numero-scheda, richieste). Il kit esce solo a F1 chiuso: `python3 -I tools/uscita-kit.py esci --urgente "RVC fermo al Kit 123: il 124 lì si annullava"`, giro completo, merge della scorta principale, `pronto` = ESCE, push.
+PUNTO ESATTO (23/12 16:18): PROSSIMO PASSO: F1. Lanciare i 2 aiutanti (F1c, F1d), poi F1a (prova rossa sul falso allarme, correzione dalla radice) e finire F1b (restano da leggere: da-solo, titolo-giallo, ponte-riassunto, promesse, fermo-fable, piano, foto-check, aperte, soglia-riassunto, nota-turno, cancello-fatto, domande-chiare, titolo-forma, numero-scheda, richieste). Il kit esce solo a F1 chiuso: `python3 -I tools/uscita-kit.py esci --urgente "RVC fermo al Kit 123: il 124 lì si annullava"`, giro completo, merge della scorta principale, `pronto` = ESCE, push.
