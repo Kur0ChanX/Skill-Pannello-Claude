@@ -5,8 +5,9 @@ e non sostituisce nessun controllo che fa Claude. Zero token, zero rete, zero ch
 Regola madre: la MAPPA. I pezzi non stanno scritti qui: si leggono ogni volta dagli elenchi veri del progetto. Ogni pezzo
 deve avere almeno un controllo; senza = «NON COPERTO», anche se è nato ieri. Così «tutto» è un numero: coperti N su N.
 
-  python3 -I tools/giro-notte.py [--progetto CARTELLA] [--prove] [--seme N] [--stato FILE] [--rapporto FILE] [--tutti]
+  python3 -I tools/giro-notte.py [--progetto CARTELLA] [--prove] [--solo PAROLA] [--seme N] [--stato FILE] [--rapporto FILE] [--tutti]
     --prove      lancia anche tutte le prove del kit nella copia (qualche minuto); senza, dice solo quali pezzi ce l'hanno
+    --solo PAROLA con --prove: solo le prove con quella parola nel nome (per rifare una rossa)
     --seme N     rifà identico un giro già visto (il numero è nel rapporto); senza, è pescato a caso
     --stato FILE ricorda i rossi della notte prima: un rosso vecchio dice «aperto da N notti», non torna come nuovo
     --tutti      stampa ogni riga, non solo le prime di ogni gruppo
@@ -132,17 +133,18 @@ def fai_copie(radice, dove, quante=INSIEME):
     ciò che non è salvato non entra nel giro."""
     origine = os.path.join(dove, 'origine.git')
     base = {k: os.environ[k] for k in ('PATH', 'LANG', 'LC_ALL') if k in os.environ}
-    base.update(PYTHONDONTWRITEBYTECODE='1', GIT_TERMINAL_PROMPT='0',
+    base.update(PYTHONDONTWRITEBYTECODE='1', GIT_TERMINAL_PROMPT='0', no_proxy='127.0.0.1,localhost', NO_PROXY='127.0.0.1,localhost',
                 **{k: 'http://127.0.0.1:9' for k in ('http_proxy', 'https_proxy', 'HTTP_PROXY', 'HTTPS_PROXY')})
     copie = []
     for n in range(quante):
         copia, casa, tmp = (os.path.join(dove, f'{x}{n}') for x in ('progetto', 'casa', 'tmp'))
         os.makedirs(casa)
         os.makedirs(tmp)
+        with open(os.path.join(casa, '.gitconfig'), 'w', encoding='utf-8') as f:
+            f.write('[user]\n\tname = Giro\n\temail = giro@example.invalid\n')
         ambiente = dict(base, HOME=casa, CLAUDE_PROJECT_DIR=copia, TMPDIR=tmp)
         for c in ([] if n else [['git', 'clone', '-q', '--bare', '--no-hardlinks', radice, origine]]) + [
-                ['git', 'clone', '-q', origine, copia], ['git', '-C', copia, 'config', 'user.name', 'Giro'],
-                ['git', '-C', copia, 'config', 'user.email', 'giro@example.invalid']]:
+                ['git', 'clone', '-q', origine, copia]]:
             r = subprocess.run(c, capture_output=True, text=True, timeout=300, env=ambiente)
             if r.returncode:
                 raise SystemExit(f'giro-notte: copia non riuscita: {r.stderr.strip()[-200:]}')
@@ -397,7 +399,7 @@ def main():
     a = argparse.ArgumentParser(add_help=False)
     a.add_argument('--progetto', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     a.add_argument('--seme', type=int, default=random.SystemRandom().randrange(1, 10**6))
-    for o in ('--stato', '--rapporto'):
+    for o in ('--stato', '--rapporto', '--solo'):
         a.add_argument(o)
     for o in ('--prove', '--tutti', '--help', '-h'):
         a.add_argument(o, action='store_true')
@@ -413,7 +415,7 @@ def main():
             controlla_promesse(m, *copie[0])
             controlla_divieti(m, radice, copie)
             if o.prove:         # prima delle finte: le prove vogliono una copia pulita
-                lancia_prove(m, prove, copie, caso)
+                lancia_prove(m, [n for n in prove if (o.solo or '') in n], copie, caso)
             controlla_agganci(m, radice, copie, caso)
         controlla_testi(m, radice)
         controlla_errori(m, radice, prove)
