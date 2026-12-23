@@ -1,0 +1,161 @@
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index 2e6c9a3..d531e3b 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -167,6 +167,16 @@ def testa_coda(testo, n=900):
+     return f'{testo[:n]}\n…(tagliati {len(testo) - 2 * n} caratteri)…\n{testo[-n:]}'
+ 
+ 
++def coda_lavoro(testo, n):
++    """La coda di un file del lavoro. Il punto esatto è l'ultimo paragrafo e il «PROSSIMO PASSO» sta al suo inizio: se è più
++    lungo di n si taglia in fondo, non in testa (C21: il 23/12 il ponte mostrava solo la fine, senza il prossimo passo)."""
++    testo = (testo or '').strip()
++    ultimo = re.split(r'\n\s*\n', testo)[-1]
++    if len(ultimo) > n and re.match(r'\W*PUNTO ESATTO', ultimo):
++        return ultimo[:n].rstrip() + '… (il punto continua nel file)'
++    return testo if len(testo) <= n else '…' + testo[-n:].strip()
++
++
+ def cerca_chat():
+     """Il modulo tools/cerca-chat.py (un posto solo per leggere il registro); None se manca."""
+     try:
+@@ -829,10 +839,10 @@ def parte_b(cc, percorso, p, ripiego):
+         'coda del file del lavoro', '`tail -c 1200 docs/lavori-in-corso/<C>.md`') else []
+     for i, n in enumerate(scelti):
+         try:
+-            coda = open(os.path.join(DIR, n), encoding='utf-8').read()[-(1800 // len(scelti)):].strip()
++            coda = coda_lavoro(open(os.path.join(DIR, n), encoding='utf-8').read(), 1800 // len(scelti))
+         except OSError:
+             continue
+-        altre.append((2 + i, 30 + i, f'CODA DI {n}:\n…{coda}', 1800 // len(scelti) + 80))
++        altre.append((2 + i, 30 + i, f'CODA DI {n}:\n{coda}', 1800 // len(scelti) + 120))
+     if p.get('indice'):
+         altre.append((0, 10, p['indice'], 1500))
+     else:
+@@ -932,10 +942,21 @@ def chiave_catena(nome):
+     return 'main' if t == 'principale' else t  # B378: due nomi, una catena
+ 
+ 
++def contatori():
++    """[(nome, id corti)] dai contatori delle versioni (.claude/riassunti/): li scrive il titolo da solo, anche per una chat
++    che non si è mai messa nella tabella (C21: il 23/12 due sessioni su tre di questo ramo non c'erano)."""
++    try:
++        nomi = sorted(f[:-5].replace('-', ' ') for f in os.listdir(os.path.join(DIR, '.claude', 'riassunti')) if f.endswith('.json'))
++    except OSError:
++        return []
++    return [(n, [s[:12] for s in (_versioni(n)[1] or {}).get('sessioni', {}) if len(s) >= 10]) for n in nomi]
++
++
+ def catena_vera(nome):
+-    """(nome scritto nella tabella, id corti delle sessioni) della catena di <nome>; (None, None) se non c'è."""
++    """(nome vero, id corti delle sessioni) della catena di <nome>, da tabella e contatori insieme; (None, None) se non c'è."""
+     k = chiave_catena(nome)
+-    return next(((n, ids) for n, ids in tabella_catene() if k and chiave_catena(n) == k), (None, None))
++    trovate = [(n, ids) for n, ids in tabella_catene() + contatori() if k and chiave_catena(n) == k]
++    return (trovate[0][0], list(dict.fromkeys(i for _, ids in trovate for i in ids))) if trovate else (None, None)
+ 
+ 
+ def sessioni_catena(nome):
+@@ -961,6 +982,14 @@ def da_riprendere(mia):
+ MESSAGGI = 'archivio/messaggi-mario'  # registro dei messaggi di Mario, un file al mese: AAAA-MM.md
+ 
+ 
++def messaggi_ed_attese(base, scorte, ids):
++    """Gli ultimi 3 messaggi nel ramo e quelli rimasti solo nelle scorte (al massimo 8): la chat è finita prima di unirle, o
++    prima di guardarli (C21; il 23/12, su 218 messaggi, 1 su 10 ci metteva più di 37 minuti a entrare nel ramo, uno 7 ore)."""
++    nel_ramo = messaggi_catena(base, ids, 10 ** 6)
++    soli = sorted({m for s in scorte for m in messaggi_catena(f'origin/{s}', ids, 10 ** 6)} - set(nel_ramo))
++    return [(q, taglia(t, 300)) for q, t in nel_ramo[-3:]] + [(f'{q} · ⚠️ SOLO NELLA SCORTA, forse mai guardato', taglia(t, 300)) for q, t in soli[-8:]]
++
++
+ def messaggi_catena(base, ids, quanti=3):
+     """Gli ultimi <quanti> messaggi dell'utente alla catena, dagli ultimi 2 file di archivio/messaggi-mario/ in <base>
+     (`git show`): blocchi «## AAAA-MM-GG HH:MM · <id corto di 12>» con un id della catena. → [(quando, testo)]."""
+@@ -981,8 +1010,8 @@ def erede(nome):
+     GitHub, senza registro (commit firmati, scorte non unite, code del lavoro, ultimi messaggi, attese). < 9.500."""
+     vero, ids = catena_vera(nome)
+     if not ids:
+-        nomi = ', '.join(n for n, i in tabella_catene() if i) or 'nessuna'
+-        print(f'Catena «{nome}» non trovata nella tabella «## Catene» di docs/CHI-FA-COSA.md (o senza sessioni). '
++        nomi = ', '.join(dict.fromkeys(n for n, i in tabella_catene() + contatori() if i)) or 'nessuna'
++        print(f'Catena «{nome}» non trovata nella tabella «## Catene» di docs/CHI-FA-COSA.md né nei contatori (o senza sessioni). '
+               f'Catene con sessioni: {nomi}.')
+         return 1
+     nome = vero
+@@ -1006,22 +1035,24 @@ def erede(nome):
+         giudica = lambda s: _sc.lavoro_della_scorta(f'origin/{s}', base, time.time() + 40)
+     except Exception:
+         giudica = None
+-    for s in scorte[:6]:
++    scorte = sorted(scorte, key=lambda s: re.search(r'-(\d{8})-', s).group(1), reverse=True)[:6]  # le più nuove
++    for s in scorte:
+         git('fetch', '-q', 'origin', f'+refs/heads/{s}:refs/remotes/origin/{s}', tempo=15)
+         n = git('rev-list', '--count', f'{base}..origin/{s}')
+         if n and n != '0' and (giudica is None or giudica(s) == 'nuovo'):
+-            pezzi.append(f'SCORTA con lavoro non unito: {s} → merge normale (skill `chat-parallela`, «Altri rami»); {n} commit.')
++            pezzi.append(f'SCORTA con lavoro non unito: {s} → merge normale (skill `chat-parallela`, «Altri rami») PRIMA di ripartire: '
++                         f'il file del lavoro lì può essere più nuovo della coda qui sotto; {n} commit.')
+     lavori = []
+     for h, _, _ in log:
+         for f in git('show', '--name-only', '--format=', h).splitlines():
+             if f.startswith('docs/lavori-in-corso/') and f.endswith('.md') and f not in lavori:
+                 lavori.append(f)
+     for f in lavori[:2]:
+-        coda = git('show', f'{base}:{f}')[-(1800 // len(lavori[:2])):].strip()
++        coda = coda_lavoro(git('show', f'{base}:{f}'), 2400 // len(lavori[:2]))
+         if coda:
+-            pezzi.append(f'CODA DI {f}:\n…{coda}')
+-    msg = messaggi_catena(base, ids)
+-    pezzi.append('ULTIMI 3 MESSAGGI DELL\'UTENTE ALLA CATENA:\n' + '\n'.join(f'- {q}: ' + taglia(t, 300) for q, t in msg)
++            pezzi.append(f'CODA DI {f}:\n{coda}')
++    msg = messaggi_ed_attese(base, scorte, ids)
++    pezzi.append('ULTIMI MESSAGGI DELL\'UTENTE ALLA CATENA:\n' + '\n'.join(f'- {q}: {t}' for q, t in msg)
+                  if msg else f'MANCA: messaggi → {MESSAGGI}/')
+     asp = [x for x in lancia(os.path.join(DIR, '.claude', 'hooks', 'avvio-check.py'), '--aspettano', nome).splitlines() if x.strip()][:6]
+     pezzi.append('\n'.join(asp) if asp else f'MANCA: «Aspettano te» → `python3 -I .claude/hooks/avvio-check.py --aspettano {nome}`')
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 28d8ea5..e4c5173 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -534,7 +534,7 @@ controlla(rc_e.stdout.startswith('EREDE di Prova') and 'C1: punto esatto' in rc_
+           and 'SCORTA' not in rc_e.stdout and len(rc_e.stdout) < 9500, 'E2: erede → testa, commit della catena e coda del lavoro, sotto 9.500')
+ controlla(rc_e.stdout.splitlines()[0] == 'EREDE di Prova: lo stato vero della catena, solo da GitHub (commit firmati, scorte, code del '
+           'lavoro, ultimi messaggi, attese).', f'21/12: prima riga dell\'erede, solo GitHub ({rc_e.stdout.splitlines()[0][:70]!r})')
+-msg_e = rc_e.stdout.split("ULTIMI 3 MESSAGGI DELL'UTENTE ALLA CATENA:\n", 1)[-1].split('\n\n', 1)[0]
++msg_e = rc_e.stdout.split("ULTIMI MESSAGGI DELL'UTENTE ALLA CATENA:\n", 1)[-1].split('\n\n', 1)[0]
+ controlla(msg_e.splitlines() == ['- 2026-11-30 09:00: MSG DUE', '- 2026-12-02 10:15: MSG TRE', '- 2026-12-03 11:30: MSG QUATTRO seconda riga'],
+           f'21/12: ultimi 3 messaggi della catena da archivio/messaggi-mario/ (non d\'altre, non citazioni, non il file vecchio): {msg_e[:160]!r}')
+ rc_m = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Muta'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+@@ -542,12 +542,32 @@ controlla('MANCA: messaggi → archivio/messaggi-mario/' in rc_m.stdout, '21/12:
+ scorta_t = f'scorta-parallela-20261209-ABC123DE/{ramo_t}'
+ subprocess.run(G + ['checkout', '-qb', scorta_t], check=True)
+ (d / 'app' / 'a.js').write_text('lavoro nella scorta', encoding='utf-8')
++with open(arch / '2026-12.md', 'a', encoding='utf-8') as f_:
++    f_.write('\n## 2026-12-03 12:00 · ABC123DEF456\nMSG MAI GUARDATO\n\n## 2026-12-03 12:01 · ALTRACHAT001\nMSG SOLO SUO\n')
+ subprocess.run(G + ['commit', '-qam', 'scorta: lavoro a metà'], check=True)
+ subprocess.run(G + ['push', '-q', 'origin', f'HEAD:refs/heads/{scorta_t}'], check=True, capture_output=True)
+ subprocess.run(G + ['checkout', '-q', ramo_t], check=True)
+ subprocess.run(G + ['branch', '-qD', scorta_t], check=True)
+ rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+ controlla(f'SCORTA con lavoro non unito: {scorta_t}' in rc_e.stdout, 'E2: erede con una scorta non unita → riga SCORTA')
++# C21 (giro del kit, 23/12): niente si perde fra la chat finita e la sua erede
++controlla('- 2026-12-03 12:00 · ⚠️ SOLO NELLA SCORTA, forse mai guardato: MSG MAI GUARDATO' in rc_e.stdout and 'MSG SOLO SUO' not in rc_e.stdout
++          and rc_e.stdout.count('MSG QUATTRO') == 1, 'C21: messaggio rimasto solo nella scorta → lo dice, senza doppioni né messaggi d\'altre')
++(d / '.claude' / 'riassunti').mkdir(exist_ok=True)
++conta_t = d / '.claude' / 'riassunti' / 'Forno-Nuovo.json'
++conta_t.write_text(json.dumps({'r': 2, 'sessioni': {'ABC123DEF456': {'base': 1, 'r': 2}, 'X': {'base': 1, 'r': 1}}}), encoding='utf-8')
++rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'forno nuovo'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
++controlla('C1: punto esatto' in rc_e.stdout and scorta_t in rc_e.stdout, 'C21: catena mai scritta nella tabella, ma nel contatore delle versioni → la trova')
++conta_t.unlink()
++def coda_di(testo, n):
++    return subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
++                           'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.coda_lavoro(sys.argv[2], int(sys.argv[3])))',
++                           str(HOOK), testo, str(n)], capture_output=True, text=True, env=AMB, cwd=d).stdout.strip()
++lungo_t = 'PUNTO ESATTO (01/01 10:00): PROSSIMO PASSO: forno. ' + 'poi ancora. ' * 100
++controlla(coda_di('# C1\n\n' + lungo_t, 300).startswith('PUNTO ESATTO (01/01 10:00): PROSSIMO PASSO: forno.')
++          and len(coda_di('# C1\n\n' + lungo_t, 300)) < 340, 'C21: punto esatto più lungo della coda → si legge dall\'inizio, col prossimo passo')
++controlla(coda_di(lungo_t + '\n\n- riga dopo', 300).endswith('- riga dopo'), 'C21: scritto qualcosa dopo il punto → resta la coda di sempre')
++controlla(coda_di('# C1\n\nPUNTO ESATTO: corto', 300) == '# C1\n\nPUNTO ESATTO: corto', 'C21: file corto → intero')
+ rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Nessuna'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+ controlla(rc_e.returncode == 1 and 'non trovata' in rc_e.stdout, 'E2: erede di una catena che non c\'è → «non trovata»')
+ controlla('Catene con sessioni: Prova, Muta.' in rc_e.stdout, f'Q5 bis: catena che non c\'è → elenco dei nomi ({rc_e.stdout[-60:]!r})')
