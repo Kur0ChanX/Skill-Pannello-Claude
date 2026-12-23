@@ -1,0 +1,8 @@
+❓ DOMANDE
+DOMANDA B441
+📌 Di cosa parliamo: il Kit 124 si è fermato una seconda volta. Una mia prova, quella della pagina che accende il kit in un progetto, legge un file che esiste solo qui: nei progetti si rompe.
+
+1 · Correggi quella riga della prova. Il controllo su quel file resta qui e nei progetti si salta. Il resto del kit non cambia, ed esce subito.
+2 · Lascia tutto com'è. Il Kit 124 resta fermo.
+
+💡 Consiglio: la 1, perché con la riga corretta le prove sono tutte verdi in un progetto finto uguale a quello del robot.

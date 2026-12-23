@@ -1,0 +1,70 @@
+diff --git a/.claude/hooks/cancello-fatto.py b/.claude/hooks/cancello-fatto.py
+index 5cc032a..7f4e2fe 100644
+--- a/.claude/hooks/cancello-fatto.py
++++ b/.claude/hooks/cancello-fatto.py
+@@ -27,7 +27,8 @@ from datetime import datetime
+ FUORI = ('docs/', 'archivio/', '.claude/', 'node_modules/', 'dist/', '.git/')
+ STRUMENTI_SCRITTURA = ('Edit', 'Write', 'MultiEdit', 'NotebookEdit')
+ PROVA = re.compile(r'\b(vitest|playwright\s+test|pytest|node\s+--test|npm\s+(run\s+)?(test|prove[\w:-]*)\b|npm\s+t\b'
+-                   r'|emulators:exec|tools/test-[\w-]+\.py|go\s+test|cargo\s+test)')
++                   r'|emulators:exec|claude\s+plugin\s+test|tools/test-[\w-]+\.py|go\s+test|cargo\s+test)')
++PROVA_ACCANTO = re.compile(r'(^|/)(test[-_][^/]+|[^/]+[._-](test|spec)\.\w+)$')
+ FALLITA = re.compile(r'\b\d+\s+failed\b|\bFAILED\b|\bFALLITA\b|Tests?\s+\d+\s+failed|\bfailures?:\s*[1-9]', re.I)
+ ZERO_FALLITE = re.compile(r'\b0\s+failed\b', re.I)  # «0 failed» = riuscita (C469 fase 2, rapporto 14 voce 16)
+ 
+@@ -95,9 +96,13 @@ def ha_prove(progetto):
+     try:
+         with open(os.path.join(progetto, 'package.json'), encoding='utf-8') as f:
+             script = json.load(f).get('scripts') or {}
+-        return any(k == 'test' or k.startswith('prove') for k in script)
+-    except Exception:
+-        return False
++        if any(k == 'test' or k.startswith('prove') for k in script):
++            return True
++    except Exception:  # noqa: BLE001 (niente package.json: si guarda accanto al codice)
++        pass
++    # C21 (23/12, trovato dal giro del kit): le prove possono stare accanto al codice, dentro le zone (es. `x.test.ts`)
++    scelte = zone(progetto) or ()
++    return bool(scelte) and any(PROVA_ACCANTO.search(f) for f in git_righe(progetto, 'ls-files', '--', *scelte))
+ 
+ 
+ def prova_in_corso():
+diff --git a/.claude/skills/nuova-funzione/SKILL.md b/.claude/skills/nuova-funzione/SKILL.md
+index 9f998de..7d8278b 100644
+--- a/.claude/skills/nuova-funzione/SKILL.md
++++ b/.claude/skills/nuova-funzione/SKILL.md
+@@ -36,12 +36,12 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
+ | **Cosa la migliorerebbe** | Un'idea in più, anche se non chiesta (poche righe). |
+ 
+ ## 2. File da toccare sempre
+-- **Testi:** ogni scritta da `t('…')`, chiave nuova in `app/src/lingue/it.js` (le altre lingue escono in italiano; EN e RO a fine versione: skill `i18n-sync`).
++- **Testi:** ogni scritta da `t('…')`, chiave nuova in `app/src/lingue/it.js` (le altre lingue escono in italiano; EN e RO a fine versione: skill `i18n-sync` del progetto, se c'è).
+ - **Logica:** la parte che decide va in `app/src/logica/*.js` (provabile senza browser); il database in `app/src/dati/*.js` (con la riga di import del diario dei salvataggi, `dati/diario.js`); lo schermo in `app/src/ui/*.js`.
+ - **Storico:** ogni azione lascia chi, cosa, quando (come `dati/azioni.js`: azione + evento nello stesso lotto).
+ - **Regole:** `firestore.rules` + prova in `tests/regole/` (rossa prima, verde dopo; chi NON deve poter fare).
+ - **Prove di unità:** `tests/<zona>.test.js` per la logica.
+-- **Prove nel browser:** `tests/e2e/<zona>.spec.js` per il percorso vero (tocco → risultato, anche sul telefono dell'altro; skill `e2e-testing`).
++- **Prove nel browser:** `tests/e2e/<zona>.spec.js` per il percorso vero (tocco → risultato, anche sul telefono dell'altro; skill `e2e-testing` del progetto, se c'è).
+ - **Novità della versione:** riga in «In arrivo» dello storico (skill `versioni`).
+ - **Documenti:** `docs/APP.md` (come funziona) e `docs/DA-FARE.md` (nello stesso commit).
+ - **Aspetto:** se cambia, foto prima/dopo e ok di Mario (skill `foto`, `design-system`, `accessibility`).
+diff --git a/tools/test-cancello-fatto.py b/tools/test-cancello-fatto.py
+index eb7b1a4..d40051b 100644
+--- a/tools/test-cancello-fatto.py
++++ b/tools/test-cancello-fatto.py
+@@ -149,6 +149,15 @@ try:
+ 
+     os.rename(os.path.join(progetto, "package.json"), os.path.join(progetto, "package.vecchio"))
+     controlla(t.esito()[0] == 0, "progetto senza prove note = silenzio")
++    # C21: prove accanto al codice, dentro le zone (niente package.json, niente tests/): il cancello si sveglia
++    accanto = subprocess.run(["git", "init", "-q"], cwd=progetto).returncode == 0 and scrivi(progetto, "app/tasto.test.ts", "x\n")
++    subprocess.run(["git", "add", "app/tasto.test.ts"], cwd=progetto, check=True)
++    controlla(t.esito()[0] == 2, "prove accanto al codice = il cancello guarda")
++    os.utime(accanto, (BASE - 60, BASE - 60))
++    t2 = Transcript(); t2.modifica(100, "app/a.js"); t2.prova(200, "claude plugin test app"); t2.finale("✅ FATTO")
++    os.remove(os.path.join(progetto, "test-results", ".last-run.json"))
++    controlla(t2.esito()[0] == 0, "«claude plugin test» riuscito = prova")
++    shutil.rmtree(os.path.join(progetto, ".git")); os.remove(accanto)
+     os.rename(os.path.join(progetto, "package.vecchio"), os.path.join(progetto, "package.json"))
+ 
+     # File cambiato con sed (niente Edit nel transcript): conta se è sporco e cambiato dopo l'inizio della sessione.

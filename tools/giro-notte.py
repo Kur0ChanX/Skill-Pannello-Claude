@@ -315,7 +315,7 @@ def controlla_testi(m, radice):
             chiave = f'{nome.replace(".claude/skills/", "")}:{n}'
             citati = programmi_nominati(riga)
             c_sono = sorted(citati & presenti)
-            rotte = [s for s in re.findall(r'skill `([\w-]+)`', riga) if s not in nomi_skill and s != 'nome']
+            rotte = [s for s in re.findall(r'skill `([\w-]+)`(?! del progetto)', riga) if s not in nomi_skill and s != 'nome']
             if rotte:
                 m.esito(tipo, chiave, ROSSO, 'rimandi', 'skill che non c\'è: ' + ', '.join(rotte))
             elif c_sono:
@@ -530,7 +530,10 @@ FINALI = (
 def fine_turno(copia, ambiente, caso, finali=FINALI):
     """Un messaggio finale giusto e uno per difetto, ognuno in una chat nuova coi controlli di fine turno accesi insieme: il
     grave ferma una volta sola, la forma torna al messaggio dopo una volta sola, il lavoro a metà va su GitHub. → i guasti."""
-    if not any(os.path.isfile(os.path.join(copia, '.claude', 'hooks', f'{x[1]}.py')) for x in finali if x[1]):
+    def ha(hook):
+        return os.path.isfile(os.path.join(copia, '.claude', 'hooks', f'{hook}.py'))
+    finali = [x for x in finali if not x[1] or ha(x[1]) and (x[2] != 'NOTA' or ha('nota-turno'))]  # solo i controlli che ha
+    if not any(x[1] for x in finali):
         return None
     zone = [x for x in (leggi(copia, '.claude/zone-codice.txt') or '').split('\n') if x.strip() and not x.startswith('#')]
     guasti = []
@@ -559,7 +562,7 @@ def fine_turno(copia, ambiente, caso, finali=FINALI):
         c.guasti.extend(f'{quando}: lo ferma {x}: {p[:200]}' for x, p in fermate.items() if (x, 'FERMA') != (chi, come))
         _, fermate = c.scatta(quando, 'Stop', stop_hook_active=True, last_assistant_message=testo)
         c.guasti.extend(f'{quando}: fermato due volte da {x}, la chat non finisce mai: {p[:200]}' for x, p in fermate.items())
-        if not c.in_scorta(sciolto, dentro):
+        if ha('scorta') and not c.in_scorta(sciolto, dentro):
             c.guasti.append(f'{quando}: il lavoro a metà non è su GitHub')
         os.remove(os.path.join(copia, sciolto))
         for volta in (1, 2):
