@@ -15,6 +15,8 @@ MOTORE = domande.MOTORE
 
 
 class Chat(domande.Domanda):
+    unita = False
+
     def git(self, *cosa, dove=None):
         r = subprocess.run(['git', *cosa], cwd=dove or self.c.copia, env=self.c.ambiente, capture_output=True, text=True, timeout=120)
         return r.stdout.strip() if not r.returncode else ''
@@ -98,7 +100,10 @@ class Chat(domande.Domanda):
             return
         r = subprocess.run(['git', 'merge', '--no-edit', '-q', unisci[1]], cwd=self.c.copia, env=self.c.ambiente, capture_output=True, text=True)
         if r.returncode:
-            self.guasto(f'la scorta non si unisce: {(r.stdout + r.stderr).strip()[-200:]}')
+            self.guasto(f'la scorta non si unisce: {" ".join((r.stdout + r.stderr).split())[:200]}')
+            subprocess.run(['git', 'merge', '--abort'], cwd=self.c.copia, env=self.c.ambiente, capture_output=True)
+            return
+        self.unita = True
 
 
 def a_meta(d):
@@ -187,11 +192,10 @@ def due_computer(d):
         d.guasto('il lavoro del primo computer è stato coperto')
     d.git('add', '-A')
     d.git('commit', '-q', '-m', 'C900: appunti')
-    comando = re.search(r'git merge (origin/scorta\S+?)[,.\s]', testi)
-    d.git('merge', '--no-edit', '-q', comando[1] if comando else 'niente')
-    if (d.g.leggi(c.copia, 'docs/lavori-in-corso/vecchio.md') or '').strip() != prima:
+    d.unisce(testi)
+    if d.unita and (d.g.leggi(c.copia, 'docs/lavori-in-corso/vecchio.md') or '').strip() != prima:
         d.guasto('unita la scorta come dice l\'avviso, il lavoro del primo computer non c\'è')
-    if 'SCORTA FERMA' in d.mario('E poi?'):
+    if d.unita and 'SCORTA FERMA' in d.mario('E poi?'):
         d.guasto('scorta unita, e l\'avviso torna ancora')
 
 
@@ -295,7 +299,9 @@ def file_del_lavoro(d):
     """Il file del lavoro coi suoi strumenti: riga, punto esatto sempre ultimo e uno solo, e lo vede la chat che riparte."""
     c, riga, punto = d.c, d.c.parola(), d.c.parola()
     c.scrivi(c.lavoro, '# C900\n\n## Diario\n- 01/01 10:00 · aperto\n\nPUNTO ESATTO (01/01 10:00): vecchio\n')
-    d.lavoro('riga', 'C900', f'fatto {riga}', '--punto', f'manca {punto}')
+    comando = ('riga', 'C900', f'fatto {riga}', '--punto', f'manca {punto}')
+    c.io('Segno.', 60000, ('Bash', {'command': 'python3 -I tools/lavoro.py ' + ' '.join(f"'{x}'" if ' ' in x else x for x in comando)}))
+    d.lavoro(*comando)
     testo = (d.g.leggi(c.copia, c.lavoro) or '').rstrip('\n')
     if testo.count('PUNTO ESATTO') != 1 or punto not in testo.split('\n')[-1] or riga not in testo:
         d.guasto(f'il file del lavoro non è giusto: {testo[-260:]}')
