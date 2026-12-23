@@ -43,10 +43,29 @@ def hook_storto(nome, da, a):
     return rompi
 
 
-if os.path.isfile(os.path.join(RADICE, '.claude', 'hooks', 'ponte-riassunto.py')):
-    spec = importlib.util.spec_from_file_location('giro', os.path.join(RADICE, 'tools', 'giro-notte.py'))
-    giro = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(giro)
+def lancia(casi):
+    """Ogni caso (momento, guasto finto, chi rompe, cosa deve dire il giro, pezzi del momento) nella sua copia."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        def caso_finto(caso, copia, ambiente):
+            momento, nome, rompi, atteso, quali = caso
+            if rompi:
+                rompi(copia)
+            guasti = momento(copia, ambiente, random.Random(11), *([quali] if quali else []))
+            return f'{momento.__name__}, {nome}', atteso, guasti
+        for nome, atteso, guasti in giro.insieme(giro.fai_copie(RADICE, tmp, len(casi)), casi, caso_finto):
+            controlla(any(atteso in g for g in guasti) if atteso else guasti == [], f'{nome}: {guasti}')
+
+
+def fine(nome):
+    print(f'ERRORI: {len(errori)}' if errori else f'OK: {fatti} controlli verdi ({nome})')
+    sys.exit(1 if errori else 0)
+
+
+spec = importlib.util.spec_from_file_location('giro', os.path.join(RADICE, 'tools', 'giro-notte.py'))
+giro = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(giro)
+
+if __name__ == '__main__' and os.path.isfile(os.path.join(RADICE, '.claude', 'hooks', 'ponte-riassunto.py')):
     def sveglio(copia):
         os.makedirs(os.path.join(copia, 'tests'), exist_ok=True)  # il cancello del «fatto» tace dove non vede prove
 
@@ -67,15 +86,7 @@ if os.path.isfile(os.path.join(RADICE, '.claude', 'hooks', 'ponte-riassunto.py')
             (FINE, 'fermo senza fine', hook_storto('lingua-check.py', "if dati.get('stop_hook_active'):", 'if False:'),
              'fermato due volte da lingua-check', finale('in inglese')),
             (FINE, 'cancello muto', None, 'cancello-fatto non lo ferma', finale('«fatto» senza prova'))]
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        def caso_finto(caso, copia, ambiente):
-            momento, nome, rompi, atteso, quali = caso
-            if rompi:
-                rompi(copia)
-            guasti = momento(copia, ambiente, random.Random(11), *([quali] if quali else []))
-            return f'{momento.__name__}, {nome}', atteso, guasti
-        for nome, atteso, guasti in giro.insieme(giro.fai_copie(RADICE, tmp, len(CASI)), CASI, caso_finto):
-            controlla(any(atteso in g for g in guasti) if atteso else guasti == [], f'{nome}: {guasti}')
+    lancia(CASI)
 
-print(f'ERRORI: {len(errori)}' if errori else f'OK: {fatti} controlli verdi (giro-momenti)')
-sys.exit(1 if errori else 0)
+if __name__ == '__main__':
+    fine('giro-momenti')
