@@ -155,8 +155,9 @@ def promemoria(b):
     return bool(PROMEMORIA_NUMERO.search(b) and PROMEMORIA_PAROLE.search(b) and not SCELTA(1).search(b))
 
 
-TESTA_INTERA = re.compile(r'^[\s>*#_-]*(🔁\s*)?DOMANDA\W{0,4}B(\d+)\b')
-TESTA_BREVE = re.compile(r'^[\s>*#_-]*🔁')
+# davanti al titolo solo segni («**», «🛑», «- »): una parola prima vuol dire che è citato dentro una frase
+TESTA_INTERA = re.compile(r'^[^\w\n🔁]*(🔁[^\w\n]*)?DOMANDA\W{0,4}B(\d+)\b')
+TESTA_BREVE = re.compile(r'^[^\w\n🔁]*🔁')
 NUMERO_B = re.compile(r'\bB(\d+)\b')
 
 

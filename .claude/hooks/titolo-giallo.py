@@ -365,14 +365,29 @@ def numerata(finale):
     return bool(re.search(r'DOMANDA\W{0,4}B\d', parte_nuova(finale)))
 
 
+TESTA_DOMANDA = re.compile(r'(?m)^[^\w\n🔁]*DOMANDA\W{0,4}B(\d+)\b(.*)$')
+
+
+def chieste(finale):
+    """C24 F1g (23/12, dai fatti veri): → i numeri delle domande NUOVE che il messaggio fa: le righe che APRONO con «DOMANDA
+    B<n>» (davanti solo segni: «**», «🛑»), senza «🔁» nel titolo (una riproposta ha già la sua riga). Un «DOMANDA B7»
+    citato dentro una frase non è una domanda (22/12 11:37: fermata ingiusta, la riga della domanda vera c'era; E414), e
+    dove sta nel messaggio non conta: una domanda nuova scritta sotto una riproposta è nuova lo stesso (prima sfuggiva).
+    Stessa regola di `pezzi()` in domande-chiare.py."""
+    return [n for n, resto in TESTA_DOMANDA.findall(senza_fondo(finale)) if '🔁' not in resto]
+
+
 def righe_sue(finale, righe):
     """→ le righe di «Aspetta Mario» di ciò che il messaggio chiede, riconosciute dal numero B (G2-12); [] se la domanda nuova
     non ha la sua. Un numero vecchio nel fondo «⚠️ Aspettano te», sotto «🔁» o nominato nel testo non vale per la nuova (G2-13)."""
     nuovo = parte_nuova(finale)
     di = lambda n: [r for r in righe if re.search(rf'\bB{n}\b', r)]  # noqa: E731
-    chieste = re.findall(r'DOMANDA\W{0,4}B(\d+)\b', nuovo)
-    if chieste:
-        return [r for n in chieste for r in di(n)] if all(di(n) for n in chieste) else []
+    numeri = chieste(finale)
+    if numeri:
+        return [r for n in numeri for r in di(n)] if all(di(n) for n in numeri) else []
+    citate = [r for n in re.findall(r'DOMANDA\W{0,4}B(\d+)\b', nuovo) for r in di(n)]  # solo un richiamo nel testo
+    if citate:
+        return citate
     if re.search(r'📌|\bDOMANDA\b|^\W*1\s*·', nuovo, re.M):
         return []
     m = re.search(r'👉|🔎', nuovo)
