@@ -23,3 +23,5 @@ tools/test-copia-pubblico.py
 tools/test-robot-kit.py
 tools/uscita-kit.py
 tools/test-uscita-kit.py
+tools/giro-notte.py
+tools/test-giro-notte.py
