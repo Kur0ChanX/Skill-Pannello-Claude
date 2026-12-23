@@ -1,14 +1,21 @@
-# Ultima risposta di Claude (23/12/2026 09:29 ora italiana)
+# Ultima risposta di Claude (23/12/2026 09:55 ora italiana)
 
-✅ **FATTO**
+Ho capito: se ti viene in mente un'aggiunta mentre lavoro, non deve fermare quello che sto facendo. Una correzione invece sì. **Hai ragione**, e oggi non sempre succede.
 
-**Il programma del giro di notte per il kit esiste e funziona.** L'ho lanciato qui: 3 minuti, senza rete e solo su copie del progetto. Non è ancora sul tuo NZXT.
+**Il programma non si interrompe.** La guida ufficiale, letta oggi, dice che il tuo messaggio va **in coda**: lo leggo appena finiscono i comandi in corso. Finché non l'ho letto puoi anche riprenderlo, con la ✕ sul messaggio. A fermarmi davvero è solo lo stop. Stamattina il tuo video è arrivato durante le prove, e le prove sono arrivate in fondo.
 
-Ha letto da solo la lista vera dei pezzi: 915, comprese le singole righe delle regole.
+**Il problema sono io, per due nostre regole che si contraddicono:**
+- una, …
 
-| Esito | Quanti | Cosa vuol dire |
-|---|---|---|
-| 🟢 a posto | 409 | file, controlli automatici, divieti e tutte le 94 prove |
-| 🔴 guasti | 2 | una skill del kit rimanda a due skill che esistono solo in RVC |
-| ⚫ scoperti | 44 | nessuno li prova ancora |
-| 🟡 a parole | 460 | regole che solo Claude può seguire: il PC non può …
+## Domande a Mario
+
+❓ **DOMANDE**
+**DOMANDA B439**
+📌 **Di cosa parliamo:** cosa fa una chat quando le scrivi mentre sta lavorando. Oggi due righe delle regole le dicono di chiudere appena scrivi tu, qualunque cosa sia.
+
+1 · **Come dici tu.** Un'aggiunta va in coda e il pezzo in corso si finisce. Passano subito solo una domanda, una correzione, un'urgenza o «ferma».
+2 · **Come adesso.** Ogni tuo messaggio fa chiudere prima: hai la risposta più in fretta, ma il lavoro può restare a metà.
+
+**Consiglio: 1.** Un'aggiunta la vedi confermata a pezzo finito, quindi aspetti un po' di più, ma niente resta a metà.
+
+🔁 …

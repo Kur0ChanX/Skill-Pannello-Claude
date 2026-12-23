@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # Prova di tools/giro-notte.py (C21): un progetto finto coi guasti messi apposta. Il giro deve trovarli tutti, non inventarne
 # e non toccare niente fuori dalle sue copie. Uso: python3 -I tools/test-giro-notte.py · 0 = verde, 1 = rosso.
+import importlib.util
 import json
 import os
+import random
 import re
 import subprocess
 import sys
@@ -118,6 +120,48 @@ with tempfile.TemporaryDirectory() as tmp:
     vuoto = os.path.join(tmp, 'vuoto')
     os.makedirs(vuoto)
     controlla(gira(vuoto)[0] == 2, 'senza elenco: esce 2 e lo dice')
+
+# Il giro intero della compattazione, con gli hook veri di questa casa: verde com'è, rosso con ogni guasto finto
+def senza(pezzo):
+    def rompi(copia):
+        f = os.path.join(copia, '.claude', 'settings.json')
+        d = json.load(open(f, encoding='utf-8'))
+        prima = json.dumps(d)
+        for gruppi in d['hooks'].values():
+            for g in gruppi:
+                g['hooks'] = [h for h in g['hooks'] if not re.search(pezzo, h['command'])]
+        controlla(json.dumps(d) != prima, f'guasto finto «{pezzo}»: non ha tolto niente')
+        json.dump(d, open(f, 'w', encoding='utf-8'))
+    return rompi
+
+
+def hook_storto(nome, da, a):
+    def rompi(copia):
+        f = os.path.join(copia, '.claude', 'hooks', nome)
+        x = open(f, encoding='utf-8').read()
+        controlla(x.count(da) >= 1, f'guasto finto: «{da}» non c\'è più in {nome}')
+        open(f, 'w', encoding='utf-8').write(x.replace(da, a, 1))
+    return rompi
+
+
+if os.path.isfile(os.path.join(RADICE, '.claude', 'hooks', 'ponte-riassunto.py')):
+    spec = importlib.util.spec_from_file_location('giro', os.path.join(RADICE, 'tools', 'giro-notte.py'))
+    giro = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(giro)
+    CASI = [('com\'è', None, None), ('ponte A tolto', senza(r'ponte-riassunto\.py" dopo\b(?!2)'), 'le parole di Mario'),
+            ('ponte B tolto', senza(r'ponte-riassunto\.py" dopo2'), 'il punto esatto'),
+            ('istruzioni tolte', senza(r'ponte-riassunto\.py" prima'), 'le istruzioni per il riassunto'),
+            ('preavviso tolto', senza(r'soglia-riassunto\.py"(?! compact)'), 'il preavviso dei 200 mila'),
+            ('versione ferma', hook_storto('ponte-riassunto.py', 'r = base + n', 'r = base'), 'la versione nuova')]
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        def caso_finto(caso, copia, ambiente):
+            nome, rompi, atteso = caso
+            if rompi:
+                rompi(copia)
+            guasti = giro.compattazione(copia, ambiente, random.Random(11))
+            return nome, atteso, guasti
+        for nome, atteso, guasti in giro.insieme(giro.fai_copie(RADICE, tmp, len(CASI)), CASI, caso_finto):
+            controlla(any(atteso in g for g in guasti) if atteso else guasti == [], f'compattazione, {nome}: {guasti}')
 
 print(f'ERRORI: {len(errori)}' if errori else f'OK: {fatti} controlli verdi (giro-notte)')
 sys.exit(1 if errori else 0)
