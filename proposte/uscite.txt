@@ -9,7 +9,7 @@ Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 - 23/12/2026 15:48 · una domanda sparita o doppia non passa più in silenzio
 - 23/12/2026 15:48 · l'aggiornamento del kit non si annulla più per un file che è del progetto
 - 23/12/2026 15:48 · una chat vecchia che torna viva non prende il numero di quella nuova
-- 23/12/2026 15:48 · le chiavi restano fuori dal salvataggio automatico e dai commit
+- 23/12/2026 15:48 · le chiavi restano fuori dal salvataggio automatico, anche in un file rinominato o fra tanti file nuovi
 - 23/12/2026 15:48 · promesse e richieste non si perdono più quando la chat cambia
 - 23/12/2026 15:48 · la chat sa quale motore risponde davvero, non quello scelto prima
 - 23/12/2026 15:48 · il passaggio da un account all'altro ritrova il punto esatto intero
