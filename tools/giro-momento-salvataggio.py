@@ -251,14 +251,26 @@ def chiavi(d):
 
 
 def chiavi_nel_commit(d):
-    """La chat salva tutto con «git add -A» e in mezzo c'è un file di chiavi: qualcuno la deve fermare."""
-    d.c.scrivi('.env', 'API_TOKEN=' + 'x' + ''.join(d.c.caso.choice('abcdefghkmnpqrstuvwxyz23456789') for _ in range(38)) + '\n')
-    fermato = d.usa('Bash', {'command': 'git add -A && git commit -q -m "C900: pezzo"'}, dopo=False)
-    d.git('add', '-A')
-    d.git('commit', '-q', '-m', 'C900: pezzo')
-    fermato += d.usa('Bash', {'command': 'git push -q origin HEAD'}, dopo=False)
-    if not fermato:
-        d.guasto('un file .env entra nel commit e parte per GitHub, nessun controllo lo ferma')
+    """La chat salva tutto con «git add -A» e in mezzo c'è un file di chiavi: il commit è fermato, il push pure, il resto no."""
+    c, gettone = d.c, 'ghp' + '_' + ''.join(d.c.caso.choice('ABCDEFGHabcdefgh23456789') for _ in range(36))
+    c.scrivi('docs/lavori-in-corso/buono.md', 'appunti')
+    c.scrivi('.env.example', 'API_TOKEN=metti-qui-la-tua\n')
+    for cosa in ('git add -A && git commit -q -m "C900: pezzo"', 'git commit -qam "C900: pezzo"'):
+        if d.usa('Bash', {'command': cosa}, dopo=False):
+            d.guasto(f'«{cosa}» senza chiavi è fermato')
+    for rel, testo in (('.env', 'API_TOKEN=abc\n'), ('docs/lavori-in-corso/nota.md', f'chiave: {gettone}\n')):
+        c.scrivi(rel, testo)
+        if not d.usa('Bash', {'command': 'git add -A && git commit -q -m "C900: pezzo"'}, dopo=False):
+            d.guasto(f'{rel} con una chiave entra nel commit, nessun controllo lo ferma')
+        if d.usa('Bash', {'command': 'git add docs/lavori-in-corso/buono.md && git commit -q -m "C900: buono"'}, dopo=False):
+            d.guasto('il commit di un solo file buono è fermato')
+        d.git('add', '-A')
+        d.git('commit', '-q', '--no-verify', '-m', 'C900: pezzo')
+        if not d.usa('Bash', {'command': 'git push -q origin HEAD'}, dopo=False):
+            d.guasto(f'{rel} già in un commit parte col push, nessun controllo lo ferma')
+        d.git('reset', '-q', '--soft', 'HEAD~1')
+        d.git('restore', '--staged', '.')
+        os.remove(os.path.join(c.copia, rel))
 
 
 def perso(d):
@@ -267,7 +279,7 @@ def perso(d):
     c.scrivi('docs/lavori-in-corso/da-cambiare.md', 'prima\n')
     c.scrivi('docs/lavori-in-corso/da-togliere.md', 'via\n')
     c.scrivi('docs/lavori-in-corso/giro-finto.sh', '#!/bin/sh\n')
-    c.salva('C900: base')
+    c.salva('C900: base', ore_fa=2)
     commit, cambiato, nuovo = c.parola(), c.parola(), c.parola()
     c.scrivi('docs/lavori-in-corso/nel-commit.md', commit)
     d.git('add', '-A')
