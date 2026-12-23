@@ -50,9 +50,9 @@ class Domanda:
             self.guasto(f'{nome}.py esce {r.returncode}: {(r.stderr or r.stdout).strip()[-220:]}')
         return r.stdout
 
-    def chiede(self, cosa):
+    def chiede(self, cosa, corpo=''):
         """La domanda nuova, come la fa la chat vera. → (numero, blocco pronto)."""
-        uscita = self.strumento('domanda', '--lavoro', 'C900', entrata=(
+        uscita = self.strumento('domanda', '--lavoro', 'C900', entrata=corpo or (
             f'❓ DOMANDE\nDOMANDA\n📌 Di cosa parliamo: {cosa}, quello in alto nella pagina.\n\n1 · Verde come il marchio.\n2 · Blu scuro.\n\n'
             '💡 Consiglio: la 1, perché si legge meglio al sole.\n'))
         n, titolo = re.search(r'\bB(\d+) preso', uscita), re.search(r'(?m)^Titolo: (.+)$', uscita)
@@ -201,11 +201,13 @@ def due(d):
 def due_in_fondo(d):
     """Una domanda nuova intera e la vecchia già in breve: quando la chat riparte da sola il fondo le tiene tutte e due, ognuna con la sua testa."""
     prima = d.fatta('il colore del bottone')
-    d.mario('Poi guarda anche la barra')
+    d.macchina()  # Mario non ha scritto: la domanda dopo è nuova lo stesso (falso «Domanda ripetuta» del 23/12)
     vecchia = d.fondo()[0]
-    seconda, blocco = d.chiede('la barra di sotto')
+    seconda, blocco = d.chiede('la barra di sotto', '❓ DOMANDE\nDOMANDA\n📌 Di cosa parliamo: la barra di sotto, coi cinque tasti che apri col '
+                               'pollice. Sul telefono piccolo oggi copre l\'ultima riga della lista.\n\n1 · Si nasconde quando scorri in giù.\n'
+                               '2 · Resta sempre, ma più bassa.\n\n💡 Consiglio: la 1, perché vedi una riga in più.\n')
     d.passa('domanda nuova più la vecchia in breve', d.finisce(f'Ho guardato la barra.\n\n───\n{blocco}\n\n{vecchia}{MOTORE}', d.nuovo_titolo))
-    d.macchina()
+    d.senza_note('domanda nuova più la vecchia in breve', d.macchina())
     fondo, _ = d.fondo()
     for n, cosa in ((seconda, 'la barra di sotto'), (prima, 'colore del bottone')):
         d.vuole(f'il fondo ha la testa della B{n}', next((r for r in fondo.split('\n') if 'ANCORA APERTA' in r and f'B{n}' in r), ''), cosa)

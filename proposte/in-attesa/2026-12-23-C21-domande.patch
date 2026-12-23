@@ -243,3 +243,35 @@ index 01a579b..b345bb5 100644
  c, err = stop("✅ FATTO\n- cosa\n\n❓ DOMANDE\nDOMANDA B77 · 🔁 te la ripropongo\n🛑 decisiva\n1 · sì\n2 · no", GIALLO, progetto=DI_IERI)
  controlla("Aspetta Mario" not in err, "G2-13: solo la vecchia riproposta: passa", err)
  c, _ = stop(SOLO, [CHIESTA, utente("ciao"), titolo("🟡 🧪 Principale 1 ❓2 · Planner colori"), esito()])
+diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
+index 428d1c4..824393d 100644
+--- a/.claude/hooks/domande-chiare.py
++++ b/.claude/hooks/domande-chiare.py
+@@ -503,7 +503,8 @@ def main():
+                 prima = json.load(f)
+         except Exception:
+             prima = {}
+-        if prima.get('segno') == segno and simile(prima.get('testo', ''), b):
++        # solo la parte nuova: le vecchie in breve si ripetono apposta, e facevano sembrare ripetuta una domanda nuova (23/12)
++        if prima.get('segno') == segno and simile(parte_nuova(prima.get('testo') or '') or '', parte_nuova(b) or ''):
+             if di_forma('Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l\'hai già fatta e Mario '
+                   'non ha scritto dopo. Al posto del blocco «❓» metti la forma breve («🔁 ANCORA APERTA», la dà '
+                   'tools/fine-turno.py): intera si rifà solo se Mario scrive d\'altro.', dati):
+diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
+index 47608da..77d5f36 100644
+--- a/tools/test-domande-chiare.py
++++ b/tools/test-domande-chiare.py
+@@ -97,6 +97,13 @@ controlla(c == 0 and not err, "senza la domanda: passa", f"{c} {err}")
+ c, err = stop("❓ DOMANDE\n📌 Di cosa parliamo: il colore del tasto Salva nella scheda camere.\n1 · Verde · 2 · Blu",
+               tieni=True)
+ controlla(c == 0 and not err, "domanda diversa: passa", f"{c} {err}")
++# 23/12: domanda nuova con sotto le vecchie in breve, e quelle c'erano già nel blocco di prima: non è ripetuta
++BREVI = "".join(f"\n**🔁 ANCORA APERTA · B{n} · la pagina delle camere e il suo tasto in alto**\n- 1 · Mettile tutte nel giro di domani\n- 2 · Solo quella del primo piano\n" for n in (3, 4, 5))
++stop("❓ DOMANDE\n📌 Di cosa parliamo: la foto in cima.\n1 · Grande · 2 · Piccola\n" + BREVI, tieni=True)
++c, err = stop("❓ DOMANDE\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina.\n1 · Campanella · 2 · Voce\n" + BREVI, tieni=True)
++controlla(c == 0 and not err, "domanda nuova con le vecchie in breve: passa", f"{c} {err}")
++c, err = stop("❓ DOMANDE\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina.\n1 · Campanella · 2 · Voce", tieni=True)
++controlla(c == 2 and "ripetuta" in err, "la stessa rifatta senza le vecchie sotto: blocca", f"{c} {err}")
+ c, err = stop(BUONA, tieni=True)
+ controlla(c == 0, "torna la prima ma l'ultima mostrata era un'altra: passa", err)
+ mario_scrive()
