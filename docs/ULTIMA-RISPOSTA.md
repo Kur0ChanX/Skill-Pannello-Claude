@@ -1,7 +1,7 @@
-# Ultima risposta di Claude (23/12/2026 19:08 ora italiana)
+# Ultima risposta di Claude (23/12/2026 19:30 ora italiana)
 
-Stesso lavoro (C24, voce «b 446 1»): è tornato l'aiutante della rilettura. Nei cambi del Kit 125 ha trovato 9 difetti, ognuno col comando che lo fa vedere; le prove del kit non ne vedevano nessuno. Il suo rapporto è salvato su GitHub. I comandi non li ho ancora rifatti io: lo faccio difetto per difetto, prima di correggere.
+Stessa voce («b 446 1»): iniziato il terzo difetto, l'avviso che arriva in un progetto quando il kit nuovo ha una prova rossa. Oggi può mostrare solo il conto («6 rosse») invece della riga che spiega cosa non va.
 
-I due più seri, per quello che vedresti tu:
-- **Chiavi:** un file di chiavi rinominato può finire su GitHub senza avviso. È il controllo nuovo del 125; nel 124 quel controllo non c'era proprio.
-- **Copia di sicurezza:** se GitHub la rifiuta una volta, resta rifiutata per …
+Prima di correggere sto misurando come scrivono davvero tutte le 82 prove del kit: girano in sottofondo in una copia, a circa un terzo. Quando finiscono riparto da solo; il punto esatto è salvato su GitHub.
+
+⚙️ Motore: resta com'è (Fable · Extra)
