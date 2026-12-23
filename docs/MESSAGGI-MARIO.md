@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 21:18 · 01WTjqUtM4X1
-425 si 1 Diciamo che questa funzione la stiamo aggiungendo tanto per fare, anche se non mi sembra proprio una funzione, cioè scrivo un numero, lui capisce che mi deve riscrivere la chat. Peccato, la volevo senza sprecare token, che era più utile, ma così, cioè nel senso, ti dico, i numeri io dove li trovo, cioè se non mi ricordo la chat, cioè ti spiego, te l'ho detto 1000 volte, ho dei problemi a tralasciare delle domande in computer perché la chat continua ad andare avanti e delle funzioni, delle parti o delle cose che dovevo fare io non fatte, e non parlo di prova a vedere se funziona, perché quello lo devi fare tu anche nei giri notturni. Quindi vorrei un qualcosa che mi aiutasse a non tralasciare domande, che in parte l'abbiamo già corretto nei progetti, cose che non ti sono dimenticato di fare, cose che non ti ho risposto, funzioni lasciate a metà, non chiuse, cose non chiuse in generale. Ecco, questo mi serve. Senza stravolgere tutto il kit, che stavamo andando bene, ci siamo un po' incartati adesso per diverse ore in questo cavolo di pannello che funziona nel PC ma nel telefono no. Riprendiamo in mano tutta la situazione e proseguiamo avanti col kit come stavamo facendo. Magari buttami giù 2 idee ottimizzate per quello che ti ho scritto adesso, se possiamo aggiungere qualcosa, possiamo ottimizzare qualcosa e basta. Poi continuiamo nel kit, che stiamo andando belli spediti, ma ci siamo incartati solo in questo cavolo di pannello per telefono.
-
-## 2026-12-22 21:22 · 01WTjqUtM4X1
-1
-
 ## 2026-12-22 21:38 · 01WTjqUtM4X1
 Allora, facciamo che lasciamo i rami aperti e poi possiamo risparmiare token che ogni sessione apre solo le domande, scegliamo o di quella sessione o direttamente del progetto. Io direi anche del progetto. Ogni progetto ha il suo aperte. Che dici? Comunque ho paura che facciamo un caos, fai un controllo generale di tutto quello che abbiamo fatto avevamo un piano ben preciso, poi abbiamo fatto quel caos con il pannello, cercare di portare il pannello del telefono, e ho paura che abbiamo creato un po' di conflitti o stiamo rovinando il lavoro vecchio, ecco, perché secondo me stiamo andando molto bene. Ti metto Fable così ragioni al meglio, però voglio che lo usi Fable per analizzare bene il tutto, così non utilizziamo Fable, non lo sprechiamo, ecco, lo utilizziamo per una bella causa, cioè facciamo un bel check del kit, di tutto il kit. esamina tutto il kit accuratamente, utilizza tecniche innovative, intelligenti e smart per ragionare se va bene, se ci sono conflitti, se è possibile migliorarlo, perfezionarlo, la situazione che migliora da solo nel tempo, eccetera. Se ci sono soluzioni migliori, oppure se dobbiamo togliere qualcosa, problemi, eccetera.
 
@@ -123,3 +117,9 @@ metti in coda delle cose da fare se è ottimizzato al massimo la regola che quan
 
 ## 2026-12-23 10:45 · 01WTjqUtM4X1
 b441 1  b440 foto  allegata  b439 1 controllati se ci sono buchi e ottimizzata
+
+## 2026-12-23 15:47 · 01WTjqUtM4X1
+b 446 1
+
+## 2026-12-23 16:11 · 01WTjqUtM4X1
+Fai adesso il lavoro impegnativo con fable e ragionamenti difficili o correzzioni o rilevamento problematiche/conflitti e soluzioni intelligenti o migliorie che può fare solo fable
