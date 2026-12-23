@@ -21,6 +21,7 @@ import ast
 import collections
 import concurrent.futures
 import datetime
+import importlib.util
 import json
 import os
 import queue
@@ -32,7 +33,9 @@ import sys
 import tempfile
 import threading
 import time
+import types
 
+QUI = os.path.dirname(os.path.abspath(__file__))
 VERDE, ROSSO, SCOPERTO, PAROLE = 'verde', 'rosso', 'scoperto', 'a parole'
 SEGNO = {VERDE: '🟢', ROSSO: '🔴', SCOPERTO: '⚫', PAROLE: '🟡'}
 ELENCO, FUORI = 'casa/elenco.txt', 'casa/fuori-dal-kit.txt'
@@ -430,11 +433,11 @@ class ChatFinta:
         def mia(blocco):
             self.riga(type='assistant', message={'role': 'assistant', 'stop_reason': 'end_turn', 'content': [blocco], 'usage': {
                 'input_tokens': 10, 'cache_read_input_tokens': token, 'cache_creation_input_tokens': 0, 'output_tokens': 10}})
-        for nome, entrata in strumenti:
+        for nome, entrata, *risposta in strumenti:
             chi = 'toolu_' + self.parola()
             mia({'type': 'tool_use', 'id': chi, 'name': nome, 'input': entrata})
             self.riga(type='user', toolUseResult={'stdout': 'ok'}, message={'role': 'user', 'content': [
-                {'type': 'tool_result', 'tool_use_id': chi, 'content': 'ok', 'is_error': False}]})
+                {'type': 'tool_result', 'tool_use_id': chi, 'content': (risposta or ['ok'])[0], 'is_error': False}]})
         mia({'type': 'text', 'text': testo})
 
     def salva(self, cosa, ore_fa=0):
@@ -732,6 +735,21 @@ def avvio(copia, ambiente, caso, quali=AVVII):
 
 MOMENTI.update({'compattazione': compattazione, 'fine turno': fine_turno, 'arriva un messaggio': arriva_un_messaggio,
                 'avvio': avvio})
+
+
+def momento_a_parte(nome):
+    """Un momento che ha il suo file, tools/giro-momento-<nome>.py: questo programma resta leggibile."""
+    spec = importlib.util.spec_from_file_location('giro_momento', os.path.join(QUI, f'giro-momento-{nome}.py'))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+
+    def giro(*cosa):
+        return m.giro(types.SimpleNamespace(**globals()), *cosa)
+    giro.__name__ = nome
+    return giro
+
+
+MOMENTI['da solo'] = momento_a_parte('da-solo')
 
 
 def controlla_momenti(m, copie=(), caso=None):
