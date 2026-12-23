@@ -1,7 +1,11 @@
-# Ultima risposta di Claude (23/12/2026 19:08 ora italiana)
+# Ultima risposta di Claude (23/12/2026 19:26 ora italiana)
 
-Stesso lavoro (C24, voce «b 446 1»): è tornato l'aiutante della rilettura. Nei cambi del Kit 125 ha trovato 9 difetti, ognuno col comando che lo fa vedere; le prove del kit non ne vedevano nessuno. Il suo rapporto è salvato su GitHub. I comandi non li ho ancora rifatti io: lo faccio difetto per difetto, prima di correggere.
+Stessa voce («b 446 1»): corretto e salvato su GitHub il secondo difetto della rilettura. Se una chat perdeva un riassunto mentre un'altra chat dello stesso lavoro era aperta, le domande dell'altra finivano nel suo titolo (numero «
 
-I due più seri, per quello che vedresti tu:
-- **Chiavi:** un file di chiavi rinominato può finire su GitHub senza avviso. È il controllo nuovo del 125; nel 124 quel controllo non c'era proprio.
-- **Copia di sicurezza:** se GitHub la rifiuta una volta, resta rifiutata per …
+## Domande a Mario
+
+❓» sbagliato) e te le riproponeva come sue. Nel caso di prova ora la domanda dell'altra chat resta sua.
+
+Ne restano 7 su 9.
+
+⚙️ Motore: resta com'è (Fable · Extra)
