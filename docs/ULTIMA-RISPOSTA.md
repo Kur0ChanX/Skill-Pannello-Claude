@@ -1,11 +1,14 @@
-# Ultima risposta di Claude (23/12/2026 08:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 09:29 ora italiana)
 
-Ho capito: vuoi che di notte il tuo NZXT faccia le prove che oggi chiedo a te, in tutti i progetti, e che controlli il kit intero, senza Claude.
+✅ **FATTO**
 
-**Sì, si può fare, tutte e due le cose.** È già in cima al piano di lavoro.
+**Il programma del giro di notte per il kit esiste e funziona.** L'ho lanciato qui: 3 minuti, senza rete e solo su copie del progetto. Non è ancora sul tuo NZXT.
 
-───
-**1 · Le prove delle app, in tutti i progetti**
-- **Oggi:** il giro di notte c'è già (alle 3:00, 4 ore), ma solo per RVC e con dati finti.
-- **Come diventa:** ogni funzione nuova avrà il suo **percorso scritto** (una lista di passi: apri, tocca, cosa si deve vedere). Di notte il PC lo fa, scatta la foto e chiude la voce. Se non va, la chat corregge.
-- **A te restano …
+Ha letto da solo la lista vera dei pezzi: 915, comprese le singole righe delle regole.
+
+| Esito | Quanti | Cosa vuol dire |
+|---|---|---|
+| 🟢 a posto | 409 | file, controlli automatici, divieti e tutte le 94 prove |
+| 🔴 guasti | 2 | una skill del kit rimanda a due skill che esistono solo in RVC |
+| ⚫ scoperti | 44 | nessuno li prova ancora |
+| 🟡 a parole | 460 | regole che solo Claude può seguire: il PC non può …
