@@ -20,6 +20,7 @@ import argparse
 import ast
 import collections
 import concurrent.futures
+import datetime
 import json
 import os
 import queue
@@ -341,11 +342,126 @@ def controlla_promesse(m, copia, ambiente):
     m.esito('lavoro', 'promesse in docs/DA-FARE.md', VERDE if viste >= scritte else ROSSO, 'viste = scritte', f'viste {viste} su {scritte}')
 
 
-def controlla_momenti(m):
+# ---------- i momenti: il percorso intero, con TUTTI gli agganci veri accesi insieme, nell'ordine delle impostazioni
+
+def scatta(copia, ambiente, evento, dati, quale=''):
+    """Come fa Claude Code quando succede `evento` (`quale` = strumento o motivo). → (testi arrivati alla chat, guasti)."""
+    testi, guasti = [], []
+    for g in json.loads(leggi(copia, IMPOSTAZIONI))['hooks'].get(evento, []):
+        if g.get('matcher') not in (None, '', '*') and not re.fullmatch(g['matcher'], quale):
+            continue
+        for h in g.get('hooks', []):
+            comando = scopri(h.get('command', ''))
+            try:
+                r = subprocess.run(['sh', '-c', comando], input=json.dumps(dict(dati, hook_event_name=evento)), capture_output=True,
+                                   text=True, timeout=float(h.get('timeout') or 60), cwd=copia, env=ambiente)
+            except subprocess.TimeoutExpired:
+                guasti.append(f'oltre il suo tempo: {comando[-60:]}')
+                continue
+            if r.returncode not in (0, 2) or 'Traceback' in r.stderr:
+                guasti.append(f'esce {r.returncode}: {comando[-60:]} {r.stderr.strip()[-120:]}')
+            testo = r.stdout.strip()
+            if testo.startswith('{'):
+                try:
+                    testo = (json.loads(testo).get('hookSpecificOutput') or {}).get('additionalContext') or ''
+                except ValueError:
+                    guasti.append(f'risposta illeggibile: {comando[-60:]}')
+            if testo:
+                testi.append(testo)
+    return testi, guasti
+
+
+def compattazione(copia, ambiente, caso):
+    """Una chat finta passa due riassunti di fila: preavviso, istruzioni, ponte, e poi la chat erede. → i guasti trovati."""
+    if not os.path.isfile(os.path.join(copia, '.claude', 'hooks', 'ponte-riassunto.py')):
+        return None
+    parola = lambda: ''.join(caso.choice('bcdfglmnprstvz') + caso.choice('aeiouàè') for _ in range(5))
+    sid, nome, r0 = '01Giro' + ''.join(caso.choice('ABCDEFGHLMNP23456789') for _ in range(14)), 'Giro Finto', caso.randrange(3, 60)
+    ambiente = dict(ambiente, CLAUDE_CODE_REMOTE_SESSION_ID='cse_' + sid)
+    registro, guasti = os.path.join(copia, '.git', 'giro-compattazione.jsonl'), []
+    ora = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=30)
+
+    def scrivi(rel, testo, modo='w'):
+        os.makedirs(os.path.dirname(os.path.join(copia, rel)), exist_ok=True)
+        with open(os.path.join(copia, rel), modo, encoding='utf-8') as f:
+            f.write(testo)
+
+    def nel_registro(**riga):
+        nonlocal ora
+        ora += datetime.timedelta(seconds=20)
+        scrivi('.git/giro-compattazione.jsonl', json.dumps(dict(riga, timestamp=ora.strftime('%Y-%m-%dT%H:%M:%S.000Z')), ensure_ascii=False) + '\n', 'a')
+
+    def lui(testo):
+        nel_registro(type='user', origin={'kind': 'human'}, message={'role': 'user', 'content': testo})
+
+    def io(testo, token, *strumenti):
+        nel_registro(type='assistant', message={'role': 'assistant', 'stop_reason': 'end_turn', 'usage': {
+            'input_tokens': 10, 'cache_read_input_tokens': token, 'cache_creation_input_tokens': 0, 'output_tokens': 10},
+            'content': [{'type': 'tool_use', 'id': parola(), 'name': n, 'input': i} for n, i in strumenti] + [{'type': 'text', 'text': testo}]})
+
+    def salva(cosa):
+        for c in (['add', '-A'], ['commit', '-q', '--no-verify', '-m', f'{cosa}\n\nClaude-Session: https://claude.ai/code/session_{sid}'],
+                  ['push', '-q', '--no-verify', 'origin', 'HEAD']):
+            r = subprocess.run(['git', *c], cwd=copia, env=ambiente, capture_output=True, text=True)
+            if r.returncode:
+                guasti.append(f'la chat finta non salva: git {c[0]} {r.stderr.strip()[-120:]}')
+
+    def cerca(quando, testi, **attesi):
+        tutto = '\n'.join(testi)
+        guasti.extend(f'{quando}: manca {k.replace("_", " ")} («{v[:50]}»)' for k, v in attesi.items() if v not in tutto)
+        guasti.extend(f'{quando}: un testo di {len(x)} caratteri, oltre 10.000 finisce in un file' for x in testi if len(x) > 10000)
+
+    # la chat finta ha un nome, una versione, un lavoro aperto e una domanda che aspetta Mario
+    chi, fare = (leggi(copia, f'docs/{x}.md') or '' for x in ('CHI-FA-COSA', 'DA-FARE'))
+    scrivi('docs/CHI-FA-COSA.md', re.sub(r'(## Catene\n\|.*\n\|[-| ]*\n)', rf'\1| {nome} | libri | 📗 📒 📕 📓 | r{r0} | session_{sid} | — |\n', chi, count=1))
+    scrivi('docs/DA-FARE.md', re.sub(r'(## 0\. Aspetta Mario\n(?:[^-\n].*\n)*)', rf'\1- 01/01 · 📒 {nome} r{r0} · 📮 B9001 · ❓ C900, il colore del bottone {parola()}: 1 · Verde · 2 · Blu\n', fare, count=1))
+    scrivi('.claude/riassunti/Giro-Finto.json', json.dumps({'r': r0, 'prossima': None, 'sessioni': {sid: {'base': r0, 'r': r0}}}))
+    lavoro = 'docs/lavori-in-corso/C900-giro-finto.md'
+    dati = {'session_id': sid, 'transcript_path': registro, 'cwd': copia, 'permission_mode': 'auto'}
+    for volta in (1, 2):
+        frase, punto, sciolto = f'Fammi il bottone {parola()} a 45,50 € però «{parola()}»', f'PUNTO ESATTO: manca {parola()}', f'tools/{parola()[:4]}{volta}.txt'
+        scrivi(lavoro, f'# C900\n- riga\n\n{punto}\n')
+        lui(f'Prima cosa {parola()}')
+        io('Comincio.', 90000, ('Edit', {'file_path': os.path.join(copia, lavoro), 'old_string': 'a', 'new_string': 'b'}))
+        salva(f'C900: pezzo {parola()}')
+        scrivi(sciolto, 'a metà\n')
+        lui(frase)
+        io(f'Nota {parola()}', 205000, ('Write', {'file_path': os.path.join(copia, sciolto), 'content': 'x'}))
+        for evento, quale, extra, attesi in (
+                ('UserPromptSubmit', '', {'prompt': frase}, {'il preavviso dei 200 mila': '1° avviso'}),
+                ('PreCompact', 'auto', {'trigger': 'auto', 'custom_instructions': ''}, {'le istruzioni per il riassunto': 'ULTIMA RICHIESTA'})):
+            testi, g = scatta(copia, ambiente, evento, dict(dati, **extra), quale)
+            guasti.extend(f'riassunto {volta}, {evento}: {x}' for x in g)
+            cerca(f'riassunto {volta}, {evento}', testi, **attesi)
+        nel_registro(type='system', subtype='compact_boundary', compactMetadata={'trigger': 'auto', 'preTokens': 300000})
+        nel_registro(type='user', isCompactSummary=True, message={'role': 'user', 'content': f'Riassunto: lavoro C900, bottone. {parola()}'})
+        testi, g = scatta(copia, ambiente, 'SessionStart', dict(dati, source='compact'), 'compact')
+        guasti.extend(f'riassunto {volta}, dopo: {x}' for x in g)
+        cerca(f'riassunto {volta}, dopo', testi, si_continua_qui='RIASSUNTO FATTO', le_parole_di_Mario=frase, il_punto_esatto=punto,
+              la_domanda_aperta='B9001', il_file_non_salvato=sciolto, la_versione_nuova=f'r{r0 + volta}')
+        if volta == 2 and 'PUNTO ESATTO: manca' in '\n'.join(testi) and vecchio in '\n'.join(testi):
+            guasti.append('riassunto 2: torna il punto esatto vecchio')
+        vecchio = punto
+        salva(f'C900: fine {volta}')
+    r = subprocess.run([sys.executable, '-I', os.path.join('.claude', 'hooks', 'ponte-riassunto.py'), 'erede', nome], capture_output=True,
+                       text=True, cwd=copia, env=ambiente, timeout=90)
+    cerca('chat erede', [r.stdout], il_punto_esatto=punto, la_domanda_aperta='B9001')
+    return guasti
+
+
+MOMENTI['compattazione'] = compattazione
+
+
+def controlla_momenti(m, copie=(), caso=None):
     for nome, giro in MOMENTI.items():
         m.pezzo('momento', nome)
-        if giro:
-            giro(m)
+        if giro and copie:
+            try:
+                guasti = giro(*copie[0], caso)
+            except Exception as e:  # noqa: BLE001 — un giro che cade è un rosso, non la fine del rapporto
+                guasti = [f'il giro è caduto: {type(e).__name__}: {e}']
+            if guasti is not None:
+                m.esito('momento', nome, ROSSO if guasti else VERDE, 'giro intero', ' · '.join(guasti))
 
 
 def lancia_prove(m, prove, copie, caso, tempo=900):
@@ -419,9 +535,9 @@ def main():
             if o.prove:         # prima delle finte: le prove vogliono una copia pulita
                 lancia_prove(m, [n for n in prove if (o.solo or '') in n], copie, caso)
             controlla_agganci(m, radice, copie, caso)
+            controlla_momenti(m, copie, caso)   # per ultimi: cambiano la copia
         controlla_testi(m, radice)
         controlla_errori(m, radice, prove)
-        controlla_momenti(m)
     except SystemExit as e:
         print(e)
         return 2
