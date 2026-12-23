@@ -1,0 +1,564 @@
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index 5a7a9e37..f7db6ce5 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -20,6 +20,7 @@ Collaudo Fable del 09/12 (15 buchi): corretti 1-12 e 15; aperti 13 (regole parol
+ import fnmatch
+ import functools
+ import glob
++import hashlib
+ import importlib.util
+ import json
+ import os
+@@ -202,8 +203,9 @@ def nome_capo(nome):
+     return 'Main' if (nome or '').strip().lower() in ('principale', 'main') else nome
+ 
+ 
+-def catena(pz):
+-    """Nome della catena: riga di docs/CHI-FA-COSA.md con la mia sessione, sennò l'ultimo titolo messo."""
++def catena(pz, prima=''):
++    """Nome della catena: riga di docs/CHI-FA-COSA.md con la mia sessione, sennò l'ultimo titolo messo (`prima` se in pz non
++    ce n'è)."""
+     firma = mia_firma()
+     if len(firma) >= 10:
+         try:
+@@ -215,17 +217,30 @@ def catena(pz):
+                     return nome_capo(riga.split('|')[1].strip())
+         except OSError:
+             pass
++    return dal_titolo(pz, prima)
++
++
++def dal_titolo(pz, prima=''):
++    """Il nome della catena nell'ultimo titolo messo; `prima` se non ce n'è."""
+     for _, _, tipo, testo in reversed(pz):
+         if tipo == 'chiamata mcp__claude-code-remote__set_session_title':
+             m = re.search(r'"title":\s*"[^"]*?(?:\b[A-ZÀ-Ý][A-ZÀ-Ý0-9]{1,7} (?=(?:Main|Principale) ))?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\' ]*?) (?:\d+|r[1-9]\d*)\b', testo)
+             if m:
+                 return m.group(1).strip()
+-    return ''
++    return prima
++
++
++def file_dei_codici(codici):
++    """I file del lavoro scritti con `lavoro.py riga|punto <codice>` (C21): cercati sul disco di ADESSO."""
++    return {n for c in codici for n in (os.path.relpath(x, DIR) for x in glob.glob(os.path.join(DIR, 'docs', 'lavori-in-corso', glob.escape(c) + '*.md')))
++            if not (c[-1].isdigit() and os.path.basename(n)[len(c)].isdigit())}
+ 
+ 
+-def file_della_chat(pz, solo_tratto=None):
++def file_della_chat(pz, solo_tratto=None, codici=None):
+     """(scritti, letti) da QUESTA chat: il ramo è condiviso, git da solo darebbe anche quelli delle altre chat.
+-    solo_tratto = numero del tratto da guardare; None = tutta la chat."""
++    solo_tratto = numero del tratto da guardare; None = tutta la chat. `codici` (un insieme): ci finiscono i codici di
++    `lavoro.py`, e i loro file li aggiunge chi chiama con file_dei_codici (C24 F4: nello stato vanno i codici, non i file)."""
++    trovati = set() if codici is None else codici
+     scritti, letti, lavoro = set(), set(), r'docs/lavori-in-corso/[\w.-]+\.md'
+     for n, _, tipo, testo in pz:
+         if not tipo.startswith('chiamata ') or (solo_tratto is not None and n != solo_tratto):
+@@ -246,10 +261,9 @@ def file_della_chat(pz, solo_tratto=None):
+         scritti.update(re.findall(r'(?:>>?|\btee\b(?:\s+-a)?)\s*[^\s;&|<>]*?(' + lavoro + ')', cmd))
+         if re.search(r'\bsed\s+-i|\bwrite(?:_text)?\(', cmd):
+             scritti.update(re.findall(lavoro, cmd))
+-        for c in re.findall(r'\blavoro\.py["\']?\s+(?:riga|punto)\s+["\']?([\w.-]+)', cmd):  # C21: scritto con lo strumento del kit
+-            scritti.update(n for n in (os.path.relpath(x, DIR) for x in glob.glob(os.path.join(DIR, 'docs', 'lavori-in-corso', glob.escape(c) + '*.md')))
+-                           if not (c[-1].isdigit() and os.path.basename(n)[len(c)].isdigit()))
+-
++        trovati.update(re.findall(r'\blavoro\.py["\']?\s+(?:riga|punto)\s+["\']?([\w.-]+)', cmd))  # C21: scritto con lo strumento del kit
++    if codici is None:
++        scritti |= file_dei_codici(trovati)
+     return {n for n in scritti if not n.startswith('..')}, {n for n in letti if not n.startswith('..')}
+ 
+ 
+@@ -304,19 +318,120 @@ def in_sospeso(cc, percorso, da, a):
+     return [[q, nome, desc] for q, i, nome, desc in lanciati if i not in visti][-5:]
+ 
+ 
+-def dal_registro(cc, percorso, da, a):
+-    """C575 B1: tutto ciò che viene dal registro, niente git né rete. `prima` lo salva in ponte-pronto.json."""
+-    tutti = list(cc.pezzi(percorso, copie=True))
++# C24 F4: il registro si allunga soltanto e rileggerlo tutto a ogni riassunto cresce in linea (212 MB: 5-8 s, 636: 13-23, tetto
++# 30). `prima` salva in ponte-pronto.json, voce «ripresa», le somme di tutte le righe PRIMA del tratto e il byte dove comincia;
++# il giro dopo riparte da lì. Una sola cosa che non torna → lettura intera. Cambia una regola che riempie le somme
++# (file_della_chat, dal_titolo, pezzi o VOCE di cerca-chat)? FORMATO su di 1.
++FORMATO = 1
++PESO_IMPRONTA = 64 * 1024
++
++
++def impronta(percorso, punto):
++    """I 64 KB prima di `punto` e la riga che comincia lì (così vale anche con punto 0)."""
++    with open(percorso, 'rb') as f:
++        f.seek(max(0, punto - PESO_IMPRONTA))
++        return hashlib.sha1(f.read(min(punto, PESO_IMPRONTA)) + f.readline().rstrip(b'\r\n')).hexdigest()
++
++
++def segno_storia(cc, percorso):
++    """Per le somme che contano righe rimaste solo nella storia: cambia quando la storia ruota (e quelle righe si perdono)."""
++    segno = []
++    for nome in ('storia-vecchia.jsonl', 'storia.jsonl'):
++        try:
++            with open(os.path.join(cc.cartella(percorso), nome), 'rb') as f:
++                segno.append(hashlib.sha1(f.readline()).hexdigest())
++        except OSError:
++            segno.append('')
++    return segno
++
++
++def somma(cc, righe, base):
++    """Le somme di tutta la chat (file, codici, voci B, ultimi 3 messaggi dell'utente, ultimo titolo) = `base` più queste righe."""
++    s = {k: set(base.get(k) or ()) for k in ('scritti', 'letti', 'codici', 'voci_b')}
++    s['mario'] = dict(base.get('mario') or {})
++    cc.MEMORIA['somma'] = righe  # pezzi() legge da qui: nessun file
++    try:
++        pz = list(cc.pezzi('somma', copie=True, visti_mario=s['mario']))
++    finally:
++        del cc.MEMORIA['somma']
++    scritti, letti = file_della_chat(pz, codici=s['codici'])
++    s['scritti'] |= scritti
++    s['letti'] |= letti
++    s['voci_b'].update(v for _, _, k, t in pz if k in ('Mario', 'io') or k.startswith('chiamata ')
++                       for v in cc.VOCE.findall(t) if v.startswith('B'))
++    s['utente'] = ((base.get('utente') or []) + [[q, t] for _, q, k, t in pz if k == 'Mario'])[-3:]
++    s['titolo'] = dal_titolo(pz, base.get('titolo') or '')
++    s['confini'] = (base.get('confini') or []) + [r.get('timestamp') for _, r in righe if 'compactMetadata' in r]
++    return s
++
++
++def ripresa(cc, percorso, da, k, prima, base):
++    """La voce «ripresa» del pronto: le somme `prima` delle righe fino alla k e il byte dove comincia la riga k; None se non
++    si può ripartire (nessun riassunto, o una riga che sta solo nella storia dopo la k)."""
++    righe = cc.MEMORIA[percorso]
++    if not da or k >= len(righe) or not all(vivo for vivo, _ in righe[k:]):
++        return None
++    punto = cc.PUNTI[id(righe[k][1])]
++    storia = segno_storia(cc, percorso) if base.get('storia') or not all(vivo for vivo, _ in righe[:k]) else None
++    return {'formato': FORMATO, 'dir': DIR, 'da': da, 'punto': punto, 'impronta': impronta(percorso, punto), 'storia': storia,
++            **{c: sorted(v) if isinstance(v, set) else v for c, v in prima.items()}}
++
++
++def leggi_pronto(cc, percorso):
++    try:
++        with open(os.path.join(cc.cartella(percorso), 'ponte-pronto.json'), encoding='utf-8') as f:
++            p = json.load(f)
++        return p if isinstance(p, dict) else {}
++    except (OSError, ValueError):
++        return {}
++
++
++def riparti(cc, percorso, p, sessione=None):
++    """La «ripresa» del pronto `p`, con in memoria solo le righe da lì in poi; None (e memoria vuota: chi legge dopo legge
++    tutto) se una sola cosa non torna. sessione None = non si sa (`--a-mano`)."""
++    cc.MEMORIA.pop(percorso, None)
++    b = p.get('ripresa')
++    try:
++        if not (isinstance(b, dict) and b['formato'] == FORMATO and b['dir'] == DIR and sessione in (None, p['sessione'])
++                and all(isinstance(b[c], list) for c in ('scritti', 'letti', 'codici', 'voci_b', 'utente', 'confini'))
++                and isinstance(b['mario'], dict) and isinstance(b['titolo'], str) and isinstance(b['da'], str)
++                and os.path.getsize(percorso) >= b['punto'] and impronta(percorso, b['punto']) == b['impronta']
++                and b['storia'] in (None, segno_storia(cc, percorso))
++                and set(b['confini']) <= {r.get('quando') for r in cc.leggi_diario(percorso) if r.get('evento') == 'confine'}):
++            return None
++        cc.dal_punto(percorso, b['punto'])
++        # un messaggio o un confine di prima riscritto in fondo: la lettura intera lo toglie (stesso uuid), da qui non si vede
++        gia = set(b['confini']) | {q for _, q in b['mario'].values()}
++        if any(r.get('timestamp') in gia for r in cc.righe(percorso) if 'compactMetadata' in r or r.get('type') in ('user', 'attachment')):
++            raise ValueError
++        return b
++    except Exception:  # noqa: BLE001 (stato strano: come se non ci fosse)
++        cc.MEMORIA.pop(percorso, None)
++        return None
++
++
++def dal_registro(cc, percorso, da, a, base=None):
++    """C575 B1: tutto ciò che viene dal registro, niente git né rete. `prima` lo salva in ponte-pronto.json.
++    `base` = la «ripresa» del giro prima, con in memoria solo le righe da lì in poi; None = tutta la chat (C24 F4)."""
++    base = base or {}
++    next(cc.righe(percorso, copie=True), None)  # la mette in memoria, se non c'è già
++    righe = cc.MEMORIA[percorso]
++    # le somme si fermano alla prima riga più nuova del confine (o al confine): prima di lì sono tutte del passato, anche con
++    # le ore che tornano indietro, e un secondo `prima` sullo stesso tratto non conta niente due volte
++    qui = next((i for i, (_, r) in enumerate(righe) if r.get('timestamp', '') > da or 'compactMetadata' in r and r.get('timestamp') == da),
++               len(righe)) if da else 0
++    prima = somma(cc, righe[:qui], base)
++    tutta = somma(cc, righe[qui:], prima)
+     tratto = list(cc.pezzi(percorso, copie=True, da=da, a=a))
+     fini = [list(x) for x in cc.fine_turno(percorso, da, a)]
+     dopo = [p for p in tratto if p[2] == 'io']
+     if fini:
+         k = max((i for i, p in enumerate(tratto) if p[2] == 'io' and p[3] == fini[-1][1]), default=-1)
+         dopo = [p for p in tratto[k + 1:] if p[2] == 'io'] if k >= 0 else []
+-    scritti, letti = file_della_chat(tutti)
++    scritti, letti = tutta['scritti'] | file_dei_codici(tutta['codici']), tutta['letti']
+     scritti_t, letti_t = file_della_chat(tratto)
+     try:
+-        ind = cc.indice(percorso, da, a, dir_progetto=DIR)  # C575 B2
++        ind = cc.indice(percorso, da, a, dir_progetto=DIR, voci_prima=base.get('voci_b') or ())  # C575 B2
+     except Exception:
+         ind = ''
+     try:
+@@ -324,13 +439,13 @@ def dal_registro(cc, percorso, da, a):
+     except Exception:
+         sospesi = []
+     return {'da': da, 'a': a, 'indice': ind, 'sospesi': sospesi,
+-            'utente': [[q, t] for _, q, k, t in tutti if k == 'Mario'][-3:],
++            'utente': tutta['utente'],
+             'utente_tratto': [[q, t] for _, q, k, t in tratto if k == 'Mario'],
+             'fine': fini[-1] if fini else None, 'altri_fine': fini[:-1][-6:],
+             'nota': [dopo[-1][1], dopo[-1][3]] if dopo else None,
+             'scritti': sorted(scritti), 'letti': sorted(letti), 'scritti_tratto': sorted(scritti_t),
+             'letti_tratto': sorted(letti_t), 'chiamate': sum(1 for p in tratto if p[2].startswith('chiamata')),
+-            'catena': catena(tutti)}
++            'catena': catena([], tutta['titolo']), 'ripresa': ripresa(cc, percorso, da, qui, prima, base)}
+ 
+ 
+ def prepara(cc, ingresso):
+@@ -338,9 +453,20 @@ def prepara(cc, ingresso):
+     percorso = ingresso.get('transcript_path') or ''
+     if not (cc and percorso and os.path.exists(percorso)):
+         return
+-    da, a = cc.ultimo_confine(percorso), adesso()
+-    pronto = dal_registro(cc, percorso, da, a)
+-    pronto.update(n=cc.numero_riassunto(percorso), sessione=str(ingresso.get('session_id') or ''))  # C575 C3
++    sessione = str(ingresso.get('session_id') or '')
++    base = riparti(cc, percorso, leggi_pronto(cc, percorso), sessione)  # C24 F4
++    try:
++        da, a = cc.ultimo_confine(percorso), adesso()
++        if base and not (da and da >= base['da']):
++            raise ValueError
++        pronto = dal_registro(cc, percorso, da, a, base)
++    except Exception:  # noqa: BLE001 (ripartendo da metà: si rifà con la lettura intera)
++        if not base:
++            raise
++        cc.MEMORIA.pop(percorso, None)
++        da, a = cc.ultimo_confine(percorso), adesso()
++        pronto = dal_registro(cc, percorso, da, a)
++    pronto.update(n=cc.numero_riassunto(percorso), sessione=sessione)  # C575 C3
+     d = cc.cartella(percorso)
+     tmp = os.path.join(d, f'.ponte-pronto-{os.getpid()}.tmp')
+     with open(tmp, 'w', encoding='utf-8') as f:
+@@ -349,16 +475,16 @@ def prepara(cc, ingresso):
+     return True
+ 
+ 
+-def pronto_per(cc, percorso):
+-    """(pronto, ripiego): il ponte preparato da `prima` se è di questo tratto; sennò ricalcolato adesso."""
++def pronto_per(cc, percorso, sessione=None):
++    """(pronto, ripiego): il ponte preparato da `prima` se è di questo tratto; sennò ricalcolato adesso. C24 F4: il tratto si
++    cerca prima dalla «ripresa» in poi; se lì non è quello del pronto, in tutto il registro."""
++    p = leggi_pronto(cc, percorso)
++    if 'utente' in p and riparti(cc, percorso, p, sessione) and p.get('da') == cc.tratto_da(percorso):
++        return {**VUOTO, **p}, False
++    cc.MEMORIA.pop(percorso, None)
+     da = cc.tratto_da(percorso)
+-    try:
+-        with open(os.path.join(cc.cartella(percorso), 'ponte-pronto.json'), encoding='utf-8') as f:
+-            p = json.load(f)
+-        if isinstance(p, dict) and p.get('da') == da and 'utente' in p:
+-            return {**VUOTO, **p}, False
+-    except (OSError, ValueError):
+-        pass
++    if p.get('da') == da and 'utente' in p:
++        return {**VUOTO, **p}, False
+     p = dal_registro(cc, percorso, da, None)
+     p['n'] = cc.numero_riassunto(percorso)  # C575 C3: dal diario, seme compreso
+     return {**VUOTO, **p}, True
+@@ -368,6 +494,22 @@ def rifatto(cc, percorso):
+     """`--a-mano`: l'ULTIMO ponte, ristampato. La chat di solito ha già ripreso (3 righe o più dopo il confine): per
+     `pronto_per` sarebbe un tratto nuovo, col numero e la versione su di 1 (RVC Main 22/12/2026: r71 → r73).
+     → (pronto, ripiego) come `pronto_per`, o None se il registro non ha ancora un riassunto."""
++    p = leggi_pronto(cc, percorso)
++    if 'utente' in p and p.get('da') and riparti(cc, percorso, p) and p['da'] == ultimo_tratto(cc, percorso)[0]:  # C24 F4
++        return {**VUOTO, **p}, False
++    cc.MEMORIA.pop(percorso, None)
++    da, a = ultimo_tratto(cc, percorso)
++    if not a:
++        return None
++    if p.get('da') == da and 'utente' in p:
++        return {**VUOTO, **p}, False
++    p = dal_registro(cc, percorso, da, a)
++    p['n'] = sum(1 for r in cc.aggiorna_diario(percorso) if r.get('evento') == 'confine')
++    return {**VUOTO, **p}, True
++
++
++def ultimo_tratto(cc, percorso):
++    """(da, a) del tratto chiuso dall'ultimo confine del registro vivo; (None, None) se non c'è un confine."""
+     conf, totale = [], 0
+     for r in cc.righe(percorso):
+         if 'compactMetadata' in r:
+@@ -375,19 +517,9 @@ def rifatto(cc, percorso):
+         elif r.get('type') in ('user', 'assistant') and not r.get('isCompactSummary'):
+             totale += 1
+     if not conf:
+-        return None
++        return None, None
+     a, fine = conf[-1]
+-    da = next((q for q, n in reversed(conf[:-1]) if fine - n >= 3), None)  # la stessa regola di cerca-chat `tratto_da`
+-    try:
+-        with open(os.path.join(cc.cartella(percorso), 'ponte-pronto.json'), encoding='utf-8') as f:
+-            p = json.load(f)
+-        if isinstance(p, dict) and p.get('da') == da and 'utente' in p:
+-            return {**VUOTO, **p}, False
+-    except (OSError, ValueError):
+-        pass
+-    p = dal_registro(cc, percorso, da, a)
+-    p['n'] = sum(1 for r in cc.aggiorna_diario(percorso) if r.get('evento') == 'confine')
+-    return {**VUOTO, **p}, True
++    return next((q for q, n in reversed(conf[:-1]) if fine - n >= 3), None), a  # la stessa regola di cerca-chat `tratto_da`
+ 
+ 
+ def arrivati(percorso, a, testo_di=str):
+@@ -914,7 +1046,7 @@ def ponte(ingresso, parte='A', a_mano=False):
+     percorso = ingresso.get('transcript_path') or ''
+     cc = cerca_chat()
+     if cc and percorso and os.path.exists(percorso):
+-        p, ripiego = (rifatto(cc, percorso) if a_mano else None) or pronto_per(cc, percorso)
++        p, ripiego = (rifatto(cc, percorso) if a_mano else None) or pronto_per(cc, percorso, None if a_mano else str(ingresso.get('session_id') or ''))
+         if parte == 'A':
+             try:
+                 cc.scrivi_stato(percorso, da=p.get('da'), a=p.get('a') or adesso())
+@@ -1121,7 +1253,7 @@ def ultima_richiesta(ingresso):
+         percorso = ingresso.get('transcript_path') or ''
+         if not os.path.exists(percorso):
+             return ''
+-        p, _ = pronto_per(cerca_chat(), percorso)
++        p, _ = pronto_per(cerca_chat(), percorso, str(ingresso.get('session_id') or ''))
+         quando, testo = p['utente'][-1]
+         return (f'\nULTIMA RICHIESTA VERA (dal registro, {quando} ora italiana): «{taglia_utente(testo, 4000)}». Se è un lavoro chiesto a '
+                 'QUESTA chat, la tabella «## Catene» può essere sbagliata: rispondi, dillo a Mario, e il ponte intero lo dà '
+diff --git a/tools/cerca-chat.py b/tools/cerca-chat.py
+index b4d659ca..a97ad226 100644
+--- a/tools/cerca-chat.py
++++ b/tools/cerca-chat.py
+@@ -71,6 +71,7 @@ def testo_di(contenuto):
+ 
+ 
+ MEMORIA = None  # C24 M2: il ponte ci mette {}: storia e registro si leggono una volta sola per lancio e restano qui
++PUNTI = {}  # C24 F4: id(voce in memoria) → byte dove comincia la sua riga nel file
+ 
+ 
+ def righe(percorso, copie=False):
+@@ -85,13 +86,27 @@ def righe(percorso, copie=False):
+     yield from (r for vivo, r in MEMORIA[percorso] if copie or vivo)
+ 
+ 
+-def leggi(nome, note=()):
+-    """(impronta, ora, chiave, voce) per ogni riga buona di un file; una riga senza ora prende quella della riga prima.
++def dal_punto(percorso, punto):
++    """C24 F4: mette in MEMORIA solo le righe del registro vivo dal byte `punto` (inizio di una riga) in poi: il ponte riparte
++    dallo stato salvato al giro prima e non rilegge tutta la chat. La ricerca a mano non passa di qui: legge sempre tutto."""
++    visti, coda = set(), []
++    for _, _, k, r in leggi(percorso, inizio=punto):
++        if k not in visti:
++            visti.add(k)
++            coda.append((True, r))
++    MEMORIA[percorso] = coda
++
++
++def leggi(nome, note=(), inizio=0):
++    """(impronta, ora, chiave, voce) per ogni riga buona di un file, dal byte `inizio`; una riga senza ora prende quella della
++    riga prima. In memoria PUNTI dice dove comincia ogni voce: è il punto da cui il ponte riparte (C24 F4).
+     `note` = {impronta: (ora, chiave)} del registro vivo: una riga identica non si interpreta di nuovo (voce None)."""
+-    quando = ''
++    quando, qui, poi = '', 0, inizio
+     try:
+         with open(nome, 'rb') as f:
++            f.seek(inizio)
+             for b in f:
++                qui, poi = poi, poi + len(b)
+                 b = b.rstrip(b'\r\n')
+                 h = hash(b)
+                 if h in note:
+@@ -108,6 +123,7 @@ def leggi(nome, note=()):
+                 if MEMORIA is not None:  # C24 F4: né i campi pesanti che non legge (a flusso restano: registro.py ne usa uno)
+                     for campo in SALTA_CAMPI:
+                         r.pop(campo, None)
++                    PUNTI[id(r)] = qui
+                 if isinstance(r.get('timestamp'), str):
+                     quando = r['timestamp']
+                 yield h, quando, chiave(r, testo.encode('utf-8', 'ignore')), r
+@@ -428,20 +444,21 @@ def pezzi_di_tutti(percorso):
+     return pezzi(percorso, copie=True)
+ 
+ 
+-def pezzi(percorso, copie=False, da=None, a=None, senza=()):
++def pezzi(percorso, copie=False, da=None, a=None, senza=(), visti_mario=None):
+     """(riassunto n., ora, chi, testo) per ogni pezzo del registro, in ordine. Con `da`/`a` (ore ISO) escono solo le
+-    righe con da < ora <= a; le altre aggiornano lo stesso il conto dei riassunti e i nomi degli strumenti."""
+-    nomi, riassunto, visti_mario = {}, 0, {}
++    righe con da < ora <= a; le altre aggiornano lo stesso il conto dei riassunti e i nomi degli strumenti.
++    `visti_mario` = {impronta del testo: (riga, ora)} dei messaggi già usciti, aggiornato qui: il ponte che riparte da metà
++    registro ci mette quelli di prima (C24 F4)."""
++    nomi, riassunto = {}, 0
++    visti_mario = {} if visti_mario is None else visti_mario
+ 
+     def doppione(testo, riga, quando):
+         """C575 A6: lo stesso messaggio dell'utente in coda (queued_command) e in riga user entro 120 s esce una volta."""
+-        try:
+-            t = dt.datetime.fromisoformat(quando.replace('Z', '+00:00'))
+-        except (AttributeError, ValueError):
+-            t = None
+-        prima = visti_mario.get(testo)
+-        visti_mario[testo] = (riga, t)
+-        return bool(prima and prima[0] != riga and t and prima[1] and abs((t - prima[1]).total_seconds()) <= 120)
++        k = hashlib.sha1(testo.encode('utf-8', 'surrogatepass')).hexdigest()
++        prima, t = visti_mario.get(k), _tempo(quando)
++        visti_mario[k] = (riga, quando)
++        t0 = _tempo(prima[1]) if prima and prima[0] != riga else None
++        return bool(t and t0 and abs((t - t0).total_seconds()) <= 120)
+ 
+     for r in righe(percorso, copie):
+         if 'compactMetadata' in r:
+@@ -656,9 +673,10 @@ def esiti_prove(nomi, errore, uscita):
+         return ['✗' if errore else '?'] * len(nomi)
+     return ['✗' if not x else ('?' if errore else '✓') for x in e]
+ 
+-def indice(percorso, da=None, a=None, dir_progetto=None):
++def indice(percorso, da=None, a=None, dir_progetto=None, voci_prima=()):
+     """DI COSA si è parlato nel tratto (da, a]: voci, file, prove, aiutanti, skill, blocchi, domande, salvataggi.
+-    Solo il registro (niente git, niente rete); al massimo TETTO_INDICE caratteri, ultima riga USO_INDICE."""
++    Solo il registro (niente git, niente rete); al massimo TETTO_INDICE caratteri, ultima riga USO_INDICE.
++    `voci_prima` = voci B già viste nelle righe che non sono in memoria (il ponte che riparte da metà registro, C24 F4)."""
+     base = dir_progetto or os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+     rel = lambda x: os.path.relpath(x, base) if os.path.isabs(x) else x
+     chiamate, esiti, rapporti = [], {}, []
+@@ -693,7 +711,7 @@ def indice(percorso, da=None, a=None, dir_progetto=None):
+                 in_coda.add(v)
+     punti = {v: n + 2 * (v in dall_utente) + (v in in_coda) for v, n in conta.items()}  # pezzi diversi, +2 utente, +1 coda
+     voci = sorted(punti, key=lambda v: (-punti[v], -ultimo[v]))
+-    prima = set()
++    prima = set(voci_prima)
+     if da:
+         for _, _, k, t in pezzi(percorso, copie=True, a=da):
+             if k in ('Mario', 'io') or k.startswith('chiamata '):
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 926a1faf..abc52b1a 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -864,7 +864,126 @@ if os.path.exists('/proc/self/io'):
+         r = subprocess.run([sys.executable, '-I', '-c', CONTA, str(HOOK), modo], input=json.dumps({'transcript_path': str(f24)}),
+                            capture_output=True, text=True, env=AMB, cwd=d)
+         volte = int(r.stderr.split()[-1]) / intero
+-        controlla(0.9 < volte < 1.5 and ('non era partito' not in r.stdout) == (pronto_ or modo == 'prima'), f'C24 M2: `{modo}` {"col" if pronto_ else "senza"} ponte pronto → storia e registro letti una volta ({volte:.1f})')
++        # C24 F4: col pronto si parte dalla sua «ripresa» (qui metà registro): meno di una lettura
++        controlla((0.1 < volte < 0.9 if pronto_ else 0.9 < volte < 1.5) and ('non era partito' not in r.stdout) == (pronto_ or modo == 'prima'), f'C24 M2: `{modo}` {"col" if pronto_ else "senza"} ponte pronto → storia e registro letti {"solo in coda" if pronto_ else "una volta"} ({volte:.1f})')
++# C24 F4: `prima` riparte dallo stato del giro prima (voce «ripresa» di ponte-pronto.json) e legge solo il pezzo nuovo del
++# registro. Il metro è sempre la lettura intera: lo stesso registro, in una cartella senza pronto.
++def leggi_p(nome):
++    try:
++        return json.loads((COPIE / nome / 'ponte-pronto.json').read_text(encoding='utf-8'))
++    except (OSError, ValueError):
++        return {}
++
++
++def senza_ora(p):  # `a` è l'ora del lancio, anche in testa all'indice; `ripresa` c'è solo da C24 F4
++    # le parole dell'indice in ordine: le voci a pari punti escono a caso a ogni lancio (ordine di un insieme di testi)
++    return {k: sorted(_re.sub(r'→\d\d/\d\d \d\d:\d\d ·', '→ ·', v).split()) if k == 'indice' else v for k, v in p.items() if k not in ('a', 'ripresa')}
++
++
++def prima_e_byte(nome):
++    r = subprocess.run([sys.executable, '-I', '-c', CONTA, str(HOOK), 'prima'], input=ING(nome + '.jsonl'), capture_output=True, text=True, env=AMB, cwd=d)
++    return int(r.stderr.split()[-1]) if os.path.exists('/proc/self/io') else 0
++
++
++def intera(nome):
++    """Il pronto della lettura intera: stessa storia, stesso diario, nessun pronto."""
++    shutil.rmtree(COPIE / 'intera', ignore_errors=True)
++    shutil.copytree(COPIE / nome, COPIE / 'intera')
++    (COPIE / 'intera' / 'ponte-pronto.json').unlink(missing_ok=True)
++    shutil.copy(d / f'{nome}.jsonl', d / 'intera.jsonl')
++    prima_e_byte('intera')
++    return leggi_p('intera')
++
++
++_id = iter(range(10**6))
++R4 = lambda q, tipo, **k: {'type': tipo, 'uuid': f'r{next(_id)}', 'timestamp': T(q) if len(q) == 5 else f'2026-12-08T{q}Z', **k}
++UM = lambda q, t: R4(q, 'user', origin={'kind': 'human'}, message={'content': t})
++COD = lambda q, t: R4(q, 'attachment', attachment={'type': 'queued_command', 'origin': {'kind': 'human'}, 'prompt': t})
++USA = lambda q, nome_, **k: R4(q, 'assistant', message={'content': [{'type': 'tool_use', 'id': f't{next(_id)}', 'name': nome_, 'input': k}]})
++IO4 = lambda q, t: R4(q, 'assistant', message={'stop_reason': 'end_turn', 'content': [{'type': 'text', 'text': t}]})
++CF4 = lambda q: R4(q, 'system', compactMetadata={'trigger': 'auto'})
++TR1 = [UM('10:00', 'la B7 di ieri'), USA('10:01', 'Write', file_path=str(d / 'app' / 'vecchio.js'), content='x'), USA('10:02', 'Read', file_path=str(d / 'app' / 'letto.js')),
++       USA('10:03', 'mcp__claude-code-remote__set_session_title', title='🧩 📗 Zeta r1 · prova'), USA('10:04', 'Bash', command='python3 -I tools/lavoro.py punto C1 "x"'),
++       {**IO4('10:05', 'PAROLA ANTICA'), 'peso': 'x' * 8_000_000}, *[IO4('10:06', f'r{i} ' + 'y' * 9000) for i in range(9)], UM('10:07', 'secondo'), COD('10:08', 'a cavallo')]
++TR2 = [CF4('10:09'), UM('10:09', 'a cavallo'), IO4('10:10', 'sulla B8'), USA('10:11', 'Write', file_path=str(d / 'app' / 'nuovo.js'), content='x'), COD('10:08:30', 'scritto dopo, ora di prima: B9'),
++       UM('10:12', 'terzo'), IO4('10:13', 'fatto')]
++TR3 = [CF4('10:20'), IO4('10:21', 'la B7, la B8, la B9 e la B10'), USA('10:22', 'Bash', command='git add app/terzo.js'), IO4('10:23', 'ecco'), IO4('10:24', 'fine')]
++scrivi4 = lambda nome, righe_: (d / f'{nome}.jsonl').write_text(''.join(json.dumps(x, ensure_ascii=False) + '\n' for x in righe_), encoding='utf-8')
++
++
++def nuova4(nome):
++    """Una chat con due giri di `prima` già fatti: nel pronto lo stato fino al tratto 2."""
++    shutil.rmtree(COPIE / nome, ignore_errors=True)
++    for righe_ in (TR1, TR1 + TR2):
++        scrivi4(nome, righe_)
++        prima_e_byte(nome)
++
++
++def avvelena(nome, **campi):
++    """Un file finto nelle somme dello stato: se esce dal giro dopo, lo stato è stato usato."""
++    p = leggi_p(nome)
++    if 'ripresa' in p:
++        p['ripresa']['scritti'] = ['app/VELENO.js']
++        p['ripresa'].update({k: v for k, v in campi.items() if k != 'sessione'})
++    p.update({k: v for k, v in campi.items() if k == 'sessione'})
++    (COPIE / nome / 'ponte-pronto.json').write_text(json.dumps(p), encoding='utf-8')
++
++
++nuova4('p4')
++p1 = leggi_p('p4')
++letti4 = prima_e_byte('p4')  # secondo `prima` sullo stesso tratto (riassunto partito e non finito)
++controlla(senza_ora(leggi_p('p4')) == senza_ora(p1) == senza_ora(intera('p4')) and leggi_p('p4').get('ripresa') == p1.get('ripresa')
++          and 'nuove: B8 ·' in p1['indice'] and len(p1['utente']) == 3 and [t for _, t in p1['utente']].count('a cavallo') == 1,
++          f'C24 F4: due `prima` di fila sullo stesso tratto → stesso pronto, niente contato due volte ({p1["utente"]})')
++controlla(letti4 < 4_000_000, f'C24 F4: `prima` sullo stesso tratto legge solo la coda (letti {letti4 / 1e6:.1f} MB su 8,1)')
++scrivi4('p4', TR1 + TR2 + TR3)
++letti4, p3, i3 = prima_e_byte('p4'), leggi_p('p4'), intera('p4')
++controlla(senza_ora(p3) == senza_ora(i3) and {'app/vecchio.js', 'app/nuovo.js', 'app/terzo.js', 'docs/lavori-in-corso/C1-mio.md'} <= set(p3['scritti'])
++          and p3['letti'] == ['app/letto.js'] and 'Voci B nuove: B10 ' in p3['indice'], 'C24 F4: tratto nuovo dallo stato di prima → uguale alla lettura intera '
++          f'(diversi: {[k for k in i3 if senza_ora(i3).get(k) != senza_ora(p3).get(k)]})')
++controlla(letti4 < 4_000_000, f'C24 F4: il tratto nuovo costa solo la coda (letti {letti4 / 1e6:.1f} MB su 8,1)')
++# `dopo` e `dopo2` col pronto presente: dalla coda, e la stessa uscita di quando rileggono tutto (stato tolto dal pronto)
++scrivi4('p4', TR1 + TR2 + TR3 + [CF4('10:30')])
++senza_testa = lambda t: _re.sub(r'\d\d/\d\d \d\d:\d\d: testo ESATTO|· \d\d/\d\d \d\d:\d\d · tratto', '', t)
++lancia('dopoA', ING('p4.jsonl'))  # la prima volta nasce il contatore delle versioni, e git lo vede
++for modo in ('dopo', 'dopo2'):
++    uscite4 = []
++    for con_stato in (True, False):
++        if not con_stato:
++            (COPIE / 'p4' / 'ponte-pronto.json').write_text(json.dumps({k: v for k, v in p3.items() if k != 'ripresa'}), encoding='utf-8')
++        r = subprocess.run([sys.executable, '-I', '-c', CONTA, str(HOOK), modo], input=ING('p4.jsonl'), capture_output=True, text=True, env=AMB, cwd=d)
++        uscite4.append((senza_testa(testo_di(r.stdout)), int(r.stderr.split()[-1])))
++    (COPIE / 'p4' / 'ponte-pronto.json').write_text(json.dumps(p3), encoding='utf-8')
++    controlla(uscite4[0][0] == uscite4[1][0] and RIPIEGO not in uscite4[0][0] and uscite4[0][1] < 4_000_000 < uscite4[1][1],
++              f'C24 F4: `{modo}` col pronto legge solo la coda, stessa uscita ({uscite4[0][1] / 1e6:.1f} MB; senza stato {uscite4[1][1] / 1e6:.1f})')
++# la ricerca a mano non usa lo stato: trova anche le parole del primo tratto
++r = subprocess.run([sys.executable, '-I', str(d / 'tools' / 'cerca-chat.py'), 'PAROLA', 'ANTICA', '--registro', str(d / 'p4.jsonl')], capture_output=True, text=True, env=AMB, cwd=d)
++controlla('ripresa' in leggi_p('p4') and '1 pezzi trovati' in r.stdout and 'PAROLA ANTICA' in r.stdout, 'C24 F4: `cerca-chat.py` a mano cerca ancora in tutta la chat, anche con lo stato salvato')
++# i casi brutti: lo stato non torna → lettura intera e stato riscritto da capo. Il veleno nelle somme dice se è stato usato lo stesso
++TUTTE4 = TR1 + TR2 + TR3
++mezzo = lambda n: (COPIE / n / 'ponte-pronto.json').write_text((COPIE / n / 'ponte-pronto.json').read_text(encoding='utf-8')[:-200], encoding='utf-8')
++cambiata = [{**x, 'message': {**x['message'], 'content': 'SECONDO'}} if (x.get('message') or {}).get('content') == 'secondo' else x for x in TUTTE4]
++for nome4, usa, guasta, righe_ in (
++        ('stato buono (il veleno si vede)', True, lambda n: avvelena(n), TUTTE4),
++        ('pronto mancante', False, lambda n: (COPIE / n / 'ponte-pronto.json').unlink(), TUTTE4),
++        ('pronto di un\'altra sessione', False, lambda n: avvelena(n, sessione='altra'), TUTTE4),
++        ('registro più corto del punto salvato', False, lambda n: avvelena(n), TR1[:3] + TR3),
++        ('impronta diversa (riga cambiata appena prima del punto)', False, lambda n: avvelena(n), cambiata),
++        ('registro ripartito dal confine', False, lambda n: avvelena(n), TR2 + TR3),
++        ('pronto scritto a metà (JSON rotto)', False, lambda n: (avvelena(n), mezzo(n)), TUTTE4),
++        ('versione vecchia del formato', False, lambda n: avvelena(n, formato=0), TUTTE4),
++        ('stato coi campi sbagliati', False, lambda n: avvelena(n, mario={'x': 1}), TUTTE4),
++        ('diario dei riassunti perso', False, lambda n: (avvelena(n, confini=[T('09:00')]), (COPIE / n / 'riassunti.jsonl').unlink()), TUTTE4),
++        ('messaggio di prima riscritto in fondo', False, lambda n: avvelena(n), TUTTE4 + [TR1[0]])):
++    nuova4('p5')
++    guasta('p5')
++    scrivi4('p5', righe_)
++    prima_e_byte('p5')
++    p5, i5 = leggi_p('p5'), intera('p5')
++    veleno, uguali = 'app/VELENO.js' in p5.get('scritti', []), senza_ora(p5) == senza_ora(i5)
++    dopo5 = (p5.get('ripresa') or {}).get('scritti') == (i5.get('ripresa') or {'scritti': None})['scritti'] and 'ripresa' in p5
++    controlla(veleno and not uguali if usa else uguali and not veleno and dopo5, f'C24 F4: {nome4} → {"stato usato" if usa else "lettura intera e stato rifatto"} '
++              f'(veleno {veleno}, uguale {uguali}, stato rifatto {dopo5})')
+ shutil.rmtree(o)
+ shutil.rmtree(c.parent)
+ shutil.rmtree(d)
