@@ -174,5 +174,74 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         json.dump(dict(dati, da=time.time() - 1200), open(ko, 'w', encoding='utf-8'))
     detto = hook('scorta.py', 'msg', prompt='e adesso')
     controlla('SCORTA NON ARRIVA' in detto and 'non riesce' in detto, 'rete giù da 20 minuti: lo dice', detto)
+    # C24 D2 (provato sul Kit 125 non uscito): GitHub rifiuta la scorta per un file; tolto il file, la scorta dopo deve
+    # arrivare. Teneva per genitore la scorta rifiutata, e così restava rifiutata per sempre, anche dopo un push riuscito.
+    def locale():
+        return git(r, 'for-each-ref', '--format=%(objectname)', 'refs/scorta-principale')
+
+    def sopra(vecchia, nuova):
+        return subprocess.run(['git', 'merge-base', '--is-ancestor', vecchia, nuova], cwd=r, capture_output=True).returncode == 0
+
+    def genitori(commit):
+        return git(r, 'rev-list', '--parents', '-n', '1', commit).split()[1:]
+    fermi()
+    git(r, 'remote', 'set-url', 'origin', origine)
+    hook('scorta.py', 'stop')
+    controlla(aspetta(False), 'D2: si parte da una scorta arrivata')
+    buona = in_scorta()[1]
+    gancio_che('while read vecchio nuovo nome; do for c in $(git rev-list "$nuovo" --not --all); do\n'
+               'if git grep -q RIFIUTAMI "$c"; then echo "error: GH013: Repository rule violations found in $c" >&2; exit 1; fi\ndone; done\n')
+    scrivi(r, 'nota.txt', 'RIFIUTAMI\n')
+    for giro in ('uno', 'due'):  # due scorte rifiutate di fila, tutte e due col file
+        fermi()
+        hook('scorta.py', 'msg', prompt=giro)
+        controlla(aspetta(True), f'D2: scorta col file rifiutata ({giro})')
+    fermi()
+    rifiutata = locale()
+    os.remove(os.path.join(r, 'nota.txt'))
+    hook('scorta.py', 'msg', prompt='tolto il file')
+    fermi()
+    controlla(aspetta(False), 'D2: tolto il file, la scorta dopo arriva su GitHub')
+    file, mia = in_scorta()
+    controlla(bool(mia) and 'nota.txt' not in file and 'a.txt' in file, 'D2: arriva intera e senza il file rifiutato', file)
+    controlla(bool(mia) and sopra(buona, mia) and not sopra(rifiutata, mia), "D2: sta sopra l'ultima arrivata, non sopra quella rifiutata",
+              genitori(locale()))
+    controlla('NON ARRIVA' not in hook('scorta.py', 'msg', prompt='e ora'), "D2: e l'avviso finisce")
+    # Il veleno solo nei genitori: una scorta pulita, fatta prima che il rifiuto fosse scritto, ha per genitore quella col file.
+    fermi()
+    controlla(aspetta(False), 'D2: scorta arrivata prima del secondo caso')
+    buona = in_scorta()[1]
+    scrivi(r, 'nota.txt', 'RIFIUTAMI\n')
+    hook('scorta.py', 'stop')
+    controlla(aspetta(True), 'D2: scorta col file rifiutata (secondo caso)')
+    fermi()
+    os.remove(os.path.join(r, 'nota.txt'))
+    os.remove(ko)  # come se il rifiuto non fosse ancora stato scritto
+    hook('scorta.py', 'stop')
+    controlla(aspetta(True), 'D2: la scorta pulita con la rifiutata per genitore è rifiutata anche lei')
+    fermi()
+    figlia = locale()
+    for _ in range(2):  # niente di nuovo nella cartella: prima rimandava per sempre la stessa scorta
+        hook('scorta.py', 'stop')
+        fermi()
+    controlla(aspetta(False) and bool(in_scorta()[1]), 'D2: veleno solo nei genitori, cartella ferma: la scorta riparte e arriva')
+    controlla(sopra(buona, locale()) and not sopra(figlia, locale()), "D2: e sta sopra l'ultima arrivata", genitori(locale()))
+    # Con un invio ancora in corso la catena NON riparte: quella scorta potrebbe arrivare, e la nuova non le starebbe sopra.
+    scrivi(r, 'nota.txt', 'RIFIUTAMI\n')
+    hook('scorta.py', 'stop')
+    controlla(aspetta(True), 'D2: scorta col file rifiutata (terzo caso)')
+    fermi()
+    prima_di, scrivo = locale(), scrivi(r, 'b.txt', 'quattro\n')
+    import fcntl
+    with open(os.path.join(r, '.git', 'scorta-spinta.lucchetto'), 'a') as tengo:
+        fcntl.flock(tengo, fcntl.LOCK_EX)
+        hook('scorta.py', 'stop')
+        controlla(prima_di in genitori(locale()), 'D2: invio in corso: la catena resta com\'è', genitori(locale()))
+    fermi()
+    os.remove(os.path.join(r, 'nota.txt'))
+    for _ in range(2):
+        hook('scorta.py', 'stop')
+        fermi()
+    controlla(aspetta(False) and bool(in_scorta()[1]), 'D2: finito l\'invio e tolto il file, riparte e arriva')
 print(f'ERRORI: {errori}' if errori else f'OK scorta-chiavi: {fatti} controlli')
 sys.exit(1 if errori else 0)
