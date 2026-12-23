@@ -1,8 +1,7 @@
-# Ultima risposta di Claude (23/12/2026 18:16 ora italiana)
+# Ultima risposta di Claude (23/12/2026 19:00 ora italiana)
 
-Stesso lavoro (C24, voce «b 446 1»): il controllo di fine turno che rallentava con la chat ora legge solo il pezzo nuovo della conversazione. Su questa chat passa da circa 2 secondi a 0,05 a ogni fine turno, e non cresce più. Stesso risultato di prima sui dati veri; salvato su GitHub.
+Stessa voce delle 16:20: ho letto nel piano perché 12 richieste su 27 risultano ferme. Non le blocca un guasto: è l'ordine che avevo scelto io il 22/12, cioè prima la certezza che il kit funziona in tutti e 5 i progetti, poi il resto. Oggi quella certezza passa da due cose tue: la risposta alla B448 qui sotto, e poi una riga da incollare in EdilCannas e Pronti in Tavola (B432). Salvato su GitHub.
 
-Continuo da solo con la prossima: le foto mandate senza parole, che oggi restano come messaggi da chiudere a mano.
+Resta da controllare, una per una, se qualcuna di quelle richieste è già fatta e aspetta solo di arrivare col kit; riparto da lì quando torna l'aiutante della rilettura, ancora al lavoro.
 
-**🔁 ANCORA APERTA · B448 · come far arrivare il Kit 125 nei tuoi 5 progetti. A cosa serve: un aiutante ha rifatto l'arrivo del kit in…**
-- 1 · Il Kit 125 esce senza il pezzo che cambia la …
+**🔁 …
