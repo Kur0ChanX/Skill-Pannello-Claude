@@ -1,12 +1,9 @@
-# Ultima risposta di Claude (23/12/2026 20:31 ora italiana)
+# Ultima risposta di Claude (23/12/2026 20:47 ora italiana)
 
-Voce presa: la tua «verifica anche tutto quello rimasto indietro…» (16:20 e 20:19). L'aiutante ha finito e ho la risposta.
+Ho capito: «b448 1» = il Kit 125 esce senza il pezzo che cambia la guardia, così arriva da solo in tutti i progetti.
 
 ✅ FATTO
-**La risposta alla tua domanda:** quando scrivi mentre la chat lavora, il messaggio va in coda. Non si perde e il lavoro non si interrompe. Misurato su questa chat: 131 casi su 132.
-
-L'aiutante ha però trovato 6 difetti veri. I tre che contano:
-
-| Difetto | Cosa vedi tu | Stato |
-|---|---|---|
-| Dopo un riassunto la chat può ripartire da una tua richiesta vecchia di giorni | Sembra aver dimenticato l'ultima cosa detta | Qui non è ancora successo, ma è vicino. In …
+- **La guardia è tornata com'era.** Il controllo che ferma le chiavi al commit non è perso: aspetta in una proposta, da decidere insieme all'altra che tocca la guardia.
+- **Chiusi gli ultimi 2 difetti del Kit 125 (9 su 9).** Tutti e due erano nel salvataggio automatico (la **scorta**, cioè la copia che il kit manda da solo su GitHub):
+  - Un file rinominato e poi riempito con una chiave finiva su GitHub. Ora resta fuori.
+  - Con tantissimi file nuovi insieme, dopo 3 …
