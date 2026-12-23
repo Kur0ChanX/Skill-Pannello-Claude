@@ -1,14 +1,12 @@
-# Ultima risposta di Claude (23/12/2026 09:29 ora italiana)
+# Ultima risposta di Claude (23/12/2026 10:31 ora italiana)
 
-✅ **FATTO**
+Voce presa dalla coda: **la regola su Fable e Opus**. Come regola va bene e c'è già, ma non è ancora al massimo.
 
-**Il programma del giro di notte per il kit esiste e funziona.** L'ho lanciato qui: 3 minuti, senza rete e solo su copie del progetto. Non è ancora sul tuo NZXT.
+**La misura:** ho guardato 1096 risposte di Fable in questa chat, dal 18 dicembre. Circa due terzi dei token che ha riletto sono andati in lavoro semplice: ricerche, salvataggi, prove, titoli. È una stima, fatta guardando che comando lanciava.
 
-Ha letto da solo la lista vera dei pezzi: 915, comprese le singole righe delle regole.
+**I 5 buchi trovati:**
 
-| Esito | Quanti | Cosa vuol dire |
-|---|---|---|
-| 🟢 a posto | 409 | file, controlli automatici, divieti e tutte le 94 prove |
-| 🔴 guasti | 2 | una skill del kit rimanda a due skill che esistono solo in RVC |
-| ⚫ scoperti | 44 | nessuno li prova ancora |
-| 🟡 a parole | 460 | regole che solo Claude può seguire: il PC non può …
+| Oggi | Come lo cambierei |
+|---|---|
+| Se restano meno di 3 passi semplici, li fa Fable | Li passa subito a un aiutante Opus |
+| Fable guarda un lavoro alla volta | Appena la accendi vede tutti i pezzi difficili …
