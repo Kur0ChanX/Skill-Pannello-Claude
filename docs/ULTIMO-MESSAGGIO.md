@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (23/12/2026 20:20 ora italiana)
+# Ultimo messaggio di Mario (23/12/2026 20:32 ora italiana)
 
-Mi raccomando, quando la regola in continua da solo, non lasciare domande indietro e tu continui da solo, nel senso, se lui deve continuare da solo fin quanto riesce, poi fin quanto riesce autonomamente, poi quando si ferma solo quando mi deve fare una domanda importante, allora si ferma e mi lascia la domanda in fondo, o le domande, ecco. Però non può farmi una domanda e continuare, perché sennò così me le perdo. E le domande devono essere domande importanti, che tocca a me scegliere, importanti per l'applicazione, per le scelte, insomma. Non spostare un tasto di 5 centimetri, ecco, questo voglio dirti. È un esempio a caso, questo.
+b448 1
