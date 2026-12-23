@@ -5,6 +5,7 @@
 # prova del kit può essere rossa per un file che è solo del progetto.
 # Solo nella casa del kit. Uso: python3 -I tools/test-prove-nel-finto.py · 0 = verde, 1 = rosso.
 import concurrent.futures
+import json
 import os
 import re
 import subprocess
@@ -31,10 +32,30 @@ def ospite(finto, vecchio):
     for p, testo in (('tools/ospite.py', doppia), ('.claude/hooks/ospite.py', doppia), ('.claude/skills/ospite/SKILL.md', skill + vecchio),
                      ('tools/ospite/vecchio.md', vecchio), ('docs/ospite.md', vecchio),
                      ('tools/ospite/pagina.mjs', ''.join(f'// {r}\n' for r in vecchio.splitlines()))):
-        p = os.path.join(finto, p)
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, 'w', encoding='utf-8') as f:
-            f.write(testo)
+        scrivi(finto, p, testo)
+    # C24 F1k (23/12, resto di E99, provato da un aiutante: Kit 125 annullato per questi): file SUOI scritti male. Un programma che non
+    # si legge, una chiamata a git che il kit vieta nei suoi, difese senza esempi, con l'esempio sbagliato, monche, lente.
+    scrivi(finto, 'tools/ospite-rotto.py', 'def a_meta(:\n    return\n')
+    scrivi(finto, '.claude/hooks/ospite-rotto.py', 'questo non è python (\n')
+    scrivi(finto, '.claude/hooks/ospite-git.py', 'import subprocess\n\nsubprocess.run(["git", "-c", "core.quotepath=off", "status"], capture_output=True, text=True)\n')
+    try:
+        with open(os.path.join(finto, '.claude', 'progetto.json'), encoding='utf-8') as f:
+            suo = json.load(f)
+    except (OSError, ValueError):
+        suo = {}
+    suo['difese'] = list(suo.get('difese') or []) + [
+        {'id': 'rilascio', 'schema': 'npm publish', 'messaggio': 'Si rilascia dal robot.'},
+        {'id': 'storta', 'schema': 'npm unpublish', 'messaggio': 'Mai.', 'blocca': ['tutt\'altro'], 'passa': ['npm unpublish x']},
+        {'id': 'monca', 'schema': 'abc'},
+        {'id': 'lenta', 'schema': '(a+)+$', 'messaggio': 'Lenta.', 'blocca': ['aaa']}]
+    scrivi(finto, '.claude/progetto.json', json.dumps(suo, ensure_ascii=False, indent=1) + '\n')
+
+
+def scrivi(finto, p, testo):
+    p = os.path.join(finto, p)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(testo)
 
 
 def giro(radice, prove):
@@ -63,7 +84,9 @@ VECCHIO = '\n'.join(r[1:] for r in subprocess.run(['git', 'diff', base, '--', '.
                                                  capture_output=True, text=True, errors='replace').stdout.splitlines() if re.match(r'-(?!--)', r)) + '\n'
 girano = [f'tools/{n}' for n in os.listdir(os.path.join(RADICE, 'tools')) if re.fullmatch(r'test-[\w-]+\.py', n)
           and re.search(r'os\.walk|glob\.|listdir', open(os.path.join(RADICE, 'tools', n), encoding='utf-8').read())]
-prove = sorted({p for p in toccate + sporche + girano if re.fullmatch(r'tools/test-[\w-]+\.py', p)})
+# quelle che leggono un file che il progetto scrive di suo (le sue difese): sempre
+SUOI = ['tools/test-guardia.py', 'tools/test-kit-check.py']
+prove = sorted({p for p in toccate + sporche + girano + SUOI if re.fullmatch(r'tools/test-[\w-]+\.py', p)})
 rosse = giro(RADICE, prove)
 for p, riga in rosse:
     print(f'ROSSA nel progetto finto: {p} · {riga}')
