@@ -1,0 +1,51 @@
+## d529d2f6 16/12 10:33 E37: limite settimanale di Fable finito (parole di Mario, cause, difesa); motore di base Opus; C15 chiusa · punto 2385b528 · rossi 1
+   + C15: promessa tolta da Da fare e mai scritta fra le finite (
+## 40da7790 16/12 16:36 B34 = 1: si aspetta il ritorno di Fable; sveglia domenica 20/12 14:10 e promessa C15; C13 in pausa · punto 2385b528 · rossi 0
+   - C15: promessa tolta da Da fare e mai scritta fra le finite (
+## e47f483e 22/12 00:02 Kit: giro del passato alla prima installazione e piano di lavoro all'avvio (C16) · punto 684faf6d · rossi 3
+   + FINITA «21/12 · C17 · Il rimedio ai messaggi doppi (Kit 93) arriva negli altri p
+   + FINITA «21/12 · C17 · Via ogni passaggio di consegne dal kit (Mario 21/12 15:52,
+   + FINITA «C18 | Titolo «Casa del Kit» con gli spazi: fatto il 18/12 (scheda 53 in 
+## d5c2b96e 22/12 01:52 C14: un motore nuovo senza prezzo non ferma le misure e si fa notare (E73); C19: Kit 103 uscito, voci chiuse · punto 684faf6d · rossi 6
+   + FINITA «22/12 · C17 · **Durata dei giri dai giri veri** (B384 = 1): `tools/scegl
+   + FINITA «22/12 · C19 · **Niente schede qui** (B386 = 1): `"pagina_da_fare": "altr
+   + FINITA «22/12 · C19 · **Tre ritocchi** (B385 = tutti e tre): a) un controllo che
+## 04cb30c0 22/12 10:32 C17: pannello 0.11.2 e Kit 113 fuori; C20: domanda sul disegno · punto 684faf6d · rossi 7
+   + FINITA «22/12 · C17 · **Pannello Sessioni 0.11.2 nel repo pubblico** (B381 passo
+## f710291b 23/12 00:15 C19 C17: Kit 123 fuori, voci chiuse con la prova · punto 684faf6d · rossi 11
+   + FINITA «23/12 00:00 · C19 · **Revisione con un aiutante Opus «extra»** (📋 Mario 
+   + FINITA «23/12 00:05 · C19 · **Cosa leggo o ripenso per niente** (📋 Mario 23/12 0
+   + FINITA «23/12 00:43 · C19 · **Secondo aiutante per chiudere bene** (📋 Mario 23/1
+   + FINITA «23/12 00:46 · C19 · **Kit 123 finito e fuori subito, e niente più attese
+## 8febf8e9 23/12 00:35 C19: voce dei conflitti chiusa, resta la misura · punto 684faf6d · rossi 12
+   + FINITA «22/12 22:33 · C19 · **Conflitti trovati da me, per momento** (📋 Mario 22
+## 6ab73cfd 23/12 07:35 C14 C16 C17: tre voci finite chiuse, prossimo lavoro scelto · punto 684faf6d · rossi 15
+   + FINITA «22/12 · C16 · **Lista «aperte» e controllo di chiusura** (B426 = 1; 📋 Ma
+   + FINITA «22/12 · C17 · **Kit 111 con l'indirizzo nuovo, e ponte sull'indirizzo ve
+   + FINITA «22/12 · C19 · **Secondo gruppo di correzioni** (📋 Mario 22/12 23:24 «sì,
+## 5c5a0857 23/12 07:41 C14: ripartenze care studiate e scartate, soglia 300 mila confermata · punto 684faf6d · rossi 16
+   + FINITA «22/12 · C14 · **Ripartenze care delle chat lunghe** (misura di RVC, voce
+## d4cf45c6 23/12 07:46 C16: domanda B435, controllo settimanale delle richieste; C19: giro 2 chiuso · punto 684faf6d · rossi 17
+   + FINITA «22/12 · C19 · **Controllo generale del kit, giro 2** (📋 Mario 22/12 21:3
+== OGGI
+righe «- » 67 con segno Lo vedi 21
+  niente Visto | - 22/12 · C19 · **Controllo generale del kit, giro 2** (📋 Mario 22/12 21
+  niente Visto | - 22/12 · C14 · **Ripartenze care delle chat lunghe** (misura di RVC, vo
+  niente Visto | - 22/12 · C19 · **Secondo gruppo di correzioni** (📋 Mario 22/12 23:24 «s
+  niente Visto | - 22/12 · C16 · **Lista «aperte» e controllo di chiusura** (B426 = 1; 📋 
+  niente Visto | - 22/12 · C17 · **Kit 111 con l'indirizzo nuovo, e ponte sull'indirizzo 
+  niente Visto | - 22/12 22:33 · C19 · **Conflitti trovati da me, per momento** (📋 Mario 
+  niente Visto | - 23/12 00:00 · C19 · **Revisione con un aiutante Opus «extra»** (📋 Mari
+  niente Visto | - 23/12 00:46 · C19 · **Kit 123 finito e fuori subito, e niente più atte
+  ha «Visto» senza prova valida | - 23/12 00:43 · C19 · **Secondo aiutante per chiudere bene** (📋 Mario 23
+  niente Visto | - 23/12 00:05 · C19 · **Cosa leggo o ripenso per niente** (📋 Mario 23/12
+  ha «Visto» senza prova valida | - 22/12 · C17 · **Pannello Sessioni 0.11.2 nel repo pubblico** (B381 pas
+  niente Visto | - C18 | Titolo «Casa del Kit» con gli spazi: fatto il 18/12 (scheda 53 i
+  niente Visto | - 21/12 · C17 · Via ogni passaggio di consegne dal kit (Mario 21/12 15:5
+  niente Visto | - 21/12 · C17 · Il rimedio ai messaggi doppi (Kit 93) arriva negli altri
+  niente Visto | - 22/12 · C17 · **Durata dei giri dai giri veri** (B384 = 1): `tools/sce
+  niente Visto | - 22/12 · C19 · **Tre ritocchi** (B385 = tutti e tre): a) un controllo c
+  niente Visto | - 22/12 · C19 · **Niente schede qui** (B386 = 1): `"pagina_da_fare": "al
+voci 👁 mai avute 40 aperte oggi 33
+  non nelle finite: C8 · nominata in Da fare: True · titolo trovato: True · Risparmio di token senza perdere lucidit · ultima volta in 91d71047
+  non nelle finite: C12 · nominata in Da fare: True · titolo trovato: True · Preferenze v51 · ultima volta in 2e99212b

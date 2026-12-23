@@ -1,0 +1,420 @@
+diff --git a/.claude/hooks/cancello-fatto.py b/.claude/hooks/cancello-fatto.py
+index d01b50f6..87064c3f 100644
+--- a/.claude/hooks/cancello-fatto.py
++++ b/.claude/hooks/cancello-fatto.py
+@@ -312,6 +312,13 @@ def file_tolti(progetto):
+ def promesse_rotte(progetto):
+     """C469 M9 (E309): commit che tocca Da fare → lo stesso controllo di test-promesse, subito e non al giro."""
+     toccati = git_righe(progetto, 'diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD')
++    try:  # C24 F1: anche i commit prima, dall'ultimo controllo in ordine (due commit in un comando: HEAD è solo il secondo)
++        with open(os.path.join(progetto, '.git', 'promesse-controllate'), encoding='utf-8') as f:
++            segnato = f.read().strip()
++        if re.fullmatch(r'[0-9a-f]{40,64}', segnato):  # come promesse.py: un segno sporco vale come segno mancante
++            toccati += git_righe(progetto, 'diff', '--name-only', segnato, 'HEAD', '--', *DA_FARE_FILE)
++    except (OSError, ValueError):
++        pass
+     if not any(t in DA_FARE_FILE for t in toccati):
+         return []
+     hook = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'promesse.py')
+diff --git a/.claude/hooks/foto-check.py b/.claude/hooks/foto-check.py
+index 54f34870..16c9282c 100644
+--- a/.claude/hooks/foto-check.py
++++ b/.claude/hooks/foto-check.py
+@@ -114,16 +114,26 @@ def _git(radice, *argomenti):
+         return None
+ 
+ 
+-def file_grafica(radice):
+-    """I file della grafica: la voce «grafica» di `.claude/progetto.json` (elenco di cartelle o file), sennò `app/src`,
+-    sennò stile e pagine dovunque siano."""
++def voce_grafica(radice):
++    """→ (elenco, avviso): la voce «grafica» di `.claude/progetto.json`. Un testo solo vale come elenco di una voce; una voce
++    che non è testo né elenco di testi non vale, e si dice (C24 F1: era ignorata in silenzio)."""
+     try:
+         with open(os.path.join(radice, '.claude', 'progetto.json'), encoding='utf-8') as f:
+             sue = json.load(f).get('grafica')
+     except (OSError, ValueError, AttributeError):
+         sue = None
+-    sue = [x for x in sue if isinstance(x, str) and x.strip()] if isinstance(sue, list) else []
+-    for dove in (sue, GRAFICA, GRAFICA_OVUNQUE):
++    if isinstance(sue, str):
++        sue = [sue]
++    if sue is not None and not (isinstance(sue, list) and all(isinstance(x, str) for x in sue)):
++        return [], (f'⚠️ .claude/progetto.json › "grafica" è scritta male ({json.dumps(sue, ensure_ascii=False)[:80]}) e non vale: '
++                    'uso le cartelle di serie. Forma giusta, un elenco di cartelle o file: "grafica": ["web", "public/css"]')
++    return [x for x in sue or [] if x.strip()], ''
++
++
++def file_grafica(radice):
++    """I file della grafica: la voce «grafica» di `.claude/progetto.json` (elenco di cartelle o file), sennò `app/src`,
++    sennò stile e pagine dovunque siano."""
++    for dove in (voce_grafica(radice)[0], GRAFICA, GRAFICA_OVUNQUE):
+         elenco = dove and _git(radice, 'ls-files', '-com', '--exclude-standard', '--', *dove)
+         if elenco:
+             return set(elenco.splitlines())
+@@ -243,7 +253,10 @@ def main():
+         problemi.append('foto «prima» e «dopo» separate: sul telefono sembrano uguali (E313). Manda UN confronto: '
+                         'python3 -I tools/confronta-foto.py <prima> <dopo> [uscita] --testo "cosa guardare"')
+     radice = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
++    avviso = ''
+     if os.path.isdir(os.path.join(radice, '.git')):
++        if any(not NON_APP.search(n) for n in nomi):
++            avviso = voce_grafica(radice)[1]
+         storte = foto_non_misurate(file, radice)
+         if storte:
+             cambio = time.strftime('%d/%m %H:%M', time.localtime(ultimo_cambio_grafica(radice)))
+@@ -252,8 +265,10 @@ def main():
+                             '(o le prove centrature), correggi gli storti, rifai la foto. Non è una foto dell\'app: '
+                             '«nonapp» nel nome del file. La grafica sta in altre cartelle: elencale in .claude/progetto.json › "grafica"')
+     if problemi:
+-        print('FOTO BLOCCATA (skill foto, E294 E313): ' + ' · '.join(problemi), file=sys.stderr)
++        print('FOTO BLOCCATA (skill foto, E294 E313): ' + ' · '.join(problemi + [avviso] * bool(avviso)), file=sys.stderr)
+         return 2
++    if avviso:  # la foto parte: l'avviso arriva alla chat senza fermarla
++        print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'additionalContext': avviso}}, ensure_ascii=False))
+     return 0
+ 
+ 
+diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
+index 1c75f2be..7fa089d1 100644
+--- a/.claude/hooks/promesse.py
++++ b/.claude/hooks/promesse.py
+@@ -15,7 +15,8 @@ Tre modi:
+       (.git/promesse-viste.json).
+   --aperte     le voci con 👁, una per riga (avvio, prima di ogni versione); --breve: una riga sola.
+   --lotto [N]  le N più vecchie (di base 10) pronte per il lotto a Mario (skill domande «Lavori aperti e chat», C469 B5).
+-  --controlla  ogni voce con 👁 ha «Lo vedi» e «prova»; ogni voce finita con 👁 ha «Visto da Mario» con la prova.
++  --controlla  ogni voce con 👁 ha «Lo vedi» e «prova»; ogni voce finita con 👁 ha «Visto da Mario» con la prova;
++      nessuna promessa sparita dall'ultimo controllo in ordine (.git/promesse-controllate).
+ Secondo giro (`stop_hook_active`), progetto senza Da fare, qualunque errore: silenzio, uscita 0.
+ Prova: python3 -I tools/test-promesse.py
+ """
+@@ -29,6 +30,7 @@ import sys
+ 
+ DA_FARE = os.path.join('docs', 'DA-FARE.md')
+ FATTE = os.path.join('docs', 'DA-FARE-FATTE.md')
++CONTROLLATE = os.path.join('.git', 'promesse-controllate')  # il punto fermo di `perse` (C24 F1); lo legge anche cancello-fatto.py
+ SEGNO = re.compile(r'👁\s*Lo vedi', re.I)  # 👁 da solo può avere altri significati (es. Visione)
+ SEGNO_FINITA = re.compile(r'👁\s*(?:Lo vedi|Visto)', re.I)
+ 
+@@ -140,11 +142,58 @@ def numero_voce(v):
+     return int(cifre) if cifre else 10**9
+ 
+ 
+-def prima(progetto, rel):
+-    """Il file com'era prima dell'ultimo commit; None = non si sa. Letto come fa `leggi` (stessa codifica, stesso «�»),
++def git_ok(progetto, *argomenti):
++    """L'uscita di un comando git riuscito, sennò None."""
++    try:
++        r = subprocess.run(['git', *argomenti], cwd=progetto, capture_output=True, text=True, errors='replace', timeout=5)
++    except (OSError, subprocess.TimeoutExpired):
++        return None
++    return r.stdout.strip() if not r.returncode else None
++
++
++def punto_fermo(progetto):
++    """L'ultimo commit controllato senza promesse perse, sennò quello prima di HEAD (contenitore nuovo, ramo cambiato).
++    Col solo «commit prima», due commit in un comando nascondevano per sempre la promessa tolta dal primo (C24 F1)."""
++    try:
++        with open(os.path.join(progetto, CONTROLLATE), encoding='utf-8') as f:
++            segnato = f.read().strip()
++    except (OSError, ValueError):
++        segnato = ''
++    if re.fullmatch(r'[0-9a-f]{40,64}', segnato) and git_ok(progetto, 'merge-base', '--is-ancestor', segnato, 'HEAD') is not None \
++            and git_ok(progetto, 'cat-file', '-e', f'{segnato}:{DA_FARE}') is not None:
++        return segnato
++    return 'HEAD~1'
++
++
++def segna(progetto, commit):
++    try:
++        with open(os.path.join(progetto, CONTROLLATE), 'w', encoding='utf-8') as f:
++            f.write(commit + '\n')
++    except OSError:
++        pass  # senza segno si confronta col commit prima
++
++
++def segna_controllato(progetto):
++    """Niente di perso fin qui: il punto fermo va a HEAD. Solo se i due file sul disco sono quelli di HEAD: il controllo
++    legge il disco, e una correzione non ancora salvata non mette a posto il commit."""
++    testa = git_ok(progetto, 'rev-parse', '--verify', 'HEAD')
++    if testa and git_ok(progetto, '--no-optional-locks', 'status', '--porcelain', '--', DA_FARE, FATTE) == '':
++        segna(progetto, testa)
++
++
++def semina(progetto):
++    """All'avvio di un contenitore nuovo il segno manca: parte dal commit prima di HEAD, se ha già il Da fare."""
++    if not os.path.exists(os.path.join(progetto, CONTROLLATE)):
++        r = git_ok(progetto, 'rev-parse', 'HEAD~1', f'HEAD~1:{DA_FARE}')
++        if r:
++            segna(progetto, r.split()[0])
++
++
++def prima(progetto, rel, punto='HEAD~1'):
++    """Il file com'era al punto fermo; None = non si sa. Letto come fa `leggi` (stessa codifica, stesso «�»),
+     così prima e dopo si confrontano alla pari."""
+     try:
+-        r = subprocess.run(['git', 'show', f'HEAD~1:{rel}'], cwd=progetto, capture_output=True, text=True,
++        r = subprocess.run(['git', 'show', f'{punto}:{rel}'], cwd=progetto, capture_output=True, text=True,
+                            encoding='utf-8', errors='replace', timeout=5)
+     except (OSError, subprocess.TimeoutExpired):
+         return None
+@@ -152,8 +201,9 @@ def prima(progetto, rel):
+ 
+ 
+ def perse(progetto):
+-    """L'ultimo commit ha tolto una promessa da Da fare senza scrivere com'è finita, o l'ha chiusa in un elenco senza prova."""
+-    vecchio, finite_prima = prima(progetto, DA_FARE), prima(progetto, FATTE)
++    """Dal punto fermo a qui: promesse tolte da Da fare senza scrivere com'è finita, o chiuse in un elenco senza prova."""
++    punto = punto_fermo(progetto)
++    vecchio, finite_prima = prima(progetto, DA_FARE, punto), prima(progetto, FATTE, punto)
+     if vecchio is None:
+         return []
+     fare, finite = leggi(progetto, DA_FARE) or '', leggi(progetto, FATTE) or ''
+@@ -199,7 +249,10 @@ def controlla(progetto):
+         cosa = ' '.join(c[1:2])
+         if SEGNO_FINITA.search(cosa) and not VISTO.search(cosa):
+             difetti.append(f'{c[0]} finita senza «👁 Visto da Claude: <data> · <foto in archivio/, giro o commit>» (o «Visto da Mario»)')
+-    return difetti + perse(progetto)
++    tolte = perse(progetto)
++    if not tolte:  # sennò il punto fermo resta dov'è, e l'avviso torna finché la promessa non è a posto
++        segna_controllato(progetto)
++    return difetti + tolte
+ 
+ 
+ def frasi_promesse(testo):
+@@ -367,6 +420,7 @@ def main():
+             print(f'{i}. {v["n"]} · {v["titolo"]} · lo vedi: {v["dove"]} · prova: {v["prova"]} · {v["chi"]}')
+         return 0
+     if '--aperte' in sys.argv:
++        semina(progetto)
+         voci = aperte(progetto)
+         if '--breve' in sys.argv:
+             if voci:
+diff --git a/kit/hooks/foto-check.py b/kit/hooks/foto-check.py
+index 54f34870..16c9282c 100644
+--- a/kit/hooks/foto-check.py
++++ b/kit/hooks/foto-check.py
+@@ -114,16 +114,26 @@ def _git(radice, *argomenti):
+         return None
+ 
+ 
+-def file_grafica(radice):
+-    """I file della grafica: la voce «grafica» di `.claude/progetto.json` (elenco di cartelle o file), sennò `app/src`,
+-    sennò stile e pagine dovunque siano."""
++def voce_grafica(radice):
++    """→ (elenco, avviso): la voce «grafica» di `.claude/progetto.json`. Un testo solo vale come elenco di una voce; una voce
++    che non è testo né elenco di testi non vale, e si dice (C24 F1: era ignorata in silenzio)."""
+     try:
+         with open(os.path.join(radice, '.claude', 'progetto.json'), encoding='utf-8') as f:
+             sue = json.load(f).get('grafica')
+     except (OSError, ValueError, AttributeError):
+         sue = None
+-    sue = [x for x in sue if isinstance(x, str) and x.strip()] if isinstance(sue, list) else []
+-    for dove in (sue, GRAFICA, GRAFICA_OVUNQUE):
++    if isinstance(sue, str):
++        sue = [sue]
++    if sue is not None and not (isinstance(sue, list) and all(isinstance(x, str) for x in sue)):
++        return [], (f'⚠️ .claude/progetto.json › "grafica" è scritta male ({json.dumps(sue, ensure_ascii=False)[:80]}) e non vale: '
++                    'uso le cartelle di serie. Forma giusta, un elenco di cartelle o file: "grafica": ["web", "public/css"]')
++    return [x for x in sue or [] if x.strip()], ''
++
++
++def file_grafica(radice):
++    """I file della grafica: la voce «grafica» di `.claude/progetto.json` (elenco di cartelle o file), sennò `app/src`,
++    sennò stile e pagine dovunque siano."""
++    for dove in (voce_grafica(radice)[0], GRAFICA, GRAFICA_OVUNQUE):
+         elenco = dove and _git(radice, 'ls-files', '-com', '--exclude-standard', '--', *dove)
+         if elenco:
+             return set(elenco.splitlines())
+@@ -243,7 +253,10 @@ def main():
+         problemi.append('foto «prima» e «dopo» separate: sul telefono sembrano uguali (E313). Manda UN confronto: '
+                         'python3 -I tools/confronta-foto.py <prima> <dopo> [uscita] --testo "cosa guardare"')
+     radice = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
++    avviso = ''
+     if os.path.isdir(os.path.join(radice, '.git')):
++        if any(not NON_APP.search(n) for n in nomi):
++            avviso = voce_grafica(radice)[1]
+         storte = foto_non_misurate(file, radice)
+         if storte:
+             cambio = time.strftime('%d/%m %H:%M', time.localtime(ultimo_cambio_grafica(radice)))
+@@ -252,8 +265,10 @@ def main():
+                             '(o le prove centrature), correggi gli storti, rifai la foto. Non è una foto dell\'app: '
+                             '«nonapp» nel nome del file. La grafica sta in altre cartelle: elencale in .claude/progetto.json › "grafica"')
+     if problemi:
+-        print('FOTO BLOCCATA (skill foto, E294 E313): ' + ' · '.join(problemi), file=sys.stderr)
++        print('FOTO BLOCCATA (skill foto, E294 E313): ' + ' · '.join(problemi + [avviso] * bool(avviso)), file=sys.stderr)
+         return 2
++    if avviso:  # la foto parte: l'avviso arriva alla chat senza fermarla
++        print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'additionalContext': avviso}}, ensure_ascii=False))
+     return 0
+ 
+ 
+diff --git a/tools/test-cancello-fatto.py b/tools/test-cancello-fatto.py
+index b75d26e0..05e5d7c5 100644
+--- a/tools/test-cancello-fatto.py
++++ b/tools/test-cancello-fatto.py
+@@ -248,6 +248,36 @@ try:
+     subprocess.run(git + ["commit", "-q", "-m", "altro"], cwd=progetto, check=True)
+     scrivi(progetto, "docs/DA-FARE.md", "# Da fare\n| C312 | 🔴 **Schede** 👁 Lo vedi: Inizio | Claude | adesso |\n")
+     controlla("E309" not in sguardo({"command": "git commit -qm x"}), "commit che non tocca Da fare = niente controllo")
++    # C24 F1: due commit in un comando solo, il primo toglie una promessa: HEAD è il secondo, l'avviso arriva lo stesso.
++    giusta = "# Da fare\n| C312 | 🔴 **Schede** 👁 Lo vedi: Inizio · prova: foto | Claude | adesso |\n"
++    scrivi(progetto, "docs/DA-FARE.md", giusta + "| C313 | **Orari** 👁 Lo vedi: Inizio · prova: foto | Claude | dopo |\n")
++    subprocess.run(git + ["commit", "-qam", "due promesse"], cwd=progetto, check=True)
++    controlla("E309" not in sguardo({"command": "git commit -qam x"}), "due promesse in ordine = niente avviso")
++    scrivi(progetto, "docs/DA-FARE.md", giusta)
++    subprocess.run(git + ["commit", "-qam", "tolta"], cwd=progetto, check=True)
++    subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "un altro"], cwd=progetto, check=True)
++    due = sguardo({"command": "git commit -qam tolta && git commit -q --allow-empty -m 'un altro'"})
++    controlla("E309" in due and "C313: promessa tolta" in due, "F1: promessa tolta nel primo di due commit = avviso", due)
++    scrivi(progetto, "docs/DA-FARE-FATTE.md", "# Finite\n- C313 · **Orari** 👁 Visto da Claude: 23/12 · archivio/C313/a.png\n")
++    subprocess.run(git + ["add", "docs"], cwd=progetto, check=True)
++    subprocess.run(git + ["commit", "-qm", "scritta"], cwd=progetto, check=True)
++    controlla("E309" not in sguardo({"command": "git commit -qm x"}), "F1: scritta fra le finite = l'avviso smette")
++    # C24 F1: un segno sporco vale come segno mancante: si guarda solo HEAD, niente arriva a git e niente si rompe.
++    segno, spia = os.path.join(progetto, ".git", "promesse-controllate"), os.path.join(progetto, "spia.txt")
++    guasti = os.path.join(progetto, ".git", "hook-guasti.log")
++    if os.path.exists(guasti):
++        os.remove(guasti)  # quello dell'entrata rotta, voluto, dei casi di sopra
++    scrivi(progetto, "docs/DA-FARE.md", "# Da fare\n| C312 | 🔴 **Schede** 👁 Lo vedi: Inizio | Claude | adesso |\n")
++    subprocess.run(git + ["commit", "-qam", "senza prova"], cwd=progetto, check=True)
++    for sporco in (None, "", "HEAD~1", f"--output={spia}", "\x00\n", "non un commit"):
++        if sporco is None:
++            os.remove(segno)
++        else:
++            scrivi(progetto, ".git/promesse-controllate", sporco)
++        subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "altro"], cwd=progetto, check=True)
++        esce = sguardo({"command": "git commit -qm x"})
++        controlla("E309" not in esce and not os.path.exists(spia), f"F1: segno {sporco!r}, HEAD non tocca Da fare = come senza segno", esce)
++    controlla(not os.path.exists(guasti), "F1: segno sporco = nessun guasto")
+     # C24 F1h (23/12): il registro si legge una volta sola. Il pezzo già letto resta in memoria (.git/cancello-fatto.json) e a
+     # ogni fine turno si legge solo il nuovo: prima si rileggeva tutto, e il tempo cresceva con la chat (1,9 s a 205 MB).
+     def a_mano(percorso):
+diff --git a/tools/test-foto-check.py b/tools/test-foto-check.py
+index 5695601a..20bf087b 100644
+--- a/tools/test-foto-check.py
++++ b/tools/test-foto-check.py
+@@ -204,13 +204,56 @@ for dove in ('src/stile.css', 'public/css/stile.css', 'src/pezzi/Tasto.jsx', 'in
+         pathlib.Path(d, '.claude').mkdir()
+         pathlib.Path(d, '.claude/progetto.json').write_text('{"grafica": ["temi"]}')
+         atteso('cartella dei colori detta in progetto.json', manda(d, foto(d, 'camere.png', ora + 50)), True)
+-        for rotto in ('{"grafica": "temi"}', '{"grafica": []}', '[1]', 'rotto'):
++        # C24 F1: era «come se non ci fosse», e chi scriveva "temi" senza parentesi non otteneva niente e nessuno lo diceva
++        pathlib.Path(d, '.claude/progetto.json').write_text('{"grafica": "temi"}')
++        atteso('progetto.json "temi" come testo: vale come ["temi"]', manda(d, foto(d, 'camere.png', ora + 50)), True)
++        for rotto in ('{"grafica": []}', '{"grafica": ""}', '{"grafica": null}', '[1]', 'rotto'):
+             pathlib.Path(d, '.claude/progetto.json').write_text(rotto)
+             atteso(f'progetto.json {rotto}: come se non ci fosse', manda(d, foto(d, 'camere.png', ora + 50)), False)
+ 
++# C24 F1: voce «grafica» che non è testo né elenco di testi: valgono le cartelle di serie, e la chat lo sa, una volta per
++# chiamata: dentro il blocco se la foto si ferma, sennò come nota (uscita 0).
++def due_uscite(radice, *file, strumento='SendUserFile'):
++    entrata = {'file_path': file[0]} if strumento == 'Read' else {'files': list(file)}
++    r = subprocess.run([sys.executable, '-I', str(HOOK)], input=json.dumps({'tool_name': strumento, 'tool_input': entrata}),
++                       capture_output=True, text=True, env={**os.environ, 'CLAUDE_PROJECT_DIR': radice})
++    return r.returncode, r.stdout, r.stderr
++
++
++VOCE = '"grafica" è scritta male'
++with tempfile.TemporaryDirectory() as d:
++    git(d, 'init', '-q')
++    pathlib.Path(d, '.claude').mkdir()
++    pathlib.Path(d, 'index.html').write_text('a')
++    ora = time.time()
++    os.utime(os.path.join(d, 'index.html'), (ora, ora))
++    prime, altra = [foto(d, n, ora + 5) for n in ('camere.png', 'bagni.png')], foto(d, 'tazza-nonapp.png', ora + 5)
++    for voce in ('3', '{"a": 1}', 'true', '["temi", 3]', '[["temi"]]'):
++        pathlib.Path(d, '.claude/progetto.json').write_text('{"grafica": %s}' % voce)
++        misura(d, 0)
++        c, fuori, err = due_uscite(d, *prime)
++        if c != 2 or 'B77' not in err or err.count(VOCE) != 1 or fuori:
++            b77_sbagli.append(f'voce {voce}, foto fermata: avviso una volta nel blocco: esce {c} {fuori!r} {err!r}')
++        misura(d, ora + 10)
++        c, fuori, err = due_uscite(d, *prime)
++        try:
++            nota = json.loads(fuori)['hookSpecificOutput']
++        except (ValueError, KeyError):
++            nota = {}
++        if c or err or nota.get('hookEventName') != 'PreToolUse' or nota.get('additionalContext', '').count(VOCE) != 1 \
++                or '["web", "public/css"]' not in nota['additionalContext'] or 'permissionDecision' in nota:
++            b77_sbagli.append(f'voce {voce}, foto che parte: avviso una volta come nota: esce {c} {fuori!r} {err!r}')
++    for caso, esito in (('foto «nonapp»', due_uscite(d, altra)), ('Read', due_uscite(d, prime[0], strumento='Read'))):
++        if esito != (0, '', ''):
++            b77_sbagli.append(f'voce scritta male, {caso}: la grafica non c\'entra, silenzio: {esito}')
++    for giusta in ('"index.html"', '["index.html"]', '[]', 'null'):
++        pathlib.Path(d, '.claude/progetto.json').write_text('{"grafica": %s}' % giusta)
++        if (esito := due_uscite(d, *prime)) != (0, '', ''):
++            b77_sbagli.append(f'voce {giusta}: niente da dire: {esito}')
++
+ for s in b77_sbagli:
+     print('NO  B77 ' + s)
+-print('ok  B77: 40 casi' if not b77_sbagli else '')
++print('ok  B77: 64 casi' if not b77_sbagli else '')
+ errori += len(b77_sbagli)
+ 
+ print(f'\n{"TUTTE VERDI" if not errori else f"{errori} ROSSE"} (foto-check)')
+diff --git a/tools/test-promesse.py b/tools/test-promesse.py
+index c87a0d34..5cec73d6 100644
+--- a/tools/test-promesse.py
++++ b/tools/test-promesse.py
+@@ -296,6 +296,59 @@ for nome, poi, finite, atteso in (
+     rc, out = dopo_il_commit(UNO + DUE, poi, F, finite)
+     controlla(rc == (1 if atteso else 0) and atteso in out, f"C21: promesse nell'ultimo commit: {nome}", out)
+ 
++# C24 F1: due commit fra un controllo e l'altro (nello stesso comando, o il secondo di un'altra chat): la promessa tolta dal
++# primo non si perde. Il confronto parte dall'ultimo controllo in ordine, non dal commit prima.
++def nel_tempo(*passi):
++    """Un progetto in git, un passo alla volta: (Da fare, finite) = scrive e salva · «altro» = commit che non c'entra ·
++    «disco», (Da fare, finite) = scrive senza salvare · «--controlla»/«--aperte» = lancia l'hook. → [(uscita, testo) di ogni --controlla]"""
++    p, esiti = progetto(TESTA + UNO + DUE, F), []
++    shutil.rmtree(os.path.join(p, ".git"))
++
++    def salva():
++        for cosa in (["add", "-A"], ["-c", "user.name=p", "-c", "user.email=p@p.invalid", "-c", "commit.gpgsign=false",
++                     "-c", "core.hooksPath=/dev/null", "commit", "-q", "--allow-empty", "-m", "x"]):
++            subprocess.run(["git", "-C", p, *cosa], check=True, capture_output=True)
++    try:
++        subprocess.run(["git", "init", "-q", p], check=True, capture_output=True)
++        salva()
++        salva()
++        for passo in passi:
++            if passo in ("--controlla", "--aperte"):
++                r = lancia(p, passo)
++                esiti += [(r.returncode, r.stdout)] if passo == "--controlla" else []
++                continue
++            if passo == "segno di un altro ramo":
++                with open(os.path.join(p, ".git", "promesse-controllate"), "w", encoding="utf-8") as fh:
++                    fh.write("a" * 40 + "\n")
++                continue
++            if passo != "altro":
++                for rel, testo in zip(("DA-FARE.md", "DA-FARE-FATTE.md"), (TESTA + passo[-2], passo[-1])):
++                    with open(os.path.join(p, "docs", rel), "w", encoding="utf-8") as fh:
++                        fh.write(testo)
++            if passo[0] != "disco":
++                salva()
++        return esiti
++    finally:
++        shutil.rmtree(p)
++
++
++TOLTA, PERSA, ORDINE = (DUE, F), (1, "C410: promessa tolta"), (0, "in ordine")
++for nome, passi, attesi in (
++        ("tolta, poi un altro commit: si dice lo stesso", ("--controlla", TOLTA, "altro", "--controlla"), (ORDINE, PERSA)),
++        ("contenitore nuovo: basta l'avvio (--aperte)", ("--aperte", TOLTA, "altro", "--controlla"), (PERSA,)),
++        ("torna finché non è a posto", ("--controlla", TOLTA, "--controlla", "altro", "--controlla"), (ORDINE, PERSA, PERSA)),
++        ("rimessa: in ordine", ("--controlla", TOLTA, "--controlla", (UNO + DUE, F), "altro", "--controlla"), (ORDINE, PERSA, ORDINE)),
++        ("chiusa davvero, poi altri commit: nessun falso rosso",
++         ("--controlla", (DUE, F + CON), "altro", "--controlla", "altro", "--controlla"), (ORDINE, ORDINE, ORDINE)),
++        ("chiusa davvero, poi le finite vecchie spostate altrove: nessun falso rosso",
++         ("--controlla", (DUE, F + CON), "--controlla", (DUE, "# Fatte\n"), "--controlla"), (ORDINE, ORDINE, ORDINE)),
++        ("rimessa solo sul disco: il punto fermo non passa oltre il commit che l'ha tolta",
++         ("--controlla", TOLTA, ("disco", UNO + DUE, F), "--controlla", ("disco", DUE, F), "altro", "--controlla"), (ORDINE, ORDINE, PERSA)),
++        ("segno di un altro ramo: si torna al commit prima", ("segno di un altro ramo", TOLTA, "--controlla"), (PERSA,))):
++    esiti = nel_tempo(*passi)
++    controlla(len(esiti) == len(attesi) and all(rc == a and testo in out for (rc, out), (a, testo) in zip(esiti, attesi)),
++              f"F1: punto fermo: {nome}", esiti)
++
+ # C24 D8 (provato nel Kit 125 non ancora uscito: «--controlla» zitto e uscita 0): un byte non UTF-8 nel Da fare, di adesso
+ # o di prima dell'ultimo commit, non spegne il controllo.
+ CAFFE = VOCE % ("C412", "Il caffè in camera")
