@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (23/12/2026 23:50 ora italiana)
+# Ultimo messaggio di Mario (23/12/2026 23:56 ora italiana)
 
-b450 1
+i quiz di memoria mi danno sempre errore è normale?
