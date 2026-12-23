@@ -267,7 +267,7 @@ def perso(d):
     c.scrivi('docs/lavori-in-corso/da-cambiare.md', 'prima\n')
     c.scrivi('docs/lavori-in-corso/da-togliere.md', 'via\n')
     c.scrivi('docs/lavori-in-corso/giro-finto.sh', '#!/bin/sh\n')
-    c.salva('C900: base')
+    c.salva('C900: base', ore_fa=2)
     commit, cambiato, nuovo = c.parola(), c.parola(), c.parola()
     c.scrivi('docs/lavori-in-corso/nel-commit.md', commit)
     d.git('add', '-A')
