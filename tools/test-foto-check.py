@@ -75,6 +75,29 @@ with tempfile.TemporaryDirectory() as d:
     prova('E313 confronto + dopo intera: passa', [conf, do], False)
     prova('E313 solo «dopo» (funzione nuova): passa', [do], False)
     prova('E313 parole che contengono «dopo» (dopopranzo): passa', [png(d, 'dopopranzo.png', 780, 1600), pr], False)
+    # C21-foto: anche JPG e WebP (i tre modi di scriverlo) hanno una larghezza e un'altezza
+    def webp(nome, w, h, modo):
+        if modo == 'VP8 ':
+            corpo = b'\x00\x00\x00\x9d\x01\x2a' + struct.pack('<HH', w, h)
+        elif modo == 'VP8L':
+            corpo = b'\x2f' + ((w - 1) | (h - 1) << 14).to_bytes(4, 'little') + b'\x00' * 5
+        else:
+            corpo = b'\x00' * 4 + (w - 1).to_bytes(3, 'little') + (h - 1).to_bytes(3, 'little')
+        blocco = modo.encode() + struct.pack('<I', len(corpo)) + corpo
+        p = os.path.join(d, nome)
+        with open(p, 'wb') as f:
+            f.write(b'RIFF' + struct.pack('<I', len(blocco) + 4) + b'WEBP' + blocco)
+        return p
+    for modo, fai in (('jpg', jpeg), *((m, lambda n, w, h, m=m: webp(n, w, h, m)) for m in ('VP8 ', 'VP8L', 'VP8X'))):
+        fine = 'jpg' if modo == 'jpg' else 'webp'
+        prova(f'{modo} 780×1600: passa', [fai(f'a.{fine}', 780, 1600)], False)
+        prova(f'{modo} 390×800: bloccata', [fai(f'b.{fine}', 390, 800)], True)
+        prova(f'{modo} 780×4238: bloccata', [fai(f'c.{fine}', 780, 4238)], True)
+        prova(f'{modo} 390×500 di un sito («nonapp»): passa', [fai(f'lampada-nonapp.{fine}', 390, 500)], False)
+        prova(f'{modo} 780×4238 «nonapp»: bloccata', [fai(f'lunga-nonapp.{fine}', 780, 4238)], True)
+        prova(f'{modo} 1092×2202 da leggere: bloccata', [fai(f'd.{fine}', 1092, 2202)], True, 'Read')
+    prova('PNG 390 px «nonapp»: bloccata come prima', [png(d, 'grafico-nonapp.png', 390, 500)], True)
+    prova('WebP rotto: passa (niente da misurare)', [grande('rotto.webp', 100)], False)
     r = subprocess.run([sys.executable, '-I', HOOK], input='non json', capture_output=True, text=True)
     if r.returncode != 0:
         errori += 1
@@ -150,9 +173,35 @@ with tempfile.TemporaryDirectory() as d:
     git(d, 'commit', '-qam', 'salvato dopo la misura')
     atteso('misurato e poi salvato (commit dopo la misura)', manda(d, foto(d, 'archivio/salvata.png', ora + 50)), False)
 
+# C21-foto: la grafica fuori da `app/src` (sito di pagine, app con le cartelle di oggi) e la voce «grafica» del progetto
+for dove in ('src/stile.css', 'public/css/stile.css', 'src/pezzi/Tasto.jsx', 'index.html'):
+    with tempfile.TemporaryDirectory() as d:
+        git(d, 'init', '-q')
+        for rel, testo in ((dove, 'a'), ('docs/guida.html', 'a'), ('server/ore.py', 'a'), ('src/Tasto.test.jsx', 'a')):
+            pathlib.Path(d, rel).parent.mkdir(parents=True, exist_ok=True)
+            pathlib.Path(d, rel).write_text(testo)
+        ora = time.time()
+        os.utime(os.path.join(d, dove), (ora, ora))
+        atteso(f'grafica in {dove}, senza misura', manda(d, foto(d, 'camere.png', ora + 5)), True)
+        misura(d, ora + 10)
+        os.utime(os.path.join(d, 'docs/guida.html'), (ora + 20, ora + 20))
+        os.utime(os.path.join(d, 'server/ore.py'), (ora + 20, ora + 20))
+        os.utime(os.path.join(d, 'src/Tasto.test.jsx'), (ora + 20, ora + 20))
+        atteso(f'grafica in {dove}: misurata, poi cambiati un documento, il server e una prova', manda(d, foto(d, 'camere.png', ora + 30)), False)
+        pathlib.Path(d, 'temi').mkdir()
+        pathlib.Path(d, 'temi/colori.json').write_text('{}')
+        os.utime(os.path.join(d, 'temi/colori.json'), (ora + 40, ora + 40))
+        atteso('cartella dei colori non detta', manda(d, foto(d, 'camere.png', ora + 50)), False)
+        pathlib.Path(d, '.claude').mkdir()
+        pathlib.Path(d, '.claude/progetto.json').write_text('{"grafica": ["temi"]}')
+        atteso('cartella dei colori detta in progetto.json', manda(d, foto(d, 'camere.png', ora + 50)), True)
+        for rotto in ('{"grafica": "temi"}', '{"grafica": []}', '[1]', 'rotto'):
+            pathlib.Path(d, '.claude/progetto.json').write_text(rotto)
+            atteso(f'progetto.json {rotto}: come se non ci fosse', manda(d, foto(d, 'camere.png', ora + 50)), False)
+
 for s in b77_sbagli:
     print('NO  B77 ' + s)
-print('ok  B77: 8 casi' if not b77_sbagli else '')
+print('ok  B77: 40 casi' if not b77_sbagli else '')
 errori += len(b77_sbagli)
 
 print(f'\n{"TUTTE VERDI" if not errori else f"{errori} ROSSE"} (foto-check)')

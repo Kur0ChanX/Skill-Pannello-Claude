@@ -205,11 +205,15 @@ def scritti_con(cmd):
 
 
 F_LAV = 'docs/lavori-in-corso/C1-sforzo-e-kit.md'
+(pathlib.Path(d) / F_LAV).write_text('# C1\n')  # lavoro.py cerca il file dal numero: deve esserci
 for cmd, atteso in ((f"cat >> {F_LAV} <<'EOF'\nriga\nEOF\ngit add -A && git commit -q -m x", True),
                     (f'echo x | tee -a "$CLAUDE_PROJECT_DIR"/{F_LAV}', True), (f"sed -i 's/a/b/' {F_LAV}", True),
                     (f"python3 -c \"open('{F_LAV}', 'a').write('x')\"", True), (f'echo x >{F_LAV}', True),
+                    ("python3 -I tools/lavoro.py riga C1 'fatto' --punto 'manca'", True), ("python3 -I tools/lavoro.py punto 'C1-sforzo' x", True),
+                    ('python3 -I tools/lavoro.py salvato', False), ('python3 -I tools/lavoro.py riga C15 x', False),
                     (f'cat {F_LAV} > /tmp/copia.md', False), (f'grep -n scelta {F_LAV} 2>&1 | head', False)):
     controlla((F_LAV in scritti_con(cmd)) == atteso, f'03-3: «{cmd.splitlines()[0][:48]}» → {"scritto" if atteso else "non scritto"}')
+(pathlib.Path(d) / F_LAV).unlink()
 
 # C575 B1: ponte preparato da `prima` (a memoria piena) e letto da `dopo`; ripiego; arrivati; tetti; aiutanti
 def scrivi(nome, corpo):
@@ -476,6 +480,17 @@ controlla(funz("m.riserva_prossima('Cucina', None, 'Cucina')", 'cse_D') == '7', 
 controlla(funz("m.riserva_prossima('Cucina', None, 'Cucina')", 'cse_D') == '7', 'B311 radice: riserva rifatta → la stessa r7')
 controlla(funz("m.versione_chat('Cucina')", 'cse_D') == '6', 'B311 radice: chi ha aperto resta r6 (non si prende la prossima)')
 controlla(funz("m.versione_chat('Cucina')", 'cse_E') == '7', 'B311 radice: la chat nuova prende la riservata r7')
+# giro del kit (23/12): la chat vecchia torna viva quando l'erede c'è già → mai due chat con lo stesso numero
+controlla([funz("m.versione_chat('Forno')", x) for x in ('cse_V', 'cse_E')] == ['1', '2'], 'Forno: la chat vecchia r1, l\'erede r2')
+controlla(versione('Forno', 1, 'cse_V') == '3 True', 'chat vecchia (r1) riassunta con l\'erede viva (r2) → r3, non r2')
+controlla(versione('Forno', 1, 'cse_V') == '3 True', 'lo stesso riassunto rifatto → ancora r3')
+controlla(versione('Forno', 1, 'cse_E') == '4 True', 'l\'erede (r2) si riassume → r4, non r3')
+controlla(versione('Forno', 2, 'cse_E') == '5 True' and versione('Forno', 2, 'cse_V') == '6 True', 'riassunti incrociati → sempre numeri nuovi')
+forno = d / '.claude' / 'riassunti' / 'Forno.json'
+controlla(json.loads(forno.read_text(encoding='utf-8'))['sessioni']['V'] == {'base': 1, 'r': 6, 'salti': [2, 4, 5]}, 'i numeri degli altri restano in «salti»')
+controlla(funz("m.riserva_prossima('Forno', None, 'Forno')", 'cse_V') == '7' and versione('Forno', 3, 'cse_V') == '8 True'
+          and funz("m.versione_chat('Forno')", 'cse_N') == '7', 'riservata r7 a una chat che deve nascere: il mio riassunto fa r8, lei prende r7')
+forno.unlink()
 controlla(versione('Cucina', 1, 'cse_E') == '8 True', 'B311 radice: dopo il suo primo riassunto la chat r7 diventa r8')
 controlla(funz("m.riserva_prossima('Cucina', None, 'Altra')", 'cse_F') == '9'
           and json.loads(vfile.read_text(encoding='utf-8'))['prossima'] == 9, 'B311 radice: chat di un\'altra catena apre una Cucina → r9 riservata')
@@ -519,7 +534,7 @@ controlla(rc_e.stdout.startswith('EREDE di Prova') and 'C1: punto esatto' in rc_
           and 'SCORTA' not in rc_e.stdout and len(rc_e.stdout) < 9500, 'E2: erede → testa, commit della catena e coda del lavoro, sotto 9.500')
 controlla(rc_e.stdout.splitlines()[0] == 'EREDE di Prova: lo stato vero della catena, solo da GitHub (commit firmati, scorte, code del '
           'lavoro, ultimi messaggi, attese).', f'21/12: prima riga dell\'erede, solo GitHub ({rc_e.stdout.splitlines()[0][:70]!r})')
-msg_e = rc_e.stdout.split("ULTIMI 3 MESSAGGI DELL'UTENTE ALLA CATENA:\n", 1)[-1].split('\n\n', 1)[0]
+msg_e = rc_e.stdout.split("ULTIMI MESSAGGI DELL'UTENTE ALLA CATENA:\n", 1)[-1].split('\n\n', 1)[0]
 controlla(msg_e.splitlines() == ['- 2026-11-30 09:00: MSG DUE', '- 2026-12-02 10:15: MSG TRE', '- 2026-12-03 11:30: MSG QUATTRO seconda riga'],
           f'21/12: ultimi 3 messaggi della catena da archivio/messaggi-mario/ (non d\'altre, non citazioni, non il file vecchio): {msg_e[:160]!r}')
 rc_m = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Muta'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
@@ -527,12 +542,32 @@ controlla('MANCA: messaggi → archivio/messaggi-mario/' in rc_m.stdout, '21/12:
 scorta_t = f'scorta-parallela-20261209-ABC123DE/{ramo_t}'
 subprocess.run(G + ['checkout', '-qb', scorta_t], check=True)
 (d / 'app' / 'a.js').write_text('lavoro nella scorta', encoding='utf-8')
+with open(arch / '2026-12.md', 'a', encoding='utf-8') as f_:
+    f_.write('\n## 2026-12-03 12:00 · ABC123DEF456\nMSG MAI GUARDATO\n\n## 2026-12-03 12:01 · ALTRACHAT001\nMSG SOLO SUO\n')
 subprocess.run(G + ['commit', '-qam', 'scorta: lavoro a metà'], check=True)
 subprocess.run(G + ['push', '-q', 'origin', f'HEAD:refs/heads/{scorta_t}'], check=True, capture_output=True)
 subprocess.run(G + ['checkout', '-q', ramo_t], check=True)
 subprocess.run(G + ['branch', '-qD', scorta_t], check=True)
 rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
 controlla(f'SCORTA con lavoro non unito: {scorta_t}' in rc_e.stdout, 'E2: erede con una scorta non unita → riga SCORTA')
+# C21 (giro del kit, 23/12): niente si perde fra la chat finita e la sua erede
+controlla('- 2026-12-03 12:00 · ⚠️ SOLO NELLA SCORTA, forse mai guardato: MSG MAI GUARDATO' in rc_e.stdout and 'MSG SOLO SUO' not in rc_e.stdout
+          and rc_e.stdout.count('MSG QUATTRO') == 1, 'C21: messaggio rimasto solo nella scorta → lo dice, senza doppioni né messaggi d\'altre')
+(d / '.claude' / 'riassunti').mkdir(exist_ok=True)
+conta_t = d / '.claude' / 'riassunti' / 'Forno-Nuovo.json'
+conta_t.write_text(json.dumps({'r': 2, 'sessioni': {'ABC123DEF456': {'base': 1, 'r': 2}, 'X': {'base': 1, 'r': 1}}}), encoding='utf-8')
+rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'forno nuovo'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+controlla('C1: punto esatto' in rc_e.stdout and scorta_t in rc_e.stdout, 'C21: catena mai scritta nella tabella, ma nel contatore delle versioni → la trova')
+conta_t.unlink()
+def coda_di(testo, n):
+    return subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
+                           'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.coda_lavoro(sys.argv[2], int(sys.argv[3])))',
+                           str(HOOK), testo, str(n)], capture_output=True, text=True, env=AMB, cwd=d).stdout.strip()
+lungo_t = 'PUNTO ESATTO (01/01 10:00): PROSSIMO PASSO: forno. ' + 'poi ancora. ' * 100
+controlla(coda_di('# C1\n\n' + lungo_t, 300).startswith('PUNTO ESATTO (01/01 10:00): PROSSIMO PASSO: forno.')
+          and len(coda_di('# C1\n\n' + lungo_t, 300)) < 340, 'C21: punto esatto più lungo della coda → si legge dall\'inizio, col prossimo passo')
+controlla(coda_di(lungo_t + '\n\n- riga dopo', 300).endswith('- riga dopo'), 'C21: scritto qualcosa dopo il punto → resta la coda di sempre')
+controlla(coda_di('# C1\n\nPUNTO ESATTO: corto', 300) == '# C1\n\nPUNTO ESATTO: corto', 'C21: file corto → intero')
 rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Nessuna'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
 controlla(rc_e.returncode == 1 and 'non trovata' in rc_e.stdout, 'E2: erede di una catena che non c\'è → «non trovata»')
 controlla('Catene con sessioni: Prova, Muta.' in rc_e.stdout, f'Q5 bis: catena che non c\'è → elenco dei nomi ({rc_e.stdout[-60:]!r})')

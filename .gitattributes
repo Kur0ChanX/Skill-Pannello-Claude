@@ -8,3 +8,4 @@ docs/MESSAGGI-MARIO.md merge=registro
 docs/MESSAGGI-MARIO-PARALLELA.md merge=registro
 archivio/messaggi-mario/*.md merge=archivio
 .claude/settings.json merge=impostazioni
+docs/richieste/*.md merge=union

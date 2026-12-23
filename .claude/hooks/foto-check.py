@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Guardia delle foto a Mario (E294, Mario 04/11 18:2x: «mi stai rimandando le foto con lo scroll … a bassa risoluzione»).
-PreToolUse su SendUserFile: ogni PNG mandato a Mario dev'essere in alta risoluzione (larghezza almeno 700 px, cioè
+PreToolUse su SendUserFile: ogni foto (PNG, JPG, WebP: C21-foto) mandata a Mario dev'essere in alta risoluzione (larghezza almeno 700 px, cioè
 telefono a 2x) e NON una foto lunga da scroll (altezza oltre 2,2 volte la larghezza): quelle si tagliano con
 tools/taglia-foto.py (skill `foto`). Le foto delle prove (`fullPage: true`) sono per le prove, non per Mario.
 E313 (Mario 09/11 19:11 «le foto porter mi sembrano uguali … fai in modo che vedi il cambiamento più chiaro»):
@@ -11,10 +11,10 @@ E433 (Mario 13/11 «tu guardi le immagini piccole … attenzione ai token»): Pr
 (documentazione Claude «Vision», letta 13/11/2026: ⌈larghezza/28⌉ × ⌈altezza/28⌉ token; misurato nel registro della
 sessione: 1092×1092 px da 22 KB = ~1.500 token). Si blocca sopra TETTO_TOKEN; i KB contano solo se i pixel non si leggono.
 B77 (Mario 10/12 «1», C531): una foto NUOVA (non in git o cambiata) fatta DOPO l'ultimo cambio della grafica
-(stile `app/src/**/*.css`, `app/src/ui`, `app/src/ospite`: ora in cui il file è cambiato sul disco) si blocca se l'ultima misura
+(`file_grafica`: la voce «grafica» di `.claude/progetto.json`, sennò `app/src`, sennò stile e pagine dovunque; ora in cui il file è cambiato sul disco) si blocca se l'ultima misura
 di `tools/allineamenti.mjs` (`.git/allineamenti.json` › `ultima`, la scrivono anche le prove `centrature`) è più vecchia
 di quel cambio. Foto che non è dell'app: «nonapp» nel nome del file.
-Zero dipendenze: legge solo l'intestazione del PNG, la grandezza del file e i nomi. Esce 2 (blocca) con il motivo."""
+Zero dipendenze: legge solo l'intestazione della foto, la grandezza del file e i nomi. Esce 2 (blocca) con il motivo."""
 import json
 import os
 import re
@@ -68,8 +68,28 @@ def misura_jpeg(percorso):
     return None
 
 
+def misura_webp(percorso):
+    """I tre modi di scrivere un WebP (VP8 con perdita, VP8L senza, VP8X esteso)."""
+    try:
+        with open(percorso, 'rb') as f:
+            b = f.read(30)
+    except OSError:
+        return None
+    if len(b) < 30 or b[:4] != b'RIFF' or b[8:12] != b'WEBP':
+        return None
+    if b[12:16] == b'VP8 ':
+        w, h = struct.unpack('<HH', b[26:30])
+        return w & 0x3FFF, h & 0x3FFF
+    if b[12:16] == b'VP8L':
+        n = int.from_bytes(b[21:25], 'little')
+        return (n & 0x3FFF) + 1, (n >> 14 & 0x3FFF) + 1
+    if b[12:16] == b'VP8X':
+        return int.from_bytes(b[24:27], 'little') + 1, int.from_bytes(b[27:30], 'little') + 1
+    return None
+
+
 def misura(percorso):
-    return misura_png(percorso) or misura_jpeg(percorso)
+    return misura_png(percorso) or misura_jpeg(percorso) or misura_webp(percorso)
 
 
 def token_immagine(w, h):
@@ -78,6 +98,11 @@ def token_immagine(w, h):
 
 
 GRAFICA = ('app/src/*.css', 'app/src/**/*.css', 'app/src/ui', 'app/src/ospite')
+# C21-foto: i progetti che non tengono l'app in `app/src`: stile e pagine dovunque, fuori da documenti, prove e attrezzi
+GRAFICA_OVUNQUE = (*('*.' + x for x in ('css', 'scss', 'less', 'html', 'jsx', 'tsx', 'vue', 'svelte')),
+                   *(f':(exclude,glob)**/{x}/**' for x in ('docs', 'archivio', 'tests', 'test', 'tools', 'proposte', '.claude',
+                                                          'node_modules', 'dist', 'build')),
+                   ':(exclude)*.test.*', ':(exclude)*.spec.*')
 NON_APP = re.compile(r'non-?app', re.I)
 
 
@@ -89,12 +114,27 @@ def _git(radice, *argomenti):
         return None
 
 
+def file_grafica(radice):
+    """I file della grafica: la voce «grafica» di `.claude/progetto.json` (elenco di cartelle o file), sennò `app/src`,
+    sennò stile e pagine dovunque siano."""
+    try:
+        with open(os.path.join(radice, '.claude', 'progetto.json'), encoding='utf-8') as f:
+            sue = json.load(f).get('grafica')
+    except (OSError, ValueError, AttributeError):
+        sue = None
+    sue = [x for x in sue if isinstance(x, str) and x.strip()] if isinstance(sue, list) else []
+    for dove in (sue, GRAFICA, GRAFICA_OVUNQUE):
+        elenco = dove and _git(radice, 'ls-files', '-com', '--exclude-standard', '--', *dove)
+        if elenco:
+            return set(elenco.splitlines())
+    return set()
+
+
 def ultimo_cambio_grafica(radice):
     """Secondi: l'ora più recente in cui un file della grafica è cambiato sul disco (lavoro, merge di un'altra chat).
     Non l'ora del commit: si misura PRIMA del commit, e il commit non cambia il file."""
     t = 0.0
-    elenco = _git(radice, 'ls-files', '-com', '--exclude-standard', '--', *GRAFICA) or ''
-    for nome in set(elenco.splitlines()):
+    for nome in file_grafica(radice):
         try:
             t = max(t, os.path.getmtime(os.path.join(radice, nome)))
         except OSError:
@@ -177,15 +217,16 @@ def main():
     file = entrata.get('files') or []
     problemi = []
     for p in file:
-        if not str(p).lower().endswith('.png'):
+        if not str(p).lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
             continue
-        m = misura_png(p)
+        m = misura(p)
         if not m:
             continue
         w, h = m
         nome = os.path.basename(p)
-        if w < LARGHEZZA_MIN:
-            problemi.append(f'{nome}: {w}×{h}, bassa risoluzione (serve deviceScaleFactor 2: almeno {LARGHEZZA_MIN} px di larghezza)')
+        if w < LARGHEZZA_MIN and not (NON_APP.search(nome) and not nome.lower().endswith('.png')):
+            problemi.append(f'{nome}: {w}×{h}, bassa risoluzione (serve deviceScaleFactor 2: almeno {LARGHEZZA_MIN} px di larghezza; '
+                            'foto di un prodotto o di un sito, non nostra: «nonapp» nel nome del file)')
         elif h > RAPPORTO_MAX * w:
             problemi.append(f'{nome}: {w}×{h}, foto lunga da scroll: tagliala con python3 -I tools/taglia-foto.py e manda i pezzi')
     nomi = [os.path.splitext(os.path.basename(str(p)))[0] for p in file
@@ -202,7 +243,7 @@ def main():
             problemi.append(f'foto dell\'app non misurate ({", ".join(storte)}): la grafica è cambiata il {cambio}, dopo '
                             'l\'ultima misura degli allineamenti (B77, C531). Prima: node tools/allineamenti.mjs <pagina> '
                             '(o le prove centrature), correggi gli storti, rifai la foto. Non è una foto dell\'app: '
-                            '«nonapp» nel nome del file')
+                            '«nonapp» nel nome del file. La grafica sta in altre cartelle: elencale in .claude/progetto.json › "grafica"')
     if problemi:
         print('FOTO BLOCCATA (skill foto, E294 E313): ' + ' · '.join(problemi), file=sys.stderr)
         return 2

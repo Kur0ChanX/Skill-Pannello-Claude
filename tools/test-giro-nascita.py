@@ -9,7 +9,7 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 NASCITA, storto = m.giro.MOMENTI['nascita'], m.hook_storto
 # Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
-APERTI = ('progetto vuoto', 'progetto con roba sua', 'prima chat', 'seconda chat')
+APERTI = ()
 TUTTI = ('progetto vuoto', 'progetto con roba sua', 'prima chat', 'seconda chat', 'segnaposto', 'giro del passato', 'kit rotto')
 
 

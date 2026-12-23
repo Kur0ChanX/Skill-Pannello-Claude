@@ -9,7 +9,7 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 SOLO, storto, senza = m.giro.MOMENTI['da solo'], m.hook_storto, m.senza
 # Guasto vero trovato dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
-APERTI = ('contenitore nuovo',)
+APERTI = ()
 NOTTI = ('ordine e tre voci', 'senza ordine', 'domanda per ultima', 'ferma', 'tetto delle ore', 'tetto dei giri', 'lavoro in sottofondo',
          'riassunto a metà', 'contenitore nuovo')
 

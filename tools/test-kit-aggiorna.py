@@ -13,7 +13,7 @@ RAMO_CASA, RAMO = "claude/kit-ramo-definitivo", "lavoro"  # il primo è scritto 
 KP = "docs/kit-progetto"
 VERSIONE, INSTALLATO, DA_UNIRE, ESITO_KIT, FERMO = (KP + "/VERSIONE", KP + "/INSTALLATO.txt", KP + "/DA-UNIRE.txt",
                                                     KP + "/ESITO-KIT.txt", KP + "/KIT-FERMO.txt")
-OK, ROSSA, LENTA = "import sys\nsys.exit(0)\n", "import sys\nsys.exit(1)\n", "import time\ntime.sleep(30)\n"
+OK, ROSSA, LENTA = "import sys\nsys.exit(0)\n", "import sys\nprint('ok   va\\nERR  manca il bordo\\nERRORI: 1')\nsys.exit(1)\n", "import time\ntime.sleep(30)\n"
 VECCHIA = "import os, sys\nsys.exit(1 if os.path.exists('rompi') else 0)\n"  # rossa col kit nuovo E con quello di prima
 SPIA = "open('.git/spia', 'w').close()\n"
 T0, ORA = 1_800_000_000, 3600
@@ -282,6 +282,8 @@ with tempfile.TemporaryDirectory() as BASE:
               and "KIT 82 NON installato: prove del kit rosse (test-rossa.py); rimesso il kit di prima, qui si aspetta il kit "
               "dopo. Dillo a Mario in «⚠️ ATTENZIONE»." in detto(d) and "anche col kit di prima" not in detto(d),
               "caso 5: prove rosse → rimesso tutto, riga in ESITO-KIT.txt e riga dell'ANNULLO", (out, detto(d), git(d, "status", "--porcelain")))
+    controlla("Riga rossa: test-rossa.py: «ERR  manca il bordo»" in detto(d) and "tools/test-rossa.py" in (leggi(d, ".git/kit-aggiorna/rosse.txt") or ""),
+              "caso 5: l'avviso dice la riga rossa, il resto in rosse.txt (E99)", detto(d))
     capo = testa(d)
     rc, out, n = lavora(d, "rossa", T0 + 3 * ORA)
     controlla(n == 1 and leggi(d, "a.txt") == "a1\n" and testa(d) == capo and detto(d).count("NON installato") == 1,

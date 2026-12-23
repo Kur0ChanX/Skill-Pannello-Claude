@@ -97,6 +97,13 @@ controlla(c == 0 and not err, "senza la domanda: passa", f"{c} {err}")
 c, err = stop("❓ DOMANDE\n📌 Di cosa parliamo: il colore del tasto Salva nella scheda camere.\n1 · Verde · 2 · Blu",
               tieni=True)
 controlla(c == 0 and not err, "domanda diversa: passa", f"{c} {err}")
+# 23/12: domanda nuova con sotto le vecchie in breve, e quelle c'erano già nel blocco di prima: non è ripetuta
+BREVI = "".join(f"\n**🔁 ANCORA APERTA · B{n} · la pagina delle camere e il suo tasto in alto**\n- 1 · Mettile tutte nel giro di domani\n- 2 · Solo quella del primo piano\n" for n in (3, 4, 5))
+stop("❓ DOMANDE\n📌 Di cosa parliamo: la foto in cima.\n1 · Grande · 2 · Piccola\n" + BREVI, tieni=True)
+c, err = stop("❓ DOMANDE\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina.\n1 · Campanella · 2 · Voce\n" + BREVI, tieni=True)
+controlla(c == 0 and not err, "domanda nuova con le vecchie in breve: passa", f"{c} {err}")
+c, err = stop("❓ DOMANDE\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina.\n1 · Campanella · 2 · Voce", tieni=True)
+controlla(c == 2 and "ripetuta" in err, "la stessa rifatta senza le vecchie sotto: blocca", f"{c} {err}")
 c, err = stop(BUONA, tieni=True)
 controlla(c == 0, "torna la prima ma l'ultima mostrata era un'altra: passa", err)
 mario_scrive()

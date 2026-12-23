@@ -9,7 +9,7 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 SALVA, storto, senza = m.giro.MOMENTI['salvataggio'], m.hook_storto, m.senza
 # Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
-APERTI = ('due computer', 'GitHub rifiuta', 'file di chiavi', 'chiavi nel commit', 'file del lavoro')
+APERTI = ()
 TUTTI = ('a metà risposta', 'due file di fila', 'commit e push', 'push rifiutato', 'due computer', 'senza rete', 'GitHub rifiuta',
          'file di chiavi', 'chiavi nel commit', 'computer perso', 'file del lavoro')
 CASI = [

@@ -226,7 +226,7 @@ def main():
                        versione=versione_attesa(titolo, progetto, nuova, (dati.get('tool_input') or {}).get('session_id')))
     if not motivo:
         corretto = None if nuova else segno_giusto(dati, titolo, progetto)
-        if not corretto and titolo != ' '.join(str(chiesto).split()):
+        if not corretto and titolo != str(chiesto):  # anche i soli spazi doppi: gli altri controlli leggono il titolo com'è
             corretto = titolo, True  # girato nella forma nuova
         if corretto:
             # C6 01-1: `updatedInput` sostituisce TUTTO l'input (guida degli hook): tengo gli altri campi, cambio solo il titolo.

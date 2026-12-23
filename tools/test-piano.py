@@ -536,7 +536,36 @@ def prova_e500():
         shutil.rmtree(base, ignore_errors=True)
 
 
+def prova_fable_accesa():
+    """C22 (Mario 23/12): al cambio verso Fable, una volta sola, i passi 💎 aperti di tutti i piani."""
+    base = tempfile.mkdtemp(prefix='piano-c22-')
+    try:
+        p = nuovo_progetto(base, 'p')
+        carte = os.path.join(p, 'docs/lavori-in-corso')
+        dice = lambda registro_: {'session_id': ID, 'transcript_path': registro_, 'prompt': 'vai avanti'}  # noqa: E731
+        scrivi(os.path.join(carte, 'C7-uno.md'), '# C7\n## Piano «a»\n### Passi\n- [ ] 💎 A1 · x\n- [x] 💎 A2 · x\n- [ ] 🔧 A3 · x\n')
+        scrivi(os.path.join(carte, 'C8-due.md'), '# C8\n## Piano «b»\n### Passi\n- [ ] 🧠 B1 · x\n- [ ] 💎 B2 · x\n- [ ] 💎 B3 · x\n')
+        scrivi(os.path.join(carte, 'C9.md'), '# C9\n- [ ] 💎 Z1 · fuori da un piano\n')
+        controlla(lancia(p, 'diamanti') == (0, 'C7: A1 · C8: B2, B3'), f'40. solo i 💎 aperti dei piani ({lancia(p, "diamanti")})')
+        opus, fable = registro(p, OPUS), None
+        controlla(hook(p, 'inizio', dice(opus)) == '', '41. con Opus: muto')
+        fable = registro(p, FABLE)
+        primo = hook(p, 'inizio', dice(fable))
+        controlla(primo.startswith('🧠 FABLE ACCESA') and 'C7: A1 · C8: B2, B3' in primo, f'41. passa a Fable: elenco ({primo})')
+        controlla(hook(p, 'inizio', dice(fable)) == '', '41. secondo messaggio con Fable: muto')
+        hook(p, 'inizio', dice(registro(p, OPUS)))
+        for f in ('C7-uno.md', 'C8-due.md'):
+            os.remove(os.path.join(carte, f))
+        controlla('nessuno scritto' in hook(p, 'inizio', dice(registro(p, FABLE))), '42. torna Fable senza 💎: lo dice')
+        controlla(lancia(p, 'diamanti') == (0, 'nessun passo 💎 aperto'), '42. a mano, senza 💎')
+        shutil.rmtree(carte)
+        controlla(lancia(p, 'diamanti') == (0, 'nessun passo 💎 aperto'), '43. senza cartella dei lavori: nessun errore')
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
+
 if __name__ == '__main__':
     prova()
     prova_e500()
+    prova_fable_accesa()
     print(f'OK: {ok_n} controlli verdi (piano)')

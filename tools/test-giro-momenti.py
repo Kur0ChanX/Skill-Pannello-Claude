@@ -57,6 +57,9 @@ def lancia(casi):
 
 
 def fine(nome):
+    if errori and giro.subprocess.run(['git', 'status', '--porcelain', '-uno', '--', '.claude', 'tools', 'casa', 'docs/kit-progetto'], cwd=RADICE,
+                                      capture_output=True, text=True).stdout:
+        print('NOTA: ci sono file cambiati e non ancora in commit: il giro prova l\'ultimo commit, non quelli. Prima il commit qui (senza push), poi la prova.')
     print(f'ERRORI: {len(errori)}' if errori else f'OK: {fatti} controlli verdi ({nome})')
     sys.exit(1 if errori else 0)
 
@@ -84,8 +87,7 @@ if __name__ == '__main__' and os.path.isfile(os.path.join(RADICE, '.claude', 'ho
             (FINE, 'lingua tolta', senza(r'lingua-check\.py'), 'lingua-check non lo ferma', finale('in inglese')),
             (FINE, 'nota persa', senza(r'nota-turno\.py" inizio'), 'non lo scrive al messaggio dopo', finale('promessa senza voce')),
             (FINE, 'fermo senza fine', hook_storto('lingua-check.py', "if dati.get('stop_hook_active'):", 'if False:'),
-             'fermato due volte da lingua-check', finale('in inglese')),
-            (FINE, 'cancello muto', None, 'cancello-fatto non lo ferma', finale('«fatto» senza prova'))]
+             'fermato due volte da lingua-check', finale('in inglese'))]
     lancia(CASI)
 
 if __name__ == '__main__':

@@ -11,7 +11,7 @@ niente). Un file per chat: due chat sullo stesso ramo non vanno mai in conflitto
 Un numero non preso da qui non si scrive in piani e documenti: una domanda futura resta senza numero.
 L5 (C17, 20/12): due chat che chiedono un numero prima di essersi scambiate i file prendevano lo stesso (provato: B356 e
 B356). Ora, prima di dare il numero, guarda anche il ramo di lavoro su GitHub (`git fetch`, poi i conti e i documenti di
-`origin/<ramo>`): senza rete lo dice in una riga e va avanti coi file di qui. Il conto tiene TUTTI i numeri presi dalla
+`origin/<ramo>`) e le scorte delle altre chat (C21): senza rete lo dice in una riga e va avanti coi file di qui. Il conto tiene TUTTI i numeri presi dalla
 chat (uno per riga), così un numero preso da due chat si vede anche dopo: avviso su stderr, il numero esce lo stesso.
 Uso: python3 -I tools/numero-scheda.py [--guarda] [cartella del progetto]  → stampa «B<n>» (`--guarda`: non lo prende)."""
 import json
@@ -125,6 +125,15 @@ def su_github(radice):
     for percorso in (git(radice, "ls-tree", "--name-only", f"origin/{ramo}", CONTO + "/") or "").splitlines():
         if percorso.endswith(".txt"):
             altri[os.path.basename(percorso)] = numeri(git(radice, "show", f"origin/{ramo}:{percorso}"))
+    # C21 (giro del kit, 23/12): un numero preso e non ancora nel ramo sta già nella scorta di quella chat, nel suo file del
+    # conto. Senza guardarla due chat davano a due domande lo stesso numero. Scorte non scaricate: resta il controllo del ramo
+    if not avviso:
+        git(radice, "fetch", "--quiet", "origin", "+refs/heads/scorta-*:refs/remotes/origin/scorta-*")
+    for scorta in (git(radice, "for-each-ref", "--format=%(refname:strip=3)", "refs/remotes/origin/") or "").splitlines():
+        m = re.fullmatch(r"scorta-[a-z]+-\d{8}-([A-Za-z0-9]{1,12})/" + re.escape(ramo) + r"(?:-ferma-.*)?", scorta)
+        if m:
+            nome = m.group(1) + ".txt"
+            altri[nome] = altri.get(nome, set()) | numeri(git(radice, "show", f"origin/{scorta}:{CONTO}/{nome}"))
     for nome in DOCUMENTI:
         alto = max([alto] + [int(n) for n in NUMERO.findall(git(radice, "show", f"origin/{ramo}:{nome}") or "")])
     return max([alto] + [n for presi_da in altri.values() for n in presi_da]), altri, avviso

@@ -4,6 +4,7 @@
 - cambio (PostModelSwitch): salva il motore scelto da Mario (`to_model`).
 Stato in .git/fermo-fable-<sessione>.json (fuori dal repo). Esce sempre 0: un errore non ferma mai la chat.
 """
+import datetime
 import json
 import os
 import re
@@ -62,9 +63,41 @@ def dal_registro(dati):
     return ''
 
 
+def risposto_dopo(dati, quando):
+    """Motore dell'ultima risposta a un messaggio arrivato dopo il cambio di Mario ('' = nessuna). Limite finito o motore
+    occupato: la piattaforma può rispondere con un altro motore senza dirlo a nessuno (C21). Un cambio fatto a metà
+    risposta vale dal messaggio dopo: quella risposta non conta."""
+    def secondi(riga):
+        return datetime.datetime.fromisoformat(str(riga.get('timestamp')).replace('Z', '+00:00')).timestamp()
+    try:
+        with open(dati.get('transcript_path') or '', 'rb') as f:
+            f.seek(max(0, os.path.getsize(f.name) - 300_000))
+            righe = f.read().decode('utf-8', 'ignore').splitlines()
+        trovato = ''
+        for r in reversed(righe):
+            if '"assistant"' not in r and '"user"' not in r:
+                continue
+            try:
+                d = json.loads(r)
+            except ValueError:
+                continue  # la prima riga della fetta è tagliata
+            m = d.get('message') or {}
+            if d.get('type') == 'assistant' and not trovato:
+                trovato = '' if str(m.get('model') or '<').startswith('<') else str(m['model'])
+            if secondi(d) <= quando:
+                return ''
+            c = m.get('content')
+            if trovato and d.get('type') == 'user' and (isinstance(c, str) or not any(
+                    isinstance(x, dict) and x.get('type') == 'tool_result' for x in c or [])):
+                return trovato
+        return trovato  # turno più lungo della fetta, tutta dopo il cambio
+    except Exception:
+        return ''
+
+
 def motore_ora(dati, st):
-    """Prima il cambio di Mario (PostModelSwitch), poi l'ultima risposta nel registro, poi il motore dell'avvio."""
-    return st.get('cambio') or dal_registro(dati) or st.get('avvio') or ''
+    """Prima chi ha risposto dopo il cambio di Mario, poi il cambio (PostModelSwitch), poi l'ultima risposta, poi l'avvio."""
+    return (st.get('cambio') and risposto_dopo(dati, st.get('quando') or 0)) or st.get('cambio') or dal_registro(dati) or st.get('avvio') or ''
 
 
 # Testi che Mario non scrive (E408, collaudo C487 B1): con uno di questi, dopo aver tolto i blocchi chiusi, niente testo.

@@ -123,6 +123,19 @@ prova("finestra scelta a mano → «oltre» si conta da quella (441k + 25k)", la
 scrivi(RJ, {"riassunto_a": 300000})
 prova("al 92 % «oltre» parte dai 325k, non prima", "non è ancora partito" in testo(lancia("s", 326_000, pct="92")) and "non è ancora partito" not in testo(lancia("s2", 320_000, pct="92")))
 
+# C21: quel file è di questo computer; git non lo vede anche se il .gitignore del progetto non lo dice, e la riga entra una volta sola.
+subprocess.run(["git", "init", "-q", progetto], check=True)
+escluso = os.path.join(progetto, ".git", "info", "exclude")
+os.makedirs(os.path.dirname(escluso), exist_ok=True)
+with open(escluso, "w", encoding="utf-8") as f:
+    f.write("mio.txt")
+lancia("g1", 1000)
+lancia("g2", 1000)
+with open(escluso, encoding="utf-8") as f:
+    prova("settings.local.json fuori da git, una riga sola, le righe di prima restano", f.read().splitlines() == ["mio.txt", ".claude/settings.local.json"])
+stato = subprocess.run(["git", "status", "--short", "-uall"], cwd=progetto, capture_output=True, text=True).stdout
+prova("settings.local.json non si vede in git status", os.path.isfile(LOCALE) and "settings.local.json" not in stato)
+
 # Nessuna traccia delle consegne nei testi dell'hook (C17 Q5).
 with open(HOOK, encoding="utf-8") as f:
     corpo = f.read().lower()

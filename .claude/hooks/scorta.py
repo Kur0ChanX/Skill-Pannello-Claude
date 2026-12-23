@@ -259,7 +259,9 @@ def lavoro_della_scorta(scorta, head="HEAD", scadenza=None):
 # "<cross-session-message" = messaggio di un'altra sessione (#62): non è un messaggio di Mario
 # "<agent-message" = rapporto finale di un aiutante (strumento Agent, #73): non è un messaggio di Mario
 AVVISI_DI_SISTEMA = ("<task-notification", "<system-reminder", "<wake ", "[SYSTEM NOTIFICATION", "[AVVIO]",
-                     "<cross-session-message", "<agent-message", "[MESSAGE FROM NON-USER SOURCE")
+                     "<cross-session-message", "<agent-message", "[MESSAGE FROM NON-USER SOURCE",
+                     "Permission granted for this exact command")  # testo del tasto «consenti», non parole sue (C21)
+SOLA_FOTO = "(foto o file senza parole)"
 # C469 rapporto 12 voce 8: l'avvio (Mario a volte ci aggiunge parole sue) e i messaggi girati da un'altra sessione vanno
 # interi nell'ARCHIVIO con l'etichetta, mai nel registro né nell'ultimo messaggio (non sono messaggi di Mario)
 GIRATO = re.compile(r'^(?:\[MESSAGE FROM NON-USER SOURCE[^\n]*\n)?\s*<cross-session-message from-session="([^"]*)"[^>]*>'
@@ -307,6 +309,14 @@ PERSONALI = [re.compile(p) for p in (
 # sequenze lunghe di lettere e cifre insieme (gettoni sconosciuti); le parole normali non arrivano a 32 caratteri
 GETTONE = re.compile(r"[A-Za-z0-9_\-]{32,}")
 NOMI_SEGRETI = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|_URL$", re.I)
+# C21 (23/12, giro di prova): la scorta fotografa anche i file mai salvati. Uno con le chiavi finiva su GitHub (il repo può
+# essere pubblico), e una chiave riconosciuta o un file oltre 100 MB fa rifiutare a GitHub OGNI scorta: restano fuori, e la
+# chat lo sa. La stessa lista ferma il commit (guardia.py). Un file voluto: .claude/progetto.json › "chiavi_ok": ["percorso"].
+NOMI_CHIAVI = re.compile(r"(?:^|/)(?:\.env(?:\.(?!(?:example|sample|esempio|template|dist)$)[\w.-]+)?|[^/]+\.(?:pem|p12|pfx|p8|jks|keystore)|"
+                         r"id_(?:rsa|ed25519|ecdsa)|(?:credentials|service[-_]?account)[^/]*\.json|\.netrc)$", re.I)
+CHIAVI_DENTRO = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----(?:\\n|\s)*[A-Za-z0-9+/=]{20,}|\bgh[pousr]_[A-Za-z0-9]{36}|"
+                           r"\bgithub_pat[_][A-Za-z0-9_]{50,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAKIA[0-9A-Z]{16}\b|\bsk-ant[-][A-Za-z0-9_-]{20,}")
+TETTO_FILE, TETTO_LETTURA = 95_000_000, 3_000_000  # byte: GitHub rifiuta oltre 100 MB; oltre 3 MB si guarda solo il nome
 FERMA = "-ferma-"  # C276: <scorta>-ferma-<AAAAMMGG-HHMMSS>-<xxxx>, il ramo a parte della scorta ferma
 CHIUSA = "Scorta a parte chiusa"  # inizio del commit che chiude un ramo a parte (lo legge anche avvio-check.py)
 
@@ -335,6 +345,53 @@ def run(*args, env=None, inp=None, timeout=30):
 def git(*args, **kw):
     rc, out = run(*args, **kw)
     return out if rc == 0 else ""
+
+
+def file_pericolosi(percorsi, base="HEAD"):
+    """→ {file: perché non deve andare su GitHub}, fra `percorsi`. Ciò che in `base` c'è già non conta: è già uscito."""
+    try:
+        with open(os.path.join(CWD, ".claude", "progetto.json"), encoding="utf-8") as f:
+            voluti = set(json.load(f).get("chiavi_ok") or [])
+    except (OSError, ValueError, AttributeError, TypeError):
+        voluti = set()
+    valori = [v for n, v in os.environ.items() if re.search(r"KEY|TOKEN|SECRET|PASSWORD", n, re.I) and len(v) >= 20]
+    fuori, fine = {}, time.monotonic() + 3
+    for p in percorsi:
+        intero = os.path.join(CWD, p)
+        if p in voluti or os.path.islink(intero) or not os.path.isfile(intero):
+            continue
+        peso = os.path.getsize(intero)
+        if peso > TETTO_FILE:
+            fuori[p] = f"pesa {peso // 1_000_000} MB, GitHub rifiuta oltre 100"
+        elif NOMI_CHIAVI.search(p) and run("cat-file", "-e", f"{base}:{p}")[0]:
+            fuori[p] = "è un file di chiavi"
+        elif peso <= TETTO_LETTURA and time.monotonic() < fine:
+            try:
+                with open(intero, encoding="utf-8", errors="replace") as f:
+                    testo = f.read()
+            except OSError:
+                continue
+            trovate = {m.group() for m in CHIAVI_DENTRO.finditer(testo)} | {v for v in valori if v in testo}
+            if trovate:
+                prima = git("show", f"{base}:{p}")
+                if any(t not in prima for t in trovate):
+                    fuori[p] = "contiene una chiave"
+    return fuori
+
+
+def lascia_fuori(gitdir, head, env):
+    """Toglie dall'indice della scorta i file pericolosi (uno già nel ramo torna com'è nel ramo) e li segna in .git/scorta-fuori."""
+    nuovi = [p for p in run("diff", "--cached", "--name-only", "-z", "--diff-filter=AMT", head, env=env)[1].split("\0") if p]
+    fuori = file_pericolosi(nuovi, head)
+    for p in fuori:
+        prima = git("ls-tree", head, "--", p).split()
+        run("update-index", *(["--cacheinfo", f"{prima[0]},{prima[2]},{p}"] if prima else ["--force-remove", "--", p]), env=env)
+    segno = os.path.join(gitdir, "scorta-fuori")
+    if fuori:
+        with open(segno, "w", encoding="utf-8") as f:
+            f.write("".join(f"{p} ({perche})\n" for p, perche in sorted(fuori.items())))
+    elif os.path.exists(segno):
+        os.remove(segno)
 
 
 def ora_italiana():
@@ -385,6 +442,8 @@ def prendi_domanda(gitdir):
 
 def salva_msg(dati, gitdir, ruolo="principale"):
     testo = RIAVVIO.sub("", str(dati.get("prompt") or "")).strip()
+    if dati.get("prompt") == "":  # C21, 3 volte il 22/12: una foto mandata senza scrivere niente non lasciava traccia
+        testo = SOLA_FOTO
     try:
         speciale = avvio_o_girato(testo)
         if speciale and speciale[1]:
@@ -880,6 +939,7 @@ def scorta(gitdir, ruolo="principale", push=True):
         pronto = run("read-tree", head, env=env)[0] == 0
     if not pronto or run("add", "-A", env=env, timeout=60)[0]:
         return
+    lascia_fuori(gitdir, head, env)
     msg = os.path.join(gitdir, "scorta-msg.md")
     if os.path.exists(msg):
         blob = git("hash-object", "-w", msg)
@@ -1015,9 +1075,64 @@ def chiudi_a_parte(nome, punta):
         os.remove(os.path.join(gitdir, "scorta-a-parte"))  # se si ferma di nuovo, apre un ramo a parte nuovo
 
 
+def segna_non_arriva(gitdir, errore):
+    """C21: la scorta non è arrivata. In .git/scorta-ko da quando e perché, finché un invio riesce."""
+    rete = re.search(r"(?i)could not resolve|couldn't connect|failed to connect|timed out|timeout|connection|unable to access(?!.*403)", errore)
+    righe = [r for r in (x.strip() for x in errore.split("\n")) if r]
+    dette = [r for r in righe if re.search(r"(?i)^remote:.*\w|error|rejected|denied|403", r)] or righe
+    segno = os.path.join(gitdir, "scorta-ko")
+    try:
+        with open(segno, encoding="utf-8") as f:
+            da = json.load(f)["da"]
+    except (OSError, ValueError, KeyError, TypeError):
+        da = time.time()
+    with open(segno, "w", encoding="utf-8") as f:
+        json.dump({"da": da, "rete": bool(rete), "perche": togli_segreti(re.sub(r"^remote:\s*", "", dette[0]) if dette else "")[:200]}, f)
+
+
+ATTESA_RETE = 900  # secondi: la rete che manca per poco non si dice, torna da sola
+
+
+def avviso_non_arriva(gitdir):
+    """C21: a ogni messaggio finché la scorta non arriva; i file lasciati fuori una volta sola per elenco."""
+    try:
+        with open(os.path.join(gitdir, "scorta-ko"), encoding="utf-8") as f:
+            ko = json.load(f)
+        if not ko["rete"] or time.time() - ko["da"] > ATTESA_RETE:
+            minuti = int((time.time() - ko["da"]) // 60)
+            print(f"SCORTA NON ARRIVA SU GITHUB da {minuti} minuti (C21): "
+                  f"{'GitHub non risponde' if ko['rete'] else 'GitHub la rifiuta'}: {ko['perche']}. Il lavoro non ancora salvato vive "
+                  "solo in questo contenitore: togli la causa (file troppo grande o con una chiave: fuori dalla cartella o in "
+                  ".gitignore), fai commit e push di quello che è pronto, e dillo a Mario se resta.")
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    try:
+        with open(os.path.join(gitdir, "scorta-fuori"), encoding="utf-8") as f:
+            fuori = f.read()
+        detti = os.path.join(gitdir, "scorta-fuori-detti")
+        if not os.path.exists(detti) or open(detti, encoding="utf-8").read() != fuori:
+            with open(detti, "w", encoding="utf-8") as f:
+                f.write(fuori)
+            print("FUORI DALLA SCORTA (C21), non sono su GitHub: " + " · ".join(fuori.split("\n")[:6]).strip(" ·") + ". Le chiavi non stanno "
+                  "nei file: mettili in .gitignore o fuori dalla cartella. File voluto: il suo percorso in .claude/progetto.json › "
+                  "\"chiavi_ok\".")
+    except OSError:
+        pass
+
+
 def spingi(nuovo, nome, *chiudi):
-    if run("push", "-q", "origin", f"{nuovo}:refs/heads/{nome}", timeout=50)[0] == 0:
-        gitdir = git("rev-parse", "--absolute-git-dir")
+    try:
+        r = subprocess.run(["git", "push", "-q", "origin", f"{nuovo}:refs/heads/{nome}"], capture_output=True, text=True,
+                           errors="replace", timeout=50, cwd=CWD)
+        andato, errore = r.returncode == 0, r.stderr
+    except Exception as e:  # noqa: BLE001 — tempo scaduto compreso
+        andato, errore = False, f"{type(e).__name__}: timed out"
+    gitdir = git("rev-parse", "--absolute-git-dir")
+    if gitdir and not andato and not re.search(r"non-fast-forward|fetch first", errore):
+        segna_non_arriva(gitdir, errore)
+    if andato:
+        if gitdir and os.path.exists(os.path.join(gitdir, "scorta-ko")):
+            os.remove(os.path.join(gitdir, "scorta-ko"))
         if gitdir:  # C469 rapporto 12 voce 10: l'ultimo invio riuscito
             with open(os.path.join(gitdir, "scorta-spinta"), "w", encoding="utf-8") as f:
                 f.write(f"{nome} {nuovo}\n")
@@ -1079,6 +1194,7 @@ def main():
     if "msg" in sys.argv[1:]:
         salva_msg(dati, gitdir, ruolo)
         avviso_ferma(gitdir)
+        avviso_non_arriva(gitdir)
     if "stop" in sys.argv[1:]:
         try:
             salva_risposta(dati, gitdir)
