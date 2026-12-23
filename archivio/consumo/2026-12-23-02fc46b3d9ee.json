@@ -2,31 +2,31 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-23",
-"turni": 6,
-"peso": 3243707,
-"uscita": 131366,
-"contesto_max": 276877,
+"turni": 11,
+"peso": 6159983,
+"uscita": 205327,
+"contesto_max": 297900,
 "anomalie": [],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 1,
-"strumenti": 153,
+"strumenti": 262,
 "motori": {
-"opus": 3243707
+"opus": 6159983
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-206,
-20442422,
-433943,
+362,
+36027855,
+1224161,
 0,
-131366
+205327
 ]
 },
-"costo": 10.1882,
-"costo_fredde": 1.0531,
-"memoria_scaduta": 2,
-"ricreati": 131637,
+"costo": 21.1069,
+"costo_fredde": 5.8863,
+"memoria_scaduta": 5,
+"ricreati": 735774,
 "fredde": [
 [
 102,
@@ -37,6 +37,29 @@
 105,
 0,
 0
+],
+[
+104,
+2,
+0
+],
+[
+263,
+77,
+0
+],
+[
+274,
+339,
+0
 ]
+],
+"blocchi": {
+"Stop": 1
+},
+"esempi_blocchi": {
+"Stop": [
+"01:21 · Modo «da solo» acceso fino alle 12:46 (Mario: «continua da solo e completa il Kit 123 Può uscire»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da"
 ]
+}
 }

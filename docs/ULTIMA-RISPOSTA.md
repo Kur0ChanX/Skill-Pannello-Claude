@@ -1,10 +1,11 @@
-# Ultima risposta di Claude (23/12/2026 00:57 ora italiana)
+# Ultima risposta di Claude (23/12/2026 08:36 ora italiana)
 
-Ho capito: niente orari, un kit nuovo esce quando porta una funzione utile.
+Ho capito: nessuna regola esce perché ne entra un'altra. Hai ragione, il mio consiglio era sbagliato.
 
 ✅ **FATTO**
-- **Uscita del kit:** ho tolto l'orologio delle 12 ore. Per far uscire un kit devo scrivere cosa ci guadagna chi lo usa. Se ho solo ritocchi, restano da parte e viaggiano con la funzione utile dopo.
-- **«Domani» senza motivo:** ora c'è una regola, più un controllo che me lo segnala. Sui messaggi di questa chat avrebbe segnalato circa 11 casi su 475.
-- **Pulizia dei rami:** fatta subito, senza aspettare le 05:17. Rami: tolta 1 copia, tenute 3 perché contengono lavoro non ancora unito.
+- **La tua decisione è scritta nel kit:** se una regola nuova non ci sta, si alza il limite e basta. Non te lo riproporrò, in nessuna forma.
+- **Un mio errore di stanotte, corretto:** avevo spostato 31 righe dal diario degli errori, dicendo che erano già coperte altrove. Le ho ricontrollate: 5 non lo erano. Le ho rimesse al loro posto.
+- **Tre voci chiuse** nel Da fare, perché già uscite: la lista «aperte», le correzioni del Kit 122 e il kit nuovo in RVC.
 
-**Secondo …
+───
+💡 **PARERE** …

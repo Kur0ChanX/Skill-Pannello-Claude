@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (23/12/2026 00:49 ora italiana)
+# Ultimo messaggio di Mario (23/12/2026 08:33 ora italiana)
 
-non a orario metti un aggiornamento a funzione utile
+No, non voglio assolutamente togliere una regola se entra una regola nuova. Ma che discorso è? No, assolutamente. Continua da solo.
