@@ -306,7 +306,7 @@ os.remove(IMPOSTAZIONI)
 # Mario, le domande e le cose da fare di QUESTA chat ancora aperte tornano in fondo (tools/riproponi.py)
 c, err = stop("❓ DOMANDE\n**DOMANDA B14 · 🔁 te la ripropongo** · Quale colore?\n1 · Verde\n2 · Blu")
 controlla(c == 0 and not err, "C16: domanda riproposta (🔁) già controllata quando è nata: niente «poco chiara»", f"{c} {err}")
-oggi = time.strftime("%d/%m")
+oggi = __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Europe/Rome")).strftime("%d/%m")  # E89
 open(os.path.join(TMP, "docs", "DA-FARE.md"), "w").write(
     f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
 VISTA = os.path.join(GITDIR, "riproposta-vista.json")

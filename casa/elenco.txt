@@ -79,6 +79,7 @@ solo-se-manca  docs/STORIA-REGOLE.md
 uguale  docs/kit-progetto/CAMBIO-ACCOUNT.md
 uguale  docs/kit-progetto/LEGGIMI-AGGIORNA.md
 uguale  docs/kit-progetto/PREFERENZE-CHAT.txt
+uguale  docs/kit-progetto/PRIMO-MESSAGGIO.md
 uguale  docs/kit-progetto/PROPOSTE.md
 uguale  docs/kit-progetto/REGOLE.md
 uguale  docs/kit-progetto/VERSIONE

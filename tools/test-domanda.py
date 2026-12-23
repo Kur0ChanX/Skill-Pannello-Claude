@@ -132,6 +132,21 @@ DOMANDA: quale progetto prova per primo il kit nuovo?
 1 · la guida del parco (consiglio) · 2 · un altro progetto, dimmi quale
 """
 
+# G2-12 (23/12): una domanda vecchia ancora aperta non fa rifiutare la nuova (4 volte il 22/12); la forma si controlla lo stesso
+V = progetto("vecchia")
+shutil.copytree(os.path.join(RADICE, "tools"), os.path.join(V, "tools"), ignore=shutil.ignore_patterns("__pycache__", "test-*"))  # l'hook usa riproponi.py di lì
+with open(os.path.join(V, "docs", "DA-FARE.md"), encoding="utf-8") as f:
+    t = f.read()
+with open(os.path.join(V, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+    f.write(t.replace("## 0. Aspetta Mario\n", "## 0. Aspetta Mario\n- 01/01 · 📒 Casa del Kit r9 · 📮 B5 · ❓ C17, la vecchia: 1 · Sì · 2 · No\n", 1))
+MIO = titolo("📗 🧩 Casa del Kit r9 · regole unite")
+MIO["message"]["content"][0]["input"]["session_id"] = "session_PROVA1234567"  # il titolo di QUESTA chat: sennò le righe non sono sue
+RV = registro("regv", [utente("vai"), MIO])
+for nome, blocco, atteso in (("giusta", GIUSTA, 0), ("senza puntina", SENZA_PUNTINA, 1), ("senza consiglio", SENZA_CONSIGLIO, 1), ("scelte 1.", FERMATA, 1),
+                             ("secca", "❓ Vuoi il tasto blu oppure rosso?\n", 1), ("senza puntina né scelte", "❓ DOMANDE\n**DOMANDA · Che colore metto al tasto?**\nDimmi tu.\n", 1)):
+    c, out, err = lancia(file_blocco("v-" + nome.replace(" ", "-"), blocco), "--guarda", "--progetto", V, "--registro", RV)
+    controlla(c == atteso and "B5" not in out, f"G2-12: con una vecchia aperta, domanda nuova {nome}: esce {atteso}", out + err)
+
 P = progetto("p")
 REG = registro("reg", [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")])
 BASE = ["--progetto", P, "--registro", REG]
@@ -207,7 +222,7 @@ c, out, err = lancia(file_blocco("giusta2", GIUSTA.replace("il trasloco", "la pr
 controlla(c == 1 and "--titolo" in (out + err) and impronta(P) == prima, "senza titolo: errore, niente numero", out + err)
 
 # 9. F38: «❗» (importante per l'app) con --importante dopo la data (dopo «🛑» se c'è); una riga vecchia con «❗» rifatta
-# torna a oggi e il «❗» resta (mai tolto da un rilancio).
+# tiene la data di quando è nata (G2-12: sennò una domanda vecchia sembra nuova e non si ricontrolla) e il «❗».
 c, out, err = lancia(file_blocco("importante", GIUSTA.replace("il trasloco", "il menu")), *BASE, "--importante")
 mie = [r for r in righe_zero(P) if "B349" in r]
 controlla(c == 0 and len(mie) == 1 and re.match(rf"^- {OGGI} · ❗ · 📒 Casa del Kit r9 · 📮 B349 · ❓ ", mie[0]),
@@ -217,8 +232,8 @@ with open(os.path.join(P, "docs", "DA-FARE.md"), encoding="utf-8") as f:
 with open(os.path.join(P, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
     f.write(testo.replace(mie[0], mie[0].replace(f"- {OGGI} · ", "- 02/12 · ")))
 c, out, err = lancia(file_blocco("importante", GIUSTA.replace("il trasloco", "il menu")), *BASE)
-controlla(c == 0 and [r for r in righe_zero(P) if "B349" in r] == mie and "aggiornata" in out,
-          "rifatta senza --importante: data di oggi, il «❗» resta", out + err + "\n".join(righe_zero(P)))
+controlla(c == 0 and [r for r in righe_zero(P) if "B349" in r] == [mie[0].replace(f"- {OGGI} · ", "- 02/12 · ")] and "già scritta" in out,
+          "rifatta senza --importante: la data resta quella di nascita, il «❗» pure", out + err + "\n".join(righe_zero(P)))
 
 # «← consiglio» accanto a una scelta (segnalato da un progetto, 22/12): vale quella, mai il numero della scelta dopo.
 import importlib.util
