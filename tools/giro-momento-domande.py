@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 CASI = ('nasce e si risponde', 'senza la sua riga', 'Mario parla d\'altro', 'la chat riparte da sola', 'solo il codice', 'la lista «aperte»',
-        'tolta senza risposta', 'due domande')
+        'tolta senza risposta', 'due domande', 'due in fondo')
 MOTORE = '\n\n⚙️ Motore: resta com\'è'
 
 
@@ -198,7 +198,20 @@ def due(d):
         d.guasto(f'tolte le righe, il numero B{terza} torna: due domande diverse con lo stesso numero')
 
 
-PASSI = dict(zip(CASI, (nasce, senza_riga, altro, riparte, codice, lista, sparita, due)))
+def due_in_fondo(d):
+    """Una domanda nuova intera e la vecchia già in breve: quando la chat riparte da sola il fondo le tiene tutte e due, ognuna con la sua testa."""
+    prima = d.fatta('il colore del bottone')
+    d.mario('Poi guarda anche la barra')
+    vecchia = d.fondo()[0]
+    seconda, blocco = d.chiede('la barra di sotto')
+    d.passa('domanda nuova più la vecchia in breve', d.finisce(f'Ho guardato la barra.\n\n───\n{blocco}\n\n{vecchia}{MOTORE}', d.nuovo_titolo))
+    d.macchina()
+    fondo, _ = d.fondo()
+    for n, cosa in ((seconda, 'la barra di sotto'), (prima, 'colore del bottone')):
+        d.vuole(f'il fondo ha la testa della B{n}', next((r for r in fondo.split('\n') if 'ANCORA APERTA' in r and f'B{n}' in r), ''), cosa)
+
+
+PASSI = dict(zip(CASI, (nasce, senza_riga, altro, riparte, codice, lista, sparita, due, due_in_fondo)))
 
 
 def giro(g, copia, ambiente, caso, quali=CASI):
