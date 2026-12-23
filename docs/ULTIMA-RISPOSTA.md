@@ -1,11 +1,10 @@
-# Ultima risposta di Claude (23/12/2026 08:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 09:08 ora italiana)
 
-Ho capito: vuoi che di notte il tuo NZXT faccia le prove che oggi chiedo a te, in tutti i progetti, e che controlli il kit intero, senza Claude.
+Il pezzo del cambio d'anno è chiuso nel lavoro, ma non l'ho segnato nel registro delle richieste. Il registro vuole una riga per ogni richiesta dentro il tuo messaggio delle 08:48, e io ne ho scritta una sola: per questo il comando è stato rifiutato. Non l'ho forzato.
 
-**Sì, si può fare, tutte e due le cose.** È già in cima al piano di lavoro.
+Stato:
+- **Fatto:** `tools/test-cambio-anno.py`, rossa col codice di prima e verde dopo. La correzione è in `proposte/in-attesa/2026-12-23-C21-cambio-anno.md`.
+- **Da decidere da te:** il sì alla correzione, prima del 31/12. E B432 con 1, 2 o 3.
+- **Prossimo pezzo:** `tools/giro-notte.py`, con la mappa dei pezzi.
 
-───
-**1 · Le prove delle app, in tutti i progetti**
-- **Oggi:** il giro di notte c'è già (alle 3:00, 4 ore), ma solo per RVC e con dati finti.
-- **Come diventa:** ogni funzione nuova avrà il suo **percorso scritto** (una lista di passi: apri, tocca, cosa si deve vedere). Di notte il PC lo fa, scatta la foto e chiude la voce. Se non va, la chat corregge.
-- **A te restano …
+Ho messo la …
