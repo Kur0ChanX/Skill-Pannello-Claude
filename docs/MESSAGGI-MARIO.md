@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 22:48 · 01WTjqUtM4X1
-vai avanti da solo e risolvi tutti i conflitti trovati
-
 ## 2026-12-22 23:24 · 01WTjqUtM4X1
 sì, mettile tutte nel Kit 122
 
@@ -123,3 +120,6 @@ chiedi un aiuto agente opus
 
 ## 2026-12-23 21:18 · 01WTjqUtM4X1
 per completare il kit
+
+## 2026-12-23 23:50 · 01WTjqUtM4X1
+b450 1

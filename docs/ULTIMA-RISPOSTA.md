@@ -1,10 +1,11 @@
-# Ultima risposta di Claude (23/12/2026 20:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 23:50 ora italiana)
 
 ✅ FATTO
-- **Il ponte è corretto, in una copia di prova** (il ponte è il programma che dopo un riassunto rimette le tue parole esatte). Due cose cambiano per te:
-  - dopo un riassunto la chat riparte dall'ultima cosa che hai scritto, non da una vecchia di giorni;
-  - il ponte non salta più per tempo scaduto: da circa 30 secondi a 6-12, sul registro vero di questa chat.
-- L'aiutante ha anche smentito una mia idea con una misura, e ha scelto una strada migliore. La rileggo io prima di proportela.
+- **Le due proposte rimaste indietro sono riallineate**: stesso contenuto, righe rimesse al posto giusto. Tutte e 9 ora entrano una sopra l'altra.
+- **Provato il Kit 126 tutto insieme: 109 prove verdi su 113.** Le 4 rosse hanno ognuna la sua causa provata, e ho già deciso come correggerle.
+- Tutto salvato su GitHub. Nel kit non è entrato niente.
 
-💡 PARERE
-- Nel kit non entra niente di questo senza il tuo sì: te lo chiedo insieme alle altre …
+───
+
+⚠️ ATTENZIONE
+- **Una prova del kit è rossa ogni sera dalle 23:20 a mezzanotte**, anche nel kit di oggi. Usa l'orologio vero, e a quell'ora il suo conto cade nel giorno dopo. Il «113 su 113» del Kit 125 l'avevo misurato prima delle …
