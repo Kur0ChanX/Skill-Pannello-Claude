@@ -1,7 +1,3 @@
-# Ultima risposta di Claude (23/12/2026 10:38 ora italiana)
+# Ultima risposta di Claude (23/12/2026 11:30 ora italiana)
 
-✅ **FATTO:** la correzione della regola Fable e Opus è scritta e provata in una copia. **Non è ancora attiva:** cambia le regole del kit, quindi serve il tuo sì. Te lo chiedo appena esce il Kit 124, così non si mescolano due kit.
-
-Appena accendi Fable, la chat le mostra da sola l'elenco dei pezzi difficili ancora aperti. Nella prova ha trovato tutti gli 11 che ci sono oggi.
-
-💡 **PARERE:** il passaggio dei pezzi semplici a Opus resta una regola scritta, nessun programma lo impone. Per questo, una settimana dopo l'uscita rifaccio la stessa misura: se Fable passa ancora due terzi del tempo su …
+Voce presa: il giro di prova del kit, momento «da solo» (5 momenti su 20). Ho provato 9 notti finte: 7 a posto, 2 guasti veri che potevano fermare la chat senza dirtelo. Se la macchina della chat veniva ricreata, il «da solo» si spegneva; e il controllo del piano rallentava a ogni lavoro finito, fino a scadere. Quante volte ti è già successo non lo so. La correzione è provata in una copia e non è attiva: ti chiederò il sì insieme alla B443. Riparto da solo fra un minuto col momento «domande».
