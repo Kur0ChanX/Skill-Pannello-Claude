@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Il momento «cambio di account» del giro del kit (C21): la chat si chiude in un account e la sua erede riparte nell'altro, su un
 computer nuovo, senza che Mario copi niente. Lo carica tools/giro-notte.py; prova: tools/test-giro-account.py."""
+import datetime
 import importlib.util
 import os
 import re
@@ -111,6 +112,9 @@ def altra_catena(d):
     testo, altra = d.g.leggi(c.copia, CHI) or '', '01Altra' + c.sid[-13:]
     riga = next(r for r in testo.split('\n') if r.startswith(f'| {c.nome} |'))
     c.scrivi(CHI, testo.replace(riga, riga + '\n' + riga.replace(c.nome, 'Bottega Finta').replace(c.sid, altra)))
+    adesso = datetime.datetime.now()  # un suo messaggio già nel ramo, accanto ai miei
+    vecchio = f'fai la sua cornice {c.parola()}'
+    c.scrivi(f'archivio/messaggi-mario/{adesso:%Y-%m}.md', f'\n## {adesso:%Y-%m-%d} 23:59 · {altra[:12]}\n{vecchio}\n', 'a')
     c.salva('C901: catena nuova')
     mia, suo, dentro = (c.sid, c.ambiente, c.dati, c.registro), f'fai la sua pagina {c.parola()}', c.parola()
     c.sid, c.registro = altra, f'.git/giro-{altra}.jsonl'
@@ -125,8 +129,8 @@ def altra_catena(d):
     d.nuova()
     visto = d.erede()
     d.vuole('la mia erede', visto, mio)
-    d.fuori('la mia erede', visto, suo, altra[:12])
-    d.vuole('l\'erede dell\'altra', d.erede('Bottega Finta'), suo, altra[:12])
+    d.fuori('la mia erede', visto, suo, vecchio, altra[:12])
+    d.vuole('l\'erede dell\'altra', d.erede('Bottega Finta'), suo, vecchio, altra[:12])
 
 
 def punto_lungo(d):
