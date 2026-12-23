@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 22:32 · 01WTjqUtM4X1
-forse c'è una regola che crea il conflitto.... come regola generale aggiungi oer l'account le correzioni per i problemi vanno controllati da dove provengono esaminate e valutati con cura la soluzioni migliori disponibili con genialità e intelligenza non mettere pezze
-
 ## 2026-12-22 22:33 · 01WTjqUtM4X1
 ti avevo detto tante volte di verificare i conflitti ma non li trovi e te li faccio trovare sempre io non va bene te ne devi accorgere tu sempre
 
@@ -123,3 +120,6 @@ verifica anche tutto quello rimasto indietro o a metà tipo non sò un esempio t
 
 ## 2026-12-23 20:20 · 01WTjqUtM4X1
 Mi raccomando, quando la regola in continua da solo, non lasciare domande indietro e tu continui da solo, nel senso, se lui deve continuare da solo fin quanto riesce, poi fin quanto riesce autonomamente, poi quando si ferma solo quando mi deve fare una domanda importante, allora si ferma e mi lascia la domanda in fondo, o le domande, ecco. Però non può farmi una domanda e continuare, perché sennò così me le perdo. E le domande devono essere domande importanti, che tocca a me scegliere, importanti per l'applicazione, per le scelte, insomma. Non spostare un tasto di 5 centimetri, ecco, questo voglio dirti. È un esempio a caso, questo.
+
+## 2026-12-23 20:32 · 01WTjqUtM4X1
+b448 1
