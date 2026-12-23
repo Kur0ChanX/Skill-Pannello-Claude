@@ -1,7 +1,7 @@
-# Ultima risposta di Claude (23/12/2026 19:08 ora italiana)
+# Ultima risposta di Claude (23/12/2026 19:44 ora italiana)
 
-Stesso lavoro (C24, voce «b 446 1»): è tornato l'aiutante della rilettura. Nei cambi del Kit 125 ha trovato 9 difetti, ognuno col comando che lo fa vedere; le prove del kit non ne vedevano nessuno. Il suo rapporto è salvato su GitHub. I comandi non li ho ancora rifatti io: lo faccio difetto per difetto, prima di correggere.
+Stessa voce («b 446 1»): corretto e salvato su GitHub il quarto difetto. Per una foto PNG troppo piccola l'avviso consigliava di rinominarla con «nonapp», ma per le PNG quel nome non vale, e la chat restava bloccata a girare a vuoto. La regola resta com'era; ora l'avviso propone solo rimedi che funzionano. Quello nuovo (salvare in JPG la foto di un prodotto, che non si può rifare) l'ho provato fino in fondo: la foto convertita passa.
 
-I due più seri, per quello che vedresti tu:
-- **Chiavi:** un file di chiavi rinominato può finire su GitHub senza avviso. È il controllo nuovo del 125; nel 124 quel controllo non c'era proprio.
-- **Copia di sicurezza:** se GitHub la rifiuta una volta, resta rifiutata per …
+Ne restano 5 su 9.
+
+⚙️ Motore: resta com'è (Fable · Extra)
