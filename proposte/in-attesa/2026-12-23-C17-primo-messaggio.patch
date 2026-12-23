@@ -1,0 +1,86 @@
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 6a140cf..355acbc 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -161,6 +161,7 @@ uguale  tools/test-richieste.py
+ uguale  tools/test-nome-main.py
+ uguale  tools/test-nota-turno.py
+ uguale  tools/test-prevolo.py
++uguale  tools/test-primo-messaggio.py
+ uguale  tools/test-promesse.py
+ uguale  tools/test-pulisci-scorte.py
+ uguale  tools/test-push-nei-cicli.py
+diff --git a/docs/kit-progetto/PRIMO-MESSAGGIO.md b/docs/kit-progetto/PRIMO-MESSAGGIO.md
+index 294ee75..ca2234c 100644
+--- a/docs/kit-progetto/PRIMO-MESSAGGIO.md
++++ b/docs/kit-progetto/PRIMO-MESSAGGIO.md
+@@ -1,9 +1,14 @@
+ # Primo messaggio del kit: accende l'aggiornamento automatico in un progetto
+ 
+-Per la chat di un progetto dove Mario incolla la riga col link a questo file (K20). Leggilo intero, poi fai i passi nell'ordine. Se nella sua riga ci sono forma e sigla dei titoli, a kit installato mettile in `.claude/progetto.json`: `"titoli": {"forma": "…", "sigla": "…"}` (le altre voci restano). Provato su un progetto finto col Kit 122 il 23/12/2026.
++Per la chat di un progetto dove Mario incolla la riga col link a questo file (K20). Leggilo intero, poi fai i passi nell'ordine. Se nella sua riga ci sono forma e sigla dei titoli, a kit installato mettile in `.claude/progetto.json`: `"titoli": {"forma": "…", "sigla": "…"}` (le altre voci restano). Se sono ancora fra `< >` (Mario non le ha riempite) non fermarti e non sceglierle tu: mettile nella domanda del passo 4. Provato su un progetto finto col Kit 122 il 23/12/2026.
+ 
+ Ciao. Questo messaggio viene dalla casa del kit. Accende qui l'aggiornamento automatico del kit: poi ogni kit nuovo si installa da solo. Fai i passi in ordine. Se un passo non riesce o un permesso viene negato, fermati lì e dillo a Mario: non cercare un'altra strada. Niente push forzati, niente comandi che cancellano. Nel rapporto finale niente nomi di persone, indirizzi o chiavi. Dove c'è `K=…` metti il percorso intero di una cartella nuova nella tua scratchpad, fuori dal progetto, sempre la stessa.
+ 
++**Finché il kit nuovo non è installato comanda quello vecchio.** L'installazione è tutto o niente: con un solo file da unire non cambia nulla, e il controllo vecchio `.claude/hooks/handoff-check.py` (il kit nuovo lo toglie) continua a chiedere passaggi di consegne e chat nuove. Quindi:
++- i passi si fanno di fila, dall'inizio alla fine: prima dell'installazione niente letture grandi per altri lavori;
++- se Mario chiede anche altro («poi continua con…»), scrivilo subito nel file del lavoro e digli quando parte: appena il kit è installato, in questa stessa chat. Se il kit aspetta un suo sì, comincia intanto quel lavoro, leggendo i file a pezzi;
++- i file da unire si guardano a gruppi e solo nelle righe diverse, mai tutti interi in chat.
++
+ **0 · I fatti** (solo fatti). Lancia e tieni le risposte:
+ ```bash
+ cat docs/kit-progetto/VERSIONE 2>/dev/null || echo "nessun kit"; git branch --show-current; cat .claude/ramo-di-lavoro.txt 2>/dev/null; claude --version 2>/dev/null || echo "Claude Code: versione non risulta"; cat .claude/riassunto.json 2>/dev/null || echo "riassunto.json: non c'è"
+@@ -34,6 +39,7 @@ FINE
+ **3 · La prova a vuoto** (non scrive niente; uscita 1 con righe «DA UNIRE» è normale; tieni la prima riga, che dice quanti file cambiano, e l'elenco «DA UNIRE»): `K=/percorso/della/tua/scratchpad/kit-casa; env -u KIT_URL -u RVC_KIT_URL python3 -I "$K/tools/installa-kit.py" --prova`
+ 
+ **4 · UNA domanda a Mario**, con scelte numerate (1 sì, 2 no), pro, contro e il tuo consiglio, con queste parole: «Da ora un programma del kit aggiorna da solo i controlli di questo progetto (la cartella `.claude/`), senza la finestra del permesso. Non tocca i divieti e la guardia senza chiedertelo, non fa push, si ferma con un file. Lo accendo qui?» Sotto metti i fatti dei passi 0 e 3. Digli anche: quando un kit cambia la guardia, i permessi o aggiunge un hook, chiederà ancora il suo sì qui.
++La domanda è una sola e copre anche la prima installazione: nomina uno per uno i file che la prova del passo 3 segna «· sì di Mario» (guardia, permessi), con una riga su cosa cambia in ognuno, e quanti altri file unisci tu. Aggiungi: «Se durante l'installazione scatta l'avviso vecchio delle consegne resto qui, non apro una chat nuova». Il sì vale solo per questo numero di kit e per i file nominati.
+ 
+ **5 · Col sì.** Copia i tre file: `K=/percorso/della/tua/scratchpad/kit-casa; mkdir -p tools .claude/hooks docs/kit-progetto && cp "$K/tools/scarica-kit.py" "$K/tools/installa-kit.py" tools/ && cp "$K/.claude/hooks/kit-aggiorna.py" .claude/hooks/`
+ Poi aggiungi DUE righe a `.claude/settings.json` con lo strumento Edit, mai con un programma: la finestra del permesso che esce è il sì di Mario, aspettala. Se l'evento manca, crealo: `"Stop": [{"hooks": [ la riga ]}]`.
+@@ -43,7 +49,7 @@ Poi aggiungi DUE righe a `.claude/settings.json` con lo strumento Edit, mai con
+ - poi scrivi `docs/kit-progetto/KIT-FERMO.txt` (dentro: «Prova del fermo, si toglie al turno dopo»), se `.gitignore` non ha la riga `__pycache__/` aggiungila, fai commit dei file toccati, push, e chiudi il turno.
+ 
+ **6 · La prova del fermo, poi la prima installazione.** Al turno dopo: `python3 -I tools/installa-kit.py --serve` deve dire «no: fermo in questo progetto» e la cartella `.git/kit-aggiorna/` non deve esserci. Poi togli `KIT-FERMO.txt` (commit) e chiudi il turno: l'hook lavora da solo in sottofondo, per qualche minuto. Al messaggio dopo ti dà una riga:
+-- «KIT N pronto, NON installato: n file vogliono te»: la prima volta è normale. Fai a Mario la domanda che la riga chiede, poi unisci i file. Le righe di questo progetto restano. Nei file presi da un modello riempi i segnaposto: `grep -nE '<(OWNER|NOME-REPO|REPO|RAMO|PROGETTO|ICONA|ALTRI|INDIRIZZO-ANTEPRIMA)>'` sui file uniti non deve trovare niente (finché ne resta uno l'hook non installa e te lo ridice). Tolto `DA-UNIRE.txt` (commit), il resto si installa alla fine del turno.
++- «KIT N pronto, NON installato: n file vogliono te»: la prima volta è normale. Unisci i file. Quelli «· sì di Mario» nominati nella domanda del passo 4 hanno già il suo sì: togli la riga senza chiedere di nuovo. Un file non nominato, o un numero di kit diverso, vuole invece una domanda nuova. Le righe di questo progetto restano. Nei file presi da un modello riempi i segnaposto: `grep -nE '<(OWNER|NOME-REPO|REPO|RAMO|PROGETTO|ICONA|ALTRI|INDIRIZZO-ANTEPRIMA)>'` sui file uniti non deve trovare niente (finché ne resta uno l'hook non installa e te lo ridice). Tolto `DA-UNIRE.txt` (commit), il resto si installa alla fine del turno.
+ - «KIT N NON installato: prove rosse»: i file sono tornati com'erano. Guarda quali prove e correggi: di solito è la riga di un hook persa nell'unione di `.claude/settings.json`. Poi togli la riga da `docs/kit-progetto/ESITO-KIT.txt` (commit). L'hook riprova da solo dopo 2 ore, alla fine di un turno. Se va male ancora te lo ridice: dopo la seconda volta fermati e dillo a Mario.
+ - «KIT N installato da solo»: fatto. Se dopo 10 minuti non arriva nessuna riga e `.git/kit-aggiorna/stato.json` non c'è, l'hook non è partito: dillo a Mario.
+ 
+diff --git a/tools/test-primo-messaggio.py b/tools/test-primo-messaggio.py
+new file mode 100644
+index 0000000..a079ae5
+--- /dev/null
++++ b/tools/test-primo-messaggio.py
+@@ -0,0 +1,31 @@
++#!/usr/bin/env python3
++# Cosa fa: la pagina PRIMO-MESSAGGIO.md non lascia più un progetto a metà fra kit vecchio e nuovo (video di Mario 23/12).
++# Come si prova: python3 -I tools/test-primo-messaggio.py
++import os, re, sys
++
++QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++CASA = os.environ.get("CASA_PROVA") or QUI
++leggi = lambda rel: open(os.path.join(CASA, rel), encoding="utf-8").read()
++rosse = []
++
++
++def controlla(vero, cosa):
++    if not vero:
++        rosse.append(cosa)
++
++
++pagina = leggi("docs/kit-progetto/PRIMO-MESSAGGIO.md")
++passi = dict(re.findall(r"^\*\*(\d) · (.*?)(?=^\*\*\d · |\Z)", pagina, re.M | re.S))
++controlla(sorted(passi) == list("012345678"), f"i passi 0-8 ci sono tutti: {sorted(passi)}")
++testa = pagina.split("**0 · ")[0]
++controlla("`< >`" in testa, "testa: cosa fare se forma e sigla sono ancora fra < >")
++controlla("tutto o niente" in testa and "handoff-check.py" in testa, "testa: finché è a metà comanda il controllo vecchio")
++controlla("· sì di Mario" in passi.get("4", ""), "passo 4: la domanda nomina i file «· sì di Mario»")
++controlla("chat nuova" in passi.get("4", ""), "passo 4: la domanda dice che la chat resta questa")
++controlla("passo 4" in passi.get("6", "") and "non nominato" in passi.get("6", ""), "passo 6: niente secondo sì per i file già nominati")
++# la pagina dice il vero: l'installatore scrive davvero quella coda, e il kit toglie davvero quel controllo
++controlla('" · sì di Mario"' in leggi("tools/installa-kit.py"), "installa-kit.py scrive ancora «· sì di Mario»")
++controlla(".claude/hooks/handoff-check.py" in leggi("casa/tolti.txt").split(), "casa/tolti.txt toglie handoff-check.py")
++if rosse:
++    print("\n".join("ROSSA: " + r for r in rosse)); sys.exit(1)
++print("OK: 8 controlli verdi (primo-messaggio)")
