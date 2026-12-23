@@ -1,10 +1,7 @@
-# Ultima risposta di Claude (23/12/2026 20:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 21:54 ora italiana)
 
 ✅ FATTO
-- **Il ponte è corretto, in una copia di prova** (il ponte è il programma che dopo un riassunto rimette le tue parole esatte). Due cose cambiano per te:
-  - dopo un riassunto la chat riparte dall'ultima cosa che hai scritto, non da una vecchia di giorni;
-  - il ponte non salta più per tempo scaduto: da circa 30 secondi a 6-12, sul registro vero di questa chat.
-- L'aiutante ha anche smentito una mia idea con una misura, e ha scelto una strada migliore. La rileggo io prima di proportela.
-
-💡 PARERE
-- Nel kit non entra niente di questo senza il tuo sì: te lo chiedo insieme alle altre …
+- **Tornati 2 aiutanti, e il loro lavoro l'ho rifatto io:** in una copia a parte le prove sono rosse sul programma di prima e verdi con le correzioni.
+- **Messaggi a metà turno:** pronte le 5 correzioni (ricevuta dei tuoi messaggi, numeri 1-2-3, niente domande in fondo mentre lavoro da solo). L'aiutante ha trovato anche 4 punti deboli: li ho decisi io e li sta sistemando un altro aiutante.
+- **Tre dubbi della rilettura:** uno era un difetto vero. Se toglievo una promessa fatta a te e subito dopo salvavo un'altra cosa, il controllo non se ne accorgeva più. Corretto in copia.
+- Tutto …
