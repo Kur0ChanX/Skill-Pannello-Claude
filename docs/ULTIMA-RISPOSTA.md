@@ -1,8 +1,13 @@
-# Ultima risposta di Claude (23/12/2026 20:16 ora italiana)
+# Ultima risposta di Claude (23/12/2026 20:26 ora italiana)
 
-Voce presa: «b 446 1» (le correzioni del Kit 125), sesto difetto su nove, corretto e salvato su GitHub.
+Ho capito: mi hai scritto due cose. La prima è il messaggio delle 16:20 rimandato: vuoi la prova che ciò che scrivi mentre lavoro non si perde. La seconda è la regola del «da solo»: vado avanti finché posso, mi fermo solo per una domanda importante e te la lascio in fondo; mai una domanda e poi avanti.
+
+📥 **I tuoi due messaggi**
+
+| Ora | Cosa hai scritto | Esito |
+|---|---|---|
+| 20:19 | «verifica anche tutto quello rimasto indietro…» | Lo sto facendo adesso |
+| 20:20 | «Mi raccomando… da solo… domande importanti» | Già regola nel kit dal 21/12; un punto è da verificare |
 
 ✅ FATTO
-- **Cosa non andava:** la **scorta** (la copia di sicurezza del lavoro a metà, che la chat manda su GitHub da sola) poteva restare bloccata per sempre. Bastava che GitHub la rifiutasse una volta per un file, per esempio troppo grande o con una chiave dentro. Anche dopo aver tolto il file, ogni scorta nuova si portava dietro quella rifiutata. Da lì il lavoro a metà non era più coperto.
-- **Adesso:** tolto il file, la scorta dopo arriva su GitHub e l'avviso smette da solo.
 - …
