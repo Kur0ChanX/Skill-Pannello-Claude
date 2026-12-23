@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+# Prova dei momenti interi di tools/giro-notte.py (C21): con gli hook veri di questa casa ogni momento è verde com'è e rosso
+# con ogni guasto finto. Uso: python3 -I tools/test-giro-momenti.py · 0 = verde, 1 = rosso.
+import importlib.util
+import json
+import os
+import random
+import re
+import sys
+import tempfile
+
+RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+errori, fatti = [], 0
+
+
+def controlla(vero, cosa):
+    global fatti
+    fatti += 1
+    if not vero:
+        errori.append(cosa)
+        print('FALLITA:', cosa, flush=True)
+
+
+def senza(pezzo):
+    def rompi(copia):
+        f = os.path.join(copia, '.claude', 'settings.json')
+        d = json.load(open(f, encoding='utf-8'))
+        prima = json.dumps(d)
+        for gruppi in d['hooks'].values():
+            for g in gruppi:
+                g['hooks'] = [h for h in g['hooks'] if not re.search(pezzo, h['command'])]
+        controlla(json.dumps(d) != prima, f'guasto finto «{pezzo}»: non ha tolto niente')
+        json.dump(d, open(f, 'w', encoding='utf-8'))
+    return rompi
+
+
+def hook_storto(nome, da, a):
+    def rompi(copia):
+        f = os.path.join(copia, '.claude', 'hooks', nome)
+        x = open(f, encoding='utf-8').read()
+        controlla(x.count(da) >= 1, f'guasto finto: «{da}» non c\'è più in {nome}')
+        open(f, 'w', encoding='utf-8').write(x.replace(da, a, 1))
+    return rompi
+
+
+if os.path.isfile(os.path.join(RADICE, '.claude', 'hooks', 'ponte-riassunto.py')):
+    spec = importlib.util.spec_from_file_location('giro', os.path.join(RADICE, 'tools', 'giro-notte.py'))
+    giro = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(giro)
+    def sveglio(copia):
+        os.makedirs(os.path.join(copia, 'tests'), exist_ok=True)  # il cancello del «fatto» tace dove non vede prove
+
+    def finale(nome):
+        return [x for x in giro.FINALI if x[0] in ('giusto', nome)]
+    giro.ATTESA_SCORTA = 6
+    COMP, FINE = giro.compattazione, giro.fine_turno
+    # (momento, guasto finto, chi rompe, cosa deve dire il giro, quali riassunti o messaggi finali)
+    CASI = [(FINE, 'com\'è', sveglio, None, giro.FINALI), (COMP, 'com\'è', None, None, None),
+            (COMP, 'ponte A tolto', senza(r'ponte-riassunto\.py" dopo\b(?!2)'), 'le parole di Mario', (1,)),
+            (COMP, 'ponte B tolto', senza(r'ponte-riassunto\.py" dopo2'), 'il punto esatto', (1,)),
+            (COMP, 'istruzioni tolte', senza(r'ponte-riassunto\.py" prima'), 'le istruzioni per il riassunto', (1,)),
+            (COMP, 'preavviso tolto', senza(r'soglia-riassunto\.py"(?! compact)'), 'il preavviso dei 200 mila', (1,)),
+            (COMP, 'versione ferma', hook_storto('ponte-riassunto.py', 'r = base + n', 'r = base'), 'la versione nuova', (1,)),
+            (FINE, 'scorta di fine turno tolta', senza(r'scorta\.py" stop'), 'il lavoro a metà non è su GitHub', finale('in inglese')),
+            (FINE, 'lingua tolta', senza(r'lingua-check\.py'), 'lingua-check non lo ferma', finale('in inglese')),
+            (FINE, 'nota persa', senza(r'nota-turno\.py" inizio'), 'non lo scrive al messaggio dopo', finale('promessa senza voce')),
+            (FINE, 'fermo senza fine', hook_storto('lingua-check.py', "if dati.get('stop_hook_active'):", 'if False:'),
+             'fermato due volte da lingua-check', finale('in inglese')),
+            (FINE, 'cancello muto', None, 'cancello-fatto non lo ferma', finale('«fatto» senza prova'))]
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        def caso_finto(caso, copia, ambiente):
+            momento, nome, rompi, atteso, quali = caso
+            if rompi:
+                rompi(copia)
+            guasti = momento(copia, ambiente, random.Random(11), *([quali] if quali else []))
+            return f'{momento.__name__}, {nome}', atteso, guasti
+        for nome, atteso, guasti in giro.insieme(giro.fai_copie(RADICE, tmp, len(CASI)), CASI, caso_finto):
+            controlla(any(atteso in g for g in guasti) if atteso else guasti == [], f'{nome}: {guasti}')
+
+print(f'ERRORI: {len(errori)}' if errori else f'OK: {fatti} controlli verdi (giro-momenti)')
+sys.exit(1 if errori else 0)

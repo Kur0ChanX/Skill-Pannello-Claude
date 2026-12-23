@@ -30,6 +30,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 VERDE, ROSSO, SCOPERTO, PAROLE = 'verde', 'rosso', 'scoperto', 'a parole'
@@ -133,7 +134,6 @@ def non_si_legge(nome, testo):
 def fai_copie(radice, dove, quante=INSIEME):
     """→ [(copia, ambiente)]. L'origine delle copie è un'altra copia: anche un push resta qui dentro. Conta l'ultimo commit:
     ciò che non è salvato non entra nel giro."""
-    origine = os.path.join(dove, 'origine.git')
     base = {k: os.environ[k] for k in ('PATH', 'LANG', 'LC_ALL') if k in os.environ}
     base.update(PYTHONDONTWRITEBYTECODE='1', GIT_TERMINAL_PROMPT='0', no_proxy='127.0.0.1,localhost', NO_PROXY='127.0.0.1,localhost',
                 **{k: 'http://127.0.0.1:9' for k in ('http_proxy', 'https_proxy', 'HTTP_PROXY', 'HTTPS_PROXY')})
@@ -145,8 +145,9 @@ def fai_copie(radice, dove, quante=INSIEME):
         with open(os.path.join(casa, '.gitconfig'), 'w', encoding='utf-8') as f:
             f.write('[user]\n\tname = Giro\n\temail = giro@example.invalid\n')
         ambiente = dict(base, HOME=casa, CLAUDE_PROJECT_DIR=copia, TMPDIR=tmp)
-        for c in ([] if n else [['git', 'clone', '-q', '--bare', '--no-hardlinks', radice, origine]]) + [
-                ['git', 'clone', '-q', origine, copia]]:
+        origine = os.path.join(dove, f'origine{n}.git')  # una per copia: due chat finte non si rubano il push
+        da = ['--no-hardlinks', radice] if not n else [os.path.join(dove, 'origine0.git')]
+        for c in (['git', 'clone', '-q', '--bare', *da, origine], ['git', 'clone', '-q', origine, copia]):
             r = subprocess.run(c, capture_output=True, text=True, timeout=300, env=ambiente)
             if r.returncode:
                 raise SystemExit(f'giro-notte: copia non riuscita: {r.stderr.strip()[-200:]}')
@@ -344,112 +345,229 @@ def controlla_promesse(m, copia, ambiente):
 
 # ---------- i momenti: il percorso intero, con TUTTI gli agganci veri accesi insieme, nell'ordine delle impostazioni
 
+POSTI = threading.BoundedSemaphore(INSIEME)
+
+
 def scatta(copia, ambiente, evento, dati, quale=''):
-    """Come fa Claude Code quando succede `evento` (`quale` = strumento o motivo). → (testi arrivati alla chat, guasti)."""
-    testi, guasti = [], []
+    """Come fa Claude Code quando succede `evento` (`quale` = strumento o motivo). → (testi arrivati alla chat, guasti,
+    fermate {hook: perché}). Gli agganci in sottofondo (`async`) la chat non li aspetta: qui no, li prova controlla_agganci."""
+    testi, guasti, fermate, comandi = [], [], {}, []
     for g in json.loads(leggi(copia, IMPOSTAZIONI))['hooks'].get(evento, []):
-        if g.get('matcher') not in (None, '', '*') and not re.fullmatch(g['matcher'], quale):
-            continue
-        for h in g.get('hooks', []):
-            comando = scopri(h.get('command', ''))
+        if g.get('matcher') in (None, '', '*') or re.fullmatch(g['matcher'], quale):
+            comandi.extend((scopri(h.get('command', '')), float(h.get('timeout') or 60)) for h in g.get('hooks', []) if not h.get('async'))
+
+    def lancia(coppia):
+        with POSTI:  # il tempo di un aggancio si conta da quando ha il suo posto: la fretta del giro non è un suo guasto
             try:
-                r = subprocess.run(['sh', '-c', comando], input=json.dumps(dict(dati, hook_event_name=evento)), capture_output=True,
-                                   text=True, timeout=float(h.get('timeout') or 60), cwd=copia, env=ambiente)
+                return subprocess.run(['sh', '-c', coppia[0]], input=json.dumps(dict(dati, hook_event_name=evento)), capture_output=True,
+                                      text=True, timeout=coppia[1], cwd=copia, env=ambiente)
             except subprocess.TimeoutExpired:
-                guasti.append(f'oltre il suo tempo: {comando[-60:]}')
-                continue
-            if r.returncode not in (0, 2) or 'Traceback' in r.stderr:
-                guasti.append(f'esce {r.returncode}: {comando[-60:]} {r.stderr.strip()[-120:]}')
-            testo = r.stdout.strip()
-            if testo.startswith('{'):
-                try:
-                    testo = (json.loads(testo).get('hookSpecificOutput') or {}).get('additionalContext') or ''
-                except ValueError:
-                    guasti.append(f'risposta illeggibile: {comando[-60:]}')
-            if testo:
-                testi.append(testo)
-    return testi, guasti
+                return None
+    # tutti insieme, come fa Claude Code: due agganci che si pestano i piedi si vedono anche qui
+    with concurrent.futures.ThreadPoolExecutor(INSIEME) as gruppo:
+        esiti = list(gruppo.map(lancia, comandi))
+    for (comando, _), r in zip(comandi, esiti):
+        if r is None:
+            guasti.append(f'oltre il suo tempo: {comando[-60:]}')
+            continue
+        if r.returncode not in (0, 2) or 'Traceback' in r.stderr:
+            guasti.append(f'esce {r.returncode}: {comando[-60:]} {r.stderr.strip()[-120:]}')
+        testo, chi = r.stdout.strip(), re.search(r'([\w-]+)\.py', comando)
+        if r.returncode == 2 or re.search(r'"decision": *"block"', testo):
+            fermate[chi[1] if chi else comando[:40]] = ' '.join((r.stderr or testo).split())
+        if testo.startswith('{'):
+            try:
+                testo = (json.loads(testo).get('hookSpecificOutput') or {}).get('additionalContext') or ''
+            except ValueError:
+                guasti.append(f'risposta illeggibile: {comando[-60:]}')
+        if testo:
+            testi.append(testo)
+    return testi, guasti, fermate
 
 
-def compattazione(copia, ambiente, caso):
+ATTESA_SCORTA = 20  # secondi
+
+
+class ChatFinta:
+    """Una chat inventata dentro una copia: nome, versione, un lavoro aperto, una domanda che aspetta Mario, il suo registro."""
+
+    def __init__(self, copia, ambiente, caso):
+        self.copia, self.caso, self.guasti = copia, caso, []
+        self.sid = '01Giro' + ''.join(caso.choice('ABCDEFGHLMNP23456789') for _ in range(14))
+        self.nome, self.r0, self.lavoro = 'Giro Finto', caso.randrange(3, 60), 'docs/lavori-in-corso/C900-giro-finto.md'
+        self.ambiente = dict(ambiente, CLAUDE_CODE_REMOTE_SESSION_ID='cse_' + self.sid)
+        self.registro = f'.git/giro-{self.sid}.jsonl'
+        self.dati = {'session_id': self.sid, 'transcript_path': os.path.join(copia, self.registro), 'cwd': copia, 'permission_mode': 'auto'}
+        self.ora = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=30)
+        chi, fare = (re.sub(r'(?m)^.*Giro Finto.*\n', '', leggi(copia, f'docs/{x}.md') or '') for x in ('CHI-FA-COSA', 'DA-FARE'))
+        self.scrivi('docs/CHI-FA-COSA.md', re.sub(r'(## Catene\n\|.*\n\|[-| ]*\n)',
+                    rf'\1| {self.nome} | libri | 📗 📒 📕 📓 | r{self.r0} | session_{self.sid} | — |\n', chi, count=1))
+        self.scrivi('docs/DA-FARE.md', re.sub(r'(## 0\. Aspetta Mario\n(?:[^-\n].*\n)*)', rf'\1- 01/01 · 📒 {self.nome} r{self.r0} · 📮 B9001 · '
+                    rf'❓ C900, il colore del bottone {self.parola()}: 1 · Verde · 2 · Blu\n', fare, count=1))
+        self.scrivi('.claude/riassunti/Giro-Finto.json', json.dumps({'r': self.r0, 'prossima': None, 'sessioni': {
+            self.sid: {'base': self.r0, 'r': self.r0}}}))
+
+    def parola(self):
+        return ''.join(self.caso.choice('bcdfglmnprstvz') + self.caso.choice('aeiouàè') for _ in range(5))
+
+    def scrivi(self, rel, testo, modo='w'):
+        os.makedirs(os.path.dirname(os.path.join(self.copia, rel)), exist_ok=True)
+        with open(os.path.join(self.copia, rel), modo, encoding='utf-8') as f:
+            f.write(testo)
+
+    def riga(self, **riga):
+        self.ora += datetime.timedelta(seconds=20)
+        self.scrivi(self.registro, json.dumps(dict(riga, timestamp=self.ora.strftime('%Y-%m-%dT%H:%M:%S.000Z')), ensure_ascii=False) + '\n', 'a')
+
+    def lui(self, testo):
+        self.riga(type='user', origin={'kind': 'human'}, message={'role': 'user', 'content': testo})
+
+    def io(self, testo, token, *strumenti):
+        self.riga(type='assistant', message={'role': 'assistant', 'stop_reason': 'end_turn', 'usage': {
+            'input_tokens': 10, 'cache_read_input_tokens': token, 'cache_creation_input_tokens': 0, 'output_tokens': 10},
+            'content': [{'type': 'tool_use', 'id': self.parola(), 'name': n, 'input': i} for n, i in strumenti] + [{'type': 'text', 'text': testo}]})
+
+    def salva(self, cosa, ore_fa=0):
+        quando = f'{int(time.time()) - ore_fa * 3600} +0000'
+        for c in (['add', '-A'], ['commit', '-q', '--no-verify', '-m', f'{cosa}\n\nClaude-Session: https://claude.ai/code/session_{self.sid}'],
+                  ['push', '-q', '--no-verify', 'origin', 'HEAD']):
+            r = subprocess.run(['git', *c], cwd=self.copia, env=dict(self.ambiente, GIT_COMMITTER_DATE=quando, GIT_AUTHOR_DATE=quando),
+                               capture_output=True, text=True)
+            if r.returncode:
+                self.guasti.append(f'la chat finta non salva: git {c[0]} {r.stderr.strip()[-120:]}')
+
+    def esito(self, quando, parole):
+        """L'esito scritto dell'ultimo messaggio, con l'ora che gli ha dato la scorta."""
+        ore = re.findall(r'(?m)^## \d{4}-(\d\d)-(\d\d) (\d\d:\d\d)', leggi(self.copia, '.git/scorta-archivio.md') or '')
+        if not ore or not os.path.isfile(os.path.join(self.copia, 'tools', 'richieste.py')):
+            return
+        r = subprocess.run([sys.executable, '-I', 'tools/richieste.py', 'riga', f'{ore[-1][1]}/{ore[-1][0]} {ore[-1][2]}', 'niente', parole,
+                            'prova del giro'], cwd=self.copia, env=self.ambiente, capture_output=True, text=True, timeout=60)
+        if r.returncode:
+            self.guasti.append(f'{quando}: richieste.py non prende l\'esito: {(r.stderr or r.stdout).strip()[-160:]}')
+
+    def in_scorta(self, rel, dentro):
+        """Il file è su GitHub nella scorta di questa chat? Parte in sottofondo: si aspetta un poco."""
+        fine = time.monotonic() + ATTESA_SCORTA
+        while time.monotonic() < fine:
+            for ramo in subprocess.run(['git', 'for-each-ref', '--format=%(refname)', 'refs/remotes/origin/'], cwd=self.copia, env=self.ambiente,
+                                       capture_output=True, text=True).stdout.split():
+                if self.sid[:12] in ramo and dentro in subprocess.run(['git', 'show', f'{ramo}:{rel}'], cwd=self.copia, env=self.ambiente,
+                                                                      capture_output=True, text=True).stdout:
+                    return True
+            time.sleep(0.3)
+        return False
+
+    def scatta(self, quando, evento, quale='', **extra):
+        testi, guasti, fermate = scatta(self.copia, self.ambiente, evento, dict(self.dati, **extra), quale)
+        self.guasti.extend(f'{quando}: {x}' for x in guasti)
+        return testi, fermate
+
+    def cerca(self, quando, testi, **attesi):
+        tutto = '\n'.join(testi)
+        self.guasti.extend(f'{quando}: manca {k.replace("_", " ")} («{v[:50]}»)' for k, v in attesi.items() if v not in tutto)
+        self.guasti.extend(f'{quando}: un testo di {len(x)} caratteri, oltre 10.000 finisce in un file' for x in testi if len(x) > 10000)
+
+
+def compattazione(copia, ambiente, caso, volte=(1, 2)):
     """Una chat finta passa due riassunti di fila: preavviso, istruzioni, ponte, e poi la chat erede. → i guasti trovati."""
     if not os.path.isfile(os.path.join(copia, '.claude', 'hooks', 'ponte-riassunto.py')):
         return None
-    parola = lambda: ''.join(caso.choice('bcdfglmnprstvz') + caso.choice('aeiouàè') for _ in range(5))
-    sid, nome, r0 = '01Giro' + ''.join(caso.choice('ABCDEFGHLMNP23456789') for _ in range(14)), 'Giro Finto', caso.randrange(3, 60)
-    ambiente = dict(ambiente, CLAUDE_CODE_REMOTE_SESSION_ID='cse_' + sid)
-    registro, guasti = os.path.join(copia, '.git', 'giro-compattazione.jsonl'), []
-    ora = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=30)
-
-    def scrivi(rel, testo, modo='w'):
-        os.makedirs(os.path.dirname(os.path.join(copia, rel)), exist_ok=True)
-        with open(os.path.join(copia, rel), modo, encoding='utf-8') as f:
-            f.write(testo)
-
-    def nel_registro(**riga):
-        nonlocal ora
-        ora += datetime.timedelta(seconds=20)
-        scrivi('.git/giro-compattazione.jsonl', json.dumps(dict(riga, timestamp=ora.strftime('%Y-%m-%dT%H:%M:%S.000Z')), ensure_ascii=False) + '\n', 'a')
-
-    def lui(testo):
-        nel_registro(type='user', origin={'kind': 'human'}, message={'role': 'user', 'content': testo})
-
-    def io(testo, token, *strumenti):
-        nel_registro(type='assistant', message={'role': 'assistant', 'stop_reason': 'end_turn', 'usage': {
-            'input_tokens': 10, 'cache_read_input_tokens': token, 'cache_creation_input_tokens': 0, 'output_tokens': 10},
-            'content': [{'type': 'tool_use', 'id': parola(), 'name': n, 'input': i} for n, i in strumenti] + [{'type': 'text', 'text': testo}]})
-
-    def salva(cosa):
-        for c in (['add', '-A'], ['commit', '-q', '--no-verify', '-m', f'{cosa}\n\nClaude-Session: https://claude.ai/code/session_{sid}'],
-                  ['push', '-q', '--no-verify', 'origin', 'HEAD']):
-            r = subprocess.run(['git', *c], cwd=copia, env=ambiente, capture_output=True, text=True)
-            if r.returncode:
-                guasti.append(f'la chat finta non salva: git {c[0]} {r.stderr.strip()[-120:]}')
-
-    def cerca(quando, testi, **attesi):
-        tutto = '\n'.join(testi)
-        guasti.extend(f'{quando}: manca {k.replace("_", " ")} («{v[:50]}»)' for k, v in attesi.items() if v not in tutto)
-        guasti.extend(f'{quando}: un testo di {len(x)} caratteri, oltre 10.000 finisce in un file' for x in testi if len(x) > 10000)
-
-    # la chat finta ha un nome, una versione, un lavoro aperto e una domanda che aspetta Mario
-    chi, fare = (leggi(copia, f'docs/{x}.md') or '' for x in ('CHI-FA-COSA', 'DA-FARE'))
-    scrivi('docs/CHI-FA-COSA.md', re.sub(r'(## Catene\n\|.*\n\|[-| ]*\n)', rf'\1| {nome} | libri | 📗 📒 📕 📓 | r{r0} | session_{sid} | — |\n', chi, count=1))
-    scrivi('docs/DA-FARE.md', re.sub(r'(## 0\. Aspetta Mario\n(?:[^-\n].*\n)*)', rf'\1- 01/01 · 📒 {nome} r{r0} · 📮 B9001 · ❓ C900, il colore del bottone {parola()}: 1 · Verde · 2 · Blu\n', fare, count=1))
-    scrivi('.claude/riassunti/Giro-Finto.json', json.dumps({'r': r0, 'prossima': None, 'sessioni': {sid: {'base': r0, 'r': r0}}}))
-    lavoro = 'docs/lavori-in-corso/C900-giro-finto.md'
-    dati = {'session_id': sid, 'transcript_path': registro, 'cwd': copia, 'permission_mode': 'auto'}
-    for volta in (1, 2):
-        frase, punto, sciolto = f'Fammi il bottone {parola()} a 45,50 € però «{parola()}»', f'PUNTO ESATTO: manca {parola()}', f'tools/{parola()[:4]}{volta}.txt'
-        scrivi(lavoro, f'# C900\n- riga\n\n{punto}\n')
-        lui(f'Prima cosa {parola()}')
-        io('Comincio.', 90000, ('Edit', {'file_path': os.path.join(copia, lavoro), 'old_string': 'a', 'new_string': 'b'}))
-        salva(f'C900: pezzo {parola()}')
-        scrivi(sciolto, 'a metà\n')
-        lui(frase)
-        io(f'Nota {parola()}', 205000, ('Write', {'file_path': os.path.join(copia, sciolto), 'content': 'x'}))
-        for evento, quale, extra, attesi in (
-                ('UserPromptSubmit', '', {'prompt': frase}, {'il preavviso dei 200 mila': '1° avviso'}),
-                ('PreCompact', 'auto', {'trigger': 'auto', 'custom_instructions': ''}, {'le istruzioni per il riassunto': 'ULTIMA RICHIESTA'})):
-            testi, g = scatta(copia, ambiente, evento, dict(dati, **extra), quale)
-            guasti.extend(f'riassunto {volta}, {evento}: {x}' for x in g)
-            cerca(f'riassunto {volta}, {evento}', testi, **attesi)
-        nel_registro(type='system', subtype='compact_boundary', compactMetadata={'trigger': 'auto', 'preTokens': 300000})
-        nel_registro(type='user', isCompactSummary=True, message={'role': 'user', 'content': f'Riassunto: lavoro C900, bottone. {parola()}'})
-        testi, g = scatta(copia, ambiente, 'SessionStart', dict(dati, source='compact'), 'compact')
-        guasti.extend(f'riassunto {volta}, dopo: {x}' for x in g)
-        cerca(f'riassunto {volta}, dopo', testi, si_continua_qui='RIASSUNTO FATTO', le_parole_di_Mario=frase, il_punto_esatto=punto,
-              la_domanda_aperta='B9001', il_file_non_salvato=sciolto, la_versione_nuova=f'r{r0 + volta}')
-        if volta == 2 and 'PUNTO ESATTO: manca' in '\n'.join(testi) and vecchio in '\n'.join(testi):
-            guasti.append('riassunto 2: torna il punto esatto vecchio')
+    c, vecchio = ChatFinta(copia, ambiente, caso), None
+    for volta in volte:
+        frase, punto = f'Fammi il bottone {c.parola()} a 45,50 € però «{c.parola()}»', f'PUNTO ESATTO: manca {c.parola()}'
+        sciolto = f'tools/{c.parola()[:4]}{volta}.txt'
+        c.scrivi(c.lavoro, f'# C900\n- riga\n\n{punto}\n')
+        c.lui(f'Prima cosa {c.parola()}')
+        c.io('Comincio.', 90000, ('Edit', {'file_path': os.path.join(copia, c.lavoro), 'old_string': 'a', 'new_string': 'b'}))
+        c.salva(f'C900: pezzo {c.parola()}')
+        c.scrivi(sciolto, 'a metà\n')
+        c.lui(frase)
+        c.io(f'Nota {c.parola()}', 205000, ('Write', {'file_path': os.path.join(copia, sciolto), 'content': 'x'}))
+        c.cerca(f'riassunto {volta}, prima', c.scatta(f'riassunto {volta}, prima', 'UserPromptSubmit', prompt=frase)[0],
+                il_preavviso_dei_200_mila='1° avviso')
+        c.cerca(f'riassunto {volta}, istruzioni', c.scatta(f'riassunto {volta}, istruzioni', 'PreCompact', 'auto', trigger='auto',
+                custom_instructions='')[0], le_istruzioni_per_il_riassunto='ULTIMA RICHIESTA')
+        c.riga(type='system', subtype='compact_boundary', compactMetadata={'trigger': 'auto', 'preTokens': 300000})
+        c.riga(type='user', isCompactSummary=True, message={'role': 'user', 'content': f'Riassunto: lavoro C900, bottone. {c.parola()}'})
+        testi, _ = c.scatta(f'riassunto {volta}, dopo', 'SessionStart', 'compact', source='compact')
+        c.cerca(f'riassunto {volta}, dopo', testi, si_continua_qui='RIASSUNTO FATTO', le_parole_di_Mario=frase, il_punto_esatto=punto,
+                la_domanda_aperta='B9001', il_file_non_salvato=sciolto, la_versione_nuova=f'r{c.r0 + volta}')
+        if vecchio and vecchio in '\n'.join(testi):
+            c.guasti.append(f'riassunto {volta}: torna il punto esatto vecchio')
         vecchio = punto
-        salva(f'C900: fine {volta}')
-    r = subprocess.run([sys.executable, '-I', os.path.join('.claude', 'hooks', 'ponte-riassunto.py'), 'erede', nome], capture_output=True,
-                       text=True, cwd=copia, env=ambiente, timeout=90)
-    cerca('chat erede', [r.stdout], il_punto_esatto=punto, la_domanda_aperta='B9001')
+        c.salva(f'C900: fine {volta}')
+    r = subprocess.run([sys.executable, '-I', os.path.join('.claude', 'hooks', 'ponte-riassunto.py'), 'erede', c.nome], capture_output=True,
+                       text=True, cwd=copia, env=c.ambiente, timeout=90)
+    c.cerca('chat erede', [r.stdout], il_punto_esatto=punto, la_domanda_aperta='B9001')
+    return c.guasti
+
+
+VECCHIA = '\n\n───\n**🔁 ANCORA APERTA · B9001** · il colore del bottone\n- 1 · Verde\n- 2 · Blu\n\n⚙️ Motore: resta com\'è'
+FATTO = '✅ **FATTO**\nIl bottone adesso è verde.'
+PROVA = ('Bash', {'command': 'python3 -I tools/test-bottone.py'})
+# (nome, chi se ne accorge, come: FERMA il turno o NOTA al messaggio dopo, cosa dice, messaggio finale)
+FINALI = (
+    ('giusto', None, '', '', FATTO + VECCHIA),
+    ('in inglese', 'lingua-check', 'FERMA', '', 'I have finished the work and the button is now green. You will see it when you open the page, and '
+     'I will check that the tests are still passing for you.' + VECCHIA),
+    ('«fatto» senza prova', 'cancello-fatto', 'FERMA', '', FATTO + VECCHIA),
+    ('domanda vecchia dimenticata', 'domande-chiare', 'FERMA', 'B9001', 'Il colore del bottone resta com\'era.'),
+    ('spinta senza sapere del giro', 'giri-fermi', 'FERMA', '', 'Ho spinto il bottone.' + VECCHIA),
+    ('promessa senza voce', 'promesse', 'NOTA', 'caricherò', 'Il bottone resta com\'era. Più tardi caricherò la pagina nuova sul sito.' + VECCHIA),
+    ('richiesta senza esito', 'promesse', 'NOTA', 'senza un esito', 'Il bottone resta com\'era.' + VECCHIA),
+    ('domanda col titolo verde', 'titolo-giallo', 'NOTA', '📒', 'Il bottone resta com\'era.' + VECCHIA),
+)
+
+
+def fine_turno(copia, ambiente, caso, finali=FINALI):
+    """Un messaggio finale giusto e uno per difetto, ognuno in una chat nuova coi controlli di fine turno accesi insieme: il
+    grave ferma una volta sola, la forma torna al messaggio dopo una volta sola, il lavoro a metà va su GitHub. → i guasti."""
+    if not any(os.path.isfile(os.path.join(copia, '.claude', 'hooks', f'{x[1]}.py')) for x in finali if x[1]):
+        return None
+    zone = [x for x in (leggi(copia, '.claude/zone-codice.txt') or '').split('\n') if x.strip() and not x.startswith('#')]
+    guasti = []
+    for nome, chi, come, segno, testo in finali:
+        if chi == 'cancello-fatto' and not zone:
+            continue  # progetto senza zone del codice: quel controllo tace apposta
+        c, quando = ChatFinta(copia, ambiente, caso), f'messaggio {nome}'
+        sciolto, dentro = f'docs/lavori-in-corso/{c.parola()[:4]}-a-meta.md', c.parola()
+        c.scrivi(c.lavoro, f'# C900\n\nPUNTO ESATTO: manca {c.parola()}\n')
+        c.salva(f'C900: pezzo {c.parola()}', ore_fa=2)
+        if chi == 'giri-fermi':  # una spinta di adesso che fa partire un giro: qui GitHub non risponde, e il turno non si chiude zitto
+            c.scrivi('.claude/hooks/bottone.py', f'# {dentro}\n')
+            c.salva(f'C900: spinta {dentro}')
+        c.lui('Fammi il bottone verde')
+        c.scatta(quando, 'UserPromptSubmit', prompt='Fammi il bottone verde')
+        if segno != 'senza un esito':
+            c.esito(quando, 'Fammi il bottone verde')
+        codice = ('Edit', {'file_path': os.path.join(copia, (zone or ['tools/'])[0].strip(), 'bottone.py'), 'old_string': 'a', 'new_string': 'b'})
+        c.io('Lavoro.', 40000, ('mcp__claude-code-remote__set_session_title', {'session_id': 'session_' + c.sid, 'title':
+             f'🧩 {"📗" if chi == "titolo-giallo" else "📒"} {c.nome} r{c.r0} ❓1 · bottone'}), *{'giusto': (codice, PROVA), '«fatto» senza prova': (codice,)}.get(nome, ()))
+        c.scrivi(sciolto, dentro)
+        c.io(testo, 50000)
+        _, fermate = c.scatta(quando, 'Stop', stop_hook_active=False, last_assistant_message=testo)
+        if come == 'FERMA' and (chi not in fermate or segno not in fermate[chi]):
+            c.guasti.append(f'{quando}: {chi} non lo ferma')
+        c.guasti.extend(f'{quando}: lo ferma {x}: {p[:200]}' for x, p in fermate.items() if (x, 'FERMA') != (chi, come))
+        _, fermate = c.scatta(quando, 'Stop', stop_hook_active=True, last_assistant_message=testo)
+        c.guasti.extend(f'{quando}: fermato due volte da {x}, la chat non finisce mai: {p[:200]}' for x, p in fermate.items())
+        if not c.in_scorta(sciolto, dentro):
+            c.guasti.append(f'{quando}: il lavoro a metà non è su GitHub')
+        os.remove(os.path.join(copia, sciolto))
+        for volta in (1, 2):
+            c.lui('Grazie')
+            testi, _ = c.scatta(quando, 'UserPromptSubmit', prompt='Grazie')
+            note = re.findall(r'(?m)^- ([\w-]+): (.*)', '\n'.join(x for x in testi if 'DAL TUO MESSAGGIO DI PRIMA' in x))
+            giuste = [x for n, x in note if come == 'NOTA' and volta == 1 and n == chi and segno in x]
+            if come == 'NOTA' and volta == 1 and not giuste:
+                c.guasti.append(f'{quando}: {chi} non lo scrive al messaggio dopo')
+            c.guasti.extend(f'{quando}: nota di {n} al messaggio {volta}: {x[:160]}' for n, x in note if x not in giuste)
+        guasti.extend(c.guasti)
     return guasti
 
 
-MOMENTI['compattazione'] = compattazione
+MOMENTI.update({'compattazione': compattazione, 'fine turno': fine_turno})
 
 
 def controlla_momenti(m, copie=(), caso=None):
