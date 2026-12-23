@@ -21,6 +21,7 @@ import ast
 import collections
 import concurrent.futures
 import datetime
+import fcntl
 import importlib.util
 import json
 import os
@@ -351,7 +352,31 @@ def controlla_promesse(m, copia, ambiente):
 
 # ---------- i momenti: il percorso intero, con TUTTI gli agganci veri accesi insieme, nell'ordine delle impostazioni
 
-POSTI = threading.BoundedSemaphore(INSIEME)
+
+
+class Posti:
+    """I posti di lavoro di TUTTI i giri aperti su questo computer (E99: 4 prove del giro insieme, 4 copie ognuna, e gli agganci
+    finivano il tempo per la fretta, non per un guasto). Un lucchetto di file per posto: se il giro muore, il posto si libera."""
+    def __init__(self, quanti, nome='giro-posto'):
+        self.quanti, self.nome, self.miei = quanti, nome, threading.local()
+
+    def __enter__(self):
+        while True:
+            for n in range(self.quanti):
+                f = open(os.path.join(tempfile.gettempdir(), f'{self.nome}-{n}'), 'w')
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    self.miei.f = f
+                    return self
+                except OSError:
+                    f.close()
+            time.sleep(0.05)
+
+    def __exit__(self, *_):
+        self.miei.f.close()
+
+
+POSTI = Posti(2 * INSIEME)  # misura 23/12, 4 processori: con 4 posti metà del computer resta ferma
 
 
 def scatta(copia, ambiente, evento, dati, quale=''):

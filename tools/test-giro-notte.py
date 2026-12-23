@@ -119,5 +119,15 @@ with tempfile.TemporaryDirectory() as tmp:
     os.makedirs(vuoto)
     controlla(gira(vuoto)[0] == 2, 'senza elenco: esce 2 e lo dice')
 
+# i posti di lavoro sono di tutti i giri del computer (E99): chi arriva dopo aspetta, anche da un altro processo
+nome = f'giro-prova-{os.getpid()}'
+PRENDI = ('import importlib.util as u, sys, time\ns = u.spec_from_file_location("g", sys.argv[1]); g = u.module_from_spec(s); s.loader.exec_module(g)\n'
+          'with g.Posti(1, sys.argv[2]):\n    print(time.time(), flush=True); time.sleep(0.6); print(time.time(), flush=True)\n')
+GIRO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'giro-notte.py')
+due = [subprocess.Popen([sys.executable, '-I', '-c', PRENDI, GIRO, nome], stdout=subprocess.PIPE, text=True) for _ in range(2)]
+prima, dopo = sorted([float(x) for x in p.communicate(timeout=60)[0].split()] for p in due)
+controlla(dopo[0] >= prima[1], f'due giri nello stesso posto insieme: {prima} {dopo}')
+os.remove(os.path.join(tempfile.gettempdir(), nome + '-0'))
+
 print(f'ERRORI: {len(errori)}' if errori else f'OK: {fatti} controlli verdi (giro-notte)')
 sys.exit(1 if errori else 0)
