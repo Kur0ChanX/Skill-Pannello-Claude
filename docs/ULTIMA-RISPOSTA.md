@@ -1,12 +1,7 @@
-# Ultima risposta di Claude (23/12/2026 12:56 ora italiana)
+# Ultima risposta di Claude (23/12/2026 17:52 ora italiana)
 
-Il promemoria in fondo ora tiene separate due domande aperte, ognuna col suo titolo. Per adesso funziona in una copia: entra se dici sì alla B444, scelta 1, insieme alle domande che si perdono. Fra poco riparto da solo col momento «salvataggio» del giro di prova.
+Ho preso il lavoro con Fable (C24) e chiuso la prima delle correzioni trovate dagli aiutanti: una domanda rifatta per intero senza una tua parola in mezzo ora viene fermata e torna in forma breve. Prima passava in silenzio.
 
-───
+Rifatti passare i tuoi 112 messaggi veri con domande: il controllo scatta sulle 10 ripetizioni vere, non scatta più sui 2 falsi allarmi e ne vede una che prima sfuggiva. Salvato su GitHub; il giro sul NZXT l'ho messo dopo questo lavoro.
 
-**🔁 ANCORA APERTA · B444 · le tre riparazioni: il kit in RVC, «continua da solo», le domande che si perdono**
-- 1 · Manda tutte e tre le riparazioni (consiglio)
-- 2 · Manda solo quella del kit in RVC
-- 3 · Non mandare niente: RVC resta al kit di prima
-
-**🔁 ANCORA APERTA · B443 · le altre tre correzioni pronte: Fable e Opus, il …
+⚠️ ATTENZIONE: al riassunto della chat il promemoria automatico non era partito. L'ho rifatto a mano e ho riletto il file del lavoro: …
