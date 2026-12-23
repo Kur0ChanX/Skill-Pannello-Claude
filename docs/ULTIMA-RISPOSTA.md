@@ -1,12 +1,8 @@
-# Ultima risposta di Claude (23/12/2026 12:56 ora italiana)
+# Ultima risposta di Claude (23/12/2026 15:34 ora italiana)
 
-Il promemoria in fondo ora tiene separate due domande aperte, ognuna col suo titolo. Per adesso funziona in una copia: entra se dici sì alla B444, scelta 1, insieme alle domande che si perdono. Fra poco riparto da solo col momento «salvataggio» del giro di prova.
-
-───
-
-**🔁 ANCORA APERTA · B444 · le tre riparazioni: il kit in RVC, «continua da solo», le domande che si perdono**
-- 1 · Manda tutte e tre le riparazioni (consiglio)
-- 2 · Manda solo quella del kit in RVC
-- 3 · Non mandare niente: RVC resta al kit di prima
-
-**🔁 ANCORA APERTA · B443 · le altre tre correzioni pronte: Fable e Opus, il …
+✅ FATTO
+- Il giro di prova del kit ha finito «foto e misure»: 15 momenti su 20. Ho seguito una foto dalla misura fino all'invio a te, con foto finte e il browser vero.
+- Quattro situazioni su sette erano già a posto: per esempio, una foto salvata e mai mandata non mi lascia chiudere il turno.
+- Nelle altre tre c'era un guasto:
+  1. **La misura prima della foto valeva solo in RVC.** Il controllo «hai cambiato la grafica, prima misura se è tutto allineato» guardava solo le cartelle di RVC. Un progetto con le cartelle messe in un altro modo ti mandava foto mai misurate.
+  2. **Le foto JPG e …
