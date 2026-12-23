@@ -1,10 +1,11 @@
-# Ultima risposta di Claude (23/12/2026 20:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 22:13 ora italiana)
 
 ✅ FATTO
-- **Il ponte è corretto, in una copia di prova** (il ponte è il programma che dopo un riassunto rimette le tue parole esatte). Due cose cambiano per te:
-  - dopo un riassunto la chat riparte dall'ultima cosa che hai scritto, non da una vecchia di giorni;
-  - il ponte non salta più per tempo scaduto: da circa 30 secondi a 6-12, sul registro vero di questa chat.
-- L'aiutante ha anche smentito una mia idea con una misura, e ha scelto una strada migliore. La rileggo io prima di proportela.
+- **Il ponte è più leggero e più sicuro** (il ponte è il programma che dopo un riassunto ti rimette le tue parole esatte). Usa un quarto di memoria in meno, regge anche con la macchina tutta occupata, e un caso raro che poteva far ripartire la chat da una tua richiesta vecchia è chiuso.
+- L'ho rifatto io in una copia a parte: prove rosse sul programma di prima, verdi dopo.
+- Tutto salvato su GitHub. Nel kit non è entrato niente: aspetta il tuo sì.
+
+───
 
 💡 PARERE
-- Nel kit non entra niente di questo senza il tuo sì: te lo chiedo insieme alle altre …
+- L'aiutante ha trovato uno spreco che non era nel suo compito: a ogni riassunto il ponte lancia un secondo programma che …
