@@ -1,0 +1,65 @@
+diff --git a/tools/numero-scheda.py b/tools/numero-scheda.py
+index 30bd8be..838fe44 100644
+--- a/tools/numero-scheda.py
++++ b/tools/numero-scheda.py
+@@ -11,7 +11,7 @@ niente). Un file per chat: due chat sullo stesso ramo non vanno mai in conflitto
+ Un numero non preso da qui non si scrive in piani e documenti: una domanda futura resta senza numero.
+ L5 (C17, 20/12): due chat che chiedono un numero prima di essersi scambiate i file prendevano lo stesso (provato: B356 e
+ B356). Ora, prima di dare il numero, guarda anche il ramo di lavoro su GitHub (`git fetch`, poi i conti e i documenti di
+-`origin/<ramo>`): senza rete lo dice in una riga e va avanti coi file di qui. Il conto tiene TUTTI i numeri presi dalla
++`origin/<ramo>`) e le scorte delle altre chat (C21): senza rete lo dice in una riga e va avanti coi file di qui. Il conto tiene TUTTI i numeri presi dalla
+ chat (uno per riga), così un numero preso da due chat si vede anche dopo: avviso su stderr, il numero esce lo stesso.
+ Uso: python3 -I tools/numero-scheda.py [--guarda] [cartella del progetto]  → stampa «B<n>» (`--guarda`: non lo prende)."""
+ import json
+@@ -125,6 +125,15 @@ def su_github(radice):
+     for percorso in (git(radice, "ls-tree", "--name-only", f"origin/{ramo}", CONTO + "/") or "").splitlines():
+         if percorso.endswith(".txt"):
+             altri[os.path.basename(percorso)] = numeri(git(radice, "show", f"origin/{ramo}:{percorso}"))
++    # C21 (giro del kit, 23/12): un numero preso e non ancora nel ramo sta già nella scorta di quella chat, nel suo file del
++    # conto. Senza guardarla due chat davano a due domande lo stesso numero. Scorte non scaricate: resta il controllo del ramo
++    if not avviso:
++        git(radice, "fetch", "--quiet", "origin", "+refs/heads/scorta-*:refs/remotes/origin/scorta-*")
++    for scorta in (git(radice, "for-each-ref", "--format=%(refname:strip=3)", "refs/remotes/origin/") or "").splitlines():
++        m = re.fullmatch(r"scorta-[a-z]+-\d{8}-([A-Za-z0-9]{1,12})/" + re.escape(ramo) + r"(?:-ferma-.*)?", scorta)
++        if m:
++            nome = m.group(1) + ".txt"
++            altri[nome] = altri.get(nome, set()) | numeri(git(radice, "show", f"origin/{scorta}:{CONTO}/{nome}"))
+     for nome in DOCUMENTI:
+         alto = max([alto] + [int(n) for n in NUMERO.findall(git(radice, "show", f"origin/{ramo}:{nome}") or "")])
+     return max([alto] + [n for presi_da in altri.values() for n in presi_da]), altri, avviso
+diff --git a/tools/test-numero-scheda.py b/tools/test-numero-scheda.py
+index a72b151..1089dfb 100644
+--- a/tools/test-numero-scheda.py
++++ b/tools/test-numero-scheda.py
+@@ -106,7 +106,8 @@ for opzione, esce in (('--help', 0), ('-h', 0), ('--giarda', 2)):
+ 
+ # L5 (C17, 20/12): due chat nello stesso momento. Ognuna ha il suo clone; «GitHub» è un repo finto in una cartella.
+ def due_chat(passi):
+-    """passi = [(chi, azione)]: 'prendi' → numero e avvisi; 'spingi' → commit e push del conto; 'stacca' → senza rete.
++    """passi = [(chi, azione)]: 'prendi' → numero e avvisi; 'spingi' → commit e push del conto; 'scorta' → solo nella sua
++    copia automatica; 'stacca' → senza rete.
+     → [(numero, avvisi)] delle sole 'prendi'."""
+     with tempfile.TemporaryDirectory() as base:
+         amb = {k: v for k, v in os.environ.items() if k != 'CLAUDE_CODE_REMOTE_SESSION_ID'}
+@@ -144,6 +145,11 @@ def due_chat(passi):
+                 git(cartella, 'commit', '-q', '-m', 'conto')
+                 git(cartella, 'pull', '-q', '--no-rebase', '--no-edit', 'origin', 'ramo')
+                 git(cartella, 'push', '-q', 'origin', 'ramo')
++            elif azione == 'scorta':  # la copia automatica del lavoro a metà: su GitHub, ma non nel ramo
++                git(cartella, 'add', '-A')
++                git(cartella, 'commit', '-q', '-m', 'scorta')
++                git(cartella, 'push', '-q', 'origin', f'HEAD:refs/heads/scorta-principale-20261223-{sessione.split("_")[1][:12]}/ramo')
++                git(cartella, 'reset', '-q', '--soft', 'HEAD~1')
+             elif azione == 'stacca':
+                 git(cartella, 'remote', 'set-url', 'origin', os.path.join(base, 'non-esiste.git'))
+         return esiti
+@@ -155,6 +161,9 @@ controlla([n for n, _ in e] == ['B6', 'B7'],
+ e = due_chat([('UNO', 'prendi'), ('DUE', 'prendi'), ('UNO', 'spingi'), ('DUE', 'prendi')])
+ controlla([n for n, _ in e] == ['B6', 'B6', 'B7'] and 'B6' in e[2][1] and not e[0][1] and not e[1][1],
+           f'L5: presi insieme prima di ogni push (B6 e B6): alla presa dopo DUE è avvisata che B6 è doppio · {e}')
++# C21 (giro del kit, 23/12): il numero di UNO è solo nella sua scorta, non ancora nel ramo
++e = due_chat([('UNO', 'prendi'), ('UNO', 'scorta'), ('DUE', 'prendi'), ('UNO', 'prendi')])
++controlla([n for n, _ in e] == ['B6', 'B7', 'B7'] and not any(a for _, a in e[:3]), f'C21: numero preso, solo nella scorta → DUE prende il dopo · {e}')
+ e = due_chat([('DUE', 'stacca'), ('DUE', 'prendi')])
+ controlla(e[0][0] == 'B6' and 'rete' in e[0][1], f'L5: senza rete il numero arriva lo stesso, con una riga che lo dice · {e}')
+ e = due_chat([('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi')])
