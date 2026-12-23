@@ -1,11 +1,13 @@
-# Ultima risposta di Claude (23/12/2026 08:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 09:11 ora italiana)
 
-Ho capito: vuoi che di notte il tuo NZXT faccia le prove che oggi chiedo a te, in tutti i progetti, e che controlli il kit intero, senza Claude.
+Sono fermo ad aspettare le tue decisioni: non posso andare avanti sul giro di notte senza sapere dove gira.
 
-**Sì, si può fare, tutte e due le cose.** È già in cima al piano di lavoro.
+## Domande a Mario
 
-───
-**1 · Le prove delle app, in tutti i progetti**
-- **Oggi:** il giro di notte c'è già (alle 3:00, 4 ore), ma solo per RVC e con dati finti.
-- **Come diventa:** ogni funzione nuova avrà il suo **percorso scritto** (una lista di passi: apri, tocca, cosa si deve vedere). Di notte il PC lo fa, scatta la foto e chiude la voce. Se non va, la chat corregge.
-- **A te restano …
+❓ **DOMANDE**
+
+**1 · Dove gira il giro del kit** (serve a: fargli controllare tutto il kit ogni notte, senza di me)
+
+1. **Sul PC di RVC**: cambio il programma del PC, e il PC fa anche il kit. È la strada più veloce. Rischio: il PC di RVC fa già il suo giro delle 03:00, quindi il kit va dopo le 07:00.
+2. **Come «progetto ospite»**: il PC prende il lavoro del kit da GitHub, con una chiave di registrazione del repo. Più pulito per i conti, ma serve una chiave in più.
+3. **Solo in locale**: niente notte, il giro lo lancio io quando mi chiedi. Più semplice, ma non è quello che hai chiesto. …
