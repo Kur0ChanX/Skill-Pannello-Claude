@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (23/12/2026 08:33 ora italiana)
+# Ultimo messaggio di Mario (23/12/2026 08:51 ora italiana)
 
-No, non voglio assolutamente togliere una regola se entra una regola nuova. Ma che discorso è? No, assolutamente. Continua da solo.
+Ma deve coprire proprio tutto il kit, tutto completamente, compattazione, tutto. Non scrivere solo quello che ti dico io, ma visione cosa significa tutto.
