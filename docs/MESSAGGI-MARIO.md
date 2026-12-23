@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 21:15 · 01WTjqUtM4X1
-B421 incollato
-
 ## 2026-12-22 21:18 · 01WTjqUtM4X1
 425 si 1 Diciamo che questa funzione la stiamo aggiungendo tanto per fare, anche se non mi sembra proprio una funzione, cioè scrivo un numero, lui capisce che mi deve riscrivere la chat. Peccato, la volevo senza sprecare token, che era più utile, ma così, cioè nel senso, ti dico, i numeri io dove li trovo, cioè se non mi ricordo la chat, cioè ti spiego, te l'ho detto 1000 volte, ho dei problemi a tralasciare delle domande in computer perché la chat continua ad andare avanti e delle funzioni, delle parti o delle cose che dovevo fare io non fatte, e non parlo di prova a vedere se funziona, perché quello lo devi fare tu anche nei giri notturni. Quindi vorrei un qualcosa che mi aiutasse a non tralasciare domande, che in parte l'abbiamo già corretto nei progetti, cose che non ti sono dimenticato di fare, cose che non ti ho risposto, funzioni lasciate a metà, non chiuse, cose non chiuse in generale. Ecco, questo mi serve. Senza stravolgere tutto il kit, che stavamo andando bene, ci siamo un po' incartati adesso per diverse ore in questo cavolo di pannello che funziona nel PC ma nel telefono no. Riprendiamo in mano tutta la situazione e proseguiamo avanti col kit come stavamo facendo. Magari buttami giù 2 idee ottimizzate per quello che ti ho scritto adesso, se possiamo aggiungere qualcosa, possiamo ottimizzare qualcosa e basta. Poi continuiamo nel kit, che stiamo andando belli spediti, ma ci siamo incartati solo in questo cavolo di pannello per telefono.
 
@@ -123,3 +120,6 @@ Non so se ti interessa, ma ho aggiornato il nome da fare Mario. Adesso l'ho chia
 
 ## 2026-12-23 10:21 · 01WTjqUtM4X1
 metti in coda delle cose da fare se è ottimizzato al massimo la regola che quando metto Fable in qualsiasi tipo di impegno lui ragiona, fa tutto il piano che Opus non può fare, tipo ragionamento, correzioni che Opus non può fare. Cioè inizialmente si studia quello che può fare solo lui con la sua potenza, lavora al meglio tutto ciò che Opus non può fare o magari fa male, non riesce, e poi la cosa importante è che dà il compito a Opus di fare le cose più semplici, quello che non ha bisogno di Fable. Quindi si ferma Fable e dice magari passa a Opus, oppure passa direttamente a Opus se puoi farlo. Scegli tu. Perché voglio fare questo? Perché non voglio far fare a Fable dei compiti semplici che può fare un altro motore consumando menu token. Ecco, controlla se si potrebbero creare dei problemi, dei conflitti, insomma, se può andare bene come regola. È una regola molto molto importante.
+
+## 2026-12-23 10:45 · 01WTjqUtM4X1
+b441 1  b440 foto  allegata  b439 1 controllati se ci sono buchi e ottimizzata
