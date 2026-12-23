@@ -25,7 +25,8 @@ controlla("chat nuova" in passi.get("4", ""), "passo 4: la domanda dice che la c
 controlla("passo 4" in passi.get("6", "") and "non nominato" in passi.get("6", ""), "passo 6: niente secondo sì per i file già nominati")
 # la pagina dice il vero: l'installatore scrive davvero quella coda, e il kit toglie davvero quel controllo
 controlla('" · sì di Mario"' in leggi("tools/installa-kit.py"), "installa-kit.py scrive ancora «· sì di Mario»")
-controlla(".claude/hooks/handoff-check.py" in leggi("casa/tolti.txt").split(), "casa/tolti.txt toglie handoff-check.py")
+tolti = os.path.isfile(os.path.join(CASA, "casa", "tolti.txt"))  # c'è solo nella casa del kit, non nei progetti
+controlla(not tolti or ".claude/hooks/handoff-check.py" in leggi("casa/tolti.txt").split(), "casa/tolti.txt toglie handoff-check.py")
 if rosse:
     print("\n".join("ROSSA: " + r for r in rosse)); sys.exit(1)
 print("OK: 8 controlli verdi (primo-messaggio)")
