@@ -1,0 +1,630 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index b875e57..4cd3178 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -800,7 +800,7 @@ def risposte_atlante():
+     if not os.path.isfile(script):
+         return ""
+     try:
+-        r = subprocess.run(["node", script, "nuove"], capture_output=True, text=True, timeout=10, cwd=CWD or ".")
++        r = subprocess.run(["node", script, "nuove"], capture_output=True, text=True, errors="replace", timeout=10, cwd=CWD or ".")
+     except subprocess.TimeoutExpired:  # Kit 57 (K1, rapporto 02 M4): una lettura fallita si dice, mai silenzio
+         return "ATTENZIONE Atlante: risposte non lette (oltre 10 s): node tools/atlante/risposte.mjs nuove"
+     except Exception as e:  # noqa: BLE001
+@@ -870,7 +870,7 @@ def avvia_difetti():
+     if not os.path.isfile(percorso):
+         return None
+     try:
+-        proc = subprocess.Popen([sys.executable, "-I", percorso, "--muto"], cwd=CWD or ".", text=True,
++        proc = subprocess.Popen([sys.executable, "-I", percorso, "--muto"], cwd=CWD or ".", text=True, errors="replace",  # C24 F3
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+     except OSError:
+         return None
+@@ -1166,7 +1166,7 @@ def aspettano_te(catena="", quante=3):
+     script = os.path.join(CWD or ".", "tools", "atlante", "bacheca.mjs")
+     if os.path.isfile(script):
+         try:
+-            uscita = subprocess.run(["node", script, "--titoli"], capture_output=True, text=True, timeout=10,
++            uscita = subprocess.run(["node", script, "--titoli"], capture_output=True, text=True, errors="replace", timeout=10,
+                                     cwd=CWD or ".").stdout
+             titoli = [p for p in (x.split("\t") for x in uscita.splitlines()) if len(p) == 3]
+         except Exception:  # noqa: BLE001
+diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
+index 64ac974..0e05cc7 100644
+--- a/.claude/hooks/domande-chiare.py
++++ b/.claude/hooks/domande-chiare.py
+@@ -248,7 +248,8 @@ def simile(a, b):
+ 
+ def cartella_git():
+     try:
+-        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, timeout=10,
++        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True,
++                           errors='surrogateescape', timeout=10,  # C24 F3: è un percorso, torna al disco com'è
+                            cwd=os.environ.get('CLAUDE_PROJECT_DIR') or None)
+         return r.stdout.strip() if r.returncode == 0 else ''
+     except Exception:
+diff --git a/.claude/hooks/kit-check.py b/.claude/hooks/kit-check.py
+index 83864e4..5993b49 100644
+--- a/.claude/hooks/kit-check.py
++++ b/.claude/hooks/kit-check.py
+@@ -120,7 +120,8 @@ def controlla_casa(base, qui, impronta_qui=None):
+         if not os.path.exists(mk):
+             return ""
+         try:
+-            r = subprocess.run([sys.executable, "-I", mk, "--controlla"], capture_output=True, text=True, timeout=20, cwd=base)
++            r = subprocess.run([sys.executable, "-I", mk, "--controlla"], capture_output=True, text=True,
++                               errors="replace", timeout=20, cwd=base)  # C24 F3: dice i nomi dei file, anche non UTF-8
+         except Exception:
+             return ""
+         if r.returncode != 2:
+diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
+index 7bcb167..6a93df3 100644
+--- a/.claude/hooks/nota-turno.py
++++ b/.claude/hooks/nota-turno.py
+@@ -37,7 +37,8 @@ LUNGA = 420     # caratteri al massimo per nota
+ 
+ 
+ def percorso(progetto=None):
+-    r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, timeout=5,
++    r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True,
++                       errors='surrogateescape', timeout=5,  # C24 F3: è un percorso, torna al disco com'è
+                        cwd=progetto or os.environ.get('CLAUDE_PROJECT_DIR') or None)
+     return os.path.join(r.stdout.strip(), NOME) if r.returncode == 0 and r.stdout.strip() else ''
+ 
+diff --git a/tools/archivio-messaggi.py b/tools/archivio-messaggi.py
+index 18e20ed..914d313 100644
+--- a/tools/archivio-messaggi.py
++++ b/tools/archivio-messaggi.py
+@@ -33,8 +33,10 @@ TOLTI = "archivio/messaggi-tolti.txt"
+ TESTA_ULTIMO = re.compile(r"^# Ultimo messaggio di Mario \((\d{2})/(\d{2})/(\d{4}) (\d{2}:\d{2})(?: ora italiana)?\)\s*$")
+ 
+ 
+-def git(*args, inp=None, timeout=300):
+-    r = subprocess.run(["git", *args], cwd=BASE, capture_output=True, text=True, input=inp, timeout=timeout)
++def git(*args, inp=None, timeout=300, errors="replace"):
++    """C24 F3: «�» al posto di un byte non UTF-8, come in leggi_blob (sennò la stessa voce letta nei due modi è un doppione);
++    con errors="surrogateescape" i nomi che tornano a git."""
++    r = subprocess.run(["git", *args], cwd=BASE, capture_output=True, text=True, errors=errors, input=inp, timeout=timeout)
+     return r.stdout if r.returncode == 0 else ""
+ 
+ 
+@@ -163,7 +165,7 @@ def main(argv=None):
+     a = p.parse_args(argv)
+     file_della_storia()  # E381: su GitHub la copia nasce senza i file; qui arrivano in un colpo solo
+     rif = a.rif or ["HEAD"] + [r for r in git("for-each-ref", "--format=%(refname)",
+-                                              "refs/remotes/origin/").split() if "/scorta-" in r]
++                                              "refs/remotes/origin/", errors="surrogateescape").split() if "/scorta-" in r]
+     if git("rev-parse", "--is-shallow-repository").strip() == "true":
+         print("⚠️ Storia corta (clone poco profondo): per tutta la storia prima `git fetch --unshallow origin <ramo>`.")
+     registri = versioni(rif, list(FILE_REGISTRO.values()))
+diff --git a/tools/fine-turno.py b/tools/fine-turno.py
+index 6647f61..28b0ef5 100644
+--- a/tools/fine-turno.py
++++ b/tools/fine-turno.py
+@@ -47,7 +47,7 @@ def modulo(nome, *pezzi):
+ 
+ def git(progetto, *cosa):
+     try:
+-        r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, timeout=20)
++        r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, errors='surrogateescape', timeout=20)  # C24 F3: rami e percorsi
+         return r.stdout.rstrip('\n') if r.returncode == 0 else None
+     except Exception:  # noqa: BLE001
+         return None
+diff --git a/tools/giri-fermi.py b/tools/giri-fermi.py
+index bd87396..eac61fe 100644
+--- a/tools/giri-fermi.py
++++ b/tools/giri-fermi.py
+@@ -183,7 +183,8 @@ def file_cambiati(prima, dopo):
+ def messaggio_di(commit):
+     """Il messaggio del commit; vuoto se git non lo trova (nel dubbio il giro resta atteso)."""
+     try:
+-        uscita = subprocess.run(['git', 'log', '-1', '--format=%B', commit], capture_output=True, text=True, timeout=30)
++        uscita = subprocess.run(['git', 'log', '-1', '--format=%B', commit], capture_output=True, text=True, errors='replace',
++                                timeout=30)  # C24 F3: del messaggio si cercano solo i segni
+     except (OSError, subprocess.SubprocessError):
+         return ''
+     return uscita.stdout if uscita.returncode == 0 else ''
+diff --git a/tools/numero-scheda.py b/tools/numero-scheda.py
+index 838fe44..e57df3c 100644
+--- a/tools/numero-scheda.py
++++ b/tools/numero-scheda.py
+@@ -100,7 +100,8 @@ def presi(radice):
+ def git(radice, *argomenti, tempo=20):
+     """Uscita di un comando git nella cartella; None se non è un repo, git manca, il tempo scade o il comando fallisce."""
+     try:
+-        u = subprocess.run(["git", "-C", radice, *argomenti], capture_output=True, text=True, timeout=tempo)
++        u = subprocess.run(["git", "-C", radice, *argomenti], capture_output=True, text=True, errors="surrogateescape",
++                           timeout=tempo)  # C24 F3: un ramo di altri col nome non UTF-8 non toglie il numero alla domanda
+     except (OSError, subprocess.SubprocessError):
+         return None
+     return u.stdout if u.returncode == 0 else None
+diff --git a/tools/prevolo.py b/tools/prevolo.py
+index e335336..46b4efc 100644
+--- a/tools/prevolo.py
++++ b/tools/prevolo.py
+@@ -104,7 +104,8 @@ def registro_di_base(progetto):
+ 
+ def cartella_git(progetto):
+     try:
+-        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, timeout=5,
++        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True,
++                           errors='surrogateescape', timeout=5,  # C24 F3: è un percorso, torna al disco com'è
+                            cwd=progetto, env=senza_git(os.environ))
+         return r.stdout.strip() if r.returncode == 0 else ''
+     except Exception:
+diff --git a/tools/pulisci-scorte.py b/tools/pulisci-scorte.py
+index 759edee..704f9fa 100644
+--- a/tools/pulisci-scorte.py
++++ b/tools/pulisci-scorte.py
+@@ -50,9 +50,10 @@ FILTRO = "blob:limit=200k"  # E381: testi e codice sì (279 MB in tutta la stori
+ 
+ def run(*args, timeout=120, inp=None):
+     """(rc, uscita). Tempo scaduto = rc 124 e uscita vuota, mai un'eccezione: per ogni chiamata «non riuscito» è la via
+-    prudente (la scorta resta, il fetch si dichiara fallito), e il giro notturno non muore a metà (E381)."""
++    prudente (la scorta resta, il fetch si dichiara fallito), e il giro notturno non muore a metà (E381).
++    C24 F3: surrogateescape e non «�»: il nome di un ramo torna a git (`push --delete`) com'è."""
+     try:
+-        r = subprocess.run(["git", *args], capture_output=True, text=True, timeout=timeout, cwd=BASE, input=inp)
++        r = subprocess.run(["git", *args], capture_output=True, text=True, errors="surrogateescape", timeout=timeout, cwd=BASE, input=inp)
+     except subprocess.TimeoutExpired:
+         return 124, ""
+     return r.returncode, r.stdout.strip()
+@@ -218,16 +219,17 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
+     for i in range(0, len(chiuse), 200):
+         if run("fetch", "-q", "origin", ramo, *[f"+refs/heads/{v[0]}:refs/remotes/origin/{v[0]}" for v in chiuse[i:i + 200]], timeout=300)[0]:
+             raise SystemExit("fetch delle scorte fallito")
+-    def leggi(rif, percorso):  # testo intero (run() toglie gli spazi in fondo: il file deve restare uguale byte per byte)
++    def leggi(rif, percorso):  # byte interi (run() toglie gli spazi in fondo: il file deve restare uguale byte per byte)
+         try:
+-            r = subprocess.run(["git", "show", f"{rif}:{percorso}"], capture_output=True, text=True, timeout=60, cwd=BASE)
++            r = subprocess.run(["git", "show", f"{rif}:{percorso}"], capture_output=True, timeout=60, cwd=BASE)
+         except subprocess.TimeoutExpired:
+             return None, None
+         if r.returncode:
+             return None, None
+         try:
+-            return json.loads(r.stdout), r.stdout
+-        except ValueError:
++            testo = r.stdout.decode("utf-8")
++            return json.loads(testo), testo
++        except ValueError:  # JSON rotto o byte non UTF-8 (C24 F3): quel file si salta, la sua scorta resta
+             return None, None
+     scelti = {}
+     for v in chiuse:
+@@ -245,7 +247,7 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
+     nuovi = {p: t for p, (_, t) in scelti.items() if t is not None}
+     for p, t in nuovi.items():
+         os.makedirs(os.path.join(BASE, os.path.dirname(p)), exist_ok=True)
+-        with open(os.path.join(BASE, p), "w", encoding="utf-8") as f:
++        with open(os.path.join(BASE, p), "w", encoding="utf-8", newline="") as f:
+             f.write(t)
+     return nuovi
+ 
+@@ -309,4 +311,5 @@ def main(argv=None):
+ 
+ 
+ if __name__ == "__main__":
++    sys.stdout.reconfigure(errors="backslashreplace")  # C24 F3: il nome non UTF-8 di un ramo si può sempre stampare
+     sys.exit(main())
+diff --git a/tools/pulizia-kit.py b/tools/pulizia-kit.py
+index e064d0a..4a8b798 100644
+--- a/tools/pulizia-kit.py
++++ b/tools/pulizia-kit.py
+@@ -16,8 +16,8 @@ FUORI = re.compile(r"^docs/kit-progetto/pacchetto/|(^|/)node_modules/|\.(png|jpe
+ TETTO = 40
+ 
+ 
+-def git(*a):
+-    return subprocess.run(["git", *a], cwd=RADICE, capture_output=True, text=True).stdout
++def git(*a):  # C24 F3: surrogateescape e non «�»: il nome di un file torna al disco e a git com'è
++    return subprocess.run(["git", *a], cwd=RADICE, capture_output=True, text=True, errors="surrogateescape").stdout
+ 
+ 
+ def leggi(rel):
+@@ -93,4 +93,5 @@ def main():
+ 
+ 
+ if __name__ == "__main__":
++    sys.stdout.reconfigure(errors="backslashreplace")  # un nome non UTF-8 si può sempre stampare
+     main()
+diff --git a/tools/registro.py b/tools/registro.py
+index f197da9..9087a5d 100644
+--- a/tools/registro.py
++++ b/tools/registro.py
+@@ -73,7 +73,7 @@ def leggi(rel):
+ 
+ 
+ def comando(*a, tempo=60):
+-    return subprocess.run(a, cwd=P, capture_output=True, text=True, timeout=tempo).stdout
++    return subprocess.run(a, cwd=P, capture_output=True, text=True, errors="replace", timeout=tempo).stdout  # C24 F3: qui si conta soltanto
+ 
+ 
+ def mediana(v):
+diff --git a/tools/richieste.py b/tools/richieste.py
+index 0c7852b..350a6fc 100644
+--- a/tools/richieste.py
++++ b/tools/richieste.py
+@@ -66,7 +66,7 @@ def leggi(progetto, rel):
+ 
+ 
+ def git(progetto, *cosa):
+-    r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, timeout=30)
++    r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, errors='surrogateescape', timeout=30)  # C24 F3
+     return r.stdout.strip() if r.returncode == 0 else None
+ 
+ 
+diff --git a/tools/riproponi.py b/tools/riproponi.py
+index d70a591..38ef1c6 100644
+--- a/tools/riproponi.py
++++ b/tools/riproponi.py
+@@ -234,7 +234,7 @@ def da_controllare(riga, progetto, oggi=None):
+     try:
+         out = subprocess.run(['git', '-C', progetto, 'log', f'--since={anno}-{int(m[2]):02d}-{int(m[1]):02d} 00:00',
+                               '--format=%h %ad %s', '--date=format:%d/%m %H:%M', '-n', '5'] + dove,
+-                             capture_output=True, text=True, timeout=20).stdout.strip()
++                             capture_output=True, text=True, errors='replace', timeout=20).stdout.strip()  # C24 F3
+     except Exception:
+         out = ''
+     return '\n'.join([f'CONTROLLO B{TIPO.search(riga).group(1)} (vale ancora?): commit su {c[1]} dal {m[1]}/{m[2]}'
+diff --git a/tools/scarica-kit.py b/tools/scarica-kit.py
+index b3fe7d1..f561a7d 100644
+--- a/tools/scarica-kit.py
++++ b/tools/scarica-kit.py
+@@ -64,7 +64,8 @@ def numero_di_qui():
+ 
+ 
+ def progetto():
+-    r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
++    r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
++                       errors="surrogateescape")  # C24 F3: in una cartella col nome non UTF-8 dava la colpa alla rete
+     return os.path.realpath(r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else os.getcwd())
+ 
+ 
+diff --git a/tools/test-archivio-messaggi.py b/tools/test-archivio-messaggi.py
+index 8a8c234..dab706e 100644
+--- a/tools/test-archivio-messaggi.py
++++ b/tools/test-archivio-messaggi.py
+@@ -384,4 +384,22 @@ if yaml:
+         controlla(esito2.returncode == 0 and "Archivio già completo" in open(riass).read(),
+                   "L4: rilanciato = niente commit nuovo (archivio già completo)")
+ 
++# C24 F3: un byte non UTF-8 nel registro o nel nome di una scorta faceva cadere il recupero, con tutti gli altri messaggi
++with tempfile.TemporaryDirectory() as t8:
++    r8 = os.path.join(t8, "r")
++    git(t8, "init", "-q", "-b", "claude/prova-8", r8)
++    git(r8, "config", "user.email", "prova@example.com"); git(r8, "config", "user.name", "Prova")
++    os.makedirs(os.path.join(r8, "docs"))
++    registro8 = os.path.join(r8, "docs", "MESSAGGI-MARIO.md")
++    open(registro8, "w").write(sc9.scrivi_voci([("2026-11-05 11:00", "01CHIUSACHIU", "solo nella scorta")]))
++    git(r8, "add", "-A"); git(r8, "commit", "-q", "-m", "scorta")
++    git(r8, "update-ref", os.fsdecode(b"refs/remotes/origin/scorta-principale/caff\xe8"), "HEAD")
++    open(registro8, "wb").write(sc9.scrivi_voci([("2026-11-05 10:00", "01AAAAAAAAAA", "un caffX")]).encode().replace(b"caffX", b"caff\xe8"))
++    git(r8, "checkout", "-q", "--orphan", "ramo"); git(r8, "add", "-A"); git(r8, "commit", "-q", "-m", "registro")
++    e8 = subprocess.run([sys.executable, "-I", os.path.join(QUI, "archivio-messaggi.py"), "--scrivi"], cwd=r8, capture_output=True,
++                        text=True, env=dict(os.environ, CLAUDE_PROJECT_DIR=r8), timeout=120)
++    scritto = os.path.join(r8, "archivio", "messaggi-mario", "2026-11.md")
++    voci8 = [v[2] for v in sc9.leggi_voci(open(scritto, encoding="utf-8").read())] if os.path.exists(scritto) else []
++    controlla(voci8 == ["un caff\ufffd", "solo nella scorta"], f"F3: byte non UTF-8 nel registro e nel nome della scorta: tutto in archivio, una volta sola ({voci8}, {e8.stderr[-120:]!r})")
++
+ print(f"Archivio dei messaggi: {ok_n} controlli riusciti")
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 23940e0..1b17154 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -457,6 +457,9 @@ with tempfile.TemporaryDirectory() as tmp:
+     open(finto, "w").write("for (let i = 0; i < 40; i++) console.log('Mario ha risposto dalla 📌 Bacheca alla B' + i + ': una risposta lunga di prova');\n")
+     r = av.risposte_atlante()
+     controlla(len(r) < 1800 and "(40," in r and r.endswith("node tools/atlante/risposte.mjs nuove)"), "C518: tante risposte: tagliate col rimando: " + r[-80:])
++    open(finto, "w").write("process.stdout.write(Buffer.from([66, 55, 58, 32, 99, 97, 102, 102, 0xe8, 10]));\n")
++    r = av.risposte_atlante()
++    controlla("B7: caff\ufffd" in r, "C24 F3: un byte non UTF-8 nella risposta: la riga arriva lo stesso: " + ascii(r))
+     # Kit 57 (K1, rapporto 02 M4): lettura fallita = ATTENZIONE col motivo, mai silenzio
+     open(finto, "w").write("console.error('file rotto'); process.exit(1);\n")
+     r = av.risposte_atlante()
+@@ -481,6 +484,12 @@ with tempfile.TemporaryDirectory() as tmp:
+     open(finto, "w").write("import sys\nprint('🧠 Giri lanciati da Mario: 2 chiusi, 1 con difetti.' if sys.argv[1:] == ['--muto'] else 'no')\n")
+     r = av.riga_difetti(av.avvia_difetti())
+     controlla(r.startswith("🧠 Giri lanciati da Mario: 2 chiusi, 1 con difetti.") and "consegnati <id>" in r, "C505: riga e chi la prende: " + r)
++    open(finto, "w").write("import sys\nsys.stdout.buffer.write(b'1 difetto: caff\\xe8\\n')\n")
++    try:
++        r = av.riga_difetti(av.avvia_difetti())
++    except UnicodeDecodeError as e:  # C24 F3: cadeva qui, e con lui il resto dell'avvio
++        r = repr(e)
++    controlla(r.startswith("1 difetto: caff\ufffd "), "C24 F3: un byte non UTF-8 nei difetti dei giri: la riga arriva lo stesso: " + ascii(r))
+     open(finto, "w").write("import time\ntime.sleep(5)\nprint('tardi')\n")
+     t0 = time.time()
+     controlla(av.riga_difetti(av.avvia_difetti(), tetto=1) == "" and time.time() - t0 < 4, "C505: oltre il tetto niente riga, non aspetta")
+diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
+index 16548f2..b06aa56 100644
+--- a/tools/test-domande-chiare.py
++++ b/tools/test-domande-chiare.py
+@@ -467,4 +467,11 @@ RICEVUTA = "📥 I tuoi 2 messaggi\n\n| Ora | Cosa hai scritto | Esito |\n|---|-
+ passa(RICEVUTA + "Il bordo è giusto.", "ricevuta con «apri la pagina»: sono parole sue, niente link da chiedere")
+ c, err = stop(RICEVUTA + "Poi apri la pagina delle impostazioni.")
+ controlla(c == 2 and "senza collegamento" in err, "… ma nel mio testo il link serve ancora", f"{c} {err}")
++# C24 F3: progetto in una cartella col nome non UTF-8: la memoria delle domande non si trovava, in silenzio
++strano = os.path.join(TMP, os.fsdecode(b"caff\xe8"))
++subprocess.run(["git", "init", "-q", strano], check=True)
++r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u, sys; s = u.spec_from_file_location('h', sys.argv[1]); m = u.module_from_spec(s); "
++                    "s.loader.exec_module(m); print(ascii(m.cartella_git()))", HOOK], capture_output=True, text=True, timeout=30,
++                   env=dict(os.environ, CLAUDE_PROJECT_DIR=strano))
++controlla(r.stdout.strip() == ascii(os.path.join(os.path.realpath(strano), ".git")), "F3: cartella col nome non UTF-8", r.stdout + r.stderr)
+ print(f"OK domande-chiare: {ok_n} controlli")
+diff --git a/tools/test-fine-turno.py b/tools/test-fine-turno.py
+index 2c45059..1bb31c0 100644
+--- a/tools/test-fine-turno.py
++++ b/tools/test-fine-turno.py
+@@ -2,7 +2,7 @@
+ # Prova di tools/fine-turno.py (C17, Mario 21/12 «un messaggio solo»): un comando prima del messaggio finale dice cosa
+ # sistemare, il titolo giusto e le righe da copiare in fondo. Uso: python3 -I tools/test-fine-turno.py
+ import datetime, zoneinfo
+-import json, os, subprocess, sys, tempfile, time
++import importlib.util, json, os, subprocess, sys, tempfile, time
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ ok_n = 0
+@@ -292,4 +292,13 @@ controlla("TITOLO (set_session_title): 📗 🧩 Prova r1 · lavoro" in out, "ni
+ os.remove(RIVISTA)
+ c, out, err = lancia(titolo="🔴 🧩 Prova r1 · chiusa")
+ controlla("TITOLO" not in out, "chat chiusa: niente titolo", out + err)
++# C24 F3: ramo col nome non UTF-8 già su GitHub: diceva «il ramo «» non è su GitHub»
++strano = os.fsdecode(b"caff\xe8")
++git("checkout", "-q", "-b", strano)
++git("push", "-q", "origin", strano)
++_s = importlib.util.spec_from_file_location("ft_f3", os.path.join(QUI, "fine-turno.py"))
++_m = importlib.util.module_from_spec(_s)
++_s.loader.exec_module(_m)
++manca = _m.non_salvato(P)
++controlla("ramo" not in manca, "F3: ramo col nome non UTF-8 salvato: niente falso allarme", ascii(manca))
+ print(f"OK fine-turno: {ok_n} controlli")
+diff --git a/tools/test-giri-fermi.py b/tools/test-giri-fermi.py
+index 19d281d..c0d7fcc 100644
+--- a/tools/test-giri-fermi.py
++++ b/tools/test-giri-fermi.py
+@@ -142,6 +142,21 @@ att = gf.attesi_da([('a', 'b', fa(600))], finti, RAMO, tocca_vivo, lambda c: 'ho
+ prova('attesi: parole simili al segno non saltano niente', att == {'prove-vivo.yml': ('b', fa(600))}, str(att))
+ prova('messaggio di un commit che git non conosce: vuoto, il giro resta atteso',
+       gf.messaggio_di('f' * 40) == '' and not gf.saltato(''))
++with tempfile.TemporaryDirectory() as t3:  # C24 F3: un messaggio non UTF-8 faceva cadere tutto il controllo dei giri
++    subprocess.run(['git', 'init', '-q', t3], check=True)
++    # git raddrizza da solo i byte strani di un messaggio: qui il commit è scritto come farebbe un altro programma
++    chi = b' P <p@example.com> 1766480000 +0100\n'
++    albero = subprocess.run(['git', 'mktree'], cwd=t3, input=b'', capture_output=True, check=True).stdout
++    strano = subprocess.run(['git', 'hash-object', '-t', 'commit', '-w', '--stdin'], cwd=t3, capture_output=True, check=True,
++                            input=b'tree ' + albero + b'author' + chi + b'committer' + chi + b'\ncaff\xe8 [skip ci]\n').stdout.decode().strip()
++    qui, letto = os.getcwd(), ''
++    os.chdir(t3)
++    try:
++        letto = gf.messaggio_di(strano)
++    except UnicodeDecodeError as e:
++        letto = repr(e)
++    os.chdir(qui)
++    prova('messaggio di commit non UTF-8: il segno si vede lo stesso', letto.startswith('caff\ufffd') and gf.saltato(letto), ascii(letto))
+ for nome, i in veri.items():  # coi flussi veri: il primo file d'innesco di ognuno lo fa attendere
+     if i['push'] and i['rami'] and i['percorsi'] and '*' not in i['rami'][0] + i['percorsi'][0]:
+         att = gf.attesi_da([('a', 'b', fa(60))], veri, i['rami'][0], lambda p, d, f=i['percorsi'][0]: [f, 'docs/nota.md'])
+diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
+index c029458..f99e236 100644
+--- a/tools/test-kit-check.py
++++ b/tools/test-kit-check.py
+@@ -328,6 +328,12 @@ try:
+         scrivi(nella, ".claude/hooks/nuovo.py", "print(1)\n")
+         u = riga(nella)
+         controlla("CASA: 1 file fuori dai due elenchi (il robot non pubblica): .claude/hooks/nuovo.py" in u, "K11 caso 8: hook fuori", u)
++        strano = os.path.join(nella, ".claude", "hooks", os.fsdecode(b"caff\xe8.py"))  # C24 F3: un nome non UTF-8 spegneva la riga
++        open(strano, "w").close()
++        u = riga(nella)
++        controlla("CASA: 2 file fuori dai due elenchi" in u and ".claude/hooks/caff\ufffd.py" in u and ".claude/hooks/nuovo.py" in u,
++                  "F3: nome non UTF-8 fuori dagli elenchi: la riga esce lo stesso", ascii(u))
++        os.remove(strano)
+         scrivi(nella, "casa/fuori-dal-kit.txt", "tools/manifesto-kit.py\n.claude/hooks/nuovo.py\n")
+         controlla("CASA:" not in riga(nella), "K11 caso 8b: messo in un elenco → silenzio", riga(nella))
+         scrivi(nella, "casa/elenco.txt", "uguale  docs/kit-progetto/VERSIONE\nuguale  tools/manca.py\n")
+diff --git a/tools/test-nota-turno.py b/tools/test-nota-turno.py
+index e8c39c5..8ed3327 100644
+--- a/tools/test-nota-turno.py
++++ b/tools/test-nota-turno.py
+@@ -255,4 +255,12 @@ controlla(any("nota-turno.py" in h["command"] and "inizio" in h["command"] for b
+           "accesa in .claude/settings.json (UserPromptSubmit)")
+ controlla(any("nota-turno.py" in h["command"] and "stop" in h["command"] for b in S["hooks"]["Stop"] for h in b["hooks"]),
+           "… e allo Stop")
++# C24 F3: progetto in una cartella col nome non UTF-8
++strano = os.path.join(P, os.fsdecode(b"caff\xe8"))
++subprocess.run(["git", "init", "-q", strano], check=True)
++try:
++    nota = nt.percorso(strano)
++except UnicodeDecodeError as e:
++    nota = repr(e)
++controlla(nota == os.path.join(os.path.realpath(strano), ".git", "note-turno.json"), "F3: cartella col nome non UTF-8", ascii(nota))
+ print(f"OK nota-turno: {ok_n} controlli")
+diff --git a/tools/test-numero-scheda.py b/tools/test-numero-scheda.py
+index 1089dfb..6fd98b2 100644
+--- a/tools/test-numero-scheda.py
++++ b/tools/test-numero-scheda.py
+@@ -150,6 +150,11 @@ def due_chat(passi):
+                 git(cartella, 'commit', '-q', '-m', 'scorta')
+                 git(cartella, 'push', '-q', 'origin', f'HEAD:refs/heads/scorta-principale-20261223-{sessione.split("_")[1][:12]}/ramo')
+                 git(cartella, 'reset', '-q', '--soft', 'HEAD~1')
++            elif azione == 'strano':  # C24 F3: su GitHub un ramo col nome non UTF-8 e un documento con un byte così
++                with open(os.path.join(cartella, 'docs', 'DA-FARE.md'), 'ab') as f:
++                    f.write('📮 B8 caff'.encode() + b'\xe8\n')
++                git(cartella, 'commit', '-q', '-a', '-m', 'byte strano')
++                git(cartella, 'push', '-q', 'origin', 'ramo', os.fsdecode(b'HEAD:refs/heads/caff\xe8'))
+             elif azione == 'stacca':
+                 git(cartella, 'remote', 'set-url', 'origin', os.path.join(base, 'non-esiste.git'))
+         return esiti
+@@ -164,6 +169,8 @@ controlla([n for n, _ in e] == ['B6', 'B6', 'B7'] and 'B6' in e[2][1] and not e[
+ # C21 (giro del kit, 23/12): il numero di UNO è solo nella sua scorta, non ancora nel ramo
+ e = due_chat([('UNO', 'prendi'), ('UNO', 'scorta'), ('DUE', 'prendi'), ('UNO', 'prendi')])
+ controlla([n for n, _ in e] == ['B6', 'B7', 'B7'] and not any(a for _, a in e[:3]), f'C21: numero preso, solo nella scorta → DUE prende il dopo · {e}')
++e = due_chat([('UNO', 'strano'), ('DUE', 'prendi')])
++controlla([n for n, _ in e] == ['B9'], f'C24 F3: ramo e documento con un byte non UTF-8: il numero arriva, e conta anche quel documento · {ascii(e)[-200:]}')
+ e = due_chat([('DUE', 'stacca'), ('DUE', 'prendi')])
+ controlla(e[0][0] == 'B6' and 'rete' in e[0][1], f'L5: senza rete il numero arriva lo stesso, con una riga che lo dice · {e}')
+ e = due_chat([('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi')])
+diff --git a/tools/test-nuova-regola.py b/tools/test-nuova-regola.py
+index 2ba5be3..eb7d65a 100644
+--- a/tools/test-nuova-regola.py
++++ b/tools/test-nuova-regola.py
+@@ -85,5 +85,13 @@ with tempfile.TemporaryDirectory() as c:
+     controlla("mai nel registro" in u, "data dell'ultimo cambio (qui nessun commit)", u)
+     controlla("Mai da sola" in u, "proposta senza cancellare", u)
+     controlla(os.path.exists(os.path.join(c, "docs/ORFANO.md")), "non cancella niente", u)
++    # C24 F3: un nome non UTF-8 faceva cadere tutto l'elenco
++    scrivi(c, os.fsdecode(b"docs/caff\xe8.md"), "nome strano\n")
++    subprocess.run(["git", "add", "-A"], cwd=c, check=True)
++    subprocess.run(["git", "-c", "user.name=P", "-c", "user.email=p@example.com", "commit", "-q", "-m", "base"], cwd=c, check=True)
++    rc, u = esegui(c, "pulizia-kit.py")
++    strana = [r for r in u.splitlines() if "caff" in r]
++    controlla(rc == 0 and "ORFANO docs/ORFANO.md" in u and len(strana) == 1 and "ORFANO docs/caff\\udce8.md" in strana[0]
++              and "mai nel registro" not in strana[0], "F3: nome non UTF-8 in elenco, con la sua data", ascii(u[-400:]))
+ 
+ print(f"OK: {ok_n} controlli di cerca-regola e pulizia-kit")
+diff --git a/tools/test-prevolo.py b/tools/test-prevolo.py
+index ad2d560..cfe94ca 100644
+--- a/tools/test-prevolo.py
++++ b/tools/test-prevolo.py
+@@ -2,7 +2,7 @@
+ # Prova di tools/prevolo.py (C19 T4 S3): i controlli di fine turno che guardano il TESTO, fatti girare sulla bozza PRIMA
+ # del messaggio, con i moduli veri degli hook (copiati in un progetto finto) e senza toccare lo stato del progetto.
+ # Uso: python3 -I tools/test-prevolo.py
+-import hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
++import hashlib, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ RADICE = os.path.dirname(QUI)
+@@ -241,4 +241,12 @@ c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--progetto", P, "--regi
+ controlla(c == 1 and "domande-chiare:" in out, "messaggio nuovo dopo il blocco: di nuovo primo giro", out + err)
+ controlla(impronta(P) == PRIMA, "stato del progetto identico anche dopo le prove della trappola 7")
+ 
++# C24 F3: progetto in una cartella col nome non UTF-8: la memoria di git non si trovava, in silenzio
++_s = importlib.util.spec_from_file_location("prevolo_f3", ATTREZZO)
++_m = importlib.util.module_from_spec(_s)
++_s.loader.exec_module(_m)
++strano = os.path.join(TMP, os.fsdecode(b"caff\xe8"))
++subprocess.run(["git", "init", "-q", strano], check=True)
++controlla(_m.cartella_git(strano) == os.path.join(os.path.realpath(strano), ".git"), "F3: cartella col nome non UTF-8", ascii(_m.cartella_git(strano)))
++
+ print(f"ok {ok_n} controlli · ERRORI: 0")
+diff --git a/tools/test-pulisci-scorte.py b/tools/test-pulisci-scorte.py
+index 3c34177..b00a71f 100644
+--- a/tools/test-pulisci-scorte.py
++++ b/tools/test-pulisci-scorte.py
+@@ -270,4 +270,38 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla("già nel ramo (o col solo commit automatico): 2;" in out,
+               "dopo --consumo le 2 scorte chiuse col solo consumo sono «già nel ramo»: " + out[:220])
+ 
++# C24 F3: un ramo di scorta col nome non UTF-8, o un file di consumo con un byte così, fermava tutta la pulizia
++with tempfile.TemporaryDirectory() as tmp:
++    nudo, repo, ramo = os.path.join(tmp, "o.git"), os.path.join(tmp, "l"), "claude/prova-1"
++    subprocess.run(["git", "init", "-q", "--bare", nudo], check=True)
++    subprocess.run(["git", "clone", "-q", nudo, repo], check=True, capture_output=True)
++    for k, v in (("user.name", "Prova"), ("user.email", "prova@example.com"), ("commit.gpgsign", "false"), ("core.autocrlf", "false")):
++        git(repo, "config", k, v)
++    git(repo, "checkout", "-q", "-b", ramo)
++    for d in (".claude", "docs", "archivio/consumo"):
++        os.makedirs(os.path.join(repo, d))
++    with open(os.path.join(repo, ".claude", "ramo-di-lavoro.txt"), "w") as f:
++        f.write(ramo + "\n")
++    with open(os.path.join(repo, "docs", "CHI-FA-COSA.md"), "w", encoding="utf-8") as f:
++        f.write("## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
++                "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 2 | `session_01AAAAAAAAAAaaaaaaaaaaaa` | — |\n")
++    git(repo, "add", "-A"); git(repo, "commit", "-q", "-m", "base"); git(repo, "push", "-q", "-u", "origin", ramo)
++    consumo = os.path.join(repo, "archivio", "consumo")
++    for sigla, dati in (("01BBBBBBBBBB", b'{"turni": 5}\r\n'), ("01CCCCCCCCCC", b'{"turni": 5, "x": "caff\xe8"}\n')):
++        git(repo, "checkout", "-q", "-b", "tmp-" + sigla, ramo)
++        os.makedirs(consumo, exist_ok=True)
++        with open(os.path.join(consumo, sigla + ".json"), "wb") as f:
++            f.write(dati)
++        git(repo, "add", "-A"); git(repo, "commit", "-q", "-m", "Scorta automatica")
++        git(repo, "push", "-q", "origin", f"HEAD:refs/heads/scorta-principale-20261113-{sigla}/{ramo}"); git(repo, "checkout", "-q", ramo)
++    rc, out = pulisci(repo, "--consumo")
++    portati = {x: open(os.path.join(consumo, x), "rb").read() for x in os.listdir(consumo)} if os.path.isdir(consumo) else {}
++    controlla(rc == 0 and portati == {"01BBBBBBBBBB.json": b'{"turni": 5}\r\n'},
++              f"F3: consumo con un byte non UTF-8: saltato solo quello, l'altro uguale byte per byte ({portati}) {out[-160:]}")
++    strano = os.fsdecode(b"scorta-principale-20261001-01DDDDDDDDDD/caff\xe8")
++    git(repo, "push", "-q", "origin", f"HEAD:refs/heads/{strano}")
++    rc, out = pulisci(repo, "--unite", "--cancella")
++    resta = subprocess.run(["git", "for-each-ref", "refs/heads/scorta-principale-20261001-01DDDDDDDDDD"], cwd=nudo, capture_output=True).stdout
++    controlla(rc == 0 and resta == b"", f"F3: scorta col nome non UTF-8 già nel ramo: tolta, e la pulizia non cade ({resta}) {out[-200:]}")
++
+ print(f"Pulisci scorte: {ok_n} controlli riusciti")
+diff --git a/tools/test-registro.py b/tools/test-registro.py
+index c98617f..996d569 100644
+--- a/tools/test-registro.py
++++ b/tools/test-registro.py
+@@ -570,4 +570,21 @@ p6 = porta_run("--da", "2026-12-10T00:00")
+ controlla(p6.returncode == 2 and "senza --da" in p6.stderr, "A4: `porta` con una finestra → uscita 2", p6.stderr[-200:])
+ shutil.rmtree(PA4, ignore_errors=True)
+ shutil.rmtree(PB4, ignore_errors=True)
++# C24 F3: un messaggio di commit non UTF-8 faceva cadere i conti del repo
++with tempfile.TemporaryDirectory() as t3:
++    subprocess.run(["git", "init", "-q", t3], check=True)
++    # git raddrizza da solo i byte strani di un messaggio: qui il commit è scritto come farebbe un altro programma
++    chi = f" P <p@example.com> {int(time.time())} +0100\n".encode()
++    albero = subprocess.run(["git", "mktree"], cwd=t3, input=b"", capture_output=True, check=True).stdout
++    strano = subprocess.run(["git", "hash-object", "-t", "commit", "-w", "--stdin"], cwd=t3, capture_output=True, check=True,
++                            input=b"tree " + albero + b"author" + chi + b"committer" + chi + b"\ncaff\xe8\n\nClaude-Session: "
++                            b"https://claude.ai/code/session_01PROVA\n").stdout.decode().strip()
++    subprocess.run(["git", "update-ref", "HEAD", strano], cwd=t3, check=True)
++    casa_vera, _R.P = _R.P, t3
++    try:
++        conti = (_R.git()["salvataggi_visti"], _R.sessioni_7_giorni())
++    except UnicodeDecodeError as e:
++        conti = repr(e)
++    _R.P = casa_vera
++    controlla(conti == (1, 1), "F3: messaggio di commit non UTF-8: i conti ci sono", conti)
+ print(f"ok {ok_n} controlli · ERRORI: 0")
+diff --git a/tools/test-richieste.py b/tools/test-richieste.py
+index 3db99a2..df1c642 100644
+--- a/tools/test-richieste.py
++++ b/tools/test-richieste.py
+@@ -323,5 +323,12 @@ c, u = r("riga", "2026-12-23 00:00", "niente", "mezzanotte dopo", "prova del tes
+ controlla(c == 0 and "(archiviato alle 23:59)" in u, "a cavallo di mezzanotte, dall'altra parte, con la data intera", u)
+ c, u = r("righe", entrata="22/12 11:19 | niente | un minuto prima | prova del test\n22/12 11:29 | niente | primo | prova del test\n")
+ controlla(c == 0 and "(archiviato alle 11:20)" in u and "11:29" not in u and "2 scritte" in u, "tante righe insieme: dice solo quelle con l'ora diversa", u)
++# C24 F3: nel ramo il file ha un byte non UTF-8, sul disco è già corretto: la prova si controlla lo stesso
++with open(os.path.join(P, "app.md"), "wb") as f:
++    f.write(b"Il caff\xe8 e il tasto rosso ci sono.\n")
++git("commit", "-q", "-am", "byte strano", data="2026-12-22T10:05:00+01:00")
++scrivi("app.md", "Il caffè e il tasto rosso ci sono.\n")
++c, u = r("riga", "22/12 08:01", "fatta", "tasto rosso", "app.md «il tasto rosso ci sono»", ora="2026-12-22 12:00")
++controlla(c == 0, "F3: file nel ramo con un byte non UTF-8", u)
+ shutil.rmtree(T, ignore_errors=True)
+ print(f"OK richieste: {n[0]} controlli")
+diff --git a/tools/test-riproponi.py b/tools/test-riproponi.py
+index d793ed5..d3b490e 100644
+--- a/tools/test-riproponi.py
++++ b/tools/test-riproponi.py
+@@ -132,6 +132,15 @@ controlla("CONTROLLO B90" in txt and "regola nuova già scritta" in txt and "Nel
+           and "C17-prova.md" in txt, "controllo di validità: commit di oggi (anche di prima dell'ora di adesso) sul diario", txt)
+ controlla("ieri sera" not in txt, "commit di prima della data della riga: non conta", txt)
+ controlla("(nessuno)" in rip.da_controllare(riga_c.replace("C17", "C99"), G), "nessun commit sul lavoro: (nessuno)")
++# C24 F3: un messaggio non UTF-8 (scritto da un altro programma: git li raddrizza) faceva dire «(nessuno)»
++_chi = f" p <p@p> {int(_dt.datetime.now().timestamp())} +0100\n".encode()
++_git = lambda *a, **k: subprocess.run(["git", "-C", G, *a], capture_output=True, check=True, **k).stdout.decode().strip()
++_prima = _git("rev-parse", "HEAD")
++_git("update-ref", "HEAD", _git("hash-object", "-t", "commit", "-w", "--stdin", input=f"tree {_git('rev-parse', 'HEAD^{tree}')}\nparent {_prima}\n".encode()
++                            + b"author" + _chi + b"committer" + _chi + b"\nC98 caff\xe8 fatto\n"))
++txt = rip.da_controllare(riga_c.replace("C17", "C98"), G)
++controlla("C98 caff\ufffd fatto" in txt, "F3: messaggio di commit non UTF-8: il commit si vede", ascii(txt))
++_git("update-ref", "HEAD", _prima)
+ controlla(rip.da_controllare("- riga senza data né lavoro", G) == "", "riga senza data o lavoro: niente")
+ c, out, err = lancia("--guarda")
+ controlla("CONTROLLO B" in err and "CONTROLLO" not in out, "il controllo va su stderr, mai nel blocco per Mario", err)
+diff --git a/tools/test-scarica-kit.py b/tools/test-scarica-kit.py
+index f445d14..34ad8bb 100644
+--- a/tools/test-scarica-kit.py
++++ b/tools/test-scarica-kit.py
+@@ -119,6 +119,11 @@ with tempfile.TemporaryDirectory() as base:
+                                                      "pubblicata.json", "IMPRONTE.txt"]),
+               "4 --cambiati: i 2 file diversi (più il modello), manifesto, puntatore, IMPRONTE", f"{out} {contenuto(dove) if os.path.isdir(dove) else ''}")
+ 
++    strana, dove3 = os.path.join(base, os.fsdecode(b"caff\xe8")), os.path.join(fuori, "k-f3")
++    os.rename(progetto(base), strana)  # C24 F3
++    c, out = esegui(strana, url, "--cambiati", "--cartella", dove3)
++    controlla(c == 0 and "3 file cambiati" in out, "F3: progetto in una cartella col nome non UTF-8: scarica, non dà la colpa alla rete", out)
++
+     m8 = os.path.join(dove, "CLAUDE.md")
+     controlla(os.path.exists(m8) and open(m8, encoding="utf-8").read() == MODELLO[2],
+               "8 il modello arriva col testo puro, coi segnaposto", dove)
