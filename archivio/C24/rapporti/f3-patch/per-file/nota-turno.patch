@@ -1,0 +1,31 @@
+diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
+index 9e5a4014..def03649 100644
+--- a/.claude/hooks/nota-turno.py
++++ b/.claude/hooks/nota-turno.py
+@@ -33,7 +33,8 @@ LUNGA = 420     # caratteri al massimo per nota
+ 
+ 
+ def percorso(progetto=None):
+-    r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, timeout=5,
++    r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True,
++                       errors='surrogateescape', timeout=5,  # C24 F3: è un percorso, torna al disco com'è
+                        cwd=progetto or os.environ.get('CLAUDE_PROJECT_DIR') or None)
+     return os.path.join(r.stdout.strip(), NOME) if r.returncode == 0 and r.stdout.strip() else ''
+ 
+diff --git a/tools/test-nota-turno.py b/tools/test-nota-turno.py
+index 2d636b3b..641e94a2 100644
+--- a/tools/test-nota-turno.py
++++ b/tools/test-nota-turno.py
+@@ -187,4 +187,12 @@ controlla(any("nota-turno.py" in h["command"] and "inizio" in h["command"] for b
+           "accesa in .claude/settings.json (UserPromptSubmit)")
+ controlla(any("nota-turno.py" in h["command"] and "stop" in h["command"] for b in S["hooks"]["Stop"] for h in b["hooks"]),
+           "… e allo Stop")
++# C24 F3: progetto in una cartella col nome non UTF-8
++strano = os.path.join(P, os.fsdecode(b"caff\xe8"))
++subprocess.run(["git", "init", "-q", strano], check=True)
++try:
++    nota = nt.percorso(strano)
++except UnicodeDecodeError as e:
++    nota = repr(e)
++controlla(nota == os.path.join(os.path.realpath(strano), ".git", "note-turno.json"), "F3: cartella col nome non UTF-8", ascii(nota))
+ print(f"OK nota-turno: {ok_n} controlli")

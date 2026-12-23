@@ -1,0 +1,33 @@
+diff --git a/tools/riproponi.py b/tools/riproponi.py
+index 76fcac47..9cfe58ae 100644
+--- a/tools/riproponi.py
++++ b/tools/riproponi.py
+@@ -233,7 +233,7 @@ def da_controllare(riga, progetto, oggi=None):
+     try:
+         out = subprocess.run(['git', '-C', progetto, 'log', f'--since={anno}-{int(m[2]):02d}-{int(m[1]):02d} 00:00',
+                               '--format=%h %ad %s', '--date=format:%d/%m %H:%M', '-n', '5'] + dove,
+-                             capture_output=True, text=True, timeout=20).stdout.strip()
++                             capture_output=True, text=True, errors='replace', timeout=20).stdout.strip()  # C24 F3
+     except Exception:
+         out = ''
+     return '\n'.join([f'CONTROLLO B{TIPO.search(riga).group(1)} (vale ancora?): commit su {c[1]} dal {m[1]}/{m[2]}'
+diff --git a/tools/test-riproponi.py b/tools/test-riproponi.py
+index 1849ecb7..089568cc 100644
+--- a/tools/test-riproponi.py
++++ b/tools/test-riproponi.py
+@@ -131,6 +131,15 @@ controlla("CONTROLLO B90" in txt and "regola nuova già scritta" in txt and "Nel
+           and "C17-prova.md" in txt, "controllo di validità: commit di oggi (anche di prima dell'ora di adesso) sul diario", txt)
+ controlla("ieri sera" not in txt, "commit di prima della data della riga: non conta", txt)
+ controlla("(nessuno)" in rip.da_controllare(riga_c.replace("C17", "C99"), G), "nessun commit sul lavoro: (nessuno)")
++# C24 F3: un messaggio non UTF-8 (scritto da un altro programma: git li raddrizza) faceva dire «(nessuno)»
++_chi = f" p <p@p> {int(_dt.datetime.now().timestamp())} +0100\n".encode()
++_git = lambda *a, **k: subprocess.run(["git", "-C", G, *a], capture_output=True, check=True, **k).stdout.decode().strip()
++_prima = _git("rev-parse", "HEAD")
++_git("update-ref", "HEAD", _git("hash-object", "-t", "commit", "-w", "--stdin", input=f"tree {_git('rev-parse', 'HEAD^{tree}')}\nparent {_prima}\n".encode()
++                            + b"author" + _chi + b"committer" + _chi + b"\nC98 caff\xe8 fatto\n"))
++txt = rip.da_controllare(riga_c.replace("C17", "C98"), G)
++controlla("C98 caff\ufffd fatto" in txt, "F3: messaggio di commit non UTF-8: il commit si vede", ascii(txt))
++_git("update-ref", "HEAD", _prima)
+ controlla(rip.da_controllare("- riga senza data né lavoro", G) == "", "riga senza data o lavoro: niente")
+ c, out, err = lancia("--guarda")
+ controlla("CONTROLLO B" in err and "CONTROLLO" not in out, "il controllo va su stderr, mai nel blocco per Mario", err)

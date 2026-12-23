@@ -1,0 +1,40 @@
+diff --git a/tools/fine-turno.py b/tools/fine-turno.py
+index 3eb823b3..46c98080 100644
+--- a/tools/fine-turno.py
++++ b/tools/fine-turno.py
+@@ -46,7 +46,7 @@ def modulo(nome, *pezzi):
+ 
+ def git(progetto, *cosa):
+     try:
+-        r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, timeout=20)
++        r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, errors='surrogateescape', timeout=20)  # C24 F3: rami e percorsi
+         return r.stdout.rstrip('\n') if r.returncode == 0 else None
+     except Exception:  # noqa: BLE001
+         return None
+diff --git a/tools/test-fine-turno.py b/tools/test-fine-turno.py
+index 720fd971..00121495 100644
+--- a/tools/test-fine-turno.py
++++ b/tools/test-fine-turno.py
+@@ -2,7 +2,7 @@
+ # Prova di tools/fine-turno.py (C17, Mario 21/12 «un messaggio solo»): un comando prima del messaggio finale dice cosa
+ # sistemare, il titolo giusto e le righe da copiare in fondo. Uso: python3 -I tools/test-fine-turno.py
+ import datetime, zoneinfo
+-import json, os, subprocess, sys, tempfile, time
++import importlib.util, json, os, subprocess, sys, tempfile, time
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ ok_n = 0
+@@ -225,4 +225,13 @@ controlla("TITOLO (set_session_title): 📗 🧩 Prova r1 · lavoro" in out, "ni
+ os.remove(RIVISTA)
+ c, out, err = lancia(titolo="🔴 🧩 Prova r1 · chiusa")
+ controlla("TITOLO" not in out, "chat chiusa: niente titolo", out + err)
++# C24 F3: ramo col nome non UTF-8 già su GitHub: diceva «il ramo «» non è su GitHub»
++strano = os.fsdecode(b"caff\xe8")
++git("checkout", "-q", "-b", strano)
++git("push", "-q", "origin", strano)
++_s = importlib.util.spec_from_file_location("ft_f3", os.path.join(QUI, "fine-turno.py"))
++_m = importlib.util.module_from_spec(_s)
++_s.loader.exec_module(_m)
++manca = _m.non_salvato(P)
++controlla("ramo" not in manca, "F3: ramo col nome non UTF-8 salvato: niente falso allarme", ascii(manca))
+ print(f"OK fine-turno: {ok_n} controlli")

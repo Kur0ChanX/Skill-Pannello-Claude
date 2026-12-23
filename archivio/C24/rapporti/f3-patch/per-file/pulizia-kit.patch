@@ -1,0 +1,39 @@
+diff --git a/tools/pulizia-kit.py b/tools/pulizia-kit.py
+index e064d0ac..4a8b7985 100644
+--- a/tools/pulizia-kit.py
++++ b/tools/pulizia-kit.py
+@@ -16,8 +16,8 @@ FUORI = re.compile(r"^docs/kit-progetto/pacchetto/|(^|/)node_modules/|\.(png|jpe
+ TETTO = 40
+ 
+ 
+-def git(*a):
+-    return subprocess.run(["git", *a], cwd=RADICE, capture_output=True, text=True).stdout
++def git(*a):  # C24 F3: surrogateescape e non «�»: il nome di un file torna al disco e a git com'è
++    return subprocess.run(["git", *a], cwd=RADICE, capture_output=True, text=True, errors="surrogateescape").stdout
+ 
+ 
+ def leggi(rel):
+@@ -93,4 +93,5 @@ def main():
+ 
+ 
+ if __name__ == "__main__":
++    sys.stdout.reconfigure(errors="backslashreplace")  # un nome non UTF-8 si può sempre stampare
+     main()
+diff --git a/tools/test-nuova-regola.py b/tools/test-nuova-regola.py
+index 2ba5be34..eb7d65a7 100644
+--- a/tools/test-nuova-regola.py
++++ b/tools/test-nuova-regola.py
+@@ -85,5 +85,13 @@ with tempfile.TemporaryDirectory() as c:
+     controlla("mai nel registro" in u, "data dell'ultimo cambio (qui nessun commit)", u)
+     controlla("Mai da sola" in u, "proposta senza cancellare", u)
+     controlla(os.path.exists(os.path.join(c, "docs/ORFANO.md")), "non cancella niente", u)
++    # C24 F3: un nome non UTF-8 faceva cadere tutto l'elenco
++    scrivi(c, os.fsdecode(b"docs/caff\xe8.md"), "nome strano\n")
++    subprocess.run(["git", "add", "-A"], cwd=c, check=True)
++    subprocess.run(["git", "-c", "user.name=P", "-c", "user.email=p@example.com", "commit", "-q", "-m", "base"], cwd=c, check=True)
++    rc, u = esegui(c, "pulizia-kit.py")
++    strana = [r for r in u.splitlines() if "caff" in r]
++    controlla(rc == 0 and "ORFANO docs/ORFANO.md" in u and len(strana) == 1 and "ORFANO docs/caff\\udce8.md" in strana[0]
++              and "mai nel registro" not in strana[0], "F3: nome non UTF-8 in elenco, con la sua data", ascii(u[-400:]))
+ 
+ print(f"OK: {ok_n} controlli di cerca-regola e pulizia-kit")

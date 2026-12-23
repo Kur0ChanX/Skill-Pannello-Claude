@@ -1,0 +1,39 @@
+diff --git a/tools/registro.py b/tools/registro.py
+index f197da97..9087a5d0 100644
+--- a/tools/registro.py
++++ b/tools/registro.py
+@@ -73,7 +73,7 @@ def leggi(rel):
+ 
+ 
+ def comando(*a, tempo=60):
+-    return subprocess.run(a, cwd=P, capture_output=True, text=True, timeout=tempo).stdout
++    return subprocess.run(a, cwd=P, capture_output=True, text=True, errors="replace", timeout=tempo).stdout  # C24 F3: qui si conta soltanto
+ 
+ 
+ def mediana(v):
+diff --git a/tools/test-registro.py b/tools/test-registro.py
+index c98617f2..996d569f 100644
+--- a/tools/test-registro.py
++++ b/tools/test-registro.py
+@@ -570,4 +570,21 @@ p6 = porta_run("--da", "2026-12-10T00:00")
+ controlla(p6.returncode == 2 and "senza --da" in p6.stderr, "A4: `porta` con una finestra → uscita 2", p6.stderr[-200:])
+ shutil.rmtree(PA4, ignore_errors=True)
+ shutil.rmtree(PB4, ignore_errors=True)
++# C24 F3: un messaggio di commit non UTF-8 faceva cadere i conti del repo
++with tempfile.TemporaryDirectory() as t3:
++    subprocess.run(["git", "init", "-q", t3], check=True)
++    # git raddrizza da solo i byte strani di un messaggio: qui il commit è scritto come farebbe un altro programma
++    chi = f" P <p@example.com> {int(time.time())} +0100\n".encode()
++    albero = subprocess.run(["git", "mktree"], cwd=t3, input=b"", capture_output=True, check=True).stdout
++    strano = subprocess.run(["git", "hash-object", "-t", "commit", "-w", "--stdin"], cwd=t3, capture_output=True, check=True,
++                            input=b"tree " + albero + b"author" + chi + b"committer" + chi + b"\ncaff\xe8\n\nClaude-Session: "
++                            b"https://claude.ai/code/session_01PROVA\n").stdout.decode().strip()
++    subprocess.run(["git", "update-ref", "HEAD", strano], cwd=t3, check=True)
++    casa_vera, _R.P = _R.P, t3
++    try:
++        conti = (_R.git()["salvataggi_visti"], _R.sessioni_7_giorni())
++    except UnicodeDecodeError as e:
++        conti = repr(e)
++    _R.P = casa_vera
++    controlla(conti == (1, 1), "F3: messaggio di commit non UTF-8: i conti ci sono", conti)
+ print(f"ok {ok_n} controlli · ERRORI: 0")

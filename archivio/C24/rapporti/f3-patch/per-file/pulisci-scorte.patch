@@ -1,0 +1,97 @@
+diff --git a/tools/pulisci-scorte.py b/tools/pulisci-scorte.py
+index 759edee2..704f9fab 100644
+--- a/tools/pulisci-scorte.py
++++ b/tools/pulisci-scorte.py
+@@ -50,9 +50,10 @@ FILTRO = "blob:limit=200k"  # E381: testi e codice sì (279 MB in tutta la stori
+ 
+ def run(*args, timeout=120, inp=None):
+     """(rc, uscita). Tempo scaduto = rc 124 e uscita vuota, mai un'eccezione: per ogni chiamata «non riuscito» è la via
+-    prudente (la scorta resta, il fetch si dichiara fallito), e il giro notturno non muore a metà (E381)."""
++    prudente (la scorta resta, il fetch si dichiara fallito), e il giro notturno non muore a metà (E381).
++    C24 F3: surrogateescape e non «�»: il nome di un ramo torna a git (`push --delete`) com'è."""
+     try:
+-        r = subprocess.run(["git", *args], capture_output=True, text=True, timeout=timeout, cwd=BASE, input=inp)
++        r = subprocess.run(["git", *args], capture_output=True, text=True, errors="surrogateescape", timeout=timeout, cwd=BASE, input=inp)
+     except subprocess.TimeoutExpired:
+         return 124, ""
+     return r.returncode, r.stdout.strip()
+@@ -218,16 +219,17 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
+     for i in range(0, len(chiuse), 200):
+         if run("fetch", "-q", "origin", ramo, *[f"+refs/heads/{v[0]}:refs/remotes/origin/{v[0]}" for v in chiuse[i:i + 200]], timeout=300)[0]:
+             raise SystemExit("fetch delle scorte fallito")
+-    def leggi(rif, percorso):  # testo intero (run() toglie gli spazi in fondo: il file deve restare uguale byte per byte)
++    def leggi(rif, percorso):  # byte interi (run() toglie gli spazi in fondo: il file deve restare uguale byte per byte)
+         try:
+-            r = subprocess.run(["git", "show", f"{rif}:{percorso}"], capture_output=True, text=True, timeout=60, cwd=BASE)
++            r = subprocess.run(["git", "show", f"{rif}:{percorso}"], capture_output=True, timeout=60, cwd=BASE)
+         except subprocess.TimeoutExpired:
+             return None, None
+         if r.returncode:
+             return None, None
+         try:
+-            return json.loads(r.stdout), r.stdout
+-        except ValueError:
++            testo = r.stdout.decode("utf-8")
++            return json.loads(testo), testo
++        except ValueError:  # JSON rotto o byte non UTF-8 (C24 F3): quel file si salta, la sua scorta resta
+             return None, None
+     scelti = {}
+     for v in chiuse:
+@@ -245,7 +247,7 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
+     nuovi = {p: t for p, (_, t) in scelti.items() if t is not None}
+     for p, t in nuovi.items():
+         os.makedirs(os.path.join(BASE, os.path.dirname(p)), exist_ok=True)
+-        with open(os.path.join(BASE, p), "w", encoding="utf-8") as f:
++        with open(os.path.join(BASE, p), "w", encoding="utf-8", newline="") as f:
+             f.write(t)
+     return nuovi
+ 
+@@ -309,4 +311,5 @@ def main(argv=None):
+ 
+ 
+ if __name__ == "__main__":
++    sys.stdout.reconfigure(errors="backslashreplace")  # C24 F3: il nome non UTF-8 di un ramo si può sempre stampare
+     sys.exit(main())
+diff --git a/tools/test-pulisci-scorte.py b/tools/test-pulisci-scorte.py
+index 3c34177f..b00a71f6 100644
+--- a/tools/test-pulisci-scorte.py
++++ b/tools/test-pulisci-scorte.py
+@@ -270,4 +270,38 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla("già nel ramo (o col solo commit automatico): 2;" in out,
+               "dopo --consumo le 2 scorte chiuse col solo consumo sono «già nel ramo»: " + out[:220])
+ 
++# C24 F3: un ramo di scorta col nome non UTF-8, o un file di consumo con un byte così, fermava tutta la pulizia
++with tempfile.TemporaryDirectory() as tmp:
++    nudo, repo, ramo = os.path.join(tmp, "o.git"), os.path.join(tmp, "l"), "claude/prova-1"
++    subprocess.run(["git", "init", "-q", "--bare", nudo], check=True)
++    subprocess.run(["git", "clone", "-q", nudo, repo], check=True, capture_output=True)
++    for k, v in (("user.name", "Prova"), ("user.email", "prova@example.com"), ("commit.gpgsign", "false"), ("core.autocrlf", "false")):
++        git(repo, "config", k, v)
++    git(repo, "checkout", "-q", "-b", ramo)
++    for d in (".claude", "docs", "archivio/consumo"):
++        os.makedirs(os.path.join(repo, d))
++    with open(os.path.join(repo, ".claude", "ramo-di-lavoro.txt"), "w") as f:
++        f.write(ramo + "\n")
++    with open(os.path.join(repo, "docs", "CHI-FA-COSA.md"), "w", encoding="utf-8") as f:
++        f.write("## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
++                "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 2 | `session_01AAAAAAAAAAaaaaaaaaaaaa` | — |\n")
++    git(repo, "add", "-A"); git(repo, "commit", "-q", "-m", "base"); git(repo, "push", "-q", "-u", "origin", ramo)
++    consumo = os.path.join(repo, "archivio", "consumo")
++    for sigla, dati in (("01BBBBBBBBBB", b'{"turni": 5}\r\n'), ("01CCCCCCCCCC", b'{"turni": 5, "x": "caff\xe8"}\n')):
++        git(repo, "checkout", "-q", "-b", "tmp-" + sigla, ramo)
++        os.makedirs(consumo, exist_ok=True)
++        with open(os.path.join(consumo, sigla + ".json"), "wb") as f:
++            f.write(dati)
++        git(repo, "add", "-A"); git(repo, "commit", "-q", "-m", "Scorta automatica")
++        git(repo, "push", "-q", "origin", f"HEAD:refs/heads/scorta-principale-20261113-{sigla}/{ramo}"); git(repo, "checkout", "-q", ramo)
++    rc, out = pulisci(repo, "--consumo")
++    portati = {x: open(os.path.join(consumo, x), "rb").read() for x in os.listdir(consumo)} if os.path.isdir(consumo) else {}
++    controlla(rc == 0 and portati == {"01BBBBBBBBBB.json": b'{"turni": 5}\r\n'},
++              f"F3: consumo con un byte non UTF-8: saltato solo quello, l'altro uguale byte per byte ({portati}) {out[-160:]}")
++    strano = os.fsdecode(b"scorta-principale-20261001-01DDDDDDDDDD/caff\xe8")
++    git(repo, "push", "-q", "origin", f"HEAD:refs/heads/{strano}")
++    rc, out = pulisci(repo, "--unite", "--cancella")
++    resta = subprocess.run(["git", "for-each-ref", "refs/heads/scorta-principale-20261001-01DDDDDDDDDD"], cwd=nudo, capture_output=True).stdout
++    controlla(rc == 0 and resta == b"", f"F3: scorta col nome non UTF-8 già nel ramo: tolta, e la pulizia non cade ({resta}) {out[-200:]}")
++
+ print(f"Pulisci scorte: {ok_n} controlli riusciti")

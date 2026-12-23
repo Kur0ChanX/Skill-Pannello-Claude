@@ -1,0 +1,86 @@
+diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
+index b1261de..77f96c4 100644
+--- a/.claude/hooks/scorta.py
++++ b/.claude/hooks/scorta.py
+@@ -345,6 +345,16 @@ def run(*args, env=None, inp=None, timeout=30):
+         return 1, ""
+ 
+ 
++def git_nomi(*args, env=None, inp=None):
++    """Per gli elenchi di nomi separati da \\0: il nome torna a git e al disco com'è. C24 F3 (provato): con «�» al posto di un byte
++    non UTF-8, o senza lo spazio davanti, puntava a un file che non c'è: il filtro lo saltava e la sua chiave andava su GitHub."""
++    try:
++        return subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True, errors="surrogateescape",
++                              timeout=30, cwd=CWD, env=env, input=inp).stdout
++    except Exception:
++        return ""
++
++
+ def git(*args, **kw):
+     rc, out = run(*args, **kw)
+     return out if rc == 0 else ""
+@@ -416,20 +426,20 @@ def file_pericolosi(percorsi, base="HEAD", memoria=None):
+ def lascia_fuori(gitdir, head, env):
+     """Toglie dall'indice della scorta i file pericolosi (uno già nel ramo torna com'è nel ramo) e li segna in .git/scorta-fuori."""
+     # C24 D1: --no-renames, sennò un file rinominato (git lo segna R) sfugge al filtro e la chiave che ha dentro va su GitHub
+-    nuovi = [p for p in run("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", head, env=env)[1].split("\0") if p]
++    nuovi = [p for p in git_nomi("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", head, env=env).split("\0") if p]
+     fuori = file_pericolosi(nuovi, head, os.path.join(gitdir, "scorta-guardati"))
+     if fuori:  # due comandi in tutto, anche con migliaia di file (C24 D5)
+         prima = {}
+-        for riga in run("ls-tree", "-r", "-z", head)[1].split("\0"):
++        for riga in git_nomi("ls-tree", "-r", "-z", head).split("\0"):
+             dati, _, p = riga.partition("\t")
+             if p in fuori:
+                 prima[p] = dati.split()
+-        run("update-index", "-z", "--index-info", env=env, inp="".join(f"{prima[p][0]} {prima[p][2]}\t{p}\0" for p in fuori if p in prima))
+-        run("update-index", "--force-remove", "-z", "--stdin", env=env, inp="".join(p + "\0" for p in fuori if p not in prima))
++        git_nomi("update-index", "-z", "--index-info", env=env, inp="".join(f"{prima[p][0]} {prima[p][2]}\t{p}\0" for p in fuori if p in prima))
++        git_nomi("update-index", "--force-remove", "-z", "--stdin", env=env, inp="".join(p + "\0" for p in fuori if p not in prima))
+     segno = os.path.join(gitdir, "scorta-fuori")
+     if fuori:
+         attesa = sum(perche == NON_GUARDATO for perche in fuori.values())
+-        with open(segno, "w", encoding="utf-8") as f:
++        with open(segno, "w", encoding="utf-8", errors="replace") as f:  # il nome non UTF-8 qui si mostra soltanto
+             f.write((f"{attesa} file nuovi non ancora controllati (troppi insieme: entrano alle prossime scorte; se restano, commit e push tuoi)\n"
+                      if attesa else "") + "".join(f"{p} ({perche})\n" for p, perche in sorted(fuori.items()) if perche != NON_GUARDATO))
+     elif os.path.exists(segno):
+diff --git a/tools/test-scorta-chiavi.py b/tools/test-scorta-chiavi.py
+index 0938271..88a2c0a 100644
+--- a/tools/test-scorta-chiavi.py
++++ b/tools/test-scorta-chiavi.py
+@@ -108,7 +108,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+             scorta_d9.TEMPO_CHIAVI = prima_t
+             os.environ.clear()
+             os.environ.update(prima_e)
+-        dentro = set(subprocess.run(['git', 'ls-files', '-z'], cwd=r, env=env, capture_output=True, text=True, timeout=60).stdout.split('\0'))
++        dentro = set(subprocess.run(['git', 'ls-files', '-z'], cwd=r, env=env, capture_output=True, text=True, errors='surrogateescape', timeout=60).stdout.split('\0'))
+         try:
+             with open(os.path.join(stato, 'scorta-fuori'), encoding='utf-8') as f:
+                 return dentro, f.read()
+@@ -135,6 +135,25 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+     os.remove(os.path.join(r, 'docs', 'lungo2.md'))
+     git(r, 'checkout', '-q', '--', 'docs/lungo.md')
+ 
++    # C24 F3: il nome non UTF-8 letto con «�» puntava a un file che non c'è, e il filtro lo saltava con la chiave dentro
++    strani = [os.fsdecode(b'caff\xe8.md'), os.fsdecode(b'caff\xe8/.env'), os.fsdecode(b'nel-ramo\xe8.md'), ' spazio.md']
++    scrivi(r, strani[2], 'uno\n')
++    git(r, 'add', '--', strani[2])
++    git(r, 'commit', '-q', '-m', 'nome strano nel ramo')
++    for rel in strani:
++        scrivi(r, rel, f'chiave {GETTONE[:-1]}T\n')
++    scrivi(r, os.fsdecode(b'buono\xe8.md'), 'niente di segreto\n')
++    dentro, detto = giro()
++    controlla(not {*strani[:2], strani[3]} & dentro, 'F3: nome non UTF-8, o con lo spazio davanti, con una chiave: fuori', ascii(sorted(dentro)))
++    controlla(strani[2] in dentro and nell_indice(strani[2]) == 'uno\n', 'F3: se è già nel ramo torna com\'è nel ramo', ascii(sorted(dentro)))
++    controlla(os.fsdecode(b'buono\xe8.md') in dentro, 'F3: nome non UTF-8 senza chiavi: entra', ascii(sorted(dentro)))
++    controlla('caff?.md (contiene una chiave)' in detto, 'F3: e la chat lo sa', detto)
++    shutil.rmtree(os.path.join(r, os.fsdecode(b'caff\xe8')))
++    for rel in (strani[0], strani[3], os.fsdecode(b'buono\xe8.md')):
++        os.remove(os.path.join(r, rel))
++    git(r, 'rm', '-q', '-f', '--', strani[2])
++    git(r, 'commit', '-q', '-m', 'tolto il nome strano')
++
+     # C24 D5: finito il tempo, un file non letto non passa; e la scorta dopo riparte da dove si era fermata
+     for i in range(1, 6):
+         scrivi(r, f'molti/p{i}.txt', f'pagina {i}\n')

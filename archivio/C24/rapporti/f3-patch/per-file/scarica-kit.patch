@@ -1,0 +1,30 @@
+diff --git a/tools/scarica-kit.py b/tools/scarica-kit.py
+index b3fe7d18..f561a7d9 100644
+--- a/tools/scarica-kit.py
++++ b/tools/scarica-kit.py
+@@ -64,7 +64,8 @@ def numero_di_qui():
+ 
+ 
+ def progetto():
+-    r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
++    r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
++                       errors="surrogateescape")  # C24 F3: in una cartella col nome non UTF-8 dava la colpa alla rete
+     return os.path.realpath(r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else os.getcwd())
+ 
+ 
+diff --git a/tools/test-scarica-kit.py b/tools/test-scarica-kit.py
+index f445d147..34ad8bbc 100644
+--- a/tools/test-scarica-kit.py
++++ b/tools/test-scarica-kit.py
+@@ -119,6 +119,11 @@ with tempfile.TemporaryDirectory() as base:
+                                                      "pubblicata.json", "IMPRONTE.txt"]),
+               "4 --cambiati: i 2 file diversi (più il modello), manifesto, puntatore, IMPRONTE", f"{out} {contenuto(dove) if os.path.isdir(dove) else ''}")
+ 
++    strana, dove3 = os.path.join(base, os.fsdecode(b"caff\xe8")), os.path.join(fuori, "k-f3")
++    os.rename(progetto(base), strana)  # C24 F3
++    c, out = esegui(strana, url, "--cambiati", "--cartella", dove3)
++    controlla(c == 0 and "3 file cambiati" in out, "F3: progetto in una cartella col nome non UTF-8: scarica, non dà la colpa alla rete", out)
++
+     m8 = os.path.join(dove, "CLAUDE.md")
+     controlla(os.path.exists(m8) and open(m8, encoding="utf-8").read() == MODELLO[2],
+               "8 il modello arriva col testo puro, coi segnaposto", dove)

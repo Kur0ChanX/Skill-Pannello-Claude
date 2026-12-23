@@ -1,0 +1,58 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index b875e571..4cd31788 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -800,7 +800,7 @@ def risposte_atlante():
+     if not os.path.isfile(script):
+         return ""
+     try:
+-        r = subprocess.run(["node", script, "nuove"], capture_output=True, text=True, timeout=10, cwd=CWD or ".")
++        r = subprocess.run(["node", script, "nuove"], capture_output=True, text=True, errors="replace", timeout=10, cwd=CWD or ".")
+     except subprocess.TimeoutExpired:  # Kit 57 (K1, rapporto 02 M4): una lettura fallita si dice, mai silenzio
+         return "ATTENZIONE Atlante: risposte non lette (oltre 10 s): node tools/atlante/risposte.mjs nuove"
+     except Exception as e:  # noqa: BLE001
+@@ -870,7 +870,7 @@ def avvia_difetti():
+     if not os.path.isfile(percorso):
+         return None
+     try:
+-        proc = subprocess.Popen([sys.executable, "-I", percorso, "--muto"], cwd=CWD or ".", text=True,
++        proc = subprocess.Popen([sys.executable, "-I", percorso, "--muto"], cwd=CWD or ".", text=True, errors="replace",  # C24 F3
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+     except OSError:
+         return None
+@@ -1166,7 +1166,7 @@ def aspettano_te(catena="", quante=3):
+     script = os.path.join(CWD or ".", "tools", "atlante", "bacheca.mjs")
+     if os.path.isfile(script):
+         try:
+-            uscita = subprocess.run(["node", script, "--titoli"], capture_output=True, text=True, timeout=10,
++            uscita = subprocess.run(["node", script, "--titoli"], capture_output=True, text=True, errors="replace", timeout=10,
+                                     cwd=CWD or ".").stdout
+             titoli = [p for p in (x.split("\t") for x in uscita.splitlines()) if len(p) == 3]
+         except Exception:  # noqa: BLE001
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 23940e0f..1b171541 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -457,6 +457,9 @@ with tempfile.TemporaryDirectory() as tmp:
+     open(finto, "w").write("for (let i = 0; i < 40; i++) console.log('Mario ha risposto dalla 📌 Bacheca alla B' + i + ': una risposta lunga di prova');\n")
+     r = av.risposte_atlante()
+     controlla(len(r) < 1800 and "(40," in r and r.endswith("node tools/atlante/risposte.mjs nuove)"), "C518: tante risposte: tagliate col rimando: " + r[-80:])
++    open(finto, "w").write("process.stdout.write(Buffer.from([66, 55, 58, 32, 99, 97, 102, 102, 0xe8, 10]));\n")
++    r = av.risposte_atlante()
++    controlla("B7: caff\ufffd" in r, "C24 F3: un byte non UTF-8 nella risposta: la riga arriva lo stesso: " + ascii(r))
+     # Kit 57 (K1, rapporto 02 M4): lettura fallita = ATTENZIONE col motivo, mai silenzio
+     open(finto, "w").write("console.error('file rotto'); process.exit(1);\n")
+     r = av.risposte_atlante()
+@@ -481,6 +484,12 @@ with tempfile.TemporaryDirectory() as tmp:
+     open(finto, "w").write("import sys\nprint('🧠 Giri lanciati da Mario: 2 chiusi, 1 con difetti.' if sys.argv[1:] == ['--muto'] else 'no')\n")
+     r = av.riga_difetti(av.avvia_difetti())
+     controlla(r.startswith("🧠 Giri lanciati da Mario: 2 chiusi, 1 con difetti.") and "consegnati <id>" in r, "C505: riga e chi la prende: " + r)
++    open(finto, "w").write("import sys\nsys.stdout.buffer.write(b'1 difetto: caff\\xe8\\n')\n")
++    try:
++        r = av.riga_difetti(av.avvia_difetti())
++    except UnicodeDecodeError as e:  # C24 F3: cadeva qui, e con lui il resto dell'avvio
++        r = repr(e)
++    controlla(r.startswith("1 difetto: caff\ufffd "), "C24 F3: un byte non UTF-8 nei difetti dei giri: la riga arriva lo stesso: " + ascii(r))
+     open(finto, "w").write("import time\ntime.sleep(5)\nprint('tardi')\n")
+     t0 = time.time()
+     controlla(av.riga_difetti(av.avvia_difetti(), tetto=1) == "" and time.time() - t0 < 4, "C505: oltre il tetto niente riga, non aspetta")

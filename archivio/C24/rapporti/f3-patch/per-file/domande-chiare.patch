@@ -1,0 +1,30 @@
+diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
+index 3ae9ca8a..42a8f695 100644
+--- a/.claude/hooks/domande-chiare.py
++++ b/.claude/hooks/domande-chiare.py
+@@ -248,7 +248,8 @@ def simile(a, b):
+ 
+ def cartella_git():
+     try:
+-        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, timeout=10,
++        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True,
++                           errors='surrogateescape', timeout=10,  # C24 F3: è un percorso, torna al disco com'è
+                            cwd=os.environ.get('CLAUDE_PROJECT_DIR') or None)
+         return r.stdout.strip() if r.returncode == 0 else ''
+     except Exception:
+diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
+index eb8186fa..786f07b8 100644
+--- a/tools/test-domande-chiare.py
++++ b/tools/test-domande-chiare.py
+@@ -462,4 +462,11 @@ controlla(c == 0 and not err, "C16 t7: … e segna anche lei (come i «🔁» de
+ mario_scrive()
+ c, err = stop_rip("❓ DOMANDE\nDOMANDA B91\n1 · Verde\n2 · Blu\n\n🔁 DOMANDA B90 · una rimasta indietro\n📌 Che colore?\n21 · Sì")
+ controlla(c == 2 and "manca la riga «📌" in err, "C17: con una riproposta accanto, la domanda nuova si controlla lo stesso", f"{c} {err}")
++# C24 F3: progetto in una cartella col nome non UTF-8: la memoria delle domande non si trovava, in silenzio
++strano = os.path.join(TMP, os.fsdecode(b"caff\xe8"))
++subprocess.run(["git", "init", "-q", strano], check=True)
++r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u, sys; s = u.spec_from_file_location('h', sys.argv[1]); m = u.module_from_spec(s); "
++                    "s.loader.exec_module(m); print(ascii(m.cartella_git()))", HOOK], capture_output=True, text=True, timeout=30,
++                   env=dict(os.environ, CLAUDE_PROJECT_DIR=strano))
++controlla(r.stdout.strip() == ascii(os.path.join(os.path.realpath(strano), ".git")), "F3: cartella col nome non UTF-8", r.stdout + r.stderr)
+ print(f"OK domande-chiare: {ok_n} controlli")

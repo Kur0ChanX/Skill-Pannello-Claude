@@ -1,0 +1,30 @@
+diff --git a/tools/richieste.py b/tools/richieste.py
+index ce23c2d0..daa61f0a 100644
+--- a/tools/richieste.py
++++ b/tools/richieste.py
+@@ -65,7 +65,7 @@ def leggi(progetto, rel):
+ 
+ 
+ def git(progetto, *cosa):
+-    r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, timeout=30)
++    r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, errors='surrogateescape', timeout=30)  # C24 F3
+     return r.stdout.strip() if r.returncode == 0 else None
+ 
+ 
+diff --git a/tools/test-richieste.py b/tools/test-richieste.py
+index 0b6433c0..954efad1 100644
+--- a/tools/test-richieste.py
++++ b/tools/test-richieste.py
+@@ -240,5 +240,12 @@ c, u = r("riga", "22/12 08:30", "fatta", "guarda questa schermata", "commit " +
+ controlla(c == 0 and "2 messaggi" not in u, "messaggio e foto nello stesso minuto: un esito solo basta", u)
+ c, u = r("riga", "22/12 08:01", "fatta", "foto guardata", "commit " + sha[:10], ora="2026-12-22 12:00")
+ controlla(c == 0, "l'esito scritto sulla foto allegata si può ancora dare (le righe già scritte non cadono)", u)
++# C24 F3: nel ramo il file ha un byte non UTF-8, sul disco è già corretto: la prova si controlla lo stesso
++with open(os.path.join(P, "app.md"), "wb") as f:
++    f.write(b"Il caff\xe8 e il tasto rosso ci sono.\n")
++git("commit", "-q", "-am", "byte strano", data="2026-12-22T10:05:00+01:00")
++scrivi("app.md", "Il caffè e il tasto rosso ci sono.\n")
++c, u = r("riga", "22/12 08:01", "fatta", "tasto rosso", "app.md «il tasto rosso ci sono»", ora="2026-12-22 12:00")
++controlla(c == 0, "F3: file nel ramo con un byte non UTF-8", u)
+ shutil.rmtree(T, ignore_errors=True)
+ print(f"OK richieste: {n[0]} controlli")
