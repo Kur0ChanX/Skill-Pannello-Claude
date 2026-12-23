@@ -1,0 +1,273 @@
+diff --git a/.claude/hooks/kit-aggiorna.py b/.claude/hooks/kit-aggiorna.py
+index 65bdbd2..2627d61 100644
+--- a/.claude/hooks/kit-aggiorna.py
++++ b/.claude/hooks/kit-aggiorna.py
+@@ -16,7 +16,7 @@ Due righe in .claude/settings.json:
+ Nella casa (c'è `casa/elenco.txt`), con `docs/kit-progetto/KIT-FERMO.txt` o senza `.git`: esce subito, in silenzio.
+ MAI: push, cambio di ramo, `git add` di un file che non ha scritto installa-kit.py, rete diversa dalla casa e da
+ `origin`, scritture fuori dai file del kit e dal suo stato. Stato (mai nel repo, sparisce col contenitore) in
+-`.git/kit-aggiorna/`: stato.json (controllo, riprove, tentativi, aspetta, detti), lucchetto, in-corso, da-dire.txt.
++`.git/kit-aggiorna/`: stato.json (controllo, riprove, tentativi, aspetta, detti), lucchetto, in-corso, da-dire.txt, rosse.txt.
+ Tempo: 540 secondi in tutto, e un tetto per pezzo (TETTI); rimettere e chiudere hanno un tempo loro; a 600 muore comunque.
+ Il LAVORO si stacca dal processo che lo lancia (un figlio con una sessione sua) e l'hook torna subito: un hook «async»
+ muore quando Claude Code esce (prova dal vivo (d) del 20/12, `claude -p`), e un lavoro morto a metà ferma quel kit.
+@@ -30,6 +30,7 @@ import shutil
+ import signal
+ import subprocess
+ import sys
++import tempfile
+ import time
+ 
+ KP = "docs/kit-progetto"
+@@ -96,6 +97,7 @@ def voce(base):
+ class Lavoro:
+     def __init__(self, base, git, adesso=None, fonte=None, tetti=None):
+         self.base, self.git_dir, self.dir = base, git, os.path.join(git, "kit-aggiorna")
++        self.righe = {}  # prova rossa → la riga che dice cosa non va
+         self.inizio = time.monotonic()
+         self.sfasa = (adesso - time.time()) if adesso is not None else 0
+         self.env = {k: v for k, v in os.environ.items() if k not in ("KIT_URL", "RVC_KIT_URL")}
+@@ -253,11 +255,12 @@ class Lavoro:
+         while vive or (coda and time.monotonic() < fine):
+             while coda and len(vive) < int(self.tetti["insieme"]) and time.monotonic() < fine:
+                 n = coda.pop(0)
++                detto = tempfile.TemporaryFile()  # ciò che la prova scrive: se è rossa si dice la riga (E99)
+                 vive.append((n, subprocess.Popen([sys.executable, "-I", n], cwd=self.base, env=ambiente,
+-                                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), time.monotonic()))
++                                                 stdout=detto, stderr=subprocess.STDOUT), time.monotonic(), detto))
+             time.sleep(0.05)
+             for v in list(vive):
+-                n, p, t0 = v
++                n, p, t0, detto = v
+                 uscita = p.poll()
+                 if uscita is None and (time.monotonic() - t0 > self.tetti["una"] or time.monotonic() > fine):
+                     p.kill()
+@@ -268,8 +271,19 @@ class Lavoro:
+                     vive.remove(v)
+                     if uscita != 0:
+                         rosse.append(n)
++                        if tetto == "prove":  # non il rilancio col kit di prima
++                            self.riga_rossa(n, detto)
+         return rosse, lente + coda
+ 
++    def riga_rossa(self, n, detto):
++        """La prima riga che dice cosa non va, per l'avviso; le ultime 40 righe in .git/kit-aggiorna/rosse.txt."""
++        detto.seek(0)
++        righe = [r for r in detto.read().decode("utf-8", "replace").splitlines() if r.strip()]
++        male = [r.strip() for r in righe if re.match(r"\s*(ERR\b|FALLIT|ROSS|KO\b|\w*Error\b)", r)] or [r.strip() for r in righe[-1:]]
++        with open(os.path.join(self.dir, "rosse.txt"), "a" if self.righe else "w", encoding="utf-8") as f:
++            f.write(f"── {n}\n" + "\n".join(righe[-40:]) + "\n")
++        self.righe[os.path.basename(n)] = male[0][:200] if male else "esce senza dire niente"
++
+     # ── il lavoro ──
+     def lavora(self):
+         b = self.base
+@@ -432,6 +446,9 @@ class Lavoro:
+             if anche and not lente:
+                 coda = (f" {', '.join(os.path.basename(p) for p in anche)}: rosse anche col kit di prima: non è colpa del "
+                         f"kit; corrette, togli la riga da {os.path.basename(ESITO_KIT)}.")
++        if self.righe and not tempo:  # E99: senza la riga nessuno sa cosa correggere
++            coda = (" Riga rossa: " + " · ".join(f"{n}: «{r}»" for n, r in list(self.righe.items())[:3])
++                    + " (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit)." + coda)
+         cosa = f"tempo finito {LENTE_MAX} volte ({tempo})" if tempo else f"prove del kit rosse ({motivo})"
+         self.dire(f"annullo:{kit}:{int(self.ora())}", f"KIT {n} NON installato: {cosa}; rimesso il kit di prima, qui si "
+                                     f"aspetta il kit dopo. {ATTENZIONE}{coda}")
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index ce3f5bb..5362c79 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -1000,15 +1000,17 @@ with tempfile.TemporaryDirectory() as tmp:
+     open(os.path.join(tmp, "tools", "richieste.py"), "w").write("raise ValueError\n")
+     controlla("non letto" in av.piano_di_lavoro("01PROVA00000"), "C16: registro rotto → l'avvio lo dice e va avanti")
+     av.CWD = vecchio
+-# B440 (23/12): il nome della pagina vive in NOME_PAGINA; regole, skill e strumenti dicono lo stesso, il vecchio sta solo nel rimando
++# B440 (23/12): il nome della pagina vive in NOME_PAGINA; regole, skill e strumenti dicono lo stesso, il vecchio sta solo nel rimando.
++# Solo nella casa del kit (E99): nei progetti i file sono gli stessi, e per un file solo loro (la bacheca di RVC) il Kit 124 si annullava
+ _casa, _vecchio, _dove = os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "«Da fare per " + "Mario»", []
+-for _c, _, _nomi in [x for d in (".claude/hooks", ".claude/skills", "tools", "docs/kit-progetto") for x in os.walk(os.path.join(_casa, d))]:
+-    for _n in _nomi:
+-        if _n.endswith((".py", ".md", ".mjs")):
+-            with open(os.path.join(_c, _n), encoding="utf-8", errors="replace") as _f:
+-                _dove += [_n for r in _f if _vecchio in r and "fino al 23/12" not in r]
+-controlla(not _dove, f"B440: nome vecchio della pagina ancora in {sorted(set(_dove))}")
+-with open(os.path.join(_casa, "docs", "kit-progetto", "REGOLE.md"), encoding="utf-8") as _f:
+-    controlla(f"«{av.NOME_PAGINA}»" in _f.read(), "B440: REGOLE.md chiama la pagina come NOME_PAGINA")
++if os.path.isfile(os.path.join(_casa, "casa", "elenco.txt")):
++    for _c, _, _nomi in [x for d in (".claude/hooks", ".claude/skills", "tools", "docs/kit-progetto") for x in os.walk(os.path.join(_casa, d))]:
++        for _n in _nomi:
++            if _n.endswith((".py", ".md", ".mjs")):
++                with open(os.path.join(_c, _n), encoding="utf-8", errors="replace") as _f:
++                    _dove += [_n for r in _f if _vecchio in r and "fino al 23/12" not in r]
++    controlla(not _dove, f"B440: nome vecchio della pagina ancora in {sorted(set(_dove))}")
++    with open(os.path.join(_casa, "docs", "kit-progetto", "REGOLE.md"), encoding="utf-8") as _f:
++        controlla(f"«{av.NOME_PAGINA}»" in _f.read(), "B440: REGOLE.md chiama la pagina come NOME_PAGINA")
+ print(f"ERRORI: {errori}")
+ sys.exit(1 if errori else 0)
+diff --git a/tools/test-hook-vivi.py b/tools/test-hook-vivi.py
+index 2e55990..9f8e3fd 100644
+--- a/tools/test-hook-vivi.py
++++ b/tools/test-hook-vivi.py
+@@ -22,6 +22,10 @@ def controlla(cond, nome, extra=""):
+ with open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8") as f:
+     impostazioni = json.load(f)
+ 
++# E99: nei progetti si guardano solo i file del kit (INSTALLATO.txt): per un file solo loro il kit si annullava. None = casa: tutti
++_lista = os.path.join(QUI, "docs", "kit-progetto", "INSTALLATO.txt")
++DEL_KIT = {r.split(None, 2)[2].strip() for r in open(_lista, encoding="utf-8") if len(r.split(None, 2)) == 3
++           and not r.startswith("e3b0c442")} if os.path.isfile(_lista) and not os.path.isfile(os.path.join(QUI, "casa", "elenco.txt")) else None  # e3b0c442 = tolto dal kit, tenuto dal progetto
+ comandi = []  # (evento, file, argomenti, tempo massimo)
+ for evento, gruppi in impostazioni.get("hooks", {}).items():
+     for g in gruppi:
+@@ -29,7 +33,7 @@ for evento, gruppi in impostazioni.get("hooks", {}).items():
+             c = h.get("command", "")
+             m = re.search(r'hooks/([\w-]+\.py)"?((?:\s+[a-zA-Z][\w-]*)*)', c)
+             controlla(bool(m), f"{evento}: comando senza file .py riconoscibile", c)
+-            if m:
++            if m and (DEL_KIT is None or f".claude/hooks/{m.group(1)}" in DEL_KIT):
+                 # Kit 79 (B334 punto 21): forma «f=".../x.py"; [ -f "$f" ] || exit 1; python3 -I "$f" stop»: argomenti dopo "$f"
+                 a = re.search(r'"\$f"((?:\s+[a-zA-Z][\w-]*)*)', c) if '"$f"' in c else m
+                 comandi.append((evento, m.group(1), shlex.split(a.group(a.lastindex)), int(h.get("timeout") or 60)))
+@@ -55,7 +59,7 @@ for riga in righe_guardia:
+     finally:
+         shutil.rmtree(finta, ignore_errors=True)
+ 
+-presenti = sorted(f for f in os.listdir(HOOKS) if f.endswith(".py"))
++presenti = sorted(f for f in os.listdir(HOOKS) if f.endswith(".py") and (DEL_KIT is None or f".claude/hooks/{f}" in DEL_KIT))
+ usati = {c[1] for c in comandi}
+ def importato(f):
+     """C504: un modulo comune (es. modulo_comune.py) è vivo se lo importa un hook collegato."""
+diff --git a/tools/test-kit-aggiorna.py b/tools/test-kit-aggiorna.py
+index cbd449c..a08a55c 100644
+--- a/tools/test-kit-aggiorna.py
++++ b/tools/test-kit-aggiorna.py
+@@ -13,7 +13,7 @@ RAMO_CASA, RAMO = "claude/kit-ramo-definitivo", "lavoro"  # il primo è scritto
+ KP = "docs/kit-progetto"
+ VERSIONE, INSTALLATO, DA_UNIRE, ESITO_KIT, FERMO = (KP + "/VERSIONE", KP + "/INSTALLATO.txt", KP + "/DA-UNIRE.txt",
+                                                     KP + "/ESITO-KIT.txt", KP + "/KIT-FERMO.txt")
+-OK, ROSSA, LENTA = "import sys\nsys.exit(0)\n", "import sys\nsys.exit(1)\n", "import time\ntime.sleep(30)\n"
++OK, ROSSA, LENTA = "import sys\nsys.exit(0)\n", "import sys\nprint('ok   va\\nERR  manca il bordo\\nERRORI: 1')\nsys.exit(1)\n", "import time\ntime.sleep(30)\n"
+ VECCHIA = "import os, sys\nsys.exit(1 if os.path.exists('rompi') else 0)\n"  # rossa col kit nuovo E con quello di prima
+ SPIA = "open('.git/spia', 'w').close()\n"
+ T0, ORA = 1_800_000_000, 3600
+@@ -282,6 +282,8 @@ with tempfile.TemporaryDirectory() as BASE:
+               and "KIT 82 NON installato: prove del kit rosse (test-rossa.py); rimesso il kit di prima, qui si aspetta il kit "
+               "dopo. Dillo a Mario in «⚠️ ATTENZIONE»." in detto(d) and "anche col kit di prima" not in detto(d),
+               "caso 5: prove rosse → rimesso tutto, riga in ESITO-KIT.txt e riga dell'ANNULLO", (out, detto(d), git(d, "status", "--porcelain")))
++    controlla("Riga rossa: test-rossa.py: «ERR  manca il bordo»" in detto(d) and "tools/test-rossa.py" in (leggi(d, ".git/kit-aggiorna/rosse.txt") or ""),
++              "caso 5: l'avviso dice la riga rossa, il resto in rosse.txt (E99)", detto(d))
+     capo = testa(d)
+     rc, out, n = lavora(d, "rossa", T0 + 3 * ORA)
+     controlla(n == 1 and leggi(d, "a.txt") == "a1\n" and testa(d) == capo and detto(d).count("NON installato") == 1,
+diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
+index aa8c327..c029458 100644
+--- a/tools/test-kit-check.py
++++ b/tools/test-kit-check.py
+@@ -429,7 +429,13 @@ finally:
+ # 14/12 (C6 voce 5): due funzioni con lo stesso nome nello stesso file → vale l'ultima e l'altra sparisce in silenzio
+ # (spreco-token.py: una «ora_italiana» nuova copriva la vecchia e rompeva il conto dei blocchi). Nessun nome doppio.
+ import ast, collections, glob
++# E99: nei progetti si guardano solo i file del kit (INSTALLATO.txt): per un file solo loro il kit si annullava. None = casa: tutti
++_lista = os.path.join(QUI, "..", "docs", "kit-progetto", "INSTALLATO.txt")
++DEL_KIT = {r.split(None, 2)[2].strip() for r in open(_lista, encoding="utf-8") if len(r.split(None, 2)) == 3
++           and not r.startswith("e3b0c442")} if os.path.isfile(_lista) and not os.path.isfile(os.path.join(QUI, "..", "casa", "elenco.txt")) else None  # e3b0c442 = tolto dal kit, tenuto dal progetto
+ for p in sorted(glob.glob(os.path.join(QUI, "..", ".claude", "hooks", "*.py")) + glob.glob(os.path.join(QUI, "*.py"))):
++    if DEL_KIT is not None and os.path.relpath(p, os.path.join(QUI, "..")).replace(os.sep, "/") not in DEL_KIT:
++        continue
+     with open(p, encoding="utf-8") as f:
+         nomi = collections.Counter(n.name for n in ast.parse(f.read()).body
+                                    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)))
+diff --git a/tools/test-prove-nel-finto.py b/tools/test-prove-nel-finto.py
+index e97625d..363eaf7 100644
+--- a/tools/test-prove-nel-finto.py
++++ b/tools/test-prove-nel-finto.py
+@@ -1,6 +1,8 @@
+ #!/usr/bin/env python3
+ # Le prove che viaggiano col kit, nuove o cambiate dal kit prima, lanciate in un progetto finto come fa il robot
+ # pubblico (E97, 23/12: verde nella casa, rossa là, perché leggeva un file di `casa/`; il Kit 124 è rimasto fermo).
++# Il progetto finto ha anche file SUOI (E99, 23/12: il Kit 124 annullato in RVC perché una prova guardava anche quelli): nessuna
++# prova del kit può essere rossa per un file che è solo del progetto.
+ # Solo nella casa del kit. Uso: python3 -I tools/test-prove-nel-finto.py · 0 = verde, 1 = rosso.
+ import concurrent.futures
+ import os
+@@ -21,6 +23,20 @@ def lancia(comando, cartella):
+         return 1, 'oltre 170 secondi'
+ 
+ 
++def ospite(finto, vecchio):
++    """I file di un progetto vero, non del kit: funzioni doppie, un hook non collegato, una skill scritta a modo suo e, dappertutto,
++    il testo che il kit aveva prima (nel progetto i nomi vecchi restano)."""
++    doppia = '"""File del progetto, non del kit."""\n\n\ndef due():\n    return 1\n\n\ndef due():\n    return 2\n'
++    skill = '---\nname: ospite\ndescription: Una skill del progetto, scritta a modo suo.\n---\n# Ospite\n'
++    for p, testo in (('tools/ospite.py', doppia), ('.claude/hooks/ospite.py', doppia), ('.claude/skills/ospite/SKILL.md', skill + vecchio),
++                     ('tools/ospite/vecchio.md', vecchio), ('docs/ospite.md', vecchio),
++                     ('tools/ospite/pagina.mjs', ''.join(f'// {r}\n' for r in vecchio.splitlines()))):
++        p = os.path.join(finto, p)
++        os.makedirs(os.path.dirname(p), exist_ok=True)
++        with open(p, 'w', encoding='utf-8') as f:
++            f.write(testo)
++
++
+ def giro(radice, prove):
+     """→ [(prova, ultima riga)] delle rosse nel progetto finto fatto da `radice`."""
+     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+@@ -28,6 +44,7 @@ def giro(radice, prove):
+         esce, testo = lancia([*FINTO, finto], radice)
+         if esce:
+             return [('progetto finto', testo[-200:])]
++        ospite(finto, VECCHIO)
+         prove = [p for p in prove if os.path.isfile(os.path.join(finto, p))]
+         with concurrent.futures.ThreadPoolExecutor(3) as gruppo:
+             esiti = list(gruppo.map(lambda p: lancia([sys.executable, '-I', p], finto), prove))
+@@ -40,7 +57,13 @@ g, m, a, ora = (uscite + uscite)[1]
+ toccate = subprocess.run(['git', 'log', f'--since={a}-{m}-{g} {ora} +0100', '--name-only', '--format=', '--', 'tools/test-*.py'], cwd=RADICE,
+                          capture_output=True, text=True).stdout.split()
+ sporche = [r[3:] for r in subprocess.run(['git', 'status', '--porcelain', '--', 'tools'], cwd=RADICE, capture_output=True, text=True).stdout.splitlines()]
+-prove = sorted({p for p in toccate + sporche if re.fullmatch(r'tools/test-[\w-]+\.py', p)})
++# il testo tolto dal kit dopo l'uscita prima, e le prove che girano fra le cartelle: quelle si guardano sempre, anche se non cambiate
++base = subprocess.run(['git', 'log', '-1', '--format=%H', f'--before={a}-{m}-{g} {ora} +0100'], cwd=RADICE, capture_output=True, text=True).stdout.strip()
++VECCHIO = '\n'.join(r[1:] for r in subprocess.run(['git', 'diff', base, '--', '.claude/hooks', '.claude/skills', 'tools', 'docs/kit-progetto'], cwd=RADICE,
++                                                 capture_output=True, text=True, errors='replace').stdout.splitlines() if re.match(r'-(?!--)', r)) + '\n'
++girano = [f'tools/{n}' for n in os.listdir(os.path.join(RADICE, 'tools')) if re.fullmatch(r'test-[\w-]+\.py', n)
++          and re.search(r'os\.walk|glob\.|listdir', open(os.path.join(RADICE, 'tools', n), encoding='utf-8').read())]
++prove = sorted({p for p in toccate + sporche + girano if re.fullmatch(r'tools/test-[\w-]+\.py', p)})
+ rosse = giro(RADICE, prove)
+ for p, riga in rosse:
+     print(f'ROSSA nel progetto finto: {p} · {riga}')
+@@ -50,9 +73,12 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+     subprocess.run(['git', 'clone', '-q', '--shared', RADICE, copia], check=True)
+     with open(os.path.join(copia, 'tools/test-primo-messaggio.py'), 'a', encoding='utf-8') as f:
+         f.write('\nopen(os.path.join(QUI, "casa", "tolti.txt")).read()\n')
+-    finta = giro(copia, ['tools/test-primo-messaggio.py'])
+-if [p for p, _ in finta] != ['tools/test-primo-messaggio.py']:
+-    rosse.append(('guasto finto', 'una prova che legge casa/ non è uscita rossa'))
+-    print('FALLITA: una prova che legge casa/ doveva essere rossa nel progetto finto:', finta)
+-print(f'ERRORI: {len(rosse)}' if rosse else f'OK: {len(prove)} prove cambiate guardate nel progetto finto, più il guasto finto')
++    with open(os.path.join(copia, 'tools/test-nota-turno.py'), 'a', encoding='utf-8') as f:
++        f.write('\nimport os as _o\nassert not _o.path.exists(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "ospite.py"))\n')
++    guaste = ['tools/test-nota-turno.py', 'tools/test-primo-messaggio.py']
++    finta = giro(copia, guaste)
++if sorted(p for p, _ in finta) != guaste:
++    rosse.append(('guasto finto', 'una prova che legge casa/ o i file del progetto non è uscita rossa'))
++    print('FALLITA: una prova che legge casa/ o i file del progetto doveva essere rossa nel progetto finto:', finta)
++print(f'ERRORI: {len(rosse)}' if rosse else f'OK: {len(prove)} prove cambiate guardate nel progetto finto, più i 2 guasti finti')
+ sys.exit(1 if rosse else 0)
+diff --git a/tools/test-skill-intestazioni.py b/tools/test-skill-intestazioni.py
+index e97ad07..fe65d6f 100644
+--- a/tools/test-skill-intestazioni.py
++++ b/tools/test-skill-intestazioni.py
+@@ -63,9 +63,15 @@ def controlla(ok, nome):
+     errori += 0 if ok else 1
+ 
+ 
++# E99: nei progetti si guardano solo i file del kit (INSTALLATO.txt): per un file solo loro il kit si annullava. None = casa: tutti
++_lista = os.path.join(QUI, "docs", "kit-progetto", "INSTALLATO.txt")
++DEL_KIT = {r.split(None, 2)[2].strip() for r in open(_lista, encoding="utf-8") if len(r.split(None, 2)) == 3
++           and not r.startswith("e3b0c442")} if os.path.isfile(_lista) and not os.path.isfile(os.path.join(QUI, "casa", "elenco.txt")) else None  # e3b0c442 = tolto dal kit, tenuto dal progetto
+ nostre = []
+ for s in sorted(glob.glob(os.path.join(QUI, ".claude", "skills", "*", "SKILL.md"))):
+     n = os.path.basename(os.path.dirname(s))
++    if DEL_KIT is not None and f".claude/skills/{n}/SKILL.md" not in DEL_KIT:
++        continue
+     nostre.append(n)
+     m = re.match(r"---\n(.*?)\n---\n", open(s, encoding="utf-8").read(), re.S)
+     y = intestazione(m.group(1)) if m else None
