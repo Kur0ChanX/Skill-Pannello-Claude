@@ -1,12 +1,12 @@
-# Ultima risposta di Claude (23/12/2026 12:56 ora italiana)
+# Ultima risposta di Claude (23/12/2026 13:52 ora italiana)
 
-Il promemoria in fondo ora tiene separate due domande aperte, ognuna col suo titolo. Per adesso funziona in una copia: entra se dici sì alla B444, scelta 1, insieme alle domande che si perdono. Fra poco riparto da solo col momento «salvataggio» del giro di prova.
+Il giro di prova del kit ha finito il momento «lavoro»: 9 su 20. Ho provato 74 comandi di ogni giorno e nessun controllo li ferma per sbaglio. Ho provato anche 57 modi di scrivere un comando vietato: li ferma tutti. In questo momento non ho trovato guasti nuovi che ti toccano.
+
+Fra poco riparto da solo con «promesse e richieste»: controllo che niente di quello che chiedi si perda.
 
 ───
 
-**🔁 ANCORA APERTA · B444 · le tre riparazioni: il kit in RVC, «continua da solo», le domande che si perdono**
-- 1 · Manda tutte e tre le riparazioni (consiglio)
-- 2 · Manda solo quella del kit in RVC
-- 3 · Non mandare niente: RVC resta al kit di prima
-
-**🔁 ANCORA APERTA · B443 · le altre tre correzioni pronte: Fable e Opus, il …
+**🔁 ANCORA APERTA · B445 · il salvataggio automatico: le chiavi mai su GitHub, e i titoli mai doppi**
+- 1 · Metti tutte e due nel Kit 125 (consiglio)
+- 2 · Metti solo quella del salvataggio
+- 3 · Non mettere …
