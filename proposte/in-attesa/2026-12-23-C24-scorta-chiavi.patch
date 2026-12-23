@@ -1,0 +1,196 @@
+diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
+index b1261de..a6b7db6 100644
+--- a/.claude/hooks/scorta.py
++++ b/.claude/hooks/scorta.py
+@@ -345,6 +345,18 @@ def run(*args, env=None, inp=None, timeout=30):
+         return 1, ""
+ 
+ 
++def git_nomi(*args, env=None, inp=None):
++    """Per gli elenchi di nomi separati da \\0: il nome torna a git e al disco com'è. C24 F3 (provato): con «�» al posto di un byte
++    non UTF-8, o senza lo spazio davanti, puntava a un file che non c'è: il filtro lo saltava e la sua chiave andava su GitHub.
++    → None se git non riesce (errore o tempo scaduto): un elenco vuoto per errore non vale «niente da togliere»."""
++    try:
++        r = subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True, errors="surrogateescape",
++                           timeout=30, cwd=CWD, env=env, input=inp)
++    except Exception:
++        return None
++    return r.stdout if r.returncode == 0 else None
++
++
+ def git(*args, **kw):
+     rc, out = run(*args, **kw)
+     return out if rc == 0 else ""
+@@ -413,27 +425,47 @@ def file_pericolosi(percorsi, base="HEAD", memoria=None):
+     return fuori
+ 
+ 
++NON_RIUSCITO = "CONTROLLO DELLE CHIAVI NON RIUSCITO"
++
++
+ def lascia_fuori(gitdir, head, env):
+-    """Toglie dall'indice della scorta i file pericolosi (uno già nel ramo torna com'è nel ramo) e li segna in .git/scorta-fuori."""
+-    # C24 D1: --no-renames, sennò un file rinominato (git lo segna R) sfugge al filtro e la chiave che ha dentro va su GitHub
+-    nuovi = [p for p in run("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", head, env=env)[1].split("\0") if p]
+-    fuori = file_pericolosi(nuovi, head, os.path.join(gitdir, "scorta-guardati"))
+-    if fuori:  # due comandi in tutto, anche con migliaia di file (C24 D5)
+-        prima = {}
+-        for riga in run("ls-tree", "-r", "-z", head)[1].split("\0"):
+-            dati, _, p = riga.partition("\t")
+-            if p in fuori:
+-                prima[p] = dati.split()
+-        run("update-index", "-z", "--index-info", env=env, inp="".join(f"{prima[p][0]} {prima[p][2]}\t{p}\0" for p in fuori if p in prima))
+-        run("update-index", "--force-remove", "-z", "--stdin", env=env, inp="".join(p + "\0" for p in fuori if p not in prima))
++    """Toglie dall'indice della scorta i file pericolosi (uno già nel ramo torna com'è nel ramo) e li segna in .git/scorta-fuori.
++    → False se un comando di git non riesce: il controllo non è fatto e la scorta NON deve partire. C24 F3 (provato con un git
++    che fallisce): l'elenco vuoto per errore valeva «niente da togliere», e con l'indice non aggiornato il file «tolto» restava dentro."""
+     segno = os.path.join(gitdir, "scorta-fuori")
++    # C24 D1: --no-renames, sennò un file rinominato (git lo segna R) sfugge al filtro e la chiave che ha dentro va su GitHub
++    elenco = git_nomi("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", head, env=env)
++    fatto, fuori = elenco is not None, {}
++    if fatto:
++        fuori = file_pericolosi([p for p in elenco.split("\0") if p], head, os.path.join(gitdir, "scorta-guardati"))
++    if fatto and fuori:  # due comandi in tutto, anche con migliaia di file (C24 D5)
++        albero = git_nomi("ls-tree", "-r", "-z", head)
++        fatto = albero is not None
++        if fatto:
++            prima = {}
++            for riga in albero.split("\0"):
++                dati, _, p = riga.partition("\t")
++                if p in fuori:
++                    prima[p] = dati.split()
++            fatto = (git_nomi("update-index", "-z", "--index-info", env=env,
++                              inp="".join(f"{prima[p][0]} {prima[p][2]}\t{p}\0" for p in fuori if p in prima)) is not None
++                     and git_nomi("update-index", "--force-remove", "-z", "--stdin", env=env,
++                                  inp="".join(p + "\0" for p in fuori if p not in prima)) is not None)
++    if not fatto:
++        try:
++            with open(segno, "w", encoding="utf-8") as f:
++                f.write(NON_RIUSCITO + ": git ha dato errore o non ha risposto in tempo\n")
++        except OSError:
++            pass
++        return False
+     if fuori:
+         attesa = sum(perche == NON_GUARDATO for perche in fuori.values())
+-        with open(segno, "w", encoding="utf-8") as f:
++        with open(segno, "w", encoding="utf-8", errors="replace") as f:  # il nome non UTF-8 qui si mostra soltanto
+             f.write((f"{attesa} file nuovi non ancora controllati (troppi insieme: entrano alle prossime scorte; se restano, commit e push tuoi)\n"
+                      if attesa else "") + "".join(f"{p} ({perche})\n" for p, perche in sorted(fuori.items()) if perche != NON_GUARDATO))
+     elif os.path.exists(segno):
+         os.remove(segno)
++    return True
+ 
+ 
+ def ora_italiana():
+@@ -987,7 +1019,8 @@ def scorta(gitdir, ruolo="principale", push=True):
+         pronto = run("read-tree", head, env=env)[0] == 0
+     if not pronto or run("add", "-A", env=env, timeout=60)[0]:
+         return
+-    lascia_fuori(gitdir, head, env)
++    if not lascia_fuori(gitdir, head, env):  # C24 F3: controllo non riuscito = niente scorta, e si dice (scorta-fuori)
++        return
+     msg = os.path.join(gitdir, "scorta-msg.md")
+     if os.path.exists(msg):
+         blob = git("hash-object", "-w", msg)
+@@ -1232,9 +1265,14 @@ def avviso_non_arriva(gitdir):
+         if not os.path.exists(detti) or open(detti, encoding="utf-8").read() != fuori:
+             with open(detti, "w", encoding="utf-8") as f:
+                 f.write(fuori)
+-            print("FUORI DALLA SCORTA (C21), non sono su GitHub: " + " · ".join(fuori.split("\n")[:6]).strip(" ·") + ". Le chiavi non stanno "
+-                  "nei file: mettili in .gitignore o fuori dalla cartella. File voluto: il suo percorso in .claude/progetto.json › "
+-                  "\"chiavi_ok\".")
++            if fuori.startswith(NON_RIUSCITO):
++                print("SCORTA NON PARTITA (C24): il controllo delle chiavi non è riuscito (git ha dato errore o non ha risposto in "
++                      "tempo), quindi il lavoro a metà non è andato su GitHub. Riprova da sola al prossimo giro; se questo avviso "
++                      "torna, fai commit e push di quello che è pronto e dillo a Mario.")
++            else:
++                print("FUORI DALLA SCORTA (C21), non sono su GitHub: " + " · ".join(fuori.split("\n")[:6]).strip(" ·") + ". Le chiavi non "
++                      "stanno nei file: mettili in .gitignore o fuori dalla cartella. File voluto: il suo percorso in "
++                      ".claude/progetto.json › \"chiavi_ok\".")
+     except OSError:
+         pass
+ 
+diff --git a/tools/test-scorta-chiavi.py b/tools/test-scorta-chiavi.py
+index 0938271..27bcd44 100644
+--- a/tools/test-scorta-chiavi.py
++++ b/tools/test-scorta-chiavi.py
+@@ -92,7 +92,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+     stato = os.path.join(tmp, 'stato')
+     os.makedirs(stato)
+ 
+-    def giro(tempo=None):
++    def giro(tempo=None, rotto=None):
+         """Un giro del controllo della scorta su un indice a parte → (file rimasti nell'indice, testo di scorta-fuori)."""
+         env = dict(ambiente, GIT_INDEX_FILE=os.path.join(tmp, 'indice-prova'))
+         shutil.copy2(os.path.join(r, '.git', 'index'), env['GIT_INDEX_FILE'])
+@@ -102,13 +102,17 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+         if tempo is not None:
+             scorta_d9.TEMPO_CHIAVI = tempo
+         os.environ.update(ambiente)
++        vero = dict(env)
++        if rotto:  # C24 F3-b: un git che fallisce su un comando solo
++            env.update(rotto)
++            os.environ.update(rotto)
+         try:
+-            scorta_d9.lascia_fuori(stato, 'HEAD', env)
++            giro.esito = scorta_d9.lascia_fuori(stato, 'HEAD', env)
+         finally:
+             scorta_d9.TEMPO_CHIAVI = prima_t
+             os.environ.clear()
+             os.environ.update(prima_e)
+-        dentro = set(subprocess.run(['git', 'ls-files', '-z'], cwd=r, env=env, capture_output=True, text=True, timeout=60).stdout.split('\0'))
++        dentro = set(subprocess.run(['git', 'ls-files', '-z'], cwd=r, env=vero, capture_output=True, text=True, errors='surrogateescape', timeout=60).stdout.split('\0'))
+         try:
+             with open(os.path.join(stato, 'scorta-fuori'), encoding='utf-8') as f:
+                 return dentro, f.read()
+@@ -135,6 +139,50 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+     os.remove(os.path.join(r, 'docs', 'lungo2.md'))
+     git(r, 'checkout', '-q', '--', 'docs/lungo.md')
+ 
++    # C24 F3: il nome non UTF-8 letto con «�» puntava a un file che non c'è, e il filtro lo saltava con la chiave dentro
++    strani = [os.fsdecode(b'caff\xe8.md'), os.fsdecode(b'caff\xe8/.env'), os.fsdecode(b'nel-ramo\xe8.md'), ' spazio.md']
++    scrivi(r, strani[2], 'uno\n')
++    git(r, 'add', '--', strani[2])
++    git(r, 'commit', '-q', '-m', 'nome strano nel ramo')
++    for rel in strani:
++        scrivi(r, rel, f'chiave {GETTONE[:-1]}T\n')
++    scrivi(r, os.fsdecode(b'buono\xe8.md'), 'niente di segreto\n')
++    dentro, detto = giro()
++    controlla(not {*strani[:2], strani[3]} & dentro, 'F3: nome non UTF-8, o con lo spazio davanti, con una chiave: fuori', ascii(sorted(dentro)))
++    controlla(strani[2] in dentro and nell_indice(strani[2]) == 'uno\n', 'F3: se è già nel ramo torna com\'è nel ramo', ascii(sorted(dentro)))
++    controlla(os.fsdecode(b'buono\xe8.md') in dentro, 'F3: nome non UTF-8 senza chiavi: entra', ascii(sorted(dentro)))
++    controlla('caff?.md (contiene una chiave)' in detto, 'F3: e la chat lo sa', detto)
++    shutil.rmtree(os.path.join(r, os.fsdecode(b'caff\xe8')))
++    for rel in (strani[0], strani[3], os.fsdecode(b'buono\xe8.md')):
++        os.remove(os.path.join(r, rel))
++    git(r, 'rm', '-q', '-f', '--', strani[2])
++    git(r, 'commit', '-q', '-m', 'tolto il nome strano')
++
++    # C24 F3-b: se git non riesce (elenco dei file, albero del ramo, indice) il controllo NON è fatto e la scorta non parte.
++    # Prima un elenco vuoto per errore valeva «niente da togliere»: la scorta partiva con la chiave dentro (provato).
++    finto = os.path.join(tmp, 'git-finto')
++    os.makedirs(finto)
++    with open(os.path.join(finto, 'git'), 'w', encoding='utf-8') as f:
++        f.write('#!/bin/sh\nfor a in "$@"; do [ "$a" = "$GIT_ROTTO" ] && exit 128; done\nexec "$GIT_VERO" "$@"\n')
++    os.chmod(os.path.join(finto, 'git'), 0o755)
++    guasto = {'GIT_VERO': shutil.which('git'), 'PATH': finto + os.pathsep + os.environ.get('PATH', '')}
++    scrivi(r, 'rotto.md', f'chiave {GETTONE[:-1]}U\n')
++    for rotto in ('diff', 'ls-tree', 'update-index'):
++        dentro, detto = giro(rotto=dict(guasto, GIT_ROTTO=rotto))
++        controlla(giro.esito is False and 'CONTROLLO DELLE CHIAVI NON RIUSCITO' in detto, f'F3-b: git {rotto} fallito = controllo non fatto, e resta scritto', (giro.esito, detto))
++    prima_rif = git(r, 'for-each-ref', '--format=%(objectname)', 'refs/scorta-principale')
++    x = subprocess.run([sys.executable, '-I', os.path.join(HOOKS, 'scorta.py'), 'stop'], cwd=r, input='{}', text=True, capture_output=True,
++                       env=dict(ambiente, **guasto, GIT_ROTTO='--no-renames'), timeout=90)
++    time.sleep(1)
++    dopo_rif = git(r, 'for-each-ref', '--format=%(objectname)', 'refs/scorta-principale')
++    su_github = '\n'.join(git(origine, 'ls-tree', '-r', '--name-only', rif) for rif in git(origine, 'for-each-ref', '--format=%(objectname)', 'refs/heads').split())
++    controlla(dopo_rif == prima_rif and 'rotto.md' not in su_github, 'F3-b: dal vivo, col controllo non riuscito la scorta non parte', (prima_rif, dopo_rif, x.stdout + x.stderr))
++    detto = hook('scorta.py', 'msg', prompt='e adesso?')
++    controlla('SCORTA NON PARTITA' in detto and GETTONE[:20] not in detto, 'F3-b: e la chat lo sa', detto)
++    dentro, detto = giro()
++    controlla(giro.esito is True and 'rotto.md' not in dentro and 'rotto.md (contiene una chiave)' in detto, 'F3-b: tornato git, il controllo riparte e il file resta fuori', (giro.esito, detto))
++    os.remove(os.path.join(r, 'rotto.md'))
++
+     # C24 D5: finito il tempo, un file non letto non passa; e la scorta dopo riparte da dove si era fermata
+     for i in range(1, 6):
+         scrivi(r, f'molti/p{i}.txt', f'pagina {i}\n')
