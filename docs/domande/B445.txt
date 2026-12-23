@@ -1,0 +1,12 @@
+❓ DOMANDE
+DOMANDA B445
+📌 Di cosa parliamo: il salvataggio automatico delle chat, quello che manda da solo il lavoro su GitHub mentre lavoro. Oggi il giro di prova ci ha trovato un buco: se in una cartella resta un file con una chiave o una password, finisce su GitHub anche quello. In questo progetto non è mai successo, ho guardato tutta la storia. Negli altri progetti non posso guardare da qui. La correzione è pronta e provata in una copia, insieme a una più piccola sui titoli.
+
+- **Il salvataggio.** I file con le chiavi restano fuori, e un controllo mi ferma se sto per mandarli io. In più, se GitHub rifiuta il salvataggio, la chat lo sa subito: oggi nessuno lo dice.
+- **I titoli.** Se torni su una chat vecchia già sostituita, non prende più lo stesso numero di quella nuova.
+
+1 · Metti tutte e due nel Kit 125.
+2 · Metti solo quella del salvataggio.
+3 · Non mettere niente: il salvataggio resta com'è oggi, col buco.
+
+💡 Consiglio: la 1, perché il buco delle chiavi va chiuso in tutti i progetti, e i due pezzi escono insieme alle altre correzioni.

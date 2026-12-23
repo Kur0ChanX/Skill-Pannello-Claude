@@ -409,7 +409,10 @@ def scatta(copia, ambiente, evento, dati, quale=''):
             fermate[chi[1] if chi else comando[:40]] = ' '.join((r.stderr or testo).split())
         if testo.startswith('{'):
             try:
-                testo = (json.loads(testo).get('hookSpecificOutput') or {}).get('additionalContext') or ''
+                esce = json.loads(testo).get('hookSpecificOutput') or {}
+                testo = esce.get('additionalContext') or ''
+                if esce.get('permissionDecision') == 'deny':  # il «no» prima di uno strumento
+                    fermate[chi[1] if chi else comando[:40]] = ' '.join(str(esce.get('permissionDecisionReason') or 'no').split())
             except ValueError:
                 guasti.append(f'risposta illeggibile: {comando[-60:]}')
         if testo:
@@ -775,7 +778,8 @@ def momento_a_parte(nome):
     return giro
 
 
-MOMENTI.update({'da solo': momento_a_parte('da-solo'), 'domande': momento_a_parte('domande'), 'titoli': momento_a_parte('titoli')})
+MOMENTI.update({'da solo': momento_a_parte('da-solo'), 'domande': momento_a_parte('domande'), 'titoli': momento_a_parte('titoli'),
+                'salvataggio': momento_a_parte('salvataggio')})
 
 
 def controlla_momenti(m, copie=(), caso=None):
