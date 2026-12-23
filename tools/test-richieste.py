@@ -214,5 +214,27 @@ with open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), "a", encodin
     f.writelines(f"2026-12-20 08:{x} · {IO} · 1/1 · fatta · «cosa {x}» · prova: commit {sha}\n" for x in range(10, 40))
 quanti = comandi_git()
 controlla(0 < quanti < 5, "30 prove con un commit non vogliono 60 comandi: il tempo non cresce coi mesi", quanti)
+# C24 F1i (23/12, dai fatti veri del 22/12: 2 foto su 3 arrivate un minuto dopo il messaggio scritto): una foto mandata
+# senza parole vicino a un messaggio scritto della stessa chat è il suo allegato, non un messaggio in più da chiudere a mano
+FOTO = "(foto o file senza parole)"
+with open(os.path.join(P, "archivio", "messaggi-mario", "2026-12.md"), "a", encoding="utf-8") as f:
+    f.write("".join(f"\n## {q} · {s}\n{x}\n" for q, s, x in (
+        ("2026-12-22 08:00", IO, "metti la foto nuova in alto"), ("2026-12-22 08:01", IO, FOTO),
+        ("2026-12-22 08:20", IO, FOTO),
+        ("2026-12-22 08:30", IO, "guarda questa schermata"), ("2026-12-22 08:30", IO, FOTO),
+        ("2026-12-22 08:40", IO, FOTO), ("2026-12-22 08:42", IO, "ecco, la foto di prima è il bordo"),
+        ("2026-12-22 08:50", ALTRA, "la foto va più grande ancora"), ("2026-12-22 08:51", IO, FOTO),
+        ("2026-12-22 09:00", IO, "ok"), ("2026-12-22 09:01", IO, FOTO))))
+m = r("mancano", ora="2026-12-22 12:00")[1]
+controlla("08:00" in m and "08:42" in m and "08:30" in m, "i messaggi scritti restano voci loro", m)
+controlla("08:01" not in m, "foto un minuto dopo il messaggio scritto: è il suo allegato, non una voce in più", m)
+controlla("08:40" not in m, "foto due minuti prima del messaggio scritto: lo stesso", m)
+controlla("08:20" in m, "foto da sola, lontana da tutto: resta una voce sua, va guardata", m)
+controlla("08:51" in m, "foto vicina solo al messaggio di un'altra chat: resta una voce sua", m)
+controlla("09:01" in m, "foto vicina solo a un «ok»: resta una voce sua (l'«ok» non vuole un esito)", m)
+c, u = r("riga", "22/12 08:30", "fatta", "guarda questa schermata", "commit " + sha[:10], ora="2026-12-22 12:00")
+controlla(c == 0 and "2 messaggi" not in u, "messaggio e foto nello stesso minuto: un esito solo basta", u)
+c, u = r("riga", "22/12 08:01", "fatta", "foto guardata", "commit " + sha[:10], ora="2026-12-22 12:00")
+controlla(c == 0, "l'esito scritto sulla foto allegata si può ancora dare (le righe già scritte non cadono)", u)
 shutil.rmtree(T, ignore_errors=True)
 print(f"OK richieste: {n[0]} controlli")
