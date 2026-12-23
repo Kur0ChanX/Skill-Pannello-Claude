@@ -111,3 +111,37 @@ Il 13/12 Mario ha creato su GitHub la regola «Rami protetti» (niente cancellaz
 - **E71** (22/12) B383 detta due volte: `domande-chiare.py` riproponeva una cosa appena scritta, `nota-turno.py` sgridava per la riscrittura. Difesa: ciò che è già nel messaggio non torna, un messaggio nascosto dagli strumenti non è «già letto»; 7 casi.
 - **E72** (22/12) 40 hook su 40, se si rompevano, tacevano: «except: esci 0» nascondeva l'errore. Difesa: la coda scrive `.git/hook-guasti.log`, `controlli-rotti.py` lo mostra all'avvio e a fine turno; la prova li rompe tutti.
 - **E75** · 22/12 · C20 · Trovato montando il pannello vero con chat finte: di una chat con domanda B51 e un passo si vedeva solo il passo. Causa provata: `UNA_DOMANDA` voleva 1-2 cifre, `catena` voleva «Nome 27», il colore si cercava solo come primo segno, i blocchi «⚠️ **Aspettano te**» col grassetto in mezzo non si riconoscevano. Le prove del pannello non avevano testi veri. Corretto nella 0.12.0 (8b88d5d).
+
+## Righe tolte dal diario d'avvio il 23/12/2026
+La loro difesa è già in un programma, in una skill o in `REGOLE.md`: rileggerle a ogni avvio non serviva. Intere, parola per parola.
+- **RVC E7** Prima di chiedere a Mario (o di scrivere un prompt a un aiutante), `grep` in documenti e archivio.
+- **RVC E11** Chat nuova solo per una catena nuova, cambio account o chat morta, mai per continuare (skill `compattazione`).
+- **RVC E24** Un solo ramo. Il ramo nuovo per sessione ha diviso il lavoro in due.
+- **RVC E28** Mai `add_repo` di un secondo repo: spegne in silenzio gli hook.
+- **RVC E29** Segreti mai in chat né nel repo: vanno nelle impostazioni dell'ambiente.
+- **RVC E30** Mai dire «non è successo» senza una prova che lo possa vedere.
+- **RVC E37 E48 E49** Foto piccole per me, un telefono per foto a Mario: le misure le controlla l'hook `foto-check.py`.
+- **RVC E59** File di `.claude/`: ok di Mario (scritto) nella chat di quella sessione.
+- **RVC E61** Prima di ogni push `git fetch`: lavoro di un'altra chat si unisce con un merge normale, mai forzare.
+- **E45** (19/12) File del sì scritto a memoria, fuori formato, già su GitHub. Difesa: `test-file-del-si.py` nel giro; prima il «Formato» di `proposte/LEGGIMI.md`.
+- **E50** (20/12) Passo già provato rifatto: il punto non portava la data. Difesa: date nel punto (storia in ERRORI-STORIA).
+- **E51** (20/12, C17 L7) Preferenze proposte a 2.765 caratteri, tetto 2.520: lo misurava solo `fai-kit.py`, rimasto in RVC. Difesa: ogni testo delle Preferenze si misura prima di mostrarlo; il controllo torna nel kit (K19).
+- **E52** (20/12) Commit partito con la firma rifiutata (`;`). Difesa: `&&` dopo la firma (storia in ERRORI-STORIA).
+- **E53** (20/12) Dal 18/12 nessuna domanda della chat nella pagina «Da fare» (strumento mancante); il «c'è già?» non vedeva il lavoro C16. Difesa: `domande-chiare.py` ferma la domanda nuova senza scheda; `cerca-regola.py` guarda anche i lavori aperti.
+- **E55** (20/12) B355: passi a mano senza un menu «da confermare». Difesa: skill `domande` «Passi a mano».
+- **E57** (20/12) C16: il controllo «vale ancora?» di `riproponi.py` diceva sempre «(nessuno)»; la prova passava con un commit inventato. Difesa: prove con dati come quelli veri; date di git sempre con l'ora («… 00:00»).
+- **E58** (20/12) C16: la 🛑 della domanda riproposta ha fermato il modo «da solo». Difesa: prima di scrivere segni nel messaggio, `grep` degli hook che li leggono e prova insieme; `da-solo.py` corretto (B366).
+- **E63** (21/12) Patch vecchia nel gruppo B366. Difesa: `git apply --check` di tutte prima della domanda.
+- **E64** (21/12) Kit 85 rosso al robot: cambio d'un file «modello» senza `casa/modelli/`; falso segreto («key=») in una proposta. Difesa: prima del push i 3 passi del robot (prove, progetto finto, pulizia `--giro`).
+- **E69** (22/12) Prova del kit rossa solo da mezzanotte all'una: data in UTC contro la data di Roma degli hook. Difesa: nelle prove la data come negli hook (`Europe/Rome`).
+- **E73** (22/12) `registro.py blocchi` e `bolletta` fermi: Opus 5.6 non era in PREZZI di `gemello-token.py` (come Opus 4.8 il 19/12). Difesa: motore senza prezzo = costo 0, contato e detto; nella casa `fine-turno.py` lo segnala subito. Prove in 3 file.
+- **E74** (22/12) Kit 103 «uscito» solo a parole: sì copiato a metà (sotto 20 caratteri), poi una prova che giudicava gli hook propri dei progetti. Difesa: prima del push gli stessi passi del robot (skill `nuova-regola` §3.4); «uscito» solo col numero nuovo su GitHub.
+- **E75** (22/12) Il pannello perdeva domande: leggeva «DOMANDA 7» e «Nome 27», il kit scrive «DOMANDA B7» e «Nome r27». Chi cambia la forma di domande, blocchi o titoli guarda chi li LEGGE (`sessioni/`, hook, `tools/`). Difesa: `sessioni/hooks/lettura.test.ts` coi testi veri.
+- **E77** (22/12) Link di «Aspettano te» morti nel telefono di Mario: 2 portavano alla chat già aperta (niente), 1 a una chat dell'altro account («Impossibile caricare»), e io avevo scritto «Provalo». Difesa: `avvio-check.py` mette il link solo dove si apre; pannello uguale; prove.
+- **E79** (22/12) `/elenco rvc`: «niente ti aspetta» con 8 cose aperte: il filtro delle chat di prova leggeva tutto il titolo («· prove dell'aspetto»). Difesa: guarda solo il nome; una chat viva col ❓ ha sempre una riga.
+- **E83** (22/12) 8 cose per Mario solo nei miei appunti, non in «Aspetta Mario»: non sapeva che esistessero. La regola «Follow-up» c'era; l'ha battuta «una alla volta», letta come «non scriverle». Difesa: vale per il messaggio, la riga si scrive subito; lo controlla `aperte.py` (`buchi`).
+- **E85** (22/12) 38 uscite del kit in 2 giorni, viste da Mario. Causa: «salva dopo ogni pezzo» e il robot «pubblica a ogni push», giusti da soli; i conflitti li cercavo per parole uguali. Difesa: `uscita-kit.py` e, prima di ogni regola, «in quale momento scatta» (skill `nuova-regola`).
+- **E86** (22/12) Riassunto a 345 mila invece di 300 per almeno 5 giorni (49 su 49). Causa: finestra scritta fissa per una percentuale che mette il cloud, passata da 80 a 92 senza avviso. Difesa: `soglia-riassunto.py` la legge e ricalcola; la prova gira con 4 percentuali.
+- **E88** (22/12) «Da solo» credeva a sveglie con l'orario (contate «fra 1 minuto»), rifiutate, cancellate. Causa: ora calcolata dalla richiesta, non letta nella risposta (`fire_at`). Difesa: legge la risposta, solo la voce in testa (sotto ci sono le altre sveglie); 11 casi in `test-da-solo.py`.
+- **E89** (23/12) Kit 122 annullato a mezzanotte passata (progetto finto): `riproponi.py` prendeva «oggi» in UTC, ancora ieri. Seconda volta dopo E69 (solo le prove). Difesa: ora italiana; `tutte-le-prove.py` gira con un orologio di un altro giorno (proposta, Kit 123).
+- **E91** (23/12) Titolo verde con una domanda aperta: 11 volte in 5 giorni. Causa: una notifica che apre il turno contava come risposta di Mario. Difesa: un elenco solo dei messaggi di macchina, in `nota-turno.py` (proposta, Kit 123).
