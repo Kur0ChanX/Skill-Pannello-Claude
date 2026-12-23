@@ -1,0 +1,214 @@
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 58e10e6..acc807a 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -195,6 +195,60 @@ def leggi(f):
+         return {}
+ 
+ 
++def memoria(dati, f):
++    """La memoria del modo; se il contenitore è nuovo e non c'è più, rifatta dal registro della chat (C21, giro del kit 23/12: di
++    notte il contenitore moriva, la sveglia lo riapriva e il modo era spento senza una parola)."""
++    if os.path.exists(f) or str(dati.get("session_id")) not in os.path.basename(str(dati.get("transcript_path"))):
++        return leggi(f)  # il registro di un'altra sessione non conta: ogni chat ha il suo ordine
++    try:
++        s = dal_registro(dati["transcript_path"], adesso(), "prompt" in dati)
++        if s:
++            if not s.get("attivo"):
++                dal_piano(s, voce_del_piano(dati), adesso())
++            scrivi(f, s)
++        return s
++    except Exception:
++        return {}  # senza registro è una chat che comincia adesso
++
++
++def dal_registro(percorso, ora, comincia):
++    """Le ultime 24 ore della chat rilette in fila: i messaggi di Mario, le ripartenze dopo l'ultimo, se una mia domanda lo aspetta.
++    comincia = un turno comincia adesso: l'ultimo del registro è finito, anche se il messaggio nuovo non c'è ancora scritto."""
++    s, inizio, chiave, testi, sveglia = {}, None, None, [], False
++    da = (ora - D.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M")
++
++    def finito(s):
++        if inizio == "sveglia" and testi:
++            s = dict(s, giri=s.get("giri", 0) + 1, contato=chiave)
++        return dict(s, in_attesa=True) if s and testi and not sveglia and aspetta_mario(testi) else s
++    with open(percorso, encoding="utf-8", errors="replace") as h:
++        for r in h:
++            q = re.search(r'"timestamp": ?"(\d{4}-\d\d-\d\dT\d\d:\d\d)', r[-400:]) or re.search(r'"timestamp": ?"(\d{4}-\d\d-\d\dT\d\d:\d\d)', r)
++            if not q or q[1] < da or not ('"user"' in r or '"assistant"' in r or "queued_command" in r):
++                continue
++            d = jl(r)
++            quando, a = data(d.get("timestamp")) or ora, d.get("attachment") or {}
++            if d.get("isSidechain"):
++                continue
++            if a.get("type") == "queued_command":
++                if (a.get("origin") or {}).get("kind") == "human":
++                    s, testi = applica(s, testo_di(a.get("prompt")), quando), []
++                continue
++            tipo = inizio_turno(d)
++            if tipo:  # il turno di prima è finito: adesso si sa com'è andato
++                s = finito(s)
++                inizio, chiave, testi, sveglia = tipo, str(d.get("uuid") or d.get("timestamp") or ""), [], False
++                if tipo == "mario":
++                    s = applica(s, testo_di(d["message"].get("content")).strip() or "ok", quando)
++            elif d.get("type") == "assistant":
++                for x in d.get("message", {}).get("content", []):
++                    if x.get("type") == "text" and x.get("text", "").strip():
++                        testi.append(x["text"])
++                    elif x.get("type") == "tool_use" and x.get("name") in SVEGLIA_NOMI:
++                        sveglia = True
++    return finito(s) if comincia else s
++
++
+ def scrivi(f, s):
+     if os.environ.get("DA_SOLO_GUARDA") == "1":  # tools/fine-turno.py chiede prima del messaggio: guarda e non tocca
+         return
+@@ -291,7 +345,7 @@ def acceso(s, ora):
+ def acceso_ora(dati):
+     """Il modo è acceso adesso in questa chat? Lo chiedono spreco-token.py, domande-chiare.py e tools/fine-turno.py."""
+     f = file_memoria(dati)
+-    return bool(f) and acceso(leggi(f), adesso())
++    return bool(f) and acceso(memoria(dati, f), adesso())
+ 
+ 
+ def sveglia_arrivata(testo):
+@@ -329,7 +383,7 @@ def solo_codice(dati):
+ def e_la_sveglia(dati):
+     """Una domanda rifatta o la lista «aperte» non fermano chi stava lavorando da solo."""
+     f = file_memoria(dati)
+-    s = leggi(f) if f else None
++    s = memoria(dati, f) if f else None
+     if s and acceso(s, adesso()) and not s.get("in_attesa"):
+         return f"\n\n{SEGNO} acceso: PRIMA del messaggio la sveglia (send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»)."
+     return ""
+@@ -363,7 +417,7 @@ def su_prompt(dati):
+     f = file_memoria(dati)
+     if not f:
+         return 0
+-    s, ora = leggi(f), adesso()
++    s, ora = memoria(dati, f), adesso()
+     p = str(dati.get("prompt", ""))
+     if sveglia_arrivata(p):  # ripartenza: dice se è l'ultima o se il modo è chiuso (C9, difetto G)
+         if not s:
+@@ -577,7 +631,7 @@ def decidi(dati):
+     f = file_memoria(dati)
+     if not f:
+         return ""
+-    s, ora = leggi(f), adesso()
++    s, ora = memoria(dati, f), adesso()
+     prima = json.dumps(s, sort_keys=True)
+     righe, inizio, chiave = turno(dati["transcript_path"])
+     aperti = dict(s.get("aperti") or {})  # lavori in sottofondo: id → ora del lancio (anche fra un turno e l'altro)
+diff --git a/tools/richieste.py b/tools/richieste.py
+index 9b8af99..beb6d19 100644
+--- a/tools/richieste.py
++++ b/tools/richieste.py
+@@ -34,6 +34,7 @@ la riga di un'altra chat la riscrive nel suo file con «· v2», e vale la versi
+ = da quando ogni messaggio è dovuto: parte da solo dai messaggi delle ultime 24 ore, il passato è un giro a parte (ma una
+ riga si può scrivere anche per un messaggio più vecchio). Senza archivio dei messaggi: muto. Prova: tools/test-richieste.py"""
+ import datetime
++import functools
+ import importlib.util
+ import json
+ import os
+@@ -67,6 +68,13 @@ def git(progetto, *cosa):
+     return r.stdout.strip() if r.returncode == 0 else None
+ 
+ 
++@functools.lru_cache(maxsize=None)
++def storia(progetto):
++    """{commit: data} del ramo, in un comando solo: prima erano due comandi per ogni prova già scritta, a ogni turno, sempre di più
++    (64 comandi e 1,3 secondi il 23/12; oltre i 10 secondi l'aggancio che chiede la voce muore zitto e la chat si ferma)."""
++    return dict(x.split(' ', 1) for x in (git(progetto, 'log', '--format=%H %cI', 'HEAD') or '').splitlines())
++
++
+ def scorta():
+     s = importlib.util.spec_from_file_location('scorta_kit', os.path.join(RADICE, '.claude', 'hooks', 'scorta.py'))
+     m = importlib.util.module_from_spec(s)
+@@ -184,8 +192,8 @@ def una_prova(progetto, prova, dopo=None):
+         return ''
+     m = re.fullmatch(r'commit ([0-9a-f]{7,40})', prova)
+     if m:
+-        data = git(progetto, 'log', '-1', '--format=%cI', m[1])
+-        if not data or git(progetto, 'merge-base', '--is-ancestor', m[1], 'HEAD') is None:
++        data = next((d for sha, d in storia(progetto).items() if sha.startswith(m[1])), None)
++        if not data:
+             if git(progetto, 'rev-parse', '--is-shallow-repository') == 'true':
+                 return ''  # copia senza storia: non si può giudicare
+             return f'il commit {m[1]} non è in questo ramo'
+diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
+index 36ef1e1..9ccca77 100644
+--- a/tools/test-da-solo.py
++++ b/tools/test-da-solo.py
+@@ -679,6 +679,41 @@ c = Chat(); c.mario(ON); c.mario("ferma")
+ conta(G10, "«ferma» vero: resta «CHIUSO (FERMA)»",
+       "CHIUSO (FERMA)" in run("prompt", {"prompt": NOTIFICA, "cwd": c.cwd, "session_id": c.sid}, 4))
+ 
++# 13 · contenitore nuovo (giro del kit, 23/12): la memoria in .git/da-solo non c'è più, il registro della chat sì. Prima il modo era
++# spento e nessuno lo diceva; adesso si rifà dal registro.
++G13 = "13 rinato"
++
++
++def rinasce(c, sid="S1", file_di=None):
++    """Lo stesso registro in un contenitore nuovo, senza la memoria. → (cosa dice alla sveglia, lo Stop dopo)."""
++    nuova = Chat(sid)
++    if os.path.isdir(os.path.join(c.cwd, "docs")):
++        shutil.copytree(os.path.join(c.cwd, "docs"), os.path.join(nuova.cwd, "docs"))
++    nuova.p, nuova.righe = os.path.join(nuova.cwd, f"{file_di or sid}.jsonl"), list(c.righe)
++    with open(nuova.p, "w", encoding="utf-8") as h:
++        h.write("\n".join(json.dumps(dict({"timestamp": ora(1)}, **x), ensure_ascii=False) for x in nuova.righe) + "\n")
++    return nuova, run("prompt", {"prompt": NOTIFICA, "cwd": nuova.cwd, "session_id": sid, "transcript_path": nuova.p}, 5)
++
++
++def lavorato(*messaggi, fine="Pezzo finito e salvato."):
++    c = Chat()
++    for m in messaggi:
++        c.mario(m)
++    return c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", fine))
++
++
++c, detto = rinasce(lavorato(ON).sveglia())
++conta(G13, "l'ordine torna, e il conto delle ripartenze pure", "ripartenza 2 di" in detto and "acceso fino alle" in detto)
++conta(G13, "e il fine turno chiede la sveglia", c.sveglia().stop(8))
++conta(G13, "«ferma» resta ferma", "CHIUSO (FERMA)" in rinasce(lavorato(ON, "ferma"))[1])
++CHIESTA = "❓ DOMANDE\n**DOMANDA B2**\n1 sì\n2 no"
++conta(G13, "una domanda aperta resta aperta", "IN PAUSA" in rinasce(lavorato(ON, fine=CHIESTA))[1])
++conta(G13, "anche se la sveglia è già nel registro", "IN PAUSA" in rinasce(lavorato(ON, fine=CHIESTA).aggiungi(riga("sveglia", n=9)))[1])
++conta(G13, "senza ordine riparte dal piano", "metti il logo nuovo" in rinasce(col_piano(LIBERA).aggiungi(riga("claude", "Fatto.")))[1])
++conta(G13, "il registro di un'altra chat non conta", rinasce(lavorato(ON), sid="S2", file_di="S1")[1] == "")
++c = lavorato()
++conta(G13, "chat senza messaggi di Mario: silenzio", rinasce(c)[1] == "")
++
+ tutto = True
+ for g, v in gruppi.items():
+     ok = sum(x for _, x in v)
+diff --git a/tools/test-richieste.py b/tools/test-richieste.py
+index 561e45a..4c88c4b 100644
+--- a/tools/test-richieste.py
++++ b/tools/test-richieste.py
+@@ -187,5 +187,25 @@ controlla(r("riga", "20/12 09:02", "dopo", "cambia i colori", "20/12 09:01")[0]
+ controlla(r("riga", "20/12 09:02", "dopo", "cambia i colori", "20/12 23:59")[0] == 1, "aspetta una voce che non c'è: rifiutata")
+ scrivi("docs/richieste/2026-12-" + IO + ".md", open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), encoding="utf-8").read() + f"2026-12-20 09:02 · {IO} · 1/1 · niente · «cambia i colori» · non serve più · v9\n")
+ controlla(r("prossima")[1] == "20/12 · «metti il logo» · in coda", "chiusa l'altra, la voce torna libera da sola", r("prossima"))
++
++
++def comandi_git():
++    """Quanti comandi git servono per sapere la prossima voce (il «da solo» lo chiede a ogni turno, con 10 secondi di tempo)."""
++    traccia = os.path.join(T, "traccia")
++    os.environ["GIT_TRACE2_EVENT"] = traccia
++    r("prossima")
++    del os.environ["GIT_TRACE2_EVENT"]
++    if not os.path.isfile(traccia):
++        return 0  # nessuna prova con un commit: git non parte
++    with open(traccia, encoding="utf-8") as f:
++        quanti = f.read().count('"event":"start"')
++    os.remove(traccia)
++    return quanti
++
++
++with open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), "a", encoding="utf-8") as f:
++    f.writelines(f"2026-12-20 08:{x} · {IO} · 1/1 · fatta · «cosa {x}» · prova: commit {sha}\n" for x in range(10, 40))
++quanti = comandi_git()
++controlla(0 < quanti < 5, "30 prove con un commit non vogliono 60 comandi: il tempo non cresce coi mesi", quanti)
+ shutil.rmtree(T, ignore_errors=True)
+ print(f"OK richieste: {n[0]} controlli")
