@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 20:49 · 01WTjqUtM4X1
-togli l'elenco, uso il filtro dell'app Teniamo solo se scrivo il numero della domanda, ad esempio B400 e passa, lei mi rifà la domanda. E poi è possibile magari che se metto il numero di una domanda, solo il numero della domanda, lei... Allora, forse con Opus mi devi dire quanto basta per far riscrivere al meglio, con magari far riscrivere al meglio la domanda, o magari riportare solo la domanda con le foto, se ci sono le foto, per riscrivermela. Che cosa serve? Opus extra, Opus medio, oppure Sonnet extra, Sonnet medio, oppure Haiku, perché se no si potrebbe fare, poi dimmi tu se è valido, se io scrivo il numero di una domanda, tu mi passi direttamente al motore, solo per quella, solo per riscrivermi la domanda, poi il resto funziona tutto come era prima, solo perché forse per riscrivermi la domanda, se mi dimentico il motore, che magari è Opus extra, secondo me sto consumando un sacco di token, oppure no, non ne consumo un sacco. Questa cosa non la so, te la volevo chiedere.
-
-## 2026-12-22 21:02 · 01WTjqUtM4X1
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" mi hai risposto così, vedi errori e problemi o conflitti o altro?
-
 ## 2026-12-22 21:07 · 01WTjqUtM4X1
 B423
 
@@ -123,3 +117,9 @@ Permission granted for this exact command only, as one whole string: "cd /home/u
 
 ## 2026-12-23 09:30 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" Guarda, ci sono ancora dei grossi problemi nelle chat. Guarda questo, grossissimi.
+
+## 2026-12-23 09:40 · 01WTjqUtM4X1
+un sì solo all'inizio, e il giro come lavoro separato
+
+## 2026-12-23 09:53 · 01WTjqUtM4X1
+È possibile che a volte può capitare che se ti mando un nuovo comando, parlo in generale di tutto Claude, ti scrivo un nuovo comando e interrompe quello che stava già facendo, perché a volte può creare dei problemi. Se è una correzione magari ok, ci sta, però se è una cosa da aggiungere non deve fermare quella che stava già facendo, no?
