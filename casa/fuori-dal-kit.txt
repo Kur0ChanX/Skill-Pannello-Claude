@@ -48,6 +48,7 @@ tools/test-giro-lavoro.py
 tools/test-giro-motore.py
 tools/test-giro-nascita.py
 tools/test-giro-parallele.py
+tools/test-giro-pr.py
 tools/test-giro-promesse.py
 tools/test-giro-salvataggio.py
 tools/test-giro-titoli.py

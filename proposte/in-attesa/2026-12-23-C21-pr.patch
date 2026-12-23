@@ -1,0 +1,523 @@
+diff --git a/.claude/hooks/guardia.py b/.claude/hooks/guardia.py
+index 378d77b..7686c78 100644
+--- a/.claude/hooks/guardia.py
++++ b/.claude/hooks/guardia.py
+@@ -13,6 +13,7 @@
+ #     hanno già `paths`, un commit di soli documenti non fa partire niente; nello squash GitHub lo incolla e main non pubblica).
+ #   - create_pull_request non in bozza e update_pull_request con draft false: se l'ultimo commit del ramo di partenza su
+ #     GitHub dice «[skip ci]» il giro delle prove non partirebbe (C413, Mario «si» 02/11; E257: v136 aperta così, 50 minuti persi).
++#   - le stesse cose, e i rami cancellati, rinominati o forzati, fatte con `gh api` nel terminale (C21-pr);
+ #   - merge_pull_request con la pubblicità di app esterne nel corpo della PR (riquadro «codesmith» di Blacksmith,
+ #     Mario #295: «toglila … se no sporca o ci dimentichiamo»).
+ #   - 5stelle Pocket (C97 A): comandi di rete verso Pocket fuori dal lettore guardato, utente/password di Pocket,
+@@ -180,6 +181,10 @@ RAMI_A_MANO = (INIZIO + GIT + r"(?:push\b[^;&|\n]*(?:\s--delete\b|\s-d\b|\s['\"]
+                r"|branch\s+(?:[^;&|\n]*\s)?-(?:[dDmM]|-delete|-move)\b|update-ref\s+(?:[^;&|\n]*\s)?-d\b)")
+ 
+ 
++RAMO_A_MANO = ("ramo cancellato o rinominato a mano. Regola 🔒 «Rami e PR»: nessun ramo si cancella o si rinomina mai a mano "
++               "(le scorte le pulisce tools/pulisci-scorte.py). Se serve davvero: fermati e chiedi a Mario.")
++
++
+ def forma_normale(cmd):
+     """Il comando senza i trucchi di scrittura e con «; » al posto delle parole che lanciano un altro comando
+     (then, command, xargs, bash -c…): così INIZIO lo vede come un comando che comincia lì."""
+@@ -201,6 +206,115 @@ def forma_normale(cmd):
+     return s
+ 
+ 
++def chiamate_gh(cmd):
++    """C21-pr (23/12): ogni `gh api` del comando → {metodo, percorso, campi}. Nel cloud le PR si aprono e si uniscono da lì: lo
++    strumento mcp__github__ non c'è, e le regole sulle PR guardavano solo quello. Il corpo da `--input -` non si legge."""
++    import shlex
++    fuori = []
++    testi = (cmd.replace("\\\n", " "), forma_normale(cmd))  # com'è scritto (per «x=$(gh api …)») e senza trucchi di scrittura
++    for testo, i in [(x, m.end()) for x in testi for m in re.finditer(INIZIO + r"gh\s+api\s+", x)]:
++        fine, apice, dentro = i, "", 0
++        while fine < len(testo):  # fino alla fine del comando: «;», «|», «&», a capo, o la parentesi che lo chiude
++            c = testo[fine]
++            if apice:
++                fine += c == "\\" and apice == '"'
++                apice = "" if c == apice else apice
++            elif c in "'\"":
++                apice = c
++            elif c == "(":
++                dentro += 1
++            elif c == ")" and dentro:
++                dentro -= 1
++            elif c in ";|&\n)`" and not dentro:
++                break
++            fine += 1
++        try:
++            parole = shlex.split(testo[i:fine])
++        except ValueError:
++            parole = testo[i:fine].split()
++        metodo, percorso, campi = "", "", {}
++        while parole:
++            x = parole.pop(0)
++            opzione = re.match(r"(--[\w-]+)=(.*)|(-[XfFHqtp])(.+)", x, re.S)
++            nome, valore = (opzione[1] or opzione[3], opzione[2] if opzione[1] else opzione[4]) if opzione else (x, None)
++            if nome in ("-X", "--method", "-f", "--raw-field", "-F", "--field", "--input", "-H", "--header", "-q", "--jq", "-t", "--template",
++                        "--hostname", "--cache", "-p", "--preview"):
++                valore = valore if valore is not None else parole.pop(0) if parole else ""
++                if nome in ("-X", "--method"):
++                    metodo = valore.upper()
++                elif nome in ("-f", "--raw-field", "-F", "--field"):
++                    chiave, _, cosa = valore.partition("=")
++                    campi[chiave] = cosa
++                elif nome == "--input":
++                    try:
++                        with open(os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or ".", valore), encoding="utf-8") as f:
++                            campi.update({k: v if isinstance(v, str) else json.dumps(v) for k, v in json.load(f).items()})
++                    except Exception:  # noqa: BLE001
++                        campi["?"] = "corpo che non si legge"
++            elif not x.startswith("-") and not percorso:
++                percorso = x.split("?")[0].rstrip("/")
++        chiamata = {"metodo": metodo or ("POST" if campi else "GET"), "percorso": percorso, "campi": campi}
++        if chiamata not in fuori:
++            fuori.append(chiamata)
++    return fuori
++
++
++def controlla_gh(cmd):
++    """Le regole delle PR e dei rami per chi passa da `gh api`: le stesse dello strumento e di `git push`."""
++    try:
++        chiamate = chiamate_gh(cmd) if "gh" in cmd and "api" in cmd else []
++    except Exception:  # noqa: BLE001 — un comando che non si sa leggere passa
++        return
++    for x in chiamate:
++        metodo, percorso, campi = x["metodo"], x["percorso"], x["campi"]
++        repo = re.search(r"repos/([\w.-]+)/([\w.-]+)/", percorso)
++        owner, nome = repo.groups() if repo else (repo_di_questo_progetto().split("/") + ["", ""])[:2]
++        pr = re.search(r"/pulls/(\d+)/", percorso)
++        ingresso = {**campi, "owner": owner, "repo": nome, "pullNumber": pr[1] if pr else ""}
++        if metodo == "PUT" and re.search(r"/pulls/[^/]+/(?:merge|ccr/auto_merge)$", percorso):
++            if "?" not in campi:
++                controlla_unione(ingresso)
++        elif metodo == "POST" and re.search(r"(?:^|/)pulls$", percorso):
++            if "?" not in campi and campi.get("draft") != "true":
++                controlla_pronta({**ingresso, "head": campi.get("head", "").split(":")[-1]})
++        elif metodo == "POST" and re.search(r"/pulls/[^/]+/ccr/ready_for_review$", percorso):
++            controlla_pronta({**ingresso, "head": ""})
++        elif metodo in ("PUT", "POST", "DELETE") and re.search(r"/contents/|/git/commits$", percorso):
++            controlla_messaggio(campi.get("message"))
++        elif (metodo == "DELETE" and re.search(r"/git/refs/(?!tags/)", percorso)
++              or metodo == "POST" and re.search(r"/branches/[^/]+/rename$", percorso)):
++            esito("deny", RAMO_A_MANO)
++        elif metodo == "PATCH" and re.search(r"/git/refs/(?!tags/)", percorso) and campi.get("force") == "true":
++            esito("deny", "comando vietato (push forzato, da `gh api` con force=true). Regola «DIVIETO ASSOLUTO» di CLAUDE.md: usa un modo "
++                          "normale e sicuro o fermati e spiega a Mario.")
++
++
++def controlla_unione(ingresso):
++    testo = f"{ingresso.get('commit_title') or ''}\n{ingresso.get('commit_message') or ''}"
++    if not str(ingresso.get("commit_message") or "").strip():
++        esito("deny", "unione senza commit_message (E132): GitHub incollerebbe i messaggi di tutti i commit, "
++                      "anche i «[skip ci]» dei commit automatici, e la pubblicazione su main non partirebbe. "
++                      "Passa commit_title e un commit_message corto con cosa cambia.")
++    if re.search(SALTA_CI, testo, re.I):
++        esito("deny", "il messaggio dell'unione contiene «[skip ci]» o simili (E132): su main non partirebbe la pubblicazione.")
++    if re.search(PUBBLICITA, corpo_della_pr(ingresso)):
++        esito("deny", "il corpo della PR ha ancora la pubblicità di Blacksmith («codesmith»): toglila con update_pull_request "
++                      "(body senza il blocco <!-- codesmith:footer -->), poi riunisci.")
++
++
++def controlla_messaggio(testo):
++    if re.search(SALTA_CI, str(testo or ""), re.I):
++        esito("deny", "«[skip ci]» nel messaggio del commit (F04): non serve e nello squash ferma la pubblicazione su main (E132). Toglilo.")
++
++
++def controlla_pronta(ingresso):
++    # C413 (Mario «si» 02/11): PR aperta non in bozza, o segnata pronta, con «[skip ci]» in cima al ramo = nessun giro (E257, v136).
++    ramo = ramo_della_pr(ingresso)
++    if ramo and re.search(SALTA_CI, ultimo_commit_del_ramo(ingresso, ramo), re.I):
++        esito("deny", f"l'ultimo commit di «{ramo}» su GitHub dice «[skip ci]»: GitHub non farebbe partire il giro delle prove "
++                      "(C413, E257: v136 ferma 50 minuti). Fai un commit vero senza «[skip ci]» su quel ramo, push, poi riprova.")
++
++
+ def codice_in_linea(normale):
+     """Dal primo `python3 -c` / `node -e` in poi (vuoto se non c'è): lì un comando può stare dentro una stringa."""
+     m = re.search(IN_LINEA, normale)
+@@ -259,8 +373,7 @@ def controlla_bash(cmd):
+         if any(re.search(schema, t) for t in ([codice] if schema == CODICE_VIETATO else testi)):
+             esito("deny", f"comando vietato ({nome}). Regola «DIVIETO ASSOLUTO» di CLAUDE.md: usa un modo normale e sicuro o fermati e spiega a Mario.")
+     if any(re.search(RAMI_A_MANO, t) for t in testi):
+-        esito("deny", "ramo cancellato o rinominato a mano. Regola 🔒 «Rami e PR»: nessun ramo si cancella o si rinomina mai a mano "
+-                      "(le scorte le pulisce tools/pulisci-scorte.py). Se serve davvero: fermati e chiedi a Mario.")
++        esito("deny", RAMO_A_MANO)
+     for schema, nome in FILE_DI_SISTEMA:
+         if re.search(schema, cmd):
+             esito("deny", f"file di sistema del contenitore (E627: {nome}). Guasta il contenitore e la sessione si perde (E153). "
+@@ -282,6 +395,7 @@ def controlla_bash(cmd):
+         esito("deny", "«[skip ci]» nel messaggio del commit (F04): non serve (i workflow su push hanno già i percorsi, un commit di soli "
+                       "documenti non fa partire niente) e fa danno (nello squash GitHub lo incolla e main non pubblica, E132). "
+                       "Rifai il commit senza «[skip ci]».")
++    controlla_gh(cmd)
+     if re.search(r"npm\s+run\s+prove:e2e\s+--(?:\s|$)", cmd):
+         esito("deny", "mai «-- …» dopo `npm run prove:e2e` (E58): le opzioni vanno dentro il comando delle prove (vedi il diario).")
+     if re.search(INIZIO + r"(?:npx\s+)?playwright\s+install\b", cmd):
+@@ -416,28 +530,13 @@ def main():
+         if not da_un_mod and (not isinstance(limite, int) or limite > 4):
+             esito("deny", "list_sessions solo con limit 4 o meno (E23: ogni riga è un JSON enorme).")
+     elif nome.endswith("__merge_pull_request"):
+-        testo = f"{ingresso.get('commit_title') or ''}\n{ingresso.get('commit_message') or ''}"
+-        if not str(ingresso.get("commit_message") or "").strip():
+-            esito("deny", "unione senza commit_message (E132): GitHub incollerebbe i messaggi di tutti i commit, "
+-                          "anche i «[skip ci]» dei commit automatici, e la pubblicazione su main non partirebbe. "
+-                          "Passa commit_title e un commit_message corto con cosa cambia.")
+-        if re.search(SALTA_CI, testo, re.I):
+-            esito("deny", "il messaggio dell'unione contiene «[skip ci]» o simili (E132): su main non partirebbe la pubblicazione.")
+-        if re.search(PUBBLICITA, corpo_della_pr(ingresso)):
+-            esito("deny", "il corpo della PR ha ancora la pubblicità di Blacksmith («codesmith»): toglila con update_pull_request "
+-                          "(body senza il blocco <!-- codesmith:footer -->), poi riunisci.")
++        controlla_unione(ingresso)
+     elif nome.endswith("__push_files") or nome.endswith("__create_or_update_file"):
+-        if re.search(SALTA_CI, str(ingresso.get("message") or ""), re.I):
+-            esito("deny", "«[skip ci]» nel messaggio del commit (F04): non serve e nello squash ferma la pubblicazione su main (E132). Toglilo.")
++        controlla_messaggio(ingresso.get("message"))
+     elif nome.endswith("__create_pull_request") or nome.endswith("__update_pull_request"):
+-        # C413 (Mario «si» 02/11): PR aperta non in bozza, o segnata pronta, con «[skip ci]» in cima al ramo = nessun giro (E257, v136).
+         bozza = ingresso.get("draft")
+-        pronta = bozza is not True if nome.endswith("__create_pull_request") else bozza is False
+-        if pronta:
+-            ramo = ramo_della_pr(ingresso)
+-            if ramo and re.search(SALTA_CI, ultimo_commit_del_ramo(ingresso, ramo), re.I):
+-                esito("deny", f"l'ultimo commit di «{ramo}» su GitHub dice «[skip ci]»: GitHub non farebbe partire il giro delle prove "
+-                              "(C413, E257: v136 ferma 50 minuti). Fai un commit vero senza «[skip ci]» su quel ramo, push, poi riprova.")
++        if bozza is not True if nome.endswith("__create_pull_request") else bozza is False:
++            controlla_pronta(ingresso)
+     elif nome.endswith("__add_repo"):
+         chiesto = f"{ingresso.get('owner', '')}/{ingresso.get('repo', '')}".lower()
+         mio = repo_di_questo_progetto()
+diff --git a/.claude/hooks/nastro-check.py b/.claude/hooks/nastro-check.py
+index e6b4fdd..57ee4e7 100644
+--- a/.claude/hooks/nastro-check.py
++++ b/.claude/hooks/nastro-check.py
+@@ -2,7 +2,7 @@
+ """Nastro delle versioni aggiornato a ogni pubblicazione (hook Stop, C371 kit 30.6; Mario 31/10 23:50 punto 6:
+ «A ogni pubblicazione, notifica sul telefono … nastro aggiornato a ogni pubblicazione»).
+ 
+-Se in questo turno c'è stata un'unione di PR (strumento `merge_pull_request`), blocca la fine del turno UNA volta
++Se in questo turno c'è stata un'unione di PR (strumento `merge_pull_request` o `gh api … /merge`), blocca la fine del turno UNA volta
+ (uscita 2, una riga su stderr) quando manca anche una sola di queste due cose:
+ - `docs/DA-FARE.md`, sezione «## Nastro delle versioni», riga «🚀 Online:» con la data di oggi (ora italiana, «gg/mm»):
+   «🚀 Online: v<N> · <segno e catena> · <gg/mm hh:mm> · <3 parole>» (e le righe «🧪 In prova» e «⏳ Dopo» spostate);
+@@ -25,6 +25,19 @@ DA_FARE = os.path.join('docs', 'DA-FARE.md')
+ NASTRO = '## Nastro delle versioni'
+ 
+ 
++def unisce(nome, ingresso):
++    """L'unione di una PR: con lo strumento o con `gh api` nel terminale (C21-pr), letto dalla guardia (una regola sola)."""
++    if UNIONE.search(nome):
++        return True
++    cmd = str(ingresso.get('command') or '') if nome == 'Bash' else ''
++    if '/merge' not in cmd or 'gh' not in cmd:
++        return False
++    s = importlib.util.spec_from_file_location('guardia', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guardia.py'))
++    g = importlib.util.module_from_spec(s)
++    s.loader.exec_module(g)
++    return any(x['metodo'] == 'PUT' and re.search(r'/pulls/[^/]+/merge$', x['percorso']) for x in g.chiamate_gh(cmd))
++
++
+ def inizio_turno(voce):
+     if voce.get('type') != 'user':
+         return False
+@@ -109,7 +122,7 @@ def main():
+     if dati.get('stop_hook_active'):
+         return 0
+     strumenti = strumenti_del_turno(dati.get('transcript_path') or '')
+-    if not strumenti or not any(UNIONE.search(n) for n, _ in strumenti):
++    if not strumenti or not any(unisce(n, i) for n, i in strumenti):
+         return 0
+     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+     giorno = oggi()
+diff --git a/.claude/skills/pr/SKILL.md b/.claude/skills/pr/SKILL.md
+index 7e72ebc..e11ea2f 100644
+--- a/.claude/skills/pr/SKILL.md
++++ b/.claude/skills/pr/SKILL.md
+@@ -15,7 +15,7 @@ Le regole corte sono in `docs/kit-progetto/REGOLE.md` («Rami e PR»); qui la pr
+ 5. Pochi lavori (job) per workflow: ognuno si arrotonda al minuto e rifà l'installazione; niente calendari giornalieri se non servono; minuti contati per lavoro.
+ - Conteggio e scelta del posto (skill `minuti-github`, se c'è: smistatore fra contenitore, Blacksmith e GitHub): all'avvio solo se dopo l'ultimo conteggio scritto è partita una PR, e prima di ogni push che fa partire le prove. Oltre 2000 minuti nel mese: niente giri sui computer di GitHub fino al 1°.
+ 
+-- **Ordine dei posti per il giro completo (C482, Mario 11/11 06:13 «prima mio pc poi black poi github server»)**: PC di casa → Blacksmith → GitHub. Giro dato al PC di casa: dopo 3 minuti `python3 -I tools/giro-partito.py <PR>`; CEDI (E473: PC acceso ma tenuto dal Guardiano, che parte a ogni push di `versioni.js`) = si annulla quel lavoro e la versione gira sul PC, il Guardiano si rilancia dopo l'unione (righe del programma); OCCUPATO (I22: PC acceso che sta finendo un altro giro; il programma dice verso che ora si libera) = si aspetta, il giro in coda parte da solo, a Mario la riga del programma; RIPIEGA (PC spento, in pausa, occupato a lungo: il motivo VERO lo scrive il programma, che legge anche il server dei giri) = una riga a Mario col motivo vero, mai «spento, staccato o occupato» insieme, via l'etichetta `giro-casa`, PR in bozza, poi `python3 -I tools/scegli-giro.py versione --senza-casa` e si segue quello che dice (Blacksmith, poi GitHub). Mai aspettare un PC spento, mai chiedere a Mario di accenderlo per un giro.
++- **Ordine dei posti per il giro completo (C482, Mario 11/11 06:13 «prima mio pc poi black poi github server»)**: PC di casa → Blacksmith → GitHub. Giro dato al PC di casa: dopo 3 minuti `python3 -I tools/giro-partito.py <PR>` (solo dove c'è: progetti col PC di casa); CEDI (E473: PC acceso ma tenuto dal Guardiano, che parte a ogni push di `versioni.js`) = si annulla quel lavoro e la versione gira sul PC, il Guardiano si rilancia dopo l'unione (righe del programma); OCCUPATO (I22: PC acceso che sta finendo un altro giro; il programma dice verso che ora si libera) = si aspetta, il giro in coda parte da solo, a Mario la riga del programma; RIPIEGA (PC spento, in pausa, occupato a lungo: il motivo VERO lo scrive il programma, che legge anche il server dei giri) = una riga a Mario col motivo vero, mai «spento, staccato o occupato» insieme, via l'etichetta `giro-casa`, PR in bozza, poi `python3 -I tools/scegli-giro.py versione --senza-casa` e si segue quello che dice (Blacksmith, poi GitHub). Mai aspettare un PC spento, mai chiedere a Mario di accenderlo per un giro.
+ 
+ ## Dalla bozza all'unione
+ 1. PR verso `main` in **bozza** (draft) mentre lavoro: in bozza le prove su GitHub non partono.
+diff --git a/.claude/skills/unione-pr/SKILL.md b/.claude/skills/unione-pr/SKILL.md
+index 82950b9..c2210fe 100644
+--- a/.claude/skills/unione-pr/SKILL.md
++++ b/.claude/skills/unione-pr/SKILL.md
+@@ -17,10 +17,10 @@ description: "Usala per unire (squash) da sola una PR verso main quando il giro
+ - Prove verdi sul commit attuale della PR: giro su GitHub FINITO, non annullato da un push dopo (`pull_request_read` `get_check_runs`); in locale, il commit del giro (`git rev-parse HEAD` all'inizio) = `head.sha` della PR.
+ - **Il giro verde deve essere sull'ULTIMO commit della PR** (E113): `head_sha` del giro = `head.sha` della PR. Un push su una PR pronta non fa partire le prove: se dopo il giro c'è stato un push di codice, NON unisco. Eccezione: i commit dopo il giro verde toccano solo documenti (`gh api repos/{owner}/{repo}/compare/<sha verde>...<head>`: solo `docs/`, `archivio/`, `.claude/`, `*.md` in radice, la lista del passo «Solo documenti» di `prove.yml`) → unisco (es. il file del lavoro con la PR pronta). Rifaccio il giro così: PR in bozza (`POST /repos/{owner}/{repo}/pulls/{n}/ccr/convert_to_draft`) e di nuovo pronta (`.../ccr/ready_for_review`).
+ 
+-- Corsia veloce (Mario #152): PR con solo documenti, colori (`app/src/stile.css`) o testi (`app/src/lingue/`); la scelta la fa `tools/prove-scelte.mjs` (passo «Quali prove nel browser servono?» di `prove.yml`). Il giro su GitHub dura ~4 min (prove nel browser saltate, fatte in locale sulla schermata toccata). Solo prove nuove → quelle; qualsiasi altro file, il lunedì, il lancio a mano o un dubbio → tutte. Logica, regole e build girano sempre (prova: `tests/prove-scelte.test.js`). Unisco appena verde, come sempre.
++- Corsia veloce (Mario #152): PR con solo documenti, colori (`app/src/stile.css`) o testi (`app/src/lingue/`); la scelta la fa `tools/prove-scelte.mjs`, dove c'è (passo «Quali prove nel browser servono?» di `prove.yml`). Il giro su GitHub dura ~4 min (prove nel browser saltate, fatte in locale sulla schermata toccata). Solo prove nuove → quelle; qualsiasi altro file, il lunedì, il lancio a mano o un dubbio → tutte. Logica, regole e build girano sempre (prova: `tests/prove-scelte.test.js`). Unisco appena verde, come sempre.
+ 
+ ## Passi
+-1. `merge_pull_request` con metodo `squash`, `commit_title` = titolo della PR con « (#N)» e `commit_message` corto scritto da me (cosa cambia per chi usa l'app). Mai il messaggio di base: GitHub incolla i messaggi di TUTTI i commit e un «[skip ci]» di un commit di documenti ferma i workflow del push su `main`, pubblicazione compresa (E132, v62). La guardia blocca l'unione senza `commit_message` o con «[skip ci]».
++1. `merge_pull_request` (senza quello strumento: `gh api -X PUT repos/{owner}/{repo}/pulls/N/merge -f merge_method=squash -f commit_title=… -f commit_message=…`, stessa guardia) con metodo `squash`, `commit_title` = titolo della PR con « (#N)» e `commit_message` corto scritto da me (cosa cambia per chi usa l'app). Mai il messaggio di base: GitHub incolla i messaggi di TUTTI i commit e un «[skip ci]» di un commit di documenti ferma i workflow del push su `main`, pubblicazione compresa (E132, v62). La guardia blocca l'unione senza `commit_message` o con «[skip ci]».
+ 2. Controllo che la pubblicazione sia partita: `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<sha di main>" --jq .total_count` > 0 dopo ~20 s. Se 0: `gh workflow run pubblica-app.yml --ref main` (e `firebase-regole.yml` / `cloudflare-worker.yml` se la PR tocca i loro file). Poi aspetto la fine in sottofondo e controllo il sito vero prima di dire «online».
+ 3. SUBITO, prima di ogni altra modifica o commit: `git fetch origin main && git merge origin/main`, poi push del ramo di lavoro. Perché: un commit fatto prima del merge fa tornare righe già tolte e crea conflitti (E31).
+ 4. Conflitti: mi fermo e li spiego a Mario.
+diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
+index 378d77b..7686c78 100644
+--- a/kit/hooks/guardia.py
++++ b/kit/hooks/guardia.py
+@@ -13,6 +13,7 @@
+ #     hanno già `paths`, un commit di soli documenti non fa partire niente; nello squash GitHub lo incolla e main non pubblica).
+ #   - create_pull_request non in bozza e update_pull_request con draft false: se l'ultimo commit del ramo di partenza su
+ #     GitHub dice «[skip ci]» il giro delle prove non partirebbe (C413, Mario «si» 02/11; E257: v136 aperta così, 50 minuti persi).
++#   - le stesse cose, e i rami cancellati, rinominati o forzati, fatte con `gh api` nel terminale (C21-pr);
+ #   - merge_pull_request con la pubblicità di app esterne nel corpo della PR (riquadro «codesmith» di Blacksmith,
+ #     Mario #295: «toglila … se no sporca o ci dimentichiamo»).
+ #   - 5stelle Pocket (C97 A): comandi di rete verso Pocket fuori dal lettore guardato, utente/password di Pocket,
+@@ -180,6 +181,10 @@ RAMI_A_MANO = (INIZIO + GIT + r"(?:push\b[^;&|\n]*(?:\s--delete\b|\s-d\b|\s['\"]
+                r"|branch\s+(?:[^;&|\n]*\s)?-(?:[dDmM]|-delete|-move)\b|update-ref\s+(?:[^;&|\n]*\s)?-d\b)")
+ 
+ 
++RAMO_A_MANO = ("ramo cancellato o rinominato a mano. Regola 🔒 «Rami e PR»: nessun ramo si cancella o si rinomina mai a mano "
++               "(le scorte le pulisce tools/pulisci-scorte.py). Se serve davvero: fermati e chiedi a Mario.")
++
++
+ def forma_normale(cmd):
+     """Il comando senza i trucchi di scrittura e con «; » al posto delle parole che lanciano un altro comando
+     (then, command, xargs, bash -c…): così INIZIO lo vede come un comando che comincia lì."""
+@@ -201,6 +206,115 @@ def forma_normale(cmd):
+     return s
+ 
+ 
++def chiamate_gh(cmd):
++    """C21-pr (23/12): ogni `gh api` del comando → {metodo, percorso, campi}. Nel cloud le PR si aprono e si uniscono da lì: lo
++    strumento mcp__github__ non c'è, e le regole sulle PR guardavano solo quello. Il corpo da `--input -` non si legge."""
++    import shlex
++    fuori = []
++    testi = (cmd.replace("\\\n", " "), forma_normale(cmd))  # com'è scritto (per «x=$(gh api …)») e senza trucchi di scrittura
++    for testo, i in [(x, m.end()) for x in testi for m in re.finditer(INIZIO + r"gh\s+api\s+", x)]:
++        fine, apice, dentro = i, "", 0
++        while fine < len(testo):  # fino alla fine del comando: «;», «|», «&», a capo, o la parentesi che lo chiude
++            c = testo[fine]
++            if apice:
++                fine += c == "\\" and apice == '"'
++                apice = "" if c == apice else apice
++            elif c in "'\"":
++                apice = c
++            elif c == "(":
++                dentro += 1
++            elif c == ")" and dentro:
++                dentro -= 1
++            elif c in ";|&\n)`" and not dentro:
++                break
++            fine += 1
++        try:
++            parole = shlex.split(testo[i:fine])
++        except ValueError:
++            parole = testo[i:fine].split()
++        metodo, percorso, campi = "", "", {}
++        while parole:
++            x = parole.pop(0)
++            opzione = re.match(r"(--[\w-]+)=(.*)|(-[XfFHqtp])(.+)", x, re.S)
++            nome, valore = (opzione[1] or opzione[3], opzione[2] if opzione[1] else opzione[4]) if opzione else (x, None)
++            if nome in ("-X", "--method", "-f", "--raw-field", "-F", "--field", "--input", "-H", "--header", "-q", "--jq", "-t", "--template",
++                        "--hostname", "--cache", "-p", "--preview"):
++                valore = valore if valore is not None else parole.pop(0) if parole else ""
++                if nome in ("-X", "--method"):
++                    metodo = valore.upper()
++                elif nome in ("-f", "--raw-field", "-F", "--field"):
++                    chiave, _, cosa = valore.partition("=")
++                    campi[chiave] = cosa
++                elif nome == "--input":
++                    try:
++                        with open(os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or ".", valore), encoding="utf-8") as f:
++                            campi.update({k: v if isinstance(v, str) else json.dumps(v) for k, v in json.load(f).items()})
++                    except Exception:  # noqa: BLE001
++                        campi["?"] = "corpo che non si legge"
++            elif not x.startswith("-") and not percorso:
++                percorso = x.split("?")[0].rstrip("/")
++        chiamata = {"metodo": metodo or ("POST" if campi else "GET"), "percorso": percorso, "campi": campi}
++        if chiamata not in fuori:
++            fuori.append(chiamata)
++    return fuori
++
++
++def controlla_gh(cmd):
++    """Le regole delle PR e dei rami per chi passa da `gh api`: le stesse dello strumento e di `git push`."""
++    try:
++        chiamate = chiamate_gh(cmd) if "gh" in cmd and "api" in cmd else []
++    except Exception:  # noqa: BLE001 — un comando che non si sa leggere passa
++        return
++    for x in chiamate:
++        metodo, percorso, campi = x["metodo"], x["percorso"], x["campi"]
++        repo = re.search(r"repos/([\w.-]+)/([\w.-]+)/", percorso)
++        owner, nome = repo.groups() if repo else (repo_di_questo_progetto().split("/") + ["", ""])[:2]
++        pr = re.search(r"/pulls/(\d+)/", percorso)
++        ingresso = {**campi, "owner": owner, "repo": nome, "pullNumber": pr[1] if pr else ""}
++        if metodo == "PUT" and re.search(r"/pulls/[^/]+/(?:merge|ccr/auto_merge)$", percorso):
++            if "?" not in campi:
++                controlla_unione(ingresso)
++        elif metodo == "POST" and re.search(r"(?:^|/)pulls$", percorso):
++            if "?" not in campi and campi.get("draft") != "true":
++                controlla_pronta({**ingresso, "head": campi.get("head", "").split(":")[-1]})
++        elif metodo == "POST" and re.search(r"/pulls/[^/]+/ccr/ready_for_review$", percorso):
++            controlla_pronta({**ingresso, "head": ""})
++        elif metodo in ("PUT", "POST", "DELETE") and re.search(r"/contents/|/git/commits$", percorso):
++            controlla_messaggio(campi.get("message"))
++        elif (metodo == "DELETE" and re.search(r"/git/refs/(?!tags/)", percorso)
++              or metodo == "POST" and re.search(r"/branches/[^/]+/rename$", percorso)):
++            esito("deny", RAMO_A_MANO)
++        elif metodo == "PATCH" and re.search(r"/git/refs/(?!tags/)", percorso) and campi.get("force") == "true":
++            esito("deny", "comando vietato (push forzato, da `gh api` con force=true). Regola «DIVIETO ASSOLUTO» di CLAUDE.md: usa un modo "
++                          "normale e sicuro o fermati e spiega a Mario.")
++
++
++def controlla_unione(ingresso):
++    testo = f"{ingresso.get('commit_title') or ''}\n{ingresso.get('commit_message') or ''}"
++    if not str(ingresso.get("commit_message") or "").strip():
++        esito("deny", "unione senza commit_message (E132): GitHub incollerebbe i messaggi di tutti i commit, "
++                      "anche i «[skip ci]» dei commit automatici, e la pubblicazione su main non partirebbe. "
++                      "Passa commit_title e un commit_message corto con cosa cambia.")
++    if re.search(SALTA_CI, testo, re.I):
++        esito("deny", "il messaggio dell'unione contiene «[skip ci]» o simili (E132): su main non partirebbe la pubblicazione.")
++    if re.search(PUBBLICITA, corpo_della_pr(ingresso)):
++        esito("deny", "il corpo della PR ha ancora la pubblicità di Blacksmith («codesmith»): toglila con update_pull_request "
++                      "(body senza il blocco <!-- codesmith:footer -->), poi riunisci.")
++
++
++def controlla_messaggio(testo):
++    if re.search(SALTA_CI, str(testo or ""), re.I):
++        esito("deny", "«[skip ci]» nel messaggio del commit (F04): non serve e nello squash ferma la pubblicazione su main (E132). Toglilo.")
++
++
++def controlla_pronta(ingresso):
++    # C413 (Mario «si» 02/11): PR aperta non in bozza, o segnata pronta, con «[skip ci]» in cima al ramo = nessun giro (E257, v136).
++    ramo = ramo_della_pr(ingresso)
++    if ramo and re.search(SALTA_CI, ultimo_commit_del_ramo(ingresso, ramo), re.I):
++        esito("deny", f"l'ultimo commit di «{ramo}» su GitHub dice «[skip ci]»: GitHub non farebbe partire il giro delle prove "
++                      "(C413, E257: v136 ferma 50 minuti). Fai un commit vero senza «[skip ci]» su quel ramo, push, poi riprova.")
++
++
+ def codice_in_linea(normale):
+     """Dal primo `python3 -c` / `node -e` in poi (vuoto se non c'è): lì un comando può stare dentro una stringa."""
+     m = re.search(IN_LINEA, normale)
+@@ -259,8 +373,7 @@ def controlla_bash(cmd):
+         if any(re.search(schema, t) for t in ([codice] if schema == CODICE_VIETATO else testi)):
+             esito("deny", f"comando vietato ({nome}). Regola «DIVIETO ASSOLUTO» di CLAUDE.md: usa un modo normale e sicuro o fermati e spiega a Mario.")
+     if any(re.search(RAMI_A_MANO, t) for t in testi):
+-        esito("deny", "ramo cancellato o rinominato a mano. Regola 🔒 «Rami e PR»: nessun ramo si cancella o si rinomina mai a mano "
+-                      "(le scorte le pulisce tools/pulisci-scorte.py). Se serve davvero: fermati e chiedi a Mario.")
++        esito("deny", RAMO_A_MANO)
+     for schema, nome in FILE_DI_SISTEMA:
+         if re.search(schema, cmd):
+             esito("deny", f"file di sistema del contenitore (E627: {nome}). Guasta il contenitore e la sessione si perde (E153). "
+@@ -282,6 +395,7 @@ def controlla_bash(cmd):
+         esito("deny", "«[skip ci]» nel messaggio del commit (F04): non serve (i workflow su push hanno già i percorsi, un commit di soli "
+                       "documenti non fa partire niente) e fa danno (nello squash GitHub lo incolla e main non pubblica, E132). "
+                       "Rifai il commit senza «[skip ci]».")
++    controlla_gh(cmd)
+     if re.search(r"npm\s+run\s+prove:e2e\s+--(?:\s|$)", cmd):
+         esito("deny", "mai «-- …» dopo `npm run prove:e2e` (E58): le opzioni vanno dentro il comando delle prove (vedi il diario).")
+     if re.search(INIZIO + r"(?:npx\s+)?playwright\s+install\b", cmd):
+@@ -416,28 +530,13 @@ def main():
+         if not da_un_mod and (not isinstance(limite, int) or limite > 4):
+             esito("deny", "list_sessions solo con limit 4 o meno (E23: ogni riga è un JSON enorme).")
+     elif nome.endswith("__merge_pull_request"):
+-        testo = f"{ingresso.get('commit_title') or ''}\n{ingresso.get('commit_message') or ''}"
+-        if not str(ingresso.get("commit_message") or "").strip():
+-            esito("deny", "unione senza commit_message (E132): GitHub incollerebbe i messaggi di tutti i commit, "
+-                          "anche i «[skip ci]» dei commit automatici, e la pubblicazione su main non partirebbe. "
+-                          "Passa commit_title e un commit_message corto con cosa cambia.")
+-        if re.search(SALTA_CI, testo, re.I):
+-            esito("deny", "il messaggio dell'unione contiene «[skip ci]» o simili (E132): su main non partirebbe la pubblicazione.")
+-        if re.search(PUBBLICITA, corpo_della_pr(ingresso)):
+-            esito("deny", "il corpo della PR ha ancora la pubblicità di Blacksmith («codesmith»): toglila con update_pull_request "
+-                          "(body senza il blocco <!-- codesmith:footer -->), poi riunisci.")
++        controlla_unione(ingresso)
+     elif nome.endswith("__push_files") or nome.endswith("__create_or_update_file"):
+-        if re.search(SALTA_CI, str(ingresso.get("message") or ""), re.I):
+-            esito("deny", "«[skip ci]» nel messaggio del commit (F04): non serve e nello squash ferma la pubblicazione su main (E132). Toglilo.")
++        controlla_messaggio(ingresso.get("message"))
+     elif nome.endswith("__create_pull_request") or nome.endswith("__update_pull_request"):
+-        # C413 (Mario «si» 02/11): PR aperta non in bozza, o segnata pronta, con «[skip ci]» in cima al ramo = nessun giro (E257, v136).
+         bozza = ingresso.get("draft")
+-        pronta = bozza is not True if nome.endswith("__create_pull_request") else bozza is False
+-        if pronta:
+-            ramo = ramo_della_pr(ingresso)
+-            if ramo and re.search(SALTA_CI, ultimo_commit_del_ramo(ingresso, ramo), re.I):
+-                esito("deny", f"l'ultimo commit di «{ramo}» su GitHub dice «[skip ci]»: GitHub non farebbe partire il giro delle prove "
+-                              "(C413, E257: v136 ferma 50 minuti). Fai un commit vero senza «[skip ci]» su quel ramo, push, poi riprova.")
++        if bozza is not True if nome.endswith("__create_pull_request") else bozza is False:
++            controlla_pronta(ingresso)
+     elif nome.endswith("__add_repo"):
+         chiesto = f"{ingresso.get('owner', '')}/{ingresso.get('repo', '')}".lower()
+         mio = repo_di_questo_progetto()
+diff --git a/tools/test-guardia.py b/tools/test-guardia.py
+index 130fb14..acbfd7e 100644
+--- a/tools/test-guardia.py
++++ b/tools/test-guardia.py
+@@ -221,6 +221,37 @@ for nome, ingresso, messaggio, ramo, atteso in PR:
+     if avuto != atteso:
+         errori += 1
+         print(f"✗ {nome} {ingresso} con «{messaggio}»: atteso {atteso}, avuto {avuto}")
++# C21-pr (23/12): le stesse regole per chi passa da `gh api`, che nel cloud è la sola strada (nel registro 9 volte su 9).
++P = "repos/a/b"
++UNISCI = f"gh api -X PUT {P}/pulls/3/merge -f merge_method=squash"
++GH = [
++    # (comando, ultimo commit del ramo, corpo della PR, atteso)
++    (UNISCI, VERO, "", "deny"), (UNISCI + ' -f commit_message=" "', VERO, "", "deny"), (UNISCI + " -f commit_message=verde", VERO, "", "passa"),
++    (UNISCI + f' -f commit_message="verde" -f commit_title="{SALTA}"', VERO, "", "deny"),
++    (UNISCI + ' -f commit_message="a; b | c & d (e) \'f\'"', VERO, "", "passa"),
++    (UNISCI + ' -f commit_message="verde"', VERO, CORPI[1][0], "deny"),
++    (f"P={P}; gh api $P/pulls/3/merge --method=PUT", VERO, "", "deny"), (f'x=$(gh api -XPUT "{P}/pulls/3/merge" -q .sha)', VERO, "", "deny"),
++    (f"if gh api --method PUT {P}/pulls/3/merge; then echo x; fi", VERO, "", "deny"),
++    (f"gh api -X PUT \\\n  {P}/pulls/3/merge \\\n  -f sha=$(git rev-parse HEAD) \\\n  -fcommit_message=verde", VERO, "", "passa"),
++    (f"gh api -X PUT {P}/pulls/3/merge --input -", VERO, "", "passa"), (f"gh api -X PUT {P}/pulls/3/merge --input non-c-e.json", VERO, "", "passa"),
++    (f"gh api -X PUT {P}/pulls/3/ccr/auto_merge -f merge_method=squash", VERO, "", "deny"), (f"gh api -X DELETE {P}/pulls/3/ccr/auto_merge", VERO, "", "passa"),
++    (f"gh api {P}/pulls/3/merge", VERO, "", "passa"), (f"grep -n '{UNISCI}' docs/x.md", VERO, "", "passa"), (f"git commit -m 'poi {UNISCI}'", VERO, "", "passa"),
++    (f"gh api {P}/pulls -f title=x -f head=a:v1 -f base=main", SALTA, "", "deny"), (f"gh api {P}/pulls -f title=x -f head=v1 -F draft=true", SALTA, "", "passa"),
++    (f"gh api {P}/pulls -f title=x -f head=v1 -f base=main", VERO, "", "passa"), (f"gh api '{P}/pulls?state=open&per_page=5'", SALTA, "", "passa"),
++    (f"gh api -X POST {P}/pulls/3/ccr/ready_for_review", SALTA, "", "deny"), (f"gh api -X POST {P}/pulls/3/ccr/ready_for_review", VERO, "", "passa"),
++    (f"gh api -X POST {P}/pulls/3/ccr/convert_to_draft", SALTA, "", "passa"), (f"gh api -X POST {P}/pulls/3/comments -f body='{SALTA}'", VERO, "", "passa"),
++    (f"gh api -X PUT {P}/contents/a.md -f message='{SALTA}' -f content=YQ==", VERO, "", "deny"), (f"gh api -X PUT {P}/contents/a.md -f message=nota", VERO, "", "passa"),
++    (f"gh api -X DELETE {P}/git/refs/heads/vecchio", VERO, "", "deny"), (f"gh api {P}/git/refs/heads/vecchio -X DELETE", VERO, "", "deny"),
++    (f"gh api -X DELETE {P}/git/refs/tags/v1", VERO, "", "passa"), (f"gh api {P}/git/refs/heads/vecchio", VERO, "", "passa"),
++    (f"gh api -X POST {P}/branches/a/rename -f new_name=b", VERO, "", "deny"), (f"gh api -X PATCH {P}/git/refs/heads/a -f sha=1 -F force=true", VERO, "", "deny"),
++    (f"gh api -X PATCH {P}/git/refs/heads/a -f sha=1", VERO, "", "passa"), (f"gh api -X DELETE {P}/issues/3/labels/x", VERO, "", "passa"),
++    ("gh api", VERO, "", "passa"), ("gh api -X", VERO, "", "passa"), (f"gh api -X PUT '{P}/pulls/3/merge", VERO, "", "deny"),
++]
++for comando, messaggio, corpo, atteso in GH:
++    avuto = decide("Bash", {"command": comando}, corpo, MESSAGGIO_HEAD_PROVA=messaggio, RAMO_PR_PROVA="versione-v142")
++    if avuto != atteso:
++        errori += 1
++        print(f"✗ «{comando[:120]}» con «{messaggio}»: atteso {atteso}, avuto {avuto}")
+ # E310: prove + push nello stesso comando; E286: script + commit con un merge a metà (MERGE_HEAD).
+ A_META = [
+     ("npm run prove > f.log 2>&1; git push -u origin x", "0", "deny"), ("npx vitest run && git push", "0", "deny"),
+@@ -349,7 +380,7 @@ for testo, ok in DIFESE:
+     if not ok:
+         errori += 1
+         print(f"✗ difese del progetto · {testo}")
+-totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(A_META) + len(STRUMENTI) + len(DIFESE)
++totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(GH) + len(A_META) + len(STRUMENTI) + len(DIFESE)
+ print((f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
+       + (" · guardia del kit, dal lanciatore" if KIT else ""))
+ sys.exit(1 if errori else 0)
+diff --git a/tools/test-nastro-check.py b/tools/test-nastro-check.py
+index 0238ef4..114c76d 100644
+--- a/tools/test-nastro-check.py
++++ b/tools/test-nastro-check.py
+@@ -80,6 +80,15 @@ c, _ = stop([utente("vai"), usa("merge_pull_request", {}), esito()], VECCHIO, at
+ controlla(c == 0, "secondo giro (stop_hook_active): passa")
+ c, _ = stop([], VECCHIO, percorso=os.path.join(TMP, "manca.jsonl"))
+ controlla(c == 0, "trascrizione assente: silenzio")
++# C21-pr: nel cloud l'unione passa da `gh api` nel terminale
++for comando, vista in (("gh api -X PUT repos/a/b/pulls/3/merge -f merge_method=squash -f commit_message=verde", True),
++                       ("P=repos/a/b; git fetch -q && gh api $P/pulls/3/merge \\\n -X PUT -f commit_message='a; b'", True),
++                       ("gh api repos/a/b/pulls/3/merge", False), ("gh api -X PUT repos/a/b/pulls/3/ccr/auto_merge", False),
++                       ("grep -rn 'gh api -X PUT repos/a/b/pulls/3/merge' docs", False), ("git merge --no-edit origin/main", False)):
++    c, err = stop([utente("vai"), usa("Bash", {"command": comando}), esito()], VECCHIO)
++    controlla((c == 2) == vista, f"«{comando[:60]}»: {'chiede il nastro' if vista else 'passa'}", err)
++c, _ = stop([utente("vai"), usa("Bash", {"command": "gh api -X PUT repos/a/b/pulls/3/merge -f commit_message=x"}), esito(), NOTIFICA, esito()], AGGIORNATO)
++controlla(c == 0, "unione da gh api + nastro di oggi + notifica: passa")
+ r = subprocess.run([sys.executable, "-I", HOOK], input="{rotto", capture_output=True, text=True, timeout=30)
+ controlla(r.returncode == 0, "ingresso rotto: silenzio")
+ print(f"ok {ok_n} controlli · ERRORI: 0")
