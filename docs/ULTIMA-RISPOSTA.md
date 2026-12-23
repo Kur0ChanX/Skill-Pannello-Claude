@@ -1,11 +1,7 @@
-# Ultima risposta di Claude (23/12/2026 08:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 09:10 ora italiana)
 
-Ho capito: vuoi che di notte il tuo NZXT faccia le prove che oggi chiedo a te, in tutti i progetti, e che controlli il kit intero, senza Claude.
+Il PC NZXT mi ha risposto sui sei fatti che avevo chiesto. Il dato che cambia il piano: il giro del kit sul PC di RVC oggi non può partire, perché il lanciatore accetta solo i giri di RVC. Quindi non costruisco `tools/giro-notte.py` finché non decidi dove gira.
 
-**Sì, si può fare, tutte e due le cose.** È già in cima al piano di lavoro.
-
-───
-**1 · Le prove delle app, in tutti i progetti**
-- **Oggi:** il giro di notte c'è già (alle 3:00, 4 ore), ma solo per RVC e con dati finti.
-- **Come diventa:** ogni funzione nuova avrà il suo **percorso scritto** (una lista di passi: apri, tocca, cosa si deve vedere). Di notte il PC lo fa, scatta la foto e chiude la voce. Se non va, la chat corregge.
-- **A te restano …
+**Cosa ho scoperto (dal PC, solo lettura):**
+- **Le prove delle app:** 74 voci hanno «👁 Lo vedi» aperto. Circa 36 si possono provare con un percorso nel browser di prova. Gli altri 38 o stanno su pagine di Claude, o su servizi veri, o sul PC e sul telefono. Il numero è una stima, ±5.
+- **Le foto:** il giro di notte non le manda al …
