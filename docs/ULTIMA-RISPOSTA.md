@@ -1,10 +1,11 @@
-# Ultima risposta di Claude (23/12/2026 20:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 21:33 ora italiana)
 
 ✅ FATTO
-- **Il ponte è corretto, in una copia di prova** (il ponte è il programma che dopo un riassunto rimette le tue parole esatte). Due cose cambiano per te:
-  - dopo un riassunto la chat riparte dall'ultima cosa che hai scritto, non da una vecchia di giorni;
-  - il ponte non salta più per tempo scaduto: da circa 30 secondi a 6-12, sul registro vero di questa chat.
-- L'aiutante ha anche smentito una mia idea con una misura, e ha scelto una strada migliore. La rileggo io prima di proportela.
+- **Kit 125 pronto: 113 prove verdi su 113, ma non ancora uscito.** Il cancello che protegge GitHub vuole un tuo sì nuovo per l'ultimo ritocco: in due prove ho scritto a pezzi delle chiavi finte, nessun programma del kit cambia. È la domanda qui sotto.
+- **3 aiutanti Opus al lavoro**, come hai chiesto: messaggi a metà turno (ricevuta, numeri 1-2-3), ponte più leggero, tre dubbi rimasti dalla rilettura. Un quarto è pronto, in coda.
+- Tutto salvato su GitHub.
+
+───
 
 💡 PARERE
-- Nel kit non entra niente di questo senza il tuo sì: te lo chiedo insieme alle altre …
+- Vado avanti da solo: il lavoro degli aiutanti lo rileggo e lo riprovo io prima di proportelo. Niente entra nel …
