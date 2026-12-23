@@ -46,6 +46,10 @@ class Chat(lavoro.Chat):
         self.c.ora = datetime.datetime.now(datetime.timezone.utc)
         self.c.io('Ecco la foto.', 40000, (MANDA, {'files': list(file), 'status': 'normal'}))
 
+    def misurata(self):
+        """Il segno di una misura fatta adesso, come lo lascia tools/allineamenti.mjs."""
+        self.c.scrivi('.git/allineamenti.json', '{"ultima": %d, "misure": []}' % (time.time() * 1000 + 50))
+
     def strumento(self, *cosa):
         """→ (uscita, testo) di uno strumento del kit, lanciato dalla cartella del progetto."""
         r = subprocess.run(list(cosa), cwd=self.c.copia, env=self.c.ambiente, capture_output=True, text=True, timeout=120)
@@ -84,6 +88,7 @@ def misura(d):
 
 def da_mandare(d):
     """La foto giusta parte; piccola o lunghissima no, in qualunque formato; la lunga si taglia e i pezzi partono."""
+    d.misurata()
     for tipo in ('png', 'jpg', 'webp'):
         d.passa(f'foto giusta .{tipo}', d.manda(d.foto(f'camere.{tipo}')))
         d.ferma(f'foto piccola .{tipo}', d.manda(d.foto(f'piccola.{tipo}', 390, 844)), 'bassa risoluzione')
@@ -101,6 +106,7 @@ def da_mandare(d):
 
 def prima_e_dopo(d):
     """Due foto separate non si mandano; il confronto sì; due foto uguali non fanno un confronto."""
+    d.misurata()
     prima, dopo = d.foto('tasto-prima.png'), d.foto('tasto-dopo.png', segno=120)
     d.ferma('prima e dopo separate', d.manda(prima, dopo), 'confronta-foto.py')
     uscita, testo = d.strumento(sys.executable, '-I', 'tools/confronta-foto.py', prima, dopo, '--testo', 'il tasto è più in basso')
@@ -125,13 +131,12 @@ def grafica(d):
         foto = d.foto('camere-oggi.png')
         d.ferma(f'cambiato {rel}, foto mai misurata', d.manda(foto), 'non misurate')
         d.passa(f'cambiato {rel}, foto di un\'altra cosa', d.manda(d.foto('ricevuta-nonapp.png')))
-        d.c.scrivi('.git/allineamenti.json', '{"ultima": %d, "misure": []}' % (time.time() * 1000 + 50))
+        d.misurata()
         d.passa(f'cambiato {rel} e misurata', d.manda(foto))
-        d.git('rm', '-q', '-f', '--ignore-unmatch', rel)
-        os.path.exists(os.path.join(d.c.copia, rel)) and os.remove(os.path.join(d.c.copia, rel))
+        os.remove(os.path.join(d.c.copia, rel))
     # un documento o una pagina di prova non è la grafica dell'app
-    if os.path.exists(segno):
-        os.remove(segno)
+    d.misurata()
+    time.sleep(0.1)
     for rel in ('docs/appunti.html', 'archivio/C1/pagina.html', 'docs/guida.md'):
         d.c.scrivi(rel, d.c.parola())
     d.passa('cambiato solo un documento', d.manda(d.foto('camere-ieri.png')))
