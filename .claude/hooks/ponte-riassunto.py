@@ -588,7 +588,7 @@ def versione_r(nome, n):
     (prima del contatore) parte dall'ultima data. N non torna mai a 1 nella catena (due titoli uguali confonderebbero le
     righe di «Aspetta Mario»); lo stesso riassunto rifatto dà lo stesso N. Numeri già dati a un'altra chat della catena (l'erede
     nata mentre questa era ferma, o la «prossima» riservata): si saltano e restano in «salti», così le sue righe non sono mie
-    (giro del kit, 23/12). → (r, percorso) o None."""
+    (giro del kit, 23/12). La versione è sempre nascita + n + quanti numeri degli altri ho saltato. → (r, percorso) o None."""
     try:
         n = int(n)
     except (TypeError, ValueError):
@@ -606,9 +606,13 @@ def versione_r(nome, n):
     mia = d['sessioni'].get(sid) or {'r': 0}
     salti = mia.get('salti') or []
     r = base + n + len(salti)
-    if mia['r'] < r <= d['r']:
-        salti = salti + list(range(r, d['r'] + 1))
-        r = d['r'] + 1
+    ultima = max(mia['r'], base)  # la mia ultima versione (chat mai contata: quella di nascita)
+    if ultima < r and ultima < d['r']:
+        # numero nuovo per me, e la catena è andata più avanti di me: TUTTI i numeri sopra la mia ultima versione, fino
+        # all'ultima della catena, li ha avuti un'altra chat. Anche quando il mio numero nuovo cade più su (C24 F1b: un
+        # riassunto saltato dal ponte): prima restavano fuori da «salti» quelli in mezzo, e le sue righe tornavano mie.
+        salti = salti + [x for x in range(ultima + 1, d['r'] + 1) if x not in salti]
+        r = base + n + len(salti)
     d['sessioni'][sid] = dict({'base': base, 'r': r}, **({'salti': salti} if salti else {}))
     d['r'] = max(d['r'], r)
     _salva_versioni(rel, d)
