@@ -1,10 +1,18 @@
-# Ultima risposta di Claude (23/12/2026 00:57 ora italiana)
+# Ultima risposta di Claude (23/12/2026 01:36 ora italiana)
 
-Ho capito: niente orari, un kit nuovo esce quando porta una funzione utile.
+Voce presa dal piano: **i conflitti fra regole e controlli**. È chiusa, resta solo la misura.
 
 ✅ **FATTO**
-- **Uscita del kit:** ho tolto l'orologio delle 12 ore. Per far uscire un kit devo scrivere cosa ci guadagna chi lo usa. Se ho solo ritocchi, restano da parte e viaggiano con la funzione utile dopo.
-- **«Domani» senza motivo:** ora c'è una regola, più un controllo che me lo segnala. Sui messaggi di questa chat avrebbe segnalato circa 11 casi su 475.
-- **Pulizia dei rami:** fatta subito, senza aspettare le 05:17. Rami: tolta 1 copia, tenute 3 perché contengono lavoro non ancora unito.
+- **Fermate a fine turno**, quelle che mi fanno riscrivere: erano 57 ogni 100 il 21/12, 25 ieri, 1 su 9 dal Kit 122. Sono ancora pochi messaggi: il conto che vale lo faccio dopo una giornata intera.
+- **Le due più frequenti di ieri** erano già guarite, quindi non ho aggiunto niente.
+- **Diario degli errori**, che rileggo a ogni avvio: da 15 a 9,6 KB. Ho spostato nella storia, intere, 31 righe che un programma o una regola copre già.
 
-**Secondo …
+Da solo adesso non ho altro: il resto aspetta te, …
+
+## Domande a Mario
+
+❓ **DOMANDE**
+**DOMANDA B433**
+📌 **Di cosa parliamo:** le regole che ogni chat tiene sempre in testa, dal primo messaggio all'ultimo. Nelle tue app non si vedono: si sentono nel consumo, perché ogni chat le ripaga di continuo. Te lo chiedo perché ieri mi hai scritto «Dici che pesa troppo il kit?». In 4 giorni il peso è salito da circa 10.760 a circa 12.500 token. Il limite del file delle regole l'ho alzato io più volte: da 6.100 a 7.320 in poco più di un mese.
+
+1 · **Limite fermo.** Per ogni regola nuova che entra, una che c'è già esce: va intera in una scheda che la chat apre solo quando …
