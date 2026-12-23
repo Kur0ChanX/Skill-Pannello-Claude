@@ -243,5 +243,37 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         hook('scorta.py', 'stop')
         fermi()
     controlla(aspetta(False) and bool(in_scorta()[1]), 'D2: finito l\'invio e tolto il file, riparte e arriva')
+    # C24 D9 (provato): la rete giù con «secret» nell'indirizzo del repo passava per un rifiuto di GitHub, con la colpa a un file.
+    fermi()
+    controlla(aspetta(False), 'D9: si parte senza segni')
+    git(r, 'remote', 'set-url', 'origin', 'http://127.0.0.1:9/secret-santa.git')
+    scrivi(r, 'b.txt', 'cinque\n')
+    hook('scorta.py', 'stop')
+    controlla(aspetta(True) and json.load(open(ko, encoding='utf-8'))['definitivo'] is False, 'D9: rete giù, repo «secret-santa»: non è un rifiuto',
+              open(ko, encoding='utf-8').read() if os.path.exists(ko) else 'nessun segno')
+    controlla('NON ARRIVA' not in hook('scorta.py', 'msg', prompt='e ora'), 'D9: e da poco non lo dice')
+    fermi()
+
+# I segni del rifiuto si cercano nelle parole di GitHub, non nei nomi (indirizzo, ramo, impronta) che git ripete nell'errore.
+import importlib.util
+_s = importlib.util.spec_from_file_location('scorta_d9', os.path.join(HOOKS, 'scorta.py'))
+scorta_d9 = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(scorta_d9)
+RAMO_S, IMPRONTA = 'scorta-principale/claude/add-secrets-check', '4' * 40
+for atteso, cosa, testo, altri in (
+        (False, 'rete giù, repo «secret-santa»', "fatal: unable to access 'https://github.com/tizio/secret-santa/': Could not resolve host: github.com", ()),
+        (False, 'repo scritto senza «://»', "fatal: 'git@github.com:tizio/my-secrets.git' does not appear to be a git repository", ('git@github.com:tizio/my-secrets.git',)),
+        (False, 'inciampo, ramo con «secrets»', f"error: cannot lock ref 'refs/heads/{RAMO_S}': is at {'1' * 40} but expected {'2' * 40}\n"
+                f" ! [remote rejected] {IMPRONTA} -> {RAMO_S} (failed to update ref)\nerror: failed to push some refs to 'https://github.com/o/r.git'", ()),
+        (False, 'altra scorta più avanti, ramo «fix-403»', f" ! [rejected] {IMPRONTA} -> scorta-principale/claude/fix-403 (fetch first)\n"
+                "error: failed to push some refs to 'https://github.com/o/r.git'", ('scorta-principale/claude/fix-403',)),
+        (True, 'chiave vista da GitHub, anche col ramo «secrets»', f"remote: error: GH013: Repository rule violations found for refs/heads/{RAMO_S}.\n"
+               f"remote: - GITHUB PUSH PROTECTION\nremote:   Push cannot contain secrets\n ! [remote rejected] {IMPRONTA} -> {RAMO_S} (push declined due to repository rule violations)", ()),
+        (True, 'solo la riga «Push cannot contain secrets»', 'remote:   Push cannot contain secrets', ()),
+        (True, 'file troppo grande', "remote: error: File video.bin is 120.00 MB; this exceeds GitHub's file size limit of 100.00 MB", ()),
+        (True, 'permesso negato (403)', "fatal: unable to access 'https://github.com/tizio/secret-santa/': The requested URL returned error: 403", ()),
+        (True, 'permesso negato (parole di GitHub)', 'remote: Permission to tizio/r.git denied to caio.', ()),
+        (True, 'ramo protetto', f" ! [remote rejected] {IMPRONTA} -> {RAMO_S} (protected branch hook declined)", ())):
+    controlla(scorta_d9.rifiuto_definitivo(testo, RAMO_S, IMPRONTA, *altri) is atteso, f'D9: {cosa}: ' + ('rifiuto' if atteso else 'non è un rifiuto'), testo)
 print(f'ERRORI: {errori}' if errori else f'OK scorta-chiavi: {fatti} controlli')
 sys.exit(1 if errori else 0)
