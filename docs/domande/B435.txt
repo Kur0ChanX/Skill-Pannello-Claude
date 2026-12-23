@@ -1,0 +1,9 @@
+❓ DOMANDE
+DOMANDA B435
+📌 **Di cosa parliamo:** come essere sicuri che nessuna tua richiesta si perda. Oggi scrivo io, per ogni tuo messaggio, se la cosa è fatta o manca. Ma mi do il voto da solo. Il 21/12 ho provato a far controllare un secondo Claude, che non aveva fatto il lavoro. Su 50 tue richieste per il kit, 12 erano a metà e 4 mancavano del tutto. Te lo chiedo adesso perché ho finito il lavoro che posso fare senza di te, e un controllo fisso consuma token.
+
+1 · **Una volta a settimana.** Un secondo Claude rilegge i tuoi messaggi nuovi e guarda se la cosa c'è davvero. Tu ricevi una tabella corta: c'è, a metà, manca. Costa circa 200 mila token a settimana (stima).
+2 · **Solo quando esce un kit nuovo.** Stesso controllo, ma prima di ogni uscita. Costa di più nei giorni con tante uscite, niente nelle settimane ferme.
+3 · **Solo quando lo chiedi tu.** Non costa niente da solo, ma se me ne dimentico una lo scopri tu.
+
+**Consiglio: 1.** Il controllo del 21/12 è costato circa 320 mila token per 10 giorni di messaggi e diverse di quelle 16 cose non erano segnate da nessuna parte: senza di lui non le avremmo viste.
