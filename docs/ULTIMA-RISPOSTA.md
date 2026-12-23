@@ -1,7 +1,17 @@
-# Ultima risposta di Claude (23/12/2026 19:08 ora italiana)
+# Ultima risposta di Claude (23/12/2026 19:47 ora italiana)
 
-Stesso lavoro (C24, voce «b 446 1»): è tornato l'aiutante della rilettura. Nei cambi del Kit 125 ha trovato 9 difetti, ognuno col comando che lo fa vedere; le prove del kit non ne vedevano nessuno. Il suo rapporto è salvato su GitHub. I comandi non li ho ancora rifatti io: lo faccio difetto per difetto, prima di correggere.
+Fine giornata: i conti promessi ieri («le correzioni servono davvero?») e le Preferenze nuove da incollare.
 
-I due più seri, per quello che vedresti tu:
-- **Chiavi:** un file di chiavi rinominato può finire su GitHub senza avviso. È il controllo nuovo del 125; nel 124 quel controllo non c'era proprio.
-- **Copia di sicurezza:** se GitHub la rifiuta una volta, resta rifiutata per …
+✅ FATTO
+Le correzioni di ieri migliorano tutte il loro numero: niente da togliere. Ho rifatto gli stessi conti sul registro di questa chat, dopo una giornata col kit nuovo.
+
+| Cosa | Prima | Oggi |
+|---|---|---|
+| Fermate a fine turno | 25 ogni 100 | 8 ogni 100 |
+| «Commit non spinti» | 12 | 0 |
+| «Cose rimaste indietro» | 9 | 2 |
+| «Domani» nei miei messaggi | 10 | 0 |
+| Riassunto della chat | a 345 mila | a 301 mila |
+| Segno sbagliato nel titolo | 14 | 0 |
+
+Due limiti: è un giorno …

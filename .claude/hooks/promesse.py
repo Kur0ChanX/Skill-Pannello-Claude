@@ -108,8 +108,10 @@ def righe_tabelle(testo):
 
 
 def leggi(progetto, rel):
+    """Il file com'è adesso; None = non c'è. Un byte che non è UTF-8 (vecchio file salvato in un altro modo) diventa «�»:
+    letto alla lettera faceva cadere tutto il controllo, zitto, come se fosse in ordine (C24 D8)."""
     try:
-        with open(os.path.join(progetto, rel), encoding='utf-8') as f:
+        with open(os.path.join(progetto, rel), encoding='utf-8', errors='replace') as f:
             return f.read()
     except OSError:
         return None
@@ -139,9 +141,11 @@ def numero_voce(v):
 
 
 def prima(progetto, rel):
-    """Il file com'era prima dell'ultimo commit; None = non si sa."""
+    """Il file com'era prima dell'ultimo commit; None = non si sa. Letto come fa `leggi` (stessa codifica, stesso «�»),
+    così prima e dopo si confrontano alla pari."""
     try:
-        r = subprocess.run(['git', 'show', f'HEAD~1:{rel}'], cwd=progetto, capture_output=True, text=True, timeout=5)
+        r = subprocess.run(['git', 'show', f'HEAD~1:{rel}'], cwd=progetto, capture_output=True, text=True,
+                           encoding='utf-8', errors='replace', timeout=5)
     except (OSError, subprocess.TimeoutExpired):
         return None
     return r.stdout if not r.returncode else None
@@ -397,4 +401,9 @@ if __name__ == '__main__':
                 g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
         except Exception:  # noqa: BLE001
             pass
+        # Da hook un guasto non ferma mai la chat. Chiesto a mano o da un altro programma (--controlla, --aperte, --lotto)
+        # invece si dice e si esce con 3: zitto e 0 voleva dire «in ordine» senza aver controllato (C24 D8).
+        if any(a.startswith('--') for a in sys.argv[1:]):
+            print(f'PROMESSE: controllo non riuscito ({type(guasto).__name__}: {guasto})', file=sys.stderr)
+            sys.exit(3)
         sys.exit(0)
