@@ -1,10 +1,6 @@
-# Ultima risposta di Claude (23/12/2026 20:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 22:22 ora italiana)
 
-✅ FATTO
-- **Il ponte è corretto, in una copia di prova** (il ponte è il programma che dopo un riassunto rimette le tue parole esatte). Due cose cambiano per te:
-  - dopo un riassunto la chat riparte dall'ultima cosa che hai scritto, non da una vecchia di giorni;
-  - il ponte non salta più per tempo scaduto: da circa 30 secondi a 6-12, sul registro vero di questa chat.
-- L'aiutante ha anche smentito una mia idea con una misura, e ha scelto una strada migliore. La rileggo io prima di proportela.
-
-💡 PARERE
-- Nel kit non entra niente di questo senza il tuo sì: te lo chiedo insieme alle altre …
+⚠️ ATTENZIONE
+- **Le 17 promesse sono state controllate una per una.** 9 sono vere, rifatte oggi con la prova (4 le ho riprovate anch'io). 2 si vedono solo da un'altra chat o dal tuo computer, e la parte che si controlla da qui è a posto. **6 non erano finite** e le avevo chiuse lo stesso.
+- Le 6 non sono ancora riaperte nei file, e le 11 buone non sono ancora firmate: è il prossimo passo, prima di ogni altra cosa.
+- **Una cosa sbagliata che ti ho detto ieri sera** (23/12 19:47): «i numeri migliorano tutti». Non è vero per uno: il titolo della chat cambia ancora 92-95 volte al giorno, come …
