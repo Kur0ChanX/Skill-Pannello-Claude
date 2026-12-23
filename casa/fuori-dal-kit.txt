@@ -27,8 +27,10 @@ tools/giro-notte.py
 tools/test-giro-notte.py
 tools/test-ora-del-si.py
 tools/test-giro-momenti.py
+tools/test-giro-account.py
 tools/test-giro-arrivi.py
 tools/test-giro-da-solo.py
+tools/giro-momento-account.py
 tools/giro-momento-da-solo.py
 tools/giro-momento-domande.py
 tools/test-giro-domande.py
