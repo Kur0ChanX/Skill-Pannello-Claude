@@ -1,7 +1,8 @@
-# Ultima risposta di Claude (23/12/2026 19:08 ora italiana)
+# Ultima risposta di Claude (23/12/2026 19:57 ora italiana)
 
-Stesso lavoro (C24, voce «b 446 1»): è tornato l'aiutante della rilettura. Nei cambi del Kit 125 ha trovato 9 difetti, ognuno col comando che lo fa vedere; le prove del kit non ne vedevano nessuno. Il suo rapporto è salvato su GitHub. I comandi non li ho ancora rifatti io: lo faccio difetto per difetto, prima di correggere.
+Voce presa: «b 446 1» (le correzioni del Kit 125), quinto difetto su nove, corretto e salvato su GitHub.
 
-I due più seri, per quello che vedresti tu:
-- **Chiavi:** un file di chiavi rinominato può finire su GitHub senza avviso. È il controllo nuovo del 125; nel 124 quel controllo non c'era proprio.
-- **Copia di sicurezza:** se GitHub la rifiuta una volta, resta rifiutata per …
+✅ FATTO
+- **Cosa non andava:** il controllo delle promesse (quello che guarda se una cosa promessa a te è sparita dal «Da fare» senza essere chiusa) si spegneva da solo se nel file c'era una lettera accentata salvata nel modo vecchio. Non diceva niente e risultava «tutto in ordine».
+- **Adesso:** legge lo stesso e dice i difetti. Se il controllo si rompe per un altro motivo, lo dice invece di tacere.
+- **Prova:** 6 casi nuovi erano rossi col programma di prima e sono verdi adesso. Il …

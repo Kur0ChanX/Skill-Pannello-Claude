@@ -927,6 +927,12 @@ def scorta(gitdir, ruolo="principale", push=True):
     else:
         prima = locale or remota
         chiudi = da_chiudere(gitdir, ruolo, ramo, head, nome)
+    # C24 D2 (provato): la scorta che GitHub rifiuta per sempre (file troppo grande, chiave) restava genitore di ogni
+    # scorta dopo: anche tolto il file il commit rifiutato tornava dentro, e la scorta non arrivava mai più. La catena
+    # riparte dall'ultima arrivata; niente si perde: ogni scorta è la foto intera della cartella. Con un invio ancora in
+    # corso si aspetta il giro dopo (la scorta che sta partendo potrebbe arrivare, e questa non le starebbe sopra).
+    riparte = bool(prima) and rifiutata(gitdir) and not gia_spinta(gitdir, nome, prima) and not invio_in_corso(gitdir)
+    arrivata = ultima_arrivata(gitdir, nome) if riparte else ""
 
     indice = os.path.join(gitdir, "scorta-index")
     env = dict(os.environ, GIT_INDEX_FILE=indice)
@@ -972,7 +978,8 @@ def scorta(gitdir, ruolo="principale", push=True):
     albero = git("write-tree", env=env)
     if not albero:
         return
-    if prima and git("rev-parse", f"{prima}^{{tree}}") == albero and run("merge-base", "--is-ancestor", head, prima)[0] == 0:
+    if prima and git("rev-parse", f"{prima}^{{tree}}") == albero and run("merge-base", "--is-ancestor", head, prima)[0] == 0 \
+            and not (riparte and porta_non_arrivate(prima, head, arrivata)):
         if push and not gia_spinta(gitdir, nome, prima):  # C469 rapporto 12 voce 10: l'invio di prima era fallito
             lancia_spinta(prima, nome, chiudi)
         return  # niente di nuovo dall'ultima scorta
@@ -980,6 +987,8 @@ def scorta(gitdir, ruolo="principale", push=True):
             run("merge-base", "--is-ancestor", head, f"refs/remotes/origin/{ramo}")[0] == 0:
         return  # niente da salvare a parte: nessuna modifica e il ramo è già tutto su GitHub
     genitori = ["-p", head]
+    if riparte:
+        prima = arrivata
     if prima and run("merge-base", "--is-ancestor", prima, head)[0] != 0:
         genitori += ["-p", prima]
     if genitore_extra and genitore_extra != prima and run("merge-base", "--is-ancestor", genitore_extra, head)[0] != 0:
@@ -996,6 +1005,57 @@ def scorta(gitdir, ruolo="principale", push=True):
             f.write(nome + "\n")
     if push:  # in background: la risposta a Mario non aspetta la rete
         lancia_spinta(nuovo, nome, chiudi)
+
+
+def rifiutata(gitdir):
+    """L'ultimo invio della scorta è stato rifiutato da GitHub per sempre? (.git/scorta-ko, tolto dal primo invio riuscito)"""
+    try:
+        with open(os.path.join(gitdir, "scorta-ko"), encoding="utf-8") as f:
+            return bool(json.load(f)["definitivo"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def invio_in_corso(gitdir):
+    """Un invio della scorta sta girando adesso? (tiene il lucchetto di spingi). Dove il lucchetto non c'è, non si sa: no."""
+    try:
+        import fcntl
+        with open(os.path.join(gitdir, "scorta-spinta.lucchetto"), "a", encoding="utf-8") as lucchetto:
+            try:
+                fcntl.flock(lucchetto, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                return True
+            fcntl.flock(lucchetto, fcntl.LOCK_UN)
+    except (ImportError, OSError):
+        pass
+    return False
+
+
+def ultima_arrivata(gitdir, nome):
+    """L'ultima scorta con questo nome che è di sicuro su GitHub: il riferimento remoto o il segno dell'ultimo invio riuscito
+    (.git/scorta-spinta), la più nuova delle due; "" = nessuna."""
+    remota, spinta = git("rev-parse", "-q", "--verify", f"refs/remotes/origin/{nome}^{{commit}}"), ""
+    try:
+        with open(os.path.join(gitdir, "scorta-spinta"), encoding="utf-8") as f:
+            parti = f.read().split()
+        if len(parti) == 2 and parti[0] == nome:
+            spinta = git("rev-parse", "-q", "--verify", f"{parti[1]}^{{commit}}")
+    except OSError:
+        pass
+    if remota and spinta:
+        return remota if run("merge-base", "--is-ancestor", spinta, remota)[0] == 0 else spinta
+    return remota or spinta
+
+
+def porta_non_arrivate(scorta_fatta, head, arrivata):
+    """La scorta ha fra i genitori una scorta mai arrivata su GitHub? (un genitore che non sta né nel ramo né nell'ultima arrivata)"""
+    for g in git("rev-list", "--parents", "-n", "1", scorta_fatta).split()[1:]:
+        if run("merge-base", "--is-ancestor", g, head)[0] == 0:
+            continue
+        if arrivata and run("merge-base", "--is-ancestor", g, arrivata)[0] == 0:
+            continue
+        return True
+    return False
 
 
 def lancia_spinta(nuovo, nome, chiudi):
@@ -1111,7 +1171,8 @@ def avviso_non_arriva(gitdir):
             print(f"SCORTA NON ARRIVA SU GITHUB da {minuti} minuti (C21): "
                   + ("GitHub la rifiuta" if ko["definitivo"] else "l'invio non riesce") + f": {ko['perche']}. Il lavoro non ancora "
                   "salvato vive solo in questo contenitore: "
-                  + ("togli la causa (file troppo grande o con una chiave: fuori dalla cartella o in .gitignore), " if ko["definitivo"] else "")
+                  + ("togli la causa (file troppo grande o con una chiave: fuori dalla cartella o in .gitignore): dal messaggio "
+                     "dopo la scorta riparte da sola e questo avviso finisce; intanto " if ko["definitivo"] else "")
                   + "fai commit e push di quello che è pronto, e dillo a Mario se resta.")
     except (OSError, ValueError, KeyError, TypeError):
         pass
