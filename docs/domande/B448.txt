@@ -1,0 +1,8 @@
+❓ DOMANDE
+DOMANDA B448 🛑
+📌 Di cosa parliamo: come far arrivare il Kit 125 nei tuoi 5 progetti. A cosa serve: un aiutante ha rifatto l'arrivo del kit in progetti finti fermi al 123 e al 124. Il kit passa, ma non si installa da solo: una delle quattordici correzioni cambia la guardia (il controllo che ferma i comandi vietati), e per regola un cambio alla guardia aspetta il tuo sì in ogni progetto. Finché non lo dai, lì non si installa niente del kit.
+
+1 · Il Kit 125 esce senza il pezzo che cambia la guardia: arriva da solo in tutti i progetti. Quel pezzo (ferma un file di chiavi quando la chat lo sta per salvare a mano) esce nel kit dopo, insieme ai controlli della B447, con un giro solo di sì.
+2 · Il Kit 125 esce intero: in ognuno dei 5 progetti la chat ti chiede un sì prima di installarlo.
+
+💡 Consiglio: la 1, perché le chiavi restano comunque fuori dal salvataggio automatico (quel pezzo non tocca la guardia) e RVC si sblocca oggi senza altre domande.
