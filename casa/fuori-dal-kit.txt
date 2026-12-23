@@ -30,4 +30,5 @@ tools/test-giro-momenti.py
 tools/test-giro-arrivi.py
 tools/test-giro-da-solo.py
 tools/giro-momento-da-solo.py
+tools/giro-momento-domande.py
 tools/test-prove-nel-finto.py
