@@ -8,8 +8,8 @@ spec = importlib.util.spec_from_file_location('momenti', os.path.join(os.path.di
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 ARRIVA, AVVIO, storto, senza = m.giro.arriva_un_messaggio, m.giro.avvio, m.hook_storto, m.senza
-# Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
-APERTI = ('sola foto', 'permesso dato col tasto')
+# Guasti veri che aspettano ancora la loro correzione: qui il nome del messaggio, finché non entra.
+APERTI = ()
 
 
 def tipi(*nomi):
@@ -19,6 +19,9 @@ def tipi(*nomi):
 CASI = [
     (ARRIVA, 'com\'è', None, None, [x for x in m.giro.MESSAGGI if x[0] not in APERTI]),
     *((ARRIVA, f'guasto vero: {x}', None, f'messaggio {x}', tipi(x)) for x in APERTI),
+    (ARRIVA, 'foto senza traccia', storto('scorta.py', 'if dati.get("prompt") == "":', 'if False:'), 'nell\'archivio non c\'è', tipi('sola foto')),
+    (ARRIVA, 'permesso preso per Mario', storto('scorta.py', '"Permission granted for this exact command"', '"mai"'), 'passa per un messaggio di Mario',
+     tipi('permesso dato col tasto')),
     (ARRIVA, 'archivio spento', senza(r'scorta\.py" msg'), 'nell\'archivio non c\'è', tipi('semplice')),
     (ARRIVA, 'notifica presa per Mario', storto('scorta.py', '"<task-notification", ', ''), 'passa per un messaggio di Mario', tipi('sveglia')),
     (ARRIVA, 'altra chat presa per Mario', storto('da-solo.py', r'(?:<|\[', r'(?:\['), 'accende il «da solo»', tipi('girato da un\'altra chat')),

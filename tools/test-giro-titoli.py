@@ -9,7 +9,7 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 TITOLI, storto, senza = m.giro.MOMENTI['titoli'], m.hook_storto, m.senza
 # Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
-APERTI = ('due chat gemelle', 'spazi doppi')
+APERTI = ()
 TUTTI = ('chat nuova al posto della vecchia', 'due chat gemelle', 'forma storta', 'spazi doppi', 'troppo lungo', 'lavora e basta',
          'continua con la domanda aperta', 'giallo e poi verde', 'dopo il riassunto', 'chiusa', 'titoli di altre chat')
 CASI = [

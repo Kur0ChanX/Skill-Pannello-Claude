@@ -8,7 +8,8 @@ description: "Usala quando la chat lavora con Fable su un lavoro grande, a «pia
 Perché: Fable ragiona meglio ma costa di più; Opus esegue bene un piano chiaro. Il piano su GitHub è il ponte fra i due. **Prima la qualità, poi il risparmio** (Mario 12/11: «solo quando è possibile, salvaguardando sempre la lucidità, pensiero e codice»): un passo va a Opus solo se un suo errore farebbe diventare rossa una prova scritta; il resto lo esegue Fable. Il caso peggiore è «tutto Fable», come senza regola. Tre lucchetti perché chi esegue non cambi ciò che Fable ha pensato: **prima** il cancello (lettura a freddo), **durante** il sigillo, **dopo** il collaudo di Fable.
 
 ## Quando scatta
-- La chat lavora con Fable (lo dice l'hook del motore) all'inizio di un lavoro grande o vago, o Mario scrive «pensa con Fable» / «ultracode».
+- **Fable accesa, con qualsiasi impegno** (C22, Mario 23/12: «inizialmente si studia quello che può fare solo lui»). Prima domanda, sempre: cosa c'è qui che Opus non sa fare o farebbe male (ragionamento, piano, difetti che Opus non ha risolto)? Guardo TUTTA la coda della chat, non solo il lavoro di adesso: i passi 💎 aperti li elenca l'hook `piano.py` quando il motore diventa Fable (a mano: `python3 -I .claude/hooks/piano.py diamanti`). Faccio quelli, dal più rischioso; il resto va a Opus («Come passa a Opus»). Vale anche in «da solo»: prima i 💎, mai la prima voce semplice della coda.
+- Il piano a due tempi qui sotto: all'inizio di un lavoro grande o vago, o quando Mario scrive «pensa con Fable» / «ultracode».
 - Domanda, lettura o lavoro piccolo con Fable: rispondo e basta, niente piano (e in ultima riga «⚙️ Motore: torna a Opus · <impegno>», skill `nuova-funzione` «Motore giusto»). Lavoro da manovale con Fable in chat (modifiche, prove, ricerche nei file: più di 5 chiamate): aiutante Opus o `cercatore` con direttive precise, Fable pensa e controlla (Mario 21/12 «Fable ragiona in modo da architetto, Opus lavora da manovale»); sotto le 5 lo faccio io, l'aiutante costerebbe di più.
 - Un lavoro, un solo pensatore: il tempo 1 lo fa UNA chat. Prima di pensare guardo `docs/CHI-FA-COSA.md`; un'altra chat con lo stesso lavoro legge il piano e non rianalizza (E311).
 
@@ -18,9 +19,15 @@ Una domanda per passo: «se chi esegue sbaglia qui, una prova scritta da me dive
 - 🔧 meccanico: dentro «Già deciso» i dettagli non contano (rinomine, testi, prove di routine, foto): li sceglie Opus.
 - 💎 delicato: lo eseguo io, Fable. Vale almeno una: (a) la specifica esatta sarebbe lunga quanto il codice; (b) nessuna prova scritta dice se è giusto (testo di una regola, regole di accesso, parole che sono il prodotto); (c) dati veri, soldi o accessi dove l'errore fa danno prima che una prova diventi rossa; (d) difetto senza causa provata, che si capisce solo provando; (e) Opus lo ha già riportato in «❓ Per Fable». Nel passo: «perché: …».
 Tre esiti, scelti caso per caso e detti a Mario col perché:
-- **Resta a Fable**: tutti i passi sono 💎, o a Opus ne resterebbero meno di 3 (stima: sotto la mezz'ora; il cambio costerebbe più del risparmio). Niente lettura a freddo, sigillo né fermo: a piano scritto eseguo io, e lo dico in una riga («🧠 Questo lavoro resta a Fable: <perché>»).
-- **Misto**: eseguo i 💎, poi «piano pronto» per il resto.
+- **Resta a Fable**: tutti i passi sono 💎. Niente lettura a freddo, sigillo né fermo: a piano scritto eseguo io, e lo dico in una riga («🧠 Questo lavoro resta a Fable: <perché>»).
+- **Misto**: eseguo i 💎, poi il resto passa a Opus (sotto).
 - **Tutto a Opus**: nessun 💎.
+
+## Come passa a Opus
+(C22, Mario 23/12: «si ferma Fable e dice magari passa a Opus, oppure passa direttamente a Opus se puoi farlo. Scegli tu».)
+- **Da sola, subito**: fino a 5 passi 🧠 o 🔧, oppure Mario non c'è («da solo»: a gruppi di 5). Aiutante `Agent` con `model: opus`: legge solo il piano, fa i passi nominati come nel «Tempo 2» (punti 2-5), mai un 💎, mai i file che sto toccando io; un aiutante alla volta. Al ritorno guardo le differenze dei passi 🧠 e l'esito delle prove: è il collaudo. Perché: l'aiutante parte leggero, la chat non cambia motore e non rilegge tutto.
+- **Mi fermo**: più di 5 passi e Mario c'è → «piano pronto» (Tempo 1, punti 8 e 9): a Mario «metti Opus».
+- **Dentro un 💎**: cambio, prova e commit in un comando solo; le ricerche lunghe al `cercatore`. Misura 18-23/12: due terzi dei token riletti da Fable erano ricerche, salvataggi, prove e titoli.
 
 ## Tempo 1 · Fable pensa (codice dell'app solo nei passi 💎)
 1. Ora di fine dal tempo che dà Mario (ora italiana, `TZ=Europe/Rome date`); senza tempo detto: circa 1 ora.
@@ -40,7 +47,7 @@ Tre esiti, scelti caso per caso e detti a Mario col perché:
 4. Letture, `grep`, prove e comandi in sola lettura per verificare le ipotesi: sì. Codice dell'app: solo nei passi 💎 (punto 7).
 5. **Aiutanti Fable** (SOLO nel tempo 1: il caso «Fable solo col piano» della skill `chat-parallela` «Aiutanti»): agente `pensatore` (progetto senza: `Agent` tipo `Plan` con `model: fable`, e il rapporto lo salvo io subito), UNO per argomento indipendente, al massimo 6 per turno con Fable (tetto dell'hook `spreco-token.py`; altri argomenti nel turno dopo). Ognuno scrive SUBITO il suo rapporto in `archivio/<C>/rapporti/NN-<tema>.md` (cartella scritta nel brief; il commit lo faccio io: skill `chat-parallela` «Aiutanti») e mi risponde in 3 righe. I giudizi li dà solo Fable: un aiutante con un altro motore cerca e legge, non decide.
 6. **Salvo a ogni sezione finita** (commit e push, non alla fine) e aggiorno «Stato» in testa al piano. A ogni sezione finita chiudo il turno: Mario può fermarmi quando vuole.
-7. **Eseguo io i passi 💎**, a piano scritto: cambio, prova, commit e push, spunta e riga nel Diario, come nel tempo 2. Se un 💎 dipende da pochi passi piccoli di Opus, eseguo anche quelli. Resta aperto solo un 💎 che dipende da un passo lasciato a Opus (la «coda di Fable»). Un 💎 lo esegue la chat su Fable, non un aiutante Fable lanciato da una chat su Opus: `piano.py` guarda il motore della chat e nega quel push. Serve Fable per un 💎 e la chat è su Opus: a Mario «1 · rimetti Fable · 2 · scrivimi «tutto con Opus»».
+7. **Eseguo io i passi 💎**, a piano scritto: cambio, prova, commit e push, spunta e riga nel Diario, come nel tempo 2. Se un 💎 dipende da passi di Opus, prima li passo all'aiutante. Resta aperto solo un 💎 che dipende da un passo lasciato a Opus (la «coda di Fable»). Un 💎 lo esegue la chat su Fable, non un aiutante Fable lanciato da una chat su Opus: `piano.py` guarda il motore della chat e nega quel push. Serve Fable per un 💎 e la chat è su Opus: a Mario «1 · rimetti Fable · 2 · scrivimi «tutto con Opus»».
 8. **Cancello «piano pronto»** (tutto vero, sennò non lo dico):
    - pensieri difficili tutti chiusi; domande per Mario fatte (le 🛑 scritte sui passi che fermano);
    - ogni passo ha il segno (🧠, 🔧 o 💎), file, cambio, prova, «fatto quando», «dipende da»; i 💎 sono fatti, salvo la coda di Fable;
@@ -88,7 +95,7 @@ Le ultime tre sezioni sono aperte a chi esegue; tutto il resto è sigillato.
 - Copioni (Workflow): caso per caso, mai ereditati da una chat di prima (C483, skill `compattazione` «Avvio»); partono solo se Mario lo scrive in questa chat.
 - Stessa chat: **prima scrivi /compact, poi cambia motore**. Perché: il motore nuovo rilegge tutta la chat senza memoria veloce (Opus→Fable a 171k: 2,74 $ in una chiamata, C575 D13); dopo il riassunto rilegge poco. Vicino alla soglia: prima il riassunto (arriva da solo), poi il motore.
 - Soglia nel tempo 1 (piano senza sigillo): la chat si riassume e continua (Compattazione Ynoy); il file del lavoro nomina il piano col «Primo passo aperto». Chat nuova della catena (cambio account) con un altro motore: lo dice nella riga «🧠» e fa solo il lavoro che non aspetta Fable (skill `compattazione` «Avvio»).
-- Fable di nuovo a metà lavoro: tempo 1 corto, solo sui «❓ Per Fable», sulla coda di 💎 e sui passi che ne dipendono: se questi sono meno di 3 li eseguo io, sennò di nuovo «piano pronto». Se Opus ha già finito dei passi, prima il collaudo: lo faccio io in chat (niente aiutante), verdetto nel piano. Se cambio le parti pensate rifaccio il sigillo.
+- Fable di nuovo a metà lavoro: tempo 1 corto, solo sui «❓ Per Fable», sulla coda di 💎 ; i passi che ne dipendono come in «Come passa a Opus». Se Opus ha già finito dei passi, prima il collaudo: lo faccio io in chat (niente aiutante), verdetto nel piano. Se cambio le parti pensate rifaccio il sigillo.
 
 ## Titoli
 Tempo 1 «… · piano con Fable»; fermo «… · piano pronto» (giallo); tempo 2 «… · esegue il piano» (regola «Titoli»: 3 parole).

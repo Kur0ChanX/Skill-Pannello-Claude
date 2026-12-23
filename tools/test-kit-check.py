@@ -429,7 +429,13 @@ finally:
 # 14/12 (C6 voce 5): due funzioni con lo stesso nome nello stesso file → vale l'ultima e l'altra sparisce in silenzio
 # (spreco-token.py: una «ora_italiana» nuova copriva la vecchia e rompeva il conto dei blocchi). Nessun nome doppio.
 import ast, collections, glob
+# E99: nei progetti si guardano solo i file del kit (INSTALLATO.txt): per un file solo loro il kit si annullava. None = casa: tutti
+_lista = os.path.join(QUI, "..", "docs", "kit-progetto", "INSTALLATO.txt")
+DEL_KIT = {r.split(None, 2)[2].strip() for r in open(_lista, encoding="utf-8") if len(r.split(None, 2)) == 3
+           and not r.startswith("e3b0c442")} if os.path.isfile(_lista) and not os.path.isfile(os.path.join(QUI, "..", "casa", "elenco.txt")) else None  # e3b0c442 = tolto dal kit, tenuto dal progetto
 for p in sorted(glob.glob(os.path.join(QUI, "..", ".claude", "hooks", "*.py")) + glob.glob(os.path.join(QUI, "*.py"))):
+    if DEL_KIT is not None and os.path.relpath(p, os.path.join(QUI, "..")).replace(os.sep, "/") not in DEL_KIT:
+        continue
     with open(p, encoding="utf-8") as f:
         nomi = collections.Counter(n.name for n in ast.parse(f.read()).body
                                    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)))

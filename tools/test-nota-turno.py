@@ -147,6 +147,18 @@ s.loader.exec_module(nt)
 BREVE = ("**🔁 ANCORA APERTA · B16 · Pubblico il pannello con le domande da toccare?**\n- 1 · Sì, pubblicalo (consiglio)\n- 2 · Prima cambia qualcosa\n\n"
          "**🔁 ANCORA APERTA · B15 · dove vuoi la domanda.**\n- 21 · In fondo\n- 22 · Una volta")
 controlla(nt.ancora_aperte(GIT, P) == BREVE, "in breve: stessi numeri, senza pro e contro, senza quella già risposta", nt.ancora_aperte(GIT, P))
+json.dump({"testo": CHIESTA.replace("**DOMANDA B16 🛑 · Pubblico il pannello con le domande da toccare?**",
+           "**DOMANDA B16** (non è nella pagina «Da fare»: qui lo strumento manca)"), "segno": SEGNO}, open(os.path.join(GIT, "domande-ultime.json"), "w"))
+controlla("B16 · È la colonna Sessioni sul computer" in nt.ancora_aperte(GIT, P), "in fondo c'è di cosa parla, non «non è nella pagina»", nt.ancora_aperte(GIT, P))
+json.dump({"testo": CHIESTA, "segno": SEGNO}, open(os.path.join(GIT, "domande-ultime.json"), "w"))
+# 23/12: due domande aperte, la seconda già in forma breve: perdeva la testa e le sue scelte sembravano della prima
+DUE = ("❓ DOMANDE\n\nDOMANDA B16\n📌 Di cosa parliamo: " + "parola " * 20 + "fine.\n\n1 · Verde.\n2 · Blu.\n\n💡 Consiglio: la 2, perché si vede.\n\n"
+       "**🔁 ANCORA APERTA · B15 · dove vuoi la domanda**\n- 1 · In fondo (consiglio)\n- 2 · Una volta\n")
+json.dump({"testo": DUE, "segno": SEGNO}, open(os.path.join(GIT, "domande-ultime.json"), "w"))
+controlla(nt.ancora_aperte(GIT, P) == "**🔁 ANCORA APERTA · B16 · " + "parola " * 14 + "parola…**\n- 1 · Verde\n- 2 · Blu (consiglio)\n\n"
+          "**🔁 ANCORA APERTA · B15 · dove vuoi la domanda**\n- 1 · In fondo (consiglio)\n- 2 · Una volta",
+          "due domande, una già in breve: ognuna con la sua testa e il suo consiglio", nt.ancora_aperte(GIT, P))
+json.dump({"testo": CHIESTA, "segno": SEGNO}, open(os.path.join(GIT, "domande-ultime.json"), "w"))
 NUOVO = "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri."
 c, out, err = lancia("nota-turno", NUOVO + "\n\n───\n⚠️ Aspettano te: 1\n- Prova r1 · B16 · Pubblico · è in questa chat", "stop", extra=[*detto, SVEGLIA])
 controlla(c == 0 and "domanda-in-fondo" in open(NOTE).read() and "B16, B15" in open(NOTE).read(), "manca in fondo: nota (la lista non basta), mai un fermo", err)

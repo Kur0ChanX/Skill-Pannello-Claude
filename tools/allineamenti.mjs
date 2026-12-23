@@ -24,6 +24,7 @@
 // `allineamenti.py` prima che una foto dell'app parta verso Mario.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 // `dentroTesto` più largo di `dentro`: Chrome disegna le scritte su pixel interi, quindi la STESSA cifra centrata dal CSS
@@ -480,12 +481,24 @@ async function cerchia(page, problemi) {
   }, problemi);
 }
 
-// Browser del progetto (Playwright); se la sua versione non ha il browser scaricato, quello già nel contenitore cloud.
-export async function apriBrowser() {
-  let playwright;
-  try { playwright = await import('playwright'); } catch {
-    try { playwright = await import('@playwright/test'); } catch { throw new Error('Playwright non c\'è: npm i -D @playwright/test'); }
+// Playwright del progetto; se non c'è, quello installato per tutto il computer (nel contenitore cloud c'è già, ma
+// `import` non guarda lì: senza questo la misura non partiva mai nei progetti senza Playwright loro, C21-foto).
+async function trovaPlaywright() {
+  for (const nome of ['playwright', '@playwright/test']) {
+    try { return await import(nome); } catch { /* si prova il prossimo */ }
   }
+  const comuni = [...(process.env.NODE_PATH || '').split(path.delimiter), path.resolve(path.dirname(process.execPath), '..', 'lib', 'node_modules')];
+  for (const cartella of comuni.filter(Boolean)) {
+    for (const nome of ['playwright', '@playwright/test']) {
+      try { return createRequire(path.join(cartella, 'qui.js'))(path.join(cartella, nome)); } catch { /* si prova il prossimo */ }
+    }
+  }
+  throw new Error('Playwright non c\'è: npm i -D @playwright/test');
+}
+
+// Browser di Playwright; se la sua versione non ha il browser scaricato, quello già nel contenitore cloud.
+export async function apriBrowser() {
+  const playwright = await trovaPlaywright();
   try { return await playwright.chromium.launch(); } catch (e) {
     if (fs.existsSync('/opt/pw-browsers/chromium')) return playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     throw new Error(`Browser non trovato: ${String(e.message).split('\n')[0]}`);

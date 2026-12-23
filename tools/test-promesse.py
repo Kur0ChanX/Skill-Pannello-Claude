@@ -259,4 +259,35 @@ controlla(r.returncode == 0 and "1 messaggi di Mario senza un esito scritto" in 
 controlla(sorted(os.listdir(os.path.join(p, "docs", "richieste"))) == ["inizio-01PROVA00000.txt"], "C16: lo Stop non scrive file")
 shutil.rmtree(p)
 
+# C21: l'ultimo commit toglie una promessa da Da fare, o la chiude in un elenco: --controlla lo dice (il commit lo rilancia)
+VOCE = "| %s | **%s** 👁 Lo vedi: apri la pagina → in alto → il tasto · prova: foto | bassa |\n"
+TESTA = "# Da fare\n\n| N. | Cosa | Priorità |\n|---|---|---|\n"
+
+
+def dopo_il_commit(prima, poi, finite_prima, finite_poi):
+    p = progetto(TESTA + prima, finite_prima)
+    shutil.rmtree(os.path.join(p, ".git"))
+    for giro, (fare, finite) in enumerate(((None, None), (TESTA + poi, finite_poi))):
+        for rel, testo in (("DA-FARE.md", fare), ("DA-FARE-FATTE.md", finite)):
+            if testo is not None:
+                with open(os.path.join(p, "docs", rel), "w", encoding="utf-8") as fh:
+                    fh.write(testo)
+        for cosa in (["init", "-q"] if not giro else ["status"], ["add", "-A"], ["-c", "user.name=p", "-c", "user.email=p@p.invalid", "-c", "commit.gpgsign=false",
+                     "-c", "core.hooksPath=/dev/null", "commit", "-q", "--allow-empty", "-m", "x"]):
+            subprocess.run(["git", "-C", p, *cosa], check=True, capture_output=True)
+    r = lancia(p, "--controlla")
+    shutil.rmtree(p)
+    return r.returncode, r.stdout
+
+
+UNO, DUE, F = VOCE % ("C410", "Il tasto nuovo della pagina"), VOCE % ("C411", "La foto grande in alto"), "# Fatte\n\n- 01/01 · C1 · vecchia 👁 Lo vedi: là\n"
+SENZA, CON = "- C410 · **Il tasto nuovo della pagina** 👁 Lo vedi: là · ✅ fatta\n", "- C410 · **Il tasto nuovo** 👁 Visto da Claude: 23/12 · archivio/C4/a.png\n"
+for nome, poi, finite, atteso in (
+        ("niente tolto, le finite vecchie non contano", UNO + DUE, F, ""), ("tolta senza una riga", DUE, F, "C410: promessa tolta"),
+        ("chiusa in un elenco senza prova", DUE, F + SENZA, "Il tasto nuovo"), ("chiusa in un elenco con la prova", DUE, F + CON, ""),
+        ("numero cambiato, stessa promessa", DUE + UNO.replace("C410", "C499"), F, ""), ("prova con un commit a 7 cifre", DUE, F + CON.replace("archivio/C4/a.png", "commit a70bd30"), ""), ("altre voci chiuse in una riga sola", "", F + "- Chiuse insieme (sì di Mario): C410, C411\n", ""),
+        ("C41 non è C410", "", F + "- Chiuse insieme: C41, C411\n", "C410: promessa tolta")):
+    rc, out = dopo_il_commit(UNO + DUE, poi, F, finite)
+    controlla(rc == (1 if atteso else 0) and atteso in out, f"C21: promesse nell'ultimo commit: {nome}", out)
+
 print(f"test-promesse: {ok_n} controlli ok")

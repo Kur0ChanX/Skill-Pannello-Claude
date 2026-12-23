@@ -4,6 +4,7 @@
 # capo, trova le cose che nessun elenco tiene ed è muto quando è tutto a posto. Progetto finto.
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -84,6 +85,17 @@ with tempfile.TemporaryDirectory() as d:
     controlla(manda('ciao', '2026-12-24') == '' and not ricordo(), 'gli avvisi non hanno consumato la volta di Mario')
 
     controlla(buchi() == 'Niente buchi.', 'nessun buco')
+    for n in (7, 8, 9, 10):  # B7 aspetta ancora; le altre no
+        scrivi(d, f'docs/domande/B{n}.txt', f'DOMANDA B{n}')
+    controlla('B8, B9, B10' in buchi() and 'B7' not in buchi(), 'domande tolte senza risposta: si dicono, quella che aspetta no')
+    scrivi(d, 'archivio/messaggi-mario/2026-12.md', '## 2026-12-20 10:00 · x\nb8 1 e poi metti la foto\n')
+    scrivi(d, 'docs/DA-FARE-FATTE.md', '# Fatte\n- B9 superata: il bordo non c\'è più\n')
+    controlla('B10' in buchi() and not re.search(r'B8|B9', buchi()), 'risposta di Mario o «superata»: chiuse')
+    scrivi(d, 'docs/lavori-in-corso/C6-pannello.md', '# C6\nB10 = 2 (Mario 20/12)\n')
+    controlla('B10' not in buchi(), 'scelta scritta nel file del lavoro: chiusa')
+    for x in ('docs/domande', 'archivio', 'docs/DA-FARE-FATTE.md', 'docs/lavori-in-corso/C6-pannello.md'):
+        x = os.path.join(d, x)
+        shutil.rmtree(x) if os.path.isdir(x) else os.remove(x)
     scrivi(d, 'docs/DA-FARE.md', MALATO)
     scrivi(d, 'docs/lavori-in-corso/C9-perso.md', '# C9 · Perso\n')
     scrivi(d, 'proposte/in-attesa/2026-12-20-C6-rami.md', 'pronta')

@@ -22,6 +22,10 @@ def controlla(cond, nome, extra=""):
 with open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8") as f:
     impostazioni = json.load(f)
 
+# E99: nei progetti si guardano solo i file del kit (INSTALLATO.txt): per un file solo loro il kit si annullava. None = casa: tutti
+_lista = os.path.join(QUI, "docs", "kit-progetto", "INSTALLATO.txt")
+DEL_KIT = {r.split(None, 2)[2].strip() for r in open(_lista, encoding="utf-8") if len(r.split(None, 2)) == 3
+           and not r.startswith("e3b0c442")} if os.path.isfile(_lista) and not os.path.isfile(os.path.join(QUI, "casa", "elenco.txt")) else None  # e3b0c442 = tolto dal kit, tenuto dal progetto
 comandi = []  # (evento, file, argomenti, tempo massimo)
 for evento, gruppi in impostazioni.get("hooks", {}).items():
     for g in gruppi:
@@ -29,7 +33,7 @@ for evento, gruppi in impostazioni.get("hooks", {}).items():
             c = h.get("command", "")
             m = re.search(r'hooks/([\w-]+\.py)"?((?:\s+[a-zA-Z][\w-]*)*)', c)
             controlla(bool(m), f"{evento}: comando senza file .py riconoscibile", c)
-            if m:
+            if m and (DEL_KIT is None or f".claude/hooks/{m.group(1)}" in DEL_KIT):
                 # Kit 79 (B334 punto 21): forma «f=".../x.py"; [ -f "$f" ] || exit 1; python3 -I "$f" stop»: argomenti dopo "$f"
                 a = re.search(r'"\$f"((?:\s+[a-zA-Z][\w-]*)*)', c) if '"$f"' in c else m
                 comandi.append((evento, m.group(1), shlex.split(a.group(a.lastindex)), int(h.get("timeout") or 60)))
@@ -55,7 +59,7 @@ for riga in righe_guardia:
     finally:
         shutil.rmtree(finta, ignore_errors=True)
 
-presenti = sorted(f for f in os.listdir(HOOKS) if f.endswith(".py"))
+presenti = sorted(f for f in os.listdir(HOOKS) if f.endswith(".py") and (DEL_KIT is None or f".claude/hooks/{f}" in DEL_KIT))
 usati = {c[1] for c in comandi}
 def importato(f):
     """C504: un modulo comune (es. modulo_comune.py) è vivo se lo importa un hook collegato."""

@@ -9,7 +9,7 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 MOTORE, storto, senza = m.giro.MOMENTI['cambio di motore'], m.hook_storto, m.senza
 # Guasto vero trovato dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
-APERTI = ('motore di ripiego',)
+APERTI = ()
 TUTTI = ('da Fable a Opus', 'passo delicato', 'voce di altri', 'solo Fable sigilla', 'esegue Fable', 'motore di ripiego', 'cambio a metà', 'memoria persa',
          'aiutanti')
 CASI = [

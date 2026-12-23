@@ -96,7 +96,7 @@ CHIEDE = re.compile(r"^\s*(?:ma\s+)?(?:cosa|che\s+cosa|come\s+mai|dove|quale|qua
 CORTA = 7
 RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:B\d+\s*[:.]?\s*)?\d+\b|^\s*📮", I)
 SALUTO = re.compile(r"^\W*(?:ok|okay|grazie|ok grazie|fatto|fatto salvato|sì|si|no|va bene|perfetto|bene)\W*$", I)
-SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod )")
+SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod |Permission granted for this exact command)")
 
 # Blocco che chiede a Mario, solo come intestazione a inizio riga (C9, difetto C). Riga uguale in spreco-token.py
 # (prova B4 di tools/test-spreco-token.py). da-solo non lo usa per fermare: dal 21/12 ferma solo il blocco ❓ DOMANDE
@@ -195,6 +195,60 @@ def leggi(f):
         return {}
 
 
+def memoria(dati, f):
+    """La memoria del modo; se il contenitore è nuovo e non c'è più, rifatta dal registro della chat (C21, giro del kit 23/12: di
+    notte il contenitore moriva, la sveglia lo riapriva e il modo era spento senza una parola)."""
+    if os.path.exists(f) or str(dati.get("session_id")) not in os.path.basename(str(dati.get("transcript_path"))):
+        return leggi(f)  # il registro di un'altra sessione non conta: ogni chat ha il suo ordine
+    try:
+        s = dal_registro(dati["transcript_path"], adesso(), "prompt" in dati)
+        if s:
+            if not s.get("attivo"):
+                dal_piano(s, voce_del_piano(dati), adesso())
+            scrivi(f, s)
+        return s
+    except Exception:
+        return {}  # senza registro è una chat che comincia adesso
+
+
+def dal_registro(percorso, ora, comincia):
+    """Le ultime 24 ore della chat rilette in fila: i messaggi di Mario, le ripartenze dopo l'ultimo, se una mia domanda lo aspetta.
+    comincia = un turno comincia adesso: l'ultimo del registro è finito, anche se il messaggio nuovo non c'è ancora scritto."""
+    s, inizio, chiave, testi, sveglia = {}, None, None, [], False
+    da = (ora - D.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M")
+
+    def finito(s):
+        if inizio == "sveglia" and testi:
+            s = dict(s, giri=s.get("giri", 0) + 1, contato=chiave)
+        return dict(s, in_attesa=True) if s and testi and not sveglia and aspetta_mario(testi) else s
+    with open(percorso, encoding="utf-8", errors="replace") as h:
+        for r in h:
+            q = re.search(r'"timestamp": ?"(\d{4}-\d\d-\d\dT\d\d:\d\d)', r[-400:]) or re.search(r'"timestamp": ?"(\d{4}-\d\d-\d\dT\d\d:\d\d)', r)
+            if not q or q[1] < da or not ('"user"' in r or '"assistant"' in r or "queued_command" in r):
+                continue
+            d = jl(r)
+            quando, a = data(d.get("timestamp")) or ora, d.get("attachment") or {}
+            if d.get("isSidechain"):
+                continue
+            if a.get("type") == "queued_command":
+                if (a.get("origin") or {}).get("kind") == "human":
+                    s, testi = applica(s, testo_di(a.get("prompt")), quando), []
+                continue
+            tipo = inizio_turno(d)
+            if tipo:  # il turno di prima è finito: adesso si sa com'è andato
+                s = finito(s)
+                inizio, chiave, testi, sveglia = tipo, str(d.get("uuid") or d.get("timestamp") or ""), [], False
+                if tipo == "mario":
+                    s = applica(s, testo_di(d["message"].get("content")).strip() or "ok", quando)
+            elif d.get("type") == "assistant":
+                for x in d.get("message", {}).get("content", []):
+                    if x.get("type") == "text" and x.get("text", "").strip():
+                        testi.append(x["text"])
+                    elif x.get("type") == "tool_use" and x.get("name") in SVEGLIA_NOMI:
+                        sveglia = True
+    return finito(s) if comincia else s
+
+
 def scrivi(f, s):
     if os.environ.get("DA_SOLO_GUARDA") == "1":  # tools/fine-turno.py chiede prima del messaggio: guarda e non tocca
         return
@@ -291,7 +345,7 @@ def acceso(s, ora):
 def acceso_ora(dati):
     """Il modo è acceso adesso in questa chat? Lo chiedono spreco-token.py, domande-chiare.py e tools/fine-turno.py."""
     f = file_memoria(dati)
-    return bool(f) and acceso(leggi(f), adesso())
+    return bool(f) and acceso(memoria(dati, f), adesso())
 
 
 def sveglia_arrivata(testo):
@@ -329,7 +383,7 @@ def solo_codice(dati):
 def e_la_sveglia(dati):
     """Una domanda rifatta o la lista «aperte» non fermano chi stava lavorando da solo."""
     f = file_memoria(dati)
-    s = leggi(f) if f else None
+    s = memoria(dati, f) if f else None
     if s and acceso(s, adesso()) and not s.get("in_attesa"):
         return f"\n\n{SEGNO} acceso: PRIMA del messaggio la sveglia (send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»)."
     return ""
@@ -363,7 +417,7 @@ def su_prompt(dati):
     f = file_memoria(dati)
     if not f:
         return 0
-    s, ora = leggi(f), adesso()
+    s, ora = memoria(dati, f), adesso()
     p = str(dati.get("prompt", ""))
     if sveglia_arrivata(p):  # ripartenza: dice se è l'ultima o se il modo è chiuso (C9, difetto G)
         if not s:
@@ -577,7 +631,7 @@ def decidi(dati):
     f = file_memoria(dati)
     if not f:
         return ""
-    s, ora = leggi(f), adesso()
+    s, ora = memoria(dati, f), adesso()
     prima = json.dumps(s, sort_keys=True)
     righe, inizio, chiave = turno(dati["transcript_path"])
     aperti = dict(s.get("aperti") or {})  # lavori in sottofondo: id → ora del lancio (anche fra un turno e l'altro)
@@ -688,7 +742,7 @@ def decidi(dati):
     if voce and lavoro_finito(testi) and acceso(s, ora) and libera:  # una voce libera nel piano: il lavoro non è finito
         scrivi(f, s)
         return (f"{SEGNO}: «LAVORO FINITO» non è vero, nel piano c'è una voce da fare senza Mario: {voce}. Metti la sveglia "
-                f"(send_later, delay_minutes 1, messaggio «da solo, piano: {voce}») e chiudi con UNA riga. Se non si può "
+                f"(send_later, delay_minutes 1, messaggio «da solo, piano: {voce}») e chiudi con UNA riga e il FONDO di tools/fine-turno.py. Se non si può "
                 f"fare adesso, scrivi perché nel piano: `richieste.py riga … aspetta` (Mario) o `dopo` (un'altra voce).")
     if voce and testi and acceso(s, ora) and not s.get("in_attesa") and not in_volo(s, ora) \
             and (decisiva(testi) or domanda_nuova(testi[-1])):
@@ -696,7 +750,7 @@ def decidi(dati):
         scrivi(f, s)
         return (f"{SEGNO}: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: {voce}. "
                 f"La domanda resta scritta in «Aspetta Mario» e gliela rifai quando il lavoro libero è finito. Metti la sveglia "
-                f"(send_later, delay_minutes 1, messaggio «da solo, piano: {voce}») e chiudi con UNA riga. Se quella voce aspetta "
+                f"(send_later, delay_minutes 1, messaggio «da solo, piano: {voce}») e chiudi con UNA riga e il FONDO di tools/fine-turno.py. Se quella voce aspetta "
                 f"la risposta, scrivilo nel piano: `richieste.py riga … aspetta` (Mario) o `dopo` (un'altra voce).")
     if lavoro_finito(testi) and cercato(testi):
         s["finito"] = True  # vale fino al prossimo messaggio di Mario (applica lo azzera)
@@ -730,7 +784,7 @@ def decidi(dati):
                 f"Mario o di Fable>».")
     return (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(s))} ({chi_lo_vuole(s)}), "
             f"ripartenze {s.get('giri', 0)} di {MAX_GIRI}: manca la sveglia per ripartire. Metti send_later "
-            f"(delay_minutes 1, messaggio «{f'da solo, piano: {voce}' if voce else SVEGLIA_TESTO}»), poi chiudi con UNA riga, senza ripetere il messaggio. "
+            f"(delay_minutes 1, messaggio «{f'da solo, piano: {voce}' if voce else SVEGLIA_TESTO}»), poi chiudi con UNA riga e il FONDO di tools/fine-turno.py, senza ripetere il messaggio. "
             f"Un 👉 DA FARE TU resta in sospeso e la sveglia va messa lo stesso. Niente sveglia solo se nel messaggio finale fai "
             f"TU una domanda a Mario (❓ DOMANDE o 🛑 nuova) o, se è tutto finito, con «LAVORO FINITO» nell'ultima riga.")
 

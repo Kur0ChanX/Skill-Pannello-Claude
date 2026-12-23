@@ -146,6 +146,11 @@ for nome, testo in (("la vecchia è nel fondo", DOMANDA + "\nDOMANDA B78" + FOND
                     ("la vecchia nominata nel testo", "Come la B77.\n\n" + DOMANDA + "\nDOMANDA B78")):
     c, err = stop(testo, GIALLO, progetto=DI_IERI)
     controlla(c == 2 and "Aspetta Mario" in err, f"G2-13: domanda nuova senza riga, {nome}: ferma", err)
+# Giro del kit 23/12: la riga di oggi di un'altra domanda (o di un'altra chat) non vale per una domanda nuova col suo numero
+c, err = stop(DOMANDA + "\nDOMANDA B78", GIALLO)
+controlla(c == 2 and "Aspetta Mario" in err, "domanda numerata senza la sua riga, ma con una riga di oggi di un'altra: ferma", err)
+c, err = stop(DOMANDA, GIALLO)
+controlla("Aspetta Mario" not in err, "domanda senza numero con la riga di oggi: passa come prima", err)
 c, err = stop("✅ FATTO\n- cosa\n\n❓ DOMANDE\nDOMANDA B77 · 🔁 te la ripropongo\n🛑 decisiva\n1 · sì\n2 · no", GIALLO, progetto=DI_IERI)
 controlla("Aspetta Mario" not in err, "G2-13: solo la vecchia riproposta: passa", err)
 c, _ = stop(SOLO, [CHIESTA, utente("ciao"), titolo("🟡 🧪 Principale 1 ❓2 · Planner colori"), esito()])
@@ -296,6 +301,12 @@ c, err = stop_di("cse_SCONOSCIUTA", "📗 🧪 Casa del Kit r7 · lavoro")
 controlla(c == 2 and "Casa del Kit r7 ❓1 · lavoro" in err, "D3: chat che il contatore non conosce, titolo r7: da r1 a r7, la r8 no: ❓1", err)
 c, err = stop_di("cse_ROTTA", "📗 🧪 Casa del Kit r8 · lavoro")
 controlla(c == 2 and "Casa del Kit r8 ❓2 · lavoro" in err, "D3: contatore con dati rotti: come senza contatore (da r1 a r8): ❓2", err)
+with open(os.path.join(RIASS, ".claude", "riassunti", "Casa-del-Kit.json"), "w", encoding="utf-8") as f:
+    f.write('{"r": 8, "prossima": null, "sessioni": {"VECCHIA": {"base": 6, "r": 8, "salti": [7]}, "EREDE": {"base": 7, "r": 7}}}')
+c, err = stop_di("cse_VECCHIA", "📗 🧪 Casa del Kit r8 · lavoro")
+controlla(c == 2 and "Casa del Kit r8 ❓1 · lavoro" in err, "giro 23/12: la r7 è dell'erede («salti»): alla vecchia conta solo la r8: ❓1", err)
+c, err = stop_di("cse_EREDE", "📗 🧪 Casa del Kit r7 · lavoro")
+controlla(c == 2 and "Casa del Kit r7 ❓1 · lavoro" in err, "giro 23/12: all'erede conta solo la sua r7: ❓1", err)
 # B48 (Mario 20/11 00:22, Codice 33): contano solo le righe di QUESTA sessione (nome E numero), mai quelle ereditate.
 EREDI = os.path.join(TMP, "ereditate")
 os.makedirs(os.path.join(EREDI, "docs"), exist_ok=True)
