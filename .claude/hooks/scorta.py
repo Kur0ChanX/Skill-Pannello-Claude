@@ -321,12 +321,15 @@ FERMA = "-ferma-"  # C276: <scorta>-ferma-<AAAAMMGG-HHMMSS>-<xxxx>, il ramo a pa
 CHIUSA = "Scorta a parte chiusa"  # inizio del commit che chiude un ramo a parte (lo legge anche avvio-check.py)
 
 
-def togli_segreti(testo):
+def togli_segreti(testo, lunghe=True):
+    """lunghe=False per il testo di git: lì le parole lunghe con lettere e cifre sono nomi di rami e impronte dei commit."""
     for nome, valore in os.environ.items():  # i valori segreti dell'ambiente, se Mario li incolla in chat
         if NOMI_SEGRETI.search(nome) and len(valore) >= 12 and valore in testo:
             testo = testo.replace(valore, TOLTO)
     for p in SEGRETI:
         testo = p.sub(TOLTO, testo)
+    if not lunghe:
+        return re.sub(r"(\w+://)[^/\s@]+@", r"\1", testo)  # utente e password dentro un indirizzo
     for p in PERSONALI:
         testo = p.sub(PERSONALE, testo)
     return GETTONE.sub(lambda m: TOLTO if re.search(r"\d", m.group()) and re.search(r"[A-Za-z]", m.group())
@@ -1075,9 +1078,16 @@ def chiudi_a_parte(nome, punta):
         os.remove(os.path.join(gitdir, "scorta-a-parte"))  # se si ferma di nuovo, apre un ramo a parte nuovo
 
 
+# C24 (23/12, visto dal vivo): l'allarme nasce dal FATTO «la scorta non è su GitHub», non dall'errore di un invio. Subito si
+# dice solo ciò che riprovare non cura (GitHub rifiuta il contenuto o il permesso); il resto (rete, due invii insieme,
+# GitHub che inciampa, errori mai visti) si riprova, e si dice se dura.
+DEFINITIVO = re.compile(r"(?i)\bGH0\d\d\b|file size limit|rule violations|push protection|\bsecrets?\b|\b403\b|"
+                        r"permission[^\n]*denied|not granted|protected branch")
+ATTESA = 900  # secondi: un invio che non riesce per poco non si dice, il giro dopo lo rimanda
+
+
 def segna_non_arriva(gitdir, errore):
-    """C21: la scorta non è arrivata. In .git/scorta-ko da quando e perché, finché un invio riesce."""
-    rete = re.search(r"(?i)could not resolve|couldn't connect|failed to connect|timed out|timeout|connection|unable to access(?!.*403)", errore)
+    """La scorta non è su GitHub: in .git/scorta-ko da quando, la riga di git, e se riprovare non serve. Finché un invio riesce."""
     righe = [r for r in (x.strip() for x in errore.split("\n")) if r]
     dette = [r for r in righe if re.search(r"(?i)^remote:.*\w|error|rejected|denied|403", r)] or righe
     segno = os.path.join(gitdir, "scorta-ko")
@@ -1087,10 +1097,8 @@ def segna_non_arriva(gitdir, errore):
     except (OSError, ValueError, KeyError, TypeError):
         da = time.time()
     with open(segno, "w", encoding="utf-8") as f:
-        json.dump({"da": da, "rete": bool(rete), "perche": togli_segreti(re.sub(r"^remote:\s*", "", dette[0]) if dette else "")[:200]}, f)
-
-
-ATTESA_RETE = 900  # secondi: la rete che manca per poco non si dice, torna da sola
+        json.dump({"da": da, "definitivo": bool(DEFINITIVO.search(errore)),
+                   "perche": togli_segreti(re.sub(r"^remote:\s*", "", dette[0]) if dette else "", lunghe=False)[:200]}, f)
 
 
 def avviso_non_arriva(gitdir):
@@ -1098,12 +1106,13 @@ def avviso_non_arriva(gitdir):
     try:
         with open(os.path.join(gitdir, "scorta-ko"), encoding="utf-8") as f:
             ko = json.load(f)
-        if not ko["rete"] or time.time() - ko["da"] > ATTESA_RETE:
+        if ko["definitivo"] or time.time() - ko["da"] > ATTESA:
             minuti = int((time.time() - ko["da"]) // 60)
             print(f"SCORTA NON ARRIVA SU GITHUB da {minuti} minuti (C21): "
-                  f"{'GitHub non risponde' if ko['rete'] else 'GitHub la rifiuta'}: {ko['perche']}. Il lavoro non ancora salvato vive "
-                  "solo in questo contenitore: togli la causa (file troppo grande o con una chiave: fuori dalla cartella o in "
-                  ".gitignore), fai commit e push di quello che è pronto, e dillo a Mario se resta.")
+                  + ("GitHub la rifiuta" if ko["definitivo"] else "l'invio non riesce") + f": {ko['perche']}. Il lavoro non ancora "
+                  "salvato vive solo in questo contenitore: "
+                  + ("togli la causa (file troppo grande o con una chiave: fuori dalla cartella o in .gitignore), " if ko["definitivo"] else "")
+                  + "fai commit e push di quello che è pronto, e dillo a Mario se resta.")
     except (OSError, ValueError, KeyError, TypeError):
         pass
     try:
@@ -1120,37 +1129,52 @@ def avviso_non_arriva(gitdir):
         pass
 
 
-def spingi(nuovo, nome, *chiudi):
+def manda(nuovo, nome):
+    """Un invio. → (andato, cosa dice git)"""
     try:
         r = subprocess.run(["git", "push", "-q", "origin", f"{nuovo}:refs/heads/{nome}"], capture_output=True, text=True,
                            errors="replace", timeout=50, cwd=CWD)
-        andato, errore = r.returncode == 0, r.stderr
+        return r.returncode == 0, r.stderr
     except Exception as e:  # noqa: BLE001 — tempo scaduto compreso
-        andato, errore = False, f"{type(e).__name__}: timed out"
+        return False, f"{type(e).__name__}: timed out"
+
+
+def spingi(nuovo, nome, *chiudi):
     gitdir = git("rev-parse", "--absolute-git-dir")
-    if gitdir and not andato and not re.search(r"non-fast-forward|fetch first", errore):
-        segna_non_arriva(gitdir, errore)
-    if andato:
-        if gitdir and os.path.exists(os.path.join(gitdir, "scorta-ko")):
-            os.remove(os.path.join(gitdir, "scorta-ko"))
-        if gitdir:  # C469 rapporto 12 voce 10: l'ultimo invio riuscito
-            with open(os.path.join(gitdir, "scorta-spinta"), "w", encoding="utf-8") as f:
-                f.write(f"{nome} {nuovo}\n")
-        for voce in chiudi:  # C276: la scorta normale è ripartita, i rami a parte si chiudono
-            chiudi_a_parte(*voce.split("=", 1))
+    if not gitdir:
         return
-    # push non in avanti: qualcun altro ha scritto nella stessa scorta (un altro contenitore o un ruolo sbagliato).
-    # C252: niente unione col proprio albero (copriva i suoi file, E154) e mai push forzato: si ferma e lo dice.
-    if run("fetch", "-q", "origin", f"+refs/heads/{nome}:refs/remotes/origin/{nome}", timeout=30)[0]:
-        return
-    altra = git("rev-parse", "-q", "--verify", f"refs/remotes/origin/{nome}")
-    if not altra or run("merge-base", "--is-ancestor", altra, nuovo)[0] == 0:
-        return
-    if run("merge-base", "--is-ancestor", nuovo, altra)[0] == 0:
-        return  # su GitHub c'è già una scorta più nuova di questa chat (due push partiti insieme)
-    gitdir = git("rev-parse", "--absolute-git-dir")
-    if gitdir:
-        segna_ferma(gitdir, nome, altra)
+    ko = os.path.join(gitdir, "scorta-ko")
+    with open(os.path.join(gitdir, "scorta-spinta.lucchetto"), "a", encoding="utf-8") as lucchetto:
+        try:  # un invio per volta: due partiti insieme si contendono il riferimento e GitHub ne rifiuta uno («cannot lock ref»)
+            import fcntl
+            fcntl.flock(lucchetto, fcntl.LOCK_EX)
+        except (ImportError, OSError):
+            pass
+        andato, errore = manda(nuovo, nome)
+        if not andato and not DEFINITIVO.search(errore):
+            # perché non è andato lo dice GitHub, non l'errore: cosa c'è là adesso? (Senza risposta non si riprova: è la rete.)
+            if run("fetch", "-q", "origin", f"+refs/heads/{nome}:refs/remotes/origin/{nome}", timeout=30)[0] == 0:
+                altra = git("rev-parse", "-q", "--verify", f"refs/remotes/origin/{nome}")
+                if altra and run("merge-base", "--is-ancestor", nuovo, altra)[0] == 0:
+                    if os.path.exists(ko):  # è già là, da sola o dentro una scorta più nuova di questa chat
+                        os.remove(ko)
+                    return
+                if altra and run("merge-base", "--is-ancestor", altra, nuovo)[0] != 0:
+                    # qualcun altro ha scritto nella stessa scorta (un altro contenitore o un ruolo sbagliato). C252: niente
+                    # unione col proprio albero (copriva i suoi file, E154) e mai push forzato: si ferma e lo dice.
+                    segna_ferma(gitdir, nome, altra)
+                    return
+                time.sleep(2)
+                andato, errore = manda(nuovo, nome)  # si poteva andare avanti: era un inciampo, basta il secondo tentativo
+        if not andato:
+            segna_non_arriva(gitdir, errore)
+            return
+        if os.path.exists(ko):
+            os.remove(ko)
+        with open(os.path.join(gitdir, "scorta-spinta"), "w", encoding="utf-8") as f:  # C469 rapporto 12 voce 10: l'ultimo invio riuscito
+            f.write(f"{nome} {nuovo}\n")
+    for voce in chiudi:  # C276: la scorta normale è ripartita, i rami a parte si chiudono
+        chiudi_a_parte(*voce.split("=", 1))
 
 
 PAUSA_TOOL = 120  # secondi minimi tra due scorte a metà risposta

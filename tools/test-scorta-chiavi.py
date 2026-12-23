@@ -118,14 +118,61 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     os.remove(gancio)
     hook('scorta.py', 'stop')
     controlla(aspetta(False) and 'NON ARRIVA' not in hook('scorta.py', 'msg', prompt='ok'), 'torna a funzionare: avviso finito')
+    # C24 (23/12, visto dal vivo: 113 prove verdi e l'allarme scattava a vuoto): l'allarme nasce dal FATTO «la scorta non è su
+    # GitHub», non dall'errore di un invio. Un inciampo si riprova; si dice subito solo ciò che riprovare non cura.
+    def fermi():
+        """Aspetta che nessun invio sia in corso: chi manda tiene il lucchetto."""
+        import fcntl
+        time.sleep(1)
+        with open(os.path.join(r, '.git', 'scorta-spinta.lucchetto'), 'a') as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+
+    def gancio_che(testo):
+        scrivi(origine, 'hooks/pre-receive', '#!/bin/sh\n' + testo)
+        os.chmod(gancio, 0o755)
+    una = os.path.join(origine, 'hooks', 'una-volta')
+    fermi()
+    gancio_che(f'[ -e "{una}" ] && exit 0; : > "{una}"\necho "error: cannot lock ref: is at {"1" * 40} but expected {"2" * 40}" >&2\nexit 1\n')
+    scrivi(r, 'b.txt', 'inciampo\n')
+    hook('scorta.py', 'stop')
+    controlla(bool(in_scorta()[1]) and not os.path.exists(ko), 'un invio perso per un inciampo: riprova da sola, arriva, nessun segno')
+    controlla('NON ARRIVA' not in hook('scorta.py', 'msg', prompt='tutto bene?'), 'un inciampo passato non è un allarme')
+    fermi()
+    gancio_che('sleep 1\n')
+    albero = git(r, 'rev-parse', 'HEAD^{tree}')
+    c1 = git(r, 'commit-tree', albero, '-p', 'HEAD', '-m', 'uno')
+    c2 = git(r, 'commit-tree', albero, '-p', c1, '-m', 'due')
+    insieme = [subprocess.Popen([sys.executable, '-I', os.path.join(HOOKS, 'scorta.py'), 'spingi', c, 'scorta-prova/x'], cwd=r, env=ambiente)
+               for c in (c1, c2)]
+    for x in insieme:
+        x.wait(timeout=100)
+    controlla(git(origine, 'rev-parse', '-q', '--verify', 'refs/heads/scorta-prova/x') == c2 and not os.path.exists(ko),
+              'due invii partiti insieme: arriva la più nuova, nessun segno', git(origine, 'for-each-ref', 'refs/heads/scorta-prova'))
+    gancio_che(f'echo "error: RPC failed; HTTP 503 at https://utente:parolasegreta99@github.com/x/y.git refs/heads/scorta-principale-20261218-01WTjqUtM4X1 {"1" * 40}" >&2\nexit 1\n')
+    scrivi(r, 'b.txt', 'guasto mai visto\n')
+    hook('scorta.py', 'stop')
+    controlla(aspetta(True) and 'NON ARRIVA' not in hook('scorta.py', 'msg', prompt='e ora'), 'errore mai visto, da poco: si riprova, non si dice')
+    fermi()
+    if os.path.exists(ko):
+        json.dump(dict(json.load(open(ko, encoding='utf-8')), da=time.time() - 1200), open(ko, 'w', encoding='utf-8'))
+    detto = hook('scorta.py', 'msg', prompt='e adesso')
+    controlla('SCORTA NON ARRIVA' in detto and 'da 20 minuti' in detto and 'HTTP 503' in detto, 'errore mai visto che dura 20 minuti: lo dice, con la riga di git', detto)
+    controlla('la rifiuta' not in detto and 'chiave' not in detto, 'e non dà la colpa a un file o a una chiave', detto)
+    controlla('parolasegreta99' not in detto and 'scorta-principale-20261218-01WTjqUtM4X1' in detto and '1' * 40 in detto,
+              "la riga di git resta leggibile (ramo e impronta), senza la password dell'indirizzo", detto)
+    os.remove(gancio)
+    hook('scorta.py', 'stop')
+    controlla(aspetta(False), 'torna a funzionare: segno tolto')
+    fermi()
     git(r, 'remote', 'set-url', 'origin', 'http://127.0.0.1:9/niente.git')
     scrivi(r, 'b.txt', 'tre\n')
     hook('scorta.py', 'stop')
     controlla(aspetta(True) and 'NON ARRIVA' not in hook('scorta.py', 'msg', prompt='e ora'), 'rete giù da poco: non lo dice')
+    fermi()
     if os.path.exists(ko):
         dati = json.load(open(ko, encoding='utf-8'))
         json.dump(dict(dati, da=time.time() - 1200), open(ko, 'w', encoding='utf-8'))
     detto = hook('scorta.py', 'msg', prompt='e adesso')
-    controlla('SCORTA NON ARRIVA' in detto and 'non risponde' in detto, 'rete giù da 20 minuti: lo dice', detto)
+    controlla('SCORTA NON ARRIVA' in detto and 'non riesce' in detto, 'rete giù da 20 minuti: lo dice', detto)
 print(f'ERRORI: {errori}' if errori else f'OK scorta-chiavi: {fatti} controlli')
 sys.exit(1 if errori else 0)
