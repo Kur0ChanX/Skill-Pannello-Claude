@@ -19,8 +19,7 @@ CASI = [
     (SALVA, 'scorta di fine turno tolta', senza(r'scorta\.py" stop'), 'non arriva su GitHub', ('due file di fila',)),
     (SALVA, 'scorta che copre l\'altra', storto('scorta.py', '            segna_ferma(gitdir, nome, remota)', '            pass'),
      'SCORTA FERMA', ('due computer',)),
-    (SALVA, 'invio fallito dimenticato', storto('scorta.py', '        if push and not gia_spinta(gitdir, nome, prima):', '        if False:'),
-     'la rete torna', ('senza rete',)),
+    (SALVA, 'avvio muto', senza(r'avvio-check\.py'), 'non dice quale scorta unire', ('computer perso',)),
 ]
 if os.path.isfile(os.path.join(m.RADICE, 'tools', 'lavoro.py')):
     m.lancia(CASI)
