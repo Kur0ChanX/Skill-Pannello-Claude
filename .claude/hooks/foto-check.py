@@ -224,7 +224,14 @@ def main():
             continue
         w, h = m
         nome = os.path.basename(p)
-        if w < LARGHEZZA_MIN and not (NON_APP.search(nome) and not nome.lower().endswith('.png')):
+        if w < LARGHEZZA_MIN and nome.lower().endswith('.png'):
+            # Un PNG lo facciamo noi (schermata, grafico): si rifà, e «nonapp» nel nome non lo salva. L'avviso propone solo
+            # rimedi che funzionano (C24 F1b: proponeva «nonapp» anche qui, e la chat rinominava a vuoto).
+            jpg = os.path.splitext(nome)[0] + ('' if NON_APP.search(nome) else '-nonapp') + '.jpg'
+            problemi.append(f'{nome}: {w}×{h}, bassa risoluzione (serve deviceScaleFactor 2: almeno {LARGHEZZA_MIN} px di larghezza; '
+                            'un grafico o un disegno si rifà più grande; nei PNG «nonapp» nel nome non basta: una foto non nostra, '
+                            f'che non si può rifare, va in JPG: convert {nome} {jpg})')
+        elif w < LARGHEZZA_MIN and not NON_APP.search(nome):
             problemi.append(f'{nome}: {w}×{h}, bassa risoluzione (serve deviceScaleFactor 2: almeno {LARGHEZZA_MIN} px di larghezza; '
                             'foto di un prodotto o di un sito, non nostra: «nonapp» nel nome del file)')
         elif h > RAPPORTO_MAX * w:

@@ -24,12 +24,12 @@ def png(cartella, nome, w, h):
     return p
 
 
-def prova(nome, files, bloccata, strumento='SendUserFile'):
+def prova(nome, files, bloccata, strumento='SendUserFile', dice=(), tace=()):
     global errori
     dati = {'tool_name': strumento, 'tool_input': {'file_path': files[0]} if strumento == 'Read' else {'files': files}}
     r = subprocess.run([sys.executable, '-I', HOOK], input=json.dumps(dati), capture_output=True, text=True,
                        env={**os.environ, 'CLAUDE_PROJECT_DIR': os.path.dirname(files[0]) if files else QUI})
-    ok = (r.returncode == 2) == bloccata
+    ok = (r.returncode == 2) == bloccata and all(x in r.stderr for x in dice) and not any(x in r.stderr for x in tace)
     if not ok:
         errori += 1
     print(('ok  ' if ok else 'NO  ') + nome + ('' if ok else f' → exit {r.returncode} {r.stderr.strip()}'))
@@ -97,6 +97,15 @@ with tempfile.TemporaryDirectory() as d:
         prova(f'{modo} 780×4238 «nonapp»: bloccata', [fai(f'lunga-nonapp.{fine}', 780, 4238)], True)
         prova(f'{modo} 1092×2202 da leggere: bloccata', [fai(f'd.{fine}', 1092, 2202)], True, 'Read')
     prova('PNG 390 px «nonapp»: bloccata come prima', [png(d, 'grafico-nonapp.png', 390, 500)], True)
+    # C24 F1b (rilettura del Kit 125): ogni rimedio che l'avviso propone deve funzionare. Per un PNG «nonapp» nel nome non
+    # vale (un grafico nostro si rifà più grande): l'avviso non lo deve proporre, sennò la chat rinomina e gira a vuoto.
+    VALE = 'non nostra: «nonapp» nel nome del file)'
+    prova('PNG 390 px: l\'avviso non propone «nonapp», che nei PNG non vale', [png(d, 'schermata-1x.png', 390, 800)], True,
+          dice=('si rifà più grande', 'convert schermata-1x.png schermata-1x-nonapp.jpg'), tace=(VALE,))
+    prova('PNG 400 px già «nonapp»: l\'avviso dice che non basta e cosa fare', [png(d, 'tazza-nonapp.png', 400, 400)], True,
+          dice=('nei PNG «nonapp» nel nome non basta', 'convert tazza-nonapp.png tazza-nonapp.jpg'), tace=(VALE,))
+    prova('jpg 400 px: l\'avviso propone «nonapp»…', [jpeg('tazza.jpg', 400, 400)], True, dice=(VALE,))
+    prova('…e il rimedio proposto funziona: la stessa foto col nome «nonapp» passa', [jpeg('tazza-nonapp.jpg', 400, 400)], False)
     prova('WebP rotto: passa (niente da misurare)', [grande('rotto.webp', 100)], False)
     r = subprocess.run([sys.executable, '-I', HOOK], input='non json', capture_output=True, text=True)
     if r.returncode != 0:
