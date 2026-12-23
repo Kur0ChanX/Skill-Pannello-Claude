@@ -2,6 +2,7 @@
 Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 
 ## Da parte
+- 23/12/2026 01:29 · la pulizia dei rami toglie anche le copie rimaste per un messaggio senza firma
 
 ## Uscite
 - 23/12/2026 01:08 · UTILE: il titolo resta giallo finché rispondi tu, una domanda nuova non si perde, e ciò che si può fare subito non aspetta domani · il titolo resta giallo finché non rispondi tu; una domanda nuova arriva da sola; niente secondo messaggio per una cosa del giorno prima; ciò che si può fare subito non aspetta domani; il kit si installa anche dopo mezzanotte; per accendere il kit in un progetto basta incollare una riga

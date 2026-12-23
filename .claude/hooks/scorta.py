@@ -672,6 +672,10 @@ def messaggi_nuovi(scorta, head="HEAD"):
     for f in git("ls-tree", "--name-only", scorta, f"{ARCHIVIO}/").splitlines():
         gia = {chiave(v) for v in leggi_voci(git("show", f"{head}:{f}"))} | nei_registri | {chiave(v) for v in nuove}
         nuove += [v for v in leggi_voci(git("show", f"{scorta}:{f}")) if chiave(v) not in gia]
+    if any(v[1] == "?" for v in nuove):  # E711 anche qui: sennò la scorta con una voce «?» già nel ramo resta per sempre
+        mesi = git("ls-tree", "--name-only", head, f"{ARCHIVIO}/").splitlines()
+        vere = [v for f in [*FILE_REGISTRO.values(), *mesi] for v in leggi_voci(git("show", f"{head}:{f}")) if v[1] != "?"]
+        nuove = [v for v in nuove if v[1] != "?" or len(senza_doppi_ignoti([*vere, v])) > len(vere)]
     return nuove
 
 

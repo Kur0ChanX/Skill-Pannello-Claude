@@ -178,6 +178,17 @@ with tempfile.TemporaryDirectory() as t18:
         nuovi2 = sc9.messaggi_nuovi(rif)
         controlla(all(v[2] != "solo nel registro" for v in nuovi2) and any(v[2] == "dopo il registro vecchio" for v in nuovi2),
                   "fase 1: la voce già nel registro del ramo non conta come nuova, quella vera sì")
+        # E711 anche qui (23/12): la voce «?» col testo di una voce vera del ramo, entro 2 minuti, è la stessa e la scorta si può
+        # togliere; con un testo mai arrivato, o lo stesso detto molto dopo, è nuova e la scorta resta
+        git(r, "checkout", "-q", "-b", "copia-ignota")
+        ignote = [(f"{mese}-20 10:01", "?", "solo nel registro"), (f"{mese}-20 10:02", "?", "mai arrivata"),
+                  (f"{mese}-20 11:00", "?", "solo nel registro")]
+        voci_r = sc9.leggi_voci(open(arch).read())
+        open(arch, "w").write(sc9.scrivi_archivio(sorted(voci_r + ignote, key=lambda v: v[0])))
+        git(r, "add", "-A"); git(r, "commit", "-q", "-m", "copia con la chat ignota"); git(r, "checkout", "-q", "claude/prova-1")
+        nuovi3 = [(v[0][-5:], v[2]) for v in sc9.messaggi_nuovi("copia-ignota", "claude/prova-1")]
+        controlla(nuovi3 == [("10:02", "mai arrivata"), ("11:00", "solo nel registro")],
+                  f"E711: «?» già nel ramo non è nuova, le altre due sì ({nuovi3})")
     finally:
         sc9.CWD = cwd_prima
 
