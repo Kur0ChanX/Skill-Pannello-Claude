@@ -115,7 +115,7 @@ def chat_morta(d):
     c, vecchia = d.c, d.c.sid
     c.salva('C900: tutto su GitHub', ore_fa=2)
     c.scrivi('docs/CHI-FA-COSA.md', (d.g.leggi(c.copia, 'docs/CHI-FA-COSA.md') or '').replace(  # la chat nuova scrive la sua riga
-        f'session_{vecchia} | — |', f'session_01Nuova{vecchia[6:19]} | session_{vecchia} |'))
+        f'session_{vecchia} | — |', f'session_01Nuova{vecchia[6:19]}, prima session_{vecchia} | — |'))
     c.sid = '01Nuova' + vecchia[6:19]
     c.dati, c.ambiente = dict(c.dati, session_id=c.sid), dict(c.ambiente, CLAUDE_CODE_REMOTE_SESSION_ID='cse_' + c.sid)
     if 'PIANO DI LAVORO' not in d.avvio():
@@ -160,7 +160,7 @@ def promessa(d):
     detto = d.commit('C954: promessa scritta')
     if 'C954' in detto:
         d.guasto(f'promessa scritta bene, eppure: {detto[:200]}')
-    c.salva('C954: promessa scritta')
+    d.git('push', '-q', 'origin', 'HEAD')
     d.finisce(testo.replace('Più tardi', 'Stasera'))
     if 'caricherò' in d.mario('Va bene, continua così'):
         d.guasto('la promessa ha la sua voce e la nota arriva lo stesso')

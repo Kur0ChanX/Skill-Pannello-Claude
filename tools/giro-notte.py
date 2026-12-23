@@ -483,8 +483,13 @@ class ChatFinta:
         ore = re.findall(r'(?m)^## \d{4}-(\d\d)-(\d\d) (\d\d:\d\d)', leggi(self.copia, '.git/scorta-archivio.md') or '')
         if not ore or not os.path.isfile(os.path.join(self.copia, 'tools', 'richieste.py')):
             return
-        r = subprocess.run([sys.executable, '-I', 'tools/richieste.py', 'riga', f'{ore[-1][1]}/{ore[-1][0]} {ore[-1][2]}', 'niente', parole,
-                            'prova del giro'], cwd=self.copia, env=self.ambiente, capture_output=True, text=True, timeout=60)
+        def riga(*pezzo):
+            return subprocess.run([sys.executable, '-I', 'tools/richieste.py', 'riga', f'{ore[-1][1]}/{ore[-1][0]} {ore[-1][2]}', *pezzo, 'niente', parole,
+                                   'prova del giro'], cwd=self.copia, env=self.ambiente, capture_output=True, text=True, timeout=60)
+        r = riga()
+        insieme = re.search(r'rifai con 1/(\d+)', r.stdout + r.stderr)  # più messaggi nello stesso minuto: una riga per ognuno
+        for n in range(1, int(insieme[1]) + 1) if insieme else ():
+            r = riga(f'{n}/{insieme[1]}')
         if r.returncode:
             self.guasti.append(f'{quando}: richieste.py non prende l\'esito: {(r.stderr or r.stdout).strip()[-160:]}')
 
