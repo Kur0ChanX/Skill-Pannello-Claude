@@ -1,12 +1,9 @@
-# Ultima risposta di Claude (23/12/2026 12:56 ora italiana)
+# Ultima risposta di Claude (23/12/2026 17:41 ora italiana)
 
-Il promemoria in fondo ora tiene separate due domande aperte, ognuna col suo titolo. Per adesso funziona in una copia: entra se dici sì alla B444, scelta 1, insieme alle domande che si perdono. Fra poco riparto da solo col momento «salvataggio» del giro di prova.
+Continuo da solo col lavoro che non dipende dalle tue risposte: le domande B448 e B447 restano scritte, te le rifaccio quando il lavoro libero è finito.
 
-───
+**🔁 ANCORA APERTA · B447 · i controlli sulle PR (la richiesta di pubblicare una versione su GitHub). A cosa serve: fermano un'unione…**
+- 1 · Metti la correzione nel kit dopo il 125 (consiglio)
+- 2 · Lascia tutto com'è
 
-**🔁 ANCORA APERTA · B444 · le tre riparazioni: il kit in RVC, «continua da solo», le domande che si perdono**
-- 1 · Manda tutte e tre le riparazioni (consiglio)
-- 2 · Manda solo quella del kit in RVC
-- 3 · Non mandare niente: RVC resta al kit di prima
-
-**🔁 ANCORA APERTA · B443 · le altre tre correzioni pronte: Fable e Opus, il …
+⚙️ Motore: resta com'è (Fable · Extra)
