@@ -1,0 +1,70 @@
+diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
+index 40f2157..fab775f 100644
+--- a/.claude/hooks/spreco-token.py
++++ b/.claude/hooks/spreco-token.py
+@@ -274,9 +274,9 @@ def conti_turno(tutte):
+                 if b.get('is_error'):
+                     errori += 1
+                 dentro = b.get('content')
+-                testo = dentro if isinstance(dentro, str) else json.dumps(dentro, ensure_ascii=False)
+-                if len(testo.encode('utf-8')) > USCITA_KB * 1024:
+-                    grandi.append(len(testo.encode('utf-8')) // 1024)
++                peso_kb = peso_uscita(dentro) // 1024  # stesso conto di «USCITA ENORME»: una foto non pesa il suo base64 (RVC 23/12)
++                if peso_kb > USCITA_KB:
++                    grandi.append(peso_kb)
+     return {
+         'ctx_prima': ctx_prima, 'ctx_fine': ctx(usi[-1]) if usi else ctx_prima,
+         'ctx_avvio': ctx(usi[min(len(usi), AVVIO_CHIAMATE) - 1]) if usi else ctx_prima,
+@@ -706,20 +706,25 @@ def inizio(dati):
+ NON_LETTI = {'bashEditDiff'}
+ 
+ 
++TETTO_IMMAGINE = 4784  # token: più di così un'immagine non costa mai (documentazione Claude «Vision», letta 13/11/2026)
++
++
+ def token_immagine(w, h):
+     """Token visivi di un'immagine (documentazione Claude «Vision», letta 13/11/2026): uno ogni 28×28 px, tetto 4784."""
+-    return min(4784, -(-int(w) // 28) * -(-int(h) // 28))
++    return min(TETTO_IMMAGINE, -(-int(w) // 28) * -(-int(h) // 28))
+ 
+ 
+ def peso_uscita(r):
+     """Byte del testo di un esito di strumento (stringhe dentro dizionari e liste), senza i campi NON_LETTI.
+     E454 (Giri 70): un'immagine letta conta per i suoi PIXEL, non per il base64 (520×533 px = ~380 token, non 13k):
+     la si converte nei byte di testo che costerebbero gli stessi token (1 KB ≈ 300 token)."""
+-    if isinstance(r, dict) and r.get('type') == 'image' and isinstance(r.get('file'), dict):
+-        m = r['file'].get('dimensions') or {}
++    # Senza misure (nel registro la foto è {type: image, source: {data}}; RVC 23/12): il tetto, mai il base64.
++    if isinstance(r, dict) and r.get('type') == 'image' and any(k in r for k in ('file', 'source', 'data')):
++        m = (r.get('file') if isinstance(r.get('file'), dict) else {}).get('dimensions') or {}
+         w, h = m.get('displayWidth') or m.get('originalWidth'), m.get('displayHeight') or m.get('originalHeight')
+         if isinstance(w, int) and isinstance(h, int) and w > 0 and h > 0:
+             return token_immagine(w, h) * 1024 // 300
++        return TETTO_IMMAGINE * 1024 // 300
+     if isinstance(r, str):
+         return len(r.encode('utf-8'))
+     if isinstance(r, dict):
+diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
+index 20cc2e8..4706178 100644
+--- a/tools/test-spreco-token.py
++++ b/tools/test-spreco-token.py
+@@ -449,8 +449,17 @@ img = {"type": "image", "file": {"base64": "A" * 60_000, "type": "image/jpeg", "
+ controlla(lancia("tool", sessione="u3", tool_name="Read", tool_input={"file_path": "f.jpg"}, tool_response=img)[1] == "",
+           "E454: immagine piccola di pixel = niente «uscita enorme»")
+ senza = {"type": "image", "file": {"base64": "A" * 60_000}}
+-controlla("USCITA ENORME" in lancia("tool", sessione="u3", tool_name="Read", tool_input={"file_path": "g.jpg"}, tool_response=senza)[1],
+-          "E454: immagine senza misure = conto in byte come prima")
++controlla(lancia("tool", sessione="u3", tool_name="Read", tool_input={"file_path": "g.jpg"}, tool_response=senza)[1] == "",
++          "E454: immagine senza misure = il tetto di un'immagine (4784 token), mai il base64")
++# RVC 23/12 (stessa causa di E454, nell'avviso di fine turno): nel registro la foto è {type: image, source: {data: base64}},
++# senza misure: 407 KB di PNG davano «530 KB»; qui 19 uscite «enormi» su 19 erano foto.
++foto = {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A" * 543_000}}
++for sess, dentro, voluto, nome in (
++        ("u4", [foto], False, "una foto letta nel turno non è un'uscita enorme"),
++        ("u5", [{"type": "text", "text": "x" * 60_000}, foto], True, "testo da 60 KB accanto a una foto resta un'uscita enorme")):
++    lancia("fine", BASE + [claude("i1", 60_000, strumento="Read"), esito(dentro), claude("i2", 61_000)], sessione=sess)
++    f1 = lancia("inizio", sessione=sess)[1]  # l'avviso di fine turno esce al messaggio dopo
++    controlla(("enormi" in f1) is voluto, "RVC 23/12: " + nome, f1)
+ # C469: «bashEditDiff» (differenze dei file cambiati da sed -i o git rm) non lo legge Claude: niente falso allarme.
+ lancia("inizio", sessione="u2")
+ o5 = lancia("tool", sessione="u2", tool_name="Bash", tool_input={"command": "git rm x"},
