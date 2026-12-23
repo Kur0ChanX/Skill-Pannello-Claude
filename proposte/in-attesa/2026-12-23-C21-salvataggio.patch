@@ -98,7 +98,7 @@ index 61331c0..2e6c9a3 100644
      return {n for n in scritti if not n.startswith('..')}, {n for n in letti if not n.startswith('..')}
  
 diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
-index 3406901..4408094 100644
+index 3406901..b85fbf9 100644
 --- a/.claude/hooks/scorta.py
 +++ b/.claude/hooks/scorta.py
 @@ -309,6 +309,14 @@ PERSONALI = [re.compile(p) for p in (
@@ -111,7 +111,7 @@ index 3406901..4408094 100644
 +NOMI_CHIAVI = re.compile(r"(?:^|/)(?:\.env(?:\.(?!(?:example|sample|esempio|template|dist)$)[\w.-]+)?|[^/]+\.(?:pem|p12|pfx|p8|jks|keystore)|"
 +                         r"id_(?:rsa|ed25519|ecdsa)|(?:credentials|service[-_]?account)[^/]*\.json|\.netrc)$", re.I)
 +CHIAVI_DENTRO = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----(?:\\n|\s)*[A-Za-z0-9+/=]{20,}|\bgh[pousr]_[A-Za-z0-9]{36}|"
-+                           r"\bgithub_pat_[A-Za-z0-9_]{50,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAKIA[0-9A-Z]{16}\b|\bsk-ant-[A-Za-z0-9_-]{20,}")
++                           r"\bgithub_pat[_][A-Za-z0-9_]{50,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAKIA[0-9A-Z]{16}\b|\bsk-ant[-][A-Za-z0-9_-]{20,}")
 +TETTO_FILE, TETTO_LETTURA = 95_000_000, 3_000_000  # byte: GitHub rifiuta oltre 100 MB; oltre 3 MB si guarda solo il nome
  FERMA = "-ferma-"  # C276: <scorta>-ferma-<AAAAMMGG-HHMMSS>-<xxxx>, il ramo a parte della scorta ferma
  CHIUSA = "Scorta a parte chiusa"  # inizio del commit che chiude un ramo a parte (lo legge anche avvio-check.py)
@@ -274,6 +274,77 @@ index 355acbc..36785a1 100644
  uguale  tools/test-scorta-indice.py
  uguale  tools/test-scorta-registro.py
  uguale  tools/test-scorta-voce.py
+diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
+index 6e86c94..378d77b 100644
+--- a/kit/hooks/guardia.py
++++ b/kit/hooks/guardia.py
+@@ -22,7 +22,7 @@
+ #     Voce rotta: saltata (le altre valgono); regex lenta: fermata dopo 0,3 s. Lo dicono kit-check.py e test-guardia.py.
+ # Se qualcosa va storto la guardia lascia passare (|| true nelle impostazioni): non blocca mai il lavoro per un suo errore.
+ # Prova: python3 -I tools/test-guardia.py
+-import json, os, re, signal, subprocess, sys
++import importlib.util, json, os, re, shlex, signal, subprocess, sys
+ from urllib.parse import quote
+ 
+ INIZIO = (r"(?:^|[;&|(`\n]|\$\()\s*(?:sudo\s+)?(?:env\s+\S+=\S*\s+)*"
+@@ -207,6 +207,49 @@ def codice_in_linea(normale):
+     return normale[m.start():] if m else ""
+ 
+ 
++GIT = r"\bgit\s+(?:-[Cc]\s+\S+\s+|-\S+\s+)*"
++
++
++def file_in_partenza(cmd):
++    """I file che questo comando mette in un commit o manda su GitHub (C21): pronti, presi da `git add`, nei commit non mandati."""
++    radice = os.environ.get("CLAUDE_PROJECT_DIR") or None
++
++    def elenco(*x):
++        r = subprocess.run(["git", "-c", "core.quotepath=off", *x], capture_output=True, text=True, errors="replace", timeout=10, cwd=radice)
++        return [p for p in r.stdout.split("\0") if p] if r.returncode == 0 else []
++    file = set(elenco("diff", "--cached", "--name-only", "-z", "--diff-filter=AMT", "HEAD"))
++    for pezzo in re.findall(GIT + r"add\s+([^;&|\n]+)", cmd):
++        try:
++            cosa = shlex.split(pezzo)
++        except ValueError:
++            cosa = pezzo.split()
++        dove = [x for x in cosa if not x.startswith("-")]
++        file.update(elenco("ls-files", "-m", "-o", "--exclude-standard", "-z", "--", *dove))
++    if re.search(GIT + r"commit\b[^;&|\n]*?\s-(?:-all\b|[b-zA-Z]*a)", cmd):
++        file.update(elenco("ls-files", "-m", "-z"))
++    if re.search(GIT + r"push\b", cmd):
++        file.update(elenco("diff", "--name-only", "-z", "--diff-filter=AMT", "@{upstream}...HEAD"))
++    return sorted(file)
++
++
++def controlla_chiavi(cmd):
++    """C21 (23/12, giro di prova): un file di chiavi in un commit o in un push. Ogni errore di questo controllo lascia passare."""
++    if not re.search(GIT + r"(?:add|commit|push)\b", cmd):
++        return
++    try:
++        spec = importlib.util.spec_from_file_location("scorta", os.path.join(os.path.dirname(os.path.abspath(__file__)), "scorta.py"))
++        scorta = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(scorta)
++        trovati = scorta.file_pericolosi(file_in_partenza(cmd), "@{upstream}" if re.search(GIT + r"push\b", cmd) else "HEAD")
++    except Exception:  # noqa: BLE001
++        return
++    if trovati:
++        esito("deny", "file che non devono andare su GitHub (C21): " + " · ".join(f"{p} {x}" for p, x in list(trovati.items())[:5]) +
++                      ". Le chiavi non stanno nei file: mettilo in .gitignore o fuori dalla cartella. Già in un commit non mandato: "
++                      "`git reset --soft @{upstream}`, poi rifai il commit senza. Chiave finta di una prova: spezzala in due pezzi. "
++                      "File voluto: il suo percorso in .claude/progetto.json › \"chiavi_ok\", col sì di Mario.")
++
++
+ def controlla_bash(cmd):
+     normale = forma_normale(cmd)
+     codice = codice_in_linea(normale)
+@@ -226,6 +269,7 @@ def controlla_bash(cmd):
+                           "fermati e chiedi a Mario.")
+     controlla_pocket(cmd)
+     controlla_cloudflare(cmd)
++    controlla_chiavi(cmd)
+     if re.search(PROVE, cmd) and re.search(COMMIT, cmd):
+         esito("deny", "prove e commit nello stesso comando (E20). Prima guarda l'esito delle prove, poi fai il commit in un comando a parte.")
+     if re.search(PROVE, cmd) and re.search(PUSH, cmd):
 diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
 index 5362c79..19cfadb 100644
 --- a/tools/test-avvio-check.py
