@@ -1,0 +1,177 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index 031e87f..b875e57 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -133,6 +133,14 @@ def ramo_scritto():
+     return nome if nome and ok("check-ref-format", "--branch", nome) else ""
+ 
+ 
++def manca_ramo():
++    """C21: senza quel file ogni chat nuova resta sul ramo suo e non vede il lavoro delle altre."""
++    if ramo_scritto() or not os.path.isfile(os.path.join(CWD or ".", "docs", "kit-progetto", "VERSIONE")):
++        return ""
++    return ("ATTENZIONE ramo: manca .claude/ramo-di-lavoro.txt, quindi ogni chat nuova resta su un ramo suo e non vede il lavoro delle altre. Scrivici il "
++            "ramo dove sta il lavoro più nuovo (git branch -r --sort=-committerdate; mai main), poi commit e push.")
++
++
+ def ramo_di_lavoro():
+     attuale = git("symbolic-ref", "-q", "--short", "HEAD")
+     scritto = ramo_scritto()
+@@ -172,6 +180,11 @@ def ripara():
+         if run("fetch", "-q", "origin", ramo, timeout=min(20, resto(TETTO_RIPARA)))[0] == 0:
+             scaricato = True
+             break
++        rc, c_e = run("ls-remote", "--heads", "origin", f"refs/heads/{ramo}", timeout=min(20, resto(TETTO_RIPARA)))
++        if rc == 0 and not c_e:  # C21: la rete va, è il ramo che su GitHub non c'è: niente attese né allarmi per un ramo nato adesso
++            if staccato:
++                return f"ATTENZIONE: il ramo di lavoro {ramo} (.claude/ramo-di-lavoro.txt) su GitHub non c'è. Avvisa Mario, non lavorare."
++            return f"Ramo {ramo} non ancora su GitHub: nessuna riparazione necessaria."
+     if not scaricato:
+         return f"ATTENZIONE: git fetch origin {ramo} fallito. Riprova a mano prima di lavorare."
+     if not ok("rev-parse", "--verify", "-q", remoto):
+@@ -1354,6 +1367,7 @@ if __name__ == "__main__":
+         avvisi.append(controlli_rotti())  # B385
+         avvisi.append(fase("scorte", controlla_scorta, mia))
+         avvisi.append(segni_conflitto())  # E708 (Kit 81 di RVC, preso con C17 K4): dopo le scorte, che sono unioni
++        avvisi.append(manca_ramo())
+         avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
+         avvisi.append(fase("chat nuova", da_riprendere, mia))  # 21/12: sessione fuori da «## Catene» → riga «CHAT NUOVA»
+         # C469 fase 2 (rapporto 14 voce 6): riavvio del contenitore = scorta di questa sessione già su GitHub, o «resume».
+diff --git a/.claude/hooks/soglia-riassunto.py b/.claude/hooks/soglia-riassunto.py
+index b84401d..7487dd7 100644
+--- a/.claude/hooks/soglia-riassunto.py
++++ b/.claude/hooks/soglia-riassunto.py
+@@ -104,6 +104,24 @@ def finestra_locale():
+         pass
+ 
+ 
++def solo_qui():
++    """Quel file è di questo computer: git non lo vede, anche dove il .gitignore del progetto non lo dice (C21)."""
++    try:
++        riga, p = ".claude/settings.local.json", os.path.join(BASE, ".git", "info", "exclude")
++        if not os.path.isdir(os.path.join(BASE, ".git")):
++            return
++        prima = ""
++        if os.path.exists(p):
++            with open(p, encoding="utf-8") as f:
++                prima = f.read()
++        if riga not in prima.splitlines():
++            os.makedirs(os.path.dirname(p), exist_ok=True)
++            with open(p, "a", encoding="utf-8") as f:
++                f.write(("\n" if prima and not prima.endswith("\n") else "") + riga + "\n")
++    except Exception:
++        pass
++
++
+ def misura(tp):
+     """Contesto dell'ultima risposta; dopo un riassunto vale la misura di dopo (C575, 08/12: l'ultima misura nel
+     registro resta quella di PRIMA finché Claude non risponde)."""
+@@ -137,6 +155,7 @@ if evento == "PostToolUse" and str(data.get("tool_use_id") or "").startswith("to
+ if FINESTRA < 100000:
+     sys.exit(0)
+ finestra_locale()
++solo_qui()
+ 
+ sid = str(data.get("session_id") or "x").replace("/", "_")
+ cartella = os.path.join(os.path.expanduser("~"), ".claude", "soglia-riassunto")
+diff --git a/docs/kit-progetto/PRIMO-MESSAGGIO.md b/docs/kit-progetto/PRIMO-MESSAGGIO.md
+index ca2234c..debf019 100644
+--- a/docs/kit-progetto/PRIMO-MESSAGGIO.md
++++ b/docs/kit-progetto/PRIMO-MESSAGGIO.md
+@@ -42,6 +42,7 @@ FINE
+ La domanda è una sola e copre anche la prima installazione: nomina uno per uno i file che la prova del passo 3 segna «· sì di Mario» (guardia, permessi), con una riga su cosa cambia in ognuno, e quanti altri file unisci tu. Aggiungi: «Se durante l'installazione scatta l'avviso vecchio delle consegne resto qui, non apro una chat nuova». Il sì vale solo per questo numero di kit e per i file nominati.
+ 
+ **5 · Col sì.** Copia i tre file: `K=/percorso/della/tua/scratchpad/kit-casa; mkdir -p tools .claude/hooks docs/kit-progetto && cp "$K/tools/scarica-kit.py" "$K/tools/installa-kit.py" tools/ && cp "$K/.claude/hooks/kit-aggiorna.py" .claude/hooks/`
++Se manca il ramo di lavoro, scrivilo: `[ -s .claude/ramo-di-lavoro.txt ] || git branch --show-current > .claude/ramo-di-lavoro.txt`. Senza, ogni chat nuova resta su un ramo suo e non vede il lavoro delle altre. Mai `main`: se sei lì, prima `git checkout -b claude/lavoro`.
+ Poi aggiungi DUE righe a `.claude/settings.json` con lo strumento Edit, mai con un programma: la finestra del permesso che esce è il sì di Mario, aspettala. Se l'evento manca, crealo: `"Stop": [{"hooks": [ la riga ]}]`.
+ - in `hooks.UserPromptSubmit`, ultimo comando: `{"type": "command", "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/kit-aggiorna.py\" 2>/dev/null || true", "timeout": 5}`
+ - in `hooks.Stop`, ultimo comando: `{"type": "command", "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/kit-aggiorna.py\" --lavora 2>/dev/null || true", "async": true, "timeout": 600}`
+@@ -53,7 +54,7 @@ Poi aggiungi DUE righe a `.claude/settings.json` con lo strumento Edit, mai con
+ - «KIT N NON installato: prove rosse»: i file sono tornati com'erano. Guarda quali prove e correggi: di solito è la riga di un hook persa nell'unione di `.claude/settings.json`. Poi togli la riga da `docs/kit-progetto/ESITO-KIT.txt` (commit). L'hook riprova da solo dopo 2 ore, alla fine di un turno. Se va male ancora te lo ridice: dopo la seconda volta fermati e dillo a Mario.
+ - «KIT N installato da solo»: fatto. Se dopo 10 minuti non arriva nessuna riga e `.git/kit-aggiorna/stato.json` non c'è, l'hook non è partito: dillo a Mario.
+ 
+-**7 · Il rapporto a Mario**, un blocco solo: i fatti del passo 0; rete sì o no; kit di prima e di adesso; file scritti e file da unire; prove del kit verdi, o quali rosse; i secondi del giro (primo comando sotto); se il push col commit del kit ha fatto partire un giro di GitHub (secondo comando; atteso nessuno: se parte, scrivi `KIT-FERMO.txt` e dillo a Mario); l'esito del passo 6; «aggiornamento da solo acceso: sì o no». Come si ferma e come si torna indietro, da ora in poi: `docs/kit-progetto/LEGGIMI-AGGIORNA.md`.
++**7 · Il rapporto a Mario**, un blocco solo: i fatti del passo 0; rete sì o no; kit di prima e di adesso; file scritti e file da unire; prove del kit verdi, o quali rosse; i secondi del giro (primo comando sotto); se il push col commit del kit ha fatto partire un giro di GitHub (secondo comando; atteso nessuno: se parte, scrivi `KIT-FERMO.txt` e dillo a Mario); l'esito del passo 6; «aggiornamento da solo acceso: sì o no»; se `git show origin/main:docs/kit-progetto/VERSIONE` non trova il file, dillo: le chat nuove nascono da `main`, e finché il kit non è anche lì (unione col sì di Mario) nascono senza. Come si ferma e come si torna indietro, da ora in poi: `docs/kit-progetto/LEGGIMI-AGGIORNA.md`.
+ `python3 -I -c "import json, subprocess; c = json.load(open('.git/kit-aggiorna/stato.json'))['controllo']; t = int(subprocess.run(['git', 'log', '-1', '--format=%ct', '--grep=installato dall.hook kit-aggiorna'], capture_output=True, text=True).stdout); print('secondi del giro (30 di attesa compresi):', round(t - c))"`
+ `gh api 'repos/{owner}/{repo}/actions/runs?per_page=5' -q '.workflow_runs[] | .name + " · " + .event + " · " + .created_at'`
+ 
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 19cfadb..23940e0 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -972,6 +972,33 @@ with open(os.path.join(tmp58, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f
+     f.write("## 0. Aspetta Mario\n- 19/12 · 🔎 · 🟡 Principale r1 · 📮 B30 · Apri https://esempio.test/una/pagina/lunga → guarda il tasto\n\n## 1. Lavori\n")
+ r58 = tutte58()
+ controlla("| 1 | 🔎 B30 · Apri (link) → guarda il tasto | — |" in r58.stdout, "B358: link tolti dalla tabella (tagliati non funzionano): " + repr(r58.stdout[-90:]))
++# C21 (23/12, giro della nascita): ramo nato adesso, mai spinto → niente attese né allarmi; senza il file del ramo comune l'avvio lo dice
++with tempfile.TemporaryDirectory() as tmp:
++    qui, fuori = os.path.join(tmp, "qui"), os.path.join(tmp, "fuori.git")
++    def g21(*cosa):
++        subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@example.invalid", *cosa], cwd=qui, check=True, capture_output=True)
++    subprocess.run(["git", "init", "-q", "--bare", fuori], check=True)
++    os.makedirs(os.path.join(qui, "docs", "kit-progetto"))
++    os.makedirs(os.path.join(qui, ".claude"))
++    g21("init", "-q", "-b", "claude/nuovo")
++    g21("remote", "add", "origin", fuori)
++    g21("commit", "-q", "--allow-empty", "-m", "a")
++    _s21 = importlib.util.spec_from_file_location("av21", av.__file__)
++    a21 = importlib.util.module_from_spec(_s21)
++    _s21.loader.exec_module(a21)  # una copia nuova: sopra qualche funzione è finta e il tempo è già passato
++    a21.CWD, prima = qui, time.time()
++    r = a21.ripara()
++    controlla(r.startswith("Ramo claude/nuovo non ancora su GitHub") and time.time() - prima < 3, "C21: ramo mai spinto → subito, senza allarme: " + r)
++    controlla(a21.manca_ramo() == "", "C21: progetto senza kit → del ramo comune non si parla")
++    open(os.path.join(qui, "docs", "kit-progetto", "VERSIONE"), "w").write("Kit 1 · 01/01/2026\n")
++    controlla(a21.manca_ramo().startswith("ATTENZIONE ramo: manca .claude/ramo-di-lavoro.txt"), "C21: kit senza il file del ramo comune → l'avvio lo dice")
++    open(os.path.join(qui, ".claude", "ramo-di-lavoro.txt"), "w").write("claude/comune\n")
++    controlla(a21.manca_ramo() == "", "C21: il file c'è → silenzio")
++    r = a21.ripara()
++    controlla(r.startswith("ATTENZIONE: il ramo di lavoro claude/comune") and "su GitHub non c'è" in r, "C21: il ramo comune non è su GitHub → si ferma: " + r)
++    g21("remote", "set-url", "origin", os.path.join(tmp, "niente.git"))
++    a21.TETTO_RIPARA = 8  # senza rete resta l'avviso di prima (qui con meno attese)
++    controlla(a21.ripara().startswith("ATTENZIONE: git fetch origin claude/comune fallito"), "C21: senza rete → l'avviso di sempre")
+ # C16 (Mario 22/12 «ti recuperi quelle che ancora non hai fatto»): all'avvio la testa della coda delle sue richieste
+ with tempfile.TemporaryDirectory() as tmp:
+     os.makedirs(os.path.join(tmp, "tools"))
+diff --git a/tools/test-primo-messaggio.py b/tools/test-primo-messaggio.py
+index 5bc0a3d..6e9ed1f 100644
+--- a/tools/test-primo-messaggio.py
++++ b/tools/test-primo-messaggio.py
+@@ -23,10 +23,12 @@ controlla("tutto o niente" in testa and "handoff-check.py" in testa, "testa: fin
+ controlla("· sì di Mario" in passi.get("4", ""), "passo 4: la domanda nomina i file «· sì di Mario»")
+ controlla("chat nuova" in passi.get("4", ""), "passo 4: la domanda dice che la chat resta questa")
+ controlla("passo 4" in passi.get("6", "") and "non nominato" in passi.get("6", ""), "passo 6: niente secondo sì per i file già nominati")
++controlla("git branch --show-current > .claude/ramo-di-lavoro.txt" in passi.get("5", ""), "passo 5: si scrive il ramo comune (C21)")
++controlla("origin/main:docs/kit-progetto/VERSIONE" in passi.get("7", ""), "passo 7: dice se main non ha il kit (C21)")
+ # la pagina dice il vero: l'installatore scrive davvero quella coda, e il kit toglie davvero quel controllo
+ controlla('" · sì di Mario"' in leggi("tools/installa-kit.py"), "installa-kit.py scrive ancora «· sì di Mario»")
+ tolti = os.path.isfile(os.path.join(CASA, "casa", "tolti.txt"))  # c'è solo nella casa del kit, non nei progetti
+ controlla(not tolti or ".claude/hooks/handoff-check.py" in leggi("casa/tolti.txt").split(), "casa/tolti.txt toglie handoff-check.py")
+ if rosse:
+     print("\n".join("ROSSA: " + r for r in rosse)); sys.exit(1)
+-print("OK: 8 controlli verdi (primo-messaggio)")
++print("OK: 10 controlli verdi (primo-messaggio)")
+diff --git a/tools/test-soglia-riassunto.py b/tools/test-soglia-riassunto.py
+index d6613f0..48a230a 100644
+--- a/tools/test-soglia-riassunto.py
++++ b/tools/test-soglia-riassunto.py
+@@ -123,6 +123,19 @@ prova("finestra scelta a mano → «oltre» si conta da quella (441k + 25k)", la
+ scrivi(RJ, {"riassunto_a": 300000})
+ prova("al 92 % «oltre» parte dai 325k, non prima", "non è ancora partito" in testo(lancia("s", 326_000, pct="92")) and "non è ancora partito" not in testo(lancia("s2", 320_000, pct="92")))
+ 
++# C21: quel file è di questo computer; git non lo vede anche se il .gitignore del progetto non lo dice, e la riga entra una volta sola.
++subprocess.run(["git", "init", "-q", progetto], check=True)
++escluso = os.path.join(progetto, ".git", "info", "exclude")
++os.makedirs(os.path.dirname(escluso), exist_ok=True)
++with open(escluso, "w", encoding="utf-8") as f:
++    f.write("mio.txt")
++lancia("g1", 1000)
++lancia("g2", 1000)
++with open(escluso, encoding="utf-8") as f:
++    prova("settings.local.json fuori da git, una riga sola, le righe di prima restano", f.read().splitlines() == ["mio.txt", ".claude/settings.local.json"])
++stato = subprocess.run(["git", "status", "--short", "-uall"], cwd=progetto, capture_output=True, text=True).stdout
++prova("settings.local.json non si vede in git status", os.path.isfile(LOCALE) and "settings.local.json" not in stato)
++
+ # Nessuna traccia delle consegne nei testi dell'hook (C17 Q5).
+ with open(HOOK, encoding="utf-8") as f:
+     corpo = f.read().lower()
