@@ -1,12 +1,8 @@
-# Ultima risposta di Claude (23/12/2026 12:56 ora italiana)
+# Ultima risposta di Claude (23/12/2026 14:47 ora italiana)
 
-Il promemoria in fondo ora tiene separate due domande aperte, ognuna col suo titolo. Per adesso funziona in una copia: entra se dici sì alla B444, scelta 1, insieme alle domande che si perdono. Fra poco riparto da solo col momento «salvataggio» del giro di prova.
-
-───
-
-**🔁 ANCORA APERTA · B444 · le tre riparazioni: il kit in RVC, «continua da solo», le domande che si perdono**
-- 1 · Manda tutte e tre le riparazioni (consiglio)
-- 2 · Manda solo quella del kit in RVC
-- 3 · Non mandare niente: RVC resta al kit di prima
-
-**🔁 ANCORA APERTA · B443 · le altre tre correzioni pronte: Fable e Opus, il …
+✅ FATTO
+- Il giro di prova del kit ha finito «cambio di account»: 12 momenti su 20. È la tua voce «nel mio NZXT si può fare un giro nel kit».
+- Quando riparti con una chat nuova nell'altro account, tre cose potevano sfuggirle:
+  1. **I tuoi ultimi messaggi**, se la vecchia chat finiva i token prima di unirli al lavoro. Di solito passano 13 minuti, ma una volta sono state quasi 7 ore.
+  2. **Il prossimo passo da fare**, se gli appunti erano lunghi. Oggi è successo davvero in questa chat, dopo il riassunto: l'ho ripreso da un'altra parte.
+  3. **Il lavoro di una chat mai scritta nell'elenco …
