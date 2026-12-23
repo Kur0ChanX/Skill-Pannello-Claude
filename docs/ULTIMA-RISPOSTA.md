@@ -1,11 +1,7 @@
-# Ultima risposta di Claude (23/12/2026 08:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 09:06 ora italiana)
 
-Ho capito: vuoi che di notte il tuo NZXT faccia le prove che oggi chiedo a te, in tutti i progetti, e che controlli il kit intero, senza Claude.
+Il giro con l'orologio finto non dice niente sul cambio d'anno. Ha dato le stesse 5 prove rosse a tutte e tre le date, anche al 28 dicembre, quindi il rosso viene dal trucco, non dal calendario.
 
-**Sì, si può fare, tutte e due le cose.** È già in cima al piano di lavoro.
+Il cambio d'anno lo ho provato a parte con `tools/test-cambio-anno.py`: rossa col codice di prima, verde dopo la correzione. La correzione è in `proposte/in-attesa/2026-12-23-C21-cambio-anno.md` e serve il tuo sì prima del 31/12. Mi ha sorpreso: il difetto c'era davvero, la lista «⚠️ Aspettano te» dal 1° gennaio avrebbe messo in fondo le domande di dicembre.
 
-───
-**1 · Le prove delle app, in tutti i progetti**
-- **Oggi:** il giro di notte c'è già (alle 3:00, 4 ore), ma solo per RVC e con dati finti.
-- **Come diventa:** ogni funzione nuova avrà il suo **percorso scritto** (una lista di passi: apri, tocca, cosa si deve vedere). Di notte il PC lo fa, scatta la foto e chiude la voce. Se non va, la chat corregge.
-- **A te restano …
+Per il giro vero di notte cambio metodo: …
