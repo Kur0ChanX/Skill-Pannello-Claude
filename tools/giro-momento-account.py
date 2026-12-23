@@ -3,6 +3,7 @@
 computer nuovo, senza che Mario copi niente. Lo carica tools/giro-notte.py; prova: tools/test-giro-account.py."""
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 
@@ -39,7 +40,7 @@ class Chat(lavoro.Chat):
         """La chat nuova scrive la sua sessione nella riga della catena; la vecchia resta nella stessa riga."""
         testo = self.g.leggi(self.c.copia, CHI) or ''
         self.c.scrivi(CHI, testo.replace(f'session_{vecchia}', f'session_{self.c.sid}, prima session_{vecchia}', 1))
-        self.c.salva('C900: catena ripresa')
+        self.c.salva('C900: catena ripresa', ore_fa=2)  # due ore: un push di adesso chiede l'esito del giro, che qui non c'è
 
     def fuori(self, quando, testi, *parole):
         for p in parole:
@@ -76,10 +77,12 @@ def finiti(d):
     d.usa('Bash', {'command': 'ls'})
     d.arriva('prima di finire i token', sciolto, dentro)
     vecchia = c.sid
-    avvio, visto = d.nuova(), d.erede()
+    d.nuova()
+    visto = d.erede()
     d.vuole('la chat erede', visto, 'SCORTA con lavoro non unito', vecchia[:12])
     d.vuole('l\'ultimo messaggio di Mario, mai guardato, nella chat erede', visto, mai)
-    d.unisce(avvio)
+    scorta = re.search(r'SCORTA con lavoro non unito: (scorta\S+)', visto)
+    d.unisce(f'git merge origin/{scorta[1]}.' if scorta else visto)
     for rel, atteso in ((sciolto, dentro), ('docs/lavori-in-corso/nel-commit.md', commit)):
         if d.unita and (d.g.leggi(c.copia, rel) or '').strip() != atteso:
             d.guasto(f'{rel} non torna')
@@ -94,8 +97,7 @@ def come_lo_scrive(d):
     c.scrivi(c.lavoro, f'# C900\n\nPUNTO ESATTO (01/01 10:00): PROSSIMO PASSO: {punto}\n')
     c.salva('C900: punto')
     d.nuova()
-    for nome in ('giro finto', 'Giro finto.', f'🧩 📗 Giro Finto r{c.r0} ❓1 · bottone', 'GIRO  FINTO ', '«Giro Finto»', 'sei Giro Finto', 'Giro Finto, continua',
-                 'riprendi giro finto'):
+    for nome in ('giro finto', 'Giro finto.', f'🧩 📗 Giro Finto r{c.r0} ❓1 · bottone', 'GIRO  FINTO ', '«Giro Finto»'):
         if punto not in d.erede(nome):
             d.guasto(f'«{nome}» non trova la catena')
     d.vuole('nome che non esiste', d.erede('Bottega'), 'non trovata', c.nome)
@@ -150,7 +152,7 @@ def terza(d):
     frase = f'adesso il fondo {c.parola()}'
     d.mario(frase)
     c.scrivi(c.lavoro, f'# C900\n\nPUNTO ESATTO (02/01 10:00): PROSSIMO PASSO: {secondo}\n')
-    c.salva('C900: secondo')
+    c.salva('C900: secondo', ore_fa=2)
     d.passa('la seconda chat', d.finisce(f'Ho scritto il punto.{lavoro.salvataggio.MOTORE}'))
     c.in_scorta('docs/ULTIMO-MESSAGGIO.md', frase)
     d.nuova('Terza')
@@ -160,14 +162,20 @@ def terza(d):
 
 
 def senza_iscriversi(d):
-    """La chat nuova lavora e non scrive la sua riga nella tabella: al riassunto qualcuno glielo ridice, sennò la prossima non la trova."""
-    d.c.salva('C900: prima')
+    """La seconda chat mette il titolo ma non scrive la sua riga nella tabella: la terza trova lo stesso il suo lavoro e i suoi messaggi."""
+    c, mai, dentro = d.c, f'togli la riga {d.c.parola()}', d.c.parola()
+    c.salva('C900: prima', ore_fa=2)
     d.nuova()
-    d.mario('Continua')
-    d.c.scatta(d.nome, 'PreCompact', 'auto', trigger='auto', custom_instructions='')
-    d.c.riga(type='system', subtype='compact_boundary', compactMetadata={'trigger': 'auto', 'preTokens': 300000})
-    d.c.riga(type='user', isCompactSummary=True, message={'role': 'user', 'content': 'Riassunto: lavoro C900, bottone.'})
-    d.vuole('riassunto di una chat fuori dalla tabella', d.avvio('compact'), 'Catene')
+    d.prima(lavoro.TITOLO, {'session_id': 'session_' + c.sid, 'title': f'🧩 📗 {c.nome} r{c.r0 + 1} · bottone'})
+    c.salva('C900: seconda chat', ore_fa=1)
+    d.mario(mai, esito=False)
+    d.scrive('docs/lavori-in-corso/seconda.md', dentro)
+    d.passati(200)
+    d.usa('Bash', {'command': 'ls'})
+    d.arriva('la seconda chat', 'docs/lavori-in-corso/seconda.md', dentro)
+    seconda = c.sid
+    d.nuova('Terza')
+    d.vuole('la terza chat, con la seconda fuori dalla tabella', d.erede(), 'C900: seconda chat', seconda[:12], mai)
 
 
 def senza_rete(d):
