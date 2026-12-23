@@ -1,12 +1,8 @@
-# Ultima risposta di Claude (23/12/2026 12:56 ora italiana)
+# Ultima risposta di Claude (23/12/2026 15:21 ora italiana)
 
-Il promemoria in fondo ora tiene separate due domande aperte, ognuna col suo titolo. Per adesso funziona in una copia: entra se dici sì alla B444, scelta 1, insieme alle domande che si perdono. Fra poco riparto da solo col momento «salvataggio» del giro di prova.
-
-───
-
-**🔁 ANCORA APERTA · B444 · le tre riparazioni: il kit in RVC, «continua da solo», le domande che si perdono**
-- 1 · Manda tutte e tre le riparazioni (consiglio)
-- 2 · Manda solo quella del kit in RVC
-- 3 · Non mandare niente: RVC resta al kit di prima
-
-**🔁 ANCORA APERTA · B443 · le altre tre correzioni pronte: Fable e Opus, il …
+✅ FATTO
+- Il giro di prova del kit ha finito «nascita», il kit messo da zero in un progetto nuovo: 14 momenti su 20.
+- L'ho installato in progetti finti, uno vuoto e uno con regole sue, seguendo gli stessi comandi che usa una chat vera. L'installazione funziona e le righe del progetto restano.
+- Sono usciti tre guasti, nei primi passi dopo l'installazione:
+  1. **La seconda chat non vedeva il lavoro della prima.** Nessuno scriveva qual è il **ramo** comune (la linea di lavoro condivisa su GitHub, come una cartella uguale per tutte le chat).
+  2. **Un file di impostazioni del computer poteva …
