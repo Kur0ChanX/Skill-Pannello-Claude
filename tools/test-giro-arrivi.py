@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+# Prova dei momenti «arriva un messaggio» e «avvio» di tools/giro-notte.py (C21): verdi com'è, rossi con ogni guasto finto.
+# Uso: python3 -I tools/test-giro-arrivi.py · 0 = verde, 1 = rosso.
+import importlib.util
+import os
+
+spec = importlib.util.spec_from_file_location('momenti', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test-giro-momenti.py'))
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+ARRIVA, AVVIO, storto, senza = m.giro.arriva_un_messaggio, m.giro.avvio, m.hook_storto, m.senza
+# Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
+APERTI = ('sola foto', 'permesso dato col tasto')
+
+
+def tipi(*nomi):
+    return [x for x in m.giro.MESSAGGI if x[0] in nomi]
+
+
+CASI = [
+    (ARRIVA, 'com\'è', None, None, [x for x in m.giro.MESSAGGI if x[0] not in APERTI]),
+    *((ARRIVA, f'guasto vero: {x}', None, f'messaggio {x}', tipi(x)) for x in APERTI),
+    (ARRIVA, 'archivio spento', senza(r'scorta\.py" msg'), 'nell\'archivio non c\'è', tipi('semplice')),
+    (ARRIVA, 'notifica presa per Mario', storto('scorta.py', '"<task-notification", ', ''), 'passa per un messaggio di Mario', tipi('sveglia')),
+    (ARRIVA, 'altra chat presa per Mario', storto('da-solo.py', r'(?:<|\[', r'(?:\['), 'accende il «da solo»', tipi('girato da un\'altra chat')),
+    (ARRIVA, 'chiave scritta', storto('scorta.py', r'r"\b(?:sk|pk|rk)-', r'r"\b(?:xx|yy)-'), 'la chiave finisce scritta', tipi('con una chiave dentro')),
+    (ARRIVA, 'testo tagliato', storto('scorta.py', 'testo = senza_testate(togli_segreti(testo))', 'testo = senza_testate(togli_segreti(testo))[-9000:]'),
+     'è tagliato', tipi('lungo')),
+    (ARRIVA, 'niente su GitHub', senza(r'scorta\.py" stop'), 'non arrivano su GitHub', tipi('semplice')),
+    (AVVIO, 'com\'è', None, None, None),
+    (AVVIO, 'avvio spento', senza(r'avvio-check\.py'), 'contenitore nuovo: manca il lavoro nella scorta', ('contenitore nuovo',)),
+    (AVVIO, 'ripresa che ripete', storto('avvio-check.py', 'dati.get("source") == "resume")', 'False)'), 'ripresa: manca la ripresa', ('ripresa',)),
+    (AVVIO, 'ramo non allineato', storto('avvio-check.py', 'if not ok("merge", "-q", "--ff-only", remoto):', 'if False:'),
+     'il lavoro dell\'altra chat non arriva', ('dopo giorni',)),
+    (AVVIO, 'chat nuova muta', storto('ponte-riassunto.py', "if modo == 'riprendi':", "if modo == 'mai':"), 'chat nuova: manca', ('chat nuova',)),
+]
+if os.path.isfile(os.path.join(m.RADICE, '.claude', 'hooks', 'avvio-check.py')):
+    m.giro.ATTESA_SCORTA = 6
+    m.lancia(CASI)
+m.fine('giro-arrivi')
