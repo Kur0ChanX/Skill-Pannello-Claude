@@ -146,6 +146,16 @@ for nome, testo in (("la vecchia è nel fondo", DOMANDA + "\nDOMANDA B78" + FOND
                     ("la vecchia nominata nel testo", "Come la B77.\n\n" + DOMANDA + "\nDOMANDA B78")):
     c, err = stop(testo, GIALLO, progetto=DI_IERI)
     controlla(c == 2 and "Aspetta Mario" in err, f"G2-13: domanda nuova senza riga, {nome}: ferma", err)
+# C24 F1g (23/12, caso vero del 22/12 11:37): la domanda nuova HA la sua riga e il testo cita un'altra «DOMANDA B<n>»
+# che non ce l'ha: prima fermava. Una domanda è la riga che APRE con «DOMANDA B<n>», anche con un segno davanti.
+c, err = stop("Il controllo di oggi non legge le domande scritte come «DOMANDA B7».\n\n" + DOMANDA + "\n**DOMANDA B77 🛑 · i colori?**", GIALLO, progetto=DI_IERI)
+controlla("Aspetta Mario" not in err, "F1g: la nuova ha la riga, una «DOMANDA B7» citata nel testo non conta: passa", err)
+c, err = stop("Come dicevo nella DOMANDA B77 di ieri.\n\n" + DOMANDA + "\n🛑 **DOMANDA B78**", GIALLO, progetto=DI_IERI)
+controlla(c == 2 and "Aspetta Mario" in err, "F1g: titolo con «🛑» davanti e senza riga, la vecchia citata nel testo: ferma", err)
+c, err = stop("**🔁 ANCORA APERTA · B77 · i colori**\n- 1 · sì\n\n" + DOMANDA + "\nDOMANDA B78", GIALLO, progetto=DI_IERI)
+controlla(c == 2 and "Aspetta Mario" in err, "F1g: domanda nuova scritta SOTTO una riproposta, senza riga: ferma", err)
+c, err = stop("Resta aperta la DOMANDA B77, i colori: le foto sono qui sopra.", GIALLO, progetto=DI_IERI)
+controlla("Aspetta Mario" not in err, "F1g: solo un richiamo nel testo a una domanda che ha la riga: passa", err)
 # Giro del kit 23/12: la riga di oggi di un'altra domanda (o di un'altra chat) non vale per una domanda nuova col suo numero
 c, err = stop(DOMANDA + "\nDOMANDA B78", GIALLO)
 controlla(c == 2 and "Aspetta Mario" in err, "domanda numerata senza la sua riga, ma con una riga di oggi di un'altra: ferma", err)
