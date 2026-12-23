@@ -1,11 +1,8 @@
-# Ultima risposta di Claude (23/12/2026 08:55 ora italiana)
+# Ultima risposta di Claude (23/12/2026 09:14 ora italiana)
 
-Ho capito: vuoi che di notte il tuo NZXT faccia le prove che oggi chiedo a te, in tutti i progetti, e che controlli il kit intero, senza Claude.
-
-**Sì, si può fare, tutte e due le cose.** È già in cima al piano di lavoro.
+Ho capito: il giro di notte sull'NZXT è **una cosa in più**. Tutti i controlli che fa Claude restano come sono, nessuno si toglie o si accorcia. L'ho scritto come regola fissa di questo lavoro.
 
 ───
-**1 · Le prove delle app, in tutti i progetti**
-- **Oggi:** il giro di notte c'è già (alle 3:00, 4 ore), ma solo per RVC e con dati finti.
-- **Come diventa:** ogni funzione nuova avrà il suo **percorso scritto** (una lista di passi: apri, tocca, cosa si deve vedere). Di notte il PC lo fa, scatta la foto e chiude la voce. Se non va, la chat corregge.
-- **A te restano …
+⚠️ **ATTENZIONE · due errori miei di poco fa**
+- **B432:** ti avevo detto che le tre righe pronte non esistevano. Invece ci sono, nel mio messaggio delle **01:21**, una per ogni progetto. Usa quelle, non quella da completare che ti ho mandato dopo.
+- **Dove gira il controllo del kit (ora si chiama B436):** ti avevo consigliato la 1, dentro il programma di RVC. Era sbagliato: i risultati …
