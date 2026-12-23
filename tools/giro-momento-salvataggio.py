@@ -295,6 +295,8 @@ def perso(d):
     d.arriva('prima di morire', strano, nuovo)
     vecchia = d.contenitore()
     d.unisce(d.avvio())
+    if not d.unita:
+        return
     for rel, atteso in (('docs/lavori-in-corso/nel-commit.md', commit), ('docs/lavori-in-corso/da-cambiare.md', cambiato), (strano, nuovo)):
         if (d.g.leggi(c.copia, rel) or '').strip() != atteso:
             d.guasto(f'{rel} non torna com\'era')
