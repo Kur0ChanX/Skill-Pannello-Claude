@@ -1,6 +1,6 @@
 {
  "misura": 3,
- "quando": "2026-12-23T08:54Z",
+ "quando": "2026-12-23T08:55Z",
  "finestra": {
   "da": null,
   "a": null
@@ -10,12 +10,12 @@
  },
  "progetto": {
   "app": false,
-  "file": 1057,
+  "file": 1060,
   "estensioni": {
-   ".md": 430,
+   ".md": 431,
    ".py": 246,
-   ".txt": 105,
-   ".patch": 87,
+   ".txt": 106,
+   ".patch": 88,
    ".jpg": 63,
    ".json": 40,
    ".png": 18,
@@ -89,11 +89,11 @@
  },
  "git": {
   "storia_corta": false,
-  "salvataggi_visti": 3708,
+  "salvataggi_visti": 3709,
   "giorni_attivi": 18,
   "primo_giorno": "2026-12-02",
   "ultimo_giorno": "2026-12-23",
-  "al_giorno_mediana": 189.0,
+  "al_giorno_mediana": 189.5,
   "al_giorno_massimo": 695,
   "solo_documenti": 989,
   "unioni": 2295,
@@ -108,7 +108,7 @@
    1,
    44,
    240,
-   398,
+   399,
    160,
    212,
    122,
@@ -157,7 +157,7 @@
   },
   "misure": {
    "file": 5,
-   "byte": 38373
+   "byte": 38371
   },
   "guide": {
    "file": 1,
@@ -245,8 +245,8 @@
  "registro": {
   "file": 92,
   "primo": "2026-12-18T12:41:10.056Z",
-  "ultimo": "2026-12-23T08:54:45.809Z",
-  "chiamate": 8465,
+  "ultimo": "2026-12-23T08:55:12.890Z",
+  "chiamate": 8466,
   "per_motore": {
    "claude-opus-5-5": {
     "ingresso": 5596,
@@ -270,11 +270,11 @@
     "chiamate": 1096
    },
    "claude-opus-5-6": {
-    "ingresso": 3855,
-    "scritti_in_memoria": 9681653,
-    "letti_da_memoria": 450788925,
-    "uscita": 2586132,
-    "chiamate": 2036
+    "ingresso": 3857,
+    "scritti_in_memoria": 9684785,
+    "letti_da_memoria": 451035454,
+    "uscita": 2586652,
+    "chiamate": 2037
    },
    "claude-haiku-5-5": {
     "ingresso": 38,
@@ -334,7 +334,7 @@
    }
   },
   "impegno": {
-   "xhigh": 3931,
+   "xhigh": 3932,
    "?": 2,
    "max": 2281,
    "high": 1593,
@@ -385,7 +385,7 @@
    "foto": 1
   },
   "strumenti": {
-   "Bash": 7748,
+   "Bash": 7749,
    "mcp__claude-code-remote__set_session_title": 295,
    "ReadNotifications": 242,
    "mcp__claude-code-remote__send_later": 170,
@@ -427,10 +427,10 @@
   }
  },
  "voci": {
-  "chiamate_chat": 5819,
+  "chiamate_chat": 5820,
   "chiamate_aiutanti": 2644,
   "righe_rotte": 0,
-  "spesa_chat_usd": 703.8638,
+  "spesa_chat_usd": 703.9486,
   "riti_pct": {
    "carta": 12.9,
    "chat": 11.8,
@@ -477,7 +477,7 @@
   "riassunti": 58,
   "parte_fissa": 81549
  },
- "registro_mb": 182.5,
+ "registro_mb": 182.6,
  "chat_diverse_che_hanno_salvato_in_7_giorni": 2,
- "secondi": 7.5
+ "secondi": 6.3
 }
