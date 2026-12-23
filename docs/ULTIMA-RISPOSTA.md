@@ -1,7 +1,10 @@
-# Ultima risposta di Claude (23/12/2026 10:38 ora italiana)
+# Ultima risposta di Claude (23/12/2026 12:47 ora italiana)
 
-✅ **FATTO:** la correzione della regola Fable e Opus è scritta e provata in una copia. **Non è ancora attiva:** cambia le regole del kit, quindi serve il tuo sì. Te lo chiedo appena esce il Kit 124, così non si mescolano due kit.
+✅ FATTO
+- Il giro di prova ha finito il momento «titoli»: 7 su 20. Dei casi provati, quasi tutti vanno bene.
+- **Un guasto trovato.** Se torni su una chat vecchia dopo che ne è nata una nuova al suo posto, tutte e due possono prendere lo stesso numero. Qui non è mai successo. La correzione è pronta e provata in una copia: te la chiedo dopo le due domande qui sotto.
+- Fra poco riparto da solo. Prima sistemo un difetto visto adesso: con due domande aperte, il promemoria in fondo perde il titolo della seconda. Poi passo al momento «salvataggio».
 
-Appena accendi Fable, la chat le mostra da sola l'elenco dei pezzi difficili ancora aperti. Nella prova ha trovato tutti gli 11 che ci sono oggi.
+───
 
-💡 **PARERE:** il passaggio dei pezzi semplici a Opus resta una regola scritta, nessun programma lo impone. Per questo, una settimana dopo l'uscita rifaccio la stessa misura: se Fable passa ancora due terzi del tempo su …
+**🔁 ANCORA APERTA · B444 · le tre …
