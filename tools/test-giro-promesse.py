@@ -7,7 +7,7 @@ import os
 spec = importlib.util.spec_from_file_location('momenti', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test-giro-momenti.py'))
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
-PROMESSE, storto, senza = m.giro.MOMENTI['promesse'], m.hook_storto, m.senza
+PROMESSE, storto, senza = m.giro.MOMENTI['promesse e richieste'], m.hook_storto, m.senza
 # Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
 APERTI = ('stesso minuto', 'chat morta', 'promessa tolta', 'promessa chiusa')
 TUTTI = ('stesso minuto', 'fino in fondo', 'voce tolta', 'chat morta', 'due chat insieme', 'promessa', 'promessa tolta', 'promessa chiusa')

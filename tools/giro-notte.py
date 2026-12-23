@@ -785,7 +785,7 @@ def momento_a_parte(nome):
 
 MOMENTI.update({'da solo': momento_a_parte('da-solo'), 'domande': momento_a_parte('domande'), 'titoli': momento_a_parte('titoli'),
                 'salvataggio': momento_a_parte('salvataggio'), 'lavoro': momento_a_parte('lavoro'),
-                'promesse': momento_a_parte('promesse')})
+                'promesse e richieste': momento_a_parte('promesse')})
 
 
 def controlla_momenti(m, copie=(), caso=None):

@@ -102,7 +102,7 @@ def voce_tolta(d):
     d.voce('C951', f'Il tasto (📋 Mario {ora}): manca tutto')
     d.richieste('riga', ora, 'coda', parole)
     d.via('C951')
-    d.vuole('la voce tolta', d.strumento('fine-turno'), parole)
+    d.vuole('la voce tolta', d.strumento('fine-turno'), f'non c\'è una voce con «{ora}»')
 
 
 def chat_morta(d):
