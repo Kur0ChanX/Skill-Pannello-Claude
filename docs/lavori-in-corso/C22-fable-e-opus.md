@@ -21,6 +21,9 @@ Va bene così: il motore della chat lo cambia solo Mario (già studiato, non rip
 - Pochi passi semplici, o Mario via: li passa SUBITO a un aiutante Opus, poi controlla il risultato.
 - Tanti passi: si ferma, «piano pronto», e dice a Mario di mettere Opus.
 
-PUNTO ESATTO (23/12 10:31): PROSSIMO PASSO: scrivere la proposta in una copia (`git worktree`): skill fable-opus («Quando scatta», «Resta a Fable», nuovo «Come passa a Opus»), compattazione riga 27 (solo rimando), piano.py modo `diamanti` (elenco dei 💎 aperti di tutti i piani, stampato quando il motore diventa Fable) con la sua prova; poi domanda a Mario. Il testo lo rilegge Fable quando fa L11.
 
 - Decisioni solo pensate (23/12 10:31): `diamanti` in `piano.py` = legge `blocco()` e `lista_passi()` di ogni `docs/lavori-in-corso/*.md`, stampa i 💎 non fatti; lo chiama `inizio` solo la prima volta che il motore passa a Fable (non a ogni messaggio). Nessun cambio a `richieste.py`: in «da solo» con Fable vince quell'elenco. L'aiutante Opus: `Agent` con `model: opus`, legge solo il piano, mai i 💎, mai gli stessi file di Fable. ORDINE: prima il Kit 124 fuori (B441), poi questa proposta insieme a B439 e C21-cancello-muto nel kit dopo. Aiutanti e comandi in sottofondo: nessuno.
+
+- FATTA la proposta: `proposte/in-attesa/2026-12-23-C22-fable-poi-opus` (.md e .patch), 390 prove dei piani verdi e altre 12, si applica.
+
+PUNTO ESATTO (23/12, dopo la proposta): PROSSIMO PASSO: appena Mario scrive, UNA domanda sola per il kit dopo il 124: «metto queste due correzioni?» = C22-fable-poi-opus + C21-cancello-muto (tools/domanda.py, --lavoro C22). Intanto C21: momenti avvio, arriva un messaggio, domande, da solo, titoli (docs/lavori-in-corso/C21-giro-di-notte.md). ASPETTO: B441 (sì alla riga della prova → Kit 124), B439, B440, B432. Una settimana dopo l'uscita: rifare la misura (script nel diario di C22: risposte di Fable per tipo di comando; prima 66% da manovale).
