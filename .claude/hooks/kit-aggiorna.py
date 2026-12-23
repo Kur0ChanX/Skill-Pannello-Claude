@@ -94,6 +94,35 @@ def voce(base):
                          ensure_ascii=False))
 
 
+# Le righe di una prova rossa. Le prove del kit non hanno una forma sola: RE_ROSSA sono i segni che usano a inizio riga
+# (misura del 23/12/2026: le 82 prove lanciate coi programmi svuotati apposta), RE_BUONA le righe che dicono «questo va».
+RE_ROSSA = re.compile(r"\s*(ERR\b|ERRORE\b|FALLIT|ROSS|KO\b|NO\b|✗|❌|[\w.]*(Error|Exception)\b)")
+RE_BUONA = re.compile(r"\s*(ok\b|OK\b|✓|✅|verd[ei]\b)|.*\bVERD[EI]\b")
+
+
+def riga_che_dice(righe):
+    """→ la riga di un'uscita rossa che dice cosa non va ('' se è vuota), in tre gradini. 1) La prima con un segno noto a
+    inizio riga, o la riga che chiude un errore di Python (le righe rientrate del suo «Traceback» non contano: sono codice).
+    2) Senza: la prima che non è una riga «ok» e non è l'ultima, cioè una prova col segno suo (C24 F1b: test-foto-check
+    scrive «NO  …» e in fondo «6 ROSSE (foto-check)», e all'avviso arrivava il conto). 3) Senza: l'ultima."""
+    viste, dentro = [], False  # (riga, chiude un errore di Python)
+    for r in righe:
+        if not r.strip():
+            continue
+        if r.startswith("Traceback (most recent call last)"):
+            dentro = True
+        elif not (dentro and r[:1].isspace()):
+            viste.append((r.strip(), dentro))
+            dentro = False
+    for r, errore in viste:
+        if errore or RE_ROSSA.match(r):
+            return r
+    for r, _ in viste[:-1]:
+        if not RE_BUONA.match(r):
+            return r
+    return viste[-1][0] if viste else ""
+
+
 class Lavoro:
     def __init__(self, base, git, adesso=None, fonte=None, tetti=None):
         self.base, self.git_dir, self.dir = base, git, os.path.join(git, "kit-aggiorna")
@@ -279,10 +308,9 @@ class Lavoro:
         """La prima riga che dice cosa non va, per l'avviso; le ultime 40 righe in .git/kit-aggiorna/rosse.txt."""
         detto.seek(0)
         righe = [r for r in detto.read().decode("utf-8", "replace").splitlines() if r.strip()]
-        male = [r.strip() for r in righe if re.match(r"\s*(ERR\b|FALLIT|ROSS|KO\b|\w*Error\b)", r)] or [r.strip() for r in righe[-1:]]
         with open(os.path.join(self.dir, "rosse.txt"), "a" if self.righe else "w", encoding="utf-8") as f:
             f.write(f"── {n}\n" + "\n".join(righe[-40:]) + "\n")
-        self.righe[os.path.basename(n)] = male[0][:200] if male else "esce senza dire niente"
+        self.righe[os.path.basename(n)] = riga_che_dice(righe)[:200] or "esce senza dire niente"
 
     # ── il lavoro ──
     def lavora(self):

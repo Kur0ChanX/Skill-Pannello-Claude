@@ -550,5 +550,29 @@ with tempfile.TemporaryDirectory() as BASE:
 
     server.shutdown()
 
+# C24 F1b (rilettura del Kit 125): la «riga rossa» dell'avviso è la riga che dice cosa non va, comunque la prova la scriva.
+# I casi sono uscite vere: test-foto-check con la soglia rotta scriveva «NO  …» e in fondo il conto, e arrivava il conto.
+import importlib.util
+_s = importlib.util.spec_from_file_location("kit_aggiorna", HOOK)
+_m = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(_m)
+dice = lambda testo: getattr(_m, "riga_che_dice", lambda righe: "(manca riga_che_dice)")(testo.splitlines())
+for nome, testo, attesa in (
+        ("«NO» e in fondo il conto (test-foto-check)", "ok  jpg 1170 px: passa\nNO  bassa risoluzione (390 px): bloccata → exit 0 \n"
+         "NO  jpg 390×800: bloccata → exit 0 \n\n6 ROSSE (foto-check)\n", "NO  bassa risoluzione (390 px): bloccata → exit 0"),
+        ("«ERR» (come prima)", "ok   va\nERR  manca il bordo\nERRORI: 1\n", "ERR  manca il bordo"),
+        ("«FALLITA:» (come prima)", "FALLITA: caso 5 · (1, '')\n30 controlli · 29 verdi · 1 rossi\n", "FALLITA: caso 5 · (1, '')"),
+        ("«✗»", "✓ git status passa\n✗ git push -f passa\n1 rossa su 2\n", "✗ git push -f passa"),
+        ("«ERRORE:»", "ERRORE: manca docs/DA-FARE.md\n", "ERRORE: manca docs/DA-FARE.md"),
+        ("un segno noto vince su una riga qualsiasi di prima", "(ESLint non installato: controlli saltati)\nFALLITA: due\n1 rossi\n", "FALLITA: due"),
+        ("errore di Python: la riga che lo chiude, non il codice rientrato", "ok uno\nTraceback (most recent call last):\n"
+         '  File "tools/test-x.py", line 3, in <module>\n    KO = fai()\n         ^^^^^\nsubprocess.TimeoutExpired: Command \'x\' timed out\n',
+         "subprocess.TimeoutExpired: Command 'x' timed out"),
+        ("errore di Python senza «Error» nel nome", "Traceback (most recent call last):\n  File \"x.py\", line 1, in <module>\nKeyboardInterrupt\n", "KeyboardInterrupt"),
+        ("segno mai visto: la prima riga non «ok», non il conto in fondo", "ok  uno\nSBAGLIATO  due: atteso 3\nok  tre\n1 sbagliati su 3\n", "SBAGLIATO  due: atteso 3"),
+        ("tabella a parti: la parte non verde", "1 accende      31/31 VERDE\n2 spegne        3/4 ROSSA\n3 tetto        14/14 VERDE\nUNA PARTE ROSSA\n", "2 spegne        3/4 ROSSA"),
+        ("solo il conto", "6 ROSSE (foto-check)\n", "6 ROSSE (foto-check)"),
+        ("uscita vuota", "\n\n", "")):
+    controlla(dice(testo) == attesa, f"C24 F1b riga rossa: {nome}", dice(testo))
 print(f"{conta[0]} controlli · {conta[0] - len(fallite)} verdi · {len(fallite)} rossi")
 sys.exit(1 if fallite else 0)
