@@ -2,7 +2,6 @@
 
 Si legge a ogni avvio. Una riga per errore: la lezione da ricordare.
 La storia completa (data, cosa è successo, causa) va in `docs/ERRORI-STORIA.md`: si legge solo se serve.
-Restano qui solo gli errori che nessun programma ferma e nessuna regola dice già; gli altri stanno nella storia.
 Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `docs/ERRORI-STORIA.md`, poi commit.
 
 ## Lezioni ereditate da RVC (numeri «RVC E..»)
@@ -41,7 +40,12 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E41** (19/12) Base64 ricopiato «a occhio» nel pensiero: 101k token in un turno. Difesa: dati lunghi (base64, impronte) solo con un programma.
 - **E42** (19/12, tornato 21/12) Commit `625249d` col titolo non vero: programma fallito, comando andato avanti («;»). Difesa: commit in un comando suo, visto l'esito.
 - **E43** (19/12) Prova nuova legata a un file vero: verde nella copia, rossa al primo uso vero. Difesa: prove su progetti finti; il giro si rifà dopo l'ultimo cambio.
+- **E50** (20/12) Passo già provato rifatto: il punto non portava la data. Difesa: date nel punto.
+- **E52** (20/12) Commit partito con la firma rifiutata (`;`). Difesa: `&&` dopo la firma.
+- **E57** (20/12) C16: il controllo «vale ancora?» di `riproponi.py` diceva sempre «(nessuno)»; la prova passava con un commit inventato. Difesa: prove con dati come quelli veri; date di git sempre con l'ora («… 00:00»).
+- **E58** (20/12) C16: la 🛑 della domanda riproposta ha fermato il modo «da solo». Difesa: prima di scrivere segni nel messaggio, `grep` degli hook che li leggono e prova insieme; `da-solo.py` corretto (B366).
 - **E62** (21/12) B365 (30/11: italiano nel ragionamento) rifatta contro B361 (20/12: inglese). Causa: il «vale ancora?» guarda solo i commit dello stesso lavoro. Difesa: prima di rifare, cercare il tema in tutti i lavori (da mettere in `riproponi.py`).
+- **E63** (21/12) Patch vecchia nel gruppo B366. Difesa: `git apply --check` di tutte prima della domanda.
 - **E65** (21/12, leggi-video) Colpa data a Google (503) senza prova; campo nuovo obbligatorio non visto perché l'API era scritta a memoria. Difesa: skill `ricerca-aggiornata` «API di IA».
 - **E66** (21/12) Mario legge le cose due volte. Cause provate: fermi dello Stop per la sola forma; chat svegliata da un'altra che ripete tutto. Difesa: `tools/fine-turno.py` PRIMA del messaggio («GIÀ DETTO», fondo una volta), `nota-turno.py` al posto dei fermi.
 - **E76** (22/12) «Pagina della domanda completa» = la chat dove si vede la domanda; io avevo fatto una pagina su GitHub. Parole con due sensi: nella domanda si scrivono tutte e due le letture. Difesa che ha retto: un esempio vero da toccare prima del codice nel kit.
