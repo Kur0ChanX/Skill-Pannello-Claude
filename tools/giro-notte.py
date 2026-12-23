@@ -21,6 +21,7 @@ import ast
 import collections
 import concurrent.futures
 import datetime
+import fcntl
 import importlib.util
 import json
 import os
@@ -146,7 +147,8 @@ def fai_copie(radice, dove, quante=INSIEME):
         os.makedirs(casa)
         os.makedirs(tmp)
         with open(os.path.join(casa, '.gitconfig'), 'w', encoding='utf-8') as f:
-            f.write('[user]\n\tname = Giro\n\temail = giro@example.invalid\n')
+            # niente pulizie automatiche di git: ricompattano i file mentre un'altra copia li legge, e occupano il disco (E99)
+            f.write('[user]\n\tname = Giro\n\temail = giro@example.invalid\n[gc]\n\tauto = 0\n[maintenance]\n\tauto = false\n[receive]\n\tautogc = false\n')
         ambiente = dict(base, HOME=casa, CLAUDE_PROJECT_DIR=copia, TMPDIR=tmp)
         origine = os.path.join(dove, f'origine{n}.git')  # una per copia: due chat finte non si rubano il push
         da = ['--no-hardlinks', radice] if not n else [os.path.join(dove, 'origine0.git')]
@@ -351,7 +353,31 @@ def controlla_promesse(m, copia, ambiente):
 
 # ---------- i momenti: il percorso intero, con TUTTI gli agganci veri accesi insieme, nell'ordine delle impostazioni
 
-POSTI = threading.BoundedSemaphore(INSIEME)
+
+
+class Posti:
+    """I posti di lavoro di TUTTI i giri aperti su questo computer (E99: 4 prove del giro insieme, 4 copie ognuna, e gli agganci
+    finivano il tempo per la fretta, non per un guasto). Un lucchetto di file per posto: se il giro muore, il posto si libera."""
+    def __init__(self, quanti, nome='giro-posto'):
+        self.quanti, self.nome, self.miei = quanti, nome, threading.local()
+
+    def __enter__(self):
+        while True:
+            for n in range(self.quanti):
+                f = open(os.path.join(tempfile.gettempdir(), f'{self.nome}-{n}'), 'w')
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    self.miei.f = f
+                    return self
+                except OSError:
+                    f.close()
+            time.sleep(0.05)
+
+    def __exit__(self, *_):
+        self.miei.f.close()
+
+
+POSTI = Posti(INSIEME)  # misura 23/12: con 8 non va più veloce, e gli agganci finiscono il tempo
 
 
 def scatta(copia, ambiente, evento, dati, quale=''):

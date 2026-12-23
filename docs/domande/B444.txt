@@ -1,0 +1,13 @@
+❓ DOMANDE
+DOMANDA B444
+📌 Di cosa parliamo: il Kit 124 in RVC si è annullato da solo, per un mio errore. RVC è rimasto al kit di prima e funziona, ma le novità non gli arrivano. La riparazione è pronta e provata in una copia, con altri due guasti trovati oggi dal giro di prova.
+
+- **Il kit che si annulla.** Una mia prova guardava anche i file che sono solo di RVC. Così guarda solo quelli del kit. E se un giorno un kit si annulla, la chat ti dice il motivo preciso.
+- **«Continua da solo».** Se il computer della chat si riavvia, oggi la chat se lo dimentica e si ferma. Così riparte da dov'era.
+- **Le domande che si perdono.** Se una chat toglie per sbaglio una domanda a cui non hai risposto, oggi nessuno se ne accorge. Così la chat se ne accorge e te la rimette.
+
+1 · Manda tutte e tre le riparazioni.
+2 · Manda solo quella del kit in RVC.
+3 · Non mandare niente: RVC resta al kit di prima.
+
+💡 Consiglio: la 1, perché escono nello stesso kit della B443 e consumano una volta sola.
