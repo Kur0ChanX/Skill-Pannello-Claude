@@ -2,21 +2,21 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-23",
-"turni": 71,
-"peso": 38469619,
-"uscita": 1673866,
+"turni": 72,
+"peso": 39780631,
+"uscita": 1722607,
 "contesto_max": 300744,
 "anomalie": [
 "stesso comando 4+ volte (ReadNotifications): giro a vuoto",
 "stesso comando 4+ volte (ReadNotifications): giro a vuoto"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 7,
-"strumenti": 1463,
+"aiutanti": 8,
+"strumenti": 1503,
 "motori": {
 "opus": 24753404,
 "haiku": 1172399,
-"fable": 12543816
+"fable": 13854828
 },
 "bilancia": 2,
 "grezzi": {
@@ -35,14 +35,14 @@
 37769
 ],
 "fable": [
-708,
-71601853,
-1577751,
+779,
+81420312,
+1646063,
 0,
-682146
+730887
 ]
 },
-"costo": 148.1828,
+"costo": 153.1897,
 "costo_fredde": 21.4485,
 "memoria_scaduta": 26,
 "ricreati": 2371324,
@@ -149,16 +149,16 @@
 ]
 ],
 "blocchi": {
-"Stop": 3,
+"Stop": 4,
 "Stop 6 · Cose rimaste indietro (C16; Mario": 3,
 "SessionStart 8 · tempo scaduto": 2,
 "SessionStart 7 · tempo scaduto": 1
 },
 "esempi_blocchi": {
 "Stop": [
-"01:21 · Modo «da solo» acceso fino alle 12:46 (Mario: «continua da solo e completa il Kit 123 Può uscire»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da",
 "11:06 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «nel mio NZXT si può fare un giro nel kit» · in coda. La domanda resta scritta in «",
-"17:41 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «nel mio NZXT si può fare un giro nel kit» · a metà. La domanda resta scritta in «A"
+"17:41 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «nel mio NZXT si può fare un giro nel kit» · a metà. La domanda resta scritta in «A",
+"21:25 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «b 446 1» · a metà. La domanda resta scritta in «Aspetta Mario» e gliela rifai quan"
 ],
 "Stop 6 · Cose rimaste indietro (C16; Mario": [
 "09:38 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
