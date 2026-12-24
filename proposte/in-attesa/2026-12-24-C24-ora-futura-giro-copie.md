@@ -8,9 +8,10 @@ Due patch, IN QUEST'ORDINE: `2026-12-24-C24-ora-futura.patch` (entra sulla punta
 
 ## Prove (rifatte da me in una copia, 24/12)
 - `test-ora-futura.py` verde (13 controlli nuovi: 6 rossi col codice di prima) · `test-giro-lavoro.py` 33 verdi · `test-giro-notte.py` 30 verdi (il caso nuovo era rosso prima della riga).
+- Giro completo del 24/12 con le SEI proposte insieme (ponte nuovo, avanzo del kit, bilancio, ora-futura, giro-copie, C21-pr), in una copia: «113 prove · 113 verdi · 0 rosse · 586 s (4 alla volta)», uscita 0.
 
 ## Non provato
-- Il giro completo con queste due patch. La sera vera fra le 23:20 e mezzanotte.
+- La sera vera fra le 23:20 e mezzanotte (il giro è stato fatto alle 05:13; il caso della sera lo copre `test-ora-futura.py` con l'orologio finto).
 
 ## Limiti che restano
 - «24/12 00:00 giro delle prove», senza «parte», avvisa ancora. Nell'ora doppia, al secondo passaggio, un'ora futura entro le 2:59 non viene segnalata.

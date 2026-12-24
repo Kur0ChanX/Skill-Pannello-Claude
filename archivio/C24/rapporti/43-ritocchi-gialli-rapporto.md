@@ -31,4 +31,5 @@ Giro completo; le tre correzioni insieme; GitHub vero.
 - `ora-futura.patch` entra sulla punta; `C21-pr.patch` entra sulla punta e dopo `ora-futura`. Prove: `test-ora-futura.py` verde (1 s), `test-guardia.py` 321 su 321 (10 s), `test-giro-lavoro.py` 33 verdi (32 s).
 - **G3 fatto da me**: `giro-copie-senza-riordino.patch` entra dopo `ora-futura`; in `prepara()` scusata anche «nothing added to commit but untracked files present» (esce anche con `-q`: provato). Prova in `test-giro-notte.py`: rossa prima (1 errore, «preparazione del giro non riuscita»), 30 controlli verdi dopo; il file cambiato e non aggiunto resta un guasto (controllo suo). Patch completa: `f15-gialli/giro-copie.patch`.
 - Proposte: `proposte/in-attesa/2026-12-23-C21-pr.patch` sostituita con la nuova (il `.md` aggiornato), `2026-12-24-C24-ora-futura.patch`, `2026-12-24-C24-giro-copie.patch` e il loro `.md`.
-- Non letto riga per riga il codice di `ora-futura`; non fatto il giro completo.
+- Giro completo del 24/12 con le SEI proposte insieme (ponte nuovo, avanzo del kit, bilancio, ora-futura, giro-copie, C21-pr), in una copia: «113 prove · 113 verdi · 0 rosse · 586 s (4 alla volta)», uscita 0. (`scratchpad/mio-sei/giro-sei.txt`; 0 cartelle del giro rimaste).
+- Non letto riga per riga il codice di `ora-futura`.
