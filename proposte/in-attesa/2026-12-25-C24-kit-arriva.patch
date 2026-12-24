@@ -1,0 +1,77 @@
+diff --git a/.claude/hooks/kit-aggiorna.py b/.claude/hooks/kit-aggiorna.py
+index bdd4c85b..d93987fb 100644
+--- a/.claude/hooks/kit-aggiorna.py
++++ b/.claude/hooks/kit-aggiorna.py
+@@ -19,6 +19,7 @@ Nella casa (c'è `casa/elenco.txt`), con `docs/kit-progetto/KIT-FERMO.txt` o sen
+ MAI: push, cambio di ramo, `git add` di un file che non ha scritto installa-kit.py, rete diversa dalla casa e da
+ `origin`, scritture fuori dai file del kit e dal suo stato. Stato (mai nel repo, sparisce col contenitore) in
+ `.git/kit-aggiorna/`: stato.json (controllo, riprove, tentativi, aspetta, detti), lucchetto, lucchetto-di (il processo), in-corso, da-dire.txt, rosse.txt.
++Prove rosse: rifatte una volta sul kit nuovo; verdi la seconda = installato, e l'avviso le nomina (C24-zy).
+ Tempo: 540 secondi in tutto, e un tetto per pezzo (TETTI); rimettere e chiudere hanno un tempo loro; a 600 muore comunque.
+ Il LAVORO si stacca dal processo che lo lancia (un figlio con una sessione sua) e l'hook torna subito: un hook «async»
+ muore quando Claude Code esce (prova dal vivo (d) del 20/12, `claude -p`), e un lavoro morto a metà ferma quel kit.
+@@ -41,8 +42,9 @@ VERSIONE, INSTALLATO, DA_UNIRE, ESITO_KIT, FERMO = (f"{KP}/VERSIONE", f"{KP}/INS
+                                                     f"{KP}/ESITO-KIT.txt", f"{KP}/KIT-FERMO.txt")
+ DUE_ORE, LUCCHETTO_VIVO = 7200, 900
+ LENTE_MAX = 3  # volte che lo stesso kit può finire il tempo, o morire a metà, prima di fermarsi qui
+-TETTI = {"totale": 540, "attesa": 30, "serve": 20, "versione": 10, "fetch": 30, "installa": 120, "prove": 300, "una": 240,
+-         "rilancio": 60, "commit": 5, "insieme": 2}
++TETTI = {"totale": 540, "attesa": 30, "serve": 20, "versione": 10, "fetch": 30, "installa": 120, "prove": 400, "una": 240,
++         "rilancio": 60, "commit": 5,
++         "insieme": max(2, min(4, os.cpu_count() or 2))}  # C24-zy: 82 prove a due alla volta 222 s a computer libero, a quattro 138
+ RE_ESITO = re.compile(r"^ESITO (\S+) kit=(\S+) impronta=(\S+) scritti=(\d+) tolti=(\d+) da-unire=(\d+)$")
+ RE_KIT = re.compile(r"Kit (\d+) ·")
+ RE_IMPRONTA = re.compile(r"· impronta ([0-9a-f]{8})\b")
+@@ -476,6 +478,11 @@ class Lavoro:
+         rosse, lente = self.prove(nomi, "prove")
+         if lente or self.resta() <= 0:
+             return self.fallito(n, kit, tempo=", ".join(os.path.basename(p) for p in lente[:5]) or "tutto il lavoro")
++        per_caso = {}  # C24-zy: rossa una volta e verde rifatta: non ferma il kit, ma si dice
++        if rosse and self.resta() > 2 * self.tetti["rilancio"]:
++            ancora, lente = self.prove(rosse, "rilancio")
++            per_caso = {os.path.basename(p): self.righe.pop(os.path.basename(p), "") for p in rosse if p not in ancora + lente}
++            rosse = ancora + lente
+         if rosse:
+             return self.fallito(n, kit, rosse=sorted(rosse))  # finiscono in ordine sparso
+         casa = re.search(r"\(commit ([0-9a-f]{7,40})\)", testo)
+@@ -489,6 +496,9 @@ class Lavoro:
+         if self.del_progetto:  # B455 (Mario 24/12): il difetto del progetto non ferma il kit e non si nasconde
+             coda += (" DA SISTEMARE in questo progetto (file suoi, il kit resta), poi una riga a Mario:"
+                      + "".join(f"\n- {r}" for r in sorted(set(self.del_progetto))))
++        if per_caso:
++            coda += (" Rosse una volta e verdi rifatte subito, da dire alla casa del kit: "
++                     + " · ".join(f"{p}: «{r}»" for p, r in sorted(per_caso.items())) + ".")
+         if sha is None:
+             self.dire(f"fatto:{kit}", f"KIT {n} installato da solo dall'hook ({quanti} file, prove del kit verdi), ma il commit "
+                                       "locale non è riuscito (git occupato): i file sono scritti e NON salvati (elenco in "
+diff --git a/tools/test-kit-aggiorna.py b/tools/test-kit-aggiorna.py
+index 5f94a158..6b2350be 100644
+--- a/tools/test-kit-aggiorna.py
++++ b/tools/test-kit-aggiorna.py
+@@ -597,6 +597,26 @@ with tempfile.TemporaryDirectory() as BASE:
+               and "KIT 82 NON installato: tempo finito 3 volte (test-lenta.py)" in detto(d),
+               "caso 20: tempo finito per la terza volta → fermo, con la riga e il motivo", (detto(d), stato(d)))
+ 
++    # 20b · C24-zy (RVC, 24/12 23:22: 82 prove a due alla volta non finite in 300 secondi): insieme quante ne regge il computer, da 2 a 4.
++    # Ogni prova finta aspetta di vedere le altre: a meno alla volta non si incontrano e sono rosse
++    quante = max(2, min(4, os.cpu_count() or 2))
++    INCONTRO = ("import os, sys, time\nopen('.git/viva-' + str(os.getpid()), 'w').close()\nfine = time.monotonic() + 8\n"
++                f"while sum(x.startswith('viva-') for x in os.listdir('.git')) < {quante}:\n"
++                "    time.sleep(0.05)\n    if time.monotonic() > fine:\n        sys.exit(1)\n")
++    pubblica("insieme", 82, k82({f"tools/test-insieme-{i}.py": ("uguale", INCONTRO) for i in range(quante)}))
++    d = progetto("c20b")
++    lavora(d, "insieme", T0, tetti="rilancio=9999")
++    controlla((leggi(d, VERSIONE) or "").startswith("Kit 82 ·") and "KIT 82 installato" in detto(d), f"caso 20b: {quante} prove insieme", detto(d))
++
++    # 20c · una prova rossa per caso (test-scorta.py in RVC, 25/12: 1 volta su 3) non ferma il kit: le rosse si rifanno una volta sul kit
++    # nuovo; verde la seconda = installato, e l'avviso lo dice. Rossa due volte = rossa (casi 5 e 21)
++    CASO = "import os, sys\nif os.path.exists('.git/gia'):\n    sys.exit(0)\nopen('.git/gia', 'w').close()\nprint('ERR  per caso')\nsys.exit(1)\n"
++    pubblica("caso", 82, k82({"tools/test-caso.py": ("uguale", CASO)}))
++    d = progetto("c20c")
++    lavora(d, "caso", T0)
++    controlla((leggi(d, VERSIONE) or "").startswith("Kit 82 ·") and "KIT 82 installato" in detto(d) and "test-caso.py" in detto(d) and "«ERR  per caso»" in detto(d)
++              and not segni(d), "caso 20c: rossa una volta sola → installato, e l'avviso la nomina", (detto(d), stato(d)))
++
+     # 21 · tempo che non basta per rilanciare le rosse → la riga dell'ANNULLO lo dice
+     d = progetto("c21")
+     lavora(d, "rossa", T0, tetti="rilancio=9999")
