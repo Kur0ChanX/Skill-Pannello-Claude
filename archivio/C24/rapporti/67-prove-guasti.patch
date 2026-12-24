@@ -1,3 +1,17 @@
+diff --git a/tools/test-archivio-messaggi.py b/tools/test-archivio-messaggi.py
+index ef61dd65..fc4fa9e7 100644
+--- a/tools/test-archivio-messaggi.py
++++ b/tools/test-archivio-messaggi.py
+@@ -73,6 +73,9 @@ controlla(coperta[2] != in_chiaro[2] and len(sc9.unisci_voci(sc9.scrivi_archivio
+ import importlib.util  # noqa: E402
+ _spec = importlib.util.spec_from_file_location("archivio_messaggi", os.path.join(QUI, "archivio-messaggi.py"))
+ am = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(am)
++# C24-y: lo stesso messaggio scritto due volte a un minuto di distanza è uno; dopo 5 minuti Mario l'ha scritto di nuovo
++vicini = [("2026-11-10 10:01", "b", "uguale"), ("2026-11-10 10:00", "a", "uguale"), ("2026-11-10 10:01", "c", "altro"), ("2026-11-10 10:06", "d", "uguale")]
++controlla([v[1] for v in am.togli_vicini(vicini)] == ["a", "c", "d"], "C24-y: doppione entro 2 minuti via, un messaggio diverso o ripetuto dopo resta")
+ dal_registro = [("2026-11-10 19:54", "01FINTavPrkN", in_chiaro[2])]
+ dall_ultimo = [("2026-11-10 19:55", "?", coperta[2])]
+ controlla(am.senza_doppi_ultimo(dal_registro, dall_ultimo) == [],
 diff --git a/tools/test-installa-kit.py b/tools/test-installa-kit.py
 index 102d118f..e0c7f852 100644
 --- a/tools/test-installa-kit.py
@@ -29,6 +43,31 @@ index 01dfaabc..8c6612cd 100644
      # 3b (C24-m) · le righe «AVVISO · » dell'installazione arrivano alla chat; .gitattributes sta nel commit del kit
      AVVIO, ATTR = ".claude/hooks/avvio-check.py", ".gitattributes"
      pubblica("attributi", 82, k82({AVVIO: ("uguale", 'ATTRIBUTI = ("docs/A.md merge=scorta", "docs/B.md merge=union")\n')}))
+diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
+index b6d9a958..729de772 100644
+--- a/tools/test-kit-check.py
++++ b/tools/test-kit-check.py
+@@ -162,7 +162,8 @@ try:
+     progetto_buono(cartella)
+     scrivi(cartella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(22, "22/10/2026"))
+     u = riga(cartella)
+-    controlla("PREFERENZE-CHAT.txt è v22" in u, "Preferenze della chat vecchie: avviso", u)
++    controlla("PREFERENZE-CHAT.txt è v22" in u and "Preferenze v23: riallinea." in u and "tu niente" not in u,
++              "Preferenze della chat vecchie: avviso, e in un progetto la riallinea la chat (C24-y)", u)
+ 
+     progetto_buono(cartella)
+     scrivi(cartella, "docs/PREFERENZE-CLAUDE.md", "# Preferenze\n\n```\n" + pref(22, "22/10/2026") + "```\n")
+@@ -316,6 +317,10 @@ try:
+         controlla("CASA: 1 file fuori dai due elenchi (il robot non pubblica): .claude/hooks/nuovo.py" in u, "K11 caso 8: hook fuori", u)
+         scrivi(nella, "casa/fuori-dal-kit.txt", "tools/manifesto-kit.py\n.claude/hooks/nuovo.py\n")
+         controlla("CASA:" not in riga(nella), "K11 caso 8b: messo in un elenco → silenzio", riga(nella))
++        scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(22, "22/10/2026"))
++        u = riga(nella)
++        controlla("PREFERENZE-CHAT.txt è v22" in u and "la riallinea il robot" in u, "C24-y: nella casa la riallinea il robot", u)
++        scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(23))
+         scrivi(nella, "casa/elenco.txt", "uguale  docs/kit-progetto/VERSIONE\nuguale  tools/manca.py\n")
+         u = riga(nella)
+         controlla("CASA: il manifesto non torna (il robot non pubblica):" in u and "tools/manca.py" in u
 diff --git a/tools/test-kit-push.py b/tools/test-kit-push.py
 index 02265c49..e3d9c57a 100644
 --- a/tools/test-kit-push.py
@@ -66,6 +105,20 @@ index 02265c49..e3d9c57a 100644
      sys.exit(1)
 -print("kit-push: i 9 casi del piano, il 10 del collaudo e i 10 di «commit e push insieme» (C21-e) verdi")
 +print("kit-push: i 9 casi del piano, il 10 del collaudo e i 10 di «commit e push insieme» (C21-e) e il file ignorato (C24-y) verdi")
+diff --git a/tools/test-notifiche-lette.py b/tools/test-notifiche-lette.py
+index 65c47802..02e5e131 100644
+--- a/tools/test-notifiche-lette.py
++++ b/tools/test-notifiche-lette.py
+@@ -90,6 +90,9 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla(c == 2 and "E357" in err, "C9-13 P4: sveglia + messaggio di un'altra chat → blocca come prima", f"{c} {err}")
+     c, err = stop([in_coda("2026-12-13T00:40:00.000Z"), in_coda("2026-12-13T00:47:00.000Z", SVEGLIA)], tmp=tmp)
+     controlla(c == 2, "C9-13 P4: messaggio d'altra chat non letto, poi una sveglia → blocca ancora", f"{c} {err}")
++    SENZA = CODA.replace("<summary>1 unread notification (message from another Claude session: 1)</summary>\n", "")
++    c, err = stop([in_coda("2026-12-13T00:47:00.000Z", SENZA)], tmp=tmp)
++    controlla("summary" not in SENZA and c == 2, "C24-y: notifica senza riassunto → blocca (sbaglia dalla parte sicura)", f"{c} {err}")
+     STRANA = SVEGLIA.replace("account): 1)", "account): 1, something new: 1)")
+     c, err = stop([in_coda("2026-12-13T00:47:00.000Z", STRANA)], tmp=tmp)
+     controlla(c == 2, "C9-13 P4: formato nuovo accanto alla sveglia → blocca (sbaglia dalla parte sicura)", f"{c} {err}")
 diff --git a/tools/test-pulisci-scorte.py b/tools/test-pulisci-scorte.py
 index 3c34177f..f622c5c4 100644
 --- a/tools/test-pulisci-scorte.py
@@ -90,6 +143,68 @@ index 3c34177f..f622c5c4 100644
      # 5. Sicura: senza docs/CHI-FA-COSA.md (checkout parziale, hook mancante) --unite si ferma, non cancella niente
      os.rename(os.path.join(repo, "docs", "CHI-FA-COSA.md"), os.path.join(repo, "docs", "CHI-FA-COSA.via"))
      rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
+diff --git a/tools/test-richieste.py b/tools/test-richieste.py
+index 0b6433c0..d4f196ef 100644
+--- a/tools/test-richieste.py
++++ b/tools/test-richieste.py
+@@ -119,6 +119,8 @@ controlla(r("riga", "21/12 10:05", "passata", "lascia il pulsante", "Main")[0] =
+ 
+ scrivi("docs/DA-FARE.md", "# Da fare\n- 21/12 10:09 · foto grande\n- 21/12 10:08 · logo\n")
+ controlla(r("riga", "21/12 10:09", "coda", "foto più grande", chi=ALTRA)[0] == 0, "l'altra chat scrive nel suo file")
++controlla(" · v" not in open(os.path.join(P, "docs", "richieste", f"2026-12-{ALTRA}.md"), encoding="utf-8").read(),
++          "C24-y: le righe di altri messaggi nel mio file non contano come versioni della sua")
+ nomi = sorted(os.listdir(os.path.join(P, "docs", "richieste")))
+ controlla(nomi == [f"2026-12-{IO}.md", f"2026-12-{ALTRA}.md", f"inizio-{IO}.txt"], "8 · un file per chat", nomi)
+ controlla(r("riga", "21/12 10:09", "niente", "foto più grande", "provata, va bene", ora="2026-12-22 11:30")[0] == 0
+@@ -138,7 +140,7 @@ controlla(c == 1 and "prova della parte fatta" in u, "a metà senza la prova del
+ controlla(r("riga", "21/12 10:05", "metà", "lascia perdere il pulsante", "app.md «Il tasto nuovo»")[0] == 0, "a metà: prova della parte fatta, il resto in Da fare")
+ c, u = r("riga", "21/12 10:04", "2/3", "aspetta", "un'altra cosa")
+ controlla(c == 1 and "aspetti da Mario" in u, "in attesa senza dire di cosa: rifiutata", u)
+-c, u = r("righe", entrata="21/12 10:04 | 2/3 | aspetta | un'altra cosa | B381\n# commento\n21/12 10:04 | 3/3 | coda | la terza cosa | p3\n"
++c, u = r("righe", entrata="21/12 10:04 | 2/3 | aspetta | un'altra cosa | B381\n# commento\n21/12 10:04 | 3/3 | coda | la terza cosa | p3 | col colore blu\n"
+                           "21/12 10:04 | 9/3 | coda | sbagliata\n19/12 09:00 | coda | quella vecchia | p1\n")
+ controlla(c == 1 and "3 scritte · 1 rifiutate" in u and "9/3" in u, "tante righe insieme: scritte le buone, detta la sbagliata", u)
+ p = r("piano")[1].splitlines()
+@@ -162,6 +164,8 @@ scrivi(".git/ti-devo-visto.json", '{"testo": "📋 Piano di lavoro: 2 aperte\\n1
+ c, u = r("prima", "2")
+ controlla(c == 0 and "«la terza cosa»" in u, "«prima la 2»: la 2 del blocco che Mario ha letto, non della coda di adesso", u)
+ controlla(r("conto")[1].splitlines()[1] == "1. 21/12 · «la terza cosa» · in coda · prima, come hai detto", "… e passa in testa a tutto", r("conto")[1])
++terza = [x for x in open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), encoding="utf-8").read().splitlines() if "«la terza cosa»" in x]
++controlla(len(terza) == 1 and "p0" in terza[0] and "col colore blu" in terza[0], "C24-y: … e tiene il suo dettaglio", terza)
+ controlla(r("prima", "9")[0] == 1, "«prima la 9» che non c'è: lo dice")
+ c, u = r("prima", "4")
+ controlla(c == 0 and "logo" in u, "numero oltre il blocco letto: la coda di adesso (piano intero)", u)
+diff --git a/tools/test-riproponi.py b/tools/test-riproponi.py
+index 1849ecb7..0aeb97a4 100644
+--- a/tools/test-riproponi.py
++++ b/tools/test-riproponi.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+ # Prova di tools/riproponi.py (C16, Mario 20/12: «me le deve riproporre in fondo alla chat»): una domanda e una cosa da
+ # fare della chat, 🛑 prima, a giro; mai i controlli 🔎 né le righe di altre chat. Uso: python3 -I tools/test-riproponi.py
+-import os, subprocess, sys, tempfile, time
++import os, re, subprocess, sys, tempfile, time
+ 
+ FUORI = dict(os.environ)               # il programma parte con l'orologio della macchina…
+ os.environ["TZ"] = "Europe/Rome"       # …la prova conta i giorni in ora italiana (E89)
+@@ -74,6 +74,8 @@ controlla("📌 Di cosa parliamo: quale nome per la chat" in out and "\n1 · Mai
+           "la prima intera, coi numeri 1 · 2, senza la sigla del lavoro", out)
+ controlla("\n21 · Blu (consiglio)\n22 · Rosso\n23 · non serve più (la tolgo)" in out and "\n31 · Sì\n32 · No\n33 · non serve più" in out,
+           "seconda e terza con numeri loro (21, 31) e «non serve più»: un numero solo basta", out)
++controlla("🔁 DOMANDA B14 · la più importante fra le altre" in out and "🔁 DOMANDA B11 · una rimasta indietro" in out,
++          "C24-y: ognuna detta per quello che è", out)
+ controlla("basta il numero" in out and "«1, 21»" in out, "come rispondere, con l'esempio", out)
+ controlla("👉 DA FARE TU\n🔁 Te la ripropongo · B13 · abilitare la chiave sul sito: https://esempio.test/chiavi" in out,
+           "una cosa da fare, col suo link", out)
+@@ -90,6 +92,8 @@ controlla("🔁 DOMANDA B11" in out and out2 == out, "--guarda non fa avanzare i
+ c, out, err = lancia("--nuove", "B20", "--guarda")
+ controlla("B20" not in out and out.startswith("🔁 DOMANDA B14") and "\n21 · Blu" in out and "\n31 · Sì" in out and "👉" not in out,
+           "domanda nuova già nel messaggio: solo le altre due, coi numeri 21 e 31, niente cosa da fare", out + err)
++c, out, err = lancia("--solo", "B14", "--guarda")
++controlla(c == 0 and re.findall(r"DOMANDA (B\d+)", out) == ["B14"], "C24-y: --solo B14: soltanto lei", out + err)
+ c, out, err = lancia("--nuove", "B20,B14", "--guarda")
+ controlla(out.count("DOMANDA B") == 1 and "\n31 · " in out, "due nuove: una sola vecchia, sempre tre in tutto", out + err)
+ c, out, err = lancia("--nuove", "B20,B14,B12", "--guarda")
 diff --git a/tools/test-scarica-kit.py b/tools/test-scarica-kit.py
 index f445d147..26e59840 100644
 --- a/tools/test-scarica-kit.py

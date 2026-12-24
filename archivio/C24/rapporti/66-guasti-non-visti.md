@@ -30,3 +30,43 @@ Misura su `pac-q` prima di 94fa4dc0: 104 messi, 82 visti. Righe riferite a quel 
 ## Dopo le prove nuove (24/12 12:20, patch 67)
 Prima dei 22: 2 già visti col Kit 127 (`uguali`, merge a metà). Con la patch 67 ne vedono altri 9 (l'ultimo, `rosse.txt`, solo provato verde: manca rimetterci il guasto).
 Restano 11, lasciati apposta: 6 senza effetto (stesso risultato col guasto: kit-push 161 e 106, scarica-kit 126, pulisci-scorte 175 e 122, cancello-fatto 199); 3 solo di aspetto (kit-push 136, installa-kit 627, pulisci-scorte 318); 2 casi limite senza danno visto (kit-push 127: ramo staccato; scarica-kit 68: git che risponde vuoto).
+
+## Gruppi 2 e 3 (24/12 12:20-12:40): 194 guasti, 158 visti subito
+| Programma | Riga | Guasto | Pezzo | Ora |
+|---|---|---|---|---|
+| tools/richieste.py | 254 | e/o scambiati | `nuovo and esito == 'fatta'` | lasciato |
+| tools/richieste.py | 419 | e/o scambiati | `r.startswith(inizio) and not rel.endswith('/' + nome)` | fermato (patch 67) |
+| tools/richieste.py | 445 | condizione rovesciata | `resto` | fermato (patch 67) |
+| .claude/hooks/promesse.py | 307 | passo saltato | `s.loader.exec_module(m)` | lasciato |
+| .claude/hooks/promesse.py | 308 | e/o scambiati | `dati.get('session_id') or ''` | lasciato |
+| tools/lavoro.py | 175 | confronto rovesciato | `'PUNTO ESATTO' in r` | lasciato |
+| tools/lavoro.py | 289 | passo saltato | `esci('qui non c\'è un repo git')` | lasciato |
+| tools/lavoro.py | 319 | confronto rovesciato | `n == "1"` | lasciato |
+| tools/archivio-messaggi.py | 211 | condizione rovesciata | `cresciute` | lasciato |
+| tools/archivio-messaggi.py | 127 | confronto rovesciato | `m is not None` | fermato (patch 67) |
+| tools/archivio-messaggi.py | 174 | passo saltato | `file_della_storia()` | lasciato |
+| tools/fine-turno.py | 277 | e/o scambiati | `detti or lavora` | lasciato |
+| .claude/hooks/domande-chiare.py | 623 | passo saltato | `g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')` | lasciato |
+| .claude/hooks/uscite-corte.py | 51 | e/o scambiati | `len(testi) != 1 or len(blocchi) != 1` | lasciato |
+| .claude/hooks/notifiche-lette.py | 29 | e/o scambiati | `not m or "scheduled trigger" not in m.group(1)` | fermato (patch 67) |
+| .claude/hooks/notifiche-lette.py | 46 | e/o scambiati | `STRUMENTO in riga and '"tool_use"' in riga and '"assistant"' in riga` | lasciato |
+| .claude/hooks/nota-turno.py | 108 | condizione rovesciata | `isinstance(c, str)` | lasciato |
+| .claude/hooks/nota-turno.py | 67 | condizione rovesciata | `len(corto) <= LUNGA` | lasciato |
+| .claude/hooks/nota-turno.py | 93 | passo saltato | `f.seek(max(0, os.path.getsize(registro) - CODA))` | lasciato |
+| tools/riproponi.py | 275 | confronto rovesciato | `numero(r).lstrip('B') in re.findall(r'\d+', arg.solo)` | fermato (patch 67) |
+| tools/riproponi.py | 105 | condizione rovesciata | `ruolo == 'importante'` | fermato (patch 67) |
+| .claude/hooks/lingua-check.py | 88 | e/o scambiati | `not isinstance(finale, str) or not finale.strip()` | lasciato |
+| .claude/hooks/lingua-check.py | 108 | passo saltato | `sys.exit(0)` | lasciato |
+| .claude/hooks/lingua-check.py | 93 | e/o scambiati | `dati.get('session_id') or ''` | lasciato |
+| .claude/hooks/aiutanti.py | 115 | passo saltato | `g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')` | lasciato |
+| .claude/hooks/aiutanti.py | 70 | e/o scambiati | `i.get('description') or ''` | lasciato |
+| .claude/hooks/aiutanti.py | 76 | e/o scambiati | `tipo or "?"` | lasciato |
+| tools/domanda.py | 284 | risposta vuota | `return 0 if r.returncode == 0 and nuovo else 1` | lasciato |
+| tools/cerca-chat.py | 846 | passo saltato | `visti.add(pezzo)` | lasciato |
+| tools/cerca-chat.py | 739 | condizione rovesciata | `k in ('Mario', 'io') or k.startswith('chiamata ')` | lasciato |
+| tools/cerca-chat.py | 68 | condizione rovesciata | `contenuto['type'] == 'image'` | lasciato |
+| tools/cerca-chat.py | 594 | condizione rovesciata | `cmd[j] == '\\'` | lasciato |
+| tools/cerca-chat.py | 581 | e/o scambiati | `c == '<' and not cmd.startswith('<<<', i)` | lasciato |
+| .claude/hooks/kit-check.py | 120 | condizione rovesciata | `len(altri) > 1` | lasciato |
+| .claude/hooks/kit-check.py | 120 | confronto rovesciato | `len(altri) > 1` | lasciato |
+| .claude/hooks/kit-check.py | 213 | condizione rovesciata | `os.path.isfile(os.path.join(base, "casa", "elenco.txt"))` | fermato (patch 67) |

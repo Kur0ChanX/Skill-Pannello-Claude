@@ -5,6 +5,8 @@ QUI=os.path.dirname(os.path.abspath(__file__)); clone,ein,eout=sys.argv[1:4]
 src=open(QUI+'/guasti.py',encoding='utf-8').read().split("for voce in sys.argv[4:]")[0].replace("clone,esito,seme=sys.argv[1:4]; ","")
 g={'__file__':QUI+'/guasti.py'}; exec(compile(src,'guasti','exec'),g)
 mappa=dict(x.split('=')[::-1] for x in sys.argv[4:])
+for p in {q for v in mappa.values() for q in v.split('+')}:  # senza guasto deve essere verde, sennò «visto» non vale niente
+    if subprocess.run([sys.executable,'-I',QUI+'/chiuso.py',sys.executable,'-I','tools/test-%s.py'%p],cwd=clone,capture_output=True).returncode: sys.exit('ROSSA SENZA GUASTO: '+p)
 for r in open(ein,encoding='utf-8'):
     d=json.loads(r)
     if d['visto']: continue
