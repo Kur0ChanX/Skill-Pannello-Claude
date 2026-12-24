@@ -12,6 +12,8 @@ Due patch, IN QUEST'ORDINE: `2026-12-24-C24-ora-futura.patch` (entra sulla punta
 
 ## Non provato
 - La sera vera fra le 23:20 e mezzanotte (il giro è stato fatto alle 05:13; il caso della sera lo copre `test-ora-futura.py` con l'orologio finto).
+- Il giro completo a macchina carica. Un mio tentativo del 24/12 NON vale: banco sbagliato (due giri completi insieme, progetto con 32 mila oggetti sciolti → disco pieno e 11 prove `test-giro-*` scadute a 240 s; 13 rosse uguali con e senza la patch). Il meccanismo resta provato dalla prova diretta (`archivio/C24/rapporti/30-correzioni-kit-dopo-rapporto.md` lettera E). Si rifà sul repo vero, dopo l'entrata.
 
 ## Limiti che restano
 - «24/12 00:00 giro delle prove», senza «parte», avvisa ancora. Nell'ora doppia, al secondo passaggio, un'ora futura entro le 2:59 non viene segnalata.
+- Un progetto con decine di migliaia di oggetti sciolti rende pesante ogni giro anche con la patch: la prima origine di ogni prova li copia uno per uno (`--no-hardlinks`), 294 MB a copia invece di 61 (misura del 24/12). Rimedio di oggi: `git repack -d` a mano nel progetto (3,8 s, niente perso: rapporto 30). Idea non fatta: clone con `file://` (arriva un pacchetto solo) o riordino prima del giro.
