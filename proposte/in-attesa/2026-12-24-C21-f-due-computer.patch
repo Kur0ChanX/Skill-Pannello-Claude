@@ -1,0 +1,31 @@
+diff --git a/tools/giro-momento-salvataggio.py b/tools/giro-momento-salvataggio.py
+index 99c2a4f7..2334b22e 100644
+--- a/tools/giro-momento-salvataggio.py
++++ b/tools/giro-momento-salvataggio.py
+@@ -92,6 +92,18 @@ class Chat(domande.Domanda):
+         c.lui('Fammi il bottone nuovo')
+         return vecchia
+ 
++    def tutto_partito(self):
++        """Aspetta che ogni scorta di questo computer sia su GitHub: una che arriva dopo la nascita del secondo fa rifiutare il suo invio, e
++        parte l'altra difesa (niente si perde, ma il guasto messo apposta non si vedeva: rossa a macchina carica, 24/12, C21-f)."""
++        fine = time.monotonic() + self.g.ATTESA_SCORTA
++        while time.monotonic() < fine:
++            qui = dict(reversed(r.split(' ')) for r in self.git('for-each-ref', '--format=%(objectname) %(refname)', 'refs/scorta-*', 'refs/scorta-*/**').splitlines())
++            la = dict(reversed(r.split('\t')) for r in self.git('ls-remote', 'origin', 'refs/heads/scorta-*').splitlines())
++            if qui and all(la.get('refs/heads/' + n[len('refs/'):]) == x for n, x in qui.items()):
++                return
++            time.sleep(0.2)
++        self.guasto('le scorte del primo computer non arrivano tutte')
++
+     def va_in(self, copia):
+         c = self.c
+         c.copia = copia
+@@ -187,6 +199,7 @@ def due_computer(d):
+     d.scrive('docs/lavori-in-corso/vecchio.md', prima)
+     d.passa('il primo computer', d.finisce(f'Ho scritto gli appunti.{MOTORE}'))
+     d.arriva('il primo computer', 'docs/lavori-in-corso/vecchio.md', prima)
++    d.tutto_partito()
+     d.contenitore()
+     d.scrive('docs/lavori-in-corso/nuovo.md', dopo)
+     testi = d.mario('Adesso guarda il menu')

@@ -1,5 +1,5 @@
 diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
-index a0709864..9da9eb9f 100644
+index a0709864..f59c1314 100644
 --- a/.claude/hooks/da-solo.py
 +++ b/.claude/hooks/da-solo.py
 @@ -625,14 +625,8 @@ def suonata(fino, quando):
@@ -19,7 +19,7 @@ index a0709864..9da9eb9f 100644
      righe, inizio, chiave = turno(dati["transcript_path"])
      aperti = dict(s.get("aperti") or {})  # lavori in sottofondo: id → ora del lancio (anche fra un turno e l'altro)
      nomi = dict(s.get("nomi") or {})  # nome del lavoro in sottofondo (lo usa TaskStop) → id del lancio
-@@ -725,6 +719,33 @@ def decidi(dati):
+@@ -725,6 +719,34 @@ def decidi(dati):
      ultimo = str(dati.get("last_assistant_message") or "").strip()
      if ultimo and (not testi or testi[-1].strip() != ultimo):
          testi.append(ultimo)  # il registro può non avere ancora l'ultimo messaggio
@@ -36,7 +36,8 @@ index a0709864..9da9eb9f 100644
 +    try:
 +        ora = adesso()
 +        s = conta(dati, leggi(file_memoria(dati)), ora)[0]
-+        return bool(not isinstance(bt, list) and s.get("aperti")) or in_volo(s, ora)
++        presto = data(s.get("sveglia_fino")) and data(s["sveglia_fino"]) < ora + D.timedelta(hours=1, minutes=5)  # un promemoria a domani è una fermata
++        return bool(not isinstance(bt, list) and s.get("aperti")) or bool(presto) and in_volo(s, ora)
 +    except Exception:  # noqa: BLE001
 +        return False
 +
@@ -53,7 +54,7 @@ index a0709864..9da9eb9f 100644
      if inizio == "sveglia" and s.get("attivo") and s.get("contato") != chiave:
          s["giri"], s["contato"] = s.get("giri", 0) + 1, chiave
      secondo = bool(dati.get("stop_hook_active"))
-@@ -767,12 +788,14 @@ def decidi(dati):
+@@ -767,12 +789,14 @@ def decidi(dati):
              and (s.get("giri", 0) >= MAX_GIRI or fine_modo(s) > ora - D.timedelta(hours=1))):
          s["tetto_detto"] = True  # Mario 20/12: «mi ritrovo sempre la chat ferma … senza un motivo»
          scrivi(f, s)
@@ -601,10 +602,10 @@ index eb8186fa..7ddad3c3 100644
  
  def stop_rip(messaggio, titolo="📗 🧩 Prova r3 ❓1 · lavoro", bersaglio="session_PROVA", attivo=False):
 diff --git a/tools/test-fine-turno.py b/tools/test-fine-turno.py
-index 720fd971..41e1b6ea 100644
+index 720fd971..d06fba9c 100644
 --- a/tools/test-fine-turno.py
 +++ b/tools/test-fine-turno.py
-@@ -159,15 +159,20 @@ SVEGLIATA = [{"type": "assistant", "message": {"content": [{"type": "text", "tex
+@@ -159,15 +159,24 @@ SVEGLIATA = [{"type": "assistant", "message": {"content": [{"type": "text", "tex
  c, out, err = lancia(voci=SVEGLIATA)
  controlla("GIÀ DETTO" in out and "- Il ponte con l'app della Spa è in coda" in out and "Aspettano te" not in out,
            "svegliata da un'altra chat: dice cosa è già detto, niente fondo", out + err)
@@ -625,12 +626,16 @@ index 720fd971..41e1b6ea 100644
 +os.remove(RIVISTA)
 +c, out, err = lancia(voci=[AIUTANTE])
 +controlla(out.rstrip().endswith("intere quando mi fermo") and "Aspettano te" not in out and "DOMANDA B" not in out, "un aiutante al lavoro: solo il conto", out + err)
++for minuti, ferma in ((50, False), (900, True)):
++    c, out, err = lancia(voci=[{"type": "assistant", "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(), "message": {"content": [
++        {"type": "tool_use", "id": "S1", "name": "mcp__claude-code-remote__send_later", "input": {"delay_minutes": minuti}}]}}])
++    controlla(("intere quando mi fermo" not in out) == ferma, f"sveglia fra {minuti} minuti: {'è una fermata' if ferma else 'sta lavorando'}", out + err)
 +json.dump({"segno": 1000.0}, open(RIVISTA, "w"))
  os.remove(ULTIME)
  os.remove(RIVISTA)
  os.utime(MSG, (2000, 2000))
 diff --git a/tools/test-giro-domande.py b/tools/test-giro-domande.py
-index 03338c27..15815f75 100644
+index 03338c27..69f86aef 100644
 --- a/tools/test-giro-domande.py
 +++ b/tools/test-giro-domande.py
 @@ -11,14 +11,17 @@ DOMANDE, storto, senza = m.giro.MOMENTI['domande'], m.hook_storto, m.senza
@@ -646,7 +651,7 @@ index 03338c27..15815f75 100644
      (DOMANDE, 'codice non capito', storto('domanda_codice.py', 'SOLI = re.compile(', 'SOLI = re.compile(r\'mai\' + '), 'Mario scrive solo', ('solo il codice',)),
      (DOMANDE, 'lista muta', storto('aperte.py', 'SOLO_APERTE = re.compile(', 'SOLO_APERTE = re.compile(r\'mai\' + '), 'Mario scrive «aperte»', ('la lista «aperte»',)),
 -    (DOMANDE, 'fondo dimenticato', storto('nota-turno.py', '    if mancano:\n', '    if False:\n'), 'non è più in fondo', ('la chat riparte da sola',)),
-+    (DOMANDE, 'non sa se lavora', storto('da-solo.py', '        return bool(not isinstance(bt, list) and s.get("aperti")) or in_volo(s, ora)\n', '        return False\n'),
++    (DOMANDE, 'non sa se lavora', storto('da-solo.py', '        return bool(not isinstance(bt, list) and s.get("aperti")) or bool(presto) and in_volo(s, ora)\n', '        return False\n'),
 +     'il fondo', ('lavora e poi si ferma',)),
 +    (DOMANDE, 'cronaca libera', storto('nota-turno.py', '    if troppo:\n', '    if False:\n'), 'la cronaca mentre lavora', ('lavora e poi si ferma',)),
 +    (DOMANDE, 'fermata non segnata', storto('domande-chiare.py', '    dove = dict(fermata(gitdir) or {}, **{', '    return\n    dove = dict({}, **{'), 'svegliata dopo la fermata', ('lavora e poi si ferma',)),
