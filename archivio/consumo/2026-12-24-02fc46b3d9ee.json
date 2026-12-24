@@ -2,60 +2,46 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-24",
-"turni": 79,
-"peso": 32515092,
-"uscita": 1558518,
+"turni": 88,
+"peso": 38158522,
+"uscita": 1840579,
 "contesto_max": 299602,
 "anomalie": [
 "46k token scritti in un turno",
 "stesso comando 4+ volte (ReadNotifications): giro a vuoto",
 "avvio pesante: 179k token dopo le letture d'avvio (tetto 130k)",
-"avvio pesante: 251k token dopo le letture d'avvio (tetto 130k)"
+"avvio pesante: 251k token dopo le letture d'avvio (tetto 130k)",
+"135k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 28,
-"strumenti": 1278,
+"aiutanti": 33,
+"strumenti": 1469,
 "motori": {
-"fable": 16361794,
-"opus": 16153298
+"fable": 20533840,
+"opus": 17624682
 },
 "bilancia": 2,
 "grezzi": {
 "fable": [
-901,
-90655108,
-2027646,
+1159,
+114810593,
+2497157,
 0,
-952165
+1186035
 ],
 "opus": [
-995,
-100091045,
-2489144,
+1077,
+109171786,
+2746963,
 0,
-606353
+654544
 ]
 },
-"costo": 140.7298,
-"costo_fredde": 16.4933,
-"memoria_scaduta": 20,
-"ricreati": 1484093,
+"costo": 167.2728,
+"costo_fredde": 19.8345,
+"memoria_scaduta": 23,
+"ricreati": 1773721,
 "fredde": [
-[
-102,
-0,
-0
-],
-[
-98,
-1,
-0
-],
-[
-108,
-2,
-0
-],
 [
 108,
 0,
@@ -140,13 +126,28 @@
 256,
 65,
 0
+],
+[
+99,
+0,
+0
+],
+[
+99,
+0,
+0
+],
+[
+192,
+0,
+1
 ]
 ],
 "blocchi": {
 "SessionStart 7 · tempo scaduto": 3,
 "SessionStart 8 · tempo scaduto": 5,
 "Stop": 6,
-"Stop 17 · There are uncommitted changes in": 1
+"Stop 17 · There are uncommitted changes in": 2
 },
 "esempi_blocchi": {
 "SessionStart 7 · tempo scaduto": [
@@ -165,10 +166,11 @@
 "11:02 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 24/12 · «aggiungi 2 agenti opus extra per aiutarti» · a metà. La domanda resta scritta in «"
 ],
 "Stop 17 · There are uncommitted changes in": [
+"17:01 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
 "17:01 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ]
 },
-"fable_leggeri": 5,
+"fable_leggeri": 7,
 "avvio": {
 "peso": 962688,
 "costo": 3.0208747999999996,
