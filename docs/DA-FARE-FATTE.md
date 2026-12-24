@@ -1,4 +1,5 @@
 # Da fare · voci finite
+- 24/12 · C24-s · **Tre aiutanti Opus · Extra migliorano il pacchetto del kit** (📋 Mario 24/12 09:37 e 24/12 09:44): freno, revisione avversaria, arrivo del kit nei progetti; difetti trovati corretti. Uscito col Kit 127 (24/12 12:03), giro completo 117 su 117 verdi.
 - 24/12 · C24-h · **Avviso «finito → piani-finiti» su un file tenuto apposta**. Uscito col Kit 127 (24/12 12:03): giro completo 117 su 117 verdi, file pubblico controllato.
 - 24/12 · C24-m · **Un avanzo del vecchio kit fa annullare il kit nuovo**. Uscito col Kit 127 (24/12 12:03): giro completo 117 su 117 verdi, file pubblico controllato.
 - 24/12 · C24-p · **Le correzioni approvate da Mario entrano nel kit** (📋 Mario 24/12 08:35 «b455 1», 24/12 08:37 «452 1» e «453 1 … correggiamo tutto»). Uscito col Kit 127 (24/12 12:03): giro completo 117 su 117 verdi, file pubblico controllato. Tutti i pezzi dei sì B452, B453, B455.
