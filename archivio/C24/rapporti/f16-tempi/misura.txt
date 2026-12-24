@@ -1,0 +1,8 @@
+STOP · per giorno: mediana/massimo in secondi · giorni 19/12 20/12 21/12 22/12 23/12 24/12
+ 6 domande-chiare.py    tetto  10 · 0.3/0.4 · 0.8/34.6 · 0.4/10.2 · 0.7/1.4 · 1.1/2.2 · 1.1/2.0 · massimo 34.6 = 346 %
+15 da-solo.py           tetto  10 · 0.2/0.3 · 0.2/0.3 · 0.1/1.4 · 2.0/3.9 · 3.3/6.0 · 3.1/6.0 · massimo 6.0 = 60 %
+turni chiusi per giorno: 19/12 62 · 20/12 74 · 21/12 123 · 22/12 137 · 23/12 86 · 24/12 31
+SCADUTI allo Stop: nessuno
+ALTRI (non Stop) · chiave · n · mediana/massimo ultimi giorni
+  ('attachment', 'SessionStart', 'SessionStart:resume') 94 20/12 2.0/3.5 · 21/12 2.5/6.0 · 22/12 4.5/6.5 · 23/12 23.4/32.9 | chiavi: ['command', 'content', 'durationMs', 'exitCode', 'hookEvent', 'hookName', 'stderr', 'stdout', 'toolUseID']
+  ('attachment', 'SessionStart', 'SessionStart:compact') 243 21/12 1.6/7.1 · 22/12 2.9/10.3 · 23/12 4.1/30.0 · 24/12 4.0/30.0 | chiavi: ['command', 'content', 'durationMs', 'exitCode', 'hookEvent', 'hookName', 'stderr', 'stdout', 'toolUseID']
