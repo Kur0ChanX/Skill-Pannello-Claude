@@ -1,0 +1,8 @@
+❓ DOMANDE
+DOMANDA B460
+🛑 Metto nel kit la correzione della pulizia notturna, che oggi può perdere un tuo messaggio?
+📌 Di cosa parliamo: ogni notte un robot su GitHub toglie le copie di riserva che non servono più. L'ho provato con 15 situazioni e ne ha sbagliate tre. Un tuo messaggio arrivato proprio in quel momento sparisce da GitHub (raro). Se un suo pezzo si rompe, la notte sembra riuscita. Di una tua risposta «1» conserva solo «1», senza la domanda. La correzione è pronta e le 15 situazioni ora vanno bene, su un GitHub finto.
+Perché adesso: il robot lavora anche stanotte, e cambia un programma che gira in tutti i progetti.
+1 · Sì: entra nel primo kit che esce dopo la tua risposta.
+2 · No, per ora resta com'è.
+💡 Consiglio: la 1, perché protegge i tuoi messaggi e non cambia niente di ciò che vedi.
