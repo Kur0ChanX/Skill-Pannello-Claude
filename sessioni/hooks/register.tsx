@@ -198,7 +198,7 @@ async function apri($: EngineInterface): Promise<void> {
 // contrario, E586 di RVC: da riprovare). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` e di `pubblicata.json` (lo controlla `tools/test-pubblicata.py`, prima di unire su `main`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.13.0'
+export const VERSIONE = '0.13.1'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 // v0.11.2: il repo pubblico del kit; quello di prima diventa privato e risponderebbe 404 per sempre.
@@ -2113,6 +2113,11 @@ async function stessoRepo($: EngineInterface, s: Sessione, repo: string): Promis
 // se no la chat scritta nella scheda. Per l'origine: la chat scritta (o quella col titolo uguale), mai l'ultima.
 export async function destinatario($: EngineInterface, a: Richiesta['a'], ultima: boolean): Promise<{ id: string; titolo: string } | null> {
   const tutte = (await read($, elenco)).filter(s => !chiusa(s.titolo) && !/DOPPIONE/.test(s.titolo))
+  // v0.13.1 (24/12): una richiesta senza progetto vale solo nel progetto della chat scritta nella scheda; una chat scritta
+  // che questo pannello non conosce non si indovina per nome: nessun destinatario, la porta un'altra colonna.
+  const scritta = /^session_[A-Za-z0-9]{8,64}$/.test(a.chat_id) ? tutte.find(x => x.id === a.chat_id) : undefined
+  if (!a.repo && a.chat_id && !scritta) return null
+  if (!a.repo && scritta?.progetto) a = { ...a, repo: scritta.progetto }
   if (ultima) {
     const [primo] = await anelli($, tutte, a, 1)
     if (primo) return { id: primo.id, titolo: primo.titolo.slice(0, 80) }
