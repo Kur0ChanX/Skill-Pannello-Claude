@@ -1,10 +1,19 @@
-# Caselle vuote nel pannello Sessioni sul PC · diagnosi (24/12/2026, 18:50–19:05)
+# Caselle vuote nel pannello Sessioni sul PC · diagnosi (24/12/2026, 18:50–19:07)
 
 ## In breve
 - **Causa: IPOTESI, forte ma non provata sull'app.** L'app per computer non dipinge gli elementi dall'8° livello di annidamento in giù (una scatola dentro l'altra, contando la prima come 1).
 - **Provato:** il pannello e il motore sono sani; le scritte si perdono quando l'app dipinge.
 - **L'ipotesi «pezzi schiacciati» (flexGrow, overflow) non torna con la foto**, ma la patch toglie anche quella.
 - La stessa cosa vale (previsione) per i titoli dentro «Cerca fra N chat»: patch a parte.
+
+## Provato e ipotesi, separati
+- **Provato qui:** albero intero nel pannello; motore che manda 14 livelli su 14; nessuna proprietà separa vuoti e visibili, il livello sì; con la patch niente oltre il 7° livello e prove verdi.
+- **Solo ipotesi:** che l'app tagli dall'8° livello; il livello esatto; perché i riquadri nella foto sono «pillole»; che la patch basti sull'app vera; che «Cerca» abbia lo stesso guasto.
+
+## Misure rifatte dopo il disco pieno (19:04–19:06)
+- Il disco è stato a 0 fra le 18:59 e le 19:05. Tutto rifatto in `bis/` con spazio libero: alberi, setaccio, disegni, motore, prove del ramo, tipi. Stessi risultati; gli alberi cambiano solo negli identificativi dei tasti.
+- Le patch, applicate a una copia pulita del pubblicato, danno gli stessi file provati. Unica foto tronca: `accanto-aperta.png`, rifatta. Nessun profilo di Chromium mio rimasto.
+- Foto da guardare: `bis/tre.jpg` (taglio sul pubblicato · pubblicato intero · corretto col taglio).
 
 ## Prove
 1. **L'albero è intero.** Scena come la foto (9, 28, 4), codice di origin/main (a3551a1e), `claude plugin test`: titoli, frecce, numeri e icone ci sono tutti (`uscita-orig.txt`).
