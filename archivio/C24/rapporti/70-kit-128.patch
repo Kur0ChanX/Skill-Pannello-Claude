@@ -167,7 +167,7 @@ index f712ace8..0e2c4816 100644
                                               "additionalContext": " ".join(a for a in avvisi if a)}}))
      sys.exit(0)
 diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
-index 73d25eac..d3bd55ed 100644
+index 73d25eac..b535b5ac 100644
 --- a/.claude/hooks/domande-chiare.py
 +++ b/.claude/hooks/domande-chiare.py
 @@ -50,7 +50,7 @@ INIZIO = re.compile(r'^[\s>*#_]*❓', re.M)
@@ -179,7 +179,19 @@ index 73d25eac..d3bd55ed 100644
                         re.I)
  MEDIA = re.compile(r'archivio/[\w./+-]+\.(?:mp4|webm|mov|gif|png|jpe?g)', re.I)
  VIDEO = ('.mp4', '.webm', '.mov', '.gif')
-@@ -446,8 +446,8 @@ def media_mancanti(finale, mandati, progetto, sessione=''):
+@@ -185,7 +185,10 @@ def pezzi(b):
+     # le righe sopra il primo titolo: una domanda senza numero, se ne hanno la forma; da sole sono tutto il blocco
+     if not out or '📌' in corpo or SCELTA(1).search(corpo):
+         out.insert(0, ('', 'nuova', testa))
+-    return [(n, f, '\n'.join(r)) for n, f, r in out]
++    # «🔁 ANCORA APERTA · DOMANDA B453» con spiegazione e scelte sotto è una domanda intera, non un accenno: conta ciò che c'è
++    # scritto, non la parola del titolo (video di Mario del 24/12 13:31: usciva due volte nello stesso messaggio)
++    intera = lambda n, x: bool(n and '📌' in x and SCELTA(1).search(x) and SCELTA(2).search(x))  # noqa: E731
++    return [(n, 'corta' if f == 'breve' and intera(n, x) else f, x) for n, f, x in ((n, f, '\n'.join(r)) for n, f, r in out)]
+ 
+ 
+ def parte_nuova(b):
+@@ -446,8 +449,8 @@ def media_mancanti(finale, mandati, progetto, sessione=''):
      out = []
      b = blocco(finale)
      if b is not None and MOVIMENTO.search(b) and not any(x.lower().endswith(VIDEO) for x in mandati):
@@ -655,7 +667,7 @@ index 3f90c0fd..ac084cb3 100644
 +
  print(f"ok {ok_n} controlli · ERRORI: 0")
 diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
-index dfe250c7..3d70ff21 100644
+index dfe250c7..a5a0a59f 100644
 --- a/tools/test-domande-chiare.py
 +++ b/tools/test-domande-chiare.py
 @@ -270,6 +270,8 @@ FERMA_E_CORTA = ("❓ DOMANDE\n📌 Di cosa parliamo: la regola dei file vecchi,
@@ -667,6 +679,25 @@ index dfe250c7..3d70ff21 100644
  # kit 38.27 (Mario 11/11): il promemoria è un blocco, prima la propria catena poi le altre, una riga «- …» per catena.
  BLOCCO = ("✅ FATTO\n- Avvio.\n───\n⚠️ Aspettano te: 2\n- Mia catena: Scorte 70 → 71 · colori del logo, va bene o no\n"
            "- Altre: Principale 471 · video del logo C464")
+@@ -442,6 +444,18 @@ c, err = stop_rip(FATTO + "\n───\n❓ DOMANDE\n**DOMANDA B90 · 🔁 te la
+ controlla(c == 0 and not err, "C16: già riproposte nel messaggio: passa", f"{c} {err}")
+ c, err = stop_rip(FATTO)
+ controlla(c == 0 and not err, "C16: … e segnate: niente doppione al riavvio dopo", f"{c} {err}")
++# video di Mario del 24/12 13:31 (RVC): domanda intera scritta «🔁 ANCORA APERTA · DOMANDA B<n>», presa per un accenno: usciva due volte
++mario_riscrive()
++ANCORA = ("\n───\n❓ DOMANDE\n🔁 ANCORA APERTA · DOMANDA B90 (non è nella pagina: qui lo strumento manca, rispondi in questa chat)\n"
++          "📌 Di cosa parliamo: questa prova del kit. Appena rispondi tolgo le righe di prova e chiudo.\n"
++          "Tengo questa prova o la butto?\n1 · Tenerla: resta una riga sola con l'esito\n2 · Buttarla: non resta niente (consiglio)")
++c, err = stop_rip(FATTO + ANCORA)
++controlla(c == 0 and not err, "domanda intera con «🔁 ANCORA APERTA» davanti: è già riproposta, non si riscrive", f"{c} {err}")
++c, err = stop_rip(FATTO)
++controlla(c == 0 and not err, "… e alla sveglia dopo nemmeno", f"{c} {err}")
++mario_riscrive()
++c, err = stop_rip(FATTO + "\n───\n🔁 ANCORA APERTA · DOMANDA B90 · il colore")
++controlla(c == 2 and "B90" in err, "accenno senza spiegazione né scelte: la domanda intera si chiede ancora", f"{c} {err}")
+ mario_riscrive()
+ # C16 trappola 6 (21/12): il messaggio coi blocchi «🔁» fermato da un altro controllo e riscritto (secondo giro)
+ mario_riscrive()
 diff --git a/tools/test-installa-kit.py b/tools/test-installa-kit.py
 index 102d118f..e0c7f852 100644
 --- a/tools/test-installa-kit.py
