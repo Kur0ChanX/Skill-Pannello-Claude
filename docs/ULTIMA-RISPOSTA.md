@@ -1,7 +1,17 @@
-# Ultima risposta di Claude (24/12/2026 13:30 ora italiana)
+# Ultima risposta di Claude (24/12/2026 13:45 ora italiana)
 
-Finito un altro pezzo: la prova automatica del pannello Sessioni è entrata nei giri ed è verde. Resta rosso di proposito solo il caso del pannello tornato vecchio, che aspetta la tua risposta alla B462.
+✅ **FATTO: i messaggi nuovi sono pronti**
 
-📮 Domande aperte: 5 · quando mi fermo: B464, B462, B463, B461, B432
+L'aiutante ha rifatto la serie: butta i vecchi 3, 4 e 5 e usa questi quattro.
 
-⚙️ Motore: resta com'è
+───
+👉 **DA FARE TU**
+**A cosa serve:** ogni messaggio cerca un difetto diverso, così il Kit 128 esce già corretto.
+
+Incollali nella [chat di prova](https://claude.ai/code/[segreto tolto dalla scorta]), uno alla volta. Aspetta la risposta prima del successivo.
+
+**A · lavora mentre le scrivi**
+```
+fai girare a un aiutante leggero in sottofondo tools/test-scorta.py e dopo tools/test-guardia.py e dimmi se sono verdi e quanti controlli fanno
+```
+Appena parte, senza aspettare …
