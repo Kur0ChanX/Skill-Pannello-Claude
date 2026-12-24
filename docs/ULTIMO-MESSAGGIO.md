@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (24/12/2026 12:31 ora italiana)
+# Ultimo messaggio di Mario (24/12/2026 13:24 ora italiana)
 
-(foto o file senza parole)
+vai avanti da solo e mandami i messaggi da incollare
