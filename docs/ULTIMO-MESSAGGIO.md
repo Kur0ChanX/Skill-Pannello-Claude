@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (24/12/2026 19:14 ora italiana)
+# Ultimo messaggio di Mario (24/12/2026 22:09 ora italiana)
 
-b446 1
+lo scrivo nella chat prova o quella rvc main?
