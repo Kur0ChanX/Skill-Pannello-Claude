@@ -1,13 +1,3 @@
-From a598c224e44dc4bd53c80dc11ba5e160ccea3680 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:53:10 +0000
-Subject: [PATCH] Le prove non lasciano segni nel progetto (C24-zr, copia di
- lavoro)
-
----
- tools/test-prove-nel-finto.py | 39 ++++++++++++++++++++++++++++++-----
- 1 file changed, 34 insertions(+), 5 deletions(-)
-
 diff --git a/tools/test-prove-nel-finto.py b/tools/test-prove-nel-finto.py
 index c1f61bcb..9af9ff10 100644
 --- a/tools/test-prove-nel-finto.py
@@ -81,6 +71,3 @@ index c1f61bcb..9af9ff10 100644
 +    print('FALLITA: una prova che legge casa/, legge i file del progetto o lascia un segno doveva uscire nel progetto finto:', finta)
 +print(f'ERRORI: {len(rosse)}' if rosse else f'OK: {len(prove)} prove cambiate guardate nel progetto finto, più i 3 guasti finti')
  sys.exit(1 if rosse else 0)
--- 
-2.43.0
-

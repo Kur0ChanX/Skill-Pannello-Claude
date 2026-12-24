@@ -1,20 +1,3 @@
-From 52e944879c876d6e943d5dfdbd295a08689cb170 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:54:54 +0000
-Subject: [PATCH] =?UTF-8?q?Promesse=20con=20=C2=AB=F0=9F=A4=96=C2=BB,=20mi?=
- =?UTF-8?q?nuti=20di=20GitHub=20in=20soldi=20(C24-z=2019,=20C24-zv,=20copi?=
- =?UTF-8?q?a=20di=20lavoro)?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
-
----
- .claude/hooks/promesse.py             | 12 ++++++++----
- .claude/skills/minuti-github/SKILL.md |  3 ++-
- docs/kit-progetto/REGOLE.md           |  2 +-
- tools/test-promesse.py                |  8 ++++++++
- 4 files changed, 19 insertions(+), 6 deletions(-)
-
 diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
 index 1c75f2be..91664dd7 100644
 --- a/.claude/hooks/promesse.py
@@ -112,6 +95,3 @@ index 21033db8..8051d7e5 100644
  # Secondo giro, niente Da fare → passa
  controlla(stop("Caricherò l'inventario.", attivo=True)[0] == 0, "stop_hook_active")
  controlla(stop("Caricherò l'inventario.", da_fare=None)[0] == 0, "progetto senza Da fare")
--- 
-2.43.0
-

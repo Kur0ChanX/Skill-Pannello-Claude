@@ -121,7 +121,7 @@ index c47b4acb..d984dc0e 100644
      controlla(pulito.count(scp.PERSONALE) == len(personali), "ogni dato personale segnato come tolto")
      controlla(pulito.endswith(normali), "numeri normali, ore, date e indirizzi restano intatti")
 +    # C24-zs: la password detta a parole (finora solo «password=…»); la frase resta, i seguiti normali non si toccano
-+    for frase, segreto in (("la password è Pippo2024!", "Pippo2024!"), ("la password è cavallo", "cavallo"), ("password: Mare-77", "Mare-77"),
++    for frase, segreto in (("la password è Pippo2024!", "Pippo2024!"), ("la password è cavallo", "cavallo"), ("la password del router è Mare-77", "Mare-77"),
 +                           ("la password del wifi è: «sole.mare»", "sole.mare"), ("Password di prova è 'abcd12'", "abcd12"), ("il pin è 4821", "4821"),
 +                           ("la PASSWORD è\nPippo99", "Pippo99"), ("psw: xK9#aa", "xK9#aa"), ("la password è sbagliata99", "sbagliata99")):
 +        pulito = scp.togli_segreti("ciao, " + frase + " grazie")
