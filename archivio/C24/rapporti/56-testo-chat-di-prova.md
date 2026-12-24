@@ -33,4 +33,4 @@ RVC, chat nuova: è il progetto del video del 24/12 mattina, così si confronta 
 - Punto 0 giusto: la chat legge la versione, scrive solo «kit vecchio: 123» e si ferma.
 - Mario scrive «continua» (non «riparti»): la chat ricontrolla il numero prima di andare avanti. Giusto.
 - Non ancora visto: se il 127 si è installato da solo dopo il primo turno, e i punti 1-5.
-- Se resta 123: guardare la riga nuova di `docs/kit-progetto/ESITO-KIT.txt` di RVC. IPOTESI da provare: il contenitore che si addormenta a turno chiuso ferma l'installazione in sottofondo.
+- 24/12 12:32 (stato della sessione, solo il riassunto): la chat dice «kit 123 vs 127 ramo» e chiede a Mario 1 · aggiorno al 127 e poi la prova, 2 · parto col 123, 3 · resto ferma. Il ramo di lavoro di RVC ha già il 127; la chat è su `claude/funny-knuth-h78amp`, non passata da sola (voce C24-zc).
