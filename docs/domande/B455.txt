@@ -1,0 +1,7 @@
+❓ DOMANDE
+DOMANDA B455
+Un difetto di un progetto può fermare l'arrivo del kit nuovo in quel progetto?
+📌 Di cosa parliamo: quando un kit nuovo arriva in un progetto (RVC, Jona Ordini e gli altri), prima fa le sue prove lì dentro; se una è rossa il kit si annulla da solo e il progetto resta col kit vecchio. Otto di quelle prove leggono anche file veri del progetto, per esempio la lista delle cose da fare o i lavori automatici di GitHub. Così un difetto del progetto, non del kit, può bloccare il kit nuovo. Un caso simile ha annullato in RVC due kit di fila (quello è già fra le correzioni pronte). Perché adesso: devo decidere come trattare quelle otto prove, e cambia cosa succede nei progetti dei clienti.
+1 · No: il kit nuovo arriva lo stesso; il difetto del progetto esce come avviso alla chat di quel progetto, che lo sistema.
+2 · Sì, resta com'è: finché il progetto ha quel difetto, resta col kit vecchio.
+💡 Consiglio: la 1, perché un progetto fermo al kit vecchio perde anche le correzioni che gli servono; l'avviso resta, quindi il difetto non si nasconde.
