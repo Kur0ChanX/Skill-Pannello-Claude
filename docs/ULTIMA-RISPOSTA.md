@@ -1,11 +1,22 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 09:11 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+Ho capito: correggere il cancello (B456), guardare il video e dirti i problemi, mettere al lavoro un aiutante (il meno caro fra i due); le altre risposte (452, 453, 454, 455) sono prese.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
+✅ FATTO
 
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
+| Cosa | Stato |
+|---|---|
+| Cancello al push (B456) | Corretto e su GitHub. Giro completo: 114 prove, 114 verdi |
+| Ponte del riassunto nuovo (B452) | Su GitHub col tuo sì. Giro completo: 114 su 114. Resta il collaudo al primo riassunto di questa chat |
+| Quiz di RVC (B454) | Dati passati a RVC Main |
+| Aiutante | Lanciato uno solo: Opus · Extra, sul lavoro della B455. Sta lavorando |
+| Pausa …
 
-⚙️ Motore: resta com'è (Fable · Extra)
+## Domande a Mario
+
+❓ DOMANDE
+DOMANDA B457 · 🔁 te la ripropongo
+Come vuoi le domande aperte in fondo ai messaggi?
+📌 Di cosa parliamo: stamattina mi hai mostrato che lo stesso blocco di quattro domande, tagliate, sta sotto sette messaggi di stanotte; nella chat di RVC succede lo stesso. Lo vuole un controllo del kit, nato dal tuo «la domanda mi interessa in fondo alla pagina» del 22/12. Perché adesso: per correggerlo cambio quel controllo, e serve il tuo sì.
+1 · Domande intere, una volta sola, nel messaggio in cui mi fermo ad aspettarti; mentre lavoro, una riga sola col numero di domande aperte.
+2 · Sempre in …
