@@ -1,0 +1,282 @@
+diff --git a/.claude/hooks/kit-push.py b/.claude/hooks/kit-push.py
+index 883b2460..f8851ab2 100644
+--- a/.claude/hooks/kit-push.py
++++ b/.claude/hooks/kit-push.py
+@@ -7,43 +7,111 @@ MIEI commit; vale anche a casa chiusa; al massimo 8 secondi). L'archivio non si
+ non l'ha ancora scritto). Nega il push SOLO se la riga comincia con «ferma: rossa senza sì», «ferma: file del sì scritto
+ male» o «ferma: sì scaduto». Il giudice rotto («…: classe-cambio.py non riesce a giudicare»), ogni altra riga, ogni errore, il tempo scaduto e ogni altro progetto: silenzio, uscita 0
+ (il cancello vero resta il robot, che senza sì nell'archivio non pubblica).
++Ciò che nasce nel comando stesso (C21-e, 24/12): quando guarda, quei commit non ci sono ancora. Con un `git commit`
++insieme al push giudica anche lo sporco (tutto, anche i file nuovi: un commit di prova scritto in una cartella a parte
++che poi sparisce; nel repo non resta niente) e, se è rosso, nega e chiede il push da solo. Con merge, pull, cherry-pick,
++revert, am o rebase insieme al push nega sempre: quei commit non li può vedere. Il push da solo passa dal giudizio di sempre.
+ Prova: python3 -I tools/test-kit-push.py
+ """
+ import importlib.util
+ import json
+ import os
+ import re
++import shutil
+ import subprocess
+ import sys
++import tempfile
+ 
+ PUSH = re.compile(r'(^|[;&|(]\s*)git\s+push\b')  # come numeri-doppi.py: solo il comando vero, non la parola in un testo
++NASCE = r'git\s+(?P<verbo>commit|merge|pull|cherry-pick|revert|am|rebase)\b'  # fanno nascere commit nel comando stesso
++MESSAGGIO = re.compile(r"""(?<![\w-])(-[a-zA-Z]*m|--message)(\s+|=)('[^']*'|"(?:[^"\\]|\\.)*")""")  # il testo di un commit non è un comando (E422)
++
++
++def guardia():
++    s = importlib.util.spec_from_file_location('guardia', os.path.join(os.path.dirname(os.path.abspath(__file__)),
++                                                                       'guardia.py'))
++    g = importlib.util.module_from_spec(s)
++    s.loader.exec_module(g)
++    return g
++
+ 
+ def e_push(cmd):
+     """Un push vero anche dopo «do», «then», «bash -c»… (Principale r40 di RVC, 21/12): la stessa forma della guardia,
+     senza una regola copiata. Se la guardia non si carica: la regola di prima più «do/then/else»."""
+     try:
+-        s = importlib.util.spec_from_file_location('guardia', os.path.join(os.path.dirname(os.path.abspath(__file__)),
+-                                                                           'guardia.py'))
+-        g = importlib.util.module_from_spec(s)
+-        s.loader.exec_module(g)
++        g = guardia()
+         return bool(re.search(g.PUSH, g.forma_normale(cmd)))
+     except Exception:  # noqa: BLE001
+         return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
+ 
++
++def nascono(cmd):
++    """I comandi di git che, nello stesso comando del push, fanno nascere commit che il cancello non può ancora vedere."""
++    senza = MESSAGGIO.sub(r'\1 m', cmd)
++    try:
++        g = guardia()
++        return {m.group('verbo') for m in re.finditer(g.INIZIO + NASCE, g.forma_normale(senza))}
++    except Exception:  # noqa: BLE001
++        return {m.group('verbo') for m in re.finditer(r'(?:^|[;&|(]\s*|\b(?:do|then|else)\s+)' + NASCE, senza)}
++
++
+ SCRIPT = os.path.join('tools', 'pubblica-kit.py')
++GIUDICE = os.path.join('tools', 'classe-cambio.py')
+ FERMA = ('ferma: rossa senza sì', 'ferma: file del sì scritto male', 'ferma: sì scaduto')
+ GIUDICE_ROTTO = 'ferma: rossa senza sì: classe-cambio.py'  # il giudice non ha giudicato: è un errore, non un sì che manca
+ DIRE = ("Cambio importante senza il file del sì: {}. Hai il sì di Mario in questa chat? Aggiungi il file del sì nello "
+         "stesso push (formato in proposte/LEGGIMI.md) e riprova. Non ce l'hai? Togli il cambio dal push con un commit "
+         "che lo annulla (git revert), metti la patch in proposte/in-attesa/ e chiedi a Mario in chat.")
++DIRE_INSIEME = ("Commit e push nello stesso comando, con un cambio importante non ancora salvato: {}. Il cancello giudica i "
++                "commit già fatti: fai prima il commit, poi il push da solo (lì ti dice se manca il file del sì).")
++DIRE_NASCE = ("«git {0}» e push nello stesso comando: i commit che nascono qui il cancello non li può vedere. Fai prima "
++              "«git {0}», poi il push da solo.")
+ 
+ 
+-def git(cartella, *a):
++def git(cartella, *a, env=None):
+     r = subprocess.run(['git', '-c', 'core.quotepath=off', *a], cwd=cartella, capture_output=True, text=True,
+-                       errors='replace', timeout=5)
++                       errors='replace', timeout=5, env=env)
+     return r.stdout.strip() if r.returncode == 0 else ''
+ 
+ 
++def sporco_rosso(cartella):
++    """I file importanti non ancora in un commit, come li giudica classe-cambio.py. Tutto lo sporco va in un commit di
++    prova scritto in una cartella a parte (indice e oggetti suoi: nel repo non resta niente). Vuoto = niente di rosso,
++    oppure non lo so (errore, tempo scaduto): allora vale la regola di sempre, silenzio."""
++    try:
++        oggetti = os.path.join(cartella, git(cartella, 'rev-parse', '--git-path', 'objects'))
++        indice = os.path.join(cartella, git(cartella, 'rev-parse', '--git-path', 'index'))
++        if not os.path.isdir(oggetti) or not os.path.isfile(os.path.join(cartella, GIUDICE)):
++            return []
++        with tempfile.TemporaryDirectory(prefix='kit-push-') as tmp:
++            env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tmp, 'indice'), GIT_OBJECT_DIRECTORY=os.path.join(tmp, 'oggetti'),
++                       GIT_ALTERNATE_OBJECT_DIRECTORIES=oggetti, GIT_AUTHOR_NAME='cancello', GIT_COMMITTER_NAME='cancello',
++                       GIT_AUTHOR_EMAIL='cancello.invalid', GIT_COMMITTER_EMAIL='cancello.invalid')
++            os.mkdir(env['GIT_OBJECT_DIRECTORY'])
++            if os.path.isfile(indice):
++                shutil.copyfile(indice, env['GIT_INDEX_FILE'])
++            git(cartella, 'add', '-A', env=env)
++            albero = git(cartella, 'write-tree', env=env)
++            if not albero or albero == git(cartella, 'rev-parse', 'HEAD^{tree}'):
++                return []
++            prova = git(cartella, 'commit-tree', albero, '-p', 'HEAD', '-m', 'prova', env=env)
++            if not prova:
++                return []
++            r = subprocess.run([sys.executable, '-I', GIUDICE, 'HEAD', prova], cwd=cartella, capture_output=True, text=True,
++                               errors='replace', timeout=8, env=env)
++            if r.returncode != 1:  # 0 = verde o niente del kit · 2 = il giudice non ha giudicato
++                return []
++            return [x.rsplit(': ', 1)[1].strip() for x in r.stdout.splitlines() if x.startswith('rossa') and ': ' in x] or ['?']
++    except (OSError, subprocess.SubprocessError):
++        return []
++
++
++def nega(perche):
++    print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
++                                             'permissionDecisionReason': perche}}, ensure_ascii=False))
++    return 0
++
++
+ def main():
+     try:
+         dati = json.load(sys.stdin)
+@@ -59,6 +127,13 @@ def main():
+     base = git(cartella, 'merge-base', f'origin/{ramo}', 'HEAD') if ramo and ramo != 'HEAD' else ''
+     if not base:
+         return 0
++    verbi = nascono(cmd)
++    if verbi - {'commit'}:
++        return nega(DIRE_NASCE.format(sorted(verbi - {'commit'})[0]))
++    if 'commit' in verbi:
++        rossi = sporco_rosso(cartella)
++        if rossi:
++            return nega(DIRE_INSIEME.format(', '.join(rossi[:3]) + (' …' if len(rossi) > 3 else '')))
+     try:
+         r = subprocess.run([sys.executable, '-I', SCRIPT, 'stato', '--senza-archivio', '--da', base], cwd=cartella,
+                            capture_output=True, text=True, errors='replace', timeout=8)
+@@ -70,11 +145,7 @@ def main():
+         return 0
+     for f in FERMA:
+         if riga.startswith(f):
+-            print(json.dumps({'hookSpecificOutput': {
+-                'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
+-                'permissionDecisionReason': DIRE.format(riga[len(f):].lstrip(': ').strip()[:300] or '?')}},
+-                ensure_ascii=False))
+-            break
++            return nega(DIRE.format(riga[len(f):].lstrip(': ').strip()[:300] or '?'))
+     return 0
+ 
+ 
+diff --git a/tools/test-giro-uscita.py b/tools/test-giro-uscita.py
+index b4e19c7d..ae337397 100644
+--- a/tools/test-giro-uscita.py
++++ b/tools/test-giro-uscita.py
+@@ -8,8 +8,8 @@ spec = importlib.util.spec_from_file_location('momenti', os.path.join(os.path.di
+ m = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(m)
+ USCITA, storto = m.giro.MOMENTI['uscita del kit'], m.hook_storto
+-# Guasto vero trovato dal giro il 24/12: kit-push.py guarda solo ciò che è già in un commit. Quando entra la correzione, questa riga si svuota.
+-APERTI = ('commit e push insieme',)
++# Guasti veri ancora aperti: vuoto. Il primo, trovato dal giro il 24/12 (kit-push.py guardava solo ciò che era già in un commit), è corretto (C21-e).
++APERTI = ()
+ TUTTI = ('solo documenti', 'senza sì', 'commit e push insieme', 'col sì', 'sì vecchio', 'sì storto', 'numero e impronte', 'cambiato a mano',
+          'copia pubblica', 'cose riservate')
+ 
+@@ -37,6 +37,8 @@ CASI = [
+     (USCITA, 'documenti presi per kit', kit("if righe[-1] == 'niente del kit':", 'if False:'), 'solo documenti: esce 0 «da pubblicare', ('solo documenti',)),
+     (USCITA, 'cancello spento', m.senza(r'kit-push\.py'), 'nastro-check.py senza sì: il push passa', ('senza sì',)),
+     (USCITA, 'cancello che non ferma', storto('kit-push.py', "FERMA = ('ferma: rossa senza sì',", "FERMA = ('ferma: mai',"), 'nastro-check.py senza sì: il push passa', ('senza sì',)),
++    (USCITA, 'cancello cieco su commit e push insieme', storto('kit-push.py', "if 'commit' in verbi:", 'if False:'),
++     'commit e push nello stesso comando, senza sì: il push passa lo stesso', ('commit e push insieme',)),
+     (USCITA, 'cancello che non dice cosa manca', storto('kit-push.py', 'formato in proposte/LEGGIMI.md', 'formato solito'), 'non dice «proposte/LEGGIMI.md»', ('senza sì',)),
+     (USCITA, 'cancello che ferma tutto', storto('kit-push.py', 'if riga.startswith(f):', 'if True:'), 'cambio col suo sì: il cancello lo ferma', ('col sì',)),
+     (USCITA, 'archivio non guardato', kit('if nell_archivio(quando, frase):', 'if True:'), 'sì non ancora nell\'archivio: esce 0', ('col sì',)),
+diff --git a/tools/test-kit-push.py b/tools/test-kit-push.py
+index c43dae89..02265c49 100644
+--- a/tools/test-kit-push.py
++++ b/tools/test-kit-push.py
+@@ -191,6 +191,83 @@ def caso10():  # collaudo di Fable: il giudice rotto non chiude la porta (lo fer
+     return silenzio(r.push()) if riga.startswith("ferma: rossa senza sì: classe-cambio.py") else f"riga inattesa: {riga}"
+ 
+ 
++INSIEME = "git add -A && git commit -q -m nastro && git push -q origin HEAD"  # C21-e: commit e push nello stesso comando
++
++
++def tutti(*esiti):
++    return next((e for e in esiti if e is not True), True)
++
++
++def tutto_del_repo(r):
++    """I nomi di tutto ciò che sta in .git e lo stato dei file: il cancello non deve lasciare niente."""
++    return sorted(os.path.join(d, n) for d, _, nn in os.walk(os.path.join(r.d, ".git")) for n in nn), r.git("status", "--porcelain")
++
++
++def caso11():  # il cambio non è ancora in un commit quando il cancello guarda
++    r = Repo()
++    r.scrivi(GUARDIA, "print('guardia, cambiata')\n")
++    prima = tutto_del_repo(r)
++    esito = nega(r.push(INSIEME), GUARDIA, "push da solo")
++    return tutti(esito, True if tutto_del_repo(r) == prima else "il cancello ha lasciato qualcosa nel repo")
++
++
++def caso12():
++    r = Repo()
++    r.scrivi(GUARDIA, "print('guardia, cambiata')\n")
++    return nega(r.push("git commit -qam nastro && git push -q origin HEAD"), GUARDIA, "push da solo")
++
++
++def caso13():  # lo sporco non parte: il push da solo passa, come prima
++    r = Repo()
++    r.scrivi(GUARDIA, "print('guardia, cambiata')\n")
++    return silenzio(r.push())
++
++
++def caso14():  # il salvataggio di tutti i giorni: soli documenti, commit e push insieme
++    r = Repo()
++    r.scrivi("docs/DA-FARE.md", "- una nota\n")
++    r.scrivi("archivio/C1/nota.md", "nota\n")
++    return silenzio(r.push(INSIEME))
++
++
++def caso15():  # un cambio verde (prova nuova con la sua riga) non ancora salvato
++    r = Repo()
++    r.scrivi("tools/test-nuovo.py", "print('prova nuova')\n")
++    r.scrivi("casa/elenco.txt", BASE["casa/elenco.txt"] + "uguale  tools/test-nuovo.py\n")
++    return silenzio(r.push(INSIEME))
++
++
++def caso16():  # E422: la parola dentro un testo non è il comando
++    r = Repo()
++    r.scrivi(GUARDIA, "print('guardia, cambiata')\n")
++    return tutti(silenzio(r.push('grep -n "git commit" docs/x.md; git push -q origin HEAD')),
++                 silenzio(r.push('echo "poi git merge e git commit" && git push -q origin HEAD')))
++
++
++def caso17():  # un'unione nello stesso comando porta commit che il cancello non può vedere
++    r = Repo()
++    return tutti(nega(r.push("git merge --no-edit origin/altro && git push -q origin HEAD"), "git merge", "push da solo"),
++                 nega(r.push("git pull -q origin altro; git push -q origin HEAD"), "git pull", "push da solo"))
++
++
++def caso18():  # E422: il messaggio di un commit che nomina un'unione non è un'unione
++    r = Repo()
++    r.scrivi("docs/DA-FARE.md", "- una nota\n")
++    return silenzio(r.push('git commit -qam "dopo git merge; git pull non serve" && git push -q origin HEAD'))
++
++
++def caso19():  # niente di sporco: commit vuoto e push insieme passano
++    r = Repo()
++    return silenzio(r.push("git commit -q --allow-empty -m vuoto && git push -q origin HEAD"))
++
++
++def caso20():  # rosso già in un commit e un documento salvato e mandato insieme: ferma come il caso 3
++    r = Repo()
++    r.guardia()
++    r.scrivi("docs/DA-FARE.md", "- una nota\n")
++    return nega(r.push(INSIEME), GUARDIA, "proposte/LEGGIMI.md")
++
++
+ uno("1 progetto senza casa/elenco.txt → silenzio", caso1)
+ uno("2 nella casa, commit verde (prova nuova con la sua riga) → silenzio", caso2)
+ uno("3 guardia.py cambiata senza file del sì → deny col nome del file", caso3)
+@@ -201,8 +278,18 @@ uno("7 file del sì giusto ma frase non ancora nell'archivio → il push passa",
+ uno("8 file del sì scritto male → deny che nomina proposte/LEGGIMI.md", caso8)
+ uno("9 sì già su origin e cambio nuovo senza un sì nuovo → deny", caso9)
+ uno("10 giudice rotto (classe-cambio.py esce 2) → silenzio", caso10)
++uno("11 cambio importante non salvato, «add, commit e push» insieme → deny, e nel repo non resta niente", caso11)
++uno("12 lo stesso con «commit -am» → deny", caso12)
++uno("13 cambio importante non salvato e push da solo → silenzio (lo sporco non parte)", caso13)
++uno("14 soli documenti, commit e push insieme → silenzio", caso14)
++uno("15 prova nuova con la sua riga, commit e push insieme → silenzio", caso15)
++uno("16 «git commit» e «git merge» dentro un testo → silenzio", caso16)
++uno("17 merge o pull e push nello stesso comando → deny", caso17)
++uno("18 messaggio del commit che nomina merge e pull → silenzio", caso18)
++uno("19 commit vuoto e push insieme → silenzio", caso19)
++uno("20 rosso già in un commit, documento salvato e mandato insieme → deny come il caso 3", caso20)
+ shutil.rmtree(CARTELLA, ignore_errors=True)
+ if fallite:
+-    print(f"FALLITA: {len(fallite)} casi rossi su 10")
++    print(f"FALLITA: {len(fallite)} casi rossi su 20")
+     sys.exit(1)
+-print("kit-push: i 9 casi del piano e il 10 del collaudo verdi")
++print("kit-push: i 9 casi del piano, il 10 del collaudo e i 10 di «commit e push insieme» (C21-e) verdi")

@@ -44,3 +44,13 @@ Un difetto di un progetto può fermare l'arrivo del kit nuovo in quel progetto?
 2 · Sì, resta com'è: finché il progetto ha quel difetto, resta col kit vecchio.
 💡 Consiglio: la 1, perché un progetto fermo al kit vecchio perde anche le correzioni che gli servono; l'avviso resta, quindi il difetto non si nasconde.
 
+
+## Quinta domanda, nata alle 08:00 (cancello al push, C21-e): NON ancora registrata né mandata; si registra alla fermata con tools/domanda.py
+
+❓ DOMANDE
+DOMANDA
+Correggo il controllo che chiede il tuo sì prima di un cambio importante del kit?
+📌 Di cosa parliamo: stamattina il pezzo nuovo del giro di notte ha trovato un buco in quel controllo. Se una chat salva un cambio e lo manda su GitHub nello stesso comando, il controllo guarda troppo presto, non vede il cambio e lo lascia passare senza il tuo sì. Nei progetti non arriva niente, perché il robot che pubblica il kit lo ferma lo stesso; ma il cambio resta nel ramo di lavoro. La correzione è pronta e provata in una copia: il controllo guarda anche i cambi non ancora salvati e, se nello stesso comando c'è un'unione di rami, chiede di mandare a parte. Perché adesso: è un controllo automatico del kit, e quelli cambiano solo col tuo sì.
+1 · Sì, correggilo.
+2 · No, resta com'è: basta il robot che pubblica.
+💡 Consiglio: la 1, perché oggi un cambio importante può entrare nel ramo senza che tu l'abbia visto; a un salvataggio normale la correzione aggiunge meno di un decimo di secondo.
