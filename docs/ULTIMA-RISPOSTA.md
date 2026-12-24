@@ -1,7 +1,13 @@
-# Ultima risposta di Claude (24/12/2026 17:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 18:41 ora italiana)
 
-Il commit è fatto. Il push aspetta apposta: in questo repo mandare il ramo fa uscire il Kit 128, e può farlo solo col giro verde. Intanto il lavoro è già al sicuro su GitHub, nella copia automatica.
+Ho capito: B465 = 1, e il video della chat di prova.
 
-📮 Domande aperte: 4 · quando mi fermo: B462, B463, B461, B432
+✅ **FATTO**
+- **B465:** il ramo di lavoro ha tutte e due le modifiche del pannello. Le prove rifatte dopo l'unione sono tutte verdi.
+- **Pannello:** questa chat è passata da sola alla 0.13.1, quindi l'aggiornamento automatico funziona.
+- **Prova in RVC, messaggio riuscito:** dopo la pausa la chat è ripartita dal punto giusto. Ha scritto la B453 una volta sola e non ha cominciato lavori.
 
-⚙️ Motore: resta com'è
+───
+
+💡 **PARERE**
+- **Ha risposto «Kit 127», ed è normale:** ha detto lei stessa che il 128 si installa a fine turno. Lo controlliamo col passo 1 qui …
