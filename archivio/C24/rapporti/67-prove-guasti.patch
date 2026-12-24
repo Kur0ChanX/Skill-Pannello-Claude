@@ -14,6 +14,21 @@ index 102d118f..e0c7f852 100644
      pubblica("f27", 83, k82({"a.txt": ("uguale", "a3\n")}))
      rc, out = lancia(d, "f27")
      controlla(t1 == f"Kit 82 · impronta {I} · annullato: prove rosse (test-x.py)\n" and t2 == t1 and rc == 0
+diff --git a/tools/test-kit-aggiorna.py b/tools/test-kit-aggiorna.py
+index 01dfaabc..8c6612cd 100644
+--- a/tools/test-kit-aggiorna.py
++++ b/tools/test-kit-aggiorna.py
+@@ -312,6 +312,10 @@ with tempfile.TemporaryDirectory() as BASE:
+     controlla(leggi(d, ESITO_KIT) == f"Kit 82 · impronta {I5} · annullato: {motivo}\n" and motivo in git(d, "log", "-1", "--format=%s"),
+               "caso 5d: la prima riga rossa, tagliata a 120, e il nome delle altre", (leggi(d, ESITO_KIT), git(d, "log", "-1", "--format=%s")))
+ 
++    tutte = leggi(d, ".git/kit-aggiorna/rosse.txt") or ""
++    controlla("── tools/test-rossa-a.py" in tutte and "── tools/test-rossa-b.py" in tutte and "ERR  secondo" in tutte and "manca il bordo" in tutte,
++              "caso 5d: in rosse.txt ci sono tutte e due, la seconda non copre la prima (C24-y)", tutte)
++
+     # 3b (C24-m) · le righe «AVVISO · » dell'installazione arrivano alla chat; .gitattributes sta nel commit del kit
+     AVVIO, ATTR = ".claude/hooks/avvio-check.py", ".gitattributes"
+     pubblica("attributi", 82, k82({AVVIO: ("uguale", 'ATTRIBUTI = ("docs/A.md merge=scorta", "docs/B.md merge=union")\n')}))
 diff --git a/tools/test-kit-push.py b/tools/test-kit-push.py
 index 02265c49..e3d9c57a 100644
 --- a/tools/test-kit-push.py

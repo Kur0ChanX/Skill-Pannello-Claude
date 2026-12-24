@@ -1,0 +1,35 @@
+diff --git a/.github/workflows/manda-pannello.yml b/.github/workflows/manda-pannello.yml
+index 97432921..20b31a5c 100644
+--- a/.github/workflows/manda-pannello.yml
++++ b/.github/workflows/manda-pannello.yml
+@@ -50,6 +50,9 @@ jobs:
+           P=$(python3 -I -c 'import json; print(json.load(open("sessioni/pubblicata.json"))["versione"])')
+           if [ "$V" != "$P" ]; then echo "Pannello $V non ancora pubblicato (il puntatore dice $P): niente da mandare." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+           PRIMA=$(git -C la show HEAD:sessioni/pubblicata.json 2>/dev/null || true)
++          # C20-c (24/12): un'altra chat aveva rimesso qui la 0.11.1 al posto della 0.13.0, ed era arrivata fino a là. Mai all'indietro.
++          VECCHIA=$(printf '%s' "$PRIMA" | python3 -I -c 'import json, sys; n = lambda v: [int(x) for x in v.split(".")]; t = sys.stdin.read(); la = json.loads(t)["versione"] if t.strip() else "0"; print(la if n(sys.argv[1]) < n(la) else "")' "$V")
++          if [ -n "$VECCHIA" ]; then echo "::error::Pannello $V NON mandato: di là c'è già il $VECCHIA, più nuovo. Qualcuno ha rimesso su main una versione vecchia."; exit 1; fi
+           git -C la rm -r -q --ignore-unmatch sessioni .claude-plugin
+           cp -r sessioni .claude-plugin la/
+           rm la/sessioni/pubblicata.json
+diff --git a/tools/test-manda-pannello.py b/tools/test-manda-pannello.py
+index 33310314..bec8720a 100644
+--- a/tools/test-manda-pannello.py
++++ b/tools/test-manda-pannello.py
+@@ -132,6 +132,16 @@ controlla(rc != 0 and punta() == prima and "NON mandato" in out, "push rifiutato
+ rc, out = lancia()
+ controlla(rc == 0 and not giudizio()[0], "rilanciato: arriva", out)
+ 
++# C20-c (24/12): una versione più vecchia rimessa su main non copre quella nuova di là; dopo, una nuova passa
++for v in ("1.1.9", "0.30.0"):
++    pannello(v)
++    prima = punta()
++    rc, out = lancia()
++    controlla(rc != 0 and punta() == prima and f"Pannello {v} NON mandato: di là c'è già il 1.2.0" in out, f"versione vecchia {v}: rosso e niente mandato", (rc, out))
++pannello("1.10.0")
++rc, out = lancia()
++controlla(rc == 0 and not giudizio()[0], "1.10.0 dopo la 1.2.0: è più nuova, arriva", out)
++
+ # Il pannello vero va in un posto pubblico: nomi dei progetti solo dove servono al programma (B382), mai nelle note.
+ with open(os.path.join(RADICE, "casa", "nomi-privati.txt"), encoding="utf-8") as f:
+     privati = [r.strip() for r in f if r.strip() and not r.startswith("#")]

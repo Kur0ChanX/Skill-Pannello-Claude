@@ -26,3 +26,7 @@ Misura su `pac-q` prima di 94fa4dc0: 104 messi, 82 visti. Righe riferite a quel 
 | .claude/hooks/cancello-fatto.py | 199 | e/o scambiati | `b.get('type') == 'text' and b.get('text', '').strip()` |
 | .claude/hooks/guardia.py | 127 | confronto rovesciato | `r.returncode == 0` |
 | .claude/hooks/scorta.py | 116 | condizione rovesciata | `len(celle) < 5` |
+
+## Dopo le prove nuove (24/12 12:20, patch 67)
+Prima dei 22: 2 già visti col Kit 127 (`uguali`, merge a metà). Con la patch 67 ne vedono altri 9 (l'ultimo, `rosse.txt`, solo provato verde: manca rimetterci il guasto).
+Restano 11, lasciati apposta: 6 senza effetto (stesso risultato col guasto: kit-push 161 e 106, scarica-kit 126, pulisci-scorte 175 e 122, cancello-fatto 199); 3 solo di aspetto (kit-push 136, installa-kit 627, pulisci-scorte 318); 2 casi limite senza danno visto (kit-push 127: ramo staccato; scarica-kit 68: git che risponde vuoto).
