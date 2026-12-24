@@ -1,0 +1,45 @@
+{
+"account": "cba507",
+"sessione": "65300bd8ec0a",
+"giorno": "2026-12-23",
+"turni": 1,
+"peso": 319462,
+"uscita": 1801,
+"contesto_max": 230078,
+"anomalie": [],
+"remota": "01Rwcxc48Y5h",
+"aiutanti": 0,
+"strumenti": 1,
+"motori": {
+"opus": 319462
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+4,
+228576,
+230076,
+0,
+1801
+]
+},
+"costo": 1.9224,
+"costo_fredde": 1.8286,
+"memoria_scaduta": 1,
+"ricreati": 228576,
+"fredde": [
+[
+228,
+4348,
+0
+]
+],
+"blocchi": {
+"Stop 6 · Cose rimaste indietro (C16; Mario": 1
+},
+"esempi_blocchi": {
+"Stop 6 · Cose rimaste indietro (C16; Mario": [
+"14:41 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+]
+}
+}
