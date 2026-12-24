@@ -1,11 +1,13 @@
-# Ultima risposta di Claude (23/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (24/12/2026 01:38 ora italiana)
 
-✅ FATTO
-- **Le due proposte rimaste indietro sono riallineate**: stesso contenuto, righe rimesse al posto giusto. Tutte e 9 ora entrano una sopra l'altra.
-- **Provato il Kit 126 tutto insieme: 109 prove verdi su 113.** Le 4 rosse hanno ognuna la sua causa provata, e ho già deciso come correggerle.
-- Tutto salvato su GitHub. Nel kit non è entrato niente.
+Ho capito: hai paura che a forza di migliorare il kit stiamo creando rumore, e vuoi un metodo per capire se miglioriamo o facciamo caos.
 
-───
+💡 PARERE
 
-⚠️ ATTENZIONE
-- **Una prova del kit è rossa ogni sera dalle 23:20 a mezzanotte**, anche nel kit di oggi. Usa l'orologio vero, e a quell'ora il suo conto cade nel giorno dopo. Il «113 su 113» del Kit 125 l'avevo misurato prima delle …
+**La paura è fondata, almeno in parte. E oggi nessuno di noi due lo può dire coi numeri: è questo il buco.**
+
+Cosa ho controllato adesso:
+- Il kit è passato dal numero 76 al 125 in quattro giorni (dal 20 al 24/12).
+- Il 23/12 avevamo già misurato 38 uscite in 2 giorni: 3 su 4 ritoccavano un file appena cambiato.
+- Stanotte tutte le 113 prove erano verdi, e tre difetti veri li ho trovati per caso.
+- La regola «una proposta alla volta, poi una …
