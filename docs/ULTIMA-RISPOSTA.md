@@ -1,7 +1,7 @@
-# Ultima risposta di Claude (24/12/2026 17:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 18:33 ora italiana)
 
-Il commit è fatto. Il push aspetta apposta: in questo repo mandare il ramo fa uscire il Kit 128, e può farlo solo col giro verde. Intanto il lavoro è già al sicuro su GitHub, nella copia automatica.
+RVC Main ha segnalato altri due difetti del kit (un falso blocco degli aiutanti; i minuti gratuiti di GitHub forse cambiati): scritti per il Kit 129. L'aiutante dei guasti sta ancora misurando.
 
-📮 Domande aperte: 4 · quando mi fermo: B462, B463, B461, B432
+📮 Domande aperte: 3 · quando mi fermo: B465, B463, B432
 
 ⚙️ Motore: resta com'è
