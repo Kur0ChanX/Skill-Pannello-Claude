@@ -11,9 +11,10 @@ Due salvataggi della stessa sessione partiti a pochi secondi leggevano lo stesso
 ## Prove
 - `test-scorta.py`: da 132 a 149 controlli; 12 rossi col codice di prima. Spento un pezzo per volta: senza a 4 rosse, senza b 2, senza c 4 (dell'esecutore).
 - Rifatte da me in una copia: le 13 `tools/test-*.py` che nominano `scorta.py`, 13 verdi su 13 sulla versione finale (col mio ritocco).
+- Giro completo in una copia con tutte e otto le proposte insieme (24/12 07:06-07:16): «113 prove · 113 verdi · 0 rosse · 592 s (4 alla volta)», uscita 0.
 
 ## Non provato
-GitHub vero e i dati veri di RVC (là il segno si spegne solo se il contenitore ha ancora in locale la sua scorta gemella); l'hook fermato dal suo limite mentre tiene il lucchetto; due contenitori veri; sistemi senza `fcntl`; il giro completo.
+GitHub vero e i dati veri di RVC (là il segno si spegne solo se il contenitore ha ancora in locale la sua scorta gemella); l'hook fermato dal suo limite mentre tiene il lucchetto; due contenitori veri; sistemi senza `fcntl`.
 
 ## Limiti che restano
 - La corsa vera non riproduce il difetto (0 su 60): la prova lo fa uscire rallentando il commit di 2 s.

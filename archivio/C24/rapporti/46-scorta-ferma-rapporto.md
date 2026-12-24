@@ -36,4 +36,4 @@ GitHub vero e i dati veri di RVC (là il segno si spegne solo se il contenitore 
 - Diff di `scorta.py` letto riga per riga (73 righe nuove): d'accordo con le sue 4 scelte. Controllati: l'invio parte con `subprocess.Popen(..., start_new_session=True)` e non eredita il lucchetto; `genitore_extra = ""` prima di tutte le strade.
 - **Ritocco mio**: in `prendi_turno()` l'`open()` del lucchetto era fuori dal `try`. Prova rossa prima (file del lucchetto sostituito da una cartella): l'hook usciva 0 in silenzio SENZA fare la scorta. Dopo il ritocco (si salva senza lucchetto): `test-scorta.py` 149 controlli verdi, 47 s. Patch finale: `f17-scorta/scorta-ferma-2.patch` = `proposte/in-attesa/2026-12-24-C24-scorta-ferma.patch`.
 - Sul ritocco, le altre 12 prove che nominano `scorta.py`: 12 verdi su 12 (`scratchpad/mio-scorta/prove-2.txt`).
-- Non fatto: il giro completo.
+- Giro completo in una copia con tutte e otto le proposte insieme (24/12 07:06-07:16): «113 prove · 113 verdi · 0 rosse · 592 s (4 alla volta)», uscita 0. Uscita: `scratchpad/mio-sei/giro-otto.txt`, copia al commit locale 192fa8e0.
