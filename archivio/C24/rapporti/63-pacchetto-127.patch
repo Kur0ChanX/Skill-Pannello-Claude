@@ -105,7 +105,7 @@ index 3e99af27..5e995dbd 100644
          esito("deny", RAMO_A_MANO)
      for schema, nome in FILE_DI_SISTEMA:
 diff --git a/.claude/hooks/kit-check.py b/.claude/hooks/kit-check.py
-index 83864e43..c06df025 100644
+index 83864e43..334ba752 100644
 --- a/.claude/hooks/kit-check.py
 +++ b/.claude/hooks/kit-check.py
 @@ -5,10 +5,8 @@ SessionStart (startup|resume), zero token. Legge docs/kit-progetto/VERSIONE («k
@@ -169,7 +169,17 @@ index 83864e43..c06df025 100644
          return ""
      try:
          r = subprocess.run([sys.executable, "-I", script, "--versione"], capture_output=True, text=True, timeout=20, cwd=base)
-@@ -233,7 +216,6 @@ def controlla(base):
+@@ -226,14 +209,15 @@ def controlla(base):
+         p = RE_PREF.search(testo)
+         if not p or p.group(1) != pref:
+             avvisi.append(f"ATTENZIONE kit: {rel} è {'v' + p.group(1) if p else 'senza riga «vNN · gg/mm/aaaa»'}, "
+-                          f"VERSIONE dice Preferenze v{pref}: riallinea.")
++                          f"VERSIONE dice Preferenze v{pref}: "
++                          + ("la riallinea il robot alla prossima uscita del kit, tu niente." if os.path.isfile(os.path.join(base, "casa", "elenco.txt"))
++                             else "riallinea."))
+     for rel, tetto in TETTI:
+         testo = leggi(base, rel)
+         if testo is not None and round(len(testo) / CARATTERI_PER_TOKEN) > tetto:
              avvisi.append(f"ATTENZIONE kit: {rel} ha ~{round(len(testo) / CARATTERI_PER_TOKEN)} token stimati (tetto {tetto}): "
                            "sposta una procedura in una skill o accorcia (skill nuova-regola).")
      avvisi.append(difese_rotte(base))  # C469 B2
@@ -177,6 +187,15 @@ index 83864e43..c06df025 100644
      avvisi.append(da_unire(base))
      avvisi.append(controlla_casa(base, numero(m), impronta_di(versione)))
      # C19 (Mario 22/12, conflitti): il testo da incollare lo dà UNA chat sola, quella della casa del kit; sennò ogni progetto
+@@ -242,7 +226,7 @@ def controlla(base):
+     avvisi.append(f"Kit {kit} ({data}), Preferenze v{pref}. Confrontala con la riga «v…» delle Preferenze di claude.ai: più "
+                   "vecchie o senza riga → " + (f"NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
+                   "nuova-regola §5)" if casa else "niente: il testo nuovo glielo dà solo la casa del kit")
+-                  + "; più nuove → aggiorna il kit e dillo in una riga.")
++                  + "; più nuove → niente a mano, il kit nuovo arriva da solo: dillo in una riga.")
+     avvisi.append(ambiente(base))
+     return " ".join(a for a in avvisi if a)
+ 
 diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
 index a2a1abd7..21ca3c59 100644
 --- a/.claude/hooks/scorta.py
@@ -402,7 +421,7 @@ index d17fec65..84b0749b 100644
      if manca_stop:
          cosa.append(f'il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga in «{SEZIONE_0}» '
 diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
-index 71ea04b5..8ee4411b 100644
+index 71ea04b5..583ac526 100644
 --- a/.claude/skills/domande/SKILL.md
 +++ b/.claude/skills/domande/SKILL.md
 @@ -9,7 +9,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
@@ -423,20 +442,66 @@ index 71ea04b5..8ee4411b 100644
  - **Appena è pronta, non quando chiedo** (C516, E498; mai «alla fine» né solo in un «👁»): foto, video o altro da far guardare a Mario pronti in questo turno → nello stesso turno li mando con la domanda, oppure scrivo almeno la riga col percorso (⏭ se intanto vado avanti). Vale anche se Mario dorme e anche se il piano dice «foto alla fine»: una richiesta legata a un mio passo futuro sparisce se quel passo non arriva. Il «👁 Lo vedi» è la fine del lavoro (Mario lo vede nell'app vera), mai il posto di una cosa da approvare prima. Lo controlla l'hook `foto-chieste.py`: ogni foto o video che questa sessione salva in `archivio/` dev'essere mandato a Mario, citato col percorso nella sezione 0, oppure non per Mario (ricevuto da lui → nome o cartella con «mario», es. `foto-mario/`; di lavoro, o materiale di una guida o di un rapporto → sottocartella `lavoro/`); sennò ferma ogni fine turno.
  - Si toglie solo quando Mario risponde, in qualunque chat: chi legge la risposta toglie la riga (anche di un'altra chat) e gira la risposta a quella chat (`send_message`). Una chat nuova della catena (cambio account, chat morta) le trova come sono, mai copiate altrove.
  - Domanda rifatta: la riga tiene la data di quando è nata, la riconosce il numero B scritto nel messaggio. Il turno che finisce con ❓ o 👉 senza la sua riga (né di oggi né con quel numero) lo ferma l'hook `titolo-giallo.py`; all'avvio le righe le elenca `avvio-check.py` (titolo verde: il giallo solo quando mi fermo ad aspettare Mario, E245; ogni titolo giallo vuole una riga aperta).
+@@ -88,7 +88,7 @@ Con `"pagina_da_fare": "altro account"` in `.claude/progetto.json` questa sezion
+ 
+ ## Struttura di `docs/DA-FARE.md`
+ - Dopo «## 0. Aspetta Mario», 3 parti (Claude da solo · dopo ok di Mario · Mario a mano), numeri fissi, tabella per urgenza (🔴 in cima), aggiornato nello stesso commit del lavoro; a Mario in ordine, mai in blocco.
+-- Sopra la sezione 0 il «## Nastro delle versioni»: chi lo aggiorna, quando, notifica → skill `pr`.
++- Sopra la sezione 0 il «## Nastro delle versioni» (nasce con la prima versione dell'app): chi lo aggiorna, quando, notifica → skill `pr`.
+ - Si legge a righe, mai intero (oltre 40 KB = ~13k token, C469): la mia voce con `grep -n "^| C469 |" docs/DA-FARE.md`, poi solo quella riga (`sed -n 'Np'` o `Read` con `offset` e `limit` 1) ed `Edit`; i titoli di tutte con `grep -n -o "^| [^|]* | .\{0,80\}"`; la sezione 0 con `sed -n` fra le sue testate.
+ 
+ ## Piano di lavoro (C16, Mario 22/12: «ci deve essere un file con delle code, con un piano lavoro … tu che te le spunti quando hai fatto»)
 @@ -100,7 +100,7 @@ Con `"pagina_da_fare": "altro account"` in `.claude/progetto.json` questa sezion
  - **Giro del passato**, una volta per progetto (Mario 22/12: «almeno una volta un bel giro in modo accurato di tutta l'app»): carte e app, passi in `GIRO-DEL-PASSATO.md` accanto a questo file; l'avvio lo ricorda finché non è fatto. Messaggio più vecchio dell'inizio del registro, ancora da fare: si segna con la sua data.
  
  ## Lavori aperti e chat (C417)
 -- Lavori aperti = righe della tabella «## Lavori» di `docs/DA-FARE.md`; nessun tetto (Mario 09/11): li chiude la catena «Fix». Una richiesta nuova di Mario non si perde: esito subito nel registro (sotto, «Piano di lavoro»), voce con le sue parole, e la dico «in coda» in una riga.
-+- Lavori aperti = righe della tabella «## Lavori» di `docs/DA-FARE.md`; nessun tetto (Mario 09/11): li chiude la catena «Fix». Una richiesta nuova di Mario non si perde: esito subito nel registro (sopra, «Piano di lavoro»), voce con le sue parole, e la dico «in coda» in una riga.
++- Lavori aperti = righe della tabella dei lavori di `docs/DA-FARE.md`; nessun tetto (Mario 09/11): li chiude la catena «Fix». Una richiesta nuova di Mario non si perde: esito subito nel registro (sopra, «Piano di lavoro»), voce con le sue parole, e la dico «in coda» in una riga.
  - **Mai lavori a metà** (Mario 21/12 «Ricordati di chiudere quelle vecchie e poi continuare con le nuove»; 23/12: un'aggiunta «non deve fermare quella che stava già facendo»). Arriva un messaggio mentre lavoro: finito il comando in corso scrivo una riga («📌 Ricevuto: …, dopo <pezzo>») e segno subito ogni cosa che contiene, ognuna per conto suo:
    - **Aggiunta o richiesta nuova** → in coda, e finisco il pezzo (provato, salvato, pubblicato se tocca). Riguarda una voce che c'è già → la scrivo in quella, niente doppione. Aspetta la fine del pezzo, non di tutto il lavoro.
    - **Risposta a una mia domanda** → la segno subito. Sblocca il pezzo in corso → la uso adesso; sennò è la prima cosa dopo il pezzo, davanti al resto della coda.
+@@ -110,7 +110,7 @@ Con `"pagina_da_fare": "altro account"` in `.claude/progetto.json` questa sezion
+ - Quante chat insieme lo decide Mario (catene in `docs/CHI-FA-COSA.md`); una chat avviata su un lavoro importante non si chiude: si finisce. Prima di passare un lavoro a un'altra chat: skill `chat-parallela` «Carico».
+ - In fondo, dopo i blocchi fissi e un `───`, **una volta per ogni messaggio di Mario**: il blocco `⚠️ Aspettano te: N` **a turno** (Mario 12/11), stampato da `python3 -I tools/fine-turno.py` e copiato così (posso solo accorciare le parole di una riga; lo strumento non lo stampa = si salta; lista uguale all'ultima = una riga sola). N = tutte le righe di «## 0. Aspetta Mario»; sotto, righe che iniziano con «- »: TUTTE quelle della mia catena (follow-up, Kit 69: le cose che ho chiesto io non si nascondono mai dietro «poi altre N»), poi le altre fino a 3 righe in tutto; in ognuna prima le 🛑 e poi le più vecchie; Mario risponde a una (riga tolta) → sale la successiva, anche una appena scritta; in fondo «- poi altre N (K decisive 🛑)». Il numero è quello della sessione dove è stata fatta la domanda (lo script lo prende dalla riga; «chiesta nella 597»), mai il mio se non l'ho fatta io (E411). **Ogni riga si tocca** (C20, Mario 22/12): è un link alla chat della domanda, lo mette lo strumento, lo lascio com'è. Niente «?» e niente sigle nelle righe; senza riga vuota in mezzo (i controlli `domande-chiare.py` e `scorta.py` riconoscono il blocco fino alla prima riga vuota). È un promemoria, non la domanda: la domanda intera solo quando Mario scrive (E179).
+ - Ogni mattina il «📊 Quadro» (la 📥 Bacheca del mattino, un posto solo, E263): tabella con lavori aperti, voci «👁 Lo vedi», 🔴, chiusi ieri, e la differenza dal giorno prima.
+-- Voci «👁 Lo vedi»: le provo io, a lotti, cominciando dalle più vecchie e dalle 🔴 (`python3 -I .claude/hooks/promesse.py --lotto`: le 10 più vecchie): foto della schermata coi passi del «Lo vedi», aiutante `fotografo`. Va → in `docs/DA-FARE-FATTE.md` con «👁 Visto da Claude: <data> · <prova>»; non va → si riapre col suo difetto. A Mario una riga: quante chiuse, quali no e perché; solo quelle che una macchina non vede restano sue («Controlli 🔎»).
++- Voci «👁 Lo vedi»: le provo io, a lotti, cominciando dalle più vecchie e dalle 🔴 (`python3 -I .claude/hooks/promesse.py --lotto`: le 10 più vecchie): foto della schermata coi passi del «Lo vedi», aiutante `fotografo` (dove c'è; sennò io, skill `foto`). Va → in `docs/DA-FARE-FATTE.md` con «👁 Visto da Claude: <data> · <prova>»; non va → si riapre col suo difetto. A Mario una riga: quante chiuse, quali no e perché; solo quelle che una macchina non vede restano sue («Controlli 🔎»).
+ 
+ ## File su Drive
+ - Quali: le grafiche del marchio di Mario (logo, video, intro, icone; anche una versione nuova di una che c'è) e i file che Mario deve tenere (documenti, PDF, guide, pacchetti, zip consegnati), fatti da me o mandati da lui. Non le foto dell'app né quelle di lavoro o di prova.
 diff --git a/.claude/skills/fable-opus/SKILL.md b/.claude/skills/fable-opus/SKILL.md
-index 1f3d832d..21a5ba3f 100644
+index 1f3d832d..e41e4e3b 100644
 --- a/.claude/skills/fable-opus/SKILL.md
 +++ b/.claude/skills/fable-opus/SKILL.md
-@@ -91,10 +91,10 @@ Le ultime tre sezioni sono aperte a chi esegue; tutto il resto è sigillato.
+@@ -9,7 +9,7 @@ Perché: Fable ragiona meglio ma costa di più; Opus esegue bene un piano chiaro
+ 
+ ## Quando scatta
+ - **Fable accesa, con qualsiasi impegno** (C22, Mario 23/12: «inizialmente si studia quello che può fare solo lui»). Prima domanda, sempre: cosa c'è qui che Opus non sa fare o farebbe male (ragionamento, piano, difetti che Opus non ha risolto)? Guardo TUTTA la coda della chat, non solo il lavoro di adesso: i passi 💎 aperti li elenca l'hook `piano.py` quando il motore diventa Fable (a mano: `python3 -I .claude/hooks/piano.py diamanti`). Faccio quelli, dal più rischioso; il resto va a Opus («Come passa a Opus»). Vale anche in «da solo»: prima i 💎, mai la prima voce semplice della coda.
+-- Il piano a due tempi qui sotto: all'inizio di un lavoro grande o vago, o quando Mario scrive «pensa con Fable» / «ultracode».
++- Il piano a due tempi qui sotto: all'inizio di un lavoro grande o vago, o quando Mario scrive «pensa con Fable».
+ - Domanda, lettura o lavoro piccolo con Fable: rispondo e basta, niente piano (e in ultima riga «⚙️ Motore: torna a Opus · <impegno>», skill `nuova-funzione` «Motore giusto»). Lavoro da manovale con Fable in chat (modifiche, prove, ricerche nei file: più di 5 chiamate): aiutante Opus o `cercatore` con direttive precise, Fable pensa e controlla (Mario 21/12 «Fable ragiona in modo da architetto, Opus lavora da manovale»); sotto le 5 lo faccio io, l'aiutante costerebbe di più.
+ - Un lavoro, un solo pensatore: il tempo 1 lo fa UNA chat. Prima di pensare guardo `docs/CHI-FA-COSA.md`; un'altra chat con lo stesso lavoro legge il piano e non rianalizza (E311).
+ 
+@@ -25,9 +25,9 @@ Tre esiti, scelti caso per caso e detti a Mario col perché:
+ 
+ ## Come passa a Opus
+ (C22, Mario 23/12: «si ferma Fable e dice magari passa a Opus, oppure passa direttamente a Opus se puoi farlo. Scegli tu».)
+-- **Da sola, subito**: fino a 5 passi 🧠 o 🔧, oppure Mario non c'è («da solo»: a gruppi di 5). Aiutante `Agent` con `model: opus`: legge solo il piano, fa i passi nominati come nel «Tempo 2» (punti 2-5), mai un 💎, mai i file che sto toccando io; un aiutante alla volta. Al ritorno guardo le differenze dei passi 🧠 e l'esito delle prove: è il collaudo. Perché: l'aiutante parte leggero, la chat non cambia motore e non rilegge tutto.
++- **Da sola, subito**: fino a 5 passi 🧠 o 🔧, oppure Mario non c'è («da solo»: a gruppi di 5). Aiutante `Agent` con `model: opus`: legge solo il piano, fa i passi nominati come nel «Tempo 2» (punti 2-5) ma senza commit né push (li faccio io), mai un 💎, mai i file che sto toccando io; un aiutante alla volta. Al ritorno guardo le differenze dei passi 🧠 e l'esito delle prove: è il collaudo. Perché: l'aiutante parte leggero, la chat non cambia motore e non rilegge tutto.
+ - **Mi fermo**: più di 5 passi e Mario c'è → «piano pronto» (Tempo 1, punti 8 e 9): a Mario «metti Opus».
+-- **Dentro un 💎**: cambio, prova e commit in un comando solo; le ricerche lunghe al `cercatore`. Misura 18-23/12: due terzi dei token riletti da Fable erano ricerche, salvataggi, prove e titoli.
++- **Dentro un 💎**: cambio e prova in un comando solo, il commit in quello dopo; le ricerche lunghe al `cercatore`. Misura 18-23/12: due terzi dei token riletti da Fable erano ricerche, salvataggi, prove e titoli.
+ 
+ ## Tempo 1 · Fable pensa (codice dell'app solo nei passi 💎)
+ 1. Ora di fine dal tempo che dà Mario (ora italiana, `TZ=Europe/Rome date`); senza tempo detto: circa 1 ora.
+@@ -86,15 +86,15 @@ Le ultime tre sezioni sono aperte a chi esegue; tutto il resto è sigillato.
+ 4. Passo 🧠: come scritto. Se la realtà non torna (una prova lo smentisce, manca un dato) lo adatto io, col cambio più piccolo, e scrivo nel Diario «Adattato: <passo> · cosa · perché · prova» (il testo del passo resta com'è: il sigillo non si rompe); in «❓ Per Fable» solo se l'adattamento cambia «Già deciso» o un passo 💎, e intanto vado avanti coi passi che non ne dipendono. Prova rossa due volte sullo stesso passo (🧠 o 🔧): non insisto, «❓ Per Fable». Passo 🔧: i dettagli li scelgo io, dentro «Già deciso»; ogni scostamento è una riga nel Diario. **Passo 💎: è di Fable, non lo eseguo** (l'hook `piano.py` avvisa alla spunta e nega il push): lo salto, coi passi che ne dipendono. Finiti i miei, NON chiamo il collaudo (lo fa Fable in chat quando torna) e scrivo a Mario in «👉 DA FARE TU»: «Restano K passi delicati di Fable e P che ne dipendono: rimetti Fable · <impegno> e scrivimi «via». Se li vuoi da Opus, scrivimi «tutto con Opus»». Con «tutto con Opus» scritto da Mario in questa chat: le sue parole e l'ora nel Diario (riga «Passi 💎 a Opus, scelto da Mario gg/mm hh:mm: «parole»»: vale anche dopo un riavvio del contenitore), poi li eseguo per ultimi.
+ 5. Non rifaccio l'analisi e non riapro «Già deciso»; un'idea grande è una riga nel Diario. Le correzioni piccole e ovvie (difetti, testi, grafica) le faccio sempre, con una riga nel Diario (`REGOLE.md`: «Correzioni ovvie: le faccio»).
+ 6. **Piano senza sigillo** (Mario è passato a Opus a metà del tempo 1): eseguo i passi delle sezioni ✅ di «Stato»; il pensiero che manca lo completo io se non tocca dati veri, permessi o soldi (riga nel Diario); solo quello delicato aspetta Fable, e a Mario lo dico: «per §N serve Fable».
+-7. «❓ Per Fable» che blocca i passi dopo: aiutante `consulente-fable`, una volta. Scelta che tocca chi usa l'app, gusti o soldi: domanda a Mario (skill `domande`): la sua risposta va nel Diario e vince sul passo; il resto va avanti.
+-8. **Collaudo di Fable** (piano con almeno un passo 🧠; senza collaudo il piano non è chiuso, ma il collaudo non ferma mai una pubblicazione: un pezzo finito, provato e approvato esce secondo «Via di mezzo» della skill `pr`, con le parti a metà spente; con la coda di Fable aperta lo fa Fable in chat, non l'aiutante): finiti i passi salvo le differenze dal commit di base del sigillo in `archivio/<C>/collaudo/differenze.txt` (`git diff <base>..HEAD`, senza `docs/` e `archivio/`) e chiamo `consulente-fable`: «il codice fa ciò che il piano dice? Passo 🧠 per passo 🧠; i file dei passi 💎 cambiati dopo il sigillo: ogni cambio è chiesto da un passo?; poi i ❓ aperti». Il verdetto va parola per parola in «Collaudo di Fable». «Da correggere»: i punti meccanici li correggo (riga nel Diario), gli altri a Mario: «N punti aspettano Fable: rimettilo ~10 minuti».
++7. «❓ Per Fable» che blocca i passi dopo: aiutante `consulente-fable` (progetto senza: `Agent` tipo `Plan` con `model: fable`), una volta. Scelta che tocca chi usa l'app, gusti o soldi: domanda a Mario (skill `domande`): la sua risposta va nel Diario e vince sul passo; il resto va avanti.
++8. **Collaudo di Fable** (piano con almeno un passo 🧠; senza collaudo il piano non è chiuso, ma il collaudo non ferma mai una pubblicazione: un pezzo finito, provato e approvato esce secondo «Via di mezzo» della skill `pr`, con le parti a metà spente; con la coda di Fable aperta lo fa Fable in chat, non l'aiutante): finiti i passi salvo le differenze dal commit di base del sigillo in `archivio/<C>/collaudo/differenze.txt` (`git diff <base>..HEAD`, senza `docs/` e `archivio/`) e chiamo `consulente-fable` (o il suo sostituto, punto 7): «il codice fa ciò che il piano dice? Passo 🧠 per passo 🧠; i file dei passi 💎 cambiati dopo il sigillo: ogni cambio è chiesto da un passo?; poi i ❓ aperti». Il verdetto va parola per parola in «Collaudo di Fable». «Da correggere»: i punti meccanici li correggo (riga nel Diario), gli altri a Mario: «N punti aspettano Fable: rimettilo ~10 minuti».
  9. Prove, foto e PR come sempre. **Le regole del kit vincono sul piano**: un piano non decide quando si pubblica (vale solo «Via di mezzo» della skill `pr`) e un passo che aspetta Fable non ferma il lavoro che non ne dipende.
  
  ## Cambio di motore
@@ -489,7 +554,7 @@ index dd75663c..1c7c883d 100644
  - **Due livelli** (oltre il tetto di `REGOLE.md`): mai togliere parole a una regola per starci (E236). Nella regola resta il «cosa», corto e a parole intere; il «come» (passi, esempi, casi) va INTERO in una skill del kit, e la regola finisce col rimando «→ skill `nome`». Una skill nuova costa anche la sua descrizione, sempre caricata: conviene solo per un blocco grande; sennò il blocco va in una skill che c'è già. `tools/test-rimandi-regole.py` è rosso se un rimando di `REGOLE.md` non ha la sua skill nel kit. Nel `CLAUDE.md` del progetto e in `PREFERENZE-CHAT.txt` invece si accorcia senza cambiare il senso.
  
 diff --git a/.claude/skills/pr/SKILL.md b/.claude/skills/pr/SKILL.md
-index e11ea2fd..579b1cd1 100644
+index e11ea2fd..dea887a7 100644
 --- a/.claude/skills/pr/SKILL.md
 +++ b/.claude/skills/pr/SKILL.md
 @@ -13,7 +13,7 @@ Le regole corte sono in `docs/kit-progetto/REGOLE.md` («Rami e PR»); qui la pr
@@ -501,6 +566,21 @@ index e11ea2fd..579b1cd1 100644
  
  - **Ordine dei posti per il giro completo (C482, Mario 11/11 06:13 «prima mio pc poi black poi github server»)**: PC di casa → Blacksmith → GitHub. Giro dato al PC di casa: dopo 3 minuti `python3 -I tools/giro-partito.py <PR>` (solo dove c'è: progetti col PC di casa); CEDI (E473: PC acceso ma tenuto dal Guardiano, che parte a ogni push di `versioni.js`) = si annulla quel lavoro e la versione gira sul PC, il Guardiano si rilancia dopo l'unione (righe del programma); OCCUPATO (I22: PC acceso che sta finendo un altro giro; il programma dice verso che ora si libera) = si aspetta, il giro in coda parte da solo, a Mario la riga del programma; RIPIEGA (PC spento, in pausa, occupato a lungo: il motivo VERO lo scrive il programma, che legge anche il server dei giri) = una riga a Mario col motivo vero, mai «spento, staccato o occupato» insieme, via l'etichetta `giro-casa`, PR in bozza, poi `python3 -I tools/scegli-giro.py versione --senza-casa` e si segue quello che dice (Blacksmith, poi GitHub). Mai aspettare un PC spento, mai chiedere a Mario di accenderlo per un giro.
  
+@@ -42,7 +42,7 @@ Urgenza di sicurezza = dati visti da chi non deve, permessi sbagliati, dati pers
+ 3. Nessuna PR → versione con la sola urgenza, subito: ramo-copia da `origin/main` + `git cherry-pick` della correzione.
+ 
+ ## Push
+-- Prima di ogni push: `git fetch` e merge normale (il lavoro di un'altra chat si unisce così); prima guardo l'esito delle prove, poi commit e push in un comando a parte; insieme alle prove solo se il comando comincia con `set -eo pipefail` (una prova rossa ferma tutto: il 19/12 un push è partito con la prova rossa).
++- Prima di ogni push: `git fetch` e merge normale (il lavoro di un'altra chat si unisce così); prima guardo l'esito delle prove, poi commit e push in un comando a parte, mai insieme alle prove (li ferma la guardia: il 19/12 un push è partito con la prova rossa).
+ - **Fa quello che ha chiesto Mario?** (Mod Claude 13/12, da Northstar crosscheck, MIT, senza aiutanti): prima del push di codice rileggo le sue parole in `docs/lavori-in-corso/<C>.md` e segno cosa manca, cosa non era chiesto, cosa è fatto male, con la sua frase accanto.
+ - Push di soli documenti sempre ok: non fanno partire le prove.
+ - Rami a parte, mai cancellati a mano (solo «Pulisci le scorte», ogni notte con `--unite` (all'avvio no: `avvio-check.py`, C469 L5), toglie le `scorta-*` già nel ramo o di sessioni chiuse col solo commit automatico, C352, C469): scorte per sessione `scorta-<ruolo>-<AAAAMMGG>-<id>/<ramo>` (C352; le vecchie `scorta-<ruolo>/<ramo>` e `scorta/<ramo>` non si scrivono più, si leggono ancora), rami-copia `versione-vNN`, copie `vecchio-…` dell'hook di avvio.
+@@ -56,4 +56,4 @@ Urgenza di sicurezza = dati visti da chi non deve, permessi sbagliati, dati pers
+ - **E83** Un push con l'albero identico al precedente (es. scorta vuota) fa girare il giro completo con zero file cambiati (~15 min). Con una PR pronta non pushare una scorta vuota (o riuso dell'esito verde, C109).
+ - **E164** Dopo ogni modifica a `VERSIONI` o a qualsiasi file, prove dell'app prima del push, anche per «solo testo» (Novità oltre 130 caratteri = giro rosso). Ogni voce 🔴 o 🐞 di `docs/DA-FARE.md`: frase semplice in `atlante/atlante.json` `lavoriFacili`, stesso commit.
+ - **E136** Permessi, profili, Visione, limiti: mai nelle righe `facile` delle Novità, solo in «Tutti i dettagli» (li vede solo lo sviluppatore).
+-- **E312** Push sul ramo-copia di una PR = nessun giro: `prove.yml` parte solo ad apertura o «pronta» (#146: un'ora persa ad aspettare). Dopo il push di una correzione: `actions_run_trigger run_workflow prove.yml` sul ramo-copia, poi `get_check_runs`.
++- **E312** Push sul ramo-copia di una PR = nessun giro: `prove.yml` parte solo ad apertura o «pronta» (#146: un'ora persa ad aspettare). Per una correzione: PR in bozza, push, poi di nuovo pronta: parte UN giro (mai anche `run_workflow`: sarebbero due).
 diff --git a/casa/fuori-dal-kit.txt b/casa/fuori-dal-kit.txt
 index 86c9f8c6..b139d161 100644
 --- a/casa/fuori-dal-kit.txt
@@ -573,50 +653,6 @@ index b5b49ec1..1dda8a23 100644
  - **RVC E59** File di `.claude/`: ok di Mario (scritto) nella chat di quella sessione.
  - **RVC E60** Dopo un riavvio: unire la scorta e leggere `docs/ULTIMO-MESSAGGIO.md`.
  - **RVC E64** Scheda delle domande persa: rifarla subito, scritta anche in chiaro con le scelte numerate. Foto e domanda nello stesso messaggio.
-diff --git a/casa/testi-noti.txt b/casa/testi-noti.txt
-new file mode 100644
-index 00000000..7295f19d
---- /dev/null
-+++ b/casa/testi-noti.txt
-@@ -0,0 +1,38 @@
-+# Nomi che i testi del kit fanno e che nel progetto possono non esserci, col perché (C24-y). Un nome nuovo che non sta
-+# né nel kit né qui fa rossa tools/test-testi-veri.py: o si corregge il testo, o si scrive qui il motivo vero.
-+# Forma: nome · perché
-+.claude/hooks/handoff-check.py · tolto: il testo parla del kit vecchio, che ce l'ha ancora
-+casa/elenco.txt · solo nella casa: il testo dice «nella casa del kit»
-+casa/fuori-dal-kit.txt · solo nella casa: il testo dice «nella casa del kit»
-+casa/tolti.txt · solo nella casa: il testo dice «nella casa del kit»
-+casa/pubblicata.json · si legge dal file pubblico della casa
-+casa/esito.json · solo nella casa: lo scrive il robot che pubblica
-+docs/kit-progetto/DA-UNIRE.txt · nasce quando un'installazione ha file da unire
-+docs/kit-progetto/ESITO-KIT.txt · nasce quando un kit viene annullato
-+docs/kit-progetto/KIT-FERMO.txt · lo mette Mario per fermare gli aggiornamenti
-+docs/kit-progetto/INSTALLATO.txt · nasce all'installazione
-+tools/classe-cambio.py · solo nella casa: il testo dice «nella casa del kit»
-+tools/copia-pubblico.py · solo nella casa: il testo dice «nella casa del kit»
-+tools/manifesto-kit.py · solo nella casa: il testo dice «nella casa del kit»
-+tools/pubblica-kit.py · solo nella casa: il testo dice «nella casa del kit»
-+tools/uscita-kit.py · solo nella casa: il testo dice «nella casa del kit»
-+skill artifact-capabilities · è di Claude Code, non del kit
-+skill plugin-authoring · è di Claude Code, non del kit
-+skill i18n-sync · del progetto: il testo dice «se c'è»
-+skill e2e-testing · del progetto: il testo dice «se c'è»
-+skill nome · esempio di come si scrive un rimando
-+tools/atlante/risposte.mjs · solo RVC: l'hook guarda prima se c'è
-+tools/atlante/bacheca.mjs · solo RVC: schede vecchie della Bacheca
-+tools/difetti-dei-giri.py · solo RVC: l'hook guarda prima se c'è
-+tools/quiz-riassunto.py · solo dove si misura: l'hook guarda prima se c'è
-+tools/pocket/lettore.mjs · solo RVC: divieto che negli altri progetti non scatta
-+tools/cloudflare/lettore.mjs · solo RVC: divieto che negli altri progetti non scatta
-+tools/giro-partito.py · solo col PC di casa: il testo dice «dove c'è»
-+tools/giro-come-github.sh · solo RVC: il testo dice cosa fare dove non c'è
-+tools/riserva-minuti.py · solo RVC: commento sulla riserva di GitHub
-+tools/chiavetta/stato.json · solo RVC: il programma guarda prima se c'è
-+tools/prove-scelte.mjs · solo RVC: il testo dice «dove c'è»
-+passi-sonnet.py · studio vecchio da cui viene il conto, in archivio
-+tools/test-x.py · esempio di nome di una prova
-+tools/test-pacchetto-nuovo.py · solo nella casa: prova lenta, col suo tempo
-+tools/test-prove-nel-finto.py · solo nella casa: prova lenta, col suo tempo
 diff --git a/docs/PREFERENZE-CLAUDE.md b/docs/PREFERENZE-CLAUDE.md
 index 2ae95c76..2222b873 100644
 --- a/docs/PREFERENZE-CLAUDE.md
@@ -1648,6 +1684,56 @@ index 00000000..e7665b9c
 +else:
 +    m.lancia(CASI)
 +m.fine('giro-rami')
+diff --git a/tools/test-guardia.py b/tools/test-guardia.py
+index 4a3f2b34..d57ed15c 100644
+--- a/tools/test-guardia.py
++++ b/tools/test-guardia.py
+@@ -298,6 +298,28 @@ for comando, meta, atteso in A_META:
+     avuto = decide("Bash", {"command": comando}, MERGE_A_META_PROVA=meta)
+     if avuto != atteso:
+         MANCATE.append(("Bash", {"command": comando}, atteso, avuto, f"«{comando}» (merge a metà {meta}): atteso {atteso}, avuto {avuto}", MOTIVO[0]))
++# C24-y: le righe qui sopra dicono «a metà» con una variabile finta; qui un'unione VERA rimasta a metà, poi chiusa.
++with tempfile.TemporaryDirectory() as rep:
++    def git(*a):
++        return subprocess.run(["git", "-C", rep, "-c", "user.name=p", "-c", "user.email=p@example.invalid", "-c", "commit.gpgsign=false", *a],
++                              capture_output=True, text=True)
++    git("init", "-q", "-b", "uno")
++    for ramo, testo in (("uno", "a"), ("due", "b"), ("uno", "c")):
++        if git("checkout", "-q", ramo).returncode:
++            git("checkout", "-q", "-b", ramo)
++        with open(os.path.join(rep, "f.txt"), "w") as f:
++            f.write(testo + "\n")
++        git("add", "f.txt")
++        git("commit", "-q", "-m", testo)
++    git("merge", "due")
++    comando = "python3 -I tools/risolvi.py && git add -A && git commit -qm x"
++    for momento, atteso in (("a metà", "deny"), ("chiusa", "passa")):
++        avuto = decide("Bash", {"command": comando}, CLAUDE_PROJECT_DIR=rep)
++        if avuto != atteso:
++            errori += 1
++            print(f"✗ unione vera {momento}: atteso {atteso}, avuto {avuto}")
++        git("add", "-A")
++        git("commit", "-q", "-m", "unione chiusa")
+ # Il matcher della guardia in .claude/settings.json deve mandarle TUTTI gli strumenti che controlla (C469 B7: C413 era spento).
+ impostazioni = json.load(open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8"))
+ matcher = "|".join(h.get("matcher", "") for h in impostazioni["hooks"]["PreToolUse"]
+diff --git a/tools/test-kit-aggiorna.py b/tools/test-kit-aggiorna.py
+index 8a691dbf..01dfaabc 100644
+--- a/tools/test-kit-aggiorna.py
++++ b/tools/test-kit-aggiorna.py
+@@ -647,5 +647,12 @@ for nome, testo, attesa in (
+         ("solo il conto", "6 ROSSE (foto-check)\n", "6 ROSSE (foto-check)"),
+         ("uscita vuota", "\n\n", "")):
+     controlla(dice(testo) == attesa, f"C24 F1b riga rossa: {nome}", dice(testo))
++# C24-y: un file tolto da tutte e due le parti è «uguale», sennò un kit intero passa per mezzo kit
++with tempfile.TemporaryDirectory() as d:
++    for nome, corpo in (("a", "x"), ("b", "x"), ("c", "y")):
++        with open(os.path.join(d, nome), "w") as f:
++            f.write(corpo)
++    for a, b, atteso in (("a", "b", True), ("a", "c", False), ("no1", "no2", True), ("a", "no1", False)):
++        controlla(bool(_m.uguali(os.path.join(d, a), os.path.join(d, b))) is atteso, f"C24-y uguali {a} {b}: {atteso}")
+ print(f"{conta[0]} controlli · {conta[0] - len(fallite)} verdi · {len(fallite)} rossi")
+ sys.exit(1 if fallite else 0)
 diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
 index 7d46f64c..b6d9a958 100644
 --- a/tools/test-kit-check.py
@@ -1852,16 +1938,17 @@ index 20cc2e8f..47061788 100644
  o5 = lancia("tool", sessione="u2", tool_name="Bash", tool_input={"command": "git rm x"},
 diff --git a/tools/test-testi-veri.py b/tools/test-testi-veri.py
 new file mode 100644
-index 00000000..13cec167
+index 00000000..88436ddd
 --- /dev/null
 +++ b/tools/test-testi-veri.py
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,140 @@
 +#!/usr/bin/env python3
 +"""Prova dei testi del kit (C24-y). Uso: python3 -I tools/test-testi-veri.py
 +
 +Perché: le prove lanciano i programmi, ma nessuna leggeva i testi che li raccontano. Il 24/12 un aiutante ne ha trovate
 +25 vecchie, alcune mandavano a file che non esistono più. Qui, per ogni file che viaggia (`casa/elenco.txt`): ogni
-+programma, documento, opzione «--x» e skill che nomina c'è nel kit, o sta in `casa/testi-noti.txt` col suo perché.
++programma, documento, opzione «--x» e skill che nomina c'è nel kit, o sta qui in NOTI col suo perché. Nome nuovo
++senza riga = rossa: o si corregge il testo, o si scrive il motivo vero.
 +NON vede una frase che nomina cose vere ma dice una regola superata: quella la trova solo chi rilegge.
 +"""
 +import os, re, sys, tempfile
@@ -1873,6 +1960,43 @@ index 00000000..13cec167
 +RE_COMANDO = re.compile(r"([\w-]+\.py)((?:[ \t]+(?:--[a-z][\w-]*|<[^>\n]*>|[\w./:«»-]+))*)")
 +RE_SKILL = re.compile(r"skill `([a-z0-9][a-z0-9-]*)`")
 +STORIA = {"docs/kit-progetto/PROPOSTE.md"}  # il registro delle proposte finite: nomina le cose com'erano
++NOTI = """\
++.claude/hooks/handoff-check.py · tolto: il testo parla del kit vecchio, che ce l'ha ancora
++casa/elenco.txt · solo nella casa: il testo dice «nella casa del kit»
++casa/fuori-dal-kit.txt · solo nella casa: il testo dice «nella casa del kit»
++casa/tolti.txt · solo nella casa: il testo dice «nella casa del kit»
++casa/pubblicata.json · si legge dal file pubblico della casa
++casa/esito.json · solo nella casa: lo scrive il robot che pubblica
++docs/kit-progetto/DA-UNIRE.txt · nasce quando un'installazione ha file da unire
++docs/kit-progetto/ESITO-KIT.txt · nasce quando un kit viene annullato
++docs/kit-progetto/KIT-FERMO.txt · lo mette Mario per fermare gli aggiornamenti
++docs/kit-progetto/INSTALLATO.txt · nasce all'installazione
++tools/classe-cambio.py · solo nella casa: il testo dice «nella casa del kit»
++tools/copia-pubblico.py · solo nella casa: il testo dice «nella casa del kit»
++tools/manifesto-kit.py · solo nella casa: il testo dice «nella casa del kit»
++tools/pubblica-kit.py · solo nella casa: il testo dice «nella casa del kit»
++tools/uscita-kit.py · solo nella casa: il testo dice «nella casa del kit»
++skill artifact-capabilities · è di Claude Code, non del kit
++skill plugin-authoring · è di Claude Code, non del kit
++skill i18n-sync · del progetto: il testo dice «se c'è»
++skill e2e-testing · del progetto: il testo dice «se c'è»
++skill nome · esempio di come si scrive un rimando
++tools/atlante/risposte.mjs · solo RVC: l'hook guarda prima se c'è
++tools/atlante/bacheca.mjs · solo RVC: schede vecchie della Bacheca
++tools/difetti-dei-giri.py · solo RVC: l'hook guarda prima se c'è
++tools/quiz-riassunto.py · solo dove si misura: l'hook guarda prima se c'è
++tools/pocket/lettore.mjs · solo RVC: divieto che negli altri progetti non scatta
++tools/cloudflare/lettore.mjs · solo RVC: divieto che negli altri progetti non scatta
++tools/giro-partito.py · solo col PC di casa: il testo dice «dove c'è»
++tools/giro-come-github.sh · solo RVC: il testo dice cosa fare dove non c'è
++tools/riserva-minuti.py · solo RVC: commento sulla riserva di GitHub
++tools/chiavetta/stato.json · solo RVC: il programma guarda prima se c'è
++tools/prove-scelte.mjs · solo RVC: il testo dice «dove c'è»
++passi-sonnet.py · studio vecchio da cui viene il conto, in archivio
++tools/test-x.py · esempio di nome di una prova
++tools/test-pacchetto-nuovo.py · solo nella casa: prova lenta, col suo tempo
++tools/test-prove-nel-finto.py · solo nella casa: prova lenta, col suo tempo
++"""
 +errori = 0
 +
 +
@@ -1898,15 +2022,14 @@ index 00000000..13cec167
 +    return kit
 +
 +
-+def noti(base):
-+    righe = [r.split(" · ", 1) for r in leggi(os.path.join(base, "casa", "testi-noti.txt")).splitlines()
-+             if r.strip() and not r.startswith("#")]
++def leggi_noti(testo):
++    righe = [r.split(" · ", 1) for r in testo.splitlines() if r.strip()]
 +    return {r[0].strip(): (r[1].strip() if len(r) > 1 else "") for r in righe}
 +
 +
-+def sbagliati(base):
++def sbagliati(base, elenco):
 +    """→ (righe «file:riga · cosa», nomi noti incontrati)."""
-+    kit, elenco, usati, fuori = viaggiano(base), noti(base), set(), []
++    kit, usati, fuori = viaggiano(base), set(), []
 +    nomi = {os.path.basename(p): p for p in kit if p.endswith(".py")}
 +    skill = {p.split("/")[2] for p in kit if p.startswith(".claude/skills/")}
 +    codice = {}
@@ -1931,14 +2054,13 @@ index 00000000..13cec167
 +    return fuori, set(elenco) - usati
 +
 +
-+def finto(base, testo, note="tools/solo-casa.py · solo nella casa\n"):
++def finto(base, testo):
 +    for rel, t in (("casa/elenco.txt", "uguale  tools/uno.py\nuguale  tools/guida.md\nuguale  .claude/skills/pr/SKILL.md\n"),
-+                   ("casa/testi-noti.txt", note), ("tools/uno.py", "# usa --vero\n"), ("tools/guida.md", testo),
-+                   (".claude/skills/pr/SKILL.md", "x\n")):
++                   ("tools/uno.py", "# usa --vero\n"), ("tools/guida.md", testo), (".claude/skills/pr/SKILL.md", "x\n")):
 +        os.makedirs(os.path.dirname(os.path.join(base, rel)), exist_ok=True)
 +        with open(os.path.join(base, rel), "w", encoding="utf-8") as f:
 +            f.write(t)
-+    return sbagliati(base)
++    return sbagliati(base, {"tools/solo-casa.py": "solo nella casa"})
 +
 +
 +with tempfile.TemporaryDirectory(prefix="testi-veri-") as d:
@@ -1953,10 +2075,10 @@ index 00000000..13cec167
 +    controlla(finto(d, "niente")[1] == {"tools/solo-casa.py"}, "nome noto che nessuno dice più: lo dice")
 +
 +if os.path.isfile(os.path.join(QUI, "casa", "elenco.txt")):
-+    rotti, avanzi = sbagliati(QUI)
++    rotti, avanzi = sbagliati(QUI, leggi_noti(NOTI))
 +    controlla(not rotti, f"i testi del kit nominano solo cose che ci sono ({len(rotti)} no)", "\n  " + "\n  ".join(rotti))
-+    controlla(not avanzi, "casa/testi-noti.txt senza righe in più", ", ".join(sorted(avanzi)))
-+    controlla(all(noti(QUI).values()), "ogni nome noto ha il suo perché")
++    controlla(not avanzi, "NOTI senza righe in più", ", ".join(sorted(avanzi)))
++    controlla(all(leggi_noti(NOTI).values()), "ogni nome noto ha il suo perché")
 +
 +print(f"\n{'ERRORE: ' + str(errori) + ' prove rosse' if errori else 'OK: testi del kit veri'}")
 +sys.exit(1 if errori else 0)
