@@ -30,3 +30,9 @@ Spento un pezzo per volta nel codice nuovo: senza a 4 rosse, senza b 2, senza c 
 
 ### Non provato (suo)
 GitHub vero e i dati veri di RVC (là il segno si spegne solo se il contenitore ha ancora in locale la sua scorta gemella); l'hook fermato dal suo limite mentre tiene il lucchetto; due contenitori veri; sistemi senza `fcntl`; lavoro altrui sopra la gemella non ancora scaricato (letto nel codice, non provato).
+
+## Verifica mia (24/12, copia `scratchpad/mio-scorta/copia`)
+- La patch dell'esecutore entra sulla punta. Le 13 prove che nominano `scorta.py`, una alla volta: 13 verdi su 13 (`test-scorta.py` 148 controlli, 46 s; `test-avvio-check.py` 87 s).
+- Diff di `scorta.py` letto riga per riga (73 righe nuove): d'accordo con le sue 4 scelte. Controllati: l'invio parte con `subprocess.Popen(..., start_new_session=True)` e non eredita il lucchetto; `genitore_extra = ""` prima di tutte le strade.
+- **Ritocco mio**: in `prendi_turno()` l'`open()` del lucchetto era fuori dal `try`. Prova rossa prima (file del lucchetto sostituito da una cartella): l'hook usciva 0 in silenzio SENZA fare la scorta. Dopo il ritocco (si salva senza lucchetto): `test-scorta.py` 149 controlli verdi, 47 s. Patch finale: `f17-scorta/scorta-ferma-2.patch` = `proposte/in-attesa/2026-12-24-C24-scorta-ferma.patch`.
+- Non fatto: il giro completo; le altre 12 prove sul ritocco (in corso mentre scrivo: esito nel diario del lavoro).
