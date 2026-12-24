@@ -291,6 +291,76 @@ except Exception as e:
     ok5 = ok6 = False
 controlla(ok5, 'C1 caso 5: storia oltre la soglia (1 kB finto) → storia-vecchia.jsonl e si riparte')
 controlla(ok6, 'C1: righe(copie=True) legge storia vecchia, storia e registro vivo, senza doppioni')
+# C24 M1: l'ORDINE, non solo l'insieme (il caso sopra era verde col difetto): sempre quello in cui le righe sono state scritte
+def ordine_c24(nome, passi, vivo_dopo):
+    """Salva la storia a ogni passo (righe, tetto), poi legge col registro `vivo_dopo`: uuid a flusso e dalla memoria."""
+    f = os.path.join(CASA, nome + '.jsonl')
+    mette = lambda righe_: open(f, 'w', encoding='utf-8').write('\n'.join(righe_) + '\n')
+    for righe_, tetto in passi:
+        mette(righe_); cc.salva_storia(f, tetto=tetto)
+    mette(vivo_dopo)
+    flusso = [r.get('uuid') or r['type'] for r in cc.righe(f, copie=True)]
+    cc.MEMORIA = {}
+    memoria, vive = [r.get('uuid') or r['type'] for r in cc.righe(f, copie=True)], [r.get('uuid') or r['type'] for r in cc.righe(f)]
+    cc.MEMORIA = None
+    return flusso, memoria == flusso and vive == [r.get('uuid') or r['type'] for r in cc.righe(f)]
+
+
+r24 = [riga_c1(i) for i in range(12)]
+r24[4] = riga_c1(4, timestamp=Z('09:40'))  # scritta dopo, con un'ora di prima (messaggio in coda): resta al suo posto
+r24[6:6] = [json.dumps({'type': 'mode', 'mode': 'auto'})]  # senza ora né uuid
+u24 = [json.loads(x).get('uuid') or 'mode' for x in r24]
+due = [(r24[:4], 1), (r24[:8], 1), (r24[:11], 1)]
+stesso = [json.dumps(json.loads(x), indent=None, separators=(',', ':')) for x in r24]  # stesse righe, scritte con altri spazi
+for nome, passi, dopo_, atteso in (
+        ('storia intera', [(r24[:4], 10**9), (r24[:11], 10**9)], r24, u24),
+        ('ruotata una volta', due[:2], r24, u24),
+        ('ruotata due volte', due, r24, u24),
+        ('ripartito da capo', [(r24[:11], 10**9)], r24[8:], u24),
+        ('ripartito con righe nuove in testa', [(r24[:8], 10**9)], [riga_c1(50)] + r24[7:], u24[:7] + ['u50'] + u24[7:]),
+        ('ripartito senza righe in comune', [(r24[:8], 10**9)], r24[8:], u24),
+        ('ripartito, righe scritte con altri spazi', due[:2], stesso[7:], u24),
+        ('nel vivo manca una riga di mezzo', [(r24[:11], 10**9)], r24[:8] + r24[9:], u24)):
+    try:
+        avuto, pari = ordine_c24('c24-' + nome.replace(' ', '-').replace(',', ''), passi, dopo_)
+    except Exception as e:
+        avuto, pari = [f'ECCEZIONE {e!r}'], False
+    controlla(avuto == atteso and pari, f'C24 M1: ordine, {nome} ({" ".join(avuto)}; memoria uguale: {pari})')
+# C24 F4: due rotazioni, stato della storia perso, registro ripartito corto: le righe già scartate non tornano in coda
+def stato_perso(nome, passi, dopo_, vivo_dopo):
+    f = os.path.join(CASA, nome + '.jsonl')
+    mette = lambda righe_: open(f, 'w', encoding='utf-8').write('\n'.join(righe_) + '\n')
+    for n in passi:
+        mette(r24[:n]); cc.salva_storia(f, tetto=1)
+    os.remove(os.path.join(cc.cartella(f), 'stato.json'))
+    mette(dopo_); cc.salva_storia(f)
+    mette(vivo_dopo)
+    return [r.get('uuid') or r['type'] for r in cc.righe(f, copie=True)]
+
+
+# in testa una riga senza uuid uguale a una già salvata (mode): non vale come «riga già salvata»
+for nome, passi, dopo_, vivo_dopo, atteso in (
+        ('due rotazioni', (4, 8, 11), r24, r24[11:], u24[4:]),
+        ('due rotazioni, riga senza uuid in testa', (4, 8, 11), [r24[6]] + r24, r24[11:], u24[4:]),
+        ('una rotazione: niente è stato scartato', (4, 8), r24, r24[11:], u24),
+        ('ripartito con testa nuova: resta', (4, 8, 11), [riga_c1(50)] + r24[9:], r24[11:], u24[4:] + ['u50']),
+        ('nessuna riga in comune: si tiene tutto', (4, 8, 10), r24[10:], r24[12:], u24[4:])):
+    try:
+        avuto = stato_perso('c24-perso-' + str(len(nome)), passi, dopo_, vivo_dopo)
+    except Exception as e:
+        avuto = [f'ECCEZIONE {e!r}']
+    controlla(avuto == atteso, f'C24 F4: stato perso, {nome} ({" ".join(avuto)})')
+# C24 F4: in memoria le righe entrano senza i 4 campi pesanti che il ponte non legge; a flusso restano (registro.py usa toolUseResult)
+f4 = os.path.join(CASA, 'c24-campi.jsonl')
+campi4 = ('toolUseResult', 'wireToolInputs', 'rendered', 'serverClassifierContext')
+open(f4, 'w', encoding='utf-8').write(riga_c1(0, **{k: {'x': 1} for k in campi4}) + '\n')
+flusso4 = next(cc.righe(f4))
+cc.MEMORIA = {}
+memoria4 = next(cc.righe(f4))
+cc.MEMORIA = None
+restano = [k for k in campi4 if k in memoria4]
+controlla(all(k in flusso4 for k in campi4) and memoria4 == {k: v for k, v in flusso4.items() if k not in campi4},
+          f'C24 F4: campi pesanti fuori dalla memoria, a flusso ci sono, il resto è uguale (in memoria restano: {restano})')
 cart = os.path.join(CASA, '.claude', 'registri-chat', 'c1b')
 os.makedirs(cart)
 vivo2 = os.path.join(CASA, 'c1b.jsonl')

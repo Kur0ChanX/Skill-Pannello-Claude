@@ -792,6 +792,24 @@ with tempfile.TemporaryDirectory() as tmp:
               "01-3 intero: secondo RIAVVIO → rimando al posto della frase fissa, ATTENZIONE intera: " + u2[:90])
     open(reg, "a").write('{"type":"user","isCompactSummary":true}\n')
     controlla(resume().startswith(FRASE), "01-3 intero: dopo un riassunto la frase fissa torna")
+    # C24 F7: l'avvio fa nascere lo stato del ponte (processo staccato) prima del primo riassunto; chat leggera: niente, nemmeno la cartella
+    casa7, reg7 = os.path.join(tmp, "casa7"), os.path.join(tmp, "chat7.jsonl")
+    os.makedirs(os.path.join(repo, "tools"))
+    shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cerca-chat.py"), os.path.join(repo, "tools", "cerca-chat.py"))
+    with open(reg7, "w") as f:
+        for i, r in enumerate([{"type": "user"}, {"type": "system", "compactMetadata": {}}] + [{"type": "user"}] * 4):
+            f.write(json.dumps({**r, "uuid": f"u{i}", "timestamp": f"2026-12-08T10:0{i}:00.000Z", "message": {"content": "x"}}) + "\n")
+    stato7 = os.path.join(casa7, ".claude", "registri-chat", "chat7", "ponte-stato.json")
+    for peso, atteso in (("1000000", False), ("10", True)):
+        subprocess.run([sys.executable, "-I", HOOK], cwd=repo, capture_output=True, text=True, timeout=120,
+                       input=json.dumps({"source": "startup", "session_id": "s7", "transcript_path": reg7}),
+                       env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, AVVIO_TEMPO_HOOK="60", HOME=casa7, PONTE_INTERO=peso))
+        fino = time.time() + (10 if atteso else 2)
+        while time.time() < fino and not os.path.exists(stato7):
+            time.sleep(0.05)
+        controlla(os.path.exists(stato7) == atteso and (atteso or not os.path.exists(os.path.dirname(stato7))),
+                  f"C24 F7: avvio con chat {'pesante → lo stato del ponte nasce da solo' if atteso else 'leggera → niente'}")
+    time.sleep(1)  # il costruttore scrive ancora la sua riga nel diario
 # C6 20-2: copia del pannello Sessioni più vecchia della pubblicata da oltre un'ora → avviso (mai al primo sguardo)
 _p = importlib.util.spec_from_file_location("avvio_202", HOOK)
 pv = importlib.util.module_from_spec(_p)

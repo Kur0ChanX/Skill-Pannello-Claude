@@ -754,6 +754,20 @@ def da_riprendere(mia):
         return ""
 
 
+def stato_del_ponte(dati):
+    """C24 F7: lo stato da cui riparte il ponte del riassunto nasce qui, prima del primo riassunto dopo un kit nuovo: un processo
+    staccato (`ponte-riassunto.py costruisci`), che non si aspetta e esce subito se la chat è leggera o lo stato c'è già."""
+    percorso = dati.get("transcript_path") if isinstance(dati, dict) else ""
+    if not (percorso and os.path.isfile(PONTE) and os.path.isfile(percorso)):
+        return ""
+    try:
+        subprocess.Popen([sys.executable, "-I", PONTE, "costruisci", percorso, str(dati.get("session_id") or "")], cwd=CWD or ".",
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        pass
+    return ""
+
+
 def promesse_aperte(riavvio=False):
     # C331 (Mario 29/10 «perché fai le cose a metà»): le promesse a Mario non chiuse con la prova, dal registro.
     hook = os.path.join(os.path.dirname(os.path.abspath(__file__)), "promesse.py")
@@ -1360,6 +1374,7 @@ if __name__ == "__main__":
     try:
         prima = git("rev-parse", "HEAD")  # C560: i file che il motore ha visto partendo (per pannelli_arrivati)
         avvisi.append(fase("ramo", ripara))
+        stato_del_ponte(dati)  # C24 F7: dopo il ramo, così è il ponte appena arrivato
         avvisi.append(pannelli_arrivati(prima, dati))
         avvisi.append(mod_in_prova(dati))  # E5 Mod Claude
         avvisi.append(pannello_vecchio())  # C6 20-2

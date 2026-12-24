@@ -70,34 +70,110 @@ def testo_di(contenuto):
     return '' if contenuto is None else str(contenuto)
 
 
+MEMORIA = None  # C24 M2: il ponte ci mette {}: storia e registro si leggono una volta sola per lancio e restano qui
+PUNTI = {}  # C24 F4: id(voce in memoria) → byte dove comincia la sua riga nel file
+LETTO = {}  # C24 F12: file → byte dove finisce l'ultima riga intera letta (quella a metà, se c'è, la legge il giro dopo)
+
+
 def righe(percorso, copie=False):
-    """Le voci del registro (dict), in ordine; con copie=True prima la storia salvata dal ponte (storia-vecchia.jsonl,
+    """Le voci del registro (dict), in ordine; con copie=True anche la storia salvata dal ponte (storia-vecchia.jsonl,
     storia.jsonl; senza storia le copie intere di prima di C575 C1), senza doppioni (uuid, o il testo per le righe che
     non l'hanno, come mode e last-prompt: sono sia nella storia sia nel registro vivo)."""
+    if MEMORIA is None:
+        yield from (r for _, r in fondi(percorso, copie))
+        return
+    if percorso not in MEMORIA:
+        MEMORIA[percorso] = list(fondi(percorso, True))
+    yield from (r for vivo, r in MEMORIA[percorso] if copie or vivo)
+
+
+def dal_punto(percorso, punto):
+    """C24 F4: mette in MEMORIA solo le righe del registro vivo dal byte `punto` (inizio di una riga) in poi: il ponte riparte
+    dallo stato salvato al giro prima e non rilegge tutta la chat. La ricerca a mano non passa di qui: legge sempre tutto."""
+    visti, coda = set(), []
+    for _, _, k, r in leggi(percorso, inizio=punto):
+        if k not in visti:
+            visti.add(k)
+            coda.append((True, r))
+    MEMORIA[percorso] = coda
+
+
+def leggi(nome, note=(), inizio=0):
+    """(impronta, ora, chiave, voce) per ogni riga buona di un file, dal byte `inizio`; una riga senza ora prende quella della
+    riga prima. In memoria PUNTI dice dove comincia ogni voce: è il punto da cui il ponte riparte (C24 F4).
+    `note` = {impronta: (ora, chiave)} del registro vivo: una riga identica non si interpreta di nuovo (voce None)."""
+    quando, qui, poi = '', 0, inizio
+    LETTO[nome] = inizio
+    try:
+        with open(nome, 'rb') as f:
+            f.seek(inizio)
+            for b in f:
+                qui, poi = poi, poi + len(b)
+                if b.endswith(b'\n'):
+                    LETTO[nome] = poi
+                b = b.rstrip(b'\r\n')
+                h = hash(b)
+                if h in note:
+                    quando, k = note[h]
+                    yield h, quando, k, None
+                    continue
+                testo = b.decode('utf-8', 'ignore')
+                try:
+                    r = json.loads(testo)
+                except ValueError:
+                    continue
+                if not isinstance(r, dict) or MEMORIA is not None and tipo_della_riga(r) in SALTA_STORIA:
+                    continue  # in memoria niente righe pesanti che il ponte non usa
+                if MEMORIA is not None:  # C24 F4: né i campi pesanti che non legge (a flusso restano: registro.py ne usa uno)
+                    for campo in SALTA_CAMPI:
+                        r.pop(campo, None)
+                    PUNTI[id(r)] = qui
+                if isinstance(r.get('timestamp'), str):
+                    quando = r['timestamp']
+                elif 'timestamp' in r:
+                    r['timestamp'] = ''  # C24 F10: un'ora null rompeva ogni confronto (TypeError) e il ponte restava muto
+                yield h, quando, chiave(r, testo.encode('utf-8', 'ignore')), r
+    except OSError:
+        return
+
+
+def fondi(percorso, copie):
+    """(sta nel registro vivo?, voce) senza doppioni. C24 M1: l'ordine lo dà il registro vivo (è quello in cui le righe
+    sono state scritte; le ore no: tornano indietro anche di mezz'ora). Una riga che sta solo nella storia (registro
+    ripartito) entra prima della prima riga viva con un'ora maggiore. Prima si leggeva la storia e poi il registro: dopo
+    due rotazioni le righe più vecchie, rimaste solo nel registro, uscivano per ultime."""
     d = os.path.join(COPIE, os.path.splitext(os.path.basename(percorso))[0])
     storie = [x for x in (os.path.join(d, 'storia-vecchia.jsonl'), os.path.join(d, 'storia.jsonl')) if os.path.exists(x)]
     file = (storie or sorted(glob.glob(os.path.join(d, '*.jsonl')))) if copie else []
-    visti = set()
-    for nome in file + [percorso]:
-        try:
-            with open(nome, encoding='utf-8', errors='ignore') as f:
-                for riga in f:
-                    try:
-                        r = json.loads(riga)
-                    except ValueError:
-                        continue
-                    if not isinstance(r, dict):
-                        continue
-                    k = chiave(r, riga.rstrip('\n').encode('utf-8', 'ignore'))
-                    if k in visti:
-                        continue
-                    visti.add(k)
-                    yield r
-        except OSError:
-            continue
+    note, vive = {}, leggi(percorso)
+    if file:
+        if MEMORIA is not None:  # il registro resta comunque in memoria: si legge una volta
+            vive = list(vive)
+        note = {h: (q, k) for h, q, k, _ in (vive if MEMORIA is not None else leggi(percorso))}
+    nel_vivo, visti, vive = {k for _, k in note.values()}, set(), iter(vive)
+    testa = next(vive, None)
+    for nome in file:
+        for _, quando, k, r in leggi(nome, note):
+            if k in visti:
+                continue
+            # riga anche nel vivo: si va avanti fin lì; solo nella storia: escono prima le righe vive più vecchie
+            while testa and (k not in visti if k in nel_vivo else testa[1] < quando):
+                if testa[2] not in visti:
+                    visti.add(testa[2])
+                    yield True, testa[3]
+                testa = next(vive, None)
+            if k not in nel_vivo:
+                visti.add(k)
+                yield False, r
+    while testa:
+        if testa[2] not in visti:
+            visti.add(testa[2])
+            yield True, testa[3]
+        testa = next(vive, None)
 
 
 SALTA_STORIA = {'prompt_snapshot', 'deferred_tools_record', 'file-history-snapshot'}  # 57 % del peso, inutili alla ricerca
+SALTA_CAMPI = ('toolUseResult', 'wireToolInputs', 'rendered', 'serverClassifierContext')  # C24 F4: 60 MB su 185 nel registro vero
 TETTO_STORIA = 100 * 1024 * 1024
 COPIA_VECCHIA = re.compile(r'^\d{8}T\d{6}\.jsonl$')  # le copie intere di prima di C575 C1 (<ora UTC>.jsonl)
 
@@ -122,6 +198,15 @@ def tipo_della_riga(r):
     return at.get('type') if r.get('type') == 'attachment' and isinstance(at, dict) else r.get('type')
 
 
+def storia_da_capo(percorso):
+    """C24 F7: vero se `salva_storia` rileggerebbe tutto (mai salvata, stato perso, registro ripartito, copie da versare)."""
+    st, d = leggi_stato(percorso), cartella(percorso)
+    with open(percorso, 'rb') as f:
+        impronta = hashlib.sha1(f.readline()).hexdigest()
+    return not st.get('storia_fin') or st.get('storia_impronta') != impronta or st['storia_fin'] > os.path.getsize(percorso) \
+        or any(COPIA_VECCHIA.match(x) and x not in st.get('storia_copie', []) for x in os.listdir(d))
+
+
 def salva_storia(percorso, tetto=TETTO_STORIA):
     """C575 C1 (la chiama il ponte prima del riassunto): aggiunge a <cartella>/storia.jsonl solo le righe nuove del
     registro vivo, che dopo una riaccensione riparte (prima riga diversa → da capo, saltando gli uuid già nella storia).
@@ -138,7 +223,7 @@ def salva_storia(percorso, tetto=TETTO_STORIA):
     fin = 0 if fin > os.path.getsize(percorso) else fin
     fatte = st.get('storia_copie', [])
     copie = [os.path.join(d, x) for x in sorted(os.listdir(d)) if COPIA_VECCHIA.match(x) and x not in fatte]
-    visti = None
+    visti, ultima = None, ''
     if fin == 0 or copie:  # solo da capo o versando copie serve sapere cosa c'è già
         visti = set()
         for x in (vecchia, storia):
@@ -146,9 +231,31 @@ def salva_storia(percorso, tetto=TETTO_STORIA):
                 with open(x, 'rb') as f:
                     for riga in f:
                         try:
-                            visti.add(chiave(json.loads(riga), riga.rstrip(b'\n')))
+                            r = json.loads(riga)
+                            visti.add(chiave(r, riga.rstrip(b'\n')))
                         except (ValueError, AttributeError):
                             continue
+                        if isinstance(r.get('timestamp'), str):
+                            ultima = max(ultima, r['timestamp'])
+
+    def senza_scartate(righe_b):
+        """C24 F4: da capo dopo due rotazioni (stato perso) le righe più vecchie, già scartate, tornavano in coda alla storia
+        e, ripartito il registro, sembravano le ultime. Prima della prima riga viva già salvata (con uuid) restano solo le
+        righe più nuove di tutta la storia: la testa nuova di un registro ripartito."""
+        testa, quando = [], ''
+        for i, b in enumerate(righe_b):
+            try:
+                r = json.loads(b)
+            except ValueError:
+                continue
+            if not isinstance(r, dict):
+                continue
+            if r.get('uuid') in visti:
+                return testa + righe_b[i:]
+            quando = r['timestamp'] if isinstance(r.get('timestamp'), str) else quando
+            if quando > ultima:
+                testa.append(b)
+        return righe_b  # nessuna riga in comune: non si sa, si tiene tutto
 
     def versa(righe_b, fuori):
         for b in righe_b:
@@ -173,7 +280,8 @@ def salva_storia(percorso, tetto=TETTO_STORIA):
             f.seek(fin)
             dati = f.read()
         fine = dati.rfind(b'\n') + 1  # solo righe intere: l'ultima può essere a metà
-        versa(dati[:fine].splitlines(keepends=True), fuori)
+        vive = dati[:fine].splitlines(keepends=True)
+        versa(senza_scartate(vive) if fin == 0 and os.path.exists(vecchia) else vive, fuori)
     scrivi_stato(percorso, storia_fin=fin + fine, storia_impronta=impronta, storia_copie=fatte + [os.path.basename(x) for x in copie])
 
 
@@ -195,14 +303,18 @@ def leggi_stato(percorso):
 
 
 def scrivi_stato(percorso, **campi):
-    """Unisce `campi` a stato.json e lo riscrive tutto in un colpo (file temporaneo + os.replace)."""
-    st = leggi_stato(percorso)
-    st.update(campi)
+    """Unisce `campi` a stato.json e lo riscrive tutto in un colpo (file temporaneo + os.replace). Chiuso a chiave (C24 F7):
+    il costruttore del ponte salva la storia mentre `dopo` scrive il tratto."""
+    import fcntl
     d = cartella(percorso)
-    tmp = os.path.join(d, f'.stato-{os.getpid()}.tmp')
-    with open(tmp, 'w', encoding='utf-8') as f:
-        json.dump(st, f, ensure_ascii=False)
-    os.replace(tmp, os.path.join(d, 'stato.json'))
+    with open(os.path.join(d, '.stato.lucchetto'), 'a') as chiave_:
+        fcntl.flock(chiave_, fcntl.LOCK_EX)
+        st = leggi_stato(percorso)
+        st.update(campi)
+        tmp = os.path.join(d, f'.stato-{os.getpid()}.tmp')
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(st, f, ensure_ascii=False)
+        os.replace(tmp, os.path.join(d, 'stato.json'))
 
 
 VERSIONE = 'v3.0'  # del ponte e del diario dei riassunti (C575 C3)
@@ -215,10 +327,11 @@ def _tempo(x):
         return None
 
 
-def aggiorna_diario(percorso, *nuove):
+def aggiorna_diario(percorso, *nuove, confini=True):
     """C575 C3: <cartella>/riassunti.jsonl, solo righe aggiunte in coda. Aggiunge i confini del registro (storia
     compresa) che non ha ancora, riconosciuti dall'ora, poi le righe `nuove` (un confine già presente si salta).
-    Chiuso a chiave (flock): `dopo` e `dopo2` girano insieme. Restituisce tutte le righe del diario."""
+    Chiuso a chiave (flock): `dopo` e `dopo2` girano insieme. Restituisce tutte le righe del diario.
+    confini=False: solo le righe `nuove` (C24 F7: in memoria c'è un pezzo di registro che non si attacca al diario)."""
     import fcntl
     with open(os.path.join(cartella(percorso), 'riassunti.jsonl'), 'a+', encoding='utf-8') as f:
         fcntl.flock(f, fcntl.LOCK_EX)
@@ -233,7 +346,7 @@ def aggiorna_diario(percorso, *nuove):
                 tutte.append(r)
         visti = {r.get('quando') for r in tutte if r.get('evento') == 'confine'}
         aggiunte = []
-        for r in righe(percorso, copie=True):
+        for r in righe(percorso, copie=True) if confini else ():
             m = r.get('compactMetadata')
             if isinstance(m, dict) and r.get('timestamp') and r['timestamp'] not in visti:
                 visti.add(r['timestamp'])
@@ -245,9 +358,10 @@ def aggiorna_diario(percorso, *nuove):
                     continue
                 visti.add(r.get('quando'))
             aggiunte.append(r)
-        for r in aggiunte:
-            f.write(json.dumps(r, ensure_ascii=False) + '\n')
-        f.flush()
+        try:  # C24 F10: una scrittura sola; col disco pieno le righe servono lo stesso a chi chiama (numero del riassunto)
+            os.write(f.fileno(), ''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in aggiunte).encode('utf-8', 'replace'))
+        except OSError:
+            pass
         return tutte + aggiunte
 
 
@@ -351,20 +465,21 @@ def pezzi_di_tutti(percorso):
     return pezzi(percorso, copie=True)
 
 
-def pezzi(percorso, copie=False, da=None, a=None, senza=()):
+def pezzi(percorso, copie=False, da=None, a=None, senza=(), visti_mario=None):
     """(riassunto n., ora, chi, testo) per ogni pezzo del registro, in ordine. Con `da`/`a` (ore ISO) escono solo le
-    righe con da < ora <= a; le altre aggiornano lo stesso il conto dei riassunti e i nomi degli strumenti."""
-    nomi, riassunto, visti_mario = {}, 0, {}
+    righe con da < ora <= a; le altre aggiornano lo stesso il conto dei riassunti e i nomi degli strumenti.
+    `visti_mario` = {impronta del testo: (riga, ora)} dei messaggi già usciti, aggiornato qui: il ponte che riparte da metà
+    registro ci mette quelli di prima (C24 F4)."""
+    nomi, riassunto = {}, 0
+    visti_mario = {} if visti_mario is None else visti_mario
 
     def doppione(testo, riga, quando):
         """C575 A6: lo stesso messaggio dell'utente in coda (queued_command) e in riga user entro 120 s esce una volta."""
-        try:
-            t = dt.datetime.fromisoformat(quando.replace('Z', '+00:00'))
-        except (AttributeError, ValueError):
-            t = None
-        prima = visti_mario.get(testo)
-        visti_mario[testo] = (riga, t)
-        return bool(prima and prima[0] != riga and t and prima[1] and abs((t - prima[1]).total_seconds()) <= 120)
+        k = hashlib.sha1(testo.encode('utf-8', 'surrogatepass')).hexdigest()
+        prima, t = visti_mario.get(k), _tempo(quando)
+        visti_mario[k] = (riga, quando)
+        t0 = _tempo(prima[1]) if prima and prima[0] != riga else None
+        return bool(t and t0 and abs((t - t0).total_seconds()) <= 120)
 
     for r in righe(percorso, copie):
         if 'compactMetadata' in r:
@@ -579,9 +694,11 @@ def esiti_prove(nomi, errore, uscita):
         return ['✗' if errore else '?'] * len(nomi)
     return ['✗' if not x else ('?' if errore else '✓') for x in e]
 
-def indice(percorso, da=None, a=None, dir_progetto=None):
+def indice(percorso, da=None, a=None, dir_progetto=None, voci_prima=()):
     """DI COSA si è parlato nel tratto (da, a]: voci, file, prove, aiutanti, skill, blocchi, domande, salvataggi.
-    Solo il registro (niente git, niente rete); al massimo TETTO_INDICE caratteri, ultima riga USO_INDICE."""
+    Solo il registro (niente git, niente rete); al massimo TETTO_INDICE caratteri, ultima riga USO_INDICE.
+    `voci_prima` = voci B già viste nelle righe che non sono in memoria (il ponte che riparte da metà registro, C24 F4);
+    None = non si sanno (C24 F7, stato in costruzione): niente «Voci B nuove», sarebbero quasi tutte vecchie."""
     base = dir_progetto or os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
     rel = lambda x: os.path.relpath(x, base) if os.path.isabs(x) else x
     chiamate, esiti, rapporti = [], {}, []
@@ -616,7 +733,7 @@ def indice(percorso, da=None, a=None, dir_progetto=None):
                 in_coda.add(v)
     punti = {v: n + 2 * (v in dall_utente) + (v in in_coda) for v, n in conta.items()}  # pezzi diversi, +2 utente, +1 coda
     voci = sorted(punti, key=lambda v: (-punti[v], -ultimo[v]))
-    prima = set()
+    prima = set(voci_prima or ())
     if da:
         for _, _, k, t in pezzi(percorso, copie=True, a=da):
             if k in ('Mario', 'io') or k.startswith('chiamata '):
@@ -653,7 +770,7 @@ def indice(percorso, da=None, a=None, dir_progetto=None):
     letti2 = [f for f, (k, _) in sorted(letti.items(), key=lambda x: -x[1][1]) if k >= 2]
     ordine_prove = sorted(prove, key=lambda x: -prove[x][-1][1])
     rapporti = list(dict.fromkeys(x for _, x in sorted(rapporti, reverse=True)))
-    nuove_b = [v for v in voci if v.startswith('B') and v not in prima]
+    nuove_b = [v for v in voci if v.startswith('B') and v not in prima] if voci_prima is not None else []
 
     def righe_indice(liv):
         quante = (12, 8, 6, 4) if liv < 4 else (8, 4, 3, 2)
