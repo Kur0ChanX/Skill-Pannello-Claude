@@ -2,31 +2,32 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-24",
-"turni": 79,
-"peso": 32515092,
-"uscita": 1558518,
+"turni": 83,
+"peso": 36601768,
+"uscita": 1790844,
 "contesto_max": 299602,
 "anomalie": [
 "46k token scritti in un turno",
 "stesso comando 4+ volte (ReadNotifications): giro a vuoto",
 "avvio pesante: 179k token dopo le letture d'avvio (tetto 130k)",
-"avvio pesante: 251k token dopo le letture d'avvio (tetto 130k)"
+"avvio pesante: 251k token dopo le letture d'avvio (tetto 130k)",
+"135k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 28,
-"strumenti": 1278,
+"aiutanti": 31,
+"strumenti": 1415,
 "motori": {
-"fable": 16361794,
+"fable": 20448470,
 "opus": 16153298
 },
 "bilancia": 2,
 "grezzi": {
 "fable": [
-901,
-90655108,
-2027646,
+1151,
+114075998,
+2493811,
 0,
-952165
+1184491
 ],
 "opus": [
 995,
@@ -36,21 +37,11 @@
 606353
 ]
 },
-"costo": 140.7298,
-"costo_fredde": 16.4933,
-"memoria_scaduta": 20,
-"ricreati": 1484093,
+"costo": 162.1677,
+"costo_fredde": 18.5418,
+"memoria_scaduta": 22,
+"ricreati": 1612128,
 "fredde": [
-[
-102,
-0,
-0
-],
-[
-98,
-1,
-0
-],
 [
 108,
 2,
@@ -140,13 +131,23 @@
 256,
 65,
 0
+],
+[
+99,
+0,
+0
+],
+[
+99,
+0,
+0
 ]
 ],
 "blocchi": {
 "SessionStart 7 · tempo scaduto": 3,
 "SessionStart 8 · tempo scaduto": 5,
 "Stop": 6,
-"Stop 17 · There are uncommitted changes in": 1
+"Stop 17 · There are uncommitted changes in": 2
 },
 "esempi_blocchi": {
 "SessionStart 7 · tempo scaduto": [
@@ -165,10 +166,11 @@
 "11:02 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 24/12 · «aggiungi 2 agenti opus extra per aiutarti» · a metà. La domanda resta scritta in «"
 ],
 "Stop 17 · There are uncommitted changes in": [
+"17:01 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
 "17:01 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ]
 },
-"fable_leggeri": 5,
+"fable_leggeri": 6,
 "avvio": {
 "peso": 962688,
 "costo": 3.0208747999999996,
