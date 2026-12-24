@@ -1,0 +1,8 @@
+❓ DOMANDE
+DOMANDA B454
+I quiz di memoria annullati in RVC: chi li sistema?
+📌 Di cosa parliamo: il 23/12 hai chiesto «i quiz di memoria mi danno sempre errore è normale?». Il quiz è la prova che una chat fa dopo ogni riassunto per darsi un voto di memoria. I numeri di RVC dal 17 al 23/12: 48 quiz, 29 col voto (tutti fra 8 e 10), 19 annullati. Non è normale, ma la memoria non è a rischio: la tengono gli appunti del riassunto e il file del lavoro. Il costo invece c'è: ogni quiz annullato ha già speso l'aiutante che lo prepara. 16 dei 19 li annulla il programma del quiz stesso, quando vede una chiamata che non riconosce come sua. Quel programma vive solo in RVC: lo può correggere solo la chat principale di RVC.
+1 · Passo i dati alla chat principale di RVC e lei corregge il suo programma.
+2 · Il quiz in RVC si spegne finché non è corretto: nessun aiutante speso a vuoto, e intanto nessun voto.
+3 · Resta com'è.
+💡 Consiglio: la 1, perché il difetto è trovato e sta in un punto solo; spegnere il quiz toglierebbe anche i 29 voti buoni.
