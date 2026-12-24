@@ -1,10 +1,26 @@
-# Ultima risposta di Claude (24/12/2026 14:31 ora italiana)
+# Ultima risposta di Claude (24/12/2026 15:54 ora italiana)
 
-Il primo agente, il giudice, ha finito e ha corretto due cose che ti avevo detto:
+✅ **FATTO**
+- **Kit 128 pronto in copia.** Nell'ultimo giro completo 116 prove su 117 erano verdi. La rossa era un commento sbagliato: l'ho corretto e quella prova ora è verde. Prima dell'uscita rifaccio il giro intero.
+- **Messaggio doppio corretto dalla radice.** Cinque pezzi del kit decidevano ognuno per conto suo se la chat era ferma o al lavoro. Ora decide uno solo.
+- **Altro difetto corretto:** se scrivevi solo «b450» e la domanda era di un'altra chat, ti arrivavano due messaggi. Ora ne arriva uno.
 
-- **B è riuscito a metà**, non del tutto. La notizia era giusta, ma in fondo ha rimesso tutta la B453 dopo «LAVORO FINITO». Ho riguardato il video e ha ragione.
-- **La mia correzione del messaggio doppio copriva una causa su tre.** Le altre due le ho passate all'agente che lavora dalla radice.
+───
+💡 **PARERE**
+Il giro completo è servito: una mia frase troppo lunga nelle regole …
 
-I costi che ti ha dato la chat in D sono veri: li ha ricontrollati oggi sulle pagine di Anthropic. Valgono però per chi paga a consumo. Per il tuo abbonamento Anthropic non pubblica un numero.
+## Domande a Mario
 
-👉 **Cambio di …
+❓ DOMANDE
+
+**DOMANDA B464** (non è nella pagina «Da fare»: rispondi qui in chat)
+🛑 **Faccio uscire il Kit 128?**
+📌 Di cosa parliamo: il kit è il pacchetto di regole e controlli che ogni progetto prende da solo. Le correzioni di oggi, comprese quelle nate dalle tue prove in RVC, sono pronte in una copia: niente è ancora uscito.
+
+Cosa vedi di diverso:
+- la chat scrive un messaggio finale solo, non due;
+- due domande insieme hanno sempre numeri diversi;
+- la lista «Aspettano te» torna intera solo se è cambiata;
+- una chat nuova parte dal ramo giusto, col kit aggiornato.
+
+Cambio anche una frase …

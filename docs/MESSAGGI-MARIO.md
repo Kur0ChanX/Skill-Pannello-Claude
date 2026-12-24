@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-23 23:56 · 01WTjqUtM4X1
-i quiz di memoria mi danno sempre errore è normale?
-
 ## 2026-12-24 01:27 · 01WTjqUtM4X1
 È possibile fare che senza appesantire troppo il codice, che si esamina di più, si autoesamina di più e si autocorregge di più e si automigliora di più il tutto. È possibile farlo, magari aggiungendo una regola che si migliora di più nel tempo, si autoesamina, trova più conflitti, trova più soluzioni, trova più problemi. È possibile farla questa cosa senza creare altri problemi, appesantire o sprecare troppi token. E quando dico sprecare troppi token non intendo mentre fai il codice, ma intendo mentre lui lo fa autonomamente. Lui autonomamente mentre pensa si deve porre delle domande, se non te lo so spiegare, devi vedere tu. Il meglio
 
@@ -123,3 +120,6 @@ hai tenuto gli agenti opus extra per darti una mano?
 
 ## 2026-12-24 14:02 · 01WTjqUtM4X1
 aggiungi un altro per il ragionamento correzzione super accurato attento dalla radice non pezze e un altro agente usalo come vuoi
+
+## 2026-12-24 16:59 · 01WTjqUtM4X1
+464 come tuo consiglio
