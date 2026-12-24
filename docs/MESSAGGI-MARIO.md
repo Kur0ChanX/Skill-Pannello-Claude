@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 23:24 · 01WTjqUtM4X1
-sì, mettile tutte nel Kit 122
-
 ## 2026-12-22 23:35 · 01WTjqUtM4X1
 correggi anche il difetto della sveglia e mettilo nel Kit 122
 
@@ -123,3 +120,6 @@ per completare il kit
 
 ## 2026-12-23 23:50 · 01WTjqUtM4X1
 b450 1
+
+## 2026-12-23 23:56 · 01WTjqUtM4X1
+i quiz di memoria mi danno sempre errore è normale?

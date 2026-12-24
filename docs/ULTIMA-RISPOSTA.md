@@ -1,11 +1,9 @@
-# Ultima risposta di Claude (23/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (24/12/2026 01:00 ora italiana)
+
+Ho capito: «b450 1» = fai uscire il Kit 125; e vuoi sapere se è normale che i quiz di memoria diano sempre errore.
 
 ✅ FATTO
-- **Le due proposte rimaste indietro sono riallineate**: stesso contenuto, righe rimesse al posto giusto. Tutte e 9 ora entrano una sopra l'altra.
-- **Provato il Kit 126 tutto insieme: 109 prove verdi su 113.** Le 4 rosse hanno ognuna la sua causa provata, e ho già deciso come correggerle.
-- Tutto salvato su GitHub. Nel kit non è entrato niente.
-
-───
-
-⚠️ ATTENZIONE
-- **Una prova del kit è rossa ogni sera dalle 23:20 a mezzanotte**, anche nel kit di oggi. Usa l'orologio vero, e a quell'ora il suo conto cade nel giorno dopo. Il «113 su 113» del Kit 125 l'avevo misurato prima delle …
+- **Kit 125 fuori alle 00:56.** Prova: il kit pubblico è al numero 125, con 113 prove verdi su 113. RVC è avvisata.
+- **Quiz di memoria: no, non è normale.** Ho chiesto i dati veri a RVC: in 7 giorni 48 quiz, 29 col voto (tutti fra 8 e 10), 19 annullati.
+  - 16 li annulla il programma del quiz da solo. È troppo severo: basta che la chat aggiunga un pezzetto al comando o faccia un'altra cosa in mezzo.
+  - Quello della tua foto (fermato da un controllo della sessione) è …
