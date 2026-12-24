@@ -1,0 +1,551 @@
+diff --git a/.claude/conta-minuti.py b/.claude/conta-minuti.py
+index f6b13b82..deecf901 100644
+--- a/.claude/conta-minuti.py
++++ b/.claude/conta-minuti.py
+@@ -136,4 +136,4 @@ print(f'Mese {mese}: {len(giri)} giri. GitHub: circa {usati} minuti su {TOTALE}
+       f'Azzeramento il 1° del mese prossimo: mancano {giorni} giorni.')
+ print('Dove (GitHub): ' + ' · '.join(f'{k} {v}' for k, v in per_tipo.most_common(5) if v))
+ if usati > TOTALE:
+-    print(f'ALLARME: oltre {TOTALE} su GitHub: le prove solo su Blacksmith o in locale (skill minuti-github), avviso rosso in testa ai messaggi.')
++    print(f'ALLARME: oltre {TOTALE} su GitHub: le prove solo su Blacksmith o in locale (skill minuti-github); a Mario una riga sola, una volta al giorno.')
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index e8086262..f712ace8 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -732,7 +732,7 @@ def controlla_scorta(mia=""):
+         avvisi.append(f"Scorte di altre catene non guardate: {altre_catene} (la tua catena «{catena['nome']}» è in docs/CHI-FA-COSA.md; "
+                       "non si uniscono, E97; le elenca la Bacheca del mattino).")
+     if vecchie:
+-        avvisi.append(f"Scorte di sessioni ferme da più di {SCORTE_GIORNI} giorni non guardate: {vecchie} (pulizia mensile).")
++        avvisi.append(f"Scorte di sessioni ferme da più di {SCORTE_GIORNI} giorni non guardate: {vecchie} (le guarda il giro notturno «Pulisci le scorte»).")
+     # C469 L5 (kit 38.31): niente pulizia delle scorte all'avvio (dal contenitore GitHub la rifiuta): la fa ogni notte «Pulisci le scorte».
+     if non_guardate:
+         elenco = ", ".join(non_guardate[:3]) + (f" e altre {len(non_guardate) - 3}" if len(non_guardate) > 3 else "")
+@@ -856,16 +856,16 @@ def aspetta_mario(riavvio=False):
+         return (f"🛑 DECISIVE (C422): {len(stop)}: " + " | ".join(stop[:5]) + ". " if stop else "") + testa
+     testa = (f"ASPETTA MARIO (C369, skill `domande`): {len(righe)} righe in «## 0. Aspetta Mario» di docs/DA-FARE.md "
+              f"(Main: {principale}; altre catene: {len(righe) - principale}"
+-             + (f"; 🔎 Da provare: {controlli}, controlli e non domande: fuori da « ❓N» e dalla lista, nel blocco solo il loro conto, C561"
+-                if controlli else "") + "): titolo VERDE della tua catena, « ❓N» solo per righe di domande con il TUO numero di sessione "
+-             "(appena aperta: niente «❓»; C454, B48, E245); in fondo a ogni messaggio il blocco «⚠️ Aspettano te: N» (tutte le righe della tua catena, poi le altre a turno fino a 3), stampato da `python3 -I .claude/hooks/avvio-check.py --aspettano <tua catena>` (skill `domande`) "
+-             "(C347, E179, C469); la domanda intera quando Mario scrive, una per messaggio con foto e video (E240, E247): "
++             + (f"; 🔎 Da provare: {controlli}, controlli e non domande: li faccio io, mai in chat, neanche il conto (B363)"
++                if controlli else "") + "): titolo VERDE della tua catena, « ❓N» = tutte le righe aperte della tua catena, "
++             "anche appena aperta (B363); il blocco «⚠️ Aspettano te: N» una volta per ogni messaggio di Mario, come lo dà `python3 -I tools/fine-turno.py` (skill `domande`) "
++             "(C347, E179, C469); le domande intere quando ti fermi, fino a 3, con foto e video (E240, E247): "
+              + " | ".join(r.strip()[2:][:160] for r in righe[:8]) + ". " if righe else
+              "ASPETTA MARIO (C369): nessuna riga in «## 0. Aspetta Mario» di docs/DA-FARE.md: titolo verde della tua catena. ")
+     stop = [r.strip()[2:][:120] for r in righe if "🛑" in r]
+     if stop:
+         # C422 (Mario 02/11): le domande decisive si ricordano PER PRIME e nessuno ci lavora sopra prima della risposta.
+-        testa = (f"🛑 DECISIVE (C422): {len(stop)} domande decisive aspettano Mario: ricordale PER PRIME nel blocco «⚠️ Aspettano te», una riga ciascuna (non nel «❓», E632); nel «❓» solo la prima, intera, con la foto; "
++        testa = (f"🛑 DECISIVE (C422): {len(stop)} domande decisive aspettano Mario: ricordale PER PRIME nel blocco «⚠️ Aspettano te», una riga ciascuna; nel blocco «❓ DOMANDE» vanno per prime, intere, con la foto; "
+                  "niente codice che dipende dalla risposta, né sveglie che ci lavorano sopra (solo lavori indipendenti): "
+                  + " | ".join(stop[:5]) + ". " + testa)
+     return (testa + f"SVEGLIE (E248): prima rifai tue (send_later, una per lavoro) quelle che servono ancora, poi cancella solo "
+diff --git a/.claude/hooks/file-snelli.py b/.claude/hooks/file-snelli.py
+index 07deb561..009bffd8 100644
+--- a/.claude/hooks/file-snelli.py
++++ b/.claude/hooks/file-snelli.py
+@@ -94,7 +94,7 @@ def file_del_kit(progetto, dati, memoria=None):
+         detti['file'].append(rel)
+     return (f'🧩 File del kit (C469): {rel} è uguale in tutti i progetti. Una riga solo tua qui non si perde più, ma a ogni '
+             'kit nuovo va unita a mano. Comando o indirizzo da bloccare → `.claude/progetto.json` › "difese"; correzione '
+-            'utile a tutti → `docs/PER-IL-KIT.md` e un messaggio alla chat Risparmio di RVC.')
++            'utile a tutti → proposta alla casa del kit (skill `chat-parallela` «Proposta per il kit»).')
+ 
+ 
+ def main():
+diff --git a/.claude/hooks/file-vecchi.py b/.claude/hooks/file-vecchi.py
+index 6cf1a582..3074bf8d 100644
+--- a/.claude/hooks/file-vecchi.py
++++ b/.claude/hooks/file-vecchi.py
+@@ -107,7 +107,7 @@ def caso_copia_generata(rel, copie):
+             vera = fonte + rel[len(copia):] if copia.endswith('/') else fonte
+             return ('generata|' + rel,
+                     f'📑 Copia generata (E319): {rel} si rifà da {vera} (`.claude/gemelli.txt`). Cambia la fonte, '
+-                    'poi rigenera (es. `python3 -I tools/fai-kit.py`): la copia cambiata a mano si perde o resta vecchia.')
++                    'poi rifai la copia da lì: la copia cambiata a mano si perde o resta vecchia.')
+     return None
+ 
+ 
+diff --git a/.claude/hooks/guardia.py b/.claude/hooks/guardia.py
+index 3e99af27..5e995dbd 100644
+--- a/.claude/hooks/guardia.py
++++ b/.claude/hooks/guardia.py
+@@ -285,7 +285,7 @@ def controlla_gh(cmd):
+               or metodo == "POST" and re.search(r"/branches/.+/rename$", percorso)):
+             esito("deny", RAMO_A_MANO)
+         elif metodo == "PATCH" and re.search(r"/git/refs/(?!tags/)", percorso) and campi.get("force") == "true":
+-            esito("deny", "comando vietato (push forzato, da `gh api` con force=true). Regola «DIVIETO ASSOLUTO» di CLAUDE.md: usa un modo "
++            esito("deny", "comando vietato (push forzato, da `gh api` con force=true). Regola «Divieti» di REGOLE.md: usa un modo "
+                           "normale e sicuro o fermati e spiega a Mario.")
+ 
+ 
+@@ -328,7 +328,7 @@ def controlla_bash(cmd):
+     testi = [cmd, normale] + ([re.sub(r"['\"(\[]", ";", codice)] if codice else [])
+     for schema, nome in VIETATI + VIETATI_N + [(CODICE_VIETATO, "rm ricorsivo forzato")]:
+         if any(re.search(schema, t) for t in ([codice] if schema == CODICE_VIETATO else testi)):
+-            esito("deny", f"comando vietato ({nome}). Regola «DIVIETO ASSOLUTO» di CLAUDE.md: usa un modo normale e sicuro o fermati e spiega a Mario.")
++            esito("deny", f"comando vietato ({nome}). Regola «Divieti» di REGOLE.md: usa un modo normale e sicuro o fermati e spiega a Mario.")
+     if any(re.search(RAMI_A_MANO, t) for t in testi):
+         esito("deny", RAMO_A_MANO)
+     for schema, nome in FILE_DI_SISTEMA:
+diff --git a/.claude/hooks/kit-check.py b/.claude/hooks/kit-check.py
+index 83864e43..14bea0c6 100644
+--- a/.claude/hooks/kit-check.py
++++ b/.claude/hooks/kit-check.py
+@@ -5,10 +5,8 @@ SessionStart (startup|resume), zero token. Legge docs/kit-progetto/VERSIONE («k
+ controlla che coincida con la testata di docs/kit-progetto/REGOLE.md («kit N.M») e con la riga «vN · gg/mm/aaaa» in
+ testa a docs/kit-progetto/PREFERENZE-CHAT.txt e a docs/PREFERENZE-CLAUDE.md (se c'è). Avvisa anche se CLAUDE.md non
+ importa REGOLE.md (le regole del kit non arriverebbero a Claude) e se i tetti sono superati (numeri in TETTI qui
+-sotto, token stimati dai caratteri). Nel repo fonte del kit (c'è tools/fai-kit.py) lancia anche `fai-kit.py --controlla`;
+-negli altri `tools/scarica-kit.py --versione`: kit più nuovo nella fonte → «KIT NUOVO» (C259). Kit 58 (Mario 29/11): anche
+-senza la variabile RVC_KIT_TOKEN (la chiave del modulo sicuro la mette il proxy); fonte che non si legge → «ATTENZIONE kit»
+-coi passi della chiave, scritti da scarica-kit.py (modulo sicuro, mai variabili; 404 con la chiave → prima la pagina). Al primo avvio anche
++sotto, token stimati dai caratteri). Nella casa del kit (c'è casa/elenco.txt) controlla il manifesto; negli altri progetti
++`tools/scarica-kit.py --versione`: kit più nuovo nella casa pubblica → «KIT NUOVO» (C259); nessuna chiave, mai. Al primo avvio anche
+ «AMBIENTE»: la sessione guarda se l'ambiente è condiviso con l'organizzazione (un hook non lo può sapere).
+ Nel cloud, in testa, «ATTENZIONE guardia dell'ambiente» se lo script d'avvio non ha messo la guardia (C569, E607).
+ Poi dice a Claude di confrontare la versione con la riga «v…» in testa alle Preferenze ricevute da claude.ai.
+@@ -25,8 +23,8 @@ import time
+ 
+ KIT = "docs/kit-progetto"
+ IMPORTA = "@docs/kit-progetto/REGOLE.md"
+-TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7320))  # token, tetti di Mario (23/10; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up), uguali a tools/fai-kit.py
+-CARATTERI_PER_TOKEN = 2.1  # stima tarata su /context vero (23/10), come tools/fai-kit.py
++TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7320))  # token, tetti di Mario (23/10; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up)
++CARATTERI_PER_TOKEN = 2.1  # stima tarata su /context vero (23/10)
+ PREFERENZE = (KIT + "/PREFERENZE-CHAT.txt", "docs/PREFERENZE-CLAUDE.md")
+ # Dal Kit 39 (Mario 18/11 «va bene 2 cifre»): «Kit N», un numero che cresce di 1; si legge ancora la forma vecchia «kit N.M».
+ RE_VERSIONE = re.compile(r"[Kk]it (\d+)(?:\.(\d+))? · (\d{1,2})/(\d{1,2})/(\d{4}) · Preferenze v(\d+)")
+@@ -59,27 +57,6 @@ def leggi(base, rel):
+         return None
+ 
+ 
+-def controlla_fonte(base):
+-    # Solo nel repo fonte del kit: il kit è allineato alle regole del progetto?
+-    script = os.path.join(base, "tools", "fai-kit.py")
+-    if not os.path.exists(script):
+-        return ""
+-    try:
+-        r = subprocess.run([sys.executable, "-I", script, "--controlla"], capture_output=True, text=True, timeout=20, cwd=base)
+-    except Exception:
+-        return ""
+-    if r.returncode == 0:
+-        return ""
+-    prima = (r.stdout or r.stderr).strip().splitlines()
+-    return "ATTENZIONE kit: " + (prima[0] if prima else "fai-kit.py --controlla fallito") + " (python3 -I tools/fai-kit.py)."
+-
+-
+-AMBIENTE = ("AMBIENTE (Kit 58): guarda se questo ambiente è condiviso con l'organizzazione (get_environment, se c'è fra i "
+-            "tuoi strumenti); condiviso, o non riesci a saperlo → una riga a Mario nel blocco «⚠️» del messaggio (le chiavi "
+-            "salvate qui le vedono tutte le sessioni dell'ambiente, anche di altre persone).")
+-SUBITO = "subito solo se serve: python3 -I tools/scarica-kit.py --cambiati --cartella <scratchpad>/kit-nuovo."
+-
+-
+ def ambiente(base):
+     """C17 K11: la riga AMBIENTE solo la prima volta in questo contenitore (segno in .git/kit-ambiente-detto)."""
+     segno = os.path.join(base, ".git", "kit-ambiente-detto")
+@@ -138,7 +115,7 @@ def controlla_casa(base, qui, impronta_qui=None):
+                          + ". Tutto: `python3 -I tools/manifesto-kit.py --controlla`.")
+         return " ".join(pezzi)
+     script = os.path.join(base, "tools", "scarica-kit.py")
+-    if os.path.exists(os.path.join(base, "tools", "fai-kit.py")) or not os.path.exists(script):
++    if not os.path.exists(script):
+         return ""
+     try:
+         r = subprocess.run([sys.executable, "-I", script, "--versione"], capture_output=True, text=True, timeout=20, cwd=base)
+@@ -233,7 +210,6 @@ def controlla(base):
+             avvisi.append(f"ATTENZIONE kit: {rel} ha ~{round(len(testo) / CARATTERI_PER_TOKEN)} token stimati (tetto {tetto}): "
+                           "sposta una procedura in una skill o accorcia (skill nuova-regola).")
+     avvisi.append(difese_rotte(base))  # C469 B2
+-    avvisi.append(controlla_fonte(base))
+     avvisi.append(da_unire(base))
+     avvisi.append(controlla_casa(base, numero(m), impronta_di(versione)))
+     # C19 (Mario 22/12, conflitti): il testo da incollare lo dà UNA chat sola, quella della casa del kit; sennò ogni progetto
+diff --git a/.claude/hooks/titolo-forma.py b/.claude/hooks/titolo-forma.py
+index 6dc19829..9a27c928 100644
+--- a/.claude/hooks/titolo-forma.py
++++ b/.claude/hooks/titolo-forma.py
+@@ -93,20 +93,20 @@ def controlla(titolo, tabella=None, nuova=False, versione=None, conf=None):
+     sigla = re.match(titoli.SIGLA, catena)[0]
+     catena = catena[len(sigla):]
+     if re.search(r'[#⭐]|\bP\d', catena):
+-        return 'il numero va senza #, ⭐ né P, subito dopo il nome della catena (Main 466, Dov\'è 8)'
++        return 'il numero va senza #, ⭐ né P, subito dopo il nome della catena (Main r46, Dov\'è r8)'
+     if re.search(r'[❔❓]', catena) and not re.search(r' ❓[1-9]\d*(?: → \d+)?$', catena):
+-        return ('il segno delle domande è « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA '
+-                'sessione, domande e cose da fare (Main 535 ❓2); mai il «❔» (C454, B363)')
++        return ('il segno delle domande è « ❓N» dopo la versione, N = cose che aspettano Mario in QUESTA '
++                'sessione, domande e cose da fare (Main r53 ❓2); mai il «❔» (C454, B363)')
+     # B311 (Mario 10/12: «solo concierge e r», «diamogli un nome e una versione»; 20:1x «perché ti chiami ancora con il
+     # numero correggi il problema dalla radice»): catena con la Compattazione Ynoy → la versione «r<N>» al posto del numero
+     # da quando la chat nasce (+1 a ogni riassunto e a ogni chat nuova, mai indietro; contatore in ponte-riassunto.py).
+     m = re.fullmatch(rf"({NOME}) (\d+|r[1-9]\d*)(?: ❓(\d+)(?: → (\d+))?)?", catena)
+     if m and ' ' in m.group(1) and m.group(1).lower() not in (tabella or {}):
+         return (f'«{m.group(1)}»: un nome di più parole solo se la catena è scritta così nella tabella «## Catene» '
+-                'di docs/CHI-FA-COSA.md (C18); sennò una parola sola (Main 466)')
++                'di docs/CHI-FA-COSA.md (C18); sennò una parola sola (Main r46)')
+     if not m:
+-        return (f'«{catena}»: serve il nome della catena in una parola, spazio, numero (Main 466, Scorte 68) '
+-                'o, dopo un riassunto, la versione «r<N>» (Concierge r3)')
++        return (f'«{catena}»: serve il nome della catena in una parola, spazio, versione «r<N>» '
++                '(Main r46, Scorte r1)')
+     if versione is not None and m.group(1).lower() == 'principale':
+         return (f'la chat capo si chiama «Main» (B378, Mario 21/12): il titolo è «Main r{versione}»; cambia in «Main» anche il nome '
+                 'nella sua riga della tabella «## Catene» di docs/CHI-FA-COSA.md (versione, domande e storia restano)')
+diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
+index d17fec65..84b0749b 100644
+--- a/.claude/hooks/titolo-giallo.py
++++ b/.claude/hooks/titolo-giallo.py
+@@ -3,13 +3,13 @@
+ deve valere sempre: valuta un hook che lo ricorda quando il turno finisce con ❓ DOMANDE o 👉 DA FARE TU»; 31/10 ~23:10:
+ «Ogni cosa che aspetta Mario … diventa subito una riga nella sezione nuova «## 0. Aspetta Mario», in cima a DA-FARE»).
+ 
+-Gialli = segno «tocca a Mario» di ogni catena (kit 30.7): 🟡 Main · 🟨 Dov'è · 💛 Scorte · ✴️ Atlante · 📒 riserva.
++Giallo = segno «tocca a Mario», con la forma del progetto, uguale per tutte le sue chat (`titoli.py`): 🟡, 🟨, 💛, 📒…
+ E245 (Mario 1/11 01:45): il colore dice cosa fa la sessione ADESSO: verde finché lavora, anche con una domanda aperta;
+ giallo solo quando si ferma ad aspettare Mario; all'avvio sempre verde; ripartita a lavorare dopo il giallo, subito verde.
+ Se il messaggio finale ha il blocco «❓» (domande) o «👉 DA FARE TU» (passi a mano), blocca la fine del turno UNA volta
+ (uscita 2, una riga su stderr) quando manca anche una sola di queste due cose:
+ - in questo turno la sessione è stata rinominata (`set_session_title`): col giallo se dopo il messaggio si ferma ad
+-  aspettare Mario («<giallo> <icona> <Nome> <numero> · <cosa fa>», più la notifica sul telefono, se lo strumento c'è),
++  aspettare Mario («<icona> <giallo> <Nome> r<N> · <cosa fa>», più la notifica sul telefono, se lo strumento c'è),
+   col verde se continua a lavorare da sola (giro di prove, sveglia, altro lavoro);
+ - `docs/DA-FARE.md` ha la sezione «## 0. Aspetta Mario» con almeno una riga con la data di oggi (ora italiana, «gg/mm») o col numero B del messaggio.
+   Progetto senza `docs/DA-FARE.md`: questo controllo si salta.
+@@ -507,12 +507,12 @@ def main():
+     cosa = []
+     if manca_titolo:
+         cosa.append('rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi '
+-                    'ad aspettare Mario («<icona> <giallo del progetto> <Nome> <numero> · <cosa fa>», es. «<icona> 🟡 ABC Main r46 ❓1 · '
++                    'ad aspettare Mario («<icona> <giallo del progetto> <Nome> r<N> · <cosa fa>», es. «<icona> 🟡 ABC Main r46 ❓1 · '
+                     'scegli foto», più la notifica sul telefono con PushNotification, se lo strumento c\'è), col verde se continui '
+                     'a lavorare da sola (E245: il colore dice cosa fai adesso)')
+     if manca_riga:
+         cosa.append(f'scrivi in docs/DA-FARE.md, sezione «{SEZIONE_0}» in cima, una riga per ogni cosa che aspetta Mario '
+-                    f'(«- {giorno} · <segno giallo> <Nome> <numero> · <cosa deve fare Mario>», es. «🟨 Dov\'è 8»; domanda rifatta: '
++                    f'(«- {giorno} · <segno giallo> <Nome> r<N> · <cosa deve fare Mario>», es. «🟡 Dov\'è r8»; domanda rifatta: '
+                     'il suo numero B nel messaggio, la data resta quella di quando è nata), poi commit e push')
+     if manca_stop:
+         cosa.append(f'il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga in «{SEZIONE_0}» '
+diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
+index 71ea04b5..8ee4411b 100644
+--- a/.claude/skills/domande/SKILL.md
++++ b/.claude/skills/domande/SKILL.md
+@@ -9,7 +9,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
+ 
+ ## Come la scrivo
+ - **Avviso di un hook dopo il messaggio** (E255, E393; Mario 11/11 «cerca di non dare risposte uguali una dietro l'altra … se non è un allerts importante»): mai la domanda o il messaggio interi di nuovo; in chat UNA riga con la sola correzione (es. «P4 = far ripartire il PC da solo») e la riga corretta in `docs/DA-FARE.md`. Tutto di nuovo solo per un allarme importante (dati veri, soldi, sicurezza).
+-- **Prima di scrivere** un messaggio con ❓ o 👉 (E244, C469 M13; sennò gli hook fanno riscrivere e Mario legge due volte): una domanda ❓ la preparo con `python3 -I tools/domanda.py <file del blocco> [--decisiva]` (controlla la forma coi controlli dello Stop, prende il `B<n>`, scrive la riga di oggi in «## 0. Aspetta Mario», dà titolo e blocco con «DOMANDA B<n>»; `--guarda` = solo il controllo; non fa scheda, commit né push); un messaggio con 👉 o 🔎 lo provo prima con `python3 -I tools/prevolo.py <file della bozza>` (ogni riga che stampa è una fermata dello Stop). A mano restano: scheda nella pagina «Stato Avanzamento Progetti» (dove c'è: sezione «Scheda della pagina»), riga di oggi in «## 0. Aspetta Mario» col suo «📮 B<n>» (🛑 se decisiva), promessa in Da fare, commit e push, titolo da `python3 -I tools/titolo.py "<segno>" "<cosa fa>" --ho-chiesto` (il « ❓N» lo conta lui), notifica; poi scrivo, ogni domanda col suo «📌 Di cosa parliamo». Le domande senza risposta si ricordano, mai in loop.
++- **Prima di scrivere** un messaggio con ❓ o 👉 (E244, C469 M13; sennò gli hook fanno riscrivere e Mario legge due volte): una domanda ❓ la preparo con `python3 -I tools/domanda.py <file del blocco> [--decisiva]` (controlla la forma coi controlli dello Stop, prende il `B<n>`, scrive la riga di oggi in «## 0. Aspetta Mario», dà titolo e blocco con «DOMANDA B<n>»; `--guarda` = solo il controllo; non fa scheda, commit né push); un messaggio con 👉 o 🔎 lo provo prima con `python3 -I tools/prevolo.py <file della bozza>` (ogni riga che stampa è una fermata dello Stop). A mano restano: scheda nella pagina «Stato Avanzamento Progetti» (dove c'è: sezione «Scheda della pagina»), riga di oggi in «## 0. Aspetta Mario» col suo «📮 B<n>» (🛑 se decisiva), promessa in Da fare, commit e push, titolo da `python3 -I tools/titolo.py "<segno>" "<cosa fa>"` (il « ❓N» lo conta lui), notifica; poi scrivo, ogni domanda col suo «📌 Di cosa parliamo». Le domande senza risposta si ricordano, mai in loop.
+ - **Fino a 3 in fondo al messaggio** (Mario 21/12 21:43, supera «una alla volta» del 04/12): 1 · la domanda nuova o la più recente, intera, con le sue foto; 2 · la più importante fra le altre (🛑, poi ❗); 3 · una vecchia lasciata in sospeso, a giro. Seconda e terza corte, con numeri loro (21 · 22, 31 · 32): un numero solo dice domanda e scelta («22» = la 2 della seconda; «1, 32» = due risposte). Le scrive `tools/fine-turno.py`, mai a mano. Prima ricontrollo che la seconda e la terza valgano ancora («CONTROLLO»); la prima no, l'ho appena fatta. Un lavoro con più domande nuove: tutte subito come schede nella pagina «Stato Avanzamento Progetti», in chat la prima (una 🛑 se c'è).
+ - **Forma**: nel blocco `❓ DOMANDE`, «DOMANDA B<n>» (il numero della sua scheda), il suo «📌 Di cosa parliamo», scelte numerate «1 · … · 2 · …» e il mio consiglio; ogni foto con la didascalia «B<n> · scelta N»; in fondo il link della pagina. Niente strumento delle domande a tocco (salta o sparisce). Mario risponde col numero («1», «B249: 1»), a parole o col tocco nella pagina.
+ - **«👁 Lo vedi» e passi a Mario** (C558, E574): mai uno stato («online con la v110», «nelle Novità») ma il percorso dall'apertura con 2+ « → » e « · Cosa devi vedere: …»; prima di scriverlo controllo nel codice dove stanno davvero linguette, menu e Novità (mai a memoria). Cosa che Mario non può vedere (prove, giri, codice) = niente 👁: «🤖 Lo chiude Claude: <prova>». Cosa non ancora fatta = «Non ancora nell'app: …», mai una versione che la fa sembrare pronta.
+@@ -56,7 +56,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
+ - Comando fallito con una soluzione che non è normale e sicura: prima capisco il perché leggendo soltanto (uscita, file, `git log`); se basta `git fetch` e merge, lo faccio e avviso Mario in una riga; sennò mi fermo e scrivo a Mario le opzioni.
+ 
+ ## «## 0. Aspetta Mario» (C369, Mario 31/10 ~23:10)
+-- Ogni cosa che aspetta Mario (domanda, foto da approvare, passo a mano, guida, impostazione, idea, cosa da inserire, conferma) diventa SUBITO una riga nella sezione «## 0. Aspetta Mario», in cima a `docs/DA-FARE.md`, prima del messaggio finale: `- gg/mm · <segno> <Nome> <numero> · 📮 B<n> · <cosa deve fare Mario, una riga>` (`📮 B<n>` = il suo numero e, dove c'è, la sua scheda nella pagina «Stato Avanzamento Progetti», sezione «Scheda della pagina»; segno giallo e nome della catena, kit 30.7, anche se è chiusa: es. «- 01/11 · 🟡 Main r46 · …», «- 01/11 · 🟡 Dov'è 8 · …»; foto: il percorso in `archivio/`). Commit e push subito.
++- Ogni cosa che aspetta Mario (domanda, foto da approvare, passo a mano, guida, impostazione, idea, cosa da inserire, conferma) diventa SUBITO una riga nella sezione «## 0. Aspetta Mario», in cima a `docs/DA-FARE.md`, prima del messaggio finale: `- gg/mm · <segno> <Nome> r<N> · 📮 B<n> · <cosa deve fare Mario, una riga>` (`📮 B<n>` = il suo numero e, dove c'è, la sua scheda nella pagina «Stato Avanzamento Progetti», sezione «Scheda della pagina»; segno giallo e nome della catena, kit 30.7, anche se è chiusa: es. «- 01/11 · 🟡 Main r46 · …», «- 01/11 · 🟡 Dov'è r8 · …»; foto: il percorso in `archivio/`). Commit e push subito.
+ - **Appena è pronta, non quando chiedo** (C516, E498; mai «alla fine» né solo in un «👁»): foto, video o altro da far guardare a Mario pronti in questo turno → nello stesso turno li mando con la domanda, oppure scrivo almeno la riga col percorso (⏭ se intanto vado avanti). Vale anche se Mario dorme e anche se il piano dice «foto alla fine»: una richiesta legata a un mio passo futuro sparisce se quel passo non arriva. Il «👁 Lo vedi» è la fine del lavoro (Mario lo vede nell'app vera), mai il posto di una cosa da approvare prima. Lo controlla l'hook `foto-chieste.py`: ogni foto o video che questa sessione salva in `archivio/` dev'essere mandato a Mario, citato col percorso nella sezione 0, oppure non per Mario (ricevuto da lui → nome o cartella con «mario», es. `foto-mario/`; di lavoro, o materiale di una guida o di un rapporto → sottocartella `lavoro/`); sennò ferma ogni fine turno.
+ - Si toglie solo quando Mario risponde, in qualunque chat: chi legge la risposta toglie la riga (anche di un'altra chat) e gira la risposta a quella chat (`send_message`). Una chat nuova della catena (cambio account, chat morta) le trova come sono, mai copiate altrove.
+ - Domanda rifatta: la riga tiene la data di quando è nata, la riconosce il numero B scritto nel messaggio. Il turno che finisce con ❓ o 👉 senza la sua riga (né di oggi né con quel numero) lo ferma l'hook `titolo-giallo.py`; all'avvio le righe le elenca `avvio-check.py` (titolo verde: il giallo solo quando mi fermo ad aspettare Mario, E245; ogni titolo giallo vuole una riga aperta).
+@@ -100,7 +100,7 @@ Con `"pagina_da_fare": "altro account"` in `.claude/progetto.json` questa sezion
+ - **Giro del passato**, una volta per progetto (Mario 22/12: «almeno una volta un bel giro in modo accurato di tutta l'app»): carte e app, passi in `GIRO-DEL-PASSATO.md` accanto a questo file; l'avvio lo ricorda finché non è fatto. Messaggio più vecchio dell'inizio del registro, ancora da fare: si segna con la sua data.
+ 
+ ## Lavori aperti e chat (C417)
+-- Lavori aperti = righe della tabella «## Lavori» di `docs/DA-FARE.md`; nessun tetto (Mario 09/11): li chiude la catena «Fix». Una richiesta nuova di Mario non si perde: esito subito nel registro (sotto, «Piano di lavoro»), voce con le sue parole, e la dico «in coda» in una riga.
++- Lavori aperti = righe della tabella «## Lavori» di `docs/DA-FARE.md`; nessun tetto (Mario 09/11): li chiude la catena «Fix». Una richiesta nuova di Mario non si perde: esito subito nel registro (sopra, «Piano di lavoro»), voce con le sue parole, e la dico «in coda» in una riga.
+ - **Mai lavori a metà** (Mario 21/12 «Ricordati di chiudere quelle vecchie e poi continuare con le nuove»; 23/12: un'aggiunta «non deve fermare quella che stava già facendo»). Arriva un messaggio mentre lavoro: finito il comando in corso scrivo una riga («📌 Ricevuto: …, dopo <pezzo>») e segno subito ogni cosa che contiene, ognuna per conto suo:
+   - **Aggiunta o richiesta nuova** → in coda, e finisco il pezzo (provato, salvato, pubblicato se tocca). Riguarda una voce che c'è già → la scrivo in quella, niente doppione. Aspetta la fine del pezzo, non di tutto il lavoro.
+   - **Risposta a una mia domanda** → la segno subito. Sblocca il pezzo in corso → la uso adesso; sennò è la prima cosa dopo il pezzo, davanti al resto della coda.
+diff --git a/.claude/skills/fable-opus/SKILL.md b/.claude/skills/fable-opus/SKILL.md
+index 1f3d832d..21a5ba3f 100644
+--- a/.claude/skills/fable-opus/SKILL.md
++++ b/.claude/skills/fable-opus/SKILL.md
+@@ -91,10 +91,10 @@ Le ultime tre sezioni sono aperte a chi esegue; tutto il resto è sigillato.
+ 9. Prove, foto e PR come sempre. **Le regole del kit vincono sul piano**: un piano non decide quando si pubblica (vale solo «Via di mezzo» della skill `pr`) e un passo che aspetta Fable non ferma il lavoro che non ne dipende.
+ 
+ ## Cambio di motore
+-- Lo fa solo Mario (menu del motore o `/model`); io lo propongo solo a «piano pronto». Mai una skill o un comando che cambia motore da solo.
++- Lo fa solo Mario (menu del motore o `/model`); io lo propongo nell'ultima riga «⚙️ Motore»; per passare un piano da Fable a Opus, solo a «piano pronto». Mai una skill o un comando che cambia motore da solo.
+ - Copioni (Workflow): caso per caso, mai ereditati da una chat di prima (C483, skill `compattazione` «Avvio»); partono solo se Mario lo scrive in questa chat.
+ - Stessa chat: **prima scrivi /compact, poi cambia motore**. Perché: il motore nuovo rilegge tutta la chat senza memoria veloce (Opus→Fable a 171k: 2,74 $ in una chiamata, C575 D13); dopo il riassunto rilegge poco. Vicino alla soglia: prima il riassunto (arriva da solo), poi il motore.
+-- Soglia nel tempo 1 (piano senza sigillo): la chat si riassume e continua (Compattazione Ynoy); il file del lavoro nomina il piano col «Primo passo aperto». Chat nuova della catena (cambio account) con un altro motore: lo dice nella riga «🧠» e fa solo il lavoro che non aspetta Fable (skill `compattazione` «Avvio»).
++- Soglia nel tempo 1 (piano senza sigillo): la chat si riassume e continua (Compattazione Ynoy); il file del lavoro nomina il piano col «Primo passo aperto». Chat nuova della catena (cambio account) con un altro motore: lo dice nell'ultima riga «⚙️ Motore» e fa solo il lavoro che non aspetta Fable (skill `compattazione` «Avvio»).
+ - Fable di nuovo a metà lavoro: tempo 1 corto, solo sui «❓ Per Fable», sulla coda di 💎 ; i passi che ne dipendono come in «Come passa a Opus». Se Opus ha già finito dei passi, prima il collaudo: lo faccio io in chat (niente aiutante), verdetto nel piano. Se cambio le parti pensate rifaccio il sigillo.
+ 
+ ## Titoli
+diff --git a/.claude/skills/minuti-github/SKILL.md b/.claude/skills/minuti-github/SKILL.md
+index a262feb2..f6b55221 100644
+--- a/.claude/skills/minuti-github/SKILL.md
++++ b/.claude/skills/minuti-github/SKILL.md
+@@ -24,7 +24,7 @@ Quattro posti per le prove, ognuno con la sua bravura e i suoi limiti. GitHub no
+ - Un giro fuori rosso: prima la prova rossa nel contenitore, mai rilanciare alla cieca (E22).
+ 
+ ## Oltre 2000 minuti di GitHub
+-- Oltre 2000 nessuna prova sui computer di GitHub fino al 1° (un giro partito lì lo annullo appena lo vedo); Blacksmith e contenitore vanno avanti (E160). Tetto «Budgets and alerts» di Actions: 0 $ (Mario #295: «poi non più a pagamento tanto c'è black in supporto»; il passo è di Mario, M18; finché la pagina dice 11 $, oltre 2000 GitHub paga ~0,006 $ al minuto fino a 11 $, foto `archivio/sessione-295/`). Al tetto si fermano anche pubblicazione e anteprima: la riserva per pubblicazioni e anteprime non si tocca mai.
++- Oltre 2000 nessuna prova sui computer di GitHub fino al 1° (un giro partito lì lo annullo appena lo vedo); Blacksmith e contenitore vanno avanti (E160). Tetto «Budgets and alerts» di Actions: 0 $ (Mario #295: «poi non più a pagamento tanto c'è black in supporto»). Al tetto si fermano anche pubblicazione e anteprima: la riserva per pubblicazioni e anteprime non si tocca mai.
+ - Carta (E528, C535): dal 24/11 sull'organizzazione NESSUNA carta (Mario: «non voglio più niente a pagamento»); tetto 0 $. Senza carta GitHub non addebita nulla: a 2000 minuti i giri lì si fermano fino al 1°. Se un giorno si paga un mese: la fattura arriva a fine ciclo (il 20 del mese dopo); la carta si toglie solo dopo «Last payment … successful».
+ - Avviso dei minuti oltre 2000: **una riga sola, una volta al giorno** (prima risposta della giornata), e di nuovo solo se scelgo un giro che costa soldi. Mai in testa a ogni messaggio (Mario #296: «questo è spam», E163).
+ - Sotto 2000: nessuna domanda e nessun avviso.
+diff --git a/.claude/skills/nuova-funzione/SKILL.md b/.claude/skills/nuova-funzione/SKILL.md
+index 7d8278be..f1e165fd 100644
+--- a/.claude/skills/nuova-funzione/SKILL.md
++++ b/.claude/skills/nuova-funzione/SKILL.md
+@@ -16,7 +16,7 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
+ | **Come lo vede Mario** (ogni lavoro) | Dove lo tocca, in quanti tocchi dall'Inizio, senza scorrere, coi dati veri (E203, E204, E206)? Cosa chiederà leggendo il resoconto? |
+ | **Senza Claude** (ogni voce) | Nomi, voci, elenchi, prezzi, testi: chi li gestisce li cambia dall'app (aggiungi, rinomina, nascondi, riordina) senza programmare? Anche le voci di serie? Nei dati si salva l'id, così un nome cambiato resta giusto nello storico e nelle conte vecchie. Per le liste semplici c'è già `logica/elenchi.js` (C25): si allarga quello. **Impostazioni dev** (Mario 31/10): ogni limite, tempo, numero, ordine, voce da aggiungere/togliere/spostare o personalizzazione della funzione: si può regolare da ⚙️ Impostazioni dell'utente dev (sezione solo `dev`)? Fattibile → si fa, con minimo, massimo e passo sicuri e il valore di base scritto nel codice; non fattibile o rischioso → una riga del perché nel 💡 PARERE. **Niente blocchi per persona**: mai un limite che interrompe un cliente, un amico o un collega (sembra un'app amatoriale); un limite per persona si chiede prima a Mario. Al suo posto 3 livelli, numeri regolabili dalle Impostazioni dev con tetti sicuri: 1) avviso: tetto ampio (3-5 volte l'uso normale) → segnalazione registrata a chi gestisce, servizio intatto (molto oltre = c'è un problema, poco oltre = si alza il tetto); 2) protezione: tetto altissimo (10-20 volte) o raffica da robot (es. 10 in un minuto) → modo ridotto (es. senza AI, risposte locali) e avviso urgente; 3) quota totale del servizio: avviso all'80 %, a quota finita modo ridotto, mai errore. |
+ | **Mai fuori** (accessi, profili, dati sul telefono) | Cosa vive SOLO nel telefono (memoria del sito, chiavi, impronta)? Identità e dati stanno sul server: il telefono tiene copie. Telefono perso, cambiato o memoria svuotata: la persona rientra col profilo di PRIMA, da sola (nome utente e password) o sbloccata da chi gestisce (permesso a tempo che solo quel telefono legge); mai un profilo nuovo o doppio, mai password o codici su carta o su GitHub. Almeno 2 persone possono sbloccare le altre: sotto 2 un avviso a chi gestisce, mai un blocco. L'app chiede al browser la memoria protetta (`navigator.storage.persist`), ma questa ferma solo le pulizie automatiche: la causa vera tipica è «Cancella dati di navigazione» (cookie e dati dei siti), che svuota TUTTO. Restano solo le password del gestore (Google, iCloud) e le passkey: il rientro da sola = nome utente + password che il telefono salva (`<form>` vero, `autocomplete` `username` e `current-password`/`new-password`) o passkey, controllati dal server. Prova automatica, in ogni PR: da un browser VUOTO (contesto nuovo, niente memoria) si rientra e si controlla (stessa identità, un solo profilo). «Sono uscito»: prima la diagnosi sul server, poi il rientro; lo strumento che ridà un profilo parte di serie in sola lettura e ha un passo per ogni lavoro (E518, E520). **Ruoli** (app con chi gestisce e clienti): chi gestisce che perde l'accesso non entra MAI come cliente per sbaglio, né con un profilo cliente nuovo: il telefono ricorda che lì entrava chi gestisce e, anche a memoria svuotata, il primo schermo mostra bene la strada per chi gestisce. Prova fissa «chi gestisce perde l'accesso». |
+-| **Motore giusto** (ogni lavoro, C454) | Il motore della chat basta per questo lavoro? **Fable** (l'architetto e l'ingegnere: ragiona e fa solo ciò che Opus non sa fare): un errore guasta dati veri, soldi o sicurezza (regole di accesso, servizi esterni, server); lavoro delicato (regole del kit, testi che sono il prodotto); lavoro grande e ancora vago; Opus ha già fallito 2 volte. **Opus** (il manovale): tutto il resto, anche domande, spiegazioni e codice con un piano chiaro. L'esito, per il lavoro che viene, va nell'ultima riga di ogni messaggio finale (Mario 21/12, B378: cosa deve mettere, senza doverci pensare): `⚙️ Motore: resta com'è (Opus · Extra)` se motore e impegno di adesso vanno bene (li leggo con `get_session`: `model`, `effort_level`), sennò cosa cambiare e perché: `⚙️ Motore: metti Fable · Extra · <perché>`, `⚙️ Motore: torna a Opus · Alto · <perché>`; impegno: Alto per lavori con un piano chiaro, Extra per codice delicato, piani e studi, Max solo se Extra ha sbagliato; mai «prima /compact» subito dopo un riassunto; Fable solo dove Opus non ci riesce o per lavori delicati; Mario lo cambia con `/model` o dal menu dell'app, nella stessa chat dopo `/compact` (il motore nuovo rilegge tutto senza memoria veloce: skill `fable-opus` «Cambio di motore»). Lavoro grande con Fable: regola «Fable pensa, Opus esegue» (skill `fable-opus`): Fable salva il piano a pezzi, Opus lo esegue (stessa chat o nuova). Funzione grande o rischiosa fatta con Opus: aiutante `consulente-fable` al massimo 2 volte (piano prima, modifiche dopo), mai per lavori piccoli. A fine turno controlla anche l'hook `spreco-token.py`. |
++| **Motore giusto** (ogni lavoro, C454) | Il motore della chat basta per questo lavoro? **Fable** (l'architetto e l'ingegnere: ragiona e fa solo ciò che Opus non sa fare): un errore guasta dati veri, soldi o sicurezza (regole di accesso, servizi esterni, server); lavoro delicato (regole del kit, testi che sono il prodotto); lavoro grande e ancora vago; Opus ha già fallito 2 volte. **Opus** (il manovale): tutto il resto, anche domande, spiegazioni e codice con un piano chiaro. L'esito, per il lavoro che viene, va nell'ultima riga di ogni messaggio finale (Mario 21/12, B378: cosa deve mettere, senza doverci pensare): `⚙️ Motore: resta com'è (Opus · Extra)` se motore e impegno di adesso vanno bene (li leggo con `get_session`: `model`, `effort_level`), sennò cosa cambiare e perché: `⚙️ Motore: metti Fable · Extra · <perché>`, `⚙️ Motore: torna a Opus · Alto · <perché>`; impegno: Alto per lavori con un piano chiaro, Extra per codice delicato, piani e studi, Max solo se Extra ha sbagliato; mai «prima /compact» subito dopo un riassunto; Fable solo dove Opus non ci riesce o per lavori delicati; Mario lo cambia con `/model` o dal menu dell'app, nella stessa chat dopo `/compact` (il motore nuovo rilegge tutto senza memoria veloce: skill `fable-opus` «Cambio di motore»). Lavoro grande con Fable: regola «Fable pensa, Opus esegue» (skill `fable-opus`): Fable salva il piano a pezzi, Opus lo esegue (stessa chat, dopo `/compact`, o un aiutante Opus). Funzione grande o rischiosa fatta con Opus: aiutante `consulente-fable` al massimo 2 volte (piano prima, modifiche dopo), mai per lavori piccoli. A fine turno controlla anche l'hook `spreco-token.py`. |
+ | **Fermati e pensa** (lavoro difficile: dati veri, soldi, accessi, più file; o 2° tentativo fallito; C469 M12) | Prima del codice scrivo nel file del lavoro: fatto quando (la prova che senza il mio cambio è rossa)? Cosa do per vero senza averlo visto (la più rischiosa la controllo subito)? Cosa può rompersi altrove? Una prova smentisce il piano → piano nuovo, non una pezza. |
+ | **Chi la usa** | Chi la vede e chi no (ruoli, reparti, ospiti)? Permessi in `firestore.rules`? Cosa vede chi non ha il permesso? |
+ | **Strade nuove** (ogni strada nuova verso un ruolo o una schermata: link, notifica, cambio di ruolo, rientro) | Cosa fa l'app SOLO all'apertura (leggere dati, permessi, impostazioni, ascolti)? Parte anche da questa strada, senza ricaricare la pagina. Prova «entrato dopo l'apertura»: app già aperta, si arriva dalla strada nuova e si controlla che dati e permessi ci siano. |
+diff --git a/.claude/skills/nuova-regola/SKILL.md b/.claude/skills/nuova-regola/SKILL.md
+index dd75663c..1c7c883d 100644
+--- a/.claude/skills/nuova-regola/SKILL.md
++++ b/.claude/skills/nuova-regola/SKILL.md
+@@ -38,7 +38,7 @@ Una frase si dimentica, un hook no: se si può controllare, va imposta. Una rego
+ - **Regola tolta o cambiata = via ogni traccia** (Mario 21/12 «Perché lasci spazzatura?»): `cerca-regola.py` col nome della regola vecchia, e in tutti i file del kit si toglie o si riscrive ciò che la nomina ancora.
+ - Una idea per riga, senza storia: date, citazioni di Mario e perché vanno in `docs/STORIA-REGOLE.md`.
+ - Regola di Mario su come parlargli: anche in «COME PARLARMI» di `docs/PREFERENZE-CLAUDE.md`; le regole di lavoro nei progetti solo nel kit (`REGOLE.md`, skill, hook): in `PREFERENZE-CLAUDE.md` niente copia (lotto L6, kit 38.0).
+-- Tetti: quelli di `CLAUDE.md` e `REGOLE.md` stanno solo in `TETTI` dell'hook `kit-check.py` (un posto solo: qui niente numeri); `PREFERENZE-CHAT.txt` 2.520 caratteri. Regola valida che deve restare sempre caricata e non ci sta nemmeno coi «Due livelli» (riga sotto): il tetto si alza del minimo in `kit-check.py`, nella casa del kit, dentro lo stesso sì di Mario della regola che non ci sta (è un hook: cambio importante, punto 3); stringerla fino a perdere lucidità no. Una regola nuova non fa mai uscire una regola che c'è già (Mario 23/12): si alza il tetto, non si scambia. `PREFERENZE-CHAT.txt` non sale (limite di claude.ai, E155).
++- Tetti: quelli di `CLAUDE.md` e `REGOLE.md` stanno solo in `TETTI` dell'hook `kit-check.py` (un posto solo: qui niente numeri); `PREFERENZE-CHAT.txt` non ha un tetto scritto: si tiene corto, e nessuna regola esce per farci stare quella nuova. Regola valida che deve restare sempre caricata e non ci sta nemmeno coi «Due livelli» (riga sotto): il tetto si alza del minimo in `kit-check.py`, nella casa del kit, dentro lo stesso sì di Mario della regola che non ci sta (è un hook: cambio importante, punto 3); stringerla fino a perdere lucidità no. Una regola nuova non fa mai uscire una regola che c'è già (Mario 23/12): si alza il tetto, non si scambia.
+ - Misure o prove a mano degli hook (da Bash, fuori dalle `tools/test-*.py`): solo in una copia del repo (`git worktree add` o un clone nella scratchpad), mai nel registro vero dei consumi (`.git/consumo/`, `archivio/consumo/`); `spreco-token.py` lanciato senza `CLAUDE_PROJECT_DIR` non scrive (C511 p.10).
+ - **Due livelli** (oltre il tetto di `REGOLE.md`): mai togliere parole a una regola per starci (E236). Nella regola resta il «cosa», corto e a parole intere; il «come» (passi, esempi, casi) va INTERO in una skill del kit, e la regola finisce col rimando «→ skill `nome`». Una skill nuova costa anche la sua descrizione, sempre caricata: conviene solo per un blocco grande; sennò il blocco va in una skill che c'è già. `tools/test-rimandi-regole.py` è rosso se un rimando di `REGOLE.md` non ha la sua skill nel kit. Nel `CLAUDE.md` del progetto e in `PREFERENZE-CHAT.txt` invece si accorcia senza cambiare il senso.
+ 
+diff --git a/.claude/skills/pr/SKILL.md b/.claude/skills/pr/SKILL.md
+index e11ea2fd..579b1cd1 100644
+--- a/.claude/skills/pr/SKILL.md
++++ b/.claude/skills/pr/SKILL.md
+@@ -13,7 +13,7 @@ Le regole corte sono in `docs/kit-progetto/REGOLE.md` («Rami e PR»); qui la pr
+ 3. Unione solo col verde sull'ultimo commit; dopo un push, bozza → pronta per un giro nuovo.
+ 4. Mario vede subito ogni modifica: ogni push del ramo che tocca l'app la pubblica sull'anteprima (solo costruzione, niente prove); il sito vero cambia a versione finita, le urgenze subito. A Mario dico l'indirizzo e cosa provare.
+ 5. Pochi lavori (job) per workflow: ognuno si arrotonda al minuto e rifà l'installazione; niente calendari giornalieri se non servono; minuti contati per lavoro.
+-- Conteggio e scelta del posto (skill `minuti-github`, se c'è: smistatore fra contenitore, Blacksmith e GitHub): all'avvio solo se dopo l'ultimo conteggio scritto è partita una PR, e prima di ogni push che fa partire le prove. Oltre 2000 minuti nel mese: niente giri sui computer di GitHub fino al 1°.
++- Conteggio e scelta del posto (skill `minuti-github`, se c'è: smistatore fra PC di casa, Blacksmith, GitHub e contenitore): all'avvio solo se dopo l'ultimo conteggio scritto è partita una PR, e prima di ogni push che fa partire le prove. Oltre 2000 minuti nel mese: niente giri sui computer di GitHub fino al 1°.
+ 
+ - **Ordine dei posti per il giro completo (C482, Mario 11/11 06:13 «prima mio pc poi black poi github server»)**: PC di casa → Blacksmith → GitHub. Giro dato al PC di casa: dopo 3 minuti `python3 -I tools/giro-partito.py <PR>` (solo dove c'è: progetti col PC di casa); CEDI (E473: PC acceso ma tenuto dal Guardiano, che parte a ogni push di `versioni.js`) = si annulla quel lavoro e la versione gira sul PC, il Guardiano si rilancia dopo l'unione (righe del programma); OCCUPATO (I22: PC acceso che sta finendo un altro giro; il programma dice verso che ora si libera) = si aspetta, il giro in coda parte da solo, a Mario la riga del programma; RIPIEGA (PC spento, in pausa, occupato a lungo: il motivo VERO lo scrive il programma, che legge anche il server dei giri) = una riga a Mario col motivo vero, mai «spento, staccato o occupato» insieme, via l'etichetta `giro-casa`, PR in bozza, poi `python3 -I tools/scegli-giro.py versione --senza-casa` e si segue quello che dice (Blacksmith, poi GitHub). Mai aspettare un PC spento, mai chiedere a Mario di accenderlo per un giro.
+ 
+diff --git a/casa/modelli/CLAUDE.md.modello b/casa/modelli/CLAUDE.md.modello
+index ece37529..ee31fc32 100644
+--- a/casa/modelli/CLAUDE.md.modello
++++ b/casa/modelli/CLAUDE.md.modello
+@@ -1,8 +1,8 @@
+ # <PROGETTO> <ICONA> · regole del progetto
+ @docs/kit-progetto/REGOLE.md
+ 
+-Sopra il kit (uguale in tutti i progetti, versione in `docs/kit-progetto/VERSIONE`); qui solo il progetto, che nei dettagli vince. Tetto: ~1.000 token (lo controllano `tools/fai-kit.py` e l'hook `kit-check.py`).
+-- Repo `<REPO>`, ramo unico **`<RAMO>`** (`.claude/ramo-di-lavoro.txt`). Titoli `<segno> <ICONA> <Nome> r<N> · <cosa fa>` (es. «🟢 <ICONA> Main r12 · scegli fornitore»; catene in `docs/CHI-FA-COSA.md`; REGOLE.md «Titoli»). Altri progetti di Mario: <ALTRI> (progetto indipendente: «nessuno», e non nominarli mai).
++Sopra il kit (uguale in tutti i progetti, versione in `docs/kit-progetto/VERSIONE`); qui solo il progetto, che nei dettagli vince. Tetto: ~1.000 token (lo controlla l'hook `kit-check.py`).
++- Repo `<REPO>`, ramo unico **`<RAMO>`** (`.claude/ramo-di-lavoro.txt`). Titoli `<ICONA> <colore> <Nome> r<N> · <cosa fa>` (es. «<ICONA> 🟢 Main r12 · scegli fornitore», con la sigla del progetto davanti a «Main»; catene in `docs/CHI-FA-COSA.md`; REGOLE.md «Titoli»). Altri progetti di Mario: <ALTRI> (progetto indipendente: «nessuno», e non nominarli mai).
+ - Il resto quando serve: skill del kit (`compattazione` 🔒, `chat-parallela`, `cambio-account` 🔒, `pr`, `nuova-regola`, `ricerca-aggiornata`); regole per zona in `.claude/rules/` (con `paths:`): se lavoro in una zona solo con Bash, prima le leggo. Servizi esterni: prima le guide giuste in `docs/` (`GUIDA-*.md` o `GUIDE-GIUSTE.md`).
+ 
+ ## App con prove (togli la sezione se il progetto non ha codice con prove automatiche)
+diff --git a/casa/modelli/docs/ACCOUNT.md b/casa/modelli/docs/ACCOUNT.md
+index 8db4f2cd..c6d3c043 100644
+--- a/casa/modelli/docs/ACCOUNT.md
++++ b/casa/modelli/docs/ACCOUNT.md
+@@ -1,6 +1,6 @@
+ # Account del progetto
+ 
+-Rubrica: un servizio per riga. Mai password né chiavi (stanno nelle impostazioni dell'ambiente o del servizio).
++Rubrica: un servizio per riga. Mai password né chiavi (vanno nel modulo sicuro, o nei segreti del servizio).
+ 
+ | Servizio | Account | A cosa serve | Dove si cambia |
+ |---|---|---|---|
+diff --git a/casa/modelli/docs/ERRORI.md b/casa/modelli/docs/ERRORI.md
+index b5b49ec1..1dda8a23 100644
+--- a/casa/modelli/docs/ERRORI.md
++++ b/casa/modelli/docs/ERRORI.md
+@@ -14,10 +14,10 @@ Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `d
+ - **RVC E23 E32 E33 E36** Prima `grep -n`, poi solo le righe utili. All'avvio niente `list_sessions` completo, `actions_list`, `list_events`, `Artifact read` di controllo.
+ - **RVC E24** Un solo ramo. Il ramo nuovo per sessione ha diviso il lavoro in due.
+ - **RVC E28** Mai `add_repo` di un secondo repo: spegne in silenzio gli hook.
+-- **RVC E29** Segreti mai in chat né nel repo: vanno nelle impostazioni dell'ambiente.
++- **RVC E29** Segreti mai in chat né nel repo: modulo sicuro (`request_credential`), mai variabili d'ambiente.
+ - **RVC E30** Mai dire «non è successo» senza una prova che lo possa vedere.
+ - **RVC E31** Dopo lo squash: unire `main` PRIMA di ogni altro commit.
+-- **RVC E37 E48 E49** Foto: io guardo un'anteprima ≤600 px e ≤40 KB (hook `foto-check.py`); a Mario un telefono per foto, una schermata per foto, pezzi alti al massimo ~1100 px.
++- **RVC E37 E48 E49** Foto: io guardo una copia piccola, al massimo ~1000×1000 px (contano i pixel, non i KB; hook `foto-check.py`); a Mario un telefono per foto, una schermata per foto, pezzi alti al massimo ~1100 px.
+ - **RVC E59** File di `.claude/`: ok di Mario (scritto) nella chat di quella sessione.
+ - **RVC E60** Dopo un riavvio: unire la scorta e leggere `docs/ULTIMO-MESSAGGIO.md`.
+ - **RVC E64** Scheda delle domande persa: rifarla subito, scritta anche in chiaro con le scelte numerate. Foto e domanda nello stesso messaggio.
+diff --git a/docs/PREFERENZE-CLAUDE.md b/docs/PREFERENZE-CLAUDE.md
+index 2ae95c76..2222b873 100644
+--- a/docs/PREFERENZE-CLAUDE.md
++++ b/docs/PREFERENZE-CLAUDE.md
+@@ -1,6 +1,6 @@
+ # Preferenze personali di Mario (testo per claude.ai)
+ 
+-Preferenze di Mario: è la fonte del kit. **Da incollare** in tutti e tre gli account (Max e due Pro), in https://claude.ai/settings/general (riquadro delle preferenze personali), è `docs/kit-progetto/PREFERENZE-CHAT.txt`: la versione 50 (22/12: il kit si scarica dal progetto pubblico `kit-ynoy`, B381). Le regole di lavoro nei progetti stanno solo nel kit (`docs/kit-progetto/REGOLE.md`, skill, hook); la storia delle versioni in `docs/STORIA-REGOLE.md`.
++Preferenze di Mario: è la fonte del kit. **Da incollare** in ogni account, in https://claude.ai/settings/general (riquadro delle preferenze personali), è `docs/kit-progetto/PREFERENZE-CHAT.txt`: la versione è nella prima riga del testo qui sotto. Le regole di lavoro nei progetti stanno solo nel kit (`docs/kit-progetto/REGOLE.md`, skill, hook); la storia delle versioni in `docs/STORIA-REGOLE.md`.
+ 
+ ```
+ v51 · 22/12/2026
+diff --git a/docs/kit-progetto/CAMBIO-ACCOUNT.md b/docs/kit-progetto/CAMBIO-ACCOUNT.md
+index ab9f2c01..0822f473 100644
+--- a/docs/kit-progetto/CAMBIO-ACCOUNT.md
++++ b/docs/kit-progetto/CAMBIO-ACCOUNT.md
+@@ -1,4 +1,4 @@
+-# Cambio account: i 3 passi di Mario (kit 27.2)
++# Cambio account: i 3 passi di Mario
+ 
+ Solo Mario può farli. Tutto il resto (push, file del lavoro, titoli) lo fa la chat che chiude: niente testi da copiare.
+ Nomi dei pulsanti presi dalle pagine di aiuto di Claude (lette il 23/10/2026): la finestra può cambiare un po' da account ad account.
+@@ -8,7 +8,7 @@ Perché: arrivano in tutte le chat e in tutte le sessioni di quell'account (come
+ 1. Apri https://claude.ai/settings/general (oppure: le tue iniziali in basso a sinistra › «Impostazioni»). Nomi controllati il 09/12/2026: il sito sta cambiando aspetto.
+ 2. Trova il riquadro delle istruzioni: nell'aspetto nuovo «Your Claude» › «Instructions» (Istruzioni per Claude); nel vecchio, in «General», «What personal preferences should Claude consider in responses?». Cancella tutto quello che c'è.
+ 3. Incolla il testo INTERO di `docs/kit-progetto/PREFERENZE-CHAT.txt` (su GitHub, o dal riquadro che ti dà la sessione).
+-4. Tocca «Save changes» (Salva). La prima riga deve dire la versione (es. «v27 · 23/10/2026 · …»).
++4. Tocca «Save changes» (Salva). La prima riga deve dire la versione (es. «v51 · 22/12/2026»).
+ 
+ ## 2. Parallel Search nella chat (ricerca sul web aggiornata, gratis, senza chiave)
+ Perché: Claude cerca con Parallel, nelle chat normali e nelle sessioni dei progetti (da kit 38.3 non è più in `.mcp.json`: senza connettore nei progetti resta solo la ricerca di serie).
+@@ -30,4 +30,4 @@ Serve solo al cambio account (o se una chat si è rotta): di solito la chat rest
+ ## Solo la prima volta su un account nuovo
+ - **GitHub collegato** (senza, le sessioni non leggono e non salvano i progetti): apri https://claude.ai/connect-github e premi **Connect** (o **Authorize**) con l'utente GitHub giusto; poi installa l'app «Claude» sui repository dei progetti: https://github.com/apps/claude/installations/select_target → scegli il proprietario → **All repositories** (o solo quelli dei progetti) → **Install** (se c'è già: **Configure** e controlla le spunte).
+ - **Rete per npm** nell'ambiente cloud (senza, prove e costruzione dell'app non partono): alla prima sessione Claude lo controlla da solo e, se manca, ti dice dove cambiarlo.
+-- **Prova finale**: all'avvio Claude dice la versione del kit («Kit 27.3 …») senza «ATTENZIONE»; se dice che le Preferenze sono più vecchie, rifai il passo 1.
++- **Prova finale**: all'avvio Claude dice la versione del kit («Kit N · data») senza «ATTENZIONE»; se dice che le Preferenze sono più vecchie, rifai il passo 1.
+diff --git a/docs/kit-progetto/PRIMO-MESSAGGIO.md b/docs/kit-progetto/PRIMO-MESSAGGIO.md
+index 18abc043..072336ab 100644
+--- a/docs/kit-progetto/PRIMO-MESSAGGIO.md
++++ b/docs/kit-progetto/PRIMO-MESSAGGIO.md
+@@ -15,7 +15,7 @@ cat docs/kit-progetto/VERSIONE 2>/dev/null || echo "nessun kit"; git branch --sh
+ gh api 'repos/{owner}/{repo}' -q '.visibility + " · proprietario: " + .owner.type' 2>/dev/null || echo "pubblico o privato: non risulta"; grep -n -A8 '^on:' .github/workflows/*.yml 2>/dev/null || echo "nessun giro di GitHub"
+ for v in KIT_URL RVC_KIT_URL RVC_KIT_TOKEN; do printenv "$v" >/dev/null && echo "$v: c'è" || echo "$v: non c'è"; done
+ ```
+-Aggiungi a parole: quali altri progetti stanno sotto lo stesso account di GitHub (dividono i minuti); su quale dei due account Claude lavori; se `.claude/settings.json` ha hook che sono solo di questo progetto. Tre cose da dire a Mario nella domanda del passo 4, se ci sono: un giro di GitHub che parte a ogni push su `tools/` o `.claude/` (il commit del kit parte col tuo push: costerebbe minuti a questo progetto); il ramo diverso da `ramo-di-lavoro.txt` (l'hook lavora solo sul ramo di lavoro); `RVC_KIT_URL` presente (va tolta dall'ambiente: fa leggere la fonte vecchia ai comandi a mano).
++Aggiungi a parole: quali altri progetti stanno sotto lo stesso account di GitHub (dividono i minuti); su quale account Claude lavori; se `.claude/settings.json` ha hook che sono solo di questo progetto. Tre cose da dire a Mario nella domanda del passo 4, se ci sono: un giro di GitHub che parte a ogni push su `tools/` o `.claude/` (il commit del kit parte col tuo push: costerebbe minuti a questo progetto); il ramo diverso da `ramo-di-lavoro.txt` (l'hook lavora solo sul ramo di lavoro); `RVC_KIT_URL` presente (va tolta dall'ambiente: fa leggere la fonte vecchia ai comandi a mano).
+ 
+ **1 · La rete.** `python3 -I -c "import urllib.request as u; r = u.urlopen('https://raw.githubusercontent.com/Kur0ChanX/kit-ynoy/claude/kit-ramo-definitivo/casa/pubblicata.json', timeout=15); print(r.status, r.read().decode())"`
+ Deve stampare `200` e il numero del kit. Se no, fermati qui (si ferma solo questo progetto). **Se è 404**, rilancia con un file pubblico qualunque (`https://raw.githubusercontent.com/github/gitignore/main/Python.gitignore`): 404 anche lì = nell'ambiente c'è una chiave vecchia salvata per quel sito, che il proxy aggiunge a ogni richiesta. Il kit è pubblico e non la usa: controlla che nessun programma del progetto legga file privati da lì, poi Mario apre l'ambiente (menu nella barra del titolo della chat, «Edit»), in «Network secrets» toglie la voce `raw.githubusercontent.com` e, se c'è, la variabile `RVC_KIT_TOKEN`. **Se la rete è chiusa**, a Mario il passo a mano: apre <https://claude.ai/code>, sceglie l'ambiente di questo progetto, lo modifica e in «Network access» mette «Limited» con «Allow package managers» acceso, oppure scrive `raw.githubusercontent.com` in «Allowed domains». Poi rilanci il comando.
+diff --git a/docs/kit-progetto/PROPOSTE.md b/docs/kit-progetto/PROPOSTE.md
+index 9465984a..ea616b97 100644
+--- a/docs/kit-progetto/PROPOSTE.md
++++ b/docs/kit-progetto/PROPOSTE.md
+@@ -1,6 +1,6 @@
+ # Proposte dei progetti per il kit (C469, dal Kit 73)
+ 
+-Una correzione utile a tutti trovata in un progetto: riga nel suo `docs/PER-IL-KIT.md` (con la prova) e messaggio alla chat Risparmio di RVC. RVC risponde con l'esito qui, una riga per proposta, e il file viaggia col kit. È un file del kit: nel progetto non si scrive.
++Storia delle proposte arrivate dai progetti fino al 18/12/2026, con l'esito. Oggi una correzione utile a tutti va alla casa del kit: skill `chat-parallela` «Proposta per il kit». È un file del kit: nel progetto non si scrive.
+ 
+ | Progetto | Data | Proposta | Esito |
+ |---|---|---|---|
+diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
+index 3e99af27..5e995dbd 100644
+--- a/kit/hooks/guardia.py
++++ b/kit/hooks/guardia.py
+@@ -285,7 +285,7 @@ def controlla_gh(cmd):
+               or metodo == "POST" and re.search(r"/branches/.+/rename$", percorso)):
+             esito("deny", RAMO_A_MANO)
+         elif metodo == "PATCH" and re.search(r"/git/refs/(?!tags/)", percorso) and campi.get("force") == "true":
+-            esito("deny", "comando vietato (push forzato, da `gh api` con force=true). Regola «DIVIETO ASSOLUTO» di CLAUDE.md: usa un modo "
++            esito("deny", "comando vietato (push forzato, da `gh api` con force=true). Regola «Divieti» di REGOLE.md: usa un modo "
+                           "normale e sicuro o fermati e spiega a Mario.")
+ 
+ 
+@@ -328,7 +328,7 @@ def controlla_bash(cmd):
+     testi = [cmd, normale] + ([re.sub(r"['\"(\[]", ";", codice)] if codice else [])
+     for schema, nome in VIETATI + VIETATI_N + [(CODICE_VIETATO, "rm ricorsivo forzato")]:
+         if any(re.search(schema, t) for t in ([codice] if schema == CODICE_VIETATO else testi)):
+-            esito("deny", f"comando vietato ({nome}). Regola «DIVIETO ASSOLUTO» di CLAUDE.md: usa un modo normale e sicuro o fermati e spiega a Mario.")
++            esito("deny", f"comando vietato ({nome}). Regola «Divieti» di REGOLE.md: usa un modo normale e sicuro o fermati e spiega a Mario.")
+     if any(re.search(RAMI_A_MANO, t) for t in testi):
+         esito("deny", RAMO_A_MANO)
+     for schema, nome in FILE_DI_SISTEMA:
+diff --git a/moduli/app-con-prove.md b/moduli/app-con-prove.md
+index 41c5039f..259be89f 100644
+--- a/moduli/app-con-prove.md
++++ b/moduli/app-con-prove.md
+@@ -3,7 +3,7 @@
+ **Quando serve:** il progetto ha codice (app web, server) e prove automatiche. Se il progetto è solo documenti o script piccoli, non si installa.
+ 
+ ## 1. CLAUDE.md
+-Dal kit v23: nel `CLAUDE.md` (dal modello `CLAUDE-MODELLO.md`) tieni la sezione «App con prove» e riempila (indirizzo dell'anteprima, dispositivi delle prove). Le regole delle PR e dei minuti sono nella skill `pr` del kit.
++Nel `CLAUDE.md` del progetto tieni la sezione «App con prove» e riempila (indirizzo dell'anteprima, dispositivi delle prove). Le regole delle PR e dei minuti sono nella skill `pr` del kit.
+ - Repo pubblico, o senza prove su GitHub Actions: togli dalla sezione la frase dei minuti.
+ 
+ ## 2. Diario snello (kit 21.1, RVC #261): le lezioni delle prove vanno in `.claude/rules/prove.md`
+@@ -15,7 +15,7 @@ Sezione da mettere in fondo a `.claude/rules/prove.md`:
+ - **RVC E20** Mai `prove … | grep … && git commit`: prima l'esito delle prove, poi il commit a parte.
+ - **RVC E22** Prova che fallisce «a volte» = difetto da trovare (`--repeat-each`, processore rallentato). Mai solo rilanciare.
+ - **RVC E39** Uscite delle prove in un file, mai in `head`.
+-- **RVC E41** «Verde» solo con il giro su GitHub FINITO.
++- **RVC E41** «Verde» solo col giro completo FINITO, dove dice `tools/scegli-giro.py`.
+ - **RVC E53** Dopo il lavoro di più aiutanti: giro completo delle prove prima di «fatto».
+ - **RVC E54** Script di modifica: `replace(vecchio, () => nuovo)`, poi `git diff`.
+ - **RVC E56** Build prima delle prove nel browser, se no si prova l'app vecchia.
+@@ -65,6 +65,6 @@ Si carica da sola quando apro con Read, Edit o Write un file del codice.
+ (qui i fatti tecnici del progetto: comandi, link della prova, versioni; NON nel diario)
+ ```
+ 
+-## 4. File da copiare dal repo RVC
+-- `.claude/conta-minuti.py`: solo con la riga «MINUTI».
+-- `.claude/agents/collaudatore.md` e `.claude/agents/fotografo.md`: quando c'è codice da provare o da fotografare; cambia i comandi delle prove e i nomi delle pagine.
++## 4. Aiutanti del progetto
++- `.claude/conta-minuti.py` arriva già col kit.
++- `collaudatore` e `fotografo` non sono nel kit: se c'è codice da provare o da fotografare li scrive il progetto in `.claude/agents/`, coi suoi comandi e le sue pagine. Mai aprire un altro repo per copiarli.
+diff --git a/tools/pulisci-scorte.py b/tools/pulisci-scorte.py
+index 759edee2..941efd8f 100644
+--- a/tools/pulisci-scorte.py
++++ b/tools/pulisci-scorte.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-# Pulizia mensile dei rami di scorta su GitHub (C352, Mario 30/10 «consigliato»: scelta 1).
++# Pulizia notturna dei rami di scorta su GitHub (C352, Mario 30/10 «consigliato»: scelta 1; ogni notte da C469).
+ # Le scorte (scorta-<ruolo>-<AAAAMMGG>-<id>/<ramo>, …/<ramo>-ferma-<AAAAMMGG-HHMMSS>-<xxxx>) crescono di ~20 al giorno
+ # e non si cancellano mai da sole: in un mese sono centinaia. Qui si tolgono SOLO quelle che insieme sono:
+ #   - più vecchie di GIORNI (la data sta nel nome: niente da scaricare per saperlo);
+@@ -251,7 +251,7 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
+ 
+ 
+ def main(argv=None):
+-    p = argparse.ArgumentParser(description="Pulizia mensile dei rami di scorta già nel ramo (C352).")
++    p = argparse.ArgumentParser(description="Pulizia notturna dei rami di scorta già nel ramo (C352).")
+     p.add_argument("--cancella", action="store_true", help="cancella davvero (di base solo prova a secco)")
+     p.add_argument("--ramo", default=ramo_di_lavoro())
+     p.add_argument("--giorni", type=int, default=GIORNI)
+diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
+index 7d46f64c..e93e5297 100644
+--- a/tools/test-kit-check.py
++++ b/tools/test-kit-check.py
+@@ -64,9 +64,8 @@ def progetto_buono(c):
+     scrivi(c, "docs/kit-progetto/REGOLE.md", "# Regole di lavoro · kit 23.0 · 23/10/2026\n\n- una regola\n")
+     scrivi(c, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(23))
+     scrivi(c, "CLAUDE.md", "# Progetto\n@docs/kit-progetto/REGOLE.md\n\nRegole del progetto.\n")
+-    for rel in ("docs/PREFERENZE-CLAUDE.md", "tools/fai-kit.py"):
+-        if os.path.exists(os.path.join(c, rel)):
+-            os.remove(os.path.join(c, rel))
++    if os.path.exists(os.path.join(c, "docs/PREFERENZE-CLAUDE.md")):
++        os.remove(os.path.join(c, "docs/PREFERENZE-CLAUDE.md"))
+ 
+ 
+ cartella = tempfile.mkdtemp(prefix="kit-check-")
+@@ -198,13 +197,6 @@ try:
+     scrivi(cartella, "docs/kit-progetto/VERSIONE", "kit ventitré\n")
+     controlla("VERSIONE illeggibile" in riga(cartella), "VERSIONE illeggibile: avviso", riga(cartella))
+ 
+-    progetto_buono(cartella)
+-    scrivi(cartella, "tools/fai-kit.py", "import sys\nprint('Kit indietro rispetto alla fonte, rigeneralo')\nsys.exit(1)\n")
+-    u = riga(cartella)
+-    controlla("ATTENZIONE kit: Kit indietro rispetto alla fonte" in u, "repo fonte con kit indietro: avviso", u)
+-    scrivi(cartella, "tools/fai-kit.py", "print('OK: kit allineato')\n")
+-    controlla("ATTENZIONE" not in riga(cartella), "repo fonte con kit allineato: niente avviso", riga(cartella))
+-
+     # C17 K10-K11: un altro progetto guarda il kit nella CASA pubblica (qui una fonte finta a due piani, server locale:
+     # <ramo>/casa/pubblicata.json, poi <commit>/docs/kit-progetto/VERSIONE) con tools/scarica-kit.py. Niente chiave.
+     # Nei progetti indipendenti scarica-kit.py non c'è: si salta.
+@@ -302,8 +294,6 @@ try:
+         u = casa()
+         controlla(u.count("Kit della fonte: non raggiungibile") == 1 and "ATTENZIONE" not in u and "chiave" not in u
+                   and "modulo" not in u, "K11 caso 4: casa spenta: una riga corta, senza chiave né modulo", u)
+-        scrivi(cartella, "tools/fai-kit.py", "print('OK: kit allineato')\n")
+-        controlla("Kit della fonte" not in casa(), "nel repo fonte non si guarda la fonte", casa())
+         shutil.rmtree(fonte)
+     # C17 K11 caso 6: la riga AMBIENTE solo al primo avvio in questo contenitore (segno in .git/kit-ambiente-detto)
+     progetto_buono(cartella)
