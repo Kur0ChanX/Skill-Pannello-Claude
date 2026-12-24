@@ -1,0 +1,125 @@
+diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
+index c72a2a5a..96b45594 100644
+--- a/.claude/hooks/spreco-token.py
++++ b/.claude/hooks/spreco-token.py
+@@ -63,6 +63,7 @@ PAGELLA_LEGGERI = 5       # turni Fable leggeri in 7 giorni oltre cui la pagella
+ ESTENSIONI_CODICE = ('.js', '.mjs', '.cjs', '.ts', '.py', '.css', '.html', '.rules', '.sql', '.sh')
+ CODICE_MOTORE = 'C454'
+ RIPETUTI_VOLTE = 4        # stesso blocco di un hook in 7 giorni oltre cui l'avvio lo segnala (Mario 12/12)
++RIPETUTI_FERMO = 3        # ultima fermata così tanti giorni prima di ieri: causa già tolta, non si segnala più (C24 24/12)
+ CODICE_RIPETUTI = 'Mod Claude 12/12'
+ MECCANICA_FILA = 5        # C10 B2: letture o comandi di fila con Fable prima di dirlo (una volta nel turno)
+ SCRIVE = ('Edit', 'Write', 'NotebookEdit')  # scrivere un file non conta (e rompe la fila, come ogni altro strumento)
+@@ -385,7 +386,8 @@ ERRORI_HOOK = ('hook_non_blocking_error', 'hook_error_during_execution')  # C469
+ 
+ 
+ def nome_blocco(a):
+-    """Chi ha bloccato: il file .py dell'hook (dal comando), sennò l'evento; tempo scaduto = evento e numero del comando."""
++    """Chi ha bloccato: il file .py dell'hook (dal comando), sennò evento, numero e prime parole del motivo (C24 24/12: la
++    piattaforma scrive solo «command hook 15»); tempo scaduto = evento e numero del comando."""
+     if a.get('type') == 'hook_cancelled':
+         n = re.search(r'(\d+)\s*$', str(a.get('command') or ''))
+         return f"{a.get('hookEvent') or a.get('hookName') or '?'} {n.group(1) if n else '?'} · tempo scaduto"
+@@ -393,6 +395,9 @@ def nome_blocco(a):
+     comando = errore.get('command') if isinstance(errore, dict) else a.get('command')
+     file_hook = re.findall(r'[\w-]+\.py', str(comando or ''))
+     nome = file_hook[-1] if file_hook else str(a.get('hookName') or a.get('hookEvent') or '?')
++    n = re.fullmatch(r'command hook (\d+)', str(comando or '').strip())
++    if n:
++        nome = f"{nome} {n.group(1)} · {' '.join(testo_blocco(a).split()[:5])}".rstrip(' ·')
+     return nome + ' · errore' if a.get('type') in ERRORI_HOOK else nome
+ 
+ 
+@@ -833,8 +838,11 @@ def consumo_del_ramo():
+ 
+ def blocco_normale(n):
+     """Mario 12/12 («monitora i conflitti o problemi»): «Stop 11 · 📮 2 righe di oggi» e «… 📮 1 righe …» sono lo
+-    stesso errore → i numeri dopo il nome dell'hook diventano «N», così le ripetizioni si sommano."""
++    stesso errore → i numeri dopo il nome dell'hook diventano «N», così le ripetizioni si sommano. C24 24/12: via anche il
++    numero dell'hook, che cambia da un kit all'altro; resta dove è l'unica cosa che dice quale hook (tempo scaduto, errore)."""
+     testa, _, resto = str(n).partition(' · ')
++    if resto not in ('', 'tempo scaduto', 'errore'):
++        testa = re.sub(r' \d+$', '', testa)
+     return f'{testa} · {re.sub(r"[0-9]+", "N", resto)}' if resto else testa
+ 
+ 
+@@ -877,7 +885,7 @@ def conti_avvio(_dati):
+     if any(n.startswith(oggi()) and n[11:-5] not in di_ieri for n in nomi):
+         return []
+     nomi.update({os.path.basename(n): n for n in glob.glob(os.path.join(cartella_consumo(), '*.json'))})
+-    sessioni, pesanti, ripetuti, chat_b = {}, {}, {}, {}
++    sessioni, pesanti, ripetuti, chat_b, ultima_b = {}, {}, {}, {}, {}
+     for base, nome in nomi.items():
+         giorno = base[:10]
+         if giorno > ieri or giorno < (datetime.date.fromisoformat(ieri) - datetime.timedelta(days=7)).isoformat():
+@@ -903,6 +911,7 @@ def conti_avvio(_dati):
+             nb = blocco_normale(n)
+             ripetuti[nb] = ripetuti.get(nb, 0) + int(k or 0)
+             chat_b.setdefault(nb, set()).add(t.get('sessione') or base[11:-5])
++            ultima_b[nb] = max(giorno, ultima_b.get(nb, ''))
+         if t.get('bilancia') == 2:  # C497: totale con token veri e dollari di listino
+             b2 += 1
+             costo += float(t.get('costo') or 0)
+@@ -959,9 +968,11 @@ def conti_avvio(_dati):
+         except Exception:
+             pass
+     segno_r = os.path.join(cartella_consumo(), f'ripetuti-{oggi()}')
+-    spesso = sorted(((v, n) for n, v in ripetuti.items() if v >= RIPETUTI_VOLTE), reverse=True)[:3]
++    limite = (datetime.date.fromisoformat(ieri) - datetime.timedelta(days=RIPETUTI_FERMO)).isoformat()
++    spesso = sorted(((v, n) for n, v in ripetuti.items() if v >= RIPETUTI_VOLTE and ultima_b[n] > limite), reverse=True)[:3]
+     if spesso and not os.path.exists(segno_r):
+-        elenco_r = '; '.join(f'«{n}» {v} volte in {len(chat_b.get(n) or ())} ' + ('sessione' if len(chat_b.get(n) or ()) == 1 else 'sessioni') for v, n in spesso)
++        elenco_r = '; '.join(f'«{n}» {v} volte in {len(chat_b.get(n) or ())} ' + ('sessione' if len(chat_b.get(n) or ()) == 1 else 'sessioni')
++                             + f", l'ultima {'l' + chr(39) if ultima_b[n][8:] in ('08', '11') else 'il '}{ultima_b[n][8:]}/{ultima_b[n][5:7]}" for v, n in spesso)
+         testo.append(f'ERRORI CHE SI RIPETONO ({CODICE_RIPETUTI}): negli ultimi 7 giorni i controlli hanno fermato la chat '
+                      f'sempre per lo stesso motivo: {elenco_r}. Per ognuno la causa vera (spesso un conflitto fra regole '
+                      'o un controllo che blocca a vuoto: si corregge quello, non si aggiunge una regola) e la difesa in '
+diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
+index 47061788..3f2fde9a 100644
+--- a/tools/test-spreco-token.py
++++ b/tools/test-spreco-token.py
+@@ -328,13 +328,23 @@ out = avvio_in(settimana([PAG] * 6 + [{k: v for k, v in PAG.items() if k != "bil
+ controlla("token per motore: Opus 75%, Fable 25%" in out, "A3 caso 7: un totale senza bilancia → pagella in token", out)
+ 
+ # Mario 12/12: stesso blocco di un hook ripetuto nella settimana → una riga all'avvio (numeri dentro il nome uniti).
+-RIP = [{"blocchi": {"Stop 11 · 📮 2 righe di oggi": 2}}, {"blocchi": {"Stop 11 · 📮 1 righe di oggi": 2}}] + [{}] * 5
++# C24 24/12: il numero dell'hook cambia da un kit all'altro (7, 8…) → stesso motivo, una voce sola; con la data dell'ultima.
++RIP = [{}] * 5 + [{"blocchi": {"Stop 11 · 📮 2 righe di oggi": 2}}, {"blocchi": {"Stop 12 · 📮 1 righe di oggi": 2}}]
+ cart = settimana(RIP)
+ out = avvio_in(cart, "2026-11-10")
+-controlla("ERRORI CHE SI RIPETONO" in out and "«Stop 11 · 📮 N righe di oggi» 4 volte in 2 sessioni" in out,
+-          "ripetuti: 2+2 dello stesso blocco → una riga", out)
++controlla("ERRORI CHE SI RIPETONO" in out and "«Stop · 📮 N righe di oggi» 4 volte in 2 sessioni, l'ultima l'08/11" in out,
++          "ripetuti: 2+2 dello stesso blocco, hook 11 e 12 → una riga", out)
+ controlla("ERRORI CHE SI RIPETONO" not in avvio_in(cart, "2026-11-10"), "ripetuti: seconda accensione del giorno → muta")
+-controlla("ERRORI CHE SI RIPETONO" not in avvio_in(settimana(RIP[1:] + [{}]), "2026-11-10"), "ripetuti: 2 volte → muta")
++controlla("ERRORI CHE SI RIPETONO" not in avvio_in(settimana([{}] + RIP[:6]), "2026-11-10"), "ripetuti: 2 volte → muta")
++# C24 24/12: 21 fermate «Segno delle domande nel titolo», l'ultima tre giorni prima e la causa già tolta: segnalate lo stesso.
++FERMO = {"blocchi": {"Stop 8 · Segno delle domande nel titolo": 9}}
++controlla("ERRORI CHE SI RIPETONO" not in avvio_in(settimana([{}] * 4 + [FERMO] + [{}] * 2), "2026-11-10"),
++          "ripetuti: 9 volte, l'ultima il 06/11 (tre giorni prima di ieri) → muta")
++controlla("l'ultima il 07/11" in avvio_in(settimana([{}] * 5 + [FERMO] + [{}]), "2026-11-10"),
++          "ripetuti: l'ultima il 07/11 → si dice ancora, con la data")
++out = avvio_in(settimana([{}] * 6 + [{"blocchi": {"SessionStart 7 · tempo scaduto": 4, "SessionStart 8 · tempo scaduto": 5}}]), "2026-11-10")
++controlla("«SessionStart 7 · tempo scaduto» 4 volte" in out and "«SessionStart 8 · tempo scaduto» 5 volte" in out,
++          "ripetuti: nel tempo scaduto il numero dice quale hook → resta", out)
+ 
+ # C497 B2: guardiano degli strumenti nuovi (elenco in .claude/strumenti-noti.txt; senza elenco tace).
+ def hook_in(cart, modo, voci=None, giorno="2026-11-03", sess="g1"):
+@@ -496,6 +506,16 @@ es = tot.get("esempi_blocchi") or {}
+ controlla(any("testo senza comando" in x for x in es.get("PostToolUse:Bash", []))
+           and any("Promessa a Mario senza voce" in x for x in es.get("promesse.py", [])),
+           "esempi dei blocchi in allegato col loro testo (Risparmio 41, C455)", es)
++# C24 24/12: dal 21/12 la piattaforma non scrive più il file dell'hook, solo «command hook 15»: 23 fermate finite sotto il
++# nome nudo «Stop», senza motivo. Ora numero e prime parole, come nei messaggi «Stop hook feedback».
++nudi = [allegato(f"n{i}", {"type": "hook_blocking_error", "hookName": "Stop", "hookEvent": "Stop", "blockingError": {
++    "blockingError": t, "command": "command hook 15"}}) for i, t in enumerate((
++        "Modo «da solo»: la domanda va PER ULTIMA", "Modo «da solo»: la domanda va per ultima", "Modo «da solo» al tetto (ora"))]
++lancia("fine", [utente("ciao")] + nudi + [claude("k9", 60_000)], sessione="bk9")
++with open(os.path.join(TMP, ".git", "consumo", "2026-11-03-bk9.json"), encoding="utf-8") as f:
++    b9 = json.load(f).get("blocchi") or {}
++controlla(b9 == {"Stop 15 · Modo «da solo»: la domanda": 2, "Stop 15 · Modo «da solo» al tetto": 1},
++          "blocco senza file dell'hook: numero e motivo, mai «Stop» nudo", b9)
+ # C469 fase 2 (rapporto 14 voce 8): hook andato in errore (uscita 1, Traceback) contato a parte
+ er = allegato("e1", {"type": "hook_non_blocking_error", "hookName": "Stop", "hookEvent": "Stop", "exitCode": 1,
+                      "stderr": "Traceback ...", "command": 'python3 -I "$CLAUDE_PROJECT_DIR/.claude/hooks/lingua-check.py"'})
