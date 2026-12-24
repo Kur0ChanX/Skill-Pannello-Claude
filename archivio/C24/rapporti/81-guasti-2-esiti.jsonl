@@ -1,0 +1,239 @@
+{"prog": ".claude/hooks/domanda_codice.py", "riga": 52, "tipo": "risposta vuota", "visto": "domanda-codice", "era": "return 'risposta', riga.rsplit('✅', 1)[1].strip()[:200] if '✅' in riga else ''", "s": 1}
+{"prog": ".claude/hooks/domanda_codice.py", "riga": 52, "tipo": "condizione rovesciata", "visto": "domanda-codice", "era": "'✅' in riga", "s": 1}
+{"prog": ".claude/hooks/domanda_codice.py", "riga": 121, "tipo": "e/o scambiati", "visto": null, "era": "come == 'risposta' and fine", "s": 107}
+{"prog": "tools/tutte-le-prove.py", "riga": 118, "tipo": "passo saltato", "visto": "tutte-le-prove", "era": "coda.remove(scelta)", "s": 90}
+{"prog": "tools/tutte-le-prove.py", "riga": 168, "tipo": "passo saltato", "visto": "tutte-le-prove", "era": "atexit.register(lambda: (vivo.close(), togli(d)))", "s": 13}
+{"prog": "tools/tutte-le-prove.py", "riga": 155, "tipo": "risposta vuota", "visto": "tutte-le-prove", "era": "return not os.path.exists(d)", "s": 104}
+{"prog": "tools/tutte-le-prove.py", "riga": 93, "tipo": "passo saltato", "visto": "tutte-le-prove", "era": "ferma(p)", "s": 92}
+{"prog": "tools/tutte-le-prove.py", "riga": 327, "tipo": "passo saltato", "visto": "tutte-le-prove", "era": "print(\"    \" + riga)", "s": 2}
+{"prog": "tools/tutte-le-prove.py", "riga": 245, "tipo": "condizione rovesciata", "visto": "tutte-le-prove", "era": "hasattr(os, \"getuid\") and s.st_uid != os.getuid()", "s": 103}
+{"prog": "tools/registro.py", "riga": 1133, "tipo": "condizione rovesciata", "visto": "registro", "era": "nuova", "s": 10}
+{"prog": "tools/registro.py", "riga": 586, "tipo": "condizione rovesciata", "visto": "registro", "era": "isinstance(c, str)", "s": 5}
+{"prog": "tools/registro.py", "riga": 653, "tipo": "e/o scambiati", "visto": "registro", "era": "k in chiamata and chiamata[k] not in salta", "s": 4}
+{"prog": "tools/registro.py", "riga": 693, "tipo": "e/o scambiati", "visto": "registro", "era": "k in fine or k in etichette", "s": 11}
+{"prog": "tools/registro.py", "riga": 637, "tipo": "confronto rovesciato", "visto": "registro", "era": "b.get('type') == 'tool_result'", "s": 5}
+{"prog": "tools/registro.py", "riga": 393, "tipo": "condizione rovesciata", "visto": null, "era": "ps and all(p.startswith(LETT_B) for p in ps)", "s": 14}
+{"prog": "tools/registro.py", "riga": 718, "tipo": "confronto rovesciato", "visto": "registro", "era": "'chiamate_riuso' in v", "s": 6}
+{"prog": "tools/registro.py", "riga": 484, "tipo": "e/o scambiati", "visto": "registro", "era": "righe[i].get('hookErrors') or []", "s": 5}
+{"prog": "tools/registro.py", "riga": 827, "tipo": "risposta vuota", "visto": "registro", "era": "return C, G", "s": 7}
+{"prog": "tools/registro.py", "riga": 1034, "tipo": "condizione rovesciata", "visto": "registro", "era": "p", "s": 6}
+{"prog": "tools/prevolo.py", "riga": 132, "tipo": "passo saltato", "visto": null, "era": "shutil.copytree(os.path.join(progetto, rel), os.path.join(finta, rel))", "s": 6}
+{"prog": "tools/prevolo.py", "riga": 87, "tipo": "condizione rovesciata", "visto": "prevolo", "era": "not m", "s": 0}
+{"prog": "tools/prevolo.py", "riga": 184, "tipo": "passo saltato", "visto": "prevolo", "era": "os.environ.update(amb)", "s": 0}
+{"prog": "tools/prevolo.py", "riga": 316, "tipo": "confronto rovesciato", "visto": null, "era": "n in DENTRO", "s": 6}
+{"prog": "tools/prevolo.py", "riga": 138, "tipo": "passo saltato", "visto": "prevolo", "era": "subprocess.run(['git', 'init', '-q', finta], check=True, capture_output=True, timeout=10, env=senza_git(os.environ))", "s": 6}
+{"prog": "tools/prevolo.py", "riga": 288, "tipo": "condizione rovesciata", "visto": "prevolo", "era": "nome == 'titolo-giallo' and not registro", "s": 0}
+{"prog": ".claude/hooks/piano.py", "riga": 203, "tipo": "risposta vuota", "visto": "piano", "era": "return os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()", "s": 0}
+{"prog": ".claude/hooks/piano.py", "riga": 493, "tipo": "confronto rovesciato", "visto": "piano", "era": "riga_sigillo(blocco(vecchio)) != riga_sigillo(righe)", "s": 2}
+{"prog": ".claude/hooks/piano.py", "riga": 566, "tipo": "e/o scambiati", "visto": "piano", "era": "'?' not in t or ORDINE_POI_DOMANDA.match(t)", "s": 5}
+{"prog": ".claude/hooks/piano.py", "riga": 570, "tipo": "passo saltato", "visto": "piano", "era": "testi.append('▶️ PIANO (C487): Mario ha scelto Fable per eseguire. Scrivi nel Diario «Motore dell\\'esecuzione: '\n                     f'Fable, scelto da Mario {", "s": 5}
+{"prog": ".claude/hooks/piano.py", "riga": 72, "tipo": "risposta vuota", "visto": "piano", "era": "return []", "s": 9}
+{"prog": ".claude/hooks/piano.py", "riga": 191, "tipo": "condizione rovesciata", "visto": "piano", "era": "len(stato) == 2 and 'in corso' in stato[1].lower()", "s": 0}
+{"prog": ".claude/hooks/piano.py", "riga": 179, "tipo": "e/o scambiati", "visto": "piano", "era": "p['segno'] == '💎' and 'perché:' not in p['testo']", "s": 0}
+{"prog": ".claude/hooks/piano.py", "riga": 289, "tipo": "condizione rovesciata", "visto": "piano", "era": "f and os.path.isfile(f)", "s": 4}
+{"prog": ".claude/hooks/piano.py", "riga": 183, "tipo": "condizione rovesciata", "visto": "piano", "era": "not p['fatto'] and ('prova:' not in p['testo'] or 'fatto quando:' not in p['testo'])", "s": 0}
+{"prog": ".claude/hooks/piano.py", "riga": 566, "tipo": "confronto rovesciato", "visto": "piano", "era": "len(t) <= 120", "s": 4}
+{"prog": ".claude/hooks/foto-check.py", "riga": 238, "tipo": "passo saltato", "visto": "foto-check", "era": "problemi.append(f'{nome}: {w}×{h}, foto lunga da scroll: tagliala con python3 -I tools/taglia-foto.py e manda i pezzi')", "s": 5}
+{"prog": ".claude/hooks/foto-check.py", "riga": 262, "tipo": "passo saltato", "visto": "foto-check", "era": "sys.exit(main())", "s": 5}
+{"prog": ".claude/hooks/foto-check.py", "riga": 128, "tipo": "condizione rovesciata", "visto": "foto-check", "era": "elenco", "s": 5}
+{"prog": ".claude/hooks/foto-check.py", "riga": 64, "tipo": "condizione rovesciata", "visto": "foto-check", "era": "0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC)", "s": 5}
+{"prog": ".claude/hooks/foto-check.py", "riga": 64, "tipo": "confronto rovesciato", "visto": "foto-check", "era": "m not in (0xC4, 0xC8, 0xCC)", "s": 4}
+{"prog": ".claude/hooks/foto-check.py", "riga": 92, "tipo": "risposta vuota", "visto": "foto-check", "era": "return misura_png(percorso) or misura_jpeg(percorso) or misura_webp(percorso)", "s": 3}
+{"prog": ".claude/hooks/foto-chieste.py", "riga": 178, "tipo": "condizione rovesciata", "visto": "foto-chieste", "era": "os.path.isfile(intero)", "s": 1}
+{"prog": ".claude/hooks/foto-chieste.py", "riga": 368, "tipo": "condizione rovesciata", "visto": "foto-chieste", "era": "__name__ == '__main__'", "s": 0}
+{"prog": ".claude/hooks/foto-chieste.py", "riga": 237, "tipo": "risposta vuota", "visto": null, "era": "return {}", "s": 3}
+{"prog": ".claude/hooks/foto-chieste.py", "riga": 125, "tipo": "confronto rovesciato", "visto": "foto-chieste", "era": "int(m.group(2)) < inizio", "s": 0}
+{"prog": ".claude/hooks/foto-chieste.py", "riga": 114, "tipo": "condizione rovesciata", "visto": null, "era": "registri", "s": 3}
+{"prog": ".claude/hooks/foto-chieste.py", "riga": 94, "tipo": "e/o scambiati", "visto": null, "era": "b.get('type') == 'tool_use' and b.get('name') == 'SendUserFile'", "s": 3}
+{"prog": ".claude/hooks/titolo-forma.py", "riga": 95, "tipo": "condizione rovesciata", "visto": "titolo-forma", "era": "re.search(r'[#⭐]|\\bP\\d', catena)", "s": 3}
+{"prog": ".claude/hooks/titolo-forma.py", "riga": 234, "tipo": "condizione rovesciata", "visto": "titolo-forma", "era": "corretto[1] == 'allow'", "s": 4}
+{"prog": ".claude/hooks/titolo-forma.py", "riga": 114, "tipo": "risposta vuota", "visto": "titolo-forma", "era": "return (f'Compattazione Ynoy (B311, Mario 10/12 «perché ti chiami ancora con il numero»): niente numero della sessione, '\n                f'al suo posto la vers", "s": 4}
+{"prog": ".claude/hooks/titolo-forma.py", "riga": 136, "tipo": "e/o scambiati", "visto": null, "era": "'·' in cosa or re.search(r'(?:#|\\bP)\\d+\\s*$', cosa)", "s": 4}
+{"prog": ".claude/hooks/titolo-forma.py", "riga": 246, "tipo": "condizione rovesciata", "visto": "titolo-forma", "era": "__name__ == '__main__'", "s": 2}
+{"prog": ".claude/hooks/titolo-forma.py", "riga": 168, "tipo": "e/o scambiati", "visto": "titolo-forma", "era": "dentro and r.startswith('| ') and f'session_{sid}' in r", "s": 4}
+{"prog": "tools/numero-scheda.py", "riga": 168, "tipo": "condizione rovesciata", "visto": "numero-scheda", "era": "__name__ == \"__main__\"", "s": 1}
+{"prog": "tools/numero-scheda.py", "riga": 61, "tipo": "condizione rovesciata", "visto": null, "era": "isinstance(dati, dict)", "s": 4}
+{"prog": "tools/numero-scheda.py", "riga": 173, "tipo": "passo saltato", "visto": "numero-scheda", "era": "sys.exit(0 if set(argomenti) <= {\"--help\", \"-h\"} else 2)", "s": 4}
+{"prog": "tools/numero-scheda.py", "riga": 119, "tipo": "confronto rovesciato", "visto": "numero-scheda", "era": "ramo == \"HEAD\"", "s": 4}
+{"prog": "tools/numero-scheda.py", "riga": 74, "tipo": "risposta vuota", "visto": "numero-scheda", "era": "return {int(r) for r in (testo or \"\").split() if r.isdigit()}", "s": 3}
+{"prog": "tools/numero-scheda.py", "riga": 177, "tipo": "passo saltato", "visto": "numero-scheda", "era": "print(f\"numero-scheda: B{n} è anche nel conto di un'altra chat ({nome}): se la tua domanda B{n} è ancora aperta, \"\n              \"rifalla col numero nuovo e dil", "s": 3}
+{"prog": "tools/confronta-foto.py", "riga": 224, "tipo": "passo saltato", "visto": null, "era": "out.paste(p1, (0, alto_testata))", "s": 2}
+{"prog": "tools/confronta-foto.py", "riga": 237, "tipo": "confronto rovesciato", "visto": null, "era": "zone > 1", "s": 2}
+{"prog": "tools/confronta-foto.py", "riga": 180, "tipo": "confronto rovesciato", "visto": "confronta-foto", "era": "(zona[2] - zona[0]) * (zona[3] - zona[1]) > TUTTA * w * h", "s": 2}
+{"prog": "tools/confronta-foto.py", "riga": 178, "tipo": "e/o scambiati", "visto": null, "era": "zona[0] >= zona[2] or zona[1] >= zona[3]", "s": 2}
+{"prog": "tools/confronta-foto.py", "riga": 64, "tipo": "confronto rovesciato", "visto": "confronta-foto", "era": "v > SOGLIA", "s": 3}
+{"prog": "tools/confronta-foto.py", "riga": 51, "tipo": "condizione rovesciata", "visto": null, "era": "a.size == b.size", "s": 2}
+{"prog": ".claude/hooks/ora-futura.py", "riga": 110, "tipo": "condizione rovesciata", "visto": "ora-futura", "era": "riga.startswith('+++ ')", "s": 2}
+{"prog": ".claude/hooks/ora-futura.py", "riga": 133, "tipo": "condizione rovesciata", "visto": "ora-futura", "era": "len(trovate) > MASSIMO", "s": 2}
+{"prog": ".claude/hooks/ora-futura.py", "riga": 86, "tipo": "condizione rovesciata", "visto": "ora-futura", "era": "avanti > FINESTRA or PARTE.match(riga[m.end():])", "s": 1}
+{"prog": ".claude/hooks/ora-futura.py", "riga": 125, "tipo": "e/o scambiati", "visto": "ora-futura", "era": "(dati.get('tool_input') or {}).get('command') or ''", "s": 1}
+{"prog": ".claude/hooks/ora-futura.py", "riga": 97, "tipo": "risposta vuota", "visto": "ora-futura", "era": "return out", "s": 1}
+{"prog": ".claude/hooks/ora-futura.py", "riga": 86, "tipo": "e/o scambiati", "visto": "ora-futura", "era": "avanti > FINESTRA or PARTE.match(riga[m.end():])", "s": 1}
+{"prog": ".claude/hooks/riquadro-sessioni.py", "riga": 119, "tipo": "condizione rovesciata", "visto": "riquadro-sessioni", "era": "f.read() == testo", "s": 0}
+{"prog": ".claude/hooks/riquadro-sessioni.py", "riga": 197, "tipo": "confronto rovesciato", "visto": null, "era": "__name__ == \"__main__\"", "s": 0}
+{"prog": ".claude/hooks/riquadro-sessioni.py", "riga": 173, "tipo": "confronto rovesciato", "visto": "riquadro-sessioni", "era": "locale is None", "s": 0}
+{"prog": ".claude/hooks/riquadro-sessioni.py", "riga": 152, "tipo": "confronto rovesciato", "visto": "riquadro-sessioni", "era": "versione_di(testi[MANIFESTO]) != j[\"versione\"]", "s": 0}
+{"prog": ".claude/hooks/riquadro-sessioni.py", "riga": 77, "tipo": "condizione rovesciata", "visto": "riquadro-sessioni", "era": "isinstance(j, dict) and j.get(\"name\") == \"sessioni\" and numeri(j.get(\"version\"))", "s": 0}
+{"prog": ".claude/hooks/riquadro-sessioni.py", "riga": 77, "tipo": "risposta vuota", "visto": "riquadro-sessioni", "era": "return j[\"version\"] if isinstance(j, dict) and j.get(\"name\") == \"sessioni\" and numeri(j.get(\"version\")) else \"\"", "s": 0}
+{"prog": ".claude/hooks/file-vecchi.py", "riga": 62, "tipo": "risposta vuota", "visto": null, "era": "return gruppi, copie", "s": 1}
+{"prog": ".claude/hooks/file-vecchi.py", "riga": 194, "tipo": "passo saltato", "visto": "file-vecchi", "era": "trovati.append(caso)", "s": 1}
+{"prog": ".claude/hooks/file-vecchi.py", "riga": 116, "tipo": "condizione rovesciata", "visto": "file-vecchi", "era": "dentro(p, os.path.realpath(progetto)) or not dentro(p, '/tmp')", "s": 1}
+{"prog": ".claude/hooks/file-vecchi.py", "riga": 168, "tipo": "risposta vuota", "visto": "file-vecchi", "era": "return ('avviso|copia|%s|%s' % (cartella, impronta),\n                f'🕰️ Copia vecchia (E319): {cartella} {cosa}. File diversi: {elenco(diversi)}. Il comando è", "s": 1}
+{"prog": ".claude/hooks/file-vecchi.py", "riga": 144, "tipo": "confronto rovesciato", "visto": "file-vecchi", "era": "suo != nostro", "s": 1}
+{"prog": ".claude/hooks/file-vecchi.py", "riga": 67, "tipo": "e/o scambiati", "visto": null, "era": "copia and fonte", "s": 1}
+{"prog": ".claude/hooks/file-nuovi.py", "riga": 37, "tipo": "condizione rovesciata", "visto": null, "era": "not os.path.isabs(percorso)", "s": 1}
+{"prog": ".claude/hooks/file-nuovi.py", "riga": 104, "tipo": "passo saltato", "visto": null, "era": "g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\\n')", "s": 1}
+{"prog": ".claude/hooks/file-nuovi.py", "riga": 47, "tipo": "risposta vuota", "visto": null, "era": "return []", "s": 1}
+{"prog": ".claude/hooks/file-nuovi.py", "riga": 32, "tipo": "confronto rovesciato", "visto": "file-nuovi", "era": "rel not in DEL_KIT", "s": 0}
+{"prog": ".claude/hooks/file-nuovi.py", "riga": 57, "tipo": "condizione rovesciata", "visto": "file-nuovi", "era": "os.path.isdir(cartella)", "s": 1}
+{"prog": ".claude/hooks/file-nuovi.py", "riga": 51, "tipo": "passo saltato", "visto": "file-nuovi", "era": "nuovi.append(riga[3:].strip().strip('\"'))", "s": 1}
+{"prog": ".claude/hooks/giri-fermi.py", "riga": 93, "tipo": "passo saltato", "visto": "giri-fermi", "era": "print('GIRI FERMI (hook, C476 P13): ' + '\\n'.join(testo), file=sys.stderr)", "s": 1}
+{"prog": ".claude/hooks/giri-fermi.py", "riga": 89, "tipo": "condizione rovesciata", "visto": "giri-fermi", "era": "any(v['stato'] in gf.GUASTO for v in voci)", "s": 1}
+{"prog": ".claude/hooks/giri-fermi.py", "riga": 105, "tipo": "passo saltato", "visto": null, "era": "g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\\n')", "s": 1}
+{"prog": ".claude/hooks/giri-fermi.py", "riga": 33, "tipo": "passo saltato", "visto": "giri-fermi", "era": "spec.loader.exec_module(modulo)", "s": 1}
+{"prog": ".claude/hooks/giri-fermi.py", "riga": 91, "tipo": "passo saltato", "visto": "giri-fermi", "era": "testo.append('Non chiudere il turno così: a turno chiuso nessuno riguarda. Riguarda tu fra poco '\n                     '(`python3 -I tools/giri-fermi.py`) o met", "s": 1}
+{"prog": ".claude/hooks/giri-fermi.py", "riga": 34, "tipo": "risposta vuota", "visto": "giri-fermi", "era": "return modulo", "s": 1}
+{"prog": ".claude/hooks/soglia-riassunto.py", "riga": 140, "tipo": "risposta vuota", "visto": null, "era": "return int((v.get(\"compactMetadata\") or {}).get(\"postTokens\") or 0)", "s": 1}
+{"prog": ".claude/hooks/soglia-riassunto.py", "riga": 139, "tipo": "condizione rovesciata", "visto": "soglia-riassunto", "era": "v.get(\"subtype\") == \"compact_boundary\"", "s": 1}
+{"prog": ".claude/hooks/soglia-riassunto.py", "riga": 57, "tipo": "e/o scambiati", "visto": "soglia-riassunto", "era": "V.get(\"finestra\") or 0", "s": 0}
+{"prog": ".claude/hooks/soglia-riassunto.py", "riga": 174, "tipo": "passo saltato", "visto": "soglia-riassunto", "era": "json.dump(nuovo_stato, f)", "s": 1}
+{"prog": ".claude/hooks/soglia-riassunto.py", "riga": 111, "tipo": "condizione rovesciata", "visto": "soglia-riassunto", "era": "not os.path.isdir(os.path.join(BASE, \".git\"))", "s": 1}
+{"prog": ".claude/hooks/soglia-riassunto.py", "riga": 88, "tipo": "condizione rovesciata", "visto": "soglia-riassunto", "era": "os.path.exists(p)", "s": 0}
+{"prog": ".claude/hooks/turno-breve.py", "riga": 77, "tipo": "confronto rovesciato", "visto": "turno-breve", "era": "modo == 'stop'", "s": 0}
+{"prog": ".claude/hooks/turno-breve.py", "riga": 67, "tipo": "e/o scambiati", "visto": "turno-breve", "era": "os.environ.get('TURNO_MINUTI') or SOGLIA", "s": 0}
+{"prog": ".claude/hooks/turno-breve.py", "riga": 101, "tipo": "condizione rovesciata", "visto": "turno-breve", "era": "riga", "s": 0}
+{"prog": ".claude/hooks/turno-breve.py", "riga": 29, "tipo": "e/o scambiati", "visto": null, "era": "os.environ.get('TURNO_TMP') or tempfile.gettempdir()", "s": 1}
+{"prog": ".claude/hooks/turno-breve.py", "riga": 84, "tipo": "e/o scambiati", "visto": "turno-breve", "era": "durata >= soglia and adesso - m.get('avvisato', 0) >= RIPETI * 60", "s": 0}
+{"prog": ".claude/hooks/turno-breve.py", "riga": 44, "tipo": "condizione rovesciata", "visto": "turno-breve", "era": "os.path.exists(segno)", "s": 1}
+{"prog": "tools/giri-fermi.py", "riga": 171, "tipo": "e/o scambiati", "visto": "giri-fermi", "era": "'push' not in messaggio or len(pezzi) < 5 or not pezzi[-2].isdigit() or set(pezzi[0]) == {'0'}", "s": 1}
+{"prog": "tools/giri-fermi.py", "riga": 133, "tipo": "confronto rovesciato", "visto": "giri-fermi", "era": "i < len(modello)", "s": 1}
+{"prog": "tools/giri-fermi.py", "riga": 93, "tipo": "condizione rovesciata", "visto": "giri-fermi", "era": "not corpo or corpo.startswith('#')", "s": 1}
+{"prog": "tools/giri-fermi.py", "riga": 232, "tipo": "confronto rovesciato", "visto": "giri-fermi", "era": "ora_di(g['created_at']) >= limite", "s": 1}
+{"prog": "tools/giri-fermi.py", "riga": 260, "tipo": "confronto rovesciato", "visto": null, "era": "v['stato'] != 'NON NATO'", "s": 1}
+{"prog": "tools/giri-fermi.py", "riga": 180, "tipo": "risposta vuota", "visto": "giri-fermi", "era": "return comando('git', 'diff', '--name-only', prima, dopo).split()", "s": 1}
+{"prog": "tools/giri-fermi.py", "riga": 116, "tipo": "confronto rovesciato", "visto": "giri-fermi", "era": "rientro == 4", "s": 1}
+{"prog": "tools/giri-fermi.py", "riga": 329, "tipo": "passo saltato", "visto": "giri-fermi", "era": "out.append(f\"  Rilancia ADESSO a mano, UNA volta: actions_run_trigger · method run_workflow · workflow_id \"\n                       f\"{v['flusso']} · ref {(g or ", "s": 1}
+{"prog": "tools/giri-fermi.py", "riga": 366, "tipo": "risposta vuota", "visto": "giri-fermi", "era": "return ramo, flussi, attesi_da(spinte(ramo, adesso), flussi, ramo)", "s": 1}
+{"prog": "tools/giri-fermi.py", "riga": 114, "tipo": "confronto rovesciato", "visto": "giri-fermi", "era": "rientro == 6", "s": 1}
+{"prog": ".claude/hooks/file-snelli.py", "riga": 127, "tipo": "condizione rovesciata", "visto": "file-snelli", "era": "prima is None", "s": 0}
+{"prog": ".claude/hooks/file-snelli.py", "riga": 92, "tipo": "condizione rovesciata", "visto": "file-snelli", "era": "rel in detti['file']", "s": 1}
+{"prog": ".claude/hooks/file-snelli.py", "riga": 85, "tipo": "condizione rovesciata", "visto": "file-snelli", "era": "rel not in elenco", "s": 1}
+{"prog": ".claude/hooks/file-snelli.py", "riga": 130, "tipo": "passo saltato", "visto": "file-snelli", "era": "avvisi.append(f'{rel}: {recenti} lezioni in «{titolo[3:]}», tetto {massimo}: le doppie o già fatte '\n                          'rispettare da un hook vanno in d", "s": 0}
+{"prog": ".claude/hooks/file-snelli.py", "riga": 48, "tipo": "risposta vuota", "visto": "file-snelli", "era": "return [(r[0], int(r[1]), int(r[2]) if len(r) > 2 else 0) for r in righe]", "s": 0}
+{"prog": ".claude/hooks/file-snelli.py", "riga": 41, "tipo": "risposta vuota", "visto": "file-snelli", "era": "return n", "s": 0}
+{"prog": ".claude/hooks/controlla-js.py", "riga": 35, "tipo": "e/o scambiati", "visto": "controlla-js", "era": "relativo == z or (z.endswith('/') and relativo.startswith(z))", "s": 0}
+{"prog": ".claude/hooks/controlla-js.py", "riga": 30, "tipo": "e/o scambiati", "visto": "controlla-js", "era": "'/node_modules/' in '/' + relativo or '/dist/' in '/' + relativo", "s": 0}
+{"prog": ".claude/hooks/controlla-js.py", "riga": 95, "tipo": "passo saltato", "visto": "controlla-js", "era": "sys.exit(main())", "s": 0}
+{"prog": ".claude/hooks/controlla-js.py", "riga": 35, "tipo": "e/o scambiati", "visto": "controlla-js", "era": "z.endswith('/') and relativo.startswith(z)", "s": 0}
+{"prog": ".claude/hooks/controlla-js.py", "riga": 93, "tipo": "confronto rovesciato", "visto": "controlla-js", "era": "__name__ == '__main__'", "s": 0}
+{"prog": ".claude/hooks/controlla-js.py", "riga": 79, "tipo": "e/o scambiati", "visto": "controlla-js", "era": "esito.stdout or '[]'", "s": 1}
+{"prog": ".claude/hooks/controlla-nuova-sessione.py", "riga": 113, "tipo": "confronto rovesciato", "visto": "controlla-nuova-sessione", "era": "impegno != 'low'", "s": 1}
+{"prog": ".claude/hooks/controlla-nuova-sessione.py", "riga": 113, "tipo": "e/o scambiati", "visto": null, "era": "not impegno and SEGNO_SENZA_IMPEGNO in testo", "s": 1}
+{"prog": ".claude/hooks/controlla-nuova-sessione.py", "riga": 115, "tipo": "confronto rovesciato", "visto": "controlla-nuova-sessione", "era": "motore != (mio_motore or MOTORE)", "s": 1}
+{"prog": ".claude/hooks/controlla-nuova-sessione.py", "riga": 40, "tipo": "confronto rovesciato", "visto": "controlla-nuova-sessione", "era": "'\"assistant\"' not in r", "s": 1}
+{"prog": ".claude/hooks/controlla-nuova-sessione.py", "riga": 124, "tipo": "e/o scambiati", "visto": "controlla-nuova-sessione", "era": "impegno and mio_impegno and impegno != mio_impegno", "s": 1}
+{"prog": ".claude/hooks/controlla-nuova-sessione.py", "riga": 100, "tipo": "e/o scambiati", "visto": null, "era": "rev or \"vuoto\"", "s": 1}
+{"prog": ".claude/hooks/nastro-check.py", "riga": 69, "tipo": "condizione rovesciata", "visto": "nastro-check", "era": "isinstance(contenuto, list)", "s": 0}
+{"prog": ".claude/hooks/nastro-check.py", "riga": 130, "tipo": "condizione rovesciata", "visto": "nastro-check", "era": "not riga and os.path.isfile(os.path.join(progetto, 'casa', 'elenco.txt'))", "s": 0}
+{"prog": ".claude/hooks/nastro-check.py", "riga": 111, "tipo": "e/o scambiati", "visto": null, "era": "dati.get('session_id') or ''", "s": 1}
+{"prog": ".claude/hooks/nastro-check.py", "riga": 138, "tipo": "passo saltato", "visto": "nastro-check", "era": "cosa.append(f'aggiorna in docs/DA-FARE.md la sezione «{NASTRO}» (3 righe): «🚀 Online: v<N> · <segno e catena> · '\n                    f'{giorno} <ora> · <3 paro", "s": 0}
+{"prog": ".claude/hooks/nastro-check.py", "riga": 125, "tipo": "e/o scambiati", "visto": "nastro-check", "era": "not strumenti or not any(unisce(n, i) for n, i in strumenti)", "s": 0}
+{"prog": ".claude/hooks/nastro-check.py", "riga": 111, "tipo": "risposta vuota", "visto": "nastro-check", "era": "return m.ferma('nastro-check', testo, str(dati.get('session_id') or ''))", "s": 0}
+{"prog": ".claude/hooks/workflow-mario.py", "riga": 59, "tipo": "e/o scambiati", "visto": "workflow-mario", "era": "a.get('origin') or {}", "s": 0}
+{"prog": ".claude/hooks/workflow-mario.py", "riga": 110, "tipo": "confronto rovesciato", "visto": "workflow-mario", "era": "dati.get('tool_name') not in (None, 'Workflow')", "s": 0}
+{"prog": ".claude/hooks/workflow-mario.py", "riga": 125, "tipo": "condizione rovesciata", "visto": "workflow-mario", "era": "__name__ == '__main__'", "s": 0}
+{"prog": ".claude/hooks/workflow-mario.py", "riga": 72, "tipo": "e/o scambiati", "visto": "workflow-mario", "era": "not testo or any(segno in testo[:400] for segno in NON_MARIO)", "s": 0}
+{"prog": ".claude/hooks/workflow-mario.py", "riga": 57, "tipo": "condizione rovesciata", "visto": "workflow-mario", "era": "voce.get('type') == 'attachment'", "s": 0}
+{"prog": ".claude/hooks/workflow-mario.py", "riga": 47, "tipo": "e/o scambiati", "visto": "workflow-mario", "era": "isinstance(b, dict) and b.get('type') == 'tool_result'", "s": 0}
+{"prog": "tools/pacco.py", "riga": 199, "tipo": "condizione rovesciata", "visto": "pacco", "era": "not 1 <= p[1] <= tot", "s": 0}
+{"prog": "tools/pacco.py", "riga": 295, "tipo": "condizione rovesciata", "visto": "pacco", "era": "arg.cosa == \"fai\"", "s": 0}
+{"prog": "tools/pacco.py", "riga": 241, "tipo": "risposta vuota", "visto": "pacco", "era": "return fuori", "s": 0}
+{"prog": "tools/pacco.py", "riga": 103, "tipo": "confronto rovesciato", "visto": "pacco", "era": "c + -(-c // RIGA) > spazio", "s": 0}
+{"prog": "tools/pacco.py", "riga": 109, "tipo": "condizione rovesciata", "visto": "pacco", "era": "nuovo == tot", "s": 0}
+{"prog": "tools/pacco.py", "riga": 269, "tipo": "e/o scambiati", "visto": "pacco", "era": "not arg.sovrascrivi or not os.path.isfile(meta)", "s": 1}
+{"prog": ".claude/hooks/regole-prove.py", "riga": 61, "tipo": "risposta vuota", "visto": "regole-prove", "era": "return bool(SCRIVE_REGOLE.search(str(ingresso.get('file_path') or '')))", "s": 1}
+{"prog": ".claude/hooks/regole-prove.py", "riga": 144, "tipo": "passo saltato", "visto": null, "era": "g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\\n')", "s": 1}
+{"prog": ".claude/hooks/regole-prove.py", "riga": 63, "tipo": "risposta vuota", "visto": "regole-prove", "era": "return bool(GIT_CAMBIA.search(comando) or (SCRIVE_REGOLE.search(comando) and SCRITTURA.search(comando)))", "s": 1}
+{"prog": ".claude/hooks/regole-prove.py", "riga": 138, "tipo": "confronto rovesciato", "visto": "regole-prove", "era": "__name__ == '__main__'", "s": 0}
+{"prog": ".claude/hooks/regole-prove.py", "riga": 39, "tipo": "confronto rovesciato", "visto": "regole-prove", "era": "fcntl is None", "s": 0}
+{"prog": ".claude/hooks/regole-prove.py", "riga": 118, "tipo": "e/o scambiati", "visto": "regole-prove", "era": "os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()", "s": 0}
+{"prog": ".claude/hooks/workflow-motore.py", "riga": 143, "tipo": "e/o scambiati", "visto": "workflow-motore", "era": "massimo and not chiave(opz, 'effort')", "s": 0}
+{"prog": ".claude/hooks/workflow-motore.py", "riga": 42, "tipo": "condizione rovesciata", "visto": "workflow-motore", "era": "ch == '/' and s.startswith('//', i)", "s": 0}
+{"prog": ".claude/hooks/workflow-motore.py", "riga": 73, "tipo": "confronto rovesciato", "visto": "workflow-motore", "era": "ch == '\\\\'", "s": 0}
+{"prog": ".claude/hooks/workflow-motore.py", "riga": 213, "tipo": "confronto rovesciato", "visto": "workflow-motore", "era": "d.get('tool_name') != 'Workflow'", "s": 0}
+{"prog": ".claude/hooks/workflow-motore.py", "riga": 77, "tipo": "condizione rovesciata", "visto": "workflow-motore", "era": "s.startswith('${', i)", "s": 0}
+{"prog": ".claude/hooks/workflow-motore.py", "riga": 66, "tipo": "confronto rovesciato", "visto": "workflow-motore", "era": "stato in '\\'\"'", "s": 0}
+{"prog": "tools/controlli-rotti.py", "riga": 35, "tipo": "risposta vuota", "visto": "controlli-rotti", "era": "return [f'.claude/settings.json non si legge ({e}): nessun controllo lavora']", "s": 0}
+{"prog": "tools/controlli-rotti.py", "riga": 70, "tipo": "condizione rovesciata", "visto": "controlli-rotti", "era": "__name__ == '__main__'", "s": 0}
+{"prog": "tools/controlli-rotti.py", "riga": 41, "tipo": "passo saltato", "visto": "controlli-rotti", "era": "fuori.append(f'{n}: il file manca')", "s": 0}
+{"prog": "tools/controlli-rotti.py", "riga": 70, "tipo": "confronto rovesciato", "visto": "controlli-rotti", "era": "__name__ == '__main__'", "s": 0}
+{"prog": "tools/controlli-rotti.py", "riga": 39, "tipo": "passo saltato", "visto": "controlli-rotti", "era": "compile(f.read(), n, 'exec')", "s": 0}
+{"prog": "tools/controlli-rotti.py", "riga": 53, "tipo": "passo saltato", "visto": "controlli-rotti", "era": "os.replace(log, os.path.join(progetto, '.git', VISTI))", "s": 0}
+{"prog": "tools/titolo.py", "riga": 95, "tipo": "passo saltato", "visto": "titolo", "era": "print(tg.segno_domande(base, tg.righe_aspetta(progetto), ha_chiesto, progetto) or base)", "s": 0}
+{"prog": "tools/titolo.py", "riga": 34, "tipo": "risposta vuota", "visto": "titolo", "era": "return tg", "s": 0}
+{"prog": "tools/titolo.py", "riga": 80, "tipo": "risposta vuota", "visto": "titolo", "era": "return errore('nessun titolo nel registro della chat: passa il titolo di adesso con --titolo \"<titolo>\"')", "s": 1}
+{"prog": "tools/titolo.py", "riga": 53, "tipo": "confronto rovesciato", "visto": "titolo", "era": "r > 0", "s": 0}
+{"prog": "tools/titolo.py", "riga": 71, "tipo": "confronto rovesciato", "visto": "titolo", "era": "' ' in segno", "s": 0}
+{"prog": "tools/titolo.py", "riga": 40, "tipo": "risposta vuota", "visto": null, "era": "return max(file, key=os.path.getmtime) if file else ''", "s": 1}
+{"prog": "tools/unisci-json.py", "riga": 32, "tipo": "confronto rovesciato", "visto": "unisci-json", "era": "chiave_o(b) == chiave_o(o)", "s": 0}
+{"prog": "tools/unisci-json.py", "riga": 48, "tipo": "confronto rovesciato", "visto": "unisci-json", "era": "chiave(x) not in in_o", "s": 0}
+{"prog": "tools/unisci-json.py", "riga": 87, "tipo": "e/o scambiati", "visto": "unisci-json", "era": "b is None or b is MANCA", "s": 0}
+{"prog": "tools/unisci-json.py", "riga": 30, "tipo": "confronto rovesciato", "visto": "unisci-json", "era": "chiave_o(a) == chiave_o(o)", "s": 0}
+{"prog": "tools/unisci-json.py", "riga": 88, "tipo": "passo saltato", "visto": null, "era": "print(f\"unisci-json: {p_a} e il loro non si leggono: lascio il nostro, da guardare (E325)\", file=sys.stderr)", "s": 1}
+{"prog": "tools/unisci-json.py", "riga": 39, "tipo": "confronto rovesciato", "visto": "unisci-json", "era": "v is not MANCA", "s": 0}
+{"prog": ".claude/hooks/artifact-salva.py", "riga": 76, "tipo": "condizione rovesciata", "visto": "artifact-salva", "era": "'con-account' not in valore and 'senza-account' not in valore", "s": 0}
+{"prog": ".claude/hooks/artifact-salva.py", "riga": 73, "tipo": "condizione rovesciata", "visto": "artifact-salva", "era": "'senza-account' in valore and 'provata-disconnessa' not in valore", "s": 0}
+{"prog": ".claude/hooks/artifact-salva.py", "riga": 66, "tipo": "condizione rovesciata", "visto": "artifact-salva", "era": "not dichiara and not USA.search(testo)", "s": 0}
+{"prog": ".claude/hooks/artifact-salva.py", "riga": 73, "tipo": "confronto rovesciato", "visto": "artifact-salva", "era": "'provata-disconnessa' not in valore", "s": 0}
+{"prog": ".claude/hooks/artifact-salva.py", "riga": 52, "tipo": "condizione rovesciata", "visto": "artifact-salva", "era": "str(ing.get('action') or 'publish') != 'publish' or ing.get('asset') or ing.get('type_url')", "s": 0}
+{"prog": ".claude/hooks/artifact-salva.py", "riga": 70, "tipo": "passo saltato", "visto": "artifact-salva", "era": "nega(MOTIVO)", "s": 0}
+{"prog": ".claude/hooks/numeri-doppi.py", "riga": 40, "tipo": "confronto rovesciato", "visto": "numeri-doppi", "era": "x not in dop", "s": 0}
+{"prog": ".claude/hooks/numeri-doppi.py", "riga": 72, "tipo": "risposta vuota", "visto": "numeri-doppi", "era": "return out", "s": 0}
+{"prog": ".claude/hooks/numeri-doppi.py", "riga": 28, "tipo": "passo saltato", "visto": null, "era": "s.loader.exec_module(g)", "s": 0}
+{"prog": ".claude/hooks/numeri-doppi.py", "riga": 84, "tipo": "passo saltato", "visto": "numeri-doppi", "era": "print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',\n                                                     'perm", "s": 0}
+{"prog": ".claude/hooks/numeri-doppi.py", "riga": 64, "tipo": "e/o scambiati", "visto": null, "era": "v.get('cosa') or v['file']", "s": 0}
+{"prog": ".claude/hooks/numeri-doppi.py", "riga": 94, "tipo": "passo saltato", "visto": "numeri-doppi", "era": "sys.exit(main())", "s": 0}
+{"prog": "tools/scegli-giro.py", "riga": 95, "tipo": "risposta vuota", "visto": "scegli-giro", "era": "return giri[0][:2] if giri else None", "s": 0}
+{"prog": "tools/scegli-giro.py", "riga": 64, "tipo": "confronto rovesciato", "visto": "scegli-giro", "era": "'self-hosted' in etichette", "s": 0}
+{"prog": "tools/scegli-giro.py", "riga": 265, "tipo": "condizione rovesciata", "visto": null, "era": "posto == 'locale' and sys.argv[1] in ('versione', 'urgenza')", "s": 0}
+{"prog": "tools/scegli-giro.py", "riga": 86, "tipo": "passo saltato", "visto": "scegli-giro", "era": "fuori.append((posto_di(j.get('labels')), (j.get('completed_at') or '')[:10],\n                              minuti_fra(j.get('started_at'), j.get('completed_at')", "s": 0}
+{"prog": "tools/scegli-giro.py", "riga": 224, "tipo": "condizione rovesciata", "visto": "scegli-giro", "era": "bs_ok and bs_restano >= (m['giorni'] * GIRI_AL_GIORNO + GIRI_DI_SCORTA) * durata['blacksmith']", "s": 0}
+{"prog": "tools/scegli-giro.py", "riga": 95, "tipo": "condizione rovesciata", "visto": "scegli-giro", "era": "giri", "s": 0}
+{"prog": ".claude/hooks/chiave-ambiente.py", "riga": 51, "tipo": "condizione rovesciata", "visto": "chiave-ambiente", "era": "os.path.exists(segno)", "s": 0}
+{"prog": ".claude/hooks/chiave-ambiente.py", "riga": 30, "tipo": "confronto rovesciato", "visto": "chiave-ambiente", "era": "'get_environment' not in riga", "s": 0}
+{"prog": ".claude/hooks/chiave-ambiente.py", "riga": 34, "tipo": "e/o scambiati", "visto": "chiave-ambiente", "era": "blocco.get('name') or ''", "s": 0}
+{"prog": ".claude/hooks/chiave-ambiente.py", "riga": 60, "tipo": "passo saltato", "visto": "chiave-ambiente", "era": "print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',\n                                             'permissionDe", "s": 0}
+{"prog": ".claude/hooks/chiave-ambiente.py", "riga": 48, "tipo": "e/o scambiati", "visto": "chiave-ambiente", "era": "dati.get('session_id') or 'senza'", "s": 0}
+{"prog": ".claude/hooks/chiave-ambiente.py", "riga": 32, "tipo": "e/o scambiati", "visto": "chiave-ambiente", "era": "json.loads(riga).get('message') or {}", "s": 0}
+{"prog": ".claude/hooks/fermo-fable.py", "riga": 43, "tipo": "risposta vuota", "visto": "fermo-fable", "era": "return next((n for n in ('fable', 'opus', 'sonnet', 'haiku') if n in m), '')", "s": 0}
+{"prog": ".claude/hooks/fermo-fable.py", "riga": 126, "tipo": "confronto rovesciato", "visto": "fermo-fable", "era": "modo == 'avvio'", "s": 0}
+{"prog": ".claude/hooks/fermo-fable.py", "riga": 50, "tipo": "passo saltato", "visto": null, "era": "f.seek(max(0, os.path.getsize(f.name) - 300_000))", "s": 0}
+{"prog": ".claude/hooks/fermo-fable.py", "riga": 43, "tipo": "confronto rovesciato", "visto": "fermo-fable", "era": "n in m", "s": 0}
+{"prog": ".claude/hooks/fermo-fable.py", "riga": 55, "tipo": "condizione rovesciata", "visto": "fermo-fable", "era": "'\"assistant\"' not in r", "s": 0}
+{"prog": ".claude/hooks/fermo-fable.py", "riga": 93, "tipo": "risposta vuota", "visto": null, "era": "return trovato", "s": 0}
+{"prog": "tools/pulizia-kit.py", "riga": 67, "tipo": "confronto rovesciato", "visto": "nuova-regola", "era": "STORIA.search(rel) is not None", "s": 0}
+{"prog": "tools/pulizia-kit.py", "riga": 86, "tipo": "e/o scambiati", "visto": "nuova-regola", "era": "git(\"log\", \"-1\", \"--format=%cs\", \"--\", rel).strip() or \"mai nel registro\"", "s": 0}
+{"prog": "tools/pulizia-kit.py", "riga": 39, "tipo": "condizione rovesciata", "visto": "nuova-regola", "era": "FUORI.search(rel)", "s": 0}
+{"prog": "tools/pulizia-kit.py", "riga": 20, "tipo": "risposta vuota", "visto": "nuova-regola", "era": "return subprocess.run([\"git\", *a], cwd=RADICE, capture_output=True, text=True).stdout", "s": 0}
+{"prog": "tools/pulizia-kit.py", "riga": 56, "tipo": "passo saltato", "visto": "nuova-regola", "era": "impronte.setdefault(hashlib.sha1(dati).hexdigest(), []).append(rel)", "s": 0}
+{"prog": "tools/pulizia-kit.py", "riga": 30, "tipo": "risposta vuota", "visto": "nuova-regola", "era": "return dati, dati.decode(\"utf-8\")", "s": 0}
+{"prog": "tools/cerca-regola.py", "riga": 71, "tipo": "confronto rovesciato", "visto": "cerca-regola", "era": "__name__ == \"__main__\"", "s": 0}
+{"prog": "tools/cerca-regola.py", "riga": 23, "tipo": "condizione rovesciata", "visto": null, "era": "os.path.isfile(p) and p not in visti", "s": 0}
+{"prog": "tools/cerca-regola.py", "riga": 62, "tipo": "passo saltato", "visto": null, "era": "print(f\"Nessuna regola con {', '.join(parole)}: la regola è nuova (controlla anche un sinonimo).\")", "s": 0}
+{"prog": "tools/cerca-regola.py", "riga": 55, "tipo": "condizione rovesciata", "visto": null, "era": "not m", "s": 0}
+{"prog": "tools/cerca-regola.py", "riga": 61, "tipo": "condizione rovesciata", "visto": null, "era": "not trovate", "s": 0}
+{"prog": "tools/cerca-regola.py", "riga": 39, "tipo": "passo saltato", "visto": "cerca-regola", "era": "out.append(f\"LAVORO APERTO sullo stesso tema: {os.path.relpath(p, RADICE)} · {testa[0].strip('# ').strip()}\")", "s": 0}
+{"prog": "tools/gemello-token.py", "riga": 945, "tipo": "passo saltato", "visto": null, "era": "print('(giorni di dati: %.2f; ipotesi di ognuno con --scenario <nome>)' % G['giorni'])", "s": 0}
+{"prog": "tools/gemello-token.py", "riga": 389, "tipo": "condizione rovesciata", "visto": "gemello-token", "era": "soglia is None", "s": 0}
+{"prog": "tools/gemello-token.py", "riga": 887, "tipo": "passo saltato", "visto": null, "era": "print('fine turno respinti: %d · chiamate in più %d · %s $ · per hook %s' % (b['n'], b['chiamate'], usd(b['usd']), b['per_hook']))", "s": 0}
+{"prog": "tools/gemello-token.py", "riga": 560, "tipo": "risposta vuota", "visto": null, "era": "return out", "s": 0}
+{"prog": "tools/gemello-token.py", "riga": 282, "tipo": "passo saltato", "visto": "gemello-token", "era": "dl.append(e['delta'])", "s": 0}
+{"prog": "tools/gemello-token.py", "riga": 190, "tipo": "e/o scambiati", "visto": "gemello-token", "era": "cm.get('preTokens') or 0", "s": 0}
+{"prog": "tools/gemello-token.py", "riga": 639, "tipo": "confronto rovesciato", "visto": null, "era": "e['stop_reason'] == 'tool_use'", "s": 0}
+{"prog": "tools/gemello-token.py", "riga": 838, "tipo": "passo saltato", "visto": null, "era": "a[2].add(e['chi'])", "s": 0}
+{"prog": "tools/gemello-token.py", "riga": 603, "tipo": "e/o scambiati", "visto": "gemello-token", "era": "ered or maxe", "s": 0}
+{"prog": "tools/gemello-token.py", "riga": 153, "tipo": "e/o scambiati", "visto": "gemello-token", "era": "u.get('input_tokens') or 0", "s": 0}
+{"prog": ".claude/hooks/avvio-check.py", "riga": 1502, "tipo": "risposta vuota", "visto": "avvio-check", "era": "return risultato", "s": 5}
+{"prog": ".claude/hooks/avvio-check.py", "riga": 64, "tipo": "e/o scambiati", "visto": "avvio-check", "era": "os.environ.get(\"AVVIO_ATTESE\") or \"0 3 6 10\"", "s": 127}
+{"prog": ".claude/hooks/avvio-check.py", "riga": 726, "tipo": "condizione rovesciata", "visto": "avvio-check", "era": "nome not in pronte", "s": 29}
+{"prog": ".claude/hooks/avvio-check.py", "riga": 1451, "tipo": "condizione rovesciata", "visto": "avvio-check", "era": "len(cosa) <= 90", "s": 28}
