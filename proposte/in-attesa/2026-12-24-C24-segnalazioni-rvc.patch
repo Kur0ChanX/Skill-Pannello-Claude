@@ -1,0 +1,194 @@
+diff --git a/.claude/hooks/aiutanti.py b/.claude/hooks/aiutanti.py
+index bee2ed33..c1c7dd88 100644
+--- a/.claude/hooks/aiutanti.py
++++ b/.claude/hooks/aiutanti.py
+@@ -30,6 +30,12 @@ MOTIVO = ('Aiutante generico senza motore scelto: prenderebbe quello della chat
+ 
+ RICERCA = re.compile(r'web_search|web_fetch|WebSearch|WebFetch|Parallel[_ ]?Search|ricerc\w*\s+(?:sul\s+|su\s+|nel\s+)?web\b'
+                      r'|\bsul\s+web\b', re.I)
++# C24-zv (RVC Main r170, 24/12): «niente ricerche sul web», «non usare WebSearch né WebFetch» è un divieto, non una ricerca: si toglie prima
++# di guardare. Fra il «niente» e il web solo verbi e parole corte: «mai a memoria: cerca sul web» resta una ricerca.
++_WEB = r"[`'\"«(]*(?:ricerc\w*\s+(?:sul\s+|su\s+|nel\s+)?web\b|sul\s+web\b|\w*(?:web_?search|web_?fetch|Parallel[_ ]?Search)\w*)[`'\"»)]*"
++_CORTE = (r'(?:fare|fai|far|farai|usare|usa|usarl\w+|cercar\w*|cerca|verific\w+|controll\w+|legg\w+|apri\w*|andare|vai|lanciare|altre|nuove|'
++          r'strument\w+|pagine|di|da|la|le|il|lo|gli|un|una|e|né|o)')
++DIVIETO = re.compile(rf"\b(?:niente|nessun[ao]?|mai|senza|non|vietat[eaio]|divieto\s+di)\s+(?:{_CORTE}\s+){{0,4}}{_WEB}(?:\s*(?:,|/|·|né|e|o)\s*{_WEB})*", re.I)
+ LEGGERI = ('sonnet', 'haiku')
+ PIENI = {'high', 'xhigh', 'max'}
+ MOTORE_DEL_TIPO = {'cercatore': 'sonnet', 'analista': 'opus'}
+@@ -67,7 +73,8 @@ def ricerca_debole(i, registro=''):
+     """→ il difetto di un aiutante di ricerca sul web (motore leggero o sotto quello della chat, pensiero basso),
+     '' se va bene. `registro`: il .jsonl della chat, per sapere il suo motore (sennò il confronto si salta)."""
+     tipo = str(i.get('subagent_type') or '').strip()
+-    if tipo == 'fork' or not RICERCA.search(str(i.get('prompt') or '') + ' ' + str(i.get('description') or '')):
++    testo = str(i.get('prompt') or '') + ' · ' + str(i.get('description') or '')
++    if tipo == 'fork' or not RICERCA.search(DIVIETO.sub(' ', testo)):
+         return ''
+     motore = str(i.get('model') or '').strip().lower() or MOTORE_DEL_TIPO.get(tipo, '')
+     if any(x in motore for x in LEGGERI):
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 781db4e9..cda6228d 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -110,6 +110,11 @@ ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
+ DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)])")
+ SVEGLIA_NOMI = ("mcp__claude-code-remote__send_later",)
+ SVEGLIA_VIA = "mcp__claude-code-remote__delete_trigger"
++# C24-zt (NZXT r33 e Concierge r52 di RVC, 23-24/12): una chat nata da troppe chat in fila («lineage depth 8 (limit 8)») non può mettersi
++# sveglie, la piattaforma le rifiuta sempre. Visto il rifiuto, in quella chat la sveglia non si chiede più.
++RIFIUTO = re.compile(r"lineage[ _]depth", re.I)
++SENZA_SVEGLIA = ("in questa chat la sveglia non si può mettere (la piattaforma la rifiuta): lavora nello stesso turno finché c'è lavoro libero, "
++                 "poi a Mario una riga: per farmi continuare scrivi «vai avanti»")
+ SFONDO_NOMI = ("Workflow", "Monitor")
+ AIUTANTI = ("Agent", "Task")
+ FINITO = re.compile(r"<status>\s*(?:completed|failed|killed|stopped|cancell?ed|error)", I)
+@@ -413,6 +418,8 @@ def e_la_sveglia(dati):
+     f = file_memoria(dati)
+     s = memoria(dati, f) if f else None
+     if s and acceso(s, adesso()) and not s.get("in_attesa") and voce_del_piano(dati) != "":
++        if s.get("senza_sveglia"):
++            return f"\n\n{SEGNO} acceso: {SENZA_SVEGLIA}."
+         return f"\n\n{SEGNO} acceso: PRIMA del messaggio la sveglia (send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»)."
+     return ""
+ 
+@@ -488,12 +495,15 @@ def su_prompt(dati):
+     elif quale == "breve":
+         di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))}: "
+            + (f"{aperti} lavori in sottofondo ancora aperti, niente sveglia." if aperti
++              else SENZA_SVEGLIA + "." if n.get("senza_sveglia")
+               else "metti la sveglia (send_later, delay_minutes 1) prima del messaggio finale, se tools/fine-turno.py la chiede."), giorno)
+     elif quale and aperti:  # C19 T1bis P8 (F3): come lo Stop, niente sveglia
+         di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
+            f"{aperti} lavori in sottofondo ancora aperti (aiutanti o comandi): niente sveglia finché "
+            f"non finiscono, la loro notifica fa ripartire il turno. Domande di Mario, ❓ e 👉 restano in "
+            f"sospeso: vai avanti col lavoro che non ne dipende.", giorno)
++    elif quale and n.get("senza_sveglia"):
++        di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}): {SENZA_SVEGLIA}.", giorno)
+     elif quale:
+         di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
+            f"Finito un pezzo: PRIMA del messaggio finale metti la sveglia "
+@@ -661,6 +671,9 @@ def conta(dati, s, ora):
+                 if not isinstance(x, dict) or x.get("type") != "tool_result":
+                     continue
+                 tid = x.get("tool_use_id")
++                if tid in sveglie and RIFIUTO.search(testo_di(x.get("content"))):  # rifiutata per sempre (C24-zt)
++                    s["senza_sveglia"] = True
++                    sveglie.pop(tid)
+                 if tid in lanci and x.get("is_error"):  # lancio rifiutato: niente in sottofondo (difetto E)
+                     lanci.pop(tid)
+                     aperti.pop(tid, None)
+@@ -741,7 +754,7 @@ def stato(dati, s, ora, voce, testi):
+     sfondo = bool(s.get("aperti") if motore is None else motore)
+     basta = aspetta_mario(testi) or bool(s.get("cercato"))
+     if voce or (voce is None and not basta):  # Mario 22/12 20:01: «prima fa tutto quello che non c'è bisogno che rispondo io»
+-        return LAVORA if sfondo else RIPARTE
++        return LAVORA if sfondo else FERMA if s.get("senza_sveglia") else RIPARTE
+     return FERMA if basta or sfondo else CERCA
+ 
+ 
+diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
+index 61880bda..00a5825b 100644
+--- a/.claude/hooks/scorta.py
++++ b/.claude/hooks/scorta.py
+@@ -447,6 +447,18 @@ def file_pericolosi(percorsi, base="HEAD", memoria=None):
+     return fuori
+ 
+ 
++def flusso_a_meta(p):
++    """C24-zu (RVC Main r168, 24/12): un workflow coi segni di un'unione a metà è un file rotto e GitHub segna un giro fallito a ogni push
++    della scorta (12 su 257 in RVC). Solo i workflow: negli altri file il lavoro a metà va salvato com'è."""
++    if not re.match(r"\.github/workflows/[^/]+\.ya?ml$", p):
++        return False
++    try:
++        with open(os.path.join(CWD, p), encoding="utf-8", errors="replace") as f:
++            return bool(segni_veri(f.read().splitlines()))
++    except OSError:
++        return False
++
++
+ NON_RIUSCITO = "CONTROLLO DELLE CHIAVI NON RIUSCITO"
+ 
+ 
+@@ -459,7 +471,9 @@ def lascia_fuori(gitdir, head, env):
+     elenco = git_nomi("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", head, env=env)
+     fatto, fuori = elenco is not None, {}
+     if fatto:
+-        fuori = file_pericolosi([p for p in elenco.split("\0") if p], head, os.path.join(gitdir, "scorta-guardati"))
++        toccati = [p for p in elenco.split("\0") if p]
++        fuori = file_pericolosi(toccati, head, os.path.join(gitdir, "scorta-guardati"))
++        fuori.update((p, "unione a metà: entra quando il conflitto è risolto") for p in toccati if p not in fuori and flusso_a_meta(p))
+     if fatto and fuori:  # due comandi in tutto, anche con migliaia di file (C24 D5)
+         albero = git_nomi("ls-tree", "-r", "-z", head)
+         fatto = albero is not None
+diff --git a/tools/test-aiutanti.py b/tools/test-aiutanti.py
+index b2af5dc9..ea2cea86 100644
+--- a/tools/test-aiutanti.py
++++ b/tools/test-aiutanti.py
+@@ -81,6 +81,9 @@ WEB = "Ricerca: carica mcp__Parallel_Search__web_search e leggi le pagine."
+ for i, nome in [(dict(subagent_type="cercatore", prompt=WEB), "cercatore (Sonnet) con ricerca sul web"),
+                 (dict(subagent_type="analista", model="sonnet", effort="max", prompt=WEB), "analista su Sonnet"),
+                 (dict(subagent_type="general-purpose", model="haiku", effort="high", prompt="fai una ricerca sul web"), "Haiku"),
++                *[(dict(subagent_type="cercatore", prompt=t), f"ricerca vera «{t}»") for t in (
++                    "Mai a memoria: cerca sul web.", "Non fermarti alla prima pagina, usa WebSearch.", "Niente aiutanti. Fai ricerche sul web.",
++                    "Niente ricerche sul web per i nomi; per i prezzi usa WebSearch.", "Non a memoria ma con una ricerca sul web.")],
+                 (dict(subagent_type="analista", model="opus", effort="medium", prompt=WEB), "Opus a pensiero medio"),
+                 (dict(subagent_type="analista", model="opus", prompt=WEB), "Opus senza pensiero scelto")]:
+     c, out = lancia(agente(**i))
+@@ -89,7 +92,11 @@ for i, nome in [(dict(subagent_type="analista", model="opus", effort="max", prom
+                 (dict(subagent_type="general-purpose", model="fable", effort="xhigh", prompt=WEB), "Fable extra"),
+                 (dict(subagent_type="analista", effort="high", prompt=WEB), "analista (Opus) alto"),
+                 (dict(subagent_type="fork", prompt=WEB), "fork (motore della chat)"),
+-                (dict(subagent_type="cercatore", prompt="conta le righe di docs/DA-FARE.md"), "cercatore senza web")]:
++                (dict(subagent_type="cercatore", prompt="conta le righe di docs/DA-FARE.md"), "cercatore senza web"),
++                # C24-zv (RVC Main r170, 24/12): un divieto scritto nel brief non è una ricerca
++                *[(dict(subagent_type="cercatore", prompt="Conta i file. " + t), f"divieto «{t}»") for t in (
++                    "Niente ricerche sul web.", "Mai ricerche sul web né studi.", "Non usare WebSearch né WebFetch.", "Senza cercare sul web, solo i file.",
++                    "NON verificarli sul web; elencali a parte.", "Vietate le ricerche sul web.", "Niente `web_search`, `web_fetch`.", "Non fare altre ricerche sul web.")]]:
+     c, out = lancia(agente(**i))
+     controlla(c == 0 and out.strip() == "", f"ricerca: {nome} → passa", out)
+ # «il motore selezionato»: il motore della chat si legge dal registro; un aiutante sotto di lui → fermato
+diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
+index 25ae0cb9..d44793ca 100644
+--- a/tools/test-da-solo.py
++++ b/tools/test-da-solo.py
+@@ -557,6 +557,17 @@ c = Chat(); c.mario(ON)
+ conta("9 sguardo", "J · sveglia con l'orario già passata: chiede", messa(c, ALLE, 10).stop(30) is True)
+ c = Chat(); c.mario(ON)
+ conta("9 sguardo", "J · sveglia rifiutata dalla piattaforma: chiede", messa(c, ALLE, None, err=True).stop(3) is True)
++# C24-zt (RVC, 23-24/12): in una chat nata da troppe chat in fila la sveglia è rifiutata sempre: mai chiederla di nuovo
++for err in (True, False):  # non si sa se la piattaforma lo segna come errore: vale in tutti e due i casi
++    c = Chat(); c.mario(ON)
++    c.aggiungi(dict(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="s1"), timestamp=ora(2)),
++               dict(RISULTATO("s1", "cannot create trigger: session is at lineage depth 8 (limit 8)", err), timestamp=ora(2)), riga("claude", "Pezzo fatto."))
++    conta("9 sguardo", f"zt · sveglia impossibile (errore: {err}): non ferma la fine del turno", c.stop(3) is False)
++    conta("9 sguardo", f"zt · sveglia impossibile (errore: {err}): la chat non riparte da sola, le domande a Mario escono", c.riparte(3) is False)
++    nota = detto_a(c, "vai avanti", 20)
++    conta("9 sguardo", f"zt · al messaggio dopo la nota non chiede la sveglia (errore: {err})", "send_later" not in nota and (not nota or "la piattaforma la rifiuta" in nota))
++    c.righe.append(riga("mario", "vai avanti", ts=ora(20), n=c.aumenta())); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Altro pezzo fatto."))
++    conta("9 sguardo", f"zt · turno dopo, senza sveglia: non ferma (errore: {err})", c.stop(25) is False)
+ c = Chat(); c.mario(ON)
+ conta("9 sguardo", "J · promemoria fra 2 giorni, oltre la fine del modo: non fa ripartire, chiede", messa(c, ALLE, 2880).stop(3) is True)
+ c = Chat(); c.mario(ON)
+diff --git a/tools/test-scorta-chiavi.py b/tools/test-scorta-chiavi.py
+index c6756d87..eaabea2f 100644
+--- a/tools/test-scorta-chiavi.py
++++ b/tools/test-scorta-chiavi.py
+@@ -200,6 +200,19 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+         return subprocess.run(['git', 'show', ':' + rel], cwd=r, capture_output=True, text=True, timeout=60,
+                               env=dict(ambiente, GIT_INDEX_FILE=os.path.join(tmp, 'indice-prova'))).stdout
+ 
++    # C24-zu (RVC Main r168, 24/12): un workflow coi segni di un'unione a metà fa segnare a GitHub un giro fallito a ogni scorta
++    meta = 'name: a\n<<<<<<< HEAD\non: push\n=======\non: workflow_dispatch\n>>>>>>> altro\n'
++    os.makedirs(os.path.join(r, '.github', 'workflows'), exist_ok=True)
++    casi = {'.github/workflows/a-meta.yml': meta, '.github/workflows/sano.yml': 'name: sano\non: workflow_dispatch\n', 'docs/a-meta.md': meta}
++    for p, testo in casi.items():
++        with open(os.path.join(r, p), 'w', encoding='utf-8') as f:
++            f.write(testo)
++    dentro, detto = giro()
++    controlla('.github/workflows/a-meta.yml' not in dentro and '.github/workflows/a-meta.yml (unione a metà' in detto, 'unione a metà: il workflow rotto resta fuori, e si dice', detto)
++    controlla({'.github/workflows/sano.yml', 'docs/a-meta.md'} <= dentro, 'unione a metà: il workflow sano e gli altri file entrano come sono', sorted(dentro))
++    for p in casi:
++        os.remove(os.path.join(r, p))
++
+     # C24 D1: un file del ramo rinominato e riempito con una chiave (git lo chiama «rinominato» e il filtro lo saltava)
+     os.rename(os.path.join(r, 'conf', '.env.sample'), os.path.join(r, 'conf', '.env'))
+     os.rename(os.path.join(r, 'docs', 'lungo.md'), os.path.join(r, 'docs', 'lungo2.md'))

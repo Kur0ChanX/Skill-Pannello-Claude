@@ -1,0 +1,117 @@
+From 52e944879c876d6e943d5dfdbd295a08689cb170 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 18:54:54 +0000
+Subject: [PATCH] =?UTF-8?q?Promesse=20con=20=C2=AB=F0=9F=A4=96=C2=BB,=20mi?=
+ =?UTF-8?q?nuti=20di=20GitHub=20in=20soldi=20(C24-z=2019,=20C24-zv,=20copi?=
+ =?UTF-8?q?a=20di=20lavoro)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .claude/hooks/promesse.py             | 12 ++++++++----
+ .claude/skills/minuti-github/SKILL.md |  3 ++-
+ docs/kit-progetto/REGOLE.md           |  2 +-
+ tools/test-promesse.py                |  8 ++++++++
+ 4 files changed, 19 insertions(+), 6 deletions(-)
+
+diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
+index 1c75f2be..91664dd7 100644
+--- a/.claude/hooks/promesse.py
++++ b/.claude/hooks/promesse.py
+@@ -30,6 +30,9 @@ import sys
+ DA_FARE = os.path.join('docs', 'DA-FARE.md')
+ FATTE = os.path.join('docs', 'DA-FARE-FATTE.md')
+ SEGNO = re.compile(r'👁\s*Lo vedi', re.I)  # 👁 da solo può avere altri significati (es. Visione)
++# Conflitto 19 (24/12): ciò che Mario non può vedere (prove, giri, codice) ha «🤖 Lo chiude Claude: <prova>», mai 👁 (skill `domande`, C558):
++# vale come voce della promessa, ma non sta nell'elenco delle cose da guardare nell'app
++SEGNO_MIO = re.compile(r'🤖\s*Lo chiude Claude:\s*\S', re.I)
+ SEGNO_FINITA = re.compile(r'👁\s*(?:Lo vedi|Visto)', re.I)
+ 
+ VERBI = (r'caricher|metter|far|porter|aggiunger|sistemer|corregger|pubblicher|mander|finir|rifar|preparer|rilancer'
+@@ -122,11 +125,11 @@ def aperte(progetto):
+     return voci_di(leggi(progetto, DA_FARE))
+ 
+ 
+-def voci_di(testo):
++def voci_di(testo, segno=SEGNO):
+     voci = []
+     for c in righe_tabelle(testo):
+         cosa = c[1] if len(c) > 1 else ''
+-        if not SEGNO.search(cosa):
++        if not segno.search(cosa):
+             continue
+         t, v = TITOLO.search(cosa), LO_VEDI.search(cosa)
+         voci.append({'n': c[0], 'titolo': (t.group(1) if t else cosa[:70]).strip(), 'dove': v.group('dove') if v else '',
+@@ -336,12 +339,13 @@ def stop(dati):
+         return 0
+     senza_esito(progetto, dati)
+     finale = dati.get('last_assistant_message') or (ultimo_testo(percorso) if os.path.isfile(percorso) else '')
+-    voci = aperte(progetto)
++    voci = aperte(progetto) + voci_di(leggi(progetto, DA_FARE), SEGNO_MIO)
+     frasi = [f for f in frasi_promesse(finale) if not gia_aperta(f, voci)]
+     if not frasi or gia_vista(progetto, frasi[0]):
+         return 0
+     if di_forma(f'Promessa a Mario senza voce 👁 in {DA_FARE} (C331): «{frasi[0]}». Nella sua voce (o in una nuova) scrivi '
+-          '«👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>», commit e push; poi chiudi il turno '
++          '«👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>» (o, se lui non la può vedere, «🤖 Lo chiude Claude: <prova>»), '
++          'commit e push; poi chiudi il turno '
+           'con UNA riga che non ripete il messaggio. Se non è una promessa, chiudi con una riga sola.', dati):
+         return 2
+     return 0
+diff --git a/.claude/skills/minuti-github/SKILL.md b/.claude/skills/minuti-github/SKILL.md
+index f6b55221..0c49942a 100644
+--- a/.claude/skills/minuti-github/SKILL.md
++++ b/.claude/skills/minuti-github/SKILL.md
+@@ -11,7 +11,7 @@ Quattro posti per le prove, ognuno con la sua bravura e i suoi limiti. GitHub no
+ |---|---|---|---|---|
+ | **PC di casa** (solo se è acceso ai giri: lo legge `scegli-giro.py`) | nessun minuto | — | **primo posto per versioni e urgenze** (C482) | spento, in pausa o occupato a lungo: si ripiega con `--senza-casa` (skill `pr` «Ordine dei posti») |
+ | **Blacksmith** (`blacksmith-2vcpu-ubuntu-2404`, acceso dal 24/10) | 3000 al mese, gratis | lo dice `scegli-giro.py` (media degli ultimi giri veri) | **giro completo delle versioni e urgenze** quando il PC di casa non lo prende (Mario #296 «1», E162): stesse prove di GitHub in metà tempo | niente segreti (i workflow coi segreti restano su GitHub); 4 vCPU = minuti doppi |
+-| **GitHub** (`ubuntu-latest`) | 2000 al mese (repo privato, solo di questo progetto) | come sopra (87 min il 10/11, C471) | **secondo parere del lunedì** (macchina più lenta = escono le prove instabili rare, più l'iPhone); versioni solo se Blacksmith è fermo o finito; sempre pubblicazione, anteprima, letture coi segreti | i minuti delle pubblicazioni vanno tenuti da parte (riserva) |
++| **GitHub** (`ubuntu-latest`) | 2000 al mese su Linux (repo privato, solo di questo progetto; in soldi 12 $, sotto) | come sopra (87 min il 10/11, C471) | **secondo parere del lunedì** (macchina più lenta = escono le prove instabili rare, più l'iPhone); versioni solo se Blacksmith è fermo o finito; sempre pubblicazione, anteprima, letture coi segreti | i minuti delle pubblicazioni vanno tenuti da parte (riserva) |
+ | **Contenitore di Claude** | illimitati, zero token mentre gira | ~35 min | prove della parte cambiata, prove rosse da rifare (`--repeat-each`), giro di riserva se fuori non c'è più niente | non è una macchina indipendente; occupa la sessione |
+ 
+ ## Come scelgo (ogni volta)
+@@ -24,6 +24,7 @@ Quattro posti per le prove, ognuno con la sua bravura e i suoi limiti. GitHub no
+ - Un giro fuori rosso: prima la prova rossa nel contenitore, mai rilanciare alla cieca (E22).
+ 
+ ## Oltre 2000 minuti di GitHub
++- **In soldi** (docs.github.com «Product usage included with each plan», letta il 24/12/2026): il compreso dei conti gratuiti è scritto come 12 $ al mese, non più in minuti. Su Linux 2-core (0,006 $ al minuto) sono gli stessi 2000 minuti: la regola resta. Gli altri computer li consumano prima: tariffa di quel computer (docs.github.com «Actions runner pricing») divisa per 0,006 = quanti minuti Linux vale un suo minuto. Nello stesso credito entrano anche altri prodotti di GitHub (es. la revisione automatica del codice). Repo pubblici: gratis. A credito finito si paga, salvo il tetto che ferma («Stop usage when budget limit is reached») o nessuna carta.
+ - Oltre 2000 nessuna prova sui computer di GitHub fino al 1° (un giro partito lì lo annullo appena lo vedo); Blacksmith e contenitore vanno avanti (E160). Tetto «Budgets and alerts» di Actions: 0 $ (Mario #295: «poi non più a pagamento tanto c'è black in supporto»). Al tetto si fermano anche pubblicazione e anteprima: la riserva per pubblicazioni e anteprime non si tocca mai.
+ - Carta (E528, C535): dal 24/11 sull'organizzazione NESSUNA carta (Mario: «non voglio più niente a pagamento»); tetto 0 $. Senza carta GitHub non addebita nulla: a 2000 minuti i giri lì si fermano fino al 1°. Se un giorno si paga un mese: la fattura arriva a fine ciclo (il 20 del mese dopo); la carta si toglie solo dopo «Last payment … successful».
+ - Avviso dei minuti oltre 2000: **una riga sola, una volta al giorno** (prima risposta della giornata), e di nuovo solo se scelgo un giro che costa soldi. Mai in testa a ogni messaggio (Mario #296: «questo è spam», E163).
+diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
+index ca704243..f0a05e34 100644
+--- a/docs/kit-progetto/REGOLE.md
++++ b/docs/kit-progetto/REGOLE.md
+@@ -41,7 +41,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
+ - Mai «funziona», «fatto», «scritto» o «salvato» senza prova (esito, uscita del comando, foto, commit), né «non è successo» senza una prova che lo possa vedere (`git log -p`, `git show`). Dico cosa ho provato e cosa no; le stime le chiamo stime, in minuti miei. **Ciò che si può fare subito non aspetta**: mai «domani» né orari miei. Una causa la dico solo quando un esperimento la conferma; prima è un'«ipotesi».
+ - Fatto davvero = provato come lo usa una persona vera (azione → risultato, anche sul telefono dell'altro), prove verdi in locale, foto o video approvati se cambia l'aspetto, `docs/DA-FARE.md` e novità aggiornati.
+ - **Allineamenti e simmetria**: grafica nuova o cambiata si MISURA prima della foto a Mario (`tools/allineamenti.mjs`), mai a occhio; i pezzi fuori centro voluti → skill `nuova-funzione` §4.
+-- **Promesse**: cosa detta a Mario al futuro = voce di `docs/DA-FARE.md` con «👁 Lo vedi» (hook `promesse.py`); la chiudo io con la prova nell'app (giro, foto); a Mario solo ciò che una macchina non vede.
++- **Promesse**: cosa detta a Mario al futuro = voce di `docs/DA-FARE.md` con «👁 Lo vedi», o «🤖» se non è nell'app (hook `promesse.py`); la chiudo io con la prova; a Mario solo ciò che una macchina non vede.
+ - File del lavoro e diario su GitHub appena scritti, anche con prove in corso; «scritto» o «salvato» solo con `git rev-parse HEAD` = `origin/<ramo>` (la scorta non conta).
+ - **Un posto solo per il lavoro**: `docs/lavori-in-corso/<C>.md` con le parole intere di Mario e le scelte in corsa, scritte subito; il prossimo passo IN CODA (dopo un riassunto il ponte mostra solo la coda); Da fare e diario: solo il rimando e la prima riga (copia intera: `archivio/messaggi-mario/`). Diario, punto esatto, firma e «salvato»: `tools/lavoro.py` (l'ora la mette lui).
+ - Chiavi e password mai in chat né nei file. Chiavi per un sito: modulo sicuro (`request_credential`), mai variabili d'ambiente; a ogni avvio e prima di salvarne una guardo l'ambiente: condiviso con l'organizzazione o non lo so → «⚠️ ATTENZIONE» a Mario.
+diff --git a/tools/test-promesse.py b/tools/test-promesse.py
+index 21033db8..8051d7e5 100644
+--- a/tools/test-promesse.py
++++ b/tools/test-promesse.py
+@@ -77,6 +77,14 @@ for frase in ("Caricherò l'inventario attuale della biancheria.", "Te lo mando
+     rc, err = stop("✅ FATTO\n" + frase)
+     controlla(rc == 2 and "DA-FARE.md" in err and "👁" in err, "promessa bloccata: " + frase, err)
+ 
++# Conflitto 19 (24/12): ciò che Mario non può vedere ha «🤖 Lo chiude Claude: <prova>»: vale come voce della promessa, senza prova no
++CASA = '# Da fare\n\n| N. | Cosa | Chi | Urgenza |\n|---|---|---|---|\n| C500 | **Archivio delle bollette spostato**. %s | Claude | adesso |\n'
++for segno, atteso in (('🤖 Lo chiude Claude: conteggio dei file prima e dopo', 0), ('🤖 Lo chiude Claude:', 2), ('In corso', 2)):
++    rc, err = stop("✅ FATTO\nStasera pubblico l'archivio delle bollette spostato.", da_fare=CASA % segno)
++    controlla(rc == atteso, f'promessa con una voce «{segno}»: uscita {atteso}', err)
++rc, testo = modo('--aperte', da_fare=CASA % '🤖 Lo chiude Claude: conteggio')
++controlla('C500' not in testo, 'una voce «🤖» non entra fra le cose da guardare nell\'app', testo)
++
+ # Secondo giro, niente Da fare → passa
+ controlla(stop("Caricherò l'inventario.", attivo=True)[0] == 0, "stop_hook_active")
+ controlla(stop("Caricherò l'inventario.", da_fare=None)[0] == 0, "progetto senza Da fare")
+-- 
+2.43.0
+

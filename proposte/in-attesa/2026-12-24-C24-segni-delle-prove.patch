@@ -1,0 +1,86 @@
+From a598c224e44dc4bd53c80dc11ba5e160ccea3680 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 18:53:10 +0000
+Subject: [PATCH] Le prove non lasciano segni nel progetto (C24-zr, copia di
+ lavoro)
+
+---
+ tools/test-prove-nel-finto.py | 39 ++++++++++++++++++++++++++++++-----
+ 1 file changed, 34 insertions(+), 5 deletions(-)
+
+diff --git a/tools/test-prove-nel-finto.py b/tools/test-prove-nel-finto.py
+index c1f61bcb..9af9ff10 100644
+--- a/tools/test-prove-nel-finto.py
++++ b/tools/test-prove-nel-finto.py
+@@ -5,6 +5,7 @@
+ # prova del kit può essere rossa per un file che è solo del progetto.
+ # Solo nella casa del kit. Uso: python3 -I tools/test-prove-nel-finto.py · 0 = verde, 1 = rosso.
+ import concurrent.futures
++import hashlib
+ import json
+ import os
+ import re
+@@ -105,6 +106,26 @@ def difese_sue(finto):
+     return [('tools/test-guardia.py (difese del progetto)', g) for g in guasti]
+ 
+ 
++# C24-zr (E102, 24/12: una prova chiamava la riparazione dell'avvio nel progetto vero e ci lasciava un segno falso, «ramo sbagliato» a
++# ogni messaggio): finite le prove il progetto è com'era. Restano solo l'elenco delle prove passate e quello dei file già guardati.
++RESTANO = {'.git/lavoro-prove.json', '.git/guardia-guardati'}
++
++
++def impronta(finto):
++    """→ {file: impronta} di tutto il progetto e del suo `.git`, senza ciò che cambia da sé (oggetti e registri di git, `__pycache__`)."""
++    visti = {}
++    for base, cartelle, nomi in os.walk(finto):
++        cartelle[:] = [c for c in cartelle if c != '__pycache__' and os.path.relpath(os.path.join(base, c), finto) not in ('.git/objects', '.git/logs')]
++        for n in nomi:
++            p = os.path.join(base, n)
++            try:
++                with open(p, 'rb') as f:
++                    visti[os.path.relpath(p, finto)] = hashlib.sha256(f.read()).hexdigest()
++            except OSError:
++                pass
++    return visti
++
++
+ def giro(radice, prove, difese=False):
+     """→ [(prova, ultima riga)] delle rosse nel progetto finto fatto da `radice`."""
+     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+@@ -114,9 +135,13 @@ def giro(radice, prove, difese=False):
+             return [('progetto finto', testo[-200:])]
+         ospite(finto, VECCHIO)
+         prove = [p for p in prove if os.path.isfile(os.path.join(finto, p))]
++        prima = impronta(finto)
+         with concurrent.futures.ThreadPoolExecutor(3) as gruppo:
+             esiti = list(gruppo.map(lambda p: lancia([sys.executable, '-I', p], finto), prove))
+-        return [(p, (t.splitlines() or [''])[-1][:200]) for p, (e, t) in zip(prove, esiti) if e] + (difese_sue(finto) + file_storti(finto) if difese else [])
++        rosse = [(p, (t.splitlines() or [''])[-1][:200]) for p, (e, t) in zip(prove, esiti) if e] + (difese_sue(finto) + file_storti(finto) if difese else [])
++        dopo = impronta(finto)
++        return rosse + [(p, 'una prova lascia un segno nel progetto dove gira (file nuovo, cambiato o tolto)')
++                        for p in sorted(prima.keys() | dopo.keys()) if prima.get(p) != dopo.get(p) and p not in RESTANO]
+ 
+ 
+ # righe «- GG/MM/AAAA HH:MM · …», dalla più nuova: la seconda è l'uscita prima di quella in corso
+@@ -143,10 +168,14 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+         f.write('\nopen(os.path.join(QUI, "casa", "tolti.txt")).read()\n')
+     with open(os.path.join(copia, 'tools/test-nota-turno.py'), 'a', encoding='utf-8') as f:
+         f.write('\nimport os as _o\nassert not _o.path.exists(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "ospite.py"))\n')
++    with open(os.path.join(copia, 'tools/test-primo-messaggio.py'), encoding='utf-8') as f:
++        testo = f.read()
++    with open(os.path.join(copia, 'tools/test-primo-messaggio.py'), 'w', encoding='utf-8') as f:  # e una che lascia un segno in `.git`
++        f.write("import os as _s\nopen(_s.path.join(_s.path.dirname(_s.path.dirname(_s.path.abspath(__file__))), '.git', 'segno-finto'), 'w').close()\n" + testo)
+     guaste = ['tools/test-nota-turno.py', 'tools/test-primo-messaggio.py']
+     finta = giro(copia, guaste)
+-if sorted(p for p, _ in finta) != guaste:
+-    rosse.append(('guasto finto', 'una prova che legge casa/ o i file del progetto non è uscita rossa'))
+-    print('FALLITA: una prova che legge casa/ o i file del progetto doveva essere rossa nel progetto finto:', finta)
+-print(f'ERRORI: {len(rosse)}' if rosse else f'OK: {len(prove)} prove cambiate guardate nel progetto finto, più i 2 guasti finti')
++if sorted(p for p, _ in finta) != ['.git/segno-finto', *guaste]:
++    rosse.append(('guasto finto', 'una prova che legge casa/, legge i file del progetto o lascia un segno non è uscita rossa'))
++    print('FALLITA: una prova che legge casa/, legge i file del progetto o lascia un segno doveva uscire nel progetto finto:', finta)
++print(f'ERRORI: {len(rosse)}' if rosse else f'OK: {len(prove)} prove cambiate guardate nel progetto finto, più i 3 guasti finti')
+ sys.exit(1 if rosse else 0)
+-- 
+2.43.0
+
