@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-23 10:45 · 01WTjqUtM4X1
-b441 1  b440 foto  allegata  b439 1 controllati se ci sono buchi e ottimizzata
-
 ## 2026-12-23 15:47 · 01WTjqUtM4X1
 b 446 1
 
@@ -123,3 +120,6 @@ sì metti nel kit anche la correzione della pulizia notturna
 
 ## 2026-12-24 12:14 · 01WTjqUtM4X1
 prova
+
+## 2026-12-24 12:31 · 01WTjqUtM4X1
+(foto o file senza parole)
