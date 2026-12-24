@@ -9,9 +9,7 @@
 - Tutte insieme alle altre cinque proposte in attesa (prove pulite, ponte, dubbi, fine turno, scorta): 26 prove verdi su 26 fra quelle dei file toccati.
 - L'esecutore: 67 prove verdi su 67 fra quelle che nominano un file toccato.
 
-**Aggiornamento 24/12**: `2026-12-23-C24-fine-turno` è ora in `archivio/C24/rapporti/`; il suo posto l'ha preso `2026-12-24-C24-domande-1-2-3`. Questa patch va riprovata sopra quella.
-
-**Ordine**: questa patch si applica DOPO `2026-12-23-C24-fine-turno` (provato: sopra la sola fine-turno si applica, sulla base da sola no). Due file di prova, `test-domande-chiare.py` e `test-richieste.py`, li toccano tutte e due nello stesso punto: li ho uniti a mano (143 e 96 controlli verdi). Le 15 patch una per una, sulla base, restano in `archivio/C24/rapporti/f3-patch/per-file/`.
+**24/12**: riportata sopra le sei patch del Kit 130 (settima e ultima). Il codice entrava com'era; quattro file di prova uniti a mano: tenute le due parti, tolta la prova sulla ricevuta «📥» (scartata) e quella sui flussi veri (già tolta apposta col Kit 127). **Le 15 prove vanno rifatte** in questa forma: finché non sono verdi, non si applica.
 
 **Cosa cambia per le chat**: niente che si veda. Serve a non avere blocchi strani il giorno in cui arriva un nome particolare: caso raro, utilità bassa, rischio basso. È l'ultima della fila.
 **Resta**: `avvio-check.py:1169` corretta senza una prova sua; in `pulisci-scorte` il caso del ramo dal nome strano sul programma di prima non è stato raggiunto (cadeva prima, sul consumo); `fine-turno.py` con un ramo non UTF-8 può ancora cadere quando lo stampa (si vede, non tace); non toccate le `open(…, encoding='utf-8')` senza `errors=`; tre copie identiche di `del_kit()` nelle prove (servirebbe un file comune nuovo).
