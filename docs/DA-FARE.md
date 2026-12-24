@@ -18,6 +18,8 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 24/12 · 🛑 · 📒 Casa del Kit r90 · 📮 B461 · ❓ C24, nel kit ci sono due regole che si contraddicono: 1 · In stagione aspetto il tuo sì; fuori stagione pubblico da solo. Le correzioni urgenti esco (consiglio) · 2 · Pubblico sempre da solo, anche in stagione, appena tutto è verde
+- 24/12 · 🛑 · 📒 Casa del Kit r90 · 📮 B460 · ❓ C24, ogni notte un robot su GitHub toglie le copie di riserva che non servono più: 1 · Sì: entra nel primo kit che esce dopo la tua risposta (consiglio) · 2 · No, per ora resta com'è
 - 23/12 · 🧩 📗 Casa del Kit r56 · 📮 B432 · 👉 C17 (K20): SPA FATTA il 23/12 (riga incollata, kit a metà: 53 file); EdilCannas e Pronti in Tavola: riga incollata da Mario il 24/12 (detto alle 09:21); EdilCannas: Mario ha risposto 1 e 1, passo 5 fatto (foto 24/12 09:56), aspetta un suo messaggio («vai») per il passo 6 e un altro circa 10 minuti dopo; può rifare la domanda, perché il sì era per il Kit 125 e ora esce il 126 (stessa guardia): 1 · leggere cosa rispondono le due chat e dirmelo: chiusa quando tutte e due dicono «aggiornamento da solo acceso: sì» (altro account, da qui non si leggono)
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: caricare dal computer il plugin di prova (solo dal computer: dal telefono l'app apre i connettori, che sono un'altra cosa), `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 
