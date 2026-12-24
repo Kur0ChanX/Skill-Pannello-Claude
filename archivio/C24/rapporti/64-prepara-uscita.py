@@ -24,6 +24,7 @@ SI={
 if frase: SI['arrivo']=(quando,frase,'C24-t, C24 F3 e C19: il kit che torna indietro non tocca il lavoro della chat; chiavi nella scorta; foto lette (domanda B459).','installa-kit kit-aggiorna giro-momento-arrivo test-giro-arrivo scorta scorta-chiavi spreco-token')
 VECCHIE=subprocess.run(['git','apply','--numstat',R+'60-frasi-vecchie.patch'],cwd=copia,capture_output=True,text=True,check=True).stdout
 VECCHIE={r.split('\t')[2] for r in VECCHIE.splitlines()}|{'tools/scegli-giro.py','.claude/hooks/file-nuovi.py','tools/installa-kit.py','.claude/hooks/kit-check.py','tools/test-kit-check.py'}
+SI['pulizia-notte']=('24/12/2026 11:40','sì metti nel kit anche la correzione della pulizia notturna','C21-g: la pulizia notturna non perde messaggi né domande (domanda B460).','pulisci-scorte archivio-messaggi giro-rami')
 SI['frasi-vecchie']=('24/12/2026 10:58','vai avanti da solo e fai uscire il kit','C24-v: le informazioni vecchie nei testi del kit, corrette prima dell\'uscita.','')
 presi=set()
 for nome,(q,f,cosa,chiavi) in SI.items():

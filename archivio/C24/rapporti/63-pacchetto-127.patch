@@ -581,6 +581,22 @@ index e11ea2fd..dea887a7 100644
  - **E136** Permessi, profili, Visione, limiti: mai nelle righe `facile` delle Novità, solo in «Tutti i dettagli» (li vede solo lo sviluppatore).
 -- **E312** Push sul ramo-copia di una PR = nessun giro: `prove.yml` parte solo ad apertura o «pronta» (#146: un'ora persa ad aspettare). Dopo il push di una correzione: `actions_run_trigger run_workflow prove.yml` sul ramo-copia, poi `get_check_runs`.
 +- **E312** Push sul ramo-copia di una PR = nessun giro: `prove.yml` parte solo ad apertura o «pronta» (#146: un'ora persa ad aspettare). Per una correzione: PR in bozza, push, poi di nuovo pronta: parte UN giro (mai anche `run_workflow`: sarebbero due).
+diff --git a/.github/workflows/pulisci-scorte.yml b/.github/workflows/pulisci-scorte.yml
+index 119d3f88..29558215 100644
+--- a/.github/workflows/pulisci-scorte.yml
++++ b/.github/workflows/pulisci-scorte.yml
+@@ -26,6 +26,11 @@ concurrency:
+   group: pulisci-scorte
+   cancel-in-progress: false
+ 
++# C21-g: con «shell: bash» una riga «programma | tee» è rossa se il programma cade (senza, GitHub guardava solo tee).
++defaults:
++  run:
++    shell: bash
++
+ jobs:
+   pulisci:
+     runs-on: ${{ vars.PROVE_RUNNER || 'ubuntu-slim' }}
 diff --git a/casa/fuori-dal-kit.txt b/casa/fuori-dal-kit.txt
 index 86c9f8c6..b139d161 100644
 --- a/casa/fuori-dal-kit.txt
@@ -609,6 +625,22 @@ index 86c9f8c6..b139d161 100644
  tools/test-giro-salvataggio.py
  tools/test-giro-titoli.py
  tools/test-giro-uscita.py
+diff --git a/casa/modelli/.github/workflows/pulisci-scorte.yml.modello b/casa/modelli/.github/workflows/pulisci-scorte.yml.modello
+index f0a2a8d8..0b3716e7 100644
+--- a/casa/modelli/.github/workflows/pulisci-scorte.yml.modello
++++ b/casa/modelli/.github/workflows/pulisci-scorte.yml.modello
+@@ -26,6 +26,11 @@ concurrency:
+   group: pulisci-scorte
+   cancel-in-progress: false
+ 
++# C21-g: con «shell: bash» una riga «programma | tee» è rossa se il programma cade (senza, GitHub guardava solo tee).
++defaults:
++  run:
++    shell: bash
++
+ jobs:
+   pulisci:
+     runs-on: ${{ vars.PROVE_RUNNER || 'ubuntu-slim' }}
 diff --git a/casa/modelli/CLAUDE.md.modello b/casa/modelli/CLAUDE.md.modello
 index ece37529..ee31fc32 100644
 --- a/casa/modelli/CLAUDE.md.modello
@@ -809,6 +841,62 @@ index 41c5039f..259be89f 100644
 +## 4. Aiutanti del progetto
 +- `.claude/conta-minuti.py` arriva già col kit.
 +- `collaudatore` e `fotografo` non sono nel kit: se c'è codice da provare o da fotografare li scrive il progetto in `.claude/agents/`, coi suoi comandi e le sue pagine. Mai aprire un altro repo per copiarli.
+diff --git a/tools/archivio-messaggi.py b/tools/archivio-messaggi.py
+index 18e20ed0..adef9c95 100644
+--- a/tools/archivio-messaggi.py
++++ b/tools/archivio-messaggi.py
+@@ -11,8 +11,8 @@ import argparse, datetime, difflib, os, re, subprocess, sys
+ QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ BASE = os.environ.get("CLAUDE_PROJECT_DIR") or QUI
+ sys.path.insert(0, os.path.join(QUI, ".claude", "hooks"))
+-from scorta import (ARCHIVIO, AVVISI_DI_SISTEMA, FILE_MSG, FILE_REGISTRO, RIAVVIO, file_archivio,  # noqa: E402
+-                    leggi_voci, ora_voce, scrivi_archivio, togli_segreti, unisci_voci)
++from scorta import (ARCHIVIO, AVVISI_DI_SISTEMA, FILE_MSG, FILE_REGISTRO, RIAVVIO, chiave, file_archivio,  # noqa: E402
++                    leggi_voci, ora_voce, scrivi_archivio, senza_domanda, togli_segreti, unisci_voci)
+ 
+ 
+ def file_della_storia():
+@@ -156,6 +156,16 @@ def leggi_tolti():
+     return {" · ".join(r.split(" · ")[:2]).strip() for r in righe if r.strip() and not r.startswith("#")}
+ 
+ 
++def domande_nelle_scorte(rif):
++    """{chiave: voce con «> Rispondeva a: …»} dagli archivi delle scorte, solo i file diversi dal ramo. C21-g (momento 19,
++    24/12): la domanda sta solo lì; il robot copiava «1» senza, poi toglieva la scorta, e «1» da solo non dice niente."""
++    con = {}
++    for r in (r for r in rif if "/scorta-" in r):
++        for f in git("diff", "--name-only", "--diff-filter=d", "HEAD", r, "--", ARCHIVIO).split():
++            con.update({chiave(v): v for v in leggi_voci(git("show", f"{r}:{f}")) if senza_domanda(v[2]) != v[2].rstrip()})
++    return con
++
++
+ def main(argv=None):
+     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+     p.add_argument("--scrivi", action="store_true", help="scrive i file dell'archivio (di base solo il conto)")
+@@ -180,7 +190,8 @@ def main(argv=None):
+                      if v not in dai_registri]
+     trovate = unisci_voci("".join(f"\n## {q} · {s}\n{t}\n" for q, s, t in dai_registri + dagli_ultimi))
+     tolti = leggi_tolti()
+-    trovate = [v for v in trovate if f"{v[0]} · {v[1]}" not in tolti]
++    domande = domande_nelle_scorte(rif)
++    trovate = [domande.get(chiave(v), v) for v in trovate if f"{v[0]} · {v[1]}" not in tolti]
+     mesi = {}
+     for v in trovate:
+         mesi.setdefault(file_archivio(v[0]), []).append(v)
+@@ -194,9 +205,11 @@ def main(argv=None):
+         except OSError:
+             prima = ""
+         unite = unisci_voci(prima, scrivi_archivio(mesi[percorso]))
++        prime = {chiave(v): v[2] for v in leggi_voci(prima)}
+         nuove = len(unite) - len(leggi_voci(prima))
+-        print(f"  {percorso}: {len(leggi_voci(prima))} → {len(unite)} (+{nuove})")
+-        if a.scrivi and nuove:
++        cresciute = sum(len(v[2]) > len(prime.get(chiave(v), v[2])) for v in unite)  # ora con la sua domanda
++        print(f"  {percorso}: {len(leggi_voci(prima))} → {len(unite)} (+{nuove})" + (f", {cresciute} con la domanda" if cresciute else ""))
++        if a.scrivi and (nuove or cresciute):
+             os.makedirs(os.path.dirname(pieno), exist_ok=True)
+             with open(pieno, "w", encoding="utf-8") as f:
+                 f.write(scrivi_archivio(unite))
 diff --git a/tools/giro-momento-rami.py b/tools/giro-momento-rami.py
 new file mode 100644
 index 00000000..4ad87334
@@ -1426,7 +1514,7 @@ index 4d5ed7d4..856d5129 100644
  
  
 diff --git a/tools/pulisci-scorte.py b/tools/pulisci-scorte.py
-index 759edee2..941efd8f 100644
+index 759edee2..7f1460db 100644
 --- a/tools/pulisci-scorte.py
 +++ b/tools/pulisci-scorte.py
 @@ -1,5 +1,5 @@
@@ -1436,7 +1524,79 @@ index 759edee2..941efd8f 100644
  # Le scorte (scorta-<ruolo>-<AAAAMMGG>-<id>/<ramo>, …/<ramo>-ferma-<AAAAMMGG-HHMMSS>-<xxxx>) crescono di ~20 al giorno
  # e non si cancellano mai da sole: in un mese sono centinaia. Qui si tolgono SOLO quelle che insieme sono:
  #   - più vecchie di GIORNI (la data sta nel nome: niente da scaricare per saperlo);
-@@ -251,7 +251,7 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
+@@ -15,7 +15,7 @@
+ # ramo (is-ancestor un istante prima): i commit restano nella storia del ramo, sparisce solo l'etichetta. Un commit
+ # arrivato dopo = punta non antenata = resta. Lo lancia l'hook di avvio in sottofondo; un solo giro alla volta (lucchetto).
+ #      python3 -I tools/pulisci-scorte.py --unite --cancella
+-import argparse, datetime, fcntl, json, os, random, re, subprocess, sys, time
++import argparse, datetime, fcntl, json, os, random, re, subprocess, sys, tempfile, time
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ BASE = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(QUI)
+@@ -181,23 +181,47 @@ def lucchetto():
+ 
+ 
+ def cancella(via):
+-    """Cancella i rami su GitHub a gruppi (un push ogni 50 rami): ritorna (quanti sono andati, rifiutata).
++    """Cancella i rami su GitHub a gruppi (un push ogni 50 rami): ritorna (quanti sono andati, rifiutata, mossi).
+     C469: se i primi 3 rami uno per uno sono rifiutati e nessuno è andato, la cancellazione da qui non è permessa
+-    (09/11, contenitore in cloud: «0 di 171» dopo ~3 min di tentativi): ci si ferma subito."""
++    (09/11, contenitore in cloud: «0 di 171» dopo ~3 min di tentativi): ci si ferma subito.
++    C21-g (momento 19, 24/12): un ramo si toglie solo se su GitHub è ANCORA fermo al commit guardato. Fra lo sguardo e la
++    cancellazione una chat può averci messo un messaggio nuovo, e con lui spariva. Lo controlla un gancio pre-push di git,
++    che riceve il commit di quel momento; da lì in poi è GitHub a rifiutare se il ramo si muove ancora."""
+     fatti = rifiutati = 0
+-    for i in range(0, len(via), 50):
+-        gruppo = [v[0] for v in via[i:i + 50]]
+-        if run("push", "-q", "origin", "--delete", *gruppo, timeout=300)[0] == 0:
+-            fatti += len(gruppo)
+-            continue
+-        for n in gruppo:  # uno già sparito fa fallire tutto il gruppo: uno per uno
+-            if run("push", "-q", "origin", "--delete", n)[0] == 0:
+-                fatti += 1
+-            elif not fatti:
+-                rifiutati += 1
+-                if rifiutati >= 3:
+-                    return fatti, True
+-    return fatti, False
++    with tempfile.TemporaryDirectory(prefix="pulisci-ganci-") as ganci:
++        with open(os.path.join(ganci, "guardati"), "w", encoding="utf-8") as f:
++            f.write("".join(f"refs/heads/{v[0]} {v[1]}\n" for v in via))
++        gancio = os.path.join(ganci, "pre-push")
++        with open(gancio, "w", encoding="utf-8") as f:  # righe «(delete) 0000… <ramo su GitHub> <il suo commit adesso>»
++            f.write('#!/bin/sh\nqui=$(dirname "$0")\nwhile read -r _ _ ramo ora; do\n'
++                    '  grep -qxF "$ramo $ora" "$qui/guardati" || { echo "$ramo" >> "$qui/mossi"; no=1; }\ndone\n[ -z "$no" ]\n')
++        os.chmod(gancio, 0o755)
++
++        def mossi():
++            try:
++                with open(os.path.join(ganci, "mossi"), encoding="utf-8") as f:
++                    return {r.strip()[len("refs/heads/"):] for r in f if r.strip()}
++            except OSError:
++                return set()
++
++        def togli(*nomi, timeout=120):
++            return run("-c", f"core.hooksPath={ganci}", "push", "-q", "origin", "--delete", *nomi, timeout=timeout)[0] == 0
++
++        for i in range(0, len(via), 50):
++            gruppo = [v[0] for v in via[i:i + 50]]
++            if togli(*gruppo, timeout=300):
++                fatti += len(gruppo)
++                continue
++            for n in gruppo:  # uno già sparito o mosso fa fallire tutto il gruppo: uno per uno
++                if n in mossi():
++                    continue
++                if togli(n):
++                    fatti += 1
++                elif not fatti and n not in mossi():
++                    rifiutati += 1
++                    if rifiutati >= 3:
++                        return fatti, True, len(mossi())
++        return fatti, False, len(mossi())
+ 
+ 
+ CONSUMO = "archivio/consumo/"
+@@ -251,7 +275,7 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
  
  
  def main(argv=None):
@@ -1445,6 +1605,22 @@ index 759edee2..941efd8f 100644
      p.add_argument("--cancella", action="store_true", help="cancella davvero (di base solo prova a secco)")
      p.add_argument("--ramo", default=ramo_di_lavoro())
      p.add_argument("--giorni", type=int, default=GIORNI)
+@@ -300,12 +324,12 @@ def main(argv=None):
+         for nome, _, _, _ in via:
+             print(f"  {nome}")
+         return 0
+-    fatti, rifiutata = cancella(via)
+-    print(f"Cancellate {fatti} di {len(via)}.")
++    fatti, rifiutata, mossi = cancella(via)
++    print(f"Cancellate {fatti} di {len(via)}." + (f" {mossi} hanno ricevuto lavoro nuovo mentre pulivo: restano." if mossi else ""))
+     if rifiutata:
+         print("Cancellazione rifiutata da qui (permesso del contenitore o di GitHub): niente perso, le toglie il giro "
+               "notturno «Pulisci le scorte» su GitHub.")
+-    return 0 if fatti == len(via) else 1
++    return 0 if fatti + mossi == len(via) else 1
+ 
+ 
+ if __name__ == "__main__":
 diff --git a/tools/registro.py b/tools/registro.py
 index a84b3d55..3fe439cb 100644
 --- a/tools/registro.py
@@ -1616,7 +1792,7 @@ index af067278..dfe250c7 100644
  print(f"OK domande-chiare: {ok_n} controlli")
 diff --git a/tools/test-giro-rami.py b/tools/test-giro-rami.py
 new file mode 100644
-index 00000000..e7665b9c
+index 00000000..bd87a61d
 --- /dev/null
 +++ b/tools/test-giro-rami.py
 @@ -0,0 +1,64 @@
@@ -1632,7 +1808,7 @@ index 00000000..e7665b9c
 +RAMI = m.giro.MOMENTI['pulizia dei rami']
 +YML, SCORTA = '.github/workflows/pulisci-scorte.yml', '.claude/hooks/scorta.py'
 +# Guasti veri trovati dal giro il 24/12, col testo che li dice: quando entra la correzione, la riga esce da qui.
-+APERTI = {'caduta detta': 'cade e la notte è verde', 'messaggio durante la pulizia': 'sparito da GitHub', 'risposta a una domanda': 'sparito da GitHub'}
++APERTI = {}  # guasti veri non ancora corretti: {caso: cosa deve dire}
 +TUTTI = ('chat chiusa', 'chat aperta', 'lavoro non nel ramo', 'archivio rifiutato', 'archivio caduto', 'caduta detta', 'messaggio fra i due passi',
 +         'messaggio durante la pulizia', 'ramo che si muove', 'due notti', 'altri rami', 'chiavi nei messaggi', 'oltre 30 giorni', 'solo nella scorta',
 +         'risposta a una domanda')
