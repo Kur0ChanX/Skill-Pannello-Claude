@@ -1,11 +1,9 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 06:43 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+**La correzione del falso «scorta ferma» adesso è una proposta, ma il mio ritocco l'ho provato solo con la prova principale.** Le altre 12 le sto rifacendo in sottofondo.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
+- **La versione dell'aiutante**: le 13 prove rifatte da me nella mia copia sono tutte verdi.
+- **Il mio ritocco serviva davvero**: senza, se il file del lucchetto non si apriva, il salvataggio usciva in silenzio senza salvare niente. Ora in quel caso salva lo stesso, come prima. Prova rossa prima, verde dopo.
+- **Non provato**: il giro completo, e i dati veri di RVC, che si possono guardare solo dopo l'uscita.
 
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+La proposta …
