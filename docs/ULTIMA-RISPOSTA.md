@@ -1,11 +1,7 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 06:04 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+Stessa voce, pezzo dell'avvio lento: **la causa non l'ho confermata**, e non scrivo una correzione senza saperla.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
-
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+- **Non è il programma**: in una copia, col registro vero della chat, l'avvio dura 1 secondo e nessun passo è lento. Il programma non era cambiato fra l'ultimo avvio veloce e il primo lento.
+- **Resta un'ipotesi, per esclusione**: la rete non ancora pronta quando il contenitore riparte. In quel caso il controllo riprova dopo 3, 6 e 10 secondi, cioè 19 secondi di sole attese. Non l'ho visto succedere.
+- **Non c'è traccia nei tre avvii lenti**: il controllo dice quale passo è …
