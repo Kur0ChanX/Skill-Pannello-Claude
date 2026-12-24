@@ -1,0 +1,26 @@
+verde: C25 rilavoro: 47 ore sì, 49 no, file nuovo no, prove no → 1 su 7
+ROSSA: C25 uscite: nella casa il numero non ha una fonte scritta (lo dà il robot del repo pubblico): «nessun dato», mai un conto dalla storia di VERSIONE, che darebbe zero · {'avvisi': 2, 'errori_nuovi': 3, 'peso': {'regole_righe': 3, 'skill_caratteri': 10, 'hook_voci': 3, 'hook_righ
+verde: C25 peso: numeri esatti sull'albero finto (caratteri, non byte)
+verde: C25 avvisi: 2 turni chiusi col blocco (fuori finestra, citato, a metà turno: no; rifatto: uno)
+verde: C25 errori: 1 tornato, 3 nuovi (E2, E3 una volta, E4)
+verde: C25: senza settimana prima → prima misura
+verde: C25 storia: i campi nuovi accanto a quelli di prima
+verde: C25: riga vecchia senza bilancio → si legge, freccia dove c'è il dato, prima misura
+verde: C25 migliora: avvisi 4 → 2, tornati 2 → 1, il resto uguale
+ROSSA: C25: sezione in 8 righe, frecce, «nessun dato», niente parole · Bilancio del kit · settimana 2026-W52: migliora (rispetto a 2026-W51) due settimane di caos di fila: no 1 avvi
+verde: C25 caos: peso e rilavoro salgono, avvisi ed errori fermi; due di fila
+ROSSA: C25: pagella rifatta 3 giorni dopo (4 giorni in comune) → lo stesso caos non conta due volte, e la riga lo dice · {'avvisi': 2, 'errori_nuovi': 3, 'peso': {'regole_righe': 3, 'skill_caratteri': 10, 'hook_voci': 3, 'hook_righ
+verde: C25: caos con una settimana saltata in mezzo → non di fila
+verde: C25 fermo: tutto uguale
+verde: C25: gli avvisi si confrontano AL GIORNO (1 in un decimo dei giorni > 2)
+verde: C25: il 10 % giusto passa, 10,1 no
+verde: C25: la soglia vale anche per rumore e rilavoro
+verde: C25: uno solo dei due scende → fermo
+ROSSA: C25: scendere del 10 % giusto è rumore di misura, 10,1 è scendere ·
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/221577547265/scratchpad/mio-bilancio/tmp/tmpcbrqaroa/c/tools/test-registro.py", line 744, in <module>
+    controlla(giudizio({**G0, "errori": 0}, {"errori"}) == "migliora" and giudizio({**G0, "errori": 0}) == "fermo",
+              ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: giudizio() takes 1 positional argument but 2 were given
+
+ROSSE: 4 · VERDI C25: 15

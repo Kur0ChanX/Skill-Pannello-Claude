@@ -23,7 +23,7 @@
 ### I pezzi, nell'ordine in cui si fanno
 | | Pezzo | Cosa fa | Token | Cosa toglie |
 |---|---|---|---|---|
-| P1 | **Bilancio del kit** | Una volta a settimana, dentro la pagella che c'è già (`tools/registro.py pagella`, niente programma nuovo): 5 numeri con la freccia sulla settimana prima. Guasti arrivati a Mario · errori tornati · rumore dei controlli · peso del kit (righe di REGOLE, skill, hook, strumenti, prove) · rilavoro (stessa funzione ritoccata entro 48 ore, uscite del kit, kit annullati). Una parola di verdetto: **migliora** (i primi due scendono, gli altri non salgono), **caos** (peso e rilavoro salgono, i primi due no), **fermo** (il resto). | 0 | niente: è la misura che decide il resto |
+| P1 | **Bilancio del kit** | Una volta a settimana, dentro la pagella che c'è già (`tools/registro.py pagella`, niente programma nuovo): 5 numeri con la freccia sulla settimana prima. Guasti arrivati a Mario · errori tornati · rumore dei controlli · peso del kit (righe di REGOLE, skill, hook, strumenti, prove) · rilavoro (stessa funzione ritoccata entro 48 ore, uscite del kit, kit annullati). Una parola di verdetto: **migliora**, **caos**, **fermo**, **prima misura**; la regola esatta (soglia del 10 % nei due versi, zero che resta zero, finestre sovrapposte) sta in `proposte/in-attesa/2026-12-24-C25-bilancio.md`. | 0 | niente: è la misura che decide il resto |
 | P4 | **Prova del senza** | Un controllo rumoroso spento per una settimana, uno alla volta; resta spento se i 5 numeri non peggiorano. Ordine: stato «da solo» detto una volta a cambio di stato e non a ogni messaggio; «File nuovo in docs/»; «Secondo sguardo» (sostituito da P6). | 0 | fino a 3 controlli |
 | P2 | **Spia dei limiti** | All'avvio, una volta al giorno, una riga solo se un numero passa il 70 % del suo limite: durata di ogni hook (già nel registro), token di REGOLE, peso di `ERRORI.md` e `DA-FARE.md`, disco, peso del registro. Vale per tutti gli hook, non solo per l'avvio (E224). | 0 | la riga di testo E224, che diventa un controllo |
 | P6 | **Tre domande al momento giusto** | (a) Prima di cambiare un hook o uno strumento: «in quale condizione mai provata gira? ora tarda, macchina carica, chat pesante». (b) Prima di un controllo nuovo o di una riga in REGOLE: «una regola lo vietava già? quale controllo tolgo?». (c) Prima di un messaggio finale con numeri: «ogni numero ha la fonte aperta adesso?». Ognuna una volta per lavoro, non a ogni comando. | pochi caratteri | «Secondo sguardo» |
@@ -52,4 +52,7 @@ Un cambio alla volta, e nessun controllo nuovo finché il rilavoro non scende. F
 ## Diario
 - 24/12 · Specifica scritta dopo il riassunto n. 79, mentre un aiutante lavora al ponte (C24-f). Il codice di C25 parte DOPO il Kit 126.
 
-PROSSIMO PASSO: alla fermata le tre domande a Mario; poi P1 (bilancio dentro la pagella: prima `grep -n "def pagella" tools/registro.py` e la prova `tools/test-registro.py`), con prova rossa sui numeri del rapporto 26.
+## P1 · stato
+- 24/12: PROPOSTA PRONTA, non nel ramo: `proposte/in-attesa/2026-12-24-C25-bilancio.md` e `.patch`; rapporto e verifica mia in `archivio/C24/rapporti/40-bilancio-pagella-rapporto.md`. Aperto: fonte per «uscite» e «kit annullati» (oggi «nessun dato»); la pagella va lanciata sempre di lunedì; tempo 8-9 s.
+
+PROSSIMO PASSO: alla fermata le tre domande a Mario più il sì a P1 (va col kit dopo il 126, insieme alle altre proposte); poi il giro completo con la patch, e P4 (prova del senza) solo col suo sì.

@@ -1,0 +1,7 @@
+Bilancio del kit · settimana 2026-W51: prima misura
+due settimane di caos di fila: no
+1 avvisi a Mario (turni chiusi con «⚠️ ATTENZIONE»): 72 · al giorno 45.0
+2 errori tornati 2 · nuovi 43
+3 rumore dei controlli: 0.0 %
+4 peso del kit: REGOLE 84 righe · skill 164148 caratteri · hook 61 voci · programmi degli hook 14517 righe · strumenti 11219 righe · prove 28319 righe
+5 rilavoro (cambi che ritoccano una funzione entro 48 ore): 20.5 %, 16 su 78 · uscite del kit nessun dato · kit annullati nessun dato

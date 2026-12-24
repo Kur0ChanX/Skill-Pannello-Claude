@@ -1,0 +1,8 @@
+ROSSA · caos di fila senza guardare i giorni in comune → C25: pagella rifatta 3 giorni dopo (4 giorni in comune) → lo stesso caos non conta due volte, e la ri
+ROSSA · caos col rilavoro che sale anche di poco → C25 caos: il rilavoro deve salire di oltre il 10 %; al peso basta salire · 
+ROSSA · ogni discesa conta, anche dentro il rumore → C25: scendere del 10 % giusto è rumore di misura, 10,1 è scendere · 
+ROSSA · chi è a zero ferma il migliora → C25: errori a zero che restano a zero non fermano il «migliora» (più giù non si va) · 
+ROSSA · tutti a zero ma è caos lo stesso → C25: avvisi ed errori a zero → non è caos anche se il rilavoro sale · 
+ROSSA · caos senza il rilavoro → C25: senza il rilavoro (o senza il peso) non si dice mai caos: il peso da solo cresce quasi sempre · 
+ROSSA · uscite dalla storia: zero invece di nessun dato → C25 uscite: nella casa il numero non ha una fonte scritta (lo dà il robot del repo pubblico): «nessun
+ROSSA · il perché del rilavoro che manca non si dice → C25: storia di git tagliata dentro la finestra → rilavoro «nessun dato», col perché · {'avvisi': 2, '

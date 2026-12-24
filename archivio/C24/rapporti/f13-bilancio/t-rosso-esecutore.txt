@@ -1,0 +1,81 @@
+### registro.py di prima (bd519011), prove nuove
+ROSSA: C25 rilavoro: 47 ore sì, 49 no, file nuovo no, prove no → 1 su 7 · {}
+ROSSA: C25 uscite: Kit 2 e Kit 3 nella finestra, Kit 1 fuori · {}
+ROSSA: C25 peso: numeri esatti sull'albero finto (caratteri, non byte) · None
+ROSSA: C25 avvisi: 2 turni chiusi col blocco (fuori finestra, citato, a metà turno: no; rifatto: uno) · {}
+ROSSA: C25 errori: 1 tornato, 3 nuovi (E2, E3 una volta, E4) · {}
+ROSSA: C25: senza settimana prima → prima misura · {}
+ROSSA: C25 storia: i campi nuovi accanto a quelli di prima · {'settimana': '2026-W52', 'giorno': '2026-12-23', 'giorni': 7, 'giorni_veri': 7.0, 'fermate': 1, 'rumore_pct':
+ROSSA: C25: riga vecchia senza bilancio → si legge, freccia dove c'è il dato, prima misura · Pagella · settimana 2026-W52 · ultimi 7 giorni: 2026-12-16T12:00 → 2026-12-23T12:00 (UTC) · registro 0.0 MB, c
+ROSSA: C25 migliora: avvisi 4 → 2, tornati 2 → 1, il resto uguale · {}
+ROSSA: C25: sezione in 8 righe, frecce, «nessun dato», niente parole · BilancioPagella · settimana 2026-W52 · ultimi 7 giorni: 2026-12-16T12:00 → 2026-12-23T12:00 (UTC) · registro 0
+ROSSA: C25 caos: peso e rilavoro salgono, avvisi ed errori fermi; due di fila · {}
+ROSSA: C25: caos con una settimana saltata in mezzo → non di fila · {}
+ROSSA: C25 fermo: tutto uguale · 
+ROSSA: C25: gli avvisi si confrontano AL GIORNO (1 in un decimo dei giorni > 2) · 
+ROSSA: C25: il 10 % giusto passa, 10,1 no · 
+ROSSA: C25: la soglia vale anche per rumore e rilavoro · 
+ROSSA: C25: uno solo dei due scende → fermo · 
+ROSSA: C25: «nessun dato» resta fuori, si giudica sul resto · 
+ROSSA: C25: caos anche senza il dato degli errori · 
+ROSSA: C25: niente da confrontare → prima misura · 
+ROSSA: C25: senza git, kit ed errori → null, mai zero · {}
+ROSSA: C25: a schermo «nessun dato» · Pagella · settimana 2026-W52 · ultimi 7 giorni: 2026-12-16T12:00 → 2026-12-23T12:00 (UTC) · registro 0.0 MB, c
+ROSSA: C25: storia di git tagliata dentro la finestra → rilavoro «nessun dato» · {}
+ROSSA: C25: finestra più lunga dei 14 giorni di git → rilavoro «nessun dato» · {}
+ROSSA: C25 morde: il pezzo da guastare c'è una volta sola · senza la soglia delle 48 ore · 0
+ avuto, guasto = atteso(muto)
+                    ~~~~~~^^^^^^
+  File "/tmp/claude-0/s/221577547265/scratchpad/f13-bilancio/tmp/tmp1vk1qr6_/c/tools/test-registro.py", line 761, in <lambda>
+    ("senza la soglia delle 48 ore", "<= RITOCCO_S for x", "<= 10 ** 9 for x", lambda r: (r.rilavoro(r.leggi_ora(ORA_B), 7)["ritoccati"], 2)),
+                                                                                          ^^^^^^^^^^
+AttributeError: module 'registro_muto' has no attribute 'rilavoro'
+
+ROSSE: 25 · VERDI C25: 0
+
+### guasto apposta: muto-46
+ROSSA: C25 rilavoro: 47 ore sì, 49 no, file nuovo no, prove no → 1 su 7 · {'avvisi': 2, 'errori_nuovi': 3, 'peso': {'regole_righe': 3, 'skill_caratteri': 10, 'hook_voci': 3, 'hook_righ
+ROSSA: C25 caos: peso e rilavoro salgono, avvisi ed errori fermi; due di fila · {'avvisi': 2, 'errori_nuovi': 3, 'peso': {'regole_righe': 3, 'skill_caratteri': 10, 'hook_voci': 3, 'hook_righ
+ROSSA: C25: caos con una settimana saltata in mezzo → non di fila · {'avvisi': 2, 'errori_nuovi': 3, 'peso': {'regole_righe': 3, 'skill_caratteri': 10, 'hook_voci': 3, 'hook_righ
+ROSSE: 3 · VERDI C25: 25
+
+### guasto apposta: muto-48ore
+ROSSA: C25 rilavoro: 47 ore sì, 49 no, file nuovo no, prove no → 1 su 7 · {'avvisi': 2, 'errori_nuovi': 3, 'peso': {'regole_righe': 3, 'skill_caratteri': 10, 'hook_voci': 3, 'hook_righ
+ROSSA: C25 morde: il pezzo da guastare c'è una volta sola · senza la soglia delle 48 ore · 0
+ROSSA: C25 morde: senza la soglia delle 48 ore · (2, 2)
+ROSSE: 3 · VERDI C25: 25
+
+### guasto apposta: muto-48piu
+ROSSA: C25 rilavoro: 47 ore sì, 49 no, file nuovo no, prove no → 1 su 7 · {'avvisi': 2, 'errori_nuovi': 3, 'peso': {'regole_righe': 3, 'skill_caratteri': 10, 'hook_voci': 3, 'hook_righ
+ROSSA: C25 morde: senza la soglia delle 48 ore · (2, 2)
+ROSSE: 2 · VERDI C25: 26
+
+### guasto apposta: muto-corta
+ROSSA: C25: storia di git tagliata dentro la finestra → rilavoro «nessun dato» · {'avvisi': 2, 'errori_nuovi': 3, 'peso': {'regole_righe': 3, 'skill_caratteri': 10, 'hook_voci': 3, 'hook_righ
+ROSSE: 1 · VERDI C25: 27
+
+### guasto apposta: muto-soglia11
+ROSSA: C25: il 10 % giusto passa, 10,1 no · 
+ROSSA: C25: la soglia vale anche per rumore e rilavoro · 
+ROSSE: 2 · VERDI C25: 26
+
+### guasto apposta: muto-soglia9
+ROSSA: C25: il 10 % giusto passa, 10,1 no · 
+ROSSE: 1 · VERDI C25: 27
+
+### guasto apposta: muto-zero-giudizio
+ROSSA: C25: senza settimana prima → prima misura · {'avvisi': 2, 'errori_nuovi': 3, 'peso': {'regole_righe': 3, 'skill_caratteri': 10, 'hook_voci': 3, 'hook_righ
+ROSSA: C25: riga vecchia senza bilancio → si legge, freccia dove c'è il dato, prima misura · Pagella · settimana 2026-W52 · ultimi 7 giorni: 2026-12-16T12:00 → 2026-12-23T12:00 (UTC) · registro 0.0 MB, c
+ROSSA: C25: «nessun dato» resta fuori, si giudica sul resto · 
+ROSSA: C25: niente da confrontare → prima misura · 
+ROSSE: 4 · VERDI C25: 24
+
+### guasto apposta: muto-zero-schermo
+ROSSA: C25: sezione in 8 righe, frecce, «nessun dato», niente parole · Bilancio del kit · settimana 2026-W52: migliora (rispetto a 2026-W51) due settimane di caos di fila: no 1 avvi
+ROSSA: C25: a schermo «nessun dato» ·  del kit · settimana 2026-W52: prima misura due settimane di caos di fila: no 1 avvisi a Mario (turni chiusi c
+ROSSE: 2 · VERDI C25: 26
+
+### guasto apposta: muto-zero
+ROSSA: C25 morde: il pezzo da guastare c'è una volta sola · «nessun dato» preso per zero · 0
+ROSSA: C25 morde: «nessun dato» preso per zero · (-100.0, -100.0)
+ROSSE: 2 · VERDI C25: 26
