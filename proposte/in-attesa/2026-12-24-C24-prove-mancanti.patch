@@ -1,0 +1,407 @@
+diff --git a/tools/test-confronta-foto.py b/tools/test-confronta-foto.py
+index 90562d6b..d9cdfb78 100644
+--- a/tools/test-confronta-foto.py
++++ b/tools/test-confronta-foto.py
+@@ -45,6 +45,15 @@ def rossi(percorso):
+     return ImageChops.multiply(m, b.point(lambda v: 255 if v < 70 else 0)).histogram()[255]
+ 
+ 
++def fascia(percorso, colore):
++    """→ (quanti punti hanno quel colore preciso, la prima riga dove ce ne sono almeno 300)."""
++    im = Image.open(percorso).convert('RGB')
++    canali = [c.point(lambda v, k=k: 255 if v == k else 0) for c, k in zip(im.split(), colore)]
++    m = ImageChops.multiply(ImageChops.multiply(canali[0], canali[1]), canali[2])
++    righe = [m.crop((0, y, im.width, y + 1)).histogram()[255] for y in range(im.height)]
++    return sum(righe), next((y for y, n in enumerate(righe) if n >= 300), -1)
++
++
+ with tempfile.TemporaryDirectory() as d:
+     # PC 2732×1536: tasto in fondo a sinistra che prima non c'era
+     pr = foto(os.path.join(d, 'pc-prima.png'), 2732, 1536)
+@@ -61,6 +70,28 @@ with tempfile.TemporaryDirectory() as d:
+         controlla('PC: zona larga → una sopra l\'altra', 'una sopra' in r.stdout, r.stdout)
+         controlla('PC: c\'è lo zoom (ritaglio, non foto intera)', 'ingrandito' in r.stdout and '2732×1536 da' not in r.stdout, r.stdout)
+         controlla('PC: riquadro rosso disegnato', rossi(uscita) > 2000, str(rossi(uscita)))
++        prima, dopo = fascia(uscita, (110, 110, 110)), fascia(uscita, (46, 125, 50))  # C24-y: la foto «PRIMA» c'è davvero
++        controlla('PC: la fascia grigia «PRIMA» sopra quella verde «DOPO»', 0 <= prima[1] < dopo[1], f'{prima} {dopo}')
++
++    # C24-y (24/12): zone lontane, ritaglio a vuoto, misure diverse: nessuna prova li guardava
++    due = foto(os.path.join(d, 'due.png'), 2732, 1536, (90, 90, 400, 300))
++    im = Image.open(due)
++    ImageDraw.Draw(im).rectangle((2300, 1200, 2650, 1450), fill=(40, 90, 60))
++    im.save(due)
++    r = lancia(pr, due, os.path.join(d, 'due-c.png'))
++    controlla('due cambiamenti lontani: ATTENZIONE con le due zone', r.returncode == 0 and 'ATTENZIONE' in r.stdout and
++              r.stdout.split('--zona ')[-1].count(' · ') == 1, r.stdout + r.stderr)
++    una = foto(os.path.join(d, 'una.png'), 2732, 1536, (300, 200, 2100, 1180))
++    r = lancia(pr, una, os.path.join(d, 'una-c.png'))
++    controlla('un cambiamento solo, grande: niente ATTENZIONE', r.returncode == 0 and 'ATTENZIONE' not in r.stdout, r.stdout + r.stderr)
++    r = lancia(pr, do, os.path.join(d, 'vuota.png'), '--zona', '0,0,1000,336')
++    controlla('--zona che non tocca il cambiamento: scrive il confronto lo stesso', r.returncode == 0 and
++              os.path.exists(os.path.join(d, 'vuota.png')), r.stdout + r.stderr)
++    corta = foto(os.path.join(d, 'corta.png'), 2000, 1000)
++    lunga = foto(os.path.join(d, 'lunga.png'), 2000, 1300, (200, 1100, 900, 1250))
++    r = lancia(corta, lunga, os.path.join(d, 'misure.png'))
++    controlla('foto di misure diverse, cambiata solo sotto: confronto scritto', r.returncode == 0 and
++              os.path.exists(os.path.join(d, 'misure.png')), r.stdout + r.stderr)
+ 
+     # Telefono 780×1688: icona cambiata di colore in alto a destra
+     tp = foto(os.path.join(d, 'tel-prima.png'), 780, 1688, (650, 60, 730, 140), (200, 200, 200))
+diff --git a/tools/test-controlla-nuova-sessione.py b/tools/test-controlla-nuova-sessione.py
+index 4c58b8f9..a2cc14f6 100644
+--- a/tools/test-controlla-nuova-sessione.py
++++ b/tools/test-controlla-nuova-sessione.py
+@@ -77,6 +77,11 @@ with tempfile.TemporaryDirectory() as d:
+     prova('K14: postina senza il segno in testa', dict(postina, prompt='[AVVIO] 📮 PROPOSTA PER IL KIT …'), False, d)
+     prova('K14: postina col ramo del progetto', dict(postina, source_revision=RAMO), False, d)
+     prova('K14: postina con Fable', dict(postina, model='claude-fable-5-2'), False, d)
++    prova('C24-y: postina senza impegno e senza dirlo', {k: v for k, v in postina.items() if k != 'effort'}, False, d, registro=opus)
++    prova('C24-y: postina senza impegno, rifiutato e scritto', dict({k: v for k, v in postina.items() if k != 'effort'},
++          prompt=postina['prompt'] + ' impegno rifiutato (C474)'), True, d, registro=opus)
++    prova('C24-y: postina con impegno alto, anche se il testo dice «rifiutato»', dict(postina, effort='high',
++          prompt=postina['prompt'] + ' impegno rifiutato (C474)'), False, d, registro=opus)
+     prova('K14: postina con impegno medio', dict(postina, effort='medium'), False, d, registro=opus)
+     with tempfile.TemporaryDirectory() as casa:
+         os.makedirs(os.path.join(casa, '.git'))
+diff --git a/tools/test-domanda-codice.py b/tools/test-domanda-codice.py
+index 9d39921d..cd8ebf83 100644
+--- a/tools/test-domanda-codice.py
++++ b/tools/test-domanda-codice.py
+@@ -24,8 +24,9 @@ with tempfile.TemporaryDirectory() as d:
+     domanda = lambda c, t: f'❓ DOMANDE\n**DOMANDA {c} · {t}?**\n📌 Di cosa parliamo: prova.\n1 · Sì\n2 · No\n\n💡 Consiglio: la 1, perché basta.'
+     scrivi(f'{d}/docs/domande/B400.txt', domanda('B400', 'Che colore'))
+     scrivi(f'{d}/docs/domande/B401.txt', domanda('B401', 'Che forma'))
++    scrivi(f'{d}/docs/domande/B402.txt', domanda('B402', 'Che misura'))
+     scrivi(f'{d}/docs/DA-FARE.md', '## 0. Aspetta Mario\n- 22/12 · 📮 B400 · ❓ colore\n')
+-    scrivi(f'{d}/docs/DA-FARE-FATTE.md', '- 22/12 · 📮 B401 · ❓ forma ✅ Mario 22/12 20:36: «401 1»\n')
++    scrivi(f'{d}/docs/DA-FARE-FATTE.md', '- 22/12 · 📮 B401 · ❓ forma ✅ Mario 22/12 20:36: «401 1»\n- 22/12 · 📮 B402 · ❓ misura, tolta\n')
+     scrivi(f'{d}/archivio/colori.jpg', 'x')
+     riga = lambda tipo, pezzi: json.dumps({'type': tipo, 'message': {'content': pezzi}}, ensure_ascii=False, separators=(',', ':'))
+     testo = lambda t: [{'type': 'text', 'text': t}]
+@@ -54,6 +55,8 @@ with tempfile.TemporaryDirectory() as d:
+               'un titolo solo, nella forma delle domande rifatte: due righe facevano chiedere allo Stop anche le altre (24/12)')
+     r = manda('B401')
+     controlla('decision' not in r and 'Hai già risposto: Mario 22/12 20:36: «401 1»' in nota(r) and 'Per rispondere' not in nota(r), 'già risposta: lo dice, e non chiede di rispondere')
++    r = manda('B402')  # C24-y: chiusa senza «✅ …» nella riga
++    controlla('✅ Questa è già chiusa.' in nota(r) and 'Hai già risposto' not in nota(r), 'chiusa senza la risposta scritta: «già chiusa», mai «Hai già risposto:» col vuoto dopo')
+     r = manda('B400 e B501')
+     controlla('decision' not in r and 'Che colore' in nota(r) and 'Solo in chat' in nota(r) and '📋' not in nota(r), 'due domande insieme; quella solo in chat viene dal registro')
+     for p in ('B400 1', '423 1', '1', '21', '999', 'B400 non mi piace', 'metti B400 nel kit', 'vai'):
+diff --git a/tools/test-fermo-fable.py b/tools/test-fermo-fable.py
+index 6bd39bc9..2da74aab 100644
+--- a/tools/test-fermo-fable.py
++++ b/tools/test-fermo-fable.py
+@@ -87,6 +87,9 @@ def prova():
+                     ("cambio a metà risposta: quella risposta non conta", ((1, "mario"), (11, O), (12, "mario")), F),
+                     ("righe di sistema «<synthetic>»: saltate", ((11, "mario"), (12, F), (13, "<synthetic>")), F)):
+                 controlla(m.motore_ora(storia(*righe), scelta) == atteso, "C21 · " + nome_)
++            lungo = storia((11, "mario"), *(((12, O), (12, "strumento")) * 1500))
++            controlla(os.path.getsize(lungo["transcript_path"]) > 330_000 and m.motore_ora(lungo, scelta) == O,
++                      "C24-y · turno più lungo della parte letta (300 kB): vale chi risponde, non il cambio")
+             # 4. Il modo tolto il 21/12 (C17 Q5) non fa più nulla.
+             controlla(hook(base, "inizio", dict(s, prompt="[AVVIO] ciao")) == "", "modo «inizio»: muto")
+         finally:
+diff --git a/tools/test-foto-chieste.py b/tools/test-foto-chieste.py
+index 82f5e1ad..132a4c72 100644
+--- a/tools/test-foto-chieste.py
++++ b/tools/test-foto-chieste.py
+@@ -3,6 +3,7 @@
+ # progetto finto in una cartella temporanea (E399). I casi vengono dalle cartelle vere del 13/11 (C480 609–612).
+ # Uso: python3 -I tools/test-foto-chieste.py
+ import json, os, shutil, subprocess, sys, tempfile, time
++import re
+ from datetime import datetime, timezone
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+@@ -72,9 +73,9 @@ class Registro:
+                 {"type": "tool_result", "tool_use_id": ident, "is_error": fallito, "content": "x"}]}}) + "\n")
+ 
+ 
+-def hook(progetto, registro, secondo_giro=False, grezzo=None, argomenti=(), oggi="01/01"):
++def hook(progetto, registro, secondo_giro=False, grezzo=None, argomenti=(), oggi="01/01", casa=None):
+     # «Oggi» fisso (E52): le righe «18/11» delle altre prove non sono mai di oggi, qualunque giorno giri la prova.
+-    env = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FOTO_CHIESTE_OGGI_PROVA=oggi)
++    env = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FOTO_CHIESTE_OGGI_PROVA=oggi, **({"HOME": casa} if casa else {}))
+     entrata = grezzo if grezzo is not None else json.dumps(
+         {"transcript_path": registro.file if registro else "", "stop_hook_active": secondo_giro})
+     r = subprocess.run([sys.executable, "-I", HOOK, *argomenti], input=entrata, capture_output=True, text=True,
+@@ -98,6 +99,22 @@ try:
+     # 1 · Niente foto: silenzio.
+     prog, reg = progetto_nuovo(base, "a")
+     controlla(hook(prog, reg)[0] == 0, "niente foto: passa")
++    controlla(hook(prog, None, argomenti=("--aperte", "--trascrizione", reg.file))[0] == 0
++              and not os.path.exists(os.path.join(prog, ".git", "hook-guasti.log")), "niente foto, --aperte: uscita 0 e nessun guasto")
++
++    # 1b · C24-y: `--aperte` da solo trova da sé il registro più nuovo del progetto, con dentro l'invio.
++    prog, reg = progetto_nuovo(base, "da-solo")
++    scrivi(prog, "archivio/C1/una.png", nato=ADESSO - 900)
++    salva(prog, "foto mandata")
++    reg.manda(["archivio/C1/una.png"], ADESSO - 60)
++    casa = os.path.join(base, "casa")
++    posto = os.path.join(casa, ".claude", "projects", re.sub(r"[^A-Za-z0-9]", "-", prog))
++    controlla(hook(prog, None, argomenti=("--aperte",), casa=casa)[0] == 1, "--aperte senza registro: la foto risulta non mandata")
++    os.makedirs(posto)
++    shutil.copy(reg.file, posto)
++    codice, _, uscita = hook(prog, None, argomenti=("--aperte",), casa=casa)
++    controlla(codice == 0 and not uscita, "--aperte da solo: legge il registro del progetto e vede l'invio")
++    prog, reg = progetto_nuovo(base, "a2")
+ 
+     # 2 · Il caso di E498: foto salvate dalla sessione, non mandate, senza riga (solo nella tabella) → ferma.
+     scrivi(prog, "archivio/C1/foto-609/1-imprevisti.png", nato=ADESSO - 900)
+diff --git a/tools/test-gemello-token.py b/tools/test-gemello-token.py
+index 7294f446..c6008135 100644
+--- a/tools/test-gemello-token.py
++++ b/tools/test-gemello-token.py
+@@ -202,12 +202,43 @@ def prova_scenari_girano(g, G):
+     assert vicino(s4['risparmio'], atteso), 'S4: %.8f invece di %.8f' % (s4['risparmio'], atteso)
+ 
+ 
++def prova_racconto(g, G):
++    """C24-y: chi ha fermato i turni e quanti aiutanti (non quante risposte) nel racconto."""
++    R = g.ricostruzione(G)
++    assert R['blocchi']['per_hook'] == {'command hook 16': 1}, 'fermate per controllo: %s' % R['blocchi']['per_hook']
++    assert [(a['tipo'], a['aiutanti'], a['risposte']) for a in R['aiutanti']] == [('workflow-subagent', 1, 1)], 'aiutanti: %s' % R['aiutanti']
++
++
++def registro_passi(cartella):
++    """C24-y: 12 passi strumento → strumento a «high» (200 in uscita) e 12 a «medium» (100), contesto che cresce."""
++    righe, ctx = [mario(T('00:00'))], 1000
++    for n in range(24):
++        righe.append(risposta('p%d' % n, T('%02d:20' % (n + 1)), rd=ctx, w1=100, out=200 if n < 12 else 100, effort='high' if n < 12 else 'medium'))
++        righe.append(risultato(T('%02d:30' % (n + 1))))
++        ctx += 100
++    righe += [risposta('fine', T('30:00'), rd=ctx, w1=100, out=20, stop='end_turn', testo=True), stop(T('30:01'))]
++    reg = os.path.join(cartella, 'passi.jsonl')
++    with open(reg, 'w') as f:
++        f.write(''.join(json.dumps(r) + '\n' for r in righe))
++    return reg
++
++
++def prova_S5(g, reg):
++    G = g.carica(reg)
++    x = g.sc_S5(G)[0]
++    # il primo passo risponde a Mario, non a uno strumento: 11 passi a «high»; da 200 a 100 in uscita, a 20 $ + 8 $ scritti dopo
++    assert x['dettagli']['passi'] == 11, 'S5: %s passi di routine invece di 11' % x['dettagli']['passi']
++    assert vicino(x['risparmio'], 11 * 100 * (20 + 8) / 1e6), 'S5: %.8f' % x['risparmio']
++
++
+ def tutte(g, reg):
+     prova_prezzi(g)
+     G = prova_carico(g, reg)
+     prova_S3(g, G)
+     prova_S1(g, G)
+     prova_scenari_girano(g, G)
++    prova_racconto(g, G)
++    prova_S5(g, registro_passi(os.path.dirname(reg)))
+ 
+ 
+ GUASTI = [
+diff --git a/tools/test-giri-fermi.py b/tools/test-giri-fermi.py
+index 20e0725d..91d7fbf5 100644
+--- a/tools/test-giri-fermi.py
++++ b/tools/test-giri-fermi.py
+@@ -246,6 +246,9 @@ morti = gf.giudica([morto(5, 900), morto(6, 400), morto(7, 120, 'prove-vivo.yml'
+                    {'prove-vivo.yml': ('c' * 40, fa(700))}, ADESSO)
+ prova('morti: una voce sola, «non nato» assorbito', [v['stato'] for v in morti] == ['MORTI'] and morti[0]['quanti'] == 3,
+       str(morti))
++misti = gf.giudica([morto(5, 400), giro(20, 'queued', 720, flusso='altro.yml')], lambda n: [],
++                   {'prove-vivo.yml': ('c' * 40, fa(700)), 'altro.yml': ('a' * 40, fa(730))}, ADESSO)
++prova('C24-y: morti più un giro fermo: si dicono tutti e due, il «non nato» no', sorted(v['stato'] for v in misti) == ['FERMO', 'MORTI'], str(misti))
+ testo = '\n'.join(gf.righe(morti, finti, RAMO, []))
+ prova('morti: testo, niente rilancio, riga per Mario', 'GIRI MORTI · 3 giri' in testo and 'NON rilanciare' in testo
+       and 'actions_run_trigger' not in testo and 'rilanciato a mano' not in testo and 'A Mario, SUBITO' in testo
+diff --git a/tools/test-nastro-check.py b/tools/test-nastro-check.py
+index 89e466bc..ad2432b5 100644
+--- a/tools/test-nastro-check.py
++++ b/tools/test-nastro-check.py
+@@ -92,6 +92,14 @@ for comando, vista in (("gh api -X PUT repos/a/b/pulls/3/merge -f merge_method=s
+     controlla((c == 2) == vista, f"«{comando[:60]}»: {'chiede il nastro' if vista else 'passa'}", err)
+ c, _ = stop([utente("vai"), usa("Bash", {"command": "gh api -X PUT repos/a/b/pulls/3/merge -f commit_message=x"}), esito(), NOTIFICA, esito()], AGGIORNATO)
+ controlla(c == 0, "unione da gh api + nastro di oggi + notifica: passa")
++# C24-y: allo Stop vero il difetto è una nota, col nome della sessione (sennò la leggono anche le altre chat)
++subprocess.run(["git", "init", "-q", VECCHIO], check=True)
++del os.environ["FORMA_FERMA"]
++c, err = stop([utente("vai"), UNISCI, esito()], VECCHIO)
++os.environ["FORMA_FERMA"] = "1"
++with open(os.path.join(VECCHIO, ".git", "note-turno.json"), encoding="utf-8") as f:
++    nota = f.read()
++controlla(c == 0 and '"nastro-check"' in nota and '"sessione": "prova"' in nota, "nota per il messaggio dopo, della sessione giusta", nota + err)
+ r = subprocess.run([sys.executable, "-I", HOOK], input="{rotto", capture_output=True, text=True, timeout=30)
+ controlla(r.returncode == 0, "ingresso rotto: silenzio")
+ print(f"ok {ok_n} controlli · ERRORI: 0")
+diff --git a/tools/test-numero-scheda.py b/tools/test-numero-scheda.py
+index 1089dfbb..454e372a 100644
+--- a/tools/test-numero-scheda.py
++++ b/tools/test-numero-scheda.py
+@@ -41,6 +41,8 @@ controlla(numero({'docs/DA-FARE.md': '📮 B13', 'docs/lavori-in-corso/C9.md': '
+           'nel file del lavoro un numero senza segno (altro progetto, appunto) non conta: B14')
+ controlla(numero({'atlante/bacheca.json': {'_ultimo': 248, 'schede': {'B248': {}, 'B12': {}}}, 'docs/DA-FARE.md': '📮 B200'})
+           == 'B249', 'schede vecchie della Bacheca: _ultimo 248 → B249')
++controlla(numero({'atlante/bacheca.json': {'_ultimo': 248, 'schede': {'B12': {}}}}) == 'B249', 'C24-y: conta «_ultimo» anche da solo: B249')
++controlla(numero({'atlante/bacheca.json': '[1, 2]'}) == 'B1', 'C24-y: schede vecchie che sono una lista: si saltano, B1')
+ controlla(numero({'archivio/C572/bacheca.json': {'_ultimo': 3, 'schede': {'B300': {}}}}) == 'B301',
+           'schede vecchie spostate in archivio (dopo P4): la chiave più alta → B301')
+ controlla(numero({'atlante/bacheca.json': 'non è JSON', 'docs/DA-FARE.md': '📮 B5'}) == 'B6', 'JSON rotto: si salta, B6')
+diff --git a/tools/test-prevolo.py b/tools/test-prevolo.py
+index f4075f73..69dd0ba8 100644
+--- a/tools/test-prevolo.py
++++ b/tools/test-prevolo.py
+@@ -127,6 +127,14 @@ controlla(s < 10, "veloce: sotto i 10 secondi", f"{s:.1f} s")
+ c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", P, "--registro", REG)
+ controlla(c == 0 and "domande-chiare:" not in out and "tutto bene" in out, "la stessa corretta «1 · …»: passa", out + err)
+ 
++# 2b. C24-y (difetto C17): numero preso da questa chat e nessuna scheda nel registro → lo dice il pre-volo, non lo Stop dopo.
++P_S = progetto("scheda", [f"{OGGI} · 📒 Casa del Kit r9 · 📮 B350 · ❓ regole unite: 1 · sì (consiglio) · 2 · no"])
++os.makedirs(os.path.join(P_S, "docs", "misure", "numeri-scheda"))
++with open(os.path.join(P_S, "docs", "misure", "numeri-scheda", "PROVA.txt"), "w", encoding="utf-8") as f:
++    f.write("350\n")
++c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", P_S, "--registro", REG)
++controlla("Scheda della pagina mancante" in out and "tutto bene" not in out, "domanda nuova senza scheda: il pre-volo lo dice", out + err)
++
+ # 3. Senza «📌 Di cosa parliamo».
+ c, out, err, s = lancia(file_bozza("senza", SENZA_PUNTINA), "--progetto", P, "--registro", REG)
+ controlla(c == 1 and "domande-chiare:" in out and "📌" in out, "blocco senza «📌»: ferma", out + err)
+diff --git a/tools/test-registro.py b/tools/test-registro.py
+index 89c072d8..ddf6c549 100644
+--- a/tools/test-registro.py
++++ b/tools/test-registro.py
+@@ -580,6 +580,9 @@ shutil.rmtree(PB4, ignore_errors=True)
+ rg_spec = importlib.util.spec_from_file_location("registro_bilancio", REG)
+ rg = importlib.util.module_from_spec(rg_spec)
+ rg_spec.loader.exec_module(rg)
++# C24-y: «letture» e «altro» scambiati non li vedeva nessuna prova
++controlla([rg.CAT[rg.categoria("Bash", {"command": c})] for c in ("grep -n x y", "npm install", "grep -n x y && npm install")]
++          == ["letture", "altro", "altro"], "riti: un comando che legge è «letture», gli altri «altro»")
+ giudizio = getattr(rg, "giudizio", lambda v, z=(): None)
+ PC = tempfile.mkdtemp()
+ ORA_B = "2026-12-23T12:00"                      # finestra: 16/12 12:00 → 23/12 12:00 UTC, settimana 2026-W52
+diff --git a/tools/test-scegli-giro.py b/tools/test-scegli-giro.py
+index 58426159..cb2f505d 100644
+--- a/tools/test-scegli-giro.py
++++ b/tools/test-scegli-giro.py
+@@ -48,6 +48,23 @@ def progetto_finto(testo):
+         os.unlink(f.name)
+ 
+ 
++def come_si_fa(m):
++    """C24-y: lo strumento da riga di comando, coi minuti da un file: → (dove, dice di lanciare le prove qui?)."""
++    import json
++    import os
++    import subprocess
++    import sys
++    import tempfile
++    with tempfile.TemporaryDirectory() as c:
++        for nome, dati in (('minuti.json', m), ('ultimo.json', [])):
++            with open(os.path.join(c, nome), 'w', encoding='utf-8') as f:
++                json.dump(dati, f)
++        r = subprocess.run([sys.executable, '-I', str(pathlib.Path(__file__).with_name('scegli-giro.py')), 'versione', '--senza-casa',
++                            '--minuti', os.path.join(c, 'minuti.json'), '--ultimo', os.path.join(c, 'ultimo.json')],
++                           cwd=c, capture_output=True, text=True, timeout=30)
++        return r.stdout.splitlines()[0] if r.stdout else r.stderr[-200:], 'Come: bash tools/giro-come-github.sh' in r.stdout
++
++
+ def giro_da_comando():
+     """Progetto finto con «giro = prove in locale» e gh assente dal PATH: esce 0 e non chiama GitHub."""
+     import os
+@@ -153,6 +170,8 @@ altri = [
+      tuple(sg.scegli_locale(c)[0] for c in ('versione', 'urgenza', 'lavoro', 'rosso', 'lunedi')),
+      ('locale', 'locale', 'locale', 'locale', 'nessuno')),
+     ('giro locale: da riga di comando, senza chiedere i minuti a GitHub', giro_da_comando(), (0, 'DOVE: locale', True)),
++    ('C24-y: minuti finiti → prove qui, e dice come', come_si_fa(minuti(attivo=False)), ('DOVE: locale', True)),
++    ('C24-y: Blacksmith libero → la riga «prove qui» non c\'è', come_si_fa(minuti()), ('DOVE: blacksmith', False)),
+     ('ultimo verde letto da un file (lista)', sg.avviso_macchina('github', list(verde)) != '', True),
+     # ultimo_verde cerca il lavoro che si chiama «prove»: se in prove.yml cambia nome, cambia anche là.
+     # (in un progetto senza prove.yml, es. appena installato dal pacchetto del kit, il controllo non c'è: E349)
+diff --git a/tools/test-scorta.py b/tools/test-scorta.py
+index 29311b88..c47b4acb 100644
+--- a/tools/test-scorta.py
++++ b/tools/test-scorta.py
+@@ -529,6 +529,22 @@ with cartella() as tmp:
+     out = avvio_b({"session_id": "session_01QQQQQQQQQQQQQQ"})
+     controlla("della sessione 01PPPPPPPPPP, non della tua" in out and "NON unirla (E97)" in out,
+               "C352: un'altra sessione → tua solo se chiusa, mai se la chat è attiva")
++    # C24-y: una sola → nessun «e altre»; cinque → le tre più nuove, quante restano e il file con l'elenco intero
++    riga_scorte = lambda testo: next((r for r in testo.replace("\\n", "\n").split("\n") if "SCORTE con lavoro non presente" in r), "")
++    controlla("(1, prima" in riga_scorte(out) and "e altre" not in riga_scorte(out), f"C24-y: una scorta d'altri: niente «e altre» ({riga_scorte(out)[:200]})")
++    c5 = clona(tmp, "c5")
++    altrui = [f"scorta-parallela-{oggi()}-01RRRRRRRRR{i}/claude/prova-1" for i in range(4)]
++    for i, ramo in enumerate(altrui):
++        git(c5, "checkout", "-q", "--detach", "origin/claude/prova-1")
++        open(os.path.join(c5, f"altrui{i}.txt"), "w").write("lavoro\n")
++        git(c5, "add", "-A")
++        git(c5, "commit", "-q", "-m", "scorta d'altri")
++        git(c5, "push", "-q", "origin", f"HEAD:refs/heads/{ramo}")
++    git(c5, "checkout", "-q", "claude/prova-1")
++    out5 = sh(sys.executable, os.path.join(HOOKS, "avvio-check.py"), cwd=c5, inp=json.dumps({"session_id": "session_01QQQQQQQQQQQQQQ"}),
++              env=dict(os.environ, CLAUDE_PROJECT_DIR=c5))
++    controlla("(5, prima" in riga_scorte(out5) and "e altre 2 (elenco intero:" in riga_scorte(out5), f"C24-y: cinque scorte d'altri ({riga_scorte(out5)[:300]})")
++    git(c5, "push", "-q", "origin", "--delete", *altrui)
+     controlla("RIAVVIO" not in out and "Leggi docs/ERRORI.md" in out and not os.path.exists(os.path.join(b, ".git", "avvio-riavvio")),
+               "C469: sessione nuova → avvio intero, niente segno di riavvio")
+     out = avvio_b({"session_id": "session_01QQQQQQQQQQQQQQ", "source": "resume"})
+diff --git a/tools/test-titolo-forma.py b/tools/test-titolo-forma.py
+index c0758ab6..50e8c960 100644
+--- a/tools/test-titolo-forma.py
++++ b/tools/test-titolo-forma.py
+@@ -50,6 +50,8 @@ with tempfile.TemporaryDirectory() as d:
+     prova('esempio di Mario, principale', '🟢 🧪 Principale 466 · colori Planner', True, cartella=d)
+     prova('esempio di Mario, Dov\'è', '🟨 🧪 Dov\'è 8 · foto da ridare', True, cartella=d)
+     prova('esempio di Mario, Scorte chiusa', '❤️ 🧪 Scorte 67 · v118 online', True, cartella=d)
++    for coda in ('foto #12', 'foto P3', 'foto · sala'):  # C24-y: ognuno dei tre modi basta da solo
++        prova(f'numero o punto in fondo: «{coda}»', f'🟢 🧪 Principale 466 · {coda}', False, cartella=d, dice='mai in fondo')
+     prova('Atlante con le stelle', '✳️ 🧪 Atlante 56 · correzioni', True, cartella=d)
+     prova('Atlante tocca a Mario', '✴️ 🧪 Atlante 57 · scegli foto', True, cartella=d)
+     prova('principale chiusa', '🔴 🧪 Principale 465 · kit 30.6', True, cartella=d)
+diff --git a/tools/test-titolo.py b/tools/test-titolo.py
+index b0e23032..0bb6e8a5 100644
+--- a/tools/test-titolo.py
++++ b/tools/test-titolo.py
+@@ -2,7 +2,7 @@
+ # Prova di tools/titolo.py (C19 T1 D3): stampa UNA riga, il titolo intero giusto per set_session_title, col « ❓N» contato
+ # da `segno_domande` di .claude/hooks/titolo-giallo.py (la stessa del controllo dello Stop).
+ # Uso: python3 -I tools/test-titolo.py
+-import json, os, subprocess, sys, tempfile
++import json, os, re, shutil, subprocess, sys, tempfile
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ ATTREZZO = os.path.join(QUI, "titolo.py")
+@@ -118,5 +118,11 @@ c, out, err = lancia("📗", "", "--registro", REG, "--progetto", KIT)
+ controlla(c != 0 and out == "", "«cosa fa» vuoto: errore", repr(out) + err)
+ c, out, err = lancia("📗", "lavoro", "--progetto", KIT)
+ controlla(c != 0 and out == "" and "--titolo" in err, "nessun registro (HOME vuota) e niente --titolo: errore", repr(out) + err)
++# C24-y: come si lancia davvero, senza --registro né --titolo: trova da sé il registro più nuovo del progetto
++posto = os.path.join(CASA, ".claude", "projects", re.sub(r"[^A-Za-z0-9]", "-", os.path.abspath(KIT)))
++os.makedirs(posto)
++shutil.copy(REG, posto)
++c, out, err = lancia("📒", "aspetta Mario", "--progetto", KIT)
++controlla(c == 0 and out == "🧩 🟡 Casa del Kit r8 ❓2 · aspetta Mario\n", "registro trovato da solo", repr(out) + err)
+ 
+ print(f"ok {ok_n} controlli · ERRORI: 0")
+diff --git a/tools/test-turno-breve.py b/tools/test-turno-breve.py
+index baecf1a0..591cfa00 100644
+--- a/tools/test-turno-breve.py
++++ b/tools/test-turno-breve.py
+@@ -16,8 +16,10 @@ def controlla(cond, nome):
+     ok_n += 1
+ 
+ 
+-def hook(memoria, modo, minuto, soglia=None, dati=None):
+-    env = dict(os.environ, CLAUDE_PROJECT_DIR=memoria, TURNO_TMP=memoria, TURNO_ORA=str(1_000_000 + minuto * 60))
++def hook(memoria, modo, minuto, soglia=None, dati=None, posto="TURNO_TMP"):
++    env = dict(os.environ, CLAUDE_PROJECT_DIR=memoria, TURNO_ORA=str(1_000_000 + minuto * 60))
++    env.pop("TURNO_TMP", None)
++    env[posto] = memoria
+     env.pop("TURNO_MINUTI", None)
+     if soglia is not None:
+         env["TURNO_MINUTI"] = str(soglia)
+@@ -33,6 +35,10 @@ def hook(memoria, modo, minuto, soglia=None, dati=None):
+ 
+ mem = tempfile.mkdtemp(prefix="turno-breve-")
+ try:
++    # C24-y: come gira davvero, senza la cartella finta TURNO_TMP: la memoria sta nella cartella temporanea del computer.
++    with tempfile.TemporaryDirectory(prefix="turno-breve-vero-") as vero:
++        avvisi = [m_ for m_ in range(0, 70, 10) if "Turno lungo" in hook(vero, "tool", m_, posto="TMPDIR")]
++    controlla(avvisi == [60], f"senza TURNO_TMP: l'avviso esce lo stesso, a 60 min ({avvisi})")
+     # Turno corto: niente avviso.
+     controlla(hook(mem, "tool", 0) == "", "primo strumento: zitto")
+     controlla(hook(mem, "tool", 10) == "", "10 min: zitto")

@@ -1,0 +1,163 @@
+[
+{
+"n": 1,
+"file": ".claude/hooks/domanda_codice.py",
+"da": "if come == 'risposta' and fine",
+"a": "if come == 'risposta' or fine",
+"prova": "tools/test-domanda-codice.py"
+},
+{
+"n": 2,
+"file": "tools/registro.py",
+"da": "if ps and all(p.startswith(LETT_B) for p in ps):",
+"a": "if not (ps and all(p.startswith(LETT_B) for p in ps)):",
+"prova": "tools/test-registro.py"
+},
+{
+"n": 3,
+"file": "tools/prevolo.py",
+"da": "            shutil.copytree(os.path.join(progetto, rel), os.path.join(finta, rel))\n",
+"a": "            pass\n",
+"prova": "tools/test-prevolo.py"
+},
+{
+"n": 4,
+"file": ".claude/hooks/foto-chieste.py",
+"da": "    if not foto:\n        return {}\n",
+"a": "    if not foto:\n        return None\n",
+"prova": "tools/test-foto-chieste.py"
+},
+{
+"n": 5,
+"file": ".claude/hooks/foto-chieste.py",
+"da": "key=os.path.getmtime) if registri else ''",
+"a": "key=os.path.getmtime) if not registri else ''",
+"prova": "tools/test-foto-chieste.py"
+},
+{
+"n": 6,
+"file": ".claude/hooks/titolo-forma.py",
+"da": "if '·' in cosa or re.search",
+"a": "if '·' in cosa and re.search",
+"prova": "tools/test-titolo-forma.py"
+},
+{
+"n": 7,
+"file": "tools/numero-scheda.py",
+"da": "dati.get(\"_ultimo\") if isinstance(dati, dict)",
+"a": "dati.get(\"_ultimo\") if not isinstance(dati, dict)",
+"prova": "tools/test-numero-scheda.py"
+},
+{
+"n": 8,
+"file": "tools/confronta-foto.py",
+"da": "    else:\n        out.paste(p1, (0, alto_testata))\n",
+"a": "    else:\n        pass\n",
+"prova": "tools/test-confronta-foto.py"
+},
+{
+"n": 9,
+"file": "tools/confronta-foto.py",
+"da": "if zone > 1 and",
+"a": "if zone <= 1 and",
+"prova": "tools/test-confronta-foto.py"
+},
+{
+"n": 10,
+"file": "tools/confronta-foto.py",
+"da": "if zona[0] >= zona[2] or zona[1] >= zona[3]",
+"a": "if zona[0] >= zona[2] and zona[1] >= zona[3]",
+"prova": "tools/test-confronta-foto.py"
+},
+{
+"n": 11,
+"file": "tools/confronta-foto.py",
+"da": "if a.size == b.size:",
+"a": "if a.size != b.size:",
+"prova": "tools/test-confronta-foto.py"
+},
+{
+"n": 12,
+"file": ".claude/hooks/turno-breve.py",
+"da": "os.environ.get('TURNO_TMP') or tempfile",
+"a": "os.environ.get('TURNO_TMP') and tempfile",
+"prova": "tools/test-turno-breve.py"
+},
+{
+"n": 13,
+"file": "tools/giri-fermi.py",
+"da": "if v['stato'] != 'NON NATO'",
+"a": "if v['stato'] == 'NON NATO'",
+"prova": "tools/test-giri-fermi.py"
+},
+{
+"n": 14,
+"file": ".claude/hooks/controlla-nuova-sessione.py",
+"da": "not (not impegno and SEGNO_SENZA_IMPEGNO in testo)",
+"a": "not (not impegno or SEGNO_SENZA_IMPEGNO in testo)",
+"prova": "tools/test-controlla-nuova-sessione.py"
+},
+{
+"n": 15,
+"file": ".claude/hooks/nastro-check.py",
+"da": "testo, str(dati.get('session_id') or '')",
+"a": "testo, str(dati.get('session_id') and '')",
+"prova": "tools/test-nastro-check.py"
+},
+{
+"n": 16,
+"file": "tools/titolo.py",
+"da": "    return max(file, key=os.path.getmtime) if file else ''",
+"a": "    return ''",
+"prova": "tools/test-titolo.py"
+},
+{
+"n": 17,
+"file": ".claude/hooks/numeri-doppi.py",
+"da": "        s.loader.exec_module(g)\n",
+"a": "        pass\n",
+"prova": "tools/test-push-nei-cicli.py"
+},
+{
+"n": 18,
+"file": "tools/scegli-giro.py",
+"da": "    if posto == 'locale' and sys.argv[1] in ('versione', 'urgenza'):\n        print('Come: bash",
+"a": "    if not (posto == 'locale' and sys.argv[1] in ('versione', 'urgenza')):\n        print('Come: bash",
+"prova": "tools/test-scegli-giro.py"
+},
+{
+"n": 19,
+"file": ".claude/hooks/fermo-fable.py",
+"da": "        return trovato  # turno",
+"a": "        return ''  # turno",
+"prova": "tools/test-fermo-fable.py"
+},
+{
+"n": 20,
+"file": "tools/gemello-token.py",
+"da": "        out[h] = out.get(h, 0) + 1\n    return out\n",
+"a": "        out[h] = out.get(h, 0) + 1\n    return {}\n",
+"prova": "tools/test-gemello-token.py"
+},
+{
+"n": 21,
+"file": "tools/gemello-token.py",
+"da": "if not (e['trig'] == 'tool' and e['stop_reason'] == 'tool_use' and",
+"a": "if not (e['trig'] == 'tool' and e['stop_reason'] != 'tool_use' and",
+"prova": "tools/test-gemello-token.py"
+},
+{
+"n": 22,
+"file": "tools/gemello-token.py",
+"da": "a[1] += e['costo']; a[2].add(e['chi'])",
+"a": "a[1] += e['costo']",
+"prova": "tools/test-gemello-token.py"
+},
+{
+"n": 23,
+"file": ".claude/hooks/avvio-check.py",
+"da": "        if len(altre) > 3:",
+"a": "        if len(altre) <= 3:",
+"prova": "tools/test-scorta.py"
+}
+]
