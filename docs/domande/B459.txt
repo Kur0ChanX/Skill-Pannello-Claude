@@ -1,0 +1,11 @@
+❓ DOMANDE
+DOMANDA B459
+🛑 Nel kit che esce adesso metto anche tre correzioni che non hai ancora visto?
+📌 Di cosa parliamo: le altre correzioni del kit le hai già approvate. Queste tre le ho trovate provandolo a fondo e le ho corrette. Le ho provate una per una; la prova completa di tutto insieme sta girando. Cambiano programmi che lavorano dentro i progetti dei clienti, quindi il sì deve essere tuo:
+- Installazione nei progetti: il kit si installa da solo in RVC, Jona Ordini e gli altri, e prova sé stesso per qualche minuto. Se va male rimette quello di prima, e oggi così può cancellare ciò che la chat ha scritto intanto. Con la correzione toglie solo le sue righe.
+- Chiavi al sicuro: il salvataggio automatico su GitHub lascia fuori i file con dentro una chiave (la password di un servizio). Oggi ne può mandare una per sbaglio, se il file ha un nome strano o se git si guasta. Con la correzione, nel dubbio non salva e la chat lo dice.
+- Un falso avviso in meno: oggi una foto letta dalla chat sembra uno spreco enorme di token, e non lo è.
+Perché adesso: così esce un kit solo invece di due.
+1 · Sì a tutte e tre: escono col kit di adesso.
+2 · No, per ora fuori: il kit esce senza, e le tre aspettano il prossimo.
+💡 Consiglio: la 1, perché le prime due evitano di perdere lavoro o di mostrare una chiave, e la terza toglie rumore. Se non rispondi faccio come la 2: il kit esce lo stesso, senza queste tre.
