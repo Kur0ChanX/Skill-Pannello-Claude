@@ -1,22 +1,12 @@
-# Ultima risposta di Claude (24/12/2026 09:11 ora italiana)
+# Ultima risposta di Claude (24/12/2026 09:48 ora italiana)
 
-Ho capito: correggere il cancello (B456), guardare il video e dirti i problemi, mettere al lavoro un aiutante (il meno caro fra i due); le altre risposte (452, 453, 454, 455) sono prese.
+Ho capito: vuoi altri aiutanti Opus · Extra per migliorare tutto, e sei disponibile a fare prove tu quando il kit è stabile.
 
 ✅ FATTO
 
 | Cosa | Stato |
 |---|---|
-| Cancello al push (B456) | Corretto e su GitHub. Giro completo: 114 prove, 114 verdi |
-| Ponte del riassunto nuovo (B452) | Su GitHub col tuo sì. Giro completo: 114 su 114. Resta il collaudo al primo riassunto di questa chat |
-| Quiz di RVC (B454) | Dati passati a RVC Main |
-| Aiutante | Lanciato uno solo: Opus · Extra, sul lavoro della B455. Sta lavorando |
-| Pausa …
-
-## Domande a Mario
-
-❓ DOMANDE
-DOMANDA B457 · 🔁 te la ripropongo
-Come vuoi le domande aperte in fondo ai messaggi?
-📌 Di cosa parliamo: stamattina mi hai mostrato che lo stesso blocco di quattro domande, tagliate, sta sotto sette messaggi di stanotte; nella chat di RVC succede lo stesso. Lo vuole un controllo del kit, nato dal tuo «la domanda mi interessa in fondo alla pagina» del 22/12. Perché adesso: per correggerlo cambio quel controllo, e serve il tuo sì.
-1 · Domande intere, una volta sola, nel messaggio in cui mi fermo ad aspettarti; mentre lavoro, una riga sola col numero di domande aperte.
-2 · Sempre in …
+| Ponte nuovo (B452) | Collaudo riuscito su questo riassunto: arrivato intero, in circa 1 secondo (prima 24-27, col limite a 30) |
+| Kit col ponte | Mandato al repo pubblico alle 09:47. Il robot lo sta provando: esce solo se è tutto verde |
+| Domande ripetute (B457) | Corretto e provato. Entra nel kit dopo questo |
+| Un difetto del progetto non blocca il kit (B455) | Corretto dal primo aiutante, riprovato da me: 5 difetti su 5 …
