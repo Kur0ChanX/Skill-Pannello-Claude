@@ -34,3 +34,14 @@ RVC, chat nuova: è il progetto del video del 24/12 mattina, così si confronta 
 - Mario scrive «continua» (non «riparti»): la chat ricontrolla il numero prima di andare avanti. Giusto.
 - Non ancora visto: se il 127 si è installato da solo dopo il primo turno, e i punti 1-5.
 - 24/12 12:32 (stato della sessione, solo il riassunto): la chat dice «kit 123 vs 127 ramo» e chiede a Mario 1 · aggiorno al 127 e poi la prova, 2 · parto col 123, 3 · resto ferma. Il ramo di lavoro di RVC ha già il 127; la chat è su `claude/funny-knuth-h78amp`, non passata da sola (voce C24-zc).
+
+## Esito dal video di Mario (24/12 13:09, 35 secondi; quattro fotogrammi in `da-mario/`, il video non si salva: 19 MB in un repo pubblico)
+| Cosa provavo | Esito |
+|---|---|
+| Domanda nata mentre un aiutante lavora | ✅ non è uscita a metà lavoro: tutte e due in fondo, intere, una volta sola, col numero (B452, B453) |
+| Titolo | ✅ giallo con «❓2» |
+| Conto dell'aiutante uguale a quello della chat | ✅ Kit 127, 111 prove |
+| Kit nuovo in un progetto | ⚠️ non è entrato da solo: tre file chiedevano una decisione (CLAUDE.md, workflow della pulizia, guardia). Due uniti dalla chat, la guardia col sì di Mario, poi prove verdi |
+| Chat nuova sul ramo giusto | ❌ è nata sul ramo suo col Kit 123. Lei scrive: «All'avvio il collegamento a GitHub è fallito, e penso sia questa la causa: è un'ipotesi» |
+| Tabella sul telefono | ⚠️ la seconda colonna è tagliata («Kit 127, 111 file c…») |
+| Punto 5, togliere le righe di prova | aspetta le risposte di Mario in quella chat |
