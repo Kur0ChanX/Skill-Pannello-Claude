@@ -1,7 +1,7 @@
-# Ultima risposta di Claude (24/12/2026 19:24 ora italiana)
+# Ultima risposta di Claude (24/12/2026 23:23 ora italiana)
 
-«Sessioni PROVA» è caricata in questa chat: puoi guardarla dal PC. Il buco serio dei controlli è chiuso in una copia, esce col Kit 129. Vado avanti con le altre 22 prove.
+Nella lista «⚠️ Aspettano te» una chat sembrava scritta due volte: erano due domande diverse, coperte dal nome della chat. La correzione è scritta per il Kit 130 ma non ancora provata: aspetta la fine del giro lungo, verso l'una (stima).
 
-📮 Domande aperte: 3 · quando mi fermo: B468, B463, B432
+📮 Domande aperte: 5 · quando mi fermo: B470, B469, B468, B463, B432
 
 ⚙️ Motore: resta com'è
