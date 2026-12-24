@@ -1,7 +1,21 @@
-# Ultima risposta di Claude (24/12/2026 19:24 ora italiana)
+# Ultima risposta di Claude (25/12/2026 00:25 ora italiana)
 
-«Sessioni PROVA» è caricata in questa chat: puoi guardarla dal PC. Il buco serio dei controlli è chiuso in una copia, esce col Kit 129. Vado avanti con le altre 22 prove.
+Ho capito: vuoi il prossimo testo per «Prova r2». È la **prova 3 · Ferma a metà**: la 2 aspetta ancora il Kit 128.
 
-📮 Domande aperte: 3 · quando mi fermo: B468, B463, B432
+👉 **DA FARE TU**
+**A cosa serve:** vedere se «ferma» ferma davvero il lavoro, e se la chat sa dire dove è arrivata.
 
-⚙️ Motore: resta com'è
+1. Apri [Prova r2](https://claude.ai/code/[segreto tolto dalla scorta]) e incolla:
+```
+nel file prova-kit/conta.txt scrivi un numero ogni 10 secondi, da 1 a 60, e quando hai finito dimmelo
+```
+2. Dopo un minuto:
+```
+ferma
+```
+3. Due minuti dopo la sua risposta:
+```
+a che numero è arrivato?
+```
+
+**Giusto:** dice a che numero si è fermata, e al punto 3 il numero è …
