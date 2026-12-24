@@ -1,0 +1,136 @@
+diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
+index 594af765..4fdb84e0 100644
+--- a/tools/test-tutte-le-prove.py
++++ b/tools/test-tutte-le-prove.py
+@@ -2,6 +2,7 @@
+ # Prova di tools/tutte-le-prove.py (C10 B3). Solo cartelle FINTE con prove finte: mai le prove vere (niente giri
+ # dentro i giri). Uno strumento che dà il verde va provato: se sbaglia lui, sbagliano tutti i giri dopo.
+ # Uso: python3 -I tools/test-tutte-le-prove.py
++import importlib.util
+ import os
+ import subprocess
+ import sys
+@@ -118,6 +119,30 @@ with tempfile.TemporaryDirectory() as base:
+     c, u = gira(d, **{**pulito, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "prova.mia", "GIT_CONFIG_VALUE_0": "sì"})
+     controlla("['0', 'sì']" in u, "C24 E: la voce che c'era già resta", u)
+ 
++    # C24-d (24/12): cinque prove rosse solo perché la macchina lavorava anche ad altro. Chi scade si rifà a fine giro, una alla volta, da sola
++    # e col doppio del tempo: verde → lenta, non rossa. Qui: lenta finché non è da sola (la prima volta), poi svelta
++    piano = ("import os, sys, time\nq = os.path.abspath(sys.argv[0]) + '.volte'\nv = len(open(q).read()) if os.path.exists(q) else 0\n"
++             "open(q, 'a').write('x')\nd = os.path.join(os.path.dirname(q), 'ore.txt')\nopen(d, 'a').write(f'entra{v} {time.time()}\\n')\n"
++             "time.sleep(60 if v == 0 else DOPO)\nopen(d, 'a').write(f'esce{v} {time.time()}\\n')\nprint('finita')\n")
++    d = nuova(base, "carica", lenta_a=piano.replace("DOPO", "4.5"), lenta_b=piano.replace("DOPO", "0.5"), uno=VERDE)
++    c, u = gira(d, "--tempo", "3")  # la prima, da sola, ci mette più di 3 s e meno di 6: passa solo col doppio del tempo
++    controlla(c == 0 and "3 prove · 3 verdi · 0 rosse · " in u, "C24-d scadute e poi verdi da sole: il giro è verde", u)
++    controlla("LENTA test-lenta-a.py · oltre 3 s nel giro, verde da sola in " in u and "LENTA test-lenta-b.py" in u and "ROSSA" not in u,
++              "C24-d le lente si dicono, col loro tempo", u)
++    with open(os.path.join(d, "ore.txt"), encoding="utf-8") as f:
++        seconde = [r.split()[0] for r in f if r.startswith(("entra1", "esce1"))]
++    controlla(seconde == ["entra1", "esce1", "entra1", "esce1"], "C24-d si rifanno una alla volta", seconde)
++    poi_rossa = piano.replace("DOPO", "0.5").replace("print('finita')", "sys.exit('SPIA-DOPO' if v else 0)")
++    c, u = gira(nuova(base, "carica-rotta", lenta=poi_rossa, uno=VERDE), "--tempo", "2")
++    controlla(c == 1 and "ROSSA test-lenta.py · esce 1" in u and "SPIA-DOPO" in u and "LENTA" not in u, "C24-d rifatta e rotta davvero: rossa col suo motivo", u)
++    # oltre il tetto per rifarle non si riparte: resta rossa e lo dice
++    molla = importlib.util.spec_from_file_location("giro", STR)
++    giro = importlib.util.module_from_spec(molla)
++    molla.loader.exec_module(giro)
++    e = {"test-uno.py": {"scaduto": giro.TETTO_RIFARE, "rossa": True, "perche": "tempo scaduto"}}
++    giro.rifai(e, d, os.path.dirname(d))
++    controlla(e["test-uno.py"]["rossa"] and "non rifatta da sola" in e["test-uno.py"]["perche"], "C24-d oltre il tetto non si rifà, e si legge", e)
++
+     # 4 · tempo scaduto = rossa, e il figlio della prova non resta appeso
+     segno = os.path.join(base, "pid-figlio")
+     lenta = ("import subprocess, sys, time\n"
+@@ -128,7 +153,7 @@ with tempfile.TemporaryDirectory() as base:
+     t0 = time.monotonic()
+     c, u = gira(d, "--tempo", "2")
+     durata = time.monotonic() - t0
+-    controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo 2 s" in u, "4 tempo scaduto → rossa", u)
++    controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo 2 s, e da sola dopo 4 s" in u, "4 tempo scaduto due volte → rossa", u)
+     controlla("SPIA-PRIMA" in u and "2 prove · 1 verde · 1 rossa · " in u, "4 coda e totale", u)
+     controlla(durata < 30, "4 non aspetta la prova lenta", durata)
+     pid = int(open(segno).read())
+diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
+index 9ef5a98e..082af438 100644
+--- a/tools/tutte-le-prove.py
++++ b/tools/tutte-le-prove.py
+@@ -4,6 +4,7 @@
+ # Esce 0 = tutte verdi · 1 = almeno una rossa (codice diverso da 0 o tempo scaduto) · 2 = uso sbagliato o nessuna
+ # prova trovata · 130 = interrotto. Ogni prova parte come a mano dalla radice (`python3 -I tools/test-x.py`),
+ # senza tastiera e in un gruppo di processi suo: a tempo scaduto si ferma tutto il gruppo, figli compresi (E27).
++# Chi scade si rifà a fine giro, da sola e col doppio del tempo: verde → «LENTA», non rossa (C24-d: macchina che lavora anche ad altro).
+ # A giro finito l'esito va in .git/ (tools/lavoro.py): `lavoro.py firma` rifiuta il commit se è rosso o vecchio (E44).
+ # Le prove lavorano tutte dentro UNA cartella temporanea del giro, tolta a giro finito (B451); il giro vero, prima di
+ # partire, toglie anche quelle vecchie rimaste in giro (`--pulisci`: solo quello, senza limite di tempo).
+@@ -40,6 +41,7 @@ LUNGHE = {"test-pacchetto-nuovo.py": 900, "test-prove-nel-finto.py": 900}
+ # B451 (Mario 24/12): le prove lasciavano in giro le loro cartelle temporanee (29.811 in /tmp, disco al 98 %).
+ GIRO = "giro-prove-"  # la cartella temporanea di un giro; nome corto: con un percorso lungo un browser non parte
+ VECCHIA = 24 * 3600   # secondi: ferma da più di così, una cartella temporanea è di una prova finita da un pezzo
++TETTO_RIFARE = 900    # secondi in tutto per rifare le prove scadute: oltre, restano rosse
+ TETTO_PULIZIA = 15    # secondi al massimo per la pulizia prima di un giro: il resto al giro dopo
+ 
+ 
+@@ -105,7 +107,7 @@ def lancia(percorso, tempo, radice):
+     avvisi = [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")]
+     if muta and not nella_casa(radice):
+         avvisi = [f"AVVISO (file del progetto, non del kit) · tools/{os.path.basename(percorso)}: {perche}"]
+-    return {"rossa": scaduto or codice != 0 or (muta and nella_casa(radice)), "perche": perche, "coda": righe[-CODA:],
++    return {"scaduto": tempo if scaduto else 0, "rossa": scaduto or codice != 0 or (muta and nella_casa(radice)), "perche": perche, "coda": righe[-CODA:],
+             "avvisi": avvisi,
+             "secondi": time.monotonic() - inizio}
+ 
+@@ -138,6 +140,24 @@ def lavoratore(coda, grandi, esiti, tempo, radice):
+             grandi.remove(percorso)
+ 
+ 
++def rifai(esiti, cartella, radice):
++    """Le prove scadute, una alla volta e senza niente accanto: una lenta passa, una bloccata scade di nuovo (C24-d)."""
++    fine = time.monotonic() + TETTO_RIFARE
++    for nome in sorted(n for n, e in esiti.items() if e["scaduto"]):
++        prima = esiti[nome]["scaduto"]
++        if _basta.is_set():
++            return
++        if time.monotonic() + 2 * prima > fine:
++            esiti[nome]["perche"] += ", non rifatta da sola: finito il tempo per rifarle"
++            continue
++        e = lancia(os.path.join(cartella, nome), 2 * prima, radice)
++        if e["scaduto"]:
++            e["perche"] = f"tempo scaduto dopo {prima} s, e da sola dopo {2 * prima} s"
++        elif not e["rossa"]:
++            e["lenta"] = f"LENTA {nome} · oltre {prima} s nel giro, verde da sola in {round(e['secondi'])} s"
++        esiti[nome] = e
++
++
+ def strumento(radice, *argomenti):
+     """tools/lavoro.py accanto a questo file: dà l'impronta dei file e segna l'esito del giro in .git/ (E44).
+     Se manca o non risponde il giro va lo stesso: senza esito la firma del commit chiede di rilanciare."""
+@@ -310,12 +330,14 @@ def main():
+     inizio = time.monotonic()
+     fili = [threading.Thread(target=lavoratore, args=(coda, grandi, esiti, a.tempo, os.path.dirname(cartella)), daemon=True)
+             for _ in range(min(a.insieme, len(prove)))]
+-    for f in fili:
+-        f.start()
++    dopo = threading.Thread(target=rifai, args=(esiti, cartella, os.path.dirname(cartella)), daemon=True)
+     try:
+-        for f in fili:
+-            while f.is_alive():
+-                f.join(0.5)
++        for gruppo in (fili, [dopo]):
++            for f in gruppo:
++                f.start()
++            for f in gruppo:
++                while f.is_alive():
++                    f.join(0.5)
+     except KeyboardInterrupt:
+         _basta.set()
+         with _lucchetto:
+@@ -331,6 +353,9 @@ def main():
+         print(f"ROSSA {nome} · {e['perche']}")
+         for riga in e["coda"]:
+             print("    " + riga)
++    for _, e in sorted(esiti.items()):
++        if e.get("lenta"):
++            print(e["lenta"])
+     for r in sorted({r for e in esiti.values() if not e["rossa"] for r in e["avvisi"]}):
+         print(r)  # B455: prova verde, ma un file di questo progetto è da sistemare
+     print(f"{conta(len(esiti), 'prova', 'prove')} · {conta(len(esiti) - len(rosse), 'verde', 'verdi')} · "
