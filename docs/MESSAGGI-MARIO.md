@@ -2,18 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 01:41 · 01WTjqUtM4X1
-se in fable
-
-## 2026-12-24 02:02 · 01WTjqUtM4X1
-b451 1
-
-## 2026-12-24 08:34 · 01WTjqUtM4X1
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" 456 correggilo poi guarda il video i problemi
-
-## 2026-12-24 08:35 · 01WTjqUtM4X1
-b455 1
-
 ## 2026-12-24 08:35 · 01WTjqUtM4X1
 454 1
 
@@ -123,3 +111,15 @@ Abbiamo altre domande molto intelligenti per capire se tutto il kit funziona ben
 
 ## 2026-12-24 17:03 · 01WTjqUtM4X1
 Se vuoi usano un aiutante.
+
+## 2026-12-24 18:37 · 01WTjqUtM4X1
+B465 1.
+
+## 2026-12-24 18:37 · 01WTjqUtM4X1
+@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
+
+## 2026-12-24 18:52 · 01WTjqUtM4X1
+(foto o file senza parole)
+
+## 2026-12-24 18:57 · 01WTjqUtM4X1
+(foto o file senza parole)
