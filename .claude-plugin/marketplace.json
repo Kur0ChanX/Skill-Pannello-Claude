@@ -1,8 +1,6 @@
 {
   "name": "ynoy",
-  "owner": {
-    "name": "YNOY"
-  },
+  "owner": { "name": "YNOY" },
   "metadata": {
     "description": "Strumenti di Mario per tutte le chat di Claude Code"
   },

@@ -44,13 +44,13 @@ export type Cosa = {
 }
 // v0.6.4: «fatte» è passato in `Scheda.cassetto`; v0.6.5: «progetto» è passato in `vista.progetto` (un solo selettore).
 // Un valore vecchio salvato coi campi in più non fa niente.
+export type Filtri = { tipo: string; ordine: string; controlli: boolean }
 // v0.6.4: com'è la sezione «Da fare per te». periodo = ultimi 7 giorni o tutte; cassetto = da fare, fatte o più tardi;
 // una = «▶ Una alla volta» acceso; salta = chat saltate in «Una alla volta»; rimanda = chat con le scelte di «⏰» aperte.
 export type Scheda = { periodo: 'recenti' | 'tutte'; cassetto: '' | 'fatte' | 'dopo'; una: boolean; salta: string[]; rimanda: string }
 // v0.6.5: sezioni della colonna chiuse («fare», «lavorano», «chat»); lunga = «Da fare» mostra tutte le righe, non 6.
 // v0.6.6: perse = «🕳 Forse perse» aperta (al contrario delle altre: chiusa all'avvio; un valore vecchio senza il campo = chiusa).
-// v0.12.0: tutte = «Cerca fra N chat» aperto (chiuso all'avvio); lunga vale per tutte le corsie.
-export type Sezioni = { chiuse: string[]; lunga: boolean; perse?: boolean; tutte?: boolean }
+export type Sezioni = { chiuse: string[]; lunga: boolean; perse?: boolean }
 
 // v0.8.0 · Pezzo 5 (docs/PIANO-COLONNA.md): memoria comune fra le chat, nel quaderno della pagina «Da fare per Mario».
 // '' = non ancora saputo; 'ok' = il quaderno ha risposto; 'spento' = rifiutato o 3 errori di fila (solo negozio locale).
@@ -100,11 +100,9 @@ declare module 'claude-code' {
       fissate: string[]
       // agg = chiave della lettura (secchio|titolo|chiede|cosa); letta = ora dell'ultima lettura (ISO)
       cose: Record<string, { agg: string; letta: string; cose: Cosa[] }>
+      filtri: Filtri
       fatte: string[]
       aperta: string
-      // v0.12.0: casella aperta in fondo; ultima risposta copiata («chiave|numero»).
-      casellaAperta: '' | 'prova' | 'dopo' | 'fatte' | 'perse'
-      copiata: string
       dettagli: Record<string, string>
       scheda: Scheda
       // v0.6.4 «⏰ più tardi»: chiave della cosa (id@msg) → scadenza ISO. Copia nel negozio, chiave «dopo».
