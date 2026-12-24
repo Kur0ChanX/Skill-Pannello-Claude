@@ -1,11 +1,10 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 05:53 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+La prova a macchina carica non vale: l'ho impostata male io, quindi non dice niente sulla correzione, né a favore né contro.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
-
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+───
+⚠️ ATTENZIONE
+- **Errore mio**: per fare la prova ho lanciato due giri completi insieme, in due copie rese pesanti apposta. Hanno riempito il disco della sessione per alcuni minuti.
+- **Esito**: 13 prove rosse su 113, uguali con e senza la correzione.
+- **Niente perso**: lo spazio è tornato libero e il progetto vero è pulito, controllato.
+- **Difesa**: prima di un esperimento con copie stimo lo spazio che serve, e non lancio mai due giri completi insieme. È …
