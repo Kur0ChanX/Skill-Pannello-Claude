@@ -2,31 +2,31 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-24",
-"turni": 9,
-"peso": 4327752,
-"uscita": 232804,
-"contesto_max": 292345,
+"turni": 23,
+"peso": 10005366,
+"uscita": 553444,
+"contesto_max": 299602,
 "anomalie": [],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 4,
-"strumenti": 152,
+"aiutanti": 9,
+"strumenti": 327,
 "motori": {
-"fable": 4327752
+"fable": 10005366
 },
 "bilancia": 2,
 "grezzi": {
 "fable": [
-261,
-25591639,
-483445,
+556,
+57337219,
+1203095,
 0,
-232804
+553444
 ]
 },
-"costo": 22.1677,
-"costo_fredde": 1.9478,
-"memoria_scaduta": 2,
-"ricreati": 121737,
+"costo": 52.8593,
+"costo_fredde": 5.1486,
+"memoria_scaduta": 5,
+"ricreati": 321789,
 "fredde": [
 [
 102,
@@ -36,6 +36,21 @@
 [
 98,
 1,
+0
+],
+[
+108,
+2,
+0
+],
+[
+108,
+0,
+0
+],
+[
+101,
+0,
 0
 ]
 ],
@@ -58,5 +73,5 @@
 "01:58 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «Fai adesso il lavoro impegnativo con fable» · a metà. La domanda resta scritta in "
 ]
 },
-"fable_leggeri": 2
+"fable_leggeri": 3
 }
