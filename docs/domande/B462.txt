@@ -1,0 +1,8 @@
+❓ DOMANDE
+DOMANDA B462
+🛑 Rimetto nel negozio il pannello Sessioni 0.13.0, quello che avevi approvato il 22/12?
+📌 Di cosa parliamo: oggi alle 11:19 un'altra chat ha rimesso nel negozio il pannello vecchio, il 0.11.1. Non è stata questa chat, e da qui non vedo quale. I pannelli che hai già non tornano indietro. Quello vecchio lo prendono solo le chat nuove: lì manca la domanda cliccabile che apre la sua chat.
+Perché adesso: il negozio cambia solo col tuo sì, e finché resta così ogni chat nuova parte col pannello vecchio.
+1 · Rimetto la 0.13.0 e aggiungo un blocco: una versione più vecchia non può più prendere il posto di una nuova.
+2 · Lascio la 0.11.1, perché l'hai chiesta tu in un'altra chat.
+💡 Consiglio: la 1, perché la 0.13.0 è l'ultima che hai approvato, e senza il blocco può succedere di nuovo.
