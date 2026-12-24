@@ -2,18 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-23 09:40 · 01WTjqUtM4X1
-un sì solo all'inizio, e il giro come lavoro separato
-
-## 2026-12-23 09:53 · 01WTjqUtM4X1
-È possibile che a volte può capitare che se ti mando un nuovo comando, parlo in generale di tutto Claude, ti scrivo un nuovo comando e interrompe quello che stava già facendo, perché a volte può creare dei problemi. Se è una correzione magari ok, ci sta, però se è una cosa da aggiungere non deve fermare quella che stava già facendo, no?
-
-## 2026-12-23 10:08 · 01WTjqUtM4X1
-correggi l'ora e fainuscire il kit
-
-## 2026-12-23 10:17 · 01WTjqUtM4X1
-Non so se ti interessa, ma ho aggiornato il nome da fare Mario. Adesso l'ho chiamato stato, avanzamenti, progetti, qualcosa del genere.
-
 ## 2026-12-23 10:21 · 01WTjqUtM4X1
 metti in coda delle cose da fare se è ottimizzato al massimo la regola che quando metto Fable in qualsiasi tipo di impegno lui ragiona, fa tutto il piano che Opus non può fare, tipo ragionamento, correzioni che Opus non può fare. Cioè inizialmente si studia quello che può fare solo lui con la sua potenza, lavora al meglio tutto ciò che Opus non può fare o magari fa male, non riesce, e poi la cosa importante è che dà il compito a Opus di fare le cose più semplici, quello che non ha bisogno di Fable. Quindi si ferma Fable e dice magari passa a Opus, oppure passa direttamente a Opus se puoi farlo. Scegli tu. Perché voglio fare questo? Perché non voglio far fare a Fable dei compiti semplici che può fare un altro motore consumando menu token. Ecco, controlla se si potrebbero creare dei problemi, dei conflitti, insomma, se può andare bene come regola. È una regola molto molto importante.
 
@@ -121,3 +109,17 @@ vai avanti da solo ok a correggere le installazioni del kit è giusto ma prima p
 
 ## 2026-12-24 10:02 · 01WTjqUtM4X1
 se ti serve come idea aggiorno il kit in una nuova sessione poi mi fai un testo intelligente e vedi come risponde il tutto e ti mando un video o mi fai fare altri test più performanti per capire
+
+## 2026-12-24 10:53 · 01WTjqUtM4X1
+cosa devo mettere? poi non è il kit rvc....... chissà quante informazioni vecchie non più valide ha ancora il kit.....
+
+## 2026-12-24 10:58 · 01WTjqUtM4X1
+vai avanti da solo e fai uscire il kit
+
+## 2026-12-24 11:10 · 01WTjqUtM4X1
+B459 1 
+
+poi perché non ti sei accorto tu con tutti i check controlli test che abbiamo fatto ij modo accurato? chissà quante cose non ti sei accorto che rovinano il kit o creano problemi e conflitti magari controlli in modo superficiale o in modo sbagliato
+
+## 2026-12-24 11:40 · 01WTjqUtM4X1
+sì metti nel kit anche la correzione della pulizia notturna
