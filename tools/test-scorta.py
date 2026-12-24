@@ -745,9 +745,27 @@ t0 = time.time()
 controlla(a9.run("status") == (1, "") and time.time() - t0 < 1, "C469 A9: oltre il tetto duro nessun comando git")
 a9.INIZIO = time.time() - 38
 a9.ramo_di_lavoro = lambda: ("claude/prova-a9", False)
-t0 = time.time()
-esito = a9.ripara()
-controlla("fetch origin claude/prova-a9 fallito" in esito and time.time() - t0 < 3, "C469 A9: ripara senza tempo non ritenta il fetch")
+# C24-zr (24/12): `ripara` lascia il segno del ramo (C24-zd) nella cartella dove gira. Qui girava nel progetto vero: dopo il giro la chat
+# vera si sentiva dire a ogni messaggio che poteva non essere su «claude/prova-a9». Una prova ripara solo in una cartella finta.
+
+
+def segno_a9(cartella):
+    try:
+        with open(os.path.join(cartella, ".git", a9.DA_RIFARE), encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+vero_prima = segno_a9(os.getcwd())
+with cartella() as finta:
+    os.makedirs(os.path.join(finta, ".git"))
+    a9.CWD = finta
+    t0 = time.time()
+    esito = a9.ripara()
+    controlla("fetch origin claude/prova-a9 fallito" in esito and time.time() - t0 < 3, "C469 A9: ripara senza tempo non ritenta il fetch")
+    controlla(segno_a9(finta) == "claude/prova-a9" and segno_a9(os.getcwd()) == vero_prima,
+              "C24-zr: il segno del ramo nasce nella cartella della prova, quello del progetto vero resta com'era")
 sys.path.insert(0, HOOKS)
 import scorta as sc9
 t0 = time.time()
