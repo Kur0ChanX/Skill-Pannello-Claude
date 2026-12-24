@@ -1,0 +1,611 @@
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index 2d26f072..a60a893e 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -147,11 +147,11 @@ def taglia_utente(testo, n):
+     return testo[:n] + f' (tagliato: {len(testo) - n} caratteri; intero: python3 -I tools/cerca-chat.py --chi mario --tratto)'
+ 
+ 
+-def in_fondo(percorso):
+-    """Le voci (dict) degli ultimi 200 kB del registro, dalla più vecchia; un'ora che non è un testo diventa '' (C24 F10)."""
++def in_fondo(percorso, da=None):
++    """Le voci (dict) degli ultimi 200 kB del registro (o dal byte `da`), dalla più vecchia; un'ora che non è un testo diventa '' (C24 F10)."""
+     try:
+         with open(percorso, 'rb') as f:
+-            f.seek(max(0, os.path.getsize(percorso) - 200_000))
++            f.seek(max(0, os.path.getsize(percorso) - 200_000) if da is None else da)
+             dati = f.read().decode('utf-8', 'ignore').split('\n')
+     except OSError:
+         return []
+@@ -436,6 +436,7 @@ def leggi_pronto(cc, percorso, nome='ponte-pronto.json'):
+ PESO_INTERO = int(os.environ.get('PONTE_INTERO') or 60 * 10**6)  # la variabile serve solo alle prove; registro + storia
+ STATO = 'ponte-stato.json'  # del costruttore: {sessione, ripresa}; `prima` lo toglie quando il suo pronto ha la ripresa
+ LIMITE_COSTRUTTORE = float(os.environ.get('PONTE_COSTRUTTORE') or 600)  # C24 F10: secondi, poi esce e lascia il lucchetto (variabile solo per le prove)
++LIMITE_DIARIO = float(os.environ.get('PONTE_DIARIO') or 5)  # C24 F12: secondi, `--a-mano` aspetta il lucchetto del diario (variabile solo per le prove)
+ PRIMA_IN_CORSO = '.prima-in-corso'  # C24 F10: segnale vuoto, c'è da quando `prima` comincia a quando il suo pronto è scritto
+ BUCO = False  # la coda non si attacca al diario: il numero del riassunto non si sa e i confini non si scrivono
+ 
+@@ -517,15 +518,16 @@ def scrivi_json(cc, percorso, nome, dati):
+     os.replace(tmp, os.path.join(d, nome))
+ 
+ 
+-def stato_buono(cc, percorso, p, sessione=None):
++def stato_buono(cc, percorso, p, sessione=None, tratto=None):
+     """La ripresa da usare, con in memoria le righe da lì in poi: quella del pronto `p` o quella del costruttore, prima la più
+-    avanti nel registro; None (e memoria vuota) se nessuna torna."""
++    avanti nel registro; None (e memoria vuota) se nessuna torna. `tratto` = chi dice dove comincia il tratto che serve: una ripresa
++    che comincia dopo non va bene (C24 F12: quella del costruttore finito dopo il confine nuovo)."""
+     def punto(x):
+         return (x.get('ripresa') or {}).get('punto') if isinstance(x.get('ripresa'), dict) else None
+     due = [x for x in (p, leggi_pronto(cc, percorso, STATO)) if isinstance(punto(x), int)]
+     for x in sorted(due, key=punto, reverse=True):
+         b = riparti(cc, percorso, x, sessione)
+-        da = cc.ultimo_confine(percorso) if b else None
++        da = (tratto or cc.ultimo_confine)(percorso) if b else None
+         if da and da >= b['da']:
+             return b
+     cc.MEMORIA.pop(percorso, None)
+@@ -562,10 +564,10 @@ def coda(cc, percorso, quanti=3):
+         coda(cc, percorso, quanti * 2)
+ 
+ 
+-def apri(cc, percorso, p, sessione=None, forza=False):
++def apri(cc, percorso, p, sessione=None, forza=False, tratto=None):
+     """(ripresa, solo_coda): come l'hook legge la chat, e la mette in memoria. Lo stato se torna; sennò tutto se la chat è leggera;
+     sennò solo la coda, mentre il costruttore rifà lo stato."""
+-    b = None if forza else stato_buono(cc, percorso, p, sessione)
++    b = None if forza else stato_buono(cc, percorso, p, sessione, tratto)
+     if b:
+         return b, False
+     cc.MEMORIA.pop(percorso, None)
+@@ -582,6 +584,17 @@ def numero(cc, percorso):
+     return '?' if BUCO else cc.numero_riassunto(percorso)
+ 
+ 
++def numero_a_mano(conta):
++    """C24 F12: a mano non c'è una sveglia: col diario preso da un altro si aspettava senza limite. Dopo LIMITE_DIARIO secondi «?»."""
++    sveglia(LIMITE_DIARIO)
++    try:
++        return conta()
++    except Tagliato:
++        return '?'
++    finally:
++        sveglia(0)
++
++
+ def riparti(cc, percorso, p, sessione=None):
+     """La «ripresa» del pronto `p`, con in memoria solo le righe da lì in poi; None (e memoria vuota: chi legge dopo legge
+     tutto) se una sola cosa non torna. sessione None = non si sa (`--a-mano`)."""
+@@ -640,8 +653,9 @@ def dal_registro(cc, percorso, da, a, base=None, solo_coda=False):
+         sospesi = in_sospeso(cc, percorso, da, a)
+     except Exception:
+         sospesi = []
+-    return {'da': da, 'a': a, 'indice': ind, 'sospesi': sospesi,
+-            'utente': tutta['utente'],
++    ultimo = tutta['mario'].get(hashlib.sha1(tutta['utente'][-1][1].encode('utf-8', 'surrogatepass')).hexdigest()) if tutta['utente'] else None
++    return {'da': da, 'a': a, 'indice': ind, 'sospesi': sospesi, 'letto': cc.LETTO.get(percorso),
++            'utente': tutta['utente'], 'utente_ora': (ultimo or [None, ''])[1] or '',  # C24 F12: l'ora intera dell'ultimo, per il confronto in `tagliato`
+             'utente_tratto': [[q, t] for _, q, k, t in tratto if k == 'Mario'],
+             'fine': fini[-1] if fini else None, 'altri_fine': fini[:-1][-6:],
+             'nota': [dopo[-1][1], dopo[-1][3]] if dopo else None,
+@@ -663,8 +677,8 @@ def prima_comincia(cc, ingresso):
+ 
+ 
+ def superato(cc, percorso):
+-    """C24 F10: vero se l'ultimo `prima` non ha finito: il pronto può essere vecchio di ore, si ricalcola. Il lavoro della chat dopo il
+-    pronto NON è un segno: col riassunto preparato prima (`precomputed`) la chat lavora mentre si prepara (24/12: 40 confini su 72, fino a 30 righe)."""
++    """C24 F10: vero se l'ultimo `prima` non ha finito: il pronto è di un riassunto mai concluso, si ricalcola da ripiego. Non basta il
++    rinfresco (F12): il contenuto tornerebbe, ma `a` direbbe che il riassunto si ferma al `prima` vecchio, ore prima."""
+     return os.path.exists(os.path.join(cc.cartella(percorso), PRIMA_IN_CORSO))
+ 
+ 
+@@ -698,44 +712,120 @@ def prepara(cc, ingresso):
+     return pronto
+ 
+ 
++def punto_letto(percorso, p):
++    """C24 F12: il byte dove si è fermata la lettura del pronto `p`; None = non si sa (kit vecchio, registro ripartito)."""
++    letto = p.get('letto')
++    try:
++        if type(letto) is not int or not 0 <= letto <= os.path.getsize(percorso):
++            return None
++        with open(percorso, 'rb') as f:
++            f.seek(max(0, letto - 1))
++            return letto if not letto or f.read(1) == b'\n' else None
++    except OSError:
++        return None
++
++
++def e_lavoro(r):
++    """C24 F12: una riga di lavoro: `assistant`, `user` di qualsiasi origine (non il testo del riassunto), messaggio in coda."""
++    at = r.get('attachment') if r.get('type') == 'attachment' and isinstance(r.get('attachment'), dict) else {}
++    return r.get('type') == 'assistant' or r.get('type') == 'user' and not r.get('isCompactSummary') or at.get('type') == 'queued_command'
++
++
++def lavoro_dopo(percorso, p, fino=None):
++    """C24 F12: vero se dopo la lettura del pronto `p` il registro ha lavoro (fino al confine `fino`, se c'è), o se non si sa. Col
++    riassunto preparato in sottofondo (`precomputed`: 24/12, 40 confini su 72) la chat lavora ancora, fino a 22 minuti."""
++    letto = punto_letto(percorso, p)
++    if letto is None:
++        return True
++    with open(percorso, 'rb') as f:
++        f.seek(letto)
++        for b in f:
++            try:
++                r = json.loads(b)
++            except ValueError:
++                continue
++            if not isinstance(r, dict):
++                continue
++            if fino and 'compactMetadata' in r and r.get('timestamp') == fino:
++                return False
++            if e_lavoro(r):
++                return True
++    return False
++
++
++def arrivati_dopo(cc, percorso, p):
++    """C24 F12: i messaggi dell'utente in memoria che il pronto `p` non aveva, [ora italiana, testo]. Contano i byte: un messaggio in
++    coda porta l'ora in cui è stato scritto, anche di prima di `prima`. Se il byte non si sa, le ore."""
++    letto, a = punto_letto(percorso, p), p.get('a') or ''
++    vecchie, nuove = [], []
++    for vivo, r in cc.MEMORIA[percorso]:
++        if r.get('type') in ('user', 'attachment'):
++            dopo = vivo and cc.PUNTI[id(r)] >= letto if letto is not None else r.get('timestamp', '') > a
++            (nuove if dopo else vecchie).append((vivo, r))
++    visti = {}  # lo stesso messaggio, prima in coda e poi in riga, non è nuovo
++    try:
++        for cc.MEMORIA['arrivati'] in (vecchie, nuove):
++            pz = list(cc.pezzi('arrivati', copie=True, visti_mario=visti))
++    finally:
++        cc.MEMORIA.pop('arrivati', None)
++    return [[q, t] for _, q, k, t in pz if k == 'Mario']
++
++
++def rinfresca(cc, percorso, da, base, solo_coda, p, numero_):
++    """C24 F12: il ponte di questo tratto rifatto adesso, dalle righe in memoria; `p` = il pronto di `prima`, buono ma superato dal lavoro
++    della chat. `a` resta quella di `p` (dove si ferma il riassunto); `fino` = l'ultima riga di lavoro letta. Se il calcolo cade
++    esce `p`, che lo dice in testa."""
++    try:
++        next(cc.righe(percorso, copie=True), None)  # la mette in memoria, se non c'è già
++        fino = max([p.get('a') or ''] + [r.get('timestamp', '') for _, r in cc.MEMORIA[percorso] if e_lavoro(r)])
++        nuovo = {**dal_registro(cc, percorso, da, fino, base, solo_coda), 'a': p.get('a'), 'fino': fino, 'rinfrescato': True,
++                 'arrivati': arrivati_dopo(cc, percorso, p), 'n': numero_()}
++        if nuovo['n'] == '?':
++            nuovo['n'] = p.get('n', '?')
++        return {**VUOTO, **nuovo}
++    except Exception as guasto:  # noqa: BLE001 (la rete: meglio il pronto di `prima`, detto, che un ponte senza niente)
++        segna_guasto(guasto)
++        return {**VUOTO, **p, 'fermo': type(guasto).__name__}
++
++
+ def pronto_per(cc, percorso, sessione=None):
+-    """(pronto, ripiego): il ponte preparato da `prima` se è di questo tratto; sennò ricalcolato adesso. C24 F4: il tratto si
+-    cerca dalla «ripresa» in poi. C24 F7: senza stato, in tutto il registro solo se è leggero, sennò nella coda."""
++    """(pronto, ripiego): il ponte di questo tratto com'è il registro ADESSO (C24 F12): quello preparato da `prima` se dopo di lui non
++    c'è lavoro; rifatto se c'è, o se il costruttore ha finito nel frattempo (C24 F7: torna già intero); senza un pronto di questo
++    tratto è un ripiego. C24 F4: il tratto si cerca dalla «ripresa» in poi; F7: senza, in tutto il registro solo se è leggero."""
+     p = leggi_pronto(cc, percorso)
+-    base, solo_coda = apri(cc, percorso, p, sessione)
++    base, solo_coda = apri(cc, percorso, p, sessione, tratto=cc.tratto_da)
+     da = cc.tratto_da(percorso)
++    conta = lambda: numero_a_mano(lambda: numero(cc, percorso)) if sessione is None else numero(cc, percorso)
+     if p.get('da') == da and 'utente' in p and not superato(cc, percorso):
+-        if base and p.get('solo_coda'):  # C24 F7: il costruttore ha finito durante il riassunto: il ponte torna già intero
+-            p = {**dal_registro(cc, percorso, da, p['a'], base), 'n': numero(cc, percorso)}
++        if base and p.get('solo_coda') or lavoro_dopo(percorso, p):
++            return rinfresca(cc, percorso, da, base, solo_coda, p, conta), False
+         return {**VUOTO, **p}, False
+-    if base and not (da and da >= base['da']):  # il tratto comincia prima dello stato
+-        cc.MEMORIA.pop(percorso, None)
+-        base, solo_coda = None, peso(cc, percorso) > PESO_INTERO
+-        if solo_coda:
+-            coda(cc, percorso)
+-        da = cc.tratto_da(percorso)
+     p = dal_registro(cc, percorso, da, None, base, solo_coda)
+-    p['n'] = numero(cc, percorso)  # C575 C3: dal diario, seme compreso
++    p['n'] = conta()  # C575 C3: dal diario, seme compreso
+     return {**VUOTO, **p}, True
+ 
+ 
+ def rifatto(cc, percorso):
+     """`--a-mano`: l'ULTIMO ponte, ristampato. La chat di solito ha già ripreso (3 righe o più dopo il confine): per
+     `pronto_per` sarebbe un tratto nuovo, col numero e la versione su di 1 (RVC Main 22/12/2026: r71 → r73).
+-    → (pronto, ripiego) come `pronto_per`, o None se il registro non ha ancora un riassunto."""
++    → (pronto, ripiego) come `pronto_per`, o None se il registro non ha ancora un riassunto. C24 F12: la stessa regola, fermata al
++    confine: le righe del tratto nuovo escono dalla memoria. A mano non c'è un tetto: mai la sola coda (C24 F7)."""
+     p = leggi_pronto(cc, percorso)
+-    if p.get('solo_coda') or superato(cc, percorso):  # C24 F7: a mano non c'è un tetto: si rifà intero (F10: e se il pronto è vecchio)
+-        p = {}
+-    if 'utente' in p and p.get('da') and riparti(cc, percorso, p) and p['da'] == ultimo_tratto(cc, percorso)[0]:  # C24 F4
+-        return {**VUOTO, **p}, False
+-    cc.MEMORIA.pop(percorso, None)
++    base = stato_buono(cc, percorso, p, tratto=lambda x: ultimo_tratto(cc, x)[0])
+     da, a = ultimo_tratto(cc, percorso)
+     if not a:
+         return None
+-    if p.get('da') == da and 'utente' in p:
+-        return {**VUOTO, **p}, False
+-    p = dal_registro(cc, percorso, da, a)
+-    p['n'] = sum(1 for r in cc.aggiorna_diario(percorso) if r.get('evento') == 'confine')
++    buono = p.get('da') == da and 'utente' in p and not superato(cc, percorso)
++    if buono and not p.get('solo_coda') and not lavoro_dopo(percorso, p, a):
++        return {**VUOTO, **p, 'confine': a}, False
++    righe = cc.MEMORIA[percorso]
++    fine = max(i for i, (_, r) in enumerate(righe) if 'compactMetadata' in r and r.get('timestamp') == a)
++    del righe[fine + 1:]
++    numero_ = lambda: numero_a_mano(lambda: sum(1 for r in cc.aggiorna_diario(percorso) if r.get('evento') == 'confine'))
++    if buono:
++        return {**rinfresca(cc, percorso, da, base, False, p, numero_), 'confine': a}, False
++    p = dal_registro(cc, percorso, da, a, base)
++    p['n'] = numero_()
+     return {**VUOTO, **p}, True
+ 
+ 
+@@ -753,12 +843,15 @@ def ultimo_tratto(cc, percorso):
+     return next((q for q, n in reversed(conf[:-1]) if fine - n >= 3), None), a  # la stessa regola di cerca-chat `tratto_da`
+ 
+ 
+-def arrivati(percorso, a, testo_di=str):
+-    """Messaggi dell'utente con ora > a (arrivati durante il riassunto), dagli ultimi 200 kB del registro.
++def arrivati(percorso, a, testo_di=str, letto=None, confine=None):
++    """Messaggi dell'utente con ora > a (arrivati durante il riassunto), dagli ultimi 200 kB del registro. C24 F12: tutti quelli dal byte
++    `letto` in poi, se si sa (un tratto di lavoro può pesare di più: 208.942 byte nel n. 78), e non oltre il `confine`.
+     testo_di = cc.testo_di: un messaggio in coda con una foto è una lista di blocchi, non una stringa (C6 03-1)."""
+     uscita = []
+-    for r in in_fondo(percorso):
+-        if r['timestamp'] <= a or r.get('isCompactSummary'):
++    for r in in_fondo(percorso, letto):
++        if confine and 'compactMetadata' in r and r['timestamp'] == confine:
++            break
++        if letto is None and r['timestamp'] <= a or r.get('isCompactSummary'):
+             continue
+         origine = (r.get('origin') or {}).get('kind') if isinstance(r.get('origin'), dict) else None
+         if r.get('type') == 'user' and origine == 'human':
+@@ -807,9 +900,17 @@ T_CODA = ('STATO IN COSTRUZIONE: questo ponte viene dalla sola fine della chat (
+           'il ponte torna intero; subito, senza tetto: `python3 -I .claude/hooks/ponte-riassunto.py {modo} --a-mano`.')
+ 
+ 
+-def avvisi_stato(p, ripiego, modo):
+-    """Le righe sotto la testa quando il ponte non viene da `prima` (RIPIEGO) o dalla chat intera (C24 F7)."""
+-    return ([RIPIEGO] if ripiego else []) + ([T_CODA.format(modo=modo, numero=', numero del riassunto' if p.get('n') == '?' else '')]
++T_PREPARATO = ('RIASSUNTO PREPARATO PRIMA: il riassunto si ferma alle {a}; la chat ha lavorato fino alle {fino}. Per quel pezzo valgono questo '
++               'ponte e i messaggi interi dopo il riassunto: un «prossimo passo» del riassunto che qui risulta già fatto non si rifà.')
++T_FERMO = "FERMO ALLE {a}: il ricalcolo si è rotto ({tipo}); dopo quell'ora guarda i messaggi interi"
++
++
++def avvisi_stato(cc, p, ripiego, modo):
++    """Le righe sotto la testa quando il ponte non viene da `prima` (RIPIEGO), da una chat intera (C24 F7), o quando la chat ha
++    lavorato dopo `prima` (C24 F12)."""
++    a, fino = p.get('a') or '', p.get('fino') or ''
++    return ([RIPIEGO] if ripiego else []) + ([T_FERMO.format(a=cc.ora(a), tipo=p['fermo'])] if p.get('fermo') else []) + \
++        ([T_PREPARATO.format(a=cc.ora(a), fino=cc.ora(fino))] if modo == 'dopo' and a and fino > a else []) + ([T_CODA.format(modo=modo, numero=', numero del riassunto' if p.get('n') == '?' else '')]
+                                              if p.get('solo_coda') else [])
+ 
+ 
+@@ -1165,10 +1266,13 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
+     else:
+         manca.append("parole dell'utente → `python3 -I tools/cerca-chat.py --chi mario --max 3`")
+     if p.get('a') and not ripiego and not tardi('arrivato durante il riassunto', '`python3 -I tools/cerca-chat.py --chi mario --max 3`'):
+-        nuovi = arrivati(percorso, p['a'], cc.testo_di)
+-        if nuovi:
++        # C24 F12: quelli già in memoria (ponte rinfrescato) e quelli scritti dopo la sua lettura, mai solo gli ultimi 200 kB
++        nuovi = list(p.get('arrivati') or [])
++        nuovi += [[cc.ora(q), t] for q, t in arrivati(percorso, p['a'], cc.testo_di, punto_letto(percorso, p), p.get('confine'))
++                  if t not in [x for _, x in nuovi]] if not (p.get('confine') and p.get('rinfrescato')) else []
++        if nuovi:  # quella che sta già intera in testa: solo l'inizio
+             altre.append((0, 15, 'ARRIVATO DURANTE IL RIASSUNTO (non è nel riassunto):\n' +
+-                          '\n'.join(f'- {cc.ora(q)}: «{taglia_utente(t, 2000)}»' for q, t in nuovi), 4200))
++                          '\n'.join(f'- {q}: «{taglia_utente(t, 300 if ultimi and t == ultimi[-1][1] else 2000)}»' for q, t in nuovi), 4200))
+     if (p['fine'] or p['nota']) and tardi('mio ultimo messaggio e nota', '`python3 -I tools/cerca-chat.py --chi io --tratto --max 2`'):
+         p = {**p, 'fine': None, 'nota': None}
+     if p['fine']:
+@@ -1180,7 +1284,7 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
+         altre.append((1, 22, 'IN SOSPESO (lanciati e senza esito visto): finiti? Controlla prima di rilanciare.\n' +
+                       '\n'.join(f'- {q} · {nome} · {desc}' for q, nome, desc in p['sospesi']), 600))
+ 
+-    da_a = f'{cc.ora(p["da"]) if p.get("da") else "inizio"}→{cc.ora(p.get("a") or adesso())}'
++    da_a = f'{cc.ora(p["da"]) if p.get("da") else "inizio"}→{cc.ora(p.get("fino") or p.get("a") or adesso())}'
+     testa = (f'PONTE DEL RIASSUNTO n. {p.get("n", "?")} · parte A di 2 · {cc.ora(adesso())} · tratto {da_a}: testo ESATTO '
+              f'rimesso da un programma, non riassunto. ' +
+              ('PARZIALE: rifai solo i comandi delle righe MANCA.' if manca else
+@@ -1190,7 +1294,7 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
+     if ultimi:  # C6 03-4: il riassunto 3 volte su 4 cita la penultima richiesta (non vede gli ultimi messaggi): questa viene dal registro
+         testa += (f'\nULTIMA RICHIESTA VERA (dal registro, {ultimi[-1][0]} ora italiana): «{taglia_utente(ultimi[-1][1], 4000)}»: '
+                   'vale questa, non la riga «ULTIMA RICHIESTA» del riassunto.' +
+-                  (' Dopo ne sono arrivate altre: sezione «ARRIVATO DURANTE IL RIASSUNTO».' if nuovi else ''))
++                  (' Dopo ne sono arrivate altre: sezione «ARRIVATO DURANTE IL RIASSUNTO».' if nuovi and nuovi[-1][1] != ultimi[-1][1] else ''))
+     quiz = [T_QUIZ] if quiz_previsto(p.get('catena') or '') else []
+ 
+     vr = versione_r(p.get('catena') or '', p.get('n')) if metodo_riassunto(p.get('catena') or '') else None
+@@ -1199,7 +1303,7 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
+         esito = porta_misura(percorso)
+         porta = T_PORTA_FATTA.format(esito=esito) if esito else T_PORTA
+     quiz += [T_TITOLO.format(r=vr[0], nome=p.get('catena'), file=vr[1], porta=porta)] if vr else []
+-    return componi([testa] + quiz + avvisi_stato(p, ripiego, 'dopo') + [f'MANCA: {m}' for m in manca], fisse, altre)
++    return componi([testa] + quiz + avvisi_stato(cc, p, ripiego, 'dopo') + [f'MANCA: {m}' for m in manca], fisse, altre)
+ 
+ 
+ def parte_b(cc, percorso, p, ripiego, sacco=None):
+@@ -1275,19 +1379,21 @@ def parte_b(cc, percorso, p, ripiego, sacco=None):
+                       'con Bash: Read di 3 righe di un suo file. Zone toccate in questo tratto: ' + ', '.join(regole) + '.', 900))
+     testa = (f'PONTE DEL RIASSUNTO n. {p.get("n", "?")} · parte B di 2: indice del tratto, salvataggi, code dei file del '
+              f'lavoro, errori nuovi, attese. Se manca la parte A: python3 -I .claude/hooks/ponte-riassunto.py dopo --a-mano')
+-    return componi([testa] + avvisi_stato(p, ripiego, 'dopo2') + [f'MANCA: {m}' for m in manca], [], altre)
++    return componi([testa] + avvisi_stato(cc, p, ripiego, 'dopo2') + [f'MANCA: {m}' for m in manca], [], altre)
+ 
+ 
+ def tagliato(parte, sacco, ingresso, guasto=None):
+     """C24 F7: il ponte di quando il tempo massimo interno finisce (F10: o di un `guasto`, l'errore): le sezioni già pronte, il comando per
+-    il resto e l'ultima richiesta vera; se il sacco non ce l'ha ancora, dagli ultimi 200 kB del registro."""
++    il resto e l'ultima richiesta vera: la più nuova fra il sacco, che può essere vecchio (F12), e gli ultimi 200 kB del registro."""
+     manca, fisse, altre, p = sacco
+     ultima = []
+     if parte == 'A' or guasto:
+         try:
+             cc = cerca_chat()
+             ultima = p[0]['utente'][-1:] if p else []
+-            ultima = ultima or [[cc.ora(q), t] for q, t in arrivati(ingresso.get('transcript_path') or '', '', cc.testo_di)[-1:]]
++            fondo = arrivati(ingresso.get('transcript_path') or '', '', cc.testo_di)[-1:]
++            if fondo and not (ultima and p[0].get('utente_ora', '') > fondo[0][0]):
++                ultima = [[cc.ora(fondo[0][0]), fondo[0][1]]]
+         except Exception:  # noqa: BLE001 (il guasto può stare proprio lì)
+             pass
+         if not ultima:
+@@ -1621,8 +1727,9 @@ def main():
+ 
+ 
+ def dalla_coda(p):
+-    """C24 F10: il campo del diario quando il ponte viene dalla sola fine della chat (`intero: true` da solo lo nascondeva)."""
+-    return {'coda': True} if p and p.get('solo_coda') else {}
++    """C24 F10: il campo del diario quando il ponte viene dalla sola fine della chat (`intero: true` da solo lo nascondeva); F12: quando è
++    stato rifatto dopo `prima` (`rinfrescato`) e quando è uscita la rete (`fermo`)."""
++    return {nome: True for nome, chiave in (('coda', 'solo_coda'), ('rinfrescato', 'rinfrescato'), ('fermo', 'fermo')) if p and p.get(chiave)}
+ 
+ 
+ def segna_guasto(guasto):
+@@ -1663,8 +1770,11 @@ def nel_diario(cc, ingresso, evento, inizio, **campi):
+         sveglia(0)
+     except (Exception, Tagliato):
+         sveglia(0)
+-        with contextlib.suppress(Exception), open(os.path.join(cc.cartella(percorso), 'riassunti.jsonl'), 'ab', buffering=0) as f:
+-            f.write((json.dumps(riga, ensure_ascii=False) + '\n').encode('utf-8', 'replace'))
++        with contextlib.suppress(Exception), open(os.path.join(cc.cartella(percorso), 'riassunti.jsonl'), 'ab+', buffering=0) as f:
++            testo = (json.dumps(riga, ensure_ascii=False) + '\n').encode('utf-8', 'replace')
++            f.seek(0)
++            if testo not in f.read():  # C24 F12: la sveglia può suonare appena dopo la scrittura riuscita
++                f.write(testo)
+ 
+ 
+ if __name__ == '__main__':
+diff --git a/tools/cerca-chat.py b/tools/cerca-chat.py
+index 457703fe..0939458b 100644
+--- a/tools/cerca-chat.py
++++ b/tools/cerca-chat.py
+@@ -72,6 +72,7 @@ def testo_di(contenuto):
+ 
+ MEMORIA = None  # C24 M2: il ponte ci mette {}: storia e registro si leggono una volta sola per lancio e restano qui
+ PUNTI = {}  # C24 F4: id(voce in memoria) → byte dove comincia la sua riga nel file
++LETTO = {}  # C24 F12: file → byte dove finisce l'ultima riga intera letta (quella a metà, se c'è, la legge il giro dopo)
+ 
+ 
+ def righe(percorso, copie=False):
+@@ -102,11 +103,14 @@ def leggi(nome, note=(), inizio=0):
+     riga prima. In memoria PUNTI dice dove comincia ogni voce: è il punto da cui il ponte riparte (C24 F4).
+     `note` = {impronta: (ora, chiave)} del registro vivo: una riga identica non si interpreta di nuovo (voce None)."""
+     quando, qui, poi = '', 0, inizio
++    LETTO[nome] = inizio
+     try:
+         with open(nome, 'rb') as f:
+             f.seek(inizio)
+             for b in f:
+                 qui, poi = poi, poi + len(b)
++                if b.endswith(b'\n'):
++                    LETTO[nome] = poi
+                 b = b.rstrip(b'\r\n')
+                 h = hash(b)
+                 if h in note:
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 5a00a2f3..d6f68e87 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -231,7 +231,7 @@ tratto1 = [CONF('10:00'), U('10:01', 'TESTO VECCHIO DI MARIO'), IO('10:02', 'ok'
+ scrivi('b1.jsonl', tratto1)
+ rc, out = lancia('prima', ING('b1.jsonl'))
+ controlla(rc == 0 and (COPIE / 'b1' / 'ponte-pronto.json').exists(), 'B1: `prima` scrive ponte-pronto.json (nella casa finta)')
+-spia = [dict(r, message={'content': 'TESTO NUOVO SPIA'}) if (r.get('message') or {}).get('content') == 'TESTO VECCHIO DI MARIO' else r for r in tratto1]
++spia = [dict(r, message={'content': 'TESTO NUOVO SPIA......'}) if (r.get('message') or {}).get('content') == 'TESTO VECCHIO DI MARIO' else r for r in tratto1]
+ scrivi('b1.jsonl', spia + [CONF('10:59')])
+ rc, out = lancia('dopo', ING('b1.jsonl'))
+ t1 = testo_di(out)
+@@ -300,7 +300,7 @@ scrivi('b4f.jsonl', tratto1 + [CONF('10:59'), CODA_U(fra_poco, [FOTO, {'type': '
+ t_arr = testo_di(lancia('dopo', ING('b4f.jsonl'))[1])
+ controlla('«[foto] FOTO DURANTE IL RIASSUNTO»' in t_arr and 'A' * 50 not in t_arr, f'03-1: foto arrivata durante il riassunto → «[foto] …», niente base64 ({len(t_arr)})')
+ riga_v = next((x for x in t_arr.split('\n') if x.startswith('ULTIMA RICHIESTA VERA')), '')
+-controlla('«altro»' in riga_v and 'ARRIVATO DURANTE IL RIASSUNTO' in riga_v, f'03-4: con messaggi arrivati dopo, la riga in testa rimanda alla sezione «ARRIVATO» ({riga_v[-90:]!r})')
++controlla('«[foto] FOTO DURANTE IL RIASSUNTO»' in riga_v and 'ARRIVATO DURANTE IL RIASSUNTO' not in riga_v, f'03-4, C24 F12: il messaggio arrivato dopo `prima` è lui l\'ultima richiesta in testa ({riga_v[:110]!r})')
+ enorme = [CONF('10:00')] + [x for i in range(1500) for x in (U('10:30', f'domanda {i} ' + 'p' * 900), IO('10:31', f'risposta {i} ' + 'q' * 900))] + \
+     [{'type': 'assistant', 'timestamp': T('10:40'), 'message': {'content': [{'type': 'tool_use', 'id': f'e{i}', 'name': 'Edit', 'input': {
+         'file_path': str(d / 'app' / (f'file-{i:03d}-' + 'n' * 60 + '.js')), 'old_string': 'a', 'new_string': 'b'}}]}} for i in range(80)] + \
+@@ -323,7 +323,7 @@ controlla('INDICE DEL TRATTO' in b1 and "USO: l'indice dice DI COSA" in b1 and b
+           'B2: indice nella parte B, prima dei SALVATAGGI, con la riga USO')
+ scrivi('b7.jsonl', tratto1 + [CONF('10:59')])
+ (COPIE / 'b7').mkdir(parents=True, exist_ok=True)
+-(COPIE / 'b7' / 'ponte-pronto.json').write_text(json.dumps({'da': T('10:00'), 'a': T('10:30'), 'utente': [[T('10:01'), 'x']]}), encoding='utf-8')
++(COPIE / 'b7' / 'ponte-pronto.json').write_text(json.dumps({'da': T('10:00'), 'a': T('10:30'), 'letto': (d / 'b7.jsonl').stat().st_size, 'utente': [[T('10:01'), 'x']]}), encoding='utf-8')
+ t = testo_di(lancia('dopo', ING('b7.jsonl'))[1])
+ controlla('MANCA: indice → `python3 -I tools/cerca-chat.py --indice`' in t and 'INDICE DEL TRATTO' not in t, 'B2: ponte preparato senza indice → riga MANCA col comando')
+ # 22/12/2026 (RVC Main, r71 → r73): il ponte rifatto a mano, quando la chat ha già ripreso (3 righe o più dopo il confine),
+@@ -1187,6 +1187,8 @@ if os.path.exists('/proc/self/io'):
+         m10, _ = fase10(n10, 'dopo --a-mano')
+         controlla('«richiesta NUOVA39»' in ultima10(u10) and riga10(n10, 'dopo').get('pronto') is False and RIPIEGO + ' o non aveva finito' in u10,
+                   f'D1: secondo `prima` {come10} → il pronto vecchio non vale: {ultima10(u10)[:95]} · diario pronto {riga10(n10, "dopo").get("pronto")}')
++        st10 = json.loads((COPIE / n10 / 'stato.json').read_text(encoding='utf-8'))['a']
++        controlla(st10 > p10['a'] and 'RIASSUNTO PREPARATO PRIMA' not in u10, f'D1, F12: … e il ponte non dice che il riassunto si ferma al `prima` vecchio ({come10}: a {st10[:16]}, `prima` vecchio {p10["a"][:16]})')
+         controlla('«richiesta NUOVA39»' in ultima10(m10), f'D1: lo stesso a mano ({come10}): {ultima10(m10)[:95]}')
+     # … e il giro buono resta buono: mentre il riassunto si prepara la chat può lavorare ancora (sul registro vero 40 volte su 72)
+     ora10 = lambda s: (dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=s)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
+@@ -1195,8 +1197,8 @@ if os.path.exists('/proc/self/io'):
+     scrivi4('d1-buono', TR10(0, 'A') + [CF4(M10(10))] + TR10(11, 'B') + [{**x, 'timestamp': ora10(5 + i)} for i, x in enumerate([UM('10:00', 'ARRIVATO ADESSO'), IO4('10:00', 'k'), IO4('10:00', 'j'), CF4('10:00')])])
+     u10, _ = fase10('d1-buono', 'dopo')
+     m10, _ = fase10('d1-buono', 'dopo --a-mano')
+-    controlla(all('«richiesta B»' in ultima10(x) and RIPIEGO not in x and 'ARRIVATO DURANTE IL RIASSUNTO' in x and '«ARRIVATO ADESSO»' in x for x in (u10, m10)) and riga10('d1-buono', 'dopo').get('pronto') is True,
+-              f'D1: `prima` finito e chat che lavora durante il riassunto → il pronto vale ancora, anche a mano (diario pronto {riga10("d1-buono", "dopo").get("pronto")})')
++    controlla(all('«ARRIVATO ADESSO»' in ultima10(x) and RIPIEGO not in x and 'ARRIVATO DURANTE IL RIASSUNTO' in x and '«ARRIVATO ADESSO»' in x for x in (u10, m10)) and riga10('d1-buono', 'dopo').get('pronto') is True,
++              f'D1: `prima` finito e chat che lavora durante il riassunto → il pronto vale ancora, rinfrescato (F12), anche a mano (diario pronto {riga10("d1-buono", "dopo").get("pronto")})')
+     # D2: la coda arriva all'inizio del registro (meno di 3 confini) e il diario non conosce il primo: mai un numero sbagliato
+     for caso10 in ('fermo al primo confine', 'perso'):
+         n10, r10 = 'd2-' + caso10[:5], []
+@@ -1326,6 +1328,152 @@ if os.path.exists('/proc/self/io'):
+     for modo in ('prima', 'dopo', 'dopo2'):
+         fase10('d8', modo)
+     controlla(pesa10 == [True] * 3 and not any('coda' in riga10('d8', m) for m in ('prima', 'dopo', 'dopo2')), f'D8: ponte dalla sola coda → `coda: true` nelle tre righe del diario ({pesa10}), mai in quello intero')
++    # C24 F12 (il rinfresco): il ponte di `dopo` descrive il registro com'è quando gira lui. Col riassunto preparato in sottofondo
++    # (`precomputed`) la chat lavora ancora fra `prima` e il confine: caso vero n. 78, 208.942 byte e la richiesta «b451 1» persa
++    DATI12 = ('import importlib.util, json, sys; s = importlib.util.spec_from_file_location("p", sys.argv[1]); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n'
++              'cc = m.cerca_chat(); p, rip = m.rifatto(cc, sys.argv[2]) if sys.argv[3] == "rifatto" else m.pronto_per(cc, sys.argv[2], "s"); print(json.dumps([p, rip]))')
++    PASSO12 = [0]
++
++    def fatti12(*righe_):
++        """Le righe `righe_` con l'ora vera, una dopo l'altra: lavoro che arriva dopo `prima`."""
++        PASSO12[0] += len(righe_)
++        return [{**x, 'timestamp': ora10(PASSO12[0] - len(righe_) + 2 + i)} for i, x in enumerate(righe_)]
++
++    def dati12(nome, come='hook', pesante=False):
++        """(pronto, ripiego) come li calcola il ponte, senza passare dal testo."""
++        r = subprocess.run([sys.executable, '-I', '-c', DATI12, str(HOOK), str(d / f'{nome}.jsonl'), come], capture_output=True, text=True, cwd=d,
++                           env={**AMB, 'PONTE_INTERO': '1000' if pesante else '1000000000'})
++        return json.loads(r.stdout) if r.stdout.strip() else [{'errore': r.stderr[-300:]}, None]
++
++    ESITO12 = lambda id_, testo: R4('10:00', 'user', message={'content': [{'type': 'tool_result', 'tool_use_id': id_, 'content': testo}]})
++    LANCIO12 = {**R4(M10(14), 'assistant'), 'message': {'content': [{'type': 'tool_use', 'id': 'aiuto12', 'name': 'Agent', 'input': {'description': 'AIUTANTE LENTO', 'run_in_background': True}}]}}
++    AVVISO12 = R4('10:00', 'user', origin={'kind': 'task-notification'}, message={'content': '<task-notification><tool-use-id>aiuto12</tool-use-id> finito</task-notification>'})
++    INIZIO12 = TR10(0, 'A') + [CF4(M10(10))] + TR10(11, 'B')  # una volta sola: uuid uguali a ogni scrittura, come nel registro vero
++    BASE12 = lambda *altro: INIZIO12 + list(altro)
++    arrivato12 = lambda t: next((x for x in (t or '').split('\n\n') if x.startswith('ARRIVATO DURANTE')), '')
++    ora_it12 = lambda iso: dt.datetime.fromisoformat(iso.replace('Z', '+00:00')).astimezone(__import__('zoneinfo').ZoneInfo('Europe/Rome')).strftime('%d/%m %H:%M')
++    PREPARATO12, FERMO12 = 'RIASSUNTO PREPARATO PRIMA: il riassunto si ferma alle ', 'FERMO ALLE '
++    # T1: la copia del n. 78
++    scrivi4('t1', BASE12()); fase10('t1', 'prima')
++    lavoro12 = fatti12(UM('10:00', 'b451 1'), *[x for i in range(30) for x in (IO4('10:00', f'k{i} ' + 'z' * 5000), ESITO12(f'x{i}', 'r' * 5000))])
++    PASSO12[0] += 120  # l'ultima riga due minuti dopo: la testata si vede
++    lavoro12 += fatti12(IO4('10:00', 'MIO FINALE'))
++    scrivi4('t1', BASE12(*lavoro12))
++    a12 = leggi_p('t1').get('a')
++    u12, v12 = fase10('t1', 'dopo')[0], fase10('t1', 'dopo2')[0]
++    controlla('«b451 1»' in ultima10(u12), f'T1: messaggio arrivato dopo `prima`, poi 300 kB di lavoro → è l\'ULTIMA RICHIESTA VERA ({ultima10(u12)[:95]})')
++    controlla('«b451 1»' in arrivato12(u12) and 'Dopo ne sono arrivate altre' not in ultima10(u12), f'T1: … ed è in «ARRIVATO DURANTE», senza dire che dopo ce ne sono altre ({arrivato12(u12)[:90]!r})')
++    tratto12 = f'{ora_it12("2026-12-08T" + M10(10) + ":00Z")}→{ora_it12(lavoro12[-1]["timestamp"])}'
++    controlla(f'tratto {tratto12}' in u12 and f'INDICE DEL TRATTO {tratto12}' in v12, f'T1: testata e indice arrivano a ultima riga letta ({tratto12})')
++    controlla(PREPARATO12 + ora_it12(a12) in u12 and f'fino alle {ora_it12(lavoro12[-1]["timestamp"])}' in u12 and PREPARATO12 not in v12 and RIPIEGO not in u12 + v12, 'T1: riga «RIASSUNTO PREPARATO PRIMA» con le due ore, solo nella parte A; niente ripiego')
++    controlla([(riga10('t1', m).get('pronto'), riga10('t1', m).get('rinfrescato'), riga10('t1', m).get('fermo')) for m in ('dopo', 'dopo2')] == [(True, True, None)] * 2, 'T1: diario di `dopo` e `dopo2`: pronto e rinfrescato')
++    st12 = json.loads((COPIE / 't1' / 'stato.json').read_text(encoding='utf-8'))
++    controlla(st12.get('a') == a12, f'T1: lo stato scritto dalla parte A resta quello del riassunto (a = {st12.get("a")})')
++    # T2: aiutante finito, mio ultimo messaggio e chiamate dopo `prima`
++    scrivi4('t2', BASE12(LANCIO12)); fase10('t2', 'prima')
++    scrivi4('t2', BASE12(LANCIO12, *fatti12(AVVISO12, USA('10:00', 'Read', file_path=str(d / 'app' / 'a.js')), USA('10:00', 'Read', file_path=str(d / 'app' / 'b.js')), IO4('10:00', 'RISPOSTA DOPO PRIMA'))))
++    u12, v12 = fase10('t2', 'dopo')[0], fase10('t2', 'dopo2')[0]
++    controlla(leggi_p('t2')['sospesi'] and 'IN SOSPESO' not in u12, f'T2: l\'avviso dell\'aiutante arrivato dopo `prima` → non è più in sospeso (nel pronto: {leggi_p("t2")["sospesi"]})')
++    controlla('RISPOSTA DOPO PRIMA' in u12.split("MIO ULTIMO MESSAGGIO ALL'UTENTE")[-1][:60], 'T2: il mio messaggio dopo `prima` è «MIO ULTIMO MESSAGGIO»')
++    controlla('· 3 chiamat' in v12, f'T2: l\'indice conta le chiamate fatte dopo ({next((x for x in v12.splitlines() if x.startswith("INDICE")), "")[:80]})')
++    # T3: `prima` + lavoro + `dopo` = `dopo` senza nessun pronto
++    senza12 = lambda p: {k: v for k, v in senza_ora({**p, 'indice': p.get('indice', '').replace('→adesso ·', '→01/01 00:00 ·')}).items() if k not in ('fino', 'rinfrescato', 'arrivati')}
++    for n12 in ('t1', 't2'):
++        col12, rip12 = dati12(n12)
++        pronto10(n12).unlink()
++        nudo12, rip12b = dati12(n12)
++        controlla(senza12(col12) == senza12(nudo12) and (rip12, rip12b) == (False, True) and nudo12.get('utente'),
++                  f'T3: {n12}: col pronto e lavoro dopo = senza pronto (diversi: {[k for k in nudo12 if senza12(nudo12).get(k) != senza12(col12).get(k)]}, ripiego {rip12} e {rip12b})')
++    # T4: dopo `prima` solo righe che non sono lavoro → il pronto com'è (la spia nel pronto si vede)
++    scrivi4('t4', BASE12()); fase10('t4', 'prima')
++    p12 = leggi_p('t4'); p12['utente'][-1][1] = 'SPIA NEL PRONTO'; pronto10('t4').write_text(json.dumps(p12), encoding='utf-8')
++    scrivi4('t4', BASE12(*fatti12(R4('10:00', 'system', subtype='turn_duration'), R4('10:00', 'queue-operation', operation='enqueue'), R4('10:00', 'pr-link'), CF4('10:00'),
++                                  R4('10:00', 'user', isCompactSummary=True, message={'content': 'il riassunto'}))))
++    u12 = fase10('t4', 'dopo')[0]
++    controlla('SPIA NEL PRONTO' in ultima10(u12) and PREPARATO12 not in u12 and riga10('t4', 'dopo').get('pronto') is True and 'rinfrescato' not in riga10('t4', 'dopo') and isinstance(p12.get('letto'), int),
++              f'T4: niente lavoro dopo `prima` → il pronto com\'è ({ultima10(u12)[:80]}, letto {p12.get("letto")})')
++    # T5: il ricalcolo cade → la rete, detta in testa; un messaggio arrivato dopo si vede lo stesso
++    scrivi4('t5', BASE12()); fase10('t5', 'prima')
++    scrivi4('t5', BASE12(*fatti12(UM('10:00', 'ARRIVATO TARDI'), *[IO4('10:00', 'z' * 5000) for i in range(50)])))
++    for modo in ('dopo', 'dopo2'):
++        log10.unlink(missing_ok=True); cerca.write_text(rotto10, encoding='utf-8')
++        u12 = fase10('t5', modo)[0]
++        cerca.write_text(buono, encoding='utf-8')
++        controlla(f'{FERMO12}{ora_it12(leggi_p("t5")["a"])}: il ricalcolo si è rotto (RuntimeError)' in u12 and 'GUASTO' not in u12 and riga10('t5', modo).get('fermo') is True and riga10('t5', modo).get('pronto') is True
++                  and 'rinfrescato' not in riga10('t5', modo) and log10.exists() and 'RuntimeError' in log10.read_text(encoding='utf-8')
++                  and (modo == 'dopo2' or '«richiesta B»' in ultima10(u12) and 'Dopo ne sono arrivate altre' in ultima10(u12) and '«ARRIVATO TARDI»' in arrivato12(u12)),
++                  f'T5: `{modo}` col ricalcolo rotto → il pronto di prima, «FERMO ALLE», `fermo` nel diario ({riga10("t5", modo).get("fermo")}), guasto nel log')
++    # T5 e R5: rotto anche il ponte della rete → l'ultima richiesta è la più nuova fra il pronto e la fine del file
++    p12 = leggi_p('t5'); p12['fine'] = ['x']; pronto10('t5').write_text(json.dumps(p12), encoding='utf-8')
++    scrivi4('t5', BASE12(*fatti12(UM('10:00', 'ARRIVATO TARDI'), IO4('10:00', 'ok'))))
++    cerca.write_text(rotto10, encoding='utf-8'); u12 = fase10('t5', 'dopo')[0]; cerca.write_text(buono, encoding='utf-8')
++    controlla('GUASTO (ValueError)' in u12 and '«ARRIVATO TARDI»' in ultima10(u12), f'R5: ponte corto col pronto vecchio nel sacco → l\'ultima richiesta è la più nuova ({ultima10(u12)[:90]})')
++    # T6: pronto del kit vecchio (senza `letto`) o registro più corto
++    for caso12, letto12 in (('senza `letto`', None), ('`letto` oltre il file', 10**9), ('`letto` a metà riga', 7)):
++        scrivi4('t6', BASE12()); fase10('t6', 'prima')
++        p12 = leggi_p('t6'); p12.pop('letto', None); p12['utente'][-1][1] = 'SPIA NEL PRONTO'
++        pronto10('t6').write_text(json.dumps({**p12, **({'letto': letto12} if letto12 else {})}), encoding='utf-8')
++        u12 = fase10('t6', 'dopo')[0]
++        controlla('«richiesta B»' in ultima10(u12) and RIPIEGO not in u12 and riga10('t6', 'dopo').get('rinfrescato') is True and PREPARATO12 not in u12, f'T6: pronto {caso12} → ricalcolato, senza dire che la chat ha lavorato ({ultima10(u12)[:80]})')
++    # T7: a mano, quando la chat ha già ripreso
++    scrivi4('t7', BASE12()); fase10('t7', 'prima')
++    chiuso12 = BASE12(*fatti12(UM('10:00', 'PRIMA DEL CONFINE'), IO4('10:00', 'ULTIMO MIO'), CF4('10:00')))
++    scrivi4('t7', chiuso12)
++    n12 = testa(fase10('t7', 'dopo')[0])
++    scrivi4('t7', chiuso12 + fatti12(UM('10:00', 'TRATTO NUOVO'), *[IO4('10:00', f'NUOVO {i}') for i in range(4)]))
++    for con12 in ('con lo stato', 'senza stato'):
++        if con12 == 'senza stato':
++            p12 = leggi_p('t7'); p12['ripresa'] = None; pronto10('t7').write_text(json.dumps(p12), encoding='utf-8')
++        u12, v12, p12 = fase10('t7', 'dopo --a-mano')[0], fase10('t7', 'dopo2 --a-mano')[0], dati12('t7', 'rifatto')[0]
++        controlla('«PRIMA DEL CONFINE»' in ultima10(u12) and 'ULTIMO MIO' in u12 and 'NUOVO' not in u12 + v12 + json.dumps(p12) and testa(u12) == n12 and RIPIEGO not in u12 and p12.get('rinfrescato') is True,
++                  f'T7: a mano dopo la ripresa, {con12} → fino al confine, niente del tratto nuovo ({ultima10(u12)[:90]}, n. {testa(u12)[0]})')
++    scrivi4('t7b', BASE12()); fase10('t7b', 'prima')
++    p12 = leggi_p('t7b'); p12['utente'][-1][1] = 'SPIA NEL PRONTO'; pronto10('t7b').write_text(json.dumps(p12), encoding='utf-8')
++    scrivi4('t7b', BASE12(*fatti12(CF4('10:00'), UM('10:00', 'TRATTO NUOVO'), *[IO4('10:00', f'NUOVO {i}') for i in range(4)])))
++    u12 = fase10('t7b', 'dopo --a-mano')[0]
++    controlla('SPIA NEL PRONTO' in ultima10(u12) and 'NUOVO' not in u12, f'T7: a mano, lavoro solo dopo il confine → il pronto com\'è ({ultima10(u12)[:80]})')
++    # T8: chat pesante: con lo stato il rinfresco riparte da lì (il veleno si vede); con la sola coda resta «solo coda»
++    dopo12 = fatti12(UM('10:00', 'ARRIVATO TARDI'), IO4('10:00', 'ok'))
++    scrivi4('t8', BASE12()); fase10('t8', 'prima'); avvelena('t8')
++    scrivi4('t8', BASE12(*dopo12))
++    p12, rip12 = dati12('t8', pesante=True)
++    m12, _ = dati12('t8', 'rifatto', pesante=True)
++    controlla('app/VELENO.js' in p12.get('scritti', []) and p12.get('utente', [['', '']])[-1][1] == 'ARRIVATO TARDI' and not p12.get('solo_coda') and rip12 is False, f'T8: pesante con lo stato → il rinfresco usa lo stato ({p12.get("utente", [p12])[-1]}, scritti {p12.get("scritti")}, coda {p12.get("solo_coda")}, ripiego {rip12})')
++    scrivi4('t8c', BASE12()); (COPIE / 't8c').mkdir(exist_ok=True)
++    with open(COPIE / 't8c' / '.costruttore.lucchetto', 'a') as f12:  # occupato: lo stato non arriva a metà prova
++        fcntl.flock(f12, fcntl.LOCK_EX)
++        fase10('t8c', 'prima', pesante=True)
++        scrivi4('t8c', BASE12(*dopo12))
++        u12 = fase10('t8c', 'dopo', pesante=True)[0]
++    controlla(IN_COSTR in u12 and '«ARRIVATO TARDI»' in ultima10(u12) and RIPIEGO not in u12 and riga10('t8c', 'dopo').get('coda') is True and riga10('t8c', 'dopo').get('rinfrescato') is True, f'T8: pesante con la sola coda → rinfrescato e ancora «solo coda» ({ultima10(u12)[:80]})')
++    # messaggio scritto mentre lavoravo (ora di prima di `prima`), arrivato nel registro dopo: contano i byte, non le ore
++    scrivi4('t9', BASE12()); fase10('t9', 'prima')
++    scrivi4('t9', BASE12(COD(M10(15), 'IN CODA DA PRIMA'), *fatti12(IO4('10:00', 'ok'))))
++    u12 = fase10('t9', 'dopo')[0]
++    controlla('«IN CODA DA PRIMA»' in arrivato12(u12) and '«IN CODA DA PRIMA»' in ultima10(u12), f'R1: messaggio in coda con l\'ora vecchia, scritto nel registro dopo `prima` → in «ARRIVATO DURANTE» ({arrivato12(u12)[:90]!r})')
++    # difetto 7: il costruttore finisce dopo il confine nuovo: il suo stato comincia dopo il tratto, ma il pronto è buono lo stesso
++    scrivi4('t10', BASE12())
++    fase10('t10', 'prima', pesante=True); costruttore7('t10')
++    scrivi4('t10', BASE12(*fatti12(CF4('10:00'))))
++    costruisci7('t10', None, 'forza').wait()
++    da12 = (stato7('t10').get('ripresa') or {}).get('da', '')
++    u12 = fase10('t10', 'dopo', pesante=True)[0]
++    controlla(da12 > leggi_p('t10')['da'] and RIPIEGO not in u12 and '«richiesta B»' in ultima10(u12) and riga10('t10', 'dopo').get('pronto') is True, f'Difetto 7: costruttore finito dopo il confine nuovo → il pronto vale, niente «non era partito» (stato da {da12[:16]})')
++    # `--a-mano` col diario occupato: non aspetta senza limite
++    scrivi4('t11', BASE12()); fase10('t11', 'prima')
++    scrivi4('t11', BASE12(*fatti12(UM('10:00', 'ARRIVATO TARDI'), CF4('10:00'))))
++    b10 = blocca10('t11', 8)
++    u12, t12 = fase10('t11', 'dopo --a-mano', PONTE_DIARIO='1')
++    preso12 = b10.poll() is None
++    b10.wait()
++    controlla(preso12 and '«ARRIVATO TARDI»' in ultima10(u12) and testa(u12)[0] == '2' and FERMO12 not in u12, f'A mano col diario occupato 8 s → esce prima, col numero del pronto ({t12:.1f} s, {u12[:30]!r})')
++    # la sveglia suona appena dopo la scrittura riuscita: una riga sola nel diario
++    imposta.write_text(TETTO6, encoding='utf-8')
++    scrivi4('t12', BASE12())
++    cerca.write_text(buono.replace('        return tutte + aggiunte\n', '        if any(x.get("evento") == "dopo2" for x in nuove):\n            import time; time.sleep(9)\n        return tutte + aggiunte\n', 1), encoding='utf-8')
++    fase10('t12', 'dopo2', tetto=8)
++    cerca.write_text(buono, encoding='utf-8'); imposta.unlink()
++    controlla(len(righe7('t12', 'dopo2')) == 1, f'Diario: sveglia appena dopo la scrittura → una riga sola ({len(righe7("t12", "dopo2"))})')
+     # Difese che la rilettura ha tolto senza che una prova diventasse rossa (la terza, `forza=True` in `chiudi`, la tiene D5)
+     cerca.write_text("import sys, time\nif 'costruisci' in sys.argv:\n    time.sleep(3)\n" + buono, encoding='utf-8')  # il costruttore resta vivo quanto basta per guardarlo
+     scrivi4('m1x', TR10(0, 'A') + [CF4(M10(10))] + TR10(11, 'B'))

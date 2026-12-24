@@ -1,0 +1,259 @@
+ok   B4: `prima` stampa le istruzioni nuove (T-ISTR), al massimo 2.900 caratteri (2640)
+ok   dopo: ogni parte sotto il tetto anche con un messaggio lunghissimo (8745)
+ok   le ultime 3 parole di Mario, intere; il messaggio di un tratto vecchio no
+ok   senza catena: ponte PARZIALE e la riga MANCA col comando
+ok   i testi degli hook non sono parole di Mario
+ok   mio ultimo messaggio e nota del lavoro in corso
+ok   salvataggi: solo quelli con la firma di questa chat
+ok   coda del file del lavoro di questa chat, non di altre
+ok   regole di zona: solo quelle dei file toccati
+ok   file non salvati
+ok   come cercare un dettaglio vecchio
+ok   aiutanti: silenzio
+ok   ingresso rotto: mai un blocco
+ok   registro mancante: almeno la regola della ricerca
+ok   tutto pieno: ogni parte sotto il tetto, parti fisse dentro (12893)
+ok   tutto pieno: ultima parola di Mario sì, aiutante no, gli altri nel controllo «Da fare» (B5)
+ok   tutto pieno: quello che non ci sta è detto, non sparisce
+ok   A3: messaggio dell'utente da 3.000 → intero
+ok   A3: messaggio dell'utente da 5.000 → 4.000 e la riga del taglio (6243)
+ok   A3: mio messaggio da 3.000 → testa e coda, senza il blocco «Aspettano te»
+ok   A3: nessun mio messaggio di fine turno → la sezione non c'è
+ok   A3: aiutanti e avvisi non sono parole dell'utente
+ok   03-1: foto + testo nel ponte → «[foto] 5 risposte sforzo risolvi beneee», niente base64 (2216)
+ok   03-4: riga «ULTIMA RICHIESTA VERA» in testa alla parte A, con l'ora italiana e l'ultimo messaggio intero ('ULTIMA RICHIESTA VERA (dal registro, 08/12 11:03 ora italiana): «[foto')
+ok   03-4: richiesta lunga → intera e una volta sola, in testa; le altre restano sotto (1 volte)
+ok   B5 caso 1: 2 messaggi → niente riga
+ok   C6 13-3 (era B5 caso 2): 6 messaggi → tutti interi, niente «in breve»
+ok   C6 13-3 (era B5 caso 3): 15 messaggi corti → tutti interi
+ok   C6 13-3: 19 messaggi per circa 2.600 caratteri → 19 interi (19 su 19)
+ok   C6 13-3: 40 messaggi da 300 → parte A sotto 9.500 (8821), i 15 più nuovi interi, 8 in breve, «gli altri N» detto
+ok   A4: orologio a 21 s → testa, parole e righe MANCA (9)
+ok   A4: fetch che fallisce (nessun origin) → riga MANCA, il ponte continua
+ok   A5: catena solo dalla sezione «## Catene» ('NZXT')
+ok   A5: tratto con 5 chiamate → niente avviso del file del lavoro
+ok   A5: tratto con 20 chiamate e nessun file del lavoro → avviso
+ok   03-3: heredoc su un file del lavoro + «git add -A» → niente avviso «nessun file», e la coda del file c'è
+ok   03-3: file del lavoro solo letto con Bash → l'avviso resta
+ok   03-3: «cat >> docs/lavori-in-corso/C1-sforzo-e-kit.md <» → scritto
+ok   03-3: «echo x | tee -a "$CLAUDE_PROJECT_DIR"/docs/lavor» → scritto
+ok   03-3: «sed -i 's/a/b/' docs/lavori-in-corso/C1-sforzo-e» → scritto
+ok   03-3: «python3 -c "open('docs/lavori-in-corso/C1-sforzo» → scritto
+ok   03-3: «echo x >docs/lavori-in-corso/C1-sforzo-e-kit.md» → scritto
+ok   03-3: «python3 -I tools/lavoro.py riga C1 'fatto' --pun» → scritto
+ok   03-3: «python3 -I tools/lavoro.py punto 'C1-sforzo' x» → scritto
+ok   03-3: «python3 -I tools/lavoro.py salvato» → non scritto
+ok   03-3: «python3 -I tools/lavoro.py riga C15 x» → non scritto
+ok   03-3: «cat docs/lavori-in-corso/C1-sforzo-e-kit.md > /t» → non scritto
+ok   03-3: «grep -n scelta docs/lavori-in-corso/C1-sforzo-e-» → non scritto
+ok   B1: `prima` scrive ponte-pronto.json (nella casa finta)
+ok   B1 caso 1: `prima` poi `dopo` → usa il ponte preparato (il testo cambiato dopo `prima` non esce)
+ok   C3: `prima` e `dopo` scrivono la loro riga nel diario dei riassunti (['confine', 'dopo', 'dopo2', 'prima'])
+ok   C6 13-5: cause_senza_prova → 1 su «PROVATA, IPOTESI, c»; None se la voce 4 non c'è (1)
+ok   C6 13-5: le istruzioni chiedono l'etichetta in testa alla riga (2640 caratteri)
+ok   C6 13-5: riassunto con una causa senza etichetta → il ponte lo conta (1) e dice «valgono come ipotesi»
+ok   C6 13-5: riassunto non ancora nel registro → nessuna riga (G2-12: era «non contate» 52 volte su 52)
+ok   C6 13-6: voto a macchina nel diario (9 voci, testa, parole, 1 senza etichetta); senza riassunto niente voto ({'voci': 9, 'testa': True, 'parole': 38, 'senza_etichetta': 1})
+ok   C6 13-6: riassunto povero → 2 voci su 9, testa che manca ({'voci': 2, 'testa': False, 'parole': 6, 'senza_etichetta': 1})
+ok   B1 caso 2: ponte preparato di un altro tratto → ricalcolato, con la riga di ripiego
+ok   B1 caso 3: nessun ponte preparato → ricalcolato, con la riga di ripiego
+ok   B1 caso 4: messaggio dell'utente dopo `a` → sezione «ARRIVATO»
+ok   03-1: foto arrivata durante il riassunto → «[foto] …», niente base64 (3504)
+ok   03-4, C24 F12: il messaggio arrivato dopo `prima` è lui l'ultima richiesta in testa ('ULTIMA RICHIESTA VERA (dal registro, 24/12 03:17 ora italiana): «[foto] FOTO DURANTE IL RIASSUNTO»: vale quest')
+ok   B1 caso 5: tratto enorme (3.000 righe, coda piena) → parti A e B ognuna ≤ 9.500 ([9456, 3417], 0.4 s)
+ok   B1 caso 6: aiutante (agent_id) → nessuna uscita in prima, dopo e dopo2, e nessun ponte preparato
+ok   B2: indice nella parte B, prima dei SALVATAGGI, con la riga USO
+ok   B2: ponte preparato senza indice → riga MANCA col comando
+ok   a mano (con `prima`): stesso numero e stesso tratto (('2', '08/12 11:00') · ('2', '08/12 11:00'))
+ok   a mano (con `prima`) due volte, e la parte B: il numero non sale
+ok   a mano (con `prima`): «non era partito» solo se è vero
+ok   a mano (senza `prima`): stesso numero e stesso tratto (('2', '08/12 11:00') · ('2', '08/12 11:00'))
+ok   a mano (senza `prima`) due volte, e la parte B: il numero non sale
+ok   a mano (senza `prima`): «non era partito» solo se è vero
+ok   dopo un ponte rifatto a mano, il riassunto vero seguente sale di 1
+ok   B3 caso 1: in sospeso nella parte A (senza avviso sì, finiti e in primo piano no)
+ok   B3 caso 2: errori nuovi del diario nella parte B (solo le righe aggiunte dopo `da`)
+ok   03-2: voce E12 riscritta in 2 commit dopo `da` → una riga sola, quella del file di adesso (1 righe E12)
+ok   B3 caso 3: skill usate nel tratto, con «rileggila», nella parte B
+ok   B3 caso 4: altri miei messaggi nella parte B (prime 12 parole; l'ultimo no)
+ok   B1 caso 7: il titolo dei SALVATAGGI dice che un passo già salvato non si rifà ("SALVATAGGI DALL'ULTIMO RIASSUNTO (git, dal più nuovo; il ria")
+ok   03-5: quiz «giorno» ma tools/quiz-riassunto.py non c'è → ponte A senza «QUIZ DI LUCIDITÀ»
+ok   F2: quiz «sempre», chiave vecchia «metodo» riassunto (non conta) → T-QUIZ seconda riga
+ok   F2: quiz «mai», chiave vecchia «metodo» riassunto (non conta) → T-QUIZ assente
+ok   F2: quiz «sempre», chiave vecchia «metodo» altro (non conta) → T-QUIZ seconda riga
+ok   Punto 3 Mod Claude: senza quiz-riassunto.py niente riga del quiz
+ok   B301: quiz «giorno» senza tabella → quiz
+ok   B301: riga solo di ieri → quiz
+ok   B301: riga di oggi (anche annullata) → niente secondo quiz oggi
+ok   B301: catena non scritta (quiz «mai» in cima) → niente quiz
+ok   B378: voce «Principale», chat «Main» → quiz
+ok   B378: quiz di oggi scritto nella tabella «principale» → niente secondo quiz
+ok   B311: primo riassunto della catena → r1
+ok   B311: stessa sessione, riassunto 3 → r3
+ok   B311: lo stesso riassunto rifatto → ancora r3
+ok   B311: sessione nuova della catena → riparte da r4, mai da r1
+ok   B311: contatore salvato nel file della catena
+ok   B311 radice: chat che c'è già → la sua versione (r4)
+ok   B311 radice: chat nata col numero, senza versione → l'ultima + 1 (r5)
+ok   B311 radice: chiesta di nuovo → stessa versione
+ok   B311 radice: chi apre (D, nuova anche lei: r6) riserva la prossima r7
+ok   B311 radice: riserva rifatta → la stessa r7
+ok   B311 radice: chi ha aperto resta r6 (non si prende la prossima)
+ok   B311 radice: la chat nuova prende la riservata r7
+ok   Forno: la chat vecchia r1, l'erede r2
+ok   chat vecchia (r1) riassunta con l'erede viva (r2) → r3, non r2
+ok   lo stesso riassunto rifatto → ancora r3
+ok   l'erede (r2) si riassume → r4, non r3
+ok   riassunti incrociati → sempre numeri nuovi
+ok   i numeri degli altri restano in «salti»
+ok   riservata r7 a una chat che deve nascere: il mio riassunto fa r8, lei prende r7
+ok   Griglia: la chat vecchia r1, l'erede r2
+ok   C24 F1b: riassunto 1 saltato dal ponte, arriva il 2 → r4 (r2 è dell'erede, r3 era del riassunto saltato)
+ok   C24 F1b: lo stesso riassunto rifatto → ancora r4
+ok   C24 F1b: il numero dell'erede resta in «salti» anche col riassunto saltato: {'base': 1, 'r': 4, 'salti': [2]}
+ok   C24 F1b: la domanda dell'altra chat (r2) non torna «mia»: ["- 23/12 · 🟢 Griglia r4 · 📮 B10 · ❓ domanda mia"]
+ok   C24 F1b: dopo il salto i numeri restano tutti nuovi (erede r5, vecchia r6)
+ok   B311 radice: dopo il suo primo riassunto la chat r7 diventa r8
+ok   B311 radice: chat di un'altra catena apre una Cucina → r9 riservata
+ok   B311 radice: chat nuova senza titolo al riassunto 2 → prende la riservata (9 + 2)
+ok   B311 radice: file di prima {sessione, base, r} letto (X resta r20, nuova r21)
+ok   B311: ogni catena col riassunto, chiavi vecchie «metodo» e «rete» ignorate
+ok   B311: nome strano → nessun file
+ok   C18: più parole → Casa-del-Kit.json
+ok   C18: «r2» non entra nel nome
+ok   C18: due spazi di fila → nome strano
+ok   fuori dal cloud (senza firma): salvataggi dai file toccati, con l'avviso
+ok   E2: erede → testa, commit della catena e coda del lavoro, sotto 9.500
+ok   21/12: prima riga dell'erede, solo GitHub ('EREDE di Prova: lo stato vero della catena, solo da GitHub (commit fir')
+ok   21/12: ultimi 3 messaggi della catena da archivio/messaggi-mario/ (non d'altre, non citazioni, non il file vecchio): '- 2026-11-30 09:00: MSG DUE\n- 2026-12-02 10:15: MSG TRE\n- 2026-12-03 11:30: MSG QUATTRO seconda riga'
+ok   21/12: catena senza messaggi nell'archivio → riga MANCA
+ok   E2: erede con una scorta non unita → riga SCORTA
+ok   C21: messaggio rimasto solo nella scorta → lo dice, senza doppioni né messaggi d'altre
+ok   C24 F1b: mese nuovo → i messaggi vecchi già nel ramo non escono «forse mai guardato», restano i due veri: ['- 2026-12-02 10:15: MSG TRE', '- 2026-12-03 11:30: MSG QUATTRO seconda riga', '- 2027-01-02 08:00: MSG DI GENNAIO', '- 2026-12-03 12:00 · ⚠️ SOLO NELLA SCORTA, forse mai guardato: MSG MAI GUARDATO', '- 2027-01-03 07:00 · ⚠️ SOLO NELLA SCORTA, forse mai guardato: MSG NEL MESE NUOVO']
+ok   C21: catena mai scritta nella tabella, ma nel contatore delle versioni → la trova
+ok   C21: punto esatto più lungo della coda → si legge dall'inizio, col prossimo passo
+ok   C21: scritto qualcosa dopo il punto → resta la coda di sempre
+ok   C21: file corto → intero
+ok   E2: erede di una catena che non c'è → «non trovata»
+ok   Q5 bis: catena che non c'è → elenco dei nomi ('atori (o senza sessioni). Catene con sessioni: Prova, Muta.\n')
+ok   Q5 bis: nome col titolo intero (segno, rN, ❓, «·», punto) → la catena Prova ('EREDE di Prova: lo stato vero della cate')
+ok   riprendi: sessione nuova → una riga ('CHAT NUOVA (cambio account o chat morta?): se Mario ha scritto il nome')
+ok   riprendi: sessione già in una riga della tabella → muto
+ok   riprendi: sessione ignota (fuori dal cloud) → muto
+ok   riprendi: al massimo 6 catene nella riga ('to il nome di una catena (C1, C2, C3, C4, C5, C6), sei quella catena: ')
+ok   riprendi: senza tabella «## Catene» → muto
+ok   E503: chat chiusa → solo l'avviso, contatore intatto ('{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "SEI CHIUSA ')
+ok   C575: chat chiusa col registro → avviso e ultima richiesta, contatore intatto ('a parola par (tagliato: 17006 caratteri; intero: python3 -I tools/cerca-chat.py --chi mario --tratto)». Se è un lavoro chiesto a QUESTA chat, la tabella «## Catene» può essere sbagliata: rispondi, dillo a Mario, e il ponte intero lo dà `python3 -I .claude/hooks/ponte-riassunto.py dopo --a-mano`."}}\n')
+ok   E503: la sessione aperta della catena ha il suo ponte
+ok   A4: progetto senza tools/registro.py → riga del TITOLO senza la frase ('mit anche .claude/riassunti/Cucina.json (il contatore delle versioni).')
+ok   P7: il ponte lancia `tools/registro.py porta` (spia presente)
+ok   P7: nella riga del TITOLO solo l'esito, niente comando da lanciare ('ontatore delle versioni) e la misura che il ponte ha già scritto (docs/misure/riti.json scritto · storia: riga aggiunta; `registro.py porta` non va rilanciato).')
+ok   C24 F4: registro giusto a 100 MB → `porta` parte ('oria: riga aggiunta; `registro.py porta` non va rilanciato).')
+ok   C24 F4: registro 1 byte sopra 100 MB → `porta` non parte, resta il comando a mano (') e, prima del commit, `python3 -I tools/registro.py porta`.')
+ok   P7 + A4: registro.py che si rompe → il ponte va avanti e chiede il comando come prima ('riassunti/Cucina.json (il contatore delle versioni) e, prima del commit, `python3 -I tools/registro.py porta`.')
+ok   P7: registro.py lento → fermato dopo pochi secondi, il ponte chiede il comando (5 s, ') e, prima del commit, `python3 -I tools/registro.py porta`.')
+ok   C6 15-3: ramo pari a origin → niente riga di push né di ritardo
+ok   C6 15-3: 1 commit locale in più → «1 salvataggi non ancora su GitHub (push)»
+ok   C6 15-3: origin avanti di 2 → «ramo indietro di 2»
+ok   C9 + P9: propria scorta con lavoro non nel ramo → «SCORTA DA GUARDARE», il file e «guarda prima di unire»: SCORTA DA GUARDARE (lavoro che il ramo non ha: app/scorta.js): guarda prima di unire (git diff HEAD origin/scorta-principale-20261214-ABC123DEF456/master -- <file>): lavoro a metà di un aiutante o non
+ok   C9: l'hook non spinge né unisce la scorta (solo l'avviso)
+ok   C9: scorta già nel ramo → niente riga
+ok   C9: scorta solo locale (push non riuscito) → la riga col riferimento locale
+ok   C9: la scorta ha solo il lavoro non salvato di questa chat → niente riga
+ok   C9 + P9: messaggio di Mario solo nella scorta (il resto è lavoro non salvato qui) → «solo messaggi … senza rischi»: SCORTA DA UNIRE (solo messaggi dell'utente): la tua scorta ha messaggi che il ramo non ha e nessun lavoro in più. Unione senza rischi: git merge --no-edit origin/scorta-principale-20261214-ABC123DEF45
+ok   C9: scorta di un'altra sessione → niente riga (si unisce solo la propria)
+ok   P9: messaggi + versione più vecchia di un file del ramo → «solo messaggi», il conflitto detto prima del merge: SCORTA DA UNIRE (solo messaggi dell'utente): la tua scorta ha messaggi che il ramo non ha e nessun lavoro in più. PRIMA DEL MERGE: git merge-tree vede un conflitto in app/nuovo.js. Nella scorta una versione più vecchia di quella del ramo: app/nuovo.js. git merge --no-edit origin/scorta-principale-20
+ok   P9: lavoro vero + file più vecchio → «SCORTA DA GUARDARE» col file nuovo e il conflitto: SCORTA DA GUARDARE (lavoro che il ramo non ha: app/altro.js, più messaggi dell'utente): guarda prima di unire (git diff HEAD origin/scorta-principale-20261214-ABC123DEF456/master -- <file>): lavoro a metà di un aiutante o non provato non entra nel ramo. PRIMA DEL MERGE: git merge-tree vede un confli
+ok   P9: git merge-tree non riuscito → «SCORTA DA GUARDARE», mai «senza rischi»: SCORTA DA GUARDARE (git merge-tree non riuscito: non so dire cosa porta, ha messaggi dell'utente): guarda prima di unire (git diff --stat HEAD origin/scorta-principale-20261214-ABC123DEF456/master); s
+ok   C24 M1: ruotata due volte → l'ultima richiesta è quella nuova: ULTIMA RICHIESTA VERA (dal registro, 23/12 16:14 ora italiana): «NUOVO A TURNO APERTO»: vale questa, non 
+ok   C24 M1: registro ripartito da capo → l'ultima richiesta è quella nuova: ULTIMA RICHIESTA VERA (dal registro, 23/12 16:14 ora italiana): «NUOVO A TURNO APERTO»: vale questa, non 
+ok   C24 M1: ripartito dopo due rotazioni → l'ultima richiesta è quella nuova: ULTIMA RICHIESTA VERA (dal registro, 23/12 16:14 ora italiana): «NUOVO A TURNO APERTO»: vale questa, non 
+ok   C24 M1: ripartito, due rotazioni e stato perso → l'ultima richiesta è quella nuova: ULTIMA RICHIESTA VERA (dal registro, 23/12 16:14 ora italiana): «NUOVO A TURNO APERTO»: vale questa, non 
+ok   C24 M2: `dopo` senza ponte pronto → storia e registro letti una volta (1.3)
+ok   C24 M2: `dopo2` senza ponte pronto → storia e registro letti una volta (1.2)
+ok   C24 M2: `prima` senza ponte pronto → storia e registro letti una volta (1.2)
+ok   C24 M2: `dopo` col ponte pronto → storia e registro letti solo in coda (0.5)
+ok   C24 M2: `dopo2` col ponte pronto → storia e registro letti solo in coda (0.5)
+ok   C24 F4: due `prima` di fila sullo stesso tratto → stesso pronto, niente contato due volte ([['08/12 11:08', 'a cavallo'], ['08/12 11:08', 'scritto dopo, ora di prima: B9'], ['08/12 11:12', 'terzo']])
+ok   C24 F4: `prima` sullo stesso tratto legge solo la coda (letti 2.4 MB su 8,1)
+ok   C24 F4: tratto nuovo dallo stato di prima → uguale alla lettura intera (diversi: [])
+ok   C24 F4: il tratto nuovo costa solo la coda (letti 2.4 MB su 8,1)
+ok   C24 F4: `dopo` col pronto legge solo la coda, stessa uscita (3.5 MB; senza stato 19.6)
+ok   C24 F4: `dopo2` col pronto legge solo la coda, stessa uscita (2.9 MB; senza stato 19.0)
+ok   C24 F4: `cerca-chat.py` a mano cerca ancora in tutta la chat, anche con lo stato salvato
+ok   C24 F4: stato buono (il veleno si vede) → stato usato (veleno True, uguale False, stato rifatto False)
+ok   C24 F4: pronto mancante → lettura intera e stato rifatto (veleno False, uguale True, stato rifatto True)
+ok   C24 F4: pronto di un'altra sessione → lettura intera e stato rifatto (veleno False, uguale True, stato rifatto True)
+ok   C24 F4: registro più corto del punto salvato → lettura intera e stato rifatto (veleno False, uguale True, stato rifatto True)
+ok   C24 F4: impronta diversa (riga cambiata appena prima del punto) → lettura intera e stato rifatto (veleno False, uguale True, stato rifatto True)
+ok   C24 F4: registro ripartito dal confine → lettura intera e stato rifatto (veleno False, uguale True, stato rifatto True)
+ok   C24 F4: pronto scritto a metà (JSON rotto) → lettura intera e stato rifatto (veleno False, uguale True, stato rifatto True)
+ok   C24 F4: versione vecchia del formato → lettura intera e stato rifatto (veleno False, uguale True, stato rifatto True)
+ok   C24 F4: stato coi campi sbagliati → lettura intera e stato rifatto (veleno False, uguale True, stato rifatto True)
+ok   C24 F4: diario dei riassunti perso → lettura intera e stato rifatto (veleno False, uguale True, stato rifatto True)
+ok   C24 F4: messaggio di prima riscritto in fondo → lettura intera e stato rifatto (veleno False, uguale True, stato rifatto True)
+ok   C24 F7: senza stato `prima` legge solo la fine (2.3 MB su 8), stesso tratto e numero, nessuna voce data per nuova
+ok   C24 F7: il costruttore scrive da solo lo stato, uguale a quello della lettura intera
+ok   C24 F7: `dopo` e `dopo2` senza stato: ponte dalla sola fine, detto con una riga, riga nel diario (3.5 e 2.7 MB)
+ok   C24 F7: stato arrivato durante il riassunto → `dopo2` torna intero (file del lavoro del primo tratto), dalla sola coda
+ok   C24 F7: il giro dopo riparte dallo stato del costruttore, e lo stato passa nel pronto
+ok   C24 F7: ripiego di `dopo` e `dopo2` dallo stato = ripiego con la lettura intera
+ok   C24 F7: diario perso → numero «?» finché il costruttore non lo rifà (? → 5)
+ok   C24 F7: storia da rifare → non nell'hook (2.4 MB letti), la rifà il costruttore
+ok   C24 F7: costruttore fermato a metà → nessuno stato rotto, il giro dopo lo rifà
+ok   C24 F7: due costruttori insieme → uno solo lavora (1 righe, il secondo esce in 0.0 s)
+ok   C24 F7: tetto quasi finito → `prima` chiude da solo (2.1 s su 6), riga nel diario e in chat
+ok   C24 F7: tetto quasi finito → `dopo` chiude da solo (2.1 s su 6), riga nel diario e in chat
+ok   C24 F7: tetto quasi finito → `dopo2` chiude da solo (2.1 s su 6), riga nel diario e in chat
+ok   D1: secondo `prima` tagliato → il pronto vecchio non vale: ULTIMA RICHIESTA VERA (dal registro, 08/12 09:39 ora italiana): «richiesta NUOVA39»: vale quest · diario pronto False
+ok   D1: lo stesso a mano (tagliato): ULTIMA RICHIESTA VERA (dal registro, 08/12 09:39 ora italiana): «richiesta NUOVA39»: vale quest
+ok   D1: secondo `prima` fermato → il pronto vecchio non vale: ULTIMA RICHIESTA VERA (dal registro, 08/12 09:39 ora italiana): «richiesta NUOVA39»: vale quest · diario pronto False
+ok   D1: lo stesso a mano (fermato): ULTIMA RICHIESTA VERA (dal registro, 08/12 09:39 ora italiana): «richiesta NUOVA39»: vale quest
+ok   D1: `prima` finito e chat che lavora durante il riassunto → il pronto vale ancora, rinfrescato (F12), anche a mano (diario pronto True)
+ok   D2: registro ripartito, diario fermo al primo confine → «?» e poi il numero giusto (? → 13, vero 13)
+ok   D2: registro ripartito, diario perso → «?» e poi il numero giusto (? → 13, vero 13)
+ok   D2: chat pesante vista la prima volta → numero giusto dopo il costruttore (3); senza nessun confine niente «?» a vuoto (1)
+ok   D3: diario occupato → ogni fase esce sotto il tetto di 6 s ({'prima': 5.1, 'dopo': 5.0, 'dopo2': 5.1}) con la sua riga {'prima': 1, 'dopo': 1, 'dopo2': 1}
+ok   D3: costruttore col diario occupato → esce al suo limite (2.1 s, uscito True), lucchetto libero True, uno nuovo finisce
+ok   D4: `dopo` con un errore (ValueError, sezione rotta) → ponte corto: 'PONTE DEL RIASSUNTO · parte A di 2 · PARZIALE: GUASTO (Value' · ULTIMA RICHIESTA VERA (dal registro, 08/12 09:11 ora italiana): «richi · diario ValueError: not enough values to unpack (expected 2, got 1)
+ok   D4: `dopo2` con un errore (TypeError, sezione rotta) → ponte corto: 'PONTE DEL RIASSUNTO · parte B di 2 · PARZIALE: GUASTO (TypeE' · ULTIMA RICHIESTA VERA (dal registro, 08/12 09:11 ora italiana): «richi · diario TypeError: cannot unpack non-iterable int object
+ok   D4: `dopo` con un errore (RuntimeError, lettura rotta) → ponte corto: 'PONTE DEL RIASSUNTO · parte A di 2 · PARZIALE: GUASTO (Runti' · ULTIMA RICHIESTA VERA (dal registro, 08/12 09:11 ora italiana): «richi · diario RuntimeError: prova
+ok   D4: `dopo2` con un errore (RuntimeError, lettura rotta) → ponte corto: 'PONTE DEL RIASSUNTO · parte B di 2 · PARZIALE: GUASTO (Runti' · ULTIMA RICHIESTA VERA (dal registro, 08/12 09:11 ora italiana): «richi · diario RuntimeError: prova
+ok   D4: registro vivo vuoto, storia pesante → ponte senza guasti (['PONTE DEL RIASSUNTO n. 1 · par', 'PONTE DEL RIASSUNTO n. 1 · par'])
+ok   D4: riga con l'ora null, chat leggera → pronto e ponte interi (ULTIMA RICHIESTA VERA (dal registro, 08/12 09:11 ora italiana): «richi, pronto True)
+ok   D4: riga con l'ora null, chat pesante → pronto e ponte interi (ULTIMA RICHIESTA VERA (dal registro, 08/12 09:11 ora italiana): «richi, pronto True)
+ok   D4: disco pieno → `prima` dà le istruzioni, `dopo` e `dopo2` il ponte (ULTIMA RICHIESTA VERA (dal registro, 08/12 09:21 ora italiana): «richi · ['PONTE DEL RIASSUNTO n. 3 · par', 'PONTE DEL RIASSUNTO n. 3 · par'])
+ok   D5: chat leggera tagliata → il costruttore scrive lo stato (True) e la fase dopo riparte da lì, intera
+ok   D6: sveglia mentre si cerca la catena → testo del taglio, non un errore (['PONTE DEL RIASSUNTO · parte A di 2 · PARZIALE: il tempo dell', 'PONTE DEL RIASSUNTO · parte B di 2 · PARZIALE: il tempo dell'])
+ok   D7: scrittura del contatore «r» fallita → resta quello di prima ('{"r": 7, "prossima":', file ['Zuppa.json'])
+ok   D8: ponte dalla sola coda → `coda: true` nelle tre righe del diario ([True, True, True]), mai in quello intero
+ok   T1: messaggio arrivato dopo `prima`, poi 300 kB di lavoro → è l'ULTIMA RICHIESTA VERA (ULTIMA RICHIESTA VERA (dal registro, 24/12 03:17 ora italiana): «b451 1»: vale questa, non la r)
+ok   T1: … ed è in «ARRIVATO DURANTE», senza dire che dopo ce ne sono altre ('ARRIVATO DURANTE IL RIASSUNTO (non è nel riassunto):\n- 24/12 03:17: «b451 1»')
+ok   T1: testata e indice arrivano a ultima riga letta (08/12 09:10→24/12 03:20)
+ok   T1: riga «RIASSUNTO PREPARATO PRIMA» con le due ore, solo nella parte A; niente ripiego
+ok   T1: diario di `dopo` e `dopo2`: pronto e rinfrescato
+ok   T1: lo stato scritto dalla parte A resta quello del riassunto (a = 2026-12-24T02:17:20.400Z)
+ok   T2: l'avviso dell'aiutante arrivato dopo `prima` → non è più in sospeso (nel pronto: [['08/12 09:14', 'Agent', 'AIUTANTE LENTO']])
+ok   T2: il mio messaggio dopo `prima` è «MIO ULTIMO MESSAGGIO»
+ok   T2: l'indice conta le chiamate fatte dopo (INDICE DEL TRATTO 08/12 09:10→24/12 03:20 · 3 chiamate · 1 messaggio dell'utente)
+ok   T3: t1: col pronto e lavoro dopo = senza pronto (diversi: [], ripiego False e True)
+ok   T3: t2: col pronto e lavoro dopo = senza pronto (diversi: [], ripiego False e True)
+ok   T4: niente lavoro dopo `prima` → il pronto com'è (ULTIMA RICHIESTA VERA (dal registro, 08/12 09:11 ora italiana): «SPIA NEL PRONTO, letto 1732)
+ok   T5: `dopo` col ricalcolo rotto → il pronto di prima, «FERMO ALLE», `fermo` nel diario (True), guasto nel log
+ok   T5: `dopo2` col ricalcolo rotto → il pronto di prima, «FERMO ALLE», `fermo` nel diario (True), guasto nel log
+ok   R5: ponte corto col pronto vecchio nel sacco → l'ultima richiesta è la più nuova (ULTIMA RICHIESTA VERA (dal registro, 24/12 03:21 ora italiana): «ARRIVATO TARDI»)
+ok   T6: pronto senza `letto` → ricalcolato, senza dire che la chat ha lavorato (ULTIMA RICHIESTA VERA (dal registro, 08/12 09:11 ora italiana): «richiesta B»: v)
+ok   T6: pronto `letto` oltre il file → ricalcolato, senza dire che la chat ha lavorato (ULTIMA RICHIESTA VERA (dal registro, 08/12 09:11 ora italiana): «richiesta B»: v)
+ok   T6: pronto `letto` a metà riga → ricalcolato, senza dire che la chat ha lavorato (ULTIMA RICHIESTA VERA (dal registro, 08/12 09:11 ora italiana): «richiesta B»: v)
+ok   T7: a mano dopo la ripresa, con lo stato → fino al confine, niente del tratto nuovo (ULTIMA RICHIESTA VERA (dal registro, 24/12 03:21 ora italiana): «PRIMA DEL CONFINE»: vale , n. 2)
+ok   T7: a mano dopo la ripresa, senza stato → fino al confine, niente del tratto nuovo (ULTIMA RICHIESTA VERA (dal registro, 24/12 03:21 ora italiana): «PRIMA DEL CONFINE»: vale , n. 2)
+ok   T7: a mano, lavoro solo dopo il confine → il pronto com'è (ULTIMA RICHIESTA VERA (dal registro, 08/12 09:11 ora italiana): «SPIA NEL PRONTO)
+ok   T8: pesante con lo stato → il rinfresco usa lo stato (['24/12 03:21', 'ARRIVATO TARDI'], scritti ['app/VELENO.js'], coda None, ripiego False)
+ok   T8: pesante con la sola coda → rinfrescato e ancora «solo coda» (ULTIMA RICHIESTA VERA (dal registro, 24/12 03:21 ora italiana): «ARRIVATO TARDI»)
+ok   R1: messaggio in coda con l'ora vecchia, scritto nel registro dopo `prima` → in «ARRIVATO DURANTE» ('ARRIVATO DURANTE IL RIASSUNTO (non è nel riassunto):\n- 08/12 09:15: «IN CODA DA PRIMA»')
+ok   Difetto 7: costruttore finito dopo il confine nuovo → il pronto vale, niente «non era partito» (stato da 2026-12-24T02:21)
+ERR  A mano col diario occupato 8 s → esce prima, col numero del pronto (8.1 s, 'PONTE DEL RIASSUNTO n. 2 · par')
+ERR  Diario: sveglia appena dopo la scrittura → una riga sola (2)
+ok   C24 F10: il costruttore è staccato: ha una sessione sua, fermare l'hook non lo ferma ([True, True])
+ok   C24 F10: sveglia inghiottita una volta → suona ancora e la fase chiude sotto il tetto (3.0 s su 6)
+ERRORI: 2
