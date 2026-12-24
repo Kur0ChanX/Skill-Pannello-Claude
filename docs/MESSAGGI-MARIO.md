@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-23 09:40 · 01WTjqUtM4X1
-un sì solo all'inizio, e il giro come lavoro separato
-
-## 2026-12-23 09:53 · 01WTjqUtM4X1
-È possibile che a volte può capitare che se ti mando un nuovo comando, parlo in generale di tutto Claude, ti scrivo un nuovo comando e interrompe quello che stava già facendo, perché a volte può creare dei problemi. Se è una correzione magari ok, ci sta, però se è una cosa da aggiungere non deve fermare quella che stava già facendo, no?
-
 ## 2026-12-23 10:08 · 01WTjqUtM4X1
 correggi l'ora e fainuscire il kit
 
@@ -121,3 +115,9 @@ vai avanti da solo ok a correggere le installazioni del kit è giusto ma prima p
 
 ## 2026-12-24 10:02 · 01WTjqUtM4X1
 se ti serve come idea aggiorno il kit in una nuova sessione poi mi fai un testo intelligente e vedi come risponde il tutto e ti mando un video o mi fai fare altri test più performanti per capire
+
+## 2026-12-24 10:53 · 01WTjqUtM4X1
+cosa devo mettere? poi non è il kit rvc....... chissà quante informazioni vecchie non più valide ha ancora il kit.....
+
+## 2026-12-24 10:58 · 01WTjqUtM4X1
+vai avanti da solo e fai uscire il kit
