@@ -795,7 +795,8 @@ MOMENTI.update({'da solo': momento_a_parte('da-solo'), 'domande': momento_a_part
                 'cambio di account': momento_a_parte('account'), 'chat parallele': momento_a_parte('parallele'),
                 'nascita': momento_a_parte('nascita'), 'foto e misure': momento_a_parte('foto'),
                 'PR e versioni': momento_a_parte('pr'), 'uscita del kit': momento_a_parte('uscita'),
-                'arrivo nei progetti': momento_a_parte('arrivo'), 'pulizia dei rami': momento_a_parte('rami')})
+                'arrivo nei progetti': momento_a_parte('arrivo'), 'pulizia dei rami': momento_a_parte('rami'),
+                'pannello Sessioni': momento_a_parte('pannello')})
 
 
 def controlla_momenti(m, copie=(), caso=None):
