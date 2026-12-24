@@ -2,18 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-23 15:47 · 01WTjqUtM4X1
-b 446 1
-
-## 2026-12-23 16:11 · 01WTjqUtM4X1
-Fai adesso il lavoro impegnativo con fable e ragionamenti difficili o correzzioni o rilevamento problematiche/conflitti e soluzioni intelligenti o migliorie che può fare solo fable
-
-## 2026-12-23 16:12 · 01WTjqUtM4X1
-usa un agente in tuo aiuto non dare per scontato nulla e lavora Correzioni e migloorie dalla radice non pezze
-
-## 2026-12-23 16:13 · 01WTjqUtM4X1
-vai avanti da solo
-
 ## 2026-12-23 16:20 · 01WTjqUtM4X1
 verifica anche tutto quello rimasto indietro o a metà tipo non sò un esempio tra tanti se dopo che scrivo mentre lavora nelle chat si interrompe e mi risponde o non dimentica quello che stava facendo e va in coda
 
@@ -123,3 +111,15 @@ prova
 
 ## 2026-12-24 12:31 · 01WTjqUtM4X1
 (foto o file senza parole)
+
+## 2026-12-24 13:10 · 01WTjqUtM4X1
+@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
+
+## 2026-12-24 13:15 · 01WTjqUtM4X1
+poi visto che ci siamo continua a fare domande intelligenti pensale bene accuratamente da mandare in quella chat per vedere se funziona il tutto
+
+## 2026-12-24 13:21 · 01WTjqUtM4X1
+usa degli agenti per aiutarti il tutto opus extra
+
+## 2026-12-24 13:24 · 01WTjqUtM4X1
+vai avanti da solo e mandami i messaggi da incollare

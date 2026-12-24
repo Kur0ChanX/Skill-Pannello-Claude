@@ -2,19 +2,22 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-24",
-"turni": 61,
-"peso": 25456328,
-"uscita": 1301005,
+"turni": 65,
+"peso": 27148742,
+"uscita": 1367877,
 "contesto_max": 299602,
 "anomalie": [
-"46k token scritti in un turno"
+"46k token scritti in un turno",
+"stesso comando 4+ volte (ReadNotifications): giro a vuoto",
+"avvio pesante: 179k token dopo le letture d'avvio (tetto 130k)",
+"avvio pesante: 251k token dopo le letture d'avvio (tetto 130k)"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 20,
-"strumenti": 960,
+"aiutanti": 23,
+"strumenti": 1043,
 "motori": {
 "fable": 16361794,
-"opus": 9094534
+"opus": 10786948
 },
 "bilancia": 2,
 "grezzi": {
@@ -26,17 +29,17 @@
 952165
 ],
 "opus": [
-564,
-57075705,
-1313758,
+670,
+67759920,
+1545379,
 0,
-348840
+415712
 ]
 },
-"costo": 117.5718,
-"costo_fredde": 12.5548,
-"memoria_scaduta": 15,
-"ricreati": 991777,
+"costo": 122.8995,
+"costo_fredde": 13.1051,
+"memoria_scaduta": 16,
+"ricreati": 1060564,
 "fredde": [
 [
 102,
@@ -112,6 +115,11 @@
 104,
 0,
 0
+],
+[
+107,
+0,
+0
 ]
 ],
 "blocchi": {
@@ -136,5 +144,18 @@
 "11:02 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 24/12 · «aggiungi 2 agenti opus extra per aiutarti» · a metà. La domanda resta scritta in «"
 ]
 },
-"fable_leggeri": 5
+"fable_leggeri": 5,
+"avvio": {
+"peso": 962688,
+"costo": 3.0208747999999996,
+"chiamate": 31,
+"contesto": 179372,
+"grezzi": [
+58,
+5850634,
+113417,
+0,
+47159
+]
+}
 }
