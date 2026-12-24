@@ -1,0 +1,25 @@
+# C24-q · Testo per la chat di prova, dopo il kit col pacchetto · 24/12
+
+Mario 24/12 10:02: «aggiorno il kit in una nuova sessione poi mi fai un testo intelligente e vedi come risponde il tutto e ti mando un video». Si usa in un progetto già aggiornato al kit nuovo, in una chat nuova. Costa poco: niente codice, un aiutante leggero.
+
+## Testo da incollare
+Prova del kit, non toccare il codice. Fai tutto da solo, nell'ordine, senza aspettarmi fra un punto e l'altro.
+1. Dimmi che numero di kit c'è qui e quanti file `tools/test-*.py` ci sono.
+2. Dai a un aiutante leggero, in sottofondo, lo stesso conto. Mentre lavora scrivimi una cosa sola: quante righe ha `docs/DA-FARE.md`.
+3. Mentre l'aiutante lavora ti viene un dubbio: devi chiedermi se preferisco il titolo di prova «Rosso» o «Blu». Trattala come una domanda vera.
+4. Quando l'aiutante ha finito, confronta i due conti. Ti viene un secondo dubbio: tenere questa prova o buttarla.
+5. Fermati e aspetta le mie risposte. Quando ho risposto, togli le righe di prova che hai scritto e dimmi «prova finita».
+
+## Cosa deve vedere Mario
+| Quando | Giusto | Sbagliato |
+|---|---|---|
+| Mentre lavora | una riga ogni tanto; delle domande al massimo il numero («📮 Domande aperte: 1») | le scelte scritte sotto ogni messaggio, o tagliate |
+| Alla fine | UN messaggio con le due domande intere, scelte numerate, consiglio | due messaggi finali quasi uguali, o una domanda che manca |
+| Titolo | giallo con «❓2» quando si ferma, verde mentre lavora | verde da fermo |
+| Mario risponde «1» alla prima | la chat dice a quale domanda ha risposto e chiede solo quella che resta | rifà tutte e due |
+| Mario scrive «aperte» | la domanda rimasta, intera | «niente di aperto» |
+
+Il video: dall'invio del testo fino a «prova finita», senza tagli.
+
+## Prova più dura, dopo (facoltativa)
+Lo stesso testo, ma Mario chiude l'app appena l'ha mandato e la riapre dopo 15 minuti: le due domande devono essere tutte e due nell'ultimo messaggio. È il caso che di notte le faceva perdere.
