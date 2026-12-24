@@ -1,4 +1,5 @@
 # Da fare · voci finite
+- 24/12 · C21-g · **La pulizia notturna può perdere un messaggio** (📋 sì di Mario 24/12 11:40 «sì metti nel kit anche la correzione della pulizia notturna», B460). Uscita col Kit 127, workflow su `main` (PR 6). Primo giro vero guardato: 24/12 12:28, riuscito (51575468378): 1 scorta tolta, tutti i suoi messaggi già nell'archivio; consumo salvato; 2 col lavoro non unito tenute. GitHub lo fa partire verso le 12:28 italiane, non di notte. 👁 Visto da Claude: 24/12 · giro 51575468378.
 - 24/12 · C24-s · **Tre aiutanti Opus · Extra migliorano il pacchetto del kit** (📋 Mario 24/12 09:37 e 24/12 09:44): freno, revisione avversaria, arrivo del kit nei progetti; difetti trovati corretti. Uscito col Kit 127 (24/12 12:03), giro completo 117 su 117 verdi.
 - 24/12 · C24-h · **Avviso «finito → piani-finiti» su un file tenuto apposta**. Uscito col Kit 127 (24/12 12:03): giro completo 117 su 117 verdi, file pubblico controllato.
 - 24/12 · C24-m · **Un avanzo del vecchio kit fa annullare il kit nuovo**. Uscito col Kit 127 (24/12 12:03): giro completo 117 su 117 verdi, file pubblico controllato.

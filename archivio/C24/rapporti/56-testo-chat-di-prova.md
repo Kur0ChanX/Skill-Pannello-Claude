@@ -29,7 +29,7 @@ Lo stesso testo, ma Mario chiude l'app appena l'ha mandato e la riapre dopo 15 m
 ## Dove (24/12 12:15, Mario «prova»)
 RVC, chat nuova: è il progetto del video del 24/12 mattina, così si confronta prima e dopo. Kit vecchio: l'aggiornamento parte da solo a fine turno, al massimo 9 minuti; poi Mario scrive «riparti».
 
-## Andamento (foto di Mario del 24/12, ore 12:30 sul telefono, in `archivio/C24/prova-127/`)
+## Andamento (foto di Mario del 24/12, ore 12:30 sul telefono, in `archivio/C24/prova-127/da-mario/`)
 - Punto 0 giusto: la chat legge la versione, scrive solo «kit vecchio: 123» e si ferma.
 - Mario scrive «continua» (non «riparti»): la chat ricontrolla il numero prima di andare avanti. Giusto.
 - Non ancora visto: se il 127 si è installato da solo dopo il primo turno, e i punti 1-5.
