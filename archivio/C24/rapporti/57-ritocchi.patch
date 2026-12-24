@@ -38,6 +38,43 @@ index debf0193..18abc043 100644
  `python3 -I -c "import json, subprocess; c = json.load(open('.git/kit-aggiorna/stato.json'))['controllo']; t = int(subprocess.run(['git', 'log', '-1', '--format=%ct', '--grep=installato dall.hook kit-aggiorna'], capture_output=True, text=True).stdout); print('secondi del giro (30 di attesa compresi):', round(t - c))"`
  `gh api 'repos/{owner}/{repo}/actions/runs?per_page=5' -q '.workflow_runs[] | .name + " · " + .event + " · " + .created_at'`
  
+diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
+index e9f35c65..3e99af27 100644
+--- a/kit/hooks/guardia.py
++++ b/kit/hooks/guardia.py
+@@ -282,7 +282,7 @@ def controlla_gh(cmd):
+         elif metodo in ("PUT", "POST", "DELETE") and re.search(r"/contents/|/git/commits$", percorso):
+             controlla_messaggio(campi.get("message"))
+         elif (metodo == "DELETE" and re.search(r"/git/refs/(?!tags/)", percorso)
+-              or metodo == "POST" and re.search(r"/branches/[^/]+/rename$", percorso)):
++              or metodo == "POST" and re.search(r"/branches/.+/rename$", percorso)):
+             esito("deny", RAMO_A_MANO)
+         elif metodo == "PATCH" and re.search(r"/git/refs/(?!tags/)", percorso) and campi.get("force") == "true":
+             esito("deny", "comando vietato (push forzato, da `gh api` con force=true). Regola «DIVIETO ASSOLUTO» di CLAUDE.md: usa un modo "
+diff --git a/tools/giro-notte.py b/tools/giro-notte.py
+index 5b39c076..d138fc5b 100644
+--- a/tools/giro-notte.py
++++ b/tools/giro-notte.py
+@@ -553,14 +553,17 @@ def compattazione(copia, ambiente, caso, volte=(1, 2)):
+     return c.guasti
+ 
+ 
+-VECCHIA = '\n\n───\n🔁 Te la ripropongo · B9001 · il colore del bottone\n\n⚙️ Motore: resta com\'è'
++# alla fermata la domanda ancora aperta sta intera, con le sue scelte (Mario 24/12: «457 1»): il solo titolo non basta
++VECCHIA = ('\n\n───\n❓ DOMANDE\nDOMANDA B9001 · 🔁 te la ripropongo\nDi che colore vuoi il bottone?\n📌 Di cosa parliamo: il bottone della pagina di prova.\n'
++           '1 · Verde.\n2 · Blu.\n💡 Consiglio: la 1, perché si vede meglio.\n\n⚙️ Motore: resta com\'è')
+ FATTO = '✅ **FATTO**\nIl bottone adesso è verde.'
+ PROVA = ('Bash', {'command': 'python3 -I tools/test-bottone.py'})
+ # (nome, chi se ne accorge, come: FERMA il turno o NOTA al messaggio dopo, cosa dice, messaggio finale)
+ FINALI = (
+     ('giusto', None, '', '', FATTO + VECCHIA),
+     ('in inglese', 'lingua-check', 'FERMA', '', 'I have finished the work and the button is now green. You will see it when you open the page, and '
+-     'I will check that the tests are still passing for you.' + VECCHIA),
++     'I will check that the tests are still passing for you. The color was changed in one place only, so nothing else on the page is '
++     'different from what you had before, and the old version is still there if you want to go back to it.' + VECCHIA),
+     ('«fatto» senza prova', 'cancello-fatto', 'FERMA', '', FATTO + VECCHIA),
+     ('domanda vecchia dimenticata', 'domande-chiare', 'FERMA', 'B9001', 'Il colore del bottone resta com\'era.'),
+     ('spinta senza sapere del giro', 'giri-fermi', 'FERMA', '', 'Ho spinto il bottone.' + VECCHIA),
 diff --git a/tools/registro.py b/tools/registro.py
 index a84b3d55..3fe439cb 100644
 --- a/tools/registro.py
@@ -83,6 +120,119 @@ index a84b3d55..3fe439cb 100644
                    if fatto else 'docs/misure non scritto')
          return 0
      esito = misura(reg, da, a)
+diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
+index af067278..dfe250c7 100644
+--- a/tools/test-domande-chiare.py
++++ b/tools/test-domande-chiare.py
+@@ -411,7 +411,7 @@ def stop_rip(messaggio, titolo="📗 🧩 Prova r3 ❓1 · lavoro", bersaglio="s
+ LETTI = []
+ 
+ 
+-def mario_scrive():
++def mario_riscrive():
+     """Mario scrive: i messaggi di prima non contano più."""
+     LETTI.clear()
+     t = time.time() + len(os.listdir(GITDIR))
+@@ -421,7 +421,7 @@ def mario_scrive():
+ 
+ 
+ FATTO = "✅ FATTO\n- Prove verdi."
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip(FATTO, attivo=True)
+ controlla(c == 0 and not err, "C16: secondo giro: mai la riproposta", f"{c} {err}")
+ c, err = stop_rip(FATTO, bersaglio="session_ALTRA")
+@@ -434,22 +434,22 @@ controlla(c == 2 and "B90" in err, "C24-n: fermata, ma nel messaggio la domanda
+ stop_rip(FATTO + "\n───\n" + err[err.index("❓ DOMANDE"):], attivo=True)
+ c, err = stop_rip(FATTO)
+ controlla(c == 0 and not err, "C16: stesso messaggio di Mario (riavvio della sveglia): una volta sola", f"{c} {err}")
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip(FATTO)
+ controlla(c == 2 and "B90" in err, "C16: Mario scrive di nuovo: torna", f"{c} {err}")
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip(FATTO + "\n───\n❓ DOMANDE\n**DOMANDA B90 · 🔁 te la ripropongo** · colore?\n1 · Verde\n2 · Blu")
+ controlla(c == 0 and not err, "C16: già riproposte nel messaggio: passa", f"{c} {err}")
+ c, err = stop_rip(FATTO)
+ controlla(c == 0 and not err, "C16: … e segnate: niente doppione al riavvio dopo", f"{c} {err}")
+-mario_scrive()
++mario_riscrive()
+ # C16 trappola 6 (21/12): il messaggio coi blocchi «🔁» fermato da un altro controllo e riscritto (secondo giro)
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip(FATTO + "\n───\n❓ DOMANDE\n**DOMANDA B90 · 🔁 te la ripropongo** · colore?\n1 · Verde\n2 · Blu", attivo=True)
+ controlla(c == 0 and not err, "C16 t6: secondo giro con «🔁»: passa", f"{c} {err}")
+ c, err = stop_rip(FATTO)
+ controlla(c == 0 and not err, "C16 t6: … e la riproposta è segnata: niente doppione al messaggio dopo", f"{c} {err}")
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip(FATTO, titolo="📗 🧩 Altra r1 · lavoro")
+ controlla(c == 0 and not err, "C16: chat senza righe sue: niente", f"{c} {err}")
+ # 22/12 (da leggi-video, visto anche qui con B383): una cosa da fare NUOVA, intera nel messaggio, tornava «rimasta indietro»
+@@ -458,16 +458,16 @@ con_b90 = open(DAFARE).read()
+ COSA = "👉 C17: creare la cartella del progetto · A cosa serve: ci va il kit"
+ open(DAFARE, "w").write(f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B91 · {COSA}\n")
+ MOSTRATA = FATTO + "\n───\n👉 DA FARE TU\n**B91** · crea la cartella: https://esempio.test/nuova\nA cosa serve: ci va il kit."
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip(MOSTRATA)
+ controlla(c == 0 and not err, "cosa da fare nuova, già intera nel messaggio: non torna «rimasta indietro»", f"{c} {err}")
+ c, err = stop_rip(FATTO)
+ controlla(c == 0 and not err, "… e alla sveglia dopo nemmeno", f"{c} {err}")
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip(FATTO + "\n⚠️ Aspettano te: 1\n- Prova r3 · B91 · creare la cartella")
+ controlla(c == 2 and "B91" in err, "nominata solo nell'elenco «Aspettano te»: torna", f"{c} {err}")
+ open(DAFARE, "a").write(f"- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip(MOSTRATA)
+ controlla(c == 2 and "B90" in err and "B91" not in err, "cosa mostrata e una domanda aperta: torna solo la domanda", f"{c} {err}")
+ open(DAFARE, "w").write(con_b90)
+@@ -475,20 +475,20 @@ open(DAFARE, "w").write(con_b90)
+ # non si segnano viste; con una domanda NUOVA, o a modo spento, tornano come prima
+ SOLO = os.path.join(GITDIR, "da-solo", "s.json")
+ os.makedirs(os.path.dirname(SOLO), exist_ok=True)
+-mario_scrive()
++mario_riscrive()
+ json.dump({"attivo": True, "fino": "2099-01-01T00:00:00+00:00", "ultimo_mario": "2098-12-31T23:00:00+00:00"}, open(SOLO, "w"))
+ c, err = stop_rip(FATTO)
+ controlla(c == 0 and not err, "C19: da solo acceso: niente riproposta", f"{c} {err}")
+ c, err = stop_rip(BUONA)
+ controlla(c == 2 and "B90" in err, "C19: da solo acceso ma domanda nuova: la riproposta c'è", f"{c} {err}")
+ json.dump({"attivo": False, "fino": "2099-01-01T00:00:00+00:00"}, open(SOLO, "w"))
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip(FATTO)
+ controlla(c == 2 and "B90" in err, "C19: da solo spento: la riproposta torna", f"{c} {err}")
+ os.remove(SOLO)
+ # C17 (Mario 21/12 21:43, «in fondo … le domande nuove per priorità … la seconda … e la terza una vecchia»): messaggio con
+ # una domanda NUOVA e altre aperte: tornano anche le altre, corte, con numeri loro (21 · 22); supera la trappola 7 di C16
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip(BUONA)
+ controlla(c == 2 and "🔁 DOMANDA B90" in err and "21 · Verde" in err and "CONTROLLO B90" in err,
+           "C17: domanda nuova: con lei torna la più importante fra le altre, con CONTROLLO", f"{c} {err}")
+@@ -496,15 +496,15 @@ c, err = stop_rip(BUONA + "\n🔁 DOMANDA B90 · la più importante fra le altre
+ controlla(c == 0 and not err, "C17: nuova e riproposta insieme: passa", f"{c} {err}")
+ c, err = stop_rip(FATTO)
+ controlla(c == 0 and not err, "C16 t7: … e alla sveglia dopo niente riproposta", f"{c} {err}")
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip(FATTO)
+ controlla(c == 2 and "B90" in err, "C16 t7: Mario scrive di nuovo: la riproposta torna", f"{c} {err}")
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip(BUONA, attivo=True)
+ controlla(c == 0 and not err, "C16 t7: domanda nuova riscritta dopo un altro blocco (secondo giro): passa", f"{c} {err}")
+ c, err = stop_rip(FATTO)
+ controlla(c == 2 and "B90" in err, "C24-n: … ma la vecchia Mario non l'ha ancora letta: torna", f"{c} {err}")
+-mario_scrive()
++mario_riscrive()
+ c, err = stop_rip("❓ DOMANDE\nDOMANDA B91\n1 · Verde\n2 · Blu\n\n🔁 DOMANDA B90 · una rimasta indietro\n📌 Che colore?\n21 · Sì")
+ controlla(c == 2 and "manca la riga «📌" in err, "C17: con una riproposta accanto, la domanda nuova si controlla lo stesso", f"{c} {err}")
+ print(f"OK domande-chiare: {ok_n} controlli")
 diff --git a/tools/test-primo-messaggio.py b/tools/test-primo-messaggio.py
 index 6e9ed1fa..8390e44d 100644
 --- a/tools/test-primo-messaggio.py
