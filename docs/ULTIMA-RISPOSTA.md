@@ -1,5 +1,7 @@
-# Ultima risposta di Claude (24/12/2026 11:32 ora italiana)
+# Ultima risposta di Claude (24/12/2026 12:19 ora italiana)
 
-Misura dei guasti finita: 104 messi, 82 visti, e fra gli ultimi nessuno che conti. La prova completa del Kit 127 sta girando; appena finisce riparto da solo.
+Guasti sfuggiti alle prove: li ho guardati tutti e 22. 11 ora vengono fermati (le prove nuove escono col prossimo kit, col tuo sì), gli altri 11 non fanno danni. Continuo coi programmi che non avevo ancora misurato.
+
+📮 Domande aperte: 4 · quando mi fermo: B462, B463, B461, B432
 
 ⚙️ Motore: resta com'è
