@@ -1,0 +1,76 @@
+diff --git a/.claude/hooks/kit-push.py b/.claude/hooks/kit-push.py
+index f8851ab2..8af32481 100644
+--- a/.claude/hooks/kit-push.py
++++ b/.claude/hooks/kit-push.py
+@@ -40,7 +40,7 @@ def e_push(cmd):
+     senza una regola copiata. Se la guardia non si carica: la regola di prima più «do/then/else»."""
+     try:
+         g = guardia()
+-        return bool(re.search(g.PUSH, g.forma_normale(cmd)))
++        return any(re.search(g.PUSH, t) for t in (cmd, g.forma_normale(cmd)))  # com'è scritto: «out=$(git …)» (C24-y)
+     except Exception:  # noqa: BLE001
+         return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
+ 
+@@ -50,7 +50,7 @@ def nascono(cmd):
+     senza = MESSAGGIO.sub(r'\1 m', cmd)
+     try:
+         g = guardia()
+-        return {m.group('verbo') for m in re.finditer(g.INIZIO + NASCE, g.forma_normale(senza))}
++        return {m.group('verbo') for t in (senza, g.forma_normale(senza)) for m in re.finditer(g.INIZIO + NASCE, t)}
+     except Exception:  # noqa: BLE001
+         return {m.group('verbo') for m in re.finditer(r'(?:^|[;&|(]\s*|\b(?:do|then|else)\s+)' + NASCE, senza)}
+ 
+diff --git a/.claude/hooks/numeri-doppi.py b/.claude/hooks/numeri-doppi.py
+index be78ee92..02e59504 100644
+--- a/.claude/hooks/numeri-doppi.py
++++ b/.claude/hooks/numeri-doppi.py
+@@ -26,7 +26,7 @@ def e_push(cmd):
+                                                                            'guardia.py'))
+         g = importlib.util.module_from_spec(s)
+         s.loader.exec_module(g)
+-        return bool(re.search(g.PUSH, g.forma_normale(cmd)))
++        return any(re.search(g.PUSH, t) for t in (cmd, g.forma_normale(cmd)))  # com'è scritto: «out=$(git …)» (C24-y)
+     except Exception:  # noqa: BLE001
+         return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
+ 
+diff --git a/.claude/hooks/piano.py b/.claude/hooks/piano.py
+index 612d9822..ad651766 100644
+--- a/.claude/hooks/piano.py
++++ b/.claude/hooks/piano.py
+@@ -47,7 +47,7 @@ def e_push(cmd):
+                                                                            'guardia.py'))
+         g = importlib.util.module_from_spec(s)
+         s.loader.exec_module(g)
+-        return bool(re.search(g.PUSH, g.forma_normale(cmd)))
++        return any(re.search(g.PUSH, t) for t in (cmd, g.forma_normale(cmd)))  # com'è scritto: «out=$(git …)» (C24-y)
+     except Exception:  # noqa: BLE001
+         return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
+ 
+diff --git a/tools/test-push-nei-cicli.py b/tools/test-push-nei-cicli.py
+index 03cfae51..9ef40953 100644
+--- a/tools/test-push-nei-cicli.py
++++ b/tools/test-push-nei-cicli.py
+@@ -6,6 +6,9 @@ import importlib.util, os, sys
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ CASI = [("for b in a; do git push origin $b; done", True), ("if true; then git push; fi", True),
+         ("git push -u origin x", True), ("cd x && git push", True),
++        # C24-y (24/12): modi veri di scriverlo che la sola regola di riserva non vede (guasto messo apposta, sfuggito)
++        ("git fetch\ngit push", True), ('bash -c "git push"', True), ("timeout 60 git push", True), ("A=b git push", True),
++        ("nohup git push &", True), ("out=$(git push 2>&1)", True), ('echo "$(git push 2>&1)" | tail -1', True),
+         ("echo 'git push' > x.txt", False), ("git log --grep='git push'", False)]
+ rossi = 0
+ for nome in ("kit-push", "numeri-doppi", "piano"):
+@@ -13,9 +16,12 @@ for nome in ("kit-push", "numeri-doppi", "piano"):
+     m = importlib.util.module_from_spec(s)
+     s.loader.exec_module(m)
+     vede = getattr(m, "e_push", None) or (lambda c, m=m: bool(m.PUSH.search(c)))
++    if nome == "kit-push" and m.nascono('out=$(git commit -m "x" 2>&1); git push') != {"commit"}:  # C24-y: stesso difetto, riga accanto
++        rossi += 1
++        print("FALLITA: kit-push: il commit dentro «out=$(…)» non si vede")
+     for cmd, atteso in CASI:
+         if vede(cmd) != atteso:
+             rossi += 1
+             print(f"FALLITA: {nome}: «{cmd}» visto come push = {not atteso}, atteso {atteso}")
+-print(f"{'ROSSO' if rossi else 'OK'} push nei cicli: {len(CASI) * 3 - rossi} su {len(CASI) * 3}")
++print(f"{'ROSSO' if rossi else 'OK'} push nei cicli: {len(CASI) * 3 + 1 - rossi} su {len(CASI) * 3 + 1}")
+ sys.exit(1 if rossi else 0)
