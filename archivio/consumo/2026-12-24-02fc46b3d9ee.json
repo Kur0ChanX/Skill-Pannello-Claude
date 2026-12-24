@@ -1,0 +1,61 @@
+{
+"account": "108763",
+"sessione": "02fc46b3d9ee",
+"giorno": "2026-12-24",
+"turni": 7,
+"peso": 4120328,
+"uscita": 227448,
+"contesto_max": 292345,
+"anomalie": [],
+"remota": "01WTjqUtM4X1",
+"aiutanti": 4,
+"strumenti": 146,
+"motori": {
+"fable": 4120328
+},
+"bilancia": 2,
+"grezzi": {
+"fable": [
+249,
+23899662,
+474298,
+0,
+227448
+]
+},
+"costo": 21.4686,
+"costo_fredde": 1.9478,
+"memoria_scaduta": 2,
+"ricreati": 121737,
+"fredde": [
+[
+102,
+0,
+0
+],
+[
+98,
+1,
+0
+]
+],
+"blocchi": {
+"SessionStart 7 · tempo scaduto": 2,
+"SessionStart 8 · tempo scaduto": 2,
+"Stop": 2
+},
+"esempi_blocchi": {
+"SessionStart 7 · tempo scaduto": [
+"01:34",
+"01:34"
+],
+"SessionStart 8 · tempo scaduto": [
+"01:34",
+"01:34"
+],
+"Stop": [
+"01:50 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «Fai adesso il lavoro impegnativo con fable» · a metà. La domanda resta scritta in ",
+"01:58 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «Fai adesso il lavoro impegnativo con fable» · a metà. La domanda resta scritta in "
+]
+}
+}
