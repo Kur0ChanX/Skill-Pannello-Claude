@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/221577547265/scratchpad/f7-tetto/copia && git add -A && git -c user.name=x -c user.email=x@x.invalid commit -qm "$1"; git -C ../nuovo fetch -q origin HEAD && git -C ../nuovo checkout -q --detach FETCH_HEAD; git -C ../nuovo log --oneline -1

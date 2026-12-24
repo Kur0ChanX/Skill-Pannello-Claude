@@ -1,0 +1,151 @@
+# C24 F7: niente in un hook può crescere col peso della chat. PONTE_INTERO basso = questa chat finta (8 MB) è «pesante»: lo stato
+# che manca lo fa un processo a parte (`costruisci`), l'hook lavora sulla sola fine e lo dice; se il tempo sta per finire chiude lui.
+import fcntl
+
+
+def lancia7(nome, modo, tetto=None, **amb):
+    """Una fase come la lancia l'hook, col suo tetto se c'è → (uscita o None se fermata dal tetto, byte letti, secondi)."""
+    t0 = time.time()
+    try:
+        r = subprocess.run([sys.executable, '-I', '-c', CONTA, str(HOOK), modo], input=ING(nome + '.jsonl'), capture_output=True, text=True,
+                           env={**AMB, 'PONTE_INTERO': '1000', **amb}, cwd=d, timeout=tetto)
+    except subprocess.TimeoutExpired:
+        return None, 0, time.time() - t0
+    return r.stdout if modo == 'prima' else testo_di(r.stdout), int(r.stderr.split()[-1]), time.time() - t0
+
+
+def righe7(nome, evento):
+    try:
+        return [x for x in map(json.loads, (COPIE / nome / 'riassunti.jsonl').read_text(encoding='utf-8').splitlines()) if x['evento'] == evento]
+    except OSError:
+        return []
+
+
+def costruttore7(nome, quanti=1, secondi=20):
+    """Aspetta la riga del costruttore nel diario (la scrive per ultima) → quante ce ne sono."""
+    fino = time.time() + secondi
+    while len(righe7(nome, 'costruttore')) < quanti and time.time() < fino:
+        time.sleep(0.05)
+    return len(righe7(nome, 'costruttore'))
+
+
+def stato7(nome):
+    try:
+        return json.loads((COPIE / nome / 'ponte-stato.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+def senza_stato7(nome, righe_=TR1 + TR2):
+    """La chat pesante di RVC Main: storia e diario ci sono, lo stato no."""
+    nuova4(nome)
+    p = leggi_p(nome)
+    (COPIE / nome / 'ponte-pronto.json').unlink()
+    scrivi4(nome, righe_)
+    return p
+
+
+def costruisci7(nome, codice=None, *resto):
+    return subprocess.Popen([sys.executable, '-I', *(['-c', codice] if codice else []), str(HOOK), 'costruisci', str(d / f'{nome}.jsonl'), 's', *resto],
+                            env={**AMB, 'PONTE_INTERO': '1000'}, cwd=d, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+
+
+IN_COSTR = 'STATO IN COSTRUZIONE'
+if os.path.exists('/proc/self/io'):
+    # (a) e (b): tre tratti prima, così la coda (tre confini) non arriva al primo, che è quello pesante
+    TR0 = [CF4('10:30'), IO4('10:31', 'la B7 e la B11'), IO4('10:32', 'x'), IO4('10:33', 'y'), CF4('10:40'), IO4('10:41', 'z'), UM('10:42', 'ultimo'), IO4('10:43', 'k'), IO4('10:44', 'la B7')]
+    vero7 = senza_stato7('p7', TR1 + TR2 + TR3 + TR0)
+    shutil.rmtree(COPIE / 'p7')
+    prima_e_byte('p7')  # diario e storia interi
+    vero7 = leggi_p('p7')
+    (COPIE / 'p7' / 'ponte-pronto.json').unlink()
+    u, letti7, _ = lancia7('p7', 'prima')
+    p7 = leggi_p('p7')
+    controlla('ISTRUZIONI' in u and letti7 < 5_000_000 and p7.get('solo_coda') and not p7.get('ripresa') and p7.get('n') == vero7['n']
+              and p7['da'] == vero7['da'] and p7['utente'][-1:] == vero7['utente'][-1:] and 'Voci B nuove' not in p7['indice'],
+              f'C24 F7: senza stato `prima` legge solo la fine ({letti7 / 1e6:.1f} MB su 8), stesso tratto e numero, nessuna voce data per nuova')
+    controlla(costruttore7('p7') == 1 and stato7('p7').get('ripresa') == vero7['ripresa'], 'C24 F7: il costruttore scrive da solo lo stato, uguale a quello della lettura intera')
+    (COPIE / 'p7' / 'ponte-stato.json').unlink(missing_ok=True)
+    with open(COPIE / 'p7' / '.costruttore.lucchetto', 'a') as chiuso7:  # occupato: i byte di un costruttore finito in fretta si sommano ai loro
+        fcntl.flock(chiuso7, fcntl.LOCK_EX)
+        (ud, l1, _), (ud2, l2, _) = lancia7('p7', 'dopo'), lancia7('p7', 'dopo2')
+    controlla(IN_COSTR in ud and IN_COSTR in ud2 and max(l1, l2) < 5_000_000 and 'ULTIMA RICHIESTA VERA' in ud and 'INDICE DEL TRATTO' in ud2
+              and len(righe7('p7', 'dopo')) == len(righe7('p7', 'dopo2')) == 1, f'C24 F7: `dopo` e `dopo2` senza stato: ponte dalla sola fine, detto con una riga, riga nel diario ({l1 / 1e6:.1f} e {l2 / 1e6:.1f} MB)')
+    # il costruttore ha finito mentre la chat si riassumeva: `dopo` ha già le somme di tutta la chat
+    costruisci7('p7').wait()
+    ud2, l2, _ = lancia7('p7', 'dopo2')
+    controlla(IN_COSTR not in ud2 and l2 < 5_000_000 and 'Voci B nuove: B11 ' not in ud2 and 'CODA DI docs/lavori-in-corso/C1-mio.md' in ud2,
+              'C24 F7: stato arrivato durante il riassunto → `dopo2` torna intero (file del lavoro del primo tratto), dalla sola coda')
+    # il giro dopo riparte dallo stato del costruttore (il veleno lo prova), poi lo toglie: sta nel pronto
+    s7 = stato7('p7')
+    s7.setdefault('ripresa', {})['scritti'] = ['app/VELENO.js']
+    (COPIE / 'p7' / 'ponte-stato.json').write_text(json.dumps(s7), encoding='utf-8')
+    _, letti7, _ = lancia7('p7', 'prima')
+    p7 = leggi_p('p7')
+    controlla('app/VELENO.js' in p7['scritti'] and p7.get('ripresa') and not p7.get('solo_coda') and letti7 < 5_000_000 and not stato7('p7'),
+              'C24 F7: il giro dopo riparte dallo stato del costruttore, e lo stato passa nel pronto')
+    # `dopo` senza il pronto di questo tratto ma con lo stato: uguale alla lettura intera
+    esce7 = []
+    for intero7 in ('1000', '1000000000'):
+        (COPIE / 'p7' / 'ponte-pronto.json').unlink(missing_ok=True)
+        (COPIE / 'p7' / 'ponte-stato.json').write_text(json.dumps({'sessione': 's', 'ripresa': vero7['ripresa']}), encoding='utf-8')
+        if intero7 != '1000':
+            (COPIE / 'p7' / 'ponte-stato.json').unlink()
+        esce7.append([(sorted(_re.sub(r'→\d\d/\d\d \d\d:\d\d ·', '→ ·', senza_testa(t)).split()), n > 5_000_000) for t, n, _ in (lancia7('p7', m, PONTE_INTERO=intero7) for m in ('dopo', 'dopo2'))])
+    controlla([t for t, _ in esce7[0]] == [t for t, _ in esce7[1]] and [n for x in esce7 for _, n in x] == [False, False, True, True],
+              'C24 F7: ripiego di `dopo` e `dopo2` dallo stato = ripiego con la lettura intera')
+    # il diario non arriva fin lì: numero «?», nessun titolo «r» inventato, nessun confine scritto; il costruttore rimette tutto
+    (COPIE / 'p7' / 'ponte-pronto.json').unlink(missing_ok=True); (COPIE / 'p7' / 'riassunti.jsonl').unlink()
+    lancia7('p7', 'prima')
+    n7 = leggi_p('p7').get('n')
+    costruttore7('p7')
+    lancia7('p7', 'prima')
+    controlla(n7 == '?' and leggi_p('p7').get('n') == vero7['n'] == 5, f'C24 F7: diario perso → numero «?» finché il costruttore non lo rifà ({n7} → {leggi_p("p7").get("n")})')
+    # stato della storia perso: rileggerebbe tutto, lo fa il costruttore
+    (COPIE / 'p7' / 'stato.json').unlink(missing_ok=True); (COPIE / 'p7' / 'storia.jsonl').unlink()
+    _, letti7, _ = lancia7('p7', 'prima')
+    fino = time.time() + 20
+    while time.time() < fino and 'storia_fin' not in ((COPIE / 'p7' / 'stato.json').read_text() if (COPIE / 'p7' / 'stato.json').exists() else ''):
+        time.sleep(0.05)
+    controlla(letti7 < 5_000_000 and (COPIE / 'p7' / 'storia.jsonl').stat().st_size > 8_000_000, f'C24 F7: storia da rifare → non nell\'hook ({letti7 / 1e6:.1f} MB letti), la rifà il costruttore')
+    # il costruttore fermato mentre scrive: nessuno stato rotto, lucchetto libero, il giro dopo riparte
+    senza_stato7('p8')
+    lento = ('import os, runpy, sys, time\nsys.argv = sys.argv[1:]\nvero = os.replace\n'
+             'def fermo(a, b):\n    if b.endswith("ponte-stato.json"):\n        print("QUI", flush=True); time.sleep(60)\n    vero(a, b)\nos.replace = fermo\n'
+             'runpy.run_path(sys.argv[0], run_name="__main__")')
+    c8 = costruisci7('p8', lento)
+    qui = c8.stdout.readline()
+    c8.terminate(); c8.wait()
+    a_meta = (COPIE / 'p8' / '.ponte-stato.tmp').exists() and not (COPIE / 'p8' / 'ponte-stato.json').exists()
+    lancia7('p8', 'prima')
+    n8 = costruttore7('p8')
+    controlla('QUI' in qui and a_meta and n8 == 1 and stato7('p8').get('ripresa') and not list((COPIE / 'p8').glob('*.tmp')) and not list((COPIE / 'p8').glob('.*.tmp')),
+              'C24 F7: costruttore fermato a metà → nessuno stato rotto, il giro dopo lo rifà')
+    # due sessioni (o due hook) insieme: mentre uno lavora, l'altro esce e basta
+    senza_stato7('p9')
+    c9 = costruisci7('p9', lento.replace('time.sleep(60)', 'time.sleep(3)'))
+    c9.stdout.readline()
+    t9 = time.time(); costruisci7('p9').wait(); t9 = time.time() - t9
+    lancia7('p9', 'prima'); lancia7('p9', 'dopo')
+    c9.wait(); time.sleep(1)
+    controlla(len(righe7('p9', 'costruttore')) == 1 and t9 < 2.5, f'C24 F7: due costruttori insieme → uno solo lavora ({len(righe7("p9", "costruttore"))} righe, il secondo esce in {t9:.1f} s)')
+    # (c) lettura lentissima e tetto dell'hook a 6 s (da settings.json): le fasi chiudono da sole e il diario lo dice
+    senza_stato7('p10')
+    imposta = d / '.claude' / 'settings.json'
+    imposta.write_text(json.dumps({'hooks': {'PreCompact': [{'hooks': [{'type': 'command', 'timeout': 6, 'command': f'python3 -I "$CLAUDE_PROJECT_DIR/.claude/hooks/ponte-riassunto.py" {m}'}
+                                                                       for m in ('prima', 'dopo', 'dopo2')]}]}}), encoding='utf-8')
+    cerca = d / 'tools' / 'cerca-chat.py'
+    buono = cerca.read_text(encoding='utf-8')
+    cerca.write_text(buono.replace("if __name__ == '__main__':", "import time\n_leggi = leggi\ndef leggi(*a, **k):\n    time.sleep(9)\n    yield from _leggi(*a, **k)\n\n\nif __name__ == '__main__':", 1), encoding='utf-8')
+    for modo in ('prima', 'dopo', 'dopo2'):
+        u, _, quanto = lancia7('p10', modo, tetto=6, PONTE_INTERO='1000000000')
+        r10 = righe7('p10', modo)[-1:] or [{}]
+        controlla(u is not None and 'tagliato a ' in r10[0].get('tagliato', '') and r10[0]['intero'] is False
+                  and ('ISTRUZIONI' in u if modo == 'prima' else 'tagliato a ' in u and f'ponte-riassunto.py {modo} --a-mano' in u),
+                  f'C24 F7: tetto quasi finito → `{modo}` chiude da solo ({quanto:.1f} s su 6), riga nel diario e in chat')
+    cerca.write_text(buono, encoding='utf-8')
+    imposta.unlink()
+    # i costruttori sono staccati: prima di togliere la cartella finta si aspetta che siano usciti
+    fino = time.time() + 20
+    while time.time() < fino and subprocess.run(['pgrep', '-f', f'costruisci {d}'], capture_output=True).returncode == 0:
+        time.sleep(0.1)

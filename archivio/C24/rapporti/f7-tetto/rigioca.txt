@@ -1,0 +1,16 @@
+1 1 s {'prima a meta': [1, 1], 'prima': [1, 1], 'dopo': [1, 1], 'dopo2': [1, 1], 'dopo --a-mano': [1, 1], 'dopo2 --a-mano': [1, 1], 'erede': [1, 1]} diverse 0 11.07275390625
+7 11 s {'prima a meta': [7, 7], 'prima': [7, 7], 'dopo': [7, 7], 'dopo2': [7, 7], 'dopo --a-mano': [7, 7], 'dopo2 --a-mano': [7, 7], 'erede': [7, 7]} diverse 0 10.52001953125
+13 21 s {'prima a meta': [13, 13], 'prima': [13, 13], 'dopo': [13, 13], 'dopo2': [13, 13], 'dopo --a-mano': [13, 13], 'dopo2 --a-mano': [13, 13], 'erede': [13, 13]} diverse 0 10.4462890625
+19 29 s {'prima a meta': [19, 19], 'prima': [19, 19], 'dopo': [19, 19], 'dopo2': [19, 19], 'dopo --a-mano': [19, 19], 'dopo2 --a-mano': [19, 19], 'erede': [19, 19]} diverse 0 9.9296875
+25 40 s {'prima a meta': [25, 25], 'prima': [25, 25], 'dopo': [25, 25], 'dopo2': [25, 25], 'dopo --a-mano': [25, 25], 'dopo2 --a-mano': [25, 25], 'erede': [25, 25]} diverse 0 10.02587890625
+31 51 s {'prima a meta': [31, 31], 'prima': [31, 31], 'dopo': [31, 31], 'dopo2': [31, 31], 'dopo --a-mano': [31, 31], 'dopo2 --a-mano': [31, 31], 'erede': [31, 31]} diverse 0 9.9482421875
+37 61 s {'prima a meta': [37, 37], 'prima': [37, 37], 'dopo': [37, 37], 'dopo2': [37, 37], 'dopo --a-mano': [37, 37], 'dopo2 --a-mano': [37, 37], 'erede': [37, 37]} diverse 0 9.49462890625
+43 71 s {'prima a meta': [43, 43], 'prima': [43, 43], 'dopo': [43, 43], 'dopo2': [43, 43], 'dopo --a-mano': [43, 43], 'dopo2 --a-mano': [43, 43], 'erede': [43, 43]} diverse 0 9.0302734375
+49 80 s {'prima a meta': [49, 49], 'prima': [49, 49], 'dopo': [49, 49], 'dopo2': [49, 49], 'dopo --a-mano': [49, 49], 'dopo2 --a-mano': [49, 49], 'erede': [49, 49]} diverse 0 9.01318359375
+55 91 s {'prima a meta': [55, 55], 'prima': [55, 55], 'dopo': [55, 55], 'dopo2': [55, 55], 'dopo --a-mano': [55, 55], 'dopo2 --a-mano': [55, 55], 'erede': [55, 55]} diverse 0 9.23193359375
+61 102 s {'prima a meta': [61, 61], 'prima': [61, 61], 'dopo': [61, 61], 'dopo2': [61, 61], 'dopo --a-mano': [61, 61], 'dopo2 --a-mano': [61, 61], 'erede': [61, 61]} diverse 0 9.6513671875
+67 113 s {'prima a meta': [67, 67], 'prima': [67, 67], 'dopo': [67, 67], 'dopo2': [67, 67], 'dopo --a-mano': [67, 67], 'dopo2 --a-mano': [67, 67], 'erede': [67, 67]} diverse 0 10.01318359375
+72 121 s {'prima a meta': [72, 72], 'prima': [72, 72], 'dopo': [72, 72], 'dopo2': [72, 72], 'dopo --a-mano': [72, 72], 'dopo2 --a-mano': [72, 72], 'erede': [72, 72]} diverse 0 9.61669921875
+ESITO {"prima a meta": [72, 72], "prima": [72, 72], "dopo": [72, 72], "dopo2": [72, 72], "dopo --a-mano": [72, 72], "dopo2 --a-mano": [72, 72], "erede": [72, 72]} 
+ripartiti {"prima a meta": [70, 72], "prima": [71, 72], "dopo": [71, 72], "dopo2": [71, 72], "dopo --a-mano": [71, 72], "dopo2 --a-mano": [71, 72]} 
+diverse []
