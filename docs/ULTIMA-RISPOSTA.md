@@ -1,11 +1,9 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 02:35 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+Il giro completo delle prove è finito ed è tutto verde: 113 prove su 113, anche con la cartella unica per giro. Alla fine non è rimasta nessuna cartella del giro e il disco è ancora a 26 GB liberi.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
+Mentre l'aiutante lavora ai difetti del ponte, ne ho lanciato un altro che rilegge con occhio critico le correzioni per il kit dopo. Parte dalla guardia, perché è il controllo che ferma i comandi pericolosi e le chiavi prima di un salvataggio.
 
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
+Aiutanti: 2 Opus in corso (difetti del ponte, tetto 200 mila token; rilettura delle correzioni, tetto 150 mila).
 
 ⚙️ Motore: resta com'è (Fable · Extra)
