@@ -1,7 +1,10 @@
-# Ultima risposta di Claude (24/12/2026 19:24 ora italiana)
+# Ultima risposta di Claude (24/12/2026 19:45 ora italiana)
 
-«Sessioni PROVA» è caricata in questa chat: puoi guardarla dal PC. Il buco serio dei controlli è chiuso in una copia, esce col Kit 129. Vado avanti con le altre 22 prove.
-
-📮 Domande aperte: 3 · quando mi fermo: B468, B463, B432
-
-⚙️ Motore: resta com'è
+✅ **FATTO** (in copia: entra nel Kit 129 solo col tuo sì)
+- **Controlli che non vedevano i guasti:** ho scritto tutte le 23 prove che mancavano. Ho rimesso ogni guasto apposta e adesso vengono visti tutti e 23.
+- **Due difetti corretti:** un controllo d'avvio che si rompeva senza dirlo, e una prova che contava come riuscita anche se si fermava subito.
+- **Chiavi e password, tre buchi chiusi:**
+  - le chiavi di Google ora si riconoscono anche dentro i file;
+  - «la password è …» scritta in chat viene coperta prima di finire su GitHub;
+  - una chiave dentro un file ferma il salvataggio.
+- …
