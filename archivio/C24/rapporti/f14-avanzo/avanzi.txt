@@ -1,0 +1,20 @@
+M1 · Gli avanzi, riga per riga (24/12). Fonte: ogni versione di MANIFESTO.json (36 commit), casa/elenco.txt (27) e INSTALLATO.txt (2 commit), `avanzi.py`.
+Portati in tutto 206 · portati oggi 193 · già in tolti.txt 13 · RESTANO 0.
+Controprova: ogni file mai comparso nella storia sotto .claude, tools, docs/kit-progetto, moduli, .github, .mcp.json, meno elenco, tolti e fuori-dal-kit: 10, sotto. Elenco del Kit 79 di RVC (archivio/C17/elenco-kit-79.txt): nessuno in più, salvo .claude/ramo-di-lavoro.txt.
+
+ENTRA in tolti.txt
+docs/kit-progetto/installa.py · della vecchia fabbrica di RVC, 0 commit nella storia di qui: messo perché lo dice il brief e perché annullava il kit
+
+FUORI da tolti.txt, dalla storia di qui
+.claude/kit-plugin.json · della casa, mai nell'elenco
+.claude/progetto.json · del progetto (icona, sigla, colori)
+.claude/ramo-di-lavoro.txt · del progetto
+.claude/settings.local.json · del contenitore, mai nell'elenco
+.claude/zone-codice.txt · del progetto, mai nell'elenco
+docs/kit-progetto/IMPRONTE.txt, INSTALLATO.txt, MANIFESTO.json · li tengono i programmi del kit
+tools/per-il-kit.py, tools/test-per-il-kit.py · solo della casa (erano in fuori-dal-kit.txt), mai viaggiati
+
+FUORI, della vecchia fabbrica (nomi letti in archivio/C17/rapporti/05 e C17-casa-del-kit.md righe 413, 863, 869; mai visti i file)
+docs/kit-progetto/{LEGGIMI.md, CLAUDE-MODELLO.md, settings.json, skills/, moduli/, pacchetto/}, docs/KIT-FONTE.md, tools/fai-kit.py, tools/fai-pacchetto.py, tools/test-pacchetto-nuovo.py
+Motivo: solo in RVC, il kit non li ha mai portati; in tolti.txt, se non intatti, l'installatore di OGGI fermerebbe il kit («DA UNIRE»).
+tools/fai-kit.py era letto da test-kit-check.py: tolto quel pezzo (M2).

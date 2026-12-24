@@ -1,0 +1,467 @@
+diff --git a/.claude/hooks/kit-aggiorna.py b/.claude/hooks/kit-aggiorna.py
+index e51b2580..ba782a96 100644
+--- a/.claude/hooks/kit-aggiorna.py
++++ b/.claude/hooks/kit-aggiorna.py
+@@ -123,6 +123,16 @@ def riga_che_dice(righe):
+     return viste[-1][0] if viste else ""
+ 
+ 
++CONTROLLO_MAX = 120  # la riga rossa dentro ESITO-KIT.txt e nel messaggio del commit
++
++
++def controllo_rosso(riga):
++    """C24-m: la riga rossa per il motivo dell'annullo, in una riga sola e corta. Le cartelle provvisorie cambiano a ogni
++    giro: via, sennò due chat scriverebbero in ESITO-KIT.txt righe diverse per lo stesso guasto."""
++    riga = " ".join(re.sub(re.escape(tempfile.gettempdir()) + r"/[^\s'\"»)]*", "<provvisoria>", riga).split())
++    return riga if len(riga) <= CONTROLLO_MAX else riga[:CONTROLLO_MAX - 1].rstrip() + "…"
++
++
+ class Lavoro:
+     def __init__(self, base, git, adesso=None, fonte=None, tetti=None):
+         self.base, self.git_dir, self.dir = base, git, os.path.join(git, "kit-aggiorna")
+@@ -418,21 +428,23 @@ class Lavoro:
+         if lente or self.resta() <= 0:
+             return self.fallito(n, kit, tempo=", ".join(os.path.basename(p) for p in lente[:5]) or "tutto il lavoro")
+         if rosse:
+-            return self.fallito(n, kit, rosse=rosse)
++            return self.fallito(n, kit, rosse=sorted(rosse))  # finiscono in ordine sparso
+         casa = re.search(r"\(commit ([0-9a-f]{7,40})\)", testo)
+         sha = self.commit(scritti, f"Kit {n} installato dall'hook kit-aggiorna" + (f" · casa {casa[1][:12]}" if casa else "")
+                           + f" · impronta {e[3]}")
+         self.scritto = False
+         self.stato.pop("uniti", None)
+         quanti = int(e[4]) + int(e[5])
++        avvisi = [r[len("AVVISO · "):][:400] for r in righe if r.startswith("AVVISO · ")]  # avanzi e .gitattributes (C24-m)
++        coda = " Da sapere: " + "; ".join(avvisi) + "." if avvisi else ""
+         if sha is None:
+             self.dire(f"fatto:{kit}", f"KIT {n} installato da solo dall'hook ({quanti} file, prove del kit verdi), ma il commit "
+                                       "locale non è riuscito (git occupato): i file sono scritti e NON salvati (elenco in "
+-                                      f".git/kit-prima/SCRITTI.txt). Salvali tu col prossimo commit. {ATTENZIONE}")
++                                      f".git/kit-prima/SCRITTI.txt). Salvali tu col prossimo commit. {ATTENZIONE}{coda}")
+             return self.chiudi(tieni_copie=True)
+         shutil.rmtree(os.path.join(self.git_dir, "kit-prima"), ignore_errors=True)  # salvato: niente più da rimettere
+         self.dire(f"fatto:{kit}", f"KIT {n} installato da solo dall'hook ({quanti} file, prove del kit verdi; commit locale "
+-                                  f"{sha}: parte col tuo prossimo push). A Mario una riga in «✅ FATTO».")
++                                  f"{sha}: parte col tuo prossimo push). A Mario una riga in «✅ FATTO».{coda}")
+         self.chiudi()
+ 
+     def interrotto(self, kit):
+@@ -462,8 +474,12 @@ class Lavoro:
+                     f"occupato. Rimesso il kit di prima; riprovo da solo fra circa 2 ore ({volte} di {LENTE_MAX}). A Mario niente."))
+                 return self.chiudi()
+         motivo = f"tempo: {tempo}" if tempo else ", ".join(os.path.basename(p) for p in rosse)
+-        if self.annulla(motivo):
+-            self.commit([ESITO_KIT], f"Kit {n} annullato dall'hook kit-aggiorna: prove rosse ({motivo})"[:200], forza=True)
++        preciso = motivo  # con la riga rossa della prima prova: il nome del file da solo non dice cosa correggere (C24-m)
++        prima = os.path.basename(rosse[0]) if rosse and not tempo else ""
++        if self.righe.get(prima):
++            preciso = ", ".join([f"{prima}: «{controllo_rosso(self.righe[prima])}»"] + [os.path.basename(p) for p in rosse[1:]])
++        if self.annulla(preciso):
++            self.commit([ESITO_KIT], f"Kit {n} annullato dall'hook kit-aggiorna: prove rosse ({preciso})"[:300], forza=True)
+         coda = ""
+         if tempo:
+             self.tentativo(kit, "tempo finito")
+diff --git a/casa/tolti.txt b/casa/tolti.txt
+index 9b5d8954..9267160d 100644
+--- a/casa/tolti.txt
++++ b/casa/tolti.txt
+@@ -5,6 +5,7 @@
+ .claude/hooks/handoff-check.py
+ .claude/skills/consegne/SKILL.md
+ docs/PASSAGGIO-CONSEGNE.md
++docs/kit-progetto/installa.py
+ tools/consegne.py
+ tools/consegne_scheda.py
+ tools/estrai-kit.py
+diff --git a/docs/kit-progetto/LEGGIMI-AGGIORNA.md b/docs/kit-progetto/LEGGIMI-AGGIORNA.md
+index 11895f87..d172302b 100644
+--- a/docs/kit-progetto/LEGGIMI-AGGIORNA.md
++++ b/docs/kit-progetto/LEGGIMI-AGGIORNA.md
+@@ -2,8 +2,9 @@
+ 
+ - **Cosa fa**: alla fine di un turno, al massimo ogni 2 ore, l'hook `.claude/hooks/kit-aggiorna.py` chiede alla casa del kit se c'è un kit nuovo. Se c'è lo installa (`tools/installa-kit.py`), lancia le prove del kit e salva i file in UN commit locale, che parte col prossimo push della chat. Lavora in sottofondo (al massimo 9 minuti), non fa mai push e non tocca i file della chat. Al messaggio dopo lo dice alla chat in una riga.
+ - **File con righe del progetto, modelli, guardia e permessi**: non li tocca. Scrive l'elenco in `docs/kit-progetto/DA-UNIRE.txt` e la chat chiede a Mario. Uniti i file e tolto quel file, il resto si installa al turno dopo.
++- **`.gitattributes`**: aggiunge in coda le righe del kit che mancano; le regole del progetto restano. **File che il kit non porta più**: li toglie se sono copie esatte dei suoi; un avanzo ritoccato resta lì e la chat lo dice.
+ - **Se il computer è lento** (prove non finite in tempo): non è una prova rossa. Rimette i file com'erano e riprova da solo dopo circa 2 ore; alla terza volta si ferma, come qui sotto.
+-- **Se va storto** (prove rosse, lavoro interrotto): rimette da solo i file com'erano e scrive una riga in `docs/kit-progetto/ESITO-KIT.txt`. Quel kit qui non si riprova: si aspetta il kit dopo. Per riprovarlo prima: togli la sua riga da `ESITO-KIT.txt`.
++- **Se va storto** (prove rosse, lavoro interrotto): rimette da solo i file com'erano e scrive una riga in `docs/kit-progetto/ESITO-KIT.txt` (prova e controllo rosso). Quel kit qui non si riprova: si aspetta il kit dopo. Per riprovarlo prima: togli la sua riga da `ESITO-KIT.txt`.
+ - **Fermarlo in questo progetto**: crea `docs/kit-progetto/KIT-FERMO.txt` (dentro: perché, e fino a quando), col sì di Mario. Per farlo ripartire: toglilo.
+ - **Tornare al kit di prima**: `git revert` del commit «Kit N installato dall'hook kit-aggiorna» (un commit normale, niente forzature), e in `docs/kit-progetto/ESITO-KIT.txt` la riga `Kit N · impronta x · fermato a mano: perché` (N e impronta: quelli della VERSIONE tolta). Senza quella riga l'hook lo reinstalla entro 2 ore; il kit dopo arriva lo stesso.
+ - **I suoi appunti** stanno in `.git/kit-aggiorna/`: mai nel repo, spariscono col contenitore.
+diff --git a/tools/installa-kit.py b/tools/installa-kit.py
+index 1808d055..102534b3 100644
+--- a/tools/installa-kit.py
++++ b/tools/installa-kit.py
+@@ -17,7 +17,10 @@
+ # UNIRE» se il kit li ha cambiati dall'ultima volta (prima colonna di INSTALLATO.txt; riga che manca = cambiati) o se
+ # sono ancora in DA-UNIRE.txt · sorveglianti (settings.json, settings.local.json, hooks/guardia*) intatti o mancanti →
+ # «DA UNIRE · sì di Mario» al primo giro, scritti al giro dopo se la chat ha tolto la riga · «tolti» del manifesto
+-# intatti → tolti (mai guardia.py, settings.json, .github/). TUTTO O NIENTE: con un solo «DA UNIRE» scrive soltanto
++# intatti → tolti (mai guardia.py, settings.json, .github/); non intatti: installati qui dal kit → «DA UNIRE», mai scritti
++# in INSTALLATO.txt (un avanzo) → restano e l'uscita lo dice (C24-m) · .gitattributes: in coda le righe di ATTRIBUTI
++# (avvio-check.py del kit nuovo) che mancano, le altre restano come sono. Righe «AVVISO · …» = da dire alla chat (le
++# porta kit-aggiorna.py). TUTTO O NIENTE: con un solo «DA UNIRE» scrive soltanto
+ # DA-UNIRE.txt e le loro righe di INSTALLATO.txt. VERSIONE per ultima. Niente prove, commit o push (li fa l'hook).
+ # Nessuna data o nome di macchina nei file scritti: due chat che installano lo stesso kit scrivono file uguali al byte.
+ # .git/kit-prima/SCRITTI.txt: «S <percorso>» scritto, «T <percorso>» tolto, per OGNI file toccato, anche VERSIONE,
+@@ -27,7 +30,7 @@
+ #         raggiungibile · 5 impronta sbagliata o kit rotto · 6 sono la casa. Con --serve: 0 sì · 10 no · 3 · 6.
+ # Ultima riga: ESITO <a-posto|installato|da-unire|guasto|fonte|impronta|casa> kit=<N> impronta=<x> scritti=<n> tolti=<n> da-unire=<n>
+ # Prova: python3 -I tools/test-installa-kit.py
+-import hashlib, json, os, re, shutil, subprocess, sys, tempfile
++import ast, hashlib, json, os, re, shutil, subprocess, sys, tempfile
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ SCARICA = os.path.join(QUI, "scarica-kit.py")
+@@ -39,6 +42,8 @@ DA_UNIRE = KP + "/DA-UNIRE.txt"
+ ESITO_KIT = KP + "/ESITO-KIT.txt"
+ FERMO = KP + "/KIT-FERMO.txt"  # lo scrive la chat del progetto col sì di Mario; il programma non lo tocca mai
+ ERRORI = "docs/ERRORI.md"
++ATTRIBUTI = ".gitattributes"
++AVVIO = ".claude/hooks/avvio-check.py"  # la fonte sola delle righe di .gitattributes: la sua ATTRIBUTI
+ ESADECIMALE = re.compile(r"^[0-9a-f]{16}$")
+ SI_DI_MARIO = " · sì di Mario"
+ MODELLO_NUOVO = " · modello nuovo"  # manca nel progetto: il testo è in casa/modelli/<percorso>.modello della fonte
+@@ -191,6 +196,41 @@ def scarica(base, *arg, tempo):
+     return r.returncode, (r.stdout + r.stderr).strip()
+ 
+ 
++def elenco_attributi(sorgente):
++    """ATTRIBUTI di avvio-check.py letta dal TESTO del kit nuovo, senza eseguirlo (il file non è ancora scritto, e un
++    programma appena scaricato non si lancia per leggere un elenco); None se non c'è o non è un elenco di righe «percorso regola»."""
++    try:
++        for nodo in ast.parse(sorgente).body:
++            if isinstance(nodo, ast.Assign) and any(isinstance(b, ast.Name) and b.id == "ATTRIBUTI" for b in nodo.targets):
++                righe = ast.literal_eval(nodo.value)
++                buone = isinstance(righe, tuple) and all(isinstance(r, str) and len(r.splitlines()) == 1 and len(r.split()) > 1
++                                                         for r in righe)
++                return righe if buone else None
++    except (SyntaxError, ValueError, TypeError):
++        pass
++    return None
++
++
++def con_attributi(attuale, voluti):
++    """→ (testo nuovo, righe aggiunte, regole del progetto lasciate). Aggiunge solo in coda; confronto a spazi normalizzati
++    come attributi_mancanti() di avvio-check.py; un percorso che ha già un altro merge resta com'è."""
++    righe = [r.split() for r in attuale.splitlines()]
++    aggiunte, altre = [], []
++    for v in voluti:
++        pezzi = v.split()
++        if pezzi in righe:
++            continue
++        sue = [r for r in righe if r[:1] == pezzi[:1] and any(a.lstrip("-!").split("=")[0] == "merge" and a not in pezzi for a in r[1:])]
++        if sue:
++            altre.append(" ".join(sue[-1]))  # in git vince l'ultima
++        else:
++            aggiunte.append(v)
++    if not aggiunte:
++        return attuale, [], altre
++    capo = "\r\n" if "\r\n" in attuale else "\n"
++    return (attuale + (capo if attuale and not attuale.endswith("\n") else "") + "".join(v + capo for v in aggiunte)), aggiunte, altre
++
++
+ def elenco_da_unire(t):
+     """DA-UNIRE.txt → {percorso: riga}; le righe con «#» e le vuote non contano."""
+     fuori = {}
+@@ -271,9 +311,10 @@ def leggi_kit(base, cartella):
+ 
+ 
+ def giudica(base, kit, tolti, storico):
+-    """File per file → scrivere {rel: byte}, togliere [rel], unire {rel: riga}, righe {rel: (kit, puro)}, tuoi, mai."""
++    """File per file → scrivere {rel: byte}, togliere [rel], unire {rel: riga}, righe {rel: (kit, puro)}, tuoi, mai,
++    avvisi (righe per la chat)."""
+     inst, prima = installato(base), elenco_da_unire(leggi_progetto(base, DA_UNIRE))
+-    g = {"inst": inst, "scrivere": {}, "togliere": [], "unire": {}, "righe": {}, "tuoi": [], "mai": []}
++    g = {"inst": inst, "scrivere": {}, "togliere": [], "unire": {}, "righe": {}, "tuoi": [], "mai": [], "avvisi": []}
+ 
+     def unisci(rel, riga, colonna):
+         g["unire"][rel] = riga
+@@ -337,14 +378,36 @@ def giudica(base, kit, tolti, storico):
+                 g["togliere"].append(rel)
+         elif annunciato:
+             g["tuoi"].append(rel)
++        elif rel not in inst:  # un avanzo che questo programma non ha mai messo qui: non ferma il kit, non si cancella, si dice
++            g["avvisi"].append(f"avanzo non tolto: {rel} (il kit non lo porta più e non è una copia esatta di un suo testo: "
++                               "guardalo, e se non serve toglilo tu)")
+         else:
+             unisci(rel, rel, (TOLTO, "-"))
+     for rel, riga in prima.items():  # in elenco ma né nel kit né nei tolti: resta, finché la chat non toglie la riga
+         if rel == VERSIONE or (rel not in kit and rel not in tolti):
+             g["unire"][rel] = riga
++    if not g["unire"] and AVVIO in kit:
++        attributi(base, kit, g)
+     return g
+ 
+ 
++def attributi(base, kit, g):
++    """Le righe di .gitattributes che mancano entrano fra i file da scrivere: stesso commit del kit, stesso annullo."""
++    voluti = elenco_attributi(testo(kit[AVVIO][1]))
++    if voluti is None:
++        g["avvisi"].append(f"{ATTRIBUTI}: elenco delle righe non letto da {AVVIO} del kit nuovo, file non controllato")
++        return
++    ora = (g["scrivere"].get(ATTRIBUTI) or leggi_b(base, ATTRIBUTI) or b"").decode("utf-8", "surrogateescape")
++    nuovo, aggiunte, altre = con_attributi(ora, voluti)
++    if aggiunte:
++        g["scrivere"][ATTRIBUTI] = nuovo.encode("utf-8", "surrogateescape")
++        quante = "aggiunta 1 riga" if len(aggiunte) == 1 else f"aggiunte {len(aggiunte)} righe"
++        g["avvisi"].append(f"{ATTRIBUTI}: {quante}: " + " · ".join(aggiunte))
++    if altre:
++        g["avvisi"].append(f"{ATTRIBUTI}: lasciata la regola di questo progetto, diversa da quella del kit: "
++                           + " · ".join(f"«{r}»" for r in altre))
++
++
+ def dentro(base, rel):
+     p = os.path.realpath(os.path.join(base, rel))
+     if not p.startswith(base + os.sep):
+@@ -457,6 +520,8 @@ def esegui(base, n, imp, kit, g, prova):
+     farei = "farei: " if prova else ""
+     for rel in g["mai"]:
+         print(f"non tolto: {rel} (guardia e divieti restano sempre nel progetto)")
++    for riga in g["avvisi"]:
++        print(f"AVVISO · {farei}{riga}")
+     if g["unire"]:
+         righe = {**g["inst"], **g["righe"]}
+         nuovo_du = f"# Kit {n} · impronta {imp}\n" + "".join(g["unire"][r] + "\n" for r in sorted(g["unire"]))
+@@ -511,6 +576,7 @@ def annulla(base, perche, riprova=False):
+     with open(os.path.join(kp, "KIT.txt"), encoding="utf-8") as f:
+         kit_riga = f.read().strip()
+     n = rimetti(base, kp)
++    perche = " ".join(perche.split())  # porta la riga rossa di una prova: ESITO-KIT.txt ha una riga per kit
+     if riprova:
+         shutil.rmtree(kp)
+         print(f"Annullato: {n} file rimessi com'erano; {kit_riga} resta da installare.")
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 7814e8a9..9ad154de 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -501,17 +501,21 @@ with tempfile.TemporaryDirectory() as tmp:
+     finally:
+         os.chdir(prima)
+ 
+-# C511 p.25: .gitattributes senza le righe dei driver → avviso; installa.py le scrive tutte
++# C511 p.25: .gitattributes senza le righe dei driver → avviso; l'installazione (tools/installa-kit.py) le aggiunge tutte
+ with tempfile.TemporaryDirectory() as tmp:
+     av.CWD = tmp
+     controlla("mancano 9 righe" in av.attributi_mancanti(), "C511 p.25: senza .gitattributes avviso con le 9 righe")
+-    INSTALLA = os.path.join(os.path.dirname(HOOK), "..", "..", "docs", "kit-progetto", "installa.py")
+-    if os.path.exists(INSTALLA):  # solo nel progetto fonte del kit: negli altri progetti installa.py non c'è
+-        spec2 = importlib.util.spec_from_file_location("installa", INSTALLA)
+-        ins = importlib.util.module_from_spec(spec2)
+-        spec2.loader.exec_module(ins)
+-        open(os.path.join(tmp, ".gitattributes"), "w").write(ins.SE_MANCANO[".gitattributes"])
+-        controlla(av.attributi_mancanti() == "", "C511 p.25: il .gitattributes dell'installazione ha tutte le righe")
++    # C24-m: qui si leggono solo file che il kit porta (un avanzo di un kit vecchio annullava ogni kit nuovo, RVC 24/12)
++    spec2 = importlib.util.spec_from_file_location("installa_kit", os.path.join(os.path.dirname(os.path.abspath(__file__)), "installa-kit.py"))
++    ins = importlib.util.module_from_spec(spec2)
++    spec2.loader.exec_module(ins)
++    with open(HOOK, encoding="utf-8") as f:
++        letti = ins.elenco_attributi(f.read())
++    controlla(letti == av.ATTRIBUTI, "C511 p.25: l'installazione legge ATTRIBUTI di avvio-check.py: " + repr(letti))
++    for prima in ("", "*.png binary\n" + "\n".join(av.ATTRIBUTI[:-1])):
++        with open(os.path.join(tmp, ".gitattributes"), "w", encoding="utf-8") as f:
++            f.write(ins.con_attributi(prima, letti or ())[0])
++        controlla(av.attributi_mancanti() == "", f"C511 p.25: dopo l'installazione .gitattributes ha tutte le righe (prima: {len(prima)} caratteri)")
+     open(os.path.join(tmp, ".gitattributes"), "w").write("docs/ULTIMO-MESSAGGIO.md   merge=scorta\n")
+     controlla("mancano 8 righe" in av.attributi_mancanti(), "C511 p.25: una riga c'è (spazi diversi), 8 mancano")
+ av.CWD = None
+diff --git a/tools/test-installa-kit.py b/tools/test-installa-kit.py
+index 6156e652..fae72545 100644
+--- a/tools/test-installa-kit.py
++++ b/tools/test-installa-kit.py
+@@ -521,6 +521,71 @@ with tempfile.TemporaryDirectory() as BASE:
+     controlla(rc == 0 and leggi(d, "nuovo.cfg") == "nome = Vero\n" and leggi(d, "a.txt") == "a2\n" and leggi(d, VERSIONE) == V,
+               "caso 39: creato dalla chat → installato, il modello resta suo", out)
+ 
++    # 40 (C24-m, RVC 24/12) · un «tolto» che qui il kit non ha mai installato (INSTALLATO.txt non lo nomina): copia esatta di
++    # un testo del kit → tolto; ritoccato → resta uguale al byte, il kit si installa lo stesso e l'uscita ne dice il nome
++    AVANZO = KP + "/installa.py"
++    V, I = pubblica("f40", 82, k82({"a.txt": A2}), tolti=[AVANZO], storico=["vecchio\n"])
++    for nome, dentro_, resta in (("c40", "vecchio\n", None), ("c40b", "vecchio\nritoccato\n", "vecchio\nritoccato\n")):
++        d = progetto(nome, {AVANZO: dentro_})
++        rc, out = lancia(d, "f40")
++        detto = [r for r in out.splitlines() if r.startswith("AVVISO · ") and AVANZO in r]
++        controlla(rc == 0 and leggi(d, AVANZO) == resta and leggi(d, VERSIONE) == V and leggi(d, "a.txt") == "a2\n"
++                  and leggi(d, DA_UNIRE) is None and len(detto) == (1 if resta else 0),
++                  f"caso 40: avanzo {'ritoccato → resta e lo dice' if resta else 'intatto → tolto'}, kit installato", out)
++
++    # 41 (C24-m) · .gitattributes: in coda le righe di ATTRIBUTI (avvio-check.py del kit nuovo) che mancano, e l'uscita lo dice
++    ATTR, AVVIO = ".gitattributes", ".claude/hooks/avvio-check.py"
++    R1, R2, R3 = "docs/A.md merge=scorta", "docs/B.md merge=registro", "docs/r/*.md merge=union"
++    TUTTE = f"{R1}\n{R2}\n{R3}\n"
++    AVVIO_KIT = f'import os\nATTRIBUTI = (  # un commento\n    "{R1}", "{R2}",\n    "{R3}")\nos.abort()\n'  # letto, mai eseguito
++    V, I = pubblica("f41", 82, k82({"a.txt": A2, AVVIO: ("uguale", AVVIO_KIT), ATTR: ("solo-se-manca", TUTTE)}))
++    pubblica("f41v", 82, k82({"a.txt": A2, AVVIO: ("uguale", AVVIO_KIT), ATTR: ("solo-se-manca", R1 + "\n")}))
++    ALTRA = "docs/B.md merge=mio"
++    for nome, fonte, ha, atteso, dice in (
++            ("assente", "f41", None, TUTTE, None),
++            ("assente, il modello è indietro", "f41v", None, TUTTE, f"aggiunte 2 righe: {R2} · {R3}"),
++            ("tutte le righe", "f41", "# mie\n" + TUTTE, "# mie\n" + TUTTE, None),
++            ("spazi diversi", "f41", f"docs/A.md   merge=scorta\n{R2}\n\t{R3} \n", f"docs/A.md   merge=scorta\n{R2}\n\t{R3} \n", None),
++            ("ne manca una, righe mie", "f41", f"*.png binary\n{R2}\n{R1}\n", f"*.png binary\n{R2}\n{R1}\n{R3}\n", f"aggiunta 1 riga: {R3}"),
++            ("senza a capo in fondo", "f41", f"{R1}\n{R2}", TUTTE, f"aggiunta 1 riga: {R3}"),
++            ("a capo di Windows", "f41", f"{R1}\r\n{R2}\r\n", f"{R1}\r\n{R2}\r\n{R3}\r\n", f"aggiunta 1 riga: {R3}"),
++            ("altra regola", "f41", f"{R1}\n{ALTRA}\n", f"{R1}\n{ALTRA}\n{R3}\n", f"«{ALTRA}»"),
++            ("vuoto", "f41", "", TUTTE, "aggiunte 3 righe")):
++        d = progetto("c41 " + nome, {} if ha is None else {ATTR: ha})
++        prima = foto(d)
++        rc, out = lancia(d, fonte)
++        detto = " | ".join(r for r in out.splitlines() if r.startswith("AVVISO · ") and ATTR in r)
++        cambiato = atteso != ha
++        controlla(rc == 0 and leggi(d, ATTR) == atteso and (f"S {ATTR}" in scritti(d)) == cambiato
++                  and ((dice in detto) if dice else detto == ""), f"caso 41: .gitattributes, {nome}", [out, leggi(d, ATTR)])
++        os.remove(os.path.join(d, *VERSIONE.split("/")))  # come un kit nuovo: rifà tutto il giro
++        rc, out = lancia(d, fonte)
++        controlla(rc == 0 and leggi(d, ATTR) == atteso and f"S {ATTR}" not in scritti(d) and "scritti=0" in out
++                  and "aggiunt" not in out, f"caso 41: {nome}, la seconda installazione non lo tocca", out)
++    d = progetto("c41-annulla", {ATTR: f"{R1}\n{R2}"})
++    prima = foto(d)
++    lancia(d, "f41")
++    lancia(d, "f41", "--annulla", "--riprova")
++    controlla(foto(d) == prima, "caso 41: --annulla rimette .gitattributes uguale al byte")
++    prima = foto(d)
++    rc, out = lancia(d, "f41", "--prova")
++    controlla(rc == 0 and foto(d) == prima and f"farei: .gitattributes: aggiunta 1 riga: {R3}" in out, "caso 41: --prova lo dice e non scrive", out)
++    pubblica("f41r", 82, k82({"a.txt": A2, AVVIO: ("uguale", "ATTRIBUTI = tuple(altro)\n")}))
++    d = progetto("c41-rotto", {ATTR: R1})
++    rc, out = lancia(d, "f41r")
++    controlla(rc == 0 and leggi(d, ATTR) == R1 and "AVVISO · .gitattributes: elenco" in out,
++              "caso 41: elenco del kit illeggibile → kit installato, file non toccato, e lo dice", out)
++
++    # 42 (C24-m) · il motivo dell'annullo può portare il controllo rosso: una riga sola anche se ha degli a capo
++    V, I = pubblica("f42", 82, k82({"a.txt": A2}))
++    d = progetto("c42")
++    lancia(d, "f42")
++    lancia(d, "f42", "--annulla", "--perche", "test-x.py: «ERR  C1:\n uno»")
++    controlla(leggi(d, ESITO_KIT) == f"Kit 82 · impronta {I} · annullato: prove rosse (test-x.py: «ERR C1: uno»)\n",
++              "caso 42: motivo con a capo → una riga", leggi(d, ESITO_KIT))
++    rc, out = lancia(d, "f42", "--serve")
++    controlla(rc == 10 and "test-x.py: «ERR C1: uno»" in out, "caso 42: quel kit resta fermo", out)
++
+     server.shutdown()
+ 
+ print(f"{conta[0]} controlli · {conta[0] - len(fallite)} verdi · {len(fallite)} rossi")
+diff --git a/tools/test-kit-aggiorna.py b/tools/test-kit-aggiorna.py
+index a3f24c99..f0a754b9 100644
+--- a/tools/test-kit-aggiorna.py
++++ b/tools/test-kit-aggiorna.py
+@@ -276,7 +276,7 @@ with tempfile.TemporaryDirectory() as BASE:
+     d = progetto("c5")
+     prima = foto(d)
+     rc, out, n = lavora(d, "rossa", T0)
+-    riga = f"Kit 82 · impronta {IR} · annullato: prove rosse (test-rossa.py)\n"
++    riga = f"Kit 82 · impronta {IR} · annullato: prove rosse (test-rossa.py: «ERR manca il bordo»)\n"  # C24-m: file E controllo
+     controlla(foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and nel_commit(d) == {ESITO_KIT}
+               and git(d, "status", "--porcelain") == "" and not segni(d)
+               and "KIT 82 NON installato: prove del kit rosse (test-rossa.py); rimesso il kit di prima, qui si aspetta il kit "
+@@ -284,6 +284,8 @@ with tempfile.TemporaryDirectory() as BASE:
+               "caso 5: prove rosse → rimesso tutto, riga in ESITO-KIT.txt e riga dell'ANNULLO", (out, detto(d), git(d, "status", "--porcelain")))
+     controlla("Riga rossa: test-rossa.py: «ERR  manca il bordo»" in detto(d) and "tools/test-rossa.py" in (leggi(d, ".git/kit-aggiorna/rosse.txt") or ""),
+               "caso 5: l'avviso dice la riga rossa, il resto in rosse.txt (E99)", detto(d))
++    controlla("prove rosse (test-rossa.py: «ERR manca il bordo»)" in git(d, "log", "-1", "--format=%s"),
++              "caso 5: anche il messaggio del commit dice il controllo rosso (C24-m)", git(d, "log", "-1", "--format=%s"))
+     capo = testa(d)
+     rc, out, n = lavora(d, "rossa", T0 + 3 * ORA)
+     controlla(n == 1 and leggi(d, "a.txt") == "a1\n" and testa(d) == capo and detto(d).count("NON installato") == 1,
+@@ -298,6 +300,28 @@ with tempfile.TemporaryDirectory() as BASE:
+     controlla(leggi(d, "a.txt") == "a1\n" and detto(d).count("KIT 82 NON installato: prove del kit rosse (test-rossa.py)") == 1,
+               "caso 5c: secondo annullo dello stesso kit → la chat lo sa", detto(d))
+ 
++    # 5d (C24-m) · due prove rosse, più righe rosse, riga lunga con una cartella provvisoria → la prima riga della prima prova,
++    # tagliata a 120, senza la cartella (cambia a ogni giro: due chat scriverebbero righe diverse); delle altre il nome
++    LUNGA = ("import sys, tempfile\nprint('ok   va')\nprint('ERR  primo in ' + tempfile.mkdtemp() + '/x ' + 'lungo ' * 60)\n"
++             "print('ERR  secondo')\nsys.exit(1)\n")
++    _, I5 = pubblica("due-rosse", 82, k82({"tools/test-rossa-a.py": ("uguale", LUNGA), "tools/test-rossa-b.py": ("uguale", ROSSA)}))
++    d = progetto("c5d")
++    lavora(d, "due-rosse", T0)
++    dentro = ("ERR primo in <provvisoria> " + "lungo " * 60)[:119].rstrip() + "…"
++    motivo = f"prove rosse (test-rossa-a.py: «{dentro}», test-rossa-b.py)"
++    controlla(leggi(d, ESITO_KIT) == f"Kit 82 · impronta {I5} · annullato: {motivo}\n" and motivo in git(d, "log", "-1", "--format=%s"),
++              "caso 5d: la prima riga rossa, tagliata a 120, e il nome delle altre", (leggi(d, ESITO_KIT), git(d, "log", "-1", "--format=%s")))
++
++    # 3b (C24-m) · le righe «AVVISO · » dell'installazione arrivano alla chat; .gitattributes sta nel commit del kit
++    AVVIO, ATTR = ".claude/hooks/avvio-check.py", ".gitattributes"
++    pubblica("attributi", 82, k82({AVVIO: ("uguale", 'ATTRIBUTI = ("docs/A.md merge=scorta", "docs/B.md merge=union")\n')}))
++    d = progetto("c3b", cambi={ATTR: "docs/A.md merge=scorta\n"})
++    lavora(d, "attributi", T0)
++    controlla(leggi(d, ATTR) == "docs/A.md merge=scorta\ndocs/B.md merge=union\n" and nel_commit(d) == FILE_82 | {AVVIO, ATTR}
++              and git(d, "status", "--porcelain") == "" and "installato da solo" in detto(d)
++              and ".gitattributes: aggiunta 1 riga: docs/B.md merge=union" in detto(d),
++              "caso 3b: .gitattributes completato nel commit del kit, e la chat lo sa", (detto(d), nel_commit(d)))
++
+     # 5b · rossa anche col kit di prima → la riga lo dice (non è colpa del kit)
+     d = progetto("c5b")
+     scrivi(d, "rompi", "")
+diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
+index c0294581..7d46f64c 100644
+--- a/tools/test-kit-check.py
++++ b/tools/test-kit-check.py
+@@ -176,14 +176,9 @@ try:
+     controlla("manca docs/kit-progetto/PREFERENZE-CHAT.txt" in riga(cartella), "manca il testo della chat: avviso")
+ 
+     progetto_buono(cartella)
+-    # Kit 82: il tetto si legge dall'hook (mai scritto a mano qui: col tetto alzato la prova restava rossa) e deve
+-    # essere uguale a TETTO_REGOLE di tools/fai-kit.py
++    # Kit 82: il tetto si legge dall'hook (mai scritto a mano qui: col tetto alzato la prova restava rossa)
+     import re as _r
+     tetto_regole = int(_r.search(r'/REGOLE\.md", (\d+)\)\)', open(HOOK, encoding="utf-8").read()).group(1))
+-    fai_kit = os.path.join(QUI, "fai-kit.py")  # c'è solo nel progetto fonte del kit (in un progetto nuovo no)
+-    if os.path.exists(fai_kit):
+-        tetto_fai_kit = int(_r.search(r"TETTO_REGOLE, TETTO_CHAT = \d+, (\d+),", open(fai_kit, encoding="utf-8").read()).group(1))
+-        controlla(tetto_regole == tetto_fai_kit, "tetto di REGOLE uguale in kit-check.py e fai-kit.py", f"{tetto_regole} contro {tetto_fai_kit}")
+     scrivi(cartella, "docs/kit-progetto/REGOLE.md", "# Regole di lavoro · kit 23.0 · 23/10/2026\n" + "- regola\n" * (tetto_regole * 21 // 90 + 100))
+     u = riga(cartella)
+     controlla("REGOLE.md ha ~" in u and f"(tetto {tetto_regole})" in u, f"REGOLE.md oltre {tetto_regole} token: avviso", u)
+diff --git a/tools/test-manifesto-kit.py b/tools/test-manifesto-kit.py
+index 789aae0a..f5668b07 100644
+--- a/tools/test-manifesto-kit.py
++++ b/tools/test-manifesto-kit.py
+@@ -334,11 +334,25 @@ def main():
+         r = lancia(radice, "--controlla")
+         return True if r[0] != 2 else "la casa vera ha elenchi sbagliati: " + r[1][-300:]
+     uno("24 la casa vera: --controlla non dà 2 (1 = manifesto solo vecchio va bene)", caso24)
++
++    def caso25():  # C24-m: un file che il kit ha portato e non porta più resta nei progetti finché tolti.txt non lo nomina
++        radice = os.path.dirname(QUI)
++        if not os.path.exists(os.path.join(radice, *ELENCO.split("/"))):
++            return True
++        git = lambda *a: subprocess.run(["git", "-c", "core.quotepath=off", *a], cwd=radice, capture_output=True, text=True).stdout
++        nomi = lambda t: {r.split("  ", 1)[1].strip() for r in t.splitlines() if "  " in r and not r.startswith("#")}
++        portati = {"docs/kit-progetto/installa.py"}  # della vecchia fabbrica in RVC, prima della storia di qui: annullava il kit (24/12)
++        for c in git("log", "--format=%H", "--", ELENCO).split():
++            portati |= nomi(git("show", f"{c}:{ELENCO}"))
++        oggi, tolti = (open(os.path.join(radice, *f.split("/")), encoding="utf-8").read() for f in (ELENCO, TOLTI))
++        restano = sorted(portati - nomi(oggi) - set(tolti.split("\n")))
++        return True if not restano else f"portati dal kit in passato, né in elenco né in {TOLTI}: {', '.join(restano)}"
++    uno("25 la casa vera: ogni file uscito dal kit sta in tolti.txt", caso25)
+     shutil.rmtree(CARTELLA, ignore_errors=True)
+     if fallite:
+         print(f"FALLITA: {len(fallite)} casi rossi")
+         return 1
+-    print("manifesto-kit: tutti i casi verdi (15 del piano più 11 limite)")
++    print("manifesto-kit: tutti i casi verdi (15 del piano più 12 limite)")
+     return 0
+ 
+ 
+diff --git a/tools/test-piano.py b/tools/test-piano.py
+index b600becd..3c2e6ee3 100644
+--- a/tools/test-piano.py
++++ b/tools/test-piano.py
+@@ -16,7 +16,6 @@ import time
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ HOOK = os.path.join(QUI, '..', '.claude', 'hooks', 'piano.py')
+ SETTINGS = os.path.join(QUI, '..', '.claude', 'settings.json')
+-ESEMPIO = os.path.join(QUI, '..', 'archivio', 'C487', 'kit', 'piano-esempio.md')
+ ESEMPIO_TESTO = '''# Esempio per la prova del sigillo (C487, caso 16)
+ 
+ ## Piano «Esempio» (Fable, Giri 45, 12/11 09:50) · Stato: §A ✅ · Primo passo aperto: A2
+@@ -211,9 +210,6 @@ def prova():
+ 
+         # 16. Impronta dell'esempio di Fable, e controprova: con un'impronta sempre uguale i casi 4-6 non si vedono.
+         m = modulo()
+-        # Nei progetti nati dal kit `archivio/C487/` non c'è: l'esempio di Fable vive anche qui, uguale (Giri 57).
+-        if os.path.exists(ESEMPIO):
+-            controlla(leggi(ESEMPIO) == ESEMPIO_TESTO, '16. copia dell\'esempio uguale a archivio/C487/kit/piano-esempio.md')
+         controlla(m.impronta(m.blocco(ESEMPIO_TESTO)) == '152cb6138a07', '16. impronta di piano-esempio.md = 152cb6138a07')
+         finto = modulo()
+         finto.impronta = lambda righe: '000000000000'

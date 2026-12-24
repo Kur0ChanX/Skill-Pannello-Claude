@@ -1,0 +1,10 @@
+test-installa-kit: uscita 0 · 10 s · 79 controlli · 79 verdi · 0 rossi
+test-manifesto-kit: uscita 0 · 3 s · manifesto-kit: tutti i casi verdi (15 del piano più 12 limite)
+test-kit-check: uscita 0 · 12 s · OK: 287 controlli della versione del kit passati
+test-piano: uscita 0 · 6 s · OK: 390 controlli verdi (piano)
+test-kit-aggiorna: uscita 0 · 22 s · 59 controlli · 59 verdi · 0 rossi
+test-avvio-check: uscita 0 · 129 s · ERRORI: 0
+test-prove-nel-finto: uscita 0 · 194 s · OK: 64 prove cambiate guardate nel progetto finto, più i 2 guasti finti
+FINE
+manifesto-kit: tutti i casi verdi (15 del piano più 12 limite)
+79 controlli · 79 verdi · 0 rossi

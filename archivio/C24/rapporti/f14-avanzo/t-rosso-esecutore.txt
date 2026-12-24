@@ -1,0 +1,155 @@
+### prove nuove, programmi vecchi (base col ponte)
+$ python3 -I tools/test-installa-kit.py
+FALLITA: caso 40: avanzo ritoccato → resta e lo dice, kit installato · (commit 000000000000): 5 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-n0yz4pz0/kit
+DA UNIRE: docs/kit-progetto/installa.py
+Kit 82: niente installato (tutto o niente). Unisci i file DA UNIRE, poi togli le loro righe da docs/kit-progetto/DA-UNIRE.txt (le righe «sì di Mario»: solo col suo sì).
+ESITO da-unire kit=82 impronta=95c67a92 scritti=0 tolti=0 da-unire=1
+FALLITA: caso 41: .gitattributes, assente, il modello è indietro · 000000000): 7 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-r0yel3yo/kit\nscritto: .claude/hooks/avvio-check.py\nscritto: .gitattributes\nscritto: a.txt\na posto con righe tue (il kit non li ha cambiati): 1 file\nInstallato il Kit 82: 3 file scritti, 0 tolti.\nESITO installato kit=82 impronta=13bbb069 scritti=3
+FALLITA: caso 41: assente, il modello è indietro, la seconda installazione non lo tocca · Scaricato il Kit 82 (commit 000000000000): 4 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-s1qsp47p/kit
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 0 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=13bbb069 scritti=0 tolti=0 da-unire=0
+FALLITA: caso 41: .gitattributes, ne manca una, righe mie · ile cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-zrwpw13p/kit\nscritto: .claude/hooks/avvio-check.py\nscritto: a.txt\na posto con righe tue (il kit non li ha cambiati): 1 file\nInstallato il Kit 82: 2 file scritti, 0 tolti.\nESITO installato kit=82 impronta=705182f8 scritti=2 tolti=0 da-unire=0', '*.png binary\ndocs/B.md m
+FALLITA: caso 41: ne manca una, righe mie, la seconda installazione non lo tocca · Scaricato il Kit 82 (commit 000000000000): 5 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-a_tuq49t/kit
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 0 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=705182f8 scritti=0 tolti=0 da-unire=0
+FALLITA: caso 41: .gitattributes, senza a capo in fondo · 0000000000): 7 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-3yavgksp/kit\nscritto: .claude/hooks/avvio-check.py\nscritto: a.txt\na posto con righe tue (il kit non li ha cambiati): 1 file\nInstallato il Kit 82: 2 file scritti, 0 tolti.\nESITO installato kit=82 impronta=705182f8 scritti=2 tolti=0 da-unire=0', 'docs/A.md m
+FALLITA: caso 41: senza a capo in fondo, la seconda installazione non lo tocca · Scaricato il Kit 82 (commit 000000000000): 5 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-jtkbby5t/kit
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 0 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=705182f8 scritti=0 tolti=0 da-unire=0
+FALLITA: caso 41: .gitattributes, a capo di Windows · 0000): 7 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-9ece5haq/kit\nscritto: .claude/hooks/avvio-check.py\nscritto: a.txt\na posto con righe tue (il kit non li ha cambiati): 1 file\nInstallato il Kit 82: 2 file scritti, 0 tolti.\nESITO installato kit=82 impronta=705182f8 scritti=2 tolti=0 da-unire=0', 'docs/A.md merge=scort
+FALLITA: caso 41: a capo di Windows, la seconda installazione non lo tocca · Scaricato il Kit 82 (commit 000000000000): 5 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-kqd3bk7p/kit
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 0 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=705182f8 scritti=0 tolti=0 da-unire=0
+FALLITA: caso 41: .gitattributes, altra regola ·  000000000000): 7 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-074a8qx7/kit\nscritto: .claude/hooks/avvio-check.py\nscritto: a.txt\na posto con righe tue (il kit non li ha cambiati): 1 file\nInstallato il Kit 82: 2 file scritti, 0 tolti.\nESITO installato kit=82 impronta=705182f8 scritti=2 tolti=0 da-unire=0', 'docs/A.md merge=s
+FALLITA: caso 41: altra regola, la seconda installazione non lo tocca · Scaricato il Kit 82 (commit 000000000000): 5 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-6f1hb0mv/kit
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 0 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=705182f8 scritti=0 tolti=0 da-unire=0
+FALLITA: caso 41: .gitattributes, vuoto · ['Scaricato il Kit 82 (commit 000000000000): 7 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-g8qey56d/kit\nscritto: .claude/hooks/avvio-check.py\nscritto: a.txt\na posto con righe tue (il kit non li ha cambiati): 1 file\nInstallato il Kit 82: 2 file scritti, 0 tolti.\nESITO installato kit=82 impronta=705182f8 scritti=2 tolti=0 da-unire=
+FALLITA: caso 41: vuoto, la seconda installazione non lo tocca · Scaricato il Kit 82 (commit 000000000000): 5 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-bcjc0i3w/kit
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 0 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=705182f8 scritti=0 tolti=0 da-unire=0
+FALLITA: caso 41: --prova lo dice e non scrive · il Kit 82 (commit 000000000000): 7 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-p93bbmic/kit
+farei: scritto: .claude/hooks/avvio-check.py
+farei: scritto: a.txt
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installerei il Kit 82: 2 file scritti, 0 tolti.
+(prova: niente scritto)
+ESITO installato kit=82 impronta=705182f8 scritti=2 tolti=0 da-unire=0
+FALLITA: caso 41: elenco del kit illeggibile → kit installato, file non toccato, e lo dice · Scaricato il Kit 82 (commit 000000000000): 6 file cambiati in /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/tmp/installa-kit-s5s3zi_n/kit
+scritto: .claude/hooks/avvio-check.py
+scritto: a.txt
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 2 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=45b7bf76 scritti=2 tolti=0 da-unire=0
+FALLITA: caso 42: motivo con a capo → una riga · Kit 82 · impronta 95c67a92 · annullato: prove rosse (test-x.py: «ERR  C1:
+ uno»)
+
+FALLITA: caso 42: quel kit resta fermo · no: kit fermo (annullato: prove rosse (test-x.py: «ERR  C1:)
+79 controlli · 62 verdi · 17 rossi
+$ python3 -I tools/test-kit-aggiorna.py
+FALLITA: caso 5: prove rosse → rimesso tutto, riga in ESITO-KIT.txt e riga dell'ANNULLO · ('', 'KIT 82 NON installato: prove del kit rosse (test-rossa.py); rimesso il kit di prima, qui si aspetta il kit dopo. Dillo a Mario in «⚠️ ATTENZIONE». Riga rossa: test-rossa.py: «ERR  manca il bordo» (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit).\n', '')
+FALLITA: caso 5: anche il messaggio del commit dice il controllo rosso (C24-m) · Kit 82 annullato dall'hook kit-aggiorna: prove rosse (test-rossa.py)
+FALLITA: caso 5d: la prima riga rossa, tagliata a 120, e il nome delle altre · ('Kit 82 · impronta d0a1be4a · annullato: prove rosse (test-rossa-a.py, test-rossa-b.py)\n', "Kit 82 annullato dall'hook kit-aggiorna: prove rosse (test-rossa-a.py, test-rossa-b.py)")
+FALLITA: caso 3b: .gitattributes completato nel commit del kit, e la chat lo sa · ("KIT 82 installato da solo dall'hook (2 file, prove del kit verdi; commit locale 78e5376: parte col tuo prossimo push). A Mario una riga in «✅ FATTO».\n", {'a.txt', 'docs/kit-progetto/VERSIONE', 'docs/kit-progetto/INSTALLATO.txt', '.claude/hooks/avvio-check.py'})
+59 controlli · 55 verdi · 4 rossi
+$ python3 -I tools/test-avvio-check.py (primo errore)
+  File "/tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/copia/tools/test-avvio-check.py", line 513, in <module>
+    letti = ins.elenco_attributi(f.read())
+            ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'installa_kit' has no attribute 'elenco_attributi'
+
+### il caso di RVC coi file veri (../rvc.py), prima
+── prima-rvc · kit=HEAD installatore=HEAD ['avanzo', 'riga']
+VERSIONE: Kit 125  | installa.py c'è: True | riga richieste: False
+ESITO-KIT: Kit 126 · impronta 12345678 · annullato: prove rosse (test-avvio-check.py)
+DA-UNIRE: (non c'è)
+commit: Kit 126 annullato dall'hook kit-aggiorna: prove rosse (test-avvio-check.py) · docs/kit-progetto/ESITO-KIT.txt
+detto: KIT 126 NON installato: prove del kit rosse (test-avvio-check.py); rimesso il kit di prima, qui si aspetta il kit dopo. Dillo a Mario in «⚠️ ATTENZIONE». Riga rossa: test-avvio-check.py: «ERR  C511 p.25: il .gitattributes dell'installazione ha tutte le righe» (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit).
+git status: ?? .claude/hooks/__pycache__/
+?? docs/kit-progetto/__pycache__/
+
+real	3m10.730s
+### dopo
+── dopo-rvc · kit=disco installatore=disco ['avanzo', 'riga']
+VERSIONE: Kit 126  | installa.py c'è: True | riga richieste: True
+ESITO-KIT: (non c'è)
+DA-UNIRE: (non c'è)
+commit: Kit 126 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta 12345678 · .gitattributes docs/kit-progetto/INSTALLATO.txt docs/kit-progetto/PREFERENZE-CHAT.txt docs/kit-progetto/VERSIONE
+detto: KIT 126 installato da solo dall'hook (2 file, prove del kit verdi; commit locale 83b12b6: parte col tuo prossimo push). A Mario una riga in «✅ FATTO». Da sapere: avanzo non tolto: docs/kit-progetto/installa.py (il kit non lo porta più e non è una copia esatta di un suo testo: guardalo, e se non serve toglilo tu); .gitattributes: aggiunta 1 riga: docs/richieste/*.md merge=union.
+git status: ?? .claude/hooks/__pycache__/
+?? tools/__pycache__/
+### primo passo (kit nuovo, installatore vecchio)
+── primo-passo · kit=disco installatore=HEAD ['avanzo', 'riga']
+VERSIONE: Kit 125  | installa.py c'è: True | riga richieste: False
+ESITO-KIT: (non c'è)
+DA-UNIRE: # Kit 126 · impronta 12345678
+docs/kit-progetto/installa.py
+commit: Kit 126 pronto, file da unire (hook kit-aggiorna) · docs/kit-progetto/DA-UNIRE.txt docs/kit-progetto/INSTALLATO.txt
+detto: KIT 126 pronto, NON installato: 1 file vogliono te (elenco in docs/kit-progetto/DA-UNIRE.txt: righe di questo progetto, modelli, divieti o guardia). Fai a Mario UNA domanda (skill domande): unirli ora o dopo. Col sì: unisci i file, togli le righe, per ultimo il file; quelli con « · sì di Mario» non li scrivi tu, basta togliere la riga, ma SOLO se Mario ha detto sì a quel cambio di guardia o permessi (toglierla vale come il suo sì); quelli con « · modello nuovo» li crei tu dal testo del kit (python3 -I tools/scarica-kit.py --leggi casa/modelli/<percorso>.modello) e ne riempi i segnaposto (<OWNER>, <NOME-REPO>, <REPO>, <RAMO>, <PROGETTO>, <ICONA>, <ALTRI>, <INDIRIZZO-ANTEPRIMA>): finché ne resta uno l'hook non installa. Il resto lo installa l'hook alla fine del turno.
+git status: pulito
+── primo-passo-senza-avanzo · kit=disco installatore=HEAD ['riga']
+VERSIONE: Kit 126  | installa.py c'è: False | riga richieste: False
+ESITO-KIT: (non c'è)
+DA-UNIRE: (non c'è)
+commit: Kit 126 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta 12345678 · .claude/hooks/kit-aggiorna.py docs/kit-progetto/INSTALLATO.txt docs/kit-progetto/LEGGIMI-AGGIORNA.md docs/kit-progetto/PREFERENZE-CHAT.txt docs/kit-progetto/VERSIONE tools/installa-kit.py tools/test-avvio-check.py
+detto: KIT 126 installato da solo dall'hook (5 file, prove del kit verdi; commit locale 4f6c3a4: parte col tuo prossimo push). A Mario una riga in «✅ FATTO».
+git status: ?? .claude/hooks/__pycache__/
+?? tools/__pycache__/
+### che mordono
+$ tolti.txt senza installa.py → test-manifesto-kit.py
+FALLITA 25 la casa vera: ogni file uscito dal kit sta in tolti.txt: portati dal kit in passato, né in elenco né in casa/tolti.txt: docs/kit-progetto/installa.py
+FALLITA: 1 casi rossi
+$ tolti.txt senza tools/consegne.py
+FALLITA 25 la casa vera: ogni file uscito dal kit sta in tolti.txt: portati dal kit in passato, né in elenco né in casa/tolti.txt: tools/consegne.py
+FALLITA: 1 casi rossi
+$ installa-kit.py senza attributi() → test-installa-kit.py --programma
+FALLITA: caso 41: .gitattributes, assente, il modello è indietro · 000000000): 7 file cambiati in /tmp/claud
+FALLITA: caso 41: assente, il modello è indietro, la seconda installazione non lo tocca · Scaricato il Kit 8
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 0 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=13bbb069 scritti=0 tolti=0 da-unire=0
+FALLITA: caso 41: .gitattributes, ne manca una, righe mie · ile cambiati in /tmp/claude-0/s/221577547265/scra
+FALLITA: caso 41: ne manca una, righe mie, la seconda installazione non lo tocca · Scaricato il Kit 82 (commi
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 0 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=705182f8 scritti=0 tolti=0 da-unire=0
+FALLITA: caso 41: .gitattributes, senza a capo in fondo · 0000000000): 7 file cambiati in /tmp/claude-0/s/221
+FALLITA: caso 41: senza a capo in fondo, la seconda installazione non lo tocca · Scaricato il Kit 82 (commit 
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 0 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=705182f8 scritti=0 tolti=0 da-unire=0
+FALLITA: caso 41: .gitattributes, a capo di Windows · 0000): 7 file cambiati in /tmp/claude-0/s/221577547265/
+FALLITA: caso 41: a capo di Windows, la seconda installazione non lo tocca · Scaricato il Kit 82 (commit 0000
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 0 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=705182f8 scritti=0 tolti=0 da-unire=0
+FALLITA: caso 41: .gitattributes, altra regola ·  000000000000): 7 file cambiati in /tmp/claude-0/s/221577547
+FALLITA: caso 41: altra regola, la seconda installazione non lo tocca · Scaricato il Kit 82 (commit 000000000
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 0 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=705182f8 scritti=0 tolti=0 da-unire=0
+FALLITA: caso 41: .gitattributes, vuoto · ['Scaricato il Kit 82 (commit 000000000000): 7 file cambiati in /tm
+FALLITA: caso 41: vuoto, la seconda installazione non lo tocca · Scaricato il Kit 82 (commit 000000000000): 5
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 0 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=705182f8 scritti=0 tolti=0 da-unire=0
+FALLITA: caso 41: --prova lo dice e non scrive · il Kit 82 (commit 000000000000): 7 file cambiati in /tmp/cla
+farei: scritto: .claude/hooks/avvio-check.py
+farei: scritto: a.txt
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installerei il Kit 82: 2 file scritti, 0 tolti.
+(prova: niente scritto)
+ESITO installato kit=82 impronta=705182f8 scritti=2 tolti=0 da-unire=0
+FALLITA: caso 41: elenco del kit illeggibile → kit installato, file non toccato, e lo dice · Scaricato il K
+scritto: .claude/hooks/avvio-check.py
+scritto: a.txt
+a posto con righe tue (il kit non li ha cambiati): 1 file
+Installato il Kit 82: 2 file scritti, 0 tolti.
+ESITO installato kit=82 impronta=45b7bf76 scritti=2 tolti=0 da-unire=0
+79 controlli · 65 verdi · 14 rossi
