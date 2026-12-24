@@ -1,11 +1,7 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 03:55 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+Ho preso ancora la voce «bilancio del kit», con un passo piccolo: ho scritto nel file del lavoro le domande già pronte per la fermata, con scelte e consiglio. Sono quattro: sì del Kit 126, freno del bilancio, tetto dell'esaminatore, prova del senza. Così il riassunto, che sta per arrivare, non le perde.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
-
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
+Al prossimo giro lancio l'aiutante del bilancio.
 
 ⚙️ Motore: resta com'è (Fable · Extra)
