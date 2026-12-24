@@ -1,11 +1,13 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 03:59 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+Voce presa: **bilancio del kit** (la misura «miglioriamo o facciamo caos?»). L'aiutante Opus che lo costruisce è partito, come proposta: nel ramo non entra niente senza il tuo sì. Tetto: 180 mila token.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
+Il riassunto è passato, la chat è la r81 e ha ripreso dal punto giusto.
 
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
+───
+⚠️ ATTENZIONE
+Il ponte di questo riassunto è uscito a metà: 10 controlli saltati per tempo. Li ho rifatti a mano, è tutto a posto e non si è perso niente. È il difetto del ponte vecchio visto dal vivo, proprio quello che il ponte nuovo corregge.
 
-⚙️ Motore: resta com'è (Fable · Extra)
+Aiutanti: 1 Opus, in corso (bilancio del kit).
+
+⚙️ Motore: resta com'è …
