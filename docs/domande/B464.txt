@@ -1,11 +1,11 @@
 ❓ DOMANDE
 DOMANDA B464
-🛑 Faccio uscire il Kit 128 con le correzioni trovate stamattina?
-📌 Di cosa parliamo: il kit è il pacchetto di regole e controlli che ogni progetto prende da solo. Ho cercato i difetti che le prove non vedevano e ne ho corretti sei, in una copia: niente è ancora uscito.
-Cosa vedi di diverso: una chat nuova parte sempre dal ramo di lavoro giusto, col kit aggiornato (il difetto che hai trovato in RVC). Una chat che ne continua una morta ti mostra anche le domande rimaste aperte. Un messaggio con un pezzo in inglese viene fermato. Tre avvisi falsi spariscono.
-Prove: giro completo fatto, due rosse corrette e rifatte verdi. Prima dell'uscita rifaccio il giro intero.
-1 · Sì, esce adesso, appena il giro è verde.
-👍 Pro: il difetto del ramo sparisce in tutti i progetti. 👎 Contro: è il secondo kit in un giorno, ogni progetto si aggiorna un'altra volta.
-2 · Aspetto la tua prova in RVC, poi esce con le correzioni che ne vengono fuori.
-👍 Pro: un aggiornamento solo invece di due. 👎 Contro: fino ad allora una chat nuova può partire col kit vecchio.
-💡 Consiglio: la 2, perché la tua prova può mostrare altri difetti e così i progetti si aggiornano una volta sola.
+🛑 Faccio uscire il Kit 128?
+📌 Di cosa parliamo: il kit è il pacchetto di regole e controlli che ogni progetto prende da solo. Le correzioni di oggi, comprese quelle nate dalle tue prove in RVC, sono pronte in una copia: niente è ancora uscito.
+Cosa vedi di diverso: la chat scrive un messaggio finale solo, non due. Due domande insieme hanno sempre numeri diversi. La lista «Aspettano te» torna intera solo se è cambiata. Una chat nuova parte dal ramo giusto col kit aggiornato.
+Cambio anche una frase delle regole che era falsa: diceva che l'app nasconde il testo scritto mentre lavoro, ma le tue foto mostrano che si vede.
+1 · Sì, esce adesso.
+👍 Pro: i difetti che hai visto in RVC spariscono in tutti i progetti, e le prove E e F si fanno sul kit corretto. 👎 Contro: è il quarto kit di oggi (125, 126 e 127 sono già usciti): ogni progetto si aggiorna un'altra volta.
+2 · No, aspetto altre correzioni.
+👍 Pro: un aggiornamento solo più avanti. 👎 Contro: fino ad allora i messaggi doppi restano, e le prove E e F restano ferme.
+💡 Consiglio: la 1, perché con il kit di adesso la prova E mostrerebbe di nuovo il messaggio doppio che ho già corretto.

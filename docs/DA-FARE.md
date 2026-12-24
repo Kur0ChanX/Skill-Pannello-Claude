@@ -18,7 +18,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 24/12 · 🛑 · 📒 Casa del Kit r92 · 📮 B464 · ❓ C24, il kit è il pacchetto di regole e controlli che ogni progetto prende da solo: 1 · Sì, esce adesso, appena il giro è verde. 👍 Pro: il difetto del ramo sparisce in tutti i pr · 2 · Aspetto la tua prova in RVC, poi esce con le correzioni che ne vengono fuori (consiglio)
+- 24/12 · 🛑 · 📒 Casa del Kit r96 · 📮 B464 · ❓ C24, il kit è il pacchetto di regole e controlli che ogni progetto prende da solo: 1 · Sì, esce adesso. 👍 Pro: i difetti che hai visto in RVC spariscono in tutti i progetti, e l (consiglio) · 2 · No, aspetto altre correzioni
 - 24/12 · 🛑 · 📒 Casa del Kit r91 · 📮 B462 · ❓ C20, rimetto nel negozio il pannello Sessioni 0.13.0 al posto della 0.11.1 messa da un'altra chat? 1 · Sì, con un blocco contro le versioni più vecchie (consiglio) · 2 · Lascio la 0.11.1, l'hai chiesta tu
 - 24/12 · 📒 Casa del Kit r94 · 📮 B463 · 👉 C24, secondo giro di prova in RVC: 1 e 2 fatti; incollare nella chat «Prova r1» A, B, C, D dati in chat il 24/12 (`archivio/C24/rapporti/71-messaggi-di-prova.md`), uno alla volta, e mandare qui foto o video; poi E e F
 - 24/12 · 🛑 · 📒 Casa del Kit r91 · 📮 B461 · ❓ C24, nel kit ci sono due regole che si contraddicono: 1 · In stagione aspetto il tuo sì; fuori stagione pubblico da solo. Le correzioni urgenti esco (consiglio) · 2 · Pubblico sempre da solo, anche in stagione, appena tutto è verde
