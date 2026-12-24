@@ -8,7 +8,7 @@ In RVC i Kit 124 e 125 si annullavano da soli: «Kit 125 · impronta afd5b1e9 ·
 La radice non è quel file: è che **una prova del kit legge un file che il kit non porta**, e che **un file che il kit ha portato in passato può restare in un progetto senza che nessuno lo tolga**.
 
 ## Dove lavori
-- `git clone /home/user/Skill-Pannello-Claude /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/copia`; nella copia applica `proposte/in-attesa/2026-12-24-C24-ponte-nuovo.patch` (tocca anche `tools/test-avvio-check.py`) e fai un commit locale «base: ponte nuovo». Lavori solo in `f14-avanzo/`. Il repo vero si legge soltanto. `TMPDIR` dentro la tua cartella.
+- `git clone /home/user/Skill-Pannello-Claude /tmp/claude-0/s/221577547265/scratchpad/f14-avanzo/copia`; nella copia applica `proposte/prese/2026-12-24-C24-ponte-nuovo.patch` (tocca anche `tools/test-avvio-check.py`) e fai un commit locale «base: ponte nuovo». Lavori solo in `f14-avanzo/`. Il repo vero si legge soltanto. `TMPDIR` dentro la tua cartella.
 - Vietati, anche dentro script: `git push`, `git reset --hard`, `git clean`, cancellazioni ricorsive forzate, `kill`, `pkill`, `killall`. Se un controllo ferma un comando non aggirarlo: scrivimelo.
 - Non lanciare altri aiutanti. Niente rete. Non toccare `VERSIONE`, `MANIFESTO.json`, `IMPRONTE.txt`, la prima riga di `REGOLE.md` (li scrive il robot), né la guardia, né `casa/pulito-eccezioni.txt`.
 
