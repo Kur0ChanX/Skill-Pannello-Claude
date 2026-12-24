@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (24/12/2026 02:02 ora italiana)
+# Ultimo messaggio di Mario (24/12/2026 09:20 ora italiana)
 
-b451 1
+Se hai messo degli agenti con Fable, mettili con Opus extra.
