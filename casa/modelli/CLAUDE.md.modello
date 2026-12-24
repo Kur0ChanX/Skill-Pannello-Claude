@@ -1,8 +1,8 @@
 # <PROGETTO> <ICONA> · regole del progetto
 @docs/kit-progetto/REGOLE.md
 
-Sopra il kit (uguale in tutti i progetti, versione in `docs/kit-progetto/VERSIONE`); qui solo il progetto, che nei dettagli vince. Tetto: ~1.000 token (lo controllano `tools/fai-kit.py` e l'hook `kit-check.py`).
-- Repo `<REPO>`, ramo unico **`<RAMO>`** (`.claude/ramo-di-lavoro.txt`). Titoli `<segno> <ICONA> <Nome> r<N> · <cosa fa>` (es. «🟢 <ICONA> Main r12 · scegli fornitore»; catene in `docs/CHI-FA-COSA.md`; REGOLE.md «Titoli»). Altri progetti di Mario: <ALTRI> (progetto indipendente: «nessuno», e non nominarli mai).
+Sopra il kit (uguale in tutti i progetti, versione in `docs/kit-progetto/VERSIONE`); qui solo il progetto, che nei dettagli vince. Tetto: ~1.000 token (lo controlla l'hook `kit-check.py`).
+- Repo `<REPO>`, ramo unico **`<RAMO>`** (`.claude/ramo-di-lavoro.txt`). Titoli `<ICONA> <colore> <Nome> r<N> · <cosa fa>` (es. «<ICONA> 🟢 Main r12 · scegli fornitore», con la sigla del progetto davanti a «Main»; catene in `docs/CHI-FA-COSA.md`; REGOLE.md «Titoli»). Altri progetti di Mario: <ALTRI> (progetto indipendente: «nessuno», e non nominarli mai).
 - Il resto quando serve: skill del kit (`compattazione` 🔒, `chat-parallela`, `cambio-account` 🔒, `pr`, `nuova-regola`, `ricerca-aggiornata`); regole per zona in `.claude/rules/` (con `paths:`): se lavoro in una zona solo con Bash, prima le leggo. Servizi esterni: prima le guide giuste in `docs/` (`GUIDA-*.md` o `GUIDE-GIUSTE.md`).
 
 ## App con prove (togli la sezione se il progetto non ha codice con prove automatiche)

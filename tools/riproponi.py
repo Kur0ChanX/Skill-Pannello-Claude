@@ -266,10 +266,13 @@ def main():
     a.add_argument('--sessione', default=os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or 'locale')
     a.add_argument('--nuove', default='', help='domande nuove già nel messaggio (B380,B381): qui escono solo le altre')
     a.add_argument('--mostrate', default='', help='cose da fare già intere nel messaggio (B383): non tornano come rimaste indietro')
+    a.add_argument('--solo', default=None, help='solo queste (B459,B460): le nate dopo l\'ultimo messaggio di Mario (C24-n)')
     a.add_argument('--guarda', action='store_true', help='stampa senza far avanzare il giro')
     arg = a.parse_args()
     tg = titolo_giallo()
     mie = [r for r in tg.righe_mie(arg.titolo, tg.righe_aspetta(arg.progetto) or [], arg.progetto) if TIPO.search(r)]
+    if arg.solo is not None:
+        mie = [r for r in mie if numero(r).lstrip('B') in re.findall(r'\d+', arg.solo)]
     domande = [r for r in mie if TIPO.search(r).group(2) == '❓']
     nuove = re.findall(r'\d+', arg.nuove)
     mostrate = set(re.findall(r'\d+', arg.mostrate))

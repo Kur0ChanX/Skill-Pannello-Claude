@@ -345,6 +345,18 @@ def run(*args, env=None, inp=None, timeout=30):
         return 1, ""
 
 
+def git_nomi(*args, env=None, inp=None):
+    """Per gli elenchi di nomi separati da \\0: il nome torna a git e al disco com'è. C24 F3 (provato): con «�» al posto di un byte
+    non UTF-8, o senza lo spazio davanti, puntava a un file che non c'è: il filtro lo saltava e la sua chiave andava su GitHub.
+    → None se git non riesce (errore o tempo scaduto): un elenco vuoto per errore non vale «niente da togliere»."""
+    try:
+        r = subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True, errors="surrogateescape",
+                           timeout=30, cwd=CWD, env=env, input=inp)
+    except Exception:
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
 def git(*args, **kw):
     rc, out = run(*args, **kw)
     return out if rc == 0 else ""
@@ -413,27 +425,47 @@ def file_pericolosi(percorsi, base="HEAD", memoria=None):
     return fuori
 
 
+NON_RIUSCITO = "CONTROLLO DELLE CHIAVI NON RIUSCITO"
+
+
 def lascia_fuori(gitdir, head, env):
-    """Toglie dall'indice della scorta i file pericolosi (uno già nel ramo torna com'è nel ramo) e li segna in .git/scorta-fuori."""
-    # C24 D1: --no-renames, sennò un file rinominato (git lo segna R) sfugge al filtro e la chiave che ha dentro va su GitHub
-    nuovi = [p for p in run("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", head, env=env)[1].split("\0") if p]
-    fuori = file_pericolosi(nuovi, head, os.path.join(gitdir, "scorta-guardati"))
-    if fuori:  # due comandi in tutto, anche con migliaia di file (C24 D5)
-        prima = {}
-        for riga in run("ls-tree", "-r", "-z", head)[1].split("\0"):
-            dati, _, p = riga.partition("\t")
-            if p in fuori:
-                prima[p] = dati.split()
-        run("update-index", "-z", "--index-info", env=env, inp="".join(f"{prima[p][0]} {prima[p][2]}\t{p}\0" for p in fuori if p in prima))
-        run("update-index", "--force-remove", "-z", "--stdin", env=env, inp="".join(p + "\0" for p in fuori if p not in prima))
+    """Toglie dall'indice della scorta i file pericolosi (uno già nel ramo torna com'è nel ramo) e li segna in .git/scorta-fuori.
+    → False se un comando di git non riesce: il controllo non è fatto e la scorta NON deve partire. C24 F3 (provato con un git
+    che fallisce): l'elenco vuoto per errore valeva «niente da togliere», e con l'indice non aggiornato il file «tolto» restava dentro."""
     segno = os.path.join(gitdir, "scorta-fuori")
+    # C24 D1: --no-renames, sennò un file rinominato (git lo segna R) sfugge al filtro e la chiave che ha dentro va su GitHub
+    elenco = git_nomi("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", head, env=env)
+    fatto, fuori = elenco is not None, {}
+    if fatto:
+        fuori = file_pericolosi([p for p in elenco.split("\0") if p], head, os.path.join(gitdir, "scorta-guardati"))
+    if fatto and fuori:  # due comandi in tutto, anche con migliaia di file (C24 D5)
+        albero = git_nomi("ls-tree", "-r", "-z", head)
+        fatto = albero is not None
+        if fatto:
+            prima = {}
+            for riga in albero.split("\0"):
+                dati, _, p = riga.partition("\t")
+                if p in fuori:
+                    prima[p] = dati.split()
+            fatto = (git_nomi("update-index", "-z", "--index-info", env=env,
+                              inp="".join(f"{prima[p][0]} {prima[p][2]}\t{p}\0" for p in fuori if p in prima)) is not None
+                     and git_nomi("update-index", "--force-remove", "-z", "--stdin", env=env,
+                                  inp="".join(p + "\0" for p in fuori if p not in prima)) is not None)
+    if not fatto:
+        try:
+            with open(segno, "w", encoding="utf-8") as f:
+                f.write(NON_RIUSCITO + ": git ha dato errore o non ha risposto in tempo\n")
+        except OSError:
+            pass
+        return False
     if fuori:
         attesa = sum(perche == NON_GUARDATO for perche in fuori.values())
-        with open(segno, "w", encoding="utf-8") as f:
+        with open(segno, "w", encoding="utf-8", errors="replace") as f:  # il nome non UTF-8 qui si mostra soltanto
             f.write((f"{attesa} file nuovi non ancora controllati (troppi insieme: entrano alle prossime scorte; se restano, commit e push tuoi)\n"
                      if attesa else "") + "".join(f"{p} ({perche})\n" for p, perche in sorted(fuori.items()) if perche != NON_GUARDATO))
     elif os.path.exists(segno):
         os.remove(segno)
+    return True
 
 
 def ora_italiana():
@@ -943,6 +975,33 @@ def da_chiudere(gitdir, ruolo, ramo, head, nome):
     return voci
 
 
+# C24-g (da RVC, 24/12): due scorte della stessa sessione insieme partivano dallo stesso genitore e la seconda, rifiutata da
+# GitHub, sembrava un altro contenitore. Dal genitore letto al lancio dell'invio ora una per volta; l'invio ha già il suo
+# lucchetto (spingi). Secondi d'attesa: al massimo un terzo del limite dell'evento in .claude/settings.json (10, 60, 60).
+ATTESA_TURNO = {"msg": 3, "stop": 20, "tool": 20}
+
+
+def prendi_turno(gitdir, attesa):
+    """Il lucchetto di chi crea la scorta: il file da tenere aperto, o None se dopo l'attesa lo tiene ancora un'altra copia."""
+    try:
+        lucchetto = open(os.path.join(gitdir, "scorta-turno.lucchetto"), "a", encoding="utf-8")
+    except OSError:  # il file non si apre (cartella non scrivibile, disco pieno): si salva lo stesso, senza lucchetto
+        return open(os.devnull, encoding="utf-8")
+    fine = time.monotonic() + attesa
+    while True:
+        try:
+            import fcntl
+            fcntl.flock(lucchetto, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return lucchetto
+        except BlockingIOError:
+            if time.monotonic() >= fine:
+                lucchetto.close()
+                return None
+            time.sleep(0.1)
+        except (ImportError, OSError):  # dove il lucchetto non c'è si salva lo stesso, come prima
+            return lucchetto
+
+
 def scorta(gitdir, ruolo="principale", push=True):
     ramo = git("symbolic-ref", "-q", "--short", "HEAD")
     head = git("rev-parse", "-q", "--verify", "HEAD")
@@ -966,6 +1025,9 @@ def scorta(gitdir, ruolo="principale", push=True):
     else:
         prima = locale or remota
         chiudi = da_chiudere(gitdir, ruolo, ramo, head, nome)
+        if locale and remota and all(run("merge-base", "--is-ancestor", remota, r)[0] != 0 for r in (locale, head)) \
+                and niente_da_perdere(gitdir, nome, remota):
+            genitore_extra = remota  # C24-g: la gemella su GitHub diventa genitore, sennò l'invio è rifiutato di nuovo
     # C24 D2 (provato): la scorta che GitHub rifiuta per sempre (file troppo grande, chiave) restava genitore di ogni
     # scorta dopo: anche tolto il file il commit rifiutato tornava dentro, e la scorta non arrivava mai più. La catena
     # riparte dall'ultima arrivata; niente si perde: ogni scorta è la foto intera della cartella. Con un invio ancora in
@@ -987,7 +1049,8 @@ def scorta(gitdir, ruolo="principale", push=True):
         pronto = run("read-tree", head, env=env)[0] == 0
     if not pronto or run("add", "-A", env=env, timeout=60)[0]:
         return
-    lascia_fuori(gitdir, head, env)
+    if not lascia_fuori(gitdir, head, env):  # C24 F3: controllo non riuscito = niente scorta, e si dice (scorta-fuori)
+        return
     msg = os.path.join(gitdir, "scorta-msg.md")
     if os.path.exists(msg):
         blob = git("hash-object", "-w", msg)
@@ -1018,7 +1081,8 @@ def scorta(gitdir, ruolo="principale", push=True):
     if not albero:
         return
     if prima and git("rev-parse", f"{prima}^{{tree}}") == albero and run("merge-base", "--is-ancestor", head, prima)[0] == 0 \
-            and not (riparte and porta_non_arrivate(prima, head, arrivata)):
+            and not (riparte and porta_non_arrivate(prima, head, arrivata)) \
+            and not (genitore_extra and run("merge-base", "--is-ancestor", genitore_extra, prima)[0] != 0):
         if push and not gia_spinta(gitdir, nome, prima):  # C469 rapporto 12 voce 10: l'invio di prima era fallito
             lancia_spinta(prima, nome, chiudi)
         return  # niente di nuovo dall'ultima scorta
@@ -1144,10 +1208,25 @@ def segna_ferma(gitdir, nome, punta):
     scrivi_segni(gitdir, segni)
 
 
+def niente_da_perdere(gitdir, nome, punta):
+    """C24-g: la scorta su GitHub è provato che non ha niente che manchi a noi? Sì se è ancora la punta che conosciamo e sta già
+    dentro una nostra scorta, o una nostra scorta ha lo stesso albero. Nel dubbio no."""
+    if git("rev-parse", "-q", "--verify", f"refs/remotes/origin/{nome}") != punta:
+        return False
+    parte = a_parte(gitdir)
+    nostre = [r for r in (nome, parte if parte.startswith(nome + FERMA) else "")
+              if r and git("rev-parse", "-q", "--verify", f"refs/{r}")]
+    if any(run("merge-base", "--is-ancestor", punta, f"refs/{r}")[0] == 0 for r in nostre):
+        return True
+    albero = git("rev-parse", "-q", "--verify", f"{punta}^{{tree}}")
+    return bool(albero and nostre) and albero in git("log", "--format=%T", *(f"refs/{r}" for r in nostre), "--not", "HEAD").split()
+
+
 def segni_aperti(gitdir):
-    # C252: un segno resta finché il ramo non contiene la scorta dell'altro contenitore
+    # C252: un segno resta finché il ramo non contiene la scorta dell'altro contenitore (C24-g: o non c'è niente da perdere)
     segni = leggi_segni(gitdir)
-    aperti = {n: p for n, p in segni.items() if run("merge-base", "--is-ancestor", p, "HEAD")[0] != 0}
+    aperti = {n: p for n, p in segni.items()
+              if run("merge-base", "--is-ancestor", p, "HEAD")[0] != 0 and not niente_da_perdere(gitdir, n, p)}
     if aperti != segni:
         scrivi_segni(gitdir, aperti)
     return aperti
@@ -1232,9 +1311,14 @@ def avviso_non_arriva(gitdir):
         if not os.path.exists(detti) or open(detti, encoding="utf-8").read() != fuori:
             with open(detti, "w", encoding="utf-8") as f:
                 f.write(fuori)
-            print("FUORI DALLA SCORTA (C21), non sono su GitHub: " + " · ".join(fuori.split("\n")[:6]).strip(" ·") + ". Le chiavi non stanno "
-                  "nei file: mettili in .gitignore o fuori dalla cartella. File voluto: il suo percorso in .claude/progetto.json › "
-                  "\"chiavi_ok\".")
+            if fuori.startswith(NON_RIUSCITO):
+                print("SCORTA NON PARTITA (C24): il controllo delle chiavi non è riuscito (git ha dato errore o non ha risposto in "
+                      "tempo), quindi il lavoro a metà non è andato su GitHub. Riprova da sola al prossimo giro; se questo avviso "
+                      "torna, fai commit e push di quello che è pronto e dillo a Mario.")
+            else:
+                print("FUORI DALLA SCORTA (C21), non sono su GitHub: " + " · ".join(fuori.split("\n")[:6]).strip(" ·") + ". Le chiavi non "
+                      "stanno nei file: mettili in .gitignore o fuori dalla cartella. File voluto: il suo percorso in "
+                      ".claude/progetto.json › \"chiavi_ok\".")
     except OSError:
         pass
 
@@ -1247,6 +1331,16 @@ def manda(nuovo, nome):
         return r.returncode == 0, r.stderr
     except Exception as e:  # noqa: BLE001 — tempo scaduto compreso
         return False, f"{type(e).__name__}: timed out"
+
+
+def unisci_gemella(nuovo, altra, nome):
+    """C24-g: due scorte con lo stesso albero → il commit che le contiene tutte e due, già in refs/<nome>. "" = alberi diversi,
+    o refs/<nome> intanto è andato avanti (una nostra scorta più nuova non si riporta indietro)."""
+    albero = git("rev-parse", f"{nuovo}^{{tree}}")
+    if not albero or git("rev-parse", f"{altra}^{{tree}}") != albero:
+        return ""
+    unita = git("commit-tree", albero, "-p", nuovo, "-p", altra, inp=git("log", "-1", "--format=%B", nuovo) + "\n")
+    return unita if unita and run("update-ref", f"refs/{nome}", unita, nuovo)[0] == 0 else ""
 
 
 def spingi(nuovo, nome, *chiudi):
@@ -1273,8 +1367,12 @@ def spingi(nuovo, nome, *chiudi):
                 if altra and run("merge-base", "--is-ancestor", altra, nuovo)[0] != 0:
                     # qualcun altro ha scritto nella stessa scorta (un altro contenitore o un ruolo sbagliato). C252: niente
                     # unione col proprio albero (copriva i suoi file, E154) e mai push forzato: si ferma e lo dice.
-                    segna_ferma(gitdir, nome, altra)
-                    return
+                    # C24-g: con lo stesso albero non c'è niente da coprire: un commit sopra tutte e due, e si rimanda.
+                    unita = unisci_gemella(nuovo, altra, nome)
+                    if not unita:
+                        segna_ferma(gitdir, nome, altra)
+                        return
+                    nuovo = unita
                 time.sleep(2)
                 andato, errore = manda(nuovo, nome)  # si poteva andare avanti: era un inciampo, basta il secondo tentativo
         if not andato:
@@ -1338,7 +1436,11 @@ def main():
     if "tool" in sys.argv[1:] and not tocca_al_tool(gitdir):
         return
     if {"msg", "tool", "stop"} & set(sys.argv[1:]):
-        scorta(gitdir, ruolo, push=os.environ.get("JONA_SCORTA_NOPUSH") != "1")
+        turno = prendi_turno(gitdir, min((s for e, s in ATTESA_TURNO.items() if e in sys.argv[1:]), default=3))
+        if turno is None:
+            return  # un'altra copia sta salvando: niente segno «ferma» e niente avviso
+        with turno:
+            scorta(gitdir, ruolo, push=os.environ.get("JONA_SCORTA_NOPUSH") != "1")
 
 
 if __name__ == "__main__":  # C352: avvio-check.py importa lavoro_della_scorta, senza far partire la scorta

@@ -1,6 +1,6 @@
 # Proposte dei progetti per il kit (C469, dal Kit 73)
 
-Una correzione utile a tutti trovata in un progetto: riga nel suo `docs/PER-IL-KIT.md` (con la prova) e messaggio alla chat Risparmio di RVC. RVC risponde con l'esito qui, una riga per proposta, e il file viaggia col kit. È un file del kit: nel progetto non si scrive.
+Storia delle proposte arrivate dai progetti fino al 18/12/2026, con l'esito. Oggi una correzione utile a tutti va alla casa del kit: skill `chat-parallela` «Proposta per il kit». È un file del kit: nel progetto non si scrive.
 
 | Progetto | Data | Proposta | Esito |
 |---|---|---|---|

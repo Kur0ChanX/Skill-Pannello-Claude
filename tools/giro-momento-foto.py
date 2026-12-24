@@ -61,7 +61,7 @@ class Chat(lavoro.Chat):
 
     def commit(self, cosa):
         self.git('add', '-A')
-        self.git('commit', '-q', '--no-verify', '-m', cosa)
+        self.prepara('commit', '-q', '--no-verify', '-m', cosa)
 
     def passa(self, cosa, perche):
         if perche:

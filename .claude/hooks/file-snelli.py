@@ -94,7 +94,7 @@ def file_del_kit(progetto, dati, memoria=None):
         detti['file'].append(rel)
     return (f'🧩 File del kit (C469): {rel} è uguale in tutti i progetti. Una riga solo tua qui non si perde più, ma a ogni '
             'kit nuovo va unita a mano. Comando o indirizzo da bloccare → `.claude/progetto.json` › "difese"; correzione '
-            'utile a tutti → `docs/PER-IL-KIT.md` e un messaggio alla chat Risparmio di RVC.')
+            'utile a tutti → proposta alla casa del kit (skill `chat-parallela` «Proposta per il kit»).')
 
 
 def main():

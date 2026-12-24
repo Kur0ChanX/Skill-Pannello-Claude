@@ -169,7 +169,13 @@ for prova, buona in (("foto archivio/C320/08-sito.png", True), ("giro https://gi
 # Il Da fare vero del progetto è in ordine (progetto appena installato senza docs/DA-FARE.md: salto)
 if os.path.exists(os.path.join(QUI, "..", "docs", "DA-FARE.md")):
     r = lancia(os.path.join(QUI, ".."), "--controlla")
-    controlla(r.returncode == 0, "docs/DA-FARE.md vero", r.stdout)
+    if r.returncode and not os.path.isfile(os.path.join(QUI, "..", "casa", "elenco.txt")):
+        # B455: in un progetto che ospita il kit il difetto è suo: una riga per la chat (kit-aggiorna.py), il kit resta
+        righe = [x.removeprefix("PROMESSE: ") for x in r.stdout.splitlines() if x.strip()] or [r.stderr.strip()[-120:]]
+        print(f"AVVISO (file del progetto, non del kit) · docs/DA-FARE.md: {righe[0][:150]}"
+              + (f" (e altre {len(righe) - 1})" if len(righe) > 1 else "") + " · tutte: python3 -I .claude/hooks/promesse.py --controlla")
+    else:
+        controlla(r.returncode == 0, "docs/DA-FARE.md vero", r.stdout)
 else:
     print("salto: docs/DA-FARE.md non c'è ancora")
 

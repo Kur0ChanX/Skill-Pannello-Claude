@@ -92,16 +92,13 @@ def hook(nome, tetto, dati, progetto, *modo):
     return f'{nome}: {testo if len(testo) <= 420 else testo[:419] + "…"}'
 
 
-def riproposte(progetto, gitdir, titolo, nuove, dc, righe):
-    """→ (blocchi, controlli). Una volta per messaggio di Mario; le stesse se il comando si rilancia nel turno."""
+def riproposte(progetto, gitdir, titolo, nuove, dc, righe, solo):
+    """→ (blocchi, controlli). `solo` (domande-chiare.da_dire): None = la scelta normale, sennò solo quei numeri. Le stesse se il
+    comando si rilancia nel turno."""
+    if solo is not None and not set(solo) - set(nuove.split(',')):
+        return '', ''  # Mario le ha già, con le scelte, in un messaggio che vede
     segno = dc.segno_mario(gitdir) if gitdir else 0
-    try:
-        with open(os.path.join(gitdir, 'riproposta-vista.json'), encoding='utf-8') as f:
-            if json.load(f).get('segno') == segno:
-                return '', ''  # già mostrate dopo l'ultimo messaggio di Mario
-    except Exception:  # noqa: BLE001
-        pass
-    chiave = hashlib.sha256(json.dumps([segno, titolo.split(' · ')[0], nuove, righe]).encode()).hexdigest()
+    chiave = hashlib.sha256(json.dumps([segno, titolo.split(' · ')[0], nuove, righe, solo]).encode()).hexdigest()
     memoria = os.path.join(gitdir, 'fine-turno.json') if gitdir else ''
     try:
         with open(memoria, encoding='utf-8') as f:
@@ -111,7 +108,7 @@ def riproposte(progetto, gitdir, titolo, nuove, dc, righe):
     except Exception:  # noqa: BLE001
         pass
     r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'riproponi.py'), '--titolo', titolo, '--progetto', progetto,
-                        '--nuove', nuove], capture_output=True, text=True, timeout=40)
+                        '--nuove', nuove, *(['--solo', ','.join(solo)] if solo is not None else [])], capture_output=True, text=True, timeout=40)
     if r.returncode:
         return '', 'riproposta non riuscita: ' + r.stderr.strip()[:200]
     if memoria:
@@ -219,10 +216,16 @@ def main():
 
     righe = tg.righe_aspetta(progetto) or []
     gitdir = git(progetto, 'rev-parse', '--absolute-git-dir') or ''
-    # C19: da solo il messaggio non aspetta risposte, le domande vecchie dopo; ma se nel piano non c'è più niente da fare
-    # senza Mario («'' = nessuna voce libera») il «dopo» è adesso (G2-11)
-    da_solo = not nuove and dc.da_solo(dati) and modulo('da_solo', '.claude', 'hooks', 'da-solo.py').voce_del_piano(dati) != ''
-    blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe) if titolo and not da_solo else ('', '')
+    # C24-n (Mario 24/12, B457 = 1): domande intere, liste e piano solo nel messaggio in cui la chat si ferma; mentre lavora una riga
+    lavora = dc.da_solo(con_domanda if nuove else dati, 'lavora_ancora')
+    aperte = [m[1] for r in tg.righe_mie(titolo, righe, progetto) for m in [re.search(r'📮 B(\d+) · [❓👉]', r)] if m] if titolo else []
+    gia = dc.dette(registro, gitdir)
+    if nuove and lavora:
+        dopo = (f'DOMANDA B{nuove.replace(",", ", B")} DOPO: la chat riparte da sola e una domanda in un messaggio di lavoro Mario se la perde. '
+                'Resta scritta in «Aspetta Mario»; adesso solo la riga «📮» del FONDO, intera nel messaggio in cui ti fermi (la ridà questo comando).')
+        nuove = ''
+    blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe, dc.da_dire(aperte, gia, progetto, gitdir)) \
+        if titolo and not lavora else ('', '')
     chiede = bool(nuove) or '🔁' in blocchi
     giusto = ''
     if titolo and not titolo.lstrip().startswith(tg.ROSSI):
@@ -262,17 +265,19 @@ def main():
         visto = {}
     # Per la chat, non per Mario: «📣 Da ripetere oggi» (le vecchie le porta riproponi.py) e «🔎 Da provare» (li provo io)
     aspettano = '\n'.join(r for r in aspettano.split('\n') if not r.startswith(('📣', '- 🔎 Da provare'))).strip()
-    if aspettano == '⚠️ Aspettano te: 0' or (visto and visto.get('segno') == dc.segno_mario(gitdir)):
+    if lavora or aspettano == '⚠️ Aspettano te: 0' or (visto and visto.get('segno') == dc.segno_mario(gitdir)):
         aspettano = ''
     elif aspettano and str(visto.get('fondo', '')).replace('*', '').split('\n')[1:] == aspettano.split('\n')[1:]:
         aspettano = aspettano.split('\n')[0] + ' (le stesse di prima)'
     if detti:
         righe_dette = [r[:110] for t in detti for r in nt.righe_piene(t)]
-        pezzi.insert(1 if da_fare else 0, 'GIÀ DETTO (Mario non ha scritto dopo: NON ripeterlo; solo il nuovo, in 1-3 righe; niente di nuovo per lui = '
-                     'una riga):\n' + '\n'.join('- ' + r for r in righe_dette[-14:]))
-    devo = '' if detti else una_volta(gitdir, dc.segno_mario(gitdir), devo)
-    ancora = nt.ancora_aperte(gitdir, progetto) if detti and not nuove and not blocchi else ''  # C20: la domanda resta in fondo
-    fondo = [x for x in (blocchi, ancora, devo, aspettano) if x]
+        quanto = ('stai ancora lavorando: UNA riga sola, il pezzo finito; i conti nel diario' if lavora else
+                  'solo il nuovo, in 1-3 righe; niente di nuovo per lui = una riga; ti fermi dopo un lavoro lungo = il riassunto, una volta')
+        pezzi.insert(1 if da_fare else 0, f'GIÀ DETTO (Mario non ha scritto dopo: NON ripeterlo; {quanto}):\n' + '\n'.join('- ' + r for r in righe_dette[-14:]))
+    devo = '' if detti or lavora else una_volta(gitdir, dc.segno_mario(gitdir), devo)
+    adesso = set(nuove.split(',')) | set(re.findall(r'\bB(\d+)\b', blocchi))
+    conta = dc.conta_aperte([n for n in aperte if n not in adesso], gia, lavora) if lavora or detti else ''
+    fondo = [x for x in (blocchi, conta, devo, aspettano) if x]
     if fondo:
         pezzi.append('FONDO (copialo così, poi la riga «⚙️ Motore»):\n' + '\n\n───\n'.join(fondo))
     print('\n\n'.join(pezzi) or 'fine turno: niente da sistemare, niente da aggiungere')

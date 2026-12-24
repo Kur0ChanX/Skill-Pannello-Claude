@@ -1,0 +1,30 @@
+# C24: le sei correzioni della domanda B452 che escono insieme, dopo il ponte.
+Sì di Mario 24/12/2026 08:37: «452 1»
+- .claude/hooks/aperte.py
+- .claude/hooks/guardia.py
+- .claude/hooks/nastro-check.py
+- .claude/hooks/ora-futura.py
+- .claude/hooks/scorta.py
+- .claude/skills/pr/SKILL.md
+- .claude/skills/unione-pr/SKILL.md
+- casa/fuori-dal-kit.txt
+- kit/hooks/guardia.py
+- kit/hooks/ora-futura.py
+- tools/giro-momento-account.py
+- tools/giro-momento-arrivo.py
+- tools/giro-momento-da-solo.py
+- tools/giro-momento-domande.py
+- tools/giro-momento-foto.py
+- tools/giro-momento-lavoro.py
+- tools/giro-momento-motore.py
+- tools/giro-momento-nascita.py
+- tools/giro-momento-parallele.py
+- tools/giro-momento-promesse.py
+- tools/giro-momento-rami.py
+- tools/giro-momento-salvataggio.py
+- tools/test-aperte.py
+- tools/test-giro-lavoro.py
+- tools/test-guardia.py
+- tools/test-nastro-check.py
+- tools/test-ora-futura.py
+- tools/test-scorta.py

@@ -24,10 +24,12 @@ CASI = [
     (SOLO, 'spento alla fine del turno', senza(r'da-solo\.py" stop|da-solo\.py"; '), 'fine senza sveglia', ('ordine e tre voci',)),
     guasto('piano ignorato', 'return r.stdout.strip() if r.returncode == 0 else None', 'return None', 'il piano accende da solo', 'senza ordine'),
     guasto('domanda subito', 'and (decisiva(testi) or domanda_nuova(testi[-1])):', 'and False:', 'domanda con una voce libera', 'domanda per ultima'),
-    guasto('«ferma» non sentito', 's.update(attivo=False, spento=tipo, frase', 's.update(attivo=True, spento=tipo, frase', '«ferma»: invece dice', 'ferma'),
+    guasto('«ferma» non sentito', 's.update(attivo=False, spento=tipo, frase', 's.update(attivo=True, spento=tipo, frase', '«ferma»: manca', 'ferma'),
     guasto('tetto in silenzio', 'and not s.get("tetto_detto") and data', 'and False and data', 'dopo 12 ore, la fine', 'tetto delle ore'),
     guasto('tetto dei giri tolto', '        s["giri"], s["contato"] = s.get("giri", 0) + 1, chiave', '        pass', 'fine dell\'ultima', 'tetto dei giri'),
     guasto('sottofondo non visto', 'aperti.update(lanci)', 'pass', 'in sottofondo', 'lavoro in sottofondo'),
+    guasto('nota ripetuta a ogni messaggio', 'detto = s.get("detto") or []', 'detto = []', 'non cambia niente: invece dice', 'ordine e tre voci'),
+    guasto('riassunto non visto', 'b\'"compact_boundary"\' in h.read()', 'False', 'il primo messaggio dopo il riassunto', 'riassunto a metà'),
     guasto('ferma due volte', 'secondo = bool(dati.get("stop_hook_active"))', 'secondo = False', 'fermato due volte di fila', 'senza ordine'),
 ]
 if os.path.isfile(os.path.join(m.RADICE, '.claude', 'hooks', 'da-solo.py')):

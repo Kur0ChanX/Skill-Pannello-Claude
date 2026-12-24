@@ -2,14 +2,19 @@
 """Il momento «domande» del giro del kit (C21): una domanda a Mario dalla nascita alla risposta, con gli strumenti veri
 (tools/domanda.py, tools/fine-turno.py) e tutti gli agganci accesi insieme. Lo carica tools/giro-notte.py; prova:
 tools/test-giro-domande.py."""
+import datetime
+import json
 import os
 import re
 import subprocess
 import sys
 
 CASI = ('nasce e si risponde', 'senza la sua riga', 'Mario parla d\'altro', 'la chat riparte da sola', 'solo il codice', 'la lista «aperte»',
-        'tolta senza risposta', 'due domande', 'due in fondo')
+        'tolta senza risposta', 'due domande', 'due in fondo', 'lavora e poi si ferma', 'nata dopo la fermata', 'più di tre', 'non finisce mai',
+        'messaggio nascosto', 'da solo e finito')
 MOTORE = '\n\n⚙️ Motore: resta com\'è'
+BARRA = ('❓ DOMANDE\nDOMANDA\n📌 Di cosa parliamo: la barra di sotto, coi cinque tasti che apri col pollice. Sul telefono piccolo oggi copre '
+         'l\'ultima riga della lista.\n\n1 · Si nasconde quando scorri in giù.\n2 · Resta sempre, ma più bassa.\n\n💡 Consiglio: la 1, perché vedi una riga in più.\n')
 
 
 class Domanda:
@@ -36,15 +41,19 @@ class Domanda:
             self.c.esito(self.nome, testo)
         return '\n'.join(testi)
 
-    def macchina(self):
-        """Un avviso fa ripartire la chat: Mario non ha scritto. → quello che arriva alla chat."""
-        testo = self.g.avviso('queued-remote-notifications', 'notification (message from another Claude session: 1)')
+    def macchina(self, finito=''):
+        """Un avviso fa ripartire la chat: Mario non ha scritto. `finito`: è l'aiutante lanciato con quel codice. → quello che arriva alla chat."""
+        testo = self.g.avviso('queued-remote-notifications', 'notification (message from another Claude session: 1)') if not finito else (
+            f'<task-notification>\n<task-id>a1</task-id>\n<tool-use-id>{finito}</tool-use-id>\n<status>completed</status>\n<summary>Agent finished</summary>\n</task-notification>')
         self.c.riga(type='user', origin={'kind': 'task-notification'}, message={'role': 'user', 'content': testo})
         return '\n'.join(self.c.scatta(self.nome, 'UserPromptSubmit', prompt=testo)[0])
 
     def strumento(self, nome, *cosa, entrata=''):
-        r = subprocess.run([sys.executable, '-I', f'tools/{nome}.py', *cosa, '--titolo', self.titolo, '--registro',
-                            os.path.join(self.c.copia, self.c.registro), '--progetto', self.c.copia], input=entrata, cwd=self.c.copia,
+        registro = os.path.join(self.c.copia, '.git', self.c.sid + '.jsonl')  # come nella chat vera: il registro ha il nome della sessione
+        if not os.path.lexists(registro):
+            os.symlink(os.path.join(self.c.copia, self.c.registro), registro)
+        r = subprocess.run([sys.executable, '-I', f'tools/{nome}.py', *cosa, '--titolo', self.titolo, '--registro', registro,
+                            '--progetto', self.c.copia], input=entrata, cwd=self.c.copia,
                            env=self.c.ambiente, capture_output=True, text=True, timeout=90)
         if r.returncode not in (0, 1) or 'Traceback' in r.stderr:  # 1 = c'è una cosa da sistemare, lo dice nell'uscita
             self.guasto(f'{nome}.py esce {r.returncode}: {(r.stderr or r.stdout).strip()[-220:]}')
@@ -63,19 +72,25 @@ class Domanda:
         blocco = uscita.split('blocco da incollare ---\n')[-1].strip()
         return n[1], blocco.replace(f'DOMANDA B{n[1]}', f'DOMANDA B{n[1]} (non è nella pagina «Da fare»: qui lo strumento manca)', 1)
 
-    def finisce(self, testo, titolo='', **altro):
+    def finisce(self, testo, titolo='', aiutante='', **altro):
         """Il messaggio finale. → {controllo che lo ferma: perché}; mai due volte di fila."""
         c, strumenti = self.c, []
         if titolo:
             self.titolo = titolo
             strumenti = [('mcp__claude-code-remote__set_session_title', {'session_id': 'session_' + c.sid, 'title': titolo})]
+        if aiutante:  # resta al lavoro in sottofondo quando il turno finisce
+            self.sfondo(aiutante, 'Agent', {'description': 'prova', 'prompt': 'prova', 'model': 'opus', 'run_in_background': True}, 'Async agent launched. agentId: a1')
         c.io(testo, 50000, *strumenti)
-        _, fermate = c.scatta(self.nome, 'Stop', stop_hook_active=False, last_assistant_message=testo)
+        _, fermate = c.scatta(self.nome, 'Stop', stop_hook_active=False, last_assistant_message=testo, **altro)
         if fermate:
             _, ancora = c.scatta(self.nome, 'Stop', stop_hook_active=True, last_assistant_message=testo)
             for x in ancora:
                 self.guasto(f'fermato due volte di fila da {x}')
         return fermate
+
+    def sfondo(self, codice, nome, entrata, risposta):
+        self.c.riga(type='assistant', message={'role': 'assistant', 'content': [{'type': 'tool_use', 'id': codice, 'name': nome, 'input': entrata}]})
+        self.c.riga(type='user', message={'role': 'user', 'content': [{'type': 'tool_result', 'tool_use_id': codice, 'content': risposta}]})
 
     def passa(self, cosa, fermate):
         for x, p in fermate.items():
@@ -89,6 +104,21 @@ class Domanda:
         for p in pezzi:
             if p not in testo:
                 self.guasto(f'{cosa}: manca «{p}» in «{" ".join(testo.split())[:260]}»')
+
+    def intera(self, cosa, fondo, si=(), no=()):
+        """Nel fondo ci sono, con le scelte, le domande `si` e non le `no`."""
+        for n in si:
+            if not re.search(rf'DOMANDA B{n}\b', fondo) or not re.search(r'(?m)^\d+ · ', fondo):
+                self.guasto(f'{cosa}: la B{n} non è intera: Mario non la legge mai: {" ".join(fondo.split())[:220]}')
+        for n in no:
+            if re.search(rf'DOMANDA B{n}\b', fondo):
+                self.guasto(f'{cosa}: la B{n} torna intera, Mario l\'ha già')
+
+    def una_riga(self, cosa, fondo, *pezzi):
+        """Il fondo conta le domande in una riga e non le riscrive."""
+        self.vuole(f'{cosa}: il fondo conta le domande', fondo, 'Domande aperte: ', *pezzi)
+        if re.search(r'(?m)^[-\s]*1 · |DOMANDA B', fondo):
+            self.guasto(f'{cosa}: il fondo riscrive la domanda: {" ".join(fondo.split())[:200]}')
 
     def fondo(self):
         """Le righe che fine-turno.py dà da copiare in fondo al messaggio."""
@@ -144,16 +174,30 @@ def altro(d):
 
 
 def riparte(d):
+    """Fermata, domanda intera. La sveglia un avviso: Mario non ha scritto, quindi una riga col numero, non un'altra copia (B457 = 1)."""
     n = d.fatta('il colore del bottone')
     d.macchina()
-    d.finisce(f'L\'altra chat ha finito il suo pezzo.{MOTORE}')
-    d.vuole('la chat scrive ancora e la domanda non è più in fondo', d.macchina(), f'domanda ancora aperta: B{n}')
+    d.una_riga('dopo una fermata', d.fondo()[0], 'nel messaggio delle', f'B{n}')
+    d.passa('con la riga sola', d.finisce(f'L\'altra chat ha finito il suo pezzo.\n\n{d.fondo()[0]}{MOTORE}'))
+    d.senza_note('con la riga sola', d.macchina())
+
+
+def lavora(d):
+    """Mario 24/12, B457 = 1: mentre la chat lavora una riga col numero; le domande intere una volta sola, nel messaggio in cui si ferma."""
+    n, blocco = d.chiede('il colore del bottone')
+    d.passa('domanda nuova con un aiutante al lavoro', d.finisce(f'Ho lanciato un aiutante.\n\n───\n{blocco}{MOTORE}', d.nuovo_titolo, aiutante='toolu_giro1'))
+    d.macchina()
+    d.una_riga('mentre lavora', d.fondo()[0], f'quando mi fermo: B{n}')
+    cronaca = '\n'.join(f'- Pezzo {k}: ho rifatto la prova numero {k} e ho scritto il risultato nel diario del lavoro.' for k in range(1, 6))
+    d.passa('cronaca mentre lavora', d.finisce(f'✅ FATTO\n{cronaca}\n\n{d.fondo()[0]}{MOTORE}'))
+    d.vuole('la cronaca mentre lavora', d.macchina(), 'cronaca')
+    d.passa('una riga mentre lavora', d.finisce(f'Un pezzo in più è pronto, vado avanti.\n\n{d.fondo()[0]}{MOTORE}'))
+    d.senza_note('una riga mentre lavora', d.macchina(finito='toolu_giro1'))
     fondo, titolo = d.fondo()
-    testa = next((r for r in fondo.split('\n') if 'ANCORA APERTA' in r), '')
-    d.vuole('il fondo dice di cosa parla la domanda', testa, f'B{n}', 'colore del bottone')
-    d.vuole('il fondo ha le scelte', fondo, '1 · Verde', '2 · Blu')
-    d.passa('con la domanda in fondo', d.finisce(f'Nient\'altro di nuovo.\n\n{fondo}{MOTORE}', titolo))
-    d.senza_note('con la domanda in fondo', d.macchina())
+    d.vuole('alla fermata la domanda intera', fondo, f'DOMANDA B{n}', '📌 Di cosa parliamo', '1 · Verde come il marchio.', '2 · Blu scuro.', '💡 Consiglio')
+    d.passa('alla fermata', d.finisce(f'Mi fermo: l\'aiutante ha finito.\n\n{fondo}{MOTORE}', titolo))
+    d.senza_note('alla fermata', d.macchina())
+    d.una_riga('svegliata dopo la fermata', d.fondo()[0], 'nel messaggio delle', f'B{n}')
 
 
 def codice(d):
@@ -199,21 +243,85 @@ def due(d):
 
 
 def due_in_fondo(d):
-    """Una domanda nuova intera e la vecchia già in breve: quando la chat riparte da sola il fondo le tiene tutte e due, ognuna con la sua testa."""
+    """Due domande, ognuna intera nel suo messaggio di fermata: dopo, una riga sola le conta tutte e due."""
     prima = d.fatta('il colore del bottone')
     d.macchina()  # Mario non ha scritto: la domanda dopo è nuova lo stesso (falso «Domanda ripetuta» del 23/12)
-    vecchia = d.fondo()[0]
-    seconda, blocco = d.chiede('la barra di sotto', '❓ DOMANDE\nDOMANDA\n📌 Di cosa parliamo: la barra di sotto, coi cinque tasti che apri col '
-                               'pollice. Sul telefono piccolo oggi copre l\'ultima riga della lista.\n\n1 · Si nasconde quando scorri in giù.\n'
-                               '2 · Resta sempre, ma più bassa.\n\n💡 Consiglio: la 1, perché vedi una riga in più.\n')
-    d.passa('domanda nuova più la vecchia in breve', d.finisce(f'Ho guardato la barra.\n\n───\n{blocco}\n\n{vecchia}{MOTORE}', d.nuovo_titolo))
-    d.senza_note('domanda nuova più la vecchia in breve', d.macchina())
-    fondo, _ = d.fondo()
-    for n, cosa in ((seconda, 'la barra di sotto'), (prima, 'colore del bottone')):
-        d.vuole(f'il fondo ha la testa della B{n}', next((r for r in fondo.split('\n') if 'ANCORA APERTA' in r and f'B{n}' in r), ''), cosa)
+    seconda, blocco = d.chiede('la barra di sotto', BARRA)
+    d.passa('domanda nuova dopo una già fatta', d.finisce(f'Ho guardato la barra.\n\n───\n{blocco}{MOTORE}', d.nuovo_titolo))
+    d.senza_note('domanda nuova dopo una già fatta', d.macchina())
+    d.una_riga('due domande', d.fondo()[0], prima, seconda, 'Domande aperte: 2')
 
 
-PASSI = dict(zip(CASI, (nasce, senza_riga, altro, riparte, codice, lista, sparita, due, due_in_fondo)))
+def nata_dopo(d):
+    """Una domanda nata dopo la fermata: Mario non l'ha letta, alla fermata dopo torna intera, e solo lei (revisione del 24/12, scene 1a e 1b)."""
+    prima = d.fatta('il colore del bottone')
+    d.macchina()
+    seconda, _ = d.chiede('la barra di sotto', BARRA)
+    d.passa('una riga col «🔁» mentre un aiutante lavora', d.finisce(f'🔁 Rilancio la prova rossa.{MOTORE}', d.nuovo_titolo, aiutante='toolu_giro2'))
+    d.macchina(finito='toolu_giro2')
+    fondo, titolo = d.fondo()
+    d.intera('alla fermata dopo', fondo, [seconda], [prima])
+    fermate = d.finisce(f'L\'aiutante ha finito, mi fermo qui.{MOTORE}', titolo)
+    d.vuole('senza il fondo lo Stop la chiede', fermate.get('domande-chiare', ''), f'DOMANDA B{seconda}')
+
+
+def piu_di_tre(d):
+    """Cinque domande aperte: ne escono tre, e la riga dopo dice quali sono e come leggere le altre (scena 4)."""
+    d.togli('9001')
+    tutte = [d.chiede(c, f'❓ DOMANDE\nDOMANDA\n📌 Di cosa parliamo: {c}. {p}\n\n1 · {a}.\n2 · {b}.\n\n💡 Consiglio: la 1, perché {q}.\n')[0] for c, p, a, b, q in (
+        ('il colore del bottone', 'Quello in alto nella pagina.', 'Verde come il marchio', 'Blu scuro', 'si legge al sole'),
+        ('la barra di sotto', 'Copre la lista sul telefono piccolo.', 'Si nasconde scorrendo', 'Resta più bassa', 'vedi una riga in più'),
+        ('il suono degli avvisi', 'Oggi suona anche di notte.', 'Muto dalle 22', 'Suona sempre', 'non sveglia nessuno'),
+        ('la stampa del foglio', 'Oggi esce su due pagine.', 'Una pagina fitta', 'Due pagine larghe', 'si spreca meno carta'),
+        ('il nome della cartella', 'Dove finiscono le foto mandate.', 'Col giorno', 'Col numero', 'la trovi prima'))]
+    d.mario('Intanto metti la foto nuova in alto')
+    fondo, titolo = d.fondo()
+    dette = [n for n in tutte if re.search(rf'DOMANDA B{n}\b', fondo)]
+    if len(dette) != 3:
+        d.guasto(f'alla fermata le domande intere sono {len(dette)}, non 3')
+    d.finisce(f'Ho messo la foto.\n\n{fondo}{MOTORE}', titolo)
+    d.macchina()
+    d.una_riga('più di tre', d.fondo()[0], 'Domande aperte: 5', *(f'B{n}' for n in tutte))
+    detto, _, altre = d.fondo()[0].partition('scrivi «aperte»')
+    for n in tutte:
+        if (f'B{n}' in detto) != (n in dette) or (f'B{n}' in altre) == (n in dette):
+            d.guasto(f'la riga dice il falso sulla B{n}: {" ".join(d.fondo()[0].split())[:200]}')
+
+
+def non_finisce(d):
+    """Un server acceso o un promemoria lontano non fanno ripartire il lavoro: la chat è ferma e le domande vanno intere (scene 3, 3b e 15)."""
+    n = d.fatta('il colore del bottone')
+    acceso = [{'id': 'bsrv1', 'type': 'shell', 'status': 'running', 'command': 'npm run dev'}]
+    d.mario('Intanto metti la foto nuova in alto')
+    d.sfondo('toolu_srv', 'Bash', {'command': 'npm run dev', 'run_in_background': True}, 'Command running in background with ID: bsrv1')
+    d.intera('con un server acceso', d.fondo()[0], [n])
+    fermate = d.finisce(f'Ho messo la foto.{MOTORE}', background_tasks=acceso)
+    d.vuole('con un server acceso lo Stop la chiede', fermate.get('domande-chiare', ''), f'DOMANDA B{n}')
+    d.mario('Intanto guarda la PR ogni ora')
+    fra = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=60)).isoformat()
+    d.sfondo('toolu_ora', 'mcp__claude-code-remote__send_later', {'delay_minutes': 60, 'message': 'guarda la PR'}, json.dumps({'fire_at': fra, 'trigger_id': 't9'}))
+    d.intera('con un promemoria fra un\'ora', d.fondo()[0], [n])
+
+
+def nascosto(d):
+    """La domanda sta in un messaggio fermato da un controllo, poi la chat usa strumenti: l'app lo nasconde e Mario non l'ha letta (scene 10 e 11)."""
+    n, blocco = d.chiede('il colore del bottone')
+    d.finisce(f'Ho guardato i colori.\n\n───\n{blocco}{MOTORE}', d.nuovo_titolo)
+    d.c.riga(type='user', isMeta=True, message={'role': 'user', 'content': 'Stop hook feedback:\nmanca una prova'})
+    d.c.io('Lancio la prova.', 50000, ('Bash', {'command': 'python3 -I tools/test-bottone.py'}, 'ok 3 prove verdi'))
+    d.intera('dopo un messaggio nascosto', d.fondo()[0], [n])
+
+
+def finito(d):
+    """Modo «da solo» acceso e lavoro finito: la chat si ferma, lo Stop pretende la domanda (scena 2b)."""
+    n = d.fatta('il colore del bottone')
+    d.mario('continua da solo fino a quando puoi')
+    fermate = d.finisce('Ho finito.\n\nCercato: piano, Da fare, prove mancanti; resta solo lavoro che aspetta la risposta di Mario.\nLAVORO FINITO')
+    d.vuole('lavoro finito senza la domanda', fermate.get('domande-chiare', ''), f'DOMANDA B{n}')
+
+
+PASSI = dict(zip(CASI, (nasce, senza_riga, altro, riparte, codice, lista, sparita, due, due_in_fondo, lavora, nata_dopo, piu_di_tre, non_finisce,
+                       nascosto, finito)))
 
 
 def giro(g, copia, ambiente, caso, quali=CASI):

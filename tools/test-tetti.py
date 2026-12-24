@@ -15,6 +15,10 @@ for rel, tetto in kc.TETTI:
         continue  # progetto appena nato, senza quel file
     with open(file, encoding="utf-8") as f:
         ora = round(len(f.read()) / kc.CARATTERI_PER_TOKEN)
+    if ora > tetto and rel == "CLAUDE.md" and not os.path.isfile(os.path.join(RADICE, "casa", "elenco.txt")):
+        # B455: in un progetto che ospita il kit CLAUDE.md è suo: una riga per la chat (kit-aggiorna.py), il kit resta
+        print(f"AVVISO (file del progetto, non del kit) · {rel}: ~{ora} token stimati, tetto {tetto}: accorcia o sposta il «come» in una skill")
+        continue
     if ora > tetto:
         print(f"FALLITA: {rel} ha ~{ora} token stimati, tetto {tetto}: accorcia o sposta il «come» in una skill (nuova-regola)")
         sys.exit(1)

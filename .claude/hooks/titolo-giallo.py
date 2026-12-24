@@ -3,13 +3,13 @@
 deve valere sempre: valuta un hook che lo ricorda quando il turno finisce con ❓ DOMANDE o 👉 DA FARE TU»; 31/10 ~23:10:
 «Ogni cosa che aspetta Mario … diventa subito una riga nella sezione nuova «## 0. Aspetta Mario», in cima a DA-FARE»).
 
-Gialli = segno «tocca a Mario» di ogni catena (kit 30.7): 🟡 Main · 🟨 Dov'è · 💛 Scorte · ✴️ Atlante · 📒 riserva.
+Giallo = segno «tocca a Mario», con la forma del progetto, uguale per tutte le sue chat (`titoli.py`): 🟡, 🟨, 💛, 📒…
 E245 (Mario 1/11 01:45): il colore dice cosa fa la sessione ADESSO: verde finché lavora, anche con una domanda aperta;
 giallo solo quando si ferma ad aspettare Mario; all'avvio sempre verde; ripartita a lavorare dopo il giallo, subito verde.
 Se il messaggio finale ha il blocco «❓» (domande) o «👉 DA FARE TU» (passi a mano), blocca la fine del turno UNA volta
 (uscita 2, una riga su stderr) quando manca anche una sola di queste due cose:
 - in questo turno la sessione è stata rinominata (`set_session_title`): col giallo se dopo il messaggio si ferma ad
-  aspettare Mario («<giallo> <icona> <Nome> <numero> · <cosa fa>», più la notifica sul telefono, se lo strumento c'è),
+  aspettare Mario («<icona> <giallo> <Nome> r<N> · <cosa fa>», più la notifica sul telefono, se lo strumento c'è),
   col verde se continua a lavorare da sola (giro di prove, sveglia, altro lavoro);
 - `docs/DA-FARE.md` ha la sezione «## 0. Aspetta Mario» con almeno una riga con la data di oggi (ora italiana, «gg/mm») o col numero B del messaggio.
   Progetto senza `docs/DA-FARE.md`: questo controllo si salta.
@@ -507,12 +507,12 @@ def main():
     cosa = []
     if manca_titolo:
         cosa.append('rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi '
-                    'ad aspettare Mario («<icona> <giallo del progetto> <Nome> <numero> · <cosa fa>», es. «<icona> 🟡 ABC Main r46 ❓1 · '
+                    'ad aspettare Mario («<icona> <giallo del progetto> <Nome> r<N> · <cosa fa>», es. «<icona> 🟡 ABC Main r46 ❓1 · '
                     'scegli foto», più la notifica sul telefono con PushNotification, se lo strumento c\'è), col verde se continui '
                     'a lavorare da sola (E245: il colore dice cosa fai adesso)')
     if manca_riga:
         cosa.append(f'scrivi in docs/DA-FARE.md, sezione «{SEZIONE_0}» in cima, una riga per ogni cosa che aspetta Mario '
-                    f'(«- {giorno} · <segno giallo> <Nome> <numero> · <cosa deve fare Mario>», es. «🟨 Dov\'è 8»; domanda rifatta: '
+                    f'(«- {giorno} · <segno giallo> <Nome> r<N> · <cosa deve fare Mario>», es. «🟡 Dov\'è r8»; domanda rifatta: '
                     'il suo numero B nel messaggio, la data resta quella di quando è nata), poi commit e push')
     if manca_stop:
         cosa.append(f'il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga in «{SEZIONE_0}» '

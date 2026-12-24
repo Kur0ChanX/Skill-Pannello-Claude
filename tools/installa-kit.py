@@ -17,17 +17,21 @@
 # UNIRE» se il kit li ha cambiati dall'ultima volta (prima colonna di INSTALLATO.txt; riga che manca = cambiati) o se
 # sono ancora in DA-UNIRE.txt · sorveglianti (settings.json, settings.local.json, hooks/guardia*) intatti o mancanti →
 # «DA UNIRE · sì di Mario» al primo giro, scritti al giro dopo se la chat ha tolto la riga · «tolti» del manifesto
-# intatti → tolti (mai guardia.py, settings.json, .github/). TUTTO O NIENTE: con un solo «DA UNIRE» scrive soltanto
+# intatti → tolti (mai guardia.py, settings.json, .github/); non intatti: installati qui dal kit → «DA UNIRE», mai scritti
+# in INSTALLATO.txt (un avanzo) → restano e l'uscita lo dice (C24-m) · .gitattributes: in coda le righe di ATTRIBUTI
+# (avvio-check.py del kit nuovo) che mancano, le altre restano come sono. Righe «AVVISO · …» = da dire alla chat (le
+# porta kit-aggiorna.py). TUTTO O NIENTE: con un solo «DA UNIRE» scrive soltanto
 # DA-UNIRE.txt e le loro righe di INSTALLATO.txt. VERSIONE per ultima. Niente prove, commit o push (li fa l'hook).
 # Nessuna data o nome di macchina nei file scritti: due chat che installano lo stesso kit scrivono file uguali al byte.
 # .git/kit-prima/SCRITTI.txt: «S <percorso>» scritto, «T <percorso>» tolto, per OGNI file toccato, anche VERSIONE,
-# INSTALLATO.txt, DA-UNIRE.txt ed ESITO-KIT.txt (servono al commit e all'annullo). I conti della riga ESITO contano
+# INSTALLATO.txt, DA-UNIRE.txt ed ESITO-KIT.txt (servono al commit e all'annullo); accanto file/ (com'era), dopo/ (come lo
+# lascia il kit), NUOVI.txt e HEAD.txt: l'annullo toglie solo la parte del kit, le righe scritte dopo dalla chat restano (C24-t). I conti della riga ESITO contano
 # solo i file del kit, VERSIONE esclusa: un kit che cambia solo VERSIONE dà «installato … scritti=0 tolti=0».
 # Uscita: 0 a posto o installato · 1 «DA UNIRE» · 2 guasto (se aveva scritto, prima rimette tutto) · 3 fonte non
 #         raggiungibile · 5 impronta sbagliata o kit rotto · 6 sono la casa. Con --serve: 0 sì · 10 no · 3 · 6.
 # Ultima riga: ESITO <a-posto|installato|da-unire|guasto|fonte|impronta|casa> kit=<N> impronta=<x> scritti=<n> tolti=<n> da-unire=<n>
 # Prova: python3 -I tools/test-installa-kit.py
-import hashlib, json, os, re, shutil, subprocess, sys, tempfile
+import ast, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 SCARICA = os.path.join(QUI, "scarica-kit.py")
@@ -39,6 +43,8 @@ DA_UNIRE = KP + "/DA-UNIRE.txt"
 ESITO_KIT = KP + "/ESITO-KIT.txt"
 FERMO = KP + "/KIT-FERMO.txt"  # lo scrive la chat del progetto col sì di Mario; il programma non lo tocca mai
 ERRORI = "docs/ERRORI.md"
+ATTRIBUTI = ".gitattributes"
+AVVIO = ".claude/hooks/avvio-check.py"  # la fonte sola delle righe di .gitattributes: la sua ATTRIBUTI
 ESADECIMALE = re.compile(r"^[0-9a-f]{16}$")
 SI_DI_MARIO = " · sì di Mario"
 MODELLO_NUOVO = " · modello nuovo"  # manca nel progetto: il testo è in casa/modelli/<percorso>.modello della fonte
@@ -111,7 +117,7 @@ def leggi_progetto(progetto, rel):
 
 
 def sha(testo):
-    """C469 A3: impronta = primi 16 esadecimali di sha256 del testo utf-8 (come tools/fai-pacchetto.py del kit)."""
+    """C469 A3: impronta = primi 16 esadecimali di sha256 del testo utf-8 (le stesse di IMPRONTE.txt)."""
     return hashlib.sha256(testo.encode("utf-8")).hexdigest()[:16]
 
 
@@ -189,6 +195,41 @@ def scarica(base, *arg, tempo):
     except subprocess.TimeoutExpired:
         return 3, NON_RAGGIUNGIBILE + " (tempo scaduto)"
     return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def elenco_attributi(sorgente):
+    """ATTRIBUTI di avvio-check.py letta dal TESTO del kit nuovo, senza eseguirlo (il file non è ancora scritto, e un
+    programma appena scaricato non si lancia per leggere un elenco); None se non c'è o non è un elenco di righe «percorso regola»."""
+    try:
+        for nodo in ast.parse(sorgente).body:
+            if isinstance(nodo, ast.Assign) and any(isinstance(b, ast.Name) and b.id == "ATTRIBUTI" for b in nodo.targets):
+                righe = ast.literal_eval(nodo.value)
+                buone = isinstance(righe, tuple) and all(isinstance(r, str) and len(r.splitlines()) == 1 and len(r.split()) > 1
+                                                         for r in righe)
+                return righe if buone else None
+    except (SyntaxError, ValueError, TypeError):
+        pass
+    return None
+
+
+def con_attributi(attuale, voluti):
+    """→ (testo nuovo, righe aggiunte, regole del progetto lasciate). Aggiunge solo in coda; confronto a spazi normalizzati
+    come attributi_mancanti() di avvio-check.py; un percorso che ha già un altro merge resta com'è."""
+    righe = [r.split() for r in attuale.splitlines()]
+    aggiunte, altre = [], []
+    for v in voluti:
+        pezzi = v.split()
+        if pezzi in righe:
+            continue
+        sue = [r for r in righe if r[:1] == pezzi[:1] and any(a.lstrip("-!").split("=")[0] == "merge" and a not in pezzi for a in r[1:])]
+        if sue:
+            altre.append(" ".join(sue[-1]))  # in git vince l'ultima
+        else:
+            aggiunte.append(v)
+    if not aggiunte:
+        return attuale, [], altre
+    capo = "\r\n" if "\r\n" in attuale else "\n"
+    return (attuale + (capo if attuale and not attuale.endswith("\n") else "") + "".join(v + capo for v in aggiunte)), aggiunte, altre
 
 
 def elenco_da_unire(t):
@@ -271,9 +312,10 @@ def leggi_kit(base, cartella):
 
 
 def giudica(base, kit, tolti, storico):
-    """File per file → scrivere {rel: byte}, togliere [rel], unire {rel: riga}, righe {rel: (kit, puro)}, tuoi, mai."""
+    """File per file → scrivere {rel: byte}, togliere [rel], unire {rel: riga}, righe {rel: (kit, puro)}, tuoi, mai,
+    avvisi (righe per la chat)."""
     inst, prima = installato(base), elenco_da_unire(leggi_progetto(base, DA_UNIRE))
-    g = {"inst": inst, "scrivere": {}, "togliere": [], "unire": {}, "righe": {}, "tuoi": [], "mai": []}
+    g = {"inst": inst, "scrivere": {}, "togliere": [], "unire": {}, "righe": {}, "tuoi": [], "mai": [], "avvisi": []}
 
     def unisci(rel, riga, colonna):
         g["unire"][rel] = riga
@@ -337,12 +379,34 @@ def giudica(base, kit, tolti, storico):
                 g["togliere"].append(rel)
         elif annunciato:
             g["tuoi"].append(rel)
+        elif rel not in inst:  # un avanzo che questo programma non ha mai messo qui: non ferma il kit, non si cancella, si dice
+            g["avvisi"].append(f"avanzo non tolto: {rel} (il kit non lo porta più e non è una copia esatta di un suo testo: "
+                               "guardalo, e se non serve toglilo tu)")
         else:
             unisci(rel, rel, (TOLTO, "-"))
     for rel, riga in prima.items():  # in elenco ma né nel kit né nei tolti: resta, finché la chat non toglie la riga
         if rel == VERSIONE or (rel not in kit and rel not in tolti):
             g["unire"][rel] = riga
+    if not g["unire"] and AVVIO in kit:
+        attributi(base, kit, g)
     return g
+
+
+def attributi(base, kit, g):
+    """Le righe di .gitattributes che mancano entrano fra i file da scrivere: stesso commit del kit, stesso annullo."""
+    voluti = elenco_attributi(testo(kit[AVVIO][1]))
+    if voluti is None:
+        g["avvisi"].append(f"{ATTRIBUTI}: elenco delle righe non letto da {AVVIO} del kit nuovo, file non controllato")
+        return
+    ora = (g["scrivere"].get(ATTRIBUTI) or leggi_b(base, ATTRIBUTI) or b"").decode("utf-8", "surrogateescape")
+    nuovo, aggiunte, altre = con_attributi(ora, voluti)
+    if aggiunte:
+        g["scrivere"][ATTRIBUTI] = nuovo.encode("utf-8", "surrogateescape")
+        quante = "aggiunta 1 riga" if len(aggiunte) == 1 else f"aggiunte {len(aggiunte)} righe"
+        g["avvisi"].append(f"{ATTRIBUTI}: {quante}: " + " · ".join(aggiunte))
+    if altre:
+        g["avvisi"].append(f"{ATTRIBUTI}: lasciata la regola di questo progetto, diversa da quella del kit: "
+                           + " · ".join(f"«{r}»" for r in altre))
 
 
 def dentro(base, rel):
@@ -353,10 +417,21 @@ def dentro(base, rel):
 
 
 def metti(base, rel, dati):
-    p = dentro(base, rel)
+    """Scrive il file tutto o niente: prima intero dentro .git, poi al suo posto in un colpo. Chi muore a metà lascia il file di
+    prima e nel progetto nessun avanzo (C24-t)."""
+    p = os.path.realpath(dentro(base, rel))
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, "wb") as f:
+    intero = cartella_prima(base) + "-scrive"
+    with open(intero, "wb") as f:
         f.write(dati)
+    if os.path.isfile(p):
+        shutil.copymode(p, intero)
+    try:
+        os.replace(intero, p)
+    except OSError:  # .git su un altro disco: lì il colpo solo non si può
+        with open(p, "wb") as f:
+            f.write(dati)
+        os.remove(intero)
 
 
 def togli(base, rel):
@@ -370,38 +445,89 @@ def togli(base, rel):
 
 
 def rimetti(base, kp):
-    """Ogni riga di SCRITTI.txt: non c'è la copia (file nuovo) → tolto; c'è → rimessa uguale al byte. Prima tutti i
-    nuovi, poi le copie: così torna com'era anche un file diventato cartella, o una cartella diventata file."""
+    """Torna com'era ogni file di SCRITTI.txt, ma solo per la parte scritta dal kit: le prove durano minuti e intanto la chat lavora
+    (C24-t, giro «arrivo nei progetti» del 24/12: righe della chat perse). Uguale a come l'ha lasciato il kit → quello di prima
+    (nuovo → tolto); toccato dopo → si toglie solo il cambio del kit; se non si può resta com'è. → (quanti, file rimasti).
+    Prima tutti i nuovi, poi le copie: così torna com'era anche un file diventato cartella, o una cartella diventata file."""
     with open(os.path.join(kp, "SCRITTI.txt"), encoding="utf-8") as f:
-        righe = [r.split(" ", 1)[1] for r in f.read().splitlines() if r[:2] in ("S ", "T ")]
-    righe = [rel for rel in righe if sicuro(rel)]
-    for rel in righe:
-        if not os.path.isfile(os.path.join(kp, "file", rel)) and os.path.isfile(dentro(base, rel)):
-            togli(base, rel)
-    for rel in righe:
-        copia, dove = os.path.join(kp, "file", rel), dentro(base, rel)
+        righe = [(r[0], r[2:]) for r in f.read().splitlines() if r[:2] in ("S ", "T ")]
+    nuovi = leggi_b(kp, "NUOVI.txt")
+    vecchie = nuovi is None  # copie fatte da un programma di prima del 24/12: senza copia = nuovo, e ciò che c'è l'ha scritto il kit
+    nuovi = {rel for _, rel in righe if leggi_b(os.path.join(kp, "file"), rel) is None} if vecchie else set(nuovi.decode("utf-8").splitlines())
+    restano, copie = [], []
+    for azione, rel in righe:
+        if not sicuro(rel):
+            continue
+        prima, dopo, ora = leggi_b(os.path.join(kp, "file"), rel), leggi_b(os.path.join(kp, "dopo"), rel), leggi_b(base, rel)
+        dopo = ora if vecchie else dopo
+        if ora == prima and (prima is not None or rel in nuovi):
+            continue
+        if prima is None and rel not in nuovi:
+            restano.append(rel)  # c'era e la copia non c'è più: meglio il file del kit che nessun file
+        elif ora == dopo or rel == ESITO_KIT:  # la riga dell'esito la scrive l'annullo stesso: se muore lì e si rifà, non è della chat
+            if prima is None:
+                togli(base, rel)
+            else:
+                copie.append((rel, prima))
+        else:
+            unito = senza_kit(kp, ora, dopo, prima)
+            if unito is None:
+                restano.append(rel)
+            else:
+                copie.append((rel, unito))
+    for rel, dati in copie:
+        metti(base, rel, dati)
+        copia = os.path.join(kp, "file", rel)
         if os.path.isfile(copia):
-            os.makedirs(os.path.dirname(dove), exist_ok=True)
-            shutil.copy2(copia, dove)
-    return len(righe)
+            shutil.copymode(copia, dentro(base, rel))
+    return len(righe) - len(restano), restano
+
+
+def senza_kit(kp, ora, dopo, prima):
+    """Il file di adesso senza il cambio del kit (da `dopo` torna a `prima`), con le righe della chat; None = non si può."""
+    if None in (ora, dopo, prima):
+        return None
+    nomi = [os.path.join(kp, x) for x in ("ora.tmp", "dopo.tmp", "prima.tmp")]
+    for nome, dati in zip(nomi, (ora, dopo, prima)):
+        with open(nome, "wb") as f:
+            f.write(dati)
+    r = subprocess.run(["git", "merge-file", "-p", *nomi], capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def butta_copie(kp):
+    """Via le copie. Prima il nome, poi i file: con SCRITTI.txt al suo posto le copie ci sono tutte, sempre (C24-t)."""
+    via = kp + "-via"
+    shutil.rmtree(via, ignore_errors=True)
+    if os.path.isdir(kp):
+        os.replace(kp, via)
+        shutil.rmtree(via, ignore_errors=True)
 
 
 def scrivi_tutto(base, cambi, kit_riga):
     """Copie in .git/kit-prima/ e SCRITTI.txt PRIMA di scrivere; un errore a metà → tutto rimesso, poi rilanciato."""
     kp = cartella_prima(base)
-    if os.path.isdir(kp):
-        shutil.rmtree(kp)  # le copie sono dell'ULTIMA scrittura
+    butta_copie(kp)  # le copie sono dell'ULTIMA scrittura
     os.makedirs(os.path.join(kp, "file"))
-    for _, rel, _ in cambi:
+    nuovi = []
+    for _, rel, dati in cambi:
         dove = dentro(base, rel)
         if os.path.isfile(dove):
             copia = os.path.join(kp, "file", rel)
             os.makedirs(os.path.dirname(copia), exist_ok=True)
             shutil.copy2(dove, copia)
-    with open(os.path.join(kp, "KIT.txt"), "w", encoding="utf-8") as f:
-        f.write(kit_riga + "\n")
-    with open(os.path.join(kp, "SCRITTI.txt"), "w", encoding="utf-8") as f:
-        f.write("".join(f"{a} {rel}\n" for a, rel, _ in cambi))
+        else:
+            nuovi.append(rel)
+        if dati is not None:  # come lo lascia il kit: chi annulla riconosce ciò che ha scritto la chat dopo
+            dopo = os.path.join(kp, "dopo", rel)
+            os.makedirs(os.path.dirname(dopo), exist_ok=True)
+            with open(dopo, "wb") as f:
+                f.write(dati)
+    adesso = subprocess.run(["git", "-C", base, "rev-parse", "-q", "--verify", "HEAD"], capture_output=True, text=True).stdout.strip()
+    for nome, testo_file in (("KIT.txt", kit_riga + "\n"), ("NUOVI.txt", "".join(r + "\n" for r in nuovi)), ("HEAD.txt", adesso + "\n"),
+                             ("SCRITTI.txt", "".join(f"{a} {rel}\n" for a, rel, _ in cambi))):  # per ultimo: da qui si può annullare
+        with open(os.path.join(kp, nome), "w", encoding="utf-8") as f:
+            f.write(testo_file)
     try:
         for azione, rel, _ in cambi:  # prima si toglie: un file tolto può lasciare il posto a una cartella nuova
             if azione == "T":
@@ -412,7 +538,7 @@ def scrivi_tutto(base, cambi, kit_riga):
     except Exception:
         try:
             rimetti(base, kp)
-            shutil.rmtree(kp)
+            butta_copie(kp)
         except Exception:
             pass  # le copie restano: --annulla le rimette
         raise
@@ -457,6 +583,8 @@ def esegui(base, n, imp, kit, g, prova):
     farei = "farei: " if prova else ""
     for rel in g["mai"]:
         print(f"non tolto: {rel} (guardia e divieti restano sempre nel progetto)")
+    for riga in g["avvisi"]:
+        print(f"AVVISO · {farei}{riga}")
     if g["unire"]:
         righe = {**g["inst"], **g["righe"]}
         nuovo_du = f"# Kit {n} · impronta {imp}\n" + "".join(g["unire"][r] + "\n" for r in sorted(g["unire"]))
@@ -510,16 +638,19 @@ def annulla(base, perche, riprova=False):
         return 0
     with open(os.path.join(kp, "KIT.txt"), encoding="utf-8") as f:
         kit_riga = f.read().strip()
-    n = rimetti(base, kp)
+    n, restano = rimetti(base, kp)
+    for rel in restano:
+        print(f"RESTA · {rel}")
+    perche = " ".join(perche.split())  # porta la riga rossa di una prova: ESITO-KIT.txt ha una riga per kit
     if riprova:
-        shutil.rmtree(kp)
+        butta_copie(kp)
         print(f"Annullato: {n} file rimessi com'erano; {kit_riga} resta da installare.")
         return 0
     riga = f"{kit_riga} · annullato: prove rosse" + (f" ({perche})" if perche else "")
     vecchio = leggi_progetto(base, ESITO_KIT) or ""
     if riga not in vecchio.splitlines():
         metti(base, ESITO_KIT, (vecchio + ("\n" if vecchio and not vecchio.endswith("\n") else "") + riga + "\n").encode("utf-8"))
-    shutil.rmtree(kp)
+    butta_copie(kp)
     print(f"Annullato: {n} file rimessi com'erano; in {ESITO_KIT}: «{riga}».")
     return 0
 

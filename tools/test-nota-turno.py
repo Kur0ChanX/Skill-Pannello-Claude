@@ -129,52 +129,29 @@ os.remove(NOTE)
 c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, FERMO, USATO, *detto, SVEGLIA, *detto])
 controlla(os.path.exists(NOTE), "riscritto e poi ripetuto alla sveglia: doppione", err)
 os.remove(NOTE)
-# C20 (Mario 22/12 «la domanda mi interessa in fondo alla pagina»): domanda aperta e la chat scrive ancora → in breve, in fondo
-GIT, FARE = os.path.join(P, ".git"), os.path.join(P, "docs", "DA-FARE.md")
-prima_fare = open(FARE, encoding="utf-8").read() if os.path.exists(FARE) else None
-os.makedirs(os.path.dirname(FARE), exist_ok=True)
-open(FARE, "w", encoding="utf-8").write("## 0. Aspetta Mario\n- 22/12 · 🛑 · 📒 Prova r1 · 📮 B16 · ❓ C2, Pubblico?\n- 22/12 · 📒 Prova r1 · 📮 B15 · ❓ C2, In fondo?\n")
-if not os.path.exists(os.path.join(GIT, "scorta-msg.md")):
-    open(os.path.join(GIT, "scorta-msg.md"), "w").write("vai")
-SEGNO = os.path.getmtime(os.path.join(GIT, "scorta-msg.md"))
-CHIESTA = ("❓ **DOMANDE**\n**DOMANDA B16 🛑 · Pubblico il pannello con le domande da toccare?**\n📌 È la colonna Sessioni sul computer.\n"
-           "- **1 · Sì, pubblicalo (consiglio).** Pro: arriva da solo ovunque. Contro: una freccetta in più.\n- **2 · Prima cambia qualcosa.** Contro: resta quello di oggi.\n\n"
-           "**DOMANDA B15 · 🔁 te la ripropongo**\n📌 Di cosa parliamo: dove vuoi la domanda.\n21 · In fondo 👍 si vede 👎 torna\n22 · Una volta\n\n**DOMANDA B14 · Già risposta?**\n31 · Sì\n")
-json.dump({"testo": CHIESTA, "segno": SEGNO}, open(os.path.join(GIT, "domande-ultime.json"), "w"))
-s = importlib.util.spec_from_file_location("nt_c20", os.path.join(QUI, "..", ".claude", "hooks", "nota-turno.py"))
+# C24-n (Mario 24/12, B457 = 1): mentre la chat lavora e Mario non scrive basta una riga; il riassunto nel messaggio in cui si ferma
+LUNGO = "✅ FATTO\n" + "\n".join(f"- Pezzo {k}: ho rifatto la prova {k} con il conto nuovo e l'ho scritta nel diario." for k in "ABCDE")
+AIUTANTE = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_a1", "name": "Agent", "input": {"prompt": "x", "run_in_background": True}}]}}
+CONTO = "\n\n📮 Domande aperte: 2 (B15, B16) · intere quando mi fermo\n\n⚙️ Motore: resta"
+def cronaca(testo, *extra):
+    if os.path.exists(NOTE):
+        os.remove(NOTE)
+    c, out, err = lancia("nota-turno", testo, "stop", extra=list(extra))
+    assert c == 0, err
+    return os.path.exists(NOTE) and "cronaca" in open(NOTE, encoding="utf-8").read()
+controlla(cronaca(LUNGO + CONTO, *detto, SVEGLIA, AIUTANTE), "svegliata, un aiutante al lavoro, cinque righe: nota")
+controlla(cronaca("Pezzo finito. " + "Ho rifatto tutte le prove della parte toccata. " * 14 + CONTO, *detto, SVEGLIA, AIUTANTE), "una riga sola ma lunghissima: nota")
+controlla(not cronaca("Pezzo finito e provato, vado avanti col prossimo della coda." + CONTO, *detto, SVEGLIA, AIUTANTE), "una riga e il conto: niente nota")
+controlla(not cronaca(LUNGO, *detto, SVEGLIA), "niente la fa ripartire, è la fermata: il riassunto lungo va bene")
+controlla(not cronaca(LUNGO, AIUTANTE), "risponde a Mario: lungo va bene, anche con un aiutante al lavoro")
+controlla(not cronaca("Ho finito il pezzo.\n\n───\n❓ DOMANDE\nDOMANDA B16\n📌 Di cosa parliamo: " + "parola lunga " * 60 + "\n1 · Verde\n2 · Blu" + CONTO, *detto, SVEGLIA, AIUTANTE),
+          "una domanda nuova non conta come cronaca")
+s = importlib.util.spec_from_file_location("nt_c24", os.path.join(QUI, "..", ".claude", "hooks", "nota-turno.py"))
 nt = importlib.util.module_from_spec(s)
 s.loader.exec_module(nt)
-BREVE = ("**🔁 ANCORA APERTA · B16 · Pubblico il pannello con le domande da toccare?**\n- 1 · Sì, pubblicalo (consiglio)\n- 2 · Prima cambia qualcosa\n\n"
-         "**🔁 ANCORA APERTA · B15 · dove vuoi la domanda.**\n- 21 · In fondo\n- 22 · Una volta")
-controlla(nt.ancora_aperte(GIT, P) == BREVE, "in breve: stessi numeri, senza pro e contro, senza quella già risposta", nt.ancora_aperte(GIT, P))
-json.dump({"testo": CHIESTA.replace("**DOMANDA B16 🛑 · Pubblico il pannello con le domande da toccare?**",
-           "**DOMANDA B16** (non è nella pagina «Da fare»: qui lo strumento manca)"), "segno": SEGNO}, open(os.path.join(GIT, "domande-ultime.json"), "w"))
-controlla("B16 · È la colonna Sessioni sul computer" in nt.ancora_aperte(GIT, P), "in fondo c'è di cosa parla, non «non è nella pagina»", nt.ancora_aperte(GIT, P))
-json.dump({"testo": CHIESTA, "segno": SEGNO}, open(os.path.join(GIT, "domande-ultime.json"), "w"))
-# 23/12: due domande aperte, la seconda già in forma breve: perdeva la testa e le sue scelte sembravano della prima
-DUE = ("❓ DOMANDE\n\nDOMANDA B16\n📌 Di cosa parliamo: " + "parola " * 20 + "fine.\n\n1 · Verde.\n2 · Blu.\n\n💡 Consiglio: la 2, perché si vede.\n\n"
-       "**🔁 ANCORA APERTA · B15 · dove vuoi la domanda**\n- 1 · In fondo (consiglio)\n- 2 · Una volta\n")
-json.dump({"testo": DUE, "segno": SEGNO}, open(os.path.join(GIT, "domande-ultime.json"), "w"))
-controlla(nt.ancora_aperte(GIT, P) == "**🔁 ANCORA APERTA · B16 · " + "parola " * 14 + "parola…**\n- 1 · Verde\n- 2 · Blu (consiglio)\n\n"
-          "**🔁 ANCORA APERTA · B15 · dove vuoi la domanda**\n- 1 · In fondo (consiglio)\n- 2 · Una volta",
-          "due domande, una già in breve: ognuna con la sua testa e il suo consiglio", nt.ancora_aperte(GIT, P))
-json.dump({"testo": CHIESTA, "segno": SEGNO}, open(os.path.join(GIT, "domande-ultime.json"), "w"))
-NUOVO = "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri."
-c, out, err = lancia("nota-turno", NUOVO + "\n\n───\n⚠️ Aspettano te: 1\n- Prova r1 · B16 · Pubblico · è in questa chat", "stop", extra=[*detto, SVEGLIA])
-controlla(c == 0 and "domanda-in-fondo" in open(NOTE).read() and "B16, B15" in open(NOTE).read(), "manca in fondo: nota (la lista non basta), mai un fermo", err)
-os.remove(NOTE)
-c, out, err = lancia("nota-turno", NUOVO + "\n\n───\n" + BREVE + "\n\n⚙️ Motore: resta", "stop",
-                     extra=[{"type": "assistant", "message": {"content": [{"type": "text", "text": NUOVO.replace("altra app", "app di prima") + "\n\n" + BREVE}]}}, SVEGLIA])
-controlla("ANCORA APERTA" not in "".join(nt.righe_piene(NUOVO + "\n\n" + BREVE)) and nt.righe_piene(BREVE) == [], "la forma breve non conta come doppione", err)
+controlla(nt.righe_piene(CONTO) == [], "la riga che conta le domande non è un doppione", nt.righe_piene(CONTO))
 if os.path.exists(NOTE):
     os.remove(NOTE)
-os.utime(os.path.join(GIT, "scorta-msg.md"), (SEGNO + 5, SEGNO + 5))
-controlla(nt.ancora_aperte(GIT, P) == "", "Mario ha scritto dopo la domanda: niente forma breve", nt.ancora_aperte(GIT, P))
-os.remove(os.path.join(GIT, "domande-ultime.json"))
-if prima_fare is None:
-    os.remove(FARE)
-else:
-    open(FARE, "w", encoding="utf-8").write(prima_fare)
 
 with open(NOTE, "w") as f:
     f.write("{rotto")

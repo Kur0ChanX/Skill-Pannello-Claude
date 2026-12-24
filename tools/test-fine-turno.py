@@ -159,17 +159,40 @@ SVEGLIATA = [{"type": "assistant", "message": {"content": [{"type": "text", "tex
 c, out, err = lancia(voci=SVEGLIATA)
 controlla("GIÀ DETTO" in out and "- Il ponte con l'app della Spa è in coda" in out and "Aspettano te" not in out,
           "svegliata da un'altra chat: dice cosa è già detto, niente fondo", out + err)
-# C20 (Mario 22/12): domanda aperta, la chat scrive ancora → il fondo la riporta in breve
-ULTIME = os.path.join(P, ".git", "domande-ultime.json")
-json.dump({"testo": "❓ DOMANDE\n**DOMANDA B9 · Che colore?**\n1 · Blu Pro: si vede\n2 · Rosso", "segno": 1000.0}, open(ULTIME, "w"))
-RIVISTA = os.path.join(P, ".git", "riproposta-vista.json")
-json.dump({"segno": 1000.0}, open(RIVISTA, "w"))
-c, out, err = lancia(voci=SVEGLIATA)
-controlla(out.rstrip().endswith("**🔁 ANCORA APERTA · B9 · Che colore?**\n- 1 · Blu\n- 2 · Rosso"), "domanda aperta: in breve, per ultima", out + err)
+# C24-n (Mario 24/12, B457 = 1): domanda già intera in una fermata, la chat scrive ancora → una riga col numero e l'ora
+def detta(testo):
+    return [{"type": "assistant", "timestamp": "2026-12-24T07:30:00Z", "message": {"content": [{"type": "text", "text": testo}]}}, SVEGLIATA[1]]
+
+
+B9 = "❓ DOMANDE\n**DOMANDA B9 · Che colore?**\n1 · Blu Pro: si vede\n2 · Rosso"
+c, out, err = lancia(voci=detta(B9))
+controlla(out.rstrip().endswith("📮 Domande aperte: 1 · nel messaggio delle 08:30: B9") and "1 · Blu" not in out, "domanda già detta: una riga, per ultima", out + err)
 c, out, err = lancia()
-controlla("ANCORA APERTA" not in out, "primo messaggio dopo Mario: la domanda intera, non la breve", out + err)
-os.remove(ULTIME)
-os.remove(RIVISTA)
+controlla("📮 Domande aperte" not in out and "DOMANDA B9" in out, "primo messaggio dopo Mario: la domanda intera, non il conto", out + err)
+c, out, err = lancia(voci=[detta(B9)[0], {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {}}]}}, SVEGLIATA[1]])
+controlla("DOMANDA B9" in out and "nel messaggio delle" not in out, "scritta in un messaggio coperto dagli strumenti: Mario non l'ha vista, torna intera", out + err)
+aspetta(NUOVA, f"- {OGGI} · 📒 Prova r1 · 📮 B14 · ❓ la seconda: 1 · Sì · 2 · No")
+os.makedirs(os.path.join(P, "docs", "domande"), exist_ok=True)
+VECCHIA = os.path.join(P, "docs", "domande", "B14.txt")
+open(VECCHIA, "w").write("DOMANDA B14\n📌 Di cosa parliamo: la seconda.\n1 · Sì\n2 · No\n")
+os.utime(VECCHIA, (900, 900))
+salva()
+c, out, err = lancia(voci=detta(B9))
+controlla("DOMANDA B" not in out and "nel messaggio delle 08:30: B9 · per leggerle scrivi «aperte»: B14" in out, "più domande di quante ne stanno: la riga dice dove sono le altre", out + err)
+os.utime(VECCHIA, (1100, 1100))
+c, out, err = lancia(voci=detta(B9))
+controlla("DOMANDA B14" in out and "DOMANDA B9" not in out and "nel messaggio delle 08:30: B9" in out, "nata dopo l'ultima fermata: torna intera solo lei", out + err)
+aspetta(NUOVA)
+salva()
+ORA = datetime.datetime.now(datetime.timezone.utc).isoformat()
+AIUTANTE = {"type": "assistant", "timestamp": ORA, "message": {"content": [{"type": "tool_use", "id": "toolu_a1", "name": "Agent", "input": {"prompt": "x", "run_in_background": True}}]}}
+SERVER = {"type": "assistant", "timestamp": ORA, "message": {"content": [{"type": "tool_use", "id": "toolu_s1", "name": "Bash", "input": {"command": "npm run dev", "run_in_background": True}}]}}
+SVEGLIA = {"type": "assistant", "timestamp": ORA, "message": {"content": [{"type": "tool_use", "id": "S1", "name": "mcp__claude-code-remote__send_later", "input": {"delay_minutes": 50}}]}}
+c, out, err = lancia(voci=[AIUTANTE])
+controlla(out.rstrip().endswith("· quando mi fermo: B9") and "Aspettano te" not in out and "DOMANDA B" not in out, "un aiutante al lavoro: solo il conto", out + err)
+for voce, nome in ((SERVER, "un server acceso non sveglia nessuno"), (SVEGLIA, "un promemoria a modo spento")):
+    c, out, err = lancia(voci=[voce])
+    controlla("DOMANDA B9" in out and "quando mi fermo" not in out, f"{nome}: è una fermata, la domanda va intera", out + err)
 os.utime(MSG, (2000, 2000))
 c, out, err = lancia(voci=[*SVEGLIATA, {"type": "user", "message": {"role": "user", "content": "e poi?"}}])
 controlla("GIÀ DETTO" not in out and "⚠️ Aspettano te: 1 (le stesse di prima)" in out and "- " not in out[out.index("⚠️ Aspettano te"):],
@@ -207,8 +230,7 @@ controlla("📋 Piano di lavoro: 1 aperte (1 in coda) (le stesse di prima)" in o
 aspetta(NUOVA)
 salva()
 GIALLO_SUO = "📒 🧩 Prova r1 ❓1 · lavoro"
-json.dump({"segno": os.path.getmtime(MSG)}, open(RIVISTA, "w"))  # la domanda Mario l'ha già davanti: è il messaggio dopo
-c, out, err = lancia(titolo=GIALLO_SUO)
+c, out, err = lancia(titolo=GIALLO_SUO, voci=detta(B9))  # la domanda Mario l'ha già davanti: è il messaggio dopo
 controlla("TITOLO" not in out, "titolo già giallo con la domanda aperta: niente da cambiare", out + err)
 os.environ["TITOLO_GIALLO_STATO"] = os.path.join(T, "stato")
 os.makedirs(os.environ["TITOLO_GIALLO_STATO"])
@@ -222,7 +244,6 @@ aspetta()
 salva()
 c, out, err = lancia(titolo="📒 🧩 Prova r1 ❓1 · lavoro")
 controlla("TITOLO (set_session_title): 📗 🧩 Prova r1 · lavoro" in out, "niente aspetta più Mario: titolo verde", out + err)
-os.remove(RIVISTA)
 c, out, err = lancia(titolo="🔴 🧩 Prova r1 · chiusa")
 controlla("TITOLO" not in out, "chat chiusa: niente titolo", out + err)
 print(f"OK fine-turno: {ok_n} controlli")

@@ -24,7 +24,7 @@ Quattro posti per le prove, ognuno con la sua bravura e i suoi limiti. GitHub no
 - Un giro fuori rosso: prima la prova rossa nel contenitore, mai rilanciare alla cieca (E22).
 
 ## Oltre 2000 minuti di GitHub
-- Oltre 2000 nessuna prova sui computer di GitHub fino al 1° (un giro partito lì lo annullo appena lo vedo); Blacksmith e contenitore vanno avanti (E160). Tetto «Budgets and alerts» di Actions: 0 $ (Mario #295: «poi non più a pagamento tanto c'è black in supporto»; il passo è di Mario, M18; finché la pagina dice 11 $, oltre 2000 GitHub paga ~0,006 $ al minuto fino a 11 $, foto `archivio/sessione-295/`). Al tetto si fermano anche pubblicazione e anteprima: la riserva per pubblicazioni e anteprime non si tocca mai.
+- Oltre 2000 nessuna prova sui computer di GitHub fino al 1° (un giro partito lì lo annullo appena lo vedo); Blacksmith e contenitore vanno avanti (E160). Tetto «Budgets and alerts» di Actions: 0 $ (Mario #295: «poi non più a pagamento tanto c'è black in supporto»). Al tetto si fermano anche pubblicazione e anteprima: la riserva per pubblicazioni e anteprime non si tocca mai.
 - Carta (E528, C535): dal 24/11 sull'organizzazione NESSUNA carta (Mario: «non voglio più niente a pagamento»); tetto 0 $. Senza carta GitHub non addebita nulla: a 2000 minuti i giri lì si fermano fino al 1°. Se un giorno si paga un mese: la fattura arriva a fine ciclo (il 20 del mese dopo); la carta si toglie solo dopo «Last payment … successful».
 - Avviso dei minuti oltre 2000: **una riga sola, una volta al giorno** (prima risposta della giornata), e di nuovo solo se scelgo un giro che costa soldi. Mai in testa a ogni messaggio (Mario #296: «questo è spam», E163).
 - Sotto 2000: nessuna domanda e nessun avviso.

@@ -136,4 +136,4 @@ print(f'Mese {mese}: {len(giri)} giri. GitHub: circa {usati} minuti su {TOTALE} 
       f'Azzeramento il 1° del mese prossimo: mancano {giorni} giorni.')
 print('Dove (GitHub): ' + ' · '.join(f'{k} {v}' for k, v in per_tipo.most_common(5) if v))
 if usati > TOTALE:
-    print(f'ALLARME: oltre {TOTALE} su GitHub: le prove solo su Blacksmith o in locale (skill minuti-github), avviso rosso in testa ai messaggi.')
+    print(f'ALLARME: oltre {TOTALE} su GitHub: le prove solo su Blacksmith o in locale (skill minuti-github); a Mario una riga sola, una volta al giorno.')

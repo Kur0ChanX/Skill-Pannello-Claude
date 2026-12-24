@@ -732,7 +732,7 @@ def controlla_scorta(mia=""):
         avvisi.append(f"Scorte di altre catene non guardate: {altre_catene} (la tua catena «{catena['nome']}» è in docs/CHI-FA-COSA.md; "
                       "non si uniscono, E97; le elenca la Bacheca del mattino).")
     if vecchie:
-        avvisi.append(f"Scorte di sessioni ferme da più di {SCORTE_GIORNI} giorni non guardate: {vecchie} (pulizia mensile).")
+        avvisi.append(f"Scorte di sessioni ferme da più di {SCORTE_GIORNI} giorni non guardate: {vecchie} (le guarda il giro notturno «Pulisci le scorte»).")
     # C469 L5 (kit 38.31): niente pulizia delle scorte all'avvio (dal contenitore GitHub la rifiuta): la fa ogni notte «Pulisci le scorte».
     if non_guardate:
         elenco = ", ".join(non_guardate[:3]) + (f" e altre {len(non_guardate) - 3}" if len(non_guardate) > 3 else "")
@@ -856,16 +856,16 @@ def aspetta_mario(riavvio=False):
         return (f"🛑 DECISIVE (C422): {len(stop)}: " + " | ".join(stop[:5]) + ". " if stop else "") + testa
     testa = (f"ASPETTA MARIO (C369, skill `domande`): {len(righe)} righe in «## 0. Aspetta Mario» di docs/DA-FARE.md "
              f"(Main: {principale}; altre catene: {len(righe) - principale}"
-             + (f"; 🔎 Da provare: {controlli}, controlli e non domande: fuori da « ❓N» e dalla lista, nel blocco solo il loro conto, C561"
-                if controlli else "") + "): titolo VERDE della tua catena, « ❓N» solo per righe di domande con il TUO numero di sessione "
-             "(appena aperta: niente «❓»; C454, B48, E245); in fondo a ogni messaggio il blocco «⚠️ Aspettano te: N» (tutte le righe della tua catena, poi le altre a turno fino a 3), stampato da `python3 -I .claude/hooks/avvio-check.py --aspettano <tua catena>` (skill `domande`) "
-             "(C347, E179, C469); la domanda intera quando Mario scrive, una per messaggio con foto e video (E240, E247): "
+             + (f"; 🔎 Da provare: {controlli}, controlli e non domande: li faccio io, mai in chat, neanche il conto (B363)"
+                if controlli else "") + "): titolo VERDE della tua catena, « ❓N» = tutte le righe aperte della tua catena, "
+             "anche appena aperta (B363); il blocco «⚠️ Aspettano te: N» una volta per ogni messaggio di Mario, come lo dà `python3 -I tools/fine-turno.py` (skill `domande`) "
+             "(C347, E179, C469); le domande intere quando ti fermi, fino a 3, con foto e video (E240, E247): "
              + " | ".join(r.strip()[2:][:160] for r in righe[:8]) + ". " if righe else
              "ASPETTA MARIO (C369): nessuna riga in «## 0. Aspetta Mario» di docs/DA-FARE.md: titolo verde della tua catena. ")
     stop = [r.strip()[2:][:120] for r in righe if "🛑" in r]
     if stop:
         # C422 (Mario 02/11): le domande decisive si ricordano PER PRIME e nessuno ci lavora sopra prima della risposta.
-        testa = (f"🛑 DECISIVE (C422): {len(stop)} domande decisive aspettano Mario: ricordale PER PRIME nel blocco «⚠️ Aspettano te», una riga ciascuna (non nel «❓», E632); nel «❓» solo la prima, intera, con la foto; "
+        testa = (f"🛑 DECISIVE (C422): {len(stop)} domande decisive aspettano Mario: ricordale PER PRIME nel blocco «⚠️ Aspettano te», una riga ciascuna; nel blocco «❓ DOMANDE» vanno per prime, intere, con la foto; "
                  "niente codice che dipende dalla risposta, né sveglie che ci lavorano sopra (solo lavori indipendenti): "
                  + " | ".join(stop[:5]) + ". " + testa)
     return (testa + f"SVEGLIE (E248): prima rifai tue (send_later, una per lavoro) quelle che servono ancora, poi cancella solo "
@@ -1048,6 +1048,23 @@ def pagella_settimana():
     except OSError:
         return ""
     return "📊 Pagella della settimana: python3 -I tools/registro.py pagella"
+
+
+def freno():
+    """C25 (B453): dopo due settimane di «caos» di fila (ultima riga della storia della pagella, la scrive registro.py) la chat della
+    CASA del kit legge una riga per 7 giorni. Avviso, non blocco. Progetto ospite, dato mancante o rotto: ''."""
+    if not os.path.isfile(os.path.join(CWD or ".", "casa", "elenco.txt")):
+        return ""
+    try:
+        with open(os.path.join(CWD or ".", "docs", "misure", "pagella-storia.jsonl"), encoding="utf-8") as f:
+            ultima = json.loads([r for r in f if r.strip()][-1])
+        dal = datetime.date.fromisoformat(ultima["giorno"])
+        if ultima["bilancio"]["caos_di_fila"] is not True or not 0 <= (oggi_italiano() - dal).days < 7:
+            return ""
+    except (OSError, ValueError, LookupError, TypeError):
+        return ""
+    return (f"🧹 FRENO DEL KIT (due settimane di «caos» di fila, pagella del {dal:%d/%m}): fino al {dal + datetime.timedelta(days=6):%d/%m} nel kit solo "
+            "togliere, unire e correggere guasti; niente controlli, regole o funzioni nuove. È un avviso: se Mario chiede altro, vince lui.")
 
 
 def ripeti_avvio():
@@ -1415,6 +1432,7 @@ if __name__ == "__main__":
                        fase("piano di lavoro", piano_di_lavoro, mia, riavvio),
                        fase("risposte dell'Atlante", risposte_atlante)]
         avvisi.append(fase("pagella", pagella_settimana))  # C19 T5 P2: una volta a settimana, solo il comando
+        avvisi.append(freno())  # C25
         avvisi.append(fase("difetti dei giri", riga_difetti, difetti))
         avvisi.insert(0, frase) if riavvio else avvisi.append(frase)
         if riavvio:  # C6 01-3: le frasi fisse già dette in questa sessione non si ripetono, resta il rimando

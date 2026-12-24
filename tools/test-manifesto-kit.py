@@ -334,11 +334,25 @@ def main():
         r = lancia(radice, "--controlla")
         return True if r[0] != 2 else "la casa vera ha elenchi sbagliati: " + r[1][-300:]
     uno("24 la casa vera: --controlla non dà 2 (1 = manifesto solo vecchio va bene)", caso24)
+
+    def caso25():  # C24-m: un file che il kit ha portato e non porta più resta nei progetti finché tolti.txt non lo nomina
+        radice = os.path.dirname(QUI)
+        if not os.path.exists(os.path.join(radice, *ELENCO.split("/"))):
+            return True
+        git = lambda *a: subprocess.run(["git", "-c", "core.quotepath=off", *a], cwd=radice, capture_output=True, text=True).stdout
+        nomi = lambda t: {r.split("  ", 1)[1].strip() for r in t.splitlines() if "  " in r and not r.startswith("#")}
+        portati = set()  # solo ciò che il kit ha portato davvero: un file mai portato (installa.py della vecchia fabbrica di RVC) qui non entra
+        for c in git("log", "--format=%H", "--", ELENCO).split():
+            portati |= nomi(git("show", f"{c}:{ELENCO}"))
+        oggi, tolti = (open(os.path.join(radice, *f.split("/")), encoding="utf-8").read() for f in (ELENCO, TOLTI))
+        restano = sorted(portati - nomi(oggi) - set(tolti.split("\n")))
+        return True if not restano else f"portati dal kit in passato, né in elenco né in {TOLTI}: {', '.join(restano)}"
+    uno("25 la casa vera: ogni file uscito dal kit sta in tolti.txt", caso25)
     shutil.rmtree(CARTELLA, ignore_errors=True)
     if fallite:
         print(f"FALLITA: {len(fallite)} casi rossi")
         return 1
-    print("manifesto-kit: tutti i casi verdi (15 del piano più 11 limite)")
+    print("manifesto-kit: tutti i casi verdi (15 del piano più 12 limite)")
     return 0
 
 

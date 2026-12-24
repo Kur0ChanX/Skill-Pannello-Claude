@@ -100,15 +100,22 @@ def file_nuovo(d):
         d.guasto(f'già scritto e guardato, il commit è fermato: {perche[:160]}')
 
 
+def orologio(d):
+    """L'ora italiana; con ORA_FUTURA_ADESSO nell'ambiente del caso è quella finta, la stessa che legge l'hook (C24 A)."""
+    finta = d.c.ambiente.get('ORA_FUTURA_ADESSO')
+    return datetime.datetime.strptime(finta, '%Y-%m-%dT%H:%M') if finta else datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome'))
+
+
 def ora_futura(d):
     """Un'ora scritta a stima in un documento, dopo il commit: avviso. L'ora giusta: niente."""
-    adesso, comando = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')), {'command': 'git add -A && git commit -q -m "C900: diario"'}
+    adesso, comando = orologio(d), {'command': 'git add -A && git commit -q -m "C900: diario"'}
     for quando, atteso in ((adesso + datetime.timedelta(minutes=40), True), (adesso - datetime.timedelta(minutes=3), False)):
         d.c.scrivi(d.c.lavoro, f'# C900\n\n- {quando:%d/%m %H:%M} · fatto {d.c.parola()}\n')
         d.git('add', '-A')
-        d.git('commit', '-q', '-m', 'C900: diario')
-        detto = 'futur' in d.dopo('Bash', comando).lower()
-        if quando.date() == adesso.date() and detto != atteso:
+        d.prepara('commit', '-q', '-m', 'C900: diario')
+        # proprio quest'ora in questo file: nel commit ci sono altri file, con l'ora vera della macchina (C24 A)
+        detto = f'«{quando:%H:%M}» in {d.c.lavoro}' in d.dopo('Bash', comando)
+        if detto != atteso:
             d.guasto(f'ora {quando:%H:%M} scritta alle {adesso:%H:%M}: ' + ('nessun avviso' if atteso else 'avviso senza motivo'))
 
 
@@ -132,7 +139,7 @@ def file_vecchio(d):
     c.scrivi(rel, 'uno\n')
     c.salva('C901: base', ore_fa=2)
     qui, altra = c.copia, f'{c.copia}-{c.parola()[:6]}'
-    d.git('clone', '-q', d.git('remote', 'get-url', 'origin'), altra)
+    d.prepara('clone', '-q', d.git('remote', 'get-url', 'origin'), altra)
     c.copia = altra
     c.scrivi(rel, 'uno\ndue, dell\'altra chat\n')
     c.salva('C901: altra chat')

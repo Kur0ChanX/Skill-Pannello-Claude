@@ -36,7 +36,8 @@ _lucchetto = threading.Lock()
 _basta = threading.Event()
 # Prove lunghe per natura, col loro tetto minimo in secondi: test-pacchetto-nuovo installa il kit in un progetto
 # nuovo e ne lancia tutte le prove (~270 s da sola, di più con 3 accanto). 18/12: scaduta a 240 s, verde a parte.
-LUNGHE = {"test-pacchetto-nuovo.py": 900}
+# test-prove-nel-finto rilancia nel progetto finto ogni prova cambiata: con un pacchetto grande (78 prove, 24/12) 258 s da sola.
+LUNGHE = {"test-pacchetto-nuovo.py": 900, "test-prove-nel-finto.py": 900}
 # B451 (Mario 24/12): le prove lasciavano in giro le loro cartelle temporanee (29.811 in /tmp, disco al 98 %).
 GIRO = "giro-prove-"  # la cartella temporanea di un giro; nome corto: con un percorso lungo un browser non parte
 VECCHIA = 24 * 3600   # secondi: ferma da più di così, una cartella temporanea è di una prova finita da un pezzo
@@ -64,6 +65,15 @@ def nella_casa(radice):
     return os.path.isfile(os.path.join(radice, "casa", "elenco.txt"))
 
 
+def senza_riordino(ambiente):
+    """Il riordino automatico di git spento in ogni prova: parte in sottofondo e sposta i file mentre un'altra prova li copia
+    (C24 E). Si aggiunge una voce a quelle che l'ambiente ha già, non si riscrivono."""
+    n = ambiente.get("GIT_CONFIG_COUNT") or "0"
+    if not n.isdigit():  # storto di suo: non lo tocco
+        return {}
+    return {"GIT_CONFIG_COUNT": str(int(n) + 1), f"GIT_CONFIG_KEY_{n}": "gc.auto", f"GIT_CONFIG_VALUE_{n}": "0"}
+
+
 def lancia(percorso, tempo, radice):
     inizio = time.monotonic()
     with tempfile.TemporaryFile() as uscita:
@@ -72,6 +82,7 @@ def lancia(percorso, tempo, radice):
                              # senza la cartella del progetto vero: gli hook rotti apposta dalle prove non sporcano il suo
                              # .git/hook-guasti.log (B385), e il giro è uguale lanciato a mano o da un hook
                              env={**{k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"},
+                                  **senza_riordino(os.environ),
                                   **({"TZ": altro_giorno()} if nella_casa(radice) else {})})
         with _lucchetto:
             _vivi.add(p)
@@ -90,6 +101,7 @@ def lancia(percorso, tempo, radice):
     righe = [r.rstrip()[:LARGA] for r in testo.splitlines() if r.strip()]
     perche = f"tempo scaduto dopo {tempo} s" if scaduto else f"esce {codice}"
     return {"rossa": scaduto or codice != 0, "perche": perche, "coda": righe[-CODA:],
+            "avvisi": [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")],
             "secondi": time.monotonic() - inizio}
 
 
@@ -299,6 +311,8 @@ def main():
         print(f"ROSSA {nome} · {e['perche']}")
         for riga in e["coda"]:
             print("    " + riga)
+    for r in sorted({r for e in esiti.values() if not e["rossa"] for r in e["avvisi"]}):
+        print(r)  # B455: prova verde, ma un file di questo progetto è da sistemare
     print(f"{conta(len(esiti), 'prova', 'prove')} · {conta(len(esiti) - len(rosse), 'verde', 'verdi')} · "
           f"{conta(len(rosse), 'rossa', 'rosse')} · {round(time.monotonic() - inizio)} s ({a.insieme} alla volta)")
     if a.tempi:

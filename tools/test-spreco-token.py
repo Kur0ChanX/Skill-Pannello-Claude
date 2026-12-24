@@ -449,8 +449,17 @@ img = {"type": "image", "file": {"base64": "A" * 60_000, "type": "image/jpeg", "
 controlla(lancia("tool", sessione="u3", tool_name="Read", tool_input={"file_path": "f.jpg"}, tool_response=img)[1] == "",
           "E454: immagine piccola di pixel = niente «uscita enorme»")
 senza = {"type": "image", "file": {"base64": "A" * 60_000}}
-controlla("USCITA ENORME" in lancia("tool", sessione="u3", tool_name="Read", tool_input={"file_path": "g.jpg"}, tool_response=senza)[1],
-          "E454: immagine senza misure = conto in byte come prima")
+controlla(lancia("tool", sessione="u3", tool_name="Read", tool_input={"file_path": "g.jpg"}, tool_response=senza)[1] == "",
+          "E454: immagine senza misure = il tetto di un'immagine (4784 token), mai il base64")
+# RVC 23/12 (stessa causa di E454, nell'avviso di fine turno): nel registro la foto è {type: image, source: {data: base64}},
+# senza misure: 407 KB di PNG davano «530 KB»; qui 19 uscite «enormi» su 19 erano foto.
+foto = {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A" * 543_000}}
+for sess, dentro, voluto, nome in (
+        ("u4", [foto], False, "una foto letta nel turno non è un'uscita enorme"),
+        ("u5", [{"type": "text", "text": "x" * 60_000}, foto], True, "testo da 60 KB accanto a una foto resta un'uscita enorme")):
+    lancia("fine", BASE + [claude("i1", 60_000, strumento="Read"), esito(dentro), claude("i2", 61_000)], sessione=sess)
+    f1 = lancia("inizio", sessione=sess)[1]  # l'avviso di fine turno esce al messaggio dopo
+    controlla(("enormi" in f1) is voluto, "RVC 23/12: " + nome, f1)
 # C469: «bashEditDiff» (differenze dei file cambiati da sed -i o git rm) non lo legge Claude: niente falso allarme.
 lancia("inizio", sessione="u2")
 o5 = lancia("tool", sessione="u2", tool_name="Bash", tool_input={"command": "git rm x"},

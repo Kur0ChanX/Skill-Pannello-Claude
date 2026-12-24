@@ -521,8 +521,13 @@ controlla(p1.returncode == 0 and p1.stdout.strip() == "docs/misure/riti.json scr
           "A4: `porta` stampa una riga sola (file scritto, riga aggiunta)", p1.stdout + p1.stderr[-400:])
 controlla(stato_misure() != "", "A4 caso 5, controprova: dopo `porta` git vede docs/misure")
 # 1 · due `porta` nello stesso giorno → una riga di storia
-p2 = porta_run()
 F_RITI, F_STORIA = (os.path.join(PA4, "docs", "misure", n) for n in ("riti.json", "riti-storia.jsonl"))
+with open(F_RITI, encoding="utf-8") as f:
+    di_un_altra_chat = f.read().replace('"misura": 3', '"misura":  3', 1)  # uno spazio in più: una riscrittura lo toglierebbe
+with open(F_RITI, "w", encoding="utf-8") as f:
+    f.write(di_un_altra_chat)
+p2 = porta_run()
+controlla(open(F_RITI, encoding="utf-8").read() == di_un_altra_chat, "C24-o: riga di oggi già presente → riti.json non si tocca, due chat non si scontrano")
 with open(F_STORIA, encoding="utf-8") as f:
     storia = [json.loads(x) for x in f]
 controlla(p2.returncode == 0 and "riga di oggi già presente" in p2.stdout and len(storia) == 1,
@@ -552,6 +557,7 @@ controlla(riti4["misura"] == 3 and riti4["voci"] == json.loads(file_misura(PA4))
 # 6 · frase-spia assente dai due file
 controlla(SPIA in open(RA4, encoding="utf-8").read() and SPIA not in testo_riti and SPIA not in testo_storia, "A4 caso 6: frase-spia assente dai due file")
 # 2 · senza registro → file con "registro": null, uscita 0; in un progetto nuovo la riga ha `null` dove la parte manca
+os.remove(F_STORIA)
 p3 = porta_run(reg=os.path.join(CART, "non-c-e.jsonl"))
 with open(F_RITI, encoding="utf-8") as f:
     riti5 = json.load(f)
@@ -570,4 +576,260 @@ p6 = porta_run("--da", "2026-12-10T00:00")
 controlla(p6.returncode == 2 and "senza --da" in p6.stderr, "A4: `porta` con una finestra → uscita 2", p6.stderr[-200:])
 shutil.rmtree(PA4, ignore_errors=True)
 shutil.rmtree(PB4, ignore_errors=True)
+# --- C25 P1 · BILANCIO DEL KIT nella pagella: progetto e registro finti, commit a date scelte, ora fissa (PAGELLA_ORA).
+rg_spec = importlib.util.spec_from_file_location("registro_bilancio", REG)
+rg = importlib.util.module_from_spec(rg_spec)
+rg_spec.loader.exec_module(rg)
+giudizio = getattr(rg, "giudizio", lambda v, z=(): None)
+PC = tempfile.mkdtemp()
+ORA_B = "2026-12-23T12:00"                      # finestra: 16/12 12:00 → 23/12 12:00 UTC, settimana 2026-W52
+F_STORIA = os.path.join(PC, "docs", "misure", "pagella-storia.jsonl")
+
+
+def scrivi_pc(rel, testo):
+    os.makedirs(os.path.dirname(os.path.join(PC, rel)), exist_ok=True)
+    with open(os.path.join(PC, rel), "w", encoding="utf-8") as f:
+        f.write(testo)
+
+
+def salva_pc(quando, messaggio, proj=PC):
+    amb = dict(os.environ, GIT_COMMITTER_DATE=quando + "+0000", GIT_AUTHOR_DATE=quando + "+0000")
+    g = ["git", "-C", proj, "-c", "user.name=prova", "-c", "user.email=prova@example.invalid"]
+    subprocess.run(g + ["add", "-A"], check=True, env=amb)
+    subprocess.run(g + ["commit", "-q", "-m", messaggio], check=True, env=amb)
+
+
+def funzione(nome, n):
+    return f"def {nome}():\n    a = 1\n    b = 2\n    return {n}\n"
+
+
+def pagella_b(*altro, ora=ORA_B, proj=PC, reg=None):
+    amb = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+    amb["PAGELLA_ORA"] = ora
+    r = subprocess.run([sys.executable, "-I", REG, "pagella", "--registro", reg or REG_B, "--progetto", proj, *altro],
+                       capture_output=True, text=True, timeout=60, env=amb)
+    controlla(r.returncode == 0, "C25: pagella col bilancio, uscita 0", r.stderr[-600:])
+    return r.stdout
+
+
+def bilancio(*altro, **k):
+    E = json.loads(pagella_b("--json", *altro, **k))
+    return E, E.get("bilancio") or {}
+
+
+def scrivi_storia(*righe):
+    scrivi_pc("docs/misure/pagella-storia.jsonl", "".join(json.dumps(x) + "\n" for x in righe))
+
+
+subprocess.run(["git", "init", "-q", PC], check=True)
+scrivi_pc("docs/kit-progetto/VERSIONE", "Kit 1 · 01/12/2026\n")
+scrivi_pc("docs/kit-progetto/REGOLE.md", "uno\ndue\ntre\n")
+scrivi_pc(".claude/skills/alfa/SKILL.md", "perché\n")                     # 7 caratteri, 8 byte
+scrivi_pc(".claude/skills/alfa/altro/nota.md", "abc")
+scrivi_pc(".claude/skills/alfa/dati.txt", "non conta")
+scrivi_pc(".claude/settings.json", json.dumps({"hooks": {"Stop": [{"hooks": [{"command": "a.py"}, {"command": "b.py"}]}],
+                                                         "PreToolUse": [{"hooks": [{"command": "c.py"}]}]}}))
+scrivi_pc(".claude/hooks/h.py", funzione("acca", 1))                      # 4 righe
+scrivi_pc("tools/uno.py", funzione("presto", 1))                          # 4 righe
+scrivi_pc("tools/due.py", funzione("tardi", 1))                           # 4 righe
+scrivi_pc("tools/tre.mjs", "1\n2\n")                                      # 2 righe
+scrivi_pc("tools/test-uno.py", funzione("prova", 1))                      # 4 righe
+scrivi_pc("tools/giro-uno.py", "x = 1\n")                                 # 1 riga
+scrivi_pc("docs/ERRORI.md", "# Errori\n- **E1** (01/12, tornato 18/12) Vecchio.\n- **E2** (17/12) Nuovo.\n- **E3** (22/12) Nuovo.\n")
+scrivi_pc("docs/ERRORI-STORIA.md", "- **E1** (01/12) Storia.\n- **E3** (22/12) Doppio.\n- **E4** (19/12) Solo qui.\n")
+scrivi_pc("docs/kit-progetto/NOTA.txt", "x\n")
+salva_pc("2026-12-01T10:00:00", "base")
+scrivi_pc("tools/uno.py", funzione("presto", 2))
+scrivi_pc("tools/due.py", funzione("tardi", 2))
+salva_pc("2026-12-17T10:00:00", "primo tocco")                            # cambio 1: niente nelle 48 ore prima
+scrivi_pc("tools/uno.py", funzione("presto", 3))
+salva_pc("2026-12-19T09:00:00", "47 ore dopo")                            # cambio 2: ritocco
+scrivi_pc("tools/due.py", funzione("tardi", 3))
+salva_pc("2026-12-19T11:00:00", "49 ore dopo")                            # cambio 3: no
+scrivi_pc("tools/nuovo.py", funzione("nata", 1))
+salva_pc("2026-12-21T12:00:00", "file nuovo")                             # cambio 4: no
+scrivi_pc("tools/nuovo.py", funzione("nata", 2))
+scrivi_pc("docs/kit-progetto/VERSIONE", "Kit 2 · 21/12/2026\n")
+salva_pc("2026-12-21T13:00:00", "un'ora dopo la nascita")                 # cambio 5: no, il primo ha creato il file
+scrivi_pc("tools/test-uno.py", funzione("prova", 2))
+scrivi_pc("docs/kit-progetto/VERSIONE", "Kit 3 · 21/12/2026\n")
+salva_pc("2026-12-21T14:00:00", "prova")                                  # cambio 6
+scrivi_pc("tools/test-uno.py", funzione("prova", 3))
+salva_pc("2026-12-21T15:00:00", "prova di nuovo")                         # cambio 7: le prove non sono rilavoro
+scrivi_pc("docs/kit-progetto/NOTA.txt", "y\n")
+salva_pc("2026-12-21T16:00:00", "solo documenti")                         # non è un cambio dei programmi
+
+tb = lambda g, h, m=0: f"2026-12-{g:02d}T{h:02d}:{m:02d}:00.000Z"
+U_B = [(10, 0, 100 * k, 5) for k in range(1, 8)]     # la memoria cresce, come in una chat vera
+BLOCCO = f"✅ FATTO\nok\n───\n⚠️ ATTENZIONE\n{SPIA}"
+REG_B = os.path.join(CART, "bilancio.jsonl")
+with open(REG_B, "w", encoding="utf-8") as f:
+    f.write("\n".join(json.dumps(r, ensure_ascii=False) for r in [
+        mario("a", tb(10, 9), "b0"), ass("b0", "claude-opus-5-5", U_B[0], tb(10, 9, 1), testo=BLOCCO), stop(tb(10, 9, 2), "b0"),     # fuori finestra
+        mario("a", tb(18, 9), "b1"), ass("b1", "claude-opus-5-5", U_B[1], tb(18, 9, 1), testo=BLOCCO), stop(tb(18, 9, 2), "b1"),     # sì
+        mario("a", tb(18, 10), "b2"), ass("b2", "claude-opus-5-5", U_B[2], tb(18, 10, 1), testo="nel blocco ⚠️ ATTENZIONE dirò"),
+        stop(tb(18, 10, 2), "b2"),                                                                                              # no: citato
+        mario("a", tb(18, 11), "b3"), ass("b3", "claude-opus-5-5", U_B[3], tb(18, 11, 1), testo=BLOCCO),
+        ass("b3x", "claude-opus-5-5", U_B[4], tb(18, 11, 2), testo="finito"), stop(tb(18, 11, 3), "b3"),                             # no: a metà turno
+        mario("a", tb(18, 12), "b4"), ass("b4", "claude-opus-5-5", U_B[5], tb(18, 12, 1), testo=BLOCCO.replace("⚠️ A", "⚠️ **A")),
+        stop(tb(18, 12, 2), "b4r", ["[command hook 1]: no"]), ass("b4x", "claude-opus-5-5", U_B[6], tb(18, 12, 3), testo=BLOCCO),
+        stop(tb(18, 12, 4), "b4")]) + "\n")                                                                                     # sì, una volta sola
+
+# 1 · i numeri
+EB, BB = bilancio()
+controlla((BB.get("cambi"), BB.get("ritoccati"), BB.get("rilavoro_pct")) == (7, 1, 14.3),
+          "C25 rilavoro: 47 ore sì, 49 no, file nuovo no, prove no → 1 su 7", BB)
+controlla("uscite" in BB and BB["uscite"] is None, "C25 uscite: nella casa il numero non ha una fonte scritta (lo dà il robot del repo "
+          "pubblico): «nessun dato», mai un conto dalla storia di VERSIONE, che darebbe zero", BB)
+controlla(BB.get("peso") == {"regole_righe": 3, "skill_caratteri": 10, "hook_voci": 3, "hook_righe": 4, "strumenti_righe": 14,
+                             "prove_righe": 5}, "C25 peso: numeri esatti sull'albero finto (caratteri, non byte)", BB.get("peso"))
+controlla(BB.get("avvisi") == 2, "C25 avvisi: 2 turni chiusi col blocco (fuori finestra, citato, a metà turno: no; rifatto: uno)", BB)
+controlla(EB["errori"]["tornati"] == 1 and BB.get("errori_nuovi") == 3, "C25 errori: 1 tornato, 3 nuovi (E2, E3 una volta, E4)", BB)
+controlla(BB.get("verdetto") == "prima misura" and BB.get("caos_di_fila") is False, "C25: senza settimana prima → prima misura", BB)
+
+# 2 · la riga della storia e la settimana dopo; una riga vecchia senza i campi nuovi si legge ancora
+with open(F_STORIA, encoding="utf-8") as f:
+    riga_b = json.loads(f.read())
+NUOVI = {"avvisi", "errori_nuovi", "peso", "cambi", "ritoccati", "rilavoro_pct", "uscite", "annullati", "verdetto", "caos_di_fila", "esaminatore"}
+controlla(set(riga_b.get("bilancio") or {}) == NUOVI and riga_b["fermate"] == 1 and "errori_tornati" in riga_b,
+          "C25 storia: i campi nuovi accanto a quelli di prima", riga_b)
+VECCHIA = {k: v for k, v in riga_b.items() if k != "bilancio"}
+VECCHIA.update(settimana="2026-W51", errori_tornati=9)
+scrivi_storia(VECCHIA)
+testo_b = pagella_b()
+controlla("Bilancio del kit · settimana 2026-W52: prima misura\n" in testo_b and "errori tornati 1 ▼ (9)" in testo_b.split("Bilancio")[-1],
+          "C25: riga vecchia senza bilancio → si legge, freccia dove c'è il dato, prima misura", testo_b)
+
+
+def settimana_prima(verdetto="fermo", settimana="2026-W51", tornati=2, giorni_fa=7, **k):
+    """La riga di oggi, spostata alla settimana prima e cambiata: così si sceglie che cosa sale e che cosa scende."""
+    v = json.loads(json.dumps(riga_b))
+    import datetime as dt
+    v.update(settimana=settimana, errori_tornati=tornati,
+             giorno=(dt.date.fromisoformat(riga_b["giorno"]) - dt.timedelta(days=giorni_fa)).isoformat())
+    v.setdefault("bilancio", {}).update(verdetto=verdetto, **k)
+    return v
+
+
+# 3 · il verdetto dal comando vero, con le frecce
+scrivi_storia(settimana_prima(avvisi=4))
+_, b_m = bilancio()
+controlla(b_m.get("verdetto") == "migliora", "C25 migliora: avvisi 4 → 2, tornati 2 → 1, il resto uguale", b_m)
+ESAMINATORE = " · è ora di decidere sull'esaminatore (il tetto di spesa lo sceglie Mario)"
+testa_b = lambda: [x for x in pagella_b().split("\n") if x.startswith("Bilancio del kit")][0]
+controlla("esaminatore" not in testa_b(), "C25 esaminatore: due pagelle a 7 giorni e «migliora» → niente", testa_b())
+sezione = ("Bilancio" + pagella_b().split("Bilancio")[-1]).split("\nstoria:")[0]
+controlla(len(sezione.split("\n")) <= 8 and ": migliora (rispetto a 2026-W51)" in sezione and "▼" in sezione
+          and "uscite del kit nessun dato · kit annullati nessun dato" in sezione and SPIA not in sezione, "C25: sezione in 8 righe, frecce, «nessun dato», niente parole", sezione)
+scrivi_storia(settimana_prima("caos", tornati=1, avvisi=2, rilavoro_pct=5.0, peso=dict(riga_b.get("bilancio", {}).get("peso", {}), strumenti_righe=10)))
+_, b_c = bilancio()
+controlla(b_c.get("verdetto") == "caos" and b_c.get("caos_di_fila") is True and "caos di fila: sì" in pagella_b(),
+          "C25 caos: peso e rilavoro salgono, avvisi ed errori fermi; due di fila", b_c)
+controlla(testa_b().endswith(": caos (rispetto a 2026-W51)" + ESAMINATORE), "C25 esaminatore: due pagelle a 7 giorni, caos → è ora di decidere", testa_b())
+with open(F_STORIA, encoding="utf-8") as f:
+    controlla([json.loads(x)["bilancio"].get("caos_di_fila") for x in f][-1] is True, "C25 freno: «caos di fila» scritto nell'ultima riga della storia: lo legge l'avvio (avvio-check.py freno)")
+scrivi_storia(settimana_prima("caos", tornati=1, avvisi=2, rilavoro_pct=5.0, giorni_fa=3,
+                              peso=dict(riga_b.get("bilancio", {}).get("peso", {}), strumenti_righe=10)))
+_, b_s = bilancio()
+controlla(b_s.get("verdetto") == "caos" and b_s.get("caos_di_fila") is False and b_s.get("giorni_in_comune") == 4
+          and "4 giorni in comune" in pagella_b() and "caos di fila: no" in pagella_b(),
+          "C25: pagella rifatta 3 giorni dopo (4 giorni in comune) → lo stesso caos non conta due volte, e la riga lo dice", b_s)
+controlla("esaminatore" not in testa_b(), "C25 esaminatore: meno di 7 giorni fra le due pagelle → niente, i numeri non bastano", testa_b())
+uguale_ma = dict(riga_b.get("bilancio", {}).get("peso", {}), strumenti_righe=10)
+scrivi_storia(settimana_prima("caos", tornati=1, avvisi=2, rilavoro_pct=5.0, giorni_fa=6, peso=uguale_ma))
+controlla(bilancio()[1].get("caos_di_fila") is True and testa_b().endswith(ESAMINATORE),
+          "C25: una settimana di martedì e la dopo di lunedì (6 giorni) → due settimane, freno ed esaminatore non tacciono", testa_b())
+scrivi_storia(settimana_prima("caos", tornati=1, avvisi=2, rilavoro_pct=5.0, esaminatore="ora", peso=uguale_ma))
+controlla(bilancio()[1].get("verdetto") == "caos" and "esaminatore" not in testa_b() and bilancio()[1].get("esaminatore") == "detto",
+          "C25 esaminatore: già detto una volta → non torna ogni settimana", testa_b())
+scrivi_storia(settimana_prima("caos", "2026-W50", tornati=1, avvisi=2, rilavoro_pct=5.0, giorni_fa=14,
+                              peso=dict(riga_b.get("bilancio", {}).get("peso", {}), strumenti_righe=10)))
+_, b_w = bilancio()
+controlla(b_w.get("verdetto") == "caos" and b_w.get("caos_di_fila") is False, "C25: caos con una settimana saltata in mezzo → non di fila", b_w)
+scrivi_storia(settimana_prima(tornati=1, avvisi=2))
+controlla(bilancio()[1].get("verdetto") == "fermo", "C25 fermo: tutto uguale")
+controlla(testa_b().endswith(": fermo (rispetto a 2026-W51)" + ESAMINATORE), "C25 esaminatore: due pagelle a 7 giorni, fermo → è ora di decidere", testa_b())
+scrivi_storia(settimana_prima(avvisi=1) | {"giorni_veri": round(riga_b["giorni_veri"] / 10, 2)})
+controlla(bilancio()[1].get("verdetto") == "migliora", "C25: gli avvisi si confrontano AL GIORNO (1 in un decimo dei giorni > 2)")
+
+# 4 · la soglia del 10 % e i dati mancanti
+G0 = {"avvisi": -20, "errori": -20, "rumore": 0, "peso": 0, "rilavoro": 0}
+controlla(giudizio({**G0, "peso": 10}) == "migliora" and giudizio({**G0, "peso": 10.1}) == "fermo", "C25: il 10 % giusto passa, 10,1 no")
+controlla(all(giudizio({**G0, k: 10.1}) == "fermo" for k in ("rumore", "rilavoro")), "C25: la soglia vale anche per rumore e rilavoro")
+controlla(giudizio({**G0, "avvisi": 0}) == "fermo" and giudizio({**G0, "errori": 3, "peso": 5, "rilavoro": 5}) == "fermo",
+          "C25: uno solo dei due scende → fermo")
+controlla(giudizio({**G0, "avvisi": -10}) == "fermo" and giudizio({**G0, "avvisi": -10.1}) == "migliora",
+          "C25: scendere del 10 % giusto è rumore di misura, 10,1 è scendere")
+controlla(giudizio({**G0, "errori": 0}, {"errori"}) == "migliora" and giudizio({**G0, "errori": 0}) == "fermo",
+          "C25: errori a zero che restano a zero non fermano il «migliora» (più giù non si va)")
+controlla(giudizio({**G0, "avvisi": 0, "errori": 0}, {"avvisi", "errori"}) == "fermo", "C25: tutti e due a zero e fermi → fermo, non migliora")
+controlla(giudizio({**G0, "avvisi": None}) == "migliora" and giudizio({**G0, "rilavoro": None}) == "migliora",
+          "C25: «nessun dato» resta fuori, si giudica sul resto")
+CAOS = {"avvisi": 0, "errori": 0, "rumore": 0, "peso": 0.5, "rilavoro": 10.1}
+controlla(giudizio(CAOS) == "caos" and giudizio({**CAOS, "rilavoro": 10}) == "fermo",
+          "C25 caos: il rilavoro deve salire di oltre il 10 %; al peso basta salire")
+controlla(giudizio({**CAOS, "peso": 0}) == "fermo" and giudizio({**CAOS, "peso": -3}) == "fermo",
+          "C25: kit che non cresce (settimana di pulizia) → non è caos")
+controlla(giudizio({**CAOS, "avvisi": -5}) == "caos" and giudizio({**CAOS, "avvisi": -10.1}) == "fermo",
+          "C25: una discesa dentro il rumore non toglie il caos, una vera sì")
+controlla(giudizio({**CAOS, "rilavoro": None}) == "fermo" and giudizio({**CAOS, "peso": None}) == "fermo",
+          "C25: senza il rilavoro (o senza il peso) non si dice mai caos: il peso da solo cresce quasi sempre")
+controlla(giudizio({**CAOS, "rilavoro": 50}, {"avvisi", "errori"}) == "fermo", "C25: avvisi ed errori a zero → non è caos anche se il rilavoro sale")
+controlla(giudizio({**CAOS, "errori": None}) == "caos", "C25: caos anche senza il dato degli errori")
+controlla(giudizio({"avvisi": None, "errori": None, "peso": 5, "rilavoro": 5}) == "prima misura", "C25: niente da confrontare → prima misura")
+EZ = {"settimana": "2026-W52", "giorno": "2026-12-23", "giorni": 7, "giorni_veri": 7, "rumore_pct": 1.0, "errori": {"tornati": 0},
+      "bilancio": {"avvisi": 7, "peso": {"regole_righe": 10}, "rilavoro_pct": 20.0}}
+PZ = {"settimana": "2026-W51", "giorno": "2026-12-16", "giorni_veri": 7, "rumore_pct": 1.0, "errori_tornati": 0,
+      "bilancio": {"avvisi": 14, "peso": {"regole_righe": 10}, "rilavoro_pct": 20.0, "verdetto": "fermo"}}
+rg.confronta_bilancio(EZ, PZ)
+controlla(EZ["bilancio"].get("verdetto") == "migliora" and EZ["bilancio"].get("giorni_in_comune") == 0,
+          "C25: dal conto vero, errori tornati 0 → 0 e avvisi dimezzati → migliora", EZ["bilancio"])
+
+# 5 · dati che mancano davvero: progetto senza git e senza kit; storia di git tagliata
+PD = tempfile.mkdtemp()
+_, b_v = bilancio(proj=PD)
+controlla(b_v and all(b_v[k] is None for k in ("errori_nuovi", "rilavoro_pct", "uscite", "annullati")) and set(b_v["peso"].values()) == {None}
+          and b_v.get("rilavoro_senza") == "git non risponde",
+          "C25: senza git, kit ed errori → null, mai zero", b_v)
+vuota = pagella_b(proj=PD).split("Bilancio")[-1]
+controlla(vuota.count("nessun dato") >= 11 and "tornati nessun dato" in vuota, "C25: a schermo «nessun dato»", vuota)
+PT = os.path.join(CART, "tagliato")
+subprocess.run(["git", "clone", "-q", "--depth", "2", "file://" + PC, PT], check=True)
+_, b_t = bilancio(proj=PT)
+controlla(b_t and b_t["rilavoro_pct"] is None and b_t["peso"]["regole_righe"] == 3 and b_t.get("rilavoro_senza") == "storia di git corta"
+          and "nessun dato (storia di git corta)" in pagella_b(proj=PT),
+          "C25: storia di git tagliata dentro la finestra → rilavoro «nessun dato», col perché", b_t)
+_, b_l = bilancio("--giorni", "30")
+controlla(b_l and b_l["rilavoro_pct"] is None and b_l.get("rilavoro_senza") == "finestra oltre 14 giorni", "C25: finestra più lunga dei 14 giorni di git → rilavoro «nessun dato»", b_l)
+
+_, b_p = bilancio(ora="2026-12-09T12:00")
+controlla(b_p and b_p["avvisi"] is None and b_p["cambi"] == 0 and b_p.get("rilavoro_senza") == "nessun cambio ai programmi",
+          "C25: registro che copre meno di un giorno della finestra → avvisi «nessun dato», mai zero; settimana senza cambi ai programmi → "
+          "rilavoro «nessun dato» col perché", b_p)
+scrivi_storia(settimana_prima(tornati=1, avvisi=2))
+riga_peso = [x for x in pagella_b().split("\n") if x.startswith("4 peso")][0]
+controlla("REGOLE 3 righe ·" in riga_peso and "(3)" not in riga_peso, "C25: nella riga del peso il numero di prima si scrive solo se è cambiato", riga_peso)
+
+# 6 · che morde: senza la soglia delle 48 ore, o col dato mancante preso per zero, i numeri di sopra cambiano
+with open(REG, encoding="utf-8") as f:
+    codice = f.read()
+MUTI = os.path.join(CART, "muto")
+os.makedirs(MUTI, exist_ok=True)
+for x in ("cerca-chat.py", "gemello-token.py"):
+    shutil.copy(os.path.join(QUI, x), MUTI)
+for nome, vero, falso, atteso in (
+        ("senza la soglia delle 48 ore", "<= RITOCCO_S for x", "<= 10 ** 9 for x", lambda r: (r.rilavoro(r.leggi_ora(ORA_B), 7)["ritoccati"], 2)),
+        ("«nessun dato» preso per zero", "    if ora is None or prima is None:\n        return None\n    return round(100",
+         "    ora, prima = ora or 0, prima or 0\n    return round(100", lambda r: (r.variazione(None, 5), -100.0))):
+    controlla(codice.count(vero) == 1, "C25 morde: il pezzo da guastare c'è una volta sola · " + nome, codice.count(vero))
+    with open(os.path.join(MUTI, "registro.py"), "w", encoding="utf-8") as f:
+        f.write(codice.replace(vero, falso))
+    sp = importlib.util.spec_from_file_location("registro_muto", os.path.join(MUTI, "registro.py"))
+    muto = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(muto)
+    muto.P = rg.P = PC
+    avuto, guasto = atteso(muto)
+    controlla(avuto == guasto and atteso(rg)[0] != guasto, "C25 morde: " + nome, (avuto, atteso(rg)[0]))
+shutil.rmtree(PC, ignore_errors=True)
+shutil.rmtree(PD, ignore_errors=True)
 print(f"ok {ok_n} controlli · ERRORI: 0")

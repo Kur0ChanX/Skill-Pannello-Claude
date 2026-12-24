@@ -107,7 +107,7 @@ def caso_copia_generata(rel, copie):
             vera = fonte + rel[len(copia):] if copia.endswith('/') else fonte
             return ('generata|' + rel,
                     f'📑 Copia generata (E319): {rel} si rifà da {vera} (`.claude/gemelli.txt`). Cambia la fonte, '
-                    'poi rigenera (es. `python3 -I tools/fai-kit.py`): la copia cambiata a mano si perde o resta vecchia.')
+                    'poi rifai la copia da lì: la copia cambiata a mano si perde o resta vecchia.')
     return None
 
 

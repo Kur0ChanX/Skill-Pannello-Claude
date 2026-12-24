@@ -21,9 +21,9 @@ def controlla(cond, nome, extra=""):
     ok_n += 1
 
 
-def gira(cartella, *opz, fuso=None):
+def gira(cartella, *opz, fuso=None, **altro):
     r = subprocess.run([sys.executable, "-I", STR, "--cartella", cartella, *opz], stdin=subprocess.DEVNULL,
-                       capture_output=True, text=True, timeout=90, env=dict(os.environ, TZ=fuso) if fuso else None)
+                       capture_output=True, text=True, timeout=90, env=dict(os.environ, **({"TZ": fuso} if fuso else {}), **altro))
     return r.returncode, r.stdout + r.stderr
 
 
@@ -60,6 +60,11 @@ with tempfile.TemporaryDirectory() as base:
               "1 il totale", u)
     controlla(len(u.strip().splitlines()) == 1 and "SPIA-VERDE" not in u and "ROSSA" not in u, "1 le verdi tacciono", u)
 
+    # 1b (B455) · una verde che dice «AVVISO (file del progetto…)»: esce 0 e la riga si vede
+    d = nuova(base, "avviso", uno=VERDE, storto="print('AVVISO (file del progetto, non del kit) · docs/DA-FARE.md: C1 storta')\n")
+    c, u = gira(d)
+    controlla(c == 0 and u.count("AVVISO (file del progetto, non del kit) · docs/DA-FARE.md: C1 storta") == 1, "1b l'avviso si vede", u)
+
     # 2 · una rossa: esce 1 col suo nome e le ultime 5 righe non vuote, non di più
     d = nuova(base, "una-rossa", uno=VERDE, due=VERDE, tre=VERDE, rotta=ROTTA)
     c, u = gira(d)
@@ -75,6 +80,16 @@ with tempfile.TemporaryDirectory() as base:
     controlla(c == 1 and "RuntimeError: SPIA-ECC" in u, "3 l'errore di Python si vede", u)
     controlla("ROSSA test-esce3.py · esce 3" in u and "2 prove · 0 verdi · 2 rosse · " in u, "3 esce 3 è rossa", u)
     controlla("x" * 300 in u and "x" * 301 not in u, "3 riga tagliata a 300", u[:200])
+
+    # C24 E: in ogni prova il riordino automatico di git è spento, e le voci che l'ambiente ha già restano
+    d = nuova(base, "riordino", conta="import os, subprocess, sys\n"
+              "print([subprocess.run(['git', 'config', '--get', x], cwd='/', capture_output=True, text=True).stdout.strip() for x in ('gc.auto', 'prova.mia')])\n"
+              "sys.exit(1)\n")
+    pulito = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_COUNT": ""}
+    c, u = gira(d, **pulito)
+    controlla("['0', '']" in u, "C24 E: gc.auto è 0 dentro una prova", u)
+    c, u = gira(d, **{**pulito, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "prova.mia", "GIT_CONFIG_VALUE_0": "sì"})
+    controlla("['0', 'sì']" in u, "C24 E: la voce che c'era già resta", u)
 
     # 4 · tempo scaduto = rossa, e il figlio della prova non resta appeso
     segno = os.path.join(base, "pid-figlio")

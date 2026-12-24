@@ -8,8 +8,8 @@ spec = importlib.util.spec_from_file_location('momenti', os.path.join(os.path.di
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 PR, storto = m.giro.MOMENTI['PR e versioni'], m.hook_storto
-# Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
-APERTI = ('unione', 'PR pronta', 'scorciatoie da GitHub', 'nastro', 'programmi nominati')
+# Qui i guasti veri trovati dal giro che aspettano la loro correzione. Vuota: i cinque del 23/12 li ha chiusi C21-pr.
+APERTI = ()
 TUTTI = ('unione', 'PR pronta', 'scorciatoie da GitHub', 'nastro', 'numeri doppi', 'posto delle prove', 'programmi nominati')
 
 

@@ -48,7 +48,7 @@ class Chat(lavoro.Chat):
     def commit(self, cosa):
         """La chat salva. → quello che le dicono i controlli dopo il commit."""
         self.git('add', '-A')
-        self.git('commit', '-q', '-m', cosa)
+        self.prepara('commit', '-q', '-m', cosa)
         return self.dopo('Bash', {'command': f'git add -A && git commit -q -m "{cosa}"'})
 
     def avvio(self):
@@ -134,7 +134,7 @@ def due_chat(d):
     d.richieste('riga', ora, 'coda', parole)
     c.salva('C953: in coda', ore_fa=2)
     mia, qui, altra = (c.sid, c.ambiente), c.copia, f'{c.copia}-{c.parola()[:6]}'
-    d.git('clone', '-q', d.git('remote', 'get-url', 'origin'), altra)
+    d.prepara('clone', '-q', d.git('remote', 'get-url', 'origin'), altra)
     with open(os.path.join(altra, ARCHIVIO), 'w', encoding='utf-8') as f:
         f.write(d.g.leggi(qui, ARCHIVIO) or '')
     c.copia, c.sid = altra, '01Altra' + c.sid[6:19]

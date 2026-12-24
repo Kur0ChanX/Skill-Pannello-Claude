@@ -132,7 +132,9 @@ def buchi(progetto):
     for nome in sorted(os.listdir(cartella)) if os.path.isdir(cartella) else []:
         m = re.match(r'(C\d+)\b.*\.md$', nome)
         if m and not re.search(rf'\b{m.group(1)}\b', da_fare):
-            out.append(f'docs/lavori-in-corso/{nome}: nessuna voce in Da fare. Finito → docs/piani-finiti/; non finito → la sua voce')
+            # C24-h: finito ma ancora al suo posto perché serve a qualcuno = una cosa in sospeso, che vuole la sua riga in un elenco
+            out.append(f'docs/lavori-in-corso/{nome}: nessuna voce in Da fare. Finito → docs/piani-finiti/; non finito → la sua voce; '
+                       'finito ma tenuto apposta (una chat aperta lo usa ancora) → una riga in Da fare, col suo numero C, che dice quando si sposta')
     cartella = os.path.join(progetto, 'proposte', 'in-attesa')
     for nome in sorted(os.listdir(cartella)) if os.path.isdir(cartella) else []:
         m = re.search(r'\b(C\d+)\b', nome)

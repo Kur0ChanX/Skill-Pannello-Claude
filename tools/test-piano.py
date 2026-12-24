@@ -16,7 +16,6 @@ import time
 QUI = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(QUI, '..', '.claude', 'hooks', 'piano.py')
 SETTINGS = os.path.join(QUI, '..', '.claude', 'settings.json')
-ESEMPIO = os.path.join(QUI, '..', 'archivio', 'C487', 'kit', 'piano-esempio.md')
 ESEMPIO_TESTO = '''# Esempio per la prova del sigillo (C487, caso 16)
 
 ## Piano «Esempio» (Fable, Giri 45, 12/11 09:50) · Stato: §A ✅ · Primo passo aperto: A2
@@ -211,9 +210,6 @@ def prova():
 
         # 16. Impronta dell'esempio di Fable, e controprova: con un'impronta sempre uguale i casi 4-6 non si vedono.
         m = modulo()
-        # Nei progetti nati dal kit `archivio/C487/` non c'è: l'esempio di Fable vive anche qui, uguale (Giri 57).
-        if os.path.exists(ESEMPIO):
-            controlla(leggi(ESEMPIO) == ESEMPIO_TESTO, '16. copia dell\'esempio uguale a archivio/C487/kit/piano-esempio.md')
         controlla(m.impronta(m.blocco(ESEMPIO_TESTO)) == '152cb6138a07', '16. impronta di piano-esempio.md = 152cb6138a07')
         finto = modulo()
         finto.impronta = lambda righe: '000000000000'

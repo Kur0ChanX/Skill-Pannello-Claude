@@ -26,6 +26,11 @@ concurrency:
   group: pulisci-scorte
   cancel-in-progress: false
 
+# C21-g: con «shell: bash» una riga «programma | tee» è rossa se il programma cade (senza, GitHub guardava solo tee).
+defaults:
+  run:
+    shell: bash
+
 jobs:
   pulisci:
     runs-on: ${{ vars.PROVE_RUNNER || 'ubuntu-slim' }}

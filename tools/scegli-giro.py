@@ -263,5 +263,5 @@ if __name__ == '__main__':
               "python3 -I tools/giro-partito.py <PR>; se dice di ripiegare (PC spento o occupato): una riga a Mario, "
               "via l'etichetta, PR in bozza e si sceglie di nuovo con --senza-casa (Blacksmith, poi GitHub).")
     if posto == 'locale' and sys.argv[1] in ('versione', 'urgenza'):
-        print('Come: bash tools/giro-come-github.sh <cartella> in sottofondo; verde → etichetta «giro-locale» sulla PR '
+        print('Come: bash tools/giro-come-github.sh <cartella> in sottofondo (dove non c\'è: tutte le prove del progetto, qui); verde → etichetta «giro-locale» sulla PR '
               '(prove.yml salta il giro fuori), poi pronta e unione.')

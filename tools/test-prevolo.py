@@ -34,8 +34,6 @@ def progetto(nome, righe):
         f.write("# Chi fa cosa\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
                 "| Casa del Kit | libri | 📗 📒 📕 📓 | r9 | session_PROVA | — |\n")
     subprocess.run(["git", "init", "-q", p], check=True)
-    with open(os.path.join(p, ".git", "domande-ultime.json"), "w", encoding="utf-8") as f:
-        json.dump({"testo": "una domanda vecchia su un'altra cosa", "segno": 0}, f)
     with open(os.path.join(p, ".git", "promesse-viste.json"), "w", encoding="utf-8") as f:
         json.dump(["0123456789abcdef"], f)
     return p
@@ -149,7 +147,7 @@ REG_SENZA = registro("reg-senza", [utente("vai")])
 c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", P, "--registro", REG_SENZA)
 controlla(c == 1 and "titolo-giallo:" in out and "domande-chiare:" not in out, "domanda senza titolo nel turno: titolo-giallo", out + err)
 
-# 7. Niente effetti: lo stato del progetto (Da fare, .git con domande-ultime e promesse-viste) è identico.
+# 7. Niente effetti: lo stato del progetto (Da fare, .git con promesse-viste) è identico.
 controlla(impronta(P) == PRIMA, "stato del progetto identico prima e dopo (impronta di tutti i file)")
 controlla(not os.path.exists(CASA), "niente scritto nella HOME finta", str(os.path.exists(CASA)))
 
@@ -206,8 +204,8 @@ c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--registro", REG, proge
 controlla(c == 1 and "domande-chiare:" in out, "progetto da CLAUDE_PROJECT_DIR", out + err)
 controlla(impronta(P) == PRIMA, "stato del progetto identico anche dopo tutte le prove")
 
-# 13. C16 trappola 7 (21/12): la riproposta di domande-chiare guarda .git/riproposta-vista.json. Già fatta per
-# l'ultimo messaggio di Mario → lo Stop vero passa: il pre-volo deve dire lo stesso (prima non copiava quel file).
+# 13. C16 trappola 7 (21/12): la domanda già in un messaggio che Mario vede, dopo il suo ultimo → lo Stop vero passa: il
+# pre-volo deve dire lo stesso (C24-n: si legge dal registro, niente memoria).
 RIP = progetto("rip", [f"{OGGI} · 📒 Casa del Kit r9 · 📮 B351 · ❓ colore del tasto: 1 · verde (consiglio) · 2 · blu"])
 TIT = {"type": "assistant", "message": {"role": "assistant", "content": [
     {"type": "tool_use", "id": "t9", "name": "mcp__claude-code-remote__set_session_title",
@@ -221,8 +219,9 @@ with open(SEGNO, "w", encoding="utf-8") as f:
 FATTO = file_bozza("fatto", "✅ FATTO\n- Prove verdi.\n")
 c, out, err, s = lancia(FATTO, "--progetto", RIP, "--registro", REG_RIP)
 controlla(c == 1 and "rimaste indietro" in out, "riproposta non ancora fatta: il pre-volo la chiede, come lo Stop", out + err)
-with open(os.path.join(RIP, ".git", "riproposta-vista.json"), "w", encoding="utf-8") as f:
-    json.dump({"segno": os.path.getmtime(SEGNO)}, f)
+VISTA = {"type": "assistant", "timestamp": "2026-12-24T08:43:00Z", "message": {"role": "assistant", "content": [
+    {"type": "text", "text": "❓ DOMANDE\n**DOMANDA B351**\n📌 Di cosa parliamo: il colore del tasto.\n1 · verde\n2 · blu"}]}}
+REG_RIP = registro("reg-rip-2", [utente("vai"), TIT, VISTA, utente("<task-notification><summary>x</summary></task-notification>")])
 c, out, err, s = lancia(FATTO, "--progetto", RIP, "--registro", REG_RIP)
 controlla(c == 0 and "rimaste indietro" not in out, "riproposta già fatta per questo messaggio di Mario: passa, come lo Stop",
           out + err)

@@ -93,20 +93,20 @@ def controlla(titolo, tabella=None, nuova=False, versione=None, conf=None):
     sigla = re.match(titoli.SIGLA, catena)[0]
     catena = catena[len(sigla):]
     if re.search(r'[#⭐]|\bP\d', catena):
-        return 'il numero va senza #, ⭐ né P, subito dopo il nome della catena (Main 466, Dov\'è 8)'
+        return 'il numero va senza #, ⭐ né P, subito dopo il nome della catena (Main r46, Dov\'è r8)'
     if re.search(r'[❔❓]', catena) and not re.search(r' ❓[1-9]\d*(?: → \d+)?$', catena):
-        return ('il segno delle domande è « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA '
-                'sessione, domande e cose da fare (Main 535 ❓2); mai il «❔» (C454, B363)')
+        return ('il segno delle domande è « ❓N» dopo la versione, N = cose che aspettano Mario in QUESTA '
+                'sessione, domande e cose da fare (Main r53 ❓2); mai il «❔» (C454, B363)')
     # B311 (Mario 10/12: «solo concierge e r», «diamogli un nome e una versione»; 20:1x «perché ti chiami ancora con il
     # numero correggi il problema dalla radice»): catena con la Compattazione Ynoy → la versione «r<N>» al posto del numero
     # da quando la chat nasce (+1 a ogni riassunto e a ogni chat nuova, mai indietro; contatore in ponte-riassunto.py).
     m = re.fullmatch(rf"({NOME}) (\d+|r[1-9]\d*)(?: ❓(\d+)(?: → (\d+))?)?", catena)
     if m and ' ' in m.group(1) and m.group(1).lower() not in (tabella or {}):
         return (f'«{m.group(1)}»: un nome di più parole solo se la catena è scritta così nella tabella «## Catene» '
-                'di docs/CHI-FA-COSA.md (C18); sennò una parola sola (Main 466)')
+                'di docs/CHI-FA-COSA.md (C18); sennò una parola sola (Main r46)')
     if not m:
-        return (f'«{catena}»: serve il nome della catena in una parola, spazio, numero (Main 466, Scorte 68) '
-                'o, dopo un riassunto, la versione «r<N>» (Concierge r3)')
+        return (f'«{catena}»: serve il nome della catena in una parola, spazio, versione «r<N>» '
+                '(Main r46, Scorte r1)')
     if versione is not None and m.group(1).lower() == 'principale':
         return (f'la chat capo si chiama «Main» (B378, Mario 21/12): il titolo è «Main r{versione}»; cambia in «Main» anche il nome '
                 'nella sua riga della tabella «## Catene» di docs/CHI-FA-COSA.md (versione, domande e storia restano)')

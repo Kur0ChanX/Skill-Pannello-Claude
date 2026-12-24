@@ -45,7 +45,7 @@ try:
                 r = subprocess.run(["bash", "-c", c], input=ingresso, capture_output=True, text=True, env=amb,
                                    cwd=vuoto, timeout=20)
                 if r.returncode == 2 and del_progetto(c):
-                    print(f"AVVISO (hook di questo progetto, non del kit)  {evento}: uscita 2 col file mancante · {c[:110]}")
+                    print(f"AVVISO (file del progetto, non del kit) · hook suo, {evento}: uscita 2 col file mancante · {c[:110]}")
                 elif r.returncode == 2:
                     errori += 1
                     print(f"ERR  {evento}: uscita 2 col file mancante · {c[:110]}")

@@ -14,10 +14,10 @@ Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `d
 - **RVC E23 E32 E33 E36** Prima `grep -n`, poi solo le righe utili. All'avvio niente `list_sessions` completo, `actions_list`, `list_events`, `Artifact read` di controllo.
 - **RVC E24** Un solo ramo. Il ramo nuovo per sessione ha diviso il lavoro in due.
 - **RVC E28** Mai `add_repo` di un secondo repo: spegne in silenzio gli hook.
-- **RVC E29** Segreti mai in chat né nel repo: vanno nelle impostazioni dell'ambiente.
+- **RVC E29** Segreti mai in chat né nel repo: modulo sicuro (`request_credential`), mai variabili d'ambiente.
 - **RVC E30** Mai dire «non è successo» senza una prova che lo possa vedere.
 - **RVC E31** Dopo lo squash: unire `main` PRIMA di ogni altro commit.
-- **RVC E37 E48 E49** Foto: io guardo un'anteprima ≤600 px e ≤40 KB (hook `foto-check.py`); a Mario un telefono per foto, una schermata per foto, pezzi alti al massimo ~1100 px.
+- **RVC E37 E48 E49** Foto: io guardo una copia piccola, al massimo ~1000×1000 px (contano i pixel, non i KB; hook `foto-check.py`); a Mario un telefono per foto, una schermata per foto, pezzi alti al massimo ~1100 px.
 - **RVC E59** File di `.claude/`: ok di Mario (scritto) nella chat di quella sessione.
 - **RVC E60** Dopo un riavvio: unire la scorta e leggere `docs/ULTIMO-MESSAGGIO.md`.
 - **RVC E64** Scheda delle domande persa: rifarla subito, scritta anche in chiaro con le scelte numerate. Foto e domanda nello stesso messaggio.

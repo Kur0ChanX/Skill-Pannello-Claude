@@ -86,19 +86,24 @@ try:
     sbagliato = "export const c = nonDefinito + 1;\n"
     codice, err = hook(cartella, scrivi(cartella, "app/src/ui/nome.js", sbagliato))
     controlla(codice == 0, "senza ESLint: solo la sintassi")
-    moduli = os.path.join(QUI, "..", "node_modules")
-    if os.path.isfile(os.path.join(moduli, ".bin", "eslint")):
-        os.symlink(os.path.realpath(moduli), os.path.join(cartella, "node_modules"))
-        scrivi(cartella, "eslint.config.js", "export default [{ files: ['**/*.js'], rules: { 'no-undef': 'error' } }];\n")
-        codice, err = hook(cartella, "app/src/ui/nome.js")
-        controlla(codice == 2 and "nonDefinito" in err and "app/src/ui/nome.js" in err, "ESLint: nome non definito = uscita 2 col messaggio")
-        codice, err = hook(cartella, "app/src/ui/buono.js")
-        controlla(codice == 0 and err == "", "ESLint: file giusto = silenzio")
-        scrivi(cartella, "eslint.config.js", "export default [ rotto\n")
-        codice, err = hook(cartella, "app/src/ui/nome.js")
-        controlla(codice == 0, "ESLint con la configurazione rotta: non blocca")
-    else:
-        print("(ESLint non installato: controlli di ESLint saltati; npm ci)")
+    # un ESLint finto, con le uscite di quello vero (B455: node_modules è del progetto che ospita il kit)
+    finto = scrivi(cartella, "node_modules/.bin/eslint", """#!/bin/sh
+for f in "$@"; do :; done
+grep -q rotto eslint.config.js && { echo 'Oops! Something went wrong!' >&2; exit 2; }
+[ "$1 $2 $3" = "--no-warn-ignored --format json" ] || { echo "Invalid option $1 $2 $3" >&2; exit 2; }
+grep -q nonDefinito "$f" || { echo '[{"messages":[]}]'; exit 0; }
+echo '[{"messages":[{"ruleId":"no-undef","severity":2,"message":"nonDefinito is not defined.","line":1,"column":18}]}]'
+exit 1
+""")
+    os.chmod(finto, 0o755)
+    scrivi(cartella, "eslint.config.js", "export default [{ files: ['**/*.js'], rules: { 'no-undef': 'error' } }];\n")
+    codice, err = hook(cartella, "app/src/ui/nome.js")
+    controlla(codice == 2 and "nonDefinito" in err and "app/src/ui/nome.js" in err, "ESLint: nome non definito = uscita 2 col messaggio")
+    codice, err = hook(cartella, "app/src/ui/buono.js")
+    controlla(codice == 0 and err == "", "ESLint: file giusto = silenzio")
+    scrivi(cartella, "eslint.config.js", "export default [ rotto\n")
+    codice, err = hook(cartella, "app/src/ui/nome.js")
+    controlla(codice == 0, "ESLint con la configurazione rotta: non blocca")
 
     env = dict(os.environ, CLAUDE_PROJECT_DIR=cartella)
     r = subprocess.run([sys.executable, "-I", HOOK], input="non è json", capture_output=True, text=True, env=env)

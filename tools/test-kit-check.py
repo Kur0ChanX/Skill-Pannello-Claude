@@ -64,9 +64,8 @@ def progetto_buono(c):
     scrivi(c, "docs/kit-progetto/REGOLE.md", "# Regole di lavoro · kit 23.0 · 23/10/2026\n\n- una regola\n")
     scrivi(c, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(23))
     scrivi(c, "CLAUDE.md", "# Progetto\n@docs/kit-progetto/REGOLE.md\n\nRegole del progetto.\n")
-    for rel in ("docs/PREFERENZE-CLAUDE.md", "tools/fai-kit.py"):
-        if os.path.exists(os.path.join(c, rel)):
-            os.remove(os.path.join(c, rel))
+    if os.path.exists(os.path.join(c, "docs/PREFERENZE-CLAUDE.md")):
+        os.remove(os.path.join(c, "docs/PREFERENZE-CLAUDE.md"))
 
 
 cartella = tempfile.mkdtemp(prefix="kit-check-")
@@ -176,14 +175,9 @@ try:
     controlla("manca docs/kit-progetto/PREFERENZE-CHAT.txt" in riga(cartella), "manca il testo della chat: avviso")
 
     progetto_buono(cartella)
-    # Kit 82: il tetto si legge dall'hook (mai scritto a mano qui: col tetto alzato la prova restava rossa) e deve
-    # essere uguale a TETTO_REGOLE di tools/fai-kit.py
+    # Kit 82: il tetto si legge dall'hook (mai scritto a mano qui: col tetto alzato la prova restava rossa)
     import re as _r
     tetto_regole = int(_r.search(r'/REGOLE\.md", (\d+)\)\)', open(HOOK, encoding="utf-8").read()).group(1))
-    fai_kit = os.path.join(QUI, "fai-kit.py")  # c'è solo nel progetto fonte del kit (in un progetto nuovo no)
-    if os.path.exists(fai_kit):
-        tetto_fai_kit = int(_r.search(r"TETTO_REGOLE, TETTO_CHAT = \d+, (\d+),", open(fai_kit, encoding="utf-8").read()).group(1))
-        controlla(tetto_regole == tetto_fai_kit, "tetto di REGOLE uguale in kit-check.py e fai-kit.py", f"{tetto_regole} contro {tetto_fai_kit}")
     scrivi(cartella, "docs/kit-progetto/REGOLE.md", "# Regole di lavoro · kit 23.0 · 23/10/2026\n" + "- regola\n" * (tetto_regole * 21 // 90 + 100))
     u = riga(cartella)
     controlla("REGOLE.md ha ~" in u and f"(tetto {tetto_regole})" in u, f"REGOLE.md oltre {tetto_regole} token: avviso", u)
@@ -202,13 +196,6 @@ try:
     progetto_buono(cartella)
     scrivi(cartella, "docs/kit-progetto/VERSIONE", "kit ventitré\n")
     controlla("VERSIONE illeggibile" in riga(cartella), "VERSIONE illeggibile: avviso", riga(cartella))
-
-    progetto_buono(cartella)
-    scrivi(cartella, "tools/fai-kit.py", "import sys\nprint('Kit indietro rispetto alla fonte, rigeneralo')\nsys.exit(1)\n")
-    u = riga(cartella)
-    controlla("ATTENZIONE kit: Kit indietro rispetto alla fonte" in u, "repo fonte con kit indietro: avviso", u)
-    scrivi(cartella, "tools/fai-kit.py", "print('OK: kit allineato')\n")
-    controlla("ATTENZIONE" not in riga(cartella), "repo fonte con kit allineato: niente avviso", riga(cartella))
 
     # C17 K10-K11: un altro progetto guarda il kit nella CASA pubblica (qui una fonte finta a due piani, server locale:
     # <ramo>/casa/pubblicata.json, poi <commit>/docs/kit-progetto/VERSIONE) con tools/scarica-kit.py. Niente chiave.
@@ -230,6 +217,7 @@ try:
         progetto_buono(cartella)
         pubblica("kit 24.1 · 24/10/2026 · Preferenze v24")
         controlla("KIT NUOVO" not in casa(), "senza scarica-kit.py: niente controllo", casa())
+        os.makedirs(os.path.join(cartella, "tools"), exist_ok=True)
         shutil.copy(os.path.join(QUI, "scarica-kit.py"), os.path.join(cartella, "tools", "scarica-kit.py"))
         u = casa()
         controlla("KIT NUOVO nella casa del kit: «kit 24.1 · 24/10/2026 · Preferenze v24» (qui Kit 23)" in u
@@ -307,8 +295,6 @@ try:
         u = casa()
         controlla(u.count("Kit della fonte: non raggiungibile") == 1 and "ATTENZIONE" not in u and "chiave" not in u
                   and "modulo" not in u, "K11 caso 4: casa spenta: una riga corta, senza chiave né modulo", u)
-        scrivi(cartella, "tools/fai-kit.py", "print('OK: kit allineato')\n")
-        controlla("Kit della fonte" not in casa(), "nel repo fonte non si guarda la fonte", casa())
         shutil.rmtree(fonte)
     # C17 K11 caso 6: la riga AMBIENTE solo al primo avvio in questo contenitore (segno in .git/kit-ambiente-detto)
     progetto_buono(cartella)

@@ -68,7 +68,7 @@ class Chat(lavoro.Chat):
     def spinta(self):
         """La chat salva il piano e prova a spingerlo. → il «no» di piano.py."""
         self.git('add', '-A')
-        self.git('commit', '-q', '-m', 'C960: passo')
+        self.prepara('commit', '-q', '-m', 'C960: passo')
         return self.nega_piano('git push origin ' + self.git('branch', '--show-current'))
 
     def sigillato(self):

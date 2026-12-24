@@ -4,7 +4,7 @@
 # 35-37; il 34 è uscito con `estrai-kit.py`) più i casi delle funzioni del giudizio (sha, impronte_storiche, installato, intatto,
 # con_ereditate). Uso: python3 -I tools/test-installa-kit.py
 # Controprova: `--programma <file>` (uno sbagliato deve dare FALLITA; accanto deve esserci scarica-kit.py).
-import functools, hashlib, http.server, importlib.util, json, os, socket, subprocess, sys, tempfile, threading
+import functools, hashlib, http.server, importlib.util, json, os, shutil, socket, subprocess, sys, tempfile, threading
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(QUI, "installa-kit.py")
@@ -297,6 +297,40 @@ with tempfile.TemporaryDirectory() as BASE:
     controlla(rc == 0 and rc2 == 0 and dopo == prima and "annullato: prove rosse" in esito_t
               and not os.path.exists(os.path.join(d, ".git", "kit-prima")), "caso 7: --annulla rimette tutto", out + out2)
 
+    # 7b · la chat scrive mentre girano le prove, poi --annulla: si toglie solo la parte del kit (C24-t)
+    lungo = "".join(f"riga {i}\n" for i in range(9))
+    pubblica("f7b", 82, k82({"a.txt": A2, "b.txt": ("uguale", lungo.replace("riga 0", "riga del kit")), "nuovo/n.txt": ("uguale", "n\n")}))
+    d = progetto("c7b", {"b.txt": lungo}, inst={"b.txt": (s16(lungo), s16(lungo))})
+    rc, out = lancia(d, "f7b")
+    kit_dentro = leggi(d, "b.txt")
+    scrivi(d, "b.txt", kit_dentro + "della chat\n")
+    scrivi(d, "a.txt", "a2 e la chat\n")
+    scrivi(d, "nuovo/n.txt", "n\ndella chat\n")
+    rc2, out2 = lancia(d, "f7b", "--annulla")
+    restano = [r for r in out2.splitlines() if r.startswith("RESTA")]
+    controlla(kit_dentro.startswith("riga del kit\n") and rc2 == 0 and leggi(d, "b.txt") == lungo + "della chat\n",
+              "caso 7b: le righe della chat restano, il cambio del kit esce", [leggi(d, "b.txt"), out2])
+    controlla(restano == ["RESTA · a.txt", "RESTA · nuovo/n.txt"] and leggi(d, "a.txt") == "a2 e la chat\n"
+              and leggi(d, "nuovo/n.txt") == "n\ndella chat\n", "caso 7b: stessa riga, o file nuovo → resta com'è e si dice", out2)
+
+    # 7c · una copia persa di un file che c'era: mai scambiata per un file nuovo da togliere · copie di un programma di prima
+    #      (senza NUOVI.txt e dopo/): come sempre, senza copia = nuovo
+    for vecchie in (False, True):
+        d = progetto(f"c7c{int(vecchie)}")
+        prima = foto(d)
+        lancia(d, "f7")
+        kp = os.path.join(d, ".git", "kit-prima")
+        if vecchie:
+            os.remove(os.path.join(kp, "NUOVI.txt"))
+            shutil.rmtree(os.path.join(kp, "dopo"))
+        else:
+            os.remove(os.path.join(kp, "file", "a.txt"))
+        rc, out = lancia(d, "f7", "--annulla")
+        dopo = foto(d)
+        dopo.pop(ESITO_KIT, None)
+        controlla(rc == 0 and (dopo == prima if vecchie else leggi(d, "a.txt") == "a2\n" and "RESTA · a.txt" in out),
+                  f"caso 7c: {'copie di un programma di prima' if vecchie else 'copia persa'}", out)
+
     # 8 · fonte con un file rotto (sha256) → niente scritto, uscita 5; manifesto e VERSIONE con impronte diverse → 5
     pubblica("f8", 82, k82({"a.txt": A2}), rotto="a.txt")
     d = progetto("c8")
@@ -520,6 +554,71 @@ with tempfile.TemporaryDirectory() as BASE:
     rc, out = lancia(d, "f39")
     controlla(rc == 0 and leggi(d, "nuovo.cfg") == "nome = Vero\n" and leggi(d, "a.txt") == "a2\n" and leggi(d, VERSIONE) == V,
               "caso 39: creato dalla chat → installato, il modello resta suo", out)
+
+    # 40 (C24-m, RVC 24/12) · un «tolto» che qui il kit non ha mai installato (INSTALLATO.txt non lo nomina): copia esatta di
+    # un testo del kit → tolto; ritoccato → resta uguale al byte, il kit si installa lo stesso e l'uscita ne dice il nome
+    AVANZO = KP + "/installa.py"
+    V, I = pubblica("f40", 82, k82({"a.txt": A2}), tolti=[AVANZO], storico=["vecchio\n"])
+    for nome, dentro_, resta in (("c40", "vecchio\n", None), ("c40b", "vecchio\nritoccato\n", "vecchio\nritoccato\n")):
+        d = progetto(nome, {AVANZO: dentro_})
+        rc, out = lancia(d, "f40")
+        detto = [r for r in out.splitlines() if r.startswith("AVVISO · ") and AVANZO in r]
+        controlla(rc == 0 and leggi(d, AVANZO) == resta and leggi(d, VERSIONE) == V and leggi(d, "a.txt") == "a2\n"
+                  and leggi(d, DA_UNIRE) is None and len(detto) == (1 if resta else 0),
+                  f"caso 40: avanzo {'ritoccato → resta e lo dice' if resta else 'intatto → tolto'}, kit installato", out)
+
+    # 41 (C24-m) · .gitattributes: in coda le righe di ATTRIBUTI (avvio-check.py del kit nuovo) che mancano, e l'uscita lo dice
+    ATTR, AVVIO = ".gitattributes", ".claude/hooks/avvio-check.py"
+    R1, R2, R3 = "docs/A.md merge=scorta", "docs/B.md merge=registro", "docs/r/*.md merge=union"
+    TUTTE = f"{R1}\n{R2}\n{R3}\n"
+    AVVIO_KIT = f'import os\nATTRIBUTI = (  # un commento\n    "{R1}", "{R2}",\n    "{R3}")\nos.abort()\n'  # letto, mai eseguito
+    V, I = pubblica("f41", 82, k82({"a.txt": A2, AVVIO: ("uguale", AVVIO_KIT), ATTR: ("solo-se-manca", TUTTE)}))
+    pubblica("f41v", 82, k82({"a.txt": A2, AVVIO: ("uguale", AVVIO_KIT), ATTR: ("solo-se-manca", R1 + "\n")}))
+    ALTRA = "docs/B.md merge=mio"
+    for nome, fonte, ha, atteso, dice in (
+            ("assente", "f41", None, TUTTE, None),
+            ("assente, il modello è indietro", "f41v", None, TUTTE, f"aggiunte 2 righe: {R2} · {R3}"),
+            ("tutte le righe", "f41", "# mie\n" + TUTTE, "# mie\n" + TUTTE, None),
+            ("spazi diversi", "f41", f"docs/A.md   merge=scorta\n{R2}\n\t{R3} \n", f"docs/A.md   merge=scorta\n{R2}\n\t{R3} \n", None),
+            ("ne manca una, righe mie", "f41", f"*.png binary\n{R2}\n{R1}\n", f"*.png binary\n{R2}\n{R1}\n{R3}\n", f"aggiunta 1 riga: {R3}"),
+            ("senza a capo in fondo", "f41", f"{R1}\n{R2}", TUTTE, f"aggiunta 1 riga: {R3}"),
+            ("a capo di Windows", "f41", f"{R1}\r\n{R2}\r\n", f"{R1}\r\n{R2}\r\n{R3}\r\n", f"aggiunta 1 riga: {R3}"),
+            ("altra regola", "f41", f"{R1}\n{ALTRA}\n", f"{R1}\n{ALTRA}\n{R3}\n", f"«{ALTRA}»"),
+            ("vuoto", "f41", "", TUTTE, "aggiunte 3 righe")):
+        d = progetto("c41 " + nome, {} if ha is None else {ATTR: ha})
+        prima = foto(d)
+        rc, out = lancia(d, fonte)
+        detto = " | ".join(r for r in out.splitlines() if r.startswith("AVVISO · ") and ATTR in r)
+        cambiato = atteso != ha
+        controlla(rc == 0 and leggi(d, ATTR) == atteso and (f"S {ATTR}" in scritti(d)) == cambiato
+                  and ((dice in detto) if dice else detto == ""), f"caso 41: .gitattributes, {nome}", [out, leggi(d, ATTR)])
+        os.remove(os.path.join(d, *VERSIONE.split("/")))  # come un kit nuovo: rifà tutto il giro
+        rc, out = lancia(d, fonte)
+        controlla(rc == 0 and leggi(d, ATTR) == atteso and f"S {ATTR}" not in scritti(d) and "scritti=0" in out
+                  and "aggiunt" not in out, f"caso 41: {nome}, la seconda installazione non lo tocca", out)
+    d = progetto("c41-annulla", {ATTR: f"{R1}\n{R2}"})
+    prima = foto(d)
+    lancia(d, "f41")
+    lancia(d, "f41", "--annulla", "--riprova")
+    controlla(foto(d) == prima, "caso 41: --annulla rimette .gitattributes uguale al byte")
+    prima = foto(d)
+    rc, out = lancia(d, "f41", "--prova")
+    controlla(rc == 0 and foto(d) == prima and f"farei: .gitattributes: aggiunta 1 riga: {R3}" in out, "caso 41: --prova lo dice e non scrive", out)
+    pubblica("f41r", 82, k82({"a.txt": A2, AVVIO: ("uguale", "ATTRIBUTI = tuple(altro)\n")}))
+    d = progetto("c41-rotto", {ATTR: R1})
+    rc, out = lancia(d, "f41r")
+    controlla(rc == 0 and leggi(d, ATTR) == R1 and "AVVISO · .gitattributes: elenco" in out,
+              "caso 41: elenco del kit illeggibile → kit installato, file non toccato, e lo dice", out)
+
+    # 42 (C24-m) · il motivo dell'annullo può portare il controllo rosso: una riga sola anche se ha degli a capo
+    V, I = pubblica("f42", 82, k82({"a.txt": A2}))
+    d = progetto("c42")
+    lancia(d, "f42")
+    lancia(d, "f42", "--annulla", "--perche", "test-x.py: «ERR  C1:\n uno»")
+    controlla(leggi(d, ESITO_KIT) == f"Kit 82 · impronta {I} · annullato: prove rosse (test-x.py: «ERR C1: uno»)\n",
+              "caso 42: motivo con a capo → una riga", leggi(d, ESITO_KIT))
+    rc, out = lancia(d, "f42", "--serve")
+    controlla(rc == 10 and "test-x.py: «ERR C1: uno»" in out, "caso 42: quel kit resta fermo", out)
 
     server.shutdown()
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Pulizia mensile dei rami di scorta su GitHub (C352, Mario 30/10 «consigliato»: scelta 1).
+# Pulizia notturna dei rami di scorta su GitHub (C352, Mario 30/10 «consigliato»: scelta 1; ogni notte da C469).
 # Le scorte (scorta-<ruolo>-<AAAAMMGG>-<id>/<ramo>, …/<ramo>-ferma-<AAAAMMGG-HHMMSS>-<xxxx>) crescono di ~20 al giorno
 # e non si cancellano mai da sole: in un mese sono centinaia. Qui si tolgono SOLO quelle che insieme sono:
 #   - più vecchie di GIORNI (la data sta nel nome: niente da scaricare per saperlo);
@@ -15,7 +15,7 @@
 # ramo (is-ancestor un istante prima): i commit restano nella storia del ramo, sparisce solo l'etichetta. Un commit
 # arrivato dopo = punta non antenata = resta. Lo lancia l'hook di avvio in sottofondo; un solo giro alla volta (lucchetto).
 #      python3 -I tools/pulisci-scorte.py --unite --cancella
-import argparse, datetime, fcntl, json, os, random, re, subprocess, sys, time
+import argparse, datetime, fcntl, json, os, random, re, subprocess, sys, tempfile, time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 BASE = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(QUI)
@@ -181,23 +181,47 @@ def lucchetto():
 
 
 def cancella(via):
-    """Cancella i rami su GitHub a gruppi (un push ogni 50 rami): ritorna (quanti sono andati, rifiutata).
+    """Cancella i rami su GitHub a gruppi (un push ogni 50 rami): ritorna (quanti sono andati, rifiutata, mossi).
     C469: se i primi 3 rami uno per uno sono rifiutati e nessuno è andato, la cancellazione da qui non è permessa
-    (09/11, contenitore in cloud: «0 di 171» dopo ~3 min di tentativi): ci si ferma subito."""
+    (09/11, contenitore in cloud: «0 di 171» dopo ~3 min di tentativi): ci si ferma subito.
+    C21-g (momento 19, 24/12): un ramo si toglie solo se su GitHub è ANCORA fermo al commit guardato. Fra lo sguardo e la
+    cancellazione una chat può averci messo un messaggio nuovo, e con lui spariva. Lo controlla un gancio pre-push di git,
+    che riceve il commit di quel momento; da lì in poi è GitHub a rifiutare se il ramo si muove ancora."""
     fatti = rifiutati = 0
-    for i in range(0, len(via), 50):
-        gruppo = [v[0] for v in via[i:i + 50]]
-        if run("push", "-q", "origin", "--delete", *gruppo, timeout=300)[0] == 0:
-            fatti += len(gruppo)
-            continue
-        for n in gruppo:  # uno già sparito fa fallire tutto il gruppo: uno per uno
-            if run("push", "-q", "origin", "--delete", n)[0] == 0:
-                fatti += 1
-            elif not fatti:
-                rifiutati += 1
-                if rifiutati >= 3:
-                    return fatti, True
-    return fatti, False
+    with tempfile.TemporaryDirectory(prefix="pulisci-ganci-") as ganci:
+        with open(os.path.join(ganci, "guardati"), "w", encoding="utf-8") as f:
+            f.write("".join(f"refs/heads/{v[0]} {v[1]}\n" for v in via))
+        gancio = os.path.join(ganci, "pre-push")
+        with open(gancio, "w", encoding="utf-8") as f:  # righe «(delete) 0000… <ramo su GitHub> <il suo commit adesso>»
+            f.write('#!/bin/sh\nqui=$(dirname "$0")\nwhile read -r _ _ ramo ora; do\n'
+                    '  grep -qxF "$ramo $ora" "$qui/guardati" || { echo "$ramo" >> "$qui/mossi"; no=1; }\ndone\n[ -z "$no" ]\n')
+        os.chmod(gancio, 0o755)
+
+        def mossi():
+            try:
+                with open(os.path.join(ganci, "mossi"), encoding="utf-8") as f:
+                    return {r.strip()[len("refs/heads/"):] for r in f if r.strip()}
+            except OSError:
+                return set()
+
+        def togli(*nomi, timeout=120):
+            return run("-c", f"core.hooksPath={ganci}", "push", "-q", "origin", "--delete", *nomi, timeout=timeout)[0] == 0
+
+        for i in range(0, len(via), 50):
+            gruppo = [v[0] for v in via[i:i + 50]]
+            if togli(*gruppo, timeout=300):
+                fatti += len(gruppo)
+                continue
+            for n in gruppo:  # uno già sparito o mosso fa fallire tutto il gruppo: uno per uno
+                if n in mossi():
+                    continue
+                if togli(n):
+                    fatti += 1
+                elif not fatti and n not in mossi():
+                    rifiutati += 1
+                    if rifiutati >= 3:
+                        return fatti, True, len(mossi())
+        return fatti, False, len(mossi())
 
 
 CONSUMO = "archivio/consumo/"
@@ -251,7 +275,7 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="Pulizia mensile dei rami di scorta già nel ramo (C352).")
+    p = argparse.ArgumentParser(description="Pulizia notturna dei rami di scorta già nel ramo (C352).")
     p.add_argument("--cancella", action="store_true", help="cancella davvero (di base solo prova a secco)")
     p.add_argument("--ramo", default=ramo_di_lavoro())
     p.add_argument("--giorni", type=int, default=GIORNI)
@@ -300,12 +324,12 @@ def main(argv=None):
         for nome, _, _, _ in via:
             print(f"  {nome}")
         return 0
-    fatti, rifiutata = cancella(via)
-    print(f"Cancellate {fatti} di {len(via)}.")
+    fatti, rifiutata, mossi = cancella(via)
+    print(f"Cancellate {fatti} di {len(via)}." + (f" {mossi} hanno ricevuto lavoro nuovo mentre pulivo: restano." if mossi else ""))
     if rifiutata:
         print("Cancellazione rifiutata da qui (permesso del contenitore o di GitHub): niente perso, le toglie il giro "
               "notturno «Pulisci le scorte» su GitHub.")
-    return 0 if fatti == len(via) else 1
+    return 0 if fatti + mossi == len(via) else 1
 
 
 if __name__ == "__main__":

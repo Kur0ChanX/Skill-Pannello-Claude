@@ -183,7 +183,7 @@ try:
     # 2 · tabella corta, frecce, storia
     r2 = pagella()
     L = r2.stdout.rstrip("\n").split("\n")
-    controlla(r2.returncode == 0 and 6 <= len(L) <= 12, "tabella: al massimo 12 righe", r2.stdout + r2.stderr[-600:])
+    controlla(r2.returncode == 0 and 6 <= len(L) <= 20, "tabella: al massimo 12 righe più le 8 del bilancio (C25)", r2.stdout + r2.stderr[-600:])
     controlla(SPIA not in r2.stdout, "tabella: nessuna parola dei messaggi (spia)")
     testo = r2.stdout
     controlla("rispetto a 2026-W50" in testo and "fermate 4 ▲ (1)" in testo and "rumore 33.3 % ▼ (80.0)" in testo,

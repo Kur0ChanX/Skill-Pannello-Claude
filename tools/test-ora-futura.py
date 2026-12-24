@@ -134,6 +134,48 @@ controlla([x[1:] for x in mod.sospette([('f', '- 14/12 16:2x Rapporto 14 archivi
           'il caso vero di E20 (14/12): «16:2x» scritto alle 15:21 conta come 16:20, 59 minuti avanti')
 controlla(mod.sospette([('f', 'archiviato alle 15:2x')], set(), datetime.datetime(2026, 12, 14, 15, 21)) == [],
           '«15:2x» scritto alle 15:21: silenzio')
+# C24 A: l'ora di domani CON la data davanti, scritta a cavallo della mezzanotte (il caso vero: 23/12 alle 23:40, «24/12 00:20»)
+def cavallo(testo, *adesso):
+    return [x[1:] for x in mod.sospette([('f', testo)], set(), datetime.datetime(*adesso))]
+
+
+controlla(cavallo('- 24/12 00:20 · fatto il bottone', 2026, 12, 23, 23, 40) == [('00:20', 40)],
+          'C24: alle 23:40 «domani 00:20» è 40 minuti avanti: avviso')
+controlla(cavallo('chiusa il 01/01/2027 alle 00:20', 2026, 12, 31, 23, 40) == [('00:20', 40)], 'C24: il 31/12 alle 23:40 «01/01 00:20»: avviso')
+controlla(cavallo('- 01/12 00:20 · fatto', 2026, 11, 30, 23, 40) == [('00:20', 40)], 'C24: ultimo giorno di un mese di 30 giorni: avviso')
+controlla(cavallo('- 31/11 00:20 · fatto', 2026, 11, 30, 23, 40) == [], 'C24: «31/11» non è domani (il giorno dopo il 30/11 è 01/12): silenzio')
+controlla(cavallo('- 24/12 03:00 · giro', 2026, 12, 23, 23, 40) == [], 'C24: «domani 03:00», oltre 2 ore avanti: è un programma, silenzio')
+controlla(cavallo('- 24/12 00:20 · giro', 2026, 12, 23, 15, 0) == [], 'C24: alle 15:00 «domani 00:20» è un programma: silenzio')
+controlla(cavallo('- 22/12 00:20 · fatto', 2026, 12, 23, 23, 40) == [], 'C24: alle 23:40 «ieri 00:20»: silenzio')
+controlla(cavallo('- 24/12 00:03 · fatto', 2026, 12, 23, 23, 59) == [], 'C24: domani ma entro 5 minuti: silenzio')
+controlla(cavallo('entro il 24/12 00:20; sveglia 24/12 00:30; 24/12 00:40 (stima); lui: «24/12 00:50»', 2026, 12, 23, 23, 40) == [],
+          'C24: domani con una parola che scusa o dentro «…»: silenzio')
+# C24 G1: l'anno scritto conta, «parte» dopo l'ora di domani è un programma, date anno-mese-giorno, ora doppia di ottobre
+controlla(cavallo('- 24/12/2025 00:20 · fatto', 2026, 12, 23, 23, 40) == [], 'C24 G1: «24/12/2025 00:20», un anno fa: silenzio')
+controlla(cavallo('- 23/12/25 23:59 · fatto', 2026, 12, 23, 23, 40) == [], 'C24 G1: il giorno di oggi ma di un anno fa (anno a 2 cifre): silenzio')
+controlla(cavallo('- 01/01/2026 00:20 · fatto', 2026, 12, 31, 23, 40) == [], 'C24 G1: il 31/12, «01/01» dell\'anno che finisce: silenzio')
+controlla(cavallo('- 24/12/26 00:20 · fatto', 2026, 12, 23, 23, 40) == [('00:20', 40)], 'C24 G1: domani con l\'anno giusto a 2 cifre: avviso')
+controlla(cavallo('- 24/12 00:00 parte il giro', 2026, 12, 23, 23, 40) == [], 'C24 G1: «24/12 00:00 parte il giro» è un programma: silenzio')
+controlla(cavallo('- 24/12 00:00 · partito il giro', 2026, 12, 23, 23, 40) == [('00:00', 20)], 'C24 G1: «partito» è un fatto: avviso')
+controlla(cavallo('- 23/12 23:59 parte il giro', 2026, 12, 23, 23, 40) == [('23:59', 19)], 'C24 G1: «parte» con la data di oggi: avviso, com\'era')
+controlla(cavallo('- 2026-12-22 23:50 fatto; 2026-12-23 00:20 fatto', 2026, 12, 23, 23, 40) == [], 'C24 G1: anno-mese-giorno già passato (ieri, stamattina): silenzio')
+controlla(cavallo('- 2026-12-23 23:59 fatto; 2026-12-24 00:20 fatto', 2026, 12, 23, 23, 40) == [('23:59', 19), ('00:20', 40)],
+          'C24 G1: anno-mese-giorno che deve ancora venire: avviso')
+seconda = datetime.datetime(2026, 10, 25, 2, 10, fold=1)  # le 2:10 tornate una seconda volta
+controlla(mod.sospette([('f', '- 25/10 02:50 fatto, e 02:55')], set(), seconda) == [], 'C24 G1: ora doppia di ottobre, le 02:50 di prima: silenzio')
+controlla([x[1] for x in mod.sospette([('f', 'fatto alle 03:05')], set(), seconda)] == ['03:05'], 'C24 G1: ora doppia, le 03:05 devono venire: avviso')
+controlla(cavallo('- 25/10 02:50 fatto', 2026, 10, 25, 2, 10) == [('02:50', 40)], 'C24 G1: ora doppia, primo passaggio: avviso')
+
+
+class Ottobre(datetime.datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return datetime.datetime(2026, 10, 25, 1, 10, tzinfo=datetime.timezone.utc).astimezone(tz)
+
+
+vero, mod.datetime = mod.datetime, type('finto', (), {'datetime': Ottobre})
+controlla(mod.adesso_italiano().fold == 1, 'C24 G1: l\'orologio vero dice che è il secondo passaggio')
+mod.datetime = vero
 controlla(mod.adesso_italiano().year >= 2026 and os.environ.get('ORA_FUTURA_ADESSO') is None,
           'senza l\'ora finta: ora italiana dal sistema')
 

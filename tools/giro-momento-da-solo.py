@@ -117,7 +117,7 @@ def ordine(n):
         n.vuole(f'ripartenza per la voce {k}', detto, 'ripartenza 1 di', VOCI[k - 1])  # Mario ha scritto: il conto riparte
         n.fatta(k)
         if k < 3:
-            n.vuole('una domanda di Mario non lo spegne', n.comincia('Ma il giallo dove si vede?'), 'acceso fino alle')
+            n.tace('una domanda di Mario non cambia niente', n.comincia('Ma il giallo dove si vede?'))
             n.vuole(f'finita la voce {k}', n.finisce(), VOCI[k])
             n.tace('fine con la sveglia', n.finisce(sveglia=True))
         else:
@@ -160,7 +160,7 @@ def per_ultima(n):
 def ferma(n):
     n.tace('fine con la sveglia', n.finisce(sveglia=True))
     n.dopo(1)
-    n.tace('«ferma»', n.comincia('ferma'))
+    n.vuole('«ferma»', n.comincia('ferma'), 'spento (FERMA)')
     n.tace('dopo «ferma», con voci libere', n.finisce('Mi fermo.'))
     n.vuole('la sveglia già partita', n.suona(1), 'CHIUSO')
     n.tace('dopo la sveglia già partita', n.finisce())
@@ -215,6 +215,8 @@ def riassunto(n):
     n.vuole('dopo il riassunto', n.finisce(), 'manca la sveglia', VOCI[0])
     n.tace('fine con la sveglia', n.finisce(sveglia=True))
     n.vuole('la ripartenza dopo', n.suona(), 'ripartenza 2 di', VOCI[0])
+    n.vuole('il primo messaggio dopo il riassunto', n.comincia('Ma il giallo dove si vede?'), 'acceso fino alle')
+    n.tace('il secondo messaggio dopo il riassunto', n.comincia('E il verde?'))
 
 
 def contenitore(n):

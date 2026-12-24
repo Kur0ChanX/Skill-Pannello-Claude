@@ -80,6 +80,15 @@ c, _ = stop([utente("vai"), usa("merge_pull_request", {}), esito()], VECCHIO, at
 controlla(c == 0, "secondo giro (stop_hook_active): passa")
 c, _ = stop([], VECCHIO, percorso=os.path.join(TMP, "manca.jsonl"))
 controlla(c == 0, "trascrizione assente: silenzio")
+# C21-pr: nel cloud l'unione passa da `gh api` nel terminale
+for comando, vista in (("gh api -X PUT repos/a/b/pulls/3/merge -f merge_method=squash -f commit_message=verde", True),
+                       ("P=repos/a/b; git fetch -q && gh api $P/pulls/3/merge \\\n -X PUT -f commit_message='a; b'", True),
+                       ("gh api repos/a/b/pulls/3/merge", False), ("gh api -X PUT repos/a/b/pulls/3/ccr/auto_merge", False),
+                       ("grep -rn 'gh api -X PUT repos/a/b/pulls/3/merge' docs", False), ("git merge --no-edit origin/main", False)):
+    c, err = stop([utente("vai"), usa("Bash", {"command": comando}), esito()], VECCHIO)
+    controlla((c == 2) == vista, f"«{comando[:60]}»: {'chiede il nastro' if vista else 'passa'}", err)
+c, _ = stop([utente("vai"), usa("Bash", {"command": "gh api -X PUT repos/a/b/pulls/3/merge -f commit_message=x"}), esito(), NOTIFICA, esito()], AGGIORNATO)
+controlla(c == 0, "unione da gh api + nastro di oggi + notifica: passa")
 r = subprocess.run([sys.executable, "-I", HOOK], input="{rotto", capture_output=True, text=True, timeout=30)
 controlla(r.returncode == 0, "ingresso rotto: silenzio")
 print(f"ok {ok_n} controlli · ERRORI: 0")

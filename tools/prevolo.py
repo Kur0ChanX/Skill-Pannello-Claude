@@ -12,7 +12,7 @@ Stop ha un hook che qui non è classificato: mai un «tutto bene» falso.
 - Moduli veri: ogni hook si carica dal suo file (.claude/hooks/<nome>.py del progetto) e si chiama il suo `main()`, con lo
   stesso ingresso dello Stop: nessuna copia delle regole. Un errore dentro `main` qui si vede (lo Stop lo ingoierebbe).
 - Niente effetti: gli hook girano in una cartella temporanea con le COPIE di ciò che leggono (docs/DA-FARE.md,
-  docs/CHI-FA-COSA.md, .claude/progetto.json, .claude/riassunti/, memoria in .git: domande-ultime.json, scorta-msg.md,
+  docs/CHI-FA-COSA.md, .claude/progetto.json, .claude/riassunti/, memoria in .git: scorta-msg.md,
   promesse-viste.json, riproposta-*.json; `archivio/` solo da leggere) e una trascrizione finta: la coda del registro
   della chat (gli ultimi 2 MB, come titolo-giallo.py) più la bozza come ultimo messaggio dell'assistente. Lo stato vero
   non cambia. `stop_hook_active` come lo Stop vero: True se il turno è ripartito da un blocco dello Stop (registro).
@@ -68,7 +68,7 @@ FUORI = {
 }
 HOOK = re.compile(r'\.claude/hooks/([\w.-]+)\.py')
 # C16 trappola 7 (21/12): anche la riproposta (vista e giro): senza, il pre-volo la chiedeva quando lo Stop vero passava
-MEMORIA_GIT = ('domande-ultime.json', 'scorta-msg.md', 'promesse-viste.json', 'riproposta-*.json')
+MEMORIA_GIT = ('scorta-msg.md', 'promesse-viste.json', 'riproposta-*.json')
 
 
 class Scaduto(BaseException):

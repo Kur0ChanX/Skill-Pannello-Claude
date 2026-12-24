@@ -11,8 +11,8 @@ import argparse, datetime, difflib, os, re, subprocess, sys
 QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.environ.get("CLAUDE_PROJECT_DIR") or QUI
 sys.path.insert(0, os.path.join(QUI, ".claude", "hooks"))
-from scorta import (ARCHIVIO, AVVISI_DI_SISTEMA, FILE_MSG, FILE_REGISTRO, RIAVVIO, file_archivio,  # noqa: E402
-                    leggi_voci, ora_voce, scrivi_archivio, togli_segreti, unisci_voci)
+from scorta import (ARCHIVIO, AVVISI_DI_SISTEMA, FILE_MSG, FILE_REGISTRO, RIAVVIO, chiave, file_archivio,  # noqa: E402
+                    leggi_voci, ora_voce, scrivi_archivio, senza_domanda, togli_segreti, unisci_voci)
 
 
 def file_della_storia():
@@ -156,6 +156,16 @@ def leggi_tolti():
     return {" · ".join(r.split(" · ")[:2]).strip() for r in righe if r.strip() and not r.startswith("#")}
 
 
+def domande_nelle_scorte(rif):
+    """{chiave: voce con «> Rispondeva a: …»} dagli archivi delle scorte, solo i file diversi dal ramo. C21-g (momento 19,
+    24/12): la domanda sta solo lì; il robot copiava «1» senza, poi toglieva la scorta, e «1» da solo non dice niente."""
+    con = {}
+    for r in (r for r in rif if "/scorta-" in r):
+        for f in git("diff", "--name-only", "--diff-filter=d", "HEAD", r, "--", ARCHIVIO).split():
+            con.update({chiave(v): v for v in leggi_voci(git("show", f"{r}:{f}")) if senza_domanda(v[2]) != v[2].rstrip()})
+    return con
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--scrivi", action="store_true", help="scrive i file dell'archivio (di base solo il conto)")
@@ -180,7 +190,8 @@ def main(argv=None):
                      if v not in dai_registri]
     trovate = unisci_voci("".join(f"\n## {q} · {s}\n{t}\n" for q, s, t in dai_registri + dagli_ultimi))
     tolti = leggi_tolti()
-    trovate = [v for v in trovate if f"{v[0]} · {v[1]}" not in tolti]
+    domande = domande_nelle_scorte(rif)
+    trovate = [domande.get(chiave(v), v) for v in trovate if f"{v[0]} · {v[1]}" not in tolti]
     mesi = {}
     for v in trovate:
         mesi.setdefault(file_archivio(v[0]), []).append(v)
@@ -194,9 +205,11 @@ def main(argv=None):
         except OSError:
             prima = ""
         unite = unisci_voci(prima, scrivi_archivio(mesi[percorso]))
+        prime = {chiave(v): v[2] for v in leggi_voci(prima)}
         nuove = len(unite) - len(leggi_voci(prima))
-        print(f"  {percorso}: {len(leggi_voci(prima))} → {len(unite)} (+{nuove})")
-        if a.scrivi and nuove:
+        cresciute = sum(len(v[2]) > len(prime.get(chiave(v), v[2])) for v in unite)  # ora con la sua domanda
+        print(f"  {percorso}: {len(leggi_voci(prima))} → {len(unite)} (+{nuove})" + (f", {cresciute} con la domanda" if cresciute else ""))
+        if a.scrivi and (nuove or cresciute):
             os.makedirs(os.path.dirname(pieno), exist_ok=True)
             with open(pieno, "w", encoding="utf-8") as f:
                 f.write(scrivi_archivio(unite))

@@ -1,0 +1,30 @@
+# C24-v: le informazioni vecchie nei testi del kit, corrette prima dell'uscita.
+Sì di Mario 24/12/2026 10:58: «vai avanti da solo e fai uscire il kit»
+- .claude/conta-minuti.py
+- .claude/hooks/avvio-check.py
+- .claude/hooks/file-nuovi.py
+- .claude/hooks/file-snelli.py
+- .claude/hooks/file-vecchi.py
+- .claude/hooks/guardia.py
+- .claude/hooks/kit-check.py
+- .claude/hooks/titolo-forma.py
+- .claude/hooks/titolo-giallo.py
+- .claude/skills/domande/SKILL.md
+- .claude/skills/fable-opus/SKILL.md
+- .claude/skills/minuti-github/SKILL.md
+- .claude/skills/nuova-funzione/SKILL.md
+- .claude/skills/nuova-regola/SKILL.md
+- .claude/skills/pr/SKILL.md
+- casa/modelli/CLAUDE.md.modello
+- casa/modelli/docs/ACCOUNT.md
+- casa/modelli/docs/ERRORI.md
+- docs/PREFERENZE-CLAUDE.md
+- docs/kit-progetto/CAMBIO-ACCOUNT.md
+- docs/kit-progetto/PRIMO-MESSAGGIO.md
+- docs/kit-progetto/PROPOSTE.md
+- kit/hooks/guardia.py
+- moduli/app-con-prove.md
+- tools/installa-kit.py
+- tools/pulisci-scorte.py
+- tools/scegli-giro.py
+- tools/test-kit-check.py

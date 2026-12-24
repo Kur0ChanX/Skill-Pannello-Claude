@@ -19,7 +19,7 @@ class Chat(lavoro.Chat):
         """L'altro account: computer nuovo con dentro solo ciò che sta su GitHub, sessione nuova, registro vuoto. → quello che dice l'avvio."""
         c, vecchia = self.c, self.c.copia
         copia = f'{vecchia}-{c.parola()[:6]}'
-        self.git('clone', '-q', '-b', self.git('branch', '--show-current'), self.git('remote', 'get-url', 'origin'), copia)
+        self.prepara('clone', '-q', '-b', self.git('branch', '--show-current'), self.git('remote', 'get-url', 'origin'), copia)
         c.sid = f'01{segno}' + c.sid[-13:]
         c.registro = f'.git/giro-{c.sid}.jsonl'
         c.ambiente = dict(c.ambiente, CLAUDE_CODE_REMOTE_SESSION_ID='cse_' + c.sid)
@@ -71,7 +71,7 @@ def finiti(d):
     c, sciolto, dentro, commit, mai = d.c, 'docs/lavori-in-corso/a-meta.md', d.c.parola(), d.c.parola(), f'cambia il colore {d.c.parola()}'
     c.scrivi('docs/lavori-in-corso/nel-commit.md', commit)
     d.git('add', '-A')
-    d.git('commit', '-q', '-m', 'C900: non mandato')
+    d.prepara('commit', '-q', '-m', 'C900: non mandato')
     d.mario(mai, esito=False)
     d.scrive(sciolto, dentro)
     d.passati(200)

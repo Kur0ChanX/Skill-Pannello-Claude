@@ -274,13 +274,17 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla("- 🛑 Giri 50 · B250 · Il secondo passo della lente" in pagina, "C572: riga «→ 52» con 📮 B250: " + repr(pagina))
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:  # come prima delle prove C561
         f.write(da_fare.replace("- 12/11 · 🛑 · 📒 Giri 48 · Versione 17 della macchina (C476). 📌 Di cosa parliamo: z\n", ""))
-    BACHECA = os.path.join(os.path.dirname(HOOK), "..", "..", "tools", "atlante", "bacheca.mjs")
-    if os.path.isfile(BACHECA):  # solo dove c'è la Bacheca dell'Atlante (nella prova del pacchetto no)
+    if shutil.which("node"):  # una bacheca.mjs finta (B455: quella vera è un file del progetto che ospita il kit)
         # C518 (Bacheca 2): la riga con la sua scheda della 📌 Bacheca → numero B e titolo semplice; «📌» dentro il testo
         # («La «📌 Bacheca» vera…») non taglia più la riga a «La «».
         os.makedirs(os.path.join(tmp, "atlante"))
         os.makedirs(os.path.join(tmp, "tools", "atlante"))  # la regola sola delle schede (bacheca.mjs --titoli)
-        shutil.copy(BACHECA, os.path.join(tmp, "tools", "atlante"))
+        with open(os.path.join(tmp, "tools", "atlante", "bacheca.mjs"), "w", encoding="utf-8") as f:
+            f.write("import { readFileSync } from 'node:fs';\n"
+                    "const righe = readFileSync('docs/DA-FARE.md', 'utf8').split('\\n');\n"
+                    "for (const [n, s] of Object.entries(JSON.parse(readFileSync('atlante/bacheca.json', 'utf8')).schede)) {\n"
+                    "  const riga = /^B\\d+$/.test(n) && s.titolo && righe.find((r) => r.includes(s.trova));\n"
+                    "  if (riga && process.argv[2] === '--titoli') console.log([n, s.titolo, riga].join('\\t'));\n}\n")
         with open(os.path.join(tmp, "atlante", "bacheca.json"), "w", encoding="utf-8") as f:
             json.dump({"schede": {"B7": {"trova": "PC di casa dopo una mancanza", "titolo": "Il PC deve ripartire da solo?"},
                                   "B8": {"trova": "niente titolo"}, "X1": {"trova": "Colori", "titolo": "non è una B"}}}, f)
@@ -442,6 +446,37 @@ with tempfile.TemporaryDirectory() as tmp:
     av.CWD = vecchio
     os.environ.pop("AVVIO_OGGI")
 
+# C25 (B453 = 1): dopo «due settimane di caos di fila» l'avvio della CASA del kit dice una riga, per 7 giorni, poi tace da sé.
+with tempfile.TemporaryDirectory() as tmp:
+    fre = getattr(av, "freno", None)
+    controlla(fre is not None and "avvisi.append(freno())" in open(HOOK, encoding="utf-8").read(), "C25: avvio-check.py ha freno() e l'avvio la chiama")
+    vecchio = av.CWD
+    av.CWD = tmp
+    riga_p = lambda sett, giorno, **b: json.dumps({"settimana": sett, "giorno": giorno, "bilancio": b}) + "\n"
+    CAOS2 = riga_p("2027-W01", "2027-01-04", verdetto="caos", caos_di_fila=False) + riga_p("2027-W02", "2027-01-11", verdetto="caos", caos_di_fila=True)
+
+    def freno_il(oggi, storia=CAOS2):
+        os.environ["AVVIO_OGGI"] = oggi
+        with open(os.path.join(tmp, "docs", "misure", "pagella-storia.jsonl"), "w", encoding="utf-8") as f:
+            f.write(storia)
+        return fre() if fre else "manca freno()"
+    os.makedirs(os.path.join(tmp, "docs", "misure"))
+    controlla(freno_il("2027-01-11") == "", "C25 freno: progetto ospite (senza casa/elenco.txt) → silenzio")
+    os.makedirs(os.path.join(tmp, "casa"))
+    open(os.path.join(tmp, "casa", "elenco.txt"), "w").close()
+    r = freno_il("2027-01-11")
+    controlla("FRENO" in r and "togliere, unire e correggere guasti" in r and "fino al 17/01" in r and "\n" not in r, "C25 freno: nella casa una riga, con la data di fine: " + r)
+    controlla(freno_il("2027-01-17") == r and freno_il("2027-01-18") == "" and freno_il("2027-01-10") == "", "C25 freno: 7 giorni, poi finisce da solo")
+    controlla(freno_il("2027-01-19", CAOS2 + riga_p("2027-W03", "2027-01-18", verdetto="fermo", caos_di_fila=False)) == ""
+              and freno_il("2027-01-05", CAOS2.split("\n")[0] + "\n") == "", "C25 freno: una settimana sola di caos, o la pagella dopo che non è caos → niente")
+    controlla([freno_il("2027-01-11", s) for s in ("", "\n", CAOS2 + "{rotta\n", '{"settimana": "2027-W02", "giorno": "2027-01-11"}\n', '[1]\n',
+                                                 riga_p("2027-W02", None, caos_di_fila=True), riga_p("2027-W02", "2027-01-11", verdetto="caos"))] == [""] * 7,
+              "C25 freno: dato mancante o rotto (anche una riga di prima del bilancio) → niente freno")
+    os.remove(os.path.join(tmp, "docs", "misure", "pagella-storia.jsonl"))
+    controlla((fre() if fre else "x") == "", "C25 freno: senza storia della pagella → niente")
+    av.CWD = vecchio
+    os.environ.pop("AVVIO_OGGI")
+
 # C518 (Bacheca 2): le risposte di Mario dall'Atlante (📌 Bacheca, 👁, idee) a ogni avvio; senza lo script o senza
 # risposte niente riga; lunghe: tagliate col rimando al comando intero.
 with tempfile.TemporaryDirectory() as tmp:
@@ -501,17 +536,21 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         os.chdir(prima)
 
-# C511 p.25: .gitattributes senza le righe dei driver → avviso; installa.py le scrive tutte
+# C511 p.25: .gitattributes senza le righe dei driver → avviso; l'installazione (tools/installa-kit.py) le aggiunge tutte
 with tempfile.TemporaryDirectory() as tmp:
     av.CWD = tmp
     controlla("mancano 9 righe" in av.attributi_mancanti(), "C511 p.25: senza .gitattributes avviso con le 9 righe")
-    INSTALLA = os.path.join(os.path.dirname(HOOK), "..", "..", "docs", "kit-progetto", "installa.py")
-    if os.path.exists(INSTALLA):  # solo nel progetto fonte del kit: negli altri progetti installa.py non c'è
-        spec2 = importlib.util.spec_from_file_location("installa", INSTALLA)
-        ins = importlib.util.module_from_spec(spec2)
-        spec2.loader.exec_module(ins)
-        open(os.path.join(tmp, ".gitattributes"), "w").write(ins.SE_MANCANO[".gitattributes"])
-        controlla(av.attributi_mancanti() == "", "C511 p.25: il .gitattributes dell'installazione ha tutte le righe")
+    # C24-m: qui si leggono solo file che il kit porta (un avanzo di un kit vecchio annullava ogni kit nuovo, RVC 24/12)
+    spec2 = importlib.util.spec_from_file_location("installa_kit", os.path.join(os.path.dirname(os.path.abspath(__file__)), "installa-kit.py"))
+    ins = importlib.util.module_from_spec(spec2)
+    spec2.loader.exec_module(ins)
+    with open(HOOK, encoding="utf-8") as f:
+        letti = ins.elenco_attributi(f.read())
+    controlla(letti == av.ATTRIBUTI, "C511 p.25: l'installazione legge ATTRIBUTI di avvio-check.py: " + repr(letti))
+    for prima in ("", "*.png binary\n" + "\n".join(av.ATTRIBUTI[:-1])):
+        with open(os.path.join(tmp, ".gitattributes"), "w", encoding="utf-8") as f:
+            f.write(ins.con_attributi(prima, letti or ())[0])
+        controlla(av.attributi_mancanti() == "", f"C511 p.25: dopo l'installazione .gitattributes ha tutte le righe (prima: {len(prima)} caratteri)")
     open(os.path.join(tmp, ".gitattributes"), "w").write("docs/ULTIMO-MESSAGGIO.md   merge=scorta\n")
     controlla("mancano 8 righe" in av.attributi_mancanti(), "C511 p.25: una riga c'è (spazi diversi), 8 mancano")
 av.CWD = None

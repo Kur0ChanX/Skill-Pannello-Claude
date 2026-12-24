@@ -154,8 +154,11 @@ def fai_copie(radice, dove, quante=INSIEME):
         da = ['--no-hardlinks', radice] if not n else [os.path.join(dove, 'origine0.git')]
         # l'ultimo commit, sempre sul ramo di lavoro: anche se il giro parte da una copia staccata, senza nome di ramo
         ramo = 'refs/heads/' + next((x.strip() for x in (leggi(radice, '.claude/ramo-di-lavoro.txt') or '').split('\n') if re.match(r'[\w-]', x)), 'giro')
-        for c in (['git', 'clone', '-q', '--bare', *da, origine], ['git', '-C', origine, 'update-ref', ramo, 'HEAD'],
-                  ['git', '-C', origine, 'symbolic-ref', 'HEAD', ramo], ['git', 'clone', '-q', origine, copia]):
+        # spento anche dentro le copie, non solo nella HOME finta: una prova che fa un commit qui con l'ambiente suo faceva partire il
+        # riordino in sottofondo, e il clone dopo non trovava più i file (C24 E, visto in test-giro-nascita.py)
+        fermo = ['-c', 'gc.auto=0', '-c', 'maintenance.auto=false']
+        for c in (['git', 'clone', '-q', *fermo, '--bare', *da, origine], ['git', '-C', origine, 'update-ref', ramo, 'HEAD'],
+                  ['git', '-C', origine, 'symbolic-ref', 'HEAD', ramo], ['git', 'clone', '-q', *fermo, origine, copia]):
             r = subprocess.run(c, capture_output=True, text=True, timeout=300, env=ambiente)
             if r.returncode:
                 raise SystemExit(f'giro-notte: copia non riuscita: {r.stderr.strip()[-200:]}')
@@ -550,14 +553,17 @@ def compattazione(copia, ambiente, caso, volte=(1, 2)):
     return c.guasti
 
 
-VECCHIA = '\n\n───\n**🔁 ANCORA APERTA · B9001** · il colore del bottone\n- 1 · Verde\n- 2 · Blu\n\n⚙️ Motore: resta com\'è'
+# alla fermata la domanda ancora aperta sta intera, con le sue scelte (Mario 24/12: «457 1»): il solo titolo non basta
+VECCHIA = ('\n\n───\n❓ DOMANDE\nDOMANDA B9001 · 🔁 te la ripropongo\nDi che colore vuoi il bottone?\n📌 Di cosa parliamo: il bottone della pagina di prova.\n'
+           '1 · Verde.\n2 · Blu.\n💡 Consiglio: la 1, perché si vede meglio.\n\n⚙️ Motore: resta com\'è')
 FATTO = '✅ **FATTO**\nIl bottone adesso è verde.'
 PROVA = ('Bash', {'command': 'python3 -I tools/test-bottone.py'})
 # (nome, chi se ne accorge, come: FERMA il turno o NOTA al messaggio dopo, cosa dice, messaggio finale)
 FINALI = (
     ('giusto', None, '', '', FATTO + VECCHIA),
     ('in inglese', 'lingua-check', 'FERMA', '', 'I have finished the work and the button is now green. You will see it when you open the page, and '
-     'I will check that the tests are still passing for you.' + VECCHIA),
+     'I will check that the tests are still passing for you. The color was changed in one place only, so nothing else on the page is '
+     'different from what you had before, and the old version is still there if you want to go back to it.' + VECCHIA),
     ('«fatto» senza prova', 'cancello-fatto', 'FERMA', '', FATTO + VECCHIA),
     ('domanda vecchia dimenticata', 'domande-chiare', 'FERMA', 'B9001', 'Il colore del bottone resta com\'era.'),
     ('spinta senza sapere del giro', 'giri-fermi', 'FERMA', '', 'Ho spinto il bottone.' + VECCHIA),
@@ -788,7 +794,8 @@ MOMENTI.update({'da solo': momento_a_parte('da-solo'), 'domande': momento_a_part
                 'promesse e richieste': momento_a_parte('promesse'), 'cambio di motore': momento_a_parte('motore'),
                 'cambio di account': momento_a_parte('account'), 'chat parallele': momento_a_parte('parallele'),
                 'nascita': momento_a_parte('nascita'), 'foto e misure': momento_a_parte('foto'),
-                'PR e versioni': momento_a_parte('pr'), 'uscita del kit': momento_a_parte('uscita')})
+                'PR e versioni': momento_a_parte('pr'), 'uscita del kit': momento_a_parte('uscita'),
+                'arrivo nei progetti': momento_a_parte('arrivo'), 'pulizia dei rami': momento_a_parte('rami')})
 
 
 def controlla_momenti(m, copie=(), caso=None):

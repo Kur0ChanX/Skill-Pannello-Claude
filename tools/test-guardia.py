@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Prova della guardia (.claude/hooks/guardia.py): python3 -I tools/test-guardia.py
-import json, os, subprocess, sys
+import json, os, subprocess, sys, tempfile
 
 QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # GUARDIA_DEL_KIT=<cartella del plugin «kit»>: gli stessi casi contro la guardia del kit, lanciata dal suo lanciatore come
@@ -225,6 +225,66 @@ for nome, ingresso, messaggio, ramo, atteso in PR:
     if avuto != atteso:
         errori += 1
         print(f"✗ {nome} {ingresso} con «{messaggio}»: atteso {atteso}, avuto {avuto}")
+# C21-pr (23/12): le stesse regole per chi passa da `gh api`, che nel cloud è la sola strada (nel registro 9 volte su 9).
+P = "repos/a/b"
+UNISCI = f"gh api -X PUT {P}/pulls/3/merge -f merge_method=squash"
+GH = [
+    # (comando, ultimo commit del ramo, corpo della PR, atteso)
+    (UNISCI, VERO, "", "deny"), (UNISCI + ' -f commit_message=" "', VERO, "", "deny"), (UNISCI + " -f commit_message=verde", VERO, "", "passa"),
+    (UNISCI + f' -f commit_message="verde" -f commit_title="{SALTA}"', VERO, "", "deny"),
+    (UNISCI + ' -f commit_message="a; b | c & d (e) \'f\'"', VERO, "", "passa"),
+    (UNISCI + ' -f commit_message="verde"', VERO, CORPI[1][0], "deny"),
+    (f"P={P}; gh api $P/pulls/3/merge --method=PUT", VERO, "", "deny"), (f'x=$(gh api -XPUT "{P}/pulls/3/merge" -q .sha)', VERO, "", "deny"),
+    (f"if gh api --method PUT {P}/pulls/3/merge; then echo x; fi", VERO, "", "deny"),
+    (f"gh api -X PUT \\\n  {P}/pulls/3/merge \\\n  -f sha=$(git rev-parse HEAD) \\\n  -fcommit_message=verde", VERO, "", "passa"),
+    (f"gh api -X PUT {P}/pulls/3/merge --input -", VERO, "", "passa"), (f"gh api -X PUT {P}/pulls/3/merge --input non-c-e.json", VERO, "", "passa"),
+    (f"gh api -X PUT {P}/pulls/3/ccr/auto_merge -f merge_method=squash", VERO, "", "deny"), (f"gh api -X DELETE {P}/pulls/3/ccr/auto_merge", VERO, "", "passa"),
+    (f"gh api {P}/pulls/3/merge", VERO, "", "passa"), (f"grep -n '{UNISCI}' docs/x.md", VERO, "", "passa"), (f"git commit -m 'poi {UNISCI}'", VERO, "", "passa"),
+    (f"gh api {P}/pulls -f title=x -f head=a:v1 -f base=main", SALTA, "", "deny"), (f"gh api {P}/pulls -f title=x -f head=v1 -F draft=true", SALTA, "", "passa"),
+    (f"gh api {P}/pulls -f title=x -f head=v1 -f base=main", VERO, "", "passa"), (f"gh api '{P}/pulls?state=open&per_page=5'", SALTA, "", "passa"),
+    (f"gh api -X POST {P}/pulls/3/ccr/ready_for_review", SALTA, "", "deny"), (f"gh api -X POST {P}/pulls/3/ccr/ready_for_review", VERO, "", "passa"),
+    (f"gh api -X POST {P}/pulls/3/ccr/convert_to_draft", SALTA, "", "passa"), (f"gh api -X POST {P}/pulls/3/comments -f body='{SALTA}'", VERO, "", "passa"),
+    (f"gh api -X PUT {P}/contents/a.md -f message='{SALTA}' -f content=YQ==", VERO, "", "deny"), (f"gh api -X PUT {P}/contents/a.md -f message=nota", VERO, "", "passa"),
+    (f"gh api -X DELETE {P}/git/refs/heads/vecchio", VERO, "", "deny"), (f"gh api {P}/git/refs/heads/vecchio -X DELETE", VERO, "", "deny"),
+    (f"gh api -X DELETE {P}/git/refs/tags/v1", VERO, "", "passa"), (f"gh api {P}/git/refs/heads/vecchio", VERO, "", "passa"),
+    (f"gh api -X POST {P}/branches/a/rename -f new_name=b", VERO, "", "deny"), (f"gh api -X POST {P}/branches/claude/a/rename -f new_name=b", VERO, "", "deny"), (f"gh api -X PATCH {P}/git/refs/heads/a -f sha=1 -F force=true", VERO, "", "deny"),
+    (f"gh api -X PATCH {P}/git/refs/heads/a -f sha=1", VERO, "", "passa"), (f"gh api -X DELETE {P}/issues/3/labels/x", VERO, "", "passa"),
+    ("gh api", VERO, "", "passa"), ("gh api -X", VERO, "", "passa"), (f"gh api -X PUT '{P}/pulls/3/merge", VERO, "", "deny"),
+]
+# C24 G2: i quattro casi che restavano verdi con la guardia rotta. Il quinto pezzo, se c'è, dev'essere nel motivo del blocco.
+CORPO_GH = tempfile.TemporaryDirectory()
+
+
+def da_file(nome, campi):
+    """Il corpo di una chiamata scritto in un file, come lo legge `gh api --input`. → il percorso."""
+    with open(os.path.join(CORPO_GH.name, nome), "w", encoding="utf-8") as f:
+        json.dump(campi, f)
+    return f.name
+
+
+GH += [
+    # --input file.json: il file si legge
+    (f"gh api -X PUT {P}/pulls/3/merge --input {da_file('senza.json', {'merge_method': 'squash'})}", VERO, "", "deny", "unione senza commit_message"),
+    (f"gh api -X PUT {P}/pulls/3/merge --input={da_file('salta.json', {'commit_message': 'verde', 'commit_title': SALTA})}", VERO, "", "deny", "il messaggio dell'unione"),
+    (f"gh api -X PUT {P}/pulls/3/merge --input {da_file('buono.json', {'commit_message': 'verde'})}", VERO, "", "passa"),
+    (f"gh api {P}/pulls --input {da_file('pronta.json', {'title': 'x', 'head': 'v1', 'draft': False})}", SALTA, "", "deny", "«v1»"),
+    (f"gh api {P}/pulls --input {da_file('bozza.json', {'title': 'x', 'head': 'v1', 'draft': True})}", SALTA, "", "passa"),
+    # head=a:v1: il ramo guardato è «v1», senza chi lo possiede
+    (f"gh api {P}/pulls -f title=x -f head=a:v1 -f base=main", SALTA, "", "deny", "«v1»"),
+    # contents e git/commits: non solo PUT
+    (f"gh api -X DELETE {P}/contents/a.md -f message='{SALTA}' -f sha=1", VERO, "", "deny", "nel messaggio del commit"),
+    (f"gh api -X DELETE {P}/contents/a.md -f message=via -f sha=1", VERO, "", "passa"),
+    (f"gh api -X POST {P}/contents/a.md -f message='{SALTA}'", VERO, "", "deny", "nel messaggio del commit"),
+    (f"gh api {P}/git/commits -f message='{SALTA}' -f tree=1", VERO, "", "deny", "nel messaggio del commit"),
+    (f"gh api {P}/git/commits -f message=nota -f tree=1", VERO, "", "passa"),
+    # \" dentro le virgolette non le chiude: il «;» dopo è testo, e i campi che seguono si leggono
+    (UNISCI + r' -f commit_title="dice \"a; b\" qui" -f commit_message=verde', VERO, "", "passa"),
+    (UNISCI + rf' -f commit_message="dice \"a; b\" qui" -f commit_title="{SALTA}"', VERO, "", "deny", "il messaggio dell'unione"),
+]
+for comando, messaggio, corpo, atteso, *dice in GH:
+    avuto = decide("Bash", {"command": comando}, corpo, MESSAGGIO_HEAD_PROVA=messaggio, RAMO_PR_PROVA="versione-v142")
+    if avuto != atteso or any(x not in MOTIVO[0] for x in dice):  # come BASH: nel progetto ospite può fermarlo una difesa sua (C24 B)
+        MANCATE.append(("Bash", {"command": comando}, atteso, avuto, f"«{comando[:120]}» con «{messaggio}»: atteso {atteso} {dice or ''}, avuto {avuto} {MOTIVO[0][:90]}", MOTIVO[0]))
 # E310: prove + push nello stesso comando; E286: script + commit con un merge a metà (MERGE_HEAD).
 A_META = [
     ("npm run prove > f.log 2>&1; git push -u origin x", "0", "deny"), ("npx vitest run && git push", "0", "deny"),
@@ -238,6 +298,28 @@ for comando, meta, atteso in A_META:
     avuto = decide("Bash", {"command": comando}, MERGE_A_META_PROVA=meta)
     if avuto != atteso:
         MANCATE.append(("Bash", {"command": comando}, atteso, avuto, f"«{comando}» (merge a metà {meta}): atteso {atteso}, avuto {avuto}", MOTIVO[0]))
+# C24-y: le righe qui sopra dicono «a metà» con una variabile finta; qui un'unione VERA rimasta a metà, poi chiusa.
+with tempfile.TemporaryDirectory() as rep:
+    def git(*a):
+        return subprocess.run(["git", "-C", rep, "-c", "user.name=p", "-c", "user.email=p@example.invalid", "-c", "commit.gpgsign=false", *a],
+                              capture_output=True, text=True)
+    git("init", "-q", "-b", "uno")
+    for ramo, testo in (("uno", "a"), ("due", "b"), ("uno", "c")):
+        if git("checkout", "-q", ramo).returncode:
+            git("checkout", "-q", "-b", ramo)
+        with open(os.path.join(rep, "f.txt"), "w") as f:
+            f.write(testo + "\n")
+        git("add", "f.txt")
+        git("commit", "-q", "-m", testo)
+    git("merge", "due")
+    comando = "python3 -I tools/risolvi.py && git add -A && git commit -qm x"
+    for momento, atteso in (("a metà", "deny"), ("chiusa", "passa")):
+        avuto = decide("Bash", {"command": comando}, CLAUDE_PROJECT_DIR=rep)
+        if avuto != atteso:
+            errori += 1
+            print(f"✗ unione vera {momento}: atteso {atteso}, avuto {avuto}")
+        git("add", "-A")
+        git("commit", "-q", "-m", "unione chiusa")
 # Il matcher della guardia in .claude/settings.json deve mandarle TUTTI gli strumenti che controlla (C469 B7: C413 era spento).
 impostazioni = json.load(open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8"))
 matcher = "|".join(h.get("matcher", "") for h in impostazioni["hooks"]["PreToolUse"]
@@ -250,7 +332,7 @@ for s in STRUMENTI:
         errori += 1
         print(f"✗ {s} non arriva alla guardia (matcher di .claude/settings.json)")
 # C469 B1: difese del progetto (.claude/progetto.json › "difese"), dati e mai codice; lette DOPO le regole del kit.
-import importlib.util, tempfile, time
+import importlib.util, time
 
 
 def guardia_come_modulo():
@@ -336,7 +418,7 @@ for nome, ingresso, atteso, avuto, riga, motivo in MANCATE:
     if di_una_difesa_sua(nome, ingresso, atteso, avuto):
         print(f"AVVISO (difesa di questo progetto, non del kit) · {riga}")
     elif di_un_file_suo(atteso, motivo):
-        print(f"AVVISO (file di questo progetto con una chiave, non del kit) · {riga} · {motivo[:120]}")
+        print(f"AVVISO (file del progetto, non del kit) · una chiave in un file mai salvato: {motivo[:160]} · visto da: {riga}")  # arriva alla chat (B455)
     else:
         errori += 1
         print(f"✗ {riga}")
@@ -416,7 +498,7 @@ for testo, ok in SUE:
     if not ok:
         errori += SEVERA
         print(("✗" if SEVERA else "AVVISO (file del progetto, non del kit: rosso con --difese)") + f" · difese di questo progetto · {testo}")
-totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(A_META) + len(STRUMENTI) + len(DIFESE) + (len(SUE) if SEVERA else 0)
+totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(GH) + len(A_META) + len(STRUMENTI) + len(DIFESE) + (len(SUE) if SEVERA else 0)
 print((f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
       + (" · guardia del kit, dal lanciatore" if KIT else ""))
 sys.exit(1 if errori else 0)

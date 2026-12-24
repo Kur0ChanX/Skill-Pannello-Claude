@@ -3,7 +3,7 @@
 **Quando serve:** il progetto ha codice (app web, server) e prove automatiche. Se il progetto è solo documenti o script piccoli, non si installa.
 
 ## 1. CLAUDE.md
-Dal kit v23: nel `CLAUDE.md` (dal modello `CLAUDE-MODELLO.md`) tieni la sezione «App con prove» e riempila (indirizzo dell'anteprima, dispositivi delle prove). Le regole delle PR e dei minuti sono nella skill `pr` del kit.
+Nel `CLAUDE.md` del progetto tieni la sezione «App con prove» e riempila (indirizzo dell'anteprima, dispositivi delle prove). Le regole delle PR e dei minuti sono nella skill `pr` del kit.
 - Repo pubblico, o senza prove su GitHub Actions: togli dalla sezione la frase dei minuti.
 
 ## 2. Diario snello (kit 21.1, RVC #261): le lezioni delle prove vanno in `.claude/rules/prove.md`
@@ -15,7 +15,7 @@ Sezione da mettere in fondo a `.claude/rules/prove.md`:
 - **RVC E20** Mai `prove … | grep … && git commit`: prima l'esito delle prove, poi il commit a parte.
 - **RVC E22** Prova che fallisce «a volte» = difetto da trovare (`--repeat-each`, processore rallentato). Mai solo rilanciare.
 - **RVC E39** Uscite delle prove in un file, mai in `head`.
-- **RVC E41** «Verde» solo con il giro su GitHub FINITO.
+- **RVC E41** «Verde» solo col giro completo FINITO, dove dice `tools/scegli-giro.py`.
 - **RVC E53** Dopo il lavoro di più aiutanti: giro completo delle prove prima di «fatto».
 - **RVC E54** Script di modifica: `replace(vecchio, () => nuovo)`, poi `git diff`.
 - **RVC E56** Build prima delle prove nel browser, se no si prova l'app vecchia.
@@ -65,6 +65,6 @@ Si carica da sola quando apro con Read, Edit o Write un file del codice.
 (qui i fatti tecnici del progetto: comandi, link della prova, versioni; NON nel diario)
 ```
 
-## 4. File da copiare dal repo RVC
-- `.claude/conta-minuti.py`: solo con la riga «MINUTI».
-- `.claude/agents/collaudatore.md` e `.claude/agents/fotografo.md`: quando c'è codice da provare o da fotografare; cambia i comandi delle prove e i nomi delle pagine.
+## 4. Aiutanti del progetto
+- `.claude/conta-minuti.py` arriva già col kit.
+- `collaudatore` e `fotografo` non sono nel kit: se c'è codice da provare o da fotografare li scrive il progetto in `.claude/agents/`, coi suoi comandi e le sue pagine. Mai aprire un altro repo per copiarli.

@@ -129,6 +129,12 @@ with tempfile.TemporaryDirectory() as d:
     controlla('C6-rami' in b, 'proposta senza domanda')
     controlla('Pulizia dei rami' in b, 'voce che aspetta Mario fuori dal suo elenco')
     controlla('C5-bordo' not in b and len(b.split('\n')) == 3, 'solo i tre buchi veri')
+    # C24-h (da RVC, 24/12): un lavoro finito che resta apposta al suo posto ha la sua uscita, scritta nell'avviso
+    controlla('tenuto apposta' in b and 'numero C' in b, "C24-h: l'avviso dice anche la terza uscita (finito ma tenuto apposta → una riga in Da fare)")
+    scrivi(d, 'docs/DA-FARE.md', MALATO + '\n- C9: finito; il file resta al suo posto finché la chat Prova è aperta, poi va in `docs/piani-finiti/`\n')
+    b = buchi()
+    controlla('C9-perso' not in b and len(b.split('\n')) == 2, "C24-h: la riga di Da fare col numero C del lavoro tenuto spegne l'avviso, gli altri restano")
+    scrivi(d, 'docs/DA-FARE.md', MALATO)
     scrivi(d, 'docs/DA-FARE.md', MALATO + '- 22/12 · C6 · Domande da parte: la pulizia dei rami (`proposte/in-attesa/2026-12-20-C6-rami.md`)\n')
     controlla('C6-rami' not in buchi() and len(buchi().split('\n')) == 2, 'proposta pronta tenuta in una voce che cita il suo file: non si ridice')
     scrivi(d, 'docs/DA-FARE.md', MALATO)
@@ -144,8 +150,7 @@ with tempfile.TemporaryDirectory() as d:
     controlla('CONTROLLO DI CHIUSURA' in n and 'B7' in n, '«aperte» come primo messaggio del giorno: lista e buchi insieme')
     controlla('CONTROLLO DI CHIUSURA' not in manda('aperte', '2026-12-27'), 'i buchi una volta sola al giorno')
     controlla('send_later' not in manda('aperte', '2026-12-27'), 'chat ferma: niente sveglia')
-    manda('continua da solo', '2026-12-27')
-    n = manda('ecco', '2026-12-28')
+    n = manda('continua da solo', '2026-12-28')  # C25: la nota esce quando il modo si accende, non a ogni messaggio
     controlla('CONTROLLO DI CHIUSURA' in n and 'send_later' in n, 'col modo «da solo» acceso escono tutti e due gli avvisi')
     controlla('send_later' in manda('aperte', '2026-12-28'), '«aperte» non ferma chi lavora da solo')
     os.remove(os.path.join(d, 'docs', 'DA-FARE.md'))

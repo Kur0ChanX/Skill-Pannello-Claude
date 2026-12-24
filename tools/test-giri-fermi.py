@@ -85,10 +85,24 @@ try:
 except ImportError:
     yaml = None
     print('PyYAML assente: confronto coi flussi veri saltato')
-veri = gf.inneschi(QUI.parent / '.github' / 'workflows')
-prova('flussi veri letti', all(set(v) == {'push', 'rami', 'percorsi', 'mano', 'ingressi'} for v in veri.values()), str(len(veri)))
-if yaml:
-    for file in sorted((QUI.parent / '.github' / 'workflows').glob('*.y*ml')):
+CASA_KIT = (QUI.parent / 'casa' / 'elenco.txt').is_file()
+
+
+def flusso_vero(file):
+    """→ i difetti [(nome, cosa)] di un workflow vero: letto a righe = PyYAML."""
+    difetti = []
+
+    def prova(nome, vero, cosa=''):
+        difetti.extend([] if vero else [(nome, cosa)])
+    try:
+        veri = {file.name: gf.inneschi_di(file.read_text(encoding='utf-8'))}
+        prova(f'{file.name}: flusso vero letto', set(veri[file.name]) == {'push', 'rami', 'percorsi', 'mano', 'ingressi'})
+        i = veri[file.name]
+        if i['push'] and i['rami'] and i['percorsi'] and '*' not in i['rami'][0] + i['percorsi'][0]:  # il suo primo file d'innesco lo fa attendere
+            att = gf.attesi_da([('a', 'b', fa(60))], veri, i['rami'][0], lambda p, d, f=i['percorsi'][0]: [f, 'docs/nota.md'])
+            prova(f'{file.name}: atteso dopo un push', file.name in att, str(att))
+        if not yaml:
+            return difetti
         dati = yaml.safe_load(file.read_text(encoding='utf-8'))
         on = dati.get(True, dati.get('on'))
         on = {on: None} if isinstance(on, str) else {k: None for k in on} if isinstance(on, list) else on
@@ -98,6 +112,19 @@ if yaml:
                   'mano': 'workflow_dispatch' in on,
                   'ingressi': list(((on.get('workflow_dispatch') or {}).get('inputs') or {}))}
         prova(f'{file.name}: a righe = PyYAML', veri[file.name] == atteso, f'{veri[file.name]} ≠ {atteso}')
+    except Exception as e:  # noqa: BLE001  (un file che non si legge è un difetto di quel file, non la fine della prova)
+        prova(f'{file.name}: non si legge', False, ' '.join(f'{type(e).__name__}: {e}'.split()))
+    return difetti
+
+
+for file in sorted((QUI.parent / '.github' / 'workflows').glob('*.y*ml')):
+    difetti = flusso_vero(file)
+    if CASA_KIT:
+        for nome, cosa in difetti:
+            prova(nome, False, cosa)
+    elif difetti:  # B455: in un progetto che ospita il kit il file è suo: una riga per la chat (kit-aggiorna.py), il kit resta
+        print(f'AVVISO (file del progetto, non del kit) · .github/workflows/{" ".join(difetti[0])[:170]} · giri-fermi.py qui può '
+              'sbagliare: correggi il file o, se è giusto, dillo alla casa del kit')
 
 # 3 · i modelli dei filtri
 for modello, percorso, atteso in [
@@ -142,10 +169,6 @@ att = gf.attesi_da([('a', 'b', fa(600))], finti, RAMO, tocca_vivo, lambda c: 'ho
 prova('attesi: parole simili al segno non saltano niente', att == {'prove-vivo.yml': ('b', fa(600))}, str(att))
 prova('messaggio di un commit che git non conosce: vuoto, il giro resta atteso',
       gf.messaggio_di('f' * 40) == '' and not gf.saltato(''))
-for nome, i in veri.items():  # coi flussi veri: il primo file d'innesco di ognuno lo fa attendere
-    if i['push'] and i['rami'] and i['percorsi'] and '*' not in i['rami'][0] + i['percorsi'][0]:
-        att = gf.attesi_da([('a', 'b', fa(60))], veri, i['rami'][0], lambda p, d, f=i['percorsi'][0]: [f, 'docs/nota.md'])
-        prova(f'attesi coi flussi veri: {nome}', nome in att, str(att))
 
 # 6 · il giudizio
 prova('zombie di due ore: ignorato', stati([giro(1, 'queued', 7200)], attesi={}, tutti=True) == [])

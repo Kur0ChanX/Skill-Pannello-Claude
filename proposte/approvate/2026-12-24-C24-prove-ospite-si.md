@@ -1,0 +1,21 @@
+# C24: un difetto del progetto non ferma il kit nuovo (domanda B455).
+Sì di Mario 24/12/2026 08:35: «b455 1»
+- .claude/hooks/kit-aggiorna.py
+- docs/kit-progetto/LEGGIMI-AGGIORNA.md
+- tools/test-archivio-messaggi.py
+- tools/test-controlla-js.py
+- tools/test-giri-fermi.py
+- tools/test-giro-pr.py
+- tools/test-hook-mancante.py
+- tools/test-kit-aggiorna.py
+- tools/test-kit-check.py
+- tools/test-lavoro.py
+- tools/test-manifesto-kit.py
+- tools/test-pagella.py
+- tools/test-piano.py
+- tools/test-promesse.py
+- tools/test-prove-nel-finto.py
+- tools/test-scegli-giro.py
+- tools/test-tetti.py
+- tools/test-tutte-le-prove.py
+- tools/tutte-le-prove.py

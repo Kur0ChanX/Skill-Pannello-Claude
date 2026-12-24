@@ -10,6 +10,7 @@ tools/test-kit-guardia.py
 tools/test-kit-pulito.py
 tools/test-kit-sentinella.py
 tools/test-kit-uguale.py
+tools/test-testi-veri.py
 tools/test-lancia.py
 tools/test-manifesto-kit.py
 tools/test-pubblica-kit.py
@@ -29,8 +30,10 @@ tools/test-ora-del-si.py
 tools/test-giro-momenti.py
 tools/test-giro-account.py
 tools/test-giro-arrivi.py
+tools/test-giro-arrivo.py
 tools/test-giro-da-solo.py
 tools/giro-momento-account.py
+tools/giro-momento-arrivo.py
 tools/giro-momento-da-solo.py
 tools/giro-momento-domande.py
 tools/test-giro-domande.py
@@ -41,6 +44,7 @@ tools/giro-momento-nascita.py
 tools/giro-momento-parallele.py
 tools/giro-momento-pr.py
 tools/giro-momento-promesse.py
+tools/giro-momento-rami.py
 tools/giro-momento-salvataggio.py
 tools/giro-momento-titoli.py
 tools/giro-momento-uscita.py
@@ -51,6 +55,7 @@ tools/test-giro-nascita.py
 tools/test-giro-parallele.py
 tools/test-giro-pr.py
 tools/test-giro-promesse.py
+tools/test-giro-rami.py
 tools/test-giro-salvataggio.py
 tools/test-giro-titoli.py
 tools/test-giro-uscita.py

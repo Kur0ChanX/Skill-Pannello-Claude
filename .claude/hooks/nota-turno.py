@@ -21,6 +21,7 @@ Usi:
 Qualunque errore: silenzio, uscita 0. Prova: python3 -I tools/test-nota-turno.py
 """
 import difflib
+import importlib.util
 import json
 import os
 import re
@@ -79,7 +80,12 @@ FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n[ \t]*[-•*].*
 
 
 def finali(registro):
-    """→ i messaggi finali che Mario ha letto dopo il suo ultimo messaggio, dal più vecchio (vuoto = ha appena scritto).
+    """→ i testi di `finali_con_ora`."""
+    return [t for _, t in finali_con_ora(registro)]
+
+
+def finali_con_ora(registro):
+    """→ [(ora del registro, testo)]: i messaggi finali che Mario ha letto dopo il suo ultimo messaggio, dal più vecchio (vuoto = ha appena scritto).
     Il testo in coda al registro non conta: allo Stop è il messaggio di adesso. Un messaggio fermato da un controllo
     dello Stop e poi coperto dagli strumenti non è letto: l'app lo nasconde (22/12)."""
     try:
@@ -88,7 +94,7 @@ def finali(registro):
             righe = f.read().split(b'\n')
     except OSError:
         return []
-    out, testo, fermato = [], '', False
+    out, testo, fermato, ora = [], '', False, ''
     for riga in righe:
         try:
             d = json.loads(riga)
@@ -112,62 +118,40 @@ def finali(registro):
                 testo, fermato = '', False  # testo fra gli strumenti: l'app lo nasconde, non è un messaggio finale
             elif scritto:
                 if fermato and testo:
-                    out.append(testo)  # riscritto senza strumenti: li vede tutti e due
-                testo, fermato = scritto, False
+                    out.append((ora, testo))  # riscritto senza strumenti: li vede tutti e due
+                testo, fermato, ora = scritto, False, str(d.get('timestamp') or '')
         elif d.get('type') == 'user' and not any(b.get('type') == 'tool_result' for b in pezzi) and (scritto or pezzi):
             if scritto.startswith('Stop hook feedback'):
                 fermato = True
                 continue
             if testo:
-                out.append(testo)
+                out.append((ora, testo))
             testo, fermato = '', False
             if not d.get('isMeta') and not MACCHINA.match(scritto):
                 out = []  # ha scritto Mario: da qui si riparte
     return out
 
 
-# C20 (Mario 22/12 «la domanda mi interessa in fondo alla pagina»): un link apre la chat sull'ultimo messaggio; se la chat
-# scrive ancora dopo una domanda senza risposta, il messaggio si chiude con la domanda in breve, coi numeri già letti.
-ANCORA = re.compile(r'^[\s>*_]*🔁[\s*_]*ANCORA APERTA\b.*(?:\n(?!\s*(?:───|⚙️|⚠️)).*)*', re.M)
-SENZA_PAGINA = re.compile(r'\(\s*non è nella pagina[^)]*\)')  # sennò la domanda in fondo diceva questo e non di cosa parla (23/12)
-RIPETE = re.compile(r'🔁|te la ripropongo|la più importante fra le altre|una rimasta indietro')
+# C24-n (video di Mario del 24/12, B457 = 1): di notte 38 messaggi, quasi tutti di 600-1.300 lettere, coi numeri che cambiavano
+# dall'uno all'altro. Mentre la chat lavora e Mario non scrive basta una riga; il riassunto va nel messaggio in cui si ferma.
+CRONACA_RIGHE, CRONACA_LETTERE = 3, 500
+DOMANDE_O_PASSI = re.compile(r'(?m)^[\s>*_#]*(?:❓|👉)')
 
 
-def ancora_aperte(gitdir, progetto):
-    """→ «🔁 ANCORA APERTA · B<n> · domanda» e le scelte senza pro e contro, per le domande dell'ultimo blocco ❓ che Mario ha
-    letto e a cui non ha risposto (non ha più scritto, la riga è ancora in Da fare); '' = niente."""
-    try:
-        with open(os.path.join(gitdir, 'domande-ultime.json'), encoding='utf-8') as f:
-            ultime = json.load(f)
-        if ultime.get('segno') != os.path.getmtime(os.path.join(gitdir, 'scorta-msg.md')):
-            return ''
-        with open(os.path.join(progetto, 'docs', 'DA-FARE.md'), encoding='utf-8') as f:
-            aperte = set(re.findall(r'^\s*- .*?📮 B(\d+) · ❓', f.read(), re.M))
-    except (OSError, ValueError, AttributeError):
-        return ''
-    out, dentro = [], None
-    for r in str(ultime.get('testo') or '').split('\n'):
-        r = re.sub(r'[*_`>]', '', r).strip().lstrip('-• ')
-        m = re.match(r'(?:🔁\s*)?(?:DOMANDA\b|ANCORA APERTA\s*·)\s*(?:B(\d+))?(.*)', r)  # la seconda è spesso già in breve (23/12)
-        if m:
-            dentro = {'n': m[1], 'titolo': SENZA_PAGINA.sub('', RIPETE.sub('', m[2])).strip(' ·🛑❗️'), 'scelte': []} if m[1] in aperte else None
-            out += [dentro] if dentro and dentro['n'] not in [d['n'] for d in out] else []
-        elif dentro and r.startswith('📌') and not dentro['titolo']:
-            t = re.sub(r'^📌\s*(?:Di cosa parliamo:)?\s*', '', r)
-            dentro['titolo'] = t if len(t) <= 110 else t[:110].rsplit(' ', 1)[0].rstrip(' ,;:.') + '…'
-        elif dentro and re.match(r'\d+ · ', r):
-            dentro['scelte'].append('- ' + re.split(r'\s*(?:👍|👎|Pro:|Contro:)', r)[0].rstrip(' .'))
-        elif dentro and r.startswith('💡') and (m := re.search(r'\bla (\d+)\b', r)):  # il consiglio resta sulla sua scelta
-            dentro['scelte'] = [x + ' (consiglio)' if x.startswith(f'- {m[1]} · ') and '(consiglio)' not in x else x for x in dentro['scelte']]
-    return '\n\n'.join(f"**🔁 ANCORA APERTA · B{d['n']} · {d['titolo']}**\n" + '\n'.join(d['scelte']) for d in out)
+def lavora_ancora(dati):
+    """Finito questo turno la chat riparte da sola? (da-solo.py); nel dubbio no."""
+    s = importlib.util.spec_from_file_location('da_solo', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'da-solo.py'))
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m.lavora_ancora(dict(dati, cwd=os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd')))
 
 
 def righe_piene(testo):
-    """→ le righe che dicono qualcosa (30 lettere o più), senza segni e senza il fondo («Aspettano te», «ANCORA APERTA»)."""
+    """→ le righe che dicono qualcosa (30 lettere o più), senza segni e senza il fondo («Aspettano te», «Domande aperte»)."""
     out = []
-    for r in ANCORA.sub('', FONDO.sub('', testo)).split('\n'):
+    for r in FONDO.sub('', testo).split('\n'):
         r = ' '.join(re.sub(r'[*_`>#|]', ' ', r).split()).lstrip('-•· ')
-        if len(r) >= 30 and not r.startswith(('⚙️', '🧠', '🔁', '📌')):
+        if len(r) >= 30 and not r.startswith(('⚙️', '🧠', '🔁', '📌', '📮')):
             out.append(r)
     return out
 
@@ -191,13 +175,15 @@ def stop(dati):
         except OSError:
             segno = 0
         scrivi(os.path.join(os.path.dirname(file), 'fondo-visto.json'), {'segno': segno, 'fondo': m.group(0).strip()})
-    breve = ancora_aperte(os.path.dirname(file), os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or '.') if file else ''
-    mancano = [n for n in re.findall(r'ANCORA APERTA · B(\d+)', breve) if not re.search(rf'\bB{n}\b', FONDO.sub('', testo))]
-    if mancano:
-        ferma('domanda-in-fondo', 'In fondo al messaggio mancava la domanda ancora aperta: B' + ', B'.join(mancano) + '. Mario apre '
-              'la chat e la cerca lì (22/12). Al prossimo messaggio copia il FONDO di tools/fine-turno.py («🔁 ANCORA APERTA»).',
+    prima = finali(dati.get('transcript_path') or '')
+    corpo = DOMANDE_O_PASSI.split(testo)[0]
+    righe = righe_piene(corpo)
+    troppo = prima and (len(righe) > CRONACA_RIGHE or sum(map(len, righe)) > CRONACA_LETTERE) and lavora_ancora(dati)
+    if troppo:
+        ferma('cronaca', f'Mario non ha scritto e tu stai ancora lavorando: {len(righe)} righe di cronaca. Mentre lavori UNA riga (il pezzo '
+              'finito, senza conti che cambiano); dettagli e numeri nel diario del lavoro, il riassunto nel messaggio in cui ti fermi.',
               str(dati.get('session_id') or ''))
-    doppie = ripetute(testo, finali(dati.get('transcript_path') or ''))
+    doppie = ripetute(testo, prima)
     if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo))):
         ferma('doppione', f'Hai ripetuto a Mario {len(doppie)} righe che aveva già letto senza aver scritto in mezzo («'
               + '» · «'.join(r[:60] for r in doppie[:3]) + '»). Prima del messaggio: tools/fine-turno.py, parte «GIÀ DETTO»; '

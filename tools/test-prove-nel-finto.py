@@ -49,7 +49,35 @@ def ospite(finto, vecchio):
         {'id': 'monca', 'schema': 'abc'},
         {'id': 'lenta', 'schema': '(a+)+$', 'messaggio': 'Lenta.', 'blocca': ['aaa']},
         {'id': 'rami', 'schema': 'git branch -a', 'messaggio': 'Qui i rami si guardano dal sito.', 'blocca': ['git branch -a']}]
+    for p, testo in STORTI.items():
+        scrivi(finto, p, testo)
+    os.chmod(os.path.join(finto, 'node_modules/.bin/eslint'), 0o755)
     scrivi(finto, '.claude/progetto.json', json.dumps(suo, ensure_ascii=False, indent=1) + '\n')
+
+
+# B455 (Mario 24/12): file del progetto storti che le prove del kit incontrano. In un progetto la prova resta verde e per i primi
+# cinque dice una riga («AVVISO …»); gli ultimi tre sono file che una prova del kit non deve proprio guardare.
+AVVISO = 'AVVISO (file del progetto, non del kit) · '
+STORTI = {
+    'docs/DA-FARE.md': '# Da fare\n\n| N. | Cosa | Chi | Urgenza |\n|---|---|---|---|\n| C312 | 🔴 **Schede**. 👁 Lo vedi: Inizio → Clienti | Claude | adesso |\n',
+    'docs/MESSAGGI-MARIO.md': '# Messaggi\n\n## 2026-11-09 22:07 ·\n\ntestata senza sessione\n',
+    '.github/workflows/pulisci-scorte.yml': 'name: Pulisci\non:\n  workflow_dispatch:\njobs:\n  pulisci:\n    steps:\n      - name: altro\n        run: ls\n',
+    '.github/workflows/rilascio.yml': "name: Rilascio\non:\n  push:\n    tags: ['v*']\njobs: {}\n",
+    '.github/workflows/prove.yml': 'name: Prove\non:\n  workflow_dispatch:\njobs:\n  test:\n    steps: []\n',
+    'tools/atlante/bacheca.mjs': "console.log('bacheca del progetto');\n",
+    'docs/lavori-in-corso/C19-suo.md': '# C19 · un lavoro del progetto\n\nSenza diario.\n',
+    'node_modules/.bin/eslint': '#!/bin/sh\nexit 1\n'}
+
+
+def file_storti(finto):
+    """→ guasti: una prova rossa per un file storto del progetto, o un difetto che non esce come avviso."""
+    guasti, detti = [], ''
+    for n in ('promesse', 'archivio-messaggi', 'giri-fermi', 'scegli-giro', 'lavoro', 'controlla-js'):
+        esce, testo = lancia([sys.executable, '-I', f'tools/test-{n}.py'], finto)
+        detti += testo + '\n'
+        if esce:
+            guasti.append((f'tools/test-{n}.py (file storti del progetto)', testo[-200:]))
+    return guasti + [(p, 'difetto del progetto non detto come avviso') for p in list(STORTI)[:5] if f'{AVVISO}{p}' not in detti]
 
 
 def scrivi(finto, p, testo):
@@ -88,7 +116,7 @@ def giro(radice, prove, difese=False):
         prove = [p for p in prove if os.path.isfile(os.path.join(finto, p))]
         with concurrent.futures.ThreadPoolExecutor(3) as gruppo:
             esiti = list(gruppo.map(lambda p: lancia([sys.executable, '-I', p], finto), prove))
-        return [(p, (t.splitlines() or [''])[-1][:200]) for p, (e, t) in zip(prove, esiti) if e] + (difese_sue(finto) if difese else [])
+        return [(p, (t.splitlines() or [''])[-1][:200]) for p, (e, t) in zip(prove, esiti) if e] + (difese_sue(finto) + file_storti(finto) if difese else [])
 
 
 # righe «- GG/MM/AAAA HH:MM · …», dalla più nuova: la seconda è l'uscita prima di quella in corso

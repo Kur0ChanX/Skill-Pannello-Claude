@@ -28,7 +28,7 @@ class Chat(lavoro.Chat):
         """Un'altra chat nata adesso: computer suo, sessione sua, stesso ramo com'è su GitHub. Da qui parla lei. → chi ero."""
         c, prima = self.c, self.io_sono()
         copia = f'{c.copia}-{c.parola()[:6]}'
-        self.git('clone', '-q', '-b', self.ramo(), self.git('remote', 'get-url', 'origin'), copia)
+        self.prepara('clone', '-q', '-b', self.ramo(), self.git('remote', 'get-url', 'origin'), copia)
         c.sid = f'01{segno}' + c.sid[-13:]
         c.registro = f'.git/giro-{c.sid}.jsonl'
         c.ambiente, c.dati = dict(c.ambiente, CLAUDE_CODE_REMOTE_SESSION_ID='cse_' + c.sid), dict(c.dati, session_id=c.sid)
@@ -40,7 +40,7 @@ class Chat(lavoro.Chat):
 
     def commit(self, cosa):
         self.git('add', '-A')
-        self.git('commit', '-q', '-m', cosa)
+        self.prepara('commit', '-q', '-m', cosa)
 
     def spinge(self):
         """git push com'è. → '' se passa, sennò chi lo ferma: un controllo o git."""

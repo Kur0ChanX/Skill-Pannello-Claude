@@ -274,9 +274,9 @@ def conti_turno(tutte):
                 if b.get('is_error'):
                     errori += 1
                 dentro = b.get('content')
-                testo = dentro if isinstance(dentro, str) else json.dumps(dentro, ensure_ascii=False)
-                if len(testo.encode('utf-8')) > USCITA_KB * 1024:
-                    grandi.append(len(testo.encode('utf-8')) // 1024)
+                peso_kb = peso_uscita(dentro) // 1024  # stesso conto di «USCITA ENORME»: una foto non pesa il suo base64 (RVC 23/12)
+                if peso_kb > USCITA_KB:
+                    grandi.append(peso_kb)
     return {
         'ctx_prima': ctx_prima, 'ctx_fine': ctx(usi[-1]) if usi else ctx_prima,
         'ctx_avvio': ctx(usi[min(len(usi), AVVIO_CHIAMATE) - 1]) if usi else ctx_prima,
@@ -706,20 +706,25 @@ def inizio(dati):
 NON_LETTI = {'bashEditDiff'}
 
 
+TETTO_IMMAGINE = 4784  # token: più di così un'immagine non costa mai (documentazione Claude «Vision», letta 13/11/2026)
+
+
 def token_immagine(w, h):
     """Token visivi di un'immagine (documentazione Claude «Vision», letta 13/11/2026): uno ogni 28×28 px, tetto 4784."""
-    return min(4784, -(-int(w) // 28) * -(-int(h) // 28))
+    return min(TETTO_IMMAGINE, -(-int(w) // 28) * -(-int(h) // 28))
 
 
 def peso_uscita(r):
     """Byte del testo di un esito di strumento (stringhe dentro dizionari e liste), senza i campi NON_LETTI.
     E454 (Giri 70): un'immagine letta conta per i suoi PIXEL, non per il base64 (520×533 px = ~380 token, non 13k):
     la si converte nei byte di testo che costerebbero gli stessi token (1 KB ≈ 300 token)."""
-    if isinstance(r, dict) and r.get('type') == 'image' and isinstance(r.get('file'), dict):
-        m = r['file'].get('dimensions') or {}
+    # Senza misure (nel registro la foto è {type: image, source: {data}}; RVC 23/12): il tetto, mai il base64.
+    if isinstance(r, dict) and r.get('type') == 'image' and any(k in r for k in ('file', 'source', 'data')):
+        m = (r.get('file') if isinstance(r.get('file'), dict) else {}).get('dimensions') or {}
         w, h = m.get('displayWidth') or m.get('originalWidth'), m.get('displayHeight') or m.get('originalHeight')
         if isinstance(w, int) and isinstance(h, int) and w > 0 and h > 0:
             return token_immagine(w, h) * 1024 // 300
+        return TETTO_IMMAGINE * 1024 // 300
     if isinstance(r, str):
         return len(r.encode('utf-8'))
     if isinstance(r, dict):

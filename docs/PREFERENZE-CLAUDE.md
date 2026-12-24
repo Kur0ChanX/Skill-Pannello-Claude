@@ -1,6 +1,6 @@
 # Preferenze personali di Mario (testo per claude.ai)
 
-Preferenze di Mario: è la fonte del kit. **Da incollare** in tutti e tre gli account (Max e due Pro), in https://claude.ai/settings/general (riquadro delle preferenze personali), è `docs/kit-progetto/PREFERENZE-CHAT.txt`: la versione 50 (22/12: il kit si scarica dal progetto pubblico `kit-ynoy`, B381). Le regole di lavoro nei progetti stanno solo nel kit (`docs/kit-progetto/REGOLE.md`, skill, hook); la storia delle versioni in `docs/STORIA-REGOLE.md`.
+Preferenze di Mario: è la fonte del kit. **Da incollare** in ogni account, in https://claude.ai/settings/general (riquadro delle preferenze personali), è `docs/kit-progetto/PREFERENZE-CHAT.txt`: la versione è nella prima riga del testo qui sotto. Le regole di lavoro nei progetti stanno solo nel kit (`docs/kit-progetto/REGOLE.md`, skill, hook); la storia delle versioni in `docs/STORIA-REGOLE.md`.
 
 ```
 v51 · 22/12/2026

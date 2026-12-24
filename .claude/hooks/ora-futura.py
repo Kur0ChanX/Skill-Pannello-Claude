@@ -5,8 +5,9 @@ PostToolUse (Bash): dopo un `git commit` guarda le righe AGGIUNTE dal commit app
 e `archivio/` e avvisa (additionalContext, mai un blocco) se un'ora scritta è più avanti dell'ora italiana vera di
 oltre 5 minuti: un'ora messa «a stima» in un documento come se fosse un fatto (Giri 37: scritto 23:30, erano le 23:13).
 - Ora con la data di oggi davanti («11/11 23:30», «11/11/2026 alle 23:30»): avvisa a qualunque distanza in avanti.
+- Ora con la data di domani davanti (alle 23:40 «24/12 00:20»): avvisa solo fino a 2 ore avanti (più in là è un programma).
 - Ora senza data: avvisa solo fino a 2 ore avanti (più in là è un'ora di ieri o un programma).
-- Niente avviso per: data diversa da oggi, ora dei registri («T22:41:09Z»), parole di futuro o di stima subito prima
+- Niente avviso per: altre date (l'anno, se c'è, conta), «parte…» dopo un'ora di domani, la stessa ora nel secondo passaggio dell'ora doppia di ottobre, ora dei registri («T22:41:09Z»), parole di futuro o di stima subito prima
   («entro le», «fino alle», «sveglia», «programmata», «stima», «circa»…) o «(stima)» subito dopo, citazioni («> », ore dentro «…»), registri dei
   messaggi di Mario, copie del kit (`docs/kit-progetto/`), un'ora che stava già in una riga tolta dallo stesso commit (riga spostata o ritoccata).
 Qualunque errore: silenzio, uscita 0. Prova: python3 -I tools/test-ora-futura.py
@@ -26,7 +27,9 @@ SALTA = ('archivio/messaggi-mario/', 'docs/MESSAGGI-MARIO', 'docs/ULTIMO-MESSAGG
          'docs/kit-progetto/')  # il kit: regole e copie del codice, le ore lì sono esempi
 MARGINE, FINESTRA, MASSIMO, FRESCO = 5, 120, 3, 120  # minuti · minuti · avvisi per commit · secondi dal commit
 ORA = re.compile(r'(?<![\d:.,/T])([01]?\d|2[0-3]):([0-5](?:\d|x))(?!\d)')  # anche «16:2x» (decina a stima, E20 del 14/12): conta come :20
-DATA = re.compile(r'(\d{1,2})/(\d{1,2})(?:/\d{2,4})?[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
+DATA = re.compile(r'(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
+ISO = re.compile(r'(\d{4}-\d\d-\d\d)[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
+PARTE = re.compile(r'[\s·:,]*(parte|partono|partir\w*)\b', re.I)  # dopo un'ora di domani: è un programma
 FUTURO = re.compile(r'\b(entro|fino a\w*|non prima|prima delle|dopo le|sveglia|stima\w*|circa|verso|scad\w*|previst\w*'
                     r'|prossim\w*|domani|ripart\w*|riprov\w*|programmat\w*)\b|⏰|~|≈', re.I)
 DOPO = re.compile(r'\s*[(\[]?\s*(stima|circa|previst)', re.I)
@@ -56,6 +59,8 @@ def chiavi(righe):
 def sospette(aggiunte, tolte, adesso):
     """aggiunte: [(file, riga)] · tolte: chiavi delle ore nelle righe tolte → [(file, 'HH:MM', minuti in avanti)]."""
     oggi, minuti, out = (adesso.day, adesso.month), adesso.hour * 60 + adesso.minute, []
+    poi = adesso + datetime.timedelta(days=1)
+    domani = (poi.day, poi.month)
     for nome, riga in aggiunte:
         if riga.lstrip(' -*').startswith('>'):
             continue
@@ -66,10 +71,23 @@ def sospette(aggiunte, tolte, adesso):
             if riga.count('«', 0, s) > riga.count('»', 0, s):  # C6 01-5: dentro «…» = parole riportate, non un fatto
                 continue
             t = int(m.group(1)) * 60 + int(m.group(2).replace('x', '0'))
+            if adesso.fold and t // 60 == adesso.hour:  # ora doppia di ottobre: può essere quella del primo passaggio
+                continue
+            i = ISO.search(riga[max(0, s - 24):s])
+            if i and not f'{adesso:%Y-%m-%d %H:%M}' < f'{i.group(1)} {t // 60:02}:{t % 60:02}' <= f'{poi:%Y-%m-%d %H:%M}':
+                continue
             d = DATA.search(riga[max(0, s - 24):s])
             if d:
-                avanti = t - minuti
-                if (int(d.group(1)), int(d.group(2))) != oggi or avanti <= MARGINE:
+                giorno, avanti = (int(d.group(1)), int(d.group(2))), t - minuti
+                if d.group(3) and int(d.group(3)) % 100 != (poi if giorno == domani else adesso).year % 100:
+                    continue
+                if giorno == domani:  # C24 A: a cavallo della mezzanotte vale la finestra delle ore senza data
+                    avanti += 1440
+                    if avanti > FINESTRA or PARTE.match(riga[m.end():]):
+                        continue
+                elif giorno != oggi:
+                    continue
+                if avanti <= MARGINE:
                     continue
             else:
                 avanti = (t - minuti) % 1440

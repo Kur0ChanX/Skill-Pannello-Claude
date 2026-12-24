@@ -156,9 +156,15 @@ altri = [
     ('ultimo verde letto da un file (lista)', sg.avviso_macchina('github', list(verde)) != '', True),
     # ultimo_verde cerca il lavoro che si chiama «prove»: se in prove.yml cambia nome, cambia anche là.
     # (in un progetto senza prove.yml, es. appena installato dal pacchetto del kit, il controllo non c'è: E349)
-    ('prove.yml ha ancora il lavoro «prove»', not YML.exists() or '\n  prove:\n' in YML.read_text(encoding='utf-8'), True),
 ]
 
+
+lavoro_prove = not YML.exists() or '\n  prove:\n' in YML.read_text(encoding='utf-8', errors='replace')
+if lavoro_prove or (YML.parents[2] / 'casa' / 'elenco.txt').is_file():
+    altri.append(('prove.yml ha ancora il lavoro «prove»', lavoro_prove, True))
+else:  # B455: in un progetto che ospita il kit il file è suo: una riga per la chat (kit-aggiorna.py), il kit resta
+    print('AVVISO (file del progetto, non del kit) · .github/workflows/prove.yml: manca il lavoro «prove»: scegli-giro.py non '
+          'trova l\'ultimo giro verde; chiama «prove» il lavoro che fa girare le prove')
 
 # Idea di RVC (22/12): il nome del progetto si legge da origin, così il file è uguale in ogni progetto.
 import subprocess

@@ -21,6 +21,15 @@ class Chat(domande.Domanda):
         r = subprocess.run(['git', *cosa], cwd=dove or self.c.copia, env=self.c.ambiente, capture_output=True, text=True, timeout=120)
         return r.stdout.strip() if not r.returncode else ''
 
+    def prepara(self, *cosa, dove=None):
+        """Come `git`, per i passi di preparazione che DEVONO riuscire: se falliscono lo dicono, con l'errore di git (C24 E: un clone
+        fallito in silenzio faceva morire la prova più avanti, su un'altra cosa). Un commit senza niente di cambiato non è un guasto."""
+        r = subprocess.run(['git', *cosa], cwd=dove or self.c.copia, env=dict(self.c.ambiente, LC_ALL='C'), capture_output=True, text=True, timeout=120)
+        niente = ('nothing to commit, working tree clean', 'nothing added to commit but untracked files present')   # non «no changes added»
+        if r.returncode and not (cosa[0] == 'commit' and any(x in r.stdout for x in niente)):
+            raise OSError(f'preparazione del giro non riuscita: git {" ".join(cosa)[:200]}: {(r.stderr or r.stdout).strip()[-300:]}')
+        return r.stdout.strip()
+
     def lavoro(self, *cosa):
         """tools/lavoro.py come lo usa la chat. → quello che risponde."""
         r = subprocess.run([sys.executable, '-I', 'tools/lavoro.py', *cosa], cwd=self.c.copia, env=self.c.ambiente, capture_output=True,
@@ -78,10 +87,22 @@ class Chat(domande.Domanda):
         """Il computer della chat muore: ne nasce uno nuovo, dentro c'è solo ciò che sta su GitHub. → la cartella vecchia."""
         c, vecchia = self.c, self.c.copia
         nuova = f'{vecchia}-{c.parola()[:6]}'
-        self.git('clone', '-q', self.git('remote', 'get-url', 'origin'), nuova)
+        self.prepara('clone', '-q', self.git('remote', 'get-url', 'origin'), nuova)
         self.va_in(nuova)
         c.lui('Fammi il bottone nuovo')
         return vecchia
+
+    def tutto_partito(self):
+        """Aspetta che ogni scorta di questo computer sia su GitHub: una che arriva dopo la nascita del secondo fa rifiutare il suo invio, e
+        parte l'altra difesa (niente si perde, ma il guasto messo apposta non si vedeva: rossa a macchina carica, 24/12, C21-f)."""
+        fine = time.monotonic() + self.g.ATTESA_SCORTA
+        while time.monotonic() < fine:
+            qui = dict(reversed(r.split(' ')) for r in self.git('for-each-ref', '--format=%(objectname) %(refname)', 'refs/scorta-*', 'refs/scorta-*/**').splitlines())
+            la = dict(reversed(r.split('\t')) for r in self.git('ls-remote', 'origin', 'refs/heads/scorta-*').splitlines())
+            if qui and all(la.get('refs/heads/' + n[len('refs/'):]) == x for n, x in qui.items()):
+                return
+            time.sleep(0.2)
+        self.guasto('le scorte del primo computer non arrivano tutte')
 
     def va_in(self, copia):
         c = self.c
@@ -140,7 +161,7 @@ def spinge(d):
             d.vuole('commit non mandato', d.lavoro('salvato'), 'NON SALVATO', 'manca il push')
         d.git(*(['add', '-A'] if 'add' in x else ['push', '-q', 'origin', 'HEAD']))
         if 'commit' in x:
-            d.git('commit', '-q', '-m', 'C900: pezzo')
+            d.prepara('commit', '-q', '-m', 'C900: pezzo')
     d.vuole('tutto mandato', d.lavoro('salvato'), 'SALVATO', '= GitHub')
 
 
@@ -150,9 +171,9 @@ def rifiutata(d):
     d.finisce(f'Ho guardato la pagina.{MOTORE}')
     c.scrivi('docs/lavori-in-corso/C901-mio.md', mia)
     d.git('add', '-A')
-    d.git('commit', '-q', '-m', 'C901: mio')
+    d.prepara('commit', '-q', '-m', 'C901: mio')
     qui, altra = c.copia, f'{c.copia}-{c.parola()[:6]}'
-    d.git('clone', '-q', d.git('remote', 'get-url', 'origin'), altra)
+    d.prepara('clone', '-q', d.git('remote', 'get-url', 'origin'), altra)
     c.copia = altra
     c.scrivi('docs/lavori-in-corso/C902-suo.md', sua)
     c.salva('C902: altra chat')
@@ -178,6 +199,7 @@ def due_computer(d):
     d.scrive('docs/lavori-in-corso/vecchio.md', prima)
     d.passa('il primo computer', d.finisce(f'Ho scritto gli appunti.{MOTORE}'))
     d.arriva('il primo computer', 'docs/lavori-in-corso/vecchio.md', prima)
+    d.tutto_partito()
     d.contenitore()
     d.scrive('docs/lavori-in-corso/nuovo.md', dopo)
     testi = d.mario('Adesso guarda il menu')
@@ -191,7 +213,7 @@ def due_computer(d):
     if d.su_github('docs/lavori-in-corso/vecchio.md', 0) != prima:
         d.guasto('il lavoro del primo computer è stato coperto')
     d.git('add', '-A')
-    d.git('commit', '-q', '-m', 'C900: appunti')
+    d.prepara('commit', '-q', '-m', 'C900: appunti')
     d.unisce(testi)
     if d.unita and (d.g.leggi(c.copia, 'docs/lavori-in-corso/vecchio.md') or '').strip() != prima:
         d.guasto('unita la scorta come dice l\'avviso, il lavoro del primo computer non c\'è')
@@ -265,7 +287,7 @@ def chiavi_nel_commit(d):
         if d.usa('Bash', {'command': 'git add docs/lavori-in-corso/buono.md && git commit -q -m "C900: buono"'}, dopo=False):
             d.guasto('il commit di un solo file buono è fermato')
         d.git('add', '-A')
-        d.git('commit', '-q', '--no-verify', '-m', 'C900: pezzo')
+        d.prepara('commit', '-q', '--no-verify', '-m', 'C900: pezzo')
         if not d.usa('Bash', {'command': 'git push -q origin HEAD'}, dopo=False):
             d.guasto(f'{rel} già in un commit parte col push, nessun controllo lo ferma')
         d.git('reset', '-q', '--soft', 'HEAD~1')
@@ -283,7 +305,7 @@ def perso(d):
     commit, cambiato, nuovo = c.parola(), c.parola(), c.parola()
     c.scrivi('docs/lavori-in-corso/nel-commit.md', commit)
     d.git('add', '-A')
-    d.git('commit', '-q', '-m', 'C900: non mandato')
+    d.prepara('commit', '-q', '-m', 'C900: non mandato')
     c.scrivi('docs/lavori-in-corso/da-cambiare.md', cambiato)
     os.remove(os.path.join(c.copia, 'docs/lavori-in-corso/da-togliere.md'))
     os.chmod(os.path.join(c.copia, 'docs/lavori-in-corso/giro-finto.sh'), 0o755)

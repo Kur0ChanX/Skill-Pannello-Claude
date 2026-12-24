@@ -34,7 +34,7 @@ class Casa:
     def __init__(self, d, rompi=''):
         self.dove = f'{d.radice}-casa-{d.c.parola()[:6]}'
         testi = os.path.join(self.dove, 'testi')
-        d.git('clone', '-q', d.radice, testi, dove=d.radice)
+        d.prepara('clone', '-q', d.radice, testi, dove=d.radice)
         for riga in (d.g.leggi(testi, d.g.ELENCO) or '').splitlines():
             if re.match(r'uguale  tools/test-.*\.py$', riga):
                 self.scrive(testi, riga.split('  ')[1], '# prova vuota: il giro guarda la nascita, non le prove\n')
@@ -48,9 +48,9 @@ class Casa:
         impronta, preferenze = manifesto('--impronta'), re.search(r'\bv\d+\b', d.g.leggi(testi, KP + 'PREFERENZE-CHAT.txt') or 'v0')
         self.scrive(testi, VERSIONE, f'Kit {NUMERO} · 01/01/2026 · Preferenze {preferenze[0]} · impronta {impronta}\n')
         manifesto('--scrivi')
-        d.git('add', '-A', dove=testi)
-        d.git('commit', '-q', '--no-verify', '-m', f'Kit {NUMERO}', dove=testi)
-        commit = d.git('rev-parse', 'HEAD', dove=testi)
+        d.prepara('add', '-A', dove=testi)
+        d.prepara('commit', '-q', '--no-verify', '-m', f'Kit {NUMERO}', dove=testi)
+        commit = d.prepara('rev-parse', 'HEAD', dove=testi)
         self.scrive(testi, 'casa/pubblicata.json', json.dumps({'numero': NUMERO, 'commit': commit, 'impronta': impronta, 'data': '01/01/2026'}))
         if rompi:
             self.scrive(testi, rompi, (d.g.leggi(testi, rompi) or '') + '# un pezzo arrivato storto\n')
@@ -85,7 +85,7 @@ class Chat(lavoro.Chat):
 
     def salva(self, cosa):
         self.git('add', '-A')
-        self.git('commit', '-q', '-m', cosa)
+        self.prepara('commit', '-q', '-m', cosa)
         self.git('push', '-q', '-u', 'origin', 'HEAD')
 
     def legge(self, rel):
@@ -306,7 +306,7 @@ def seconda_chat(d, casa):
     origine = d.git('remote', 'get-url', 'origin')
     for quale in ('la seconda', 'la terza'):
         nuova = f'{d.radice}-{c.parola()[:6]}'
-        d.git('clone', '-q', '-b', 'main', origine, nuova)
+        d.prepara('clone', '-q', '-b', 'main', origine, nuova)
         d.va_in(nuova)
         c.sid = f'01{c.parola()[:3]}x' + c.sid[-14:]
         c.ambiente, c.dati = dict(c.ambiente, CLAUDE_CODE_REMOTE_SESSION_ID='cse_' + c.sid), dict(c.dati, session_id=c.sid)
@@ -315,7 +315,7 @@ def seconda_chat(d, casa):
             c.scrivi('README.md', '# Bottega nuova\n')
             if d.c_e(FILE_RAMO):
                 d.git('rm', '-q', FILE_RAMO)
-            d.git('commit', '-q', '-a', '-m', 'senza ramo')
+            d.prepara('commit', '-q', '-a', '-m', 'senza ramo')
             testi = d.avvio()
             if FILE_RAMO not in testi:
                 d.guasto(f'nessuno ha scritto il ramo comune in {FILE_RAMO} e l\'avvio non lo dice')

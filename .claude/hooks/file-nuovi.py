@@ -20,7 +20,7 @@ import re
 import subprocess
 import sys
 
-# C511 voce 8 della seconda verifica: tutta la cartella del kit (la scrivono fai-kit.py e l'installazione, anche file
+# C511 voce 8 della seconda verifica: tutta la cartella del kit (la scrivono il robot che pubblica e l'installazione, anche file
 # nuovi di una versione futura), non solo il pacchetto
 LIBERI = ('docs/lavori-in-corso/', 'docs/misure/', 'docs/piani-finiti/', 'docs/kit-progetto/', 'docs/richieste/')
 DEL_KIT = ('docs/CHI-FA-COSA.md', 'docs/ACCOUNT.md', 'docs/GUIDE-GIUSTE.md')  # C511 p.7 p.15: li crea il kit (installazione)

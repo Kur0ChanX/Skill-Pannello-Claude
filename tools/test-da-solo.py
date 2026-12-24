@@ -255,6 +255,11 @@ conta("5 tetto", "«…, riesci a finire entro le 14?» detto alle 11: alle 13:5
       caso([M("continua da solo, riesci a finire entro le 14?")], quando_stop=170) is True)
 c = Chat(); c.mario("continua da solo, riesci a finire entro le 14?"); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Fatto."))
 conta("5 tetto", "«…entro le 14?» detto alle 11: alle 14:10 è scaduto, avvisa Mario una volta (P0, 20/12)", c.stop(190) is True and "al tetto" in c.ultimo)
+c = Chat(); c.mario("continua da solo, riesci a finire entro le 14?"); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Mi fermo qui: sono le 14. Per riprendere scrivi «continua da solo»."))
+conta("5 tetto", "il messaggio dice già perché si ferma e come riprendere: niente secondo messaggio finale (C24-n, 24/12)", c.stop(190) is False)
+conta("5 tetto", "e al messaggio dopo non lo chiede in ritardo", c.stop(195) is False)
+c = Chat(); c.mario("continua da solo, riesci a finire entro le 14?"); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Il lavoro continua da solo stanotte."))
+conta("5 tetto", "dice che va avanti ma è al tetto: Mario deve sapere che è ferma (C24-s)", c.stop(190) is True and "al tetto" in c.ultimo)
 conta("4 turno", "❓ normale prima di un blocco di un altro hook: chiede lo stesso (19/12)",
       caso([M(ON)], righe_turno=[riga("claude", "❓ DOMANDE\n1. sì\n2. no")], fine="Titolo allineato, salvato.") is True)
 conta("4 turno", "🛑 nuova prima di un blocco di un altro hook: niente sveglia",
@@ -334,7 +339,7 @@ conta("6 attesa", "«Cercato:» troppo corta: chiede (20/12)",
 # 7 · promemoria all'inizio del turno
 c = Chat()
 conta("7 promemoria", "ordine: riga con la sveglia", "send_later" in c.mario(ON))
-conta("7 promemoria", "«ferma»: nessuna riga", c.mario("ferma", 2) == "")
+conta("7 promemoria", "«ferma»: una riga, il modo è spento", "spento (FERMA)" in c.mario("ferma", 2))
 conta("7 promemoria", "aiutante: nessuna riga", Chat().mario(ON, agent="a1") == "")
 def contesto_valido(out):
     try:
@@ -377,15 +382,66 @@ conta("7 promemoria", "P8 · arriva la fine dell'aiutante: la riga torna a dire 
       "metti la sveglia" in run("prompt", {"prompt": fine("Z"), "cwd": c.cwd, "session_id": c.sid}, 7))
 # C19 G1 (22/12): 182 volte in un giorno il testo lungo a ogni notifica o avviso; ora solo ai messaggi veri di Mario
 g1 = Chat(); lungo = g1.mario(ON)
+lancio(g1, "Q", IN_SFONDO).aggiungi(riga("claude", "Lanciato.")).stop(2)
 corto = run("prompt", {"prompt": fine("Q"), "cwd": g1.cwd, "session_id": g1.sid}, 3)
-conta("7 promemoria", "G1 · notifica di un lavoro finito: una riga corta, meno di 160 caratteri di testo",
+conta("7 promemoria", "G1 · finito l'ultimo lavoro in sottofondo: una riga corta, meno di 160 caratteri di testo",
       contesto_valido(corto) and "metti la sveglia" in corto and len(json.loads(corto)["hookSpecificOutput"]["additionalContext"]) < 160)
 conta("7 promemoria", "G1 · messaggio di Mario: il testo intero, con chi domanda a chi",
       "se Mario ti chiede" in lungo and "se nel messaggio finale fai TU una domanda a lui" in lungo and "LAVORO FINITO" in lungo)
 conta("7 promemoria", "G1 · avviso di sistema a modo spento: zitto",
       run("prompt", {"prompt": fine("Q"), "cwd": Chat().cwd, "session_id": "mai-vista"}, 3).strip() == "")
+c = Chat(); c.mario(ON); lancio(c, "Z", IN_SFONDO).aggiungi(riga("claude", "Lanciato Z.")).stop(2); c.mario("poi la pagina", 5)
 conta("7 promemoria", "P8 · background_tasks vuoto (campo del motore) vince sulla memoria: «metti la sveglia»",
       "metti la sveglia" in run("prompt", {"prompt": "ok", "cwd": c.cwd, "session_id": c.sid, "background_tasks": []}, 8))
+# C25 (B453 = 1, «prova del senza»): la nota esce quando CAMBIA qualcosa, non a ogni messaggio (519 volte in 5 giorni, 24/12)
+G14 = "14 solo se cambia"
+
+
+def detto_a(c, testo, minuto, **k):
+    """La nota che la chat legge a quel messaggio, senza passare dal registro finto."""
+    out = run("prompt", {"prompt": testo, "cwd": c.cwd, "session_id": c.sid, **k}, minuto)
+    return json.loads(out)["hookSpecificOutput"]["additionalContext"] if out else ""
+
+
+def lavora(c, *righe, testo="Fatto."):
+    return c.aggiungi(riga("strumento"), riga("risultato"), *righe, riga("claude", testo))
+
+
+INTERA = "se Mario ti chiede"
+SVEGLIA_MESSA = riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="s5")
+c = Chat()
+conta(G14, "acceso: la nota intera", INTERA in detto_a(c, ON, 0))
+conta(G14, "poi tace: richiesta nuova, domanda, «ok», avviso, fine di un lavoro che non conosce",
+      [detto_a(c, t, m) for m, t in enumerate(("aggiungi il logo", "hai finito?", "ok", fine("mai-visto"), "<system-reminder>x</system-reminder>"), 1)] == [""] * 5)
+conta(G14, "… e il comportamento è lo stesso: lo Stop chiede ancora la sveglia", lavora(c, riga("mario", "ok", ts=ora(6))).stop(7) and "manca la sveglia" in c.ultimo)
+r = detto_a(c, "continua da solo fino alle 14", 8)
+conta(G14, "ora di fine spostata da Mario: la dice, con l'ora nuova", INTERA in r and "fino alle 14:00" in r)
+conta(G14, "la stessa ora ridetta: tace", detto_a(c, "ok, fino alle 14", 9) == "")
+conta(G14, "spento: una riga sola, poi tace", detto_a(c, "ferma", 10) == "Modo «da solo» spento (FERMA)." and detto_a(c, "che ore sono?", 11) == "")
+conta(G14, "riacceso: di nuovo intera", INTERA in detto_a(c, ON, 12))
+conta(G14, "scaduta l'ora: lo dice una volta", detto_a(c, "come va?", 60 * 13) == "Modo «da solo» spento (tetto)." and detto_a(c, "ok", 60 * 13 + 1) == "")
+c = Chat(); c.mario(ON); lancio(c, "A1", IN_SFONDO); lancio(c, "A2", IN_SFONDO.replace("bnu4sxqem", "baltro")).aggiungi(riga("claude", "Lanciati.")).stop(2)
+r = [detto_a(c, "poi la pagina", 3), detto_a(c, "e il logo", 4), detto_a(c, fine("A1"), 5)]
+conta(G14, "lavori in sottofondo: «niente sveglia» la prima volta, non a ogni messaggio né a ogni lavoro che finisce",
+      "2 lavori in sottofondo ancora aperti, niente sveglia" in r[0] and INTERA not in r[0] and r[1:] == ["", ""])
+lavora(c, riga("fine-aiutante", tid="A1")).stop(6)
+r = [detto_a(c, fine("A2"), 7)]
+lavora(c, riga("fine-aiutante", tid="A2"), SVEGLIA_MESSA).stop(8)
+r.append(detto_a(c, "ok", 9))
+conta(G14, "finito l'ultimo: «metti la sveglia» con lo strumento da usare, una volta", "metti la sveglia" in r[0] and "send_later" in r[0] and r[1] == "")
+c = Chat(); c.mario(ON); lavora(c, testo="❓ DOMANDE\n**DOMANDA B2**\n1 sì\n2 no").stop(2)
+r = [detto_a(c, "<system-reminder>x</system-reminder>", 3), detto_a(c, "B2 1", 4), detto_a(c, "ok", 5)]
+conta(G14, "fine di una pausa (Mario ha risposto): riga corta, una volta", r[0] == r[2] == "" and "metti la sveglia" in r[1] and INTERA not in r[1])
+c = Chat(); c.mario(ON); lavora(c).stop(1)
+REG = {"transcript_path": c.p}
+r = [detto_a(c, "ok", 2, **REG), detto_a(c, "ok", 3, **REG)]
+with open(c.p, "a", encoding="utf-8") as h:
+    h.write(json.dumps({"type": "user", "message": {"content": 'cito "subtype":"compact_boundary" e basta'}}) + "\n")
+r.append(detto_a(c, "ok", 4, **REG))
+with open(c.p, "a", encoding="utf-8") as h:
+    h.write(json.dumps({"type": "system", "subtype": "compact_boundary"}) + "\n" + json.dumps(riga("claude", "Riparto.")) + "\n")
+r += [detto_a(c, NOTIFICA, 5, **REG), detto_a(c, "<system-reminder>x</system-reminder>", 6, **REG), detto_a(c, "ok", 7, **REG)]
+conta(G14, "dopo un riassunto: intera, una volta, anche a un avviso; un riassunto citato non conta", r[:3] == ["", "", ""] and "ripartenza 1 di" in r[3] and INTERA in r[4] and r[5] == "")
 # 9 · secondo sguardo (analista 14/12, difetti A-I)
 META = lambda t: {"type": "user", "isMeta": True, "message": {"role": "user", "content": "Stop hook feedback: " + t}}
 RISULTATO = lambda tid, testo, err=False: {"type": "user", "message": {"role": "user", "content": [
@@ -522,7 +578,7 @@ G10 = "10 regola 19/12"
 c = Chat(); c.mario(ON)
 out = c.mario("a che punto sei?", 5)
 c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Sono al passo 3; continuo col 4."))
-conta(G10, "domanda di Mario col modo acceso: riga «acceso» e a fine turno chiede", "acceso" in out and c.stop(8) is True)
+conta(G10, "domanda di Mario col modo acceso: niente di cambiato, nessuna nota (C25), e a fine turno chiede", out == "" and c.stop(8) is True)
 conta(G10, "❓ DOMANDE normale a fine turno: niente sveglia (Mario 21/12)", caso([M(ON)], fine="✅ FATTO\nx" + C +
       "❓ DOMANDE\n**DOMANDA B20** · a cosa serve: scegliere il colore\n1. blu (consiglio)\n2. verde") is False)
 conta(G10, "❓ **DOMANDE** in grassetto a fine turno: niente sveglia", caso([M(ON)], fine="✅ FATTO\nx" + C +
@@ -713,6 +769,10 @@ conta(G13, "senza ordine riparte dal piano", "metti il logo nuovo" in rinasce(co
 conta(G13, "il registro di un'altra chat non conta", rinasce(lavorato(ON), sid="S2", file_di="S1")[1] == "")
 c = lavorato()
 conta(G13, "chat senza messaggi di Mario: silenzio", rinasce(c)[1] == "")
+c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto.")); c.stop(3)
+r = [detto_a(c, "e il titolo?", 30), detto_a(c, "metti il blu", 60)]
+conta(G14, "acceso dal piano: l'ora scorre a ogni messaggio di Mario, non l'ha spostata lui: la nota lo dice una volta, poi tace",
+      "dal piano di lavoro: 12 ore dall'ultimo messaggio di Mario" in r[0] and r[1] == "")
 
 tutto = True
 for g, v in gruppi.items():

@@ -200,35 +200,33 @@ if fs:
     controlla(not fs.VOCE.match('- 19/12 14:03 · C123 · x') and not fs.VOCE.match('PUNTO ESATTO (19/12 14:03): x'),
               'file-snelli.py: le righe dello strumento non sono «voci» da misurare')
 
-# ---------- dal vivo su copie dei file veri ----------
-veri = {n: sorted(glob.glob(os.path.join(RADICE, CARTELLA, n + '-*.md'))) for n in ('C19', 'C17')}
-if veri['C19']:
-    originale = open(veri['C19'][0], encoding='utf-8').read()
-    # Giudizio della chat principale (19/12): il file vero cambia a ogni uso dello strumento; un «PUNTO ESATTO (…)»
-    # già in coda si toglie dalla copia, sennò la prova diventa rossa al primo uso vero (E399: prova legata all'ospite).
-    i = originale.rfind('\n\nPUNTO ESATTO (')
-    if i >= 0 and '\n' not in originale[i + 2:].rstrip('\n'):
-        originale = originale[:i] + '\n'
-    nome = os.path.basename(veri['C19'][0])
-    with tempfile.TemporaryDirectory() as base:
-        prog = progetto(base, {nome: originale})
-        inizio = time.time()
-        u = lancia(prog, 'riga', 'C19', 'pezzo T4 fatto', '--punto', 'prossimo: il rapporto')
-        durata = time.time() - inizio
-        dopo = leggi(prog, nome).split('\n')
-        prima = originale.split('\n')
-        d = prima.index('## Diario')
-        f = next(i for i in range(d + 1, len(prima)) if prima[i].startswith('## '))
-        k = max(i for i in range(d + 1, f) if prima[i].strip()) + 1
-        atteso = prima[:k] + ['- 19/12 14:03 · pezzo T4 fatto'] + prima[k:-1] + ['', 'PUNTO ESATTO (19/12 14:03): prossimo: il rapporto', '']
-        controlla(u[0] == 0 and dopo == atteso, f'C19 vero (copia): riga in fondo a «## Diario» (dopo la riga {k}), punto ultimo, resto uguale')
-        controlla(durata < 3, f'C19 vero: tempo {durata:.2f} s')
-        coda = '\n'.join(dopo)[-900:]
-        controlla('PUNTO ESATTO (19/12 14:03): prossimo: il rapporto' in coda, 'il ponte (coda di 900 caratteri) vede il punto')
+# ---------- file lunghi, fatti come quelli veri (B455: i veri sono del progetto che ospita il kit, E399) ----------
+VOCI = ''.join(f'- 18/12 {i // 60 % 24:02d}:{i % 60:02d} · pezzo {i} fatto: prova verde, «parole» e `file-{i}.py`\n  seconda riga della voce {i}\n' for i in range(3000))
+LUNGO = '# C19 · lavoro finto\n\n## Parole di Mario (intere)\n- 18/12 23:10 «fallo bene»\n\n| G2-9 | Verdetto, poi il diario | Fable |\n\n'
+CODA_LUNGA = '\n## PROSSIMO PASSO (coda mostrata dal ponte dopo il riassunto)\n- 18/12 23:50 · riprendo dal pezzo dopo\n'
+originale = LUNGO + '## Diario\n' + VOCI + CODA_LUNGA
+nome = 'C19-finto.md'
+with tempfile.TemporaryDirectory() as base:
+    prog = progetto(base, {nome: originale})
+    inizio = time.time()
+    u = lancia(prog, 'riga', 'C19', 'pezzo T4 fatto', '--punto', 'prossimo: il rapporto')
+    durata = time.time() - inizio
+    dopo = leggi(prog, nome).split('\n')
+    prima = originale.split('\n')
+    d = prima.index('## Diario')
+    f = next(i for i in range(d + 1, len(prima)) if prima[i].startswith('## '))
+    k = max(i for i in range(d + 1, f) if prima[i].strip()) + 1
+    atteso = prima[:k] + ['- 19/12 14:03 · pezzo T4 fatto'] + prima[k:-1] + ['', 'PUNTO ESATTO (19/12 14:03): prossimo: il rapporto', '']
+    controlla(u[0] == 0 and dopo == atteso, f'C19 lungo: riga in fondo a «## Diario» (dopo la riga {k}), punto ultimo, resto uguale')
+    controlla(durata < 3, f'C19 lungo: tempo {durata:.2f} s')
+    coda = '\n'.join(dopo)[-900:]
+    controlla('PUNTO ESATTO (19/12 14:03): prossimo: il rapporto' in coda, 'il ponte (coda di 900 caratteri) vede il punto')
 pi = modulo(os.path.join(HOOKS, 'piano.py'), 'piano')
-if veri['C17'] and pi:
-    originale = open(veri['C17'][0], encoding='utf-8').read()
-    nome = os.path.basename(veri['C17'][0])
+controlla(pi is not None, 'piano.py si carica')
+if pi:
+    originale = (LUNGO.replace('C19', 'C17') + '## Rapporti\n' + VOCI + '\n## Piano C17 · finto\nSigillo: 0123456789abcdef\n\n### Passi\n- [x] K1 primo\n- [ ] K2 secondo\n\n'
+                 "### Diario dell'esecuzione (chi esegue: una riga per passo)\n- 18/12 23:00 · K1 fatto\n\n### Per Fable (domande)\n- niente\n" + CODA_LUNGA)
+    nome = 'C17-finto.md'
     with tempfile.TemporaryDirectory() as base:
         prog = progetto(base, {nome: originale})
         inizio = time.time()
@@ -236,9 +234,9 @@ if veri['C17'] and pi:
         durata = time.time() - inizio
         dopo = leggi(prog, nome)
         controlla(u[0] == 0 and pi.impronta(pi.blocco(dopo)) == pi.impronta(pi.blocco(originale)),
-                  f'C17 vero (337 KB, copia): impronta del sigillo del piano uguale dopo riga e punto ({durata:.2f} s)')
+                  f'C17 lungo (oltre 300 KB): impronta del sigillo del piano uguale dopo riga e punto ({durata:.2f} s)')
         controlla('riga nel diario del piano' in '\n'.join(pi.sezione(pi.blocco(dopo), 'diario')),
-                  'C17 vero: la riga è nel «Diario dell\'esecuzione» del piano')
+                  'C17 lungo: la riga è nel «Diario dell\'esecuzione» del piano')
 
 # ---------- firma ----------
 CODA_A = 'Co-Authored-By: Claude Prova <noreply@example.com>\nClaude-Session: https://claude.ai/code/session_AAA111'

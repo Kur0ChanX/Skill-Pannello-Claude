@@ -18,6 +18,8 @@ Uso:
     rumore = riscritto quasi uguale), gli errori tornati di docs/ERRORI.md (⬆ se tornati 2 volte), i $ degli aiutanti
     per motore, le frecce sulla settimana prima. Una riga per settimana ISO in docs/misure/pagella-storia.jsonl
     (rilanciata nella stessa settimana la sostituisce). Non fa commit. L'avvio la ricorda una volta a settimana.
+    In più il «Bilancio del kit» (C25 P1), al massimo 8 righe: avvisi a Mario, errori tornati, rumore, peso del kit,
+    rilavoro, e una parola: migliora, caos, fermo, prima misura. Un dato che manca è «nessun dato», mai zero.
 
 Facciata, non un lettore nuovo: righe, ore, confini e messaggi da tools/cerca-chat.py; chiamate (una per message.id),
 costi e PREZZI (la SOLA tabella dei prezzi) da tools/gemello-token.py; tutti e due caricati per percorso, partendo
@@ -571,6 +573,9 @@ def voci_nuove(reg, da, a):
     }
 
 
+AVVISO = re.compile(r'^[ \t>#*]*⚠\ufe0f?[ \t*]*ATTENZIONE\b', re.M)     # il blocco, non una citazione in mezzo a una frase
+
+
 def utente_vero(r):
     """Messaggio vero di Mario (passi-sonnet.py; con `origin`, solo «human»)."""
     if r.get('type') != 'user' or r.get('isSidechain') or r.get('isMeta') or r.get('toolUseResult') is not None:
@@ -680,7 +685,17 @@ def blocchi(reg, da, a):
                     rifatte = ids[:ids.index(riusa) + 1] if riusa else []
                     h['chiamate_riuso'] += len(rifatte) / len(nomi)
                     riuso[n] += sum(costo.get(x, 0.0) for x in rifatte) / len(nomi)
-    esito = {'finestra': {'da': da, 'a': a},
+    avvisi, ultimo, avviso, mio = 0, False, False, None     # C25 P1: turni chiusi da un messaggio col blocco «⚠️ ATTENZIONE»
+    for k in range(len(righe)):
+        if k in testo:
+            ultimo = bool(AVVISO.search(testo[k])) or (ultimo and chiamata[k] == mio)
+            mio = chiamata[k]
+        elif k in fine or k in etichette:       # fermato e riscritto: Mario li ha visti tutti e due, il turno conta una volta
+            avviso = avviso or ultimo
+            if k in fine:
+                avvisi += avviso and dentro(righe[k].get('timestamp'))
+                ultimo = avviso = False
+    esito = {'finestra': {'da': da, 'a': a}, 'turni_con_avviso': avvisi,
              'totale': {'fine_turno_respinti': len(etichette), 'strumenti_negati': sum(len(v) for v in negati.values())}}
     for parte in ('fine_turno', 'strumenti'):
         esito[parte] = {n: dict(volte=h['volte'], turni=len(turni[parte][n]), chiamate_dopo=round(h['chiamate_dopo'], 1),
@@ -1093,17 +1108,14 @@ def riga_storia(esito):
 
 def porta(esito):
     """La misura viaggia nel repo senza sporcarlo (C10 A4): copia intera in `docs/misure/riti.json` (sostituita) e al
-    massimo UNA riga al giorno italiano in `docs/misure/riti-storia.jsonl`. Non fa commit: i due file partono col
+    massimo UNA riga al giorno italiano in `docs/misure/riti-storia.jsonl`. Con la riga di oggi già lì non riscrive niente:
+    due chat sullo stesso ramo si scontravano a ogni riassunto (C24-o). Non fa commit: i due file partono col
     commit che la chat fa comunque. → (percorso del file, True se la riga di storia è nuova) o None se non si scrive."""
     cartella = os.path.join(P, 'docs', 'misure')
     file, storia = os.path.join(cartella, 'riti.json'), os.path.join(cartella, 'riti-storia.jsonl')
     riga = riga_storia(esito)
     try:
         os.makedirs(cartella, exist_ok=True)
-        with open(file + '.tmp', 'w', encoding='utf-8') as f:
-            json.dump(esito, f, ensure_ascii=False, indent=1)
-            f.write('\n')
-        os.replace(file + '.tmp', file)
         giorni = set()
         if os.path.isfile(storia):
             with open(storia, encoding='utf-8') as f:
@@ -1113,6 +1125,11 @@ def porta(esito):
                     except (ValueError, AttributeError):
                         pass
         nuova = riga['giorno'] not in giorni
+        if nuova or not os.path.isfile(file):
+            with open(file + '.tmp', 'w', encoding='utf-8') as f:
+                json.dump(esito, f, ensure_ascii=False, indent=1)
+                f.write('\n')
+            os.replace(file + '.tmp', file)
         if nuova:
             with open(storia, 'a', encoding='utf-8') as f:
                 f.write(json.dumps(riga, ensure_ascii=False) + '\n')
@@ -1246,6 +1263,188 @@ def giorni_veri(reg, da, a):
     return None
 
 
+# C25 P1 · BILANCIO DEL KIT: cinque numeri dentro la pagella. Solo git, file e registro già scritti; None = «nessun dato».
+RITOCCO_S = 48 * 3600       # stessa funzione toccata di nuovo entro 48 ore = rilavoro
+GIT_GIORNI = 14             # il conto da git non guarda più indietro di così
+AVVISI_GIORNI = 1           # sotto un giorno di registro nella finestra gli avvisi non sono una misura
+CRESCITA_PCT = 10           # fino a qui, compreso, un numero non è salito né sceso: è rumore di misura
+PESI = (('regole_righe', 'REGOLE', 'righe'), ('skill_caratteri', 'skill', 'caratteri'), ('hook_voci', 'hook', 'voci'),
+        ('hook_righe', 'programmi degli hook', 'righe'), ('strumenti_righe', 'strumenti', 'righe'), ('prove_righe', 'prove', 'righe'))
+
+
+def peso_kit():
+    """Quanto pesa il kit adesso, dai file del progetto. Cartella o file assente = None; cartella senza quei file = 0."""
+    def somma(cartella, modello, conta, tieni=lambda nome: True):
+        if not os.path.isdir(os.path.join(P, cartella)):
+            return None
+        return sum(conta(leggi(os.path.relpath(f, P))) for f in glob.glob(os.path.join(glob.escape(P), cartella, modello), recursive=True)
+                   if os.path.isfile(f) and tieni(os.path.basename(f)))
+    righe = lambda t: t.count('\n')
+    prova = lambda n: n.startswith(('test-', 'giro-'))
+    try:
+        voci = sum(len(g.get('hooks', [])) for gruppi in json.loads(leggi('.claude/settings.json'))['hooks'].values() for g in gruppi)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        voci = None
+    programmi = [somma('tools', m, righe, lambda n: not prova(n)) for m in ('*.py', '*.mjs')]
+    return {'regole_righe': righe(leggi('docs/kit-progetto/REGOLE.md')) or None,
+            'skill_caratteri': somma('.claude/skills', '**/*.md', len), 'hook_voci': voci,
+            'hook_righe': somma('.claude/hooks', '*.py', righe),
+            'strumenti_righe': None if None in programmi else sum(programmi),
+            'prove_righe': somma('tools', '*.py', righe, prova)}
+
+
+def da_git(*a):
+    """Uscita di git, o None se git non risponde (niente repo, errore, troppo lento)."""
+    try:
+        r = subprocess.run(['git', '-c', 'core.quotepath=off', '-c', 'diff.noprefix=false', '-c', 'diff.mnemonicPrefix=false', *a],
+                           cwd=P, capture_output=True, encoding='utf-8', errors='replace', timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def rilavoro(ora, giorni):
+    """Da git, col metodo di archivio/C24/rapporti/f8-autoesame/curva.py: fra i commit che toccano i programmi del kit
+    (.claude/hooks e tools/*.py, senza unioni), quanti ritoccano una funzione già toccata nelle 48 ore prima. La funzione
+    è l'intestazione che git scrive sul pezzo cambiato: un file nuovo non ne ha, le prove (test-*) non contano. Quando il
+    conto non si può fare è None, e `rilavoro_senza` dice perché (a schermo, accanto a «nessun dato»)."""
+    fine = ora.timestamp()
+    inizio, prima = fine - giorni * 86400, fine - giorni * 86400 - RITOCCO_S
+    esito = {'cambi': None, 'ritoccati': None, 'rilavoro_pct': None, 'rilavoro_senza': None}
+    corta = da_git('rev-parse', '--is-shallow-repository')
+    if corta is None or fine - prima > GIT_GIORNI * 86400:
+        return dict(esito, rilavoro_senza='git non risponde' if corta is None else f'finestra oltre {GIT_GIORNI} giorni')
+    if corta.strip() == 'true':
+        date = [int(x) for x in (da_git('log', '--format=%ct') or '').split()]
+        if not date or min(date) > prima:
+            return dict(esito, rilavoro_senza='storia di git corta')
+    log = lambda *altro: da_git('log', '--no-merges', '--reverse', '-U0', '--no-color', '--no-ext-diff', '--format=@@@%H %ct',
+                                f'--since=@{int(prima) - 1}', f'--until=@{int(fine) + 1}', '--', *altro)
+    diario = log('.claude/hooks', 'tools/*.py')
+    if diario is None:
+        esito['rilavoro_senza'] = 'git non risponde'
+    else:
+        toccata, cambi, ritoccati = {}, 0, 0
+        for pezzo in re.split(r'(?m)^@@@(?=[0-9a-f]{40,64} \d+$)', diario)[1:]:
+            righe = pezzo.split('\n')
+            quando, file, funzioni = int(righe[0].split()[1]), '', set()
+            for r in righe[1:]:
+                if r.startswith('+++ '):
+                    file = r[6:]
+                elif r.startswith('@@ ') and file and 'tools/test-' not in file:
+                    m = re.search(r'@@ .*?@@ ?(?:def|class) (\w+)', r)
+                    if m:
+                        funzioni.add((file, m.group(1)))
+            if inizio <= quando < fine:
+                cambi += 1
+                ritoccati += any(quando - toccata[x] <= RITOCCO_S for x in funzioni if x in toccata)
+            toccata.update((x, quando) for x in funzioni)
+        esito.update(cambi=cambi, ritoccati=ritoccati, rilavoro_pct=round(100 * ritoccati / cambi, 1) if cambi else None)
+        if not cambi:
+            esito['rilavoro_senza'] = 'nessun cambio ai programmi'
+    return esito
+
+
+def errori_nuovi(dal, oggi):
+    """Sigle E<n> nate in [dal, oggi]: la prima data della voce, in ERRORI.md o nella sua storia. None senza ERRORI.md."""
+    testo = leggi(os.path.join('docs', 'ERRORI.md'))
+    nate = set()
+    for riga in (testo + '\n' + leggi(os.path.join('docs', 'ERRORI-STORIA.md'))).splitlines():
+        m = VOCE_ERRORE.match(riga.strip())
+        g = GIORNO_DM.search(m.group(2) or '') if m and re.fullmatch(r'E\d+', m.group(1).strip()) else None
+        d = data_dm(*g.groups(), oggi) if g else None
+        if d and dal <= d <= oggi:
+            nate.add(m.group(1).strip())
+    return len(nate) if testo else None
+
+
+def variazione(ora, prima):
+    """Di quanto cambia, in %. None se uno dei due manca; partire da zero e salire vale +100."""
+    if ora is None or prima is None:
+        return None
+    return round(100 * (ora - prima) / prima, 6) if prima else (100.0 if ora else 0.0)
+
+
+def giudizio(v, a_zero=()):
+    """Le variazioni in % → una parola. `None` = dato che manca: resta fuori, si giudica sul resto. Una variazione entro
+    CRESCITA_PCT è rumore di misura: non è né salire né scendere. `a_zero`: gli esiti a zero che restano a zero.
+    migliora: avvisi ed errori tornati scendono (chi è a zero e ci resta non conta contro: più giù non va, ma almeno uno
+    scende davvero) e rumore, peso e rilavoro non salgono. caos: il kit cresce (al peso basta salire: cresce quasi
+    sempre, quindi da solo non dice niente), il rilavoro sale, e né avvisi né errori scendono, senza essere tutti a zero.
+    Senza il rilavoro o senza il peso non si dice mai caos. Il resto: fermo. Niente da confrontare: prima misura."""
+    ci = lambda *nomi: {n: v[n] for n in nomi if v.get(n) is not None}
+    esiti, costi = ci('avvisi', 'errori'), ci('rumore', 'peso', 'rilavoro')
+    if not esiti or not costi:
+        return 'prima misura'
+    scesi = {n for n, x in esiti.items() if x < -CRESCITA_PCT}
+    if scesi and all(n in scesi or n in a_zero for n in esiti) and all(x <= CRESCITA_PCT for x in costi.values()):
+        return 'migliora'
+    if costi.get('peso', 0) > 0 and costi.get('rilavoro', 0) > CRESCITA_PCT and not scesi and any(n not in a_zero for n in esiti):
+        return 'caos'
+    return 'fermo'
+
+
+def confronta_bilancio(E, prima):
+    """Aggiunge al bilancio le variazioni sulla settimana prima, il verdetto e «caos di fila». Una riga vecchia senza
+    bilancio non basta per un verdetto: prima misura. Due pagelle a meno di `giorni` giorni l'una dall'altra guardano in
+    parte gli stessi giorni: il confronto resta, la riga lo dice, e quel caos non conta come «di fila» (non due volte). Un giorno solo in comune
+    (una settimana di martedì, la dopo di lunedì) sono comunque due settimane diverse. «Esaminatore» si dice una volta sola: poi è una domanda per Mario."""
+    B, prima = E['bilancio'], prima or {}
+    PB = prima.get('bilancio') if isinstance(prima.get('bilancio'), dict) else None
+    v, a_zero, comune = {}, set(), None
+    if PB:
+        tornati = (E['errori'] or {}).get('tornati')
+        a_zero = {n for n, ora_, ieri in (('avvisi', B['avvisi'], PB.get('avvisi')), ('errori', tornati, prima.get('errori_tornati')))
+                  if ora_ == 0 and ieri == 0}
+        try:
+            distanza = (datetime.date.fromisoformat(E['giorno']) - datetime.date.fromisoformat(str(prima.get('giorno')))).days
+            comune = max(0, E['giorni'] - distanza)
+        except (ValueError, TypeError):
+            comune = None
+        g, gp = E.get('giorni_veri'), prima.get('giorni_veri')
+        al_giorno = lambda n, giorni: n / giorni if n is not None and giorni else None
+        pesi = [variazione(B['peso'].get(k), (PB.get('peso') or {}).get(k)) for k, _, _ in PESI]
+        pesi = [x for x in pesi if x is not None]
+        v = {'avvisi': variazione(al_giorno(B['avvisi'], g), al_giorno(PB.get('avvisi'), gp)),
+             'errori': variazione((E['errori'] or {}).get('tornati'), prima.get('errori_tornati')),
+             'rumore': variazione(E['rumore_pct'], prima.get('rumore_pct')),
+             'peso': round(sum(pesi) / len(pesi), 6) if pesi else None,
+             'rilavoro': variazione(B['rilavoro_pct'], PB.get('rilavoro_pct'))}
+    B['variazioni'], B['verdetto'], B['giorni_in_comune'] = v, giudizio(v, a_zero), comune
+    anno, numero, _ = (datetime.date.fromisoformat(E['giorno']) - datetime.timedelta(days=7)).isocalendar()
+    B['caos_di_fila'] = bool(B['verdetto'] == 'caos' and PB and PB.get('verdetto') == 'caos'
+                             and prima.get('settimana') == f'{anno}-W{numero:02d}' and comune is not None and comune <= 1)
+    B['esaminatore'] = 'detto' if (PB or {}).get('esaminatore') else 'ora' if comune in (0, 1) and B['verdetto'] in ('fermo', 'caos') else ''
+
+
+def righe_bilancio(E, prima):
+    """La sezione a schermo: al massimo 8 righe."""
+    B, prima = E['bilancio'], prima or {}
+    PB = prima.get('bilancio') if isinstance(prima.get('bilancio'), dict) else {}
+    PP, R = PB.get('peso') or {}, E['errori'] or {}
+
+    def n(ora, vecchio, unita=''):
+        return 'nessun dato' if ora is None else f"{ora}{unita}{freccia(ora, vecchio)}" + ('' if vecchio is None else f" ({vecchio})")
+    g, gp = E.get('giorni_veri'), prima.get('giorni_veri')
+    giorno = lambda x, giorni: round(x / giorni, 1) if x is not None and giorni else None
+    peso_v, comune = B['variazioni'].get('peso'), B.get('giorni_in_comune')
+    peso = lambda k, unita: n(B['peso'][k], PP.get(k), ' ' + unita) if B['peso'][k] != PP.get(k, B['peso'][k]) else f"{B['peso'][k]} {unita}"
+    return [f"Bilancio del kit · settimana {E['settimana']}: {B['verdetto']}"
+            + (f" (rispetto a {prima['settimana']}" + (f", {comune} giorni in comune: confronto debole" if comune else '') + ')' if PB else '')
+            + (" · è ora di decidere sull'esaminatore (il tetto di spesa lo sceglie Mario)" if B['esaminatore'] == 'ora' else ''),
+            f"due settimane di caos di fila: {'sì' if B['caos_di_fila'] else 'no'}",
+            f"1 avvisi a Mario (turni chiusi con «⚠️ ATTENZIONE»): {n(B['avvisi'], None)}"
+            + (f" · al giorno {n(giorno(B['avvisi'], g), giorno(PB.get('avvisi'), gp))}" if B['avvisi'] is not None and g else ''),
+            f"2 errori tornati {n(R.get('tornati'), prima.get('errori_tornati'))} · nuovi {n(B['errori_nuovi'], PB.get('errori_nuovi'))}",
+            f"3 rumore dei controlli: {n(E['rumore_pct'], prima.get('rumore_pct'), ' %')}",
+            '4 peso del kit' + ('' if peso_v is None else f" ({peso_v:+.1f} % in media)") + ': '
+            + ' · '.join(f"{nome} {'nessun dato' if B['peso'][k] is None else peso(k, unita)}" for k, nome, unita in PESI),
+            f"5 rilavoro (cambi che ritoccano una funzione entro 48 ore): {n(B['rilavoro_pct'], PB.get('rilavoro_pct'), ' %')}"
+            + (f" ({B['rilavoro_senza']})" if B.get('rilavoro_senza') else '')
+            + (f", {B['ritoccati']} su {B['cambi']}" if B['cambi'] else '')
+            + f" · uscite del kit {n(B['uscite'], PB.get('uscite'))} · kit annullati {n(B['annullati'], PB.get('annullati'))}"]
+
+
 def pagella(reg, giorni, ora):
     """Il conto della settimana: soli numeri e nomi tecnici. Un motore senza prezzo vale 0 ed è contato a parte."""
     da, a = iso_ms(ora - datetime.timedelta(days=giorni)), iso_ms(ora)
@@ -1260,6 +1459,10 @@ def pagella(reg, giorni, ora):
         ordine = sorted(fin, key=lambda s: (-fin[s], s.startswith('RVC'), int(re.sub(r'\D', '', s) or 0)))
         E['errori'] = {'tornati': sum(fin.values()), 'per_sigla': {s: fin[s] for s in ordine},
                        'in_tutto': dict(sorted(tutto.items())), 'da_alzare': [s for s in ordine if tutto[s] >= 2]}
+    # uscite e annullati: nella casa nessuna fonte scritta (il numero del kit lo dà il robot del repo pubblico; il conto
+    # dalla storia di VERSIONE darebbe zero, non «nessun dato»). Nei progetti c'è ESITO-KIT.txt: da leggere quando serve.
+    E['bilancio'] = dict(avvisi=None, errori_nuovi=errori_nuovi(dal, oggi), peso=peso_kit(), **rilavoro(ora, giorni),
+                         uscite=None, annullati=None)
     if not (reg and os.path.isfile(reg)):
         return E
     E['registro_mb'] = round(os.path.getsize(reg) / 1e6, 1)
@@ -1267,6 +1470,7 @@ def pagella(reg, giorni, ora):
     with senza_fermarsi():
         b = blocchi(reg, da, a)
         C, _ = casi_bolletta(reg, da, a)
+    E['bilancio']['avvisi'] = b['turni_con_avviso'] if (E['giorni_veri'] or 0) >= AVVISI_GIORNI else None    # mai zero al posto di «non si sa»
     R = [{'controllo': 'fine turno ' + n, 'fermate': v['volte'], 'rifare_usd': round(v['spesa_dopo_usd'], 4),
           'quasi_uguali': v['riscritture_quasi_uguali'], 'rumore_pct': round(100 * v['riscritture_quasi_uguali'] / v['volte'], 1)}
          for n, v in b['fine_turno'].items()]
@@ -1303,7 +1507,9 @@ def riga_pagella(E):
             'errori_tornati': R.get('tornati'), 'errori_da_alzare': R.get('da_alzare', []),
             'aiutanti_usd': round(A['usd'], 4) if A else None,
             'aiutanti_per_motore': {m: round(x['usd'], 4) for m, x in A.get('per_motore', {}).items()},
-            'senza_prezzo': sum(A.get('senza_prezzo', {}).values()) if A else None}
+            'senza_prezzo': sum(A.get('senza_prezzo', {}).values()) if A else None,
+            'bilancio': {k: x for k, x in E['bilancio'].items()
+                         if k not in ('variazioni', 'giorni_in_comune', 'rilavoro_senza')}}
 
 
 def storia_pagella(E, scrivi_riga):
@@ -1326,6 +1532,7 @@ def storia_pagella(E, scrivi_riga):
         lette.append(v if isinstance(v, dict) else None)
     prima = max((v for v in lette if v and str(v.get('settimana', '')) < E['settimana']),
                 key=lambda v: str(v.get('settimana')), default=None)
+    confronta_bilancio(E, prima)                # il verdetto va scritto nella riga: serve alla settimana dopo
     if not scrivi_riga:
         return prima, None
     nuova = json.dumps(riga_pagella(E), ensure_ascii=False)
@@ -1402,6 +1609,7 @@ def tabella_pagella(E, prima, stato):
             c('$ rifare', quota(E['rifare_usd'], g), quota(prima.get('rifare_usd'), gp), '{:.2f}'),
             c('errori tornati (nella settimana)', (R or {}).get('tornati'), prima.get('errori_tornati')),
             c('$ aiutanti', quota(A['usd'], g) if A else None, quota(prima.get('aiutanti_usd'), gp), '{:.2f}')]))
+    righe += righe_bilancio(E, prima)
     righe.append(f"storia: {STORIA_PAGELLA} · " + {'nuova': 'riga nuova', 'aggiornata': 'riga della settimana aggiornata',
                                                    'errore': 'non scritta (errore di scrittura)'}.get(stato, 'non scritta (registro assente)'))
     return '\n'.join(righe)
@@ -1492,7 +1700,7 @@ def main(argv):
         scrivi(esito)
         fatto = porta(esito)
         if not os.environ.get('CLAUDE_PROJECT_DIR'):
-            print(f"{fatto[0]} scritto · storia: {'riga aggiunta' if fatto[1] else 'riga di oggi già presente'}"
+            print((f"{fatto[0]} scritto · storia: riga aggiunta" if fatto[1] else 'docs/misure: riga di oggi già presente, niente da salvare')
                   if fatto else 'docs/misure non scritto')
         return 0
     esito = misura(reg, da, a)

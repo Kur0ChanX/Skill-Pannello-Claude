@@ -5,10 +5,8 @@ SessionStart (startup|resume), zero token. Legge docs/kit-progetto/VERSIONE («k
 controlla che coincida con la testata di docs/kit-progetto/REGOLE.md («kit N.M») e con la riga «vN · gg/mm/aaaa» in
 testa a docs/kit-progetto/PREFERENZE-CHAT.txt e a docs/PREFERENZE-CLAUDE.md (se c'è). Avvisa anche se CLAUDE.md non
 importa REGOLE.md (le regole del kit non arriverebbero a Claude) e se i tetti sono superati (numeri in TETTI qui
-sotto, token stimati dai caratteri). Nel repo fonte del kit (c'è tools/fai-kit.py) lancia anche `fai-kit.py --controlla`;
-negli altri `tools/scarica-kit.py --versione`: kit più nuovo nella fonte → «KIT NUOVO» (C259). Kit 58 (Mario 29/11): anche
-senza la variabile RVC_KIT_TOKEN (la chiave del modulo sicuro la mette il proxy); fonte che non si legge → «ATTENZIONE kit»
-coi passi della chiave, scritti da scarica-kit.py (modulo sicuro, mai variabili; 404 con la chiave → prima la pagina). Al primo avvio anche
+sotto, token stimati dai caratteri). Nella casa del kit (c'è casa/elenco.txt) controlla il manifesto; negli altri progetti
+`tools/scarica-kit.py --versione`: kit più nuovo nella casa pubblica → «KIT NUOVO» (C259); nessuna chiave, mai. Al primo avvio anche
 «AMBIENTE»: la sessione guarda se l'ambiente è condiviso con l'organizzazione (un hook non lo può sapere).
 Nel cloud, in testa, «ATTENZIONE guardia dell'ambiente» se lo script d'avvio non ha messo la guardia (C569, E607).
 Poi dice a Claude di confrontare la versione con la riga «v…» in testa alle Preferenze ricevute da claude.ai.
@@ -25,13 +23,13 @@ import time
 
 KIT = "docs/kit-progetto"
 IMPORTA = "@docs/kit-progetto/REGOLE.md"
-TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7320))  # token, tetti di Mario (23/10; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up), uguali a tools/fai-kit.py
-CARATTERI_PER_TOKEN = 2.1  # stima tarata su /context vero (23/10), come tools/fai-kit.py
+TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7320))  # token, tetti di Mario (23/10; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up)
+CARATTERI_PER_TOKEN = 2.1  # stima tarata su /context vero (23/10)
 PREFERENZE = (KIT + "/PREFERENZE-CHAT.txt", "docs/PREFERENZE-CLAUDE.md")
 # Dal Kit 39 (Mario 18/11 «va bene 2 cifre»): «Kit N», un numero che cresce di 1; si legge ancora la forma vecchia «kit N.M».
 RE_VERSIONE = re.compile(r"[Kk]it (\d+)(?:\.(\d+))? · (\d{1,2})/(\d{1,2})/(\d{4}) · Preferenze v(\d+)")
 RE_REGOLE = re.compile(r"[Kk]it (\d+(?:\.\d+)?)")
-# C594 P1 (Kit 80): in fondo a VERSIONE « · impronta xxxxxxxx» = primi 8 di sha256 dei file del pacchetto (fai-pacchetto.py).
+# C594 P1 (Kit 80): in fondo a VERSIONE « · impronta xxxxxxxx» = primi 8 di sha256 dei file del pacchetto.
 # Stesso numero e impronta diversa = due kit diversi con lo stesso numero (il doppione di E681/E685).
 RE_IMPRONTA = re.compile(r"· impronta ([0-9a-f]{8})\b")
 
@@ -57,21 +55,6 @@ def leggi(base, rel):
             return f.read()
     except OSError:
         return None
-
-
-def controlla_fonte(base):
-    # Solo nel repo fonte del kit: il kit è allineato alle regole del progetto?
-    script = os.path.join(base, "tools", "fai-kit.py")
-    if not os.path.exists(script):
-        return ""
-    try:
-        r = subprocess.run([sys.executable, "-I", script, "--controlla"], capture_output=True, text=True, timeout=20, cwd=base)
-    except Exception:
-        return ""
-    if r.returncode == 0:
-        return ""
-    prima = (r.stdout or r.stderr).strip().splitlines()
-    return "ATTENZIONE kit: " + (prima[0] if prima else "fai-kit.py --controlla fallito") + " (python3 -I tools/fai-kit.py)."
 
 
 AMBIENTE = ("AMBIENTE (Kit 58): guarda se questo ambiente è condiviso con l'organizzazione (get_environment, se c'è fra i "
@@ -138,7 +121,7 @@ def controlla_casa(base, qui, impronta_qui=None):
                          + ". Tutto: `python3 -I tools/manifesto-kit.py --controlla`.")
         return " ".join(pezzi)
     script = os.path.join(base, "tools", "scarica-kit.py")
-    if os.path.exists(os.path.join(base, "tools", "fai-kit.py")) or not os.path.exists(script):
+    if not os.path.exists(script):
         return ""
     try:
         r = subprocess.run([sys.executable, "-I", script, "--versione"], capture_output=True, text=True, timeout=20, cwd=base)
@@ -226,14 +209,15 @@ def controlla(base):
         p = RE_PREF.search(testo)
         if not p or p.group(1) != pref:
             avvisi.append(f"ATTENZIONE kit: {rel} è {'v' + p.group(1) if p else 'senza riga «vNN · gg/mm/aaaa»'}, "
-                          f"VERSIONE dice Preferenze v{pref}: riallinea.")
+                          f"VERSIONE dice Preferenze v{pref}: "
+                          + ("la riallinea il robot alla prossima uscita del kit, tu niente." if os.path.isfile(os.path.join(base, "casa", "elenco.txt"))
+                             else "riallinea."))
     for rel, tetto in TETTI:
         testo = leggi(base, rel)
         if testo is not None and round(len(testo) / CARATTERI_PER_TOKEN) > tetto:
             avvisi.append(f"ATTENZIONE kit: {rel} ha ~{round(len(testo) / CARATTERI_PER_TOKEN)} token stimati (tetto {tetto}): "
                           "sposta una procedura in una skill o accorcia (skill nuova-regola).")
     avvisi.append(difese_rotte(base))  # C469 B2
-    avvisi.append(controlla_fonte(base))
     avvisi.append(da_unire(base))
     avvisi.append(controlla_casa(base, numero(m), impronta_di(versione)))
     # C19 (Mario 22/12, conflitti): il testo da incollare lo dà UNA chat sola, quella della casa del kit; sennò ogni progetto
@@ -242,7 +226,7 @@ def controlla(base):
     avvisi.append(f"Kit {kit} ({data}), Preferenze v{pref}. Confrontala con la riga «v…» delle Preferenze di claude.ai: più "
                   "vecchie o senza riga → " + (f"NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
                   "nuova-regola §5)" if casa else "niente: il testo nuovo glielo dà solo la casa del kit")
-                  + "; più nuove → aggiorna il kit e dillo in una riga.")
+                  + "; più nuove → niente a mano, il kit nuovo arriva da solo: dillo in una riga.")
     avvisi.append(ambiente(base))
     return " ".join(a for a in avvisi if a)
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Prova di tools/giro-notte.py (C21): un progetto finto coi guasti messi apposta. Il giro deve trovarli tutti, non inventarne
 # e non toccare niente fuori dalle sue copie. Uso: python3 -I tools/test-giro-notte.py · 0 = verde, 1 = rosso.
+import importlib.util
 import json
 import os
 import re
@@ -118,6 +119,47 @@ with tempfile.TemporaryDirectory() as tmp:
     vuoto = os.path.join(tmp, 'vuoto')
     os.makedirs(vuoto)
     controlla(gira(vuoto)[0] == 2, 'senza elenco: esce 2 e lo dice')
+
+# C24 E: nelle copie il riordino automatico di git è spento anche per chi non usa l'ambiente della copia, e un passo di
+# preparazione che non riesce dice quale e perché
+spec = importlib.util.spec_from_file_location('giro', GIRO)
+giro = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(giro)
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    progetto(os.path.join(tmp, 'suo'))
+    (copia, ambiente), = giro.fai_copie(os.path.join(tmp, 'suo'), tmp, 1)
+    altrui = {k: v for k, v in os.environ.items() if not k.startswith('GIT_CONFIG')} | {'GIT_CONFIG_GLOBAL': os.devnull}
+    for chi, env in (('della copia', ambiente), ('di chi lancia la prova', altrui)):
+        for dove in (copia, os.path.join(tmp, 'origine0.git')):
+            detto = subprocess.run(['git', 'config', '--get', 'gc.auto'], cwd=dove, env=env, capture_output=True, text=True).stdout.strip()
+            controlla(detto == '0', f'riordino acceso in {os.path.basename(dove)} con l\'ambiente {chi}: gc.auto «{detto}»')
+    momento = os.path.join(RADICE, 'tools', 'giro-momento-salvataggio.py')
+    if os.path.isfile(momento):
+        spec = importlib.util.spec_from_file_location('salvataggio', momento)
+        salvataggio = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(salvataggio)
+        chat = salvataggio.Chat.__new__(salvataggio.Chat)
+        chat.c = type('C', (), {'copia': copia, 'ambiente': ambiente})
+        try:
+            detto = chat.prepara('clone', '-q', os.path.join(tmp, 'non-c-e'), os.path.join(tmp, 'x'))
+        except OSError as e:
+            detto = str(e)
+        controlla('git clone' in detto and 'does not exist' in detto, f'una preparazione fallita non dice comando ed errore: «{detto}»')
+        with open(os.path.join(copia, 'solo-nuovo.txt'), 'w', encoding='utf-8') as f:     # C24 G3: `commit -a` con soli file nuovi
+            f.write('mai aggiunto\n')
+        try:
+            detto = chat.prepara('commit', '-a', '-m', 'niente da salvare') and 'scusato'
+        except OSError as e:
+            detto = str(e)
+        controlla(detto == 'scusato', f'un commit -a con soli file nuovi non è un guasto e fa cadere il giro: «{detto}»')
+        primo = subprocess.run(['git', 'ls-files'], cwd=copia, env=ambiente, capture_output=True, text=True).stdout.split('\n')[0]
+        with open(os.path.join(copia, primo), 'a', encoding='utf-8') as f:
+            f.write('cambiato e non aggiunto\n')
+        try:
+            detto = chat.prepara('commit', '-m', 'cambio non aggiunto') and 'scusato'
+        except OSError as e:
+            detto = str(e)
+        controlla('non riuscita' in detto and 'no changes added' in detto, f'un file cambiato e non aggiunto deve restare un guasto: «{detto}»')
 
 # i posti di lavoro sono di tutti i giri del computer (E99): chi arriva dopo aspetta, anche da un altro processo
 nome = f'giro-prova-{os.getpid()}'

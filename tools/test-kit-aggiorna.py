@@ -276,7 +276,7 @@ with tempfile.TemporaryDirectory() as BASE:
     d = progetto("c5")
     prima = foto(d)
     rc, out, n = lavora(d, "rossa", T0)
-    riga = f"Kit 82 · impronta {IR} · annullato: prove rosse (test-rossa.py)\n"
+    riga = f"Kit 82 · impronta {IR} · annullato: prove rosse (test-rossa.py: «ERR manca il bordo»)\n"  # C24-m: file E controllo
     controlla(foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and nel_commit(d) == {ESITO_KIT}
               and git(d, "status", "--porcelain") == "" and not segni(d)
               and "KIT 82 NON installato: prove del kit rosse (test-rossa.py); rimesso il kit di prima, qui si aspetta il kit "
@@ -284,6 +284,8 @@ with tempfile.TemporaryDirectory() as BASE:
               "caso 5: prove rosse → rimesso tutto, riga in ESITO-KIT.txt e riga dell'ANNULLO", (out, detto(d), git(d, "status", "--porcelain")))
     controlla("Riga rossa: test-rossa.py: «ERR  manca il bordo»" in detto(d) and "tools/test-rossa.py" in (leggi(d, ".git/kit-aggiorna/rosse.txt") or ""),
               "caso 5: l'avviso dice la riga rossa, il resto in rosse.txt (E99)", detto(d))
+    controlla("prove rosse (test-rossa.py: «ERR manca il bordo»)" in git(d, "log", "-1", "--format=%s"),
+              "caso 5: anche il messaggio del commit dice il controllo rosso (C24-m)", git(d, "log", "-1", "--format=%s"))
     capo = testa(d)
     rc, out, n = lavora(d, "rossa", T0 + 3 * ORA)
     controlla(n == 1 and leggi(d, "a.txt") == "a1\n" and testa(d) == capo and detto(d).count("NON installato") == 1,
@@ -297,6 +299,43 @@ with tempfile.TemporaryDirectory() as BASE:
     lavora(d, "rossa", T0 + 6 * ORA)
     controlla(leggi(d, "a.txt") == "a1\n" and detto(d).count("KIT 82 NON installato: prove del kit rosse (test-rossa.py)") == 1,
               "caso 5c: secondo annullo dello stesso kit → la chat lo sa", detto(d))
+
+    # 5d (C24-m) · due prove rosse, più righe rosse, riga lunga con una cartella provvisoria → la prima riga della prima prova,
+    # tagliata a 120, senza la cartella (cambia a ogni giro: due chat scriverebbero righe diverse); delle altre il nome
+    LUNGA = ("import sys, tempfile\nprint('ok   va')\nprint('ERR  primo in ' + tempfile.mkdtemp() + '/x ' + 'lungo ' * 60)\n"
+             "print('ERR  secondo')\nsys.exit(1)\n")
+    _, I5 = pubblica("due-rosse", 82, k82({"tools/test-rossa-a.py": ("uguale", LUNGA), "tools/test-rossa-b.py": ("uguale", ROSSA)}))
+    d = progetto("c5d")
+    lavora(d, "due-rosse", T0)
+    dentro = ("ERR primo in <provvisoria> " + "lungo " * 60)[:119].rstrip() + "…"
+    motivo = f"prove rosse (test-rossa-a.py: «{dentro}», test-rossa-b.py)"
+    controlla(leggi(d, ESITO_KIT) == f"Kit 82 · impronta {I5} · annullato: {motivo}\n" and motivo in git(d, "log", "-1", "--format=%s"),
+              "caso 5d: la prima riga rossa, tagliata a 120, e il nome delle altre", (leggi(d, ESITO_KIT), git(d, "log", "-1", "--format=%s")))
+
+    # 3b (C24-m) · le righe «AVVISO · » dell'installazione arrivano alla chat; .gitattributes sta nel commit del kit
+    AVVIO, ATTR = ".claude/hooks/avvio-check.py", ".gitattributes"
+    pubblica("attributi", 82, k82({AVVIO: ("uguale", 'ATTRIBUTI = ("docs/A.md merge=scorta", "docs/B.md merge=union")\n')}))
+    d = progetto("c3b", cambi={ATTR: "docs/A.md merge=scorta\n"})
+    lavora(d, "attributi", T0)
+    controlla(leggi(d, ATTR) == "docs/A.md merge=scorta\ndocs/B.md merge=union\n" and nel_commit(d) == FILE_82 | {AVVIO, ATTR}
+              and git(d, "status", "--porcelain") == "" and "installato da solo" in detto(d)
+              and ".gitattributes: aggiunta 1 riga: docs/B.md merge=union" in detto(d),
+              "caso 3b: .gitattributes completato nel commit del kit, e la chat lo sa", (detto(d), nel_commit(d)))
+
+    # 3c (B455) · una prova verde che dice «AVVISO (file del progetto…)»: il kit resta e la riga arriva alla chat, una volta sola
+    AVV = "import sys\nprint('AVVISO (file del progetto, non del kit) · docs/DA-FARE.md: C312 senza prova')\nsys.exit(0)\n"
+    pubblica("difetto", 82, k82({"tools/test-ok.py": ("uguale", AVV), "tools/test-altra.py": ("uguale", AVV)}))
+    d = progetto("c3c")
+    lavora(d, "difetto", T0)
+    controlla(leggi(d, "a.txt") == "a2\n" and "installato da solo" in detto(d) and "DA SISTEMARE in questo progetto" in detto(d)
+              and detto(d).count("- docs/DA-FARE.md: C312 senza prova") == 1, "caso 3c: difetto del progetto = avviso, il kit resta", detto(d))
+
+    # 5a · la riga rossa porta un «[skip ci]»: nel commit non resta, o i giri di GitHub del progetto non partono (C24-s)
+    pubblica("salta", 82, k82({"tools/test-rossa.py": ("uguale", ROSSA.replace("manca il bordo", "messaggio [Skip CI]"))}))
+    d = progetto("c5a")
+    lavora(d, "salta", T0)
+    capo = git(d, "log", "-1", "--format=%B")
+    controlla("annullato dall'hook" in capo and "(Skip CI)" in capo and "[skip ci]" not in capo.lower(), "caso 5a: niente «[skip ci]» nel commit", capo)
 
     # 5b · rossa anche col kit di prima → la riga lo dice (non è colpa del kit)
     d = progetto("c5b")
@@ -365,6 +404,7 @@ with tempfile.TemporaryDirectory() as BASE:
     rc, out, n = lavora(d, "nuovo", T0 + 60)
     controlla(n == 0 and leggi(d, "a.txt") == "a1\n", "caso 9: rilanciato subito → fonte non letta", n)
 
+    morto = subprocess.run([sys.executable, "-I", "-c", "import os; print(os.getpid())"], capture_output=True, text=True)
     # 10 · lucchetto vivo → fine; lucchetto di 20 minuti fa → va avanti
     d = progetto("c10")
     scrivi(d, ".git/kit-aggiorna/lucchetto", str(T0 - 60))
@@ -386,16 +426,49 @@ with tempfile.TemporaryDirectory() as BASE:
     controlla(a_metà == "a2\n" and foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, K82) == 1
               and not segni(d) and "il lavoro dell'hook si è interrotto a metà" in detto(d),
               "caso 11: lavoro morto a metà → file rimessi com'erano, tentativi = 1", (a_metà, stato(d), detto(d)))
-    # 11b · il segno c'è ma i file erano già in un commit → non si rimette niente
+    # 10b · lucchetto di un minuto fa: di un processo vivo → fine; di un processo morto → va avanti subito (C24-t)
+    for chi, letture in ((str(os.getpid()), 0), (morto.stdout.strip(), 1)):
+        d = progetto(f"c10b{letture}")
+        scrivi(d, ".git/kit-aggiorna/lucchetto", str(T0 - 60))
+        scrivi(d, ".git/kit-aggiorna/lucchetto-di", chi)
+        rc, out, n = lavora(d, "uguale", T0)
+        controlla(n == letture, f"caso 10b: lucchetto di un processo {'morto → va avanti' if letture else 'vivo → fine'}", (n, chi))
+
+    # 11b · il segno c'è ma l'hook aveva già fatto il suo commit → non si rimette niente, e la chat lo sa
     d = progetto("c11b")
     subprocess.run([sys.executable, "-I", "tools/installa-kit.py"], cwd=d, env=ambiente(d, {"KIT_URL": f"{URL}/nuovo"}),
                    capture_output=True)
     git(d, "add", "-A")
-    git(d, "commit", "-q", "-m", "kit")
+    git(d, "commit", "-q", "-m", f"Kit 82 installato dall'hook kit-aggiorna · impronta {I82}")
     scrivi(d, ".git/kit-aggiorna/in-corso", K82)
     lavora(d, "nuovo", T0)
     controlla(leggi(d, "a.txt") == "a2\n" and leggi(d, ESITO_KIT) is None and git(d, "status", "--porcelain") == ""
-              and not segni(d), "caso 11b: lavoro morto DOPO il commit → niente rimesso", git(d, "status", "--porcelain"))
+              and not segni(d) and "KIT 82 installato da solo" in detto(d), "caso 11b: lavoro morto DOPO il commit → niente rimesso",
+              (git(d, "status", "--porcelain"), detto(d)))
+    # 11c · il commit l'ha fatto la chat, col kit mai provato dentro → tolto dai file e anche dal commit (C24-t)
+    d = progetto("c11c")
+    prima = foto(d)
+    subprocess.run([sys.executable, "-I", "tools/installa-kit.py"], cwd=d, env=ambiente(d, {"KIT_URL": f"{URL}/nuovo"}),
+                   capture_output=True)
+    git(d, "add", "-A")
+    git(d, "commit", "-q", "-m", "la pagina nuova")
+    scrivi(d, ".git/kit-aggiorna/in-corso", K82)
+    lavora(d, "nuovo", T0)
+    controlla(foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and git(d, "status", "--porcelain").split() == ["??", ESITO_KIT]
+              and "Kit 82 tolto" in git(d, "log", "-1", "--format=%s"), "caso 11c: mezzo kit nel commit della chat → esce anche da lì",
+              (git(d, "status", "--porcelain"), git(d, "log", "-2", "--format=%s")))
+    # 11d · intanto è arrivato un altro kit intero (un pull): le copie di prima non ci vanno sopra
+    d = progetto("c11d")
+    subprocess.run([sys.executable, "-I", "tools/installa-kit.py"], cwd=d, env=ambiente(d, {"KIT_URL": f"{URL}/nuovo"}),
+                   capture_output=True)
+    scrivi(d, "a.txt", "a3\n")
+    scrivi(d, VERSIONE, leggi(d, VERSIONE).replace("Kit 82", "Kit 83"))
+    git(d, "add", "-A")
+    git(d, "commit", "-q", "-m", "arriva il Kit 83")
+    scrivi(d, ".git/kit-aggiorna/in-corso", K82)
+    prima = foto(d)
+    lavora(d, "nuovo", T0)
+    controlla(foto(d) == prima and not segni(d), "caso 11d: un altro kit arrivato nel frattempo resta", (git(d, "status", "--porcelain"), detto(d)))
 
     # 12 · due guasti (kit rotto, uscita 5) sullo stesso kit → al terzo lavoro niente installazione; «2 tentativi» una volta
     _, IX = pubblica("rotto", 82, k82(), rotto="a.txt")
@@ -574,5 +647,12 @@ for nome, testo, attesa in (
         ("solo il conto", "6 ROSSE (foto-check)\n", "6 ROSSE (foto-check)"),
         ("uscita vuota", "\n\n", "")):
     controlla(dice(testo) == attesa, f"C24 F1b riga rossa: {nome}", dice(testo))
+# C24-y: un file tolto da tutte e due le parti è «uguale», sennò un kit intero passa per mezzo kit
+with tempfile.TemporaryDirectory() as d:
+    for nome, corpo in (("a", "x"), ("b", "x"), ("c", "y")):
+        with open(os.path.join(d, nome), "w") as f:
+            f.write(corpo)
+    for a, b, atteso in (("a", "b", True), ("a", "c", False), ("no1", "no2", True), ("a", "no1", False)):
+        controlla(bool(_m.uguali(os.path.join(d, a), os.path.join(d, b))) is atteso, f"C24-y uguali {a} {b}: {atteso}")
 print(f"{conta[0]} controlli · {conta[0] - len(fallite)} verdi · {len(fallite)} rossi")
 sys.exit(1 if fallite else 0)
