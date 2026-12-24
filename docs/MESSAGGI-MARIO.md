@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-23 00:05 · 01WTjqUtM4X1
-Valuta anche se leggi o pensi cose non più necessarie o cose più volte erroneamente che ti crea problemi rallentamenti di pensiero o conflitti
-
 ## 2026-12-23 00:43 · 01WTjqUtM4X1
 aggiungi un agente per aiutarti a completare al meglio
 
@@ -123,3 +120,6 @@ se in fable
 
 ## 2026-12-24 02:02 · 01WTjqUtM4X1
 b451 1
+
+## 2026-12-24 08:34 · 01WTjqUtM4X1
+@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" 456 correggilo poi guarda il video i problemi
