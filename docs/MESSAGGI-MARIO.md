@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-23 21:17 · 01WTjqUtM4X1
-chiedi un aiuto agente opus
-
-## 2026-12-23 21:18 · 01WTjqUtM4X1
-per completare il kit
-
 ## 2026-12-23 23:50 · 01WTjqUtM4X1
 b450 1
 
@@ -123,3 +117,9 @@ prima delle domande qui devo rispondere?
 
 ## 2026-12-24 13:52 · 01WTjqUtM4X1
 (foto o file senza parole)
+
+## 2026-12-24 14:00 · 01WTjqUtM4X1
+@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
+
+## 2026-12-24 14:01 · 01WTjqUtM4X1
+hai tenuto gli agenti opus extra per darti una mano?
