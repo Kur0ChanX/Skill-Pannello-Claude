@@ -1,11 +1,13 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 04:22 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+✅ FATTO
+- **Il bilancio del kit è pronto come proposta** (voce presa: «miglioriamo o facciamo caos?»). Nel ramo non è entrato niente: aspetta il tuo sì.
+- È una sezione di 7 righe dentro la pagella della settimana: 5 numeri con le frecce e una parola (migliora, fermo, caos).
+- **Prove**: 171 controlli verdi, zero errori. Ho guastato apposta nove regole, una alla volta, e le prove se ne sono accorte tutte e nove. Manca il giro completo.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
+**Cosa dice di questa settimana**, sui dati veri: «fermo».
 
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+| Numero | Settimana scorsa | Questa |
+|---|---|---|
+| Avvisi a te, al giorno | 45 | 33 |
+| …
