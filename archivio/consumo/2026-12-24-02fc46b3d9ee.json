@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-24",
-"turni": 78,
-"peso": 31955953,
-"uscita": 1551208,
+"turni": 79,
+"peso": 32515092,
+"uscita": 1558518,
 "contesto_max": 299602,
 "anomalie": [
 "46k token scritti in un turno",
@@ -14,10 +14,10 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 28,
-"strumenti": 1268,
+"strumenti": 1278,
 "motori": {
 "fable": 16361794,
-"opus": 15594159
+"opus": 16153298
 },
 "bilancia": 2,
 "grezzi": {
@@ -29,17 +29,17 @@
 952165
 ],
 "opus": [
-978,
-97921133,
-2244679,
+995,
+100091045,
+2489144,
 0,
-599043
+606353
 ]
 },
-"costo": 138.1938,
-"costo_fredde": 14.6944,
-"memoria_scaduta": 19,
-"ricreati": 1259232,
+"costo": 140.7298,
+"costo_fredde": 16.4933,
+"memoria_scaduta": 20,
+"ricreati": 1484093,
 "fredde": [
 [
 102,
@@ -135,12 +135,18 @@
 106,
 0,
 0
+],
+[
+256,
+65,
+0
 ]
 ],
 "blocchi": {
 "SessionStart 7 · tempo scaduto": 3,
 "SessionStart 8 · tempo scaduto": 5,
-"Stop": 6
+"Stop": 6,
+"Stop 17 · There are uncommitted changes in": 1
 },
 "esempi_blocchi": {
 "SessionStart 7 · tempo scaduto": [
@@ -157,6 +163,9 @@
 "08:31 · Modo «da solo» al tetto (ora di fine 08:20): il modo si ferma qui. Scrivi a Mario UNA riga (perché ti fermi; per riprendere basta «continua da solo») e mandagli una notifica (PushNotification); niente",
 "08:31 · Modo «da solo» al tetto (ora di fine 08:20): il modo si ferma qui. Scrivi a Mario UNA riga (perché ti fermi; per riprendere basta «continua da solo») e mandagli una notifica (PushNotification); niente",
 "11:02 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 24/12 · «aggiungi 2 agenti opus extra per aiutarti» · a metà. La domanda resta scritta in «"
+],
+"Stop 17 · There are uncommitted changes in": [
+"17:01 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ]
 },
 "fable_leggeri": 5,
