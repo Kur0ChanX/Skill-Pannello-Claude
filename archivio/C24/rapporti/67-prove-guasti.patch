@@ -1,0 +1,145 @@
+diff --git a/tools/test-installa-kit.py b/tools/test-installa-kit.py
+index 102d118f..e0c7f852 100644
+--- a/tools/test-installa-kit.py
++++ b/tools/test-installa-kit.py
+@@ -494,6 +494,11 @@ with tempfile.TemporaryDirectory() as BASE:
+     lancia(d, "f27")
+     lancia(d, "f27", "--annulla", "--perche", "test-x.py")
+     t2 = leggi(d, ESITO_KIT)
++    # C24-y: --annulla con una parola che non esiste non annulla niente
++    lancia(d, "f27")
++    prima27 = foto(d)
++    fuori27 = [lancia(d, "f27", "--annulla", "--boh", "x"), lancia(d, "f27", "--annulla", "--perche")]
++    controlla(foto(d) == prima27 and all("Uso: " in o for _, o in fuori27), "caso 27: --annulla con opzioni sbagliate non tocca niente", fuori27)
+     pubblica("f27", 83, k82({"a.txt": ("uguale", "a3\n")}))
+     rc, out = lancia(d, "f27")
+     controlla(t1 == f"Kit 82 · impronta {I} · annullato: prove rosse (test-x.py)\n" and t2 == t1 and rc == 0
+diff --git a/tools/test-kit-push.py b/tools/test-kit-push.py
+index 02265c49..e3d9c57a 100644
+--- a/tools/test-kit-push.py
++++ b/tools/test-kit-push.py
+@@ -256,6 +256,15 @@ def caso18():  # E422: il messaggio di un commit che nomina un'unione non è un'
+     return silenzio(r.push('git commit -qam "dopo git merge; git pull non serve" && git push -q origin HEAD'))
+ 
+ 
++def caso21():  # C24-y: un file seguito e insieme ignorato c'è già nell'ultimo commit: non è un cambio, il cancello tace
++    r = Repo()
++    r.scrivi(".gitignore", "__pycache__/\n.claude/hooks/\n")
++    r.commit()
++    r.git("push", "-q", "origin", RAMO)
++    r.scrivi("docs/DA-FARE.md", "- una nota\n")
++    return silenzio(r.push(INSIEME))
++
++
+ def caso19():  # niente di sporco: commit vuoto e push insieme passano
+     r = Repo()
+     return silenzio(r.push("git commit -q --allow-empty -m vuoto && git push -q origin HEAD"))
+@@ -283,6 +292,7 @@ uno("12 lo stesso con «commit -am» → deny", caso12)
+ uno("13 cambio importante non salvato e push da solo → silenzio (lo sporco non parte)", caso13)
+ uno("14 soli documenti, commit e push insieme → silenzio", caso14)
+ uno("15 prova nuova con la sua riga, commit e push insieme → silenzio", caso15)
++uno("21 file importante che git ignora ma segue già, niente di cambiato → silenzio", caso21)
+ uno("16 «git commit» e «git merge» dentro un testo → silenzio", caso16)
+ uno("17 merge o pull e push nello stesso comando → deny", caso17)
+ uno("18 messaggio del commit che nomina merge e pull → silenzio", caso18)
+@@ -290,6 +300,6 @@ uno("19 commit vuoto e push insieme → silenzio", caso19)
+ uno("20 rosso già in un commit, documento salvato e mandato insieme → deny come il caso 3", caso20)
+ shutil.rmtree(CARTELLA, ignore_errors=True)
+ if fallite:
+-    print(f"FALLITA: {len(fallite)} casi rossi su 20")
++    print(f"FALLITA: {len(fallite)} casi rossi su 21")
+     sys.exit(1)
+-print("kit-push: i 9 casi del piano, il 10 del collaudo e i 10 di «commit e push insieme» (C21-e) verdi")
++print("kit-push: i 9 casi del piano, il 10 del collaudo e i 10 di «commit e push insieme» (C21-e) e il file ignorato (C24-y) verdi")
+diff --git a/tools/test-pulisci-scorte.py b/tools/test-pulisci-scorte.py
+index 3c34177f..f622c5c4 100644
+--- a/tools/test-pulisci-scorte.py
++++ b/tools/test-pulisci-scorte.py
+@@ -172,9 +172,18 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla(rc != 0 and "Cancellate 0 di 4." in out and "rifiutata da qui" in out
+               and f"scorta-principale-{recente}-01QQQQQQQQQQ/{ramo}" in rami_remoti(repo),
+               "C469: cancellazione rifiutata → si ferma dopo 3 e lo dice")
++    # C24-y: un rifiuto solo (GitHub che inciampa) non ferma la notte: le altre vanno via
++    gancio = os.path.join(nudo, "hooks", "pre-receive")
++    os.makedirs(os.path.dirname(gancio), exist_ok=True)
++    with open(gancio, "w", encoding="utf-8") as f:  # rifiuta i primi 2 push (il gruppo e il primo ramo), poi accetta
++        f.write(f'#!/bin/sh\necho x >> "{nudo}/tentati"\n[ "$(wc -l < "{nudo}/tentati")" -gt 2 ]\n')
++    os.chmod(gancio, 0o755)
++    rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
++    os.remove(gancio)
++    controlla("Cancellate 3 di 4." in out and "rifiutata da qui" not in out, "C24-y: un rifiuto solo non ferma le altre")
+     rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
+     dopo = rami_remoti(repo)
+-    controlla(rc == 0 and "Cancellate 4 di 4." in out, "C469: col permesso tornato le 4 vanno via")
++    controlla(rc == 0 and "Cancellate 1 di 1." in out, "C469: col permesso tornato va via anche l'ultima")
+     # 5. Sicura: senza docs/CHI-FA-COSA.md (checkout parziale, hook mancante) --unite si ferma, non cancella niente
+     os.rename(os.path.join(repo, "docs", "CHI-FA-COSA.md"), os.path.join(repo, "docs", "CHI-FA-COSA.via"))
+     rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
+diff --git a/tools/test-scarica-kit.py b/tools/test-scarica-kit.py
+index f445d147..26e59840 100644
+--- a/tools/test-scarica-kit.py
++++ b/tools/test-scarica-kit.py
+@@ -119,6 +119,21 @@ with tempfile.TemporaryDirectory() as base:
+                                                      "pubblicata.json", "IMPRONTE.txt"]),
+               "4 --cambiati: i 2 file diversi (più il modello), manifesto, puntatore, IMPRONTE", f"{out} {contenuto(dove) if os.path.isdir(dove) else ''}")
+ 
++    controlla(out.startswith("Scaricato il Kit 82 ") and "3 file cambiati" in out and dove in out, "4 dice cosa ha scaricato e dove", out)
++
++    piena = os.path.join(fuori, "piena")  # C24-y: una cartella con dentro qualcosa non si tocca
++    scrivi(piena, "mio.txt", "mio\n")
++    c, out = esegui(qui, url, "--cambiati", "--cartella", piena)
++    controlla(c == 1 and "non è vuota" in out and contenuto(piena) == ["mio.txt"], "15 cartella non vuota: si ferma e non scrive", out)
++    sotto = os.path.join(qui, "tools")  # lanciato da una sottocartella: il progetto è sempre quello intero
++    os.makedirs(sotto, exist_ok=True)
++    c, out = esegui(sotto, url, "--cambiati", "--cartella", os.path.join(fuori, "k15"))
++    controlla(c == 0 and "3 file cambiati" in out, "17 da una sottocartella: confronta tutto il progetto", out)
++    un_file = os.path.join(fuori, "file")
++    scrivi(fuori, "file", "mio\n")
++    c, out = esegui(qui, url, "--cambiati", "--cartella", un_file)
++    controlla(c == 1 and "non è vuota" in out and os.path.isfile(un_file), "16 al posto della cartella c'è un file: si ferma", out)
++
+     m8 = os.path.join(dove, "CLAUDE.md")
+     controlla(os.path.exists(m8) and open(m8, encoding="utf-8").read() == MODELLO[2],
+               "8 il modello arriva col testo puro, coi segnaposto", dove)
+@@ -153,7 +168,7 @@ with tempfile.TemporaryDirectory() as base:
+     dove = os.path.join(fuori, "k10")
+     c1, out1 = esegui(qui, url, "--versione")
+     c2, out2 = esegui(qui, url, "--cambiati", "--cartella", dove)
+-    controlla(c1 == 3 and out1 == "Kit della fonte: non ancora pronto" and c2 == 3 and not os.path.exists(dove),
++    controlla(c1 == 3 and out1 == "Kit della fonte: non ancora pronto" and c2 == 3 and out2 == out1 and not os.path.exists(dove),
+               "10 puntatore di apertura: uscita 3, niente scaricato", f"{out1} · {out2}")
+ 
+     c, out = esegui(qui, url, "--leggi", f"{KP}/VERSIONE")
+diff --git a/tools/test-scorta.py b/tools/test-scorta.py
+index 9eb39306..45d607d8 100644
+--- a/tools/test-scorta.py
++++ b/tools/test-scorta.py
+@@ -710,8 +710,27 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla(sz and git(f, "show", f"{sz}:z.txt") == "lavoro Z" and "sessione 01ZZZZZZZZZZ)" in git(f, "log", "-1", "--format=%s", sz),
+               "C352: scorta senza id nello stdin → ramo per sessione dalla variabile del cloud")
+ 
+-# 16. C469 A9: tempo dell'avvio finito → nessun comando git parte e il fetch del ramo non ritenta (prima fino a 99 s)
++# C24-y: la tabella «## Catene» si legge davvero (un guasto messo apposta lì passava): da qui la pulizia sa quali chat sono aperte
+ import importlib.util
++_c = importlib.util.spec_from_file_location("scorta_catene", os.path.join(HOOKS, "scorta.py"))
++sc = importlib.util.module_from_spec(_c)
++_c.loader.exec_module(sc)
++with tempfile.TemporaryDirectory() as tc:
++    os.makedirs(os.path.join(tc, "docs"))
++    with open(os.path.join(tc, "docs", "CHI-FA-COSA.md"), "w", encoding="utf-8") as f:
++        f.write("# Chi fa cosa\n| Fuori | x | x | r9 | session_01FFFFFFFFFFFF | — |\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n"
++                "|---|---|---|---|---|---|\n| Prima | libri | 📗 📒 | r4 | session_01AAAAAAAAAAAA, session_01BBBBBBBBBBBB | — |\n"
++                "| Seconda | cuori | 💚 | r2 | session_01CCCCCCCCCCCC | 03/12 |\n| riga corta | x |\n\n## Lavori in corso\n"
++                "| Dopo | x | x | r1 | session_01EEEEEEEEEEEE | — |\n")
++    lette = sc.catene(tc)
++    controlla([(x["nome"], x["numero"], x["segni"], x["chiusa"]) for x in lette]
++              == [("Prima", "r4", ["📗", "📒"], False), ("Seconda", "r2", ["💚"], True)], "C24-y catene: le due righe giuste, niente righe corte o di altre sezioni")
++    controlla(sc.sessioni_attive(tc) == {sc.sessione_corta("01AAAAAAAAAAAA")}, "C24-y catene: aperta solo la prima sessione della catena non chiusa")
++    controlla((sc.catena_di(tc, sc.sessione_corta("01BBBBBBBBBBBB")) or {}).get("nome") == "Prima" and sc.catena_di(tc, "01ZZZZZZZZZZ") is None,
++              "C24-y catene: una sessione vecchia si ritrova nella sua catena, una mai scritta no")
++    controlla(sc.catene(os.path.join(tc, "manca")) == [], "C24-y catene: senza il file, niente catene")
++
++# 16. C469 A9: tempo dell'avvio finito → nessun comando git parte e il fetch del ramo non ritenta (prima fino a 99 s)
+ spec = importlib.util.spec_from_file_location("avvio_a9", os.path.join(HOOKS, "avvio-check.py"))
+ a9 = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(a9)
