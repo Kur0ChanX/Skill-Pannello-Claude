@@ -1,0 +1,118 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index e419f21b..2d6a34a6 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -82,11 +82,14 @@ class Scaduto(BaseException):
+     """Tetto dell'hook raggiunto (BaseException: gli «except Exception» dei passi non la fermano)."""
+ 
+ 
++NOME = os.path.basename(__file__)  # preso qui: da Python 3.13 «__file__» non c'è più quando si scrive il guasto (C24-y)
++
++
+ def guasto(tipo, errore, _traccia):
+     """Errore non previsto: resta scritto, lo mostra tools/controlli-rotti.py (B385). L'uscita resta quella di Python."""
+     try:
+         with open(os.path.join(os.environ["CLAUDE_PROJECT_DIR"], ".git", "hook-guasti.log"), "a", encoding="utf-8") as g:
+-            g.write(f"{os.path.basename(__file__)} · {tipo.__name__}: {errore}\n")
++            g.write(f"{NOME} · {tipo.__name__}: {errore}\n")
+     except Exception:  # noqa: BLE001
+         pass
+ 
+diff --git a/.claude/hooks/soglia-riassunto.py b/.claude/hooks/soglia-riassunto.py
+index 7487dd7a..9ef7aeee 100644
+--- a/.claude/hooks/soglia-riassunto.py
++++ b/.claude/hooks/soglia-riassunto.py
+@@ -31,11 +31,14 @@ def finestra_per(token):
+     return -(-f // 1000) * 1000
+ 
+ 
++NOME = os.path.basename(__file__)  # preso qui: da Python 3.13 «__file__» non c'è più quando si scrive il guasto (C24-y)
++
++
+ def guasto(tipo, errore, _traccia):
+     """Errore non previsto: resta scritto, lo mostra tools/controlli-rotti.py (B385). L'uscita resta quella di Python."""
+     try:
+         with open(os.path.join(os.environ["CLAUDE_PROJECT_DIR"], ".git", "hook-guasti.log"), "a", encoding="utf-8") as g:
+-            g.write(f"{os.path.basename(__file__)} · {tipo.__name__}: {errore}\n")
++            g.write(f"{NOME} · {tipo.__name__}: {errore}\n")
+     except Exception:  # noqa: BLE001
+         pass
+ 
+diff --git a/tools/test-controlli-rotti.py b/tools/test-controlli-rotti.py
+index c66ed5a6..19cd7618 100644
+--- a/tools/test-controlli-rotti.py
++++ b/tools/test-controlli-rotti.py
+@@ -100,6 +100,17 @@ def rompi(f):
+ with ThreadPoolExecutor(4) as x:
+     male = [f"{f}: {perche}" for f, perche, _ in x.map(rompi, NOMI) if perche]
+ controlla(not male, f"{len(male)} controlli su {len(NOMI)} si rompono in silenzio", "\n  ".join(male))
++# C24-y: chi scrive il guasto con sys.excepthook si rompe DAVVERO qui (con Python 3.13 la riga si perdeva, e si guardava solo il testo)
++for f in ("avvio-check.py", "soglia-riassunto.py"):
++    testo = aperto(f)
++    guasta, quante = re.subn(r"(?m)^( *)sys\.excepthook = guasto$", r"\g<0>\n\1raise KeyError('prova')", testo)
++    controlla(quante == 1, f"{f}: una riga «sys.excepthook = guasto»", quante)
++    p = progetto("excepthook-" + f[:-3], {f: guasta})
++    r = subprocess.run([sys.executable, "-I", os.path.join(p, ".claude", "hooks", f)], input="{}", capture_output=True, text=True, timeout=30,
++                       cwd=p, env=dict(os.environ, CLAUDE_PROJECT_DIR=p))
++    log = os.path.join(p, ".git", "hook-guasti.log")
++    scritto = open(log, encoding="utf-8").read() if os.path.exists(log) else ""
++    controlla(f"{f} · KeyError: 'prova'" in scritto, f"{f} rotto davvero: il guasto resta scritto", scritto + r.stderr[-300:])
+ # kit installato a metà: il modulo manca → il guasto è scritto e la chat non si ferma
+ for f in ("titolo-forma.py", "titolo-giallo.py"):
+     p = progetto("senza-" + f[:-3], {f: aperto(f)})
+diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
+index 2bc94558..594af765 100644
+--- a/tools/test-tutte-le-prove.py
++++ b/tools/test-tutte-le-prove.py
+@@ -33,7 +33,7 @@ def nuova(base, nome, **prove):
+     os.makedirs(d)
+     for chiave, corpo in prove.items():
+         with open(os.path.join(d, "test-" + chiave.replace("_", "-") + ".py"), "w", encoding="utf-8") as f:
+-            f.write(corpo)
++            f.write(("" if chiave == "zitta" else "print('gira')\n") + corpo)  # una prova vera dice sempre qualcosa (C24-y)
+     return d
+ 
+ 
+@@ -51,7 +51,19 @@ ROTTA = "import sys\nfor i in range(1, 9):\n    print('riga', i)\nprint()\nsys.e
+ ECCEZIONE = "raise RuntimeError('SPIA-ECC')\n"
+ ESCE3 = "import sys\nprint('x' * 900)\nsys.exit(3)\n"
+ 
++def muta(base):
++    """C24-y: «esce 0» senza una riga non è una prova riuscita: rossa nella casa del kit, avviso in un progetto."""
++    d = nuova(base, "muta", uno=VERDE, zitta="import os\nos._exit(0)\n")
++    c, u = gira(d)
++    controlla(c == 0 and "AVVISO (file del progetto, non del kit) · tools/test-zitta.py: esce 0 senza dire niente" in u, "muta in un progetto: avviso", u)
++    os.makedirs(os.path.join(os.path.dirname(d), "casa"))
++    open(os.path.join(os.path.dirname(d), "casa", "elenco.txt"), "w").close()
++    c, u = gira(d)
++    controlla(c == 1 and "ROSSA test-zitta.py · esce 0 senza dire niente" in u and "2 prove · 1 verde · 1 rossa" in u, "muta nella casa: rossa", u)
++
++
+ with tempfile.TemporaryDirectory() as base:
++    muta(base)
+     # 0 · 24/12: quattro «test-giro-*» insieme si dividono gli stessi posti di lavoro e l'attesa conta nel loro tempo (94 s da sola, oltre 240 in
+     # fila: rosse senza un guasto). Una alla volta, con accanto le leggere
+     segna = ("import os, sys, time\nd = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'ore.txt')\n"
+diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
+index 6372bcb4..9ef5a98e 100644
+--- a/tools/tutte-le-prove.py
++++ b/tools/tutte-le-prove.py
+@@ -98,9 +98,15 @@ def lancia(percorso, tempo, radice):
+         uscita.seek(0)
+         testo = uscita.read().decode("utf-8", "replace")
+     righe = [r.rstrip()[:LARGA] for r in testo.splitlines() if r.strip()]
+-    perche = f"tempo scaduto dopo {tempo} s" if scaduto else f"esce {codice}"
+-    return {"rossa": scaduto or codice != 0, "perche": perche, "coda": righe[-CODA:],
+-            "avvisi": [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")],
++    # C24-y: una prova che esce 0 senza dire niente si è fermata prima di provare (test-riquadro-sessioni.py: l'hook importato chiudeva
++    # tutto). Nella casa del kit è rossa; in un progetto, dove le prove possono essere sue, è un avviso.
++    muta = not scaduto and codice == 0 and not righe
++    perche = f"tempo scaduto dopo {tempo} s" if scaduto else "esce 0 senza dire niente: si è fermata prima di provare?" if muta else f"esce {codice}"
++    avvisi = [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")]
++    if muta and not nella_casa(radice):
++        avvisi = [f"AVVISO (file del progetto, non del kit) · tools/{os.path.basename(percorso)}: {perche}"]
++    return {"rossa": scaduto or codice != 0 or (muta and nella_casa(radice)), "perche": perche, "coda": righe[-CODA:],
++            "avvisi": avvisi,
+             "secondi": time.monotonic() - inizio}
+ 
+ 
