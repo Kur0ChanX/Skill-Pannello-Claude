@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-23 09:03 · 01WTjqUtM4X1
-b432
-
 ## 2026-12-23 09:12 · 01WTjqUtM4X1
 si
 
@@ -121,3 +118,6 @@ aggiungi 2 agenti opus extra per aiutarti migliorare il tutto
 
 ## 2026-12-24 09:39 · 01WTjqUtM4X1
 se vuoi farmi fare dei test intelligenti una volta che penso sia tutto abbastanza stabile dimmi pure
+
+## 2026-12-24 09:44 · 01WTjqUtM4X1
+Aggiungi un agente opus extra per migliorare il tutto e aiutarti
