@@ -1,4 +1,6 @@
 # Da fare · voci finite
+- 24/12 · 🛑 · 📒 Casa del Kit r91 · 📮 B462 · C20, rimetto nel negozio il pannello Sessioni 0.13.0? ✅ Mario 24/12 17:02: «462 e 461 come tuo consiglio» = 1: sì, col blocco contro le versioni vecchie.
+- 24/12 · 🛑 · 📒 Casa del Kit r91 · 📮 B461 · C24, in stagione chi decide quando esce una versione? ✅ Mario 24/12 17:02: «462 e 461 come tuo consiglio» = 1: in stagione aspetto il suo sì, fuori stagione pubblico da solo, urgenze subito.
 - 24/12 · 🛑 · 📒 Casa del Kit r96 · 📮 B464 · C24, faccio uscire il Kit 128? ✅ Mario 24/12 16:59: «464 come tuo consiglio» = 1, esce adesso.
 - 24/12 · C21-g · **La pulizia notturna può perdere un messaggio** (📋 sì di Mario 24/12 11:40 «sì metti nel kit anche la correzione della pulizia notturna», B460). Uscita col Kit 127, workflow su `main` (PR 6). Primo giro vero guardato: 24/12 12:28, riuscito (51575468378): 1 scorta tolta, tutti i suoi messaggi già nell'archivio; consumo salvato; 2 col lavoro non unito tenute. GitHub lo fa partire verso le 12:28 italiane, non di notte. 👁 Visto da Claude: 24/12 · giro 51575468378.
 - 24/12 · C24-s · **Tre aiutanti Opus · Extra migliorano il pacchetto del kit** (📋 Mario 24/12 09:37 e 24/12 09:44): freno, revisione avversaria, arrivo del kit nei progetti; difetti trovati corretti. Uscito col Kit 127 (24/12 12:03), giro completo 117 su 117 verdi.
