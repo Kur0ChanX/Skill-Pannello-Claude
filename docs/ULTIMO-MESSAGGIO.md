@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (24/12/2026 02:02 ora italiana)
+# Ultimo messaggio di Mario (24/12/2026 08:54 ora italiana)
 
-b451 1
+aggiungi sub agente opus impegno extra o fable inpegno medio uno dei 2 quello che preferisci e costa neno
