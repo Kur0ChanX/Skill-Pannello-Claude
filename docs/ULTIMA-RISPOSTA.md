@@ -1,7 +1,7 @@
-# Ultima risposta di Claude (24/12/2026 19:24 ora italiana)
+# Ultima risposta di Claude (24/12/2026 20:42 ora italiana)
 
-«Sessioni PROVA» è caricata in questa chat: puoi guardarla dal PC. Il buco serio dei controlli è chiuso in una copia, esce col Kit 129. Vado avanti con le altre 22 prove.
+✅ Voce «prima pensiamo al kit se funziona il tutto al meglio»: ho studiato come proteggere `main`. La protezione giusta è una regola di GitHub che puoi mettere solo tu, in pochi minuti; te la chiedo quando mi fermo (B470). Su `main` non ho cambiato niente. Adesso rifaccio la prova che diventava rossa con la macchina sotto carico.
 
-📮 Domande aperte: 3 · quando mi fermo: B468, B463, B432
+📮 Domande aperte: 5 · quando mi fermo: B470, B469, B468, B463, B432
 
 ⚙️ Motore: resta com'è
