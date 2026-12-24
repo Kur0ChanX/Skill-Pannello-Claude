@@ -82,18 +82,18 @@ index 30698343..fef3e5a9 100644
  
  def rimanda(testo):
 diff --git a/.claude/hooks/nastro-check.py b/.claude/hooks/nastro-check.py
-index 57ee4e7d..9424da57 100644
+index 57ee4e7d..61826822 100644
 --- a/.claude/hooks/nastro-check.py
 +++ b/.claude/hooks/nastro-check.py
-@@ -125,6 +125,8 @@ def main():
-     if not strumenti or not any(unisce(n, i) for n, i in strumenti):
-         return 0
+@@ -127,6 +127,8 @@ def main():
      progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
-+    if os.path.isfile(os.path.join(progetto, 'casa', 'elenco.txt')):
-+        return 0  # C24-zb: la casa del kit non ha versioni di un'app (falso avviso del 24/12 su una PR di un solo workflow)
      giorno = oggi()
      riga = riga_online(progetto)
++    if not riga and os.path.isfile(os.path.join(progetto, 'casa', 'elenco.txt')):
++        return 0  # C24-zb: la casa del kit, senza nastro, non ha versioni di un'app (falso avviso del 24/12: PR di un solo workflow)
      manca_nastro = riga is not None and giorno not in riga
+     manca_notifica = not any(NOTIFICA.search(n) and '🚀' in json.dumps(i, ensure_ascii=False) for n, i in strumenti)
+     if not manca_nastro and not manca_notifica:
 @@ -137,7 +139,7 @@ def main():
                      f'{giorno} <ora> · <3 parole>», poi «🧪 In prova» e «⏳ Dopo» spostate; commit e push')
      if manca_notifica:
@@ -194,6 +194,30 @@ index 583ac526..b5198627 100644
  
  ## Struttura di `docs/DA-FARE.md`
  - Dopo «## 0. Aspetta Mario», 3 parti (Claude da solo · dopo ok di Mario · Mario a mano), numeri fissi, tabella per urgenza (🔴 in cima), aggiornato nello stesso commit del lavoro; a Mario in ordine, mai in blocco.
+diff --git a/kit/hooks/lingua-check.py b/kit/hooks/lingua-check.py
+index 30698343..fef3e5a9 100644
+--- a/kit/hooks/lingua-check.py
++++ b/kit/hooks/lingua-check.py
+@@ -37,6 +37,7 @@ CITAZIONI = re.compile(r'«[^»]*»|"[^"\n]*"|“[^”\n]*”')
+ INDIRIZZI = re.compile(r'https?://\S+|\S*[/\\]\S*|\b\w+\.\w+(?:\.\w+)*\b')
+ ATTESA = re.compile(r'\b(?:domani|domattina|dopodomani)\b', re.I)
+ PERCHE = re.compile(r'perch[éè]|\bserv(?:e|ono)\b|finché', re.I)
++PEZZI = re.compile(r'\n\s*\n|^\s*─{3,}\s*$', re.M)
+ PAROLE = re.compile(r"[A-Za-zÀ-ÿ]+(?:'[A-Za-z]+)?")
+ 
+ 
+@@ -57,8 +58,10 @@ def conta(testo):
+ 
+ 
+ def in_inglese(testo):
++    """Il messaggio intero, o un suo pezzo (C24-u): una riga in inglese non passa perché sotto c'è una domanda in italiano.
++    Misura 24/12: 1.713 messaggi veri, 5.201 pezzi, nessun falso."""
+     en, it = conta(testo)
+-    return en >= 2 and en >= 3 * it
++    return en >= 2 and en >= 3 * it or any(e >= 3 and e >= 3 * i for e, i in map(conta, PEZZI.split(testo)))
+ 
+ 
+ def rimanda(testo):
 diff --git a/tools/allineamenti.mjs b/tools/allineamenti.mjs
 index 56631ff8..ced68a4a 100644
 --- a/tools/allineamenti.mjs
