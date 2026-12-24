@@ -1,0 +1,42 @@
+21  🕰️ Copia vecchia (E#): /tmp/claude-#/s/#/ {'uguale rifatto': 17, 'cambiato': 4}
+20 STOP Notifica non letta (in coda dalle #:#: mes {'con azione': 20}
+20 STOP There are uncommitted changes in the repos {'con azione': 12, 'solo testo': 8}
+20  📄 File nuovo in docs/ (C#, E#): docs/doma {'uguale rifatto': 14, 'cambiato': 6}
+19 STOP Segno delle domande nel titolo «📒 🧩 Casa d {'con azione': 19}
+17 STOP Cose rimaste indietro (C#; Mario #/#: «tro {'solo testo': 9, 'con azione': 8}
+15 STOP Promessa a Mario senza voce 👁 in docs/DA-F {'con azione': 13, 'solo testo': 2}
+13 STOP Modo «da solo» acceso fino alle #:# (Mario {'con azione': 10, 'solo testo': 3}
+13 STOP There are # unpushed commit(s) on branch ' {'con azione': 12, 'solo testo': 1}
+10  [command hook #]: IMMAGINE TROPPO GRANDE  {'cambiato': 10}
+9  Guardia: list_sessions solo con limit # o {'cambiato': 4, 'altro strumento/lasciato': 5}
+8  Guardia: stamperebbe tutte le variabili,  {'cambiato': 8}
+7 STOP Il turno finisce con una domanda o un pass {'con azione': 7}
+5 STOP Segno delle domande nel titolo «📗 🧩 Casa d {'con azione': 5}
+5 STOP GIRI FERMI (hook, C# P#): STATO: ATTESA -  {'con azione': 5}
+4 STOP Domanda a Mario poco chiara («❓ **DOMANDE* {'con azione': 2, 'solo testo': 2}
+4  Guardia: comando vietato (rm ricorsivo fo {'cambiato': 4}
+4  Guardia: #stelle Pocket solo dal lettore  {'cambiato': 4}
+4 STOP 📸 Foto o video di questa sessione in archi {'con azione': 4}
+4 STOP Scheda della pagina mancante (E#; Mario #/ {'solo testo': 2, 'con azione': 2}
+4  Cambio importante senza il file del sì: t {'cambiato': 4}
+4 STOP Modo «da solo»: la domanda va PER ULTIMA ( {'con azione': 4}
+3  Aiutante generico senza motore scelto: pr {'cambiato': 3}
+3 STOP Domanda ripetuta (Mario #/#: «non rifarmi  {'con azione': 1, 'solo testo': 2}
+3  ⛔ Il passo 💎 K#, K# di docs/lavori-in-cor {'cambiato': 3}
+2  Titolo «🟢 🧩 CasaDelKit r# · piano unico d {'uguale rifatto': 1, 'cambiato': 1}
+2 STOP There are untracked files in the repositor {'con azione': 2}
+2  ⛔ Il passo 💎 K# di docs/lavori-in-corso/C {'cambiato': 2}
+2  Cambio importante senza il file del sì: d {'cambiato': 2}
+2 STOP Consegne non su GitHub (C#, blocco #/#): d {'con azione': 2}
+2 STOP Titolo giallo in questo turno (titolo ades {'con azione': 2}
+2  Ricerca sul web con motore leggero (sonne {'cambiato': 2}
+2  [command hook #]: FOTO BLOCCATA (skill fo {'uguale rifatto': 1, 'altro strumento/lasciato': 1}
+2  Guardia: script e commit nello stesso com {'cambiato': 2}
+2  Guardia: comando vietato (push forzato).  {'cambiato': 1, 'altro strumento/lasciato': 1}
+1  Titolo «🟢 🧩 Casa del Kit # · piano unico  {'altro strumento/lasciato': 1}
+1  Titolo «📗 🧩 CasaDelKit r# · piano unico d {'cambiato': 1}
+1  Guardia: prove e commit nello stesso coma {'cambiato': 1}
+1  📄 File nuovo in docs/ (C#, E#): docs/per- {'uguale rifatto': 1}
+1  Chiave e ambiente (Kit #, Mario #/#): pri {'uguale rifatto': 1}
+1  Guardia: ramo cancellato o rinominato a m {'cambiato': 1}
+1  Titolo «📗 🧩 Casa del Kit r# ❓# · Preferen {'cambiato': 1}

@@ -1,0 +1,9 @@
+2026-12-18 turni 86 respinti 17 19% negati 10 stop piu lento med/max 274 436
+2026-12-19 turni 51 respinti 7 13% negati 5 stop piu lento med/max 485 694
+2026-12-20 turni 71 respinti 15 21% negati 10 stop piu lento med/max 878 34632
+2026-12-21 turni 126 respinti 47 37% negati 36 stop piu lento med/max 1066 10188
+2026-12-22 turni 140 respinti 27 19% negati 44 stop piu lento med/max 2156 10622
+2026-12-23 turni 80 respinti 6 7% negati 20 stop piu lento med/max 3303 10233
+2026-12-24 turni 5 respinti 0 0% negati 2 stop piu lento med/max 4208 5192
+[('12-22T22:35', 'resume', '1', 5910), ('12-22T22:35', 'resume', '2', 6497), ('12-23T00:22', 'resume', '1', 22304), ('12-23T00:22', 'resume', '2', 23432), ('12-23T01:53', 'resume', '2', 25977), ('12-23T01:53', 'resume', '1', 26617), ('12-23T07:30', 'resume', '2', 26943), ('12-23T07:30', 'resume', '1', 32896)]
+confini con fasi mancanti [('12-23T15:05', ['dopo2', 'prima']), ('12-23T16:44', ['dopo', 'dopo2', 'prima']), ('12-23T18:11', ['prima']), ('12-23T20:25', ['prima']), ('12-24T00:34', ['dopo', 'dopo2', 'prima'])]

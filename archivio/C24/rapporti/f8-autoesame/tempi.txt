@@ -1,0 +1,234 @@
+tools/test-aiutanti.py:21:                       capture_output=True, text=True, timeout=20)
+tools/test-allineamenti.py:125:    r = subprocess.run(['node', str(PROGRAMMA), *arg], cwd=cartella, capture_output=True, text=True, timeout=180)
+tools/test-allineamenti.py:133:        r = subprocess.run(['node', '-e', prova, PROGRAMMA.as_uri()], cwd=cartella, capture_output=True, text=True, timeout=120)
+tools/test-allineamenti.py:147:    r = subprocess.run(['node', 'allineamenti.mjs', 'pagina.html'], cwd=t, capture_output=True, text=True, timeout=60,
+tools/test-aperte.py:52:        r = subprocess.run([sys.executable, '-I', os.path.join(d, '.claude/hooks/da-solo.py'), 'prompt'], capture_output=True, text=True, timeout=30,
+tools/test-aperte.py:58:        r = subprocess.run([sys.executable, '-I', os.path.join(d, '.claude/hooks/aperte.py'), 'buchi'], capture_output=True, text=True, timeout=30,
+tools/test-archivio-messaggi.py:37:                   text=True, env=env, timeout=90)
+tools/test-archivio-messaggi.py:376:        esito = subprocess.run(["bash", "-e", "-c", passo], cwd=r7, env=env7, capture_output=True, text=True, timeout=120)
+tools/test-archivio-messaggi.py:383:        esito2 = subprocess.run(["bash", "-e", "-c", passo], cwd=r7, env=env7, capture_output=True, text=True, timeout=120)
+tools/test-avvio-check.py:44:                       timeout=60)
+tools/test-avvio-check.py:67:                         "print(m.DRIVER_SCORTA)"], capture_output=True, text=True, timeout=30)
+tools/test-avvio-check.py:97:                           timeout=120)
+tools/test-avvio-check.py:142:    r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, input="{}", capture_output=True, text=True, timeout=120,
+tools/test-avvio-check.py:170:                           timeout=120, env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, AVVIO_TEMPO_HOOK="60"))
+tools/test-avvio-check.py:212:                              env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
+tools/test-avvio-check.py:323:                              env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
+tools/test-avvio-check.py:362:                              env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp, AVVIO_OGGI=oggi), timeout=30).stdout.strip().split("\n")
+tools/test-avvio-check.py:784:        r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, capture_output=True, text=True, timeout=120,
+tools/test-avvio-check.py:839:                          env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
+tools/test-avvio-check.py:851:                              env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp, CLAUDE_CODE_REMOTE_SESSION_ID=mia), timeout=30).stdout.strip().split("\n")
+tools/test-avvio-check.py:904:        r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, input="{}", capture_output=True, text=True, timeout=120,
+tools/test-avvio-check.py:957:                          env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp58, AVVIO_OGGI="2026-12-20"), timeout=30)
+tools/test-cambio-anno.py:38:    return subprocess.run([sys.executable, '-I', HOOK, *a], cwd=tmp, capture_output=True, text=True, timeout=60,
+tools/test-cerca-regola.py:25:        return subprocess.run([sys.executable, "-I", STRUMENTO, *parole], capture_output=True, text=True, timeout=20,
+tools/test-classe-cambio.py:170:    r = subprocess.run([sys.executable, "-I", PROGRAMMA, *argomenti], cwd=repo, capture_output=True, text=True, timeout=60)
+tools/test-controlli-rotti.py:93:    r = subprocess.run([sys.executable, "-I", os.path.join(p, ".claude", "hooks", f)], input="{}", capture_output=True, text=True, timeout=30,
+tools/test-controlli-rotti.py:106:    r = subprocess.run([sys.executable, "-I", os.path.join(p, ".claude", "hooks", f)], input="{}", capture_output=True, text=True, timeout=30,
+tools/test-da-solo.py:23:                       env=env, timeout=20)
+tools/test-domanda-codice.py:43:                           capture_output=True, text=True, env={**os.environ, 'CLAUDE_PROJECT_DIR': d}, timeout=20)
+tools/test-domanda.py:84:                       timeout=60, env=ambiente())
+tools/test-domanda.py:215:                   capture_output=True, text=True, timeout=60, env=ambiente())
+tools/test-domande-chiare.py:30:    r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=30,
+tools/test-domande-chiare.py:184:    r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=30,
+tools/test-domande-chiare.py:322:                    "- 18/12 · 📒 Casa del Kit r2 · scegli strada"], capture_output=True, text=True, timeout=30)
+tools/test-domande-chiare.py:372:        capture_output=True, text=True, timeout=30, env=dict(os.environ, CLAUDE_PROJECT_DIR=TMP,
+tools/test-fine-turno.py:58:                       capture_output=True, text=True, timeout=100, env=amb)
+tools/test-giri-fermi.py:285:                       capture_output=True, text=True, timeout=60, cwd=p,
+tools/test-giri-fermi.py:328:                       timeout=60, cwd=p, env=dict(os.environ, PATH=f"{finti}:{os.environ.get('PATH', '')}"))
+tools/test-giri-fermi.py:334:                       timeout=60, cwd=p, env=dict(os.environ, PATH=f"{finti}:{os.environ.get('PATH', '')}"))
+tools/test-giro-notte.py:70:    r = subprocess.run([sys.executable, '-I', GIRO, '--progetto', d, '--seme', seme, '--tutti', *a], capture_output=True, text=True, timeout=120)
+tools/test-giro-notte.py:128:prima, dopo = sorted([float(x) for x in p.communicate(timeout=60)[0].split()] for p in due)
+tools/test-guardia.py:25:                       capture_output=True, text=True, timeout=10, cwd=QUI,
+tools/test-guardia.py:365:                       capture_output=True, text=True, timeout=10, env={**os.environ, "CLAUDE_PROJECT_DIR": finto})
+tools/test-guardia.py:376:                       capture_output=True, text=True, timeout=10, env={**os.environ, "CLAUDE_PROJECT_DIR": finto})
+tools/test-guardia.py:386:        inizio = time.perf_counter()
+tools/test-guardia.py:388:        ms = (time.perf_counter() - inizio) * 1000
+tools/test-guardia.py:397:    inizio = time.perf_counter()
+tools/test-guardia.py:399:    secondi = time.perf_counter() - inizio
+tools/test-hook-mancante.py:46:                                   cwd=vuoto, timeout=20)
+tools/test-hook-vivi.py:52:        rotta = subprocess.run(["bash", "-c", riga], input=dentro, capture_output=True, text=True, timeout=30,
+tools/test-hook-vivi.py:56:        sana = subprocess.run(["bash", "-c", riga], input=dentro, capture_output=True, text=True, timeout=30,
+tools/test-installa-kit.py:139:    r = subprocess.run([sys.executable, "-I", SCRIPT, *arg], cwd=d, capture_output=True, text=True, env=env, timeout=120)
+tools/test-kit-aggiorna.py:164:    out = p.communicate(timeout=120)[0]
+tools/test-kit-aggiorna.py:169:    t = time.monotonic()
+tools/test-kit-aggiorna.py:171:                       capture_output=True, text=True, timeout=30)
+tools/test-kit-aggiorna.py:172:    return r.returncode, (r.stdout + r.stderr).strip(), time.monotonic() - t
+tools/test-kit-aggiorna.py:478:    fine = time.monotonic() + 20
+tools/test-kit-aggiorna.py:479:    while not os.path.exists(os.path.join(d, ".git", "kit-aggiorna", "lucchetto")) and time.monotonic() < fine:
+tools/test-kit-aggiorna.py:482:    p.communicate(timeout=120)
+tools/test-kit-aggiorna.py:491:    prima, t = foto(d), time.monotonic()
+tools/test-kit-aggiorna.py:495:                  and "prove del kit rosse" not in detto(d) and time.monotonic() - t < 40,
+tools/test-kit-aggiorna.py:541:    t = time.monotonic()
+tools/test-kit-aggiorna.py:543:    subito, ancora = time.monotonic() - t, leggi(d, "a.txt")
+tools/test-kit-aggiorna.py:544:    fine = time.monotonic() + 60
+tools/test-kit-aggiorna.py:545:    while (segni(d) or leggi(d, VERSIONE) != V82) and time.monotonic() < fine:
+tools/test-kit-guardia.py:62:    r = subprocess.run(voce or COMANDO, shell=True, input=evento(comando, sessione), capture_output=True, timeout=30,
+tools/test-kit-guardia.py:155:r = subprocess.run([sys.executable, "-I", os.path.join(QUI, "test-guardia.py")], capture_output=True, text=True, timeout=300,
+tools/test-kit-guardia.py:169:        inizio = time.perf_counter()
+tools/test-kit-guardia.py:171:        tempi.append((time.perf_counter() - inizio) * 1000)
+tools/test-kit-pulito.py:125:                       text=True, timeout=120, env=env)
+tools/test-kit-push.py:83:        r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=60,
+tools/test-kit-push.py:96:                       cwd=r.d, capture_output=True, text=True, timeout=60)
+tools/test-kit-sentinella.py:47:                       capture_output=True, timeout=30, env=dict(os.environ, CLAUDE_PROJECT_DIR=p), cwd=p)
+tools/test-kit-uguale.py:112:                   cwd=cartella, check=True, capture_output=True, timeout=30)
+tools/test-kit-uguale.py:128:    r = subprocess.run(comando, shell=isinstance(comando, str), input=evento(nome, progetto), capture_output=True, timeout=30, env=amb, cwd=progetto)
+tools/test-kit-uguale.py:168:    r = subprocess.run(comando, shell=True, input=b"{}", capture_output=True, timeout=30, env=dict(amb, **variabili), cwd=VUOTA)
+tools/test-lancia.py:61:    r = subprocess.run([sys.executable, "-I", lanciatore, *argomenti], input=dati, capture_output=True, timeout=30, env=amb, cwd=cwd)
+tools/test-lancia.py:226:    rs = subprocess.run(comando, shell=True, input=evento("s-" + giro), capture_output=True, timeout=30, env=amb)
+tools/test-lancia.py:237:    t = time.perf_counter()
+tools/test-lancia.py:238:    subprocess.run(comando, input=evento("st"), capture_output=True, env=amb, timeout=30)
+tools/test-lancia.py:239:    return (time.perf_counter() - t) * 1000
+tools/test-lavoro.py:46:                          capture_output=True, text=True, errors='replace', timeout=20)
+tools/test-lavoro.py:55:                       text=True, timeout=30, env=e)
+tools/test-lingua-check.py:22:    r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=30)
+tools/test-manifesto-kit.py:63:                       timeout=60)
+tools/test-nastro-check.py:59:    r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=30, env=amb)
+tools/test-nastro-check.py:83:r = subprocess.run([sys.executable, "-I", HOOK], input="{rotto", capture_output=True, text=True, timeout=30)
+tools/test-nome-main.py:43:                          text=True, timeout=30, env=ambiente(p)).stdout
+tools/test-nome-main.py:49:    r = subprocess.run([sys.executable, "-I", "-c", testa + codice, os.path.join(HOOK, file)], capture_output=True, text=True, timeout=30,
+tools/test-nome-main.py:69:                     capture_output=True, text=True, timeout=30, env=ambiente(P)).stdout.split("\n")
+tools/test-nome-main.py:82:                     text=True, timeout=30, env=ambiente(N)).stdout.split("\n")
+tools/test-nota-turno.py:45:         "last_assistant_message": messaggio}), capture_output=True, text=True, timeout=30, env=amb)
+tools/test-notifiche-lette.py:43:    r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=30)
+tools/test-notifiche-lette.py:71:    r = subprocess.run([sys.executable, "-I", HOOK], input="non json", capture_output=True, text=True, timeout=30)
+tools/test-notifiche-lette.py:74:                       capture_output=True, text=True, timeout=30)
+tools/test-notifiche-lette.py:79:                       capture_output=True, text=True, timeout=30)
+tools/test-numero-scheda.py:27:        uscita = subprocess.run([sys.executable, '-I', STRUMENTO, radice], capture_output=True, text=True, timeout=20)
+tools/test-numero-scheda.py:64:            u = subprocess.run([sys.executable, '-I', STRUMENTO, *argomenti, radice], capture_output=True, text=True, timeout=20, env=amb)
+tools/test-numero-scheda.py:95:        subprocess.run([sys.executable, '-I', STRUMENTO, radice], capture_output=True, text=True, timeout=20, env=amb)
+tools/test-numero-scheda.py:103:        u = subprocess.run([sys.executable, '-I', STRUMENTO, opzione], capture_output=True, text=True, timeout=20, cwd=qui)
+tools/test-numero-scheda.py:117:                                  capture_output=True, text=True, timeout=30, env=amb)
+tools/test-numero-scheda.py:119:        subprocess.run(['git', 'init', '-q', '--bare', origine], capture_output=True, timeout=30)
+tools/test-numero-scheda.py:123:        subprocess.run(['git', 'init', '-q', uno], capture_output=True, timeout=30)
+tools/test-numero-scheda.py:134:        subprocess.run(['git', 'clone', '-q', '-b', 'ramo', origine, due], capture_output=True, timeout=30)
+tools/test-numero-scheda.py:140:                u = subprocess.run([sys.executable, '-I', STRUMENTO, cartella], capture_output=True, text=True, timeout=60,
+tools/test-pacco.py:24:    r = subprocess.run([sys.executable, "-I", ATTREZZO, *a], cwd=cwd, capture_output=True, text=True, timeout=60)
+tools/test-pagella.py:140:                              capture_output=True, text=True, timeout=60, env=amb)
+tools/test-pagella.py:243:    r9 = subprocess.run([sys.executable, "-I", REG], capture_output=True, text=True, timeout=30)
+tools/test-piano.py:95:                       capture_output=True, text=True, env=env, cwd=progetto, timeout=60)
+tools/test-ponte-riassunto.py:309:inizio = time.monotonic()
+tools/test-ponte-riassunto.py:315:          f'B1 caso 5: tratto enorme (3.000 righe, coda piena) → parti A e B ognuna ≤ 9.500 ({[len(x) for x in parti]}, {time.monotonic() - inizio:.1f} s)')
+tools/test-ponte-riassunto.py:551:rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+tools/test-ponte-riassunto.py:559:rc_m = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Muta'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+tools/test-ponte-riassunto.py:570:rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+tools/test-ponte-riassunto.py:589:rc_g = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+tools/test-ponte-riassunto.py:598:rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'forno nuovo'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+tools/test-ponte-riassunto.py:610:rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Nessuna'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+tools/test-ponte-riassunto.py:613:rc_e = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', '📗 🧩 prova r4 ❓1 · piano.'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+tools/test-ponte-riassunto.py:616:rip = lambda mia: subprocess.run([sys.executable, '-I', str(HOOK), 'riprendi', mia], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d).stdout
+tools/test-ponte-riassunto.py:678:t0_p7 = time.monotonic()
+tools/test-ponte-riassunto.py:680:controlla(con.endswith(FRASE_A4) and time.monotonic() - t0_p7 < 20,
+tools/test-ponte-riassunto.py:681:          f'P7: registro.py lento → fermato dopo pochi secondi, il ponte chiede il comando ({time.monotonic() - t0_p7:.0f} s, {con[-60:]!r})')
+tools/test-prevolo.py:80:    t = time.monotonic()
+tools/test-prevolo.py:82:                       timeout=60, env=amb)
+tools/test-prevolo.py:83:    return r.returncode, r.stdout, r.stderr, time.monotonic() - t
+tools/test-promesse.py:50:                          env={**os.environ, "CLAUDE_PROJECT_DIR": p}, timeout=20)
+tools/test-promesse.py:256:                   capture_output=True, text=True, timeout=20, env={**os.environ, "CLAUDE_PROJECT_DIR": p, "CLAUDE_CODE_REMOTE_SESSION_ID": "cse_01PROVA00000"})
+tools/test-promesse.py:323:                           env={**os.environ, "CLAUDE_PROJECT_DIR": p}, timeout=20)
+tools/test-prove-nel-finto.py:21:        r = subprocess.run(comando, cwd=cartella, capture_output=True, text=True, errors='replace', timeout=170)
+tools/test-pubblica-kit.py:72:        r = subprocess.run([sys.executable, "-I", PROGRAMMA, *a], cwd=self.d, capture_output=True, text=True, timeout=120)
+tools/test-pubblica-kit.py:88:                           capture_output=True, text=True, timeout=60)
+tools/test-pubblicata.py:144:            r = subprocess.run(["claude", "plugin", "validate", d], capture_output=True, text=True, timeout=300)
+tools/test-pulisci-scorte.py:229:    controlla(modulo.file_della_storia() is False and modulo.run("version", timeout=0.000001)[0] == 124,
+tools/test-quotepath.py:90:                       capture_output=True, text=True, timeout=10)
+tools/test-quotepath.py:105:                                "--untracked-files=all"], capture_output=True, text=True, errors=err, timeout=10)
+tools/test-registro.py:91:                       capture_output=True, text=True, timeout=120, env=amb)
+tools/test-registro.py:184:                   input=json.dumps({"session_id": sess, "transcript_path": TURNO}), capture_output=True, text=True, timeout=30, env=amb)
+tools/test-registro.py:209:                       capture_output=True, text=True, timeout=60, env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
+tools/test-registro.py:245:                       text=True, timeout=60, env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
+tools/test-registro.py:249:                       text=True, timeout=60, env={k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"})
+tools/test-registro.py:374:                          capture_output=True, text=True, timeout=60, env=amb)
+tools/test-registro.py:463:                        *(["--prima", prima] if prima else []), "--json"], capture_output=True, text=True, timeout=60,
+tools/test-registro.py:508:                          capture_output=True, text=True, timeout=120, env=amb)
+tools/test-regole-prove.py:34:    r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=30, env=env)
+tools/test-regole-prove.py:92:    r = subprocess.run([sys.executable, "-I", HOOK], input="non è json", capture_output=True, text=True, timeout=30,
+tools/test-riproponi.py:44:                       capture_output=True, text=True, timeout=30, env=FUORI)
+tools/test-riquadro-sessioni.py:301:        inizio = time.monotonic()
+tools/test-riquadro-sessioni.py:303:                           text=True, env=amb, timeout=30)
+tools/test-riquadro-sessioni.py:304:        return r, time.monotonic() - inizio
+tools/test-robot-kit.py:122:    r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", blocco(rel, passo)], cwd=cartella, env=v, capture_output=True, text=True, timeout=120)
+tools/test-scarica-kit.py:70:    r = subprocess.run([sys.executable, "-I", SCRIPT, *arg], cwd=cwd, capture_output=True, text=True, env=env, timeout=60)
+tools/test-scegli-giro.py:62:                           cwd=c, capture_output=True, text=True, timeout=30, env=dict(os.environ, PATH=c))
+tools/test-scegli-giro.py:178:        r = subprocess.run([sys.executable, '-I', str(dove)], capture_output=True, text=True, timeout=30, cwd='/')
+tools/test-scorta-chiavi.py:34:    return subprocess.run(['git', *cosa], cwd=dove, capture_output=True, text=True, timeout=60).stdout.strip()
+tools/test-scorta-chiavi.py:62:                           capture_output=True, env=ambiente, timeout=90)
+tools/test-scorta-chiavi.py:101:        subprocess.run(['git', 'add', '-A'], cwd=r, env=env, capture_output=True, timeout=60)
+tools/test-scorta-chiavi.py:113:        dentro = set(subprocess.run(['git', 'ls-files', '-z'], cwd=r, env=env, capture_output=True, text=True, timeout=60).stdout.split('\0'))
+tools/test-scorta-chiavi.py:121:        return subprocess.run(['git', 'show', ':' + rel], cwd=r, capture_output=True, text=True, timeout=60,
+tools/test-scorta-chiavi.py:233:        x.wait(timeout=100)
+tools/test-scorta-indice.py:44:                       capture_output=True, timeout=90)
+tools/test-scorta-registro.py:27:                   text=True, env=env, timeout=90)
+tools/test-scorta.py:37:                   text=True, env=env, timeout=90)
+tools/test-scorta.py:67:                          text=True, env=env, timeout=90, capture_output=True).stdout
+tools/test-scorta.py:210:                   text=True, env=env_prova, timeout=90)
+tools/test-scorta.py:702:                         timeout=120, capture_output=True).stdout
+tools/test-scorta.py:705:                   text=True, env=env_f, timeout=90)
+tools/test-scorta.py:707:    subprocess.run([sys.executable, os.path.join(HOOKS, "scorta.py"), "stop"], cwd=f, input="{}", text=True, env=env_f, timeout=90)
+tools/test-scorta.py:794:    r = subprocess.run([sys.executable, "-I", os.path.join(HOOKS, "scorta.py"), "unisci-scorta", "O", pa, pb], capture_output=True, stdin=subprocess.DEVNULL, timeout=20)
+tools/test-soglia-riassunto.py:31:                       capture_output=True, text=True, env=amb, timeout=10)
+tools/test-spreco-token.py:46:    r = subprocess.run([sys.executable, "-I", HOOK, modo], input=json.dumps(dati), capture_output=True, text=True, timeout=30, env=amb)
+tools/test-spreco-token.py:173:r = subprocess.run([sys.executable, "-I", HOOK, "fine"], input="non json", capture_output=True, text=True, timeout=30)
+tools/test-spreco-token.py:310:    r = subprocess.run([sys.executable, "-I", HOOK, "avvio"], input=json.dumps({"session_id": "x"}), capture_output=True, text=True, timeout=30, env=amb)
+tools/test-spreco-token.py:347:                       capture_output=True, text=True, timeout=30, env=amb)
+tools/test-spreco-token.py:566:                       text=True, timeout=30, env=amb)
+tools/test-spreco-token.py:587:                   capture_output=True, text=True, timeout=30, env=amb, cwd=MANO)
+tools/test-spreco-token.py:600:                   capture_output=True, text=True, timeout=30, env=amb)
+tools/test-spreco-token.py:647:                          capture_output=True, text=True, timeout=30, env=amb)
+tools/test-titolo-giallo.py:61:    r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=30, env=amb)
+tools/test-titolo-giallo.py:100:r = subprocess.run([sys.executable, "-I", HOOK], input="non json", capture_output=True, text=True, timeout=30)
+tools/test-titolo-giallo.py:173:                   capture_output=True, text=True, timeout=30, env=amb)
+tools/test-titolo-giallo.py:185:                       capture_output=True, text=True, timeout=30)
+tools/test-titolo-giallo.py:405:                       capture_output=True, text=True, timeout=30, env=amb)
+tools/test-titolo-giallo.py:415:    r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=30, env=amb)
+tools/test-titolo-giallo.py:490:                    "📗 🧪 Casa del Kit r2 ❓1 · piano", "🟢 🧪 Principale 466 · kit"], capture_output=True, text=True, timeout=30)
+tools/test-titolo.py:62:    r = subprocess.run([sys.executable, "-I", ATTREZZO, *argomenti], capture_output=True, text=True, timeout=30, env=amb)
+tools/test-tutte-le-prove.py:26:                       capture_output=True, text=True, timeout=90, env=dict(os.environ, TZ=fuso) if fuso else None)
+tools/test-tutte-le-prove.py:86:    t0 = time.monotonic()
+tools/test-tutte-le-prove.py:88:    durata = time.monotonic() - t0
+tools/test-tutte-le-prove.py:93:    fine = time.monotonic() + 5
+tools/test-tutte-le-prove.py:94:    while vivo(pid) and time.monotonic() < fine:
+tools/test-tutte-le-prove.py:104:                f"fine = time.monotonic() + {attesa}\n"
+tools/test-tutte-le-prove.py:105:                "while time.monotonic() < fine:\n"
+tools/test-tutte-le-prove.py:162:    subprocess.run(G + ["init", "-q"], cwd=prog, capture_output=True, timeout=20)
+tools/test-tutte-le-prove.py:163:    subprocess.run(G + ["add", "-A"], cwd=prog, capture_output=True, timeout=20)
+tools/test-tutte-le-prove.py:164:    subprocess.run(G + ["commit", "-q", "-m", "primo"], cwd=prog, capture_output=True, timeout=20)
+tools/test-tutte-le-prove.py:169:                           timeout=90, cwd=base)
+tools/test-tutte-le-prove.py:175:                         text=True, timeout=30).stdout.strip()
+tools/test-uscite-corte.py:21:                       capture_output=True, text=True, timeout=10)
+tools/test-workflow-motore.py:57:        r = subprocess.run([sys.executable, '-I', HOOK], stdin=f, capture_output=True, text=True, timeout=30)
+tools/test-workflow-motore.py:137:g = subprocess.run(['node', js, os.path.join(LAB, 'riscritto.js')], capture_output=True, text=True, timeout=60)
+tools/test-workflow-motore.py:151:                        "console.log((s.match(/__kitAgent\\(/g)||[]).length)", f], capture_output=True, text=True, timeout=60)
+tools/giro-momento-account.py:33:                           text=True, timeout=120)
+tools/giro-momento-da-solo.py:55:                           text=True, timeout=60)
+tools/giro-momento-domande.py:48:                           env=self.c.ambiente, capture_output=True, text=True, timeout=90)
+tools/giro-momento-domande.py:181:                       timeout=60)  # il controllo di chiusura: gira una volta al giorno nella chat capo
+tools/giro-momento-foto.py:55:        r = subprocess.run(list(cosa), cwd=self.c.copia, env=self.c.ambiente, capture_output=True, text=True, timeout=120)
+tools/giro-momento-lavoro.py:175:                r = subprocess.run(['sh', '-c', g.scopri(h.get('command', ''))], cwd=c.copia, env=c.ambiente, capture_output=True, text=True, timeout=60,
+tools/giro-momento-motore.py:81:        r = subprocess.run([sys.executable, '-I', '.claude/hooks/piano.py', 'pronto', PIANO], cwd=self.c.copia, capture_output=True, text=True, timeout=60,
+tools/giro-momento-nascita.py:43:            r = subprocess.run([sys.executable, '-I', 'tools/manifesto-kit.py', cosa], cwd=testi, env=d.c.ambiente, capture_output=True, text=True, timeout=60)
+tools/giro-momento-nascita.py:102:                           timeout=120)
+tools/giro-momento-nascita.py:118:                       cwd=self.c.copia, env=self.c.ambiente, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300)
+tools/giro-momento-nascita.py:120:                           text=True, timeout=20)
+tools/giro-momento-parallele.py:50:        r = subprocess.run(['git', 'push', '-q', 'origin', 'HEAD'], cwd=self.c.copia, env=self.c.ambiente, capture_output=True, text=True, timeout=60)
+tools/giro-momento-parallele.py:253:        return subprocess.run([sys.executable, '-I', 'tools/pacco.py', *cosa], cwd=c.copia, env=c.ambiente, capture_output=True, text=True, timeout=60)
+tools/giro-momento-pr.py:167:        r = subprocess.run([sys.executable, '-I', 'tools/scegli-giro.py', caso, *altro], cwd=d.c.copia, env=d.c.ambiente, capture_output=True, text=True, timeout=60)
+tools/giro-momento-promesse.py:22:        r = subprocess.run([sys.executable, '-I', 'tools/richieste.py', *cosa], cwd=self.c.copia, env=self.c.ambiente, capture_output=True, text=True, timeout=90)
+tools/giro-momento-salvataggio.py:21:        r = subprocess.run(['git', *cosa], cwd=dove or self.c.copia, env=self.c.ambiente, capture_output=True, text=True, timeout=120)
+tools/giro-momento-salvataggio.py:27:                           text=True, timeout=90)
+tools/giro-momento-salvataggio.py:62:        fine = time.monotonic() + (self.g.ATTESA_SCORTA if attesa is None else attesa)
+tools/giro-momento-salvataggio.py:69:            if time.monotonic() > fine:
+tools/giro-momento-salvataggio.py:186:    fine = time.monotonic() + d.g.ATTESA_SCORTA
+tools/giro-momento-salvataggio.py:187:    while d.su_github('docs/lavori-in-corso/nuovo.md', 0) != dopo and time.monotonic() < fine:
+tools/giro-momento-titoli.py:54:                           capture_output=True, text=True, timeout=60)
+tools/giro-momento-titoli.py:147:        d.c.dati, hook_event_name='UserPromptSubmit', prompt=f'B{n} 1')), cwd=d.c.copia, env=d.c.ambiente, capture_output=True, text=True, timeout=60)
+tools/giro-momento-titoli.py:189:        c.ambiente, CLAUDE_CODE_REMOTE_SESSION_ID='cse_01Altra'), capture_output=True, text=True, timeout=90).stdout
+tools/giro-notte.py:159:            r = subprocess.run(c, capture_output=True, text=True, timeout=300, env=ambiente)
+tools/giro-notte.py:229:            inizio = time.monotonic()
+tools/giro-notte.py:236:            durata = time.monotonic() - inizio
+tools/giro-notte.py:290:                           input=json.dumps({'tool_name': 'Bash', 'tool_input': {'command': c}}), timeout=30, cwd=copia, env=ambiente)
+tools/giro-notte.py:349:                       capture_output=True, text=True, timeout=60, cwd=copia, env=ambiente)
+tools/giro-notte.py:488:                                   'prova del giro'], cwd=self.copia, env=self.ambiente, capture_output=True, text=True, timeout=60)
+tools/giro-notte.py:498:        fine = time.monotonic() + ATTESA_SCORTA
+tools/giro-notte.py:499:        while time.monotonic() < fine:
+tools/giro-notte.py:548:                       text=True, cwd=copia, env=c.ambiente, timeout=90)

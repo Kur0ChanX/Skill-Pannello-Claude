@@ -1,0 +1,21 @@
+PESO a fine settimana (lunedi 00:00 +0100)
+W49 5a762dfd REGOLE (0, 0, 0) skill (0, 0, 0) voci hook None hooks (0, 0, 0) tools no prove (0, 0, 0) prove (0, 0, 0) giri (0, 0, 0) VERS 
+W50 d0fea096 REGOLE (1, 85, 15037) skill (12, 670, 128194) voci hook 57 hooks (37, 10337, 536741) tools no prove (16, 5062, 271570) prove (53, 11842, 789994) giri (0, 0, 0) VERS Kit 76 · 11/12/2026 
+W51 c7d1e52d REGOLE (1, 84, 15345) skill (13, 745, 146058) voci hook 64 hooks (42, 12717, 666098) tools no prove (30, 10974, 572994) prove (82, 21086, 1355753) giri (0, 0, 0) VERS Kit 76 · 11/12/2026 
+W52 59d438eb REGOLE (1, 84, 15371) skill (15, 852, 164148) voci hook 61 hooks (44, 14517, 770636) tools no prove (44, 14794, 787506) prove (113, 24279, 1571841) giri (13, 3923, 217229) VERS Kit 111 · 22/12/2026
+RILAVORO
+W49 {'commit': 35}
+W50 {'commit': 236, 'commit kit': 25, 'ritocco 7g': 23, 'ritocco 2g': 23}
+W51 {'commit': 602, 'commit kit': 100, 'ritocco 7g': 92, 'ritocco 2g': 82}
+W52 {'commit': 727, 'commit kit': 172, 'ritocco 7g': 163, 'ritocco 2g': 160}
+CORREZIONI
+W50 {'commit programmi': 19, 'di correzione (testo)': 2, 'stessa funzione entro 48h': 1}
+W51 {'commit programmi': 83, 'di correzione (testo)': 27, 'stessa funzione entro 48h': 24, 'correzione di correzione': 2}
+W52 {'commit programmi': 127, 'di correzione (testo)': 33, 'stessa funzione entro 48h': 65, 'correzione di correzione': 10}
+('W52', '25fc3285', 'Kit 124: aggiunte in coda (B439), nome nuovo della pagina (B440), ordi')
+('W52', '0a296fbc', 'C21: Kit 124 in RVC, causa provata (E99), proposta e B444; giri senza ')
+('W52', '453a5e9d', 'C21: giro del salvataggio (8 momenti su 20), quattro guasti trovati, p')
+('W52', '7707ef9f', 'Kit 125: le quattordici correzioni del giro di prova (B446)')
+('W52', '9a12a3d3', 'C24 F1b: una scorta rifiutata da GitHub non resta più rifiutata per se')
+('W52', '398ac547', 'Kit 125 (F1b): chiavi in un file rinominato e tanti file nuovi insieme')
+ERRORI nuovi {'W50': 17, 'W51': 41, 'W52': 40} 98 righe con tornato aggiunte {'W51': 18, 'W52': 7}

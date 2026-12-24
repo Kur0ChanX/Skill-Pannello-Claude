@@ -1,0 +1,6 @@
+condizione mai provata: E89 E97 E99 C24-c C24-d
+numero o fatto detto senza la fonte vera: E77 E84 E87 E90 E96 E98 E100 stima-ponte-C24
+programma che legge male un testo o uno stato: E75 E79 E88 E91 E92 E94
+due regole o meccanismi che si scontrano: E82 E83 E85 E93 E95
+richiesta o situazione non guardata prima: E76 E78 E80 E81
+limite o numero che nessuno guardava: E86 C24-f

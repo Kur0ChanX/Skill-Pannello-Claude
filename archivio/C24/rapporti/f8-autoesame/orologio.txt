@@ -1,0 +1,156 @@
+tools/test-avvio-check.py:42:    t0 = time.time()
+tools/test-avvio-check.py:45:    durata = time.time() - t0
+tools/test-avvio-check.py:485:    t0 = time.time()
+tools/test-avvio-check.py:486:    controlla(av.riga_difetti(av.avvia_difetti(), tetto=1) == "" and time.time() - t0 < 4, "C505: oltre il tetto niente riga, non aspetta")
+tools/test-avvio-check.py:553:            f.write((datetime.date.today() - datetime.timedelta(days=giorni_fa)).strftime("%d/%m/%Y") + "\n")
+tools/test-avvio-check.py:594:    av.CWD, av.INIZIO = repo, time.time()
+tools/test-avvio-check.py:639:    av.CWD, av.INIZIO = repo, time.time()
+tools/test-avvio-check.py:656:    controlla(av.avvio_motore() is None or av.avvio_motore() < time.time(), "E584: ora del motore letta da /proc o ignota")
+tools/test-avvio-check.py:667:venti = (datetime.date.today() - datetime.timedelta(days=20)).strftime("%Y%m%d")
+tools/test-avvio-check.py:812:    controlla(pv.pannello_vecchio(casa, time.time() + 600) == "", "20-2: dopo 10 minuti → ancora silenzio")
+tools/test-avvio-check.py:813:    r = pv.pannello_vecchio(casa, time.time() + 7200)
+tools/test-avvio-check.py:816:    controlla(pv.pannello_vecchio(casa, time.time() + 7200) == "" and not os.path.exists(segno), "20-2: copia allineata (0.12 = 0.12.0) → silenzio, segno tolto")
+tools/test-avvio-check.py:989:    a21.CWD, prima = qui, time.time()
+tools/test-avvio-check.py:991:    controlla(r.startswith("Ramo claude/nuovo non ancora su GitHub") and time.time() - prima < 3, "C21: ramo mai spinto → subito, senza allarme: " + r)
+tools/test-cancello-fatto.py:9:BASE = time.time() - 3600
+tools/test-cancello-fatto.py:205:        json.dump({"ultimo": time.time() - 16 * 60, "sessione": "sess-a"}, f)
+tools/test-cancello-fatto.py:212:        json.dump({"ultimo": time.time() - 16 * 60, "sessione": "sess-a"}, f)
+tools/test-domande-chiare.py:86:    t = time.time() + len(os.listdir(GITDIR))
+tools/test-domande-chiare.py:356:oggi = __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Europe/Rome")).strftime("%d/%m")  # E89
+tools/test-fine-turno.py:21:OGGI = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome")).strftime("%d/%m")  # come gli hook: in UTC era rossa dopo mezzanotte (E69)
+tools/test-fine-turno.py:182:ADESSO = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome"))
+tools/test-foto-check.py:166:    ora = time.time()
+tools/test-foto-check.py:192:        ora = time.time()
+tools/test-foto-chieste.py:11:ADESSO = int(time.time())
+tools/test-foto-chieste.py:300:    t0 = time.time()
+tools/test-foto-chieste.py:302:    durata = time.time() - t0
+tools/test-giri-fermi.py:239:    creato = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=secondi_fa)
+tools/test-giri-fermi.py:269:        registro.write_text(f'{prima} {dopo} x <x@x> {int(time.time()) - secondi_dal_push} +0000\tupdate by push\n')
+tools/test-giri-fermi.py:319:    quando = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=250)).strftime('%Y-%m-%dT%H:%M:%SZ')
+tools/test-giro-notte.py:125:          'with g.Posti(1, sys.argv[2]):\n    print(time.time(), flush=True); time.sleep(0.6); print(time.time(), flush=True)\n')
+tools/test-kit-check.py:102:    os.utime(marca, (time.time() - 3600, time.time() - 3600))
+tools/test-kit-check.py:248:        vecchia = datetime.date.today() - datetime.timedelta(days=3)
+tools/test-kit-push.py:161:    t = time.time()
+tools/test-kit-push.py:163:    return esito if esito is not True or time.time() - t < 20 else f"troppo lento: {time.time() - t:.0f} s"
+tools/test-lancia.py:118:    t = time.time() - secondi
+tools/test-lavoro.py:182:        roma = datetime.datetime.now(ZoneInfo('Europe/Rome'))
+tools/test-lavoro.py:215:        inizio = time.time()
+tools/test-lavoro.py:217:        durata = time.time() - inizio
+tools/test-lavoro.py:234:        inizio = time.time()
+tools/test-lavoro.py:236:        durata = time.time() - inizio
+tools/test-nota-turno.py:24:OGGI = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome")).strftime("%d/%m")  # come gli hook: in UTC era rossa dopo mezzanotte (E69)
+tools/test-ora-del-si.py:57:    rosse += sbagliati(m, nomi, dal_disco, datetime.date.today(), scorta)
+tools/test-ora-futura.py:92:vecchio = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=10)).strftime('%Y-%m-%dT%H:%M:%S+00:00')
+tools/test-piano.py:185:        controlla(st['file'] == f and st['scelta'] == '' and abs(st['quando'] - time.time()) < 60, '1. stato del fermo scritto')
+tools/test-piano.py:377:            scrivi(stato_pronto, json.dumps({'file': rel, 'quando': int(quando or time.time()), 'scelta': scelta}))
+tools/test-piano.py:413:            pronto_di_nuovo(time.time() - 21 * 60)
+tools/test-piano.py:418:        pronto_di_nuovo(time.time() - 5 * 60)
+tools/test-ponte-riassunto.py:293:fra_poco = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=1)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
+tools/test-ponte-riassunto.py:431:oggi = dt.datetime.now(__import__('zoneinfo').ZoneInfo('Europe/Rome'))
+tools/test-pulisci-scorte.py:48:    oggi = datetime.date.today()
+tools/test-registro.py:149:t0 = time.time()
+tools/test-registro.py:151:dt = time.time() - t0
+tools/test-registro.py:512:oggi_it = lambda: RG.giorno_it(RG.iso_ms(RG.datetime.datetime.now(RG.datetime.timezone.utc)))
+tools/test-riproponi.py:49:_oggi = _d.date.today()
+tools/test-riproponi.py:123:_commit("📗 🧩 Prova r1 · ieri sera", (_dt.date.today() - _dt.timedelta(days=1)).isoformat() + "T23:30:00")
+tools/test-riproponi.py:124:_commit("📗 🧩 Prova r1 · regola nuova già scritta", _dt.date.today().isoformat() + "T00:00:01")
+tools/test-riproponi.py:127:oggi = datetime.date.today()
+tools/test-riquadro-sessioni.py:139:        quando = time.time() - secondi
+tools/test-scorta-chiavi.py:144:    passato = time.time() - 60  # scritti «un minuto fa»: i file appena toccati si rileggono sempre
+tools/test-scorta-chiavi.py:194:        fine = time.time() + 20
+tools/test-scorta-chiavi.py:195:        while os.path.exists(ko) != c_e and time.time() < fine:
+tools/test-scorta-chiavi.py:242:        json.dump(dict(json.load(open(ko, encoding='utf-8')), da=time.time() - 1200), open(ko, 'w', encoding='utf-8'))
+tools/test-scorta-chiavi.py:259:        json.dump(dict(dati, da=time.time() - 1200), open(ko, 'w', encoding='utf-8'))
+tools/test-scorta.py:252:    os.utime(segno, (time.time() - 200, time.time() - 200))
+tools/test-scorta.py:718:a9.INIZIO = time.time() - 80
+tools/test-scorta.py:719:t0 = time.time()
+tools/test-scorta.py:720:controlla(a9.run("status") == (1, "") and time.time() - t0 < 1, "C469 A9: oltre il tetto duro nessun comando git")
+tools/test-scorta.py:721:a9.INIZIO = time.time() - 38
+tools/test-scorta.py:723:t0 = time.time()
+tools/test-scorta.py:725:controlla("fetch origin claude/prova-a9 fallito" in esito and time.time() - t0 < 3, "C469 A9: ripara senza tempo non ritenta il fetch")
+tools/test-scorta.py:728:t0 = time.time()
+tools/test-scorta.py:729:controlla(sc9.lavoro_della_scorta("origin/non-esiste", scadenza=time.time() - 5) == "nuovo" and time.time() - t0 < 5,
+tools/test-tutte-le-prove.py:202:              "roma = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')).date()\n"
+tools/test-tutte-le-prove.py:203:              "print('SPIA-GIORNO'); raise SystemExit(0 if datetime.date.today() != roma else 1)")
+tools/giro-momento-account.py:115:    adesso = datetime.datetime.now()  # un suo messaggio già nel ramo, accanto ai miei
+tools/giro-momento-da-solo.py:28:        self.alle(D.datetime.now(D.timezone.utc) - D.timedelta(hours=14))
+tools/giro-momento-foto.py:46:        self.c.ora = datetime.datetime.now(datetime.timezone.utc)
+tools/giro-momento-foto.py:51:        self.c.scrivi('.git/allineamenti.json', '{"ultima": %d, "misure": []}' % (time.time() * 1000 + 50))
+tools/giro-momento-foto.py:163:    os.utime(mandata, (time.time() + 60, time.time() + 60))
+tools/giro-momento-lavoro.py:105:    adesso, comando = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')), {'command': 'git add -A && git commit -q -m "C900: diario"'}
+tools/giro-momento-motore.py:55:            self.c.ora = datetime.datetime.now(datetime.timezone.utc)
+tools/giro-momento-motore.py:180:    d.c.ora = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=60)
+tools/giro-momento-motore.py:183:    d.c.ora = datetime.datetime.now(datetime.timezone.utc)
+tools/giro-momento-pr.py:119:    oggi = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')).strftime('%d/%m')
+tools/giro-momento-promesse.py:30:        quando = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')) - datetime.timedelta(minutes=minuti_fa)
+tools/giro-momento-salvataggio.py:52:            quando = time.time() - secondi
+tools/giro-notte.py:436:        self.ora = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=30)
+tools/giro-notte.py:473:        quando = f'{int(time.time()) - ore_fa * 3600} +0000'
+tools/giro-notte.py:680:        mese = datetime.datetime.now(datetime.timezone.utc).strftime('archivio/messaggi-mario/%Y-%m.md')
+tools/giro-notte.py:741:        mese = datetime.datetime.now(datetime.timezone.utc).strftime('archivio/messaggi-mario/%Y-%m.md')
+.claude/hooks/aperte.py:40:    return datetime.datetime.now(ZoneInfo('Europe/Rome')).strftime('%Y-%m-%d')
+.claude/hooks/avvio-check.py:42:        return datetime.date.today().strftime("%Y%m%d")
+.claude/hooks/avvio-check.py:53:INIZIO = time.time()
+.claude/hooks/avvio-check.py:100:    return tetto - (time.time() - INIZIO)
+.claude/hooks/avvio-check.py:124:    return time.time() - INIZIO > TEMPO_MAX
+.claude/hooks/avvio-check.py:405:    ora = ora or time.time()
+.claude/hooks/avvio-check.py:446:    return (datetime.date.today() - datetime.timedelta(days=giorni)).strftime("%Y%m%d")
+.claude/hooks/avvio-check.py:607:    limite = time.time() - ALTRI_GIORNI * 86400
+.claude/hooks/avvio-check.py:877:    proc.partito = time.time()
+.claude/hooks/avvio-check.py:885:        out = proc.communicate(timeout=max(0.1, min(tetto - (time.time() - proc.partito), resto())))[0]
+.claude/hooks/avvio-check.py:922:    giorni = (datetime.date.today() - ultima).days if ultima else None
+.claude/hooks/avvio-check.py:965:        return datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
+.claude/hooks/avvio-check.py:1237:            ora = datetime.datetime.now(ZoneInfo("Europe/Rome")).strftime("%H:%M")
+.claude/hooks/avvio-check.py:1348:        FASE["ora"], t0 = nome, time.time()
+.claude/hooks/avvio-check.py:1350:        tempi.append(f"{nome} {time.time() - t0:.0f} s")
+.claude/hooks/avvio-check.py:1407:        if time.time() - INIZIO > TEMPO_MAX:  # per il rodaggio: quale passo è lento
+.claude/hooks/avvio-check.py:1408:            avvisi.append(f"Avvio lento ({time.time() - INIZIO:.0f} s): {', '.join(tempi)}.")
+.claude/hooks/cancello-fatto.py:364:    adesso = datetime.now().timestamp()
+.claude/hooks/da-solo.py:119:    return D.datetime.fromisoformat(o.replace("Z", "+00:00")) if o else D.datetime.now(D.timezone.utc)
+.claude/hooks/fermo-fable.py:134:                st.update(cambio=str(dati['to_model']), quando=int(time.time()))
+.claude/hooks/foto-chieste.py:233:        inizio = time.time() - 24 * 3600  # trascrizione che non si legge: solo i commit dell'ultimo giorno
+.claude/hooks/foto-chieste.py:305:        d = datetime.now(ZoneInfo('Europe/Rome'))
+.claude/hooks/foto-chieste.py:307:        d = __import__('datetime').datetime.now()
+.claude/hooks/giri-fermi.py:62:    adesso = datetime.datetime.now(gf.UTC)
+.claude/hooks/giri-fermi.py:73:            voci = gf.in_rete(attesi, datetime.datetime.now(gf.UTC))
+.claude/hooks/kit-aggiorna.py:131:        self.sfasa = (adesso - time.time()) if adesso is not None else 0
+.claude/hooks/kit-aggiorna.py:147:        return time.time() + self.sfasa
+.claude/hooks/kit-check.py:106:        giorni = (datetime.date.today() - data_fonte).days if data_fonte else 0
+.claude/hooks/kit-check.py:382:        if time.time() - os.path.getmtime(os.path.join(base, ".git", "avvio-riavvio")) > vecchio:
+.claude/hooks/kit-check.py:394:    fine = time.time() + attesa
+.claude/hooks/kit-check.py:395:    while time.time() < fine:
+.claude/hooks/kit-check.py:397:            if time.time() - os.path.getmtime(segno) > vecchio:
+.claude/hooks/nastro-check.py:69:        return datetime.datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m')
+.claude/hooks/ora-futura.py:41:        return datetime.datetime.now(ZoneInfo('Europe/Rome')).replace(tzinfo=None)
+.claude/hooks/ora-futura.py:45:        return datetime.datetime.now()
+.claude/hooks/ora-futura.py:88:    if r.returncode or len(genitori.split()) > 1 or abs(time.time() - int(quando or 0)) > FRESCO:
+.claude/hooks/piano.py:234:        return dt.datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m %H:%M')
+.claude/hooks/piano.py:236:        return dt.datetime.now(dt.timezone.utc).strftime('%d/%m %H:%M UTC')
+.claude/hooks/piano.py:376:        scrivi_json(stato, {'file': percorso, 'quando': int(time.time()), 'scelta': ''})
+.claude/hooks/piano.py:545:            scrivi_json(f, {'quando': int(time.time())})
+.claude/hooks/piano.py:572:    elif time.time() - float(st.get('quando') or 0) >= MINUTI * 60 and SILENZIO in ('opus', 'fable'):
+.claude/hooks/ponte-riassunto.py:271:    return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
+.claude/hooks/ponte-riassunto.py:466:    if not isinstance(c, dict) or dt.date.today().isoformat() > str(c.get('fino_al', '2099-12-31')):
+.claude/hooks/ponte-riassunto.py:630:        oggi = dt.datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m')
+.claude/hooks/ponte-riassunto.py:632:        oggi = dt.date.today().strftime('%d/%m')
+.claude/hooks/ponte-riassunto.py:669:        esito = sc.lavoro_della_scorta(rif, 'HEAD', time.time() + min(10.0, resto))
+.claude/hooks/ponte-riassunto.py:1055:        giudica = lambda s: _sc.lavoro_della_scorta(f'origin/{s}', base, time.time() + 40)
+.claude/hooks/ponte-riassunto.py:1130:    inizio = time.time()
+.claude/hooks/ponte-riassunto.py:1178:            cc.aggiorna_diario(percorso, {'evento': evento, 'quando': adesso(), 'ms': round((time.time() - inizio) * 1000),
+.claude/hooks/riquadro-sessioni.py:179:            if 0 <= time.time() - os.path.getmtime(file) < attesa:
+.claude/hooks/scorta.py:174:        return datetime.datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y%m%d")
+.claude/hooks/scorta.py:233:        return t if scadenza is None else max(1, min(t, scadenza - time.time()))
+.claude/hooks/scorta.py:241:        if not ramo or (scadenza is not None and scadenza - time.time() < 15) or \
+.claude/hooks/scorta.py:402:                if time.time() - st.st_mtime > 2:  # appena scritto: stessa ora e stesso peso possono nascondere un cambio (E327)
+.claude/hooks/scorta.py:442:        return datetime.datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%Y %H:%M")
+.claude/hooks/scorta.py:805:        return datetime.datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y-%m-%d %H:%M")
+.claude/hooks/scorta.py:918:        ora = datetime.datetime.now(ZoneInfo("Europe/Rome"))
+.claude/hooks/scorta.py:1207:        da = time.time()
+.claude/hooks/scorta.py:1218:        if ko["definitivo"] or time.time() - ko["da"] > ATTESA:
+.claude/hooks/scorta.py:1219:            minuti = int((time.time() - ko["da"]) // 60)
+.claude/hooks/scorta.py:1297:        if time.time() - os.path.getmtime(segno) < PAUSA_TOOL:
+.claude/hooks/spreco-token.py:100:        return datetime.datetime.now(ZoneInfo('Europe/Rome')).strftime('%Y-%m-%d')
+.claude/hooks/spreco-token.py:102:        return datetime.date.today().isoformat()
+.claude/hooks/titolo-giallo.py:213:        return datetime.datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m')
+.claude/hooks/turno-breve.py:47:            f.write(str(time.time()))
+.claude/hooks/turno-breve.py:65:    adesso = float(os.environ.get('TURNO_ORA') or time.time())

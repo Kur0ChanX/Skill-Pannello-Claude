@@ -1,0 +1,8 @@
+❓ DOMANDE
+
+**DOMANDA B451 🛑 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
+📌 A cosa serve: nel computer in cloud dove lavoro restano liberi meno di 2 GB su 252. Le prove del kit creano cartelle temporanee e non le tolgono: ce ne sono circa 30 mila. Senza spazio il giro di prove del ponte urgente può fermarsi a metà. Per toglierle serve cancellare cartelle intere, cosa che le regole mi vietano: mi serve il tuo sì. Non tocca niente di tuo: solo cartelle di prova, qui nel cloud.
+1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
+   👍 Pro: il disco si libera e non si riempie più. 👎 Contro: cambia un programma del kit, esce insieme al ponte.
+2 · No, aspetta
+   👍 Pro: guardi prima la proposta. 👎 Contro: il prossimo giro di prove può fermarsi per disco pieno.

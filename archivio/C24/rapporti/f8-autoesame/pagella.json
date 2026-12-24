@@ -1,0 +1,214 @@
+{
+ "pagella": 1,
+ "settimana": "2026-W52",
+ "giorno": "2026-12-24",
+ "giorni": 7,
+ "finestra": {
+  "da": "2026-12-17T00:32:08.674Z",
+  "a": "2026-12-24T00:32:08.674Z"
+ },
+ "registro_mb": 221.3,
+ "controlli": [
+  {
+   "controllo": "strumento negato:Bash",
+   "fermate": 58,
+   "rifare_usd": 5.0132,
+   "quasi_uguali": null,
+   "rumore_pct": null
+  },
+  {
+   "controllo": "fine turno piattaforma",
+   "fermate": 35,
+   "rifare_usd": 9.5397,
+   "quasi_uguali": 0,
+   "rumore_pct": 0.0
+  },
+  {
+   "controllo": "fine turno titolo-giallo.py",
+   "fermate": 33,
+   "rifare_usd": 7.2991,
+   "quasi_uguali": 0,
+   "rumore_pct": 0.0
+  },
+  {
+   "controllo": "strumento guardia",
+   "fermate": 32,
+   "rifare_usd": 5.0077,
+   "quasi_uguali": null,
+   "rumore_pct": null
+  },
+  {
+   "controllo": "fine turno domande-chiare.py",
+   "fermate": 29,
+   "rifare_usd": 3.9757,
+   "quasi_uguali": 0,
+   "rumore_pct": 0.0
+  },
+  {
+   "controllo": "fine turno notifiche-lette.py",
+   "fermate": 20,
+   "rifare_usd": 8.583,
+   "quasi_uguali": 1,
+   "rumore_pct": 5.0
+  },
+  {
+   "controllo": "fine turno da-solo.py",
+   "fermate": 18,
+   "rifare_usd": 2.8772,
+   "quasi_uguali": 0,
+   "rumore_pct": 0.0
+  },
+  {
+   "controllo": "strumento negato:mcp__claude-code-remote__set_session_title",
+   "fermate": 17,
+   "rifare_usd": 2.5402,
+   "quasi_uguali": null,
+   "rumore_pct": null
+  },
+  {
+   "controllo": "fine turno promesse.py",
+   "fermate": 15,
+   "rifare_usd": 3.436,
+   "quasi_uguali": 0,
+   "rumore_pct": 0.0
+  },
+  {
+   "controllo": "strumento negato:Read",
+   "fermate": 10,
+   "rifare_usd": 0.3931,
+   "quasi_uguali": null,
+   "rumore_pct": null
+  },
+  {
+   "controllo": "strumento negato:Agent",
+   "fermate": 7,
+   "rifare_usd": 1.412,
+   "quasi_uguali": null,
+   "rumore_pct": null
+  },
+  {
+   "controllo": "fine turno giri-fermi.py",
+   "fermate": 5,
+   "rifare_usd": 1.2908,
+   "quasi_uguali": 1,
+   "rumore_pct": 20.0
+  },
+  {
+   "controllo": "fine turno foto-chieste.py",
+   "fermate": 4,
+   "rifare_usd": 0.5746,
+   "quasi_uguali": 0,
+   "rumore_pct": 0.0
+  },
+  {
+   "controllo": "fine turno lingua-check.py",
+   "fermate": 2,
+   "rifare_usd": 0.4882,
+   "quasi_uguali": 0,
+   "rumore_pct": 0.0
+  },
+  {
+   "controllo": "strumento negato:SendUserFile",
+   "fermate": 2,
+   "rifare_usd": 0.1663,
+   "quasi_uguali": null,
+   "rumore_pct": null
+  },
+  {
+   "controllo": "strumento negato:mcp__claude-code-remote__request_credential",
+   "fermate": 1,
+   "rifare_usd": 0.1111,
+   "quasi_uguali": null,
+   "rumore_pct": null
+  }
+ ],
+ "fermate": 288,
+ "rumore_pct": 1.2,
+ "rifare_usd": 52.7079,
+ "aiutanti": {
+  "quanti": 109,
+  "usd": 348.3137082449999,
+  "per_motore": {
+   "fable": {
+    "chiamate": 700,
+    "usd": 154.71513739999992
+   },
+   "opus": {
+    "chiamate": 1341,
+    "usd": 89.46580319999995
+   },
+   "claude-opus-5-6": {
+    "chiamate": 538,
+    "usd": 88.0823204
+   },
+   "sonnet": {
+    "chiamate": 400,
+    "usd": 10.363878700000003
+   },
+   "claude-sonnet-5-6": {
+    "chiamate": 75,
+    "usd": 2.962068100000001
+   },
+   "claude-opus-4-8": {
+    "chiamate": 11,
+    "usd": 2.70144525
+   },
+   "haiku": {
+    "chiamate": 6,
+    "usd": 0.023055195
+   }
+  },
+  "senza_prezzo": {}
+ },
+ "chat_senza_prezzo": 0,
+ "errori": {
+  "tornati": 3,
+  "per_sigla": {
+   "E11": 1,
+   "E36": 1,
+   "E42": 1
+  },
+  "in_tutto": {
+   "E11": 1,
+   "E33": 1,
+   "E36": 1,
+   "E42": 1
+  },
+  "da_alzare": []
+ },
+ "giorni_veri": 5.5,
+ "prima": {
+  "settimana": "2026-W51",
+  "giorno": "2026-12-19",
+  "giorni": 7,
+  "fermate": 43,
+  "rumore_pct": 0.0,
+  "rifare_usd": 10.4028,
+  "controlli": {
+   "fine turno notifiche-lette.py": 8,
+   "fine turno titolo-giallo.py": 8,
+   "fine turno promesse.py": 6,
+   "fine turno piattaforma": 4,
+   "strumento guardia": 4,
+   "strumento negato:mcp__claude-code-remote__set_session_title": 4,
+   "strumento negato:Bash": 4,
+   "fine turno domande-chiare.py": 3,
+   "strumento negato:mcp__claude-code-remote__request_credential": 1,
+   "strumento negato:Read": 1
+  },
+  "errori_tornati": 7,
+  "errori_da_alzare": [
+   "E20"
+  ],
+  "aiutanti_usd": 203.5442,
+  "aiutanti_per_motore": {
+   "fable": 138.9562,
+   "opus": 60.7621,
+   "sonnet": 3.8029,
+   "haiku": 0.0231
+  },
+  "senza_prezzo": 11,
+  "giorni_veri": 1.0
+ },
+ "storia": "aggiornata"
+}
