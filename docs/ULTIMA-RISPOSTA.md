@@ -1,9 +1,10 @@
-# Ultima risposta di Claude (24/12/2026 13:53 ora italiana)
+# Ultima risposta di Claude (24/12/2026 14:13 ora italiana)
 
-Ho capito: è l'esito del messaggio A.
+Ho capito: il video è l'esito di B, C e D, e vuoi più agenti Opus Extra, con correzioni dalla radice.
 
-✅ **FATTO: messaggio A riuscito a metà**
-- **Giusto:** ha preso l'aggiunta mentre lavorava. Le tre risposte sono esatte: 184 righe, 149 e 322 controlli.
-- **Giusto:** la B453 è uscita intera una volta sola.
-- **Difetto nuovo:** finito il messaggio, ne ha scritto un altro («Niente sveglia… Cercato… LAVORO FINITO») ripetendo i risultati.
-- **La causa, letta nel codice:** il modo «da solo» lascia ferma la chat solo se c'è una domanda **nuova**. La B453 era riproposta, quindi l'ha obbligata a scrivere ancora. Devo ancora rifare il guasto e correggerlo: …
+✅ **FATTO**
+- **Agenti:** quando me l'hai chiesto non ne avevo accesi. Adesso sono tre, tutti Opus Extra:
+  1. uno giudica le risposte del video e ricontrolla in rete i costi di Opus e Fable;
+  2. uno cerca la correzione dalla radice, senza pezze;
+  3. uno, quello che ho scelto io, lavora sulle due prove rosse del Kit 128.
+- **B, C e D riusciti:** in B la chat mi ha scritto da sola e ti ha riportato la risposta. In C ha capito che «2 cose» non era una scelta. In D ha dato un consiglio con …
