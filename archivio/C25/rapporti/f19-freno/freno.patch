@@ -1,0 +1,432 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index 924abaac..e8086262 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -1050,6 +1050,23 @@ def pagella_settimana():
+     return "📊 Pagella della settimana: python3 -I tools/registro.py pagella"
+ 
+ 
++def freno():
++    """C25 (B453): dopo due settimane di «caos» di fila (ultima riga della storia della pagella, la scrive registro.py) la chat della
++    CASA del kit legge una riga per 7 giorni. Avviso, non blocco. Progetto ospite, dato mancante o rotto: ''."""
++    if not os.path.isfile(os.path.join(CWD or ".", "casa", "elenco.txt")):
++        return ""
++    try:
++        with open(os.path.join(CWD or ".", "docs", "misure", "pagella-storia.jsonl"), encoding="utf-8") as f:
++            ultima = json.loads([r for r in f if r.strip()][-1])
++        dal = datetime.date.fromisoformat(ultima["giorno"])
++        if ultima["bilancio"]["caos_di_fila"] is not True or not 0 <= (oggi_italiano() - dal).days < 7:
++            return ""
++    except (OSError, ValueError, LookupError, TypeError):
++        return ""
++    return (f"🧹 FRENO DEL KIT (due settimane di «caos» di fila, pagella del {dal:%d/%m}): fino al {dal + datetime.timedelta(days=6):%d/%m} nel kit solo "
++            "togliere, unire e correggere guasti; niente controlli, regole o funzioni nuove. È un avviso: se Mario chiede altro, vince lui.")
++
++
+ def ripeti_avvio():
+     """F38: all'avvio la stessa riga di `--aspettano` (stesso segno del giorno), col rimando a «Domande scadute»."""
+     prima = aspettano_te("", 3).split("\n", 1)[0]
+@@ -1415,6 +1432,7 @@ if __name__ == "__main__":
+                        fase("piano di lavoro", piano_di_lavoro, mia, riavvio),
+                        fase("risposte dell'Atlante", risposte_atlante)]
+         avvisi.append(fase("pagella", pagella_settimana))  # C19 T5 P2: una volta a settimana, solo il comando
++        avvisi.append(freno())  # C25
+         avvisi.append(fase("difetti dei giri", riga_difetti, difetti))
+         avvisi.insert(0, frase) if riavvio else avvisi.append(frase)
+         if riavvio:  # C6 01-3: le frasi fisse già dette in questa sessione non si ripetono, resta il rimando
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index f59c1314..3dd0e38b 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -19,8 +19,8 @@ Due modi, memoria PER SESSIONE in <git>/.git/da-solo/<session_id>.json:
+               studio … vai avanti da solo» e «continua da solo, riesci a finire entro le 14?» = acceso (fino alle 14).
+       il resto (richiesta nuova, risposta a una scelta, «ok», aggiunte)               → resta com'è (B14 = 2)
+       Conta l'ULTIMO comando del messaggio: «pausa pranzo, continua da solo» = acceso.
+-      Acceso: ricorda la sveglia con una riga di contesto; con lavori in sottofondo ancora aperti (stessa regola
+-      dello Stop) dice invece che la sveglia non serve (C19 T1bis P8).
++      Acceso: ricorda la sveglia, o che non serve con lavori in sottofondo aperti (stessa regola dello Stop, C19 T1bis P8),
++      solo quando cambia qualcosa (`cosa_dire`, C25), non a ogni messaggio; se la chat la dimentica, la chiede lo Stop.
+   stop (Stop): acceso e nessuna sveglia in questo turno → ferma la fine del turno UNA volta e chiede la sveglia.
+       Regola di Mario del 21/12 («sempre alla fine della chat, se c'è una domanda, non continuare … così almeno
+       non si perdono domande»; prima, dal 19/12, solo la 🛑 fermava): non chiede niente se l'ultimo messaggio ha un
+@@ -287,7 +287,7 @@ def voce_del_piano(dati):
+ 
+ def chi_lo_vuole(s):
+     """Perché il modo è acceso: il piano di lavoro, o l'ordine di Mario con le sue parole."""
+-    return "dal piano di lavoro" if s.get("dal_piano") else f"Mario: «{s.get('frase', '')[:50]}»"
++    return f"dal piano di lavoro: {ORE_BASE} ore dall'ultimo messaggio di Mario" if s.get("dal_piano") else f"Mario: «{s.get('frase', '')[:50]}»"
+ 
+ 
+ PIANO_FINITO = re.compile(r"piano finito|restano solo cose tue", re.I)
+@@ -365,6 +365,34 @@ def in_sottofondo(dati, s, ora, p=""):
+     return len(vivi)
+ 
+ 
++def riassunta(dati, s):
++    """→ (la chat si è riassunta dopo l'ultima nota?, fin dove arriva adesso il registro). Legge solo la parte nuova."""
++    try:
++        with open(dati["transcript_path"], "rb") as h:
++            fine = h.seek(0, 2)
++            h.seek(min(s.get("registro") or fine, fine))
++            return b'"compact_boundary"' in h.read(), fine
++    except (KeyError, OSError, TypeError):
++        return False, None
++
++
++def cosa_dire(s, n, ora, aperti, p, riassunto):
++    """C25 (B453, 24/12): la nota esce solo quando cambia qualcosa. s = memoria di prima, n = di adesso. → (quale nota, cosa sa la chat):
++    «intera» acceso, ora di fine spostata da Mario, prima volta dopo un riassunto · «breve» cambia se la sveglia serve (primo lavoro in
++    sottofondo, finito l'ultimo, fine di una pausa) · «spento» · '' niente di nuovo: il numero dei lavori aperti e l'ora che scorre da sola
++    (acceso dal piano) sono ripetizione. `detto` = [fine, lavori in sottofondo sì/no] dell'ultima nota."""
++    detto = s.get("detto") or []
++    if n.get("in_attesa"):
++        return "", detto
++    if not acceso(n, ora):
++        return "spento" if detto else "", []
++    stato = ["piano" if n.get("dal_piano") else n["fino"], bool(aperti)]
++    if riassunto or detto[:1] != stato[:1]:
++        return "intera", stato
++    finito_l_ultimo = not aperti and id_finito(p) in (s.get("aperti") or {})
++    return "breve" if detto != stato or finito_l_ultimo or s.get("in_attesa") else "", stato
++
++
+ def solo_codice(dati):
+     """Mario ha scritto solo il codice di una domanda («B400»): la chat gliela rifà, dal testo già
+     scritto (domanda_codice.py). True = messaggio già servito: il modo «da solo» non lo conta."""
+@@ -450,30 +478,29 @@ def su_prompt(dati):
+         return 0
+     giorno = cose_aperte(dati, "del_giorno")
+     n = applica(s, p if p.strip() else "ok", ora)  # foto sola: è Mario (difetto H)
+-    if n is not s:
+-        scrivi(f, n)
+     aperti = in_sottofondo(dati, n, ora, p)
+-    if SISTEMA.match(p):  # G1 (C19, 22/12): notifica o avviso, non parole di Mario: una riga, il testo intero l'ha già letto
+-        breve = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))}: "
+-                 + (f"{aperti} lavori in sottofondo ancora aperti, niente sveglia." if aperti
+-                    else "metti la sveglia prima del messaggio finale.")) if acceso(n, ora) and not n.get("in_attesa") else ""
+-        if breve or giorno:
+-            di(*[x for x in (breve, giorno) if x])
+-        return 0
+-    if acceso(n, ora) and not n.get("in_attesa") and aperti:  # C19 T1bis P8 (F3): come lo Stop, niente sveglia
+-        testo = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
+-                 f"{aperti} lavori in sottofondo ancora aperti (aiutanti o comandi): niente sveglia finché "
+-                 f"non finiscono, la loro notifica fa ripartire il turno. Domande di Mario, ❓ e 👉 restano in "
+-                 f"sospeso: vai avanti col lavoro che non ne dipende.")
+-        di(testo, giorno)
+-    elif acceso(n, ora) and not n.get("in_attesa"):
+-        testo = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
+-                 f"Finito un pezzo: PRIMA del messaggio finale metti la sveglia "
+-                 f"(send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»). Vale anche se Mario ti chiede "
+-                 f"qualcosa (rispondi e continui) e se gli lasci un 👉 DA FARE TU (resta in sospeso). Niente sveglia solo "
+-                 f"se nel messaggio finale fai TU una domanda a lui (❓ DOMANDE o 🛑: va per ultima, dopo tutto il lavoro "
+-                 f"che non ne dipende) o se scrivi «LAVORO FINITO» nell'ultima riga.")
+-        di(testo, giorno)
++    riassunto, registro = riassunta(dati, s)
++    quale, detto = cosa_dire(s, n, ora, aperti, p, riassunto)
++    if n is not s or quale:
++        scrivi(f, dict(n, detto=detto, registro=registro))
++    if quale == "spento":
++        di(f"{SEGNO} spento ({'tetto o scadenza' if n.get('attivo') else n.get('spento') or 'tetto o scadenza'}).", giorno)
++    elif quale == "breve":
++        di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))}: "
++           + (f"{aperti} lavori in sottofondo ancora aperti, niente sveglia." if aperti
++              else "metti la sveglia (send_later, delay_minutes 1) prima del messaggio finale."), giorno)
++    elif quale and aperti:  # C19 T1bis P8 (F3): come lo Stop, niente sveglia
++        di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
++           f"{aperti} lavori in sottofondo ancora aperti (aiutanti o comandi): niente sveglia finché "
++           f"non finiscono, la loro notifica fa ripartire il turno. Domande di Mario, ❓ e 👉 restano in "
++           f"sospeso: vai avanti col lavoro che non ne dipende.", giorno)
++    elif quale:
++        di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
++           f"Finito un pezzo: PRIMA del messaggio finale metti la sveglia "
++           f"(send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»). Vale anche se Mario ti chiede "
++           f"qualcosa (rispondi e continui) e se gli lasci un 👉 DA FARE TU (resta in sospeso). Niente sveglia solo "
++           f"se nel messaggio finale fai TU una domanda a lui (❓ DOMANDE o 🛑: va per ultima, dopo tutto il lavoro "
++           f"che non ne dipende) o se scrivi «LAVORO FINITO» nell'ultima riga.", giorno)
+     elif giorno:
+         di(giorno)
+     return 0
+diff --git a/tools/giro-momento-da-solo.py b/tools/giro-momento-da-solo.py
+index d9c97899..9abbf062 100644
+--- a/tools/giro-momento-da-solo.py
++++ b/tools/giro-momento-da-solo.py
+@@ -117,7 +117,7 @@ def ordine(n):
+         n.vuole(f'ripartenza per la voce {k}', detto, 'ripartenza 1 di', VOCI[k - 1])  # Mario ha scritto: il conto riparte
+         n.fatta(k)
+         if k < 3:
+-            n.vuole('una domanda di Mario non lo spegne', n.comincia('Ma il giallo dove si vede?'), 'acceso fino alle')
++            n.tace('una domanda di Mario non cambia niente', n.comincia('Ma il giallo dove si vede?'))
+             n.vuole(f'finita la voce {k}', n.finisce(), VOCI[k])
+             n.tace('fine con la sveglia', n.finisce(sveglia=True))
+         else:
+@@ -160,7 +160,7 @@ def per_ultima(n):
+ def ferma(n):
+     n.tace('fine con la sveglia', n.finisce(sveglia=True))
+     n.dopo(1)
+-    n.tace('«ferma»', n.comincia('ferma'))
++    n.vuole('«ferma»', n.comincia('ferma'), 'spento (FERMA)')
+     n.tace('dopo «ferma», con voci libere', n.finisce('Mi fermo.'))
+     n.vuole('la sveglia già partita', n.suona(1), 'CHIUSO')
+     n.tace('dopo la sveglia già partita', n.finisce())
+@@ -215,6 +215,8 @@ def riassunto(n):
+     n.vuole('dopo il riassunto', n.finisce(), 'manca la sveglia', VOCI[0])
+     n.tace('fine con la sveglia', n.finisce(sveglia=True))
+     n.vuole('la ripartenza dopo', n.suona(), 'ripartenza 2 di', VOCI[0])
++    n.vuole('il primo messaggio dopo il riassunto', n.comincia('Ma il giallo dove si vede?'), 'acceso fino alle')
++    n.tace('il secondo messaggio dopo il riassunto', n.comincia('E il verde?'))
+ 
+ 
+ def contenitore(n):
+diff --git a/tools/registro.py b/tools/registro.py
+index 89162dd4..d6eed853 100644
+--- a/tools/registro.py
++++ b/tools/registro.py
+@@ -1426,7 +1426,8 @@ def righe_bilancio(E, prima):
+     peso_v, comune = B['variazioni'].get('peso'), B.get('giorni_in_comune')
+     peso = lambda k, unita: n(B['peso'][k], PP.get(k), ' ' + unita) if B['peso'][k] != PP.get(k, B['peso'][k]) else f"{B['peso'][k]} {unita}"
+     return [f"Bilancio del kit · settimana {E['settimana']}: {B['verdetto']}"
+-            + (f" (rispetto a {prima['settimana']}" + (f", {comune} giorni in comune: confronto debole" if comune else '') + ')' if PB else ''),
++            + (f" (rispetto a {prima['settimana']}" + (f", {comune} giorni in comune: confronto debole" if comune else '') + ')' if PB else '')
++            + (" · è ora di decidere sull'esaminatore (il tetto di spesa lo sceglie Mario)" if comune == 0 and B['verdetto'] in ('fermo', 'caos') else ''),
+             f"due settimane di caos di fila: {'sì' if B['caos_di_fila'] else 'no'}",
+             f"1 avvisi a Mario (turni chiusi con «⚠️ ATTENZIONE»): {n(B['avvisi'], None)}"
+             + (f" · al giorno {n(giorno(B['avvisi'], g), giorno(PB.get('avvisi'), gp))}" if B['avvisi'] is not None and g else ''),
+@@ -1504,7 +1505,7 @@ def riga_pagella(E):
+             'aiutanti_per_motore': {m: round(x['usd'], 4) for m, x in A.get('per_motore', {}).items()},
+             'senza_prezzo': sum(A.get('senza_prezzo', {}).values()) if A else None,
+             'bilancio': {k: x for k, x in E['bilancio'].items()
+-                         if k not in ('variazioni', 'caos_di_fila', 'giorni_in_comune', 'rilavoro_senza')}}
++                         if k not in ('variazioni', 'giorni_in_comune', 'rilavoro_senza')}}
+ 
+ 
+ def storia_pagella(E, scrivi_riga):
+diff --git a/tools/test-aperte.py b/tools/test-aperte.py
+index fba6dd96..f84b0ff2 100644
+--- a/tools/test-aperte.py
++++ b/tools/test-aperte.py
+@@ -150,8 +150,7 @@ with tempfile.TemporaryDirectory() as d:
+     controlla('CONTROLLO DI CHIUSURA' in n and 'B7' in n, '«aperte» come primo messaggio del giorno: lista e buchi insieme')
+     controlla('CONTROLLO DI CHIUSURA' not in manda('aperte', '2026-12-27'), 'i buchi una volta sola al giorno')
+     controlla('send_later' not in manda('aperte', '2026-12-27'), 'chat ferma: niente sveglia')
+-    manda('continua da solo', '2026-12-27')
+-    n = manda('ecco', '2026-12-28')
++    n = manda('continua da solo', '2026-12-28')  # C25: la nota esce quando il modo si accende, non a ogni messaggio
+     controlla('CONTROLLO DI CHIUSURA' in n and 'send_later' in n, 'col modo «da solo» acceso escono tutti e due gli avvisi')
+     controlla('send_later' in manda('aperte', '2026-12-28'), '«aperte» non ferma chi lavora da solo')
+     os.remove(os.path.join(d, 'docs', 'DA-FARE.md'))
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index da07265a..d9a4332c 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -446,6 +446,37 @@ with tempfile.TemporaryDirectory() as tmp:
+     av.CWD = vecchio
+     os.environ.pop("AVVIO_OGGI")
+ 
++# C25 (B453 = 1): dopo «due settimane di caos di fila» l'avvio della CASA del kit dice una riga, per 7 giorni, poi tace da sé.
++with tempfile.TemporaryDirectory() as tmp:
++    fre = getattr(av, "freno", None)
++    controlla(fre is not None and "avvisi.append(freno())" in open(HOOK, encoding="utf-8").read(), "C25: avvio-check.py ha freno() e l'avvio la chiama")
++    vecchio = av.CWD
++    av.CWD = tmp
++    riga_p = lambda sett, giorno, **b: json.dumps({"settimana": sett, "giorno": giorno, "bilancio": b}) + "\n"
++    CAOS2 = riga_p("2027-W01", "2027-01-04", verdetto="caos", caos_di_fila=False) + riga_p("2027-W02", "2027-01-11", verdetto="caos", caos_di_fila=True)
++
++    def freno_il(oggi, storia=CAOS2):
++        os.environ["AVVIO_OGGI"] = oggi
++        with open(os.path.join(tmp, "docs", "misure", "pagella-storia.jsonl"), "w", encoding="utf-8") as f:
++            f.write(storia)
++        return fre() if fre else "manca freno()"
++    os.makedirs(os.path.join(tmp, "docs", "misure"))
++    controlla(freno_il("2027-01-11") == "", "C25 freno: progetto ospite (senza casa/elenco.txt) → silenzio")
++    os.makedirs(os.path.join(tmp, "casa"))
++    open(os.path.join(tmp, "casa", "elenco.txt"), "w").close()
++    r = freno_il("2027-01-11")
++    controlla("FRENO" in r and "togliere, unire e correggere guasti" in r and "fino al 17/01" in r and "\n" not in r, "C25 freno: nella casa una riga, con la data di fine: " + r)
++    controlla(freno_il("2027-01-17") == r and freno_il("2027-01-18") == "" and freno_il("2027-01-10") == "", "C25 freno: 7 giorni, poi finisce da solo")
++    controlla(freno_il("2027-01-19", CAOS2 + riga_p("2027-W03", "2027-01-18", verdetto="fermo", caos_di_fila=False)) == ""
++              and freno_il("2027-01-05", CAOS2.split("\n")[0] + "\n") == "", "C25 freno: una settimana sola di caos, o la pagella dopo che non è caos → niente")
++    controlla([freno_il("2027-01-11", s) for s in ("", "\n", CAOS2 + "{rotta\n", '{"settimana": "2027-W02", "giorno": "2027-01-11"}\n', '[1]\n',
++                                                 riga_p("2027-W02", None, caos_di_fila=True), riga_p("2027-W02", "2027-01-11", verdetto="caos"))] == [""] * 7,
++              "C25 freno: dato mancante o rotto (anche una riga di prima del bilancio) → niente freno")
++    os.remove(os.path.join(tmp, "docs", "misure", "pagella-storia.jsonl"))
++    controlla((fre() if fre else "x") == "", "C25 freno: senza storia della pagella → niente")
++    av.CWD = vecchio
++    os.environ.pop("AVVIO_OGGI")
++
+ # C518 (Bacheca 2): le risposte di Mario dall'Atlante (📌 Bacheca, 👁, idee) a ogni avvio; senza lo script o senza
+ # risposte niente riga; lunghe: tagliate col rimando al comando intero.
+ with tempfile.TemporaryDirectory() as tmp:
+diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
+index b4278cbc..f0e891f9 100644
+--- a/tools/test-da-solo.py
++++ b/tools/test-da-solo.py
+@@ -337,7 +337,7 @@ conta("6 attesa", "«Cercato:» troppo corta: chiede (20/12)",
+ # 7 · promemoria all'inizio del turno
+ c = Chat()
+ conta("7 promemoria", "ordine: riga con la sveglia", "send_later" in c.mario(ON))
+-conta("7 promemoria", "«ferma»: nessuna riga", c.mario("ferma", 2) == "")
++conta("7 promemoria", "«ferma»: una riga, il modo è spento", "spento (FERMA)" in c.mario("ferma", 2))
+ conta("7 promemoria", "aiutante: nessuna riga", Chat().mario(ON, agent="a1") == "")
+ def contesto_valido(out):
+     try:
+@@ -380,15 +380,66 @@ conta("7 promemoria", "P8 · arriva la fine dell'aiutante: la riga torna a dire
+       "metti la sveglia" in run("prompt", {"prompt": fine("Z"), "cwd": c.cwd, "session_id": c.sid}, 7))
+ # C19 G1 (22/12): 182 volte in un giorno il testo lungo a ogni notifica o avviso; ora solo ai messaggi veri di Mario
+ g1 = Chat(); lungo = g1.mario(ON)
++lancio(g1, "Q", IN_SFONDO).aggiungi(riga("claude", "Lanciato.")).stop(2)
+ corto = run("prompt", {"prompt": fine("Q"), "cwd": g1.cwd, "session_id": g1.sid}, 3)
+-conta("7 promemoria", "G1 · notifica di un lavoro finito: una riga corta, meno di 160 caratteri di testo",
++conta("7 promemoria", "G1 · finito l'ultimo lavoro in sottofondo: una riga corta, meno di 160 caratteri di testo",
+       contesto_valido(corto) and "metti la sveglia" in corto and len(json.loads(corto)["hookSpecificOutput"]["additionalContext"]) < 160)
+ conta("7 promemoria", "G1 · messaggio di Mario: il testo intero, con chi domanda a chi",
+       "se Mario ti chiede" in lungo and "se nel messaggio finale fai TU una domanda a lui" in lungo and "LAVORO FINITO" in lungo)
+ conta("7 promemoria", "G1 · avviso di sistema a modo spento: zitto",
+       run("prompt", {"prompt": fine("Q"), "cwd": Chat().cwd, "session_id": "mai-vista"}, 3).strip() == "")
++c = Chat(); c.mario(ON); lancio(c, "Z", IN_SFONDO).aggiungi(riga("claude", "Lanciato Z.")).stop(2); c.mario("poi la pagina", 5)
+ conta("7 promemoria", "P8 · background_tasks vuoto (campo del motore) vince sulla memoria: «metti la sveglia»",
+       "metti la sveglia" in run("prompt", {"prompt": "ok", "cwd": c.cwd, "session_id": c.sid, "background_tasks": []}, 8))
++# C25 (B453 = 1, «prova del senza»): la nota esce quando CAMBIA qualcosa, non a ogni messaggio (519 volte in 5 giorni, 24/12)
++G14 = "14 solo se cambia"
++
++
++def detto_a(c, testo, minuto, **k):
++    """La nota che la chat legge a quel messaggio, senza passare dal registro finto."""
++    out = run("prompt", {"prompt": testo, "cwd": c.cwd, "session_id": c.sid, **k}, minuto)
++    return json.loads(out)["hookSpecificOutput"]["additionalContext"] if out else ""
++
++
++def lavora(c, *righe, testo="Fatto."):
++    return c.aggiungi(riga("strumento"), riga("risultato"), *righe, riga("claude", testo))
++
++
++INTERA = "se Mario ti chiede"
++SVEGLIA_MESSA = riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="s5")
++c = Chat()
++conta(G14, "acceso: la nota intera", INTERA in detto_a(c, ON, 0))
++conta(G14, "poi tace: richiesta nuova, domanda, «ok», avviso, fine di un lavoro che non conosce",
++      [detto_a(c, t, m) for m, t in enumerate(("aggiungi il logo", "hai finito?", "ok", fine("mai-visto"), "<system-reminder>x</system-reminder>"), 1)] == [""] * 5)
++conta(G14, "… e il comportamento è lo stesso: lo Stop chiede ancora la sveglia", lavora(c, riga("mario", "ok", ts=ora(6))).stop(7) and "manca la sveglia" in c.ultimo)
++r = detto_a(c, "continua da solo fino alle 14", 8)
++conta(G14, "ora di fine spostata da Mario: la dice, con l'ora nuova", INTERA in r and "fino alle 14:00" in r)
++conta(G14, "la stessa ora ridetta: tace", detto_a(c, "ok, fino alle 14", 9) == "")
++conta(G14, "spento: una riga sola, poi tace", detto_a(c, "ferma", 10) == "Modo «da solo» spento (FERMA)." and detto_a(c, "che ore sono?", 11) == "")
++conta(G14, "riacceso: di nuovo intera", INTERA in detto_a(c, ON, 12))
++conta(G14, "scaduta l'ora: lo dice una volta", detto_a(c, "come va?", 60 * 13) == "Modo «da solo» spento (tetto)." and detto_a(c, "ok", 60 * 13 + 1) == "")
++c = Chat(); c.mario(ON); lancio(c, "A1", IN_SFONDO); lancio(c, "A2", IN_SFONDO.replace("bnu4sxqem", "baltro")).aggiungi(riga("claude", "Lanciati.")).stop(2)
++r = [detto_a(c, "poi la pagina", 3), detto_a(c, "e il logo", 4), detto_a(c, fine("A1"), 5)]
++conta(G14, "lavori in sottofondo: «niente sveglia» la prima volta, non a ogni messaggio né a ogni lavoro che finisce",
++      "2 lavori in sottofondo ancora aperti, niente sveglia" in r[0] and INTERA not in r[0] and r[1:] == ["", ""])
++lavora(c, riga("fine-aiutante", tid="A1")).stop(6)
++r = [detto_a(c, fine("A2"), 7)]
++lavora(c, riga("fine-aiutante", tid="A2"), SVEGLIA_MESSA).stop(8)
++r.append(detto_a(c, "ok", 9))
++conta(G14, "finito l'ultimo: «metti la sveglia» con lo strumento da usare, una volta", "metti la sveglia" in r[0] and "send_later" in r[0] and r[1] == "")
++c = Chat(); c.mario(ON); lavora(c, testo="❓ DOMANDE\n**DOMANDA B2**\n1 sì\n2 no").stop(2)
++r = [detto_a(c, "<system-reminder>x</system-reminder>", 3), detto_a(c, "B2 1", 4), detto_a(c, "ok", 5)]
++conta(G14, "fine di una pausa (Mario ha risposto): riga corta, una volta", r[0] == r[2] == "" and "metti la sveglia" in r[1] and INTERA not in r[1])
++c = Chat(); c.mario(ON); lavora(c).stop(1)
++REG = {"transcript_path": c.p}
++r = [detto_a(c, "ok", 2, **REG), detto_a(c, "ok", 3, **REG)]
++with open(c.p, "a", encoding="utf-8") as h:
++    h.write(json.dumps({"type": "user", "message": {"content": 'cito "subtype":"compact_boundary" e basta'}}) + "\n")
++r.append(detto_a(c, "ok", 4, **REG))
++with open(c.p, "a", encoding="utf-8") as h:
++    h.write(json.dumps({"type": "system", "subtype": "compact_boundary"}) + "\n" + json.dumps(riga("claude", "Riparto.")) + "\n")
++r += [detto_a(c, NOTIFICA, 5, **REG), detto_a(c, "<system-reminder>x</system-reminder>", 6, **REG), detto_a(c, "ok", 7, **REG)]
++conta(G14, "dopo un riassunto: intera, una volta, anche a un avviso; un riassunto citato non conta", r[:3] == ["", "", ""] and "ripartenza 1 di" in r[3] and INTERA in r[4] and r[5] == "")
+ # 9 · secondo sguardo (analista 14/12, difetti A-I)
+ META = lambda t: {"type": "user", "isMeta": True, "message": {"role": "user", "content": "Stop hook feedback: " + t}}
+ RISULTATO = lambda tid, testo, err=False: {"type": "user", "message": {"role": "user", "content": [
+@@ -525,7 +576,7 @@ G10 = "10 regola 19/12"
+ c = Chat(); c.mario(ON)
+ out = c.mario("a che punto sei?", 5)
+ c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Sono al passo 3; continuo col 4."))
+-conta(G10, "domanda di Mario col modo acceso: riga «acceso» e a fine turno chiede", "acceso" in out and c.stop(8) is True)
++conta(G10, "domanda di Mario col modo acceso: niente di cambiato, nessuna nota (C25), e a fine turno chiede", out == "" and c.stop(8) is True)
+ conta(G10, "❓ DOMANDE normale a fine turno: niente sveglia (Mario 21/12)", caso([M(ON)], fine="✅ FATTO\nx" + C +
+       "❓ DOMANDE\n**DOMANDA B20** · a cosa serve: scegliere il colore\n1. blu (consiglio)\n2. verde") is False)
+ conta(G10, "❓ **DOMANDE** in grassetto a fine turno: niente sveglia", caso([M(ON)], fine="✅ FATTO\nx" + C +
+@@ -716,6 +767,10 @@ conta(G13, "senza ordine riparte dal piano", "metti il logo nuovo" in rinasce(co
+ conta(G13, "il registro di un'altra chat non conta", rinasce(lavorato(ON), sid="S2", file_di="S1")[1] == "")
+ c = lavorato()
+ conta(G13, "chat senza messaggi di Mario: silenzio", rinasce(c)[1] == "")
++c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto.")); c.stop(3)
++r = [detto_a(c, "e il titolo?", 30), detto_a(c, "metti il blu", 60)]
++conta(G14, "acceso dal piano: l'ora scorre a ogni messaggio di Mario, non l'ha spostata lui: la nota lo dice una volta, poi tace",
++      "dal piano di lavoro: 12 ore dall'ultimo messaggio di Mario" in r[0] and r[1] == "")
+ 
+ tutto = True
+ for g, v in gruppi.items():
+diff --git a/tools/test-giro-da-solo.py b/tools/test-giro-da-solo.py
+index 313cff1a..30dbee3b 100644
+--- a/tools/test-giro-da-solo.py
++++ b/tools/test-giro-da-solo.py
+@@ -24,10 +24,12 @@ CASI = [
+     (SOLO, 'spento alla fine del turno', senza(r'da-solo\.py" stop|da-solo\.py"; '), 'fine senza sveglia', ('ordine e tre voci',)),
+     guasto('piano ignorato', 'return r.stdout.strip() if r.returncode == 0 else None', 'return None', 'il piano accende da solo', 'senza ordine'),
+     guasto('domanda subito', 'and (decisiva(testi) or domanda_nuova(testi[-1])):', 'and False:', 'domanda con una voce libera', 'domanda per ultima'),
+-    guasto('«ferma» non sentito', 's.update(attivo=False, spento=tipo, frase', 's.update(attivo=True, spento=tipo, frase', '«ferma»: invece dice', 'ferma'),
++    guasto('«ferma» non sentito', 's.update(attivo=False, spento=tipo, frase', 's.update(attivo=True, spento=tipo, frase', '«ferma»: manca', 'ferma'),
+     guasto('tetto in silenzio', 'and not s.get("tetto_detto") and data', 'and False and data', 'dopo 12 ore, la fine', 'tetto delle ore'),
+     guasto('tetto dei giri tolto', '        s["giri"], s["contato"] = s.get("giri", 0) + 1, chiave', '        pass', 'fine dell\'ultima', 'tetto dei giri'),
+     guasto('sottofondo non visto', 'aperti.update(lanci)', 'pass', 'in sottofondo', 'lavoro in sottofondo'),
++    guasto('nota ripetuta a ogni messaggio', 'detto = s.get("detto") or []', 'detto = []', 'non cambia niente: invece dice', 'ordine e tre voci'),
++    guasto('riassunto non visto', 'b\'"compact_boundary"\' in h.read()', 'False', 'il primo messaggio dopo il riassunto', 'riassunto a metà'),
+     guasto('ferma due volte', 'secondo = bool(dati.get("stop_hook_active"))', 'secondo = False', 'fermato due volte di fila', 'senza ordine'),
+ ]
+ if os.path.isfile(os.path.join(m.RADICE, '.claude', 'hooks', 'da-solo.py')):
+diff --git a/tools/test-registro.py b/tools/test-registro.py
+index c0f943c2..0517f2aa 100644
+--- a/tools/test-registro.py
++++ b/tools/test-registro.py
+@@ -684,14 +684,14 @@ controlla(BB.get("verdetto") == "prima misura" and BB.get("caos_di_fila") is Fal
+ # 2 · la riga della storia e la settimana dopo; una riga vecchia senza i campi nuovi si legge ancora
+ with open(F_STORIA, encoding="utf-8") as f:
+     riga_b = json.loads(f.read())
+-NUOVI = {"avvisi", "errori_nuovi", "peso", "cambi", "ritoccati", "rilavoro_pct", "uscite", "annullati", "verdetto"}
++NUOVI = {"avvisi", "errori_nuovi", "peso", "cambi", "ritoccati", "rilavoro_pct", "uscite", "annullati", "verdetto", "caos_di_fila"}
+ controlla(set(riga_b.get("bilancio") or {}) == NUOVI and riga_b["fermate"] == 1 and "errori_tornati" in riga_b,
+           "C25 storia: i campi nuovi accanto a quelli di prima", riga_b)
+ VECCHIA = {k: v for k, v in riga_b.items() if k != "bilancio"}
+ VECCHIA.update(settimana="2026-W51", errori_tornati=9)
+ scrivi_storia(VECCHIA)
+ testo_b = pagella_b()
+-controlla("Bilancio del kit · settimana 2026-W52: prima misura" in testo_b and "errori tornati 1 ▼ (9)" in testo_b.split("Bilancio")[-1],
++controlla("Bilancio del kit · settimana 2026-W52: prima misura\n" in testo_b and "errori tornati 1 ▼ (9)" in testo_b.split("Bilancio")[-1],
+           "C25: riga vecchia senza bilancio → si legge, freccia dove c'è il dato, prima misura", testo_b)
+ 
+ 
+@@ -709,6 +709,9 @@ def settimana_prima(verdetto="fermo", settimana="2026-W51", tornati=2, giorni_fa
+ scrivi_storia(settimana_prima(avvisi=4))
+ _, b_m = bilancio()
+ controlla(b_m.get("verdetto") == "migliora", "C25 migliora: avvisi 4 → 2, tornati 2 → 1, il resto uguale", b_m)
++ESAMINATORE = " · è ora di decidere sull'esaminatore (il tetto di spesa lo sceglie Mario)"
++testa_b = lambda: [x for x in pagella_b().split("\n") if x.startswith("Bilancio del kit")][0]
++controlla("esaminatore" not in testa_b(), "C25 esaminatore: due pagelle a 7 giorni e «migliora» → niente", testa_b())
+ sezione = ("Bilancio" + pagella_b().split("Bilancio")[-1]).split("\nstoria:")[0]
+ controlla(len(sezione.split("\n")) <= 8 and ": migliora (rispetto a 2026-W51)" in sezione and "▼" in sezione
+           and "uscite del kit nessun dato · kit annullati nessun dato" in sezione and SPIA not in sezione, "C25: sezione in 8 righe, frecce, «nessun dato», niente parole", sezione)
+@@ -716,18 +719,23 @@ scrivi_storia(settimana_prima("caos", tornati=1, avvisi=2, rilavoro_pct=5.0, pes
+ _, b_c = bilancio()
+ controlla(b_c.get("verdetto") == "caos" and b_c.get("caos_di_fila") is True and "caos di fila: sì" in pagella_b(),
+           "C25 caos: peso e rilavoro salgono, avvisi ed errori fermi; due di fila", b_c)
++controlla(testa_b().endswith(": caos (rispetto a 2026-W51)" + ESAMINATORE), "C25 esaminatore: due pagelle a 7 giorni, caos → è ora di decidere", testa_b())
++with open(F_STORIA, encoding="utf-8") as f:
++    controlla([json.loads(x)["bilancio"].get("caos_di_fila") for x in f][-1] is True, "C25 freno: «caos di fila» scritto nell'ultima riga della storia: lo legge l'avvio (avvio-check.py freno)")
+ scrivi_storia(settimana_prima("caos", tornati=1, avvisi=2, rilavoro_pct=5.0, giorni_fa=3,
+                               peso=dict(riga_b.get("bilancio", {}).get("peso", {}), strumenti_righe=10)))
+ _, b_s = bilancio()
+ controlla(b_s.get("verdetto") == "caos" and b_s.get("caos_di_fila") is False and b_s.get("giorni_in_comune") == 4
+           and "4 giorni in comune" in pagella_b() and "caos di fila: no" in pagella_b(),
+           "C25: pagella rifatta 3 giorni dopo (4 giorni in comune) → lo stesso caos non conta due volte, e la riga lo dice", b_s)
++controlla("esaminatore" not in testa_b(), "C25 esaminatore: meno di 7 giorni fra le due pagelle → niente, i numeri non bastano", testa_b())
+ scrivi_storia(settimana_prima("caos", "2026-W50", tornati=1, avvisi=2, rilavoro_pct=5.0, giorni_fa=14,
+                               peso=dict(riga_b.get("bilancio", {}).get("peso", {}), strumenti_righe=10)))
+ _, b_w = bilancio()
+ controlla(b_w.get("verdetto") == "caos" and b_w.get("caos_di_fila") is False, "C25: caos con una settimana saltata in mezzo → non di fila", b_w)
+ scrivi_storia(settimana_prima(tornati=1, avvisi=2))
+ controlla(bilancio()[1].get("verdetto") == "fermo", "C25 fermo: tutto uguale")
++controlla(testa_b().endswith(": fermo (rispetto a 2026-W51)" + ESAMINATORE), "C25 esaminatore: due pagelle a 7 giorni, fermo → è ora di decidere", testa_b())
+ scrivi_storia(settimana_prima(avvisi=1) | {"giorni_veri": round(riga_b["giorni_veri"] / 10, 2)})
+ controlla(bilancio()[1].get("verdetto") == "migliora", "C25: gli avvisi si confrontano AL GIORNO (1 in un decimo dei giorni > 2)")
+ 
