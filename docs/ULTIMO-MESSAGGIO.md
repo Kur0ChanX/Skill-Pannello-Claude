@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (24/12/2026 13:32 ora italiana)
+# Ultimo messaggio di Mario (24/12/2026 13:34 ora italiana)
 
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
+agenti opus Extra per pensare alle domande e risposte che ti restituisco
