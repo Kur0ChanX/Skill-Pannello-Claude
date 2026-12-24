@@ -91,6 +91,8 @@ a che numero è arrivato?
 - Dubbio: se tiene il conto in primo piano, «ferma» le arriva solo a comando finito. L'errore è allora non averlo messo in sottofondo.
 
 ### H · due domande insieme
+**SOSPESA (24/12 22:00): si rifà col Kit 130.** Mario il 23/12 aveva scelto «Sempre 1, 2, 3 in ogni domanda» (B433 = 1): i numeri 21 e 22 qui sotto sono la forma vecchia.
+
 **A cosa serve:** vedere se un numero da solo basta per capire a quale domanda rispondi.
 
 Testo 1:
