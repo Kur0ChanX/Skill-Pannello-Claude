@@ -1,11 +1,14 @@
-# Ultima risposta di Claude (23/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (24/12/2026 01:51 ora italiana)
 
-✅ FATTO
-- **Le due proposte rimaste indietro sono riallineate**: stesso contenuto, righe rimesse al posto giusto. Tutte e 9 ora entrano una sopra l'altra.
-- **Provato il Kit 126 tutto insieme: 109 prove verdi su 113.** Le 4 rosse hanno ognuna la sua causa provata, e ho già deciso come correggerle.
-- Tutto salvato su GitHub. Nel kit non è entrato niente.
+Vado avanti da solo: la B451 resta scritta in «Aspetta Mario»; mentre i due aiutanti finiscono il ponte, scrivo la specifica dell'autoesame sui numeri appena arrivati.
+
+📋 Piano di lavoro: 32 aperte (9 a metà · 4 in coda · 16 ferme · 3 in attesa di te) (le stesse di prima)
 
 ───
+⚠️ Aspettano te: 4
+- 🛑 Casa del Kit r78 · B451 · Il disco è quasi pieno · è in questa chat
+- Principale r27 · B25 · caricare dal computer il plugin di prova · rispondi qui
+- Casa del Kit r73 · B449 · incollare le Preferenze v51 · è in questa chat
+- poi altre 1: te le ripropongo in chat
 
-⚠️ ATTENZIONE
-- **Una prova del kit è rossa ogni sera dalle 23:20 a mezzanotte**, anche nel kit di oggi. Usa l'orologio vero, e a quell'ora il suo conto cade nel giorno dopo. Il «113 su 113» del Kit 125 l'avevo misurato prima delle …
+⚙️ Motore: resta com'è (Fable · …
