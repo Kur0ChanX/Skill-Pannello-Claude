@@ -52,6 +52,9 @@ Un cambio alla volta, e nessun controllo nuovo finché il rilavoro non scende. F
 ## Diario
 - 24/12 · Specifica scritta dopo il riassunto n. 79, mentre un aiutante lavora al ponte (C24-f). Il codice di C25 parte DOPO il Kit 126.
 
+## P2 · note prima del codice
+- 24/12 (da C24-i, `archivio/C24/rapporti/44-tempi-hook-misura.md`): dentro P2 anche la soglia dell'«Avvio lento» di `avvio-check.py` da 45 a 15 s (oggi un avvio di 33 s non dice quale passo è lento) e il margine di `kit-check.py` (limite 30 s con 25 di attesa → 45 s).
+
 ## P1 · stato
 - 24/12: PROPOSTA PRONTA, non nel ramo: `proposte/in-attesa/2026-12-24-C25-bilancio.md` e `.patch`; rapporto e verifica mia in `archivio/C24/rapporti/40-bilancio-pagella-rapporto.md`. Aperto: fonte per «uscite» e «kit annullati» (oggi «nessun dato»); la pagella va lanciata sempre di lunedì; tempo 8-9 s.
 
