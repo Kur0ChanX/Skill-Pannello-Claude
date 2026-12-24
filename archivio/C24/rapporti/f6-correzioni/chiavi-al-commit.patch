@@ -1,0 +1,389 @@
+diff --git a/.claude/hooks/guardia.py b/.claude/hooks/guardia.py
+index e9f35c65..fbda7f76 100644
+--- a/.claude/hooks/guardia.py
++++ b/.claude/hooks/guardia.py
+@@ -22,8 +22,9 @@
+ #     col kit), solo su Bash e WebFetch, lette DOPO le regole del kit e solo per AGGIUNGERE un blocco («deny» o «ask»).
+ #     Voce rotta: saltata (le altre valgono); regex lenta: fermata dopo 0,3 s. Lo dicono kit-check.py e test-guardia.py.
+ # Se qualcosa va storto la guardia lascia passare (|| true nelle impostazioni): non blocca mai il lavoro per un suo errore.
++# Una sola eccezione (C24 D5): il controllo delle chiavi al commit e al push; se non riesce il comando si ferma e lo dice.
+ # Prova: python3 -I tools/test-guardia.py
+-import json, os, re, signal, subprocess, sys
++import importlib.util, json, os, re, shlex, signal, subprocess, sys, time
+ from urllib.parse import quote
+ 
+ INIZIO = (r"(?:^|[;&|(`\n]|\$\()\s*(?:sudo\s+)?(?:env\s+\S+=\S*\s+)*"
+@@ -321,6 +322,100 @@ def codice_in_linea(normale):
+     return normale[m.start():] if m else ""
+ 
+ 
++GIT = r"\bgit\s+(?:-[Cc]\s+\S+\s+|-\S+\s+)*"
++TEMPO_GIT = 8  # secondi in tutto per gli elenchi del controllo delle chiavi: l'hook ne ha 20
++
++
++def cima_del_repo():
++    """La cartella col .git del progetto; None fuori da un repo."""
++    dove = os.path.realpath(os.environ.get("CLAUDE_PROJECT_DIR") or ".")
++    while not os.path.exists(os.path.join(dove, ".git")):
++        if dove == os.path.dirname(dove):
++            return None
++        dove = os.path.dirname(dove)
++    return dove
++
++
++def percorsi_di_add(pezzo, cima):
++    """I percorsi scritti dopo `git add`; None se sono tutti fuori dal repo. Via le uscite mandate altrove (`> /dev/null`) e i
++    percorsi di fuori: con uno di quelli git dà errore su tutto l'elenco (C24 D5)."""
++    try:
++        cosa = shlex.split(pezzo)
++    except ValueError:
++        cosa = pezzo.split()
++    dentro, fuori, salta = [], 0, False
++    for x in cosa:
++        freccia = re.match(r"\d*>>?(.*)$", x, re.S)
++        if salta or freccia:
++            salta = bool(freccia) and not freccia.group(1)
++        elif not x.startswith("-"):
++            p = os.path.normpath(os.path.join(os.path.realpath(os.environ.get("CLAUDE_PROJECT_DIR") or "."), x))
++            p = os.path.join(os.path.realpath(os.path.dirname(p)), os.path.basename(p))
++            if x.startswith(":") or p == cima or p.startswith(os.path.join(cima, "")):
++                dentro.append(x)
++            else:
++                fuori += 1
++    return None if fuori and not dentro else dentro
++
++
++def file_in_partenza(cmd, cima):
++    """I file che questo comando mette in un commit o manda su GitHub (C21): pronti, presi da `git add`, nei commit non mandati.
++    Un git che non risponde o dà errore: RuntimeError, mai un elenco vuoto (C24 D5)."""
++    radice, fine = os.environ.get("CLAUDE_PROJECT_DIR") or None, time.monotonic() + TEMPO_GIT
++
++    def elenco(*x):
++        try:
++            r = subprocess.run(["git", "-c", "core.quotepath=off", *x], capture_output=True, text=True, errors="replace",
++                               timeout=max(0.1, fine - time.monotonic()), cwd=radice)
++        except subprocess.TimeoutExpired:
++            raise RuntimeError(f"git {x[0]} non ha risposto in tempo") from None
++        if r.returncode:
++            raise RuntimeError(f"git {x[0]} ha dato errore")
++        return [p for p in r.stdout.split("\0") if p]
++    # --no-renames (C24 D1): un file rinominato git lo segna R, e il filtro lo saltava con la chiave dentro
++    file = set(elenco("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT"))
++    for pezzo in re.findall(GIT + r"add\s+([^;&|\n]+)", cmd):
++        dove = percorsi_di_add(pezzo, cima)
++        if dove is not None:
++            file.update(elenco("ls-files", "-m", "-o", "--exclude-standard", "-z", "--", *dove))
++    if re.search(GIT + r"commit\b[^;&|\n]*?\s-(?:-all\b|[b-zA-Z]*a)", cmd):
++        file.update(elenco("ls-files", "-m", "-z"))
++    if re.search(GIT + r"push\b", cmd):
++        # un ramo mai mandato (o staccato) non ha un «di là» con cui confrontarsi: non è un guasto del controllo
++        rami = "".join(elenco("for-each-ref", "--format=%(HEAD)%(upstream)%(upstream:track)", "refs/heads")).splitlines()
++        if any(x.startswith("*refs/") and not x.endswith("[gone]") for x in rami):
++            file.update(elenco("diff", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", "@{upstream}...HEAD"))
++    return sorted(file)
++
++
++def controlla_chiavi(cmd):
++    """C21 (23/12, giro di prova): un file di chiavi in un commit o in un push. C24 D5: se il controllo non riesce il comando non
++    passa, col messaggio suo. Senza repo o senza scorta.py accanto (la guardia del plugin) non c'è niente da controllare."""
++    scorta_py, cima = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scorta.py"), cima_del_repo()
++    if not re.search(GIT + r"(?:add|commit|push)\b", cmd) or not cima or not os.path.isfile(scorta_py):
++        return
++    try:
++        spec = importlib.util.spec_from_file_location("scorta", scorta_py)
++        scorta = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(scorta)
++        git_suo = os.path.join(cima, ".git")
++        trovati = scorta.file_pericolosi(file_in_partenza(cmd, cima), "@{upstream}" if re.search(GIT + r"push\b", cmd) else "HEAD",
++                                         os.path.join(git_suo, "guardia-guardati") if os.path.isdir(git_suo) else None)
++    except Exception as guasto:  # noqa: BLE001
++        esito("deny", f"il controllo delle chiavi non è riuscito ({guasto if isinstance(guasto, RuntimeError) else type(guasto).__name__}): "
++                      "riprova; se si ripete dillo a Mario.")
++    veri = {p: x for p, x in trovati.items() if x != scorta.NON_GUARDATO}
++    if veri:
++        esito("deny", "file che non devono andare su GitHub (C21): " + " · ".join(f"{p} {x}" for p, x in list(veri.items())[:5]) +
++                      ". Le chiavi non stanno nei file: mettilo in .gitignore o fuori dalla cartella. Già in un commit non mandato: "
++                      "`git reset --soft @{upstream}`, poi rifai il commit senza. Chiave finta di una prova: spezzala in due pezzi. "
++                      "File voluto: il suo percorso in .claude/progetto.json › \"chiavi_ok\", col sì di Mario.")
++    if trovati:
++        esito("deny", "il controllo delle chiavi non ha finito in tempo, file da leggere ancora " + f"{len(trovati)} (C21): " +
++                      " · ".join(f"{p} {x}" for p, x in list(trovati.items())[:5]) +
++                      ". Per finire riprova: riparte da dove si è fermato; se si ripete dillo a Mario.")
++
++
+ def controlla_bash(cmd):
+     normale = forma_normale(cmd)
+     codice = codice_in_linea(normale)
+@@ -339,6 +434,7 @@ def controlla_bash(cmd):
+                           "fermati e chiedi a Mario.")
+     controlla_pocket(cmd)
+     controlla_cloudflare(cmd)
++    controlla_chiavi(cmd)
+     if re.search(PROVE, cmd) and re.search(COMMIT, cmd):
+         esito("deny", "prove e commit nello stesso comando (E20). Prima guarda l'esito delle prove, poi fai il commit in un comando a parte.")
+     if re.search(PROVE, cmd) and re.search(PUSH, cmd):
+diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
+index e9f35c65..fbda7f76 100644
+--- a/kit/hooks/guardia.py
++++ b/kit/hooks/guardia.py
+@@ -22,8 +22,9 @@
+ #     col kit), solo su Bash e WebFetch, lette DOPO le regole del kit e solo per AGGIUNGERE un blocco («deny» o «ask»).
+ #     Voce rotta: saltata (le altre valgono); regex lenta: fermata dopo 0,3 s. Lo dicono kit-check.py e test-guardia.py.
+ # Se qualcosa va storto la guardia lascia passare (|| true nelle impostazioni): non blocca mai il lavoro per un suo errore.
++# Una sola eccezione (C24 D5): il controllo delle chiavi al commit e al push; se non riesce il comando si ferma e lo dice.
+ # Prova: python3 -I tools/test-guardia.py
+-import json, os, re, signal, subprocess, sys
++import importlib.util, json, os, re, shlex, signal, subprocess, sys, time
+ from urllib.parse import quote
+ 
+ INIZIO = (r"(?:^|[;&|(`\n]|\$\()\s*(?:sudo\s+)?(?:env\s+\S+=\S*\s+)*"
+@@ -321,6 +322,100 @@ def codice_in_linea(normale):
+     return normale[m.start():] if m else ""
+ 
+ 
++GIT = r"\bgit\s+(?:-[Cc]\s+\S+\s+|-\S+\s+)*"
++TEMPO_GIT = 8  # secondi in tutto per gli elenchi del controllo delle chiavi: l'hook ne ha 20
++
++
++def cima_del_repo():
++    """La cartella col .git del progetto; None fuori da un repo."""
++    dove = os.path.realpath(os.environ.get("CLAUDE_PROJECT_DIR") or ".")
++    while not os.path.exists(os.path.join(dove, ".git")):
++        if dove == os.path.dirname(dove):
++            return None
++        dove = os.path.dirname(dove)
++    return dove
++
++
++def percorsi_di_add(pezzo, cima):
++    """I percorsi scritti dopo `git add`; None se sono tutti fuori dal repo. Via le uscite mandate altrove (`> /dev/null`) e i
++    percorsi di fuori: con uno di quelli git dà errore su tutto l'elenco (C24 D5)."""
++    try:
++        cosa = shlex.split(pezzo)
++    except ValueError:
++        cosa = pezzo.split()
++    dentro, fuori, salta = [], 0, False
++    for x in cosa:
++        freccia = re.match(r"\d*>>?(.*)$", x, re.S)
++        if salta or freccia:
++            salta = bool(freccia) and not freccia.group(1)
++        elif not x.startswith("-"):
++            p = os.path.normpath(os.path.join(os.path.realpath(os.environ.get("CLAUDE_PROJECT_DIR") or "."), x))
++            p = os.path.join(os.path.realpath(os.path.dirname(p)), os.path.basename(p))
++            if x.startswith(":") or p == cima or p.startswith(os.path.join(cima, "")):
++                dentro.append(x)
++            else:
++                fuori += 1
++    return None if fuori and not dentro else dentro
++
++
++def file_in_partenza(cmd, cima):
++    """I file che questo comando mette in un commit o manda su GitHub (C21): pronti, presi da `git add`, nei commit non mandati.
++    Un git che non risponde o dà errore: RuntimeError, mai un elenco vuoto (C24 D5)."""
++    radice, fine = os.environ.get("CLAUDE_PROJECT_DIR") or None, time.monotonic() + TEMPO_GIT
++
++    def elenco(*x):
++        try:
++            r = subprocess.run(["git", "-c", "core.quotepath=off", *x], capture_output=True, text=True, errors="replace",
++                               timeout=max(0.1, fine - time.monotonic()), cwd=radice)
++        except subprocess.TimeoutExpired:
++            raise RuntimeError(f"git {x[0]} non ha risposto in tempo") from None
++        if r.returncode:
++            raise RuntimeError(f"git {x[0]} ha dato errore")
++        return [p for p in r.stdout.split("\0") if p]
++    # --no-renames (C24 D1): un file rinominato git lo segna R, e il filtro lo saltava con la chiave dentro
++    file = set(elenco("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT"))
++    for pezzo in re.findall(GIT + r"add\s+([^;&|\n]+)", cmd):
++        dove = percorsi_di_add(pezzo, cima)
++        if dove is not None:
++            file.update(elenco("ls-files", "-m", "-o", "--exclude-standard", "-z", "--", *dove))
++    if re.search(GIT + r"commit\b[^;&|\n]*?\s-(?:-all\b|[b-zA-Z]*a)", cmd):
++        file.update(elenco("ls-files", "-m", "-z"))
++    if re.search(GIT + r"push\b", cmd):
++        # un ramo mai mandato (o staccato) non ha un «di là» con cui confrontarsi: non è un guasto del controllo
++        rami = "".join(elenco("for-each-ref", "--format=%(HEAD)%(upstream)%(upstream:track)", "refs/heads")).splitlines()
++        if any(x.startswith("*refs/") and not x.endswith("[gone]") for x in rami):
++            file.update(elenco("diff", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", "@{upstream}...HEAD"))
++    return sorted(file)
++
++
++def controlla_chiavi(cmd):
++    """C21 (23/12, giro di prova): un file di chiavi in un commit o in un push. C24 D5: se il controllo non riesce il comando non
++    passa, col messaggio suo. Senza repo o senza scorta.py accanto (la guardia del plugin) non c'è niente da controllare."""
++    scorta_py, cima = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scorta.py"), cima_del_repo()
++    if not re.search(GIT + r"(?:add|commit|push)\b", cmd) or not cima or not os.path.isfile(scorta_py):
++        return
++    try:
++        spec = importlib.util.spec_from_file_location("scorta", scorta_py)
++        scorta = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(scorta)
++        git_suo = os.path.join(cima, ".git")
++        trovati = scorta.file_pericolosi(file_in_partenza(cmd, cima), "@{upstream}" if re.search(GIT + r"push\b", cmd) else "HEAD",
++                                         os.path.join(git_suo, "guardia-guardati") if os.path.isdir(git_suo) else None)
++    except Exception as guasto:  # noqa: BLE001
++        esito("deny", f"il controllo delle chiavi non è riuscito ({guasto if isinstance(guasto, RuntimeError) else type(guasto).__name__}): "
++                      "riprova; se si ripete dillo a Mario.")
++    veri = {p: x for p, x in trovati.items() if x != scorta.NON_GUARDATO}
++    if veri:
++        esito("deny", "file che non devono andare su GitHub (C21): " + " · ".join(f"{p} {x}" for p, x in list(veri.items())[:5]) +
++                      ". Le chiavi non stanno nei file: mettilo in .gitignore o fuori dalla cartella. Già in un commit non mandato: "
++                      "`git reset --soft @{upstream}`, poi rifai il commit senza. Chiave finta di una prova: spezzala in due pezzi. "
++                      "File voluto: il suo percorso in .claude/progetto.json › \"chiavi_ok\", col sì di Mario.")
++    if trovati:
++        esito("deny", "il controllo delle chiavi non ha finito in tempo, file da leggere ancora " + f"{len(trovati)} (C21): " +
++                      " · ".join(f"{p} {x}" for p, x in list(trovati.items())[:5]) +
++                      ". Per finire riprova: riparte da dove si è fermato; se si ripete dillo a Mario.")
++
++
+ def controlla_bash(cmd):
+     normale = forma_normale(cmd)
+     codice = codice_in_linea(normale)
+@@ -339,6 +434,7 @@ def controlla_bash(cmd):
+                           "fermati e chiedi a Mario.")
+     controlla_pocket(cmd)
+     controlla_cloudflare(cmd)
++    controlla_chiavi(cmd)
+     if re.search(PROVE, cmd) and re.search(COMMIT, cmd):
+         esito("deny", "prove e commit nello stesso comando (E20). Prima guarda l'esito delle prove, poi fai il commit in un comando a parte.")
+     if re.search(PROVE, cmd) and re.search(PUSH, cmd):
+diff --git a/tools/test-giro-salvataggio.py b/tools/test-giro-salvataggio.py
+index e3f382e9..35abbc43 100644
+--- a/tools/test-giro-salvataggio.py
++++ b/tools/test-giro-salvataggio.py
+@@ -8,8 +8,8 @@ spec = importlib.util.spec_from_file_location('momenti', os.path.join(os.path.di
+ m = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(m)
+ SALVA, storto, senza = m.giro.MOMENTI['salvataggio'], m.hook_storto, m.senza
+-# Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
+-APERTI = ('chiavi nel commit',)  # B448 = 1: fuori dal Kit 125, aspetta in proposte/in-attesa/2026-12-23-C24-chiavi-al-commit
++# Qui i guasti veri trovati dal giro che aspettano la loro correzione. Vuota: «chiavi nel commit» (23/12) l'ha chiuso chiavi-al-commit.
++APERTI = ()
+ TUTTI = ('a metà risposta', 'due file di fila', 'commit e push', 'push rifiutato', 'due computer', 'senza rete', 'GitHub rifiuta',
+          'file di chiavi', 'chiavi nel commit', 'computer perso', 'file del lavoro')
+ CASI = [
+diff --git a/tools/test-scorta-chiavi.py b/tools/test-scorta-chiavi.py
+index 5fa07687..7d6aa232 100644
+--- a/tools/test-scorta-chiavi.py
++++ b/tools/test-scorta-chiavi.py
+@@ -4,6 +4,7 @@
+ import importlib.util
+ import json
+ import os
++import re
+ import shutil
+ import subprocess
+ import sys
+@@ -88,8 +89,27 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+     controlla('FUORI DALLA SCORTA' in detto and '.env (è un file di chiavi)' in detto and GETTONE[:20] not in detto, 'la chat lo sa, senza la chiave', detto)
+     controlla('FUORI DALLA SCORTA' not in hook('scorta.py', 'msg', prompt='ancora'), 'detto una volta sola')
+ 
++    def ferma(comando):
++        x = hook('guardia.py', tool_name='Bash', tool_input={'command': comando})
++        return 'C21' in x and '"deny"' in x
++    for x in ('git add -A && git commit -m "x"', 'git add . && git commit -m x', 'git add .env', "git add 'k/id_rsa' a.txt", 'git -C . add --all'):
++        controlla(ferma(x), f'fermato: {x}')
++    for x in ('git add docs/ambiente.md && git commit -m "x"', 'git status', 'git commit -m "tolgo .env"', 'git push', 'cat .env.example', 'git log -p -- a.txt'):
++        controlla(not ferma(x), f'passa: {x}')
+     for x in (*cattivi, 'video.mp4'):
+         os.remove(os.path.join(r, x))
++    controlla(not ferma('git add -A && git commit -m "x"'), 'senza chiavi passa')
++    scrivi(r, 'a.txt', f'{GETTONE[:-1]}Z\n')
++    controlla(ferma('git commit -am "x"') and ferma('git commit --all -m x'), 'chiave in un file che c\'è già, con commit -a')
++    git(r, 'commit', '-q', '-am', 'con la chiave')
++    controlla(ferma('git push origin HEAD'), 'chiave in un commit non mandato: il push è fermato')
++    git(r, 'reset', '-q', '--soft', 'HEAD~1')
++    scrivi(r, '.claude/progetto.json', json.dumps({'chiavi_ok': ['a.txt']}))
++    controlla(not ferma('git add -A && git commit -m "x"'), 'file voluto: passa')
++    scrivi(r, '.claude/progetto.json', '[1]')
++    controlla(ferma('git add -A && git commit -m "x"'), 'progetto.json storto: il controllo resta')
++    scrivi(r, 'a.txt', 'uno\n')
++    os.remove(os.path.join(r, '.claude', 'progetto.json'))
+ 
+     stato = os.path.join(tmp, 'stato')
+     os.makedirs(stato)
+@@ -185,6 +205,85 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+     controlla(giro.esito is True and 'rotto.md' not in dentro and 'rotto.md (contiene una chiave)' in detto, 'F3-b: tornato git, il controllo riparte e il file resta fuori', (giro.esito, detto))
+     os.remove(os.path.join(r, 'rotto.md'))
+ 
++    # C24 D (guardia): gli stessi due buchi al commit e al push. `quale` = la cartella degli hook (una copia coi tempi cambiati)
++    def risposta(comando, quale=HOOKS, dove=r, **env):
++        """→ il perché del no della guardia ('' = passa)."""
++        x = subprocess.run([sys.executable, '-I', os.path.join(quale, 'guardia.py')], cwd=dove, text=True, capture_output=True, timeout=90,
++                           input=json.dumps({'tool_name': 'Bash', 'tool_input': {'command': comando}}), env=dict(ambiente, CLAUDE_PROJECT_DIR=dove, **env))
++        return json.loads(x.stdout)['hookSpecificOutput']['permissionDecisionReason'] if x.stdout.strip() else x.stderr[-300:]
++
++    def corretta(cartella, **valori):
++        """Una copia della guardia e della scorta con qualche costante cambiata."""
++        os.makedirs(cartella)
++        for nome in ('guardia.py', 'scorta.py'):
++            with open(os.path.join(HOOKS, nome), encoding='utf-8') as f:
++                testo = f.read()
++            for k, v in valori.items():
++                testo = re.sub(rf'(?m)^{k} = \d+', f'{k} = {v}', testo)
++            scrivi(cartella, nome, testo)
++        return cartella
++
++    def non_riuscito(detto):
++        return 'controllo delle chiavi non' in detto and 'riprova' in detto and 'dillo a Mario' in detto and 'non devono andare su GitHub' not in detto
++    COMMIT = 'git add -A && git commit -m "x"'
++    git(r, 'mv', 'conf/.env.sample', 'conf/.env')
++    git(r, 'mv', 'docs/lungo.md', 'docs/lungo2.md')
++    with open(os.path.join(r, 'docs', 'lungo2.md'), 'a', encoding='utf-8') as f:
++        f.write(f'chiave {GETTONE[:-1]}V\n')
++    git(r, 'add', '-A')
++    controlla(git(r, 'status', '--porcelain').count('R  ') == 2, 'D1 guardia: il caso è quello giusto, due rinominati', git(r, 'status', '--porcelain'))
++    detto = risposta('git commit -m "x"')
++    controlla('conf/.env è un file di chiavi' in detto and 'docs/lungo2.md contiene una chiave' in detto, 'D1 guardia: file rinominati, il commit è fermato', detto)
++    git(r, 'commit', '-q', '-m', 'rinominati')
++    detto = risposta('git push origin HEAD')
++    controlla('conf/.env è un file di chiavi' in detto and 'docs/lungo2.md contiene una chiave' in detto, 'D1 guardia: file rinominati, il push è fermato', detto)
++    git(r, 'reset', '-q', '--soft', 'HEAD~1')
++    git(r, 'reset', '-q')
++    os.remove(os.path.join(r, 'conf', '.env'))
++    os.remove(os.path.join(r, 'docs', 'lungo2.md'))
++    git(r, 'checkout', '-q', '--', 'conf/.env.sample', 'docs/lungo.md')
++
++    for i in range(1, 4):
++        scrivi(r, f'nuovi/p{i}.txt', f'pagina {i}\n')
++        os.utime(os.path.join(r, f'nuovi/p{i}.txt'), (time.time() - 60,) * 2)
++    subito, corta = corretta(os.path.join(tmp, 'h-subito'), TEMPO_CHIAVI=0), corretta(os.path.join(tmp, 'h-corta'), TEMPO_GIT=1)
++    detto = risposta(COMMIT, subito)
++    controlla(non_riuscito(detto) and 'nuovi/p1.txt' in detto, 'D5 guardia: tempo finito, il commit non passa e dice la verità', detto)
++    inizio = time.monotonic()
++    detto = risposta(COMMIT)
++    durata = time.monotonic() - inizio
++    controlla(detto == '' and durata < 5, f'D5 guardia: niente chiavi, passa ({durata:.2f} s)', detto)
++    detto = risposta(COMMIT, subito)
++    controlla('nuovi/' not in detto, 'D5 guardia: chi riprova riparte da dove il controllo si era fermato', detto)
++    scrivi(r, 'nuovi/z.txt', f'chiave {GETTONE[:-1]}W\n')
++    detto = risposta(COMMIT)
++    controlla('nuovi/z.txt contiene una chiave' in detto and 'non riuscito' not in detto, 'D5 guardia: la chiave vera ha il messaggio delle chiavi', detto)
++    for comando, rotto in ((COMMIT, 'diff'), (COMMIT, 'ls-files'), ('git push origin HEAD', 'for-each-ref'), ('git commit -am x', 'ls-files')):
++        detto = risposta(comando, **guasto, GIT_ROTTO=rotto)
++        controlla(non_riuscito(detto) and f'git {rotto}' in detto, f'D5 guardia: git {rotto} fallito, «{comando}» non passa e dice la verità', detto)
++    lento = os.path.join(tmp, 'git-lento')
++    os.makedirs(lento)
++    scrivi(lento, 'git', '#!/bin/sh\nfor a in "$@"; do [ "$a" = "$GIT_ROTTO" ] && exec sleep 12; done\nexec "$GIT_VERO" "$@"\n')
++    os.chmod(os.path.join(lento, 'git'), 0o755)
++    detto = risposta(COMMIT, corta, **dict(guasto, PATH=lento + os.pathsep + os.environ.get('PATH', '')), GIT_ROTTO='diff')
++    controlla(non_riuscito(detto) and 'git diff' in detto, 'D5 guardia: git che non risponde, il commit non passa e dice la verità', detto)
++    # quello che NON è un guasto del controllo non si ferma, e non fa saltare il controllo
++    controlla('nuovi/z.txt' in risposta('git add -A > /dev/null 2>&1 && git commit -m x'), 'D5 guardia: con l\'uscita mandata altrove il controllo c\'è lo stesso')
++    controlla('nuovi/z.txt' in risposta('git add nuovi /tmp/altro && git commit -m x'), 'D5 guardia: un percorso fuori dal repo non spegne il controllo')
++    detto = risposta('git add /tmp/altro/x.md')
++    controlla(detto == '', 'D5 guardia: solo percorsi di un altro repo, passa', detto)
++    shutil.rmtree(os.path.join(r, 'nuovi'))
++    vuota, nato = os.path.join(tmp, 'senza-git'), os.path.join(tmp, 'appena-nato')
++    os.makedirs(vuota)
++    git(tmp, 'init', '-q', nato)
++    scrivi(nato, 'a.txt', 'uno\n')
++    detto = risposta('git init && ' + COMMIT, dove=vuota) + risposta(COMMIT + ' && git push -u origin HEAD', dove=nato)
++    controlla(detto == '', 'D5 guardia: cartella senza git, primo commit e primo push: passano', detto)
++    scrivi(nato, '.env', 'A=1\n')
++    git(nato, 'add', '-A')
++    detto = risposta('git commit -m x', dove=nato)
++    controlla('.env è un file di chiavi' in detto, 'D5 guardia: al primo commit di un repo il file di chiavi è fermato', detto)
++
+     # C24 D5: finito il tempo, un file non letto non passa; e la scorta dopo riparte da dove si era fermata
+     for i in range(1, 6):
+         scrivi(r, f'molti/p{i}.txt', f'pagina {i}\n')
