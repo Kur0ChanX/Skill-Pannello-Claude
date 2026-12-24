@@ -1,0 +1,105 @@
+Testing the mod in /tmp/claude-0/s/221577547265/scratchpad/pannello-0131/k0131/sessioni
+
+hooks/aggiorna.test.tsx:
+(pass) piuNuova > a numeri, mai all'indietro [1.74ms]
+(pass) aggiornaDaSolo > versione più nuova: scrive tutto, il manifesto per ultimo [1.52ms]
+(pass) aggiornaDaSolo > un file già uguale non si riscrive [0.63ms]
+(pass) aggiornaDaSolo > stessa versione o più vecchia: legge solo il puntatore, non scrive [0.64ms]
+(pass) aggiornaDaSolo > puntatore che non torna: niente scritto [1.38ms]
+(pass) aggiornaDaSolo > file che non torna al commit: niente scritto (o tutto o niente) [1.10ms]
+(pass) aggiornaDaSolo > senza copia, senza rete o con errori: risponde vuoto, non lancia mai [0.69ms]
+
+hooks/corsie.test.ts:
+(pass) una chat sta in un posto solo > errore, domanda e lavoro insieme: solo in Adesso [2.92ms]
+(pass) una chat sta in un posto solo > domanda e lavoro insieme: solo in Ti chiedono [0.69ms]
+(pass) una chat sta in un posto solo > decisiva e domanda della stessa chat: tutte e due in Adesso, la decisiva prima [0.68ms]
+(pass) una chat sta in un posto solo > la stessa chat data due volte dal server: una riga sola [0.56ms]
+(pass) ordine per urgenza > permesso, decisiva, errore [0.49ms]
+(pass) ordine per urgenza > prima la chat ferma per Mario, poi la priorità della scheda, poi la più vecchia [0.59ms]
+(pass) ordine per urgenza > le cose della stessa chat restano vicine [0.55ms]
+(pass) ordine per urgenza > i controlli non stanno nelle corsie [0.57ms]
+(pass) ordine per urgenza > zero cose: tre corsie vuote [0.43ms]
+(pass) risposte col clic > numero, testo corto e consiglio [0.97ms]
+(pass) risposte col clic > una scelta sola, o numeri con un buco: nessun tasto [0.54ms]
+(pass) risposte col clic > due domande nello stesso testo: nessun tasto (non si saprebbe a quale risponde) [0.39ms]
+(pass) risposte col clic > la risposta copiata dice a quale domanda [0.74ms]
+(pass) la domanda di questa chat non si vede due volte > stesso codice, o stesso titolo: già in corsia [0.73ms]
+(pass) la domanda di questa chat non si vede due volte > una domanda nuova: si mostra [0.40ms]
+(pass) le scelte scritte nei due modi > grassetto dopo il numero [0.62ms]
+(pass) le scelte scritte nei due modi > grassetto che prende anche il numero, o nessun grassetto [0.55ms]
+
+hooks/disegno.test.tsx:
+(fail) la riga di una chat senza una domanda nel formato del kit > una chat che lavora dice quante cose ha, mai la frase di cronaca [2.49ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: "Ha 8 cose per te: apri la chat."
+  Received: "Cercandole tutte ne esce una quarta. Correggo anche quella e aggiungo una prova."
+(fail) la riga di una chat senza una domanda nel formato del kit > una chat ferma dice quello che chiede davvero [0.54ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: "Vuoi che unisca i 3 file del kit?"
+  Received: "ATTENZIONE: sulla B40 c'è un fatto nuovo."
+(fail) la riga di una chat senza una domanda nel formato del kit > senza «cosa chiede» vale l'ultima frase con «?» [0.34ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: "Vuoi che rilanci la lettura una volta sola?"
+  Received: "La lettura non è partita. Vuoi che rilanci la lettura una volta sola?"
+(fail) la riga di una chat senza una domanda nel formato del kit > nessuna domanda: resta la riga, segnata «riserva» [0.44ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: true
+  Received: undefined
+(fail) la riga di una chat senza una domanda nel formato del kit > «DA FARE TU» che comincia con «scrivi e invia:» prende il suo «A cosa serve» [0.41ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: "Controllare l'elenco vero."
+  Received: "Qui, dal telefono, scrivi e invia:"
+(pass) il pannello montato > ogni cosa si vede una volta sola, senza sigle, coi numeri giusti [77.63ms]
+(pass) il pannello montato > il titolo di ogni riga è un link alla sua chat (C20, 22/12: «le domande cliccabili») [50.06ms]
+(pass) il pannello montato > la domanda della chat aperta non è un link: il tocco apre le risposte (E77, video del 22/12) [73.61ms]
+(fail) il pannello montato > la capo con la sigla nel titolo riconosce le sue righe senza sigla [0.66ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: true
+  Received: false
+(fail) il pannello montato > una chat archiviata non compare, anche col ❓ nel titolo (Mario 22/12: «mi apre chat anche archiviate») [52.52ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: 0
+  Received: 3
+(fail) il pannello montato > le domande scritte in tabella hanno il loro consiglio (forma vera di RVC Main, 22/12 19:25) [3.17ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: ["decisiva Chi sposta una camera?", "passo Prova il tasto"]
+  Received: []
+(fail) il pannello montato > dal telefono «/sessioni» dice dove guardare, senza leggere le chat [34.28ms]
+  AssertionError: expect(received).toContain()
+  
+  Expected: containing "Needs input"
+  Received: "Pannello Sessioni aperto · v0.13.1."
+(pass) il pannello montato > riga aperta: le scelte si cliccano e la risposta è copiata [74.38ms]
+(pass) il pannello montato > Fatto e Rimetti: la cosa va in «Fatte» e torna [85.45ms]
+(pass) il pannello montato > Più tardi: 4 ore, poi torna da sola [76.77ms]
+(pass) il pannello montato > niente da fare: lo dice, senza corsie vuote [43.39ms]
+(pass) il pannello montato > 80 domande: 6 righe, poi «Mostra tutte» fino a 60, e lo dice [109.74ms]
+(pass) il pannello montato > titolo lunghissimo: due righe da chiuso, intero da aperto [53.33ms]
+(pass) il pannello montato > senza rete: niente «Niente ti aspetta» finto, dice che non riesce a leggere [46.38ms]
+(pass) il pannello montato > si disegna anche in VS Code e nel terminale [66.38ms]
+(pass) i titoli di oggi («icona colore Nome r43 · cosa») > nome e versione, anche col nome di più parole [0.86ms]
+(pass) i titoli di oggi («icona colore Nome r43 · cosa») > giallo e nero anche dopo l'icona del progetto [0.53ms]
+(pass) i titoli di oggi («icona colore Nome r43 · cosa») > una chat rimpiazzata da quella dopo della stessa catena non si mostra più [0.45ms]
+
+hooks/lettura.test.ts:
+(pass) il messaggio di oggi > ogni domanda, passo e promemoria, col suo tipo e senza sigle nel titolo [5.09ms]
+(pass) il messaggio di oggi > la riga del motore e il blocco dopo non finiscono nel testo della domanda [2.09ms]
+(pass) il messaggio di oggi > un promemoria della stessa domanda scritta sopra non si conta due volte [1.02ms]
+(pass) il messaggio di oggi > la 🛑 scritta dopo il codice (forma di tools/domanda.py) [2.03ms]
+(pass) il messaggio di oggi > il formato di prima vale ancora [0.60ms]
+(pass) la stessa chat, la stessa domanda > col kit di oggi la versione sale e la chat resta quella; coi numeri di prima no [0.64ms]
+(pass) la stessa chat, la stessa domanda > stesso codice in due chat dello stesso progetto: resta la più recente; in progetti diversi restano tutte e due [0.80ms]
+(pass) la stessa chat, la stessa domanda > un promemoria con lo stesso codice di una domanda vera sparisce [0.45ms]
+(pass) la stessa chat, la stessa domanda > le righe dell'elenco in ordine diverso danno chat, codice e frase [0.73ms]
+
+ 47 pass
+ 9 fail
+Ran 56 tests across 4 files. [0.98s]

@@ -1,0 +1,14 @@
+register.tsx provato = quello della cartella, b0ef4c488208f019
+Testing the mod in /tmp/claude-0/s/221577547265/scratchpad/pannello-0131/d0130
+
+hooks/dubbi.test.tsx:
+(fail) dubbi 0.13.0 [76.07ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: "(prova fatta per mostrare, non per passare)"
+  Received: "{\n \"chat chiusa di A, messaggio\": \"session_bbbbbbbb09\",\n \"chat chiusa di A, origine\": \"session_aaaaaaaa02\",\n \"chat sconosciuta, origine\": \"session_cccccccc01\",\n \"chat nota ma senza progetto, messaggio\": \"session_bbbbbbbb09\"\n}"
+
+ 0 pass
+ 1 fail
+Ran 1 test across 1 file. [0.17s]
+uscita 1
