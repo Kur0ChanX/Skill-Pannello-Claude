@@ -1,11 +1,10 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 05:58 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+Stessa voce, pezzo dei controlli automatici vicini al loro tempo massimo: ho rifatto la misura sul registro vero della chat.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
-
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+| Controllo | Tempo concesso | Cosa ho visto | Giudizio |
+|---|---|---|---|
+| Quello che tiene acceso il modo «da solo» | 10 secondi | al massimo 6, fermo da due giorni | a posto |
+| Il controllo del kit all'avvio | 30 secondi | 26-27 in tutti e 3 gli avvii del 23/12 | margine di soli 3-4 secondi |
+| Il controllo d'avvio principale | 90 secondi | passato da 4 a 27-33 secondi il 23/12 | da capire perché |
+| Gli altri di fine turno | 10-75 secondi | tutti lontani dal …
