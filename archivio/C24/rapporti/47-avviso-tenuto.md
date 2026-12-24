@@ -15,7 +15,7 @@ Un lavoro finito che aspetta di essere spostato è una cosa in sospeso: vuole la
 - Dopo: `test-aperte.py` «TUTTO VERDE»; le altre 19 prove che nominano `aperte` o `da-solo.py` verdi (le più lunghe: `test-avvio-check.py` 87 s, `test-giro-da-solo.py` 49 s).
 - Nessun altro file legge il testo dell'avviso (`grep` in `.claude`, `tools`, `docs/kit-progetto`, `casa`).
 
-- Giro completo in una copia con tutte e otto le proposte insieme (24/12 07:06-07:16): «113 prove · 113 verdi · 0 rosse · 592 s (4 alla volta)», uscita 0.
+- Giro completo in una copia con tutte e otto le proposte insieme (24/12 07:04-07:14): «113 prove · 113 verdi · 0 rosse · 592 s (4 alla volta)», uscita 0.
 
 ## Non fatto
 Niente a RVC Main: avevano scritto «non serve risposta»; la riga nel loro Da fare la possono scrivere già oggi.

@@ -15,7 +15,7 @@ In RVC un lavoro finito resta apposta in `docs/lavori-in-corso/` finché una cha
 ## Prove
 - `test-aperte.py`: 2 controlli nuovi; 1 rosso col testo di prima (la terza uscita non c'era), verde dopo.
 - Le 20 `tools/test-*.py` che nominano `aperte` o `da-solo.py`, una alla volta in una copia: 20 verdi su 20.
-- Giro completo in una copia con tutte e otto le proposte insieme (24/12 07:06-07:16): «113 prove · 113 verdi · 0 rosse · 592 s (4 alla volta)», uscita 0.
+- Giro completo in una copia con tutte e otto le proposte insieme (24/12 07:04-07:14): «113 prove · 113 verdi · 0 rosse · 592 s (4 alla volta)», uscita 0.
 
 ## Non provato
 RVC vero (là serve una riga nel loro Da fare: la scrive la loro chat, o il loro programma quando decide di tenere il file).
