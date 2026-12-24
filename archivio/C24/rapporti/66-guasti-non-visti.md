@@ -31,7 +31,7 @@ Misura su `pac-q` prima di 94fa4dc0: 104 messi, 82 visti. Righe riferite a quel 
 Prima dei 22: 2 già visti col Kit 127 (`uguali`, merge a metà). Con la patch 67 ne vedono altri 9 (l'ultimo, `rosse.txt`, solo provato verde: manca rimetterci il guasto).
 Restano 11, lasciati apposta: 6 senza effetto (stesso risultato col guasto: kit-push 161 e 106, scarica-kit 126, pulisci-scorte 175 e 122, cancello-fatto 199); 3 solo di aspetto (kit-push 136, installa-kit 627, pulisci-scorte 318); 2 casi limite senza danno visto (kit-push 127: ramo staccato; scarica-kit 68: git che risponde vuoto).
 
-## Gruppi 2 e 3 (24/12 12:20-12:40): 194 guasti, 158 visti subito
+## Gruppi 2 e 3 (24/12, finiti alle 12:28): 194 guasti, 158 visti subito
 | Programma | Riga | Guasto | Pezzo | Ora |
 |---|---|---|---|---|
 | tools/richieste.py | 254 | e/o scambiati | `nuovo and esito == 'fatta'` | lasciato |
