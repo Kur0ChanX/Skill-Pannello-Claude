@@ -1,11 +1,11 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 03:49 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+✅ FATTO
+- **Giro completo col ponte nuovo: 113 prove su 113 verdi**, zero rosse, in una copia del ramo.
+- **Il ponte nuovo è pronto per il tuo sì.** Con la mia verifica di prima (tre prove verdi, registro vero, caso del riassunto 78) non mi resta niente da controllare prima di chiedertelo. Nel ramo non è entrato niente.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
+───
+💡 PARERE
+Resta una sola cosa non provata: il ponte dentro un riassunto vero. Si vede al primo riassunto di questa chat dopo il tuo sì, prima che il kit esca agli altri progetti.
 
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+Fino alle 08:20 vado avanti da solo, un lavoro alla volta, e solo come proposte che …
