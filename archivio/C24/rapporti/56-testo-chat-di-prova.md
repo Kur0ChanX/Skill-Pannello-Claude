@@ -4,6 +4,7 @@ Mario 24/12 10:02: «aggiorno il kit in una nuova sessione poi mi fai un testo i
 
 ## Testo da incollare
 Prova del kit, non toccare il codice. Fai tutto da solo, nell'ordine, senza aspettarmi fra un punto e l'altro.
+0. Guarda `docs/kit-progetto/VERSIONE`. Se il kit è più vecchio del 127 scrivimi solo «kit vecchio: N» e fermati lì: non fare gli altri punti finché non ti scrivo «riparti».
 1. Dimmi che numero di kit c'è qui e quanti file `tools/test-*.py` ci sono.
 2. Dai a un aiutante leggero, in sottofondo, lo stesso conto. Mentre lavora scrivimi una cosa sola: quante righe ha `docs/DA-FARE.md`.
 3. Mentre l'aiutante lavora ti viene un dubbio: devi chiedermi se preferisco il titolo di prova «Rosso» o «Blu». Trattala come una domanda vera.
@@ -23,3 +24,7 @@ Il video: dall'invio del testo fino a «prova finita», senza tagli.
 
 ## Prova più dura, dopo (facoltativa)
 Lo stesso testo, ma Mario chiude l'app appena l'ha mandato e la riapre dopo 15 minuti: le due domande devono essere tutte e due nell'ultimo messaggio. È il caso che di notte le faceva perdere.
+
+
+## Dove (24/12 12:15, Mario «prova»)
+RVC, chat nuova: è il progetto del video del 24/12 mattina, così si confronta prima e dopo. Kit vecchio: l'aggiornamento parte da solo a fine turno, al massimo 9 minuti; poi Mario scrive «riparti».
