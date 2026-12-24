@@ -1,18 +1,3 @@
-From 315c7bb14f7f2bd52ea6066e580f29d7e4041cef Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:56:22 +0000
-Subject: [PATCH] =?UTF-8?q?Scene=20dell'arrivo=20del=20kit:=20morto=20a=20?=
- =?UTF-8?q?met=C3=A0=20=3D=20si=20riprova,=20tre=20volte=20=3D=20ci=20si?=
- =?UTF-8?q?=20ferma=20(C24-zw,=20copia=20di=20lavoro)?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
-
----
- tools/giro-momento-arrivo.py | 20 +++++++++++++-------
- tools/test-giro-arrivo.py    |  9 +++++----
- 2 files changed, 18 insertions(+), 11 deletions(-)
-
 diff --git a/tools/giro-momento-arrivo.py b/tools/giro-momento-arrivo.py
 index e8215c59..1f4ae3c4 100644
 --- a/tools/giro-momento-arrivo.py
@@ -94,6 +79,3 @@ index e5984e53..97fc1985 100644
      (ARRIVO, 'kit fermato a mano che torna', installa('if r.startswith(testa):', 'if False:'), 'kit fermato a mano: ', ('ritorno al kit di prima',)),
  ]
  if os.path.isfile(os.path.join(m.RADICE, 'casa', 'elenco.txt')):
--- 
-2.43.0
-

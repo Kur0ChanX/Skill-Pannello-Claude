@@ -1,0 +1,16 @@
+❓ DOMANDE
+DOMANDA B469
+📌 Di cosa parliamo: il kit è l'insieme di regole e controlli che fa lavorare bene le chat di tutti i tuoi progetti. Il Kit 129 è pronto in una copia, con le prove verdi. Le app non cambiano: cambia solo come lavorano le chat.
+
+Cosa porta di nuovo:
+- i controlli vedono 23 guasti che prima passavano (la tua domanda «perché non ti sei accorto tu»)
+- un kit interrotto a metà, come il 128 in RVC, riprova da solo invece di restare fermo
+- chiavi e password dette a parole vengono coperte prima di finire su GitHub
+- in stagione si pubblica solo col tuo sì (la tua B461)
+- meno messaggi doppi e meno fermate sbagliate delle chat
+
+Faccio uscire il Kit 129?
+1 · Sì, adesso: arriva da solo in tutti i progetti, a fine turno, senza altri sì (consiglio)
+2 · Sì, ma dopo le prove del Kit 128 in «Prova r2»: prima vediamo se il 128 va bene, poi esce il 129
+3 · No: aspetto e ti dico cosa cambiare
+💡 Consiglio: la 1, perché toglie da solo anche il blocco del kit in RVC, e le prove in «Prova r2» le fai direttamente sul kit nuovo. Il blocco delle chiavi al momento del salvataggio resta per il Kit 130: tocca la guardia e vuole un sì in ogni progetto.

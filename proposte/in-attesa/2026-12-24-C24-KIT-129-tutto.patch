@@ -1,19 +1,110 @@
-From 99341260b43ea08f71233a49ce35883be36a30b7 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:23:03 +0000
-Subject: [PATCH 01/12] =?UTF-8?q?kit=20spento=20a=20met=C3=A0:=20si=20ripr?=
- =?UTF-8?q?ova=20(copia=20di=20lavoro)?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
-
----
- .claude/hooks/kit-aggiorna.py         | 28 ++++++++++-----
- docs/kit-progetto/LEGGIMI-AGGIORNA.md |  3 +-
- tools/installa-kit.py                 |  8 ++++-
- tools/test-kit-aggiorna.py            | 50 +++++++++++++++++++--------
- 4 files changed, 64 insertions(+), 25 deletions(-)
-
+diff --git a/.claude/hooks/aiutanti.py b/.claude/hooks/aiutanti.py
+index bee2ed33..c1c7dd88 100644
+--- a/.claude/hooks/aiutanti.py
++++ b/.claude/hooks/aiutanti.py
+@@ -30,6 +30,12 @@ MOTIVO = ('Aiutante generico senza motore scelto: prenderebbe quello della chat
+ 
+ RICERCA = re.compile(r'web_search|web_fetch|WebSearch|WebFetch|Parallel[_ ]?Search|ricerc\w*\s+(?:sul\s+|su\s+|nel\s+)?web\b'
+                      r'|\bsul\s+web\b', re.I)
++# C24-zv (RVC Main r170, 24/12): «niente ricerche sul web», «non usare WebSearch né WebFetch» è un divieto, non una ricerca: si toglie prima
++# di guardare. Fra il «niente» e il web solo verbi e parole corte: «mai a memoria: cerca sul web» resta una ricerca.
++_WEB = r"[`'\"«(]*(?:ricerc\w*\s+(?:sul\s+|su\s+|nel\s+)?web\b|sul\s+web\b|\w*(?:web_?search|web_?fetch|Parallel[_ ]?Search)\w*)[`'\"»)]*"
++_CORTE = (r'(?:fare|fai|far|farai|usare|usa|usarl\w+|cercar\w*|cerca|verific\w+|controll\w+|legg\w+|apri\w*|andare|vai|lanciare|altre|nuove|'
++          r'strument\w+|pagine|di|da|la|le|il|lo|gli|un|una|e|né|o)')
++DIVIETO = re.compile(rf"\b(?:niente|nessun[ao]?|mai|senza|non|vietat[eaio]|divieto\s+di)\s+(?:{_CORTE}\s+){{0,4}}{_WEB}(?:\s*(?:,|/|·|né|e|o)\s*{_WEB})*", re.I)
+ LEGGERI = ('sonnet', 'haiku')
+ PIENI = {'high', 'xhigh', 'max'}
+ MOTORE_DEL_TIPO = {'cercatore': 'sonnet', 'analista': 'opus'}
+@@ -67,7 +73,8 @@ def ricerca_debole(i, registro=''):
+     """→ il difetto di un aiutante di ricerca sul web (motore leggero o sotto quello della chat, pensiero basso),
+     '' se va bene. `registro`: il .jsonl della chat, per sapere il suo motore (sennò il confronto si salta)."""
+     tipo = str(i.get('subagent_type') or '').strip()
+-    if tipo == 'fork' or not RICERCA.search(str(i.get('prompt') or '') + ' ' + str(i.get('description') or '')):
++    testo = str(i.get('prompt') or '') + ' · ' + str(i.get('description') or '')
++    if tipo == 'fork' or not RICERCA.search(DIVIETO.sub(' ', testo)):
+         return ''
+     motore = str(i.get('model') or '').strip().lower() or MOTORE_DEL_TIPO.get(tipo, '')
+     if any(x in motore for x in LEGGERI):
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index e419f21b..2d6a34a6 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -82,11 +82,14 @@ class Scaduto(BaseException):
+     """Tetto dell'hook raggiunto (BaseException: gli «except Exception» dei passi non la fermano)."""
+ 
+ 
++NOME = os.path.basename(__file__)  # preso qui: da Python 3.13 «__file__» non c'è più quando si scrive il guasto (C24-y)
++
++
+ def guasto(tipo, errore, _traccia):
+     """Errore non previsto: resta scritto, lo mostra tools/controlli-rotti.py (B385). L'uscita resta quella di Python."""
+     try:
+         with open(os.path.join(os.environ["CLAUDE_PROJECT_DIR"], ".git", "hook-guasti.log"), "a", encoding="utf-8") as g:
+-            g.write(f"{os.path.basename(__file__)} · {tipo.__name__}: {errore}\n")
++            g.write(f"{NOME} · {tipo.__name__}: {errore}\n")
+     except Exception:  # noqa: BLE001
+         pass
+ 
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 781db4e9..cda6228d 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -110,6 +110,11 @@ ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
+ DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)])")
+ SVEGLIA_NOMI = ("mcp__claude-code-remote__send_later",)
+ SVEGLIA_VIA = "mcp__claude-code-remote__delete_trigger"
++# C24-zt (NZXT r33 e Concierge r52 di RVC, 23-24/12): una chat nata da troppe chat in fila («lineage depth 8 (limit 8)») non può mettersi
++# sveglie, la piattaforma le rifiuta sempre. Visto il rifiuto, in quella chat la sveglia non si chiede più.
++RIFIUTO = re.compile(r"lineage[ _]depth", re.I)
++SENZA_SVEGLIA = ("in questa chat la sveglia non si può mettere (la piattaforma la rifiuta): lavora nello stesso turno finché c'è lavoro libero, "
++                 "poi a Mario una riga: per farmi continuare scrivi «vai avanti»")
+ SFONDO_NOMI = ("Workflow", "Monitor")
+ AIUTANTI = ("Agent", "Task")
+ FINITO = re.compile(r"<status>\s*(?:completed|failed|killed|stopped|cancell?ed|error)", I)
+@@ -413,6 +418,8 @@ def e_la_sveglia(dati):
+     f = file_memoria(dati)
+     s = memoria(dati, f) if f else None
+     if s and acceso(s, adesso()) and not s.get("in_attesa") and voce_del_piano(dati) != "":
++        if s.get("senza_sveglia"):
++            return f"\n\n{SEGNO} acceso: {SENZA_SVEGLIA}."
+         return f"\n\n{SEGNO} acceso: PRIMA del messaggio la sveglia (send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»)."
+     return ""
+ 
+@@ -488,12 +495,15 @@ def su_prompt(dati):
+     elif quale == "breve":
+         di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))}: "
+            + (f"{aperti} lavori in sottofondo ancora aperti, niente sveglia." if aperti
++              else SENZA_SVEGLIA + "." if n.get("senza_sveglia")
+               else "metti la sveglia (send_later, delay_minutes 1) prima del messaggio finale, se tools/fine-turno.py la chiede."), giorno)
+     elif quale and aperti:  # C19 T1bis P8 (F3): come lo Stop, niente sveglia
+         di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
+            f"{aperti} lavori in sottofondo ancora aperti (aiutanti o comandi): niente sveglia finché "
+            f"non finiscono, la loro notifica fa ripartire il turno. Domande di Mario, ❓ e 👉 restano in "
+            f"sospeso: vai avanti col lavoro che non ne dipende.", giorno)
++    elif quale and n.get("senza_sveglia"):
++        di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}): {SENZA_SVEGLIA}.", giorno)
+     elif quale:
+         di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
+            f"Finito un pezzo: PRIMA del messaggio finale metti la sveglia "
+@@ -661,6 +671,9 @@ def conta(dati, s, ora):
+                 if not isinstance(x, dict) or x.get("type") != "tool_result":
+                     continue
+                 tid = x.get("tool_use_id")
++                if tid in sveglie and RIFIUTO.search(testo_di(x.get("content"))):  # rifiutata per sempre (C24-zt)
++                    s["senza_sveglia"] = True
++                    sveglie.pop(tid)
+                 if tid in lanci and x.get("is_error"):  # lancio rifiutato: niente in sottofondo (difetto E)
+                     lanci.pop(tid)
+                     aperti.pop(tid, None)
+@@ -741,7 +754,7 @@ def stato(dati, s, ora, voce, testi):
+     sfondo = bool(s.get("aperti") if motore is None else motore)
+     basta = aspetta_mario(testi) or bool(s.get("cercato"))
+     if voce or (voce is None and not basta):  # Mario 22/12 20:01: «prima fa tutto quello che non c'è bisogno che rispondo io»
+-        return LAVORA if sfondo else RIPARTE
++        return LAVORA if sfondo else FERMA if s.get("senza_sveglia") else RIPARTE
+     return FERMA if basta or sfondo else CERCA
+ 
+ 
 diff --git a/.claude/hooks/kit-aggiorna.py b/.claude/hooks/kit-aggiorna.py
 index 4b445009..bdd4c85b 100644
 --- a/.claude/hooks/kit-aggiorna.py
@@ -85,142 +176,6 @@ index 4b445009..bdd4c85b 100644
          coda = ""
          if tempo:
              self.tentativo(kit, "tempo finito")
-diff --git a/docs/kit-progetto/LEGGIMI-AGGIORNA.md b/docs/kit-progetto/LEGGIMI-AGGIORNA.md
-index 53d693ac..3ec5459e 100644
---- a/docs/kit-progetto/LEGGIMI-AGGIORNA.md
-+++ b/docs/kit-progetto/LEGGIMI-AGGIORNA.md
-@@ -4,7 +4,8 @@
- - **File con righe del progetto, modelli, guardia e permessi**: non li tocca. Scrive l'elenco in `docs/kit-progetto/DA-UNIRE.txt` e la chat chiede a Mario. Uniti i file e tolto quel file, il resto si installa al turno dopo.
- - **`.gitattributes`**: aggiunge in coda le righe del kit che mancano; le regole del progetto restano. **File che il kit non porta più**: li toglie se sono copie esatte dei suoi; un avanzo ritoccato resta lì e la chat lo dice.
- - **Se il computer è lento** (prove non finite in tempo): non è una prova rossa. Rimette i file com'erano e riprova da solo dopo circa 2 ore; alla terza volta si ferma, come qui sotto.
--- **Se va storto** (prove rosse, lavoro interrotto): rimette da solo i file com'erano e scrive una riga in `docs/kit-progetto/ESITO-KIT.txt` (prova e controllo rosso). Quel kit qui non si riprova: si aspetta il kit dopo. Per riprovarlo prima: togli la sua riga da `ESITO-KIT.txt`.
-+- **Se il computer si spegne a metà** (la chat è ferma e il contenitore si addormenta): al turno dopo rimette i file com'erano e riprova subito, senza dirlo; alla terza volta si ferma, come qui sotto.
-+- **Se va storto** (prove rosse): rimette da solo i file com'erano e scrive una riga in `docs/kit-progetto/ESITO-KIT.txt` (prova e controllo rosso). Quel kit qui non si riprova: si aspetta il kit dopo. Per riprovarlo prima: togli la sua riga da `ESITO-KIT.txt`.
- - **Se il difetto è in un file del progetto** (una promessa scritta male, un workflow senza il suo passo, il `CLAUDE.md` oltre il tetto): il kit resta. Il messaggio «KIT N installato» lo dice con «DA SISTEMARE in questo progetto»: la chat lo corregge e scrive una riga a Mario. Si rivede quando vuoi con `python3 -I tools/tutte-le-prove.py` (righe «AVVISO (file del progetto, non del kit)»).
- - **Fermarlo in questo progetto**: crea `docs/kit-progetto/KIT-FERMO.txt` (dentro: perché, e fino a quando), col sì di Mario. Per farlo ripartire: toglilo.
- - **Tornare al kit di prima**: `git revert` del commit «Kit N installato dall'hook kit-aggiorna» (un commit normale, niente forzature), e in `docs/kit-progetto/ESITO-KIT.txt` la riga `Kit N · impronta x · fermato a mano: perché` (N e impronta: quelli della VERSIONE tolta). Senza quella riga l'hook lo reinstalla entro 2 ore; il kit dopo arriva lo stesso.
-diff --git a/tools/installa-kit.py b/tools/installa-kit.py
-index 856d5129..94f0bb3a 100644
---- a/tools/installa-kit.py
-+++ b/tools/installa-kit.py
-@@ -631,6 +631,9 @@ def esegui(base, n, imp, kit, g, prova):
-     return uscita
- 
- 
-+NON_ROSSE = ("lavoro interrotto", "tempo: ", "errore dell'hook")  # nessuna prova è uscita rossa: la riga non lo dice (C24-zw)
-+
-+
- def annulla(base, perche, riprova=False):
-     kp = cartella_prima(base)
-     if not os.path.isfile(os.path.join(kp, "SCRITTI.txt")):
-@@ -646,7 +649,10 @@ def annulla(base, perche, riprova=False):
-         butta_copie(kp)
-         print(f"Annullato: {n} file rimessi com'erano; {kit_riga} resta da installare.")
-         return 0
--    riga = f"{kit_riga} · annullato: prove rosse" + (f" ({perche})" if perche else "")
-+    if perche.startswith(NON_ROSSE):
-+        riga = f"{kit_riga} · annullato: {perche}"
-+    else:
-+        riga = f"{kit_riga} · annullato: prove rosse" + (f" ({perche})" if perche else "")
-     vecchio = leggi_progetto(base, ESITO_KIT) or ""
-     if riga not in vecchio.splitlines():
-         metti(base, ESITO_KIT, (vecchio + ("\n" if vecchio and not vecchio.endswith("\n") else "") + riga + "\n").encode("utf-8"))
-diff --git a/tools/test-kit-aggiorna.py b/tools/test-kit-aggiorna.py
-index 8c6612cd..5f94a158 100644
---- a/tools/test-kit-aggiorna.py
-+++ b/tools/test-kit-aggiorna.py
-@@ -418,18 +418,38 @@ with tempfile.TemporaryDirectory() as BASE:
-     rc, out, n = lavora(d, "uguale", T0)
-     controlla(n == 1 and not segni(d), "caso 10: lucchetto di 20 minuti fa → va avanti", (n, segni(d)))
- 
--    # 11 · segno «in-corso» e file scritti a metà → rimessi com'erano, un tentativo, quel kit qui si ferma
--    d = progetto("c11")
--    prima = foto(d)
--    subprocess.run([sys.executable, "-I", "tools/installa-kit.py"], cwd=d, env=ambiente(d, {"KIT_URL": f"{URL}/nuovo"}),
--                   capture_output=True)
--    scrivi(d, ".git/kit-aggiorna/in-corso", K82)
--    a_metà = leggi(d, "a.txt")
--    rc, out, n = lavora(d, "nuovo", T0)
--    riga = f"Kit 82 · impronta {I82} · annullato: prove rosse (lavoro interrotto a metà)\n"
--    controlla(a_metà == "a2\n" and foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, K82) == 1
--              and not segni(d) and "il lavoro dell'hook si è interrotto a metà" in detto(d),
--              "caso 11: lavoro morto a metà → file rimessi com'erano, tentativi = 1", (a_metà, stato(d), detto(d)))
-+    # 11 · segno «in-corso» e file scritti a metà = il contenitore si è spento, non un kit guasto (visto in RVC il 24/12):
-+    # file rimessi com'erano, nessuna riga che ferma quel kit, nessun tentativo contato, e si riprova subito
-+    def a_metà(nome, **k):
-+        d = progetto(nome)
-+        prima = foto(d)
-+        subprocess.run([sys.executable, "-I", "tools/installa-kit.py"], cwd=d, env=ambiente(d, {"KIT_URL": f"{URL}/nuovo"}),
-+                       capture_output=True)
-+        scrivi(d, ".git/kit-aggiorna/in-corso", K82)
-+        metti_stato(d, controllo=T0 - 600, **k)
-+        return d, prima, leggi(d, "a.txt") == "a2\n"
-+    d, prima, scritto = a_metà("c11")
-+    lavora(d, SPENTA, T0)  # la casa non risponde: si vede il solo rimettere
-+    controlla(scritto and foto(d) == prima and tentativi(d, K82) == 0 and stato(d).get("interrotti") == {K82: 1}
-+              and not segni(d) and "KIT" not in detto(d),
-+              "caso 11: contenitore spento a metà → file di prima, quel kit NON si ferma", (scritto, stato(d), detto(d)))
-+    d, prima, scritto = a_metà("c11a")
-+    rc, out, n = lavora(d, "nuovo", T0)  # l'ultimo controllo è di 10 minuti fa: non si aspettano le 2 ore
-+    controlla(scritto and n and leggi(d, "a.txt") == "a2\n" and leggi(d, ESITO_KIT) is None and not segni(d)
-+              and "KIT 82 installato da solo" in detto(d) and "Kit 82 installato" in git(d, "log", "-1", "--format=%s"),
-+              "caso 11a: spento a metà → al turno dopo il kit si installa", (n, stato(d), detto(d)))
-+    d, prima, scritto = a_metà("c11e", interrotti={K82: 2})
-+    lavora(d, "nuovo", T0)
-+    riga = f"Kit 82 · impronta {I82} · annullato: lavoro interrotto 3 volte\n"
-+    controlla(scritto and foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, K82) == 1
-+              and not segni(d) and "KIT 82 NON installato: il lavoro dell'hook si è interrotto 3 volte" in detto(d),
-+              "caso 11e: spento per la terza volta → fermo, e la riga non dice «prove rosse»", (leggi(d, ESITO_KIT), stato(d), detto(d)))
-+    d = progetto("c11f")
-+    scrivi(d, ".git/kit-aggiorna/in-corso", K82)  # spento prima di scrivere: niente da rimettere, e nessun tentativo contato
-+    metti_stato(d, controllo=T0 - 600)
-+    lavora(d, "nuovo", T0)
-+    controlla(leggi(d, "a.txt") == "a2\n" and tentativi(d, K82) == 0 and "KIT 82 installato da solo" in detto(d),
-+              "caso 11f: spento prima di scrivere → si installa subito, nessun tentativo contato", (stato(d), detto(d)))
-     # 10b · lucchetto di un minuto fa: di un processo vivo → fine; di un processo morto → va avanti subito (C24-t)
-     for chi, letture in ((str(os.getpid()), 0), (morto.stdout.strip(), 1)):
-         d = progetto(f"c10b{letture}")
-@@ -457,8 +477,8 @@ with tempfile.TemporaryDirectory() as BASE:
-     git(d, "add", "-A")
-     git(d, "commit", "-q", "-m", "la pagina nuova")
-     scrivi(d, ".git/kit-aggiorna/in-corso", K82)
--    lavora(d, "nuovo", T0)
--    controlla(foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and git(d, "status", "--porcelain").split() == ["??", ESITO_KIT]
-+    lavora(d, SPENTA, T0)
-+    controlla(foto(d) == prima and git(d, "status", "--porcelain") == ""
-               and "Kit 82 tolto" in git(d, "log", "-1", "--format=%s"), "caso 11c: mezzo kit nel commit della chat → esce anche da lì",
-               (git(d, "status", "--porcelain"), git(d, "log", "-2", "--format=%s")))
-     # 11d · intanto è arrivato un altro kit intero (un pull): le copie di prima non ci vanno sopra
-@@ -572,7 +592,7 @@ with tempfile.TemporaryDirectory() as BASE:
-                   and "prove del kit rosse" not in detto(d) and time.monotonic() - t < 40,
-                   f"caso 20: tempo finito, volta {volta} → file di prima, nessun blocco, si riprova", (detto(d), stato(d)))
-     lavora(d, "lenta", T0 + 2 * 7300, tetti="una=1")
--    riga = f"Kit 82 · impronta {IL} · annullato: prove rosse (tempo: test-lenta.py)\n"
-+    riga = f"Kit 82 · impronta {IL} · annullato: tempo: test-lenta.py\n"
-     controlla(foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, f"82:{IL}") == 1 and not segni(d)
-               and "KIT 82 NON installato: tempo finito 3 volte (test-lenta.py)" in detto(d),
-               "caso 20: tempo finito per la terza volta → fermo, con la riga e il motivo", (detto(d), stato(d)))
--- 
-2.43.0
-
-
-From fd4835e548ab6bb55c4deb140ed0163f6435a89b Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:24:26 +0000
-Subject: [PATCH 02/12] =?UTF-8?q?push=20e=20commit=20dentro=20out=3D$(?=
- =?UTF-8?q?=E2=80=A6)=20visti=20dai=20tre=20controlli=20(copia=20di=20lavo?=
- =?UTF-8?q?ro)?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
-
----
- .claude/hooks/kit-push.py     | 4 ++--
- .claude/hooks/numeri-doppi.py | 2 +-
- .claude/hooks/piano.py        | 2 +-
- tools/test-push-nei-cicli.py  | 8 +++++++-
- 4 files changed, 11 insertions(+), 5 deletions(-)
-
 diff --git a/.claude/hooks/kit-push.py b/.claude/hooks/kit-push.py
 index f8851ab2..8af32481 100644
 --- a/.claude/hooks/kit-push.py
@@ -269,637 +224,52 @@ index 612d9822..ad651766 100644
      except Exception:  # noqa: BLE001
          return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
  
-diff --git a/tools/test-push-nei-cicli.py b/tools/test-push-nei-cicli.py
-index 03cfae51..9ef40953 100644
---- a/tools/test-push-nei-cicli.py
-+++ b/tools/test-push-nei-cicli.py
-@@ -6,6 +6,9 @@ import importlib.util, os, sys
- QUI = os.path.dirname(os.path.abspath(__file__))
- CASI = [("for b in a; do git push origin $b; done", True), ("if true; then git push; fi", True),
-         ("git push -u origin x", True), ("cd x && git push", True),
-+        # C24-y (24/12): modi veri di scriverlo che la sola regola di riserva non vede (guasto messo apposta, sfuggito)
-+        ("git fetch\ngit push", True), ('bash -c "git push"', True), ("timeout 60 git push", True), ("A=b git push", True),
-+        ("nohup git push &", True), ("out=$(git push 2>&1)", True), ('echo "$(git push 2>&1)" | tail -1', True),
-         ("echo 'git push' > x.txt", False), ("git log --grep='git push'", False)]
- rossi = 0
- for nome in ("kit-push", "numeri-doppi", "piano"):
-@@ -13,9 +16,12 @@ for nome in ("kit-push", "numeri-doppi", "piano"):
-     m = importlib.util.module_from_spec(s)
-     s.loader.exec_module(m)
-     vede = getattr(m, "e_push", None) or (lambda c, m=m: bool(m.PUSH.search(c)))
-+    if nome == "kit-push" and m.nascono('out=$(git commit -m "x" 2>&1); git push') != {"commit"}:  # C24-y: stesso difetto, riga accanto
-+        rossi += 1
-+        print("FALLITA: kit-push: il commit dentro «out=$(…)» non si vede")
-     for cmd, atteso in CASI:
-         if vede(cmd) != atteso:
-             rossi += 1
-             print(f"FALLITA: {nome}: «{cmd}» visto come push = {not atteso}, atteso {atteso}")
--print(f"{'ROSSO' if rossi else 'OK'} push nei cicli: {len(CASI) * 3 - rossi} su {len(CASI) * 3}")
-+print(f"{'ROSSO' if rossi else 'OK'} push nei cicli: {len(CASI) * 3 + 1 - rossi} su {len(CASI) * 3 + 1}")
- sys.exit(1 if rossi else 0)
--- 
-2.43.0
-
-
-From 5b878588e6db827f308bee2ce0cf69f3d0e30bf9 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:28:17 +0000
-Subject: [PATCH 03/12] 11 prove nuove per i buchi del rapporto 83 (copia di
- lavoro)
-
----
- tools/test-confronta-foto.py | 31 +++++++++++++++++++++++++++++++
- tools/test-domanda-codice.py |  5 ++++-
- tools/test-foto-chieste.py   | 21 +++++++++++++++++++--
- tools/test-numero-scheda.py  |  2 ++
- tools/test-prevolo.py        |  8 ++++++++
- tools/test-registro.py       |  3 +++
- tools/test-titolo-forma.py   |  2 ++
- 7 files changed, 69 insertions(+), 3 deletions(-)
-
-diff --git a/tools/test-confronta-foto.py b/tools/test-confronta-foto.py
-index 90562d6b..d9cdfb78 100644
---- a/tools/test-confronta-foto.py
-+++ b/tools/test-confronta-foto.py
-@@ -45,6 +45,15 @@ def rossi(percorso):
-     return ImageChops.multiply(m, b.point(lambda v: 255 if v < 70 else 0)).histogram()[255]
+diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
+index 1c75f2be..91664dd7 100644
+--- a/.claude/hooks/promesse.py
++++ b/.claude/hooks/promesse.py
+@@ -30,6 +30,9 @@ import sys
+ DA_FARE = os.path.join('docs', 'DA-FARE.md')
+ FATTE = os.path.join('docs', 'DA-FARE-FATTE.md')
+ SEGNO = re.compile(r'👁\s*Lo vedi', re.I)  # 👁 da solo può avere altri significati (es. Visione)
++# Conflitto 19 (24/12): ciò che Mario non può vedere (prove, giri, codice) ha «🤖 Lo chiude Claude: <prova>», mai 👁 (skill `domande`, C558):
++# vale come voce della promessa, ma non sta nell'elenco delle cose da guardare nell'app
++SEGNO_MIO = re.compile(r'🤖\s*Lo chiude Claude:\s*\S', re.I)
+ SEGNO_FINITA = re.compile(r'👁\s*(?:Lo vedi|Visto)', re.I)
+ 
+ VERBI = (r'caricher|metter|far|porter|aggiunger|sistemer|corregger|pubblicher|mander|finir|rifar|preparer|rilancer'
+@@ -122,11 +125,11 @@ def aperte(progetto):
+     return voci_di(leggi(progetto, DA_FARE))
  
  
-+def fascia(percorso, colore):
-+    """→ (quanti punti hanno quel colore preciso, la prima riga dove ce ne sono almeno 300)."""
-+    im = Image.open(percorso).convert('RGB')
-+    canali = [c.point(lambda v, k=k: 255 if v == k else 0) for c, k in zip(im.split(), colore)]
-+    m = ImageChops.multiply(ImageChops.multiply(canali[0], canali[1]), canali[2])
-+    righe = [m.crop((0, y, im.width, y + 1)).histogram()[255] for y in range(im.height)]
-+    return sum(righe), next((y for y, n in enumerate(righe) if n >= 300), -1)
-+
-+
- with tempfile.TemporaryDirectory() as d:
-     # PC 2732×1536: tasto in fondo a sinistra che prima non c'era
-     pr = foto(os.path.join(d, 'pc-prima.png'), 2732, 1536)
-@@ -61,6 +70,28 @@ with tempfile.TemporaryDirectory() as d:
-         controlla('PC: zona larga → una sopra l\'altra', 'una sopra' in r.stdout, r.stdout)
-         controlla('PC: c\'è lo zoom (ritaglio, non foto intera)', 'ingrandito' in r.stdout and '2732×1536 da' not in r.stdout, r.stdout)
-         controlla('PC: riquadro rosso disegnato', rossi(uscita) > 2000, str(rossi(uscita)))
-+        prima, dopo = fascia(uscita, (110, 110, 110)), fascia(uscita, (46, 125, 50))  # C24-y: la foto «PRIMA» c'è davvero
-+        controlla('PC: la fascia grigia «PRIMA» sopra quella verde «DOPO»', 0 <= prima[1] < dopo[1], f'{prima} {dopo}')
-+
-+    # C24-y (24/12): zone lontane, ritaglio a vuoto, misure diverse: nessuna prova li guardava
-+    due = foto(os.path.join(d, 'due.png'), 2732, 1536, (90, 90, 400, 300))
-+    im = Image.open(due)
-+    ImageDraw.Draw(im).rectangle((2300, 1200, 2650, 1450), fill=(40, 90, 60))
-+    im.save(due)
-+    r = lancia(pr, due, os.path.join(d, 'due-c.png'))
-+    controlla('due cambiamenti lontani: ATTENZIONE con le due zone', r.returncode == 0 and 'ATTENZIONE' in r.stdout and
-+              r.stdout.split('--zona ')[-1].count(' · ') == 1, r.stdout + r.stderr)
-+    una = foto(os.path.join(d, 'una.png'), 2732, 1536, (300, 200, 2100, 1180))
-+    r = lancia(pr, una, os.path.join(d, 'una-c.png'))
-+    controlla('un cambiamento solo, grande: niente ATTENZIONE', r.returncode == 0 and 'ATTENZIONE' not in r.stdout, r.stdout + r.stderr)
-+    r = lancia(pr, do, os.path.join(d, 'vuota.png'), '--zona', '0,0,1000,336')
-+    controlla('--zona che non tocca il cambiamento: scrive il confronto lo stesso', r.returncode == 0 and
-+              os.path.exists(os.path.join(d, 'vuota.png')), r.stdout + r.stderr)
-+    corta = foto(os.path.join(d, 'corta.png'), 2000, 1000)
-+    lunga = foto(os.path.join(d, 'lunga.png'), 2000, 1300, (200, 1100, 900, 1250))
-+    r = lancia(corta, lunga, os.path.join(d, 'misure.png'))
-+    controlla('foto di misure diverse, cambiata solo sotto: confronto scritto', r.returncode == 0 and
-+              os.path.exists(os.path.join(d, 'misure.png')), r.stdout + r.stderr)
- 
-     # Telefono 780×1688: icona cambiata di colore in alto a destra
-     tp = foto(os.path.join(d, 'tel-prima.png'), 780, 1688, (650, 60, 730, 140), (200, 200, 200))
-diff --git a/tools/test-domanda-codice.py b/tools/test-domanda-codice.py
-index 9d39921d..cd8ebf83 100644
---- a/tools/test-domanda-codice.py
-+++ b/tools/test-domanda-codice.py
-@@ -24,8 +24,9 @@ with tempfile.TemporaryDirectory() as d:
-     domanda = lambda c, t: f'❓ DOMANDE\n**DOMANDA {c} · {t}?**\n📌 Di cosa parliamo: prova.\n1 · Sì\n2 · No\n\n💡 Consiglio: la 1, perché basta.'
-     scrivi(f'{d}/docs/domande/B400.txt', domanda('B400', 'Che colore'))
-     scrivi(f'{d}/docs/domande/B401.txt', domanda('B401', 'Che forma'))
-+    scrivi(f'{d}/docs/domande/B402.txt', domanda('B402', 'Che misura'))
-     scrivi(f'{d}/docs/DA-FARE.md', '## 0. Aspetta Mario\n- 22/12 · 📮 B400 · ❓ colore\n')
--    scrivi(f'{d}/docs/DA-FARE-FATTE.md', '- 22/12 · 📮 B401 · ❓ forma ✅ Mario 22/12 20:36: «401 1»\n')
-+    scrivi(f'{d}/docs/DA-FARE-FATTE.md', '- 22/12 · 📮 B401 · ❓ forma ✅ Mario 22/12 20:36: «401 1»\n- 22/12 · 📮 B402 · ❓ misura, tolta\n')
-     scrivi(f'{d}/archivio/colori.jpg', 'x')
-     riga = lambda tipo, pezzi: json.dumps({'type': tipo, 'message': {'content': pezzi}}, ensure_ascii=False, separators=(',', ':'))
-     testo = lambda t: [{'type': 'text', 'text': t}]
-@@ -54,6 +55,8 @@ with tempfile.TemporaryDirectory() as d:
-               'un titolo solo, nella forma delle domande rifatte: due righe facevano chiedere allo Stop anche le altre (24/12)')
-     r = manda('B401')
-     controlla('decision' not in r and 'Hai già risposto: Mario 22/12 20:36: «401 1»' in nota(r) and 'Per rispondere' not in nota(r), 'già risposta: lo dice, e non chiede di rispondere')
-+    r = manda('B402')  # C24-y: chiusa senza «✅ …» nella riga
-+    controlla('✅ Questa è già chiusa.' in nota(r) and 'Hai già risposto' not in nota(r), 'chiusa senza la risposta scritta: «già chiusa», mai «Hai già risposto:» col vuoto dopo')
-     r = manda('B400 e B501')
-     controlla('decision' not in r and 'Che colore' in nota(r) and 'Solo in chat' in nota(r) and '📋' not in nota(r), 'due domande insieme; quella solo in chat viene dal registro')
-     for p in ('B400 1', '423 1', '1', '21', '999', 'B400 non mi piace', 'metti B400 nel kit', 'vai'):
-diff --git a/tools/test-foto-chieste.py b/tools/test-foto-chieste.py
-index 82f5e1ad..132a4c72 100644
---- a/tools/test-foto-chieste.py
-+++ b/tools/test-foto-chieste.py
-@@ -3,6 +3,7 @@
- # progetto finto in una cartella temporanea (E399). I casi vengono dalle cartelle vere del 13/11 (C480 609–612).
- # Uso: python3 -I tools/test-foto-chieste.py
- import json, os, shutil, subprocess, sys, tempfile, time
-+import re
- from datetime import datetime, timezone
- 
- QUI = os.path.dirname(os.path.abspath(__file__))
-@@ -72,9 +73,9 @@ class Registro:
-                 {"type": "tool_result", "tool_use_id": ident, "is_error": fallito, "content": "x"}]}}) + "\n")
- 
- 
--def hook(progetto, registro, secondo_giro=False, grezzo=None, argomenti=(), oggi="01/01"):
-+def hook(progetto, registro, secondo_giro=False, grezzo=None, argomenti=(), oggi="01/01", casa=None):
-     # «Oggi» fisso (E52): le righe «18/11» delle altre prove non sono mai di oggi, qualunque giorno giri la prova.
--    env = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FOTO_CHIESTE_OGGI_PROVA=oggi)
-+    env = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FOTO_CHIESTE_OGGI_PROVA=oggi, **({"HOME": casa} if casa else {}))
-     entrata = grezzo if grezzo is not None else json.dumps(
-         {"transcript_path": registro.file if registro else "", "stop_hook_active": secondo_giro})
-     r = subprocess.run([sys.executable, "-I", HOOK, *argomenti], input=entrata, capture_output=True, text=True,
-@@ -98,6 +99,22 @@ try:
-     # 1 · Niente foto: silenzio.
-     prog, reg = progetto_nuovo(base, "a")
-     controlla(hook(prog, reg)[0] == 0, "niente foto: passa")
-+    controlla(hook(prog, None, argomenti=("--aperte", "--trascrizione", reg.file))[0] == 0
-+              and not os.path.exists(os.path.join(prog, ".git", "hook-guasti.log")), "niente foto, --aperte: uscita 0 e nessun guasto")
-+
-+    # 1b · C24-y: `--aperte` da solo trova da sé il registro più nuovo del progetto, con dentro l'invio.
-+    prog, reg = progetto_nuovo(base, "da-solo")
-+    scrivi(prog, "archivio/C1/una.png", nato=ADESSO - 900)
-+    salva(prog, "foto mandata")
-+    reg.manda(["archivio/C1/una.png"], ADESSO - 60)
-+    casa = os.path.join(base, "casa")
-+    posto = os.path.join(casa, ".claude", "projects", re.sub(r"[^A-Za-z0-9]", "-", prog))
-+    controlla(hook(prog, None, argomenti=("--aperte",), casa=casa)[0] == 1, "--aperte senza registro: la foto risulta non mandata")
-+    os.makedirs(posto)
-+    shutil.copy(reg.file, posto)
-+    codice, _, uscita = hook(prog, None, argomenti=("--aperte",), casa=casa)
-+    controlla(codice == 0 and not uscita, "--aperte da solo: legge il registro del progetto e vede l'invio")
-+    prog, reg = progetto_nuovo(base, "a2")
- 
-     # 2 · Il caso di E498: foto salvate dalla sessione, non mandate, senza riga (solo nella tabella) → ferma.
-     scrivi(prog, "archivio/C1/foto-609/1-imprevisti.png", nato=ADESSO - 900)
-diff --git a/tools/test-numero-scheda.py b/tools/test-numero-scheda.py
-index 1089dfbb..454e372a 100644
---- a/tools/test-numero-scheda.py
-+++ b/tools/test-numero-scheda.py
-@@ -41,6 +41,8 @@ controlla(numero({'docs/DA-FARE.md': '📮 B13', 'docs/lavori-in-corso/C9.md': '
-           'nel file del lavoro un numero senza segno (altro progetto, appunto) non conta: B14')
- controlla(numero({'atlante/bacheca.json': {'_ultimo': 248, 'schede': {'B248': {}, 'B12': {}}}, 'docs/DA-FARE.md': '📮 B200'})
-           == 'B249', 'schede vecchie della Bacheca: _ultimo 248 → B249')
-+controlla(numero({'atlante/bacheca.json': {'_ultimo': 248, 'schede': {'B12': {}}}}) == 'B249', 'C24-y: conta «_ultimo» anche da solo: B249')
-+controlla(numero({'atlante/bacheca.json': '[1, 2]'}) == 'B1', 'C24-y: schede vecchie che sono una lista: si saltano, B1')
- controlla(numero({'archivio/C572/bacheca.json': {'_ultimo': 3, 'schede': {'B300': {}}}}) == 'B301',
-           'schede vecchie spostate in archivio (dopo P4): la chiave più alta → B301')
- controlla(numero({'atlante/bacheca.json': 'non è JSON', 'docs/DA-FARE.md': '📮 B5'}) == 'B6', 'JSON rotto: si salta, B6')
-diff --git a/tools/test-prevolo.py b/tools/test-prevolo.py
-index f4075f73..69dd0ba8 100644
---- a/tools/test-prevolo.py
-+++ b/tools/test-prevolo.py
-@@ -127,6 +127,14 @@ controlla(s < 10, "veloce: sotto i 10 secondi", f"{s:.1f} s")
- c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", P, "--registro", REG)
- controlla(c == 0 and "domande-chiare:" not in out and "tutto bene" in out, "la stessa corretta «1 · …»: passa", out + err)
- 
-+# 2b. C24-y (difetto C17): numero preso da questa chat e nessuna scheda nel registro → lo dice il pre-volo, non lo Stop dopo.
-+P_S = progetto("scheda", [f"{OGGI} · 📒 Casa del Kit r9 · 📮 B350 · ❓ regole unite: 1 · sì (consiglio) · 2 · no"])
-+os.makedirs(os.path.join(P_S, "docs", "misure", "numeri-scheda"))
-+with open(os.path.join(P_S, "docs", "misure", "numeri-scheda", "PROVA.txt"), "w", encoding="utf-8") as f:
-+    f.write("350\n")
-+c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", P_S, "--registro", REG)
-+controlla("Scheda della pagina mancante" in out and "tutto bene" not in out, "domanda nuova senza scheda: il pre-volo lo dice", out + err)
-+
- # 3. Senza «📌 Di cosa parliamo».
- c, out, err, s = lancia(file_bozza("senza", SENZA_PUNTINA), "--progetto", P, "--registro", REG)
- controlla(c == 1 and "domande-chiare:" in out and "📌" in out, "blocco senza «📌»: ferma", out + err)
-diff --git a/tools/test-registro.py b/tools/test-registro.py
-index 89c072d8..ddf6c549 100644
---- a/tools/test-registro.py
-+++ b/tools/test-registro.py
-@@ -580,6 +580,9 @@ shutil.rmtree(PB4, ignore_errors=True)
- rg_spec = importlib.util.spec_from_file_location("registro_bilancio", REG)
- rg = importlib.util.module_from_spec(rg_spec)
- rg_spec.loader.exec_module(rg)
-+# C24-y: «letture» e «altro» scambiati non li vedeva nessuna prova
-+controlla([rg.CAT[rg.categoria("Bash", {"command": c})] for c in ("grep -n x y", "npm install", "grep -n x y && npm install")]
-+          == ["letture", "altro", "altro"], "riti: un comando che legge è «letture», gli altri «altro»")
- giudizio = getattr(rg, "giudizio", lambda v, z=(): None)
- PC = tempfile.mkdtemp()
- ORA_B = "2026-12-23T12:00"                      # finestra: 16/12 12:00 → 23/12 12:00 UTC, settimana 2026-W52
-diff --git a/tools/test-titolo-forma.py b/tools/test-titolo-forma.py
-index c0758ab6..50e8c960 100644
---- a/tools/test-titolo-forma.py
-+++ b/tools/test-titolo-forma.py
-@@ -50,6 +50,8 @@ with tempfile.TemporaryDirectory() as d:
-     prova('esempio di Mario, principale', '🟢 🧪 Principale 466 · colori Planner', True, cartella=d)
-     prova('esempio di Mario, Dov\'è', '🟨 🧪 Dov\'è 8 · foto da ridare', True, cartella=d)
-     prova('esempio di Mario, Scorte chiusa', '❤️ 🧪 Scorte 67 · v118 online', True, cartella=d)
-+    for coda in ('foto #12', 'foto P3', 'foto · sala'):  # C24-y: ognuno dei tre modi basta da solo
-+        prova(f'numero o punto in fondo: «{coda}»', f'🟢 🧪 Principale 466 · {coda}', False, cartella=d, dice='mai in fondo')
-     prova('Atlante con le stelle', '✳️ 🧪 Atlante 56 · correzioni', True, cartella=d)
-     prova('Atlante tocca a Mario', '✴️ 🧪 Atlante 57 · scegli foto', True, cartella=d)
-     prova('principale chiusa', '🔴 🧪 Principale 465 · kit 30.6', True, cartella=d)
--- 
-2.43.0
-
-
-From 009d5e5290d308cecadbb626c5d124f67d964812 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:31:37 +0000
-Subject: [PATCH 04/12] Altre 11 prove nuove per i buchi del rapporto 83 (copia
- di lavoro)
-
----
- tools/test-controlla-nuova-sessione.py |  5 +++++
- tools/test-fermo-fable.py              |  3 +++
- tools/test-gemello-token.py            | 31 ++++++++++++++++++++++++++
- tools/test-giri-fermi.py               |  3 +++
- tools/test-nastro-check.py             |  8 +++++++
- tools/test-scegli-giro.py              | 19 ++++++++++++++++
- tools/test-scorta.py                   | 16 +++++++++++++
- tools/test-titolo.py                   |  8 ++++++-
- tools/test-turno-breve.py              | 10 +++++++--
- 9 files changed, 100 insertions(+), 3 deletions(-)
-
-diff --git a/tools/test-controlla-nuova-sessione.py b/tools/test-controlla-nuova-sessione.py
-index 4c58b8f9..a2cc14f6 100644
---- a/tools/test-controlla-nuova-sessione.py
-+++ b/tools/test-controlla-nuova-sessione.py
-@@ -77,6 +77,11 @@ with tempfile.TemporaryDirectory() as d:
-     prova('K14: postina senza il segno in testa', dict(postina, prompt='[AVVIO] 📮 PROPOSTA PER IL KIT …'), False, d)
-     prova('K14: postina col ramo del progetto', dict(postina, source_revision=RAMO), False, d)
-     prova('K14: postina con Fable', dict(postina, model='claude-fable-5-2'), False, d)
-+    prova('C24-y: postina senza impegno e senza dirlo', {k: v for k, v in postina.items() if k != 'effort'}, False, d, registro=opus)
-+    prova('C24-y: postina senza impegno, rifiutato e scritto', dict({k: v for k, v in postina.items() if k != 'effort'},
-+          prompt=postina['prompt'] + ' impegno rifiutato (C474)'), True, d, registro=opus)
-+    prova('C24-y: postina con impegno alto, anche se il testo dice «rifiutato»', dict(postina, effort='high',
-+          prompt=postina['prompt'] + ' impegno rifiutato (C474)'), False, d, registro=opus)
-     prova('K14: postina con impegno medio', dict(postina, effort='medium'), False, d, registro=opus)
-     with tempfile.TemporaryDirectory() as casa:
-         os.makedirs(os.path.join(casa, '.git'))
-diff --git a/tools/test-fermo-fable.py b/tools/test-fermo-fable.py
-index 6bd39bc9..2da74aab 100644
---- a/tools/test-fermo-fable.py
-+++ b/tools/test-fermo-fable.py
-@@ -87,6 +87,9 @@ def prova():
-                     ("cambio a metà risposta: quella risposta non conta", ((1, "mario"), (11, O), (12, "mario")), F),
-                     ("righe di sistema «<synthetic>»: saltate", ((11, "mario"), (12, F), (13, "<synthetic>")), F)):
-                 controlla(m.motore_ora(storia(*righe), scelta) == atteso, "C21 · " + nome_)
-+            lungo = storia((11, "mario"), *(((12, O), (12, "strumento")) * 1500))
-+            controlla(os.path.getsize(lungo["transcript_path"]) > 330_000 and m.motore_ora(lungo, scelta) == O,
-+                      "C24-y · turno più lungo della parte letta (300 kB): vale chi risponde, non il cambio")
-             # 4. Il modo tolto il 21/12 (C17 Q5) non fa più nulla.
-             controlla(hook(base, "inizio", dict(s, prompt="[AVVIO] ciao")) == "", "modo «inizio»: muto")
-         finally:
-diff --git a/tools/test-gemello-token.py b/tools/test-gemello-token.py
-index 7294f446..c6008135 100644
---- a/tools/test-gemello-token.py
-+++ b/tools/test-gemello-token.py
-@@ -202,12 +202,43 @@ def prova_scenari_girano(g, G):
-     assert vicino(s4['risparmio'], atteso), 'S4: %.8f invece di %.8f' % (s4['risparmio'], atteso)
- 
- 
-+def prova_racconto(g, G):
-+    """C24-y: chi ha fermato i turni e quanti aiutanti (non quante risposte) nel racconto."""
-+    R = g.ricostruzione(G)
-+    assert R['blocchi']['per_hook'] == {'command hook 16': 1}, 'fermate per controllo: %s' % R['blocchi']['per_hook']
-+    assert [(a['tipo'], a['aiutanti'], a['risposte']) for a in R['aiutanti']] == [('workflow-subagent', 1, 1)], 'aiutanti: %s' % R['aiutanti']
-+
-+
-+def registro_passi(cartella):
-+    """C24-y: 12 passi strumento → strumento a «high» (200 in uscita) e 12 a «medium» (100), contesto che cresce."""
-+    righe, ctx = [mario(T('00:00'))], 1000
-+    for n in range(24):
-+        righe.append(risposta('p%d' % n, T('%02d:20' % (n + 1)), rd=ctx, w1=100, out=200 if n < 12 else 100, effort='high' if n < 12 else 'medium'))
-+        righe.append(risultato(T('%02d:30' % (n + 1))))
-+        ctx += 100
-+    righe += [risposta('fine', T('30:00'), rd=ctx, w1=100, out=20, stop='end_turn', testo=True), stop(T('30:01'))]
-+    reg = os.path.join(cartella, 'passi.jsonl')
-+    with open(reg, 'w') as f:
-+        f.write(''.join(json.dumps(r) + '\n' for r in righe))
-+    return reg
-+
-+
-+def prova_S5(g, reg):
-+    G = g.carica(reg)
-+    x = g.sc_S5(G)[0]
-+    # il primo passo risponde a Mario, non a uno strumento: 11 passi a «high»; da 200 a 100 in uscita, a 20 $ + 8 $ scritti dopo
-+    assert x['dettagli']['passi'] == 11, 'S5: %s passi di routine invece di 11' % x['dettagli']['passi']
-+    assert vicino(x['risparmio'], 11 * 100 * (20 + 8) / 1e6), 'S5: %.8f' % x['risparmio']
-+
-+
- def tutte(g, reg):
-     prova_prezzi(g)
-     G = prova_carico(g, reg)
-     prova_S3(g, G)
-     prova_S1(g, G)
-     prova_scenari_girano(g, G)
-+    prova_racconto(g, G)
-+    prova_S5(g, registro_passi(os.path.dirname(reg)))
- 
- 
- GUASTI = [
-diff --git a/tools/test-giri-fermi.py b/tools/test-giri-fermi.py
-index 20e0725d..91d7fbf5 100644
---- a/tools/test-giri-fermi.py
-+++ b/tools/test-giri-fermi.py
-@@ -246,6 +246,9 @@ morti = gf.giudica([morto(5, 900), morto(6, 400), morto(7, 120, 'prove-vivo.yml'
-                    {'prove-vivo.yml': ('c' * 40, fa(700))}, ADESSO)
- prova('morti: una voce sola, «non nato» assorbito', [v['stato'] for v in morti] == ['MORTI'] and morti[0]['quanti'] == 3,
-       str(morti))
-+misti = gf.giudica([morto(5, 400), giro(20, 'queued', 720, flusso='altro.yml')], lambda n: [],
-+                   {'prove-vivo.yml': ('c' * 40, fa(700)), 'altro.yml': ('a' * 40, fa(730))}, ADESSO)
-+prova('C24-y: morti più un giro fermo: si dicono tutti e due, il «non nato» no', sorted(v['stato'] for v in misti) == ['FERMO', 'MORTI'], str(misti))
- testo = '\n'.join(gf.righe(morti, finti, RAMO, []))
- prova('morti: testo, niente rilancio, riga per Mario', 'GIRI MORTI · 3 giri' in testo and 'NON rilanciare' in testo
-       and 'actions_run_trigger' not in testo and 'rilanciato a mano' not in testo and 'A Mario, SUBITO' in testo
-diff --git a/tools/test-nastro-check.py b/tools/test-nastro-check.py
-index 89e466bc..ad2432b5 100644
---- a/tools/test-nastro-check.py
-+++ b/tools/test-nastro-check.py
-@@ -92,6 +92,14 @@ for comando, vista in (("gh api -X PUT repos/a/b/pulls/3/merge -f merge_method=s
-     controlla((c == 2) == vista, f"«{comando[:60]}»: {'chiede il nastro' if vista else 'passa'}", err)
- c, _ = stop([utente("vai"), usa("Bash", {"command": "gh api -X PUT repos/a/b/pulls/3/merge -f commit_message=x"}), esito(), NOTIFICA, esito()], AGGIORNATO)
- controlla(c == 0, "unione da gh api + nastro di oggi + notifica: passa")
-+# C24-y: allo Stop vero il difetto è una nota, col nome della sessione (sennò la leggono anche le altre chat)
-+subprocess.run(["git", "init", "-q", VECCHIO], check=True)
-+del os.environ["FORMA_FERMA"]
-+c, err = stop([utente("vai"), UNISCI, esito()], VECCHIO)
-+os.environ["FORMA_FERMA"] = "1"
-+with open(os.path.join(VECCHIO, ".git", "note-turno.json"), encoding="utf-8") as f:
-+    nota = f.read()
-+controlla(c == 0 and '"nastro-check"' in nota and '"sessione": "prova"' in nota, "nota per il messaggio dopo, della sessione giusta", nota + err)
- r = subprocess.run([sys.executable, "-I", HOOK], input="{rotto", capture_output=True, text=True, timeout=30)
- controlla(r.returncode == 0, "ingresso rotto: silenzio")
- print(f"ok {ok_n} controlli · ERRORI: 0")
-diff --git a/tools/test-scegli-giro.py b/tools/test-scegli-giro.py
-index 58426159..cb2f505d 100644
---- a/tools/test-scegli-giro.py
-+++ b/tools/test-scegli-giro.py
-@@ -48,6 +48,23 @@ def progetto_finto(testo):
-         os.unlink(f.name)
- 
- 
-+def come_si_fa(m):
-+    """C24-y: lo strumento da riga di comando, coi minuti da un file: → (dove, dice di lanciare le prove qui?)."""
-+    import json
-+    import os
-+    import subprocess
-+    import sys
-+    import tempfile
-+    with tempfile.TemporaryDirectory() as c:
-+        for nome, dati in (('minuti.json', m), ('ultimo.json', [])):
-+            with open(os.path.join(c, nome), 'w', encoding='utf-8') as f:
-+                json.dump(dati, f)
-+        r = subprocess.run([sys.executable, '-I', str(pathlib.Path(__file__).with_name('scegli-giro.py')), 'versione', '--senza-casa',
-+                            '--minuti', os.path.join(c, 'minuti.json'), '--ultimo', os.path.join(c, 'ultimo.json')],
-+                           cwd=c, capture_output=True, text=True, timeout=30)
-+        return r.stdout.splitlines()[0] if r.stdout else r.stderr[-200:], 'Come: bash tools/giro-come-github.sh' in r.stdout
-+
-+
- def giro_da_comando():
-     """Progetto finto con «giro = prove in locale» e gh assente dal PATH: esce 0 e non chiama GitHub."""
-     import os
-@@ -153,6 +170,8 @@ altri = [
-      tuple(sg.scegli_locale(c)[0] for c in ('versione', 'urgenza', 'lavoro', 'rosso', 'lunedi')),
-      ('locale', 'locale', 'locale', 'locale', 'nessuno')),
-     ('giro locale: da riga di comando, senza chiedere i minuti a GitHub', giro_da_comando(), (0, 'DOVE: locale', True)),
-+    ('C24-y: minuti finiti → prove qui, e dice come', come_si_fa(minuti(attivo=False)), ('DOVE: locale', True)),
-+    ('C24-y: Blacksmith libero → la riga «prove qui» non c\'è', come_si_fa(minuti()), ('DOVE: blacksmith', False)),
-     ('ultimo verde letto da un file (lista)', sg.avviso_macchina('github', list(verde)) != '', True),
-     # ultimo_verde cerca il lavoro che si chiama «prove»: se in prove.yml cambia nome, cambia anche là.
-     # (in un progetto senza prove.yml, es. appena installato dal pacchetto del kit, il controllo non c'è: E349)
-diff --git a/tools/test-scorta.py b/tools/test-scorta.py
-index 29311b88..c47b4acb 100644
---- a/tools/test-scorta.py
-+++ b/tools/test-scorta.py
-@@ -529,6 +529,22 @@ with cartella() as tmp:
-     out = avvio_b({"session_id": "session_01QQQQQQQQQQQQQQ"})
-     controlla("della sessione 01PPPPPPPPPP, non della tua" in out and "NON unirla (E97)" in out,
-               "C352: un'altra sessione → tua solo se chiusa, mai se la chat è attiva")
-+    # C24-y: una sola → nessun «e altre»; cinque → le tre più nuove, quante restano e il file con l'elenco intero
-+    riga_scorte = lambda testo: next((r for r in testo.replace("\\n", "\n").split("\n") if "SCORTE con lavoro non presente" in r), "")
-+    controlla("(1, prima" in riga_scorte(out) and "e altre" not in riga_scorte(out), f"C24-y: una scorta d'altri: niente «e altre» ({riga_scorte(out)[:200]})")
-+    c5 = clona(tmp, "c5")
-+    altrui = [f"scorta-parallela-{oggi()}-01RRRRRRRRR{i}/claude/prova-1" for i in range(4)]
-+    for i, ramo in enumerate(altrui):
-+        git(c5, "checkout", "-q", "--detach", "origin/claude/prova-1")
-+        open(os.path.join(c5, f"altrui{i}.txt"), "w").write("lavoro\n")
-+        git(c5, "add", "-A")
-+        git(c5, "commit", "-q", "-m", "scorta d'altri")
-+        git(c5, "push", "-q", "origin", f"HEAD:refs/heads/{ramo}")
-+    git(c5, "checkout", "-q", "claude/prova-1")
-+    out5 = sh(sys.executable, os.path.join(HOOKS, "avvio-check.py"), cwd=c5, inp=json.dumps({"session_id": "session_01QQQQQQQQQQQQQQ"}),
-+              env=dict(os.environ, CLAUDE_PROJECT_DIR=c5))
-+    controlla("(5, prima" in riga_scorte(out5) and "e altre 2 (elenco intero:" in riga_scorte(out5), f"C24-y: cinque scorte d'altri ({riga_scorte(out5)[:300]})")
-+    git(c5, "push", "-q", "origin", "--delete", *altrui)
-     controlla("RIAVVIO" not in out and "Leggi docs/ERRORI.md" in out and not os.path.exists(os.path.join(b, ".git", "avvio-riavvio")),
-               "C469: sessione nuova → avvio intero, niente segno di riavvio")
-     out = avvio_b({"session_id": "session_01QQQQQQQQQQQQQQ", "source": "resume"})
-diff --git a/tools/test-titolo.py b/tools/test-titolo.py
-index b0e23032..0bb6e8a5 100644
---- a/tools/test-titolo.py
-+++ b/tools/test-titolo.py
-@@ -2,7 +2,7 @@
- # Prova di tools/titolo.py (C19 T1 D3): stampa UNA riga, il titolo intero giusto per set_session_title, col « ❓N» contato
- # da `segno_domande` di .claude/hooks/titolo-giallo.py (la stessa del controllo dello Stop).
- # Uso: python3 -I tools/test-titolo.py
--import json, os, subprocess, sys, tempfile
-+import json, os, re, shutil, subprocess, sys, tempfile
- 
- QUI = os.path.dirname(os.path.abspath(__file__))
- ATTREZZO = os.path.join(QUI, "titolo.py")
-@@ -118,5 +118,11 @@ c, out, err = lancia("📗", "", "--registro", REG, "--progetto", KIT)
- controlla(c != 0 and out == "", "«cosa fa» vuoto: errore", repr(out) + err)
- c, out, err = lancia("📗", "lavoro", "--progetto", KIT)
- controlla(c != 0 and out == "" and "--titolo" in err, "nessun registro (HOME vuota) e niente --titolo: errore", repr(out) + err)
-+# C24-y: come si lancia davvero, senza --registro né --titolo: trova da sé il registro più nuovo del progetto
-+posto = os.path.join(CASA, ".claude", "projects", re.sub(r"[^A-Za-z0-9]", "-", os.path.abspath(KIT)))
-+os.makedirs(posto)
-+shutil.copy(REG, posto)
-+c, out, err = lancia("📒", "aspetta Mario", "--progetto", KIT)
-+controlla(c == 0 and out == "🧩 🟡 Casa del Kit r8 ❓2 · aspetta Mario\n", "registro trovato da solo", repr(out) + err)
- 
- print(f"ok {ok_n} controlli · ERRORI: 0")
-diff --git a/tools/test-turno-breve.py b/tools/test-turno-breve.py
-index baecf1a0..591cfa00 100644
---- a/tools/test-turno-breve.py
-+++ b/tools/test-turno-breve.py
-@@ -16,8 +16,10 @@ def controlla(cond, nome):
-     ok_n += 1
- 
- 
--def hook(memoria, modo, minuto, soglia=None, dati=None):
--    env = dict(os.environ, CLAUDE_PROJECT_DIR=memoria, TURNO_TMP=memoria, TURNO_ORA=str(1_000_000 + minuto * 60))
-+def hook(memoria, modo, minuto, soglia=None, dati=None, posto="TURNO_TMP"):
-+    env = dict(os.environ, CLAUDE_PROJECT_DIR=memoria, TURNO_ORA=str(1_000_000 + minuto * 60))
-+    env.pop("TURNO_TMP", None)
-+    env[posto] = memoria
-     env.pop("TURNO_MINUTI", None)
-     if soglia is not None:
-         env["TURNO_MINUTI"] = str(soglia)
-@@ -33,6 +35,10 @@ def hook(memoria, modo, minuto, soglia=None, dati=None):
- 
- mem = tempfile.mkdtemp(prefix="turno-breve-")
- try:
-+    # C24-y: come gira davvero, senza la cartella finta TURNO_TMP: la memoria sta nella cartella temporanea del computer.
-+    with tempfile.TemporaryDirectory(prefix="turno-breve-vero-") as vero:
-+        avvisi = [m_ for m_ in range(0, 70, 10) if "Turno lungo" in hook(vero, "tool", m_, posto="TMPDIR")]
-+    controlla(avvisi == [60], f"senza TURNO_TMP: l'avviso esce lo stesso, a 60 min ({avvisi})")
-     # Turno corto: niente avviso.
-     controlla(hook(mem, "tool", 0) == "", "primo strumento: zitto")
-     controlla(hook(mem, "tool", 10) == "", "10 min: zitto")
--- 
-2.43.0
-
-
-From af8701b56a274b1d7df0b21a7af0082bba111749 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:33:53 +0000
-Subject: [PATCH 05/12] Traccia dei guasti con Python 3.13 e prova muta (copia
- di lavoro)
-
----
- .claude/hooks/avvio-check.py      |  5 ++++-
- .claude/hooks/soglia-riassunto.py |  5 ++++-
- tools/test-controlli-rotti.py     | 11 +++++++++++
- tools/test-tutte-le-prove.py      | 14 +++++++++++++-
- tools/tutte-le-prove.py           | 12 +++++++++---
- 5 files changed, 41 insertions(+), 6 deletions(-)
-
-diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
-index e419f21b..2d6a34a6 100644
---- a/.claude/hooks/avvio-check.py
-+++ b/.claude/hooks/avvio-check.py
-@@ -82,11 +82,14 @@ class Scaduto(BaseException):
-     """Tetto dell'hook raggiunto (BaseException: gli «except Exception» dei passi non la fermano)."""
- 
- 
-+NOME = os.path.basename(__file__)  # preso qui: da Python 3.13 «__file__» non c'è più quando si scrive il guasto (C24-y)
-+
-+
- def guasto(tipo, errore, _traccia):
-     """Errore non previsto: resta scritto, lo mostra tools/controlli-rotti.py (B385). L'uscita resta quella di Python."""
-     try:
-         with open(os.path.join(os.environ["CLAUDE_PROJECT_DIR"], ".git", "hook-guasti.log"), "a", encoding="utf-8") as g:
--            g.write(f"{os.path.basename(__file__)} · {tipo.__name__}: {errore}\n")
-+            g.write(f"{NOME} · {tipo.__name__}: {errore}\n")
-     except Exception:  # noqa: BLE001
-         pass
- 
-diff --git a/.claude/hooks/soglia-riassunto.py b/.claude/hooks/soglia-riassunto.py
-index 7487dd7a..9ef7aeee 100644
---- a/.claude/hooks/soglia-riassunto.py
-+++ b/.claude/hooks/soglia-riassunto.py
-@@ -31,11 +31,14 @@ def finestra_per(token):
-     return -(-f // 1000) * 1000
- 
- 
-+NOME = os.path.basename(__file__)  # preso qui: da Python 3.13 «__file__» non c'è più quando si scrive il guasto (C24-y)
-+
-+
- def guasto(tipo, errore, _traccia):
-     """Errore non previsto: resta scritto, lo mostra tools/controlli-rotti.py (B385). L'uscita resta quella di Python."""
-     try:
-         with open(os.path.join(os.environ["CLAUDE_PROJECT_DIR"], ".git", "hook-guasti.log"), "a", encoding="utf-8") as g:
--            g.write(f"{os.path.basename(__file__)} · {tipo.__name__}: {errore}\n")
-+            g.write(f"{NOME} · {tipo.__name__}: {errore}\n")
-     except Exception:  # noqa: BLE001
-         pass
- 
-diff --git a/tools/test-controlli-rotti.py b/tools/test-controlli-rotti.py
-index c66ed5a6..19cd7618 100644
---- a/tools/test-controlli-rotti.py
-+++ b/tools/test-controlli-rotti.py
-@@ -100,6 +100,17 @@ def rompi(f):
- with ThreadPoolExecutor(4) as x:
-     male = [f"{f}: {perche}" for f, perche, _ in x.map(rompi, NOMI) if perche]
- controlla(not male, f"{len(male)} controlli su {len(NOMI)} si rompono in silenzio", "\n  ".join(male))
-+# C24-y: chi scrive il guasto con sys.excepthook si rompe DAVVERO qui (con Python 3.13 la riga si perdeva, e si guardava solo il testo)
-+for f in ("avvio-check.py", "soglia-riassunto.py"):
-+    testo = aperto(f)
-+    guasta, quante = re.subn(r"(?m)^( *)sys\.excepthook = guasto$", r"\g<0>\n\1raise KeyError('prova')", testo)
-+    controlla(quante == 1, f"{f}: una riga «sys.excepthook = guasto»", quante)
-+    p = progetto("excepthook-" + f[:-3], {f: guasta})
-+    r = subprocess.run([sys.executable, "-I", os.path.join(p, ".claude", "hooks", f)], input="{}", capture_output=True, text=True, timeout=30,
-+                       cwd=p, env=dict(os.environ, CLAUDE_PROJECT_DIR=p))
-+    log = os.path.join(p, ".git", "hook-guasti.log")
-+    scritto = open(log, encoding="utf-8").read() if os.path.exists(log) else ""
-+    controlla(f"{f} · KeyError: 'prova'" in scritto, f"{f} rotto davvero: il guasto resta scritto", scritto + r.stderr[-300:])
- # kit installato a metà: il modulo manca → il guasto è scritto e la chat non si ferma
- for f in ("titolo-forma.py", "titolo-giallo.py"):
-     p = progetto("senza-" + f[:-3], {f: aperto(f)})
-diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
-index 2bc94558..594af765 100644
---- a/tools/test-tutte-le-prove.py
-+++ b/tools/test-tutte-le-prove.py
-@@ -33,7 +33,7 @@ def nuova(base, nome, **prove):
-     os.makedirs(d)
-     for chiave, corpo in prove.items():
-         with open(os.path.join(d, "test-" + chiave.replace("_", "-") + ".py"), "w", encoding="utf-8") as f:
--            f.write(corpo)
-+            f.write(("" if chiave == "zitta" else "print('gira')\n") + corpo)  # una prova vera dice sempre qualcosa (C24-y)
-     return d
- 
- 
-@@ -51,7 +51,19 @@ ROTTA = "import sys\nfor i in range(1, 9):\n    print('riga', i)\nprint()\nsys.e
- ECCEZIONE = "raise RuntimeError('SPIA-ECC')\n"
- ESCE3 = "import sys\nprint('x' * 900)\nsys.exit(3)\n"
- 
-+def muta(base):
-+    """C24-y: «esce 0» senza una riga non è una prova riuscita: rossa nella casa del kit, avviso in un progetto."""
-+    d = nuova(base, "muta", uno=VERDE, zitta="import os\nos._exit(0)\n")
-+    c, u = gira(d)
-+    controlla(c == 0 and "AVVISO (file del progetto, non del kit) · tools/test-zitta.py: esce 0 senza dire niente" in u, "muta in un progetto: avviso", u)
-+    os.makedirs(os.path.join(os.path.dirname(d), "casa"))
-+    open(os.path.join(os.path.dirname(d), "casa", "elenco.txt"), "w").close()
-+    c, u = gira(d)
-+    controlla(c == 1 and "ROSSA test-zitta.py · esce 0 senza dire niente" in u and "2 prove · 1 verde · 1 rossa" in u, "muta nella casa: rossa", u)
-+
-+
- with tempfile.TemporaryDirectory() as base:
-+    muta(base)
-     # 0 · 24/12: quattro «test-giro-*» insieme si dividono gli stessi posti di lavoro e l'attesa conta nel loro tempo (94 s da sola, oltre 240 in
-     # fila: rosse senza un guasto). Una alla volta, con accanto le leggere
-     segna = ("import os, sys, time\nd = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'ore.txt')\n"
-diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
-index 6372bcb4..9ef5a98e 100644
---- a/tools/tutte-le-prove.py
-+++ b/tools/tutte-le-prove.py
-@@ -98,9 +98,15 @@ def lancia(percorso, tempo, radice):
-         uscita.seek(0)
-         testo = uscita.read().decode("utf-8", "replace")
-     righe = [r.rstrip()[:LARGA] for r in testo.splitlines() if r.strip()]
--    perche = f"tempo scaduto dopo {tempo} s" if scaduto else f"esce {codice}"
--    return {"rossa": scaduto or codice != 0, "perche": perche, "coda": righe[-CODA:],
--            "avvisi": [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")],
-+    # C24-y: una prova che esce 0 senza dire niente si è fermata prima di provare (test-riquadro-sessioni.py: l'hook importato chiudeva
-+    # tutto). Nella casa del kit è rossa; in un progetto, dove le prove possono essere sue, è un avviso.
-+    muta = not scaduto and codice == 0 and not righe
-+    perche = f"tempo scaduto dopo {tempo} s" if scaduto else "esce 0 senza dire niente: si è fermata prima di provare?" if muta else f"esce {codice}"
-+    avvisi = [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")]
-+    if muta and not nella_casa(radice):
-+        avvisi = [f"AVVISO (file del progetto, non del kit) · tools/{os.path.basename(percorso)}: {perche}"]
-+    return {"rossa": scaduto or codice != 0 or (muta and nella_casa(radice)), "perche": perche, "coda": righe[-CODA:],
-+            "avvisi": avvisi,
-             "secondi": time.monotonic() - inizio}
- 
- 
--- 
-2.43.0
-
-
-From 31a49d635dce79781205b4d72b31823c6c3b092e Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:41:08 +0000
-Subject: [PATCH 06/12] Chiavi di Google nei file e password dette a parole
- (copia di lavoro)
-
----
- .claude/hooks/scorta.py     | 38 +++++++++++++++++++++++++++++--------
- tools/test-scorta-chiavi.py |  7 +++++--
- tools/test-scorta.py        |  9 +++++++++
- 3 files changed, 44 insertions(+), 10 deletions(-)
-
+-def voci_di(testo):
++def voci_di(testo, segno=SEGNO):
+     voci = []
+     for c in righe_tabelle(testo):
+         cosa = c[1] if len(c) > 1 else ''
+-        if not SEGNO.search(cosa):
++        if not segno.search(cosa):
+             continue
+         t, v = TITOLO.search(cosa), LO_VEDI.search(cosa)
+         voci.append({'n': c[0], 'titolo': (t.group(1) if t else cosa[:70]).strip(), 'dove': v.group('dove') if v else '',
+@@ -336,12 +339,13 @@ def stop(dati):
+         return 0
+     senza_esito(progetto, dati)
+     finale = dati.get('last_assistant_message') or (ultimo_testo(percorso) if os.path.isfile(percorso) else '')
+-    voci = aperte(progetto)
++    voci = aperte(progetto) + voci_di(leggi(progetto, DA_FARE), SEGNO_MIO)
+     frasi = [f for f in frasi_promesse(finale) if not gia_aperta(f, voci)]
+     if not frasi or gia_vista(progetto, frasi[0]):
+         return 0
+     if di_forma(f'Promessa a Mario senza voce 👁 in {DA_FARE} (C331): «{frasi[0]}». Nella sua voce (o in una nuova) scrivi '
+-          '«👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>», commit e push; poi chiudi il turno '
++          '«👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>» (o, se lui non la può vedere, «🤖 Lo chiude Claude: <prova>»), '
++          'commit e push; poi chiudi il turno '
+           'con UNA riga che non ripete il messaggio. Se non è una promessa, chiudi con una riga sola.', dati):
+         return 2
+     return 0
 diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
-index 21ca3c59..61880bda 100644
+index 21ca3c59..00a5825b 100644
 --- a/.claude/hooks/scorta.py
 +++ b/.claude/hooks/scorta.py
 @@ -296,6 +296,13 @@ SEGRETI = [re.compile(p, re.S) for p in (
@@ -986,71 +356,77 @@ index 21ca3c59..61880bda 100644
              if not trovate:
                  if time.time() - st.st_mtime > 2:  # appena scritto: stessa ora e stesso peso possono nascondere un cambio (E327)
                      puliti.append(segno)
-diff --git a/tools/test-scorta-chiavi.py b/tools/test-scorta-chiavi.py
-index 5fa07687..2502278c 100644
---- a/tools/test-scorta-chiavi.py
-+++ b/tools/test-scorta-chiavi.py
-@@ -15,6 +15,7 @@ for x in ('CLAUDE_CODE_REMOTE_SESSION_ID', 'JONA_SCORTA_NOPUSH'):
- HOOKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.claude', 'hooks')
- RAMO, errori, fatti = 'claude/prova-1', 0, 0
- GETTONE, PEM = 'ghp' + '_' + 'Ab3' * 12, '-----BEGIN ' + 'PRIVATE KEY-----\n' + 'MIIE' * 12 + '\n'
-+GOOGLE = 'AI' + 'za' + 'Sy' + 'B7x' * 11
- # indirizzi finti a pezzi, come le chiavi: la pulizia del kit (tools/test-kit-pulito.py) non li prende per dati veri
- CON_PASSWORD, SENZA_SCHEMA = 'https:/' + '/utente:parolasegreta99@' + 'github.com/x/y.git', 'git' + '@github.com:tizio/my-secrets.git'
- _s = importlib.util.spec_from_file_location('scorta_d9', os.path.join(HOOKS, 'scorta.py'))
-@@ -72,9 +73,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-         return [], ''
+@@ -425,6 +447,18 @@ def file_pericolosi(percorsi, base="HEAD", memoria=None):
+     return fuori
  
-     cattivi = {'.env': 'A=1\n', '.env.local': 'A=1\n', 'conf/service-account.json': '{}', 'k/server.pem': 'x\n', 'k/id_rsa': 'x\n',
--               'nota.md': f'chiave {GETTONE[:-1]}X\n', 'k/privata.txt': PEM, 'log.txt': 'uso valore-segreto-lungo-1234567890\n'}
-+               'nota.md': f'chiave {GETTONE[:-1]}X\n', 'k/privata.txt': PEM, 'log.txt': 'uso valore-segreto-lungo-1234567890\n',
-+               'mappe.py': f'CHIAVE = "{GOOGLE}"\n', 'accesso.txt': 'GOC' + 'SPX-' + 'a1B2' * 7 + '\n'}
-     buoni = {'.env.example': 'A=\n', 'docs/ambiente.md': 'metti la chiave in .env\n', 'chiavi.md': 'le chiavi non stanno nei file\n',
--             'web/.env.production': 'VITE_NOME=app2\n', 'tools/prova.py': f'# uno\nFINTA = "{GETTONE}"\n'}
-+             'web/.env.production': 'VITE_NOME=app2\n', 'tools/prova.py': f'# uno\nFINTA = "{GETTONE}"\n',
-+             'web/firebase.js': f'apiKey: "{GOOGLE}",\nauthDomain: "x.firebaseapp.com"\n'}  # la chiave web di Firebase è pubblica
-     for rel, testo in {**cattivi, **buoni}.items():
-         scrivi(r, rel, testo)
-     with open(os.path.join(r, 'video.mp4'), 'wb') as f:
-diff --git a/tools/test-scorta.py b/tools/test-scorta.py
-index c47b4acb..d984dc0e 100644
---- a/tools/test-scorta.py
-+++ b/tools/test-scorta.py
-@@ -234,6 +234,15 @@ with cartella() as tmp:
-     controlla(not any(x in pulito for x in personali), "dati personali tolti (email, telefoni, IBAN, codice fiscale)")
-     controlla(pulito.count(scp.PERSONALE) == len(personali), "ogni dato personale segnato come tolto")
-     controlla(pulito.endswith(normali), "numeri normali, ore, date e indirizzi restano intatti")
-+    # C24-zs: la password detta a parole (finora solo «password=…»); la frase resta, i seguiti normali non si toccano
-+    for frase, segreto in (("la password è Pippo2024!", "Pippo2024!"), ("la password è cavallo", "cavallo"), ("password: Mare-77", "Mare-77"),
-+                           ("la password del wifi è: «sole.mare»", "sole.mare"), ("Password di prova è 'abcd12'", "abcd12"), ("il pin è 4821", "4821"),
-+                           ("la PASSWORD è\nPippo99", "Pippo99"), ("psw: xK9#aa", "xK9#aa"), ("la password è sbagliata99", "sbagliata99")):
-+        pulito = scp.togli_segreti("ciao, " + frase + " grazie")
-+        controlla(segreto not in pulito and scp.TOLTO in pulito and pulito.startswith("ciao, ") and pulito.endswith("grazie"), f"password detta: «{frase}» → «{pulito}»")
-+    for frase in ("la password è sbagliata", "la password è quella di prima", "la password non è salvata qui", "la password è stata cambiata", "chiavi e password mai in chat né nei file",
-+                  "Password: in un gestore", "la password è in 1Password", "metti la password e poi premi Invio", "la password è troppo corta, rifalla", "password e chiavi: tre buchi"):
-+        controlla(scp.togli_segreti(frase) == frase, f"frase normale intatta: «{frase}» → «{scp.togli_segreti(frase)}»")
  
-     # 3e. Mario 17/10: «salva» scritto col limite finito → la scorta parte già col messaggio, senza aspettare la fine risposta
-     open(os.path.join(repo, "a.txt"), "w").write("sei\n")
--- 
-2.43.0
-
-
-From e2a0d9eb2e494a228fc286b5edbff308faf7f65f Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:43:38 +0000
-Subject: [PATCH 07/12] =?UTF-8?q?In=20stagione=20si=20pubblica=20col=20s?=
- =?UTF-8?q?=C3=AC=20di=20Mario=20(B461,=20copia=20di=20lavoro)?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
-
----
- .claude/skills/pr/SKILL.md        | 5 +++--
- .claude/skills/unione-pr/SKILL.md | 2 +-
- docs/kit-progetto/REGOLE.md       | 2 +-
- 3 files changed, 5 insertions(+), 4 deletions(-)
-
++def flusso_a_meta(p):
++    """C24-zu (RVC Main r168, 24/12): un workflow coi segni di un'unione a metà è un file rotto e GitHub segna un giro fallito a ogni push
++    della scorta (12 su 257 in RVC). Solo i workflow: negli altri file il lavoro a metà va salvato com'è."""
++    if not re.match(r"\.github/workflows/[^/]+\.ya?ml$", p):
++        return False
++    try:
++        with open(os.path.join(CWD, p), encoding="utf-8", errors="replace") as f:
++            return bool(segni_veri(f.read().splitlines()))
++    except OSError:
++        return False
++
++
+ NON_RIUSCITO = "CONTROLLO DELLE CHIAVI NON RIUSCITO"
+ 
+ 
+@@ -437,7 +471,9 @@ def lascia_fuori(gitdir, head, env):
+     elenco = git_nomi("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", head, env=env)
+     fatto, fuori = elenco is not None, {}
+     if fatto:
+-        fuori = file_pericolosi([p for p in elenco.split("\0") if p], head, os.path.join(gitdir, "scorta-guardati"))
++        toccati = [p for p in elenco.split("\0") if p]
++        fuori = file_pericolosi(toccati, head, os.path.join(gitdir, "scorta-guardati"))
++        fuori.update((p, "unione a metà: entra quando il conflitto è risolto") for p in toccati if p not in fuori and flusso_a_meta(p))
+     if fatto and fuori:  # due comandi in tutto, anche con migliaia di file (C24 D5)
+         albero = git_nomi("ls-tree", "-r", "-z", head)
+         fatto = albero is not None
+diff --git a/.claude/hooks/soglia-riassunto.py b/.claude/hooks/soglia-riassunto.py
+index 7487dd7a..9ef7aeee 100644
+--- a/.claude/hooks/soglia-riassunto.py
++++ b/.claude/hooks/soglia-riassunto.py
+@@ -31,11 +31,14 @@ def finestra_per(token):
+     return -(-f // 1000) * 1000
+ 
+ 
++NOME = os.path.basename(__file__)  # preso qui: da Python 3.13 «__file__» non c'è più quando si scrive il guasto (C24-y)
++
++
+ def guasto(tipo, errore, _traccia):
+     """Errore non previsto: resta scritto, lo mostra tools/controlli-rotti.py (B385). L'uscita resta quella di Python."""
+     try:
+         with open(os.path.join(os.environ["CLAUDE_PROJECT_DIR"], ".git", "hook-guasti.log"), "a", encoding="utf-8") as g:
+-            g.write(f"{os.path.basename(__file__)} · {tipo.__name__}: {errore}\n")
++            g.write(f"{NOME} · {tipo.__name__}: {errore}\n")
+     except Exception:  # noqa: BLE001
+         pass
+ 
+diff --git a/.claude/skills/minuti-github/SKILL.md b/.claude/skills/minuti-github/SKILL.md
+index f6b55221..0c49942a 100644
+--- a/.claude/skills/minuti-github/SKILL.md
++++ b/.claude/skills/minuti-github/SKILL.md
+@@ -11,7 +11,7 @@ Quattro posti per le prove, ognuno con la sua bravura e i suoi limiti. GitHub no
+ |---|---|---|---|---|
+ | **PC di casa** (solo se è acceso ai giri: lo legge `scegli-giro.py`) | nessun minuto | — | **primo posto per versioni e urgenze** (C482) | spento, in pausa o occupato a lungo: si ripiega con `--senza-casa` (skill `pr` «Ordine dei posti») |
+ | **Blacksmith** (`blacksmith-2vcpu-ubuntu-2404`, acceso dal 24/10) | 3000 al mese, gratis | lo dice `scegli-giro.py` (media degli ultimi giri veri) | **giro completo delle versioni e urgenze** quando il PC di casa non lo prende (Mario #296 «1», E162): stesse prove di GitHub in metà tempo | niente segreti (i workflow coi segreti restano su GitHub); 4 vCPU = minuti doppi |
+-| **GitHub** (`ubuntu-latest`) | 2000 al mese (repo privato, solo di questo progetto) | come sopra (87 min il 10/11, C471) | **secondo parere del lunedì** (macchina più lenta = escono le prove instabili rare, più l'iPhone); versioni solo se Blacksmith è fermo o finito; sempre pubblicazione, anteprima, letture coi segreti | i minuti delle pubblicazioni vanno tenuti da parte (riserva) |
++| **GitHub** (`ubuntu-latest`) | 2000 al mese su Linux (repo privato, solo di questo progetto; in soldi 12 $, sotto) | come sopra (87 min il 10/11, C471) | **secondo parere del lunedì** (macchina più lenta = escono le prove instabili rare, più l'iPhone); versioni solo se Blacksmith è fermo o finito; sempre pubblicazione, anteprima, letture coi segreti | i minuti delle pubblicazioni vanno tenuti da parte (riserva) |
+ | **Contenitore di Claude** | illimitati, zero token mentre gira | ~35 min | prove della parte cambiata, prove rosse da rifare (`--repeat-each`), giro di riserva se fuori non c'è più niente | non è una macchina indipendente; occupa la sessione |
+ 
+ ## Come scelgo (ogni volta)
+@@ -24,6 +24,7 @@ Quattro posti per le prove, ognuno con la sua bravura e i suoi limiti. GitHub no
+ - Un giro fuori rosso: prima la prova rossa nel contenitore, mai rilanciare alla cieca (E22).
+ 
+ ## Oltre 2000 minuti di GitHub
++- **In soldi** (docs.github.com «Product usage included with each plan», letta il 24/12/2026): il compreso dei conti gratuiti è scritto come 12 $ al mese, non più in minuti. Su Linux 2-core (0,006 $ al minuto) sono gli stessi 2000 minuti: la regola resta. Gli altri computer li consumano prima: tariffa di quel computer (docs.github.com «Actions runner pricing») divisa per 0,006 = quanti minuti Linux vale un suo minuto. Nello stesso credito entrano anche altri prodotti di GitHub (es. la revisione automatica del codice). Repo pubblici: gratis. A credito finito si paga, salvo il tetto che ferma («Stop usage when budget limit is reached») o nessuna carta.
+ - Oltre 2000 nessuna prova sui computer di GitHub fino al 1° (un giro partito lì lo annullo appena lo vedo); Blacksmith e contenitore vanno avanti (E160). Tetto «Budgets and alerts» di Actions: 0 $ (Mario #295: «poi non più a pagamento tanto c'è black in supporto»). Al tetto si fermano anche pubblicazione e anteprima: la riserva per pubblicazioni e anteprime non si tocca mai.
+ - Carta (E528, C535): dal 24/11 sull'organizzazione NESSUNA carta (Mario: «non voglio più niente a pagamento»); tetto 0 $. Senza carta GitHub non addebita nulla: a 2000 minuti i giri lì si fermano fino al 1°. Se un giorno si paga un mese: la fattura arriva a fine ciclo (il 20 del mese dopo); la carta si toglie solo dopo «Last payment … successful».
+ - Avviso dei minuti oltre 2000: **una riga sola, una volta al giorno** (prima risposta della giornata), e di nuovo solo se scelgo un giro che costa soldi. Mai in testa a ogni messaggio (Mario #296: «questo è spam», E163).
 diff --git a/.claude/skills/pr/SKILL.md b/.claude/skills/pr/SKILL.md
 index dea887a7..0b8447e3 100644
 --- a/.claude/skills/pr/SKILL.md
@@ -1086,10 +462,33 @@ index c2210fed..bf90817d 100644
  - La PR si apre (o si segna pronta) solo a versione finita: le cose che cambiano l'aspetto hanno già l'ok di Mario sulla foto, e `python3 -I tools/richieste.py verifica` esce 0 (nessuna richiesta di Mario segnata «fatta» si è rotta; C16).
  - **Ramo-copia** (C148, Mario 23/10 «1», dalla v76): il ramo comune non entra mai in una PR, così resta libero.
    1. Sul commit X del ramo comune: verdi le prove della parte cambiata, `npm run prove:regole` (E185) e quelle «come GitHub» (`CI=true`, E100/E103: `VERSIONI`, service worker). Il giro completo è uno solo, fuori, dove dice `tools/scegli-giro.py` (Mario #296 «1»: niente doppio giro in locale).
+diff --git a/docs/kit-progetto/LEGGIMI-AGGIORNA.md b/docs/kit-progetto/LEGGIMI-AGGIORNA.md
+index 53d693ac..3ec5459e 100644
+--- a/docs/kit-progetto/LEGGIMI-AGGIORNA.md
++++ b/docs/kit-progetto/LEGGIMI-AGGIORNA.md
+@@ -4,7 +4,8 @@
+ - **File con righe del progetto, modelli, guardia e permessi**: non li tocca. Scrive l'elenco in `docs/kit-progetto/DA-UNIRE.txt` e la chat chiede a Mario. Uniti i file e tolto quel file, il resto si installa al turno dopo.
+ - **`.gitattributes`**: aggiunge in coda le righe del kit che mancano; le regole del progetto restano. **File che il kit non porta più**: li toglie se sono copie esatte dei suoi; un avanzo ritoccato resta lì e la chat lo dice.
+ - **Se il computer è lento** (prove non finite in tempo): non è una prova rossa. Rimette i file com'erano e riprova da solo dopo circa 2 ore; alla terza volta si ferma, come qui sotto.
+-- **Se va storto** (prove rosse, lavoro interrotto): rimette da solo i file com'erano e scrive una riga in `docs/kit-progetto/ESITO-KIT.txt` (prova e controllo rosso). Quel kit qui non si riprova: si aspetta il kit dopo. Per riprovarlo prima: togli la sua riga da `ESITO-KIT.txt`.
++- **Se il computer si spegne a metà** (la chat è ferma e il contenitore si addormenta): al turno dopo rimette i file com'erano e riprova subito, senza dirlo; alla terza volta si ferma, come qui sotto.
++- **Se va storto** (prove rosse): rimette da solo i file com'erano e scrive una riga in `docs/kit-progetto/ESITO-KIT.txt` (prova e controllo rosso). Quel kit qui non si riprova: si aspetta il kit dopo. Per riprovarlo prima: togli la sua riga da `ESITO-KIT.txt`.
+ - **Se il difetto è in un file del progetto** (una promessa scritta male, un workflow senza il suo passo, il `CLAUDE.md` oltre il tetto): il kit resta. Il messaggio «KIT N installato» lo dice con «DA SISTEMARE in questo progetto»: la chat lo corregge e scrive una riga a Mario. Si rivede quando vuoi con `python3 -I tools/tutte-le-prove.py` (righe «AVVISO (file del progetto, non del kit)»).
+ - **Fermarlo in questo progetto**: crea `docs/kit-progetto/KIT-FERMO.txt` (dentro: perché, e fino a quando), col sì di Mario. Per farlo ripartire: toglilo.
+ - **Tornare al kit di prima**: `git revert` del commit «Kit N installato dall'hook kit-aggiorna» (un commit normale, niente forzature), e in `docs/kit-progetto/ESITO-KIT.txt` la riga `Kit N · impronta x · fermato a mano: perché` (N e impronta: quelli della VERSIONE tolta). Senza quella riga l'hook lo reinstalla entro 2 ore; il kit dopo arriva lo stesso.
 diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
-index 10f33d6f..ca704243 100644
+index 10f33d6f..f0a05e34 100644
 --- a/docs/kit-progetto/REGOLE.md
 +++ b/docs/kit-progetto/REGOLE.md
+@@ -41,7 +41,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
+ - Mai «funziona», «fatto», «scritto» o «salvato» senza prova (esito, uscita del comando, foto, commit), né «non è successo» senza una prova che lo possa vedere (`git log -p`, `git show`). Dico cosa ho provato e cosa no; le stime le chiamo stime, in minuti miei. **Ciò che si può fare subito non aspetta**: mai «domani» né orari miei. Una causa la dico solo quando un esperimento la conferma; prima è un'«ipotesi».
+ - Fatto davvero = provato come lo usa una persona vera (azione → risultato, anche sul telefono dell'altro), prove verdi in locale, foto o video approvati se cambia l'aspetto, `docs/DA-FARE.md` e novità aggiornati.
+ - **Allineamenti e simmetria**: grafica nuova o cambiata si MISURA prima della foto a Mario (`tools/allineamenti.mjs`), mai a occhio; i pezzi fuori centro voluti → skill `nuova-funzione` §4.
+-- **Promesse**: cosa detta a Mario al futuro = voce di `docs/DA-FARE.md` con «👁 Lo vedi» (hook `promesse.py`); la chiudo io con la prova nell'app (giro, foto); a Mario solo ciò che una macchina non vede.
++- **Promesse**: cosa detta a Mario al futuro = voce di `docs/DA-FARE.md` con «👁 Lo vedi», o «🤖» se non è nell'app (hook `promesse.py`); la chiudo io con la prova; a Mario solo ciò che una macchina non vede.
+ - File del lavoro e diario su GitHub appena scritti, anche con prove in corso; «scritto» o «salvato» solo con `git rev-parse HEAD` = `origin/<ramo>` (la scorta non conta).
+ - **Un posto solo per il lavoro**: `docs/lavori-in-corso/<C>.md` con le parole intere di Mario e le scelte in corsa, scritte subito; il prossimo passo IN CODA (dopo un riassunto il ponte mostra solo la coda); Da fare e diario: solo il rimando e la prima riga (copia intera: `archivio/messaggi-mario/`). Diario, punto esatto, firma e «salvato»: `tools/lavoro.py` (l'ora la mette lui).
+ - Chiavi e password mai in chat né nei file. Chiavi per un sito: modulo sicuro (`request_credential`), mai variabili d'ambiente; a ogni avvio e prima di salvarne una guardo l'ambiente: condiviso con l'organizzazione o non lo so → «⚠️ ATTENZIONE» a Mario.
 @@ -68,7 +68,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
  - Un solo ramo di lavoro per progetto (`.claude/ramo-di-lavoro.txt`), l'hook di avvio passa da solo a quel ramo. Nessun ramo si cancella o si rinomina mai a mano; eccezione (C450): le `scorta-*` di una sessione chiusa già tutte nel ramo o col solo commit automatico e nessun messaggio di Mario perso (C469 C2; `pulisci-scorte.py --unite`, ogni notte su GitHub) e quelle di oltre 30 giorni.
  - Scorte e altri rami li guarda l'avvio (se non riesce, rifaccio): lavoro più nuovo su un altro ramo → merge normale e lo dico, se non aspetta un ok di Mario a pubblicare (→ skill `chat-parallela` «Altri rami»). Prima di ogni push: skill `pr`.
@@ -1099,238 +498,6 @@ index 10f33d6f..ca704243 100644
  - Due chat sullo stesso ramo: prima di un lavoro leggo `docs/CHI-FA-COSA.md` e scrivo la mia riga; lavoro e file dell'altra non li tocco; mai aspettarla; con una PR pronta niente push di codice sul suo ramo (per correggere, prima in bozza). Skill `chat-parallela`.
  
  ## 🔒 Cambio account e salvataggio
--- 
-2.43.0
-
-
-From 74855e63a59ed3c37363e6b6e22125955de161b8 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:50:24 +0000
-Subject: [PATCH 08/12] =?UTF-8?q?Sveglia=20impossibile,=20divieti=20nei=20?=
- =?UTF-8?q?brief,=20workflow=20a=20met=C3=A0=20unione=20(C24-zt,=20zv,=20z?=
- =?UTF-8?q?u,=20copia=20di=20lavoro)?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
-
----
- .claude/hooks/aiutanti.py   |  9 ++++++++-
- .claude/hooks/da-solo.py    | 15 ++++++++++++++-
- .claude/hooks/scorta.py     | 16 +++++++++++++++-
- tools/test-aiutanti.py      |  9 ++++++++-
- tools/test-da-solo.py       | 11 +++++++++++
- tools/test-scorta-chiavi.py | 13 +++++++++++++
- 6 files changed, 69 insertions(+), 4 deletions(-)
-
-diff --git a/.claude/hooks/aiutanti.py b/.claude/hooks/aiutanti.py
-index bee2ed33..c1c7dd88 100644
---- a/.claude/hooks/aiutanti.py
-+++ b/.claude/hooks/aiutanti.py
-@@ -30,6 +30,12 @@ MOTIVO = ('Aiutante generico senza motore scelto: prenderebbe quello della chat
- 
- RICERCA = re.compile(r'web_search|web_fetch|WebSearch|WebFetch|Parallel[_ ]?Search|ricerc\w*\s+(?:sul\s+|su\s+|nel\s+)?web\b'
-                      r'|\bsul\s+web\b', re.I)
-+# C24-zv (RVC Main r170, 24/12): «niente ricerche sul web», «non usare WebSearch né WebFetch» è un divieto, non una ricerca: si toglie prima
-+# di guardare. Fra il «niente» e il web solo verbi e parole corte: «mai a memoria: cerca sul web» resta una ricerca.
-+_WEB = r"[`'\"«(]*(?:ricerc\w*\s+(?:sul\s+|su\s+|nel\s+)?web\b|sul\s+web\b|\w*(?:web_?search|web_?fetch|Parallel[_ ]?Search)\w*)[`'\"»)]*"
-+_CORTE = (r'(?:fare|fai|far|farai|usare|usa|usarl\w+|cercar\w*|cerca|verific\w+|controll\w+|legg\w+|apri\w*|andare|vai|lanciare|altre|nuove|'
-+          r'strument\w+|pagine|di|da|la|le|il|lo|gli|un|una|e|né|o)')
-+DIVIETO = re.compile(rf"\b(?:niente|nessun[ao]?|mai|senza|non|vietat[eaio]|divieto\s+di)\s+(?:{_CORTE}\s+){{0,4}}{_WEB}(?:\s*(?:,|/|·|né|e|o)\s*{_WEB})*", re.I)
- LEGGERI = ('sonnet', 'haiku')
- PIENI = {'high', 'xhigh', 'max'}
- MOTORE_DEL_TIPO = {'cercatore': 'sonnet', 'analista': 'opus'}
-@@ -67,7 +73,8 @@ def ricerca_debole(i, registro=''):
-     """→ il difetto di un aiutante di ricerca sul web (motore leggero o sotto quello della chat, pensiero basso),
-     '' se va bene. `registro`: il .jsonl della chat, per sapere il suo motore (sennò il confronto si salta)."""
-     tipo = str(i.get('subagent_type') or '').strip()
--    if tipo == 'fork' or not RICERCA.search(str(i.get('prompt') or '') + ' ' + str(i.get('description') or '')):
-+    testo = str(i.get('prompt') or '') + ' · ' + str(i.get('description') or '')
-+    if tipo == 'fork' or not RICERCA.search(DIVIETO.sub(' ', testo)):
-         return ''
-     motore = str(i.get('model') or '').strip().lower() or MOTORE_DEL_TIPO.get(tipo, '')
-     if any(x in motore for x in LEGGERI):
-diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
-index 781db4e9..cda6228d 100644
---- a/.claude/hooks/da-solo.py
-+++ b/.claude/hooks/da-solo.py
-@@ -110,6 +110,11 @@ ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
- DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)])")
- SVEGLIA_NOMI = ("mcp__claude-code-remote__send_later",)
- SVEGLIA_VIA = "mcp__claude-code-remote__delete_trigger"
-+# C24-zt (NZXT r33 e Concierge r52 di RVC, 23-24/12): una chat nata da troppe chat in fila («lineage depth 8 (limit 8)») non può mettersi
-+# sveglie, la piattaforma le rifiuta sempre. Visto il rifiuto, in quella chat la sveglia non si chiede più.
-+RIFIUTO = re.compile(r"lineage[ _]depth", re.I)
-+SENZA_SVEGLIA = ("in questa chat la sveglia non si può mettere (la piattaforma la rifiuta): lavora nello stesso turno finché c'è lavoro libero, "
-+                 "poi a Mario una riga: per farmi continuare scrivi «vai avanti»")
- SFONDO_NOMI = ("Workflow", "Monitor")
- AIUTANTI = ("Agent", "Task")
- FINITO = re.compile(r"<status>\s*(?:completed|failed|killed|stopped|cancell?ed|error)", I)
-@@ -413,6 +418,8 @@ def e_la_sveglia(dati):
-     f = file_memoria(dati)
-     s = memoria(dati, f) if f else None
-     if s and acceso(s, adesso()) and not s.get("in_attesa") and voce_del_piano(dati) != "":
-+        if s.get("senza_sveglia"):
-+            return f"\n\n{SEGNO} acceso: {SENZA_SVEGLIA}."
-         return f"\n\n{SEGNO} acceso: PRIMA del messaggio la sveglia (send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»)."
-     return ""
- 
-@@ -488,12 +495,15 @@ def su_prompt(dati):
-     elif quale == "breve":
-         di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))}: "
-            + (f"{aperti} lavori in sottofondo ancora aperti, niente sveglia." if aperti
-+              else SENZA_SVEGLIA + "." if n.get("senza_sveglia")
-               else "metti la sveglia (send_later, delay_minutes 1) prima del messaggio finale, se tools/fine-turno.py la chiede."), giorno)
-     elif quale and aperti:  # C19 T1bis P8 (F3): come lo Stop, niente sveglia
-         di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
-            f"{aperti} lavori in sottofondo ancora aperti (aiutanti o comandi): niente sveglia finché "
-            f"non finiscono, la loro notifica fa ripartire il turno. Domande di Mario, ❓ e 👉 restano in "
-            f"sospeso: vai avanti col lavoro che non ne dipende.", giorno)
-+    elif quale and n.get("senza_sveglia"):
-+        di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}): {SENZA_SVEGLIA}.", giorno)
-     elif quale:
-         di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
-            f"Finito un pezzo: PRIMA del messaggio finale metti la sveglia "
-@@ -661,6 +671,9 @@ def conta(dati, s, ora):
-                 if not isinstance(x, dict) or x.get("type") != "tool_result":
-                     continue
-                 tid = x.get("tool_use_id")
-+                if tid in sveglie and RIFIUTO.search(testo_di(x.get("content"))):  # rifiutata per sempre (C24-zt)
-+                    s["senza_sveglia"] = True
-+                    sveglie.pop(tid)
-                 if tid in lanci and x.get("is_error"):  # lancio rifiutato: niente in sottofondo (difetto E)
-                     lanci.pop(tid)
-                     aperti.pop(tid, None)
-@@ -741,7 +754,7 @@ def stato(dati, s, ora, voce, testi):
-     sfondo = bool(s.get("aperti") if motore is None else motore)
-     basta = aspetta_mario(testi) or bool(s.get("cercato"))
-     if voce or (voce is None and not basta):  # Mario 22/12 20:01: «prima fa tutto quello che non c'è bisogno che rispondo io»
--        return LAVORA if sfondo else RIPARTE
-+        return LAVORA if sfondo else FERMA if s.get("senza_sveglia") else RIPARTE
-     return FERMA if basta or sfondo else CERCA
- 
- 
-diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
-index 61880bda..00a5825b 100644
---- a/.claude/hooks/scorta.py
-+++ b/.claude/hooks/scorta.py
-@@ -447,6 +447,18 @@ def file_pericolosi(percorsi, base="HEAD", memoria=None):
-     return fuori
- 
- 
-+def flusso_a_meta(p):
-+    """C24-zu (RVC Main r168, 24/12): un workflow coi segni di un'unione a metà è un file rotto e GitHub segna un giro fallito a ogni push
-+    della scorta (12 su 257 in RVC). Solo i workflow: negli altri file il lavoro a metà va salvato com'è."""
-+    if not re.match(r"\.github/workflows/[^/]+\.ya?ml$", p):
-+        return False
-+    try:
-+        with open(os.path.join(CWD, p), encoding="utf-8", errors="replace") as f:
-+            return bool(segni_veri(f.read().splitlines()))
-+    except OSError:
-+        return False
-+
-+
- NON_RIUSCITO = "CONTROLLO DELLE CHIAVI NON RIUSCITO"
- 
- 
-@@ -459,7 +471,9 @@ def lascia_fuori(gitdir, head, env):
-     elenco = git_nomi("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", head, env=env)
-     fatto, fuori = elenco is not None, {}
-     if fatto:
--        fuori = file_pericolosi([p for p in elenco.split("\0") if p], head, os.path.join(gitdir, "scorta-guardati"))
-+        toccati = [p for p in elenco.split("\0") if p]
-+        fuori = file_pericolosi(toccati, head, os.path.join(gitdir, "scorta-guardati"))
-+        fuori.update((p, "unione a metà: entra quando il conflitto è risolto") for p in toccati if p not in fuori and flusso_a_meta(p))
-     if fatto and fuori:  # due comandi in tutto, anche con migliaia di file (C24 D5)
-         albero = git_nomi("ls-tree", "-r", "-z", head)
-         fatto = albero is not None
-diff --git a/tools/test-aiutanti.py b/tools/test-aiutanti.py
-index b2af5dc9..ea2cea86 100644
---- a/tools/test-aiutanti.py
-+++ b/tools/test-aiutanti.py
-@@ -81,6 +81,9 @@ WEB = "Ricerca: carica mcp__Parallel_Search__web_search e leggi le pagine."
- for i, nome in [(dict(subagent_type="cercatore", prompt=WEB), "cercatore (Sonnet) con ricerca sul web"),
-                 (dict(subagent_type="analista", model="sonnet", effort="max", prompt=WEB), "analista su Sonnet"),
-                 (dict(subagent_type="general-purpose", model="haiku", effort="high", prompt="fai una ricerca sul web"), "Haiku"),
-+                *[(dict(subagent_type="cercatore", prompt=t), f"ricerca vera «{t}»") for t in (
-+                    "Mai a memoria: cerca sul web.", "Non fermarti alla prima pagina, usa WebSearch.", "Niente aiutanti. Fai ricerche sul web.",
-+                    "Niente ricerche sul web per i nomi; per i prezzi usa WebSearch.", "Non a memoria ma con una ricerca sul web.")],
-                 (dict(subagent_type="analista", model="opus", effort="medium", prompt=WEB), "Opus a pensiero medio"),
-                 (dict(subagent_type="analista", model="opus", prompt=WEB), "Opus senza pensiero scelto")]:
-     c, out = lancia(agente(**i))
-@@ -89,7 +92,11 @@ for i, nome in [(dict(subagent_type="analista", model="opus", effort="max", prom
-                 (dict(subagent_type="general-purpose", model="fable", effort="xhigh", prompt=WEB), "Fable extra"),
-                 (dict(subagent_type="analista", effort="high", prompt=WEB), "analista (Opus) alto"),
-                 (dict(subagent_type="fork", prompt=WEB), "fork (motore della chat)"),
--                (dict(subagent_type="cercatore", prompt="conta le righe di docs/DA-FARE.md"), "cercatore senza web")]:
-+                (dict(subagent_type="cercatore", prompt="conta le righe di docs/DA-FARE.md"), "cercatore senza web"),
-+                # C24-zv (RVC Main r170, 24/12): un divieto scritto nel brief non è una ricerca
-+                *[(dict(subagent_type="cercatore", prompt="Conta i file. " + t), f"divieto «{t}»") for t in (
-+                    "Niente ricerche sul web.", "Mai ricerche sul web né studi.", "Non usare WebSearch né WebFetch.", "Senza cercare sul web, solo i file.",
-+                    "NON verificarli sul web; elencali a parte.", "Vietate le ricerche sul web.", "Niente `web_search`, `web_fetch`.", "Non fare altre ricerche sul web.")]]:
-     c, out = lancia(agente(**i))
-     controlla(c == 0 and out.strip() == "", f"ricerca: {nome} → passa", out)
- # «il motore selezionato»: il motore della chat si legge dal registro; un aiutante sotto di lui → fermato
-diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
-index 25ae0cb9..d44793ca 100644
---- a/tools/test-da-solo.py
-+++ b/tools/test-da-solo.py
-@@ -557,6 +557,17 @@ c = Chat(); c.mario(ON)
- conta("9 sguardo", "J · sveglia con l'orario già passata: chiede", messa(c, ALLE, 10).stop(30) is True)
- c = Chat(); c.mario(ON)
- conta("9 sguardo", "J · sveglia rifiutata dalla piattaforma: chiede", messa(c, ALLE, None, err=True).stop(3) is True)
-+# C24-zt (RVC, 23-24/12): in una chat nata da troppe chat in fila la sveglia è rifiutata sempre: mai chiederla di nuovo
-+for err in (True, False):  # non si sa se la piattaforma lo segna come errore: vale in tutti e due i casi
-+    c = Chat(); c.mario(ON)
-+    c.aggiungi(dict(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="s1"), timestamp=ora(2)),
-+               dict(RISULTATO("s1", "cannot create trigger: session is at lineage depth 8 (limit 8)", err), timestamp=ora(2)), riga("claude", "Pezzo fatto."))
-+    conta("9 sguardo", f"zt · sveglia impossibile (errore: {err}): non ferma la fine del turno", c.stop(3) is False)
-+    conta("9 sguardo", f"zt · sveglia impossibile (errore: {err}): la chat non riparte da sola, le domande a Mario escono", c.riparte(3) is False)
-+    nota = detto_a(c, "vai avanti", 20)
-+    conta("9 sguardo", f"zt · al messaggio dopo la nota non chiede la sveglia (errore: {err})", "send_later" not in nota and (not nota or "la piattaforma la rifiuta" in nota))
-+    c.righe.append(riga("mario", "vai avanti", ts=ora(20), n=c.aumenta())); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Altro pezzo fatto."))
-+    conta("9 sguardo", f"zt · turno dopo, senza sveglia: non ferma (errore: {err})", c.stop(25) is False)
- c = Chat(); c.mario(ON)
- conta("9 sguardo", "J · promemoria fra 2 giorni, oltre la fine del modo: non fa ripartire, chiede", messa(c, ALLE, 2880).stop(3) is True)
- c = Chat(); c.mario(ON)
-diff --git a/tools/test-scorta-chiavi.py b/tools/test-scorta-chiavi.py
-index 2502278c..50a51a85 100644
---- a/tools/test-scorta-chiavi.py
-+++ b/tools/test-scorta-chiavi.py
-@@ -128,6 +128,19 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-         return subprocess.run(['git', 'show', ':' + rel], cwd=r, capture_output=True, text=True, timeout=60,
-                               env=dict(ambiente, GIT_INDEX_FILE=os.path.join(tmp, 'indice-prova'))).stdout
- 
-+    # C24-zu (RVC Main r168, 24/12): un workflow coi segni di un'unione a metà fa segnare a GitHub un giro fallito a ogni scorta
-+    meta = 'name: a\n<<<<<<< HEAD\non: push\n=======\non: workflow_dispatch\n>>>>>>> altro\n'
-+    os.makedirs(os.path.join(r, '.github', 'workflows'), exist_ok=True)
-+    casi = {'.github/workflows/a-meta.yml': meta, '.github/workflows/sano.yml': 'name: sano\non: workflow_dispatch\n', 'docs/a-meta.md': meta}
-+    for p, testo in casi.items():
-+        with open(os.path.join(r, p), 'w', encoding='utf-8') as f:
-+            f.write(testo)
-+    dentro, detto = giro()
-+    controlla('.github/workflows/a-meta.yml' not in dentro and '.github/workflows/a-meta.yml (unione a metà' in detto, 'unione a metà: il workflow rotto resta fuori, e si dice', detto)
-+    controlla({'.github/workflows/sano.yml', 'docs/a-meta.md'} <= dentro, 'unione a metà: il workflow sano e gli altri file entrano come sono', sorted(dentro))
-+    for p in casi:
-+        os.remove(os.path.join(r, p))
-+
-     # C24 D1: un file del ramo rinominato e riempito con una chiave (git lo chiama «rinominato» e il filtro lo saltava)
-     os.rename(os.path.join(r, 'conf', '.env.sample'), os.path.join(r, 'conf', '.env'))
-     os.rename(os.path.join(r, 'docs', 'lungo.md'), os.path.join(r, 'docs', 'lungo2.md'))
--- 
-2.43.0
-
-
-From e64de8f0af79369b052d63d90acd38b63b4e8070 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:51:15 +0000
-Subject: [PATCH 09/12] Misura degli allineamenti: pagina che cambia altezza
- (C24-za, copia di lavoro)
-
----
- tools/allineamenti.mjs     | 24 ++++++++++++++++++++----
- tools/test-allineamenti.py | 13 ++++++++++---
- 2 files changed, 30 insertions(+), 7 deletions(-)
-
 diff --git a/tools/allineamenti.mjs b/tools/allineamenti.mjs
 index ced68a4a..3f8b43ac 100644
 --- a/tools/allineamenti.mjs
@@ -1380,6 +547,108 @@ index ced68a4a..3f8b43ac 100644
      problemi.unshift(...await page.evaluate(giudicaPixel, { prima, dopo, lista, T }));
    } finally {
      await page.evaluate(() => {
+diff --git a/tools/giro-momento-arrivo.py b/tools/giro-momento-arrivo.py
+index e8215c59..1f4ae3c4 100644
+--- a/tools/giro-momento-arrivo.py
++++ b/tools/giro-momento-arrivo.py
+@@ -391,15 +391,21 @@ def rossa(p):
+ 
+ 
+ def a_meta(p):
+-    """Il lavoro muore mentre scrive, durante le prove, dopo il commit: al turno dopo il progetto ha un kit intero."""
++    """Il lavoro muore mentre scrive, durante le prove, dopo il commit: al turno dopo il progetto ha il kit nuovo intero. Muore tre
++    volte di fila sullo stesso kit: torna quello di prima e ci si ferma (C24-zw: il contenitore si spegne a chat ferma)."""
+     for dove, quanti in (('scrive', 2), ('prove', 0)):
+         prima, n = p.adesso(), p.casa.pubblica()
+         p.muore(dove, quanti)
+         if not p.diversi(prima) or dove == 'scrive' and not p.stona(n):
+             p.guasto(f'la scena non regge: morto ({dove}), ma il kit non è a metà')
+-        p.tornato(n, prima, p.arriva(), 'a metà')
++        p.arrivato(n, prima)
+         p.zitto(f'morto ({dove}), turno dopo ancora')
+-        p.salva('riga in ESITO-KIT.txt')
++    prima, n = p.adesso(), p.casa.pubblica()
++    for _ in range(3):
++        p.muore('prove')
++    p.tornato(n, prima, p.arriva(), 'interrotto 3 volte')
++    p.zitto('morto tre volte, turno dopo ancora')
++    p.salva('riga in ESITO-KIT.txt')
+     n = p.casa.pubblica()
+     p.muore('commit')
+     p.arriva()
+@@ -502,15 +508,15 @@ def intanto_verde(p):
+ 
+ 
+ def intanto_morto(p):
+-    """L'hook è morto durante le prove, la chat fa un altro turno e scrive la sua riga: il turno dopo rimette il kit di prima, non la riga."""
+-    p.casa.pubblica(lezione(p))
++    """L'hook è morto durante le prove, la chat fa un altro turno e scrive la sua riga: il turno dopo rimette il kit di prima e riprova, e la riga resta."""
++    n = p.casa.pubblica(lezione(p))
+     p.muore('prove')
+     p.scrivi(ERRORI, RIGA, 'a')
+     p.arriva()
+     if RIGA not in p.leggi(ERRORI):
+         p.guasto(f'rimettendo il kit di prima si perde la riga che la chat ha scritto in {ERRORI} dopo')
+-    if p.stona(PRIMO):
+-        p.guasto(f'il Kit {PRIMO} non è intero: {p.stona(PRIMO)}')
++    if p.stona(n):
++        p.guasto(f'il Kit {n} non è intero: {p.stona(n)}')
+ 
+ 
+ def salvato_intanto(p):
+diff --git a/tools/installa-kit.py b/tools/installa-kit.py
+index 856d5129..94f0bb3a 100644
+--- a/tools/installa-kit.py
++++ b/tools/installa-kit.py
+@@ -631,6 +631,9 @@ def esegui(base, n, imp, kit, g, prova):
+     return uscita
+ 
+ 
++NON_ROSSE = ("lavoro interrotto", "tempo: ", "errore dell'hook")  # nessuna prova è uscita rossa: la riga non lo dice (C24-zw)
++
++
+ def annulla(base, perche, riprova=False):
+     kp = cartella_prima(base)
+     if not os.path.isfile(os.path.join(kp, "SCRITTI.txt")):
+@@ -646,7 +649,10 @@ def annulla(base, perche, riprova=False):
+         butta_copie(kp)
+         print(f"Annullato: {n} file rimessi com'erano; {kit_riga} resta da installare.")
+         return 0
+-    riga = f"{kit_riga} · annullato: prove rosse" + (f" ({perche})" if perche else "")
++    if perche.startswith(NON_ROSSE):
++        riga = f"{kit_riga} · annullato: {perche}"
++    else:
++        riga = f"{kit_riga} · annullato: prove rosse" + (f" ({perche})" if perche else "")
+     vecchio = leggi_progetto(base, ESITO_KIT) or ""
+     if riga not in vecchio.splitlines():
+         metti(base, ESITO_KIT, (vecchio + ("\n" if vecchio and not vecchio.endswith("\n") else "") + riga + "\n").encode("utf-8"))
+diff --git a/tools/test-aiutanti.py b/tools/test-aiutanti.py
+index b2af5dc9..ea2cea86 100644
+--- a/tools/test-aiutanti.py
++++ b/tools/test-aiutanti.py
+@@ -81,6 +81,9 @@ WEB = "Ricerca: carica mcp__Parallel_Search__web_search e leggi le pagine."
+ for i, nome in [(dict(subagent_type="cercatore", prompt=WEB), "cercatore (Sonnet) con ricerca sul web"),
+                 (dict(subagent_type="analista", model="sonnet", effort="max", prompt=WEB), "analista su Sonnet"),
+                 (dict(subagent_type="general-purpose", model="haiku", effort="high", prompt="fai una ricerca sul web"), "Haiku"),
++                *[(dict(subagent_type="cercatore", prompt=t), f"ricerca vera «{t}»") for t in (
++                    "Mai a memoria: cerca sul web.", "Non fermarti alla prima pagina, usa WebSearch.", "Niente aiutanti. Fai ricerche sul web.",
++                    "Niente ricerche sul web per i nomi; per i prezzi usa WebSearch.", "Non a memoria ma con una ricerca sul web.")],
+                 (dict(subagent_type="analista", model="opus", effort="medium", prompt=WEB), "Opus a pensiero medio"),
+                 (dict(subagent_type="analista", model="opus", prompt=WEB), "Opus senza pensiero scelto")]:
+     c, out = lancia(agente(**i))
+@@ -89,7 +92,11 @@ for i, nome in [(dict(subagent_type="analista", model="opus", effort="max", prom
+                 (dict(subagent_type="general-purpose", model="fable", effort="xhigh", prompt=WEB), "Fable extra"),
+                 (dict(subagent_type="analista", effort="high", prompt=WEB), "analista (Opus) alto"),
+                 (dict(subagent_type="fork", prompt=WEB), "fork (motore della chat)"),
+-                (dict(subagent_type="cercatore", prompt="conta le righe di docs/DA-FARE.md"), "cercatore senza web")]:
++                (dict(subagent_type="cercatore", prompt="conta le righe di docs/DA-FARE.md"), "cercatore senza web"),
++                # C24-zv (RVC Main r170, 24/12): un divieto scritto nel brief non è una ricerca
++                *[(dict(subagent_type="cercatore", prompt="Conta i file. " + t), f"divieto «{t}»") for t in (
++                    "Niente ricerche sul web.", "Mai ricerche sul web né studi.", "Non usare WebSearch né WebFetch.", "Senza cercare sul web, solo i file.",
++                    "NON verificarli sul web; elencali a parte.", "Vietate le ricerche sul web.", "Niente `web_search`, `web_fetch`.", "Non fare altre ricerche sul web.")]]:
+     c, out = lancia(agente(**i))
+     controlla(c == 0 and out.strip() == "", f"ricerca: {nome} → passa", out)
+ # «il motore selezionato»: il motore della chat si legge dal registro; un aiutante sotto di lui → fermato
 diff --git a/tools/test-allineamenti.py b/tools/test-allineamenti.py
 index 6c590f0c..abfd7130 100644
 --- a/tools/test-allineamenti.py
@@ -1412,20 +681,439 @@ index 6c590f0c..abfd7130 100644
          e, testo = lancia(t)
          ok(e == 2 and 'Uso:' in testo, 'senza pagina: errore d\'uso (uscita 2)')
          e, testo = lancia(t, str(giusta), '--sconosciuta')
--- 
-2.43.0
-
-
-From 98ce2d5b1620c0ecf873376a8346e53281de393f Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:53:10 +0000
-Subject: [PATCH 10/12] Le prove non lasciano segni nel progetto (C24-zr, copia
- di lavoro)
-
----
- tools/test-prove-nel-finto.py | 39 ++++++++++++++++++++++++++++++-----
- 1 file changed, 34 insertions(+), 5 deletions(-)
-
+diff --git a/tools/test-confronta-foto.py b/tools/test-confronta-foto.py
+index 90562d6b..d9cdfb78 100644
+--- a/tools/test-confronta-foto.py
++++ b/tools/test-confronta-foto.py
+@@ -45,6 +45,15 @@ def rossi(percorso):
+     return ImageChops.multiply(m, b.point(lambda v: 255 if v < 70 else 0)).histogram()[255]
+ 
+ 
++def fascia(percorso, colore):
++    """→ (quanti punti hanno quel colore preciso, la prima riga dove ce ne sono almeno 300)."""
++    im = Image.open(percorso).convert('RGB')
++    canali = [c.point(lambda v, k=k: 255 if v == k else 0) for c, k in zip(im.split(), colore)]
++    m = ImageChops.multiply(ImageChops.multiply(canali[0], canali[1]), canali[2])
++    righe = [m.crop((0, y, im.width, y + 1)).histogram()[255] for y in range(im.height)]
++    return sum(righe), next((y for y, n in enumerate(righe) if n >= 300), -1)
++
++
+ with tempfile.TemporaryDirectory() as d:
+     # PC 2732×1536: tasto in fondo a sinistra che prima non c'era
+     pr = foto(os.path.join(d, 'pc-prima.png'), 2732, 1536)
+@@ -61,6 +70,28 @@ with tempfile.TemporaryDirectory() as d:
+         controlla('PC: zona larga → una sopra l\'altra', 'una sopra' in r.stdout, r.stdout)
+         controlla('PC: c\'è lo zoom (ritaglio, non foto intera)', 'ingrandito' in r.stdout and '2732×1536 da' not in r.stdout, r.stdout)
+         controlla('PC: riquadro rosso disegnato', rossi(uscita) > 2000, str(rossi(uscita)))
++        prima, dopo = fascia(uscita, (110, 110, 110)), fascia(uscita, (46, 125, 50))  # C24-y: la foto «PRIMA» c'è davvero
++        controlla('PC: la fascia grigia «PRIMA» sopra quella verde «DOPO»', 0 <= prima[1] < dopo[1], f'{prima} {dopo}')
++
++    # C24-y (24/12): zone lontane, ritaglio a vuoto, misure diverse: nessuna prova li guardava
++    due = foto(os.path.join(d, 'due.png'), 2732, 1536, (90, 90, 400, 300))
++    im = Image.open(due)
++    ImageDraw.Draw(im).rectangle((2300, 1200, 2650, 1450), fill=(40, 90, 60))
++    im.save(due)
++    r = lancia(pr, due, os.path.join(d, 'due-c.png'))
++    controlla('due cambiamenti lontani: ATTENZIONE con le due zone', r.returncode == 0 and 'ATTENZIONE' in r.stdout and
++              r.stdout.split('--zona ')[-1].count(' · ') == 1, r.stdout + r.stderr)
++    una = foto(os.path.join(d, 'una.png'), 2732, 1536, (300, 200, 2100, 1180))
++    r = lancia(pr, una, os.path.join(d, 'una-c.png'))
++    controlla('un cambiamento solo, grande: niente ATTENZIONE', r.returncode == 0 and 'ATTENZIONE' not in r.stdout, r.stdout + r.stderr)
++    r = lancia(pr, do, os.path.join(d, 'vuota.png'), '--zona', '0,0,1000,336')
++    controlla('--zona che non tocca il cambiamento: scrive il confronto lo stesso', r.returncode == 0 and
++              os.path.exists(os.path.join(d, 'vuota.png')), r.stdout + r.stderr)
++    corta = foto(os.path.join(d, 'corta.png'), 2000, 1000)
++    lunga = foto(os.path.join(d, 'lunga.png'), 2000, 1300, (200, 1100, 900, 1250))
++    r = lancia(corta, lunga, os.path.join(d, 'misure.png'))
++    controlla('foto di misure diverse, cambiata solo sotto: confronto scritto', r.returncode == 0 and
++              os.path.exists(os.path.join(d, 'misure.png')), r.stdout + r.stderr)
+ 
+     # Telefono 780×1688: icona cambiata di colore in alto a destra
+     tp = foto(os.path.join(d, 'tel-prima.png'), 780, 1688, (650, 60, 730, 140), (200, 200, 200))
+diff --git a/tools/test-controlla-nuova-sessione.py b/tools/test-controlla-nuova-sessione.py
+index 4c58b8f9..a2cc14f6 100644
+--- a/tools/test-controlla-nuova-sessione.py
++++ b/tools/test-controlla-nuova-sessione.py
+@@ -77,6 +77,11 @@ with tempfile.TemporaryDirectory() as d:
+     prova('K14: postina senza il segno in testa', dict(postina, prompt='[AVVIO] 📮 PROPOSTA PER IL KIT …'), False, d)
+     prova('K14: postina col ramo del progetto', dict(postina, source_revision=RAMO), False, d)
+     prova('K14: postina con Fable', dict(postina, model='claude-fable-5-2'), False, d)
++    prova('C24-y: postina senza impegno e senza dirlo', {k: v for k, v in postina.items() if k != 'effort'}, False, d, registro=opus)
++    prova('C24-y: postina senza impegno, rifiutato e scritto', dict({k: v for k, v in postina.items() if k != 'effort'},
++          prompt=postina['prompt'] + ' impegno rifiutato (C474)'), True, d, registro=opus)
++    prova('C24-y: postina con impegno alto, anche se il testo dice «rifiutato»', dict(postina, effort='high',
++          prompt=postina['prompt'] + ' impegno rifiutato (C474)'), False, d, registro=opus)
+     prova('K14: postina con impegno medio', dict(postina, effort='medium'), False, d, registro=opus)
+     with tempfile.TemporaryDirectory() as casa:
+         os.makedirs(os.path.join(casa, '.git'))
+diff --git a/tools/test-controlli-rotti.py b/tools/test-controlli-rotti.py
+index c66ed5a6..19cd7618 100644
+--- a/tools/test-controlli-rotti.py
++++ b/tools/test-controlli-rotti.py
+@@ -100,6 +100,17 @@ def rompi(f):
+ with ThreadPoolExecutor(4) as x:
+     male = [f"{f}: {perche}" for f, perche, _ in x.map(rompi, NOMI) if perche]
+ controlla(not male, f"{len(male)} controlli su {len(NOMI)} si rompono in silenzio", "\n  ".join(male))
++# C24-y: chi scrive il guasto con sys.excepthook si rompe DAVVERO qui (con Python 3.13 la riga si perdeva, e si guardava solo il testo)
++for f in ("avvio-check.py", "soglia-riassunto.py"):
++    testo = aperto(f)
++    guasta, quante = re.subn(r"(?m)^( *)sys\.excepthook = guasto$", r"\g<0>\n\1raise KeyError('prova')", testo)
++    controlla(quante == 1, f"{f}: una riga «sys.excepthook = guasto»", quante)
++    p = progetto("excepthook-" + f[:-3], {f: guasta})
++    r = subprocess.run([sys.executable, "-I", os.path.join(p, ".claude", "hooks", f)], input="{}", capture_output=True, text=True, timeout=30,
++                       cwd=p, env=dict(os.environ, CLAUDE_PROJECT_DIR=p))
++    log = os.path.join(p, ".git", "hook-guasti.log")
++    scritto = open(log, encoding="utf-8").read() if os.path.exists(log) else ""
++    controlla(f"{f} · KeyError: 'prova'" in scritto, f"{f} rotto davvero: il guasto resta scritto", scritto + r.stderr[-300:])
+ # kit installato a metà: il modulo manca → il guasto è scritto e la chat non si ferma
+ for f in ("titolo-forma.py", "titolo-giallo.py"):
+     p = progetto("senza-" + f[:-3], {f: aperto(f)})
+diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
+index 25ae0cb9..d44793ca 100644
+--- a/tools/test-da-solo.py
++++ b/tools/test-da-solo.py
+@@ -557,6 +557,17 @@ c = Chat(); c.mario(ON)
+ conta("9 sguardo", "J · sveglia con l'orario già passata: chiede", messa(c, ALLE, 10).stop(30) is True)
+ c = Chat(); c.mario(ON)
+ conta("9 sguardo", "J · sveglia rifiutata dalla piattaforma: chiede", messa(c, ALLE, None, err=True).stop(3) is True)
++# C24-zt (RVC, 23-24/12): in una chat nata da troppe chat in fila la sveglia è rifiutata sempre: mai chiederla di nuovo
++for err in (True, False):  # non si sa se la piattaforma lo segna come errore: vale in tutti e due i casi
++    c = Chat(); c.mario(ON)
++    c.aggiungi(dict(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="s1"), timestamp=ora(2)),
++               dict(RISULTATO("s1", "cannot create trigger: session is at lineage depth 8 (limit 8)", err), timestamp=ora(2)), riga("claude", "Pezzo fatto."))
++    conta("9 sguardo", f"zt · sveglia impossibile (errore: {err}): non ferma la fine del turno", c.stop(3) is False)
++    conta("9 sguardo", f"zt · sveglia impossibile (errore: {err}): la chat non riparte da sola, le domande a Mario escono", c.riparte(3) is False)
++    nota = detto_a(c, "vai avanti", 20)
++    conta("9 sguardo", f"zt · al messaggio dopo la nota non chiede la sveglia (errore: {err})", "send_later" not in nota and (not nota or "la piattaforma la rifiuta" in nota))
++    c.righe.append(riga("mario", "vai avanti", ts=ora(20), n=c.aumenta())); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Altro pezzo fatto."))
++    conta("9 sguardo", f"zt · turno dopo, senza sveglia: non ferma (errore: {err})", c.stop(25) is False)
+ c = Chat(); c.mario(ON)
+ conta("9 sguardo", "J · promemoria fra 2 giorni, oltre la fine del modo: non fa ripartire, chiede", messa(c, ALLE, 2880).stop(3) is True)
+ c = Chat(); c.mario(ON)
+diff --git a/tools/test-domanda-codice.py b/tools/test-domanda-codice.py
+index 9d39921d..cd8ebf83 100644
+--- a/tools/test-domanda-codice.py
++++ b/tools/test-domanda-codice.py
+@@ -24,8 +24,9 @@ with tempfile.TemporaryDirectory() as d:
+     domanda = lambda c, t: f'❓ DOMANDE\n**DOMANDA {c} · {t}?**\n📌 Di cosa parliamo: prova.\n1 · Sì\n2 · No\n\n💡 Consiglio: la 1, perché basta.'
+     scrivi(f'{d}/docs/domande/B400.txt', domanda('B400', 'Che colore'))
+     scrivi(f'{d}/docs/domande/B401.txt', domanda('B401', 'Che forma'))
++    scrivi(f'{d}/docs/domande/B402.txt', domanda('B402', 'Che misura'))
+     scrivi(f'{d}/docs/DA-FARE.md', '## 0. Aspetta Mario\n- 22/12 · 📮 B400 · ❓ colore\n')
+-    scrivi(f'{d}/docs/DA-FARE-FATTE.md', '- 22/12 · 📮 B401 · ❓ forma ✅ Mario 22/12 20:36: «401 1»\n')
++    scrivi(f'{d}/docs/DA-FARE-FATTE.md', '- 22/12 · 📮 B401 · ❓ forma ✅ Mario 22/12 20:36: «401 1»\n- 22/12 · 📮 B402 · ❓ misura, tolta\n')
+     scrivi(f'{d}/archivio/colori.jpg', 'x')
+     riga = lambda tipo, pezzi: json.dumps({'type': tipo, 'message': {'content': pezzi}}, ensure_ascii=False, separators=(',', ':'))
+     testo = lambda t: [{'type': 'text', 'text': t}]
+@@ -54,6 +55,8 @@ with tempfile.TemporaryDirectory() as d:
+               'un titolo solo, nella forma delle domande rifatte: due righe facevano chiedere allo Stop anche le altre (24/12)')
+     r = manda('B401')
+     controlla('decision' not in r and 'Hai già risposto: Mario 22/12 20:36: «401 1»' in nota(r) and 'Per rispondere' not in nota(r), 'già risposta: lo dice, e non chiede di rispondere')
++    r = manda('B402')  # C24-y: chiusa senza «✅ …» nella riga
++    controlla('✅ Questa è già chiusa.' in nota(r) and 'Hai già risposto' not in nota(r), 'chiusa senza la risposta scritta: «già chiusa», mai «Hai già risposto:» col vuoto dopo')
+     r = manda('B400 e B501')
+     controlla('decision' not in r and 'Che colore' in nota(r) and 'Solo in chat' in nota(r) and '📋' not in nota(r), 'due domande insieme; quella solo in chat viene dal registro')
+     for p in ('B400 1', '423 1', '1', '21', '999', 'B400 non mi piace', 'metti B400 nel kit', 'vai'):
+diff --git a/tools/test-fermo-fable.py b/tools/test-fermo-fable.py
+index 6bd39bc9..2da74aab 100644
+--- a/tools/test-fermo-fable.py
++++ b/tools/test-fermo-fable.py
+@@ -87,6 +87,9 @@ def prova():
+                     ("cambio a metà risposta: quella risposta non conta", ((1, "mario"), (11, O), (12, "mario")), F),
+                     ("righe di sistema «<synthetic>»: saltate", ((11, "mario"), (12, F), (13, "<synthetic>")), F)):
+                 controlla(m.motore_ora(storia(*righe), scelta) == atteso, "C21 · " + nome_)
++            lungo = storia((11, "mario"), *(((12, O), (12, "strumento")) * 1500))
++            controlla(os.path.getsize(lungo["transcript_path"]) > 330_000 and m.motore_ora(lungo, scelta) == O,
++                      "C24-y · turno più lungo della parte letta (300 kB): vale chi risponde, non il cambio")
+             # 4. Il modo tolto il 21/12 (C17 Q5) non fa più nulla.
+             controlla(hook(base, "inizio", dict(s, prompt="[AVVIO] ciao")) == "", "modo «inizio»: muto")
+         finally:
+diff --git a/tools/test-foto-chieste.py b/tools/test-foto-chieste.py
+index 82f5e1ad..132a4c72 100644
+--- a/tools/test-foto-chieste.py
++++ b/tools/test-foto-chieste.py
+@@ -3,6 +3,7 @@
+ # progetto finto in una cartella temporanea (E399). I casi vengono dalle cartelle vere del 13/11 (C480 609–612).
+ # Uso: python3 -I tools/test-foto-chieste.py
+ import json, os, shutil, subprocess, sys, tempfile, time
++import re
+ from datetime import datetime, timezone
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+@@ -72,9 +73,9 @@ class Registro:
+                 {"type": "tool_result", "tool_use_id": ident, "is_error": fallito, "content": "x"}]}}) + "\n")
+ 
+ 
+-def hook(progetto, registro, secondo_giro=False, grezzo=None, argomenti=(), oggi="01/01"):
++def hook(progetto, registro, secondo_giro=False, grezzo=None, argomenti=(), oggi="01/01", casa=None):
+     # «Oggi» fisso (E52): le righe «18/11» delle altre prove non sono mai di oggi, qualunque giorno giri la prova.
+-    env = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FOTO_CHIESTE_OGGI_PROVA=oggi)
++    env = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FOTO_CHIESTE_OGGI_PROVA=oggi, **({"HOME": casa} if casa else {}))
+     entrata = grezzo if grezzo is not None else json.dumps(
+         {"transcript_path": registro.file if registro else "", "stop_hook_active": secondo_giro})
+     r = subprocess.run([sys.executable, "-I", HOOK, *argomenti], input=entrata, capture_output=True, text=True,
+@@ -98,6 +99,22 @@ try:
+     # 1 · Niente foto: silenzio.
+     prog, reg = progetto_nuovo(base, "a")
+     controlla(hook(prog, reg)[0] == 0, "niente foto: passa")
++    controlla(hook(prog, None, argomenti=("--aperte", "--trascrizione", reg.file))[0] == 0
++              and not os.path.exists(os.path.join(prog, ".git", "hook-guasti.log")), "niente foto, --aperte: uscita 0 e nessun guasto")
++
++    # 1b · C24-y: `--aperte` da solo trova da sé il registro più nuovo del progetto, con dentro l'invio.
++    prog, reg = progetto_nuovo(base, "da-solo")
++    scrivi(prog, "archivio/C1/una.png", nato=ADESSO - 900)
++    salva(prog, "foto mandata")
++    reg.manda(["archivio/C1/una.png"], ADESSO - 60)
++    casa = os.path.join(base, "casa")
++    posto = os.path.join(casa, ".claude", "projects", re.sub(r"[^A-Za-z0-9]", "-", prog))
++    controlla(hook(prog, None, argomenti=("--aperte",), casa=casa)[0] == 1, "--aperte senza registro: la foto risulta non mandata")
++    os.makedirs(posto)
++    shutil.copy(reg.file, posto)
++    codice, _, uscita = hook(prog, None, argomenti=("--aperte",), casa=casa)
++    controlla(codice == 0 and not uscita, "--aperte da solo: legge il registro del progetto e vede l'invio")
++    prog, reg = progetto_nuovo(base, "a2")
+ 
+     # 2 · Il caso di E498: foto salvate dalla sessione, non mandate, senza riga (solo nella tabella) → ferma.
+     scrivi(prog, "archivio/C1/foto-609/1-imprevisti.png", nato=ADESSO - 900)
+diff --git a/tools/test-gemello-token.py b/tools/test-gemello-token.py
+index 7294f446..c6008135 100644
+--- a/tools/test-gemello-token.py
++++ b/tools/test-gemello-token.py
+@@ -202,12 +202,43 @@ def prova_scenari_girano(g, G):
+     assert vicino(s4['risparmio'], atteso), 'S4: %.8f invece di %.8f' % (s4['risparmio'], atteso)
+ 
+ 
++def prova_racconto(g, G):
++    """C24-y: chi ha fermato i turni e quanti aiutanti (non quante risposte) nel racconto."""
++    R = g.ricostruzione(G)
++    assert R['blocchi']['per_hook'] == {'command hook 16': 1}, 'fermate per controllo: %s' % R['blocchi']['per_hook']
++    assert [(a['tipo'], a['aiutanti'], a['risposte']) for a in R['aiutanti']] == [('workflow-subagent', 1, 1)], 'aiutanti: %s' % R['aiutanti']
++
++
++def registro_passi(cartella):
++    """C24-y: 12 passi strumento → strumento a «high» (200 in uscita) e 12 a «medium» (100), contesto che cresce."""
++    righe, ctx = [mario(T('00:00'))], 1000
++    for n in range(24):
++        righe.append(risposta('p%d' % n, T('%02d:20' % (n + 1)), rd=ctx, w1=100, out=200 if n < 12 else 100, effort='high' if n < 12 else 'medium'))
++        righe.append(risultato(T('%02d:30' % (n + 1))))
++        ctx += 100
++    righe += [risposta('fine', T('30:00'), rd=ctx, w1=100, out=20, stop='end_turn', testo=True), stop(T('30:01'))]
++    reg = os.path.join(cartella, 'passi.jsonl')
++    with open(reg, 'w') as f:
++        f.write(''.join(json.dumps(r) + '\n' for r in righe))
++    return reg
++
++
++def prova_S5(g, reg):
++    G = g.carica(reg)
++    x = g.sc_S5(G)[0]
++    # il primo passo risponde a Mario, non a uno strumento: 11 passi a «high»; da 200 a 100 in uscita, a 20 $ + 8 $ scritti dopo
++    assert x['dettagli']['passi'] == 11, 'S5: %s passi di routine invece di 11' % x['dettagli']['passi']
++    assert vicino(x['risparmio'], 11 * 100 * (20 + 8) / 1e6), 'S5: %.8f' % x['risparmio']
++
++
+ def tutte(g, reg):
+     prova_prezzi(g)
+     G = prova_carico(g, reg)
+     prova_S3(g, G)
+     prova_S1(g, G)
+     prova_scenari_girano(g, G)
++    prova_racconto(g, G)
++    prova_S5(g, registro_passi(os.path.dirname(reg)))
+ 
+ 
+ GUASTI = [
+diff --git a/tools/test-giri-fermi.py b/tools/test-giri-fermi.py
+index 20e0725d..91d7fbf5 100644
+--- a/tools/test-giri-fermi.py
++++ b/tools/test-giri-fermi.py
+@@ -246,6 +246,9 @@ morti = gf.giudica([morto(5, 900), morto(6, 400), morto(7, 120, 'prove-vivo.yml'
+                    {'prove-vivo.yml': ('c' * 40, fa(700))}, ADESSO)
+ prova('morti: una voce sola, «non nato» assorbito', [v['stato'] for v in morti] == ['MORTI'] and morti[0]['quanti'] == 3,
+       str(morti))
++misti = gf.giudica([morto(5, 400), giro(20, 'queued', 720, flusso='altro.yml')], lambda n: [],
++                   {'prove-vivo.yml': ('c' * 40, fa(700)), 'altro.yml': ('a' * 40, fa(730))}, ADESSO)
++prova('C24-y: morti più un giro fermo: si dicono tutti e due, il «non nato» no', sorted(v['stato'] for v in misti) == ['FERMO', 'MORTI'], str(misti))
+ testo = '\n'.join(gf.righe(morti, finti, RAMO, []))
+ prova('morti: testo, niente rilancio, riga per Mario', 'GIRI MORTI · 3 giri' in testo and 'NON rilanciare' in testo
+       and 'actions_run_trigger' not in testo and 'rilanciato a mano' not in testo and 'A Mario, SUBITO' in testo
+diff --git a/tools/test-giro-arrivo.py b/tools/test-giro-arrivo.py
+index e5984e53..97fc1985 100644
+--- a/tools/test-giro-arrivo.py
++++ b/tools/test-giro-arrivo.py
+@@ -57,14 +57,15 @@ CASI = [
+      'file cambiati: .claude/skills/finta', ('prova rossa',)),
+     (ARRIVO, 'kit rosso riprovato', installa('if r.startswith(testa):', 'if False:'), 'kit rosso, turno dopo: ', ('prova rossa',)),
+     (ARRIVO, 'morto a metà e nessuno guarda', aggiorna('self.interrotto(vecchio.strip() or "?")', 'pass'),
+-     'morto a metà: Kit 901 tolto: ', ('morto a metà',)),
+-    (ARRIVO, 'copie buttate prima di rimettere', aggiorna('if a_metà and self.annulla(', 'if False and self.annulla('), 'morto a metà: Kit 901 tolto: file cambiati',
++     'morto a metà: Kit 901', ('morto a metà',)),
++    (ARRIVO, 'morto a metà preso per rosso', aggiorna('if volte < LENTE_MAX and (not a_metà', 'if False and (not a_metà'), 'morto a metà: Kit 901: alla chat arriva', ('morto a metà',)),
++    (ARRIVO, 'copie buttate prima di rimettere', aggiorna('if a_metà and self.annulla(', 'if False and self.annulla('), 'morto a metà: Kit 903 tolto: file cambiati',
+      ('morto a metà',)),
+     (ARRIVO, 'riga della chat coperta', installa('unito = senza_kit(kp, ora, dopo, prima)', 'unito = prima'), 'persa la riga che la chat ha scritto',
+      ('chat che scrive, kit rosso',)),
+     (ARRIVO, 'kit tolto ma ancora nel commit', aggiorna('            if finiti:\n', '            if False:\n'), 'nell\'ultimo commit c\'è ancora lui',
+      ('chat che salva, kit rosso',)),
+-    (ARRIVO, 'file scritto a pezzi', installa('intero = cartella_prima(base) + "-scrive"', 'intero = p'), 'morto a metà: Kit 901 tolto: file cambiati',
++    (ARRIVO, 'file scritto a pezzi', installa('intero = cartella_prima(base) + "-scrive"', 'intero = p'), 'morto a metà: Kit 901',
+      ('morto a metà',)),
+     # due difese: le copie spariscono in un colpo, e una copia che manca non vuol dire «file nuovo»
+     (ARRIVO, 'copie buttate una alla volta', insieme(installa('        os.replace(kp, via)\n', '        via = kp\n'), installa('vecchie = nuovi is None', 'vecchie = True')),
+@@ -85,7 +86,7 @@ CASI = [
+     (ARRIVO, 'kit già spinto dall\'altra', aggiorna('== (n, imp):', '== ():'), 'l\'altra chat l\'ha già spinto: ', ('due chat',)),
+     (ARRIVO, 'difetto del progetto taciuto', aggiorna('DEL_PROGETTO = "AVVISO', 'DEL_PROGETTO = "ALTRO'),
+      'difetto nel CLAUDE.md del progetto', ('difetto del progetto',)),
+-    (ARRIVO, 'lento preso per rosso', aggiorna('if volte < LENTE_MAX and', 'if False and'), 'computer lento, volta 1: ', ('computer lento',)),
++    (ARRIVO, 'lento preso per rosso', aggiorna('if volte < LENTE_MAX and self.annulla(', 'if False and self.annulla('), 'computer lento, volta 1: ', ('computer lento',)),
+     (ARRIVO, 'kit fermato a mano che torna', installa('if r.startswith(testa):', 'if False:'), 'kit fermato a mano: ', ('ritorno al kit di prima',)),
+ ]
+ if os.path.isfile(os.path.join(m.RADICE, 'casa', 'elenco.txt')):
+diff --git a/tools/test-kit-aggiorna.py b/tools/test-kit-aggiorna.py
+index 8c6612cd..5f94a158 100644
+--- a/tools/test-kit-aggiorna.py
++++ b/tools/test-kit-aggiorna.py
+@@ -418,18 +418,38 @@ with tempfile.TemporaryDirectory() as BASE:
+     rc, out, n = lavora(d, "uguale", T0)
+     controlla(n == 1 and not segni(d), "caso 10: lucchetto di 20 minuti fa → va avanti", (n, segni(d)))
+ 
+-    # 11 · segno «in-corso» e file scritti a metà → rimessi com'erano, un tentativo, quel kit qui si ferma
+-    d = progetto("c11")
+-    prima = foto(d)
+-    subprocess.run([sys.executable, "-I", "tools/installa-kit.py"], cwd=d, env=ambiente(d, {"KIT_URL": f"{URL}/nuovo"}),
+-                   capture_output=True)
+-    scrivi(d, ".git/kit-aggiorna/in-corso", K82)
+-    a_metà = leggi(d, "a.txt")
+-    rc, out, n = lavora(d, "nuovo", T0)
+-    riga = f"Kit 82 · impronta {I82} · annullato: prove rosse (lavoro interrotto a metà)\n"
+-    controlla(a_metà == "a2\n" and foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, K82) == 1
+-              and not segni(d) and "il lavoro dell'hook si è interrotto a metà" in detto(d),
+-              "caso 11: lavoro morto a metà → file rimessi com'erano, tentativi = 1", (a_metà, stato(d), detto(d)))
++    # 11 · segno «in-corso» e file scritti a metà = il contenitore si è spento, non un kit guasto (visto in RVC il 24/12):
++    # file rimessi com'erano, nessuna riga che ferma quel kit, nessun tentativo contato, e si riprova subito
++    def a_metà(nome, **k):
++        d = progetto(nome)
++        prima = foto(d)
++        subprocess.run([sys.executable, "-I", "tools/installa-kit.py"], cwd=d, env=ambiente(d, {"KIT_URL": f"{URL}/nuovo"}),
++                       capture_output=True)
++        scrivi(d, ".git/kit-aggiorna/in-corso", K82)
++        metti_stato(d, controllo=T0 - 600, **k)
++        return d, prima, leggi(d, "a.txt") == "a2\n"
++    d, prima, scritto = a_metà("c11")
++    lavora(d, SPENTA, T0)  # la casa non risponde: si vede il solo rimettere
++    controlla(scritto and foto(d) == prima and tentativi(d, K82) == 0 and stato(d).get("interrotti") == {K82: 1}
++              and not segni(d) and "KIT" not in detto(d),
++              "caso 11: contenitore spento a metà → file di prima, quel kit NON si ferma", (scritto, stato(d), detto(d)))
++    d, prima, scritto = a_metà("c11a")
++    rc, out, n = lavora(d, "nuovo", T0)  # l'ultimo controllo è di 10 minuti fa: non si aspettano le 2 ore
++    controlla(scritto and n and leggi(d, "a.txt") == "a2\n" and leggi(d, ESITO_KIT) is None and not segni(d)
++              and "KIT 82 installato da solo" in detto(d) and "Kit 82 installato" in git(d, "log", "-1", "--format=%s"),
++              "caso 11a: spento a metà → al turno dopo il kit si installa", (n, stato(d), detto(d)))
++    d, prima, scritto = a_metà("c11e", interrotti={K82: 2})
++    lavora(d, "nuovo", T0)
++    riga = f"Kit 82 · impronta {I82} · annullato: lavoro interrotto 3 volte\n"
++    controlla(scritto and foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, K82) == 1
++              and not segni(d) and "KIT 82 NON installato: il lavoro dell'hook si è interrotto 3 volte" in detto(d),
++              "caso 11e: spento per la terza volta → fermo, e la riga non dice «prove rosse»", (leggi(d, ESITO_KIT), stato(d), detto(d)))
++    d = progetto("c11f")
++    scrivi(d, ".git/kit-aggiorna/in-corso", K82)  # spento prima di scrivere: niente da rimettere, e nessun tentativo contato
++    metti_stato(d, controllo=T0 - 600)
++    lavora(d, "nuovo", T0)
++    controlla(leggi(d, "a.txt") == "a2\n" and tentativi(d, K82) == 0 and "KIT 82 installato da solo" in detto(d),
++              "caso 11f: spento prima di scrivere → si installa subito, nessun tentativo contato", (stato(d), detto(d)))
+     # 10b · lucchetto di un minuto fa: di un processo vivo → fine; di un processo morto → va avanti subito (C24-t)
+     for chi, letture in ((str(os.getpid()), 0), (morto.stdout.strip(), 1)):
+         d = progetto(f"c10b{letture}")
+@@ -457,8 +477,8 @@ with tempfile.TemporaryDirectory() as BASE:
+     git(d, "add", "-A")
+     git(d, "commit", "-q", "-m", "la pagina nuova")
+     scrivi(d, ".git/kit-aggiorna/in-corso", K82)
+-    lavora(d, "nuovo", T0)
+-    controlla(foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and git(d, "status", "--porcelain").split() == ["??", ESITO_KIT]
++    lavora(d, SPENTA, T0)
++    controlla(foto(d) == prima and git(d, "status", "--porcelain") == ""
+               and "Kit 82 tolto" in git(d, "log", "-1", "--format=%s"), "caso 11c: mezzo kit nel commit della chat → esce anche da lì",
+               (git(d, "status", "--porcelain"), git(d, "log", "-2", "--format=%s")))
+     # 11d · intanto è arrivato un altro kit intero (un pull): le copie di prima non ci vanno sopra
+@@ -572,7 +592,7 @@ with tempfile.TemporaryDirectory() as BASE:
+                   and "prove del kit rosse" not in detto(d) and time.monotonic() - t < 40,
+                   f"caso 20: tempo finito, volta {volta} → file di prima, nessun blocco, si riprova", (detto(d), stato(d)))
+     lavora(d, "lenta", T0 + 2 * 7300, tetti="una=1")
+-    riga = f"Kit 82 · impronta {IL} · annullato: prove rosse (tempo: test-lenta.py)\n"
++    riga = f"Kit 82 · impronta {IL} · annullato: tempo: test-lenta.py\n"
+     controlla(foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, f"82:{IL}") == 1 and not segni(d)
+               and "KIT 82 NON installato: tempo finito 3 volte (test-lenta.py)" in detto(d),
+               "caso 20: tempo finito per la terza volta → fermo, con la riga e il motivo", (detto(d), stato(d)))
+diff --git a/tools/test-nastro-check.py b/tools/test-nastro-check.py
+index 89e466bc..ad2432b5 100644
+--- a/tools/test-nastro-check.py
++++ b/tools/test-nastro-check.py
+@@ -92,6 +92,14 @@ for comando, vista in (("gh api -X PUT repos/a/b/pulls/3/merge -f merge_method=s
+     controlla((c == 2) == vista, f"«{comando[:60]}»: {'chiede il nastro' if vista else 'passa'}", err)
+ c, _ = stop([utente("vai"), usa("Bash", {"command": "gh api -X PUT repos/a/b/pulls/3/merge -f commit_message=x"}), esito(), NOTIFICA, esito()], AGGIORNATO)
+ controlla(c == 0, "unione da gh api + nastro di oggi + notifica: passa")
++# C24-y: allo Stop vero il difetto è una nota, col nome della sessione (sennò la leggono anche le altre chat)
++subprocess.run(["git", "init", "-q", VECCHIO], check=True)
++del os.environ["FORMA_FERMA"]
++c, err = stop([utente("vai"), UNISCI, esito()], VECCHIO)
++os.environ["FORMA_FERMA"] = "1"
++with open(os.path.join(VECCHIO, ".git", "note-turno.json"), encoding="utf-8") as f:
++    nota = f.read()
++controlla(c == 0 and '"nastro-check"' in nota and '"sessione": "prova"' in nota, "nota per il messaggio dopo, della sessione giusta", nota + err)
+ r = subprocess.run([sys.executable, "-I", HOOK], input="{rotto", capture_output=True, text=True, timeout=30)
+ controlla(r.returncode == 0, "ingresso rotto: silenzio")
+ print(f"ok {ok_n} controlli · ERRORI: 0")
+diff --git a/tools/test-numero-scheda.py b/tools/test-numero-scheda.py
+index 1089dfbb..454e372a 100644
+--- a/tools/test-numero-scheda.py
++++ b/tools/test-numero-scheda.py
+@@ -41,6 +41,8 @@ controlla(numero({'docs/DA-FARE.md': '📮 B13', 'docs/lavori-in-corso/C9.md': '
+           'nel file del lavoro un numero senza segno (altro progetto, appunto) non conta: B14')
+ controlla(numero({'atlante/bacheca.json': {'_ultimo': 248, 'schede': {'B248': {}, 'B12': {}}}, 'docs/DA-FARE.md': '📮 B200'})
+           == 'B249', 'schede vecchie della Bacheca: _ultimo 248 → B249')
++controlla(numero({'atlante/bacheca.json': {'_ultimo': 248, 'schede': {'B12': {}}}}) == 'B249', 'C24-y: conta «_ultimo» anche da solo: B249')
++controlla(numero({'atlante/bacheca.json': '[1, 2]'}) == 'B1', 'C24-y: schede vecchie che sono una lista: si saltano, B1')
+ controlla(numero({'archivio/C572/bacheca.json': {'_ultimo': 3, 'schede': {'B300': {}}}}) == 'B301',
+           'schede vecchie spostate in archivio (dopo P4): la chiave più alta → B301')
+ controlla(numero({'atlante/bacheca.json': 'non è JSON', 'docs/DA-FARE.md': '📮 B5'}) == 'B6', 'JSON rotto: si salta, B6')
+diff --git a/tools/test-prevolo.py b/tools/test-prevolo.py
+index f4075f73..69dd0ba8 100644
+--- a/tools/test-prevolo.py
++++ b/tools/test-prevolo.py
+@@ -127,6 +127,14 @@ controlla(s < 10, "veloce: sotto i 10 secondi", f"{s:.1f} s")
+ c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", P, "--registro", REG)
+ controlla(c == 0 and "domande-chiare:" not in out and "tutto bene" in out, "la stessa corretta «1 · …»: passa", out + err)
+ 
++# 2b. C24-y (difetto C17): numero preso da questa chat e nessuna scheda nel registro → lo dice il pre-volo, non lo Stop dopo.
++P_S = progetto("scheda", [f"{OGGI} · 📒 Casa del Kit r9 · 📮 B350 · ❓ regole unite: 1 · sì (consiglio) · 2 · no"])
++os.makedirs(os.path.join(P_S, "docs", "misure", "numeri-scheda"))
++with open(os.path.join(P_S, "docs", "misure", "numeri-scheda", "PROVA.txt"), "w", encoding="utf-8") as f:
++    f.write("350\n")
++c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", P_S, "--registro", REG)
++controlla("Scheda della pagina mancante" in out and "tutto bene" not in out, "domanda nuova senza scheda: il pre-volo lo dice", out + err)
++
+ # 3. Senza «📌 Di cosa parliamo».
+ c, out, err, s = lancia(file_bozza("senza", SENZA_PUNTINA), "--progetto", P, "--registro", REG)
+ controlla(c == 1 and "domande-chiare:" in out and "📌" in out, "blocco senza «📌»: ferma", out + err)
+diff --git a/tools/test-promesse.py b/tools/test-promesse.py
+index 21033db8..8051d7e5 100644
+--- a/tools/test-promesse.py
++++ b/tools/test-promesse.py
+@@ -77,6 +77,14 @@ for frase in ("Caricherò l'inventario attuale della biancheria.", "Te lo mando
+     rc, err = stop("✅ FATTO\n" + frase)
+     controlla(rc == 2 and "DA-FARE.md" in err and "👁" in err, "promessa bloccata: " + frase, err)
+ 
++# Conflitto 19 (24/12): ciò che Mario non può vedere ha «🤖 Lo chiude Claude: <prova>»: vale come voce della promessa, senza prova no
++CASA = '# Da fare\n\n| N. | Cosa | Chi | Urgenza |\n|---|---|---|---|\n| C500 | **Archivio delle bollette spostato**. %s | Claude | adesso |\n'
++for segno, atteso in (('🤖 Lo chiude Claude: conteggio dei file prima e dopo', 0), ('🤖 Lo chiude Claude:', 2), ('In corso', 2)):
++    rc, err = stop("✅ FATTO\nStasera pubblico l'archivio delle bollette spostato.", da_fare=CASA % segno)
++    controlla(rc == atteso, f'promessa con una voce «{segno}»: uscita {atteso}', err)
++rc, testo = modo('--aperte', da_fare=CASA % '🤖 Lo chiude Claude: conteggio')
++controlla('C500' not in testo, 'una voce «🤖» non entra fra le cose da guardare nell\'app', testo)
++
+ # Secondo giro, niente Da fare → passa
+ controlla(stop("Caricherò l'inventario.", attivo=True)[0] == 0, "stop_hook_active")
+ controlla(stop("Caricherò l'inventario.", da_fare=None)[0] == 0, "progetto senza Da fare")
 diff --git a/tools/test-prove-nel-finto.py b/tools/test-prove-nel-finto.py
 index c1f61bcb..9af9ff10 100644
 --- a/tools/test-prove-nel-finto.py
@@ -1499,224 +1187,293 @@ index c1f61bcb..9af9ff10 100644
 +    print('FALLITA: una prova che legge casa/, legge i file del progetto o lascia un segno doveva uscire nel progetto finto:', finta)
 +print(f'ERRORI: {len(rosse)}' if rosse else f'OK: {len(prove)} prove cambiate guardate nel progetto finto, più i 3 guasti finti')
  sys.exit(1 if rosse else 0)
--- 
-2.43.0
-
-
-From 742e1f3d5ccd5ca89174ab969e234ebe69f676eb Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:54:54 +0000
-Subject: [PATCH 11/12] =?UTF-8?q?Promesse=20con=20=C2=AB=F0=9F=A4=96=C2=BB?=
- =?UTF-8?q?,=20minuti=20di=20GitHub=20in=20soldi=20(C24-z=2019,=20C24-zv,?=
- =?UTF-8?q?=20copia=20di=20lavoro)?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
-
----
- .claude/hooks/promesse.py             | 12 ++++++++----
- .claude/skills/minuti-github/SKILL.md |  3 ++-
- docs/kit-progetto/REGOLE.md           |  2 +-
- tools/test-promesse.py                |  8 ++++++++
- 4 files changed, 19 insertions(+), 6 deletions(-)
-
-diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
-index 1c75f2be..91664dd7 100644
---- a/.claude/hooks/promesse.py
-+++ b/.claude/hooks/promesse.py
-@@ -30,6 +30,9 @@ import sys
- DA_FARE = os.path.join('docs', 'DA-FARE.md')
- FATTE = os.path.join('docs', 'DA-FARE-FATTE.md')
- SEGNO = re.compile(r'👁\s*Lo vedi', re.I)  # 👁 da solo può avere altri significati (es. Visione)
-+# Conflitto 19 (24/12): ciò che Mario non può vedere (prove, giri, codice) ha «🤖 Lo chiude Claude: <prova>», mai 👁 (skill `domande`, C558):
-+# vale come voce della promessa, ma non sta nell'elenco delle cose da guardare nell'app
-+SEGNO_MIO = re.compile(r'🤖\s*Lo chiude Claude:\s*\S', re.I)
- SEGNO_FINITA = re.compile(r'👁\s*(?:Lo vedi|Visto)', re.I)
+diff --git a/tools/test-push-nei-cicli.py b/tools/test-push-nei-cicli.py
+index 03cfae51..9ef40953 100644
+--- a/tools/test-push-nei-cicli.py
++++ b/tools/test-push-nei-cicli.py
+@@ -6,6 +6,9 @@ import importlib.util, os, sys
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ CASI = [("for b in a; do git push origin $b; done", True), ("if true; then git push; fi", True),
+         ("git push -u origin x", True), ("cd x && git push", True),
++        # C24-y (24/12): modi veri di scriverlo che la sola regola di riserva non vede (guasto messo apposta, sfuggito)
++        ("git fetch\ngit push", True), ('bash -c "git push"', True), ("timeout 60 git push", True), ("A=b git push", True),
++        ("nohup git push &", True), ("out=$(git push 2>&1)", True), ('echo "$(git push 2>&1)" | tail -1', True),
+         ("echo 'git push' > x.txt", False), ("git log --grep='git push'", False)]
+ rossi = 0
+ for nome in ("kit-push", "numeri-doppi", "piano"):
+@@ -13,9 +16,12 @@ for nome in ("kit-push", "numeri-doppi", "piano"):
+     m = importlib.util.module_from_spec(s)
+     s.loader.exec_module(m)
+     vede = getattr(m, "e_push", None) or (lambda c, m=m: bool(m.PUSH.search(c)))
++    if nome == "kit-push" and m.nascono('out=$(git commit -m "x" 2>&1); git push') != {"commit"}:  # C24-y: stesso difetto, riga accanto
++        rossi += 1
++        print("FALLITA: kit-push: il commit dentro «out=$(…)» non si vede")
+     for cmd, atteso in CASI:
+         if vede(cmd) != atteso:
+             rossi += 1
+             print(f"FALLITA: {nome}: «{cmd}» visto come push = {not atteso}, atteso {atteso}")
+-print(f"{'ROSSO' if rossi else 'OK'} push nei cicli: {len(CASI) * 3 - rossi} su {len(CASI) * 3}")
++print(f"{'ROSSO' if rossi else 'OK'} push nei cicli: {len(CASI) * 3 + 1 - rossi} su {len(CASI) * 3 + 1}")
+ sys.exit(1 if rossi else 0)
+diff --git a/tools/test-registro.py b/tools/test-registro.py
+index 89c072d8..ddf6c549 100644
+--- a/tools/test-registro.py
++++ b/tools/test-registro.py
+@@ -580,6 +580,9 @@ shutil.rmtree(PB4, ignore_errors=True)
+ rg_spec = importlib.util.spec_from_file_location("registro_bilancio", REG)
+ rg = importlib.util.module_from_spec(rg_spec)
+ rg_spec.loader.exec_module(rg)
++# C24-y: «letture» e «altro» scambiati non li vedeva nessuna prova
++controlla([rg.CAT[rg.categoria("Bash", {"command": c})] for c in ("grep -n x y", "npm install", "grep -n x y && npm install")]
++          == ["letture", "altro", "altro"], "riti: un comando che legge è «letture», gli altri «altro»")
+ giudizio = getattr(rg, "giudizio", lambda v, z=(): None)
+ PC = tempfile.mkdtemp()
+ ORA_B = "2026-12-23T12:00"                      # finestra: 16/12 12:00 → 23/12 12:00 UTC, settimana 2026-W52
+diff --git a/tools/test-scegli-giro.py b/tools/test-scegli-giro.py
+index 58426159..cb2f505d 100644
+--- a/tools/test-scegli-giro.py
++++ b/tools/test-scegli-giro.py
+@@ -48,6 +48,23 @@ def progetto_finto(testo):
+         os.unlink(f.name)
  
- VERBI = (r'caricher|metter|far|porter|aggiunger|sistemer|corregger|pubblicher|mander|finir|rifar|preparer|rilancer'
-@@ -122,11 +125,11 @@ def aperte(progetto):
-     return voci_di(leggi(progetto, DA_FARE))
  
- 
--def voci_di(testo):
-+def voci_di(testo, segno=SEGNO):
-     voci = []
-     for c in righe_tabelle(testo):
-         cosa = c[1] if len(c) > 1 else ''
--        if not SEGNO.search(cosa):
-+        if not segno.search(cosa):
-             continue
-         t, v = TITOLO.search(cosa), LO_VEDI.search(cosa)
-         voci.append({'n': c[0], 'titolo': (t.group(1) if t else cosa[:70]).strip(), 'dove': v.group('dove') if v else '',
-@@ -336,12 +339,13 @@ def stop(dati):
-         return 0
-     senza_esito(progetto, dati)
-     finale = dati.get('last_assistant_message') or (ultimo_testo(percorso) if os.path.isfile(percorso) else '')
--    voci = aperte(progetto)
-+    voci = aperte(progetto) + voci_di(leggi(progetto, DA_FARE), SEGNO_MIO)
-     frasi = [f for f in frasi_promesse(finale) if not gia_aperta(f, voci)]
-     if not frasi or gia_vista(progetto, frasi[0]):
-         return 0
-     if di_forma(f'Promessa a Mario senza voce 👁 in {DA_FARE} (C331): «{frasi[0]}». Nella sua voce (o in una nuova) scrivi '
--          '«👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>», commit e push; poi chiudi il turno '
-+          '«👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>» (o, se lui non la può vedere, «🤖 Lo chiude Claude: <prova>»), '
-+          'commit e push; poi chiudi il turno '
-           'con UNA riga che non ripete il messaggio. Se non è una promessa, chiudi con una riga sola.', dati):
-         return 2
-     return 0
-diff --git a/.claude/skills/minuti-github/SKILL.md b/.claude/skills/minuti-github/SKILL.md
-index f6b55221..0c49942a 100644
---- a/.claude/skills/minuti-github/SKILL.md
-+++ b/.claude/skills/minuti-github/SKILL.md
-@@ -11,7 +11,7 @@ Quattro posti per le prove, ognuno con la sua bravura e i suoi limiti. GitHub no
- |---|---|---|---|---|
- | **PC di casa** (solo se è acceso ai giri: lo legge `scegli-giro.py`) | nessun minuto | — | **primo posto per versioni e urgenze** (C482) | spento, in pausa o occupato a lungo: si ripiega con `--senza-casa` (skill `pr` «Ordine dei posti») |
- | **Blacksmith** (`blacksmith-2vcpu-ubuntu-2404`, acceso dal 24/10) | 3000 al mese, gratis | lo dice `scegli-giro.py` (media degli ultimi giri veri) | **giro completo delle versioni e urgenze** quando il PC di casa non lo prende (Mario #296 «1», E162): stesse prove di GitHub in metà tempo | niente segreti (i workflow coi segreti restano su GitHub); 4 vCPU = minuti doppi |
--| **GitHub** (`ubuntu-latest`) | 2000 al mese (repo privato, solo di questo progetto) | come sopra (87 min il 10/11, C471) | **secondo parere del lunedì** (macchina più lenta = escono le prove instabili rare, più l'iPhone); versioni solo se Blacksmith è fermo o finito; sempre pubblicazione, anteprima, letture coi segreti | i minuti delle pubblicazioni vanno tenuti da parte (riserva) |
-+| **GitHub** (`ubuntu-latest`) | 2000 al mese su Linux (repo privato, solo di questo progetto; in soldi 12 $, sotto) | come sopra (87 min il 10/11, C471) | **secondo parere del lunedì** (macchina più lenta = escono le prove instabili rare, più l'iPhone); versioni solo se Blacksmith è fermo o finito; sempre pubblicazione, anteprima, letture coi segreti | i minuti delle pubblicazioni vanno tenuti da parte (riserva) |
- | **Contenitore di Claude** | illimitati, zero token mentre gira | ~35 min | prove della parte cambiata, prove rosse da rifare (`--repeat-each`), giro di riserva se fuori non c'è più niente | non è una macchina indipendente; occupa la sessione |
- 
- ## Come scelgo (ogni volta)
-@@ -24,6 +24,7 @@ Quattro posti per le prove, ognuno con la sua bravura e i suoi limiti. GitHub no
- - Un giro fuori rosso: prima la prova rossa nel contenitore, mai rilanciare alla cieca (E22).
- 
- ## Oltre 2000 minuti di GitHub
-+- **In soldi** (docs.github.com «Product usage included with each plan», letta il 24/12/2026): il compreso dei conti gratuiti è scritto come 12 $ al mese, non più in minuti. Su Linux 2-core (0,006 $ al minuto) sono gli stessi 2000 minuti: la regola resta. Gli altri computer li consumano prima: tariffa di quel computer (docs.github.com «Actions runner pricing») divisa per 0,006 = quanti minuti Linux vale un suo minuto. Nello stesso credito entrano anche altri prodotti di GitHub (es. la revisione automatica del codice). Repo pubblici: gratis. A credito finito si paga, salvo il tetto che ferma («Stop usage when budget limit is reached») o nessuna carta.
- - Oltre 2000 nessuna prova sui computer di GitHub fino al 1° (un giro partito lì lo annullo appena lo vedo); Blacksmith e contenitore vanno avanti (E160). Tetto «Budgets and alerts» di Actions: 0 $ (Mario #295: «poi non più a pagamento tanto c'è black in supporto»). Al tetto si fermano anche pubblicazione e anteprima: la riserva per pubblicazioni e anteprime non si tocca mai.
- - Carta (E528, C535): dal 24/11 sull'organizzazione NESSUNA carta (Mario: «non voglio più niente a pagamento»); tetto 0 $. Senza carta GitHub non addebita nulla: a 2000 minuti i giri lì si fermano fino al 1°. Se un giorno si paga un mese: la fattura arriva a fine ciclo (il 20 del mese dopo); la carta si toglie solo dopo «Last payment … successful».
- - Avviso dei minuti oltre 2000: **una riga sola, una volta al giorno** (prima risposta della giornata), e di nuovo solo se scelgo un giro che costa soldi. Mai in testa a ogni messaggio (Mario #296: «questo è spam», E163).
-diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
-index ca704243..f0a05e34 100644
---- a/docs/kit-progetto/REGOLE.md
-+++ b/docs/kit-progetto/REGOLE.md
-@@ -41,7 +41,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
- - Mai «funziona», «fatto», «scritto» o «salvato» senza prova (esito, uscita del comando, foto, commit), né «non è successo» senza una prova che lo possa vedere (`git log -p`, `git show`). Dico cosa ho provato e cosa no; le stime le chiamo stime, in minuti miei. **Ciò che si può fare subito non aspetta**: mai «domani» né orari miei. Una causa la dico solo quando un esperimento la conferma; prima è un'«ipotesi».
- - Fatto davvero = provato come lo usa una persona vera (azione → risultato, anche sul telefono dell'altro), prove verdi in locale, foto o video approvati se cambia l'aspetto, `docs/DA-FARE.md` e novità aggiornati.
- - **Allineamenti e simmetria**: grafica nuova o cambiata si MISURA prima della foto a Mario (`tools/allineamenti.mjs`), mai a occhio; i pezzi fuori centro voluti → skill `nuova-funzione` §4.
--- **Promesse**: cosa detta a Mario al futuro = voce di `docs/DA-FARE.md` con «👁 Lo vedi» (hook `promesse.py`); la chiudo io con la prova nell'app (giro, foto); a Mario solo ciò che una macchina non vede.
-+- **Promesse**: cosa detta a Mario al futuro = voce di `docs/DA-FARE.md` con «👁 Lo vedi», o «🤖» se non è nell'app (hook `promesse.py`); la chiudo io con la prova; a Mario solo ciò che una macchina non vede.
- - File del lavoro e diario su GitHub appena scritti, anche con prove in corso; «scritto» o «salvato» solo con `git rev-parse HEAD` = `origin/<ramo>` (la scorta non conta).
- - **Un posto solo per il lavoro**: `docs/lavori-in-corso/<C>.md` con le parole intere di Mario e le scelte in corsa, scritte subito; il prossimo passo IN CODA (dopo un riassunto il ponte mostra solo la coda); Da fare e diario: solo il rimando e la prima riga (copia intera: `archivio/messaggi-mario/`). Diario, punto esatto, firma e «salvato»: `tools/lavoro.py` (l'ora la mette lui).
- - Chiavi e password mai in chat né nei file. Chiavi per un sito: modulo sicuro (`request_credential`), mai variabili d'ambiente; a ogni avvio e prima di salvarne una guardo l'ambiente: condiviso con l'organizzazione o non lo so → «⚠️ ATTENZIONE» a Mario.
-diff --git a/tools/test-promesse.py b/tools/test-promesse.py
-index 21033db8..8051d7e5 100644
---- a/tools/test-promesse.py
-+++ b/tools/test-promesse.py
-@@ -77,6 +77,14 @@ for frase in ("Caricherò l'inventario attuale della biancheria.", "Te lo mando
-     rc, err = stop("✅ FATTO\n" + frase)
-     controlla(rc == 2 and "DA-FARE.md" in err and "👁" in err, "promessa bloccata: " + frase, err)
- 
-+# Conflitto 19 (24/12): ciò che Mario non può vedere ha «🤖 Lo chiude Claude: <prova>»: vale come voce della promessa, senza prova no
-+CASA = '# Da fare\n\n| N. | Cosa | Chi | Urgenza |\n|---|---|---|---|\n| C500 | **Archivio delle bollette spostato**. %s | Claude | adesso |\n'
-+for segno, atteso in (('🤖 Lo chiude Claude: conteggio dei file prima e dopo', 0), ('🤖 Lo chiude Claude:', 2), ('In corso', 2)):
-+    rc, err = stop("✅ FATTO\nStasera pubblico l'archivio delle bollette spostato.", da_fare=CASA % segno)
-+    controlla(rc == atteso, f'promessa con una voce «{segno}»: uscita {atteso}', err)
-+rc, testo = modo('--aperte', da_fare=CASA % '🤖 Lo chiude Claude: conteggio')
-+controlla('C500' not in testo, 'una voce «🤖» non entra fra le cose da guardare nell\'app', testo)
++def come_si_fa(m):
++    """C24-y: lo strumento da riga di comando, coi minuti da un file: → (dove, dice di lanciare le prove qui?)."""
++    import json
++    import os
++    import subprocess
++    import sys
++    import tempfile
++    with tempfile.TemporaryDirectory() as c:
++        for nome, dati in (('minuti.json', m), ('ultimo.json', [])):
++            with open(os.path.join(c, nome), 'w', encoding='utf-8') as f:
++                json.dump(dati, f)
++        r = subprocess.run([sys.executable, '-I', str(pathlib.Path(__file__).with_name('scegli-giro.py')), 'versione', '--senza-casa',
++                            '--minuti', os.path.join(c, 'minuti.json'), '--ultimo', os.path.join(c, 'ultimo.json')],
++                           cwd=c, capture_output=True, text=True, timeout=30)
++        return r.stdout.splitlines()[0] if r.stdout else r.stderr[-200:], 'Come: bash tools/giro-come-github.sh' in r.stdout
 +
- # Secondo giro, niente Da fare → passa
- controlla(stop("Caricherò l'inventario.", attivo=True)[0] == 0, "stop_hook_active")
- controlla(stop("Caricherò l'inventario.", da_fare=None)[0] == 0, "progetto senza Da fare")
--- 
-2.43.0
-
-
-From 20075d6b3b52283a090d3619019b806f732b9d0e Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 18:56:22 +0000
-Subject: [PATCH 12/12] =?UTF-8?q?Scene=20dell'arrivo=20del=20kit:=20morto?=
- =?UTF-8?q?=20a=20met=C3=A0=20=3D=20si=20riprova,=20tre=20volte=20=3D=20ci?=
- =?UTF-8?q?=20si=20ferma=20(C24-zw,=20copia=20di=20lavoro)?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
-
----
- tools/giro-momento-arrivo.py | 20 +++++++++++++-------
- tools/test-giro-arrivo.py    |  9 +++++----
- 2 files changed, 18 insertions(+), 11 deletions(-)
-
-diff --git a/tools/giro-momento-arrivo.py b/tools/giro-momento-arrivo.py
-index e8215c59..1f4ae3c4 100644
---- a/tools/giro-momento-arrivo.py
-+++ b/tools/giro-momento-arrivo.py
-@@ -391,15 +391,21 @@ def rossa(p):
++
+ def giro_da_comando():
+     """Progetto finto con «giro = prove in locale» e gh assente dal PATH: esce 0 e non chiama GitHub."""
+     import os
+@@ -153,6 +170,8 @@ altri = [
+      tuple(sg.scegli_locale(c)[0] for c in ('versione', 'urgenza', 'lavoro', 'rosso', 'lunedi')),
+      ('locale', 'locale', 'locale', 'locale', 'nessuno')),
+     ('giro locale: da riga di comando, senza chiedere i minuti a GitHub', giro_da_comando(), (0, 'DOVE: locale', True)),
++    ('C24-y: minuti finiti → prove qui, e dice come', come_si_fa(minuti(attivo=False)), ('DOVE: locale', True)),
++    ('C24-y: Blacksmith libero → la riga «prove qui» non c\'è', come_si_fa(minuti()), ('DOVE: blacksmith', False)),
+     ('ultimo verde letto da un file (lista)', sg.avviso_macchina('github', list(verde)) != '', True),
+     # ultimo_verde cerca il lavoro che si chiama «prove»: se in prove.yml cambia nome, cambia anche là.
+     # (in un progetto senza prove.yml, es. appena installato dal pacchetto del kit, il controllo non c'è: E349)
+diff --git a/tools/test-scorta-chiavi.py b/tools/test-scorta-chiavi.py
+index 5fa07687..50a51a85 100644
+--- a/tools/test-scorta-chiavi.py
++++ b/tools/test-scorta-chiavi.py
+@@ -15,6 +15,7 @@ for x in ('CLAUDE_CODE_REMOTE_SESSION_ID', 'JONA_SCORTA_NOPUSH'):
+ HOOKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.claude', 'hooks')
+ RAMO, errori, fatti = 'claude/prova-1', 0, 0
+ GETTONE, PEM = 'ghp' + '_' + 'Ab3' * 12, '-----BEGIN ' + 'PRIVATE KEY-----\n' + 'MIIE' * 12 + '\n'
++GOOGLE = 'AI' + 'za' + 'Sy' + 'B7x' * 11
+ # indirizzi finti a pezzi, come le chiavi: la pulizia del kit (tools/test-kit-pulito.py) non li prende per dati veri
+ CON_PASSWORD, SENZA_SCHEMA = 'https:/' + '/utente:parolasegreta99@' + 'github.com/x/y.git', 'git' + '@github.com:tizio/my-secrets.git'
+ _s = importlib.util.spec_from_file_location('scorta_d9', os.path.join(HOOKS, 'scorta.py'))
+@@ -72,9 +73,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+         return [], ''
+ 
+     cattivi = {'.env': 'A=1\n', '.env.local': 'A=1\n', 'conf/service-account.json': '{}', 'k/server.pem': 'x\n', 'k/id_rsa': 'x\n',
+-               'nota.md': f'chiave {GETTONE[:-1]}X\n', 'k/privata.txt': PEM, 'log.txt': 'uso valore-segreto-lungo-1234567890\n'}
++               'nota.md': f'chiave {GETTONE[:-1]}X\n', 'k/privata.txt': PEM, 'log.txt': 'uso valore-segreto-lungo-1234567890\n',
++               'mappe.py': f'CHIAVE = "{GOOGLE}"\n', 'accesso.txt': 'GOC' + 'SPX-' + 'a1B2' * 7 + '\n'}
+     buoni = {'.env.example': 'A=\n', 'docs/ambiente.md': 'metti la chiave in .env\n', 'chiavi.md': 'le chiavi non stanno nei file\n',
+-             'web/.env.production': 'VITE_NOME=app2\n', 'tools/prova.py': f'# uno\nFINTA = "{GETTONE}"\n'}
++             'web/.env.production': 'VITE_NOME=app2\n', 'tools/prova.py': f'# uno\nFINTA = "{GETTONE}"\n',
++             'web/firebase.js': f'apiKey: "{GOOGLE}",\nauthDomain: "x.firebaseapp.com"\n'}  # la chiave web di Firebase è pubblica
+     for rel, testo in {**cattivi, **buoni}.items():
+         scrivi(r, rel, testo)
+     with open(os.path.join(r, 'video.mp4'), 'wb') as f:
+@@ -125,6 +128,19 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+         return subprocess.run(['git', 'show', ':' + rel], cwd=r, capture_output=True, text=True, timeout=60,
+                               env=dict(ambiente, GIT_INDEX_FILE=os.path.join(tmp, 'indice-prova'))).stdout
+ 
++    # C24-zu (RVC Main r168, 24/12): un workflow coi segni di un'unione a metà fa segnare a GitHub un giro fallito a ogni scorta
++    meta = 'name: a\n<<<<<<< HEAD\non: push\n=======\non: workflow_dispatch\n>>>>>>> altro\n'
++    os.makedirs(os.path.join(r, '.github', 'workflows'), exist_ok=True)
++    casi = {'.github/workflows/a-meta.yml': meta, '.github/workflows/sano.yml': 'name: sano\non: workflow_dispatch\n', 'docs/a-meta.md': meta}
++    for p, testo in casi.items():
++        with open(os.path.join(r, p), 'w', encoding='utf-8') as f:
++            f.write(testo)
++    dentro, detto = giro()
++    controlla('.github/workflows/a-meta.yml' not in dentro and '.github/workflows/a-meta.yml (unione a metà' in detto, 'unione a metà: il workflow rotto resta fuori, e si dice', detto)
++    controlla({'.github/workflows/sano.yml', 'docs/a-meta.md'} <= dentro, 'unione a metà: il workflow sano e gli altri file entrano come sono', sorted(dentro))
++    for p in casi:
++        os.remove(os.path.join(r, p))
++
+     # C24 D1: un file del ramo rinominato e riempito con una chiave (git lo chiama «rinominato» e il filtro lo saltava)
+     os.rename(os.path.join(r, 'conf', '.env.sample'), os.path.join(r, 'conf', '.env'))
+     os.rename(os.path.join(r, 'docs', 'lungo.md'), os.path.join(r, 'docs', 'lungo2.md'))
+diff --git a/tools/test-scorta.py b/tools/test-scorta.py
+index 29311b88..f8260876 100644
+--- a/tools/test-scorta.py
++++ b/tools/test-scorta.py
+@@ -234,6 +234,15 @@ with cartella() as tmp:
+     controlla(not any(x in pulito for x in personali), "dati personali tolti (email, telefoni, IBAN, codice fiscale)")
+     controlla(pulito.count(scp.PERSONALE) == len(personali), "ogni dato personale segnato come tolto")
+     controlla(pulito.endswith(normali), "numeri normali, ore, date e indirizzi restano intatti")
++    # C24-zs: la password detta a parole (finora solo con l'uguale); la frase resta, i seguiti normali non si toccano
++    for frase, segreto in (("la password è Pippo2024!", "Pippo2024!"), ("la password è cavallo", "cavallo"), ("password: Mare-77", "Mare-77"),
++                           ("la password del wifi è: «sole.mare»", "sole.mare"), ("Password di prova è 'abcd12'", "abcd12"), ("il pin è 4821", "4821"),
++                           ("la PASSWORD è\nPippo99", "Pippo99"), ("psw: xK9#aa", "xK9#aa"), ("la password è sbagliata99", "sbagliata99")):
++        pulito = scp.togli_segreti("ciao, " + frase + " grazie")
++        controlla(segreto not in pulito and scp.TOLTO in pulito and pulito.startswith("ciao, ") and pulito.endswith("grazie"), f"password detta: «{frase}» → «{pulito}»")
++    for frase in ("la password è sbagliata", "la password è quella di prima", "la password non è salvata qui", "la password è stata cambiata", "chiavi e password mai in chat né nei file",
++                  "Password: in un gestore", "la password è in 1Password", "metti la password e poi premi Invio", "la password è troppo corta, rifalla", "password e chiavi: tre buchi"):
++        controlla(scp.togli_segreti(frase) == frase, f"frase normale intatta: «{frase}» → «{scp.togli_segreti(frase)}»")
+ 
+     # 3e. Mario 17/10: «salva» scritto col limite finito → la scorta parte già col messaggio, senza aspettare la fine risposta
+     open(os.path.join(repo, "a.txt"), "w").write("sei\n")
+@@ -529,6 +538,22 @@ with cartella() as tmp:
+     out = avvio_b({"session_id": "session_01QQQQQQQQQQQQQQ"})
+     controlla("della sessione 01PPPPPPPPPP, non della tua" in out and "NON unirla (E97)" in out,
+               "C352: un'altra sessione → tua solo se chiusa, mai se la chat è attiva")
++    # C24-y: una sola → nessun «e altre»; cinque → le tre più nuove, quante restano e il file con l'elenco intero
++    riga_scorte = lambda testo: next((r for r in testo.replace("\\n", "\n").split("\n") if "SCORTE con lavoro non presente" in r), "")
++    controlla("(1, prima" in riga_scorte(out) and "e altre" not in riga_scorte(out), f"C24-y: una scorta d'altri: niente «e altre» ({riga_scorte(out)[:200]})")
++    c5 = clona(tmp, "c5")
++    altrui = [f"scorta-parallela-{oggi()}-01RRRRRRRRR{i}/claude/prova-1" for i in range(4)]
++    for i, ramo in enumerate(altrui):
++        git(c5, "checkout", "-q", "--detach", "origin/claude/prova-1")
++        open(os.path.join(c5, f"altrui{i}.txt"), "w").write("lavoro\n")
++        git(c5, "add", "-A")
++        git(c5, "commit", "-q", "-m", "scorta d'altri")
++        git(c5, "push", "-q", "origin", f"HEAD:refs/heads/{ramo}")
++    git(c5, "checkout", "-q", "claude/prova-1")
++    out5 = sh(sys.executable, os.path.join(HOOKS, "avvio-check.py"), cwd=c5, inp=json.dumps({"session_id": "session_01QQQQQQQQQQQQQQ"}),
++              env=dict(os.environ, CLAUDE_PROJECT_DIR=c5))
++    controlla("(5, prima" in riga_scorte(out5) and "e altre 2 (elenco intero:" in riga_scorte(out5), f"C24-y: cinque scorte d'altri ({riga_scorte(out5)[:300]})")
++    git(c5, "push", "-q", "origin", "--delete", *altrui)
+     controlla("RIAVVIO" not in out and "Leggi docs/ERRORI.md" in out and not os.path.exists(os.path.join(b, ".git", "avvio-riavvio")),
+               "C469: sessione nuova → avvio intero, niente segno di riavvio")
+     out = avvio_b({"session_id": "session_01QQQQQQQQQQQQQQ", "source": "resume"})
+diff --git a/tools/test-titolo-forma.py b/tools/test-titolo-forma.py
+index c0758ab6..50e8c960 100644
+--- a/tools/test-titolo-forma.py
++++ b/tools/test-titolo-forma.py
+@@ -50,6 +50,8 @@ with tempfile.TemporaryDirectory() as d:
+     prova('esempio di Mario, principale', '🟢 🧪 Principale 466 · colori Planner', True, cartella=d)
+     prova('esempio di Mario, Dov\'è', '🟨 🧪 Dov\'è 8 · foto da ridare', True, cartella=d)
+     prova('esempio di Mario, Scorte chiusa', '❤️ 🧪 Scorte 67 · v118 online', True, cartella=d)
++    for coda in ('foto #12', 'foto P3', 'foto · sala'):  # C24-y: ognuno dei tre modi basta da solo
++        prova(f'numero o punto in fondo: «{coda}»', f'🟢 🧪 Principale 466 · {coda}', False, cartella=d, dice='mai in fondo')
+     prova('Atlante con le stelle', '✳️ 🧪 Atlante 56 · correzioni', True, cartella=d)
+     prova('Atlante tocca a Mario', '✴️ 🧪 Atlante 57 · scegli foto', True, cartella=d)
+     prova('principale chiusa', '🔴 🧪 Principale 465 · kit 30.6', True, cartella=d)
+diff --git a/tools/test-titolo.py b/tools/test-titolo.py
+index b0e23032..0bb6e8a5 100644
+--- a/tools/test-titolo.py
++++ b/tools/test-titolo.py
+@@ -2,7 +2,7 @@
+ # Prova di tools/titolo.py (C19 T1 D3): stampa UNA riga, il titolo intero giusto per set_session_title, col « ❓N» contato
+ # da `segno_domande` di .claude/hooks/titolo-giallo.py (la stessa del controllo dello Stop).
+ # Uso: python3 -I tools/test-titolo.py
+-import json, os, subprocess, sys, tempfile
++import json, os, re, shutil, subprocess, sys, tempfile
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ ATTREZZO = os.path.join(QUI, "titolo.py")
+@@ -118,5 +118,11 @@ c, out, err = lancia("📗", "", "--registro", REG, "--progetto", KIT)
+ controlla(c != 0 and out == "", "«cosa fa» vuoto: errore", repr(out) + err)
+ c, out, err = lancia("📗", "lavoro", "--progetto", KIT)
+ controlla(c != 0 and out == "" and "--titolo" in err, "nessun registro (HOME vuota) e niente --titolo: errore", repr(out) + err)
++# C24-y: come si lancia davvero, senza --registro né --titolo: trova da sé il registro più nuovo del progetto
++posto = os.path.join(CASA, ".claude", "projects", re.sub(r"[^A-Za-z0-9]", "-", os.path.abspath(KIT)))
++os.makedirs(posto)
++shutil.copy(REG, posto)
++c, out, err = lancia("📒", "aspetta Mario", "--progetto", KIT)
++controlla(c == 0 and out == "🧩 🟡 Casa del Kit r8 ❓2 · aspetta Mario\n", "registro trovato da solo", repr(out) + err)
+ 
+ print(f"ok {ok_n} controlli · ERRORI: 0")
+diff --git a/tools/test-turno-breve.py b/tools/test-turno-breve.py
+index baecf1a0..591cfa00 100644
+--- a/tools/test-turno-breve.py
++++ b/tools/test-turno-breve.py
+@@ -16,8 +16,10 @@ def controlla(cond, nome):
+     ok_n += 1
  
  
- def a_meta(p):
--    """Il lavoro muore mentre scrive, durante le prove, dopo il commit: al turno dopo il progetto ha un kit intero."""
-+    """Il lavoro muore mentre scrive, durante le prove, dopo il commit: al turno dopo il progetto ha il kit nuovo intero. Muore tre
-+    volte di fila sullo stesso kit: torna quello di prima e ci si ferma (C24-zw: il contenitore si spegne a chat ferma)."""
-     for dove, quanti in (('scrive', 2), ('prove', 0)):
-         prima, n = p.adesso(), p.casa.pubblica()
-         p.muore(dove, quanti)
-         if not p.diversi(prima) or dove == 'scrive' and not p.stona(n):
-             p.guasto(f'la scena non regge: morto ({dove}), ma il kit non è a metà')
--        p.tornato(n, prima, p.arriva(), 'a metà')
-+        p.arrivato(n, prima)
-         p.zitto(f'morto ({dove}), turno dopo ancora')
--        p.salva('riga in ESITO-KIT.txt')
-+    prima, n = p.adesso(), p.casa.pubblica()
-+    for _ in range(3):
-+        p.muore('prove')
-+    p.tornato(n, prima, p.arriva(), 'interrotto 3 volte')
-+    p.zitto('morto tre volte, turno dopo ancora')
-+    p.salva('riga in ESITO-KIT.txt')
-     n = p.casa.pubblica()
-     p.muore('commit')
-     p.arriva()
-@@ -502,15 +508,15 @@ def intanto_verde(p):
+-def hook(memoria, modo, minuto, soglia=None, dati=None):
+-    env = dict(os.environ, CLAUDE_PROJECT_DIR=memoria, TURNO_TMP=memoria, TURNO_ORA=str(1_000_000 + minuto * 60))
++def hook(memoria, modo, minuto, soglia=None, dati=None, posto="TURNO_TMP"):
++    env = dict(os.environ, CLAUDE_PROJECT_DIR=memoria, TURNO_ORA=str(1_000_000 + minuto * 60))
++    env.pop("TURNO_TMP", None)
++    env[posto] = memoria
+     env.pop("TURNO_MINUTI", None)
+     if soglia is not None:
+         env["TURNO_MINUTI"] = str(soglia)
+@@ -33,6 +35,10 @@ def hook(memoria, modo, minuto, soglia=None, dati=None):
+ 
+ mem = tempfile.mkdtemp(prefix="turno-breve-")
+ try:
++    # C24-y: come gira davvero, senza la cartella finta TURNO_TMP: la memoria sta nella cartella temporanea del computer.
++    with tempfile.TemporaryDirectory(prefix="turno-breve-vero-") as vero:
++        avvisi = [m_ for m_ in range(0, 70, 10) if "Turno lungo" in hook(vero, "tool", m_, posto="TMPDIR")]
++    controlla(avvisi == [60], f"senza TURNO_TMP: l'avviso esce lo stesso, a 60 min ({avvisi})")
+     # Turno corto: niente avviso.
+     controlla(hook(mem, "tool", 0) == "", "primo strumento: zitto")
+     controlla(hook(mem, "tool", 10) == "", "10 min: zitto")
+diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
+index 2bc94558..594af765 100644
+--- a/tools/test-tutte-le-prove.py
++++ b/tools/test-tutte-le-prove.py
+@@ -33,7 +33,7 @@ def nuova(base, nome, **prove):
+     os.makedirs(d)
+     for chiave, corpo in prove.items():
+         with open(os.path.join(d, "test-" + chiave.replace("_", "-") + ".py"), "w", encoding="utf-8") as f:
+-            f.write(corpo)
++            f.write(("" if chiave == "zitta" else "print('gira')\n") + corpo)  # una prova vera dice sempre qualcosa (C24-y)
+     return d
  
  
- def intanto_morto(p):
--    """L'hook è morto durante le prove, la chat fa un altro turno e scrive la sua riga: il turno dopo rimette il kit di prima, non la riga."""
--    p.casa.pubblica(lezione(p))
-+    """L'hook è morto durante le prove, la chat fa un altro turno e scrive la sua riga: il turno dopo rimette il kit di prima e riprova, e la riga resta."""
-+    n = p.casa.pubblica(lezione(p))
-     p.muore('prove')
-     p.scrivi(ERRORI, RIGA, 'a')
-     p.arriva()
-     if RIGA not in p.leggi(ERRORI):
-         p.guasto(f'rimettendo il kit di prima si perde la riga che la chat ha scritto in {ERRORI} dopo')
--    if p.stona(PRIMO):
--        p.guasto(f'il Kit {PRIMO} non è intero: {p.stona(PRIMO)}')
-+    if p.stona(n):
-+        p.guasto(f'il Kit {n} non è intero: {p.stona(n)}')
+@@ -51,7 +51,19 @@ ROTTA = "import sys\nfor i in range(1, 9):\n    print('riga', i)\nprint()\nsys.e
+ ECCEZIONE = "raise RuntimeError('SPIA-ECC')\n"
+ ESCE3 = "import sys\nprint('x' * 900)\nsys.exit(3)\n"
+ 
++def muta(base):
++    """C24-y: «esce 0» senza una riga non è una prova riuscita: rossa nella casa del kit, avviso in un progetto."""
++    d = nuova(base, "muta", uno=VERDE, zitta="import os\nos._exit(0)\n")
++    c, u = gira(d)
++    controlla(c == 0 and "AVVISO (file del progetto, non del kit) · tools/test-zitta.py: esce 0 senza dire niente" in u, "muta in un progetto: avviso", u)
++    os.makedirs(os.path.join(os.path.dirname(d), "casa"))
++    open(os.path.join(os.path.dirname(d), "casa", "elenco.txt"), "w").close()
++    c, u = gira(d)
++    controlla(c == 1 and "ROSSA test-zitta.py · esce 0 senza dire niente" in u and "2 prove · 1 verde · 1 rossa" in u, "muta nella casa: rossa", u)
++
++
+ with tempfile.TemporaryDirectory() as base:
++    muta(base)
+     # 0 · 24/12: quattro «test-giro-*» insieme si dividono gli stessi posti di lavoro e l'attesa conta nel loro tempo (94 s da sola, oltre 240 in
+     # fila: rosse senza un guasto). Una alla volta, con accanto le leggere
+     segna = ("import os, sys, time\nd = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'ore.txt')\n"
+diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
+index 6372bcb4..9ef5a98e 100644
+--- a/tools/tutte-le-prove.py
++++ b/tools/tutte-le-prove.py
+@@ -98,9 +98,15 @@ def lancia(percorso, tempo, radice):
+         uscita.seek(0)
+         testo = uscita.read().decode("utf-8", "replace")
+     righe = [r.rstrip()[:LARGA] for r in testo.splitlines() if r.strip()]
+-    perche = f"tempo scaduto dopo {tempo} s" if scaduto else f"esce {codice}"
+-    return {"rossa": scaduto or codice != 0, "perche": perche, "coda": righe[-CODA:],
+-            "avvisi": [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")],
++    # C24-y: una prova che esce 0 senza dire niente si è fermata prima di provare (test-riquadro-sessioni.py: l'hook importato chiudeva
++    # tutto). Nella casa del kit è rossa; in un progetto, dove le prove possono essere sue, è un avviso.
++    muta = not scaduto and codice == 0 and not righe
++    perche = f"tempo scaduto dopo {tempo} s" if scaduto else "esce 0 senza dire niente: si è fermata prima di provare?" if muta else f"esce {codice}"
++    avvisi = [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")]
++    if muta and not nella_casa(radice):
++        avvisi = [f"AVVISO (file del progetto, non del kit) · tools/{os.path.basename(percorso)}: {perche}"]
++    return {"rossa": scaduto or codice != 0 or (muta and nella_casa(radice)), "perche": perche, "coda": righe[-CODA:],
++            "avvisi": avvisi,
+             "secondi": time.monotonic() - inizio}
  
  
- def salvato_intanto(p):
-diff --git a/tools/test-giro-arrivo.py b/tools/test-giro-arrivo.py
-index e5984e53..97fc1985 100644
---- a/tools/test-giro-arrivo.py
-+++ b/tools/test-giro-arrivo.py
-@@ -57,14 +57,15 @@ CASI = [
-      'file cambiati: .claude/skills/finta', ('prova rossa',)),
-     (ARRIVO, 'kit rosso riprovato', installa('if r.startswith(testa):', 'if False:'), 'kit rosso, turno dopo: ', ('prova rossa',)),
-     (ARRIVO, 'morto a metà e nessuno guarda', aggiorna('self.interrotto(vecchio.strip() or "?")', 'pass'),
--     'morto a metà: Kit 901 tolto: ', ('morto a metà',)),
--    (ARRIVO, 'copie buttate prima di rimettere', aggiorna('if a_metà and self.annulla(', 'if False and self.annulla('), 'morto a metà: Kit 901 tolto: file cambiati',
-+     'morto a metà: Kit 901', ('morto a metà',)),
-+    (ARRIVO, 'morto a metà preso per rosso', aggiorna('if volte < LENTE_MAX and (not a_metà', 'if False and (not a_metà'), 'morto a metà: Kit 901: alla chat arriva', ('morto a metà',)),
-+    (ARRIVO, 'copie buttate prima di rimettere', aggiorna('if a_metà and self.annulla(', 'if False and self.annulla('), 'morto a metà: Kit 903 tolto: file cambiati',
-      ('morto a metà',)),
-     (ARRIVO, 'riga della chat coperta', installa('unito = senza_kit(kp, ora, dopo, prima)', 'unito = prima'), 'persa la riga che la chat ha scritto',
-      ('chat che scrive, kit rosso',)),
-     (ARRIVO, 'kit tolto ma ancora nel commit', aggiorna('            if finiti:\n', '            if False:\n'), 'nell\'ultimo commit c\'è ancora lui',
-      ('chat che salva, kit rosso',)),
--    (ARRIVO, 'file scritto a pezzi', installa('intero = cartella_prima(base) + "-scrive"', 'intero = p'), 'morto a metà: Kit 901 tolto: file cambiati',
-+    (ARRIVO, 'file scritto a pezzi', installa('intero = cartella_prima(base) + "-scrive"', 'intero = p'), 'morto a metà: Kit 901',
-      ('morto a metà',)),
-     # due difese: le copie spariscono in un colpo, e una copia che manca non vuol dire «file nuovo»
-     (ARRIVO, 'copie buttate una alla volta', insieme(installa('        os.replace(kp, via)\n', '        via = kp\n'), installa('vecchie = nuovi is None', 'vecchie = True')),
-@@ -85,7 +86,7 @@ CASI = [
-     (ARRIVO, 'kit già spinto dall\'altra', aggiorna('== (n, imp):', '== ():'), 'l\'altra chat l\'ha già spinto: ', ('due chat',)),
-     (ARRIVO, 'difetto del progetto taciuto', aggiorna('DEL_PROGETTO = "AVVISO', 'DEL_PROGETTO = "ALTRO'),
-      'difetto nel CLAUDE.md del progetto', ('difetto del progetto',)),
--    (ARRIVO, 'lento preso per rosso', aggiorna('if volte < LENTE_MAX and', 'if False and'), 'computer lento, volta 1: ', ('computer lento',)),
-+    (ARRIVO, 'lento preso per rosso', aggiorna('if volte < LENTE_MAX and self.annulla(', 'if False and self.annulla('), 'computer lento, volta 1: ', ('computer lento',)),
-     (ARRIVO, 'kit fermato a mano che torna', installa('if r.startswith(testa):', 'if False:'), 'kit fermato a mano: ', ('ritorno al kit di prima',)),
- ]
- if os.path.isfile(os.path.join(m.RADICE, 'casa', 'elenco.txt')):
--- 
-2.43.0
-
