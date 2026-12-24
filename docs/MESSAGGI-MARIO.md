@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-23 20:19 · 01WTjqUtM4X1
-verifica anche tutto quello rimasto indietro o a metà tipo non sò un esempio tra tanti se dopo che scrivo mentre lavora nelle chat si interrompe e mi risponde o non dimentica quello che stava facendo e va in coda
-
-## 2026-12-23 20:20 · 01WTjqUtM4X1
-Mi raccomando, quando la regola in continua da solo, non lasciare domande indietro e tu continui da solo, nel senso, se lui deve continuare da solo fin quanto riesce, poi fin quanto riesce autonomamente, poi quando si ferma solo quando mi deve fare una domanda importante, allora si ferma e mi lascia la domanda in fondo, o le domande, ecco. Però non può farmi una domanda e continuare, perché sennò così me le perdo. E le domande devono essere domande importanti, che tocca a me scegliere, importanti per l'applicazione, per le scelte, insomma. Non spostare un tasto di 5 centimetri, ecco, questo voglio dirti. È un esempio a caso, questo.
-
 ## 2026-12-23 20:32 · 01WTjqUtM4X1
 b448 1
 
@@ -123,3 +117,9 @@ vai avanti da solo e mandami i messaggi da incollare
 
 ## 2026-12-24 13:32 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
+
+## 2026-12-24 13:34 · 01WTjqUtM4X1
+agenti opus Extra per pensare alle domande e risposte che ti restituisco
+
+## 2026-12-24 13:47 · 01WTjqUtM4X1
+prima delle domande qui devo rispondere?
