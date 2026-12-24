@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 08:54 · 01WTjqUtM4X1
-aggiungi sub agente opus impegno extra o fable inpegno medio uno dei 2 quello che preferisci e costa neno
-
 ## 2026-12-24 09:15 · 01WTjqUtM4X1
 457 1
 
@@ -123,3 +120,6 @@ quale disco???!!???
 
 ## 2026-12-24 19:14 · 01WTjqUtM4X1
 b446 1
+
+## 2026-12-24 22:00 · 01WTjqUtM4X1
+dimmi le domande da provare sulla chat  prova
