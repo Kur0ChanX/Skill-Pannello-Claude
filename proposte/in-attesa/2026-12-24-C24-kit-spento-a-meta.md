@@ -13,3 +13,5 @@
 **Resta**: fra lo spegnimento e la fine del turno dopo la chat lavora con metà dei file del kit nuovo (se li salva, l'hook li toglie anche dal commit: caso 11c). Non provato con uno spegnimento vero.
 
 File: `.claude/hooks/kit-aggiorna.py`, `tools/installa-kit.py`, `docs/kit-progetto/LEGGIMI-AGGIORNA.md`, `tools/test-kit-aggiorna.py`.
+
+**Aggiunta delle 19:56** (`…-kit-spento-scene.patch`): il giro completo ha trovato 2 scene di `test-giro-arrivo.py` ancora scritte sul comportamento di prima («morto a metà → kit tolto»). Ora: morto a metà → al turno dopo il kit entra intero; morto tre volte di fila → torna quello di prima e ci si ferma. In più un guasto finto nuovo. Non l'avevo provata insieme alla patch: le «altre 10 prove che nominano i file toccati» non comprendevano le scene del giro.

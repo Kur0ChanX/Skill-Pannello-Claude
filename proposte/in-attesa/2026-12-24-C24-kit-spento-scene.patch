@@ -1,0 +1,99 @@
+From 315c7bb14f7f2bd52ea6066e580f29d7e4041cef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 18:56:22 +0000
+Subject: [PATCH] =?UTF-8?q?Scene=20dell'arrivo=20del=20kit:=20morto=20a=20?=
+ =?UTF-8?q?met=C3=A0=20=3D=20si=20riprova,=20tre=20volte=20=3D=20ci=20si?=
+ =?UTF-8?q?=20ferma=20(C24-zw,=20copia=20di=20lavoro)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ tools/giro-momento-arrivo.py | 20 +++++++++++++-------
+ tools/test-giro-arrivo.py    |  9 +++++----
+ 2 files changed, 18 insertions(+), 11 deletions(-)
+
+diff --git a/tools/giro-momento-arrivo.py b/tools/giro-momento-arrivo.py
+index e8215c59..1f4ae3c4 100644
+--- a/tools/giro-momento-arrivo.py
++++ b/tools/giro-momento-arrivo.py
+@@ -391,15 +391,21 @@ def rossa(p):
+ 
+ 
+ def a_meta(p):
+-    """Il lavoro muore mentre scrive, durante le prove, dopo il commit: al turno dopo il progetto ha un kit intero."""
++    """Il lavoro muore mentre scrive, durante le prove, dopo il commit: al turno dopo il progetto ha il kit nuovo intero. Muore tre
++    volte di fila sullo stesso kit: torna quello di prima e ci si ferma (C24-zw: il contenitore si spegne a chat ferma)."""
+     for dove, quanti in (('scrive', 2), ('prove', 0)):
+         prima, n = p.adesso(), p.casa.pubblica()
+         p.muore(dove, quanti)
+         if not p.diversi(prima) or dove == 'scrive' and not p.stona(n):
+             p.guasto(f'la scena non regge: morto ({dove}), ma il kit non è a metà')
+-        p.tornato(n, prima, p.arriva(), 'a metà')
++        p.arrivato(n, prima)
+         p.zitto(f'morto ({dove}), turno dopo ancora')
+-        p.salva('riga in ESITO-KIT.txt')
++    prima, n = p.adesso(), p.casa.pubblica()
++    for _ in range(3):
++        p.muore('prove')
++    p.tornato(n, prima, p.arriva(), 'interrotto 3 volte')
++    p.zitto('morto tre volte, turno dopo ancora')
++    p.salva('riga in ESITO-KIT.txt')
+     n = p.casa.pubblica()
+     p.muore('commit')
+     p.arriva()
+@@ -502,15 +508,15 @@ def intanto_verde(p):
+ 
+ 
+ def intanto_morto(p):
+-    """L'hook è morto durante le prove, la chat fa un altro turno e scrive la sua riga: il turno dopo rimette il kit di prima, non la riga."""
+-    p.casa.pubblica(lezione(p))
++    """L'hook è morto durante le prove, la chat fa un altro turno e scrive la sua riga: il turno dopo rimette il kit di prima e riprova, e la riga resta."""
++    n = p.casa.pubblica(lezione(p))
+     p.muore('prove')
+     p.scrivi(ERRORI, RIGA, 'a')
+     p.arriva()
+     if RIGA not in p.leggi(ERRORI):
+         p.guasto(f'rimettendo il kit di prima si perde la riga che la chat ha scritto in {ERRORI} dopo')
+-    if p.stona(PRIMO):
+-        p.guasto(f'il Kit {PRIMO} non è intero: {p.stona(PRIMO)}')
++    if p.stona(n):
++        p.guasto(f'il Kit {n} non è intero: {p.stona(n)}')
+ 
+ 
+ def salvato_intanto(p):
+diff --git a/tools/test-giro-arrivo.py b/tools/test-giro-arrivo.py
+index e5984e53..97fc1985 100644
+--- a/tools/test-giro-arrivo.py
++++ b/tools/test-giro-arrivo.py
+@@ -57,14 +57,15 @@ CASI = [
+      'file cambiati: .claude/skills/finta', ('prova rossa',)),
+     (ARRIVO, 'kit rosso riprovato', installa('if r.startswith(testa):', 'if False:'), 'kit rosso, turno dopo: ', ('prova rossa',)),
+     (ARRIVO, 'morto a metà e nessuno guarda', aggiorna('self.interrotto(vecchio.strip() or "?")', 'pass'),
+-     'morto a metà: Kit 901 tolto: ', ('morto a metà',)),
+-    (ARRIVO, 'copie buttate prima di rimettere', aggiorna('if a_metà and self.annulla(', 'if False and self.annulla('), 'morto a metà: Kit 901 tolto: file cambiati',
++     'morto a metà: Kit 901', ('morto a metà',)),
++    (ARRIVO, 'morto a metà preso per rosso', aggiorna('if volte < LENTE_MAX and (not a_metà', 'if False and (not a_metà'), 'morto a metà: Kit 901: alla chat arriva', ('morto a metà',)),
++    (ARRIVO, 'copie buttate prima di rimettere', aggiorna('if a_metà and self.annulla(', 'if False and self.annulla('), 'morto a metà: Kit 903 tolto: file cambiati',
+      ('morto a metà',)),
+     (ARRIVO, 'riga della chat coperta', installa('unito = senza_kit(kp, ora, dopo, prima)', 'unito = prima'), 'persa la riga che la chat ha scritto',
+      ('chat che scrive, kit rosso',)),
+     (ARRIVO, 'kit tolto ma ancora nel commit', aggiorna('            if finiti:\n', '            if False:\n'), 'nell\'ultimo commit c\'è ancora lui',
+      ('chat che salva, kit rosso',)),
+-    (ARRIVO, 'file scritto a pezzi', installa('intero = cartella_prima(base) + "-scrive"', 'intero = p'), 'morto a metà: Kit 901 tolto: file cambiati',
++    (ARRIVO, 'file scritto a pezzi', installa('intero = cartella_prima(base) + "-scrive"', 'intero = p'), 'morto a metà: Kit 901',
+      ('morto a metà',)),
+     # due difese: le copie spariscono in un colpo, e una copia che manca non vuol dire «file nuovo»
+     (ARRIVO, 'copie buttate una alla volta', insieme(installa('        os.replace(kp, via)\n', '        via = kp\n'), installa('vecchie = nuovi is None', 'vecchie = True')),
+@@ -85,7 +86,7 @@ CASI = [
+     (ARRIVO, 'kit già spinto dall\'altra', aggiorna('== (n, imp):', '== ():'), 'l\'altra chat l\'ha già spinto: ', ('due chat',)),
+     (ARRIVO, 'difetto del progetto taciuto', aggiorna('DEL_PROGETTO = "AVVISO', 'DEL_PROGETTO = "ALTRO'),
+      'difetto nel CLAUDE.md del progetto', ('difetto del progetto',)),
+-    (ARRIVO, 'lento preso per rosso', aggiorna('if volte < LENTE_MAX and', 'if False and'), 'computer lento, volta 1: ', ('computer lento',)),
++    (ARRIVO, 'lento preso per rosso', aggiorna('if volte < LENTE_MAX and self.annulla(', 'if False and self.annulla('), 'computer lento, volta 1: ', ('computer lento',)),
+     (ARRIVO, 'kit fermato a mano che torna', installa('if r.startswith(testa):', 'if False:'), 'kit fermato a mano: ', ('ritorno al kit di prima',)),
+ ]
+ if os.path.isfile(os.path.join(m.RADICE, 'casa', 'elenco.txt')):
+-- 
+2.43.0
+
