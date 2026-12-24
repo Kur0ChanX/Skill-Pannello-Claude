@@ -18,7 +18,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 24/12 · 📒 Casa del Kit r84 · 📮 B456 · ❓ C21, stamattina il pezzo nuovo del giro di notte ha trovato un buco in quel controllo: 1 · Sì, correggilo (consiglio) · 2 · No, resta com'è: basta il robot che pubblica
+- 24/12 · 📒 Casa del Kit r84 · 📮 B456 · ❓ C21, il giro di notte ha trovato un buco nel controllo che chiede il tuo sì prima di un cambio importante del kit; lo correggo?: 1 · Sì, correggilo (consiglio) · 2 · No, resta com'è: basta il robot che pubblica
 - 24/12 · 📒 Casa del Kit r83 · 📮 B455 · ❓ C24, quando un kit nuovo arriva in un progetto (RVC, Jona Ordini e gli altri), prima fa le sue prove lì dentro; se una è ross: 1 · No: il kit nuovo arriva lo stesso; il difetto del progetto esce come avviso alla chat di q (consiglio) · 2 · Sì, resta com'è: finché il progetto ha quel difetto, resta col kit vecchio
 - 24/12 · 📒 Casa del Kit r83 · 📮 B454 · ❓ C24, il 23/12 hai chiesto «i quiz di memoria mi danno sempre errore è normale?»: 1 · Passo i dati alla chat principale di RVC e lei corregge il suo programma (consiglio) · 2 · Il quiz in RVC si spegne finché non è corretto: nessun aiutante speso a vuoto, e intanto n · 3 · Resta com'è
 - 24/12 · 🛑 · 📒 Casa del Kit r83 · 📮 B453 · ❓ C25, il 24/12 hai scritto «La mia più grande paura è che sto creando del rumore a furia di cercare ottimizzazioni» e «Ci stud: 1 · Tutto come lo consiglio: bilancio ogni lunedì, freno dopo due settimane «caos», prova del  (consiglio) · 2 · Solo il bilancio che avvisa: niente freno e nessun controllo spento. Guardi la parola del  · 3 · Lo guardiamo pezzo per pezzo: una domanda per ogni pezzo
