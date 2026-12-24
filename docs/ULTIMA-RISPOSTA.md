@@ -1,7 +1,12 @@
-# Ultima risposta di Claude (24/12/2026 19:24 ora italiana)
+# Ultima risposta di Claude (24/12/2026 19:57 ora italiana)
 
-«Sessioni PROVA» è caricata in questa chat: puoi guardarla dal PC. Il buco serio dei controlli è chiuso in una copia, esce col Kit 129. Vado avanti con le altre 22 prove.
+✅ **FATTO** (in copia: entra nel Kit 129 solo col tuo sì)
 
-📮 Domande aperte: 3 · quando mi fermo: B468, B463, B432
+Il Kit 129 è scritto tutto. In quest'ultimo pezzo ci sono entrate queste cose:
 
-⚙️ Motore: resta com'è
+| Cosa succedeva | Adesso |
+|---|---|
+| Una chat che non può ripartire da sola ti mandava un secondo messaggio inutile | Lavora finché può, poi ti chiede di scrivere «vai avanti» |
+| Il salvataggio automatico di un'unione a metà faceva segnare a GitHub giri falliti finti | Quel file aspetta che l'unione sia finita |
+| «Niente ricerche sul web» veniva letto come una ricerca, e l'aiutante era bloccato | Il divieto viene capito |
+| Un avviso che spariva …
