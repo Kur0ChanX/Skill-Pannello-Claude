@@ -1,0 +1,499 @@
+diff --git a/.claude/hooks/kit-aggiorna.py b/.claude/hooks/kit-aggiorna.py
+index ba782a96..c8403d36 100644
+--- a/.claude/hooks/kit-aggiorna.py
++++ b/.claude/hooks/kit-aggiorna.py
+@@ -123,6 +123,7 @@ def riga_che_dice(righe):
+     return viste[-1][0] if viste else ""
+ 
+ 
++DEL_PROGETTO = "AVVISO (file del progetto, non del kit) · "  # riga di una prova verde: un file del progetto da sistemare (B455)
+ CONTROLLO_MAX = 120  # la riga rossa dentro ESITO-KIT.txt e nel messaggio del commit
+ 
+ 
+@@ -137,6 +138,7 @@ class Lavoro:
+     def __init__(self, base, git, adesso=None, fonte=None, tetti=None):
+         self.base, self.git_dir, self.dir = base, git, os.path.join(git, "kit-aggiorna")
+         self.righe = {}  # prova rossa → la riga che dice cosa non va
++        self.del_progetto = []  # difetti di file del progetto detti dalle prove verdi (B455)
+         self.inizio = time.monotonic()
+         self.sfasa = (adesso - time.time()) if adesso is not None else 0
+         self.env = {k: v for k, v in os.environ.items() if k not in ("KIT_URL", "RVC_KIT_URL")}
+@@ -312,6 +314,10 @@ class Lavoro:
+                         rosse.append(n)
+                         if tetto == "prove":  # non il rilancio col kit di prima
+                             self.riga_rossa(n, detto)
++                    elif tetto == "prove":  # B455: verde, ma un file del progetto ha un difetto: lo dice alla chat
++                        detto.seek(0)
++                        self.del_progetto += [" ".join(r[len(DEL_PROGETTO):].split())[:300] for r in
++                                              detto.read().decode("utf-8", "replace").splitlines() if r.startswith(DEL_PROGETTO)]
+         return rosse, lente + coda
+ 
+     def riga_rossa(self, n, detto):
+@@ -437,6 +443,9 @@ class Lavoro:
+         quanti = int(e[4]) + int(e[5])
+         avvisi = [r[len("AVVISO · "):][:400] for r in righe if r.startswith("AVVISO · ")]  # avanzi e .gitattributes (C24-m)
+         coda = " Da sapere: " + "; ".join(avvisi) + "." if avvisi else ""
++        if self.del_progetto:  # B455 (Mario 24/12): il difetto del progetto non ferma il kit e non si nasconde
++            coda += (" DA SISTEMARE in questo progetto (file suoi, il kit resta), poi una riga a Mario:"
++                     + "".join(f"\n- {r}" for r in sorted(set(self.del_progetto))))
+         if sha is None:
+             self.dire(f"fatto:{kit}", f"KIT {n} installato da solo dall'hook ({quanti} file, prove del kit verdi), ma il commit "
+                                       "locale non è riuscito (git occupato): i file sono scritti e NON salvati (elenco in "
+diff --git a/docs/kit-progetto/LEGGIMI-AGGIORNA.md b/docs/kit-progetto/LEGGIMI-AGGIORNA.md
+index d172302b..53d693ac 100644
+--- a/docs/kit-progetto/LEGGIMI-AGGIORNA.md
++++ b/docs/kit-progetto/LEGGIMI-AGGIORNA.md
+@@ -5,6 +5,7 @@
+ - **`.gitattributes`**: aggiunge in coda le righe del kit che mancano; le regole del progetto restano. **File che il kit non porta più**: li toglie se sono copie esatte dei suoi; un avanzo ritoccato resta lì e la chat lo dice.
+ - **Se il computer è lento** (prove non finite in tempo): non è una prova rossa. Rimette i file com'erano e riprova da solo dopo circa 2 ore; alla terza volta si ferma, come qui sotto.
+ - **Se va storto** (prove rosse, lavoro interrotto): rimette da solo i file com'erano e scrive una riga in `docs/kit-progetto/ESITO-KIT.txt` (prova e controllo rosso). Quel kit qui non si riprova: si aspetta il kit dopo. Per riprovarlo prima: togli la sua riga da `ESITO-KIT.txt`.
++- **Se il difetto è in un file del progetto** (una promessa scritta male, un workflow senza il suo passo, il `CLAUDE.md` oltre il tetto): il kit resta. Il messaggio «KIT N installato» lo dice con «DA SISTEMARE in questo progetto»: la chat lo corregge e scrive una riga a Mario. Si rivede quando vuoi con `python3 -I tools/tutte-le-prove.py` (righe «AVVISO (file del progetto, non del kit)»).
+ - **Fermarlo in questo progetto**: crea `docs/kit-progetto/KIT-FERMO.txt` (dentro: perché, e fino a quando), col sì di Mario. Per farlo ripartire: toglilo.
+ - **Tornare al kit di prima**: `git revert` del commit «Kit N installato dall'hook kit-aggiorna» (un commit normale, niente forzature), e in `docs/kit-progetto/ESITO-KIT.txt` la riga `Kit N · impronta x · fermato a mano: perché` (N e impronta: quelli della VERSIONE tolta). Senza quella riga l'hook lo reinstalla entro 2 ore; il kit dopo arriva lo stesso.
+ - **I suoi appunti** stanno in `.git/kit-aggiorna/`: mai nel repo, spariscono col contenitore.
+diff --git a/tools/test-archivio-messaggi.py b/tools/test-archivio-messaggi.py
+index 8a8c234e..ef61dd65 100644
+--- a/tools/test-archivio-messaggi.py
++++ b/tools/test-archivio-messaggi.py
+@@ -31,6 +31,16 @@ def controlla(cond, nome):
+     print("ok", nome)
+ 
+ 
++def del_progetto(cond, nome, file, cosa):
++    """B455: un file del progetto. Nella casa del kit è una prova come le altre; in un progetto che ospita il kit il difetto è
++    suo: una riga per la chat (la porta kit-aggiorna.py) e la prova va avanti, così il kit nuovo resta."""
++    if cond or os.path.isfile(os.path.join(QUI, "..", "casa", "elenco.txt")):
++        controlla(cond, nome)
++    else:
++        print(f"AVVISO (file del progetto, non del kit) · {file}: {cosa}")
++    return cond
++
++
+ def hook(repo, arg, dati=None, nopush=False):
+     env = dict(os.environ, CLAUDE_PROJECT_DIR=repo, JONA_SCORTA_NOPUSH="1" if nopush else "0")
+     subprocess.run([sys.executable, os.path.join(HOOKS, "scorta.py"), arg], cwd=repo, input=json.dumps(dati or {}),
+@@ -213,9 +223,11 @@ for f in sc9.FILE_REGISTRO.values():  # i registri veri: ogni testata «## 20…
+     if not os.path.exists(os.path.join(QUI, "..", f)):  # progetto appena installato: il registro nasce col primo messaggio
+         print(f"salto: {f} non c'è ancora")
+         continue
+-    vero = open(os.path.join(QUI, "..", f), encoding="utf-8").read()
++    vero = open(os.path.join(QUI, "..", f), encoding="utf-8", errors="replace").read()
+     righe = [r for r in vero.splitlines() if r.startswith("## 20")]
+-    controlla(len(sc9.leggi_voci(vero)) == len(righe), f"{f}: {len(righe)} testate = {len(sc9.leggi_voci(vero))} voci")
++    storta = next((r for r in righe if not sc9.VOCE.match(r)), "")
++    del_progetto(len(sc9.leggi_voci(vero)) == len(righe), f"{f}: {len(righe)} testate = {len(sc9.leggi_voci(vero))} voci", f,
++                 f"la testata «{storta[:60]}» non si legge come messaggio: scrivila «## AAAA-MM-GG HH:MM · <sessione>»")
+ 
+ # 3. C469 fase 1: recupero dalla storia di git (tools/archivio-messaggi.py): registri, ultimi messaggi, scorte non unite
+ with tempfile.TemporaryDirectory() as t3:
+@@ -335,10 +347,18 @@ except ImportError:
+ if not os.path.exists(GIRO7):
+     yaml = None
+     print("salto 7: questo progetto non ha il giro «Pulisci le scorte»")
++FILE7 = ".github/workflows/pulisci-scorte.yml"
++if yaml:
++    try:
++        passi = yaml.safe_load(open(GIRO7, encoding="utf-8"))["jobs"]["pulisci"]["steps"]
++        passo = next(st for st in passi if "archivio del ramo" in st.get("name", ""))["run"]
++    except (yaml.YAMLError, UnicodeDecodeError, LookupError, TypeError, AttributeError, StopIteration) as e:
++        passo = f"non si legge ({type(e).__name__})"
++    if not del_progetto("sleep $((5 + RANDOM % 20))" in passo, "L4: il passo aspetta (5-24 s a caso) prima di rifare", FILE7,
++                        "manca il passo «archivio del ramo» che aspetta e rifà: rimettilo dal modello del kit (python3 -I "
++                        "tools/scarica-kit.py --leggi casa/modelli/.github/workflows/pulisci-scorte.yml.modello)"):
++        yaml = None
+ if yaml:
+-    passi = yaml.safe_load(open(GIRO7, encoding="utf-8"))["jobs"]["pulisci"]["steps"]
+-    passo = next(st for st in passi if "archivio del ramo" in st.get("name", ""))["run"]
+-    controlla("sleep $((5 + RANDOM % 20))" in passo, "L4: il passo aspetta (5-24 s a caso) prima di rifare")
+     passo = passo.replace("sleep $((5 + RANDOM % 20))", "true")
+     with tempfile.TemporaryDirectory() as t7:
+         nuda = os.path.join(t7, "origin.git")
+@@ -378,10 +398,12 @@ if yaml:
+         nel_ramo = sc9.leggi_voci(git(r7, "show", "origin/claude/prova-7:archivio/messaggi-mario/2026-11.md"))
+         buono = (os.path.exists(os.path.join(nuda, "rifiutato")) and esito.returncode == 0 and [v[2] for v in nel_ramo] == ["nel ramo", "alla chiusa"]
+                  and "Archivio aggiornato" in open(riass).read())
+-        controlla(buono, "L4: push rifiutato una volta, poi il messaggio rimasto nella scorta è nell'archivio del ramo"
+-                  + ("" if buono else f" ({esito.returncode}, {esito.stderr[-300:]}, {nel_ramo})"))
++        va = "il passo «archivio del ramo», provato in un repo finto, non salva i messaggi rimasti in una scorta"
++        del_progetto(buono, "L4: push rifiutato una volta, poi il messaggio rimasto nella scorta è nell'archivio del ramo"
++                     + ("" if buono else f" ({esito.returncode}, {esito.stderr[-300:]}, {nel_ramo})"), FILE7, va)
+         esito2 = subprocess.run(["bash", "-e", "-c", passo], cwd=r7, env=env7, capture_output=True, text=True, timeout=120)
+-        controlla(esito2.returncode == 0 and "Archivio già completo" in open(riass).read(),
+-                  "L4: rilanciato = niente commit nuovo (archivio già completo)")
++        if buono:
++            del_progetto(esito2.returncode == 0 and "Archivio già completo" in open(riass).read(),
++                         "L4: rilanciato = niente commit nuovo (archivio già completo)", FILE7, va + " la seconda volta")
+ 
+ print(f"Archivio dei messaggi: {ok_n} controlli riusciti")
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 9ad154de..da07265a 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -274,13 +274,17 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla("- 🛑 Giri 50 · B250 · Il secondo passo della lente" in pagina, "C572: riga «→ 52» con 📮 B250: " + repr(pagina))
+     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:  # come prima delle prove C561
+         f.write(da_fare.replace("- 12/11 · 🛑 · 📒 Giri 48 · Versione 17 della macchina (C476). 📌 Di cosa parliamo: z\n", ""))
+-    BACHECA = os.path.join(os.path.dirname(HOOK), "..", "..", "tools", "atlante", "bacheca.mjs")
+-    if os.path.isfile(BACHECA):  # solo dove c'è la Bacheca dell'Atlante (nella prova del pacchetto no)
++    if shutil.which("node"):  # una bacheca.mjs finta (B455: quella vera è un file del progetto che ospita il kit)
+         # C518 (Bacheca 2): la riga con la sua scheda della 📌 Bacheca → numero B e titolo semplice; «📌» dentro il testo
+         # («La «📌 Bacheca» vera…») non taglia più la riga a «La «».
+         os.makedirs(os.path.join(tmp, "atlante"))
+         os.makedirs(os.path.join(tmp, "tools", "atlante"))  # la regola sola delle schede (bacheca.mjs --titoli)
+-        shutil.copy(BACHECA, os.path.join(tmp, "tools", "atlante"))
++        with open(os.path.join(tmp, "tools", "atlante", "bacheca.mjs"), "w", encoding="utf-8") as f:
++            f.write("import { readFileSync } from 'node:fs';\n"
++                    "const righe = readFileSync('docs/DA-FARE.md', 'utf8').split('\\n');\n"
++                    "for (const [n, s] of Object.entries(JSON.parse(readFileSync('atlante/bacheca.json', 'utf8')).schede)) {\n"
++                    "  const riga = /^B\\d+$/.test(n) && s.titolo && righe.find((r) => r.includes(s.trova));\n"
++                    "  if (riga && process.argv[2] === '--titoli') console.log([n, s.titolo, riga].join('\\t'));\n}\n")
+         with open(os.path.join(tmp, "atlante", "bacheca.json"), "w", encoding="utf-8") as f:
+             json.dump({"schede": {"B7": {"trova": "PC di casa dopo una mancanza", "titolo": "Il PC deve ripartire da solo?"},
+                                   "B8": {"trova": "niente titolo"}, "X1": {"trova": "Colori", "titolo": "non è una B"}}}, f)
+diff --git a/tools/test-controlla-js.py b/tools/test-controlla-js.py
+index 40035f2b..70ba9593 100644
+--- a/tools/test-controlla-js.py
++++ b/tools/test-controlla-js.py
+@@ -86,19 +86,24 @@ try:
+     sbagliato = "export const c = nonDefinito + 1;\n"
+     codice, err = hook(cartella, scrivi(cartella, "app/src/ui/nome.js", sbagliato))
+     controlla(codice == 0, "senza ESLint: solo la sintassi")
+-    moduli = os.path.join(QUI, "..", "node_modules")
+-    if os.path.isfile(os.path.join(moduli, ".bin", "eslint")):
+-        os.symlink(os.path.realpath(moduli), os.path.join(cartella, "node_modules"))
+-        scrivi(cartella, "eslint.config.js", "export default [{ files: ['**/*.js'], rules: { 'no-undef': 'error' } }];\n")
+-        codice, err = hook(cartella, "app/src/ui/nome.js")
+-        controlla(codice == 2 and "nonDefinito" in err and "app/src/ui/nome.js" in err, "ESLint: nome non definito = uscita 2 col messaggio")
+-        codice, err = hook(cartella, "app/src/ui/buono.js")
+-        controlla(codice == 0 and err == "", "ESLint: file giusto = silenzio")
+-        scrivi(cartella, "eslint.config.js", "export default [ rotto\n")
+-        codice, err = hook(cartella, "app/src/ui/nome.js")
+-        controlla(codice == 0, "ESLint con la configurazione rotta: non blocca")
+-    else:
+-        print("(ESLint non installato: controlli di ESLint saltati; npm ci)")
++    # un ESLint finto, con le uscite di quello vero (B455: node_modules è del progetto che ospita il kit)
++    finto = scrivi(cartella, "node_modules/.bin/eslint", """#!/bin/sh
++for f in "$@"; do :; done
++grep -q rotto eslint.config.js && { echo 'Oops! Something went wrong!' >&2; exit 2; }
++[ "$1 $2 $3" = "--no-warn-ignored --format json" ] || { echo "Invalid option $1 $2 $3" >&2; exit 2; }
++grep -q nonDefinito "$f" || { echo '[{"messages":[]}]'; exit 0; }
++echo '[{"messages":[{"ruleId":"no-undef","severity":2,"message":"nonDefinito is not defined.","line":1,"column":18}]}]'
++exit 1
++""")
++    os.chmod(finto, 0o755)
++    scrivi(cartella, "eslint.config.js", "export default [{ files: ['**/*.js'], rules: { 'no-undef': 'error' } }];\n")
++    codice, err = hook(cartella, "app/src/ui/nome.js")
++    controlla(codice == 2 and "nonDefinito" in err and "app/src/ui/nome.js" in err, "ESLint: nome non definito = uscita 2 col messaggio")
++    codice, err = hook(cartella, "app/src/ui/buono.js")
++    controlla(codice == 0 and err == "", "ESLint: file giusto = silenzio")
++    scrivi(cartella, "eslint.config.js", "export default [ rotto\n")
++    codice, err = hook(cartella, "app/src/ui/nome.js")
++    controlla(codice == 0, "ESLint con la configurazione rotta: non blocca")
+ 
+     env = dict(os.environ, CLAUDE_PROJECT_DIR=cartella)
+     r = subprocess.run([sys.executable, "-I", HOOK], input="non è json", capture_output=True, text=True, env=env)
+diff --git a/tools/test-giri-fermi.py b/tools/test-giri-fermi.py
+index 19d281d3..20e0725d 100644
+--- a/tools/test-giri-fermi.py
++++ b/tools/test-giri-fermi.py
+@@ -85,10 +85,24 @@ try:
+ except ImportError:
+     yaml = None
+     print('PyYAML assente: confronto coi flussi veri saltato')
+-veri = gf.inneschi(QUI.parent / '.github' / 'workflows')
+-prova('flussi veri letti', all(set(v) == {'push', 'rami', 'percorsi', 'mano', 'ingressi'} for v in veri.values()), str(len(veri)))
+-if yaml:
+-    for file in sorted((QUI.parent / '.github' / 'workflows').glob('*.y*ml')):
++CASA_KIT = (QUI.parent / 'casa' / 'elenco.txt').is_file()
++
++
++def flusso_vero(file):
++    """→ i difetti [(nome, cosa)] di un workflow vero: letto a righe = PyYAML."""
++    difetti = []
++
++    def prova(nome, vero, cosa=''):
++        difetti.extend([] if vero else [(nome, cosa)])
++    try:
++        veri = {file.name: gf.inneschi_di(file.read_text(encoding='utf-8'))}
++        prova(f'{file.name}: flusso vero letto', set(veri[file.name]) == {'push', 'rami', 'percorsi', 'mano', 'ingressi'})
++        i = veri[file.name]
++        if i['push'] and i['rami'] and i['percorsi'] and '*' not in i['rami'][0] + i['percorsi'][0]:  # il suo primo file d'innesco lo fa attendere
++            att = gf.attesi_da([('a', 'b', fa(60))], veri, i['rami'][0], lambda p, d, f=i['percorsi'][0]: [f, 'docs/nota.md'])
++            prova(f'{file.name}: atteso dopo un push', file.name in att, str(att))
++        if not yaml:
++            return difetti
+         dati = yaml.safe_load(file.read_text(encoding='utf-8'))
+         on = dati.get(True, dati.get('on'))
+         on = {on: None} if isinstance(on, str) else {k: None for k in on} if isinstance(on, list) else on
+@@ -98,6 +112,19 @@ if yaml:
+                   'mano': 'workflow_dispatch' in on,
+                   'ingressi': list(((on.get('workflow_dispatch') or {}).get('inputs') or {}))}
+         prova(f'{file.name}: a righe = PyYAML', veri[file.name] == atteso, f'{veri[file.name]} ≠ {atteso}')
++    except Exception as e:  # noqa: BLE001  (un file che non si legge è un difetto di quel file, non la fine della prova)
++        prova(f'{file.name}: non si legge', False, ' '.join(f'{type(e).__name__}: {e}'.split()))
++    return difetti
++
++
++for file in sorted((QUI.parent / '.github' / 'workflows').glob('*.y*ml')):
++    difetti = flusso_vero(file)
++    if CASA_KIT:
++        for nome, cosa in difetti:
++            prova(nome, False, cosa)
++    elif difetti:  # B455: in un progetto che ospita il kit il file è suo: una riga per la chat (kit-aggiorna.py), il kit resta
++        print(f'AVVISO (file del progetto, non del kit) · .github/workflows/{" ".join(difetti[0])[:170]} · giri-fermi.py qui può '
++              'sbagliare: correggi il file o, se è giusto, dillo alla casa del kit')
+ 
+ # 3 · i modelli dei filtri
+ for modello, percorso, atteso in [
+@@ -142,10 +169,6 @@ att = gf.attesi_da([('a', 'b', fa(600))], finti, RAMO, tocca_vivo, lambda c: 'ho
+ prova('attesi: parole simili al segno non saltano niente', att == {'prove-vivo.yml': ('b', fa(600))}, str(att))
+ prova('messaggio di un commit che git non conosce: vuoto, il giro resta atteso',
+       gf.messaggio_di('f' * 40) == '' and not gf.saltato(''))
+-for nome, i in veri.items():  # coi flussi veri: il primo file d'innesco di ognuno lo fa attendere
+-    if i['push'] and i['rami'] and i['percorsi'] and '*' not in i['rami'][0] + i['percorsi'][0]:
+-        att = gf.attesi_da([('a', 'b', fa(60))], veri, i['rami'][0], lambda p, d, f=i['percorsi'][0]: [f, 'docs/nota.md'])
+-        prova(f'attesi coi flussi veri: {nome}', nome in att, str(att))
+ 
+ # 6 · il giudizio
+ prova('zombie di due ore: ignorato', stati([giro(1, 'queued', 7200)], attesi={}, tutti=True) == [])
+diff --git a/tools/test-kit-aggiorna.py b/tools/test-kit-aggiorna.py
+index f0a754b9..1f20187b 100644
+--- a/tools/test-kit-aggiorna.py
++++ b/tools/test-kit-aggiorna.py
+@@ -322,6 +322,14 @@ with tempfile.TemporaryDirectory() as BASE:
+               and ".gitattributes: aggiunta 1 riga: docs/B.md merge=union" in detto(d),
+               "caso 3b: .gitattributes completato nel commit del kit, e la chat lo sa", (detto(d), nel_commit(d)))
+ 
++    # 3c (B455) · una prova verde che dice «AVVISO (file del progetto…)»: il kit resta e la riga arriva alla chat, una volta sola
++    AVV = "import sys\nprint('AVVISO (file del progetto, non del kit) · docs/DA-FARE.md: C312 senza prova')\nsys.exit(0)\n"
++    pubblica("difetto", 82, k82({"tools/test-ok.py": ("uguale", AVV), "tools/test-altra.py": ("uguale", AVV)}))
++    d = progetto("c3c")
++    lavora(d, "difetto", T0)
++    controlla(leggi(d, "a.txt") == "a2\n" and "installato da solo" in detto(d) and "DA SISTEMARE in questo progetto" in detto(d)
++              and detto(d).count("- docs/DA-FARE.md: C312 senza prova") == 1, "caso 3c: difetto del progetto = avviso, il kit resta", detto(d))
++
+     # 5b · rossa anche col kit di prima → la riga lo dice (non è colpa del kit)
+     d = progetto("c5b")
+     scrivi(d, "rompi", "")
+diff --git a/tools/test-lavoro.py b/tools/test-lavoro.py
+index c71cdc3f..c0b63db1 100644
+--- a/tools/test-lavoro.py
++++ b/tools/test-lavoro.py
+@@ -200,35 +200,33 @@ if fs:
+     controlla(not fs.VOCE.match('- 19/12 14:03 · C123 · x') and not fs.VOCE.match('PUNTO ESATTO (19/12 14:03): x'),
+               'file-snelli.py: le righe dello strumento non sono «voci» da misurare')
+ 
+-# ---------- dal vivo su copie dei file veri ----------
+-veri = {n: sorted(glob.glob(os.path.join(RADICE, CARTELLA, n + '-*.md'))) for n in ('C19', 'C17')}
+-if veri['C19']:
+-    originale = open(veri['C19'][0], encoding='utf-8').read()
+-    # Giudizio della chat principale (19/12): il file vero cambia a ogni uso dello strumento; un «PUNTO ESATTO (…)»
+-    # già in coda si toglie dalla copia, sennò la prova diventa rossa al primo uso vero (E399: prova legata all'ospite).
+-    i = originale.rfind('\n\nPUNTO ESATTO (')
+-    if i >= 0 and '\n' not in originale[i + 2:].rstrip('\n'):
+-        originale = originale[:i] + '\n'
+-    nome = os.path.basename(veri['C19'][0])
+-    with tempfile.TemporaryDirectory() as base:
+-        prog = progetto(base, {nome: originale})
+-        inizio = time.time()
+-        u = lancia(prog, 'riga', 'C19', 'pezzo T4 fatto', '--punto', 'prossimo: il rapporto')
+-        durata = time.time() - inizio
+-        dopo = leggi(prog, nome).split('\n')
+-        prima = originale.split('\n')
+-        d = prima.index('## Diario')
+-        f = next(i for i in range(d + 1, len(prima)) if prima[i].startswith('## '))
+-        k = max(i for i in range(d + 1, f) if prima[i].strip()) + 1
+-        atteso = prima[:k] + ['- 19/12 14:03 · pezzo T4 fatto'] + prima[k:-1] + ['', 'PUNTO ESATTO (19/12 14:03): prossimo: il rapporto', '']
+-        controlla(u[0] == 0 and dopo == atteso, f'C19 vero (copia): riga in fondo a «## Diario» (dopo la riga {k}), punto ultimo, resto uguale')
+-        controlla(durata < 3, f'C19 vero: tempo {durata:.2f} s')
+-        coda = '\n'.join(dopo)[-900:]
+-        controlla('PUNTO ESATTO (19/12 14:03): prossimo: il rapporto' in coda, 'il ponte (coda di 900 caratteri) vede il punto')
++# ---------- file lunghi, fatti come quelli veri (B455: i veri sono del progetto che ospita il kit, E399) ----------
++VOCI = ''.join(f'- 18/12 {i // 60 % 24:02d}:{i % 60:02d} · pezzo {i} fatto: prova verde, «parole» e `file-{i}.py`\n  seconda riga della voce {i}\n' for i in range(3000))
++LUNGO = '# C19 · lavoro finto\n\n## Parole di Mario (intere)\n- 18/12 23:10 «fallo bene»\n\n| G2-9 | Verdetto, poi il diario | Fable |\n\n'
++CODA_LUNGA = '\n## PROSSIMO PASSO (coda mostrata dal ponte dopo il riassunto)\n- 18/12 23:50 · riprendo dal pezzo dopo\n'
++originale = LUNGO + '## Diario\n' + VOCI + CODA_LUNGA
++nome = 'C19-finto.md'
++with tempfile.TemporaryDirectory() as base:
++    prog = progetto(base, {nome: originale})
++    inizio = time.time()
++    u = lancia(prog, 'riga', 'C19', 'pezzo T4 fatto', '--punto', 'prossimo: il rapporto')
++    durata = time.time() - inizio
++    dopo = leggi(prog, nome).split('\n')
++    prima = originale.split('\n')
++    d = prima.index('## Diario')
++    f = next(i for i in range(d + 1, len(prima)) if prima[i].startswith('## '))
++    k = max(i for i in range(d + 1, f) if prima[i].strip()) + 1
++    atteso = prima[:k] + ['- 19/12 14:03 · pezzo T4 fatto'] + prima[k:-1] + ['', 'PUNTO ESATTO (19/12 14:03): prossimo: il rapporto', '']
++    controlla(u[0] == 0 and dopo == atteso, f'C19 lungo: riga in fondo a «## Diario» (dopo la riga {k}), punto ultimo, resto uguale')
++    controlla(durata < 3, f'C19 lungo: tempo {durata:.2f} s')
++    coda = '\n'.join(dopo)[-900:]
++    controlla('PUNTO ESATTO (19/12 14:03): prossimo: il rapporto' in coda, 'il ponte (coda di 900 caratteri) vede il punto')
+ pi = modulo(os.path.join(HOOKS, 'piano.py'), 'piano')
+-if veri['C17'] and pi:
+-    originale = open(veri['C17'][0], encoding='utf-8').read()
+-    nome = os.path.basename(veri['C17'][0])
++controlla(pi is not None, 'piano.py si carica')
++if pi:
++    originale = (LUNGO.replace('C19', 'C17') + '## Rapporti\n' + VOCI + '\n## Piano C17 · finto\nSigillo: 0123456789abcdef\n\n### Passi\n- [x] K1 primo\n- [ ] K2 secondo\n\n'
++                 "### Diario dell'esecuzione (chi esegue: una riga per passo)\n- 18/12 23:00 · K1 fatto\n\n### Per Fable (domande)\n- niente\n" + CODA_LUNGA)
++    nome = 'C17-finto.md'
+     with tempfile.TemporaryDirectory() as base:
+         prog = progetto(base, {nome: originale})
+         inizio = time.time()
+@@ -236,9 +234,9 @@ if veri['C17'] and pi:
+         durata = time.time() - inizio
+         dopo = leggi(prog, nome)
+         controlla(u[0] == 0 and pi.impronta(pi.blocco(dopo)) == pi.impronta(pi.blocco(originale)),
+-                  f'C17 vero (337 KB, copia): impronta del sigillo del piano uguale dopo riga e punto ({durata:.2f} s)')
++                  f'C17 lungo (oltre 300 KB): impronta del sigillo del piano uguale dopo riga e punto ({durata:.2f} s)')
+         controlla('riga nel diario del piano' in '\n'.join(pi.sezione(pi.blocco(dopo), 'diario')),
+-                  'C17 vero: la riga è nel «Diario dell\'esecuzione» del piano')
++                  'C17 lungo: la riga è nel «Diario dell\'esecuzione» del piano')
+ 
+ # ---------- firma ----------
+ CODA_A = 'Co-Authored-By: Claude Prova <noreply@example.com>\nClaude-Session: https://claude.ai/code/session_AAA111'
+diff --git a/tools/test-promesse.py b/tools/test-promesse.py
+index c87a0d34..21033db8 100644
+--- a/tools/test-promesse.py
++++ b/tools/test-promesse.py
+@@ -169,7 +169,13 @@ for prova, buona in (("foto archivio/C320/08-sito.png", True), ("giro https://gi
+ # Il Da fare vero del progetto è in ordine (progetto appena installato senza docs/DA-FARE.md: salto)
+ if os.path.exists(os.path.join(QUI, "..", "docs", "DA-FARE.md")):
+     r = lancia(os.path.join(QUI, ".."), "--controlla")
+-    controlla(r.returncode == 0, "docs/DA-FARE.md vero", r.stdout)
++    if r.returncode and not os.path.isfile(os.path.join(QUI, "..", "casa", "elenco.txt")):
++        # B455: in un progetto che ospita il kit il difetto è suo: una riga per la chat (kit-aggiorna.py), il kit resta
++        righe = [x.removeprefix("PROMESSE: ") for x in r.stdout.splitlines() if x.strip()] or [r.stderr.strip()[-120:]]
++        print(f"AVVISO (file del progetto, non del kit) · docs/DA-FARE.md: {righe[0][:150]}"
++              + (f" (e altre {len(righe) - 1})" if len(righe) > 1 else "") + " · tutte: python3 -I .claude/hooks/promesse.py --controlla")
++    else:
++        controlla(r.returncode == 0, "docs/DA-FARE.md vero", r.stdout)
+ else:
+     print("salto: docs/DA-FARE.md non c'è ancora")
+ 
+diff --git a/tools/test-prove-nel-finto.py b/tools/test-prove-nel-finto.py
+index e7961334..c1f61bcb 100644
+--- a/tools/test-prove-nel-finto.py
++++ b/tools/test-prove-nel-finto.py
+@@ -49,9 +49,37 @@ def ospite(finto, vecchio):
+         {'id': 'monca', 'schema': 'abc'},
+         {'id': 'lenta', 'schema': '(a+)+$', 'messaggio': 'Lenta.', 'blocca': ['aaa']},
+         {'id': 'rami', 'schema': 'git branch -a', 'messaggio': 'Qui i rami si guardano dal sito.', 'blocca': ['git branch -a']}]
++    for p, testo in STORTI.items():
++        scrivi(finto, p, testo)
++    os.chmod(os.path.join(finto, 'node_modules/.bin/eslint'), 0o755)
+     scrivi(finto, '.claude/progetto.json', json.dumps(suo, ensure_ascii=False, indent=1) + '\n')
+ 
+ 
++# B455 (Mario 24/12): file del progetto storti che le prove del kit incontrano. In un progetto la prova resta verde e per i primi
++# cinque dice una riga («AVVISO …»); gli ultimi tre sono file che una prova del kit non deve proprio guardare.
++AVVISO = 'AVVISO (file del progetto, non del kit) · '
++STORTI = {
++    'docs/DA-FARE.md': '# Da fare\n\n| N. | Cosa | Chi | Urgenza |\n|---|---|---|---|\n| C312 | 🔴 **Schede**. 👁 Lo vedi: Inizio → Clienti | Claude | adesso |\n',
++    'docs/MESSAGGI-MARIO.md': '# Messaggi\n\n## 2026-11-09 22:07 ·\n\ntestata senza sessione\n',
++    '.github/workflows/pulisci-scorte.yml': 'name: Pulisci\non:\n  workflow_dispatch:\njobs:\n  pulisci:\n    steps:\n      - name: altro\n        run: ls\n',
++    '.github/workflows/rilascio.yml': "name: Rilascio\non:\n  push:\n    tags: ['v*']\njobs: {}\n",
++    '.github/workflows/prove.yml': 'name: Prove\non:\n  workflow_dispatch:\njobs:\n  test:\n    steps: []\n',
++    'tools/atlante/bacheca.mjs': "console.log('bacheca del progetto');\n",
++    'docs/lavori-in-corso/C19-suo.md': '# C19 · un lavoro del progetto\n\nSenza diario.\n',
++    'node_modules/.bin/eslint': '#!/bin/sh\nexit 1\n'}
++
++
++def file_storti(finto):
++    """→ guasti: una prova rossa per un file storto del progetto, o un difetto che non esce come avviso."""
++    guasti, detti = [], ''
++    for n in ('promesse', 'archivio-messaggi', 'giri-fermi', 'scegli-giro', 'lavoro', 'controlla-js'):
++        esce, testo = lancia([sys.executable, '-I', f'tools/test-{n}.py'], finto)
++        detti += testo + '\n'
++        if esce:
++            guasti.append((f'tools/test-{n}.py (file storti del progetto)', testo[-200:]))
++    return guasti + [(p, 'difetto del progetto non detto come avviso') for p in list(STORTI)[:5] if f'{AVVISO}{p}' not in detti]
++
++
+ def scrivi(finto, p, testo):
+     p = os.path.join(finto, p)
+     os.makedirs(os.path.dirname(p), exist_ok=True)
+@@ -88,7 +116,7 @@ def giro(radice, prove, difese=False):
+         prove = [p for p in prove if os.path.isfile(os.path.join(finto, p))]
+         with concurrent.futures.ThreadPoolExecutor(3) as gruppo:
+             esiti = list(gruppo.map(lambda p: lancia([sys.executable, '-I', p], finto), prove))
+-        return [(p, (t.splitlines() or [''])[-1][:200]) for p, (e, t) in zip(prove, esiti) if e] + (difese_sue(finto) if difese else [])
++        return [(p, (t.splitlines() or [''])[-1][:200]) for p, (e, t) in zip(prove, esiti) if e] + (difese_sue(finto) + file_storti(finto) if difese else [])
+ 
+ 
+ # righe «- GG/MM/AAAA HH:MM · …», dalla più nuova: la seconda è l'uscita prima di quella in corso
+diff --git a/tools/test-scegli-giro.py b/tools/test-scegli-giro.py
+index c9406163..58426159 100644
+--- a/tools/test-scegli-giro.py
++++ b/tools/test-scegli-giro.py
+@@ -156,10 +156,16 @@ altri = [
+     ('ultimo verde letto da un file (lista)', sg.avviso_macchina('github', list(verde)) != '', True),
+     # ultimo_verde cerca il lavoro che si chiama «prove»: se in prove.yml cambia nome, cambia anche là.
+     # (in un progetto senza prove.yml, es. appena installato dal pacchetto del kit, il controllo non c'è: E349)
+-    ('prove.yml ha ancora il lavoro «prove»', not YML.exists() or '\n  prove:\n' in YML.read_text(encoding='utf-8'), True),
+ ]
+ 
+ 
++lavoro_prove = not YML.exists() or '\n  prove:\n' in YML.read_text(encoding='utf-8', errors='replace')
++if lavoro_prove or (YML.parents[2] / 'casa' / 'elenco.txt').is_file():
++    altri.append(('prove.yml ha ancora il lavoro «prove»', lavoro_prove, True))
++else:  # B455: in un progetto che ospita il kit il file è suo: una riga per la chat (kit-aggiorna.py), il kit resta
++    print('AVVISO (file del progetto, non del kit) · .github/workflows/prove.yml: manca il lavoro «prove»: scegli-giro.py non '
++          'trova l\'ultimo giro verde; chiama «prove» il lavoro che fa girare le prove')
++
+ # Idea di RVC (22/12): il nome del progetto si legge da origin, così il file è uguale in ogni progetto.
+ import subprocess
+ import tempfile
+diff --git a/tools/test-tetti.py b/tools/test-tetti.py
+index 56895d3d..d515f9bf 100644
+--- a/tools/test-tetti.py
++++ b/tools/test-tetti.py
+@@ -15,6 +15,10 @@ for rel, tetto in kc.TETTI:
+         continue  # progetto appena nato, senza quel file
+     with open(file, encoding="utf-8") as f:
+         ora = round(len(f.read()) / kc.CARATTERI_PER_TOKEN)
++    if ora > tetto and rel == "CLAUDE.md" and not os.path.isfile(os.path.join(RADICE, "casa", "elenco.txt")):
++        # B455: in un progetto che ospita il kit CLAUDE.md è suo: una riga per la chat (kit-aggiorna.py), il kit resta
++        print(f"AVVISO (file del progetto, non del kit) · {rel}: ~{ora} token stimati, tetto {tetto}: accorcia o sposta il «come» in una skill")
++        continue
+     if ora > tetto:
+         print(f"FALLITA: {rel} ha ~{ora} token stimati, tetto {tetto}: accorcia o sposta il «come» in una skill (nuova-regola)")
+         sys.exit(1)
+diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
+index 09775245..903a4692 100644
+--- a/tools/test-tutte-le-prove.py
++++ b/tools/test-tutte-le-prove.py
+@@ -60,6 +60,11 @@ with tempfile.TemporaryDirectory() as base:
+               "1 il totale", u)
+     controlla(len(u.strip().splitlines()) == 1 and "SPIA-VERDE" not in u and "ROSSA" not in u, "1 le verdi tacciono", u)
+ 
++    # 1b (B455) · una verde che dice «AVVISO (file del progetto…)»: esce 0 e la riga si vede
++    d = nuova(base, "avviso", uno=VERDE, storto="print('AVVISO (file del progetto, non del kit) · docs/DA-FARE.md: C1 storta')\n")
++    c, u = gira(d)
++    controlla(c == 0 and u.count("AVVISO (file del progetto, non del kit) · docs/DA-FARE.md: C1 storta") == 1, "1b l'avviso si vede", u)
++
+     # 2 · una rossa: esce 1 col suo nome e le ultime 5 righe non vuote, non di più
+     d = nuova(base, "una-rossa", uno=VERDE, due=VERDE, tre=VERDE, rotta=ROTTA)
+     c, u = gira(d)
+diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
+index 1a6533a0..5f58c7ec 100644
+--- a/tools/tutte-le-prove.py
++++ b/tools/tutte-le-prove.py
+@@ -100,6 +100,7 @@ def lancia(percorso, tempo, radice):
+     righe = [r.rstrip()[:LARGA] for r in testo.splitlines() if r.strip()]
+     perche = f"tempo scaduto dopo {tempo} s" if scaduto else f"esce {codice}"
+     return {"rossa": scaduto or codice != 0, "perche": perche, "coda": righe[-CODA:],
++            "avvisi": [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")],
+             "secondi": time.monotonic() - inizio}
+ 
+ 
+@@ -309,6 +310,8 @@ def main():
+         print(f"ROSSA {nome} · {e['perche']}")
+         for riga in e["coda"]:
+             print("    " + riga)
++    for r in sorted({r for e in esiti.values() if not e["rossa"] for r in e["avvisi"]}):
++        print(r)  # B455: prova verde, ma un file di questo progetto è da sistemare
+     print(f"{conta(len(esiti), 'prova', 'prove')} · {conta(len(esiti) - len(rosse), 'verde', 'verdi')} · "
+           f"{conta(len(rosse), 'rossa', 'rosse')} · {round(time.monotonic() - inizio)} s ({a.insieme} alla volta)")
+     if a.tempi:
