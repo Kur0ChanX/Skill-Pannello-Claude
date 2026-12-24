@@ -1,11 +1,7 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 07:38 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+L'aiutante è tornato col pezzo «uscita del kit», e il pezzo ha già trovato un difetto vero, che ho rifatto io: **il controllo che chiede il tuo sì prima di un cambio importante si salta, se salvataggio e invio stanno nello stesso comando.**
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
-
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+- **Quanto è grave**: il cambio arriva nel ramo di lavoro senza il tuo sì, ma non esce nei progetti: il robot che pubblica il kit lo ferma lo stesso. I miei invii di stanotte erano solo documenti e proposte.
+- **Non l'ho corretto**: è un controllo automatico, serve il tuo sì. È segnato in rosso nel Da fare.
+- **Il pezzo nuovo non è ancora nel ramo**: …

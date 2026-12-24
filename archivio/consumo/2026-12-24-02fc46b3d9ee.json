@@ -2,31 +2,31 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-24",
-"turni": 9,
-"peso": 4327752,
-"uscita": 232804,
-"contesto_max": 292345,
+"turni": 40,
+"peso": 14274883,
+"uscita": 812834,
+"contesto_max": 299602,
 "anomalie": [],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 4,
-"strumenti": 152,
+"aiutanti": 12,
+"strumenti": 469,
 "motori": {
-"fable": 4327752
+"fable": 14274883
 },
 "bilancia": 2,
 "grezzi": {
 "fable": [
-261,
-25591639,
-483445,
+778,
+80645571,
+1716303,
 0,
-232804
+812834
 ]
 },
-"costo": 22.1677,
-"costo_fredde": 1.9478,
-"memoria_scaduta": 2,
-"ricreati": 121737,
+"costo": 76.1098,
+"costo_fredde": 7.2612,
+"memoria_scaduta": 7,
+"ricreati": 453828,
 "fredde": [
 [
 102,
@@ -37,12 +37,37 @@
 98,
 1,
 0
+],
+[
+108,
+2,
+0
+],
+[
+108,
+0,
+0
+],
+[
+101,
+0,
+0
+],
+[
+105,
+0,
+0
+],
+[
+105,
+0,
+0
 ]
 ],
 "blocchi": {
 "SessionStart 7 · tempo scaduto": 2,
 "SessionStart 8 · tempo scaduto": 2,
-"Stop": 2
+"Stop": 3
 },
 "esempi_blocchi": {
 "SessionStart 7 · tempo scaduto": [
@@ -55,8 +80,9 @@
 ],
 "Stop": [
 "01:50 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «Fai adesso il lavoro impegnativo con fable» · a metà. La domanda resta scritta in ",
-"01:58 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «Fai adesso il lavoro impegnativo con fable» · a metà. La domanda resta scritta in "
+"01:58 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «Fai adesso il lavoro impegnativo con fable» · a metà. La domanda resta scritta in ",
+"07:22 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «prova se si possono aggiungere tutte quelle prove nei giri» · in coda. La domanda "
 ]
 },
-"fable_leggeri": 2
+"fable_leggeri": 4
 }
