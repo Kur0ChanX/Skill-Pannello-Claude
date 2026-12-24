@@ -88,9 +88,9 @@ describe('il pannello montato', () => {
   test('ogni cosa si vede una volta sola, senza sigle, coi numeri giusti', async ($, on) => {
     const ui = await apriPannello($, mondo(on))
     expect(await cE(ui, /^3 cose ti aspettano$/)).toBe(1)
-    expect(await cE(ui, /^Disattivare una persona: cosa succede ai suoi ordini\?$/)).toBe(1)
+    expect(await cE(ui, /^Disattivare una persona: cosa succede ai suoi ordini\?\s↗$/)).toBe(1)
     expect(await cE(ui, /DOMANDE|B38|B7\b/)).toBe(0)
-    expect(await cE(ui, /^Video r4 · ferma$/)).toBe(1)
+    expect(await cE(ui, /^Video r4 · ferma\s↗$/)).toBe(1)
     expect(await cE(ui, /^(Adesso|Ti chiedono|Al lavoro)$/)).toBe(3)
   })
   test('il titolo di ogni riga è un link alla sua chat (C20, 22/12: «le domande cliccabili»)', async ($, on) => {
@@ -164,6 +164,18 @@ describe('il pannello montato', () => {
     await premi(ui, /^Più tardi: 1$/)
     expect(await cE(ui, /^Installo qui/)).toBe(1)
   })
+  // Foto di Mario 24/12 18:48: sul PC le scritte dall'8° livello in giù non si vedevano (righe e 4 riquadri vuoti). Il banco non dipinge:
+  // qui si conta l'albero che parte verso l'app. Il pezzo più profondo che si vedeva nella foto sta al 7°.
+  test('niente oltre il 7° livello: né chiuso, né con riga, casella e «Cerca» aperti', async ($, on) => {
+    const ui = await apriPannello($, mondo(on))
+    const troppo = (n: any, livello = 1): string[] => typeof n !== 'object' || n === null ? [] : [...(livello > 7 ? [`${livello} ${n.type} ${n.props?.key ?? ''}`] : []), ...(n.children ?? []).flatMap((f: any) => troppo(f, livello + 1))]
+    const guarda = async (dove: string) => expect([dove, ...troppo(await ui.drawn())]).toEqual([dove])
+    await guarda('chiuso')
+    await premi(ui, /^Rispondi: Disattivare/); await guarda('riga aperta')
+    await premi(ui, /^Più tardi$/); await guarda('scelte del rinvio')
+    await premi(ui, /^4 ore$/); await premi(ui, /^Più tardi: \d/); await guarda('casella aperta')
+    await premi(ui, /^Cerca fra/); await guarda('Cerca aperto')
+  })
   test('niente da fare: lo dice, senza corsie vuote', async ($, on) => {
     const ui = await apriPannello($, mondo(on, []))
     expect(await cE(ui, /^Niente ti aspetta$/)).toBe(1)
@@ -173,9 +185,9 @@ describe('il pannello montato', () => {
     const tante = Array.from({ length: 80 }, (_, i): Finta => ({ id: `session_t${i}`, repo: 'RVC', title: `🛎️ 🟡 Alfa${String.fromCharCode(97 + Math.floor(i / 26), 97 + (i % 26))} r1 ❓1 · x`, status_bucket: 'SESSION_STATUS_BUCKET_COMPLETED', min: 10 + i, testo: `❓ **DOMANDE**\n**DOMANDA B${100 + i} · Domanda numero ${i}?**\n1 · Sì\n2 · No` }))
     const ui = await apriPannello($, mondo(on, tante))
     expect(await cE(ui, /^80 cose ti aspettano$/)).toBe(1)
-    expect(await cE(ui, /^Domanda numero \d+\?$/)).toBe(6)
+    expect(await cE(ui, /^Domanda numero \d+\?\s↗$/)).toBe(6)
     await premi(ui, /^Mostra tutte \(80\)$/)
-    expect(await cE(ui, /^Domanda numero \d+\?$/)).toBe(60)
+    expect(await cE(ui, /^Domanda numero \d+\?\s↗$/)).toBe(60)
     expect(await cE(ui, /altre 20/)).toBe(1)
   })
   test('titolo lunghissimo: due righe da chiuso, intero da aperto', async ($, on) => {
