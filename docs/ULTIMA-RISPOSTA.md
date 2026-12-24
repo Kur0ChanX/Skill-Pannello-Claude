@@ -1,11 +1,11 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 03:38 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+✅ FATTO
+- **Il rimedio del ponte è arrivato e l'ho verificato io**, in una copia, sul registro vero di questa chat.
+  - Sul caso del riassunto 78 ora dà come ultima richiesta «b451 1», quella giusta.
+  - Aggiunge una riga che dice fin dove arriva il riassunto e fin dove la chat ha lavorato dopo.
+  - Ogni pezzo del ponte esce in meno di mezzo secondo; prima arrivava a 24 secondi, col tetto a 30.
+  - Le tre prove del ponte sono verdi, zero errori.
+- **Proposta pronta** in `proposte/in-attesa/2026-12-24-C24-ponte-nuovo.md`. Non è nel kit: entra solo col tuo sì.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
-
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+Il giro completo delle prove col …
