@@ -3,7 +3,7 @@
 ## Cosa c'era su main (provato)
 - 24/12 11:19: spinta diretta su `main`, commit f9229e1a e 19190f0c («sessioni v0.11.1»), non partita da questa chat. Dentro: pannello 0.11.0 + 3 righe in `destinatario()` + numero; `ambiente/avvio.sh` col testo di prima del 21/12 («passaggio di consegne»); `.claude-plugin/marketplace.json` su una riga. La fonte scritta in quel file: «Kur0ChanX/strumenti-claude».
 - Il robot l'aveva mandata nel repo pubblico: letto 0.11.1 (commit 6540c42a) subito prima dell'unione.
-- Ipotesi forte, non ancora chiesta: la chat «Stato Avanzamento Progetti».
+- CONFERMATO da lei il 24/12 18:48: spinta della chat «Stato Avanzamento Progetti» con `tools/pubblica.sh` di `Kur0ChanX/strumenti-claude`, che ha una sua copia vecchia di `sessioni/` e di `ambiente/avvio.sh`. Causa vera: due copie della stessa fonte. Ora lo script scarica prima `main` e si rifiuta se la versione pubblicata è più nuova (provato da lei contro la 0.13.1).
 
 ## Cosa è stato pubblicato
 - Ramo `claude/nifty-mendel-9r3a4n` = `main` (99805fdd) + 4 commit: 6b07cb5a (albero della 0.13.0 approvata, ca52ac76: su `sessioni/` differenza zero, resta solo la correzione di `pulisci-scorte.yml`), 46dc511b (0.13.1: le 3 righe + numero), 4a29b81a (puntatore → 46dc511b), 136d20fe (blocco nel robot).
