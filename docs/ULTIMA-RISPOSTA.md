@@ -1,11 +1,8 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 02:24 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+Ho capito: «b451 1» = sì, correggo le prove perché non lascino più cartelle in giro. Voce presa nel modo «da solo»: «Fai adesso il lavoro impegnativo con fable».
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
-
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+✅ FATTO
+- **Disco liberato**: da 4,4 a 26 GB liberi. Le prove lasciavano le loro **cartelle temporanee** (cartelle di lavoro che dopo non servono, es. la copia finta di un progetto) e nessuno le toglieva.
+- **Cosa cambia da ora**: ogni giro di prove lavora in una cartella sola e la toglie alla fine, anche se viene fermato. Prima di partire toglie anche quelle vecchie di oltre un giorno.
+- **Prova**: la prova nuova era rossa prima e …
