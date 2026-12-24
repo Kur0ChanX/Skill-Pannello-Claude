@@ -1,0 +1,6 @@
+❓ DOMANDE
+DOMANDA B465
+📌 Di cosa parliamo: il pannello Sessioni 0.13.1 è nel negozio. Ora la stessa correzione va riportata nel ramo di lavoro, dove ci sono le correzioni del pannello del 22/12 non ancora pubblicate. Git non ci riesce da solo: le due versioni hanno cambiato lo stesso punto del file (un **conflitto**: due modifiche diverse sulla stessa riga, come due persone che correggono la stessa frase). La regola del kit dice che coi conflitti mi fermo e lo chiedo a te.
+1 · Tengo tutte e due le modifiche: la riga del ramo di lavoro (le chat archiviate non compaiono più) e sotto le 5 righe nuove della correzione; poi rifaccio le prove del pannello (consiglio)
+2 · Lascio il ramo di lavoro com'è e riporto la correzione quando preparo la prossima versione del pannello
+💡 Consiglio: la 1, perché le due modifiche fanno cose diverse e servono tutte e due; con la 2 il ramo di lavoro resta indietro rispetto al negozio e il conflitto resta da sciogliere.

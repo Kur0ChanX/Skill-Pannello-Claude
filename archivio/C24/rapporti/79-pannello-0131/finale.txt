@@ -1,0 +1,18 @@
+register.tsx provato = quello della cartella, 3164bc51acf9af2e
+Testing the mod in /tmp/claude-0/s/221577547265/scratchpad/pannello-0131/d-finale
+
+hooks/destinatario.test.tsx:
+(pass) destinatario 0.13.1 > a1 senza progetto, chat conosciuta di A: ultima della catena in A [84.50ms]
+(pass) destinatario 0.13.1 > a2 senza progetto, chat conosciuta di B: ultima della catena in B [54.98ms]
+(pass) destinatario 0.13.1 > b1 senza progetto, chat sconosciuta, con la catena: nessuno [50.86ms]
+(pass) destinatario 0.13.1 > b2 senza progetto, chat sconosciuta, senza catena: nessuno [51.99ms]
+(pass) destinatario 0.13.1 > c1 progetto scritto: come prima, ultima della catena di quel progetto [50.84ms]
+(pass) destinatario 0.13.1 > c2 progetto scritto e chat sconosciuta: come prima (la catena; senza catena la chat scritta) [45.82ms]
+(pass) destinatario 0.13.1 > d1 senza progetto e senza chat: come prima, il numero più alto della catena [47.53ms]
+(pass) destinatario 0.13.1 > d2 senza progetto e senza chat, solo il titolo o niente: come prima [53.16ms]
+(pass) destinatario 0.13.1 > e senza progetto, chat conosciuta senza catena o per l'origine: la chat scritta [48.80ms]
+
+ 9 pass
+ 0 fail
+Ran 9 tests across 1 file. [0.59s]
+uscita 0

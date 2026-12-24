@@ -1,0 +1,30 @@
+register.tsx provato = quello della cartella, b0ef4c488208f019
+Testing the mod in /tmp/claude-0/s/221577547265/scratchpad/pannello-0131/p0130
+
+hooks/destinatario.test.tsx:
+(fail) destinatario 0.13.0 > a1 senza progetto, chat conosciuta di A: ultima della catena in A [77.66ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: "session_aaaaaaaa05"
+  Received: "session_bbbbbbbb09"
+(pass) destinatario 0.13.0 > a2 senza progetto, chat conosciuta di B: ultima della catena in B [47.92ms]
+(fail) destinatario 0.13.0 > b1 senza progetto, chat sconosciuta, con la catena: nessuno [47.79ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: null
+  Received: "session_bbbbbbbb09"
+(fail) destinatario 0.13.0 > b2 senza progetto, chat sconosciuta, senza catena: nessuno [46.55ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: null
+  Received: "session_cccccccc01"
+(pass) destinatario 0.13.0 > c1 progetto scritto: come prima, ultima della catena di quel progetto [44.15ms]
+(pass) destinatario 0.13.0 > c2 progetto scritto e chat sconosciuta: come prima (la catena; senza catena la chat scritta) [64.92ms]
+(pass) destinatario 0.13.0 > d1 senza progetto e senza chat: come prima, il numero più alto della catena [50.23ms]
+(pass) destinatario 0.13.0 > d2 senza progetto e senza chat, solo il titolo o niente: come prima [45.61ms]
+(pass) destinatario 0.13.0 > e senza progetto, chat conosciuta senza catena o per l'origine: la chat scritta [47.49ms]
+
+ 6 pass
+ 3 fail
+Ran 9 tests across 1 file. [0.57s]
+uscita 1
