@@ -1,11 +1,8 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 07:01 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+Voce presa: **il lavoro impegnativo con Fable**, pezzo dell'avviso che in RVC tornava a ogni turno.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
+**Non era un difetto del controllo: mancava un'uscita nel testo dell'avviso.** La correzione è una riga di testo, pronta come proposta; nel ramo non è entrato niente.
 
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+- **Cosa succedeva**: in RVC un lavoro finito resta apposta al suo posto finché una chat aperta lo usa. L'avviso offriva solo «spostalo» o «rimetti la voce». Nessuna delle due andava bene, quindi tornava sempre.
+- **L'uscita giusta c'era già**: una riga nel Da fare che dice «finito, si sposta quando chiude quella chat» spegne …
