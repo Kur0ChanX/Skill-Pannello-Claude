@@ -2795,60 +2795,58 @@ export const register: Register = on => {
         {quadro}
         <Box key="chat" flexDirection="column" gap="sm">
           {tasto('sez-chat', tutteAperte ? 'Chiudi l\'elenco delle chat' : `Cerca fra ${lista.length} chat`, () => update($, sezioni, x => ({ ...x, tutte: !tutteAperte })).then(() => update($, cerca, x => (tutteAperte ? '' : x))))}
-          {tutteAperte ? (
-            <Box key="chat-dentro" flexDirection="column" gap="sm">
-              <Input
-                key="cerca"
-                placeholder="Cerca nei titoli…"
-                value={parola}
-                submitLabel="cerca"
-                onInput={t => void update($, cerca, () => t)}
-                onSubmit={t => void update($, cerca, () => t)}
-              />
-              <Box flexDirection="row" flexWrap="wrap" gap="sm" alignItems="center">
-                {parola ? tasto('cerca-via', 'Togli ricerca', () => update($, cerca, () => '')) : null}
-                {quanteChiuse > 0 || mostraChiuse ? tasto('chiuse', mostraChiuse ? 'Nascondi chiuse' : `Mostra chiuse · ${quanteChiuse}`, () => update($, conChiuse, x => !x)) : null}
-                {nomiCatene.length > 1 ? [
-                  tasto('c-tutte', `Tutte · ${lista.length}`, () => update($, vista, () => ({ progetto: scelto, catena: '', pagina: 0 })), sceltaCatena === ''),
-                  ...nomiCatene.slice(0, CATENE_TASTI).map(c => tasto('c-' + c, `${c} · ${conti.get(c)}`, () => update($, vista, () => ({ progetto: scelto, catena: c, pagina: 0 })), c === sceltaCatena)),
-                ] : null}
-                {nomiCatene.length > CATENE_TASTI ? (
-                  <Select
-                    key="c-altre"
-                    label="Altre catene"
-                    value={nomiCatene.slice(CATENE_TASTI).includes(sceltaCatena) ? sceltaCatena : ''}
-                    options={[
-                      { value: '', label: `scegli (${nomiCatene.length - CATENE_TASTI})` },
-                      ...[...nomiCatene.slice(CATENE_TASTI)].sort((a, b) => a.localeCompare(b)).map(c => ({ value: c, label: `${c} · ${conti.get(c)}` })),
-                    ]}
-                    onSelect={c => void update($, vista, () => ({ progetto: scelto, catena: c, pagina: 0 }))}
-                  />
-                ) : null}
+          {tutteAperte ? [ // una lista, non una scatola: un livello in meno (vedi «Livelli» in disegno.tsx)
+            <Input
+              key="cerca"
+              placeholder="Cerca nei titoli…"
+              value={parola}
+              submitLabel="cerca"
+              onInput={t => void update($, cerca, () => t)}
+              onSubmit={t => void update($, cerca, () => t)}
+            />,
+            <Box key="filtri" flexDirection="row" flexWrap="wrap" gap="sm" alignItems="center">
+              {parola ? tasto('cerca-via', 'Togli ricerca', () => update($, cerca, () => '')) : null}
+              {quanteChiuse > 0 || mostraChiuse ? tasto('chiuse', mostraChiuse ? 'Nascondi chiuse' : `Mostra chiuse · ${quanteChiuse}`, () => update($, conChiuse, x => !x)) : null}
+              {nomiCatene.length > 1 ? [
+                tasto('c-tutte', `Tutte · ${lista.length}`, () => update($, vista, () => ({ progetto: scelto, catena: '', pagina: 0 })), sceltaCatena === ''),
+                ...nomiCatene.slice(0, CATENE_TASTI).map(c => tasto('c-' + c, `${c} · ${conti.get(c)}`, () => update($, vista, () => ({ progetto: scelto, catena: c, pagina: 0 })), c === sceltaCatena)),
+              ] : null}
+              {nomiCatene.length > CATENE_TASTI ? (
+                <Select
+                  key="c-altre"
+                  label="Altre catene"
+                  value={nomiCatene.slice(CATENE_TASTI).includes(sceltaCatena) ? sceltaCatena : ''}
+                  options={[
+                    { value: '', label: `scegli (${nomiCatene.length - CATENE_TASTI})` },
+                    ...[...nomiCatene.slice(CATENE_TASTI)].sort((a, b) => a.localeCompare(b)).map(c => ({ value: c, label: `${c} · ${conti.get(c)}` })),
+                  ]}
+                  onSelect={c => void update($, vista, () => ({ progetto: scelto, catena: c, pagina: 0 }))}
+                />
+              ) : null}
+            </Box>,
+            fissateOra.length > 0 ? (
+              <Box key="fissate" flexDirection="column" gap="xs">
+                <Text color={C.bianco} weight="semibold">Fissate</Text>
+                {fissateOra.map(s => riga(s, 'p-'))}
               </Box>
-              {fissateOra.length > 0 ? (
-                <Box key="fissate" flexDirection="column" gap="xs">
-                  <Text color={C.bianco} weight="semibold">Fissate</Text>
-                  {fissateOra.map(s => riga(s, 'p-'))}
-                </Box>
-              ) : null}
-              {mostrate.length === 0 ? nota('Nessuna chat trovata.', 'vuoto') : (
-                <Box key="elenco" flexDirection="column" gap="xs">
-                  {pezzo.flatMap((s, i) => {
-                    const g = periodo(s.creata, adesso)
+            ) : null,
+            mostrate.length === 0 ? nota('Nessuna chat trovata.', 'vuoto') : (
+              <Box key="elenco" flexDirection="column" gap="xs">
+                {pezzo.flatMap((s, i) => {
+                  const g = periodo(s.creata, adesso)
 
-                    return i === 0 || periodo(pezzo[i - 1]!.creata, adesso) !== g ? [nota(g, 'g-' + s.id), riga(s, 't-')] : [riga(s, 't-')]
-                  })}
-                </Box>
-              )}
-              {pagine > 1 ? (
-                <Box key="pagine" flexDirection="row" gap="sm" alignItems="center">
-                  {tasto('piu-nuove', 'Più nuove', () => update($, vista, () => ({ progetto: scelto, catena: sceltaCatena, pagina: Math.max(0, p - 1) })))}
-                  {nota(`pagina ${p + 1} di ${pagine}`)}
-                  {tasto('piu-vecchie', 'Più vecchie', () => update($, vista, () => ({ progetto: scelto, catena: sceltaCatena, pagina: Math.min(pagine - 1, p + 1) })))}
-                </Box>
-              ) : null}
-            </Box>
-          ) : null}
+                  return i === 0 || periodo(pezzo[i - 1]!.creata, adesso) !== g ? [nota(g, 'g-' + s.id), riga(s, 't-')] : [riga(s, 't-')]
+                })}
+              </Box>
+            ),
+            pagine > 1 ? (
+              <Box key="pagine" flexDirection="row" gap="sm" alignItems="center">
+                {tasto('piu-nuove', 'Più nuove', () => update($, vista, () => ({ progetto: scelto, catena: sceltaCatena, pagina: Math.max(0, p - 1) })))}
+                {nota(`pagina ${p + 1} di ${pagine}`)}
+                {tasto('piu-vecchie', 'Più vecchie', () => update($, vista, () => ({ progetto: scelto, catena: sceltaCatena, pagina: Math.min(pagine - 1, p + 1) })))}
+              </Box>
+            ) : null,
+          ] : null}
         </Box>
         <Box key="piede" flexDirection="row" flexWrap="wrap" gap="sm" alignItems="center" justifyContent="space-between">
           <Text color={nonLegge ? STATI.warning : C.chiara} size="footnote">{testoStato || 'Carico…'}</Text>
