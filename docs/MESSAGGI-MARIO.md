@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-23 10:21 · 01WTjqUtM4X1
-metti in coda delle cose da fare se è ottimizzato al massimo la regola che quando metto Fable in qualsiasi tipo di impegno lui ragiona, fa tutto il piano che Opus non può fare, tipo ragionamento, correzioni che Opus non può fare. Cioè inizialmente si studia quello che può fare solo lui con la sua potenza, lavora al meglio tutto ciò che Opus non può fare o magari fa male, non riesce, e poi la cosa importante è che dà il compito a Opus di fare le cose più semplici, quello che non ha bisogno di Fable. Quindi si ferma Fable e dice magari passa a Opus, oppure passa direttamente a Opus se puoi farlo. Scegli tu. Perché voglio fare questo? Perché non voglio far fare a Fable dei compiti semplici che può fare un altro motore consumando menu token. Ecco, controlla se si potrebbero creare dei problemi, dei conflitti, insomma, se può andare bene come regola. È una regola molto molto importante.
-
 ## 2026-12-23 10:45 · 01WTjqUtM4X1
 b441 1  b440 foto  allegata  b439 1 controllati se ci sono buchi e ottimizzata
 
@@ -123,3 +120,6 @@ poi perché non ti sei accorto tu con tutti i check controlli test che abbiamo f
 
 ## 2026-12-24 11:40 · 01WTjqUtM4X1
 sì metti nel kit anche la correzione della pulizia notturna
+
+## 2026-12-24 12:14 · 01WTjqUtM4X1
+prova
