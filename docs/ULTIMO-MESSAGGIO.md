@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (24/12/2026 12:31 ora italiana)
+# Ultimo messaggio di Mario (24/12/2026 13:15 ora italiana)
 
-(foto o file senza parole)
+poi visto che ci siamo continua a fare domande intelligenti pensale bene accuratamente da mandare in quella chat per vedere se funziona il tutto
