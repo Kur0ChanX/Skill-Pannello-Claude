@@ -1,7 +1,11 @@
-# Ultima risposta di Claude (25/12/2026 00:38 ora italiana)
+# Ultima risposta di Claude (25/12/2026 00:49 ora italiana)
 
-Chiuso il difetto che faceva fallire una prova del kit ogni sera dalle 23:20. Resta aperto quello delle prove rosse a computer carico: dare più tempo non basta, cambio metodo. Adesso sto provando come far entrare il 128 in RVC.
+Il Kit 128 adesso è installato in RVC (00:42). Resta la prova 3: mandami la foto della chat «Prova r2» prima di rispondere alla sua domanda B472, poi ti do la prova 2, che ora si può fare.
 
-📮 Domande aperte: 5 · quando mi fermo: B470, B469, B468, B463, B432
+Per il Kit 130 ho pronte due correzioni, provate qui ma non ancora in un progetto vero:
+- **Installazione:** il kit entra anche a computer occupato, e una prova rossa per caso non lo ferma più.
+- **Domande:** un semplice avviso sul numero non blocca più le domande delle chat. Il difetto l'ha trovato «Prova r2».
 
-⚙️ Motore: resta com'è
+Intanto girano le altre prove del 130.
+
+📮 Domande aperte: 5 · quando mi fermo: B470, B469, …
