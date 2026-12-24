@@ -1,0 +1,9 @@
+I senza ordine → prima riga: 🔁 DOMANDA B9077 | fermate: nessuna
+I dopo «vai avanti da solo» → prima riga: 🔁 DOMANDA B9077 | fermate: nessuna
+H due nuove + una vecchia: prima ['1', '2'] seconda ['21', '22'] fondo (vecchia) ['31', '32']
+H fermate: nessuna
+H dopo «21» la chat riceve qualcosa sulla domanda? False
+I dopo «vai avanti da solo» e una richiesta → prima riga: 🔁 DOMANDA B9077 | fermate: nessuna
+H dopo «21», tolta la seconda, nel fondo: ['B464', 'B463'] ['1', '2', '21', '22'] | titolo 🧩 📒 Giro Finto r22 ❓2 · domanda B465 | B: prima 464 seconda 465 vecchia 463
+I dopo «ferma» → prima riga: 🔁 DOMANDA B9077 | fermate: nessuna
+H chiusura: ["domande senza la riga in «Aspetta Mario» e senza una risposta di Mario: B460, B465. Mai fatta a Mario → falla, o scrivi in una voce di Da fare il suo file (docs/domande/B<n>.txt) e quando tocca. Fatta → cerca la risposta (tools/cerca-chat.py B<n>): c'è → «B<n>"]
