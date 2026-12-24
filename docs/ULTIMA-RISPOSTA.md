@@ -1,11 +1,7 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 02:32 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+La chat di RVC mi ha segnalato tre difetti del kit, con le prove. Il più serio: nel kit di oggi il ponte, dopo un riassunto, può indicare come ultima richiesta una tua frase di due giorni prima.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
-
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+- **Ponte che cita la richiesta vecchia**: ho controllato nel codice, il difetto c'è. Nel ponte nuovo è già corretto e le sue prove sono verdi nella mia copia. Sul registro di RVC non è ancora provato: glielo faccio provare quando esce il Kit 126, che per questo diventa più urgente.
+- **Cartelle lasciate dalle prove**: è la correzione fatta stanotte, esce col Kit 126.
+- **Kit che si annullava da …
