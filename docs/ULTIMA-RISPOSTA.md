@@ -1,11 +1,9 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 08:00 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+La correzione del cancello è pronta come proposta, provata in una copia: nel kit non è entrata, aspetta il tuo sì (voce presa: «prova se si possono aggiungere tutte quelle prove nei giri»).
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
+- **Prima**: con il controllo di oggi, 3 casi nuovi di prova risultano rossi (il difetto).
+- **Dopo**: 20 casi verdi su 20, e il pezzo «uscita del kit» del giro torna tutto verde.
+- **In corso**: il giro completo di tutte le prove con la correzione dentro, in sottofondo nella copia, partito alle 08:00. Quando finisce ti scrivo l'esito e la domanda per il sì.
 
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+**🔁 ANCORA APERTA · B452 · stanotte ho …
