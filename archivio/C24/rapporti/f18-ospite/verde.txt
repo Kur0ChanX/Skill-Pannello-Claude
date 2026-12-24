@@ -1,0 +1,66 @@
+== ARRIVA · difetto: 1 promesse · prove lanciate: 1 · qui ora Kit 901 (RESTA IL NUOVO) · 7 s
+   commit: Kit 901 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta 01d6853a
+   alla chat: KIT 901 installato da solo dall'hook (0 file, prove del kit verdi; commit locale 951f5d7: parte col tuo prossimo push). A Mario una riga in «✅ FATTO». DA SISTEMARE in questo progetto (file suoi, il kit resta), poi una riga a Mario:
+- docs/DA-FARE.md: C312: con 👁 servono «Lo vedi: <dove la vede Mario> · prova: <foto o lettura>» · tutte: python3 -I .claude/hooks/promesse.py --controlla
+   seconda voce: (muta)
+== ARRIVA · difetto: 3 registri · prove lanciate: 1 · qui ora Kit 901 (RESTA IL NUOVO) · 12 s
+   commit: Kit 901 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta 3b596dd3
+   alla chat: KIT 901 installato da solo dall'hook (0 file, prove del kit verdi; commit locale 918d44e: parte col tuo prossimo push). A Mario una riga in «✅ FATTO». DA SISTEMARE in questo progetto (file suoi, il kit resta), poi una riga a Mario:
+- docs/MESSAGGI-MARIO.md: la testata «## 2026-11-09 22:07 ·» non si legge come messaggio: scrivila «## AAAA-MM-GG HH:MM · <sessione>»
+   seconda voce: (muta)
+== ARRIVA · difetto: 4 pulisci-scorte · prove lanciate: 1 · qui ora Kit 901 (RESTA IL NUOVO) · 12 s
+   commit: Kit 901 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta 3b596dd3
+   alla chat: KIT 901 installato da solo dall'hook (0 file, prove del kit verdi; commit locale 0f75684: parte col tuo prossimo push). A Mario una riga in «✅ FATTO». DA SISTEMARE in questo progetto (file suoi, il kit resta), poi una riga a Mario:
+- .github/workflows/pulisci-scorte.yml: manca il passo «archivio del ramo» che aspetta e rifà: rimettilo dal modello del kit (python3 -I tools/scarica-kit.py --leggi casa/modelli/.github/workflows/pulisci-scorte.yml.modello)
+   seconda voce: (muta)
+== ARRIVA · difetto: 5 workflow · prove lanciate: 1 · qui ora Kit 901 (RESTA IL NUOVO) · 2 s
+   commit: Kit 901 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta c6950138
+   alla chat: KIT 901 installato da solo dall'hook (0 file, prove del kit verdi; commit locale 1bda005: parte col tuo prossimo push). A Mario una riga in «✅ FATTO». DA SISTEMARE in questo progetto (file suoi, il kit resta), poi una riga a Mario:
+- .github/workflows/rilascio.yml: chiavi di push note {'tags'} · giri-fermi.py qui può sbagliare: correggi il file o, se è giusto, dillo alla casa del kit
+   seconda voce: (muta)
+== ARRIVA · difetto: 6 prove.yml · prove lanciate: 1 · qui ora Kit 901 (RESTA IL NUOVO) · 1 s
+   commit: Kit 901 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta c2e6646d
+   alla chat: KIT 901 installato da solo dall'hook (0 file, prove del kit verdi; commit locale ba8d6d9: parte col tuo prossimo push). A Mario una riga in «✅ FATTO». DA SISTEMARE in questo progetto (file suoi, il kit resta), poi una riga a Mario:
+- .github/workflows/prove.yml: manca il lavoro «prove»: scegli-giro.py non trova l'ultimo giro verde; chiama «prove» il lavoro che fa girare le prove
+   seconda voce: (muta)
+== ARRIVA · difetto: 7 lavoro · prove lanciate: 1 · qui ora Kit 901 (RESTA IL NUOVO) · 6 s
+   commit: Kit 901 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta 310c303e
+   alla chat: KIT 901 installato da solo dall'hook (0 file, prove del kit verdi; commit locale 9ad5bbf: parte col tuo prossimo push). A Mario una riga in «✅ FATTO».
+   seconda voce: (muta)
+== ARRIVA · difetto: 8 eslint · prove lanciate: 1 · qui ora Kit 901 (RESTA IL NUOVO) · 1 s
+   commit: Kit 901 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta 75c8f7e3
+   alla chat: KIT 901 installato da solo dall'hook (0 file, prove del kit verdi; commit locale 1a6f68a: parte col tuo prossimo push). A Mario una riga in «✅ FATTO».
+   seconda voce: (muta)
+
+##### TRANSITO: ospite col kit VECCHIO (kit-aggiorna.py di oggi), kit nuovo corretto
+== TRANSITO · difetto: 6 prove.yml · prove lanciate: 1 · qui ora Kit 901 (RESTA IL NUOVO) · 1 s
+   commit: Kit 901 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta c2e6646d
+   alla chat: KIT 901 installato da solo dall'hook (3 file, prove del kit verdi; commit locale 417db01: parte col tuo prossimo push). A Mario una riga in «✅ FATTO».
+   seconda voce: (muta)
+##### CASA: i difetti in una copia della casa col codice corretto
+== CASA · 1 promesse · test-promesse.py · uscita 1
+   FALLITA: docs/DA-FARE.md vero · PROMESSE: C312: con 👁 servono «Lo vedi: <dove la vede Mario> · prova: <foto o lettura>»
+== CASA · 3 registri · test-archivio-messaggi.py · uscita 1
+   FALLITA: docs/MESSAGGI-MARIO.md: 1 testate = 0 voci
+== CASA · 4 pulisci-scorte · test-archivio-messaggi.py · uscita 1
+   FALLITA: L4: il passo aspetta (5-24 s a caso) prima di rifare
+== CASA · 5 workflow · test-giri-fermi.py · uscita 1
+   ROSSO: 1 prove fallite
+== CASA · 6 prove.yml · test-scegli-giro.py · uscita 1
+   ROSSO prove.yml ha ancora il lavoro «prove»: False invece di True
+== CASA · 7 lavoro · test-lavoro.py · uscita 0
+   ok   riga: sopra le righe finali «PUNTO ESATTO» / «PROSSIMO PASSO» scritte a mano (forma di C13 e C14)
+== CASA · 8 eslint · test-controlla-js.py · uscita 0
+   OK: 18 controlli dell'hook controlla-js passati
+##### 2 e 9 (aggiunti dopo)
+== ARRIVA · difetto: 2 bacheca · prove lanciate: 1 · qui ora Kit 901 (RESTA IL NUOVO) · 129 s
+   commit: Kit 901 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta a1a40525
+   alla chat: KIT 901 installato da solo dall'hook (0 file, prove del kit verdi; commit locale 776920a: parte col tuo prossimo push). A Mario una riga in «✅ FATTO».
+   seconda voce: (muta)
+== ARRIVA · difetto: 9 tetti · prove lanciate: 1 · qui ora Kit 901 (RESTA IL NUOVO) · 1 s
+   commit: Kit 901 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta dceb3dc1
+   alla chat: KIT 901 installato da solo dall'hook (0 file, prove del kit verdi; commit locale 59ec57f: parte col tuo prossimo push). A Mario una riga in «✅ FATTO». DA SISTEMARE in questo progetto (file suoi, il kit resta), poi una riga a Mario:
+- CLAUDE.md: ~5564 token stimati, tetto 1000: accorcia o sposta il «come» in una skill
+   seconda voce: (muta)
+== CASA · 9 tetti · test-tetti.py · uscita 1
+   FALLITA: CLAUDE.md ha ~5672 token stimati, tetto 1000: accorcia o sposta il «come» in una skill (nuova-regola)
