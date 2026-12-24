@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (24/12/2026 13:52 ora italiana)
+# Ultimo messaggio di Mario (24/12/2026 14:00 ora italiana)
 
-(foto o file senza parole)
+@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
