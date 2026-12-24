@@ -20,7 +20,7 @@ SI={
  'pagina-installa':('24/12/2026 10:00','vai avanti da solo ok a correggere le installazioni del kit è giusto ma prima pensiamo al kit se funziona il tutto al meglio','C17-f: la pagina per installare il kit in un progetto nuovo.',
    'PRIMO-MESSAGGIO test-primo-messaggio'),
 }
-if frase: SI['arrivo']=(quando,frase,'C24-t: il kit che torna indietro non tocca il lavoro della chat (domanda B458).','installa-kit kit-aggiorna giro-momento-arrivo test-giro-arrivo')
+if frase: SI['arrivo']=(quando,frase,'C24-t, C24 F3 e C19: il kit che torna indietro non tocca il lavoro della chat; chiavi nella scorta; foto lette (domanda B458).','installa-kit kit-aggiorna giro-momento-arrivo test-giro-arrivo scorta scorta-chiavi spreco-token')
 presi=set()
 for nome,(q,f,cosa,chiavi) in SI.items():
     righe=[]

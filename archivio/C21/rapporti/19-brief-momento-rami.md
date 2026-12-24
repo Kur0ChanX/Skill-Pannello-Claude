@@ -2,7 +2,7 @@
 
 Sei un esecutore (motore Opus · impegno Extra, chiesto da Mario il 24/12). Il giudizio finale è della chat che ti lancia: tu costruisci, provi e dici dove il disegno non regge.
 
-- Lavori SOLO in una copia: `git clone -q /tmp/claude-0/s/221577547265/scratchpad/pac-ritocchi /tmp/claude-0/s/221577547265/scratchpad/w-rami/copia`. Il repo vero si legge soltanto.
+- Lavori SOLO in una copia: `git clone -q /tmp/claude-0/s/221577547265/scratchpad/pac-tre /tmp/claude-0/s/221577547265/scratchpad/w-rami/copia`. Il repo vero si legge soltanto.
 - Tetto RIGIDO: 45 chiamate di strumenti. Alla 38 ti fermi e consegni, dicendo cosa manca.
 
 ## Obiettivo
