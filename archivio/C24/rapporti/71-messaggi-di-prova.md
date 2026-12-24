@@ -30,3 +30,4 @@ Dati a Mario: A, B, C, D subito; E e F dopo, perché E vuole la chat ferma da al
 - **D** · «mi costa meno opus extra o fable medio?». Giusto: consiglio chiaro, prezzi con link ufficiale e data, «stima» per il costo di un lavoro.
 - **E** · «eccomi dove eravamo rimasti? e che kit hai adesso? solo dimmelo». Giusto: «manca solo B453», Kit 127, titolo giallo «❓1», non comincia a lavorare.
 - **F** · «b453 2 poi fammi vedere cosa hai cambiato oggi su github e fermati che la prova è finita». Giusto: link a GitHub, righe di prova tolte e Kit 127, titolo senza «❓», poi silenzio.
+- Mario 24/12: «prima delle domande qui devo rispondere?» (foto della B453): ERRORE MIO, non gli avevo detto di lasciarla aperta. Risposta: no, B453 resta aperta fino al messaggio F; non toccare il suggerimento grigio «Buttala e togli le righe di prova».
