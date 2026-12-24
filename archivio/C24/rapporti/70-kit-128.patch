@@ -1,8 +1,28 @@
 diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
-index f712ace8..17312c38 100644
+index f712ace8..0e2c4816 100644
 --- a/.claude/hooks/avvio-check.py
 +++ b/.claude/hooks/avvio-check.py
-@@ -167,6 +167,13 @@ def diviso_da_copia_corta(ramo, remoto):
+@@ -58,6 +58,7 @@ TEMPO_MAX = 45
+ # fetch del ramo (prima 4 prove × 20 s + 19 s di attese = 99 s: l'hook veniva fermato e l'avviso si perdeva).
+ TEMPO_DURO = 75
+ TETTO_RIPARA = 40
++FETCH = 20  # secondi di un fetch del ramo dentro l'hook
+ # Risparmio 13 (10/11): l'hook è stato fermato a 90 s lo stesso (contenitore con il ramo di 6 giorni prima, 513 scorte su
+ # GitHub) e l'avviso intero si è perso: a TEMPO_HOOK secondi un allarme ferma il passo in corso e l'avviso esce con quello
+ # che c'è, cosa manca e come rifarlo. AVVIO_TEMPO_HOOK solo per le prove (tools/test-scorta.py).
+@@ -65,7 +66,11 @@ TEMPO_HOOK = max(1, int(os.environ.get("AVVIO_TEMPO_HOOK") or 80))
+ # E687: a mano tetti × 5 (coi tetti dell'hook finiva sempre sulle stesse scorte).
+ if os.environ.get("AVVIO_A_MANO") == "1":
+     TEMPO_MAX, TEMPO_DURO, TEMPO_HOOK = TEMPO_MAX * 5, TEMPO_DURO * 5, TEMPO_HOOK * 5
++if sys.argv[1:] == ["--ramo"]:  # C24-zd: a mano, dopo un avvio senza GitHub: un fetch lungo invece di tanti corti
++    FETCH, TETTO_RIPARA, TEMPO_DURO = 100, 110, 115
+ FASE = {"ora": ""}
++DA_RIFARE = "ramo-da-rifare"  # C24-zd: in .git, resta finché il ramo di lavoro non è arrivato; lo ricorda nota-turno.py a ogni messaggio
++CORTO = {"ramo": ""}  # C24-zd: ramo scaricato coi soli ultimi commit
+ NON_SALVATO = {"allineato": False}  # C19 T1bis P3: file non salvati ma HEAD = origin → le liste si stampano
+ 
+ 
+@@ -167,17 +172,44 @@ def diviso_da_copia_corta(ramo, remoto):
      return False, False
  
  
@@ -13,10 +33,65 @@ index f712ace8..17312c38 100644
 +    return next((r for r in ("main", "master") if ok("merge-base", "--is-ancestor", "HEAD", f"origin/{r}")), "")
 +
 +
++def nasce_corta(ramo):
++    """C24-zd: chat nuova che il ramo di lavoro non l'ha mai avuto: solo qui si può scaricarlo corto (altrove si taglierebbe una storia che c'è)."""
++    return not ok("rev-parse", "--verify", "-q", f"refs/heads/{ramo}") and not ok("rev-parse", "--verify", "-q", f"refs/remotes/origin/{ramo}")
++
++
++def scarica_corto(ramo):
++    """C24-zd (misura in RVC il 24/12: 44.967 commit, 61 s contro i 20 concessi, coi soli ultimi 50 bastano 2 s; ogni chat nuova restava sul
++    ramo suo col kit vecchio): gli ultimi 50 subito, il resto della storia in sottofondo a fine avvio (`allunga`)."""
++    if not run("fetch", "-q", "--depth=50", "origin", f"+refs/heads/{ramo}:refs/remotes/origin/{ramo}", timeout=resto(TETTO_RIPARA) - 1)[0]:
++        CORTO["ramo"] = ramo
++    return bool(CORTO["ramo"])
++
++
++def allunga():
++    """A fine avvio: la storia intera arriva da sola (serve a unire main e le scorte). Un guasto qui non toglie niente."""
++    if CORTO["ramo"]:
++        subprocess.Popen(["git", "fetch", "-q", "--unshallow", "origin", CORTO["ramo"]], cwd=CWD, stdin=subprocess.DEVNULL,
++                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
++
++
  def ripara():
      ramo, staccato = ramo_di_lavoro()
      if not ramo:
-@@ -201,10 +208,13 @@ def ripara():
+         return "ATTENZIONE: HEAD staccato e ramo di lavoro non trovato. Avvisa Mario, non lavorare."
+     remoto = f"origin/{ramo}"
+-    scaricato = False
++    scaricato, corta = False, nasce_corta(ramo)
+     for attesa in (0, 3, 6, 10):  # la rete può non essere pronta appena parte il contenitore
+         if resto(TETTO_RIPARA) - attesa < 5:  # C469 A9: tutte le prove dentro i 40 s
+             break
+         time.sleep(attesa)
+-        if run("fetch", "-q", "origin", ramo, timeout=min(20, resto(TETTO_RIPARA)))[0] == 0:
++        if run("fetch", "-q", "origin", ramo, timeout=min(FETCH // 2 if corta else FETCH, resto(TETTO_RIPARA)))[0] == 0:
+             scaricato = True
+             break
+         rc, c_e = run("ls-remote", "--heads", "origin", f"refs/heads/{ramo}", timeout=min(20, resto(TETTO_RIPARA)))
+@@ -185,8 +217,20 @@ def ripara():
+             if staccato:
+                 return f"ATTENZIONE: il ramo di lavoro {ramo} (.claude/ramo-di-lavoro.txt) su GitHub non c'è. Avvisa Mario, non lavorare."
+             return f"Ramo {ramo} non ancora su GitHub: nessuna riparazione necessaria."
++        if rc == 0 and corta and scarica_corto(ramo):  # la rete va: è la storia a essere troppo lunga per il tempo dell'avvio
++            scaricato = True
++            break
++    rifare = os.path.join(CWD or ".", ".git", DA_RIFARE)
+     if not scaricato:
+-        return f"ATTENZIONE: git fetch origin {ramo} fallito. Riprova a mano prima di lavorare."
++        try:
++            with open(rifare, "w", encoding="utf-8") as f:
++                f.write(ramo)
++        except OSError:
++            pass
++        return (f"ATTENZIONE: git fetch origin {ramo} fallito: i file di adesso (e il kit) possono essere vecchi. Prima di rispondere, anche "
++                "a una richiesta di una riga: python3 -I .claude/hooks/avvio-check.py --ramo")
++    if os.path.exists(rifare):
++        os.remove(rifare)
+     if not ok("rev-parse", "--verify", "-q", remoto):
+         return f"Ramo {ramo} non ancora su GitHub: nessuna riparazione necessaria."
+     if git("status", "--porcelain", "--untracked-files=no"):
+@@ -201,10 +245,13 @@ def ripara():
                      "chi l'ha scritto (git diff).")
          return (f"ATTENZIONE: lavoro non salvato ({elenco}) e ramo {ramo} non uguale a {remoto}: riparazione "
                  f"automatica saltata. Controlla {ramo} a mano.")
@@ -33,6 +108,64 @@ index f712ace8..17312c38 100644
      if ok("rev-parse", "--verify", "-q", f"refs/heads/{ramo}"):
          locale_indietro = ok("merge-base", "--is-ancestor", ramo, remoto)
          locale_avanti = ok("merge-base", "--is-ancestor", remoto, ramo)
+@@ -224,7 +271,8 @@ def ripara():
+                         + f"Fai a mano: git merge {remoto}, risolvi, commit, git push. Non lavorare prima.")
+             fatto.append(f"commit locali non spinti uniti a {remoto} con un merge normale: spingili subito (git push)")
+     if not ok("rev-parse", "--verify", "-q", f"refs/heads/{ramo}"):
+-        if not ok("checkout", "-q", "-b", ramo, "--track", remoto):
++        if not ok("checkout", "-q", "-b", ramo, "--track", remoto) and not (  # clone di un ramo solo: git non segue ciò che non è nell'elenco
++                ok("remote", "set-branches", "--add", "origin", ramo) and ok("checkout", "-q", "-b", ramo, "--track", remoto)):
+             return f"ATTENZIONE: git checkout -b {ramo} fallito. Avvisa Mario."
+         fatto.append(f"ramo {ramo} creato da {remoto}")
+     else:
+@@ -239,6 +287,9 @@ def ripara():
+         ok("branch", "-q", "--set-upstream-to", remoto, ramo)
+ 
+     stato = "allineato a GitHub" if git("rev-parse", "HEAD") == git("rev-parse", remoto) else f"avanti rispetto a {remoto} (commit da inviare)"
++    if CORTO["ramo"]:
++        fatto.append("storia lunga: scaricati gli ultimi 50 commit, il resto arriva da solo in un paio di minuti; nessun merge finché "
++                     "`git rev-parse --is-shallow-repository` non dice false")
+     dettagli = ("; ".join(fatto) + ". ") if fatto else ""
+     return f"Avvio: ramo {ramo} {stato}. {dettagli}Fetch e merge già fatti dall'hook: non rifarli."
+ 
+@@ -1349,6 +1400,11 @@ def tutte_aperte(voce=""):
+ 
+ if __name__ == "__main__":
+     sys.excepthook = guasto
++    if sys.argv[1:] == ["--ramo"]:  # C24-zd: GitHub non rispondeva all'avvio → solo il ramo, con più tempo; uscita 1 = non ancora
++        esito = ripara()
++        allunga()
++        print(esito + ("" if esito.startswith("ATTENZIONE") else " Rileggi CLAUDE.md e docs/kit-progetto/REGOLE.md: possono essere cambiati."))
++        sys.exit(1 if esito.startswith("ATTENZIONE") else 0)
+     if len(sys.argv) > 1 and sys.argv[1] == "--tutte":  # B358: tutte le cose di Mario aperte, o di un lavoro (--tutte C17)
+         uscita = tutte_aperte(sys.argv[2] if len(sys.argv) > 2 else "")
+         print(uscita)
+@@ -1397,10 +1453,15 @@ if __name__ == "__main__":
+         avvisi.append(pannello_vecchio())  # C6 20-2
+         avvisi.append(attributi_mancanti())  # C511 p.25
+         avvisi.append(controlli_rotti())  # B385
+-        avvisi.append(fase("scorte", controlla_scorta, mia))
++        if CORTO["ramo"]:  # C24-zd: senza la storia intera ogni scorta sembrerebbe lavoro non unito
++            avvisi.append("Scorte e altri rami NON controllati (la storia di git sta ancora arrivando): quando `git rev-parse --is-shallow-repository` "
++                          "dice false, AVVIO_A_MANO=1 python3 -I .claude/hooks/avvio-check.py < /dev/null")
++        else:
++            avvisi.append(fase("scorte", controlla_scorta, mia))
+         avvisi.append(segni_conflitto())  # E708 (Kit 81 di RVC, preso con C17 K4): dopo le scorte, che sono unioni
+         avvisi.append(manca_ramo())
+-        avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
++        if not CORTO["ramo"]:
++            avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
+         avvisi.append(fase("chat nuova", da_riprendere, mia))  # 21/12: sessione fuori da «## Catene» → riga «CHAT NUOVA»
+         # C469 fase 2 (rapporto 14 voce 6): riavvio del contenitore = scorta di questa sessione già su GitHub, o «resume».
+         # La conversazione c'è ancora: solo i dati di adesso, via le frasi fisse (~900 token a ogni riavvio).
+@@ -1467,6 +1528,7 @@ if __name__ == "__main__":
+                 os.remove(segno)
+             except OSError:
+                 pass
++    allunga()  # dopo tutto il resto: due fetch insieme si pesterebbero
+     print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart",
+                                              "additionalContext": " ".join(a for a in avvisi if a)}}))
+     sys.exit(0)
 diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
 index 73d25eac..d3bd55ed 100644
 --- a/.claude/hooks/domande-chiare.py
@@ -103,6 +236,41 @@ index 57ee4e7d..61826822 100644
          return 2
      return 0
  
+diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
+index 13c4585a..f9dcff29 100644
+--- a/.claude/hooks/nota-turno.py
++++ b/.claude/hooks/nota-turno.py
+@@ -17,7 +17,8 @@ Usi:
+                21/12 21:55, chat di RVC risvegliata da un'altra chat: ripeteva fatti e lista «Aspettano te» già scritti).
+   stop (Stop): ricorda il fondo già mostrato (.git/fondo-visto.json) e, se il messaggio ripete righe che Mario ha già
+                letto senza aver scritto in mezzo, scrive la nota. Non ferma mai.
+-  inizio (UserPromptSubmit): stampa le note di questa sessione e le toglie. Niente note: niente uscita.
++  inizio (UserPromptSubmit): stampa le note di questa sessione e le toglie; ricorda il ramo rimasto indietro all'avvio (C24-zd).
++                              Niente da dire: niente uscita.
+ Qualunque errore: silenzio, uscita 0. Prova: python3 -I tools/test-nota-turno.py
+ """
+ import difflib
+@@ -191,7 +192,20 @@ def stop(dati):
+     return 0
+ 
+ 
++def ramo_da_rifare():
++    """C24-zd (24/12, prova di Mario in RVC): all'avvio GitHub non rispondeva e la chat è rimasta sul ramo suo col kit vecchio. Il segno lo mette
++    e lo toglie avvio-check.py."""
++    try:
++        with open(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.git', 'ramo-da-rifare'), encoding='utf-8') as f:
++            ramo = f.read().strip()
++    except OSError:
++        return
++    print(f'ATTENZIONE ramo: all\'avvio GitHub non ha risposto e questa chat non è ancora su {ramo}: file e kit possono essere vecchi. '
++          'Prima di rispondere, anche a una richiesta di una riga: python3 -I .claude/hooks/avvio-check.py --ramo')
++
++
+ def inizio(dati):
++    ramo_da_rifare()
+     file = percorso()
+     if not file or not os.path.isfile(file):
+         return 0
 diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
 index a60a893e..2f7227ee 100644
 --- a/.claude/hooks/ponte-riassunto.py
@@ -243,6 +411,56 @@ index 56631ff8..ced68a4a 100644
    const T = { ...TOLLERANZE, ...(opz.tolleranze || {}) };
    const tutti = await page.evaluate(scansione, { zona: opz.zona || null, tolleranze: T, pixel: opz.pixel !== false });
    const lista = tutti.filter((p) => p.tipo === 'pixel');
+diff --git a/tools/domanda.py b/tools/domanda.py
+index fe9102c4..fee49954 100644
+--- a/tools/domanda.py
++++ b/tools/domanda.py
+@@ -112,6 +112,31 @@ def con_numero(blocco, n, decisiva, dc):
+     return blocco[:fine] + f'\n{parola}{segno}' + blocco[fine:]
+ 
+ 
++def posto_nel_messaggio(progetto, n, righe, nome, dc):
++    """→ 1, 2, 3: quante domande nuove di questa chat ci sono già da quando Mario ha scritto, più questa (escono nello stesso messaggio:
++    video di Mario del 24/12 da RVC, due domande con le stesse scelte «1 · 2 ·» e un «1» da solo non dice a quale risponde)."""
++    da, quante = dc.segno_mario(os.path.join(progetto, '.git')), 0
++    for r in righe:
++        m = RIGA_NUMERO.search(r) if da and r.startswith('- ') and f' {nome} ' in r.split('📮', 1)[0] else None
++        try:
++            quante += bool(m and int(m.group(1)) != n and os.path.getmtime(os.path.join(progetto, 'docs', 'domande', f'B{m.group(1)}.txt')) > da)
++        except OSError:
++            pass
++    return min(quante + 1, 3)
++
++
++def con_posto(blocco, posto, dc):
++    """→ il blocco con le scelte «21 · 22» (seconda) o «31 · 32» (terza), come tools/riproponi.py; anche nella riga 💡."""
++    if posto < 2:
++        return blocco
++    da = 0
++    for n, _ in scelte(blocco, dc):
++        m = dc.SCELTA(n).search(blocco, da)
++        blocco = blocco[:m.start()] + str(posto) + blocco[m.start():]
++        da = m.end() + 1
++    return re.sub(r'(?m)^(.*💡.*?\bla )(\d)\b', rf'\g<1>{posto}\g<2>', blocco)
++
++
+ def numero_scheda(progetto):
+     """PRENDE il numero con tools/numero-scheda.py (lo scrive in docs/misure/numeri-scheda/)."""
+     r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'numero-scheda.py'), progetto],
+@@ -279,8 +304,12 @@ def main():
+     print(f'Titolo: {nuovo}' if r.returncode == 0 and nuovo else f'Titolo: non pronto ({r.stderr.strip()[:160]})')
+     print(f'A mano: scheda B{n} nella pagina «Stato Avanzamento Progetti» (skill domande «Scheda della pagina»), set_session_title '
+           f'col titolo e notifica sul telefono, commit e push di {DA_FARE}, docs/misure/numeri-scheda/ e docs/domande/; poi il messaggio col blocco.')
++    posto = posto_nel_messaggio(progetto, n, righe[inizio + 1:], nome, dc)
++    if posto > 1:
++        print(f'Domanda n. {posto} dello stesso messaggio: scelte {posto}1 · {posto}2 …, un solo «❓ DOMANDE» in testa e in fondo la riga '
++              f'«Per rispondere basta il numero, anche più di uno: per esempio «1, {posto}1».»')
+     print('--- blocco da incollare ---')
+-    print(con_numero(blocco, n, decisiva, dc), end='')
++    print(con_posto(con_numero(blocco, n, decisiva, dc), posto, dc), end='')
+     return 0 if r.returncode == 0 and nuovo else 1
+ 
+ 
 diff --git a/tools/giro-momento-nascita.py b/tools/giro-momento-nascita.py
 index a17c1c49..bfb22aca 100644
 --- a/tools/giro-momento-nascita.py
@@ -315,10 +533,10 @@ index ef61dd65..fc4fa9e7 100644
  dall_ultimo = [("2026-11-10 19:55", "?", coperta[2])]
  controlla(am.senza_doppi_ultimo(dal_registro, dall_ultimo) == [],
 diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
-index d9a4332c..6812e921 100644
+index d9a4332c..d32c9667 100644
 --- a/tools/test-avvio-check.py
 +++ b/tools/test-avvio-check.py
-@@ -1053,6 +1053,22 @@ with tempfile.TemporaryDirectory() as tmp:
+@@ -1053,9 +1053,75 @@ with tempfile.TemporaryDirectory() as tmp:
      controlla(a21.manca_ramo() == "", "C21: il file c'è → silenzio")
      r = a21.ripara()
      controlla(r.startswith("ATTENZIONE: il ramo di lavoro claude/comune") and "su GitHub non c'è" in r, "C21: il ramo comune non è su GitHub → si ferma: " + r)
@@ -340,7 +558,102 @@ index d9a4332c..6812e921 100644
 +    controlla(a21.ripara().startswith("ATTENZIONE: il commit attuale") and ramo21() == "claude/nuovo", "C24-zc: lavoro su un altro ramo di GitHub, non main → si ferma")
      g21("remote", "set-url", "origin", os.path.join(tmp, "niente.git"))
      a21.TETTO_RIPARA = 8  # senza rete resta l'avviso di prima (qui con meno attese)
-     controlla(a21.ripara().startswith("ATTENZIONE: git fetch origin claude/comune fallito"), "C21: senza rete → l'avviso di sempre")
+-    controlla(a21.ripara().startswith("ATTENZIONE: git fetch origin claude/comune fallito"), "C21: senza rete → l'avviso di sempre")
++    r = a21.ripara()
++    controlla(r.startswith("ATTENZIONE: git fetch origin claude/comune fallito"), "C21: senza rete → l'avviso di sempre")
++    # C24-zd (24/12, prova di Mario in RVC): GitHub muto all'avvio → il segno resta, a ogni messaggio torna il comando; col comando passa al ramo
++    segno21 = os.path.join(qui, ".git", "ramo-da-rifare")
++    controlla(os.path.isfile(segno21) and "avvio-check.py --ramo" in r, "C24-zd: fetch fallito → segno e comando pronto")
++    amb21 = {**os.environ, "CLAUDE_PROJECT_DIR": qui}
++    hook21 = lambda nome, *a: subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(HOOK), nome), *a], input="{}", cwd=qui, env=amb21, capture_output=True, text=True)
++    nota = hook21("nota-turno.py", "inizio").stdout
++    controlla("claude/comune" in nota and "avvio-check.py --ramo" in nota, "C24-zd: al messaggio dopo lo ricorda: " + nota)
++    g21("remote", "set-url", "origin", fuori)
++    g21("checkout", "-q", "--detach", "origin/main")
++    r = hook21("avvio-check.py", "--ramo")
++    controlla(r.returncode == 0 and ramo21() == "claude/comune" and "Rileggi CLAUDE.md" in r.stdout, "C24-zd: --ramo passa al ramo di lavoro: " + r.stdout + r.stderr)
++    controlla(not os.path.exists(segno21) and hook21("nota-turno.py", "inizio").stdout == "", "C24-zd: arrivato → il segno sparisce e tace")
++    # E690, mai provata fino al 24/12 (C24-y): copia corta di git, il ramo è solo indietro ma sembra diviso → storia allungata, niente unioni finte
++    g21("checkout", "-q", "claude/comune")
++    g21("push", "-q", "origin", "claude/comune")
++    corta = os.path.join(tmp, "corta")
++    subprocess.run(["git", "clone", "-q", "--depth", "1", "--branch", "claude/comune", "file://" + fuori, corta], check=True)
++    for n in range(70):
++        g21("commit", "-q", "--allow-empty", "-m", str(n))
++    g21("push", "-q", "origin", "claude/comune")
++    subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "+claude/comune:refs/remotes/origin/claude/comune"], cwd=corta, check=True)
++    a21.CWD, a21.INIZIO, a21.TETTO_RIPARA = corta, time.time(), 40
++    r = a21.ripara()
++    punta = [subprocess.run(["git", "rev-parse", "HEAD"], cwd=d, capture_output=True, text=True).stdout for d in (qui, corta)]
++    controlla("copia corta di git allungata" in r and punta[0] == punta[1], "E690: copia corta → si allunga e si allinea: " + r)
++    # C24-zd: storia lunga (RVC: 61 s, l'avvio ne concede 20): un git finto si ferma sul fetch intero; la chat nuova passa lo stesso, poi la storia arriva
++    lungo = os.path.join(tmp, "lungo")
++    subprocess.run(["git", "clone", "-q", "--depth", "50", "--branch", "main", "file://" + fuori, lungo], check=True)
++    subprocess.run(["git", "checkout", "-q", "-b", "claude/a-caso"], cwd=lungo, check=True)
++    os.makedirs(os.path.join(lungo, ".claude"))
++    open(os.path.join(lungo, ".claude", "ramo-di-lavoro.txt"), "w").write("claude/comune\n")
++    piano = os.path.join(tmp, "git-lungo")
++    os.makedirs(piano)
++    with open(os.path.join(piano, "git"), "w") as f:
++        f.write(f'#!/bin/sh\nc=no; f=no\nfor a in "$@"; do case "$a" in fetch) f=si;; --depth=50|--unshallow) c=si;; esac; done\n'
++                f'[ $f$c = sino ] && exec sleep 30\nexec {shutil.which("git")} "$@"\n')
++    os.chmod(os.path.join(piano, "git"), 0o755)
++    amb = {**os.environ, "CLAUDE_PROJECT_DIR": lungo, "PATH": piano + os.pathsep + os.environ["PATH"]}
++    lui = lambda *a: subprocess.run(["git", *a], cwd=lungo, capture_output=True, text=True).stdout.strip()
++    r = subprocess.run([sys.executable, "-I", HOOK], input="{}", cwd=lungo, env=amb, capture_output=True, text=True).stdout
++    u = json.loads(r)["hookSpecificOutput"]["additionalContext"]
++    controlla(lui("symbolic-ref", "--short", "HEAD") == "claude/comune" and lui("rev-parse", "HEAD") == punta[0].strip() and "ATTENZIONE: git fetch" not in u,
++              "C24-zd: storia lunga → la chat nuova è sul ramo di lavoro lo stesso: " + u[:300])
++    controlla("Scorte e altri rami NON controllati" in u and "SCORTE con lavoro" not in u, "C24-zd: niente falsi sulle scorte finché la storia è corta")
++    for _ in range(50):
++        if lui("rev-parse", "--is-shallow-repository") == "false":
++            break
++        time.sleep(0.2)
++    controlla(lui("rev-parse", "--is-shallow-repository") == "false" and lui("merge-base", "origin/main", "HEAD") != "", "C24-zd: poi la storia arriva intera da sola")
+ # C16 (Mario 22/12 «ti recuperi quelle che ancora non hai fatto»): all'avvio la testa della coda delle sue richieste
+ with tempfile.TemporaryDirectory() as tmp:
+     os.makedirs(os.path.join(tmp, "tools"))
+diff --git a/tools/test-domanda.py b/tools/test-domanda.py
+index 3f90c0fd..ac084cb3 100644
+--- a/tools/test-domanda.py
++++ b/tools/test-domanda.py
+@@ -3,7 +3,7 @@
+ # (pre-volo), il numero da tools/numero-scheda.py, la riga di oggi in «## 0. Aspetta Mario» e il titolo da tools/titolo.py.
+ # Progetto finto in una cartella temporanea: hook e impostazioni copiati, niente stato vero.
+ # Uso: python3 -I tools/test-domanda.py
+-import hashlib, json, os, re, shutil, subprocess, sys, tempfile
++import hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ RADICE = os.path.dirname(QUI)
+@@ -260,4 +260,27 @@ for nome, scelte_, atteso in (
+     controlla(dato in (atteso if isinstance(atteso, tuple) else (atteso,)), f"«← consiglio» {nome}", f"dà {dato}, attesa {atteso}")
+     controlla(all("consiglio" not in dom.pulito(dom.CONSIGLIO_TRA.sub("", x)) for _, x in elenco_), f"«← consiglio» {nome}: tolto dal testo", str(elenco_))
+ 
++# Video di Mario del 24/12 (RVC, B452 e B453): due domande nuove nello stesso messaggio con le stesse scelte «1 · 2 ·» → la seconda 21 · 22
++D2 = progetto("due")
++RD = registro("regd", [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")])
++DUE = ["--progetto", D2, "--registro", RD]
++with open(os.path.join(D2, ".git", "scorta-msg.md"), "w", encoding="utf-8") as f:
++    f.write("vai")
++os.utime(os.path.join(D2, ".git", "scorta-msg.md"), (time.time() - 60,) * 2)
++c, uno, err = lancia(file_blocco("due-1", GIUSTA), *DUE)
++controlla(c == 0 and "\n1 · Sì" in uno and "11 ·" not in uno and "stesso messaggio" not in uno, "la prima domanda resta 1 · 2 · 3", uno + err)
++SECONDA = GIUSTA.replace("il testo delle regole del kit", "il nome della pagina delle regole")
++c, due, err = lancia(file_blocco("due-2", SECONDA), *DUE)
++blocco2 = due.split("--- blocco da incollare ---")[-1]
++controlla(c == 0 and all(f"\n2{x} · " in blocco2 for x in "123") and "\n1 · " not in blocco2 and "la 21" in blocco2 and "«1, 21»" in due,
++          "la seconda dello stesso messaggio: 21 · 22 · 23, anche nel consiglio", due + err)
++con_due = sorted(os.listdir(os.path.join(D2, "docs", "domande")))
++controlla(len(con_due) == 2 and all("\n1 · Sì" in open(os.path.join(D2, "docs", "domande", x), encoding="utf-8").read() for x in con_due),
++          "nel file resta 1 · 2 · 3: i numeri della riproposta li dà riproponi.py")
++os.utime(os.path.join(D2, ".git", "scorta-msg.md"))
++time.sleep(0.05)
++os.utime(os.path.join(D2, ".git", "scorta-msg.md"))
++c, tre, err = lancia(file_blocco("due-3", GIUSTA.replace("il testo delle regole del kit", "il colore della pagina")), *DUE)
++controlla(c == 0 and "\n1 · Sì" in tre.split("--- blocco da incollare ---")[-1], "Mario ha scritto in mezzo: si riparte da 1", tre + err)
++
+ print(f"ok {ok_n} controlli · ERRORI: 0")
 diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
 index dfe250c7..3d70ff21 100644
 --- a/tools/test-domande-chiare.py
