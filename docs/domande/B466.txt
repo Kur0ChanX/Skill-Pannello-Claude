@@ -1,0 +1,8 @@
+❓ DOMANDE
+DOMANDA B466
+📌 Di cosa parliamo: in RVC il Kit 128 è fermo per sbaglio, per via di una riga scritta quando il computer nel cloud si è spento. L'app degli ospiti non cambia: cambia solo come lavorano le chat di RVC.
+
+Sblocco adesso il Kit 128 in RVC?
+1 · Sì: la chat RVC Main toglie quella riga e lo installa lei, perché lavora sempre e il suo computer non si spegne a metà (consiglio)
+2 · No: RVC resta al Kit 127 e aspetta il 129, che ha anche la correzione
+💡 Consiglio: la 1, perché le prossime prove in «Prova r2» funzionano solo col 128.
