@@ -1,11 +1,7 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 06:36 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+Stessa voce, falso avviso «scorta ferma»: l'aiutante è tornato con la correzione fatta, e la mia verifica è a metà. Per ora non è una proposta pronta.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
-
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+- **Cosa ha fatto l'aiutante**: i tre pezzi chiesti, con 16 controlli nuovi. Dice che le prove sono verdi; le sto rifacendo io in una mia copia, in sottofondo. Sono 13: una è già verde, le altre girano.
+- **Il difetto non esce a comando**: lanciando due salvataggi insieme, 0 volte su 60. Esce solo rallentando apposta il primo di 2 secondi. In RVC forse la macchina era lenta in quel momento: è un'ipotesi.
+- **Ho letto la correzione riga per …
