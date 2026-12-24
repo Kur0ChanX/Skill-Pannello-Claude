@@ -1,4 +1,6 @@
 # Da fare · voci finite
+- 24/12 · C24-zo · Kit 128 uscito (📋 Mario 24/12 16:59 «464 come tuo consiglio»): due giri completi, 118 verdi su 118 (17:18 e 17:43); push ccfbd646 alle 17:43; «Kit 128» letto da fuori sul commit cf01b82e di kit-ynoy alle 17:49. Fra i due giri corretta C24-zr (una prova lasciava un segno falso nel progetto vero, commit 0c073e00).
+- 24/12 · C24-u · Un messaggio corto in inglese sopra una domanda in italiano ora viene visto: uscito col Kit 128 (giro 118 verdi su 118, numero letto da fuori alle 17:49).
 - 24/12 · 🛑 · 📒 Casa del Kit r91 · 📮 B462 · C20, rimetto nel negozio il pannello Sessioni 0.13.0? ✅ Mario 24/12 17:02: «462 e 461 come tuo consiglio» = 1: sì, col blocco contro le versioni vecchie.
 - 24/12 · 🛑 · 📒 Casa del Kit r91 · 📮 B461 · C24, in stagione chi decide quando esce una versione? ✅ Mario 24/12 17:02: «462 e 461 come tuo consiglio» = 1: in stagione aspetto il suo sì, fuori stagione pubblico da solo, urgenze subito.
 - 24/12 · 🛑 · 📒 Casa del Kit r96 · 📮 B464 · C24, faccio uscire il Kit 128? ✅ Mario 24/12 16:59: «464 come tuo consiglio» = 1, esce adesso.
