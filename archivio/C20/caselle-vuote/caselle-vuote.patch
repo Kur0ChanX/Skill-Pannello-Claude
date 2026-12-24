@@ -1,0 +1,245 @@
+--- a/sessioni/hooks/disegno.tsx
++++ b/sessioni/hooks/disegno.tsx
+@@ -96,6 +96,8 @@
+   return intero.replace(CAPO, '').trim() || intero || '(senza titolo)'
+ }
+ 
++// ⚠️ Livelli (C20, foto di Mario 24/12 18:48): nell'app del PC le scritte dall'8° livello in giù non si vedevano (il motore ne
++// accetta 32). Qui niente oltre il 7°, contando il Box di register.tsx come 1°: perciò si tornano liste, non scatole in più.
+ export function disegna(el: Elementi, d: Quadro, a: Azioni) {
+   const { Box, Text, Button, Link } = el
+   // Il terminale non ha i disegnini: lì bastano le scritte.
+@@ -123,73 +125,77 @@
+     const numerata = /^[\s>*_•-]*\d{1,2}\s*·\s/u
+     const righe = testo.split('\n').filter(x => x.trim() !== '' && !nelTitolo(x) && !(fila.length > 0 && numerata.test(x)))
+ 
+-    return (
+-      <Box key={`d-${r.chiave}`} flexDirection="column" gap="xs" paddingX="md" paddingBottom="md">
+-        {righe.map((x, i) => <Text key={`t-${r.chiave}-${i}`} color={C.nota} size="footnote">{x.replace(/\*\*|__|`/g, '')}</Text>)}
+-        {fila.map(s => {
+-          const fatta = d.copiata === `${r.chiave}|${s.n}`
++    const rinvia = c !== undefined && d.rimanda === r.chiave
+ 
+-          return (
+-            <Button key={`s-${r.chiave}-${s.n}`} label={`${s.n} · ${s.testo}`} plain onPress={e => a.copia(r, s.n, e.surface)}>
+-              <Box flexDirection="row" gap="md" alignItems="center" paddingX="md" paddingY="sm" borderStyle="round" borderColor={fatta ? LATI.lavoro.fondo : '#cfd4de'} backgroundColor={C.bianco}>
+-                <Text color={C.ambra} weight="bold" tabular>{String(s.n)}</Text>
+-                <Box flexGrow={1} flexShrink={1} flexDirection="column">
+-                  <Text color={C.scritta} weight="semibold">{s.testo}</Text>
+-                  {s.nota ? <Text color={C.nota} size="footnote">{s.nota}</Text> : null}
+-                </Box>
+-                {fatta ? <Text color={LATI.lavoro.fondo} size="footnote" weight="semibold">copiata, incollala</Text> : s.consiglio ? <Text color={C.nota} size="footnote">consiglio</Text> : null}
++    return [
++      <Box key={`d-${r.chiave}`} flexDirection="column" gap="xs" paddingX="md" paddingBottom="xs" backgroundColor={C.riga}>
++        {righe.map((x, i) => <Text key={`t-${r.chiave}-${i}`} color={C.nota} size="footnote">{x.replace(/\*\*|__|`/g, '')}</Text>)}
++      </Box>,
++      ...fila.map(s => {
++        const fatta = d.copiata === `${r.chiave}|${s.n}`
++
++        return (
++          <Button key={`s-${r.chiave}-${s.n}`} label={`${s.n} · ${s.testo}`} plain onPress={e => a.copia(r, s.n, e.surface)}>
++            <Box flexDirection="row" gap="md" alignItems="center" marginX="md" marginBottom="xs" paddingX="md" paddingY="sm" borderStyle="round" borderColor={fatta ? LATI.lavoro.fondo : '#cfd4de'} backgroundColor={C.bianco}>
++              <Text color={C.ambra} weight="bold" tabular>{String(s.n)}</Text>
++              <Box flexGrow={1} flexShrink={1} flexDirection="column">
++                <Text color={C.scritta} weight="semibold">{s.testo}</Text>
++                {s.nota ? <Text color={C.nota} size="footnote">{s.nota}</Text> : null}
+               </Box>
+-            </Button>
+-          )
+-        })}
+-        <Box flexDirection="row" flexWrap="wrap" gap="sm" alignItems="center" marginTop="xs">
+-          {!c ? null : dove === 'dopo' || dove === 'fatte' ? tasto(`r-${r.chiave}`, 'Rimetti', () => a.rimetti(c)) : tasto(`f-${r.chiave}`, 'Fatto', () => a.fatto(c), true)}
+-          {!c || dove === 'dopo' || dove === 'fatte' ? null : tasto(`p-${r.chiave}`, 'Più tardi', () => a.dopo(r))}
+-        </Box>
+-        {c && d.rimanda === r.chiave ? (
+-          <Box flexDirection="row" flexWrap="wrap" gap="sm" alignItems="center">
+-            {RINVII.map(([k, nome]) => tasto(`q-${k}-${r.chiave}`, nome, () => a.rimanda(c, k)))}
+-          </Box>
+-        ) : null}
+-      </Box>
+-    )
++              {fatta ? <Text color={LATI.lavoro.fondo} size="footnote" weight="semibold">copiata, incollala</Text> : s.consiglio ? <Text color={C.nota} size="footnote">consiglio</Text> : null}
++            </Box>
++          </Button>
++        )
++      }),
++      <Box key={`dt-${r.chiave}`} flexDirection="row" flexWrap="wrap" gap="sm" alignItems="center" paddingX="md" paddingTop="xs" paddingBottom={rinvia ? 'xs' : 'md'} backgroundColor={C.riga}>
++        {!c ? null : dove === 'dopo' || dove === 'fatte' ? tasto(`r-${r.chiave}`, 'Rimetti', () => a.rimetti(c)) : tasto(`f-${r.chiave}`, 'Fatto', () => a.fatto(c), true)}
++        {!c || dove === 'dopo' || dove === 'fatte' ? null : tasto(`p-${r.chiave}`, 'Più tardi', () => a.dopo(r))}
++      </Box>,
++      c && rinvia ? (
++        <Box key={`dr-${r.chiave}`} flexDirection="row" flexWrap="wrap" gap="sm" alignItems="center" paddingX="md" paddingBottom="md" backgroundColor={C.riga}>
++          {RINVII.map(([k, nome]) => tasto(`q-${k}-${r.chiave}`, nome, () => a.rimanda(c, k)))}
++        </Box>
++      ) : null,
++    ]
+   }
+-  const riga = (r: Riga, dove: string) => {
++  const filo = (key: string) => <Box key={key} height={0.06} flexShrink={0} backgroundColor={C.filo} />
++  const unita = (x: string): string => x.replace(/ /g, '\u00a0') // non va a capo, senza una scatola attorno
++  const riga = (r: Riga, dove: string, prima: boolean) => {
+     const vecchia = dove !== 'lavoro' && dove !== 'fatte' && d.daUnGiorno(r.quando)
+     const titolo = titoloDi(r)
+     const qui = r.sessione === d.qui
++    const sotto = !r.cosa && dove === 'adesso' ? 'si è fermata con un errore' : qui ? 'questa chat' : titolo === r.chat ? '' : r.chat
+     const verbo = d.aperta === r.chiave ? 'Chiudi' : r.cosa?.tipo === 'controllo' || dove === 'fatte' ? 'Leggi' : 'Rispondi'
+ 
+-    return (
+-      <Box key={`b-${dove}-${r.chiave}`} flexDirection="column" flexGrow={1} justifyContent="center" backgroundColor={C.riga}>
+-        <Box flexDirection="row" alignItems="center" gap="md" paddingX="md" paddingY="sm">
+-          <Box flexGrow={1} flexShrink={1} flexDirection="column" gap="xs">
+-            {qui && r.cosa ? (
+-              <Button key={`t-${dove}-${r.chiave}`} label={`Qui: ${titolo}`} plain onPress={() => a.apri(r)}>
+-                <Text color={C.scritta} weight="semibold" maxLines={d.aperta === r.chiave ? undefined : 2}>{titolo}</Text>
+-              </Button>
+-            ) : qui ? <Text color={C.scritta} weight="semibold" maxLines={2}>{titolo}</Text> : (
+-              <Text maxLines={d.aperta === r.chiave ? undefined : 2}><Link href={r.cosa?.link || `https://claude.ai/code/${r.sessione}`}><Text color={C.scritta} weight="semibold">{titolo}</Text><Text color={C.nota} weight="semibold">{'\u00a0↗'}</Text></Link></Text>
+-            )}
+-            <Box flexDirection="row" gap="sm" alignItems="center">
+-              <Box flexShrink={0}><Text color={tinta(r.progetto)[0]} size="footnote" weight="semibold">{nomeCorto(r.progetto)}</Text></Box>
+-              <Box flexGrow={1} flexShrink={1}>{!r.cosa && dove === 'adesso' ? <Text color={C.nota} size="footnote" wrap="truncate-end">si è fermata con un errore</Text> : qui ? <Text color={C.nota} size="footnote">questa chat</Text> : titolo === r.chat ? null : <Text color={C.nota} size="footnote" wrap="truncate-end">{r.chat}</Text>}</Box>
+-              <Box flexShrink={0}><Text color={vecchia ? C.ambra : C.nota} size="footnote" weight={vecchia ? 'semibold' : 'regular'} tabular>{d.tempo(r.quando)}</Text></Box>
+-            </Box>
++    return [
++      prima ? null : filo(`h-${dove}-${r.chiave}`),
++      <Box key={`b-${dove}-${r.chiave}`} flexDirection="row" flexShrink={0} alignItems="center" gap="md" paddingX="md" paddingY="sm" backgroundColor={C.riga}>
++        {/* flexShrink alto: a stringersi è il testo, mai il tasto accanto */}
++        <Box flexGrow={1} flexShrink={50} flexDirection="column" gap="xs">
++          {qui && r.cosa ? (
++            <Button key={`t-${dove}-${r.chiave}`} label={`Qui: ${titolo}`} plain onPress={() => a.apri(r)}>
++              <Text color={C.scritta} weight="semibold" maxLines={d.aperta === r.chiave ? undefined : 2}>{titolo}</Text>
++            </Button>
++          ) : qui ? <Text color={C.scritta} weight="semibold" maxLines={2}>{titolo}</Text> : (
++            <Link href={r.cosa?.link || `https://claude.ai/code/${r.sessione}`}><Text color={C.scritta} weight="semibold" maxLines={d.aperta === r.chiave ? undefined : 2}>{`${titolo}\u00a0↗`}</Text></Link>
++          )}
++          <Box flexDirection="row" gap="sm" alignItems="center">
++            <Text color={tinta(r.progetto)[0]} size="footnote" weight="semibold">{unita(nomeCorto(r.progetto))}</Text>
++            {sotto ? <Text color={C.nota} size="footnote" wrap="truncate-end">{sotto}</Text> : null}
++            <Box flexGrow={1} />
++            <Text color={vecchia ? C.ambra : C.nota} size="footnote" weight={vecchia ? 'semibold' : 'regular'} tabular>{unita(d.tempo(r.quando))}</Text>
+           </Box>
+-          {r.cosa ? (
+-            <Box flexShrink={0}>
+-              <Button key={`a-${dove}-${r.chiave}`} label={`${verbo}: ${titolo}`} plain onPress={() => a.apri(r)}>
+-                <Box paddingX="sm" paddingY="sm" borderStyle="round" borderColor={C.filo} backgroundColor={C.bianco}>
+-                  {Svg ? segno(disegnino(d.aperta === r.chiave ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>', C.scritta, 18), verbo, 18) : <Text color={C.scritta} size="footnote" weight="semibold">{verbo}</Text>}
+-                </Box>
+-              </Button>
+-            </Box>
+-          ) : null}
+         </Box>
+-        {d.aperta === r.chiave ? dentro(r, dove) : null}
+-      </Box>
+-    )
++        {r.cosa ? (
++          <Button key={`a-${dove}-${r.chiave}`} label={`${verbo}: ${titolo}`} plain onPress={() => a.apri(r)}>
++            <Box flexShrink={0} paddingX="sm" paddingY="sm" borderStyle="round" borderColor={C.filo} backgroundColor={C.bianco}>
++              {Svg ? segno(disegnino(d.aperta === r.chiave ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>', C.scritta, 18), verbo, 18) : <Text color={C.scritta} size="footnote" weight="semibold">{verbo}</Text>}
++            </Box>
++          </Button>
++        ) : null}
++      </Box>,
++      ...(d.aperta === r.chiave ? dentro(r, dove) : []),
++    ]
+   }
+   const inPiu = (key: string, label: string, onPress: () => unknown) => (
+     <Button key={key} label={label} plain onPress={onPress}>
+@@ -205,16 +211,18 @@
+     const quante = d.lunga ? TETTO : IN_CORSIA
+ 
+     return (
+-      <Box key={`c-${k}`} flexDirection="row" alignItems="stretch" overflow="hidden" borderStyle="round" borderColor={l.fondo} backgroundColor={l.fondo}>
++      <Box key={`c-${k}`} flexDirection="row" flexShrink={0} alignItems="stretch" overflow="hidden" borderStyle="round" borderColor={l.fondo} backgroundColor={l.fondo}>
+         <Box width={11} flexShrink={0} flexDirection="column" alignItems="center" justifyContent="center" gap="xs" paddingY="md">
+           {segno(disegnino(l.icona, l.su, 24), l.nome, 24)}
+           <Text color={l.su} size="title" weight="bold" tabular>{String(righe.length)}</Text>
+           <Text color={l.su} size="footnote" weight="semibold">{l.nome}</Text>
+         </Box>
+-        <Box flexGrow={1} flexShrink={1} flexDirection="column" gap={0.06} backgroundColor={C.filo}>
+-          {righe.slice(0, quante).map(r => riga(r, k))}
++        <Box flexGrow={1} flexShrink={1} flexDirection="column" justifyContent="center" backgroundColor={C.riga}>
++          {righe.slice(0, quante).map((r, i) => riga(r, k, i === 0))}
++          {righe.length > IN_CORSIA ? filo(`hl-${k}`) : null}
+           {righe.length > IN_CORSIA ? inPiu(`l-${k}`, d.lunga ? 'Mostra meno' : `Mostra tutte (${righe.length})`, a.lunga) : null}
+           {d.lunga && righe.length > TETTO ? <Box paddingX="md" paddingY="sm" backgroundColor={C.riga}><Text color={C.nota} size="footnote">{`… e altre ${righe.length - TETTO}: scegli un progetto in alto`}</Text></Box> : null}
++          {codaVecchie && righe.length > 0 ? filo('hv') : null}
+           {codaVecchie ? inPiu('vecchie', d.conVecchie ? 'Nascondi le più vecchie di 7 giorni' : d.vecchie === 1 ? 'Un\'altra, più vecchia di 7 giorni' : `Altre ${d.vecchie}, più vecchie di 7 giorni`, a.vecchie) : null}
+         </Box>
+       </Box>
+@@ -225,27 +233,24 @@
+     const accesa = n > 0 || d.casella === x.k
+ 
+     return (
+-      <Box key={`k-${x.k}`} width="50%" flexShrink={1} flexDirection="column">
+-        <Button key={`casella-${x.k}`} label={`${x.nome}: ${n}`} plain onPress={() => a.casella(x.k)}>
+-          <Box flexDirection="row" alignItems="center" gap="md" overflow="hidden" borderStyle="round" borderColor={d.casella === x.k ? C.bianco : C.casella} backgroundColor={C.casella} paddingRight="md">
+-            <Box paddingX="md" paddingY="md" backgroundColor={accesa ? x.fondo : C.casella}>{segno(disegnino(x.icona, accesa ? C.bianco : C.chiara, 20), "", 20)}</Box>
+-            <Box flexGrow={1} flexShrink={1}><Text color={accesa ? C.bianco : C.chiara} weight="semibold" wrap="truncate-end">{x.nome}</Text></Box>
+-            <Text color={accesa ? C.bianco : C.chiara} size="heading" weight="bold" tabular>{String(n)}</Text>
+-          </Box>
+-        </Button>
+-      </Box>
++      <Button key={`casella-${x.k}`} label={`${x.nome}: ${n}`} plain onPress={() => a.casella(x.k)}>
++        <Box flexDirection="row" alignItems="center" gap="md" borderStyle="round" borderColor={d.casella === x.k ? C.bianco : C.casella} backgroundColor={C.casella} paddingRight="md">
++          <Box paddingX="md" paddingY="md" borderStyle="round" borderColor={accesa ? x.fondo : C.casella} backgroundColor={accesa ? x.fondo : C.casella}>{segno(disegnino(x.icona, accesa ? C.bianco : C.chiara, 20), "", 20)}</Box>
++          <Box flexGrow={1} flexShrink={1}><Text color={accesa ? C.bianco : C.chiara} weight="semibold" wrap="truncate-end">{x.nome}</Text></Box>
++          <Text color={accesa ? C.bianco : C.chiara} size="heading" weight="bold" tabular>{String(n)}</Text>
++        </Box>
++      </Button>
+     )
+   }
+   const n = d.aspettano
+ 
+-  return (
+-    <Box key="corsie" flexDirection="column" gap="md">
+-      <Box flexDirection="row" alignItems="center" justifyContent="space-between">
++  return [
++      <Box key="testata" flexDirection="row" alignItems="center" justifyContent="space-between">
+         <Text color={C.bianco} size="title" weight="bold">{d.attesa !== '' ? d.attesa : n === 0 ? 'Niente ti aspetta' : n === 1 ? '1 cosa ti aspetta' : `${n} cose ti aspettano`}</Text>
+         <Button key="aggiorna" label="Aggiorna" plain onPress={() => a.aggiorna()}>
+           <Box paddingX="sm" paddingY="xs">{segno(disegnino('<path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v5h-5"/>', C.chiara, 20), "Aggiorna", 20)}</Box>
+         </Button>
+-      </Box>
++      </Box>,
+       <Box key="progetti" flexDirection="row" flexWrap="wrap" gap="sm">
+         {[{ id: '', nome: 'Tutti' }, ...d.progetti].map(p => {
+           const su = p.id === d.scelto
+@@ -259,22 +264,20 @@
+             </Button>
+           )
+         })}
+-      </Box>
+-      {corsia('adesso')}
+-      {corsia('chiedono')}
+-      {corsia('lavoro')}
+-      <Box key="caselle" flexDirection="column" gap="sm" marginTop="sm">
+-        <Box flexDirection="row" gap="sm">{CASELLE.slice(0, 2).map(casella)}</Box>
+-        <Box flexDirection="row" gap="sm">{CASELLE.slice(2).map(casella)}</Box>
+-        {d.casella !== '' ? (
+-          <Box key="dentro-casella" flexDirection="column" gap={0.06} overflow="hidden" borderStyle="round" borderColor={C.riga} backgroundColor={C.filo}>
+-            {d.righeCasella.length === 0
+-              ? <Box paddingX="md" paddingY="sm" backgroundColor={C.riga}><Text color={C.nota}>Qui non c'è niente.</Text></Box>
+-              : d.righeCasella.slice(0, TETTO).map(r => riga(r, d.casella))}
+-            {d.righeCasella.length > TETTO ? <Box paddingX="md" paddingY="sm" backgroundColor={C.riga}><Text color={C.nota} size="footnote">{`… e altre ${d.righeCasella.length - TETTO}`}</Text></Box> : null}
+-          </Box>
+-        ) : null}
+-      </Box>
+-    </Box>
+-  )
++      </Box>,
++      corsia('adesso'),
++      corsia('chiedono'),
++      corsia('lavoro'),
++      <Box key="caselle" flexDirection="row" gap="sm" marginTop="sm">
++        {[0, 1].map(lato => <Box key={`colonna-${lato}`} width="50%" flexShrink={1} flexDirection="column" gap="sm">{CASELLE.filter((_, i) => i % 2 === lato).map(casella)}</Box>)}
++      </Box>,
++      d.casella !== '' ? (
++        <Box key="dentro-casella" flexDirection="column" flexShrink={0} overflow="hidden" borderStyle="round" borderColor={C.riga} backgroundColor={C.riga}>
++          {d.righeCasella.length === 0
++            ? <Box paddingX="md" paddingY="sm"><Text color={C.nota}>Qui non c'è niente.</Text></Box>
++            : d.righeCasella.slice(0, TETTO).map((r, i) => riga(r, d.casella, i === 0))}
++          {d.righeCasella.length > TETTO ? <Box paddingX="md" paddingY="sm"><Text color={C.nota} size="footnote">{`… e altre ${d.righeCasella.length - TETTO}`}</Text></Box> : null}
++        </Box>
++      ) : null,
++  ]
+ }
