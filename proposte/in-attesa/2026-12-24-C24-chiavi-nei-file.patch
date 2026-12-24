@@ -1,0 +1,134 @@
+diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
+index 21ca3c59..61880bda 100644
+--- a/.claude/hooks/scorta.py
++++ b/.claude/hooks/scorta.py
+@@ -296,6 +296,13 @@ SEGRETI = [re.compile(p, re.S) for p in (
+     r"\bAKIA[0-9A-Z]{16}\b",  # chiavi AWS
+     r"(?i)\b(?:key|token|secret|password|pass|pwd|auth|sig|signature)=[^\s&]+",  # valori segreti negli indirizzi
+ )]
++# C24-zs: «la password è …» detta a parole. Resta la frase, sparisce la parola dopo; i seguiti normali («è sbagliata») restano
++NON_PASSWORD = (r"(?:sbagliat|giust|corrett|scadut|nuov|vecchi|cambiat|vuot|salvat|lung|cort|pers|debol|obbligatori|richiest|stat|stess|divers|"
++                r"sicur|fort|semplic|facil|difficil|ugual|sempre|quell|quest|troppo|molto|poco|già|gia|ancora|non|solo|in|nel|nell|nella|da|di|del|dell|della|"
++                r"un|una|uno|la|il|lo|le|l|per|su|sul|sulla|con|a|al|alla|qui|lì|là|ok|così|scritt|dentro|fuori|visibil|necessari|mancant|errat|"
++                r"important|protett|personal|segret|privat)[aeio]?")
++PASSWORD_DETTA = re.compile(r"(?i)(\b(?:password|passwd|psw|pwd|passphrase|pin)\b(?:\s+(?!e\b)[\w.'’-]+){0,4}?\s*(?:\s(?:è|e'|is|sarebbe)\s*:?|[:=])\s*[«\"'“`*]*)"
++                            r"(?!" + NON_PASSWORD + r"(?![\w@#$!%&*?+-]))(?!\[)[^\s«»\"“”`]{4,}")
+ # Mod Claude C9 giro 3 (18-privacy, 14/12): il repo di un progetto può essere pubblico; prima dell'archivio dei messaggi
+ # tolgo anche i dati personali (REGOLE: nomi e dati di ospiti e colleghi coperti prima)
+ PERSONALE = "[dato personale tolto dalla scorta]"
+@@ -315,7 +322,10 @@ NOMI_SEGRETI = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|_URL$", re.I)
+ NOMI_CHIAVI = re.compile(r"(?:^|/)(?:\.env(?:\.(?!(?:example|sample|esempio|template|dist)$)[\w.-]+)?|[^/]+\.(?:pem|p12|pfx|p8|jks|keystore)|"
+                          r"id_(?:rsa|ed25519|ecdsa)|(?:credentials|service[-_]?account)[^/]*\.json|\.netrc)$", re.I)
+ CHIAVI_DENTRO = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----(?:\\n|\s)*[A-Za-z0-9+/=]{20,}|\bgh[pousr]_[A-Za-z0-9]{36}|"
+-                           r"\bgithub_pat[_][A-Za-z0-9_]{50,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAKIA[0-9A-Z]{16}\b|\bsk-ant[-][A-Za-z0-9_-]{20,}")
++                           r"\bgithub_pat[_][A-Za-z0-9_]{50,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAKIA[0-9A-Z]{16}\b|\bsk-ant[-][A-Za-z0-9_-]{20,}|"
++                           r"\bAIza[0-9A-Za-z_-]{35}|\bGOCSPX[-][A-Za-z0-9_-]{20,}")
++# La chiave web di Firebase è pubblica per com'è fatta (sta nel codice di ogni sito che lo usa): accanto a queste parole non ferma
++FIREBASE = re.compile(r"authDomain|messagingSenderId|firebaseapp\.com|FIREBASE_|mobilesdk_app_id")
+ TETTO_FILE, TETTO_LETTURA = 95_000_000, 3_000_000  # byte: GitHub rifiuta oltre 100 MB; oltre 3 MB si guarda solo il nome
+ FERMA = "-ferma-"  # C276: <scorta>-ferma-<AAAAMMGG-HHMMSS>-<xxxx>, il ramo a parte della scorta ferma
+ CHIUSA = "Scorta a parte chiusa"  # inizio del commit che chiude un ramo a parte (lo legge anche avvio-check.py)
+@@ -330,6 +340,7 @@ def togli_segreti(testo, lunghe=True):
+         testo = p.sub(TOLTO, testo)
+     if not lunghe:
+         return re.sub(r"(\w+://)[^/\s@]+@", r"\1", testo)  # utente e password dentro un indirizzo
++    testo = PASSWORD_DETTA.sub(lambda m: m[1] + TOLTO, testo)
+     for p in PERSONALI:
+         testo = p.sub(PERSONALE, testo)
+     return GETTONE.sub(lambda m: TOLTO if re.search(r"\d", m.group()) and re.search(r"[A-Za-z]", m.group())
+@@ -366,15 +377,26 @@ TEMPO_CHIAVI = 3  # secondi per leggere dentro i file, a ogni scorta
+ NON_GUARDATO = "non ancora controllato"
+ 
+ 
++def voluti():
++    """I file che il progetto ha scelto di tenere: .claude/progetto.json › "chiavi_ok"."""
++    try:
++        with open(os.path.join(CWD, ".claude", "progetto.json"), encoding="utf-8") as f:
++            return set(json.load(f).get("chiavi_ok") or [])
++    except (OSError, ValueError, AttributeError, TypeError):
++        return set()
++
++
++def chiave_dentro(testo):
++    """→ le chiavi riconosciute in `testo`; quella web di Firebase, che è pubblica, no."""
++    trovate = {m.group() for m in CHIAVI_DENTRO.finditer(testo)}
++    return {t for t in trovate if not t.startswith("AIza")} if FIREBASE.search(testo) else trovate
++
++
+ def file_pericolosi(percorsi, base="HEAD", memoria=None):
+     """→ {file: perché non deve andare su GitHub}, fra `percorsi`. Ciò che in `base` c'è già non conta: è già uscito.
+     C24 D5: finito il tempo, un file non letto NON passa: esce NON_GUARDATO. `memoria` (un file) tiene quelli già letti e
+     puliti (peso, ora, nome), così la scorta dopo riparte da dove questa si è fermata; vale finché non cambiano le chiavi cercate."""
+-    try:
+-        with open(os.path.join(CWD, ".claude", "progetto.json"), encoding="utf-8") as f:
+-            voluti = set(json.load(f).get("chiavi_ok") or [])
+-    except (OSError, ValueError, AttributeError, TypeError):
+-        voluti = set()
++    tenuti = voluti()
+     valori = [v for n, v in os.environ.items() if re.search(r"KEY|TOKEN|SECRET|PASSWORD", n, re.I) and len(v) >= 20]
+     regole = hashlib.sha256("\0".join([CHIAVI_DENTRO.pattern, *sorted(valori)]).encode()).hexdigest()
+     try:
+@@ -386,7 +408,7 @@ def file_pericolosi(percorsi, base="HEAD", memoria=None):
+     puliti, fuori, fine = [], {}, time.monotonic() + TEMPO_CHIAVI
+     for p in percorsi:
+         intero = os.path.join(CWD, p)
+-        if p in voluti or os.path.islink(intero) or not os.path.isfile(intero):
++        if p in tenuti or os.path.islink(intero) or not os.path.isfile(intero):
+             continue
+         try:
+             st = os.stat(intero)
+@@ -409,7 +431,7 @@ def file_pericolosi(percorsi, base="HEAD", memoria=None):
+                     testo = f.read()
+             except OSError:
+                 continue
+-            trovate = {m.group() for m in CHIAVI_DENTRO.finditer(testo)} | {v for v in valori if v in testo}
++            trovate = chiave_dentro(testo) | {v for v in valori if v in testo}
+             if not trovate:
+                 if time.time() - st.st_mtime > 2:  # appena scritto: stessa ora e stesso peso possono nascondere un cambio (E327)
+                     puliti.append(segno)
+diff --git a/tools/test-scorta-chiavi.py b/tools/test-scorta-chiavi.py
+index 5fa07687..2502278c 100644
+--- a/tools/test-scorta-chiavi.py
++++ b/tools/test-scorta-chiavi.py
+@@ -15,6 +15,7 @@ for x in ('CLAUDE_CODE_REMOTE_SESSION_ID', 'JONA_SCORTA_NOPUSH'):
+ HOOKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.claude', 'hooks')
+ RAMO, errori, fatti = 'claude/prova-1', 0, 0
+ GETTONE, PEM = 'ghp' + '_' + 'Ab3' * 12, '-----BEGIN ' + 'PRIVATE KEY-----\n' + 'MIIE' * 12 + '\n'
++GOOGLE = 'AI' + 'za' + 'Sy' + 'B7x' * 11
+ # indirizzi finti a pezzi, come le chiavi: la pulizia del kit (tools/test-kit-pulito.py) non li prende per dati veri
+ CON_PASSWORD, SENZA_SCHEMA = 'https:/' + '/utente:parolasegreta99@' + 'github.com/x/y.git', 'git' + '@github.com:tizio/my-secrets.git'
+ _s = importlib.util.spec_from_file_location('scorta_d9', os.path.join(HOOKS, 'scorta.py'))
+@@ -72,9 +73,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+         return [], ''
+ 
+     cattivi = {'.env': 'A=1\n', '.env.local': 'A=1\n', 'conf/service-account.json': '{}', 'k/server.pem': 'x\n', 'k/id_rsa': 'x\n',
+-               'nota.md': f'chiave {GETTONE[:-1]}X\n', 'k/privata.txt': PEM, 'log.txt': 'uso valore-segreto-lungo-1234567890\n'}
++               'nota.md': f'chiave {GETTONE[:-1]}X\n', 'k/privata.txt': PEM, 'log.txt': 'uso valore-segreto-lungo-1234567890\n',
++               'mappe.py': f'CHIAVE = "{GOOGLE}"\n', 'accesso.txt': 'GOC' + 'SPX-' + 'a1B2' * 7 + '\n'}
+     buoni = {'.env.example': 'A=\n', 'docs/ambiente.md': 'metti la chiave in .env\n', 'chiavi.md': 'le chiavi non stanno nei file\n',
+-             'web/.env.production': 'VITE_NOME=app2\n', 'tools/prova.py': f'# uno\nFINTA = "{GETTONE}"\n'}
++             'web/.env.production': 'VITE_NOME=app2\n', 'tools/prova.py': f'# uno\nFINTA = "{GETTONE}"\n',
++             'web/firebase.js': f'apiKey: "{GOOGLE}",\nauthDomain: "x.firebaseapp.com"\n'}  # la chiave web di Firebase è pubblica
+     for rel, testo in {**cattivi, **buoni}.items():
+         scrivi(r, rel, testo)
+     with open(os.path.join(r, 'video.mp4'), 'wb') as f:
+diff --git a/tools/test-scorta.py b/tools/test-scorta.py
+index c47b4acb..d984dc0e 100644
+--- a/tools/test-scorta.py
++++ b/tools/test-scorta.py
+@@ -234,6 +234,15 @@ with cartella() as tmp:
+     controlla(not any(x in pulito for x in personali), "dati personali tolti (email, telefoni, IBAN, codice fiscale)")
+     controlla(pulito.count(scp.PERSONALE) == len(personali), "ogni dato personale segnato come tolto")
+     controlla(pulito.endswith(normali), "numeri normali, ore, date e indirizzi restano intatti")
++    # C24-zs: la password detta a parole (finora solo «password=…»); la frase resta, i seguiti normali non si toccano
++    for frase, segreto in (("la password è Pippo2024!", "Pippo2024!"), ("la password è cavallo", "cavallo"), ("password: Mare-77", "Mare-77"),
++                           ("la password del wifi è: «sole.mare»", "sole.mare"), ("Password di prova è 'abcd12'", "abcd12"), ("il pin è 4821", "4821"),
++                           ("la PASSWORD è\nPippo99", "Pippo99"), ("psw: xK9#aa", "xK9#aa"), ("la password è sbagliata99", "sbagliata99")):
++        pulito = scp.togli_segreti("ciao, " + frase + " grazie")
++        controlla(segreto not in pulito and scp.TOLTO in pulito and pulito.startswith("ciao, ") and pulito.endswith("grazie"), f"password detta: «{frase}» → «{pulito}»")
++    for frase in ("la password è sbagliata", "la password è quella di prima", "la password non è salvata qui", "la password è stata cambiata", "chiavi e password mai in chat né nei file",
++                  "Password: in un gestore", "la password è in 1Password", "metti la password e poi premi Invio", "la password è troppo corta, rifalla", "password e chiavi: tre buchi"):
++        controlla(scp.togli_segreti(frase) == frase, f"frase normale intatta: «{frase}» → «{scp.togli_segreti(frase)}»")
+ 
+     # 3e. Mario 17/10: «salva» scritto col limite finito → la scorta parte già col messaggio, senza aspettare la fine risposta
+     open(os.path.join(repo, "a.txt"), "w").write("sei\n")
