@@ -1,11 +1,11 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 05:13 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+Voce presa: **il lavoro impegnativo con Fable**, pezzo dei ritocchi alle correzioni.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
+✅ FATTO
+- **I due ritocchi dell'aiutante li ho verificati io**: le loro prove sono verdi anche nella mia copia.
+- **Il terzo ritocco l'ho fatto io**: prova rossa prima, verde dopo.
+- **Le sei correzioni della notte entrano una sopra l'altra senza scontrarsi**: ponte nuovo, bilancio, avanzo e i tre ritocchi.
+- Sono tutte proposte pronte, salvate su GitHub. Nel ramo non è entrato niente.
 
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+Adesso gira in sottofondo il giro completo delle prove con tutte e sei insieme, in una copia. Stima: 10 minuti. Riparto da …
