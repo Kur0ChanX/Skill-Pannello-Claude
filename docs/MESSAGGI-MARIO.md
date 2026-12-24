@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-23 09:29 · 01WTjqUtM4X1
-Permission granted for this exact command only, as one whole string: "cd /home/user/Skill-Pannello-Claude; git apply proposte/in-attesa/2026-12-23-C21-cambio-anno.patch && git status --short; mkdir -p proposte/prese; ls proposte/prese | tail -4; git mv proposte/in-attesa/2026-12-23-C21-cambio-anno.md proposte/prese/; git mv proposte/in-attesa/2026-12-23-C21-cambio-anno.patch proposte/prese/\ncat > proposte/approvate/2026-12-23-C21-cambio-anno.md <<'E'\n# C21: dal 1° gennaio la lista «Aspettano te» tiene in cima le domande più vecchie, anche quelle di dicembre.\nSì di Mario 23/12/2026 09:12: «si»\n- .claude/hooks/avvio-check.py\n- casa/elenco.txt\n- tools/test-cambio-anno.py\nE\npython3 -I tools/test-cambio-anno.py; python3 -I tools/test-file-del-si.py 2>&1 | tail -2 | cut -c1-200; python3 -I tools/tutte-le-prove.py 2>&1 | tail -6 | cut -c1-300; sed -n 1341,1350p .git/scorta-archivio.md | cut -c1-200; python3 -I tools/uscita-kit.py stato; python3 -I tools/cerca-chat.py --help 2>&1 | head -5 | cut -c1-200". This does not approve any other command, any part of this one, or running it with added options such as turning off the sandbox, extra network access, or running in the background. You may now retry this exact command if you would like. This covers one run.
-
 ## 2026-12-23 09:30 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" Guarda, ci sono ancora dei grossi problemi nelle chat. Guarda questo, grossissimi.
 
@@ -121,3 +118,6 @@ Aggiungi un agente opus extra per migliorare il tutto e aiutarti
 
 ## 2026-12-24 09:56 · 01WTjqUtM4X1
 (foto o file senza parole)
+
+## 2026-12-24 10:00 · 01WTjqUtM4X1
+vai avanti da solo ok a correggere le installazioni del kit è giusto ma prima pensiamo al kit se funziona il tutto al meglio ecc ecc con prove test intelligenti ecc ecc ecc ecc ecc
