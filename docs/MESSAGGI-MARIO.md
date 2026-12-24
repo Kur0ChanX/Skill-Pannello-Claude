@@ -2,18 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-22 23:24 · 01WTjqUtM4X1
-sì, mettile tutte nel Kit 122
-
-## 2026-12-22 23:35 · 01WTjqUtM4X1
-correggi anche il difetto della sveglia e mettilo nel Kit 122
-
-## 2026-12-22 23:36 · 01WTjqUtM4X1
-continua da solo
-
-## 2026-12-22 23:53 · 01WTjqUtM4X1
-ma perché domani non ti capisco cavolo....
-
 ## 2026-12-22 23:56 · 01WTjqUtM4X1
 sì, fai uscire il Kit 122 stasera e continuaaaa da solooooo
 
@@ -123,3 +111,15 @@ per completare il kit
 
 ## 2026-12-23 23:50 · 01WTjqUtM4X1
 b450 1
+
+## 2026-12-23 23:56 · 01WTjqUtM4X1
+i quiz di memoria mi danno sempre errore è normale?
+
+## 2026-12-24 01:27 · 01WTjqUtM4X1
+È possibile fare che senza appesantire troppo il codice, che si esamina di più, si autoesamina di più e si autocorregge di più e si automigliora di più il tutto. È possibile farlo, magari aggiungendo una regola che si migliora di più nel tempo, si autoesamina, trova più conflitti, trova più soluzioni, trova più problemi. È possibile farla questa cosa senza creare altri problemi, appesantire o sprecare troppi token. E quando dico sprecare troppi token non intendo mentre fai il codice, ma intendo mentre lui lo fa autonomamente. Lui autonomamente mentre pensa si deve porre delle domande, se non te lo so spiegare, devi vedere tu. Il meglio
+
+## 2026-12-24 01:30 · 01WTjqUtM4X1
+aggiungi un agente opus extra in aiuto
+
+## 2026-12-24 01:32 · 01WTjqUtM4X1
+La mia più grande paura è che sto creando del rumore a furia di cercare ottimizzazioni, a furia di cercare soluzioni, a furia di cercare migliorie. È possibile. Si può fare un check di ottimizzazione. Ci studiamo un metodo. Se stiamo continuando a migliorare o se stiamo creando più caos che altro, continuando a migliorare il kit.
