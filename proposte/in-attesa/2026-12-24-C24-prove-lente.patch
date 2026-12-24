@@ -1,5 +1,28 @@
+diff --git a/tools/test-prove-nel-finto.py b/tools/test-prove-nel-finto.py
+index 9af9ff10..c8bc9c18 100644
+--- a/tools/test-prove-nel-finto.py
++++ b/tools/test-prove-nel-finto.py
+@@ -14,15 +14,16 @@ import sys
+ import tempfile
+ 
+ RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++UNA = 340  # secondi per una prova: con la macchina che lavora anche ad altro, test-ponte-riassunto ne ha passati 170 (C24-d, 24/12)
+ FINTO = [sys.executable, '-I', 'tools/manifesto-kit.py', '--progetto-finto']
+ 
+ 
+ def lancia(comando, cartella):
+     try:
+-        r = subprocess.run(comando, cwd=cartella, capture_output=True, text=True, errors='replace', timeout=170)
++        r = subprocess.run(comando, cwd=cartella, capture_output=True, text=True, errors='replace', timeout=UNA)
+         return r.returncode, (r.stdout + r.stderr).strip()
+     except subprocess.TimeoutExpired:
+-        return 1, 'oltre 170 secondi'
++        return 1, f'oltre {UNA} secondi'
+ 
+ 
+ def ospite(finto, vecchio):
 diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
-index 594af765..4fdb84e0 100644
+index 594af765..c932a158 100644
 --- a/tools/test-tutte-le-prove.py
 +++ b/tools/test-tutte-le-prove.py
 @@ -2,6 +2,7 @@
@@ -10,7 +33,7 @@ index 594af765..4fdb84e0 100644
  import os
  import subprocess
  import sys
-@@ -118,6 +119,30 @@ with tempfile.TemporaryDirectory() as base:
+@@ -118,6 +119,45 @@ with tempfile.TemporaryDirectory() as base:
      c, u = gira(d, **{**pulito, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "prova.mia", "GIT_CONFIG_VALUE_0": "sì"})
      controlla("['0', 'sì']" in u, "C24 E: la voce che c'era già resta", u)
  
@@ -30,18 +53,33 @@ index 594af765..4fdb84e0 100644
 +    poi_rossa = piano.replace("DOPO", "0.5").replace("print('finita')", "sys.exit('SPIA-DOPO' if v else 0)")
 +    c, u = gira(nuova(base, "carica-rotta", lenta=poi_rossa, uno=VERDE), "--tempo", "2")
 +    controlla(c == 1 and "ROSSA test-lenta.py · esce 1" in u and "SPIA-DOPO" in u and "LENTA" not in u, "C24-d rifatta e rotta davvero: rossa col suo motivo", u)
-+    # oltre il tetto per rifarle non si riparte: resta rossa e lo dice
++    # Ci si ferma alla prima che scade di nuovo: una bloccata costa una volta sola, e le lente passano tutte (giro sotto carico del 24/12:
++    # con un tetto di 900 s in tutto se ne rifacevano 2 su 10)
 +    molla = importlib.util.spec_from_file_location("giro", STR)
 +    giro = importlib.util.module_from_spec(molla)
 +    molla.loader.exec_module(giro)
-+    e = {"test-uno.py": {"scaduto": giro.TETTO_RIFARE, "rossa": True, "perche": "tempo scaduto"}}
++    volta = lambda **k: {"scaduto": 0, "rossa": False, "perche": "esce 0", "coda": [], "avvisi": [], "secondi": 300.0, **k}  # noqa: E731
++    chieste = []
++
++    def finta(percorso, tempo, radice):
++        nome = os.path.basename(percorso)
++        chieste.append((nome, tempo))
++        return volta(scaduto=tempo, rossa=True, perche="tempo scaduto") if nome == "test-m.py" else volta()
++    giro.lancia = finta
++    e = {f"test-{x}.py": volta(scaduto=240, rossa=True, perche="tempo scaduto dopo 240 s") for x in "abcdefghilmno"}
 +    giro.rifai(e, d, os.path.dirname(d))
-+    controlla(e["test-uno.py"]["rossa"] and "non rifatta da sola" in e["test-uno.py"]["perche"], "C24-d oltre il tetto non si rifà, e si legge", e)
++    controlla(chieste == [(f"test-{x}.py", 480) for x in "abcdefghilm"], "C24-d dieci lente si rifanno tutte; alla prima che scade di nuovo ci si ferma", chieste)
++    controlla([n for n, x in e.items() if x["rossa"]] == ["test-m.py", "test-n.py", "test-o.py"] and "e da sola dopo 480 s" in e["test-m.py"]["perche"]
++              and all("non rifatta da sola" in e[f"test-{x}.py"]["perche"] and "test-m.py" in e[f"test-{x}.py"]["perche"] for x in "no"),
++              "C24-d quelle dopo restano rosse e dicono perché", e)
++    chieste.clear()
++    giro.rifai({"test-lunga.py": volta(scaduto=900, rossa=True)}, d, os.path.dirname(d))
++    controlla(chieste == [("test-lunga.py", 900)], "C24-d una LUNGA si rifà col suo tempo, non col doppio (mezz'ora ferma)", chieste)
 +
      # 4 · tempo scaduto = rossa, e il figlio della prova non resta appeso
      segno = os.path.join(base, "pid-figlio")
      lenta = ("import subprocess, sys, time\n"
-@@ -128,7 +153,7 @@ with tempfile.TemporaryDirectory() as base:
+@@ -128,7 +168,7 @@ with tempfile.TemporaryDirectory() as base:
      t0 = time.monotonic()
      c, u = gira(d, "--tempo", "2")
      durata = time.monotonic() - t0
@@ -51,7 +89,7 @@ index 594af765..4fdb84e0 100644
      controlla(durata < 30, "4 non aspetta la prova lenta", durata)
      pid = int(open(segno).read())
 diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
-index 9ef5a98e..082af438 100644
+index 9ef5a98e..8d81c7fc 100644
 --- a/tools/tutte-le-prove.py
 +++ b/tools/tutte-le-prove.py
 @@ -4,6 +4,7 @@
@@ -62,15 +100,7 @@ index 9ef5a98e..082af438 100644
  # A giro finito l'esito va in .git/ (tools/lavoro.py): `lavoro.py firma` rifiuta il commit se è rosso o vecchio (E44).
  # Le prove lavorano tutte dentro UNA cartella temporanea del giro, tolta a giro finito (B451); il giro vero, prima di
  # partire, toglie anche quelle vecchie rimaste in giro (`--pulisci`: solo quello, senza limite di tempo).
-@@ -40,6 +41,7 @@ LUNGHE = {"test-pacchetto-nuovo.py": 900, "test-prove-nel-finto.py": 900}
- # B451 (Mario 24/12): le prove lasciavano in giro le loro cartelle temporanee (29.811 in /tmp, disco al 98 %).
- GIRO = "giro-prove-"  # la cartella temporanea di un giro; nome corto: con un percorso lungo un browser non parte
- VECCHIA = 24 * 3600   # secondi: ferma da più di così, una cartella temporanea è di una prova finita da un pezzo
-+TETTO_RIFARE = 900    # secondi in tutto per rifare le prove scadute: oltre, restano rosse
- TETTO_PULIZIA = 15    # secondi al massimo per la pulizia prima di un giro: il resto al giro dopo
- 
- 
-@@ -105,7 +107,7 @@ def lancia(percorso, tempo, radice):
+@@ -105,7 +106,7 @@ def lancia(percorso, tempo, radice):
      avvisi = [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")]
      if muta and not nella_casa(radice):
          avvisi = [f"AVVISO (file del progetto, non del kit) · tools/{os.path.basename(percorso)}: {perche}"]
@@ -79,23 +109,25 @@ index 9ef5a98e..082af438 100644
              "avvisi": avvisi,
              "secondi": time.monotonic() - inizio}
  
-@@ -138,6 +140,24 @@ def lavoratore(coda, grandi, esiti, tempo, radice):
+@@ -138,6 +139,26 @@ def lavoratore(coda, grandi, esiti, tempo, radice):
              grandi.remove(percorso)
  
  
 +def rifai(esiti, cartella, radice):
-+    """Le prove scadute, una alla volta e senza niente accanto: una lenta passa, una bloccata scade di nuovo (C24-d)."""
-+    fine = time.monotonic() + TETTO_RIFARE
++    """Le prove scadute, una alla volta e senza niente accanto: una lenta passa, una bloccata scade di nuovo (C24-d). Alla prima che scade di
++    nuovo ci si ferma: il giro è già rosso, e rifare le altre costerebbe solo tempo."""
++    ferma_qui = ""
 +    for nome in sorted(n for n, e in esiti.items() if e["scaduto"]):
 +        prima = esiti[nome]["scaduto"]
 +        if _basta.is_set():
 +            return
-+        if time.monotonic() + 2 * prima > fine:
-+            esiti[nome]["perche"] += ", non rifatta da sola: finito il tempo per rifarle"
++        if ferma_qui:
++            esiti[nome]["perche"] += f", non rifatta da sola: prima è scaduta di nuovo {ferma_qui}"
 +            continue
-+        e = lancia(os.path.join(cartella, nome), 2 * prima, radice)
++        dopo = max(prima, min(2 * prima, 600))  # il doppio; le LUNGHE hanno già il loro largo
++        e = lancia(os.path.join(cartella, nome), dopo, radice)
 +        if e["scaduto"]:
-+            e["perche"] = f"tempo scaduto dopo {prima} s, e da sola dopo {2 * prima} s"
++            e["perche"], ferma_qui = f"tempo scaduto dopo {prima} s, e da sola dopo {dopo} s", nome
 +        elif not e["rossa"]:
 +            e["lenta"] = f"LENTA {nome} · oltre {prima} s nel giro, verde da sola in {round(e['secondi'])} s"
 +        esiti[nome] = e
@@ -104,7 +136,7 @@ index 9ef5a98e..082af438 100644
  def strumento(radice, *argomenti):
      """tools/lavoro.py accanto a questo file: dà l'impronta dei file e segna l'esito del giro in .git/ (E44).
      Se manca o non risponde il giro va lo stesso: senza esito la firma del commit chiede di rilanciare."""
-@@ -310,12 +330,14 @@ def main():
+@@ -310,12 +331,14 @@ def main():
      inizio = time.monotonic()
      fili = [threading.Thread(target=lavoratore, args=(coda, grandi, esiti, a.tempo, os.path.dirname(cartella)), daemon=True)
              for _ in range(min(a.insieme, len(prove)))]
@@ -124,7 +156,7 @@ index 9ef5a98e..082af438 100644
      except KeyboardInterrupt:
          _basta.set()
          with _lucchetto:
-@@ -331,6 +353,9 @@ def main():
+@@ -331,6 +354,9 @@ def main():
          print(f"ROSSA {nome} · {e['perche']}")
          for riga in e["coda"]:
              print("    " + riga)
