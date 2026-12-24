@@ -1,11 +1,7 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 04:39 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+Voce presa: **l'avanzo che annullava il kit in RVC**. L'aiutante è tornato con la correzione; la sto verificando io in una copia. Cinque prove su sette sono già verdi; le ultime due, più lunghe, girano ancora (stima: 5 minuti).
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
-
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+───
+💡 PARERE
+Una scelta mia diversa dal lavoro dell'aiutante: il file avanzato **non** lo metto fra quelli che il kit toglie. Il kit non l'ha mai portato: era di una vecchia versione di RVC. Con quella riga il primo aggiornamento si sarebbe potuto fermare in un progetto che ne ha ancora una copia. La radice è chiusa in un altro modo: la prova del kit non legge più …
