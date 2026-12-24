@@ -1,5 +1,5 @@
 diff --git a/.claude/hooks/guardia.py b/.claude/hooks/guardia.py
-index 378d77b..7686c78 100644
+index 6e86c943..e9f35c65 100644
 --- a/.claude/hooks/guardia.py
 +++ b/.claude/hooks/guardia.py
 @@ -13,6 +13,7 @@
@@ -137,7 +137,7 @@ index 378d77b..7686c78 100644
  def codice_in_linea(normale):
      """Dal primo `python3 -c` / `node -e` in poi (vuoto se non c'è): lì un comando può stare dentro una stringa."""
      m = re.search(IN_LINEA, normale)
-@@ -259,8 +373,7 @@ def controlla_bash(cmd):
+@@ -216,8 +330,7 @@ def controlla_bash(cmd):
          if any(re.search(schema, t) for t in ([codice] if schema == CODICE_VIETATO else testi)):
              esito("deny", f"comando vietato ({nome}). Regola «DIVIETO ASSOLUTO» di CLAUDE.md: usa un modo normale e sicuro o fermati e spiega a Mario.")
      if any(re.search(RAMI_A_MANO, t) for t in testi):
@@ -147,7 +147,7 @@ index 378d77b..7686c78 100644
      for schema, nome in FILE_DI_SISTEMA:
          if re.search(schema, cmd):
              esito("deny", f"file di sistema del contenitore (E627: {nome}). Guasta il contenitore e la sessione si perde (E153). "
-@@ -282,6 +395,7 @@ def controlla_bash(cmd):
+@@ -238,6 +351,7 @@ def controlla_bash(cmd):
          esito("deny", "«[skip ci]» nel messaggio del commit (F04): non serve (i workflow su push hanno già i percorsi, un commit di soli "
                        "documenti non fa partire niente) e fa danno (nello squash GitHub lo incolla e main non pubblica, E132). "
                        "Rifai il commit senza «[skip ci]».")
@@ -155,7 +155,7 @@ index 378d77b..7686c78 100644
      if re.search(r"npm\s+run\s+prove:e2e\s+--(?:\s|$)", cmd):
          esito("deny", "mai «-- …» dopo `npm run prove:e2e` (E58): le opzioni vanno dentro il comando delle prove (vedi il diario).")
      if re.search(INIZIO + r"(?:npx\s+)?playwright\s+install\b", cmd):
-@@ -416,28 +530,13 @@ def main():
+@@ -372,28 +486,13 @@ def main():
          if not da_un_mod and (not isinstance(limite, int) or limite > 4):
              esito("deny", "list_sessions solo con limit 4 o meno (E23: ogni riga è un JSON enorme).")
      elif nome.endswith("__merge_pull_request"):
@@ -189,7 +189,7 @@ index 378d77b..7686c78 100644
          chiesto = f"{ingresso.get('owner', '')}/{ingresso.get('repo', '')}".lower()
          mio = repo_di_questo_progetto()
 diff --git a/.claude/hooks/nastro-check.py b/.claude/hooks/nastro-check.py
-index e6b4fdd..57ee4e7 100644
+index e6b4fdd7..57ee4e7d 100644
 --- a/.claude/hooks/nastro-check.py
 +++ b/.claude/hooks/nastro-check.py
 @@ -2,7 +2,7 @@
@@ -231,7 +231,7 @@ index e6b4fdd..57ee4e7 100644
      progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
      giorno = oggi()
 diff --git a/.claude/skills/pr/SKILL.md b/.claude/skills/pr/SKILL.md
-index 7e72ebc..e11ea2f 100644
+index 7e72ebc4..e11ea2fd 100644
 --- a/.claude/skills/pr/SKILL.md
 +++ b/.claude/skills/pr/SKILL.md
 @@ -15,7 +15,7 @@ Le regole corte sono in `docs/kit-progetto/REGOLE.md` («Rami e PR»); qui la pr
@@ -244,7 +244,7 @@ index 7e72ebc..e11ea2f 100644
  ## Dalla bozza all'unione
  1. PR verso `main` in **bozza** (draft) mentre lavoro: in bozza le prove su GitHub non partono.
 diff --git a/.claude/skills/unione-pr/SKILL.md b/.claude/skills/unione-pr/SKILL.md
-index 82950b9..c2210fe 100644
+index 82950b98..c2210fed 100644
 --- a/.claude/skills/unione-pr/SKILL.md
 +++ b/.claude/skills/unione-pr/SKILL.md
 @@ -17,10 +17,10 @@ description: "Usala per unire (squash) da sola una PR verso main quando il giro
@@ -261,7 +261,7 @@ index 82950b9..c2210fe 100644
  3. SUBITO, prima di ogni altra modifica o commit: `git fetch origin main && git merge origin/main`, poi push del ramo di lavoro. Perché: un commit fatto prima del merge fa tornare righe già tolte e crea conflitti (E31).
  4. Conflitti: mi fermo e li spiego a Mario.
 diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
-index 378d77b..7686c78 100644
+index 6e86c943..e9f35c65 100644
 --- a/kit/hooks/guardia.py
 +++ b/kit/hooks/guardia.py
 @@ -13,6 +13,7 @@
@@ -399,7 +399,7 @@ index 378d77b..7686c78 100644
  def codice_in_linea(normale):
      """Dal primo `python3 -c` / `node -e` in poi (vuoto se non c'è): lì un comando può stare dentro una stringa."""
      m = re.search(IN_LINEA, normale)
-@@ -259,8 +373,7 @@ def controlla_bash(cmd):
+@@ -216,8 +330,7 @@ def controlla_bash(cmd):
          if any(re.search(schema, t) for t in ([codice] if schema == CODICE_VIETATO else testi)):
              esito("deny", f"comando vietato ({nome}). Regola «DIVIETO ASSOLUTO» di CLAUDE.md: usa un modo normale e sicuro o fermati e spiega a Mario.")
      if any(re.search(RAMI_A_MANO, t) for t in testi):
@@ -409,7 +409,7 @@ index 378d77b..7686c78 100644
      for schema, nome in FILE_DI_SISTEMA:
          if re.search(schema, cmd):
              esito("deny", f"file di sistema del contenitore (E627: {nome}). Guasta il contenitore e la sessione si perde (E153). "
-@@ -282,6 +395,7 @@ def controlla_bash(cmd):
+@@ -238,6 +351,7 @@ def controlla_bash(cmd):
          esito("deny", "«[skip ci]» nel messaggio del commit (F04): non serve (i workflow su push hanno già i percorsi, un commit di soli "
                        "documenti non fa partire niente) e fa danno (nello squash GitHub lo incolla e main non pubblica, E132). "
                        "Rifai il commit senza «[skip ci]».")
@@ -417,7 +417,7 @@ index 378d77b..7686c78 100644
      if re.search(r"npm\s+run\s+prove:e2e\s+--(?:\s|$)", cmd):
          esito("deny", "mai «-- …» dopo `npm run prove:e2e` (E58): le opzioni vanno dentro il comando delle prove (vedi il diario).")
      if re.search(INIZIO + r"(?:npx\s+)?playwright\s+install\b", cmd):
-@@ -416,28 +530,13 @@ def main():
+@@ -372,28 +486,13 @@ def main():
          if not da_un_mod and (not isinstance(limite, int) or limite > 4):
              esito("deny", "list_sessions solo con limit 4 o meno (E23: ogni riga è un JSON enorme).")
      elif nome.endswith("__merge_pull_request"):
@@ -450,11 +450,34 @@ index 378d77b..7686c78 100644
      elif nome.endswith("__add_repo"):
          chiesto = f"{ingresso.get('owner', '')}/{ingresso.get('repo', '')}".lower()
          mio = repo_di_questo_progetto()
+diff --git a/tools/test-giro-pr.py b/tools/test-giro-pr.py
+index a6885311..a8f91e13 100644
+--- a/tools/test-giro-pr.py
++++ b/tools/test-giro-pr.py
+@@ -8,8 +8,8 @@ spec = importlib.util.spec_from_file_location('momenti', os.path.join(os.path.di
+ m = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(m)
+ PR, storto = m.giro.MOMENTI['PR e versioni'], m.hook_storto
+-# Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
+-APERTI = ('unione', 'PR pronta', 'scorciatoie da GitHub', 'nastro', 'programmi nominati')
++# Qui i guasti veri trovati dal giro che aspettano la loro correzione. Vuota: i cinque del 23/12 li ha chiusi C21-pr.
++APERTI = ()
+ TUTTI = ('unione', 'PR pronta', 'scorciatoie da GitHub', 'nastro', 'numeri doppi', 'posto delle prove', 'programmi nominati')
+ 
+ 
 diff --git a/tools/test-guardia.py b/tools/test-guardia.py
-index 130fb14..acbfd7e 100644
+index 479ab149..9ba01d81 100644
 --- a/tools/test-guardia.py
 +++ b/tools/test-guardia.py
-@@ -221,6 +221,37 @@ for nome, ingresso, messaggio, ramo, atteso in PR:
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env python3
+ # Prova della guardia (.claude/hooks/guardia.py): python3 -I tools/test-guardia.py
+-import json, os, subprocess, sys
++import json, os, subprocess, sys, tempfile
+ 
+ QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ # GUARDIA_DEL_KIT=<cartella del plugin «kit»>: gli stessi casi contro la guardia del kit, lanciata dal suo lanciatore come
+@@ -225,6 +225,66 @@ for nome, ingresso, messaggio, ramo, atteso in PR:
      if avuto != atteso:
          errori += 1
          print(f"✗ {nome} {ingresso} con «{messaggio}»: atteso {atteso}, avuto {avuto}")
@@ -484,25 +507,63 @@ index 130fb14..acbfd7e 100644
 +    (f"gh api -X PATCH {P}/git/refs/heads/a -f sha=1", VERO, "", "passa"), (f"gh api -X DELETE {P}/issues/3/labels/x", VERO, "", "passa"),
 +    ("gh api", VERO, "", "passa"), ("gh api -X", VERO, "", "passa"), (f"gh api -X PUT '{P}/pulls/3/merge", VERO, "", "deny"),
 +]
-+for comando, messaggio, corpo, atteso in GH:
++# C24 G2: i quattro casi che restavano verdi con la guardia rotta. Il quinto pezzo, se c'è, dev'essere nel motivo del blocco.
++CORPO_GH = tempfile.TemporaryDirectory()
++
++
++def da_file(nome, campi):
++    """Il corpo di una chiamata scritto in un file, come lo legge `gh api --input`. → il percorso."""
++    with open(os.path.join(CORPO_GH.name, nome), "w", encoding="utf-8") as f:
++        json.dump(campi, f)
++    return f.name
++
++
++GH += [
++    # --input file.json: il file si legge
++    (f"gh api -X PUT {P}/pulls/3/merge --input {da_file('senza.json', {'merge_method': 'squash'})}", VERO, "", "deny", "unione senza commit_message"),
++    (f"gh api -X PUT {P}/pulls/3/merge --input={da_file('salta.json', {'commit_message': 'verde', 'commit_title': SALTA})}", VERO, "", "deny", "il messaggio dell'unione"),
++    (f"gh api -X PUT {P}/pulls/3/merge --input {da_file('buono.json', {'commit_message': 'verde'})}", VERO, "", "passa"),
++    (f"gh api {P}/pulls --input {da_file('pronta.json', {'title': 'x', 'head': 'v1', 'draft': False})}", SALTA, "", "deny", "«v1»"),
++    (f"gh api {P}/pulls --input {da_file('bozza.json', {'title': 'x', 'head': 'v1', 'draft': True})}", SALTA, "", "passa"),
++    # head=a:v1: il ramo guardato è «v1», senza chi lo possiede
++    (f"gh api {P}/pulls -f title=x -f head=a:v1 -f base=main", SALTA, "", "deny", "«v1»"),
++    # contents e git/commits: non solo PUT
++    (f"gh api -X DELETE {P}/contents/a.md -f message='{SALTA}' -f sha=1", VERO, "", "deny", "nel messaggio del commit"),
++    (f"gh api -X DELETE {P}/contents/a.md -f message=via -f sha=1", VERO, "", "passa"),
++    (f"gh api -X POST {P}/contents/a.md -f message='{SALTA}'", VERO, "", "deny", "nel messaggio del commit"),
++    (f"gh api {P}/git/commits -f message='{SALTA}' -f tree=1", VERO, "", "deny", "nel messaggio del commit"),
++    (f"gh api {P}/git/commits -f message=nota -f tree=1", VERO, "", "passa"),
++    # \" dentro le virgolette non le chiude: il «;» dopo è testo, e i campi che seguono si leggono
++    (UNISCI + r' -f commit_title="dice \"a; b\" qui" -f commit_message=verde', VERO, "", "passa"),
++    (UNISCI + rf' -f commit_message="dice \"a; b\" qui" -f commit_title="{SALTA}"', VERO, "", "deny", "il messaggio dell'unione"),
++]
++for comando, messaggio, corpo, atteso, *dice in GH:
 +    avuto = decide("Bash", {"command": comando}, corpo, MESSAGGIO_HEAD_PROVA=messaggio, RAMO_PR_PROVA="versione-v142")
-+    if avuto != atteso:
-+        errori += 1
-+        print(f"✗ «{comando[:120]}» con «{messaggio}»: atteso {atteso}, avuto {avuto}")
++    if avuto != atteso or any(x not in MOTIVO[0] for x in dice):  # come BASH: nel progetto ospite può fermarlo una difesa sua (C24 B)
++        MANCATE.append(("Bash", {"command": comando}, atteso, avuto, f"«{comando[:120]}» con «{messaggio}»: atteso {atteso} {dice or ''}, avuto {avuto} {MOTIVO[0][:90]}", MOTIVO[0]))
  # E310: prove + push nello stesso comando; E286: script + commit con un merge a metà (MERGE_HEAD).
  A_META = [
      ("npm run prove > f.log 2>&1; git push -u origin x", "0", "deny"), ("npx vitest run && git push", "0", "deny"),
-@@ -349,7 +380,7 @@ for testo, ok in DIFESE:
-     if not ok:
+@@ -250,7 +310,7 @@ for s in STRUMENTI:
          errori += 1
-         print(f"✗ difese del progetto · {testo}")
--totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(A_META) + len(STRUMENTI) + len(DIFESE)
-+totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(GH) + len(A_META) + len(STRUMENTI) + len(DIFESE)
+         print(f"✗ {s} non arriva alla guardia (matcher di .claude/settings.json)")
+ # C469 B1: difese del progetto (.claude/progetto.json › "difese"), dati e mai codice; lette DOPO le regole del kit.
+-import importlib.util, tempfile, time
++import importlib.util, time
+ 
+ 
+ def guardia_come_modulo():
+@@ -416,7 +476,7 @@ for testo, ok in SUE:
+     if not ok:
+         errori += SEVERA
+         print(("✗" if SEVERA else "AVVISO (file del progetto, non del kit: rosso con --difese)") + f" · difese di questo progetto · {testo}")
+-totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(A_META) + len(STRUMENTI) + len(DIFESE) + (len(SUE) if SEVERA else 0)
++totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(GH) + len(A_META) + len(STRUMENTI) + len(DIFESE) + (len(SUE) if SEVERA else 0)
  print((f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
        + (" · guardia del kit, dal lanciatore" if KIT else ""))
  sys.exit(1 if errori else 0)
 diff --git a/tools/test-nastro-check.py b/tools/test-nastro-check.py
-index 0238ef4..114c76d 100644
+index 0238ef4d..114c76d7 100644
 --- a/tools/test-nastro-check.py
 +++ b/tools/test-nastro-check.py
 @@ -80,6 +80,15 @@ c, _ = stop([utente("vai"), usa("merge_pull_request", {}), esito()], VECCHIO, at

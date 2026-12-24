@@ -1,6 +1,6 @@
 # C24 · Ritocchi gialli alle correzioni rilette: rapporto dell'esecutore · 24/12
 
-Brief: `42-brief-ritocchi-gialli.md`. File dell'esecutore: `f15-gialli/` (`ora-futura.patch`, `C21-pr.patch`, `C21-pr-md.patch`, `t-rosso.txt`, `stato.md`). **Tutto qui sotto è detto da lui: la verifica mia NON è ancora fatta.**
+Brief: `42-brief-ritocchi-gialli.md`. File dell'esecutore: `f15-gialli/` (`ora-futura.patch`, `C21-pr.patch`, `C21-pr-md.patch`, `t-rosso.txt`, `stato.md`). Sotto, prima quello che ha detto lui, poi la verifica mia (in fondo).
 
 ## Chiusi: G1 (`ora-futura`) e G2 (`C21-pr`). Non fatto: G3 (`giro-copie`)
 | Ritocco | Prova | Rosso | Verde |
@@ -26,3 +26,9 @@ Con le stesse 5 mutazioni le prove di prima restavano 308 su 308 verdi.
 
 ## Non provato
 Giro completo; le tre correzioni insieme; GitHub vero.
+
+## Verifica mia (24/12, copia `scratchpad/mio-gialli/copia`)
+- `ora-futura.patch` entra sulla punta; `C21-pr.patch` entra sulla punta e dopo `ora-futura`. Prove: `test-ora-futura.py` verde (1 s), `test-guardia.py` 321 su 321 (10 s), `test-giro-lavoro.py` 33 verdi (32 s).
+- **G3 fatto da me**: `giro-copie-senza-riordino.patch` entra dopo `ora-futura`; in `prepara()` scusata anche «nothing added to commit but untracked files present» (esce anche con `-q`: provato). Prova in `test-giro-notte.py`: rossa prima (1 errore, «preparazione del giro non riuscita»), 30 controlli verdi dopo; il file cambiato e non aggiunto resta un guasto (controllo suo). Patch completa: `f15-gialli/giro-copie.patch`.
+- Proposte: `proposte/in-attesa/2026-12-23-C21-pr.patch` sostituita con la nuova (il `.md` aggiornato), `2026-12-24-C24-ora-futura.patch`, `2026-12-24-C24-giro-copie.patch` e il loro `.md`.
+- Non letto riga per riga il codice di `ora-futura`; non fatto il giro completo.

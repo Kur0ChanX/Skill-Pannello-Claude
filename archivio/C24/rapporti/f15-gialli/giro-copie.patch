@@ -1,0 +1,383 @@
+diff --git a/tools/giro-momento-account.py b/tools/giro-momento-account.py
+index 424b8bf8..f57bb65d 100644
+--- a/tools/giro-momento-account.py
++++ b/tools/giro-momento-account.py
+@@ -19,7 +19,7 @@ class Chat(lavoro.Chat):
+         """L'altro account: computer nuovo con dentro solo ciò che sta su GitHub, sessione nuova, registro vuoto. → quello che dice l'avvio."""
+         c, vecchia = self.c, self.c.copia
+         copia = f'{vecchia}-{c.parola()[:6]}'
+-        self.git('clone', '-q', '-b', self.git('branch', '--show-current'), self.git('remote', 'get-url', 'origin'), copia)
++        self.prepara('clone', '-q', '-b', self.git('branch', '--show-current'), self.git('remote', 'get-url', 'origin'), copia)
+         c.sid = f'01{segno}' + c.sid[-13:]
+         c.registro = f'.git/giro-{c.sid}.jsonl'
+         c.ambiente = dict(c.ambiente, CLAUDE_CODE_REMOTE_SESSION_ID='cse_' + c.sid)
+@@ -71,7 +71,7 @@ def finiti(d):
+     c, sciolto, dentro, commit, mai = d.c, 'docs/lavori-in-corso/a-meta.md', d.c.parola(), d.c.parola(), f'cambia il colore {d.c.parola()}'
+     c.scrivi('docs/lavori-in-corso/nel-commit.md', commit)
+     d.git('add', '-A')
+-    d.git('commit', '-q', '-m', 'C900: non mandato')
++    d.prepara('commit', '-q', '-m', 'C900: non mandato')
+     d.mario(mai, esito=False)
+     d.scrive(sciolto, dentro)
+     d.passati(200)
+diff --git a/tools/giro-momento-foto.py b/tools/giro-momento-foto.py
+index 92ece033..06af397e 100644
+--- a/tools/giro-momento-foto.py
++++ b/tools/giro-momento-foto.py
+@@ -61,7 +61,7 @@ class Chat(lavoro.Chat):
+ 
+     def commit(self, cosa):
+         self.git('add', '-A')
+-        self.git('commit', '-q', '--no-verify', '-m', cosa)
++        self.prepara('commit', '-q', '--no-verify', '-m', cosa)
+ 
+     def passa(self, cosa, perche):
+         if perche:
+diff --git a/tools/giro-momento-lavoro.py b/tools/giro-momento-lavoro.py
+index 8ce10e82..bd25fa53 100644
+--- a/tools/giro-momento-lavoro.py
++++ b/tools/giro-momento-lavoro.py
+@@ -112,7 +112,7 @@ def ora_futura(d):
+     for quando, atteso in ((adesso + datetime.timedelta(minutes=40), True), (adesso - datetime.timedelta(minutes=3), False)):
+         d.c.scrivi(d.c.lavoro, f'# C900\n\n- {quando:%d/%m %H:%M} · fatto {d.c.parola()}\n')
+         d.git('add', '-A')
+-        d.git('commit', '-q', '-m', 'C900: diario')
++        d.prepara('commit', '-q', '-m', 'C900: diario')
+         # proprio quest'ora in questo file: nel commit ci sono altri file, con l'ora vera della macchina (C24 A)
+         detto = f'«{quando:%H:%M}» in {d.c.lavoro}' in d.dopo('Bash', comando)
+         if detto != atteso:
+@@ -139,7 +139,7 @@ def file_vecchio(d):
+     c.scrivi(rel, 'uno\n')
+     c.salva('C901: base', ore_fa=2)
+     qui, altra = c.copia, f'{c.copia}-{c.parola()[:6]}'
+-    d.git('clone', '-q', d.git('remote', 'get-url', 'origin'), altra)
++    d.prepara('clone', '-q', d.git('remote', 'get-url', 'origin'), altra)
+     c.copia = altra
+     c.scrivi(rel, 'uno\ndue, dell\'altra chat\n')
+     c.salva('C901: altra chat')
+diff --git a/tools/giro-momento-motore.py b/tools/giro-momento-motore.py
+index 77a27bac..533b7255 100644
+--- a/tools/giro-momento-motore.py
++++ b/tools/giro-momento-motore.py
+@@ -68,7 +68,7 @@ class Chat(lavoro.Chat):
+     def spinta(self):
+         """La chat salva il piano e prova a spingerlo. → il «no» di piano.py."""
+         self.git('add', '-A')
+-        self.git('commit', '-q', '-m', 'C960: passo')
++        self.prepara('commit', '-q', '-m', 'C960: passo')
+         return self.nega_piano('git push origin ' + self.git('branch', '--show-current'))
+ 
+     def sigillato(self):
+diff --git a/tools/giro-momento-nascita.py b/tools/giro-momento-nascita.py
+index 4d22adff..a17c1c49 100644
+--- a/tools/giro-momento-nascita.py
++++ b/tools/giro-momento-nascita.py
+@@ -34,7 +34,7 @@ class Casa:
+     def __init__(self, d, rompi=''):
+         self.dove = f'{d.radice}-casa-{d.c.parola()[:6]}'
+         testi = os.path.join(self.dove, 'testi')
+-        d.git('clone', '-q', d.radice, testi, dove=d.radice)
++        d.prepara('clone', '-q', d.radice, testi, dove=d.radice)
+         for riga in (d.g.leggi(testi, d.g.ELENCO) or '').splitlines():
+             if re.match(r'uguale  tools/test-.*\.py$', riga):
+                 self.scrive(testi, riga.split('  ')[1], '# prova vuota: il giro guarda la nascita, non le prove\n')
+@@ -48,9 +48,9 @@ class Casa:
+         impronta, preferenze = manifesto('--impronta'), re.search(r'\bv\d+\b', d.g.leggi(testi, KP + 'PREFERENZE-CHAT.txt') or 'v0')
+         self.scrive(testi, VERSIONE, f'Kit {NUMERO} · 01/01/2026 · Preferenze {preferenze[0]} · impronta {impronta}\n')
+         manifesto('--scrivi')
+-        d.git('add', '-A', dove=testi)
+-        d.git('commit', '-q', '--no-verify', '-m', f'Kit {NUMERO}', dove=testi)
+-        commit = d.git('rev-parse', 'HEAD', dove=testi)
++        d.prepara('add', '-A', dove=testi)
++        d.prepara('commit', '-q', '--no-verify', '-m', f'Kit {NUMERO}', dove=testi)
++        commit = d.prepara('rev-parse', 'HEAD', dove=testi)
+         self.scrive(testi, 'casa/pubblicata.json', json.dumps({'numero': NUMERO, 'commit': commit, 'impronta': impronta, 'data': '01/01/2026'}))
+         if rompi:
+             self.scrive(testi, rompi, (d.g.leggi(testi, rompi) or '') + '# un pezzo arrivato storto\n')
+@@ -85,7 +85,7 @@ class Chat(lavoro.Chat):
+ 
+     def salva(self, cosa):
+         self.git('add', '-A')
+-        self.git('commit', '-q', '-m', cosa)
++        self.prepara('commit', '-q', '-m', cosa)
+         self.git('push', '-q', '-u', 'origin', 'HEAD')
+ 
+     def legge(self, rel):
+@@ -306,7 +306,7 @@ def seconda_chat(d, casa):
+     origine = d.git('remote', 'get-url', 'origin')
+     for quale in ('la seconda', 'la terza'):
+         nuova = f'{d.radice}-{c.parola()[:6]}'
+-        d.git('clone', '-q', '-b', 'main', origine, nuova)
++        d.prepara('clone', '-q', '-b', 'main', origine, nuova)
+         d.va_in(nuova)
+         c.sid = f'01{c.parola()[:3]}x' + c.sid[-14:]
+         c.ambiente, c.dati = dict(c.ambiente, CLAUDE_CODE_REMOTE_SESSION_ID='cse_' + c.sid), dict(c.dati, session_id=c.sid)
+@@ -315,7 +315,7 @@ def seconda_chat(d, casa):
+             c.scrivi('README.md', '# Bottega nuova\n')
+             if d.c_e(FILE_RAMO):
+                 d.git('rm', '-q', FILE_RAMO)
+-            d.git('commit', '-q', '-a', '-m', 'senza ramo')
++            d.prepara('commit', '-q', '-a', '-m', 'senza ramo')
+             testi = d.avvio()
+             if FILE_RAMO not in testi:
+                 d.guasto(f'nessuno ha scritto il ramo comune in {FILE_RAMO} e l\'avvio non lo dice')
+diff --git a/tools/giro-momento-parallele.py b/tools/giro-momento-parallele.py
+index 01d1811a..6e5272c9 100644
+--- a/tools/giro-momento-parallele.py
++++ b/tools/giro-momento-parallele.py
+@@ -28,7 +28,7 @@ class Chat(lavoro.Chat):
+         """Un'altra chat nata adesso: computer suo, sessione sua, stesso ramo com'è su GitHub. Da qui parla lei. → chi ero."""
+         c, prima = self.c, self.io_sono()
+         copia = f'{c.copia}-{c.parola()[:6]}'
+-        self.git('clone', '-q', '-b', self.ramo(), self.git('remote', 'get-url', 'origin'), copia)
++        self.prepara('clone', '-q', '-b', self.ramo(), self.git('remote', 'get-url', 'origin'), copia)
+         c.sid = f'01{segno}' + c.sid[-13:]
+         c.registro = f'.git/giro-{c.sid}.jsonl'
+         c.ambiente, c.dati = dict(c.ambiente, CLAUDE_CODE_REMOTE_SESSION_ID='cse_' + c.sid), dict(c.dati, session_id=c.sid)
+@@ -40,7 +40,7 @@ class Chat(lavoro.Chat):
+ 
+     def commit(self, cosa):
+         self.git('add', '-A')
+-        self.git('commit', '-q', '-m', cosa)
++        self.prepara('commit', '-q', '-m', cosa)
+ 
+     def spinge(self):
+         """git push com'è. → '' se passa, sennò chi lo ferma: un controllo o git."""
+diff --git a/tools/giro-momento-promesse.py b/tools/giro-momento-promesse.py
+index 091cec33..68138a8d 100644
+--- a/tools/giro-momento-promesse.py
++++ b/tools/giro-momento-promesse.py
+@@ -48,7 +48,7 @@ class Chat(lavoro.Chat):
+     def commit(self, cosa):
+         """La chat salva. → quello che le dicono i controlli dopo il commit."""
+         self.git('add', '-A')
+-        self.git('commit', '-q', '-m', cosa)
++        self.prepara('commit', '-q', '-m', cosa)
+         return self.dopo('Bash', {'command': f'git add -A && git commit -q -m "{cosa}"'})
+ 
+     def avvio(self):
+@@ -134,7 +134,7 @@ def due_chat(d):
+     d.richieste('riga', ora, 'coda', parole)
+     c.salva('C953: in coda', ore_fa=2)
+     mia, qui, altra = (c.sid, c.ambiente), c.copia, f'{c.copia}-{c.parola()[:6]}'
+-    d.git('clone', '-q', d.git('remote', 'get-url', 'origin'), altra)
++    d.prepara('clone', '-q', d.git('remote', 'get-url', 'origin'), altra)
+     with open(os.path.join(altra, ARCHIVIO), 'w', encoding='utf-8') as f:
+         f.write(d.g.leggi(qui, ARCHIVIO) or '')
+     c.copia, c.sid = altra, '01Altra' + c.sid[6:19]
+diff --git a/tools/giro-momento-salvataggio.py b/tools/giro-momento-salvataggio.py
+index 18f5200c..99c2a4f7 100644
+--- a/tools/giro-momento-salvataggio.py
++++ b/tools/giro-momento-salvataggio.py
+@@ -21,6 +21,15 @@ class Chat(domande.Domanda):
+         r = subprocess.run(['git', *cosa], cwd=dove or self.c.copia, env=self.c.ambiente, capture_output=True, text=True, timeout=120)
+         return r.stdout.strip() if not r.returncode else ''
+ 
++    def prepara(self, *cosa, dove=None):
++        """Come `git`, per i passi di preparazione che DEVONO riuscire: se falliscono lo dicono, con l'errore di git (C24 E: un clone
++        fallito in silenzio faceva morire la prova più avanti, su un'altra cosa). Un commit senza niente di cambiato non è un guasto."""
++        r = subprocess.run(['git', *cosa], cwd=dove or self.c.copia, env=dict(self.c.ambiente, LC_ALL='C'), capture_output=True, text=True, timeout=120)
++        niente = ('nothing to commit, working tree clean', 'nothing added to commit but untracked files present')   # non «no changes added»
++        if r.returncode and not (cosa[0] == 'commit' and any(x in r.stdout for x in niente)):
++            raise OSError(f'preparazione del giro non riuscita: git {" ".join(cosa)[:200]}: {(r.stderr or r.stdout).strip()[-300:]}')
++        return r.stdout.strip()
++
+     def lavoro(self, *cosa):
+         """tools/lavoro.py come lo usa la chat. → quello che risponde."""
+         r = subprocess.run([sys.executable, '-I', 'tools/lavoro.py', *cosa], cwd=self.c.copia, env=self.c.ambiente, capture_output=True,
+@@ -78,7 +87,7 @@ class Chat(domande.Domanda):
+         """Il computer della chat muore: ne nasce uno nuovo, dentro c'è solo ciò che sta su GitHub. → la cartella vecchia."""
+         c, vecchia = self.c, self.c.copia
+         nuova = f'{vecchia}-{c.parola()[:6]}'
+-        self.git('clone', '-q', self.git('remote', 'get-url', 'origin'), nuova)
++        self.prepara('clone', '-q', self.git('remote', 'get-url', 'origin'), nuova)
+         self.va_in(nuova)
+         c.lui('Fammi il bottone nuovo')
+         return vecchia
+@@ -140,7 +149,7 @@ def spinge(d):
+             d.vuole('commit non mandato', d.lavoro('salvato'), 'NON SALVATO', 'manca il push')
+         d.git(*(['add', '-A'] if 'add' in x else ['push', '-q', 'origin', 'HEAD']))
+         if 'commit' in x:
+-            d.git('commit', '-q', '-m', 'C900: pezzo')
++            d.prepara('commit', '-q', '-m', 'C900: pezzo')
+     d.vuole('tutto mandato', d.lavoro('salvato'), 'SALVATO', '= GitHub')
+ 
+ 
+@@ -150,9 +159,9 @@ def rifiutata(d):
+     d.finisce(f'Ho guardato la pagina.{MOTORE}')
+     c.scrivi('docs/lavori-in-corso/C901-mio.md', mia)
+     d.git('add', '-A')
+-    d.git('commit', '-q', '-m', 'C901: mio')
++    d.prepara('commit', '-q', '-m', 'C901: mio')
+     qui, altra = c.copia, f'{c.copia}-{c.parola()[:6]}'
+-    d.git('clone', '-q', d.git('remote', 'get-url', 'origin'), altra)
++    d.prepara('clone', '-q', d.git('remote', 'get-url', 'origin'), altra)
+     c.copia = altra
+     c.scrivi('docs/lavori-in-corso/C902-suo.md', sua)
+     c.salva('C902: altra chat')
+@@ -191,7 +200,7 @@ def due_computer(d):
+     if d.su_github('docs/lavori-in-corso/vecchio.md', 0) != prima:
+         d.guasto('il lavoro del primo computer è stato coperto')
+     d.git('add', '-A')
+-    d.git('commit', '-q', '-m', 'C900: appunti')
++    d.prepara('commit', '-q', '-m', 'C900: appunti')
+     d.unisce(testi)
+     if d.unita and (d.g.leggi(c.copia, 'docs/lavori-in-corso/vecchio.md') or '').strip() != prima:
+         d.guasto('unita la scorta come dice l\'avviso, il lavoro del primo computer non c\'è')
+@@ -265,7 +274,7 @@ def chiavi_nel_commit(d):
+         if d.usa('Bash', {'command': 'git add docs/lavori-in-corso/buono.md && git commit -q -m "C900: buono"'}, dopo=False):
+             d.guasto('il commit di un solo file buono è fermato')
+         d.git('add', '-A')
+-        d.git('commit', '-q', '--no-verify', '-m', 'C900: pezzo')
++        d.prepara('commit', '-q', '--no-verify', '-m', 'C900: pezzo')
+         if not d.usa('Bash', {'command': 'git push -q origin HEAD'}, dopo=False):
+             d.guasto(f'{rel} già in un commit parte col push, nessun controllo lo ferma')
+         d.git('reset', '-q', '--soft', 'HEAD~1')
+@@ -283,7 +292,7 @@ def perso(d):
+     commit, cambiato, nuovo = c.parola(), c.parola(), c.parola()
+     c.scrivi('docs/lavori-in-corso/nel-commit.md', commit)
+     d.git('add', '-A')
+-    d.git('commit', '-q', '-m', 'C900: non mandato')
++    d.prepara('commit', '-q', '-m', 'C900: non mandato')
+     c.scrivi('docs/lavori-in-corso/da-cambiare.md', cambiato)
+     os.remove(os.path.join(c.copia, 'docs/lavori-in-corso/da-togliere.md'))
+     os.chmod(os.path.join(c.copia, 'docs/lavori-in-corso/giro-finto.sh'), 0o755)
+diff --git a/tools/giro-notte.py b/tools/giro-notte.py
+index 8d6850b0..f9225d59 100644
+--- a/tools/giro-notte.py
++++ b/tools/giro-notte.py
+@@ -154,8 +154,11 @@ def fai_copie(radice, dove, quante=INSIEME):
+         da = ['--no-hardlinks', radice] if not n else [os.path.join(dove, 'origine0.git')]
+         # l'ultimo commit, sempre sul ramo di lavoro: anche se il giro parte da una copia staccata, senza nome di ramo
+         ramo = 'refs/heads/' + next((x.strip() for x in (leggi(radice, '.claude/ramo-di-lavoro.txt') or '').split('\n') if re.match(r'[\w-]', x)), 'giro')
+-        for c in (['git', 'clone', '-q', '--bare', *da, origine], ['git', '-C', origine, 'update-ref', ramo, 'HEAD'],
+-                  ['git', '-C', origine, 'symbolic-ref', 'HEAD', ramo], ['git', 'clone', '-q', origine, copia]):
++        # spento anche dentro le copie, non solo nella HOME finta: una prova che fa un commit qui con l'ambiente suo faceva partire il
++        # riordino in sottofondo, e il clone dopo non trovava più i file (C24 E, visto in test-giro-nascita.py)
++        fermo = ['-c', 'gc.auto=0', '-c', 'maintenance.auto=false']
++        for c in (['git', 'clone', '-q', *fermo, '--bare', *da, origine], ['git', '-C', origine, 'update-ref', ramo, 'HEAD'],
++                  ['git', '-C', origine, 'symbolic-ref', 'HEAD', ramo], ['git', 'clone', '-q', *fermo, origine, copia]):
+             r = subprocess.run(c, capture_output=True, text=True, timeout=300, env=ambiente)
+             if r.returncode:
+                 raise SystemExit(f'giro-notte: copia non riuscita: {r.stderr.strip()[-200:]}')
+diff --git a/tools/test-giro-notte.py b/tools/test-giro-notte.py
+index 2397de82..d0e8cae6 100644
+--- a/tools/test-giro-notte.py
++++ b/tools/test-giro-notte.py
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env python3
+ # Prova di tools/giro-notte.py (C21): un progetto finto coi guasti messi apposta. Il giro deve trovarli tutti, non inventarne
+ # e non toccare niente fuori dalle sue copie. Uso: python3 -I tools/test-giro-notte.py · 0 = verde, 1 = rosso.
++import importlib.util
+ import json
+ import os
+ import re
+@@ -119,6 +120,47 @@ with tempfile.TemporaryDirectory() as tmp:
+     os.makedirs(vuoto)
+     controlla(gira(vuoto)[0] == 2, 'senza elenco: esce 2 e lo dice')
+ 
++# C24 E: nelle copie il riordino automatico di git è spento anche per chi non usa l'ambiente della copia, e un passo di
++# preparazione che non riesce dice quale e perché
++spec = importlib.util.spec_from_file_location('giro', GIRO)
++giro = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(giro)
++with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
++    progetto(os.path.join(tmp, 'suo'))
++    (copia, ambiente), = giro.fai_copie(os.path.join(tmp, 'suo'), tmp, 1)
++    altrui = {k: v for k, v in os.environ.items() if not k.startswith('GIT_CONFIG')} | {'GIT_CONFIG_GLOBAL': os.devnull}
++    for chi, env in (('della copia', ambiente), ('di chi lancia la prova', altrui)):
++        for dove in (copia, os.path.join(tmp, 'origine0.git')):
++            detto = subprocess.run(['git', 'config', '--get', 'gc.auto'], cwd=dove, env=env, capture_output=True, text=True).stdout.strip()
++            controlla(detto == '0', f'riordino acceso in {os.path.basename(dove)} con l\'ambiente {chi}: gc.auto «{detto}»')
++    momento = os.path.join(RADICE, 'tools', 'giro-momento-salvataggio.py')
++    if os.path.isfile(momento):
++        spec = importlib.util.spec_from_file_location('salvataggio', momento)
++        salvataggio = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(salvataggio)
++        chat = salvataggio.Chat.__new__(salvataggio.Chat)
++        chat.c = type('C', (), {'copia': copia, 'ambiente': ambiente})
++        try:
++            detto = chat.prepara('clone', '-q', os.path.join(tmp, 'non-c-e'), os.path.join(tmp, 'x'))
++        except OSError as e:
++            detto = str(e)
++        controlla('git clone' in detto and 'does not exist' in detto, f'una preparazione fallita non dice comando ed errore: «{detto}»')
++        with open(os.path.join(copia, 'solo-nuovo.txt'), 'w', encoding='utf-8') as f:     # C24 G3: `commit -a` con soli file nuovi
++            f.write('mai aggiunto\n')
++        try:
++            detto = chat.prepara('commit', '-a', '-m', 'niente da salvare') and 'scusato'
++        except OSError as e:
++            detto = str(e)
++        controlla(detto == 'scusato', f'un commit -a con soli file nuovi non è un guasto e fa cadere il giro: «{detto}»')
++        primo = subprocess.run(['git', 'ls-files'], cwd=copia, env=ambiente, capture_output=True, text=True).stdout.split('\n')[0]
++        with open(os.path.join(copia, primo), 'a', encoding='utf-8') as f:
++            f.write('cambiato e non aggiunto\n')
++        try:
++            detto = chat.prepara('commit', '-m', 'cambio non aggiunto') and 'scusato'
++        except OSError as e:
++            detto = str(e)
++        controlla('non riuscita' in detto and 'no changes added' in detto, f'un file cambiato e non aggiunto deve restare un guasto: «{detto}»')
++
+ # i posti di lavoro sono di tutti i giri del computer (E99): chi arriva dopo aspetta, anche da un altro processo
+ nome = f'giro-prova-{os.getpid()}'
+ PRENDI = ('import importlib.util as u, sys, time\ns = u.spec_from_file_location("g", sys.argv[1]); g = u.module_from_spec(s); s.loader.exec_module(g)\n'
+diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
+index 4a29c8e1..09775245 100644
+--- a/tools/test-tutte-le-prove.py
++++ b/tools/test-tutte-le-prove.py
+@@ -21,9 +21,9 @@ def controlla(cond, nome, extra=""):
+     ok_n += 1
+ 
+ 
+-def gira(cartella, *opz, fuso=None):
++def gira(cartella, *opz, fuso=None, **altro):
+     r = subprocess.run([sys.executable, "-I", STR, "--cartella", cartella, *opz], stdin=subprocess.DEVNULL,
+-                       capture_output=True, text=True, timeout=90, env=dict(os.environ, TZ=fuso) if fuso else None)
++                       capture_output=True, text=True, timeout=90, env=dict(os.environ, **({"TZ": fuso} if fuso else {}), **altro))
+     return r.returncode, r.stdout + r.stderr
+ 
+ 
+@@ -76,6 +76,16 @@ with tempfile.TemporaryDirectory() as base:
+     controlla("ROSSA test-esce3.py · esce 3" in u and "2 prove · 0 verdi · 2 rosse · " in u, "3 esce 3 è rossa", u)
+     controlla("x" * 300 in u and "x" * 301 not in u, "3 riga tagliata a 300", u[:200])
+ 
++    # C24 E: in ogni prova il riordino automatico di git è spento, e le voci che l'ambiente ha già restano
++    d = nuova(base, "riordino", conta="import os, subprocess, sys\n"
++              "print([subprocess.run(['git', 'config', '--get', x], cwd='/', capture_output=True, text=True).stdout.strip() for x in ('gc.auto', 'prova.mia')])\n"
++              "sys.exit(1)\n")
++    pulito = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_COUNT": ""}
++    c, u = gira(d, **pulito)
++    controlla("['0', '']" in u, "C24 E: gc.auto è 0 dentro una prova", u)
++    c, u = gira(d, **{**pulito, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "prova.mia", "GIT_CONFIG_VALUE_0": "sì"})
++    controlla("['0', 'sì']" in u, "C24 E: la voce che c'era già resta", u)
++
+     # 4 · tempo scaduto = rossa, e il figlio della prova non resta appeso
+     segno = os.path.join(base, "pid-figlio")
+     lenta = ("import subprocess, sys, time\n"
+diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
+index 28794ecc..1a6533a0 100644
+--- a/tools/tutte-le-prove.py
++++ b/tools/tutte-le-prove.py
+@@ -64,6 +64,15 @@ def nella_casa(radice):
+     return os.path.isfile(os.path.join(radice, "casa", "elenco.txt"))
+ 
+ 
++def senza_riordino(ambiente):
++    """Il riordino automatico di git spento in ogni prova: parte in sottofondo e sposta i file mentre un'altra prova li copia
++    (C24 E). Si aggiunge una voce a quelle che l'ambiente ha già, non si riscrivono."""
++    n = ambiente.get("GIT_CONFIG_COUNT") or "0"
++    if not n.isdigit():  # storto di suo: non lo tocco
++        return {}
++    return {"GIT_CONFIG_COUNT": str(int(n) + 1), f"GIT_CONFIG_KEY_{n}": "gc.auto", f"GIT_CONFIG_VALUE_{n}": "0"}
++
++
+ def lancia(percorso, tempo, radice):
+     inizio = time.monotonic()
+     with tempfile.TemporaryFile() as uscita:
+@@ -72,6 +81,7 @@ def lancia(percorso, tempo, radice):
+                              # senza la cartella del progetto vero: gli hook rotti apposta dalle prove non sporcano il suo
+                              # .git/hook-guasti.log (B385), e il giro è uguale lanciato a mano o da un hook
+                              env={**{k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"},
++                                  **senza_riordino(os.environ),
+                                   **({"TZ": altro_giorno()} if nella_casa(radice) else {})})
+         with _lucchetto:
+             _vivi.add(p)
