@@ -1,11 +1,9 @@
-# Ultima risposta di Claude (24/12/2026 02:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 04:03 ora italiana)
 
-Le tre prove del ponte nuovo sono verdi nella copia (zero errori in tutte e tre); aspetto la rilettura dell'aiutante prima del ritocco finale.
+Voce presa: **l'avanzo che annullava il kit in RVC**. Ho scritto le istruzioni per l'aiutante che preparerà la correzione; partirà solo quando quello del bilancio è tornato e l'ho verificato, uno alla volta.
 
-**🔁 ANCORA APERTA · B451 · Il disco è quasi pieno: correggo le prove perché tolgano da sole le cartelle che lasciano in giro?**
-- 1 · Sì: il programma delle prove usa una cartella sola per giro, la toglie alla fine e toglie quelle vecchie (consiglio)
-- 2 · No, aspetta
-
-Aiutanti: 2 Opus in corso (le correzioni per il kit dopo; la rilettura del ponte).
-
-⚙️ Motore: resta com'è (Fable · Extra)
+───
+💡 PARERE
+Due scelte mie, perché la correzione parta dalla radice:
+- **Tutti gli avanzi, non solo quello.** Il guasto nasce da un file di un kit vecchio rimasto in RVC. Faccio cercare ogni file che un kit passato ha portato e che oggi nessuno toglie.
+- **Il kit sistema da solo la riga che manca.** RVC proponeva che il kit avvisasse quando serve una riga in più in un file di …
