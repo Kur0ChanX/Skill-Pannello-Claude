@@ -2,31 +2,31 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-24",
-"turni": 9,
-"peso": 4327752,
-"uscita": 232804,
-"contesto_max": 292345,
+"turni": 45,
+"peso": 15688259,
+"uscita": 905508,
+"contesto_max": 299602,
 "anomalie": [],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 4,
-"strumenti": 152,
+"aiutanti": 12,
+"strumenti": 519,
 "motori": {
-"fable": 4327752
+"fable": 15688259
 },
 "bilancia": 2,
 "grezzi": {
 "fable": [
-261,
-25591639,
-483445,
+855,
+87746454,
+1908175,
 0,
-232804
+905508
 ]
 },
-"costo": 22.1677,
-"costo_fredde": 1.9478,
-"memoria_scaduta": 2,
-"ricreati": 121737,
+"costo": 84.3075,
+"costo_fredde": 8.2891,
+"memoria_scaduta": 8,
+"ricreati": 518069,
 "fredde": [
 [
 102,
@@ -37,12 +37,42 @@
 98,
 1,
 0
+],
+[
+108,
+2,
+0
+],
+[
+108,
+0,
+0
+],
+[
+101,
+0,
+0
+],
+[
+105,
+0,
+0
+],
+[
+105,
+0,
+0
+],
+[
+103,
+0,
+0
 ]
 ],
 "blocchi": {
 "SessionStart 7 · tempo scaduto": 2,
-"SessionStart 8 · tempo scaduto": 2,
-"Stop": 2
+"SessionStart 8 · tempo scaduto": 3,
+"Stop": 3
 },
 "esempi_blocchi": {
 "SessionStart 7 · tempo scaduto": [
@@ -51,12 +81,14 @@
 ],
 "SessionStart 8 · tempo scaduto": [
 "01:34",
-"01:34"
+"01:34",
+"07:44"
 ],
 "Stop": [
 "01:50 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «Fai adesso il lavoro impegnativo con fable» · a metà. La domanda resta scritta in ",
-"01:58 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «Fai adesso il lavoro impegnativo con fable» · a metà. La domanda resta scritta in "
+"01:58 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «Fai adesso il lavoro impegnativo con fable» · a metà. La domanda resta scritta in ",
+"07:22 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «prova se si possono aggiungere tutte quelle prove nei giri» · in coda. La domanda "
 ]
 },
-"fable_leggeri": 2
+"fable_leggeri": 5
 }
