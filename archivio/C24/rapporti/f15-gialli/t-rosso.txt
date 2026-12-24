@@ -1,0 +1,41 @@
+## G1 ora-futura: prove nuove, codice della correzione di prima
+ERR  C24 G1: «24/12/2025 00:20», un anno fa: silenzio
+ERR  C24 G1: il giorno di oggi ma di un anno fa (anno a 2 cifre): silenzio
+ERR  C24 G1: il 31/12, «01/01» dell'anno che finisce: silenzio
+ERR  C24 G1: «24/12 00:00 parte il giro» è un programma: silenzio
+ERR  C24 G1: anno-mese-giorno già passato (ieri, stamattina): silenzio
+ERR  C24 G1: ora doppia di ottobre, le 02:50 di prima: silenzio
+ROSSO: 6 errori
+
+## G2 C21-pr: mutazioni della guardia
+== mutazione «--input file mai letto» · prove di prima · uscita 0
+308/308 prove della guardia verdi
+== mutazione «--input file mai letto» · prove nuove · uscita 1
+✗ «gh api -X PUT repos/a/b/pulls/3/merge --input /tmp/claude-0/s/221577547265/scratchpad/f15-gialli/tmp/tmpfhrtq5cp/senza.j» con «v142: Porter in fila, chi c'è al desk»: atteso deny ['unione senza commit_message'], avuto passa 
+✗ «gh api -X PUT repos/a/b/pulls/3/merge --input=/tmp/claude-0/s/221577547265/scratchpad/f15-gialli/tmp/tmpfhrtq5cp/salta.j» con «v142: Porter in fila, chi c'è al desk»: atteso deny ["il messaggio dell'unione"], avuto passa 
+✗ «gh api repos/a/b/pulls --input /tmp/claude-0/s/221577547265/scratchpad/f15-gialli/tmp/tmpfhrtq5cp/pronta.json» con «v141 online: nastro [skip ci]»: atteso deny ['«v1»'], avuto passa 
+3 prove ROSSE su 321
+== mutazione «head=a:v1 non tagliato» · prove di prima · uscita 0
+308/308 prove della guardia verdi
+== mutazione «head=a:v1 non tagliato» · prove nuove · uscita 1
+✗ «gh api repos/a/b/pulls -f title=x -f head=a:v1 -f base=main» con «v141 online: nastro [skip ci]»: atteso deny ['«v1»'], avuto deny Guardia: l'ultimo commit di «a:v1» su GitHub dice «[skip ci]»: GitHub non farebbe partire 
+1 prove ROSSE su 321
+== mutazione «contents: DELETE non guardato» · prove di prima · uscita 0
+308/308 prove della guardia verdi
+== mutazione «contents: DELETE non guardato» · prove nuove · uscita 1
+✗ «gh api -X DELETE repos/a/b/contents/a.md -f message='v141 online: nastro [skip ci]' -f sha=1» con «v142: Porter in fila, chi c'è al desk»: atteso deny ['nel messaggio del commit'], avuto passa 
+1 prove ROSSE su 321
+== mutazione «contents: POST non guardato» · prove di prima · uscita 0
+308/308 prove della guardia verdi
+== mutazione «contents: POST non guardato» · prove nuove · uscita 1
+✗ «gh api -X POST repos/a/b/contents/a.md -f message='v141 online: nastro [skip ci]'» con «v142: Porter in fila, chi c'è al desk»: atteso deny ['nel messaggio del commit'], avuto passa 
+✗ «gh api repos/a/b/git/commits -f message='v141 online: nastro [skip ci]' -f tree=1» con «v142: Porter in fila, chi c'è al desk»: atteso deny ['nel messaggio del commit'], avuto passa 
+2 prove ROSSE su 321
+== mutazione «barre dentro le virgolette» · prove di prima · uscita 0
+308/308 prove della guardia verdi
+== mutazione «barre dentro le virgolette» · prove nuove · uscita 1
+✗ «gh api -X PUT repos/a/b/pulls/3/merge -f merge_method=squash -f commit_title="dice \"a; b\" qui" -f commit_message=verde» con «v142: Porter in fila, chi c'è al desk»: atteso passa , avuto deny Guardia: unione senza commit_message (E132): GitHub incollerebbe i messaggi di tutti i com
+✗ «gh api -X PUT repos/a/b/pulls/3/merge -f merge_method=squash -f commit_message="dice \"a; b\" qui" -f commit_title="v141» con «v142: Porter in fila, chi c'è al desk»: atteso deny ["il messaggio dell'unione"], avuto passa 
+2 prove ROSSE su 321
+
+## G3 giro-copie: non eseguito, la patch di prima non entra sulla punta (error: patch failed: tools/giro-momento-lavoro.py:112)

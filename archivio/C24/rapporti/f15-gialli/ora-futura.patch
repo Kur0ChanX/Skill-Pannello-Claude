@@ -1,0 +1,233 @@
+diff --git a/.claude/hooks/ora-futura.py b/.claude/hooks/ora-futura.py
+index 28785576..a839ca96 100644
+--- a/.claude/hooks/ora-futura.py
++++ b/.claude/hooks/ora-futura.py
+@@ -5,8 +5,9 @@ PostToolUse (Bash): dopo un `git commit` guarda le righe AGGIUNTE dal commit app
+ e `archivio/` e avvisa (additionalContext, mai un blocco) se un'ora scritta è più avanti dell'ora italiana vera di
+ oltre 5 minuti: un'ora messa «a stima» in un documento come se fosse un fatto (Giri 37: scritto 23:30, erano le 23:13).
+ - Ora con la data di oggi davanti («11/11 23:30», «11/11/2026 alle 23:30»): avvisa a qualunque distanza in avanti.
++- Ora con la data di domani davanti (alle 23:40 «24/12 00:20»): avvisa solo fino a 2 ore avanti (più in là è un programma).
+ - Ora senza data: avvisa solo fino a 2 ore avanti (più in là è un'ora di ieri o un programma).
+-- Niente avviso per: data diversa da oggi, ora dei registri («T22:41:09Z»), parole di futuro o di stima subito prima
++- Niente avviso per: altre date (l'anno, se c'è, conta), «parte…» dopo un'ora di domani, la stessa ora nel secondo passaggio dell'ora doppia di ottobre, ora dei registri («T22:41:09Z»), parole di futuro o di stima subito prima
+   («entro le», «fino alle», «sveglia», «programmata», «stima», «circa»…) o «(stima)» subito dopo, citazioni («> », ore dentro «…»), registri dei
+   messaggi di Mario, copie del kit (`docs/kit-progetto/`), un'ora che stava già in una riga tolta dallo stesso commit (riga spostata o ritoccata).
+ Qualunque errore: silenzio, uscita 0. Prova: python3 -I tools/test-ora-futura.py
+@@ -26,7 +27,9 @@ SALTA = ('archivio/messaggi-mario/', 'docs/MESSAGGI-MARIO', 'docs/ULTIMO-MESSAGG
+          'docs/kit-progetto/')  # il kit: regole e copie del codice, le ore lì sono esempi
+ MARGINE, FINESTRA, MASSIMO, FRESCO = 5, 120, 3, 120  # minuti · minuti · avvisi per commit · secondi dal commit
+ ORA = re.compile(r'(?<![\d:.,/T])([01]?\d|2[0-3]):([0-5](?:\d|x))(?!\d)')  # anche «16:2x» (decina a stima, E20 del 14/12): conta come :20
+-DATA = re.compile(r'(\d{1,2})/(\d{1,2})(?:/\d{2,4})?[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
++DATA = re.compile(r'(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
++ISO = re.compile(r'(\d{4}-\d\d-\d\d)[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
++PARTE = re.compile(r'[\s·:,]*(parte|partono|partir\w*)\b', re.I)  # dopo un'ora di domani: è un programma
+ FUTURO = re.compile(r'\b(entro|fino a\w*|non prima|prima delle|dopo le|sveglia|stima\w*|circa|verso|scad\w*|previst\w*'
+                     r'|prossim\w*|domani|ripart\w*|riprov\w*|programmat\w*)\b|⏰|~|≈', re.I)
+ DOPO = re.compile(r'\s*[(\[]?\s*(stima|circa|previst)', re.I)
+@@ -56,6 +59,8 @@ def chiavi(righe):
+ def sospette(aggiunte, tolte, adesso):
+     """aggiunte: [(file, riga)] · tolte: chiavi delle ore nelle righe tolte → [(file, 'HH:MM', minuti in avanti)]."""
+     oggi, minuti, out = (adesso.day, adesso.month), adesso.hour * 60 + adesso.minute, []
++    poi = adesso + datetime.timedelta(days=1)
++    domani = (poi.day, poi.month)
+     for nome, riga in aggiunte:
+         if riga.lstrip(' -*').startswith('>'):
+             continue
+@@ -66,10 +71,23 @@ def sospette(aggiunte, tolte, adesso):
+             if riga.count('«', 0, s) > riga.count('»', 0, s):  # C6 01-5: dentro «…» = parole riportate, non un fatto
+                 continue
+             t = int(m.group(1)) * 60 + int(m.group(2).replace('x', '0'))
++            if adesso.fold and t // 60 == adesso.hour:  # ora doppia di ottobre: può essere quella del primo passaggio
++                continue
++            i = ISO.search(riga[max(0, s - 24):s])
++            if i and not f'{adesso:%Y-%m-%d %H:%M}' < f'{i.group(1)} {t // 60:02}:{t % 60:02}' <= f'{poi:%Y-%m-%d %H:%M}':
++                continue
+             d = DATA.search(riga[max(0, s - 24):s])
+             if d:
+-                avanti = t - minuti
+-                if (int(d.group(1)), int(d.group(2))) != oggi or avanti <= MARGINE:
++                giorno, avanti = (int(d.group(1)), int(d.group(2))), t - minuti
++                if d.group(3) and int(d.group(3)) % 100 != (poi if giorno == domani else adesso).year % 100:
++                    continue
++                if giorno == domani:  # C24 A: a cavallo della mezzanotte vale la finestra delle ore senza data
++                    avanti += 1440
++                    if avanti > FINESTRA or PARTE.match(riga[m.end():]):
++                        continue
++                elif giorno != oggi:
++                    continue
++                if avanti <= MARGINE:
+                     continue
+             else:
+                 avanti = (t - minuti) % 1440
+diff --git a/kit/hooks/ora-futura.py b/kit/hooks/ora-futura.py
+index 28785576..a839ca96 100644
+--- a/kit/hooks/ora-futura.py
++++ b/kit/hooks/ora-futura.py
+@@ -5,8 +5,9 @@ PostToolUse (Bash): dopo un `git commit` guarda le righe AGGIUNTE dal commit app
+ e `archivio/` e avvisa (additionalContext, mai un blocco) se un'ora scritta è più avanti dell'ora italiana vera di
+ oltre 5 minuti: un'ora messa «a stima» in un documento come se fosse un fatto (Giri 37: scritto 23:30, erano le 23:13).
+ - Ora con la data di oggi davanti («11/11 23:30», «11/11/2026 alle 23:30»): avvisa a qualunque distanza in avanti.
++- Ora con la data di domani davanti (alle 23:40 «24/12 00:20»): avvisa solo fino a 2 ore avanti (più in là è un programma).
+ - Ora senza data: avvisa solo fino a 2 ore avanti (più in là è un'ora di ieri o un programma).
+-- Niente avviso per: data diversa da oggi, ora dei registri («T22:41:09Z»), parole di futuro o di stima subito prima
++- Niente avviso per: altre date (l'anno, se c'è, conta), «parte…» dopo un'ora di domani, la stessa ora nel secondo passaggio dell'ora doppia di ottobre, ora dei registri («T22:41:09Z»), parole di futuro o di stima subito prima
+   («entro le», «fino alle», «sveglia», «programmata», «stima», «circa»…) o «(stima)» subito dopo, citazioni («> », ore dentro «…»), registri dei
+   messaggi di Mario, copie del kit (`docs/kit-progetto/`), un'ora che stava già in una riga tolta dallo stesso commit (riga spostata o ritoccata).
+ Qualunque errore: silenzio, uscita 0. Prova: python3 -I tools/test-ora-futura.py
+@@ -26,7 +27,9 @@ SALTA = ('archivio/messaggi-mario/', 'docs/MESSAGGI-MARIO', 'docs/ULTIMO-MESSAGG
+          'docs/kit-progetto/')  # il kit: regole e copie del codice, le ore lì sono esempi
+ MARGINE, FINESTRA, MASSIMO, FRESCO = 5, 120, 3, 120  # minuti · minuti · avvisi per commit · secondi dal commit
+ ORA = re.compile(r'(?<![\d:.,/T])([01]?\d|2[0-3]):([0-5](?:\d|x))(?!\d)')  # anche «16:2x» (decina a stima, E20 del 14/12): conta come :20
+-DATA = re.compile(r'(\d{1,2})/(\d{1,2})(?:/\d{2,4})?[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
++DATA = re.compile(r'(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
++ISO = re.compile(r'(\d{4}-\d\d-\d\d)[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
++PARTE = re.compile(r'[\s·:,]*(parte|partono|partir\w*)\b', re.I)  # dopo un'ora di domani: è un programma
+ FUTURO = re.compile(r'\b(entro|fino a\w*|non prima|prima delle|dopo le|sveglia|stima\w*|circa|verso|scad\w*|previst\w*'
+                     r'|prossim\w*|domani|ripart\w*|riprov\w*|programmat\w*)\b|⏰|~|≈', re.I)
+ DOPO = re.compile(r'\s*[(\[]?\s*(stima|circa|previst)', re.I)
+@@ -56,6 +59,8 @@ def chiavi(righe):
+ def sospette(aggiunte, tolte, adesso):
+     """aggiunte: [(file, riga)] · tolte: chiavi delle ore nelle righe tolte → [(file, 'HH:MM', minuti in avanti)]."""
+     oggi, minuti, out = (adesso.day, adesso.month), adesso.hour * 60 + adesso.minute, []
++    poi = adesso + datetime.timedelta(days=1)
++    domani = (poi.day, poi.month)
+     for nome, riga in aggiunte:
+         if riga.lstrip(' -*').startswith('>'):
+             continue
+@@ -66,10 +71,23 @@ def sospette(aggiunte, tolte, adesso):
+             if riga.count('«', 0, s) > riga.count('»', 0, s):  # C6 01-5: dentro «…» = parole riportate, non un fatto
+                 continue
+             t = int(m.group(1)) * 60 + int(m.group(2).replace('x', '0'))
++            if adesso.fold and t // 60 == adesso.hour:  # ora doppia di ottobre: può essere quella del primo passaggio
++                continue
++            i = ISO.search(riga[max(0, s - 24):s])
++            if i and not f'{adesso:%Y-%m-%d %H:%M}' < f'{i.group(1)} {t // 60:02}:{t % 60:02}' <= f'{poi:%Y-%m-%d %H:%M}':
++                continue
+             d = DATA.search(riga[max(0, s - 24):s])
+             if d:
+-                avanti = t - minuti
+-                if (int(d.group(1)), int(d.group(2))) != oggi or avanti <= MARGINE:
++                giorno, avanti = (int(d.group(1)), int(d.group(2))), t - minuti
++                if d.group(3) and int(d.group(3)) % 100 != (poi if giorno == domani else adesso).year % 100:
++                    continue
++                if giorno == domani:  # C24 A: a cavallo della mezzanotte vale la finestra delle ore senza data
++                    avanti += 1440
++                    if avanti > FINESTRA or PARTE.match(riga[m.end():]):
++                        continue
++                elif giorno != oggi:
++                    continue
++                if avanti <= MARGINE:
+                     continue
+             else:
+                 avanti = (t - minuti) % 1440
+diff --git a/tools/giro-momento-lavoro.py b/tools/giro-momento-lavoro.py
+index ae5a41d2..8ce10e82 100644
+--- a/tools/giro-momento-lavoro.py
++++ b/tools/giro-momento-lavoro.py
+@@ -100,15 +100,22 @@ def file_nuovo(d):
+         d.guasto(f'già scritto e guardato, il commit è fermato: {perche[:160]}')
+ 
+ 
++def orologio(d):
++    """L'ora italiana; con ORA_FUTURA_ADESSO nell'ambiente del caso è quella finta, la stessa che legge l'hook (C24 A)."""
++    finta = d.c.ambiente.get('ORA_FUTURA_ADESSO')
++    return datetime.datetime.strptime(finta, '%Y-%m-%dT%H:%M') if finta else datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome'))
++
++
+ def ora_futura(d):
+     """Un'ora scritta a stima in un documento, dopo il commit: avviso. L'ora giusta: niente."""
+-    adesso, comando = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')), {'command': 'git add -A && git commit -q -m "C900: diario"'}
++    adesso, comando = orologio(d), {'command': 'git add -A && git commit -q -m "C900: diario"'}
+     for quando, atteso in ((adesso + datetime.timedelta(minutes=40), True), (adesso - datetime.timedelta(minutes=3), False)):
+         d.c.scrivi(d.c.lavoro, f'# C900\n\n- {quando:%d/%m %H:%M} · fatto {d.c.parola()}\n')
+         d.git('add', '-A')
+         d.git('commit', '-q', '-m', 'C900: diario')
+-        detto = 'futur' in d.dopo('Bash', comando).lower()
+-        if quando.date() == adesso.date() and detto != atteso:
++        # proprio quest'ora in questo file: nel commit ci sono altri file, con l'ora vera della macchina (C24 A)
++        detto = f'«{quando:%H:%M}» in {d.c.lavoro}' in d.dopo('Bash', comando)
++        if detto != atteso:
+             d.guasto(f'ora {quando:%H:%M} scritta alle {adesso:%H:%M}: ' + ('nessun avviso' if atteso else 'avviso senza motivo'))
+ 
+ 
+diff --git a/tools/test-giro-lavoro.py b/tools/test-giro-lavoro.py
+index b45bb76d..c0d01594 100644
+--- a/tools/test-giro-lavoro.py
++++ b/tools/test-giro-lavoro.py
+@@ -10,12 +10,23 @@ spec.loader.exec_module(m)
+ LAVORO, storto, senza = m.giro.MOMENTI['lavoro'], m.hook_storto, m.senza
+ TUTTI = ('comandi di ogni giorno', 'divieti travestiti', 'file nuovo in docs', 'ora futura', 'programma rotto', 'file di un\'altra chat',
+          'voce troppo lunga', 'risposta lunga')
++
++
++def alle(ora):
++    """Il momento «lavoro» con l'orologio finto: lo leggono il momento e l'hook (C24 A, il giro a cavallo della mezzanotte)."""
++    def lavoro(copia, ambiente, *resto):
++        return LAVORO(copia, dict(ambiente, ORA_FUTURA_ADESSO=ora), *resto)
++    return lavoro
++
++
+ CASI = [
+     *((LAVORO, f'com\'è: {x}', None, None, (x,)) for x in TUTTI),
+     (LAVORO, 'guardia che legge anche il testo', storto('guardia.py', '(INIZIO + r"git\\s+reset', '(r"git\\s+reset'), 'è giusto, fermato da', ('comandi di ogni giorno',)),
+     (LAVORO, 'guardia tolta', senza(r'guardia\.py'), 'doveva essere fermato, passa', ('divieti travestiti',)),
+     (LAVORO, 'file nuovi non guardati', senza(r'file-nuovi\.py'), 'non chiede se c\'è già', ('file nuovo in docs',)),
+     (LAVORO, 'ora futura non guardata', senza(r'ora-futura\.py'), 'nessun avviso', ('ora futura',)),
++    *((alle(ora), f'ora futura alle {ora[-5:]}, {come}', rompi, atteso, ('ora futura',)) for ora in ('2026-12-23T23:40', '2026-12-31T23:40', '2026-12-24T00:02')
++      for come, rompi, atteso in (('com\'è', None, None), ('non guardata', senza(r'ora-futura\.py'), 'nessun avviso'))),
+     (LAVORO, 'programmi non guardati', senza(r'controlla-js\.py'), 'non è detto subito', ('programma rotto',)),
+     (LAVORO, 'copia vecchia non guardata', senza(r'file-vecchi\.py'), 'non è fermato', ('file di un\'altra chat',)),
+     (LAVORO, 'file gonfi non guardati', senza(r'file-snelli\.py'), 'nessuno lo dice', ('voce troppo lunga',)),
+diff --git a/tools/test-ora-futura.py b/tools/test-ora-futura.py
+index 270006a3..480bd434 100644
+--- a/tools/test-ora-futura.py
++++ b/tools/test-ora-futura.py
+@@ -134,6 +134,48 @@ controlla([x[1:] for x in mod.sospette([('f', '- 14/12 16:2x Rapporto 14 archivi
+           'il caso vero di E20 (14/12): «16:2x» scritto alle 15:21 conta come 16:20, 59 minuti avanti')
+ controlla(mod.sospette([('f', 'archiviato alle 15:2x')], set(), datetime.datetime(2026, 12, 14, 15, 21)) == [],
+           '«15:2x» scritto alle 15:21: silenzio')
++# C24 A: l'ora di domani CON la data davanti, scritta a cavallo della mezzanotte (il caso vero: 23/12 alle 23:40, «24/12 00:20»)
++def cavallo(testo, *adesso):
++    return [x[1:] for x in mod.sospette([('f', testo)], set(), datetime.datetime(*adesso))]
++
++
++controlla(cavallo('- 24/12 00:20 · fatto il bottone', 2026, 12, 23, 23, 40) == [('00:20', 40)],
++          'C24: alle 23:40 «domani 00:20» è 40 minuti avanti: avviso')
++controlla(cavallo('chiusa il 01/01/2027 alle 00:20', 2026, 12, 31, 23, 40) == [('00:20', 40)], 'C24: il 31/12 alle 23:40 «01/01 00:20»: avviso')
++controlla(cavallo('- 01/12 00:20 · fatto', 2026, 11, 30, 23, 40) == [('00:20', 40)], 'C24: ultimo giorno di un mese di 30 giorni: avviso')
++controlla(cavallo('- 31/11 00:20 · fatto', 2026, 11, 30, 23, 40) == [], 'C24: «31/11» non è domani (il giorno dopo il 30/11 è 01/12): silenzio')
++controlla(cavallo('- 24/12 03:00 · giro', 2026, 12, 23, 23, 40) == [], 'C24: «domani 03:00», oltre 2 ore avanti: è un programma, silenzio')
++controlla(cavallo('- 24/12 00:20 · giro', 2026, 12, 23, 15, 0) == [], 'C24: alle 15:00 «domani 00:20» è un programma: silenzio')
++controlla(cavallo('- 22/12 00:20 · fatto', 2026, 12, 23, 23, 40) == [], 'C24: alle 23:40 «ieri 00:20»: silenzio')
++controlla(cavallo('- 24/12 00:03 · fatto', 2026, 12, 23, 23, 59) == [], 'C24: domani ma entro 5 minuti: silenzio')
++controlla(cavallo('entro il 24/12 00:20; sveglia 24/12 00:30; 24/12 00:40 (stima); lui: «24/12 00:50»', 2026, 12, 23, 23, 40) == [],
++          'C24: domani con una parola che scusa o dentro «…»: silenzio')
++# C24 G1: l'anno scritto conta, «parte» dopo l'ora di domani è un programma, date anno-mese-giorno, ora doppia di ottobre
++controlla(cavallo('- 24/12/2025 00:20 · fatto', 2026, 12, 23, 23, 40) == [], 'C24 G1: «24/12/2025 00:20», un anno fa: silenzio')
++controlla(cavallo('- 23/12/25 23:59 · fatto', 2026, 12, 23, 23, 40) == [], 'C24 G1: il giorno di oggi ma di un anno fa (anno a 2 cifre): silenzio')
++controlla(cavallo('- 01/01/2026 00:20 · fatto', 2026, 12, 31, 23, 40) == [], 'C24 G1: il 31/12, «01/01» dell\'anno che finisce: silenzio')
++controlla(cavallo('- 24/12/26 00:20 · fatto', 2026, 12, 23, 23, 40) == [('00:20', 40)], 'C24 G1: domani con l\'anno giusto a 2 cifre: avviso')
++controlla(cavallo('- 24/12 00:00 parte il giro', 2026, 12, 23, 23, 40) == [], 'C24 G1: «24/12 00:00 parte il giro» è un programma: silenzio')
++controlla(cavallo('- 24/12 00:00 · partito il giro', 2026, 12, 23, 23, 40) == [('00:00', 20)], 'C24 G1: «partito» è un fatto: avviso')
++controlla(cavallo('- 23/12 23:59 parte il giro', 2026, 12, 23, 23, 40) == [('23:59', 19)], 'C24 G1: «parte» con la data di oggi: avviso, com\'era')
++controlla(cavallo('- 2026-12-22 23:50 fatto; 2026-12-23 00:20 fatto', 2026, 12, 23, 23, 40) == [], 'C24 G1: anno-mese-giorno già passato (ieri, stamattina): silenzio')
++controlla(cavallo('- 2026-12-23 23:59 fatto; 2026-12-24 00:20 fatto', 2026, 12, 23, 23, 40) == [('23:59', 19), ('00:20', 40)],
++          'C24 G1: anno-mese-giorno che deve ancora venire: avviso')
++seconda = datetime.datetime(2026, 10, 25, 2, 10, fold=1)  # le 2:10 tornate una seconda volta
++controlla(mod.sospette([('f', '- 25/10 02:50 fatto, e 02:55')], set(), seconda) == [], 'C24 G1: ora doppia di ottobre, le 02:50 di prima: silenzio')
++controlla([x[1] for x in mod.sospette([('f', 'fatto alle 03:05')], set(), seconda)] == ['03:05'], 'C24 G1: ora doppia, le 03:05 devono venire: avviso')
++controlla(cavallo('- 25/10 02:50 fatto', 2026, 10, 25, 2, 10) == [('02:50', 40)], 'C24 G1: ora doppia, primo passaggio: avviso')
++
++
++class Ottobre(datetime.datetime):
++    @classmethod
++    def now(cls, tz=None):
++        return datetime.datetime(2026, 10, 25, 1, 10, tzinfo=datetime.timezone.utc).astimezone(tz)
++
++
++vero, mod.datetime = mod.datetime, type('finto', (), {'datetime': Ottobre})
++controlla(mod.adesso_italiano().fold == 1, 'C24 G1: l\'orologio vero dice che è il secondo passaggio')
++mod.datetime = vero
+ controlla(mod.adesso_italiano().year >= 2026 and os.environ.get('ORA_FUTURA_ADESSO') is None,
+           'senza l\'ora finta: ora italiana dal sistema')
+ 

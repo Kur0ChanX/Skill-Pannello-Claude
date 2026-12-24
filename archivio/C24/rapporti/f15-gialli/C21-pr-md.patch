@@ -1,0 +1,12 @@
+diff --git a/proposte/in-attesa/2026-12-23-C21-pr.md b/proposte/in-attesa/2026-12-23-C21-pr.md
+index 7629ce57..3f988869 100644
+--- a/proposte/in-attesa/2026-12-23-C21-pr.md
++++ b/proposte/in-attesa/2026-12-23-C21-pr.md
+@@ -7,6 +7,6 @@
+ 
+ **Correzione**: la guardia legge ogni `gh api` del comando (metodo, indirizzo, campi, anche su più righe o con le variabili) e applica le stesse regole; il controllo del nastro usa la stessa lettura. `.claude/settings.json` non cambia.
+ **Prove**: `test-guardia.py` 308 (38 nuovi: 16 rossi col codice di prima), `test-nastro-check.py` 18 (7 nuovi), `test-giro-pr.py` 41 nella copia. I 1.236 comandi veri di questa chat con «gh» dentro passati dalla guardia nuova: nessuno giusto fermato (uno solo fermato, un testo di prova che conteneva l'unione). Al massimo 14 millesimi di secondo. Si applica da sola; con le altre va per ultima.
+-**Resta**: `gh pr merge` non è letto (nel cloud GitHub lo rifiuta, usato 0 volte); un corpo mandato con `--input -` non si legge e passa.
++**Non coperto**: `gh pr merge` e `gh api graphql` (nel cloud li rifiuta già l'ambiente); un corpo mandato con `--input -` non si legge e passa, voluto.
+ 
+ File: `.claude/hooks/guardia.py` (e la copia uguale `kit/hooks/guardia.py`), `.claude/hooks/nastro-check.py`, `.claude/skills/pr/SKILL.md`, `.claude/skills/unione-pr/SKILL.md`, `tools/test-guardia.py`, `tools/test-nastro-check.py`.
