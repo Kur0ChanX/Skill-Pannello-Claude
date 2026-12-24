@@ -50,6 +50,9 @@ jobs:
           P=$(python3 -I -c 'import json; print(json.load(open("sessioni/pubblicata.json"))["versione"])')
           if [ "$V" != "$P" ]; then echo "Pannello $V non ancora pubblicato (il puntatore dice $P): niente da mandare." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           PRIMA=$(git -C la show HEAD:sessioni/pubblicata.json 2>/dev/null || true)
+          # C20-c (24/12): un'altra chat aveva rimesso qui la 0.11.1 al posto della 0.13.0, ed era arrivata fino a là. Mai all'indietro.
+          VECCHIA=$(printf '%s' "$PRIMA" | python3 -I -c 'import json, sys; n = lambda v: [int(x) for x in v.split(".")]; t = sys.stdin.read(); la = json.loads(t)["versione"] if t.strip() else "0"; print(la if n(sys.argv[1]) < n(la) else "")' "$V")
+          if [ -n "$VECCHIA" ]; then echo "::error::Pannello $V NON mandato: di là c'è già il $VECCHIA, più nuovo. Qualcuno ha rimesso su main una versione vecchia."; exit 1; fi
           git -C la rm -r -q --ignore-unmatch sessioni .claude-plugin
           cp -r sessioni .claude-plugin la/
           rm la/sessioni/pubblicata.json

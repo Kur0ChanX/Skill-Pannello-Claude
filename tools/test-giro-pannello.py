@@ -11,7 +11,7 @@ spec.loader.exec_module(m)
 PANNELLO, storto = m.giro.MOMENTI['pannello Sessioni'], m.hook_storto
 # Guasti veri ancora aperti. 24/12 11:19: una versione vecchia rimessa sul negozio copre la nuova nel repo pubblico. La cura è pronta
 # (archivio/C24/rapporti/68-pannello-mai-indietro.patch): quando entra, qui si svuota.
-APERTI = ('mai indietro di là',)
+APERTI = ()
 ACCESI = ('si carica', 'dati dei progetti', 'mai indietro qui', 'rete guasta')  # vogliono il programma `claude`
 TUTTI = ('copia pubblicata', 'arriva e si aggiorna', 'mai indietro di là', 'avviso pannello vecchio', 'mod arrivate dopo', *ACCESI)
 

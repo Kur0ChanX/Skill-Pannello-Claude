@@ -132,6 +132,16 @@ controlla(rc != 0 and punta() == prima and "NON mandato" in out, "push rifiutato
 rc, out = lancia()
 controlla(rc == 0 and not giudizio()[0], "rilanciato: arriva", out)
 
+# C20-c (24/12): una versione più vecchia rimessa su main non copre quella nuova di là; dopo, una nuova passa
+for v in ("1.1.9", "0.30.0"):
+    pannello(v)
+    prima = punta()
+    rc, out = lancia()
+    controlla(rc != 0 and punta() == prima and f"Pannello {v} NON mandato: di là c'è già il 1.2.0" in out, f"versione vecchia {v}: rosso e niente mandato", (rc, out))
+pannello("1.10.0")
+rc, out = lancia()
+controlla(rc == 0 and not giudizio()[0], "1.10.0 dopo la 1.2.0: è più nuova, arriva", out)
+
 # Il pannello vero va in un posto pubblico: nomi dei progetti solo dove servono al programma (B382), mai nelle note.
 with open(os.path.join(RADICE, "casa", "nomi-privati.txt"), encoding="utf-8") as f:
     privati = [r.strip() for r in f if r.strip() and not r.startswith("#")]
