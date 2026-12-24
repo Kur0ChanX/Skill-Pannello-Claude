@@ -2,38 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-23 00:05 · 01WTjqUtM4X1
-Valuta anche se leggi o pensi cose non più necessarie o cose più volte erroneamente che ti crea problemi rallentamenti di pensiero o conflitti
-
-## 2026-12-23 00:43 · 01WTjqUtM4X1
-aggiungi un agente per aiutarti a completare al meglio
-
-## 2026-12-23 00:46 · 01WTjqUtM4X1
-continua da solo e completa il Kit 123
-
-Può uscire dalle 11:57 perché queste fate metti sempre date domani sveglie wuando un lavoro si può fare subito non si aspetta
-
-## 2026-12-23 00:47 · 01WTjqUtM4X1
-come un kir e l'altro 12 ore soiegati meglio
-
-## 2026-12-23 00:49 · 01WTjqUtM4X1
-non a orario metti un aggiornamento a funzione utile
-
-## 2026-12-23 08:33 · 01WTjqUtM4X1
-No, non voglio assolutamente togliere una regola se entra una regola nuova. Ma che discorso è? No, assolutamente. Continua da solo.
-
-## 2026-12-23 08:48 · 01WTjqUtM4X1
-Ti faccio una domanda, ma le prove che devo fare io delle applicazioni, quando mi dici prova se quello funziona, prova se si possono aggiungere tutte quelle prove nei giri nel mio NZXT la notte. E poi volevo chiederti se nella notte nel mio NZXT si può fare un giro nel kit, se funziona tutto, se ci sono un bel giro completo e curato nei dettagli, se funziona perfettamente tutto quanto, se ci sono problemi, conflitti, se si può ottimizzare qualcosa. Parlo del giro del mio NZXT e non di Claude.
-
-## 2026-12-23 08:49 · 01WTjqUtM4X1
-Parlo delle prove di tutti i progetti, quando mi dici nei progetti, quando mi chiedi prova se effettivamente quello funziona, verifica che c'è quella funzione che ho messo, tutte le cose che hai già messo nell'applicazione che devo visionare io si possono mettere nei giri. Parlo in generale di tutti i progetti, ecco, quando mi chiedi cose del genere.
-
-## 2026-12-23 08:49 · 01WTjqUtM4X1
-e poi è un bel test super completo del kit, con tutto il kit, regole, preferenze, Cloud MD, skill, tutto quanto. Adesso non ricordo tutto quanto, però mettilo tutto. È possibile farlo?
-
-## 2026-12-23 08:51 · 01WTjqUtM4X1
-Ma deve coprire proprio tutto il kit, tutto completamente, compattazione, tutto. Non scrivere solo quello che ti dico io, ma visione cosa significa tutto.
-
 ## 2026-12-23 08:53 · 01WTjqUtM4X1
 Mi raccomando, poi ogni funzione in più va aggiunta al giro, se no fa sempre gli stessi giri, e le prove devono essere, i controlli devono essere intelligenti.
 
@@ -123,3 +91,33 @@ se in fable
 
 ## 2026-12-24 02:02 · 01WTjqUtM4X1
 b451 1
+
+## 2026-12-24 08:34 · 01WTjqUtM4X1
+@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4" 456 correggilo poi guarda il video i problemi
+
+## 2026-12-24 08:35 · 01WTjqUtM4X1
+b455 1
+
+## 2026-12-24 08:35 · 01WTjqUtM4X1
+454 1
+
+## 2026-12-24 08:37 · 01WTjqUtM4X1
+453 1 ottimizziamo meglio 3 settimane è ecessivo correggiamo tutto
+
+## 2026-12-24 08:37 · 01WTjqUtM4X1
+452 1
+
+## 2026-12-24 08:54 · 01WTjqUtM4X1
+aggiungi sub agente opus impegno extra o fable inpegno medio uno dei 2 quello che preferisci e costa neno
+
+## 2026-12-24 09:15 · 01WTjqUtM4X1
+457 1
+
+## 2026-12-24 09:20 · 01WTjqUtM4X1
+Se hai messo degli agenti con Fable, mettili con Opus extra.
+
+## 2026-12-24 09:21 · 01WTjqUtM4X1
+preferenze aggiornate alla 51 su tutti e due gli account. Messaggio inviato su Pronti in Tavola e su Edil Cannas.
+
+## 2026-12-24 09:37 · 01WTjqUtM4X1
+aggiungi 2 agenti opus extra per aiutarti migliorare il tutto

@@ -1,0 +1,40 @@
+== ARRIVA · difetto: sano · prove lanciate: 6 · qui ora Kit 901 (RESTA IL NUOVO) · 24 s
+   commit: Kit 901 installato dall'hook kit-aggiorna · casa aaaaaaaaaaaa · impronta ca74da3d
+   alla chat: KIT 901 installato da solo dall'hook (0 file, prove del kit verdi; commit locale 2757daf: parte col tuo prossimo push). A Mario una riga in «✅ FATTO».
+   seconda voce: (muta)
+== ARRIVA · difetto: 1 promesse · prove lanciate: 1 · qui ora Kit 900 (ANNULLATO) · 5 s
+   commit: Kit 901 annullato dall'hook kit-aggiorna: prove rosse (test-promesse.py: «FALLITA: docs/DA-FARE.md vero · PROMESSE: C312: con 👁 servono «Lo vedi: <dove la vede 
+   alla chat: KIT 901 NON installato: prove del kit rosse (test-promesse.py); rimesso il kit di prima, qui si aspetta il kit dopo. Dillo a Mario in «⚠️ ATTENZIONE». Riga rossa: test-promesse.py: «FALLITA: docs/DA-FARE.md vero · PROMESSE: C312: con 👁 servono «Lo vedi: <dove la vede Mario> · prova: <foto o lettura>»» (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit). test-promesse.py: rosse anche col kit di prima: non è colpa del kit; corrette, togli la riga da ESITO-KIT.txt.
+   seconda voce: (muta)
+== ARRIVA · difetto: 2 bacheca · prove lanciate: 1 · qui ora Kit 900 (ANNULLATO) · 190 s
+   commit: Kit 901 annullato dall'hook kit-aggiorna: prove rosse (test-avvio-check.py: «ERR C518: riga con la scheda: numero B e titolo: ['⚠️ Aspettano te: 4', '- Giri 30 
+   alla chat: KIT 901 NON installato: prove del kit rosse (test-avvio-check.py); rimesso il kit di prima, qui si aspetta il kit dopo. Dillo a Mario in «⚠️ ATTENZIONE». Riga rossa: test-avvio-check.py: «ERR  C518: riga con la scheda: numero B e titolo: ['⚠️ Aspettano te: 4', '- Giri 30 · PC di casa dopo una mancanza di corrente', '- 🛑 Principale 599 · Giornata nuova a schermo', "- Dov'è 50 · in Dov'è» (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit).
+   seconda voce: (muta)
+== ARRIVA · difetto: 3 registri · prove lanciate: 1 · qui ora Kit 900 (ANNULLATO) · 19 s
+   commit: Kit 901 annullato dall'hook kit-aggiorna: prove rosse (test-archivio-messaggi.py: «FALLITA: docs/MESSAGGI-MARIO.md: 1 testate = 0 voci»)
+   alla chat: KIT 901 NON installato: prove del kit rosse (test-archivio-messaggi.py); rimesso il kit di prima, qui si aspetta il kit dopo. Dillo a Mario in «⚠️ ATTENZIONE». Riga rossa: test-archivio-messaggi.py: «FALLITA: docs/MESSAGGI-MARIO.md: 1 testate = 0 voci» (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit). test-archivio-messaggi.py: rosse anche col kit di prima: non è colpa del kit; corrette, togli la riga da ESITO-KIT.txt.
+   seconda voce: (muta)
+== ARRIVA · difetto: 4 pulisci-scorte · prove lanciate: 1 · qui ora Kit 900 (ANNULLATO) · 23 s
+   commit: Kit 901 annullato dall'hook kit-aggiorna: prove rosse (test-archivio-messaggi.py: «StopIteration»)
+   alla chat: KIT 901 NON installato: prove del kit rosse (test-archivio-messaggi.py); rimesso il kit di prima, qui si aspetta il kit dopo. Dillo a Mario in «⚠️ ATTENZIONE». Riga rossa: test-archivio-messaggi.py: «StopIteration» (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit). test-archivio-messaggi.py: rosse anche col kit di prima: non è colpa del kit; corrette, togli la riga da ESITO-KIT.txt.
+   seconda voce: (muta)
+== ARRIVA · difetto: 5 workflow · prove lanciate: 1 · qui ora Kit 900 (ANNULLATO) · 3 s
+   commit: Kit 901 annullato dall'hook kit-aggiorna: prove rosse (test-giri-fermi.py: «ROSSO: 1 prove fallite»)
+   alla chat: KIT 901 NON installato: prove del kit rosse (test-giri-fermi.py); rimesso il kit di prima, qui si aspetta il kit dopo. Dillo a Mario in «⚠️ ATTENZIONE». Riga rossa: test-giri-fermi.py: «ROSSO: 1 prove fallite» (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit). test-giri-fermi.py: rosse anche col kit di prima: non è colpa del kit; corrette, togli la riga da ESITO-KIT.txt.
+   seconda voce: (muta)
+== ARRIVA · difetto: 7 lavoro · prove lanciate: 1 · qui ora Kit 900 (ANNULLATO) · 7 s
+   commit: Kit 901 annullato dall'hook kit-aggiorna: prove rosse (test-lavoro.py: «ValueError: '## Diario' is not in list»)
+   alla chat: KIT 901 NON installato: prove del kit rosse (test-lavoro.py); rimesso il kit di prima, qui si aspetta il kit dopo. Dillo a Mario in «⚠️ ATTENZIONE». Riga rossa: test-lavoro.py: «ValueError: '## Diario' is not in list» (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit). test-lavoro.py: rosse anche col kit di prima: non è colpa del kit; corrette, togli la riga da ESITO-KIT.txt.
+   seconda voce: (muta)
+== ARRIVA · difetto: 8 eslint · prove lanciate: 1 · qui ora Kit 900 (ANNULLATO) · 2 s
+   commit: Kit 901 annullato dall'hook kit-aggiorna: prove rosse (test-controlla-js.py: «FALLITA: ESLint: nome non definito = uscita 2 col messaggio»)
+   alla chat: KIT 901 NON installato: prove del kit rosse (test-controlla-js.py); rimesso il kit di prima, qui si aspetta il kit dopo. Dillo a Mario in «⚠️ ATTENZIONE». Riga rossa: test-controlla-js.py: «FALLITA: ESLint: nome non definito = uscita 2 col messaggio» (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit). test-controlla-js.py: rosse anche col kit di prima: non è colpa del kit; corrette, togli la riga da ESITO-KIT.txt.
+   seconda voce: (muta)
+== ARRIVA · difetto: 6 prove.yml · prove lanciate: 1 · qui ora Kit 900 (ANNULLATO) · 2 s
+   commit: Kit 901 annullato dall'hook kit-aggiorna: prove rosse (test-scegli-giro.py: «ROSSO prove.yml ha ancora il lavoro «prove»: False invece di True»)
+   alla chat: KIT 901 NON installato: prove del kit rosse (test-scegli-giro.py); rimesso il kit di prima, qui si aspetta il kit dopo. Dillo a Mario in «⚠️ ATTENZIONE». Riga rossa: test-scegli-giro.py: «ROSSO prove.yml ha ancora il lavoro «prove»: False invece di True» (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit). test-scegli-giro.py: rosse anche col kit di prima: non è colpa del kit; corrette, togli la riga da ESITO-KIT.txt.
+   seconda voce: (muta)
+== ARRIVA · difetto: 9 tetti · prove lanciate: 1 · qui ora Kit 900 (ANNULLATO) · 1 s
+   commit: Kit 901 annullato dall'hook kit-aggiorna: prove rosse (test-tetti.py: «FALLITA: CLAUDE.md ha ~5564 token stimati, tetto 1000: accorcia o sposta il «come» in una
+   alla chat: KIT 901 NON installato: prove del kit rosse (test-tetti.py); rimesso il kit di prima, qui si aspetta il kit dopo. Dillo a Mario in «⚠️ ATTENZIONE». Riga rossa: test-tetti.py: «FALLITA: CLAUDE.md ha ~5564 token stimati, tetto 1000: accorcia o sposta il «come» in una skill (nuova-regola)» (il resto: .git/kit-aggiorna/rosse.txt; mandala alla casa del kit). test-tetti.py: rosse anche col kit di prima: non è colpa del kit; corrette, togli la riga da ESITO-KIT.txt.
+   seconda voce: (muta)
