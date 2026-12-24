@@ -43,6 +43,7 @@ tools/giro-momento-pr.py
 tools/giro-momento-promesse.py
 tools/giro-momento-salvataggio.py
 tools/giro-momento-titoli.py
+tools/giro-momento-uscita.py
 tools/test-giro-foto.py
 tools/test-giro-lavoro.py
 tools/test-giro-motore.py
@@ -52,4 +53,5 @@ tools/test-giro-pr.py
 tools/test-giro-promesse.py
 tools/test-giro-salvataggio.py
 tools/test-giro-titoli.py
+tools/test-giro-uscita.py
 tools/test-prove-nel-finto.py
