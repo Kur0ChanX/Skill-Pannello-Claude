@@ -1,0 +1,77 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index 39bbe411..bf3a9f71 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -1227,8 +1227,10 @@ def link_chat(nome, numero=""):
+ 
+ 
+ def voce_coi_link(nome, numero, titolo):
+-    """C20 (Mario 22/12: «le domande cliccabili … anche nelle sessioni»): tutta la voce è un link alla sua chat. Un link
+-    apre la sessione, mai un messaggio preciso (guida di Claude «Open the Claude mobile app with a link», 06/05/2026)."""
++    """C20 (Mario 22/12: «le domande cliccabili … anche nelle sessioni»): ogni voce ha il link alla sua chat. Un link
++    apre la sessione, mai un messaggio preciso (guida di Claude «Open the Claude mobile app with a link», 06/05/2026).
++    La domanda sta FUORI dal link: l'app al posto del testo del link mostra il titolo della chat, e due domande della stessa
++    chat sembravano una riga doppia (foto di Mario, 24/12 19:03)."""
+     voce = " ".join(x for x in (nome, numero) if x) + " · " + titolo
+     dove = link_chat(nome, numero) if nome else ""
+     # E77 (video di Mario, 22/12 18:03): il link alla chat già aperta non fa niente, quello a una chat dell'altro account dà
+@@ -1238,7 +1240,7 @@ def voce_coi_link(nome, numero, titolo):
+         return voce + " · rispondi qui"
+     if dove and sua == mia:
+         return voce + " · è in questa chat"
+-    return "[" + voce.replace("[", "(").replace("]", ")") + "](" + dove + ")" if dove else voce
++    return f"{titolo} · [{' '.join(x for x in (nome, numero) if x)}]({dove})" if dove else voce
+ 
+ 
+ def aspettano_te(catena="", quante=3):
+diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
+index bf6b45a0..6fb60b7d 100644
+--- a/.claude/skills/domande/SKILL.md
++++ b/.claude/skills/domande/SKILL.md
+@@ -64,7 +64,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
+ ## Scheda della pagina «Stato Avanzamento Progetti» (fino al 23/12 «Da fare per Mario», stesso link; C572, Mario 04/12 16:26: «non usiamo piú la bachecca togliamola dall'atlante ora c'è cose da fare un altro artefatto segnalalo per tutti»; contenuto dal Kit 57, Mario 28/11: «mi deve far capire molto bene la domanda»)
+ Con `"pagina_da_fare": "altro account"` in `.claude/progetto.json` questa sezione non vale: niente scheda (la pagina da lì non si scrive); la domanda sta intera in chat e la sua riga, col «📮 B<n>», in «## 0. Aspetta Mario». Sennò ogni riga di «## 0. Aspetta Mario» (domanda, 🛑, passo a mano, controllo 🔎) ha la sua scheda nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy), la pagina di tutti i progetti dove Mario legge e risponde col tocco. La scrivo io, PRIMA del messaggio, con `ArtifactData` (`collection: "domande"`):
+ - **Strumento della pagina mancante** (E53, 20/12): se ToolSearch non lo trova, accanto alla domanda «(non è nella pagina «Da fare»: rispondi qui in chat)», la domanda intera in chat e una riga a Mario; l'hook `domande-chiare.py` ferma UNA volta la domanda nuova della chat senza scheda.
+-- **Domande e chat si toccano** (C20, Mario 22/12 «mi piacerebbe avere anche le domande cliccabili … anche nelle sessioni»): ogni chat e ogni domanda di un'altra chat che nomino a Mario (`👉 DA FARE TU`, tabelle, elenchi, resoconti) è un link intero, `[Main · B38: cosa succede quando disattivi una persona](https://claude.ai/code/session_…)`, mai solo «B38». L'indirizzo: `get_session` o `list_sessions` (altro progetto), `python3 -I .claude/hooks/avvio-check.py --aspettano` (questo progetto). Un link apre la chat, non un messaggio preciso (guida di Claude, 06/05/2026): in fondo a quella chat la domanda ci deve essere. Mai un link a QUESTA chat (è già aperta: il tocco non fa niente; scrivo «in questa chat») né a una chat dell'altro account («Impossibile caricare»: scrivo «rispondi qui»); chat vecchia o dubbia → prima `get_session`: «not found» = niente link (E77).
++- **Domande e chat si toccano** (C20, Mario 22/12 «mi piacerebbe avere anche le domande cliccabili … anche nelle sessioni»): ogni chat e ogni domanda di un'altra chat che nomino a Mario (`👉 DA FARE TU`, tabelle, elenchi, resoconti) ha il suo link sul nome della chat, con la domanda scritta fuori: `B38 · cosa succede quando disattivi una persona · [Main r46](https://claude.ai/code/session_…)`, mai solo «B38» (l'app al posto del testo del link mostra il titolo della chat: foto di Mario, 24/12 19:03). L'indirizzo: `get_session` o `list_sessions` (altro progetto), `python3 -I .claude/hooks/avvio-check.py --aspettano` (questo progetto). Un link apre la chat, non un messaggio preciso (guida di Claude, 06/05/2026): in fondo a quella chat la domanda ci deve essere. Mai un link a QUESTA chat (è già aperta: il tocco non fa niente; scrivo «in questa chat») né a una chat dell'altro account («Impossibile caricare»: scrivo «rispondi qui»); chat vecchia o dubbia → prima `get_session`: «not found» = niente link (E77).
+ - **Numero e riga**: `python3 -I tools/numero-scheda.py` dà e PRENDE il prossimo `B<n>` (lo scrive in `docs/misure/numeri-scheda/`, che va nel commit: non torna più anche a riga tolta; `--guarda` = solo vedere); un numero non preso da lì non si scrive in piani e documenti: una domanda futura resta senza numero (C19 T1 D4); `doc_id` = `<progetto>--B<n>` (progetto in minuscolo coi trattini: `nome-progetto--B249`); `set` SENZA `if_version` (numero già usato = la pagina rifiuta → il numero dopo). Nella riga il segno `📮 B<n>` dopo la chat: è l'indice per gli hook (titolo, «Aspettano te», follow-up), che la pagina non la leggono. Riga senza `📮` e senza scheda vecchia: la ferma a fine turno `foto-chieste.py`.
+ - **Campi** (formato 1): `formato: 1`, `progetto` (come nella barra della pagina: «Nome Progetto»), `catena`, `chat` {id, titolo, link} = la chat che la lavora ADESSO, `chat_nata` {id, titolo} = chi l'ha scritta (non cambia mai), `tipo` (`decisiva` 🛑 · `domanda` · `passo` 👉 · `controllo` 🔎), `titolo` (la domanda a parole semplici, senza sigle né file, max 120), `contesto` (max 4000), `domanda` (max 1000), `scelte` [{n, testo, dettaglio = cosa succede se la sceglie}], `consiglio` {n, perche} (sempre, se ci sono scelte), `libera: true`, `foto` [{url, didascalia}], `passi` (facoltativo), `priorita` (1 🧱 blocca · 2 ⭐ importante · 3 🕐 quando vuoi), `blocca`, `minuti`, `origine` {cerca: "B<n>"} (la pagina ritrova il messaggio in chat), `nata` e `aggiornata` (ora UTC, `…Z`), `stato: "aperta"`. Formato intero: `docs/SCHEDA-DOMANDA.md` del repo strumenti-claude (copia del 04/12 in RVC: `archivio/C572/SCHEDA-DOMANDA-strumenti.md`).
+ - **Si capisce DA SOLA**, letta fra un mese da chi non ricorda niente. `contesto`: la funzione dalle basi (che cos'è, dove si vede, chi la usa), come ci siamo arrivati coi passi e le date («14/11 hai chiesto …», «20/11 ti ho mostrato …»), le parole di Mario con la data se nasce da lui, poi «Perché adesso: …» e «Se non rispondi: …». Mai «come detto ieri», mai «ti ho dato in chat»: testo da copiare e link per intero nella scheda.
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 9a08818a..e0457bfd 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -908,7 +908,8 @@ with tempfile.TemporaryDirectory() as tmp:
+                           env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
+     controlla(casa[0] == "⚠️ Aspettano te: 2" and len(casa) > 1 and casa[1].startswith("- Casa del Kit r2 · Scegli"),
+               "C18: catena «Casa del Kit» con «r2» in tabella: la sua riga per prima: " + repr(casa))
+-    # C20 (Mario 22/12 «le domande cliccabili … anche nelle sessioni»): tutta la voce è un link alla sua chat
++    # C20 (Mario 22/12 «le domande cliccabili … anche nelle sessioni»): ogni voce ha il link alla sua chat. Foto di Mario, 24/12 19:03: al posto
++    # del testo del link si vede il titolo della chat, e due domande della stessa chat sembravano doppie: la domanda sta fuori dal link
+     def link_voci(contatori, righe, mia=""):
+         for nome, sessioni in contatori.items():
+             os.makedirs(os.path.join(tmp, ".claude", "riassunti"), exist_ok=True)
+@@ -922,19 +923,19 @@ with tempfile.TemporaryDirectory() as tmp:
+     B = "https://claude.ai/code/session_"
+     riga = "- 18/12 · 📒 Casa del Kit r2 · 📮 B41 · ❓ C17, Scegli la strada [nuova] del kit: 1 · A · 2 · B\n"
+     v = link_voci({"Casa-del-Kit": {"01AAA": {"r": 2}, "01BBB": {"r": 9}}}, riga)
+-    controlla(v[1:] == ["- [Casa del Kit r2 · B41 · Scegli la strada (nuova) del kit](" + B + "01AAA)"],
+-              "C20: voce intera = link alla sessione che aveva quel numero, senza sigla del lavoro: " + repr(v))
++    controlla(v[1:] == ["- B41 · Scegli la strada [nuova] del kit · [Casa del Kit r2](" + B + "01AAA)"],
++              "C20: la domanda, poi il link alla sessione che aveva quel numero, senza sigla del lavoro: " + repr(v))
+     v = link_voci({"Casa-del-Kit": {"01AAA": {"r": 2}, "01BBB": {"r": 9}}}, riga.replace("r2", "r5"))
+     controlla(v[1].endswith("](" + B + "01BBB)"), "C20: numero arrivato nella seconda sessione: " + repr(v))
+     v = link_voci({"Vecchia": {"01CCC": {"r": 3}}}, "- 16/12 · 🟡 Vecchia r27 · 📮 B25 · 👉 C9: caricare il plugin di prova\n")
+-    controlla(v[1:] == ["- [Vecchia r27 · B25 · caricare il plugin di prova](" + B + "01CCC)"],
++    controlla(v[1:] == ["- B25 · caricare il plugin di prova · [Vecchia r27](" + B + "01CCC)"],
+               "C20: catena di prima, fuori dalla tabella: nome e link lo stesso: " + repr(v))
+     # E77 (video di Mario, 22/12): niente link dove il tocco non porta da nessuna parte
+     due = {"Casa-del-Kit": {"01WTjqUaaa": {"r": 2}}, "Vecchia": {"01WTjqUbbb": {"r": 3}}}
+     altra = "- 16/12 · 🟡 Vecchia r3 · 📮 B25 · 👉 C9: caricare il plugin di prova\n"
+     v = link_voci(due, riga + altra, "cse_01WTjqUaaa")
+     controlla(v[1:] == ["- Casa del Kit r2 · B41 · Scegli la strada [nuova] del kit · è in questa chat",
+-                        "- [Vecchia r3 · B25 · caricare il plugin di prova](" + B + "01WTjqUbbb)"],
++                        "- B25 · caricare il plugin di prova · [Vecchia r3](" + B + "01WTjqUbbb)"],
+               "E77: la chat aperta senza link, un'altra dello stesso account col link: " + repr(v))
+     v = link_voci(due, altra, "cse_01Rwcxcaaa")
+     controlla(v[1:] == ["- Vecchia r3 · B25 · caricare il plugin di prova · rispondi qui"],
