@@ -1,7 +1,7 @@
-# Ultima risposta di Claude (24/12/2026 17:01 ora italiana)
+# Ultima risposta di Claude (24/12/2026 18:49 ora italiana)
 
-Il commit è fatto. Il push aspetta apposta: in questo repo mandare il ramo fa uscire il Kit 128, e può farlo solo col giro verde. Intanto il lavoro è già al sicuro su GitHub, nella copia automatica.
+Causa del pannello vecchio confermata: la chat [«Stato Avanzamento Progetti»](https://claude.ai/code/[segreto tolto dalla scorta]) ne teneva una copia sua, vecchia, e l'ha pubblicata. Ora il suo programma si rifiuta di farlo. Ti chiederà lei quale copia tenere: il mio consiglio è una sola, quella di Mod Claude.
 
-📮 Domande aperte: 4 · quando mi fermo: B462, B463, B461, B432
+📮 Domande aperte: 2 · quando mi fermo: B463, B432
 
 ⚙️ Motore: resta com'è
