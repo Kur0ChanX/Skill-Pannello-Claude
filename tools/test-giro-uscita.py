@@ -8,8 +8,8 @@ spec = importlib.util.spec_from_file_location('momenti', os.path.join(os.path.di
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 USCITA, storto = m.giro.MOMENTI['uscita del kit'], m.hook_storto
-# Guasto vero trovato dal giro il 24/12: kit-push.py guarda solo ciò che è già in un commit. Quando entra la correzione, questa riga si svuota.
-APERTI = ('commit e push insieme',)
+# Guasti veri ancora aperti: vuoto. Il primo, trovato dal giro il 24/12 (kit-push.py guardava solo ciò che era già in un commit), è corretto (C21-e).
+APERTI = ()
 TUTTI = ('solo documenti', 'senza sì', 'commit e push insieme', 'col sì', 'sì vecchio', 'sì storto', 'numero e impronte', 'cambiato a mano',
          'copia pubblica', 'cose riservate')
 
@@ -37,6 +37,8 @@ CASI = [
     (USCITA, 'documenti presi per kit', kit("if righe[-1] == 'niente del kit':", 'if False:'), 'solo documenti: esce 0 «da pubblicare', ('solo documenti',)),
     (USCITA, 'cancello spento', m.senza(r'kit-push\.py'), 'nastro-check.py senza sì: il push passa', ('senza sì',)),
     (USCITA, 'cancello che non ferma', storto('kit-push.py', "FERMA = ('ferma: rossa senza sì',", "FERMA = ('ferma: mai',"), 'nastro-check.py senza sì: il push passa', ('senza sì',)),
+    (USCITA, 'cancello cieco su commit e push insieme', storto('kit-push.py', "if 'commit' in verbi:", 'if False:'),
+     'commit e push nello stesso comando, senza sì: il push passa lo stesso', ('commit e push insieme',)),
     (USCITA, 'cancello che non dice cosa manca', storto('kit-push.py', 'formato in proposte/LEGGIMI.md', 'formato solito'), 'non dice «proposte/LEGGIMI.md»', ('senza sì',)),
     (USCITA, 'cancello che ferma tutto', storto('kit-push.py', 'if riga.startswith(f):', 'if True:'), 'cambio col suo sì: il cancello lo ferma', ('col sì',)),
     (USCITA, 'archivio non guardato', kit('if nell_archivio(quando, frase):', 'if True:'), 'sì non ancora nell\'archivio: esce 0', ('col sì',)),

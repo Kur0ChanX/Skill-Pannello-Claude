@@ -191,6 +191,83 @@ def caso10():  # collaudo di Fable: il giudice rotto non chiude la porta (lo fer
     return silenzio(r.push()) if riga.startswith("ferma: rossa senza sì: classe-cambio.py") else f"riga inattesa: {riga}"
 
 
+INSIEME = "git add -A && git commit -q -m nastro && git push -q origin HEAD"  # C21-e: commit e push nello stesso comando
+
+
+def tutti(*esiti):
+    return next((e for e in esiti if e is not True), True)
+
+
+def tutto_del_repo(r):
+    """I nomi di tutto ciò che sta in .git e lo stato dei file: il cancello non deve lasciare niente."""
+    return sorted(os.path.join(d, n) for d, _, nn in os.walk(os.path.join(r.d, ".git")) for n in nn), r.git("status", "--porcelain")
+
+
+def caso11():  # il cambio non è ancora in un commit quando il cancello guarda
+    r = Repo()
+    r.scrivi(GUARDIA, "print('guardia, cambiata')\n")
+    prima = tutto_del_repo(r)
+    esito = nega(r.push(INSIEME), GUARDIA, "push da solo")
+    return tutti(esito, True if tutto_del_repo(r) == prima else "il cancello ha lasciato qualcosa nel repo")
+
+
+def caso12():
+    r = Repo()
+    r.scrivi(GUARDIA, "print('guardia, cambiata')\n")
+    return nega(r.push("git commit -qam nastro && git push -q origin HEAD"), GUARDIA, "push da solo")
+
+
+def caso13():  # lo sporco non parte: il push da solo passa, come prima
+    r = Repo()
+    r.scrivi(GUARDIA, "print('guardia, cambiata')\n")
+    return silenzio(r.push())
+
+
+def caso14():  # il salvataggio di tutti i giorni: soli documenti, commit e push insieme
+    r = Repo()
+    r.scrivi("docs/DA-FARE.md", "- una nota\n")
+    r.scrivi("archivio/C1/nota.md", "nota\n")
+    return silenzio(r.push(INSIEME))
+
+
+def caso15():  # un cambio verde (prova nuova con la sua riga) non ancora salvato
+    r = Repo()
+    r.scrivi("tools/test-nuovo.py", "print('prova nuova')\n")
+    r.scrivi("casa/elenco.txt", BASE["casa/elenco.txt"] + "uguale  tools/test-nuovo.py\n")
+    return silenzio(r.push(INSIEME))
+
+
+def caso16():  # E422: la parola dentro un testo non è il comando
+    r = Repo()
+    r.scrivi(GUARDIA, "print('guardia, cambiata')\n")
+    return tutti(silenzio(r.push('grep -n "git commit" docs/x.md; git push -q origin HEAD')),
+                 silenzio(r.push('echo "poi git merge e git commit" && git push -q origin HEAD')))
+
+
+def caso17():  # un'unione nello stesso comando porta commit che il cancello non può vedere
+    r = Repo()
+    return tutti(nega(r.push("git merge --no-edit origin/altro && git push -q origin HEAD"), "git merge", "push da solo"),
+                 nega(r.push("git pull -q origin altro; git push -q origin HEAD"), "git pull", "push da solo"))
+
+
+def caso18():  # E422: il messaggio di un commit che nomina un'unione non è un'unione
+    r = Repo()
+    r.scrivi("docs/DA-FARE.md", "- una nota\n")
+    return silenzio(r.push('git commit -qam "dopo git merge; git pull non serve" && git push -q origin HEAD'))
+
+
+def caso19():  # niente di sporco: commit vuoto e push insieme passano
+    r = Repo()
+    return silenzio(r.push("git commit -q --allow-empty -m vuoto && git push -q origin HEAD"))
+
+
+def caso20():  # rosso già in un commit e un documento salvato e mandato insieme: ferma come il caso 3
+    r = Repo()
+    r.guardia()
+    r.scrivi("docs/DA-FARE.md", "- una nota\n")
+    return nega(r.push(INSIEME), GUARDIA, "proposte/LEGGIMI.md")
+
+
 uno("1 progetto senza casa/elenco.txt → silenzio", caso1)
 uno("2 nella casa, commit verde (prova nuova con la sua riga) → silenzio", caso2)
 uno("3 guardia.py cambiata senza file del sì → deny col nome del file", caso3)
@@ -201,8 +278,18 @@ uno("7 file del sì giusto ma frase non ancora nell'archivio → il push passa",
 uno("8 file del sì scritto male → deny che nomina proposte/LEGGIMI.md", caso8)
 uno("9 sì già su origin e cambio nuovo senza un sì nuovo → deny", caso9)
 uno("10 giudice rotto (classe-cambio.py esce 2) → silenzio", caso10)
+uno("11 cambio importante non salvato, «add, commit e push» insieme → deny, e nel repo non resta niente", caso11)
+uno("12 lo stesso con «commit -am» → deny", caso12)
+uno("13 cambio importante non salvato e push da solo → silenzio (lo sporco non parte)", caso13)
+uno("14 soli documenti, commit e push insieme → silenzio", caso14)
+uno("15 prova nuova con la sua riga, commit e push insieme → silenzio", caso15)
+uno("16 «git commit» e «git merge» dentro un testo → silenzio", caso16)
+uno("17 merge o pull e push nello stesso comando → deny", caso17)
+uno("18 messaggio del commit che nomina merge e pull → silenzio", caso18)
+uno("19 commit vuoto e push insieme → silenzio", caso19)
+uno("20 rosso già in un commit, documento salvato e mandato insieme → deny come il caso 3", caso20)
 shutil.rmtree(CARTELLA, ignore_errors=True)
 if fallite:
-    print(f"FALLITA: {len(fallite)} casi rossi su 10")
+    print(f"FALLITA: {len(fallite)} casi rossi su 20")
     sys.exit(1)
-print("kit-push: i 9 casi del piano e il 10 del collaudo verdi")
+print("kit-push: i 9 casi del piano, il 10 del collaudo e i 10 di «commit e push insieme» (C21-e) verdi")
