@@ -1,0 +1,228 @@
+diff --git a/.claude/skills/nuova-funzione/SKILL.md b/.claude/skills/nuova-funzione/SKILL.md
+index f1e165fd..77f4f276 100644
+--- a/.claude/skills/nuova-funzione/SKILL.md
++++ b/.claude/skills/nuova-funzione/SKILL.md
+@@ -57,7 +57,7 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
+ ## 4. Allineamenti e simmetria (regola «Allineamenti e simmetria» del kit)
+ - **Quando**: ogni schermata, foglio o tasto nuovo o cambiato, prima della foto a Mario e prima del «fatto». La foto rimpicciolita non basta: la misura trova spostamenti di 1–3 px che a occhio sfuggono.
+ - **Come**: nelle prove `expect(await controllaAllineamenti(page, { zona: '#…' })).toEqual([])` (da `tools/allineamenti.mjs`); a mano `node tools/allineamenti.mjs <indirizzo o file.html> [--larghezze 390,1366] [--zona <selettore>] [--foto <cartella>]` (foto coi problemi cerchiati di rosso). Telefono 390 e PC 1366, col carattere vero.
+-- **Cosa guarda** (limiti fissi; si allargano solo con una misura che lo giustifica, mai per far passare): **dentro** icona al centro del suo cerchio o tasto ±1 px (forma del disegno), numero, «?» o emoji ±2 px (pixel veri: il browser mette le scritte su pixel interi, ~1 px di rumore); **in riga** pezzi piccoli di una riga «al centro» coi centri ±1,5 px; **staccato** almeno 4 px fra un segno e la scritta accanto (3 fra due scritte; tasti a segmenti uniti ammessi); **insieme** un segno non resta in fondo a una riga con la sua scritta a capo (un contenitore unico che non va a capo dentro); **simmetria** 3 o più pezzi uguali in fila con gli stessi spazi fra loro ±1,5 px, e dentro un tasto o bollino col contenuto al centro lo stesso spazio ai due lati ±2 px.
++- **Cosa guarda** (limiti fissi; si allargano solo con una misura che lo giustifica, mai per far passare): **dentro** icona al centro del suo cerchio o tasto ±1 px (forma del disegno), numero, «?» o emoji ±2 px (pixel veri: il browser mette le scritte su pixel interi, ~1 px di rumore); **in riga** pezzi piccoli di una riga «al centro» coi centri ±1,5 px; **staccato** almeno 4 px fra un segno e la scritta accanto (3 fra due scritte; tasti a segmenti uniti ammessi), anche fra un'icona e la scritta nuda di un tasto (lì almeno 2 px se il tasto è piccolo); **insieme** un segno non resta in fondo a una riga con la sua scritta a capo (un contenitore unico che non va a capo dentro); **simmetria** 3 o più pezzi uguali in fila con gli stessi spazi fra loro ±1,5 px, e dentro un tasto o bollino col contenuto al centro lo stesso spazio ai due lati ±2 px.
+ - **Senza conflitti con la grafica**: non tocca le righe messe apposta sulla base del testo o in alto, i pezzi sopra un angolo (`position: absolute`, es. il numerino degli avvisi), il numero grande da solo con la frase sotto. Dove la grafica VUOLE stare attaccata o fuori centro (es. «+2» sull'icona): `data-allinea="libero"` sull'elemento o sul suo contenitore, con un commento sul perché; caso per caso, mai su una zona intera per zittire la misura. Un'asimmetria voluta (es. spazio più corto dal lato dell'icona, per l'equilibrio a occhio) = `data-allinea="libero"` col perché.
+ - **Problema trovato**: prima la causa vera (margine ereditato, es. l'icona con lo spazio per la scritta dopo; classe con lo stesso nome altrove; a capo solo sul telefono stretto; altezza della riga del carattere), poi la correzione nello stile comune se il difetto è in più posti, poi di nuovo la misura. Una cifra fuori centro di 1–2 px per colpa del carattere si cura con `text-box: trim-both cap alphabetic` sulla scritta stessa (uno `span` suo: sul cerchio non fa niente), non con un margine a mano.
+ 
+diff --git a/tools/allineamenti.mjs b/tools/allineamenti.mjs
+index 3f8b43ac..69749f1c 100644
+--- a/tools/allineamenti.mjs
++++ b/tools/allineamenti.mjs
+@@ -5,13 +5,14 @@
+ // Cinque controlli (tolleranze in px, cambiabili con `tolleranze`):
+ //   dentro    icona (±1, forma del disegno), numero, «?» o emoji (±2, pixel veri) al centro del suo cerchio o tasto
+ //   in riga   pezzi piccoli di una riga flessibile «al centro» con i centri allineati (±1,5)
+-//   staccato  almeno 4 px fra un segno e la scritta accanto (3 fra due scritte)
++//   staccato  almeno 4 px fra un segno e la scritta accanto (3 fra due scritte); vale anche per un'icona con la scritta
++//             nuda accanto, fuori dalle righe flessibili (2 px dentro un bollino piccolo o con uno spazio scritto in mezzo)
+ //   insieme   un segno (icona, numero, emoji) non resta a fine riga con la sua scritta andata a capo
+ //   simmetria (Mario 20/11 «lavorare simmetrico quando c'è bisogno») spazi uguali fra 3 o più pezzi uguali in fila
+ //             (±1,5) e, dentro un tasto o bollino col contenuto al centro, lo stesso spazio ai due lati (±2)
+ // Senza conflitti con la grafica: «in riga» guarda solo le righe con `align-items: center` (chi ha scelto la riga del
+ // testo o l'alto non viene toccato); i pezzi messi sopra (position absolute o fixed, es. un pallino su un angolo) e
+-// l'interno dei bollini composti (icona + testo) non contano. Un'eccezione voluta (pezzi che DEVONO toccarsi o stare
++// l'interno dei bollini composti (icona + testo) non contano, salvo un'icona attaccata alla sua scritta. Un'eccezione voluta (pezzi che DEVONO toccarsi o stare
+ // storti) si scrive nel codice: `data-allinea="libero"` sull'elemento o su un contenitore, con un commento sul perché.
+ //
+ // Nelle prove (Playwright):
+@@ -31,11 +32,11 @@ import { pathToFileURL } from 'node:url';
+ // risulta spostata da 0 a ~1 px secondo dove cade la pagina (esperimento Codice 39: «7» in DejaVu fra −0,5 e −1,7 px,
+ // in Inter fra +0,5 e −0,5; nessuna correzione regge su tutte le misure). Sopra 2 px è un margine o una spaziatura storta.
+ // Le icone svg non hanno questo rumore (forma del disegno): 1 px.
+-export const TOLLERANZE = { dentro: 1, dentroTesto: 2, riga: 1.5, spazio: 4, spazioTesti: 3, uguali: 1.5, lati: 2 };
++export const TOLLERANZE = { dentro: 1, dentroTesto: 2, riga: 1.5, spazio: 4, spazioTesti: 3, attaccata: 2, uguali: 1.5, lati: 2 };
+ 
+ // Gira DENTRO la pagina (serializzata da page.evaluate): niente variabili di fuori.
+ export function scansione({ zona = null, tolleranze = {}, pixel = false } = {}) {
+-  const T = { dentro: 1, dentroTesto: 2, riga: 1.5, spazio: 4, spazioTesti: 3, uguali: 1.5, lati: 2, ...tolleranze };
++  const T = { dentro: 1, dentroTesto: 2, riga: 1.5, spazio: 4, spazioTesti: 3, attaccata: 2, uguali: 1.5, lati: 2, ...tolleranze };
+   const radici = zona ? [...document.querySelectorAll(zona)] : [document.body];
+   if (!radici.length) return [{ tipo: 'zona', dove: zona, cosa: 'zona non trovata' }];
+   const problemi = [];
+@@ -189,7 +190,7 @@ export function scansione({ zona = null, tolleranze = {}, pixel = false } = {})
+     giro(r);
+     return out;
+   };
+-  const visti = new Set();
++  const visti = new Set(), iconeViste = new Set();
+   for (const radice of radici) {
+     for (const el of [radice, ...dentro(radice)]) {
+       if (visti.has(el) || !vede(el) || libero(el) || el.closest('svg')) continue;
+@@ -316,6 +317,70 @@ export function scansione({ zona = null, tolleranze = {}, pixel = false } = {})
+         }
+       }
+     }
++    // 3 bis · staccato, icona e scritta nuda (C24 24/12, da RVC Main: 4 tasti `inline-block` con l'icona a 0 px dalla
++    // scritta, detti «a posto»). Il controllo 3 guarda solo i figli delle righe flessibili: non le lettere senza un
++    // contenitore loro, né un tasto che non è una riga flessibile.
++    const primaScritta = (nodo, avanti) => { // la prima scritta che si vede dentro `nodo`; `false` = prima c'è altro
++      if (nodo.nodeType === 3) return nodo.textContent.trim() ? { n: nodo, forma: null } : null;
++      if (nodo.nodeType !== 1 || !vede(nodo) || sopra(nodo)) return null;
++      if (/^(svg|img|canvas|br|input|select|textarea|video)$/i.test(nodo.tagName)) return false;
++      const dentroNodo = [...nodo.childNodes];
++      for (const x of avanti ? dentroNodo : dentroNodo.reverse()) {
++        const t = primaScritta(x, avanti);
++        if (t) return { n: t.n, forma: bollino(nodo) ? nodo : t.forma };
++        if (t === false) return false;
++      }
++      return bollino(nodo) ? false : null;
++    };
++    const accanto = (icona, avanti) => {
++      let e = icona, forma = null;
++      while (e !== radice && e.parentElement) {
++        if (sopra(e)) return null; // messo sopra (es. la lente dentro un campo): non è in riga con le lettere
++        const p = e.parentElement, fila = /flex|grid/.test(stile(p).display);
++        for (let x = avanti ? e.nextSibling : e.previousSibling; x; x = avanti ? x.nextSibling : x.previousSibling) {
++          const t = primaScritta(x, avanti);
++          if (t === null) continue;
++          if (t === false || (x.nodeType === 1 && (fila || !/^inline/.test(stile(x).display)))) return null; // fila: controllo 3
++          return { ...t, da: e, icona: forma };
++        }
++        // Più su solo se il pezzo sta in riga con le lettere: un blocco (paragrafo, cella) chiude il discorso.
++        if (!/^inline/.test(stile(p).display) && !(p.parentElement && /flex|grid/.test(stile(p.parentElement).display))) return null;
++        if (bollino(p)) forma = p;
++        e = p;
++      }
++      return null;
++    };
++    for (const x of dentro(radice)) {
++      if (!/^(svg|img)$/i.test(x.tagName) || x.parentElement?.closest('svg') || iconeViste.has(x) || !vede(x) || libero(x)) continue;
++      iconeViste.add(x);
++      const cx0 = stile(x), bx = x.getBoundingClientRect();
++      if (bx.height > 64) continue; // una foto accanto a una scritta non è un'icona
++      for (const avanti of [true, false]) {
++        const v = accanto(x, avanti);
++        if (!v) continue;
++        const s = v.n.textContent, da = s.search(/\S/), a = s.trimEnd().length;
++        // Segni che si appoggiano apposta all'icona: «icona», (icona …), icona seguita da un punto.
++        if (avanti ? /^[\p{Pe}\p{Pf}.,;:!?…%"'’]/u.test(s.slice(da)) : /[\p{Ps}\p{Pi}"'’/@#]$/u.test(s.slice(0, a))) continue;
++        const g = document.createRange();
++        g.setStart(v.n, da); g.setEnd(v.n, a);
++        const pezzi = [...g.getClientRects()].filter((r) => r.width > 0);
++        const lettere = pezzi.length ? ritaglia(avanti ? pezzi[0] : pezzi[pezzi.length - 1], v.n.parentElement) : null;
++        const r = lettere && (v.forma ? v.forma.getBoundingClientRect() : lettere);
++        const i = v.icona ? v.icona.getBoundingClientRect() : { left: bx.left + parseFloat(cx0.paddingLeft), right: bx.right - parseFloat(cx0.paddingRight), top: bx.top, bottom: bx.bottom };
++        if (!r || Math.min(r.bottom, i.bottom) - Math.max(r.top, i.top) < 3) continue; // non sulla stessa riga
++        const spazio = avanti ? r.left - i.right : i.left - r.right;
++        if (v.forma && v.icona && spazio <= 1) continue; // due bollini che si toccano: tasti a segmenti
++        const mezzo = document.createRange();
++        if (avanti) { mezzo.setStartAfter(v.da); mezzo.setEnd(v.n, da); } else { mezzo.setStart(v.n, a); mezzo.setEndBefore(v.da); }
++        let composto = v.n.parentElement;
++        while (composto && !(bollino(composto) && composto.contains(x))) composto = composto.parentElement;
++        const bc = composto && composto.getBoundingClientRect();
++        const piccolo = bc && bc.height <= 64 && bc.width <= 160;
++        const minimo = piccolo || mezzo.toString() ? T.attaccata : T.spazio;
++        // −64: una scritta che comincia sotto l'icona perché è andata a capo non è «accanto».
++        if (spazio < minimo && spazio > -64) problemi.push({ tipo: 'staccato', dove: `${nome(x)} | «${s.trim().slice(0, 30)}»`, cosa: `icona a ${tondo(spazio)} px dalla scritta (almeno ${minimo})`, x: tondo(spazio) });
++      }
++    }
+     // 5 · insieme dentro il testo (C571, guida a 300 px): un'emoji che introduce la parola dopo («🧺 Biancheria», «→ 🧳 Porter»)
+     // rimasta IN FONDO a una riga, con la sua parola a capo. Il controllo 4 vede solo i pezzi in fila, non le lettere di
+     // una frase. Solo le emoji «davanti» (prima c'è inizio, spazio dopo un segno, «(», «→»…): dopo una lettera l'emoji
+diff --git a/tools/test-allineamenti.py b/tools/test-allineamenti.py
+index abfd7130..5cd0e65a 100644
+--- a/tools/test-allineamenti.py
++++ b/tools/test-allineamenti.py
+@@ -11,6 +11,7 @@ dentro `.git` e le foto solo nella cartella data. Senza Playwright o senza brows
+ import json
+ import os
+ import pathlib
++import re
+ import shutil
+ import subprocess
+ import sys
+@@ -45,11 +46,16 @@ STILE = """
+   .breve { display: inline-flex; align-items: center; font-size: 0; }
+   .breve svg { margin-right: 6px; }
+   .breve::after { content: attr(data-breve); font-size: 15px; }
++  .nudo { display: inline-block; font: inherit; padding: 6px 12px; border: 1px solid #888; background: #f4f4f4; margin: 0; }
++  .ic { display: inline-block; }
++  .ic svg { display: block; }
++  .largo > :first-child { margin-right: 6px; }
+   .taglio { margin: 0; width: 130px; line-height: 18px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+             overflow: hidden; }
+ """
+ CERCHIO = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#555"/></svg>'
+ CERCHIO16 = '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#555"/></svg>'
++FOTINA = '<img width="16" height="16" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">'
+ GIUSTI = f"""
+ <section id="ok-coperto"><div style="position:fixed; top:0; left:0; width:60px; height:32px; background:#4a6"></div><span
+   class="tondo">E</span></section>
+@@ -77,6 +83,14 @@ GIUSTI = f"""
+ <section id="ok-dopo"><span class="tasto"><span class="breve" data-breve="5stelle">{CERCHIO16}Carica dati 5stelle</span></span></section>
+ <section id="ok-taglio" class="riga"><span class="tasto">Planner</span><p class="taglio">Dati di 5stelle mai caricati finora
+   e ancora una riga <span class="tondo">?</span></p></section>
++<section id="ok-nudo-virgolette"><p>Tocca «{CERCHIO16}» o ({CERCHIO16} Porter), poi {CERCHIO16}.</p></section>
++<section id="ok-nudo-spazio" style="font-size:12px">{CERCHIO16} Camere di oggi {CERCHIO16}</section>
++<section id="ok-nudo-imbottita"><button class="nudo">{CERCHIO16.replace('<svg', '<svg style="padding-right:6px; box-sizing:content-box"')}Salva</button></section>
++<section id="ok-nudo-segmenti"><button class="nudo">{CERCHIO16.replace('<svg', '<svg style="display:block"')}</button><button class="nudo">Notte</button></section>
++<section id="ok-nudo-acapo"><button class="nudo">{CERCHIO16}<br>Mappa</button></section>
++<section id="ok-nudo-bollino"><button class="nudo">{CERCHIO16.replace('<svg', '<svg style="margin-right:3px"')}Ok</button></section>
++<section id="ok-nudo-sopra"><button class="nudo" style="display:inline-flex; position:relative; padding-left:30px"><span
++  style="position:absolute; left:13px">{CERCHIO16}</span>Cerca</button></section>
+ <section id="ok-emoji-dopo"><p class="emo">aaaa 🛎 Porterxxxxxxxxxxxx</p></section>
+ <section id="ok-emoji-blocco"><p class="emo">Apri: 🧳</p><p class="emo">Porterxxxxxxxxxxxx</p></section>
+ """
+@@ -92,9 +106,17 @@ STORTI = f"""
+   <span class="chip">Mer</span></section>
+ <section id="no-lati"><span class="tasto"><svg width="16" height="16" viewBox="0 0 16 16" style="margin-right:8px"><circle
+   cx="8" cy="8" r="7" fill="#555"/></svg><span style="display:none">Impostazioni</span></span></section>
++<section id="no-nudo"><button class="nudo">{CERCHIO16}Salva</button></section>
++<section id="no-nudo-prima"><button class="nudo">Avanti{CERCHIO16}</button></section>
++<section id="no-nudo-fila"><button class="nudo" style="display:inline-flex; align-items:center">{CERCHIO16}Stampa</button></section>
++<section><button id="no-nudo-avvolta" class="nudo"><span class="ic">{CERCHIO16}</span><b>Chiudi</b></button></section>
++<section id="no-nudo-foto"><button class="nudo">{FOTINA}Carica</button></section>
++<section style="position:relative; height:44px"><div style="position:absolute; left:0; top:0"><button id="no-nudo-foglio"
++  class="nudo">{CERCHIO16}Salva</button></div></section>
++<section id="no-nudo-largo"><button class="nudo" style="width:240px">{CERCHIO16.replace('<svg', '<svg style="margin-right:3px"')}Manda</button></section>
+ <section id="no-emoji"><p class="emo">aaaa → 🧳 Porterxxxxxxxxxxxx</p></section>
+ """
+-# Gli stessi 8 casi, corretti come si farebbe nell'app.
++# Gli stessi 15 casi, corretti come si farebbe nell'app.
+ CORRETTI = f"""
+ <section id="si-icona"><span class="tondo">{CERCHIO}</span></section>
+ <section id="si-numero"><span class="tondo">7</span></section>
+@@ -104,6 +126,14 @@ CORRETTI = f"""
+   <span class="pallino"></span><span>Da controllare</span></span></section>
+ <section id="si-fila" class="riga"><span class="chip">Lun</span><span class="chip">Mar</span><span class="chip">Mer</span></section>
+ <section id="si-lati"><span class="tasto">{CERCHIO16}<span style="display:none">Impostazioni</span></span></section>
++<section id="si-nudo"><button class="nudo largo">{CERCHIO16}Salva</button></section>
++<section id="si-nudo-prima"><button class="nudo">Avanti <span style="margin-left:4px">{CERCHIO16}</span></button></section>
++<section id="si-nudo-fila"><button class="nudo" style="display:inline-flex; align-items:center; gap:6px">{CERCHIO16}Stampa</button></section>
++<section id="si-nudo-avvolta"><button class="nudo largo"><span class="ic">{CERCHIO16}</span><b>Chiudi</b></button></section>
++<section id="si-nudo-foto"><button class="nudo largo">{FOTINA}Carica</button></section>
++<section style="position:relative; height:44px"><div style="position:absolute; left:0; top:0"><button id="si-nudo-foglio"
++  class="nudo largo">{CERCHIO16}Salva</button></div></section>
++<section id="si-nudo-largo"><button class="nudo largo" style="width:240px">{CERCHIO16}Manda</button></section>
+ <section id="si-emoji"><p class="emo">aaaa → <span style="white-space:nowrap">🧳 Porterxxxxxxxxxxxx</span></p></section>
+ """
+ 
+@@ -173,14 +203,17 @@ def main():
+         finta.write_text(pagina(GIUSTI + STORTI), encoding='utf-8')
+         e, testo = lancia(t, str(finta), '--larghezze', '390')
+         righe = [r for r in testo.splitlines() if r.startswith('390 px · ')]
+-        ok(e == 1, f'pagina con gli 8 storti: esce 1 (uscita {e})')
+-        ok(len(righe) == 8, f'esattamente 8 problemi (trovati {len(righe)}):\n' + testo)
++        ok(e == 1, f'pagina con i 15 storti: esce 1 (uscita {e})')
++        ok(len(righe) == 15, f'esattamente 15 problemi (trovati {len(righe)}):\n' + testo)
+         ok(not any('ok-' in r for r in righe), 'nessun caso giusto segnalato (falsi)')
+         attesi = [('dentro', 'no-icona'), ('dentro', 'no-numero'), ('in riga', 'no-bollino'),
+                   ('staccato', 'no-attaccata'), ('insieme', 'no-capo'), ('simmetria', 'no-fila'), ('simmetria', 'no-lati'),
+-                  ('insieme', 'no-emoji')]
++                  ('insieme', 'no-emoji'),
++                  # C24 24/12, da RVC Main: icona attaccata alla scritta nuda, 4 tasti andati online con «a posto»
++                  ('staccato', 'no-nudo'), ('staccato', 'no-nudo-prima'), ('staccato', 'no-nudo-fila'), ('staccato', 'no-nudo-avvolta'), ('staccato', 'no-nudo-largo'),
++                  ('staccato', 'no-nudo-foto'), ('staccato', 'no-nudo-foglio')]
+         for tipo, dove in attesi:
+-            ok(any(f'· {tipo}: ' in r and dove in r for r in righe), f'trovato «{tipo}» in #{dove}')
++            ok(any(f'· {tipo}: ' in r and re.search(re.escape(dove) + r'(?![\w-])', r) for r in righe), f'trovato «{tipo}» in #{dove}')
+         numero = next((r for r in righe if 'no-numero' in r), '')
+         ok('in verticale' in numero and ' 0 px in orizzontale' in numero, 'il numero è spostato solo in verticale')
+         ok(not (t / '.git').exists() and sorted(p.name for p in t.iterdir()) == ['finta.html'],
