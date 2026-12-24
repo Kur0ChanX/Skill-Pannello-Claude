@@ -15,3 +15,8 @@ Versione data a Mario il 24/12, dopo la revisione di un aiutante (tolto «Cancel
 
 - «e fermati» nel 5 serve davvero: senza, a domande finite la chat può ripartire da sola con una voce del piano di RVC. Mai «continua», per lo stesso motivo.
 - Difetto da guardare nel kit: due domande nuove nello stesso messaggio escono con gli stessi numeri 1 e 2 (la skill `domande` riga 13 vuole 21 e 22 per la seconda): un «1» da solo non si capisce.
+
+## Esiti (foto e video di Mario, in `archivio/C24/prova-127/da-mario/`)
+- **1 · riuscito** (foto delle 13:28): prende «1» per la prima domanda (Rosso), lo dice chiaro, spiega da sola che le due domande avevano gli stessi numeri, B453 torna intera, titolo da «❓2» a «❓1». Ha seguito la regola «un numero solo vale per la prima».
+- Visto anche: «📋 Piano di lavoro: 36 aperte … (le stesse di prima)» e «⚠️ Aspettano te: 31» con le stesse tre righe per la terza volta nella stessa chat (voce C24-n).
+- Il messaggio 2 vale ancora: B452 è già chiusa con «Rosso», quindi «B452: 2» prova anche un cambio di idea. Il titolo resta «❓1».
