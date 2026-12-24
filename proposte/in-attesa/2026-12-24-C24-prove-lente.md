@@ -14,4 +14,4 @@
 **Scartato**: più tempo per tutte. Una prova bloccata fermerebbe il giro più a lungo, e con più carico si tornerebbe da capo.
 
 **Prove**: rossa prima, verde dopo (102 controlli); 6 guasti finti, 6 visti. Verdi anche lavoro, kit-pulito, copia-pubblico, tetti, registro.
-**In corso**: il giro completo sotto lo stesso carico con la correzione dentro.
+**NON BASTA (24/12 23:03)**: giro completo sotto lo stesso carico con la correzione dentro: 9 rosse su 118, 8 solo perché i 900 s per rifarle erano finiti. Patch da rifare: via il tetto, ci si ferma alla prima che scade di nuovo da sola. Fino ad allora NON si applica.
