@@ -1,0 +1,40 @@
+diff --git a/tools/domanda.py b/tools/domanda.py
+index c471b147..125035ee 100644
+--- a/tools/domanda.py
++++ b/tools/domanda.py
+@@ -124,8 +124,10 @@ def numero_scheda(progetto):
+     r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'numero-scheda.py'), progetto],
+                        capture_output=True, text=True, timeout=30)
+     m = re.fullmatch(r'B(\d+)', r.stdout.strip())
+-    if r.returncode != 0 or not m or r.stderr.strip():
++    if r.returncode != 0 or not m:
+         raise RuntimeError(f'numero-scheda.py: {(r.stderr or r.stdout).strip()[:160]}')
++    if r.stderr.strip():  # un avviso (numero doppio, niente rete): il numero è preso lo stesso, la domanda si scrive
++        print(r.stderr.strip(), file=sys.stderr)
+     return int(m.group(1))
+ 
+ 
+diff --git a/tools/test-domanda.py b/tools/test-domanda.py
+index 219f1495..dfa513aa 100644
+--- a/tools/test-domanda.py
++++ b/tools/test-domanda.py
+@@ -289,4 +289,19 @@ os.utime(os.path.join(D2, ".git", "scorta-msg.md"))
+ c, tre, err = lancia(file_blocco("due-3", GIUSTA.replace("il testo delle regole del kit", "il colore della pagina")), *DUE)
+ controlla(c == 0 and "\n1 · Sì" in tre.split("--- blocco da incollare ---")[-1], "Mario ha scritto in mezzo: si riparte da 1", tre + err)
+ 
++# «Prova r2» di RVC, 25/12 00:37: un numero doppio nel conto (o GitHub che non risponde) è un AVVISO di numero-scheda.py, il numero c'è lo stesso.
++# Qui fermava ogni domanda nuova di quella chat, e a ogni tentativo un numero preso per niente.
++for nome, guasto in (("doppio", "è anche nel conto di un'altra chat"), ("senza-rete", "senza rete")):
++    D3 = progetto(nome)
++    conto = os.path.join(D3, "docs", "misure", "numeri-scheda")
++    os.makedirs(conto)
++    for f, n in (("PROVA1234567.txt", 346), ("01AltraChat1.txt", 346 if nome == "doppio" else 340)):
++        with open(os.path.join(conto, f), "w", encoding="utf-8") as g:
++            g.write(f"{n}\n")
++    if nome == "senza-rete":
++        git(D3, "remote", "add", "origin", os.path.join(TMP, "github-che-non-c-e.git"))
++    c, out, err = lancia(file_blocco(nome, GIUSTA), "--progetto", D3, "--registro", registro("reg-" + nome, [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")]))
++    controlla(c == 0 and "DOMANDA B347" in out and sum("B347" in r for r in righe_zero(D3)) == 1, f"{nome}: la domanda si scrive lo stesso", out + err)
++    controlla(guasto in out + err, f"{nome}: l'avviso si legge", out + err)
++
+ print(f"ok {ok_n} controlli · ERRORI: 0")
