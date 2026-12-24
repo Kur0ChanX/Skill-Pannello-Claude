@@ -92,6 +92,17 @@ class Notte:
                 self.guasto('fermato due volte di fila, il turno non finisce mai')
         return fermate.get('da-solo', '')
 
+    def cerca(self):
+        """La chat dice al programma, non a Mario, che altro lavoro non ce n'è."""
+        c = self.c
+        registro = os.path.join(c.copia, '.git', c.sid + '.jsonl')  # come nella chat vera: il registro ha il nome della sessione
+        if not os.path.lexists(registro):
+            os.symlink(os.path.join(c.copia, c.registro), registro)
+        r = subprocess.run([sys.executable, '-I', 'tools/fine-turno.py', '--cercato', 'piano, Da fare, errori e prove: resta solo lavoro di Mario',
+                            '--registro', registro, '--progetto', c.copia], cwd=c.copia, env=c.ambiente, capture_output=True, text=True, timeout=90)
+        if r.returncode not in (0, 1) or 'cerca altro lavoro' in r.stdout or 'SVEGLIA (' in r.stdout:
+            self.guasto(f'fine-turno.py --cercato non basta: {(r.stderr or r.stdout).strip()[-220:]}')
+
     def suona(self, minuti=2):
         self.dopo(minuti)
         detto = self.comincia(self.g.avviso('queued-remote-notifications', 'notification (scheduled trigger: 1)'), mario=False)
@@ -121,9 +132,9 @@ def ordine(n):
             n.vuole(f'finita la voce {k}', n.finisce(), VOCI[k])
             n.tace('fine con la sveglia', n.finisce(sveglia=True))
         else:
-            n.vuole('finite le voci, «LAVORO FINITO» senza aver cercato', n.finisce('Fatto tutto.\n\nLAVORO FINITO'), 'Cercato')
-            n.tace('«LAVORO FINITO» dopo aver cercato', n.finisce(
-                'Fatto tutto.\n\nCercato: piano, Da fare, errori e prove; resta solo lavoro di Mario.\nLAVORO FINITO'))
+            n.vuole('finite le voci, senza aver cercato altro', n.finisce('Fatto tutto.'), 'cerca altro lavoro', '--cercato')
+            n.cerca()
+            n.tace('dopo aver cercato', n.finisce('Fatto tutto.'))
     n.vuole('una sveglia in ritardo dopo la fine', n.suona(), 'niente sveglia nuova')
     n.tace('dopo la fine', n.finisce())
 
@@ -135,8 +146,7 @@ def senza_ordine(n):
     n.fatta(1)
     n.segna(2, 'aspetta', 'B9001')
     n.segna(3, 'aspetta', 'B9001')
-    n.vuole('restano solo voci di Mario', n.finisce(), 'non c\'è più una voce')
-    n.tace('dopo averlo detto', n.finisce('Nel piano restano solo cose tue: la lista e la pagina.'))
+    n.tace('restano solo voci di Mario: si ferma, un messaggio solo', n.finisce())
     n.vuole('una sveglia in ritardo', n.suona(), 'CHIUSO')
     n.tace('dopo la chiusura', n.finisce())
 

@@ -52,6 +52,21 @@ ECCEZIONE = "raise RuntimeError('SPIA-ECC')\n"
 ESCE3 = "import sys\nprint('x' * 900)\nsys.exit(3)\n"
 
 with tempfile.TemporaryDirectory() as base:
+    # 0 · 24/12: quattro «test-giro-*» insieme si dividono gli stessi posti di lavoro e l'attesa conta nel loro tempo (94 s da sola, oltre 240 in
+    # fila: rosse senza un guasto). Una alla volta, con accanto le leggere
+    segna = ("import os, sys, time\nd = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'ore.txt')\n"
+             "def s(x):\n    with open(d, 'a') as f:\n        f.write(f'{x} {os.path.basename(sys.argv[0])}\\n')\ns('entra')\ntime.sleep(0.4)\ns('esce')\n")
+    d = nuova(base, "grandi", giro_uno=segna, giro_due=segna, giro_tre=segna, altra_uno=segna, altra_due=segna, altra_tre=segna)
+    c, u = gira(d)
+    dentro, piene, accanto = set(), 0, False
+    with open(os.path.join(d, "ore.txt"), encoding="utf-8") as f:
+        for verso, nome in (r.split() for r in f):
+            (dentro.add if verso == "entra" else dentro.discard)(nome)
+            piene = max(piene, sum("giro" in n for n in dentro))
+            accanto = accanto or len({"giro" in n for n in dentro}) == 2
+    controlla(c == 0 and u.strip().startswith("6 prove · 6 verdi"), "0 le grandi e le leggere girano tutte", u)
+    controlla(piene == 1 and accanto, "0 una prova grande alla volta, con accanto le leggere", (piene, accanto))
+
     # 1 · tutte verdi: esce 0, una riga sola, le verdi tacciono; la tastiera è chiusa (una prova la legge)
     d = nuova(base, "verdi", uno=VERDE, due=VERDE, legge=LEGGE)
     c, u = gira(d)

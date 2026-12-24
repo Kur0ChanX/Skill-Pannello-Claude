@@ -193,17 +193,21 @@ def voto(testo):
 
 
 def senza_aspettano(testo):
-    """Il mio messaggio senza il blocco finale «Aspettano te» (e la riga ─── subito sopra): nel ponte c'è già."""
+    """Il mio messaggio senza il blocco «Aspettano te» (e la riga ─── subito sopra): nel ponte c'è già. Ciò che viene dopo resta:
+    sono le domande (C24-zg)."""
     righe = testo.rstrip().split('\n')
     k = max((i for i, r in enumerate(righe) if 'Aspettano te' in r), default=-1)
     if k < 0:
         return testo.strip()
+    dopo = righe[k + 1:]
+    while dopo and (not dopo[0].strip() or re.match(r'\s*[-·•]\s', dopo[0])):
+        dopo.pop(0)
     righe = righe[:k]
     while righe and not righe[-1].strip():
         righe.pop()
     if righe and righe[-1].strip().strip('─') == '' and '─' in righe[-1]:
         righe.pop()
-    return '\n'.join(righe).strip()
+    return '\n'.join([*righe, '', *dopo]).strip()
 
 
 def testa_coda(testo, n=900):
@@ -1012,7 +1016,8 @@ def _versioni(nome):
         except (TypeError, ValueError):
             return 0
     ses = {str(k): dict({'base': num(d.get('base')), 'r': num(d.get('r'))}, **({'salti': [num(x) for x in d['salti']]}
-                                                                              if isinstance(d.get('salti'), list) and d['salti'] else {}))
+                                                                              if isinstance(d.get('salti'), list) and d['salti'] else {}),
+                        **({'erede': True} if d.get('erede') is True else {}))
            for k, d in (v.get('sessioni') or {}).items() if isinstance(d, dict)} if isinstance(v.get('sessioni'), dict) else {}
     if v.get('sessione') and str(v['sessione']) not in ses:
         ses[str(v['sessione'])] = {'base': num(v.get('base')), 'r': num(v.get('r'))}
@@ -1052,6 +1057,18 @@ def versione_chat(nome, sid=None):
         d['r'], d['prossima'] = max(d['r'], nuova), None
         _salva_versioni(rel, d)
     return d['sessioni'][sid]['r'], rel
+
+
+def segna_erede(nome, ids):
+    """C24-z n. 1 (B363, Mario 20/12 «con una chat così lunga io non le vedrò mai più»): la chat che continua una catena morta
+    eredita anche le sue domande aperte: titolo, «Aspettano te» e riproposta le contano (titolo-giallo.py, `versioni_mie`)."""
+    sid = mia_firma()
+    if not sid or any(i.startswith(sid) or sid.startswith(i) for i in ids) or not versione_chat(nome, sid):
+        return
+    rel, d = _versioni(nome)
+    if not d['sessioni'][sid].get('erede'):
+        d['sessioni'][sid]['erede'] = True
+        _salva_versioni(rel, d)
 
 
 def riserva_prossima(nome, sid=None, mia_catena=''):
@@ -1100,7 +1117,7 @@ def versione_r(nome, n):
         # riassunto saltato dal ponte): prima restavano fuori da «salti» quelli in mezzo, e le sue righe tornavano mie.
         salti = salti + [x for x in range(ultima + 1, d['r'] + 1) if x not in salti]
         r = base + n + len(salti)
-    d['sessioni'][sid] = dict({'base': base, 'r': r}, **({'salti': salti} if salti else {}))
+    d['sessioni'][sid] = dict({'base': base, 'r': r}, **({'salti': salti} if salti else {}), **({'erede': True} if mia.get('erede') else {}))
     d['r'] = max(d['r'], r)
     _salva_versioni(rel, d)
     return r, rel
@@ -1556,6 +1573,7 @@ def erede(nome):
               f'Catene con sessioni: {nomi}.')
         return 1
     nome = vero
+    segna_erede(nome, ids)
     ramo = ramo_di_lavoro()
     preso = fetch(ramo)
     base = f'origin/{ramo}' if git('rev-parse', '-q', '--verify', f'origin/{ramo}') else 'HEAD'

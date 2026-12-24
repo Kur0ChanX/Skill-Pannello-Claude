@@ -97,7 +97,9 @@ c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
 controlla(c == 1 and "TITOLO (set_session_title): 📒 🧩 Prova r1 ❓2 · scegli colore" in out, "domanda nuova: titolo giallo, col conto e il «cosa fa»", out + err)
 controlla("🔁 DOMANDA B5" in out and "\n21 · Sì" in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
           "con la nuova torna la vecchia, da ricontrollare; la nuova non due volte", out + err)
-controlla(out.index("🔁 DOMANDA B5") < out.index("Aspettano te"), "in fondo: domande, poi «Aspettano te»", out)
+controlla(out.index("Aspettano te") < out.index("🔁 DOMANDA B5"), "C24-zg: prima le liste, le domande per ultime (Mario 23/12: «in fondo, sennò così me le perdo»)", out)
+controlla("⚠️ Aspettano te: 2, comprese le domande qui sotto" in out and not [x for x in out.split("Aspettano te")[1].split("───")[0].split("\n") if "B5" in x or "B9" in x],
+          "C24-zg: una domanda già intera sotto non sta anche nella lista", out)
 c, out2, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
 controlla(out2 == out, "rilanciato nello stesso turno: le stesse domande", out2)
 aspetta(NUOVA)
@@ -116,6 +118,7 @@ json.dump(ACCESO, open(SOLO, "w"))
 c, out, err = lancia()
 controlla("SVEGLIA (send_later, delay_minutes 1): «da solo" in out and "DA SISTEMARE" not in out, "da solo acceso senza sveglia: la dice prima", out + err)
 controlla("DOMANDA B5" not in out, "da solo acceso: le domande vecchie aspettano la fine del lavoro", out + err)
+controlla("--cercato" in out, "progetto senza piano: come fermarsi quando non resta niente lo dice PRIMA del messaggio, non lo Stop dopo", out + err)
 controlla(json.load(open(SOLO)) == ACCESO, "guardare non cambia la memoria del modo «da solo»", open(SOLO).read())
 c, out, err = lancia("--domanda", "B9")
 controlla("SVEGLIA" not in out and "🔁 DOMANDA B5" in out, "da solo con una domanda nuova: niente sveglia, le vecchie tornano", out + err)
@@ -133,16 +136,56 @@ c, out, err = lancia("--domanda", "B9", chat=CHAT)
 controlla("SVEGLIA (send_later, delay_minutes 1): «da solo, piano:" in out and "metti il logo nuovo" in out and "B9 DOPO" in out
           and "📒" not in out.split("Aspettano te")[0] and "DOMANDA B5" not in out,
           "domanda nuova con una voce libera nel piano: prima il lavoro, titolo verde e sveglia", out + err)
+controlla("--cercato" not in out and "richieste.py riga … aspetta" in out, "… e se quella voce non si può fare dice come scriverlo nel piano", out + err)
 open(PIANO, "w", encoding="utf-8").write("2026-12-13 09:10 · 01AAAAAAAAAA · 1/1 · aspetta · «scegli il colore» · B9\n")
 salva()
+# C24-zj (prova di Mario in RVC, 24/12 13:59): qui diceva insieme «metti la sveglia» e «ecco le domande intere», e dopo il messaggio lo Stop faceva
+# scrivere a Mario «Niente sveglia… Cercato… LAVORO FINITO». Adesso prima del messaggio una cosa sola: c'è altro lavoro? La risposta va al programma
 c, out, err = lancia(chat=CHAT)
-controlla("🔁 DOMANDA B5" in out, "da solo acceso ma niente più da fare senza Mario: le domande vecchie tornano intere", out + err)
+controlla(c == 1 and "cerca altro lavoro" in out and "--cercato" in out and "SVEGLIA (" not in out and "DOMANDA B5" not in out and "TITOLO" not in out,
+          "da solo acceso, niente più di libero: prima si cerca, senza sveglia né domande insieme", out + err)
+c, out, err = lancia("--cercato", "guardato", chat=CHAT)
+controlla(c == 1 and "almeno 30 lettere" in out and "DOMANDA B5" not in out, "«cercato» senza dire dove: non basta", out + err)
+DOVE = "passi dei lavori, Da fare, prove e buchi: resta solo ciò che aspetta la scelta di Mario"
+c, out, err = lancia("--cercato", DOVE, chat=CHAT)
+controlla("cerca altro lavoro" not in out and "SVEGLIA" not in out and "🔁 DOMANDA B5" in out and "TITOLO (set_session_title): 📒" in out and DOVE[:20] not in out,
+          "cercato: la chat si ferma, domande intere e titolo giallo, le parole di servizio non escono", out + err)
+FINALE = "✅ FATTO\nLe due prove sono verdi.\n\n" + out[out.index("FONDO"):].split("\n", 1)[1]
+for parole in (FINALE, "✅ FATTO\n\n📮 Domande aperte: 1 · nel messaggio delle 12:19: B9", "✅ FATTO"):
+    r = subprocess.run([sys.executable, "-I", os.path.join(QUI, "..", ".claude", "hooks", "da-solo.py"), "stop"], capture_output=True, text=True, input=json.dumps(
+        {"session_id": "SESS", "transcript_path": REG, "cwd": P, "last_assistant_message": parole}), env=dict(os.environ, CLAUDE_CODE_REMOTE_SESSION_ID=CHAT, CLAUDE_PROJECT_DIR=P))
+    controlla(r.returncode == 0 and not r.stdout, "… e lo Stop dopo il messaggio tace: niente secondo messaggio", r.stdout + r.stderr)
+json.dump(ACCESO, open(SOLO, "w"))
 c, out, err = lancia("--domanda", "B9", chat=CHAT)
 controlla("SVEGLIA" not in out and "🔁 DOMANDA B5" in out and "B9 DOPO" not in out, "domanda nuova e piano senza voci libere: si aspetta Mario", out + err)
+aspetta()
+salva()
+c, out, err = lancia("--cercato", DOVE, chat=CHAT)
+controlla("Ho finito quello che potevo fare da solo" in out, "finito tutto e nessuna domanda aperta: la riga che dice a Mario perché si ferma", out + err)
+aspetta(NUOVA, VECCHIA)
+open(PIANO, "w", encoding="utf-8").write("2026-12-13 09:10 · 01AAAAAAAAAA · 1/1 · coda · «metti il logo nuovo» · p1\n")
+salva()
+json.dump(dict(ACCESO, attivo=False), open(SOLO, "w"))
+c, out, err = lancia(chat=CHAT)
+controlla("SVEGLIA (send_later" in out and "metti il logo nuovo" in out and "DOMANDA B5" not in out,
+          "nessun ordine ma una voce libera: il piano accende da solo, sveglia e niente domande intere", out + err)
+json.dump(dict(ACCESO, giri=29), open(SOLO, "w"))
+RIPARTITA = {"type": "user", "uuid": "sv1", "origin": {"kind": "task-notification"}, "message": {"role": "user", "content":
+             "<task-notification><summary>1 unread notification (scheduled trigger: 1)</summary></task-notification>"}}
+c, out, err = lancia(voci=[RIPARTITA], chat=CHAT)
+controlla("al tetto" in out and "SVEGLIA" not in out and "quando mi fermo" not in out, "ultima ripartenza: si ferma, le domande non restano nascoste", out + err)
 os.remove(PIANO)
 os.remove(SOLO)
 aspetta(NUOVA)
 salva()
+
+# C24-zi (24/12, dal vero: turno con foto e aiutanti, 3 MB dopo l'ultimo titolo): il titolo non si trovava più e il comando diceva
+# «niente da aggiungere», cioè perdeva la riga delle domande senza dirlo
+PESO = [{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "f", "content": "x" * 1_000_000}]}}] * 3
+c, out, err = lancia(voci=PESO)
+controlla("DOMANDA B9" in out, "C24-zi: 3 MB di foto dopo l'ultimo titolo: la domanda c'è ancora", out[-300:] + err)
+c, out, err = lancia(titolo="")
+controlla(c == 1 and "titolo della chat non trovato" in out, "C24-zi: titolo che non si trova: lo dice, mai «niente da aggiungere»", out + err)
 
 # il fondo una volta sola per messaggio di Mario, e «GIÀ DETTO» quando la chat la sveglia un'altra (foto di Mario 21/12 21:55)
 MSG, NOTA = os.path.join(P, ".git", "scorta-msg.md"), os.path.join(QUI, "..", ".claude", "hooks", "nota-turno.py")
@@ -170,7 +213,11 @@ controlla(out.rstrip().endswith("📮 Domande aperte: 1 · nel messaggio delle 0
 c, out, err = lancia()
 controlla("📮 Domande aperte" not in out and "DOMANDA B9" in out, "primo messaggio dopo Mario: la domanda intera, non il conto", out + err)
 c, out, err = lancia(voci=[detta(B9)[0], {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {}}]}}, SVEGLIATA[1]])
-controlla("DOMANDA B9" in out and "nel messaggio delle" not in out, "scritta in un messaggio coperto dagli strumenti: Mario non l'ha vista, torna intera", out + err)
+controlla("DOMANDA B9" in out and "nel messaggio delle" not in out, "scritta a metà turno, fra gli strumenti: non è il messaggio in cui la chat si ferma, torna intera", out + err)
+FERMATO = {"type": "user", "isMeta": True, "message": {"role": "user", "content": "Stop hook feedback:\n[command hook 6]: manca una cosa"}}
+c, out, err = lancia(voci=[detta(B9)[0], FERMATO, {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {}}]}}])
+controlla("nel messaggio delle 08:30: B9" in out and "1 · Blu" not in out,
+          "messaggio finale fermato dallo Stop e poi uno strumento: Mario lo vede (video del 24/12 13:59), la domanda non si riscrive", out + err)
 aspetta(NUOVA, f"- {OGGI} · 📒 Prova r1 · 📮 B14 · ❓ la seconda: 1 · Sì · 2 · No")
 os.makedirs(os.path.join(P, "docs", "domande"), exist_ok=True)
 VECCHIA = os.path.join(P, "docs", "domande", "B14.txt")
@@ -190,6 +237,8 @@ SERVER = {"type": "assistant", "timestamp": ORA, "message": {"content": [{"type"
 SVEGLIA = {"type": "assistant", "timestamp": ORA, "message": {"content": [{"type": "tool_use", "id": "S1", "name": "mcp__claude-code-remote__send_later", "input": {"delay_minutes": 50}}]}}
 c, out, err = lancia(voci=[AIUTANTE])
 controlla(out.rstrip().endswith("· quando mi fermo: B9") and "Aspettano te" not in out and "DOMANDA B" not in out, "un aiutante al lavoro: solo il conto", out + err)
+controlla("📒" not in out, "… e il titolo resta verde: sta lavorando (Mario 1/11)", out + err)
+controlla("se togli la sveglia" in out and "rilancia" in out, "N2: la riga «📮» vale finché la chat riparte: tolta la sveglia va rilanciato, sennò lo Stop vuole la domanda intera dopo", out + err)
 for voce, nome in ((SERVER, "un server acceso non sveglia nessuno"), (SVEGLIA, "un promemoria a modo spento")):
     c, out, err = lancia(voci=[voce])
     controlla("DOMANDA B9" in out and "quando mi fermo" not in out, f"{nome}: è una fermata, la domanda va intera", out + err)
@@ -201,6 +250,28 @@ aspetta(NUOVA, f"- {OGGI} · 📒 Prova r1 · 📮 B12 · 👉 apri la pagina")
 salva()
 c, out, err = lancia(voci=[*SVEGLIATA, {"type": "user", "message": {"role": "user", "content": "e poi?"}}])
 controlla("⚠️ Aspettano te: 2" in out and "le stesse" not in out and "B12" in out, "lista cambiata: di nuovo intera", out + err)
+# C24-zg (foto di Mario 24/12, RVC: «Aspettano te: 31» intera per la quarta volta): la chat ritocca le righe, e il messaggio con
+# «(le stesse di prima)» cancellava le righe ricordate. Conta ciò che non cambia: il conto e i numeri.
+
+
+def mostrato(testo):
+    subprocess.run([sys.executable, "-I", NOTA, "stop"], input=json.dumps({"session_id": "S", "transcript_path": REG, "last_assistant_message": testo}),
+                   text=True, check=True, env=dict(os.environ, CLAUDE_PROJECT_DIR=P))
+
+
+DOPO = [*SVEGLIATA, {"type": "user", "message": {"role": "user", "content": "e poi?"}}]
+mostrato("✅ FATTO\n- x\n\n⚠️ **Aspettano te: 2**\n\n- [Prova r1 · B12: aprire la pagina](https://example.com/a), quando hai tempo\n- B9, il colore\n\n**DA FARE** niente B77")
+os.utime(MSG, (2100, 2100))
+c, out, err = lancia(voci=DOPO)
+controlla("⚠️ Aspettano te: 2 (le stesse di prima)" in out and "- " not in out.split("Aspettano te")[1].split("───")[0], "C24-zg: righe ritoccate dalla chat, stessi numeri: una riga", out + err)
+mostrato("✅ FATTO\n- y\n\n⚠️ Aspettano te: 2 (le stesse di prima)\n\n⚙️ Motore: resta com'è")
+os.utime(MSG, (2200, 2200))
+c, out, err = lancia(voci=DOPO)
+controlla("⚠️ Aspettano te: 2 (le stesse di prima)" in out and "- " not in out.split("Aspettano te")[1].split("───")[0], "C24-zg: … e al messaggio dopo ancora: non torna intera", out + err)
+aspetta(NUOVA, f"- {OGGI} · 📒 Prova r1 · 📮 B13 · 👉 premi il pulsante")
+salva()
+c, out, err = lancia(voci=DOPO)
+controlla("⚠️ Aspettano te: 2" in out and "le stesse" not in out and "B13" in out, "C24-zg: stesso conto ma un'altra voce: intera", out + err)
 # C16: un messaggio di Mario senza esito si sistema PRIMA del messaggio; il piano delle richieste aperte in fondo, una volta
 ADESSO = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome"))
 QUANDO, CHIAVE = ADESSO.strftime("%Y-%m-%d %H:%M"), ADESSO.strftime("%d/%m %H:%M")
@@ -222,6 +293,10 @@ controlla("senza esito" not in out and "📋 Piano di lavoro: 1 aperte (1 in cod
           "con l'esito: niente da sistemare, il piano in fondo", out + err)
 c, out2, err = lancia()
 controlla(out2 == out, "piano: rilanciato nello stesso turno, uguale", out2)
+os.utime(MSG, (3500, 3500))
+c, out, err = lancia()
+controlla("(1 in coda)\n1. " in out, "C24-zg: il piano non era uscito in nessun messaggio: ancora intero, mai «le stesse di prima»", out + err)
+mostrato("✅ FATTO\n- z\n\n" + out[out.index("📋 Piano"):].split("───")[0])
 os.utime(MSG, (4000, 4000))
 c, out, err = lancia()
 controlla("📋 Piano di lavoro: 1 aperte (1 in coda) (le stesse di prima)" in out and "\n1. " not in out, "Mario ha scritto, coda uguale: una riga", out + err)

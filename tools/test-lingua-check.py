@@ -64,6 +64,13 @@ passa("Guarda https://the-site.example.com/this/is/a/path e app/src/the/and/will
 passa("Il server risponde: the request is invalid. Riprovo fra poco e ti scrivo cosa ho trovato.",
       "una frase inglese in un messaggio italiano")
 
+# C24-u: la riga in inglese coperta dalla domanda in italiano scritta sotto
+DOMANDA_IT = ("\n\n❓ DOMANDE\nDOMANDA B10\n📌 Di cosa parliamo: il colore del bottone nella pagina delle prenotazioni, che oggi non si vede bene con il sole.\n"
+              "1 · Blu, come gli altri bottoni che hai già scelto\n2 · Rosso, si vede di più ma sembra un errore\n\n💡 Consiglio: la 1, perché è già il colore di tutta l'app.")
+blocca("The work is done and the button is now green." + DOMANDA_IT, "C24-u: inglese sopra, domanda in italiano sotto")
+passa("Il lavoro è fatto e il bottone è verde." + DOMANDA_IT, "C24-u: lo stesso, in italiano")
+passa("Release notes, build and deploy: ok." + DOMANDA_IT, "C24-u: solo nomi tecnici in inglese")
+
 # 5. Casi in cui l'hook tace
 c, err = stop("Waiting for v65.", attivo=True)
 controlla(c == 0 and err == "", "secondo giro: passa (niente giri infiniti)", err)

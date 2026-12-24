@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Prova di tools/riproponi.py (C16, Mario 20/12: «me le deve riproporre in fondo alla chat»): una domanda e una cosa da
 # fare della chat, 🛑 prima, a giro; mai i controlli 🔎 né le righe di altre chat. Uso: python3 -I tools/test-riproponi.py
-import os, subprocess, sys, tempfile, time
+import os, re, subprocess, sys, tempfile, time
 
 FUORI = dict(os.environ)               # il programma parte con l'orologio della macchina…
 os.environ["TZ"] = "Europe/Rome"       # …la prova conta i giorni in ora italiana (E89)
@@ -74,9 +74,12 @@ controlla("📌 Di cosa parliamo: quale nome per la chat" in out and "\n1 · Mai
           "la prima intera, coi numeri 1 · 2, senza la sigla del lavoro", out)
 controlla("\n21 · Blu (consiglio)\n22 · Rosso\n23 · non serve più (la tolgo)" in out and "\n31 · Sì\n32 · No\n33 · non serve più" in out,
           "seconda e terza con numeri loro (21, 31) e «non serve più»: un numero solo basta", out)
+controlla("🔁 DOMANDA B14 · la più importante fra le altre" in out and "🔁 DOMANDA B11 · una rimasta indietro" in out,
+          "C24-y: ognuna detta per quello che è", out)
 controlla("basta il numero" in out and "«1, 21»" in out, "come rispondere, con l'esempio", out)
 controlla("👉 DA FARE TU\n🔁 Te la ripropongo · B13 · abilitare la chiave sul sito: https://esempio.test/chiavi" in out,
           "una cosa da fare, col suo link", out)
+controlla(out.index("👉 DA FARE TU") < out.index("❓ DOMANDE"), "C24-zg: le domande per ultime, come i blocchi fissi di REGOLE", out)
 controlla("B15" not in out and "B16" not in out, "mai il controllo 🔎 né la riga di un'altra chat", out)
 controlla("CONTROLLO B14" in err and "CONTROLLO B11" in err and "CONTROLLO B20" not in err and "CONTROLLO" not in out,
           "da ricontrollare: le vecchie sì, quella di oggi no (Mario: «non c'è bisogno nell'ultima»); mai nel testo per lui", err)
@@ -90,6 +93,8 @@ controlla("🔁 DOMANDA B11" in out and out2 == out, "--guarda non fa avanzare i
 c, out, err = lancia("--nuove", "B20", "--guarda")
 controlla("B20" not in out and out.startswith("🔁 DOMANDA B14") and "\n21 · Blu" in out and "\n31 · Sì" in out and "👉" not in out,
           "domanda nuova già nel messaggio: solo le altre due, coi numeri 21 e 31, niente cosa da fare", out + err)
+c, out, err = lancia("--solo", "B14", "--guarda")
+controlla(c == 0 and re.findall(r"DOMANDA (B\d+)", out) == ["B14"], "C24-y: --solo B14: soltanto lei", out + err)
 c, out, err = lancia("--nuove", "B20,B14", "--guarda")
 controlla(out.count("DOMANDA B") == 1 and "\n31 · " in out, "due nuove: una sola vecchia, sempre tre in tutto", out + err)
 c, out, err = lancia("--nuove", "B20,B14,B12", "--guarda")

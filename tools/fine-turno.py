@@ -3,7 +3,7 @@
 massimo, che sia performante e curato nei dettagli»). Prima i controlli stavano solo nello Stop, cioè DOPO il messaggio:
 ogni difetto voleva dire riscriverlo, e Mario lo leggeva 2 o 3 volte.
 
-Uso: python3 -I tools/fine-turno.py [--domanda B380] [--cosa "<3 parole>"] [--titolo "<titolo di adesso>"]
+Uso: python3 -I tools/fine-turno.py [--domanda B380] [--cosa "<3 parole>"] [--titolo "<titolo di adesso>"] [--cercato "<dove e perché>"]
                                      [--registro FILE] [--progetto CARTELLA]
 Si lancia a lavoro finito e salvato, prima di scrivere a Mario. Niente bozza: il messaggio si scrive una volta sola.
 Stampa, saltando le parti vuote:
@@ -12,7 +12,9 @@ Stampa, saltando le parti vuote:
   adesso, tutti insieme: notifiche non lette, giri fermi, foto mai chieste, nastro, codice cambiato senza prove;
 - «GIÀ DETTO»: Mario non ha scritto dopo il mio ultimo messaggio (mi ha svegliata un'altra chat, una sveglia, un giro):
   le righe che ha già letto, da non ripetere (foto di Mario 21/12 21:55: «mi scrivi le cose due volte»);
-- «SVEGLIA»: col modo «da solo» acceso, la ripresa da mettere (C19: prima la chiedeva solo lo Stop, DOPO il messaggio);
+- «SVEGLIA»: col modo «da solo» acceso, la ripresa da mettere (C19: prima la chiedeva solo lo Stop, DOPO il messaggio). Nel piano non c'è
+  più niente di libero: chiede di cercare altro lavoro; non ce n'è, si rilancia con `--cercato` (al programma, mai a Mario; C24-zj).
+  Se la chat riparte o si ferma lo dice un posto solo, `decidi` di .claude/hooks/da-solo.py: sveglia, titolo e domande vengono da lì;
 - «TITOLO»: il titolo da dare con set_session_title, se quello di adesso non va (giallo se il messaggio chiede a Mario);
 - «CONTROLLA»: per ogni domanda vecchia, vale ancora? (tools/riproponi.py). Superata: via la riga e si rilancia;
 - «FONDO»: le ultime righe del messaggio, da copiare così: domande riproposte (con `--domanda` solo le altre), «📋 Piano di
@@ -70,22 +72,17 @@ def non_salvato(progetto):
     return 'lavoro non salvato: ' + '; '.join(out) if out else ''
 
 
-def hook(nome, tetto, dati, progetto, *modo):
+def hook(nome, tetto, dati, progetto):
     """L'hook vero dello Stop, con lo stesso ingresso, prima del messaggio. → riga da sistemare o ''."""
     file = os.path.join(RADICE, '.claude', 'hooks', nome + '.py')
     if not os.path.isfile(file):
         return ''
     try:
-        r = subprocess.run([sys.executable, '-I', file, *modo], input=json.dumps(dati), capture_output=True, text=True, timeout=tetto,
-                           cwd=progetto, env=dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FORMA_FERMA='1', DA_SOLO_GUARDA='1'))
+        r = subprocess.run([sys.executable, '-I', file], input=json.dumps(dati), capture_output=True, text=True, timeout=tetto,
+                           cwd=progetto, env=dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FORMA_FERMA='1'))
     except subprocess.TimeoutExpired:
         return f'{nome}: non controllato (oltre {tetto} secondi)'
     motivo = r.stderr if r.returncode == 2 else ''
-    if not motivo and r.stdout.lstrip().startswith('{'):  # da-solo.py ferma con «decision: block»
-        try:
-            motivo = json.loads(r.stdout).get('reason') or ''
-        except ValueError:
-            motivo = ''
     if not motivo:
         return ''
     testo = ' '.join(motivo.split())
@@ -133,21 +130,44 @@ def richieste(progetto, sessione):
         return [f'registro delle richieste rotto (tools/richieste.py): {type(e).__name__} {str(e)[:120]}'], ''
 
 
-def una_volta(gitdir, segno, blocco):
-    """Il blocco intero se è cambiato dall'ultimo messaggio di Mario, sennò una riga; rilanciato nello stesso turno, uguale."""
+def una_volta(gitdir, blocco):
+    """Il blocco intero se è cambiato dall'ultima volta che Mario l'ha LETTO, sennò una riga. `uscito` lo scrive nota-turno.py quando
+    il messaggio parte: un blocco stampato qui e mai mandato non è «le stesse di prima» (C24-zg)."""
     file = os.path.join(gitdir, 'ti-devo-visto.json')
     try:
         with open(file, encoding='utf-8') as f:
-            v = json.load(f)
+            uscito = json.load(f).get('uscito', '')
     except Exception:  # noqa: BLE001
-        v = {}
-    prima = v.get('prima', '') if v.get('segno') == segno else v.get('testo', '')
+        uscito = ''
     try:
         with open(file, 'w', encoding='utf-8') as f:
-            json.dump({'segno': segno, 'testo': blocco, 'prima': prima}, f, ensure_ascii=False)
+            json.dump({'testo': blocco, 'uscito': uscito}, f, ensure_ascii=False)
     except OSError:
         pass
-    return blocco.split('\n')[0] + ' (le stesse di prima)' if blocco and blocco == prima else blocco
+    return blocco.split('\n')[0] + UGUALI if blocco and blocco == uscito else blocco
+
+
+UGUALI = ' (le stesse di prima)'
+
+
+def stessa_lista(vecchia, nuova, interi):
+    """La chat ritocca le parole delle righe: si confronta ciò che non cambia, cioè il conto, i numeri delle domande (senza quelle
+    chieste intere, che dalla lista escono ed entrano) e quante sono le altre. C24-zg: 31 righe uguali, quattro volte in mezz'ora."""
+    def segni(testo):
+        righe = str(testo or '').replace('*', '').split('\n')
+        voci = [m.group(0) for r in righe[1:] if (m := re.search(r'\bB\d+\b|\baltre \d+', r))]
+        return re.findall(r'te: ?(\d+)', righe[0]), {v for v in voci if v[1:] not in interi}
+    return segni(vecchia) == segni(nuova)
+
+
+def senza_interi(lista, interi):
+    """Una domanda intera qui sotto non sta anche nella lista: il conto resta e lo dice."""
+    righe = lista.split('\n')
+    tiene = [r for r in righe[1:] if not ((m := re.search(r'\bB(\d+)\b', r)) and m[1] in interi)]
+    tolte = len(righe) - 1 - len(tiene)
+    if tolte:
+        righe[0] += ', compresa la domanda qui sotto' if tolte == 1 else ', comprese le domande qui sotto'
+    return '\n'.join([righe[0], *tiene])
 
 
 def motore_senza_prezzo(progetto, registro):
@@ -172,6 +192,7 @@ def main():
     a.add_argument('--domanda', default='', help='domanda nuova nel messaggio (B380; più di una con la virgola)')
     a.add_argument('--cosa', default='', help='«cosa fa» del titolo, al massimo 3 parole')
     a.add_argument('--titolo', default='', help='titolo di adesso, se il registro non lo sa')
+    a.add_argument('--cercato', default=None, help='altro lavoro senza Mario non ce n\'è: dove hai guardato e perché')
     a.add_argument('--registro', default='')
     a.add_argument('--progetto', default=os.environ.get('CLAUDE_PROJECT_DIR') or RADICE)
     arg = a.parse_args()
@@ -190,21 +211,25 @@ def main():
     senza_esito, devo = richieste(progetto, sessione)
     with ThreadPoolExecutor(max_workers=len(GUARDA)) as insieme:
         lavori = [insieme.submit(hook, n, t, dati, progetto) for n, t in GUARDA.items()] if registro else []
-        solo = insieme.submit(hook, 'da-solo', 20, con_domanda if nuove else dati, progetto, 'stop') if registro else None
         da_fare = [x for x in [non_salvato(progetto)] + senza_esito + [f.result() for f in lavori] if x]
-        ripresa = solo.result() if solo else ''
-    dopo = ''
-    if nuove and 'PER ULTIMA' in ripresa:  # C19 G2-11: nel piano c'è una voce libera, la domanda aspetta la fine del lavoro
-        dopo = (f'DOMANDA B{nuove.replace(",", ", B")} DOPO: nel piano c\'è ancora lavoro da fare senza Mario. Resta scritta in «Aspetta Mario»; '
-                'in questo messaggio NON c\'è, gliela fai quando il lavoro libero è finito. Se quel lavoro aspetta proprio la sua '
-                'risposta: tools/richieste.py riga … aspetta, poi rilancia questo comando.')
-        nuove = ''
-    sveglia = re.search(r'(?:manca la sveglia|PER ULTIMA).*?messaggio («.+?»)\)(?:, poi| e chiudi)', ripresa, re.S)
-    if ripresa and not sveglia:
-        da_fare.append(ripresa)
+    solo = {}  # C24-zj: la stessa risposta che darà lo Stop dopo il messaggio
+    if registro:
+        try:
+            ds = modulo('da_solo', '.claude', 'hooks', 'da-solo.py')
+            corto = ds.segna_cercato(dati, arg.cercato) if arg.cercato is not None else ''
+            solo = ds.decidi(con_domanda if nuove else dati, segna=False)
+            da_fare += [x for x in (corto, '' if solo['sveglia'] else solo['motivo']) if x]
+        except Exception as e:  # noqa: BLE001
+            da_fare.append(f'da-solo: non controllato ({type(e).__name__}: {str(e)[:120]})')
+    if solo.get('stato') == 'cerca':  # prima si sa se resta lavoro: titolo e domande dipendono dalla risposta
+        print('DA SISTEMARE PRIMA:\n' + '\n'.join('- ' + x for x in da_fare) + '\n\nPoi rilancia questo comando: titolo e fondo li dà dopo.')
+        return 1
+    lavora, sveglia, dopo = bool(solo.get('riparte')), solo.get('sveglia'), ''
     if not registro:
         da_fare.append('registro della chat non trovato: notifiche, giri, foto e prove non controllati (passa --registro)')
 
+    if registro and not titolo:  # senza titolo non si sa di chi sono le domande: prima taceva e si perdevano (C24-zi)
+        da_fare.append('titolo della chat non trovato: rilancia con --titolo «…», sennò le domande aperte non escono')
     rotti = subprocess.run([sys.executable, '-I', os.path.join(RADICE, 'tools', 'controlli-rotti.py'), '--progetto', progetto, '--visti'],
                            capture_output=True, text=True, timeout=20).stdout.strip()  # B385: un hook rotto non lavora e non lo dice
     if rotti:
@@ -217,7 +242,6 @@ def main():
     righe = tg.righe_aspetta(progetto) or []
     gitdir = git(progetto, 'rev-parse', '--absolute-git-dir') or ''
     # C24-n (Mario 24/12, B457 = 1): domande intere, liste e piano solo nel messaggio in cui la chat si ferma; mentre lavora una riga
-    lavora = dc.da_solo(con_domanda if nuove else dati, 'lavora_ancora')
     aperte = [m[1] for r in tg.righe_mie(titolo, righe, progetto) for m in [re.search(r'📮 B(\d+) · [❓👉]', r)] if m] if titolo else []
     gia = dc.dette(registro, gitdir)
     if nuove and lavora:
@@ -230,7 +254,7 @@ def main():
     giusto = ''
     if titolo and not titolo.lstrip().startswith(tg.ROSSI):
         giusto = tg.segno_domande(titolo, righe, lambda: True, progetto) or titolo
-        if chiede or not (sveglia or tg.sveglia_nel_turno(registro)):
+        if not lavora:
             giusto = tg.in_giallo(giusto)
         if not chiede and '❓' not in giusto and tg.forma_titoli.stato(giusto) == 1:
             giusto = tg.forma_titoli.con_stato(giusto, 0)  # niente aspetta più Mario: il giallo finisce (G2-13)
@@ -247,13 +271,16 @@ def main():
     if da_fare:
         pezzi.append('DA SISTEMARE PRIMA:\n' + '\n'.join('- ' + x for x in da_fare))
     if sveglia:
-        pezzi.append(f'SVEGLIA (send_later, delay_minutes 1): {sveglia[1]}' + (' · nello stesso passo del TITOLO' if giusto else ''))
+        pezzi.append(f'SVEGLIA (send_later, delay_minutes 1): «{sveglia}»' + (' · nello stesso passo del TITOLO' if giusto else '')
+                     + '\n' + solo['senno'])
     if giusto:
         pezzi.append(f'TITOLO (set_session_title): {giusto}')
+    if solo.get('finito') and not aperte and not nuove:  # con una domanda aperta il perché è lei
+        pezzi.append('A MARIO, una riga: «Ho finito quello che potevo fare da solo: riparto quando mi scrivi.»')
     if controlli:
         pezzi.append('CONTROLLA (per te, mai a Mario):\n' + controlli)
     aspettano = subprocess.run([sys.executable, '-I', os.path.join(RADICE, '.claude', 'hooks', 'avvio-check.py'), '--aspettano',
-                                titolo], capture_output=True, text=True, timeout=40, cwd=progetto,
+                                (tg.CATENA.match(' '.join(titolo.split())) or ['', titolo])[1]], capture_output=True, text=True, timeout=40, cwd=progetto,
                                env=dict(os.environ, CLAUDE_PROJECT_DIR=progetto)).stdout.strip()
     # Una volta per messaggio di Mario (foto del 21/12 21:55: la stessa lista di 25 due volte di fila)
     nt = modulo('nota_turno', '.claude', 'hooks', 'nota-turno.py')
@@ -267,19 +294,22 @@ def main():
     aspettano = '\n'.join(r for r in aspettano.split('\n') if not r.startswith(('📣', '- 🔎 Da provare'))).strip()
     if lavora or aspettano == '⚠️ Aspettano te: 0' or (visto and visto.get('segno') == dc.segno_mario(gitdir)):
         aspettano = ''
-    elif aspettano and str(visto.get('fondo', '')).replace('*', '').split('\n')[1:] == aspettano.split('\n')[1:]:
-        aspettano = aspettano.split('\n')[0] + ' (le stesse di prima)'
+    adesso = set(nuove.split(',')) | set(re.findall(r'\bB(\d+)\b', blocchi))
+    if aspettano and stessa_lista(visto.get('fondo'), aspettano, adesso | set(gia)):
+        aspettano = aspettano.split('\n')[0] + UGUALI
+    elif aspettano:
+        aspettano = senza_interi(aspettano, adesso)
     if detti:
         righe_dette = [r[:110] for t in detti for r in nt.righe_piene(t)]
         quanto = ('stai ancora lavorando: UNA riga sola, il pezzo finito; i conti nel diario' if lavora else
                   'solo il nuovo, in 1-3 righe; niente di nuovo per lui = una riga; ti fermi dopo un lavoro lungo = il riassunto, una volta')
         pezzi.insert(1 if da_fare else 0, f'GIÀ DETTO (Mario non ha scritto dopo: NON ripeterlo; {quanto}):\n' + '\n'.join('- ' + r for r in righe_dette[-14:]))
-    devo = '' if detti or lavora else una_volta(gitdir, dc.segno_mario(gitdir), devo)
-    adesso = set(nuove.split(',')) | set(re.findall(r'\bB(\d+)\b', blocchi))
+    devo = '' if detti or lavora else una_volta(gitdir, devo)
     conta = dc.conta_aperte([n for n in aperte if n not in adesso], gia, lavora) if lavora or detti else ''
-    fondo = [x for x in (blocchi, conta, devo, aspettano) if x]
+    fondo = [x for x in (devo, aspettano, conta, blocchi) if x]  # le domande per ultime: le legge senza scorrere (Mario 23/12)
     if fondo:
-        pezzi.append('FONDO (copialo così, poi la riga «⚙️ Motore»):\n' + '\n\n───\n'.join(fondo))
+        scade = 'vale finché riparti da sola: se togli la sveglia o fermi l\'aiutante, rilancia questo comando; ' if lavora else ''
+        pezzi.append(f'FONDO ({scade}copialo così, poi la riga «⚙️ Motore»):\n' + '\n\n───\n'.join(fondo))
     print('\n\n'.join(pezzi) or 'fine turno: niente da sistemare, niente da aggiungere')
     return 1 if da_fare or giusto else 0
 

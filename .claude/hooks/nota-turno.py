@@ -17,7 +17,8 @@ Usi:
                21/12 21:55, chat di RVC risvegliata da un'altra chat: ripeteva fatti e lista «Aspettano te» già scritti).
   stop (Stop): ricorda il fondo già mostrato (.git/fondo-visto.json) e, se il messaggio ripete righe che Mario ha già
                letto senza aver scritto in mezzo, scrive la nota. Non ferma mai.
-  inizio (UserPromptSubmit): stampa le note di questa sessione e le toglie. Niente note: niente uscita.
+  inizio (UserPromptSubmit): stampa le note di questa sessione e le toglie; ricorda il ramo rimasto indietro all'avvio (C24-zd).
+                              Niente da dire: niente uscita.
 Qualunque errore: silenzio, uscita 0. Prova: python3 -I tools/test-nota-turno.py
 """
 import difflib
@@ -48,6 +49,16 @@ def leggi(file):
         return []
 
 
+def ricordo(file):
+    """→ il dizionario di un file di memoria di fine-turno.py, {} se manca o è rotto."""
+    try:
+        with open(file, encoding='utf-8') as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def scrivi(file, note):
     provvisorio = f'{file}.{os.getpid()}'
     with open(provvisorio, 'w', encoding='utf-8') as f:
@@ -76,7 +87,7 @@ def ferma(nome, testo, sessione=''):
 CODA = 3_000_000  # byte del registro da leggere, dalla fine
 MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session|agent-message|wake\b)|\[SYSTEM NOTIFICATION|Another Claude session|'
                       r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded)')
-FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n[ \t]*[-•*].*$)*', re.M)
+FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n\s*[-•*][ \t].*$)*', re.M)
 
 
 def finali(registro):
@@ -86,8 +97,9 @@ def finali(registro):
 
 def finali_con_ora(registro):
     """→ [(ora del registro, testo)]: i messaggi finali che Mario ha letto dopo il suo ultimo messaggio, dal più vecchio (vuoto = ha appena scritto).
-    Il testo in coda al registro non conta: allo Stop è il messaggio di adesso. Un messaggio fermato da un controllo
-    dello Stop e poi coperto dagli strumenti non è letto: l'app lo nasconde (22/12)."""
+    Il testo in coda al registro non conta: allo Stop è il messaggio di adesso. Un messaggio finale fermato
+    da un controllo dello Stop resta visibile anche se poi la chat usa uno strumento (video di Mario del 24/12, 13:59; fino a lì il kit
+    credeva di no e lo faceva riscrivere). Il testo a metà turno invece si vede ma non è un messaggio finale."""
     try:
         with open(registro, 'rb') as f:
             f.seek(max(0, os.path.getsize(registro) - CODA))
@@ -115,7 +127,9 @@ def finali_con_ora(registro):
         scritto = '\n'.join(str(b.get('text') or '') for b in pezzi if b.get('type') == 'text').strip()
         if d.get('type') == 'assistant':
             if any(b.get('type') == 'tool_use' for b in pezzi):
-                testo, fermato = '', False  # testo fra gli strumenti: l'app lo nasconde, non è un messaggio finale
+                if fermato and testo:
+                    out.append((ora, testo))
+                testo, fermato = '', False  # testo a metà turno: non è un messaggio finale
             elif scritto:
                 if fermato and testo:
                     out.append((ora, testo))  # riscritto senza strumenti: li vede tutti e due
@@ -174,7 +188,16 @@ def stop(dati):
             segno = os.path.getmtime(os.path.join(os.path.dirname(file), 'scorta-msg.md'))
         except OSError:
             segno = 0
-        scrivi(os.path.join(os.path.dirname(file), 'fondo-visto.json'), {'segno': segno, 'fondo': m.group(0).strip()})
+        visto, fondo = os.path.join(os.path.dirname(file), 'fondo-visto.json'), m.group(0).strip()
+        if 'le stesse di prima' in fondo.split('\n')[0]:  # le righe non ci sono: valgono quelle dell'ultima volta (C24-zg)
+            fondo = '\n'.join([fondo, *str(ricordo(visto).get('fondo', '')).split('\n')[1:]])
+        scrivi(visto, {'segno': segno, 'fondo': fondo})
+    if file:
+        piano = os.path.join(os.path.dirname(file), 'ti-devo-visto.json')  # di fine-turno.py: uscito = Mario l'ha letto davvero
+        p, piatto = ricordo(piano), ' '.join(testo.replace('*', '').split())
+        voci = [' '.join(r.replace('*', '').split())[:40] for r in str(p.get('testo', '')).split('\n')[1:] if r.strip()]
+        if voci and p.get('uscito') != p['testo'] and sum(v in piatto for v in voci) * 2 > len(voci):
+            scrivi(piano, dict(p, uscito=p['testo']))
     prima = finali(dati.get('transcript_path') or '')
     corpo = DOMANDE_O_PASSI.split(testo)[0]
     righe = righe_piene(corpo)
@@ -191,7 +214,29 @@ def stop(dati):
     return 0
 
 
+def ramo_da_rifare():
+    """C24-zd (24/12, prova di Mario in RVC): all'avvio GitHub non rispondeva e la chat è rimasta sul ramo suo col kit vecchio. Il segno lo mette
+    e lo toglie avvio-check.py."""
+    cartella = os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.git')
+    segno, preso = os.path.join(cartella, 'ramo-da-rifare'), os.path.join(cartella, 'FETCH_HEAD')
+    try:
+        with open(segno, encoding='utf-8') as f:
+            ramo = f.read().strip()
+        with open(os.path.join(cartella, 'HEAD'), encoding='utf-8') as f:
+            sul_ramo = f.read().strip() == f'ref: refs/heads/{ramo}'
+        if sul_ramo and os.path.getmtime(preso) > os.path.getmtime(segno):  # C24-ze: la chat ha rimediato a mano
+            with open(preso, encoding='utf-8') as f:
+                if f"branch '{ramo}'" in f.read():
+                    return
+    except OSError:
+        if not os.path.exists(segno):
+            return
+    print(f'ATTENZIONE ramo: all\'avvio GitHub non ha risposto: questa chat può non essere su {ramo}, o avere file e kit vecchi. '
+          'Prima di rispondere, anche a una richiesta di una riga: python3 -I .claude/hooks/avvio-check.py --ramo')
+
+
 def inizio(dati):
+    ramo_da_rifare()
     file = percorso()
     if not file or not os.path.isfile(file):
         return 0

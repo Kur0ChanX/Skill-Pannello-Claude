@@ -5,7 +5,7 @@ chiare possibili e farmi capire il contesto che magari non lo ricordo»).
 Guarda solo il blocco delle domande del messaggio finale: dalla riga che comincia con «❓» alla riga «───» dopo (o alla
 fine). Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se nel blocco:
   - manca la riga del contesto «📌 Di cosa parliamo: …»;
-  - mancano le scelte numerate «1 · …» e «2 · …»;
+  - a una domanda nuova mancano le scelte numerate «1 · …» e «2 · …» («21 · … 22 · …» se è la seconda, «31 · … 32 · …» la terza);
   - c'è una sigla di lavoro che Mario può non ricordare (C200, E140, P18, M9, #263): va detta a parole.
 Le versioni dell'app (v67) si vedono nell'app e vanno bene. Il testo fra `…` conta, quello nei blocchi ``` no.
 Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): se la stessa domanda (testo simile) è già
@@ -50,7 +50,7 @@ INIZIO = re.compile(r'^[\s>*#_]*❓', re.M)
 FINE = re.compile(r'^\s*─{3,}', re.M)
 SIGLE = re.compile(r'(?<![\w/.#-])(?:[CEPM]\d{1,3}|#\d{2,3})(?![\w])')
 SCELTA = lambda n: re.compile(rf'(?<![\d.]){n}\s*·')
-MOVIMENTO = re.compile(r'animazion|animat|video|\bonda\b|sfum|transizion|scorriment|si muove|movimento|effetto wow',
+MOVIMENTO = re.compile(r'animazion|animat|\bonda\b|sfum|transizion|scorriment|si muove|movimento|effetto wow',
                        re.I)
 MEDIA = re.compile(r'archivio/[\w./+-]+\.(?:mp4|webm|mov|gif|png|jpe?g)', re.I)
 VIDEO = ('.mp4', '.webm', '.mov', '.gif')
@@ -59,6 +59,12 @@ RIGA_CATENA = re.compile(r"^-\s*\d{2}/\d{2}\s*·\s*\S+\s+([^\W\d][\w'’]*(?: (?
 # C469 fase 2 (rodato dal vivo): la riga corta in fondo a ogni messaggio non ripete la domanda; la foto va con quella intera
 # kit 38.27 (Mario 11/11 19:3x): il promemoria è un blocco: la riga «Aspettano te: N» più le righe «- …» sotto
 RIGA_CORTA = re.compile(r'^[\s>*_]*(?:⚠️\s*)?Aspettano te\s*:.*$(?:\n[ \t]*[-·•].*$)*', re.M)
+
+
+def con_scelte(testo, posti=('', *'23456789')):
+    """Ha le scelte numerate? «1 · 2», o «21 · 22» e «31 · 32» quando è la seconda o la terza domanda che Mario ha davanti: le numerano così
+    tools/domanda.py e tools/riproponi.py (24/12: qui si conoscevano solo 1 e 2, e la forma giusta usciva «poco chiara»)."""
+    return any(SCELTA(p + '1').search(testo) and SCELTA(p + '2').search(testo) for p in posti)
 
 
 def blocco(testo):
@@ -155,7 +161,7 @@ PROMEMORIA_PAROLE = re.compile(r'\b(?:resta|restano|di prima|già fatta|già fat
 
 
 def promemoria(b):
-    return bool(PROMEMORIA_NUMERO.search(b) and PROMEMORIA_PAROLE.search(b) and not SCELTA(1).search(b))
+    return bool(PROMEMORIA_NUMERO.search(b) and PROMEMORIA_PAROLE.search(b) and not SCELTA(1).search(b) and not con_scelte(b))
 
 
 # davanti al titolo solo segni («**», «🛑», «- »): una parola prima vuol dire che è citato dentro una frase
@@ -185,7 +191,10 @@ def pezzi(b):
     # le righe sopra il primo titolo: una domanda senza numero, se ne hanno la forma; da sole sono tutto il blocco
     if not out or '📌' in corpo or SCELTA(1).search(corpo):
         out.insert(0, ('', 'nuova', testa))
-    return [(n, f, '\n'.join(r)) for n, f, r in out]
+    # «🔁 ANCORA APERTA · DOMANDA B453» con spiegazione e scelte sotto è una domanda intera, non un accenno: conta ciò che c'è
+    # scritto, non la parola del titolo (video di Mario del 24/12 13:31: usciva due volte nello stesso messaggio)
+    intera = lambda n, x: bool(n and '📌' in x and con_scelte(x))  # noqa: E731
+    return [(n, 'corta' if f == 'breve' and intera(n, x) else f, x) for n, f, x in ((n, f, '\n'.join(r)) for n, f, r in out)]
 
 
 def parte_nuova(b):
@@ -229,7 +238,7 @@ def difetti(testo):
     out = []
     if '📌' not in b:
         out.append('manca la riga «📌 Di cosa parliamo:» (cos\'è, dove si vede, perché serve adesso)')
-    if not (SCELTA(1).search(b) and SCELTA(2).search(b)):
+    if not all(map(con_scelte, [x for n, _, x in pezzi(b) if n] or [b])):  # ognuna le sue: quelle dell'altra non bastano
         out.append('mancano le scelte numerate «1 · … · 2 · …»')
     sigle = sorted(set(SIGLE.findall(b)))
     if sigle:
@@ -296,8 +305,8 @@ def visti(registro):
 
 def dette(registro, gitdir=None):
     """→ {numero: ora di Roma}: domande e cose da fare che Mario ha già, con le loro scelte, in un messaggio di FERMATA che vede e che è
-    arrivato dopo le sue ultime parole. Si legge dal registro, niente si segna: un messaggio coperto dagli strumenti l'app lo nasconde,
-    e una domanda segnata lì era persa (revisione del 24/12, C24-n). Un messaggio di lavoro (`di_lavoro`) non conta."""
+    arrivato dopo le sue ultime parole. Si legge dal registro, niente si segna (C24-n). Un messaggio di lavoro (`di_lavoro`) e il testo
+    a metà turno non contano: le domande vanno dove la chat si ferma."""
     lavoro = di_lavoro(gitdir=gitdir)
     fuori = {}
     for quando, testo in visti(registro):
@@ -446,8 +455,8 @@ def media_mancanti(finale, mandati, progetto, sessione=''):
     out = []
     b = blocco(finale)
     if b is not None and MOVIMENTO.search(b) and not any(x.lower().endswith(VIDEO) for x in mandati):
-        out.append('la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo con '
-                   '`tests/e2e/video.js` (skill `foto`, «Video») e mandalo con lo strumento dei file')
+        out.append('la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo '
+                   '(skill `foto`, «Video»; se nel progetto c\'è, con `tests/e2e/video.js`) e mandalo con lo strumento dei file')
     citati = (MEDIA.findall(b) if b is not None else []) + file_aspetta_mario(
         progetto, finale, catena_della_sessione(progetto, sessione))
     manca = sorted({f for f in citati if os.path.basename(f) not in nomi})
@@ -567,13 +576,13 @@ def main():
                   + ', '.join('DOMANDA B' + n for n in schede) + ' è nuova di questa chat ma nel registro non c\'è la sua '
                   'scheda nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy). Scrivila '
                   '(skill `domande` «Scheda della pagina»). Se qui lo strumento della pagina non c\'è (ToolSearch vuoto): '
-                  'accanto alla domanda «(non è nella pagina «Da fare»: qui lo strumento manca)», e la domanda resta intera '
+                  'accanto alla domanda «(non è nella pagina «Da fare»: rispondi qui in chat)», e la domanda resta intera '
                   'in chat. Riscrivi solo quella riga.', dati):
                 return 2
     b = blocco(finale)
     nuova = b is not None and any(forma == 'nuova' for _, forma, _ in pezzi(b))
     lavora = da_solo(dati, 'lavora_ancora')
-    if lavora and os.environ.get('DA_SOLO_GUARDA') != '1':  # fine-turno.py guarda soltanto
+    if lavora:
         di_lavoro(finale)
     if os.environ.get('DOMANDA_SOLA') == '1' or dati.get('stop_hook_active') or lavora:
         pass  # prova della forma di una domanda sola · secondo giro · C24-n: riparte da sola, le domande vanno nel messaggio in cui si ferma
@@ -588,16 +597,15 @@ def main():
             print('Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose '
                   'da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata; '
                   'superata con prova → togli la riga da docs/DA-FARE.md e al posto del suo blocco UNA riga «B<n> '
-                  'superata: <prova>»; nel dubbio resta. Poi chiudi: senza strumenti, solo una riga `───` e i blocchi così '
-                  'come sono (il messaggio di prima resta); se hai usato strumenti, l\'app nasconde il messaggio di prima: '
-                  'riscrivilo in breve e poi `───` e i blocchi.' + ('\n\n' + controlli if controlli else '')
+                  'superata: <prova>»; nel dubbio resta. Poi chiudi con solo una riga `───` e i blocchi così '
+                  'come sono: il messaggio di prima Mario lo vede ancora, non ripeterlo.' + ('\n\n' + controlli if controlli else '')
                   + '\n\n' + blocchi, file=sys.stderr)
             return 2
     if b is None:
         return 0
     if not dati.get('stop_hook_active'):
         # domanda per domanda: le vecchie in breve si ripetono apposta, e facevano sembrare ripetuta una domanda nuova (23/12)
-        # alla fermata quella scritta in un messaggio di lavoro o in uno che l'app ha nascosto, torna intera apposta (C24-n)
+        # alla fermata quella scritta in un messaggio di lavoro torna intera apposta (C24-n)
         if any(ripetuta(blocco(t) or '', b) for _, t in visti(dati.get('transcript_path')) if lavora or impronta(t) not in di_lavoro()):
             if di_forma('Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): l\'hai già fatta e Mario '
                   'non ha scritto dopo. Al posto del blocco «❓» la riga «📮 Domande aperte» (la dà '

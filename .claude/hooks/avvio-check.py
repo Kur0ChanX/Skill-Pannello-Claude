@@ -58,6 +58,10 @@ TEMPO_MAX = 45
 # fetch del ramo (prima 4 prove × 20 s + 19 s di attese = 99 s: l'hook veniva fermato e l'avviso si perdeva).
 TEMPO_DURO = 75
 TETTO_RIPARA = 40
+FETCH = 20  # secondi di un fetch del ramo dentro l'hook
+# secondi prima di ogni prova del fetch del ramo: la rete può non essere pronta appena parte il contenitore. AVVIO_ATTESE solo per le prove
+# (24/12: sette scene con GitHub finto spento aspettavano 19 s ciascuna, e tools/test-avvio-check.py passava i 170 s)
+ATTESE = tuple(float(s) for s in (os.environ.get("AVVIO_ATTESE") or "0 3 6 10").split())
 # Risparmio 13 (10/11): l'hook è stato fermato a 90 s lo stesso (contenitore con il ramo di 6 giorni prima, 513 scorte su
 # GitHub) e l'avviso intero si è perso: a TEMPO_HOOK secondi un allarme ferma il passo in corso e l'avviso esce con quello
 # che c'è, cosa manca e come rifarlo. AVVIO_TEMPO_HOOK solo per le prove (tools/test-scorta.py).
@@ -65,7 +69,12 @@ TEMPO_HOOK = max(1, int(os.environ.get("AVVIO_TEMPO_HOOK") or 80))
 # E687: a mano tetti × 5 (coi tetti dell'hook finiva sempre sulle stesse scorte).
 if os.environ.get("AVVIO_A_MANO") == "1":
     TEMPO_MAX, TEMPO_DURO, TEMPO_HOOK = TEMPO_MAX * 5, TEMPO_DURO * 5, TEMPO_HOOK * 5
+if sys.argv[1:] == ["--ramo"]:  # C24-zd: a mano, dopo un avvio senza GitHub: un fetch lungo invece di tanti corti
+    FETCH, TETTO_RIPARA, TEMPO_DURO = 100, 110, 115
 FASE = {"ora": ""}
+DA_RIFARE = "ramo-da-rifare"  # C24-zd: in .git, resta finché il ramo di lavoro non è arrivato; lo ricorda nota-turno.py a ogni messaggio
+CORTO = {"ramo": ""}  # C24-zd: ramo scaricato coi soli ultimi commit
+STORIA = "storia-corta"  # C24-ze: lo stesso, in .git: un contenitore chiuso a metà scarico lo ritrova al riavvio
 NON_SALVATO = {"allineato": False}  # C19 T1bis P3: file non salvati ma HEAD = origin → le liste si stampano
 
 
@@ -167,17 +176,111 @@ def diviso_da_copia_corta(ramo, remoto):
     return False, False
 
 
+def su_main():
+    """C24-zc: chat nuova nata da `main`, e `main` ha un commit che il ramo di lavoro non ha (una PR unita e non riportata): prima
+    restava sul ramo suo, col kit vecchio. Se il commit di adesso è già in `main` su GitHub, cambiando ramo non si perde niente.
+    → «main» o «master», sennò '' (lavoro di un altro ramo o non spinto: ci si ferma, come sempre)."""
+    return next((r for r in ("main", "master") if ok("merge-base", "--is-ancestor", "HEAD", f"origin/{r}")), "")
+
+
+def nasce_corta(ramo):
+    """C24-zd: chat nuova che il ramo di lavoro non l'ha mai avuto: solo qui si può scaricarlo corto (altrove si taglierebbe una storia che c'è)."""
+    return not ok("rev-parse", "--verify", "-q", f"refs/heads/{ramo}") and not ok("rev-parse", "--verify", "-q", f"refs/remotes/origin/{ramo}")
+
+
+def scarica_corto(ramo):
+    """C24-zd (misura in RVC il 24/12: 44.967 commit, 61 s contro i 20 concessi, coi soli ultimi 50 bastano 2 s; ogni chat nuova restava sul
+    ramo suo col kit vecchio): gli ultimi 50 subito, il resto della storia in sottofondo a fine avvio (`allunga`)."""
+    if run("fetch", "-q", "--depth=50", "origin", riferimento(ramo), timeout=resto(TETTO_RIPARA) - 1)[0]:
+        return False
+    CORTO["ramo"] = ramo
+    segna(STORIA, ramo)
+    return True
+
+
+def riferimento(ramo):
+    """Il ramo va scritto per intero: in un clone di un ramo solo `git fetch origin <ramo>` non crea origin/<ramo> (C24-ze)."""
+    return f"+refs/heads/{ramo}:refs/remotes/origin/{ramo}"
+
+
+def segna(nome, ramo=""):
+    """Un segno in .git col nome del ramo; senza ramo lo toglie."""
+    segno = os.path.join(CWD or ".", ".git", nome)
+    try:
+        if ramo:
+            with open(segno, "w", encoding="utf-8") as f:
+                f.write(ramo)
+        elif os.path.exists(segno):
+            os.remove(segno)
+    except OSError:
+        pass
+
+
+def scarico_vivo():
+    """Un `git fetch` di questa copia è in corso? Dove non si può sapere (senza /proc: Mac, Windows) si risponde sì."""
+    try:
+        numeri, qui = [n for n in os.listdir("/proc") if n.isdigit()], os.path.realpath(CWD or ".")
+    except OSError:
+        return True
+    for n in numeri:
+        try:
+            with open(f"/proc/{n}/cmdline", "rb") as f:
+                pezzi = f.read().split(b"\0")
+            if (STORIA.encode() in pezzi or (os.path.basename(pezzi[0]).startswith(b"git") and b"fetch" in pezzi)) \
+                    and os.path.realpath(os.readlink(f"/proc/{n}/cwd")) == qui:
+                return True
+        except OSError:  # finito mentre lo guardavo, o di un altro utente
+            continue
+    return bool(not numeri)
+
+
+def storia_a_meta():
+    """C24-ze: lo scarico della storia può morire a metà (contenitore chiuso, rete caduta, tetto dell'hook). Prima la copia restava corta
+    per sempre, col lucchetto di git a fermare ogni tentativo e senza una riga. Il segno fa riprendere lo scarico (`allunga`) e tiene
+    zitte le scorte; il lucchetto si toglie solo se nessuno scarico è vivo."""
+    if os.path.exists(os.path.join(CWD or ".", ".git", "shallow.lock")) and not scarico_vivo():
+        segna("shallow.lock")
+    try:
+        with open(os.path.join(CWD or ".", ".git", STORIA), encoding="utf-8") as f:
+            ramo = f.read().strip()
+    except OSError:
+        return
+    if git("rev-parse", "--is-shallow-repository") == "false":
+        segna(STORIA)
+    else:
+        CORTO["ramo"] = ramo
+
+
+def allunga():
+    """A fine avvio: la storia intera arriva da sola (serve a unire main e le scorte), con tre prove. Un guasto qui non toglie niente."""
+    if CORTO["ramo"] and not scarico_vivo():
+        subprocess.Popen(["sh", "-c", 'for n in 1 2 3; do git fetch -q --unshallow origin "$1" && exit; sleep 20; done', STORIA, CORTO["ramo"]],
+                         cwd=CWD, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
 def ripara():
+    """Porta la chat sul ramo di lavoro. Il segno DA_RIFARE resta finché non c'è arrivata (C24-ze), o il ramo su GitHub non esiste."""
+    storia_a_meta()
+    esito = ripara_ramo()
+    ramo = ramo_di_lavoro()[0]
+    if "fallito: i file di adesso" in esito:
+        segna(DA_RIFARE, ramo)
+    elif "su GitHub non c'è" in esito or git("symbolic-ref", "-q", "--short", "HEAD") == ramo:
+        segna(DA_RIFARE)
+    return esito
+
+
+def ripara_ramo():
     ramo, staccato = ramo_di_lavoro()
     if not ramo:
         return "ATTENZIONE: HEAD staccato e ramo di lavoro non trovato. Avvisa Mario, non lavorare."
     remoto = f"origin/{ramo}"
-    scaricato = False
-    for attesa in (0, 3, 6, 10):  # la rete può non essere pronta appena parte il contenitore
+    scaricato, corta = False, nasce_corta(ramo)
+    for attesa in ATTESE:
         if resto(TETTO_RIPARA) - attesa < 5:  # C469 A9: tutte le prove dentro i 40 s
             break
         time.sleep(attesa)
-        if run("fetch", "-q", "origin", ramo, timeout=min(20, resto(TETTO_RIPARA)))[0] == 0:
+        if run("fetch", "-q", "origin", riferimento(ramo), timeout=min(FETCH // 2 if corta else FETCH, resto(TETTO_RIPARA)))[0] == 0:
             scaricato = True
             break
         rc, c_e = run("ls-remote", "--heads", "origin", f"refs/heads/{ramo}", timeout=min(20, resto(TETTO_RIPARA)))
@@ -185,8 +288,12 @@ def ripara():
             if staccato:
                 return f"ATTENZIONE: il ramo di lavoro {ramo} (.claude/ramo-di-lavoro.txt) su GitHub non c'è. Avvisa Mario, non lavorare."
             return f"Ramo {ramo} non ancora su GitHub: nessuna riparazione necessaria."
+        if rc == 0 and corta and scarica_corto(ramo):  # la rete va: è la storia a essere troppo lunga per il tempo dell'avvio
+            scaricato = True
+            break
     if not scaricato:
-        return f"ATTENZIONE: git fetch origin {ramo} fallito. Riprova a mano prima di lavorare."
+        return (f"ATTENZIONE: git fetch origin {ramo} fallito: i file di adesso (e il kit) possono essere vecchi. Prima di rispondere, anche "
+                "a una richiesta di una riga: python3 -I .claude/hooks/avvio-check.py --ramo")
     if not ok("rev-parse", "--verify", "-q", remoto):
         return f"Ramo {ramo} non ancora su GitHub: nessuna riparazione necessaria."
     if git("status", "--porcelain", "--untracked-files=no"):
@@ -201,10 +308,14 @@ def ripara():
                     "chi l'ha scritto (git diff).")
         return (f"ATTENZIONE: lavoro non salvato ({elenco}) e ramo {ramo} non uguale a {remoto}: riparazione "
                 f"automatica saltata. Controlla {ramo} a mano.")
-    if staccato and not ok("merge-base", "--is-ancestor", "HEAD", remoto):
-        return f"ATTENZIONE: il commit attuale ha lavoro non presente su {remoto}. Avvisa Mario, non lavorare."
-
     fatto = []
+    if staccato and not ok("merge-base", "--is-ancestor", "HEAD", remoto):
+        dove = su_main()
+        if not dove:
+            return f"ATTENZIONE: il commit attuale ha lavoro non presente su {remoto}. Avvisa Mario, non lavorare."
+        quanti = git("rev-list", "--count", f"{remoto}..origin/{dove}") or "alcuni"
+        fatto.append(f"{dove} può avere commit che {ramo} non ha: a storia intera guarda `git rev-list --count {ramo}..origin/{dove}`" if CORTO["ramo"] else
+                     f"{dove} ha {quanti} commit che {ramo} non ha: se non aspettano un sì di Mario uniscili adesso (git merge origin/{dove}, merge normale), poi push")
     if ok("rev-parse", "--verify", "-q", f"refs/heads/{ramo}"):
         locale_indietro = ok("merge-base", "--is-ancestor", ramo, remoto)
         locale_avanti = ok("merge-base", "--is-ancestor", remoto, ramo)
@@ -224,7 +335,8 @@ def ripara():
                         + f"Fai a mano: git merge {remoto}, risolvi, commit, git push. Non lavorare prima.")
             fatto.append(f"commit locali non spinti uniti a {remoto} con un merge normale: spingili subito (git push)")
     if not ok("rev-parse", "--verify", "-q", f"refs/heads/{ramo}"):
-        if not ok("checkout", "-q", "-b", ramo, "--track", remoto):
+        if not ok("checkout", "-q", "-b", ramo, "--track", remoto) and not (  # clone di un ramo solo: git non segue ciò che non è nell'elenco
+                ok("remote", "set-branches", "--add", "origin", ramo) and ok("checkout", "-q", "-b", ramo, "--track", remoto)):
             return f"ATTENZIONE: git checkout -b {ramo} fallito. Avvisa Mario."
         fatto.append(f"ramo {ramo} creato da {remoto}")
     else:
@@ -239,6 +351,9 @@ def ripara():
         ok("branch", "-q", "--set-upstream-to", remoto, ramo)
 
     stato = "allineato a GitHub" if git("rev-parse", "HEAD") == git("rev-parse", remoto) else f"avanti rispetto a {remoto} (commit da inviare)"
+    if CORTO["ramo"]:
+        fatto.append("storia lunga: scaricati gli ultimi 50 commit, il resto arriva da solo in un paio di minuti; nessun merge finché "
+                     "`git rev-parse --is-shallow-repository` non dice false (dopo 5 minuti dice ancora true: python3 -I .claude/hooks/avvio-check.py --ramo)")
     dettagli = ("; ".join(fatto) + ". ") if fatto else ""
     return f"Avvio: ramo {ramo} {stato}. {dettagli}Fetch e merge già fatti dall'hook: non rifarli."
 
@@ -1231,7 +1346,7 @@ def aspettano_te(catena="", quante=3):
         stop = sum(1 for v in altre if v[4])
         importanti = sum(1 for v in altre if v[0][1] == 1)
         conti = ", ".join(x for x in (f"{stop} decisive 🛑" if stop else "", f"{importanti} importanti ❗" if importanti else "") if x)
-        dove = f": tutte nella pagina «{NOME_PAGINA}» (" + PAGINA_DA_FARE + ")" if con_pagina else ": te le ripropongo in chat"
+        dove = f": nella pagina «{NOME_PAGINA}» (" + PAGINA_DA_FARE + ")" if con_pagina else ": te le ripropongo in chat"
         fuori.append(f"- poi altre {len(altre)}" + (f" ({conti})" if conti else "") + dove)
     if riga_controlli:
         fuori.append(riga_controlli)
@@ -1349,6 +1464,11 @@ def tutte_aperte(voce=""):
 
 if __name__ == "__main__":
     sys.excepthook = guasto
+    if sys.argv[1:] == ["--ramo"]:  # C24-zd: GitHub non rispondeva all'avvio → solo il ramo, con più tempo; uscita 1 = non ancora
+        esito = ripara()
+        allunga()
+        print(esito + ("" if esito.startswith("ATTENZIONE") else " Rileggi CLAUDE.md e docs/kit-progetto/REGOLE.md: possono essere cambiati."))
+        sys.exit(1 if esito.startswith("ATTENZIONE") else 0)
     if len(sys.argv) > 1 and sys.argv[1] == "--tutte":  # B358: tutte le cose di Mario aperte, o di un lavoro (--tutte C17)
         uscita = tutte_aperte(sys.argv[2] if len(sys.argv) > 2 else "")
         print(uscita)
@@ -1397,10 +1517,15 @@ if __name__ == "__main__":
         avvisi.append(pannello_vecchio())  # C6 20-2
         avvisi.append(attributi_mancanti())  # C511 p.25
         avvisi.append(controlli_rotti())  # B385
-        avvisi.append(fase("scorte", controlla_scorta, mia))
+        if CORTO["ramo"]:  # C24-zd: senza la storia intera ogni scorta sembrerebbe lavoro non unito
+            avvisi.append("Scorte e altri rami NON controllati (la storia di git sta ancora arrivando): quando `git rev-parse --is-shallow-repository` "
+                          "dice false, AVVIO_A_MANO=1 python3 -I .claude/hooks/avvio-check.py < /dev/null")
+        else:
+            avvisi.append(fase("scorte", controlla_scorta, mia))
         avvisi.append(segni_conflitto())  # E708 (Kit 81 di RVC, preso con C17 K4): dopo le scorte, che sono unioni
         avvisi.append(manca_ramo())
-        avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
+        if not CORTO["ramo"]:
+            avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
         avvisi.append(fase("chat nuova", da_riprendere, mia))  # 21/12: sessione fuori da «## Catene» → riga «CHAT NUOVA»
         # C469 fase 2 (rapporto 14 voce 6): riavvio del contenitore = scorta di questa sessione già su GitHub, o «resume».
         # La conversazione c'è ancora: solo i dati di adesso, via le frasi fisse (~900 token a ogni riavvio).
@@ -1467,6 +1592,7 @@ if __name__ == "__main__":
                 os.remove(segno)
             except OSError:
                 pass
+    allunga()  # dopo tutto il resto: due fetch insieme si pesterebbero
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart",
                                              "additionalContext": " ".join(a for a in avvisi if a)}}))
     sys.exit(0)

@@ -127,6 +127,8 @@ def main():
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
     giorno = oggi()
     riga = riga_online(progetto)
+    if not riga and os.path.isfile(os.path.join(progetto, 'casa', 'elenco.txt')):
+        return 0  # C24-zb: la casa del kit, senza nastro, non ha versioni di un'app (falso avviso del 24/12: PR di un solo workflow)
     manca_nastro = riga is not None and giorno not in riga
     manca_notifica = not any(NOTIFICA.search(n) and '🚀' in json.dumps(i, ensure_ascii=False) for n, i in strumenti)
     if not manca_nastro and not manca_notifica:
@@ -137,7 +139,7 @@ def main():
                     f'{giorno} <ora> · <3 parole>», poi «🧪 In prova» e «⏳ Dopo» spostate; commit e push')
     if manca_notifica:
         cosa.append('manda la notifica sul telefono (PushNotification): «🚀 v<N> online · <segno e catena> · <3 parole>»')
-    if di_forma('Versione unita in questo turno: ' + '; poi '.join(cosa) + '. NON riscrivere il messaggio: Mario l\'ha già letto (E255); chiudi con una riga di 3-5 parole (se un altro avviso di questo Stop chiede di riscrivere una parte, riscrivi solo quella).', dati):
+    if di_forma('Versione unita in questo turno (PR di soli workflow o documenti: niente da fare): ' + '; poi '.join(cosa) + '. NON riscrivere il messaggio: Mario l\'ha già letto (E255); chiudi con una riga di 3-5 parole (se un altro avviso di questo Stop chiede di riscrivere una parte, riscrivi solo quella).', dati):
         return 2
     return 0
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Lancia le prove del kit (tools/test-*.py) quattro alla volta (C10 B3). Stampa solo le rosse e il totale.
+# Lancia le prove del kit (tools/test-*.py) quattro alla volta (C10 B3), le «test-giro-*» una alla volta. Stampa solo le rosse e il totale.
 # Uso: python3 -I tools/tutte-le-prove.py [--insieme 4] [--tempo 240] [--cartella tools] [--tempi] [--pulisci]
 # Esce 0 = tutte verdi · 1 = almeno una rossa (codice diverso da 0 o tempo scaduto) · 2 = uso sbagliato o nessuna
 # prova trovata · 130 = interrotto. Ogni prova parte come a mano dalla radice (`python3 -I tools/test-x.py`),
@@ -12,7 +12,6 @@ import atexit
 import datetime
 import glob
 import os
-import queue
 import re
 import shutil
 import signal
@@ -105,14 +104,32 @@ def lancia(percorso, tempo, radice):
             "secondi": time.monotonic() - inizio}
 
 
-def lavoratore(coda, esiti, tempo, radice):
+def grande(percorso):
+    """Le prove dei «giri» (solo nella casa del kit) usano già da sole tutti i posti di lavoro: quattro insieme si aspettavano a vicenda, e
+    l'attesa contava nel loro tempo (24/12: una faceva 94 s da sola e scadeva a 240 nel giro)."""
+    return os.path.basename(percorso).startswith("test-giro-")
+
+
+def prossima(coda, grandi):
+    """La prova da lanciare; '' = per questo lavoratore niente più: le grandi rimaste le fa, una dopo l'altra, chi ne ha una in mano."""
+    with _lucchetto:
+        scelta = next((p for p in coda if not (grandi and grande(p))), "")
+        if scelta:
+            coda.remove(scelta)
+            if grande(scelta):
+                grandi.append(scelta)
+        return scelta
+
+
+def lavoratore(coda, grandi, esiti, tempo, radice):
     while not _basta.is_set():
-        try:
-            percorso = coda.get_nowait()
-        except queue.Empty:
+        percorso = prossima(coda, grandi)
+        if not percorso:
             return
         nome = os.path.basename(percorso)
         esiti[nome] = lancia(percorso, max(tempo, LUNGHE.get(nome, 0)), radice)
+        if percorso in grandi:
+            grandi.remove(percorso)
 
 
 def strumento(radice, *argomenti):
@@ -273,10 +290,7 @@ def main():
     if not prove:
         print(f"nessuna prova (test-*.py) in {cartella}")
         return 2
-    coda = queue.Queue()
-    for p in prove:
-        coda.put(p)
-    esiti = {}
+    coda, grandi, esiti = sorted(prove, key=lambda p: not grande(p)), [], {}  # prima le grandi: la loro fila è la più lunga
     # Solo il giro VERO (le prove accanto a questo file) lascia l'esito; l'impronta si prende PRIMA: un file cambiato
     # mentre le prove girano fa valere il giro per i file di prima, non per quelli nuovi (E43).
     vero = os.path.realpath(cartella) == os.path.realpath(QUI)
@@ -288,7 +302,7 @@ def main():
     signal.signal(signal.SIGTERM, _fermato)  # fermato da fuori (`timeout`): come Ctrl-C, ferma le prove e toglie la cartella
     cartella_del_giro()
     inizio = time.monotonic()
-    fili = [threading.Thread(target=lavoratore, args=(coda, esiti, a.tempo, os.path.dirname(cartella)), daemon=True)
+    fili = [threading.Thread(target=lavoratore, args=(coda, grandi, esiti, a.tempo, os.path.dirname(cartella)), daemon=True)
             for _ in range(min(a.insieme, len(prove)))]
     for f in fili:
         f.start()

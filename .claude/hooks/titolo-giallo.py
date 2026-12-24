@@ -88,8 +88,8 @@ SEZIONE_0 = '## 0. Aspetta Mario'
 DECISIVA = '🛑'
 
 
-# C527 (Codice 33-34): il blocco «⚠️ Aspettano te» elenca domande di ALTRE chat (anche 🛑): fino al prossimo «───» non conta.
-ASPETTANO_TE = re.compile(r'^.*⚠️\W*aspettano te.*$(?:\n(?!───).*)*', re.I | re.M)
+# C527 (Codice 33-34): il blocco «⚠️ Aspettano te» elenca domande di ALTRE chat (anche 🛑): fino al prossimo «───» o al blocco ❓ non conta.
+ASPETTANO_TE = re.compile(r'^.*⚠️\W*aspettano te.*$(?:\n(?!───|\W*❓).*)*', re.I | re.M)
 
 
 def decisiva(testo):
@@ -150,9 +150,17 @@ def di_un_altra(sessione):
 
 
 def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
-    """→ i titoli dati alla sessione nel turno in corso (`tutta`: in tutta la trascrizione, ultimi 2 MB), in ordine;
+    """→ i titoli dati alla sessione nel turno in corso (`tutta`: l’ultimo di tutta la trascrizione), in ordine;
     None se la trascrizione non si legge. C6 01-2: `da` = tutti i titoli dati dopo quel byte del registro; `bersagli` =
     lista che riceve la sessione di ogni titolo (`bersagli[0]` è quella dell'ultimo titolo reso)."""
+    if tutta and da is None:  # C24-zi: un turno con foto e aiutanti pesa più di 2 MB; si allarga finché un titolo si trova
+        for quanto in (2_000_000, 16_000_000, 128_000_000):
+            titoli = titoli_del_turno(percorso, da=max(0, os.path.getsize(percorso) - quanto) if os.path.isfile(percorso) else 0, bersagli=bersagli)
+            if titoli is None or titoli or os.path.getsize(percorso) <= quanto:
+                break
+        if bersagli:
+            del bersagli[1:]
+        return titoli and titoli[-1:]
     try:
         with open(percorso, 'rb') as f:
             f.seek(max(0, os.path.getsize(percorso) - 2_000_000) if da is None else da)
@@ -167,8 +175,6 @@ def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
             continue
         if da is None and not tutta and inizio_turno(voce):
             break
-        if da is None and tutta and titoli:
-            break
         contenuto = (voce.get('message') or {}).get('content') if voce.get('type') == 'assistant' else None
         if isinstance(contenuto, list):
             for b in contenuto:
@@ -178,29 +184,6 @@ def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
                     if bersagli is not None:
                         bersagli.append(str((b.get('input') or {}).get('session_id', '')))
     return list(reversed(titoli))
-
-
-def sveglia_nel_turno(percorso):
-    """C16 (20/12 23:07): col modo «da solo» la sveglia (`send_later`) messa nel turno fa ripartire la chat fra un minuto:
-    è lavoro in corso, il titolo resta verde (niente giallo di B363)."""
-    try:
-        with open(percorso, 'rb') as f:
-            f.seek(max(0, os.path.getsize(percorso) - 2_000_000))
-            righe = f.read().decode('utf-8', 'ignore').splitlines()
-    except Exception:
-        return False
-    for riga in reversed(righe):
-        try:
-            voce = json.loads(riga)
-        except Exception:
-            continue
-        if inizio_turno(voce):
-            return False
-        contenuto = (voce.get('message') or {}).get('content') if voce.get('type') == 'assistant' else None
-        if isinstance(contenuto, list) and any(isinstance(b, dict) and b.get('type') == 'tool_use'
-                                               and str(b.get('name', '')).endswith('send_later') for b in contenuto):
-            return True
-    return False
 
 
 def oggi():
@@ -249,9 +232,12 @@ def versioni_mie(progetto, nome):
         with open(file, encoding='utf-8') as f:
             s = (json.load(f).get('sessioni') or {}).get(sid) or {}
         base, r, salti = int(s.get('base') or 0), int(s.get('r') or 0), {int(x) for x in s.get('salti') or ()}
+        erede = s.get('erede') is True
     except (OSError, ValueError, TypeError, AttributeError):
         return None
-    return (base, r, salti) if 0 < base <= r else None
+    if not 0 < base <= r:
+        return None
+    return (1, r, ()) if erede else (base, r, salti)  # C24-z: chi continua una chat morta (`erede`) ne eredita le domande
 
 
 def in_giallo(titolo):
@@ -268,7 +254,8 @@ def righe_mie(titolo, righe, progetto=None):
     if not m or not righe:
         return []
     nome, numero = m.group(1), m.group(2)
-    # Solo le righe di QUESTA sessione (B48, Mario 20/11 00:22): stesso nome e stesso numero, mai le righe ereditate.
+    # Solo le righe di QUESTA sessione (B48, Mario 20/11 00:22): stesso nome e stesso numero, mai le righe ereditate, salvo la
+    # chat che continua una catena morta (`ponte-riassunto.py erede`, C24-z, B363): da r1.
     # C19 T1 D3: «r<N>» = versioni della STESSA chat dopo un riassunto (r7 → r8): contano le righe «<Nome> r<da base a N>»
     # di questa chat (contatore delle versioni; senza: da r1 a N). Una chat nuova della catena ha la sua base: le righe
     # della vecchia non le conta, né la vecchia le sue. Numero semplice («Principale 467»): solo lo stesso numero.
@@ -340,6 +327,14 @@ def nota_turno():
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
     return m
+
+
+def riparte(dati):
+    """Finito il turno la chat riparte da sola? Lo dice da-solo.py (`decidi`), come per la sveglia e le domande (C24-zj); nel dubbio no."""
+    try:
+        return nota_turno().lavora_ancora(dati)
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def senza_fondo(finale):
@@ -478,8 +473,8 @@ def main():
     ha_chiesto = lambda: True  # noqa: E731  B363 (Mario 20/12 «la 1»): le righe aperte contano sempre (C536 superata)
     if not domanda and not giallo:
         giusto = segno_domande(ultimo[-1], righe, ha_chiesto, progetto) or ultimo[-1]
-        if not sveglia_nel_turno(percorso):
-            giusto = in_giallo(giusto)  # B363: chat ferma col ❓ → giallo; con la sveglia riparte, resta verde
+        if in_giallo(giusto) != giusto and not riparte(dati):
+            giusto = in_giallo(giusto)  # B363: chat ferma col ❓ → giallo; se riparte da sola resta verde
         giusto = '' if giusto == ultimo[-1] else giusto
         if giusto:
             # Risparmio 29 (C455 D1): titolo giusto e titolo di adesso nei primi 200 caratteri (esempi di spreco-token.py)

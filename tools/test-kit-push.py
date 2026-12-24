@@ -256,6 +256,15 @@ def caso18():  # E422: il messaggio di un commit che nomina un'unione non è un'
     return silenzio(r.push('git commit -qam "dopo git merge; git pull non serve" && git push -q origin HEAD'))
 
 
+def caso21():  # C24-y: un file seguito e insieme ignorato c'è già nell'ultimo commit: non è un cambio, il cancello tace
+    r = Repo()
+    r.scrivi(".gitignore", "__pycache__/\n.claude/hooks/\n")
+    r.commit()
+    r.git("push", "-q", "origin", RAMO)
+    r.scrivi("docs/DA-FARE.md", "- una nota\n")
+    return silenzio(r.push(INSIEME))
+
+
 def caso19():  # niente di sporco: commit vuoto e push insieme passano
     r = Repo()
     return silenzio(r.push("git commit -q --allow-empty -m vuoto && git push -q origin HEAD"))
@@ -283,6 +292,7 @@ uno("12 lo stesso con «commit -am» → deny", caso12)
 uno("13 cambio importante non salvato e push da solo → silenzio (lo sporco non parte)", caso13)
 uno("14 soli documenti, commit e push insieme → silenzio", caso14)
 uno("15 prova nuova con la sua riga, commit e push insieme → silenzio", caso15)
+uno("21 file importante che git ignora ma segue già, niente di cambiato → silenzio", caso21)
 uno("16 «git commit» e «git merge» dentro un testo → silenzio", caso16)
 uno("17 merge o pull e push nello stesso comando → deny", caso17)
 uno("18 messaggio del commit che nomina merge e pull → silenzio", caso18)
@@ -290,6 +300,6 @@ uno("19 commit vuoto e push insieme → silenzio", caso19)
 uno("20 rosso già in un commit, documento salvato e mandato insieme → deny come il caso 3", caso20)
 shutil.rmtree(CARTELLA, ignore_errors=True)
 if fallite:
-    print(f"FALLITA: {len(fallite)} casi rossi su 20")
+    print(f"FALLITA: {len(fallite)} casi rossi su 21")
     sys.exit(1)
-print("kit-push: i 9 casi del piano, il 10 del collaudo e i 10 di «commit e push insieme» (C21-e) verdi")
+print("kit-push: i 9 casi del piano, il 10 del collaudo e i 10 di «commit e push insieme» (C21-e) e il file ignorato (C24-y) verdi")

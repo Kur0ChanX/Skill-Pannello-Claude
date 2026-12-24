@@ -112,6 +112,40 @@ def con_numero(blocco, n, decisiva, dc):
     return blocco[:fine] + f'\n{parola}{segno}' + blocco[fine:]
 
 
+def posto_nel_messaggio(progetto, n, righe, nome):
+    """→ 1, 2, 3…: il posto della domanda nel messaggio (video di Mario del 24/12 da RVC: due domande con le stesse scelte «1 · 2 ·» e un «1»
+    da solo non dice a quale risponde). Lo decide tools/riproponi.py, che dà i numeri anche alle rifatte."""
+    mie = [r for r in righe if r.startswith('- ') and f' {nome} ' in r.split('📮', 1)[0]]
+    return modulo('riproponi', os.path.join(QUI, 'riproponi.py')).nate_adesso(progetto, mie).get(str(n), 1)
+
+
+def con_posto(blocco, posto, dc):
+    """→ il blocco con le scelte «21 · 22» (seconda) o «31 · 32» (terza), come tools/riproponi.py; anche nella riga 💡."""
+    if posto < 2:
+        return blocco
+    da = 0
+    for n, _ in scelte(blocco, dc):
+        m = dc.SCELTA(n).search(blocco, da)
+        blocco = blocco[:m.start()] + str(posto) + blocco[m.start():]
+        da = m.end() + 1
+    return re.sub(r'(?m)^(.*💡.*?\bla )(\d)\b', rf'\g<1>{posto}\g<2>', blocco)
+
+
+def senza_posto(blocco, dc):
+    """Il contrario di `con_posto`: il blocco pronto «21 · 22» ridato a questo programma torna «1 · 2», la forma della riga e del file."""
+    posto = '' if dc.con_scelte(blocco, ('',)) else next((p for p in '23456789' if dc.con_scelte(blocco, (p,))), '')
+    if not posto:
+        return blocco
+    da = 0
+    for n in range(1, 10):
+        m = dc.SCELTA(f'{posto}{n}').search(blocco, da)
+        if not m:
+            break
+        blocco = blocco[:m.start()] + blocco[m.start() + 1:]
+        da = m.end() - 1
+    return re.sub(rf'(?m)^(.*💡.*?\bla ){posto}(\d)\b', r'\g<1>\g<2>', blocco)
+
+
 def numero_scheda(progetto):
     """PRENDE il numero con tools/numero-scheda.py (lo scrive in docs/misure/numeri-scheda/)."""
     r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'numero-scheda.py'), progetto],
@@ -175,6 +209,7 @@ def main():
     pv = modulo('prevolo', os.path.join(QUI, 'prevolo.py'))
     if not dc.INIZIO.search(dc.BLOCCHI_CODICE.sub(' ', blocco)):
         blocco = '❓ DOMANDE\n' + blocco  # senza «❓» lo Stop non lo guarderebbe come domanda
+    blocco = senza_posto(blocco, dc)
     registro = os.path.abspath(arg.registro) if arg.registro else ti.registro_di_base(progetto)
 
     # 1. Forma: i controlli dello Stop sul blocco come andrà nel messaggio, poi ciò che serve alla riga.
@@ -279,8 +314,12 @@ def main():
     print(f'Titolo: {nuovo}' if r.returncode == 0 and nuovo else f'Titolo: non pronto ({r.stderr.strip()[:160]})')
     print(f'A mano: scheda B{n} nella pagina «Stato Avanzamento Progetti» (skill domande «Scheda della pagina»), set_session_title '
           f'col titolo e notifica sul telefono, commit e push di {DA_FARE}, docs/misure/numeri-scheda/ e docs/domande/; poi il messaggio col blocco.')
+    posto = posto_nel_messaggio(progetto, n, righe[inizio + 1:], nome)
+    if posto > 1:
+        print(f'Domanda n. {posto} dello stesso messaggio: scelte {posto}1 · {posto}2 …, un solo «❓ DOMANDE» in testa e in fondo la riga '
+              f'«Per rispondere basta il numero, anche più di uno: per esempio «1, {posto}1».»')
     print('--- blocco da incollare ---')
-    print(con_numero(blocco, n, decisiva, dc), end='')
+    print(con_posto(con_numero(blocco, n, decisiva, dc), posto, dc), end='')
     return 0 if r.returncode == 0 and nuovo else 1
 
 

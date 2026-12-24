@@ -71,8 +71,21 @@ passa(BUONA.replace("📌 Di cosa parliamo:", "📌 Di cosa parliamo (v67):"), "
 passa("Confronta il blocco `❓ DOMANDE` delle regole.", "«❓» in mezzo alla riga (citato) non è un blocco")
 passa("```\n❓ DOMANDE\n1 · C200\n```\nFatto.", "«❓» dentro un blocco di codice non conta")
 passa("❓ DOMANDE\n📌 Di cosa parliamo: cancellare le prove vecchie.\nConfermi? 1 · Sì · 2 · No", "conferma «1 · Sì · 2 · No»")
+# 24/12, giro delle domande rosso: la seconda domanda da quando Mario ha scritto esce da domanda.py «21 · 22», la terza «31 · 32»; qui si
+# conoscevano solo 1 e 2, e la domanda giusta, sola nel suo messaggio o accanto a una riproposta, usciva «poco chiara»
+PRIMA_D, SECONDA_D = "DOMANDA B70\n📌 Di cosa parliamo: il bottone in alto.\n1 · Verde\n2 · Blu\n", "DOMANDA B71\n📌 Di cosa parliamo: la barra di sotto.\n21 · Si nasconde\n22 · Resta\n"
+passa("❓ DOMANDE\n" + SECONDA_D, "la seconda domanda, sola nel suo messaggio: «21 · 22» sono le sue scelte")
+passa("❓ DOMANDE\n" + SECONDA_D.replace("21 ·", "31 ·").replace("22 ·", "32 ·"), "la terza: «31 · 32»")
+passa("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D, "due domande nuove nello stesso messaggio, ognuna coi numeri suoi")
+passa("❓ DOMANDE\n" + SECONDA_D + "\n🔁 DOMANDA B72 · una rimasta indietro\n📌 Il logo.\n31 · Sì\n32 · No", "la seconda nuova accanto a una riproposta")
 
 # Domande poco chiare: blocca una volta.
+SCELTE = "mancano le scelte numerate"
+blocca("❓ DOMANDE\n" + SECONDA_D.replace("22 · Resta\n", ""), "«21 ·» da solo non è una scelta", SCELTE)
+blocca("❓ DOMANDE\n" + SECONDA_D.replace("22 ·", "2 ·"), "«21» e «2» mischiati: non sono le scelte della stessa domanda", SCELTE)
+blocca("❓ DOMANDE\n" + PRIMA_D.replace("1 · Verde\n2 · Blu\n", "Verde o blu?\n") + "\n" + SECONDA_D, "le scelte della seconda non coprono la prima", SCELTE)
+blocca("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D.replace("21 · Si nasconde\n22 · Resta\n", "Si nasconde o resta?\n"), "… né quelle della prima la seconda", SCELTE)
+blocca("❓ DOMANDE\nResta la domanda 2 di prima, sulla barra.\n21 · Si nasconde\n22 · Resta", "con le scelte «21 · 22» è una domanda vera, non un promemoria", "manca la riga «📌")
 blocca(BUONA.replace("📌 Di cosa parliamo: la striscia", "La striscia"), "manca il contesto", "📌")
 blocca(BUONA.replace("1 · «…partono alle 09:00» · 2 · «…fino alle 09:00: partono da soli»", "La 1 o la 2?"),
        "mancano le scelte numerate", "scelte numerate")
@@ -166,8 +179,8 @@ c, err = stop("❓ DOMANDE\nNel testo cito la riga «🔁 ANCORA APERTA» e la D
               "si legge meglio.\n1 · Corta · 2 · Lunga\n💡 Consiglio: la 1, perché basta.", tieni=False)
 controlla(c == 0 and not err, "«🔁» citato dentro una frase: la domanda è nuova e in forma, passa", f"{c} {err}")
 
-# C24-n (Mario 24/12, B457 = 1): conta ciò che Mario vede, letto dal registro. Un messaggio di lavoro non è una fermata, uno coperto
-# dagli strumenti non l'ha visto: la domanda torna intera nella fermata, una volta sola
+# C24-n (Mario 24/12, B457 = 1): contano i messaggi in cui la chat si ferma, letti dal registro. Uno di lavoro e il testo scritto a metà
+# turno non lo sono: la domanda torna intera nella fermata, una volta sola
 AGENTE = {"type": "assistant", "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "message": {"content": [
     {"type": "tool_use", "id": "toolu_a1", "name": "Agent", "input": {"prompt": "x", "run_in_background": True}}]}}
 mario_scrive()
@@ -188,7 +201,13 @@ mario_scrive()
 scrivi({"type": "assistant", "message": {"content": [{"type": "text", "text": INTERA}]}},
        {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {}}]}})
 c, err = stop(RIFATTA, tieni=True)
-controlla(c == 0 and not err, "scritta in un messaggio coperto dagli strumenti: Mario non l'ha vista, torna intera", f"{c} {err}")
+controlla(c == 0 and not err, "scritta a metà turno, fra gli strumenti: non è la fermata, torna intera", f"{c} {err}")
+mario_scrive()
+scrivi({"type": "assistant", "message": {"content": [{"type": "text", "text": "Le prove sono verdi.\n" + INTERA}]}},
+       {"type": "user", "isMeta": True, "message": {"role": "user", "content": "Stop hook feedback:\n[command hook 6]: manca una cosa"}},
+       {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {}}]}})
+c, err = stop(RIFATTA, tieni=True)
+controlla(c == 2 and "ripetuta" in err, "messaggio finale fermato e poi uno strumento: Mario lo vede ancora (video 24/12), rifatta intera è un doppione", f"{c} {err}")
 
 # Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»).
 def turno(*voci):
@@ -270,6 +289,8 @@ FERMA_E_CORTA = ("❓ DOMANDE\n📌 Di cosa parliamo: la regola dei file vecchi,
                  "1 · Accendi (consiglio) · 2 · Resta spento\n⚠️ Aspettano te: 1 · video del logo C464 (Principale 471)")
 c, err = stop_media(FERMA_E_CORTA, [("mario", "?")])
 controlla(c == 0 and not err, "domanda ferma + riga corta che dice «video» senza «───»: passa", f"{c} {err}")
+c, err = stop_media(FERMA_E_CORTA.replace("la regola dei file vecchi, il controllo è pronto", "quanto deve durare il manuale video"), [("mario", "?")])
+controlla(c == 0 and not err, "C24-z n. 7: domanda che parla di un video ma niente si muove: passa", f"{c} {err}")
 # kit 38.27 (Mario 11/11): il promemoria è un blocco, prima la propria catena poi le altre, una riga «- …» per catena.
 BLOCCO = ("✅ FATTO\n- Avvio.\n───\n⚠️ Aspettano te: 2\n- Mia catena: Scorte 70 → 71 · colori del logo, va bene o no\n"
           "- Altre: Principale 471 · video del logo C464")
@@ -429,6 +450,7 @@ controlla(c == 0 and not err, "C16: ultimo titolo dato a un'altra chat: le sue r
 c, err = stop_rip(FATTO)
 controlla(c == 2 and "C16" in err and "🔁" in err and "B90" in err and "CONTROLLO B90" not in err,
           "C16: righe mie aperte: in fondo al messaggio; la più recente, di oggi, senza CONTROLLO (Mario 21/12)", f"{c} {err}")
+controlla("riscrivilo" not in err and "nasconde" not in err, "il messaggio di prima resta visibile: mai «riscrivilo» (video 24/12)", err)
 c, err = stop_rip(FATTO)
 controlla(c == 2 and "B90" in err, "C24-n: fermata, ma nel messaggio la domanda non è mai arrivata: si chiede ancora", f"{c} {err}")
 stop_rip(FATTO + "\n───\n" + err[err.index("❓ DOMANDE"):], attivo=True)
@@ -442,6 +464,21 @@ c, err = stop_rip(FATTO + "\n───\n❓ DOMANDE\n**DOMANDA B90 · 🔁 te la
 controlla(c == 0 and not err, "C16: già riproposte nel messaggio: passa", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16: … e segnate: niente doppione al riavvio dopo", f"{c} {err}")
+# video di Mario del 24/12 13:31 (RVC): domanda intera scritta «🔁 ANCORA APERTA · DOMANDA B<n>», presa per un accenno: usciva due volte
+mario_riscrive()
+ANCORA = ("\n───\n❓ DOMANDE\n🔁 ANCORA APERTA · DOMANDA B90 (non è nella pagina: qui lo strumento manca, rispondi in questa chat)\n"
+          "📌 Di cosa parliamo: questa prova del kit. Appena rispondi tolgo le righe di prova e chiudo.\n"
+          "Tengo questa prova o la butto?\n1 · Tenerla: resta una riga sola con l'esito\n2 · Buttarla: non resta niente (consiglio)")
+c, err = stop_rip(FATTO + ANCORA)
+controlla(c == 0 and not err, "domanda intera con «🔁 ANCORA APERTA» davanti: è già riproposta, non si riscrive", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "… e alla sveglia dopo nemmeno", f"{c} {err}")
+mario_riscrive()
+c, err = stop_rip(FATTO + ANCORA.replace("\n1 ·", "\n21 ·").replace("\n2 ·", "\n22 ·"))
+controlla(c == 0 and not err, "… e intera lo è anche coi numeri della seconda, «21 · 22»", f"{c} {err}")
+mario_riscrive()
+c, err = stop_rip(FATTO + "\n───\n🔁 ANCORA APERTA · DOMANDA B90 · il colore")
+controlla(c == 2 and "B90" in err, "accenno senza spiegazione né scelte: la domanda intera si chiede ancora", f"{c} {err}")
 mario_riscrive()
 # C16 trappola 6 (21/12): il messaggio coi blocchi «🔁» fermato da un altro controllo e riscritto (secondo giro)
 mario_riscrive()

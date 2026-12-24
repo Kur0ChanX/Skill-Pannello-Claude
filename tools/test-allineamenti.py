@@ -108,6 +108,16 @@ CORRETTI = f"""
 """
 
 
+SCOSSA = """<script>
+let fatta = false;
+new MutationObserver(() => {
+  if (fatta || !document.getElementById('allinea-trasparente')) return;
+  fatta = true; document.body.style.marginTop = '5px';
+  setTimeout(() => { document.body.style.marginTop = ''; }, 300);
+}).observe(document.head, { childList: true });
+</script>"""
+
+
 def pagina(corpo):
     return ('<!doctype html><html lang="it"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Prova allineamenti</title>'
@@ -190,6 +200,12 @@ def main():
         misure = segno.get('misure', [])
         ok(len(misure) == 2 and all(m.get('problemi') == 0 for m in misure) and segno.get('ultima'),
            'segno della misura in .git/allineamenti.json (2 misure, 0 problemi)')
+
+        # C24-za: la pagina si muove per un istante fra le due foto, una volta sola → la seconda misura non conferma: a posto
+        scossa = t / 'scossa.html'
+        scossa.write_text(pagina(GIUSTI + CORRETTI + SCOSSA), encoding='utf-8')
+        e, testo = lancia(t, str(scossa), '--larghezze', '390')
+        ok(e == 0, f'disturbo di un istante: nessun falso «fuori centro» (uscita {e}):\n' + testo)
 
         e, testo = lancia(t)
         ok(e == 2 and 'Uso:' in testo, 'senza pagina: errore d\'uso (uscita 2)')

@@ -75,7 +75,10 @@ def sezioni(testo):
 
 VOCE = re.compile(r'(?m)^(?=## \d{4}-\d\d-\d\d )')
 # come comincia una risposta senza numero di domanda: una scelta («1», «la 2») o un sì o un no («Si può…?» non è un sì)
-SCELTA_CORTA = re.compile(r"\W*(?:(?:la|il)\s+)?\d{1,2}\b|\W*(?:sì\b|si(?=\W*\Z|\s*[,.;:!])|no\b)", re.I)
+# «2 cose non ho capito» (Mario 24/12) conta, non sceglie: un numero con dietro un nome che si conta non è una risposta
+SI_CONTA = r"(?!\s+(?:cose|volte|minuti|ore|giorni|settimane|mesi|domande|dubbi|problemi|errori|foto|video|righe|persone|punti|messaggi|chat|agenti|modi|strade)\b)"
+SENZA_B = re.compile(r"\W*(\d{2,4})(?!\d)\s*[·:,.=)-]?\s*(?:\d{1,2}|sì|si|no|ok)(?!\w)" + SI_CONTA, re.I)  # «457 1»: il numero senza la b
+SCELTA_CORTA = re.compile(r"\W*(?:(?:la|il)\s+)?\d{1,2}\b" + SI_CONTA + r"|\W*(?:sì\b|si(?=\W*\Z|\s*[,.;:!])|no\b)", re.I)
 
 
 def risposte_di_mario(progetto):
@@ -97,6 +100,7 @@ def risposte_di_mario(progetto):
         righe = voce.split('\n')[1:]
         parole = '\n'.join(r for r in righe if not r.lstrip().startswith('>')).strip()
         sue = set(re.findall(r'\bb\s?(\d+)\b', parole, re.I))
+        sue |= {m[1] for riga in parole.split('\n') if (m := SENZA_B.match(riga)) and os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{m[1]}.txt'))}
         citate = set(re.findall(r'\bB(\d+)\b', '\n'.join(r for r in righe if r.lstrip().startswith('>'))))
         numeri |= sue or (citate if len(citate) == 1 and SCELTA_CORTA.match(parole) else set())
     return numeri

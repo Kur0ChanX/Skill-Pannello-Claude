@@ -119,6 +119,21 @@ with tempfile.TemporaryDirectory() as base:
                                                      "pubblicata.json", "IMPRONTE.txt"]),
               "4 --cambiati: i 2 file diversi (più il modello), manifesto, puntatore, IMPRONTE", f"{out} {contenuto(dove) if os.path.isdir(dove) else ''}")
 
+    controlla(out.startswith("Scaricato il Kit 82 ") and "3 file cambiati" in out and dove in out, "4 dice cosa ha scaricato e dove", out)
+
+    piena = os.path.join(fuori, "piena")  # C24-y: una cartella con dentro qualcosa non si tocca
+    scrivi(piena, "mio.txt", "mio\n")
+    c, out = esegui(qui, url, "--cambiati", "--cartella", piena)
+    controlla(c == 1 and "non è vuota" in out and contenuto(piena) == ["mio.txt"], "15 cartella non vuota: si ferma e non scrive", out)
+    sotto = os.path.join(qui, "tools")  # lanciato da una sottocartella: il progetto è sempre quello intero
+    os.makedirs(sotto, exist_ok=True)
+    c, out = esegui(sotto, url, "--cambiati", "--cartella", os.path.join(fuori, "k15"))
+    controlla(c == 0 and "3 file cambiati" in out, "17 da una sottocartella: confronta tutto il progetto", out)
+    un_file = os.path.join(fuori, "file")
+    scrivi(fuori, "file", "mio\n")
+    c, out = esegui(qui, url, "--cambiati", "--cartella", un_file)
+    controlla(c == 1 and "non è vuota" in out and os.path.isfile(un_file), "16 al posto della cartella c'è un file: si ferma", out)
+
     m8 = os.path.join(dove, "CLAUDE.md")
     controlla(os.path.exists(m8) and open(m8, encoding="utf-8").read() == MODELLO[2],
               "8 il modello arriva col testo puro, coi segnaposto", dove)
@@ -153,7 +168,7 @@ with tempfile.TemporaryDirectory() as base:
     dove = os.path.join(fuori, "k10")
     c1, out1 = esegui(qui, url, "--versione")
     c2, out2 = esegui(qui, url, "--cambiati", "--cartella", dove)
-    controlla(c1 == 3 and out1 == "Kit della fonte: non ancora pronto" and c2 == 3 and not os.path.exists(dove),
+    controlla(c1 == 3 and out1 == "Kit della fonte: non ancora pronto" and c2 == 3 and out2 == out1 and not os.path.exists(dove),
               "10 puntatore di apertura: uscita 3, niente scaricato", f"{out1} · {out2}")
 
     c, out = esegui(qui, url, "--leggi", f"{KP}/VERSIONE")

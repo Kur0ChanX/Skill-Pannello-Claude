@@ -12,7 +12,7 @@ valida»; supera «una alla volta» del 04/12):
 2. la più importante fra le altre, corta: 🛑, poi ❗, poi la più recente (a giro fra le 🛑 e fra le ❗);
 3. una vecchia, corta, a giro dalla più vecchia: una che Mario salta non blocca le altre.
 Le scelte della seconda sono 21 · 22 · …, della terza 31 · 32 · …: un numero da solo dice domanda e scelta (22 = la 2
-della seconda). Le rifatte hanno in più «non serve più (la tolgo)». Senza domanda nuova esce anche «👉 DA FARE TU» con UNA
+della seconda); le nate da quando Mario ha scritto tengono sempre il loro posto (`nate_adesso`). Le rifatte hanno in più «non serve più (la tolgo)». Senza domanda nuova esce anche «👉 DA FARE TU» con UNA
 cosa da fare aperta (la sua riga, col link), a giro. Il giro sta in .git/riproposta-<sessione>.json. Mai i controlli 🔎.
 Su stderr, per Claude: «CONTROLLO B<n>» per ogni domanda non di oggi: vale ancora? (commit e risposte di Mario dopo la sua
 data). Superata: via la riga, e si rilancia. `--guarda`: stampa senza far avanzare il giro.
@@ -117,6 +117,24 @@ def corta(riga, progetto, posto, ruolo, oggi=None):
     if ultimo and giorno(riga, oggi) != (oggi or datetime.date.today()) and 'non serve più' not in testo.lower():
         righe.append(f'{posto}{ultimo + 1} · non serve più (la tolgo)')
     return '\n'.join(righe)
+
+
+def nate_adesso(progetto, righe):
+    """→ {numero: posto} delle domande nate da quando Mario ha scritto: la prima 1, la seconda 2 («21 · 22»)… UN posto solo che lo decide,
+    anche per tools/domanda.py: prima ognuno contava a modo suo e due domande dello stesso messaggio uscivano coi numeri uguali (24/12)."""
+    try:
+        da = os.path.getmtime(os.path.join(progetto, '.git', 'scorta-msg.md'))
+    except OSError:
+        return {}
+    nate = set()
+    for r in righe:
+        m = TIPO.search(r)
+        try:
+            if m and m.group(2) == '❓' and os.path.getmtime(os.path.join(progetto, 'docs', 'domande', f'B{m.group(1)}.txt')) > da:
+                nate.add(int(m.group(1)))
+        except OSError:
+            pass
+    return {str(n): i for i, n in enumerate(sorted(nate), 1)}
 
 
 def ordinate(righe):
@@ -285,8 +303,15 @@ def main():
         stato = {}
     fuori, nuovo = [], dict(stato)
     scelte = scegli(domande, stato, nuove)
-    pezzi = []
-    for posto, (ruolo, r) in enumerate(scelte, min(len(nuove), 3) + 1):
+    nate = nate_adesso(arg.progetto, mie)
+    posti = [nate.get(n, i) for i, n in enumerate(nuove, 1)]
+    suoi = [nate[numero(r)] for _, r in scelte if numero(r) in nate]
+    pezzi, dopo = [], max(posti + suoi, default=0)  # le vecchie prendono i posti dopo
+    for ruolo, r in scelte:
+        posto = nate.get(numero(r))
+        if posto is None:
+            posto = dopo = dopo + 1
+        posti.append(posto)
         pezzi.append(blocco_domanda(r, arg.progetto) if posto == 1 else corta(r, arg.progetto, posto, ruolo))
         avviso = mai_chiesta(r, arg.progetto)
         if avviso:
@@ -295,13 +320,13 @@ def main():
             print(da_controllare(r, arg.progetto), file=sys.stderr)
         nuovo[ruolo] = numero(r)
     if pezzi:
-        if len(pezzi) + len(nuove) > 1:
-            esempio = f'{min(len(nuove), 3) + 1}1' if nuove else '21'
-            pezzi.append(f'Per rispondere basta il numero, anche più di uno: per esempio «1, {esempio}».')
+        if len(posti) > 1:
+            esempio = ', '.join('1' if p < 2 else f'{p}1' for p in sorted(posti)[:2])
+            pezzi.append(f'Per rispondere basta il numero, anche più di uno: per esempio «{esempio}».')
         fuori.append('\n\n'.join(pezzi))
     if cose and not nuove:
         r = prossima(cose, str(stato.get('cosa', '')))
-        fuori.append(blocco_cosa(r))
+        fuori.insert(0, blocco_cosa(r))  # le domande per ultime
         print(da_controllare(r, arg.progetto), file=sys.stderr)
         nuovo['cosa'] = TIPO.search(r).group(1)
     if fuori:

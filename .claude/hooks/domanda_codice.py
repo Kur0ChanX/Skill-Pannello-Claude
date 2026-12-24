@@ -120,8 +120,13 @@ def risposta(dati, progetto):
         foto += [x for x in sue if os.path.isfile(os.path.join(progetto, x))]
         nota = f'✅ Hai già risposto: {fine}' if come == 'risposta' and fine else '✅ Questa è già chiusa.' if come == 'risposta' else ''
         # Una riga vuota fra le righe: il telefono unirebbe le scelte una dietro l'altra.
+        # Il titolo ha la forma delle altre domande rifatte (tools/riproponi.py): «🔁 B9» e sotto «DOMANDA B9» per i controlli dello Stop
+        # era una domanda nuova, e chiedevano anche quelle di questa chat: due messaggi (24/12)
+        capo = re.match(rf'\W*DOMANDA\s+{c}\b(.*)', testo)
+        testa = f'🔁 DOMANDA {c} ' + (capo[1].strip(' *') if capo else '')
+        testo = testo[capo.end():] if capo else testo
         corpo = '\n\n'.join(r.strip() for r in testo.split('\n') if r.strip())
-        testi.append('\n\n'.join(x for x in (f'🔁 {c}', nota, corpo, '' if nota else f'👉 Per rispondere scrivi: {c} 1 (o l\'altro numero)') if x))
+        testi.append('\n\n'.join(x for x in (testa.strip(), nota, corpo, '' if nota else f'👉 Per rispondere scrivi: {c} 1 (o l\'altro numero)') if x))
     nota = []
     if testi:
         nota.append('Mario vuole rivedere una domanda, niente altro. Il messaggio è solo questo testo, copiato così com\'è (grassetto sulle scelte), senza riprendere '

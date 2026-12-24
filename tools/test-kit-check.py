@@ -162,7 +162,8 @@ try:
     progetto_buono(cartella)
     scrivi(cartella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(22, "22/10/2026"))
     u = riga(cartella)
-    controlla("PREFERENZE-CHAT.txt è v22" in u, "Preferenze della chat vecchie: avviso", u)
+    controlla("PREFERENZE-CHAT.txt è v22" in u and "Preferenze v23: riallinea." in u and "tu niente" not in u,
+              "Preferenze della chat vecchie: avviso, e in un progetto la riallinea la chat (C24-y)", u)
 
     progetto_buono(cartella)
     scrivi(cartella, "docs/PREFERENZE-CLAUDE.md", "# Preferenze\n\n```\n" + pref(22, "22/10/2026") + "```\n")
@@ -316,6 +317,10 @@ try:
         controlla("CASA: 1 file fuori dai due elenchi (il robot non pubblica): .claude/hooks/nuovo.py" in u, "K11 caso 8: hook fuori", u)
         scrivi(nella, "casa/fuori-dal-kit.txt", "tools/manifesto-kit.py\n.claude/hooks/nuovo.py\n")
         controlla("CASA:" not in riga(nella), "K11 caso 8b: messo in un elenco → silenzio", riga(nella))
+        scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(22, "22/10/2026"))
+        u = riga(nella)
+        controlla("PREFERENZE-CHAT.txt è v22" in u and "la riallinea il robot" in u, "C24-y: nella casa la riallinea il robot", u)
+        scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(23))
         scrivi(nella, "casa/elenco.txt", "uguale  docs/kit-progetto/VERSIONE\nuguale  tools/manca.py\n")
         u = riga(nella)
         controlla("CASA: il manifesto non torna (il robot non pubblica):" in u and "tools/manca.py" in u

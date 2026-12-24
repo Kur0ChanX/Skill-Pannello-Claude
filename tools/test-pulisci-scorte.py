@@ -172,9 +172,18 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(rc != 0 and "Cancellate 0 di 4." in out and "rifiutata da qui" in out
               and f"scorta-principale-{recente}-01QQQQQQQQQQ/{ramo}" in rami_remoti(repo),
               "C469: cancellazione rifiutata → si ferma dopo 3 e lo dice")
+    # C24-y: un rifiuto solo (GitHub che inciampa) non ferma la notte: le altre vanno via
+    gancio = os.path.join(nudo, "hooks", "pre-receive")
+    os.makedirs(os.path.dirname(gancio), exist_ok=True)
+    with open(gancio, "w", encoding="utf-8") as f:  # rifiuta i primi 2 push (il gruppo e il primo ramo), poi accetta
+        f.write(f'#!/bin/sh\necho x >> "{nudo}/tentati"\n[ "$(wc -l < "{nudo}/tentati")" -gt 2 ]\n')
+    os.chmod(gancio, 0o755)
+    rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
+    os.remove(gancio)
+    controlla("Cancellate 3 di 4." in out and "rifiutata da qui" not in out, "C24-y: un rifiuto solo non ferma le altre")
     rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
     dopo = rami_remoti(repo)
-    controlla(rc == 0 and "Cancellate 4 di 4." in out, "C469: col permesso tornato le 4 vanno via")
+    controlla(rc == 0 and "Cancellate 1 di 1." in out, "C469: col permesso tornato va via anche l'ultima")
     # 5. Sicura: senza docs/CHI-FA-COSA.md (checkout parziale, hook mancante) --unite si ferma, non cancella niente
     os.rename(os.path.join(repo, "docs", "CHI-FA-COSA.md"), os.path.join(repo, "docs", "CHI-FA-COSA.via"))
     rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")

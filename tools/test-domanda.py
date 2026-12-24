@@ -3,7 +3,7 @@
 # (pre-volo), il numero da tools/numero-scheda.py, la riga di oggi in «## 0. Aspetta Mario» e il titolo da tools/titolo.py.
 # Progetto finto in una cartella temporanea: hook e impostazioni copiati, niente stato vero.
 # Uso: python3 -I tools/test-domanda.py
-import hashlib, json, os, re, shutil, subprocess, sys, tempfile
+import hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(QUI)
@@ -211,7 +211,7 @@ controlla(c == 0 and "B348" in out2 and [r for r in righe_zero(P) if "B348" in r
 blocco = out.split("--- blocco da incollare ---\n", 1)[1]
 nuovo_titolo = re.search(r"^Titolo: (.+)$", out, re.M).group(1)
 REG2 = registro("reg2", [utente("vai"), titolo(nuovo_titolo)])
-r = subprocess.run([sys.executable, "-I", PREVOLO, "--progetto", P, "--registro", REG2], input="✅ FATTO\n- pronto il piano.\n\n───\n" + blocco + "\n(non è nella pagina «Da fare»: qui lo strumento manca)\n",
+r = subprocess.run([sys.executable, "-I", PREVOLO, "--progetto", P, "--registro", REG2], input="✅ FATTO\n- pronto il piano.\n\n───\n" + blocco + "\n(non è nella pagina «Da fare»: rispondi qui in chat)\n",
                    capture_output=True, text=True, timeout=60, env=ambiente())
 controlla(r.returncode == 0, "messaggio col blocco pronto + titolo dato: pre-volo verde", r.stdout + r.stderr)
 
@@ -259,5 +259,33 @@ for nome, scelte_, atteso in (
     dato = dom.consiglio(blocco_, elenco_)
     controlla(dato in (atteso if isinstance(atteso, tuple) else (atteso,)), f"«← consiglio» {nome}", f"dà {dato}, attesa {atteso}")
     controlla(all("consiglio" not in dom.pulito(dom.CONSIGLIO_TRA.sub("", x)) for _, x in elenco_), f"«← consiglio» {nome}: tolto dal testo", str(elenco_))
+
+# Video di Mario del 24/12 (RVC, B452 e B453): due domande nuove nello stesso messaggio con le stesse scelte «1 · 2 ·» → la seconda 21 · 22
+D2 = progetto("due")
+RD = registro("regd", [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")])
+DUE = ["--progetto", D2, "--registro", RD]
+with open(os.path.join(D2, ".git", "scorta-msg.md"), "w", encoding="utf-8") as f:
+    f.write("vai")
+os.utime(os.path.join(D2, ".git", "scorta-msg.md"), (time.time() - 60,) * 2)
+c, uno, err = lancia(file_blocco("due-1", GIUSTA), *DUE)
+controlla(c == 0 and "\n1 · Sì" in uno and "11 ·" not in uno and "stesso messaggio" not in uno, "la prima domanda resta 1 · 2 · 3", uno + err)
+SECONDA = GIUSTA.replace("il testo delle regole del kit", "il nome della pagina delle regole")
+c, due, err = lancia(file_blocco("due-2", SECONDA), *DUE)
+blocco2 = due.split("--- blocco da incollare ---")[-1]
+controlla(c == 0 and all(f"\n2{x} · " in blocco2 for x in "123") and "\n1 · " not in blocco2 and "la 21" in blocco2 and "«1, 21»" in due,
+          "la seconda dello stesso messaggio: 21 · 22 · 23, anche nel consiglio", due + err)
+prima_riga, (c, ancora, err) = righe_zero(D2), lancia(file_blocco("due-2b", blocco2), *DUE)
+controlla(c == 0 and "già preso" in ancora and righe_zero(D2) == prima_riga and ancora.split("--- blocco da incollare ---")[-1] == blocco2,
+          "il blocco pronto «21 · 22» ridato a domanda.py: stesso numero, stessa riga, stesso blocco", ancora + err)
+c, rifatta, err = lancia(file_blocco("due-1b", GIUSTA), *DUE)
+controlla(c == 0 and "già preso" in rifatta and "\n1 · Sì" in rifatta and "\n21 · " not in rifatta, "la prima, rilanciata dopo la seconda, resta 1 · 2 · 3", rifatta + err)
+con_due = sorted(os.listdir(os.path.join(D2, "docs", "domande")))
+controlla(len(con_due) == 2 and all("\n1 · Sì" in open(os.path.join(D2, "docs", "domande", x), encoding="utf-8").read() for x in con_due),
+          "nel file resta 1 · 2 · 3: i numeri della riproposta li dà riproponi.py")
+os.utime(os.path.join(D2, ".git", "scorta-msg.md"))
+time.sleep(0.05)
+os.utime(os.path.join(D2, ".git", "scorta-msg.md"))
+c, tre, err = lancia(file_blocco("due-3", GIUSTA.replace("il testo delle regole del kit", "il colore della pagina")), *DUE)
+controlla(c == 0 and "\n1 · Sì" in tre.split("--- blocco da incollare ---")[-1], "Mario ha scritto in mezzo: si riparte da 1", tre + err)
 
 print(f"ok {ok_n} controlli · ERRORI: 0")

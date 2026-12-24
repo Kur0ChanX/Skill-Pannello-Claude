@@ -41,6 +41,12 @@ def remoto_scorta(repo, ruolo="principale"):
     return remoto(repo, f"scorta-{ruolo}/claude/prova-1")
 
 
+def cartella():
+    """Cartella di una scena. Il push di scorta.py è un processo staccato e può scrivere ancora in .git mentre qui si cancella: una pulizia a
+    metà non è un guasto della scorta (24/12: «Directory not empty», rossa a caso a macchina carica)."""
+    return tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+
+
 def aspetta_chiusa(repo, nome):
     # C276: il commit «Scorta a parte chiusa» lo manda il push in background
     for _ in range(150):
@@ -103,7 +109,7 @@ def ruolo_file(repo):
 AVVIO_PAR = "[AVVIO] Sei la chat parallela P40 di RVC (ramo claude/prova-1): git fetch origin claude/prova-1\nLeggi CLAUDE.md"
 
 
-with tempfile.TemporaryDirectory() as tmp:
+with cartella() as tmp:
     nudo = os.path.join(tmp, "origin.git")
     repo = os.path.join(tmp, "lavoro")
     sh("git", "init", "-q", "--bare", nudo, cwd=tmp)
@@ -396,7 +402,7 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla("SCORTA A PARTE" not in avvio(), "C276: ramo a parte chiuso: all'avvio niente avviso")
 
 # 10. C291: registro dei messaggi di Mario (non solo l'ultimo) 
-with tempfile.TemporaryDirectory() as tmp:
+with cartella() as tmp:
     sh("git", "init", "-q", "--bare", os.path.join(tmp, "origin.git"), cwd=tmp)
     a = os.path.join(tmp, "a")
     sh("git", "clone", "-q", os.path.join(tmp, "origin.git"), a, cwd=tmp)
@@ -437,7 +443,7 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(reg_b.count("\n## ") == 40 and "riga 44" in reg_b and "primo messaggio" not in reg_b,
               "C291: tiene gli ultimi 40")
 # 11. I20: allo Stop l'inizio dell'ultima risposta di Claude, segreti tolti, nella scorta della propria chat
-with tempfile.TemporaryDirectory() as tmp:
+with cartella() as tmp:
     sh("git", "init", "-q", "--bare", os.path.join(tmp, "origin.git"), cwd=tmp)
     a = os.path.join(tmp, "a")
     sh("git", "clone", "-q", os.path.join(tmp, "origin.git"), a, cwd=tmp)
@@ -488,7 +494,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 # 12. C352: ruolo da tutto l'[AVVIO]; sessione nel messaggio della scorta e all'avvio «tua» / «di un'altra»;
 #     scorta che cambia solo i suoi file = «senza lavoro nuovo»; scorta vecchia assorbita senza «SCORTA FERMA»
-with tempfile.TemporaryDirectory() as tmp:
+with cartella() as tmp:
     sh("git", "init", "-q", "--bare", os.path.join(tmp, "origin.git"), cwd=tmp)
     a = os.path.join(tmp, "a")
     sh("git", "clone", "-q", os.path.join(tmp, "origin.git"), a, cwd=tmp)
@@ -589,7 +595,7 @@ with tempfile.TemporaryDirectory() as tmp:
 # 13. C352 (Mario 30/10 «1 ok»): una scorta per SESSIONE: scorta-<ruolo>-<AAAAMMGG>-<id>/<ramo>. Due parallele con id
 #     diversi → due rami, nessuna «SCORTA FERMA»; l'avvio le elenca con «tua» / «di un'altra»; riavvio con lo stesso id →
 #     stesso ramo; nome vecchio (senza id) ancora letto; scorte di sessioni ferme da settimane contate in una riga.
-with tempfile.TemporaryDirectory() as tmp:
+with cartella() as tmp:
     sh("git", "init", "-q", "--bare", os.path.join(tmp, "origin.git"), cwd=tmp)
     a = os.path.join(tmp, "a")
     sh("git", "clone", "-q", os.path.join(tmp, "origin.git"), a, cwd=tmp)
@@ -710,8 +716,27 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(sz and git(f, "show", f"{sz}:z.txt") == "lavoro Z" and "sessione 01ZZZZZZZZZZ)" in git(f, "log", "-1", "--format=%s", sz),
               "C352: scorta senza id nello stdin → ramo per sessione dalla variabile del cloud")
 
-# 16. C469 A9: tempo dell'avvio finito → nessun comando git parte e il fetch del ramo non ritenta (prima fino a 99 s)
+# C24-y: la tabella «## Catene» si legge davvero (un guasto messo apposta lì passava): da qui la pulizia sa quali chat sono aperte
 import importlib.util
+_c = importlib.util.spec_from_file_location("scorta_catene", os.path.join(HOOKS, "scorta.py"))
+sc = importlib.util.module_from_spec(_c)
+_c.loader.exec_module(sc)
+with cartella() as tc:
+    os.makedirs(os.path.join(tc, "docs"))
+    with open(os.path.join(tc, "docs", "CHI-FA-COSA.md"), "w", encoding="utf-8") as f:
+        f.write("# Chi fa cosa\n| Fuori | x | x | r9 | session_01FFFFFFFFFFFF | — |\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n"
+                "|---|---|---|---|---|---|\n| Prima | libri | 📗 📒 | r4 | session_01AAAAAAAAAAAA, session_01BBBBBBBBBBBB | — |\n"
+                "| Seconda | cuori | 💚 | r2 | session_01CCCCCCCCCCCC | 03/12 |\n| riga corta | x |\n\n## Lavori in corso\n"
+                "| Dopo | x | x | r1 | session_01EEEEEEEEEEEE | — |\n")
+    lette = sc.catene(tc)
+    controlla([(x["nome"], x["numero"], x["segni"], x["chiusa"]) for x in lette]
+              == [("Prima", "r4", ["📗", "📒"], False), ("Seconda", "r2", ["💚"], True)], "C24-y catene: le due righe giuste, niente righe corte o di altre sezioni")
+    controlla(sc.sessioni_attive(tc) == {sc.sessione_corta("01AAAAAAAAAAAA")}, "C24-y catene: aperta solo la prima sessione della catena non chiusa")
+    controlla((sc.catena_di(tc, sc.sessione_corta("01BBBBBBBBBBBB")) or {}).get("nome") == "Prima" and sc.catena_di(tc, "01ZZZZZZZZZZ") is None,
+              "C24-y catene: una sessione vecchia si ritrova nella sua catena, una mai scritta no")
+    controlla(sc.catene(os.path.join(tc, "manca")) == [], "C24-y catene: senza il file, niente catene")
+
+# 16. C469 A9: tempo dell'avvio finito → nessun comando git parte e il fetch del ramo non ritenta (prima fino a 99 s)
 spec = importlib.util.spec_from_file_location("avvio_a9", os.path.join(HOOKS, "avvio-check.py"))
 a9 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(a9)
@@ -736,7 +761,7 @@ v1, v2 = ("2026-11-09 18:00", "01AAAAAAAAAA", "primo"), ("2026-11-09 18:30", "01
 v3, v4 = ("2026-11-09 19:11", "01BBBBBBBBBB", "dell'altra chat"), ("2026-11-09 19:05", "01CCCCCCCCCC", "della scorta")
 unito = sc9.leggi_voci(sc9.unisci_registri(registro(v1, v2, v3), registro(v1, v2, v4)))
 controlla(unito == [v1, v2, v4, v3], "B6: unione voce per voce, in ordine di ora, niente perso né doppio")
-with tempfile.TemporaryDirectory() as t17:
+with cartella() as t17:
     rb = os.path.join(t17, "b6")
     os.makedirs(os.path.join(rb, "docs"))
     git(rb, "init", "-q", "-b", "ramo")
@@ -781,7 +806,7 @@ with tempfile.TemporaryDirectory() as t17:
 # 17 bis. C469 D1 (E623): driver «scorta» = resta la data più nuova della prima riga (con «cp %B %A» vinceva la scorta vecchia)
 def testa(q):
     return f"# Ultima risposta ({q} ora italiana)\n\ntesto {q}\n" if q else "# Ultima risposta\n\nsenza data\n"
-with tempfile.TemporaryDirectory() as t17b:
+with cartella() as t17b:
     pa, pb = os.path.join(t17b, "A.md"), os.path.join(t17b, "B.md")
     for nostro, loro, vince, nome in (("04/12/2026 00:48", "03/12/2026 18:39", 1, "nostro più nuovo"),
                                       ("03/12/2026 18:19", "03/12/2026 18:27", 0, "scorta più nuova"),
@@ -795,7 +820,7 @@ with tempfile.TemporaryDirectory() as t17b:
     controlla(r.returncode == 0 and "02:14" in open(pa, encoding="utf-8").read(), "D1: comando unisci-scorta del driver: copia la scorta più nuova")
 
 # 18. C469 rapporto 12 voce 10: scorta non arrivata su GitHub (invio fallito) riparte al giro dopo, anche senza modifiche
-with tempfile.TemporaryDirectory() as t18:
+with cartella() as t18:
     sh("git", "init", "-q", "--bare", os.path.join(t18, "origin.git"), cwd=t18)
     r18 = os.path.join(t18, "r")
     sh("git", "clone", "-q", os.path.join(t18, "origin.git"), r18, cwd=t18)
@@ -816,7 +841,7 @@ with tempfile.TemporaryDirectory() as t18:
 # 19. PT E155 (Kit 51; sezione 20 di un altro progetto, Mario 21/11 «1 Correggilo e mettilo come regola per tutti»): voce
 #     già nell'archivio intero del ramo ma uscita dal suo registro → NON è nuova e la scorta che la porta è «niente»
 #     (prima ogni scorta vecchia con quella voce diceva «1 nuovi» all'avvio)
-with tempfile.TemporaryDirectory() as t19:
+with cartella() as t19:
     r19 = os.path.join(t19, "r")
     os.makedirs(os.path.join(r19, "docs")); os.makedirs(os.path.join(r19, "archivio", "messaggi-mario"))
     git(r19, "init", "-q", "-b", "ramo")
@@ -844,7 +869,7 @@ with tempfile.TemporaryDirectory() as t19:
 
 # 20. Mod Claude C6 11-1 (13/12): una scorta che porta SOLO i totali del consumo (archivio/consumo/) è «niente», non
 #     «lavoro da unire» (l'avviso SCORTE usciva a ogni riavvio); una che porta anche un documento resta «nuovo».
-with tempfile.TemporaryDirectory() as t20:
+with cartella() as t20:
     r20 = os.path.join(t20, "r")
     os.makedirs(os.path.join(r20, "docs"))
     git(r20, "init", "-q", "-b", "ramo")
@@ -880,7 +905,7 @@ lunga21 = "## 2026-12-11 10:34 · ?\nnell'altro account nome@example.com\n> Risp
 u21b = sc9.unisci_voci(vera21, lunga21)
 controlla(len(u21b) == 1 and u21b[0][1] == "01FINTavcZyr" and "Rispondeva" in u21b[0][2],
           f"E711: resta la sessione vera col testo più lungo ({u21b})")
-with tempfile.TemporaryDirectory() as t21:
+with cartella() as t21:
     nostro21, loro21 = os.path.join(t21, "a.md"), os.path.join(t21, "b.md")
     open(nostro21, "w", encoding="utf-8").write(sc9.scrivi_archivio(sc9.leggi_voci(vera21)))
     open(loro21, "w", encoding="utf-8").write(sc9.scrivi_archivio(sc9.leggi_voci(vera21 + ignota21)))
@@ -972,7 +997,7 @@ exec {vero} "$@"
 
 
 import shutil
-with tempfile.TemporaryDirectory() as t22:
+with cartella() as t22:
     # a. il lucchetto: chi arriva secondo aspetta, e riparte dalla scorta del primo
     r = banco22(t22, "corsa-uguale")
     creati = corsa22(t22, r, False)

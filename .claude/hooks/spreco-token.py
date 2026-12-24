@@ -627,7 +627,7 @@ def due_tempi(prima, ora):
 
 def ultimo_messaggio(dati):
     """Il testo dell'ultimo messaggio della chat a Mario: l'ultima risposta con del testo nella coda del registro
-    (il testo scritto fra gli strumenti viene prima, e l'app lo nasconde); '' se non si trova."""
+    (il testo a metà turno viene prima); '' se non si trova."""
     try:
         with open(dati.get('transcript_path') or '', 'rb') as f:
             f.seek(max(0, os.path.getsize(f.name) - 1_000_000))

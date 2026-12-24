@@ -494,6 +494,11 @@ with tempfile.TemporaryDirectory() as BASE:
     lancia(d, "f27")
     lancia(d, "f27", "--annulla", "--perche", "test-x.py")
     t2 = leggi(d, ESITO_KIT)
+    # C24-y: --annulla con una parola che non esiste non annulla niente
+    lancia(d, "f27")
+    prima27 = foto(d)
+    fuori27 = [lancia(d, "f27", "--annulla", "--boh", "x"), lancia(d, "f27", "--annulla", "--perche")]
+    controlla(foto(d) == prima27 and all("Uso: " in o for _, o in fuori27), "caso 27: --annulla con opzioni sbagliate non tocca niente", fuori27)
     pubblica("f27", 83, k82({"a.txt": ("uguale", "a3\n")}))
     rc, out = lancia(d, "f27")
     controlla(t1 == f"Kit 82 · impronta {I} · annullato: prove rosse (test-x.py)\n" and t2 == t1 and rc == 0

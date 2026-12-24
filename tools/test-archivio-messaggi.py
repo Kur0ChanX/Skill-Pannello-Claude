@@ -73,6 +73,9 @@ controlla(coperta[2] != in_chiaro[2] and len(sc9.unisci_voci(sc9.scrivi_archivio
 import importlib.util  # noqa: E402
 _spec = importlib.util.spec_from_file_location("archivio_messaggi", os.path.join(QUI, "archivio-messaggi.py"))
 am = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(am)
+# C24-y: lo stesso messaggio scritto due volte a un minuto di distanza è uno; dopo 5 minuti Mario l'ha scritto di nuovo
+vicini = [("2026-11-10 10:01", "b", "uguale"), ("2026-11-10 10:00", "a", "uguale"), ("2026-11-10 10:01", "c", "altro"), ("2026-11-10 10:06", "d", "uguale")]
+controlla([v[1] for v in am.togli_vicini(vicini)] == ["a", "c", "d"], "C24-y: doppione entro 2 minuti via, un messaggio diverso o ripetuto dopo resta")
 dal_registro = [("2026-11-10 19:54", "01FINTavPrkN", in_chiaro[2])]
 dall_ultimo = [("2026-11-10 19:55", "?", coperta[2])]
 controlla(am.senza_doppi_ultimo(dal_registro, dall_ultimo) == [],

@@ -110,6 +110,21 @@ with tempfile.TemporaryDirectory() as d:
     controlla('B12, B13' in b, 'due domande solo citate nel messaggio a cui Mario rispondeva: restano senza risposta')
     controlla('B14' not in b, 'risposta senza numero a un messaggio con UNA sola domanda: chiusa')
     controlla('B17, B18' in b, 'Mario scrive d\'altro dopo UNA domanda («Intanto…», «Si può…?»): resta senza risposta')
+    # C24-zh (Mario scrive spesso il numero senza la b: «457 1», «453 1 ottimizziamo meglio»; e «2 cose non ho capito» non è la scelta 2)
+    for n in (141, 142, 143, 144):
+        scrivi(d, f'docs/domande/B{n}.txt', f'DOMANDA B{n}')
+    scrivi(d, '.git/scorta-archivio.md', '## 2026-12-23 15:47 · x\nb 11 1\n\n## 2026-12-24 08:37 · x\n141 1 ottimizziamo meglio\n\n## 2026-12-24 08:40 · x\n'
+           '142 prove sono poche\n\n## 2026-12-24 08:41 · x\nne ho 143 1\n\n## 2026-12-24 08:50 · x\n2 cose non ho capito\n\n> Rispondeva a:\n> DOMANDA B144\n> 1 · Sì · 2 · No\n')
+    b = buchi()
+    controlla('B141' not in b, 'numero senza la b a inizio messaggio, con la scelta: risposta')
+    controlla('B142' in b and 'B143' in b, '«142 prove sono poche» e un numero in mezzo alla frase: non sono risposte')
+    controlla('B14,' not in b, '«142 prove» non risponde nemmeno alla B14')
+    for n in (142, 143):  # la frase ne mostra al massimo otto
+        os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
+    b = buchi()
+    controlla('B144' in b, '«2 cose non ho capito» sotto UNA sola domanda: non è la scelta 2')
+    for n in (141, 144):
+        os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
     scrivi(d, 'docs/lavori-in-corso/C6-pannello.md', '# C6\nB10 = 2 (Mario 20/12)\nStato: B15 risposta il 22/12 20:01 (a parole sue)\nMario 22/12 (parole intere, risposta alla B18): «…»\n')
     controlla(not re.search(r'B15|B18', buchi()) and 'B12, B13' in buchi() and 'B17' in buchi(), '«B<n> risposta il …» e «risposta alla B<n>» nel file del lavoro: chiuse')
     # una domanda pronta e non ancora fatta, tenuta in una voce di Da fare che cita il suo FILE, ha già il suo elenco

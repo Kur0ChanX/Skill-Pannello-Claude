@@ -218,6 +218,8 @@ c, err = stop(ALTRE, [utente("ciao"), titolo("🟡 🧪 Principale 1 · decidi")
 controlla("C422" not in err, "C527: 🛑 solo nel blocco «⚠️ Aspettano te»: non chiede la riga 🛑", err)
 c, err = stop(ALTRE.replace("1. colore?", "1. 🛑 colore?"), [utente("ciao"), titolo("🟡 🧪 Principale 1 · decidi"), esito()])
 controlla(c == 2 and "C422" in err, "C527: 🛑 nella mia domanda, prima del blocco: chiede ancora la riga 🛑", err)
+c, err = stop("⚠️ Aspettano te: 3\n- Principale 1 · B77 · i colori\n\n❓ DOMANDE\n1. 🛑 colore? 1 · blu · 2 · rosso", [utente("ciao"), titolo("🟡 🧪 Principale 1 · decidi"), esito()])
+controlla(c == 2 and "C422" in err, "C24-zg: la domanda sta dopo la lista, anche senza «───» in mezzo: si vede", err)
 
 # C454 (prima C423): « ❓N» nel titolo, N dalle righe della catena in «Aspetta Mario» (CON_RIGA: 2 righe).
 c, err = stop(SOLO, [CHIESTA, utente("x"), titolo("🟢 🧪 Principale 1 · lavoro"), esito()])
@@ -305,6 +307,14 @@ c, err = stop_di("cse_NUOVA", "📗 🧪 Casa del Kit r9 · lavoro")
 controlla(c == 0, "D3: chat nuova della catena (base 9): le righe r7 e r8 della vecchia non contano, passa senza ❓", err)
 c, err = stop_di("cse_NUOVA", "📗 🧪 Casa del Kit r9 ❓2 · lavoro")
 controlla(c == 2 and "Casa del Kit r9 · lavoro" in err, "D3: chat nuova con ❓2 ereditato: blocca e toglie il segno", err)
+CONTATORE = os.path.join(RIASS, ".claude", "riassunti", "Casa-del-Kit.json")
+prima_ = open(CONTATORE, encoding="utf-8").read()
+with open(CONTATORE, "w", encoding="utf-8") as f:
+    f.write(prima_.replace('{"base": 9, "r": 9}', '{"base": 9, "r": 9, "erede": true}'))
+c, err = stop_di("cse_NUOVA", "📗 🧪 Casa del Kit r9 · lavoro")
+controlla(c == 2 and "Casa del Kit r9 ❓2 · lavoro" in err, "C24-z: chi continua una chat morta (erede) ne mostra le domande: ❓2", err)
+with open(CONTATORE, "w", encoding="utf-8") as f:
+    f.write(prima_)
 c, err = stop_di("cse_VECCHIA", "📗 🧪 Casa del Kit r7 · lavoro")
 controlla(c == 2 and "Casa del Kit r7 ❓2 · lavoro" in err, "D3: titolo rimasto a r7 dopo il riassunto (contatore a r8): conta r7 e r8: ❓2", err)
 c, err = stop_di("cse_SCONOSCIUTA", "📗 🧪 Casa del Kit r7 · lavoro")
@@ -336,11 +346,35 @@ controlla(not tg.tocca_a_mario("Fatto.\n───\n❓ DOMANDE\n**DOMANDA B14** 
           "C16: sola domanda 🔁: non chiede la riga di oggi")
 controlla(not tg.tocca_a_mario("Fatto.\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare"), "C16: sola cosa 🔁: idem")
 controlla(tg.tocca_a_mario("❓ DOMANDE\n**DOMANDA B16** 🛑 · nuova?\n1 · sì\n2 · no"), "C16: domanda nuova: chiede ancora")
+# C24-zj: se la chat riparte lo dice un posto solo (da-solo.py `decidi`), lo stesso che decide sveglia e domande. Prima qui bastava un send_later
+# qualunque nel turno: verde con un promemoria fra 2 giorni, giallo con un aiutante al lavoro o con la sveglia messa nel turno prima
+import datetime as _D
+ADESSO = _D.datetime.now(_D.timezone.utc)
+MODO = os.path.join(EREDI, ".git", "da-solo", "prova.json")
+os.makedirs(os.path.dirname(MODO))
+
+
+def lancio(nome, **inp):
+    return dict(titolo("x", nome), timestamp=ADESSO.isoformat(), message={"role": "assistant", "content": [{"type": "tool_use", "id": "s1", "name": nome, "input": inp}]})
+
+
+VERDE = [titolo("📗 🧪 Giri 92 ❓1 · lavoro"), esito(), utente("1"), esito()]
+c, err = stop(SOLO, [*VERDE, lancio("mcp__claude-code-remote__send_later", delay_minutes=2880), esito()], progetto=EREDI)
+controlla(c == 2 and "«📒 🧪 Giri 92 ❓1 · lavoro»" in err, "promemoria fra 2 giorni: la chat è ferma, giallo", err)
+c, err = stop(SOLO, [*VERDE, lancio("Agent", prompt="x", run_in_background=True), esito()], progetto=EREDI)
+controlla(c == 0, "un aiutante al lavoro: la chat riparte, resta verde (Mario 1/11: verde finché lavora)", err)
+json.dump({"attivo": True, "fino": (ADESSO + _D.timedelta(hours=5)).isoformat(), "ultimo_mario": (ADESSO - _D.timedelta(hours=1)).isoformat(), "giri": 0,
+           "sveglia_fino": (ADESSO + _D.timedelta(minutes=30)).isoformat()}, open(MODO, "w"))
+c, err = stop(SOLO, VERDE, progetto=EREDI)
+controlla(c == 0, "sveglia messa nel turno prima, suona fra 30 minuti: resta verde", err)
+json.dump({"attivo": True, "fino": (ADESSO + _D.timedelta(hours=5)).isoformat(), "ultimo_mario": (ADESSO - _D.timedelta(hours=1)).isoformat(), "giri": 0},
+          open(MODO, "w"))
 # C16 (20/12 23:07): col modo «da solo» la sveglia nel turno fa ripartire la chat: il verde col ❓ resta verde
 c, err = stop(SOLO, [titolo("📗 🧪 Giri 92 ❓1 · lavoro"), esito(), utente("1"), esito(), {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "s1", "name": "mcp__claude-code-remote__send_later", "input": {"delay_minutes": 1, "message": "da solo"}}]}}, esito()], progetto=EREDI)
 controlla(c == 0, "C16: sveglia (send_later) nel turno: il verde col ❓1 resta verde", err)
 c, err = stop(SOLO, [titolo("📗 🧪 Giri 92 · lavoro"), esito(), utente("1"), esito(), {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "s1", "name": "mcp__claude-code-remote__send_later", "input": {"delay_minutes": 1, "message": "da solo"}}]}}, esito()], progetto=EREDI)
 controlla(c == 2 and "«📗 🧪 Giri 92 ❓1 · lavoro»" in err, "C16: con la sveglia il ❓ mancante si chiede lo stesso, in verde", err)
+os.remove(MODO)
 c, err = stop(SOLO, [detto("Esempio:\n```\n❓ DOMANDE\n```"), titolo("📗 🧪 Giri 92 · lavoro"), esito(), utente("1"), esito()], progetto=EREDI)
 controlla(c == 2 and "«📒 🧪 Giri 92 ❓1 · lavoro»" in err, "B363: ❓ nel codice non serve più: la riga conta, giallo", err)
 c, err = stop(SOLO, [detto(PASSI), titolo("📗 🧪 Giri 92 · lavoro"), esito(), utente("1"), esito()], progetto=EREDI)

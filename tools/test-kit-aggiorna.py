@@ -312,6 +312,10 @@ with tempfile.TemporaryDirectory() as BASE:
     controlla(leggi(d, ESITO_KIT) == f"Kit 82 · impronta {I5} · annullato: {motivo}\n" and motivo in git(d, "log", "-1", "--format=%s"),
               "caso 5d: la prima riga rossa, tagliata a 120, e il nome delle altre", (leggi(d, ESITO_KIT), git(d, "log", "-1", "--format=%s")))
 
+    tutte = leggi(d, ".git/kit-aggiorna/rosse.txt") or ""
+    controlla("── tools/test-rossa-a.py" in tutte and "── tools/test-rossa-b.py" in tutte and "ERR  secondo" in tutte and "manca il bordo" in tutte,
+              "caso 5d: in rosse.txt ci sono tutte e due, la seconda non copre la prima (C24-y)", tutte)
+
     # 3b (C24-m) · le righe «AVVISO · » dell'installazione arrivano alla chat; .gitattributes sta nel commit del kit
     AVVIO, ATTR = ".claude/hooks/avvio-check.py", ".gitattributes"
     pubblica("attributi", 82, k82({AVVIO: ("uguale", 'ATTRIBUTI = ("docs/A.md merge=scorta", "docs/B.md merge=union")\n')}))

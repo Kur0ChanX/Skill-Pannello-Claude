@@ -18,9 +18,6 @@ PRIMO, DA_UNIRE, FERMO, VERSIONE, REGOLE = KP + 'PRIMO-MESSAGGIO.md', KP + 'DA-U
 IMPOSTAZIONI, GUARDIA, FILE_RAMO = '.claude/settings.json', '.claude/hooks/guardia.py', '.claude/ramo-di-lavoro.txt'
 RAMO, NUMERO = 'claude/lavoro-finto', 900
 CASA_VERA, SCRATCH = 'https://raw.githubusercontent.com/Kur0ChanX/kit-ynoy/', '/percorso/della/tua/scratchpad/kit-casa'
-# Il modello di CLAUDE.md nomina ancora questo programma, che non c'è più. Si corregge insieme al prossimo cambio del modello: ogni suo cambio
-# chiede un'unione a mano in tutti i progetti, e per una parola non vale.
-NOTI = {'fai-kit.py'}
 SUO = {'README.md': '# Bottega\n', 'CLAUDE.md': '# Bottega\n- I prezzi sono in centesimi.\n', 'src/prezzi.js': 'export const pane = 120\n',
        '.gitignore': 'node_modules/\n', 'docs/ERRORI.md': '# Errori\n- **B1** Il prezzo a zero: controllarlo prima di salvare.\n',
        'docs/DA-FARE.md': '# Da fare\n- [ ] La pagina dei gusti\n', '.claude/hooks/mio.py': 'print("")\n',
@@ -227,7 +224,7 @@ class Chat(lavoro.Chat):
                     self.guasto(f'{tipo} {nome}: {dettaglio}')
         presenti = {n for x in ('tools', '.claude/hooks') for n in os.listdir(os.path.join(self.c.copia, x))}
         for rel in ('CLAUDE.md', REGOLE):
-            fantasmi = sorted(self.g.programmi_nominati(self.legge(rel)) - presenti - NOTI)
+            fantasmi = sorted(self.g.programmi_nominati(self.legge(rel)) - presenti)
             if fantasmi:
                 self.guasto(f'{rel} nomina programmi che nel progetto non ci sono: {", ".join(fantasmi)}')
 

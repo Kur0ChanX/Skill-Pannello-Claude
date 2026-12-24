@@ -122,7 +122,7 @@ controlla('TREMILA' + 'a' * 2993 + '»' in t and 'tagliato:' not in t, 'A3: mess
 t = ponte_di([U('10:01', 'X' * 4000 + 'QZ' * 500)])
 controlla('X' * 4000 in t and 'QZ' not in t and '(tagliato: 1000 caratteri; intero: python3 -I tools/cerca-chat.py --chi mario --tratto)' in t and len(t) <= 9500,
           f'A3: messaggio dell\'utente da 5.000 → 4.000 e la riga del taglio ({len(t)})')
-mio = 'TESTAMIA ' + 'b' * 2980 + ' CODAMIA\n\n───\n⚠️ **Aspettano te: 21**\n- RIGA-ASPETTANO'
+mio = 'TESTAMIA ' + 'b' * 2980 + '\n\n───\n⚠️ **Aspettano te: 21**\n- RIGA-ASPETTANO\n\n───\n❓ DOMANDE CODAMIA'  # C24-zg: le domande stanno dopo la lista
 t = ponte_di([U('10:01', 'vai'), IO('10:02', mio)])
 controlla('TESTAMIA' in t and 'CODAMIA' in t and 'Aspettano te: 21' not in t and 'RIGA-ASPETTANO' not in t and 'tagliati' in t,
           'A3: mio messaggio da 3.000 → testa e coda, senza il blocco «Aspettano te»')
@@ -474,6 +474,13 @@ def funz(chiamata, sid):
 
 
 controlla(funz("m.versione_chat('Cucina')", 'cse_B') == '4', 'B311 radice: chat che c\'è già → la sua versione (r4)')
+# C24-y: un messaggio dell'utente messo in coda a turno aperto (testo o blocchi) non sparisce dagli «arrivati» durante il riassunto
+coda_ = d / 'coda.jsonl'
+coda_.write_text(''.join(json.dumps({'type': 'attachment', 'timestamp': f'2026-12-24T10:0{i}:00.000Z', 'attachment': {
+    'type': 'queued_command', 'origin': {'kind': k}, 'prompt': t}}) + '\n' for i, (k, t) in enumerate((('human', 'IN CODA UNO'), ('peer', 'DI UN\'ALTRA CHAT'), ('human', 'IN CODA DUE')))), encoding='utf-8')
+arr_ = funz(f"[[t for _, t in m.arrivati({str(coda_)!r}, '2026-12-24T09:00:00.000Z')]]", 'cse_B')
+controlla(arr_ == "['IN CODA UNO', 'IN CODA DUE']", f'C24-y: messaggi in coda dell\'utente fra gli arrivati, non quelli di altre chat: {arr_}')
+coda_.unlink()
 controlla(funz("m.versione_chat('Cucina')", 'cse_C') == '5', 'B311 radice: chat nata col numero, senza versione → l\'ultima + 1 (r5)')
 controlla(funz("m.versione_chat('Cucina')", 'cse_C') == '5', 'B311 radice: chiesta di nuovo → stessa versione')
 controlla(funz("m.riserva_prossima('Cucina', None, 'Cucina')", 'cse_D') == '7', 'B311 radice: chi apre (D, nuova anche lei: r6) riserva la prossima r7')
@@ -556,6 +563,21 @@ controlla(rc_e.stdout.splitlines()[0] == 'EREDE di Prova: lo stato vero della ca
 msg_e = rc_e.stdout.split("ULTIMI MESSAGGI DELL'UTENTE ALLA CATENA:\n", 1)[-1].split('\n\n', 1)[0]
 controlla(msg_e.splitlines() == ['- 2026-11-30 09:00: MSG DUE', '- 2026-12-02 10:15: MSG TRE', '- 2026-12-03 11:30: MSG QUATTRO seconda riga'],
           f'21/12: ultimi 3 messaggi della catena da archivio/messaggi-mario/ (non d\'altre, non citazioni, non il file vecchio): {msg_e[:160]!r}')
+# C24-z n. 1 (B363): la chat nuova che lancia `erede` eredita le domande della catena; la chat di prima e chi non ha firma no
+conta_ = d / '.claude' / 'riassunti' / 'Prova.json'
+prima_ = conta_.read_text(encoding='utf-8') if conta_.exists() else None
+conta_.parent.mkdir(parents=True, exist_ok=True)
+conta_.write_text('{"r": 4, "prossima": null, "sessioni": {"ABC123DEF456GHI": {"base": 1, "r": 4}}}', encoding='utf-8')
+for chi_ in ('cse_ABC123DEF456GHI', 'cse_NUOVA00000001', 'cse_NUOVA00000001'):
+    subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input='', capture_output=True, text=True, timeout=60,
+                   env=dict(AMB, CLAUDE_CODE_REMOTE_SESSION_ID=chi_), cwd=d)
+ses_ = json.loads(conta_.read_text(encoding='utf-8'))['sessioni']
+controlla(ses_ == {'ABC123DEF456GHI': {'base': 1, 'r': 4}, 'NUOVA00000001': {'base': 5, 'r': 5, 'erede': True}},
+          f'C24-z: `erede` segna solo la chat nuova, una volta: {ses_}')
+versione('Prova', 1, 'cse_NUOVA00000001')
+ses_ = json.loads(conta_.read_text(encoding='utf-8'))['sessioni']
+controlla(ses_['NUOVA00000001'] == {'base': 5, 'r': 6, 'erede': True}, f'C24-z: dopo il riassunto resta erede: {ses_}')
+conta_.unlink() if prima_ is None else conta_.write_text(prima_, encoding='utf-8')
 rc_m = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Muta'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
 controlla('MANCA: messaggi → archivio/messaggi-mario/' in rc_m.stdout, '21/12: catena senza messaggi nell\'archivio → riga MANCA')
 scorta_t = f'scorta-parallela-20261209-ABC123DE/{ramo_t}'

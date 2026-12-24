@@ -417,8 +417,19 @@ function giudicaPixel({ prima, dopo, lista, T }) {
   });
 }
 
-// Misura completa da Playwright: la scansione nella pagina, poi le scritte nei bollini al pixel.
+// Misura completa da Playwright. Un problema vale solo se si ripete uguale in una seconda misura (C24-za, chat RVC del 24/12: 1 giro
+// su circa 34 dava un falso «fuori centro», la pagina si muoveva per un istante fra le due foto). Costa solo quando c'è un problema.
 export async function misura(page, opz = {}) {
+  const prima = await misuraUna(page, opz);
+  if (!prima.length) return prima;
+  await page.waitForTimeout(400);
+  const poi = await misuraUna(page, opz);
+  const vicini = (a, b) => (a === undefined && b === undefined) || Math.abs(a - b) <= 0.5;
+  return prima.filter((p) => poi.some((q) => q.tipo === p.tipo && q.dove === p.dove && vicini(p.x, q.x) && vicini(p.y, q.y)));
+}
+
+// Una misura: la scansione nella pagina, poi le scritte nei bollini al pixel.
+async function misuraUna(page, opz) {
   const T = { ...TOLLERANZE, ...(opz.tolleranze || {}) };
   const tutti = await page.evaluate(scansione, { zona: opz.zona || null, tolleranze: T, pixel: opz.pixel !== false });
   const lista = tutti.filter((p) => p.tipo === 'pixel');

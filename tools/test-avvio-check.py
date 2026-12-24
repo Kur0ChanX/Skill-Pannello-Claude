@@ -7,6 +7,9 @@ import datetime, json, os, shutil, subprocess, sys, tempfile, time
 
 HOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".claude", "hooks", "avvio-check.py")
 errori = 0
+# Dove GitHub finto è spento il fetch si riprova quattro volte lo stesso, ma senza le attese vere (0 + 3 + 6 + 10 = 19 s a scena: con sette
+# scene così questa prova durava 170 s, tutti di attesa). Le attese vere, e la rete che torna dopo, si provano nel blocco C21.
+os.environ["AVVIO_ATTESE"] = "0 .1 .1 .1"
 
 
 def controlla(cond, nome):
@@ -215,18 +218,18 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(giri[0] == "⚠️ Aspettano te: 5" and len(giri) == 5, "Giri: conto di tutte, 3 righe e il resto: " + repr(giri))
     controlla(giri[1].startswith("- 🛑 Giri 48 · Versione 17") and giri[2].startswith("- Giri 30 · PC di casa"),
               "Giri: prima la mia catena, la 🛑 in cima: " + repr(giri[1:3]))
-    controlla(giri[3].startswith("- 🛑 Principale 599") and giri[4] == "- poi altre 2: tutte nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
+    controlla(giri[3].startswith("- 🛑 Principale 599") and giri[4] == "- poi altre 2: nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "Giri: poi le altre catene con la 🛑 prima, il resto contato: " + repr(giri[3:]))
     controlla(all("(C" not in r and "?" not in r for r in giri), "niente sigle tra parentesi né «?» nelle righe")
     principale = blocco("Principale", "2")
     controlla(principale[1].startswith("- 🛑 Principale 599") and principale[2].startswith("- Principale 590")
-              and principale[3] == "- poi altre 3 (1 decisive 🛑): tutte nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
+              and principale[3] == "- poi altre 3 (1 decisive 🛑): nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "Principale, 2 righe: la sua 🛑, la sua più vecchia, poi il conto con le 🛑 nascoste: " + repr(principale))
     # Kit 57 (K1, C555): l'Atlante e il suo link solo dove c'è la Bacheca (tools/atlante/bacheca.mjs)
     os.makedirs(os.path.join(tmp, "tools", "atlante"))
     open(os.path.join(tmp, "tools", "atlante", "bacheca.mjs"), "w").write("\n")
     con = blocco("Principale", "2")
-    controlla(con[3] == "- poi altre 3 (1 decisive 🛑): tutte nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
+    controlla(con[3] == "- poi altre 3 (1 decisive 🛑): nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "Kit 57: con la Bacheca il link dell'Atlante: " + repr(con[3:]))
     shutil.rmtree(os.path.join(tmp, "tools"))
     controlla(any(r.startswith("- Dov'è 50 · ") for r in blocco("Dov'è", "1")), "catena col nome con l'apostrofo")
@@ -373,7 +376,7 @@ with tempfile.TemporaryDirectory() as tmp:
               "F38: nelle altre catene ❗ (anche «❗️») a parità la più vecchia: " + repr(senza_git))
     tre = blocco38("Principale")
     controlla(tre[1].startswith("- ❗ Principale 590") and tre[3].startswith("- 🛑 Giri 32")
-              and tre[4] == "- poi altre 2 (1 importanti ❗): tutte nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
+              and tre[4] == "- poi altre 2 (1 importanti ❗): nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "F38: il conto delle ❗ nascoste: " + repr(tre))
     subprocess.run(["git", "init", "-q", tmp], check=True)
     primo = blocco38("Principale")
@@ -773,7 +776,7 @@ AZIONI = ["SCORTA della chat principale: origin/scorta-x ha lavoro non presente 
           "ASPETTA MARIO: 1 righe: 12/12 · Principale r4 · 👉 alla chat del kit: applica la patch."]
 acc, conta = getattr(av, "accorcia_riavvio", None), getattr(av, "riassunti", None)
 controlla(acc is not None and conta is not None, "01-3: avvio-check.py ha accorcia_riavvio e riassunti (frasi fisse del RIAVVIO una volta sola)")
-with tempfile.TemporaryDirectory() as tmp:
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:  # qualche processo staccato dell'avvio può scrivere ancora
     if acc and conta:
         def giro(pezzi, ora, sess="s1", n=0, dove="m1.json"):
             return " ".join(a for a in acc(list(pezzi), sess, n, os.path.join(tmp, dove), ora) if a)
@@ -1030,7 +1033,7 @@ with open(os.path.join(tmp58, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f
 r58 = tutte58()
 controlla("| 1 | 🔎 B30 · Apri (link) → guarda il tasto | — |" in r58.stdout, "B358: link tolti dalla tabella (tagliati non funzionano): " + repr(r58.stdout[-90:]))
 # C21 (23/12, giro della nascita): ramo nato adesso, mai spinto → niente attese né allarmi; senza il file del ramo comune l'avvio lo dice
-with tempfile.TemporaryDirectory() as tmp:
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:  # qualche processo staccato dell'avvio può scrivere ancora
     qui, fuori = os.path.join(tmp, "qui"), os.path.join(tmp, "fuori.git")
     def g21(*cosa):
         subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@example.invalid", *cosa], cwd=qui, check=True, capture_output=True)
@@ -1053,9 +1056,178 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(a21.manca_ramo() == "", "C21: il file c'è → silenzio")
     r = a21.ripara()
     controlla(r.startswith("ATTENZIONE: il ramo di lavoro claude/comune") and "su GitHub non c'è" in r, "C21: il ramo comune non è su GitHub → si ferma: " + r)
+    # C24-zc (24/12, prova di Mario in RVC): main ha un commit che il ramo comune non ha → la chat nuova passa lo stesso e lo dice
+    g21("push", "-q", "origin", "HEAD:refs/heads/claude/comune")
+    g21("commit", "-q", "--allow-empty", "-m", "PR unita")
+    g21("push", "-q", "origin", "HEAD:refs/heads/main")
+    g21("fetch", "-q", "origin")
+    ramo21 = lambda: subprocess.run(["git", "symbolic-ref", "--short", "HEAD"], cwd=qui, capture_output=True, text=True).stdout.strip()
+    r = a21.ripara()
+    controlla(ramo21() == "claude/comune" and r.startswith("Avvio: ramo claude/comune allineato") and "main ha 1 commit che claude/comune non ha" in r,
+              "C24-zc: chat nuova nata da main più avanti → passa al ramo comune e dice cosa unire: " + r)
+    g21("checkout", "-q", "claude/nuovo")
+    g21("commit", "-q", "--allow-empty", "-m", "lavoro mio")
+    r = a21.ripara()
+    controlla(ramo21() == "claude/nuovo" and r.startswith("ATTENZIONE: il commit attuale ha lavoro non presente su origin/claude/comune"),
+              "C24-zc: un commit solo suo → non cambia ramo e si ferma, come prima: " + r)
+    g21("push", "-q", "origin", "HEAD:refs/heads/claude/nuovo")
+    controlla(a21.ripara().startswith("ATTENZIONE: il commit attuale") and ramo21() == "claude/nuovo", "C24-zc: lavoro su un altro ramo di GitHub, non main → si ferma")
     g21("remote", "set-url", "origin", os.path.join(tmp, "niente.git"))
-    a21.TETTO_RIPARA = 8  # senza rete resta l'avviso di prima (qui con meno attese)
-    controlla(a21.ripara().startswith("ATTENZIONE: git fetch origin claude/comune fallito"), "C21: senza rete → l'avviso di sempre")
+    corte, vere = os.environ.pop("AVVIO_ATTESE"), importlib.util.module_from_spec(_s21)
+    _s21.loader.exec_module(vere)
+    os.environ["AVVIO_ATTESE"] = corte
+    controlla(vere.ATTESE == (0, 3, 6, 10) and a21.ATTESE == (0, .1, .1, .1), f"nella chat vera le attese fra un fetch e l'altro restano 0, 3, 6 e 10 s: {vere.ATTESE}")
+    vere.CWD, vere.TETTO_RIPARA, prima = qui, 8, time.time()
+    r = vere.ripara()
+    controlla(r.startswith("ATTENZIONE: git fetch origin claude/comune fallito") and time.time() - prima < 8,
+              f"C21: senza rete → l'avviso di sempre, e con le attese vere non si passa il tetto (C469 A9): {time.time() - prima:.0f} s")
+    # C24-zd (24/12, prova di Mario in RVC): GitHub muto all'avvio → il segno resta, a ogni messaggio torna il comando; col comando passa al ramo
+    segno21 = os.path.join(qui, ".git", "ramo-da-rifare")
+    controlla(os.path.isfile(segno21) and "avvio-check.py --ramo" in r, "C24-zd: fetch fallito → segno e comando pronto")
+    amb21 = {**os.environ, "CLAUDE_PROJECT_DIR": qui}
+    hook21 = lambda nome, *a: subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(HOOK), nome), *a], input="{}", cwd=qui, env=amb21, capture_output=True, text=True)
+    nota = hook21("nota-turno.py", "inizio").stdout
+    controlla("claude/comune" in nota and "avvio-check.py --ramo" in nota, "C24-zd: al messaggio dopo lo ricorda: " + nota)
+    g21("remote", "set-url", "origin", fuori)
+    g21("checkout", "-q", "--detach", "origin/main")
+    r = hook21("avvio-check.py", "--ramo")
+    controlla(r.returncode == 0 and ramo21() == "claude/comune" and "Rileggi CLAUDE.md" in r.stdout, "C24-zd: --ramo passa al ramo di lavoro: " + r.stdout + r.stderr)
+    controlla(not os.path.exists(segno21) and hook21("nota-turno.py", "inizio").stdout == "", "C24-zd: arrivato → il segno sparisce e tace")
+    # E690, mai provata fino al 24/12 (C24-y): copia corta di git, il ramo è solo indietro ma sembra diviso → storia allungata, niente unioni finte
+    g21("checkout", "-q", "claude/comune")
+    g21("push", "-q", "origin", "claude/comune")
+    corta = os.path.join(tmp, "corta")
+    subprocess.run(["git", "clone", "-q", "--depth", "1", "--branch", "claude/comune", "file://" + fuori, corta], check=True)
+    for n in range(70):
+        g21("commit", "-q", "--allow-empty", "-m", str(n))
+    g21("push", "-q", "origin", "claude/comune")
+    subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "+claude/comune:refs/remotes/origin/claude/comune"], cwd=corta, check=True)
+    a21.CWD, a21.INIZIO, a21.TETTO_RIPARA = corta, time.time(), 40
+    r = a21.ripara()
+    punta = [subprocess.run(["git", "rev-parse", "HEAD"], cwd=d, capture_output=True, text=True).stdout for d in (qui, corta)]
+    controlla("copia corta di git allungata" in r and punta[0] == punta[1], "E690: copia corta → si allunga e si allinea: " + r)
+    # C24-zd: storia lunga (RVC: 61 s, l'avvio ne concede 20): un git finto si ferma sul fetch intero; la chat nuova passa lo stesso, poi la storia arriva
+    lungo = os.path.join(tmp, "lungo")
+    subprocess.run(["git", "clone", "-q", "--depth", "50", "--branch", "main", "file://" + fuori, lungo], check=True)
+    subprocess.run(["git", "checkout", "-q", "-b", "claude/a-caso"], cwd=lungo, check=True)
+    os.makedirs(os.path.join(lungo, ".claude"))
+    open(os.path.join(lungo, ".claude", "ramo-di-lavoro.txt"), "w").write("claude/comune\n")
+    piano = os.path.join(tmp, "git-lungo")
+    os.makedirs(piano)
+    with open(os.path.join(piano, "git"), "w") as f:
+        f.write(f'#!/bin/sh\nc=no; f=no\nfor a in "$@"; do case "$a" in fetch) f=si;; --depth=50|--unshallow) c=si;; esac; done\n'
+                f'[ $f$c = sino ] && exec sleep 30\nexec {shutil.which("git")} "$@"\n')
+    os.chmod(os.path.join(piano, "git"), 0o755)
+    amb = {**os.environ, "CLAUDE_PROJECT_DIR": lungo, "PATH": piano + os.pathsep + os.environ["PATH"]}
+    lui = lambda *a: subprocess.run(["git", *a], cwd=lungo, capture_output=True, text=True).stdout.strip()
+    r = subprocess.run([sys.executable, "-I", HOOK], input="{}", cwd=lungo, env=amb, capture_output=True, text=True).stdout
+    u = json.loads(r)["hookSpecificOutput"]["additionalContext"]
+    controlla(lui("symbolic-ref", "--short", "HEAD") == "claude/comune" and lui("rev-parse", "HEAD") == punta[0].strip() and "ATTENZIONE: git fetch" not in u,
+              "C24-zd: storia lunga → la chat nuova è sul ramo di lavoro lo stesso: " + u[:300])
+    controlla("Scorte e altri rami NON controllati" in u and "SCORTE con lavoro" not in u, "C24-zd: niente falsi sulle scorte finché la storia è corta")
+    for _ in range(50):
+        if lui("rev-parse", "--is-shallow-repository") == "false":
+            break
+        time.sleep(0.2)
+    controlla(lui("rev-parse", "--is-shallow-repository") == "false" and lui("merge-base", "origin/main", "HEAD") != "", "C24-zd: poi la storia arriva intera da sola")
+    # C24-ze (24/12, aiutante che cerca i buchi: archivio/C24/rapporti/72-buchi-avvio.md): lo scarico interrotto si riprende, e niente messaggi falsi
+    controlla("uniscili adesso" not in u and "git rev-list --count claude/comune..origin/main" in u, "C24-ze: storia corta → il conto dei commit di main non si dà: " + u[:600])
+
+    def copia(nome, *come):
+        d = os.path.join(tmp, nome)
+        subprocess.run(["git", "clone", "-q", *come, "--branch", "main", "file://" + fuori, d], check=True)
+        subprocess.run(["git", "checkout", "-q", "-b", "claude/a-caso"], cwd=d, check=True)
+        os.makedirs(os.path.join(d, ".claude"))
+        open(os.path.join(d, ".claude", "ramo-di-lavoro.txt"), "w").write("claude/comune\n")
+        return d, lambda *a: subprocess.run(["git", *a], cwd=d, capture_output=True, text=True).stdout.strip()
+
+    def avvio21(d, finto="", *a):
+        amb = {**os.environ, "CLAUDE_PROJECT_DIR": d, **({"PATH": os.path.join(tmp, finto) + os.pathsep + os.environ["PATH"]} if finto else {})}
+        return subprocess.run([sys.executable, "-I", HOOK, *a], input="{}", cwd=d, env=amb, capture_output=True, text=True).stdout
+    # git finto: il fetch intero non riesce; «muore» = lo scarico in sottofondo si ferma a metà e lascia il lucchetto, come un contenitore chiuso
+    for nome, muore in (("git-corto", ""), ("git-muore", '[ $u = si ] && touch .git/shallow.lock && exit 0\n')):
+        os.makedirs(os.path.join(tmp, nome))
+        with open(os.path.join(tmp, nome, "git"), "w") as f:
+            f.write('#!/bin/sh\nc=no; f=no; u=no\nfor a in "$@"; do case "$a" in fetch) f=si;; --depth=50) c=si;; --unshallow) c=si; u=si;; esac; done\n'
+                    f'[ $f$c = sino ] && exit 1\n{muore}exec {shutil.which("git")} "$@"\n')
+        os.chmod(os.path.join(tmp, nome, "git"), 0o755)
+    d, lui = copia("interrotto", "--depth", "50")
+    lucchetto = os.path.join(d, ".git", "shallow.lock")
+    avvio21(d, "git-muore", "--ramo")
+    for _ in range(50):
+        if os.path.exists(lucchetto):
+            break
+        time.sleep(0.1)
+    controlla(os.path.exists(lucchetto) and lui("symbolic-ref", "--short", "HEAD") == "claude/comune" and lui("rev-parse", "--is-shallow-repository") == "true",
+              "C24-ze: scena: ramo giusto, scarico morto a metà, lucchetto rimasto")
+    r = avvio21(d)
+    controlla("Scorte e altri rami NON controllati" in r and "SCORTE con lavoro" not in r, "C24-ze: riavvio con la storia ancora corta → niente falsi sulle scorte: " + r[:500])
+    for _ in range(50):
+        if lui("rev-parse", "--is-shallow-repository") == "false":
+            break
+        time.sleep(0.2)
+    controlla(lui("rev-parse", "--is-shallow-repository") == "false" and not os.path.exists(lucchetto), "C24-ze: … e lo scarico riparte da solo fino alla storia intera")
+    r = avvio21(d, "", "--ramo")
+    controlla("storia" not in r and not os.path.exists(os.path.join(d, ".git", "storia-corta")), "C24-ze: storia intera → il segno sparisce: " + r)
+    d, lui = copia("lucchetto", "--depth", "50")  # l'avvio fermato dal suo tetto durante --depth=50
+    open(os.path.join(d, ".git", "shallow.lock"), "w").close()
+    r = avvio21(d, "git-corto", "--ramo")
+    controlla(lui("symbolic-ref", "--short", "HEAD") == "claude/comune", "C24-ze: lucchetto di uno scarico morto → --ramo riesce lo stesso: " + r)
+    d, lui = copia("vivo", "--depth", "50")  # uno scarico vero ancora in corso: il suo lucchetto non si tocca
+    lucchetto = os.path.join(d, ".git", "shallow.lock")
+    with open(lucchetto, "w") as f:
+        f.write("mio")  # il contenuto dice che è rimasto quello: tolto a torto, lo scarico dell'avvio ne metterebbe subito uno suo
+    # vivo finché non lo fermo io, senza figli: uno `sleep` orfano teneva aperta l'uscita, e chi lancia la prova la aspettava altri 18 s
+    finto = subprocess.Popen(["git-finto", "-c", "read x", "fetch"], executable="/bin/sh", cwd=d, stdin=subprocess.PIPE)
+    avvio21(d, "git-corto", "--ramo")
+    controlla(finto.poll() is None and os.path.exists(lucchetto) and open(lucchetto).read() == "mio", "C24-ze: scarico ancora vivo → il lucchetto resta")
+    finto.terminate()
+    finto.communicate()
+    # la rete non è pronta appena parte il contenitore: fetch e ls-remote falliscono due volte, poi vanno → l'avvio ci arriva da solo
+    os.makedirs(os.path.join(tmp, "git-tardi"))
+    with open(os.path.join(tmp, "git-tardi", "git"), "w") as f:
+        f.write('#!/bin/sh\nfor a in "$@"; do case "$a" in fetch|ls-remote) echo "$a" >> .git/rete; [ $(grep -c "$a" .git/rete) -le 2 ] && exit 1;; esac; done\n'
+                f'exec {shutil.which("git")} "$@"\n')
+    os.chmod(os.path.join(tmp, "git-tardi", "git"), 0o755)
+    d, lui = copia("tardi")
+    r = avvio21(d, "git-tardi", "--ramo")
+    controlla(lui("symbolic-ref", "--short", "HEAD") == "claude/comune" and r.startswith("Avvio: ramo claude/comune allineato"), "rete pronta solo alla terza prova → l'avvio ci arriva da solo: " + r)
+    d, lui = copia("un-ramo", "--single-branch")
+    r = avvio21(d, "", "--ramo")
+    controlla(lui("symbolic-ref", "--short", "HEAD") == "claude/comune", "C24-ze: copia di un ramo solo e rete veloce → passa al ramo: " + r)
+    # il segno «ramo da rifare»: resta finché la chat non è sul ramo, sparisce quando non serve più
+    d, lui = copia("segno")
+    segno = os.path.join(d, ".git", "ramo-da-rifare")
+    nota = lambda: subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(HOOK), "nota-turno.py"), "inizio"], input="{}", cwd=d,
+                                  env={**os.environ, "CLAUDE_PROJECT_DIR": d}, capture_output=True, text=True).stdout
+    open(segno, "w").write("claude/comune")
+    open(os.path.join(d, "f.txt"), "w").write("a")
+    lui("add", "f.txt")
+    r = avvio21(d, "", "--ramo")
+    controlla("lavoro non salvato" in r and os.path.exists(segno) and "claude/comune" in nota(), "C24-ze: file non salvati → non passa e il segno resta: " + r)
+    lui("rm", "-q", "--cached", "f.txt")
+    open(os.path.join(d, ".claude", "ramo-di-lavoro.txt"), "w").write("claude/mai-nato\n")
+    r = avvio21(d, "", "--ramo")
+    controlla("su GitHub non c'è" in r and not os.path.exists(segno), "C24-ze: il ramo su GitHub non c'è → si dice una volta, il segno sparisce: " + r)
+    open(segno, "w").write("claude/comune")
+    os.utime(segno, (time.time() - 60,) * 2)
+    lui("checkout", "-q", "-b", "claude/comune", "--track", "origin/claude/comune")
+    os.path.exists(os.path.join(d, ".git", "FETCH_HEAD")) and os.utime(os.path.join(d, ".git", "FETCH_HEAD"), (time.time() - 120,) * 2)
+    controlla("claude/comune" in nota(), "C24-ze: ramo giusto ma mai riscaricato dopo il guasto → i file possono essere vecchi, lo ricorda")
+    lui("fetch", "-q", "origin", "claude/comune")
+    controlla(nota() == "", "C24-ze: la chat ha rimediato a mano → tace: " + nota())
+    # il conto dei commit che main ha in più parte da main, non da dove sta la chat
+    for n in range(3):
+        g21("commit", "-q", "--allow-empty", "-m", f"su comune {n}")
+    g21("checkout", "-q", "--detach", "origin/main")
+    for n in range(4):
+        g21("commit", "-q", "--allow-empty", "-m", f"PR {n}")
+    g21("push", "-q", "origin", "HEAD:refs/heads/main")
+    d, lui = copia("conto")
+    lui("reset", "-q", "--soft", "HEAD~4")
+    veri = lui("rev-list", "--count", "origin/claude/comune..origin/main")
+    r = avvio21(d, "", "--ramo")
+    controlla(veri == "5" and f"main ha {veri} commit che claude/comune non ha" in r, f"C24-ze: il conto è quello di main ({veri}): " + r)
 # C16 (Mario 22/12 «ti recuperi quelle che ancora non hai fatto»): all'avvio la testa della coda delle sue richieste
 with tempfile.TemporaryDirectory() as tmp:
     os.makedirs(os.path.join(tmp, "tools"))

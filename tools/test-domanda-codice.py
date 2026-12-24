@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Prova di .claude/hooks/domanda_codice.py (chiamato da da-solo.py prompt): «B400» da solo fa arrivare alla chat il testo
 # intero della domanda, da copiare, con le sue foto. Progetto finto.
-import json, os, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 
 QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOOK = os.path.join(QUI, '.claude', 'hooks', 'da-solo.py')
@@ -50,6 +50,8 @@ with tempfile.TemporaryDirectory() as d:
     for p in ('B400', 'b 400?', 'domanda B400', '400', ' B400. '):
         r = manda(p)
         controlla('decision' not in r and 'Che colore' in nota(r) and '1 · Sì\n\n2 · No' in nota(r) and 'scrivi: B400 1' in nota(r), f'«{p}»: la domanda torna intera')
+    controlla(re.search(r'(?m)^🔁 DOMANDA B400\b', nota(r)) and not re.search(r'(?m)^\W*DOMANDA B400\b', nota(r).replace('🔁 DOMANDA B400', '')),
+              'un titolo solo, nella forma delle domande rifatte: due righe facevano chiedere allo Stop anche le altre (24/12)')
     r = manda('B401')
     controlla('decision' not in r and 'Hai già risposto: Mario 22/12 20:36: «401 1»' in nota(r) and 'Per rispondere' not in nota(r), 'già risposta: lo dice, e non chiede di rispondere')
     r = manda('B400 e B501')

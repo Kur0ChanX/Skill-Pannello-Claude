@@ -119,6 +119,8 @@ controlla(r("riga", "21/12 10:05", "passata", "lascia il pulsante", "Main")[0] =
 
 scrivi("docs/DA-FARE.md", "# Da fare\n- 21/12 10:09 · foto grande\n- 21/12 10:08 · logo\n")
 controlla(r("riga", "21/12 10:09", "coda", "foto più grande", chi=ALTRA)[0] == 0, "l'altra chat scrive nel suo file")
+controlla(" · v" not in open(os.path.join(P, "docs", "richieste", f"2026-12-{ALTRA}.md"), encoding="utf-8").read(),
+          "C24-y: le righe di altri messaggi nel mio file non contano come versioni della sua")
 nomi = sorted(os.listdir(os.path.join(P, "docs", "richieste")))
 controlla(nomi == [f"2026-12-{IO}.md", f"2026-12-{ALTRA}.md", f"inizio-{IO}.txt"], "8 · un file per chat", nomi)
 controlla(r("riga", "21/12 10:09", "niente", "foto più grande", "provata, va bene", ora="2026-12-22 11:30")[0] == 0
@@ -138,7 +140,7 @@ controlla(c == 1 and "prova della parte fatta" in u, "a metà senza la prova del
 controlla(r("riga", "21/12 10:05", "metà", "lascia perdere il pulsante", "app.md «Il tasto nuovo»")[0] == 0, "a metà: prova della parte fatta, il resto in Da fare")
 c, u = r("riga", "21/12 10:04", "2/3", "aspetta", "un'altra cosa")
 controlla(c == 1 and "aspetti da Mario" in u, "in attesa senza dire di cosa: rifiutata", u)
-c, u = r("righe", entrata="21/12 10:04 | 2/3 | aspetta | un'altra cosa | B381\n# commento\n21/12 10:04 | 3/3 | coda | la terza cosa | p3\n"
+c, u = r("righe", entrata="21/12 10:04 | 2/3 | aspetta | un'altra cosa | B381\n# commento\n21/12 10:04 | 3/3 | coda | la terza cosa | p3 | col colore blu\n"
                           "21/12 10:04 | 9/3 | coda | sbagliata\n19/12 09:00 | coda | quella vecchia | p1\n")
 controlla(c == 1 and "3 scritte · 1 rifiutate" in u and "9/3" in u, "tante righe insieme: scritte le buone, detta la sbagliata", u)
 p = r("piano")[1].splitlines()
@@ -162,6 +164,8 @@ scrivi(".git/ti-devo-visto.json", '{"testo": "📋 Piano di lavoro: 2 aperte\\n1
 c, u = r("prima", "2")
 controlla(c == 0 and "«la terza cosa»" in u, "«prima la 2»: la 2 del blocco che Mario ha letto, non della coda di adesso", u)
 controlla(r("conto")[1].splitlines()[1] == "1. 21/12 · «la terza cosa» · in coda · prima, come hai detto", "… e passa in testa a tutto", r("conto")[1])
+terza = [x for x in open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), encoding="utf-8").read().splitlines() if "«la terza cosa»" in x]
+controlla(len(terza) == 1 and "p0" in terza[0] and "col colore blu" in terza[0], "C24-y: … e tiene il suo dettaglio", terza)
 controlla(r("prima", "9")[0] == 1, "«prima la 9» che non c'è: lo dice")
 c, u = r("prima", "4")
 controlla(c == 0 and "logo" in u, "numero oltre il blocco letto: la coda di adesso (piano intero)", u)
