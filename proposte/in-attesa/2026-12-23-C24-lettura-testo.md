@@ -9,6 +9,8 @@
 - Tutte insieme alle altre cinque proposte in attesa (prove pulite, ponte, dubbi, fine turno, scorta): 26 prove verdi su 26 fra quelle dei file toccati.
 - L'esecutore: 67 prove verdi su 67 fra quelle che nominano un file toccato.
 
+**Aggiornamento 24/12**: `2026-12-23-C24-fine-turno` è ora in `archivio/C24/rapporti/`; il suo posto l'ha preso `2026-12-24-C24-domande-1-2-3`. Questa patch va riprovata sopra quella.
+
 **Ordine**: questa patch si applica DOPO `2026-12-23-C24-fine-turno` (provato: sopra la sola fine-turno si applica, sulla base da sola no). Due file di prova, `test-domande-chiare.py` e `test-richieste.py`, li toccano tutte e due nello stesso punto: li ho uniti a mano (143 e 96 controlli verdi). Le 15 patch una per una, sulla base, restano in `archivio/C24/rapporti/f3-patch/per-file/`.
 
 **Cosa cambia per le chat**: niente che si veda. Serve a non avere blocchi strani il giorno in cui arriva un nome particolare: caso raro, utilità bassa, rischio basso. È l'ultima della fila.

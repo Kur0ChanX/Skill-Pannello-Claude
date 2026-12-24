@@ -76,7 +76,7 @@ index 54f34870..16c9282c 100644
  
  
 diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
-index 1c75f2be..7fa089d1 100644
+index 91664dd7..e3ed704b 100644
 --- a/.claude/hooks/promesse.py
 +++ b/.claude/hooks/promesse.py
 @@ -15,7 +15,8 @@ Tre modi:
@@ -95,9 +95,9 @@ index 1c75f2be..7fa089d1 100644
  FATTE = os.path.join('docs', 'DA-FARE-FATTE.md')
 +CONTROLLATE = os.path.join('.git', 'promesse-controllate')  # il punto fermo di `perse` (C24 F1); lo legge anche cancello-fatto.py
  SEGNO = re.compile(r'👁\s*Lo vedi', re.I)  # 👁 da solo può avere altri significati (es. Visione)
- SEGNO_FINITA = re.compile(r'👁\s*(?:Lo vedi|Visto)', re.I)
- 
-@@ -140,11 +142,58 @@ def numero_voce(v):
+ # Conflitto 19 (24/12): ciò che Mario non può vedere (prove, giri, codice) ha «🤖 Lo chiude Claude: <prova>», mai 👁 (skill `domande`, C558):
+ # vale come voce della promessa, ma non sta nell'elenco delle cose da guardare nell'app
+@@ -143,11 +145,58 @@ def numero_voce(v):
      return int(cifre) if cifre else 10**9
  
  
@@ -159,7 +159,7 @@ index 1c75f2be..7fa089d1 100644
                             encoding='utf-8', errors='replace', timeout=5)
      except (OSError, subprocess.TimeoutExpired):
          return None
-@@ -152,8 +201,9 @@ def prima(progetto, rel):
+@@ -155,8 +204,9 @@ def prima(progetto, rel):
  
  
  def perse(progetto):
@@ -171,7 +171,7 @@ index 1c75f2be..7fa089d1 100644
      if vecchio is None:
          return []
      fare, finite = leggi(progetto, DA_FARE) or '', leggi(progetto, FATTE) or ''
-@@ -199,7 +249,10 @@ def controlla(progetto):
+@@ -202,7 +252,10 @@ def controlla(progetto):
          cosa = ' '.join(c[1:2])
          if SEGNO_FINITA.search(cosa) and not VISTO.search(cosa):
              difetti.append(f'{c[0]} finita senza «👁 Visto da Claude: <data> · <foto in archivio/, giro o commit>» (o «Visto da Mario»)')
@@ -183,7 +183,7 @@ index 1c75f2be..7fa089d1 100644
  
  
  def frasi_promesse(testo):
-@@ -367,6 +420,7 @@ def main():
+@@ -371,6 +424,7 @@ def main():
              print(f'{i}. {v["n"]} · {v["titolo"]} · lo vedi: {v["dove"]} · prova: {v["prova"]} · {v["chi"]}')
          return 0
      if '--aperte' in sys.argv:
@@ -355,10 +355,10 @@ index 5695601a..20bf087b 100644
  
  print(f'\n{"TUTTE VERDI" if not errori else f"{errori} ROSSE"} (foto-check)')
 diff --git a/tools/test-promesse.py b/tools/test-promesse.py
-index c87a0d34..5cec73d6 100644
+index 8051d7e5..fdc15ca8 100644
 --- a/tools/test-promesse.py
 +++ b/tools/test-promesse.py
-@@ -296,6 +296,59 @@ for nome, poi, finite, atteso in (
+@@ -310,6 +310,59 @@ for nome, poi, finite, atteso in (
      rc, out = dopo_il_commit(UNO + DUE, poi, F, finite)
      controlla(rc == (1 if atteso else 0) and atteso in out, f"C21: promesse nell'ultimo commit: {nome}", out)
  
