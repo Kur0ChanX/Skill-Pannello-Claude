@@ -1,8 +1,8 @@
 diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
-index b875e57..4cd3178 100644
+index 2d6a34a6..39bbe411 100644
 --- a/.claude/hooks/avvio-check.py
 +++ b/.claude/hooks/avvio-check.py
-@@ -800,7 +800,7 @@ def risposte_atlante():
+@@ -932,7 +932,7 @@ def risposte_atlante():
      if not os.path.isfile(script):
          return ""
      try:
@@ -11,7 +11,7 @@ index b875e57..4cd3178 100644
      except subprocess.TimeoutExpired:  # Kit 57 (K1, rapporto 02 M4): una lettura fallita si dice, mai silenzio
          return "ATTENZIONE Atlante: risposte non lette (oltre 10 s): node tools/atlante/risposte.mjs nuove"
      except Exception as e:  # noqa: BLE001
-@@ -870,7 +870,7 @@ def avvia_difetti():
+@@ -1002,7 +1002,7 @@ def avvia_difetti():
      if not os.path.isfile(percorso):
          return None
      try:
@@ -20,7 +20,7 @@ index b875e57..4cd3178 100644
                                  stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
      except OSError:
          return None
-@@ -1166,7 +1166,7 @@ def aspettano_te(catena="", quante=3):
+@@ -1315,7 +1315,7 @@ def aspettano_te(catena="", quante=3):
      script = os.path.join(CWD or ".", "tools", "atlante", "bacheca.mjs")
      if os.path.isfile(script):
          try:
@@ -30,10 +30,10 @@ index b875e57..4cd3178 100644
              titoli = [p for p in (x.split("\t") for x in uscita.splitlines()) if len(p) == 3]
          except Exception:  # noqa: BLE001
 diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
-index 64ac974..0e05cc7 100644
+index 8b40f545..68eaee1d 100644
 --- a/.claude/hooks/domande-chiare.py
 +++ b/.claude/hooks/domande-chiare.py
-@@ -248,7 +248,8 @@ def simile(a, b):
+@@ -259,7 +259,8 @@ def simile(a, b):
  
  def cartella_git():
      try:
@@ -44,10 +44,10 @@ index 64ac974..0e05cc7 100644
          return r.stdout.strip() if r.returncode == 0 else ''
      except Exception:
 diff --git a/.claude/hooks/kit-check.py b/.claude/hooks/kit-check.py
-index 83864e4..5993b49 100644
+index 334ba752..164d36e3 100644
 --- a/.claude/hooks/kit-check.py
 +++ b/.claude/hooks/kit-check.py
-@@ -120,7 +120,8 @@ def controlla_casa(base, qui, impronta_qui=None):
+@@ -103,7 +103,8 @@ def controlla_casa(base, qui, impronta_qui=None):
          if not os.path.exists(mk):
              return ""
          try:
@@ -58,10 +58,10 @@ index 83864e4..5993b49 100644
              return ""
          if r.returncode != 2:
 diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
-index 7bcb167..6a93df3 100644
+index 4454502b..5a33b7c5 100644
 --- a/.claude/hooks/nota-turno.py
 +++ b/.claude/hooks/nota-turno.py
-@@ -37,7 +37,8 @@ LUNGA = 420     # caratteri al massimo per nota
+@@ -35,7 +35,8 @@ LUNGA = 420     # caratteri al massimo per nota
  
  
  def percorso(progetto=None):
@@ -72,7 +72,7 @@ index 7bcb167..6a93df3 100644
      return os.path.join(r.stdout.strip(), NOME) if r.returncode == 0 and r.stdout.strip() else ''
  
 diff --git a/tools/archivio-messaggi.py b/tools/archivio-messaggi.py
-index 18e20ed..914d313 100644
+index adef9c95..44b6a5dd 100644
 --- a/tools/archivio-messaggi.py
 +++ b/tools/archivio-messaggi.py
 @@ -33,8 +33,10 @@ TOLTI = "archivio/messaggi-tolti.txt"
@@ -88,7 +88,7 @@ index 18e20ed..914d313 100644
      return r.stdout if r.returncode == 0 else ""
  
  
-@@ -163,7 +165,7 @@ def main(argv=None):
+@@ -173,7 +175,7 @@ def main(argv=None):
      a = p.parse_args(argv)
      file_della_storia()  # E381: su GitHub la copia nasce senza i file; qui arrivano in un colpo solo
      rif = a.rif or ["HEAD"] + [r for r in git("for-each-ref", "--format=%(refname)",
@@ -98,10 +98,10 @@ index 18e20ed..914d313 100644
          print("⚠️ Storia corta (clone poco profondo): per tutta la storia prima `git fetch --unshallow origin <ramo>`.")
      registri = versioni(rif, list(FILE_REGISTRO.values()))
 diff --git a/tools/fine-turno.py b/tools/fine-turno.py
-index 6647f61..28b0ef5 100644
+index 91eea94b..cb921388 100644
 --- a/tools/fine-turno.py
 +++ b/tools/fine-turno.py
-@@ -47,7 +47,7 @@ def modulo(nome, *pezzi):
+@@ -48,7 +48,7 @@ def modulo(nome, *pezzi):
  
  def git(progetto, *cosa):
      try:
@@ -111,7 +111,7 @@ index 6647f61..28b0ef5 100644
      except Exception:  # noqa: BLE001
          return None
 diff --git a/tools/giri-fermi.py b/tools/giri-fermi.py
-index bd87396..eac61fe 100644
+index bd873966..eac61feb 100644
 --- a/tools/giri-fermi.py
 +++ b/tools/giri-fermi.py
 @@ -183,7 +183,8 @@ def file_cambiati(prima, dopo):
@@ -125,7 +125,7 @@ index bd87396..eac61fe 100644
          return ''
      return uscita.stdout if uscita.returncode == 0 else ''
 diff --git a/tools/numero-scheda.py b/tools/numero-scheda.py
-index 838fe44..e57df3c 100644
+index 838fe448..e57df3c4 100644
 --- a/tools/numero-scheda.py
 +++ b/tools/numero-scheda.py
 @@ -100,7 +100,8 @@ def presi(radice):
@@ -139,7 +139,7 @@ index 838fe44..e57df3c 100644
          return None
      return u.stdout if u.returncode == 0 else None
 diff --git a/tools/prevolo.py b/tools/prevolo.py
-index e335336..46b4efc 100644
+index 8567e753..54013f33 100644
 --- a/tools/prevolo.py
 +++ b/tools/prevolo.py
 @@ -104,7 +104,8 @@ def registro_di_base(progetto):
@@ -153,7 +153,7 @@ index e335336..46b4efc 100644
          return r.stdout.strip() if r.returncode == 0 else ''
      except Exception:
 diff --git a/tools/pulisci-scorte.py b/tools/pulisci-scorte.py
-index 759edee..704f9fa 100644
+index 7f1460db..7957c06e 100644
 --- a/tools/pulisci-scorte.py
 +++ b/tools/pulisci-scorte.py
 @@ -50,9 +50,10 @@ FILTRO = "blob:limit=200k"  # E381: testi e codice sì (279 MB in tutta la stori
@@ -169,7 +169,7 @@ index 759edee..704f9fa 100644
      except subprocess.TimeoutExpired:
          return 124, ""
      return r.returncode, r.stdout.strip()
-@@ -218,16 +219,17 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
+@@ -242,16 +243,17 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
      for i in range(0, len(chiuse), 200):
          if run("fetch", "-q", "origin", ramo, *[f"+refs/heads/{v[0]}:refs/remotes/origin/{v[0]}" for v in chiuse[i:i + 200]], timeout=300)[0]:
              raise SystemExit("fetch delle scorte fallito")
@@ -191,7 +191,7 @@ index 759edee..704f9fa 100644
              return None, None
      scelti = {}
      for v in chiuse:
-@@ -245,7 +247,7 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
+@@ -269,7 +271,7 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
      nuovi = {p: t for p, (_, t) in scelti.items() if t is not None}
      for p, t in nuovi.items():
          os.makedirs(os.path.join(BASE, os.path.dirname(p)), exist_ok=True)
@@ -200,14 +200,14 @@ index 759edee..704f9fa 100644
              f.write(t)
      return nuovi
  
-@@ -309,4 +311,5 @@ def main(argv=None):
+@@ -333,4 +335,5 @@ def main(argv=None):
  
  
  if __name__ == "__main__":
 +    sys.stdout.reconfigure(errors="backslashreplace")  # C24 F3: il nome non UTF-8 di un ramo si può sempre stampare
      sys.exit(main())
 diff --git a/tools/pulizia-kit.py b/tools/pulizia-kit.py
-index e064d0a..4a8b798 100644
+index e064d0ac..4a8b7985 100644
 --- a/tools/pulizia-kit.py
 +++ b/tools/pulizia-kit.py
 @@ -16,8 +16,8 @@ FUORI = re.compile(r"^docs/kit-progetto/pacchetto/|(^|/)node_modules/|\.(png|jpe
@@ -228,10 +228,10 @@ index e064d0a..4a8b798 100644
 +    sys.stdout.reconfigure(errors="backslashreplace")  # un nome non UTF-8 si può sempre stampare
      main()
 diff --git a/tools/registro.py b/tools/registro.py
-index f197da9..9087a5d 100644
+index 3fe439cb..4fccfe57 100644
 --- a/tools/registro.py
 +++ b/tools/registro.py
-@@ -73,7 +73,7 @@ def leggi(rel):
+@@ -75,7 +75,7 @@ def leggi(rel):
  
  
  def comando(*a, tempo=60):
@@ -241,7 +241,7 @@ index f197da9..9087a5d 100644
  
  def mediana(v):
 diff --git a/tools/richieste.py b/tools/richieste.py
-index 0c7852b..350a6fc 100644
+index 63912828..2d781acf 100644
 --- a/tools/richieste.py
 +++ b/tools/richieste.py
 @@ -66,7 +66,7 @@ def leggi(progetto, rel):
@@ -254,10 +254,10 @@ index 0c7852b..350a6fc 100644
  
  
 diff --git a/tools/riproponi.py b/tools/riproponi.py
-index d70a591..38ef1c6 100644
+index e7e00665..9782db90 100644
 --- a/tools/riproponi.py
 +++ b/tools/riproponi.py
-@@ -234,7 +234,7 @@ def da_controllare(riga, progetto, oggi=None):
+@@ -251,7 +251,7 @@ def da_controllare(riga, progetto, oggi=None):
      try:
          out = subprocess.run(['git', '-C', progetto, 'log', f'--since={anno}-{int(m[2]):02d}-{int(m[1]):02d} 00:00',
                                '--format=%h %ad %s', '--date=format:%d/%m %H:%M', '-n', '5'] + dove,
@@ -267,7 +267,7 @@ index d70a591..38ef1c6 100644
          out = ''
      return '\n'.join([f'CONTROLLO B{TIPO.search(riga).group(1)} (vale ancora?): commit su {c[1]} dal {m[1]}/{m[2]}'
 diff --git a/tools/scarica-kit.py b/tools/scarica-kit.py
-index b3fe7d1..f561a7d 100644
+index b3fe7d18..f561a7d9 100644
 --- a/tools/scarica-kit.py
 +++ b/tools/scarica-kit.py
 @@ -64,7 +64,8 @@ def numero_di_qui():
@@ -281,12 +281,12 @@ index b3fe7d1..f561a7d 100644
  
  
 diff --git a/tools/test-archivio-messaggi.py b/tools/test-archivio-messaggi.py
-index 8a8c234..dab706e 100644
+index fc4fa9e7..64c652e4 100644
 --- a/tools/test-archivio-messaggi.py
 +++ b/tools/test-archivio-messaggi.py
-@@ -384,4 +384,22 @@ if yaml:
-         controlla(esito2.returncode == 0 and "Archivio già completo" in open(riass).read(),
-                   "L4: rilanciato = niente commit nuovo (archivio già completo)")
+@@ -409,4 +409,22 @@ if yaml:
+             del_progetto(esito2.returncode == 0 and "Archivio già completo" in open(riass).read(),
+                          "L4: rilanciato = niente commit nuovo (archivio già completo)", FILE7, va + " la seconda volta")
  
 +# C24 F3: un byte non UTF-8 nel registro o nel nome di una scorta faceva cadere il recupero, con tutti gli altri messaggi
 +with tempfile.TemporaryDirectory() as t8:
@@ -308,10 +308,10 @@ index 8a8c234..dab706e 100644
 +
  print(f"Archivio dei messaggi: {ok_n} controlli riusciti")
 diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
-index 23940e0..1b17154 100644
+index 1ae16891..9a08818a 100644
 --- a/tools/test-avvio-check.py
 +++ b/tools/test-avvio-check.py
-@@ -457,6 +457,9 @@ with tempfile.TemporaryDirectory() as tmp:
+@@ -495,6 +495,9 @@ with tempfile.TemporaryDirectory() as tmp:
      open(finto, "w").write("for (let i = 0; i < 40; i++) console.log('Mario ha risposto dalla 📌 Bacheca alla B' + i + ': una risposta lunga di prova');\n")
      r = av.risposte_atlante()
      controlla(len(r) < 1800 and "(40," in r and r.endswith("node tools/atlante/risposte.mjs nuove)"), "C518: tante risposte: tagliate col rimando: " + r[-80:])
@@ -321,7 +321,7 @@ index 23940e0..1b17154 100644
      # Kit 57 (K1, rapporto 02 M4): lettura fallita = ATTENZIONE col motivo, mai silenzio
      open(finto, "w").write("console.error('file rotto'); process.exit(1);\n")
      r = av.risposte_atlante()
-@@ -481,6 +484,12 @@ with tempfile.TemporaryDirectory() as tmp:
+@@ -519,6 +522,12 @@ with tempfile.TemporaryDirectory() as tmp:
      open(finto, "w").write("import sys\nprint('🧠 Giri lanciati da Mario: 2 chiusi, 1 con difetti.' if sys.argv[1:] == ['--muto'] else 'no')\n")
      r = av.riga_difetti(av.avvia_difetti())
      controlla(r.startswith("🧠 Giri lanciati da Mario: 2 chiusi, 1 con difetti.") and "consegnati <id>" in r, "C505: riga e chi la prende: " + r)
@@ -335,13 +335,13 @@ index 23940e0..1b17154 100644
      t0 = time.time()
      controlla(av.riga_difetti(av.avvia_difetti(), tetto=1) == "" and time.time() - t0 < 4, "C505: oltre il tetto niente riga, non aspetta")
 diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
-index 16548f2..b06aa56 100644
+index 1b8d4fa0..f7ad9ffc 100644
 --- a/tools/test-domande-chiare.py
 +++ b/tools/test-domande-chiare.py
-@@ -467,4 +467,11 @@ RICEVUTA = "📥 I tuoi 2 messaggi\n\n| Ora | Cosa hai scritto | Esito |\n|---|-
- passa(RICEVUTA + "Il bordo è giusto.", "ricevuta con «apri la pagina»: sono parole sue, niente link da chiedere")
- c, err = stop(RICEVUTA + "Poi apri la pagina delle impostazioni.")
- controlla(c == 2 and "senza collegamento" in err, "… ma nel mio testo il link serve ancora", f"{c} {err}")
+@@ -539,4 +539,11 @@ controlla(c == 2 and "B90" in err, "C24-n: … ma la vecchia Mario non l'ha anco
+ mario_riscrive()
+ c, err = stop_rip("❓ DOMANDE\nDOMANDA B91\n1 · Verde\n2 · Blu\n\n🔁 DOMANDA B90 · una rimasta indietro\n📌 Che colore?\n1 · Sì")
+ controlla(c == 2 and "manca la riga «📌" in err, "C17: con una riproposta accanto, la domanda nuova si controlla lo stesso", f"{c} {err}")
 +# C24 F3: progetto in una cartella col nome non UTF-8: la memoria delle domande non si trovava, in silenzio
 +strano = os.path.join(TMP, os.fsdecode(b"caff\xe8"))
 +subprocess.run(["git", "init", "-q", strano], check=True)
@@ -351,7 +351,7 @@ index 16548f2..b06aa56 100644
 +controlla(r.stdout.strip() == ascii(os.path.join(os.path.realpath(strano), ".git")), "F3: cartella col nome non UTF-8", r.stdout + r.stderr)
  print(f"OK domande-chiare: {ok_n} controlli")
 diff --git a/tools/test-fine-turno.py b/tools/test-fine-turno.py
-index 2c45059..1bb31c0 100644
+index bfaad676..dac692f9 100644
 --- a/tools/test-fine-turno.py
 +++ b/tools/test-fine-turno.py
 @@ -2,7 +2,7 @@
@@ -363,8 +363,8 @@ index 2c45059..1bb31c0 100644
  
  QUI = os.path.dirname(os.path.abspath(__file__))
  ok_n = 0
-@@ -292,4 +292,13 @@ controlla("TITOLO (set_session_title): 📗 🧩 Prova r1 · lavoro" in out, "ni
- os.remove(RIVISTA)
+@@ -321,4 +321,13 @@ c, out, err = lancia(titolo="📒 🧩 Prova r1 ❓1 · lavoro")
+ controlla("TITOLO (set_session_title): 📗 🧩 Prova r1 · lavoro" in out, "niente aspetta più Mario: titolo verde", out + err)
  c, out, err = lancia(titolo="🔴 🧩 Prova r1 · chiusa")
  controlla("TITOLO" not in out, "chat chiusa: niente titolo", out + err)
 +# C24 F3: ramo col nome non UTF-8 già su GitHub: diceva «il ramo «» non è su GitHub»
@@ -378,10 +378,10 @@ index 2c45059..1bb31c0 100644
 +controlla("ramo" not in manca, "F3: ramo col nome non UTF-8 salvato: niente falso allarme", ascii(manca))
  print(f"OK fine-turno: {ok_n} controlli")
 diff --git a/tools/test-giri-fermi.py b/tools/test-giri-fermi.py
-index 19d281d..c0d7fcc 100644
+index 91d7fbf5..899151d6 100644
 --- a/tools/test-giri-fermi.py
 +++ b/tools/test-giri-fermi.py
-@@ -142,6 +142,21 @@ att = gf.attesi_da([('a', 'b', fa(600))], finti, RAMO, tocca_vivo, lambda c: 'ho
+@@ -169,6 +169,21 @@ att = gf.attesi_da([('a', 'b', fa(600))], finti, RAMO, tocca_vivo, lambda c: 'ho
  prova('attesi: parole simili al segno non saltano niente', att == {'prove-vivo.yml': ('b', fa(600))}, str(att))
  prova('messaggio di un commit che git non conosce: vuoto, il giro resta atteso',
        gf.messaggio_di('f' * 40) == '' and not gf.saltato(''))
@@ -400,14 +400,14 @@ index 19d281d..c0d7fcc 100644
 +        letto = repr(e)
 +    os.chdir(qui)
 +    prova('messaggio di commit non UTF-8: il segno si vede lo stesso', letto.startswith('caff\ufffd') and gf.saltato(letto), ascii(letto))
- for nome, i in veri.items():  # coi flussi veri: il primo file d'innesco di ognuno lo fa attendere
-     if i['push'] and i['rami'] and i['percorsi'] and '*' not in i['rami'][0] + i['percorsi'][0]:
-         att = gf.attesi_da([('a', 'b', fa(60))], veri, i['rami'][0], lambda p, d, f=i['percorsi'][0]: [f, 'docs/nota.md'])
+ 
+ # 6 · il giudizio
+ prova('zombie di due ore: ignorato', stati([giro(1, 'queued', 7200)], attesi={}, tutti=True) == [])
 diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
-index c029458..f99e236 100644
+index 729de772..8f07901f 100644
 --- a/tools/test-kit-check.py
 +++ b/tools/test-kit-check.py
-@@ -328,6 +328,12 @@ try:
+@@ -315,6 +315,12 @@ try:
          scrivi(nella, ".claude/hooks/nuovo.py", "print(1)\n")
          u = riga(nella)
          controlla("CASA: 1 file fuori dai due elenchi (il robot non pubblica): .claude/hooks/nuovo.py" in u, "K11 caso 8: hook fuori", u)
@@ -419,12 +419,12 @@ index c029458..f99e236 100644
 +        os.remove(strano)
          scrivi(nella, "casa/fuori-dal-kit.txt", "tools/manifesto-kit.py\n.claude/hooks/nuovo.py\n")
          controlla("CASA:" not in riga(nella), "K11 caso 8b: messo in un elenco → silenzio", riga(nella))
-         scrivi(nella, "casa/elenco.txt", "uguale  docs/kit-progetto/VERSIONE\nuguale  tools/manca.py\n")
+         scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(22, "22/10/2026"))
 diff --git a/tools/test-nota-turno.py b/tools/test-nota-turno.py
-index e8c39c5..8ed3327 100644
+index 56f89acb..6b5d8a17 100644
 --- a/tools/test-nota-turno.py
 +++ b/tools/test-nota-turno.py
-@@ -255,4 +255,12 @@ controlla(any("nota-turno.py" in h["command"] and "inizio" in h["command"] for b
+@@ -166,4 +166,12 @@ controlla(any("nota-turno.py" in h["command"] and "inizio" in h["command"] for b
            "accesa in .claude/settings.json (UserPromptSubmit)")
  controlla(any("nota-turno.py" in h["command"] and "stop" in h["command"] for b in S["hooks"]["Stop"] for h in b["hooks"]),
            "… e allo Stop")
@@ -438,10 +438,10 @@ index e8c39c5..8ed3327 100644
 +controlla(nota == os.path.join(os.path.realpath(strano), ".git", "note-turno.json"), "F3: cartella col nome non UTF-8", ascii(nota))
  print(f"OK nota-turno: {ok_n} controlli")
 diff --git a/tools/test-numero-scheda.py b/tools/test-numero-scheda.py
-index 1089dfb..6fd98b2 100644
+index 454e372a..ea6302a7 100644
 --- a/tools/test-numero-scheda.py
 +++ b/tools/test-numero-scheda.py
-@@ -150,6 +150,11 @@ def due_chat(passi):
+@@ -152,6 +152,11 @@ def due_chat(passi):
                  git(cartella, 'commit', '-q', '-m', 'scorta')
                  git(cartella, 'push', '-q', 'origin', f'HEAD:refs/heads/scorta-principale-20261223-{sessione.split("_")[1][:12]}/ramo')
                  git(cartella, 'reset', '-q', '--soft', 'HEAD~1')
@@ -453,7 +453,7 @@ index 1089dfb..6fd98b2 100644
              elif azione == 'stacca':
                  git(cartella, 'remote', 'set-url', 'origin', os.path.join(base, 'non-esiste.git'))
          return esiti
-@@ -164,6 +169,8 @@ controlla([n for n, _ in e] == ['B6', 'B6', 'B7'] and 'B6' in e[2][1] and not e[
+@@ -166,6 +171,8 @@ controlla([n for n, _ in e] == ['B6', 'B6', 'B7'] and 'B6' in e[2][1] and not e[
  # C21 (giro del kit, 23/12): il numero di UNO è solo nella sua scorta, non ancora nel ramo
  e = due_chat([('UNO', 'prendi'), ('UNO', 'scorta'), ('DUE', 'prendi'), ('UNO', 'prendi')])
  controlla([n for n, _ in e] == ['B6', 'B7', 'B7'] and not any(a for _, a in e[:3]), f'C21: numero preso, solo nella scorta → DUE prende il dopo · {e}')
@@ -463,7 +463,7 @@ index 1089dfb..6fd98b2 100644
  controlla(e[0][0] == 'B6' and 'rete' in e[0][1], f'L5: senza rete il numero arriva lo stesso, con una riga che lo dice · {e}')
  e = due_chat([('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi')])
 diff --git a/tools/test-nuova-regola.py b/tools/test-nuova-regola.py
-index 2ba5be3..eb7d65a 100644
+index 2ba5be34..eb7d65a7 100644
 --- a/tools/test-nuova-regola.py
 +++ b/tools/test-nuova-regola.py
 @@ -85,5 +85,13 @@ with tempfile.TemporaryDirectory() as c:
@@ -481,7 +481,7 @@ index 2ba5be3..eb7d65a 100644
  
  print(f"OK: {ok_n} controlli di cerca-regola e pulizia-kit")
 diff --git a/tools/test-prevolo.py b/tools/test-prevolo.py
-index ad2d560..cfe94ca 100644
+index 69dd0ba8..b42bcabb 100644
 --- a/tools/test-prevolo.py
 +++ b/tools/test-prevolo.py
 @@ -2,7 +2,7 @@
@@ -493,7 +493,7 @@ index ad2d560..cfe94ca 100644
  
  QUI = os.path.dirname(os.path.abspath(__file__))
  RADICE = os.path.dirname(QUI)
-@@ -241,4 +241,12 @@ c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--progetto", P, "--regi
+@@ -248,4 +248,12 @@ c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--progetto", P, "--regi
  controlla(c == 1 and "domande-chiare:" in out, "messaggio nuovo dopo il blocco: di nuovo primo giro", out + err)
  controlla(impronta(P) == PRIMA, "stato del progetto identico anche dopo le prove della trappola 7")
  
@@ -507,10 +507,10 @@ index ad2d560..cfe94ca 100644
 +
  print(f"ok {ok_n} controlli · ERRORI: 0")
 diff --git a/tools/test-pulisci-scorte.py b/tools/test-pulisci-scorte.py
-index 3c34177..b00a71f 100644
+index f622c5c4..a308cccf 100644
 --- a/tools/test-pulisci-scorte.py
 +++ b/tools/test-pulisci-scorte.py
-@@ -270,4 +270,38 @@ with tempfile.TemporaryDirectory() as tmp:
+@@ -279,4 +279,38 @@ with tempfile.TemporaryDirectory() as tmp:
      controlla("già nel ramo (o col solo commit automatico): 2;" in out,
                "dopo --consumo le 2 scorte chiuse col solo consumo sono «già nel ramo»: " + out[:220])
  
@@ -550,13 +550,13 @@ index 3c34177..b00a71f 100644
 +
  print(f"Pulisci scorte: {ok_n} controlli riusciti")
 diff --git a/tools/test-registro.py b/tools/test-registro.py
-index c98617f..996d569 100644
+index ddf6c549..864c4b0d 100644
 --- a/tools/test-registro.py
 +++ b/tools/test-registro.py
-@@ -570,4 +570,21 @@ p6 = porta_run("--da", "2026-12-10T00:00")
- controlla(p6.returncode == 2 and "senza --da" in p6.stderr, "A4: `porta` con una finestra → uscita 2", p6.stderr[-200:])
- shutil.rmtree(PA4, ignore_errors=True)
- shutil.rmtree(PB4, ignore_errors=True)
+@@ -835,4 +835,21 @@ for nome, vero, falso, atteso in (
+     controlla(avuto == guasto and atteso(rg)[0] != guasto, "C25 morde: " + nome, (avuto, atteso(rg)[0]))
+ shutil.rmtree(PC, ignore_errors=True)
+ shutil.rmtree(PD, ignore_errors=True)
 +# C24 F3: un messaggio di commit non UTF-8 faceva cadere i conti del repo
 +with tempfile.TemporaryDirectory() as t3:
 +    subprocess.run(["git", "init", "-q", t3], check=True)
@@ -576,10 +576,10 @@ index c98617f..996d569 100644
 +    controlla(conti == (1, 1), "F3: messaggio di commit non UTF-8: i conti ci sono", conti)
  print(f"ok {ok_n} controlli · ERRORI: 0")
 diff --git a/tools/test-richieste.py b/tools/test-richieste.py
-index 3db99a2..df1c642 100644
+index 1d5b2174..7bc06eb5 100644
 --- a/tools/test-richieste.py
 +++ b/tools/test-richieste.py
-@@ -323,5 +323,12 @@ c, u = r("riga", "2026-12-23 00:00", "niente", "mezzanotte dopo", "prova del tes
+@@ -278,5 +278,12 @@ c, u = r("riga", "2026-12-23 00:00", "niente", "mezzanotte dopo", "prova del tes
  controlla(c == 0 and "(archiviato alle 23:59)" in u, "a cavallo di mezzanotte, dall'altra parte, con la data intera", u)
  c, u = r("righe", entrata="22/12 11:19 | niente | un minuto prima | prova del test\n22/12 11:29 | niente | primo | prova del test\n")
  controlla(c == 0 and "(archiviato alle 11:20)" in u and "11:29" not in u and "2 scritte" in u, "tante righe insieme: dice solo quelle con l'ora diversa", u)
@@ -593,10 +593,10 @@ index 3db99a2..df1c642 100644
  shutil.rmtree(T, ignore_errors=True)
  print(f"OK richieste: {n[0]} controlli")
 diff --git a/tools/test-riproponi.py b/tools/test-riproponi.py
-index d793ed5..d3b490e 100644
+index e160e1c1..7d7b3f9e 100644
 --- a/tools/test-riproponi.py
 +++ b/tools/test-riproponi.py
-@@ -132,6 +132,15 @@ controlla("CONTROLLO B90" in txt and "regola nuova già scritta" in txt and "Nel
+@@ -148,6 +148,15 @@ controlla("CONTROLLO B90" in txt and "regola nuova già scritta" in txt and "Nel
            and "C17-prova.md" in txt, "controllo di validità: commit di oggi (anche di prima dell'ora di adesso) sul diario", txt)
  controlla("ieri sera" not in txt, "commit di prima della data della riga: non conta", txt)
  controlla("(nessuno)" in rip.da_controllare(riga_c.replace("C17", "C99"), G), "nessun commit sul lavoro: (nessuno)")
@@ -613,18 +613,17 @@ index d793ed5..d3b490e 100644
  c, out, err = lancia("--guarda")
  controlla("CONTROLLO B" in err and "CONTROLLO" not in out, "il controllo va su stderr, mai nel blocco per Mario", err)
 diff --git a/tools/test-scarica-kit.py b/tools/test-scarica-kit.py
-index f445d14..34ad8bb 100644
+index 26e59840..ee8d71af 100644
 --- a/tools/test-scarica-kit.py
 +++ b/tools/test-scarica-kit.py
-@@ -119,6 +119,11 @@ with tempfile.TemporaryDirectory() as base:
-                                                      "pubblicata.json", "IMPRONTE.txt"]),
-               "4 --cambiati: i 2 file diversi (più il modello), manifesto, puntatore, IMPRONTE", f"{out} {contenuto(dove) if os.path.isdir(dove) else ''}")
- 
+@@ -133,6 +133,10 @@ with tempfile.TemporaryDirectory() as base:
+     scrivi(fuori, "file", "mio\n")
+     c, out = esegui(qui, url, "--cambiati", "--cartella", un_file)
+     controlla(c == 1 and "non è vuota" in out and os.path.isfile(un_file), "16 al posto della cartella c'è un file: si ferma", out)
 +    strana, dove3 = os.path.join(base, os.fsdecode(b"caff\xe8")), os.path.join(fuori, "k-f3")
 +    os.rename(progetto(base), strana)  # C24 F3
 +    c, out = esegui(strana, url, "--cambiati", "--cartella", dove3)
 +    controlla(c == 0 and "3 file cambiati" in out, "F3: progetto in una cartella col nome non UTF-8: scarica, non dà la colpa alla rete", out)
-+
+ 
      m8 = os.path.join(dove, "CLAUDE.md")
      controlla(os.path.exists(m8) and open(m8, encoding="utf-8").read() == MODELLO[2],
-               "8 il modello arriva col testo puro, coi segnaposto", dove)

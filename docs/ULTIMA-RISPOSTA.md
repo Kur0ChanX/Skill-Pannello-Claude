@@ -1,7 +1,7 @@
-# Ultima risposta di Claude (24/12/2026 19:24 ora italiana)
+# Ultima risposta di Claude (24/12/2026 23:07 ora italiana)
 
-«Sessioni PROVA» è caricata in questa chat: puoi guardarla dal PC. Il buco serio dei controlli è chiuso in una copia, esce col Kit 129. Vado avanti con le altre 22 prove.
+Col computer molto carico il giro delle prove era ancora rosso, quasi sempre solo per lentezza: ho rifatto la correzione, e manca il giro lungo che lo conferma.
 
-📮 Domande aperte: 3 · quando mi fermo: B468, B463, B432
+📮 Domande aperte: 5 · quando mi fermo: B470, B469, B468, B463, B432
 
 ⚙️ Motore: resta com'è
