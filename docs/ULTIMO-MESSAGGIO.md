@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (24/12/2026 17:03 ora italiana)
+# Ultimo messaggio di Mario (24/12/2026 18:52 ora italiana)
 
-Se vuoi usano un aiutante.
+(foto o file senza parole)
