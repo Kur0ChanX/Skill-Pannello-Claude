@@ -2,19 +2,19 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-24",
-"turni": 49,
-"peso": 18066737,
-"uscita": 1020724,
+"turni": 54,
+"peso": 21493599,
+"uscita": 1166133,
 "contesto_max": 299602,
 "anomalie": [
 "46k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
-"aiutanti": 16,
-"strumenti": 626,
+"aiutanti": 20,
+"strumenti": 782,
 "motori": {
 "fable": 16361794,
-"opus": 1704943
+"opus": 5131805
 },
 "bilancia": 2,
 "grezzi": {
@@ -26,17 +26,17 @@
 952165
 ],
 "opus": [
-106,
-9529101,
-327305,
+318,
+30504025,
+808995,
 0,
-68559
+213968
 ]
 },
-"costo": 94.5633,
-"costo_fredde": 10.4391,
-"memoria_scaduta": 11,
-"ricreati": 727310,
+"costo": 105.5208,
+"costo_fredde": 11.5088,
+"memoria_scaduta": 13,
+"ricreati": 861024,
 "fredde": [
 [
 102,
@@ -92,12 +92,22 @@
 114,
 0,
 0
+],
+[
+108,
+0,
+0
+],
+[
+102,
+0,
+0
 ]
 ],
 "blocchi": {
 "SessionStart 7 · tempo scaduto": 3,
 "SessionStart 8 · tempo scaduto": 5,
-"Stop": 5
+"Stop": 6
 },
 "esempi_blocchi": {
 "SessionStart 7 · tempo scaduto": [
@@ -111,9 +121,9 @@
 "08:52"
 ],
 "Stop": [
-"07:22 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 23/12 · «prova se si possono aggiungere tutte quelle prove nei giri» · in coda. La domanda ",
 "08:31 · Modo «da solo» al tetto (ora di fine 08:20): il modo si ferma qui. Scrivi a Mario UNA riga (perché ti fermi; per riprendere basta «continua da solo») e mandagli una notifica (PushNotification); niente",
-"08:31 · Modo «da solo» al tetto (ora di fine 08:20): il modo si ferma qui. Scrivi a Mario UNA riga (perché ti fermi; per riprendere basta «continua da solo») e mandagli una notifica (PushNotification); niente"
+"08:31 · Modo «da solo» al tetto (ora di fine 08:20): il modo si ferma qui. Scrivi a Mario UNA riga (perché ti fermi; per riprendere basta «continua da solo») e mandagli una notifica (PushNotification); niente",
+"11:02 · Modo «da solo»: la domanda va PER ULTIMA (Mario 22/12) e nel piano c'è ancora una voce da fare senza di lui: 24/12 · «aggiungi 2 agenti opus extra per aiutarti» · a metà. La domanda resta scritta in «"
 ]
 },
 "fable_leggeri": 5
