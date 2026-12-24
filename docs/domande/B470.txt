@@ -1,0 +1,8 @@
+❓ DOMANDE
+DOMANDA B470
+📌 Di cosa parliamo: `main` è il ramo pubblicato di questo progetto su GitHub, da cui partono il pannello Sessioni e un file che gli ambienti lanciano prima di ogni chat. Il 24/12 un'altra chat ci ha scritto sopra direttamente e ha rimesso versioni vecchie. L'ho corretto e la causa è tolta, ma GitHub lo lascerebbe rifare. Serve una regola di GitHub: su `main` si entra solo con una PR (una richiesta di modifica che si può guardare prima di unirla). Il tuo lavoro nelle chat resta uguale.
+
+Mettiamo questa regola su `main`?
+1 · Sì: ti do i passi, pochi minuti dal telefono, poi controllo io che sia giusta (consiglio)
+2 · No: resta com'è, protetto solo da cancellazioni e push forzati
+💡 Consiglio: la 1, perché vale per ogni chat, anche di altri progetti o col kit vecchio. Può metterla solo il proprietario, dal sito.
