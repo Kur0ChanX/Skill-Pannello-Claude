@@ -58,4 +58,9 @@ Un cambio alla volta, e nessun controllo nuovo finché il rilavoro non scende. F
 ## P1 · stato
 - 24/12: PROPOSTA PRONTA, non nel ramo: `proposte/in-attesa/2026-12-24-C25-bilancio.md` e `.patch`; rapporto e verifica mia in `archivio/C24/rapporti/40-bilancio-pagella-rapporto.md`. Aperto: fonte per «uscite» e «kit annullati» (oggi «nessun dato»); la pagella va lanciata sempre di lunedì; tempo 8-9 s.
 
-PROSSIMO PASSO: alla fermata le tre domande a Mario più il sì a P1 (va col kit dopo il 126, insieme alle altre proposte); poi il giro completo con la patch, e P4 (prova del senza) solo col suo sì.
+## Risposta di Mario (24/12 08:37, B453 = 1, parole intere: «453 1 ottimizziamo meglio 3 settimane è ecessivo correggiamo tutto»)
+- Sì a: bilancio del lunedì, freno dopo due settimane «caos», prova del senza nell'ordine scritto. Esaminatore: non dopo tre settimane, la pagella dice quando è ora di decidere.
+- Usciti col Kit 127 (24/12 12:03): bilancio (`tools/registro.py pagella`), freno (`avvio-check.py`), avviso «da solo» corto (primo passo della prova del senza).
+- P2, P3 e P6 non erano nella domanda: prima di farli serve il suo sì.
+
+PROSSIMO PASSO: lunedì 28/12 la pagella col bilancio (la settimana W52 è del 22/12: «confronto debole»). Dal 31/12, una settimana dopo l'avviso «da solo» corto: guardare i 5 numeri; se non peggiorano, spegnere «File nuovo in docs/» per una settimana, poi «Secondo sguardo». P2 aspetta.
