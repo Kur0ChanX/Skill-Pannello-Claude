@@ -1,11 +1,11 @@
-# Ultima risposta di Claude (23/12/2026 23:50 ora italiana)
+# Ultima risposta di Claude (24/12/2026 01:30 ora italiana)
 
-✅ FATTO
-- **Le due proposte rimaste indietro sono riallineate**: stesso contenuto, righe rimesse al posto giusto. Tutte e 9 ora entrano una sopra l'altra.
-- **Provato il Kit 126 tutto insieme: 109 prove verdi su 113.** Le 4 rosse hanno ognuna la sua causa provata, e ho già deciso come correggerle.
-- Tutto salvato su GitHub. Nel kit non è entrato niente.
+Ho capito: vuoi che il kit si esamini, si corregga e si migliori da solo nel tempo, senza appesantirsi e senza sprecare token mentre lavora in autonomia.
 
-───
+💡 PARERE
 
-⚠️ ATTENZIONE
-- **Una prova del kit è rossa ogni sera dalle 23:20 a mezzanotte**, anche nel kit di oggi. Usa l'orologio vero, e a quell'ora il suo conto cade nel giorno dopo. Il «113 su 113» del Kit 125 l'avevo misurato prima delle …
+**Sì, è possibile. E la parte migliore costa zero token, perché la fanno i programmi, non il modello.**
+
+Stanotte ho avuto la prova di cosa manca davvero:
+- I miei tre errori (la stima «5-13 giorni», la proposta contata pronta, il «113 su 113» misurato all'ora sbagliata) erano **già vietati da una regola**. Altre regole o altre domande generiche non li avrebbero fermati.
+- I tre difetti del kit trovati per caso (prova rossa di …
