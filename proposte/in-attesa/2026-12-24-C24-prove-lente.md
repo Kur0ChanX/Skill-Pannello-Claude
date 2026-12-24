@@ -1,3 +1,5 @@
+> ⛔ **NON APPLICARE** (25/12 00:37): giro sotto carico ancora rosso, 111 verdi su 118 (`archivio/C24/rapporti/81-giro-sotto-carico.md`). Strada nuova: contare il lavoro del processore, non l'orologio.
+
 # C24-d · Una prova lenta non è una prova rossa (Kit 130)
 
 **Patch**: `2026-12-24-C24-prove-lente.patch` (`tools/tutte-le-prove.py`, la sua prova e `tools/test-prove-nel-finto.py`; non tocca la guardia; entra SOPRA il 129, da sola sul ramo no).
