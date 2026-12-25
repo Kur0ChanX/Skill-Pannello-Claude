@@ -2,34 +2,36 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-25",
-"turni": 23,
-"peso": 7247690,
-"uscita": 256766,
+"turni": 27,
+"peso": 8411356,
+"uscita": 302086,
 "contesto_max": 299502,
 "anomalie": [
 "26k token scritti in un turno",
-"stesso comando 4+ volte (ReadNotifications): giro a vuoto"
+"stesso comando 4+ volte (ReadNotifications): giro a vuoto",
+"avvio pesante: 240k token dopo le letture d'avvio (tetto 130k)",
+"avvio pesante: 298k token dopo le letture d'avvio (tetto 130k)"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 1,
-"strumenti": 344,
+"strumenti": 395,
 "motori": {
-"opus": 7247690
+"opus": 8411356
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-471,
-47495596,
-971063,
+529,
+54279722,
+1177939,
 0,
-256766
+302086
 ]
 },
-"costo": 22.4049,
-"costo_fredde": 2.4913,
-"memoria_scaduta": 4,
-"ricreati": 311407,
+"costo": 26.3235,
+"costo_fredde": 3.0621,
+"memoria_scaduta": 5,
+"ricreati": 382752,
 "fredde": [
 [
 111,
@@ -50,6 +52,11 @@
 129,
 0,
 0
+],
+[
+109,
+0,
+0
 ]
 ],
 "blocchi": {
@@ -62,6 +69,19 @@
 ],
 "Stop 17 · There are 3 unpushed commit(s)": [
 "01:18 · There are 3 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+]
+},
+"avvio": {
+"peso": 642102,
+"costo": 2.0489708,
+"chiamate": 17,
+"contesto": 240822,
+"grezzi": [
+30,
+3924594,
+88494,
+0,
+27799
 ]
 }
 }
