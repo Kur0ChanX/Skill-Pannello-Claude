@@ -1,0 +1,1043 @@
+{
+ "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse.",
+ "adesso": {
+  "lavoro": "Cerco perché alcune prove del kit diventano rosse una volta ogni tanto.",
+  "perche": "Finché non lo so, un rosso falso può fermare un'uscita buona.",
+  "voci": [
+   "C24-ym",
+   "C24-yn",
+   "C24"
+  ]
+ },
+ "aspetta": [
+  {
+   "t": "Vuoi un link fisso per questa pagina?",
+   "r": "Domanda B494: rispondi 1 o 2.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Apri sempre lo stesso indirizzo e trovi la pagina aggiornata, invece di un file nuovo ogni volta."
+    ],
+    [
+     "Come si fa",
+     "Scrivi «B494 1» per il sì o «B494 2» per il no, nella chat Casa del Kit."
+    ]
+   ],
+   "voci": [
+    "B494"
+   ]
+  },
+  {
+   "t": "Posso salvare gli appunti su GitHub?",
+   "r": "Domanda B495: rispondi 1 o 2.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "L'ultimo invio è stato negato. Finché resta così, appunti e pagina nuova vivono solo nel computer di questa chat."
+    ],
+    [
+     "Come si fa",
+     "Scrivi «B495 1» per il sì o «B495 2» per il no, nella chat Casa del Kit."
+    ]
+   ],
+   "voci": [
+    "B495"
+   ]
+  },
+  {
+   "t": "Rispondi a Parigi in tasca",
+   "r": "Le basta un numero: 1, 2 o 3.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "È ferma al Kit 76: senza risposta non riceve nessuna correzione nuova."
+    ],
+    [
+     "Come si fa",
+     "Apri [la chat di Parigi in tasca](https://claude.ai/code/session_01WTjqUuQ1QSLtauWfhATxLe) e rispondi alla domanda in fondo."
+    ]
+   ],
+   "voci": [
+    "C24-xa"
+   ]
+  },
+  {
+   "t": "Sblocca EdilCannas",
+   "r": "È ferma su un permesso da approvare.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Finché non rispondi resta ferma, e il kit lì non si finisce di installare."
+    ],
+    [
+     "Come si fa",
+     "Apri [la chat di EdilCannas](https://claude.ai/code/session_01WTjqUtH2BKCcFUjVEamSaA), leggi il riquadro e scegli. Se non ti convince, mandami la foto."
+    ]
+   ],
+   "voci": [
+    "C24-xa",
+    "B432"
+   ]
+  },
+  {
+   "t": "Dai il sì in RVC",
+   "r": "Il kit chiede l'ok per un file delicato.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "È la guardia che blocca i comandi pericolosi: senza il tuo sì resta quella vecchia."
+    ],
+    [
+     "Come si fa",
+     "Apri [RVC Main](https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG) e rispondi alla domanda B487."
+    ]
+   ],
+   "voci": [
+    "C24-xa"
+   ]
+  },
+  {
+   "t": "Dai il sì in Jona",
+   "r": "Stessa cosa di RVC.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Finisce di installare il kit in Jona Ordini."
+    ],
+    [
+     "Come si fa",
+     "Apri [Jona Main](https://claude.ai/code/session_01WTjqUu6yDpB9YoZBkWUzez) e rispondi alla domanda B66."
+    ]
+   ],
+   "voci": [
+    "C24-xa"
+   ]
+  },
+  {
+   "t": "Togli la chiave vecchia da Disneyland",
+   "r": "Impedisce al kit nuovo di arrivare.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Con la chiave vecchia il progetto cerca il kit con un accesso che non vale più."
+    ],
+    [
+     "Come si fa",
+     "Apri [la chat di Disneyland](https://claude.ai/code/session_01WTjqUtN2ZoLeC6itKWoqCh): i passi sono nella sua domanda B73. Finito, scrivi «fatto» lì."
+    ]
+   ],
+   "voci": [
+    "C24-xa",
+    "B488"
+   ]
+  },
+  {
+   "t": "Proteggi il ramo principale su GitHub",
+   "r": "Una regola da accendere una volta sola.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Il 24 dicembre una chat ha scritto per sbaglio sul ramo principale. Con la regola non può più succedere."
+    ],
+    [
+     "Come si fa",
+     "La pagina è [Rules su GitHub](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules). Scrivimi «passi B470» e te li ridò uno alla volta. Se l'hai già accesa scrivi «fatto» e la controllo io."
+    ]
+   ],
+   "voci": [
+    "B470"
+   ]
+  },
+  {
+   "t": "Manda le ultime prove in RVC",
+   "r": "Ne restano due principali.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Si vede se il kit regge nel lavoro vero, non solo nelle prove automatiche."
+    ],
+    [
+     "Come si fa",
+     "Scrivi «prove» nella chat Casa del Kit: ti ridò i messaggi pronti."
+    ]
+   ],
+   "voci": [
+    "B463",
+    "C24-q",
+    "C24-zq"
+   ]
+  },
+  {
+   "t": "Carica il plugin di prova",
+   "r": "Solo dal computer, senza fretta.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Per sapere se il kit può viaggiare come plugin. Non ferma nessun lavoro."
+    ],
+    [
+     "Come si fa",
+     "Quando sei al PC scrivimi «passi B25»: ti ridò il file e i passi per [la pagina dei plugin](https://claude.ai/customize/plugins)."
+    ]
+   ],
+   "voci": [
+    "B25"
+   ]
+  }
+ ],
+ "progetti": [
+  [
+   "Pronti in Tavola",
+   "130",
+   "ok",
+   "A posto",
+   "25/12"
+  ],
+  [
+   "Stato Avanzamento",
+   "130",
+   "ok",
+   "A posto",
+   "25/12"
+  ],
+  [
+   "RVC",
+   "129",
+   "te",
+   "Aspetta il tuo sì",
+   "25/12"
+  ],
+  [
+   "Jona Ordini",
+   "129",
+   "te",
+   "Aspetta il tuo sì",
+   "25/12"
+  ],
+  [
+   "EdilCannas",
+   "129",
+   "te",
+   "Aspetta un permesso",
+   "25/12"
+  ],
+  [
+   "Guida Disneyland",
+   "76",
+   "te",
+   "Chiave da togliere",
+   "25/12"
+  ],
+  [
+   "Parigi in tasca",
+   "76",
+   "te",
+   "Aspetta un numero",
+   "25/12"
+  ],
+  [
+   "SPA Sensorial",
+   "?",
+   "no",
+   "Non ha ancora risposto",
+   "25/12"
+  ],
+  [
+   "BDS",
+   "?",
+   "no",
+   "Chat non trovata",
+   "25/12"
+  ]
+ ],
+ "fa": [
+  {
+   "g": "Memoria",
+   "r": "Non perde il lavoro né il filo.",
+   "v": [
+    {
+     "t": "Salva il lavoro",
+     "r": "Una copia su GitHub dopo ogni pezzo finito.",
+     "s": "ok",
+     "d": [
+      [
+       "In pratica",
+       "Anche durante il lavoro un controllo mette da parte una copia di scorta."
+      ],
+      [
+       "Limite",
+       "Un comando che gira in quel momento si perde e va rilanciato."
+      ]
+     ],
+     "voci": []
+    },
+    {
+     "t": "Continua sempre la stessa chat",
+     "r": "Quando è piena si riassume da sola.",
+     "s": "ok",
+     "d": [
+      [
+       "In pratica",
+       "Dopo il riassunto un programma le rimette accanto le tue ultime parole esatte e il punto preciso."
+      ],
+      [
+       "Limite",
+       "Un dettaglio piccolo può sparire: Claude deve cercarlo, non inventarlo."
+      ]
+     ],
+     "voci": []
+    },
+    {
+     "t": "Tiene il conto delle tue richieste",
+     "r": "Ogni messaggio ha un esito scritto.",
+     "s": "meta",
+     "d": [
+      [
+       "In pratica",
+       "Fatta, a metà, in coda o in attesa di te. Scrivi «aperte» in una chat e vedi l'elenco."
+      ],
+      [
+       "Cosa manca",
+       "Alcune righe vecchie dicono ancora «aspetta te» anche se sono risolte."
+      ]
+     ],
+     "voci": [
+      "C16-d"
+     ]
+    }
+   ]
+  },
+  {
+   "g": "Sicurezza",
+   "r": "Ferma gli errori prima che facciano danni.",
+   "v": [
+    {
+     "t": "Blocca i comandi pericolosi",
+     "r": "Niente cancellazioni in massa.",
+     "s": "ok",
+     "d": [
+      [
+       "In pratica",
+       "Una guardia legge ogni comando prima che parta, anche se è nascosto dentro uno più lungo."
+      ],
+      [
+       "Limite",
+       "Ferma quelli che conosce: le cose rischiose te le chiede comunque."
+      ]
+     ],
+     "voci": []
+    },
+    {
+     "t": "Protegge chiavi e password",
+     "r": "Le copre prima che finiscano su GitHub.",
+     "s": "ok",
+     "d": [
+      [
+       "In pratica",
+       "Controlla file, messaggi e salvataggi automatici."
+      ]
+     ],
+     "voci": [
+      "C24-zs"
+     ]
+    },
+    {
+     "t": "Niente «fatto» senza prova",
+     "r": "Codice non provato: lo ferma.",
+     "s": "ok",
+     "d": [
+      [
+       "In pratica",
+       "Se Claude cambia il codice e non lancia una prova, non può scriverti «fatto»."
+      ],
+      [
+       "Limite",
+       "Un tipo di prova non lo riconosce ancora: vedi Problemi."
+      ]
+     ],
+     "voci": []
+    },
+    {
+     "t": "Pubblica solo col verde",
+     "r": "Una prova rossa e non esce niente.",
+     "s": "ok",
+     "d": [
+      [
+       "In pratica",
+       "Prima di ogni uscita gira tutto il gruppo delle prove. Il Kit 132 è uscito con 114 su 114."
+      ]
+     ],
+     "voci": []
+    }
+   ]
+  },
+  {
+   "g": "Con te",
+   "r": "Ti chiede solo quello che serve.",
+   "v": [
+    {
+     "t": "Domande con le scelte",
+     "r": "Numerate, col consiglio. Rispondi col numero.",
+     "s": "ok",
+     "d": [
+      [
+       "In pratica",
+       "Intera una volta al giorno, poi una riga sola."
+      ]
+     ],
+     "voci": [
+      "C24-yj"
+     ]
+    },
+    {
+     "t": "Tiene d'occhio i consumi",
+     "r": "Avvisa se una chat spreca il tuo limite.",
+     "s": "ok",
+     "d": [
+      [
+       "In pratica",
+       "Ogni lunedì confronta la settimana con quella prima."
+      ],
+      [
+       "Da sapere",
+       "Ti dice i numeri: non risparmia da solo."
+      ]
+     ],
+     "voci": [
+      "C25-f"
+     ]
+    }
+   ]
+  },
+  {
+   "g": "Si cura da solo",
+   "r": "Si prova e si aggiorna.",
+   "v": [
+    {
+     "t": "Prova se stesso",
+     "r": "Una chat finta vive una giornata intera.",
+     "s": "meta",
+     "d": [
+      [
+       "In pratica",
+       "Riceve messaggi, fa domande, si riassume e pubblica in una copia del progetto. Si guarda cosa si rompe."
+      ],
+      [
+       "Cosa manca",
+       "Parte solo quando la lancio io: deve partire di notte sul tuo PC."
+      ]
+     ],
+     "voci": [
+      "C21"
+     ]
+    },
+    {
+     "t": "Si aggiorna in ogni progetto",
+     "r": "Installa il kit nuovo e lo prova.",
+     "s": "meta",
+     "d": [
+      [
+       "In pratica",
+       "Se una prova è rossa torna al kit di prima."
+      ],
+      [
+       "Cosa manca",
+       "Cinque progetti sono fermi su una tua risposta: li trovi in Adesso."
+      ]
+     ],
+     "voci": [
+      "C10-k",
+      "C17-f"
+     ]
+    }
+   ]
+  }
+ ],
+ "problemi": [
+  {
+   "t": "Prove rosse a caso",
+   "r": "Rosse una volta, verdi subito dopo.",
+   "s": "grave",
+   "d": [
+    [
+     "Cosa rischi",
+     "Un'uscita buona del kit può fermarsi per niente."
+    ],
+    [
+     "Cosa so",
+     "In due giri uguali è diventata rossa una prova diversa. La seconda per il tempo: più di 170 secondi, col computer occupato anche da un altro mio lavoro."
+    ],
+    [
+     "Cosa manca",
+     "Capire se il tempo spiega anche la prima. Memoria, ora e carico normale li ho già esclusi."
+    ]
+   ],
+   "voci": [
+    "C24-ym"
+   ]
+  },
+  {
+   "t": "Ripartire dopo un riassunto costa",
+   "r": "Circa 104 mila token ogni volta.",
+   "s": "grave",
+   "d": [
+    [
+     "Cosa sono i token",
+     "I pezzetti di testo che Claude legge e scrive: consumano il tuo limite della settimana."
+    ],
+    [
+     "Cosa vedi tu",
+     "Il limite scende più in fretta nelle chat lunghe."
+    ],
+    [
+     "A che punto",
+     "Misurato il 25 dicembre. La cura è il «Kit leggero», in Piano."
+    ]
+   ],
+   "voci": [
+    "C8"
+   ]
+  },
+  {
+   "t": "Avvio vicino al tempo massimo",
+   "r": "Un controllo impiega 26 secondi su 30.",
+   "s": "medio",
+   "d": [
+    [
+     "Cosa rischi",
+     "Se supera il limite viene fermato, e il suo avviso si perde senza dirlo."
+    ],
+    [
+     "A che punto",
+     "Misurato. Va reso più veloce, poi serve il tuo sì."
+    ]
+   ],
+   "voci": [
+    "C24-i"
+   ]
+  },
+  {
+   "t": "Una richiesta persa può sembrare a posto",
+   "r": "Il controllo guarda solo l'ora.",
+   "s": "medio",
+   "d": [
+    [
+     "Cosa rischi",
+     "Se due richieste hanno la stessa ora, una tolta per sbaglio non si nota."
+    ],
+    [
+     "A che punto",
+     "Causa trovata, correzione pronta da scrivere."
+    ]
+   ],
+   "voci": [
+    "C24-ye"
+   ]
+  },
+  {
+   "t": "Falso allarme sul «fatto» in Jona",
+   "r": "Non riconosce un tipo di prova.",
+   "s": "piccolo",
+   "d": [
+    [
+     "Cosa vedi tu",
+     "La chat viene fermata anche se la prova l'ha fatta."
+    ],
+    [
+     "A che punto",
+     "Causa trovata, correzione pronta da scrivere."
+    ]
+   ],
+   "voci": [
+    "C24-yc"
+   ]
+  },
+  {
+   "t": "Il titolo della chat cambia troppo",
+   "r": "Più di 90 volte in un giorno.",
+   "s": "piccolo",
+   "d": [
+    [
+     "Cosa vedi tu",
+     "Nell'elenco il titolo si muove di continuo."
+    ],
+    [
+     "A che punto",
+     "Più di metà dei cambi tocca solo il segno o il numero: sono quelli da togliere."
+    ]
+   ],
+   "voci": [
+    "C19-g"
+   ]
+  },
+  {
+   "t": "Un numero scritto da solo",
+   "r": "«21» senza altro può non essere capito.",
+   "s": "piccolo",
+   "d": [
+    [
+     "Cosa vedi tu",
+     "Con più domande aperte, la chat può non sapere a quale rispondi."
+    ],
+    [
+     "Intanto",
+     "Scrivi il codice e il numero, per esempio «B470 1»."
+    ]
+   ],
+   "voci": [
+    "C24-n"
+   ]
+  }
+ ],
+ "davedere": [
+  {
+   "t": "Domande e messaggi doppi",
+   "r": "Corretto col Kit 132.",
+   "s": "vedi",
+   "d": [
+    [
+     "Prima",
+     "La stessa domanda tornava intera sotto ogni messaggio."
+    ],
+    [
+     "Come lo vedi",
+     "Intera una volta al giorno, poi una riga."
+    ]
+   ],
+   "voci": [
+    "C24-yd",
+    "C24-n",
+    "C19-f"
+   ]
+  },
+  {
+   "t": "Scrivere mentre la chat lavora",
+   "r": "Corretto col Kit 132.",
+   "s": "vedi",
+   "d": [
+    [
+     "Prima",
+     "A volte Claude si interrompeva a metà."
+    ],
+    [
+     "Come lo vedi",
+     "Finisce il pezzo in mano, poi fa quello che hai scritto."
+    ]
+   ],
+   "voci": [
+    "C24-yf",
+    "C19-e"
+   ]
+  },
+  {
+   "t": "Chat nuova di RVC col kit vecchio",
+   "r": "Corretto col Kit 128.",
+   "s": "vedi",
+   "d": [
+    [
+     "Prima",
+     "Restava su un ramo suo, col kit di giorni prima."
+    ],
+    [
+     "Come lo vedi",
+     "In una chat nuova di RVC scrivi «che kit c'è qui?»."
+    ]
+   ],
+   "voci": [
+    "C24-zc"
+   ]
+  },
+  {
+   "t": "Kit bloccato da un riavvio",
+   "r": "Corretto col Kit 129.",
+   "s": "vedi",
+   "d": [
+    [
+     "Prima",
+     "Se il computer della chat si spegneva durante l'installazione, il kit restava fermo in tutto il progetto."
+    ],
+    [
+     "Come lo vedi",
+     "Riprova da solo. Serve un riavvio vero per esserne certi."
+    ]
+   ],
+   "voci": [
+    "C24-zw"
+   ]
+  },
+  {
+   "t": "Installazione troppo lenta",
+   "r": "Corretto col Kit 130.",
+   "s": "vedi",
+   "d": [
+    [
+     "Prima",
+     "222 secondi su 300: a computer occupato non bastavano."
+    ],
+    [
+     "Adesso",
+     "138 secondi, con le prove lanciate a gruppi."
+    ]
+   ],
+   "voci": [
+    "C24-zy"
+   ]
+  },
+  {
+   "t": "Prove rosse a computer occupato",
+   "r": "Corretto col Kit 130.",
+   "s": "vedi",
+   "d": [
+    [
+     "Prima",
+     "Un altro lavoro pesante bastava a farle fallire."
+    ],
+    [
+     "Adesso",
+     "Provato di proposito con la macchina carica."
+    ]
+   ],
+   "voci": [
+    "C24-d"
+   ]
+  },
+  {
+   "t": "Il silenzio preso per un sì",
+   "r": "Corretto nella pagina delle domande.",
+   "s": "vedi",
+   "d": [
+    [
+     "Prima",
+     "Una scheda senza risposta poteva partire come risposta tua."
+    ],
+    [
+     "Come lo vedi",
+     "Una scheda senza risposta resta aperta."
+    ]
+   ],
+   "voci": [
+    "C16-b"
+   ]
+  },
+  {
+   "t": "Troppi messaggi fra le chat",
+   "r": "Corretto col Kit 130.",
+   "s": "vedi",
+   "d": [
+    [
+     "Prima",
+     "Le tue risposte arrivavano una per una, anche dieci di fila."
+    ],
+    [
+     "Adesso",
+     "Un messaggio solo per chat."
+    ]
+   ],
+   "voci": [
+    "C24-ya"
+   ]
+  },
+  {
+   "t": "Pannello Sessioni ancora in giro",
+   "r": "Tolto col Kit 130.",
+   "s": "vedi",
+   "d": [
+    [
+     "Come lo vedi",
+     "In una chat nuova dal PC non c'è più la colonna «Sessioni»."
+    ]
+   ],
+   "voci": [
+    "C20-d"
+   ]
+  }
+ ],
+ "piano": [
+  {
+   "g": "Prossima versione",
+   "n": "Kit 133",
+   "r": "Esce solo col tuo sì.",
+   "v": [
+    {
+     "t": "Avvio più veloce",
+     "r": "Nessun avviso perso per il tempo.",
+     "s": "",
+     "d": [
+      [
+       "Risolve",
+       "«Avvio vicino al tempo massimo»."
+      ]
+     ],
+     "voci": [
+      "C24-i"
+     ]
+    },
+    {
+     "t": "Nessuna richiesta persa",
+     "r": "Il controllo guarda la data e le parole.",
+     "s": "",
+     "d": [
+      [
+       "Risolve",
+       "«Una richiesta persa può sembrare a posto»."
+      ]
+     ],
+     "voci": [
+      "C24-ye"
+     ]
+    },
+    {
+     "t": "Meno falsi allarmi sul «fatto»",
+     "r": "Riconosce tutti i tipi di prova.",
+     "s": "",
+     "d": [
+      [
+       "Risolve",
+       "Il falso allarme in Jona."
+      ]
+     ],
+     "voci": [
+      "C24-yc"
+     ]
+    },
+    {
+     "t": "Prove rosse a caso",
+     "r": "Entra quando trovo la causa.",
+     "s": "",
+     "d": [
+      [
+       "Perché aspetta",
+       "Non correggo una causa che non ho provato."
+      ]
+     ],
+     "voci": [
+      "C24-ym"
+     ]
+    }
+   ]
+  },
+  {
+   "g": "Dopo",
+   "n": "",
+   "r": "In quest'ordine.",
+   "v": [
+    {
+     "t": "Pagella dei consumi",
+     "r": "Lunedì 28 dicembre.",
+     "s": "",
+     "d": [
+      [
+       "Cosa cambia per te",
+       "Sai se il kit fa spendere di più o di meno rispetto alla settimana prima."
+      ]
+     ],
+     "voci": [
+      "C25",
+      "C25-f"
+     ]
+    },
+    {
+     "t": "Prova «senza»",
+     "r": "Dal 31 dicembre.",
+     "s": "",
+     "d": [
+      [
+       "Cos'è",
+       "Si spegne un controllo alla volta in una copia e si guarda se serve davvero."
+      ]
+     ],
+     "voci": [
+      "C25"
+     ]
+    },
+    {
+     "t": "Progetto del kit privato",
+     "r": "Oggi chiunque può leggerlo.",
+     "s": "",
+     "d": [
+      [
+       "Cosa serve",
+       "Un tuo tocco su GitHub, alla fine: i passi li preparo io."
+      ]
+     ],
+     "voci": [
+      "C17-e"
+     ]
+    },
+    {
+     "t": "Prove di notte sul tuo PC",
+     "r": "La mattina vedi solo i rossi.",
+     "s": "",
+     "d": [
+      [
+       "Cosa serve prima",
+       "Il progetto privato: collegare il tuo PC a uno pubblico non è sicuro."
+      ]
+     ],
+     "voci": [
+      "C21-c",
+      "C21"
+     ]
+    },
+    {
+     "t": "Prove di notte per le altre app",
+     "r": "Una alla volta, dopo RVC.",
+     "s": "",
+     "d": [
+      [
+       "Perché dopo",
+       "Ogni app ha bisogno di un giro fatto su misura."
+      ]
+     ],
+     "voci": [
+      "C21-b"
+     ]
+    }
+   ]
+  },
+  {
+   "g": "Fermo per tua scelta",
+   "n": "",
+   "r": "Riparte solo se lo dici tu.",
+   "v": [
+    {
+     "t": "Kit leggero",
+     "r": "Tenere solo ciò che Claude non fa già da sé.",
+     "s": "",
+     "d": [
+      [
+       "A che punto",
+       "Tre pezzi fatti, tre da fare."
+      ],
+      [
+       "Per ripartire",
+       "Scrivi «riprendi» nella chat Casa del Kit."
+      ]
+     ],
+     "voci": [
+      "C25-b"
+     ]
+    }
+   ]
+  }
+ ],
+ "uscite": {
+  "25/12/2026 17:23": [
+   "Messaggi senza doppioni",
+   [
+    "Una domanda già letta torna in una riga",
+    "Se scrivi mentre lavoro, il messaggio va in coda",
+    "Domande divise meglio, parole chiave in grassetto",
+    "Via le ultime sei regole che si contraddicevano",
+    "Consumi confrontati ogni lunedì",
+    "Quiz di memoria solo quando serve",
+    "Meno falsi allarmi"
+   ]
+  ],
+  "25/12/2026 04:52": [
+   "Motore e pensiero li scegli tu",
+   [
+    "Il pensiero scelto nell'app vale davvero",
+    "Via la riga «Motore» in fondo ai messaggi",
+    "Aiutanti solo se li chiedi",
+    "Anche un permesso è una domanda col codice"
+   ]
+  ],
+  "25/12/2026 04:15": [
+   "Meno messaggi, chiavi più sicure",
+   [
+    "Via il pannello Sessioni",
+    "Le chat si scrivono meno fra loro",
+    "Una chiave salvata per sbaglio viene fermata",
+    "Le prove reggono anche a computer occupato"
+   ]
+  ],
+  "25/12/2026 01:36": [
+   "Il kit si riprende da solo",
+   [
+    "Un'installazione interrotta riprova da sola",
+    "I controlli vedono 23 guasti che prima passavano",
+    "In stagione si pubblica solo col tuo sì"
+   ]
+  ],
+  "24/12/2026 17:00": [
+   "Un messaggio finale solo",
+   [
+    "Due domande insieme hanno sempre numeri diversi",
+    "Una chat nuova parte dal ramo giusto",
+    "Un numero senza la B vale come risposta"
+   ]
+  ],
+  "24/12/2026 11:56": [
+   "Niente si perde di notte",
+   [
+    "Domande intere solo quando la chat si ferma",
+    "La pulizia notturna non perde messaggi",
+    "Un aggiornamento fallito non tocca il lavoro",
+    "Via 25 informazioni vecchie e 8 conflitti"
+   ]
+  ],
+  "24/12/2026 09:46": [
+   "Il riassunto riparte dal punto giusto",
+   [
+    "Le tue ultime parole arrivano intere",
+    "1 secondo invece di 24-27"
+   ]
+  ],
+  "23/12/2026 23:53": [
+   "RVC sbloccato",
+   [
+    "Il kit non si annulla più per un file del progetto",
+    "Foto controllate in ogni progetto",
+    "Due chat non prendono lo stesso numero di domanda",
+    "Il cambio di account ritrova il punto esatto"
+   ]
+  ],
+  "23/12/2026 10:55": [
+   "Le aggiunte vanno in coda",
+   [
+    "Una risposta o una correzione passano davanti",
+    "Accendere il kit in un progetto chiede un sì solo"
+   ]
+  ],
+  "23/12/2026 01:08": [
+   "Il titolo giallo ti aspetta",
+   [
+    "Resta giallo finché non rispondi",
+    "Il kit si installa anche dopo mezzanotte",
+    "Ciò che si può fare subito non aspetta domani"
+   ]
+  ],
+  "22/12/2026 23:57": [
+   "Scrivi «aperte» e vedi tutto",
+   [
+    "L'elenco di ciò che è rimasto aperto",
+    "Il kit esce a gruppi, non a ogni pezzo",
+    "Ogni problema si corregge dalla causa"
+   ]
+  ]
+ },
+ "non_arrivate": [
+  "23/12/2026 09:41"
+ ],
+ "taciute": {
+  "C17": "contenitore: i pezzi aperti sono C17-e, C17-f, C21",
+  "C19": "contenitore: resta il trasloco, dentro C17",
+  "C10": "continua in C17",
+  "C9": "ricerca: il piano è in C17",
+  "C12": "Preferenze: testo dato a fine giornata",
+  "C16": "contenitore: i pezzi aperti sono C16-b, C16-d",
+  "C14": "diventata C25",
+  "C6": "icone e pagina del pannello: il pannello non c'è più"
+ }
+}
