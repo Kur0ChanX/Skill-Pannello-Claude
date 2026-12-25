@@ -296,6 +296,13 @@ SEGRETI = [re.compile(p, re.S) for p in (
     r"\bAKIA[0-9A-Z]{16}\b",  # chiavi AWS
     r"(?i)\b(?:key|token|secret|password|pass|pwd|auth|sig|signature)=[^\s&]+",  # valori segreti negli indirizzi
 )]
+# C24-zs: «la password è …» detta a parole. Resta la frase, sparisce la parola dopo; i seguiti normali («è sbagliata») restano
+NON_PASSWORD = (r"(?:sbagliat|giust|corrett|scadut|nuov|vecchi|cambiat|vuot|salvat|lung|cort|pers|debol|obbligatori|richiest|stat|stess|divers|"
+                r"sicur|fort|semplic|facil|difficil|ugual|sempre|quell|quest|troppo|molto|poco|già|gia|ancora|non|solo|in|nel|nell|nella|da|di|del|dell|della|"
+                r"un|una|uno|la|il|lo|le|l|per|su|sul|sulla|con|a|al|alla|qui|lì|là|ok|così|scritt|dentro|fuori|visibil|necessari|mancant|errat|"
+                r"important|protett|personal|segret|privat)[aeio]?")
+PASSWORD_DETTA = re.compile(r"(?i)(\b(?:password|passwd|psw|pwd|passphrase|pin)\b(?:\s+(?!e\b)[\w.'’-]+){0,4}?\s*(?:\s(?:è|e'|is|sarebbe)\s*:?|[:=])\s*[«\"'“`*]*)"
+                            r"(?!" + NON_PASSWORD + r"(?![\w@#$!%&*?+-]))(?!\[)[^\s«»\"“”`]{4,}")
 # Mod Claude C9 giro 3 (18-privacy, 14/12): il repo di un progetto può essere pubblico; prima dell'archivio dei messaggi
 # tolgo anche i dati personali (REGOLE: nomi e dati di ospiti e colleghi coperti prima)
 PERSONALE = "[dato personale tolto dalla scorta]"
@@ -315,7 +322,10 @@ NOMI_SEGRETI = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|_URL$", re.I)
 NOMI_CHIAVI = re.compile(r"(?:^|/)(?:\.env(?:\.(?!(?:example|sample|esempio|template|dist)$)[\w.-]+)?|[^/]+\.(?:pem|p12|pfx|p8|jks|keystore)|"
                          r"id_(?:rsa|ed25519|ecdsa)|(?:credentials|service[-_]?account)[^/]*\.json|\.netrc)$", re.I)
 CHIAVI_DENTRO = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----(?:\\n|\s)*[A-Za-z0-9+/=]{20,}|\bgh[pousr]_[A-Za-z0-9]{36}|"
-                           r"\bgithub_pat[_][A-Za-z0-9_]{50,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAKIA[0-9A-Z]{16}\b|\bsk-ant[-][A-Za-z0-9_-]{20,}")
+                           r"\bgithub_pat[_][A-Za-z0-9_]{50,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAKIA[0-9A-Z]{16}\b|\bsk-ant[-][A-Za-z0-9_-]{20,}|"
+                           r"\bAIza[0-9A-Za-z_-]{35}|\bGOCSPX[-][A-Za-z0-9_-]{20,}")
+# La chiave web di Firebase è pubblica per com'è fatta (sta nel codice di ogni sito che lo usa): accanto a queste parole non ferma
+FIREBASE = re.compile(r"authDomain|messagingSenderId|firebaseapp\.com|FIREBASE_|mobilesdk_app_id")
 TETTO_FILE, TETTO_LETTURA = 95_000_000, 3_000_000  # byte: GitHub rifiuta oltre 100 MB; oltre 3 MB si guarda solo il nome
 FERMA = "-ferma-"  # C276: <scorta>-ferma-<AAAAMMGG-HHMMSS>-<xxxx>, il ramo a parte della scorta ferma
 CHIUSA = "Scorta a parte chiusa"  # inizio del commit che chiude un ramo a parte (lo legge anche avvio-check.py)
@@ -330,6 +340,7 @@ def togli_segreti(testo, lunghe=True):
         testo = p.sub(TOLTO, testo)
     if not lunghe:
         return re.sub(r"(\w+://)[^/\s@]+@", r"\1", testo)  # utente e password dentro un indirizzo
+    testo = PASSWORD_DETTA.sub(lambda m: m[1] + TOLTO, testo)
     for p in PERSONALI:
         testo = p.sub(PERSONALE, testo)
     return GETTONE.sub(lambda m: TOLTO if re.search(r"\d", m.group()) and re.search(r"[A-Za-z]", m.group())
@@ -366,15 +377,26 @@ TEMPO_CHIAVI = 3  # secondi per leggere dentro i file, a ogni scorta
 NON_GUARDATO = "non ancora controllato"
 
 
+def voluti():
+    """I file che il progetto ha scelto di tenere: .claude/progetto.json › "chiavi_ok"."""
+    try:
+        with open(os.path.join(CWD, ".claude", "progetto.json"), encoding="utf-8") as f:
+            return set(json.load(f).get("chiavi_ok") or [])
+    except (OSError, ValueError, AttributeError, TypeError):
+        return set()
+
+
+def chiave_dentro(testo):
+    """→ le chiavi riconosciute in `testo`; quella web di Firebase, che è pubblica, no."""
+    trovate = {m.group() for m in CHIAVI_DENTRO.finditer(testo)}
+    return {t for t in trovate if not t.startswith("AIza")} if FIREBASE.search(testo) else trovate
+
+
 def file_pericolosi(percorsi, base="HEAD", memoria=None):
     """→ {file: perché non deve andare su GitHub}, fra `percorsi`. Ciò che in `base` c'è già non conta: è già uscito.
     C24 D5: finito il tempo, un file non letto NON passa: esce NON_GUARDATO. `memoria` (un file) tiene quelli già letti e
     puliti (peso, ora, nome), così la scorta dopo riparte da dove questa si è fermata; vale finché non cambiano le chiavi cercate."""
-    try:
-        with open(os.path.join(CWD, ".claude", "progetto.json"), encoding="utf-8") as f:
-            voluti = set(json.load(f).get("chiavi_ok") or [])
-    except (OSError, ValueError, AttributeError, TypeError):
-        voluti = set()
+    tenuti = voluti()
     valori = [v for n, v in os.environ.items() if re.search(r"KEY|TOKEN|SECRET|PASSWORD", n, re.I) and len(v) >= 20]
     regole = hashlib.sha256("\0".join([CHIAVI_DENTRO.pattern, *sorted(valori)]).encode()).hexdigest()
     try:
@@ -386,7 +408,7 @@ def file_pericolosi(percorsi, base="HEAD", memoria=None):
     puliti, fuori, fine = [], {}, time.monotonic() + TEMPO_CHIAVI
     for p in percorsi:
         intero = os.path.join(CWD, p)
-        if p in voluti or os.path.islink(intero) or not os.path.isfile(intero):
+        if p in tenuti or os.path.islink(intero) or not os.path.isfile(intero):
             continue
         try:
             st = os.stat(intero)
@@ -409,7 +431,7 @@ def file_pericolosi(percorsi, base="HEAD", memoria=None):
                     testo = f.read()
             except OSError:
                 continue
-            trovate = {m.group() for m in CHIAVI_DENTRO.finditer(testo)} | {v for v in valori if v in testo}
+            trovate = chiave_dentro(testo) | {v for v in valori if v in testo}
             if not trovate:
                 if time.time() - st.st_mtime > 2:  # appena scritto: stessa ora e stesso peso possono nascondere un cambio (E327)
                     puliti.append(segno)
@@ -425,6 +447,18 @@ def file_pericolosi(percorsi, base="HEAD", memoria=None):
     return fuori
 
 
+def flusso_a_meta(p):
+    """C24-zu (RVC Main r168, 24/12): un workflow coi segni di un'unione a metà è un file rotto e GitHub segna un giro fallito a ogni push
+    della scorta (12 su 257 in RVC). Solo i workflow: negli altri file il lavoro a metà va salvato com'è."""
+    if not re.match(r"\.github/workflows/[^/]+\.ya?ml$", p):
+        return False
+    try:
+        with open(os.path.join(CWD, p), encoding="utf-8", errors="replace") as f:
+            return bool(segni_veri(f.read().splitlines()))
+    except OSError:
+        return False
+
+
 NON_RIUSCITO = "CONTROLLO DELLE CHIAVI NON RIUSCITO"
 
 
@@ -437,7 +471,9 @@ def lascia_fuori(gitdir, head, env):
     elenco = git_nomi("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", head, env=env)
     fatto, fuori = elenco is not None, {}
     if fatto:
-        fuori = file_pericolosi([p for p in elenco.split("\0") if p], head, os.path.join(gitdir, "scorta-guardati"))
+        toccati = [p for p in elenco.split("\0") if p]
+        fuori = file_pericolosi(toccati, head, os.path.join(gitdir, "scorta-guardati"))
+        fuori.update((p, "unione a metà: entra quando il conflitto è risolto") for p in toccati if p not in fuori and flusso_a_meta(p))
     if fatto and fuori:  # due comandi in tutto, anche con migliaia di file (C24 D5)
         albero = git_nomi("ls-tree", "-r", "-z", head)
         fatto = albero is not None

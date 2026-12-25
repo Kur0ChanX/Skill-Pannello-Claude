@@ -6,6 +6,9 @@ import importlib.util, os, sys
 QUI = os.path.dirname(os.path.abspath(__file__))
 CASI = [("for b in a; do git push origin $b; done", True), ("if true; then git push; fi", True),
         ("git push -u origin x", True), ("cd x && git push", True),
+        # C24-y (24/12): modi veri di scriverlo che la sola regola di riserva non vede (guasto messo apposta, sfuggito)
+        ("git fetch\ngit push", True), ('bash -c "git push"', True), ("timeout 60 git push", True), ("A=b git push", True),
+        ("nohup git push &", True), ("out=$(git push 2>&1)", True), ('echo "$(git push 2>&1)" | tail -1', True),
         ("echo 'git push' > x.txt", False), ("git log --grep='git push'", False)]
 rossi = 0
 for nome in ("kit-push", "numeri-doppi", "piano"):
@@ -13,9 +16,12 @@ for nome in ("kit-push", "numeri-doppi", "piano"):
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
     vede = getattr(m, "e_push", None) or (lambda c, m=m: bool(m.PUSH.search(c)))
+    if nome == "kit-push" and m.nascono('out=$(git commit -m "x" 2>&1); git push') != {"commit"}:  # C24-y: stesso difetto, riga accanto
+        rossi += 1
+        print("FALLITA: kit-push: il commit dentro «out=$(…)» non si vede")
     for cmd, atteso in CASI:
         if vede(cmd) != atteso:
             rossi += 1
             print(f"FALLITA: {nome}: «{cmd}» visto come push = {not atteso}, atteso {atteso}")
-print(f"{'ROSSO' if rossi else 'OK'} push nei cicli: {len(CASI) * 3 - rossi} su {len(CASI) * 3}")
+print(f"{'ROSSO' if rossi else 'OK'} push nei cicli: {len(CASI) * 3 + 1 - rossi} su {len(CASI) * 3 + 1}")
 sys.exit(1 if rossi else 0)

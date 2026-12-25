@@ -40,7 +40,7 @@ def e_push(cmd):
     senza una regola copiata. Se la guardia non si carica: la regola di prima più «do/then/else»."""
     try:
         g = guardia()
-        return bool(re.search(g.PUSH, g.forma_normale(cmd)))
+        return any(re.search(g.PUSH, t) for t in (cmd, g.forma_normale(cmd)))  # com'è scritto: «out=$(git …)» (C24-y)
     except Exception:  # noqa: BLE001
         return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
 
@@ -50,7 +50,7 @@ def nascono(cmd):
     senza = MESSAGGIO.sub(r'\1 m', cmd)
     try:
         g = guardia()
-        return {m.group('verbo') for m in re.finditer(g.INIZIO + NASCE, g.forma_normale(senza))}
+        return {m.group('verbo') for t in (senza, g.forma_normale(senza)) for m in re.finditer(g.INIZIO + NASCE, t)}
     except Exception:  # noqa: BLE001
         return {m.group('verbo') for m in re.finditer(r'(?:^|[;&|(]\s*|\b(?:do|then|else)\s+)' + NASCE, senza)}
 

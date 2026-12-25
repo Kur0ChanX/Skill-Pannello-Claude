@@ -15,6 +15,7 @@ for x in ('CLAUDE_CODE_REMOTE_SESSION_ID', 'JONA_SCORTA_NOPUSH'):
 HOOKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.claude', 'hooks')
 RAMO, errori, fatti = 'claude/prova-1', 0, 0
 GETTONE, PEM = 'ghp' + '_' + 'Ab3' * 12, '-----BEGIN ' + 'PRIVATE KEY-----\n' + 'MIIE' * 12 + '\n'
+GOOGLE = 'AI' + 'za' + 'Sy' + 'B7x' * 11
 # indirizzi finti a pezzi, come le chiavi: la pulizia del kit (tools/test-kit-pulito.py) non li prende per dati veri
 CON_PASSWORD, SENZA_SCHEMA = 'https:/' + '/utente:parolasegreta99@' + 'github.com/x/y.git', 'git' + '@github.com:tizio/my-secrets.git'
 _s = importlib.util.spec_from_file_location('scorta_d9', os.path.join(HOOKS, 'scorta.py'))
@@ -72,9 +73,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         return [], ''
 
     cattivi = {'.env': 'A=1\n', '.env.local': 'A=1\n', 'conf/service-account.json': '{}', 'k/server.pem': 'x\n', 'k/id_rsa': 'x\n',
-               'nota.md': f'chiave {GETTONE[:-1]}X\n', 'k/privata.txt': PEM, 'log.txt': 'uso valore-segreto-lungo-1234567890\n'}
+               'nota.md': f'chiave {GETTONE[:-1]}X\n', 'k/privata.txt': PEM, 'log.txt': 'uso valore-segreto-lungo-1234567890\n',
+               'mappe.py': f'CHIAVE = "{GOOGLE}"\n', 'accesso.txt': 'GOC' + 'SPX-' + 'a1B2' * 7 + '\n'}
     buoni = {'.env.example': 'A=\n', 'docs/ambiente.md': 'metti la chiave in .env\n', 'chiavi.md': 'le chiavi non stanno nei file\n',
-             'web/.env.production': 'VITE_NOME=app2\n', 'tools/prova.py': f'# uno\nFINTA = "{GETTONE}"\n'}
+             'web/.env.production': 'VITE_NOME=app2\n', 'tools/prova.py': f'# uno\nFINTA = "{GETTONE}"\n',
+             'web/firebase.js': f'apiKey: "{GOOGLE}",\nauthDomain: "x.firebaseapp.com"\n'}  # la chiave web di Firebase è pubblica
     for rel, testo in {**cattivi, **buoni}.items():
         scrivi(r, rel, testo)
     with open(os.path.join(r, 'video.mp4'), 'wb') as f:
@@ -124,6 +127,19 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     def nell_indice(rel):
         return subprocess.run(['git', 'show', ':' + rel], cwd=r, capture_output=True, text=True, timeout=60,
                               env=dict(ambiente, GIT_INDEX_FILE=os.path.join(tmp, 'indice-prova'))).stdout
+
+    # C24-zu (RVC Main r168, 24/12): un workflow coi segni di un'unione a metà fa segnare a GitHub un giro fallito a ogni scorta
+    meta = 'name: a\n<<<<<<< HEAD\non: push\n=======\non: workflow_dispatch\n>>>>>>> altro\n'
+    os.makedirs(os.path.join(r, '.github', 'workflows'), exist_ok=True)
+    casi = {'.github/workflows/a-meta.yml': meta, '.github/workflows/sano.yml': 'name: sano\non: workflow_dispatch\n', 'docs/a-meta.md': meta}
+    for p, testo in casi.items():
+        with open(os.path.join(r, p), 'w', encoding='utf-8') as f:
+            f.write(testo)
+    dentro, detto = giro()
+    controlla('.github/workflows/a-meta.yml' not in dentro and '.github/workflows/a-meta.yml (unione a metà' in detto, 'unione a metà: il workflow rotto resta fuori, e si dice', detto)
+    controlla({'.github/workflows/sano.yml', 'docs/a-meta.md'} <= dentro, 'unione a metà: il workflow sano e gli altri file entrano come sono', sorted(dentro))
+    for p in casi:
+        os.remove(os.path.join(r, p))
 
     # C24 D1: un file del ramo rinominato e riempito con una chiave (git lo chiama «rinominato» e il filtro lo saltava)
     os.rename(os.path.join(r, 'conf', '.env.sample'), os.path.join(r, 'conf', '.env'))

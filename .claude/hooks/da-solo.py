@@ -110,6 +110,11 @@ ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
 DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)])")
 SVEGLIA_NOMI = ("mcp__claude-code-remote__send_later",)
 SVEGLIA_VIA = "mcp__claude-code-remote__delete_trigger"
+# C24-zt (NZXT r33 e Concierge r52 di RVC, 23-24/12): una chat nata da troppe chat in fila («lineage depth 8 (limit 8)») non può mettersi
+# sveglie, la piattaforma le rifiuta sempre. Visto il rifiuto, in quella chat la sveglia non si chiede più.
+RIFIUTO = re.compile(r"lineage[ _]depth", re.I)
+SENZA_SVEGLIA = ("in questa chat la sveglia non si può mettere (la piattaforma la rifiuta): lavora nello stesso turno finché c'è lavoro libero, "
+                 "poi a Mario una riga: per farmi continuare scrivi «vai avanti»")
 SFONDO_NOMI = ("Workflow", "Monitor")
 AIUTANTI = ("Agent", "Task")
 FINITO = re.compile(r"<status>\s*(?:completed|failed|killed|stopped|cancell?ed|error)", I)
@@ -413,6 +418,8 @@ def e_la_sveglia(dati):
     f = file_memoria(dati)
     s = memoria(dati, f) if f else None
     if s and acceso(s, adesso()) and not s.get("in_attesa") and voce_del_piano(dati) != "":
+        if s.get("senza_sveglia"):
+            return f"\n\n{SEGNO} acceso: {SENZA_SVEGLIA}."
         return f"\n\n{SEGNO} acceso: PRIMA del messaggio la sveglia (send_later, delay_minutes 1, messaggio «{SVEGLIA_TESTO}»)."
     return ""
 
@@ -488,12 +495,15 @@ def su_prompt(dati):
     elif quale == "breve":
         di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))}: "
            + (f"{aperti} lavori in sottofondo ancora aperti, niente sveglia." if aperti
+              else SENZA_SVEGLIA + "." if n.get("senza_sveglia")
               else "metti la sveglia (send_later, delay_minutes 1) prima del messaggio finale, se tools/fine-turno.py la chiede."), giorno)
     elif quale and aperti:  # C19 T1bis P8 (F3): come lo Stop, niente sveglia
         di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
            f"{aperti} lavori in sottofondo ancora aperti (aiutanti o comandi): niente sveglia finché "
            f"non finiscono, la loro notifica fa ripartire il turno. Domande di Mario, ❓ e 👉 restano in "
            f"sospeso: vai avanti col lavoro che non ne dipende.", giorno)
+    elif quale and n.get("senza_sveglia"):
+        di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}): {SENZA_SVEGLIA}.", giorno)
     elif quale:
         di(f"{SEGNO} acceso fino alle {ora_roma(fine_modo(n))} ({chi_lo_vuole(n)}). "
            f"Finito un pezzo: PRIMA del messaggio finale metti la sveglia "
@@ -661,6 +671,9 @@ def conta(dati, s, ora):
                 if not isinstance(x, dict) or x.get("type") != "tool_result":
                     continue
                 tid = x.get("tool_use_id")
+                if tid in sveglie and RIFIUTO.search(testo_di(x.get("content"))):  # rifiutata per sempre (C24-zt)
+                    s["senza_sveglia"] = True
+                    sveglie.pop(tid)
                 if tid in lanci and x.get("is_error"):  # lancio rifiutato: niente in sottofondo (difetto E)
                     lanci.pop(tid)
                     aperti.pop(tid, None)
@@ -741,7 +754,7 @@ def stato(dati, s, ora, voce, testi):
     sfondo = bool(s.get("aperti") if motore is None else motore)
     basta = aspetta_mario(testi) or bool(s.get("cercato"))
     if voce or (voce is None and not basta):  # Mario 22/12 20:01: «prima fa tutto quello che non c'è bisogno che rispondo io»
-        return LAVORA if sfondo else RIPARTE
+        return LAVORA if sfondo else FERMA if s.get("senza_sveglia") else RIPARTE
     return FERMA if basta or sfondo else CERCA
 
 

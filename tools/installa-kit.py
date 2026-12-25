@@ -631,6 +631,9 @@ def esegui(base, n, imp, kit, g, prova):
     return uscita
 
 
+NON_ROSSE = ("lavoro interrotto", "tempo: ", "errore dell'hook")  # nessuna prova è uscita rossa: la riga non lo dice (C24-zw)
+
+
 def annulla(base, perche, riprova=False):
     kp = cartella_prima(base)
     if not os.path.isfile(os.path.join(kp, "SCRITTI.txt")):
@@ -646,7 +649,10 @@ def annulla(base, perche, riprova=False):
         butta_copie(kp)
         print(f"Annullato: {n} file rimessi com'erano; {kit_riga} resta da installare.")
         return 0
-    riga = f"{kit_riga} · annullato: prove rosse" + (f" ({perche})" if perche else "")
+    if perche.startswith(NON_ROSSE):
+        riga = f"{kit_riga} · annullato: {perche}"
+    else:
+        riga = f"{kit_riga} · annullato: prove rosse" + (f" ({perche})" if perche else "")
     vecchio = leggi_progetto(base, ESITO_KIT) or ""
     if riga not in vecchio.splitlines():
         metti(base, ESITO_KIT, (vecchio + ("\n" if vecchio and not vecchio.endswith("\n") else "") + riga + "\n").encode("utf-8"))

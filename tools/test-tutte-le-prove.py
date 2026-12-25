@@ -33,7 +33,7 @@ def nuova(base, nome, **prove):
     os.makedirs(d)
     for chiave, corpo in prove.items():
         with open(os.path.join(d, "test-" + chiave.replace("_", "-") + ".py"), "w", encoding="utf-8") as f:
-            f.write(corpo)
+            f.write(("" if chiave == "zitta" else "print('gira')\n") + corpo)  # una prova vera dice sempre qualcosa (C24-y)
     return d
 
 
@@ -51,7 +51,19 @@ ROTTA = "import sys\nfor i in range(1, 9):\n    print('riga', i)\nprint()\nsys.e
 ECCEZIONE = "raise RuntimeError('SPIA-ECC')\n"
 ESCE3 = "import sys\nprint('x' * 900)\nsys.exit(3)\n"
 
+def muta(base):
+    """C24-y: «esce 0» senza una riga non è una prova riuscita: rossa nella casa del kit, avviso in un progetto."""
+    d = nuova(base, "muta", uno=VERDE, zitta="import os\nos._exit(0)\n")
+    c, u = gira(d)
+    controlla(c == 0 and "AVVISO (file del progetto, non del kit) · tools/test-zitta.py: esce 0 senza dire niente" in u, "muta in un progetto: avviso", u)
+    os.makedirs(os.path.join(os.path.dirname(d), "casa"))
+    open(os.path.join(os.path.dirname(d), "casa", "elenco.txt"), "w").close()
+    c, u = gira(d)
+    controlla(c == 1 and "ROSSA test-zitta.py · esce 0 senza dire niente" in u and "2 prove · 1 verde · 1 rossa" in u, "muta nella casa: rossa", u)
+
+
 with tempfile.TemporaryDirectory() as base:
+    muta(base)
     # 0 · 24/12: quattro «test-giro-*» insieme si dividono gli stessi posti di lavoro e l'attesa conta nel loro tempo (94 s da sola, oltre 240 in
     # fila: rosse senza un guasto). Una alla volta, con accanto le leggere
     segna = ("import os, sys, time\nd = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'ore.txt')\n"

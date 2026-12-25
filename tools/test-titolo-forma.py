@@ -50,6 +50,8 @@ with tempfile.TemporaryDirectory() as d:
     prova('esempio di Mario, principale', '🟢 🧪 Principale 466 · colori Planner', True, cartella=d)
     prova('esempio di Mario, Dov\'è', '🟨 🧪 Dov\'è 8 · foto da ridare', True, cartella=d)
     prova('esempio di Mario, Scorte chiusa', '❤️ 🧪 Scorte 67 · v118 online', True, cartella=d)
+    for coda in ('foto #12', 'foto P3', 'foto · sala'):  # C24-y: ognuno dei tre modi basta da solo
+        prova(f'numero o punto in fondo: «{coda}»', f'🟢 🧪 Principale 466 · {coda}', False, cartella=d, dice='mai in fondo')
     prova('Atlante con le stelle', '✳️ 🧪 Atlante 56 · correzioni', True, cartella=d)
     prova('Atlante tocca a Mario', '✴️ 🧪 Atlante 57 · scegli foto', True, cartella=d)
     prova('principale chiusa', '🔴 🧪 Principale 465 · kit 30.6', True, cartella=d)

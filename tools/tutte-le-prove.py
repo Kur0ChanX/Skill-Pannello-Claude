@@ -98,9 +98,15 @@ def lancia(percorso, tempo, radice):
         uscita.seek(0)
         testo = uscita.read().decode("utf-8", "replace")
     righe = [r.rstrip()[:LARGA] for r in testo.splitlines() if r.strip()]
-    perche = f"tempo scaduto dopo {tempo} s" if scaduto else f"esce {codice}"
-    return {"rossa": scaduto or codice != 0, "perche": perche, "coda": righe[-CODA:],
-            "avvisi": [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")],
+    # C24-y: una prova che esce 0 senza dire niente si è fermata prima di provare (test-riquadro-sessioni.py: l'hook importato chiudeva
+    # tutto). Nella casa del kit è rossa; in un progetto, dove le prove possono essere sue, è un avviso.
+    muta = not scaduto and codice == 0 and not righe
+    perche = f"tempo scaduto dopo {tempo} s" if scaduto else "esce 0 senza dire niente: si è fermata prima di provare?" if muta else f"esce {codice}"
+    avvisi = [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")]
+    if muta and not nella_casa(radice):
+        avvisi = [f"AVVISO (file del progetto, non del kit) · tools/{os.path.basename(percorso)}: {perche}"]
+    return {"rossa": scaduto or codice != 0 or (muta and nella_casa(radice)), "perche": perche, "coda": righe[-CODA:],
+            "avvisi": avvisi,
             "secondi": time.monotonic() - inizio}
 
 

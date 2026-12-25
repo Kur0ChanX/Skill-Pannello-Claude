@@ -8,10 +8,12 @@ Due righe in .claude/settings.json:
   `tools/installa-kit.py --serve` se la casa ha un kit nuovo; se sì lancia `tools/installa-kit.py`, poi le prove del kit
   (i `tools/test-*.py` di INSTALLATO.txt), poi UN commit locale dei soli file di `.git/kit-prima/SCRITTI.txt`.
   File da unire → commit di DA-UNIRE.txt e INSTALLATO.txt, e una domanda per la chat.
-  Ha scritto e non è arrivato in fondo (prove rosse, lavoro interrotto) → rimette il kit di prima
+  Ha scritto e le prove sono rosse → rimette il kit di prima
   (`--annulla --perche …`): quel kit qui resta fermo fino al kit dopo (riga in ESITO-KIT.txt).
   Tempo finito = non provato, non rosso (computer lento, C14): rimette il kit di prima senza fermarlo
   (`--annulla --riprova`) e riprova al controllo dopo; alla terza volta si ferma come sopra.
+  Lavoro morto a metà = il contenitore si è spento a chat ferma, non un kit guasto (C24-zw, RVC 24/12): rimette il kit di
+  prima e riprova subito, senza dirlo; alla terza volta si ferma come sopra.
   Non ha scritto (guasto di installa, casa che non risponde, kit rotto) → conta un tentativo: a 2 quel kit qui si ferma.
 Nella casa (c'è `casa/elenco.txt`), con `docs/kit-progetto/KIT-FERMO.txt` o senza `.git`: esce subito, in silenzio.
 MAI: push, cambio di ramo, `git add` di un file che non ha scritto installa-kit.py, rete diversa dalla casa e da
@@ -38,7 +40,7 @@ KP = "docs/kit-progetto"
 VERSIONE, INSTALLATO, DA_UNIRE, ESITO_KIT, FERMO = (f"{KP}/VERSIONE", f"{KP}/INSTALLATO.txt", f"{KP}/DA-UNIRE.txt",
                                                     f"{KP}/ESITO-KIT.txt", f"{KP}/KIT-FERMO.txt")
 DUE_ORE, LUCCHETTO_VIVO = 7200, 900
-LENTE_MAX = 3  # volte che lo stesso kit può finire il tempo prima di fermarsi qui
+LENTE_MAX = 3  # volte che lo stesso kit può finire il tempo, o morire a metà, prima di fermarsi qui
 TETTI = {"totale": 540, "attesa": 30, "serve": 20, "versione": 10, "fetch": 30, "installa": 120, "prove": 300, "una": 240,
          "rilancio": 60, "commit": 5, "insieme": 2}
 RE_ESITO = re.compile(r"^ESITO (\S+) kit=(\S+) impronta=(\S+) scritti=(\d+) tolti=(\d+) da-unire=(\d+)$")
@@ -499,7 +501,8 @@ class Lavoro:
 
     def interrotto(self, kit):
         """(2) Il segno c'è ancora: il lavoro di prima è morto a metà. File diversi da com'erano prima del kit → li rimette, anche se la
-        chat li ha già messi in un commit (mezzo kit salvato, C24-t). Morto dopo il commit del kit → era finito: lo dice e basta."""
+        chat li ha già messi in un commit (mezzo kit salvato, C24-t). Morto dopo il commit del kit → era finito: lo dice e basta.
+        Le prime due volte quel kit non si ferma e si riprova adesso: l'ora del controllo si toglie (C24-zw)."""
         self.kit, scritti, n = kit, self.scritti(), kit.split(":")[0]
         if scritti and self.git("log", "-1", "--format=%s", "--", VERSIONE, forza=True)[1].startswith(f"Kit {n} installato dall'hook"):
             self.dire(f"fatto:{kit}", f"KIT {n} installato da solo dall'hook (prove del kit verdi; commit locale: parte col tuo prossimo "
@@ -509,11 +512,19 @@ class Lavoro:
         if leggi(dopo, VERSIONE) and leggi(self.base, VERSIONE) not in (leggi(prima, VERSIONE), leggi(dopo, VERSIONE)):
             return self.chiudi()  # intanto è arrivato un altro kit intero (un pull): quello di prima non si rimette sopra
         a_metà = any(not uguali(os.path.join(self.base, p), os.path.join(prima, p)) for p in scritti)
-        if a_metà and self.annulla("lavoro interrotto a metà"):
+        interrotti = self.stato.setdefault("interrotti", {})
+        volte = interrotti[kit] = int(interrotti.get(kit, 0)) + 1
+        self.salva()
+        if volte < LENTE_MAX and (not a_metà or self.annulla("", riprova=True)):
+            self.stato.pop("controllo", None)
+            self.salva()
+            return self.chiudi()
+        if a_metà and self.annulla(f"lavoro interrotto {volte} volte"):
             self.dire(f"interrotto:{kit}", (
-                f"KIT {kit.split(':')[0]} NON installato: il lavoro dell'hook si è interrotto a metà; rimesso il kit di "
-                f"prima, qui si aspetta il kit dopo (riga in {ESITO_KIT}: salvala col tuo prossimo commit). {ATTENZIONE}"))
-        self.tentativo(kit, "lavoro interrotto a metà")
+                f"KIT {n} NON installato: il lavoro dell'hook si è interrotto {volte} volte (il contenitore si spegne a chat "
+                f"ferma); rimesso il kit di prima, qui si aspetta il kit dopo (riga in {ESITO_KIT}: salvala col tuo prossimo "
+                f"commit). {ATTENZIONE}"))
+        self.tentativo(kit, f"lavoro interrotto {volte} volte")
         self.chiudi()
 
     def fallito(self, n, kit, rosse=(), tempo=None):
@@ -534,7 +545,8 @@ class Lavoro:
         if self.righe.get(prima):
             preciso = ", ".join([f"{prima}: «{controllo_rosso(self.righe[prima])}»"] + [os.path.basename(p) for p in rosse[1:]])
         if self.annulla(preciso):
-            self.commit([ESITO_KIT], f"Kit {n} annullato dall'hook kit-aggiorna: prove rosse ({preciso})"[:300], forza=True)
+            perche = preciso if tempo else f"prove rosse ({preciso})"
+            self.commit([ESITO_KIT], f"Kit {n} annullato dall'hook kit-aggiorna: {perche}"[:300], forza=True)
         coda = ""
         if tempo:
             self.tentativo(kit, "tempo finito")

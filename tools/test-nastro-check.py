@@ -92,6 +92,14 @@ for comando, vista in (("gh api -X PUT repos/a/b/pulls/3/merge -f merge_method=s
     controlla((c == 2) == vista, f"«{comando[:60]}»: {'chiede il nastro' if vista else 'passa'}", err)
 c, _ = stop([utente("vai"), usa("Bash", {"command": "gh api -X PUT repos/a/b/pulls/3/merge -f commit_message=x"}), esito(), NOTIFICA, esito()], AGGIORNATO)
 controlla(c == 0, "unione da gh api + nastro di oggi + notifica: passa")
+# C24-y: allo Stop vero il difetto è una nota, col nome della sessione (sennò la leggono anche le altre chat)
+subprocess.run(["git", "init", "-q", VECCHIO], check=True)
+del os.environ["FORMA_FERMA"]
+c, err = stop([utente("vai"), UNISCI, esito()], VECCHIO)
+os.environ["FORMA_FERMA"] = "1"
+with open(os.path.join(VECCHIO, ".git", "note-turno.json"), encoding="utf-8") as f:
+    nota = f.read()
+controlla(c == 0 and '"nastro-check"' in nota and '"sessione": "prova"' in nota, "nota per il messaggio dopo, della sessione giusta", nota + err)
 r = subprocess.run([sys.executable, "-I", HOOK], input="{rotto", capture_output=True, text=True, timeout=30)
 controlla(r.returncode == 0, "ingresso rotto: silenzio")
 print(f"ok {ok_n} controlli · ERRORI: 0")

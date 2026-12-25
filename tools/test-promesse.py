@@ -77,6 +77,14 @@ for frase in ("Caricherò l'inventario attuale della biancheria.", "Te lo mando 
     rc, err = stop("✅ FATTO\n" + frase)
     controlla(rc == 2 and "DA-FARE.md" in err and "👁" in err, "promessa bloccata: " + frase, err)
 
+# Conflitto 19 (24/12): ciò che Mario non può vedere ha «🤖 Lo chiude Claude: <prova>»: vale come voce della promessa, senza prova no
+CASA = '# Da fare\n\n| N. | Cosa | Chi | Urgenza |\n|---|---|---|---|\n| C500 | **Archivio delle bollette spostato**. %s | Claude | adesso |\n'
+for segno, atteso in (('🤖 Lo chiude Claude: conteggio dei file prima e dopo', 0), ('🤖 Lo chiude Claude:', 2), ('In corso', 2)):
+    rc, err = stop("✅ FATTO\nStasera pubblico l'archivio delle bollette spostato.", da_fare=CASA % segno)
+    controlla(rc == atteso, f'promessa con una voce «{segno}»: uscita {atteso}', err)
+rc, testo = modo('--aperte', da_fare=CASA % '🤖 Lo chiude Claude: conteggio')
+controlla('C500' not in testo, 'una voce «🤖» non entra fra le cose da guardare nell\'app', testo)
+
 # Secondo giro, niente Da fare → passa
 controlla(stop("Caricherò l'inventario.", attivo=True)[0] == 0, "stop_hook_active")
 controlla(stop("Caricherò l'inventario.", da_fare=None)[0] == 0, "progetto senza Da fare")

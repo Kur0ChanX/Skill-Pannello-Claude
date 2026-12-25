@@ -246,6 +246,9 @@ morti = gf.giudica([morto(5, 900), morto(6, 400), morto(7, 120, 'prove-vivo.yml'
                    {'prove-vivo.yml': ('c' * 40, fa(700))}, ADESSO)
 prova('morti: una voce sola, «non nato» assorbito', [v['stato'] for v in morti] == ['MORTI'] and morti[0]['quanti'] == 3,
       str(morti))
+misti = gf.giudica([morto(5, 400), giro(20, 'queued', 720, flusso='altro.yml')], lambda n: [],
+                   {'prove-vivo.yml': ('c' * 40, fa(700)), 'altro.yml': ('a' * 40, fa(730))}, ADESSO)
+prova('C24-y: morti più un giro fermo: si dicono tutti e due, il «non nato» no', sorted(v['stato'] for v in misti) == ['FERMO', 'MORTI'], str(misti))
 testo = '\n'.join(gf.righe(morti, finti, RAMO, []))
 prova('morti: testo, niente rilancio, riga per Mario', 'GIRI MORTI · 3 giri' in testo and 'NON rilanciare' in testo
       and 'actions_run_trigger' not in testo and 'rilanciato a mano' not in testo and 'A Mario, SUBITO' in testo

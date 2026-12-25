@@ -45,6 +45,15 @@ def rossi(percorso):
     return ImageChops.multiply(m, b.point(lambda v: 255 if v < 70 else 0)).histogram()[255]
 
 
+def fascia(percorso, colore):
+    """→ (quanti punti hanno quel colore preciso, la prima riga dove ce ne sono almeno 300)."""
+    im = Image.open(percorso).convert('RGB')
+    canali = [c.point(lambda v, k=k: 255 if v == k else 0) for c, k in zip(im.split(), colore)]
+    m = ImageChops.multiply(ImageChops.multiply(canali[0], canali[1]), canali[2])
+    righe = [m.crop((0, y, im.width, y + 1)).histogram()[255] for y in range(im.height)]
+    return sum(righe), next((y for y, n in enumerate(righe) if n >= 300), -1)
+
+
 with tempfile.TemporaryDirectory() as d:
     # PC 2732×1536: tasto in fondo a sinistra che prima non c'era
     pr = foto(os.path.join(d, 'pc-prima.png'), 2732, 1536)
@@ -61,6 +70,28 @@ with tempfile.TemporaryDirectory() as d:
         controlla('PC: zona larga → una sopra l\'altra', 'una sopra' in r.stdout, r.stdout)
         controlla('PC: c\'è lo zoom (ritaglio, non foto intera)', 'ingrandito' in r.stdout and '2732×1536 da' not in r.stdout, r.stdout)
         controlla('PC: riquadro rosso disegnato', rossi(uscita) > 2000, str(rossi(uscita)))
+        prima, dopo = fascia(uscita, (110, 110, 110)), fascia(uscita, (46, 125, 50))  # C24-y: la foto «PRIMA» c'è davvero
+        controlla('PC: la fascia grigia «PRIMA» sopra quella verde «DOPO»', 0 <= prima[1] < dopo[1], f'{prima} {dopo}')
+
+    # C24-y (24/12): zone lontane, ritaglio a vuoto, misure diverse: nessuna prova li guardava
+    due = foto(os.path.join(d, 'due.png'), 2732, 1536, (90, 90, 400, 300))
+    im = Image.open(due)
+    ImageDraw.Draw(im).rectangle((2300, 1200, 2650, 1450), fill=(40, 90, 60))
+    im.save(due)
+    r = lancia(pr, due, os.path.join(d, 'due-c.png'))
+    controlla('due cambiamenti lontani: ATTENZIONE con le due zone', r.returncode == 0 and 'ATTENZIONE' in r.stdout and
+              r.stdout.split('--zona ')[-1].count(' · ') == 1, r.stdout + r.stderr)
+    una = foto(os.path.join(d, 'una.png'), 2732, 1536, (300, 200, 2100, 1180))
+    r = lancia(pr, una, os.path.join(d, 'una-c.png'))
+    controlla('un cambiamento solo, grande: niente ATTENZIONE', r.returncode == 0 and 'ATTENZIONE' not in r.stdout, r.stdout + r.stderr)
+    r = lancia(pr, do, os.path.join(d, 'vuota.png'), '--zona', '0,0,1000,336')
+    controlla('--zona che non tocca il cambiamento: scrive il confronto lo stesso', r.returncode == 0 and
+              os.path.exists(os.path.join(d, 'vuota.png')), r.stdout + r.stderr)
+    corta = foto(os.path.join(d, 'corta.png'), 2000, 1000)
+    lunga = foto(os.path.join(d, 'lunga.png'), 2000, 1300, (200, 1100, 900, 1250))
+    r = lancia(corta, lunga, os.path.join(d, 'misure.png'))
+    controlla('foto di misure diverse, cambiata solo sotto: confronto scritto', r.returncode == 0 and
+              os.path.exists(os.path.join(d, 'misure.png')), r.stdout + r.stderr)
 
     # Telefono 780×1688: icona cambiata di colore in alto a destra
     tp = foto(os.path.join(d, 'tel-prima.png'), 780, 1688, (650, 60, 730, 140), (200, 200, 200))

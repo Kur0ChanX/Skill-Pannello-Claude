@@ -41,6 +41,8 @@ controlla(numero({'docs/DA-FARE.md': '📮 B13', 'docs/lavori-in-corso/C9.md': '
           'nel file del lavoro un numero senza segno (altro progetto, appunto) non conta: B14')
 controlla(numero({'atlante/bacheca.json': {'_ultimo': 248, 'schede': {'B248': {}, 'B12': {}}}, 'docs/DA-FARE.md': '📮 B200'})
           == 'B249', 'schede vecchie della Bacheca: _ultimo 248 → B249')
+controlla(numero({'atlante/bacheca.json': {'_ultimo': 248, 'schede': {'B12': {}}}}) == 'B249', 'C24-y: conta «_ultimo» anche da solo: B249')
+controlla(numero({'atlante/bacheca.json': '[1, 2]'}) == 'B1', 'C24-y: schede vecchie che sono una lista: si saltano, B1')
 controlla(numero({'archivio/C572/bacheca.json': {'_ultimo': 3, 'schede': {'B300': {}}}}) == 'B301',
           'schede vecchie spostate in archivio (dopo P4): la chiave più alta → B301')
 controlla(numero({'atlante/bacheca.json': 'non è JSON', 'docs/DA-FARE.md': '📮 B5'}) == 'B6', 'JSON rotto: si salta, B6')

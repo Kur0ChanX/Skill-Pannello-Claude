@@ -418,18 +418,38 @@ with tempfile.TemporaryDirectory() as BASE:
     rc, out, n = lavora(d, "uguale", T0)
     controlla(n == 1 and not segni(d), "caso 10: lucchetto di 20 minuti fa → va avanti", (n, segni(d)))
 
-    # 11 · segno «in-corso» e file scritti a metà → rimessi com'erano, un tentativo, quel kit qui si ferma
-    d = progetto("c11")
-    prima = foto(d)
-    subprocess.run([sys.executable, "-I", "tools/installa-kit.py"], cwd=d, env=ambiente(d, {"KIT_URL": f"{URL}/nuovo"}),
-                   capture_output=True)
-    scrivi(d, ".git/kit-aggiorna/in-corso", K82)
-    a_metà = leggi(d, "a.txt")
-    rc, out, n = lavora(d, "nuovo", T0)
-    riga = f"Kit 82 · impronta {I82} · annullato: prove rosse (lavoro interrotto a metà)\n"
-    controlla(a_metà == "a2\n" and foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, K82) == 1
-              and not segni(d) and "il lavoro dell'hook si è interrotto a metà" in detto(d),
-              "caso 11: lavoro morto a metà → file rimessi com'erano, tentativi = 1", (a_metà, stato(d), detto(d)))
+    # 11 · segno «in-corso» e file scritti a metà = il contenitore si è spento, non un kit guasto (visto in RVC il 24/12):
+    # file rimessi com'erano, nessuna riga che ferma quel kit, nessun tentativo contato, e si riprova subito
+    def a_metà(nome, **k):
+        d = progetto(nome)
+        prima = foto(d)
+        subprocess.run([sys.executable, "-I", "tools/installa-kit.py"], cwd=d, env=ambiente(d, {"KIT_URL": f"{URL}/nuovo"}),
+                       capture_output=True)
+        scrivi(d, ".git/kit-aggiorna/in-corso", K82)
+        metti_stato(d, controllo=T0 - 600, **k)
+        return d, prima, leggi(d, "a.txt") == "a2\n"
+    d, prima, scritto = a_metà("c11")
+    lavora(d, SPENTA, T0)  # la casa non risponde: si vede il solo rimettere
+    controlla(scritto and foto(d) == prima and tentativi(d, K82) == 0 and stato(d).get("interrotti") == {K82: 1}
+              and not segni(d) and "KIT" not in detto(d),
+              "caso 11: contenitore spento a metà → file di prima, quel kit NON si ferma", (scritto, stato(d), detto(d)))
+    d, prima, scritto = a_metà("c11a")
+    rc, out, n = lavora(d, "nuovo", T0)  # l'ultimo controllo è di 10 minuti fa: non si aspettano le 2 ore
+    controlla(scritto and n and leggi(d, "a.txt") == "a2\n" and leggi(d, ESITO_KIT) is None and not segni(d)
+              and "KIT 82 installato da solo" in detto(d) and "Kit 82 installato" in git(d, "log", "-1", "--format=%s"),
+              "caso 11a: spento a metà → al turno dopo il kit si installa", (n, stato(d), detto(d)))
+    d, prima, scritto = a_metà("c11e", interrotti={K82: 2})
+    lavora(d, "nuovo", T0)
+    riga = f"Kit 82 · impronta {I82} · annullato: lavoro interrotto 3 volte\n"
+    controlla(scritto and foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, K82) == 1
+              and not segni(d) and "KIT 82 NON installato: il lavoro dell'hook si è interrotto 3 volte" in detto(d),
+              "caso 11e: spento per la terza volta → fermo, e la riga non dice «prove rosse»", (leggi(d, ESITO_KIT), stato(d), detto(d)))
+    d = progetto("c11f")
+    scrivi(d, ".git/kit-aggiorna/in-corso", K82)  # spento prima di scrivere: niente da rimettere, e nessun tentativo contato
+    metti_stato(d, controllo=T0 - 600)
+    lavora(d, "nuovo", T0)
+    controlla(leggi(d, "a.txt") == "a2\n" and tentativi(d, K82) == 0 and "KIT 82 installato da solo" in detto(d),
+              "caso 11f: spento prima di scrivere → si installa subito, nessun tentativo contato", (stato(d), detto(d)))
     # 10b · lucchetto di un minuto fa: di un processo vivo → fine; di un processo morto → va avanti subito (C24-t)
     for chi, letture in ((str(os.getpid()), 0), (morto.stdout.strip(), 1)):
         d = progetto(f"c10b{letture}")
@@ -457,8 +477,8 @@ with tempfile.TemporaryDirectory() as BASE:
     git(d, "add", "-A")
     git(d, "commit", "-q", "-m", "la pagina nuova")
     scrivi(d, ".git/kit-aggiorna/in-corso", K82)
-    lavora(d, "nuovo", T0)
-    controlla(foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and git(d, "status", "--porcelain").split() == ["??", ESITO_KIT]
+    lavora(d, SPENTA, T0)
+    controlla(foto(d) == prima and git(d, "status", "--porcelain") == ""
               and "Kit 82 tolto" in git(d, "log", "-1", "--format=%s"), "caso 11c: mezzo kit nel commit della chat → esce anche da lì",
               (git(d, "status", "--porcelain"), git(d, "log", "-2", "--format=%s")))
     # 11d · intanto è arrivato un altro kit intero (un pull): le copie di prima non ci vanno sopra
@@ -572,7 +592,7 @@ with tempfile.TemporaryDirectory() as BASE:
                   and "prove del kit rosse" not in detto(d) and time.monotonic() - t < 40,
                   f"caso 20: tempo finito, volta {volta} → file di prima, nessun blocco, si riprova", (detto(d), stato(d)))
     lavora(d, "lenta", T0 + 2 * 7300, tetti="una=1")
-    riga = f"Kit 82 · impronta {IL} · annullato: prove rosse (tempo: test-lenta.py)\n"
+    riga = f"Kit 82 · impronta {IL} · annullato: tempo: test-lenta.py\n"
     controlla(foto(d) == {**prima, ESITO_KIT: riga.encode("utf-8")} and tentativi(d, f"82:{IL}") == 1 and not segni(d)
               and "KIT 82 NON installato: tempo finito 3 volte (test-lenta.py)" in detto(d),
               "caso 20: tempo finito per la terza volta → fermo, con la riga e il motivo", (detto(d), stato(d)))

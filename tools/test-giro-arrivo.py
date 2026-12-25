@@ -57,14 +57,15 @@ CASI = [
      'file cambiati: .claude/skills/finta', ('prova rossa',)),
     (ARRIVO, 'kit rosso riprovato', installa('if r.startswith(testa):', 'if False:'), 'kit rosso, turno dopo: ', ('prova rossa',)),
     (ARRIVO, 'morto a metà e nessuno guarda', aggiorna('self.interrotto(vecchio.strip() or "?")', 'pass'),
-     'morto a metà: Kit 901 tolto: ', ('morto a metà',)),
-    (ARRIVO, 'copie buttate prima di rimettere', aggiorna('if a_metà and self.annulla(', 'if False and self.annulla('), 'morto a metà: Kit 901 tolto: file cambiati',
+     'morto a metà: Kit 901', ('morto a metà',)),
+    (ARRIVO, 'morto a metà preso per rosso', aggiorna('if volte < LENTE_MAX and (not a_metà', 'if False and (not a_metà'), 'morto a metà: Kit 901: alla chat arriva', ('morto a metà',)),
+    (ARRIVO, 'copie buttate prima di rimettere', aggiorna('if a_metà and self.annulla(', 'if False and self.annulla('), 'morto a metà: Kit 903 tolto: file cambiati',
      ('morto a metà',)),
     (ARRIVO, 'riga della chat coperta', installa('unito = senza_kit(kp, ora, dopo, prima)', 'unito = prima'), 'persa la riga che la chat ha scritto',
      ('chat che scrive, kit rosso',)),
     (ARRIVO, 'kit tolto ma ancora nel commit', aggiorna('            if finiti:\n', '            if False:\n'), 'nell\'ultimo commit c\'è ancora lui',
      ('chat che salva, kit rosso',)),
-    (ARRIVO, 'file scritto a pezzi', installa('intero = cartella_prima(base) + "-scrive"', 'intero = p'), 'morto a metà: Kit 901 tolto: file cambiati',
+    (ARRIVO, 'file scritto a pezzi', installa('intero = cartella_prima(base) + "-scrive"', 'intero = p'), 'morto a metà: Kit 901',
      ('morto a metà',)),
     # due difese: le copie spariscono in un colpo, e una copia che manca non vuol dire «file nuovo»
     (ARRIVO, 'copie buttate una alla volta', insieme(installa('        os.replace(kp, via)\n', '        via = kp\n'), installa('vecchie = nuovi is None', 'vecchie = True')),
@@ -85,7 +86,7 @@ CASI = [
     (ARRIVO, 'kit già spinto dall\'altra', aggiorna('== (n, imp):', '== ():'), 'l\'altra chat l\'ha già spinto: ', ('due chat',)),
     (ARRIVO, 'difetto del progetto taciuto', aggiorna('DEL_PROGETTO = "AVVISO', 'DEL_PROGETTO = "ALTRO'),
      'difetto nel CLAUDE.md del progetto', ('difetto del progetto',)),
-    (ARRIVO, 'lento preso per rosso', aggiorna('if volte < LENTE_MAX and', 'if False and'), 'computer lento, volta 1: ', ('computer lento',)),
+    (ARRIVO, 'lento preso per rosso', aggiorna('if volte < LENTE_MAX and self.annulla(', 'if False and self.annulla('), 'computer lento, volta 1: ', ('computer lento',)),
     (ARRIVO, 'kit fermato a mano che torna', installa('if r.startswith(testa):', 'if False:'), 'kit fermato a mano: ', ('ritorno al kit di prima',)),
 ]
 if os.path.isfile(os.path.join(m.RADICE, 'casa', 'elenco.txt')):

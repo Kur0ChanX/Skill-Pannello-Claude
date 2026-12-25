@@ -109,10 +109,10 @@ CORRETTI = f"""
 
 
 SCOSSA = """<script>
-let fatta = false;
+let volte = 1;
 new MutationObserver(() => {
-  if (fatta || !document.getElementById('allinea-trasparente')) return;
-  fatta = true; document.body.style.marginTop = '5px';
+  if (!volte || !document.getElementById('allinea-trasparente')) return;
+  volte--; document.body.style.marginTop = '5px';
   setTimeout(() => { document.body.style.marginTop = ''; }, 300);
 }).observe(document.head, { childList: true });
 </script>"""
@@ -206,6 +206,13 @@ def main():
         scossa.write_text(pagina(GIUSTI + CORRETTI + SCOSSA), encoding='utf-8')
         e, testo = lancia(t, str(scossa), '--larghezze', '390')
         ok(e == 0, f'disturbo di un istante: nessun falso «fuori centro» (uscita {e}):\n' + testo)
+
+        # causa provata in RVC (E802): la pagina cambia altezza fra le due foto. Due volte di fila: la seconda misura «confermava» il falso
+        for volte, atteso in ((2, 0), (99, 1)):
+            scossa.write_text(pagina(GIUSTI + CORRETTI + SCOSSA.replace('volte = 1', f'volte = {volte}')), encoding='utf-8')
+            e, testo = lancia(t, str(scossa), '--larghezze', '390')
+            ok(e == atteso and 'fuori centro' not in testo and ('pagina che si muove' in testo) == bool(atteso),
+               f'pagina che cambia altezza fra le foto, {volte} volte: ' + ('si rimisura, a posto' if not atteso else '«pagina che si muove», mai un numero falso') + f' (uscita {e}):\n' + testo)
 
         e, testo = lancia(t)
         ok(e == 2 and 'Uso:' in testo, 'senza pagina: errore d\'uso (uscita 2)')

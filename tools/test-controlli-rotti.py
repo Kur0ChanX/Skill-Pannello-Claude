@@ -100,6 +100,17 @@ def rompi(f):
 with ThreadPoolExecutor(4) as x:
     male = [f"{f}: {perche}" for f, perche, _ in x.map(rompi, NOMI) if perche]
 controlla(not male, f"{len(male)} controlli su {len(NOMI)} si rompono in silenzio", "\n  ".join(male))
+# C24-y: chi scrive il guasto con sys.excepthook si rompe DAVVERO qui (con Python 3.13 la riga si perdeva, e si guardava solo il testo)
+for f in ("avvio-check.py", "soglia-riassunto.py"):
+    testo = aperto(f)
+    guasta, quante = re.subn(r"(?m)^( *)sys\.excepthook = guasto$", r"\g<0>\n\1raise KeyError('prova')", testo)
+    controlla(quante == 1, f"{f}: una riga «sys.excepthook = guasto»", quante)
+    p = progetto("excepthook-" + f[:-3], {f: guasta})
+    r = subprocess.run([sys.executable, "-I", os.path.join(p, ".claude", "hooks", f)], input="{}", capture_output=True, text=True, timeout=30,
+                       cwd=p, env=dict(os.environ, CLAUDE_PROJECT_DIR=p))
+    log = os.path.join(p, ".git", "hook-guasti.log")
+    scritto = open(log, encoding="utf-8").read() if os.path.exists(log) else ""
+    controlla(f"{f} · KeyError: 'prova'" in scritto, f"{f} rotto davvero: il guasto resta scritto", scritto + r.stderr[-300:])
 # kit installato a metà: il modulo manca → il guasto è scritto e la chat non si ferma
 for f in ("titolo-forma.py", "titolo-giallo.py"):
     p = progetto("senza-" + f[:-3], {f: aperto(f)})

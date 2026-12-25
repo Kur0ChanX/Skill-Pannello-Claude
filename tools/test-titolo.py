@@ -2,7 +2,7 @@
 # Prova di tools/titolo.py (C19 T1 D3): stampa UNA riga, il titolo intero giusto per set_session_title, col « ❓N» contato
 # da `segno_domande` di .claude/hooks/titolo-giallo.py (la stessa del controllo dello Stop).
 # Uso: python3 -I tools/test-titolo.py
-import json, os, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 ATTREZZO = os.path.join(QUI, "titolo.py")
@@ -118,5 +118,11 @@ c, out, err = lancia("📗", "", "--registro", REG, "--progetto", KIT)
 controlla(c != 0 and out == "", "«cosa fa» vuoto: errore", repr(out) + err)
 c, out, err = lancia("📗", "lavoro", "--progetto", KIT)
 controlla(c != 0 and out == "" and "--titolo" in err, "nessun registro (HOME vuota) e niente --titolo: errore", repr(out) + err)
+# C24-y: come si lancia davvero, senza --registro né --titolo: trova da sé il registro più nuovo del progetto
+posto = os.path.join(CASA, ".claude", "projects", re.sub(r"[^A-Za-z0-9]", "-", os.path.abspath(KIT)))
+os.makedirs(posto)
+shutil.copy(REG, posto)
+c, out, err = lancia("📒", "aspetta Mario", "--progetto", KIT)
+controlla(c == 0 and out == "🧩 🟡 Casa del Kit r8 ❓2 · aspetta Mario\n", "registro trovato da solo", repr(out) + err)
 
 print(f"ok {ok_n} controlli · ERRORI: 0")

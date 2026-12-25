@@ -16,8 +16,10 @@ def controlla(cond, nome):
     ok_n += 1
 
 
-def hook(memoria, modo, minuto, soglia=None, dati=None):
-    env = dict(os.environ, CLAUDE_PROJECT_DIR=memoria, TURNO_TMP=memoria, TURNO_ORA=str(1_000_000 + minuto * 60))
+def hook(memoria, modo, minuto, soglia=None, dati=None, posto="TURNO_TMP"):
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=memoria, TURNO_ORA=str(1_000_000 + minuto * 60))
+    env.pop("TURNO_TMP", None)
+    env[posto] = memoria
     env.pop("TURNO_MINUTI", None)
     if soglia is not None:
         env["TURNO_MINUTI"] = str(soglia)
@@ -33,6 +35,10 @@ def hook(memoria, modo, minuto, soglia=None, dati=None):
 
 mem = tempfile.mkdtemp(prefix="turno-breve-")
 try:
+    # C24-y: come gira davvero, senza la cartella finta TURNO_TMP: la memoria sta nella cartella temporanea del computer.
+    with tempfile.TemporaryDirectory(prefix="turno-breve-vero-") as vero:
+        avvisi = [m_ for m_ in range(0, 70, 10) if "Turno lungo" in hook(vero, "tool", m_, posto="TMPDIR")]
+    controlla(avvisi == [60], f"senza TURNO_TMP: l'avviso esce lo stesso, a 60 min ({avvisi})")
     # Turno corto: niente avviso.
     controlla(hook(mem, "tool", 0) == "", "primo strumento: zitto")
     controlla(hook(mem, "tool", 10) == "", "10 min: zitto")

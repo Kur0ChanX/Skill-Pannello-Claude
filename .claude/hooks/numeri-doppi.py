@@ -26,7 +26,7 @@ def e_push(cmd):
                                                                            'guardia.py'))
         g = importlib.util.module_from_spec(s)
         s.loader.exec_module(g)
-        return bool(re.search(g.PUSH, g.forma_normale(cmd)))
+        return any(re.search(g.PUSH, t) for t in (cmd, g.forma_normale(cmd)))  # com'è scritto: «out=$(git …)» (C24-y)
     except Exception:  # noqa: BLE001
         return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
 

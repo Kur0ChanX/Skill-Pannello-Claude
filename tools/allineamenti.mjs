@@ -420,17 +420,31 @@ function giudicaPixel({ prima, dopo, lista, T }) {
 // Misura completa da Playwright. Un problema vale solo se si ripete uguale in una seconda misura (C24-za, chat RVC del 24/12: 1 giro
 // su circa 34 dava un falso «fuori centro», la pagina si muoveva per un istante fra le due foto). Costa solo quando c'è un problema.
 export async function misura(page, opz = {}) {
-  const prima = await misuraUna(page, opz);
-  if (!prima.length) return prima;
+  const prima = await misuraFerma(page, opz);
+  if (!prima.length || prima[0].tipo === 'mossa') return prima;
   await page.waitForTimeout(400);
-  const poi = await misuraUna(page, opz);
+  const poi = await misuraFerma(page, opz);
+  if (poi[0]?.tipo === 'mossa') return poi;
   const vicini = (a, b) => (a === undefined && b === undefined) || Math.abs(a - b) <= 0.5;
   return prima.filter((p) => poi.some((q) => q.tipo === p.tipo && q.dove === p.dove && vicini(p.x, q.x) && vicini(p.y, q.y)));
 }
 
-// Una misura: la scansione nella pagina, poi le scritte nei bollini al pixel.
+// Causa provata dalla chat RVC (E802, 24/12): un avviso che scade cambia l'altezza della pagina fra le due foto, un foglio appoggiato in
+// basso si sposta e nasce un «fuori centro» finto. Pagina cambiata d'altezza nel mezzo = misura da rifare, 3 volte; poi si dice perché.
+async function misuraFerma(page, opz) {
+  for (let giro = 0; giro < 3; giro++) {
+    if (giro) await page.waitForTimeout(700);
+    const problemi = await misuraUna(page, opz);
+    if (problemi) return problemi;
+  }
+  return [{ tipo: 'mossa', dove: opz.zona || 'pagina', cosa: 'pagina che si muove: cambia altezza durante la misura, 3 volte su 3. Aspettare che sia ferma (avvisi, caricamenti), poi rimisurare' }];
+}
+
+// Una misura: la scansione nella pagina, poi le scritte nei bollini al pixel. null = la pagina ha cambiato altezza nel mezzo.
 async function misuraUna(page, opz) {
   const T = { ...TOLLERANZE, ...(opz.tolleranze || {}) };
+  const alta = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const altezza = await alta();
   const tutti = await page.evaluate(scansione, { zona: opz.zona || null, tolleranze: T, pixel: opz.pixel !== false });
   const lista = tutti.filter((p) => p.tipo === 'pixel');
   const problemi = tutti.filter((p) => p.tipo !== 'pixel');
@@ -457,6 +471,8 @@ async function misuraUna(page, opz) {
       document.head.append(s);
     });
     const dopo = await foto();
+    // larghezza e altezza di un PNG stanno nei byte 16-23: i primi 32 caratteri in base64
+    if (prima.slice(0, 32) !== dopo.slice(0, 32) || altezza !== await alta()) return null;
     problemi.unshift(...await page.evaluate(giudicaPixel, { prima, dopo, lista, T }));
   } finally {
     await page.evaluate(() => {

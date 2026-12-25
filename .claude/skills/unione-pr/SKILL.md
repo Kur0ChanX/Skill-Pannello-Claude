@@ -6,7 +6,7 @@ description: "Usala per unire (squash) da sola una PR verso main quando il giro 
 # Unione di una PR
 
 ## Prima
-- Unisco da sola, senza chiedere, solo col giro completo finito e tutto verde sull'ultimo commit, dove dice `tools/scegli-giro.py` (PC di casa, Blacksmith o GitHub; in locale solo a minuti finiti; `REGOLE.md` «Rami e PR»; oltre 2000: skill `minuti-github`). Dopo, una riga a Mario: «PR N unita, v.. in pubblicazione».
+- Unisco da sola, senza chiedere (in stagione dopo il sì di Mario, urgenze subito: skill `pr` «Quando si pubblica»), solo col giro completo finito e tutto verde sull'ultimo commit, dove dice `tools/scegli-giro.py` (PC di casa, Blacksmith o GitHub; in locale solo a minuti finiti; `REGOLE.md` «Rami e PR»; oltre 2000: skill `minuti-github`). Dopo, una riga a Mario: «PR N unita, v.. in pubblicazione».
 - La PR si apre (o si segna pronta) solo a versione finita: le cose che cambiano l'aspetto hanno già l'ok di Mario sulla foto, e `python3 -I tools/richieste.py verifica` esce 0 (nessuna richiesta di Mario segnata «fatta» si è rotta; C16).
 - **Ramo-copia** (C148, Mario 23/10 «1», dalla v76): il ramo comune non entra mai in una PR, così resta libero.
   1. Sul commit X del ramo comune: verdi le prove della parte cambiata, `npm run prove:regole` (E185) e quelle «come GitHub» (`CI=true`, E100/E103: `VERSIONI`, service worker). Il giro completo è uno solo, fuori, dove dice `tools/scegli-giro.py` (Mario #296 «1»: niente doppio giro in locale).

@@ -557,6 +557,17 @@ c = Chat(); c.mario(ON)
 conta("9 sguardo", "J · sveglia con l'orario già passata: chiede", messa(c, ALLE, 10).stop(30) is True)
 c = Chat(); c.mario(ON)
 conta("9 sguardo", "J · sveglia rifiutata dalla piattaforma: chiede", messa(c, ALLE, None, err=True).stop(3) is True)
+# C24-zt (RVC, 23-24/12): in una chat nata da troppe chat in fila la sveglia è rifiutata sempre: mai chiederla di nuovo
+for err in (True, False):  # non si sa se la piattaforma lo segna come errore: vale in tutti e due i casi
+    c = Chat(); c.mario(ON)
+    c.aggiungi(dict(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="s1"), timestamp=ora(2)),
+               dict(RISULTATO("s1", "cannot create trigger: session is at lineage depth 8 (limit 8)", err), timestamp=ora(2)), riga("claude", "Pezzo fatto."))
+    conta("9 sguardo", f"zt · sveglia impossibile (errore: {err}): non ferma la fine del turno", c.stop(3) is False)
+    conta("9 sguardo", f"zt · sveglia impossibile (errore: {err}): la chat non riparte da sola, le domande a Mario escono", c.riparte(3) is False)
+    nota = detto_a(c, "vai avanti", 20)
+    conta("9 sguardo", f"zt · al messaggio dopo la nota non chiede la sveglia (errore: {err})", "send_later" not in nota and (not nota or "la piattaforma la rifiuta" in nota))
+    c.righe.append(riga("mario", "vai avanti", ts=ora(20), n=c.aumenta())); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Altro pezzo fatto."))
+    conta("9 sguardo", f"zt · turno dopo, senza sveglia: non ferma (errore: {err})", c.stop(25) is False)
 c = Chat(); c.mario(ON)
 conta("9 sguardo", "J · promemoria fra 2 giorni, oltre la fine del modo: non fa ripartire, chiede", messa(c, ALLE, 2880).stop(3) is True)
 c = Chat(); c.mario(ON)

@@ -391,15 +391,21 @@ def rossa(p):
 
 
 def a_meta(p):
-    """Il lavoro muore mentre scrive, durante le prove, dopo il commit: al turno dopo il progetto ha un kit intero."""
+    """Il lavoro muore mentre scrive, durante le prove, dopo il commit: al turno dopo il progetto ha il kit nuovo intero. Muore tre
+    volte di fila sullo stesso kit: torna quello di prima e ci si ferma (C24-zw: il contenitore si spegne a chat ferma)."""
     for dove, quanti in (('scrive', 2), ('prove', 0)):
         prima, n = p.adesso(), p.casa.pubblica()
         p.muore(dove, quanti)
         if not p.diversi(prima) or dove == 'scrive' and not p.stona(n):
             p.guasto(f'la scena non regge: morto ({dove}), ma il kit non è a metà')
-        p.tornato(n, prima, p.arriva(), 'a metà')
+        p.arrivato(n, prima)
         p.zitto(f'morto ({dove}), turno dopo ancora')
-        p.salva('riga in ESITO-KIT.txt')
+    prima, n = p.adesso(), p.casa.pubblica()
+    for _ in range(3):
+        p.muore('prove')
+    p.tornato(n, prima, p.arriva(), 'interrotto 3 volte')
+    p.zitto('morto tre volte, turno dopo ancora')
+    p.salva('riga in ESITO-KIT.txt')
     n = p.casa.pubblica()
     p.muore('commit')
     p.arriva()
@@ -502,15 +508,15 @@ def intanto_verde(p):
 
 
 def intanto_morto(p):
-    """L'hook è morto durante le prove, la chat fa un altro turno e scrive la sua riga: il turno dopo rimette il kit di prima, non la riga."""
-    p.casa.pubblica(lezione(p))
+    """L'hook è morto durante le prove, la chat fa un altro turno e scrive la sua riga: il turno dopo rimette il kit di prima e riprova, e la riga resta."""
+    n = p.casa.pubblica(lezione(p))
     p.muore('prove')
     p.scrivi(ERRORI, RIGA, 'a')
     p.arriva()
     if RIGA not in p.leggi(ERRORI):
         p.guasto(f'rimettendo il kit di prima si perde la riga che la chat ha scritto in {ERRORI} dopo')
-    if p.stona(PRIMO):
-        p.guasto(f'il Kit {PRIMO} non è intero: {p.stona(PRIMO)}')
+    if p.stona(n):
+        p.guasto(f'il Kit {n} non è intero: {p.stona(n)}')
 
 
 def salvato_intanto(p):

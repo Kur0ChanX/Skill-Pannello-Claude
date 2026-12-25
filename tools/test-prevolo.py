@@ -127,6 +127,14 @@ controlla(s < 10, "veloce: sotto i 10 secondi", f"{s:.1f} s")
 c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", P, "--registro", REG)
 controlla(c == 0 and "domande-chiare:" not in out and "tutto bene" in out, "la stessa corretta «1 · …»: passa", out + err)
 
+# 2b. C24-y (difetto C17): numero preso da questa chat e nessuna scheda nel registro → lo dice il pre-volo, non lo Stop dopo.
+P_S = progetto("scheda", [f"{OGGI} · 📒 Casa del Kit r9 · 📮 B350 · ❓ regole unite: 1 · sì (consiglio) · 2 · no"])
+os.makedirs(os.path.join(P_S, "docs", "misure", "numeri-scheda"))
+with open(os.path.join(P_S, "docs", "misure", "numeri-scheda", "PROVA.txt"), "w", encoding="utf-8") as f:
+    f.write("350\n")
+c, out, err, s = lancia(file_bozza("giusta", GIUSTA), "--progetto", P_S, "--registro", REG)
+controlla("Scheda della pagina mancante" in out and "tutto bene" not in out, "domanda nuova senza scheda: il pre-volo lo dice", out + err)
+
 # 3. Senza «📌 Di cosa parliamo».
 c, out, err, s = lancia(file_bozza("senza", SENZA_PUNTINA), "--progetto", P, "--registro", REG)
 controlla(c == 1 and "domande-chiare:" in out and "📌" in out, "blocco senza «📌»: ferma", out + err)

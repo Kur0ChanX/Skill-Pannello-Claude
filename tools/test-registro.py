@@ -580,6 +580,9 @@ shutil.rmtree(PB4, ignore_errors=True)
 rg_spec = importlib.util.spec_from_file_location("registro_bilancio", REG)
 rg = importlib.util.module_from_spec(rg_spec)
 rg_spec.loader.exec_module(rg)
+# C24-y: «letture» e «altro» scambiati non li vedeva nessuna prova
+controlla([rg.CAT[rg.categoria("Bash", {"command": c})] for c in ("grep -n x y", "npm install", "grep -n x y && npm install")]
+          == ["letture", "altro", "altro"], "riti: un comando che legge è «letture», gli altri «altro»")
 giudizio = getattr(rg, "giudizio", lambda v, z=(): None)
 PC = tempfile.mkdtemp()
 ORA_B = "2026-12-23T12:00"                      # finestra: 16/12 12:00 → 23/12 12:00 UTC, settimana 2026-W52

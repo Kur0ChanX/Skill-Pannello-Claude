@@ -3,6 +3,7 @@
 # progetto finto in una cartella temporanea (E399). I casi vengono dalle cartelle vere del 13/11 (C480 609–612).
 # Uso: python3 -I tools/test-foto-chieste.py
 import json, os, shutil, subprocess, sys, tempfile, time
+import re
 from datetime import datetime, timezone
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -72,9 +73,9 @@ class Registro:
                 {"type": "tool_result", "tool_use_id": ident, "is_error": fallito, "content": "x"}]}}) + "\n")
 
 
-def hook(progetto, registro, secondo_giro=False, grezzo=None, argomenti=(), oggi="01/01"):
+def hook(progetto, registro, secondo_giro=False, grezzo=None, argomenti=(), oggi="01/01", casa=None):
     # «Oggi» fisso (E52): le righe «18/11» delle altre prove non sono mai di oggi, qualunque giorno giri la prova.
-    env = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FOTO_CHIESTE_OGGI_PROVA=oggi)
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, FOTO_CHIESTE_OGGI_PROVA=oggi, **({"HOME": casa} if casa else {}))
     entrata = grezzo if grezzo is not None else json.dumps(
         {"transcript_path": registro.file if registro else "", "stop_hook_active": secondo_giro})
     r = subprocess.run([sys.executable, "-I", HOOK, *argomenti], input=entrata, capture_output=True, text=True,
@@ -98,6 +99,22 @@ try:
     # 1 · Niente foto: silenzio.
     prog, reg = progetto_nuovo(base, "a")
     controlla(hook(prog, reg)[0] == 0, "niente foto: passa")
+    controlla(hook(prog, None, argomenti=("--aperte", "--trascrizione", reg.file))[0] == 0
+              and not os.path.exists(os.path.join(prog, ".git", "hook-guasti.log")), "niente foto, --aperte: uscita 0 e nessun guasto")
+
+    # 1b · C24-y: `--aperte` da solo trova da sé il registro più nuovo del progetto, con dentro l'invio.
+    prog, reg = progetto_nuovo(base, "da-solo")
+    scrivi(prog, "archivio/C1/una.png", nato=ADESSO - 900)
+    salva(prog, "foto mandata")
+    reg.manda(["archivio/C1/una.png"], ADESSO - 60)
+    casa = os.path.join(base, "casa")
+    posto = os.path.join(casa, ".claude", "projects", re.sub(r"[^A-Za-z0-9]", "-", prog))
+    controlla(hook(prog, None, argomenti=("--aperte",), casa=casa)[0] == 1, "--aperte senza registro: la foto risulta non mandata")
+    os.makedirs(posto)
+    shutil.copy(reg.file, posto)
+    codice, _, uscita = hook(prog, None, argomenti=("--aperte",), casa=casa)
+    controlla(codice == 0 and not uscita, "--aperte da solo: legge il registro del progetto e vede l'invio")
+    prog, reg = progetto_nuovo(base, "a2")
 
     # 2 · Il caso di E498: foto salvate dalla sessione, non mandate, senza riga (solo nella tabella) → ferma.
     scrivi(prog, "archivio/C1/foto-609/1-imprevisti.png", nato=ADESSO - 900)

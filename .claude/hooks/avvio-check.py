@@ -82,11 +82,14 @@ class Scaduto(BaseException):
     """Tetto dell'hook raggiunto (BaseException: gli «except Exception» dei passi non la fermano)."""
 
 
+NOME = os.path.basename(__file__)  # preso qui: da Python 3.13 «__file__» non c'è più quando si scrive il guasto (C24-y)
+
+
 def guasto(tipo, errore, _traccia):
     """Errore non previsto: resta scritto, lo mostra tools/controlli-rotti.py (B385). L'uscita resta quella di Python."""
     try:
         with open(os.path.join(os.environ["CLAUDE_PROJECT_DIR"], ".git", "hook-guasti.log"), "a", encoding="utf-8") as g:
-            g.write(f"{os.path.basename(__file__)} · {tipo.__name__}: {errore}\n")
+            g.write(f"{NOME} · {tipo.__name__}: {errore}\n")
     except Exception:  # noqa: BLE001
         pass
 

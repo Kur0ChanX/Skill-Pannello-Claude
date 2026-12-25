@@ -30,6 +30,9 @@ import sys
 DA_FARE = os.path.join('docs', 'DA-FARE.md')
 FATTE = os.path.join('docs', 'DA-FARE-FATTE.md')
 SEGNO = re.compile(r'👁\s*Lo vedi', re.I)  # 👁 da solo può avere altri significati (es. Visione)
+# Conflitto 19 (24/12): ciò che Mario non può vedere (prove, giri, codice) ha «🤖 Lo chiude Claude: <prova>», mai 👁 (skill `domande`, C558):
+# vale come voce della promessa, ma non sta nell'elenco delle cose da guardare nell'app
+SEGNO_MIO = re.compile(r'🤖\s*Lo chiude Claude:\s*\S', re.I)
 SEGNO_FINITA = re.compile(r'👁\s*(?:Lo vedi|Visto)', re.I)
 
 VERBI = (r'caricher|metter|far|porter|aggiunger|sistemer|corregger|pubblicher|mander|finir|rifar|preparer|rilancer'
@@ -122,11 +125,11 @@ def aperte(progetto):
     return voci_di(leggi(progetto, DA_FARE))
 
 
-def voci_di(testo):
+def voci_di(testo, segno=SEGNO):
     voci = []
     for c in righe_tabelle(testo):
         cosa = c[1] if len(c) > 1 else ''
-        if not SEGNO.search(cosa):
+        if not segno.search(cosa):
             continue
         t, v = TITOLO.search(cosa), LO_VEDI.search(cosa)
         voci.append({'n': c[0], 'titolo': (t.group(1) if t else cosa[:70]).strip(), 'dove': v.group('dove') if v else '',
@@ -336,12 +339,13 @@ def stop(dati):
         return 0
     senza_esito(progetto, dati)
     finale = dati.get('last_assistant_message') or (ultimo_testo(percorso) if os.path.isfile(percorso) else '')
-    voci = aperte(progetto)
+    voci = aperte(progetto) + voci_di(leggi(progetto, DA_FARE), SEGNO_MIO)
     frasi = [f for f in frasi_promesse(finale) if not gia_aperta(f, voci)]
     if not frasi or gia_vista(progetto, frasi[0]):
         return 0
     if di_forma(f'Promessa a Mario senza voce 👁 in {DA_FARE} (C331): «{frasi[0]}». Nella sua voce (o in una nuova) scrivi '
-          '«👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>», commit e push; poi chiudi il turno '
+          '«👁 Lo vedi: <dove la vede Mario> · prova: <foto o lettura dei dati veri>» (o, se lui non la può vedere, «🤖 Lo chiude Claude: <prova>»), '
+          'commit e push; poi chiudi il turno '
           'con UNA riga che non ripete il messaggio. Se non è una promessa, chiudi con una riga sola.', dati):
         return 2
     return 0

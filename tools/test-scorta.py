@@ -234,6 +234,15 @@ with cartella() as tmp:
     controlla(not any(x in pulito for x in personali), "dati personali tolti (email, telefoni, IBAN, codice fiscale)")
     controlla(pulito.count(scp.PERSONALE) == len(personali), "ogni dato personale segnato come tolto")
     controlla(pulito.endswith(normali), "numeri normali, ore, date e indirizzi restano intatti")
+    # C24-zs: la password detta a parole (finora solo con l'uguale); la frase resta, i seguiti normali non si toccano
+    for frase, segreto in (("la password è Pippo2024!", "Pippo2024!"), ("la password è cavallo", "cavallo"), ("password: Mare-77", "Mare-77"),
+                           ("la password del wifi è: «sole.mare»", "sole.mare"), ("Password di prova è 'abcd12'", "abcd12"), ("il pin è 4821", "4821"),
+                           ("la PASSWORD è\nPippo99", "Pippo99"), ("psw: xK9#aa", "xK9#aa"), ("la password è sbagliata99", "sbagliata99")):
+        pulito = scp.togli_segreti("ciao, " + frase + " grazie")
+        controlla(segreto not in pulito and scp.TOLTO in pulito and pulito.startswith("ciao, ") and pulito.endswith("grazie"), f"password detta: «{frase}» → «{pulito}»")
+    for frase in ("la password è sbagliata", "la password è quella di prima", "la password non è salvata qui", "la password è stata cambiata", "chiavi e password mai in chat né nei file",
+                  "Password: in un gestore", "la password è in 1Password", "metti la password e poi premi Invio", "la password è troppo corta, rifalla", "password e chiavi: tre buchi"):
+        controlla(scp.togli_segreti(frase) == frase, f"frase normale intatta: «{frase}» → «{scp.togli_segreti(frase)}»")
 
     # 3e. Mario 17/10: «salva» scritto col limite finito → la scorta parte già col messaggio, senza aspettare la fine risposta
     open(os.path.join(repo, "a.txt"), "w").write("sei\n")
@@ -529,6 +538,22 @@ with cartella() as tmp:
     out = avvio_b({"session_id": "session_01QQQQQQQQQQQQQQ"})
     controlla("della sessione 01PPPPPPPPPP, non della tua" in out and "NON unirla (E97)" in out,
               "C352: un'altra sessione → tua solo se chiusa, mai se la chat è attiva")
+    # C24-y: una sola → nessun «e altre»; cinque → le tre più nuove, quante restano e il file con l'elenco intero
+    riga_scorte = lambda testo: next((r for r in testo.replace("\\n", "\n").split("\n") if "SCORTE con lavoro non presente" in r), "")
+    controlla("(1, prima" in riga_scorte(out) and "e altre" not in riga_scorte(out), f"C24-y: una scorta d'altri: niente «e altre» ({riga_scorte(out)[:200]})")
+    c5 = clona(tmp, "c5")
+    altrui = [f"scorta-parallela-{oggi()}-01RRRRRRRRR{i}/claude/prova-1" for i in range(4)]
+    for i, ramo in enumerate(altrui):
+        git(c5, "checkout", "-q", "--detach", "origin/claude/prova-1")
+        open(os.path.join(c5, f"altrui{i}.txt"), "w").write("lavoro\n")
+        git(c5, "add", "-A")
+        git(c5, "commit", "-q", "-m", "scorta d'altri")
+        git(c5, "push", "-q", "origin", f"HEAD:refs/heads/{ramo}")
+    git(c5, "checkout", "-q", "claude/prova-1")
+    out5 = sh(sys.executable, os.path.join(HOOKS, "avvio-check.py"), cwd=c5, inp=json.dumps({"session_id": "session_01QQQQQQQQQQQQQQ"}),
+              env=dict(os.environ, CLAUDE_PROJECT_DIR=c5))
+    controlla("(5, prima" in riga_scorte(out5) and "e altre 2 (elenco intero:" in riga_scorte(out5), f"C24-y: cinque scorte d'altri ({riga_scorte(out5)[:300]})")
+    git(c5, "push", "-q", "origin", "--delete", *altrui)
     controlla("RIAVVIO" not in out and "Leggi docs/ERRORI.md" in out and not os.path.exists(os.path.join(b, ".git", "avvio-riavvio")),
               "C469: sessione nuova → avvio intero, niente segno di riavvio")
     out = avvio_b({"session_id": "session_01QQQQQQQQQQQQQQ", "source": "resume"})

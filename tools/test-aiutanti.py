@@ -81,6 +81,9 @@ WEB = "Ricerca: carica mcp__Parallel_Search__web_search e leggi le pagine."
 for i, nome in [(dict(subagent_type="cercatore", prompt=WEB), "cercatore (Sonnet) con ricerca sul web"),
                 (dict(subagent_type="analista", model="sonnet", effort="max", prompt=WEB), "analista su Sonnet"),
                 (dict(subagent_type="general-purpose", model="haiku", effort="high", prompt="fai una ricerca sul web"), "Haiku"),
+                *[(dict(subagent_type="cercatore", prompt=t), f"ricerca vera «{t}»") for t in (
+                    "Mai a memoria: cerca sul web.", "Non fermarti alla prima pagina, usa WebSearch.", "Niente aiutanti. Fai ricerche sul web.",
+                    "Niente ricerche sul web per i nomi; per i prezzi usa WebSearch.", "Non a memoria ma con una ricerca sul web.")],
                 (dict(subagent_type="analista", model="opus", effort="medium", prompt=WEB), "Opus a pensiero medio"),
                 (dict(subagent_type="analista", model="opus", prompt=WEB), "Opus senza pensiero scelto")]:
     c, out = lancia(agente(**i))
@@ -89,7 +92,11 @@ for i, nome in [(dict(subagent_type="analista", model="opus", effort="max", prom
                 (dict(subagent_type="general-purpose", model="fable", effort="xhigh", prompt=WEB), "Fable extra"),
                 (dict(subagent_type="analista", effort="high", prompt=WEB), "analista (Opus) alto"),
                 (dict(subagent_type="fork", prompt=WEB), "fork (motore della chat)"),
-                (dict(subagent_type="cercatore", prompt="conta le righe di docs/DA-FARE.md"), "cercatore senza web")]:
+                (dict(subagent_type="cercatore", prompt="conta le righe di docs/DA-FARE.md"), "cercatore senza web"),
+                # C24-zv (RVC Main r170, 24/12): un divieto scritto nel brief non è una ricerca
+                *[(dict(subagent_type="cercatore", prompt="Conta i file. " + t), f"divieto «{t}»") for t in (
+                    "Niente ricerche sul web.", "Mai ricerche sul web né studi.", "Non usare WebSearch né WebFetch.", "Senza cercare sul web, solo i file.",
+                    "NON verificarli sul web; elencali a parte.", "Vietate le ricerche sul web.", "Niente `web_search`, `web_fetch`.", "Non fare altre ricerche sul web.")]]:
     c, out = lancia(agente(**i))
     controlla(c == 0 and out.strip() == "", f"ricerca: {nome} → passa", out)
 # «il motore selezionato»: il motore della chat si legge dal registro; un aiutante sotto di lui → fermato

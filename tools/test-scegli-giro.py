@@ -48,6 +48,23 @@ def progetto_finto(testo):
         os.unlink(f.name)
 
 
+def come_si_fa(m):
+    """C24-y: lo strumento da riga di comando, coi minuti da un file: → (dove, dice di lanciare le prove qui?)."""
+    import json
+    import os
+    import subprocess
+    import sys
+    import tempfile
+    with tempfile.TemporaryDirectory() as c:
+        for nome, dati in (('minuti.json', m), ('ultimo.json', [])):
+            with open(os.path.join(c, nome), 'w', encoding='utf-8') as f:
+                json.dump(dati, f)
+        r = subprocess.run([sys.executable, '-I', str(pathlib.Path(__file__).with_name('scegli-giro.py')), 'versione', '--senza-casa',
+                            '--minuti', os.path.join(c, 'minuti.json'), '--ultimo', os.path.join(c, 'ultimo.json')],
+                           cwd=c, capture_output=True, text=True, timeout=30)
+        return r.stdout.splitlines()[0] if r.stdout else r.stderr[-200:], 'Come: bash tools/giro-come-github.sh' in r.stdout
+
+
 def giro_da_comando():
     """Progetto finto con «giro = prove in locale» e gh assente dal PATH: esce 0 e non chiama GitHub."""
     import os
@@ -153,6 +170,8 @@ altri = [
      tuple(sg.scegli_locale(c)[0] for c in ('versione', 'urgenza', 'lavoro', 'rosso', 'lunedi')),
      ('locale', 'locale', 'locale', 'locale', 'nessuno')),
     ('giro locale: da riga di comando, senza chiedere i minuti a GitHub', giro_da_comando(), (0, 'DOVE: locale', True)),
+    ('C24-y: minuti finiti → prove qui, e dice come', come_si_fa(minuti(attivo=False)), ('DOVE: locale', True)),
+    ('C24-y: Blacksmith libero → la riga «prove qui» non c\'è', come_si_fa(minuti()), ('DOVE: blacksmith', False)),
     ('ultimo verde letto da un file (lista)', sg.avviso_macchina('github', list(verde)) != '', True),
     # ultimo_verde cerca il lavoro che si chiama «prove»: se in prove.yml cambia nome, cambia anche là.
     # (in un progetto senza prove.yml, es. appena installato dal pacchetto del kit, il controllo non c'è: E349)

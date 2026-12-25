@@ -77,6 +77,11 @@ with tempfile.TemporaryDirectory() as d:
     prova('K14: postina senza il segno in testa', dict(postina, prompt='[AVVIO] 📮 PROPOSTA PER IL KIT …'), False, d)
     prova('K14: postina col ramo del progetto', dict(postina, source_revision=RAMO), False, d)
     prova('K14: postina con Fable', dict(postina, model='claude-fable-5-2'), False, d)
+    prova('C24-y: postina senza impegno e senza dirlo', {k: v for k, v in postina.items() if k != 'effort'}, False, d, registro=opus)
+    prova('C24-y: postina senza impegno, rifiutato e scritto', dict({k: v for k, v in postina.items() if k != 'effort'},
+          prompt=postina['prompt'] + ' impegno rifiutato (C474)'), True, d, registro=opus)
+    prova('C24-y: postina con impegno alto, anche se il testo dice «rifiutato»', dict(postina, effort='high',
+          prompt=postina['prompt'] + ' impegno rifiutato (C474)'), False, d, registro=opus)
     prova('K14: postina con impegno medio', dict(postina, effort='medium'), False, d, registro=opus)
     with tempfile.TemporaryDirectory() as casa:
         os.makedirs(os.path.join(casa, '.git'))

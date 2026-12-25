@@ -30,6 +30,12 @@ MOTIVO = ('Aiutante generico senza motore scelto: prenderebbe quello della chat 
 
 RICERCA = re.compile(r'web_search|web_fetch|WebSearch|WebFetch|Parallel[_ ]?Search|ricerc\w*\s+(?:sul\s+|su\s+|nel\s+)?web\b'
                      r'|\bsul\s+web\b', re.I)
+# C24-zv (RVC Main r170, 24/12): «niente ricerche sul web», «non usare WebSearch né WebFetch» è un divieto, non una ricerca: si toglie prima
+# di guardare. Fra il «niente» e il web solo verbi e parole corte: «mai a memoria: cerca sul web» resta una ricerca.
+_WEB = r"[`'\"«(]*(?:ricerc\w*\s+(?:sul\s+|su\s+|nel\s+)?web\b|sul\s+web\b|\w*(?:web_?search|web_?fetch|Parallel[_ ]?Search)\w*)[`'\"»)]*"
+_CORTE = (r'(?:fare|fai|far|farai|usare|usa|usarl\w+|cercar\w*|cerca|verific\w+|controll\w+|legg\w+|apri\w*|andare|vai|lanciare|altre|nuove|'
+          r'strument\w+|pagine|di|da|la|le|il|lo|gli|un|una|e|né|o)')
+DIVIETO = re.compile(rf"\b(?:niente|nessun[ao]?|mai|senza|non|vietat[eaio]|divieto\s+di)\s+(?:{_CORTE}\s+){{0,4}}{_WEB}(?:\s*(?:,|/|·|né|e|o)\s*{_WEB})*", re.I)
 LEGGERI = ('sonnet', 'haiku')
 PIENI = {'high', 'xhigh', 'max'}
 MOTORE_DEL_TIPO = {'cercatore': 'sonnet', 'analista': 'opus'}
@@ -67,7 +73,8 @@ def ricerca_debole(i, registro=''):
     """→ il difetto di un aiutante di ricerca sul web (motore leggero o sotto quello della chat, pensiero basso),
     '' se va bene. `registro`: il .jsonl della chat, per sapere il suo motore (sennò il confronto si salta)."""
     tipo = str(i.get('subagent_type') or '').strip()
-    if tipo == 'fork' or not RICERCA.search(str(i.get('prompt') or '') + ' ' + str(i.get('description') or '')):
+    testo = str(i.get('prompt') or '') + ' · ' + str(i.get('description') or '')
+    if tipo == 'fork' or not RICERCA.search(DIVIETO.sub(' ', testo)):
         return ''
     motore = str(i.get('model') or '').strip().lower() or MOTORE_DEL_TIPO.get(tipo, '')
     if any(x in motore for x in LEGGERI):

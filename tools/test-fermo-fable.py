@@ -87,6 +87,9 @@ def prova():
                     ("cambio a metà risposta: quella risposta non conta", ((1, "mario"), (11, O), (12, "mario")), F),
                     ("righe di sistema «<synthetic>»: saltate", ((11, "mario"), (12, F), (13, "<synthetic>")), F)):
                 controlla(m.motore_ora(storia(*righe), scelta) == atteso, "C21 · " + nome_)
+            lungo = storia((11, "mario"), *(((12, O), (12, "strumento")) * 1500))
+            controlla(os.path.getsize(lungo["transcript_path"]) > 330_000 and m.motore_ora(lungo, scelta) == O,
+                      "C24-y · turno più lungo della parte letta (300 kB): vale chi risponde, non il cambio")
             # 4. Il modo tolto il 21/12 (C17 Q5) non fa più nulla.
             controlla(hook(base, "inizio", dict(s, prompt="[AVVIO] ciao")) == "", "modo «inizio»: muto")
         finally:

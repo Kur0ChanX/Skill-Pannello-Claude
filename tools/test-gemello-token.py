@@ -202,12 +202,43 @@ def prova_scenari_girano(g, G):
     assert vicino(s4['risparmio'], atteso), 'S4: %.8f invece di %.8f' % (s4['risparmio'], atteso)
 
 
+def prova_racconto(g, G):
+    """C24-y: chi ha fermato i turni e quanti aiutanti (non quante risposte) nel racconto."""
+    R = g.ricostruzione(G)
+    assert R['blocchi']['per_hook'] == {'command hook 16': 1}, 'fermate per controllo: %s' % R['blocchi']['per_hook']
+    assert [(a['tipo'], a['aiutanti'], a['risposte']) for a in R['aiutanti']] == [('workflow-subagent', 1, 1)], 'aiutanti: %s' % R['aiutanti']
+
+
+def registro_passi(cartella):
+    """C24-y: 12 passi strumento → strumento a «high» (200 in uscita) e 12 a «medium» (100), contesto che cresce."""
+    righe, ctx = [mario(T('00:00'))], 1000
+    for n in range(24):
+        righe.append(risposta('p%d' % n, T('%02d:20' % (n + 1)), rd=ctx, w1=100, out=200 if n < 12 else 100, effort='high' if n < 12 else 'medium'))
+        righe.append(risultato(T('%02d:30' % (n + 1))))
+        ctx += 100
+    righe += [risposta('fine', T('30:00'), rd=ctx, w1=100, out=20, stop='end_turn', testo=True), stop(T('30:01'))]
+    reg = os.path.join(cartella, 'passi.jsonl')
+    with open(reg, 'w') as f:
+        f.write(''.join(json.dumps(r) + '\n' for r in righe))
+    return reg
+
+
+def prova_S5(g, reg):
+    G = g.carica(reg)
+    x = g.sc_S5(G)[0]
+    # il primo passo risponde a Mario, non a uno strumento: 11 passi a «high»; da 200 a 100 in uscita, a 20 $ + 8 $ scritti dopo
+    assert x['dettagli']['passi'] == 11, 'S5: %s passi di routine invece di 11' % x['dettagli']['passi']
+    assert vicino(x['risparmio'], 11 * 100 * (20 + 8) / 1e6), 'S5: %.8f' % x['risparmio']
+
+
 def tutte(g, reg):
     prova_prezzi(g)
     G = prova_carico(g, reg)
     prova_S3(g, G)
     prova_S1(g, G)
     prova_scenari_girano(g, G)
+    prova_racconto(g, G)
+    prova_S5(g, registro_passi(os.path.dirname(reg)))
 
 
 GUASTI = [
