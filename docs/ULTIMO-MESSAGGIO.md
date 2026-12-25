@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 01:16 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 02:14 ora italiana)
 
-469 come consiglio
+@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"

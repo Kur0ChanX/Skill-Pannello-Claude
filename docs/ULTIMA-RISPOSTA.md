@@ -1,9 +1,15 @@
-# Ultima risposta di Claude (25/12/2026 01:18 ora italiana)
+# Ultima risposta di Claude (25/12/2026 02:17 ora italiana)
 
-I commit restano fermi di proposito: caricarli adesso farebbe partire subito la pubblicazione del Kit 129, prima che le prove siano verdi. Il lavoro è già al sicuro su GitHub, nella copia di scorta. Li carico appena le prove finiscono, e te lo dico.
+Ho capito: il video è la prova 2 da giudicare.
 
-Per te restano le due cose del messaggio qui sopra: la prova 2 in [Prova r2](https://claude.ai/code/[segreto tolto dalla scorta]) e, quando hai 5 minuti, la [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules).
+✅ FATTO
+**Prova 2 riuscita.** La chat ha creato i tre file, li ha mandati su GitHub senza toccare l'app e ti ha chiesto il colore, senza scegliere lei. Al tuo «1, e poi fermati» ha tenuto il rosso e si è fermata.
+Due cose piccole:
+- le scelte 21, 22 e 23 dell'altra domanda sono già corrette nel Kit 130;
+- ha scritto «su GitHub» senza metterti il link: l'ho segnato.
 
-📮 Domande aperte: 4 · quando mi fermo: B470, B468, B463, B432
+───
+👉 DA FARE TU
 
-⚙️ Motore: resta com'è
+**1 · Foto di «Sessioni PROVA» dal PC**
+A cosa serve: la chat del pannello ha pronta la sua correzione e la pubblica solo se qui i titoli si vedono. Apri il …
