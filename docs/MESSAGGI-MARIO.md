@@ -2,18 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 01:14 · 01WTjqUtM4X1
-471 3
-
-## 2026-12-25 01:15 · 01WTjqUtM4X1
-470 21
-
-## 2026-12-25 01:16 · 01WTjqUtM4X1
-469 come consiglio
-
-## 2026-12-25 02:07 · 01WTjqUtM4X1
-473 1
-
 ## 2026-12-25 02:14 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
 
@@ -121,3 +109,15 @@ Manda a tutti un segnale di installare il kit 130. Devi farlo al meglio e instal
 
 ## 2026-12-25 05:18 · 01WTjqUtM4X1
 Manda a tutti un segnale di installare il kit 130. Devi farlo al meglio e installare completamente.
+
+## 2026-12-25 10:53 · 01WTjqUtM4X1
+riprendi il kit 131
+
+## 2026-12-25 11:03 · 01WTjqUtM4X1
+Ricordati di guardare questo completo studiarlo accuratamente con intelligenza per capire se stiamo andando bene non pezze ma correzioni dalla radice senza conflitti o problemi
+
+## 2026-12-25 11:04 · 01WTjqUtM4X1
+Ogni tanto lo devi guardare tu per capire un po' come sono i numeri. Devi studiarlo autonomamente, ogni tanto devi prendere questi valori di riferimento, se no come fai a studiare le ottimizzazioni?
+
+## 2026-12-25 11:09 · 01WTjqUtM4X1
+Se guardi questi dati dal PC, li vedi anche più nei dettagli. Dal telefonino si vedono pochissimi dati e dettagli consumi
