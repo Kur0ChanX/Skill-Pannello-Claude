@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 13:47 · 01WTjqUtM4X1
-prima delle domande qui devo rispondere?
-
-## 2026-12-24 13:52 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-24 14:00 · 01WTjqUtM4X1
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
-
 ## 2026-12-24 14:01 · 01WTjqUtM4X1
 hai tenuto gli agenti opus extra per darti una mano?
 
@@ -121,3 +112,12 @@ Hai altre domande da fare che non sono state fatte per testare il kit da mandare
 
 ## 2026-12-25 03:35 · 01WTjqUtM4X1
 476 2
+
+## 2026-12-25 03:38 · 01WTjqUtM4X1
+(foto o file senza parole)
+
+## 2026-12-25 03:41 · 01WTjqUtM4X1
+Valuta tutte le foto che ti ho dato delle chat e controlla se, a parte le risposte, che forse hai controllato solo le risposte, se ci sono doppioni, se ci sono testi doppi, se ci sono testi troppo lunghi, se ci sono cose che non ci devono essere, ecco, non solo le risposte.
+
+## 2026-12-25 03:46 · 01WTjqUtM4X1
+metti in coda la risposta
