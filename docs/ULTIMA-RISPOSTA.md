@@ -1,15 +1,14 @@
-# Ultima risposta di Claude (25/12/2026 23:07 ora italiana)
+# Ultima risposta di Claude (25/12/2026 23:23 ora italiana)
 
-Ho capito: vuoi una pagina che ti faccia conoscere il kit, con numeri, versioni, regole, problemi e cosa arriva.
+Ho capito tre cose: vuoi sapere a che punto è la pagina del kit, vuoi un aiutante Opus 5.6 in più e metti in coda «il kit in un posto solo».
 
 ✅ FATTO
 
-**Pagina del kit rifatta da capo, stesso link:** https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT
+**Pagina del kit:** è pronta e aggiornata adesso: https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT
+- Ci sono 52 versioni, dalla 82 alla 133, e in cima trovi cosa arriva col 134.
+- Mancano solo le prime 81: aspetto l'elenco dalla chat di RVC.
+- Dimmi se così ti è chiara o cosa cambieresti.
 
-| Tasto in basso | Cosa trovi |
-|---|---|
-| **Capire** | Il kit in un minuto, una giornata con il kit, le parole da sapere |
-| **Versioni** | Cosa arriva, poi le versioni con cosa è cambiato, con ricerca e filtri |
-| **Regole** | Le 30 che contano per te, col perché |
-| **Problemi** | Quelli aperti, i conflitti fra regole, gli errori da cui il kit ha imparato |
-| …
+**Kit 133:** è uscito alle 23:19, con tutte le 116 prove verdi. Nelle chat lunghe i messaggi si chiudono prima.
+
+**Kit 134:** è pronto in una copia, con le …
