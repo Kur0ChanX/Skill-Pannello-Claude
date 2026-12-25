@@ -1,11 +1,10 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse.",
  "adesso": {
-  "lavoro": "Preparo le correzioni della prossima versione, il Kit 133.",
-  "perche": "Le provo prima in una copia. Escono solo se mi dici di sì.",
+  "lavoro": "Rendo più veloce la fine dei messaggi nelle chat lunghe.",
+  "perche": "È la correzione principale del Kit 133. La provo in una copia: esce solo col tuo sì.",
   "voci": [
    "C24-yc",
-   "C24-ye",
    "C24-i",
    "C24-yn",
    "C24"
@@ -489,39 +488,25 @@
    ]
   },
   {
-   "t": "Avvio vicino al tempo massimo",
-   "r": "Un controllo impiega 26 secondi su 30.",
-   "s": "medio",
+   "t": "Fine messaggio troppo lenta",
+   "r": "Un controllo è arrivato a 10 secondi su 10.",
+   "s": "grave",
    "d": [
     [
      "Cosa rischi",
-     "Se supera il limite viene fermato, e il suo avviso si perde senza dirlo."
+     "Un controllo che supera il tempo viene fermato, e il suo avviso si perde."
+    ],
+    [
+     "Perché succede",
+     "A ogni messaggio sei controlli rileggono tutta la chat dall'inizio. Più è lunga, più rallentano."
     ],
     [
      "A che punto",
-     "Misurato. Va reso più veloce, poi serve il tuo sì."
+     "Causa trovata. La correzione legge solo la fine della chat: la sto provando in una copia."
     ]
    ],
    "voci": [
     "C24-i"
-   ]
-  },
-  {
-   "t": "Una richiesta persa può sembrare a posto",
-   "r": "Il controllo guarda solo l'ora.",
-   "s": "medio",
-   "d": [
-    [
-     "Cosa rischi",
-     "Se due richieste hanno la stessa ora, una tolta per sbaglio non si nota."
-    ],
-    [
-     "A che punto",
-     "Causa trovata, correzione pronta da scrivere."
-    ]
-   ],
-   "voci": [
-    "C24-ye"
    ]
   },
   {
@@ -557,7 +542,7 @@
     ],
     [
      "A che punto",
-     "Causa trovata, correzione pronta da scrivere."
+     "Corretto e provato in una copia. Esce col Kit 133, se dici di sì."
     ]
    ],
    "voci": [
@@ -789,31 +774,17 @@
    "r": "Esce solo col tuo sì.",
    "v": [
     {
-     "t": "Avvio più veloce",
-     "r": "Nessun avviso perso per il tempo.",
+     "t": "Messaggi che si chiudono prima",
+     "r": "I controlli leggono solo la fine della chat.",
      "s": "",
      "d": [
       [
        "Risolve",
-       "«Avvio vicino al tempo massimo»."
+       "«Fine messaggio troppo lenta»."
       ]
      ],
      "voci": [
       "C24-i"
-     ]
-    },
-    {
-     "t": "Nessuna richiesta persa",
-     "r": "Il controllo guarda la data e le parole.",
-     "s": "",
-     "d": [
-      [
-       "Risolve",
-       "«Una richiesta persa può sembrare a posto»."
-      ]
-     ],
-     "voci": [
-      "C24-ye"
      ]
     },
     {

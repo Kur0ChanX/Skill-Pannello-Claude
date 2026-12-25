@@ -1,0 +1,29 @@
+diff --git a/.claude/hooks/cancello-fatto.py b/.claude/hooks/cancello-fatto.py
+index efda8284..75048e99 100644
+--- a/.claude/hooks/cancello-fatto.py
++++ b/.claude/hooks/cancello-fatto.py
+@@ -28,7 +28,7 @@ from datetime import datetime
+ FUORI = ('docs/', 'archivio/', '.claude/', 'node_modules/', 'dist/', '.git/')
+ STRUMENTI_SCRITTURA = ('Edit', 'Write', 'MultiEdit', 'NotebookEdit')
+ PROVA = re.compile(r'\b(vitest|playwright\s+test|pytest|node\s+--test|npm\s+(run\s+)?(test|prove[\w:-]*)\b|npm\s+t\b'
+-                   r'|emulators:exec|claude\s+plugin\s+test|tools/(?:test-[\w-]+|tutte-le-prove)\.py|go\s+test|cargo\s+test)')
++                   r'|emulators:exec|claude\s+plugin\s+test|tools/(?:test-[\w-]+\.(?:py|[cm]?js)\b|tutte-le-prove\.py)|go\s+test|cargo\s+test)')
+ PROVA_ACCANTO = re.compile(r'(^|/)(test[-_][^/]+|[^/]+[._-](test|spec)\.\w+)$')
+ FALLITA = re.compile(r'\b\d+\s+failed\b|\bFAILED\b|\bFALLITA\b|Tests?\s+\d+\s+failed|\bfailures?:\s*[1-9]|\bverd[ei] · [1-9]\d* ross[ae]\b', re.I)
+ ZERO_FALLITE = re.compile(r'\b0\s+failed\b', re.I)  # «0 failed» = riuscita (C469 fase 2, rapporto 14 voce 16)
+diff --git a/tools/test-cancello-fatto.py b/tools/test-cancello-fatto.py
+index 9e344f7d..380d01a6 100644
+--- a/tools/test-cancello-fatto.py
++++ b/tools/test-cancello-fatto.py
+@@ -329,6 +329,11 @@ try:
+     t.finale("✅ Fatto, funziona.", 400)
+     c, err = t.esito()
+     controlla(c == 0, "memoria: modifica nel pezzo vecchio, prova riuscita nel pezzo nuovo: passa", f"{c} {err}")
++    # C24-yc (25/12, da Jona): una prova del progetto scritta per node è una prova; un programma qualsiasi no
++    for comando, atteso in (("node tools/test-tetti.mjs", 0), ("node tools/test-tetti.js", 0), ("node tools/tetti.mjs", 2), ("cat tools/test-tetti.json", 2)):
++        t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
++        c, err = t.esito()
++        controlla(c == atteso, f"prova per node: «{comando}» → {atteso}", f"{c} {err}")
+ finally:
+     shutil.rmtree(cartella)
+ 
