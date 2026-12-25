@@ -2,18 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 13:47 · 01WTjqUtM4X1
-prima delle domande qui devo rispondere?
-
-## 2026-12-24 13:52 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-24 14:00 · 01WTjqUtM4X1
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
-
-## 2026-12-24 14:01 · 01WTjqUtM4X1
-hai tenuto gli agenti opus extra per darti una mano?
-
 ## 2026-12-24 14:02 · 01WTjqUtM4X1
 aggiungi un altro per il ragionamento correzzione super accurato attento dalla radice non pezze e un altro agente usalo come vuoi
 
@@ -121,3 +109,15 @@ Hai altre domande da fare che non sono state fatte per testare il kit da mandare
 
 ## 2026-12-25 03:35 · 01WTjqUtM4X1
 476 2
+
+## 2026-12-25 03:38 · 01WTjqUtM4X1
+(foto o file senza parole)
+
+## 2026-12-25 03:41 · 01WTjqUtM4X1
+Valuta tutte le foto che ti ho dato delle chat e controlla se, a parte le risposte, che forse hai controllato solo le risposte, se ci sono doppioni, se ci sono testi doppi, se ci sono testi troppo lunghi, se ci sono cose che non ci devono essere, ecco, non solo le risposte.
+
+## 2026-12-25 03:46 · 01WTjqUtM4X1
+metti in coda la risposta
+
+## 2026-12-25 03:51 · 01WTjqUtM4X1
+B483 1  Poi facciamo attenzione che, non so se è normale, da Claude ho una regola mia che va in conflitto, che a volte mette lui gli agenti anche se non glielo dico. Mi raccomando, massima attenzione, se scrivo sopra e Claude sta ragionando, non deve interrompere quello che sta facendo, ma deve mettere in coda se è un lavoro separato o modificare quello che sta facendo solo se è da modificare. Insomma, come ragiona Claude normalmente, non voglio nessun conflitto, ecco, non voglio che si perda nessun pensiero, che interrompa nessun pensiero, nessun modo di pensare se scrivo in coda mentre, cioè in coda intendo, non è che devo scrivere la parola in coda, ecco, lo dovrebbe fare in automatico, io scrivo, poi lui si fa il suo ragionamento, le mette un pensiero dietro l'altro, tiene la sua priorità, ecco, però basta che non si perda nulla, perché se no rimangono lavori a metà. Lui sta pensando, magari a metà, che sta pensando da mezz'ora, un'ora, gli scrive un'altra cosa, lui interrompe il lavoro, poi quel lavoro non lo recupera più, ecco, ho paura di questo.
