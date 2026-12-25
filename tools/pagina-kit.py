@@ -181,7 +181,7 @@ def pagina(dati, versioni, elenco, numeri, ora, modello):
     c = dati['capire']
     pezzi = ''.join(f'<li><span class="chip"><b>{numeri[k]}</b></span><span><strong>{nome}</strong>{testo_ricco(t)}</span></li>' for k, nome, t in c['pezzi'])
     fa = ''.join(gruppo(g['g'], g['r'], lista(g['v'])) for g in dati['fa'])
-    capire = (f'<header class="cima"><p class="uscito">Kit {ultima} · uscito il {data(quando)}</p><h1>Il kit, in un minuto</h1><p class="breve">{testo(c["inbreve"])}</p>'
+    capire = (f'<header class="cima"><p class="uscito">Kit {ultima} · uscito il {data(quando).split(",")[0]}</p><h1>Il kit, in un minuto</h1><p class="breve">{testo(c["inbreve"])}</p>'
               f'<ul class="pezzi">{pezzi}</ul></header>'
               + gruppo('Una giornata con il kit', 'Cosa succede mentre usi una chat.', passi(c['giornata'], 'pista'))
               + gruppo('Come nasce una versione', 'Dal problema al tuo telefono.', passi(c['nasce'], 'tappe'))
