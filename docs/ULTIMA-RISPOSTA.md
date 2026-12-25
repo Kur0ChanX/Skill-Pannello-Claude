@@ -1,24 +1,17 @@
-# Ultima risposta di Claude (25/12/2026 03:53 ora italiana)
+# Ultima risposta di Claude (25/12/2026 03:55 ora italiana)
 
-✅ FATTO
-- **B483 = 1 segnata.** Entra nel kit dopo il 130.
-- **Se mi scrivi mentre lavoro, non mi interrompi.** Finisco il pezzo che ho in mano, poi passo al resto. Cambio subito quel pezzo solo se il messaggio lo corregge. Mi fermo solo con «ferma» o per un'urgenza.
-- **Non si è perso niente.** Negli ultimi 7 giorni mi hai scritto circa 175 volte a lavoro aperto. Tutte le richieste nel registro hanno un esito segnato.
-
-───
 💡 PARERE
-La tua paura però ha un fondo vero: questa regola è solo scritta, nessun programma controlla che io la segua. Dopo il 130 aggiungo due difese:
-1. Quando arriva …
+Ti consiglio di **decidere tu**. Di serie Claude ha già l'indicazione di usare pochi aiutanti e, nel dubbio, nessuno. Però sceglie da solo e non ti chiede il permesso: proprio la cosa che ti dà fastidio.
+
+Oggi inoltre il nostro kit lo spinge a usarne di più, per esempio per le ricerche lunghe nei file. Quella spinta la tolgo con tutte e due le strade.
 
 ## Domande a Mario
 
 ❓ DOMANDE
-DOMANDA B484
+**DOMANDA B484** (rifatta con le tue due strade)
 📌 Di cosa parliamo: gli aiutanti, cioè altre copie di Claude che lavorano per la chat e consumano il tuo limite.
-Quando possono partire?
-1 · Solo se lo scrivi tu; se servono, la chat te lo propone in una riga e intanto va avanti da sola (consiglio)
-2 · Come oggi: decide la chat e te lo dice alla fine
-3 · Da soli solo quelli piccoli che cercano nei file; per gli altri serve il tuo sì
-💡 Consiglio: la 1, perché un controllo può farla rispettare sempre e il limite lo governi tu.
+Chi li fa partire?
+1 · **Decidi tu**: partono solo se lo scrivi, per esempio «usa un aiutante». Se servono davvero, la chat te lo propone in una riga e intanto va avanti da sola (consiglio)
+2 · **Di serie**: decide Claude da solo, senza chiederti niente. Tu puoi sempre chiederne in più
 
-Finché non rispondi, qui non ne faccio partire senza che me lo scrivi.
+💡 Con la 1 un controllo ferma gli aiutanti che non hai chiesto. Lo svantaggio: qualche lavoro lungo può durare di più. La scelta entra nel …
