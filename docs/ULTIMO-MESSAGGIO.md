@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 04:11 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 04:37 ora italiana)
 
-486 1
+Ma perché c'è ancora il plugin pannello sessioni? C'è ancora della spazzatura forse nel kit?
