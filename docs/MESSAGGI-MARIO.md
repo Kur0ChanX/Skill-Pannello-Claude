@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 22:53 · 01WTjqUtM4X1
-fatto
-
-## 2026-12-25 00:24 · 01WTjqUtM4X1
-la prossima domanda per la chat prova?
-
 ## 2026-12-25 00:56 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
 
@@ -121,3 +115,9 @@ tutto con Opus
 
 ## 2026-12-25 04:45 · 01WTjqUtM4X1
 Domande sono corte e senza numero.
+
+## 2026-12-25 05:00 · 01WTjqUtM4X1
+ragiona profondamente in modo smart e intelligente su tutto il kit per ottimizzarlo al massimo, per migliorarlo al massimo. E poi passiamo a Opus per il lavoro facile
+
+## 2026-12-25 05:15 · 01WTjqUtM4X1
+Manda a tutti un segnale di installare il kit 130. Devi farlo al meglio e installare completamente.
