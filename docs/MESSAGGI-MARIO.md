@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 11:40 · 01WTjqUtM4X1
-sì metti nel kit anche la correzione della pulizia notturna
-
-## 2026-12-24 12:14 · 01WTjqUtM4X1
-prova
-
-## 2026-12-24 12:31 · 01WTjqUtM4X1
-(foto o file senza parole)
-
 ## 2026-12-24 13:10 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
 
@@ -120,4 +111,13 @@ la pagina sessione plugin la stò eliminando riformula la domanda per la chat pr
 474 toglilo tutto dal kit
 
 ## 2026-12-25 02:41 · 01WTjqUtM4X1
+(foto o file senza parole)
+
+## 2026-12-25 02:46 · 01WTjqUtM4X1
+usa un agente per verificare se è giusto questo  poi una vomta finito il lavoro togli agente
+
+## 2026-12-25 02:49 · 01WTjqUtM4X1
+mandami la domanda per chat prova
+
+## 2026-12-25 03:00 · 01WTjqUtM4X1
 (foto o file senza parole)
