@@ -1,15 +1,12 @@
-# Ultima risposta di Claude (25/12/2026 23:07 ora italiana)
+# Ultima risposta di Claude (25/12/2026 23:23 ora italiana)
 
-Ho capito: vuoi una pagina che ti faccia conoscere il kit, con numeri, versioni, regole, problemi e cosa arriva.
+Confermato: anche l'indirizzo da cui i progetti scaricano il kit ora dà il 133.
 
-✅ FATTO
+Stanno ancora lavorando le prove complete del 134 e l'aiutante sul kit in un posto solo. Quando finisce uno dei due, riparto da sola.
 
-**Pagina del kit rifatta da capo, stesso link:** https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT
+───
+⚠️ ATTENZIONE
 
-| Tasto in basso | Cosa trovi |
-|---|---|
-| **Capire** | Il kit in un minuto, una giornata con il kit, le parole da sapere |
-| **Versioni** | Cosa arriva, poi le versioni con cosa è cambiato, con ricerca e filtri |
-| **Regole** | Le 30 che contano per te, col perché |
-| **Problemi** | Quelli aperti, i conflitti fra regole, gli errori da cui il kit ha imparato |
-| …
+La chat è salita a 169 mila token all'avvio, sopra il tetto di 130 mila: pesano il riassunto e i file riletti. Fino al prossimo risultato resto ferma, così non consumo.
+
+📮 Domande aperte: 5 · quando mi fermo: B497, B488, B470, B463, B432

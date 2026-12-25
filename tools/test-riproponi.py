@@ -68,15 +68,14 @@ righe(R20, R14, R16, R15, R13, R12, R11)
 
 # Mario 21/12 21:43: la più recente, poi la seconda per priorità, poi una vecchia ancora valida
 c, out, err = lancia()
-controlla(c == 0 and out.index("DOMANDA B20 · 🔁") < out.index("🔁 DOMANDA B14") < out.index("🔁 DOMANDA B11"),
+controlla(c == 0 and out.index("DOMANDA B20 · 🔁") < out.index("🔁 B14 · ") < out.index("🔁 B11 · "),
           "tre domande: la più recente, la più importante (🛑), la più vecchia", out + err)
 controlla("📌 Di cosa parliamo: quale nome per la chat" in out and "\n1 · Main (consiglio)\n2 · Capo" in out and "C17" not in out,
           "la prima intera, coi numeri 1 · 2, senza la sigla del lavoro", out)
-controlla("\n1 · Blu (consiglio)\n2 · Rosso\n3 · non serve più (la tolgo)" in out and "\n1 · Sì\n2 · No\n3 · non serve più" in out and not re.search(r"(?m)^[2-9]\d · ", out),
-          "in ogni domanda 1, 2, 3 (Mario 23/12, B433 = 1), mai 21 o 31; le vecchie con «non serve più»", out)
-controlla("🔁 DOMANDA B14 · la più importante fra le altre" in out and "🔁 DOMANDA B11 · una rimasta indietro" in out,
-          "C24-y: ognuna detta per quello che è", out)
-controlla("il nome e il numero, per esempio «B20 1, B14 2»; un numero da solo vale per la prima." in out, "come rispondere, con l'esempio", out)
+SCELTE = lambda x: re.findall(r"(?:^|· )(\d+) (?:·|=) ", x, re.M)  # noqa: E731
+controlla(SCELTE(out) == ["1", "2"] and "Blu" not in out and "🔁 B14 · quale colore per il bottone\n🔁 B11 · la più vecchia\n" in out,
+          "Mario 25/12: le scelte di UNA domanda sola, le altre solo nominate: un «1» non si confonde", out)
+controlla("Per rispondere basta il numero: vale per la B20. Un'altra la leggi scrivendo il suo nome, per esempio «B14»." in out, "a quale vale il numero", out)
 controlla("👉 DA FARE TU\n🔁 Te la ripropongo · B13 · abilitare la chiave sul sito: https://esempio.test/chiavi" in out,
           "una cosa da fare, col suo link", out)
 controlla(out.index("👉 DA FARE TU") < out.index("❓ DOMANDE"), "C24-zg: le domande per ultime, come i blocchi fissi di REGOLE", out)
@@ -84,30 +83,39 @@ controlla("B15" not in out and "B16" not in out, "mai il controllo 🔎 né la r
 controlla("CONTROLLO B14" in err and "CONTROLLO B11" in err and "CONTROLLO B20" not in err and "CONTROLLO" not in out,
           "da ricontrollare: le vecchie sì, quella di oggi no (Mario: «non c'è bisogno nell'ultima»); mai nel testo per lui", err)
 c, out, err = lancia()
-controlla("🔁 DOMANDA B12" in out and "B11" not in out, "2° messaggio: la terza gira (B12)", out + err)
-controlla("📌 la domanda vecchia, intera." in out and "\n1 · A, la prima\n2 · B (consiglio)\n3 · non serve più" in out
-          and "Pro" not in out, "corta dal suo file: senza pro e contro, col consiglio segnato", out)
+controlla("🔁 B12 · la domanda vecchia, intera\n" in out and "B11" not in out, "2° messaggio: la terza gira (B12)", out + err)
 c, out, err = lancia("--guarda")
 c, out2, err = lancia("--guarda")
-controlla("🔁 DOMANDA B11" in out and out2 == out, "--guarda non fa avanzare il giro", out + out2)
+controlla("🔁 B11 · " in out and out2 == out, "--guarda non fa avanzare il giro", out + out2)
 c, out, err = lancia("--nuove", "B20", "--guarda")
-controlla("DOMANDA B20" not in out and out.startswith("🔁 DOMANDA B14") and "\n1 · Blu" in out and "\n1 · Sì" in out and "«B20 1, B14 2»" in out and "👉" not in out,
-          "domanda nuova già nel messaggio: solo le altre due, niente cosa da fare, e la riga su come rispondere parte dalla nuova", out + err)
+controlla(out.startswith("🔁 B14 · ") and out.count("🔁 B") == 2 and not SCELTE(out) and "vale per la B20. " in out and "«B14»" in out and "👉" not in out,
+          "domanda nuova già nel messaggio: i nomi delle altre due senza scelte, niente cosa da fare, e il numero vale per la nuova", out + err)
+c, out, err = lancia("--nuove", "0", "--guarda")
+controlla("B0" not in out and "vale per la domanda nuova" in out, "nuova scritta senza numero: nessuna «B0»", out + err)
 c, out, err = lancia("--solo", "B14", "--guarda")
 controlla(c == 0 and re.findall(r"DOMANDA (B\d+)", out) == ["B14"], "C24-y: --solo B14: soltanto lei", out + err)
 c, out, err = lancia("--nuove", "B20,B14", "--guarda")
-controlla(out.count("DOMANDA B") == 1 and "🔁 DOMANDA B" in out, "due nuove: una sola vecchia, sempre tre in tutto", out + err)
+controlla(out.startswith("🔁 B14 · ") and out.count("🔁 B") == 2 and not SCELTE(out) and "vale per la B20. " in out, "due nuove: la seconda si nomina, più una vecchia: tre in tutto", out + err)
 c, out, err = lancia("--nuove", "B20,B14,B12", "--guarda")
-controlla(c == 0 and out == "", "tre nuove: niente altro", out + err)
+controlla(c == 0 and re.findall(r"🔁 B(\d+)", out) == ["14", "12"], "tre nuove: la seconda e la terza nominate, niente altro", out + err)
 giro_da_capo()
 righe(R20.replace(" · 📒", " · ❗ · 📒", 1), R14.replace("🛑", "❗"), R12.replace(" · 📒", " · ❗ · 📒", 1), R11)
-visti = [lancia()[1].split("🔁 DOMANDA B")[1][:2] for _ in range(3)]
+visti = [lancia()[1].split("🔁 B")[1][:2] for _ in range(3)]
 controlla(visti == ["14", "12", "14"], "a pari importanza (❗) la seconda gira: nessuna resta nascosta", str(visti))
 giro_da_capo()
 righe(R12)
 c, out, err = lancia()
 controlla(out.startswith("❓ DOMANDE\nDOMANDA B12 · 🔁") and "Per rispondere" not in out,
           "una sola aperta: solo lei, intera", out + err)
+controlla("\n2 · B 👍 Pro: rapida.\n3 · non serve più (la tolgo)\n💡" in out, "vecchia: ha in più «non serve più», col numero dopo", out)
+_b12 = os.path.join(P, "docs", "domande", "B12.txt")
+_quattro = open(_b12, encoding="utf-8").read()
+with open(_b12, "w", encoding="utf-8") as f:
+    f.write(_quattro.replace("💡", "3 · C\n4 · D\n💡"))
+c, out, err = lancia("--guarda")
+controlla("\n4 · D\n" in out and "\n5 · " not in out, "Mario 25/12, «solo 123 e 4»: con quattro scelte nessuna quinta", out)
+with open(_b12, "w", encoding="utf-8") as f:
+    f.write(_quattro)
 controlla("CONTROLLO B12" in err, "… e da ricontrollare, perché non è di oggi", err)
 # C24: la domanda che torna intera dice le sue foto a chi la rimanda; la corta no
 _foto, _reg = "archivio/C17/prova-bottone.png", os.path.join(P, "registro-foto.jsonl")
@@ -120,7 +128,7 @@ with open(_reg, "w", encoding="utf-8") as f:
 c, out, err = lancia("--registro", _reg, "--guarda")
 controlla("B12 ha foto: rimandale prima del messaggio" in err and _foto in err and "foto" not in out, "intera: dice quali foto rimandare, solo a chi la scrive", out + err)
 c, out, err = lancia("--registro", _reg, "--nuove", "B99", "--guarda")
-controlla("🔁 DOMANDA B12" in out and "ha foto" not in err, "corta: niente foto", out + err)
+controlla("🔁 B12 · " in out and "ha foto" not in err, "solo nominata: niente foto", out + err)
 giro_da_capo()
 righe(R20, R14, R16, R15, R13, R12, R11)
 c, out, err = lancia(titolo="📒 🧩 Altra chat 4 · lavoro")
@@ -203,17 +211,26 @@ righe(R20, R14, R12)
 giro_da_capo()
 lette(_iso(0), B20="intera", B14="corta")
 c, out, err = lancia("--guarda")
-controlla("❓ DOMANDE\nDOMANDA B12 · 🔁" in out or "🔁 DOMANDA B12" in out, "C24-yd: quella che oggi non ha letto esce per esteso", out + err)
-controlla("🔁 B20 · quale nome per la chat · 1 = Main (consiglio) · 2 = Capo" in out and "🔁 B14 · quale colore per il bottone · 1 = Blu (consiglio) · 2 = Rosso" in out,
-          "C24-yd: le già lette in una riga, coi numeri per rispondere", out + err)
+controlla(out.startswith("❓ DOMANDE\nDOMANDA B12 · 🔁") and "CONTROLLO B14" not in err, "C24-yd: quella che oggi non ha letto esce per esteso, e si ricontrolla solo lei", out + err)
+controlla("🔁 B20 · quale nome per la chat\n🔁 B14 · quale colore per il bottone\n" in out and "Main" not in out, "le già lette: solo il nome", out + err)
 controlla(out.index("DOMANDA B12") < out.index("🔁 B20") and out.count("📌") == 1, "C24-yd: prima quella da leggere", out)
 lette(_iso(0), B20="intera", B14="intera", B12="intera")
 c, out, err = lancia("--guarda")
-controlla(out.startswith("❓ DOMANDE\n🔁 B20 · ") and "📌" not in out and "Per rispondere" not in out and out.count("🔁 B") == 3, "C24-yd: tutte lette oggi: tre righe e basta", out + err)
-lette(_iso(0), B20="corta")
-c, out, err = lancia("--guarda")
-controlla("DOMANDA B20 · 🔁 te la ripropongo" in out, "C24-yd: letta solo in corto, tocca a lei per prima: esce intera", out + err)
+controlla(out.startswith("❓ DOMANDE\n🔁 B20 · quale nome per la chat · 1 = Main (consiglio) · 2 = Capo\n") and "📌" not in out and SCELTE(out) == ["1", "2"] and out.count("🔁 B") == 3,
+          "C24-yd: tutte lette oggi: la prima in una riga con le scelte, le altre il nome", out + err)
+# nessuna resta nascosta: Mario scrive d'altro, a ogni messaggio ne legge una, e in pochi messaggi le ha lette tutte
+giro_da_capo()
+righe(R20, R14, R12, R11, R11.replace("B11", "B10"))
+viste = []
+for _ in range(6):
+    c, out, err = lancia()
+    controlla(SCELTE(out)[:1] == ["1"] and SCELTE(out).count("1") == 1, "a ogni messaggio le scelte di una sola", out)
+    viste += re.findall(r"DOMANDA B(\d+)", out)
+    lette(_iso(0), **{f"B{n}": "intera" for n in viste})
+controlla(sorted(viste) == ["10", "11", "12", "14", "20"], "cinque aperte: in sei messaggi lette tutte per intero", str(viste))
+righe(R20, R14, R12)
+giro_da_capo()
 lette(_iso(1), B20="intera", B14="intera", B12="intera")
 c, out, err = lancia("--guarda")
-controlla("DOMANDA B20 · 🔁 te la ripropongo" in out and "🔁 B14 · " not in out, "C24-yd: letta ieri: oggi torna intera", out + err)
+controlla("DOMANDA B20 · 🔁 te la ripropongo" in out, "C24-yd: letta ieri: oggi torna intera", out + err)
 print(f"OK: {ok_n} controlli")

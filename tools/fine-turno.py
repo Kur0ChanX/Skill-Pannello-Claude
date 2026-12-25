@@ -17,7 +17,7 @@ Stampa, saltando le parti vuote:
   Se la chat riparte o si ferma lo dice un posto solo, `decidi` di .claude/hooks/da-solo.py: sveglia, titolo e domande vengono da lì;
 - «TITOLO»: il titolo da dare con set_session_title, se quello di adesso non va (giallo se il messaggio chiede a Mario);
 - «CONTROLLA»: per ogni domanda vecchia, vale ancora? (tools/riproponi.py). Superata: via la riga e si rilancia;
-- «FONDO»: le ultime righe del messaggio, da copiare così: domande riproposte (con `--domanda` solo le altre), «📋 Piano di
+- «FONDO»: le ultime righe del messaggio, da copiare così: la domanda riproposta con le scelte e il nome di altre 2 (con `--domanda` solo i nomi), «📋 Piano di
   lavoro» (le sue richieste aperte, in ordine di coda, con le sue parole) e «⚠️
   Aspettano te», una volta sola per ogni suo messaggio; lista uguale all'ultima mostrata: niente (C24-yd; torna intera una volta al giorno). Rilanciato nello stesso turno dà le stesse domande, finché le righe di Da fare non cambiano.
 Una domanda nuova si prepara prima con tools/domanda.py (forma, numero, riga). La forma del testo (link, sigle, promesse)

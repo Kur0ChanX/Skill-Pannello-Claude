@@ -953,7 +953,7 @@ def aspetta_mario(riavvio=False):
              + (f"; 🔎 Da provare: {controlli}, controlli e non domande: li faccio io, mai in chat, neanche il conto (B363)"
                 if controlli else "") + "): titolo VERDE della tua catena, « ❓N» = tutte le righe aperte della tua catena, "
              "anche appena aperta (B363); il blocco «⚠️ Aspettano te: N» una volta per ogni messaggio di Mario, come lo dà `python3 -I tools/fine-turno.py` (skill `domande`) "
-             "(C347, E179, C469); le domande intere quando ti fermi, fino a 3, con foto e video (E240, E247): "
+             "(C347, E179, C469); quando ti fermi una domanda intera, con foto e video (E240, E247), le altre solo nominate: "
              + " | ".join(r.strip()[2:][:160] for r in righe[:8]) + ". " if righe else
              "ASPETTA MARIO (C369): nessuna riga in «## 0. Aspetta Mario» di docs/DA-FARE.md: titolo verde della tua catena. ")
     stop = [r.strip()[2:][:120] for r in righe if "🛑" in r]

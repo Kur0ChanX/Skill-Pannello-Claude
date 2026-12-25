@@ -14,7 +14,7 @@ import re
 UN_CODICE = r'b\s?\d{1,4}'
 SOLI = re.compile(rf'\s*(?:la\s+)?(?:domanda\s+)?({UN_CODICE}(?:(?:\s*[,;·]\s*|\s+(?:e\s+)?){UN_CODICE}){{0,2}})\s*[?.!]*\s*', re.I)
 NUDO = re.compile(r'\s*(?:domanda\s+)?(\d{3,4})\s*[?.!]*\s*', re.I)  # «400»: solo se quella domanda esiste davvero
-SCELTA = re.compile(r'^[\s*>-]*\d{1,2}\s*[*]*\s*[·.)]', re.M)
+SCELTA = re.compile(r'^[\s*>-]*[1-4]\s*[*]*\s*[·.)]', re.M)
 FINE = re.compile(r'^\W*DOMANDA\s+[A-Z]?\d|^\s*[─━—-]{3,}\s*$|^\s*⚙|^\s*Fonti\s*:|^\s*(?:👉|⚠️?|📋)\s')
 IMMAGINE = re.compile(r'\.(?:png|jpe?g|webp|gif|mp4)$', re.I)
 
@@ -109,7 +109,7 @@ def risposta(dati, progetto):
     if not voluti:
         return None
     registro = dal_registro(dati.get('transcript_path'), voluti)
-    testi, foto, mancano = [], [], []
+    testi, foto, mancano, dopo = [], [], [], []
     for c in voluti:
         detto, sue = registro.get(c, ('', []))
         testo = scheda(progetto, c) or detto
@@ -117,6 +117,9 @@ def risposta(dati, progetto):
         come, fine = stato(progetto, c)
         if not testo:
             mancano.append(c)
+            continue
+        if testi:  # le scelte di una domanda sola per messaggio: un «1» deve dire a quale risponde (Mario 25/12)
+            dopo.append(c)
             continue
         foto += [x for x in sue if os.path.isfile(os.path.join(progetto, x))]
         nota = f'✅ Hai già risposto: {fine}' if come == 'risposta' and fine else '✅ Questa è già chiusa.' if come == 'risposta' else ''
@@ -132,6 +135,8 @@ def risposta(dati, progetto):
     if testi:
         nota.append('Mario vuole rivedere una domanda, niente altro. Il messaggio è solo questo testo, copiato così com\'è (grassetto sulle scelte), senza riprendere '
                     'altro lavoro e senza strumenti, salvo le foto:\n\n' + '\n\n───\n\n'.join(testi))
+    if dopo:
+        nota.append(f'Ha chiesto anche {", ".join(dopo)}: sotto il testo una riga sola, «Appena rispondi ti do la {dopo[0]}», senza le sue scelte; al messaggio dopo gliela dai intera.')
     if foto:
         nota.append('Prima del testo rimanda queste foto (SendUserFile): ' + ', '.join(dict.fromkeys(foto)))
     if mancano:

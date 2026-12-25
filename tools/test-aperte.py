@@ -123,6 +123,16 @@ with tempfile.TemporaryDirectory() as d:
         os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
     b = buchi()
     controlla('B144' in b, '«2 cose non ho capito» sotto UNA sola domanda: non è la scelta 2')
+    # Mario 25/12, «solo 123 e 4»: un «21» non è una scelta; e un «1» risponde alla domanda con le scelte, non a quelle solo nominate accanto
+    for n in (105, 106, 107):
+        scrivi(d, f'docs/domande/B{n}.txt', f'DOMANDA B{n}')
+    con_nomi = open(f'{d}/.git/scorta-archivio.md', encoding='utf-8').read()
+    scrivi(d, '.git/scorta-archivio.md', con_nomi + '\n## 2026-12-25 23:10 · x\n105 21\n\n## 2026-12-25 23:12 · x\n1\n\n> Rispondeva a:\n> DOMANDA B106\n'
+           '> 1 · Sì · 2 · No\n> 🔁 B107 · il logo\n> Per rispondere basta il numero: vale per la B106.\n')
+    b = buchi()
+    controlla('B105' in b and 'B107' in b and 'B106' not in b, '«105 21» non risponde; «1» risponde solo alla domanda con le scelte')
+    for n in (105, 106, 107):
+        os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
     # Mario 23/12 20:43 «421 1, 420 2»: più risposte senza la b nella stessa riga
     for n in (420, 421, 423):
         scrivi(d, f'docs/domande/B{n}.txt', f'DOMANDA B{n}')

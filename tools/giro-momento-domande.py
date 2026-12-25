@@ -285,7 +285,7 @@ def nata_dopo(d):
 
 
 def piu_di_tre(d):
-    """Cinque domande aperte: ne escono tre, e la riga dopo dice quali sono e come leggere le altre (scena 4)."""
+    """Cinque domande aperte: ne escono tre, una intera e due solo nominate, e la riga dopo dice quali sono e come leggere le altre (scena 4)."""
     d.togli('9001')
     tutte = [d.chiede(c, f'❓ DOMANDE\nDOMANDA\n📌 Di cosa parliamo: {c}. {p}\n\n1 · {a}.\n2 · {b}.\n\n💡 Consiglio: la 1, perché {q}.\n')[0] for c, p, a, b, q in (
         ('il colore del bottone', 'Quello in alto nella pagina.', 'Verde come il marchio', 'Blu scuro', 'si legge al sole'),
@@ -295,9 +295,10 @@ def piu_di_tre(d):
         ('il nome della cartella', 'Dove finiscono le foto mandate.', 'Col giorno', 'Col numero', 'la trovi prima'))]
     d.mario('Intanto metti la foto nuova in alto')
     fondo, titolo = d.fondo()
-    dette = [n for n in tutte if re.search(rf'DOMANDA B{n}\b', fondo)]
-    if len(dette) != 3:
-        d.guasto(f'alla fermata le domande intere sono {len(dette)}, non 3')
+    intere = [n for n in tutte if re.search(rf'DOMANDA B{n}\b', fondo)]
+    dette = intere + [n for n in tutte if re.search(rf'(?m)^🔁 B{n} · ', fondo)]
+    if (len(intere), len(dette)) != (1, 3):
+        d.guasto(f'alla fermata le domande intere sono {len(intere)} e le nominate {len(dette) - len(intere)}, non 1 e 2')
     d.finisce(f'Ho messo la foto.\n\n{fondo}{MOTORE}', titolo)
     d.macchina()
     d.una_riga('più di tre', d.fondo()[0], 'Domande aperte: 5', *(f'B{n}' for n in tutte))
@@ -368,20 +369,23 @@ def sveglia_tolta(d):
 
 
 def col_nome(d):
-    """La prima domanda nata mentre la chat lavora, la seconda alla fermata: ognuna ha 1 e 2 (Mario
-    23/12, B433 = 1) e la riga in fondo dice di rispondere col nome e il numero."""
+    """La prima domanda nata mentre la chat lavora, la seconda alla fermata: le scelte 1 e 2 le ha una sola, l'altra è nominata, e la riga in
+    fondo dice per quale vale il numero (Mario 25/12). Risposta la prima, l'altra torna intera."""
     prima, _ = d.chiede('il colore del bottone')
     d.passa('il lavoro va avanti', d.finisce(f'Ho lanciato un aiutante.{MOTORE}', d.nuovo_titolo, aiutante='toolu_giro3'))
     d.macchina(finito='toolu_giro3')
     seconda, blocco = d.chiede('la barra di sotto', BARRA)
     fondo = d.strumento('fine-turno', '--domanda', f'B{seconda}').split('FONDO', 1)[-1].split('\n', 1)[-1].strip()
-    d.intera('la rimasta indietro', fondo, [prima], [seconda])
+    d.intera('la rimasta indietro', fondo, no=[prima, seconda])
     numeri = re.findall(r'(?m)^(\d+) · ', blocco + '\n' + fondo)
-    if numeri != ['1', '2', '1', '2']:
-        d.guasto(f'due domande nello stesso messaggio: in ognuna le scelte sono 1 e 2, qui {numeri}')
-    d.vuole('come si risponde', fondo, 'Per rispondere: il nome e il numero', f'B{seconda} 1, B{prima} 2')
+    if numeri != ['1', '2']:
+        d.guasto(f'due domande nello stesso messaggio: le scelte 1 e 2 sono di una sola, qui {numeri}')
+    d.vuole('come si risponde', fondo, f'🔁 B{prima} · ', f'vale per la B{seconda}.', f'«B{prima}»')
     d.passa('due domande insieme', d.finisce(f'Mi fermo.\n\n───\n{blocco}\n\n{fondo}{MOTORE}', d.nuovo_titolo))
     d.senza_note('due domande insieme', d.macchina())
+    d.mario('1')
+    d.togli(seconda)
+    d.intera('risposta la prima', d.fondo()[0], [prima], [seconda])
 
 
 PASSI = dict(zip(CASI, (nasce, senza_riga, altro, riparte, codice, lista, sparita, due, due_in_fondo, lavora, nata_dopo, piu_di_tre, non_finisce,

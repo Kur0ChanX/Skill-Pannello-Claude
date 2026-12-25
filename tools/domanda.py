@@ -6,7 +6,7 @@ Uso: python3 -I tools/domanda.py [<file del blocco>] [--decisiva] [--lavoro C19]
                                  [--titolo "<titolo di adesso>"] [--registro FILE] [--progetto CARTELLA]
      (senza file: il blocco da stdin). Il blocco è la domanda come andrà nel messaggio: «❓ DOMANDE» (se manca lo
      aggiungo), una riga «DOMANDA» (il numero lo metto io; senza la riga la aggiungo), «📌 Di cosa parliamo: …»,
-     le scelte «1 · … · 2 · …» e il consiglio («💡 Consiglio: la 1, perché …» o «(consiglio)» dopo la scelta).
+     le scelte «1 · … · 2 · …» (al massimo 4) e il consiglio («💡 Consiglio: la 1, perché …» o «(consiglio)» dopo la scelta).
 1. Forma: gli STESSI controlli dello Stop, coi moduli veri (tools/prevolo.py con domande-chiare e lingua-check: 📌,
    scelte, sigle, link, scelte al posto di Mario, domanda ripetuta…), più il consiglio (serve alla riga). Forma
    sbagliata: dice cosa correggere, esce 1, NON prende il numero e non scrive niente. `--guarda`: solo questo.
@@ -18,13 +18,14 @@ Uso: python3 -I tools/domanda.py [<file del blocco>] [--decisiva] [--lavoro C19]
    pronto con «DOMANDA B<n>». 🛑: con `--decisiva`, se il blocco ha già «🛑», o se la sua riga ce l'ha già.
    ❗ (importante per l'app, F38; ordine di `avvio-check.py --aspettano`): con `--importante` o se la sua riga ce l'ha già.
 3. Rilanciato sulla stessa domanda (stesso testo della riga, o «DOMANDA B<n>» già nel blocco): stesso numero, nessuna
-   riga in più; la riga di un altro giorno tiene la sua data di nascita (skill: «Domanda rifatta»).
+   riga in più (scelte cambiate dopo che Mario le ha lette oggi: numero nuovo, sennò un «2» vale per due cose, B361 il 20/12); la riga di un altro giorno tiene la sua data di nascita (skill: «Domanda rifatta»).
 NON fa commit né push (gli hook che guardano i comandi git della chat li salterebbe) e NON scrive la scheda della
 pagina «Stato Avanzamento Progetti» (strumento della chat): lo ricorda in una riga.
 Esce 0 = pronto (o forma giusta con --guarda) · 1 = forma sbagliata o qualcosa manca (il perché in poche righe).
 Prova: python3 -I tools/test-domanda.py
 """
 import argparse
+import difflib
 import importlib.util
 import os
 import re
@@ -113,10 +114,22 @@ def con_numero(blocco, n, decisiva, dc):
 
 
 def posto_nel_messaggio(progetto, n, righe, nome):
-    """→ 1, 2, 3…: il posto della domanda nel messaggio (video di Mario del 24/12: due domande nuove insieme e un «1» da solo non dice a
-    quale risponde: la riga in fondo lo spiega). Lo decide tools/riproponi.py."""
+    """→ 1, 2, 3…: quale domanda nuova è da quando Mario ha scritto (video del 24/12: due insieme e un «1» da solo non dice a quale
+    risponde: le scelte le ha solo la prima). Lo decide tools/riproponi.py."""
     mie = [r for r in righe if r.startswith('- ') and f' {nome} ' in r.split('📮', 1)[0]]
     return modulo('riproponi', os.path.join(QUI, 'riproponi.py')).nate_adesso(progetto, mie).get(str(n), 1)
+
+
+def altre_scelte(progetto, n, elenco, dc):
+    """True se Mario oggi ha già letto la B<n> con altre scelte (.git/domande-lette.json): lo stesso «2» vorrebbe dire due cose."""
+    git = subprocess.run(['git', '-C', progetto, 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, errors='surrogateescape').stdout.strip()
+    try:
+        with open(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt'), encoding='utf-8') as f:
+            prima = scelte(f.read(), dc)
+    except OSError:
+        return False
+    a, b = (dc.normale(' '.join(CONSIGLIO_TRA.sub('', t) for _, t in x)) for x in (prima, elenco))
+    return bool(git and str(n) in dc.lette_oggi(git)) and difflib.SequenceMatcher(None, a, b).ratio() < 0.6
 
 
 def numero_scheda(progetto):
@@ -200,6 +213,9 @@ def main():
         problemi.append('domanda.py: manca il consiglio («💡 Consiglio: la N, perché …» o «(consiglio)» dopo la scelta)')
     elif len(elenco) >= 2 and n_consiglio not in dict(elenco):
         problemi.append(f'domanda.py: il consiglio dice la {n_consiglio}, che non è fra le scelte')
+    if dato and altre_scelte(progetto, dato, elenco, dc):
+        problemi.append(f'domanda.py: Mario oggi ha già letto la B{dato} con altre scelte: togli «B{dato}» dal blocco e rilancia (numero nuovo); '
+                        f'poi via la riga vecchia, e in docs/DA-FARE-FATTE.md «B{dato} superata: <numero nuovo>»')
     breve = domanda_in_breve(prova)
     if not breve:
         problemi.append('domanda.py: la domanda in una riga non c\'è: scrivila dopo «DOMANDA» (es. «DOMANDA: quale colore?»)')
@@ -290,8 +306,8 @@ def main():
           f'col titolo e notifica sul telefono, commit e push di {DA_FARE}, docs/misure/numeri-scheda/ e docs/domande/; poi il messaggio col blocco.')
     posto = posto_nel_messaggio(progetto, n, righe[inizio + 1:], nome)
     if posto > 1:
-        print(f'Domanda n. {posto} dello stesso messaggio: un solo «❓ DOMANDE» in testa e in fondo la riga «Per rispondere: il nome e il '
-              f'numero, per esempio «B… 1, B{n} 2»; un numero da solo vale per la prima.»')
+        print(f'Domanda nuova n. {posto} da quando Mario ha scritto: le scelte le porta UNA per messaggio. Se la prima va nello stesso messaggio, questo blocco '
+              f'NON si incolla: la B{n} esce solo col nome, nel fondo di tools/fine-turno.py.')
     print('--- blocco da incollare ---')
     print(con_numero(blocco, n, decisiva, dc), end='')
     return 0 if r.returncode == 0 and nuovo else 1
