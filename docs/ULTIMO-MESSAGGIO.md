@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 02:41 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 02:46 ora italiana)
 
-(foto o file senza parole)
+usa un agente per verificare se è giusto questo  poi una vomta finito il lavoro togli agente
