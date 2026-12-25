@@ -1,7 +1,8 @@
-# Ultima risposta di Claude (25/12/2026 05:29 ora italiana)
+# Ultima risposta di Claude (25/12/2026 11:02 ora italiana)
 
-I 23 commit restano fuori dal ramo per lo stesso motivo: col push uscirebbe il Kit 131, che è ancora rosso. Aspetto il tuo «riprendi» per correggerlo.
+Le 7 prove rosse avevano quattro cause, tutte corrette:
+- **Regole del kit:** le righe nuove erano troppo lunghe. Le ho accorciate senza cambiarne il senso.
+- **Guardia:** la sua seconda copia era rimasta alla versione vecchia. Ora sono uguali.
+- **Due prove** controllavano ancora i freni che hai fatto togliere a Opus. Ora controllano il contrario: Opus lavora senza essere fermato.
 
-👉 **Pronti in Tavola:** vuoi togliere il pensiero fisso su «medium»? Ti consiglio di sì, così vale sempre quello che scegli tu. Se sei d'accordo, scrivi «togli il pensiero fisso» nella [chat Pronti in Tavola](https://claude.ai/code/[segreto tolto dalla scorta]).
-
-📮 Domande aperte: 4 · nel messaggio delle 05:23: B470, B463, B432 · nel messaggio delle 05:28: B488
+Rilanciate da sole, 5 delle 7 sono verdi. Le altre 2 leggono solo il lavoro già salvato, quindi le verifica il **giro completo** (tutte le prove insieme), partito alle 11:02. Dovrebbe finire verso le 11:18, è una …
