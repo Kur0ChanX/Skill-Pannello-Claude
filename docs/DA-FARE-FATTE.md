@@ -1,4 +1,5 @@
 # Da fare · voci finite
+- 25/12 · 📒 Casa del Kit r106 · 📮 B473 · C16, dico alla chat della pagina «Da fare» che 10 risposte su 21 non sono arrivate? ✅ Mario 25/12 02:07: «473 1» = sì. Fatto: messaggio consegnato a «Stato Avanzamento Progetti» alle 02:08, coi due difetti e la prova richiesta.
 - 25/12 · C24-y · Cosa le mie prove non vedevano (📋 Mario 24/12 11:10 «perché non ti sei accorto tu con tutti i check controlli test»): 343 guasti messi apposta in due misure (104 e 239), 34 buchi veri chiusi (11 nel Kit 128, 23 nel Kit 129), 23 guasti senza danno; prova fissa dei testi `tools/test-testi-veri.py` dal 127. Numeri: rapporti 66 e 83; tabella a Mario il 25/12.
 - 25/12 · C24-za · Falso «fuori centro» nella misura degli allineamenti (da RVC Dov'è r27). Uscito col Kit 129 (25/12 01:43, 118 prove verdi su 118; numero letto nel repo pubblico, commit 7781462).
 - 25/12 · C24-zr · Le prove del kit non lasciano segni nel progetto dove girano (E102). Uscito col Kit 129 (25/12 01:43, 118 prove verdi su 118; numero letto nel repo pubblico, commit 7781462).
