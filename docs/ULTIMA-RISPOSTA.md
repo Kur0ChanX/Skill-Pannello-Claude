@@ -1,16 +1,11 @@
-# Ultima risposta di Claude (25/12/2026 23:31 ora italiana)
-
-Ho capito: il kit va nello script d'avvio dell'ambiente (B498, scelta 1).
+# Ultima risposta di Claude (26/12/2026 00:07 ora italiana)
 
 ✅ FATTO
-
-La tua scelta è scritta ed è su GitHub, insieme al programmino di prova dell'aiutante. Comincio a costruirlo appena il Kit 134 è uscito.
+- **Kit 134**: inviato alle 00:03, ma non è ancora uscito. Ora il robot rifà tutte le prove e, se sono verdi, gli dà il numero.
+- Nel giro qui c'era una sola prova rossa: non trovava il tuo «sì» delle 23:27 in archivio, perché i tuoi messaggi non erano ancora uniti al lavoro. Li ho uniti e ora è verde.
+- **Programmino del kit**: è costruito, in una copia. Dove è acceso, la chat prende da sola il kit nuovo. Se il kit è rotto, tiene quello di prima.
+- **Pagella dei consumi**: si bloccava nelle chat appena nate. La correzione è pronta e aspetta il tuo sì insieme al Kit 135.
 
 ───
-💡 PARERE
 
-**È la cosa migliore?** Fra le strade che conosciamo sì: è l'unica in cui ho visto un controllo partire davvero in una chat vera. Il kit intero messo lì, però, non l'ha ancora provato nessuno. Per questo vado a tappe, e da ognuna si può tornare indietro:
-
-| Tappa | Cosa succede | Cosa fai tu |
-|---|---|---|
-| **1** | Costruisco il programmino in una copia e lo …
+💡 …
