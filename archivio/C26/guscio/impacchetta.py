@@ -20,6 +20,8 @@ GUSCIO, INSTALLATO = '.claude/kit/guscio.py', 'docs/kit-progetto/INSTALLATO.txt'
 PROGETTO = '"$CLAUDE_PROJECT_DIR/.claude/hooks/'
 UNICO = '"$HOME/.kit-ynoy/corrente/.claude/hooks/'
 SOLO_PRONTI = f'[ -f "$CLAUDE_PROJECT_DIR/{SEGNALE}" ] || exit 0; '
+# la guardia vale anche in una chat con più progetti (lì la cartella della chat è quella che li contiene)
+QUI_O_SOTTO = f'ls "$CLAUDE_PROJECT_DIR/{SEGNALE}" "$CLAUDE_PROJECT_DIR"/*/{SEGNALE} 2>/dev/null | grep -q . || exit 0; '
 
 
 def leggi(p):
@@ -44,7 +46,7 @@ def impostazioni():
                     continue
                 if PROGETTO not in h['command']:
                     sys.exit(f'comando senza percorso del kit in {ev}: {h["command"][:120]}')
-                buoni.append(dict(h, command=SOLO_PRONTI + h['command'].replace(PROGETTO, UNICO)))
+                buoni.append(dict(h, command=(QUI_O_SOTTO if '/guardia.py"' in h['command'] else SOLO_PRONTI) + h['command'].replace(PROGETTO, UNICO)))
             if buoni:
                 ganci.setdefault(ev, []).append(dict(g, hooks=buoni))
     altre = {k: v for k, v in s.items() if k in ('autoCompactWindow', 'skillOverrides', 'deniedMcpServers')}

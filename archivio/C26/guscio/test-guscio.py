@@ -261,6 +261,16 @@ try:
        and leggi(f'{Q}/{REGOLE}') == 'regole due\n', t)
     ok('solo guscio del progetto: si registra per i messaggi dopo', os.path.isfile(nuda + '/.kit-ynoy/guscio.py') and nega(nuda, Q))
 
+    # 8b. chat con due progetti: la cartella della chat è quella che li contiene
+    DUE = T + '/due'
+    os.makedirs(DUE)
+    progetto('due/a')
+    progetto('due/b', pronto=False)
+    t, _ = guscio(H, DUE, 'SessionStart')
+    ok('due progetti insieme: guardia accesa, file del kit solo in quello pronto', nega(H, DUE) and os.path.islink(DUE + '/a/tools/arnese.py')
+       and not os.path.lexists(DUE + '/b/tools') and 'a/' + REGOLE in t and pulito(DUE + '/a'), t)
+    ok('cartella senza progetti pronti: tutto si fa da parte', not nega(H, T + '/non-pronto'))
+
     # 9. file veri del progetto: vincono loro
     R = progetto('con-suo', copie=['tools/arnese.py'])
     t, _ = guscio(H, R, 'SessionStart')

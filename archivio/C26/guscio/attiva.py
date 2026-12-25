@@ -226,6 +226,16 @@ def evento(ev, primo, nuovo):
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
     if not os.path.isfile(os.path.join(progetto, SEGNALE)):
         scollega(progetto)
+        # chat con più progetti: i controlli di un progetto lì non partono (tranne la guardia), ma i suoi file sì
+        try:
+            sotto = sorted(d.path for d in os.scandir(progetto) if d.is_dir() and os.path.isfile(os.path.join(d.path, SEGNALE)))
+        except OSError:
+            sotto = []
+        for p in sotto:
+            collega(p)
+        if sotto and ev == 'SessionStart':
+            print('Chat con più progetti col kit unico: qui è accesa solo la guardia. Prima di lavorare in uno leggi le sue regole: '
+                  + ', '.join(os.path.join(os.path.basename(p), REGOLE) for p in sotto))
         return 0
     regole = os.path.join(progetto, REGOLE)
     cerano = os.path.exists(regole)
