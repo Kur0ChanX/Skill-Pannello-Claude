@@ -2656,6 +2656,64 @@ index 47061788..3f2fde9a 100644
  # C469 fase 2 (rapporto 14 voce 8): hook andato in errore (uscita 1, Traceback) contato a parte
  er = allegato("e1", {"type": "hook_non_blocking_error", "hookName": "Stop", "hookEvent": "Stop", "exitCode": 1,
                       "stderr": "Traceback ...", "command": 'python3 -I "$CLAUDE_PROJECT_DIR/.claude/hooks/lingua-check.py"'})
+diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
+index 594af765..b2e5257f 100644
+--- a/tools/test-tutte-le-prove.py
++++ b/tools/test-tutte-le-prove.py
+@@ -3,6 +3,7 @@
+ # dentro i giri). Uno strumento che dà il verde va provato: se sbaglia lui, sbagliano tutti i giri dopo.
+ # Uso: python3 -I tools/test-tutte-le-prove.py
+ import os
++import re
+ import subprocess
+ import sys
+ import tempfile
+@@ -118,6 +119,27 @@ with tempfile.TemporaryDirectory() as base:
+     c, u = gira(d, **{**pulito, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "prova.mia", "GIT_CONFIG_VALUE_0": "sì"})
+     controlla("['0', 'sì']" in u, "C24 E: la voce che c'era già resta", u)
+ 
++    # C24-d (24/12): a macchina carica 7 prove su 118 rosse solo perché lente, con ogni tetto di tempo provato. Dopo `--tempo` conta il
++    # LAVORO del processore: chi lavora va avanti, chi non lavora più o gira a vuoto si ferma, e c'è un tetto a tutto
++    BRUCIA = "import subprocess, sys\nfor _ in %s:\n    subprocess.run([sys.executable, '-c', 'import time\\nt = time.process_time()\\nwhile time.process_time() < t + 0.15: pass'])\n"
++    d = nuova(base, "lavora", lenta=BRUCIA % "range(30)")
++    c, u = gira(d, "--tempo", "2")
++    controlla(c == 0 and "1 prova · 1 verde" in u, "4a lenta ma al lavoro, oltre il suo tempo: verde", u)
++    d = nuova(base, "figlio-suo", staccato="import subprocess, sys\nsubprocess.run([sys.executable, '-c', 'import time\\nfor _ in range(40):\\n"
++              "    t = time.process_time()\\n    while time.process_time() < t + 0.03: pass\\n    time.sleep(0.12)'], start_new_session=True)\n")
++    c, u = gira(d, "--tempo", "2")
++    controlla(c == 0 and "1 prova · 1 verde" in u, "4a conta anche il lavoro di un figlio con una sessione sua", u)
++    d = nuova(base, "a-vuoto", ciclo="import time\nt = time.time()\nwhile time.time() < t + 60:\n    pass\n",
++              sonnecchia="import time\nfor _ in range(1200):\n    time.sleep(0.05)\n")  # finiti: se il programma è rotto non restano accesi
++    t0 = time.monotonic()
++    c, u = gira(d, "--tempo", "2")
++    controlla(c == 1 and re.search(r"ROSSA test-ciclo\.py · gira a vuoto: un processo solo ha lavorato \d s", u), "4b un giro senza fine si ferma, e si dice", u)
++    controlla(re.search(r"ROSSA test-sonnecchia\.py · tempo scaduto dopo \d s: da 2 s non lavora più", u), "4b chi si sveglia solo per guardare l'ora non lavora", u)
++    controlla(time.monotonic() - t0 < 30, "4b si ferma presto", time.monotonic() - t0)
++    d = nuova(base, "senza-fine", infinita=BRUCIA % "range(300)")
++    c, u = gira(d, "--tempo", "1", "--tetto", "4")
++    controlla(c == 1 and re.search(r"ROSSA test-infinita\.py · tempo scaduto dopo [4-9] s: tetto di 4 s", u), "4c lavora senza finire mai: c'è un tetto", u)
++
+     # 4 · tempo scaduto = rossa, e il figlio della prova non resta appeso
+     segno = os.path.join(base, "pid-figlio")
+     lenta = ("import subprocess, sys, time\n"
+@@ -128,7 +150,7 @@ with tempfile.TemporaryDirectory() as base:
+     t0 = time.monotonic()
+     c, u = gira(d, "--tempo", "2")
+     durata = time.monotonic() - t0
+-    controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo 2 s" in u, "4 tempo scaduto → rossa", u)
++    controlla(c == 1 and re.search(r"ROSSA test-lenta\.py · tempo scaduto dopo \d s: da 2 s non lavora più", u), "4 bloccata → rossa", u)
+     controlla("SPIA-PRIMA" in u and "2 prove · 1 verde · 1 rossa · " in u, "4 coda e totale", u)
+     controlla(durata < 30, "4 non aspetta la prova lenta", durata)
+     pid = int(open(segno).read())
+@@ -235,7 +257,7 @@ with tempfile.TemporaryDirectory() as base:
+     d = nuova(base, "lunghe", pacchetto_nuovo="import time\ntime.sleep(3)\nprint('SPIA-VERDE')\n",
+               lenta="import time\ntime.sleep(3)\n")
+     c, u = gira(d, "--tempo", "1")
+-    controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo 1 s" in u and "test-pacchetto-nuovo" not in u,
++    controlla(c == 1 and "ROSSA test-lenta.py · tempo scaduto dopo " in u and "test-pacchetto-nuovo" not in u,
+               "10 test-pacchetto-nuovo non scade col tetto corto, le altre sì", u)
+ 
+ # 11 · E89: ogni prova gira con un orologio dove NON è il giorno italiano, qualunque sia l'ora: un programma che prende
 diff --git a/tools/test-workflow-mario.py b/tools/test-workflow-mario.py
 index e95261f9..ea27f76b 100644
 --- a/tools/test-workflow-mario.py
@@ -2674,3 +2732,175 @@ index e95261f9..ea27f76b 100644
          passa(base, [mario("vai pensa in ULTRACODE per migliorare hk")], "maiuscole")
          passa(base, [mario("lancia il workflow su hk")], "«lancia il workflow»")
          passa(base, [{"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": "ultracode vai"}]}}],
+diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
+index 9ef5a98e..75c74b8c 100644
+--- a/tools/tutte-le-prove.py
++++ b/tools/tutte-le-prove.py
+@@ -1,9 +1,10 @@
+ #!/usr/bin/env python3
+ # Lancia le prove del kit (tools/test-*.py) quattro alla volta (C10 B3), le «test-giro-*» una alla volta. Stampa solo le rosse e il totale.
+-# Uso: python3 -I tools/tutte-le-prove.py [--insieme 4] [--tempo 240] [--cartella tools] [--tempi] [--pulisci]
++# Uso: python3 -I tools/tutte-le-prove.py [--insieme 4] [--tempo 240] [--tetto 1800] [--cartella tools] [--tempi] [--pulisci]
+ # Esce 0 = tutte verdi · 1 = almeno una rossa (codice diverso da 0 o tempo scaduto) · 2 = uso sbagliato o nessuna
+ # prova trovata · 130 = interrotto. Ogni prova parte come a mano dalla radice (`python3 -I tools/test-x.py`),
+ # senza tastiera e in un gruppo di processi suo: a tempo scaduto si ferma tutto il gruppo, figli compresi (E27).
++# Tempo scaduto (C24-d): dopo `--tempo` una prova che LAVORA va avanti; si ferma se non lavora più, se gira a vuoto o al `--tetto`.
+ # A giro finito l'esito va in .git/ (tools/lavoro.py): `lavoro.py firma` rifiuta il commit se è rosso o vecchio (E44).
+ # Le prove lavorano tutte dentro UNA cartella temporanea del giro, tolta a giro finito (B451); il giro vero, prima di
+ # partire, toglie anche quelle vecchie rimaste in giro (`--pulisci`: solo quello, senza limite di tempo).
+@@ -38,6 +39,9 @@ _basta = threading.Event()
+ # test-prove-nel-finto rilancia nel progetto finto ogni prova cambiata: con un pacchetto grande (78 prove, 24/12) 258 s da sola.
+ LUNGHE = {"test-pacchetto-nuovo.py": 900, "test-prove-nel-finto.py": 900}
+ # B451 (Mario 24/12): le prove lasciavano in giro le loro cartelle temporanee (29.811 in /tmp, disco al 98 %).
++# C24-d (24/12): col computer occupato da altro 7 prove su 118 rosse solo perché lente. Tre tetti di tempo provati, nessuno basta: con
++# l'orologio una prova lenta e una bloccata sono uguali. Il lavoro del processore invece le distingue.
++FERMO = 60            # secondi: bloccata è chi in questo tempo, passato il suo `--tempo`, lavora meno di un centesimo
+ GIRO = "giro-prove-"  # la cartella temporanea di un giro; nome corto: con un percorso lungo un browser non parte
+ VECCHIA = 24 * 3600   # secondi: ferma da più di così, una cartella temporanea è di una prova finita da un pezzo
+ TETTO_PULIZIA = 15    # secondi al massimo per la pulizia prima di un giro: il resto al giro dopo
+@@ -51,6 +55,62 @@ def ferma(p):
+         pass
+ 
+ 
++def lavoro(capo):
++    """(secondi di processore della prova coi suoi figli, quelli del processo che ne ha usati di più); None senza /proc.
++    Figli = stessa sessione, o discesi da lei anche con una sessione loro."""
++    processi = {}
++    try:
++        for nome in os.listdir("/proc"):
++            if nome.isdigit():
++                try:
++                    with open(f"/proc/{nome}/stat", encoding="utf-8", errors="replace") as f:
++                        campi = f.read().rsplit(")", 1)[1].split()
++                except (OSError, IndexError):
++                    continue  # finito in questo momento
++                processi[int(nome)] = (int(campi[1]), int(campi[3]), int(campi[11]) + int(campi[12]), int(campi[13]) + int(campi[14]))
++        tic = os.sysconf("SC_CLK_TCK")
++    except (OSError, ValueError, AttributeError):
++        return None
++    if capo not in processi:
++        return None
++    suoi = {n for n, v in processi.items() if n == capo or v[1] == capo}
++    prima = 0
++    while len(suoi) != prima:
++        prima = len(suoi)
++        suoi |= {n for n, v in processi.items() if v[0] in suoi}
++    return sum(processi[n][2] + processi[n][3] for n in suoi) / tic, max(processi[n][2] for n in suoi) / tic
++
++
++def aspetta(p, tempo, tetto):
++    """Aspetta la fine della prova → None, o il motivo per fermarla (C24-d)."""
++    inizio = time.monotonic()
++    fermo = min(FERMO, tempo)
++    da = tempo - fermo  # la prima finestra finisce al suo `--tempo`: prima di quello nessuno la ferma
++    passo, usati, prima = max(da, 0.01), 0.0, None
++    while True:
++        try:
++            p.wait(timeout=passo)
++            return None
++        except subprocess.TimeoutExpired:
++            pass
++        ora, passo = time.monotonic() - inizio, min(1.0, fermo / 4)
++        visto = lavoro(p.pid)
++        if visto is None:  # niente /proc (Mac, Windows): resta l'orologio
++            if ora >= tempo:
++                return f"tempo scaduto dopo {round(ora)} s"
++            continue
++        usati += max(0.0, visto[0] - (visto[0] if prima is None else prima))  # un orfano che finisce porta via il suo: mai all'indietro
++        prima = visto[0]
++        if visto[1] > tempo:
++            return f"gira a vuoto: un processo solo ha lavorato {round(visto[1])} s"
++        if ora >= max(tetto, tempo):
++            return f"tempo scaduto dopo {round(ora)} s: tetto di {max(tetto, tempo)} s"
++        if ora - da >= fermo:
++            if usati < (ora - da) / 100:
++                return f"tempo scaduto dopo {round(ora)} s: da {round(ora - da)} s non lavora più"
++            da, usati = ora, 0.0
++
++
+ def altro_giorno(ora=None):
+     """Il fuso dove adesso NON è il giorno italiano. E89: «oggi» preso dall'orologio della macchina era rosso solo da
+     mezzanotte alle 2, nei progetti; così è rosso qui, a ogni ora, prima che il kit esca."""
+@@ -73,7 +133,7 @@ def senza_riordino(ambiente):
+     return {"GIT_CONFIG_COUNT": str(int(n) + 1), f"GIT_CONFIG_KEY_{n}": "gc.auto", f"GIT_CONFIG_VALUE_{n}": "0"}
+ 
+ 
+-def lancia(percorso, tempo, radice):
++def lancia(percorso, tempo, radice, tetto):
+     inizio = time.monotonic()
+     with tempfile.TemporaryFile() as uscita:
+         p = subprocess.Popen([sys.executable, "-I", percorso], stdin=subprocess.DEVNULL, stdout=uscita,
+@@ -85,12 +145,10 @@ def lancia(percorso, tempo, radice):
+                                   **({"TZ": altro_giorno()} if nella_casa(radice) else {})})
+         with _lucchetto:
+             _vivi.add(p)
+-        scaduto = False
+         try:
+-            codice = p.wait(timeout=tempo)
+-        except subprocess.TimeoutExpired:
+-            scaduto = True
+-            ferma(p)
++            scaduto = aspetta(p, tempo, tetto)
++            if scaduto:
++                ferma(p)
+             codice = p.wait()
+         finally:
+             with _lucchetto:
+@@ -101,11 +159,11 @@ def lancia(percorso, tempo, radice):
+     # C24-y: una prova che esce 0 senza dire niente si è fermata prima di provare (test-riquadro-sessioni.py: l'hook importato chiudeva
+     # tutto). Nella casa del kit è rossa; in un progetto, dove le prove possono essere sue, è un avviso.
+     muta = not scaduto and codice == 0 and not righe
+-    perche = f"tempo scaduto dopo {tempo} s" if scaduto else "esce 0 senza dire niente: si è fermata prima di provare?" if muta else f"esce {codice}"
++    perche = scaduto or ("esce 0 senza dire niente: si è fermata prima di provare?" if muta else f"esce {codice}")
+     avvisi = [r for r in righe if r.startswith("AVVISO (file del progetto, non del kit) · ")]
+     if muta and not nella_casa(radice):
+         avvisi = [f"AVVISO (file del progetto, non del kit) · tools/{os.path.basename(percorso)}: {perche}"]
+-    return {"rossa": scaduto or codice != 0 or (muta and nella_casa(radice)), "perche": perche, "coda": righe[-CODA:],
++    return {"rossa": bool(scaduto) or codice != 0 or (muta and nella_casa(radice)), "perche": perche, "coda": righe[-CODA:],
+             "avvisi": avvisi,
+             "secondi": time.monotonic() - inizio}
+ 
+@@ -127,13 +185,14 @@ def prossima(coda, grandi):
+         return scelta
+ 
+ 
+-def lavoratore(coda, grandi, esiti, tempo, radice):
++def lavoratore(coda, grandi, esiti, tempo, radice, tetto):
+     while not _basta.is_set():
+         percorso = prossima(coda, grandi)
+         if not percorso:
+             return
+         nome = os.path.basename(percorso)
+-        esiti[nome] = lancia(percorso, max(tempo, LUNGHE.get(nome, 0)), radice)
++        suo = max(tempo, LUNGHE.get(nome, 0))
++        esiti[nome] = lancia(percorso, suo, radice, tetto if suo == tempo else max(tetto, 3 * suo))
+         if percorso in grandi:
+             grandi.remove(percorso)
+ 
+@@ -277,13 +336,14 @@ def _fermato(*_):
+ def main():
+     ap = argparse.ArgumentParser(description="Le prove del kit, più d'una alla volta: solo le rosse e il totale.")
+     ap.add_argument("--insieme", type=int, default=4, help="quante prove insieme (4)")
+-    ap.add_argument("--tempo", type=int, default=240, help="secondi al massimo per prova (240); scaduto = rossa")
++    ap.add_argument("--tempo", type=int, default=240, help="secondi per prova (240); dopo, va avanti solo se lavora")
++    ap.add_argument("--tetto", type=int, default=1800, help="secondi al massimo per prova, anche se lavora (1800)")
+     ap.add_argument("--cartella", default=QUI, help="dove stanno le test-*.py (tools/)")
+     ap.add_argument("--tempi", action="store_true", help="in fondo, le 3 prove più lente")
+     ap.add_argument("--pulisci", action="store_true", help="solo la pulizia delle cartelle temporanee vecchie, senza limite di tempo")
+     a = ap.parse_args()
+-    if a.insieme < 1 or a.tempo < 1:
+-        print("uso sbagliato: --insieme e --tempo partono da 1")
++    if a.insieme < 1 or a.tempo < 1 or a.tetto < 1:
++        print("uso sbagliato: --insieme, --tempo e --tetto partono da 1")
+         return 2
+     cartella = os.path.abspath(a.cartella)
+     if not os.path.isdir(cartella):
+@@ -308,7 +368,7 @@ def main():
+     signal.signal(signal.SIGTERM, _fermato)  # fermato da fuori (`timeout`): come Ctrl-C, ferma le prove e toglie la cartella
+     cartella_del_giro()
+     inizio = time.monotonic()
+-    fili = [threading.Thread(target=lavoratore, args=(coda, grandi, esiti, a.tempo, os.path.dirname(cartella)), daemon=True)
++    fili = [threading.Thread(target=lavoratore, args=(coda, grandi, esiti, a.tempo, os.path.dirname(cartella), a.tetto), daemon=True)
+             for _ in range(min(a.insieme, len(prove)))]
+     for f in fili:
+         f.start()
