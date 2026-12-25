@@ -798,12 +798,15 @@ MOMENTI.update({'da solo': momento_a_parte('da-solo'), 'domande': momento_a_part
                 'arrivo nei progetti': momento_a_parte('arrivo'), 'pulizia dei rami': momento_a_parte('rami')})
 
 
-def controlla_momenti(m, copie=(), caso=None):
+def controlla_momenti(m, radice, dove, caso):
+    """Ogni momento in una copia sua, nuova, tolta appena finito: sulla stessa, i resti di uno (il file finto spinto da «fine
+    turno») facevano diventare rossi quelli dopo (C21, primo giro intero del 25/12)."""
     for nome, giro in MOMENTI.items():
         m.pezzo('momento', nome)
-        if giro and copie:
+        if giro:
             try:
-                guasti = giro(*copie[0], caso)
+                with tempfile.TemporaryDirectory(prefix='momento-', dir=dove, ignore_cleanup_errors=True) as sua:
+                    guasti = giro(*fai_copie(radice, sua, 1)[0], caso)
             except Exception as e:  # noqa: BLE001 — un giro che cade è un rosso, non la fine del rapporto
                 guasti = [f'il giro è caduto: {type(e).__name__}: {e}']
             if guasti is not None:
@@ -881,7 +884,7 @@ def main():
             if o.prove:         # prima delle finte: le prove vogliono una copia pulita
                 lancia_prove(m, [n for n in prove if (o.solo or '') in n], copie, caso)
             controlla_agganci(m, radice, copie, caso)
-            controlla_momenti(m, copie, caso)   # per ultimi: cambiano la copia
+            controlla_momenti(m, radice, dove, caso)
         controlla_testi(m, radice)
         controlla_errori(m, radice, prove)
     except SystemExit as e:
