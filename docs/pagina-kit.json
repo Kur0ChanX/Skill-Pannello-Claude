@@ -1,10 +1,12 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse.",
  "adesso": {
-  "lavoro": "Cerco perché alcune prove del kit diventano rosse una volta ogni tanto.",
-  "perche": "Finché non lo so, un rosso falso può fermare un'uscita buona.",
+  "lavoro": "Preparo le correzioni della prossima versione, il Kit 133.",
+  "perche": "Le provo prima in una copia. Escono solo se mi dici di sì.",
   "voci": [
-   "C24-ym",
+   "C24-yc",
+   "C24-ye",
+   "C24-i",
    "C24-yn",
    "C24"
   ]
@@ -465,28 +467,6 @@
  ],
  "problemi": [
   {
-   "t": "Prove rosse a caso",
-   "r": "Rosse una volta, verdi subito dopo.",
-   "s": "grave",
-   "d": [
-    [
-     "Cosa rischi",
-     "Un'uscita buona del kit può fermarsi per niente."
-    ],
-    [
-     "Cosa so",
-     "In due giri uguali è diventata rossa una prova diversa. La seconda per il tempo: più di 170 secondi, col computer occupato anche da un altro mio lavoro."
-    ],
-    [
-     "Cosa manca",
-     "Capire se il tempo spiega anche la prima. Memoria, ora e carico normale li ho già esclusi."
-    ]
-   ],
-   "voci": [
-    "C24-ym"
-   ]
-  },
-  {
    "t": "Ripartire dopo un riassunto costa",
    "r": "Circa 104 mila token ogni volta.",
    "s": "grave",
@@ -545,6 +525,28 @@
    ]
   },
   {
+   "t": "Una prova rossa a caso",
+   "r": "Successa una volta sola, poi 227 volte verde.",
+   "s": "piccolo",
+   "d": [
+    [
+     "Cosa rischi",
+     "Un'uscita buona del kit può fermarsi per niente, e si rifà il giro."
+    ],
+    [
+     "Cosa so",
+     "Non è il computer occupato, non è l'ora, non è la memoria, non sono le altre prove."
+    ],
+    [
+     "A che punto",
+     "Se ricapita, adesso il motivo resta scritto."
+    ]
+   ],
+   "voci": [
+    "C24-ym"
+   ]
+  },
+  {
    "t": "Falso allarme sul «fatto» in Jona",
    "r": "Non riconosce un tipo di prova.",
    "s": "piccolo",
@@ -600,6 +602,24 @@
   }
  ],
  "davedere": [
+  {
+   "t": "Prova rossa per il tempo",
+   "r": "Corretta il 25 dicembre.",
+   "s": "vedi",
+   "d": [
+    [
+     "Prima",
+     "170 secondi fissi: a computer occupato una prova buona diventava rossa."
+    ],
+    [
+     "Adesso",
+     "Si ferma solo se è bloccata, non se è lenta. Provata a computer carico."
+    ]
+   ],
+   "voci": [
+    "C24-ym"
+   ]
+  },
   {
    "t": "Domande e messaggi doppi",
    "r": "Corretto col Kit 132.",
@@ -808,20 +828,6 @@
      ],
      "voci": [
       "C24-yc"
-     ]
-    },
-    {
-     "t": "Prove rosse a caso",
-     "r": "Entra quando trovo la causa.",
-     "s": "",
-     "d": [
-      [
-       "Perché aspetta",
-       "Non correggo una causa che non ho provato."
-      ]
-     ],
-     "voci": [
-      "C24-ym"
      ]
     }
    ]
