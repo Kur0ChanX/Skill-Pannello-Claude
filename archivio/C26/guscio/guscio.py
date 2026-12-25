@@ -157,7 +157,7 @@ def pulisci(vecchio):
 def accendimi():
     """Mi copio in ~/.kit-ynoy e metto i miei due hook nelle impostazioni dell'utente, senza toccare il resto."""
     qui = os.path.abspath(__file__)
-    if qui != IO and leggi(qui) != leggi(IO):
+    if qui != IO and not os.path.exists(IO):         # se c'è già, è quello del kit: più nuovo di me
         scrivi(IO, leggi(qui) + '\n')
     grezzo = leggi(IMPOSTAZIONI, '{}') or '{}'
     dati = json.loads(grezzo)                        # rotto: errore, e il file di chi c'era prima resta com'è

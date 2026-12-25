@@ -1,0 +1,27 @@
+diff --git a/.claude/hooks/kit-check.py b/.claude/hooks/kit-check.py
+index b01b45e..bb37571 100644
+--- a/.claude/hooks/kit-check.py
++++ b/.claude/hooks/kit-check.py
+@@ -81,6 +81,8 @@ def coda(base, data_fonte):
+ def controlla_casa(base, qui, impronta_qui=None):
+     """C17 K11: il kit della casa pubblica (tools/scarica-kit.py --versione) contro quello di qui. Nella casa stessa
+     (c'è casa/elenco.txt) la fonte non si legge: si guarda solo che nessun file sia fuori dai due elenchi."""
++    if os.path.isfile(os.path.join(base, ".claude", "kit-unico.json")):
++        return ""  # C26: il kit sta nel contenitore unico e si cambia da solo (guscio.py): qui niente da installare
+     if os.path.exists(os.path.join(base, "casa", "elenco.txt")):
+         mk = os.path.join(base, "tools", "manifesto-kit.py")
+         if not os.path.exists(mk):
+diff --git a/tools/installa-kit.py b/tools/installa-kit.py
+index 94f0bb3..091cc00 100644
+--- a/tools/installa-kit.py
++++ b/tools/installa-kit.py
+@@ -664,6 +664,9 @@ def annulla(base, perche, riprova=False):
+ def main(argv):
+     try:
+         base = progetto()
++        if os.path.isfile(os.path.join(base, ".claude", "kit-unico.json")):  # C26: i file del kit sono collegamenti
++            print("no: questo progetto usa il kit unico, si aggiorna da solo (niente da installare)")
++            return 6
+         if argv == ["--serve"]:
+             return serve(base)
+         if argv == ["--annulla", "--riprova"]:

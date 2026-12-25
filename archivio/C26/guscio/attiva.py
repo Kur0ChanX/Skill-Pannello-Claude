@@ -2,7 +2,7 @@
 """La parte del kit unico che viaggia CON il kit (C26): la lancia `guscio.py`, mai a mano.
 
     attiva.py prova       il kit è intero? (sintassi, tabella, guardia) · uscita 1 = kit da non accendere
-    attiva.py accendi     controlli, divieti e aiutanti nelle impostazioni dell'utente (~/.claude)
+    attiva.py accendi     controlli e divieti nelle impostazioni dell'utente (~/.claude)
     attiva.py evento <evento> <primo|dopo> <nuovo|uguale>   nel progetto della chat: collegamenti ai file del kit
 
 Un progetto è PRONTO quando ha `.claude/kit-unico.json` (salvato in git). Senza quel segnale non tocco niente: i
@@ -16,6 +16,9 @@ UTENTE = os.path.join(os.path.expanduser('~'), '.claude')
 CASA = os.path.join(os.path.expanduser('~'), '.kit-ynoy')
 COR = os.path.join(CASA, 'corrente')
 SEGNALE = '.claude/kit-unico.json'
+# le regole sono una COPIA vera, non un collegamento: Claude Code non carica da solo un file che sta fuori dal progetto
+# (memory.md, «external import»: vuole un sì a mano). Il CLAUDE.md del progetto le importa con «@» come sempre
+REGOLE = 'docs/kit-progetto/REGOLE.md'
 INIZIO, FINE = '# kit unico: inizio (lo scrive attiva.py)', '# kit unico: fine'
 MIO = '.kit-ynoy/corrente/'
 
@@ -105,16 +108,10 @@ def accendi():
             del ora[k]
     if ora != json.loads(prima):
         scrivi(p, json.dumps(ora, ensure_ascii=False, indent=1))
-    da = os.path.join(KIT, '.claude/agents')
-    aiutanti = sorted(os.listdir(da)) if os.path.isdir(da) else []
-    for n in aiutanti:
-        scrivi(os.path.join(UTENTE, 'agents', n), leggi(os.path.join(da, n)))
-    for n in set(messe.get('aiutanti', [])) - set(aiutanti):
-        try:
-            os.unlink(os.path.join(UTENTE, 'agents', n))
-        except OSError:
-            pass
-    scrivi(ricordo, json.dumps({'deny': mie, 'altre': altre, 'aiutanti': aiutanti}, ensure_ascii=False))
+    scrivi(ricordo, json.dumps({'deny': mie, 'altre': altre}, ensure_ascii=False))
+    # anche il guscio si aggiorna col kit: la copia salvata nei progetti può restare quella del primo giorno
+    if leggi(os.path.join(KIT, 'unico/guscio.py')):
+        scrivi(os.path.join(CASA, 'guscio.py'), leggi(os.path.join(KIT, 'unico/guscio.py')))
     return 0
 
 
@@ -125,7 +122,9 @@ def git(progetto, *a):
 
 
 def mio(p):
-    return os.path.islink(p) and os.readlink(p).startswith(COR + '/')
+    """Un collegamento del kit, anche se l'ha messo un'altra casa (altro utente, cartella copiata): si riconosce dal
+    percorso, sennò git lo vedrebbe come un file del progetto."""
+    return os.path.islink(p) and '/' + MIO in os.readlink(p)
 
 
 def collega(progetto):
@@ -141,8 +140,8 @@ def collega(progetto):
     # prima li nascondo a git, poi li creo: un salvataggio che parte in mezzo non li vede mai
     for c in elenco:
         p = os.path.join(progetto, c)
-        (messi if mio(p) or not os.path.lexists(p) else suoi).append(c)
-    nuovo = INIZIO + '\n' + ''.join(f'/{c}\n' for c in messi) + FINE + '\n'
+        (messi if mio(p) or not os.path.lexists(p) or c == REGOLE and c in vecchi else suoi).append(c)
+    nuovo = INIZIO + '\n' + ''.join(f'/{c}\n' for c in messi) + '__pycache__/\n' + FINE + '\n'
     resto = blocco.sub('', testo)
     scrivi(esclusi, resto + ('' if not resto or resto.endswith('\n') else '\n') + nuovo)
     for c in vecchi:
@@ -150,6 +149,9 @@ def collega(progetto):
             os.unlink(os.path.join(progetto, c))
     for c in messi:
         p, meta = os.path.join(progetto, c), os.path.join(COR, c)
+        if c == REGOLE:
+            scrivi(p, leggi(meta))
+            continue
         if mio(p) and os.readlink(p) == meta:
             continue
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -168,7 +170,7 @@ def scollega(progetto):
     a, b = testo.split(INIZIO, 1)
     dentro, dopo = b.split(FINE, 1)
     for c in dentro.split('\n'):
-        if c.startswith('/') and mio(os.path.join(progetto, c[1:])):
+        if c.startswith('/') and (mio(os.path.join(progetto, c[1:])) or c[1:] == REGOLE and not git(progetto, 'ls-files', REGOLE)):
             os.unlink(os.path.join(progetto, c[1:]))
     scrivi(os.path.join(progetto, esclusi), a + dopo.lstrip('\n'))
 
@@ -205,7 +207,7 @@ def evento(ev, primo, nuovo):
     if not os.path.isfile(os.path.join(progetto, SEGNALE)):
         scollega(progetto)
         return 0
-    regole = os.path.join(progetto, 'docs/kit-progetto/REGOLE.md')
+    regole = os.path.join(progetto, REGOLE)
     cerano = os.path.exists(regole)
     suoi = collega(progetto)
     dire = []

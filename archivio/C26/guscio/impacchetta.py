@@ -53,6 +53,7 @@ def impostazioni():
 def pacco(numero):
     file = {p: leggi(p) for p in elenco()}
     file['attiva.py'] = leggi('casa/guscio/attiva.py')
+    file['unico/guscio.py'] = leggi('casa/guscio/guscio.py')
     file['kit.json'] = json.dumps({'numero': numero}).encode()
     file['unico/collegamenti.json'] = json.dumps(elenco(), ensure_ascii=False, indent=0).encode()
     file['unico/impostazioni.json'] = json.dumps(impostazioni(), ensure_ascii=False, indent=0).encode()
