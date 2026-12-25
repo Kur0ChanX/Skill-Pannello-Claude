@@ -63,12 +63,14 @@ Un cambio alla volta, e nessun controllo nuovo finché il rilavoro non scende. F
 - Usciti col Kit 127 (24/12 12:03): bilancio (`tools/registro.py pagella`), freno (`avvio-check.py`), avviso «da solo» corto (primo passo della prova del senza).
 - P2, P3 e P6 non erano nella domanda: prima di farli serve il suo sì.
 
-## Piano «Kit leggero» (Fable, Casa del Kit r110, 25/12 04:08) · Stato: pensiero in corso (S1 ✅) · Primo passo aperto: S2
+## Piano «Kit leggero» (Fable, Casa del Kit r110, 25/12 04:08) · Stato: pensiero in corso (S1, S2, S4 ✅) · Primo passo aperto: S3
 Sigillo: (non ancora: il piano non è finito)
 ### Parole di Mario (intere)
 - 25/12 03:55: «B484 1 Perché ti parlo di una cosa a parte? Perché ho paura che a volte Claude ragiona molto bene, già di serie, di base, e ho paura che con delle mie regole vado solo a infastidirlo o mettergli problemi. Ad esempio, io penso che la questione delle code, se scrivo quando lui sta pensando, Claude di base, senza regole, ragiona già perfettamente, e ho paura che mettendogli tantissime regole, anzi di migliorarlo, posso solo peggiorarlo, ecco. Però devi darmi tu dei consigli.»
 - 25/12 04:00: «si studiano attentamente per ottimizzare il kit. Deve alleggerirsi, il kit deve fare solo le cose che Claude non sa fare di suo, perché se le sa fare le deve saper fare bene. Se non le sa fare bene aggiungiamo la regola. Se le sa già fare non c'è bisogno di aggiungere la regola, perché troppe regole si potrebbe creare dei conflitti, no? Comunque non lo so io bene, ci devi ragionare tu molto bene, approfonditamente.»
 - 25/12 04:14: «Ricorda che il kit deve soprattutto risparmiare token e mantenere la massima lucidità possibile.»
+- 25/12 04:29: «Facciamo che i motori li scelgo io e i pensieri li scelgo sempre io, solo con la regola, quella lasciamo ottimizzata al meglio, che se metto Fable fa tutto il lavoro che può fare solo Fable, il pensiero, l'impostazione, come se fosse un architetto … e poi le cose più facili le lascia a Opus … solo se sono veramente sicure. Tutto il resto lo fa Fable, però attenzione, solo se metto Fable. Invece se metto Opus ragiona al massimo delle potenzialità di Opus.» (intero nell'archivio dei messaggi)
+- 25/12 04:30: «Togliamo nel kit la scritta dalla fine del motore … tanto mi segna anche sbagliato, quindi lo togliamo, non serve a niente.»
 ### Il criterio: 4 domande per ogni regola, skill e controllo
 1. Claude può saperlo senza che glielo dica Mario? No (gusti, scelte, fatti dei progetti, memoria fra le chat) → RESTA, corta.
 2. Deve valere sempre, e un solo sbaglio fa danno? → PROGRAMMA (hook o divieto); il testo scende a una riga, perché il programma si spiega da solo quando ferma. Dove gli hook non girano (2 repo, kit spento) quella riga è l'unica difesa: non si toglie.
@@ -78,6 +80,8 @@ Metro di ogni taglio (Mario 25/12 04:14): meno token e più lucidità, tutti e d
 In più: una cosa in un posto solo (DOPPIONE), e ciò che vale per un solo tipo di lavoro sta nella sua skill, non nelle regole sempre caricate (ZONA).
 ### Già deciso (chi esegue non le riapre)
 - B484 = 1: aiutanti solo se li chiede Mario (C24-yg). Le code come di serie (C24-yf). B485 a parole: si studia e si alleggerisce; letta come «un taglio alla volta, l'elenco lo decide Mario».
+- Motori e pensiero li sceglie sempre Mario; via la riga «⚙️ Motore» (C25-c). Con Fable: Fable pensa e imposta, a Opus solo i passi semplici e sicuri; con Opus: Opus al massimo. Aiutanti: uno, col sì di Mario, e Opus (25/12 04:20 «continua un agente», 04:22 «fai ripartire con Opus l'agente. Mi fido di più»).
+- Kit 130 uscito il 25/12 04:30: i tagli vanno nel Kit 131.
 - Niente kit nuovo prima dell'uscita del 130. Le regole 🔒 e le protezioni (guardia, divieti) non si toccano senza un sì dedicato.
 - Nessun controllo nuovo per far rispettare una regola che si può togliere.
 - Ordine dei tagli, dal meno rischioso: doppioni → testo già coperto da un programma → di serie (con la prova) → avvisi degli hook.
@@ -89,9 +93,9 @@ In più: una cosa in un posto solo (DOPPIONE), e ciò che vale per un solo tipo 
 - [ ] Il kit contro la piattaforma: dove il kit dice il contrario delle istruzioni di serie (ramo, salvataggio, PR, titoli) ogni chat paga il conflitto; tenere solo quelli che sono scelte di Mario.
 ### Passi
 - [x] 💎 S1 · criterio e prima classificazione delle 58 regole sempre caricate · `archivio/C25/rapporti/01-kit-leggero-primo-passo.md` · perché: (b) nessuna prova scritta dice se è giusto
-- [ ] 🔧 S2 · inventario di skill (14) e hook (44): peso, quante volte usati o scattati in 7 giorni, ultimo caso in cui hanno cambiato l'esito (`tools/registro.py pagella`, registro) · una tabella, niente giudizi · dipende da: uscita del 130
+- [x] 🔧 S2 (aiutante Opus, 84 mila token, `archivio/C25/rapporti/03-inventario-skill-hook-riti.md`: riti = 34 % delle chiamate, 24 a turno; `ponte-riassunto` = 51 % dei caratteri degli hook) · inventario di skill (14) e hook (44): peso, quante volte usati o scattati in 7 giorni, ultimo caso in cui hanno cambiato l'esito (`tools/registro.py pagella`, registro) · una tabella, niente giudizi · dipende da: uscita del 130
 - [ ] 💎 S3 · classificazione di skill e hook con le 4 domande; per ogni hook anche «parla solo quando deve?» · perché: (b) · dipende da: S2
-- [ ] 💎 S4 · confronto con le istruzioni di serie della piattaforma: dove il kit ripete, dove contraddice · perché: (b) · dipende da: —
+- [x] 💎 S4 (`archivio/C25/rapporti/02-kit-e-piattaforma.md`) · confronto con le istruzioni di serie della piattaforma: dove il kit ripete, dove contraddice · perché: (b) · dipende da: —
 - [ ] 🧠 S5 · elenco per Mario in tre colonne (resta · si accorcia o passa a un programma · si toglie), a gruppi di 5, con cosa cambia per lui · dipende da: S3, S4
 - [ ] 🔧 S6 · ogni taglio col suo sì: prova del senza, uno alla volta, rimesso se peggiora · dipende da: S5
 ### Domande per Mario
