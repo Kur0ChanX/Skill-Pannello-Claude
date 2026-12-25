@@ -395,6 +395,27 @@ index 64dbe602..0c73d0e8 100644
 +  "quiz": "cambio",
    "catene": {}
  }
+diff --git a/.claude/settings.json b/.claude/settings.json
+index 8f8bbda5..66dad2c1 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -450,6 +450,7 @@
+       "ShowOnboardingRolePicker",
+       "AskUserQuestion",
+       "ScheduleWakeup",
++      "MarkChapter",
+       "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__*",
+       "mcp__claude-code-remote__archive_session",
+       "mcp__claude-code-remote__unarchive_session",
+@@ -471,6 +472,8 @@
+       "mcp__claude-code-remote__switch_environment",
+       "mcp__claude-code-remote__get_environment",
+       "mcp__claude-code-remote__create_trigger",
++      "mcp__claude-code-remote__offer_new_repository",
++      "mcp__claude-code-remote__resolve_project_session",
+       "mcp__Claude_Docs__*",
+       "mcp__claude-artifacts__*"
+     ]
 diff --git a/.claude/skills/compattazione/SKILL.md b/.claude/skills/compattazione/SKILL.md
 index e6388438..477c55af 100644
 --- a/.claude/skills/compattazione/SKILL.md
@@ -509,6 +530,19 @@ index 1c7c883d..133c212c 100644
  
  ## 5. A Mario
  - Cambiata la chat (livello D): il testo lo dà SOLO la chat della casa del kit (gli altri progetti niente), al massimo UNA volta al giorno, a fine giornata (Mario 23/10: «non a ogni cambio»); i cambi del giorno si sommano nella stessa versione. Il testo INTERO di `docs/kit-progetto/PREFERENZE-CHAT.txt` in UN solo riquadro, da incollare in https://claude.ai/settings/general (riquadro delle preferenze personali: cancella tutto e incolla) in ogni account. Mai «sostituisci la riga…»: non si capisce dove finisce.
+diff --git a/.claude/skills/pr/SKILL.md b/.claude/skills/pr/SKILL.md
+index 0b8447e3..32c37efd 100644
+--- a/.claude/skills/pr/SKILL.md
++++ b/.claude/skills/pr/SKILL.md
+@@ -45,7 +45,7 @@ Urgenza di sicurezza = dati visti da chi non deve, permessi sbagliati, dati pers
+ ## Push
+ - Prima di ogni push: `git fetch` e merge normale (il lavoro di un'altra chat si unisce così); prima guardo l'esito delle prove, poi commit e push in un comando a parte, mai insieme alle prove (li ferma la guardia: il 19/12 un push è partito con la prova rossa).
+ - **Fa quello che ha chiesto Mario?** (Mod Claude 13/12, da Northstar crosscheck, MIT, senza aiutanti): prima del push di codice rileggo le sue parole in `docs/lavori-in-corso/<C>.md` e segno cosa manca, cosa non era chiesto, cosa è fatto male, con la sua frase accanto.
+-- Push di soli documenti sempre ok: non fanno partire le prove.
++- Push di soli documenti: ok, se il workflow delle prove non ha `synchronize` (punto 2 di «Minuti»): allora non fa partire niente. Se ce l'ha, con `cancel-in-progress: true` annulla il giro in corso (successo 3 volte in un progetto, 25/12): si toglie `synchronize`; finché c'è, a giro in corso niente push sul ramo della PR.
+ - Rami a parte, mai cancellati a mano (solo «Pulisci le scorte», ogni notte con `--unite` (all'avvio no: `avvio-check.py`, C469 L5), toglie le `scorta-*` già nel ramo o di sessioni chiuse col solo commit automatico, C352, C469): scorte per sessione `scorta-<ruolo>-<AAAAMMGG>-<id>/<ramo>` (C352; le vecchie `scorta-<ruolo>/<ramo>` e `scorta/<ramo>` non si scrivono più, si leggono ancora), rami-copia `versione-vNN`, copie `vecchio-…` dell'hook di avvio.
+ - Un push con l'albero dei file identico al precedente (es. unire una scorta vuota) non conta come «solo documenti»: con zero file cambiati il giro può essere completo.
+ 
 diff --git a/casa/modelli/.claude/riassunto.json b/casa/modelli/.claude/riassunto.json
 index 64dbe602..0c73d0e8 100644
 --- a/casa/modelli/.claude/riassunto.json
@@ -527,6 +561,27 @@ index 64dbe602..0c73d0e8 100644
 +  "quiz": "cambio",
    "catene": {}
  }
+diff --git a/casa/modelli/.claude/settings.json.modello b/casa/modelli/.claude/settings.json.modello
+index fd6b94e5..19196a6f 100644
+--- a/casa/modelli/.claude/settings.json.modello
++++ b/casa/modelli/.claude/settings.json.modello
+@@ -445,6 +445,7 @@
+       "ShowOnboardingRolePicker",
+       "AskUserQuestion",
+       "ScheduleWakeup",
++      "MarkChapter",
+       "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__*",
+       "mcp__claude-code-remote__archive_session",
+       "mcp__claude-code-remote__unarchive_session",
+@@ -466,6 +467,8 @@
+       "mcp__claude-code-remote__switch_environment",
+       "mcp__claude-code-remote__get_environment",
+       "mcp__claude-code-remote__create_trigger",
++      "mcp__claude-code-remote__offer_new_repository",
++      "mcp__claude-code-remote__resolve_project_session",
+       "mcp__Claude_Docs__*",
+       "mcp__claude-artifacts__*"
+     ]
 diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
 index efa3605e..b8540b7a 100644
 --- a/docs/kit-progetto/REGOLE.md
@@ -551,6 +606,63 @@ index efa3605e..b8540b7a 100644
  
  ## 🔒 Rami e PR
  - Un solo ramo di lavoro per progetto (`.claude/ramo-di-lavoro.txt`), l'hook di avvio passa da solo a quel ramo. Nessun ramo si cancella o si rinomina mai a mano; eccezione (C450): le `scorta-*` di una sessione chiusa già tutte nel ramo o col solo commit automatico e nessun messaggio di Mario perso (C469 C2; `pulisci-scorte.py --unite`, ogni notte su GitHub) e quelle di oltre 30 giorni.
+diff --git a/docs/richieste/2026-12-01WTjqUtM4X1.md b/docs/richieste/2026-12-01WTjqUtM4X1.md
+index 72a6795c..7d2ad5b8 100644
+--- a/docs/richieste/2026-12-01WTjqUtM4X1.md
++++ b/docs/richieste/2026-12-01WTjqUtM4X1.md
+@@ -151,7 +151,7 @@
+ 2026-12-23 09:30 · 01WTjqUtM4X1 · 1/1 · aspetta · «ci sono ancora dei grossi problemi nelle chat» · p2 · B432
+ 2026-12-23 09:40 · 01WTjqUtM4X1 · 1/2 · coda · «un sì solo all'inizio» · p2
+ 2026-12-23 09:40 · 01WTjqUtM4X1 · 2/2 · dopo · «e il giro come lavoro separato» · p2 · 22/12 00:14
+-2026-12-23 09:53 · 01WTjqUtM4X1 · 1/1 · fatta · «se è una cosa da aggiungere non deve fermare quella» · prova: .claude/skills/domande/SKILL.md «Aggiunta o richiesta nuova»
++2026-12-23 09:53 · 01WTjqUtM4X1 · 1/1 · fatta · «se è una cosa da aggiungere non deve fermare quella» · prova: .claude/skills/domande/SKILL.md «Finisco il pezzo (provato, salvato)»
+ 2026-12-23 10:08 · 01WTjqUtM4X1 · 1/1 · fatta · «correggi l'ora e fainuscire il kit» · prova: commit 25fc328
+ 2026-12-23 10:17 · 01WTjqUtM4X1 · 1/1 · fatta · «ho aggiornato il nome da fare Mario» · prova: docs/kit-progetto/REGOLE.md «Stato Avanzamento Progetti»
+ 2026-12-23 10:21 · 01WTjqUtM4X1 · 1/1 · fatta · «la regola che quando metto Fable» · prova: commit badda3c8
+diff --git a/proposte/approvate/2026-12-25-C24-kit-132-si.md b/proposte/approvate/2026-12-25-C24-kit-132-si.md
+new file mode 100644
+index 00000000..0f59981a
+--- /dev/null
++++ b/proposte/approvate/2026-12-25-C24-kit-132-si.md
+@@ -0,0 +1,38 @@
++# Kit 132: messaggi senza doppioni, coda, domande più chiare, sei conflitti di regole, consumi nella pagella, quiz solo al cambio, meno falsi allarmi (domanda B493 = 1).
++Sì di Mario 25/12/2026 16:17: «sì, fai uscire tutto il kit 132»
++- .claude/hooks/aperte.py
++- .claude/hooks/avvio-check.py
++- .claude/hooks/cancello-fatto.py
++- .claude/hooks/da-solo.py
++- .claude/hooks/domande-chiare.py
++- .claude/hooks/kit-check.py
++- .claude/hooks/nota-turno.py
++- .claude/hooks/ponte-riassunto.py
++- .claude/hooks/spreco-token.py
++- .claude/riassunto.json
++- .claude/settings.json
++- .claude/skills/compattazione/SKILL.md
++- .claude/skills/domande/SKILL.md
++- .claude/skills/nuova-funzione/SKILL.md
++- .claude/skills/nuova-regola/SKILL.md
++- .claude/skills/pr/SKILL.md
++- casa/modelli/.claude/riassunto.json
++- casa/modelli/.claude/settings.json.modello
++- docs/kit-progetto/REGOLE.md
++- tools/fine-turno.py
++- tools/giri-fermi.py
++- tools/registro.py
++- tools/riproponi.py
++- tools/test-avvio-check.py
++- tools/test-cancello-fatto.py
++- tools/test-domande-chiare.py
++- tools/test-fine-turno.py
++- tools/test-giri-fermi.py
++- tools/test-kit-check.py
++- tools/test-nome-main.py
++- tools/test-ponte-riassunto.py
++- tools/test-registro.py
++- tools/test-riproponi.py
++- tools/test-spreco-token.py
++- tools/giro-momento-domande.py
++- tools/test-giro-domande.py
 diff --git a/tools/fine-turno.py b/tools/fine-turno.py
 index 57c753c5..dbc38649 100644
 --- a/tools/fine-turno.py
@@ -638,6 +750,179 @@ index eac61feb..667c4d41 100644
  
  
  def strumento_pc(radice=None):
+diff --git a/tools/giro-momento-domande.py b/tools/giro-momento-domande.py
+index 0762fc7d..c09800e4 100644
+--- a/tools/giro-momento-domande.py
++++ b/tools/giro-momento-domande.py
+@@ -114,6 +114,11 @@ class Domanda:
+             if re.search(rf'DOMANDA B{n}\b', fondo):
+                 self.guasto(f'{cosa}: la B{n} torna intera, Mario l\'ha già')
+ 
++    def chiesta(self, cosa, testo, n):
++        """La chat si ferma e la domanda, che Mario ha già letto oggi, torna con le sue scelte: in una riga (B483 = 1), o intera dopo mezzanotte."""
++        if not re.search(rf'🔁 B{n} · .+ · 1 = .+ · 2 = |DOMANDA B{n}\b[\s\S]*^2 · ', testo, re.M):
++            self.guasto(f'{cosa}: la B{n} non torna con le sue scelte: {" ".join(testo.split())[:220]}')
++
+     def una_riga(self, cosa, fondo, *pezzi):
+         """Il fondo conta le domande in una riga e non le riscrive."""
+         self.vuole(f'{cosa}: il fondo conta le domande', fondo, 'Domande aperte: ', *pezzi)
+@@ -303,18 +308,18 @@ def piu_di_tre(d):
+ 
+ 
+ def non_finisce(d):
+-    """Un server acceso o un promemoria lontano non fanno ripartire il lavoro: la chat è ferma e le domande vanno intere (scene 3, 3b e 15)."""
++    """Un server acceso o un promemoria lontano non fanno ripartire il lavoro: la chat è ferma e le domande tornano con le scelte (scene 3, 3b e 15)."""
+     n = d.fatta('il colore del bottone')
+     acceso = [{'id': 'bsrv1', 'type': 'shell', 'status': 'running', 'command': 'npm run dev'}]
+     d.mario('Intanto metti la foto nuova in alto')
+     d.sfondo('toolu_srv', 'Bash', {'command': 'npm run dev', 'run_in_background': True}, 'Command running in background with ID: bsrv1')
+-    d.intera('con un server acceso', d.fondo()[0], [n])
++    d.chiesta('con un server acceso', d.fondo()[0], n)
+     fermate = d.finisce(f'Ho messo la foto.{MOTORE}', background_tasks=acceso)
+-    d.vuole('con un server acceso lo Stop la chiede', fermate.get('domande-chiare', ''), f'DOMANDA B{n}')
++    d.chiesta('con un server acceso lo Stop la chiede', fermate.get('domande-chiare', ''), n)
+     d.mario('Intanto guarda la PR ogni ora')
+     fra = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=60)).isoformat()
+     d.sfondo('toolu_ora', 'mcp__claude-code-remote__send_later', {'delay_minutes': 60, 'message': 'guarda la PR'}, json.dumps({'fire_at': fra, 'trigger_id': 't9'}))
+-    d.intera('con un promemoria fra un\'ora', d.fondo()[0], [n])
++    d.chiesta('con un promemoria fra un\'ora', d.fondo()[0], n)
+ 
+ 
+ def fermato(d):
+@@ -342,13 +347,13 @@ def finito(d):
+     if 'SVEGLIA (' in prima and f'DOMANDA B{n}' in prima:  # giudice del video, N1: la chat si giustificava con Mario («Niente sveglia: …»)
+         d.guasto('fine-turno.py chiede la sveglia insieme alla domanda intera')
+     fondo, titolo = d.fondo('--cercato', 'piano, Da fare, prove mancanti: resta solo lavoro che aspetta la risposta di Mario')
+-    d.intera('cercato, la chat si ferma', fondo, [n])
+-    d.vuole('lavoro finito senza la domanda', d.finisce('Ho finito.').get('domande-chiare', ''), f'DOMANDA B{n}')
++    d.chiesta('cercato, la chat si ferma', fondo, n)
++    d.chiesta('lavoro finito senza la domanda', d.finisce('Ho finito.').get('domande-chiare', ''), n)
+     d.passa('col fondo di fine-turno.py', d.finisce(f'Le prove sono verdi.\n\n{fondo}{MOTORE}', titolo))
+ 
+ 
+ def sveglia_tolta(d):
+-    """Con la sveglia in volo il fondo è la riga «📮»; se la chat poi la toglie si ferma, e quel fondo è scaduto: lo Stop vuole la domanda intera, cioè un
++    """Con la sveglia in volo il fondo è la riga «📮»; se la chat poi la toglie si ferma, e quel fondo è scaduto: lo Stop vuole la domanda con le scelte, cioè un
+     secondo messaggio (N2, messaggio B di Mario in RVC, 24/12 14:03). fine-turno.py lo dice, e rilanciato dà il fondo giusto."""
+     n = d.fatta('il colore del bottone')
+     d.mario('continua da solo fino a quando puoi')
+@@ -358,7 +363,7 @@ def sveglia_tolta(d):
+     d.vuole('con la sveglia in volo', uscita, f'quando mi fermo: B{n}', 'se togli la sveglia', 'rilancia')
+     d.sfondo('toolu_via', 'mcp__claude-code-remote__delete_trigger', {'trigger_id': 't6'}, 'ok')
+     fondo, titolo = d.fondo('--cercato', 'piano, Da fare, prove mancanti: resta solo lavoro che aspetta la risposta di Mario')
+-    d.intera('tolta la sveglia, rilanciato', fondo, [n])
++    d.chiesta('tolta la sveglia, rilanciato', fondo, n)
+     d.passa('un messaggio solo', d.finisce(f'Le prove sono verdi.\n\n{fondo}{MOTORE}', titolo))
+ 
+ 
+diff --git a/tools/registro.py b/tools/registro.py
+index 6a2abbbe..e3da61ef 100644
+--- a/tools/registro.py
++++ b/tools/registro.py
+@@ -1263,6 +1263,77 @@ def giorni_veri(reg, da, a):
+     return None
+ 
+ 
++# C25-f · I CONSUMI DELLA CHAT, ogni settimana accanto a quella prima (Mario 25/12: «ogni tanto devi prendere questi valori di riferimento»).
++CAUSE = ('risposte', 'rilettura', 'pezzi nuovi', 'dopo un riassunto', 'a freddo')
++
++
++def allegati(reg, dentro):
++    """→ (ultimo elenco di ciò che la piattaforma carica sempre, {skill: volte che è stata rimessa dopo un riassunto})."""
++    fisso, skill = {}, Conta()
++    with open(reg, encoding='utf-8', errors='replace') as f:
++        for riga in f:
++            if '"prompt_snapshot"' not in riga and '"invoked_skills"' not in riga:
++                continue
++            try:
++                r = json.loads(riga)
++                a = r['attachment']
++            except (ValueError, KeyError, TypeError):
++                continue
++            if not isinstance(a, dict) or r.get('isSidechain') or not dentro(r.get('timestamp')):
++                continue
++            if a.get('type') == 'prompt_snapshot' and a.get('tools'):
++                fisso = a
++            elif a.get('type') == 'invoked_skills':
++                skill.update({str(x.get('name')).split(':')[-1] for x in a.get('skills') or []})
++    return fisso, skill
++
++
++def consumi(G, reg, da, a):
++    """I numeri che dicono se la chat costa più o meno di prima, e per quale causa. None = nessuna risposta nella finestra."""
++    dentro = lambda t: bool(t) and da <= t < a
++    chat = [e for e in G['chat'] if dentro(e['t0'])]
++    if not chat:
++        return None
++    usd = dict.fromkeys(CAUSE, 0.0)
++    for e in chat:
++        if ha_prezzo(e['modello']):
++            inp, out, w5, w1, rd = gt.prezzo(e['modello'], e['ctx'])
++            usd['risposte'] += e['out'] * out / 1e6
++            usd['rilettura'] += (e['rd'] * rd + e['inp'] * inp) / 1e6
++            usd['dopo un riassunto' if e['post'] else 'a freddo' if e['ricostr'] else 'pezzi nuovi'] += (e['w5'] * w5 + e['w1'] * w1) / 1e6
++    basi = [r['base'] for r in G['riassunti'] if r.get('primo') is not None and dentro(G['chat'][r['primo']]['t0'])]
++    fisso, skill = allegati(reg, dentro)
++    lungo = lambda x: len(json.dumps(x, ensure_ascii=False))
++    usati = {n for e in chat for n in e['strumenti']}
++    fermi = sorted(((lungo(x), x.get('name')) for x in fisso.get('tools') or [] if x.get('name') not in usati), reverse=True)
++    return {'riassunti': len(basi), 'ripartenza': round(statistics.median(basi)) if basi else None,
++            'strumenti_caratteri': lungo(fisso['tools']) if fisso else None, 'istruzioni_caratteri': lungo(fisso.get('systemPrompt')) if fisso else None,
++            'mai_usati': [n for _, n in fermi], 'mai_usati_caratteri': sum(k for k, _ in fermi) if fisso else None,
++            'skill_rimesse': dict(skill.most_common()), 'usd': {k: round(v, 4) for k, v in usd.items()}}
++
++
++def righe_consumi(E, prima):
++    """Tre righe a schermo; fra parentesi la settimana prima, la spesa al giorno se si sa quanti giorni coprono."""
++    U = E.get('consumi')
++    if not U:
++        return ['consumi della chat: nessun dato']
++    prima = prima or {}
++    PU = prima.get('consumi') if isinstance(prima.get('consumi'), dict) else {}
++    g, gp = E.get('giorni_veri'), prima.get('giorni_veri')
++    mila = lambda x: None if x is None else round(x / 1000)
++    con = lambda ora, p, unita='': 'nessun dato' if ora is None else f"{ora}{unita}{freccia(ora, p)}" + ('' if p is None else f" ({p})")
++    nomi = [n.split('__')[-1] for n in U['mai_usati']]
++    al_giorno = lambda x, giorni: round(x / giorni, 2) if x is not None and giorni else None
++    return [f"consumi della chat · ripartenza dopo un riassunto {con(mila(U['ripartenza']), mila(PU.get('ripartenza')), 'k token')}, {U['riassunti']} riassunti · "
++            f"sempre caricati, in migliaia di caratteri: strumenti {con(mila(U['strumenti_caratteri']), mila(PU.get('strumenti_caratteri')))}, "
++            f"istruzioni {con(mila(U['istruzioni_caratteri']), mila(PU.get('istruzioni_caratteri')))}",
++            f"  mai usati {con(len(nomi), len(PU['mai_usati']) if 'mai_usati' in PU else None)}"
++            + (f", {mila(U['mai_usati_caratteri'])} mila caratteri: {', '.join(nomi[:PRIMI])}" if nomi else '')
++            + (' · skill rimesse dopo i riassunti: ' + ', '.join(f'{n} {v}' for n, v in list(U['skill_rimesse'].items())[:5]) if U['skill_rimesse'] else ''),
++            '  spesa ' + ('al giorno' if g else 'in tutto') + ': ' + ' · '.join(
++                f"{k} {con(al_giorno(U['usd'][k], g) if g else round(U['usd'][k], 2), al_giorno((PU.get('usd') or {}).get(k), gp) if g else None, ' $')}" for k in CAUSE)]
++
++
+ # C25 P1 · BILANCIO DEL KIT: cinque numeri dentro la pagella. Solo git, file e registro già scritti; None = «nessun dato».
+ RITOCCO_S = 48 * 3600       # stessa funzione toccata di nuovo entro 48 ore = rilavoro
+ GIT_GIORNI = 14             # il conto da git non guarda più indietro di così
+@@ -1469,7 +1540,8 @@ def pagella(reg, giorni, ora):
+     E['giorni_veri'] = giorni_veri(reg, da, a)
+     with senza_fermarsi():
+         b = blocchi(reg, da, a)
+-        C, _ = casi_bolletta(reg, da, a)
++        C, G = casi_bolletta(reg, da, a)
++    E['consumi'] = consumi(G, reg, da, a)
+     E['bilancio']['avvisi'] = b['turni_con_avviso'] if (E['giorni_veri'] or 0) >= AVVISI_GIORNI else None    # mai zero al posto di «non si sa»
+     R = [{'controllo': 'fine turno ' + n, 'fermate': v['volte'], 'rifare_usd': round(v['spesa_dopo_usd'], 4),
+           'quasi_uguali': v['riscritture_quasi_uguali'], 'rumore_pct': round(100 * v['riscritture_quasi_uguali'] / v['volte'], 1)}
+@@ -1508,6 +1580,7 @@ def riga_pagella(E):
+             'aiutanti_usd': round(A['usd'], 4) if A else None,
+             'aiutanti_per_motore': {m: round(x['usd'], 4) for m, x in A.get('per_motore', {}).items()},
+             'senza_prezzo': sum(A.get('senza_prezzo', {}).values()) if A else None,
++            'consumi': E.get('consumi'),
+             'bilancio': {k: x for k, x in E['bilancio'].items()
+                          if k not in ('variazioni', 'giorni_in_comune', 'rilavoro_senza')}}
+ 
+@@ -1609,6 +1682,7 @@ def tabella_pagella(E, prima, stato):
+             c('$ rifare', quota(E['rifare_usd'], g), quota(prima.get('rifare_usd'), gp), '{:.2f}'),
+             c('errori tornati (nella settimana)', (R or {}).get('tornati'), prima.get('errori_tornati')),
+             c('$ aiutanti', quota(A['usd'], g) if A else None, quota(prima.get('aiutanti_usd'), gp), '{:.2f}')]))
++    righe += righe_consumi(E, prima) if E['controlli'] is not None else []
+     righe += righe_bilancio(E, prima)
+     righe.append(f"storia: {STORIA_PAGELLA} · " + {'nuova': 'riga nuova', 'aggiornata': 'riga della settimana aggiornata',
+                                                    'errore': 'non scritta (errore di scrittura)'}.get(stato, 'non scritta (registro assente)'))
 diff --git a/tools/riproponi.py b/tools/riproponi.py
 index 9782db90..c060d157 100644
 --- a/tools/riproponi.py
@@ -1076,6 +1361,19 @@ index 899151d6..0cadd10a 100644
  prova('push di 1 minuto fa e nessun giro: attesa', stati([], attesi={'prove-vivo.yml': ('b' * 40, fa(60))}) == ['ATTESA'])
  prova('push di 2 ore fa mai nato: ignorato', stati([], attesi={'prove-vivo.yml': ('b' * 40, fa(7200))}) == [])
  prova('giro del commit del push, nato prima per l\'orologio: nato',
+diff --git a/tools/test-giro-domande.py b/tools/test-giro-domande.py
+index 3be80791..55332a51 100644
+--- a/tools/test-giro-domande.py
++++ b/tools/test-giro-domande.py
+@@ -46,7 +46,7 @@ CASI = [
+     (DOMANDE, 'non legge i messaggi visti', storto('domande-chiare.py', '    return nt.finali_con_ora(registro) if registro else []\n', '    return []\n'), 'svegliata dopo la fermata', ('lavora e poi si ferma',)),
+     (DOMANDE, 'numeri vecchi', in_file('tools/riproponi.py', 'blocco_domanda(r, arg.progetto) if posto == 1',
+                                          "re.sub(r'(?m)^(\\d) · ', r'2\\1 · ', blocco_domanda(r, arg.progetto)) if posto == 1"), 'in ognuna le scelte sono 1 e 2', ('due, col nome',)),
+-    (DOMANDE, 'non dice come rispondere', in_file('tools/riproponi.py', '        if len(nomi) > 1:', '        if False:'), 'come si risponde', ('due, col nome',)),
++    (DOMANDE, 'non dice come rispondere', in_file('tools/riproponi.py', '        if len(nomi) > 1 and (nuove or len(gia) < len(in_fila)):', '        if False:'), 'come si risponde', ('due, col nome',)),
+     (DOMANDE, 'le nuove non tornano', storto('domande-chiare.py', '    return [n for n in aperte if n not in gia and nata(n)]\n', '    return []\n'), 'alla fermata dopo', ('nata dopo la fermata',)),
+     (DOMANDE, 'un comando vale come un aiutante', storto('da-solo.py', '                        if nome in AIUTANTI:\n', '                        if True:\n'), 'con un server acceso', ('non finisce mai',)),
+     (DOMANDE, 'il testo a metà turno conta', storto('nota-turno.py', '                if fermato and testo:\n                    out.append((ora, testo))\n                testo, fermato',
 diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
 index 8f07901f..ff057d2d 100644
 --- a/tools/test-kit-check.py
@@ -1235,6 +1533,42 @@ index 223571dc..20b62cd7 100644
  (d / '.claude' / 'riassunto.json').unlink()
  AMB.pop('CLAUDE_CODE_REMOTE_SESSION_ID')
  rc, out = lancia('dopo', json.dumps({'transcript_path': str(reg)}))
+diff --git a/tools/test-registro.py b/tools/test-registro.py
+index 864c4b0d..3b71d2ca 100644
+--- a/tools/test-registro.py
++++ b/tools/test-registro.py
+@@ -852,4 +852,31 @@ with tempfile.TemporaryDirectory() as t3:
+         conti = repr(e)
+     _R.P = casa_vera
+     controlla(conti == (1, 1), "F3: messaggio di commit non UTF-8: i conti ci sono", conti)
++# --- C25-f · I CONSUMI DELLA CHAT nella pagella (Mario 25/12: «ogni tanto devi prendere questi valori di riferimento»)
++MOT = "claude-opus-5-5"
++PZ = rg.gt.prezzo(MOT, 0)
++mossa = lambda ora, **x: dict(dict(t0=ora, modello=MOT, ctx=1000, inp=0, out=0, rd=0, w5=0, w1=0, post=False, ricostr=False, strumenti=[]), **x)
++GC = {"chat": [mossa("2026-12-10T10:00:00Z", out=9_000_000), mossa("2026-12-20T10:00:00Z", out=1_000_000, strumenti=["Bash"]), mossa("2026-12-20T11:00:00Z", rd=1_000_000),
++               mossa("2026-12-20T12:00:00Z", w1=1_000_000, post=True), mossa("2026-12-20T13:00:00Z", w1=1_000_000, ricostr=True),
++               mossa("2026-12-20T14:00:00Z", w5=1_000_000), mossa("2026-12-20T15:00:00Z", out=5_000_000, modello="motore-senza-prezzo")],
++      "riassunti": [{"primo": 3, "base": 90_000}, {"primo": 4, "base": 110_000}, {"primo": 0, "base": 500_000}, {"primo": None}]}
++REG_C = os.path.join(CART, "consumi.jsonl")
++pezzo = lambda ora, **a: json.dumps({"type": "attachment", "timestamp": ora, "attachment": a}) + "\n"
++with open(REG_C, "w", encoding="utf-8") as f:
++    f.write(pezzo("2026-12-20T09:00:00Z", type="prompt_snapshot", tools=[{"name": "Vecchio"}], systemPrompt=["x"]))
++    f.write(pezzo("2026-12-20T10:00:00Z", type="prompt_snapshot", tools=[{"name": "Bash"}, {"name": "mcp__a__corto"}, {"name": "Lungo", "d": "x" * 99}], systemPrompt=["istruzioni"]))
++    f.write(pezzo("2026-12-20T12:00:00Z", type="invoked_skills", skills=[{"name": "pr"}, {"name": "projectSettings:domande"}]))
++    f.write(pezzo("2026-12-20T13:00:00Z", type="invoked_skills", skills=[{"name": "pr"}]) + '{"prompt_snapshot": rotta\n')
++    f.write(pezzo("2026-12-30T10:00:00Z", type="prompt_snapshot", tools=[{"name": "Dopo"}]))
++u = rg.consumi(GC, REG_C, "2026-12-18T00:00", "2026-12-25T00:00")
++controlla([u["usd"][k] for k in rg.CAUSE] == [round(x, 4) for x in (PZ[1], PZ[4], PZ[2], PZ[3], PZ[3])], "C25-f: ogni dollaro sotto la sua causa; fuori finestra e senza prezzo non contano", u["usd"])
++controlla((u["ripartenza"], u["riassunti"]) == (100_000, 2), "C25-f: ripartenza = mediana dei riassunti della finestra", u)
++controlla(u["mai_usati"] == ["Lungo", "mcp__a__corto"] and u["mai_usati_caratteri"] < u["strumenti_caratteri"], "C25-f: strumenti sempre caricati e mai usati, dal più pesante", u)
++controlla(u["skill_rimesse"] == {"pr": 2, "domande": 1}, "C25-f: skill rimesse dopo i riassunti", u)
++controlla(rg.consumi(GC, REG_C, "2027-01-01T00:00", "2027-01-02T00:00") is None and "nessun dato" in rg.righe_consumi({}, None)[0], "C25-f: settimana senza risposte → «nessun dato»")
++sera = "\n".join(rg.righe_consumi({"consumi": u, "giorni_veri": 7}, {"giorni_veri": 1, "consumi": dict(u, ripartenza=120_000, mai_usati=[], usd=dict(u["usd"], risposte=PZ[1]))}))
++controlla("100k token ▼ (120)" in sera and "mai usati 2 ▲ (0)" in sera and f"risposte {round(PZ[1] / 7, 2)} $ ▼ ({round(PZ[1], 2)})" in sera and "corto" in sera and "mcp__" not in sera,
++          "C25-f: a schermo con la settimana prima fra parentesi, la spesa al giorno", sera)
++testo_c = pagella_b()
++controlla("consumi della chat · " in testo_c and '"consumi": {' in open(F_STORIA, encoding="utf-8").read(), "C25-f: nella pagella e nella sua storia", testo_c[-900:])
+ print(f"ok {ok_n} controlli · ERRORI: 0")
 diff --git a/tools/test-riproponi.py b/tools/test-riproponi.py
 index 7d7b3f9e..3e5d740e 100644
 --- a/tools/test-riproponi.py
