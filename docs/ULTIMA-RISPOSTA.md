@@ -1,15 +1,16 @@
-# Ultima risposta di Claude (25/12/2026 23:07 ora italiana)
+# Ultima risposta di Claude (25/12/2026 23:31 ora italiana)
 
-Ho capito: vuoi una pagina che ti faccia conoscere il kit, con numeri, versioni, regole, problemi e cosa arriva.
+Ho capito: il kit va nello script d'avvio dell'ambiente (B498, scelta 1).
 
 ✅ FATTO
 
-**Pagina del kit rifatta da capo, stesso link:** https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT
+La tua scelta è scritta ed è su GitHub, insieme al programmino di prova dell'aiutante. Comincio a costruirlo appena il Kit 134 è uscito.
 
-| Tasto in basso | Cosa trovi |
-|---|---|
-| **Capire** | Il kit in un minuto, una giornata con il kit, le parole da sapere |
-| **Versioni** | Cosa arriva, poi le versioni con cosa è cambiato, con ricerca e filtri |
-| **Regole** | Le 30 che contano per te, col perché |
-| **Problemi** | Quelli aperti, i conflitti fra regole, gli errori da cui il kit ha imparato |
-| …
+───
+💡 PARERE
+
+**È la cosa migliore?** Fra le strade che conosciamo sì: è l'unica in cui ho visto un controllo partire davvero in una chat vera. Il kit intero messo lì, però, non l'ha ancora provato nessuno. Per questo vado a tappe, e da ognuna si può tornare indietro:
+
+| Tappa | Cosa succede | Cosa fai tu |
+|---|---|---|
+| **1** | Costruisco il programmino in una copia e lo …
