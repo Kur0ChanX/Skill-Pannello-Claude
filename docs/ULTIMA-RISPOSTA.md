@@ -1,26 +1,14 @@
-# Ultima risposta di Claude (25/12/2026 04:42 ora italiana)
+# Ultima risposta di Claude (25/12/2026 05:22 ora italiana)
 
-NON è su GitHub perché il controllo `piano.py` blocca l'invio: i salvataggi fermi sono ora 19, e si sbloccano se qui scrivi `tutto con Opus`. Intanto ho riordinato le 28 richieste in coda: ognuna ora dice quale tua risposta aspetta. Da solo non ho altro da fare, quindi mi fermo.
+Ho capito: vuoi il Kit 130 installato per intero in tutti i progetti.
 
-⚠️ Aspettano te: 5, comprese le due qui sotto
-- B463 · secondo giro di prova in RVC, è in questa chat
-- B470 · regola di GitHub sul ramo `main`, è in questa chat
+✅ **FATTO**
+- Ho mandato il segnale a 8 chat, una per progetto: **RVC, JONA, SPA, EDIL, Pronti in Tavola, Disneyland, BDS e Stato Avanzamento Progetti**.
+- **È consegnato, non ancora installato.** Ho chiesto a ognuna una riga quando ha finito o se si blocca.
+- In RVC e SPA installa solo la chat Main. Le altre chat dello stesso progetto ricevono il kit da lei, così non si pestano i piedi.
 
 ───
-👉 DA FARE TU
+👉 **DA FARE TU**
 
-🔁 **B432 · Kit in EdilCannas e Pronti in Tavola**
-A cosa serve: sapere se i due progetti si aggiornano da soli. Sono nell'altro account …
-
-## Domande a Mario
-
-❓ DOMANDE
-
-**DOMANDA B487** · 🔁 te la ripropongo
-📌 Di cosa parliamo: hai deciso che motore e pensiero li scegli solo tu. Nel kit c'è una riga che fissa il pensiero su «Medio» e può vincere sul pulsante dell'app. Per toglierla serve un Kit 131, piccolo. Il limite della settimana è al 99 e riparte lunedì 28/12 alle 19:00.
-
-Quando faccio il Kit 131?
-1 · Lunedì dopo le 19:00, col limite ripartito (consiglio)
-2 · Adesso, sapendo che può fermarsi a metà
-
-💡 Consiglio: la 1, perché un kit lasciato a metà è peggio di tre giorni di attesa.
+**Dire sì al cambio della guardia, nelle chat che te lo chiedono.**
+A cosa serve: senza quel sì il kit resta a …
