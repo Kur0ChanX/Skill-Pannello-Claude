@@ -1,8 +1,8 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse.",
  "adesso": {
-  "lavoro": "Provo il Kit 133 in una copia, con tutte le prove.",
-  "perche": "Rende più veloce la fine dei messaggi nelle chat lunghe. Esce solo col tuo sì.",
+  "lavoro": "Il Kit 133 è pronto: aspetto il tuo sì.",
+  "perche": "Rende più veloce la fine dei messaggi nelle chat lunghe. Provato in una copia, tutte le prove verdi.",
   "voci": [
    "C24-yc",
    "C24-i",
@@ -11,6 +11,24 @@
   ]
  },
  "aspetta": [
+  {
+   "t": "Faccio uscire il Kit 133?",
+   "r": "Domanda B496: rispondi 1 o 2.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Nelle chat lunghe i messaggi si chiudono prima, e nessun controllo rischia più di essere fermato a metà."
+    ],
+    [
+     "Come si fa",
+     "Scrivi «B496 1» per il sì o «B496 2» per aspettare, nella chat Casa del Kit. Il sì vale anche per la B495."
+    ]
+   ],
+   "voci": [
+    "B496"
+   ]
+  },
   {
    "t": "Vuoi un link fisso per questa pagina?",
    "r": "Domanda B494: rispondi 1 o 2.",

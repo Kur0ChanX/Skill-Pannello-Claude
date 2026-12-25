@@ -167,14 +167,14 @@ index 224be590..66f2d11e 100644
  uguale  tools/test-nome-main.py
  uguale  tools/test-nota-turno.py
 diff --git a/tools/test-cancello-fatto.py b/tools/test-cancello-fatto.py
-index 9e344f7d..380d01a6 100644
+index 9e344f7d..f2c4f820 100644
 --- a/tools/test-cancello-fatto.py
 +++ b/tools/test-cancello-fatto.py
 @@ -329,6 +329,11 @@ try:
      t.finale("✅ Fatto, funziona.", 400)
      c, err = t.esito()
      controlla(c == 0, "memoria: modifica nel pezzo vecchio, prova riuscita nel pezzo nuovo: passa", f"{c} {err}")
-+    # C24-yc (25/12, da Jona): una prova del progetto scritta per node è una prova; un programma qualsiasi no
++    # C24-yc (25/12): una prova del progetto scritta per node è una prova; un programma qualsiasi no
 +    for comando, atteso in (("node tools/test-tetti.mjs", 0), ("node tools/test-tetti.js", 0), ("node tools/tetti.mjs", 2), ("cat tools/test-tetti.json", 2)):
 +        t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
 +        c, err = t.esito()
