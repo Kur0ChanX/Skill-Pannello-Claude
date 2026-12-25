@@ -37,3 +37,6 @@ Esce un kit → tutte le chat di tutti i progetti e dei due account lo usano da 
 - [ ] 3 · Prova di ogni strada in una copia, con un progetto finto: kit nuovo, kit rotto, senza rete, due chat insieme.
 - [ ] 4 · Confronto a Mario: 2-3 strade, pro e contro, una consigliata; poi il suo sì.
 - PROSSIMO PASSO: dopo il Kit 134 (C24-yo), il punto 1.
+
+## Diario
+- 25/12 23:19 · AIUTANTE Opus partito il 25/12 (Mario 23:19 «Aggiungi agente opus 5.6 per aiutarti in quello che vuoi»): punti 1, 2 e 3 della coda in una copia, rapporto scratchpad/c26-rapporto.md. PROSSIMO PASSO: leggere il rapporto, controllare le prove, poi il confronto a Mario (punto 4).
