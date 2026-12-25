@@ -1,7 +1,13 @@
-# Ultima risposta di Claude (25/12/2026 05:29 ora italiana)
+# Ultima risposta di Claude (25/12/2026 11:18 ora italiana)
 
-I 23 commit restano fuori dal ramo per lo stesso motivo: col push uscirebbe il Kit 131, che è ancora rosso. Aspetto il tuo «riprendi» per correggerlo.
+Ho provato a scrivere alla chat NZXT, ma il messaggio è stato **rifiutato**: da qui non posso scrivere a una chat che gira sul tuo computer. Quindi mi correggo: un passo tocca a te, una volta sola.
 
-👉 **Pronti in Tavola:** vuoi togliere il pensiero fisso su «medium»? Ti consiglio di sì, così vale sempre quello che scegli tu. Se sei d'accordo, scrivi «togli il pensiero fisso» nella [chat Pronti in Tavola](https://claude.ai/code/[segreto tolto dalla scorta]).
+───
+👉 **DA FARE TU** (B489)
 
-📮 Domande aperte: 4 · nel messaggio delle 05:23: B470, B463, B432 · nel messaggio delle 05:28: B488
+**A cosa serve:** la chat NZXT legge i consumi dal PC e me li manda, senza foto da parte tua.
+1. Apri la chat [NZXT locale casa](https://claude.ai/code/[segreto tolto dalla scorta]).
+2. Incolla questo testo e invia:
+
+```
+Apri https://claude.ai/settings/usage nel browser di questo PC, apri tutte le voci che si espandono e guarda anche il pannello «Utilizzo» dell'app …

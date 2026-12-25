@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-25",
-"turni": 38,
-"peso": 12169823,
-"uscita": 489202,
+"turni": 45,
+"peso": 13748617,
+"uscita": 542081,
 "contesto_max": 299502,
 "anomalie": [
 "26k token scritti in un turno",
@@ -14,19 +14,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 1,
-"strumenti": 529,
+"strumenti": 584,
 "motori": {
-"opus": 11258189,
+"opus": 12836983,
 "fable": 911634
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-678,
-67084884,
-1943822,
+771,
+76265092,
+2260850,
 0,
-423849
+476728
 ],
 "fable": [
 31,
@@ -36,10 +36,10 @@
 65353
 ]
 },
-"costo": 44.4113,
-"costo_fredde": 9.8812,
-"memoria_scaduta": 12,
-"ricreati": 1086838,
+"costo": 49.8415,
+"costo_fredde": 11.3081,
+"memoria_scaduta": 14,
+"ricreati": 1265201,
 "fredde": [
 [
 111,
@@ -100,6 +100,16 @@
 108,
 0,
 0
+],
+[
+141,
+274,
+0
+],
+[
+106,
+0,
+0
 ]
 ],
 "blocchi": {
@@ -114,7 +124,14 @@
 "Stop 16 · There are 18 unpushed commit(s)": 1,
 "Stop 16 · There are 19 unpushed commit(s)": 1,
 "Stop 16 · There are 22 unpushed commit(s)": 1,
-"Stop 16 · There are 23 unpushed commit(s)": 1
+"Stop 16 · There are 23 unpushed commit(s)": 1,
+"Stop 16 · There are 46 unpushed commit(s)": 1,
+"Stop 16 · There are 47 unpushed commit(s)": 1,
+"Stop 16 · There are 48 unpushed commit(s)": 1,
+"Stop 16 · There are 49 unpushed commit(s)": 1,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 2,
+"Stop 16 · There are uncommitted changes in": 1,
+"Stop 16 · There are 53 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop · errore": [
@@ -153,6 +170,28 @@
 ],
 "Stop 16 · There are 23 unpushed commit(s)": [
 "05:29 · There are 23 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 46 unpushed commit(s)": [
+"05:35 · There are 46 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 47 unpushed commit(s)": [
+"10:10 · There are 47 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 48 unpushed commit(s)": [
+"10:52 · There are 48 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 49 unpushed commit(s)": [
+"11:02 · There are 49 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 6 · Cose rimaste indietro (C16; Mario": [
+"11:02 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
+"11:07 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+],
+"Stop 16 · There are uncommitted changes in": [
+"11:07 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 16 · There are 53 unpushed commit(s)": [
+"11:09 · There are 53 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "avvio": {
