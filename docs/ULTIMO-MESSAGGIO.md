@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 01:16 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 02:21 ora italiana)
 
-469 come consiglio
+la pagina sessione plugin la stò eliminando riformula la domanda per la chat prova per il test del kit
