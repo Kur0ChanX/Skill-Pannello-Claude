@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 02:46 · 01WTjqUtM4X1
-usa un agente per verificare se è giusto questo  poi una vomta finito il lavoro togli agente
-
-## 2026-12-25 02:49 · 01WTjqUtM4X1
-mandami la domanda per chat prova
-
 ## 2026-12-25 03:00 · 01WTjqUtM4X1
 (foto o file senza parole)
 
@@ -121,3 +115,9 @@ cosa ti manca per chiudere mancano diverse cose che ti ho richiesto
 
 ## 2026-12-25 16:11 · 01WTjqUtM4X1
 mi fai un artefatto per avere chiaro cosa fa il kit cosa ci manca in modo semplice chiaro
+
+## 2026-12-25 16:17 · 01WTjqUtM4X1
+sì, fai uscire tutto il kit 132
+
+## 2026-12-25 16:21 · 01WTjqUtM4X1
+continua a migliorarlo da solo e migliora anche l'artefatto se clicco mi deve far vedere i dettagli
