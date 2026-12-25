@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -184,6 +185,24 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     controlla(len(viste) == 2, f'i due momenti finti non sono girati: {viste}')
     controlla(all(not s and storia == 'prova' for _, s, storia in viste), f'un momento trova i resti di quello prima: {viste}')
     controlla(not any(os.path.exists(c) for c, *_ in viste), 'le copie dei momenti restano sul disco')
+
+# C21, modo «nel tempo»: --quando fa girare tutto in quella data, anche dentro le copie e nelle date dei file (25/12: l'orologio
+# finto non entrava nelle chat finte, e senza FAKE_UTIME i file nascevano una settimana più avanti: 19 rosse false)
+DATA = """import datetime, os, sys, tempfile, time
+with tempfile.NamedTemporaryFile() as f:
+    storto = abs(os.stat(f.name).st_mtime - time.time())
+print(datetime.datetime.now(), storto)
+sys.exit(datetime.date.today().isoformat() != "2028-02-29" or storto > 5)
+"""
+with tempfile.TemporaryDirectory() as tmp:
+    d = os.path.join(tmp, 'date')
+    progetto(d, **{'tools/test-uno.py': '# prova uno.py, uno-hook.py, guardia.py e promesse.py; E1\n' + DATA})
+    esce, testo = gira(d, '--prove', '--quando', '2028-02-29 12:00:00')
+    if shutil.which('faketime'):
+        controlla('test-uno.py →' not in testo and esce in (0, 1) and '# Giro del kit' in testo, f'--quando: la prova non vede quella data: {testo[-500:]}')
+        controlla('2028-02-29 12:00' in testo.split('\n')[0], f'il rapporto non dice in che data ha girato: {testo[:120]}')
+    else:
+        controlla(esce == 2 and 'faketime' in testo, f'senza faketime --quando deve dirlo: {esce} {testo[-200:]}')
 
 # i posti di lavoro sono di tutti i giri del computer (E99): chi arriva dopo aspetta, anche da un altro processo
 nome = f'giro-prova-{os.getpid()}'

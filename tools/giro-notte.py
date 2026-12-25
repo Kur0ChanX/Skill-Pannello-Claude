@@ -6,12 +6,14 @@ Regola madre: la MAPPA. I pezzi non stanno scritti qui: si leggono ogni volta da
 deve avere almeno un controllo; senza = «NON COPERTO», anche se è nato ieri. Così «tutto» è un numero: provati N su N, e a parte le
 regole a parole, che non si contano mai come provate.
 
-  python3 -I tools/giro-notte.py [--progetto CARTELLA] [--prove] [--solo PAROLA] [--seme N] [--stato FILE] [--rapporto FILE] [--tutti]
+  python3 -I tools/giro-notte.py [--progetto CARTELLA] [--prove] [--solo PAROLA] [--seme N] [--stato FILE] [--rapporto FILE] [--tutti] [--quando DATA]
     --prove      lancia anche tutte le prove del kit nella copia (qualche minuto); senza, dice solo quali pezzi ce l'hanno
     --solo PAROLA con --prove: solo le prove con quella parola nel nome (per rifare una rossa)
     --seme N     rifà identico un giro già visto (il numero è nel rapporto); senza, è pescato a caso
     --stato FILE ricorda i rossi della notte prima: un rosso vecchio dice «aperto da N notti», non torna come nuovo
     --tutti      stampa ogni riga, non solo le prime di ogni gruppo
+    --quando "2028-02-29 12:00:00"  fa girare tutto in quella data (ora italiana, serve il programma `faketime`): Capodanno,
+                 29 febbraio, cambio dell'ora, fine mese
 Esiti di un pezzo: verde · rosso (il controllo ha trovato un guasto) · scoperto (nessun controllo) · a parole (una regola che
 solo Claude può seguire: il PC non la può provare, e lo dice).
 Esce 0 = niente rossi né scoperti · 1 = qualcosa da guardare · 2 = elenchi illeggibili o copia non riuscita.
@@ -29,6 +31,7 @@ import queue
 import random
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -43,6 +46,8 @@ ELENCO, FUORI = 'casa/elenco.txt', 'casa/fuori-dal-kit.txt'
 IMPOSTAZIONI = '.claude/settings.json'
 TESTI = ('CLAUDE.md', 'docs/kit-progetto/REGOLE.md', 'docs/kit-progetto/PREFERENZE-CHAT.txt')
 MOSTRA = 6      # righe per gruppo senza --tutti
+# l'orologio di --quando deve entrare anche nelle copie: senza, la chat finta resta a oggi e la scena sta a cavallo di due date
+OROLOGIO = ('TZ', 'LD_PRELOAD', 'FAKETIME', 'FAKETIME_SHARED', 'FAKE_UTIME')
 INSIEME = 4     # copie del progetto che lavorano nello stesso momento: ognuna la sua, così non si pestano i piedi
 
 # I momenti della vita di una chat (C21 parte B). Un momento è coperto solo dal suo GIRO INTERO, dall'inizio alla fine in un
@@ -138,7 +143,7 @@ def non_si_legge(nome, testo):
 def fai_copie(radice, dove, quante=INSIEME):
     """→ [(copia, ambiente)]. L'origine delle copie è un'altra copia: anche un push resta qui dentro. Conta l'ultimo commit:
     ciò che non è salvato non entra nel giro."""
-    base = {k: os.environ[k] for k in ('PATH', 'LANG', 'LC_ALL') if k in os.environ}
+    base = {k: os.environ[k] for k in ('PATH', 'LANG', 'LC_ALL', *(OROLOGIO if os.environ.get('FAKETIME') else ())) if k in os.environ}
     base.update(PYTHONDONTWRITEBYTECODE='1', GIT_TERMINAL_PROMPT='0', no_proxy='127.0.0.1,localhost', NO_PROXY='127.0.0.1,localhost',
                 **{k: 'http://127.0.0.1:9' for k in ('http_proxy', 'https_proxy', 'HTTP_PROXY', 'HTTPS_PROXY')})
     copie = []
@@ -840,12 +845,12 @@ def lancia_prove(m, prove, copie, caso, tempo=900):
 
 # ---------- rapporto
 
-def rapporto(m, seme, con_prove, vecchi, tutti):
+def rapporto(m, seme, con_prove, vecchi, tutti, quando=''):
     stati = {k: m.stato(k) for k in m.pezzi}
     tipi = list(dict.fromkeys(t for t, _ in m.pezzi))
     provati = sum(s in (VERDE, ROSSO) for s in stati.values())     # le regole a parole NON contano come provate
     provabili = sum(s != PAROLE for s in stati.values())
-    fuori = [f'# Giro del kit · seme {seme}', f'**Provati {provati} su {provabili}** pezzi che un PC può provare (in tutto {len(stati)}) · ' + ' · '.join(
+    fuori = [f'# Giro del kit · seme {seme}' + (f' · orologio {quando}' if quando else ''), f'**Provati {provati} su {provabili}** pezzi che un PC può provare (in tutto {len(stati)}) · ' + ' · '.join(
         f'{SEGNO[e]} {sum(s == e for s in stati.values())} {e}' for e in SEGNO), '',
         '| Pezzi | Quanti | 🟢 | 🔴 | ⚫ scoperti | 🟡 a parole |', '|---|---|---|---|---|---|']
     for t in tipi:
@@ -872,7 +877,7 @@ def main():
     a = argparse.ArgumentParser(add_help=False)
     a.add_argument('--progetto', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     a.add_argument('--seme', type=int, default=random.SystemRandom().randrange(1, 10**6))
-    for o in ('--stato', '--rapporto', '--solo'):
+    for o in ('--stato', '--rapporto', '--solo', '--quando'):
         a.add_argument(o)
     for o in ('--prove', '--tutti', '--help', '-h'):
         a.add_argument(o, action='store_true')
@@ -880,6 +885,13 @@ def main():
     if o.help or o.h:
         print(__doc__)
         return 0
+    if o.quando and not os.environ.get('FAKETIME'):
+        if not shutil.which('faketime'):
+            print('giro-notte: --quando vuole il programma faketime, qui non c\'è')
+            return 2
+        # FAKE_UTIME: senza, lo spostamento si conta due volte sulle date dei file (25/12)
+        return subprocess.run(['faketime', o.quando, sys.executable, '-I', os.path.abspath(__file__), *sys.argv[1:]],
+                              env=dict(os.environ, TZ='Europe/Rome', FAKE_UTIME='1')).returncode
     radice, caso, m = os.path.abspath(o.progetto), random.Random(o.seme), Mappa()
     try:
         prove = controlla_file(m, radice)
@@ -900,7 +912,7 @@ def main():
         vecchi = json.loads(leggi('/', os.path.abspath(o.stato)) or '{}') if o.stato else {}
     except ValueError:
         vecchi = {}
-    testo, aperti = rapporto(m, o.seme, o.prove, vecchi, o.tutti)
+    testo, aperti = rapporto(m, o.seme, o.prove, vecchi, o.tutti, o.quando)
     for percorso, cosa in ((o.stato, json.dumps(aperti, ensure_ascii=False, indent=0)), (o.rapporto, testo)):
         if percorso:
             with open(percorso, 'w', encoding='utf-8') as f:
