@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 04:11 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 04:29 ora italiana)
 
-486 1
+Facciamo che i motori li scelgo io e i pensieri li scelgo sempre io, solo con la regola, quella lasciamo ottimizzata al meglio, che se metto Fable fa tutto il lavoro che può fare solo Fable, il pensiero, l'impostazione, come se fosse un architetto, un geometra Fable o un direttore d'orchestra, e poi le cose più facili le lascia a Opus, come se fosse il suo manovale o il suo diciamo quello che lo fa più le cose che può fare Opus, le più semplici le lascia a Opus, solo se sono veramente sicure. Tutto il resto lo fa Fable, però attenzione, solo se metto Fable. Invece se metto Opus ragiona al massimo delle potenzialità di Opus.
