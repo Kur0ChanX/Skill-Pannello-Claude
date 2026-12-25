@@ -106,8 +106,8 @@ SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|An
 DOMANDA_FINE = re.compile(r"(?m)^[\s>*_#]*❓\s*\**\s*DOMANDE")
 TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+B?\d")
 ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
-# 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata.
-DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)])")
+# 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata; o «🛑 Ora metti Opus»: Fable ha finito e si ferma del tutto (Mario 25/12).
+DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)]|[\s>*_#]*🛑[\s*_]*Ora metti Opus)")
 SVEGLIA_NOMI = ("mcp__claude-code-remote__send_later",)
 SVEGLIA_VIA = "mcp__claude-code-remote__delete_trigger"
 # C24-zt (NZXT r33 e Concierge r52 di RVC, 23-24/12): una chat nata da troppe chat in fila («lineage depth 8 (limit 8)») non può mettersi

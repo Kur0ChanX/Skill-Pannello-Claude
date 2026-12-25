@@ -610,6 +610,10 @@ conta(G10, "🛑 solo nel blocco «⚠️ Aspettano te», nessuna ❓: chiede",
 conta(G10, "❓ solo nel blocco «⚠️ Aspettano te»: chiede",
       caso([M(ON)], fine="✅ FATTO\nx" + C + "⚠️ Aspettano te\n- 21/12 · ❓ DOMANDE B376 · Serbatoio") is True)
 conta(G10, "solo «⚙️ Motore: Fable · regole» in fondo: chiede la sveglia", caso([M(ON)], fine="✅ FATTO\nPezzo 1.\n\n⚙️ Motore: Fable · regole delicate") is True)
+conta(G10, "«🛑 Ora metti Opus»: Fable si ferma del tutto, niente sveglia (Mario 25/12)",
+      caso([M(ON)], fine="✅ FATTO\nPiano pronto.\n\n🛑 **Ora metti Opus** e scrivimi «vai».") is False)
+conta(G10, "«ora metti Opus» solo citato in una riga di lavoro: chiede la sveglia",
+      caso([M(ON)], fine="✅ FATTO\nLa skill adesso dice «🛑 Ora metti Opus» in fondo.") is True)
 c = Chat(); c.mario(ON)
 c.aggiungi(riga("strumento"), riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}),
            riga("risultato"), riga("claude", "Pezzo 1 fatto, continuo."))
