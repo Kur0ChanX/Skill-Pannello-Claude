@@ -1,5 +1,5 @@
-# Ultima risposta di Claude (25/12/2026 12:54 ora italiana)
+# Ultima risposta di Claude (25/12/2026 15:23 ora italiana)
 
-**Capodanno:** le 19 prove rosse erano colpa dell'orologio finto, non del kit. Con l'orologio corretto le prime 7 sono verdi al 1° gennaio, le altre 12 stanno girando.
+**Correzione su Capodanno:** la prova di prima era incompleta, perché in molte scene la chat finta stava ancora al 25 dicembre. Ora ho rifatto tutto passando la mezzanotte del 31 a lavoro aperto, e anche nella notte del cambio dell'ora di marzo. Nessun guasto nel kit: i rossi erano errori delle scene, corretti. Resta da rifare una prova che lì è riuscita solo al secondo tentativo. Sta girando insieme alle ultime due notti: cambio dell'ora di ottobre e 29 febbraio.
 
-📮 Domande aperte: 6 · nel messaggio delle 11:53: B490 · nel messaggio delle 05:23: B463, B432 · nel messaggio delle 05:28: B488 · nel messaggio delle 11:03: B470 · quando mi fermo: B492
+📮 Domande aperte: 6 · quando mi fermo: B492, B490, B488, B470, B463, B432

@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 12:06 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 16:06 ora italiana)
 
-scusa mandalo tu non devo fare da postino io
+cosa ti manca per chiudere mancano diverse cose che ti ho richiesto
