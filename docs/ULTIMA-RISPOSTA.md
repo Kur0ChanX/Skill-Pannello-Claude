@@ -1,26 +1,7 @@
-# Ultima risposta di Claude (25/12/2026 04:42 ora italiana)
+# Ultima risposta di Claude (25/12/2026 05:28 ora italiana)
 
-NON è su GitHub perché il controllo `piano.py` blocca l'invio: i salvataggi fermi sono ora 19, e si sbloccano se qui scrivi `tutto con Opus`. Intanto ho riordinato le 28 richieste in coda: ognuna ora dice quale tua risposta aspetta. Da solo non ho altro da fare, quindi mi fermo.
+I 22 commit restano fuori dal ramo: il Kit 131 è ancora rosso e mandarli lo farebbe uscire. Sono tutti nella copia di sicurezza su GitHub, controllato adesso.
 
-⚠️ Aspettano te: 5, comprese le due qui sotto
-- B463 · secondo giro di prova in RVC, è in questa chat
-- B470 · regola di GitHub sul ramo `main`, è in questa chat
+👉 **Disneyland (B488):** a che passo sei? I passi per togliere la chiave vecchia `raw.githubusercontent.com` sono nel messaggio qui sopra. Servono a far scaricare di nuovo il kit a Disneyland.
 
-───
-👉 DA FARE TU
-
-🔁 **B432 · Kit in EdilCannas e Pronti in Tavola**
-A cosa serve: sapere se i due progetti si aggiornano da soli. Sono nell'altro account …
-
-## Domande a Mario
-
-❓ DOMANDE
-
-**DOMANDA B487** · 🔁 te la ripropongo
-📌 Di cosa parliamo: hai deciso che motore e pensiero li scegli solo tu. Nel kit c'è una riga che fissa il pensiero su «Medio» e può vincere sul pulsante dell'app. Per toglierla serve un Kit 131, piccolo. Il limite della settimana è al 99 e riparte lunedì 28/12 alle 19:00.
-
-Quando faccio il Kit 131?
-1 · Lunedì dopo le 19:00, col limite ripartito (consiglio)
-2 · Adesso, sapendo che può fermarsi a metà
-
-💡 Consiglio: la 1, perché un kit lasciato a metà è peggio di tre giorni di attesa.
+📮 Domande aperte: 4 · B488 è nel messaggio qui sopra · nel messaggio delle 05:23: B470, B463, B432
