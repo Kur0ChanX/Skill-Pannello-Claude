@@ -1,15 +1,9 @@
-# Ultima risposta di Claude (25/12/2026 23:07 ora italiana)
+# Ultima risposta di Claude (25/12/2026 23:29 ora italiana)
 
-Ho capito: vuoi una pagina che ti faccia conoscere il kit, con numeri, versioni, regole, problemi e cosa arriva.
+Ho capito: il tuo sì vale per la B497, quindi il Kit 134 esce.
 
 ✅ FATTO
 
-**Pagina del kit rifatta da capo, stesso link:** https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT
-
-| Tasto in basso | Cosa trovi |
-|---|---|
-| **Capire** | Il kit in un minuto, una giornata con il kit, le parole da sapere |
-| **Versioni** | Cosa arriva, poi le versioni con cosa è cambiato, con ricerca e filtri |
-| **Regole** | Le 30 che contano per te, col perché |
-| **Problemi** | Quelli aperti, i conflitti fra regole, gli errori da cui il kit ha imparato |
-| …
+- **Kit 134:** la correzione è nel ramo di lavoro, ma il kit non è ancora uscito. Le prove complete finiscono verso le 23:45 (stima). Se sono tutte verdi lo faccio uscire da sola e te lo dico; se una è rossa, prima la correggo.
+- **Cosa vedrai:** in ogni messaggio una sola domanda con le scelte 1, 2, 3 o 4. Le altre le trovi solo col nome.
+- **Kit in un posto solo:** l'aiutante ha finito, e **si può fare**. In una copia, un kit nuovo è arrivato anche in una chat già aperta, senza installare niente. Erano kit finti: …
