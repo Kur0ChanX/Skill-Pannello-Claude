@@ -407,13 +407,12 @@ def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
 
 def mandati_nel_turno(percorso):
     """→ percorsi mandati con SendUserFile dopo l'ultimo messaggio che non è del sistema (inizio del turno)."""
-    try:
-        with open(percorso, encoding='utf-8') as f:
-            righe = f.readlines()
-    except OSError:
+    if not os.path.isfile(percorso):
         return []
     out = []
-    for riga in reversed(righe):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+    from fondo_registro import righe_dal_fondo
+    for riga in righe_dal_fondo(percorso):
         try:
             d = json.loads(riga)
         except ValueError:

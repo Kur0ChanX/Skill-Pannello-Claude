@@ -320,17 +320,18 @@ def gia_aperta(frase, voci):
 
 def ultimo_testo(percorso):
     finale = []
-    with open(percorso, encoding='utf-8') as f:
-        for riga in f:
-            try:
-                d = json.loads(riga)
-            except Exception:
-                continue
-            c = (d.get('message') or {}).get('content')
-            if d.get('type') == 'user':
-                finale = []
-            elif d.get('type') == 'assistant' and isinstance(c, list):
-                finale += [b.get('text', '') for b in c if isinstance(b, dict) and b.get('type') == 'text']
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+    from fondo_registro import righe_dal_fondo
+    for riga in righe_dal_fondo(percorso):
+        try:
+            d = json.loads(riga)
+        except Exception:
+            continue
+        c = (d.get('message') or {}).get('content')
+        if d.get('type') == 'user':
+            break
+        if d.get('type') == 'assistant' and isinstance(c, list):
+            finale = [b.get('text', '') for b in c if isinstance(b, dict) and b.get('type') == 'text'] + finale
     return '\n'.join(finale)
 
 
