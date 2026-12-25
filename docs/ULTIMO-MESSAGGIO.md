@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 04:11 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 04:22 ora italiana)
 
-486 1
+fai ripartire al posto con l'agente Sonnet, fai ripartire con Opus l'agente. Mi fido di più.
