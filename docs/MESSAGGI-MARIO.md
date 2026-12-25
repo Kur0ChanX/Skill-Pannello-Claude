@@ -2,21 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 03:00 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-25 03:10 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-25 03:15 · 01WTjqUtM4X1
-Ok, dopo sto mandando questi messaggi alla chat prova. L'unica cosa che ti chiedo è, vedo spesso che il quiz di lucidità non va quasi mai a termine. Volevo sapere se è normale, ma parlo di tutte le sessioni. È normale, se lo dobbiamo ancora tenere. Volevo chiederti se ci serve ancora, eccetera. E invece tutte le cose che avevamo prima vado a memoria e non mi ricordo benissimo, tipo scatola nera, il diario degli errori e tante altre cose per aiutare nei progetti ci sono ancora. Sono cose che sono state superate, le abbiamo migliorate o sono state cancellate? Dimmi un po'.
-
-## 2026-12-25 03:21 · 01WTjqUtM4X1
-b475 1
-
-## 2026-12-25 03:23 · 01WTjqUtM4X1
-(foto o file senza parole)
-
 ## 2026-12-25 03:27 · 01WTjqUtM4X1
 Hai altre domande da fare che non sono state fatte per testare il kit da mandare nella sessione prova?
 
@@ -121,3 +106,18 @@ sì, fai uscire tutto il kit 132
 
 ## 2026-12-25 16:21 · 01WTjqUtM4X1
 continua a migliorarlo da solo e migliora anche l'artefatto se clicco mi deve far vedere i dettagli
+
+## 2026-12-25 17:41 · 01WTjqUtM4X1
+sì, fai uscire tutto il kit 132
+
+## 2026-12-25 17:41 · 01WTjqUtM4X1
+continua a migliorarlo da solo e migliora anche l'artefatto se clicco mi deve far vedere i dettagli
+
+## 2026-12-25 18:26 · 01WTjqUtM4X1
+continua da solo e trova la causa della prova rossa
+
+## 2026-12-25 18:48 · 01WTjqUtM4X1
+il file del kit è un Listone che va studiato tipo libro troppo impegnativo e poco chiaro... mi serve ordinato e studiato bene per la mia lettura dal cellulare un artefatto aggiornabile visivo bene a sezioni e deve restare aggiornato nel kit di lavoro che fai e cosa fa' il kit e cosa è stato risolto cosa e le da risolvere fix pianificati problemi ecc ecc però studiato bene
+
+## 2026-12-25 22:44 · 01WTjqUtM4X1
+B496 si
