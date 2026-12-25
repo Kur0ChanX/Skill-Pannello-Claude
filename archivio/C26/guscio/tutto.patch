@@ -24,22 +24,18 @@ index 44bdb53..f1971df 100644
          scrivi(IO, leggi(qui) + '\n')
      grezzo = leggi(IMPOSTAZIONI, '{}') or '{}'
      dati = json.loads(grezzo)                        # rotto: errore, e il file di chi c'era prima resta com'è
-diff --git a/.github/workflows/pubblica-kit.yml b/.github/workflows/pubblica-kit.yml
-index 785cd55..3245536 100644
---- a/.github/workflows/pubblica-kit.yml
-+++ b/.github/workflows/pubblica-kit.yml
-@@ -146,7 +146,10 @@ jobs:
-             git add docs/kit-progetto/VERSIONE docs/kit-progetto/REGOLE.md docs/kit-progetto/MANIFESTO.json docs/kit-progetto/IMPRONTE.txt
-             git commit -q -m "Kit $N"
-             python3 -I tools/pubblica-kit.py puntatore "$(git rev-parse HEAD)"
--            git add casa/pubblicata.json
-+            # C26: il pacco del kit unico, letto da tutti i progetti. Restano gli ultimi 3: il puntatore può essere in
-+            # memoria per 5 minuti e nominare quello di prima.
-+            python3 -I casa/guscio/impacchetta.py unico --tieni 3
-+            git add casa/pubblicata.json unico
-             git commit -q -m "Kit $N · puntatore"
-             if git push -q origin "HEAD:$RAMO"; then
-               echo "Pubblicato il Kit $N (punta provata \`${PUNTA:0:7}\`, tentativo $giro)." >> "$GITHUB_STEP_SUMMARY"
+diff --git a/.github/workflows/manda-kit.yml b/.github/workflows/manda-kit.yml
+index ef0556b..64130aa 100644
+--- a/.github/workflows/manda-kit.yml
++++ b/.github/workflows/manda-kit.yml
+@@ -18,6 +18,7 @@ on:
+       - '.claude/agents/**'
+       - '.claude/conta-minuti.py'
+       - '.claude/hooks/**'
++      - '.claude/kit/**'
+       - '.claude/skills/**'
+       - '.gitattributes'
+       - '.mcp.json'
 diff --git a/casa/elenco.txt b/casa/elenco.txt
 index 66f2d11..6d02134 100644
 --- a/casa/elenco.txt
@@ -304,10 +300,10 @@ index a964e75..03a293d 100644
          dire.append('I file del kit sono comparsi adesso: leggi subito docs/kit-progetto/REGOLE.md (sono le regole di lavoro).')
      if suoi and ev == 'SessionStart':
 diff --git a/casa/guscio/impacchetta.py b/casa/guscio/impacchetta.py
-index 29c101f..c24a5ed 100644
+index 29c101f..0a4dbf4 100644
 --- a/casa/guscio/impacchetta.py
 +++ b/casa/guscio/impacchetta.py
-@@ -1,7 +1,7 @@
+@@ -1,13 +1,13 @@
  #!/usr/bin/env python3
  """Fa il pacco del kit unico (C26): un file solo da scaricare e il suo puntatore.
  
@@ -316,6 +312,13 @@ index 29c101f..c24a5ed 100644
      python3 -I casa/guscio/impacchetta.py --testo [--canale prova]    il testo da incollare nello script d'avvio
  
  Dentro il pacco: i file «uguale» di casa/elenco.txt (senza le prove del kit, che servono solo in casa), `attiva.py`,
+ `unico/impostazioni.json` (la tabella dei controlli coi percorsi del kit unico) e `unico/collegamenti.json`.
+ Stesso contenuto = stesso file, al byte: l'impronta cambia solo se cambia il kit."""
+-import argparse, gzip, hashlib, io, json, os, re, sys, tarfile
++import argparse, gzip, hashlib, io, json, os, re, subprocess, sys, tarfile, tempfile
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ RADICE = os.path.dirname(os.path.dirname(QUI))
 @@ -15,7 +15,8 @@ SEGNALE = '.claude/kit-unico.json'
  # col kit unico non c'è niente da installare: questi due controlli non servono più
  INUTILI = ('kit-aggiorna.py', 'kit-sentinella.py')
@@ -341,8 +344,19 @@ index 29c101f..c24a5ed 100644
      file['unico/impostazioni.json'] = json.dumps(impostazioni(), ensure_ascii=False, indent=0).encode()
      grezzo = io.BytesIO()
      with tarfile.open(fileobj=grezzo, mode='w', format=tarfile.PAX_FORMAT) as t:
-@@ -70,7 +75,7 @@ def pacco(numero):
+@@ -68,9 +73,18 @@ def pacco(numero):
+     return fuori.getvalue()
  
+ 
++def prova(b):
++    """La stessa prova lampo che farà ogni guscio: un pacco che non la supera non esce da qui."""
++    with tempfile.TemporaryDirectory() as d:
++        with tarfile.open(fileobj=io.BytesIO(b)) as t:
++            t.extractall(d, filter='data')
++        r = subprocess.run([sys.executable, '-I', os.path.join(d, 'attiva.py'), 'prova'], capture_output=True, text=True, timeout=120)
++        return (r.stdout + r.stderr).strip()[-600:] if r.returncode else ''
++
++
  def testo(canale):
      """Le righe da incollare: il guscio com'è (si legge), i divieti di base, la prima copia. Mai fermare l'avvio."""
 -    guscio = leggi('casa/guscio/guscio.py').decode()
@@ -350,15 +364,26 @@ index 29c101f..c24a5ed 100644
      assert '\nFINE_GUSCIO\n' not in guscio
      return f'''# ── Kit Ynoy, contenitore unico · inizio ──
  mkdir -p "$HOME/.kit-ynoy" && printf '%s\\n' {canale} > "$HOME/.kit-ynoy/canale"
-@@ -87,6 +92,7 @@ def main():
+@@ -87,6 +101,8 @@ def main():
      a.add_argument('uscita', nargs='?')
      a.add_argument('--canale', default='stabile', choices=('stabile', 'prova'))
      a.add_argument('--numero', type=int)
 +    a.add_argument('--tieni', type=int, help='toglie dalla cartella i pacchi vecchi: restano gli ultimi N')
++    a.add_argument('--senza-prova', action='store_true', help='solo per test-guscio.py, che fa apposta kit rotti')
      a.add_argument('--testo', action='store_true')
      o = a.parse_args()
      if o.testo:
-@@ -103,6 +109,13 @@ def main():
+@@ -96,6 +112,9 @@ def main():
+         a.error('manca la cartella d\'uscita')
+     n = o.numero or int(re.search(r'\d+', leggi('docs/kit-progetto/VERSIONE').decode()).group())
+     b = pacco(n)
++    difetto = '' if o.senza_prova else prova(b)
++    if difetto:
++        sys.exit(f'pacco difettoso, non lo scrivo: {difetto}')
+     sha = hashlib.sha256(b).hexdigest()
+     nome = f'kit-{n}-{sha[:8]}.tgz'
+     os.makedirs(o.uscita, exist_ok=True)
+@@ -103,6 +122,13 @@ def main():
          f.write(b)
      with open(os.path.join(o.uscita, o.canale + '.json'), 'w', encoding='utf-8') as f:
          f.write(json.dumps({'numero': n, 'file': nome, 'sha256': sha}) + '\n')
@@ -372,6 +397,35 @@ index 29c101f..c24a5ed 100644
      print(f'{nome} · {len(b) // 1024} KB · {len(elenco())} file · canale {o.canale}')
  
  
+diff --git a/tools/classe-cambio.py b/tools/classe-cambio.py
+index afb1d93..1eaa53d 100644
+--- a/tools/classe-cambio.py
++++ b/tools/classe-cambio.py
+@@ -77,7 +77,7 @@ PROGRAMMI = chiavi('tools/' + n for n in ('classe-cambio.py', 'pubblica-kit.py',
+                                           'test-file-del-si.py'))  # il giudice del file del sì (collaudo-2, K8.1)
+ PROVE_CASA = chiavi(f'tools/test-{n}.{e}' for n in ('classe-cambio', 'pubblica-kit', 'manifesto-kit', 'installa-kit')
+                     for e in ('py', 'mjs'))
+-CARTELLE = ('.github', 'casa', '.claude/hooks', '.claude/agents', '.claude/skills', 'docs/kit-progetto',
++CARTELLE = ('.github', 'casa', '.claude/hooks', '.claude/kit', '.claude/agents', '.claude/skills', 'docs/kit-progetto',
+             '.claude/rules', '.claude/commands')  # le ultime due oggi non ci sono: Claude le carica da solo, come le skill
+ IMPOSTAZIONI = chiavi(('.claude/settings.json', '.claude/settings.local.json'))
+ PREFERENZE = chiavi((KP + 'PREFERENZE-CHAT.txt', 'docs/PREFERENZE-CLAUDE.md'))
+diff --git a/tools/copia-pubblico.py b/tools/copia-pubblico.py
+index e536eb6..238ed31 100644
+--- a/tools/copia-pubblico.py
++++ b/tools/copia-pubblico.py
+@@ -25,9 +25,10 @@ MANIFESTO, REGOLE, NOMI = KP + 'MANIFESTO.json', KP + 'REGOLE.md', 'casa/nomi-pr
+ ELENCHI = ('casa/elenco.txt', 'casa/fuori-dal-kit.txt', 'casa/tolti.txt', 'casa/modelli/valori-finti.json',
+            'casa/host-permessi.txt', 'casa/pulito-eccezioni.txt')  # le ultime due: la pulizia (test-kit-pulito.py) che il robot di là fa su sé stesso
+ ROBOT = ('tools/manifesto-kit.py', 'tools/test-manifesto-kit.py', 'tools/test-kit-pulito.py', 'tools/pubblica-kit.py',
++         'casa/guscio/attiva.py', 'casa/guscio/impacchetta.py',  # fanno il pacco del kit unico (C26)
+          'tools/classe-cambio.py')  # l'ultimo lo legge test-manifesto-kit.py (caso 23)
+ DI_LA = (KP + 'VERSIONE', MANIFESTO, KP + 'IMPRONTE.txt', 'casa/pubblicata.json', 'casa/esito.json', 'README.md', 'LICENSE', '.gitignore')
+-DI_LA_CARTELLE = ('.git/', '.github/')
++DI_LA_CARTELLE = ('.git/', '.github/', 'unico/')  # unico/: i pacchi del kit unico, li fa il robot di là (C26)
+ VIETATI = ('archivio/', 'proposte/', 'sessioni/', '.git/', '.github/', 'docs/')
+ DOCS_DEL_KIT = ('docs/PREFERENZE-CLAUDE.md',)  # l'unico file di docs/ fuori da kit-progetto che viaggia
+ FERMO = ('.claude/settings.json', '.claude/settings.local.json', 'CLAUDE.md', NOMI)
 diff --git a/tools/installa-kit.py b/tools/installa-kit.py
 index 94f0bb3..091cc00 100644
 --- a/tools/installa-kit.py
@@ -386,6 +440,19 @@ index 94f0bb3..091cc00 100644
          if argv == ["--serve"]:
              return serve(base)
          if argv == ["--annulla", "--riprova"]:
+diff --git a/tools/manifesto-kit.py b/tools/manifesto-kit.py
+index f6abefc..c1102b9 100644
+--- a/tools/manifesto-kit.py
++++ b/tools/manifesto-kit.py
+@@ -41,7 +41,7 @@ VALORI = 'casa/modelli/valori-finti.json'
+ KP = 'docs/kit-progetto/'
+ MANIFESTO = KP + 'MANIFESTO.json'
+ FUORI_CONTO = frozenset((KP + 'VERSIONE', KP + 'IMPRONTE.txt', MANIFESTO))  # dentro hanno l'impronta: fuori dal conto
+-GUARDATE = ('.claude/hooks', '.claude/skills', '.claude/agents', 'tools', '.github/workflows')
++GUARDATE = ('.claude/hooks', '.claude/kit', '.claude/skills', '.claude/agents', 'tools', '.github/workflows')
+ INTOCCABILI = ('.claude/hooks/guardia.py', '.claude/settings.json')  # tolti.txt non li toglie mai, e niente sotto .github/
+ CARICATI = ('claude.md', 'claude.local.md', 'skill.md')  # nomi che Claude Code carica da solo come istruzioni
+ # Uguali ai NOMI di .claude/hooks/kit-aggiorna.py (la prova lo controlla).
 diff --git a/tools/passa-al-kit-unico.py b/tools/passa-al-kit-unico.py
 new file mode 100644
 index 0000000..751e867
@@ -517,12 +584,46 @@ index 0000000..751e867
 +
 +if __name__ == '__main__':
 +    sys.exit(main('--prova' in sys.argv[1:]))
+diff --git a/tools/pubblica-kit.py b/tools/pubblica-kit.py
+index 517b5e6..182b093 100644
+--- a/tools/pubblica-kit.py
++++ b/tools/pubblica-kit.py
+@@ -258,6 +258,15 @@ def puntatore(commit):
+     if not vivo or not allora or allora[1] != vivo[1]:
+         print(f'puntatore: rifiutato: a {commit} VERSIONE non dice il Kit {vivo[1] if vivo else "?"}')
+         return 1
++    # C26: insieme al puntatore nasce il pacco del kit unico, letto da tutti i progetti; restano gli ultimi 3, perché un
++    # puntatore può essere in memoria per 5 minuti. Un kit che non supera la sua prova lampo non esce.
++    if os.path.isfile(os.path.join(RADICE, 'casa', 'guscio', 'impacchetta.py')):
++        r = subprocess.run([sys.executable, '-I', os.path.join(RADICE, 'casa', 'guscio', 'impacchetta.py'), 'unico', '--tieni', '3'],
++                           cwd=RADICE, capture_output=True, text=True, timeout=300)
++        if r.returncode:
++            print('puntatore: rifiutato: ' + (r.stderr or r.stdout).strip()[-400:])
++            return 1
++        git('add', 'unico')
+     dati = {'numero': int(allora[1]), 'commit': sha, 'impronta': allora[4], 'data': allora[2]}
+     scrivi(PUBBLICATA, json.dumps(dati, ensure_ascii=False, indent=1) + '\n')
+     print(f'puntatore: Kit {allora[1]} · {sha[:12]}')
+diff --git a/tools/test-copia-pubblico.py b/tools/test-copia-pubblico.py
+index 78824ae..08fa4ce 100644
+--- a/tools/test-copia-pubblico.py
++++ b/tools/test-copia-pubblico.py
+@@ -56,7 +56,8 @@ def tutto(d):
+ for d in (CASA, LA):
+     os.makedirs(d)
+     git(d, "init", "-q", "-b", "main")
+-SERVONO = ("tools/manifesto-kit.py", "tools/test-manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py", "tools/classe-cambio.py")
++SERVONO = ("tools/manifesto-kit.py", "tools/test-manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py", "tools/classe-cambio.py",
++           "casa/guscio/attiva.py", "casa/guscio/impacchetta.py")
+ KIT = ("tools/uno.py", "casa/modelli/CLAUDE.md.modello", KP + "REGOLE.md", KP + "VERSIONE")
+ LISTE = ("casa/host-permessi.txt", "casa/pulito-eccezioni.txt")  # le legge la pulizia che il robot di là fa su sé stesso
+ for p in KIT + SERVONO + LISTE + ("casa/modelli/valori-finti.json",):
 diff --git a/tools/test-guscio.py b/tools/test-guscio.py
 new file mode 100644
-index 0000000..d90d71d
+index 0000000..4d1b0c9
 --- /dev/null
 +++ b/tools/test-guscio.py
-@@ -0,0 +1,375 @@
+@@ -0,0 +1,379 @@
 +#!/usr/bin/env python3
 +"""Prova del kit unico (C26): guscio.py, attiva.py, impacchetta.py con una casa, un progetto e una fonte finti, e i casi
 +brutti: kit rotto, impronta sbagliata, senza rete, fonte muta, due avvii insieme, progetto non pronto, ritorno indietro.
@@ -605,7 +706,7 @@ index 0000000..d90d71d
 +    scrivi(CASA + '/casa/elenco.txt', '# elenco\n' + ''.join(f'uguale  {p}\n' for p in nomi if '__pycache__' not in p))
 +    if tab or n == 1:
 +        scrivi(CASA + '/casa/modelli/.claude/settings.json.modello', tab or tabella())
-+    r = subprocess.run([sys.executable, '-I', CASA + '/casa/guscio/impacchetta.py', T + '/fonte', '--numero', str(n), '--canale', canale],
++    r = subprocess.run([sys.executable, '-I', CASA + '/casa/guscio/impacchetta.py', T + '/fonte', '--numero', str(n), '--canale', canale, '--senza-prova'],
 +                       capture_output=True, text=True)
 +    assert r.returncode == 0, r.stderr
 +    return json.loads(leggi(f'{T}/fonte/{canale}.json'))
@@ -833,6 +934,10 @@ index 0000000..d90d71d
 +    t, _ = guscio(H, Q)
 +    ok('canale «prova»: lo prende solo chi lo ha scritto', tutti == 5 and 'Kit 6 acceso' in t, (tutti, t))
 +
++    scrivi(CASA + '/tools/nuovo.py', 'def (\n')
++    r = subprocess.run([sys.executable, '-I', CASA + '/casa/guscio/impacchetta.py', T + '/rotta', '--numero', '8'], capture_output=True, text=True)
++    ok('un kit rotto non esce nemmeno dalla casa', r.returncode == 1 and 'difettoso' in r.stderr and not os.path.exists(T + '/rotta'), r.stdout + r.stderr)
++    scrivi(CASA + '/tools/nuovo.py', 'pass\n')
 +    n = [x for x in os.listdir(T + '/fonte') if x.endswith('.tgz')]
 +    subprocess.run([sys.executable, '-I', CASA + '/casa/guscio/impacchetta.py', T + '/fonte', '--numero', '7', '--tieni', '1'], capture_output=True, check=True)
 +    dopo = sorted(x.split('-')[1] for x in os.listdir(T + '/fonte') if x.endswith('.tgz'))
@@ -898,3 +1003,33 @@ index 0000000..d90d71d
 +    shutil.rmtree(T, ignore_errors=True)
 +print(f'ERRORI: {len(errori)}')
 +sys.exit(1 if errori else 0)
+diff --git a/tools/test-robot-kit.py b/tools/test-robot-kit.py
+index 2a9a700..50f2159 100644
+--- a/tools/test-robot-kit.py
++++ b/tools/test-robot-kit.py
+@@ -81,6 +81,9 @@ for n in FINTI:
+     casa.scrivi(f"tools/{n}", "print('verde')\n")
+ casa.scrivi("tools/tutte-le-prove.py", "print('1 prove')\n")
+ casa.scrivi("casa/elenco.txt", casa.leggi("casa/elenco.txt") + "uguale  tools/tutte-le-prove.py\n")
++# C26: il pacco del kit unico, finto: qui conta che il robot lo salvi e che la copia dopo non lo tolga
++casa.scrivi("casa/guscio/attiva.py", "pass\n")
++casa.scrivi("casa/guscio/impacchetta.py", "import os\nos.makedirs('unico', exist_ok=True)\nopen('unico/stabile.json', 'w').write(open('docs/kit-progetto/VERSIONE').read())\n")
+ casa.scrivi("casa/fuori-dal-kit.txt", "".join(f"tools/{n}\n" for n in VERI + FINTI))
+ casa.scrivi("casa/tolti.txt", "# niente\n")
+ casa.scrivi("casa/modelli/valori-finti.json", testo("casa/modelli/valori-finti.json"))
+@@ -183,6 +186,7 @@ puntatore = json.loads(di_la("casa/pubblicata.json"))
+ controlla(c == 0 and di_la(KP + "VERSIONE").startswith("Kit 82 ") and puntatore["numero"] == 82, "primo numero di là: 82", detto)
+ controlla(git(NUDO, "show", f"{puntatore['commit']}:{KP}VERSIONE") == di_la(KP + "VERSIONE"), "il puntatore nomina un commit che di là c'è")
+ controlla(json.loads(di_la("casa/esito.json"))["esito"] == "verde", "esito verde scritto")
++controlla(di_la("unico/stabile.json").startswith("Kit 82 "), "il pacco del kit unico esce insieme al numero")
+ prima = punta()
+ c, detto = robot()
+ controlla(c == 0 and punta() == prima, "secondo giro senza cambi: niente numero", detto)
+@@ -212,6 +216,7 @@ with open(rifiuta, "w", encoding="utf-8") as f:
+ os.chmod(rifiuta, 0o755)
+ c, detto, _ = invio()
+ controlla(c == 0 and "tentativo 2" in detto and di_la(HOOK) == "print('uno, cambiato')", "arrivato il messaggio parte, al secondo tentativo", detto)
++controlla(di_la("unico/stabile.json").startswith("Kit 82 "), "la copia dopo non cancella il pacco del kit unico")
+ controlla(f"Dalla casa {dalla}" in git(NUDO, "log", "-1", "--format=%B", RAMO), "la copia dice da quale commit viene")
+ tutti = git(NUDO, "ls-tree", "-r", "--name-only", RAMO)
+ controlla(not re.search(r"^(archivio|proposte)/|nomi-privati", tutti, re.M) and tpk.FRASE not in git(NUDO, "log", "-p", RAMO), "né diari né sì di là, nemmeno nella storia", tutti)

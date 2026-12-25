@@ -80,7 +80,7 @@ def pubblica(n, file=(), tab=None, canale='stabile'):
     scrivi(CASA + '/casa/elenco.txt', '# elenco\n' + ''.join(f'uguale  {p}\n' for p in nomi if '__pycache__' not in p))
     if tab or n == 1:
         scrivi(CASA + '/casa/modelli/.claude/settings.json.modello', tab or tabella())
-    r = subprocess.run([sys.executable, '-I', CASA + '/casa/guscio/impacchetta.py', T + '/fonte', '--numero', str(n), '--canale', canale],
+    r = subprocess.run([sys.executable, '-I', CASA + '/casa/guscio/impacchetta.py', T + '/fonte', '--numero', str(n), '--canale', canale, '--senza-prova'],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     return json.loads(leggi(f'{T}/fonte/{canale}.json'))
@@ -308,6 +308,10 @@ try:
     t, _ = guscio(H, Q)
     ok('canale «prova»: lo prende solo chi lo ha scritto', tutti == 5 and 'Kit 6 acceso' in t, (tutti, t))
 
+    scrivi(CASA + '/tools/nuovo.py', 'def (\n')
+    r = subprocess.run([sys.executable, '-I', CASA + '/casa/guscio/impacchetta.py', T + '/rotta', '--numero', '8'], capture_output=True, text=True)
+    ok('un kit rotto non esce nemmeno dalla casa', r.returncode == 1 and 'difettoso' in r.stderr and not os.path.exists(T + '/rotta'), r.stdout + r.stderr)
+    scrivi(CASA + '/tools/nuovo.py', 'pass\n')
     n = [x for x in os.listdir(T + '/fonte') if x.endswith('.tgz')]
     subprocess.run([sys.executable, '-I', CASA + '/casa/guscio/impacchetta.py', T + '/fonte', '--numero', '7', '--tieni', '1'], capture_output=True, check=True)
     dopo = sorted(x.split('-')[1] for x in os.listdir(T + '/fonte') if x.endswith('.tgz'))

@@ -7,7 +7,7 @@
 Dentro il pacco: i file «uguale» di casa/elenco.txt (senza le prove del kit, che servono solo in casa), `attiva.py`,
 `unico/impostazioni.json` (la tabella dei controlli coi percorsi del kit unico) e `unico/collegamenti.json`.
 Stesso contenuto = stesso file, al byte: l'impronta cambia solo se cambia il kit."""
-import argparse, gzip, hashlib, io, json, os, re, sys, tarfile
+import argparse, gzip, hashlib, io, json, os, re, subprocess, sys, tarfile, tempfile
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(os.path.dirname(QUI))
@@ -73,6 +73,15 @@ def pacco(numero):
     return fuori.getvalue()
 
 
+def prova(b):
+    """La stessa prova lampo che farà ogni guscio: un pacco che non la supera non esce da qui."""
+    with tempfile.TemporaryDirectory() as d:
+        with tarfile.open(fileobj=io.BytesIO(b)) as t:
+            t.extractall(d, filter='data')
+        r = subprocess.run([sys.executable, '-I', os.path.join(d, 'attiva.py'), 'prova'], capture_output=True, text=True, timeout=120)
+        return (r.stdout + r.stderr).strip()[-600:] if r.returncode else ''
+
+
 def testo(canale):
     """Le righe da incollare: il guscio com'è (si legge), i divieti di base, la prima copia. Mai fermare l'avvio."""
     guscio = leggi(GUSCIO).decode()
@@ -93,6 +102,7 @@ def main():
     a.add_argument('--canale', default='stabile', choices=('stabile', 'prova'))
     a.add_argument('--numero', type=int)
     a.add_argument('--tieni', type=int, help='toglie dalla cartella i pacchi vecchi: restano gli ultimi N')
+    a.add_argument('--senza-prova', action='store_true', help='solo per test-guscio.py, che fa apposta kit rotti')
     a.add_argument('--testo', action='store_true')
     o = a.parse_args()
     if o.testo:
@@ -102,6 +112,9 @@ def main():
         a.error('manca la cartella d\'uscita')
     n = o.numero or int(re.search(r'\d+', leggi('docs/kit-progetto/VERSIONE').decode()).group())
     b = pacco(n)
+    difetto = '' if o.senza_prova else prova(b)
+    if difetto:
+        sys.exit(f'pacco difettoso, non lo scrivo: {difetto}')
     sha = hashlib.sha256(b).hexdigest()
     nome = f'kit-{n}-{sha[:8]}.tgz'
     os.makedirs(o.uscita, exist_ok=True)
