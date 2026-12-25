@@ -1,9 +1,11 @@
-# Ultima risposta di Claude (25/12/2026 01:18 ora italiana)
+# Ultima risposta di Claude (25/12/2026 01:46 ora italiana)
 
-I commit restano fermi di proposito: caricarli adesso farebbe partire subito la pubblicazione del Kit 129, prima che le prove siano verdi. Il lavoro è già al sicuro su GitHub, nella copia di scorta. Li carico appena le prove finiscono, e te lo dico.
+✅ FATTO
+**Il Kit 129 è uscito alle 01:43**, con tutte le 118 prove verdi. Arriva da solo in ogni progetto, quando lì riparte una chat.
 
-Per te restano le due cose del messaggio qui sopra: la prova 2 in [Prova r2](https://claude.ai/code/[segreto tolto dalla scorta]) e, quando hai 5 minuti, la [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules).
+Cosa cambia per te:
+- Un kit interrotto a metà, com'è successo in RVC, riprova da solo. L'ho provato con uno spegnimento finto, non ancora con uno vero.
+- Se scrivi una password in un messaggio, nella copia salvata su GitHub la parola sparisce. I file con dentro una chiave di Google restano fuori dal salvataggio automatico.
+- In stagione una versione dell'app aspetta il tuo sì; le urgenze escono subito.
 
-📮 Domande aperte: 4 · quando mi fermo: B470, B468, B463, B432
-
-⚙️ Motore: resta com'è
+Il 24 mi avevi chiesto perché i problemi li trovavi tu …
