@@ -1,3 +1,21 @@
+# Il kit a Capodanno: 114 prove su 114 verdi al 1° gennaio 2027 (25/12, 12:22 → 13:36)
+
+Copia del ramo, orologio finto al 1° gennaio 2027 00:20. Nessun guasto dovuto all'anno.
+
+| Passata | Prove | Esito |
+|---|---|---|
+| 1 · orologio finto e basta | 114 | 95 verdi, 19 rosse (elenco sotto, le stesse al 28/12) |
+| 2 · con le date dei file giuste (`FAKE_UTIME=1`) | le 19 | 11 verdi: foto-check, cancello-fatto, domanda, foto-chieste, kit-check, scorta-chiavi, lancia, avvio-check, prove-nel-finto, scorta, tutte-le-prove |
+| 3 · orologio passato anche dentro la chat finta | le 8 rimaste | 8 verdi: giro-foto, giro-momenti, giro-motore, giro-promesse, giro-domande, giro-lavoro, giro-pr, giro-uscita |
+
+giro-pr e giro-uscita alla prima volta erano cadute per il disco pieno, rifatte da sole: verdi.
+
+Cosa non è provato: il passaggio della mezzanotte a chat aperta (l'orologio partiva già dalle 00:20) e il PC di casa.
+
+Comando: `TZ=Europe/Rome FAKE_UTIME=1 faketime '2027-01-01 00:20:00' python3 -I tools/test-X.py`
+
+## Uscita della prima passata
+```
 pulizia: 88 cartelle temporanee vecchie tolte · 531 ancora lì (il resto: `python3 -I tools/tutte-le-prove.py --pulisci`)
 ROSSA test-avvio-check.py · esce 1
     ok   C16: al riavvio solo i numeri: PIANO DI LAVORO (C16, skill `domande`): 1 aperte (1 in coda). Messaggi di Mario senza esito: 1 → tools/richieste.py mancano.
@@ -71,3 +89,5 @@ ROSSA test-scorta.py · esce 1
 ROSSA test-tutte-le-prove.py · esce 1
     FALLITA: 12 --pulisci fuori dal cloud: solo il giro morto, le cartelle vecchie non si toccano · ('pulizia: niente da togliere\n', ['altro-abcdefgh', 'giro-prove-appenana', 'giro-prove-mortoooo', 'giro-prove-vivaaaaa', 'nota-abcdefgh', 'tmpabc', 'tmpabcdefgh', 'tmpfile0000', 'tmpusata000', 'tmpzzzzzz
 114 prove · 95 verdi · 19 rosse · 1120 s (4 alla volta)
+
+```
