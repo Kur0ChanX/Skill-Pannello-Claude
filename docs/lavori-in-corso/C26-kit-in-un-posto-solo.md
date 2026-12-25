@@ -1,0 +1,39 @@
+# C26 · Il kit in un posto solo, letto da tutti (niente installazioni nei progetti)
+
+📋 Mario 25/12/2026 23:16, parole intere: «Poi metti in coda che ti chiedo una cosa difficile da fare. Ho il problema che ogni volta che esce un aggiornamento poi lo devo installare in tutti i progetti. Non c'è un contenitore dove tutti leggono da quel contenitore e non c'è bisogno che installano nulla. Se si installa il kit tutti lo prendono in automatico senza bisogno di installare, perché consuma doppiamente token, perché creare il kit e poi tutti lo devono installare, che quindi se escono più kit tutti devono installare i nuovi aggiornamenti prima di lavorare, e poi il tempo che si perde anche.»
+
+## Cosa vuole vedere
+Esce un kit → tutte le chat di tutti i progetti e dei due account lo usano da subito, senza un commit nel progetto, senza domande e senza token.
+
+## Cosa si sa già (da ricontrollare: è del 18/12, le guide cambiano)
+- Oggi: una copia del kit dentro ogni progetto, aggiornata da `kit-aggiorna.py` (al massimo ogni 2 ore, prove del kit lanciate in ogni progetto, un commit, a volte `DA-UNIRE.txt` col sì di Mario).
+- `archivio/C17/rapporti/10-come-fanno-i-professionisti.md`: plugin dichiarato nel repo non aggiunto nelle sessioni cloud; plugin dell'account sì; script d'avvio con una memoria fino a circa 2 giorni; hook e skill in `~/.claude` scritti dallo script: «non risulta», mai provato.
+- C10 (`docs/lavori-in-corso/C10-fusione-a-tappe.md`): kit a forma di plugin, sentinella e canarini già progettati; C17 scelse la copia in ogni progetto. Questa richiesta riapre quella scelta.
+
+## Guide ufficiali lette il 25/12/2026 (punto 1, a metà)
+- **Plugin dell'account** (`code.claude.com/docs/en/plugins/loading.md`, «Synced plugins»): un plugin acceso su claude.ai/customize/plugins si carica come `<nome>@synced` nelle sessioni cloud e «downloads when you start a session or Claude starts a thread in your project». Un negozio nostro si aggiunge con un indirizzo GitHub (`claude.com/docs/plugins/overview.md`, «Add marketplace»). Vale per ogni progetto dell'account; i due account vanno accesi tutti e due.
+- **Script d'avvio** (`cloud-environments.md`): gira prima della chat, può scrivere `~/.claude/CLAUDE.md`, ma si salta quando c'è la foto dell'ambiente, che scade «after roughly two days»: da solo terrebbe un kit vecchio.
+- **Hook del progetto**: non partono nei fili dei Projects né con più repo nella stessa chat. Il plugin dell'account sì, per i fili (sopra).
+- **Impostazioni gestite dal server**: solo piani Team ed Enterprise.
+- NON RISULTA, da provare: i controlli (hook) di un plugin sincronizzato partono in una chat cloud? Si aggiorna da solo quando cambia il negozio, o serve un tocco su «Update»? Regole sempre attive: un `CLAUDE.md` nel plugin non si carica, servono dal controllo d'avvio.
+
+## Strade da provare (ipotesi, nessuna provata)
+1. **Guscio sottile**: nel progetto resta un solo programmino, uguale per sempre. All'avvio scarica il kit dal progetto pubblico in una cartella del contenitore e da lì partono controlli, guide e regole. Nel progetto restano solo le regole sue.
+2. **Script d'avvio dell'ambiente**: mette il kit in `~/.claude` prima della chat. Niente nei progetti, ma la memoria dell'ambiente può tenere un kit vecchio.
+3. **Plugin dell'account**: lo carica Claude in ogni chat.
+4. **Le due insieme (la mia preferita, ipotesi)**: plugin dell'account che è solo il guscio e non cambia mai; all'avvio prende il kit del giorno dal progetto pubblico. Un tocco di Mario per account, una volta sola.
+
+## Rischi da chiudere prima di scegliere
+- Un kit rotto rompe tutti i progetti insieme: canale «prova» (qui) e canale «stabile», ritorno alla copia di prima da solo.
+- Senza rete all'avvio: serve l'ultima copia buona dentro il progetto o l'ambiente.
+- La guardia dei comandi pericolosi deve essere accesa dal primo secondo, anche se lo scarico fallisce.
+- `permissions.deny` e regole con `@` si leggono all'avvio: forse non accettano una cartella scaricata dopo.
+- Le chat già aperte: quando passano al kit nuovo.
+- Differenze per progetto (`progetto.json`, `zone-codice.txt`): restano nel progetto.
+
+## Coda
+- [ ] 1 (a metà: mancano hook dei plugin e aggiornamento da solo) · Guide ufficiali di oggi (hook, plugin nel cloud, script d'avvio, impostazioni utente) con la data.
+- [ ] 2 · Misura di quanto costa oggi un aggiornamento in un progetto: minuti, token, commit, domande.
+- [ ] 3 · Prova di ogni strada in una copia, con un progetto finto: kit nuovo, kit rotto, senza rete, due chat insieme.
+- [ ] 4 · Confronto a Mario: 2-3 strade, pro e contro, una consigliata; poi il suo sì.
+- PROSSIMO PASSO: dopo il Kit 134 (C24-yo), il punto 1.
