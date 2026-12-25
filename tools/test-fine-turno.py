@@ -95,9 +95,9 @@ c, out, err = lancia("--domanda", "B9", "--cosa", "scegli il colore del tasto")
 controlla(c == 1 and "TITOLO (set" not in out and "al massimo 3 parole" in out, "«cosa fa» troppo lungo: lo dice qui, non propone un titolo che titolo-forma.py rifiuta (23/12)", out + err)
 c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
 controlla(c == 1 and "TITOLO (set_session_title): 📒 🧩 Prova r1 ❓2 · scegli colore" in out, "domanda nuova: titolo giallo, col conto e il «cosa fa»", out + err)
-controlla("🔁 DOMANDA B5" in out and "\n1 · Sì" in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
-          "con la nuova torna la vecchia, da ricontrollare; la nuova non due volte", out + err)
-controlla(out.index("Aspettano te") < out.index("🔁 DOMANDA B5"), "C24-zg: prima le liste, le domande per ultime (Mario 23/12: «in fondo, sennò così me le perdo»)", out)
+controlla("🔁 B5 · la vecchia\n" in out and "1 · Sì" not in out.split("FONDO")[1] and "vale per la B9." in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
+          "con la nuova torna il nome della vecchia, senza le sue scelte (Mario 25/12), da ricontrollare; la nuova non due volte", out + err)
+controlla(out.index("Aspettano te") < out.index("🔁 B5 · "), "C24-zg: prima le liste, le domande per ultime (Mario 23/12: «in fondo, sennò così me le perdo»)", out)
 controlla("⚠️ Aspettano te: 2, comprese le domande qui sotto" in out and not [x for x in out.split("Aspettano te")[1].split("───")[0].split("\n") if "B5" in x or "B9" in x],
           "C24-zg: una domanda già intera sotto non sta anche nella lista", out)
 c, out2, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
@@ -121,7 +121,7 @@ controlla("DOMANDA B5" not in out, "da solo acceso: le domande vecchie aspettano
 controlla("--cercato" in out, "progetto senza piano: come fermarsi quando non resta niente lo dice PRIMA del messaggio, non lo Stop dopo", out + err)
 controlla(json.load(open(SOLO)) == ACCESO, "guardare non cambia la memoria del modo «da solo»", open(SOLO).read())
 c, out, err = lancia("--domanda", "B9")
-controlla("SVEGLIA" not in out and "🔁 DOMANDA B5" in out, "da solo con una domanda nuova: niente sveglia, le vecchie tornano", out + err)
+controlla("SVEGLIA" not in out and "🔁 B5 · " in out, "da solo con una domanda nuova: niente sveglia, le vecchie tornano", out + err)
 c, out, err = lancia(voci=[{"type": "assistant", "timestamp": "2098-12-31T23:30:00Z", "message": {"content": [
     {"type": "tool_use", "id": "S1", "name": "mcp__claude-code-remote__send_later", "input": {"delay_minutes": 1}}]}}])
 controlla("SVEGLIA" not in out, "sveglia già messa: zitto", out + err)
@@ -148,7 +148,7 @@ c, out, err = lancia("--cercato", "guardato", chat=CHAT)
 controlla(c == 1 and "almeno 30 lettere" in out and "DOMANDA B5" not in out, "«cercato» senza dire dove: non basta", out + err)
 DOVE = "passi dei lavori, Da fare, prove e buchi: resta solo ciò che aspetta la scelta di Mario"
 c, out, err = lancia("--cercato", DOVE, chat=CHAT)
-controlla("cerca altro lavoro" not in out and "SVEGLIA" not in out and "🔁 DOMANDA B5" in out and "TITOLO (set_session_title): 📒" in out and DOVE[:20] not in out,
+controlla("cerca altro lavoro" not in out and "SVEGLIA" not in out and "DOMANDA B9 · 🔁" in out and "🔁 B5 · " in out and "TITOLO (set_session_title): 📒" in out and DOVE[:20] not in out,
           "cercato: la chat si ferma, domande intere e titolo giallo, le parole di servizio non escono", out + err)
 FINALE = "✅ FATTO\nLe due prove sono verdi.\n\n" + out[out.index("FONDO"):].split("\n", 1)[1]
 for parole in (FINALE, "✅ FATTO\n\n📮 Domande aperte: 1 · nel messaggio delle 12:19: B9", "✅ FATTO"):
@@ -157,7 +157,7 @@ for parole in (FINALE, "✅ FATTO\n\n📮 Domande aperte: 1 · nel messaggio del
     controlla(r.returncode == 0 and not r.stdout, "… e lo Stop dopo il messaggio tace: niente secondo messaggio", r.stdout + r.stderr)
 json.dump(ACCESO, open(SOLO, "w"))
 c, out, err = lancia("--domanda", "B9", chat=CHAT)
-controlla("SVEGLIA" not in out and "🔁 DOMANDA B5" in out and "B9 DOPO" not in out, "domanda nuova e piano senza voci libere: si aspetta Mario", out + err)
+controlla("SVEGLIA" not in out and "🔁 B5 · " in out and "B9 DOPO" not in out, "domanda nuova e piano senza voci libere: si aspetta Mario", out + err)
 aspetta()
 salva()
 c, out, err = lancia("--cercato", DOVE, chat=CHAT)

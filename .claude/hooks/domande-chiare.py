@@ -6,6 +6,7 @@ Guarda solo il blocco delle domande del messaggio finale: dalla riga che cominci
 fine). Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se nel blocco:
   - manca la riga del contesto «📌 Di cosa parliamo: …»;
   - a una domanda nuova mancano le scelte numerate «1 · …» e «2 · …»;
+  - le scelte sono più di 4, o due domande hanno le scelte: un «1» da solo non dice a quale risponde (Mario 25/12);
   - c'è una sigla di lavoro che Mario può non ricordare (C200, E140, P18, M9, #263): va detta a parole.
 Le versioni dell'app (v67) si vedono nell'app e vanno bene. Il testo fra `…` conta, quello nei blocchi ``` no.
 Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): se la stessa domanda (testo simile) è già
@@ -226,15 +227,30 @@ def ripetuta(prima, ora):
     return False
 
 
+UNA_RIGA = re.compile(r' · 1 = .+ · 2 = ')  # la domanda già letta oggi, in una riga (`una_riga` di tools/riproponi.py)
+# le scelte scritte accanto al nome, sulla stessa riga: «la B494, il link fisso: 1 sì, 2 no» (foto di Mario, 25/12 22:54)
+SCELTE_ACCANTO = re.compile(r'\bB(\d+)\b[^\n]*?[:,;(·]\s*\**1\**\s*[·=:]?\s*[^\W\d][^\n]*?[^\w\n]\**2\**\s*[·=:]?\s*[^\W\d]')
+CINQUE = re.compile(r'(?:^|·)[\s*>-]*5\**\s*·', re.M)
+
+
+def con_le_scelte(b):
+    """→ i numeri delle domande che nel blocco hanno le scelte: deve essere una sola (Mario 25/12, «inventati qualcosa per evitare»)."""
+    return list(dict.fromkeys([n or 'senza numero' for n, _, x in pezzi(b) if con_scelte(x)] + [m[1] for m in SCELTE_ACCANTO.finditer(b)]))
+
+
 def difetti(testo):
     """→ elenco dei difetti del blocco delle domande (vuoto = va bene)."""
     b = blocco(testo)
     if b is None:
         return []
+    insieme = con_le_scelte(b)
+    out = [f'{len(insieme)} domande con le scelte ({", ".join("B" + n if n.isdigit() else n for n in insieme)}): un «1» non dice a quale risponde. Le '
+           'scelte le ha UNA, le altre solo il nome («🔁 B<n> · di cosa parla»); se Mario scrive solo un numero, chiedigli quale'] if len(insieme) > 1 else []
     b = parte_nuova(b)  # C16: una domanda riproposta («🔁») è già stata controllata quando è nata
     if b is None or promemoria(b):
-        return []
-    out = []
+        return out
+    if any(con_scelte(x) and CINQUE.search(x) for _, _, x in pezzi(b)):
+        out.append('più di 4 scelte: al massimo 1, 2, 3 e 4')
     if '📌' not in b:
         out.append('manca la riga «📌 Di cosa parliamo:» (cos\'è, dove si vede, perché serve adesso)')
     if not all(map(con_scelte, [x for n, _, x in pezzi(b) if n] or [b])):  # ognuna le sue: quelle dell'altra non bastano
@@ -323,12 +339,11 @@ def dette(registro, gitdir=None):
     return fuori
 
 
-UNA_RIGA = re.compile(r' · 1 = .+ · 2 = ')  # la domanda già letta oggi, in una riga (`una_riga` di tools/riproponi.py)
-
-
 def numeri_scritti(testo):
-    """→ i numeri delle domande scritte con le scelte e delle cose da fare che il messaggio porta."""
-    return [n for n, forma, x in pezzi(testo) if n and (UNA_RIGA.search(x) if forma == 'breve' else re.search(r'\b\d+\** · ', x.split(n, 1)[1]))] \
+    """→ i numeri delle domande e delle cose da fare che il messaggio porta: quella con le scelte e, accanto a lei, le nominate («🔁 B<n> · …»).
+    Un nome senza nessuna scelta nel messaggio non basta: Mario non ha niente a cui rispondere."""
+    scritte = [n for n, forma, x in pezzi(testo) if n and (UNA_RIGA.search(x) if forma == 'breve' else re.search(r'\b[1-4]\** · ', x.split(n, 1)[1]))]
+    return scritte + ([n for n, forma, _ in pezzi(testo) if n and forma == 'breve'] if scritte else []) \
         + re.findall(r'\bB(\d+)\b', blocco_da_fare(testo))
 
 
@@ -382,7 +397,7 @@ def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
     chat ancora aperte in «Aspetta Mario» tornano in fondo al messaggio, UNA volta per messaggio di Mario (i riavvii
     della sveglia non cambiano `segno_mario`). `nuove`: numeri delle domande nuove già nel messaggio (Mario 21/12: con la
     nuova escono anche la più importante e una vecchia). → (blocchi di tools/riproponi.py, suoi CONTROLLO); ('', '') = niente."""
-    if not gitdir or not percorso or any(forma in ('riproposta', 'corta') or (forma == 'breve' and UNA_RIGA.search(x)) for _, forma, x in pezzi(finale)) \
+    if not gitdir or not percorso or any(forma in ('riproposta', 'corta') or (forma == 'breve' and n and (nuove or UNA_RIGA.search(x))) for n, forma, x in pezzi(finale)) \
             or '🔁' in blocco_da_fare(finale):
         return '', ''  # già riproposte in questo messaggio (un «🔁» in una frase qualunque non conta)
     qui = os.path.dirname(os.path.abspath(__file__))

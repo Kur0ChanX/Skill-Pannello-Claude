@@ -59,7 +59,10 @@ with tempfile.TemporaryDirectory() as d:
     r = manda('B402')  # C24-y: chiusa senza «✅ …» nella riga
     controlla('✅ Questa è già chiusa.' in nota(r) and 'Hai già risposto' not in nota(r), 'chiusa senza la risposta scritta: «già chiusa», mai «Hai già risposto:» col vuoto dopo')
     r = manda('B400 e B501')
-    controlla('decision' not in r and 'Che colore' in nota(r) and 'Solo in chat' in nota(r) and '📋' not in nota(r), 'due domande insieme; quella solo in chat viene dal registro')
+    controlla('decision' not in r and 'Che colore' in nota(r) and 'Solo in chat' not in nota(r) and 'Appena rispondi ti do la B501' in nota(r),
+              'due codici insieme: le scelte di una sola, l\'altra al messaggio dopo (Mario 25/12)')
+    r = manda('B501')
+    controlla('decision' not in r and 'Solo in chat' in nota(r) and '📋' not in nota(r), 'quella solo in chat viene dal registro')
     for p in ('B400 1', '400 1', 'B400 1, B401 2', '423 1', '1', '21', '999', 'B400 non mi piace', 'metti B400 nel kit', 'vai'):
         r = manda(p)
         controlla(r.get('decision') is None and 'rivedere una domanda' not in nota(r) and 'Non trovo il testo' not in nota(r), f'«{p}»: è una risposta o un ordine, arriva alla chat')

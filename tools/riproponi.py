@@ -7,14 +7,13 @@ Uso: python3 -I tools/riproponi.py --titolo "<titolo di adesso>" [--nuove B380,B
 Stampa, per il fondo del messaggio finale di QUESTA chat, le domande aperte fino a 3 in tutto (Mario 21/12 21:43: «prima
 le più recenti, poi la seconda in ordine di priorità e la terza una vecchia domanda lasciata in sospeso che sia ancora
 valida»; supera «una alla volta» del 04/12):
-1. la più recente, intera (docs/domande/B<n>.txt, scritto da tools/domanda.py; sennò rifatta dalla riga di Da fare). Con
-   `--nuove` è la domanda nuova già nel messaggio: qui escono solo le altre;
-2. la più importante fra le altre, corta: 🛑, poi ❗, poi la più recente (a giro fra le 🛑 e fra le ❗);
-3. una vecchia, corta, a giro dalla più vecchia: una che Mario salta non blocca le altre.
-Già letta oggi (`lette_oggi` di domande-chiare.py): una riga sola col numero e le scelte; intera di nuovo il giorno dopo (C24-yd, B483 = 1).
-Ogni domanda ha le sue scelte 1 · 2 · 3 (Mario 23/12, B433 = 1: «Sempre 1, 2, 3 in ogni domanda»; mai più 21 · 22): si risponde
-col nome e il numero («B421 2»), un numero da solo vale per la prima, che è quella intera. Le rifatte hanno in più «non serve più (la tolgo)». Senza domanda nuova esce anche «👉 DA FARE TU» con UNA
-cosa da fare aperta (la sua riga, col link), a giro. Il giro sta in .git/riproposta-<sessione>.json. Mai i controlli 🔎.
+1. la più recente; 2. la più importante fra le altre: 🛑, poi ❗, poi la più recente (a giro fra le 🛑 e fra le ❗); 3. una vecchia,
+   a giro dalla più vecchia: una che Mario salta non blocca le altre.
+Le scelte 1 · 2 · 3 · 4 le porta UNA sola domanda per messaggio, le altre escono col nome e basta (Mario 25/12 22:56: sotto la B496 con 1
+e 2 c'era la B494 con 1 e 2, e un «1» non diceva a quale). Con `--nuove` è la domanda nuova già nel messaggio; sennò la prima nata
+adesso, poi la prima che oggi non ha letto: intera (docs/domande/B<n>.txt, scritto da tools/domanda.py; sennò rifatta dalla riga di Da
+fare). Tutte già lette oggi (`lette_oggi` di domande-chiare.py): la prima in una riga con le sue scelte (C24-yd, B483 = 1).
+Una vecchia ha in più «non serve più (la tolgo)». Senza domanda nuova esce anche «👉 DA FARE TU» con UNA cosa da fare aperta (la sua riga, col link), a giro. Il giro sta in .git/riproposta-<sessione>.json. Mai i controlli 🔎.
 Su stderr, per Claude: «CONTROLLO B<n>» per ogni domanda non di oggi: vale ancora? (commit e risposte di Mario dopo la sua
 data). Superata: via la riga, e si rilancia. `--guarda`: stampa senza far avanzare il giro.
 Le righe della chat sono quelle di `righe_mie` in .claude/hooks/titolo-giallo.py (lo stesso conto del « ❓N»).
@@ -91,32 +90,17 @@ def scegli(domande, stato, nuove=(), posti=3):
     return fuori
 
 
-SCELTA = re.compile(r'^\s*(\d+) · (.+)$')
+SCELTA = re.compile(r'^\s*([1-4]) · (.+)$')
 CONSIGLIO = re.compile(r'Consiglio[ *:]{0,6}(?:la|il)? *(\d+)', re.I)  # non «(consiglio)» seguito dalla scelta dopo
 
 
-def corta(riga, progetto, ruolo, oggi=None):
-    """La domanda in poche righe: contesto, scelte senza pro e contro."""
-    testo = blocco_domanda(riga, progetto).replace('**', '')  # tagliata, il grassetto resterebbe aperto
-    contesto = re.search(r'📌[ *]*(?:Di cosa parliamo:)?\s*(.+)', testo)
-    contesto = ' '.join(contesto.group(1).split()) if contesto else ''
-    if len(contesto) > 230:
-        contesto = contesto[:230].rsplit(' ', 1)[0].rstrip(' ,;:.') + '…'
-    c = CONSIGLIO.search(testo)
-    righe = [f'🔁 DOMANDA B{numero(riga)} · ' + ('la più importante fra le altre' if ruolo == 'importante'
-                                                  else 'una rimasta indietro'), f'📌 {contesto}']
-    ultimo = 0
-    for r in testo.split('\n'):
-        m = SCELTA.match(r)
-        if not m:
-            continue
-        voce = re.split(r'\s*(?:👍|👎|Pro:)', m[2])[0].strip().rstrip('.')
-        if c and c[1] == m[1] and 'consiglio' not in voce.lower():
-            voce += ' (consiglio)'
-        righe.append(f'{m[1]} · {voce}')
-        ultimo = max(ultimo, int(m[1]))
-    if ultimo and giorno(riga, oggi) != (oggi or datetime.date.today()) and 'non serve più' not in testo.lower():
-        righe.append(f'{ultimo + 1} · non serve più (la tolgo)')
+def intera(riga, progetto, oggi=None):
+    """Il blocco intero; una vecchia ha in più la scelta «non serve più», finché le scelte restano al massimo 4."""
+    righe = blocco_domanda(riga, progetto).split('\n')
+    dove = [i for i, r in enumerate(righe) if SCELTA.match(r.replace('**', ''))]
+    if dove and len(dove) < 4 and giorno(riga, oggi) != (oggi or datetime.date.today()) and 'non serve più' not in ' '.join(righe).lower():
+        fine = next((i for i in range(dove[-1] + 1, len(righe)) if not righe[i].strip() or 'onsiglio' in righe[i]), len(righe))
+        righe.insert(fine, f'{len(dove) + 1} · non serve più (la tolgo)')
     return '\n'.join(righe)
 
 
@@ -125,21 +109,26 @@ def taglia(testo, lettere):
     return testo if len(testo) <= lettere else testo[:lettere].rsplit(' ', 1)[0].rstrip(' ,;:.') + '…'
 
 
-def una_riga(riga, progetto):
-    """La domanda che Mario oggi ha già letto: di cosa parla e le scelte, su una riga; '' se non ha due scelte da ricordare."""
+def nome(riga, progetto):
+    """La domanda solo nominata: numero e di cosa parla, MAI le scelte (Mario 25/12: due domande con «1» e «2» nello stesso messaggio)."""
     testo = blocco_domanda(riga, progetto).replace('**', '')  # tagliata, il grassetto resterebbe aperto
     contesto = re.search(r'📌[ *]*(?:Di cosa parliamo:)?\s*(.+)', testo)
+    contesto = re.split(r'(?<=[.?!]) |[ :]+1 [·=] ', contesto[1])[0] if contesto else ''
+    return f'🔁 B{numero(riga)} · {taglia(contesto, 110)}'.rstrip(' ·')
+
+
+def una_riga(riga, progetto):
+    """La domanda che Mario oggi ha già letto: di cosa parla e le scelte, su una riga; '' se non ha due scelte da ricordare."""
+    testo = blocco_domanda(riga, progetto).replace('**', '')
     c = CONSIGLIO.search(testo)
     scelte = [f'{m[1]} = {taglia(re.split(r"\s*(?:👍|👎|Pro:)|(?<=[a-zàèéìòù]{3})[.:] ", m[2])[0], 60)}' + (' (consiglio)' if c and c[1] == m[1] and 'consiglio' not in m[2].lower() else '')
               for m in map(SCELTA.match, testo.split('\n')) if m]
-    if len(scelte) < 2 or not contesto:
-        return ''
-    return f'🔁 B{numero(riga)} · {taglia(re.split(r"(?<=[.?!]) ", contesto[1])[0], 110)} · ' + ' · '.join(scelte)
+    return ' · '.join([nome(riga, progetto), *scelte]) if len(scelte) > 1 and '📌' in testo else ''
 
 
 def nate_adesso(progetto, righe):
     """→ {numero: posto} delle domande nate da quando Mario ha scritto: la prima 1, la seconda 2… UN posto solo che lo decide, anche per
-    tools/domanda.py (24/12: ognuno contava a modo suo). La 1 esce intera e per prima, le altre corte."""
+    tools/domanda.py (24/12: ognuno contava a modo suo). La 1 esce intera e per prima, le altre solo nominate."""
     try:
         da = os.path.getmtime(os.path.join(progetto, '.git', 'scorta-msg.md'))
     except OSError:
@@ -331,38 +320,31 @@ def main():
     except (OSError, ValueError):
         stato = {}
     fuori, nuovo = [], dict(stato)
-    scelte = scegli(domande, stato, nuove)
-    nate = nate_adesso(arg.progetto, mie)
-    suoi = [nate[numero(r)] for _, r in scelte if numero(r) in nate]
-    pezzi, dopo = {}, max([nate.get(n, i) for i, n in enumerate(nuove, 1)] + suoi, default=0)  # le vecchie prendono i posti dopo
-    lette = dc.lette_oggi(os.path.join(arg.progetto, '.git'))
-    gia = {numero(r): una_riga(r, arg.progetto) for _, r in scelte if numero(r) not in nate and lette.get(numero(r)) in (
-        ('intera',) if not nuove and r is scelte[0][1] else ('intera', 'corta'))}
-    gia = {n: x for n, x in gia.items() if x}
-    scelte.sort(key=lambda x: bool(gia.get(numero(x[1]))))  # prima quelle da leggere, in fondo le righe sole
-    for ruolo, r in scelte:
-        posto = nate.get(numero(r))
-        if posto is None:
-            posto = dopo = dopo + 1
-        if gia.get(numero(r)):
-            pezzi[posto] = (numero(r), ('❓ DOMANDE\n' if posto == 1 else '') + gia[numero(r)])
-            nuovo[ruolo] = numero(r)
+    # più nuove insieme: le scelte le ha la prima, le altre si nominano
+    scelte = [('recente', r) for n in nuove[1:] for r in domande if numero(r) == n] + scegli(domande, stato, nuove)
+    nate, lette = nate_adesso(arg.progetto, mie), dc.lette_oggi(os.path.join(arg.progetto, '.git'))
+    if not nuove:
+        scelte.sort(key=lambda x: (nate.get(numero(x[1]), 99), numero(x[1]) in lette))
+    testi = []
+    for i, (ruolo, r) in enumerate(scelte):
+        n, prima = numero(r), not i and not nuove
+        letta = n in lette and n not in nate
+        gia = una_riga(r, arg.progetto) if prima and letta else ''
+        testi.append('❓ DOMANDE\n' + gia if gia else intera(r, arg.progetto) if prima else nome(r, arg.progetto))
+        nuovo[ruolo] = n
+        if letta and (gia or not prima):
             continue
-        pezzi[posto] = (numero(r), blocco_domanda(r, arg.progetto) if posto == 1 else corta(r, arg.progetto, ruolo))
-        foto = foto_da_rimandare(r, arg.progetto, arg.registro) if posto == 1 and arg.registro else ''
-        if foto:
-            print(foto, file=sys.stderr)
-        avviso = mai_chiesta(r, arg.progetto)
-        if avviso:
+        foto = foto_da_rimandare(r, arg.progetto, arg.registro) if prima and arg.registro else ''
+        vale = da_controllare(r, arg.progetto) if giorno(r) != datetime.date.today() or ruolo != 'recente' else ''
+        for avviso in filter(None, (foto, mai_chiesta(r, arg.progetto), vale)):
             print(avviso, file=sys.stderr)
-        if giorno(r) != datetime.date.today() or ruolo != 'recente':
-            print(da_controllare(r, arg.progetto), file=sys.stderr)
-        nuovo[ruolo] = numero(r)
-    if pezzi:
-        in_fila = [x for _, x in sorted(pezzi.items())]  # quella intera per prima
-        nomi, testi = nuove + [n for n, _ in in_fila], [t for _, t in in_fila]
-        if len(nomi) > 1 and (nuove or len(gia) < len(in_fila)):
-            testi.append(f'Per rispondere: il nome e il numero, per esempio «B{nomi[0]} 1, B{nomi[1]} 2»; un numero da solo vale per la prima.')
+    nomi = nuove[:1] + [numero(r) for _, r in scelte]
+    if len(nomi) > 1:
+        chi = f'la B{nomi[0]}' if nomi[0] != '0' else 'la domanda nuova'  # 0 = scritta senza numero (domande-chiare.py)
+        coda = f'Per rispondere basta il numero: vale per {chi}. Un\'altra la leggi scrivendo il suo nome, per esempio «B{nomi[1]}».'
+        capo = [] if nuove else testi[:1]
+        testi = capo + ['\n'.join(testi[len(capo):]), coda]
+    if testi:
         fuori.append('\n\n'.join(testi))
     if cose and not nuove:
         r = prossima(cose, str(stato.get('cosa', '')))

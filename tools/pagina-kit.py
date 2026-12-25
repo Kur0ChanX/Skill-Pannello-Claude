@@ -212,7 +212,7 @@ def pagina(dati, versioni, elenco, numeri, ora, modello):
     k = dati['conflitti']
     problemi = (gruppo('Aperti adesso', 'Dal più grave. Tocca per i dettagli.', lista(dati['problemi']), len(dati['problemi']))
                 + gruppo('Conflitti fra regole', 'Due regole che dicono cose opposte: Claude non sa quale seguire.',
-                         '<h3>Aperto</h3>' + coppie(k['aperti'], ('Il conflitto', 'A che punto')) + f'<h3>Risolti: {k["quanti"]}. I più utili da sapere</h3>' + coppie(k['risolti'], ('Prima', 'Adesso')))
+                         ('<h3>Aperto</h3>' + coppie(k['aperti'], ('Il conflitto', 'A che punto')) if k['aperti'] else '<h3>Aperti: nessuno</h3>') + f'<h3>Risolti: {k["quanti"]}. I più utili da sapere</h3>' + coppie(k['risolti'], ('Prima', 'Adesso')))
                 + gruppo('Errori da cui il kit ha imparato', 'Ogni errore diventa una difesa.', coppie([e[:3] for e in dati['errori']], ('Perché è successo', 'Adesso')))
                 + gruppo('Corretti, da vedere', 'Provati. Manca vederli nelle chat vere.', lista(dati['davedere'], False), len(dati['davedere'])))
     progetti = ''.join(f'<li class="{s}"><b>{testo(p)}</b><span>{testo(d)}</span><i>{"non si sa" if v == "?" else "Kit " + testo(v)}</i></li>' for p, v, s, d, _ in dati['progetti'])

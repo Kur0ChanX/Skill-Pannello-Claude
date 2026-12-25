@@ -82,13 +82,25 @@ passa("❓ DOMANDE\nDOMANDA B77\n📌 Di cosa parliamo: cancellare le prove vecc
 # Mario 23/12 (B433 = 1): «Sempre 1, 2, 3 in ogni domanda», anche nella seconda e nella terza dello stesso messaggio
 PRIMA_D, SECONDA_D = "DOMANDA B70\n📌 Di cosa parliamo: il bottone in alto.\n1 · Verde\n2 · Blu\n", "DOMANDA B71\n📌 Di cosa parliamo: la barra di sotto.\n1 · Si nasconde\n2 · Resta\n"
 passa("❓ DOMANDE\n" + SECONDA_D, "la seconda domanda, sola nel suo messaggio")
-passa("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D, "due domande nuove nello stesso messaggio, ognuna coi numeri suoi")
-passa("❓ DOMANDE\n" + SECONDA_D + "\n🔁 DOMANDA B72 · una rimasta indietro\n📌 Il logo.\n1 · Sì\n2 · No", "la seconda nuova accanto a una riproposta")
+# Mario 25/12 22:56 (foto: sotto la B496, con 1 e 2, «Resta aperta anche la B494 … 1 sì, 2 no»): un «1» deve dire a quale risponde
+DUE_INSIEME = "un «1» non dice a quale risponde"
+FOTO = ("❓ DOMANDA B496 · Faccio uscire il Kit 133?\n📌 Di cosa parliamo: il prossimo aggiornamento del kit.\n1 · **Sì, fallo uscire** (consiglio): vale come sì alla B495. "
+        "Esce dalle 05:23, 12 ore dopo il 132.\n2 · **No, aspetta:** resta tutto nella copia.\n💡 Consiglio: 1, perché l'avviso si perde.\n\n")
+blocca(FOTO + "Resta aperta anche la B494, il link fisso per la pagina: 1 sì, 2 no.", "la foto di Mario: due domande, un «1» solo", "(B496, B494)")
+passa(FOTO + "🔁 B494 · il link fisso per la pagina\n\nPer rispondere basta il numero: vale per la B496. Un'altra la leggi scrivendo il suo nome, per esempio «B494».",
+      "la stessa, con l'altra solo nominata")
+blocca("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D, "due domande nuove intere nello stesso messaggio", DUE_INSIEME)
+blocca("❓ DOMANDE\n" + SECONDA_D + "\n🔁 DOMANDA B72 · una rimasta indietro\n📌 Il logo.\n1 · Sì\n2 · No", "una nuova accanto a una riproposta con le scelte", DUE_INSIEME)
+blocca("❓ DOMANDE\n" + SECONDA_D + "\n🔁 B72 · il logo · 1 = Sì (consiglio) · 2 = No", "… anche con le scelte in una riga", DUE_INSIEME)
+blocca("❓ DOMANDE\n🔁 B72 · il logo · 1 = Sì · 2 = No\n🔁 B73 · il bordo · 1 = Sì · 2 = No", "due già lette, tutte e due con le scelte", DUE_INSIEME)
+passa("❓ DOMANDE\n🔁 B72 · il logo · 1 = Sì · 2 = No\n🔁 B73 · il bordo", "la prima già letta con le scelte, l'altra col nome")
+passa("❓ DOMANDE\n" + SECONDA_D.replace("2 · Resta\n", "2 · Resta\n3 · Metà\n4 · Decidi dopo\n"), "quattro scelte: va bene")
+blocca("❓ DOMANDE\n" + SECONDA_D.replace("2 · Resta\n", "2 · Resta\n3 · Metà\n4 · Dopo\n5 · Mai\n"), "cinque scelte (Mario 25/12: «solo 123 e 4»)", "più di 4 scelte")
 
 # Domande poco chiare: blocca una volta.
 SCELTE = "mancano le scelte numerate"
 blocca("❓ DOMANDE\n" + SECONDA_D.replace("2 · Resta\n", ""), "«1 ·» da solo non è una scelta", SCELTE)
-blocca("❓ DOMANDE\n" + SECONDA_D.replace("1 ·", "21 ·").replace("2 ·", "22 ·"), "«21 · 22»: la forma vecchia non è più una scelta", SCELTE)
+blocca("❓ DOMANDE\n" + SECONDA_D.replace("1 ·", "21 ·").replace("2 ·", "22 ·"), "numeri a due cifre: non sono scelte", SCELTE)
 blocca("❓ DOMANDE\n" + PRIMA_D.replace("1 · Verde\n2 · Blu\n", "Verde o blu?\n") + "\n" + SECONDA_D, "le scelte della seconda non coprono la prima", SCELTE)
 blocca("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D.replace("1 · Si nasconde\n2 · Resta\n", "Si nasconde o resta?\n"), "… né quelle della prima la seconda", SCELTE)
 blocca("❓ DOMANDE\nResta la domanda 2 di prima, sulla barra.\n1 · Si nasconde\n2 · Resta", "con le scelte è una domanda vera, non un promemoria", "manca la riga «📌")
@@ -126,10 +138,10 @@ c, err = stop("❓ DOMANDE\nDOMANDA B901\n📌 Di cosa parliamo: il colore del t
               tieni=True)
 controlla(c == 0 and not err, "domanda diversa: passa", f"{c} {err}")
 # 23/12: domanda nuova con sotto le vecchie in breve, e quelle c'erano già nel blocco di prima: non è ripetuta
-BREVI = "".join(f"\n**🔁 ANCORA APERTA · B{n} · la pagina delle camere e il suo tasto in alto**\n- 1 · Mettile tutte nel giro di domani\n- 2 · Solo quella del primo piano\n" for n in (3, 4, 5))
+BREVI = "".join(f"\n**🔁 ANCORA APERTA · B{n} · la pagina delle camere e il suo tasto in alto, da mettere tutte nel giro di domani**\n" for n in (3, 4, 5))
 stop("❓ DOMANDE\nDOMANDA B903\n📌 Di cosa parliamo: la foto in cima.\n1 · Grande · 2 · Piccola\n" + BREVI, tieni=True)
 c, err = stop("❓ DOMANDE\nDOMANDA B902\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina.\n1 · Campanella · 2 · Voce\n" + BREVI, tieni=True)
-controlla(c == 0 and not err, "domanda nuova con le vecchie in breve: passa", f"{c} {err}")
+controlla(c == 0 and not err, "domanda nuova con le vecchie nominate: passa", f"{c} {err}")
 c, err = stop("❓ DOMANDE\nDOMANDA B902\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina.\n1 · Campanella · 2 · Voce", tieni=True)
 controlla(c == 2 and "ripetuta" in err, "la stessa rifatta senza le vecchie sotto: blocca", f"{c} {err}")
 c, err = stop(BUONA, tieni=True)
@@ -165,21 +177,21 @@ controlla(c == 0 and not err, "la stessa in breve dentro il blocco: passa", f"{c
 mario_scrive()
 c, err = stop(INTERA)
 c, err = stop("❓ DOMANDE\nDOMANDA B8\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina. A cosa serve: oggi non si "
-              "sente.\n1 · Campanella · 2 · Voce\n💡 Consiglio: la 1, perché è corta.\n\n" + IN_BREVE, tieni=True)
-controlla(c == 0 and not err, "domanda nuova e la vecchia in breve sotto: passa", f"{c} {err}")
+              "sente.\n1 · Campanella · 2 · Voce\n💡 Consiglio: la 1, perché è corta.\n\n" + IN_BREVE.split("\n")[0], tieni=True)
+controlla(c == 0 and not err, "domanda nuova e la vecchia nominata sotto: passa", f"{c} {err}")
 c, err = stop(INTERA.replace("DOMANDA B7", "DOMANDA B9"), tieni=True)
 controlla(c == 2 and "ripetuta" in err, "la B7 tornata intera con un numero nuovo, con un'altra in mezzo: blocca", f"{c} {err}")
 c, err = stop(INTERA.replace("DOMANDA B7", "DOMANDA B10"), tieni=True)
 controlla(c == 2 and "ripetuta" in err, "stesso testo rifatto subito con un numero nuovo: blocca", f"{c} {err}")
 # una domanda nuova scritta DOPO una riproposta si controlla lo stesso (prima il controllo guardava solo sopra il primo «🔁»)
 mario_scrive()
-c, err = stop("❓ DOMANDE\n🔁 DOMANDA B5 · una rimasta indietro\n📌 il suono degli ordini in cucina\n51 · Campanella\n52 · Voce\n\n"
+c, err = stop("❓ DOMANDE\n🔁 DOMANDA B5 · una rimasta indietro\n📌 il suono degli ordini in cucina\n1 · Campanella\n2 · Voce\n\n"
               "DOMANDA B11\nChe colore per il tasto?")
 controlla(c == 2 and "poco chiara" in err and "📌" in err, "domanda nuova sotto una riproposta: la forma si controlla", f"{c} {err}")
 mario_scrive()
-c, err = stop("❓ DOMANDE\n🔁 DOMANDA B5 · una rimasta indietro\n📌 il suono degli ordini in cucina\n51 · Campanella\n52 · Voce")
+c, err = stop("❓ DOMANDE\n🔁 DOMANDA B5 · una rimasta indietro\n📌 il suono degli ordini in cucina\n1 · Campanella\n2 · Voce")
 controlla(c == 0 and not err, "solo una riproposta corta: nessun controllo di forma", f"{c} {err}")
-c, err = stop("❓ DOMANDE\n🔁 DOMANDA B5 · una rimasta indietro\n📌 il suono degli ordini in cucina\n51 · Campanella\n52 · Voce", tieni=True)
+c, err = stop("❓ DOMANDE\n🔁 DOMANDA B5 · una rimasta indietro\n📌 il suono degli ordini in cucina\n1 · Campanella\n2 · Voce", tieni=True)
 controlla(c == 2 and "ripetuta" in err, "la riproposta corta rifatta uguale senza Mario in mezzo: blocca", f"{c} {err}")
 c, err = stop("❓ DOMANDE\nNel testo cito la riga «🔁 ANCORA APERTA» e la DOMANDA B5.\n📌 Di cosa parliamo: la forma del fondo. A cosa serve: "
               "si legge meglio.\n1 · Corta · 2 · Lunga\n💡 Consiglio: la 1, perché basta.", tieni=False)
@@ -554,10 +566,10 @@ os.remove(SOLO)
 # una domanda NUOVA e altre aperte: tornano anche le altre, corte; supera la trappola 7 di C16
 mario_riscrive()
 c, err = stop_rip(BUONA)
-controlla(c == 2 and "🔁 DOMANDA B90" in err and "\n1 · Verde" in err and "CONTROLLO B90" in err,
-          "C17: domanda nuova: con lei torna la più importante fra le altre, con CONTROLLO", f"{c} {err}")
-c, err = stop_rip(BUONA + "\n🔁 DOMANDA B90 · la più importante fra le altre\n📌 Che colore?\n1 · Verde\n2 · Blu", attivo=True)
-controlla(c == 0 and not err, "C17: nuova e riproposta insieme: passa", f"{c} {err}")
+controlla(c == 2 and "🔁 B90 · " in err and "1 · Verde" not in err and "vale per la B77" in err and "CONTROLLO B90" in err,
+          "C17: domanda nuova: con lei torna il nome della più importante fra le altre, con CONTROLLO", f"{c} {err}")
+c, err = stop_rip(BUONA.replace("\n───", "\n\n🔁 B90 · che colore\n\n───", 1))
+controlla(c == 0 and not err, "nuova con le scelte e l'altra nominata: passa al primo colpo", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16 t7: … e alla sveglia dopo niente riproposta", f"{c} {err}")
 mario_riscrive()
