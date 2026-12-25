@@ -2,6 +2,8 @@
 
 Due foto di RVC Main delle 02:44, 13 messaggi: NZXT 6 (1+4+1), Concierge 4, SPA Main 1, «Dove siamo rimasti» 1, «RVC Main r190» stessa 1. Aiutante analista, chiuso (`TaskStop`: «not running»). I testi dei 13 messaggi da qui non si leggono: domanda mandata a RVC Main, un messaggio.
 
+**CAUSA VERA (RVC Main, 25/12 03:05, contati nel suo registro): almeno 10 dei 13 erano le risposte di Mario dalla pagina «Da fare»**, una per scheda, consegnate dalle 02:00 alle 02:03 passando da chat diverse (NZXT 5, Concierge 3, «Dove siamo rimasti» 1, lei stessa 1). Le servivano tutte, ma bastava un messaggio con dieci righe. Gli altri 2 o 3: non risulta. Quindi le ipotesi qui sotto (aiutante, un messaggio per ogni pezzo) sono SMENTITE. Da curare: il postino della pagina, un messaggio per chat a ogni giro (chiesto a «Stato Avanzamento Progetti»). La riga 34 corretta resta: toglie una contraddizione vera, ma non era la causa.
+
 **ESITO: giusto in parte.** Che le chat si scrivano è voluto (Mario 01/12); quattro di fila dalla stessa chat vanno contro «tutto in uno».
 - Provato: due righe della skill `chat-parallela` si scontrano («SUBITO», riga 34, e «tutto in uno», riga 20) e niente dice quando vale l'una o l'altra. Nessun hook conta i messaggi.
 - Provato: un aiutante che scrive a un'altra chat esce col nome della chat che l'ha lanciato.
