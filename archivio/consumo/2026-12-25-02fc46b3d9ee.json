@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-25",
-"turni": 31,
-"peso": 10335698,
-"uscita": 427085,
+"turni": 38,
+"peso": 12169823,
+"uscita": 489202,
 "contesto_max": 299502,
 "anomalie": [
 "26k token scritti in un turno",
@@ -14,19 +14,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 1,
-"strumenti": 449,
+"strumenti": 529,
 "motori": {
-"opus": 9424064,
+"opus": 11258189,
 "fable": 911634
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-579,
-57295209,
-1508243,
+678,
+67084884,
+1943822,
 0,
-361732
+423849
 ],
 "fable": [
 31,
@@ -36,10 +36,10 @@
 65353
 ]
 },
-"costo": 37.726,
-"costo_fredde": 7.4423,
-"memoria_scaduta": 9,
-"ricreati": 781973,
+"costo": 44.4113,
+"costo_fredde": 9.8812,
+"memoria_scaduta": 12,
+"ricreati": 1086838,
 "fredde": [
 [
 111,
@@ -85,13 +85,35 @@
 129,
 0,
 1
+],
+[
+111,
+0,
+0
+],
+[
+199,
+0,
+1
+],
+[
+108,
+0,
+0
 ]
 ],
 "blocchi": {
 "Stop · errore": 1,
 "Stop 17 · There are 3 unpushed commit(s)": 1,
 "Stop 16 · There are 16 unpushed commit(s)": 1,
-"Stop 14 · Modo «da solo» acceso fino": 1
+"Stop 14 · Modo «da solo» acceso fino": 2,
+"Stop 16 · There are 13 unpushed commit(s)": 1,
+"Stop 16 · There are 15 unpushed commit(s)": 1,
+"Stop 16 · There are 17 unpushed commit(s)": 1,
+"Stop 14 · Modo «da solo»: nel piano": 1,
+"Stop 16 · There are 18 unpushed commit(s)": 1,
+"Stop 16 · There are 19 unpushed commit(s)": 1,
+"Stop 16 · There are 22 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop · errore": [
@@ -104,7 +126,29 @@
 "04:40 · There are 16 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ],
 "Stop 14 · Modo «da solo» acceso fino": [
-"04:40 · Modo «da solo» acceso fino alle 16:20 (Mario: «continua un agente»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «“risolvi"
+"04:40 · Modo «da solo» acceso fino alle 16:20 (Mario: «continua un agente»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «“risolvi",
+"05:22 · Modo «da solo» acceso fino alle 16:20 (Mario: «continua un agente»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 25/12 · «487 2» ·"
+],
+"Stop 16 · There are 13 unpushed commit(s)": [
+"04:56 · There are 13 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 15 unpushed commit(s)": [
+"05:22 · There are 15 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 17 unpushed commit(s)": [
+"05:23 · There are 17 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 14 · Modo «da solo»: nel piano": [
+"05:23 · Modo «da solo»: nel piano non c'è più una voce libera. Prima di fermarti cerca altro lavoro da fare senza Mario (20/12: «non ragiona da solo in quello che manca»): passi aperti dei lavori, docs/DA-FAR"
+],
+"Stop 16 · There are 18 unpushed commit(s)": [
+"05:24 · There are 18 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 19 unpushed commit(s)": [
+"05:26 · There are 19 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 22 unpushed commit(s)": [
+"05:28 · There are 22 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "avvio": {
