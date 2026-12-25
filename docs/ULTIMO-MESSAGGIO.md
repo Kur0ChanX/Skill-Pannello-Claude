@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 03:10 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 03:15 ora italiana)
 
-(foto o file senza parole)
+Ok, dopo sto mandando questi messaggi alla chat prova. L'unica cosa che ti chiedo è, vedo spesso che il quiz di lucidità non va quasi mai a termine. Volevo sapere se è normale, ma parlo di tutte le sessioni. È normale, se lo dobbiamo ancora tenere. Volevo chiederti se ci serve ancora, eccetera. E invece tutte le cose che avevamo prima vado a memoria e non mi ricordo benissimo, tipo scatola nera, il diario degli errori e tante altre cose per aiutare nei progetti ci sono ancora. Sono cose che sono state superate, le abbiamo migliorate o sono state cancellate? Dimmi un po'.
