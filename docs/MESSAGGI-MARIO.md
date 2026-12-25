@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 17:02 · 01WTjqUtM4X1
-462 e 461 come tuo consiglio
-
 ## 2026-12-24 17:03 · 01WTjqUtM4X1
 Abbiamo altre domande molto intelligenti per capire se tutto il kit funziona bene, da fare all'altra sessione per vedere come risponde.
 
@@ -121,3 +118,6 @@ Facciamo che la questione degli aiutanti non so come fare. O lasciamo di serie c
 
 ## 2026-12-25 03:55 · 01WTjqUtM4X1
 B484 1 Perché ti parlo di una cosa a parte? Perché ho paura che a volte Claude ragiona molto bene, già di serie, di base, e ho paura che con delle mie regole vado solo a infastidirlo o mettergli problemi. Ad esempio, io penso che la questione delle code, se scrivo quando lui sta pensando, Claude di base, senza regole, ragiona già perfettamente, e ho paura che mettendogli tantissime regole, anzi di migliorarlo, posso solo peggiorarlo, ecco. Però devi darmi tu dei consigli.
+
+## 2026-12-25 04:00 · 01WTjqUtM4X1
+si studiano attentamente per ottimizzare il kit. Deve alleggerirsi, il kit deve fare solo le cose che Claude non sa fare di suo, perché se le sa fare le deve saper fare bene. Se non le sa fare bene aggiungiamo la regola. Se le sa già fare non c'è bisogno di aggiungere la regola, perché troppe regole si potrebbe creare dei conflitti, no? Comunque non lo so io bene, ci devi ragionare tu molto bene, approfonditamente.
