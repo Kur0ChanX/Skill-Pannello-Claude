@@ -1,25 +1,23 @@
-# Ultima risposta di Claude (25/12/2026 16:15 ora italiana)
+# Ultima risposta di Claude (25/12/2026 20:47 ora italiana)
 
-✅ **FATTO**
-La pagina «Il kit in chiaro» è qui sopra: toccala per aprirla. È un file, non un artefatto con un link, perché una regola del kit blocca quello strumento. L'ho controllata in foto, nei formati telefono e PC.
+✅ FATTO
 
-Dentro trovi:
-- **Cosa fa il kit**: 10 cose, ognuna segnata come funzionante, da migliorare o a metà.
-- **Cosa manca**: 5 cose toccano a te e 4 a me.
-- **Dove è installato**: progetto per progetto, come me l'hanno detto le altre chat stamattina. SPA e BDS non hanno risposto.
-- **Cosa porta il Kit 132**: le lettere da A a G della domanda B493.
+**Prove rosse a caso:** erano due.
+- **Una è corretta.** Aveva 170 secondi fissi: col computer occupato una prova buona diventava rossa. Ora si ferma solo se è bloccata, non se è lenta.
+- **L'altra non si ripete.** L'ho rilanciata 227 volte, sempre verde, e la causa non l'ho trovata. Smetto di cercarla: se ricapita, il motivo resta scritto.
 
-───
-💡 **PARERE**
-Cinque cose …
+**Un problema più serio, trovato cercando:** a ogni messaggio diversi controlli rileggevano tutta la chat dall'inizio. Più la chat è lunga, più rallentano: oggi uno ha toccato il suo limite di 10 secondi. La correzione legge solo la fine, e il …
 
 ## Domande a Mario
 
-❓ **DOMANDE**
-**B493 · Faccio uscire il Kit 132?** La spiegazione intera è nel mio messaggio di prima.
-1 · Sì, tutto.
-2 · Sì, tranne le lettere che mi scrivi (esempio: «2 senza D»).
-3 · No, per ora niente.
-💡 Consiglio: 1, perché sblocca quasi tutte le tue richieste ferme sul kit.
+❓ DOMANDA B496 · Faccio uscire il Kit 133?
 
-📮 Domande aperte: 5 · quando mi fermo: B493, B488, B470, B463, B432
+📌 Di cosa parliamo: il prossimo aggiornamento del kit, quello che arriva da solo in tutti i progetti.
+- **Messaggi più veloci** nelle chat lunghe.
+- **Un falso allarme in meno** in Jona, sul controllo del «fatto».
+- **Nessun controllo nuovo** per te.
+
+1 · **Sì, fallo uscire** (consiglio): mando anche i 9 salvataggi fermi, perché senza quell'invio il kit non può uscire. Vale come sì alla B495. Esce dalle 05:23, 12 ore dopo il 132.
+2 · **No, aspetta:** resta tutto nella copia.
+
+💡 Consiglio: 1, perché un controllo che supera il tempo viene fermato e …
