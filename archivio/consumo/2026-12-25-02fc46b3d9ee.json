@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-25",
-"turni": 38,
-"peso": 12169823,
-"uscita": 489202,
+"turni": 51,
+"peso": 15736071,
+"uscita": 601520,
 "contesto_max": 299502,
 "anomalie": [
 "26k token scritti in un turno",
@@ -14,19 +14,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 1,
-"strumenti": 529,
+"strumenti": 685,
 "motori": {
-"opus": 11258189,
+"opus": 14824437,
 "fable": 911634
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-678,
-67084884,
-1943822,
+925,
+91215279,
+2416920,
 0,
-423849
+536167
 ],
 "fable": [
 31,
@@ -36,10 +36,10 @@
 65353
 ]
 },
-"costo": 44.4113,
-"costo_fredde": 9.8812,
-"memoria_scaduta": 12,
-"ricreati": 1086838,
+"costo": 55.2694,
+"costo_fredde": 11.3081,
+"memoria_scaduta": 14,
+"ricreati": 1265201,
 "fredde": [
 [
 111,
@@ -100,6 +100,16 @@
 108,
 0,
 0
+],
+[
+141,
+274,
+0
+],
+[
+106,
+0,
+0
 ]
 ],
 "blocchi": {
@@ -114,7 +124,17 @@
 "Stop 16 · There are 18 unpushed commit(s)": 1,
 "Stop 16 · There are 19 unpushed commit(s)": 1,
 "Stop 16 · There are 22 unpushed commit(s)": 1,
-"Stop 16 · There are 23 unpushed commit(s)": 1
+"Stop 16 · There are 23 unpushed commit(s)": 1,
+"Stop 16 · There are 46 unpushed commit(s)": 1,
+"Stop 16 · There are 47 unpushed commit(s)": 1,
+"Stop 16 · There are 48 unpushed commit(s)": 1,
+"Stop 16 · There are 49 unpushed commit(s)": 1,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 2,
+"Stop 16 · There are uncommitted changes in": 1,
+"Stop 16 · There are 53 unpushed commit(s)": 1,
+"Stop 16 · There are 55 unpushed commit(s)": 1,
+"Stop 16 · There are 56 unpushed commit(s)": 1,
+"Stop 5 · GIRI FERMI (hook, C476 P13):": 2
 },
 "esempi_blocchi": {
 "Stop · errore": [
@@ -153,6 +173,38 @@
 ],
 "Stop 16 · There are 23 unpushed commit(s)": [
 "05:29 · There are 23 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 46 unpushed commit(s)": [
+"05:35 · There are 46 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 47 unpushed commit(s)": [
+"10:10 · There are 47 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 48 unpushed commit(s)": [
+"10:52 · There are 48 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 49 unpushed commit(s)": [
+"11:02 · There are 49 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 6 · Cose rimaste indietro (C16; Mario": [
+"11:02 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
+"11:07 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+],
+"Stop 16 · There are uncommitted changes in": [
+"11:07 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 16 · There are 53 unpushed commit(s)": [
+"11:09 · There are 53 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 55 unpushed commit(s)": [
+"11:18 · There are 55 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 56 unpushed commit(s)": [
+"11:24 · There are 56 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 5 · GIRI FERMI (hook, C476 P13):": [
+"11:57 · GIRI FERMI (hook, C476 P13): STATO: ATTESA",
+"12:11 · GIRI FERMI (hook, C476 P13): STATO: ATTESA"
 ]
 },
 "avvio": {
