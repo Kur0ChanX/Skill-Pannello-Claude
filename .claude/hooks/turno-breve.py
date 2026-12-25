@@ -57,8 +57,6 @@ def main():
         dati = {}
     if isinstance(dati, dict) and dati.get('agent_id'):
         return 0  # C469 fase 2 (rapporto 14 voce 5): un aiutante non ha messaggi di Mario in coda
-    if isinstance(dati, dict) and str(dati.get('tool_use_id') or '').startswith('toolu_plugin_'):
-        return 0  # C560: chiamata di un mod (pannello «Sessioni», anche fra un turno e l'altro): non è lavoro del turno
     modo =sys.argv[1] if len(sys.argv) > 1 else 'tool'
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
     mem_path = file_memoria(progetto)
