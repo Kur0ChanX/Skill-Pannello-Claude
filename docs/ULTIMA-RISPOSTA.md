@@ -1,7 +1,15 @@
-# Ultima risposta di Claude (25/12/2026 05:29 ora italiana)
+# Ultima risposta di Claude (25/12/2026 11:09 ora italiana)
 
-I 23 commit restano fuori dal ramo per lo stesso motivo: col push uscirebbe il Kit 131, che è ancora rosso. Aspetto il tuo «riprendi» per correggerlo.
+Ho capito: dal PC si vedono più dettagli sui consumi, quindi conviene partire da lì.
 
-👉 **Pronti in Tavola:** vuoi togliere il pensiero fisso su «medium»? Ti consiglio di sì, così vale sempre quello che scegli tu. Se sei d'accordo, scrivi «togli il pensiero fisso» nella [chat Pronti in Tavola](https://claude.ai/code/[segreto tolto dalla scorta]).
+Ho provato a leggerli da solo col comando ufficiale `/usage`. Da qui dà solo il conto di questa chat, senza le percentuali del tuo piano. Mi servono quindi le tue foto.
 
-📮 Domande aperte: 4 · nel messaggio delle 05:23: B470, B463, B432 · nel messaggio delle 05:28: B488
+───
+👉 **DA FARE TU**
+
+**A cosa serve:** vedere cosa consuma il limite settimanale, e tenere questi numeri come punto di partenza per i confronti.
+1. Dal PC apri la pagina [Utilizzo](https://claude.ai/settings/usage).
+2. Apri tutte le voci che si possono espandere.
+3. Mandami qui le foto di tutta la pagina, anche più d'una.
+
+Se i dettagli …
