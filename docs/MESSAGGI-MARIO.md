@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 10:00 · 01WTjqUtM4X1
-vai avanti da solo ok a correggere le installazioni del kit è giusto ma prima pensiamo al kit se funziona il tutto al meglio ecc ecc con prove test intelligenti ecc ecc ecc ecc ecc
-
-## 2026-12-24 10:02 · 01WTjqUtM4X1
-se ti serve come idea aggiorno il kit in una nuova sessione poi mi fai un testo intelligente e vedi come risponde il tutto e ti mando un video o mi fai fare altri test più performanti per capire
-
-## 2026-12-24 10:53 · 01WTjqUtM4X1
-cosa devo mettere? poi non è il kit rvc....... chissà quante informazioni vecchie non più valide ha ancora il kit.....
-
 ## 2026-12-24 10:58 · 01WTjqUtM4X1
 vai avanti da solo e fai uscire il kit
 
@@ -123,3 +114,12 @@ la prossima domanda per la chat prova?
 
 ## 2026-12-25 01:16 · 01WTjqUtM4X1
 469 come consiglio
+
+## 2026-12-25 02:07 · 01WTjqUtM4X1
+473 1
+
+## 2026-12-25 02:14 · 01WTjqUtM4X1
+@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
+
+## 2026-12-25 02:21 · 01WTjqUtM4X1
+la pagina sessione plugin la stò eliminando riformula la domanda per la chat prova per il test del kit

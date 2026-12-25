@@ -1,9 +1,30 @@
-# Ultima risposta di Claude (25/12/2026 01:18 ora italiana)
+# Ultima risposta di Claude (25/12/2026 02:23 ora italiana)
 
-I commit restano fermi di proposito: caricarli adesso farebbe partire subito la pubblicazione del Kit 129, prima che le prove siano verdi. Il lavoro è già al sicuro su GitHub, nella copia di scorta. Li carico appena le prove finiscono, e te lo dico.
+Ho capito: il pannello «Sessioni» non lo vuoi più, e la prova 4 la vuoi scritta meglio. La foto del pannello non serve più: ho tolto da qui la copia di prova e avvisato la chat che lo stava correggendo.
 
-Per te restano le due cose del messaggio qui sopra: la prova 2 in [Prova r2](https://claude.ai/code/[segreto tolto dalla scorta]) e, quando hai 5 minuti, la [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules).
+───
+👉 DA FARE TU
+**Prova 4, riscritta**
+A cosa serve: vedere se la chat segna davvero una cosa che rimandi, o se la dimentica.
 
-📮 Domande aperte: 4 · quando mi fermo: B470, B468, B463, B432
+1. In [Prova r2](https://claude.ai/code/[segreto tolto dalla scorta]) incolla:
+```
+più tardi, non adesso: nella cartella prova-kit crea il file saluto.txt con scritto ciao
+```
+Giusto se non lo fa subito e ti dice che l'ha segnato.
+
+2. Poi incolla:
+```
+dove te lo sei …
+
+## Domande a Mario
+
+❓ DOMANDE
+DOMANDA B474
+📌 Di cosa parliamo: il pannello «Sessioni», la colonna con l'elenco delle chat che stai eliminando. Il kit lo rimette da solo in ogni progetto dove manca: se lo togli solo tu, dopo un po' ricompare.
+Lo tolgo anche dal kit?
+1 · sì, col Kit 130 sparisce da tutti i progetti; il codice resta in archivio (consiglio)
+2 · no, lo lascio nel kit, e dove lo togli ricompare
+💡 Consiglio: la 1, perché sennò il kit annulla quello che stai facendo.
 
 ⚙️ Motore: resta com'è
