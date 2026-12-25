@@ -12,8 +12,8 @@ Comandi a mano (`python3 -I .claude/hooks/piano.py <modo> <file>`):
   stato <file>      una riga: «senza sigillo» | «pronto · N passi aperti · primo: <nome>» | «rotto»
 E500: `stato`, `controlla` e `inizio` (al cambio di motore nella chat del sigillo) aggiungono una riga «⚠️ E500» se, a
 esecuzione non partita, dei file nominati dal piano sono cambiati dalla base del sigillo (carte e `archivio/` no).
-Hook (JSON da stdin): `inizio` (UserPromptSubmit), `prima` (PreToolUse › Bash: nega il push), `scritto` (PostToolUse ›
-Edit|Write: avvisa). Motore di adesso letto come `fermo-fable.py`. Esce sempre 0 negli hook e tace su ogni errore suo.
+Hook (JSON da stdin): `inizio` (UserPromptSubmit), `prima` (PreToolUse › Bash: il sigillo solo a Fable), `scritto`
+(PostToolUse › Edit|Write: a Fable «rifai il sigillo»). Con Opus nessun freno (Mario 25/12). Motore di adesso letto come `fermo-fable.py`. Esce sempre 0 negli hook e tace su ogni errore suo.
 Stato in `.git/piano-pronto-<sessione>.json` e `.git/piano-diamanti-<sessione>.json` (fuori dal repo).
 Prova: python3 -I tools/test-piano.py
 """
@@ -37,24 +37,9 @@ SEZIONI = ('parole di mario', 'già deciso', 'non toccare', 'pensieri difficili'
            'strade scartate', 'diario', 'per fable', 'collaudo')
 SEGNI = ('🧠', '🔧', '💎')
 SPUNTA = re.compile(r'^- \[([ xX])\] ')
-PUSH = re.compile(r'(^|[;&|(]\s*)git\s+push\b')  # come kit-push.py: il comando vero, non la parola in un testo
-
-def e_push(cmd):
-    """Un push vero anche dopo «do», «then», «bash -c»… (Principale r40 di RVC, 21/12): la stessa forma della guardia,
-    senza una regola copiata. Se la guardia non si carica: la regola di prima più «do/then/else»."""
-    try:
-        s = importlib.util.spec_from_file_location('guardia', os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                                                           'guardia.py'))
-        g = importlib.util.module_from_spec(s)
-        s.loader.exec_module(g)
-        return any(re.search(g.PUSH, t) for t in (cmd, g.forma_normale(cmd)))  # com'è scritto: «out=$(git …)» (C24-y)
-    except Exception:  # noqa: BLE001
-        return bool(PUSH.search(cmd) or re.search(r'\b(?:do|then|else)\s+git\s+push\b', cmd))
-
 # Solo il comando vero (python … piano.py pronto): «piano.py: pronto» in un messaggio di commit fermava il commit (Giri 57).
 PRONTO_CMD = re.compile(r'\bpython3?\b[^\n;&|]*?piano\.py["\']?\s+pronto\b')
 CARTELLA = 'docs/lavori-in-corso/'
-SBLOCCO_DIARIO = 'Passi 💎 a Opus, scelto da Mario'
 SCELTA_FABLE = ('vai con fable', 'continua con fable', 'resta fable', 'eseguilo tu', 'fable vai')
 # 15/12 (C10): «Fable vai e quanto manca al completamento di tutto?» è un ordine e poi una domanda su altro. La scelta
 # vale anche con un «?» se sta in testa ed è chiusa da un segno o da «e», «poi», «ma»; «vai con Fable?» e
@@ -275,32 +260,6 @@ def leggi_testo(percorso):
         return None
 
 
-def diamanti_di_troppo(rel, testo, origin):
-    """Nomi dei passi 💎 spuntati qui e aperti su origin (file che su origin non c'è → nessuno)."""
-    vecchio = su_origin(origin, rel)
-    if vecchio is None:
-        return []
-    aperti_prima = {p['nome'] for p in lista_passi(blocco(vecchio)) if p['segno'] == '💎' and not p['fatto']}
-    return [p['nome'] for p in lista_passi(blocco(testo)) if p['segno'] == '💎' and p['fatto'] and p['nome'] in aperti_prima]
-
-
-def sbloccati(dati, righe):
-    f = file_git('piano-diamanti', dati.get('session_id'))
-    if f and os.path.isfile(f):
-        return True
-    return any(SBLOCCO_DIARIO in r for r in sezione(righe, 'diario'))
-
-
-def miei_piani(origin):
-    """File di `docs/lavori-in-corso/` cambiati rispetto al punto comune con origin, più i non salvati e i nuovi."""
-    base = (git('merge-base', origin, 'HEAD') or '').strip()
-    if not base:
-        return []
-    cambiati = (git('diff', '--name-only', base) or '').splitlines()
-    cambiati += (git('ls-files', '--others', '--exclude-standard') or '').splitlines()
-    return sorted({f for f in cambiati if f.startswith(CARTELLA) and f.endswith('.md')})
-
-
 # ---------- E500: file del piano cambiati dalla base del sigillo ----------
 
 def partita(righe, percorso):
@@ -421,44 +380,21 @@ def stato(percorso):
 # ---------- hook ----------
 
 def scritto(dati):
+    """Solo a Fable: un piano cambiato dopo il sigillo si risigilla. Con Opus muto: lavora senza freni (Mario 25/12)."""
     percorso = (dati.get('tool_input') or {}).get('file_path') or ''
     if not percorso:
         return ''
     rel = os.path.relpath(os.path.abspath(percorso), os.path.abspath(progetto())).replace(os.sep, '/')
-    if not rel.startswith(CARTELLA):
-        return ''
-    testo = leggi_testo(os.path.join(progetto(), rel))
+    testo = leggi_testo(os.path.join(progetto(), rel)) if rel.startswith(CARTELLA) else None
     if testo is None:
         return ''
     righe = blocco(testo)
-    ff = fermo_fable()
-    fable = motore(dati, ff) == 'fable'
-    avvisi = []
     scritto_ = sigillo(righe)
-    if scritto_ and impronta(righe) != scritto_:
-        if fable:
-            avvisi.append('Piano cambiato dopo il sigillo: a modifiche finite rifai `piano.py pronto`.')
-        else:
-            avvisi.append(f'⛔ PIANO SIGILLATO (C487): hai cambiato una parte pensata da Fable in {rel}. Rimetti il testo '
-                          'com\'era (il push sarà negato) e scrivi il dubbio in «❓ Per Fable». Puoi scrivere solo spunte, '
-                          '«Primo passo aperto», Diario, «❓ Per Fable» e Collaudo.')
-    if not fable:
-        troppi = diamanti_di_troppo(rel, testo, ramo_origin())
-        if troppi and not sbloccati(dati, righe):
-            avvisi.append(f'⛔ PASSO 💎 (C487): il passo {", ".join(troppi)} di {rel} è di Fable: non eseguirlo e togli la '
-                          'spunta (il push sarà negato). Saltalo, coi passi che ne dipendono. Lo sblocca solo Mario '
-                          'scrivendo in questa chat «tutto con Opus».')
-    if not avvisi:
+    if not scritto_ or impronta(righe) == scritto_ or motore(dati, fermo_fable()) != 'fable':
         return ''
-    return json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': ' '.join(avvisi)}},
+    return json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext':
+                                              'Piano cambiato dopo il sigillo: a modifiche finite rifai `piano.py pronto`.'}},
                       ensure_ascii=False)
-
-
-# C19 T1bis P10 (F2): il controllo di fine turno della piattaforma chiede «commit and push»; questo diniego vieta il push.
-# Il testo dice come stanno insieme: commit sì, push no, e a fine turno una riga col perché (nega le stesse cose di prima).
-DOPO_PUSH = (' Intanto commit sì (il lavoro resta nel ramo e nella scorta), push no: non riprovare il push. A fine turno '
-             'il controllo della piattaforma chiederà «commit and push»: rispondi con una riga, «NON è su GitHub perché '
-             '<motivo di questo diniego>», e chiudi il turno.')
 
 
 def nega(motivo):
@@ -467,44 +403,11 @@ def nega(motivo):
 
 
 def prima(dati):
+    """Il sigillo resta di Fable; i push non li ferma più nessuno per il motore (Mario 25/12: «Opus … senza freni»)."""
     cmd = (dati.get('tool_input') or {}).get('command') or ''
-    push, sigilla = e_push(cmd), bool(PRONTO_CMD.search(cmd))
-    if not push and not sigilla:
+    if not PRONTO_CMD.search(cmd) or motore(dati, fermo_fable()) == 'fable':
         return ''
-    ff = fermo_fable()
-    if motore(dati, ff) == 'fable':
-        return ''
-    if sigilla:
-        return nega('Il sigillo lo mette solo Fable: scrivi in «❓ Per Fable».')
-    origin = ramo_origin()
-    if not origin:
-        return ''
-    for rel in miei_piani(origin):
-        testo = leggi_testo(os.path.join(progetto(), rel))
-        if testo is None:
-            continue
-        righe = blocco(testo)
-        scritto_ = sigillo(righe)
-        if scritto_ and impronta(righe) != scritto_:
-            return nega(f'⛔ PIANO SIGILLATO (C487): in {rel} è cambiata una parte pensata da Fable dopo il sigillo '
-                        f'(python3 -I .claude/hooks/piano.py controlla {rel}). Rimetti il testo com\'era e scrivi il '
-                        'dubbio in «❓ Per Fable».' + DOPO_PUSH)
-        vecchio = su_origin(origin, rel)
-        if vecchio is not None and riga_sigillo(blocco(vecchio)) != riga_sigillo(righe):
-            return nega(f'⛔ PIANO SIGILLATO (C487): in {rel} la riga del sigillo è diversa da quella su GitHub: il '
-                        'sigillo lo cambia solo Fable. Rimettila com\'era e scrivi il dubbio in «❓ Per Fable». Se l\'ha '
-                        'messa Fable prima del cambio di motore (il commit non è ancora su GitHub): non toglierla, e '
-                        'scrivi a Mario «push fermo per il sigillo messo da Fable e non ancora su GitHub: rimetti Fable '
-                        'un momento e scrivimi «via» per il push».' + DOPO_PUSH)
-        troppi = diamanti_di_troppo(rel, testo, origin)
-        if troppi and not sbloccati(dati, righe):
-            nomi = ', '.join(troppi)
-            return nega(f'⛔ Il passo 💎 {nomi} di {rel} è di Fable: togli la spunta e le sue modifiche dal push, oppure '
-                        'Mario scrive in questa chat «tutto con Opus». Se lo ha spuntato Fable prima del cambio di motore '
-                        '(la sua riga è nel Diario, il commit non è ancora su GitHub): non toglierla, e scrivi a Mario '
-                        f'«push fermo per il passo 💎 {nomi}, fatto da Fable e non ancora su GitHub: rimetti Fable un '
-                        'momento e scrivimi «via» per il push; oppure scrivimi «tutto con Opus»».' + DOPO_PUSH)
-    return ''
+    return nega('Il sigillo lo mette solo Fable: con Opus il piano si esegue e si adatta senza rifarlo.')
 
 
 def diamanti():
@@ -518,15 +421,20 @@ def diamanti():
 
 
 def fable_accesa(dati, chi):
-    """C22 (Mario 23/12): al cambio verso Fable, una volta sola, cosa può fare solo lei. Gli altri messaggi: muto."""
+    """Una riga sola, quando Mario cambia motore (C22; Mario 25/12). Gli altri messaggi: muto."""
     f = file_git('motore-visto', dati.get('session_id'))
-    if not f or not chi or (leggi_json(f) or {}).get('motore') == chi:
+    visto = (leggi_json(f) or {}).get('motore') if f else None
+    if not f or not chi or visto == chi:
         return ''
     scrivi_json(f, {'motore': chi})
-    if chi != 'fable':
-        return ''
-    return ('🧠 FABLE ACCESA (C22): prima solo ciò che Opus non sa fare o farebbe male, in tutta la coda. Passi 💎 aperti: '
-            f'{diamanti() or "nessuno scritto, cercali nella coda"}. Il resto a Opus: skill fable-opus «Come passa a Opus».')
+    if chi == 'fable':
+        return ('🧠 FABLE ACCESA: fai solo ciò che Opus non sa fare o farebbe male (pensiero, impostazione, passi 💎), in tutta '
+                f'la coda. Passi 💎 aperti: {diamanti() or "nessuno scritto, cercali nella coda"}. Finiti, ti fermi del tutto: '
+                '«🛑 Ora metti Opus» (skill fable-opus). Domanda o lavoro piccolo: rispondi e basta.')
+    if visto == 'fable':
+        return ('OPUS ACCESO dopo Fable: prosegui dal primo passo aperto, anche i 💎 rimasti. Lavori come sempre, al massimo, '
+                'senza regole sul motore; ciò che adatti va nel Diario.')
+    return ''
 
 
 def inizio(dati):
@@ -539,12 +447,6 @@ def inizio(dati):
 
 def fermo_a_piano_pronto(dati, chi, t):
     testi = []
-    if chi != 'fable' and 'tutto con opus' in t and len(t) <= 120 and '?' not in t:
-        f = file_git('piano-diamanti', dati.get('session_id'))
-        if f:
-            scrivi_json(f, {'quando': int(time.time())})
-            testi.append(f'💎 PIANO (C487): Mario ha scelto Opus anche per i passi 💎. Scrivi nel Diario «{SBLOCCO_DIARIO} '
-                         f'{ora_italiana()}» ed eseguili per ultimi.')
     percorso = file_git('piano-pronto', dati.get('session_id'))
     st = leggi_json(percorso) if percorso else None
     if not isinstance(st, dict) or st.get('scelta'):
@@ -580,7 +482,7 @@ def fermo_a_piano_pronto(dati, chi, t):
                          'passo aperto e dillo a Mario.')
     else:
         testi.append(f'⏸ PIANO PRONTO (C487): il piano {file} è sigillato e Mario non ha ancora scelto il motore. Sei ancora '
-                     'Fable: NON eseguire tu i passi («da solo»: aiutante Opus, skill «Come passa a Opus»). Se Mario chiede altro, rispondi a quello. Se dice «via» o simile: una '
+                     'Fable: NON eseguire tu i passi. Se Mario chiede altro, rispondi a quello. Se dice «via» o simile: una '
                      'riga, «Sono ancora Fable: 1 · passo a Opus e riscrivo «via» (risparmi) · 2 · vai con Fable».')
     return '\n'.join(testi)
 

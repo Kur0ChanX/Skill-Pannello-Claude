@@ -17,11 +17,6 @@ Costa zero token finché va tutto bene: è un programma, legge la trascrizione e
                          Anche al secondo giro: blocchi degli hook e tempi scaduti contati in «blocchi» (C469), mai detti.
   spreco-token.py avvio  (SessionStart): somma per account dei file di archivio/consumo degli ultimi 8 giorni →
                          una riga solo se ieri un account ha speso oltre CONTO_ACCOUNT volte la sua media.
-Motore giusto (C454, Mario 04/11: «creami una cosa geniale per capire qual è il miglior motore»): a fine turno guarda
-il motore del turno e cosa ha fatto; UNA riga, una volta per sessione per tipo, al messaggio dopo:
-  ⬇️ Fable per 2 turni di fila senza file scritti e con poco ragionamento → bastava Opus (o Sonnet).
-  ⬆️ codice scritto con Sonnet o Haiku → meglio Opus · ⬆️ Opus con molti errori di strumenti nel turno → meglio Fable.
-  avvio: pagella dei motori della settimana (una volta al giorno), solo se i turni Fable «leggeri» sono troppi.
 Stato in .git/spreco-<sessione>.json (fuori dal progetto). Qualunque errore: silenzio, uscita 0.
 «Peso» = token equivalenti, stima coi rapporti dei prezzi: ingresso 1 · memoria scritta 1,25 · memoria letta 0,1 · uscita 5.
 `costo` = dollari di listino (C497) dalla tabella `PREZZI` di tools/gemello-token.py, la sola (C10 A1): senza il gemello
@@ -53,15 +48,6 @@ SCADUTA = 50_000          # C455: una chiamata che riscrive più di tanto nella 
                           # silenzio): il contesto intero si riscrive a ×2 l'ingresso invece di essere letto a ×0,05 (C497; il `peso` lo conta ancora 1,25). Solo contata nel totale, mai detta.
 CONTO_ACCOUNT = 1.6       # ieri contro la media dei giorni prima, per account (servono almeno 3 giorni)
 CODICE = 'C433'
-# Motore giusto (C454)
-FABLE_USCITA = 4_000      # turno Fable «leggero»: meno token scritti (pensiero compreso) di così…
-FABLE_STRUMENTI = 10      # …al massimo tanti strumenti, nessun file scritto
-FABLE_FILA = 2            # turni leggeri di fila prima di dirlo
-OPUS_ERRORI = 5           # esiti di strumenti con errore in un turno di Opus
-CAMBIO_ADESSO = 100_000   # oltre questo contesto, cambiare motore a metà chat costa più di quanto risparmia
-PAGELLA_LEGGERI = 5       # turni Fable leggeri in 7 giorni oltre cui la pagella parla
-ESTENSIONI_CODICE = ('.js', '.mjs', '.cjs', '.ts', '.py', '.css', '.html', '.rules', '.sql', '.sh')
-CODICE_MOTORE = 'C454'
 RIPETUTI_VOLTE = 4        # stesso blocco di un hook in 7 giorni oltre cui l'avvio lo segnala (Mario 12/12)
 RIPETUTI_FERMO = 3        # ultima fermata così tanti giorni prima di ieri: causa già tolta, non si segnala più (C24 24/12)
 CODICE_RIPETUTI = 'Mod Claude 12/12'
@@ -294,31 +280,6 @@ def nome_motore(modello):
     return next((n for n in ('fable', 'opus', 'sonnet', 'haiku') if n in m), '')
 
 
-def fable_leggero(c):
-    return (c['motore'] == 'fable' and not c['scritti'] and c['strumenti'] <= FABLE_STRUMENTI
-            and c['uscita'] < FABLE_USCITA)
-
-
-def consiglio_motore(c, mot):
-    """→ (tipo, riga) o None; mot = stato del motore della sessione (fila dei turni Fable leggeri, già detti)."""
-    mot['fila'] = mot.get('fila', 0) + 1 if fable_leggero(c) else 0
-    scelta = None
-    if mot['fila'] >= FABLE_FILA:
-        quando = (f"dopo il prossimo riassunto o /compact (qui il contesto è {c['ctx_fine'] // 1000}k: cambiare adesso lo rilegge tutto e costa di più)"
-                  if c['ctx_fine'] > CAMBIO_ADESSO else 'anche adesso (contesto piccolo)')
-        scelta = ('giu', f"⬇️ {mot['fila']} turni di fila su Fable senza file scritti e con poco ragionamento: per domande e "
-                         f'letture basta Opus (Sonnet per le sole domande), {quando}')
-    elif c['motore'] in ('sonnet', 'haiku') and any(p.endswith(ESTENSIONI_CODICE) for p in c['scritti']):
-        scelta = ('su-codice', f"⬆️ codice scritto con {c['motore'].capitalize()}: per il codice meglio Opus")
-    elif c['motore'] == 'opus' and c['errori'] >= OPUS_ERRORI:
-        scelta = ('su-fable', f"⬆️ Opus in difficoltà ({c['errori']} errori di strumenti in un turno): se anche il prossimo "
-                              'tentativo fallisce, meglio Fable')
-    if not scelta or scelta[0] in mot.setdefault('detti', []):
-        return None
-    mot['detti'].append(scelta[0])
-    return scelta
-
-
 def da_solo_acceso(dati):
     """Il modo «da solo» di questa chat è acceso? (da-solo.py). Nel dubbio no: si avvisa come prima."""
     try:
@@ -491,8 +452,6 @@ def salva_consumo(dati, c, nuove):
     if c.get('motore'):
         motori = tot.setdefault('motori', {})
         motori[c['motore']] = motori.get(c['motore'], 0) + c['peso']
-    if fable_leggero(c):
-        tot['fable_leggeri'] = tot.get('fable_leggeri', 0) + 1
     tot['peso'] += c['peso']
     tot['bilancia'] = 2  # C497: il totale porta anche token veri e dollari di listino; `peso` resta com'era
     if c.get('motore') and c.get('grezzi'):
@@ -570,22 +529,14 @@ def fine(dati):
     st = leggi_stato(dati)
     if nuove:
         st['da_dire'] = (st.get('da_dire') or []) + nuove
-    mot = st.setdefault('motore', {})
-    scelta = consiglio_motore(c, mot)
-    if scelta:
-        mot['da_dire'] = scelta[1]
     scrivi_stato(dati, st)
     salva_consumo(dati, c, nuove)
     return 0
 
 
-IMPEGNI = {'low': 'Basso', 'medium': 'Medio', 'high': 'Alto', 'xhigh': 'Extra', 'max': 'Massimo'}
-
-
-def motore_e_impegno(dati):
-    """C458: «Opus · Medio» dell'ultimo turno (motore dall'ultima risposta nel registro, impegno dall'hook); '' se ignoto."""
-    motore = ''
-    registro = ''  # E332: impegno vero della sessione («effort» delle risposte nel registro)
+def motore_adesso(dati):
+    """«Fable», «Opus»… dall'ultima risposta nel registro; '' se ignoto. Motore e pensiero li sceglie Mario (25/12):
+    qui serve solo al freno della meccanica con Fable, mai a dirgli cosa mettere."""
     try:
         with open(dati.get('transcript_path') or '', 'rb') as f:
             f.seek(max(0, os.path.getsize(f.name) - 300_000))
@@ -594,39 +545,13 @@ def motore_e_impegno(dati):
             if '"assistant"' not in r:
                 continue
             try:
-                d = json.loads(r)
-                m = (d.get('message') or {}).get('model')
+                m = (json.loads(r).get('message') or {}).get('model')
             except Exception:
                 continue
             if m and not str(m).startswith('<'):
-                registro = str(d.get('effort') or '')
-                motore = nome_motore(m).capitalize()
-                break
+                return nome_motore(m).capitalize()
     except Exception:
         pass
-    livello = str((dati.get('effort') or {}).get('level') or '') or registro
-    if not livello:  # all'invio del messaggio l'impegno non arriva e il registro non lo dice: quello del progetto
-        try:
-            with open(os.path.join(progetto(), '.claude', 'settings.json'), encoding='utf-8') as f:
-                livello = str(json.load(f).get('effortLevel') or '')
-        except Exception:
-            livello = ''
-    impegno = IMPEGNI.get(livello, livello)
-    return ' · '.join(x for x in (motore, impegno) if x) if motore else ''
-
-
-def due_tempi(prima, ora):
-    """Regola «Fable pensa, Opus esegue» (Mario 09/11 18:30, kit 36.0): una riga quando la chat passa a Fable
-    o da Fable a Opus; '' negli altri casi (zero token)."""
-    if ora.startswith('Fable') and not prima.startswith('Fable'):
-        return ('FABLE PENSA, OPUS ESEGUE: con Fable, a inizio di un lavoro grande, tempo 1 (skill fable-opus): tutti i '
-                'pensieri difficili, piano salvato a pezzi su GitHub; i passi delicati (💎) li esegui tu; a piano pronto '
-                '(cancello e sigillo) ti fermi e lo dici a Mario, oppure «resta a Fable» col perché. Domanda o lavoro '
-                'piccolo: rispondi e basta.')
-    if prima.startswith('Fable') and ora.startswith('Opus'):
-        return ('FABLE PENSA, OPUS ESEGUE: da Fable a Opus = tempo 2 (skill fable-opus): se c\'è un piano di Fable, '
-                'eseguilo dal primo passo aperto, senza rifare l\'analisi né cambiare le parti sigillate; i passi 💎 sono '
-                'di Fable: saltali; alla fine il collaudo di Fable.')
     return ''
 
 
@@ -683,25 +608,10 @@ def inizio(dati):
     if da_dire:
         righe.append(f'SPRECO TOKEN ({CODICE}): ' + '; '.join(dict.fromkeys(da_dire))[:400] + '. Dillo a Mario in '
                      'UNA riga in «⚠️ ATTENZIONE» (cosa, quanto, perché) e da ora lavora nel modo che costa meno; niente altro.')
-    mot = st.get('motore') or {}
-    if mot.get('da_dire'):
-        righe.append(f"MOTORE ({CODICE_MOTORE}): {mot.pop('da_dire')}. Dillo a Mario nell'ultima riga «⚙️ Motore: …» "
-                     '(il motore lo cambia lui: /model o il menu del motore nell\'app).')
-    # C458 (Mario 04/11): con che motore e impegno lavora la chat, UNA riga solo quando cambia (zero token se no).
-    ora = motore_e_impegno(dati)
-    visto = st.get('visto') or ''
-    if ora and ora != visto:
-        # C19 (Mario 22/12): prima chiedeva anche una riga in testa, e il motore si leggeva due volte nello stesso messaggio
-        righe.append(f'MOTORE E IMPEGNO (C458): questa chat lavora con {ora}: serve per l\'ultima riga «⚙️ Motore», non '
-                     'scriverlo altrove.')
-        tempi = due_tempi(visto, ora)
-        if tempi:
-            righe.append(tempi)
-        visto = ora
     if righe:
         contesto('UserPromptSubmit', ' '.join(righe))
     # Risparmio 18: i blocchi già contati restano (azzerati, a ogni turno nuovo si ricontavano tutti)
-    scrivi_stato(dati, {'chiamate': {}, 'detti': [], 'motore': mot, 'visto': visto,
+    scrivi_stato(dati, {'chiamate': {}, 'detti': [],
                         'blocchi_visti': st.get('blocchi_visti') or [], 'telefono': telefono})
     return 0
 
@@ -763,15 +673,13 @@ def avviso_meccanica(dati, st):
     if st['fila_mecc'] < MECCANICA_FILA or st.get('mecc_vista'):
         return ''
     st['mecc_vista'] = True  # il motore si guarda una volta nel turno
-    if not motore_e_impegno(dati).startswith('Fable'):
+    if not motore_adesso(dati) == 'Fable':
         return ''
-    return (f'⚠️ {MECCANICA_FILA} letture o comandi di fila con Fable: mettili in UN comando, oppure passali a un '
-            '`cercatore` (qui costano 6 volte di più che su Opus, misura del 14/12).')
+    return (f'⚠️ {MECCANICA_FILA} letture o comandi di fila con Fable: mettili in UN comando '
+            '(qui costano 6 volte di più che su Opus, misura del 14/12).')
 
 
 def tool(dati):
-    if str(dati.get('tool_use_id') or '').startswith('toolu_plugin_'):
-        return 0  # C560: chiamate di un mod (pannello «Sessioni»): uguali per natura, fuori dal contesto, zero token
     # C469 fase 2 (rapporto 13 M6): ogni aiutante conta i suoi comandi (aiutanti lanciati insieme fanno lo stesso primo Glob)
     k = (str(dati.get('agent_id') or '') + str(dati.get('tool_name', ''))
          + json.dumps(dati.get('tool_input'), sort_keys=True, ensure_ascii=False))
@@ -872,7 +780,7 @@ def avvio(dati):
 
 def conti_avvio(_dati):
     ieri =(datetime.date.fromisoformat(oggi()) - datetime.timedelta(days=1)).isoformat()
-    per_acc, motori, leggeri = {}, {}, 0
+    per_acc = {}
     costo, costo_fredde, scadute, totali, b2, dollari = 0.0, 0.0, 0, 0, 0, {}
     nuovi = set()
     nomi = {os.path.basename(n): n for n in glob.glob(os.path.join(progetto(), 'archivio', 'consumo', '*.json'))}
@@ -903,7 +811,6 @@ def conti_avvio(_dati):
         chiave = (t.get('account', 'ignoto'), giorno)
         sessioni.setdefault(chiave, set()).add(t.get('sessione') or base[11:-5])
         pesanti[chiave] = pesanti.get(chiave, 0) + sum(1 for a in t.get('anomalie') or [] if 'avvio pesante' in str(a))
-        leggeri += int(t.get('fable_leggeri') or 0)
         for n, p in (t.get('motori') or {}).items():
             motori[n] = motori.get(n, 0) + int(p or 0)
         totali += 1
@@ -940,21 +847,6 @@ def conti_avvio(_dati):
         testo.append(f'SPRECO TOKEN ({CODICE}): ' + '; '.join(righe) + '. Una riga a Mario nel primo messaggio, '
                      'con l\'effetto (più chat o chat più care); i dati sono già qui, niente letture di archivio/consumo. '
                      'Le altre sessioni di oggi non lo ripetono.')
-    segno = os.path.join(cartella_consumo(), f'pagella-{oggi()}')
-    if leggeri >= PAGELLA_LEGGERI and not os.path.exists(segno):
-        in_dollari = bool(totali) and b2 == totali and sum(dollari.values()) > 0  # C497: tutta la finestra ha i dollari
-        pesi = {n: p for n, p in dollari.items() if p > 0} if in_dollari else motori
-        tot = sum(pesi.values()) or 1
-        quote = ', '.join(f'{n.capitalize()} {int(p * 100 // tot)}%' for n, p in sorted(pesi.items(), key=lambda x: -x[1]))
-        cosa = 'spesa a listino per motore' if in_dollari else 'token per motore'
-        testo.append(f'PAGELLA MOTORI ({CODICE_MOTORE}): negli ultimi 7 giorni {leggeri} turni su Fable erano domande o '
-                     f'letture semplici (bastava Opus o Sonnet); {cosa}: {quote}. Una riga a Mario nel primo messaggio.')
-        try:
-            if not a_mano():
-                os.makedirs(cartella_consumo(), exist_ok=True)
-                open(segno, 'w').close()
-        except Exception:
-            pass
     segno_f = os.path.join(cartella_consumo(), f'fredde-{oggi()}')
     if (datetime.date.fromisoformat(oggi()).isoweekday() == 1 and costo > 0 and costo_fredde / costo >= 0.05
             and not os.path.exists(segno_f)):  # C497: solo il lunedì; fra sessioni diverse lo ferma l'uscita in alto

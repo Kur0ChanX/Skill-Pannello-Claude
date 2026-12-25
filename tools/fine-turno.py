@@ -309,7 +309,7 @@ def main():
     fondo = [x for x in (devo, aspettano, conta, blocchi) if x]  # le domande per ultime: le legge senza scorrere (Mario 23/12)
     if fondo:
         scade = 'vale finché riparti da sola: se togli la sveglia o fermi l\'aiutante, rilancia questo comando; ' if lavora else ''
-        pezzi.append(f'FONDO ({scade}copialo così, poi la riga «⚙️ Motore»):\n' + '\n\n───\n'.join(fondo))
+        pezzi.append(f'FONDO ({scade}copialo così):\n' + '\n\n───\n'.join(fondo))
     print('\n\n'.join(pezzi) or 'fine turno: niente da sistemare, niente da aggiungere')
     return 1 if da_fare or giusto else 0
 
