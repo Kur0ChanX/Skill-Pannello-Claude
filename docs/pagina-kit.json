@@ -11,6 +11,24 @@
  },
  "aspetta": [
   {
+   "t": "Dai il sì al Kit 134",
+   "r": "Domande che non si confondono più.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "In ogni messaggio una sola domanda ha le scelte: 1, 2, 3 o 4. Un numero da solo vale per quella."
+    ],
+    [
+     "Come si fa",
+     "Scrivi «B497 1» nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG)."
+    ]
+   ],
+   "voci": [
+    "B497"
+   ]
+  },
+  {
    "t": "Rispondi a Parigi in tasca",
    "r": "Le basta un numero: 1, 2 o 3.",
    "s": "te",
@@ -1093,7 +1111,7 @@
  },
  "arrivo": {
   "n": 134,
-  "stato": "In preparazione: la correzione si prova prima in una copia.",
+  "stato": "Pronto e provato in una copia. Esce col tuo sì, quando tutte le prove sono verdi.",
   "cambia": [
    [
     "Domande che non si confondono",
