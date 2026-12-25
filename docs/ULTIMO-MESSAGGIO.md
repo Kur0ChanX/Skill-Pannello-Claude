@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 03:54 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 03:55 ora italiana)
 
-Facciamo che la questione degli aiutanti non so come fare. O lasciamo di serie come lavora Claude senza una mia regola ben precisa, facciamo un lavoro di serie normale come lavora Claude di solito, oppure decido io quando far lavorare gli agenti in aggiunta.
+B484 1 Perché ti parlo di una cosa a parte? Perché ho paura che a volte Claude ragiona molto bene, già di serie, di base, e ho paura che con delle mie regole vado solo a infastidirlo o mettergli problemi. Ad esempio, io penso che la questione delle code, se scrivo quando lui sta pensando, Claude di base, senza regole, ragiona già perfettamente, e ho paura che mettendogli tantissime regole, anzi di migliorarlo, posso solo peggiorarlo, ecco. Però devi darmi tu dei consigli.
