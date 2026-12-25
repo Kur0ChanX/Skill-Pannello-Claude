@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-25",
-"turni": 31,
-"peso": 10335698,
-"uscita": 427085,
+"turni": 34,
+"peso": 11614526,
+"uscita": 476440,
 "contesto_max": 299502,
 "anomalie": [
 "26k token scritti in un turno",
@@ -14,19 +14,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 1,
-"strumenti": 449,
+"strumenti": 510,
 "motori": {
-"opus": 9424064,
+"opus": 10702892,
 "fable": 911634
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-579,
-57295209,
-1508243,
+644,
+63524423,
+1835496,
 0,
-361732
+411087
 ],
 "fable": [
 31,
@@ -36,10 +36,10 @@
 65353
 ]
 },
-"costo": 37.726,
-"costo_fredde": 7.4423,
-"memoria_scaduta": 9,
-"ricreati": 781973,
+"costo": 42.5772,
+"costo_fredde": 9.3165,
+"memoria_scaduta": 11,
+"ricreati": 1016247,
 "fredde": [
 [
 111,
@@ -85,13 +85,25 @@
 129,
 0,
 1
+],
+[
+111,
+0,
+0
+],
+[
+199,
+0,
+1
 ]
 ],
 "blocchi": {
 "Stop · errore": 1,
 "Stop 17 · There are 3 unpushed commit(s)": 1,
 "Stop 16 · There are 16 unpushed commit(s)": 1,
-"Stop 14 · Modo «da solo» acceso fino": 1
+"Stop 14 · Modo «da solo» acceso fino": 2,
+"Stop 16 · There are 13 unpushed commit(s)": 1,
+"Stop 16 · There are 15 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop · errore": [
@@ -104,7 +116,14 @@
 "04:40 · There are 16 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ],
 "Stop 14 · Modo «da solo» acceso fino": [
-"04:40 · Modo «da solo» acceso fino alle 16:20 (Mario: «continua un agente»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «“risolvi"
+"04:40 · Modo «da solo» acceso fino alle 16:20 (Mario: «continua un agente»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «“risolvi",
+"05:22 · Modo «da solo» acceso fino alle 16:20 (Mario: «continua un agente»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 25/12 · «487 2» ·"
+],
+"Stop 16 · There are 13 unpushed commit(s)": [
+"04:56 · There are 13 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 15 unpushed commit(s)": [
+"05:22 · There are 15 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "avvio": {
