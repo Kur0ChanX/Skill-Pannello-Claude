@@ -1,4 +1,5 @@
 # Da fare · voci finite
+- 25/12 · 📒 Casa del Kit r106 · 📮 B474 · C20, tolgo il pannello Sessioni anche dal kit? ✅ Mario 25/12 02:39: «474 toglilo tutto dal kit» = sì. Lavoro: C20-d.
 - 25/12 · 📒 Casa del Kit r99 · 📮 B468 · C20, foto di «Sessioni PROVA»: superata, Mario 25/12 02:21 «la pagina sessione plugin la stò eliminando». Copia di prova tolta da qui; al suo posto la B474 (toglierlo anche dal kit?).
 - 25/12 · 📒 Casa del Kit r106 · 📮 B473 · C16, dico alla chat della pagina «Da fare» che 10 risposte su 21 non sono arrivate? ✅ Mario 25/12 02:07: «473 1» = sì. Fatto: messaggio consegnato a «Stato Avanzamento Progetti» alle 02:08, coi due difetti e la prova richiesta.
 - 25/12 · C24-y · Cosa le mie prove non vedevano (📋 Mario 24/12 11:10 «perché non ti sei accorto tu con tutti i check controlli test»): 343 guasti messi apposta in due misure (104 e 239), 34 buchi veri chiusi (11 nel Kit 128, 23 nel Kit 129), 23 guasti senza danno; prova fissa dei testi `tools/test-testi-veri.py` dal 127. Numeri: rapporti 66 e 83; tabella a Mario il 25/12.
