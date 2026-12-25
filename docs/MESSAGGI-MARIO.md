@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 09:51 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-24 09:56 · 01WTjqUtM4X1
-(foto o file senza parole)
-
 ## 2026-12-24 10:00 · 01WTjqUtM4X1
 vai avanti da solo ok a correggere le installazioni del kit è giusto ma prima pensiamo al kit se funziona il tutto al meglio ecc ecc con prove test intelligenti ecc ecc ecc ecc ecc
 
@@ -123,3 +117,9 @@ la prossima domanda per la chat prova?
 
 ## 2026-12-25 01:14 · 01WTjqUtM4X1
 471 3
+
+## 2026-12-25 01:15 · 01WTjqUtM4X1
+470 21
+
+## 2026-12-25 01:16 · 01WTjqUtM4X1
+469 come consiglio
