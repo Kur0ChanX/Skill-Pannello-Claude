@@ -10,7 +10,9 @@ Copia del ramo, orologio finto al 1° gennaio 2027 00:20. Nessun guasto dovuto a
 
 giro-pr e giro-uscita alla prima volta erano cadute per il disco pieno, rifatte da sole: verdi.
 
-Cosa non è provato: il passaggio della mezzanotte a chat aperta (l'orologio partiva già dalle 00:20) e il PC di casa.
+Cosa non è provato: il PC di casa.
+
+**Correzione delle 15:25**: questa prova era incompleta. Nelle prove `giro-*` già verdi alla prima passata la chat finta stava ancora al 25 dicembre. Rifatto tutto con `--quando`, partenza 31/12 23:55 e mezzanotte a lavoro aperto (`2026-12-25-giro-al-2026-12-31.md`): 446 verdi, 5 rossi, nessuno del kit. Due scene cercavano il file del mese con l'ora di Greenwich (valgono 4 rossi con le loro prove e l'opzione `--quando` dentro un'altra), corrette e verdi; una prova instabile, verde al secondo tentativo (`test-prove-nel-finto.py`), da rifare.
 
 Comando: `TZ=Europe/Rome FAKE_UTIME=1 faketime '2027-01-01 00:20:00' python3 -I tools/test-X.py`
 
