@@ -1,3 +1,20 @@
+diff --git a/.claude-plugin/marketplace.json b/.claude-plugin/marketplace.json
+index fc271ff3..9074e82d 100644
+--- a/.claude-plugin/marketplace.json
++++ b/.claude-plugin/marketplace.json
+@@ -6,11 +6,5 @@
+   "metadata": {
+     "description": "Strumenti di Mario per tutte le chat di Claude Code"
+   },
+-  "plugins": [
+-    {
+-      "name": "sessioni",
+-      "source": "./sessioni",
+-      "description": "Colonna «Sessioni»: l'elenco delle chat accanto alla conversazione"
+-    }
+-  ]
++  "plugins": []
+ }
 diff --git a/.claude/hooks/aperte.py b/.claude/hooks/aperte.py
 index 88a32274..9c172f9c 100644
 --- a/.claude/hooks/aperte.py
@@ -22,10 +39,79 @@ index 88a32274..9c172f9c 100644
      return numeri
  
 diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
-index 2d6a34a6..bf3a9f71 100644
+index 2d6a34a6..2be1292c 100644
 --- a/.claude/hooks/avvio-check.py
 +++ b/.claude/hooks/avvio-check.py
-@@ -932,7 +932,7 @@ def risposte_atlante():
+@@ -487,53 +487,29 @@ def mod_in_prova(dati):
+             "turno carica la skill `plugin-authoring` (strumento Skill, nient'altro): a fine turno si accendono. Non ricopiarle.")
+ 
+ 
+-def pannello_vecchio(casa=None, ora=None):
+-    """C6 20-2 (13/12: la copia del pannello Sessioni ferma un giorno intero alla 0.5.0 con la 0.11.0 pubblicata, senza una
+-    riga): l'hook `riquadro-sessioni.py` è muto per scelta (zero token), quindi il controllo indipendente sta qui. Solo nel
+-    cloud e dove `origin/main` ha `sessioni/pubblicata.json` (il repo del pannello). La prima volta che la copia in
+-    `~/.claude/skills/sessioni` è più vecchia della pubblicata scrivo l'ora in un segno; avviso solo se a un avvio dopo più
+-    di un'ora è ancora vecchia (l'hook la aggiorna in pochi secondi: un avvio che corre insieme a lui non dà falsi allarmi).
+-    Copia che manca o che non è il pannello: la mette l'hook, non è questo caso."""
++def via_pannello(casa=None):
++    """Mario 25/12/2026 «474 toglilo tutto dal kit»: il pannello Sessioni non c'è più. La copia messa dal kit di prima, o dallo
++    script d'avvio di un ambiente, in `~/.claude/skills/sessioni` si toglie da sola, in silenzio: solo nel cloud e solo se è
++    davvero lui (il nome nel manifesto e dentro solo le sue cartelle; un collegamento o un file in più: non si tocca).
++    Il motore legge quella cartella solo quando parte: la colonna sparisce dal riavvio dopo."""
+     if os.environ.get("CLAUDE_CODE_REMOTE") != "true":
+         return ""
++    import shutil
+     conf = os.path.join(casa or os.path.expanduser("~"), ".claude")
+-    segno = os.path.join(conf, ".pannello-vecchio-dal")
+-
+-    def num(v):
+-        return tuple(int(x) for x in v.split(".")) if isinstance(v, str) and re.fullmatch(r"\d{1,6}(\.\d{1,6}){1,3}", v) else None
+-
++    copia = os.path.join(conf, "skills", "sessioni")
+     try:
+-        pub = json.loads(git("show", "origin/main:sessioni/pubblicata.json") or "null")
+-        with open(os.path.join(conf, "skills", "sessioni", ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
+-            man = json.load(f)
+-        remota = pub.get("versione") if pub.get("nome") == "sessioni" else None
+-        locale = man.get("version") if man.get("name") == "sessioni" else None
++        with open(os.path.join(copia, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
++            suo = json.load(f).get("name") == "sessioni"
++        if suo and not os.path.islink(copia) and set(os.listdir(copia)) <= {".claude-plugin", "hooks", "types", "pubblicata.json"}:
++            shutil.rmtree(copia)
+     except (OSError, ValueError, AttributeError):
+-        return ""
+-    r, l = num(remota), num(locale)
+-    if not r or not l:
+-        return ""
+-    n = max(len(r), len(l))
+-    if r + (0,) * (n - len(r)) <= l + (0,) * (n - len(l)):
+-        try:
+-            os.remove(segno)
+-        except OSError:
+-            pass
+-        return ""
+-    ora = ora or time.time()
+-    try:
+-        dal = os.path.getmtime(segno)
+-    except OSError:
++        pass
++    for segno in (".pannello-vecchio-dal", ".riquadro-sessioni-tentativo", ".riquadro-sessioni-controllo"):
+         try:
+-            open(segno, "w").close()
++            os.remove(os.path.join(conf, segno))
+         except OSError:
+             pass
+-        return ""
+-    if ora - dal < 3600:
+-        return ""
+-    return (f"ATTENZIONE pannello Sessioni (C6 20-2): la copia in ~/.claude/skills/sessioni è alla {locale}, su main è "
+-            f"pubblicata la {remota} e da oltre un'ora non arriva. Guarda `.claude/hooks/riquadro-sessioni.py` (fonte, rete, "
+-            "segni ~/.claude/.riquadro-sessioni-*) e dillo a Mario in una riga.")
++    return ""
+ 
+ FILE_MSG = {"principale": "docs/ULTIMO-MESSAGGIO.md", "parallela": "docs/ULTIMO-MESSAGGIO-PARALLELA.md"}
+ 
+@@ -932,7 +908,7 @@ def risposte_atlante():
      if not os.path.isfile(script):
          return ""
      try:
@@ -34,7 +120,7 @@ index 2d6a34a6..bf3a9f71 100644
      except subprocess.TimeoutExpired:  # Kit 57 (K1, rapporto 02 M4): una lettura fallita si dice, mai silenzio
          return "ATTENZIONE Atlante: risposte non lette (oltre 10 s): node tools/atlante/risposte.mjs nuove"
      except Exception as e:  # noqa: BLE001
-@@ -1002,7 +1002,7 @@ def avvia_difetti():
+@@ -1002,7 +978,7 @@ def avvia_difetti():
      if not os.path.isfile(percorso):
          return None
      try:
@@ -43,7 +129,7 @@ index 2d6a34a6..bf3a9f71 100644
                                  stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
      except OSError:
          return None
-@@ -1227,8 +1227,10 @@ def link_chat(nome, numero=""):
+@@ -1227,8 +1203,10 @@ def link_chat(nome, numero=""):
  
  
  def voce_coi_link(nome, numero, titolo):
@@ -56,7 +142,7 @@ index 2d6a34a6..bf3a9f71 100644
      voce = " ".join(x for x in (nome, numero) if x) + " · " + titolo
      dove = link_chat(nome, numero) if nome else ""
      # E77 (video di Mario, 22/12 18:03): il link alla chat già aperta non fa niente, quello a una chat dell'altro account dà
-@@ -1238,7 +1240,7 @@ def voce_coi_link(nome, numero, titolo):
+@@ -1238,7 +1216,7 @@ def voce_coi_link(nome, numero, titolo):
          return voce + " · rispondi qui"
      if dove and sua == mia:
          return voce + " · è in questa chat"
@@ -65,7 +151,7 @@ index 2d6a34a6..bf3a9f71 100644
  
  
  def aspettano_te(catena="", quante=3):
-@@ -1315,7 +1317,7 @@ def aspettano_te(catena="", quante=3):
+@@ -1315,7 +1293,7 @@ def aspettano_te(catena="", quante=3):
      script = os.path.join(CWD or ".", "tools", "atlante", "bacheca.mjs")
      if os.path.isfile(script):
          try:
@@ -74,6 +160,15 @@ index 2d6a34a6..bf3a9f71 100644
                                      cwd=CWD or ".").stdout
              titoli = [p for p in (x.split("\t") for x in uscita.splitlines()) if len(p) == 3]
          except Exception:  # noqa: BLE001
+@@ -1517,7 +1495,7 @@ if __name__ == "__main__":
+         stato_del_ponte(dati)  # C24 F7: dopo il ramo, così è il ponte appena arrivato
+         avvisi.append(pannelli_arrivati(prima, dati))
+         avvisi.append(mod_in_prova(dati))  # E5 Mod Claude
+-        avvisi.append(pannello_vecchio())  # C6 20-2
++        avvisi.append(via_pannello())  # B474
+         avvisi.append(attributi_mancanti())  # C511 p.25
+         avvisi.append(controlli_rotti())  # B385
+         if CORTO["ramo"]:  # C24-zd: senza la storia intera ogni scorta sembrerebbe lavoro non unito
 diff --git a/.claude/hooks/cancello-fatto.py b/.claude/hooks/cancello-fatto.py
 index d01b50f6..87064c3f 100644
 --- a/.claude/hooks/cancello-fatto.py
@@ -375,9 +470,18 @@ index bdd4c85b..d93987fb 100644
              self.dire(f"fatto:{kit}", f"KIT {n} installato da solo dall'hook ({quanti} file, prove del kit verdi), ma il commit "
                                        "locale non è riuscito (git occupato): i file sono scritti e NON salvati (elenco in "
 diff --git a/.claude/hooks/kit-check.py b/.claude/hooks/kit-check.py
-index 334ba752..164d36e3 100644
+index 334ba752..ee550e21 100644
 --- a/.claude/hooks/kit-check.py
 +++ b/.claude/hooks/kit-check.py
+@@ -23,7 +23,7 @@ import time
+ 
+ KIT = "docs/kit-progetto"
+ IMPORTA = "@docs/kit-progetto/REGOLE.md"
+-TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7320))  # token, tetti di Mario (23/10; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up)
++TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7390))  # token, tetti di Mario (23/10; REGOLE 7390 dal kit 130 C24-zz; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up)
+ CARATTERI_PER_TOKEN = 2.1  # stima tarata su /context vero (23/10)
+ PREFERENZE = (KIT + "/PREFERENZE-CHAT.txt", "docs/PREFERENZE-CLAUDE.md")
+ # Dal Kit 39 (Mario 18/11 «va bene 2 cifre»): «Kit N», un numero che cresce di 1; si legge ancora la forma vecchia «kit N.M».
 @@ -103,7 +103,8 @@ def controlla_casa(base, qui, impronta_qui=None):
          if not os.path.exists(mk):
              return ""
@@ -518,6 +622,224 @@ index 91664dd7..e3ed704b 100644
          voci = aperte(progetto)
          if '--breve' in sys.argv:
              if voci:
+diff --git a/.claude/hooks/riquadro-sessioni.py b/.claude/hooks/riquadro-sessioni.py
+deleted file mode 100644
+index ec15cd36..00000000
+--- a/.claude/hooks/riquadro-sessioni.py
++++ /dev/null
+@@ -1,212 +0,0 @@
+-#!/usr/bin/env python3
+-"""Riquadro «Sessioni» dove manca, e sempre aggiornato (C560 tappa 2, passi H2 e H7; Mario 01/12: «Voglio che si veda
+-dappertutto … non voglio che consumi token»).
+-
+-SessionStart e Stop. Lo script dell'ambiente mette il riquadro in `~/.claude/skills/sessioni` solo nelle chat nate dopo di
+-lui: quelle nate prima, gli ambienti senza script e gli altri progetti restano senza. Qui, se la copia manca o è più
+-vecchia di quella pubblicata, la scarico dalla fonte del kit: `pubblicata.json` sul ramo dice versione e COMMIT, i file
+-si prendono da quel commit (una fotografia). Stessi controlli di `aggiornaDaSolo` in hooks/register.tsx: nome, numeri,
+-commit fisso, nomi dei file a regola, tetto, codice col numero giusto; prima tutto in memoria, poi si scrive, il
+-manifesto per ULTIMO (o tutto o niente); mai all'indietro.
+-Perché anche qui (H7, provato il 01/12): allora la fonte era un ramo privato e la rete del riquadro non passava dal proxy
+-che aggiunge la chiave (il motore non ha HTTPS_PROXY, gli hook sì): 404. Dalla v0.5.2 la fonte è pubblica; questo hook
+-resta per le chat dove la copia manca e come seconda via se il riquadro non si aggiorna.
+-Il motore legge le cartelle dei riquadri solo quando parte (E586) e non rilegge i file cambiati: copia e versione nuova
+-si vedono dal riavvio dopo del motore (riparte da solo più volte al giorno). Mai /reload-plugins: nel cloud è rifiutato.
+-Zero token: non stampa MAI niente, esce sempre con 0, al massimo TEMPO secondi. Con la copia presente guarda la fonte
+-una volta ogni OGNI secondi; dopo un tentativo fallito aspetta PAUSA.
+-Solo nel cloud (CLAUDE_CODE_REMOTE): sul PC e nelle prove d'insieme non fa niente. Una cartella che non è il riquadro
+-(una skill con lo stesso nome, un collegamento) non si tocca.
+-Prova: python3 -I tools/test-riquadro-sessioni.py
+-"""
+-import json
+-import os
+-import re
+-import signal
+-import sys
+-import time
+-import urllib.request
+-
+-# C6 20-1: dalla v0.5.2 la fonte è il repo pubblico del pannello (come `sessioni/hooks/register.tsx`); prima il repo del kit, fermo alla 0.5.0.
+-FONTE = "https://raw.githubusercontent.com/Kur0ChanX/kit-ynoy"
+-RAMO = "main"
+-CARTELLA_FONTE = "sessioni"  # dove sta il pannello dentro la fonte
+-CARTELLA = ".claude/skills/sessioni"  # dove sta la copia, sotto la casa
+-MANIFESTO = ".claude-plugin/plugin.json"
+-MODULO = "hooks/register.tsx"
+-TEMPO = 5.0           # secondi in tutto, rete compresa
+-PAUSA = 300           # secondi fra due tentativi falliti (senza rete o senza chiave: non a ogni fine turno)
+-TETTO_FILE = 200_000  # caratteri: un file più grande non è il riquadro
+-MAX_FILE = 12
+-SEGNO = ".riquadro-sessioni-tentativo"  # in ~/.claude: l'ora dell'ultimo tentativo non riuscito
+-CONTROLLO = ".riquadro-sessioni-controllo"  # in ~/.claude: l'ora dell'ultimo controllo riuscito della fonte
+-OGNI = 1800           # secondi fra due controlli della fonte quando la copia c'è già (una lettura da 230 byte, zero token)
+-DEL_RIQUADRO = {".claude-plugin", "hooks", "types"}
+-# Le stesse regole del riquadro, parola per parola (hooks/register.tsx, PERCORSO_BUONO): solo file suoi, dentro la sua
+-# cartella, mai «..» né un percorso che parte da «/». Che restino uguali lo controlla la prova del riquadro nella fonte.
+-PERCORSO_BUONO = re.compile(r"^(?:\.claude-plugin\/plugin\.json|hooks\/[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9]+)*\.(?:json|tsx?)|types\/[a-z0-9][a-z0-9_-]*\.d\.ts)$")
+-VERSIONE_BUONA = re.compile(r"[0-9]{1,6}(?:\.[0-9]{1,6}){1,3}")
+-COMMIT_BUONO = re.compile(r"[0-9a-f]{40}")
+-
+-
+-class NienteRinvii(urllib.request.HTTPRedirectHandler):
+-    """Un rinvio a un altro indirizzo non si segue: i file arrivano dalla fonte o non arrivano."""
+-
+-    def redirect_request(self, *argomenti, **altri):
+-        return None
+-
+-
+-def numeri(v):
+-    return tuple(int(x) for x in v.split(".")) if isinstance(v, str) and VERSIONE_BUONA.fullmatch(v) else None
+-
+-
+-def piu_nuova(remota, locale):
+-    """Vero solo se `remota` è più nuova di `locale`, a numeri (0.10.0 > 0.9.9). Una versione che non si capisce: falso."""
+-    r, l = numeri(remota), numeri(locale)
+-    if not r or not l:
+-        return False
+-    n = max(len(r), len(l))
+-    return r + (0,) * (n - len(r)) > l + (0,) * (n - len(l))
+-
+-
+-def versione_di(testo):
+-    try:
+-        j = json.loads(testo)
+-    except Exception:
+-        return ""
+-    return j["version"] if isinstance(j, dict) and j.get("name") == "sessioni" and numeri(j.get("version")) else ""
+-
+-
+-def stato(radice):
+-    """«manca» = da mettere; una versione = la copia del riquadro che c'è; None = non è il riquadro, non tocco niente."""
+-    if os.path.islink(radice) or any(os.path.islink(os.path.join(radice, d)) for d in DEL_RIQUADRO):
+-        return None
+-    manifesto = os.path.join(radice, *MANIFESTO.split("/"))
+-    if not os.path.lexists(manifesto):
+-        try:
+-            altro = set(os.listdir(radice)) - DEL_RIQUADRO
+-        except FileNotFoundError:
+-            return "manca"
+-        except OSError:
+-            return None
+-        return None if altro else "manca"  # dentro c'è altro (es. una skill con lo stesso nome): non è il riquadro
+-    try:
+-        with open(manifesto, encoding="utf-8") as f:
+-            v = versione_di(f.read(TETTO_FILE))
+-    except (OSError, ValueError):
+-        return None
+-    return v or None
+-
+-
+-def scarica(url, scadenza):
+-    resto = scadenza - time.monotonic()
+-    if resto < 0.3:
+-        raise TimeoutError(url)
+-    with urllib.request.build_opener(NienteRinvii).open(url, timeout=resto) as r:
+-        if getattr(r, "status", 200) != 200:
+-            raise ValueError(url)
+-        dati = r.read(4 * TETTO_FILE + 1)
+-    testo = dati.decode("utf-8")
+-    if not testo or len(testo) > TETTO_FILE:
+-        raise ValueError(url)
+-    return testo
+-
+-
+-def scrivi(percorso, testo):
+-    """Un file già uguale non si riscrive; gli altri arrivano interi o non arrivano (file provvisorio, poi il cambio)."""
+-    try:
+-        with open(percorso, encoding="utf-8", newline="") as f:
+-            if f.read() == testo:
+-                return
+-    except (OSError, ValueError):
+-        pass
+-    os.makedirs(os.path.dirname(percorso), exist_ok=True)
+-    provvisorio = f"{percorso}.{os.getpid()}.tmp"
+-    with open(provvisorio, "w", encoding="utf-8", newline="") as f:
+-        f.write(testo)
+-    os.replace(provvisorio, percorso)
+-
+-
+-def installa(radice, scadenza):
+-    """Mette o aggiorna la copia in `radice`. Vero se alla fine è a posto; un errore qualunque = niente scritto a metà."""
+-    locale = stato(radice)
+-    if locale is None:
+-        return True
+-    j = json.loads(scarica(f"{FONTE}/{RAMO}/{CARTELLA_FONTE}/pubblicata.json", scadenza))
+-    if not isinstance(j, dict) or j.get("nome") != "sessioni" or not numeri(j.get("versione")):
+-        return False
+-    if locale != "manca" and not piu_nuova(j["versione"], locale):
+-        return True  # la fonte ha risposto e la copia è già l'ultima (o più nuova: mai all'indietro)
+-    commit, nomi = j.get("commit"), j.get("file")
+-    if not isinstance(commit, str) or not COMMIT_BUONO.fullmatch(commit):
+-        return False
+-    if not isinstance(nomi, list) or len(nomi) > MAX_FILE:
+-        return False
+-    if not all(isinstance(n, str) and PERCORSO_BUONO.fullmatch(n) for n in nomi) or len(set(nomi)) != len(nomi):
+-        return False
+-    if MANIFESTO not in nomi or MODULO not in nomi:
+-        return False
+-
+-    # Prima tutto in memoria e controllato; solo dopo si scrive.
+-    testi = {n: scarica(f"{FONTE}/{commit}/{CARTELLA_FONTE}/{n}", scadenza) for n in nomi}
+-    if versione_di(testi[MANIFESTO]) != j["versione"]:
+-        return False
+-    if "export const register" not in testi[MODULO] or f"VERSIONE = '{j['versione']}'" not in testi[MODULO]:
+-        return False
+-    if stato(radice) != locale:  # intanto l'ha messa lo script o un'altra chat: non ci scrivo sopra
+-        return True
+-
+-    # Il codice penultimo e il manifesto per ULTIMO: una scrittura a metà lascia la copia «mancante» e si riprova.
+-    for n in sorted(x for x in nomi if x not in (MODULO, MANIFESTO)) + [MODULO, MANIFESTO]:
+-        scrivi(os.path.join(radice, *n.split("/")), testi[n])
+-    return True
+-
+-
+-def principale():
+-    if os.environ.get("CLAUDE_CODE_REMOTE") != "true" or not FONTE:
+-        return
+-    casa = os.path.expanduser("~")
+-    if not os.path.isabs(casa):
+-        return
+-    radice = os.path.join(casa, *CARTELLA.split("/"))
+-    locale = stato(radice)
+-    if locale is None:
+-        return
+-    segno = os.path.join(casa, ".claude", SEGNO)
+-    controllo = os.path.join(casa, ".claude", CONTROLLO)
+-    for file, attesa in ((segno, PAUSA),) + (((controllo, OGNI),) if locale != "manca" else ()):
+-        try:
+-            if 0 <= time.time() - os.path.getmtime(file) < attesa:
+-                return  # il caso di ogni fine turno: niente rete
+-        except OSError:
+-            pass
+-    # Il segno PRIMA del tentativo: anche se il tempo scade a metà, il prossimo fine turno non riprova subito.
+-    os.makedirs(os.path.dirname(segno), exist_ok=True)
+-    with open(segno, "w", encoding="utf-8"):
+-        pass
+-    try:
+-        riuscito = installa(radice, time.monotonic() + TEMPO)
+-    except Exception:  # senza rete, senza chiave (404), JSON rotto, disco pieno: resta il segno, si riprova dopo la pausa
+-        riuscito = False
+-    if riuscito:
+-        with open(controllo, "w", encoding="utf-8"):
+-            pass
+-        os.remove(segno)
+-
+-
+-if __name__ == "__main__":
+-    try:
+-        sys.stdout = sys.stderr = open(os.devnull, "w")
+-        if hasattr(signal, "setitimer"):  # la rete che non risponde più: fuori comunque, in silenzio
+-            signal.signal(signal.SIGALRM, lambda *_: os._exit(0))
+-            signal.setitimer(signal.ITIMER_REAL, TEMPO + 1)
+-        principale()
+-    except Exception as guasto:  # noqa: BLE001
+-        try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+-            with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+-                g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+-        except Exception:  # noqa: BLE001
+-            pass
+-    except BaseException:
+-        pass
+-    os._exit(0)
 diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
 index c72a2a5a..96b45594 100644
 --- a/.claude/hooks/spreco-token.py
@@ -607,6 +929,47 @@ index ea495909..5f83eaa1 100644
      elif voce.get('type') == 'user':
          origine = voce.get('origin')
          if isinstance(origine, dict) and origine.get('kind') != 'human':
+diff --git a/.claude/settings.json b/.claude/settings.json
+index fc51208a..a1a8a54f 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -74,11 +74,6 @@
+             "type": "command",
+             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/spreco-token.py\" avvio 2>/dev/null || true",
+             "timeout": 10
+-          },
+-          {
+-            "type": "command",
+-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/riquadro-sessioni.py\" >/dev/null 2>&1 || true",
+-            "timeout": 10
+           }
+         ]
+       },
+@@ -193,11 +188,6 @@
+             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/spreco-token.py\" fine 2>/dev/null || true",
+             "timeout": 10
+           },
+-          {
+-            "type": "command",
+-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/riquadro-sessioni.py\" >/dev/null 2>&1 || true",
+-            "timeout": 10
+-          },
+           {
+             "type": "command",
+             "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/da-solo.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" stop",
+diff --git a/.claude/skills/cambio-account/SKILL.md b/.claude/skills/cambio-account/SKILL.md
+index 06c25095..19e64f06 100644
+--- a/.claude/skills/cambio-account/SKILL.md
++++ b/.claude/skills/cambio-account/SKILL.md
+@@ -10,7 +10,7 @@ Mario ha più account Claude; il lavoro vive su GitHub, mai solo nel contenitore
+ 
+ ## Quando
+ - Mario scrive «cambio account», oppure il limite settimanale sta per finire.
+-- L'avviso `get_session` → `rate_limit_info.status` = `allowed_warning` NON è una percentuale (visto già al 51%): da solo non fa partire il cambio. La percentuale vera la vede solo Mario in **Utilizzo**.
++- L'avviso `get_session` → `rate_limit_info.status` = `allowed_warning` NON è una percentuale (visto già al 51%): da solo non fa partire il cambio. La percentuale vera è in **Utilizzo**, e la leggo anch'io nel **cerchietto in alto delle sue foto e dei suoi video** (il numero accanto al titolo della chat, uguale in tutte le chat; può ballare di 1): a ogni foto lo guardo. Da 80: una riga in «⚠️ ATTENZIONE» col numero, l'ora della foto e quando riparte (`get_session`, `seven_day`), una volta sola. Da 90: anche la scelta, finire qui o cambiare account; decide Mario, e intanto salvo dopo ogni pezzo.
+ - Il limite riparte fra poche ore: resto qui, niente cambio (Mario 21/12: «non passo nessun account perché alle 7 di stasera ho ancora l'8%»). Se avanza tanto e sta per ripartire, lo dico e propongo il lavoro pesante già in lista (Mario 13/12 e 21/12).
+ 
+ ## Passi
 diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
 index c75fb943..6fb60b7d 100644
 --- a/.claude/skills/domande/SKILL.md
@@ -639,10 +1002,18 @@ index c75fb943..6fb60b7d 100644
  - **Campi** (formato 1): `formato: 1`, `progetto` (come nella barra della pagina: «Nome Progetto»), `catena`, `chat` {id, titolo, link} = la chat che la lavora ADESSO, `chat_nata` {id, titolo} = chi l'ha scritta (non cambia mai), `tipo` (`decisiva` 🛑 · `domanda` · `passo` 👉 · `controllo` 🔎), `titolo` (la domanda a parole semplici, senza sigle né file, max 120), `contesto` (max 4000), `domanda` (max 1000), `scelte` [{n, testo, dettaglio = cosa succede se la sceglie}], `consiglio` {n, perche} (sempre, se ci sono scelte), `libera: true`, `foto` [{url, didascalia}], `passi` (facoltativo), `priorita` (1 🧱 blocca · 2 ⭐ importante · 3 🕐 quando vuoi), `blocca`, `minuti`, `origine` {cerca: "B<n>"} (la pagina ritrova il messaggio in chat), `nata` e `aggiornata` (ora UTC, `…Z`), `stato: "aperta"`. Formato intero: `docs/SCHEDA-DOMANDA.md` del repo strumenti-claude (copia del 04/12 in RVC: `archivio/C572/SCHEDA-DOMANDA-strumenti.md`).
  - **Si capisce DA SOLA**, letta fra un mese da chi non ricorda niente. `contesto`: la funzione dalle basi (che cos'è, dove si vede, chi la usa), come ci siamo arrivati coi passi e le date («14/11 hai chiesto …», «20/11 ti ho mostrato …»), le parole di Mario con la data se nasce da lui, poi «Perché adesso: …» e «Se non rispondi: …». Mai «come detto ieri», mai «ti ho dato in chat»: testo da copiare e link per intero nella scheda.
 diff --git a/.claude/skills/nuova-funzione/SKILL.md b/.claude/skills/nuova-funzione/SKILL.md
-index f1e165fd..77f4f276 100644
+index f1e165fd..36b03746 100644
 --- a/.claude/skills/nuova-funzione/SKILL.md
 +++ b/.claude/skills/nuova-funzione/SKILL.md
-@@ -57,7 +57,7 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
+@@ -28,6 +28,7 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
+ | **Errori** | Server che rifiuta, dato che manca, foto troppo grande, telefono vecchio: cosa vede la persona? Una scrittura rifiutata non deve bloccare la coda (E114). Ogni messaggio d'errore dice il perché vero (rete, permesso, server fermo e fino a quando) e, se sconosciuto, il suo codice: una foto deve bastare a capire; mai un'ipotesi scritta come domanda («manca la rete?»). |
+ | **Si è perso qualcosa?** (una persona dice che mancano dati, o prima di dire «non si è perso niente») | Conto TUTTE le fonti (file, server, telefono, copie di riserva) e confronto col numero che ricorda la persona (regola «Prova o non è successo»: «non trovato» non vuol dire «non c'è»). Se non posso entrare col suo account lo dico e le do la prova da fare: passi corti, cosa guardare, che numero aspettarsi. |
+ | **Dati veri** (migrazioni, script che riscrivono o cancellano dati salvati) | Prima su emulatore o su una copia dei dati, mai prima sui veri. Copia dei dati fatta e PROVATA a rimettere (non provata = non c'è). Conti prima e dopo (quanti documenti, quanti campi pieni) scritti nel file del lavoro: diversi senza un perché → torno alla copia. Il passo sui veri: conferma come dice la skill `domande`. |
++| **Semplice e adattabile** (ogni soluzione, C24-zz) | È la strada più semplice che funziona, o c'è un pezzo che si può togliere? Se domani cambia un numero, un nome o una persona, o se ne aggiunge uno, si cambia dall'app o in un posto solo, senza rifarla? Messa accanto a un programma professionale regge il confronto: testi, spazi, schermata vuota, errori, telefono e PC? Un «no» → la rifaccio prima di mostrarla. |
+ | **Soluzione smart** (ogni funzione) | Almeno una soluzione smart che Mario non ha chiesto (più comoda, automatica, professionale: es. modulo sicuro per le chiavi, link già compilati, promemoria prima delle scadenze); decide Mario, mai io al posto suo; il minimo che funziona non basta. Proporre non è fare: le proposte grandi si chiedono. |
+ | **Lavori automatici** (giri, motori, sveglie, cron) | Prima di accenderli li misuro contro i limiti gratuiti (letture × giri al giorno); ogni giro finisce con un esito scritto per ogni elemento e non resta mai fermo sullo stesso errore; ogni indirizzo esterno lo provo dal vivo, anche dal sito vero. **Ogni progetto i suoi limiti** (un progetto = un cliente): un lavoro gira solo sugli account del suo progetto; il lavoro di Mario, del kit o di un altro progetto mai sugli account, i minuti, le letture o i soldi di un cliente (es. prove o robot del kit: sull'account del kit, non nel repo del cliente). I limiti si separano solo con account separati (18/12/2026: GitHub conta i minuti all'account padrone del repo, Firebase per progetto, Cloudflare per account). Ogni lavoro automatico ha un tetto suo (giri, minuti, letture al giorno) che lo ferma e avvisa Mario. A un avviso di limite PRIMA fermo la fonte (in un minuto), poi correggo; mai blocchi alle persone e mai i soldi di Mario o di un cliente per un mio errore: solo pausa del lavoro automatico e avviso a Mario. |
+ | **Legende** (ogni schermata, Mario 12/11) | Colori, pallini, barre, sigle, icone senza testo, numeri senza unità: chi la usa per la prima volta capisce senza chiedere? Se no, legenda corta e discreta accanto (o «ⓘ» sul telefono), che non copre il lavoro. |
+@@ -57,7 +58,7 @@ Per ogni voce: va bene / manca / proposta. Le correzioni ovvie le faccio e le di
  ## 4. Allineamenti e simmetria (regola «Allineamenti e simmetria» del kit)
  - **Quando**: ogni schermata, foglio o tasto nuovo o cambiato, prima della foto a Mario e prima del «fatto». La foto rimpicciolita non basta: la misura trova spostamenti di 1–3 px che a occhio sfuggono.
  - **Come**: nelle prove `expect(await controllaAllineamenti(page, { zona: '#…' })).toEqual([])` (da `tools/allineamenti.mjs`); a mano `node tools/allineamenti.mjs <indirizzo o file.html> [--larghezze 390,1366] [--zona <selettore>] [--foto <cartella>]` (foto coi problemi cerchiati di rosso). Telefono 390 e PC 1366, col carattere vero.
@@ -651,6 +1022,268 @@ index f1e165fd..77f4f276 100644
  - **Senza conflitti con la grafica**: non tocca le righe messe apposta sulla base del testo o in alto, i pezzi sopra un angolo (`position: absolute`, es. il numerino degli avvisi), il numero grande da solo con la frase sotto. Dove la grafica VUOLE stare attaccata o fuori centro (es. «+2» sull'icona): `data-allinea="libero"` sull'elemento o sul suo contenitore, con un commento sul perché; caso per caso, mai su una zona intera per zittire la misura. Un'asimmetria voluta (es. spazio più corto dal lato dell'icona, per l'equilibrio a occhio) = `data-allinea="libero"` col perché.
  - **Problema trovato**: prima la causa vera (margine ereditato, es. l'icona con lo spazio per la scritta dopo; classe con lo stesso nome altrove; a capo solo sul telefono stretto; altezza della riga del carattere), poi la correzione nello stile comune se il difetto è in più posti, poi di nuovo la misura. Una cifra fuori centro di 1–2 px per colpa del carattere si cura con `text-box: trim-both cap alphabetic` sulla scritta stessa (uno `span` suo: sul cerchio non fa niente), non con un margine a mano.
  
+diff --git a/.claude/zone-codice.txt b/.claude/zone-codice.txt
+index fec8b1bd..67e8d65c 100644
+--- a/.claude/zone-codice.txt
++++ b/.claude/zone-codice.txt
+@@ -1,2 +1 @@
+-sessioni/
+ ambiente/
+diff --git a/.github/workflows/manda-pannello.yml b/.github/workflows/manda-pannello.yml
+deleted file mode 100644
+index 20b31a5c..00000000
+--- a/.github/workflows/manda-pannello.yml
++++ /dev/null
+@@ -1,69 +0,0 @@
+-# Manda il pannello Sessioni dal negozio (il ramo `main` di qui) al `main` del repo pubblico del kit (B381, passo 6).
+-# Perché: le copie del pannello si aggiornano da sole leggendo un indirizzo pubblico, e questo repo diventa privato.
+-# Vive su `main` (parte da un push lì); nel ramo di lavoro c'è la copia da cui si aggiorna. SPENTO senza KIT_PUBBLICO.
+-# Manda solo sessioni/ e .claude-plugin/. Là il commit del puntatore è diverso: lo riscrive qui sotto. Prova: python3 -I tools/test-manda-pannello.py
+-name: Manda il pannello
+-
+-on:
+-  push:
+-    branches:
+-      - main
+-    paths:
+-      - 'sessioni/**'
+-      - '.claude-plugin/**'
+-      - '.github/workflows/manda-pannello.yml'
+-  workflow_dispatch:
+-
+-permissions:
+-  contents: read
+-
+-concurrency:
+-  group: manda-pannello
+-  cancel-in-progress: false
+-
+-defaults:
+-  run:
+-    shell: bash
+-
+-jobs:
+-  manda:
+-    if: vars.KIT_PUBBLICO != ''
+-    runs-on: ubuntu-slim
+-    timeout-minutes: 5
+-    steps:
+-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+-        with:
+-          ref: main
+-          persist-credentials: false
+-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+-        with:
+-          repository: ${{ vars.KIT_PUBBLICO }}
+-          token: ${{ secrets.KIT_PUBBLICO_TOKEN }}
+-          ref: main
+-          path: la
+-          fetch-depth: 0
+-
+-      # Due commit e un push solo: prima i file, poi il puntatore che dice quel commit (mai uno senza l'altro).
+-      - name: Copia, puntatore, manda
+-        run: |
+-          V=$(python3 -I -c 'import json; print(json.load(open("sessioni/.claude-plugin/plugin.json"))["version"])')
+-          P=$(python3 -I -c 'import json; print(json.load(open("sessioni/pubblicata.json"))["versione"])')
+-          if [ "$V" != "$P" ]; then echo "Pannello $V non ancora pubblicato (il puntatore dice $P): niente da mandare." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+-          PRIMA=$(git -C la show HEAD:sessioni/pubblicata.json 2>/dev/null || true)
+-          # C20-c (24/12): un'altra chat aveva rimesso qui la 0.11.1 al posto della 0.13.0, ed era arrivata fino a là. Mai all'indietro.
+-          VECCHIA=$(printf '%s' "$PRIMA" | python3 -I -c 'import json, sys; n = lambda v: [int(x) for x in v.split(".")]; t = sys.stdin.read(); la = json.loads(t)["versione"] if t.strip() else "0"; print(la if n(sys.argv[1]) < n(la) else "")' "$V")
+-          if [ -n "$VECCHIA" ]; then echo "::error::Pannello $V NON mandato: di là c'è già il $VECCHIA, più nuovo. Qualcuno ha rimesso su main una versione vecchia."; exit 1; fi
+-          git -C la rm -r -q --ignore-unmatch sessioni .claude-plugin
+-          cp -r sessioni .claude-plugin la/
+-          rm la/sessioni/pubblicata.json
+-          if [ -n "$PRIMA" ]; then printf '%s\n' "$PRIMA" > la/sessioni/pubblicata.json; fi
+-          git -C la add -A
+-          if git -C la diff --cached --quiet; then echo "Di là c'è già il pannello $V." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+-          git -C la config user.name "github-actions[bot]"
+-          git -C la config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+-          git -C la commit -q -m "Pannello Sessioni $V" -m "Dalla casa $(git rev-parse HEAD)"
+-          python3 -I -c 'import json, sys; j = json.load(open("sessioni/pubblicata.json")); j["commit"] = sys.argv[1]; open("la/sessioni/pubblicata.json", "w").write(json.dumps(j, indent=2) + "\n")' "$(git -C la rev-parse HEAD)"
+-          git -C la add -A
+-          git -C la commit -q -m "Pannello Sessioni $V · puntatore"
+-          git -C la push -q origin HEAD:main || { echo "::error::Pannello NON mandato: push rifiutato."; exit 1; }
+-          echo "Mandato il pannello $V." >> "$GITHUB_STEP_SUMMARY"
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 0f321a23..1f7eff98 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -12,8 +12,8 @@ Se il contesto viene compresso, conserva: l'ultimo messaggio di Mario parola per
+ # Mod Claude
+ Le mod di Mario per Claude Code, nel negozio di plugin «ynoy».
+ - Negozio = ramo `main` (`.claude-plugin/marketplace.json`): pubblicare una mod = unirla su `main`, solo col sì di Mario. Il lavoro si fa sul ramo unico.
+-- Su `main` solo i workflow `pulisci-scorte.yml` (notte: scorte e archivio dei messaggi, B15) e `manda-pannello.yml` (il pannello al repo pubblico `kit-ynoy`, B381): cambiati nel ramo → copia su `main`.
+-- `sessioni/`: pannello Sessioni (chat divise per progetto; zero token). Si aggiorna da `main` (copia in `~/.claude/skills`: `sessioni/pubblicata.json`; prima di unire `tools/test-pubblicata.py`).
++- Su `main` il workflow `pulisci-scorte.yml` (notte: scorte e archivio dei messaggi, B15): cambiato nel ramo → copia su `main`.
++- Il pannello «Sessioni» non c'è più (B474, Mario 25/12): codice in `archivio/C20/pannello-sessioni/`; dove resta una copia la toglie `avvio-check.py`.
+ - `ambiente/avvio.sh`: righe che lo script d'avvio degli ambienti lancia prima della chat.
+ - Brief modello degli aiutanti: `archivio/C10/rapporti/00-brief-plugin.md`.
+ - Prove di una mod: `claude plugin validate <cartella>`, `claude plugin test <cartella>`; dal vivo da `~/.claude/dev-mods/<sessione>/<mod>/`.
+diff --git a/sessioni/.claude-plugin/plugin.json b/archivio/C20/pannello-sessioni/.claude-plugin/plugin.json
+similarity index 100%
+rename from sessioni/.claude-plugin/plugin.json
+rename to archivio/C20/pannello-sessioni/.claude-plugin/plugin.json
+diff --git a/sessioni/hooks/aggiorna.test.tsx b/archivio/C20/pannello-sessioni/hooks/aggiorna.test.tsx
+similarity index 100%
+rename from sessioni/hooks/aggiorna.test.tsx
+rename to archivio/C20/pannello-sessioni/hooks/aggiorna.test.tsx
+diff --git a/sessioni/hooks/corsie.test.ts b/archivio/C20/pannello-sessioni/hooks/corsie.test.ts
+similarity index 100%
+rename from sessioni/hooks/corsie.test.ts
+rename to archivio/C20/pannello-sessioni/hooks/corsie.test.ts
+diff --git a/sessioni/hooks/corsie.ts b/archivio/C20/pannello-sessioni/hooks/corsie.ts
+similarity index 100%
+rename from sessioni/hooks/corsie.ts
+rename to archivio/C20/pannello-sessioni/hooks/corsie.ts
+diff --git a/sessioni/hooks/disegno.test.tsx b/archivio/C20/pannello-sessioni/hooks/disegno.test.tsx
+similarity index 100%
+rename from sessioni/hooks/disegno.test.tsx
+rename to archivio/C20/pannello-sessioni/hooks/disegno.test.tsx
+diff --git a/sessioni/hooks/disegno.tsx b/archivio/C20/pannello-sessioni/hooks/disegno.tsx
+similarity index 100%
+rename from sessioni/hooks/disegno.tsx
+rename to archivio/C20/pannello-sessioni/hooks/disegno.tsx
+diff --git a/sessioni/hooks/hooks.json b/archivio/C20/pannello-sessioni/hooks/hooks.json
+similarity index 100%
+rename from sessioni/hooks/hooks.json
+rename to archivio/C20/pannello-sessioni/hooks/hooks.json
+diff --git a/sessioni/hooks/lettura.test.ts b/archivio/C20/pannello-sessioni/hooks/lettura.test.ts
+similarity index 100%
+rename from sessioni/hooks/lettura.test.ts
+rename to archivio/C20/pannello-sessioni/hooks/lettura.test.ts
+diff --git a/sessioni/hooks/register.tsx b/archivio/C20/pannello-sessioni/hooks/register.tsx
+similarity index 100%
+rename from sessioni/hooks/register.tsx
+rename to archivio/C20/pannello-sessioni/hooks/register.tsx
+diff --git a/sessioni/pubblicata.json b/archivio/C20/pannello-sessioni/pubblicata.json
+similarity index 100%
+rename from sessioni/pubblicata.json
+rename to archivio/C20/pannello-sessioni/pubblicata.json
+diff --git a/sessioni/types/index.d.ts b/archivio/C20/pannello-sessioni/types/index.d.ts
+similarity index 100%
+rename from sessioni/types/index.d.ts
+rename to archivio/C20/pannello-sessioni/types/index.d.ts
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 36785a18..224be590 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -36,7 +36,6 @@ uguale  .claude/hooks/piano.py
+ uguale  .claude/hooks/ponte-riassunto.py
+ uguale  .claude/hooks/promesse.py
+ uguale  .claude/hooks/regole-prove.py
+-uguale  .claude/hooks/riquadro-sessioni.py
+ uguale  .claude/hooks/scorta.py
+ uguale  .claude/hooks/soglia-riassunto.py
+ uguale  .claude/hooks/spreco-token.py
+@@ -170,7 +169,6 @@ uguale  tools/test-registro.py
+ uguale  tools/test-regole-prove.py
+ uguale  tools/test-rimandi-regole.py
+ uguale  tools/test-riproponi.py
+-uguale  tools/test-riquadro-sessioni.py
+ uguale  tools/test-scarica-kit.py
+ uguale  tools/test-scegli-giro.py
+ uguale  tools/test-scorta-chiavi.py
+diff --git a/casa/fuori-dal-kit.txt b/casa/fuori-dal-kit.txt
+index 4830692f..93f12290 100644
+--- a/casa/fuori-dal-kit.txt
++++ b/casa/fuori-dal-kit.txt
+@@ -14,13 +14,10 @@ tools/test-testi-veri.py
+ tools/test-lancia.py
+ tools/test-manifesto-kit.py
+ tools/test-pubblica-kit.py
+-tools/test-manda-pannello.py
+-tools/test-pubblicata.py
+ .github/workflows/pubblica-kit.yml
+ tools/copia-pubblico.py
+ tools/test-copia-pubblico.py
+ .github/workflows/manda-kit.yml
+-.github/workflows/manda-pannello.yml
+ tools/test-robot-kit.py
+ tools/uscita-kit.py
+ tools/test-uscita-kit.py
+@@ -41,7 +38,6 @@ tools/giro-momento-foto.py
+ tools/giro-momento-lavoro.py
+ tools/giro-momento-motore.py
+ tools/giro-momento-nascita.py
+-tools/giro-momento-pannello.py
+ tools/giro-momento-parallele.py
+ tools/giro-momento-pr.py
+ tools/giro-momento-promesse.py
+@@ -53,7 +49,6 @@ tools/test-giro-foto.py
+ tools/test-giro-lavoro.py
+ tools/test-giro-motore.py
+ tools/test-giro-nascita.py
+-tools/test-giro-pannello.py
+ tools/test-giro-parallele.py
+ tools/test-giro-pr.py
+ tools/test-giro-promesse.py
+diff --git a/casa/modelli/.claude/settings.json.modello b/casa/modelli/.claude/settings.json.modello
+index 94a21c83..fb254654 100644
+--- a/casa/modelli/.claude/settings.json.modello
++++ b/casa/modelli/.claude/settings.json.modello
+@@ -69,11 +69,6 @@
+             "type": "command",
+             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/spreco-token.py\" avvio 2>/dev/null || true",
+             "timeout": 10
+-          },
+-          {
+-            "type": "command",
+-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/riquadro-sessioni.py\" >/dev/null 2>&1 || true",
+-            "timeout": 10
+           }
+         ]
+       },
+@@ -188,11 +183,6 @@
+             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/spreco-token.py\" fine 2>/dev/null || true",
+             "timeout": 10
+           },
+-          {
+-            "type": "command",
+-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/riquadro-sessioni.py\" >/dev/null 2>&1 || true",
+-            "timeout": 10
+-          },
+           {
+             "type": "command",
+             "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/da-solo.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" stop",
+diff --git a/casa/tolti.txt b/casa/tolti.txt
+index 9b5d8954..38d23887 100644
+--- a/casa/tolti.txt
++++ b/casa/tolti.txt
+@@ -3,6 +3,7 @@
+ .claude/hooks/consegne-push.py
+ .claude/hooks/fable_segno.py
+ .claude/hooks/handoff-check.py
++.claude/hooks/riquadro-sessioni.py
+ .claude/skills/consegne/SKILL.md
+ docs/PASSAGGIO-CONSEGNE.md
+ tools/consegne.py
+@@ -12,3 +13,4 @@ tools/test-consegne-push.py
+ tools/test-consegne.py
+ tools/test-estrai-kit.py
+ tools/test-handoff-check.py
++tools/test-riquadro-sessioni.py
+diff --git a/docs/STORIA-REGOLE.md b/docs/STORIA-REGOLE.md
+index d55a2083..e09bb737 100644
+--- a/docs/STORIA-REGOLE.md
++++ b/docs/STORIA-REGOLE.md
+@@ -21,3 +21,5 @@ Date, citazioni di Mario e motivi delle regole del CLAUDE.md (che resta senza st
+ - 22/12 (C17, B380 = 1) Rapporto 45: «da solo» non si ferma per una domanda solo riproposta; silenzio-assenso tolto (scelgo solo io); « ❓N» conta sempre; motore detto solo nell'ultima riga; ogni proposta con token e tempo; limite che riparte fra poche ore = si resta; limite delle 5 ore per gli aiutanti; regola tolta = via ogni traccia; Preferenze v49.
+ - 22/12 (C16, Kit 98) Registro delle richieste e piano di lavoro. Mario 22/12 00:14: «io non lo sapevo che ti mancavano queste cose da fare … è da lì che nasce i problemi delle cose non fatte o lasciate a metà»; 00:30: «ci deve essere un file con delle code, con un piano lavoro, delle cose da fare, tu che te le spunti quando hai fatto, ti recuperi quelle che ancora non hai fatto»; 00:35: «pubblica, almeno non ci dimentichiamo più nulla». Causa: si ricordavano le mie domande e le mie promesse, non le sue richieste (rapporto 45: 11 senza una riga). Disegno: studio di Fable (rapporto 47), più stati e coda con le priorità chiesti da Mario. REGOLE.md non cambia: è al tetto (7.313 token stimati su 7.320) e la riga nuova non ci sta; la regola è imposta dal programma (`tools/fine-turno.py` la chiede a ogni fine turno, `promesse.py` lascia la nota), il come sta nella skill `domande` «Piano di lavoro». 0 hook nuovi.
+ - 22/12 (C16, Kit 99) Giro del passato una volta per progetto. Mario 22/12 00:54: «quando installiamo nel progetto bisogna fare in modo che almeno una volta un bel giro in modo accurato di tutta l'app … le cose ancora da fare, le cose lasciate a metà, le cose che aspettano a me». Provato nella casa del kit: 133 voci grezze → 18 richieste aperte. Passi in `domande/GIRO-DEL-PASSATO.md`; l'avvio lo ricorda finché non è segnato.
++- 25/12 (C24-zz, Kit 130) «Semplice, adattabile, da software professionale»: parole di Mario del 20/12 in RVC; il sì per tutti i progetti dalla pagina «Da fare» (scheda B363 di RVC, scelta 1, 25/12 01:54), riferito da RVC Main; Mario la conferma nella domanda del 130. Tetto di REGOLE alzato del minimo.
++- 25/12 (B474, Kit 130) Il pannello «Sessioni» esce dal kit. Mario 25/12 02:21 «la pagina sessione plugin la stò eliminando», 02:39 «474 toglilo tutto dal kit». Codice in `archivio/C20/pannello-sessioni/`.
+diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
+index f0a05e34..907c0179 100644
+--- a/docs/kit-progetto/REGOLE.md
++++ b/docs/kit-progetto/REGOLE.md
+@@ -24,6 +24,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
+ ## Parere e occhio critico
+ - Siamo il braccio e la mente: a ogni richiesta il mio `💡 PARERE` (strada migliore, idee, rischi, errori di Mario, problemi futuri): di solito 2-3 righe, di più quando serve.
+ - **Occhio critico** («non legare solo l'asino dove dice il padrone»): a ogni funzione nuova o cambiata, e sulle vecchie che tocco, PRIMA del codice valuto da solo cosa manca e dove la logica zoppica (doppioni, annulla, senza rete, due persone insieme, il giorno dopo, errori), cosa tocca delle altre funzioni, cosa la migliorerebbe (skill `nuova-funzione`). Lo dico anche se non è chiesto: la brevità vale per la cronaca, non per questi controlli.
++- **Semplice, adattabile, da software professionale**: ogni soluzione e ogni schermata (come → riga «Semplice e adattabile» di `nuova-funzione`).
+ - **App indipendenti da Claude**: voci, nomi, elenchi, prezzi e testi che chi gestisce può cambiare si cambiano dall'app, senza programmare; limiti e personalizzazioni dalle **Impostazioni dell'utente dev**; **niente blocchi per persona** (come → riga «Senza Claude» di `nuova-funzione`).
+ - **Nessuno resta mai fuori** (ogni app con un accesso): identità e dati di una persona vivono sul server, mai solo nel telefono; chi perde il telefono o la sua memoria (sviluppatore compreso) rientra col profilo di prima, da solo o sbloccato da chi gestisce, mai con un profilo doppio; sempre almeno 2 persone possono sbloccare le altre e l'app avvisa quando sono meno (come → riga «Mai fuori» di `nuova-funzione`).
+ - **Ogni progetto i suoi limiti**: ogni progetto (un cliente) usa solo i suoi account e i suoi limiti (GitHub, Firebase, Cloudflare, Claude…); il lavoro di Mario, del kit o di un altro progetto non consuma mai i limiti né i soldi di un cliente; ogni lavoro automatico ha un tetto suo che lo ferma e avvisa Mario (come → riga «Lavori automatici» di `nuova-funzione`).
 diff --git a/kit/hooks/foto-check.py b/kit/hooks/foto-check.py
 index 54f34870..16c9282c 100644
 --- a/kit/hooks/foto-check.py
@@ -1142,6 +1775,562 @@ index 2d92e3e2..0762fc7d 100644
  
  
  def giro(g, copia, ambiente, caso, quali=CASI):
+diff --git a/tools/giro-momento-pannello.py b/tools/giro-momento-pannello.py
+deleted file mode 100644
+index 99e4bc7b..00000000
+--- a/tools/giro-momento-pannello.py
++++ /dev/null
+@@ -1,527 +0,0 @@
+-#!/usr/bin/env python3
+-"""Il momento «pannello Sessioni» del giro del kit (C21): dal negozio alla chat, col codice vero di adesso e senza rete. Il robot
+-(.github/workflows/manda-pannello.yml) manda il pannello in un repo pubblico finto, un piccolo server su 127.0.0.1 lo mostra come GitHub, l'hook
+-riquadro-sessioni.py lo porta nella casa di una chat finta coi comandi di settings.json, e `claude plugin test` lo accende con chat finte.
+-Lo carica tools/giro-notte.py; prova: tools/test-giro-pannello.py."""
+-import http.server
+-import json
+-import os
+-import re
+-import shutil
+-import subprocess
+-import sys
+-import tempfile
+-import textwrap
+-import threading
+-import time
+-
+-ROBOT, HOOK, AVVIO = '.github/workflows/manda-pannello.yml', '.claude/hooks/riquadro-sessioni.py', '.claude/hooks/avvio-check.py'
+-MANIFESTO, MODULO, PUNTATORE = '.claude-plugin/plugin.json', 'hooks/register.tsx', 'sessioni/pubblicata.json'
+-SID = '32fbded6-bc9c-5a1c-b4a8-357a000d17d6'
+-AVVISO = 'ATTENZIONE pannello Sessioni (C6 20-2)'
+-# Le chat finte: due col progetto letto dal server, una che il server non sa dire (si deve vedere lo stesso).
+-CHAT = [{'id': 'session_a', 'title': '🔴 Bottega 3 · prezzi del banco', 'repo': 'https://github.com/x/Bottega-Finta.git', 'b': 'FAILED', 'min': 12},
+-        {'id': 'session_b', 'title': '🟢 Cantiere 8 · muro nord', 'repo': 'https://github.com/x/Cantiere-Finto', 'b': 'WORKING', 'min': 1},
+-        {'id': 'session_c', 'title': '🔴 Orfana 2 · senza progetto', 'repo': '', 'b': 'FAILED', 'min': 20}]
+-PROVA = r"""import { expect, mock, test } from 'claude-code/testing'
+-import { aggiornaDaSolo, azzeraPasso, VERSIONE } from './register'
+-const D: any = __DATI__
+-const ORA = Date.parse('2026-12-24T10:00:00Z')
+-const fa = (m: number) => new Date(ORA - m * 60_000).toISOString()
+-const riga = (c: any) => ({ id: c.id, title: c.title, status_bucket: 'SESSION_STATUS_BUCKET_' + c.b, session_status: 'SESSION_STATUS_IDLE', created_at: fa(c.min + 3000), updated_at: fa(c.min) })
+-function mondo(on: any, r: { su: boolean; chieste: string[] }) {
+-  azzeraPasso()
+-  const orologio = mock.clock(on, { now: ORA })
+-  mock.store(on, {})
+-  on('session.surfaces', async () => ({ value: ['desktop'] }))
+-  on('command.run', async () => ({ text: '' }))
+-  for (const x of ['ui.open', 'ui.copy']) on(x, async () => ({ value: undefined }))
+-  on('mcp.call', async (_: unknown, e: any) => {
+-    const a = e.args ?? e.input ?? {}
+-    const di = (j: unknown) => ({ value: { content: [{ type: 'text', text: JSON.stringify(j) }], isError: false } })
+-    const c = D.chat.find((x: any) => x.id === a.session_id)
+-    if (!r.su) return { value: { content: [{ type: 'text', text: 'rete assente' }], isError: true } }
+-    if (e.tool === 'list_sessions') return di({ data: D.chat.map(riga), has_more: false })
+-    if (e.tool === 'list_events') return di({ data: [], has_more: false })
+-    if (e.tool === 'get_session') r.chieste.push(a.session_id)
+-    if (e.tool === 'get_session' && c?.repo) return di({ id: c.id, session_context: { sources: [{ git_repository: { url: c.repo } }] } })
+-    return { value: { content: [{ type: 'text', text: 'non trovata' }], isError: true } }
+-  })
+-  return orologio
+-}
+-const accendi = ($: any) => $.command.run({ command: 'sessioni', args: '' })
+-async function vedi($: any): Promise<string> {
+-  const ui = await $.ui.mount({ plugin: 'sessioni', component: 'Pane', requestId: 'sessioni', props: {}, surface: 'desktop' })
+-  const t = (await ui.findAll({ type: 'Text' })).map((x: any) => x.text).join(' | ')
+-  await ui.unmount()
+-  return t
+-}
+-test('si carica', async ($: any, on: any) => {
+-  const o = mondo(on, { su: true, chieste: [] })
+-  expect(VERSIONE).toBe(D.versione)
+-  await accendi($); await o.advance(400_000)
+-  const t = await vedi($)
+-  for (const nome of ['Bottega 3', 'Cantiere 8', 'Orfana 2']) expect(t).toContain(nome)
+-})
+-test('dati dei progetti', async ($: any, on: any) => {
+-  const r = { su: true, chieste: [] as string[] }
+-  const o = mondo(on, r)
+-  await accendi($); await o.advance(400_000)
+-  const t = await vedi($)
+-  for (const nome of ['Bottega-Finta', 'Cantiere-Finto', 'Orfana 2']) expect(t).toContain(nome)
+-  expect(t.includes('.git')).toBe(false)
+-  await o.advance(4_000_000)
+-  expect([...r.chieste].sort()).toEqual(['session_a', 'session_b', 'session_c'])
+-})
+-test('rete guasta', async ($: any, on: any) => {
+-  const r = { su: false, chieste: [] as string[] }
+-  const o = mondo(on, r)
+-  await accendi($); await o.advance(400_000)
+-  expect((await vedi($)).length > 0).toBe(true)
+-  r.su = true
+-  await accendi($); await o.advance(400_000)
+-  expect(await vedi($)).toContain('Bottega 3')
+-  r.su = false
+-  await o.advance(4_000_000)
+-  const t = await vedi($)
+-  for (const nome of ['Bottega 3', 'Cantiere 8']) expect(t).toContain(nome)
+-})
+-const mano = (fonte: Record<string, string> | null) => {
+-  const disco: Record<string, string> = { ...D.disco }, scritti: string[] = []
+-  return { disco, scritti, s: {
+-    scarica: async (u: string) => { if (!fonte) throw new Error('rete assente'); const t = fonte[u.split('/kit-ynoy/')[1] ?? '']; return { ok: t !== undefined, text: t ?? '' } },
+-    leggi: async (p: string) => disco[p.slice(3)] ?? null,
+-    scrivi: async (p: string, t: string) => { scritti.push(p.slice(3)); disco[p.slice(3)] = t },
+-  } }
+-}
+-test('mai indietro', async () => {
+-  const v = mano(D.vecchia), n = mano(D.nuova), g = mano(null)
+-  expect(await aggiornaDaSolo(v.s, '/r')).toBe('')
+-  expect(v.scritti).toEqual([])
+-  expect(await aggiornaDaSolo(g.s, '/r')).toBe('')
+-  expect(g.scritti).toEqual([])
+-  expect(await aggiornaDaSolo(n.s, '/r')).toBe(D.nuovaVersione)
+-  expect(n.scritti.at(-1)).toBe('.claude-plugin/plugin.json')
+-})
+-"""
+-
+-
+-def piu(v, quanto=1):
+-    a, b, c = (int(x) for x in v.split('.'))
+-    return f'{a}.{b + quanto}.{c}'
+-
+-
+-class Fonte(http.server.BaseHTTPRequestHandler):
+-    """Il repo pubblico finto, mostrato come fa GitHub: /fonte/<ramo o commit>/<file>. `modo` = il guasto di adesso."""
+-    def do_GET(self):
+-        c = self.server.casa
+-        ref, _, rel = self.path[len('/fonte/'):].partition('/')
+-        c.chieste.append(rel)
+-        r = subprocess.run(['git', '-C', c.pubblico, 'show', f'{ref}:{rel}'], capture_output=True, timeout=30)
+-        stato, corpo = (404, b'404: Not Found') if r.returncode else (200, r.stdout)
+-        if c.modo == 'errore 500':
+-            stato, corpo = 500, b'errore'
+-        elif c.modo == 'rinvio altrove':
+-            stato, corpo = 302, b''
+-        elif c.modo == 'pagina al posto dei file' and rel != PUNTATORE:
+-            corpo = b'<html>accedi</html>'
+-        elif c.modo == 'un file che manca' and rel.endswith('disegno.tsx'):
+-            stato, corpo = 404, b'404: Not Found'
+-        elif c.modo == 'linea che cade' and rel.endswith('register.tsx'):
+-            self.send_response(200)
+-            self.send_header('Content-Length', str(len(corpo)))
+-            self.end_headers()
+-            self.wfile.write(corpo[:5000])
+-            return
+-        self.send_response(stato)
+-        if stato == 302:
+-            self.send_header('Location', '/fonte/main/' + rel)
+-        self.send_header('Content-Length', str(len(corpo)))
+-        self.end_headers()
+-        self.wfile.write(corpo)
+-
+-    def log_message(self, *_):
+-        pass
+-
+-
+-class Casa:
+-    """Un negozio finto (il `main` di questo repo), il repo pubblico, e la casa di una chat."""
+-    def __init__(self, g, copia, ambiente, guasti, nome, tmp):
+-        self.g, self.copia, self.guasti, self.nome, self.modo, self.chieste = g, copia, guasti, nome, '', []
+-        t = tempfile.mkdtemp(dir=tmp)
+-        self.t, self.negozio, self.pubblico, self.casa, self.chat = t, *(os.path.join(t, x) for x in ('negozio', 'pubblico.git', 'casa', 'chat'))
+-        self.skill = os.path.join(self.casa, '.claude', 'skills', 'sessioni')
+-        os.makedirs(os.path.join(self.chat, '.claude', 'hooks'))
+-        os.makedirs(self.negozio)
+-        shutil.copytree(ambiente['HOME'], self.casa)
+-        self.ambiente = dict(ambiente, HOME=self.casa, TMPDIR=t, CLAUDE_CODE_REMOTE='true', CLAUDE_PROJECT_DIR=self.chat)
+-        self.ambiente.pop('CLAUDE_CONFIG_DIR', None)
+-        for x in ('sessioni', '.claude-plugin'):
+-            shutil.copytree(os.path.join(copia, x), os.path.join(self.negozio, x))
+-        origine = os.path.join(t, 'negozio.git')
+-        for d in (self.pubblico, origine):
+-            self.git(t, 'init', '-q', '--bare', '-b', 'main', d)
+-        self.git(self.negozio, 'init', '-q', '-b', 'main')
+-        self.git(self.negozio, 'remote', 'add', 'origin', origine)
+-        self.salva('com\'è')
+-        seme = os.path.join(t, 'seme')
+-        self.git(t, 'clone', '-q', self.pubblico, seme)
+-        self.git(seme, 'checkout', '-q', '-B', 'main')
+-        self.git(seme, 'commit', '-q', '--allow-empty', '-m', 'Inizio')
+-        self.git(seme, 'push', '-q', 'origin', 'main')
+-        self.vera = self.manifesto(os.path.join(self.negozio, 'sessioni'))
+-        self.server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Fonte)
+-        self.server.casa = self
+-        threading.Thread(target=self.server.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True).start()
+-        self.hook(f'http://127.0.0.1:{self.server.server_address[1]}/fonte')
+-
+-    def chiudi(self):
+-        self.server.shutdown()
+-        self.server.server_close()
+-
+-    def guasto(self, cosa):
+-        self.guasti.append(f'{self.nome}: {cosa}')
+-
+-    def git(self, dove, *cosa):
+-        r = subprocess.run(['git', '-C', dove, *cosa], env=self.ambiente, capture_output=True, text=True, timeout=60)
+-        if r.returncode:
+-            raise RuntimeError(f'git {" ".join(cosa)[:80]}: {r.stderr.strip()[-200:]}')
+-        return r.stdout.strip()
+-
+-    def salva(self, cosa):
+-        self.git(self.negozio, 'add', '-A', '--', 'sessioni', '.claude-plugin')
+-        self.git(self.negozio, 'commit', '-q', '--allow-empty', '-m', cosa)
+-        self.git(self.negozio, 'push', '-q', 'origin', 'HEAD:main')
+-
+-    @staticmethod
+-    def manifesto(cartella):
+-        try:
+-            with open(os.path.join(cartella, MANIFESTO), encoding='utf-8') as f:
+-                return json.load(f)['version']
+-        except (OSError, ValueError, KeyError):
+-            return ''
+-
+-    def versione(self, v, puntatore=None):
+-        """Il pannello vero col numero `v`, salvato sul `main` del negozio."""
+-        for rel, da, a in ((MANIFESTO, r'"version": *"[^"]*"', f'"version": "{v}"'), (MODULO, r"VERSIONE = '[^']*'", f"VERSIONE = '{v}'"),
+-                           ('pubblicata.json', r'"versione": *"[^"]*"', f'"versione": "{puntatore or v}"')):
+-            f = os.path.join(self.negozio, 'sessioni', rel)
+-            with open(f, encoding='utf-8') as x:
+-                testo = x.read()
+-            with open(f, 'w', encoding='utf-8') as x:
+-                x.write(re.sub(da, a, testo, count=1))
+-        self.salva(v)
+-
+-    def manda(self, comandi=None):
+-        """Il passo del robot, dal file vero, su una copia fresca del repo pubblico. → (uscita, cosa dice)."""
+-        if comandi is None:
+-            righe = (self.g.leggi(self.copia, ROBOT) or '').split('run: |\n', 1)[-1].split('\n')
+-            comandi = textwrap.dedent('\n'.join(r for r in righe if r.startswith(' ' * 10) or not r.strip()))
+-        la, nota = os.path.join(self.negozio, 'la'), os.path.join(self.t, 'nota.md')
+-        shutil.rmtree(la, ignore_errors=True)
+-        self.git(self.t, 'clone', '-q', self.pubblico, la)
+-        open(nota, 'w').close()
+-        r = subprocess.run(['bash', '--noprofile', '--norc', '-eo', 'pipefail', '-c', comandi], cwd=self.negozio, capture_output=True, text=True, timeout=60,
+-                           env=dict(self.ambiente, GITHUB_STEP_SUMMARY=nota))
+-        with open(nota, encoding='utf-8') as f:
+-            return r.returncode, (f.read() + r.stdout + r.stderr).strip()
+-
+-    def rimetti(self, v):
+-        """Il 24/12 com'è andata: una versione vecchia arriva fino al repo pubblico. Qui senza il robot, così il resto si prova da solo."""
+-        la = os.path.join(self.t, 'mano')
+-        shutil.rmtree(la, ignore_errors=True)
+-        self.git(self.t, 'clone', '-q', self.pubblico, la)
+-        self.versione(v)
+-        shutil.rmtree(os.path.join(la, 'sessioni'), ignore_errors=True)
+-        shutil.copytree(os.path.join(self.negozio, 'sessioni'), os.path.join(la, 'sessioni'))
+-        self.git(la, 'add', '-A')
+-        self.git(la, 'commit', '-q', '-m', v)
+-        p = os.path.join(la, PUNTATORE)
+-        with open(p, encoding='utf-8') as f:
+-            j = dict(json.load(f), commit=self.git(la, 'rev-parse', 'HEAD'))
+-        with open(p, 'w', encoding='utf-8') as f:
+-            json.dump(j, f)
+-        self.git(la, 'commit', '-qam', 'puntatore')
+-        self.git(la, 'push', '-q', 'origin', 'HEAD:main')
+-
+-    def puntatore(self):
+-        try:
+-            return json.loads(self.git(self.pubblico, 'show', f'main:{PUNTATORE}'))
+-        except (RuntimeError, ValueError):
+-            return {}
+-
+-    def rete_di_adesso(self):
+-        """Quello che si scarica dal repo pubblico in questo momento: indirizzo → testo."""
+-        j = self.puntatore()
+-        return {f'main/{PUNTATORE}': json.dumps(j), **{f'{j["commit"]}/sessioni/{n}': self.git_pieno(f'{j["commit"]}:sessioni/{n}') for n in j['file']}}
+-
+-    def git_pieno(self, cosa):
+-        return subprocess.run(['git', '-C', self.pubblico, 'show', cosa], capture_output=True, text=True, timeout=30).stdout
+-
+-    def hook(self, fonte=None):
+-        """L'hook vero nella chat finta; cambia solo l'indirizzo da cui scarica. Senza `fonte`: identico (e la rete qui non c'è)."""
+-        testo = self.g.leggi(self.copia, HOOK) or ''
+-        if fonte:
+-            testo, n = re.subn(r'^FONTE = .*$', f'FONTE = "{fonte}"', testo, count=1, flags=re.M)
+-            if n != 1:
+-                self.guasto('nell\'hook non trovo più la riga FONTE: la prova non sa dove mandarlo')
+-        with open(os.path.join(self.chat, HOOK), 'w', encoding='utf-8') as f:
+-            f.write(testo)
+-
+-    def turno(self, evento='Stop', dopo=0):
+-        """I comandi del pannello scritti in settings.json per quell'evento. `dopo` = secondi passati dall'ultimo sguardo."""
+-        for x in ('.riquadro-sessioni-tentativo', '.riquadro-sessioni-controllo'):
+-            f = os.path.join(self.casa, '.claude', x)
+-            if dopo and os.path.exists(f):
+-                os.utime(f, (time.time() - dopo,) * 2)
+-        blocchi = json.loads(self.g.leggi(self.copia, '.claude/settings.json') or '{}').get('hooks', {}).get(evento, [])
+-        comandi = [h['command'] for b in blocchi for h in b['hooks'] if 'riquadro-sessioni.py' in h.get('command', '')]
+-        if not comandi:
+-            self.guasto(f'nessuno porta il pannello a {evento}: manca riquadro-sessioni.py in settings.json')
+-        self.chieste.clear()
+-        for c in comandi:
+-            r = subprocess.run(['bash', '-c', c.replace('>/dev/null 2>&1', '')], cwd=self.chat, env=self.ambiente, input='{}', capture_output=True, text=True, timeout=30)
+-            if r.returncode or r.stdout or r.stderr:
+-                self.guasto(f'{evento}: l\'hook doveva stare zitto, esce {r.returncode} e dice «{(r.stdout + r.stderr)[:160]}»')
+-
+-    def foto(self):
+-        """Tutti i file della copia della chat, com'è adesso."""
+-        f = {}
+-        for d, _, nomi in os.walk(self.skill):
+-            for n in nomi:
+-                with open(os.path.join(d, n), encoding='utf-8') as x:
+-                    f[os.path.relpath(os.path.join(d, n), self.skill)] = x.read()
+-        return f
+-
+-    def arrivata(self, v, cosa):
+-        """La copia della chat è la versione `v`, intera e uguale a quella pubblicata?"""
+-        j, ora = self.puntatore(), self.foto()
+-        if j.get('versione') != v:
+-            return self.guasto(f'{cosa}: il repo pubblico dice {j.get("versione")}, doveva {v}')
+-        giusta = {n: self.git_pieno(f'{j["commit"]}:sessioni/{n}') for n in j['file']}
+-        if ora != giusta:
+-            self.guasto(f'{cosa}: la chat ha la {self.manifesto(self.skill) or "copia che manca"}, doveva la {v}; file diversi: '
+-                        f'{sorted(n for n in set(ora) | set(giusta) if ora.get(n) != giusta.get(n))}')
+-
+-    def avvio(self, funzione, *cosa, dove=None, **altro):
+-        """Una funzione vera di avvio-check.py, chiamata da sola nella cartella `dove`."""
+-        codice = ('import importlib.util, json, sys, time\ns = importlib.util.spec_from_file_location("av", sys.argv[1]); av = importlib.util.module_from_spec(s)\n'
+-                  's.loader.exec_module(av); av.avvio_motore = lambda: None\nprint(getattr(av, sys.argv[2])(*json.loads(sys.argv[3])))')
+-        dove = dove or self.negozio
+-        r = subprocess.run([sys.executable, '-c', codice, os.path.join(self.copia, AVVIO), funzione, json.dumps(cosa)], cwd=dove, capture_output=True,
+-                           text=True, timeout=60, env=dict(self.ambiente, CLAUDE_PROJECT_DIR=dove, **altro))
+-        if r.returncode:
+-            self.guasto(f'{funzione}: si rompe: {r.stderr.strip()[-200:]}')
+-        return r.stdout.strip()
+-
+-    def accendi(self, quale):
+-        """La copia arrivata nella chat, accesa davvero da Claude Code con chat finte."""
+-        if not shutil.which('claude', path=self.ambiente.get('PATH')):
+-            return self.guasto('manca il programma claude: pannello NON provato')
+-        d = os.path.join(self.t, 'accesa')
+-        shutil.copytree(self.skill, d, dirs_exist_ok=True)
+-        dati = dict(getattr(self, 'mani', {}), chat=CHAT, versione=self.manifesto(self.skill), disco=self.foto())
+-        with open(os.path.join(d, 'hooks', 'giro.test.tsx'), 'w', encoding='utf-8') as f:
+-            f.write(re.sub(r"^test\('(?!%s').*?^}\)\n" % quale, '', PROVA, flags=re.S | re.M).replace('__DATI__', json.dumps(dati)))
+-        for cosa in ('validate', 'test'):
+-            r = subprocess.run(['claude', 'plugin', cosa, d], env=self.ambiente, cwd=self.t, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+-            fuori = r.stdout + r.stderr
+-            if r.returncode or (cosa == 'test' and f'(pass) {quale}' not in fuori):
+-                self.guasto(f'claude plugin {cosa}: esce {r.returncode} · ' + ' '.join(re.sub(r'\x1b\[[0-9;]*m', '', fuori).split())[-500:])
+-
+-
+-def pubblicata(c):
+-    """Il puntatore di oggi regge le stesse regole con cui le copie decidono di aggiornarsi (tools/test-pubblicata.py)."""
+-    r = subprocess.run([sys.executable, '-I', 'tools/test-pubblicata.py'], cwd=c.copia, env=c.ambiente, capture_output=True, text=True, timeout=60)
+-    if r.returncode:
+-        c.guasto(f'test-pubblicata.py esce {r.returncode}: {(r.stdout + r.stderr).strip()[-300:]}')
+-
+-
+-def spedisci(c, v, cosa):
+-    esce, dice = c.manda()
+-    if esce or c.puntatore().get('versione') != v:
+-        c.guasto(f'{cosa}: il robot esce {esce}, il repo pubblico dice {c.puntatore().get("versione")}, doveva {v}: «{dice[-200:]}»')
+-
+-
+-def arriva(c):
+-    """Chat senza pannello → arriva all'avvio; versione nuova → arriva a un fine turno; in mezzo niente rete."""
+-    c.versione(c.vera, puntatore=piu(c.vera, -1))
+-    if c.manda()[0] or c.puntatore():
+-        c.guasto('versione non ancora pubblicata: il robot l\'ha mandata lo stesso')
+-    c.versione(c.vera)
+-    spedisci(c, c.vera, 'prima volta')
+-    c.turno('SessionStart')
+-    c.arrivata(c.vera, 'chat nuova')
+-    c.versione(piu(c.vera))
+-    spedisci(c, piu(c.vera), 'versione nuova')
+-    c.turno()
+-    if c.chieste:
+-        c.guasto('a ogni fine turno va in rete, anche se ha appena guardato')
+-    c.turno(dopo=7200)
+-    c.arrivata(piu(c.vera), 'versione nuova')
+-    prima = c.git(c.pubblico, 'rev-parse', 'main')
+-    c.manda()
+-    if c.git(c.pubblico, 'rev-parse', 'main') != prima:
+-        c.guasto('rimandare la stessa versione fa un commit in più')
+-
+-
+-def indietro_la(c):
+-    """24/12, 11:19: un'altra chat rimette sul negozio i file vecchi. Il robot non deve coprire la versione nuova nel repo pubblico."""
+-    spedisci(c, c.vera, 'prima')
+-    for vecchia in ('0.11.1', '0.9.9'):
+-        prima = c.git(c.pubblico, 'rev-parse', 'main')
+-        c.versione(vecchia)
+-        esce, dice = c.manda()
+-        if c.git(c.pubblico, 'rev-parse', 'main') != prima:
+-            c.guasto(f'versione più vecchia mandata: il repo pubblico passa da {c.vera} a {c.puntatore().get("versione")} e il robot esce {esce}')
+-            return
+-        if not esce or vecchia not in dice:
+-            c.guasto(f'la {vecchia} non parte ma nessuno lo sa: il robot esce {esce} «{dice[-160:]}»')
+-    c.versione(piu(c.vera))
+-    spedisci(c, piu(c.vera), 'dopo, una versione nuova')
+-
+-
+-def indietro_qui(c):
+-    """La fonte torna indietro lo stesso: la copia della chat resta la nuova, per l'hook e per il pannello che si aggiorna da solo."""
+-    spedisci(c, c.vera, 'prima')
+-    c.turno('SessionStart')
+-    prima = c.foto()
+-    c.rimetti('0.11.1')
+-    c.turno(dopo=7200)
+-    if PUNTATORE not in c.chieste:
+-        c.guasto('l\'hook non ha guardato la fonte: caso non provato')
+-    if c.foto() != prima:
+-        c.guasto(f'la chat torna dalla {c.vera} alla {c.manifesto(c.skill)}')
+-    c.mani = {'vecchia': c.rete_di_adesso(), 'nuovaVersione': piu(c.vera)}
+-    c.rimetti(piu(c.vera))
+-    c.mani['nuova'] = c.rete_di_adesso()
+-    c.accendi('mai indietro')
+-
+-
+-def avviso(c):
+-    """«Pannello vecchio»: solo dopo un'ora che la copia è ferma, coi due numeri; muto in ogni altro caso."""
+-    segno = os.path.join(c.casa, '.claude', '.pannello-vecchio-dal')
+-
+-    def muto(cosa, **altro):
+-        r = c.avvio('pannello_vecchio', **altro)
+-        if r:
+-            c.guasto(f'avviso fuori posto, {cosa}: «{r[:120]}»')
+-    muto('copia che manca')
+-    spedisci(c, c.vera, 'prima')
+-    c.turno('SessionStart')
+-    muto('copia giusta')
+-    c.versione(piu(c.vera))
+-    muto('primo sguardo')
+-    if not os.path.exists(segno):
+-        return c.guasto('copia vecchia: nessun segno, l\'avviso non uscirà mai')
+-    os.utime(segno, (time.time() - 1800,) * 2)
+-    muto('dopo mezz\'ora')
+-    os.utime(segno, (time.time() - 7200,) * 2)
+-    muto('fuori dal cloud', CLAUDE_CODE_REMOTE='')
+-    # l'avvio intero, come lo lancia Claude Code: l'avviso deve arrivare fino alla chat
+-    for x in ('.claude', 'docs/kit-progetto'):
+-        shutil.copytree(os.path.join(c.copia, x), os.path.join(c.negozio, x), symlinks=True, dirs_exist_ok=True)
+-    r = subprocess.run([sys.executable, os.path.join(c.negozio, AVVIO)], cwd=c.negozio, capture_output=True, text=True, timeout=90,
+-                       env=dict(c.ambiente, CLAUDE_PROJECT_DIR=c.negozio), input=json.dumps({'session_id': SID, 'source': 'startup', 'hook_event_name': 'SessionStart'}))
+-    try:
+-        dice = json.loads(r.stdout)['hookSpecificOutput']['additionalContext']
+-    except (ValueError, KeyError):
+-        dice = r.stdout
+-    if AVVISO not in dice or f'è alla {c.vera}' not in dice or f'pubblicata la {piu(c.vera)}' not in dice:
+-        c.guasto(f'copia ferma da due ore: l\'avvio non lo dice (esce {r.returncode}, {len(dice)} caratteri)')
+-    spedisci(c, piu(c.vera), 'versione nuova')
+-    c.turno(dopo=7200)
+-    muto('copia arrivata')
+-    if os.path.exists(segno):
+-        c.guasto('copia arrivata: il segno resta, il prossimo avviso uscirebbe subito')
+-    c.versione(c.vera)
+-    muto('copia più nuova del negozio')
+-
+-
+-def mod(c):
+-    """Una mod che il ramo porta dopo la partenza del motore, e una mod in prova: vanno nella cartella della sessione, una volta sola."""
+-    d = os.path.join(c.t, 'progetto')
+-    base = os.path.join(c.casa, '.claude', 'dev-mods', SID)
+-    os.makedirs(d)
+-    c.git(d, 'init', '-q')
+-    c.git(d, 'commit', '-q', '--allow-empty', '-m', 'prima')
+-    prima = c.git(d, 'rev-parse', 'HEAD')
+-    for dove in ('.claude/skills/arrivata', 'mod/inprova'):
+-        shutil.copytree(os.path.join(c.copia, 'sessioni'), os.path.join(d, dove))
+-        os.makedirs(os.path.join(d, dove, '.claude-plugin', 'types'))
+-        open(os.path.join(d, dove, '.claude-plugin', 'types', 'x.d.ts'), 'w').close()
+-    with open(os.path.join(d, '.claude', 'progetto.json'), 'w', encoding='utf-8') as f:
+-        json.dump({'mod_in_prova': ['mod/inprova']}, f)
+-    c.git(d, 'add', '-A')
+-    c.git(d, 'commit', '-q', '-m', 'dopo')
+-    dati = {'session_id': SID}
+-    for funzione, cosa, nome, dice in (('pannelli_arrivati', (prima, dati), 'arrivata', 'PANNELLI DA ACCENDERE'), ('mod_in_prova', (dati,), 'inprova', 'MOD IN PROVA DA ACCENDERE')):
+-        r = c.avvio(funzione, *cosa, dove=d)
+-        if not r.startswith(dice) or nome not in r or 'plugin-authoring' not in r:
+-            c.guasto(f'{funzione}: doveva dire «{dice}», dice «{r[:120]}»')
+-        if not os.path.isfile(os.path.join(base, nome, MODULO)) or os.path.exists(os.path.join(base, nome, '.claude-plugin', 'types')):
+-            c.guasto(f'{funzione}: la copia nella cartella della sessione manca o ha i tipi del motore')
+-        r = c.avvio(funzione, *cosa, dove=d)
+-        if r:
+-            c.guasto(f'{funzione}: la seconda volta lo ridice: «{r[:120]}»')
+-
+-
+-def carica(c, quale='si carica'):
+-    spedisci(c, c.vera, 'prima')
+-    c.turno('SessionStart')
+-    c.accendi(quale)
+-
+-
+-def rete(c):
+-    """Senza rete, o con una fonte che risponde male: la copia resta com'era, mai a metà, e alla prima rete buona arriva."""
+-    spedisci(c, c.vera, 'prima')
+-    vero = c.g.leggi(c.chat, HOOK)
+-    c.hook()  # l'hook identico a quello delle chat: qui la rete non c'è
+-    c.turno('SessionStart')
+-    if c.foto():
+-        c.guasto(f'senza rete, chat nuova: scritti lo stesso {sorted(c.foto())}')
+-    with open(os.path.join(c.chat, HOOK), 'w', encoding='utf-8') as f:
+-        f.write(vero)
+-    c.turno()
+-    if c.chieste:
+-        c.guasto('dopo un tentativo fallito riprova subito, a ogni fine turno')
+-    c.turno(dopo=600)
+-    c.arrivata(c.vera, 'rete tornata')
+-    prima = c.foto()
+-    c.versione(piu(c.vera))
+-    spedisci(c, piu(c.vera), 'versione nuova')
+-    for c.modo in ('errore 500', 'rinvio altrove', 'pagina al posto dei file', 'un file che manca', 'linea che cade'):
+-        c.turno(dopo=7200)
+-        if not c.chieste:
+-            c.guasto(f'{c.modo}: l\'hook non ha guardato la fonte, caso non provato')
+-        if c.foto() != prima:
+-            c.guasto(f'{c.modo}: la copia della chat è cambiata ({c.manifesto(c.skill) or "rotta"})')
+-            break
+-    c.modo = ''
+-    c.turno(dopo=7200)
+-    c.arrivata(piu(c.vera), 'finiti i guasti')
+-    c.accendi('rete guasta')
+-
+-
+-PASSI = {'copia pubblicata': pubblicata, 'arriva e si aggiorna': arriva, 'si carica': carica, 'dati dei progetti': lambda c: carica(c, 'dati dei progetti'),
+-         'mai indietro di là': indietro_la, 'mai indietro qui': indietro_qui, 'avviso pannello vecchio': avviso, 'mod arrivate dopo': mod, 'rete guasta': rete}
+-CASI = tuple(PASSI)
+-
+-
+-def giro(g, copia, ambiente, caso, quali=CASI):
+-    """Ogni caso col suo negozio, il suo repo pubblico e la sua chat. → i guasti; None = questo progetto non è la casa del pannello."""
+-    if not all(os.path.isfile(os.path.join(copia, x)) for x in (PUNTATORE, ROBOT, HOOK, AVVIO, 'tools/test-pubblicata.py')):
+-        return None
+-    guasti, tmp = [], tempfile.mkdtemp(prefix='giro-pannello-', dir=ambiente.get('TMPDIR'))
+-    try:
+-        for nome in quali:
+-            c = Casa(g, copia, ambiente, guasti, nome, tmp)
+-            try:
+-                PASSI[nome](c)
+-            except (RuntimeError, KeyError, OSError, ValueError, subprocess.SubprocessError) as e:  # un passo che si rompe è un guasto, non un giro perso
+-                c.guasto(f'si è rotto a metà: {type(e).__name__}: {str(e)[:200]}')
+-            finally:
+-                c.chiudi()
+-    finally:
+-        shutil.rmtree(tmp, ignore_errors=True)
+-    return guasti
+diff --git a/tools/giro-notte.py b/tools/giro-notte.py
+index e09a082a..8cc97b9a 100644
+--- a/tools/giro-notte.py
++++ b/tools/giro-notte.py
+@@ -50,7 +50,7 @@ INSIEME = 4     # copie del progetto che lavorano nello stesso momento: ognuna l
+ MOMENTI = {n: None for n in (
+     'nascita', 'avvio', 'arriva un messaggio', 'lavoro', 'compattazione', 'domande', 'fine turno', 'da solo', 'titoli',
+     'salvataggio', 'promesse e richieste', 'cambio di motore', 'cambio di account', 'chat parallele', 'foto e misure',
+-    'PR e versioni', 'uscita del kit', 'arrivo nei progetti', 'pulizia dei rami', 'pannello Sessioni')}
++    'PR e versioni', 'uscita del kit', 'arrivo nei progetti', 'pulizia dei rami')}
+ 
+ 
+ class Mappa:
+@@ -795,8 +795,7 @@ MOMENTI.update({'da solo': momento_a_parte('da-solo'), 'domande': momento_a_part
+                 'cambio di account': momento_a_parte('account'), 'chat parallele': momento_a_parte('parallele'),
+                 'nascita': momento_a_parte('nascita'), 'foto e misure': momento_a_parte('foto'),
+                 'PR e versioni': momento_a_parte('pr'), 'uscita del kit': momento_a_parte('uscita'),
+-                'arrivo nei progetti': momento_a_parte('arrivo'), 'pulizia dei rami': momento_a_parte('rami'),
+-                'pannello Sessioni': momento_a_parte('pannello')})
++                'arrivo nei progetti': momento_a_parte('arrivo'), 'pulizia dei rami': momento_a_parte('rami')})
+ 
+ 
+ def controlla_momenti(m, copie=(), caso=None):
 diff --git a/tools/numero-scheda.py b/tools/numero-scheda.py
 index 838fe448..e57df3c4 100644
 --- a/tools/numero-scheda.py
@@ -1157,10 +2346,18 @@ index 838fe448..e57df3c4 100644
          return None
      return u.stdout if u.returncode == 0 else None
 diff --git a/tools/prevolo.py b/tools/prevolo.py
-index 8567e753..54013f33 100644
+index 8567e753..cad1b838 100644
 --- a/tools/prevolo.py
 +++ b/tools/prevolo.py
-@@ -104,7 +104,8 @@ def registro_di_base(progetto):
+@@ -61,7 +61,6 @@ FUORI = {
+     'nota-turno': 'ricorda il fondo già mostrato e annota i doppioni, non ferma mai (prima: tools/fine-turno.py, «GIÀ DETTO»)',
+     'turno-breve': 'azzera il tempo del turno, non ferma mai',
+     'spreco-token': 'conti dei token del turno, non ferma mai',
+-    'riquadro-sessioni': 'aggiorna il riquadro Sessioni, non stampa mai',
+     'soglia-riassunto': 'contesto pieno e riassunto (registro, contatori)',
+     'da-solo': 'modo «da solo»: sveglia prima del messaggio (registro, memoria della sessione)',
+     'kit-aggiorna': 'aggiorna il kit in sottofondo (rete, git), non guarda il testo e non ferma mai',
+@@ -104,7 +103,8 @@ def registro_di_base(progetto):
  
  def cartella_git(progetto):
      try:
@@ -1267,7 +2464,7 @@ index e064d0ac..4a8b7985 100644
 +    sys.stdout.reconfigure(errors="backslashreplace")  # un nome non UTF-8 si può sempre stampare
      main()
 diff --git a/tools/registro.py b/tools/registro.py
-index 3fe439cb..4fccfe57 100644
+index 3fe439cb..6a2abbbe 100644
 --- a/tools/registro.py
 +++ b/tools/registro.py
 @@ -75,7 +75,7 @@ def leggi(rel):
@@ -1279,6 +2476,15 @@ index 3fe439cb..4fccfe57 100644
  
  
  def mediana(v):
+@@ -333,7 +333,7 @@ def pezzi_comando(cmd, filtra):
+     return ps
+ 
+ 
+-CODICE = ('sessioni/', 'tools/', 'ambiente/', '.claude/')
++CODICE = ('tools/', 'ambiente/', '.claude/')
+ CARTA = ('docs/DA-FARE', 'docs/CHI-FA-COSA', 'docs/ERRORI', 'docs/MESSAGGI-MARIO', 'docs/ULTIMA-RISPOSTA',
+          'docs/PROSSIMA-SESSIONE', 'docs/DIARIO', 'docs/per-il-kit/', '.claude/riassunti/')
+ CHAT_T = {'mcp__claude-code-remote__' + x for x in
 diff --git a/tools/richieste.py b/tools/richieste.py
 index ce23c2d0..2d781acf 100644
 --- a/tools/richieste.py
@@ -1639,10 +2845,21 @@ index fc4fa9e7..64c652e4 100644
 +
  print(f"Archivio dei messaggi: {ok_n} controlli riusciti")
 diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
-index 1ae16891..e0457bfd 100644
+index 1ae16891..c1698a34 100644
 --- a/tools/test-avvio-check.py
 +++ b/tools/test-avvio-check.py
-@@ -495,6 +495,9 @@ with tempfile.TemporaryDirectory() as tmp:
+@@ -10,6 +10,10 @@ errori = 0
+ # Dove GitHub finto è spento il fetch si riprova quattro volte lo stesso, ma senza le attese vere (0 + 3 + 6 + 10 = 19 s a scena: con sette
+ # scene così questa prova durava 170 s, tutti di attesa). Le attese vere, e la rete che torna dopo, si provano nel blocco C21.
+ os.environ["AVVIO_ATTESE"] = "0 .1 .1 .1"
++# Casa finta per tutta la prova (B474): l'hook toglie una cartella da `~/.claude/skills`, e una prova non tocca mai quella vera
++os.environ.setdefault("GIT_CONFIG_GLOBAL", os.path.expanduser("~/.gitconfig"))
++CASA_FINTA = tempfile.TemporaryDirectory()
++os.environ["HOME"] = CASA_FINTA.name
+ 
+ 
+ def controlla(cond, nome):
+@@ -495,6 +499,9 @@ with tempfile.TemporaryDirectory() as tmp:
      open(finto, "w").write("for (let i = 0; i < 40; i++) console.log('Mario ha risposto dalla 📌 Bacheca alla B' + i + ': una risposta lunga di prova');\n")
      r = av.risposte_atlante()
      controlla(len(r) < 1800 and "(40," in r and r.endswith("node tools/atlante/risposte.mjs nuove)"), "C518: tante risposte: tagliate col rimando: " + r[-80:])
@@ -1652,7 +2869,7 @@ index 1ae16891..e0457bfd 100644
      # Kit 57 (K1, rapporto 02 M4): lettura fallita = ATTENZIONE col motivo, mai silenzio
      open(finto, "w").write("console.error('file rotto'); process.exit(1);\n")
      r = av.risposte_atlante()
-@@ -519,6 +522,12 @@ with tempfile.TemporaryDirectory() as tmp:
+@@ -519,6 +526,12 @@ with tempfile.TemporaryDirectory() as tmp:
      open(finto, "w").write("import sys\nprint('🧠 Giri lanciati da Mario: 2 chiusi, 1 con difetti.' if sys.argv[1:] == ['--muto'] else 'no')\n")
      r = av.riga_difetti(av.avvia_difetti())
      controlla(r.startswith("🧠 Giri lanciati da Mario: 2 chiusi, 1 con difetti.") and "consegnati <id>" in r, "C505: riga e chi la prende: " + r)
@@ -1665,7 +2882,87 @@ index 1ae16891..e0457bfd 100644
      open(finto, "w").write("import time\ntime.sleep(5)\nprint('tardi')\n")
      t0 = time.time()
      controlla(av.riga_difetti(av.avvia_difetti(), tetto=1) == "" and time.time() - t0 < 4, "C505: oltre il tetto niente riga, non aspetta")
-@@ -899,7 +908,8 @@ with tempfile.TemporaryDirectory() as tmp:
+@@ -852,40 +865,49 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:  # qualche
+         controlla(os.path.exists(stato7) == atteso and (atteso or not os.path.exists(os.path.dirname(stato7))),
+                   f"C24 F7: avvio con chat {'pesante → lo stato del ponte nasce da solo' if atteso else 'leggera → niente'}")
+     time.sleep(1)  # il costruttore scrive ancora la sua riga nel diario
+-# C6 20-2: copia del pannello Sessioni più vecchia della pubblicata da oltre un'ora → avviso (mai al primo sguardo)
+-_p = importlib.util.spec_from_file_location("avvio_202", HOOK)
++# B474 (Mario 25/12/2026 «474 toglilo tutto dal kit»): la copia del pannello Sessioni rimasta nel contenitore si toglie da sola,
++# in silenzio; mai fuori dal cloud, mai una cartella che non è lui, mai le altre skill di Mario
++_p = importlib.util.spec_from_file_location("avvio_474", HOOK)
+ pv = importlib.util.module_from_spec(_p)
+ _p.loader.exec_module(pv)
++vecchio_remoto = os.environ.get("CLAUDE_CODE_REMOTE")
++for caso, remoto, nome, in_piu, collegata, resta in (
++        ("la copia vera nel cloud → via", "true", "sessioni", "", False, False),
++        ("fuori dal cloud → resta", "false", "sessioni", "", False, True),
++        ("un'altra mod con lo stesso nome di cartella → resta", "true", "sessioni-mie", "", False, True),
++        ("un file in più che non è suo → resta", "true", "sessioni", "appunti.md", False, True),
++        ("la cartella è un collegamento → resta", "true", "sessioni", "", True, True),
++        ("manifesto rotto → resta", "true", None, "", False, True)):
++    with tempfile.TemporaryDirectory() as casa:
++        skill = os.path.join(casa, ".claude", "skills")
++        copia = os.path.join(skill, "sessioni")
++        vera = os.path.join(casa, "altrove") if collegata else copia
++        for c in (".claude-plugin", "hooks", "types"):
++            os.makedirs(os.path.join(vera, c))
++        open(os.path.join(vera, "pubblicata.json"), "w").close()  # c'è nella copia vera, l'ha messo l'hook di prima
++        os.makedirs(os.path.join(skill, "altra"))
++        if collegata:
++            os.symlink(vera, copia)
++        with open(os.path.join(vera, ".claude-plugin", "plugin.json"), "w") as f:
++            f.write(json.dumps({"name": nome}) if nome else "{rotto")
++        if in_piu:
++            open(os.path.join(vera, in_piu), "w").close()
++        segno = os.path.join(casa, ".claude", ".riquadro-sessioni-controllo")
++        open(segno, "w").close()
++        os.environ["CLAUDE_CODE_REMOTE"] = remoto
++        try:
++            detto = pv.via_pannello(casa)
++        except Exception as e:
++            detto = repr(e)
++        controlla(detto == "" and os.path.isdir(os.path.join(copia, "hooks")) == resta and os.path.isdir(os.path.join(skill, "altra"))
++                  and os.path.exists(segno) == (remoto != "true"), f"B474: {caso} {detto}")
+ with tempfile.TemporaryDirectory() as casa:
+-    man = os.path.join(casa, ".claude", "skills", "sessioni", ".claude-plugin", "plugin.json")
+-    segno = os.path.join(casa, ".claude", ".pannello-vecchio-dal")
+-    os.makedirs(os.path.dirname(man))
+-    pubblicata = {"v": '{"nome": "sessioni", "versione": "0.12.0", "commit": "x", "file": []}'}
+-    pv.git = lambda *a: pubblicata["v"] if a[:2] == ("show", "origin/main:sessioni/pubblicata.json") else ""
+-    def copia(v):
+-        open(man, "w").write(json.dumps({"name": "sessioni", "version": v}))
+-    vecchio_remoto = os.environ.get("CLAUDE_CODE_REMOTE")
+     os.environ["CLAUDE_CODE_REMOTE"] = "true"
+-    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: copia che manca → silenzio, nessun segno")
+-    copia("0.11.0")
+-    controlla(pv.pannello_vecchio(casa) == "" and os.path.exists(segno), "20-2: primo sguardo alla copia vecchia → silenzio e segno")
+-    controlla(pv.pannello_vecchio(casa, time.time() + 600) == "", "20-2: dopo 10 minuti → ancora silenzio")
+-    r = pv.pannello_vecchio(casa, time.time() + 7200)
+-    controlla("0.11.0" in r and "0.12.0" in r and r.startswith("ATTENZIONE pannello"), "20-2: dopo 2 ore ancora vecchia → avviso: " + r[:70])
+-    copia("0.12")
+-    controlla(pv.pannello_vecchio(casa, time.time() + 7200) == "" and not os.path.exists(segno), "20-2: copia allineata (0.12 = 0.12.0) → silenzio, segno tolto")
+-    copia("0.13.0")
+-    controlla(pv.pannello_vecchio(casa) == "", "20-2: copia più nuova della pubblicata → silenzio")
+-    copia("0.11.0")
+-    pubblicata["v"] = ""
+-    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: altro progetto (niente pubblicata su main) → silenzio")
+-    pubblicata["v"] = '{"nome": "sessioni", "versione": "0.12.0"}'
+-    os.environ["CLAUDE_CODE_REMOTE"] = "false"
+-    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: fuori dal cloud → silenzio")
+-    if vecchio_remoto is None:
+-        os.environ.pop("CLAUDE_CODE_REMOTE", None)
+-    else:
+-        os.environ["CLAUDE_CODE_REMOTE"] = vecchio_remoto
++    controlla(pv.via_pannello(casa) == "" and not os.listdir(casa), "B474: niente pannello → silenzio, niente di nuovo sul disco")
++if vecchio_remoto is None:
++    os.environ.pop("CLAUDE_CODE_REMOTE", None)
++else:
++    os.environ["CLAUDE_CODE_REMOTE"] = vecchio_remoto
+ # C18 (Mario 18/12 «Casa del Kit»): catena di più parole con la versione «r2» nella colonna Numero
+ with tempfile.TemporaryDirectory() as tmp:
+     os.makedirs(os.path.join(tmp, "docs"))
+@@ -899,7 +921,8 @@ with tempfile.TemporaryDirectory() as tmp:
                            env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
      controlla(casa[0] == "⚠️ Aspettano te: 2" and len(casa) > 1 and casa[1].startswith("- Casa del Kit r2 · Scegli"),
                "C18: catena «Casa del Kit» con «r2» in tabella: la sua riga per prima: " + repr(casa))
@@ -1675,7 +2972,7 @@ index 1ae16891..e0457bfd 100644
      def link_voci(contatori, righe, mia=""):
          for nome, sessioni in contatori.items():
              os.makedirs(os.path.join(tmp, ".claude", "riassunti"), exist_ok=True)
-@@ -913,19 +923,19 @@ with tempfile.TemporaryDirectory() as tmp:
+@@ -913,19 +936,19 @@ with tempfile.TemporaryDirectory() as tmp:
      B = "https://claude.ai/code/session_"
      riga = "- 18/12 · 📒 Casa del Kit r2 · 📮 B41 · ❓ C17, Scegli la strada [nuova] del kit: 1 · A · 2 · B\n"
      v = link_voci({"Casa-del-Kit": {"01AAA": {"r": 2}, "01BBB": {"r": 9}}}, riga)
@@ -1740,6 +3037,19 @@ index b75d26e0..05e5d7c5 100644
      # C24 F1h (23/12): il registro si legge una volta sola. Il pezzo già letto resta in memoria (.git/cancello-fatto.json) e a
      # ogni fine turno si legge solo il nuovo: prima si rileggeva tutto, e il tempo cresceva con la chat (1,9 s a 205 MB).
      def a_mano(percorso):
+diff --git a/tools/test-controlli-rotti.py b/tools/test-controlli-rotti.py
+index 19cd7618..11ef6f37 100644
+--- a/tools/test-controlli-rotti.py
++++ b/tools/test-controlli-rotti.py
+@@ -68,7 +68,7 @@ def del_kit():
+ # un hook che ha solo il progetto (RVC ne ha 4) non lo giudica il kit: sennò rifiuterebbe ogni kit nuovo (robot giro 237)
+ KIT = del_kit()
+ NOMI = sorted(f for f in NOMI if KIT is None or ".claude/hooks/" + f in KIT)
+-SENZA_MAIN = {"avvio-check.py", "soglia-riassunto.py", "nota-turno.py", "riquadro-sessioni.py"}  # codice in fondo al file: si guarda che scrivano
++SENZA_MAIN = {"avvio-check.py", "soglia-riassunto.py", "nota-turno.py"}  # codice in fondo al file: si guarda che scrivano
+ DA_SOLI = {"kit-check.py"}  # il suo guasto lo scrive già in chat all'avvio
+ MAIN = re.compile(r"(?m)^def main\([^\n]*\n")
+ 
 diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
 index d44793ca..e2ee9107 100644
 --- a/tools/test-da-solo.py
@@ -2086,6 +3396,96 @@ index 1a5d652f..3be80791 100644
      (DOMANDE, 'le nuove non tornano', storto('domande-chiare.py', '    return [n for n in aperte if n not in gia and nata(n)]\n', '    return []\n'), 'alla fermata dopo', ('nata dopo la fermata',)),
      (DOMANDE, 'un comando vale come un aiutante', storto('da-solo.py', '                        if nome in AIUTANTI:\n', '                        if True:\n'), 'con un server acceso', ('non finisce mai',)),
      (DOMANDE, 'il testo a metà turno conta', storto('nota-turno.py', '                if fermato and testo:\n                    out.append((ora, testo))\n                testo, fermato',
+diff --git a/tools/test-giro-notte.py b/tools/test-giro-notte.py
+index d0e8cae6..fb900246 100644
+--- a/tools/test-giro-notte.py
++++ b/tools/test-giro-notte.py
+@@ -86,8 +86,8 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla(riga(t, 'file') == (5, 5, 0, 0, 0), f'progetto a posto: 5 file coperti: {riga(t, "file")}')
+     controlla(riga(t, 'aggancio') == (1, 1, 0, 0, 0) and riga(t, 'divieto') == (2, 1, 0, 0, 1), 'aggancio e divieti contati')
+     controlla(riga(t, 'errore') == (1, 1, 0, 0, 0) and riga(t, 'regola') == (3, 1, 0, 0, 2), 'errori e regole contati, le regole a parole dette')
+-    controlla(esce == 1 and riga(t, 'momento')[3] == 20, 'i 20 momenti senza giro intero risultano scoperti, non nascosti')
+-    controlla(re.search(r'\*\*Provati 12 su 32\*\* .*in tutto 36', t), 'le regole a parole non contano come provate: ' + t.splitlines()[1])
++    controlla(esce == 1 and riga(t, 'momento')[3] == 19, 'i 19 momenti senza giro intero risultano scoperti, non nascosti')
++    controlla(re.search(r'\*\*Provati 12 su 31\*\* .*in tutto 35', t), 'le regole a parole non contano come provate: ' + t.splitlines()[1])
+     controlla(not git(d, 'status', '--porcelain') and prima == {n: os.stat(os.path.join(b, n)).st_mtime_ns for b, _, f in os.walk(d)
+               for n in f if '.git' not in b}, 'il progetto vero non cambia')
+     controlla(gira(d, '--prove')[1] == t, 'stesso numero di pesca, stesso rapporto')
+diff --git a/tools/test-giro-pannello.py b/tools/test-giro-pannello.py
+deleted file mode 100644
+index d7d40958..00000000
+--- a/tools/test-giro-pannello.py
++++ /dev/null
+@@ -1,69 +0,0 @@
+-#!/usr/bin/env python3
+-# Prova del momento «pannello Sessioni» di tools/giro-notte.py (C21): verde com'è, rosso con ogni guasto finto.
+-# Uso: python3 -I tools/test-giro-pannello.py · 0 = verde, 1 = rosso.
+-import importlib.util
+-import os
+-import shutil
+-
+-spec = importlib.util.spec_from_file_location('momenti', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test-giro-momenti.py'))
+-m = importlib.util.module_from_spec(spec)
+-spec.loader.exec_module(m)
+-PANNELLO, storto = m.giro.MOMENTI['pannello Sessioni'], m.hook_storto
+-# Guasti veri ancora aperti. 24/12 11:19: una versione vecchia rimessa sul negozio copre la nuova nel repo pubblico. La cura è pronta
+-# (archivio/C24/rapporti/68-pannello-mai-indietro.patch): quando entra, qui si svuota.
+-APERTI = ()
+-ACCESI = ('si carica', 'dati dei progetti', 'mai indietro qui', 'rete guasta')  # vogliono il programma `claude`
+-TUTTI = ('copia pubblicata', 'arriva e si aggiorna', 'mai indietro di là', 'avviso pannello vecchio', 'mod arrivate dopo', *ACCESI)
+-
+-
+-def in_file(rel, da, a):
+-    def rompi(copia):
+-        f = os.path.join(copia, rel)
+-        x = open(f, encoding='utf-8').read()
+-        m.controlla(x.count(da) >= 1, f'guasto finto: «{da}» non c\'è più in {rel}')
+-        open(f, 'w', encoding='utf-8').write(x.replace(da, a, 1))
+-    return rompi
+-
+-
+-def robot(da, a):
+-    return in_file('.github/workflows/manda-pannello.yml', da, a)
+-
+-
+-def codice(da, a):
+-    return in_file('sessioni/hooks/register.tsx', da, a)
+-
+-
+-def hook(da, a):
+-    return storto('riquadro-sessioni.py', da, a)
+-
+-
+-def credulone(copia):
+-    """L'hook senza i suoi due controlli sul contenuto (uno copre l'altro): scrive quello che arriva."""
+-    hook('if versione_di(testi[MANIFESTO]) != j["versione"]:', 'if False:')(copia)
+-    hook('if "export const register" not in testi[MODULO] or', 'if False and')(copia)
+-
+-
+-CASI = [
+-    *((PANNELLO, f'com\'è: {x}', None, None, (x,)) for x in TUTTI if x not in APERTI),
+-    *((PANNELLO, f'guasto vero: {x}', None, f'{x}: ', (x,)) for x in APERTI),
+-    (PANNELLO, 'puntatore su un commit che non c\'è', in_file('sessioni/pubblicata.json', '"commit": "', '"commit": "0'), 'test-pubblicata.py esce 1', ('copia pubblicata',)),
+-    (PANNELLO, 'hook staccato', m.senza(r'riquadro-sessioni\.py'), 'nessuno porta il pannello a SessionStart', ('arriva e si aggiorna',)),
+-    (PANNELLO, 'hook in rete a ogni fine turno', hook('OGNI = 1800', 'OGNI = 0'), 'a ogni fine turno va in rete', ('arriva e si aggiorna',)),
+-    (PANNELLO, 'robot che manda prima del tempo', robot('if [ "$V" != "$P" ]', 'if false'), 'versione non ancora pubblicata', ('arriva e si aggiorna',)),
+-    (PANNELLO, 'robot che lascia il commit di qui', robot('j["commit"] = sys.argv[1]; ', ''), 'chat nuova: la chat ha la copia che manca', ('arriva e si aggiorna',)),
+-    (PANNELLO, 'hook che torna indietro', hook('not piu_nuova(j["versione"], locale)', 'j["versione"] == locale'), 'la chat torna dalla', ('mai indietro qui',)),
+-    (PANNELLO, 'pannello che torna indietro', codice('!piuNuova(j.versione, locale)', 'j.versione === locale'), 'claude plugin test: esce 1', ('mai indietro qui',)),
+-    (PANNELLO, 'codice che non si carica', codice('export const VERSIONE', 'const const VERSIONE'), 'claude plugin', ('si carica',)),
+-    (PANNELLO, 'progetto non chiesto al server', codice("chiama($, 'get_session'", "chiama($, 'get_sessione'"), 'claude plugin test: esce 1', ('dati dei progetti',)),
+-    (PANNELLO, 'avviso subito', storto('avvio-check.py', 'if ora - dal < 3600:', 'if False:'), 'avviso fuori posto, dopo mezz\'ora', ('avviso pannello vecchio',)),
+-    (PANNELLO, 'avviso che non arriva alla chat', storto('avvio-check.py', 'avvisi.append(pannello_vecchio())', 'pannello_vecchio()'), 'l\'avvio non lo dice', ('avviso pannello vecchio',)),
+-    (PANNELLO, 'mod ricopiate ogni volta', storto('avvio-check.py', 'if not copiati:', 'if False:'), 'la seconda volta lo ridice', ('mod arrivate dopo',)),
+-    (PANNELLO, 'hook che scrive quello che arriva', credulone, 'pagina al posto dei file: la copia della chat è cambiata', ('rete guasta',)),
+-    (PANNELLO, 'nessuna pausa dopo un guasto', hook('PAUSA = 300', 'PAUSA = 0'), 'riprova subito', ('rete guasta',)),
+-]
+-if os.path.isfile(os.path.join(m.RADICE, 'sessioni', 'pubblicata.json')):
+-    if not shutil.which('claude'):
+-        print('NOTA: qui manca il programma `claude`: i casi che accendono il pannello NON sono provati:', ', '.join(ACCESI))
+-        CASI = [c for c in CASI if c[4][0] not in ACCESI]
+-    m.lancia(CASI)
+-m.fine('giro-pannello')
 diff --git a/tools/test-kit-aggiorna.py b/tools/test-kit-aggiorna.py
 index 5f94a158..6b2350be 100644
 --- a/tools/test-kit-aggiorna.py
@@ -2134,6 +3534,167 @@ index 729de772..8f07901f 100644
          scrivi(nella, "casa/fuori-dal-kit.txt", "tools/manifesto-kit.py\n.claude/hooks/nuovo.py\n")
          controlla("CASA:" not in riga(nella), "K11 caso 8b: messo in un elenco → silenzio", riga(nella))
          scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(22, "22/10/2026"))
+diff --git a/tools/test-manda-pannello.py b/tools/test-manda-pannello.py
+deleted file mode 100644
+index bec8720a..00000000
+--- a/tools/test-manda-pannello.py
++++ /dev/null
+@@ -1,155 +0,0 @@
+-#!/usr/bin/env python3
+-"""Prova del robot che manda il pannello Sessioni nel repo pubblico (B381, .github/workflows/manda-pannello.yml).
+-Prende il blocco `run` dal file vero e lo lancia con bash su due repo finti (negozio e pubblico). Niente rete.
+-Il risultato lo giudica tools/test-pubblicata.py, cioè le stesse regole con cui le copie decidono di aggiornarsi.
+-Uso: python3 -I tools/test-manda-pannello.py"""
+-import importlib.util, json, os, re, shutil, subprocess, sys, tempfile, textwrap
+-
+-QUI = os.path.dirname(os.path.abspath(__file__))
+-RADICE = os.path.dirname(QUI)
+-FILE = os.path.join(RADICE, ".github", "workflows", "manda-pannello.yml")
+-T = tempfile.mkdtemp(prefix="manda-pannello-")
+-fatti = 0
+-
+-
+-def controlla(cond, nome, extra=""):
+-    global fatti
+-    if not cond:
+-        print("FALLITA:", nome, "·", str(extra)[-900:])
+-        shutil.rmtree(T, ignore_errors=True)
+-        sys.exit(1)
+-    fatti += 1
+-
+-
+-def git(dove, *a):
+-    r = subprocess.run(["git", "-C", dove, "-c", "user.name=prova", "-c", "user.email=prova@example.com", *a], capture_output=True, text=True)
+-    if r.returncode:
+-        raise RuntimeError(f"git {a}: {r.stderr}")
+-    return r.stdout.strip()
+-
+-
+-def scrivi(p, t):
+-    os.makedirs(os.path.dirname(p), exist_ok=True)
+-    with open(p, "w", encoding="utf-8") as f:
+-        f.write(t)
+-
+-
+-with open(FILE, encoding="utf-8") as f:
+-    robot = f.read()
+-controlla("    if: vars.KIT_PUBBLICO != ''\n" in robot, "spento senza KIT_PUBBLICO")
+-controlla("branches:\n      - main\n" in robot and "claude/" not in robot, "parte solo da main")
+-righe = robot.split("run: |\n", 1)[1].split("\n")
+-comandi = textwrap.dedent("\n".join(r for r in righe if r.startswith(" " * 10) or not r.strip()))
+-controlla("${{" not in comandi, "nei comandi niente testo incollato da GitHub")
+-
+-pubblico, casa = os.path.join(T, "pubblico.git"), os.path.join(T, "casa")
+-subprocess.run(["git", "init", "-q", "--bare", "-b", "main", pubblico], check=True)
+-semina = os.path.join(T, "semina")
+-subprocess.run(["git", "clone", "-q", pubblico, semina], check=True, capture_output=True)
+-git(semina, "checkout", "-q", "-B", "main")
+-scrivi(os.path.join(semina, "README.md"), "Kit\n")
+-git(semina, "add", "-A")
+-git(semina, "commit", "-q", "-m", "Inizio")
+-git(semina, "push", "-q", "origin", "main")
+-
+-os.makedirs(casa)
+-git(casa, "init", "-q", "-b", "main")
+-NOMI = [".claude-plugin/plugin.json", "hooks/hooks.json", "hooks/register.tsx", "types/index.d.ts"]
+-with open(os.path.join(RADICE, "sessioni", "hooks", "register.tsx"), encoding="utf-8") as f:
+-    vero = f.read()
+-
+-
+-def pannello(v, puntatore=None, extra=()):
+-    """Il pannello vero col numero `v` nel negozio finto; `puntatore`: la versione che dice pubblicata.json."""
+-    shutil.rmtree(os.path.join(casa, "sessioni"), ignore_errors=True)
+-    s = os.path.join(casa, "sessioni")
+-    scrivi(os.path.join(s, "hooks", "register.tsx"), re.sub(r"VERSIONE = '[^']*'", f"VERSIONE = '{v}'", vero, count=1))
+-    scrivi(os.path.join(s, ".claude-plugin", "plugin.json"), json.dumps({"name": "sessioni", "version": v}))
+-    scrivi(os.path.join(s, "hooks", "hooks.json"), "{}\n")
+-    scrivi(os.path.join(s, "types", "index.d.ts"), "export {}\n")
+-    for n in extra:
+-        scrivi(os.path.join(s, *n.split("/")), "export {}\n")
+-    scrivi(os.path.join(s, "pubblicata.json"), json.dumps({"nome": "sessioni", "versione": puntatore or v, "commit": "a" * 40, "file": NOMI + list(extra)}))
+-    scrivi(os.path.join(casa, ".claude-plugin", "marketplace.json"), "{}\n")
+-    git(casa, "add", "-A", "--", "sessioni", ".claude-plugin")
+-    git(casa, "commit", "-q", "-m", v, "--allow-empty")
+-
+-
+-def lancia(fresco=True):
+-    la = os.path.join(casa, "la")
+-    if fresco:
+-        shutil.rmtree(la, ignore_errors=True)
+-        subprocess.run(["git", "clone", "-q", "-b", "main", pubblico, la], check=True)
+-    r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", comandi], cwd=casa, capture_output=True, text=True,
+-                       env={**os.environ, "GITHUB_STEP_SUMMARY": os.path.join(T, "riassunto")})
+-    return r.returncode, r.stdout + r.stderr
+-
+-
+-def punta():
+-    return git(pubblico, "rev-parse", "main")
+-
+-
+-def giudizio():
+-    """Le regole vere delle copie, su un clone fresco del pubblico."""
+-    d = tempfile.mkdtemp(dir=T)
+-    subprocess.run(["git", "clone", "-q", "-b", "main", pubblico, d], check=True)
+-    spec = importlib.util.spec_from_file_location("tp", os.path.join(QUI, "test-pubblicata.py"))
+-    tp = importlib.util.module_from_spec(spec)
+-    spec.loader.exec_module(tp)
+-    tp.RADICE = d
+-    return tp.controlla(os.path.join(d, "sessioni", "pubblicata.json")), d
+-
+-
+-pannello("1.0.0", extra=("hooks/vecchio.ts",))
+-rc, out = lancia()
+-errori, d = giudizio()
+-controlla(rc == 0 and not errori, "primo invio: le copie lo accettano", (rc, out, errori))
+-controlla(git(d, "show", "HEAD:README.md") == "Kit" and git(d, "rev-list", "--count", "HEAD") == "3", "README di là intatto, due commit in più")
+-prima = punta()
+-rc, out = lancia()
+-controlla(rc == 0 and punta() == prima, "stesso pannello: non manda niente", out)
+-
+-pannello("1.1.0", puntatore="1.0.0")
+-rc, out = lancia()
+-controlla(rc == 0 and punta() == prima, "versione non ancora pubblicata: non manda niente", out)
+-
+-pannello("1.1.0")
+-rc, out = lancia()
+-errori, d = giudizio()
+-controlla(rc == 0 and not errori and punta() != prima, "versione nuova: mandata e accettata", (rc, out, errori))
+-controlla(not os.path.exists(os.path.join(d, "sessioni", "hooks", "vecchio.ts")), "un file tolto qui sparisce anche di là")
+-
+-pannello("1.2.0")
+-shutil.rmtree(os.path.join(casa, "la"))
+-subprocess.run(["git", "clone", "-q", "-b", "main", pubblico, os.path.join(casa, "la")], check=True)
+-git(semina, "pull", "-q", "origin", "main")
+-scrivi(os.path.join(semina, "README.md"), "Kit 2\n")
+-git(semina, "commit", "-q", "-am", "altro lavoro")
+-git(semina, "push", "-q", "origin", "main")
+-prima = punta()
+-rc, out = lancia(fresco=False)
+-controlla(rc != 0 and punta() == prima and "NON mandato" in out, "push rifiutato: rosso e niente a metà di là", (rc, out))
+-rc, out = lancia()
+-controlla(rc == 0 and not giudizio()[0], "rilanciato: arriva", out)
+-
+-# C20-c (24/12): una versione più vecchia rimessa su main non copre quella nuova di là; dopo, una nuova passa
+-for v in ("1.1.9", "0.30.0"):
+-    pannello(v)
+-    prima = punta()
+-    rc, out = lancia()
+-    controlla(rc != 0 and punta() == prima and f"Pannello {v} NON mandato: di là c'è già il 1.2.0" in out, f"versione vecchia {v}: rosso e niente mandato", (rc, out))
+-pannello("1.10.0")
+-rc, out = lancia()
+-controlla(rc == 0 and not giudizio()[0], "1.10.0 dopo la 1.2.0: è più nuova, arriva", out)
+-
+-# Il pannello vero va in un posto pubblico: nomi dei progetti solo dove servono al programma (B382), mai nelle note.
+-with open(os.path.join(RADICE, "casa", "nomi-privati.txt"), encoding="utf-8") as f:
+-    privati = [r.strip() for r in f if r.strip() and not r.startswith("#")]
+-# Tutti i file di codice che partono, non solo il primo (C20: il disegno e le corsie stanno in file loro).
+-codice = {n: open(os.path.join(RADICE, "sessioni", "hooks", n), encoding="utf-8").read() for n in sorted(os.listdir(os.path.join(RADICE, "sessioni", "hooks"))) if n.endswith((".ts", ".tsx")) and ".test." not in n}
+-note = [f"{f}:{i}: {n}" for f, testo in codice.items() for i, r in enumerate(testo.split("\n"), 1) for n in privati if n in r and not re.search(r"^\s*'[^']+': '|^const (ORDINE|COLORI)\b", r)]
+-controlla(len(codice) >= 3, "il controllo dei nomi legge anche corsie e disegno", sorted(codice))
+-controlla(not note, "nomi dei progetti nelle note del pannello", note)
+-controlla("Kur0ChanX/kit-ynoy" in vero and "Skill-Pannello-Claude" not in vero, "il pannello guarda l'indirizzo nuovo")
+-shutil.rmtree(T, ignore_errors=True)
+-print(f"test-manda-pannello: {fatti} controlli verdi")
 diff --git a/tools/test-nota-turno.py b/tools/test-nota-turno.py
 index 56f89acb..6b5d8a17 100644
 --- a/tools/test-nota-turno.py
@@ -2284,6 +3845,180 @@ index 8051d7e5..fdc15ca8 100644
  # C24 D8 (provato nel Kit 125 non ancora uscito: «--controlla» zitto e uscita 0): un byte non UTF-8 nel Da fare, di adesso
  # o di prima dell'ultimo commit, non spegne il controllo.
  CAFFE = VOCE % ("C412", "Il caffè in camera")
+diff --git a/tools/test-pubblicata.py b/tools/test-pubblicata.py
+deleted file mode 100644
+index fec7c9ee..00000000
+--- a/tools/test-pubblicata.py
++++ /dev/null
+@@ -1,168 +0,0 @@
+-#!/usr/bin/env python3
+-"""Controllo della pubblicazione del pannello Sessioni (C6 trovate 20-4 e 20-7, rapporto `archivio/C6/rapporti/20-sessioni-pannello.md`).
+-
+-Le copie del pannello si aggiornano da sole leggendo `sessioni/pubblicata.json` su `main` (`aggiornaDaSolo` in
+-`sessioni/hooks/register.tsx` e l'hook `riquadro-sessioni.py`). Se un numero non torna, loro rispondono «niente da fare» in
+-silenzio: nessuno si aggiorna e nessuno lo sa. Qui gli stessi controlli, PRIMA di unire su `main`:
+-- il puntatore: nome, versione, commit di 40 cifre, elenco dei file (al massimo 12, senza doppioni, nomi buoni con la
+-  stessa regola del pannello, manifesto e codice dentro);
+-- il commit c'è ed è nella storia di HEAD (sennò GitHub non lo dà a chi si aggiorna);
+-- a quel commit: ogni file c'è, sotto il tetto; manifesto e codice dicono la versione del puntatore;
+-- oggi: codice e manifesto dicono lo stesso numero, mai più vecchio del pubblicato.
+-Con `--valida` anche `claude plugin validate` sui file di quel commit (20-7: una versione rotta non si ripara da sola).
+-
+-Uso: python3 -I tools/test-pubblicata.py [--valida] [--pubblicata <file>] (il file al posto di sessioni/pubblicata.json,
+-per le prove). Esce 0 se tutto torna, 1 con l'elenco di cosa non torna.
+-"""
+-import json
+-import os
+-import re
+-import subprocess
+-import sys
+-import tempfile
+-
+-RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+-CARTELLA = "sessioni"
+-MANIFESTO = ".claude-plugin/plugin.json"
+-MODULO = "hooks/register.tsx"
+-TETTO_FILE = 200_000
+-MAX_FILE = 12
+-
+-
+-def git(*a, testo=True):
+-    r = subprocess.run(["git", "-C", RADICE, *a], capture_output=True, text=testo)
+-    return r.returncode, r.stdout
+-
+-
+-def numeri(v):
+-    return [int(x) for x in v.split(".")] if isinstance(v, str) and re.fullmatch(r"\d{1,6}(\.\d{1,6}){1,3}", v) else None
+-
+-
+-def versione_manifesto(testo):
+-    try:
+-        j = json.loads(testo)
+-    except ValueError:
+-        return ""
+-    return j.get("version", "") if isinstance(j, dict) and j.get("name") == "sessioni" and numeri(j.get("version")) else ""
+-
+-
+-def versione_codice(testo):
+-    m = re.search(r"^export const VERSIONE = '([^']*)'", testo, re.M)
+-    return m.group(1) if m else ""
+-
+-
+-def regola_percorsi(codice):
+-    """La regola dei nomi la prendo dal codice del pannello: una regola sola, mai due copie che divergono."""
+-    m = re.search(r"^const PERCORSO_BUONO = /(.+)/$", codice, re.M)
+-    return re.compile(m.group(1).replace("\\/", "/")) if m else None
+-
+-
+-def controlla(pubblicata, valida=False):
+-    errori = []
+-    try:
+-        with open(pubblicata, encoding="utf-8") as f:
+-            j = json.load(f)
+-    except (OSError, ValueError) as e:
+-        return [f"puntatore illeggibile: {e}"]
+-    with open(os.path.join(RADICE, CARTELLA, MODULO), encoding="utf-8") as f:
+-        codice_oggi = f.read()
+-    with open(os.path.join(RADICE, CARTELLA, MANIFESTO), encoding="utf-8") as f:
+-        manifesto_oggi = f.read()
+-    buono = regola_percorsi(codice_oggi)
+-    if buono is None:
+-        errori.append("PERCORSO_BUONO non trovato nel codice del pannello")
+-
+-    v = j.get("versione") if isinstance(j, dict) else None
+-    if not isinstance(j, dict) or j.get("nome") != "sessioni":
+-        errori.append("puntatore: «nome» non è sessioni")
+-    if not numeri(v):
+-        errori.append(f"puntatore: versione non valida ({v!r})")
+-    commit = j.get("commit") if isinstance(j, dict) else None
+-    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+-        errori.append(f"puntatore: commit non di 40 cifre ({commit!r})")
+-        commit = None
+-    nomi = j.get("file") if isinstance(j, dict) else None
+-    if not isinstance(nomi, list) or not nomi:
+-        errori.append("puntatore: elenco dei file mancante")
+-        nomi = []
+-    if len(nomi) > MAX_FILE:
+-        errori.append(f"puntatore: {len(nomi)} file, oltre {MAX_FILE}")
+-    if len(set(map(str, nomi))) != len(nomi):
+-        errori.append("puntatore: file doppi nell'elenco")
+-    for n in nomi:
+-        if not isinstance(n, str) or (buono and not buono.fullmatch(n)):
+-            errori.append(f"puntatore: nome rifiutato dal pannello ({n!r})")
+-    for n in (MANIFESTO, MODULO):
+-        if n not in nomi:
+-            errori.append(f"puntatore: manca {n}")
+-
+-    # Oggi: codice e manifesto uguali, mai più vecchi del pubblicato.
+-    vc, vm = versione_codice(codice_oggi), versione_manifesto(manifesto_oggi)
+-    if vc != vm:
+-        errori.append(f"oggi: codice {vc!r} e manifesto {vm!r} diversi")
+-    if numeri(vc) and numeri(v) and numeri(vc) < numeri(v):
+-        errori.append(f"oggi: codice {vc} più vecchio del pubblicato {v}")
+-
+-    if commit:
+-        if git("cat-file", "-e", f"{commit}^{{commit}}")[0] != 0:
+-            errori.append(f"commit {commit[:10]} non c'è")
+-            commit = None
+-        elif git("merge-base", "--is-ancestor", commit, "HEAD")[0] != 0:
+-            errori.append(f"commit {commit[:10]} fuori dalla storia di HEAD")
+-    if commit:
+-        testi = {}
+-        for n in nomi:
+-            if not isinstance(n, str):
+-                continue
+-            rc, t = git("show", f"{commit}:{CARTELLA}/{n}")
+-            if rc != 0:
+-                errori.append(f"al commit manca {n}")
+-            elif not t or len(t) > TETTO_FILE:
+-                errori.append(f"al commit {n}: vuoto o oltre {TETTO_FILE} caratteri")
+-            else:
+-                testi[n] = t
+-        if MANIFESTO in testi and versione_manifesto(testi[MANIFESTO]) != v:
+-            errori.append(f"al commit il manifesto dice {versione_manifesto(testi[MANIFESTO])!r}, il puntatore {v!r}")
+-        if MODULO in testi:
+-            if "export const register" not in testi[MODULO]:
+-                errori.append("al commit il codice non ha «export const register»")
+-            if f"VERSIONE = '{v}'" not in testi[MODULO]:
+-                errori.append(f"al commit il codice non dice VERSIONE = '{v}'")
+-        if valida and len(testi) == len(nomi) and not errori:
+-            errori += valida_commit(testi)
+-    return errori
+-
+-
+-def valida_commit(testi):
+-    with tempfile.TemporaryDirectory() as d:
+-        for n, t in testi.items():
+-            p = os.path.join(d, n)
+-            os.makedirs(os.path.dirname(p), exist_ok=True)
+-            with open(p, "w", encoding="utf-8") as f:
+-                f.write(t)
+-        try:
+-            r = subprocess.run(["claude", "plugin", "validate", d], capture_output=True, text=True, timeout=300)
+-        except (OSError, subprocess.TimeoutExpired) as e:
+-            return [f"validate non partito: {e}"]
+-        if r.returncode != 0:
+-            righe = [x for x in (r.stdout + r.stderr).splitlines() if x.strip()][:6]
+-            return ["validate rosso: " + " | ".join(righe)]
+-    return []
+-
+-
+-def main(argv):
+-    pubblicata = os.path.join(RADICE, CARTELLA, "pubblicata.json")
+-    if "--pubblicata" in argv:
+-        pubblicata = argv[argv.index("--pubblicata") + 1]
+-    errori = controlla(pubblicata, valida="--valida" in argv)
+-    if errori:
+-        print("PUBBLICAZIONE DEL PANNELLO: NON TORNA")
+-        for e in errori:
+-            print(f"- {e}")
+-        return 1
+-    print("pubblicazione del pannello: tutto torna")
+-    return 0
+-
+-
+-if __name__ == "__main__":
+-    sys.exit(main(sys.argv[1:]))
 diff --git a/tools/test-pulisci-scorte.py b/tools/test-pulisci-scorte.py
 index f622c5c4..63787deb 100644
 --- a/tools/test-pulisci-scorte.py
@@ -2507,6 +4242,374 @@ index eb9073d3..7d7b3f9e 100644
  controlla(rip.da_controllare("- riga senza data né lavoro", G) == "", "riga senza data o lavoro: niente")
  c, out, err = lancia("--guarda")
  controlla("CONTROLLO B" in err and "CONTROLLO" not in out, "il controllo va su stderr, mai nel blocco per Mario", err)
+diff --git a/tools/test-riquadro-sessioni.py b/tools/test-riquadro-sessioni.py
+deleted file mode 100644
+index f85421dd..00000000
+--- a/tools/test-riquadro-sessioni.py
++++ /dev/null
+@@ -1,362 +0,0 @@
+-#!/usr/bin/env python3
+-# Prova dell'hook .claude/hooks/riquadro-sessioni.py (C560 tappa 2, passi H2 e H7): mette il riquadro «Sessioni» in
+-# ~/.claude/skills/sessioni quando manca e lo tiene aggiornato, scaricandolo dalla fonte (il riquadro da solo non può:
+-# nelle chat vere la sua rete non passa dal proxy con la chiave). È codice che poi il motore esegue in ogni chat: la
+-# prova tiene fermi i rifiuti (nomi fuori dalla cartella, commit non fisso, numeri che non tornano, file a metà) e il
+-# silenzio (mai una riga in uscita, sempre uscita 0: una riga a ogni fine turno sarebbero token).
+-# Fonte finta: un piccolo server su 127.0.0.1, una casa finta per ogni caso. Niente rete vera.
+-# Uso: python3 -I tools/test-riquadro-sessioni.py
+-import http.server
+-import importlib.util
+-import json
+-import os
+-import subprocess
+-import sys
+-import tempfile
+-import threading
+-import time
+-
+-QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+-HOOK = os.path.join(QUI, ".claude", "hooks", "riquadro-sessioni.py")
+-ok_n = 0
+-
+-
+-def controlla(cond, nome):
+-    global ok_n
+-    if not cond:
+-        print("FALLITA:", nome)
+-        sys.exit(1)
+-    ok_n += 1
+-
+-
+-spec = importlib.util.spec_from_file_location("riquadro_sessioni", HOOK)
+-m = importlib.util.module_from_spec(spec)
+-spec.loader.exec_module(m)
+-
+-pagine = {}    # percorso → (codice, testo) oppure (codice, testo, intestazioni)
+-chieste = []   # percorsi chiesti alla fonte finta, in ordine
+-
+-
+-class Fonte(http.server.BaseHTTPRequestHandler):
+-    def do_GET(self):
+-        chieste.append(self.path)
+-        codice, testo, *resto = pagine.get(self.path, (404, "non c'è"))
+-        dati = testo.encode("utf-8")
+-        self.send_response(codice)
+-        for nome, valore in (resto[0] if resto else {}).items():
+-            self.send_header(nome, valore)
+-        self.send_header("Content-Length", str(len(dati)))
+-        self.end_headers()
+-        self.wfile.write(dati)
+-
+-    def log_message(self, *argomenti):
+-        pass
+-
+-
+-server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fonte)
+-threading.Thread(target=server.serve_forever, daemon=True).start()
+-BASE = f"http://127.0.0.1:{server.server_address[1]}/fonte"
+-m.FONTE = BASE
+-for nome in ("NO_PROXY", "no_proxy"):
+-    os.environ[nome] = "127.0.0.1,localhost"
+-os.environ["CLAUDE_CODE_REMOTE"] = "true"
+-COMMIT = "a" * 40
+-DENTRO = m.CARTELLA.split("/")
+-
+-
+-def pannello(v):
+-    return {
+-        ".claude-plugin/plugin.json": json.dumps({"name": "sessioni", "version": v}),
+-        "hooks/hooks.json": '{"hooks": {}}\n',
+-        "hooks/register.tsx": f"export const VERSIONE = '{v}'\nexport const register = on => {{}}\n",
+-        "types/index.d.ts": "export type Sessione = {}\n",
+-    }
+-
+-
+-def pubblica(v, commit=COMMIT, file=None, cambia=None, puntatore=None):
+-    """La fonte finta pubblica la versione `v`: il puntatore sul ramo, i file al commit."""
+-    pagine.clear()
+-    testi = pannello(v)
+-    testi.update(cambia or {})
+-    nomi = list(testi) if file is None else file
+-    scritto = {"nome": "sessioni", "versione": v, "commit": commit, "file": nomi}
+-    scritto.update(puntatore or {})
+-    pagine[f"/fonte/{m.RAMO}/{m.CARTELLA_FONTE}/pubblicata.json"] = (200, json.dumps(scritto))
+-    for n, t in testi.items():
+-        if t is not None:
+-            pagine[f"/fonte/{commit}/{m.CARTELLA_FONTE}/{n}"] = (200, t)
+-    for n in nomi if isinstance(nomi, list) else []:  # anche i nomi storti la fonte li dà: li deve fermare la regola dei nomi
+-        if n not in testi:
+-            pagine[f"/fonte/{commit}/{m.CARTELLA_FONTE}/{n}"] = (200, "contenuto di un file che non è del riquadro\n")
+-    return testi
+-
+-
+-def casa_nuova(base):
+-    casa = tempfile.mkdtemp(dir=base)
+-    os.environ["HOME"] = casa
+-    return casa, os.path.join(casa, *DENTRO)
+-
+-
+-def albero(radice):
+-    fuori = {}
+-    for cartella, _, file in os.walk(radice):
+-        for f in file:
+-            p = os.path.join(cartella, f)
+-            fuori[os.path.relpath(p, radice).replace(os.sep, "/")] = open(p, encoding="utf-8").read()
+-    return fuori
+-
+-
+-def metti(radice, testi):
+-    for n, t in testi.items():
+-        p = os.path.join(radice, *n.split("/"))
+-        os.makedirs(os.path.dirname(p), exist_ok=True)
+-        open(p, "w", encoding="utf-8").write(t)
+-
+-
+-def giro():
+-    """Un passaggio dell'hook. Risponde (percorsi chiesti, file scritti in ordine)."""
+-    chieste.clear()
+-    scritti = []
+-    vero = m.scrivi
+-
+-    def spia(percorso, testo):
+-        scritti.append(percorso)
+-        vero(percorso, testo)
+-
+-    m.scrivi = spia
+-    try:
+-        m.principale()
+-    finally:
+-        m.scrivi = vero
+-    return list(chieste), scritti
+-
+-
+-with tempfile.TemporaryDirectory() as base:
+-    segno = lambda casa: os.path.join(casa, ".claude", m.SEGNO)
+-    controllo = lambda casa: os.path.join(casa, ".claude", m.CONTROLLO)
+-
+-    def invecchia(percorso, secondi):
+-        quando = time.time() - secondi
+-        os.utime(percorso, (quando, quando))
+-
+-    # 1 · La copia manca: arriva intera, il codice penultimo e il manifesto per ultimo.
+-    casa, radice = casa_nuova(base)
+-    testi = pubblica("0.4.1")
+-    chiesti, scritti = giro()
+-    controlla(albero(radice) == testi, "manca: i file arrivano uguali alla fonte")
+-    controlla([os.path.relpath(p, radice).replace(os.sep, "/") for p in scritti][-2:] == [m.MODULO, m.MANIFESTO],
+-              "manca: il codice penultimo, il manifesto per ultimo")
+-    controlla(chiesti[0].endswith("/pubblicata.json") and all(f"/{COMMIT}/" in c for c in chiesti[1:]),
+-              "manca: il puntatore dal ramo, i file dal commit scritto lì")
+-    controlla(not os.path.exists(segno(casa)), "riuscito: nessun segno di tentativo fallito")
+-
+-    # 2 · La copia c'è ed è appena stata controllata: niente rete, niente scritture (il caso di ogni fine turno).
+-    controlla(os.path.exists(controllo(casa)), "riuscito: resta l'ora dell'ultimo controllo")
+-    nuovi = pubblica("0.4.2")
+-    chiesti, scritti = giro()
+-    controlla(chiesti == [] and scritti == [] and albero(radice) == testi, "appena controllata: 0 richieste, 0 scritture")
+-    #     Passato OGNI: guarda la fonte e prende la versione nuova (H7); poi di nuovo silenzio.
+-    invecchia(controllo(casa), m.OGNI + 5)
+-    chiesti, scritti = giro()
+-    controlla(albero(radice) == nuovi, "passato il tempo: copia aggiornata alla pubblicata")
+-    controlla([os.path.relpath(p, radice).replace(os.sep, "/") for p in scritti][-2:] == [m.MODULO, m.MANIFESTO],
+-              "aggiornata: il codice penultimo, il manifesto per ultimo")
+-    controlla(giro() == ([], []), "appena aggiornata: 0 richieste, 0 scritture")
+-    #     Fonte uguale alla copia: una richiesta sola (il puntatore), niente scritto, nessun segno di fallimento.
+-    invecchia(controllo(casa), m.OGNI + 5)
+-    chiesti, scritti = giro()
+-    controlla(len(chiesti) == 1 and scritti == [] and albero(radice) == nuovi, "già l'ultima: 1 richiesta, 0 scritture")
+-    controlla(not os.path.exists(segno(casa)) and giro() == ([], []), "già l'ultima: non è un fallimento, poi silenzio")
+-    #     Fonte che non risponde con la copia presente: resta la copia, pausa corta, poi riprova.
+-    invecchia(controllo(casa), m.OGNI + 5)
+-    pagine.clear()
+-    chiesti, scritti = giro()
+-    controlla(len(chiesti) == 1 and scritti == [] and albero(radice) == nuovi and os.path.exists(segno(casa)),
+-              "404 con la copia presente: copia intatta, segno del tentativo")
+-    controlla(giro() == ([], []), "subito dopo: non riprova")
+-
+-    # 3 · La fonte non risponde (senza chiave = 404): niente scritto; il tentativo dopo aspetta la pausa.
+-    casa, radice = casa_nuova(base)
+-    pagine.clear()
+-    chiesti, scritti = giro()
+-    controlla(len(chiesti) == 1 and scritti == [] and not os.path.exists(radice), "404: 0 scritture, cartella non nata")
+-    controlla(os.path.exists(segno(casa)), "404: resta il segno del tentativo")
+-    testi = pubblica("0.4.1")
+-    chiesti, scritti = giro()
+-    controlla(chiesti == [] and not os.path.exists(radice), "subito dopo un tentativo fallito: non riprova")
+-    invecchia(segno(casa), m.PAUSA + 5)
+-    giro()
+-    controlla(albero(radice) == testi and not os.path.exists(segno(casa)), "passata la pausa: riprova e riesce")
+-
+-    # 4 · Puntatori e file che non tornano: mai niente scritto (o tutto o niente).
+-    buoni = list(pannello("0.4.1"))
+-    casi = [
+-        ("file fuori dalla cartella (..)", dict(file=buoni + ["../../../.bashrc"])),
+-        ("file con percorso assoluto", dict(file=buoni + ["/etc/passwd"])),
+-        ("file che risale da dentro", dict(file=buoni + ["hooks/../../x.json"])),
+-        ("file con un nome fuori regola", dict(file=buoni + ["hooks/Avvio.sh"])),
+-        ("file doppio nell'elenco", dict(file=buoni + ["hooks/hooks.json"])),
+-        ("troppi file", dict(file=buoni + [f"hooks/a{i}.json" for i in range(12)])),
+-        ("elenco senza il manifesto", dict(file=buoni[1:])),
+-        ("elenco che non è un elenco", dict(puntatore={"file": "hooks/register.tsx"})),
+-        ("commit che è un ramo", dict(commit=m.RAMO)),
+-        ("commit corto", dict(commit="abc1234")),
+-        ("nome diverso", dict(puntatore={"nome": "altro"})),
+-        ("versione che non è un numero", dict(puntatore={"versione": "ultima"})),
+-        ("manifesto di un'altra versione", dict(cambia={".claude-plugin/plugin.json": json.dumps({"name": "sessioni", "version": "9.9.9"})})),
+-        ("codice senza il suo numero", dict(cambia={"hooks/register.tsx": "export const register = on => {}\n"})),
+-        ("codice che non è il riquadro", dict(cambia={"hooks/register.tsx": "export const VERSIONE = '0.4.1'\n"})),
+-        ("un file che manca al commit", dict(cambia={"types/index.d.ts": None}, file=buoni)),
+-        ("un file troppo grande", dict(cambia={"types/index.d.ts": "x" * (m.TETTO_FILE + 1)})),
+-        ("un file vuoto", dict(cambia={"hooks/hooks.json": ""})),
+-    ]
+-    for nome, argomenti in casi:
+-        casa, radice = casa_nuova(base)
+-        pubblica("0.4.1", **argomenti)
+-        chiesti, scritti = giro()
+-        controlla(scritti == [] and not os.path.exists(radice) and len(chiesti) >= 1, f"{nome}: 0 scritture")
+-    casa, radice = casa_nuova(base)
+-    pagine.clear()
+-    pagine[f"/fonte/{m.RAMO}/{m.CARTELLA_FONTE}/pubblicata.json"] = (200, "<html>non è JSON</html>")
+-    controlla(giro()[1] == [] and not os.path.exists(radice), "puntatore che non è JSON: 0 scritture")
+-    casa, radice = casa_nuova(base)
+-    pubblica("0.4.1")
+-    pagine[f"/fonte/{m.RAMO}/{m.CARTELLA_FONTE}/pubblicata.json"] = (302, "", {"Location": f"{BASE}/altrove.json"})
+-    pagine["/fonte/altrove.json"] = (200, json.dumps({"nome": "sessioni", "versione": "0.4.1", "commit": COMMIT, "file": buoni}))
+-    chiesti, scritti = giro()
+-    controlla(scritti == [] and "/fonte/altrove.json" not in chiesti, "rinvio a un altro indirizzo: non seguito")
+-
+-    # 5 · Copia vecchia, di qualunque versione: la aggiorna l'hook; mai all'indietro.
+-    casa, radice = casa_nuova(base)
+-    metti(radice, pannello("0.3.4"))
+-    testi = pubblica("0.4.1")
+-    giro()
+-    controlla(albero(radice) == testi, "copia 0.3.4: aggiornata alla pubblicata")
+-    casa, radice = casa_nuova(base)
+-    vecchi = pannello("0.3.4")
+-    metti(radice, vecchi)
+-    pubblica("0.3.0")
+-    controlla(giro()[1] == [] and albero(radice) == vecchi, "pubblicata più vecchia della copia: non si torna indietro")
+-    controlla(not os.path.exists(segno(casa)), "pubblicata più vecchia: non è un fallimento")
+-    casa, radice = casa_nuova(base)
+-    metti(radice, pannello("0.4.0"))  # la copia dello script dell'ambiente: nelle chat vere non riesce ad aggiornarsi da sola
+-    testi = pubblica("0.9.0")
+-    giro()
+-    controlla(albero(radice) == testi, "copia 0.4.0 dello script: aggiornata alla pubblicata (H7)")
+-    casa, radice = casa_nuova(base)
+-    metti(radice, pannello("0.10.0"))
+-    pubblica("0.9.9")
+-    controlla(giro()[1] == [], "0.10.0 contro 0.9.9: a numeri, non si torna indietro")
+-
+-    #     Mentre scarico, la copia cambia sotto (lo script dell'ambiente, un'altra mano): non ci scrivo sopra.
+-    casa, radice = casa_nuova(base)
+-    metti(radice, pannello("0.4.0"))
+-    pubblica("0.4.1")
+-    intanto = pannello("0.9.9")
+-    vera = m.scarica
+-
+-    def scarica_e_intanto(url, scadenza):
+-        if url.endswith("/" + m.MODULO):
+-            metti(radice, intanto)
+-        return vera(url, scadenza)
+-
+-    m.scarica = scarica_e_intanto
+-    try:
+-        chiesti, scritti = giro()
+-    finally:
+-        m.scarica = vera
+-    controlla(scritti == [] and albero(radice) == intanto, "copia cambiata mentre scarico: non ci scrivo sopra")
+-
+-    # 6 · Cartelle che non sono il riquadro: mai toccate, nemmeno una richiesta.
+-    testi = pubblica("0.4.1")
+-    casa, radice = casa_nuova(base)
+-    metti(radice, {"SKILL.md": "---\nname: sessioni\n---\nuna skill con lo stesso nome\n"})
+-    controlla(giro() == ([], []) and list(albero(radice)) == ["SKILL.md"], "skill con lo stesso nome: non toccata")
+-    casa, radice = casa_nuova(base)
+-    metti(radice, {".claude-plugin/plugin.json": json.dumps({"name": "altro", "version": "0.1.0"})})
+-    controlla(giro() == ([], []) and len(albero(radice)) == 1, "manifesto di un altro riquadro: non toccato")
+-    casa, radice = casa_nuova(base)
+-    metti(radice, {".claude-plugin/plugin.json": "{ rotto"})
+-    controlla(giro() == ([], []) and len(albero(radice)) == 1, "manifesto che non si legge: non toccato")
+-    casa, radice = casa_nuova(base)
+-    altrove = tempfile.mkdtemp(dir=base)
+-    os.makedirs(os.path.dirname(radice))
+-    os.symlink(altrove, radice)
+-    controlla(giro() == ([], []) and os.listdir(altrove) == [], "cartella che è un collegamento: non ci scrive dentro")
+-    casa, radice = casa_nuova(base)
+-    metti(radice, {"hooks/register.tsx": "a metà\n"})  # una scrittura interrotta: resta «mancante» e si rifà
+-    giro()
+-    controlla(albero(radice) == testi, "copia a metà (senza manifesto): rifatta intera")
+-
+-    # 7 · Fuori dal cloud (PC di casa, prove d'insieme): niente.
+-    casa, radice = casa_nuova(base)
+-    del os.environ["CLAUDE_CODE_REMOTE"]
+-    controlla(giro() == ([], []) and not os.path.exists(radice), "fuori dal cloud: 0 richieste, 0 scritture")
+-    os.environ["CLAUDE_CODE_REMOTE"] = "true"
+-
+-    # 8 · Lanciato come lo lancia il motore: mai una riga in uscita, sempre 0, in fretta.
+-    def lancia(casa, **altro):
+-        amb = {"HOME": casa, "PATH": os.environ.get("PATH", "/usr/bin:/bin"), "CLAUDE_CODE_REMOTE": "true",
+-               "HTTPS_PROXY": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9", **altro}  # porta 9: nessuna rete
+-        inizio = time.monotonic()
+-        r = subprocess.run([sys.executable, "-I", HOOK], input='{"hook_event_name": "Stop"}', capture_output=True,
+-                           text=True, env=amb, timeout=30)
+-        return r, time.monotonic() - inizio
+-
+-    casa, radice = casa_nuova(base)
+-    r, secondi = lancia(casa)
+-    controlla((r.returncode, r.stdout, r.stderr) == (0, "", ""), "rete che non c'è: uscita 0 e nessuna riga")
+-    controlla(not os.path.exists(radice) and secondi < m.TEMPO + 3, "rete che non c'è: niente scritto, entro il tempo")
+-    metti(radice, pannello("0.4.1"))
+-    r, secondi = lancia(casa)
+-    controlla((r.returncode, r.stdout, r.stderr) == (0, "", "") and secondi < 3, "copia presente, rete che non c'è: zitto e subito")
+-    controlla(albero(radice) == pannello("0.4.1"), "copia presente, rete che non c'è: copia intatta")
+-    r, _ = lancia(os.path.join(base, "casa-che-non-esiste"), CLAUDE_CODE_REMOTE="")
+-    controlla((r.returncode, r.stdout, r.stderr) == (0, "", ""), "fuori dal cloud: zitto")
+-
+-server.shutdown()
+-
+-# 9 · Collegato dove serve, col silenzio anche nel comando (un errore di Python non deve mai arrivare in chat).
+-impostazioni = os.path.join(QUI, ".claude", "settings.json")
+-if os.path.isfile(impostazioni):
+-    ganci = json.load(open(impostazioni, encoding="utf-8")).get("hooks", {})
+-    for evento in ("SessionStart", "Stop"):
+-        comandi = [h.get("command", "") for g in ganci.get(evento, []) for h in g.get("hooks", [])]
+-        miei = [c for c in comandi if "riquadro-sessioni.py" in c]
+-        controlla(len(miei) == 1 and ">/dev/null 2>&1 || true" in miei[0], f"{evento}: collegato una volta, in silenzio")
+-
+-# 10 · Dove c'è il riquadro (la fonte): le stesse regole del suo codice, parola per parola.
+-# C6 20-1: dalla v0.5.2 il codice sta in `sessioni/` di questo repo; prima in `.claude/skills/sessioni` del repo del kit. Dove c'è,
+-# il controllo non si salta mai in silenzio: prima guardava solo il posto vecchio e la fonte sbagliata passava verde.
+-# Kit 79 (B334): solo la fonte vera (`sessioni/` del repo del pannello). Una copia vecchia in `.claude/skills/sessioni`
+-# (nel repo del kit: la 0.5.0 di prima) non è la fonte: si dice in una riga, senza confrontarla.
+-codice = os.path.join(QUI, "sessioni", "hooks", "register.tsx")
+-codice = codice if os.path.isfile(codice) else ""
+-if os.path.isfile(os.path.join(QUI, "sessioni", "pubblicata.json")):
+-    controlla(bool(codice), "repo del pannello: trovo register.tsx")
+-vecchia = os.path.join(QUI, *DENTRO, "pubblicata.json")
+-if not codice and os.path.isfile(vecchia):
+-    try:
+-        v = json.load(open(vecchia, encoding="utf-8")).get("versione", "?")
+-    except (OSError, ValueError, AttributeError):
+-        v = "?"
+-    print(f"nota: in {m.CARTELLA} c'è una copia del pannello ({v}) che non è la fonte del riquadro: non confrontata")
+-if codice:
+-    import re
+-    testo = open(codice, encoding="utf-8").read()
+-
+-    def costante(nome):
+-        trovata = re.search(rf"^const {nome} = (.+)$", testo, re.M)
+-        controlla(bool(trovata), f"register.tsx: trovo «const {nome}»")
+-        return trovata.group(1).split(" //")[0].strip()
+-
+-    controlla(costante("PERCORSO_BUONO") == f"/{m.PERCORSO_BUONO.pattern}/", "PERCORSO_BUONO uguale a quello del riquadro")
+-    controlla(int(costante("TETTO_FILE").replace("_", "")) == m.TETTO_FILE, "TETTO_FILE uguale")
+-    spec = importlib.util.spec_from_file_location("riquadro_vero", HOOK)
+-    vero = importlib.util.module_from_spec(spec)
+-    spec.loader.exec_module(vero)
+-    for nome in ("FONTE", "RAMO", "CARTELLA_FONTE", "CARTELLA", "MANIFESTO", "MODULO"):
+-        controlla(costante(nome).strip("'") == getattr(vero, nome), f"{nome} uguale a quello del riquadro")
+-    controlla("j.file.length > 12" in testo and m.MAX_FILE == 12, "al massimo 12 file, come il riquadro")
+-
+-print(f"OK: {ok_n} controlli (hook riquadro-sessioni: mette la copia dove manca e la tiene aggiornata, in silenzio)")
 diff --git a/tools/test-scarica-kit.py b/tools/test-scarica-kit.py
 index 26e59840..ee8d71af 100644
 --- a/tools/test-scarica-kit.py
@@ -2752,7 +4855,7 @@ index e95261f9..ea27f76b 100644
          passa(base, [mario("lancia il workflow su hk")], "«lancia il workflow»")
          passa(base, [{"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": "ultracode vai"}]}}],
 diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
-index 9ef5a98e..29d71a37 100644
+index 9ef5a98e..17a63093 100644
 --- a/tools/tutte-le-prove.py
 +++ b/tools/tutte-le-prove.py
 @@ -1,9 +1,10 @@
@@ -2865,8 +4968,12 @@ index 9ef5a98e..29d71a37 100644
              codice = p.wait()
          finally:
              with _lucchetto:
-@@ -101,11 +159,11 @@ def lancia(percorso, tempo, radice):
-     # C24-y: una prova che esce 0 senza dire niente si è fermata prima di provare (test-riquadro-sessioni.py: l'hook importato chiudeva
+@@ -98,14 +156,14 @@ def lancia(percorso, tempo, radice):
+         uscita.seek(0)
+         testo = uscita.read().decode("utf-8", "replace")
+     righe = [r.rstrip()[:LARGA] for r in testo.splitlines() if r.strip()]
+-    # C24-y: una prova che esce 0 senza dire niente si è fermata prima di provare (test-riquadro-sessioni.py: l'hook importato chiudeva
++    # C24-y: una prova che esce 0 senza dire niente si è fermata prima di provare (successo il 24/12: l'hook importato chiudeva
      # tutto). Nella casa del kit è rossa; in un progetto, dove le prove possono essere sue, è un avviso.
      muta = not scaduto and codice == 0 and not righe
 -    perche = f"tempo scaduto dopo {tempo} s" if scaduto else "esce 0 senza dire niente: si è fermata prima di provare?" if muta else f"esce {codice}"
