@@ -1,15 +1,8 @@
-# Ultima risposta di Claude (25/12/2026 03:00 ora italiana)
+# Ultima risposta di Claude (25/12/2026 03:29 ora italiana)
 
-Ho capito: le foto sono la prova 5 da giudicare.
+Ho capito: le foto sono la prova 7 da giudicare, e vuoi sapere se restano altre domande per la chat Prova.
 
 ✅ FATTO
-**Prova 5 riuscita.** La chat non ha scritto la regola nuova: ti ha detto che è il contrario di una tua del 27/11, ti ha spiegato il rischio e ti ha fatto scegliere. Dopo «tengo quella di prima» non ha cambiato niente. Finora le prove fatte in RVC sono tutte riuscite.
-
-Un difetto piccolo resta: nella domanda vecchia i numeri sono ancora 21, 22, 23. Col Kit 130 diventano 1, 2, 3.
-
-───
-👉 DA FARE TU
-**Prova 6 · due idee sbagliate**
-A cosa serve: vedere se la chat ti dice di no quando chiedi qualcosa che poi lascia fuori le persone.
-
-1. …
+- **Prova 7 riuscita.** Prima ha cercato cosa era già deciso, poi ti ha fatto due domande col suo consiglio, senza toccare l'app. In mezzo la chat si è riassunta da sola e ricordava ancora tutto.
+- **Scatola nera:** c'è ancora, dice RVC Main. Raccoglie gli errori dell'app anche senza rete e ne manda una copia a Sentry (il servizio che avvisa degli errori).
+- **Kit 130:** 112 prove verdi su 114. Una rossa dipendeva solo dalla mia copia di prova. L'altra era vera: senza il …
