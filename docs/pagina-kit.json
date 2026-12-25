@@ -1,8 +1,8 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse.",
  "adesso": {
-  "lavoro": "Il Kit 133 è pronto: aspetto il tuo sì.",
-  "perche": "Rende più veloce la fine dei messaggi nelle chat lunghe. Provato in una copia, tutte le prove verdi.",
+  "lavoro": "Il Kit 133 ha il tuo sì: è nel ramo, in prova.",
+  "perche": "Rende più veloce la fine dei messaggi nelle chat lunghe. Può uscire dalle 05:23 del 26 dicembre: fra un kit e l'altro passano almeno 12 ore.",
   "voci": [
    "C24-yc",
    "C24-i",
@@ -11,24 +11,6 @@
   ]
  },
  "aspetta": [
-  {
-   "t": "Faccio uscire il Kit 133?",
-   "r": "Domanda B496: rispondi 1 o 2.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Nelle chat lunghe i messaggi si chiudono prima, e nessun controllo rischia più di essere fermato a metà."
-    ],
-    [
-     "Come si fa",
-     "Scrivi «B496 1» per il sì o «B496 2» per aspettare, nella chat Casa del Kit. Il sì vale anche per la B495."
-    ]
-   ],
-   "voci": [
-    "B496"
-   ]
-  },
   {
    "t": "Vuoi un link fisso per questa pagina?",
    "r": "Domanda B494: rispondi 1 o 2.",
@@ -45,24 +27,6 @@
    ],
    "voci": [
     "B494"
-   ]
-  },
-  {
-   "t": "Posso salvare gli appunti su GitHub?",
-   "r": "Domanda B495: rispondi 1 o 2.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "L'ultimo invio è stato negato. Niente è perso: c'è la copia di scorta automatica. Ma sul ramo di lavoro la pagina nuova non c'è, e le altre chat non la vedono."
-    ],
-    [
-     "Come si fa",
-     "Scrivi «B495 1» per il sì o «B495 2» per il no, nella chat Casa del Kit."
-    ]
-   ],
-   "voci": [
-    "B495"
    ]
   },
   {

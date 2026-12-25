@@ -329,6 +329,11 @@ try:
     t.finale("✅ Fatto, funziona.", 400)
     c, err = t.esito()
     controlla(c == 0, "memoria: modifica nel pezzo vecchio, prova riuscita nel pezzo nuovo: passa", f"{c} {err}")
+    # C24-yc (25/12): una prova del progetto scritta per node è una prova; un programma qualsiasi no
+    for comando, atteso in (("node tools/test-tetti.mjs", 0), ("node tools/test-tetti.js", 0), ("node tools/tetti.mjs", 2), ("cat tools/test-tetti.json", 2)):
+        t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
+        c, err = t.esito()
+        controlla(c == atteso, f"prova per node: «{comando}» → {atteso}", f"{c} {err}")
 finally:
     shutil.rmtree(cartella)
 

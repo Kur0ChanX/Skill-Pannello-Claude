@@ -548,16 +548,18 @@ def inizio_turno(d):
 
 def turno(percorso):
     """(righe del turno in corso, compresa quella d'inizio; come è iniziato; chiave della riga d'inizio)."""
-    with open(percorso, encoding="utf-8", errors="replace") as h:
-        righe = h.read().splitlines()
-    for i in range(len(righe) - 1, -1, -1):
-        if '"user"' not in righe[i]:
+    righe = []
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+    from fondo_registro import righe_dal_fondo
+    for r in righe_dal_fondo(percorso):
+        righe.append(r)
+        if '"user"' not in r:
             continue
-        d = jl(righe[i])
+        d = jl(r)
         tipo = inizio_turno(d)
         if tipo:
-            return righe[i:], tipo, str(d.get("uuid") or d.get("timestamp") or i)
-    return righe, None, ""
+            return righe[::-1], tipo, str(d.get("uuid") or d.get("timestamp") or "")
+    return righe[::-1], None, ""
 
 
 def senza_aspettano(t):

@@ -52,13 +52,12 @@ def inizio_turno(voce):
 
 def strumenti_del_turno(percorso):
     """→ [(nome, input)] degli strumenti chiamati nel turno in corso; None se la trascrizione non si legge."""
-    try:
-        with open(percorso, encoding='utf-8') as f:
-            righe = f.readlines()
-    except Exception:
+    if not os.path.isfile(percorso):
         return None
     uscita = []
-    for riga in reversed(righe):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+    from fondo_registro import righe_dal_fondo
+    for riga in righe_dal_fondo(percorso):
         try:
             voce = json.loads(riga)
         except Exception:

@@ -15,6 +15,7 @@ uguale  .claude/hooks/controlla-nuova-sessione.py
 uguale  .claude/hooks/da-solo.py
 uguale  .claude/hooks/aperte.py
 uguale  .claude/hooks/domanda_codice.py
+uguale  .claude/hooks/fondo_registro.py
 uguale  .claude/hooks/domande-chiare.py
 uguale  .claude/hooks/fermo-fable.py
 uguale  .claude/hooks/file-nuovi.py
@@ -156,6 +157,7 @@ uguale  tools/test-pagella.py
 uguale  tools/test-piano.py
 uguale  tools/test-ponte-riassunto.py
 uguale  tools/test-fine-turno.py
+uguale  tools/test-fondo-registro.py
 uguale  tools/test-richieste.py
 uguale  tools/test-nome-main.py
 uguale  tools/test-nota-turno.py
