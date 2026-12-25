@@ -169,6 +169,18 @@ def collega(progetto):
     return suoi
 
 
+def aggiorna_veri(progetto, file):
+    """I file che servono ai lavori automatici su GitHub (lì il kit unico non c'è) restano veri: li tengo pari al kit, solo
+    se nessuno ci sta lavorando sopra."""
+    fatti = []
+    for c in file:
+        p, nuovo = os.path.join(progetto, c), leggi(os.path.join(KIT, c), None)
+        if nuovo is not None and leggi(p) != nuovo and not git(progetto, 'status', '--porcelain', '--', c):
+            scrivi(p, nuovo)
+            fatti.append(c)
+    return fatti
+
+
 def scollega(progetto):
     """Il segnale non c'è (più): via i miei collegamenti, il progetto torna com'era in git."""
     esclusi = git(progetto, 'rev-parse', '--git-path', 'info/exclude')
@@ -219,6 +231,13 @@ def evento(ev, primo, nuovo):
     cerano = os.path.exists(regole)
     suoi = collega(progetto)
     dire = []
+    if ev == 'SessionStart':
+        notte = json.loads(leggi(os.path.join(progetto, SEGNALE)) or '{}').get('restano', [])
+        nuovi = aggiorna_veri(progetto, [c for c in suoi if c in notte])
+        suoi = [c for c in suoi if c not in notte]
+        if nuovi:
+            dire.append(f'Ho messo alla versione del kit {len(nuovi)} file veri del progetto (li usano i lavori automatici su GitHub): '
+                        f'{", ".join(nuovi)}. Salvali col prossimo commit.')
     if not cerano:
         dire.append('I file del kit sono comparsi adesso: leggi subito docs/kit-progetto/REGOLE.md (sono le regole di lavoro).')
     if suoi and ev == 'SessionStart':

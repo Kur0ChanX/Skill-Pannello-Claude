@@ -50,16 +50,16 @@ URL, SPENTA = f'http://127.0.0.1:{server.server_port}', 'http://127.0.0.1:9'
 
 # ── casa finta: un kit piccolo coi tre pezzi veri ──
 CASA = T + '/casa-kit'
-for f in ('guscio.py', 'attiva.py', 'impacchetta.py'):
-    os.makedirs(CASA + '/casa/guscio', exist_ok=True)
-    shutil.copy(f'{RADICE}/casa/guscio/{f}', CASA + '/casa/guscio/')
+for f in ('.claude/kit/guscio.py', 'casa/guscio/attiva.py', 'casa/guscio/impacchetta.py', 'tools/passa-al-kit-unico.py'):
+    os.makedirs(os.path.dirname(f'{CASA}/{f}'), exist_ok=True)
+    shutil.copy(f'{RADICE}/{f}', f'{CASA}/{f}')
 GUARDIA = ('import json,sys\nc=json.load(sys.stdin)["tool_input"]["command"]\nif "--force" in c:\n print(json.dumps({"hookSpecificOutput":'
            '{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"no"}}))\n')
 REGOLE, SKILL = 'docs/kit-progetto/REGOLE.md', '.claude/skills/prova/SKILL.md'
 BASE = {'.claude/hooks/guardia.py': GUARDIA, '.claude/hooks/saluto.py': 'print("saluto uno")\n', 'tools/arnese.py': 'print("arnese uno")\n',
         '.claude/agents/aiuto.md': '---\nname: aiuto\ndescription: aiuto\n---\n', SKILL: '---\nname: prova\ndescription: prova\n---\n', REGOLE: 'regole uno\n',
         'docs/kit-progetto/VERSIONE': 'Kit 1 · 25/12/2026\n', '.mcp.json': '{}\n', 'tools/test-arnese.py': 'pass\n'}
-GUSCIO_CASA = CASA + '/casa/guscio/guscio.py'
+GUSCIO_CASA = CASA + '/.claude/kit/guscio.py'
 
 
 def comando(f, coda=''):
@@ -131,6 +131,10 @@ def progetto(nome, pronto=True, copie=()):
 
 def tab(casa):
     return json.loads(leggi(casa + '/.claude/settings.json'))
+
+
+def tab_di(progetto):
+    return json.loads(leggi(progetto + '/.claude/settings.json'))
 
 
 def quanti(casa, cosa):
@@ -304,6 +308,11 @@ try:
     t, _ = guscio(H, Q)
     ok('canale «prova»: lo prende solo chi lo ha scritto', tutti == 5 and 'Kit 6 acceso' in t, (tutti, t))
 
+    n = [x for x in os.listdir(T + '/fonte') if x.endswith('.tgz')]
+    subprocess.run([sys.executable, '-I', CASA + '/casa/guscio/impacchetta.py', T + '/fonte', '--numero', '7', '--tieni', '1'], capture_output=True, check=True)
+    dopo = sorted(x.split('-')[1] for x in os.listdir(T + '/fonte') if x.endswith('.tgz'))
+    ok('pacchi vecchi: via, ma mai uno ancora nominato da un canale', len(n) > 4 and dopo == ['6', '7'], (n, dopo))
+
     # 14. il kit vero di questa casa: due pacchi uguali e prova lampo superata
     if os.path.isfile(RADICE + '/casa/elenco.txt'):
         due = []
@@ -314,6 +323,51 @@ try:
         shutil.unpack_archive(f'{T}/vero1/{due[0]["file"]}', T + '/aperto', 'gztar', filter='data')
         r = subprocess.run([sys.executable, '-I', T + '/aperto/attiva.py', 'prova'], capture_output=True, text=True, env=ambiente(T + '/h9'))
         ok('kit vero: supera la prova lampo', r.returncode == 0, r.stdout + r.stderr)
+
+        # 15. un progetto di oggi, col kit intero, passa al kit unico e torna indietro
+        for f in os.listdir(T + '/vero1'):
+            shutil.copy(f'{T}/vero1/{f}', T + '/fonte/')
+        V, HV = T + '/progetto-vero', T + '/h10'
+        r = subprocess.run([sys.executable, '-I', RADICE + '/tools/manifesto-kit.py', '--progetto-finto', V], capture_output=True, text=True, cwd=RADICE)
+        assert os.path.isdir(V + '/tools'), r.stdout + r.stderr
+        with open(V + '/tools/taglia-foto.py', 'a', encoding='utf-8') as f:
+            f.write('# riga del progetto\n')
+        s = json.loads(leggi(V + '/.claude/settings.json'))
+        s['hooks'].setdefault('Stop', []).append({'hooks': [{'type': 'command', 'command': 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/solo-mio.py"'}]})
+        scrivi(V + '/.claude/settings.json', json.dumps(s, indent=2))
+        git(V, 'add', '-A')
+        git(V, 'commit', '-qm', 'di oggi')
+        prima, quanti_file = git(V, 'rev-parse', 'HEAD^{tree}').stdout, len(git(V, 'ls-files').stdout.split('\n'))
+
+        def passa(*a, fonte=None):
+            return subprocess.run([sys.executable, '-I', 'tools/passa-al-kit-unico.py', *a], capture_output=True, text=True, cwd=V, env=ambiente(HV, V, fonte))
+        r = passa('--prova')
+        ok('passaggio, prova a vuoto: racconta e non tocca niente', r.returncode == 0 and 'taglia-foto.py' in r.stdout and pulito(V), r.stdout + r.stderr)
+        r = passa(fonte=SPENTA)
+        ok('passaggio senza rete: si ferma e non tocca niente', r.returncode == 1 and 'contenitore' in r.stdout and pulito(V), r.stdout + r.stderr)
+        r = passa()
+        ok('passaggio: fatto', r.returncode == 0 and 'FATTO' in r.stdout, r.stdout + r.stderr)
+        git(V, 'commit', '-qm', 'Passo al kit unico')
+        s, veri = tab_di(V), git(V, 'ls-files').stdout
+        ok('passaggio: git pulito e molte copie in meno', pulito(V) and len(veri.split('\n')) < quanti_file - 80, (git(V, 'status', '-s').stdout, len(veri.split('\n')), quanti_file))
+        ok('passaggio: resta ciò che è del progetto (controllo suo, file con righe sue, file dei lavori di notte)', 'solo-mio.py' in json.dumps(s)
+           and 'tools/taglia-foto.py' in veri and 'tools/pulisci-scorte.py' in veri and 'CLAUDE.md' in veri, veri[:300])
+        kit_dopo = [h['command'] for gg in s['hooks'].values() for g in gg for h in g['hooks'] if '/hooks/' in h['command'] and '/solo-' not in h['command']]
+        ok('passaggio: dei controlli del kit resta solo la guardia, identica a quella del kit unico', len(kit_dopo) == 1 and kit_dopo[0] in [h['command'] for g in tab(HV)['hooks']['PreToolUse'] for h in g['hooks']], kit_dopo)
+        ok('passaggio: gli strumenti di sempre girano dal loro posto di sempre', os.path.islink(V + '/tools/lavoro.py')
+           and 'uso:' in ''.join(map(str, subprocess.run([sys.executable, '-I', 'tools/lavoro.py'], capture_output=True, text=True, cwd=V).__dict__.values())))
+        ok('passaggio: la guardia vera nega', nega(HV, V, 'git push ' + '--force'))
+        r = subprocess.run([sys.executable, '-I', 'tools/installa-kit.py'], capture_output=True, text=True, cwd=V)
+        ok('dopo il passaggio l\'installatore di prima si rifiuta', r.returncode == 6 and pulito(V), r.stdout + r.stderr)
+        scrivi(V + '/tools/pulisci-scorte.py', '# vecchio\n')
+        git(V, 'commit', '-qam', 'vecchio')
+        t, _ = guscio(HV, V, 'SessionStart')
+        ok('file dei lavori di notte: tornano pari al kit e lo dice', 'pulisci-scorte.py' in t and leggi(V + '/tools/pulisci-scorte.py') == leggi(HV + '/.kit-ynoy/corrente/tools/pulisci-scorte.py'), t)
+        git(V, 'checkout', '-q', '--', '.')
+        git(V, 'revert', '--no-edit', 'HEAD', 'HEAD~1')
+        ok('ritorno indietro: il progetto è identico a prima', git(V, 'rev-parse', 'HEAD^{tree}').stdout == prima and pulito(V), git(V, 'status', '-s').stdout[:300])
+        guscio(HV, V)
+        ok('ritorno indietro: anche dopo il guscio, file veri e git pulito', not os.path.islink(V + '/tools/lavoro.py') and pulito(V), git(V, 'status', '-s').stdout[:300])
 finally:
     server.shutdown()
     shutil.rmtree(T, ignore_errors=True)

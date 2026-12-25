@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fa il pacco del kit unico (C26): un file solo da scaricare e il suo puntatore.
 
-    python3 -I casa/guscio/impacchetta.py <cartella d'uscita> [--canale stabile|prova] [--numero N]
+    python3 -I casa/guscio/impacchetta.py <cartella d'uscita> [--canale stabile|prova] [--numero N] [--tieni N]
     python3 -I casa/guscio/impacchetta.py --testo [--canale prova]    il testo da incollare nello script d'avvio
 
 Dentro il pacco: i file «uguale» di casa/elenco.txt (senza le prove del kit, che servono solo in casa), `attiva.py`,
@@ -15,7 +15,8 @@ SEGNALE = '.claude/kit-unico.json'
 # col kit unico non c'è niente da installare: questi due controlli non servono più
 INUTILI = ('kit-aggiorna.py', 'kit-sentinella.py')
 PROVE_CHE_SERVONO = ('tools/test-guardia.py',)          # la lanciano i progetti con le loro «difese»
-RESTANO = ('.mcp.json',)                                 # Claude Code lo legge prima di ogni hook: resta nel progetto
+RESTANO = ('.mcp.json', '.claude/kit/guscio.py')         # servono prima che il kit ci sia: restano file veri del progetto
+GUSCIO, INSTALLATO = '.claude/kit/guscio.py', 'docs/kit-progetto/INSTALLATO.txt'
 PROGETTO = '"$CLAUDE_PROJECT_DIR/.claude/hooks/'
 UNICO = '"$HOME/.kit-ynoy/corrente/.claude/hooks/'
 SOLO_PRONTI = f'[ -f "$CLAUDE_PROJECT_DIR/{SEGNALE}" ] || exit 0; '
@@ -52,10 +53,13 @@ def impostazioni():
 
 def pacco(numero):
     file = {p: leggi(p) for p in elenco()}
+    collegati = [p for p in elenco() if not p.startswith('.claude/agents/')] + [INSTALLATO]
+    righe = ((hashlib.sha256(file[p]).hexdigest()[:16], p) for p in sorted(file))  # lo legge file-snelli.py: «questo è del kit»
+    file[INSTALLATO] = ''.join(f'{h}  {h}  {p}\n' for h, p in righe).encode()
     file['attiva.py'] = leggi('casa/guscio/attiva.py')
-    file['unico/guscio.py'] = leggi('casa/guscio/guscio.py')
+    file['unico/guscio.py'] = leggi(GUSCIO)
     file['kit.json'] = json.dumps({'numero': numero}).encode()
-    file['unico/collegamenti.json'] = json.dumps([p for p in elenco() if not p.startswith('.claude/agents/')], ensure_ascii=False, indent=0).encode()
+    file['unico/collegamenti.json'] = json.dumps(sorted(collegati), ensure_ascii=False, indent=0).encode()
     file['unico/impostazioni.json'] = json.dumps(impostazioni(), ensure_ascii=False, indent=0).encode()
     grezzo = io.BytesIO()
     with tarfile.open(fileobj=grezzo, mode='w', format=tarfile.PAX_FORMAT) as t:
@@ -71,7 +75,7 @@ def pacco(numero):
 
 def testo(canale):
     """Le righe da incollare: il guscio com'è (si legge), i divieti di base, la prima copia. Mai fermare l'avvio."""
-    guscio = leggi('casa/guscio/guscio.py').decode()
+    guscio = leggi(GUSCIO).decode()
     assert '\nFINE_GUSCIO\n' not in guscio
     return f'''# ── Kit Ynoy, contenitore unico · inizio ──
 mkdir -p "$HOME/.kit-ynoy" && printf '%s\\n' {canale} > "$HOME/.kit-ynoy/canale"
@@ -88,6 +92,7 @@ def main():
     a.add_argument('uscita', nargs='?')
     a.add_argument('--canale', default='stabile', choices=('stabile', 'prova'))
     a.add_argument('--numero', type=int)
+    a.add_argument('--tieni', type=int, help='toglie dalla cartella i pacchi vecchi: restano gli ultimi N')
     a.add_argument('--testo', action='store_true')
     o = a.parse_args()
     if o.testo:
@@ -104,6 +109,13 @@ def main():
         f.write(b)
     with open(os.path.join(o.uscita, o.canale + '.json'), 'w', encoding='utf-8') as f:
         f.write(json.dumps({'numero': n, 'file': nome, 'sha256': sha}) + '\n')
+    if o.tieni:
+        numero = lambda x: int(re.match(r'kit-(\d+)-', x).group(1))
+        nominati = {json.loads(open(os.path.join(o.uscita, x), encoding='utf-8').read())['file'] for x in os.listdir(o.uscita) if x.endswith('.json')}
+        pacchi = sorted((x for x in os.listdir(o.uscita) if re.match(r'kit-\d+-\w+\.tgz$', x)), key=numero, reverse=True)
+        for x in pacchi[max(o.tieni, 1):]:
+            if x not in nominati:
+                os.unlink(os.path.join(o.uscita, x))
     print(f'{nome} · {len(b) // 1024} KB · {len(elenco())} file · canale {o.canale}')
 
 
