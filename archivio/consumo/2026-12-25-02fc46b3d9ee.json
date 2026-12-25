@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-25",
-"turni": 30,
-"peso": 9626537,
-"uscita": 379588,
+"turni": 31,
+"peso": 10335698,
+"uscita": 427085,
 "contesto_max": 299502,
 "anomalie": [
 "26k token scritti in un turno",
@@ -14,19 +14,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 1,
-"strumenti": 431,
+"strumenti": 449,
 "motori": {
-"opus": 8714903,
+"opus": 9424064,
 "fable": 911634
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-549,
-55438476,
-1279465,
+579,
+57295209,
+1508243,
 0,
-314235
+361732
 ],
 "fable": [
 31,
@@ -36,10 +36,10 @@
 65353
 ]
 },
-"costo": 34.5744,
-"costo_fredde": 6.0507,
-"memoria_scaduta": 7,
-"ricreati": 608021,
+"costo": 37.726,
+"costo_fredde": 7.4423,
+"memoria_scaduta": 9,
+"ricreati": 781973,
 "fredde": [
 [
 111,
@@ -75,11 +75,23 @@
 148,
 2,
 1
+],
+[
+107,
+0,
+0
+],
+[
+129,
+0,
+1
 ]
 ],
 "blocchi": {
 "Stop · errore": 1,
-"Stop 17 · There are 3 unpushed commit(s)": 1
+"Stop 17 · There are 3 unpushed commit(s)": 1,
+"Stop 16 · There are 16 unpushed commit(s)": 1,
+"Stop 14 · Modo «da solo» acceso fino": 1
 },
 "esempi_blocchi": {
 "Stop · errore": [
@@ -87,6 +99,12 @@
 ],
 "Stop 17 · There are 3 unpushed commit(s)": [
 "01:18 · There are 3 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 16 unpushed commit(s)": [
+"04:40 · There are 16 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 14 · Modo «da solo» acceso fino": [
+"04:40 · Modo «da solo» acceso fino alle 16:20 (Mario: «continua un agente»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «“risolvi"
 ]
 },
 "avvio": {

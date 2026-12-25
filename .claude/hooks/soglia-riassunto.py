@@ -14,7 +14,7 @@
 # - Riassunto non partito oltre SOGLIA (la finestra si legge solo alla ripartenza della macchina): una riga, una volta per
 #   tratto. La rete è il riassunto automatico di .claude/settings.json (autoCompactWindow 395000: a 300-345k),
 #   quindi la chat continua; niente «/compact» a mano (B301, Mario 10/12).
-# Mai dentro un aiutante (agent_id) né per le chiamate di una mod («toolu_plugin_», C560).
+# Mai dentro un aiutante (agent_id).
 import json, os, sys
 
 BASE = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -153,8 +153,6 @@ except Exception:
 evento = "SessionStart" if "compact" in sys.argv[1:] else "PostToolUse" if "tool" in sys.argv[1:] else "UserPromptSubmit"
 if data.get("agent_id") and evento != "UserPromptSubmit":
     sys.exit(0)  # C575 A1: il riassunto o le chiamate di un aiutante non sono della chat
-if evento == "PostToolUse" and str(data.get("tool_use_id") or "").startswith("toolu_plugin_"):
-    sys.exit(0)  # C560: chiamata di una mod (pannello «Sessioni»), non del modello
 if FINESTRA < 100000:
     sys.exit(0)
 finestra_locale()

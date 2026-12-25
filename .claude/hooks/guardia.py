@@ -5,7 +5,7 @@
 #     «-- …» dopo `npm run prove:e2e` (E58), «playwright install», variabile
 #     CLAUDE_CODE_EFFORT_LEVEL. C6: i vietati anche scritti in un altro modo (`command rm -rf`, `bash -c "…"`,
 #     `git -C . push -f`: forma_normale) e i rami cancellati o rinominati a mano (REGOLE 🔒 «Rami e PR»).
-#   - list_sessions senza limit o con limit oltre 4 (E23); non le chiamate di un mod, che non spendono token (C560).
+#   - list_sessions senza limit o con limit oltre 4 (E23).
 #   - add_repo di un repo diverso da questo: chiede conferma a Mario (spegne gli hook, E28).
 #   - merge_pull_request senza commit_message o con «[skip ci]» (E132: GitHub incolla i messaggi di tutti i
 #     commit nello squash; un «[skip ci]» di un commit di documenti ferma la pubblicazione su main).
@@ -567,11 +567,7 @@ def main():
         controlla_progetto(nome, ingresso)  # C469 B1: dopo le regole del kit
     elif nome.endswith("__list_sessions"):
         limite = ingresso.get("limit")
-        # C560: il mod «sessioni» (pannello sul PC) chiama con limit 100; la sua risposta non entra nel contesto,
-        # quindi niente token. Le chiamate di un mod hanno tool_use_id «toolu_plugin_…» (provato il 30/11, Colonna 2);
-        # quelle del modello «toolu_01…», assegnate dall'API: il modello non può fingersi un mod.
-        da_un_mod = str(dati.get("tool_use_id") or "").startswith("toolu_plugin_")
-        if not da_un_mod and (not isinstance(limite, int) or limite > 4):
+        if not isinstance(limite, int) or limite > 4:
             esito("deny", "list_sessions solo con limit 4 o meno (E23: ogni riga è un JSON enorme).")
     elif nome.endswith("__merge_pull_request"):
         controlla_unione(ingresso)
