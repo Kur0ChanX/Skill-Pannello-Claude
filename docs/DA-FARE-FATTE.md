@@ -109,3 +109,4 @@
 - 24/12 · C24-zb `nastro-check.py` chiedeva il nastro delle versioni anche per la PR di un solo workflow: corretto, uscito col Kit 128 (3c5df2c3; la riga è nell'hook)
 - 24/12 · C24-o `registro.py porta` riscriveva `docs/misure/riti.json` e due chat andavano in conflitto: uscito col Kit 127; visto dal vivo qui alle 20:28 («riga di oggi già presente, niente da salvare»)
 - 25/12 · C24-c Una prova del kit rossa ogni sera dalle 23:20 a mezzanotte (`tools/test-giro-lavoro.py`): uscita col Kit 127, verde nel giro del 24/12 partito alle 23:18. 👁 Visto da Claude: 25/12 · giro completo · archivio/C24/rapporti/81-giro-sotto-carico.md
+- 25/12 · C24-zx Due correzioni: l'avviso «errori che si ripetono» col motivo e muto sulle cause già tolte; la misura degli allineamenti vede l'icona attaccata alla scritta. Uscite col Kit 130: le righe delle due patch ci sono tutte nel kit pubblico, controllato il 25/12
