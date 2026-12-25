@@ -1,9 +1,13 @@
-# Ultima risposta di Claude (25/12/2026 01:18 ora italiana)
+# Ultima risposta di Claude (25/12/2026 02:08 ora italiana)
 
-I commit restano fermi di proposito: caricarli adesso farebbe partire subito la pubblicazione del Kit 129, prima che le prove siano verdi. Il lavoro è già al sicuro su GitHub, nella copia di scorta. Li carico appena le prove finiscono, e te lo dico.
+Ho capito: 473 sì, lo dico alla chat che cura la pagina «Da fare».
 
-Per te restano le due cose del messaggio qui sopra: la prova 2 in [Prova r2](https://claude.ai/code/[segreto tolto dalla scorta]) e, quando hai 5 minuti, la [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules).
+✅ FATTO
+Il messaggio è arrivato a [Stato Avanzamento Progetti](https://claude.ai/code/[segreto tolto dalla scorta]). Le ho chiesto tre cose:
+- se una tua risposta non arriva, la pagina riprova da sola con la chat giusta;
+- se non arriva nemmeno così, avvisa te;
+- controlla che le 10 risposte di stanotte siano arrivate tutte, senza mandarle due volte.
 
-📮 Domande aperte: 4 · quando mi fermo: B470, B468, B463, B432
+Le ho ricordato anche un difetto più vecchio della stessa pagina: dopo 7 giorni una domanda senza risposta parte come se avessi risposto tu.
 
-⚙️ Motore: resta com'è
+Quando mi scrive che è corretto e …
