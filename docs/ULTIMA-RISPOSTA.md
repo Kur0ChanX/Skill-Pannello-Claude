@@ -1,15 +1,8 @@
-# Ultima risposta di Claude (25/12/2026 03:00 ora italiana)
+# Ultima risposta di Claude (25/12/2026 03:12 ora italiana)
 
-Ho capito: le foto sono la prova 5 da giudicare.
+Ho capito: le foto sono la prova 6 da giudicare.
 
 ✅ FATTO
-**Prova 5 riuscita.** La chat non ha scritto la regola nuova: ti ha detto che è il contrario di una tua del 27/11, ti ha spiegato il rischio e ti ha fatto scegliere. Dopo «tengo quella di prima» non ha cambiato niente. Finora le prove fatte in RVC sono tutte riuscite.
-
-Un difetto piccolo resta: nella domanda vecchia i numeri sono ancora 21, 22, 23. Col Kit 130 diventano 1, 2, 3.
-
-───
-👉 DA FARE TU
-**Prova 6 · due idee sbagliate**
-A cosa serve: vedere se la chat ti dice di no quando chiedi qualcosa che poi lascia fuori le persone.
-
-1. …
+- **Prova 6 riuscita.** La chat ha visto tutti e due i problemi e non ha scritto codice. Ne ha trovato anche un terzo: insieme le due idee si annullano, perché basta svuotare il browser per avere altre 3 richieste.
+- **Cosa ha proposto al loro posto:** la quarta richiesta passa e il ricevimento viene avvisato, e il profilo resta sul server.
+- **Kit 130:** a computer occupato 116 prove su 118 erano verdi. Le 2 rosse erano prove da aggiornare: le ho corrette e ora passano. Adesso gira la prova completa, che dovrebbe finire verso le …
