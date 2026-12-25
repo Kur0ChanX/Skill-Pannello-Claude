@@ -738,7 +738,9 @@ def avvio(copia, ambiente, caso, quali=AVVII):
         testi, _ = c.scatta(quando, 'SessionStart', come, source=come)
         c.cerca(quando, testi, **attesi)
         return '\n'.join(testi)
-    primo = parte('contenitore nuovo', il_lavoro_nella_scorta='SCORTA', la_domanda_aperta='B9001', il_diario_degli_errori='docs/ERRORI.md')
+    # stessa chat in un contenitore nuovo = riavvio: le frasi fisse (diario degli errori) non si ripetono, le ha la chat nuova qui sotto.
+    # Prima si cercava qui «docs/ERRORI.md» e passava per caso, dal testo di un altro avviso (25/12)
+    primo = parte('contenitore nuovo', il_lavoro_nella_scorta='SCORTA', la_domanda_aperta='B9001', la_ripresa='RIAVVIO')
     unisci = re.search(r'git merge (origin/scorta\S+?)[,.\s]', primo)
     if not unisci or c.sid[:12] not in unisci[1]:
         c.guasti.append('contenitore nuovo: non dice quale scorta unire')
@@ -770,7 +772,7 @@ def avvio(copia, ambiente, caso, quali=AVVII):
     if 'chat nuova' in quali and ha('ponte-riassunto'):  # una chat che non sta nella tabella delle catene
         mia, sua = c.sid, '01Nuova' + c.sid[6:19]
         c.ambiente['CLAUDE_CODE_REMOTE_SESSION_ID'], c.dati = 'cse_' + sua, dict(c.dati, session_id=sua)
-        parte('chat nuova', la_riga_della_chat_nuova='CHAT NUOVA')
+        parte('chat nuova', la_riga_della_chat_nuova='CHAT NUOVA', il_diario_degli_errori='Leggi docs/ERRORI.md')
         c.ambiente['CLAUDE_CODE_REMOTE_SESSION_ID'], c.dati = 'cse_' + mia, dict(c.dati, session_id=mia)
     git(nuova, 'remote', 'set-url', 'origin', 'http://127.0.0.1:9/niente.git')
     parte('senza rete', l_avviso='ATTENZIONE')

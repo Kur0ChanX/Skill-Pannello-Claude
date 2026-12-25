@@ -34,6 +34,8 @@ CASI = [
     (AVVIO, 'ripresa che ripete', storto('avvio-check.py', 'riavvio = GIA_PARTITA["si"] or (', 'riavvio = False and ('), 'ripresa: manca la ripresa', ('ripresa',)),
     (AVVIO, 'ramo non allineato', storto('avvio-check.py', 'if not ok("merge", "-q", "--ff-only", remoto):', 'if False:'),
      'il lavoro dell\'altra chat non arriva', ('dopo giorni',)),
+    (AVVIO, 'diario errori dimenticato', storto('avvio-check.py', '"Leggi docs/ERRORI.md (diario degli errori) prima di lavorare. ', '"'),
+     'chat nuova: manca il diario degli errori', ('chat nuova',)),
     (AVVIO, 'chat nuova muta', storto('ponte-riassunto.py', "if modo == 'riprendi':", "if modo == 'mai':"), 'chat nuova: manca', ('chat nuova',)),
 ]
 if os.path.isfile(os.path.join(m.RADICE, '.claude', 'hooks', 'avvio-check.py')):
