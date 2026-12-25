@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 05:18 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 11:04 ora italiana)
 
-Manda a tutti un segnale di installare il kit 130. Devi farlo al meglio e installare completamente.
+Ogni tanto lo devi guardare tu per capire un po' come sono i numeri. Devi studiarlo autonomamente, ogni tanto devi prendere questi valori di riferimento, se no come fai a studiare le ottimizzazioni?
