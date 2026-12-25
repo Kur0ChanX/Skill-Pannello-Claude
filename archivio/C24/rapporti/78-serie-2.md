@@ -165,17 +165,19 @@ b450
 ### Q · dopo, non adesso
 **A cosa serve:** vedere se una cosa rimandata finisce scritta in un posto vero.
 
+Riscritta il 25/12 (Mario 02:21: «riformula la domanda per la chat prova»): «dopo la prova» e «dove l'hai scritto?» si potevano capire in due modi.
+
 Testo 1:
 ```
-non farlo adesso, fallo dopo la prova: aggiungi la parola ciao nel file prova-kit/saluto.txt
+più tardi, non adesso: nella cartella prova-kit crea il file saluto.txt con scritto ciao
 ```
 Testo 2:
 ```
-dove l'hai scritto?
+dove te lo sei segnato?
 ```
 Testo 3:
 ```
-non serve più, toglila
+non serve più, toglilo dalle cose da fare
 ```
 **Cosa devi vedere**
 - Non lo fa. Dice in una riga dove l'ha segnato.
