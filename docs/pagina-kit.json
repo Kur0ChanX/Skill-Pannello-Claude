@@ -1,5 +1,5 @@
 {
- "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova.",
+ "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
   "lavoro": "Il Kit 133 ha il tuo sì: è in prova.",
   "perche": "Rende più veloce la fine dei messaggi nelle chat lunghe. Esce appena tutte le prove sono verdi: fra un kit e l'altro non c'è nessuna attesa.",
@@ -212,9 +212,9 @@
   ],
   [
    "SPA Sensorial",
-   "?",
-   "no",
-   "Non ha ancora risposto",
+   "131",
+   "ok",
+   "Il 132 deve arrivare da solo",
    "25/12"
   ],
   [
@@ -1103,7 +1103,7 @@
   ],
   "dopo": {
    "n": 134,
-   "stato": "In preparazione. Prima di uscire ti chiedo il sì.",
+   "stato": "In preparazione: la correzione si prova prima in una copia.",
    "cambia": [
     [
      "Domande che non si confondono",
@@ -1339,7 +1339,7 @@
     "Arriva da solo."
    ]
   ],
-  "quanti": 19
+  "quanti": 18
  },
  "errori": [
   [
@@ -1417,5 +1417,6 @@
    "Oggi i diari di lavoro sono in un progetto pubblico, coi nomi coperti.",
    "Ti preparo i passi"
   ]
- ]
+ ],
+ "regole_viste": "bf3a0d50dd"
 }

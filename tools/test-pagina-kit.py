@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 import sys
+import tempfile
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
@@ -33,7 +34,10 @@ FARE = ('## 0. Aspetta Mario\n- 01/01 · 📮 B7 · 👉 cosa\n\n## 1. Claude da
 def dati(**cambi):
     x = lambda t, *v: {'t': t, 'r': 'r', 's': 'te', 'd': [['A', 'b']], 'voci': list(v)}
     d = {'adesso': {'lavoro': 'l', 'perche': 'p', 'voci': []}, 'aspetta': [x('domanda', 'B7')], 'problemi': [x('uno', 'C1')], 'davedere': [],
-         'fa': [], 'piano': [], 'progetti': [['P', '1', 'ok', 'A posto', '01/01']], 'uscite': {}, 'taciute': {'C3': 'motivo'}}
+         'fa': [], 'piano': [], 'progetti': [['P', '1', 'ok', 'A posto', '01/01']], 'uscite': {}, 'taciute': {'C3': 'motivo'},
+         'capire': {'inbreve': 'b', 'pezzi': [['regole', 'Regole', 'un **hook**']], 'giornata': [['a', 'b']], 'nasce': [['a', 'b']], 'parole': [['a', 'b']]},
+         'arrivo': {'n': 124, 'stato': 's', 'cambia': [['novità', 'x']]}, 'regole': [{'g': 'G', 'v': [['r', 'p', 'un programma'], ['r2', 'p', 'la legge Claude']]}],
+         'conflitti': {'aperti': [], 'risolti': [], 'quanti': 0}, 'errori': [], 'consigli': []}
     d.update(cambi)
     return d, x
 
@@ -49,17 +53,42 @@ prova('una voce gialla non obbliga', not any('C2-a' in r for r in pk.vecchia(bas
 
 base['fa'] = [{'g': 'G', 'r': 'r', 'v': [dict(x('<b>furbo</b>'), s='ok')]}]
 base['aspetta'][0]['d'] = [['A', 'apri [qui](https://claude.ai/x) e [no](javascript:alert)']]
-h = pk.pagina(base, e, datetime.datetime(2027, 1, 3, 9, 5), '{{CORPO}}|{{TASTI}}|{{ORA}}')
+VERSIONI = {'_': 'nota', '120': ['01/01', 'nuovo', 'vecchia', ['z']], '121': ['01/01', 'tolto', 'altra', []], '122': ['01/01', 'nuovo', 'primo', ['a']]}
+h = pk.pagina(base, VERSIONI, e, {'regole': 7}, datetime.datetime(2027, 1, 3, 9, 5), '{{CORPO}}|{{TASTI}}|{{ORA}}')
 prova('testi protetti, link solo https', '<b>furbo' not in h and 'href="https://claude.ai/x"' in h and 'href="javascript' not in h)
-prova('versione, data e cinque tasti', '>123<' in h and '3 gennaio 2027, 09:05' in h and h.count('data-s=') == 5)
+prova('versione, data e cinque tasti', 'Kit 123 · uscito' in h and '3 gennaio 2027, 09:05' in h and h.count('data-s=') == 5)
+prova('il numero contato arriva nella pagina, col grassetto', '<b>7</b>' in h and '<strong>hook</strong>' in h)
+prova('tutte le versioni, anche l\'uscita non ancora scritta', all(f'<span class="n">{n}</span>' in h for n in (120, 121, 122, 123)))
+prova('le versioni che mancano si dicono, non si inventano', 'Le prime 119 sono nate' in h and '<span class="n">119</span>' not in h)
+prova('una regola su due è controllata', '<b>1</b> le controlla un programma' in h)
+
+with tempfile.TemporaryDirectory() as finta:
+    os.makedirs(os.path.join(finta, 'docs/kit-progetto'))
+    def regole(testo):
+        with open(os.path.join(finta, 'docs/kit-progetto/REGOLE.md'), 'w', encoding='utf-8') as f:
+            f.write(testo)
+        return pk.regole_di(finta)[1]
+    base['regole_viste'] = regole('# Kit 1\n- una\n- due\n')
+    prova('conta le regole', pk.regole_di(finta)[0] == 2)
+    regole('# Kit 2\n- una\n- due\n')
+    tutte = dict(VERSIONI, **{'123': ['03/01', 'nuovo', 'terzo', []]})
+    prova('guida in pari: nessun guaio, il solo numero del kit non conta', pk.mancanti(tutte, e, finta, base) == [], pk.mancanti(tutte, e, finta, base))
+    g = pk.mancanti(VERSIONI, e, finta, base)
+    prova('versione senza la sua riga: lo dice', len(g) == 1 and '123' in g[0], g)
+    g = pk.mancanti(tutte, e, finta, dict(base, arrivo={'n': 123}))
+    prova('«In arrivo» già uscito: lo dice', len(g) == 1 and 'In arrivo' in g[0], g)
+    regole('# Kit 2\n- una\n- due cambiata\n')
+    g = pk.mancanti(tutte, e, finta, base)
+    prova('regole cambiate: lo dice', len(g) == 1 and 'REGOLE' in g[0], g)
 
 if os.environ.get('GITHUB_ACTIONS'):
     print('--    pagina vera: si guarda solo prima del push, un\'uscita urgente non si ferma per lei')
 else:
     vera = json.loads(pk.leggi(pk.RADICE, 'docs/pagina-kit.json'))
-    guai = pk.vecchia(vera, pk.leggi(pk.RADICE, 'docs/DA-FARE.md'))
-    prova('la pagina vera è in pari con Da fare', guai == [], '; '.join(guai) + ' → docs/pagina-kit.json, poi tools/pagina-kit.py')
-    n = pk.uscite(pk.leggi(pk.RADICE, 'proposte/uscite.txt'), vera['non_arrivate'])[0][0]
-    prova('la pagina vera ha l\'ultimo kit', f'<p class="numero">{n}</p>' in pk.leggi(pk.RADICE, 'docs/pagina-kit.html'), f'manca il {n}: python3 -I tools/pagina-kit.py')
+    elenco = pk.uscite(pk.leggi(pk.RADICE, 'proposte/uscite.txt'), vera['non_arrivate'])
+    guai = pk.vecchia(vera, pk.leggi(pk.RADICE, 'docs/DA-FARE.md')) + pk.mancanti(json.loads(pk.leggi(pk.RADICE, 'docs/pagina-kit-versioni.json')), elenco, pk.RADICE, vera)
+    prova('la pagina vera è in pari con Da fare, versioni e regole', guai == [], '; '.join(guai) + ' → docs/pagina-kit.json, poi tools/pagina-kit.py')
+    n = elenco[0][0]
+    prova('la pagina vera ha l\'ultimo kit', f'Kit {n} · uscito' in pk.leggi(pk.RADICE, 'docs/pagina-kit.html'), f'manca il {n}: python3 -I tools/pagina-kit.py')
 print(f'ERRORI: {rosse}')
 sys.exit(1 if rosse else 0)

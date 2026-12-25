@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""La pagina «Il kit» da telefono (C24-yn): 5 sezioni, una alla volta. Solo di questa casa, non viaggia col kit.
-Testi: docs/pagina-kit.json. Versione e «Risolti»: da proposte/uscite.txt, da soli. Uscita: docs/pagina-kit.html.
+"""La pagina «Il kit» da telefono (C24-yn): capire, versioni, regole, problemi, consigli. Solo di questa casa, non viaggia.
+Testi: docs/pagina-kit.json; storia di ogni versione: docs/pagina-kit-versioni.json (una nuova che manca lì arriva da
+proposte/uscite.txt, da sola, e il programma lo dice). I numeri li conta lui dai file. Uscita: docs/pagina-kit.html.
 Uso: python3 -I tools/pagina-kit.py            scrive la pagina e dice cosa è vecchio (uscita 1 se qualcosa manca)
      python3 -I tools/pagina-kit.py controlla  controlla soltanto"""
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -106,45 +108,121 @@ def gruppo(titolo, sotto, dentro, conto=''):
 
 
 ICONE = {
-    'adesso': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
-    'fa': '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    'capire': '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.2"/>',
+    'versioni': '<path d="M7 4v16"/><circle cx="7" cy="7" r="2.4"/><circle cx="7" cy="16" r="2.4"/><path d="M12.5 7H20M12.5 16H20"/>',
+    'regole': '<path d="M6 4h12v16H6z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
     'problemi': '<path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5M12 17v.2"/>',
-    'piano': '<path d="M6 4v16"/><path d="M6 5h11l-2.5 3.5L17 12H6"/>',
-    'risolti': '<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.6 2.6 4.8-5.4"/>',
+    'consigli': '<path d="M9 17.5h6M10 20.5h4"/><path d="M8.6 14.5A6 6 0 1 1 15.4 14.5c-.6.6-.9 1.3-.9 3h-5c0-1.7-.3-2.4-.9-3z"/>',
 }
+TIPI = {'nuovo': 'Nuovo', 'corretto': 'Corretto', 'tolto': 'Tolto', 'regole': 'Regole', 'nonrisulta': 'Non risulta'}
 
 
-def pagina(dati, elenco, ora, modello):
-    n, quando = elenco[0][0], elenco[0][1]
-    parti = [x for g in dati['fa'] for x in g['v']]
-    led = ''.join(f'<i class="led {x["s"]}"></i>' for x in parti)
-    buone = sum(x['s'] == 'ok' for x in parti)
-    aspetta, problemi, vedere = dati['aspetta'], dati['problemi'], dati['davedere']
-    progetti = ''.join(f'<li class="{s}"><i class="led"></i><b>{testo(p)}</b><span class="riga">{testo(d)}</span>'
-                       f'<span class="kit">{"non si sa" if k == "?" else "Kit " + testo(k)}</span></li>' for p, k, s, d, _ in dati['progetti'])
-    in_pari = sum(s == 'ok' for _, _, s, _, _ in dati['progetti'])
-    adesso = (
-        f'<div class="quadro"><p class="nome">Il kit</p><p class="numero">{n}</p><p class="uscito">uscito il {data(quando)}</p>'
-        f'<a class="spie" href="#fa"><span class="fila">{led}</span><span>{buone} parti su {len(parti)} funzionano, {len(parti) - buone} sono a metà</span></a></div>'
-        f'<div class="lavoro"><p class="occhiello">Sto lavorando a questo</p><p class="frase">{testo(dati["adesso"]["lavoro"])}</p><p class="sotto">{testo(dati["adesso"]["perche"])}</p></div>'
-        f'<div class="numeri"><a href="#problemi"><b>{len(problemi)}</b><span>problemi aperti</span></a><a href="#problemi/vedere"><b>{len(vedere)}</b><span>corretti, da vedere</span></a>'
-        f'<a href="#risolti"><b>{len(elenco)}</b><span>versioni uscite</span></a></div>'
-        + gruppo('Aspetta te', 'Dalla più utile. Tocca per i passi.', lista(aspetta), len(aspetta))
-        + gruppo('Dove è arrivato', f'{in_pari} vanno avanti da soli, {sum(s == "te" for _, _, s, _, _ in dati["progetti"])} aspettano te. Controllo del {dati["progetti"][0][4]}.', f'<ul class="progetti">{progetti}</ul>'))
+def regole_di(radice):
+    """(quante, impronta) delle regole: la prima riga col numero del kit non conta."""
+    righe = leggi(radice, 'docs/kit-progetto/REGOLE.md').split('\n')[1:]
+    return sum(r.startswith('- ') for r in righe), hashlib.sha256('\n'.join(righe).encode()).hexdigest()[:10]
+
+
+def conti(radice):
+    """I numeri della pagina, contati dai file di adesso."""
+    accesi = leggi(radice, '.claude/settings.json')
+    def ci_sono(dove, prova):
+        return sum(1 for f in os.listdir(os.path.join(radice, dove)) if prova(f))
+    return {'regole': regole_di(radice)[0],
+            'controlli': ci_sono('.claude/hooks', lambda f: f.endswith('.py') and f'/{f}' in accesi),
+            'guide': ci_sono('.claude/skills', lambda f: os.path.exists(os.path.join(radice, '.claude/skills', f, 'SKILL.md'))),
+            'prove': ci_sono('tools', lambda f: f.startswith('test-') and f.endswith('.py'))}
+
+
+def storia(versioni, elenco):
+    """{numero: [giorno, tipo, titolo, frasi]}: quelle scritte, più le uscite nuove che non lo sono ancora."""
+    tutte_ = {int(n): v for n, v in versioni.items() if n.isdigit()}
+    for n, quando, titolo, frasi in elenco:
+        tutte_.setdefault(n, [quando[:5], 'corretto', titolo[:1].upper() + titolo[1:], frasi])
+    return tutte_
+
+
+def mancanti(versioni, elenco, radice, dati):
+    """Cosa della guida è rimasto indietro rispetto al kit vero."""
+    scritte = {int(n) for n in versioni if n.isdigit()}
+    guai = [f'versione {n} senza riga in docs/pagina-kit-versioni.json' for n in range(min(scritte), elenco[0][0] + 1) if n not in scritte]
+    if dati['arrivo'] and dati['arrivo']['n'] <= elenco[0][0]:
+        guai.append(f'«In arrivo» parla del Kit {dati["arrivo"]["n"]}, che è già uscito')
+    if dati.get('regole_viste') != regole_di(radice)[1]:
+        guai.append(f'REGOLE.md è cambiata: rileggi «regole» in docs/pagina-kit.json, poi «regole_viste»: "{regole_di(radice)[1]}"')
+    return guai
+
+
+def testo_ricco(t):
+    return re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', testo(t))
+
+
+def passi(righe, classe):
+    return f'<ol class="{classe}">' + ''.join(f'<li><b>{testo(a)}</b><span>{testo_ricco(b)}</span></li>' for a, b in righe) + '</ol>'
+
+
+def riga_versione(n, v):
+    giorno, tipo, titolo, frasi = v
+    cerca = html.escape(f'{n} {titolo} {" ".join(frasi)}'.lower(), quote=True)
+    dentro = ''.join(f'<li>{testo(x)}</li>' for x in frasi)
+    testa = (f'<span class="n">{n}</span><span class="testa"><b>{testo(titolo)}</b><span class="riga">{giorno}</span></span>'
+             f'<span class="tipo {tipo}">{TIPI[tipo]}</span>')
+    return f'<li data-t="{tipo}" data-c="{cerca}">' + (f'<details><summary>{testa}</summary><ul class="fatte">{dentro}</ul></details>' if frasi else f'<div class="sola">{testa}</div>') + '</li>'
+
+
+def coppie(righe, nomi):
+    return '<ul class="schede">' + ''.join(
+        f'<li><b>{testo(r[0])}</b><dl>' + ''.join(f'<dt>{n}</dt><dd>{testo(x)}</dd>' for n, x in zip(nomi, r[1:])) + '</dl></li>' for r in righe) + '</ul>'
+
+
+def pagina(dati, versioni, elenco, numeri, ora, modello):
+    ultima, quando = elenco[0][0], elenco[0][1]
+    tutte_ = storia(versioni, elenco)
+    c = dati['capire']
+    pezzi = ''.join(f'<li><span class="chip"><b>{numeri[k]}</b></span><span><strong>{nome}</strong>{testo_ricco(t)}</span></li>' for k, nome, t in c['pezzi'])
     fa = ''.join(gruppo(g['g'], g['r'], lista(g['v'])) for g in dati['fa'])
-    guai = (gruppo('Da correggere', 'Dal più grave.', lista(problemi), len(problemi))
-            + f'<div id="vedere">{gruppo("Corretti, da vedere", "La correzione è uscita e provata. Manca vederla nelle chat vere.", lista(vedere, False), len(vedere))}</div>')
-    piano = ''.join(f'<div class="tappa">{gruppo(g["g"] + (" · " + g["n"] if g["n"] else ""), g["r"], lista(g["v"]))}</div>' for g in dati['piano'])
-    risolti = ''
-    for i, (k, q, titolo, frasi) in enumerate(elenco):
-        t, righe = dati['uscite'].get(q, [titolo, frasi])
-        t = t[:1].upper() + t[1:]
-        risolti += (f'<li><details{" open" if i == 0 else ""}><summary><span class="kit">{k}</span><span class="testa"><b>{testo(t)}</b><span class="riga">{data(q)}</span></span>'
-                    f'<i class="freccia"></i></summary><ul class="fatte">{"".join(f"<li>{testo(x)}</li>" for x in righe)}</ul></details></li>')
-    risolti = gruppo('Cosa è stato risolto', 'Una versione per riga, dalla più nuova.', f'<ul class="voci versioni">{risolti}</ul>')
-    sezioni = [('adesso', 'Adesso', '', adesso), ('fa', 'Cosa fa', 'Cosa fa il kit', fa), ('problemi', 'Problemi', 'Problemi', guai),
-               ('piano', 'Piano', 'Cosa viene dopo', piano), ('risolti', 'Risolti', 'Risolti', risolti)]
-    corpo = ''.join(f'<section id="s-{i}" aria-label="{nome}">{f"<h1>{t}</h1>" if t else ""}{c}</section>' for i, nome, t, c in sezioni)
+    capire = (f'<header class="cima"><p class="uscito">Kit {ultima} · uscito il {data(quando)}</p><h1>Il kit, in un minuto</h1><p class="breve">{testo(c["inbreve"])}</p>'
+              f'<ul class="pezzi">{pezzi}</ul></header>'
+              + gruppo('Una giornata con il kit', 'Cosa succede mentre usi una chat.', passi(c['giornata'], 'pista'))
+              + gruppo('Come nasce una versione', 'Dal problema al tuo telefono.', passi(c['nasce'], 'tappe'))
+              + gruppo('Cosa fa, pezzo per pezzo', 'Tocca una riga per i dettagli.', f'<details class="apri"><summary>Apri l\'elenco completo</summary>{fa}</details>')
+              + gruppo('Le parole da sapere', 'Le ritrovi in tutta la pagina.', '<dl class="parole">' + ''.join(f'<dt>{a}</dt><dd>{testo(b)}</dd>' for a, b in c['parole']) + '</dl>'))
+    arrivo = ''
+    a = dati['arrivo']
+    for x, nome in ((a, 'In arrivo'), (a.get('dopo') if a else None, 'Dopo')):
+        if x:
+            arrivo += (f'<div class="arrivo {"poi" if nome == "Dopo" else ""}"><p class="occhiello">{nome}</p><h2>Kit {x["n"]}</h2><p>{testo(x["stato"])}</p>'
+                       f'<h3>Cosa cambierà</h3><ul>' + ''.join(f'<li><b>{testo(t)}</b>{testo(r)}</li>' for t, r in x['cambia']) + '</ul></div>')
+    epoche = [('La casa del kit', 83, 10 ** 6, 'Il kit ha un progetto suo. Tocca una versione per i dettagli.'), ('Nato dentro RVC', 0, 82, 'Le prime versioni, scritte lavorando all\'app.')]
+    blocchi = ''
+    for nome, da, a_, frase in epoche:
+        mie = [n for n in sorted(tutte_, reverse=True) if da <= n <= a_]
+        if mie:
+            blocchi += f'<div class="epoca">{gruppo(nome, frase, "<ul class=versioni>" + "".join(riga_versione(n, tutte_[n]) for n in mie) + "</ul>", f"{mie[-1]}–{mie[0]}")}</div>'
+    prima = min(tutte_)
+    nota = f'<p class="nota">Qui ci sono dalla {prima} in poi. Le prime {prima - 1} sono nate nel progetto RVC: ho chiesto l\'elenco a quella chat, non lo invento.</p>' if prima > 1 else ''
+    filtri = ''.join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if not k else "false"}">{v}</button>' for k, v in [('', 'Tutte')] + [(k, v) for k, v in TIPI.items() if k != 'nonrisulta'])
+    vers = (arrivo + f'<div class="cerca"><label for="cerca">Cerca fra le versioni</label><input id="cerca" type="search" placeholder="es. titolo, domande, 120" autocomplete="off"><div class="filtri">{filtri}</div>'
+            f'<p id="quante" aria-live="polite"></p>{nota}</div>{blocchi}')
+    voci = [v for g in dati['regole'] for v in g['v']]
+    da_programma = sum(v[2] == 'un programma' for v in voci)
+    regole = (f'<p class="attacco">Nel foglio ci sono {numeri["regole"]} regole. Qui trovi le {len(voci)} che contano per te, dette semplici. <b>{da_programma}</b> le controlla un programma, che ferma o avvisa. Le altre Claude le legge e le segue.</p>'
+              + ''.join(gruppo(g['g'], '', '<ul class="regole">' + ''.join(
+                  f'<li><b>{testo(t)}</b><i class="{"prog" if chi == "un programma" else "legge"}">{"Controllata" if chi == "un programma" else "Letta"}</i><span>{testo(perche)}</span></li>' for t, perche, chi in g['v']) + '</ul>') for g in dati['regole']))
+    k = dati['conflitti']
+    problemi = (gruppo('Aperti adesso', 'Dal più grave. Tocca per i dettagli.', lista(dati['problemi']), len(dati['problemi']))
+                + gruppo('Conflitti fra regole', 'Due regole che dicono cose opposte: Claude non sa quale seguire.',
+                         '<h3>Aperto</h3>' + coppie(k['aperti'], ('Il conflitto', 'A che punto')) + f'<h3>Risolti: {k["quanti"]}. I più utili da sapere</h3>' + coppie(k['risolti'], ('Prima', 'Adesso')))
+                + gruppo('Errori da cui il kit ha imparato', 'Ogni errore diventa una difesa.', coppie([e[:3] for e in dati['errori']], ('Perché è successo', 'Adesso')))
+                + gruppo('Corretti, da vedere', 'Provati. Manca vederli nelle chat vere.', lista(dati['davedere'], False), len(dati['davedere'])))
+    progetti = ''.join(f'<li class="{s}"><b>{testo(p)}</b><span>{testo(d)}</span><i>{"non si sa" if v == "?" else "Kit " + testo(v)}</i></li>' for p, v, s, d, _ in dati['progetti'])
+    consigli = (gruppo('I miei consigli', 'Cosa farei io, dal più utile.', coppie(dati['consigli'], ('Perché', 'Stato')))
+                + gruppo('Aspetta te', 'Tocca per i passi.', lista(dati['aspetta']), len(dati['aspetta']))
+                + ''.join(gruppo('Piano: ' + g['g'][:1].lower() + g['g'][1:], g['r'], lista(g['v'])) for g in dati['piano'] if g['n'] != f'Kit {a["n"] if a else 0}')
+                + gruppo('Dove è arrivato', f'Controllo del {dati["progetti"][0][4]}.', f'<ul class="progetti">{progetti}</ul>'))
+    sezioni = [('capire', 'Capire', '', capire), ('versioni', 'Versioni', 'Tutte le versioni', vers), ('regole', 'Regole', 'Le regole', regole),
+               ('problemi', 'Problemi', 'Problemi e conflitti', problemi), ('consigli', 'Consigli', 'Consigli e prossimi passi', consigli)]
+    corpo = ''.join(f'<section id="s-{i}" aria-label="{nome}">{f"<h1>{t}</h1>" if t else ""}{x}</section>' for i, nome, t, x in sezioni)
     tasti = ''.join(f'<a href="#{i}" data-s="{i}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONE[i]}</svg><span>{nome}</span></a>' for i, nome, _, _ in sezioni)
     aggiornata = f'{ora.day} {MESI[ora.month - 1]} {ora.year}, {ora:%H:%M}'
     return modello.replace('{{CORPO}}', corpo).replace('{{TASTI}}', tasti).replace('{{ORA}}', aggiornata)
@@ -152,10 +230,12 @@ def pagina(dati, elenco, ora, modello):
 
 def main():
     dati = json.loads(leggi(RADICE, 'docs/pagina-kit.json'))
-    guai = vecchia(dati, leggi(RADICE, 'docs/DA-FARE.md'))
+    versioni = json.loads(leggi(RADICE, 'docs/pagina-kit-versioni.json'))
+    elenco = uscite(leggi(RADICE, 'proposte/uscite.txt'), dati['non_arrivate'])
+    guai = vecchia(dati, leggi(RADICE, 'docs/DA-FARE.md')) + mancanti(versioni, elenco, RADICE, dati)
     if sys.argv[1:] != ['controlla']:
         ora = datetime.datetime.now(ZoneInfo('Europe/Rome'))
-        fatta = pagina(dati, uscite(leggi(RADICE, 'proposte/uscite.txt'), dati['non_arrivate']), ora, leggi(RADICE, 'docs/pagina-kit.modello.html'))
+        fatta = pagina(dati, versioni, elenco, conti(RADICE), ora, leggi(RADICE, 'docs/pagina-kit.modello.html'))
         with open(os.path.join(RADICE, 'docs/pagina-kit.html'), 'w', encoding='utf-8') as f:
             f.write(fatta)
         print(f'scritta docs/pagina-kit.html ({len(fatta) // 1024} KB)')
