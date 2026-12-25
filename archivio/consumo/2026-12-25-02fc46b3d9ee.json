@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-25",
-"turni": 61,
-"peso": 18205686,
-"uscita": 665082,
+"turni": 65,
+"peso": 20401287,
+"uscita": 746805,
 "contesto_max": 300292,
 "anomalie": [
 "26k token scritti in un turno",
@@ -14,19 +14,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 1,
-"strumenti": 777,
+"strumenti": 858,
 "motori": {
-"opus": 17294052,
+"opus": 19489653,
 "fable": 911634
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1073,
-108852452,
-2727271,
+1185,
+120888522,
+3193884,
 0,
-599729
+681452
 ],
 "fable": [
 31,
@@ -36,10 +36,10 @@
 65353
 ]
 },
-"costo": 62.5514,
-"costo_fredde": 12.7365,
-"memoria_scaduta": 16,
-"ricreati": 1443746,
+"costo": 70.3264,
+"costo_fredde": 15.2106,
+"memoria_scaduta": 18,
+"ricreati": 1753017,
 "fredde": [
 [
 111,
@@ -120,6 +120,16 @@
 108,
 0,
 0
+],
+[
+206,
+11,
+0
+],
+[
+102,
+0,
+0
 ]
 ],
 "blocchi": {
@@ -144,7 +154,10 @@
 "Stop 16 · There are 53 unpushed commit(s)": 1,
 "Stop 16 · There are 55 unpushed commit(s)": 1,
 "Stop 16 · There are 56 unpushed commit(s)": 1,
-"Stop 5 · GIRI FERMI (hook, C476 P13):": 4
+"Stop 5 · GIRI FERMI (hook, C476 P13):": 4,
+"Stop 6 · tempo scaduto": 1,
+"Stop 16 · There are 1 unpushed commit(s)": 1,
+"Stop 16 · There are 5 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop · errore": [
@@ -216,6 +229,15 @@
 "12:11 · GIRI FERMI (hook, C476 P13): STATO: ATTESA",
 "12:16 · GIRI FERMI (hook, C476 P13): STATO: ATTESA",
 "12:23 · GIRI FERMI (hook, C476 P13): STATO: ATTESA"
+],
+"Stop 6 · tempo scaduto": [
+"17:45"
+],
+"Stop 16 · There are 1 unpushed commit(s)": [
+"18:44 · There are 1 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 5 unpushed commit(s)": [
+"19:47 · There are 5 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "avvio": {
