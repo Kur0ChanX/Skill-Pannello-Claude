@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Fa il pacco del kit unico (C26): un file solo da scaricare e il suo puntatore.
+
+    python3 -I casa/guscio/impacchetta.py <cartella d'uscita> [--canale stabile|prova] [--numero N]
+    python3 -I casa/guscio/impacchetta.py --testo [--canale prova]    il testo da incollare nello script d'avvio
+
+Dentro il pacco: i file «uguale» di casa/elenco.txt (senza le prove del kit, che servono solo in casa), `attiva.py`,
+`unico/impostazioni.json` (la tabella dei controlli coi percorsi del kit unico) e `unico/collegamenti.json`.
+Stesso contenuto = stesso file, al byte: l'impronta cambia solo se cambia il kit."""
+import argparse, gzip, hashlib, io, json, os, re, sys, tarfile
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+RADICE = os.path.dirname(os.path.dirname(QUI))
+SEGNALE = '.claude/kit-unico.json'
+# col kit unico non c'è niente da installare: questi due controlli non servono più
+INUTILI = ('kit-aggiorna.py', 'kit-sentinella.py')
+PROVE_CHE_SERVONO = ('tools/test-guardia.py',)          # la lanciano i progetti con le loro «difese»
+RESTANO = ('.mcp.json',)                                 # Claude Code lo legge prima di ogni hook: resta nel progetto
+PROGETTO = '"$CLAUDE_PROJECT_DIR/.claude/hooks/'
+UNICO = '"$HOME/.kit-ynoy/corrente/.claude/hooks/'
+SOLO_PRONTI = f'[ -f "$CLAUDE_PROJECT_DIR/{SEGNALE}" ] || exit 0; '
+
+
+def leggi(p):
+    with open(os.path.join(RADICE, p), 'rb') as f:
+        return f.read()
+
+
+def elenco():
+    righe = [r.split(None, 1) for r in leggi('casa/elenco.txt').decode().split('\n') if r.strip() and not r.startswith('#')]
+    return sorted(p for tipo, p in righe if tipo == 'uguale'
+                  and (not re.match(r'tools/test-', p) or p in PROVE_CHE_SERVONO) and os.path.basename(p) not in INUTILI and p not in RESTANO)
+
+
+def impostazioni():
+    s = json.loads(leggi('casa/modelli/.claude/settings.json.modello'))
+    ganci = {}
+    for ev, gruppi in s['hooks'].items():
+        for g in gruppi:
+            buoni = []
+            for h in g['hooks']:
+                if any(x in h['command'] for x in INUTILI):
+                    continue
+                if PROGETTO not in h['command']:
+                    sys.exit(f'comando senza percorso del kit in {ev}: {h["command"][:120]}')
+                buoni.append(dict(h, command=SOLO_PRONTI + h['command'].replace(PROGETTO, UNICO)))
+            if buoni:
+                ganci.setdefault(ev, []).append(dict(g, hooks=buoni))
+    altre = {k: v for k, v in s.items() if k in ('autoCompactWindow', 'skillOverrides', 'deniedMcpServers')}
+    return {'hooks': ganci, 'deny': s['permissions'].get('deny', []), 'altre': altre}
+
+
+def pacco(numero):
+    file = {p: leggi(p) for p in elenco()}
+    file['attiva.py'] = leggi('casa/guscio/attiva.py')
+    file['kit.json'] = json.dumps({'numero': numero}).encode()
+    file['unico/collegamenti.json'] = json.dumps(elenco(), ensure_ascii=False, indent=0).encode()
+    file['unico/impostazioni.json'] = json.dumps(impostazioni(), ensure_ascii=False, indent=0).encode()
+    grezzo = io.BytesIO()
+    with tarfile.open(fileobj=grezzo, mode='w', format=tarfile.PAX_FORMAT) as t:
+        for p in sorted(file):
+            i = tarfile.TarInfo(p)
+            i.size, i.mode, i.mtime = len(file[p]), 0o644, 0
+            t.addfile(i, io.BytesIO(file[p]))
+    fuori = io.BytesIO()
+    with gzip.GzipFile(fileobj=fuori, mode='wb', mtime=0, compresslevel=9) as z:
+        z.write(grezzo.getvalue())
+    return fuori.getvalue()
+
+
+def testo(canale):
+    """Le righe da incollare: il guscio com'è (si legge), i divieti di base, la prima copia. Mai fermare l'avvio."""
+    guscio = leggi('casa/guscio/guscio.py').decode()
+    assert '\nFINE_GUSCIO\n' not in guscio
+    return f'''# ── Kit Ynoy, contenitore unico · inizio ──
+mkdir -p "$HOME/.kit-ynoy" && printf '%s\\n' {canale} > "$HOME/.kit-ynoy/canale"
+cat > "$HOME/.kit-ynoy/guscio.py" <<'FINE_GUSCIO'
+{guscio.rstrip()}
+FINE_GUSCIO
+python3 -I "$HOME/.kit-ynoy/guscio.py" installa || true
+# ── Kit Ynoy, contenitore unico · fine ──
+'''
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument('uscita', nargs='?')
+    a.add_argument('--canale', default='stabile', choices=('stabile', 'prova'))
+    a.add_argument('--numero', type=int)
+    a.add_argument('--testo', action='store_true')
+    o = a.parse_args()
+    if o.testo:
+        print(testo(o.canale), end='')
+        return
+    if not o.uscita:
+        a.error('manca la cartella d\'uscita')
+    n = o.numero or int(re.search(r'\d+', leggi('docs/kit-progetto/VERSIONE').decode()).group())
+    b = pacco(n)
+    sha = hashlib.sha256(b).hexdigest()
+    nome = f'kit-{n}-{sha[:8]}.tgz'
+    os.makedirs(o.uscita, exist_ok=True)
+    with open(os.path.join(o.uscita, nome), 'wb') as f:
+        f.write(b)
+    with open(os.path.join(o.uscita, o.canale + '.json'), 'w', encoding='utf-8') as f:
+        f.write(json.dumps({'numero': n, 'file': nome, 'sha256': sha}) + '\n')
+    print(f'{nome} · {len(b) // 1024} KB · {len(elenco())} file · canale {o.canale}')
+
+
+if __name__ == '__main__':
+    main()
