@@ -1,11 +1,17 @@
 diff --git a/.claude-plugin/marketplace.json b/.claude-plugin/marketplace.json
-index fc271ff3..9074e82d 100644
+deleted file mode 100644
+index fc271ff3..00000000
 --- a/.claude-plugin/marketplace.json
-+++ b/.claude-plugin/marketplace.json
-@@ -6,11 +6,5 @@
-   "metadata": {
-     "description": "Strumenti di Mario per tutte le chat di Claude Code"
-   },
++++ /dev/null
+@@ -1,16 +0,0 @@
+-{
+-  "name": "ynoy",
+-  "owner": {
+-    "name": "YNOY"
+-  },
+-  "metadata": {
+-    "description": "Strumenti di Mario per tutte le chat di Claude Code"
+-  },
 -  "plugins": [
 -    {
 -      "name": "sessioni",
@@ -13,8 +19,7 @@ index fc271ff3..9074e82d 100644
 -      "description": "Colonna «Sessioni»: l'elenco delle chat accanto alla conversazione"
 -    }
 -  ]
-+  "plugins": []
- }
+-}
 diff --git a/.claude/hooks/aperte.py b/.claude/hooks/aperte.py
 index 88a32274..9c172f9c 100644
 --- a/.claude/hooks/aperte.py
@@ -984,7 +989,7 @@ index 4961d48b..a701419b 100644
  - Chat ferma con un lavoro aperto (niente commit né messaggi da più di 1 ora): l'altra guarda `get_session`. Se è morta: una riga a Mario: aprire la chat sul repo e scrivere solo il nome della catena (skill `compattazione`), mai testi da incollare; il lavoro urgente (PR pronta, unione) lo prende l'altra, scrivendolo nel file.
  - Chat nuova: mai per continuare un lavoro (lo riprende la chat della catena, anche dopo il riassunto); `create_session` solo per una catena nuova; al cambio account la riapre Mario col nome della chat (skill `compattazione`).
 diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
-index c75fb943..6fb60b7d 100644
+index c75fb943..dc5fccbd 100644
 --- a/.claude/skills/domande/SKILL.md
 +++ b/.claude/skills/domande/SKILL.md
 @@ -10,7 +10,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
@@ -1014,6 +1019,14 @@ index c75fb943..6fb60b7d 100644
  - **Numero e riga**: `python3 -I tools/numero-scheda.py` dà e PRENDE il prossimo `B<n>` (lo scrive in `docs/misure/numeri-scheda/`, che va nel commit: non torna più anche a riga tolta; `--guarda` = solo vedere); un numero non preso da lì non si scrive in piani e documenti: una domanda futura resta senza numero (C19 T1 D4); `doc_id` = `<progetto>--B<n>` (progetto in minuscolo coi trattini: `nome-progetto--B249`); `set` SENZA `if_version` (numero già usato = la pagina rifiuta → il numero dopo). Nella riga il segno `📮 B<n>` dopo la chat: è l'indice per gli hook (titolo, «Aspettano te», follow-up), che la pagina non la leggono. Riga senza `📮` e senza scheda vecchia: la ferma a fine turno `foto-chieste.py`.
  - **Campi** (formato 1): `formato: 1`, `progetto` (come nella barra della pagina: «Nome Progetto»), `catena`, `chat` {id, titolo, link} = la chat che la lavora ADESSO, `chat_nata` {id, titolo} = chi l'ha scritta (non cambia mai), `tipo` (`decisiva` 🛑 · `domanda` · `passo` 👉 · `controllo` 🔎), `titolo` (la domanda a parole semplici, senza sigle né file, max 120), `contesto` (max 4000), `domanda` (max 1000), `scelte` [{n, testo, dettaglio = cosa succede se la sceglie}], `consiglio` {n, perche} (sempre, se ci sono scelte), `libera: true`, `foto` [{url, didascalia}], `passi` (facoltativo), `priorita` (1 🧱 blocca · 2 ⭐ importante · 3 🕐 quando vuoi), `blocca`, `minuti`, `origine` {cerca: "B<n>"} (la pagina ritrova il messaggio in chat), `nata` e `aggiornata` (ora UTC, `…Z`), `stato: "aperta"`. Formato intero: `docs/SCHEDA-DOMANDA.md` del repo strumenti-claude (copia del 04/12 in RVC: `archivio/C572/SCHEDA-DOMANDA-strumenti.md`).
  - **Si capisce DA SOLA**, letta fra un mese da chi non ricorda niente. `contesto`: la funzione dalle basi (che cos'è, dove si vede, chi la usa), come ci siamo arrivati coi passi e le date («14/11 hai chiesto …», «20/11 ti ho mostrato …»), le parole di Mario con la data se nasce da lui, poi «Perché adesso: …» e «Se non rispondi: …». Mai «come detto ieri», mai «ti ho dato in chat»: testo da copiare e link per intero nella scheda.
+@@ -72,6 +72,7 @@ Con `"pagina_da_fare": "altro account"` in `.claude/progetto.json` questa sezion
+ - **Foto** (Kit 65, C564, Mario 01/12 «mi devi allegare qualche foto in modo chiaro, tipo un prima e un dopo, oppure evidenziandomi la cosa»): OGNI domanda ha almeno una foto (prima e dopo, la cosa evidenziata, o lo schermo dove sta; scritta in alto); un controllo con la foto della prova fatta da me. Caricata nella pagina: `Artifact` publish con `url` = la pagina, `asset: true`, `file_path` = la foto; nella scheda l'`url` del risultato (`/_blob/…`). Solo se non c'è niente da vedere (soldi, gusti), il perché in una frase nel `contesto`.
+ - **Il silenzio non è un sì** (Mario 21/12: «scelgo solo io»; superato il silenzio-assenso del 04/12): se la pagina manda «⏰ Silenzio-assenso» dopo 7 giorni è solo un promemoria: ricontrollo che la domanda valga ancora e la ripropongo, non applico il consiglio.
+ - **Risposta**: in chat arriva «📮 Risposta di Mario dalla pagina «Da fare» (scheda domande/<id>)» (vale come suo messaggio; «✓ Accetta tutti i consigli» porta più schede in un messaggio: le chiudo tutte), oppure Mario scrive «B249: 1». Faccio il lavoro, tolgo la riga da «0. Aspetta Mario», poi `get` e `update` della scheda con `if_version`: `stato: "chiusa"`, `aggiornata`; se ha risposto in chat anche `risposta: { "scelta": 1, "testo": "<sue parole>", "da": "chat" }`. Non serve più: `stato: "superata"` + `superata_perche`. Una scheda non si cancella mai.
++- **Le risposte me le leggo da sola** (C16-h, scelta di Mario sulla pagina, 25/12): a inizio chat e prima di fermarmi ad aspettare Mario, UNA lettura (`ArtifactData query`, raccolta `domande`, `stato` = `risposta`, `limit` 200); tengo solo le schede con `chat.id` = questa sessione, o della mia catena nello stesso repository, e faccio come alla riga sopra, più `consegna: { "stato": "fatta", "da": "la chat" }`. Lo strumento della pagina qui manca → niente tentativi: le porta il postino, una volta al giorno. Mai richiedere a Mario una cosa a cui ha già risposto lì.
+ - **Chat nuova della catena** (cambio account, chat morta): all'avvio fa `update` del campo `chat` delle schede aperte, sospese o con risposta della sua catena (i `📮 B<n>` delle sue righe): `chat` = sé stessa (`chat_nata` resta). Skill `compattazione` «Avvio».
+ - Niente chiavi, password o dati personali nelle schede (pagina privata di Mario, ma posto condiviso). Lettura: una scheda alla volta (`get`), mai `list` di tutta la pagina (~16k token).
+ - **Schede vecchie della 📌 Bacheca** (`atlante/bacheca.json`, fino a C572 P4): restano finché la loro riga è aperta; nella pagina le ha portate Strumenti («🔄 Ricontrolla i progetti»). Riga tolta = `node tools/atlante/bacheca.mjs --chiudi --scrivi`, poi `--esito Bn risposta|superata|fatta "<risposta di Mario>" "<cosa è successo dopo>" --scrivi`; poi SUBITO anche la sua scheda della pagina, perché il «Ricontrolla» non gira da solo (C578: 16 schede rimaste aperte dal 04/12 all'08/12, E658). Il nome della scheda sta in fondo alla riga («scheda della pagina: `<progetto>--C523`»); se manca: `query` con `[["progetto","==","<progetto>"],["stato","==","aperta"]]` e `out_dir` nella scratchpad, poi `grep -l '"bacheca": "B<n>"'` sui file (nei campi di `where` il punto non è accettato); infine `update` con `if_version` (`chiusa` con `risposta`, o `superata`).
 diff --git a/.claude/skills/nuova-funzione/SKILL.md b/.claude/skills/nuova-funzione/SKILL.md
 index f1e165fd..36b03746 100644
 --- a/.claude/skills/nuova-funzione/SKILL.md
@@ -1118,20 +1131,36 @@ index 20b31a5c..00000000
 -          git -C la push -q origin HEAD:main || { echo "::error::Pannello NON mandato: push rifiutato."; exit 1; }
 -          echo "Mandato il pannello $V." >> "$GITHUB_STEP_SUMMARY"
 diff --git a/CLAUDE.md b/CLAUDE.md
-index 0f321a23..1f7eff98 100644
+index 0f321a23..72109e47 100644
 --- a/CLAUDE.md
 +++ b/CLAUDE.md
-@@ -12,8 +12,8 @@ Se il contesto viene compresso, conserva: l'ultimo messaggio di Mario parola per
+@@ -10,10 +10,10 @@ Se il contesto viene compresso, conserva: l'ultimo messaggio di Mario parola per
+ 
+ ---
  # Mod Claude
- Le mod di Mario per Claude Code, nel negozio di plugin «ynoy».
- - Negozio = ramo `main` (`.claude-plugin/marketplace.json`): pubblicare una mod = unirla su `main`, solo col sì di Mario. Il lavoro si fa sul ramo unico.
+-Le mod di Mario per Claude Code, nel negozio di plugin «ynoy».
+-- Negozio = ramo `main` (`.claude-plugin/marketplace.json`): pubblicare una mod = unirla su `main`, solo col sì di Mario. Il lavoro si fa sul ramo unico.
 -- Su `main` solo i workflow `pulisci-scorte.yml` (notte: scorte e archivio dei messaggi, B15) e `manda-pannello.yml` (il pannello al repo pubblico `kit-ynoy`, B381): cambiati nel ramo → copia su `main`.
 -- `sessioni/`: pannello Sessioni (chat divise per progetto; zero token). Si aggiorna da `main` (copia in `~/.claude/skills`: `sessioni/pubblicata.json`; prima di unire `tools/test-pubblicata.py`).
++La casa del Kit Ynoy e delle mod di Mario per Claude Code.
++- `main`: solo `pulisci-scorte.yml`, `ambiente/avvio.sh` e `README.md` (il negozio di plugin è stato tolto il 25/12, PR #9); cambia solo col sì di Mario. Il lavoro si fa sul ramo unico.
 +- Su `main` il workflow `pulisci-scorte.yml` (notte: scorte e archivio dei messaggi, B15): cambiato nel ramo → copia su `main`.
 +- Il pannello «Sessioni» non c'è più (B474, Mario 25/12): codice in `archivio/C20/pannello-sessioni/`; dove resta una copia la toglie `avvio-check.py`.
  - `ambiente/avvio.sh`: righe che lo script d'avvio degli ambienti lancia prima della chat.
  - Brief modello degli aiutanti: `archivio/C10/rapporti/00-brief-plugin.md`.
  - Prove di una mod: `claude plugin validate <cartella>`, `claude plugin test <cartella>`; dal vivo da `~/.claude/dev-mods/<sessione>/<mod>/`.
+diff --git a/README.md b/README.md
+index f438a411..af5763f2 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,5 @@
+ # ynoy
+-Negozio di plugin «ynoy» per Claude Code.
+-- `sessioni`: una colonna accanto alla conversazione con l'elenco delle chat, divise per progetto. Non usa il modello.
++Il pannello «Sessioni» non c'è più (Mario 25/12: «togliamo tutto il pannello plugin sessioni»).
++Al suo posto c'è la pagina «Stato Avanzamento Progetti»: le domande, le risposte e la consegna alle chat.
+ - `ambiente/avvio.sh`: righe che lo script d'avvio degli ambienti lancia prima della chat (es. controllo del kit).
++Lo script d'avvio degli ambienti cerca ancora `sessioni/` qui: non trovandola non copia niente, e non si ferma.
 diff --git a/sessioni/.claude-plugin/plugin.json b/archivio/C20/pannello-sessioni/.claude-plugin/plugin.json
 similarity index 100%
 rename from sessioni/.claude-plugin/plugin.json
