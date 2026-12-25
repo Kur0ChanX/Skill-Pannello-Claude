@@ -1,4 +1,5 @@
 # Da fare · voci finite
+- 25/12 · 📒 Casa del Kit r108 · 📮 B476 · C24, quando mando io la prova 9 alla chat Prova? ✅ Mario 25/12: «476 2» = adesso. Messaggio mandato a «Prova r3» subito dopo; esito in `archivio/C24/rapporti/78-serie-2.md`, prova N.
 - 25/12 · 📒 Casa del Kit r108 · 📮 B475 · C24-e, il quiz di lucidità ci serve ancora? ✅ Mario 25/12 03:21: «b475 1» = spento, si rifà solo quando cambia il programma che tiene la memoria. Passato a RVC Main alle 03:22; il resto nella voce C24-e.
 - 25/12 · 🔎 · Principale r24 · 📮 B21 · C9, riga di prova scritta dal codice sotto il messaggio: Mario la vede (scelta «1: va» dalla pagina, riferita da «Stato Avanzamento Progetti» il 25/12 03:18). Telefono o PC: non detto. Con lei arriva «1: va» anche per la B20 (Sforzo nel negozio), già chiusa il 21/12 con la mod tolta (B376 = 2).
 - 25/12 · 📒 Casa del Kit r106 · 📮 B474 · C20, tolgo il pannello Sessioni anche dal kit? ✅ Mario 25/12 02:39: «474 toglilo tutto dal kit» = sì. Lavoro: C20-d.
