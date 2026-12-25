@@ -18,6 +18,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 25/12 · 📒 Casa del Kit r110 · 📮 B486 · ❓ C24, il Kit 130, provato per intero: 1 · Sì, esce adesso (consiglio) · 2 · No, aspetta: dimmi cosa togliere
 - 25/12 · 📒 Casa del Kit r110 · 📮 B485 · ❓ C24, le regole del kit: 1 · Le snelliamo poco alla volta: ti porto l'elenco di quelle da togliere, decidi tu, e ogni t (consiglio) · 2 · Restano tutte, ma non se ne aggiungono di nuove · 3 · Taglio netto: restano solo le protezioni e i tuoi gusti
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 C20-c, regola di GitHub su `main`: Mario ha detto sì (25/12 01:15 «470 21»), passi dati alle 01:19 · aspetto il suo «fatto», poi la rileggo con `gh api`
 - 24/12 · 📒 Casa del Kit r94 · 📮 B463 · 👉 C24, secondo giro di prova in RVC: A-E e prove 2-9 riuscite, J saltata (esiti e foto nel rapporto). Restano H e I col 130 in RVC (`archivio/C24/rapporti/78-serie-2.md`), con foto qui; K e F per ultime
