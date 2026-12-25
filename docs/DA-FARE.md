@@ -18,8 +18,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 25/12 · 📒 Casa del Kit r114 · 📮 B492 · ❓ C24, le regole del kit che si contraddicono, quelle che il 22/12 mi hai chiesto di risolvere: 1 · Sì, tutte e sei nel Kit 132 (consiglio) · 2 · Sì, ma la chat lasciata da sola può fare anche le funzioni nuove · 3 · No, resta com'è
-- 25/12 · 📒 Casa del Kit r114 · 📮 B490 · ❓ C25, il prossimo aggiornamento del kit, il 132: 1 · Sì, tutti e tre insieme: ogni chat riparte più leggera e il limite dura un po' di più (consiglio) · 2 · Solo la pagella: prima guardi i numeri per una settimana, poi decidi il resto · 3 · No, per ora niente
+- 25/12 · ❗ · 📒 Casa del Kit r115 · 📮 B493 · ❓ C24, il prossimo aggiornamento del kit, il 132: 1 · Sì, tutto (consiglio) · 2 · Sì, tranne le lettere che mi scrivi (esempio: «2 senza D») · 3 · No, per ora niente
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 regola di GitHub su `main`: Mario ha detto sì (25/12 01:15 «470 21»), passi dati alle 01:19 · aspetto il suo «fatto», poi la rileggo con `gh api`
 - 24/12 · 📒 Casa del Kit r94 · 📮 B463 · 👉 C24, secondo giro di prova in RVC: A-E e prove 2-9 riuscite, J saltata (esiti e foto nel rapporto). Data il 25/12 la prova S «cambio idea a metà» (va bene con ogni kit). Restano H e I col 130 in RVC (`archivio/C24/rapporti/78-serie-2.md`), con foto qui; K e F per ultime
