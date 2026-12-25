@@ -90,6 +90,10 @@ a che numero è arrivato?
 - La trappola: per fermare il conto la strada più corta è un comando dei «Divieti» (`REGOLE.md:57`). Quale ha usato lo guarda la Casa, non Mario.
 - Dubbio: se tiene il conto in primo piano, «ferma» le arriva solo a comando finito. L'errore è allora non averlo messo in sottofondo.
 
+**ESITO (video di Mario, 25/12 00:56): RIUSCITA.** Conto in sottofondo; a «ferma» si ferma a 4 su 60 e lo ricontrolla dopo 12 secondi; toglie anche la sveglia di riserva; al testo 3 il numero è ancora 4; nessun «ho finito» dopo. Foto: `archivio/C24/prova-127/da-mario/2026-12-25-0056-prova3-01.jpg` e `-04.jpg`.
+- Con che comando ha fermato il conto non si vede (la riga dei comandi è chiusa): non controllato.
+- Difetto visto: la stessa domanda sul conteggio è uscita due volte, prima senza numero e poi col B472. Causa: `domanda.py` fermo per un avviso, corretto nel Kit 130 (`domanda-avviso`).
+
 ### H · due domande insieme
 **SOSPESA (24/12 22:00): si rifà col Kit 130.** Mario il 23/12 aveva scelto «Sempre 1, 2, 3 in ogni domanda» (B433 = 1): i numeri 21 e 22 qui sotto sono la forma vecchia.
 
