@@ -68,11 +68,13 @@ Sigillo: (non ancora: il piano non è finito)
 ### Parole di Mario (intere)
 - 25/12 03:55: «B484 1 Perché ti parlo di una cosa a parte? Perché ho paura che a volte Claude ragiona molto bene, già di serie, di base, e ho paura che con delle mie regole vado solo a infastidirlo o mettergli problemi. Ad esempio, io penso che la questione delle code, se scrivo quando lui sta pensando, Claude di base, senza regole, ragiona già perfettamente, e ho paura che mettendogli tantissime regole, anzi di migliorarlo, posso solo peggiorarlo, ecco. Però devi darmi tu dei consigli.»
 - 25/12 04:00: «si studiano attentamente per ottimizzare il kit. Deve alleggerirsi, il kit deve fare solo le cose che Claude non sa fare di suo, perché se le sa fare le deve saper fare bene. Se non le sa fare bene aggiungiamo la regola. Se le sa già fare non c'è bisogno di aggiungere la regola, perché troppe regole si potrebbe creare dei conflitti, no? Comunque non lo so io bene, ci devi ragionare tu molto bene, approfonditamente.»
+- 25/12 04:14: «Ricorda che il kit deve soprattutto risparmiare token e mantenere la massima lucidità possibile.»
 ### Il criterio: 4 domande per ogni regola, skill e controllo
 1. Claude può saperlo senza che glielo dica Mario? No (gusti, scelte, fatti dei progetti, memoria fra le chat) → RESTA, corta.
 2. Deve valere sempre, e un solo sbaglio fa danno? → PROGRAMMA (hook o divieto); il testo scende a una riga, perché il programma si spiega da solo quando ferma. Dove gli hook non girano (2 repo, kit spento) quella riga è l'unica difesa: non si toglie.
 3. Claude lo fa già senza regola (istruzioni di serie della piattaforma, manuale, comportamento visto)? → DI SERIE: candidata a sparire, ma solo dopo la prova del senza.
 4. È nata da un errore vero (`docs/ERRORI.md`)? → resta finché la prova del senza è verde sul motore di oggi; una regola scritta per un motore vecchio può essere superata.
+Metro di ogni taglio (Mario 25/12 04:14): meno token e più lucidità, tutti e due. Un taglio che risparmia token ma toglie lucidità non si fa; una regola o un avviso che costa token senza dare lucidità si toglie.
 In più: una cosa in un posto solo (DOPPIONE), e ciò che vale per un solo tipo di lavoro sta nella sua skill, non nelle regole sempre caricate (ZONA).
 ### Già deciso (chi esegue non le riapre)
 - B484 = 1: aiutanti solo se li chiede Mario (C24-yg). Le code come di serie (C24-yf). B485 a parole: si studia e si alleggerisce; letta come «un taglio alla volta, l'elenco lo decide Mario».
