@@ -6,7 +6,7 @@ import os
 import re
 import sys
 
-QUANDO = '25 dicembre 2026, ore 16:35'
+QUANDO = '25 dicembre 2026, ore 17:41'
 CHAT = 'https://claude.ai/code/'
 OK, META, FERMO = 'ok', 'meta', 'fermo'
 
@@ -18,12 +18,12 @@ FA = [
   ('Limite', 'Un comando che sta girando in quel momento si perde e va rilanciato.')]),
  ('Non perde il filo', 'La chat piena si riassume da sola e continua.', (OK, 'Funziona'), [
   ('Come funziona', 'Quando la chat diventa troppo lunga, Claude ne fa un riassunto. Un programma gli rimette accanto le tue ultime parole esatte, le decisioni e il punto preciso del lavoro.'),
-  ('Esempio', 'Questa chat si è riassunta 115 volte ed è sempre la stessa.'),
+  ('Esempio', 'Questa chat si è riassunta 117 volte ed è sempre la stessa.'),
   ('Limite', 'Un dettaglio piccolo può sparire dal riassunto: Claude deve cercarlo, non inventarlo.')]),
  ('Non dice «fatto» senza prova', 'Se il codice non è provato, lo ferma.', (OK, 'Funziona'), [
   ('Come funziona', 'Se Claude cambia il codice e non lancia una prova, un controllo lo ferma prima che ti scriva «fatto».'),
   ('Esempio', 'In questo progetto era rimasto spento per sbaglio dalle 03:15 di stanotte. Trovato dal giro di prova e riacceso.'),
-  ('Cosa migliora', 'Col Kit 132 riconosce anche il giro completo delle prove: oggi a volte lo ferma a torto.')]),
+  ('Novità del 132', 'Riconosce anche il giro completo delle prove: prima a volte lo fermava a torto.')]),
  ('Blocca i comandi pericolosi', 'Niente cancellazioni in massa né storia riscritta.', (OK, 'Funziona'), [
   ('Come funziona', 'Una guardia legge ogni comando prima che parta. Quelli della lista vietata non partono, neanche nascosti dentro un comando più lungo.'),
   ('Esempio', 'Cancellare una cartella intera, riscrivere la storia su GitHub, spegnere programmi non suoi.'),
@@ -35,14 +35,15 @@ FA = [
   ('Come funziona', 'Ogni richiesta finisce in un registro: fatta, a metà, in coda o in attesa di te. «Fatta» vale solo con una prova.'),
   ('Cosa manca', 'Alcune righe dicono «aspetta te» ma credo siano già risolte: le sto ricontrollando.'),
   ('Come la usi', 'Scrivi «aperte» in una chat e ti dà l\'elenco di quel progetto.')]),
- ('Ti fa domande con le scelte', 'Numerate, col consiglio.', (META, 'Da migliorare'), [
+ ('Ti fa domande con le scelte', 'Numerate, col consiglio.', (OK, 'Migliorato col 132'), [
   ('Come funziona', 'Ogni domanda ha un codice, una spiegazione, le scelte numerate e il mio consiglio. Rispondi con un numero.'),
-  ('Cosa manca', 'Le domande vecchie tornavano intere a ogni messaggio e riempivano la chat.'),
-  ('Cosa cambia', 'Col Kit 132 la domanda è intera una volta al giorno, poi diventa una riga.')]),
- ('Tiene d\'occhio i consumi', 'Avvisa se una chat spreca token.', (META, 'Da migliorare'), [
+  ('Novità del 132', 'La domanda è intera una volta al giorno, poi diventa una riga. Prima tornava intera a ogni messaggio.'),
+  ('Da vedere', 'È provato con le prove automatiche. Nelle chat vere lo vedrai da oggi.')]),
+ ('Tiene d\'occhio i consumi', 'Avvisa se una chat spreca token.', (OK, 'Migliorato col 132'), [
   ('Cosa sono i token', 'I pezzetti di testo che Claude legge e scrive. Consumano il tuo limite della settimana.'),
   ('Come funziona', 'Un controllo conta quanto spende ogni chat e avvisa quando è molto più del solito.'),
-  ('Cosa manca', 'Il confronto fra una settimana e l\'altra. Arriva col Kit 132.')]),
+  ('Novità del 132', 'Ogni lunedì confronta la settimana con quella prima: quanto pesa ripartire dopo un riassunto, quali strumenti non si usano mai, dove va la spesa.'),
+  ('Da vedere', 'Il primo confronto vero arriva quando ci sono due settimane misurate.')]),
  ('Prova se stesso', 'Una chat finta vive una giornata intera.', (META, 'A metà'), [
   ('Come funziona', 'In una copia del progetto una chat finta riceve messaggi, fa domande, si riassume e pubblica. Si guarda cosa si rompe.'),
   ('Esempio', 'Oggi ha provato anche Capodanno e il cambio dell\'ora: 449 prove verdi e 2 rosse, corrette.'),
@@ -73,48 +74,48 @@ TE = [
   ('Come si fa', 'Scrivimi «prove» nella chat Casa del Kit e ti ridò i due messaggi pronti da copiare.')]),
 ]
 ME = [
- ('Far uscire il Kit 132', 'Hai detto sì alle 16:17: ci sto lavorando.', (META, 'In corso'), [
-  ('A che punto', 'Scritti in una copia: A, D, F e G. Da scrivere: B, C ed E.'),
-  ('Poi', 'Giro completo delle prove. Se è tutto verde esce, sennò correggo e rifaccio il giro.')]),
- ('Risentire SPA e BDS', 'Non hanno risposto sul kit nuovo.', (META, 'Da fare'), [
-  ('Cosa faccio', 'Riscrivo io alle due chat e ti dico solo il risultato.')]),
+ ('Vedere il Kit 132 dal vivo', 'È uscito: ora si guarda se regge nelle chat vere.', (META, 'In corso'), [
+  ('Cosa faccio', 'Guardo i messaggi di questa chat e i conti della settimana. Se qualcosa non va lo correggo e te lo dico.')]),
+ ('Risentire SPA', 'Non ha risposto sul kit nuovo.', (META, 'In corso'), [
+  ('Cosa faccio', 'Le ho riscritto io con l\'avviso del 132. Ti dico solo il risultato.')]),
  ('Pulire l\'elenco delle richieste', 'Via le righe già risolte.', (META, 'Da fare'), [
   ('Cosa faccio', 'Controllo una per una le righe «aspetta te» e chiudo quelle che hanno già la prova.')]),
  ('Giro di notte sul tuo PC', 'Le prove del kit partono da sole.', (FERMO, 'Dopo'), [
   ('Cosa serve prima', 'Il progetto del kit va reso privato. Oggi è pubblico e non è sicuro collegarci il tuo PC.'),
-  ('Cosa faccio', 'Ti preparo i passi quando il Kit 132 è uscito.')]),
+  ('Cosa faccio', 'Ti preparo i passi per renderlo privato.')]),
 ]
 DOVE = [
- ('Pronti in Tavola', 'Kit 130', (OK, 'A posto'), [('Situazione', 'Ha installato il Kit 130 stamattina. Il 131 deve arrivare da solo.')]),
- ('Stato Avanzamento', 'Kit 130', (OK, 'A posto'), [('Situazione', 'Ha installato il Kit 130 stamattina. Il 131 deve arrivare da solo.')]),
+ ('Pronti in Tavola', 'Kit 130', (OK, 'A posto'), [('Situazione', 'Ha installato il Kit 130 stamattina. Il 132 deve arrivare da solo.')]),
+ ('Stato Avanzamento', 'Kit 130', (OK, 'A posto'), [('Situazione', 'Ha installato il Kit 130 stamattina. Il 132 deve arrivare da solo.')]),
  ('RVC', 'Kit 129', (META, 'Aspetta il tuo sì'), [('Cosa aspetta', f'La risposta alla B487, in [RVC Main]({CHAT}session_01WTjqUugijeHTF361XcZ6rG).')]),
  ('Jona', 'Kit 129', (META, 'Aspetta il tuo sì'), [('Cosa aspetta', f'La risposta alla B66, in [Jona Main]({CHAT}session_01WTjqUu6yDpB9YoZBkWUzez).')]),
  ('EdilCannas', 'Kit 129', (META, 'Aspetta un permesso'), [('Cosa aspetta', f'Un permesso da approvare, in [questa chat]({CHAT}session_01WTjqUtH2BKCcFUjVEamSaA).')]),
  ('Disneyland', 'Kit 76', (META, 'Chiave da togliere'), [('Cosa aspetta', f'La chiave vecchia tolta: i passi sono in [questa chat]({CHAT}session_01WTjqUtN2ZoLeC6itKWoqCh).')]),
  ('Parigi in tasca', 'Kit 76', (META, 'Aspetta il tuo sì'), [('Cosa aspetta', f'Un numero, 1, 2 o 3, in [questa chat]({CHAT}session_01WTjqUuQ1QSLtauWfhATxLe).')]),
- ('SPA', 'Non si sa', (FERMO, 'Non risponde'), [('Situazione', 'Le ho scritto stamattina e non ha risposto. Le riscrivo io.')]),
- ('BDS', 'Non si sa', (FERMO, 'Non risponde'), [('Situazione', 'Le ho scritto stamattina e non ha risposto. Le riscrivo io.')]),
+ ('SPA', 'Non si sa', (FERMO, 'Non risponde'), [('Situazione', 'Stamattina non ha risposto. Le ho riscritto io con l\'avviso del 132.')]),
+ ('BDS', 'Non si sa', (FERMO, 'Chat non trovata'), [('Situazione', 'La chat che conoscevo non c\'è più. Il kit si controlla da solo quando ne apri una nuova.')]),
 ]
 KIT = [
- ('A', 'Messaggi senza doppioni', 'Le domande vecchie non riempiono più la chat.', 'Scritto', [
+ ('A', 'Messaggi senza doppioni', 'Le domande vecchie non riempiono più la chat.', [
   ('Prima', 'La stessa domanda di 10 righe tornava intera in ogni messaggio, con l\'elenco «Aspettano te» uguale.'),
   ('Dopo', 'Intera una volta al giorno, poi una riga col numero e le scelte. Un elenco uguale non si ripete.')]),
- ('B', 'Puoi scrivere mentre lavoro', 'Il tuo messaggio va in coda.', 'Da scrivere', [
+ ('B', 'Puoi scrivere mentre lavoro', 'Il tuo messaggio va in coda.', [
   ('Prima', 'Troppe regole su cosa fare se scrivi a metà lavoro: a volte Claude si interrompeva.'),
   ('Dopo', 'Una regola sola: finisce il pezzo che ha in mano, poi fa quello che hai scritto.')]),
- ('C', 'Domande più chiare da vedere', 'Divise bene, con le parole importanti in grassetto.', 'Da scrivere', [
+ ('C', 'Domande più chiare da vedere', 'Divise bene, con le parole importanti in grassetto.', [
   ('Prima', 'Un paragrafo lungo, tutto uguale.'),
   ('Dopo', 'Una idea per riga e le parole chiave in grassetto.')]),
- ('D', 'Regole che non si contraddicono', 'Corrette le ultime sei.', 'Scritto', [
+ ('D', 'Regole che non si contraddicono', 'Corrette le ultime sei.', [
   ('Prima', 'Due regole dicevano cose opposte, e Claude ne seguiva una a caso.'),
   ('Dopo', 'Per esempio: una chat lasciata da sola ti propone le funzioni nuove, non le fa. Cambiano anche due regole bloccate: gli avvisi all\'avvio e il titolo giallo.')]),
- ('E', 'Consumi sotto controllo', 'Ogni lunedì sai se salgono o scendono.', 'Da scrivere', [
+ ('E', 'Consumi sotto controllo', 'Ogni lunedì sai se salgono o scendono.', [
   ('Prima', 'Si vedeva solo il giorno in cui una chat spendeva troppo.'),
-  ('Dopo', 'Il confronto con la settimana prima. In più via gli strumenti mai usati, che ogni chat si porta dietro.')]),
- ('F', 'Quiz di memoria solo quando serve', 'Non più ogni giorno.', 'Scritto', [
+  ('Dopo', 'Il confronto con la settimana prima. Per ora è una pagella: ti dice i numeri, non risparmia da sola.'),
+  ('Strumenti tolti', 'Tre di quelli mai usati. Gli altri restano, perché alcune procedure del kit li chiamano.')]),
+ ('F', 'Quiz di memoria solo quando serve', 'Non più ogni giorno.', [
   ('Cos\'è', 'Poche domande a Claude dopo un riassunto, per vedere se ricorda bene.'),
   ('Dopo', 'Si rifà solo quando cambia il programma che passa la memoria.')]),
- ('G', 'Meno falsi allarmi', 'Spenti gli avvisi che non servono.', 'Scritto', [
+ ('G', 'Meno falsi allarmi', 'Spenti gli avvisi che non servono.', [
   ('Prima', 'Avvisava per errori che stavano già sparendo, e dava per fermi giri di GitHub già finiti.'),
   ('Dopo', 'Se l\'errore è in calo tace. Prima di dire «fermo» controlla due volte.')]),
 ]
@@ -179,11 +180,11 @@ def pagina():
     corpo = [
         '<header><h1>Il kit in chiaro</h1><p>Il kit è l\'insieme di regole e controlli che fa lavorare Claude allo stesso modo in tutti i tuoi progetti. '
         'Tocca una riga per vedere i dettagli.</p>'
-        f'<p class="data">Situazione del {QUANDO}. Ultima versione uscita: Kit 131.</p><button type="button">Apri tutto</button></header>',
+        f'<p class="data">Situazione del {QUANDO}. Ultima versione uscita: Kit 132.</p><button type="button">Apri tutto</button></header>',
         parte('Cosa manca: tocca a te', 'In ordine: le prime due sono chat ferme che aspettano solo te.', [voce(*v, segno=str(n)) for n, v in enumerate(TE, 1)], 'prima'),
         parte('Cosa manca: tocca a me', 'Vado avanti senza aspettarti.', [voce(*v) for v in ME]),
-        parte('Cosa porta il Kit 132', 'I sette pezzi a cui hai detto sì.', [voce(t, r, (OK if s != 'Da scrivere' else META, s if s == 'Da scrivere' else s + ', da provare'), d, n) for n, t, r, s, d in KIT]),
-        parte('Cosa fa oggi', 'Cinque cose funzionano bene, cinque vanno migliorate.', [voce(*v) for v in FA]),
+        parte('Cosa porta il Kit 132', 'I sette pezzi a cui hai detto sì, usciti oggi.', [voce(t, r, (OK, 'Uscito'), d, n) for n, t, r, d in KIT]),
+        parte('Cosa fa oggi', 'Sette cose funzionano bene, tre vanno migliorate.', [voce(*v) for v in FA]),
         parte('Dove è installato', 'Come l\'hanno detto le altre chat.', [voce(*v) for v in DOVE]),
         parte('Fermo perché l\'hai deciso tu', 'Riparte quando scrivi «riprendi».', [voce('Kit leggero', 'Togliere quello che Claude sa già fare da solo.', (FERMO, 'Fermo'), [
             ('A cosa serve', 'Meno regole da leggere: ogni chat parte più leggera e più lucida.'), ('A che punto', 'Tre pezzi fatti, tre da fare.')])]),
