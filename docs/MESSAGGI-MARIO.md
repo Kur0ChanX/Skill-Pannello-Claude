@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 11:40 · 01WTjqUtM4X1
-sì metti nel kit anche la correzione della pulizia notturna
-
-## 2026-12-24 12:14 · 01WTjqUtM4X1
-prova
-
 ## 2026-12-24 12:31 · 01WTjqUtM4X1
 (foto o file senza parole)
 
@@ -121,3 +115,9 @@ la pagina sessione plugin la stò eliminando riformula la domanda per la chat pr
 
 ## 2026-12-25 02:41 · 01WTjqUtM4X1
 (foto o file senza parole)
+
+## 2026-12-25 02:46 · 01WTjqUtM4X1
+usa un agente per verificare se è giusto questo  poi una vomta finito il lavoro togli agente
+
+## 2026-12-25 02:49 · 01WTjqUtM4X1
+mandami la domanda per chat prova
