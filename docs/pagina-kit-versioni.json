@@ -1,0 +1,458 @@
+{
+ "_": "Tutte le versioni del kit, per la pagina «Il kit» (C24-yn). Una voce per numero: [giorno, tipo, titolo, [frasi]]. Tipi: nuovo · corretto · tolto · regole. Dalla 82 in poi: letto dai salvataggi di questo progetto e dai file del sì. Prima: dalla chat RVC Main, dove il kit è nato; una versione senza notizie dice «non risulta», mai a memoria.",
+ "82": [
+  "18/12",
+  "regole",
+  "Ogni progetto i suoi limiti",
+  [
+   "Il lavoro del kit non consuma mai i limiti di un cliente",
+   "Ultima versione nata nel progetto RVC"
+  ]
+ ],
+ "83": [
+  "21/12",
+  "nuovo",
+  "Il kit ha una casa sua",
+  [
+   "Esce dal progetto RVC e vive in un progetto tutto suo",
+   "Ogni chat si aggiorna il kit da sola",
+   "Ogni cambio importante aspetta il tuo sì"
+  ]
+ ],
+ "84": [
+  "21/12",
+  "regole",
+  "Preferenze riscritte",
+  [
+   "Il testo delle Preferenze che incolli in Claude è più chiaro"
+  ]
+ ],
+ "85": [
+  "21/12",
+  "corretto",
+  "Soglia del riassunto in un posto solo",
+  [
+   "Il punto in cui la chat si riassume non si legge più da due file diversi"
+  ]
+ ],
+ "86": [
+  "21/12",
+  "corretto",
+  "Memoria più precisa dopo il riassunto",
+  [
+   "Il riassunto porta il conto esatto delle prove",
+   "Con Opus il lavoro non si ferma più per aspettare Fable"
+  ]
+ ],
+ "87": [
+  "21/12",
+  "tolto",
+  "Via i passaggi di consegne",
+  [
+   "La chat resta sempre la stessa, anche dopo giorni",
+   "Un errore si cura dalla causa: prima si guarda se una regola lo vietava già"
+  ]
+ ],
+ "88": [
+  "21/12",
+  "tolto",
+  "Via le ultime tracce delle consegne",
+  [
+   "Nell'altro account basta scrivere il nome della chat"
+  ]
+ ],
+ "89": [
+  "21/12",
+  "nuovo",
+  "Guida per i numeri delle app",
+  [
+   "Nasce la guida «versioni»: tre numeri, come 0.4.1",
+   "Controllo che si pubblichi nel posto giusto",
+   "Intelligenza artificiale nelle app: prima si leggono le guide vere"
+  ]
+ ],
+ "90": [
+  "21/12",
+  "corretto",
+  "Numeri delle app ancora in sviluppo",
+  [
+   "Partono da 0; la 1.0.0 arriva quando l'app è stabile"
+  ]
+ ],
+ "91": [
+  "21/12",
+  "regole",
+  "Una domanda ferma il lavoro da solo",
+  [
+   "Se la chat ti chiede qualcosa, si ferma e aspetta"
+  ]
+ ],
+ "92": [
+  "21/12",
+  "tolto",
+  "Via la mod Sforzo",
+  [
+   "Tolto il pannello che sceglieva il pensiero: pesava e serviva poco"
+  ]
+ ],
+ "93": [
+  "21/12",
+  "regole",
+  "Un messaggio solo",
+  [
+   "Niente testo ripetuto due volte",
+   "Fino a tre domande in fondo",
+   "Il lavoro iniziato si finisce prima di cominciarne un altro",
+   "Le prove nell'app le fa Claude"
+  ]
+ ],
+ "94": [
+  "21/12",
+  "nuovo",
+  "Chat capo «Main»",
+  [
+   "Una chat capo e chat fisse per ogni parte dell'app"
+  ]
+ ],
+ "95": [
+  "21/12",
+  "corretto",
+  "Tre difetti dell'installazione",
+  [
+   "Un progetto con controlli suoi non li perde più",
+   "Un'installazione annullata lo dice"
+  ]
+ ],
+ "96": [
+  "21/12",
+  "corretto",
+  "Prova dell'installazione più vera",
+  [
+   "Il progetto finto delle prove assomiglia a quelli veri"
+  ]
+ ],
+ "97": [
+  "22/12",
+  "corretto",
+  "Dodici tue richieste rimaste a metà",
+  [
+   "Confronto fra ciò che avevi chiesto e ciò che il kit faceva davvero"
+  ]
+ ],
+ "98": [
+  "22/12",
+  "nuovo",
+  "Registro delle tue richieste",
+  [
+   "Ogni richiesta resta aperta finché non c'è una prova",
+   "Nasce il piano di lavoro"
+  ]
+ ],
+ "99": [
+  "22/12",
+  "nuovo",
+  "Giro del passato",
+  [
+   "Al primo arrivo in un progetto il kit cerca le cose lasciate a metà"
+  ]
+ ],
+ "100": [
+  "22/12",
+  "nuovo",
+  "Verso il kit pubblico",
+  [
+   "Due robot preparano la copia del kit senza i tuoi dati",
+   "Via i nomi dei progetti dai file del kit"
+  ]
+ ],
+ "101": [
+  "22/12",
+  "nuovo",
+  "Il piano va avanti da solo",
+  [
+   "Finito un pezzo, la chat prende il successivo"
+  ]
+ ],
+ "102": [
+  "22/12",
+  "corretto",
+  "Meno cose dette due volte",
+  [
+   "Una cosa già scritta per intero non torna come «rimasta indietro»"
+  ]
+ ],
+ "103": [
+  "22/12",
+  "nuovo",
+  "I controlli rotti si fanno vedere",
+  [
+   "Un controllo che si rompe lascia un segno invece di tacere",
+   "I tempi delle prove si leggono dai giri veri"
+  ]
+ ],
+ "104": [
+  "22/12",
+  "corretto",
+  "Un motore nuovo non ferma le misure",
+  [
+   "Se manca il prezzo di un motore, il kit lo dice e va avanti"
+  ]
+ ],
+ "105": [
+  "22/12",
+  "corretto",
+  "Prove lente, si riprova",
+  [
+   "Prove non finite in tempo: il kit riprova, non si annulla"
+  ]
+ ],
+ "106": [
+  "22/12",
+  "corretto",
+  "Aggiornamenti con meno passi a mano",
+  [
+   "Il nome del progetto lo trova da solo",
+   "Avvisa se una domanda non l'hai mai vista"
+  ]
+ ],
+ "107": [
+  "22/12",
+  "corretto",
+  "Copia pubblica completa",
+  [
+   "Tre correzioni prima di aprire il kit a tutti i progetti"
+  ]
+ ],
+ "108": [
+  "22/12",
+  "nuovo",
+  "Titoli delle chat con icona e colore",
+  [
+   "Icona = progetto, colore = cosa sta facendo la chat"
+  ]
+ ],
+ "109": [
+  "22/12",
+  "nuovo",
+  "Nasce il kit pubblico",
+  [
+   "Prima copia nel progetto separato, senza i tuoi diari"
+  ]
+ ],
+ "110": [
+  "22/12",
+  "corretto",
+  "Tre cure",
+  [
+   "Via il blocco «Da provare» dai messaggi",
+   "Quiz della memoria e titoli corretti"
+  ]
+ ],
+ "111": [
+  "22/12",
+  "nuovo",
+  "I progetti prendono il kit pubblico",
+  [
+   "Un indirizzo solo, senza chiavi",
+   "Quello vecchio resta come ponte"
+  ]
+ ],
+ "112": [
+  "22/12",
+  "corretto",
+  "Conto dei riassunti",
+  [
+   "Un riassunto rifatto a mano non si conta due volte"
+  ]
+ ],
+ "113": [
+  "22/12",
+  "corretto",
+  "Pannello Sessioni dal posto giusto",
+  [
+   "Si aggiorna dal kit pubblico"
+  ]
+ ],
+ "114": [
+  "22/12",
+  "nuovo",
+  "Pannello Sessioni a corsie",
+  [
+   "Ordinato per urgenza, sei volte più veloce"
+  ]
+ ],
+ "115": [
+  "22/12",
+  "nuovo",
+  "Domande da toccare",
+  [
+   "Tocchi una domanda e si apre la sua chat"
+  ]
+ ],
+ "116": [
+  "22/12",
+  "corretto",
+  "Solo link che si aprono",
+  [
+   "Via i link verso la chat già aperta o l'altro account"
+  ]
+ ],
+ "117": [
+  "22/12",
+  "nuovo",
+  "La domanda aperta resta in fondo",
+  [
+   "Se la chat scrive ancora, la domanda torna in breve"
+  ]
+ ],
+ "118": [
+  "22/12",
+  "corretto",
+  "Tre correzioni dalle chat",
+  [
+   "Il consiglio sta accanto alla scelta giusta",
+   "Avviso prima del riassunto più preciso"
+  ]
+ ],
+ "119": [
+  "22/12",
+  "regole",
+  "«Continua da solo» più furbo",
+  [
+   "Prima tutto il lavoro libero, poi la domanda importante",
+   "Si ferma solo per ciò che non si può annullare"
+  ]
+ ],
+ "120": [
+  "22/12",
+  "nuovo",
+  "Scrivi il codice, torna la domanda",
+  [
+   "Scrivi «B400» e la domanda torna intera"
+  ]
+ ],
+ "121": [
+  "22/12",
+  "corretto",
+  "Pulizia notturna più attenta",
+  [
+   "Guarda anche le copie di sicurezza vecchie, con un tempo massimo"
+  ]
+ ],
+ "122": [
+  "22/12",
+  "nuovo",
+  "Scrivi «aperte» e vedi tutto",
+  [
+   "L'elenco di ciò che è rimasto aperto",
+   "Il kit esce a gruppi, non a ogni pezzo",
+   "Ogni problema si corregge dalla causa"
+  ]
+ ],
+ "123": [
+  "23/12",
+  "corretto",
+  "Il titolo giallo ti aspetta",
+  [
+   "Resta giallo finché non rispondi",
+   "Il kit si installa anche dopo mezzanotte",
+   "Ciò che si può fare subito non aspetta domani"
+  ]
+ ],
+ "124": [
+  "23/12",
+  "corretto",
+  "Le aggiunte vanno in coda",
+  [
+   "Una risposta o una correzione passano davanti",
+   "Accendere il kit in un progetto chiede un sì solo"
+  ]
+ ],
+ "125": [
+  "23/12",
+  "corretto",
+  "RVC sbloccato",
+  [
+   "Il kit non si annulla più per un file del progetto",
+   "Foto controllate in ogni progetto",
+   "Due chat non prendono lo stesso numero di domanda",
+   "Il cambio di account ritrova il punto esatto"
+  ]
+ ],
+ "126": [
+  "24/12",
+  "corretto",
+  "Il riassunto riparte dal punto giusto",
+  [
+   "Le tue ultime parole arrivano intere",
+   "1 secondo invece di 24-27"
+  ]
+ ],
+ "127": [
+  "24/12",
+  "corretto",
+  "Niente si perde di notte",
+  [
+   "Domande intere solo quando la chat si ferma",
+   "La pulizia notturna non perde messaggi",
+   "Un aggiornamento fallito non tocca il lavoro",
+   "Via 25 informazioni vecchie e 8 conflitti"
+  ]
+ ],
+ "128": [
+  "24/12",
+  "regole",
+  "Un messaggio finale solo",
+  [
+   "Due domande insieme hanno sempre numeri diversi",
+   "Una chat nuova parte dal ramo giusto",
+   "Un numero senza la B vale come risposta"
+  ]
+ ],
+ "129": [
+  "25/12",
+  "corretto",
+  "Il kit si riprende da solo",
+  [
+   "Un'installazione interrotta riprova da sola",
+   "I controlli vedono 23 guasti che prima passavano",
+   "In stagione si pubblica solo col tuo sì"
+  ]
+ ],
+ "130": [
+  "25/12",
+  "regole",
+  "Meno messaggi, chiavi più sicure",
+  [
+   "Via il pannello Sessioni",
+   "Le chat si scrivono meno fra loro",
+   "Una chiave salvata per sbaglio viene fermata",
+   "Le prove reggono anche a computer occupato"
+  ]
+ ],
+ "131": [
+  "25/12",
+  "regole",
+  "Motore e pensiero li scegli tu",
+  [
+   "Il pensiero scelto nell'app vale davvero",
+   "Via la riga «Motore» in fondo ai messaggi",
+   "Aiutanti solo se li chiedi",
+   "Anche un permesso è una domanda col codice"
+  ]
+ ],
+ "132": [
+  "25/12",
+  "regole",
+  "Messaggi senza doppioni",
+  [
+   "Una domanda già letta torna in una riga",
+   "Se scrivi mentre lavoro, il messaggio va in coda",
+   "Domande divise meglio, parole chiave in grassetto",
+   "Via le ultime sei regole che si contraddicevano",
+   "Consumi confrontati ogni lunedì",
+   "Quiz di memoria solo quando serve",
+   "Meno falsi allarmi"
+  ]
+ ]
+}
