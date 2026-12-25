@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 01:14 · 01WTjqUtM4X1
-471 3
-
 ## 2026-12-25 01:15 · 01WTjqUtM4X1
 470 21
 
@@ -121,3 +118,6 @@ Manda a tutti un segnale di installare il kit 130. Devi farlo al meglio e instal
 
 ## 2026-12-25 05:18 · 01WTjqUtM4X1
 Manda a tutti un segnale di installare il kit 130. Devi farlo al meglio e installare completamente.
+
+## 2026-12-25 10:53 · 01WTjqUtM4X1
+riprendi il kit 131
