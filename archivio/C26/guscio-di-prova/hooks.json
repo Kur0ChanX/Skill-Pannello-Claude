@@ -1,0 +1,60 @@
+{
+ "hooks": {
+  "SessionStart": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/guscio.py\" SessionStart",
+      "timeout": 30
+     }
+    ]
+   }
+  ],
+  "UserPromptSubmit": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/guscio.py\" UserPromptSubmit",
+      "timeout": 20
+     }
+    ]
+   }
+  ],
+  "PreToolUse": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/guscio.py\" PreToolUse",
+      "timeout": 20,
+      "onFailure": "block"
+     }
+    ]
+   }
+  ],
+  "PostToolUse": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/guscio.py\" PostToolUse",
+      "timeout": 20
+     }
+    ]
+   }
+  ],
+  "Stop": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/guscio.py\" Stop",
+      "timeout": 60
+     }
+    ]
+   }
+  ]
+ }
+}
