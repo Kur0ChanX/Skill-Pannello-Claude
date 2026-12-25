@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 23:32 ora italiana)
+# Ultimo messaggio di Mario (26/12/2026 00:11 ora italiana)
 
-continua da solo e costruisci il programmino del kit
+continua da solo e finisci il programmino del kit
