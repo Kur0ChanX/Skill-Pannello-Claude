@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 09:39 · 01WTjqUtM4X1
-se vuoi farmi fare dei test intelligenti una volta che penso sia tutto abbastanza stabile dimmi pure
-
-## 2026-12-24 09:44 · 01WTjqUtM4X1
-Aggiungi un agente opus extra per migliorare il tutto e aiutarti
-
 ## 2026-12-24 09:51 · 01WTjqUtM4X1
 (foto o file senza parole)
 
@@ -123,3 +117,9 @@ fatto
 
 ## 2026-12-25 00:24 · 01WTjqUtM4X1
 la prossima domanda per la chat prova?
+
+## 2026-12-25 00:56 · 01WTjqUtM4X1
+@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
+
+## 2026-12-25 01:14 · 01WTjqUtM4X1
+471 3
