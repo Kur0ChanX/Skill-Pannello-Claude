@@ -2657,7 +2657,7 @@ index 47061788..3f2fde9a 100644
  er = allegato("e1", {"type": "hook_non_blocking_error", "hookName": "Stop", "hookEvent": "Stop", "exitCode": 1,
                       "stderr": "Traceback ...", "command": 'python3 -I "$CLAUDE_PROJECT_DIR/.claude/hooks/lingua-check.py"'})
 diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
-index 594af765..b2e5257f 100644
+index 594af765..098e0ccd 100644
 --- a/tools/test-tutte-le-prove.py
 +++ b/tools/test-tutte-le-prove.py
 @@ -3,6 +3,7 @@
@@ -2705,7 +2705,26 @@ index 594af765..b2e5257f 100644
      controlla("SPIA-PRIMA" in u and "2 prove · 1 verde · 1 rossa · " in u, "4 coda e totale", u)
      controlla(durata < 30, "4 non aspetta la prova lenta", durata)
      pid = int(open(segno).read())
-@@ -235,7 +257,7 @@ with tempfile.TemporaryDirectory() as base:
+@@ -221,9 +243,18 @@ with tempfile.TemporaryDirectory() as base:
+     altra = nuova(base, "esito/altra", due=ROTTA)
+     c, u = giro_vero("--cartella", altra)
+     controlla(c == 1 and json.load(open(stato, encoding="utf-8")) == letto, "11 --cartella non tocca l'esito del giro vero", u)
++    finta = os.path.join(d, "uscita-kit.py")  # E98: a giro verde si vede subito se il kit esce davvero (solo nella casa)
++    with open(finta, "w", encoding="utf-8") as f:
++        f.write("import os, sys\nprint('NON ESCE: manca esci' if sys.argv[1:] == ['pronto'] and os.path.isdir('tools') else 'BOH')\nsys.exit(1)\n")
++    c, u = giro_vero()
++    controlla(c == 0 and u.strip().endswith("uscita del kit: NON ESCE: manca esci"), "11 casa del kit, giro verde: dice se il kit esce", u)
++    c, u = giro_vero("--cartella", nuova(base, "esito/terza", tre=VERDE))
++    controlla(c == 0 and "uscita del kit" not in u, "11 prove finte con --cartella: dell'uscita non parla", u)
+     with open(os.path.join(d, "test-due.py"), "w", encoding="utf-8") as f:
+         f.write(ROTTA)
+     c, u = giro_vero()
++    controlla("uscita del kit" not in u, "11 giro rosso: dell'uscita non parla", u)
++    os.remove(finta)
+     letto = json.load(open(stato, encoding="utf-8"))
+     controlla(c == 1 and letto.get("prove") == 2 and letto.get("rosse") == 1, "11 giro vero con una rossa → esito rosso", (u, letto))
+     os.remove(os.path.join(d, "lavoro.py"))
+@@ -235,7 +266,7 @@ with tempfile.TemporaryDirectory() as base:
      d = nuova(base, "lunghe", pacchetto_nuovo="import time\ntime.sleep(3)\nprint('SPIA-VERDE')\n",
                lenta="import time\ntime.sleep(3)\n")
      c, u = gira(d, "--tempo", "1")
@@ -2733,7 +2752,7 @@ index e95261f9..ea27f76b 100644
          passa(base, [mario("lancia il workflow su hk")], "«lancia il workflow»")
          passa(base, [{"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": "ultracode vai"}]}}],
 diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
-index 9ef5a98e..75c74b8c 100644
+index 9ef5a98e..29d71a37 100644
 --- a/tools/tutte-le-prove.py
 +++ b/tools/tutte-le-prove.py
 @@ -1,9 +1,10 @@
@@ -2860,7 +2879,7 @@ index 9ef5a98e..75c74b8c 100644
              "avvisi": avvisi,
              "secondi": time.monotonic() - inizio}
  
-@@ -127,13 +185,14 @@ def prossima(coda, grandi):
+@@ -127,24 +185,25 @@ def prossima(coda, grandi):
          return scelta
  
  
@@ -2876,6 +2895,21 @@ index 9ef5a98e..75c74b8c 100644
 +        esiti[nome] = lancia(percorso, suo, radice, tetto if suo == tempo else max(tetto, 3 * suo))
          if percorso in grandi:
              grandi.remove(percorso)
+ 
+ 
+-def strumento(radice, *argomenti):
+-    """tools/lavoro.py accanto a questo file: dà l'impronta dei file e segna l'esito del giro in .git/ (E44).
++def strumento(radice, *argomenti, nome="lavoro.py", anche_no=False):
++    """tools/lavoro.py (o «nome») accanto a questo file: dà l'impronta dei file e segna l'esito del giro in .git/ (E44).
+     Se manca o non risponde il giro va lo stesso: senza esito la firma del commit chiede di rilanciare."""
+     try:
+-        r = subprocess.run([sys.executable, "-I", os.path.join(QUI, "lavoro.py"), *argomenti], cwd=radice,
++        r = subprocess.run([sys.executable, "-I", os.path.join(QUI, nome), *argomenti], cwd=radice,
+                            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30)
+-        return r.stdout.strip() if r.returncode == 0 else ""
++        return r.stdout.strip() if r.returncode == 0 or anche_no else ""
+     except (OSError, subprocess.TimeoutExpired):
+         return ""
  
 @@ -277,13 +336,14 @@ def _fermato(*_):
  def main():
@@ -2904,3 +2938,17 @@ index 9ef5a98e..75c74b8c 100644
              for _ in range(min(a.insieme, len(prove)))]
      for f in fili:
          f.start()
+@@ -338,7 +398,12 @@ def main():
+     if a.tempi:
+         lente = sorted(esiti.items(), key=lambda x: -x[1]["secondi"])[:3]
+         print("più lente: " + " · ".join(f"{n} {round(e['secondi'])} s" for n, e in lente))
+-    return 1 if rosse or len(esiti) != len(prove) else 0
++    if rosse or len(esiti) != len(prove):
++        return 1
++    if vero and os.path.isfile(os.path.join(QUI, "uscita-kit.py")):  # solo nella casa del kit (E98): esce davvero col push?
++        detto = strumento(os.path.dirname(cartella), "pronto", nome="uscita-kit.py", anche_no=True).split("\n")[-1]
++        print(f"uscita del kit: {detto or 'NON SO, rilancia uscita-kit.py pronto'}")
++    return 0
+ 
+ 
+ if __name__ == "__main__":
