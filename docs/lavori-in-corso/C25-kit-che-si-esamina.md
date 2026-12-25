@@ -82,6 +82,7 @@ In più: una cosa in un posto solo (DOPPIONE), e ciò che vale per un solo tipo 
 - B484 = 1: aiutanti solo se li chiede Mario (C24-yg). Le code come di serie (C24-yf). B485 a parole: si studia e si alleggerisce; letta come «un taglio alla volta, l'elenco lo decide Mario».
 - Motori e pensiero li sceglie sempre Mario; via la riga «⚙️ Motore» (C25-c). Con Fable: Fable pensa e imposta, a Opus solo i passi semplici e sicuri; con Opus: Opus al massimo. Aiutanti: uno, col sì di Mario, e Opus (25/12 04:20 «continua un agente», 04:22 «fai ripartire con Opus l'agente. Mi fido di più»).
 - Kit 130 uscito il 25/12 04:30: i tagli vanno nel Kit 131.
+- B487 = 2 (25/12 04:42 «487 2»): Kit 131 piccolo ADESSO: via `effortLevel`, via la riga «⚙️ Motore» e i consigli sui motori, via i resti del pannello, regola nuova Fable/Opus.
 - Niente kit nuovo prima dell'uscita del 130. Le regole 🔒 e le protezioni (guardia, divieti) non si toccano senza un sì dedicato.
 - Nessun controllo nuovo per far rispettare una regola che si può togliere.
 - Ordine dei tagli, dal meno rischioso: doppioni → testo già coperto da un programma → di serie (con la prova) → avvisi degli hook.
@@ -100,6 +101,8 @@ In più: una cosa in un posto solo (DOPPIONE), e ciò che vale per un solo tipo 
 - [ ] 🔧 S6 · ogni taglio col suo sì: prova del senza, uno alla volta, rimesso se peggiora · dipende da: S5
 ### Domande per Mario
 - Aiutante per S2 (un `cercatore`, lavoro meccanico): proposto in chat il 25/12; senza la sua parola lo faccio io a pezzi.
+### Diario dell'esecuzione
+- Passi 💎 a Opus, scelto da Mario 25/12 04:44: «tutto con Opus»
 ### Strade scartate
 - Taglio netto subito: se qualcosa peggiora non si sa quale taglio è stato.
 - Due controlli nuovi sui messaggi a lavoro aperto (proposti e ritirati il 25/12): regole in più su una cosa che la piattaforma fa già.
