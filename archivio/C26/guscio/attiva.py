@@ -2,7 +2,7 @@
 """La parte del kit unico che viaggia CON il kit (C26): la lancia `guscio.py`, mai a mano.
 
     attiva.py prova       il kit è intero? (sintassi, tabella, guardia) · uscita 1 = kit da non accendere
-    attiva.py accendi     controlli e divieti nelle impostazioni dell'utente (~/.claude)
+    attiva.py accendi     controlli, divieti e aiutanti nelle impostazioni dell'utente (~/.claude)
     attiva.py evento <evento> <primo|dopo> <nuovo|uguale>   nel progetto della chat: collegamenti ai file del kit
 
 Un progetto è PRONTO quando ha `.claude/kit-unico.json` (salvato in git). Senza quel segnale non tocco niente: i
@@ -108,7 +108,15 @@ def accendi():
             del ora[k]
     if ora != json.loads(prima):
         scrivi(p, json.dumps(ora, ensure_ascii=False, indent=1))
-    scrivi(ricordo, json.dumps({'deny': mie, 'altre': altre}, ensure_ascii=False))
+    # gli aiutanti si copiano qui: nel progetto, come collegamenti, Claude Code non li vede (provato il 25/12)
+    da = os.path.join(KIT, '.claude/agents')
+    aiutanti = sorted(os.listdir(da)) if os.path.isdir(da) else []
+    for n in aiutanti:
+        scrivi(os.path.join(UTENTE, 'agents', n), leggi(os.path.join(da, n)))
+    for n in set(messe.get('aiutanti', [])) - set(aiutanti):
+        if os.path.exists(os.path.join(UTENTE, 'agents', n)):
+            os.unlink(os.path.join(UTENTE, 'agents', n))
+    scrivi(ricordo, json.dumps({'deny': mie, 'altre': altre, 'aiutanti': aiutanti}, ensure_ascii=False))
     # anche il guscio si aggiorna col kit: la copia salvata nei progetti può restare quella del primo giorno
     if leggi(os.path.join(KIT, 'unico/guscio.py')):
         scrivi(os.path.join(CASA, 'guscio.py'), leggi(os.path.join(KIT, 'unico/guscio.py')))

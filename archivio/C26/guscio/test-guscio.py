@@ -57,7 +57,7 @@ GUARDIA = ('import json,sys\nc=json.load(sys.stdin)["tool_input"]["command"]\nif
            '{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"no"}}))\n')
 REGOLE, SKILL = 'docs/kit-progetto/REGOLE.md', '.claude/skills/prova/SKILL.md'
 BASE = {'.claude/hooks/guardia.py': GUARDIA, '.claude/hooks/saluto.py': 'print("saluto uno")\n', 'tools/arnese.py': 'print("arnese uno")\n',
-        SKILL: '---\nname: prova\ndescription: prova\n---\n', REGOLE: 'regole uno\n',
+        '.claude/agents/aiuto.md': '---\nname: aiuto\ndescription: aiuto\n---\n', SKILL: '---\nname: prova\ndescription: prova\n---\n', REGOLE: 'regole uno\n',
         'docs/kit-progetto/VERSIONE': 'Kit 1 · 25/12/2026\n', '.mcp.json': '{}\n', 'tools/test-arnese.py': 'pass\n'}
 GUSCIO_CASA = CASA + '/casa/guscio/guscio.py'
 
@@ -184,6 +184,7 @@ try:
     ok('pronto: strumenti e guide ci sono', leggi(P + '/tools/arnese.py') == BASE['tools/arnese.py'] and os.path.exists(f'{P}/{SKILL}'))
     ok('pronto: le regole sono una copia vera, non un collegamento', leggi(f'{P}/{REGOLE}') == 'regole uno\n' and not os.path.islink(f'{P}/{REGOLE}'))
     ok('pronto: git non vede niente, nemmeno con «add -A»', pulito(P) and git(P, 'add', '-A').returncode == 0 and pulito(P))
+    ok('aiutanti: nella cartella dell\'utente, non nel progetto', os.path.isfile(H + '/.claude/agents/aiuto.md') and not os.path.lexists(P + '/.claude/agents/aiuto.md'))
     ok('pronto: la guardia nega, un comando buono passa', nega(H, P) and not nega(H, P, 'ls'))
     prima, n = json.dumps(tab(H)), len(chieste)
     t, _ = guscio(H, P, subito=False)
