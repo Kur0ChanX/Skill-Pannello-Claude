@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 13:47 · 01WTjqUtM4X1
-prima delle domande qui devo rispondere?
-
 ## 2026-12-24 13:52 · 01WTjqUtM4X1
 (foto o file senza parole)
 
@@ -121,3 +118,6 @@ Hai altre domande da fare che non sono state fatte per testare il kit da mandare
 
 ## 2026-12-25 03:35 · 01WTjqUtM4X1
 476 2
+
+## 2026-12-25 03:38 · 01WTjqUtM4X1
+(foto o file senza parole)
