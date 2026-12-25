@@ -428,6 +428,7 @@ ATTESA_SCORTA = 20  # secondi
 
 class ChatFinta:
     """Una chat inventata dentro una copia: nome, versione, un lavoro aperto, una domanda che aspetta Mario, il suo registro."""
+    guarda_i_giri = False  # vero solo nella scena che prova proprio quel controllo
 
     def __init__(self, copia, ambiente, caso):
         self.copia, self.caso, self.guasti = copia, caso, []
@@ -510,6 +511,8 @@ class ChatFinta:
 
     def scatta(self, quando, evento, quale='', **extra):
         testi, guasti, fermate = scatta(self.copia, self.ambiente, evento, dict(self.dati, **extra), quale)
+        if not self.guarda_i_giri and 'non ho potuto leggere i giri' in fermate.get('giri-fermi', ''):
+            del fermate['giri-fermi']  # GitHub nelle copie è spento apposta: dirlo è giusto, non è un guasto della scena (C21, 25/12)
         self.guasti.extend(f'{quando}: {x}' for x in guasti)
         return testi, fermate
 
@@ -591,6 +594,7 @@ def fine_turno(copia, ambiente, caso, finali=FINALI):
         c.scrivi(c.lavoro, f'# C900\n\nPUNTO ESATTO: manca {c.parola()}\n')
         c.salva(f'C900: pezzo {c.parola()}', ore_fa=2)
         if chi == 'giri-fermi':  # una spinta di adesso che fa partire un giro: qui GitHub non risponde, e il turno non si chiude zitto
+            c.guarda_i_giri = True
             c.scrivi('.claude/hooks/bottone.py', f'# {dentro}\n')
             c.salva(f'C900: spinta {dentro}')
         c.lui('Fammi il bottone verde')

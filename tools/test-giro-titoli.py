@@ -13,6 +13,7 @@ APERTI = ()
 TUTTI = ('chat nuova al posto della vecchia', 'due chat gemelle', 'forma storta', 'spazi doppi', 'troppo lungo', 'lavora e basta',
          'continua con la domanda aperta', 'giallo e poi verde', 'dopo il riassunto', 'chiusa', 'titoli di altre chat')
 CASI = [
+    (TITOLI, 'com\'è: tutto di fila nella stessa copia', None, None, None),  # come nel giro intero: più push, e GitHub spento apposta
     *((TITOLI, f'com\'è: {x}', None, None, (x,)) for x in TUTTI if x not in APERTI),
     *((TITOLI, f'guasto vero: {x}', None, f'{x}: ', (x,)) for x in APERTI),
     (TITOLI, 'forma spenta', senza(r'titolo-forma\.py'), 'doveva essere fermato', ('troppo lungo',)),
