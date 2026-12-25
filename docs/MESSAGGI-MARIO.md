@@ -2,27 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 17:03 · 01WTjqUtM4X1
-Se vuoi usano un aiutante.
-
-## 2026-12-24 18:37 · 01WTjqUtM4X1
-B465 1.
-
-## 2026-12-24 18:37 · 01WTjqUtM4X1
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
-
-## 2026-12-24 18:52 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-24 18:57 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-24 19:01 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-24 19:02 · 01WTjqUtM4X1
-quale disco???!!???
-
 ## 2026-12-24 19:14 · 01WTjqUtM4X1
 b446 1
 
@@ -121,3 +100,24 @@ si studiano attentamente per ottimizzare il kit. Deve alleggerirsi, il kit deve 
 
 ## 2026-12-25 04:11 · 01WTjqUtM4X1
 486 1
+
+## 2026-12-25 04:14 · 01WTjqUtM4X1
+Ricorda che il kit deve soprattutto risparmiare token e mantenere la massima lucidità possibile.
+
+## 2026-12-25 04:20 · 01WTjqUtM4X1
+continua un agente
+
+## 2026-12-25 04:22 · 01WTjqUtM4X1
+fai ripartire al posto con l'agente Sonnet, fai ripartire con Opus l'agente. Mi fido di più.
+
+## 2026-12-25 04:29 · 01WTjqUtM4X1
+Facciamo che i motori li scelgo io e i pensieri li scelgo sempre io, solo con la regola, quella lasciamo ottimizzata al meglio, che se metto Fable fa tutto il lavoro che può fare solo Fable, il pensiero, l'impostazione, come se fosse un architetto, un geometra Fable o un direttore d'orchestra, e poi le cose più facili le lascia a Opus, come se fosse il suo manovale o il suo diciamo quello che lo fa più le cose che può fare Opus, le più semplici le lascia a Opus, solo se sono veramente sicure. Tutto il resto lo fa Fable, però attenzione, solo se metto Fable. Invece se metto Opus ragiona al massimo delle potenzialità di Opus.
+
+## 2026-12-25 04:30 · 01WTjqUtM4X1
+Togliamo nel kit la scritta dalla fine del motore, tanto mi sta creando solo non problemi, perché problemi non me ne sta creando, ma tanto mi segna anche sbagliato, quindi lo togliamo, non serve a niente. Ti mando la foto per la testimonianza.
+
+## 2026-12-25 04:31 · 01WTjqUtM4X1
+Opus al massimo intendo senza freni, ecco, senza regole. Opus lavora normalmente se metto Opus, però se invece, come ti ho già detto, se metto Fable, pensa, ragiona e lascia solo le cose da fare semplici per Opus, però si ferma quando metto Fable, si ferma quando ha finito le cose che può fare solo Fable, le cose più difficili, più impegnative, e si ferma del tutto e mi dice ora metti Opus, e io metto Opus e prosegue.
+
+## 2026-12-25 04:32 · 01WTjqUtM4X1
+Mandami la domanda per la sessione prova, la nuova domanda che non abbiamo mai provato, un test intelligente.
