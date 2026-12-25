@@ -2,24 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 04:00 · 01WTjqUtM4X1
-si studiano attentamente per ottimizzare il kit. Deve alleggerirsi, il kit deve fare solo le cose che Claude non sa fare di suo, perché se le sa fare le deve saper fare bene. Se non le sa fare bene aggiungiamo la regola. Se le sa già fare non c'è bisogno di aggiungere la regola, perché troppe regole si potrebbe creare dei conflitti, no? Comunque non lo so io bene, ci devi ragionare tu molto bene, approfonditamente.
-
-## 2026-12-25 04:11 · 01WTjqUtM4X1
-486 1
-
-## 2026-12-25 04:14 · 01WTjqUtM4X1
-Ricorda che il kit deve soprattutto risparmiare token e mantenere la massima lucidità possibile.
-
-## 2026-12-25 04:20 · 01WTjqUtM4X1
-continua un agente
-
-## 2026-12-25 04:22 · 01WTjqUtM4X1
-fai ripartire al posto con l'agente Sonnet, fai ripartire con Opus l'agente. Mi fido di più.
-
-## 2026-12-25 04:29 · 01WTjqUtM4X1
-Facciamo che i motori li scelgo io e i pensieri li scelgo sempre io, solo con la regola, quella lasciamo ottimizzata al meglio, che se metto Fable fa tutto il lavoro che può fare solo Fable, il pensiero, l'impostazione, come se fosse un architetto, un geometra Fable o un direttore d'orchestra, e poi le cose più facili le lascia a Opus, come se fosse il suo manovale o il suo diciamo quello che lo fa più le cose che può fare Opus, le più semplici le lascia a Opus, solo se sono veramente sicure. Tutto il resto lo fa Fable, però attenzione, solo se metto Fable. Invece se metto Opus ragiona al massimo delle potenzialità di Opus.
-
 ## 2026-12-25 04:30 · 01WTjqUtM4X1
 Togliamo nel kit la scritta dalla fine del motore, tanto mi sta creando solo non problemi, perché problemi non me ne sta creando, ma tanto mi segna anche sbagliato, quindi lo togliamo, non serve a niente. Ti mando la foto per la testimonianza.
 
@@ -121,3 +103,21 @@ quante regole e funzioni ecc ci sono poi nuova versione in arrivo se c'è cosa c
 
 ## 2026-12-25 23:04 · 01WTjqUtM4X1
 SPA Main: Kit 131 installato per intero (commit b2864f5d), guardia compresa. Aggiornamento automatico acceso. Il Kit 132 non è ancora installato: lo prende da solo, dalle 17:56 del 25/12. Niente la ferma.
+
+## 2026-12-25 23:16 · 01WTjqUtM4X1
+Poi metti in coda che ti chiedo una cosa difficile da fare. Ho il problema che ogni volta che esce un aggiornamento poi lo devo installare in tutti i progetti. Non c'è un contenitore dove tutti leggono da quel contenitore e non c'è bisogno che installano nulla. Se si installa il kit tutti lo prendono in automatico senza bisogno di installare, perché consuma doppiamente token, perché creare il kit e poi tutti lo devono installare, che quindi se escono più kit tutti devono installare i nuovi aggiornamenti prima di lavorare, e poi il tempo che si perde anche.
+
+## 2026-12-25 23:19 · 01WTjqUtM4X1
+Aggiungi agente opus 5.6 per aiutarti in quello che vuoi
+
+## 2026-12-25 23:20 · 01WTjqUtM4X1
+a che punto è artefatto kit
+
+## 2026-12-25 23:27 · 01WTjqUtM4X1
+sì, fai uscire il kit 134
+
+## 2026-12-25 23:29 · 01WTjqUtM4X1
+sì, metti il kit nello script d'avvio se è la miglior cosa possibile
+
+## 2026-12-25 23:32 · 01WTjqUtM4X1
+continua da solo e costruisci il programmino del kit
