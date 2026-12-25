@@ -52,8 +52,6 @@ try:
     b = hook(mem, "tool", 72)
     controlla("72 min" in b and "pezzo" not in b, "avviso ripetuto dopo 10 min, corto (C469: intero ogni 30 min)")
     controlla(hook(mem, "tool", 83, dati={"tool_name": "Bash", "agent_id": "a1"}) == "", "C469: a un aiutante niente avviso")
-    controlla(hook(mem, "tool", 84, dati={"tool_name": "mcp__claude-code-remote__list_sessions", "tool_use_id": "toolu_plugin_x1"}) == "",
-              "C560: chiamata di un mod (pannello) = niente avviso")
     controlla("pezzo" not in hook(mem, "tool", 85), "C469: 85 min, ancora corto")
     controlla("pezzo" in hook(mem, "tool", 96), "C469: 30 min dopo il primo intero, di nuovo intero")
     # Fine del turno: si riparte da zero.

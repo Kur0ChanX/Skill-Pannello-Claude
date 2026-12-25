@@ -38,7 +38,7 @@ _CORTE = (r'(?:fare|fai|far|farai|usare|usa|usarl\w+|cercar\w*|cerca|verific\w+|
 DIVIETO = re.compile(rf"\b(?:niente|nessun[ao]?|mai|senza|non|vietat[eaio]|divieto\s+di)\s+(?:{_CORTE}\s+){{0,4}}{_WEB}(?:\s*(?:,|/|·|né|e|o)\s*{_WEB})*", re.I)
 LEGGERI = ('sonnet', 'haiku')
 PIENI = {'high', 'xhigh', 'max'}
-MOTORE_DEL_TIPO = {'cercatore': 'sonnet', 'analista': 'opus'}
+MOTORE_DEL_TIPO = {'cercatore': 'opus', 'analista': 'opus'}
 ORDINE = ('haiku', 'sonnet', 'opus', 'fable')  # dal più leggero al più forte
 
 

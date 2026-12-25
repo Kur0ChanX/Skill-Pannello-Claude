@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 22:00 · 01WTjqUtM4X1
-dimmi le domande da provare sulla chat  prova
-
-## 2026-12-24 22:05 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-24 22:09 · 01WTjqUtM4X1
-lo scrivo nella chat prova o quella rvc main?
-
 ## 2026-12-24 22:53 · 01WTjqUtM4X1
 fatto
 
@@ -121,3 +112,12 @@ Mandami la domanda per la sessione prova, la nuova domanda che non abbiamo mai p
 
 ## 2026-12-25 04:37 · 01WTjqUtM4X1
 Ma perché c'è ancora il plugin pannello sessioni? C'è ancora della spazzatura forse nel kit?
+
+## 2026-12-25 04:42 · 01WTjqUtM4X1
+487 2
+
+## 2026-12-25 04:44 · 01WTjqUtM4X1
+tutto con Opus
+
+## 2026-12-25 04:45 · 01WTjqUtM4X1
+Domande sono corte e senza numero.

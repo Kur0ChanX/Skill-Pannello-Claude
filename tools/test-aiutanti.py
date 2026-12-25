@@ -78,7 +78,7 @@ with open(os.path.join(QUI, "..", ".claude", "skills", "chat-parallela", "SKILL.
 aiutanti = skill.split("\n## Aiutanti\n", 1)[-1].split("\n## ", 1)[0] if "\n## Aiutanti\n" in skill else ""
 # 20/12 (Mario: «la base della ricerca la fa sonnet medio dai non esiste»): ricerche sul web col motore e il livello della chat
 WEB = "Ricerca: carica mcp__Parallel_Search__web_search e leggi le pagine."
-for i, nome in [(dict(subagent_type="cercatore", prompt=WEB), "cercatore (Sonnet) con ricerca sul web"),
+for i, nome in [(dict(subagent_type="cercatore", prompt=WEB), "cercatore (Opus, pensiero medio) con ricerca sul web"),
                 (dict(subagent_type="analista", model="sonnet", effort="max", prompt=WEB), "analista su Sonnet"),
                 (dict(subagent_type="general-purpose", model="haiku", effort="high", prompt="fai una ricerca sul web"), "Haiku"),
                 *[(dict(subagent_type="cercatore", prompt=t), f"ricerca vera «{t}»") for t in (
@@ -137,6 +137,6 @@ controlla(all(p in aiutanti for p in ("4 FERMATI QUANDO", "**Rapporto a strati**
 controlla(RIGA4 in aiutanti and "**Brief in 5 righe**" in aiutanti, "B1: la riga 4 del brief, parola per parola", aiutanti[-300:])
 with open(os.path.join(QUI, "..", "docs", "kit-progetto", "REGOLE.md"), encoding="utf-8") as f:
     riga = next((r for r in f if r.startswith("- Aiutanti (agenti)")), "")
-controlla("poi per il lavoro meccanico lungo, che a un `cercatore` costa meno e tiene corta la chat, poi per il tempo" in riga
-          and "a Mario una riga a fine turno: quanti e per cosa" in riga, "B1: la riga «Aiutanti» di REGOLE.md", riga)
+controlla("**solo se li chiede Mario**" in riga and "Sempre Opus" in riga and "quanti e per cosa" in riga, "la riga «Aiutanti» di REGOLE.md (Mario 25/12, B484)", riga)
+controlla("**Solo se li chiede Mario**" in aiutanti, "la skill lo dice in testa ad «Aiutanti»", aiutanti[:200])
 print(f"OK: {ok_n} controlli")

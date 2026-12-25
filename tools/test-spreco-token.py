@@ -124,11 +124,6 @@ uscite = [lancia("tool", sessione="s4", tool_name="Glob", tool_input={"pattern":
 controlla(uscite == ["", "", "", ""], "tool: stesso comando in 4 aiutanti diversi = muto", uscite)
 uscite = [lancia("tool", sessione="s4", tool_name="Glob", tool_input={"pattern": "**/*.md"}, agent_id="ag9")[1] for _ in range(4)]
 controlla("4 volte" in uscite[3], "tool: 4 volte nello stesso aiutante = avviso", uscite)
-# C560: il pannello «Sessioni» (mod) rilegge le sessioni sempre uguale, ogni 15 s: non è spreco del modello.
-lancia("inizio", sessione="s5")
-uscite = [lancia("tool", sessione="s5", tool_name="mcp__claude-code-remote__list_sessions", tool_input={"limit": 100, "mine": True},
-                 tool_use_id=f"toolu_plugin_{i}")[1] for i in range(6)]
-controlla(uscite == [""] * 6, "C560: 6 letture uguali di un mod = muto", uscite)
 # Totale del giorno della sessione.
 # C434: il totale sta in .git/consumo (la scorta lo copia nel ramo), mai fra i file del progetto.
 with open(os.path.join(TMP, ".git", "consumo", "2026-11-03-s1.json"), encoding="utf-8") as f:
@@ -175,61 +170,17 @@ controlla(r.returncode == 0 and r.stdout == "", "ingresso rotto: silenzio")
 c, out = lancia("fine", BASE, stop_hook_active=True)
 controlla(c == 0 and out == "", "secondo giro dello Stop: muto")
 
-# C454 Motore giusto. Fable per una domanda: al primo turno leggero muto, al secondo di fila una riga (una volta sola).
 F, O, S = "claude-fable-5-1", "claude-opus-5-5", "claude-sonnet-5-5"
 
 
-def turno(*voci_claude, sessione="m1"):
-    lancia("inizio", sessione=sessione)
-    lancia("fine", [utente("domanda")] + list(voci_claude), sessione=sessione)
-    return lancia("inizio", sessione=sessione)[1]
-
-
-controlla(turno(claude("f1", 50_000, motore=F)) == "", "Fable leggero, primo turno: muto")
-out = turno(claude("f2", 52_000, motore=F))
-controlla("MOTORE (C454)" in out and "⬇️ 2 turni" in out and "«⚙️ Motore" in out and "Ho capito" not in out and "SPRECO" not in out, "Fable leggero 2 di fila: ⬇️ una riga", out)
-controlla("anche adesso" in out, "contesto piccolo: si può cambiare subito", out)
-lancia("fine", [utente("d")] + [claude("q1", 180_000, motore=F)], sessione="m6")
-lancia("inizio", sessione="m6")
-lancia("fine", [utente("d")] + [claude("q2", 181_000, motore=F)], sessione="m6")
-out = lancia("inizio", sessione="m6")[1]
-controlla("dopo il prossimo riassunto o /compact" in out and "181k" in out and "prossima chat" not in out, "contesto grande: cambiare dopo il prossimo riassunto, mai «prossima chat» (Q5 bis)", out)
-turno(claude("f3", 53_000, motore=F))
-controlla(turno(claude("f4", 54_000, motore=F)) == "", "⬇️ detto una volta per sessione")
-# Fable che ragiona (molto pensiero) o scrive un file: giusto, muto.
-controlla(turno(claude("g1", 50_000, out=9_000, motore=F), sessione="m2") == "" and
-          turno(claude("g2", 50_000, out=9_000, motore=F), sessione="m2") == "", "Fable che ragiona: muto")
-controlla(turno(claude("h1", 50_000, motore=F, strumento="Write", ingresso={"file_path": "docs/piano.md"}), sessione="m3") == "" and
-          turno(claude("h2", 50_000, motore=F, strumento="Write", ingresso={"file_path": "docs/piano.md"}), sessione="m3") == "",
-          "Fable che scrive la specifica: muto")
-# Sonnet che scrive codice: ⬆️; Sonnet che scrive un testo: muto.
-controlla(turno(claude("s1", 50_000, motore=S, strumento="Write", ingresso={"file_path": "docs/note.md"}), sessione="m4") == "",
-          "Sonnet scrive un testo: muto")
-out = turno(claude("s2", 50_000, motore=S, strumento="Edit", ingresso={"file_path": "app/src/ui/x.js"}), sessione="m4")
-controlla("⬆️ codice scritto con Sonnet" in out, "Sonnet scrive codice: ⬆️ Opus", out)
-
-
-# Opus con 5 errori di strumenti nel turno: ⬆️ Fable; con 2: muto.
-def errori(n, base):
-    v = []
-    for i in range(n):
-        v += [claude(f"{base}{i}", 50_000 + i, motore=O, strumento="Bash", ingresso={"command": f"npm test {i}"}),
-              {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t", "content": "FAIL", "is_error": True}]}}]
-    return v
-
-
-controlla(turno(*errori(2, "e"), sessione="m5") == "", "Opus con 2 errori: muto")
-out = turno(*errori(5, "k"), sessione="m5")
-controlla("⬆️ Opus in difficoltà (5 errori" in out, "Opus con 5 errori: ⬆️ Fable", out)
-# Pagella: turni Fable leggeri nella settimana → una riga all'avvio, una volta al giorno; peso per motore.
-with open(os.path.join(cons, "2026-10-31-p.json"), "w") as f:
-    json.dump({"account": "bbb222", "peso": 1000, "fable_leggeri": 6, "motori": {"fable": 600, "opus": 400}}, f)
-c, out = lancia("avvio")
-controlla("PAGELLA MOTORI (C454)" in out and "6 turni" in out and "Fable 60%" in out and "Opus 40%" in out, "pagella all'avvio", out)
-controlla(lancia("avvio")[1] == "", "pagella una volta al giorno")
+# Motore e pensiero li sceglie Mario (25/12): nessun consiglio, nessuna riga sul motore, con nessun motore.
+for i, mot in enumerate((F, F, O, S, F)):
+    lancia("fine", [utente("domanda"), claude(f"f{i}", 50_000 + i, motore=mot, strumento="Edit", ingresso={"file_path": "app/src/ui/x.js"})], sessione="m1")
+    out = lancia("inizio", [utente("x"), claude(f"z{i}", 50_000, motore=mot)], sessione="m1", effort={"level": "medium"})[1]
+    controlla(out == "", f"motore {mot}: nessuna riga sul motore", out)
 with open(os.path.join(TMP, ".git", "consumo", "2026-11-03-m1.json"), encoding="utf-8") as f:
     tot = json.load(f)
-controlla(tot.get("fable_leggeri") == 4 and "fable" in tot.get("motori", {}), "totale: turni Fable leggeri e peso per motore", tot)
+controlla("fable_leggeri" not in tot and "fable" in tot.get("motori", {}), "totale: peso per motore, niente voti sui motori", tot)
 
 # C455: memoria veloce scaduta (chiamata che riscrive oltre 50k) contata nel totale, mai detta.
 scad = claude("s2", 200_000); scad["message"]["usage"]["cache_creation_input_tokens"] = 190_000
@@ -294,7 +245,7 @@ f = fredde("fr3", [utente("ciao"), fredda("f0", 90_000, 0, "10:00"), utente("dop
                    fredda("f2", 200_000, 60_000, "12:10")])
 controlla(f == [[200, 125, 0], [260, 5, 1]], "A2 caso 3: seconda ripartenza dentro il turno", f)
 
-# C497 A3: riga del lunedì sulle ripartenze a freddo e pagella in dollari (il 09/11/2026 è lunedì).
+# C497 A3: riga del lunedì sulle ripartenze a freddo (il 09/11/2026 è lunedì).
 def settimana(totali, cart=None):
     cart = cart or tempfile.mkdtemp()
     os.makedirs(os.path.join(cart, ".git"), exist_ok=True)
@@ -323,9 +274,7 @@ controlla("RIPARTENZE A FREDDO" not in avvio_in(settimana([senza] * 7)), "A3 cas
 PAG = {"fable_leggeri": 1, "bilancia": 2, "motori": {"fable": 1000, "opus": 3000},
        "grezzi": {"fable": [0, 0, 100000, 0, 0], "opus": [0, 0, 100000, 0, 0]}}
 out = avvio_in(settimana([PAG] * 7))
-controlla("spesa a listino per motore: Fable 66%, Opus 33%" in out, "A3 caso 6: pagella in dollari", out)
-out = avvio_in(settimana([PAG] * 6 + [{k: v for k, v in PAG.items() if k != "bilancia"}]))
-controlla("token per motore: Opus 75%, Fable 25%" in out, "A3 caso 7: un totale senza bilancia → pagella in token", out)
+controlla("PAGELLA MOTORI" not in out and "per motore" not in out, "niente pagella dei motori: li sceglie Mario (25/12)", out)
 
 # Mario 12/12: stesso blocco di un hook ripetuto nella settimana → una riga all'avvio (numeri dentro il nome uniti).
 # C24 24/12: il numero dell'hook cambia da un kit all'altro (7, 8…) → stesso motivo, una voce sola; con la data dell'ultima.
@@ -387,51 +336,8 @@ controlla("strumenti_nuovi" not in tot, "B2 caso 2: solo nomi noti → niente ch
 _, tot = guardiano(None, ["Bash", "StrumentoNuovo"], EMERSI, "gu3")
 controlla("strumenti_nuovi" not in tot, "B2 caso 3: senza elenco → il guardiano tace", tot)
 
-# C458: motore e impegno, una riga solo quando cambiano (zero token se no).
-MI = [utente("ciao"), claude("a", 60_000, motore="claude-opus-5-5"), utente("fai x")]
-out = lancia("inizio", MI, sessione="mi1", effort={"level": "medium"})[1]
-controlla("MOTORE E IMPEGNO (C458)" in out and "Opus · Medio" in out, "C458: prima volta, la riga c'è", out)
-controlla("🧠" not in out and "«⚙️ Motore»" in out and "Ho capito" not in out, "C19: il motore si scrive solo nell'ultima riga, non due volte", out)
-out = lancia("inizio", MI, sessione="mi1", effort={"level": "medium"})[1]
-controlla("C458" not in out, "C458: niente cambiato, muto", out)
-out = lancia("inizio", MI, sessione="mi1", effort={"level": "high"})[1]
-controlla("Opus · Alto" in out, "C458: impegno cambiato, di nuovo la riga", out)
-MI2 = MI[:2] + [claude("b", 61_000, motore="claude-fable-5-1"), utente("y")]
-out = lancia("inizio", MI2, sessione="mi1", effort={"level": "high"})[1]
-controlla("Fable · Alto" in out, "C458: motore cambiato, di nuovo la riga", out)
-os.makedirs(os.path.join(TMP, ".claude"), exist_ok=True)
-with open(os.path.join(TMP, ".claude", "settings.json"), "w", encoding="utf-8") as f:
-    json.dump({"effortLevel": "medium"}, f)
-out = lancia("inizio", MI, sessione="mi3")[1]
-controlla("Opus · Medio" in out, "C458: senza impegno nell'hook, quello del progetto", out)
-# E332 (Risparmio 17): la sessione aperta con create_session ha il SUO impegno (Extra), il file comune dice Medio: vale il
-# registro della sessione («effort» delle risposte), il file solo se il registro non lo dice
-MIx = [utente("ciao"), dict(claude("a", 60_000, motore="claude-opus-5-5"), effort="xhigh"), utente("fai x")]
-out = lancia("inizio", MIx, sessione="mi4")[1]
-controlla("Opus · Extra" in out, "E332: senza impegno nell'hook, quello vero del registro (non il file comune)", out)
-out = lancia("inizio", [utente("ciao")], sessione="mi2", effort={"level": "medium"})[1]
-controlla("C458" not in out, "C458: motore ancora ignoto (primo messaggio), muto", out)
-# C6 01-4, B376 (21/12): la mod Sforzo è tolta per sempre; nessuna mod in prova spegne la riga del motore (C458).
 PJ = os.path.join(TMP, ".claude", "progetto.json")
-with open(PJ, "w", encoding="utf-8") as f:
-    json.dump({"mod_in_prova": ["altra"]}, f)
-out = lancia("inizio", MI, sessione="mi6", effort={"level": "medium"})[1]
-controlla("MOTORE E IMPEGNO (C458)" in out, "01-4: una mod in prova → la riga C458 resta", out)
-os.remove(PJ)
-
-# Regola «Fable pensa, Opus esegue» (kit 36.0): riga dei due tempi al cambio di motore, muta negli altri casi.
-MF = [utente("ciao"), claude("a", 60_000, motore=F), utente("fai x")]
-out = lancia("inizio", MF, sessione="ft1", effort={"level": "high"})[1]
-controlla("FABLE PENSA, OPUS ESEGUE" in out and "tempo 1" in out and "skill fable-opus" in out, "Fable: riga del tempo 1", out)
-controlla("💎" in out and "resta a Fable" in out, "Fable: la riga del tempo 1 dice dei 💎 e di «resta a Fable» (C487 R4)", out)
-out = lancia("inizio", MF, sessione="ft1", effort={"level": "xhigh"})[1]
-controlla("Fable · Extra" in out and "FABLE PENSA" not in out, "Fable, cambia solo l'impegno: niente seconda riga", out)
-MF2 = MF[:2] + [claude("b", 61_000, motore=O), utente("y")]
-out = lancia("inizio", MF2, sessione="ft1", effort={"level": "xhigh"})[1]
-controlla("tempo 2" in out and "primo passo aperto" in out, "da Fable a Opus: riga del tempo 2", out)
-controlla("saltali" in out and "se c'è un piano di Fable" in out, "da Fable a Opus: salta i 💎 (C487 R4)", out)
-out = lancia("inizio", MI, sessione="ft2", effort={"level": "medium"})[1]
-controlla("Opus · Medio" in out and "FABLE PENSA" not in out, "solo Opus: niente riga dei due tempi", out)
+os.makedirs(os.path.join(TMP, ".claude"), exist_ok=True)
 
 # Aiutanti: 5 con Fable (tempo 1) muti, 5 con Opus avviso (tetto 6 e 3).
 for mot, sess, atteso in (("claude-fable-5-1", "ag1", False), ("claude-opus-5-5", "ag2", True)):
@@ -686,7 +592,7 @@ controlla(rf.returncode == 0 and "costo" not in tot and tot.get("peso"), "A1: ge
 controlla("gemello" not in lancia("avvio", sessione="g2")[1], "A1: con il gemello nessuna riga")
 # C10 B2: «mai meccanica su Fable» lo dice il codice: 5 letture o comandi di fila con Fable → una riga, una volta nel turno.
 FABLE, OPUS = "claude-fable-5-2", "claude-opus-5-5"
-FRASE_MECC = ("⚠️ 5 letture o comandi di fila con Fable: mettili in UN comando, oppure passali a un `cercatore` "
+FRASE_MECC = ("⚠️ 5 letture o comandi di fila con Fable: mettili in UN comando "
               "(qui costano 6 volte di più che su Opus, misura del 14/12).")
 
 

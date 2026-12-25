@@ -524,6 +524,5 @@
     "claude-api": "name-only",
     "artifact-capabilities": "name-only"
   },
-  "effortLevel": "medium",
   "autoCompactWindow": 395000
 }

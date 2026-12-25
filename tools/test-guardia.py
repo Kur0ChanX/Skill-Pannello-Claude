@@ -183,9 +183,9 @@ for nome, ingresso, atteso in ALTRI:
     avuto = decide(nome, ingresso)
     if avuto != atteso:
         MANCATE.append((nome, ingresso, atteso, avuto, f"{nome} {ingresso}: atteso {atteso}, avuto {avuto}", MOTIVO[0]))
-# C560: il pannello «sessioni» (un mod) legge 100 sessioni per volta; il modello resta a 4 (E23).
+# list_sessions: mai oltre 4 (E23), nemmeno da un mod: il pannello «Sessioni» non c'è più (Mario 25/12).
 MOD = [
-    ({"limit": 100, "mine": True}, "toolu_plugin_ff20d20e103c447791d889452f50783d", "passa"),
+    ({"limit": 100, "mine": True}, "toolu_plugin_ff20d20e103c447791d889452f50783d", "deny"),
     ({"limit": 100, "mine": True}, "toolu_016qodH1cqffX2WNA3PGPSu6", "deny"),
     ({"limit": 20}, "toolu_01plugin_finto", "deny"),
     ({"limit": 4}, "toolu_016qodH1cqffX2WNA3PGPSu6", "passa"),
