@@ -24,7 +24,6 @@ Una riga per ogni cosa che aspetta Mario (skill domande).
 - 23/12 · 🧩 📗 Casa del Kit r56 · 📮 B432 · 👉 C17 (K20): SPA FATTA il 23/12 (riga incollata, kit a metà: 53 file); EdilCannas e Pronti in Tavola: riga incollata da Mario il 24/12 (detto alle 09:21); EdilCannas: Mario ha risposto 1 e 1, passo 5 fatto (foto 24/12 09:56), aspetta un suo messaggio («vai») per il passo 6 e un altro circa 10 minuti dopo; può rifare la domanda, perché il sì era per il Kit 125 e ora esce il 126 (stessa guardia): 1 · leggere cosa rispondono le due chat e dirmelo: chiusa quando tutte e due dicono «aggiornamento da solo acceso: sì» (altro account, da qui non si leggono)
 - 16/12 · 🟡 Principale r27 · 📮 B25 · 👉 C9: caricare dal computer il plugin di prova (solo dal computer: dal telefono l'app apre i connettori, che sono un'altra cosa), `archivio/C9/giro5/prova-kit.zip` su claude.ai/customize/plugins (Add › Upload plugin) e guardare se c'è «Projects». Non ferma niente di C17 (serve solo a K28).
 
-- 15/12 · 🔎 · 🟢 Principale r24 · 📮 B21 · C9: prova della riga scritta dal codice. Apri questa chat (https://claude.ai/code/session_01Rwcxc48Y5hXGint4YFYwaN) → vai al mio messaggio con «B21» → guarda subito sotto · Cosa devi vedere: una riga che inizia con «🧪 Prova della riga (C9)». Dimmi anche se guardi dal telefono o dal PC. Foto (esempio finto): `archivio/C9/prova-riga-dove-guardare.png`. ✔ 18/12 (L10): vale, nel dubbio resta.
 
 ## 1. Claude da solo
 | N | Cosa | Chi | Urgenza |
