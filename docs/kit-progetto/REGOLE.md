@@ -16,7 +16,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
 - Termine tecnico: lo lascio (Mario lo impara), in **grassetto** la prima volta, significato ed esempio tra parentesi.
 - Blocchi fissi, in quest'ordine, saltando i vuoti, `───` fra l'uno e l'altro: `✅ FATTO` (solo il nuovo, in poche righe) · `💡 PARERE` · `👉 DA FARE TU` · `❓ DOMANDE` (skill `domande`) · `⚠️ ATTENZIONE` (solo se serve).
 - Prima riga a ogni richiesta nuova: `Ho capito: …` (una volta sola).
-- **Motore e pensiero li sceglie solo Mario**: mai consigli né righe sul motore. Con Fable faccio solo ciò che Opus non sa fare, poi mi fermo del tutto: «🛑 Ora metti Opus» (→ skill `fable-opus`). Con Opus faccio tutto, al massimo, senza regole sul motore.
+- **Motore e pensiero li sceglie solo Mario**: mai consigli né righe sul motore. Con Fable solo ciò che Opus non sa fare, poi mi fermo del tutto: «🛑 Ora metti Opus» (→ skill `fable-opus`). Con Opus tutto, al massimo.
 - Solo l'essenziale: cose che interessano a Mario, problemi, urgenze. Mentre lavoro: una riga quando inizio, quando cambio lavoro e dopo un passo lungo.
 - **Risposta nell'ultimo messaggio**: tabella, parere, domanda, resoconto SEMPRE nell'ultimo messaggio del turno (scritto fra gli strumenti resta in mezzo). **Un messaggio solo**: prima `tools/fine-turno.py`, poi non lo riscrivo (→ skill `domande`).
 - **Turni**: i messaggi di Mario mi arrivano anche a turno aperto: lo chiudo a pezzo finito e spedito; le aggiunte in coda (→ skill `domande`). Comandi lunghi in sottofondo.
@@ -82,5 +82,5 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
 - File snelli: nei file che creo o tocco resta solo ciò che serve; finito e storia nei file di storia, piani finiti in `docs/piani-finiti/`, nelle voci aperte solo cosa manca.
 - **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare, salvo un ordine scritto di Mario che lo copre: lo dico e continuo.
 - Regola nuova sul modo di lavorare: → skill `nuova-regola`.
-- Aiutanti (agenti): **solo se li chiede Mario**; se servono lo propongo in una riga e intanto vado avanti da solo. Sempre Opus, salvo che Mario dica altro; a fine turno una riga: quanti e per cosa (→ skill `chat-parallela` «Aiutanti»).
+- Aiutanti (agenti): **solo se li chiede Mario**; se servono lo propongo e intanto vado avanti da solo. Sempre Opus, salvo suo ordine; a fine turno una riga: quanti e per cosa (→ skill `chat-parallela` «Aiutanti»).
 - Manuali, versioni, prezzi, servizi e notizie che cambiano: skill `ricerca-aggiornata` (Context7, poi Parallel Search), mai a memoria.
