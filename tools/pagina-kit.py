@@ -130,7 +130,7 @@ def pagina(dati, elenco, ora, modello):
         f'<div class="numeri"><a href="#problemi"><b>{len(problemi)}</b><span>problemi aperti</span></a><a href="#problemi/vedere"><b>{len(vedere)}</b><span>corretti, da vedere</span></a>'
         f'<a href="#risolti"><b>{len(elenco)}</b><span>versioni uscite</span></a></div>'
         + gruppo('Aspetta te', 'Dalla più utile. Tocca per i passi.', lista(aspetta), len(aspetta))
-        + gruppo('Dove è arrivato', f'{in_pari} progetti a posto su {len(dati["progetti"])}. L\'ultimo controllo è del {dati["progetti"][0][4]}.', f'<ul class="progetti">{progetti}</ul>'))
+        + gruppo('Dove è arrivato', f'{in_pari} vanno avanti da soli, {sum(s == "te" for _, _, s, _, _ in dati["progetti"])} aspettano te. Controllo del {dati["progetti"][0][4]}.', f'<ul class="progetti">{progetti}</ul>'))
     fa = ''.join(gruppo(g['g'], g['r'], lista(g['v'])) for g in dati['fa'])
     guai = (gruppo('Da correggere', 'Dal più grave.', lista(problemi), len(problemi))
             + f'<div id="vedere">{gruppo("Corretti, da vedere", "La correzione è uscita e provata. Manca vederla nelle chat vere.", lista(vedere, False), len(vedere))}</div>')
