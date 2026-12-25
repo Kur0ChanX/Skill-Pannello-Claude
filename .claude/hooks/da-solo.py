@@ -799,9 +799,9 @@ def decidi(dati, segna=True):
                      if chiede else "Un 👉 DA FARE TU resta in sospeso e la sveglia va messa lo stesso. ") + senno)
     elif dove == CERCA:
         motivo = (f"{SEGNO}: nel piano non c'è più una voce libera. Prima di fermarti cerca altro lavoro da fare senza Mario (20/12: «non "
-                  f"ragiona da solo in quello che manca»): passi aperti dei lavori, docs/DA-FARE.md, buchi, conflitti, funzioni mancanti, "
-                  f"migliorie, prove mancanti (skill nuova-funzione). Trovato: scrivilo nel piano e vai avanti, o la sveglia (send_later, "
-                  f"delay_minutes 1). Niente: {NIENTE}. Se il messaggio è già scritto, chiudi con UNA riga senza ripeterlo.")
+                  f"ragiona da solo in quello che manca»): passi aperti dei lavori, docs/DA-FARE.md, buchi, conflitti, "
+                  f"prove mancanti. Trovato: scrivilo nel piano e vai avanti, o la sveglia (send_later, "
+                  f"delay_minutes 1). Funzioni nuove e migliorie: le proponi, non le fai. Niente: {NIENTE}. Se il messaggio è già scritto, chiudi con UNA riga senza ripeterlo.")
     elif (dove == FERMA and s.get("attivo") and not secondo and not s.get("tetto_detto") and data(s.get("fino"))
             and not acceso(s, ora)
             and (s.get("giri", 0) >= MAX_GIRI or fine_modo(s) > ora - D.timedelta(hours=1))):

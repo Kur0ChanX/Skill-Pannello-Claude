@@ -6,8 +6,7 @@ controlla che coincida con la testata di docs/kit-progetto/REGOLE.md («kit N.M�
 testa a docs/kit-progetto/PREFERENZE-CHAT.txt e a docs/PREFERENZE-CLAUDE.md (se c'è). Avvisa anche se CLAUDE.md non
 importa REGOLE.md (le regole del kit non arriverebbero a Claude) e se i tetti sono superati (numeri in TETTI qui
 sotto, token stimati dai caratteri). Nella casa del kit (c'è casa/elenco.txt) controlla il manifesto; negli altri progetti
-`tools/scarica-kit.py --versione`: kit più nuovo nella casa pubblica → «KIT NUOVO» (C259); nessuna chiave, mai. Al primo avvio anche
-«AMBIENTE»: la sessione guarda se l'ambiente è condiviso con l'organizzazione (un hook non lo può sapere).
+`tools/scarica-kit.py --versione`: kit più nuovo nella casa pubblica → «KIT NUOVO» (C259); nessuna chiave, mai.
 Nel cloud, in testa, «ATTENZIONE guardia dell'ambiente» se lo script d'avvio non ha messo la guardia (C569, E607).
 Poi dice a Claude di confrontare la versione con la riga «v…» in testa alle Preferenze ricevute da claude.ai.
 Prende il posto della riga «Preferenze del kit» di avvio-check.py. Non blocca mai (uscita 0).
@@ -57,23 +56,7 @@ def leggi(base, rel):
         return None
 
 
-AMBIENTE = ("AMBIENTE (Kit 58): guarda se questo ambiente è condiviso con l'organizzazione (get_environment, se c'è fra i "
-            "tuoi strumenti); condiviso, o non riesci a saperlo → una riga a Mario nel blocco «⚠️» del messaggio (le chiavi "
-            "salvate qui le vedono tutte le sessioni dell'ambiente, anche di altre persone).")
 SUBITO = "subito solo se serve: python3 -I tools/scarica-kit.py --cambiati --cartella <scratchpad>/kit-nuovo."
-
-
-def ambiente(base):
-    """C17 K11: la riga AMBIENTE solo la prima volta in questo contenitore (segno in .git/kit-ambiente-detto)."""
-    segno = os.path.join(base, ".git", "kit-ambiente-detto")
-    if os.path.exists(segno):
-        return ""
-    try:
-        if os.path.isdir(os.path.join(base, ".git")):
-            open(segno, "w").close()
-    except OSError:
-        pass
-    return AMBIENTE
 
 
 def coda(base, data_fonte):
@@ -228,7 +211,6 @@ def controlla(base):
                   "vecchie o senza riga → " + (f"NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
                   "nuova-regola §5)" if casa else "niente: il testo nuovo glielo dà solo la casa del kit")
                   + "; più nuove → niente a mano, il kit nuovo arriva da solo: dillo in una riga.")
-    avvisi.append(ambiente(base))
     return " ".join(a for a in avvisi if a)
 
 
@@ -368,7 +350,7 @@ def per_riavvio(base, testo, vecchio=300):
             return testo
     except OSError:
         return testo
-    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|KIT A METÀ|CASA:|AMBIENTE|SPAZZATURA|Kit \d)", testo)
+    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|KIT A METÀ|CASA:|SPAZZATURA|Kit \d)", testo)
                     if p.startswith(("ATTENZIONE", "KIT NUOVO", "KIT DIVERSO", "KIT A METÀ", "CASA:")))
 
 

@@ -220,13 +220,13 @@ with tempfile.TemporaryDirectory() as tmp:
 
     giri = blocco("Giri")
     controlla(giri[0] == "⚠️ Aspettano te: 5" and len(giri) == 5, "Giri: conto di tutte, 3 righe e il resto: " + repr(giri))
-    controlla(giri[1].startswith("- 🛑 Giri 48 · Versione 17") and giri[2].startswith("- Giri 30 · PC di casa"),
+    controlla(giri[1].startswith("- 🛑 Giri · Versione 17") and giri[2].startswith("- Giri · PC di casa"),
               "Giri: prima la mia catena, la 🛑 in cima: " + repr(giri[1:3]))
-    controlla(giri[3].startswith("- 🛑 Principale 599") and giri[4] == "- poi altre 2: nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
+    controlla(giri[3].startswith("- 🛑 Principale") and giri[4] == "- poi altre 2: nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "Giri: poi le altre catene con la 🛑 prima, il resto contato: " + repr(giri[3:]))
     controlla(all("(C" not in r and "?" not in r for r in giri), "niente sigle tra parentesi né «?» nelle righe")
     principale = blocco("Principale", "2")
-    controlla(principale[1].startswith("- 🛑 Principale 599") and principale[2].startswith("- Principale 590")
+    controlla(principale[1].startswith("- 🛑 Principale") and principale[2].startswith("- Principale")
               and principale[3] == "- poi altre 3 (1 decisive 🛑): nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "Principale, 2 righe: la sua 🛑, la sua più vecchia, poi il conto con le 🛑 nascoste: " + repr(principale))
     # Kit 57 (K1, C555): l'Atlante e il suo link solo dove c'è la Bacheca (tools/atlante/bacheca.mjs)
@@ -236,16 +236,16 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(con[3] == "- poi altre 3 (1 decisive 🛑): nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "Kit 57: con la Bacheca il link dell'Atlante: " + repr(con[3:]))
     shutil.rmtree(os.path.join(tmp, "tools"))
-    controlla(any(r.startswith("- Dov'è 50 · ") for r in blocco("Dov'è", "1")), "catena col nome con l'apostrofo")
+    controlla(any(r.startswith("- Dov'è · ") for r in blocco("Dov'è", "1")), "catena col nome con l'apostrofo")
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write(da_fare.replace("- 12/11 · 🛑 · 📒 Giri 48 · Versione 17 della macchina (C476). 📌 Di cosa parliamo: z\n", ""))
-    controlla(blocco("Giri")[2].startswith("- 🛑 Principale 599"), "Mario risponde a una (riga tolta) → sale la successiva")
+    controlla(blocco("Giri")[2].startswith("- 🛑 Principale"), "Mario risponde a una (riga tolta) → sale la successiva")
     # C561 (Mario 30/11 13:44, B170 = 1): i controlli 🔎 fuori dalla lista e dal conto; in fondo una riga col loro conto.
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write(da_fare.replace("- 09/11 · 🟨 Dov'è 50", "- 09/11 · 🔎 · 🟨 Dov'è 50")
                 .replace("- 11/11 · 📒 Giri 30", "- 11/11 · 🔴 · 🔎 · 📒 Giri 30"))
     ctl = blocco("Giri")
-    controlla(ctl[0] == "⚠️ Aspettano te: 3" and ctl[1].startswith("- 🛑 Giri 48") and not any("Giri 30" in r or "Dov'è 50" in r for r in ctl),
+    controlla(ctl[0] == "⚠️ Aspettano te: 3" and ctl[1].startswith("- 🛑 Giri") and not any("PC di casa" in r or "sposta il pacco" in r for r in ctl),
               "C561: 2 controlli (anche dopo 🔴) fuori dalla lista e dal conto: " + repr(ctl))
     controlla(ctl[-1] == "- 🔎 Da provare: 2 (prove nell'app, non sono domande): pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "C561: in fondo la riga col conto dei controlli: " + repr(ctl[-1]))
@@ -272,13 +272,13 @@ with tempfile.TemporaryDirectory() as tmp:
         f.write(da_fare.replace("Una riga per ogni cosa che aspetta Mario.\n", "Una riga per ogni cosa che aspetta Mario.\n"
                                 "- 04/12 · 📒 Giri 50 · 📮 B249 · 📌 Di cosa parliamo: La lente nuova della ricerca: va bene così\n"))
     pagina = blocco("Giri", "9")
-    controlla("- Giri 50 · B249 · La lente nuova della ricerca" in pagina, "C572: riga con 📮 B249: " + repr(pagina))
+    controlla("- Giri · B249 · La lente nuova della ricerca" in pagina, "C572: riga con 📮 B249: " + repr(pagina))
     # C572 P4c (Concierge 84): con «→ 52» (passata alla chat dopo) il titolo resta il testo, non «→ 52»
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write(da_fare.replace("Una riga per ogni cosa che aspetta Mario.\n", "Una riga per ogni cosa che aspetta Mario.\n"
                                 "- 04/12 · 🛑 · 📒 Giri 50 → 52 · 📮 B250 · 📌 Di cosa parliamo: Il secondo passo della lente: va bene così\n"))
     pagina = blocco("Giri", "9")
-    controlla("- 🛑 Giri 50 · B250 · Il secondo passo della lente" in pagina, "C572: riga «→ 52» con 📮 B250: " + repr(pagina))
+    controlla("- 🛑 Giri · B250 · Il secondo passo della lente" in pagina, "C572: riga «→ 52» con 📮 B250: " + repr(pagina))
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:  # come prima delle prove C561
         f.write(da_fare.replace("- 12/11 · 🛑 · 📒 Giri 48 · Versione 17 della macchina (C476). 📌 Di cosa parliamo: z\n", ""))
     if shutil.which("node"):  # una bacheca.mjs finta (B455: quella vera è un file del progetto che ospita il kit)
@@ -296,19 +296,19 @@ with tempfile.TemporaryDirectory() as tmp:
             json.dump({"schede": {"B7": {"trova": "PC di casa dopo una mancanza", "titolo": "Il PC deve ripartire da solo?"},
                                   "B8": {"trova": "niente titolo"}, "X1": {"trova": "Colori", "titolo": "non è una B"}}}, f)
         con = blocco("Giri")
-        controlla(con[1] == "- Giri 30 · B7 · Il PC deve ripartire da solo?", "C518: riga con la scheda: numero B e titolo: " + repr(con))
-        controlla(con[2].startswith("- 🛑 Principale 599 · Giornata nuova"), "C518: senza scheda resta il testo corto: " + repr(con))
+        controlla(con[1] == "- Giri · B7 · Il PC deve ripartire da solo?", "C518: riga con la scheda: numero B e titolo: " + repr(con))
+        controlla(con[2].startswith("- 🛑 Principale · Giornata nuova"), "C518: senza scheda resta il testo corto: " + repr(con))
         with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
             f.write(da_fare.replace("Una riga per ogni cosa che aspetta Mario.\n", "Una riga per ogni cosa che aspetta Mario.\n"
                                     "- 01/11 · 📒 Giri 31 · La «📌 Bacheca» vera è pronta nell'Atlante: apri l'Atlante. 📌 Di cosa parliamo: w\n"))
-        controlla(any(r.startswith("- Giri 31 · La «📌 Bacheca» vera è pronta nell") for r in blocco("Giri", "9")),
+        controlla(any(r.startswith("- Giri · La «📌 Bacheca» vera è pronta nell") for r in blocco("Giri", "9")),
                   "C518: «📌» dentro il testo non taglia la riga: " + repr(blocco("Giri", "9")))
         os.remove(os.path.join(tmp, "atlante", "bacheca.json"))
         with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
             f.write(da_fare.replace("- 12/11 · 🛑 · 📒 Giri 48 · Versione 17 della macchina (C476). 📌 Di cosa parliamo: z\n", ""))
     os.remove(os.path.join(tmp, "docs", "CHI-FA-COSA.md"))  # C511 p.13: progetto appena installato, senza la tabella
     senza = blocco("Principale")
-    controlla(senza[0] == "⚠️ Aspettano te: 4" and senza[1].startswith("- 🛑 Principale 599") and len(senza) == 5,
+    controlla(senza[0] == "⚠️ Aspettano te: 4" and senza[1].startswith("- 🛑 Principale") and len(senza) == 5,
               "C511 p.13: senza CHI-FA-COSA.md il blocco c'è lo stesso, catena Principale: " + repr(senza))
 
 # C505: riga dei difetti dei giri lanciati da Mario (attrezzo del progetto, in sottofondo, al massimo il tetto)
@@ -335,18 +335,18 @@ with tempfile.TemporaryDirectory() as tmp:
 
     mie = blocco69("Giri")
     controlla(mie[0] == "⚠️ Aspettano te: 6" and len(mie) == 6
-              and [x[:9] for x in mie[1:5]] == ["- Giri 30", "- Giri 31", "- Giri 32", "- Giri 33"]
+              and [x.split()[3] for x in mie[1:5]] == ["Guida", "Impostazione", "Foto", "Idea"]
               and mie[5].startswith("- poi altre 2"), "Kit 69 follow-up: tutte le righe della mia catena: " + repr(mie))
     poche = blocco69("Principale")
-    controlla(len(poche) == 5 and poche[1].startswith("- Principale 590") and poche[2].startswith("- Principale 591")
-              and poche[3].startswith("- Giri 30") and poche[4].startswith("- poi altre 3"),
+    controlla(len(poche) == 5 and poche[1].startswith("- Principale") and poche[2].startswith("- Principale")
+              and poche[3].startswith("- Giri · Guida") and poche[4].startswith("- poi altre 3"),
               "Kit 69 follow-up: con meno di 3 righe mie il blocco resta di 3: " + repr(poche))
     # B311 (Mario 10/12): righe di una chat col riassunto, «Giri r3» al posto del numero: restano della sua catena
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write("# Da fare\n\n## 0. Aspetta Mario\n- 10/11 · 🟡 Principale 590 · Colori del menu\n"
                 "- 12/11 · 📒 Giri r3 · Foto della scatola da mandare\n\n## 1. Lavori\n")
     vers = blocco69("Giri")
-    controlla(len(vers) >= 2 and vers[1].startswith("- Giri r3 · Foto della scatola"), "B311: riga «Giri r3» della catena Giri: " + repr(vers))
+    controlla(len(vers) >= 2 and vers[1].startswith("- Giri · Foto della scatola"), "B311: riga «Giri r3» della catena Giri: " + repr(vers))
 
 # F38 (Mario 19/12 02:15 «le domande … ogni tanto me le devi ripetere quelle rimaste in dietro e ancora valide in ordine
 # di tua priorità per l'app»): segno «❗» = importante per l'app; ordine 🛑, poi ❗, poi le altre, a parità la più vecchia.
@@ -374,12 +374,12 @@ with tempfile.TemporaryDirectory() as tmp:
 
     senza_git = blocco38("Giri", "9")
     controlla(senza_git[0] == "⚠️ Aspettano te: 5", "F38: senza .git niente «📣» (stato solo in .git/): " + repr(senza_git))
-    controlla(all(x.startswith(y) for x, y in zip(senza_git[1:4], ["- 🛑 Giri 32 ·", "- ❗ Giri 31 ·", "- Giri 30 ·"])),
+    controlla(all(x.startswith(y) for x, y in zip(senza_git[1:4], ["- 🛑 Giri ·", "- ❗ Giri ·", "- Giri ·"])),
               "F38: nella mia catena 🛑, poi ❗, poi le altre: " + repr(senza_git))
-    controlla(senza_git[4].startswith("- ❗ Principale 590") and senza_git[5].startswith("- ❗ Principale 600"),
+    controlla(senza_git[4].startswith("- ❗ Principale") and senza_git[5].startswith("- ❗ Principale"),
               "F38: nelle altre catene ❗ (anche «❗️») a parità la più vecchia: " + repr(senza_git))
     tre = blocco38("Principale")
-    controlla(tre[1].startswith("- ❗ Principale 590") and tre[3].startswith("- 🛑 Giri 32")
+    controlla(tre[1].startswith("- ❗ Principale") and tre[3].startswith("- 🛑 Giri")
               and tre[4] == "- poi altre 2 (1 importanti ❗): nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)",
               "F38: il conto delle ❗ nascoste: " + repr(tre))
     subprocess.run(["git", "init", "-q", tmp], check=True)
@@ -919,7 +919,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 "- 18/12 · 📒 Casa del Kit r2 · Scegli la strada del kit (C17)\n\n## 1. Lavori\n")
     casa = subprocess.run([sys.executable, "-I", HOOK, "--aspettano", "Casa del Kit"], cwd=tmp, capture_output=True, text=True,
                           env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
-    controlla(casa[0] == "⚠️ Aspettano te: 2" and len(casa) > 1 and casa[1].startswith("- Casa del Kit r2 · Scegli"),
+    controlla(casa[0] == "⚠️ Aspettano te: 2" and len(casa) > 1 and casa[1].startswith("- Casa del Kit · Scegli"),
               "C18: catena «Casa del Kit» con «r2» in tabella: la sua riga per prima: " + repr(casa))
     # C20 (Mario 22/12 «le domande cliccabili … anche nelle sessioni»): ogni voce ha il link alla sua chat. Foto di Mario, 24/12 19:03: al posto
     # del testo del link si vede il titolo della chat, e due domande della stessa chat sembravano doppie: la domanda sta fuori dal link
@@ -936,25 +936,25 @@ with tempfile.TemporaryDirectory() as tmp:
     B = "https://claude.ai/code/session_"
     riga = "- 18/12 · 📒 Casa del Kit r2 · 📮 B41 · ❓ C17, Scegli la strada [nuova] del kit: 1 · A · 2 · B\n"
     v = link_voci({"Casa-del-Kit": {"01AAA": {"r": 2}, "01BBB": {"r": 9}}}, riga)
-    controlla(v[1:] == ["- B41 · Scegli la strada [nuova] del kit · [Casa del Kit r2](" + B + "01AAA)"],
+    controlla(v[1:] == ["- B41 · Scegli la strada [nuova] del kit · [Casa del Kit](" + B + "01AAA)"],
               "C20: la domanda, poi il link alla sessione che aveva quel numero, senza sigla del lavoro: " + repr(v))
     v = link_voci({"Casa-del-Kit": {"01AAA": {"r": 2}, "01BBB": {"r": 9}}}, riga.replace("r2", "r5"))
     controlla(v[1].endswith("](" + B + "01BBB)"), "C20: numero arrivato nella seconda sessione: " + repr(v))
     v = link_voci({"Vecchia": {"01CCC": {"r": 3}}}, "- 16/12 · 🟡 Vecchia r27 · 📮 B25 · 👉 C9: caricare il plugin di prova\n")
-    controlla(v[1:] == ["- B25 · caricare il plugin di prova · [Vecchia r27](" + B + "01CCC)"],
+    controlla(v[1:] == ["- B25 · caricare il plugin di prova · [Vecchia](" + B + "01CCC)"],
               "C20: catena di prima, fuori dalla tabella: nome e link lo stesso: " + repr(v))
     # E77 (video di Mario, 22/12): niente link dove il tocco non porta da nessuna parte
     due = {"Casa-del-Kit": {"01WTjqUaaa": {"r": 2}}, "Vecchia": {"01WTjqUbbb": {"r": 3}}}
     altra = "- 16/12 · 🟡 Vecchia r3 · 📮 B25 · 👉 C9: caricare il plugin di prova\n"
     v = link_voci(due, riga + altra, "cse_01WTjqUaaa")
-    controlla(v[1:] == ["- Casa del Kit r2 · B41 · Scegli la strada [nuova] del kit · è in questa chat",
-                        "- B25 · caricare il plugin di prova · [Vecchia r3](" + B + "01WTjqUbbb)"],
+    controlla(v[1:] == ["- B41 · Scegli la strada [nuova] del kit · è in questa chat",
+                        "- B25 · caricare il plugin di prova · [Vecchia](" + B + "01WTjqUbbb)"],
               "E77: la chat aperta senza link, un'altra dello stesso account col link: " + repr(v))
     v = link_voci(due, altra, "cse_01Rwcxcaaa")
-    controlla(v[1:] == ["- Vecchia r3 · B25 · caricare il plugin di prova · rispondi qui"],
+    controlla(v[1:] == ["- Vecchia · B25 · caricare il plugin di prova · rispondi qui"],
               "E77: chat dell'altro account, niente link che dà «Impossibile caricare»: " + repr(v))
     v = link_voci({}, "- 16/12 · 🟡 Altra r2 · 📮 B26 · 👉 C9: caricare il plugin di prova\n")
-    controlla(v[1:] == ["- Altra r2 · B26 · caricare il plugin di prova"], "C20: senza contatore niente link inventato: " + repr(v))
+    controlla(v[1:] == ["- Altra · B26 · caricare il plugin di prova"], "C20: senza contatore niente link inventato: " + repr(v))
 # E708 (Kit 81 di RVC, 15/12; preso qui con K4 di C17): segni di conflitto rimasti nei DOCUMENTI del ramo dopo un'unione
 # finita male (nel codice li vedono già le prove: non si compila). `segni_conflitto` li cerca in md, txt e json di HEAD,
 # a inizio riga, e l'avvio lo dice fra i primi avvisi. I segni qui non sono mai scritti interi: si fanno con «* 7».

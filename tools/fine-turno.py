@@ -19,7 +19,7 @@ Stampa, saltando le parti vuote:
 - «CONTROLLA»: per ogni domanda vecchia, vale ancora? (tools/riproponi.py). Superata: via la riga e si rilancia;
 - «FONDO»: le ultime righe del messaggio, da copiare così: domande riproposte (con `--domanda` solo le altre), «📋 Piano di
   lavoro» (le sue richieste aperte, in ordine di coda, con le sue parole) e «⚠️
-  Aspettano te», una volta sola per ogni suo messaggio; lista uguale all'ultima mostrata: una riga. Rilanciato nello stesso turno dà le stesse domande, finché le righe di Da fare non cambiano.
+  Aspettano te», una volta sola per ogni suo messaggio; lista uguale all'ultima mostrata: niente (C24-yd; torna intera una volta al giorno). Rilanciato nello stesso turno dà le stesse domande, finché le righe di Da fare non cambiano.
 Una domanda nuova si prepara prima con tools/domanda.py (forma, numero, riga). La forma del testo (link, sigle, promesse)
 la guarda lo Stop, che non ferma: la nota torna col messaggio dopo (.claude/hooks/nota-turno.py).
 Esce 0 niente da sistemare · 1 c'è qualcosa · 2 uso sbagliato. Prova: python3 -I tools/test-fine-turno.py
@@ -131,8 +131,8 @@ def richieste(progetto, sessione):
 
 
 def una_volta(gitdir, blocco):
-    """Il blocco intero se è cambiato dall'ultima volta che Mario l'ha LETTO, sennò una riga. `uscito` lo scrive nota-turno.py quando
-    il messaggio parte: un blocco stampato qui e mai mandato non è «le stesse di prima» (C24-zg)."""
+    """Il blocco intero se è cambiato dall'ultima volta che Mario l'ha LETTO, sennò niente (C24-yd, Mario 25/12 «se ci sono doppioni»).
+    `uscito` lo scrive nota-turno.py quando il messaggio parte: un blocco stampato qui e mai mandato non è già letto (C24-zg)."""
     file = os.path.join(gitdir, 'ti-devo-visto.json')
     try:
         with open(file, encoding='utf-8') as f:
@@ -144,10 +144,7 @@ def una_volta(gitdir, blocco):
             json.dump({'testo': blocco, 'uscito': uscito}, f, ensure_ascii=False)
     except OSError:
         pass
-    return blocco.split('\n')[0] + UGUALI if blocco and blocco == uscito else blocco
-
-
-UGUALI = ' (le stesse di prima)'
+    return '' if blocco == uscito else blocco
 
 
 def stessa_lista(vecchia, nuova, interi):
@@ -296,7 +293,7 @@ def main():
         aspettano = ''
     adesso = set(nuove.split(',')) | set(re.findall(r'\bB(\d+)\b', blocchi))
     if aspettano and stessa_lista(visto.get('fondo'), aspettano, adesso | set(gia)):
-        aspettano = aspettano.split('\n')[0] + UGUALI
+        aspettano = ''
     elif aspettano:
         aspettano = senza_interi(aspettano, adesso)
     if detti:

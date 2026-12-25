@@ -297,6 +297,12 @@ controlla("ERRORI CHE SI RIPETONO" not in avvio_in(settimana([{}] * 4 + [FERMO] 
           "ripetuti: 9 volte, l'ultima il 06/11 (tre giorni prima di ieri) → muta")
 controlla("l'ultima il 07/11" in avvio_in(settimana([{}] * 5 + [FERMO] + [{}]), "2026-11-10"),
           "ripetuti: l'ultima il 07/11 → si dice ancora, con la data")
+# C24-yh (25/12): 119 fermate in 7 giorni (21, 26, 12, 24, 23, 9, 4), già in calo da sole: segnalate lo stesso.
+SERIE = lambda numeri, nome="Stop 8 · prove mancanti": [{"blocchi": {nome: n}} if n else {} for n in numeri]  # noqa: E731
+controlla("ERRORI CHE SI RIPETONO" not in avvio_in(settimana(SERIE([21, 26, 12, 24, 23, 9, 4])), "2026-11-09"), "ripetuti: in calo negli ultimi 2 giorni → muta")
+controlla("«Stop · prove mancanti» 119 volte" in avvio_in(settimana(SERIE([4, 9, 12, 24, 21, 26, 23])), "2026-11-09"), "ripetuti: stesse volte ma in salita → si dice")
+controlla("ERRORI CHE SI RIPETONO" not in avvio_in(settimana(SERIE([0, 9, 9, 9, 9, 9, 9], "PostToolUse:Edit · file da correggere")), "2026-11-10"),
+          "ripetuti: controllo del file appena scritto → muta (è il lavoro)")
 out = avvio_in(settimana([{}] * 6 + [{"blocchi": {"SessionStart 7 · tempo scaduto": 4, "SessionStart 8 · tempo scaduto": 5}}]), "2026-11-10")
 controlla("«SessionStart 7 · tempo scaduto» 4 volte" in out and "«SessionStart 8 · tempo scaduto» 5 volte" in out,
           "ripetuti: nel tempo scaduto il numero dice quale hook → resta", out)

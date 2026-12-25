@@ -190,8 +190,6 @@ def stop(dati):
         except OSError:
             segno = 0
         visto, fondo = os.path.join(os.path.dirname(file), 'fondo-visto.json'), m.group(0).strip()
-        if 'le stesse di prima' in fondo.split('\n')[0]:  # le righe non ci sono: valgono quelle dell'ultima volta (C24-zg)
-            fondo = '\n'.join([fondo, *str(ricordo(visto).get('fondo', '')).split('\n')[1:]])
         scrivi(visto, {'segno': segno, 'fondo': fondo})
     if file:
         piano = os.path.join(os.path.dirname(file), 'ti-devo-visto.json')  # di fine-turno.py: uscito = Mario l'ha letto davvero

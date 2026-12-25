@@ -214,9 +214,10 @@ def flusso_di(giro):
     return (giro.get('path') or '').split('@')[0].split('/')[-1]
 
 
-def giudica(giri, lavori_di, attesi, adesso, tutti=False):
+def giudica(giri, lavori_di, attesi, adesso, tutti=False, partiti=lambda commit: 0):
     """Solo ciò che non va: [{'stato', 'flusso', 'secondi', 'giro', 'commit', 'lavoro'}] (stati: le chiavi di ESITI).
-    `lavori_di(numero del giro)` → i lavori di quel giro (chiesti solo per l'ultimo giro non finito di un flusso)."""
+    `lavori_di(numero del giro)` → i lavori di quel giro (chiesti solo per l'ultimo giro non finito di un flusso). `partiti(commit)` → quanti
+    giri GitHub ha già avviato su quel commit: l'elenco dei giri può restare indietro (C24-yk, 25/12: fermo da 24 minuti, 5 commit già finiti)."""
     per_flusso = {}
     for g in giri:
         per_flusso.setdefault(flusso_di(g), []).append(g)
@@ -232,6 +233,8 @@ def giudica(giri, lavori_di, attesi, adesso, tutti=False):
             limite = quando - dt.timedelta(seconds=MARGINE)
             if not [g for g in lista if g.get('head_sha') == commit or ora_di(g['created_at']) >= limite]:
                 secondi = int((adesso - quando).total_seconds())
+                if secondi > SOGLIA and partiti(commit) >= sum(c == commit for c, _ in attesi.values()):
+                    continue
                 if secondi <= VECCHIO:
                     voci.append({'stato': 'NON NATO' if secondi > SOGLIA else 'ATTESA', 'flusso': flusso,
                                  'secondi': secondi, 'giro': None, 'commit': commit, 'lavoro': None})
@@ -375,7 +378,14 @@ def in_rete(attesi, adesso, tutti=False):
 
     def lavori_di(numero):
         return api(f'repos/{nome}/actions/runs/{numero}/jobs?per_page=50')['jobs']
-    return giudica(giri, lavori_di, attesi, adesso, tutti)
+
+    def partiti(commit):
+        try:
+            gruppi = api(f'repos/{nome}/commits/{commit}/check-suites?per_page=100')['check_suites']
+        except (SystemExit, KeyError, ValueError):
+            return 0
+        return sum((s.get('app') or {}).get('slug') == 'github-actions' and s.get('status') not in IN_CODA for s in gruppi)
+    return giudica(giri, lavori_di, attesi, adesso, tutti, partiti)
 
 
 def strumento_pc(radice=None):

@@ -5,7 +5,7 @@ il suo aperte»: niente lettura delle altre chat, per quelle c'è il filtro dell
 
 A · LISTA. Mario scrive solo «aperte»: la chat gli dà le cose che aspettano lui e tutte le sue richieste non finite. Le
     scrive questo programma, la chat le copia in parole semplici (nessuna ricerca).
-B · UNA VOLTA AL GIORNO la lista torna intera: `tools/fine-turno.py` di solito la accorcia in «(le stesse di prima)»; al
+B · UNA VOLTA AL GIORNO la lista torna intera: `tools/fine-turno.py` di solito la toglie, se è uguale all'ultima letta; al
     primo messaggio del giorno gli si toglie quel ricordo e la rimostra tutta. Nessun testo in più per la chat.
 C · CONTROLLO DI CHIUSURA (`buchi`). Una volta al giorno, nella chat capo: ogni lavoro, proposta o domanda è chiusa, in coda
     o in «Aspetta Mario»? Quello che non lo è arriva a Claude, che lo sistema. Tutto a posto = muto, zero token.

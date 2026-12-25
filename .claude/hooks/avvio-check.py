@@ -1206,8 +1206,9 @@ def voce_coi_link(nome, numero, titolo):
     """C20 (Mario 22/12: «le domande cliccabili … anche nelle sessioni»): ogni voce ha il link alla sua chat. Un link
     apre la sessione, mai un messaggio preciso (guida di Claude «Open the Claude mobile app with a link», 06/05/2026).
     La domanda sta FUORI dal link: l'app al posto del testo del link mostra il titolo della chat, e due domande della stessa
-    chat sembravano una riga doppia (foto di Mario, 24/12 19:03)."""
-    voce = " ".join(x for x in (nome, numero) if x) + " · " + titolo
+    chat sembravano una riga doppia (foto di Mario, 24/12 19:03). Il numero «r<N>» della riga è quello di quando è nata: serve solo a trovare la
+    chat, a Mario non si scrive (C24-yd, 25/12: «Concierge r35» quando la chat era alla r72)."""
+    voce = " · ".join(x for x in (nome, titolo) if x)
     dove = link_chat(nome, numero) if nome else ""
     # E77 (video di Mario, 22/12 18:03): il link alla chat già aperta non fa niente, quello a una chat dell'altro account dà
     # «Impossibile caricare». L'inizio dell'id (7 segni) è lo stesso per le chat di un account (1.102 commit, 12-22/12).
@@ -1215,8 +1216,8 @@ def voce_coi_link(nome, numero, titolo):
     if dove and mia and sua[:7] != mia[:7]:
         return voce + " · rispondi qui"
     if dove and sua == mia:
-        return voce + " · è in questa chat"
-    return f"{titolo} · [{' '.join(x for x in (nome, numero) if x)}]({dove})" if dove else voce
+        return titolo + " · è in questa chat"
+    return f"{titolo} · [{nome}]({dove})" if dove else voce
 
 
 def aspettano_te(catena="", quante=3):

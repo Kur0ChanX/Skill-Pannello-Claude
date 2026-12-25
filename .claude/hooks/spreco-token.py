@@ -50,6 +50,7 @@ CONTO_ACCOUNT = 1.6       # ieri contro la media dei giorni prima, per account (
 CODICE = 'C433'
 RIPETUTI_VOLTE = 4        # stesso blocco di un hook in 7 giorni oltre cui l'avvio lo segnala (Mario 12/12)
 RIPETUTI_FERMO = 3        # ultima fermata così tanti giorni prima di ieri: causa già tolta, non si segnala più (C24 24/12)
+RIPETUTI_CALO = 0.5       # ultimi 2 giorni sotto metà della media dei giorni prima: sta già passando, non si segnala (C24-yh); un calo si vede da 3 giorni in su
 CODICE_RIPETUTI = 'Mod Claude 12/12'
 MECCANICA_FILA = 5        # C10 B2: letture o comandi di fila con Fable prima di dirlo (una volta nel turno)
 SCRIVE = ('Edit', 'Write', 'NotebookEdit')  # scrivere un file non conta (e rompe la fila, come ogni altro strumento)
@@ -793,7 +794,7 @@ def conti_avvio(_dati):
     if any(n.startswith(oggi()) and n[11:-5] not in di_ieri for n in nomi):
         return []
     nomi.update({os.path.basename(n): n for n in glob.glob(os.path.join(cartella_consumo(), '*.json'))})
-    sessioni, pesanti, ripetuti, chat_b, ultima_b = {}, {}, {}, {}, {}
+    sessioni, pesanti, ripetuti, chat_b, ultima_b, giorni_b = {}, {}, {}, {}, {}, {}
     for base, nome in nomi.items():
         giorno = base[:10]
         if giorno > ieri or giorno < (datetime.date.fromisoformat(ieri) - datetime.timedelta(days=7)).isoformat():
@@ -816,6 +817,8 @@ def conti_avvio(_dati):
             ripetuti[nb] = ripetuti.get(nb, 0) + int(k or 0)
             chat_b.setdefault(nb, set()).add(t.get('sessione') or base[11:-5])
             ultima_b[nb] = max(giorno, ultima_b.get(nb, ''))
+            giorni_b.setdefault(nb, {})
+            giorni_b[nb][giorno] = giorni_b[nb].get(giorno, 0) + int(k or 0)
         if t.get('bilancia') == 2:  # C497: totale con token veri e dollari di listino
             costo += float(t.get('costo') or 0)
             costo_fredde += float(t.get('costo_fredde') or 0)
@@ -855,7 +858,14 @@ def conti_avvio(_dati):
             pass
     segno_r = os.path.join(cartella_consumo(), f'ripetuti-{oggi()}')
     limite = (datetime.date.fromisoformat(ieri) - datetime.timedelta(days=RIPETUTI_FERMO)).isoformat()
-    spesso = sorted(((v, n) for n, v in ripetuti.items() if v >= RIPETUTI_VOLTE and ultima_b[n] > limite), reverse=True)[:3]
+    altroieri = (datetime.date.fromisoformat(ieri) - datetime.timedelta(days=1)).isoformat()
+
+    def in_calo(n):
+        prima = [k for g, k in giorni_b[n].items() if g < altroieri]
+        return len(prima) >= 3 and sum(k for g, k in giorni_b[n].items() if g >= altroieri) / 2 < RIPETUTI_CALO * sum(prima) / len(prima)
+    # «PostToolUse:Edit»: il controllo del file appena scritto, a cui segue la correzione dello stesso file (39 volte su 51 in RVC): è il lavoro, non un fermo
+    spesso = sorted(((v, n) for n, v in ripetuti.items() if v >= RIPETUTI_VOLTE and ultima_b[n] > limite and not in_calo(n)
+                     and not n.startswith('PostToolUse:Edit')), reverse=True)[:3]
     if spesso and not os.path.exists(segno_r):
         elenco_r = '; '.join(f'«{n}» {v} volte in {len(chat_b.get(n) or ())} ' + ('sessione' if len(chat_b.get(n) or ()) == 1 else 'sessioni')
                              + f", l'ultima {'l' + chr(39) if ultima_b[n][8:] in ('08', '11') else 'il '}{ultima_b[n][8:]}/{ultima_b[n][5:7]}" for v, n in spesso)

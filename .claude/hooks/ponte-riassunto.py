@@ -923,7 +923,7 @@ T_QUIZ = ('QUIZ DI LUCIDITÀ previsto per questo riassunto: è la PRIMA azione, 
 
 
 def quiz_previsto(nome):
-    """C575 F2: T-QUIZ col quiz «sempre» (o «giorno» senza quiz di oggi); ogni catena è «riassunto» (21/12: la chiave
+    """C575 F2: T-QUIZ col quiz «sempre» (o «cambio», col ponte cambiato dall'ultimo quiz; «giorno», di prima, vale «cambio»); ogni catena è «riassunto» (21/12: la chiave
     «metodo» non conta più). Le chiavi della catena in .claude/riassunto.json valgono fino a `fino_al`, poi quelle in cima."""
     if not os.path.isfile(os.path.join(DIR, 'tools', 'quiz-riassunto.py')):
         return False  # punto 3 di Mod Claude (12/12): progetto senza il programma del quiz → niente riga che fallisce
@@ -937,8 +937,8 @@ def quiz_previsto(nome):
     if not isinstance(c, dict) or dt.date.today().isoformat() > str(c.get('fino_al', '2099-12-31')):
         c = {}
     modo = c.get('quiz', rj.get('quiz'))
-    if modo == 'giorno':
-        return not quiz_di_oggi(nome)
+    if modo in ('cambio', 'giorno'):
+        return ponte_cambiato(nome)
     return modo == 'sempre'
 
 
@@ -1123,25 +1123,19 @@ def versione_r(nome, n):
     return r, rel
 
 
-def quiz_di_oggi(nome):
-    """C575 B301 (Mario 10/12 «si ok a concierge ma monitorato … non voglio … consumare di più»): col quiz «giorno» un quiz
-    solo al primo riassunto del giorno (ora italiana). Fatto oggi = una riga con la data di oggi nella tabella della catena,
-    docs/misure/c575-serie-<sigla>.md (la scrive tools/quiz-riassunto.py voto o annulla). Tabella che non c'è = nessun quiz."""
+def ponte_cambiato(nome):
+    """C24-e (Mario 25/12, B475 = 1): il quiz di memoria si rifà solo quando cambia il programma che passa la memoria, cioè questo file.
+    L'ultimo quiz è l'ultimo commit della tabella della catena, docs/misure/c575-serie-<sigla>.md (la scrive tools/quiz-riassunto.py voto o
+    annulla); tabella con una riga non ancora in un commit = fatto adesso; tabella che non c'è = nessun quiz."""
     sigle = {re.sub(r'[^a-z0-9]+', '-', n.lower()).strip('-')
              for n in ((nome, 'Main', 'Principale') if chiave_catena(nome) == 'main' else (nome,))}  # B378: due nomi, una catena
-    try:
-        from zoneinfo import ZoneInfo
-        oggi = dt.datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m')
-    except Exception:
-        oggi = dt.date.today().strftime('%d/%m')
-    for sigla in sigle:
-        try:
-            with open(os.path.join(DIR, 'docs', 'misure', f'c575-serie-{sigla}.md'), encoding='utf-8') as f:
-                if re.search(rf'^\|\s*\d+\s*\|\s*{oggi}\s*\|', f.read(), re.M):
-                    return True
-        except OSError:
-            continue
-    return False
+    tabelle = [t for t in (f'docs/misure/c575-serie-{s}.md' for s in sorted(sigle)) if os.path.isfile(os.path.join(DIR, t))]
+
+    def git(*cosa):
+        return subprocess.run(['git', '-C', DIR, *cosa], capture_output=True, text=True, errors='surrogateescape', timeout=10).stdout.strip()
+    if tabelle and git('status', '--porcelain', '--', *tabelle):
+        return False
+    return not tabelle or int(git('log', '-1', '--format=%ct', '--', '.claude/hooks/ponte-riassunto.py') or 0) > int(git('log', '-1', '--format=%ct', '--', *tabelle) or 0)
 
 
 def scorta_da_unire():

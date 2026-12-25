@@ -392,10 +392,10 @@ controlla('non si rifà' in riga, f'B1 caso 7: il titolo dei SALVATAGGI dice che
 # C575 F2: riga T-QUIZ subito dopo la testa della parte A, solo col quiz «sempre» (ogni catena col riassunto, 21/12)
 (d / '.claude').mkdir(exist_ok=True)
 # C6 03-5: senza tools/quiz-riassunto.py il ponte non chiede un quiz che non si può fare (nei ponti veri: 3 chiamate a vuoto)
-(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'riassunto', 'quiz': 'giorno'}), encoding='utf-8')
+(d / '.claude' / 'riassunto.json').write_text(json.dumps({'metodo': 'riassunto', 'quiz': 'cambio'}), encoding='utf-8')
 ctx = testo_di(lancia('dopoA', json.dumps({'transcript_path': str(reg)}))[1])
 controlla(not (d / 'tools' / 'quiz-riassunto.py').exists() and 'PONTE DEL RIASSUNTO' in ctx and 'QUIZ DI LUCIDITÀ' not in ctx,
-          '03-5: quiz «giorno» ma tools/quiz-riassunto.py non c\'è → ponte A senza «QUIZ DI LUCIDITÀ»')
+          '03-5: quiz «cambio» ma tools/quiz-riassunto.py non c\'è → ponte A senza «QUIZ DI LUCIDITÀ»')
 (d / 'tools' / 'quiz-riassunto.py').write_text('# finto: alle prove sotto (F2, B301) basta che il file ci sia\n', encoding='utf-8')
 for quiz_, metodo_, atteso in (
 ('sempre', 'riassunto', True), ('mai', 'riassunto', False), ('sempre', 'altro', True)):
@@ -413,38 +413,54 @@ ctx = json.loads(out)['hookSpecificOutput']['additionalContext'] if out.strip() 
 controlla('QUIZ DI LUCIDITÀ' not in ctx, 'Punto 3 Mod Claude: senza quiz-riassunto.py niente riga del quiz')
 (d / 'tools' / 'quiz-riassunto.py').write_text('# finto\n', encoding='utf-8')
 
-# C575 B301: quiz «giorno» (sorveglianza): quiz solo se nella tabella della catena non c'è una riga con la data di oggi
+# C24-e (Mario 25/12, B475 = 1): quiz «cambio» («giorno», di prima, vale lo stesso): solo se ponte-riassunto.py è cambiato dopo l'ultimo quiz
+# in un progetto a parte: commit con date di prima, messi in `d`, fermano il «git log --since» dei salvataggi
+q = pathlib.Path(tempfile.mkdtemp())
+subprocess.run(['git', 'init', '-q', str(q)], check=True)
+(q / 'tools').mkdir()
+(q / 'tools' / 'quiz-riassunto.py').write_text('# finto\n', encoding='utf-8')
+
+
 def previsto(nome):
     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
                         'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.quiz_previsto(sys.argv[2]))', str(HOOK), nome],
-                       capture_output=True, text=True, env=AMB, cwd=d)
+                       capture_output=True, text=True, env=dict(AMB, CLAUDE_PROJECT_DIR=str(q)), cwd=q)
     return r.stdout.strip()
 
 
-(d / '.claude' / 'riassunto.json').write_text(json.dumps({'quiz': 'mai', 'catene': {
-    'Cucina Due': {'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
-tab = d / 'docs' / 'misure' / 'c575-serie-cucina-due.md'
+def commit_del(ora, *file):
+    """Solo questi file in un commit, a quell'ora (il confronto guarda l'ora dei commit)."""
+    subprocess.run(['git', '-C', str(q), 'add', '-f', '--', *map(str, file)], check=True)
+    subprocess.run(['git', '-C', str(q), '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'prova quiz', '--', *map(str, file)], check=True, env=dict(os.environ, GIT_COMMITTER_DATE=ora, GIT_AUTHOR_DATE=ora))
+
+
+finto = q / '.claude' / 'hooks' / 'ponte-riassunto.py'
+finto.parent.mkdir(parents=True, exist_ok=True)
+finto.write_text('# ponte, prima versione\n', encoding='utf-8')
+commit_del('2026-12-01T10:00:00+0100', finto)
+(q / '.claude' / 'riassunto.json').write_text(json.dumps({'quiz': 'mai', 'catene': {
+    'Cucina Due': {'quiz': 'cambio', 'fino_al': '2099-12-31'}, 'Sala': {'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
+tab = q / 'docs' / 'misure' / 'c575-serie-cucina-due.md'
 tab.parent.mkdir(parents=True, exist_ok=True)
-if tab.exists():
-    tab.unlink()
-controlla(previsto('Cucina Due') == 'True', 'B301: quiz «giorno» senza tabella → quiz')
-oggi = dt.datetime.now(__import__('zoneinfo').ZoneInfo('Europe/Rome'))
-ieri = (oggi - dt.timedelta(days=1)).strftime('%d/%m')
 testa_t = '| n | data | M | R | inv. M | inv. R | trappola | ricerche | ponte | pausa | codice | stato |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n'
-tab.write_text(testa_t + f'| 1 | {ieri} | 9 | 10 | 0 | 0 | giusta | 3 | intero | no | no | valido |\n', encoding='utf-8')
-controlla(previsto('Cucina Due') == 'True', 'B301: riga solo di ieri → quiz')
-tab.write_text(testa_t + f'| 2 | {oggi.strftime("%d/%m")} | — | — | — | — | — | — | intero | no | no | ANNULLATO (x) |\n', encoding='utf-8')
-controlla(previsto('Cucina Due') == 'False', 'B301: riga di oggi (anche annullata) → niente secondo quiz oggi')
+controlla(previsto('Cucina Due') == 'True', 'C24-e: nessun quiz mai fatto → quiz')
+tab.write_text(testa_t + '| 1 | 02/12 | 9 | 10 | 0 | 0 | giusta | 3 | intero | no | no | valido |\n', encoding='utf-8')
+controlla(previsto('Cucina Due') == 'False', 'C24-e: quiz appena scritto, non ancora in un commit → niente secondo quiz')
+commit_del('2026-12-02T10:00:00+0100', tab)
+controlla(previsto('Cucina Due') == 'False', 'C24-e: ponte uguale dall\'ultimo quiz, anche se è di giorni fa → niente quiz')
+controlla(previsto('Sala') == 'True', 'C24-e: «giorno» (file di prima) vale «cambio»: catena senza tabella → quiz')
+finto.write_text('# ponte, seconda versione\n', encoding='utf-8')
+commit_del('2026-12-03T10:00:00+0100', finto)
+controlla(previsto('Cucina Due') == 'True', 'C24-e: ponte cambiato dopo l\'ultimo quiz → quiz')
 controlla(previsto('Altra') == 'False', 'B301: catena non scritta (quiz «mai» in cima) → niente quiz')
 # RVC 22/12: la chat passa da «Principale» a «Main» (B378) → voce e tabella col nome di prima valgono ancora
-prima_rj = (d / '.claude' / 'riassunto.json').read_text(encoding='utf-8')
-(d / '.claude' / 'riassunto.json').write_text(json.dumps({'quiz': 'mai', 'catene': {'Principale': {'quiz': 'giorno', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
+(q / '.claude' / 'riassunto.json').write_text(json.dumps({'quiz': 'mai', 'catene': {'Principale': {'quiz': 'cambio', 'fino_al': '2099-12-31'}}}), encoding='utf-8')
 controlla(previsto('Main') == 'True', 'B378: voce «Principale», chat «Main» → quiz')
 vecchia = tab.parent / 'c575-serie-principale.md'
-vecchia.write_text(testa_t + f'| 67 | {oggi.strftime("%d/%m")} | 9 | 10 | 0 | 0 | giusta | 3 | intero | no | no | valido |\n', encoding='utf-8')
-controlla(previsto('Main') == 'False', 'B378: quiz di oggi scritto nella tabella «principale» → niente secondo quiz')
-vecchia.unlink()
-(d / '.claude' / 'riassunto.json').write_text(prima_rj, encoding='utf-8')
+vecchia.write_text(testa_t + '| 67 | 04/12 | 9 | 10 | 0 | 0 | giusta | 3 | intero | no | no | valido |\n', encoding='utf-8')
+commit_del('2026-12-04T10:00:00+0100', vecchia)
+controlla(previsto('Main') == 'False', 'B378: ultimo quiz scritto nella tabella «principale» → vale anche per «Main»')
+shutil.rmtree(q)
 # B311 (Mario 10/12 «diamogli un nome e una versione»): versione «r<N>» della chat, che non torna mai a 1 nella catena
 def versione(nome, n, sid):
     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
@@ -531,7 +547,6 @@ controlla(funz("m._versioni('Casa del Kit')", 'cse_A') == '.claude/riassunti/Cas
 controlla(funz("m._versioni('Casa r2')", 'cse_A') == 'None', 'C18: «r2» non entra nel nome')
 controlla(funz("m._versioni('Casa  del')", 'cse_A') == 'None', 'C18: due spazi di fila → nome strano')
 vfile.unlink()
-tab.unlink()
 (d / '.claude' / 'riassunto.json').unlink()
 AMB.pop('CLAUDE_CODE_REMOTE_SESSION_ID')
 rc, out = lancia('dopo', json.dumps({'transcript_path': str(reg)}))

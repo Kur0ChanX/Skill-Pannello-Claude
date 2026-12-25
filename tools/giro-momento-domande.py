@@ -114,6 +114,11 @@ class Domanda:
             if re.search(rf'DOMANDA B{n}\b', fondo):
                 self.guasto(f'{cosa}: la B{n} torna intera, Mario l\'ha già')
 
+    def chiesta(self, cosa, testo, n):
+        """La chat si ferma e la domanda, che Mario ha già letto oggi, torna con le sue scelte: in una riga (B483 = 1), o intera dopo mezzanotte."""
+        if not re.search(rf'🔁 B{n} · .+ · 1 = .+ · 2 = |DOMANDA B{n}\b[\s\S]*^2 · ', testo, re.M):
+            self.guasto(f'{cosa}: la B{n} non torna con le sue scelte: {" ".join(testo.split())[:220]}')
+
     def una_riga(self, cosa, fondo, *pezzi):
         """Il fondo conta le domande in una riga e non le riscrive."""
         self.vuole(f'{cosa}: il fondo conta le domande', fondo, 'Domande aperte: ', *pezzi)
@@ -303,18 +308,18 @@ def piu_di_tre(d):
 
 
 def non_finisce(d):
-    """Un server acceso o un promemoria lontano non fanno ripartire il lavoro: la chat è ferma e le domande vanno intere (scene 3, 3b e 15)."""
+    """Un server acceso o un promemoria lontano non fanno ripartire il lavoro: la chat è ferma e le domande tornano con le scelte (scene 3, 3b e 15)."""
     n = d.fatta('il colore del bottone')
     acceso = [{'id': 'bsrv1', 'type': 'shell', 'status': 'running', 'command': 'npm run dev'}]
     d.mario('Intanto metti la foto nuova in alto')
     d.sfondo('toolu_srv', 'Bash', {'command': 'npm run dev', 'run_in_background': True}, 'Command running in background with ID: bsrv1')
-    d.intera('con un server acceso', d.fondo()[0], [n])
+    d.chiesta('con un server acceso', d.fondo()[0], n)
     fermate = d.finisce(f'Ho messo la foto.{MOTORE}', background_tasks=acceso)
-    d.vuole('con un server acceso lo Stop la chiede', fermate.get('domande-chiare', ''), f'DOMANDA B{n}')
+    d.chiesta('con un server acceso lo Stop la chiede', fermate.get('domande-chiare', ''), n)
     d.mario('Intanto guarda la PR ogni ora')
     fra = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=60)).isoformat()
     d.sfondo('toolu_ora', 'mcp__claude-code-remote__send_later', {'delay_minutes': 60, 'message': 'guarda la PR'}, json.dumps({'fire_at': fra, 'trigger_id': 't9'}))
-    d.intera('con un promemoria fra un\'ora', d.fondo()[0], [n])
+    d.chiesta('con un promemoria fra un\'ora', d.fondo()[0], n)
 
 
 def fermato(d):
@@ -342,13 +347,13 @@ def finito(d):
     if 'SVEGLIA (' in prima and f'DOMANDA B{n}' in prima:  # giudice del video, N1: la chat si giustificava con Mario («Niente sveglia: …»)
         d.guasto('fine-turno.py chiede la sveglia insieme alla domanda intera')
     fondo, titolo = d.fondo('--cercato', 'piano, Da fare, prove mancanti: resta solo lavoro che aspetta la risposta di Mario')
-    d.intera('cercato, la chat si ferma', fondo, [n])
-    d.vuole('lavoro finito senza la domanda', d.finisce('Ho finito.').get('domande-chiare', ''), f'DOMANDA B{n}')
+    d.chiesta('cercato, la chat si ferma', fondo, n)
+    d.chiesta('lavoro finito senza la domanda', d.finisce('Ho finito.').get('domande-chiare', ''), n)
     d.passa('col fondo di fine-turno.py', d.finisce(f'Le prove sono verdi.\n\n{fondo}{MOTORE}', titolo))
 
 
 def sveglia_tolta(d):
-    """Con la sveglia in volo il fondo è la riga «📮»; se la chat poi la toglie si ferma, e quel fondo è scaduto: lo Stop vuole la domanda intera, cioè un
+    """Con la sveglia in volo il fondo è la riga «📮»; se la chat poi la toglie si ferma, e quel fondo è scaduto: lo Stop vuole la domanda con le scelte, cioè un
     secondo messaggio (N2, messaggio B di Mario in RVC, 24/12 14:03). fine-turno.py lo dice, e rilanciato dà il fondo giusto."""
     n = d.fatta('il colore del bottone')
     d.mario('continua da solo fino a quando puoi')
@@ -358,7 +363,7 @@ def sveglia_tolta(d):
     d.vuole('con la sveglia in volo', uscita, f'quando mi fermo: B{n}', 'se togli la sveglia', 'rilancia')
     d.sfondo('toolu_via', 'mcp__claude-code-remote__delete_trigger', {'trigger_id': 't6'}, 'ok')
     fondo, titolo = d.fondo('--cercato', 'piano, Da fare, prove mancanti: resta solo lavoro che aspetta la risposta di Mario')
-    d.intera('tolta la sveglia, rilanciato', fondo, [n])
+    d.chiesta('tolta la sveglia, rilanciato', fondo, n)
     d.passa('un messaggio solo', d.finisce(f'Le prove sono verdi.\n\n{fondo}{MOTORE}', titolo))
 
 

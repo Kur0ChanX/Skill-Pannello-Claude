@@ -28,10 +28,6 @@ def esegui(progetto, *arg, **env_extra):
 
 
 def riga(progetto, **env_extra):
-    # C17 K11: AMBIENTE si dice una volta per contenitore (segno in .git); qui ogni avvio è «il primo», salvo il caso 6
-    segno = os.path.join(progetto, ".git", "kit-ambiente-detto")
-    if os.path.exists(segno):
-        os.remove(segno)
     return esegui(progetto, "testo", **env_extra)[1]
 
 
@@ -79,8 +75,8 @@ try:
     progetto_buono(cartella)
     u = riga(cartella)
     controlla(u.startswith("Kit 23.0 (23/10/2026), Preferenze v23.") and "ATTENZIONE" not in u, "kit allineato: una riga sola", u)
-    controlla(u.endswith("anche di altre persone).") and "AMBIENTE (Kit 58)" in u and "condiviso con l'organizzazione" in u,
-              "Kit 58: al primo avvio la riga dell'ambiente, in fondo", u)
+    controlla("AMBIENTE" not in u and u.endswith("dillo in una riga."),
+              "C24-z 8: niente avviso d'ambiente all'avvio, lo dice chiave-ambiente.py prima di una chiave", u)
     controlla("più vecchie" in u and "più nuove" in u, "dice cosa fare in tutti e due i casi", u)
     controlla("fine giornata" not in u and "solo la casa del kit" in u, "C19: progetto normale: il testo delle Preferenze non lo dà lui", u)
     scrivi(cartella, "casa/elenco.txt", "x\n")
@@ -297,12 +293,6 @@ try:
         controlla(u.count("Kit della fonte: non raggiungibile") == 1 and "ATTENZIONE" not in u and "chiave" not in u
                   and "modulo" not in u, "K11 caso 4: casa spenta: una riga corta, senza chiave né modulo", u)
         shutil.rmtree(fonte)
-    # C17 K11 caso 6: la riga AMBIENTE solo al primo avvio in questo contenitore (segno in .git/kit-ambiente-detto)
-    progetto_buono(cartella)
-    os.makedirs(os.path.join(cartella, ".git"), exist_ok=True)
-    primo, secondo = riga(cartella), esegui(cartella, "testo")[1]
-    controlla("AMBIENTE" in primo and "AMBIENTE" not in secondo, "K11 caso 6: secondo avvio, niente AMBIENTE", secondo)
-    shutil.rmtree(os.path.join(cartella, ".git"))
     # C17 K11 caso 8: nella casa (c'è casa/elenco.txt) niente fonte; un hook fuori dai due elenchi → una riga «CASA»
     if os.path.exists(os.path.join(QUI, "manifesto-kit.py")):
         nella = tempfile.mkdtemp(prefix="casa-finta-")

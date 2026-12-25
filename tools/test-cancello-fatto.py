@@ -90,6 +90,12 @@ try:
     t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, "npm run build && npx playwright test > out.txt; tail -3 out.txt", "  2 failed\n  40 passed"); t.finale("Fatto.")
     controlla(t.esito()[0] == 2, "uscita con «2 failed» non conta")
 
+    # 25/12: il giro completo del kit è una prova (prima fermava lo stesso il «fatto»); con una rossa non conta.
+    t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, "python3 -I tools/tutte-le-prove.py | tail -3", "114 prove · 114 verdi · 0 rosse · 1051 s (4 alla volta)"); t.finale("Fatto.")
+    controlla(t.esito()[0] == 0, "giro completo tutto verde = prova riuscita")
+    t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, "python3 -I tools/tutte-le-prove.py | tail -3", "114 prove · 113 verdi · 1 rossa · 1154 s (4 alla volta)"); t.finale("Fatto.")
+    controlla(t.esito()[0] == 2, "giro completo con una rossa non conta")
+
     # C469 fase 2 (rapporto 14 voce 16): «0 failed» è una prova riuscita, «10 failed» no.
     t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, "npx vitest run", "Tests  0 failed | 40 passed\n  0 failed"); t.finale("Fatto.")
     controlla(t.esito()[0] == 0, "uscita con «0 failed» = prova riuscita")

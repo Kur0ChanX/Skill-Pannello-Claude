@@ -28,9 +28,9 @@ from datetime import datetime
 FUORI = ('docs/', 'archivio/', '.claude/', 'node_modules/', 'dist/', '.git/')
 STRUMENTI_SCRITTURA = ('Edit', 'Write', 'MultiEdit', 'NotebookEdit')
 PROVA = re.compile(r'\b(vitest|playwright\s+test|pytest|node\s+--test|npm\s+(run\s+)?(test|prove[\w:-]*)\b|npm\s+t\b'
-                   r'|emulators:exec|claude\s+plugin\s+test|tools/test-[\w-]+\.py|go\s+test|cargo\s+test)')
+                   r'|emulators:exec|claude\s+plugin\s+test|tools/(?:test-[\w-]+|tutte-le-prove)\.py|go\s+test|cargo\s+test)')
 PROVA_ACCANTO = re.compile(r'(^|/)(test[-_][^/]+|[^/]+[._-](test|spec)\.\w+)$')
-FALLITA = re.compile(r'\b\d+\s+failed\b|\bFAILED\b|\bFALLITA\b|Tests?\s+\d+\s+failed|\bfailures?:\s*[1-9]', re.I)
+FALLITA = re.compile(r'\b\d+\s+failed\b|\bFAILED\b|\bFALLITA\b|Tests?\s+\d+\s+failed|\bfailures?:\s*[1-9]|\bverd[ei] · [1-9]\d* ross[ae]\b', re.I)
 ZERO_FALLITE = re.compile(r'\b0\s+failed\b', re.I)  # «0 failed» = riuscita (C469 fase 2, rapporto 14 voce 16)
 
 

@@ -192,4 +192,28 @@ with open(os.path.join(P, "docs", "domande", "B95.txt"), "w", encoding="utf-8") 
     f.write("DOMANDA B95\n📌 Di cosa parliamo: tengo il file?\n1 · sì (consiglio)\n2 · no\n")
 c, out, err = lancia("--guarda")
 controlla("B95" in out and "MAI CHIESTA" not in err, "domanda col suo blocco: nessun avviso", err)
+# C24-yd (Mario 25/12, B483 = 1): letta oggi per esteso → una riga col numero e le scelte; domani di nuovo intera
+def lette(giorno, **come):
+    with open(os.path.join(P, ".git", "domande-lette.json"), "w", encoding="utf-8") as f:
+        json.dump({"giorno": giorno, "lette": {k[1:]: v for k, v in come.items()}}, f)
+
+
+_iso = lambda n: (_oggi - _d.timedelta(days=n)).isoformat()
+righe(R20, R14, R12)
+giro_da_capo()
+lette(_iso(0), B20="intera", B14="corta")
+c, out, err = lancia("--guarda")
+controlla("❓ DOMANDE\nDOMANDA B12 · 🔁" in out or "🔁 DOMANDA B12" in out, "C24-yd: quella che oggi non ha letto esce per esteso", out + err)
+controlla("🔁 B20 · quale nome per la chat · 1 = Main (consiglio) · 2 = Capo" in out and "🔁 B14 · quale colore per il bottone · 1 = Blu (consiglio) · 2 = Rosso" in out,
+          "C24-yd: le già lette in una riga, coi numeri per rispondere", out + err)
+controlla(out.index("DOMANDA B12") < out.index("🔁 B20") and out.count("📌") == 1, "C24-yd: prima quella da leggere", out)
+lette(_iso(0), B20="intera", B14="intera", B12="intera")
+c, out, err = lancia("--guarda")
+controlla(out.startswith("❓ DOMANDE\n🔁 B20 · ") and "📌" not in out and "Per rispondere" not in out and out.count("🔁 B") == 3, "C24-yd: tutte lette oggi: tre righe e basta", out + err)
+lette(_iso(0), B20="corta")
+c, out, err = lancia("--guarda")
+controlla("DOMANDA B20 · 🔁 te la ripropongo" in out, "C24-yd: letta solo in corto, tocca a lei per prima: esce intera", out + err)
+lette(_iso(1), B20="intera", B14="intera", B12="intera")
+c, out, err = lancia("--guarda")
+controlla("DOMANDA B20 · 🔁 te la ripropongo" in out and "🔁 B14 · " not in out, "C24-yd: letta ieri: oggi torna intera", out + err)
 print(f"OK: {ok_n} controlli")

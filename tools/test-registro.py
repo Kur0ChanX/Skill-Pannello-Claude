@@ -852,4 +852,31 @@ with tempfile.TemporaryDirectory() as t3:
         conti = repr(e)
     _R.P = casa_vera
     controlla(conti == (1, 1), "F3: messaggio di commit non UTF-8: i conti ci sono", conti)
+# --- C25-f · I CONSUMI DELLA CHAT nella pagella (Mario 25/12: «ogni tanto devi prendere questi valori di riferimento»)
+MOT = "claude-opus-5-5"
+PZ = rg.gt.prezzo(MOT, 0)
+mossa = lambda ora, **x: dict(dict(t0=ora, modello=MOT, ctx=1000, inp=0, out=0, rd=0, w5=0, w1=0, post=False, ricostr=False, strumenti=[]), **x)
+GC = {"chat": [mossa("2026-12-10T10:00:00Z", out=9_000_000), mossa("2026-12-20T10:00:00Z", out=1_000_000, strumenti=["Bash"]), mossa("2026-12-20T11:00:00Z", rd=1_000_000),
+               mossa("2026-12-20T12:00:00Z", w1=1_000_000, post=True), mossa("2026-12-20T13:00:00Z", w1=1_000_000, ricostr=True),
+               mossa("2026-12-20T14:00:00Z", w5=1_000_000), mossa("2026-12-20T15:00:00Z", out=5_000_000, modello="motore-senza-prezzo")],
+      "riassunti": [{"primo": 3, "base": 90_000}, {"primo": 4, "base": 110_000}, {"primo": 0, "base": 500_000}, {"primo": None}]}
+REG_C = os.path.join(CART, "consumi.jsonl")
+pezzo = lambda ora, **a: json.dumps({"type": "attachment", "timestamp": ora, "attachment": a}) + "\n"
+with open(REG_C, "w", encoding="utf-8") as f:
+    f.write(pezzo("2026-12-20T09:00:00Z", type="prompt_snapshot", tools=[{"name": "Vecchio"}], systemPrompt=["x"]))
+    f.write(pezzo("2026-12-20T10:00:00Z", type="prompt_snapshot", tools=[{"name": "Bash"}, {"name": "mcp__a__corto"}, {"name": "Lungo", "d": "x" * 99}], systemPrompt=["istruzioni"]))
+    f.write(pezzo("2026-12-20T12:00:00Z", type="invoked_skills", skills=[{"name": "pr"}, {"name": "projectSettings:domande"}]))
+    f.write(pezzo("2026-12-20T13:00:00Z", type="invoked_skills", skills=[{"name": "pr"}]) + '{"prompt_snapshot": rotta\n')
+    f.write(pezzo("2026-12-30T10:00:00Z", type="prompt_snapshot", tools=[{"name": "Dopo"}]))
+u = rg.consumi(GC, REG_C, "2026-12-18T00:00", "2026-12-25T00:00")
+controlla([u["usd"][k] for k in rg.CAUSE] == [round(x, 4) for x in (PZ[1], PZ[4], PZ[2], PZ[3], PZ[3])], "C25-f: ogni dollaro sotto la sua causa; fuori finestra e senza prezzo non contano", u["usd"])
+controlla((u["ripartenza"], u["riassunti"]) == (100_000, 2), "C25-f: ripartenza = mediana dei riassunti della finestra", u)
+controlla(u["mai_usati"] == ["Lungo", "mcp__a__corto"] and u["mai_usati_caratteri"] < u["strumenti_caratteri"], "C25-f: strumenti sempre caricati e mai usati, dal più pesante", u)
+controlla(u["skill_rimesse"] == {"pr": 2, "domande": 1}, "C25-f: skill rimesse dopo i riassunti", u)
+controlla(rg.consumi(GC, REG_C, "2027-01-01T00:00", "2027-01-02T00:00") is None and "nessun dato" in rg.righe_consumi({}, None)[0], "C25-f: settimana senza risposte → «nessun dato»")
+sera = "\n".join(rg.righe_consumi({"consumi": u, "giorni_veri": 7}, {"giorni_veri": 1, "consumi": dict(u, ripartenza=120_000, mai_usati=[], usd=dict(u["usd"], risposte=PZ[1]))}))
+controlla("100k token ▼ (120)" in sera and "mai usati 2 ▲ (0)" in sera and f"risposte {round(PZ[1] / 7, 2)} $ ▼ ({round(PZ[1], 2)})" in sera and "corto" in sera and "mcp__" not in sera,
+          "C25-f: a schermo con la settimana prima fra parentesi, la spesa al giorno", sera)
+testo_c = pagella_b()
+controlla("consumi della chat · " in testo_c and '"consumi": {' in open(F_STORIA, encoding="utf-8").read(), "C25-f: nella pagella e nella sua storia", testo_c[-900:])
 print(f"ok {ok_n} controlli · ERRORI: 0")

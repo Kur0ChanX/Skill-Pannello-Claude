@@ -44,12 +44,12 @@ def lavoro(stato, secondi_fa=60, etichette=('ubuntu-latest',), nome='vivo'):
 CASA = ('self-hosted', 'casa')
 
 
-def stati(giri, attesi=None, lavori=None, tutti=False):
+def stati(giri, attesi=None, lavori=None, tutti=False, **altro):
     """Gli stati che dà giudica; `lavori` = {numero del giro: i suoi lavori} (di base nessuno)."""
     if attesi is None:  # il push che ha fatto nascere il giro più vecchio
         prima = min([gf.ora_di(g['created_at']) for g in giri], default=ADESSO)
         attesi = {'prove-vivo.yml': ('a' * 40, prima - dt.timedelta(seconds=2))}
-    return [v['stato'] for v in gf.giudica(giri, lambda n: (lavori or {}).get(n, []), attesi, ADESSO, tutti)]
+    return [v['stato'] for v in gf.giudica(giri, lambda n: (lavori or {}).get(n, []), attesi, ADESSO, tutti, **altro)]
 
 
 # 1 · gli inneschi letti a righe
@@ -202,6 +202,11 @@ prova('fermo anche il lancio a mano: non si rilancia ancora',
 atteso = {'prove-vivo.yml': ('b' * 40, fa(480))}
 prova('push di 8 minuti fa e nessun giro: non nato', stati([], attesi=atteso) == ['NON NATO'])
 prova('solo un giro di prima del push: non nato', stati([giro(1, 'completed', 2000, esito='success')], attesi=atteso) == ['NON NATO'])
+# C24-yk (25/12): l'elenco dei giri di GitHub era fermo da 24 minuti; sul commit i giri c'erano, già finiti: «non nato» falso
+prova('non è in elenco ma sul commit il giro c\'è: niente', stati([], attesi=atteso, partiti=lambda c: 1) == [])
+prova('sul commit non c\'è niente: non nato', stati([], attesi=atteso, partiti=lambda c: 0) == ['NON NATO'])
+prova('due flussi attesi e uno solo partito: non nato', stati([], attesi=dict(atteso, **{'altro.yml': atteso['prove-vivo.yml']}),
+                                                              partiti=lambda c: 1) == ['NON NATO'] * 2)
 prova('push di 1 minuto fa e nessun giro: attesa', stati([], attesi={'prove-vivo.yml': ('b' * 40, fa(60))}) == ['ATTESA'])
 prova('push di 2 ore fa mai nato: ignorato', stati([], attesi={'prove-vivo.yml': ('b' * 40, fa(7200))}) == [])
 prova('giro del commit del push, nato prima per l\'orologio: nato',

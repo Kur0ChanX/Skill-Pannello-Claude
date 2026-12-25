@@ -68,7 +68,7 @@ controlla(out == "🟡 🧪 Main r7 ❓1 · colori", "la domanda aperta fatta da
 out = subprocess.run([sys.executable, "-I", os.path.join(HOOK, "avvio-check.py"), "--aspettano", "🟢 🧪 Main r7 · colori"], cwd=P,
                      capture_output=True, text=True, timeout=30, env=ambiente(P)).stdout.split("\n")
 out = [r for r in out if r.startswith("- ")]
-controlla(len(out) == 2 and "Principale r6" in out[0] and "Dov'è" in out[1], "«Aspettano te»: prima le righe della mia catena, anche col nome vecchio", out)
+controlla(len(out) == 2 and "colore dei pulsanti" in out[0] and "Dov'è" in out[1], "«Aspettano te»: prima le righe della mia catena, anche col nome vecchio", out)
 out = dentro(P, "ponte-riassunto.py", "print(m.catena([]), m.versione_r(m.catena([]), 3), m.catena_vera('Main')[1], m.catena_vera('principale')[1])")
 controlla(out == f"Main (8, '.claude/riassunti/Main.json') ['{SID[:12]}'] ['{SID[:12]}']",
           "riassunto dopo: la versione sale da 7 a 8 nel file nuovo, e la chat si ritrova con tutti e due i nomi", out)
@@ -81,5 +81,5 @@ controlla('"deny"' not in titolo(N, "🟢 🧪 Main r7 · colori"), "tabella e c
 out = subprocess.run([sys.executable, "-I", os.path.join(HOOK, "avvio-check.py"), "--aspettano", "Main"], cwd=N, capture_output=True,
                      text=True, timeout=30, env=ambiente(N)).stdout.split("\n")
 out = [r for r in out if r.startswith("- ")]
-controlla(len(out) == 2 and "Principale r6" in out[0], "… le righe vecchie «Principale» restano sue", out)
+controlla(len(out) == 2 and "colore dei pulsanti" in out[0], "… le righe vecchie «Principale» restano sue", out)
 print(f"OK nome Main: {ok_n} controlli")

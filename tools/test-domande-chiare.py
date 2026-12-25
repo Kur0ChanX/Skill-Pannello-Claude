@@ -72,6 +72,10 @@ blocca("La riga resta da inviare. Aspetto il tuo sì.\n\n❓ Posso inviare su Gi
        "permesso chiesto a mano, senza codice né contesto (foto di JONA, 25/12)", "manca il codice")
 passa(BUONA, "domanda col contesto, scelte e versione v67: va bene; sigle dopo «───» non contano")
 passa(BUONA.replace("📌 Di cosa parliamo:", "📌 Di cosa parliamo (v67):"), "la versione dell'app (v67) va bene")
+GRASSETTO = BUONA.replace("1 · «…partono alle 09:00» · 2 · «…fino alle 09:00: partono da soli»",
+                          "**1** · «…partono **alle 09:00**»\n**2** · «…fino alle 09:00: partono da soli»").replace("📌 Di cosa parliamo:", "📌 **Di cosa parliamo:**")
+passa(GRASSETTO, "C24-yj (Mario 25/12, «sottolineandomi le parti più importanti»): scelte e parole in grassetto: va bene")
+blocca(GRASSETTO.replace("**2** ·", "Oppure"), "una scelta sola, anche in grassetto: manca la seconda", "2")
 passa("Confronta il blocco `❓ DOMANDE` delle regole.", "«❓» in mezzo alla riga (citato) non è un blocco")
 passa("```\n❓ DOMANDE\n1 · C200\n```\nFatto.", "«❓» dentro un blocco di codice non conta")
 passa("❓ DOMANDE\nDOMANDA B77\n📌 Di cosa parliamo: cancellare le prove vecchie.\nConfermi? 1 · Sì · 2 · No", "conferma «1 · Sì · 2 · No»")
@@ -219,6 +223,8 @@ def turno(*voci):
         if tipo == "file":
             righe.append({"type": "assistant", "message": {"content": [
                 {"type": "tool_use", "name": "SendUserFile", "input": {"files": x}}]}})
+        elif tipo == "riga":
+            righe.append(x)
         elif tipo == "pagina":
             righe.append({"type": "assistant", "message": {"content": [
                 {"type": "tool_use", "name": "ArtifactData", "input": {"collection": "domande", "doc_id": "prova--" + x}}]}})
@@ -387,6 +393,12 @@ c, err = stop_media(SCHEDA, [("mario", "ok"), ("pagina", "B358")], remoto="cse_P
 controlla(c == 0, "E53: scheda scritta (strumento della pagina con B358 nel registro): passa", f"{c} {err}")
 c, err = stop_media(SCHEDA + " (non è nella pagina «Da fare»: qui lo strumento manca)", [("mario", "ok")], remoto="cse_PAGINAPAGINA")
 controlla(c == 0, "E53: strumento mancante detto a Mario: passa", f"{c} {err}")
+CERCATA = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_c1", "name": "ToolSearch", "input": {"query": "select:ArtifactData"}}]}}
+for esito, giusto, nome in (("No matching deferred tools found", 0, "strumento cercato e non trovato: passa, a Mario niente"),
+                            ("<functions>ArtifactData</functions>", 2, "strumento cercato e trovato: la scheda ci vuole")):
+    c, err = stop_media(SCHEDA, [("mario", "ok"), ("riga", CERCATA), ("riga", {"type": "user", "message": {"content": [
+        {"type": "tool_result", "tool_use_id": "toolu_c1", "content": esito}]}})], remoto="cse_PAGINAPAGINA")
+    controlla(c == giusto, "C24-yd: " + nome, f"{c} {err}")
 c, err = stop_media(SCHEDA.replace("B358", "B200"), [("mario", "ok")], remoto="cse_PAGINAPAGINA")
 controlla(c == 0, "E53: domanda vecchia rifatta (numero di un'altra chat): passa", f"{c} {err}")
 c, err = stop_media(SCHEDA.replace("DOMANDA B358 ·", "DOMANDA B358 · 🔁 te la ripropongo ·"), [("mario", "ok")],
@@ -412,7 +424,8 @@ open(os.path.join(TMP, "docs", "DA-FARE.md"), "w").write(
     f"# Da fare\n## 0. Aspetta Mario\n- {oggi} · 📒 Prova r3 · 📮 B90 · ❓ C17, Che colore vuoi per il tasto? 1 · Verde · 2 · Blu\n")
 
 
-def stop_rip(messaggio, titolo="📗 🧩 Prova r3 ❓1 · lavoro", bersaglio="session_PROVA", attivo=False):
+def stop_rip(messaggio, titolo="📗 🧩 Prova r3 ❓1 · lavoro", bersaglio="session_PROVA", attivo=False, vero=False):
+    """`vero`: come lo Stop vero, senza FORMA_FERMA (lì le domande lette si segnano)."""
     nome = os.path.join(TMP, "rip.jsonl")
     righe = [{"type": "user", "message": {"content": "ok"}}]
     for x in LETTI:  # i messaggi che Mario ha già davanti, poi un avviso ha fatto ripartire la chat
@@ -424,8 +437,8 @@ def stop_rip(messaggio, titolo="📗 🧩 Prova r3 ❓1 · lavoro", bersaglio="s
         f.writelines(json.dumps(r) + "\n" for r in righe)
     r = subprocess.run([sys.executable, "-I", HOOK], input=json.dumps(
         {"session_id": "s", "stop_hook_active": attivo, "last_assistant_message": messaggio, "transcript_path": nome}),
-        capture_output=True, text=True, timeout=30, env=dict(os.environ, CLAUDE_PROJECT_DIR=TMP,
-                                                             CLAUDE_CODE_REMOTE_SESSION_ID="cse_PROVA"))
+        capture_output=True, text=True, timeout=30, env=dict(
+            {k: v for k, v in os.environ.items() if not vero or k != "FORMA_FERMA"}, CLAUDE_PROJECT_DIR=TMP, CLAUDE_CODE_REMOTE_SESSION_ID="cse_PROVA"))
     if r.returncode == 0:
         LETTI.append(messaggio)
     return r.returncode, r.stderr
@@ -462,10 +475,25 @@ mario_riscrive()
 c, err = stop_rip(FATTO)
 controlla(c == 2 and "B90" in err, "C16: Mario scrive di nuovo: torna", f"{c} {err}")
 mario_riscrive()
-c, err = stop_rip(FATTO + "\n───\n❓ DOMANDE\n**DOMANDA B90 · 🔁 te la ripropongo** · colore?\n1 · Verde\n2 · Blu")
+INTERA = FATTO + "\n───\n❓ DOMANDE\n**DOMANDA B90 · 🔁 te la ripropongo** · colore?\n1 · Verde\n2 · Blu"
+c, err = stop_rip(INTERA)
 controlla(c == 0 and not err, "C16: già riproposte nel messaggio: passa", f"{c} {err}")
+controlla(not os.path.exists(os.path.join(GITDIR, "domande-lette.json")), "C24-yd: nelle prove (FORMA_FERMA) una domanda non si segna letta")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16: … e segnate: niente doppione al riavvio dopo", f"{c} {err}")
+# C24-yd (B483 = 1): la domanda letta per esteso in una fermata si segna; la volta dopo basta la sua riga
+mario_riscrive()
+c, err = stop_rip(INTERA, vero=True)
+with open(os.path.join(GITDIR, "domande-lette.json"), encoding="utf-8") as f:
+    controlla(json.load(f)["lette"].get("90") == "intera", "C24-yd: domanda letta per esteso: segnata")
+mario_riscrive()
+c, err = stop_rip(FATTO)
+controlla(c == 2 and "🔁 B90 · " in err and " · 1 = " in err and "📌" not in err, "C24-yd: già letta oggi: torna in una riga", f"{c} {err}")
+c, err = stop_rip(FATTO + "\n───\n" + err[err.index("❓ DOMANDE"):])
+controlla(c == 0 and not err, "C24-yd: la riga sola nel messaggio basta", f"{c} {err}")
+c, err = stop_rip(FATTO)
+controlla(c == 0 and not err, "C24-yd: … e al riavvio dopo non torna", f"{c} {err}")
+os.remove(os.path.join(GITDIR, "domande-lette.json"))
 # video di Mario del 24/12 13:31 (RVC): domanda intera scritta «🔁 ANCORA APERTA · DOMANDA B<n>», presa per un accenno: usciva due volte
 mario_riscrive()
 ANCORA = ("\n───\n❓ DOMANDE\n🔁 ANCORA APERTA · DOMANDA B90 (non è nella pagina: qui lo strumento manca, rispondi in questa chat)\n"

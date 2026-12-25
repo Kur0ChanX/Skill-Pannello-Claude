@@ -244,14 +244,13 @@ for voce, nome in ((SERVER, "un server acceso non sveglia nessuno"), (SVEGLIA, "
     controlla("DOMANDA B9" in out and "quando mi fermo" not in out, f"{nome}: è una fermata, la domanda va intera", out + err)
 os.utime(MSG, (2000, 2000))
 c, out, err = lancia(voci=[*SVEGLIATA, {"type": "user", "message": {"role": "user", "content": "e poi?"}}])
-controlla("GIÀ DETTO" not in out and "⚠️ Aspettano te: 1 (le stesse di prima)" in out and "- " not in out[out.index("⚠️ Aspettano te"):],
-          "Mario ha scritto, lista uguale: una riga", out + err)
+controlla("GIÀ DETTO" not in out and "Aspettano te" not in out and "le stesse" not in out, "C24-yd: Mario ha scritto, lista uguale: niente", out + err)
 aspetta(NUOVA, f"- {OGGI} · 📒 Prova r1 · 📮 B12 · 👉 apri la pagina")
 salva()
 c, out, err = lancia(voci=[*SVEGLIATA, {"type": "user", "message": {"role": "user", "content": "e poi?"}}])
 controlla("⚠️ Aspettano te: 2" in out and "le stesse" not in out and "B12" in out, "lista cambiata: di nuovo intera", out + err)
 # C24-zg (foto di Mario 24/12, RVC: «Aspettano te: 31» intera per la quarta volta): la chat ritocca le righe, e il messaggio con
-# «(le stesse di prima)» cancellava le righe ricordate. Conta ciò che non cambia: il conto e i numeri.
+# la lista corta cancellava le righe ricordate. Conta ciò che non cambia: il conto e i numeri.
 
 
 def mostrato(testo):
@@ -263,11 +262,11 @@ DOPO = [*SVEGLIATA, {"type": "user", "message": {"role": "user", "content": "e p
 mostrato("✅ FATTO\n- x\n\n⚠️ **Aspettano te: 2**\n\n- [Prova r1 · B12: aprire la pagina](https://example.com/a), quando hai tempo\n- B9, il colore\n\n**DA FARE** niente B77")
 os.utime(MSG, (2100, 2100))
 c, out, err = lancia(voci=DOPO)
-controlla("⚠️ Aspettano te: 2 (le stesse di prima)" in out and "- " not in out.split("Aspettano te")[1].split("───")[0], "C24-zg: righe ritoccate dalla chat, stessi numeri: una riga", out + err)
-mostrato("✅ FATTO\n- y\n\n⚠️ Aspettano te: 2 (le stesse di prima)\n\n⚙️ Motore: resta com'è")
+controlla("Aspettano te" not in out, "C24-zg: righe ritoccate dalla chat, stessi numeri: niente", out + err)
+mostrato("✅ FATTO\n- y")
 os.utime(MSG, (2200, 2200))
 c, out, err = lancia(voci=DOPO)
-controlla("⚠️ Aspettano te: 2 (le stesse di prima)" in out and "- " not in out.split("Aspettano te")[1].split("───")[0], "C24-zg: … e al messaggio dopo ancora: non torna intera", out + err)
+controlla("Aspettano te" not in out, "C24-zg: … e al messaggio dopo ancora: non torna", out + err)
 aspetta(NUOVA, f"- {OGGI} · 📒 Prova r1 · 📮 B13 · 👉 premi il pulsante")
 salva()
 c, out, err = lancia(voci=DOPO)
@@ -295,11 +294,11 @@ c, out2, err = lancia()
 controlla(out2 == out, "piano: rilanciato nello stesso turno, uguale", out2)
 os.utime(MSG, (3500, 3500))
 c, out, err = lancia()
-controlla("(1 in coda)\n1. " in out, "C24-zg: il piano non era uscito in nessun messaggio: ancora intero, mai «le stesse di prima»", out + err)
+controlla("(1 in coda)\n1. " in out, "C24-zg: il piano non era uscito in nessun messaggio: ancora intero", out + err)
 mostrato("✅ FATTO\n- z\n\n" + out[out.index("📋 Piano"):].split("───")[0])
 os.utime(MSG, (4000, 4000))
 c, out, err = lancia()
-controlla("📋 Piano di lavoro: 1 aperte (1 in coda) (le stesse di prima)" in out and "\n1. " not in out, "Mario ha scritto, coda uguale: una riga", out + err)
+controlla("Piano di lavoro" not in out, "C24-yd: Mario ha scritto, coda uguale: niente", out + err)
 # G2-12 (23/12): il verde messo dall'hook a inizio turno non è una chiamata nel registro: fine-turno.py vedeva ancora il giallo
 # di prima, diceva «a posto», e la chat restava verde con la domanda aperta
 aspetta(NUOVA)
