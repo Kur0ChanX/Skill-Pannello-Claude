@@ -1,17 +1,25 @@
-# Ultima risposta di Claude (25/12/2026 03:55 ora italiana)
+# Ultima risposta di Claude (25/12/2026 03:57 ora italiana)
 
+✅ FATTO
+**B484 = 1 segnata.** In questa chat gli aiutanti partono solo se lo scrivi tu, da subito. Negli altri progetti la regola arriva con un kit dopo il 130.
+
+───
 💡 PARERE
-Ti consiglio di **decidere tu**. Di serie Claude ha già l'indicazione di usare pochi aiutanti e, nel dubbio, nessuno. Però sceglie da solo e non ti chiede il permesso: proprio la cosa che ti dà fastidio.
+**Sulle code hai ragione tu.** Il [manuale ufficiale](https://code.claude.com/docs/en/interactive-mode) (letto oggi) dice che, se scrivi mentre Claude lavora:
+- il messaggio va in coda da solo e non interrompe;
+- Claude lo legge appena finiscono i comandi in corso, poi decide lui come incastrarlo;
+- se ne restano altri, partono a fine lavoro, nell'ordine in cui li hai scritti.
 
-Oggi inoltre il nostro kit lo spinge a usarne di più, per esempio per le ricerche lunghe nei file. Quella spinta la tolgo con tutte e due le strade.
+Quindi **ritiro i due controlli nuovi** …
 
 ## Domande a Mario
 
 ❓ DOMANDE
-**DOMANDA B484** (rifatta con le tue due strade)
-📌 Di cosa parliamo: gli aiutanti, cioè altre copie di Claude che lavorano per la chat e consumano il tuo limite.
-Chi li fa partire?
-1 · **Decidi tu**: partono solo se lo scrivi, per esempio «usa un aiutante». Se servono davvero, la chat te lo propone in una riga e intanto va avanti da sola (consiglio)
-2 · **Di serie**: decide Claude da solo, senza chiederti niente. Tu puoi sempre chiederne in più
+**DOMANDA B485**
+📌 Di cosa parliamo: le regole del kit. Alcune dicono a Claude cose che sa già fare da solo.
+Come le trattiamo dopo il Kit 130?
+1 · Le snelliamo poco alla volta: ti porto l'elenco di quelle da togliere, decidi tu, e ogni taglio si prova (consiglio)
+2 · Restano tutte, ma non se ne aggiungono di nuove
+3 · Taglio netto: restano solo le protezioni e i tuoi gusti
 
-💡 Con la 1 un controllo ferma gli aiutanti che non hai chiesto. Lo svantaggio: qualche lavoro lungo può durare di più. La scelta entra nel …
+💡 Consiglio la 1: se qualcosa peggiora, sappiamo quale taglio è stato e lo rimettiamo.
