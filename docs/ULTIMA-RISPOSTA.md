@@ -1,7 +1,7 @@
-# Ultima risposta di Claude (25/12/2026 02:23 ora italiana)
+# Ultima risposta di Claude (25/12/2026 02:53 ora italiana)
 
-Era un avviso automatico sulle mod di questa chat: la copia di prova del pannello l'ho già tolta, quindi per te non cambia niente. La prova del Kit 130 continua.
+La chat della pagina «Stato Avanzamento Progetti» ha tolto il pannello Sessioni anche dal ramo pubblicato di questo progetto: ho controllato, è pulito. Le ho chiesto se lo script d'avvio degli ambienti lo rimette nelle chat nuove, e intanto aspetto la fine della prova lunga del Kit 130.
 
-📮 Domande aperte: 4 · nel messaggio qui sopra: B474 · quando mi fermo: B470, B463, B432
+📮 Domande aperte: 3 · quando mi fermo: B470, B463, B432
 
 ⚙️ Motore: resta com'è
