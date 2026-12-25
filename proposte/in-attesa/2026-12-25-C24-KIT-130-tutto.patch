@@ -1773,6 +1773,23 @@ index bd873966..eac61feb 100644
      except (OSError, subprocess.SubprocessError):
          return ''
      return uscita.stdout if uscita.returncode == 0 else ''
+diff --git a/tools/giro-momento-arrivo.py b/tools/giro-momento-arrivo.py
+index 1f4ae3c4..8f6d6261 100644
+--- a/tools/giro-momento-arrivo.py
++++ b/tools/giro-momento-arrivo.py
+@@ -26,7 +26,12 @@ PRIMO, T0, ASPETTA_MAX = 900, 1_800_000_000, 90
+ PROVA, PROVE = 'tools/test-installa-kit.py', ('tools/test-installa-kit.py', 'tools/test-scarica-kit.py', TETTI)
+ VERDE, ROSSA = "print('ok')\n", "print('ok   il titolo\\nERR  manca il bordo\\nERRORI: 1')\nraise SystemExit(1)\n"
+ # Parte, lo dice, e finisce quando la scena scrive l'esito: così «mentre girano le prove» non dipende dal computer.
++# Un secondo aggiornamento nella stessa cartella le trova già partite e senza esito: lo dice subito, non aspetta (C24-d: aspettava 90 s a vuoto,
++# due volte col rilancio delle rosse, e il giro intero fermava la prova come bloccata).
+ FERMA = f"""import os, time
++if os.path.exists('.git/prova-partita') and not os.path.exists('.git/prova-esito'):
++    print('ERR  due aggiornamenti insieme')
++    raise SystemExit(1)
+ open('.git/prova-partita', 'w').close()
+ fine = time.monotonic() + {ASPETTA_MAX}
+ while not os.path.exists('.git/prova-esito') and time.monotonic() < fine:
 diff --git a/tools/giro-momento-domande.py b/tools/giro-momento-domande.py
 index 2d92e3e2..0762fc7d 100644
 --- a/tools/giro-momento-domande.py
@@ -3528,6 +3545,19 @@ index d7d40958..00000000
 -        CASI = [c for c in CASI if c[4][0] not in ACCESI]
 -    m.lancia(CASI)
 -m.fine('giro-pannello')
+diff --git a/tools/test-giro-salvataggio.py b/tools/test-giro-salvataggio.py
+index e3f382e9..dcba78e0 100644
+--- a/tools/test-giro-salvataggio.py
++++ b/tools/test-giro-salvataggio.py
+@@ -9,7 +9,7 @@ m = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(m)
+ SALVA, storto, senza = m.giro.MOMENTI['salvataggio'], m.hook_storto, m.senza
+ # Guasti veri trovati dal giro il 23/12, con la correzione che aspetta il sì di Mario: quando entra, questa riga si svuota.
+-APERTI = ('chiavi nel commit',)  # B448 = 1: fuori dal Kit 125, aspetta in proposte/in-attesa/2026-12-23-C24-chiavi-al-commit
++APERTI = ()  # «chiavi nel commit» chiuso col Kit 130 (B448, chiavi-guardia)
+ TUTTI = ('a metà risposta', 'due file di fila', 'commit e push', 'push rifiutato', 'due computer', 'senza rete', 'GitHub rifiuta',
+          'file di chiavi', 'chiavi nel commit', 'computer perso', 'file del lavoro')
+ CASI = [
 diff --git a/tools/test-kit-aggiorna.py b/tools/test-kit-aggiorna.py
 index 5f94a158..6b2350be 100644
 --- a/tools/test-kit-aggiorna.py
