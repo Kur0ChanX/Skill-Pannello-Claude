@@ -183,6 +183,9 @@ def main(ev):
         accendimi()
     novita, frase = prendi(5 if ev == 'SessionStart' else 2)
     dire = [frase]
+    if kit() and '.kit-ynoy/corrente/' not in leggi(IMPOSTAZIONI):   # impostazioni azzerate da fuori: rimetto i controlli
+        python(os.path.join(COR, 'attiva.py'), 'accendi')
+        nota('controlli rimessi: le impostazioni non li avevano più')
     if kit():
         r = python(os.path.join(COR, 'attiva.py'), 'evento', ev, 'primo' if primo else 'dopo', 'nuovo' if novita else 'uguale',
                    input=ingresso, tempo=EVENTI[ev] - 5)
@@ -206,3 +209,5 @@ if __name__ == '__main__':
         nota('GUASTO DEL GUSCIO', type(guasto).__name__, guasto)
         if sys.argv[1:] == ['installa']:
             print('Guscio del kit: guasto', type(guasto).__name__, guasto)
+        elif sys.argv[1:] == ['SessionStart'] and not kit():      # mai in silenzio senza kit
+            print(json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': SENZA}}, ensure_ascii=False))

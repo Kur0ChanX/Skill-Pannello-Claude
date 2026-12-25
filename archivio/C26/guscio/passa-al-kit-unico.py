@@ -9,7 +9,7 @@ Cosa cambia: via le copie del kit identiche a quelle installate; restano i file 
 usati dai lavori automatici di .github/workflows; dalle impostazioni via i controlli del kit (li porta il kit unico), restano
 quelli del progetto; entrano `.claude/kit-unico.json` (il segnale) e tre righe che accendono il guscio e la guardia.
 Uscite: 0 fatto (o si può fare) · 1 non si può, e dice perché · niente a metà: si controlla tutto prima di toccare."""
-import hashlib, json, os, re, subprocess, sys, time
+import ast, hashlib, json, os, re, subprocess, sys, time
 
 SEGNALE, GUSCIO, INSTALLATO = '.claude/kit-unico.json', '.claude/kit/guscio.py', 'docs/kit-progetto/INSTALLATO.txt'
 IMPOSTAZIONI = '.claude/settings.json'
@@ -35,10 +35,41 @@ def fermo(perche):
 
 
 def rete():
-    """Le righe del progetto: accendono il guscio dove l'ambiente non lo ha già."""
+    """Le righe del progetto: accendono il guscio dove le impostazioni dell'utente non lo hanno (o non lo hanno più)."""
     return {ev: {'type': 'command', 'timeout': t, 'command':
-                 f'[ -f "$HOME/.kit-ynoy/guscio.py" ] || python3 -I "$CLAUDE_PROJECT_DIR/{GUSCIO}" {ev} 2>/dev/null || true'}
+                 f'grep -qs kit-ynoy/guscio.py "$HOME/.claude/settings.json" || python3 -I "$CLAUDE_PROJECT_DIR/{GUSCIO}" {ev} 2>/dev/null || true'}
             for ev, t in (('SessionStart', 60), ('UserPromptSubmit', 30))}
+
+
+CODICE = ('.js', '.mjs', '.cjs', '.ts', '.tsx', '.py', '.sh', '.json', '.yml', '.yaml', '.toml')
+
+
+def servono(kit, tracciati):
+    """I file del kit che servono dove il kit unico non c'è (GitHub, il PC delle prove): quelli nominati dai lavori automatici o
+    dal codice del progetto, e i pezzi che quelli caricano. Uno di troppo non fa danno: resta una copia vera, tenuta pari."""
+    nomi = {os.path.basename(p): p for p in kit}
+    testi = []
+    for p in tracciati - set(kit):
+        if p.endswith(CODICE) and not p.startswith(('.claude/', 'docs/', 'archivio/')) and os.path.isfile(p) and os.path.getsize(p) < 1_000_000:
+            testi.append(leggi(p))
+    parole = set(re.findall(r'[\w-]+\.\w+', '\n'.join(testi)))
+    trovati, coda = set(), [p for n, p in nomi.items() if n in parole]
+    while coda:
+        p = coda.pop()
+        if p in trovati:
+            continue
+        trovati.add(p)
+        if p.endswith('.py'):
+            try:
+                albero = ast.parse(leggi(p))
+            except SyntaxError:
+                continue
+            for n in ast.walk(albero):
+                pezzi = ([os.path.basename(n.value)] if isinstance(n, ast.Constant) and isinstance(n.value, str) and ' ' not in n.value else
+                         [a.name + '.py' for a in n.names] if isinstance(n, ast.Import) else
+                         [(n.module or '') + '.py'] if isinstance(n, ast.ImportFrom) else [])
+                coda += [nomi[x] for x in pezzi if x in nomi]
+    return trovati
 
 
 def main(prova):
@@ -62,15 +93,15 @@ def main(prova):
         if not os.path.isfile(os.path.join(casa, 'corrente', 'attiva.py')):
             fermo('il contenitore unico non risponde: riprova più tardi, non ho toccato niente')
 
-    lavori = ' '.join(leggi(os.path.join(d, f)) for d, _, ff in os.walk('.github/workflows') for f in ff)
     tracciati = set((git('ls-files') or '').split('\n'))
+    lavori = servono([p for p in installati if p in tracciati and not p.startswith(('.github/', 'docs/'))], tracciati)
     via, suoi, notte = [], [], []
     for p, h in sorted(installati.items()):
         if p not in tracciati or p in (GUSCIO, '.mcp.json', IMPOSTAZIONI, 'CLAUDE.md') or p.startswith('.github/'):
             continue
         with open(p, 'rb') as f:
             uguale = hashlib.sha256(f.read()).hexdigest()[:16] == h
-        (notte if p in lavori else via if uguale else suoi).append(p)
+        (suoi if not uguale else notte if p in lavori else via).append(p)
     if INSTALLATO in tracciati:
         via.append(INSTALLATO)
     if not via:
@@ -101,7 +132,7 @@ def main(prova):
     if suoi:
         print(f'Restano {len(suoi)} file con righe del progetto (vincono loro, non si aggiornano più da soli): ' + ', '.join(suoi))
     if notte:
-        print(f'Restano veri {len(notte)} file usati dai lavori automatici su GitHub (il guscio li tiene pari al kit): ' + ', '.join(notte))
+        print(f'Restano veri {len(notte)} file usati su GitHub o dal codice del progetto (il guscio li tiene pari al kit): ' + ', '.join(notte))
     if prova:
         print('Prova: non ho toccato niente.')
         return 0

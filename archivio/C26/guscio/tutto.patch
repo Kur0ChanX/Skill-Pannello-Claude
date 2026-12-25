@@ -13,10 +13,10 @@ index b01b45ec..bb375713 100644
          if not os.path.exists(mk):
 diff --git a/.claude/kit/guscio.py b/.claude/kit/guscio.py
 new file mode 100644
-index 00000000..f1971dfc
+index 00000000..b4389711
 --- /dev/null
 +++ b/.claude/kit/guscio.py
-@@ -0,0 +1,208 @@
+@@ -0,0 +1,213 @@
 +#!/usr/bin/env python3
 +"""Guscio del Kit Ynoy (C26, Mario 25/12: «un contenitore dove tutti leggono»). L'UNICO pezzo che si incolla
 +nello script d'avvio di un ambiente (o sta in un progetto come rete, `.claude/kit/guscio.py`): piccolo e stabile.
@@ -202,6 +202,9 @@ index 00000000..f1971dfc
 +        accendimi()
 +    novita, frase = prendi(5 if ev == 'SessionStart' else 2)
 +    dire = [frase]
++    if kit() and '.kit-ynoy/corrente/' not in leggi(IMPOSTAZIONI):   # impostazioni azzerate da fuori: rimetto i controlli
++        python(os.path.join(COR, 'attiva.py'), 'accendi')
++        nota('controlli rimessi: le impostazioni non li avevano più')
 +    if kit():
 +        r = python(os.path.join(COR, 'attiva.py'), 'evento', ev, 'primo' if primo else 'dopo', 'nuovo' if novita else 'uguale',
 +                   input=ingresso, tempo=EVENTI[ev] - 5)
@@ -225,6 +228,8 @@ index 00000000..f1971dfc
 +        nota('GUASTO DEL GUSCIO', type(guasto).__name__, guasto)
 +        if sys.argv[1:] == ['installa']:
 +            print('Guscio del kit: guasto', type(guasto).__name__, guasto)
++        elif sys.argv[1:] == ['SessionStart'] and not kit():      # mai in silenzio senza kit
++            print(json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': SENZA}}, ensure_ascii=False))
 diff --git a/.github/workflows/manda-kit.yml b/.github/workflows/manda-kit.yml
 index ef0556b4..64130aac 100644
 --- a/.github/workflows/manda-kit.yml
@@ -268,10 +273,10 @@ index de53e0d6..8c3b9406 100644
 +tools/test-guscio.py
 diff --git a/casa/guscio/attiva.py b/casa/guscio/attiva.py
 new file mode 100644
-index 00000000..383452f7
+index 00000000..30a7a0a2
 --- /dev/null
 +++ b/casa/guscio/attiva.py
-@@ -0,0 +1,264 @@
+@@ -0,0 +1,320 @@
 +#!/usr/bin/env python3
 +"""La parte del kit unico che viaggia CON il kit (C26): la lancia `guscio.py`, mai a mano.
 +
@@ -283,7 +288,7 @@ index 00000000..383452f7
 +controlli dell'utente si fanno da parte e il progetto lavora con le sue copie, come prima. Tornare indietro = togliere
 +il segnale. In un progetto pronto i file del kit sono collegamenti a ~/.kit-ynoy/corrente, nascosti a git
 +(`.git/info/exclude`): percorsi uguali a sempre, niente da installare, niente da salvare."""
-+import json, os, re, subprocess, sys
++import hashlib, json, os, re, subprocess, sys, tempfile, time
 +
 +KIT = os.path.dirname(os.path.abspath(__file__))
 +UTENTE = os.path.join(os.path.expanduser('~'), '.claude')
@@ -293,6 +298,9 @@ index 00000000..383452f7
 +# le regole sono una COPIA vera, non un collegamento: Claude Code non carica da solo un file che sta fuori dal progetto
 +# (memory.md, «external import»: vuole un sì a mano). Il CLAUDE.md del progetto le importa con «@» come sempre
 +REGOLE = 'docs/kit-progetto/REGOLE.md'
++# anche gli strumenti in JavaScript sono copie: Node segue il collegamento fino al file vero, da lì non trova le librerie del
++# progetto, e `import.meta.url === argv[1]` diventa falso (allineamenti.mjs usciva «0» senza misurare niente, 26/12)
++A_COPIA = re.compile(re.escape(REGOLE) + r'$|.*\.(mjs|cjs|js)$')
 +INIZIO, FINE = '# kit unico: inizio (lo scrive attiva.py)', '# kit unico: fine'
 +MIO = '.kit-ynoy/corrente/'
 +
@@ -339,7 +347,6 @@ index 00000000..383452f7
 +                    if not os.path.isfile(os.path.join(KIT, f)):
 +                        guai.append(f'{ev}: manca {f}')
 +    if not guai:
-+        import tempfile
 +        with tempfile.TemporaryDirectory() as finto:
 +            for comando, atteso in (('git push --force', True), ('ls', False)):
 +                r = subprocess.run([sys.executable, os.path.join(KIT, '.claude/hooks/guardia.py')], capture_output=True, text=True,
@@ -385,9 +392,11 @@ index 00000000..383452f7
 +    # gli aiutanti si copiano qui: nel progetto, come collegamenti, Claude Code non li vede (provato il 25/12)
 +    da = os.path.join(KIT, '.claude/agents')
 +    aiutanti = sorted(os.listdir(da)) if os.path.isdir(da) else []
-+    for n in aiutanti:
++    miei = messe.get('aiutanti', [])
++    aiutanti = [n for n in aiutanti if n in miei or leggi(os.path.join(UTENTE, 'agents', n), None) in (None, leggi(os.path.join(da, n)))]
++    for n in aiutanti:                                   # uno dell'utente con lo stesso nome resta il suo
 +        scrivi(os.path.join(UTENTE, 'agents', n), leggi(os.path.join(da, n)))
-+    for n in set(messe.get('aiutanti', [])) - set(aiutanti):
++    for n in set(miei) - set(aiutanti):
 +        if os.path.exists(os.path.join(UTENTE, 'agents', n)):
 +            os.unlink(os.path.join(UTENTE, 'agents', n))
 +    scrivi(ricordo, json.dumps({'deny': mie, 'altre': altre, 'aiutanti': aiutanti}, ensure_ascii=False))
@@ -409,30 +418,66 @@ index 00000000..383452f7
 +    return os.path.islink(p) and '/' + MIO in os.readlink(p)
 +
 +
-+def collega(progetto):
-+    """→ percorsi che il progetto tiene per conto suo (file veri con lo stesso nome): vincono loro."""
++def salvate(progetto, elenco):
++    """Le copie che il progetto ha salvato in git: sono sue."""
++    return set(git(progetto, 'ls-files', '--', *[c for c in elenco if A_COPIA.match(c)]).split('\n'))
++
++
++def toccato(p):
++    """I file del kit hanno la data a zero: una data vera vuol dire che qualcuno lo ha cambiato."""
++    try:
++        return os.stat(p).st_mtime > 1
++    except OSError:
++        return False
++
++
++def cambiati(progetto, messi):
++    """File del kit cambiati in questa chat (non ancora detti): la modifica non finisce in git e sparisce al kit dopo."""
++    impronte = dict(reversed(r.split('  ')[1:]) for r in leggi(os.path.join(KIT, 'docs/kit-progetto/INSTALLATO.txt')).splitlines())
++    ricordo = os.path.join(CASA, 'cambiati.json')
++    detti = json.loads(leggi(ricordo) or '{}')
++    ora = {}
++    for c in messi:
++        p = os.path.join(progetto if A_COPIA.match(c) else COR, c)
++        if c in impronte and toccato(p):
++            with open(p, 'rb') as f:
++                h = hashlib.sha256(f.read()).hexdigest()[:16]
++            if h != impronte[c]:
++                ora[p] = h
++    nuovi = [os.path.relpath(p, progetto if p.startswith(progetto + os.sep) else COR) for p, h in ora.items() if p not in detti]
++    if nuovi:
++        scrivi(ricordo, json.dumps({**detti, **ora}))
++    return nuovi
++
++
++def collega(progetto, nuovo=False):
++    """→ (percorsi che il progetto tiene per conto suo, percorsi del kit). Con lo stesso nome vince il file del progetto."""
 +    esclusi = git(progetto, 'rev-parse', '--git-path', 'info/exclude')
 +    if not esclusi:
-+        return []
++        return [], []
 +    esclusi = os.path.join(progetto, esclusi)
 +    elenco, suoi, messi = dati('collegamenti.json'), [], []
 +    testo = leggi(esclusi)
 +    blocco = re.compile(re.escape(INIZIO) + r'\n(.*?)' + re.escape(FINE) + r'\n?', re.S)
 +    vecchi = [x[1:] for x in (blocco.search(testo).group(1).split('\n') if blocco.search(testo) else []) if x.startswith('/')]
++    sue = salvate(progetto, set(elenco) | set(vecchi))
++    copia_mia = lambda c: bool(A_COPIA.match(c)) and c in vecchi and c not in sue
 +    # prima li nascondo a git, poi li creo: un salvataggio che parte in mezzo non li vede mai
 +    for c in elenco:
 +        p = os.path.join(progetto, c)
-+        (messi if mio(p) or not os.path.lexists(p) or c == REGOLE and c in vecchi else suoi).append(c)
-+    nuovo = INIZIO + '\n' + ''.join(f'/{c}\n' for c in messi) + '__pycache__/\n' + FINE + '\n'
++        (messi if mio(p) or not os.path.lexists(p) or copia_mia(c) else suoi).append(c)
++    blocco_nuovo = INIZIO + '\n' + ''.join(f'/{c}\n' for c in messi) + '__pycache__/\n' + FINE + '\n'
 +    resto = blocco.sub('', testo)
-+    scrivi(esclusi, resto + ('' if not resto or resto.endswith('\n') else '\n') + nuovo)
++    scrivi(esclusi, resto + ('' if not resto or resto.endswith('\n') else '\n') + blocco_nuovo)
 +    for c in vecchi:
-+        if c not in messi and mio(os.path.join(progetto, c)):
-+            os.unlink(os.path.join(progetto, c))
++        p = os.path.join(progetto, c)
++        if c not in messi and (mio(p) or copia_mia(c) and os.path.isfile(p)):
++            os.unlink(p)
 +    for c in messi:
 +        p, meta = os.path.join(progetto, c), os.path.join(COR, c)
-+        if c == REGOLE:
-+            scrivi(p, leggi(meta))
++        if A_COPIA.match(c):
++            if (nuovo or not toccato(p)) and scrivi(p, leggi(meta)):
++                os.utime(p, (0, 0))
 +            continue
 +        if mio(p) and os.readlink(p) == meta:
 +            continue
@@ -440,7 +485,7 @@ index 00000000..383452f7
 +        t = f'{p}.{os.getpid()}.nuovo'
 +        os.symlink(meta, t)
 +        os.replace(t, p)
-+    return suoi
++    return suoi, messi
 +
 +
 +def aggiorna_veri(progetto, file):
@@ -463,9 +508,12 @@ index 00000000..383452f7
 +        return
 +    a, b = testo.split(INIZIO, 1)
 +    dentro, dopo = b.split(FINE, 1)
-+    for c in dentro.split('\n'):
-+        if c.startswith('/') and (mio(os.path.join(progetto, c[1:])) or c[1:] == REGOLE and not git(progetto, 'ls-files', REGOLE)):
-+            os.unlink(os.path.join(progetto, c[1:]))
++    messi = [c[1:] for c in dentro.split('\n') if c.startswith('/')]
++    sue = salvate(progetto, messi)
++    for c in messi:
++        p = os.path.join(progetto, c)
++        if mio(p) or A_COPIA.match(c) and c not in sue and os.path.isfile(p):
++            os.unlink(p)
 +    scrivi(os.path.join(progetto, esclusi), a + dopo.lstrip('\n'))
 +
 +
@@ -475,24 +523,32 @@ index 00000000..383452f7
 +        origine = json.loads(ingresso or '{}').get('source', 'startup')
 +    except ValueError:
 +        origine = 'startup'
-+    fuori = []
++    # tutti insieme, come fa Claude Code: in fila, in un progetto grande, supererebbero il tempo del guscio e si perderebbe tutto
++    fuori, partiti, inizio = [], [], time.time()
 +    for g in dati('impostazioni.json')['hooks'].get('SessionStart', []):
 +        if g.get('matcher') and not re.fullmatch(g['matcher'], origine):
 +            continue
 +        for h in g['hooks']:
++            dentro, uscita = tempfile.TemporaryFile('w+'), tempfile.TemporaryFile('w+', errors='replace')
++            dentro.write(ingresso)
++            dentro.seek(0)
++            partiti.append((h, uscita, subprocess.Popen(h['command'], shell=True, stdin=dentro, stdout=uscita, stderr=subprocess.DEVNULL)))
++    for h, uscita, p in partiti:
++        try:
++            p.wait(max(0.1, inizio + min(h.get('timeout', 20), 40) - time.time()))
++        except subprocess.TimeoutExpired:
++            p.kill()
++            fuori.append('⚠️ Un controllo d\'avvio non ha finito in tempo: ' + h['command'][-60:])
++            continue
++        uscita.seek(0)
++        testo = uscita.read().strip()
++        if testo.startswith('{'):
 +            try:
-+                r = subprocess.run(h['command'], shell=True, input=ingresso, capture_output=True, text=True, timeout=min(h.get('timeout', 20), 40))
-+            except subprocess.TimeoutExpired:
-+                fuori.append('⚠️ Un controllo d\'avvio non ha finito in tempo: ' + h['command'][-60:])
-+                continue
-+            testo = r.stdout.strip()
-+            if testo.startswith('{'):
-+                try:
-+                    testo = json.loads(testo).get('hookSpecificOutput', {}).get('additionalContext', '')
-+                except ValueError:
-+                    pass
-+            if testo:
-+                fuori.append(testo)
++                testo = json.loads(testo).get('hookSpecificOutput', {}).get('additionalContext', '')
++            except ValueError:
++                pass
++        if testo:
++            fuori.append(testo)
 +    return fuori
 +
 +
@@ -513,8 +569,13 @@ index 00000000..383452f7
 +        return 0
 +    regole = os.path.join(progetto, REGOLE)
 +    cerano = os.path.exists(regole)
-+    suoi = collega(progetto)
++    suoi, messi = collega(progetto, nuovo == 'nuovo')
 +    dire = []
++    mie = cambiati(progetto, messi)
++    if mie:
++        dire.append(f'Hai cambiato {len(mie)} file del kit ({", ".join(mie[:5])}): non finisce in git e al prossimo kit sparisce. Solo per questo '
++                    'progetto → fanne un file suo: `cp --remove-destination "$(readlink -f FILE)" FILE` se è un collegamento, poi `git add -f FILE`. '
++                    'Per tutti → proposta per il kit (skill chat-parallela).')
 +    if ev == 'SessionStart':
 +        notte = json.loads(leggi(os.path.join(progetto, SEGNALE)) or '{}').get('restano', [])
 +        nuovi = aggiorna_veri(progetto, [c for c in suoi if c in notte])
@@ -709,6 +770,19 @@ index e536eb61..238ed312 100644
  VIETATI = ('archivio/', 'proposte/', 'sessioni/', '.git/', '.github/', 'docs/')
  DOCS_DEL_KIT = ('docs/PREFERENZE-CLAUDE.md',)  # l'unico file di docs/ fuori da kit-progetto che viaggia
  FERMO = ('.claude/settings.json', '.claude/settings.local.json', 'CLAUDE.md', NOMI)
+diff --git a/tools/giri-fermi.py b/tools/giri-fermi.py
+index 667c4d41..63b20403 100644
+--- a/tools/giri-fermi.py
++++ b/tools/giri-fermi.py
+@@ -391,7 +391,7 @@ def in_rete(attesi, adesso, tutti=False):
+ def strumento_pc(radice=None):
+     """C511 p.23: lo strumento che sa com'è la macchina di casa, da `.claude/progetto.json` «pc_dei_giri» (percorso dentro
+     il progetto, es. "tools/giro-partito.py"). Senza impostazione, file rotto o percorso fuori dal progetto: None."""
+-    radice = pathlib.Path(radice or pathlib.Path(__file__).resolve().parent.parent).resolve()
++    radice = pathlib.Path(radice or pathlib.Path(__file__).absolute().parent.parent).resolve()
+     try:
+         nome = json.loads((radice / '.claude' / 'progetto.json').read_text(encoding='utf-8')).get('pc_dei_giri')
+     except (OSError, ValueError, AttributeError):
 diff --git a/tools/installa-kit.py b/tools/installa-kit.py
 index 94f0bb3a..091cc004 100644
 --- a/tools/installa-kit.py
@@ -738,10 +812,10 @@ index f6abefc0..c1102b98 100644
  # Uguali ai NOMI di .claude/hooks/kit-aggiorna.py (la prova lo controlla).
 diff --git a/tools/passa-al-kit-unico.py b/tools/passa-al-kit-unico.py
 new file mode 100644
-index 00000000..751e8678
+index 00000000..b375d415
 --- /dev/null
 +++ b/tools/passa-al-kit-unico.py
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,156 @@
 +#!/usr/bin/env python3
 +"""Fa passare QUESTO progetto al kit unico (C26): da qui in poi niente più copie del kit nel progetto, niente da installare.
 +
@@ -753,7 +827,7 @@ index 00000000..751e8678
 +usati dai lavori automatici di .github/workflows; dalle impostazioni via i controlli del kit (li porta il kit unico), restano
 +quelli del progetto; entrano `.claude/kit-unico.json` (il segnale) e tre righe che accendono il guscio e la guardia.
 +Uscite: 0 fatto (o si può fare) · 1 non si può, e dice perché · niente a metà: si controlla tutto prima di toccare."""
-+import hashlib, json, os, re, subprocess, sys, time
++import ast, hashlib, json, os, re, subprocess, sys, time
 +
 +SEGNALE, GUSCIO, INSTALLATO = '.claude/kit-unico.json', '.claude/kit/guscio.py', 'docs/kit-progetto/INSTALLATO.txt'
 +IMPOSTAZIONI = '.claude/settings.json'
@@ -779,10 +853,41 @@ index 00000000..751e8678
 +
 +
 +def rete():
-+    """Le righe del progetto: accendono il guscio dove l'ambiente non lo ha già."""
++    """Le righe del progetto: accendono il guscio dove le impostazioni dell'utente non lo hanno (o non lo hanno più)."""
 +    return {ev: {'type': 'command', 'timeout': t, 'command':
-+                 f'[ -f "$HOME/.kit-ynoy/guscio.py" ] || python3 -I "$CLAUDE_PROJECT_DIR/{GUSCIO}" {ev} 2>/dev/null || true'}
++                 f'grep -qs kit-ynoy/guscio.py "$HOME/.claude/settings.json" || python3 -I "$CLAUDE_PROJECT_DIR/{GUSCIO}" {ev} 2>/dev/null || true'}
 +            for ev, t in (('SessionStart', 60), ('UserPromptSubmit', 30))}
++
++
++CODICE = ('.js', '.mjs', '.cjs', '.ts', '.tsx', '.py', '.sh', '.json', '.yml', '.yaml', '.toml')
++
++
++def servono(kit, tracciati):
++    """I file del kit che servono dove il kit unico non c'è (GitHub, il PC delle prove): quelli nominati dai lavori automatici o
++    dal codice del progetto, e i pezzi che quelli caricano. Uno di troppo non fa danno: resta una copia vera, tenuta pari."""
++    nomi = {os.path.basename(p): p for p in kit}
++    testi = []
++    for p in tracciati - set(kit):
++        if p.endswith(CODICE) and not p.startswith(('.claude/', 'docs/', 'archivio/')) and os.path.isfile(p) and os.path.getsize(p) < 1_000_000:
++            testi.append(leggi(p))
++    parole = set(re.findall(r'[\w-]+\.\w+', '\n'.join(testi)))
++    trovati, coda = set(), [p for n, p in nomi.items() if n in parole]
++    while coda:
++        p = coda.pop()
++        if p in trovati:
++            continue
++        trovati.add(p)
++        if p.endswith('.py'):
++            try:
++                albero = ast.parse(leggi(p))
++            except SyntaxError:
++                continue
++            for n in ast.walk(albero):
++                pezzi = ([os.path.basename(n.value)] if isinstance(n, ast.Constant) and isinstance(n.value, str) and ' ' not in n.value else
++                         [a.name + '.py' for a in n.names] if isinstance(n, ast.Import) else
++                         [(n.module or '') + '.py'] if isinstance(n, ast.ImportFrom) else [])
++                coda += [nomi[x] for x in pezzi if x in nomi]
++    return trovati
 +
 +
 +def main(prova):
@@ -806,15 +911,15 @@ index 00000000..751e8678
 +        if not os.path.isfile(os.path.join(casa, 'corrente', 'attiva.py')):
 +            fermo('il contenitore unico non risponde: riprova più tardi, non ho toccato niente')
 +
-+    lavori = ' '.join(leggi(os.path.join(d, f)) for d, _, ff in os.walk('.github/workflows') for f in ff)
 +    tracciati = set((git('ls-files') or '').split('\n'))
++    lavori = servono([p for p in installati if p in tracciati and not p.startswith(('.github/', 'docs/'))], tracciati)
 +    via, suoi, notte = [], [], []
 +    for p, h in sorted(installati.items()):
 +        if p not in tracciati or p in (GUSCIO, '.mcp.json', IMPOSTAZIONI, 'CLAUDE.md') or p.startswith('.github/'):
 +            continue
 +        with open(p, 'rb') as f:
 +            uguale = hashlib.sha256(f.read()).hexdigest()[:16] == h
-+        (notte if p in lavori else via if uguale else suoi).append(p)
++        (suoi if not uguale else notte if p in lavori else via).append(p)
 +    if INSTALLATO in tracciati:
 +        via.append(INSTALLATO)
 +    if not via:
@@ -845,7 +950,7 @@ index 00000000..751e8678
 +    if suoi:
 +        print(f'Restano {len(suoi)} file con righe del progetto (vincono loro, non si aggiornano più da soli): ' + ', '.join(suoi))
 +    if notte:
-+        print(f'Restano veri {len(notte)} file usati dai lavori automatici su GitHub (il guscio li tiene pari al kit): ' + ', '.join(notte))
++        print(f'Restano veri {len(notte)} file usati su GitHub o dal codice del progetto (il guscio li tiene pari al kit): ' + ', '.join(notte))
 +    if prova:
 +        print('Prova: non ho toccato niente.')
 +        return 0
@@ -903,10 +1008,10 @@ index 78824ae5..08fa4ce9 100644
  for p in KIT + SERVONO + LISTE + ("casa/modelli/valori-finti.json",):
 diff --git a/tools/test-guscio.py b/tools/test-guscio.py
 new file mode 100644
-index 00000000..697fe550
+index 00000000..700d2215
 --- /dev/null
 +++ b/tools/test-guscio.py
-@@ -0,0 +1,389 @@
+@@ -0,0 +1,453 @@
 +#!/usr/bin/env python3
 +"""Prova del kit unico (C26): guscio.py, attiva.py, impacchetta.py con una casa, un progetto e una fonte finti, e i casi
 +brutti: kit rotto, impronta sbagliata, senza rete, fonte muta, due avvii insieme, progetto non pronto, ritorno indietro.
@@ -964,9 +1069,11 @@ index 00000000..697fe550
 +    shutil.copy(f'{RADICE}/{f}', f'{CASA}/{f}')
 +GUARDIA = ('import json,sys\nc=json.load(sys.stdin)["tool_input"]["command"]\nif "--force" in c:\n print(json.dumps({"hookSpecificOutput":'
 +           '{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"no"}}))\n')
-+REGOLE, SKILL = 'docs/kit-progetto/REGOLE.md', '.claude/skills/prova/SKILL.md'
++REGOLE, SKILL, MISURA = 'docs/kit-progetto/REGOLE.md', '.claude/skills/prova/SKILL.md', 'tools/misura.mjs'
++MISURO = "import { pathToFileURL } from 'node:url';\nif (import.meta.url === pathToFileURL(process.argv[1]).href) console.log('misuro');\n"
 +BASE = {'.claude/hooks/guardia.py': GUARDIA, '.claude/hooks/saluto.py': 'print("saluto uno")\n', 'tools/arnese.py': 'print("arnese uno")\n',
 +        '.claude/agents/aiuto.md': '---\nname: aiuto\ndescription: aiuto\n---\n', SKILL: '---\nname: prova\ndescription: prova\n---\n', REGOLE: 'regole uno\n',
++        MISURA: MISURO,
 +        'docs/kit-progetto/VERSIONE': 'Kit 1 · 25/12/2026\n', '.mcp.json': '{}\n', 'tools/test-arnese.py': 'pass\n'}
 +GUSCIO_CASA = CASA + '/.claude/kit/guscio.py'
 +
@@ -1057,12 +1164,20 @@ index 00000000..697fe550
 +def lancia(casa, prog, ev, ingresso):
 +    """I comandi della tabella dell'utente, come li lancerebbe Claude Code."""
 +    fuori = ''
-+    for g in tab(casa)['hooks'].get(ev, []):
++    for g in tab(casa).get('hooks', {}).get(ev, []):
 +        for h in g['hooks']:
 +            if 'guscio.py' not in h['command']:
 +                r = subprocess.run(h['command'], shell=True, input=json.dumps(ingresso), capture_output=True, text=True, env=ambiente(casa, prog))
 +                fuori += r.stdout + r.stderr
 +    return fuori
++
++
++def carica_passa():
++    import importlib.util
++    s = importlib.util.spec_from_file_location('passa', RADICE + '/tools/passa-al-kit-unico.py')
++    m = importlib.util.module_from_spec(s)
++    s.loader.exec_module(m)
++    return m
 +
 +
 +def nega(casa, prog, comando='esempio --force'):
@@ -1096,6 +1211,9 @@ index 00000000..697fe550
 +    guscio(H, P, 'SessionStart')
 +    ok('pronto: strumenti e guide ci sono', leggi(P + '/tools/arnese.py') == BASE['tools/arnese.py'] and os.path.exists(f'{P}/{SKILL}'))
 +    ok('pronto: le regole sono una copia vera, non un collegamento', leggi(f'{P}/{REGOLE}') == 'regole uno\n' and not os.path.islink(f'{P}/{REGOLE}'))
++    r = subprocess.run(['node', MISURA], capture_output=True, text=True, cwd=P).stdout if shutil.which('node') else 'misuro\n'
++    ok('pronto: gli strumenti in JavaScript sono copie vere (da un collegamento Node li fa uscire «0» senza lavorare)',
++       r == 'misuro\n' and not os.path.islink(f'{P}/{MISURA}'), r)
 +    ok('pronto: git non vede niente, nemmeno con «add -A»', pulito(P) and git(P, 'add', '-A').returncode == 0 and pulito(P))
 +    ok('aiutanti: nella cartella dell\'utente, non nel progetto', os.path.isfile(H + '/.claude/agents/aiuto.md') and not os.path.lexists(P + '/.claude/agents/aiuto.md'))
 +    ok('pronto: la guardia nega, un comando buono passa', nega(H, P) and not nega(H, P, 'ls'))
@@ -1180,6 +1298,44 @@ index 00000000..697fe550
 +       and not os.path.lexists(DUE + '/b/tools') and 'a/' + REGOLE in t and pulito(DUE + '/a'), t)
 +    ok('cartella senza progetti pronti: tutto si fa da parte', not nega(H, T + '/non-pronto'))
 +
++    # 8c. impostazioni dell'utente azzerate a chat aperta: alla prima occasione torna tutto
++    rete = [h['command'] for ev in ('UserPromptSubmit',) for h in [carica_passa().rete()[ev]]][0]
++    scrivi(Q + '/.claude/kit/guscio.py', leggi(GUSCIO_CASA))
++    muta = subprocess.run(rete, shell=True, input='{}', capture_output=True, text=True, env=ambiente(nuda, Q), cwd=Q)
++    scrivi(nuda + '/.claude/settings.json', '{}\n')
++    subprocess.run(rete, shell=True, input='{}', capture_output=True, text=True, env=ambiente(nuda, Q), cwd=Q)
++    ok('impostazioni azzerate: il guscio del progetto rimette i controlli, e quando ci sono sta zitto', muta.stdout == '' and nega(nuda, Q)
++       and quanti(nuda, '.kit-ynoy/guscio.py') == 2, (muta.stdout, tab(nuda)))
++    os.unlink(Q + '/.claude/kit/guscio.py')
++
++    # 8d. controlli d'avvio lenti: insieme, non in fila, e chi non finisce non si porta via gli altri
++    LENTI = progetto('lenti')
++    lento = {'type': 'command', 'command': 'python3 -I "$CLAUDE_PROJECT_DIR/.claude/hooks/lento.py"', 'timeout': 3}
++    t3 = json.loads(tabella(deny=('Bash(secondo*)',), extra=True))
++    t3['hooks']['SessionStart'] += [{'hooks': [lento, dict(lento), dict(lento)]}]
++    pubblica(5, {'.claude/hooks/lento.py': 'import time\ntime.sleep(8)\n'}, json.dumps(t3), canale='prova')
++    HL = T + '/hl'
++    scrivi(HL + '/.kit-ynoy/canale', 'prova\n')
++    t, secondi = guscio(HL, LENTI, 'SessionStart', quale=GUSCIO_CASA)
++    ok('controlli d\'avvio lenti: insieme, e quello svelto si sente lo stesso', 'saluto uno' in t and 'non ha finito' in t and secondi < 7, (t, secondi))
++    os.unlink(CASA + '/.claude/hooks/lento.py')
++    scrivi(CASA + '/casa/modelli/.claude/settings.json.modello', tabella(deny=('Bash(secondo*)',), extra=True))
++
++    # 8e. un file del kit cambiato in chat: la modifica qui vale fino al kit dopo, e lo si dice una volta
++    for f in ('tools/arnese.py', MISURA):
++        with open(f'{Q}/{f}', 'a', encoding='utf-8') as g:
++            g.write('// mia\n' if f == MISURA else '# mia\n')
++    t, _ = guscio(nuda, Q)
++    t2, _ = guscio(nuda, Q)
++    ok('file del kit cambiati in chat: lo dice una volta sola e non li tocca', 'tools/arnese.py' in t and MISURA in t and 'git add -f' in t and t2 == ''
++       and 'mia' in leggi(f'{Q}/{MISURA}') and 'mia' in leggi(Q + '/tools/arnese.py') and pulito(Q), (t, t2))
++
++    # 8f. un aiutante dell'utente con lo stesso nome non si copre
++    HA = T + '/ha'
++    scrivi(HA + '/.claude/agents/aiuto.md', 'mio\n')
++    installa(HA)
++    ok('aiutante dell\'utente con lo stesso nome: resta il suo', leggi(HA + '/.claude/agents/aiuto.md') == 'mio\n' and acceso(HA) == 5)
++
 +    # 9. file veri del progetto: vincono loro
 +    R = progetto('con-suo', copie=['tools/arnese.py'])
 +    t, _ = guscio(H, R, 'SessionStart')
@@ -1255,6 +1411,9 @@ index 00000000..697fe550
 +        assert os.path.isdir(V + '/tools'), r.stdout + r.stderr
 +        with open(V + '/tools/taglia-foto.py', 'a', encoding='utf-8') as f:
 +            f.write('# riga del progetto\n')
++        with open(V + '/tools/archivio-messaggi.py', 'a', encoding='utf-8') as f:
++            f.write('# riga del progetto in un file di notte\n')
++        scrivi(V + '/package.json', '{"scripts": {"misura": "node tools/allineamenti.mjs", "giri": "python3 tools/giri-fermi.py"}}\n')
 +        s = json.loads(leggi(V + '/.claude/settings.json'))
 +        s['hooks'].setdefault('Stop', []).append({'hooks': [{'type': 'command', 'command': 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/solo-mio.py"'}]})
 +        scrivi(V + '/.claude/settings.json', json.dumps(s, indent=2))
@@ -1279,6 +1438,16 @@ index 00000000..697fe550
 +        ok('passaggio: dei controlli del kit resta solo la guardia, identica a quella del kit unico', len(kit_dopo) == 1 and kit_dopo[0] in [h['command'] for g in tab(HV)['hooks']['PreToolUse'] for h in g['hooks']], kit_dopo)
 +        ok('passaggio: gli strumenti di sempre girano dal loro posto di sempre', os.path.islink(V + '/tools/lavoro.py')
 +           and 'uso:' in ''.join(map(str, subprocess.run([sys.executable, '-I', 'tools/lavoro.py'], capture_output=True, text=True, cwd=V).__dict__.values())))
++        CI = T + '/su-github'
++        git(T, 'clone', '-q', V, CI)
++        rotti = [(f, r.stderr[-200:]) for f in ('tools/pulisci-scorte.py', 'tools/archivio-messaggi.py', 'tools/giri-fermi.py') for r in [subprocess.run(
++            [sys.executable, '-I', f, '--help'], capture_output=True, text=True, cwd=CI, env={'PATH': os.environ['PATH'], 'HOME': T + '/niente'})]
++            if 'No such file' in r.stderr or 'ModuleNotFound' in r.stderr]
++        ok('su GitHub, senza kit unico: i file usati dai lavori e dal progetto ci sono e trovano i loro pezzi', not rotti
++           and os.path.isfile(CI + '/tools/allineamenti.mjs'), rotti)
++        restano = json.loads(leggi(V + '/.claude/kit-unico.json'))['restano']
++        ok('passaggio: un file di notte con righe del progetto è del progetto, non lo riscrivo', 'tools/archivio-messaggi.py' not in restano
++           and 'tools/allineamenti.mjs' in restano and len(restano) < 25, restano)
 +        ok('passaggio: la guardia vera nega', nega(HV, V, 'git push ' + '--force'))
 +        r = subprocess.run([sys.executable, '-I', 'tools/installa-kit.py'], capture_output=True, text=True, cwd=V)
 +        ok('dopo il passaggio l\'installatore di prima si rifiuta', r.returncode == 6 and pulito(V), r.stdout + r.stderr)

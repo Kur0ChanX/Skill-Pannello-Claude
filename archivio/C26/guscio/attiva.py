@@ -9,7 +9,7 @@ Un progetto è PRONTO quando ha `.claude/kit-unico.json` (salvato in git). Senza
 controlli dell'utente si fanno da parte e il progetto lavora con le sue copie, come prima. Tornare indietro = togliere
 il segnale. In un progetto pronto i file del kit sono collegamenti a ~/.kit-ynoy/corrente, nascosti a git
 (`.git/info/exclude`): percorsi uguali a sempre, niente da installare, niente da salvare."""
-import json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys, tempfile, time
 
 KIT = os.path.dirname(os.path.abspath(__file__))
 UTENTE = os.path.join(os.path.expanduser('~'), '.claude')
@@ -19,6 +19,9 @@ SEGNALE = '.claude/kit-unico.json'
 # le regole sono una COPIA vera, non un collegamento: Claude Code non carica da solo un file che sta fuori dal progetto
 # (memory.md, «external import»: vuole un sì a mano). Il CLAUDE.md del progetto le importa con «@» come sempre
 REGOLE = 'docs/kit-progetto/REGOLE.md'
+# anche gli strumenti in JavaScript sono copie: Node segue il collegamento fino al file vero, da lì non trova le librerie del
+# progetto, e `import.meta.url === argv[1]` diventa falso (allineamenti.mjs usciva «0» senza misurare niente, 26/12)
+A_COPIA = re.compile(re.escape(REGOLE) + r'$|.*\.(mjs|cjs|js)$')
 INIZIO, FINE = '# kit unico: inizio (lo scrive attiva.py)', '# kit unico: fine'
 MIO = '.kit-ynoy/corrente/'
 
@@ -65,7 +68,6 @@ def prova():
                     if not os.path.isfile(os.path.join(KIT, f)):
                         guai.append(f'{ev}: manca {f}')
     if not guai:
-        import tempfile
         with tempfile.TemporaryDirectory() as finto:
             for comando, atteso in (('git push --force', True), ('ls', False)):
                 r = subprocess.run([sys.executable, os.path.join(KIT, '.claude/hooks/guardia.py')], capture_output=True, text=True,
@@ -111,9 +113,11 @@ def accendi():
     # gli aiutanti si copiano qui: nel progetto, come collegamenti, Claude Code non li vede (provato il 25/12)
     da = os.path.join(KIT, '.claude/agents')
     aiutanti = sorted(os.listdir(da)) if os.path.isdir(da) else []
-    for n in aiutanti:
+    miei = messe.get('aiutanti', [])
+    aiutanti = [n for n in aiutanti if n in miei or leggi(os.path.join(UTENTE, 'agents', n), None) in (None, leggi(os.path.join(da, n)))]
+    for n in aiutanti:                                   # uno dell'utente con lo stesso nome resta il suo
         scrivi(os.path.join(UTENTE, 'agents', n), leggi(os.path.join(da, n)))
-    for n in set(messe.get('aiutanti', [])) - set(aiutanti):
+    for n in set(miei) - set(aiutanti):
         if os.path.exists(os.path.join(UTENTE, 'agents', n)):
             os.unlink(os.path.join(UTENTE, 'agents', n))
     scrivi(ricordo, json.dumps({'deny': mie, 'altre': altre, 'aiutanti': aiutanti}, ensure_ascii=False))
@@ -135,30 +139,66 @@ def mio(p):
     return os.path.islink(p) and '/' + MIO in os.readlink(p)
 
 
-def collega(progetto):
-    """→ percorsi che il progetto tiene per conto suo (file veri con lo stesso nome): vincono loro."""
+def salvate(progetto, elenco):
+    """Le copie che il progetto ha salvato in git: sono sue."""
+    return set(git(progetto, 'ls-files', '--', *[c for c in elenco if A_COPIA.match(c)]).split('\n'))
+
+
+def toccato(p):
+    """I file del kit hanno la data a zero: una data vera vuol dire che qualcuno lo ha cambiato."""
+    try:
+        return os.stat(p).st_mtime > 1
+    except OSError:
+        return False
+
+
+def cambiati(progetto, messi):
+    """File del kit cambiati in questa chat (non ancora detti): la modifica non finisce in git e sparisce al kit dopo."""
+    impronte = dict(reversed(r.split('  ')[1:]) for r in leggi(os.path.join(KIT, 'docs/kit-progetto/INSTALLATO.txt')).splitlines())
+    ricordo = os.path.join(CASA, 'cambiati.json')
+    detti = json.loads(leggi(ricordo) or '{}')
+    ora = {}
+    for c in messi:
+        p = os.path.join(progetto if A_COPIA.match(c) else COR, c)
+        if c in impronte and toccato(p):
+            with open(p, 'rb') as f:
+                h = hashlib.sha256(f.read()).hexdigest()[:16]
+            if h != impronte[c]:
+                ora[p] = h
+    nuovi = [os.path.relpath(p, progetto if p.startswith(progetto + os.sep) else COR) for p, h in ora.items() if p not in detti]
+    if nuovi:
+        scrivi(ricordo, json.dumps({**detti, **ora}))
+    return nuovi
+
+
+def collega(progetto, nuovo=False):
+    """→ (percorsi che il progetto tiene per conto suo, percorsi del kit). Con lo stesso nome vince il file del progetto."""
     esclusi = git(progetto, 'rev-parse', '--git-path', 'info/exclude')
     if not esclusi:
-        return []
+        return [], []
     esclusi = os.path.join(progetto, esclusi)
     elenco, suoi, messi = dati('collegamenti.json'), [], []
     testo = leggi(esclusi)
     blocco = re.compile(re.escape(INIZIO) + r'\n(.*?)' + re.escape(FINE) + r'\n?', re.S)
     vecchi = [x[1:] for x in (blocco.search(testo).group(1).split('\n') if blocco.search(testo) else []) if x.startswith('/')]
+    sue = salvate(progetto, set(elenco) | set(vecchi))
+    copia_mia = lambda c: bool(A_COPIA.match(c)) and c in vecchi and c not in sue
     # prima li nascondo a git, poi li creo: un salvataggio che parte in mezzo non li vede mai
     for c in elenco:
         p = os.path.join(progetto, c)
-        (messi if mio(p) or not os.path.lexists(p) or c == REGOLE and c in vecchi else suoi).append(c)
-    nuovo = INIZIO + '\n' + ''.join(f'/{c}\n' for c in messi) + '__pycache__/\n' + FINE + '\n'
+        (messi if mio(p) or not os.path.lexists(p) or copia_mia(c) else suoi).append(c)
+    blocco_nuovo = INIZIO + '\n' + ''.join(f'/{c}\n' for c in messi) + '__pycache__/\n' + FINE + '\n'
     resto = blocco.sub('', testo)
-    scrivi(esclusi, resto + ('' if not resto or resto.endswith('\n') else '\n') + nuovo)
+    scrivi(esclusi, resto + ('' if not resto or resto.endswith('\n') else '\n') + blocco_nuovo)
     for c in vecchi:
-        if c not in messi and mio(os.path.join(progetto, c)):
-            os.unlink(os.path.join(progetto, c))
+        p = os.path.join(progetto, c)
+        if c not in messi and (mio(p) or copia_mia(c) and os.path.isfile(p)):
+            os.unlink(p)
     for c in messi:
         p, meta = os.path.join(progetto, c), os.path.join(COR, c)
-        if c == REGOLE:
-            scrivi(p, leggi(meta))
+        if A_COPIA.match(c):
+            if (nuovo or not toccato(p)) and scrivi(p, leggi(meta)):
+                os.utime(p, (0, 0))
             continue
         if mio(p) and os.readlink(p) == meta:
             continue
@@ -166,7 +206,7 @@ def collega(progetto):
         t = f'{p}.{os.getpid()}.nuovo'
         os.symlink(meta, t)
         os.replace(t, p)
-    return suoi
+    return suoi, messi
 
 
 def aggiorna_veri(progetto, file):
@@ -189,9 +229,12 @@ def scollega(progetto):
         return
     a, b = testo.split(INIZIO, 1)
     dentro, dopo = b.split(FINE, 1)
-    for c in dentro.split('\n'):
-        if c.startswith('/') and (mio(os.path.join(progetto, c[1:])) or c[1:] == REGOLE and not git(progetto, 'ls-files', REGOLE)):
-            os.unlink(os.path.join(progetto, c[1:]))
+    messi = [c[1:] for c in dentro.split('\n') if c.startswith('/')]
+    sue = salvate(progetto, messi)
+    for c in messi:
+        p = os.path.join(progetto, c)
+        if mio(p) or A_COPIA.match(c) and c not in sue and os.path.isfile(p):
+            os.unlink(p)
     scrivi(os.path.join(progetto, esclusi), a + dopo.lstrip('\n'))
 
 
@@ -201,24 +244,32 @@ def primo_avvio(ingresso):
         origine = json.loads(ingresso or '{}').get('source', 'startup')
     except ValueError:
         origine = 'startup'
-    fuori = []
+    # tutti insieme, come fa Claude Code: in fila, in un progetto grande, supererebbero il tempo del guscio e si perderebbe tutto
+    fuori, partiti, inizio = [], [], time.time()
     for g in dati('impostazioni.json')['hooks'].get('SessionStart', []):
         if g.get('matcher') and not re.fullmatch(g['matcher'], origine):
             continue
         for h in g['hooks']:
+            dentro, uscita = tempfile.TemporaryFile('w+'), tempfile.TemporaryFile('w+', errors='replace')
+            dentro.write(ingresso)
+            dentro.seek(0)
+            partiti.append((h, uscita, subprocess.Popen(h['command'], shell=True, stdin=dentro, stdout=uscita, stderr=subprocess.DEVNULL)))
+    for h, uscita, p in partiti:
+        try:
+            p.wait(max(0.1, inizio + min(h.get('timeout', 20), 40) - time.time()))
+        except subprocess.TimeoutExpired:
+            p.kill()
+            fuori.append('⚠️ Un controllo d\'avvio non ha finito in tempo: ' + h['command'][-60:])
+            continue
+        uscita.seek(0)
+        testo = uscita.read().strip()
+        if testo.startswith('{'):
             try:
-                r = subprocess.run(h['command'], shell=True, input=ingresso, capture_output=True, text=True, timeout=min(h.get('timeout', 20), 40))
-            except subprocess.TimeoutExpired:
-                fuori.append('⚠️ Un controllo d\'avvio non ha finito in tempo: ' + h['command'][-60:])
-                continue
-            testo = r.stdout.strip()
-            if testo.startswith('{'):
-                try:
-                    testo = json.loads(testo).get('hookSpecificOutput', {}).get('additionalContext', '')
-                except ValueError:
-                    pass
-            if testo:
-                fuori.append(testo)
+                testo = json.loads(testo).get('hookSpecificOutput', {}).get('additionalContext', '')
+            except ValueError:
+                pass
+        if testo:
+            fuori.append(testo)
     return fuori
 
 
@@ -239,8 +290,13 @@ def evento(ev, primo, nuovo):
         return 0
     regole = os.path.join(progetto, REGOLE)
     cerano = os.path.exists(regole)
-    suoi = collega(progetto)
+    suoi, messi = collega(progetto, nuovo == 'nuovo')
     dire = []
+    mie = cambiati(progetto, messi)
+    if mie:
+        dire.append(f'Hai cambiato {len(mie)} file del kit ({", ".join(mie[:5])}): non finisce in git e al prossimo kit sparisce. Solo per questo '
+                    'progetto → fanne un file suo: `cp --remove-destination "$(readlink -f FILE)" FILE` se è un collegamento, poi `git add -f FILE`. '
+                    'Per tutti → proposta per il kit (skill chat-parallela).')
     if ev == 'SessionStart':
         notte = json.loads(leggi(os.path.join(progetto, SEGNALE)) or '{}').get('restano', [])
         nuovi = aggiorna_veri(progetto, [c for c in suoi if c in notte])
