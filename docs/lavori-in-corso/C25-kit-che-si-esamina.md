@@ -63,4 +63,39 @@ Un cambio alla volta, e nessun controllo nuovo finché il rilavoro non scende. F
 - Usciti col Kit 127 (24/12 12:03): bilancio (`tools/registro.py pagella`), freno (`avvio-check.py`), avviso «da solo» corto (primo passo della prova del senza).
 - P2, P3 e P6 non erano nella domanda: prima di farli serve il suo sì.
 
-PROSSIMO PASSO: lunedì 28/12 la pagella col bilancio (la settimana W52 è del 22/12: «confronto debole»). Dal 31/12, una settimana dopo l'avviso «da solo» corto: guardare i 5 numeri; se non peggiorano, spegnere «File nuovo in docs/» per una settimana, poi «Secondo sguardo». P2 aspetta.
+## Piano «Kit leggero» (Fable, Casa del Kit r110, 25/12 04:08) · Stato: pensiero in corso (S1 ✅) · Primo passo aperto: S2
+Sigillo: (non ancora: il piano non è finito)
+### Parole di Mario (intere)
+- 25/12 03:55: «B484 1 Perché ti parlo di una cosa a parte? Perché ho paura che a volte Claude ragiona molto bene, già di serie, di base, e ho paura che con delle mie regole vado solo a infastidirlo o mettergli problemi. Ad esempio, io penso che la questione delle code, se scrivo quando lui sta pensando, Claude di base, senza regole, ragiona già perfettamente, e ho paura che mettendogli tantissime regole, anzi di migliorarlo, posso solo peggiorarlo, ecco. Però devi darmi tu dei consigli.»
+- 25/12 04:00: «si studiano attentamente per ottimizzare il kit. Deve alleggerirsi, il kit deve fare solo le cose che Claude non sa fare di suo, perché se le sa fare le deve saper fare bene. Se non le sa fare bene aggiungiamo la regola. Se le sa già fare non c'è bisogno di aggiungere la regola, perché troppe regole si potrebbe creare dei conflitti, no? Comunque non lo so io bene, ci devi ragionare tu molto bene, approfonditamente.»
+### Il criterio: 4 domande per ogni regola, skill e controllo
+1. Claude può saperlo senza che glielo dica Mario? No (gusti, scelte, fatti dei progetti, memoria fra le chat) → RESTA, corta.
+2. Deve valere sempre, e un solo sbaglio fa danno? → PROGRAMMA (hook o divieto); il testo scende a una riga, perché il programma si spiega da solo quando ferma. Dove gli hook non girano (2 repo, kit spento) quella riga è l'unica difesa: non si toglie.
+3. Claude lo fa già senza regola (istruzioni di serie della piattaforma, manuale, comportamento visto)? → DI SERIE: candidata a sparire, ma solo dopo la prova del senza.
+4. È nata da un errore vero (`docs/ERRORI.md`)? → resta finché la prova del senza è verde sul motore di oggi; una regola scritta per un motore vecchio può essere superata.
+In più: una cosa in un posto solo (DOPPIONE), e ciò che vale per un solo tipo di lavoro sta nella sua skill, non nelle regole sempre caricate (ZONA).
+### Già deciso (chi esegue non le riapre)
+- B484 = 1: aiutanti solo se li chiede Mario (C24-yg). Le code come di serie (C24-yf). B485 a parole: si studia e si alleggerisce; letta come «un taglio alla volta, l'elenco lo decide Mario».
+- Niente kit nuovo prima dell'uscita del 130. Le regole 🔒 e le protezioni (guardia, divieti) non si toccano senza un sì dedicato.
+- Nessun controllo nuovo per far rispettare una regola che si può togliere.
+- Ordine dei tagli, dal meno rischioso: doppioni → testo già coperto da un programma → di serie (con la prova) → avvisi degli hook.
+### Pensieri difficili
+- [x] «Sa farlo di suo» non si decide a tavolino · due prove: il testo delle istruzioni di serie, e la prova del senza (P4), un taglio alla volta.
+- [x] Dove sta il peso · nelle regole sempre caricate le «di serie» pure sono poche (4 su 58); il grasso sono i doppioni (14) e il testo che ripete un programma (10). Misura del 25/12 su questa chat, 7 giorni: circa 2.000 avvisi degli hook, 1,6 milioni di caratteri (avvio 1.043 mila, a ogni messaggio 414 mila, dopo i comandi 185 mila) contro 15,7 KB di REGOLE: il peso vero è lì e nelle skill (166 KB).
+- [ ] Doppioni con le Preferenze dell'account: valgono solo dove l'account ha le Preferenze di oggi. Quale dei due resta? Ipotesi: REGOLE (viaggia col progetto), Preferenze a poche righe. Tocca ciò che Mario incolla a mano: domanda a lui, dopo S3.
+- [ ] Come si misura che un taglio non ha peggiorato: i 5 numeri della pagella non vedono una regola di comportamento. Servono scene (come le prove 2-9 nella chat Prova); automatiche costano token: tetto e sì di Mario.
+- [ ] Il kit contro la piattaforma: dove il kit dice il contrario delle istruzioni di serie (ramo, salvataggio, PR, titoli) ogni chat paga il conflitto; tenere solo quelli che sono scelte di Mario.
+### Passi
+- [x] 💎 S1 · criterio e prima classificazione delle 58 regole sempre caricate · `archivio/C25/rapporti/01-kit-leggero-primo-passo.md` · perché: (b) nessuna prova scritta dice se è giusto
+- [ ] 🔧 S2 · inventario di skill (14) e hook (44): peso, quante volte usati o scattati in 7 giorni, ultimo caso in cui hanno cambiato l'esito (`tools/registro.py pagella`, registro) · una tabella, niente giudizi · dipende da: uscita del 130
+- [ ] 💎 S3 · classificazione di skill e hook con le 4 domande; per ogni hook anche «parla solo quando deve?» · perché: (b) · dipende da: S2
+- [ ] 💎 S4 · confronto con le istruzioni di serie della piattaforma: dove il kit ripete, dove contraddice · perché: (b) · dipende da: —
+- [ ] 🧠 S5 · elenco per Mario in tre colonne (resta · si accorcia o passa a un programma · si toglie), a gruppi di 5, con cosa cambia per lui · dipende da: S3, S4
+- [ ] 🔧 S6 · ogni taglio col suo sì: prova del senza, uno alla volta, rimesso se peggiora · dipende da: S5
+### Domande per Mario
+- Aiutante per S2 (un `cercatore`, lavoro meccanico): proposto in chat il 25/12; senza la sua parola lo faccio io a pezzi.
+### Strade scartate
+- Taglio netto subito: se qualcosa peggiora non si sa quale taglio è stato.
+- Due controlli nuovi sui messaggi a lavoro aperto (proposti e ritirati il 25/12): regole in più su una cosa che la piattaforma fa già.
+
+PROSSIMO PASSO: lunedì 28/12 la pagella col bilancio (la settimana W52 è del 22/12: «confronto debole»). Dal 31/12, una settimana dopo l'avviso «da solo» corto: guardare i 5 numeri; se non peggiorano, spegnere «File nuovo in docs/» per una settimana, poi «Secondo sguardo». P2 aspetta. · KIT LEGGERO (piano qui sopra): S2, l'inventario di skill e hook, dopo l'uscita del 130.
