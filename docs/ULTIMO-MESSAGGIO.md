@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 03:10 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 03:27 ora italiana)
 
-(foto o file senza parole)
+Hai altre domande da fare che non sono state fatte per testare il kit da mandare nella sessione prova?
