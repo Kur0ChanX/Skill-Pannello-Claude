@@ -6,6 +6,7 @@
 # Solo nella casa del kit. Uso: python3 -I tools/test-prove-nel-finto.py · 0 = verde, 1 = rosso.
 import concurrent.futures
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -17,12 +18,28 @@ RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FINTO = [sys.executable, '-I', 'tools/manifesto-kit.py', '--progetto-finto']
 
 
-def lancia(comando, cartella):
-    try:
-        r = subprocess.run(comando, cwd=cartella, capture_output=True, text=True, errors='replace', timeout=170)
-        return r.returncode, (r.stdout + r.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return 1, 'oltre 170 secondi'
+def _attesa():
+    """tools/tutte-le-prove.py: ferma una prova bloccata, non una lenta perché il computer è occupato (C24-ym, 25/12: 170 secondi
+    fissi facevano rossa test-ponte-riassunto, che da sola ne dura 100)."""
+    spec = importlib.util.spec_from_file_location('tutte_le_prove', os.path.join(RADICE, 'tools', 'tutte-le-prove.py'))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+ATTESA = _attesa()
+
+
+def lancia(comando, cartella, tempo=170, tetto=800):
+    with tempfile.TemporaryFile() as uscita:
+        p = subprocess.Popen(comando, cwd=cartella, stdin=subprocess.DEVNULL, stdout=uscita, stderr=subprocess.STDOUT, start_new_session=True)
+        perche = ATTESA.aspetta(p, tempo, tetto)
+        if perche:
+            ATTESA.ferma(p)
+        codice = p.wait()
+        uscita.seek(0)
+        testo = uscita.read().decode('utf-8', 'replace').strip()
+    return (1, f'{testo}\n{perche}'.strip()) if perche else (codice, testo)
 
 
 def ospite(finto, vecchio):
@@ -174,6 +191,13 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         f.write("import os as _s\nopen(_s.path.join(_s.path.dirname(_s.path.dirname(_s.path.abspath(__file__))), '.git', 'segno-finto'), 'w').close()\n" + testo)
     guaste = ['tools/test-nota-turno.py', 'tools/test-primo-messaggio.py']
     finta = giro(copia, guaste)
+# il tempo: chi lavora piano perché il computer è occupato finisce, chi è bloccato si ferma (C24-ym)
+piano = 'import time\nt = time.time()\nwhile time.time() - t < 3:\n    sum(range(200000)); time.sleep(.03)\nprint("finita")'
+for nome, codice, atteso in (('lenta ma viva', piano, (0, 'finita')), ('bloccata', 'import time; time.sleep(30)', None)):
+    esito = lancia([sys.executable, '-I', '-c', codice], RADICE, tempo=1.5, tetto=20)
+    if (esito != atteso) if atteso else (esito[0] == 0 or 'non lavora' not in esito[1]):
+        rosse.append((nome, str(esito)))
+        print(f'FALLITA: una prova {nome}: {esito}')
 if sorted(p for p, _ in finta) != ['.git/segno-finto', *guaste]:
     rosse.append(('guasto finto', 'una prova che legge casa/, legge i file del progetto o lascia un segno non è uscita rossa'))
     print('FALLITA: una prova che legge casa/, legge i file del progetto o lascia un segno doveva uscire nel progetto finto:', finta)

@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 16:21 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 18:48 ora italiana)
 
-continua a migliorarlo da solo e migliora anche l'artefatto se clicco mi deve far vedere i dettagli
+il file del kit è un Listone che va studiato tipo libro troppo impegnativo e poco chiaro... mi serve ordinato e studiato bene per la mia lettura dal cellulare un artefatto aggiornabile visivo bene a sezioni e deve restare aggiornato nel kit di lavoro che fai e cosa fa' il kit e cosa è stato risolto cosa e le da risolvere fix pianificati problemi ecc ecc però studiato bene
