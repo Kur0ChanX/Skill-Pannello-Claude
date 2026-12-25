@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 04:00 · 01WTjqUtM4X1
-si studiano attentamente per ottimizzare il kit. Deve alleggerirsi, il kit deve fare solo le cose che Claude non sa fare di suo, perché se le sa fare le deve saper fare bene. Se non le sa fare bene aggiungiamo la regola. Se le sa già fare non c'è bisogno di aggiungere la regola, perché troppe regole si potrebbe creare dei conflitti, no? Comunque non lo so io bene, ci devi ragionare tu molto bene, approfonditamente.
-
-## 2026-12-25 04:11 · 01WTjqUtM4X1
-486 1
-
 ## 2026-12-25 04:14 · 01WTjqUtM4X1
 Ricorda che il kit deve soprattutto risparmiare token e mantenere la massima lucidità possibile.
 
@@ -121,3 +115,9 @@ quante regole e funzioni ecc ci sono poi nuova versione in arrivo se c'è cosa c
 
 ## 2026-12-25 23:04 · 01WTjqUtM4X1
 SPA Main: Kit 131 installato per intero (commit b2864f5d), guardia compresa. Aggiornamento automatico acceso. Il Kit 132 non è ancora installato: lo prende da solo, dalle 17:56 del 25/12. Niente la ferma.
+
+## 2026-12-25 23:16 · 01WTjqUtM4X1
+Poi metti in coda che ti chiedo una cosa difficile da fare. Ho il problema che ogni volta che esce un aggiornamento poi lo devo installare in tutti i progetti. Non c'è un contenitore dove tutti leggono da quel contenitore e non c'è bisogno che installano nulla. Se si installa il kit tutti lo prendono in automatico senza bisogno di installare, perché consuma doppiamente token, perché creare il kit e poi tutti lo devono installare, che quindi se escono più kit tutti devono installare i nuovi aggiornamenti prima di lavorare, e poi il tempo che si perde anche.
+
+## 2026-12-25 23:19 · 01WTjqUtM4X1
+Aggiungi agente opus 5.6 per aiutarti in quello che vuoi
