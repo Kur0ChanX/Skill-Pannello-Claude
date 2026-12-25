@@ -1,0 +1,240 @@
+diff --git a/.claude/hooks/cancello-fatto.py b/.claude/hooks/cancello-fatto.py
+index efda8284..75048e99 100644
+--- a/.claude/hooks/cancello-fatto.py
++++ b/.claude/hooks/cancello-fatto.py
+@@ -28,7 +28,7 @@ from datetime import datetime
+ FUORI = ('docs/', 'archivio/', '.claude/', 'node_modules/', 'dist/', '.git/')
+ STRUMENTI_SCRITTURA = ('Edit', 'Write', 'MultiEdit', 'NotebookEdit')
+ PROVA = re.compile(r'\b(vitest|playwright\s+test|pytest|node\s+--test|npm\s+(run\s+)?(test|prove[\w:-]*)\b|npm\s+t\b'
+-                   r'|emulators:exec|claude\s+plugin\s+test|tools/(?:test-[\w-]+|tutte-le-prove)\.py|go\s+test|cargo\s+test)')
++                   r'|emulators:exec|claude\s+plugin\s+test|tools/(?:test-[\w-]+\.(?:py|[cm]?js)\b|tutte-le-prove\.py)|go\s+test|cargo\s+test)')
+ PROVA_ACCANTO = re.compile(r'(^|/)(test[-_][^/]+|[^/]+[._-](test|spec)\.\w+)$')
+ FALLITA = re.compile(r'\b\d+\s+failed\b|\bFAILED\b|\bFALLITA\b|Tests?\s+\d+\s+failed|\bfailures?:\s*[1-9]|\bverd[ei] · [1-9]\d* ross[ae]\b', re.I)
+ ZERO_FALLITE = re.compile(r'\b0\s+failed\b', re.I)  # «0 failed» = riuscita (C469 fase 2, rapporto 14 voce 16)
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 868c2e71..0ac15f6a 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -548,16 +548,18 @@ def inizio_turno(d):
+ 
+ def turno(percorso):
+     """(righe del turno in corso, compresa quella d'inizio; come è iniziato; chiave della riga d'inizio)."""
+-    with open(percorso, encoding="utf-8", errors="replace") as h:
+-        righe = h.read().splitlines()
+-    for i in range(len(righe) - 1, -1, -1):
+-        if '"user"' not in righe[i]:
++    righe = []
++    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
++    from fondo_registro import righe_dal_fondo
++    for r in righe_dal_fondo(percorso):
++        righe.append(r)
++        if '"user"' not in r:
+             continue
+-        d = jl(righe[i])
++        d = jl(r)
+         tipo = inizio_turno(d)
+         if tipo:
+-            return righe[i:], tipo, str(d.get("uuid") or d.get("timestamp") or i)
+-    return righe, None, ""
++            return righe[::-1], tipo, str(d.get("uuid") or d.get("timestamp") or "")
++    return righe[::-1], None, ""
+ 
+ 
+ def senza_aspettano(t):
+diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
+index 02a73aff..0542833e 100644
+--- a/.claude/hooks/domande-chiare.py
++++ b/.claude/hooks/domande-chiare.py
+@@ -407,13 +407,12 @@ def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
+ 
+ def mandati_nel_turno(percorso):
+     """→ percorsi mandati con SendUserFile dopo l'ultimo messaggio che non è del sistema (inizio del turno)."""
+-    try:
+-        with open(percorso, encoding='utf-8') as f:
+-            righe = f.readlines()
+-    except OSError:
++    if not os.path.isfile(percorso):
+         return []
+     out = []
+-    for riga in reversed(righe):
++    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
++    from fondo_registro import righe_dal_fondo
++    for riga in righe_dal_fondo(percorso):
+         try:
+             d = json.loads(riga)
+         except ValueError:
+diff --git a/.claude/hooks/fondo_registro.py b/.claude/hooks/fondo_registro.py
+new file mode 100644
+index 00000000..afb84b6e
+--- /dev/null
++++ b/.claude/hooks/fondo_registro.py
+@@ -0,0 +1,21 @@
++"""Il registro della chat letto dal fondo (C24-i, 25/12): chi cerca solo l'ultimo turno non rilegge tutto il file.
++Il 25/12, con 365 MB di registro, i controlli di fine messaggio arrivavano a 10 secondi su 10. Lo usano da-solo.py,
++domande-chiare.py, nastro-check.py e promesse.py. Non è un hook: si importa."""
++
++PEZZO = 4 << 20  # byte letti per volta
++
++
++def righe_dal_fondo(percorso, pezzo=PEZZO):
++    """Le righe del file dall'ultima alla prima, una per volta: chi chiama si ferma quando ha trovato."""
++    with open(percorso, 'rb') as h:
++        dove, resto = h.seek(0, 2), b''
++        while dove:
++            n = min(pezzo, dove)
++            dove -= n
++            h.seek(dove)
++            resto, *parti = (h.read(n) + resto).split(b'\n')  # la prima può essere tagliata a metà: si finisce al giro dopo
++            for r in reversed(parti):
++                if r.strip():
++                    yield r.decode('utf-8', 'replace')
++        if resto.strip():
++            yield resto.decode('utf-8', 'replace')
+diff --git a/.claude/hooks/nastro-check.py b/.claude/hooks/nastro-check.py
+index 61826822..e8427d2b 100644
+--- a/.claude/hooks/nastro-check.py
++++ b/.claude/hooks/nastro-check.py
+@@ -52,13 +52,12 @@ def inizio_turno(voce):
+ 
+ def strumenti_del_turno(percorso):
+     """→ [(nome, input)] degli strumenti chiamati nel turno in corso; None se la trascrizione non si legge."""
+-    try:
+-        with open(percorso, encoding='utf-8') as f:
+-            righe = f.readlines()
+-    except Exception:
++    if not os.path.isfile(percorso):
+         return None
+     uscita = []
+-    for riga in reversed(righe):
++    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
++    from fondo_registro import righe_dal_fondo
++    for riga in righe_dal_fondo(percorso):
+         try:
+             voce = json.loads(riga)
+         except Exception:
+diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
+index e3ed704b..d1f82e39 100644
+--- a/.claude/hooks/promesse.py
++++ b/.claude/hooks/promesse.py
+@@ -320,17 +320,18 @@ def gia_aperta(frase, voci):
+ 
+ def ultimo_testo(percorso):
+     finale = []
+-    with open(percorso, encoding='utf-8') as f:
+-        for riga in f:
+-            try:
+-                d = json.loads(riga)
+-            except Exception:
+-                continue
+-            c = (d.get('message') or {}).get('content')
+-            if d.get('type') == 'user':
+-                finale = []
+-            elif d.get('type') == 'assistant' and isinstance(c, list):
+-                finale += [b.get('text', '') for b in c if isinstance(b, dict) and b.get('type') == 'text']
++    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
++    from fondo_registro import righe_dal_fondo
++    for riga in righe_dal_fondo(percorso):
++        try:
++            d = json.loads(riga)
++        except Exception:
++            continue
++        c = (d.get('message') or {}).get('content')
++        if d.get('type') == 'user':
++            break
++        if d.get('type') == 'assistant' and isinstance(c, list):
++            finale = [b.get('text', '') for b in c if isinstance(b, dict) and b.get('type') == 'text'] + finale
+     return '\n'.join(finale)
+ 
+ 
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 224be590..66f2d11e 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -15,6 +15,7 @@ uguale  .claude/hooks/controlla-nuova-sessione.py
+ uguale  .claude/hooks/da-solo.py
+ uguale  .claude/hooks/aperte.py
+ uguale  .claude/hooks/domanda_codice.py
++uguale  .claude/hooks/fondo_registro.py
+ uguale  .claude/hooks/domande-chiare.py
+ uguale  .claude/hooks/fermo-fable.py
+ uguale  .claude/hooks/file-nuovi.py
+@@ -156,6 +157,7 @@ uguale  tools/test-pagella.py
+ uguale  tools/test-piano.py
+ uguale  tools/test-ponte-riassunto.py
+ uguale  tools/test-fine-turno.py
++uguale  tools/test-fondo-registro.py
+ uguale  tools/test-richieste.py
+ uguale  tools/test-nome-main.py
+ uguale  tools/test-nota-turno.py
+diff --git a/tools/test-cancello-fatto.py b/tools/test-cancello-fatto.py
+index 9e344f7d..380d01a6 100644
+--- a/tools/test-cancello-fatto.py
++++ b/tools/test-cancello-fatto.py
+@@ -329,6 +329,11 @@ try:
+     t.finale("✅ Fatto, funziona.", 400)
+     c, err = t.esito()
+     controlla(c == 0, "memoria: modifica nel pezzo vecchio, prova riuscita nel pezzo nuovo: passa", f"{c} {err}")
++    # C24-yc (25/12, da Jona): una prova del progetto scritta per node è una prova; un programma qualsiasi no
++    for comando, atteso in (("node tools/test-tetti.mjs", 0), ("node tools/test-tetti.js", 0), ("node tools/tetti.mjs", 2), ("cat tools/test-tetti.json", 2)):
++        t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
++        c, err = t.esito()
++        controlla(c == atteso, f"prova per node: «{comando}» → {atteso}", f"{c} {err}")
+ finally:
+     shutil.rmtree(cartella)
+ 
+diff --git a/tools/test-fondo-registro.py b/tools/test-fondo-registro.py
+new file mode 100644
+index 00000000..d18b1adb
+--- /dev/null
++++ b/tools/test-fondo-registro.py
+@@ -0,0 +1,50 @@
++#!/usr/bin/env python3
++"""Prove di .claude/hooks/fondo_registro.py (C24-i): il registro letto dal fondo dà le stesse righe, senza leggerlo tutto."""
++import builtins
++import os
++import sys
++import tempfile
++
++QUI = os.path.dirname(os.path.abspath(__file__))
++sys.dont_write_bytecode = True
++sys.path.insert(0, os.path.join(QUI, '..', '.claude', 'hooks'))
++import fondo_registro as F  # noqa: E402
++
++rosse = 0
++
++
++def prova(nome, vero, extra=''):
++    global rosse
++    rosse += not vero
++    if not vero:
++        print(f'ROSSA {nome} · {extra}')
++
++
++with tempfile.TemporaryDirectory() as d:
++    p = os.path.join(d, 'registro.jsonl')
++    righe = [f'{{"n": {i}, "t": "perché 🧩 {"x" * (i * 37 % 211)}\u2028fine"}}' for i in range(120)]
++    for coda in ('\n', ''):
++        with open(p, 'w', encoding='utf-8') as f:
++            f.write('\n'.join(righe) + coda)
++        for pezzo in (1, 7, 64, 1000, 1 << 20):  # tagli in mezzo a una riga, a un'emoji, a un accento
++            prova(f'pezzi da {pezzo}, coda {coda!r}', list(F.righe_dal_fondo(p, pezzo)) == righe[::-1])
++    for nome, testo, attese in (('vuoto', '', []), ('righe vuote', 'a\n\n\nb\n', ['b', 'a']), ('una riga sola', 'sola', ['sola'])):
++        with open(p, 'w', encoding='utf-8') as f:
++            f.write(testo)
++        prova(nome, list(F.righe_dal_fondo(p, 2)) == attese, list(F.righe_dal_fondo(p, 2)))
++    with open(p, 'w', encoding='utf-8') as f:
++        f.write('{"vecchia": 1}\n' * 200000 + 'ultima\n')
++    letti, apri = [], builtins.open
++
++    class Conta:
++        def __init__(self, f): self.f = f
++        def __enter__(self): return self
++        def __exit__(self, *_): self.f.close()
++        def seek(self, *a): return self.f.seek(*a)
++        def read(self, n): letti.append(n); return self.f.read(n)
++
++    F.open = lambda *a, **k: Conta(apri(*a, **k))
++    prova('l\'ultima riga arriva', next(F.righe_dal_fondo(p, 4096)) == 'ultima')
++    prova('chi si ferma alla prima legge un pezzo solo, non 3 MB', letti == [4096], letti)
++print('ERRORI: %d' % rosse if rosse else 'OK: 15 controlli del registro letto dal fondo')
++sys.exit(1 if rosse else 0)
