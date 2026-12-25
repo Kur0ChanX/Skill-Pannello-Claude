@@ -11,8 +11,8 @@ valida»; supera «una alla volta» del 04/12):
    `--nuove` è la domanda nuova già nel messaggio: qui escono solo le altre;
 2. la più importante fra le altre, corta: 🛑, poi ❗, poi la più recente (a giro fra le 🛑 e fra le ❗);
 3. una vecchia, corta, a giro dalla più vecchia: una che Mario salta non blocca le altre.
-Le scelte della seconda sono 21 · 22 · …, della terza 31 · 32 · …: un numero da solo dice domanda e scelta (22 = la 2
-della seconda); le nate da quando Mario ha scritto tengono sempre il loro posto (`nate_adesso`). Le rifatte hanno in più «non serve più (la tolgo)». Senza domanda nuova esce anche «👉 DA FARE TU» con UNA
+Ogni domanda ha le sue scelte 1 · 2 · 3 (Mario 23/12, B433 = 1: «Sempre 1, 2, 3 in ogni domanda»; mai più 21 · 22): si risponde
+col nome e il numero («B421 2»), un numero da solo vale per la prima, che è quella intera. Le rifatte hanno in più «non serve più (la tolgo)». Senza domanda nuova esce anche «👉 DA FARE TU» con UNA
 cosa da fare aperta (la sua riga, col link), a giro. Il giro sta in .git/riproposta-<sessione>.json. Mai i controlli 🔎.
 Su stderr, per Claude: «CONTROLLO B<n>» per ogni domanda non di oggi: vale ancora? (commit e risposte di Mario dopo la sua
 data). Superata: via la riga, e si rilancia. `--guarda`: stampa senza far avanzare il giro.
@@ -94,8 +94,8 @@ SCELTA = re.compile(r'^\s*(\d+) · (.+)$')
 CONSIGLIO = re.compile(r'Consiglio[ *:]{0,6}(?:la|il)? *(\d+)', re.I)  # non «(consiglio)» seguito dalla scelta dopo
 
 
-def corta(riga, progetto, posto, ruolo, oggi=None):
-    """La domanda in poche righe: contesto, scelte senza pro e contro, numeri «<posto><scelta>»."""
+def corta(riga, progetto, ruolo, oggi=None):
+    """La domanda in poche righe: contesto, scelte senza pro e contro."""
     testo = blocco_domanda(riga, progetto)
     contesto = re.search(r'📌[ *]*(?:Di cosa parliamo:)?\s*(.+)', testo)
     contesto = ' '.join(contesto.group(1).split()) if contesto else ''
@@ -112,16 +112,16 @@ def corta(riga, progetto, posto, ruolo, oggi=None):
         voce = re.split(r'\s*(?:👍|👎|Pro:)', m[2])[0].strip().rstrip('.')
         if c and c[1] == m[1] and 'consiglio' not in voce.lower():
             voce += ' (consiglio)'
-        righe.append(f'{posto}{m[1]} · {voce}')
+        righe.append(f'{m[1]} · {voce}')
         ultimo = max(ultimo, int(m[1]))
     if ultimo and giorno(riga, oggi) != (oggi or datetime.date.today()) and 'non serve più' not in testo.lower():
-        righe.append(f'{posto}{ultimo + 1} · non serve più (la tolgo)')
+        righe.append(f'{ultimo + 1} · non serve più (la tolgo)')
     return '\n'.join(righe)
 
 
 def nate_adesso(progetto, righe):
-    """→ {numero: posto} delle domande nate da quando Mario ha scritto: la prima 1, la seconda 2 («21 · 22»)… UN posto solo che lo decide,
-    anche per tools/domanda.py: prima ognuno contava a modo suo e due domande dello stesso messaggio uscivano coi numeri uguali (24/12)."""
+    """→ {numero: posto} delle domande nate da quando Mario ha scritto: la prima 1, la seconda 2… UN posto solo che lo decide, anche per
+    tools/domanda.py (24/12: ognuno contava a modo suo). La 1 esce intera e per prima, le altre corte."""
     try:
         da = os.path.getmtime(os.path.join(progetto, '.git', 'scorta-msg.md'))
     except OSError:
@@ -251,7 +251,7 @@ def da_controllare(riga, progetto, oggi=None):
     try:
         out = subprocess.run(['git', '-C', progetto, 'log', f'--since={anno}-{int(m[2]):02d}-{int(m[1]):02d} 00:00',
                               '--format=%h %ad %s', '--date=format:%d/%m %H:%M', '-n', '5'] + dove,
-                             capture_output=True, text=True, timeout=20).stdout.strip()
+                             capture_output=True, text=True, errors='replace', timeout=20).stdout.strip()  # C24 F3
     except Exception:
         out = ''
     return '\n'.join([f'CONTROLLO B{TIPO.search(riga).group(1)} (vale ancora?): commit su {c[1]} dal {m[1]}/{m[2]}'
@@ -277,6 +277,16 @@ def blocco_cosa(riga):
     return f'👉 DA FARE TU\n🔁 Te la ripropongo · B{m.group(1)} · {LAVORO.sub("", riga[m.end():].strip())}'
 
 
+def foto_da_rimandare(riga, progetto, registro):
+    """C24: la domanda intera torna con le sue foto, e chi la copia deve sapere quali (stderr); '' = non ne ha, o non si sa."""
+    sys.path.insert(0, os.path.join(RADICE, '.claude', 'hooks'))
+    import domanda_codice
+    codice = f'B{numero(riga)}'
+    _, foto = domanda_codice.dal_registro(registro, [codice]).get(codice, ('', []))
+    foto = [x for x in foto if os.path.isfile(os.path.join(progetto, x))]
+    return f'{codice} ha foto: rimandale prima del messaggio: {", ".join(foto)}' if foto else ''
+
+
 def main():
     a = argparse.ArgumentParser(description='Le domande rimaste indietro (fino a 3) e una cosa da fare, per il fondo del messaggio.')
     a.add_argument('--titolo', required=True)
@@ -285,6 +295,7 @@ def main():
     a.add_argument('--nuove', default='', help='domande nuove già nel messaggio (B380,B381): qui escono solo le altre')
     a.add_argument('--mostrate', default='', help='cose da fare già intere nel messaggio (B383): non tornano come rimaste indietro')
     a.add_argument('--solo', default=None, help='solo queste (B459,B460): le nate dopo l\'ultimo messaggio di Mario (C24-n)')
+    a.add_argument('--registro', default='', help='registro della chat (.jsonl): da lì le foto della domanda che torna intera')
     a.add_argument('--guarda', action='store_true', help='stampa senza far avanzare il giro')
     arg = a.parse_args()
     tg = titolo_giallo()
@@ -304,15 +315,16 @@ def main():
     fuori, nuovo = [], dict(stato)
     scelte = scegli(domande, stato, nuove)
     nate = nate_adesso(arg.progetto, mie)
-    posti = [nate.get(n, i) for i, n in enumerate(nuove, 1)]
     suoi = [nate[numero(r)] for _, r in scelte if numero(r) in nate]
-    pezzi, dopo = [], max(posti + suoi, default=0)  # le vecchie prendono i posti dopo
+    pezzi, dopo = {}, max([nate.get(n, i) for i, n in enumerate(nuove, 1)] + suoi, default=0)  # le vecchie prendono i posti dopo
     for ruolo, r in scelte:
         posto = nate.get(numero(r))
         if posto is None:
             posto = dopo = dopo + 1
-        posti.append(posto)
-        pezzi.append(blocco_domanda(r, arg.progetto) if posto == 1 else corta(r, arg.progetto, posto, ruolo))
+        pezzi[posto] = (numero(r), blocco_domanda(r, arg.progetto) if posto == 1 else corta(r, arg.progetto, ruolo))
+        foto = foto_da_rimandare(r, arg.progetto, arg.registro) if posto == 1 and arg.registro else ''
+        if foto:
+            print(foto, file=sys.stderr)
         avviso = mai_chiesta(r, arg.progetto)
         if avviso:
             print(avviso, file=sys.stderr)
@@ -320,10 +332,11 @@ def main():
             print(da_controllare(r, arg.progetto), file=sys.stderr)
         nuovo[ruolo] = numero(r)
     if pezzi:
-        if len(posti) > 1:
-            esempio = ', '.join('1' if p < 2 else f'{p}1' for p in sorted(posti)[:2])
-            pezzi.append(f'Per rispondere basta il numero, anche più di uno: per esempio «{esempio}».')
-        fuori.append('\n\n'.join(pezzi))
+        in_fila = [x for _, x in sorted(pezzi.items())]  # quella intera per prima
+        nomi, testi = nuove + [n for n, _ in in_fila], [t for _, t in in_fila]
+        if len(nomi) > 1:
+            testi.append(f'Per rispondere: il nome e il numero, per esempio «B{nomi[0]} 1, B{nomi[1]} 2»; un numero da solo vale per la prima.')
+        fuori.append('\n\n'.join(testi))
     if cose and not nuove:
         r = prossima(cose, str(stato.get('cosa', '')))
         fuori.insert(0, blocco_cosa(r))  # le domande per ultime

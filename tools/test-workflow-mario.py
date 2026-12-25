@@ -81,6 +81,13 @@ def prova():
         passa(base, [avvio, mario("ultracode hk")], "«ultracode» di Mario")
         passa(base, [avvio, in_corsa("ultracode hk · ok hook workflow-mario.py e settings.json")],
               "messaggio di Mario a turno in corso (caso vero dell'11/11)")
+        # C24 M5 (23/12): a turno in corso il registro vero tiene una lista di blocchi (131 messaggi su 132): stampata com'era,
+        # l'a capo diventava la lettera «n» attaccata alla parola
+        passa(base, [avvio, in_corsa([{"type": "text", "text": "fai il giro completo\nultracode"}])],
+              "a turno in corso, a blocchi, la parola su una riga a parte")
+        passa(base, [avvio, in_corsa("fai il giro completo\nultracode")], "… e lo stesso con un testo semplice")
+        nega(base, [avvio, in_corsa([{"type": "image", "source": {"data": "ultracode"}}, {"type": "text", "text": "guarda"}])],
+             "la parola solo dentro un allegato: non l'ha scritta lui")
         passa(base, [mario("vai pensa in ULTRACODE per migliorare hk")], "maiuscole")
         passa(base, [mario("lancia il workflow su hk")], "«lancia il workflow»")
         passa(base, [{"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": "ultracode vai"}]}}],

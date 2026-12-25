@@ -64,7 +64,8 @@ def numero_di_qui():
 
 
 def progetto():
-    r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
+                       errors="surrogateescape")  # C24 F3: in una cartella col nome non UTF-8 dava la colpa alla rete
     return os.path.realpath(r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else os.getcwd())
 
 

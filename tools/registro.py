@@ -75,7 +75,7 @@ def leggi(rel):
 
 
 def comando(*a, tempo=60):
-    return subprocess.run(a, cwd=P, capture_output=True, text=True, timeout=tempo).stdout
+    return subprocess.run(a, cwd=P, capture_output=True, text=True, errors="replace", timeout=tempo).stdout  # C24 F3: qui si conta soltanto
 
 
 def mediana(v):
@@ -333,7 +333,7 @@ def pezzi_comando(cmd, filtra):
     return ps
 
 
-CODICE = ('sessioni/', 'tools/', 'ambiente/', '.claude/')
+CODICE = ('tools/', 'ambiente/', '.claude/')
 CARTA = ('docs/DA-FARE', 'docs/CHI-FA-COSA', 'docs/ERRORI', 'docs/MESSAGGI-MARIO', 'docs/ULTIMA-RISPOSTA',
          'docs/PROSSIMA-SESSIONE', 'docs/DIARIO', 'docs/per-il-kit/', '.claude/riassunti/')
 CHAT_T = {'mcp__claude-code-remote__' + x for x in

@@ -835,4 +835,21 @@ for nome, vero, falso, atteso in (
     controlla(avuto == guasto and atteso(rg)[0] != guasto, "C25 morde: " + nome, (avuto, atteso(rg)[0]))
 shutil.rmtree(PC, ignore_errors=True)
 shutil.rmtree(PD, ignore_errors=True)
+# C24 F3: un messaggio di commit non UTF-8 faceva cadere i conti del repo
+with tempfile.TemporaryDirectory() as t3:
+    subprocess.run(["git", "init", "-q", t3], check=True)
+    # git raddrizza da solo i byte strani di un messaggio: qui il commit è scritto come farebbe un altro programma
+    chi = f" P <p@example.com> {int(time.time())} +0100\n".encode()
+    albero = subprocess.run(["git", "mktree"], cwd=t3, input=b"", capture_output=True, check=True).stdout
+    strano = subprocess.run(["git", "hash-object", "-t", "commit", "-w", "--stdin"], cwd=t3, capture_output=True, check=True,
+                            input=b"tree " + albero + b"author" + chi + b"committer" + chi + b"\ncaff\xe8\n\nClaude-Session: "
+                            b"https://claude.ai/code/session_01PROVA\n").stdout.decode().strip()
+    subprocess.run(["git", "update-ref", "HEAD", strano], cwd=t3, check=True)
+    casa_vera, _R.P = _R.P, t3
+    try:
+        conti = (_R.git()["salvataggi_visti"], _R.sessioni_7_giorni())
+    except UnicodeDecodeError as e:
+        conti = repr(e)
+    _R.P = casa_vera
+    controlla(conti == (1, 1), "F3: messaggio di commit non UTF-8: i conti ci sono", conti)
 print(f"ok {ok_n} controlli · ERRORI: 0")

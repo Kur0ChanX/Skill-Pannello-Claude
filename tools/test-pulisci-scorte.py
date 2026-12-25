@@ -279,4 +279,51 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla("già nel ramo (o col solo commit automatico): 2;" in out,
               "dopo --consumo le 2 scorte chiuse col solo consumo sono «già nel ramo»: " + out[:220])
 
+# C24 F3: un ramo di scorta col nome non UTF-8, o un file di consumo con un byte così, fermava tutta la pulizia
+with tempfile.TemporaryDirectory() as tmp:
+    nudo, repo, ramo = os.path.join(tmp, "o.git"), os.path.join(tmp, "l"), "claude/prova-1"
+    subprocess.run(["git", "init", "-q", "--bare", nudo], check=True)
+    subprocess.run(["git", "clone", "-q", nudo, repo], check=True, capture_output=True)
+    for k, v in (("user.name", "Prova"), ("user.email", "prova@example.com"), ("commit.gpgsign", "false"), ("core.autocrlf", "false")):
+        git(repo, "config", k, v)
+    git(repo, "checkout", "-q", "-b", ramo)
+    for d in (".claude", "docs", "archivio/consumo"):
+        os.makedirs(os.path.join(repo, d))
+    with open(os.path.join(repo, ".claude", "ramo-di-lavoro.txt"), "w") as f:
+        f.write(ramo + "\n")
+    with open(os.path.join(repo, "docs", "CHI-FA-COSA.md"), "w", encoding="utf-8") as f:
+        f.write("## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
+                "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 2 | `session_01AAAAAAAAAAaaaaaaaaaaaa` | — |\n")
+    git(repo, "add", "-A"); git(repo, "commit", "-q", "-m", "base"); git(repo, "push", "-q", "-u", "origin", ramo)
+    consumo = os.path.join(repo, "archivio", "consumo")
+    for sigla, dati in (("01BBBBBBBBBB", b'{"turni": 5}\r\n'), ("01CCCCCCCCCC", b'{"turni": 5, "x": "caff\xe8"}\n')):
+        git(repo, "checkout", "-q", "-b", "tmp-" + sigla, ramo)
+        os.makedirs(consumo, exist_ok=True)
+        with open(os.path.join(consumo, sigla + ".json"), "wb") as f:
+            f.write(dati)
+        git(repo, "add", "-A"); git(repo, "commit", "-q", "-m", "Scorta automatica")
+        git(repo, "push", "-q", "origin", f"HEAD:refs/heads/scorta-principale-20261113-{sigla}/{ramo}"); git(repo, "checkout", "-q", ramo)
+    rc, out = pulisci(repo, "--consumo")
+    portati = {x: open(os.path.join(consumo, x), "rb").read() for x in os.listdir(consumo)} if os.path.isdir(consumo) else {}
+    controlla(rc == 0 and portati == {"01BBBBBBBBBB.json": b'{"turni": 5}\r\n'},
+              f"F3: consumo con un byte non UTF-8: saltato solo quello, l'altro uguale byte per byte ({portati}) {out[-160:]}")
+    strano = os.fsdecode(b"scorta-principale-20261001-01DDDDDDDDDD/caff\xe8")
+    git(repo, "push", "-q", "origin", f"HEAD:refs/heads/{strano}")
+    rc, out = pulisci(repo, "--unite", "--cancella")
+    resta = subprocess.run(["git", "for-each-ref", "refs/heads/scorta-principale-20261001-01DDDDDDDDDD"], cwd=nudo, capture_output=True).stdout
+    controlla(rc == 0 and resta == b"", f"F3: scorta col nome non UTF-8 già nel ramo: tolta, e la pulizia non cade ({resta}) {out[-200:]}")
+    # C21-g + F3: la stessa scorta, mossa dopo lo sguardo (qui: guardata a un altro commit), resta e la pulizia arriva in fondo
+    import importlib.util
+    _s = importlib.util.spec_from_file_location("pulisci_scorte", SCRIPT)
+    _m = importlib.util.module_from_spec(_s)
+    _s.loader.exec_module(_m)
+    _m.BASE = repo
+    git(repo, "push", "-q", "origin", f"HEAD:refs/heads/{strano}")
+    try:
+        esito = _m.cancella([(strano, "0" * 39 + "1")])
+    except UnicodeError as e:
+        esito = e
+    resta = subprocess.run(["git", "for-each-ref", "refs/heads/scorta-principale-20261001-01DDDDDDDDDD"], cwd=nudo, capture_output=True).stdout
+    controlla(isinstance(esito, tuple) and esito[0] == 0 and resta != b"", f"F3: scorta col nome non UTF-8 mossa dopo lo sguardo: resta ({esito!r})")
+
 print(f"Pulisci scorte: {ok_n} controlli riusciti")

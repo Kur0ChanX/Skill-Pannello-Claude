@@ -169,6 +169,21 @@ att = gf.attesi_da([('a', 'b', fa(600))], finti, RAMO, tocca_vivo, lambda c: 'ho
 prova('attesi: parole simili al segno non saltano niente', att == {'prove-vivo.yml': ('b', fa(600))}, str(att))
 prova('messaggio di un commit che git non conosce: vuoto, il giro resta atteso',
       gf.messaggio_di('f' * 40) == '' and not gf.saltato(''))
+with tempfile.TemporaryDirectory() as t3:  # C24 F3: un messaggio non UTF-8 faceva cadere tutto il controllo dei giri
+    subprocess.run(['git', 'init', '-q', t3], check=True)
+    # git raddrizza da solo i byte strani di un messaggio: qui il commit è scritto come farebbe un altro programma
+    chi = b' P <p@example.com> 1766480000 +0100\n'
+    albero = subprocess.run(['git', 'mktree'], cwd=t3, input=b'', capture_output=True, check=True).stdout
+    strano = subprocess.run(['git', 'hash-object', '-t', 'commit', '-w', '--stdin'], cwd=t3, capture_output=True, check=True,
+                            input=b'tree ' + albero + b'author' + chi + b'committer' + chi + b'\ncaff\xe8 [skip ci]\n').stdout.decode().strip()
+    qui, letto = os.getcwd(), ''
+    os.chdir(t3)
+    try:
+        letto = gf.messaggio_di(strano)
+    except UnicodeDecodeError as e:
+        letto = repr(e)
+    os.chdir(qui)
+    prova('messaggio di commit non UTF-8: il segno si vede lo stesso', letto.startswith('caff\ufffd') and gf.saltato(letto), ascii(letto))
 
 # 6 · il giudizio
 prova('zombie di due ore: ignorato', stati([giro(1, 'queued', 7200)], attesi={}, tutti=True) == [])

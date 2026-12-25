@@ -3,6 +3,7 @@
 .claude/hooks/consegne-push.py
 .claude/hooks/fable_segno.py
 .claude/hooks/handoff-check.py
+.claude/hooks/riquadro-sessioni.py
 .claude/skills/consegne/SKILL.md
 docs/PASSAGGIO-CONSEGNE.md
 tools/consegne.py
@@ -12,3 +13,4 @@ tools/test-consegne-push.py
 tools/test-consegne.py
 tools/test-estrai-kit.py
 tools/test-handoff-check.py
+tools/test-riquadro-sessioni.py

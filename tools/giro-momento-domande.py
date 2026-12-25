@@ -11,7 +11,7 @@ import sys
 
 CASI = ('nasce e si risponde', 'senza la sua riga', 'Mario parla d\'altro', 'la chat riparte da sola', 'solo il codice', 'la lista «aperte»',
         'tolta senza risposta', 'due domande', 'due in fondo', 'lavora e poi si ferma', 'nata dopo la fermata', 'più di tre', 'non finisce mai',
-        'finale fermato', 'da solo e finito', 'sveglia tolta', 'due, numeri diversi', 'codice di un\'altra')
+        'finale fermato', 'da solo e finito', 'sveglia tolta', 'due, col nome', 'codice di un\'altra')
 MOTORE = '\n\n⚙️ Motore: resta com\'è'
 BARRA = ('❓ DOMANDE\nDOMANDA\n📌 Di cosa parliamo: la barra di sotto, coi cinque tasti che apri col pollice. Sul telefono piccolo oggi copre '
          'l\'ultima riga della lista.\n\n1 · Si nasconde quando scorri in giù.\n2 · Resta sempre, ma più bassa.\n\n💡 Consiglio: la 1, perché vedi una riga in più.\n')
@@ -362,8 +362,9 @@ def sveglia_tolta(d):
     d.passa('un messaggio solo', d.finisce(f'Le prove sono verdi.\n\n{fondo}{MOTORE}', titolo))
 
 
-def numeri_diversi(d):
-    """La prima domanda nata mentre la chat lavora, la seconda alla fermata: nello stesso messaggio, mai con gli stessi numeri (24/12)."""
+def col_nome(d):
+    """La prima domanda nata mentre la chat lavora, la seconda alla fermata: ognuna ha 1 e 2 (Mario
+    23/12, B433 = 1) e la riga in fondo dice di rispondere col nome e il numero."""
     prima, _ = d.chiede('il colore del bottone')
     d.passa('il lavoro va avanti', d.finisce(f'Ho lanciato un aiutante.{MOTORE}', d.nuovo_titolo, aiutante='toolu_giro3'))
     d.macchina(finito='toolu_giro3')
@@ -371,14 +372,15 @@ def numeri_diversi(d):
     fondo = d.strumento('fine-turno', '--domanda', f'B{seconda}').split('FONDO', 1)[-1].split('\n', 1)[-1].strip()
     d.intera('la rimasta indietro', fondo, [prima], [seconda])
     numeri = re.findall(r'(?m)^(\d+) · ', blocco + '\n' + fondo)
-    if len(numeri) != len(set(numeri)):
-        d.guasto(f'due domande nello stesso messaggio con gli stessi numeri: {numeri}')
+    if numeri != ['1', '2', '1', '2']:
+        d.guasto(f'due domande nello stesso messaggio: in ognuna le scelte sono 1 e 2, qui {numeri}')
+    d.vuole('come si risponde', fondo, 'Per rispondere: il nome e il numero', f'B{seconda} 1, B{prima} 2')
     d.passa('due domande insieme', d.finisce(f'Mi fermo.\n\n───\n{blocco}\n\n{fondo}{MOTORE}', d.nuovo_titolo))
     d.senza_note('due domande insieme', d.macchina())
 
 
 PASSI = dict(zip(CASI, (nasce, senza_riga, altro, riparte, codice, lista, sparita, due, due_in_fondo, lavora, nata_dopo, piu_di_tre, non_finisce,
-                       fermato, finito, sveglia_tolta, numeri_diversi, codice_altra)))
+                       fermato, finito, sveglia_tolta, col_nome, codice_altra)))
 
 
 def giro(g, copia, ambiente, caso, quali=CASI):

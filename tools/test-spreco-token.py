@@ -328,13 +328,23 @@ out = avvio_in(settimana([PAG] * 6 + [{k: v for k, v in PAG.items() if k != "bil
 controlla("token per motore: Opus 75%, Fable 25%" in out, "A3 caso 7: un totale senza bilancia → pagella in token", out)
 
 # Mario 12/12: stesso blocco di un hook ripetuto nella settimana → una riga all'avvio (numeri dentro il nome uniti).
-RIP = [{"blocchi": {"Stop 11 · 📮 2 righe di oggi": 2}}, {"blocchi": {"Stop 11 · 📮 1 righe di oggi": 2}}] + [{}] * 5
+# C24 24/12: il numero dell'hook cambia da un kit all'altro (7, 8…) → stesso motivo, una voce sola; con la data dell'ultima.
+RIP = [{}] * 5 + [{"blocchi": {"Stop 11 · 📮 2 righe di oggi": 2}}, {"blocchi": {"Stop 12 · 📮 1 righe di oggi": 2}}]
 cart = settimana(RIP)
 out = avvio_in(cart, "2026-11-10")
-controlla("ERRORI CHE SI RIPETONO" in out and "«Stop 11 · 📮 N righe di oggi» 4 volte in 2 sessioni" in out,
-          "ripetuti: 2+2 dello stesso blocco → una riga", out)
+controlla("ERRORI CHE SI RIPETONO" in out and "«Stop · 📮 N righe di oggi» 4 volte in 2 sessioni, l'ultima l'08/11" in out,
+          "ripetuti: 2+2 dello stesso blocco, hook 11 e 12 → una riga", out)
 controlla("ERRORI CHE SI RIPETONO" not in avvio_in(cart, "2026-11-10"), "ripetuti: seconda accensione del giorno → muta")
-controlla("ERRORI CHE SI RIPETONO" not in avvio_in(settimana(RIP[1:] + [{}]), "2026-11-10"), "ripetuti: 2 volte → muta")
+controlla("ERRORI CHE SI RIPETONO" not in avvio_in(settimana([{}] + RIP[:6]), "2026-11-10"), "ripetuti: 2 volte → muta")
+# C24 24/12: 21 fermate «Segno delle domande nel titolo», l'ultima tre giorni prima e la causa già tolta: segnalate lo stesso.
+FERMO = {"blocchi": {"Stop 8 · Segno delle domande nel titolo": 9}}
+controlla("ERRORI CHE SI RIPETONO" not in avvio_in(settimana([{}] * 4 + [FERMO] + [{}] * 2), "2026-11-10"),
+          "ripetuti: 9 volte, l'ultima il 06/11 (tre giorni prima di ieri) → muta")
+controlla("l'ultima il 07/11" in avvio_in(settimana([{}] * 5 + [FERMO] + [{}]), "2026-11-10"),
+          "ripetuti: l'ultima il 07/11 → si dice ancora, con la data")
+out = avvio_in(settimana([{}] * 6 + [{"blocchi": {"SessionStart 7 · tempo scaduto": 4, "SessionStart 8 · tempo scaduto": 5}}]), "2026-11-10")
+controlla("«SessionStart 7 · tempo scaduto» 4 volte" in out and "«SessionStart 8 · tempo scaduto» 5 volte" in out,
+          "ripetuti: nel tempo scaduto il numero dice quale hook → resta", out)
 
 # C497 B2: guardiano degli strumenti nuovi (elenco in .claude/strumenti-noti.txt; senza elenco tace).
 def hook_in(cart, modo, voci=None, giorno="2026-11-03", sess="g1"):
@@ -496,6 +506,16 @@ es = tot.get("esempi_blocchi") or {}
 controlla(any("testo senza comando" in x for x in es.get("PostToolUse:Bash", []))
           and any("Promessa a Mario senza voce" in x for x in es.get("promesse.py", [])),
           "esempi dei blocchi in allegato col loro testo (Risparmio 41, C455)", es)
+# C24 24/12: dal 21/12 la piattaforma non scrive più il file dell'hook, solo «command hook 15»: 23 fermate finite sotto il
+# nome nudo «Stop», senza motivo. Ora numero e prime parole, come nei messaggi «Stop hook feedback».
+nudi = [allegato(f"n{i}", {"type": "hook_blocking_error", "hookName": "Stop", "hookEvent": "Stop", "blockingError": {
+    "blockingError": t, "command": "command hook 15"}}) for i, t in enumerate((
+        "Modo «da solo»: la domanda va PER ULTIMA", "Modo «da solo»: la domanda va per ultima", "Modo «da solo» al tetto (ora"))]
+lancia("fine", [utente("ciao")] + nudi + [claude("k9", 60_000)], sessione="bk9")
+with open(os.path.join(TMP, ".git", "consumo", "2026-11-03-bk9.json"), encoding="utf-8") as f:
+    b9 = json.load(f).get("blocchi") or {}
+controlla(b9 == {"Stop 15 · Modo «da solo»: la domanda": 2, "Stop 15 · Modo «da solo» al tetto": 1},
+          "blocco senza file dell'hook: numero e motivo, mai «Stop» nudo", b9)
 # C469 fase 2 (rapporto 14 voce 8): hook andato in errore (uscita 1, Traceback) contato a parte
 er = allegato("e1", {"type": "hook_non_blocking_error", "hookName": "Stop", "hookEvent": "Stop", "exitCode": 1,
                      "stderr": "Traceback ...", "command": 'python3 -I "$CLAUDE_PROJECT_DIR/.claude/hooks/lingua-check.py"'})

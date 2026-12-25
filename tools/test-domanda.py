@@ -260,7 +260,8 @@ for nome, scelte_, atteso in (
     controlla(dato in (atteso if isinstance(atteso, tuple) else (atteso,)), f"«← consiglio» {nome}", f"dà {dato}, attesa {atteso}")
     controlla(all("consiglio" not in dom.pulito(dom.CONSIGLIO_TRA.sub("", x)) for _, x in elenco_), f"«← consiglio» {nome}: tolto dal testo", str(elenco_))
 
-# Video di Mario del 24/12 (RVC, B452 e B453): due domande nuove nello stesso messaggio con le stesse scelte «1 · 2 ·» → la seconda 21 · 22
+# Video di Mario del 24/12 (RVC, B452 e B453): due domande nuove nello stesso messaggio con le stesse scelte «1 · 2 ·»: i numeri restano (B433 = 1),
+# la riga in fondo dice come rispondere
 D2 = progetto("due")
 RD = registro("regd", [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")])
 DUE = ["--progetto", D2, "--registro", RD]
@@ -272,20 +273,35 @@ controlla(c == 0 and "\n1 · Sì" in uno and "11 ·" not in uno and "stesso mess
 SECONDA = GIUSTA.replace("il testo delle regole del kit", "il nome della pagina delle regole")
 c, due, err = lancia(file_blocco("due-2", SECONDA), *DUE)
 blocco2 = due.split("--- blocco da incollare ---")[-1]
-controlla(c == 0 and all(f"\n2{x} · " in blocco2 for x in "123") and "\n1 · " not in blocco2 and "la 21" in blocco2 and "«1, 21»" in due,
-          "la seconda dello stesso messaggio: 21 · 22 · 23, anche nel consiglio", due + err)
+controlla(c == 0 and all(f"\n{x} · " in blocco2 for x in "123") and "\n21 · " not in blocco2 and "Domanda n. 2 dello stesso messaggio" in due and "«Per rispondere: il nome e il numero" in due,
+          "la seconda dello stesso messaggio: 1 · 2 · 3 anche lei, e dice come far rispondere", due + err)
 prima_riga, (c, ancora, err) = righe_zero(D2), lancia(file_blocco("due-2b", blocco2), *DUE)
 controlla(c == 0 and "già preso" in ancora and righe_zero(D2) == prima_riga and ancora.split("--- blocco da incollare ---")[-1] == blocco2,
-          "il blocco pronto «21 · 22» ridato a domanda.py: stesso numero, stessa riga, stesso blocco", ancora + err)
+          "il blocco pronto ridato a domanda.py: stesso numero, stessa riga, stesso blocco", ancora + err)
 c, rifatta, err = lancia(file_blocco("due-1b", GIUSTA), *DUE)
-controlla(c == 0 and "già preso" in rifatta and "\n1 · Sì" in rifatta and "\n21 · " not in rifatta, "la prima, rilanciata dopo la seconda, resta 1 · 2 · 3", rifatta + err)
+controlla(c == 0 and "già preso" in rifatta and "\n1 · Sì" in rifatta and "stesso messaggio" not in rifatta, "la prima, rilanciata dopo la seconda, resta la prima", rifatta + err)
 con_due = sorted(os.listdir(os.path.join(D2, "docs", "domande")))
 controlla(len(con_due) == 2 and all("\n1 · Sì" in open(os.path.join(D2, "docs", "domande", x), encoding="utf-8").read() for x in con_due),
-          "nel file resta 1 · 2 · 3: i numeri della riproposta li dà riproponi.py")
+          "nel file le stesse scelte")
 os.utime(os.path.join(D2, ".git", "scorta-msg.md"))
 time.sleep(0.05)
 os.utime(os.path.join(D2, ".git", "scorta-msg.md"))
 c, tre, err = lancia(file_blocco("due-3", GIUSTA.replace("il testo delle regole del kit", "il colore della pagina")), *DUE)
 controlla(c == 0 and "\n1 · Sì" in tre.split("--- blocco da incollare ---")[-1], "Mario ha scritto in mezzo: si riparte da 1", tre + err)
+
+# «Prova r2» di RVC, 25/12 00:37: un numero doppio nel conto (o GitHub che non risponde) è un AVVISO di numero-scheda.py, il numero c'è lo stesso.
+# Qui fermava ogni domanda nuova di quella chat, e a ogni tentativo un numero preso per niente.
+for nome, guasto in (("doppio", "è anche nel conto di un'altra chat"), ("senza-rete", "senza rete")):
+    D3 = progetto(nome)
+    conto = os.path.join(D3, "docs", "misure", "numeri-scheda")
+    os.makedirs(conto)
+    for f, n in (("PROVA1234567.txt", 346), ("01AltraChat1.txt", 346 if nome == "doppio" else 340)):
+        with open(os.path.join(conto, f), "w", encoding="utf-8") as g:
+            g.write(f"{n}\n")
+    if nome == "senza-rete":
+        git(D3, "remote", "add", "origin", os.path.join(TMP, "github-che-non-c-e.git"))
+    c, out, err = lancia(file_blocco(nome, GIUSTA), "--progetto", D3, "--registro", registro("reg-" + nome, [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")]))
+    controlla(c == 0 and "DOMANDA B347" in out and sum("B347" in r for r in righe_zero(D3)) == 1, f"{nome}: la domanda si scrive lo stesso", out + err)
+    controlla(guasto in out + err, f"{nome}: l'avviso si legge", out + err)
 
 print(f"ok {ok_n} controlli · ERRORI: 0")

@@ -597,6 +597,26 @@ with tempfile.TemporaryDirectory() as BASE:
               and "KIT 82 NON installato: tempo finito 3 volte (test-lenta.py)" in detto(d),
               "caso 20: tempo finito per la terza volta → fermo, con la riga e il motivo", (detto(d), stato(d)))
 
+    # 20b · C24-zy (RVC, 24/12 23:22: 82 prove a due alla volta non finite in 300 secondi): insieme quante ne regge il computer, da 2 a 4.
+    # Ogni prova finta aspetta di vedere le altre: a meno alla volta non si incontrano e sono rosse
+    quante = max(2, min(4, os.cpu_count() or 2))
+    INCONTRO = ("import os, sys, time\nopen('.git/viva-' + str(os.getpid()), 'w').close()\nfine = time.monotonic() + 8\n"
+                f"while sum(x.startswith('viva-') for x in os.listdir('.git')) < {quante}:\n"
+                "    time.sleep(0.05)\n    if time.monotonic() > fine:\n        sys.exit(1)\n")
+    pubblica("insieme", 82, k82({f"tools/test-insieme-{i}.py": ("uguale", INCONTRO) for i in range(quante)}))
+    d = progetto("c20b")
+    lavora(d, "insieme", T0, tetti="rilancio=9999")
+    controlla((leggi(d, VERSIONE) or "").startswith("Kit 82 ·") and "KIT 82 installato" in detto(d), f"caso 20b: {quante} prove insieme", detto(d))
+
+    # 20c · una prova rossa per caso (test-scorta.py in RVC, 25/12: 1 volta su 3) non ferma il kit: le rosse si rifanno una volta sul kit
+    # nuovo; verde la seconda = installato, e l'avviso lo dice. Rossa due volte = rossa (casi 5 e 21)
+    CASO = "import os, sys\nif os.path.exists('.git/gia'):\n    sys.exit(0)\nopen('.git/gia', 'w').close()\nprint('ERR  per caso')\nsys.exit(1)\n"
+    pubblica("caso", 82, k82({"tools/test-caso.py": ("uguale", CASO)}))
+    d = progetto("c20c")
+    lavora(d, "caso", T0)
+    controlla((leggi(d, VERSIONE) or "").startswith("Kit 82 ·") and "KIT 82 installato" in detto(d) and "test-caso.py" in detto(d) and "«ERR  per caso»" in detto(d)
+              and not segni(d), "caso 20c: rossa una volta sola → installato, e l'avviso la nomina", (detto(d), stato(d)))
+
     # 21 · tempo che non basta per rilanciare le rosse → la riga dell'ANNULLO lo dice
     d = progetto("c21")
     lavora(d, "rossa", T0, tetti="rilancio=9999")

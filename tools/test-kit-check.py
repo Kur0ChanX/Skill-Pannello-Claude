@@ -315,6 +315,12 @@ try:
         scrivi(nella, ".claude/hooks/nuovo.py", "print(1)\n")
         u = riga(nella)
         controlla("CASA: 1 file fuori dai due elenchi (il robot non pubblica): .claude/hooks/nuovo.py" in u, "K11 caso 8: hook fuori", u)
+        strano = os.path.join(nella, ".claude", "hooks", os.fsdecode(b"caff\xe8.py"))  # C24 F3: un nome non UTF-8 spegneva la riga
+        open(strano, "w").close()
+        u = riga(nella)
+        controlla("CASA: 2 file fuori dai due elenchi" in u and ".claude/hooks/caff\ufffd.py" in u and ".claude/hooks/nuovo.py" in u,
+                  "F3: nome non UTF-8 fuori dagli elenchi: la riga esce lo stesso", ascii(u))
+        os.remove(strano)
         scrivi(nella, "casa/fuori-dal-kit.txt", "tools/manifesto-kit.py\n.claude/hooks/nuovo.py\n")
         controlla("CASA:" not in riga(nella), "K11 caso 8b: messo in un elenco → silenzio", riga(nella))
         scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(22, "22/10/2026"))

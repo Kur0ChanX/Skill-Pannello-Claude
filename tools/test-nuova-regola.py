@@ -85,5 +85,13 @@ with tempfile.TemporaryDirectory() as c:
     controlla("mai nel registro" in u, "data dell'ultimo cambio (qui nessun commit)", u)
     controlla("Mai da sola" in u, "proposta senza cancellare", u)
     controlla(os.path.exists(os.path.join(c, "docs/ORFANO.md")), "non cancella niente", u)
+    # C24 F3: un nome non UTF-8 faceva cadere tutto l'elenco
+    scrivi(c, os.fsdecode(b"docs/caff\xe8.md"), "nome strano\n")
+    subprocess.run(["git", "add", "-A"], cwd=c, check=True)
+    subprocess.run(["git", "-c", "user.name=P", "-c", "user.email=p@example.com", "commit", "-q", "-m", "base"], cwd=c, check=True)
+    rc, u = esegui(c, "pulizia-kit.py")
+    strana = [r for r in u.splitlines() if "caff" in r]
+    controlla(rc == 0 and "ORFANO docs/ORFANO.md" in u and len(strana) == 1 and "ORFANO docs/caff\\udce8.md" in strana[0]
+              and "mai nel registro" not in strana[0], "F3: nome non UTF-8 in elenco, con la sua data", ascii(u[-400:]))
 
 print(f"OK: {ok_n} controlli di cerca-regola e pulizia-kit")

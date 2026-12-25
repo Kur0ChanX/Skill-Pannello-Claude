@@ -244,5 +244,46 @@ c, u = r("riga", "22/12 08:30", "fatta", "guarda questa schermata", "commit " + 
 controlla(c == 0 and "2 messaggi" not in u, "messaggio e foto nello stesso minuto: un esito solo basta", u)
 c, u = r("riga", "22/12 08:01", "fatta", "foto guardata", "commit " + sha[:10], ora="2026-12-22 12:00")
 controlla(c == 0, "l'esito scritto sulla foto allegata si può ancora dare (le righe già scritte non cadono)", u)
+FILE_IO = os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md")
+# C24 F4 D: tre risposte insieme si scrivono col nome della domanda; resta una risposta, non una richiesta da chiudere
+with open(os.path.join(P, "archivio", "messaggi-mario", "2026-12.md"), "a", encoding="utf-8") as f:
+    f.write("".join(f"\n## 2026-12-22 {q} · {IO}\n{x}\n" for q, x in (("11:01", "1, B421 2, B430 1"), ("11:02", "421 1 e 430 2"),
+                                                                        ("11:03", "1 e poi metti la foto"))))
+m = r("mancano", ora="2026-12-22 12:00")[1]
+controlla("11:01" not in m and "11:02" not in m and "11:03" in m, "più risposte col nome della domanda: nessun esito da scrivere; con una richiesta dentro sì", m)
+# C24 M6 (23/12): il registro della chat segna quando Mario ha spedito, l'archivio quando l'hook l'ha letto: un minuto di
+# differenza in 37 messaggi su 132, e `riga` rifiutava l'ora che la chat aveva davanti
+with open(os.path.join(P, "archivio", "messaggi-mario", "2026-12.md"), "a", encoding="utf-8") as f:
+    f.write("".join(f"\n## {q} · {s}\n{x}\n" for q, s, x in (
+        ("2026-12-22 11:20", IO, "spedito un minuto prima"), ("2026-12-22 11:29", IO, "primo dei due vicini"),
+        ("2026-12-22 11:31", IO, "secondo dei due vicini"), ("2026-12-22 11:41", IO, "mio, vicino a quello di un'altra chat"),
+        ("2026-12-22 11:39", ALTRA, "di un'altra chat"), ("2026-12-01 00:00", IO, "spedito a novembre, letto a dicembre"),
+        ("2026-12-22 23:59", IO, "scritto un attimo prima di mezzanotte"))))
+c, u = r("riga", "22/12 11:19", "niente", "un minuto prima", "prova del test")
+controlla(c == 0 and "(archiviato alle 11:20)" in u and "2026-12-22 11:20 · " + IO in open(FILE_IO, encoding="utf-8").read(),
+          "ora di un minuto prima, un messaggio solo: è lui, scritto con l'ora dell'archivio e detto", u)
+c, u = r("riga", "22/12 11:21", "niente", "un minuto dopo", "prova del test")
+controlla(c == 0 and "(archiviato alle 11:20)" in u, "ora di un minuto dopo: lo stesso", u)
+c, u = r("riga", "22/12 11:20", "niente", "ora esatta", "prova del test")
+controlla(c == 0 and u == "22/12 11:20 niente", "ora esatta: niente cambia", u)
+c, u = r("riga", "22/12 11:30", "niente", "quale dei due", "prova del test")
+controlla(c == 1 and "nessun messaggio di Mario" in u and "22/12 11:29" in u and "22/12 11:31" in u, "due vicini: rifiutata, con le ore fra cui scegliere", u)
+c, u = r("riga", "22/12 11:40", "niente", "il mio", "prova del test")
+controlla(c == 0 and "11:41" in u, "uno mio e uno di un'altra chat: il mio, come con l'ora esatta", u)
+c, u = r("riga", "22/12 11:23", "niente", "tre minuti", "prova del test")
+controlla(c == 1 and "nessun messaggio" in u and "11:20" not in u, "oltre un minuto: rifiutata come prima", u)
+c, u = r("riga", "30/11 23:59", "niente", "a cavallo del mese", "prova del test")
+controlla(c == 0 and "(archiviato alle 00:00)" in u and "2026-12-01 00:00" in open(FILE_IO, encoding="utf-8").read(), "a cavallo di mezzanotte e del mese", u)
+c, u = r("riga", "2026-12-23 00:00", "niente", "mezzanotte dopo", "prova del test")
+controlla(c == 0 and "(archiviato alle 23:59)" in u, "a cavallo di mezzanotte, dall'altra parte, con la data intera", u)
+c, u = r("righe", entrata="22/12 11:19 | niente | un minuto prima | prova del test\n22/12 11:29 | niente | primo | prova del test\n")
+controlla(c == 0 and "(archiviato alle 11:20)" in u and "11:29" not in u and "2 scritte" in u, "tante righe insieme: dice solo quelle con l'ora diversa", u)
+# C24 F3: nel ramo il file ha un byte non UTF-8, sul disco è già corretto: la prova si controlla lo stesso
+with open(os.path.join(P, "app.md"), "wb") as f:
+    f.write(b"Il caff\xe8 e il tasto rosso ci sono.\n")
+git("commit", "-q", "-am", "byte strano", data="2026-12-22T10:05:00+01:00")
+scrivi("app.md", "Il caffè e il tasto rosso ci sono.\n")
+c, u = r("riga", "22/12 08:01", "fatta", "tasto rosso", "app.md «il tasto rosso ci sono»", ora="2026-12-22 12:00")
+controlla(c == 0, "F3: file nel ramo con un byte non UTF-8", u)
 shutil.rmtree(T, ignore_errors=True)
 print(f"OK richieste: {n[0]} controlli")

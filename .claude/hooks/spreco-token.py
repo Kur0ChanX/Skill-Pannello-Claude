@@ -63,6 +63,7 @@ PAGELLA_LEGGERI = 5       # turni Fable leggeri in 7 giorni oltre cui la pagella
 ESTENSIONI_CODICE = ('.js', '.mjs', '.cjs', '.ts', '.py', '.css', '.html', '.rules', '.sql', '.sh')
 CODICE_MOTORE = 'C454'
 RIPETUTI_VOLTE = 4        # stesso blocco di un hook in 7 giorni oltre cui l'avvio lo segnala (Mario 12/12)
+RIPETUTI_FERMO = 3        # ultima fermata così tanti giorni prima di ieri: causa già tolta, non si segnala più (C24 24/12)
 CODICE_RIPETUTI = 'Mod Claude 12/12'
 MECCANICA_FILA = 5        # C10 B2: letture o comandi di fila con Fable prima di dirlo (una volta nel turno)
 SCRIVE = ('Edit', 'Write', 'NotebookEdit')  # scrivere un file non conta (e rompe la fila, come ogni altro strumento)
@@ -385,7 +386,8 @@ ERRORI_HOOK = ('hook_non_blocking_error', 'hook_error_during_execution')  # C469
 
 
 def nome_blocco(a):
-    """Chi ha bloccato: il file .py dell'hook (dal comando), sennò l'evento; tempo scaduto = evento e numero del comando."""
+    """Chi ha bloccato: il file .py dell'hook (dal comando), sennò evento, numero e prime parole del motivo (C24 24/12: la
+    piattaforma scrive solo «command hook 15»); tempo scaduto = evento e numero del comando."""
     if a.get('type') == 'hook_cancelled':
         n = re.search(r'(\d+)\s*$', str(a.get('command') or ''))
         return f"{a.get('hookEvent') or a.get('hookName') or '?'} {n.group(1) if n else '?'} · tempo scaduto"
@@ -393,6 +395,9 @@ def nome_blocco(a):
     comando = errore.get('command') if isinstance(errore, dict) else a.get('command')
     file_hook = re.findall(r'[\w-]+\.py', str(comando or ''))
     nome = file_hook[-1] if file_hook else str(a.get('hookName') or a.get('hookEvent') or '?')
+    n = re.fullmatch(r'command hook (\d+)', str(comando or '').strip())
+    if n:
+        nome = f"{nome} {n.group(1)} · {' '.join(testo_blocco(a).split()[:5])}".rstrip(' ·')
     return nome + ' · errore' if a.get('type') in ERRORI_HOOK else nome
 
 
@@ -833,8 +838,11 @@ def consumo_del_ramo():
 
 def blocco_normale(n):
     """Mario 12/12 («monitora i conflitti o problemi»): «Stop 11 · 📮 2 righe di oggi» e «… 📮 1 righe …» sono lo
-    stesso errore → i numeri dopo il nome dell'hook diventano «N», così le ripetizioni si sommano."""
+    stesso errore → i numeri dopo il nome dell'hook diventano «N», così le ripetizioni si sommano. C24 24/12: via anche il
+    numero dell'hook, che cambia da un kit all'altro; resta dove è l'unica cosa che dice quale hook (tempo scaduto, errore)."""
     testa, _, resto = str(n).partition(' · ')
+    if resto not in ('', 'tempo scaduto', 'errore'):
+        testa = re.sub(r' \d+$', '', testa)
     return f'{testa} · {re.sub(r"[0-9]+", "N", resto)}' if resto else testa
 
 
@@ -877,7 +885,7 @@ def conti_avvio(_dati):
     if any(n.startswith(oggi()) and n[11:-5] not in di_ieri for n in nomi):
         return []
     nomi.update({os.path.basename(n): n for n in glob.glob(os.path.join(cartella_consumo(), '*.json'))})
-    sessioni, pesanti, ripetuti, chat_b = {}, {}, {}, {}
+    sessioni, pesanti, ripetuti, chat_b, ultima_b = {}, {}, {}, {}, {}
     for base, nome in nomi.items():
         giorno = base[:10]
         if giorno > ieri or giorno < (datetime.date.fromisoformat(ieri) - datetime.timedelta(days=7)).isoformat():
@@ -903,6 +911,7 @@ def conti_avvio(_dati):
             nb = blocco_normale(n)
             ripetuti[nb] = ripetuti.get(nb, 0) + int(k or 0)
             chat_b.setdefault(nb, set()).add(t.get('sessione') or base[11:-5])
+            ultima_b[nb] = max(giorno, ultima_b.get(nb, ''))
         if t.get('bilancia') == 2:  # C497: totale con token veri e dollari di listino
             b2 += 1
             costo += float(t.get('costo') or 0)
@@ -959,9 +968,11 @@ def conti_avvio(_dati):
         except Exception:
             pass
     segno_r = os.path.join(cartella_consumo(), f'ripetuti-{oggi()}')
-    spesso = sorted(((v, n) for n, v in ripetuti.items() if v >= RIPETUTI_VOLTE), reverse=True)[:3]
+    limite = (datetime.date.fromisoformat(ieri) - datetime.timedelta(days=RIPETUTI_FERMO)).isoformat()
+    spesso = sorted(((v, n) for n, v in ripetuti.items() if v >= RIPETUTI_VOLTE and ultima_b[n] > limite), reverse=True)[:3]
     if spesso and not os.path.exists(segno_r):
-        elenco_r = '; '.join(f'«{n}» {v} volte in {len(chat_b.get(n) or ())} ' + ('sessione' if len(chat_b.get(n) or ()) == 1 else 'sessioni') for v, n in spesso)
+        elenco_r = '; '.join(f'«{n}» {v} volte in {len(chat_b.get(n) or ())} ' + ('sessione' if len(chat_b.get(n) or ()) == 1 else 'sessioni')
+                             + f", l'ultima {'l' + chr(39) if ultima_b[n][8:] in ('08', '11') else 'il '}{ultima_b[n][8:]}/{ultima_b[n][5:7]}" for v, n in spesso)
         testo.append(f'ERRORI CHE SI RIPETONO ({CODICE_RIPETUTI}): negli ultimi 7 giorni i controlli hanno fermato la chat '
                      f'sempre per lo stesso motivo: {elenco_r}. Per ognuno la causa vera (spesso un conflitto fra regole '
                      'o un controllo che blocca a vuoto: si corregge quello, non si aggiunge una regola) e la difesa in '

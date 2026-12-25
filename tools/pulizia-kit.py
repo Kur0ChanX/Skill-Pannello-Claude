@@ -16,8 +16,8 @@ FUORI = re.compile(r"^docs/kit-progetto/pacchetto/|(^|/)node_modules/|\.(png|jpe
 TETTO = 40
 
 
-def git(*a):
-    return subprocess.run(["git", *a], cwd=RADICE, capture_output=True, text=True).stdout
+def git(*a):  # C24 F3: surrogateescape e non «�»: il nome di un file torna al disco e a git com'è
+    return subprocess.run(["git", *a], cwd=RADICE, capture_output=True, text=True, errors="surrogateescape").stdout
 
 
 def leggi(rel):
@@ -93,4 +93,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")  # un nome non UTF-8 si può sempre stampare
     main()

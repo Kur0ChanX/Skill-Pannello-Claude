@@ -23,7 +23,7 @@
 #     Voce rotta: saltata (le altre valgono); regex lenta: fermata dopo 0,3 s. Lo dicono kit-check.py e test-guardia.py.
 # Se qualcosa va storto la guardia lascia passare (|| true nelle impostazioni): non blocca mai il lavoro per un suo errore.
 # Prova: python3 -I tools/test-guardia.py
-import json, os, re, signal, subprocess, sys
+import importlib.util, json, os, re, shlex, signal, subprocess, sys
 from urllib.parse import quote
 
 INIZIO = (r"(?:^|[;&|(`\n]|\$\()\s*(?:sudo\s+)?(?:env\s+\S+=\S*\s+)*"
@@ -321,6 +321,93 @@ def codice_in_linea(normale):
     return normale[m.start():] if m else ""
 
 
+GIT = r"\bgit\s+(?:-[Cc]\s+\S+\s+|-\S+\s+)*"
+
+
+def file_in_partenza(cmd):
+    """I file che questo comando mette in un commit o manda su GitHub (C21): pronti, presi da `git add`, nei commit non mandati."""
+    radice = os.environ.get("CLAUDE_PROJECT_DIR") or None
+
+    def elenco(*x):
+        r = subprocess.run(["git", "-c", "core.quotepath=off", *x], capture_output=True, text=True, errors="replace", timeout=10, cwd=radice)
+        return [p for p in r.stdout.split("\0") if p] if r.returncode == 0 else []
+    # --no-renames: un file rinominato e riempito con una chiave git lo segna R, e il filtro lo saltava (C24 D1)
+    file = set(elenco("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", "HEAD"))
+    for pezzo in re.findall(GIT + r"add\s+([^;&|\n]+)", cmd):
+        try:
+            cosa = shlex.split(pezzo)
+        except ValueError:
+            cosa = pezzo.split()
+        dove = [x for x in cosa if not x.startswith("-")]
+        file.update(elenco("ls-files", "-m", "-o", "--exclude-standard", "-z", "--", *dove))
+    if re.search(GIT + r"commit\b[^;&|\n]*?\s-(?:-all\b|[b-zA-Z]*a)", cmd):
+        file.update(elenco("ls-files", "-m", "-z"))
+    if re.search(GIT + r"push\b", cmd):
+        file.update(p.strip("\n") for p in elenco("log", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", "--format=", "HEAD", *NON_MANDATI))
+    return sorted(p for p in file if p)
+
+
+NON_MANDATI = ("--not", "--remotes")  # i commit che GitHub non ha ancora, anche in un ramo mai mandato
+
+
+def chiavi_nella_storia(scorta):
+    """Una chiave messa in un commit e tolta in quello dopo: nei file non c'è più, col push nella storia arriva lo stesso (C24-zs)."""
+    r = subprocess.run(["git", "-c", "core.quotepath=off", "log", "-p", "-U0", "--no-renames", "--no-ext-diff", "--format=commit %h", "HEAD", *NON_MANDATI],
+                       capture_output=True, text=True, errors="replace", timeout=8, cwd=os.environ.get("CLAUDE_PROJECT_DIR") or None)
+    commit = file = ""
+    aggiunte = {}
+    for riga in r.stdout.splitlines():
+        if riga.startswith("commit "):
+            commit = riga[7:]
+        elif riga.startswith("+++ "):
+            file = riga[6:].rstrip("\t")
+        elif riga.startswith("+"):
+            aggiunte.setdefault((file, commit), []).append(riga[1:])
+    trovati, tenuti = {}, scorta.voluti()
+    for (file, commit), righe in aggiunte.items():
+        testo = "\n".join(righe)
+        if file in tenuti or not scorta.CHIAVI_DENTRO.search(testo):
+            continue
+        try:  # il file intero dice se la chiave è quella pubblica di Firebase, anche quando cambia solo la sua riga
+            with open(os.path.join(scorta.CWD, file), encoding="utf-8", errors="replace") as f:
+                intero = f.read(scorta.TETTO_LETTURA)
+        except OSError:
+            intero = ""
+        gia = scorta.git("show", "@{upstream}:" + file)
+        if any(k in testo and k not in gia for k in scorta.chiave_dentro(testo + "\n" + intero)):
+            trovati.setdefault(file, f"contiene una chiave nel commit {commit}")
+    return trovati
+
+
+def controlla_chiavi(cmd):
+    """C21 (23/12, giro di prova): un file di chiavi in un commit o in un push. Ogni errore di questo controllo lascia passare."""
+    if not re.search(GIT + r"(?:add|commit|push)\b", cmd):
+        return
+    try:
+        spec = importlib.util.spec_from_file_location("scorta", os.path.join(os.path.dirname(os.path.abspath(__file__)), "scorta.py"))
+        scorta = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(scorta)
+        manda = re.search(GIT + r"push\b", cmd)
+        cartella = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], capture_output=True, text=True, timeout=5,
+                                  cwd=os.environ.get("CLAUDE_PROJECT_DIR") or None).stdout.strip()
+        trovati = scorta.file_pericolosi(file_in_partenza(cmd), "@{upstream}" if manda else "HEAD",
+                                         os.path.join(cartella, "guardia-guardati") if cartella else None)
+        if manda:
+            trovati = {**chiavi_nella_storia(scorta), **trovati}
+    except Exception:  # noqa: BLE001
+        return
+    da_guardare = [p for p, x in trovati.items() if x == scorta.NON_GUARDATO]
+    trovati = {p: x for p, x in trovati.items() if x != scorta.NON_GUARDATO}
+    if da_guardare and not trovati:
+        esito("deny", f"C21: {len(da_guardare)} file non ancora guardati in cerca di chiavi (tempo finito, es. {da_guardare[0]}): rilancia lo "
+                      "stesso comando, riparte da dove si è fermato.")
+    if trovati:
+        esito("deny", "file che non devono andare su GitHub (C21): " + " · ".join(f"{p} {x}" for p, x in list(trovati.items())[:5]) +
+                      ". Le chiavi non stanno nei file: mettilo in .gitignore o fuori dalla cartella. Già in un commit non mandato: "
+                      "`git reset --soft @{upstream}`, poi rifai il commit senza. Chiave finta di una prova: spezzala in due pezzi. "
+                      "File voluto: il suo percorso in .claude/progetto.json › \"chiavi_ok\", col sì di Mario.")
+
+
 def controlla_bash(cmd):
     normale = forma_normale(cmd)
     codice = codice_in_linea(normale)
@@ -339,6 +426,7 @@ def controlla_bash(cmd):
                           "fermati e chiedi a Mario.")
     controlla_pocket(cmd)
     controlla_cloudflare(cmd)
+    controlla_chiavi(cmd)
     if re.search(PROVE, cmd) and re.search(COMMIT, cmd):
         esito("deny", "prove e commit nello stesso comando (E20). Prima guarda l'esito delle prove, poi fai il commit in un comando a parte.")
     if re.search(PROVE, cmd) and re.search(PUSH, cmd):

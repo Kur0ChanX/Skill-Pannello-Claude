@@ -71,21 +71,19 @@ passa(BUONA.replace("📌 Di cosa parliamo:", "📌 Di cosa parliamo (v67):"), "
 passa("Confronta il blocco `❓ DOMANDE` delle regole.", "«❓» in mezzo alla riga (citato) non è un blocco")
 passa("```\n❓ DOMANDE\n1 · C200\n```\nFatto.", "«❓» dentro un blocco di codice non conta")
 passa("❓ DOMANDE\n📌 Di cosa parliamo: cancellare le prove vecchie.\nConfermi? 1 · Sì · 2 · No", "conferma «1 · Sì · 2 · No»")
-# 24/12, giro delle domande rosso: la seconda domanda da quando Mario ha scritto esce da domanda.py «21 · 22», la terza «31 · 32»; qui si
-# conoscevano solo 1 e 2, e la domanda giusta, sola nel suo messaggio o accanto a una riproposta, usciva «poco chiara»
-PRIMA_D, SECONDA_D = "DOMANDA B70\n📌 Di cosa parliamo: il bottone in alto.\n1 · Verde\n2 · Blu\n", "DOMANDA B71\n📌 Di cosa parliamo: la barra di sotto.\n21 · Si nasconde\n22 · Resta\n"
-passa("❓ DOMANDE\n" + SECONDA_D, "la seconda domanda, sola nel suo messaggio: «21 · 22» sono le sue scelte")
-passa("❓ DOMANDE\n" + SECONDA_D.replace("21 ·", "31 ·").replace("22 ·", "32 ·"), "la terza: «31 · 32»")
+# Mario 23/12 (B433 = 1): «Sempre 1, 2, 3 in ogni domanda», anche nella seconda e nella terza dello stesso messaggio
+PRIMA_D, SECONDA_D = "DOMANDA B70\n📌 Di cosa parliamo: il bottone in alto.\n1 · Verde\n2 · Blu\n", "DOMANDA B71\n📌 Di cosa parliamo: la barra di sotto.\n1 · Si nasconde\n2 · Resta\n"
+passa("❓ DOMANDE\n" + SECONDA_D, "la seconda domanda, sola nel suo messaggio")
 passa("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D, "due domande nuove nello stesso messaggio, ognuna coi numeri suoi")
-passa("❓ DOMANDE\n" + SECONDA_D + "\n🔁 DOMANDA B72 · una rimasta indietro\n📌 Il logo.\n31 · Sì\n32 · No", "la seconda nuova accanto a una riproposta")
+passa("❓ DOMANDE\n" + SECONDA_D + "\n🔁 DOMANDA B72 · una rimasta indietro\n📌 Il logo.\n1 · Sì\n2 · No", "la seconda nuova accanto a una riproposta")
 
 # Domande poco chiare: blocca una volta.
 SCELTE = "mancano le scelte numerate"
-blocca("❓ DOMANDE\n" + SECONDA_D.replace("22 · Resta\n", ""), "«21 ·» da solo non è una scelta", SCELTE)
-blocca("❓ DOMANDE\n" + SECONDA_D.replace("22 ·", "2 ·"), "«21» e «2» mischiati: non sono le scelte della stessa domanda", SCELTE)
+blocca("❓ DOMANDE\n" + SECONDA_D.replace("2 · Resta\n", ""), "«1 ·» da solo non è una scelta", SCELTE)
+blocca("❓ DOMANDE\n" + SECONDA_D.replace("1 ·", "21 ·").replace("2 ·", "22 ·"), "«21 · 22»: la forma vecchia non è più una scelta", SCELTE)
 blocca("❓ DOMANDE\n" + PRIMA_D.replace("1 · Verde\n2 · Blu\n", "Verde o blu?\n") + "\n" + SECONDA_D, "le scelte della seconda non coprono la prima", SCELTE)
-blocca("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D.replace("21 · Si nasconde\n22 · Resta\n", "Si nasconde o resta?\n"), "… né quelle della prima la seconda", SCELTE)
-blocca("❓ DOMANDE\nResta la domanda 2 di prima, sulla barra.\n21 · Si nasconde\n22 · Resta", "con le scelte «21 · 22» è una domanda vera, non un promemoria", "manca la riga «📌")
+blocca("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D.replace("1 · Si nasconde\n2 · Resta\n", "Si nasconde o resta?\n"), "… né quelle della prima la seconda", SCELTE)
+blocca("❓ DOMANDE\nResta la domanda 2 di prima, sulla barra.\n1 · Si nasconde\n2 · Resta", "con le scelte è una domanda vera, non un promemoria", "manca la riga «📌")
 blocca(BUONA.replace("📌 Di cosa parliamo: la striscia", "La striscia"), "manca il contesto", "📌")
 blocca(BUONA.replace("1 · «…partono alle 09:00» · 2 · «…fino alle 09:00: partono da soli»", "La 1 o la 2?"),
        "mancano le scelte numerate", "scelte numerate")
@@ -474,9 +472,6 @@ controlla(c == 0 and not err, "domanda intera con «🔁 ANCORA APERTA» davanti
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "… e alla sveglia dopo nemmeno", f"{c} {err}")
 mario_riscrive()
-c, err = stop_rip(FATTO + ANCORA.replace("\n1 ·", "\n21 ·").replace("\n2 ·", "\n22 ·"))
-controlla(c == 0 and not err, "… e intera lo è anche coi numeri della seconda, «21 · 22»", f"{c} {err}")
-mario_riscrive()
 c, err = stop_rip(FATTO + "\n───\n🔁 ANCORA APERTA · DOMANDA B90 · il colore")
 controlla(c == 2 and "B90" in err, "accenno senza spiegazione né scelte: la domanda intera si chiede ancora", f"{c} {err}")
 mario_riscrive()
@@ -524,12 +519,12 @@ c, err = stop_rip(FATTO)
 controlla(c == 2 and "B90" in err, "C19: da solo spento: la riproposta torna", f"{c} {err}")
 os.remove(SOLO)
 # C17 (Mario 21/12 21:43, «in fondo … le domande nuove per priorità … la seconda … e la terza una vecchia»): messaggio con
-# una domanda NUOVA e altre aperte: tornano anche le altre, corte, con numeri loro (21 · 22); supera la trappola 7 di C16
+# una domanda NUOVA e altre aperte: tornano anche le altre, corte; supera la trappola 7 di C16
 mario_riscrive()
 c, err = stop_rip(BUONA)
-controlla(c == 2 and "🔁 DOMANDA B90" in err and "21 · Verde" in err and "CONTROLLO B90" in err,
+controlla(c == 2 and "🔁 DOMANDA B90" in err and "\n1 · Verde" in err and "CONTROLLO B90" in err,
           "C17: domanda nuova: con lei torna la più importante fra le altre, con CONTROLLO", f"{c} {err}")
-c, err = stop_rip(BUONA + "\n🔁 DOMANDA B90 · la più importante fra le altre\n📌 Che colore?\n21 · Verde\n22 · Blu", attivo=True)
+c, err = stop_rip(BUONA + "\n🔁 DOMANDA B90 · la più importante fra le altre\n📌 Che colore?\n1 · Verde\n2 · Blu", attivo=True)
 controlla(c == 0 and not err, "C17: nuova e riproposta insieme: passa", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 0 and not err, "C16 t7: … e alla sveglia dopo niente riproposta", f"{c} {err}")
@@ -542,6 +537,13 @@ controlla(c == 0 and not err, "C16 t7: domanda nuova riscritta dopo un altro blo
 c, err = stop_rip(FATTO)
 controlla(c == 2 and "B90" in err, "C24-n: … ma la vecchia Mario non l'ha ancora letta: torna", f"{c} {err}")
 mario_riscrive()
-c, err = stop_rip("❓ DOMANDE\nDOMANDA B91\n1 · Verde\n2 · Blu\n\n🔁 DOMANDA B90 · una rimasta indietro\n📌 Che colore?\n21 · Sì")
+c, err = stop_rip("❓ DOMANDE\nDOMANDA B91\n1 · Verde\n2 · Blu\n\n🔁 DOMANDA B90 · una rimasta indietro\n📌 Che colore?\n1 · Sì")
 controlla(c == 2 and "manca la riga «📌" in err, "C17: con una riproposta accanto, la domanda nuova si controlla lo stesso", f"{c} {err}")
+# C24 F3: progetto in una cartella col nome non UTF-8: la memoria delle domande non si trovava, in silenzio
+strano = os.path.join(TMP, os.fsdecode(b"caff\xe8"))
+subprocess.run(["git", "init", "-q", strano], check=True)
+r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u, sys; s = u.spec_from_file_location('h', sys.argv[1]); m = u.module_from_spec(s); "
+                    "s.loader.exec_module(m); print(ascii(m.cartella_git()))", HOOK], capture_output=True, text=True, timeout=30,
+                   env=dict(os.environ, CLAUDE_PROJECT_DIR=strano))
+controlla(r.stdout.strip() == ascii(os.path.join(os.path.realpath(strano), ".git")), "F3: cartella col nome non UTF-8", r.stdout + r.stderr)
 print(f"OK domande-chiare: {ok_n} controlli")

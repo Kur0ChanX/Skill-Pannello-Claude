@@ -84,7 +84,7 @@ SCELTA_CORTA = re.compile(r"\W*(?:(?:la|il)\s+)?\d{1,2}\b" + SI_CONTA + r"|\W*(?
 def risposte_di_mario(progetto):
     """C24 F1f (23/12, dai fatti veri): → numeri delle domande a cui Mario ha risposto, cercati nelle SUE parole: l'archivio
     del ramo e la copia locale non ancora unita (.git/scorta-archivio.md; la B446, «b 446 1», stava solo lì e risultava
-    senza risposta). Voce per voce: ha scritto lui il numero («b 446 1») → quella; non ha scritto numeri, rispondeva a
+    senza risposta). Voce per voce: ha scritto lui il numero («b 446 1», «446 1») → quella; non ha scritto numeri, rispondeva a
     un messaggio con UNA sola domanda e comincia con una scelta («1», «la 2», «si», «no») → quella. Un numero che sta
     solo nel messaggio citato («> Rispondeva a:», che la scorta aggiunge a OGNI suo messaggio dopo una domanda) non è
     una risposta: il fondo di ogni messaggio ripete le domande aperte, e così sembravano tutte chiuse appena Mario
@@ -102,6 +102,9 @@ def risposte_di_mario(progetto):
         sue = set(re.findall(r'\bb\s?(\d+)\b', parole, re.I))
         sue |= {m[1] for riga in parole.split('\n') if (m := SENZA_B.match(riga)) and os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{m[1]}.txt'))}
         citate = set(re.findall(r'\bB(\d+)\b', '\n'.join(r for r in righe if r.lstrip().startswith('>'))))
+        # «421 1» senza la B (Mario 23/12, «420 31»): vale solo per una domanda che esiste, citata o scritta in docs/domande
+        sue |= {n for n in re.findall(r'(?:^|[,;·]|\be\b)\s*(?:la\s+)?(\d{3,4})\s*[:·=]?\s*\b\d{1,2}\b', parole, re.M | re.I)
+                if n in citate or os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt'))}
         numeri |= sue or (citate if len(citate) == 1 and SCELTA_CORTA.match(parole) else set())
     return numeri
 

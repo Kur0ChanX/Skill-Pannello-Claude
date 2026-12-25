@@ -58,7 +58,7 @@ def messaggio_di_mario(voce):
         a = voce.get('attachment') or {}
         if a.get('type') != 'queued_command' or (a.get('origin') or {}).get('kind') != 'human':
             return ''
-        testo = str(a.get('prompt') or '')
+        testo = testo_di(a.get('prompt'))  # C24 M5: nel registro vero è una lista di blocchi
     elif voce.get('type') == 'user':
         origine = voce.get('origin')
         if isinstance(origine, dict) and origine.get('kind') != 'human':

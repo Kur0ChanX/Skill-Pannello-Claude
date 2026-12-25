@@ -100,7 +100,8 @@ def presi(radice):
 def git(radice, *argomenti, tempo=20):
     """Uscita di un comando git nella cartella; None se non è un repo, git manca, il tempo scade o il comando fallisce."""
     try:
-        u = subprocess.run(["git", "-C", radice, *argomenti], capture_output=True, text=True, timeout=tempo)
+        u = subprocess.run(["git", "-C", radice, *argomenti], capture_output=True, text=True, errors="surrogateescape",
+                           timeout=tempo)  # C24 F3: un ramo di altri col nome non UTF-8 non toglie il numero alla domanda
     except (OSError, subprocess.SubprocessError):
         return None
     return u.stdout if u.returncode == 0 else None

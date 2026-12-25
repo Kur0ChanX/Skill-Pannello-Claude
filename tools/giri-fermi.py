@@ -183,7 +183,8 @@ def file_cambiati(prima, dopo):
 def messaggio_di(commit):
     """Il messaggio del commit; vuoto se git non lo trova (nel dubbio il giro resta atteso)."""
     try:
-        uscita = subprocess.run(['git', 'log', '-1', '--format=%B', commit], capture_output=True, text=True, timeout=30)
+        uscita = subprocess.run(['git', 'log', '-1', '--format=%B', commit], capture_output=True, text=True, errors='replace',
+                                timeout=30)  # C24 F3: del messaggio si cercano solo i segni
     except (OSError, subprocess.SubprocessError):
         return ''
     return uscita.stdout if uscita.returncode == 0 else ''

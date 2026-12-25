@@ -68,7 +68,7 @@ def del_kit():
 # un hook che ha solo il progetto (RVC ne ha 4) non lo giudica il kit: sennò rifiuterebbe ogni kit nuovo (robot giro 237)
 KIT = del_kit()
 NOMI = sorted(f for f in NOMI if KIT is None or ".claude/hooks/" + f in KIT)
-SENZA_MAIN = {"avvio-check.py", "soglia-riassunto.py", "nota-turno.py", "riquadro-sessioni.py"}  # codice in fondo al file: si guarda che scrivano
+SENZA_MAIN = {"avvio-check.py", "soglia-riassunto.py", "nota-turno.py"}  # codice in fondo al file: si guarda che scrivano
 DA_SOLI = {"kit-check.py"}  # il suo guasto lo scrive già in chat all'avvio
 MAIN = re.compile(r"(?m)^def main\([^\n]*\n")
 

@@ -50,7 +50,7 @@ INSIEME = 4     # copie del progetto che lavorano nello stesso momento: ognuna l
 MOMENTI = {n: None for n in (
     'nascita', 'avvio', 'arriva un messaggio', 'lavoro', 'compattazione', 'domande', 'fine turno', 'da solo', 'titoli',
     'salvataggio', 'promesse e richieste', 'cambio di motore', 'cambio di account', 'chat parallele', 'foto e misure',
-    'PR e versioni', 'uscita del kit', 'arrivo nei progetti', 'pulizia dei rami', 'pannello Sessioni')}
+    'PR e versioni', 'uscita del kit', 'arrivo nei progetti', 'pulizia dei rami')}
 
 
 class Mappa:
@@ -795,8 +795,7 @@ MOMENTI.update({'da solo': momento_a_parte('da-solo'), 'domande': momento_a_part
                 'cambio di account': momento_a_parte('account'), 'chat parallele': momento_a_parte('parallele'),
                 'nascita': momento_a_parte('nascita'), 'foto e misure': momento_a_parte('foto'),
                 'PR e versioni': momento_a_parte('pr'), 'uscita del kit': momento_a_parte('uscita'),
-                'arrivo nei progetti': momento_a_parte('arrivo'), 'pulizia dei rami': momento_a_parte('rami'),
-                'pannello Sessioni': momento_a_parte('pannello')})
+                'arrivo nei progetti': momento_a_parte('arrivo'), 'pulizia dei rami': momento_a_parte('rami')})
 
 
 def controlla_momenti(m, copie=(), caso=None):

@@ -253,10 +253,10 @@ conta("4 turno", "❓ DOMANDE con 🛑 nuova: niente sveglia",
       caso([M(ON)], fine="✅ FATTO\nx" + C + "❓ DOMANDE\n**DOMANDA B11** 🛑\n1. sì (consiglio)\n2. no") is False)
 conta("4 turno", "C16, E58, B380: solo domande riproposte («🔁») a fine turno: va avanti (Mario 20/12 22:35, 21/12 20:07)",
       caso([M(ON)], fine="✅ FATTO\nx" + C + "❓ DOMANDE\n**DOMANDA B364 · 🔁 te la ripropongo** 🛑 · quanto?\n"
-                                              "1 · tetto lungo\n2 · nessun tetto\n🔁 DOMANDA B12 · vecchia\n21 · sì") is True)
+                                              "1 · tetto lungo\n2 · nessun tetto\n🔁 DOMANDA B12 · vecchia\n1 · sì") is True)
 conta("4 turno", "B380: una domanda nuova sopra a una riproposta: si ferma",
       caso([M(ON)], fine="✅ FATTO\nx" + C + "❓ DOMANDE\n**DOMANDA B380** · quale?\n1 · questa\n2 · quella\n"
-                                              "🔁 DOMANDA B12 · vecchia\n21 · sì") is False)
+                                              "🔁 DOMANDA B12 · vecchia\n1 · sì") is False)
 conta("4 turno", "🛑 nuova senza blocco ❓: niente sveglia",
       caso([M(ON)], fine="DOMANDA B12 🛑: pubblico la mod?\n1 sì · 2 no") is False)
 conta("4 turno", "domanda a Mario in fondo, senza blocco: chiede lo stesso (19/12, resta in sospeso)",

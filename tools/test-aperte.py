@@ -123,6 +123,17 @@ with tempfile.TemporaryDirectory() as d:
         os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
     b = buchi()
     controlla('B144' in b, '«2 cose non ho capito» sotto UNA sola domanda: non è la scelta 2')
+    # Mario 23/12 20:43 «421 1, 420 2»: più risposte senza la b nella stessa riga
+    for n in (420, 421, 423):
+        scrivi(d, f'docs/domande/B{n}.txt', f'DOMANDA B{n}')
+    prima_arch = open(f'{d}/.git/scorta-archivio.md', encoding='utf-8').read()
+    scrivi(d, '.git/scorta-archivio.md', prima_arch + '\n## 2026-12-24 08:55 · x\n421 1, 420 2\n\n## 2026-12-24 08:56 · x\nla 423 non mi piace, 999 1\n')
+    b = buchi()
+    controlla(not re.search('B42[01]', b), '«421 1, 420 2»: due risposte')
+    controlla('B423' in b and 'B999' not in b, 'numero nominato senza una scelta, o senza una domanda: non è una risposta')
+    for n in (420, 421, 423):
+        os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
+    scrivi(d, '.git/scorta-archivio.md', prima_arch)
     for n in (141, 144):
         os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
     scrivi(d, 'docs/lavori-in-corso/C6-pannello.md', '# C6\nB10 = 2 (Mario 20/12)\nStato: B15 risposta il 22/12 20:01 (a parole sue)\nMario 22/12 (parole intere, risposta alla B18): «…»\n')

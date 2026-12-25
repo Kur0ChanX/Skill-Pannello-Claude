@@ -133,6 +133,10 @@ with tempfile.TemporaryDirectory() as base:
     scrivi(fuori, "file", "mio\n")
     c, out = esegui(qui, url, "--cambiati", "--cartella", un_file)
     controlla(c == 1 and "non è vuota" in out and os.path.isfile(un_file), "16 al posto della cartella c'è un file: si ferma", out)
+    strana, dove3 = os.path.join(base, os.fsdecode(b"caff\xe8")), os.path.join(fuori, "k-f3")
+    os.rename(progetto(base), strana)  # C24 F3
+    c, out = esegui(strana, url, "--cambiati", "--cartella", dove3)
+    controlla(c == 0 and "3 file cambiati" in out, "F3: progetto in una cartella col nome non UTF-8: scarica, non dà la colpa alla rete", out)
 
     m8 = os.path.join(dove, "CLAUDE.md")
     controlla(os.path.exists(m8) and open(m8, encoding="utf-8").read() == MODELLO[2],

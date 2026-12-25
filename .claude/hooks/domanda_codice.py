@@ -96,8 +96,9 @@ def dal_registro(percorso, voluti):
                 elif p.get('type') == 'text':
                     for c in voluti:
                         b = blocco(p.get('text', ''), c)
-                        if b:
-                            trovate[c] = (b, list(dict.fromkeys(foto)))
+                        if b:  # C24: ripetuta in forma corta («🔁 DOMANDA …») o senza rimandarle, le foto di prima restano sue
+                            nuove = [] if '🔁' in b.split('DOMANDA')[0] else foto
+                            trovate[c] = (b, list(dict.fromkeys(nuove)) or trovate.get(c, ('', []))[1])
 
     return trovate
 

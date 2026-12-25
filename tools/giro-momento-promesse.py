@@ -28,6 +28,8 @@ class Chat(lavoro.Chat):
         """Mario ha scritto `testo` tot minuti fa. → l'ora «GG/MM HH:MM» che gli ha dato l'archivio."""
         self.mario(testo, esito=False)
         quando = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')) - datetime.timedelta(minutes=minuti_fa)
+        while f'{quando:%d/%m %H:%M}' in (self.g.leggi(self.c.copia, FARE) or ''):  # il Da fare è quello vero: un'ora già nominata lì varrebbe come voce
+            quando -= datetime.timedelta(minutes=1)
         archivio = self.g.leggi(self.c.copia, ARCHIVIO) or ''
         i = archivio.rfind('\n## ') + 1
         self.c.scrivi(ARCHIVIO, archivio[:i] + re.sub(r'^## \S+ \S+', f'## {quando:%Y-%m-%d %H:%M}', archivio[i:], count=1))

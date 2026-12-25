@@ -15,7 +15,8 @@ Tre modi:
       (.git/promesse-viste.json).
   --aperte     le voci con 👁, una per riga (avvio, prima di ogni versione); --breve: una riga sola.
   --lotto [N]  le N più vecchie (di base 10) pronte per il lotto a Mario (skill domande «Lavori aperti e chat», C469 B5).
-  --controlla  ogni voce con 👁 ha «Lo vedi» e «prova»; ogni voce finita con 👁 ha «Visto da Mario» con la prova.
+  --controlla  ogni voce con 👁 ha «Lo vedi» e «prova»; ogni voce finita con 👁 ha «Visto da Mario» con la prova;
+      nessuna promessa sparita dall'ultimo controllo in ordine (.git/promesse-controllate).
 Secondo giro (`stop_hook_active`), progetto senza Da fare, qualunque errore: silenzio, uscita 0.
 Prova: python3 -I tools/test-promesse.py
 """
@@ -29,6 +30,7 @@ import sys
 
 DA_FARE = os.path.join('docs', 'DA-FARE.md')
 FATTE = os.path.join('docs', 'DA-FARE-FATTE.md')
+CONTROLLATE = os.path.join('.git', 'promesse-controllate')  # il punto fermo di `perse` (C24 F1); lo legge anche cancello-fatto.py
 SEGNO = re.compile(r'👁\s*Lo vedi', re.I)  # 👁 da solo può avere altri significati (es. Visione)
 # Conflitto 19 (24/12): ciò che Mario non può vedere (prove, giri, codice) ha «🤖 Lo chiude Claude: <prova>», mai 👁 (skill `domande`, C558):
 # vale come voce della promessa, ma non sta nell'elenco delle cose da guardare nell'app
@@ -143,11 +145,58 @@ def numero_voce(v):
     return int(cifre) if cifre else 10**9
 
 
-def prima(progetto, rel):
-    """Il file com'era prima dell'ultimo commit; None = non si sa. Letto come fa `leggi` (stessa codifica, stesso «�»),
+def git_ok(progetto, *argomenti):
+    """L'uscita di un comando git riuscito, sennò None."""
+    try:
+        r = subprocess.run(['git', *argomenti], cwd=progetto, capture_output=True, text=True, errors='replace', timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout.strip() if not r.returncode else None
+
+
+def punto_fermo(progetto):
+    """L'ultimo commit controllato senza promesse perse, sennò quello prima di HEAD (contenitore nuovo, ramo cambiato).
+    Col solo «commit prima», due commit in un comando nascondevano per sempre la promessa tolta dal primo (C24 F1)."""
+    try:
+        with open(os.path.join(progetto, CONTROLLATE), encoding='utf-8') as f:
+            segnato = f.read().strip()
+    except (OSError, ValueError):
+        segnato = ''
+    if re.fullmatch(r'[0-9a-f]{40,64}', segnato) and git_ok(progetto, 'merge-base', '--is-ancestor', segnato, 'HEAD') is not None \
+            and git_ok(progetto, 'cat-file', '-e', f'{segnato}:{DA_FARE}') is not None:
+        return segnato
+    return 'HEAD~1'
+
+
+def segna(progetto, commit):
+    try:
+        with open(os.path.join(progetto, CONTROLLATE), 'w', encoding='utf-8') as f:
+            f.write(commit + '\n')
+    except OSError:
+        pass  # senza segno si confronta col commit prima
+
+
+def segna_controllato(progetto):
+    """Niente di perso fin qui: il punto fermo va a HEAD. Solo se i due file sul disco sono quelli di HEAD: il controllo
+    legge il disco, e una correzione non ancora salvata non mette a posto il commit."""
+    testa = git_ok(progetto, 'rev-parse', '--verify', 'HEAD')
+    if testa and git_ok(progetto, '--no-optional-locks', 'status', '--porcelain', '--', DA_FARE, FATTE) == '':
+        segna(progetto, testa)
+
+
+def semina(progetto):
+    """All'avvio di un contenitore nuovo il segno manca: parte dal commit prima di HEAD, se ha già il Da fare."""
+    if not os.path.exists(os.path.join(progetto, CONTROLLATE)):
+        r = git_ok(progetto, 'rev-parse', 'HEAD~1', f'HEAD~1:{DA_FARE}')
+        if r:
+            segna(progetto, r.split()[0])
+
+
+def prima(progetto, rel, punto='HEAD~1'):
+    """Il file com'era al punto fermo; None = non si sa. Letto come fa `leggi` (stessa codifica, stesso «�»),
     così prima e dopo si confrontano alla pari."""
     try:
-        r = subprocess.run(['git', 'show', f'HEAD~1:{rel}'], cwd=progetto, capture_output=True, text=True,
+        r = subprocess.run(['git', 'show', f'{punto}:{rel}'], cwd=progetto, capture_output=True, text=True,
                            encoding='utf-8', errors='replace', timeout=5)
     except (OSError, subprocess.TimeoutExpired):
         return None
@@ -155,8 +204,9 @@ def prima(progetto, rel):
 
 
 def perse(progetto):
-    """L'ultimo commit ha tolto una promessa da Da fare senza scrivere com'è finita, o l'ha chiusa in un elenco senza prova."""
-    vecchio, finite_prima = prima(progetto, DA_FARE), prima(progetto, FATTE)
+    """Dal punto fermo a qui: promesse tolte da Da fare senza scrivere com'è finita, o chiuse in un elenco senza prova."""
+    punto = punto_fermo(progetto)
+    vecchio, finite_prima = prima(progetto, DA_FARE, punto), prima(progetto, FATTE, punto)
     if vecchio is None:
         return []
     fare, finite = leggi(progetto, DA_FARE) or '', leggi(progetto, FATTE) or ''
@@ -202,7 +252,10 @@ def controlla(progetto):
         cosa = ' '.join(c[1:2])
         if SEGNO_FINITA.search(cosa) and not VISTO.search(cosa):
             difetti.append(f'{c[0]} finita senza «👁 Visto da Claude: <data> · <foto in archivio/, giro o commit>» (o «Visto da Mario»)')
-    return difetti + perse(progetto)
+    tolte = perse(progetto)
+    if not tolte:  # sennò il punto fermo resta dov'è, e l'avviso torna finché la promessa non è a posto
+        segna_controllato(progetto)
+    return difetti + tolte
 
 
 def frasi_promesse(testo):
@@ -371,6 +424,7 @@ def main():
             print(f'{i}. {v["n"]} · {v["titolo"]} · lo vedi: {v["dove"]} · prova: {v["prova"]} · {v["chi"]}')
         return 0
     if '--aperte' in sys.argv:
+        semina(progetto)
         voci = aperte(progetto)
         if '--breve' in sys.argv:
             if voci:

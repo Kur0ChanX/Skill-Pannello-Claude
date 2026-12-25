@@ -10,7 +10,7 @@ Mario ha più account Claude; il lavoro vive su GitHub, mai solo nel contenitore
 
 ## Quando
 - Mario scrive «cambio account», oppure il limite settimanale sta per finire.
-- L'avviso `get_session` → `rate_limit_info.status` = `allowed_warning` NON è una percentuale (visto già al 51%): da solo non fa partire il cambio. La percentuale vera la vede solo Mario in **Utilizzo**.
+- L'avviso `get_session` → `rate_limit_info.status` = `allowed_warning` NON è una percentuale (visto già al 51%): da solo non fa partire il cambio. La percentuale vera è in **Utilizzo**, e la leggo anch'io nel **cerchietto in alto delle sue foto e dei suoi video** (il numero accanto al titolo della chat, uguale in tutte le chat; può ballare di 1): a ogni foto lo guardo. Da 80: una riga in «⚠️ ATTENZIONE» col numero, l'ora della foto e quando riparte (`get_session`, `seven_day`), una volta sola. Da 90: anche la scelta, finire qui o cambiare account; decide Mario, e intanto salvo dopo ogni pezzo.
 - Il limite riparte fra poche ore: resto qui, niente cambio (Mario 21/12: «non passo nessun account perché alle 7 di stasera ho ancora l'8%»). Se avanza tanto e sta per ripartire, lo dico e propongo il lavoro pesante già in lista (Mario 13/12 e 21/12).
 
 ## Passi

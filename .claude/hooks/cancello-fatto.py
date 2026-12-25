@@ -312,6 +312,13 @@ def file_tolti(progetto):
 def promesse_rotte(progetto):
     """C469 M9 (E309): commit che tocca Da fare → lo stesso controllo di test-promesse, subito e non al giro."""
     toccati = git_righe(progetto, 'diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD')
+    try:  # C24 F1: anche i commit prima, dall'ultimo controllo in ordine (due commit in un comando: HEAD è solo il secondo)
+        with open(os.path.join(progetto, '.git', 'promesse-controllate'), encoding='utf-8') as f:
+            segnato = f.read().strip()
+        if re.fullmatch(r'[0-9a-f]{40,64}', segnato):  # come promesse.py: un segno sporco vale come segno mancante
+            toccati += git_righe(progetto, 'diff', '--name-only', segnato, 'HEAD', '--', *DA_FARE_FILE)
+    except (OSError, ValueError):
+        pass
     if not any(t in DA_FARE_FILE for t in toccati):
         return []
     hook = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'promesse.py')

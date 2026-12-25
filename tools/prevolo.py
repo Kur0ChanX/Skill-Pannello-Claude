@@ -61,7 +61,6 @@ FUORI = {
     'nota-turno': 'ricorda il fondo già mostrato e annota i doppioni, non ferma mai (prima: tools/fine-turno.py, «GIÀ DETTO»)',
     'turno-breve': 'azzera il tempo del turno, non ferma mai',
     'spreco-token': 'conti dei token del turno, non ferma mai',
-    'riquadro-sessioni': 'aggiorna il riquadro Sessioni, non stampa mai',
     'soglia-riassunto': 'contesto pieno e riassunto (registro, contatori)',
     'da-solo': 'modo «da solo»: sveglia prima del messaggio (registro, memoria della sessione)',
     'kit-aggiorna': 'aggiorna il kit in sottofondo (rete, git), non guarda il testo e non ferma mai',
@@ -104,7 +103,8 @@ def registro_di_base(progetto):
 
 def cartella_git(progetto):
     try:
-        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, timeout=5,
+        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True,
+                           errors='surrogateescape', timeout=5,  # C24 F3: è un percorso, torna al disco com'è
                            cwd=progetto, env=senza_git(os.environ))
         return r.stdout.strip() if r.returncode == 0 else ''
     except Exception:

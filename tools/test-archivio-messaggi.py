@@ -409,4 +409,22 @@ if yaml:
             del_progetto(esito2.returncode == 0 and "Archivio già completo" in open(riass).read(),
                          "L4: rilanciato = niente commit nuovo (archivio già completo)", FILE7, va + " la seconda volta")
 
+# C24 F3: un byte non UTF-8 nel registro o nel nome di una scorta faceva cadere il recupero, con tutti gli altri messaggi
+with tempfile.TemporaryDirectory() as t8:
+    r8 = os.path.join(t8, "r")
+    git(t8, "init", "-q", "-b", "claude/prova-8", r8)
+    git(r8, "config", "user.email", "prova@example.com"); git(r8, "config", "user.name", "Prova")
+    os.makedirs(os.path.join(r8, "docs"))
+    registro8 = os.path.join(r8, "docs", "MESSAGGI-MARIO.md")
+    open(registro8, "w").write(sc9.scrivi_voci([("2026-11-05 11:00", "01CHIUSACHIU", "solo nella scorta")]))
+    git(r8, "add", "-A"); git(r8, "commit", "-q", "-m", "scorta")
+    git(r8, "update-ref", os.fsdecode(b"refs/remotes/origin/scorta-principale/caff\xe8"), "HEAD")
+    open(registro8, "wb").write(sc9.scrivi_voci([("2026-11-05 10:00", "01AAAAAAAAAA", "un caffX")]).encode().replace(b"caffX", b"caff\xe8"))
+    git(r8, "checkout", "-q", "--orphan", "ramo"); git(r8, "add", "-A"); git(r8, "commit", "-q", "-m", "registro")
+    e8 = subprocess.run([sys.executable, "-I", os.path.join(QUI, "archivio-messaggi.py"), "--scrivi"], cwd=r8, capture_output=True,
+                        text=True, env=dict(os.environ, CLAUDE_PROJECT_DIR=r8), timeout=120)
+    scritto = os.path.join(r8, "archivio", "messaggi-mario", "2026-11.md")
+    voci8 = [v[2] for v in sc9.leggi_voci(open(scritto, encoding="utf-8").read())] if os.path.exists(scritto) else []
+    controlla(voci8 == ["un caff\ufffd", "solo nella scorta"], f"F3: byte non UTF-8 nel registro e nel nome della scorta: tutto in archivio, una volta sola ({voci8}, {e8.stderr[-120:]!r})")
+
 print(f"Archivio dei messaggi: {ok_n} controlli riusciti")

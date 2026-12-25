@@ -33,8 +33,10 @@ TOLTI = "archivio/messaggi-tolti.txt"
 TESTA_ULTIMO = re.compile(r"^# Ultimo messaggio di Mario \((\d{2})/(\d{2})/(\d{4}) (\d{2}:\d{2})(?: ora italiana)?\)\s*$")
 
 
-def git(*args, inp=None, timeout=300):
-    r = subprocess.run(["git", *args], cwd=BASE, capture_output=True, text=True, input=inp, timeout=timeout)
+def git(*args, inp=None, timeout=300, errors="replace"):
+    """C24 F3: «�» al posto di un byte non UTF-8, come in leggi_blob (sennò la stessa voce letta nei due modi è un doppione);
+    con errors="surrogateescape" i nomi che tornano a git."""
+    r = subprocess.run(["git", *args], cwd=BASE, capture_output=True, text=True, errors=errors, input=inp, timeout=timeout)
     return r.stdout if r.returncode == 0 else ""
 
 
@@ -173,7 +175,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     file_della_storia()  # E381: su GitHub la copia nasce senza i file; qui arrivano in un colpo solo
     rif = a.rif or ["HEAD"] + [r for r in git("for-each-ref", "--format=%(refname)",
-                                              "refs/remotes/origin/").split() if "/scorta-" in r]
+                                              "refs/remotes/origin/", errors="surrogateescape").split() if "/scorta-" in r]
     if git("rev-parse", "--is-shallow-repository").strip() == "true":
         print("⚠️ Storia corta (clone poco profondo): per tutta la storia prima `git fetch --unshallow origin <ramo>`.")
     registri = versioni(rif, list(FILE_REGISTRO.values()))

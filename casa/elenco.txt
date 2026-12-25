@@ -36,7 +36,6 @@ uguale  .claude/hooks/piano.py
 uguale  .claude/hooks/ponte-riassunto.py
 uguale  .claude/hooks/promesse.py
 uguale  .claude/hooks/regole-prove.py
-uguale  .claude/hooks/riquadro-sessioni.py
 uguale  .claude/hooks/scorta.py
 uguale  .claude/hooks/soglia-riassunto.py
 uguale  .claude/hooks/spreco-token.py
@@ -170,7 +169,6 @@ uguale  tools/test-registro.py
 uguale  tools/test-regole-prove.py
 uguale  tools/test-rimandi-regole.py
 uguale  tools/test-riproponi.py
-uguale  tools/test-riquadro-sessioni.py
 uguale  tools/test-scarica-kit.py
 uguale  tools/test-scegli-giro.py
 uguale  tools/test-scorta-chiavi.py

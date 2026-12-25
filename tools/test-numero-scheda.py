@@ -152,6 +152,11 @@ def due_chat(passi):
                 git(cartella, 'commit', '-q', '-m', 'scorta')
                 git(cartella, 'push', '-q', 'origin', f'HEAD:refs/heads/scorta-principale-20261223-{sessione.split("_")[1][:12]}/ramo')
                 git(cartella, 'reset', '-q', '--soft', 'HEAD~1')
+            elif azione == 'strano':  # C24 F3: su GitHub un ramo col nome non UTF-8 e un documento con un byte così
+                with open(os.path.join(cartella, 'docs', 'DA-FARE.md'), 'ab') as f:
+                    f.write('📮 B8 caff'.encode() + b'\xe8\n')
+                git(cartella, 'commit', '-q', '-a', '-m', 'byte strano')
+                git(cartella, 'push', '-q', 'origin', 'ramo', os.fsdecode(b'HEAD:refs/heads/caff\xe8'))
             elif azione == 'stacca':
                 git(cartella, 'remote', 'set-url', 'origin', os.path.join(base, 'non-esiste.git'))
         return esiti
@@ -166,6 +171,8 @@ controlla([n for n, _ in e] == ['B6', 'B6', 'B7'] and 'B6' in e[2][1] and not e[
 # C21 (giro del kit, 23/12): il numero di UNO è solo nella sua scorta, non ancora nel ramo
 e = due_chat([('UNO', 'prendi'), ('UNO', 'scorta'), ('DUE', 'prendi'), ('UNO', 'prendi')])
 controlla([n for n, _ in e] == ['B6', 'B7', 'B7'] and not any(a for _, a in e[:3]), f'C21: numero preso, solo nella scorta → DUE prende il dopo · {e}')
+e = due_chat([('UNO', 'strano'), ('DUE', 'prendi')])
+controlla([n for n, _ in e] == ['B9'], f'C24 F3: ramo e documento con un byte non UTF-8: il numero arriva, e conta anche quel documento · {ascii(e)[-200:]}')
 e = due_chat([('DUE', 'stacca'), ('DUE', 'prendi')])
 controlla(e[0][0] == 'B6' and 'rete' in e[0][1], f'L5: senza rete il numero arriva lo stesso, con una riga che lo dice · {e}')
 e = due_chat([('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi')])

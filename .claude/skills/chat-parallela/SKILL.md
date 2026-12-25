@@ -31,7 +31,7 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
 - Finito un lavoretto: riga di chiusura nel suo file del lavoro, push, titolo col segno «chiusa» della sua catena, `<icona> <segno chiusa> <Nome> r<N> · <cosa ha fatto>` (es. «<icona> 🔴 Dov'è r8 · online + Porter»; regola «Titoli»; data di chiusura nella tabella «## Catene»; le sue righe di «## 0. Aspetta Mario» restano), nessuna sessione nuova; le sue zone tornano alla Main in `docs/CHI-FA-COSA.md` e un `send_message` alla Main.
 
 ## Aiuto fra le chat
-- Evento atteso dall'altra (unione, PR, risposta di Mario arrivata qui): `send_message` SUBITO. L'altra può non avere sveglie.
+- Evento che sblocca il lavoro dell'altra (unione, PR, risposta di Mario arrivata qui) o urgenza: `send_message` SUBITO e completo; l'altra può non avere sveglie. Tutto il resto (stato, correzioni, aggiunte): UN messaggio solo a fine turno, con `priority: later`; mai «ricevuto» o «grazie».
 - Bloccata dopo 2 tentativi sulla stessa cosa: lo dico a Mario e scrivo all'altra l'errore, cosa ho provato e dove sono i registri. L'altra guarda con occhi nuovi nel suo contenitore e risponde con una proposta, senza toccare i file della prima.
 - Chat ferma con un lavoro aperto (niente commit né messaggi da più di 1 ora): l'altra guarda `get_session`. Se è morta: una riga a Mario: aprire la chat sul repo e scrivere solo il nome della catena (skill `compattazione`), mai testi da incollare; il lavoro urgente (PR pronta, unione) lo prende l'altra, scrivendolo nel file.
 - Chat nuova: mai per continuare un lavoro (lo riprende la chat della catena, anche dopo il riassunto); `create_session` solo per una catena nuova; al cambio account la riapre Mario col nome della chat (skill `compattazione`).

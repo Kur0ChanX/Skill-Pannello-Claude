@@ -14,6 +14,7 @@ richiesta); una richiesta resta aperta finché non è «fatta» con una prova ch
     aperte:  coda "…" (non iniziata) · metà "…" "<prova della parte fatta>" · aspetta "…" "<domanda B… o cosa serve da Mario>"
              · dopo "…" "GG/MM HH:MM" (ferma finché quella richiesta è aperta; chiusa quella, torna libera da sola)
              Cosa manca sta scritto UNA volta sola, nella voce di docs/DA-FARE.md che porta la stessa data e ora «GG/MM HH:MM».
+             (l'ora dell'archivio: `riga` accetta anche quella di spedizione, un minuto in più o in meno, e dice la vera)
              p1 = urgente o blocca altro · p2 = normale (se non scrivo niente) · p3 = dopo (rifiniture).
     prova:   `<file> «pezzo di testo»` · `<file> senza «frase vecchia»` · `test <file>` · `commit <sha>` · `foto <file>`,
              anche più d'una con « + » in mezzo. Oltre 40 parole il messaggio vuole n/N: quante richieste ci sono dentro.
@@ -65,7 +66,7 @@ def leggi(progetto, rel):
 
 
 def git(progetto, *cosa):
-    r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, timeout=30)
+    r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, errors='surrogateescape', timeout=30)  # C24 F3
     return r.stdout.strip() if r.returncode == 0 else None
 
 
@@ -122,6 +123,8 @@ def tutti(progetto):
 
 def da_solo_corta(testo):
     parole = testo.split()
+    if len(parole) <= 9 and re.search(r'\d', testo) and all(re.fullmatch(r'\W*(?:b?\d+|e)?\W*', p, re.I) for p in parole):
+        return True  # C24: più risposte col nome della domanda («1, B421 2, B430 1»)
     return len(parole) <= 3 and all(CORTA.fullmatch(p) for p in parole)
 
 
@@ -385,13 +388,25 @@ def piano(progetto, sessione):
                      + ([f'🧭 Giro del passato: manca {" e ".join(manca)}'] if manca else []))
 
 
-def scrivi(progetto, sessione, ora, pezzo, esito, parole, dettaglio, chi=''):
-    """'' se scritta, sennò il perché del rifiuto."""
+def spostata(chiave, minuti):
+    return (datetime.datetime.strptime(chiave, '%Y-%m-%d %H:%M') + datetime.timedelta(minutes=minuti)).strftime('%Y-%m-%d %H:%M')
+
+
+def scrivi(progetto, sessione, ora, pezzo, esito, parole, dettaglio, chi='', vera=None):
+    """'' se scritta, sennò il perché del rifiuto. `vera`: una lista dove finisce l'ora dell'archivio, se non è quella data."""
     sono = tutti(progetto)  # anche più vecchi dell'inizio: non dovuti, ma si possono segnare
     trovati = [k for k in sono if breve(k[0]) == ora or k[0] == ora]
     trovati = [k for k in trovati if k[1] == (chi or sessione)] or trovati
     if not trovati:
-        return f'nessun messaggio di Mario da chiudere alle «{ora}» (forma: GG/MM HH:MM)'
+        # C24 M6 (23/12): il registro della chat ha l'ora in cui Mario ha spedito, l'archivio quella in cui l'hook ha letto
+        vicini = [k for k in sono if any(ora in (breve(x), x) for x in (spostata(k[0], -1), spostata(k[0], 1)))]
+        vicini = sorted([k for k in vicini if k[1] == (chi or sessione)] or vicini)
+        if len(vicini) != 1:
+            return (f'nessun messaggio di Mario da chiudere alle «{ora}» (forma: GG/MM HH:MM)'
+                    + (f'; i più vicini: {", ".join(breve(k[0]) for k in vicini)}' if vicini else ''))
+        trovati = vicini
+        if vera is not None:
+            vera.append(vicini[0][0][11:])
     k = trovati[-1]
     n, tot = (int(x) for x in (pezzo or '1/1').split('/'))
     if tot < quanti(sono[k]):
@@ -473,13 +488,15 @@ def main(argv):
         for pezzi in da_fare:
             ora, resto = (pezzi[0] if pezzi else ''), pezzi[1:]
             pezzo = resto.pop(0) if resto and re.fullmatch(r'\d+/\d+', resto[0]) else ''
+            vera = []
             if len(resto) < 2 or resto[0] not in ESITI:
                 perche = 'esito: ' + ' · '.join(ESITI) + ', poi le parole di Mario'
             else:
-                perche = scrivi(progetto, sessione, ora, pezzo, resto[0], resto[1], ' '.join(resto[2:]).strip())
+                perche = scrivi(progetto, sessione, ora, pezzo, resto[0], resto[1], ' '.join(resto[2:]).strip(), vera=vera)
             rifiutate += bool(perche)
-            if perche or cosa == 'riga':
-                print(f'NON scritta ({ora} {pezzo}): {perche}'.replace(' )', ')') if perche else f'{ora} {pezzo} {resto[0]}'.replace('  ', ' '))
+            if perche or vera or cosa == 'riga':
+                print(f'NON scritta ({ora} {pezzo}): {perche}'.replace(' )', ')') if perche else f'{ora} {pezzo} {resto[0]}'.replace('  ', ' ')
+                      + (f' (archiviato alle {vera[0]})' if vera else ''))
         if cosa == 'righe':
             print(f'{len(da_fare) - rifiutate} scritte · {rifiutate} rifiutate')
         return 1 if rifiutate else 0

@@ -36,6 +36,7 @@ with tempfile.TemporaryDirectory() as d:
         riga('assistant', [{'type': 'tool_use', 'name': 'SendUserFile', 'input': {'files': ['archivio/colori.jpg', 'note.txt']}}]),
         riga('assistant', testo(domanda('B500', 'Quale foto') + '\n\n⚙️ Motore: resta')),
         riga('user', testo('altro')),
+        riga('assistant', testo('❓ DOMANDE\n🔁 DOMANDA B500 · una rimasta indietro\n📌 Quale foto.\n1 · Prima\n2 · Seconda\n───\n📋 Piano')),  # C24: ripetuta corta, senza foto
         riga('assistant', testo(domanda('B501', 'Solo in chat') + '\n───\n📋 Piano')),
         riga('assistant', testo('⚠️ Aspettano te: 1\n- B502 · nominata e basta\nResta la **DOMANDA B501**, sopra.'))]))
 
@@ -59,11 +60,11 @@ with tempfile.TemporaryDirectory() as d:
     controlla('✅ Questa è già chiusa.' in nota(r) and 'Hai già risposto' not in nota(r), 'chiusa senza la risposta scritta: «già chiusa», mai «Hai già risposto:» col vuoto dopo')
     r = manda('B400 e B501')
     controlla('decision' not in r and 'Che colore' in nota(r) and 'Solo in chat' in nota(r) and '📋' not in nota(r), 'due domande insieme; quella solo in chat viene dal registro')
-    for p in ('B400 1', '423 1', '1', '21', '999', 'B400 non mi piace', 'metti B400 nel kit', 'vai'):
+    for p in ('B400 1', '400 1', 'B400 1, B401 2', '423 1', '1', '21', '999', 'B400 non mi piace', 'metti B400 nel kit', 'vai'):
         r = manda(p)
         controlla(r.get('decision') is None and 'rivedere una domanda' not in nota(r) and 'Non trovo il testo' not in nota(r), f'«{p}»: è una risposta o un ordine, arriva alla chat')
     r = manda('B500')
-    controlla(r.get('decision') is None and 'archivio/colori.jpg' in nota(r) and 'note.txt' not in nota(r) and 'Quale foto' in nota(r), 'domanda con foto: testo e foto da rimandare')
+    controlla(r.get('decision') is None and 'archivio/colori.jpg' in nota(r) and 'note.txt' not in nota(r) and 'Quale foto' in nota(r), 'domanda con foto, ripetuta corta: testo e foto della prima volta')
     r = manda('B502')
     controlla(r.get('decision') is None and 'Non trovo il testo di B502' in nota(r), 'testo che non si trova: la chat lo cerca, mai una domanda inventata')
     controlla('send_later' not in nota(manda('B400')), 'modo «da solo» spento: nessuna sveglia')

@@ -487,53 +487,29 @@ def mod_in_prova(dati):
             "turno carica la skill `plugin-authoring` (strumento Skill, nient'altro): a fine turno si accendono. Non ricopiarle.")
 
 
-def pannello_vecchio(casa=None, ora=None):
-    """C6 20-2 (13/12: la copia del pannello Sessioni ferma un giorno intero alla 0.5.0 con la 0.11.0 pubblicata, senza una
-    riga): l'hook `riquadro-sessioni.py` è muto per scelta (zero token), quindi il controllo indipendente sta qui. Solo nel
-    cloud e dove `origin/main` ha `sessioni/pubblicata.json` (il repo del pannello). La prima volta che la copia in
-    `~/.claude/skills/sessioni` è più vecchia della pubblicata scrivo l'ora in un segno; avviso solo se a un avvio dopo più
-    di un'ora è ancora vecchia (l'hook la aggiorna in pochi secondi: un avvio che corre insieme a lui non dà falsi allarmi).
-    Copia che manca o che non è il pannello: la mette l'hook, non è questo caso."""
+def via_pannello(casa=None):
+    """Mario 25/12/2026 «474 toglilo tutto dal kit»: il pannello Sessioni non c'è più. La copia messa dal kit di prima, o dallo
+    script d'avvio di un ambiente, in `~/.claude/skills/sessioni` si toglie da sola, in silenzio: solo nel cloud e solo se è
+    davvero lui (il nome nel manifesto e dentro solo le sue cartelle; un collegamento o un file in più: non si tocca).
+    Il motore legge quella cartella solo quando parte: la colonna sparisce dal riavvio dopo."""
     if os.environ.get("CLAUDE_CODE_REMOTE") != "true":
         return ""
+    import shutil
     conf = os.path.join(casa or os.path.expanduser("~"), ".claude")
-    segno = os.path.join(conf, ".pannello-vecchio-dal")
-
-    def num(v):
-        return tuple(int(x) for x in v.split(".")) if isinstance(v, str) and re.fullmatch(r"\d{1,6}(\.\d{1,6}){1,3}", v) else None
-
+    copia = os.path.join(conf, "skills", "sessioni")
     try:
-        pub = json.loads(git("show", "origin/main:sessioni/pubblicata.json") or "null")
-        with open(os.path.join(conf, "skills", "sessioni", ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
-            man = json.load(f)
-        remota = pub.get("versione") if pub.get("nome") == "sessioni" else None
-        locale = man.get("version") if man.get("name") == "sessioni" else None
+        with open(os.path.join(copia, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
+            suo = json.load(f).get("name") == "sessioni"
+        if suo and not os.path.islink(copia) and set(os.listdir(copia)) <= {".claude-plugin", "hooks", "types", "pubblicata.json"}:
+            shutil.rmtree(copia)
     except (OSError, ValueError, AttributeError):
-        return ""
-    r, l = num(remota), num(locale)
-    if not r or not l:
-        return ""
-    n = max(len(r), len(l))
-    if r + (0,) * (n - len(r)) <= l + (0,) * (n - len(l)):
+        pass
+    for segno in (".pannello-vecchio-dal", ".riquadro-sessioni-tentativo", ".riquadro-sessioni-controllo"):
         try:
-            os.remove(segno)
+            os.remove(os.path.join(conf, segno))
         except OSError:
             pass
-        return ""
-    ora = ora or time.time()
-    try:
-        dal = os.path.getmtime(segno)
-    except OSError:
-        try:
-            open(segno, "w").close()
-        except OSError:
-            pass
-        return ""
-    if ora - dal < 3600:
-        return ""
-    return (f"ATTENZIONE pannello Sessioni (C6 20-2): la copia in ~/.claude/skills/sessioni è alla {locale}, su main è "
-            f"pubblicata la {remota} e da oltre un'ora non arriva. Guarda `.claude/hooks/riquadro-sessioni.py` (fonte, rete, "
-            "segni ~/.claude/.riquadro-sessioni-*) e dillo a Mario in una riga.")
+    return ""
 
 FILE_MSG = {"principale": "docs/ULTIMO-MESSAGGIO.md", "parallela": "docs/ULTIMO-MESSAGGIO-PARALLELA.md"}
 
@@ -932,7 +908,7 @@ def risposte_atlante():
     if not os.path.isfile(script):
         return ""
     try:
-        r = subprocess.run(["node", script, "nuove"], capture_output=True, text=True, timeout=10, cwd=CWD or ".")
+        r = subprocess.run(["node", script, "nuove"], capture_output=True, text=True, errors="replace", timeout=10, cwd=CWD or ".")
     except subprocess.TimeoutExpired:  # Kit 57 (K1, rapporto 02 M4): una lettura fallita si dice, mai silenzio
         return "ATTENZIONE Atlante: risposte non lette (oltre 10 s): node tools/atlante/risposte.mjs nuove"
     except Exception as e:  # noqa: BLE001
@@ -1002,7 +978,7 @@ def avvia_difetti():
     if not os.path.isfile(percorso):
         return None
     try:
-        proc = subprocess.Popen([sys.executable, "-I", percorso, "--muto"], cwd=CWD or ".", text=True,
+        proc = subprocess.Popen([sys.executable, "-I", percorso, "--muto"], cwd=CWD or ".", text=True, errors="replace",  # C24 F3
                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     except OSError:
         return None
@@ -1227,8 +1203,10 @@ def link_chat(nome, numero=""):
 
 
 def voce_coi_link(nome, numero, titolo):
-    """C20 (Mario 22/12: «le domande cliccabili … anche nelle sessioni»): tutta la voce è un link alla sua chat. Un link
-    apre la sessione, mai un messaggio preciso (guida di Claude «Open the Claude mobile app with a link», 06/05/2026)."""
+    """C20 (Mario 22/12: «le domande cliccabili … anche nelle sessioni»): ogni voce ha il link alla sua chat. Un link
+    apre la sessione, mai un messaggio preciso (guida di Claude «Open the Claude mobile app with a link», 06/05/2026).
+    La domanda sta FUORI dal link: l'app al posto del testo del link mostra il titolo della chat, e due domande della stessa
+    chat sembravano una riga doppia (foto di Mario, 24/12 19:03)."""
     voce = " ".join(x for x in (nome, numero) if x) + " · " + titolo
     dove = link_chat(nome, numero) if nome else ""
     # E77 (video di Mario, 22/12 18:03): il link alla chat già aperta non fa niente, quello a una chat dell'altro account dà
@@ -1238,7 +1216,7 @@ def voce_coi_link(nome, numero, titolo):
         return voce + " · rispondi qui"
     if dove and sua == mia:
         return voce + " · è in questa chat"
-    return "[" + voce.replace("[", "(").replace("]", ")") + "](" + dove + ")" if dove else voce
+    return f"{titolo} · [{' '.join(x for x in (nome, numero) if x)}]({dove})" if dove else voce
 
 
 def aspettano_te(catena="", quante=3):
@@ -1315,7 +1293,7 @@ def aspettano_te(catena="", quante=3):
     script = os.path.join(CWD or ".", "tools", "atlante", "bacheca.mjs")
     if os.path.isfile(script):
         try:
-            uscita = subprocess.run(["node", script, "--titoli"], capture_output=True, text=True, timeout=10,
+            uscita = subprocess.run(["node", script, "--titoli"], capture_output=True, text=True, errors="replace", timeout=10,
                                     cwd=CWD or ".").stdout
             titoli = [p for p in (x.split("\t") for x in uscita.splitlines()) if len(p) == 3]
         except Exception:  # noqa: BLE001
@@ -1517,7 +1495,7 @@ if __name__ == "__main__":
         stato_del_ponte(dati)  # C24 F7: dopo il ramo, così è il ponte appena arrivato
         avvisi.append(pannelli_arrivati(prima, dati))
         avvisi.append(mod_in_prova(dati))  # E5 Mod Claude
-        avvisi.append(pannello_vecchio())  # C6 20-2
+        avvisi.append(via_pannello())  # B474
         avvisi.append(attributi_mancanti())  # C511 p.25
         avvisi.append(controlli_rotti())  # B385
         if CORTO["ramo"]:  # C24-zd: senza la storia intera ogni scorta sembrerebbe lavoro non unito

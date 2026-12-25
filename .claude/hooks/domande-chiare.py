@@ -5,7 +5,7 @@ chiare possibili e farmi capire il contesto che magari non lo ricordo»).
 Guarda solo il blocco delle domande del messaggio finale: dalla riga che comincia con «❓» alla riga «───» dopo (o alla
 fine). Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se nel blocco:
   - manca la riga del contesto «📌 Di cosa parliamo: …»;
-  - a una domanda nuova mancano le scelte numerate «1 · …» e «2 · …» («21 · … 22 · …» se è la seconda, «31 · … 32 · …» la terza);
+  - a una domanda nuova mancano le scelte numerate «1 · …» e «2 · …»;
   - c'è una sigla di lavoro che Mario può non ricordare (C200, E140, P18, M9, #263): va detta a parole.
 Le versioni dell'app (v67) si vedono nell'app e vanno bene. Il testo fra `…` conta, quello nei blocchi ``` no.
 Domanda ripetuta (Mario 27/10: «non rifarmi le stesse domande in loop»): se la stessa domanda (testo simile) è già
@@ -61,10 +61,9 @@ RIGA_CATENA = re.compile(r"^-\s*\d{2}/\d{2}\s*·\s*\S+\s+([^\W\d][\w'’]*(?: (?
 RIGA_CORTA = re.compile(r'^[\s>*_]*(?:⚠️\s*)?Aspettano te\s*:.*$(?:\n[ \t]*[-·•].*$)*', re.M)
 
 
-def con_scelte(testo, posti=('', *'23456789')):
-    """Ha le scelte numerate? «1 · 2», o «21 · 22» e «31 · 32» quando è la seconda o la terza domanda che Mario ha davanti: le numerano così
-    tools/domanda.py e tools/riproponi.py (24/12: qui si conoscevano solo 1 e 2, e la forma giusta usciva «poco chiara»)."""
-    return any(SCELTA(p + '1').search(testo) and SCELTA(p + '2').search(testo) for p in posti)
+def con_scelte(testo):
+    """Ha le scelte numerate «1 · 2»? In ogni domanda, anche nella seconda e nella terza (Mario 23/12, B433 = 1)."""
+    return bool(SCELTA('1').search(testo) and SCELTA('2').search(testo))
 
 
 def blocco(testo):
@@ -260,7 +259,8 @@ def simile(a, b):
 
 def cartella_git():
     try:
-        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, timeout=10,
+        r = subprocess.run(['git', 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True,
+                           errors='surrogateescape', timeout=10,  # C24 F3: è un percorso, torna al disco com'è
                            cwd=os.environ.get('CLAUDE_PROJECT_DIR') or None)
         return r.stdout.strip() if r.returncode == 0 else ''
     except Exception:
@@ -374,7 +374,7 @@ def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
     if solo is not None and not set(solo) - set(nuove) - set(numeri_scritti(finale)):
         return '', ''
     r = subprocess.run([sys.executable, '-I', os.path.join(qui, '..', '..', 'tools', 'riproponi.py'), '--titolo', titoli[-1],
-                        '--progetto', progetto, '--nuove', ','.join(nuove),
+                        '--progetto', progetto, '--nuove', ','.join(nuove), '--registro', percorso,
                         '--mostrate', ','.join(re.findall(r'\bB(\d+)\b', blocco_da_fare(finale))), *(['--solo', ','.join(solo)] if solo is not None else [])],
                        capture_output=True, text=True, timeout=30)
     return (r.stdout.strip(), r.stderr.strip()) if r.returncode == 0 else ('', '')

@@ -48,7 +48,7 @@ def modulo(nome, *pezzi):
 
 def git(progetto, *cosa):
     try:
-        r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, timeout=20)
+        r = subprocess.run(['git', '-C', progetto, *cosa], capture_output=True, text=True, errors='surrogateescape', timeout=20)  # C24 F3: rami e percorsi
         return r.stdout.rstrip('\n') if r.returncode == 0 else None
     except Exception:  # noqa: BLE001
         return None
@@ -89,7 +89,7 @@ def hook(nome, tetto, dati, progetto):
     return f'{nome}: {testo if len(testo) <= 420 else testo[:419] + "…"}'
 
 
-def riproposte(progetto, gitdir, titolo, nuove, dc, righe, solo):
+def riproposte(progetto, gitdir, titolo, nuove, dc, righe, solo, registro):
     """→ (blocchi, controlli). `solo` (domande-chiare.da_dire): None = la scelta normale, sennò solo quei numeri. Le stesse se il
     comando si rilancia nel turno."""
     if solo is not None and not set(solo) - set(nuove.split(',')):
@@ -105,7 +105,7 @@ def riproposte(progetto, gitdir, titolo, nuove, dc, righe, solo):
     except Exception:  # noqa: BLE001
         pass
     r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'riproponi.py'), '--titolo', titolo, '--progetto', progetto,
-                        '--nuove', nuove, *(['--solo', ','.join(solo)] if solo is not None else [])], capture_output=True, text=True, timeout=40)
+                        '--nuove', nuove, '--registro', registro or '', *(['--solo', ','.join(solo)] if solo is not None else [])], capture_output=True, text=True, timeout=40)
     if r.returncode:
         return '', 'riproposta non riuscita: ' + r.stderr.strip()[:200]
     if memoria:
@@ -248,7 +248,7 @@ def main():
         dopo = (f'DOMANDA B{nuove.replace(",", ", B")} DOPO: la chat riparte da sola e una domanda in un messaggio di lavoro Mario se la perde. '
                 'Resta scritta in «Aspetta Mario»; adesso solo la riga «📮» del FONDO, intera nel messaggio in cui ti fermi (la ridà questo comando).')
         nuove = ''
-    blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe, dc.da_dire(aperte, gia, progetto, gitdir)) \
+    blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe, dc.da_dire(aperte, gia, progetto, gitdir), registro) \
         if titolo and not lavora else ('', '')
     chiede = bool(nuove) or '🔁' in blocchi
     giusto = ''

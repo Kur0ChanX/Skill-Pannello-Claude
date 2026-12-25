@@ -310,6 +310,59 @@ for nome, poi, finite, atteso in (
     rc, out = dopo_il_commit(UNO + DUE, poi, F, finite)
     controlla(rc == (1 if atteso else 0) and atteso in out, f"C21: promesse nell'ultimo commit: {nome}", out)
 
+# C24 F1: due commit fra un controllo e l'altro (nello stesso comando, o il secondo di un'altra chat): la promessa tolta dal
+# primo non si perde. Il confronto parte dall'ultimo controllo in ordine, non dal commit prima.
+def nel_tempo(*passi):
+    """Un progetto in git, un passo alla volta: (Da fare, finite) = scrive e salva · «altro» = commit che non c'entra ·
+    «disco», (Da fare, finite) = scrive senza salvare · «--controlla»/«--aperte» = lancia l'hook. → [(uscita, testo) di ogni --controlla]"""
+    p, esiti = progetto(TESTA + UNO + DUE, F), []
+    shutil.rmtree(os.path.join(p, ".git"))
+
+    def salva():
+        for cosa in (["add", "-A"], ["-c", "user.name=p", "-c", "user.email=p@p.invalid", "-c", "commit.gpgsign=false",
+                     "-c", "core.hooksPath=/dev/null", "commit", "-q", "--allow-empty", "-m", "x"]):
+            subprocess.run(["git", "-C", p, *cosa], check=True, capture_output=True)
+    try:
+        subprocess.run(["git", "init", "-q", p], check=True, capture_output=True)
+        salva()
+        salva()
+        for passo in passi:
+            if passo in ("--controlla", "--aperte"):
+                r = lancia(p, passo)
+                esiti += [(r.returncode, r.stdout)] if passo == "--controlla" else []
+                continue
+            if passo == "segno di un altro ramo":
+                with open(os.path.join(p, ".git", "promesse-controllate"), "w", encoding="utf-8") as fh:
+                    fh.write("a" * 40 + "\n")
+                continue
+            if passo != "altro":
+                for rel, testo in zip(("DA-FARE.md", "DA-FARE-FATTE.md"), (TESTA + passo[-2], passo[-1])):
+                    with open(os.path.join(p, "docs", rel), "w", encoding="utf-8") as fh:
+                        fh.write(testo)
+            if passo[0] != "disco":
+                salva()
+        return esiti
+    finally:
+        shutil.rmtree(p)
+
+
+TOLTA, PERSA, ORDINE = (DUE, F), (1, "C410: promessa tolta"), (0, "in ordine")
+for nome, passi, attesi in (
+        ("tolta, poi un altro commit: si dice lo stesso", ("--controlla", TOLTA, "altro", "--controlla"), (ORDINE, PERSA)),
+        ("contenitore nuovo: basta l'avvio (--aperte)", ("--aperte", TOLTA, "altro", "--controlla"), (PERSA,)),
+        ("torna finché non è a posto", ("--controlla", TOLTA, "--controlla", "altro", "--controlla"), (ORDINE, PERSA, PERSA)),
+        ("rimessa: in ordine", ("--controlla", TOLTA, "--controlla", (UNO + DUE, F), "altro", "--controlla"), (ORDINE, PERSA, ORDINE)),
+        ("chiusa davvero, poi altri commit: nessun falso rosso",
+         ("--controlla", (DUE, F + CON), "altro", "--controlla", "altro", "--controlla"), (ORDINE, ORDINE, ORDINE)),
+        ("chiusa davvero, poi le finite vecchie spostate altrove: nessun falso rosso",
+         ("--controlla", (DUE, F + CON), "--controlla", (DUE, "# Fatte\n"), "--controlla"), (ORDINE, ORDINE, ORDINE)),
+        ("rimessa solo sul disco: il punto fermo non passa oltre il commit che l'ha tolta",
+         ("--controlla", TOLTA, ("disco", UNO + DUE, F), "--controlla", ("disco", DUE, F), "altro", "--controlla"), (ORDINE, ORDINE, PERSA)),
+        ("segno di un altro ramo: si torna al commit prima", ("segno di un altro ramo", TOLTA, "--controlla"), (PERSA,))):
+    esiti = nel_tempo(*passi)
+    controlla(len(esiti) == len(attesi) and all(rc == a and testo in out for (rc, out), (a, testo) in zip(esiti, attesi)),
+              f"F1: punto fermo: {nome}", esiti)
+
 # C24 D8 (provato nel Kit 125 non ancora uscito: «--controlla» zitto e uscita 0): un byte non UTF-8 nel Da fare, di adesso
 # o di prima dell'ultimo commit, non spegne il controllo.
 CAFFE = VOCE % ("C412", "Il caffè in camera")

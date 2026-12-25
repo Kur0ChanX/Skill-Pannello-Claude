@@ -10,6 +10,10 @@ errori = 0
 # Dove GitHub finto è spento il fetch si riprova quattro volte lo stesso, ma senza le attese vere (0 + 3 + 6 + 10 = 19 s a scena: con sette
 # scene così questa prova durava 170 s, tutti di attesa). Le attese vere, e la rete che torna dopo, si provano nel blocco C21.
 os.environ["AVVIO_ATTESE"] = "0 .1 .1 .1"
+# Casa finta per tutta la prova (B474): l'hook toglie una cartella da `~/.claude/skills`, e una prova non tocca mai quella vera
+os.environ.setdefault("GIT_CONFIG_GLOBAL", os.path.expanduser("~/.gitconfig"))
+CASA_FINTA = tempfile.TemporaryDirectory()
+os.environ["HOME"] = CASA_FINTA.name
 
 
 def controlla(cond, nome):
@@ -495,6 +499,9 @@ with tempfile.TemporaryDirectory() as tmp:
     open(finto, "w").write("for (let i = 0; i < 40; i++) console.log('Mario ha risposto dalla 📌 Bacheca alla B' + i + ': una risposta lunga di prova');\n")
     r = av.risposte_atlante()
     controlla(len(r) < 1800 and "(40," in r and r.endswith("node tools/atlante/risposte.mjs nuove)"), "C518: tante risposte: tagliate col rimando: " + r[-80:])
+    open(finto, "w").write("process.stdout.write(Buffer.from([66, 55, 58, 32, 99, 97, 102, 102, 0xe8, 10]));\n")
+    r = av.risposte_atlante()
+    controlla("B7: caff\ufffd" in r, "C24 F3: un byte non UTF-8 nella risposta: la riga arriva lo stesso: " + ascii(r))
     # Kit 57 (K1, rapporto 02 M4): lettura fallita = ATTENZIONE col motivo, mai silenzio
     open(finto, "w").write("console.error('file rotto'); process.exit(1);\n")
     r = av.risposte_atlante()
@@ -519,6 +526,12 @@ with tempfile.TemporaryDirectory() as tmp:
     open(finto, "w").write("import sys\nprint('🧠 Giri lanciati da Mario: 2 chiusi, 1 con difetti.' if sys.argv[1:] == ['--muto'] else 'no')\n")
     r = av.riga_difetti(av.avvia_difetti())
     controlla(r.startswith("🧠 Giri lanciati da Mario: 2 chiusi, 1 con difetti.") and "consegnati <id>" in r, "C505: riga e chi la prende: " + r)
+    open(finto, "w").write("import sys\nsys.stdout.buffer.write(b'1 difetto: caff\\xe8\\n')\n")
+    try:
+        r = av.riga_difetti(av.avvia_difetti())
+    except UnicodeDecodeError as e:  # C24 F3: cadeva qui, e con lui il resto dell'avvio
+        r = repr(e)
+    controlla(r.startswith("1 difetto: caff\ufffd "), "C24 F3: un byte non UTF-8 nei difetti dei giri: la riga arriva lo stesso: " + ascii(r))
     open(finto, "w").write("import time\ntime.sleep(5)\nprint('tardi')\n")
     t0 = time.time()
     controlla(av.riga_difetti(av.avvia_difetti(), tetto=1) == "" and time.time() - t0 < 4, "C505: oltre il tetto niente riga, non aspetta")
@@ -852,40 +865,49 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:  # qualche 
         controlla(os.path.exists(stato7) == atteso and (atteso or not os.path.exists(os.path.dirname(stato7))),
                   f"C24 F7: avvio con chat {'pesante → lo stato del ponte nasce da solo' if atteso else 'leggera → niente'}")
     time.sleep(1)  # il costruttore scrive ancora la sua riga nel diario
-# C6 20-2: copia del pannello Sessioni più vecchia della pubblicata da oltre un'ora → avviso (mai al primo sguardo)
-_p = importlib.util.spec_from_file_location("avvio_202", HOOK)
+# B474 (Mario 25/12/2026 «474 toglilo tutto dal kit»): la copia del pannello Sessioni rimasta nel contenitore si toglie da sola,
+# in silenzio; mai fuori dal cloud, mai una cartella che non è lui, mai le altre skill di Mario
+_p = importlib.util.spec_from_file_location("avvio_474", HOOK)
 pv = importlib.util.module_from_spec(_p)
 _p.loader.exec_module(pv)
+vecchio_remoto = os.environ.get("CLAUDE_CODE_REMOTE")
+for caso, remoto, nome, in_piu, collegata, resta in (
+        ("la copia vera nel cloud → via", "true", "sessioni", "", False, False),
+        ("fuori dal cloud → resta", "false", "sessioni", "", False, True),
+        ("un'altra mod con lo stesso nome di cartella → resta", "true", "sessioni-mie", "", False, True),
+        ("un file in più che non è suo → resta", "true", "sessioni", "appunti.md", False, True),
+        ("la cartella è un collegamento → resta", "true", "sessioni", "", True, True),
+        ("manifesto rotto → resta", "true", None, "", False, True)):
+    with tempfile.TemporaryDirectory() as casa:
+        skill = os.path.join(casa, ".claude", "skills")
+        copia = os.path.join(skill, "sessioni")
+        vera = os.path.join(casa, "altrove") if collegata else copia
+        for c in (".claude-plugin", "hooks", "types"):
+            os.makedirs(os.path.join(vera, c))
+        open(os.path.join(vera, "pubblicata.json"), "w").close()  # c'è nella copia vera, l'ha messo l'hook di prima
+        os.makedirs(os.path.join(skill, "altra"))
+        if collegata:
+            os.symlink(vera, copia)
+        with open(os.path.join(vera, ".claude-plugin", "plugin.json"), "w") as f:
+            f.write(json.dumps({"name": nome}) if nome else "{rotto")
+        if in_piu:
+            open(os.path.join(vera, in_piu), "w").close()
+        segno = os.path.join(casa, ".claude", ".riquadro-sessioni-controllo")
+        open(segno, "w").close()
+        os.environ["CLAUDE_CODE_REMOTE"] = remoto
+        try:
+            detto = pv.via_pannello(casa)
+        except Exception as e:
+            detto = repr(e)
+        controlla(detto == "" and os.path.isdir(os.path.join(copia, "hooks")) == resta and os.path.isdir(os.path.join(skill, "altra"))
+                  and os.path.exists(segno) == (remoto != "true"), f"B474: {caso} {detto}")
 with tempfile.TemporaryDirectory() as casa:
-    man = os.path.join(casa, ".claude", "skills", "sessioni", ".claude-plugin", "plugin.json")
-    segno = os.path.join(casa, ".claude", ".pannello-vecchio-dal")
-    os.makedirs(os.path.dirname(man))
-    pubblicata = {"v": '{"nome": "sessioni", "versione": "0.12.0", "commit": "x", "file": []}'}
-    pv.git = lambda *a: pubblicata["v"] if a[:2] == ("show", "origin/main:sessioni/pubblicata.json") else ""
-    def copia(v):
-        open(man, "w").write(json.dumps({"name": "sessioni", "version": v}))
-    vecchio_remoto = os.environ.get("CLAUDE_CODE_REMOTE")
     os.environ["CLAUDE_CODE_REMOTE"] = "true"
-    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: copia che manca → silenzio, nessun segno")
-    copia("0.11.0")
-    controlla(pv.pannello_vecchio(casa) == "" and os.path.exists(segno), "20-2: primo sguardo alla copia vecchia → silenzio e segno")
-    controlla(pv.pannello_vecchio(casa, time.time() + 600) == "", "20-2: dopo 10 minuti → ancora silenzio")
-    r = pv.pannello_vecchio(casa, time.time() + 7200)
-    controlla("0.11.0" in r and "0.12.0" in r and r.startswith("ATTENZIONE pannello"), "20-2: dopo 2 ore ancora vecchia → avviso: " + r[:70])
-    copia("0.12")
-    controlla(pv.pannello_vecchio(casa, time.time() + 7200) == "" and not os.path.exists(segno), "20-2: copia allineata (0.12 = 0.12.0) → silenzio, segno tolto")
-    copia("0.13.0")
-    controlla(pv.pannello_vecchio(casa) == "", "20-2: copia più nuova della pubblicata → silenzio")
-    copia("0.11.0")
-    pubblicata["v"] = ""
-    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: altro progetto (niente pubblicata su main) → silenzio")
-    pubblicata["v"] = '{"nome": "sessioni", "versione": "0.12.0"}'
-    os.environ["CLAUDE_CODE_REMOTE"] = "false"
-    controlla(pv.pannello_vecchio(casa) == "" and not os.path.exists(segno), "20-2: fuori dal cloud → silenzio")
-    if vecchio_remoto is None:
-        os.environ.pop("CLAUDE_CODE_REMOTE", None)
-    else:
-        os.environ["CLAUDE_CODE_REMOTE"] = vecchio_remoto
+    controlla(pv.via_pannello(casa) == "" and not os.listdir(casa), "B474: niente pannello → silenzio, niente di nuovo sul disco")
+if vecchio_remoto is None:
+    os.environ.pop("CLAUDE_CODE_REMOTE", None)
+else:
+    os.environ["CLAUDE_CODE_REMOTE"] = vecchio_remoto
 # C18 (Mario 18/12 «Casa del Kit»): catena di più parole con la versione «r2» nella colonna Numero
 with tempfile.TemporaryDirectory() as tmp:
     os.makedirs(os.path.join(tmp, "docs"))
@@ -899,7 +921,8 @@ with tempfile.TemporaryDirectory() as tmp:
                           env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), timeout=30).stdout.strip().split("\n")
     controlla(casa[0] == "⚠️ Aspettano te: 2" and len(casa) > 1 and casa[1].startswith("- Casa del Kit r2 · Scegli"),
               "C18: catena «Casa del Kit» con «r2» in tabella: la sua riga per prima: " + repr(casa))
-    # C20 (Mario 22/12 «le domande cliccabili … anche nelle sessioni»): tutta la voce è un link alla sua chat
+    # C20 (Mario 22/12 «le domande cliccabili … anche nelle sessioni»): ogni voce ha il link alla sua chat. Foto di Mario, 24/12 19:03: al posto
+    # del testo del link si vede il titolo della chat, e due domande della stessa chat sembravano doppie: la domanda sta fuori dal link
     def link_voci(contatori, righe, mia=""):
         for nome, sessioni in contatori.items():
             os.makedirs(os.path.join(tmp, ".claude", "riassunti"), exist_ok=True)
@@ -913,19 +936,19 @@ with tempfile.TemporaryDirectory() as tmp:
     B = "https://claude.ai/code/session_"
     riga = "- 18/12 · 📒 Casa del Kit r2 · 📮 B41 · ❓ C17, Scegli la strada [nuova] del kit: 1 · A · 2 · B\n"
     v = link_voci({"Casa-del-Kit": {"01AAA": {"r": 2}, "01BBB": {"r": 9}}}, riga)
-    controlla(v[1:] == ["- [Casa del Kit r2 · B41 · Scegli la strada (nuova) del kit](" + B + "01AAA)"],
-              "C20: voce intera = link alla sessione che aveva quel numero, senza sigla del lavoro: " + repr(v))
+    controlla(v[1:] == ["- B41 · Scegli la strada [nuova] del kit · [Casa del Kit r2](" + B + "01AAA)"],
+              "C20: la domanda, poi il link alla sessione che aveva quel numero, senza sigla del lavoro: " + repr(v))
     v = link_voci({"Casa-del-Kit": {"01AAA": {"r": 2}, "01BBB": {"r": 9}}}, riga.replace("r2", "r5"))
     controlla(v[1].endswith("](" + B + "01BBB)"), "C20: numero arrivato nella seconda sessione: " + repr(v))
     v = link_voci({"Vecchia": {"01CCC": {"r": 3}}}, "- 16/12 · 🟡 Vecchia r27 · 📮 B25 · 👉 C9: caricare il plugin di prova\n")
-    controlla(v[1:] == ["- [Vecchia r27 · B25 · caricare il plugin di prova](" + B + "01CCC)"],
+    controlla(v[1:] == ["- B25 · caricare il plugin di prova · [Vecchia r27](" + B + "01CCC)"],
               "C20: catena di prima, fuori dalla tabella: nome e link lo stesso: " + repr(v))
     # E77 (video di Mario, 22/12): niente link dove il tocco non porta da nessuna parte
     due = {"Casa-del-Kit": {"01WTjqUaaa": {"r": 2}}, "Vecchia": {"01WTjqUbbb": {"r": 3}}}
     altra = "- 16/12 · 🟡 Vecchia r3 · 📮 B25 · 👉 C9: caricare il plugin di prova\n"
     v = link_voci(due, riga + altra, "cse_01WTjqUaaa")
     controlla(v[1:] == ["- Casa del Kit r2 · B41 · Scegli la strada [nuova] del kit · è in questa chat",
-                        "- [Vecchia r3 · B25 · caricare il plugin di prova](" + B + "01WTjqUbbb)"],
+                        "- B25 · caricare il plugin di prova · [Vecchia r3](" + B + "01WTjqUbbb)"],
               "E77: la chat aperta senza link, un'altra dello stesso account col link: " + repr(v))
     v = link_voci(due, altra, "cse_01Rwcxcaaa")
     controlla(v[1:] == ["- Vecchia r3 · B25 · caricare il plugin di prova · rispondi qui"],

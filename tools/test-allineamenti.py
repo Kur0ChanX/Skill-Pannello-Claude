@@ -11,6 +11,7 @@ dentro `.git` e le foto solo nella cartella data. Senza Playwright o senza brows
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -45,11 +46,16 @@ STILE = """
   .breve { display: inline-flex; align-items: center; font-size: 0; }
   .breve svg { margin-right: 6px; }
   .breve::after { content: attr(data-breve); font-size: 15px; }
+  .nudo { display: inline-block; font: inherit; padding: 6px 12px; border: 1px solid #888; background: #f4f4f4; margin: 0; }
+  .ic { display: inline-block; }
+  .ic svg { display: block; }
+  .largo > :first-child { margin-right: 6px; }
   .taglio { margin: 0; width: 130px; line-height: 18px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
             overflow: hidden; }
 """
 CERCHIO = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#555"/></svg>'
 CERCHIO16 = '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#555"/></svg>'
+FOTINA = '<img width="16" height="16" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">'
 GIUSTI = f"""
 <section id="ok-coperto"><div style="position:fixed; top:0; left:0; width:60px; height:32px; background:#4a6"></div><span
   class="tondo">E</span></section>
@@ -77,6 +83,14 @@ GIUSTI = f"""
 <section id="ok-dopo"><span class="tasto"><span class="breve" data-breve="5stelle">{CERCHIO16}Carica dati 5stelle</span></span></section>
 <section id="ok-taglio" class="riga"><span class="tasto">Planner</span><p class="taglio">Dati di 5stelle mai caricati finora
   e ancora una riga <span class="tondo">?</span></p></section>
+<section id="ok-nudo-virgolette"><p>Tocca «{CERCHIO16}» o ({CERCHIO16} Porter), poi {CERCHIO16}.</p></section>
+<section id="ok-nudo-spazio" style="font-size:12px">{CERCHIO16} Camere di oggi {CERCHIO16}</section>
+<section id="ok-nudo-imbottita"><button class="nudo">{CERCHIO16.replace('<svg', '<svg style="padding-right:6px; box-sizing:content-box"')}Salva</button></section>
+<section id="ok-nudo-segmenti"><button class="nudo">{CERCHIO16.replace('<svg', '<svg style="display:block"')}</button><button class="nudo">Notte</button></section>
+<section id="ok-nudo-acapo"><button class="nudo">{CERCHIO16}<br>Mappa</button></section>
+<section id="ok-nudo-bollino"><button class="nudo">{CERCHIO16.replace('<svg', '<svg style="margin-right:3px"')}Ok</button></section>
+<section id="ok-nudo-sopra"><button class="nudo" style="display:inline-flex; position:relative; padding-left:30px"><span
+  style="position:absolute; left:13px">{CERCHIO16}</span>Cerca</button></section>
 <section id="ok-emoji-dopo"><p class="emo">aaaa 🛎 Porterxxxxxxxxxxxx</p></section>
 <section id="ok-emoji-blocco"><p class="emo">Apri: 🧳</p><p class="emo">Porterxxxxxxxxxxxx</p></section>
 """
@@ -92,9 +106,17 @@ STORTI = f"""
   <span class="chip">Mer</span></section>
 <section id="no-lati"><span class="tasto"><svg width="16" height="16" viewBox="0 0 16 16" style="margin-right:8px"><circle
   cx="8" cy="8" r="7" fill="#555"/></svg><span style="display:none">Impostazioni</span></span></section>
+<section id="no-nudo"><button class="nudo">{CERCHIO16}Salva</button></section>
+<section id="no-nudo-prima"><button class="nudo">Avanti{CERCHIO16}</button></section>
+<section id="no-nudo-fila"><button class="nudo" style="display:inline-flex; align-items:center">{CERCHIO16}Stampa</button></section>
+<section><button id="no-nudo-avvolta" class="nudo"><span class="ic">{CERCHIO16}</span><b>Chiudi</b></button></section>
+<section id="no-nudo-foto"><button class="nudo">{FOTINA}Carica</button></section>
+<section style="position:relative; height:44px"><div style="position:absolute; left:0; top:0"><button id="no-nudo-foglio"
+  class="nudo">{CERCHIO16}Salva</button></div></section>
+<section id="no-nudo-largo"><button class="nudo" style="width:240px">{CERCHIO16.replace('<svg', '<svg style="margin-right:3px"')}Manda</button></section>
 <section id="no-emoji"><p class="emo">aaaa → 🧳 Porterxxxxxxxxxxxx</p></section>
 """
-# Gli stessi 8 casi, corretti come si farebbe nell'app.
+# Gli stessi 15 casi, corretti come si farebbe nell'app.
 CORRETTI = f"""
 <section id="si-icona"><span class="tondo">{CERCHIO}</span></section>
 <section id="si-numero"><span class="tondo">7</span></section>
@@ -104,6 +126,14 @@ CORRETTI = f"""
   <span class="pallino"></span><span>Da controllare</span></span></section>
 <section id="si-fila" class="riga"><span class="chip">Lun</span><span class="chip">Mar</span><span class="chip">Mer</span></section>
 <section id="si-lati"><span class="tasto">{CERCHIO16}<span style="display:none">Impostazioni</span></span></section>
+<section id="si-nudo"><button class="nudo largo">{CERCHIO16}Salva</button></section>
+<section id="si-nudo-prima"><button class="nudo">Avanti <span style="margin-left:4px">{CERCHIO16}</span></button></section>
+<section id="si-nudo-fila"><button class="nudo" style="display:inline-flex; align-items:center; gap:6px">{CERCHIO16}Stampa</button></section>
+<section id="si-nudo-avvolta"><button class="nudo largo"><span class="ic">{CERCHIO16}</span><b>Chiudi</b></button></section>
+<section id="si-nudo-foto"><button class="nudo largo">{FOTINA}Carica</button></section>
+<section style="position:relative; height:44px"><div style="position:absolute; left:0; top:0"><button id="si-nudo-foglio"
+  class="nudo largo">{CERCHIO16}Salva</button></div></section>
+<section id="si-nudo-largo"><button class="nudo largo" style="width:240px">{CERCHIO16}Manda</button></section>
 <section id="si-emoji"><p class="emo">aaaa → <span style="white-space:nowrap">🧳 Porterxxxxxxxxxxxx</span></p></section>
 """
 
@@ -173,14 +203,17 @@ def main():
         finta.write_text(pagina(GIUSTI + STORTI), encoding='utf-8')
         e, testo = lancia(t, str(finta), '--larghezze', '390')
         righe = [r for r in testo.splitlines() if r.startswith('390 px · ')]
-        ok(e == 1, f'pagina con gli 8 storti: esce 1 (uscita {e})')
-        ok(len(righe) == 8, f'esattamente 8 problemi (trovati {len(righe)}):\n' + testo)
+        ok(e == 1, f'pagina con i 15 storti: esce 1 (uscita {e})')
+        ok(len(righe) == 15, f'esattamente 15 problemi (trovati {len(righe)}):\n' + testo)
         ok(not any('ok-' in r for r in righe), 'nessun caso giusto segnalato (falsi)')
         attesi = [('dentro', 'no-icona'), ('dentro', 'no-numero'), ('in riga', 'no-bollino'),
                   ('staccato', 'no-attaccata'), ('insieme', 'no-capo'), ('simmetria', 'no-fila'), ('simmetria', 'no-lati'),
-                  ('insieme', 'no-emoji')]
+                  ('insieme', 'no-emoji'),
+                  # C24 24/12, da RVC Main: icona attaccata alla scritta nuda, 4 tasti andati online con «a posto»
+                  ('staccato', 'no-nudo'), ('staccato', 'no-nudo-prima'), ('staccato', 'no-nudo-fila'), ('staccato', 'no-nudo-avvolta'), ('staccato', 'no-nudo-largo'),
+                  ('staccato', 'no-nudo-foto'), ('staccato', 'no-nudo-foglio')]
         for tipo, dove in attesi:
-            ok(any(f'· {tipo}: ' in r and dove in r for r in righe), f'trovato «{tipo}» in #{dove}')
+            ok(any(f'· {tipo}: ' in r and re.search(re.escape(dove) + r'(?![\w-])', r) for r in righe), f'trovato «{tipo}» in #{dove}')
         numero = next((r for r in righe if 'no-numero' in r), '')
         ok('in verticale' in numero and ' 0 px in orizzontale' in numero, 'il numero è spostato solo in verticale')
         ok(not (t / '.git').exists() and sorted(p.name for p in t.iterdir()) == ['finta.html'],

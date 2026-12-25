@@ -114,16 +114,26 @@ def _git(radice, *argomenti):
         return None
 
 
-def file_grafica(radice):
-    """I file della grafica: la voce «grafica» di `.claude/progetto.json` (elenco di cartelle o file), sennò `app/src`,
-    sennò stile e pagine dovunque siano."""
+def voce_grafica(radice):
+    """→ (elenco, avviso): la voce «grafica» di `.claude/progetto.json`. Un testo solo vale come elenco di una voce; una voce
+    che non è testo né elenco di testi non vale, e si dice (C24 F1: era ignorata in silenzio)."""
     try:
         with open(os.path.join(radice, '.claude', 'progetto.json'), encoding='utf-8') as f:
             sue = json.load(f).get('grafica')
     except (OSError, ValueError, AttributeError):
         sue = None
-    sue = [x for x in sue if isinstance(x, str) and x.strip()] if isinstance(sue, list) else []
-    for dove in (sue, GRAFICA, GRAFICA_OVUNQUE):
+    if isinstance(sue, str):
+        sue = [sue]
+    if sue is not None and not (isinstance(sue, list) and all(isinstance(x, str) for x in sue)):
+        return [], (f'⚠️ .claude/progetto.json › "grafica" è scritta male ({json.dumps(sue, ensure_ascii=False)[:80]}) e non vale: '
+                    'uso le cartelle di serie. Forma giusta, un elenco di cartelle o file: "grafica": ["web", "public/css"]')
+    return [x for x in sue or [] if x.strip()], ''
+
+
+def file_grafica(radice):
+    """I file della grafica: la voce «grafica» di `.claude/progetto.json` (elenco di cartelle o file), sennò `app/src`,
+    sennò stile e pagine dovunque siano."""
+    for dove in (voce_grafica(radice)[0], GRAFICA, GRAFICA_OVUNQUE):
         elenco = dove and _git(radice, 'ls-files', '-com', '--exclude-standard', '--', *dove)
         if elenco:
             return set(elenco.splitlines())
@@ -243,7 +253,10 @@ def main():
         problemi.append('foto «prima» e «dopo» separate: sul telefono sembrano uguali (E313). Manda UN confronto: '
                         'python3 -I tools/confronta-foto.py <prima> <dopo> [uscita] --testo "cosa guardare"')
     radice = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+    avviso = ''
     if os.path.isdir(os.path.join(radice, '.git')):
+        if any(not NON_APP.search(n) for n in nomi):
+            avviso = voce_grafica(radice)[1]
         storte = foto_non_misurate(file, radice)
         if storte:
             cambio = time.strftime('%d/%m %H:%M', time.localtime(ultimo_cambio_grafica(radice)))
@@ -252,8 +265,10 @@ def main():
                             '(o le prove centrature), correggi gli storti, rifai la foto. Non è una foto dell\'app: '
                             '«nonapp» nel nome del file. La grafica sta in altre cartelle: elencale in .claude/progetto.json › "grafica"')
     if problemi:
-        print('FOTO BLOCCATA (skill foto, E294 E313): ' + ' · '.join(problemi), file=sys.stderr)
+        print('FOTO BLOCCATA (skill foto, E294 E313): ' + ' · '.join(problemi + [avviso] * bool(avviso)), file=sys.stderr)
         return 2
+    if avviso:  # la foto parte: l'avviso arriva alla chat senza fermarla
+        print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'additionalContext': avviso}}, ensure_ascii=False))
     return 0
 
 

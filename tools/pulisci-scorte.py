@@ -50,9 +50,10 @@ FILTRO = "blob:limit=200k"  # E381: testi e codice sì (279 MB in tutta la stori
 
 def run(*args, timeout=120, inp=None):
     """(rc, uscita). Tempo scaduto = rc 124 e uscita vuota, mai un'eccezione: per ogni chiamata «non riuscito» è la via
-    prudente (la scorta resta, il fetch si dichiara fallito), e il giro notturno non muore a metà (E381)."""
+    prudente (la scorta resta, il fetch si dichiara fallito), e il giro notturno non muore a metà (E381).
+    C24 F3: surrogateescape e non «�»: il nome di un ramo torna a git (`push --delete`) com'è."""
     try:
-        r = subprocess.run(["git", *args], capture_output=True, text=True, timeout=timeout, cwd=BASE, input=inp)
+        r = subprocess.run(["git", *args], capture_output=True, text=True, errors="surrogateescape", timeout=timeout, cwd=BASE, input=inp)
     except subprocess.TimeoutExpired:
         return 124, ""
     return r.returncode, r.stdout.strip()
@@ -189,17 +190,17 @@ def cancella(via):
     che riceve il commit di quel momento; da lì in poi è GitHub a rifiutare se il ramo si muove ancora."""
     fatti = rifiutati = 0
     with tempfile.TemporaryDirectory(prefix="pulisci-ganci-") as ganci:
-        with open(os.path.join(ganci, "guardati"), "w", encoding="utf-8") as f:
+        with open(os.path.join(ganci, "guardati"), "w", encoding="utf-8", errors="surrogateescape") as f:
             f.write("".join(f"refs/heads/{v[0]} {v[1]}\n" for v in via))
         gancio = os.path.join(ganci, "pre-push")
         with open(gancio, "w", encoding="utf-8") as f:  # righe «(delete) 0000… <ramo su GitHub> <il suo commit adesso>»
             f.write('#!/bin/sh\nqui=$(dirname "$0")\nwhile read -r _ _ ramo ora; do\n'
-                    '  grep -qxF "$ramo $ora" "$qui/guardati" || { echo "$ramo" >> "$qui/mossi"; no=1; }\ndone\n[ -z "$no" ]\n')
+                    '  LC_ALL=C grep -qxF "$ramo $ora" "$qui/guardati" || { echo "$ramo" >> "$qui/mossi"; no=1; }\ndone\n[ -z "$no" ]\n')
         os.chmod(gancio, 0o755)
 
         def mossi():
             try:
-                with open(os.path.join(ganci, "mossi"), encoding="utf-8") as f:
+                with open(os.path.join(ganci, "mossi"), encoding="utf-8", errors="surrogateescape") as f:
                     return {r.strip()[len("refs/heads/"):] for r in f if r.strip()}
             except OSError:
                 return set()
@@ -242,16 +243,17 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
     for i in range(0, len(chiuse), 200):
         if run("fetch", "-q", "origin", ramo, *[f"+refs/heads/{v[0]}:refs/remotes/origin/{v[0]}" for v in chiuse[i:i + 200]], timeout=300)[0]:
             raise SystemExit("fetch delle scorte fallito")
-    def leggi(rif, percorso):  # testo intero (run() toglie gli spazi in fondo: il file deve restare uguale byte per byte)
+    def leggi(rif, percorso):  # byte interi (run() toglie gli spazi in fondo: il file deve restare uguale byte per byte)
         try:
-            r = subprocess.run(["git", "show", f"{rif}:{percorso}"], capture_output=True, text=True, timeout=60, cwd=BASE)
+            r = subprocess.run(["git", "show", f"{rif}:{percorso}"], capture_output=True, timeout=60, cwd=BASE)
         except subprocess.TimeoutExpired:
             return None, None
         if r.returncode:
             return None, None
         try:
-            return json.loads(r.stdout), r.stdout
-        except ValueError:
+            testo = r.stdout.decode("utf-8")
+            return json.loads(testo), testo
+        except ValueError:  # JSON rotto o byte non UTF-8 (C24 F3): quel file si salta, la sua scorta resta
             return None, None
     scelti = {}
     for v in chiuse:
@@ -269,7 +271,7 @@ def raccogli_consumo(voci, ramo, attive, mia=""):
     nuovi = {p: t for p, (_, t) in scelti.items() if t is not None}
     for p, t in nuovi.items():
         os.makedirs(os.path.join(BASE, os.path.dirname(p)), exist_ok=True)
-        with open(os.path.join(BASE, p), "w", encoding="utf-8") as f:
+        with open(os.path.join(BASE, p), "w", encoding="utf-8", newline="") as f:
             f.write(t)
     return nuovi
 
@@ -333,4 +335,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")  # C24 F3: il nome non UTF-8 di un ramo si può sempre stampare
     sys.exit(main())

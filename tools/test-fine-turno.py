@@ -2,7 +2,7 @@
 # Prova di tools/fine-turno.py (C17, Mario 21/12 «un messaggio solo»): un comando prima del messaggio finale dice cosa
 # sistemare, il titolo giusto e le righe da copiare in fondo. Uso: python3 -I tools/test-fine-turno.py
 import datetime, zoneinfo
-import json, os, subprocess, sys, tempfile, time
+import importlib.util, json, os, subprocess, sys, tempfile, time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 ok_n = 0
@@ -95,7 +95,7 @@ c, out, err = lancia("--domanda", "B9", "--cosa", "scegli il colore del tasto")
 controlla(c == 1 and "TITOLO (set" not in out and "al massimo 3 parole" in out, "«cosa fa» troppo lungo: lo dice qui, non propone un titolo che titolo-forma.py rifiuta (23/12)", out + err)
 c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
 controlla(c == 1 and "TITOLO (set_session_title): 📒 🧩 Prova r1 ❓2 · scegli colore" in out, "domanda nuova: titolo giallo, col conto e il «cosa fa»", out + err)
-controlla("🔁 DOMANDA B5" in out and "\n21 · Sì" in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
+controlla("🔁 DOMANDA B5" in out and "\n1 · Sì" in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
           "con la nuova torna la vecchia, da ricontrollare; la nuova non due volte", out + err)
 controlla(out.index("Aspettano te") < out.index("🔁 DOMANDA B5"), "C24-zg: prima le liste, le domande per ultime (Mario 23/12: «in fondo, sennò così me le perdo»)", out)
 controlla("⚠️ Aspettano te: 2, comprese le domande qui sotto" in out and not [x for x in out.split("Aspettano te")[1].split("───")[0].split("\n") if "B5" in x or "B9" in x],
@@ -321,4 +321,13 @@ c, out, err = lancia(titolo="📒 🧩 Prova r1 ❓1 · lavoro")
 controlla("TITOLO (set_session_title): 📗 🧩 Prova r1 · lavoro" in out, "niente aspetta più Mario: titolo verde", out + err)
 c, out, err = lancia(titolo="🔴 🧩 Prova r1 · chiusa")
 controlla("TITOLO" not in out, "chat chiusa: niente titolo", out + err)
+# C24 F3: ramo col nome non UTF-8 già su GitHub: diceva «il ramo «» non è su GitHub»
+strano = os.fsdecode(b"caff\xe8")
+git("checkout", "-q", "-b", strano)
+git("push", "-q", "origin", strano)
+_s = importlib.util.spec_from_file_location("ft_f3", os.path.join(QUI, "fine-turno.py"))
+_m = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(_m)
+manca = _m.non_salvato(P)
+controlla("ramo" not in manca, "F3: ramo col nome non UTF-8 salvato: niente falso allarme", ascii(manca))
 print(f"OK fine-turno: {ok_n} controlli")

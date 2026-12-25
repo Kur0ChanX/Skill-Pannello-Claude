@@ -26,7 +26,12 @@ PRIMO, T0, ASPETTA_MAX = 900, 1_800_000_000, 90
 PROVA, PROVE = 'tools/test-installa-kit.py', ('tools/test-installa-kit.py', 'tools/test-scarica-kit.py', TETTI)
 VERDE, ROSSA = "print('ok')\n", "print('ok   il titolo\\nERR  manca il bordo\\nERRORI: 1')\nraise SystemExit(1)\n"
 # Parte, lo dice, e finisce quando la scena scrive l'esito: così «mentre girano le prove» non dipende dal computer.
+# Un secondo aggiornamento nella stessa cartella le trova già partite e senza esito: lo dice subito, non aspetta (C24-d: aspettava 90 s a vuoto,
+# due volte col rilancio delle rosse, e il giro intero fermava la prova come bloccata).
 FERMA = f"""import os, time
+if os.path.exists('.git/prova-partita') and not os.path.exists('.git/prova-esito'):
+    print('ERR  due aggiornamenti insieme')
+    raise SystemExit(1)
 open('.git/prova-partita', 'w').close()
 fine = time.monotonic() + {ASPETTA_MAX}
 while not os.path.exists('.git/prova-esito') and time.monotonic() < fine:

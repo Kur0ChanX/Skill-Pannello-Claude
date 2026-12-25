@@ -204,13 +204,56 @@ for dove in ('src/stile.css', 'public/css/stile.css', 'src/pezzi/Tasto.jsx', 'in
         pathlib.Path(d, '.claude').mkdir()
         pathlib.Path(d, '.claude/progetto.json').write_text('{"grafica": ["temi"]}')
         atteso('cartella dei colori detta in progetto.json', manda(d, foto(d, 'camere.png', ora + 50)), True)
-        for rotto in ('{"grafica": "temi"}', '{"grafica": []}', '[1]', 'rotto'):
+        # C24 F1: era «come se non ci fosse», e chi scriveva "temi" senza parentesi non otteneva niente e nessuno lo diceva
+        pathlib.Path(d, '.claude/progetto.json').write_text('{"grafica": "temi"}')
+        atteso('progetto.json "temi" come testo: vale come ["temi"]', manda(d, foto(d, 'camere.png', ora + 50)), True)
+        for rotto in ('{"grafica": []}', '{"grafica": ""}', '{"grafica": null}', '[1]', 'rotto'):
             pathlib.Path(d, '.claude/progetto.json').write_text(rotto)
             atteso(f'progetto.json {rotto}: come se non ci fosse', manda(d, foto(d, 'camere.png', ora + 50)), False)
 
+# C24 F1: voce «grafica» che non è testo né elenco di testi: valgono le cartelle di serie, e la chat lo sa, una volta per
+# chiamata: dentro il blocco se la foto si ferma, sennò come nota (uscita 0).
+def due_uscite(radice, *file, strumento='SendUserFile'):
+    entrata = {'file_path': file[0]} if strumento == 'Read' else {'files': list(file)}
+    r = subprocess.run([sys.executable, '-I', str(HOOK)], input=json.dumps({'tool_name': strumento, 'tool_input': entrata}),
+                       capture_output=True, text=True, env={**os.environ, 'CLAUDE_PROJECT_DIR': radice})
+    return r.returncode, r.stdout, r.stderr
+
+
+VOCE = '"grafica" è scritta male'
+with tempfile.TemporaryDirectory() as d:
+    git(d, 'init', '-q')
+    pathlib.Path(d, '.claude').mkdir()
+    pathlib.Path(d, 'index.html').write_text('a')
+    ora = time.time()
+    os.utime(os.path.join(d, 'index.html'), (ora, ora))
+    prime, altra = [foto(d, n, ora + 5) for n in ('camere.png', 'bagni.png')], foto(d, 'tazza-nonapp.png', ora + 5)
+    for voce in ('3', '{"a": 1}', 'true', '["temi", 3]', '[["temi"]]'):
+        pathlib.Path(d, '.claude/progetto.json').write_text('{"grafica": %s}' % voce)
+        misura(d, 0)
+        c, fuori, err = due_uscite(d, *prime)
+        if c != 2 or 'B77' not in err or err.count(VOCE) != 1 or fuori:
+            b77_sbagli.append(f'voce {voce}, foto fermata: avviso una volta nel blocco: esce {c} {fuori!r} {err!r}')
+        misura(d, ora + 10)
+        c, fuori, err = due_uscite(d, *prime)
+        try:
+            nota = json.loads(fuori)['hookSpecificOutput']
+        except (ValueError, KeyError):
+            nota = {}
+        if c or err or nota.get('hookEventName') != 'PreToolUse' or nota.get('additionalContext', '').count(VOCE) != 1 \
+                or '["web", "public/css"]' not in nota['additionalContext'] or 'permissionDecision' in nota:
+            b77_sbagli.append(f'voce {voce}, foto che parte: avviso una volta come nota: esce {c} {fuori!r} {err!r}')
+    for caso, esito in (('foto «nonapp»', due_uscite(d, altra)), ('Read', due_uscite(d, prime[0], strumento='Read'))):
+        if esito != (0, '', ''):
+            b77_sbagli.append(f'voce scritta male, {caso}: la grafica non c\'entra, silenzio: {esito}')
+    for giusta in ('"index.html"', '["index.html"]', '[]', 'null'):
+        pathlib.Path(d, '.claude/progetto.json').write_text('{"grafica": %s}' % giusta)
+        if (esito := due_uscite(d, *prime)) != (0, '', ''):
+            b77_sbagli.append(f'voce {giusta}: niente da dire: {esito}')
+
 for s in b77_sbagli:
     print('NO  B77 ' + s)
-print('ok  B77: 40 casi' if not b77_sbagli else '')
+print('ok  B77: 64 casi' if not b77_sbagli else '')
 errori += len(b77_sbagli)
 
 print(f'\n{"TUTTE VERDI" if not errori else f"{errori} ROSSE"} (foto-check)')

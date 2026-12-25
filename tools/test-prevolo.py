@@ -2,7 +2,7 @@
 # Prova di tools/prevolo.py (C19 T4 S3): i controlli di fine turno che guardano il TESTO, fatti girare sulla bozza PRIMA
 # del messaggio, con i moduli veri degli hook (copiati in un progetto finto) e senza toccare lo stato del progetto.
 # Uso: python3 -I tools/test-prevolo.py
-import hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
+import hashlib, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(QUI)
@@ -247,5 +247,13 @@ REG_3 = registro("reg-3", [utente("vai"), BLOCCO, titolo("📒 🧩 Casa del Kit
 c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--progetto", P, "--registro", REG_3)
 controlla(c == 1 and "domande-chiare:" in out, "messaggio nuovo dopo il blocco: di nuovo primo giro", out + err)
 controlla(impronta(P) == PRIMA, "stato del progetto identico anche dopo le prove della trappola 7")
+
+# C24 F3: progetto in una cartella col nome non UTF-8: la memoria di git non si trovava, in silenzio
+_s = importlib.util.spec_from_file_location("prevolo_f3", ATTREZZO)
+_m = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(_m)
+strano = os.path.join(TMP, os.fsdecode(b"caff\xe8"))
+subprocess.run(["git", "init", "-q", strano], check=True)
+controlla(_m.cartella_git(strano) == os.path.join(os.path.realpath(strano), ".git"), "F3: cartella col nome non UTF-8", ascii(_m.cartella_git(strano)))
 
 print(f"ok {ok_n} controlli · ERRORI: 0")

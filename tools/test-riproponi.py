@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Prova di tools/riproponi.py (C16, Mario 20/12: «me le deve riproporre in fondo alla chat»): una domanda e una cosa da
 # fare della chat, 🛑 prima, a giro; mai i controlli 🔎 né le righe di altre chat. Uso: python3 -I tools/test-riproponi.py
-import os, re, subprocess, sys, tempfile, time
+import json, os, re, subprocess, sys, tempfile, time
 
 FUORI = dict(os.environ)               # il programma parte con l'orologio della macchina…
 os.environ["TZ"] = "Europe/Rome"       # …la prova conta i giorni in ora italiana (E89)
@@ -72,11 +72,11 @@ controlla(c == 0 and out.index("DOMANDA B20 · 🔁") < out.index("🔁 DOMANDA 
           "tre domande: la più recente, la più importante (🛑), la più vecchia", out + err)
 controlla("📌 Di cosa parliamo: quale nome per la chat" in out and "\n1 · Main (consiglio)\n2 · Capo" in out and "C17" not in out,
           "la prima intera, coi numeri 1 · 2, senza la sigla del lavoro", out)
-controlla("\n21 · Blu (consiglio)\n22 · Rosso\n23 · non serve più (la tolgo)" in out and "\n31 · Sì\n32 · No\n33 · non serve più" in out,
-          "seconda e terza con numeri loro (21, 31) e «non serve più»: un numero solo basta", out)
+controlla("\n1 · Blu (consiglio)\n2 · Rosso\n3 · non serve più (la tolgo)" in out and "\n1 · Sì\n2 · No\n3 · non serve più" in out and not re.search(r"(?m)^[2-9]\d · ", out),
+          "in ogni domanda 1, 2, 3 (Mario 23/12, B433 = 1), mai 21 o 31; le vecchie con «non serve più»", out)
 controlla("🔁 DOMANDA B14 · la più importante fra le altre" in out and "🔁 DOMANDA B11 · una rimasta indietro" in out,
           "C24-y: ognuna detta per quello che è", out)
-controlla("basta il numero" in out and "«1, 21»" in out, "come rispondere, con l'esempio", out)
+controlla("il nome e il numero, per esempio «B20 1, B14 2»; un numero da solo vale per la prima." in out, "come rispondere, con l'esempio", out)
 controlla("👉 DA FARE TU\n🔁 Te la ripropongo · B13 · abilitare la chiave sul sito: https://esempio.test/chiavi" in out,
           "una cosa da fare, col suo link", out)
 controlla(out.index("👉 DA FARE TU") < out.index("❓ DOMANDE"), "C24-zg: le domande per ultime, come i blocchi fissi di REGOLE", out)
@@ -85,18 +85,18 @@ controlla("CONTROLLO B14" in err and "CONTROLLO B11" in err and "CONTROLLO B20" 
           "da ricontrollare: le vecchie sì, quella di oggi no (Mario: «non c'è bisogno nell'ultima»); mai nel testo per lui", err)
 c, out, err = lancia()
 controlla("🔁 DOMANDA B12" in out and "B11" not in out, "2° messaggio: la terza gira (B12)", out + err)
-controlla("📌 la domanda vecchia, intera." in out and "\n31 · A, la prima\n32 · B (consiglio)\n33 · non serve più" in out
+controlla("📌 la domanda vecchia, intera." in out and "\n1 · A, la prima\n2 · B (consiglio)\n3 · non serve più" in out
           and "Pro" not in out, "corta dal suo file: senza pro e contro, col consiglio segnato", out)
 c, out, err = lancia("--guarda")
 c, out2, err = lancia("--guarda")
 controlla("🔁 DOMANDA B11" in out and out2 == out, "--guarda non fa avanzare il giro", out + out2)
 c, out, err = lancia("--nuove", "B20", "--guarda")
-controlla("B20" not in out and out.startswith("🔁 DOMANDA B14") and "\n21 · Blu" in out and "\n31 · Sì" in out and "👉" not in out,
-          "domanda nuova già nel messaggio: solo le altre due, coi numeri 21 e 31, niente cosa da fare", out + err)
+controlla("DOMANDA B20" not in out and out.startswith("🔁 DOMANDA B14") and "\n1 · Blu" in out and "\n1 · Sì" in out and "«B20 1, B14 2»" in out and "👉" not in out,
+          "domanda nuova già nel messaggio: solo le altre due, niente cosa da fare, e la riga su come rispondere parte dalla nuova", out + err)
 c, out, err = lancia("--solo", "B14", "--guarda")
 controlla(c == 0 and re.findall(r"DOMANDA (B\d+)", out) == ["B14"], "C24-y: --solo B14: soltanto lei", out + err)
 c, out, err = lancia("--nuove", "B20,B14", "--guarda")
-controlla(out.count("DOMANDA B") == 1 and "\n31 · " in out, "due nuove: una sola vecchia, sempre tre in tutto", out + err)
+controlla(out.count("DOMANDA B") == 1 and "🔁 DOMANDA B" in out, "due nuove: una sola vecchia, sempre tre in tutto", out + err)
 c, out, err = lancia("--nuove", "B20,B14,B12", "--guarda")
 controlla(c == 0 and out == "", "tre nuove: niente altro", out + err)
 giro_da_capo()
@@ -106,9 +106,21 @@ controlla(visti == ["14", "12", "14"], "a pari importanza (❗) la seconda gira:
 giro_da_capo()
 righe(R12)
 c, out, err = lancia()
-controlla(out.startswith("❓ DOMANDE\nDOMANDA B12 · 🔁") and "21 ·" not in out and "basta il numero" not in out,
+controlla(out.startswith("❓ DOMANDE\nDOMANDA B12 · 🔁") and "Per rispondere" not in out,
           "una sola aperta: solo lei, intera", out + err)
 controlla("CONTROLLO B12" in err, "… e da ricontrollare, perché non è di oggi", err)
+# C24: la domanda che torna intera dice le sue foto a chi la rimanda; la corta no
+_foto, _reg = "archivio/C17/prova-bottone.png", os.path.join(P, "registro-foto.jsonl")
+os.makedirs(os.path.join(P, "archivio", "C17"), exist_ok=True)
+open(os.path.join(P, _foto), "w").close()
+_riga = lambda blocchi: json.dumps({"type": "assistant", "message": {"role": "assistant", "content": blocchi}}, ensure_ascii=False) + "\n"  # noqa: E731
+with open(_reg, "w", encoding="utf-8") as f:
+    f.write(_riga([{"type": "tool_use", "id": "t1", "name": "SendUserFile", "input": {"files": [os.path.join(P, _foto)]}}])
+            + _riga([{"type": "text", "text": "❓ DOMANDE\nDOMANDA B12\n📌 Di cosa parliamo: la domanda vecchia.\n1 · A\n2 · B"}]))
+c, out, err = lancia("--registro", _reg, "--guarda")
+controlla("B12 ha foto: rimandale prima del messaggio" in err and _foto in err and "foto" not in out, "intera: dice quali foto rimandare, solo a chi la scrive", out + err)
+c, out, err = lancia("--registro", _reg, "--nuove", "B99", "--guarda")
+controlla("🔁 DOMANDA B12" in out and "ha foto" not in err, "corta: niente foto", out + err)
 giro_da_capo()
 righe(R20, R14, R16, R15, R13, R12, R11)
 c, out, err = lancia(titolo="📒 🧩 Altra chat 4 · lavoro")
@@ -136,6 +148,15 @@ controlla("CONTROLLO B90" in txt and "regola nuova già scritta" in txt and "Nel
           and "C17-prova.md" in txt, "controllo di validità: commit di oggi (anche di prima dell'ora di adesso) sul diario", txt)
 controlla("ieri sera" not in txt, "commit di prima della data della riga: non conta", txt)
 controlla("(nessuno)" in rip.da_controllare(riga_c.replace("C17", "C99"), G), "nessun commit sul lavoro: (nessuno)")
+# C24 F3: un messaggio non UTF-8 (scritto da un altro programma: git li raddrizza) faceva dire «(nessuno)»
+_chi = f" p <p@p> {int(_dt.datetime.now().timestamp())} +0100\n".encode()
+_git = lambda *a, **k: subprocess.run(["git", "-C", G, *a], capture_output=True, check=True, **k).stdout.decode().strip()
+_prima = _git("rev-parse", "HEAD")
+_git("update-ref", "HEAD", _git("hash-object", "-t", "commit", "-w", "--stdin", input=f"tree {_git('rev-parse', 'HEAD^{tree}')}\nparent {_prima}\n".encode()
+                            + b"author" + _chi + b"committer" + _chi + b"\nC98 caff\xe8 fatto\n"))
+txt = rip.da_controllare(riga_c.replace("C17", "C98"), G)
+controlla("C98 caff\ufffd fatto" in txt, "F3: messaggio di commit non UTF-8: il commit si vede", ascii(txt))
+_git("update-ref", "HEAD", _prima)
 controlla(rip.da_controllare("- riga senza data né lavoro", G) == "", "riga senza data o lavoro: niente")
 c, out, err = lancia("--guarda")
 controlla("CONTROLLO B" in err and "CONTROLLO" not in out, "il controllo va su stderr, mai nel blocco per Mario", err)

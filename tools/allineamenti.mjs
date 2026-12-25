@@ -5,13 +5,14 @@
 // Cinque controlli (tolleranze in px, cambiabili con `tolleranze`):
 //   dentro    icona (±1, forma del disegno), numero, «?» o emoji (±2, pixel veri) al centro del suo cerchio o tasto
 //   in riga   pezzi piccoli di una riga flessibile «al centro» con i centri allineati (±1,5)
-//   staccato  almeno 4 px fra un segno e la scritta accanto (3 fra due scritte)
+//   staccato  almeno 4 px fra un segno e la scritta accanto (3 fra due scritte); vale anche per un'icona con la scritta
+//             nuda accanto, fuori dalle righe flessibili (2 px dentro un bollino piccolo o con uno spazio scritto in mezzo)
 //   insieme   un segno (icona, numero, emoji) non resta a fine riga con la sua scritta andata a capo
 //   simmetria (Mario 20/11 «lavorare simmetrico quando c'è bisogno») spazi uguali fra 3 o più pezzi uguali in fila
 //             (±1,5) e, dentro un tasto o bollino col contenuto al centro, lo stesso spazio ai due lati (±2)
 // Senza conflitti con la grafica: «in riga» guarda solo le righe con `align-items: center` (chi ha scelto la riga del
 // testo o l'alto non viene toccato); i pezzi messi sopra (position absolute o fixed, es. un pallino su un angolo) e
-// l'interno dei bollini composti (icona + testo) non contano. Un'eccezione voluta (pezzi che DEVONO toccarsi o stare
+// l'interno dei bollini composti (icona + testo) non contano, salvo un'icona attaccata alla sua scritta. Un'eccezione voluta (pezzi che DEVONO toccarsi o stare
 // storti) si scrive nel codice: `data-allinea="libero"` sull'elemento o su un contenitore, con un commento sul perché.
 //
 // Nelle prove (Playwright):
@@ -31,11 +32,11 @@ import { pathToFileURL } from 'node:url';
 // risulta spostata da 0 a ~1 px secondo dove cade la pagina (esperimento Codice 39: «7» in DejaVu fra −0,5 e −1,7 px,
 // in Inter fra +0,5 e −0,5; nessuna correzione regge su tutte le misure). Sopra 2 px è un margine o una spaziatura storta.
 // Le icone svg non hanno questo rumore (forma del disegno): 1 px.
-export const TOLLERANZE = { dentro: 1, dentroTesto: 2, riga: 1.5, spazio: 4, spazioTesti: 3, uguali: 1.5, lati: 2 };
+export const TOLLERANZE = { dentro: 1, dentroTesto: 2, riga: 1.5, spazio: 4, spazioTesti: 3, attaccata: 2, uguali: 1.5, lati: 2 };
 
 // Gira DENTRO la pagina (serializzata da page.evaluate): niente variabili di fuori.
 export function scansione({ zona = null, tolleranze = {}, pixel = false } = {}) {
-  const T = { dentro: 1, dentroTesto: 2, riga: 1.5, spazio: 4, spazioTesti: 3, uguali: 1.5, lati: 2, ...tolleranze };
+  const T = { dentro: 1, dentroTesto: 2, riga: 1.5, spazio: 4, spazioTesti: 3, attaccata: 2, uguali: 1.5, lati: 2, ...tolleranze };
   const radici = zona ? [...document.querySelectorAll(zona)] : [document.body];
   if (!radici.length) return [{ tipo: 'zona', dove: zona, cosa: 'zona non trovata' }];
   const problemi = [];
@@ -189,7 +190,7 @@ export function scansione({ zona = null, tolleranze = {}, pixel = false } = {}) 
     giro(r);
     return out;
   };
-  const visti = new Set();
+  const visti = new Set(), iconeViste = new Set();
   for (const radice of radici) {
     for (const el of [radice, ...dentro(radice)]) {
       if (visti.has(el) || !vede(el) || libero(el) || el.closest('svg')) continue;
@@ -314,6 +315,70 @@ export function scansione({ zona = null, tolleranze = {}, pixel = false } = {}) 
               : `«${testoDi(a.f) || 'segno'}» a fine riga, «${testoDi(z.f).slice(0, 30)}» a capo: metterli in un contenitore unico` });
           }
         }
+      }
+    }
+    // 3 bis · staccato, icona e scritta nuda (C24 24/12, da RVC Main: 4 tasti `inline-block` con l'icona a 0 px dalla
+    // scritta, detti «a posto»). Il controllo 3 guarda solo i figli delle righe flessibili: non le lettere senza un
+    // contenitore loro, né un tasto che non è una riga flessibile.
+    const primaScritta = (nodo, avanti) => { // la prima scritta che si vede dentro `nodo`; `false` = prima c'è altro
+      if (nodo.nodeType === 3) return nodo.textContent.trim() ? { n: nodo, forma: null } : null;
+      if (nodo.nodeType !== 1 || !vede(nodo) || sopra(nodo)) return null;
+      if (/^(svg|img|canvas|br|input|select|textarea|video)$/i.test(nodo.tagName)) return false;
+      const dentroNodo = [...nodo.childNodes];
+      for (const x of avanti ? dentroNodo : dentroNodo.reverse()) {
+        const t = primaScritta(x, avanti);
+        if (t) return { n: t.n, forma: bollino(nodo) ? nodo : t.forma };
+        if (t === false) return false;
+      }
+      return bollino(nodo) ? false : null;
+    };
+    const accanto = (icona, avanti) => {
+      let e = icona, forma = null;
+      while (e !== radice && e.parentElement) {
+        if (sopra(e)) return null; // messo sopra (es. la lente dentro un campo): non è in riga con le lettere
+        const p = e.parentElement, fila = /flex|grid/.test(stile(p).display);
+        for (let x = avanti ? e.nextSibling : e.previousSibling; x; x = avanti ? x.nextSibling : x.previousSibling) {
+          const t = primaScritta(x, avanti);
+          if (t === null) continue;
+          if (t === false || (x.nodeType === 1 && (fila || !/^inline/.test(stile(x).display)))) return null; // fila: controllo 3
+          return { ...t, da: e, icona: forma };
+        }
+        // Più su solo se il pezzo sta in riga con le lettere: un blocco (paragrafo, cella) chiude il discorso.
+        if (!/^inline/.test(stile(p).display) && !(p.parentElement && /flex|grid/.test(stile(p.parentElement).display))) return null;
+        if (bollino(p)) forma = p;
+        e = p;
+      }
+      return null;
+    };
+    for (const x of dentro(radice)) {
+      if (!/^(svg|img)$/i.test(x.tagName) || x.parentElement?.closest('svg') || iconeViste.has(x) || !vede(x) || libero(x)) continue;
+      iconeViste.add(x);
+      const cx0 = stile(x), bx = x.getBoundingClientRect();
+      if (bx.height > 64) continue; // una foto accanto a una scritta non è un'icona
+      for (const avanti of [true, false]) {
+        const v = accanto(x, avanti);
+        if (!v) continue;
+        const s = v.n.textContent, da = s.search(/\S/), a = s.trimEnd().length;
+        // Segni che si appoggiano apposta all'icona: «icona», (icona …), icona seguita da un punto.
+        if (avanti ? /^[\p{Pe}\p{Pf}.,;:!?…%"'’]/u.test(s.slice(da)) : /[\p{Ps}\p{Pi}"'’/@#]$/u.test(s.slice(0, a))) continue;
+        const g = document.createRange();
+        g.setStart(v.n, da); g.setEnd(v.n, a);
+        const pezzi = [...g.getClientRects()].filter((r) => r.width > 0);
+        const lettere = pezzi.length ? ritaglia(avanti ? pezzi[0] : pezzi[pezzi.length - 1], v.n.parentElement) : null;
+        const r = lettere && (v.forma ? v.forma.getBoundingClientRect() : lettere);
+        const i = v.icona ? v.icona.getBoundingClientRect() : { left: bx.left + parseFloat(cx0.paddingLeft), right: bx.right - parseFloat(cx0.paddingRight), top: bx.top, bottom: bx.bottom };
+        if (!r || Math.min(r.bottom, i.bottom) - Math.max(r.top, i.top) < 3) continue; // non sulla stessa riga
+        const spazio = avanti ? r.left - i.right : i.left - r.right;
+        if (v.forma && v.icona && spazio <= 1) continue; // due bollini che si toccano: tasti a segmenti
+        const mezzo = document.createRange();
+        if (avanti) { mezzo.setStartAfter(v.da); mezzo.setEnd(v.n, da); } else { mezzo.setStart(v.n, a); mezzo.setEndBefore(v.da); }
+        let composto = v.n.parentElement;
+        while (composto && !(bollino(composto) && composto.contains(x))) composto = composto.parentElement;
+        const bc = composto && composto.getBoundingClientRect();
+        const piccolo = bc && bc.height <= 64 && bc.width <= 160;
+        const minimo = piccolo || mezzo.toString() ? T.attaccata : T.spazio;
+        // −64: una scritta che comincia sotto l'icona perché è andata a capo non è «accanto».
+        if (spazio < minimo && spazio > -64) problemi.push({ tipo: 'staccato', dove: `${nome(x)} | «${s.trim().slice(0, 30)}»`, cosa: `icona a ${tondo(spazio)} px dalla scritta (almeno ${minimo})`, x: tondo(spazio) });
       }
     }
     // 5 · insieme dentro il testo (C571, guida a 300 px): un'emoji che introduce la parola dopo («🧺 Biancheria», «→ 🧳 Porter»)

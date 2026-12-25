@@ -166,4 +166,12 @@ controlla(any("nota-turno.py" in h["command"] and "inizio" in h["command"] for b
           "accesa in .claude/settings.json (UserPromptSubmit)")
 controlla(any("nota-turno.py" in h["command"] and "stop" in h["command"] for b in S["hooks"]["Stop"] for h in b["hooks"]),
           "… e allo Stop")
+# C24 F3: progetto in una cartella col nome non UTF-8
+strano = os.path.join(P, os.fsdecode(b"caff\xe8"))
+subprocess.run(["git", "init", "-q", strano], check=True)
+try:
+    nota = nt.percorso(strano)
+except UnicodeDecodeError as e:
+    nota = repr(e)
+controlla(nota == os.path.join(os.path.realpath(strano), ".git", "note-turno.json"), "F3: cartella col nome non UTF-8", ascii(nota))
 print(f"OK nota-turno: {ok_n} controlli")
