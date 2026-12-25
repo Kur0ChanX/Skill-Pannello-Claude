@@ -1,4 +1,5 @@
 # Da fare · voci finite
+- 25/12 · 📒 Casa del Kit r109 · 📮 B484 · C24, chi fa partire gli aiutanti? ✅ Mario 25/12 03:55: «B484 1» = decide lui: partono solo se lo scrive. Supera la B357 del 20/12 su questo punto. Si fa nella voce C24-yg, kit dopo il 130; in questa chat vale da subito.
 - 25/12 · 📒 Casa del Kit r109 · 📮 B483 · C24, come riproporre una domanda ancora aperta? ✅ Mario 25/12 03:51: «B483 1» = intera la prima volta, poi una riga col numero e le scelte, intera di nuovo una volta al giorno. Precisa la B457 e la C16. Si fa nella voce C24-yd, kit dopo il 130.
 - 25/12 · 📒 Casa del Kit r108 · 📮 B476 · C24, quando mando io la prova 9 alla chat Prova? ✅ Mario 25/12: «476 2» = adesso. Messaggio mandato a «Prova r3» subito dopo; esito in `archivio/C24/rapporti/78-serie-2.md`, prova N.
 - 25/12 · 📒 Casa del Kit r108 · 📮 B475 · C24-e, il quiz di lucidità ci serve ancora? ✅ Mario 25/12 03:21: «b475 1» = spento, si rifà solo quando cambia il programma che tiene la memoria. Passato a RVC Main alle 03:22; il resto nella voce C24-e.
