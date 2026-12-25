@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 17:03 · 01WTjqUtM4X1
-Se vuoi usano un aiutante.
-
-## 2026-12-24 18:37 · 01WTjqUtM4X1
-B465 1.
-
 ## 2026-12-24 18:37 · 01WTjqUtM4X1
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/[segreto tolto dalla scorta].mp4"
 
@@ -121,3 +115,9 @@ si studiano attentamente per ottimizzare il kit. Deve alleggerirsi, il kit deve 
 
 ## 2026-12-25 04:11 · 01WTjqUtM4X1
 486 1
+
+## 2026-12-25 04:14 · 01WTjqUtM4X1
+Ricorda che il kit deve soprattutto risparmiare token e mantenere la massima lucidità possibile.
+
+## 2026-12-25 04:20 · 01WTjqUtM4X1
+continua un agente
