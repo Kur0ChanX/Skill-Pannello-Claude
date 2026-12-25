@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-25",
-"turni": 38,
-"peso": 12169823,
-"uscita": 489202,
+"turni": 41,
+"peso": 12605838,
+"uscita": 497934,
 "contesto_max": 299502,
 "anomalie": [
 "26k token scritti in un turno",
@@ -14,19 +14,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 1,
-"strumenti": 529,
+"strumenti": 543,
 "motori": {
-"opus": 11258189,
+"opus": 11694204,
 "fable": 911634
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-678,
-67084884,
-1943822,
+708,
+69329067,
+2078147,
 0,
-423849
+432581
 ],
 "fable": [
 31,
@@ -36,10 +36,10 @@
 65353
 ]
 },
-"costo": 44.4113,
-"costo_fredde": 9.8812,
-"memoria_scaduta": 12,
-"ricreati": 1086838,
+"costo": 46.1095,
+"costo_fredde": 10.7625,
+"memoria_scaduta": 13,
+"ricreati": 1197000,
 "fredde": [
 [
 111,
@@ -100,6 +100,11 @@
 108,
 0,
 0
+],
+[
+141,
+274,
+0
 ]
 ],
 "blocchi": {
@@ -114,7 +119,9 @@
 "Stop 16 · There are 18 unpushed commit(s)": 1,
 "Stop 16 · There are 19 unpushed commit(s)": 1,
 "Stop 16 · There are 22 unpushed commit(s)": 1,
-"Stop 16 · There are 23 unpushed commit(s)": 1
+"Stop 16 · There are 23 unpushed commit(s)": 1,
+"Stop 16 · There are 46 unpushed commit(s)": 1,
+"Stop 16 · There are 47 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop · errore": [
@@ -153,6 +160,12 @@
 ],
 "Stop 16 · There are 23 unpushed commit(s)": [
 "05:29 · There are 23 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 46 unpushed commit(s)": [
+"05:35 · There are 46 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 47 unpushed commit(s)": [
+"10:10 · There are 47 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "avvio": {

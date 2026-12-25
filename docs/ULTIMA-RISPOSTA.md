@@ -1,7 +1,9 @@
-# Ultima risposta di Claude (25/12/2026 05:29 ora italiana)
+# Ultima risposta di Claude (25/12/2026 10:52 ora italiana)
 
-I 23 commit restano fuori dal ramo per lo stesso motivo: col push uscirebbe il Kit 131, che è ancora rosso. Aspetto il tuo «riprendi» per correggerlo.
+**Jona** ha segnalato due cose per il kit, nessuna urgente. Le ho messe in lista:
+- **Salvataggi durante le prove:** una guida del kit dice che salvare solo documenti non disturba mai. In Jona invece ha annullato 3 volte le prove in corso. Lì l'hanno già risolto; la frase nel kit la correggo dopo il 131, col tuo sì.
+- **Skill «Gemini sempre»:** ne hanno fatta una versione nuova. Se metterla nel kit per tutti i progetti lo decidi tu: ti preparo la domanda quando riprendiamo il kit.
 
-👉 **Pronti in Tavola:** vuoi togliere il pensiero fisso su «medium»? Ti consiglio di sì, così vale sempre quello che scegli tu. Se sei d'accordo, scrivi «togli il pensiero fisso» nella [chat Pronti in Tavola](https://claude.ai/code/[segreto tolto dalla scorta]).
+Per il Kit 130, Jona aspetta ancora il tuo sì ai due file (B66).
 
-📮 Domande aperte: 4 · nel messaggio delle 05:23: B470, B463, B432 · nel messaggio delle 05:28: B488
+📮 Domande aperte: 4 · nel messaggio delle …
