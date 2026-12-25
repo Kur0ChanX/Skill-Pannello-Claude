@@ -198,7 +198,7 @@ async function apri($: EngineInterface): Promise<void> {
 // contrario, E586 di RVC: da riprovare). Zero token: sono letture di file, senza modello.
 // Stessa cifra di `plugin.json` e di `pubblicata.json` (lo controlla `tools/test-pubblicata.py`, prima di unire su `main`). È il numero in fondo al pannello: lo
 // scrive il codice che GIRA, quindi «v0.5.0» sullo schermo vuol dire che il codice nuovo è partito davvero.
-export const VERSIONE = '0.13.1'
+export const VERSIONE = '0.13.2'
 // v0.5.2 (02/12/2026): la fonte è un repo PUBBLICO col solo pannello, quindi si legge senza nessuna chiave (Regola n.2).
 // Prima era il ramo privato di RVC: senza chiave rispondeva 404 e nelle chat il pannello non si aggiornava mai.
 // v0.11.2: il repo pubblico del kit; quello di prima diventa privato e risponderebbe 404 per sempre.
@@ -2666,12 +2666,12 @@ export const register: Register = on => {
       return (
         <Box key={prima + s.id} flexDirection="row" gap="sm" alignItems="center">
           <Text color={C.chiara} size="footnote" tabular>{quando(s.creata, adesso)}</Text>
-          <Box flexGrow={1} flexShrink={1}>
-            <Link href={`https://claude.ai/code/${s.id}`}><Text color={C.bianco}>{senzaDomande(s.titolo) || '(senza titolo)'}</Text></Link>
-          </Box>
+          {/* 0.13.2: niente scatola intorno al titolo (l'app sul PC disegna solo fino al 7° livello; foto di Mario 24/12) */}
+          <Link key={'l-' + prima + s.id} href={`https://claude.ai/code/${s.id}`}><Text color={C.bianco} wrap="truncate-end">{senzaDomande(s.titolo) || '(senza titolo)'}</Text></Link>
+          <Box key={'s-' + prima + s.id} flexGrow={1} />
           {seg ? <Text color={STATI[seg.colore]} size="footnote" weight="semibold">{`${seg.testo.replace(/^\S+\s/u, '')}${q > 0 ? ` · ${q}` : ''}`}</Text> : null}
           <Button key={'f-' + prima + s.id} label={fisse.includes(s.id) ? 'Togli da fissate' : 'Fissa'} plain onPress={() => void fissa($, s.id)}>
-            <Box paddingX="xs"><Text color={fisse.includes(s.id) ? C.bianco : C.chiara}>{fisse.includes(s.id) ? '✕' : '📌'}</Text></Box>
+            <Text color={fisse.includes(s.id) ? C.bianco : C.chiara}>{fisse.includes(s.id) ? '✕' : '📌'}</Text>
           </Button>
         </Box>
       )
