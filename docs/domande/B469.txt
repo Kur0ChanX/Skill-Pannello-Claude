@@ -10,7 +10,7 @@ Cosa porta di nuovo:
 - meno messaggi doppi e meno fermate sbagliate delle chat
 
 Faccio uscire il Kit 129?
-1 · Sì, adesso: arriva da solo in tutti i progetti, a fine turno, senza altri sì (consiglio)
+1 · Sì, appena il lavoro riprende (B471): arriva da solo in tutti i progetti, a fine turno, senza altri sì (consiglio)
 2 · Sì, ma dopo le prove del Kit 128 in «Prova r2»: prima vediamo se il 128 va bene, poi esce il 129
 3 · No: aspetto e ti dico cosa cambiare
-💡 Consiglio: la 1, perché toglie da solo anche il blocco del kit in RVC, e le prove in «Prova r2» le fai direttamente sul kit nuovo. Il blocco delle chiavi al momento del salvataggio resta per il Kit 130: tocca la guardia e vuole un sì in ogni progetto.
+💡 Consiglio: la 1, perché le prove in «Prova r2» le fai direttamente sul kit nuovo (il 128 in RVC è entrato il 25/12). Il blocco delle chiavi al momento del salvataggio resta per il Kit 130: tocca la guardia e vuole un sì in ogni progetto.
