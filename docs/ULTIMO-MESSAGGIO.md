@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (26/12/2026 00:11 ora italiana)
+# Ultimo messaggio di Mario (26/12/2026 00:40 ora italiana)
 
-continua da solo e finisci il programmino del kit
+metti 3 aiutanti opus usali al meglio
