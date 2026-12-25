@@ -2,30 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 03:27 · 01WTjqUtM4X1
-Hai altre domande da fare che non sono state fatte per testare il kit da mandare nella sessione prova?
-
-## 2026-12-25 03:33 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-25 03:35 · 01WTjqUtM4X1
-476 2
-
-## 2026-12-25 03:38 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-25 03:41 · 01WTjqUtM4X1
-Valuta tutte le foto che ti ho dato delle chat e controlla se, a parte le risposte, che forse hai controllato solo le risposte, se ci sono doppioni, se ci sono testi doppi, se ci sono testi troppo lunghi, se ci sono cose che non ci devono essere, ecco, non solo le risposte.
-
-## 2026-12-25 03:46 · 01WTjqUtM4X1
-metti in coda la risposta
-
-## 2026-12-25 03:51 · 01WTjqUtM4X1
-B483 1  Poi facciamo attenzione che, non so se è normale, da Claude ho una regola mia che va in conflitto, che a volte mette lui gli agenti anche se non glielo dico. Mi raccomando, massima attenzione, se scrivo sopra e Claude sta ragionando, non deve interrompere quello che sta facendo, ma deve mettere in coda se è un lavoro separato o modificare quello che sta facendo solo se è da modificare. Insomma, come ragiona Claude normalmente, non voglio nessun conflitto, ecco, non voglio che si perda nessun pensiero, che interrompa nessun pensiero, nessun modo di pensare se scrivo in coda mentre, cioè in coda intendo, non è che devo scrivere la parola in coda, ecco, lo dovrebbe fare in automatico, io scrivo, poi lui si fa il suo ragionamento, le mette un pensiero dietro l'altro, tiene la sua priorità, ecco, però basta che non si perda nulla, perché se no rimangono lavori a metà. Lui sta pensando, magari a metà, che sta pensando da mezz'ora, un'ora, gli scrive un'altra cosa, lui interrompe il lavoro, poi quel lavoro non lo recupera più, ecco, ho paura di questo.
-
-## 2026-12-25 03:54 · 01WTjqUtM4X1
-Facciamo che la questione degli aiutanti non so come fare. O lasciamo di serie come lavora Claude senza una mia regola ben precisa, facciamo un lavoro di serie normale come lavora Claude di solito, oppure decido io quando far lavorare gli agenti in aggiunta.
-
 ## 2026-12-25 03:55 · 01WTjqUtM4X1
 B484 1 Perché ti parlo di una cosa a parte? Perché ho paura che a volte Claude ragiona molto bene, già di serie, di base, e ho paura che con delle mie regole vado solo a infastidirlo o mettergli problemi. Ad esempio, io penso che la questione delle code, se scrivo quando lui sta pensando, Claude di base, senza regole, ragiona già perfettamente, e ho paura che mettendogli tantissime regole, anzi di migliorarlo, posso solo peggiorarlo, ecco. Però devi darmi tu dei consigli.
 
@@ -121,3 +97,27 @@ il file del kit è un Listone che va studiato tipo libro troppo impegnativo e po
 
 ## 2026-12-25 22:44 · 01WTjqUtM4X1
 B496 si
+
+## 2026-12-25 22:45 · 01WTjqUtM4X1
+ho cliccato per sbaglio rimanfa
+
+## 2026-12-25 22:45 · 01WTjqUtM4X1
+spero di aver consentito
+
+## 2026-12-25 22:52 · 01WTjqUtM4X1
+sì, metti il link fisso alla pagina del kit
+
+## 2026-12-25 22:53 · 01WTjqUtM4X1
+non mettere limiti di uscita nel kit
+
+## 2026-12-25 22:55 · 01WTjqUtM4X1
+attenzione a domande con lo stesso numero  inventati qualcosa per evitare poi togli dalla radice le risposte tipo 21 22 23 24 o 31 31 33 34 ecc solo 123 e 4
+
+## 2026-12-25 22:56 · 01WTjqUtM4X1
+chiedi aiuto aiutante opus 5.6
+
+## 2026-12-25 22:58 · 01WTjqUtM4X1
+veramente sono uscite 130+ versioni poi vorrei una pagina molto diversa che mi faccia capire il kit come funziona in modo semplice cosa è stato fatto in quella versione quali regole ci sono nel kit quali problemi conflitti ed nuovi consigli o correzioni ecc ecc ecc per avere un quadro chiaro della conoscenza del kit molto semplice ordinato semplice e chiaro
+
+## 2026-12-25 22:59 · 01WTjqUtM4X1
+quante regole e funzioni ecc ci sono poi nuova versione in arrivo se c'è cosa cambierà ecc
