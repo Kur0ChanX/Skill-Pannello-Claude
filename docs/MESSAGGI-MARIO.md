@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 02:39 · 01WTjqUtM4X1
-474 toglilo tutto dal kit
-
 ## 2026-12-25 02:41 · 01WTjqUtM4X1
 (foto o file senza parole)
 
@@ -121,3 +118,6 @@ Lo puoi chiedere alla sessione NZXT locale a casa, lui ha l'accesso proprio al c
 
 ## 2026-12-25 12:06 · 01WTjqUtM4X1
 scusa mandalo tu non devo fare da postino io
+
+## 2026-12-25 16:06 · 01WTjqUtM4X1
+cosa ti manca per chiudere mancano diverse cose che ti ho richiesto
