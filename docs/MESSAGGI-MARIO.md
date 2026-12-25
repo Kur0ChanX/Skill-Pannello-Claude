@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-24 13:15 · 01WTjqUtM4X1
-poi visto che ci siamo continua a fare domande intelligenti pensale bene accuratamente da mandare in quella chat per vedere se funziona il tutto
-
-## 2026-12-24 13:21 · 01WTjqUtM4X1
-usa degli agenti per aiutarti il tutto opus extra
-
 ## 2026-12-24 13:24 · 01WTjqUtM4X1
 vai avanti da solo e mandami i messaggi da incollare
 
@@ -121,3 +115,9 @@ mandami la domanda per chat prova
 
 ## 2026-12-25 03:10 · 01WTjqUtM4X1
 (foto o file senza parole)
+
+## 2026-12-25 03:15 · 01WTjqUtM4X1
+Ok, dopo sto mandando questi messaggi alla chat prova. L'unica cosa che ti chiedo è, vedo spesso che il quiz di lucidità non va quasi mai a termine. Volevo sapere se è normale, ma parlo di tutte le sessioni. È normale, se lo dobbiamo ancora tenere. Volevo chiederti se ci serve ancora, eccetera. E invece tutte le cose che avevamo prima vado a memoria e non mi ricordo benissimo, tipo scatola nera, il diario degli errori e tante altre cose per aiutare nei progetti ci sono ancora. Sono cose che sono state superate, le abbiamo migliorate o sono state cancellate? Dimmi un po'.
+
+## 2026-12-25 03:21 · 01WTjqUtM4X1
+b475 1
