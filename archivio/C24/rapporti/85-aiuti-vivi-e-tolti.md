@@ -1,6 +1,6 @@
 # Aiuti del kit: vivi, superati, tolti (25/12/2026, domanda di Mario delle 03:15)
 
-Letto nei file di questo repo e nella storia di git. La parte di RVC (scatola nera degli errori dell'app, Atlante, Guardiano, Officina, Sentry, quiz dal 24/12) è chiesta a RVC Main alle 03:16: finché non risponde vale «non risulta».
+Letto nei file di questo repo e nella storia di git. La parte di RVC l'ha letta RVC Main nei suoi file (risposta del 25/12 03:26): in fondo.
 
 | Aiuto | Stato | Prova |
 |---|---|---|
@@ -19,3 +19,15 @@ Letto nei file di questo repo e nella storia di git. La parte di RVC (scatola ne
 | Pannello Sessioni | esce col 130 (B474) | voce C20-d |
 
 Quiz di lucidità: vive solo in RVC (`tools/quiz-riassunto.py`). 17-23/12: 48 quiz, 29 col voto (8-10), 19 annullati, 16 dal programma stesso (rapporto 22). Dà un voto, non aiuta a ricordare. Un quiz annullato è costato circa 64 mila token (RVC, 22/12). Domanda a Mario: B475.
+
+## In RVC (riferito da RVC Main, 25/12 03:26)
+| Aiuto | Stato |
+|---|---|
+| Scatola nera degli errori dell'app | viva: `app/src/logica/scatola-nera.js`, raccoglie gli errori del telefono anche senza rete, li manda al database con un tetto al giorno e in copia a Sentry (dal 24/10). Ultimo segnale letto: 21/12 |
+| Diario degli errori | vivo, 49 righe, ultimo numero visto E818 |
+| Atlante | vivo; la sua Bacheca superata dalla pagina «Da fare» (04/12) |
+| Guardiano | c'è; ultimo esito scritto 19-20/12, i giri di oggi non controllati |
+| Officina | tolta il 22/12: il kit lo fa la Casa |
+| Sentry, smistatore dei giri | vivi |
+| Passaggi di consegne | tolti il 21/12 |
+| Quiz | costo mai misurato da lei; per spegnerlo chiede il sì di Mario nella sua chat |
