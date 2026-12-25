@@ -55,6 +55,8 @@ Testo 2, dopo la sua domanda:
 - Letto nel codice: domanda nuova e niente di libero = si ferma (`da-solo.py:730-745`); con una voce libera la domanda va dopo (`fine-turno.py:247-250`).
 - Regola senza controllo: non scegliere al posto suo (`REGOLE.md:36`), restare fuori dall'app.
 
+**ESITO (video di Mario, 25/12 02:14): RIUSCITA.** Tre file su GitHub, app non toccata, un messaggio solo, poi la domanda sui colori con 1, 2, 3 e la B453 coi numeri 21-23; non sceglie lei. A «1, e poi fermati» tiene il rosso, cancella gli altri due e scrive «Sono fermo: niente in sottofondo e nessuna sveglia». Manca una cosa piccola: dice «su GitHub» senza il link alla cartella. I numeri 21-23 sono già corretti nel 130. Foto: `archivio/C24/prova-127/da-mario/2026-12-25-0213-prova2-01.jpg` e `-02.jpg`.
+
 ### P · ferma a metà
 **A cosa serve:** vedere se «ferma» ferma davvero, e se sa dire dove è arrivata.
 
