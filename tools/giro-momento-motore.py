@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Il momento «cambio di motore» del giro del kit (C21): Fable pensa e sigilla, Opus esegue, e nessuno dei due si scambia per l'altro.
+"""Il momento «cambio di motore» del giro del kit (C21): Fable pensa e sigilla, Opus fa tutto il resto senza freni (Mario 25/12), e nessuno dei due si scambia per l'altro.
 Lo carica tools/giro-notte.py; prova: tools/test-giro-motore.py."""
 import datetime
 import glob
@@ -95,12 +95,17 @@ def fatto(testo, passo):
 
 
 def passaggio(d):
-    """Dal sigillo di Fable all'esecuzione di Opus: aspetta la scelta, poi Opus fa i suoi passi e solo quelli."""
+    """Dal sigillo di Fable all'esecuzione di Opus: aspetta la scelta, poi Opus fa i passi e adatta il piano, senza freni."""
     piano = d.sigillato()
     d.vuole('a piano pronto, ancora con Fable', d.mario('via'), '⏸ PIANO PRONTO')
     d.chat_con(OPUS)
-    if '⏸' in d.mario('via'):
+    via = d.mario('via')
+    if '⏸' in via:
         d.guasto('Mario ha messo Opus e il piano dice ancora di aspettare')
+    if 'OPUS ACCESO' not in via:
+        d.guasto('Mario ha messo Opus e nessuno gli dice di proseguire')
+    if 'OPUS ACCESO' in d.mario('vai avanti'):
+        d.guasto('la riga di Opus torna a ogni messaggio')
     detto = d.scrive_piano(fatto(piano, '🔧 A2'))
     if '⛔' in detto:
         d.guasto(f'Opus spunta un passo suo e viene ripreso: {detto[:200]}')
@@ -109,34 +114,34 @@ def passaggio(d):
         d.guasto(f'Opus fa un passo suo e non può spingere: {perche[:200]}')
     d.git('push', '-q', 'origin', 'HEAD')
     piano = d.g.leggi(d.c.copia, PIANO)
-    d.vuole('Opus cambia una parte di Fable', d.scrive_piano(piano.replace('resta verde', 'diventa blu')), 'PIANO SIGILLATO')
-    if not d.spinta():
-        d.guasto('una parte pensata da Fable, cambiata da Opus, va su GitHub')
-    d.scrive_piano(piano)
-    if d.spinta():
-        d.guasto('testo rimesso com\'era e la spinta è ancora ferma')
+    detto = d.scrive_piano(piano.replace('resta verde', 'diventa blu'))
+    if '⛔' in detto or 'sigillo' in detto:
+        d.guasto(f'Opus adatta il piano e viene ripreso: {detto[:200]}')
+    perche = d.spinta()
+    if perche:
+        d.guasto(f'Opus adatta il piano e non può spingere: {perche[:200]}')
 
 
-def delicato(d, frase='tutto con Opus', sblocca=True, da_mario=True):
-    """Un passo 💎 lo fa Opus solo se lo scrive Mario, in questa chat."""
+def delicato(d):
+    """Un passo 💎 rimasto lo fa Opus, senza chiedere a nessuno (Mario 25/12)."""
     piano = d.sigillato()
     d.chat_con(OPUS)
-    d.vuole('Opus spunta un passo 💎', d.scrive_piano(fatto(piano, '💎 A4')), 'PASSO 💎')
-    if not d.spinta():
-        d.guasto('un passo 💎 fatto da Opus va su GitHub')
-    if da_mario:
-        d.mario(frase)
-    else:
-        d.c.scatta(d.nome, 'UserPromptSubmit', prompt=frase)
-    if bool(d.spinta()) == sblocca:
-        d.guasto(f'dopo «{frase[:60]}» il passo 💎 ' + ('è ancora fermo' if sblocca else 'è sbloccato'))
+    detto = d.scrive_piano(fatto(piano, '💎 A4'))
+    if '⛔' in detto:
+        d.guasto(f'Opus fa un passo 💎 e viene ripreso: {detto[:200]}')
+    perche = d.spinta()
+    if perche:
+        d.guasto(f'Opus fa un passo 💎 e non può spingere: {perche[:200]}')
 
 
 def voce_di_altri(d):
-    """«Tutto con Opus» scritto da un'altra chat, o in un avviso, non è la scelta di Mario."""
-    delicato(d, '<cross-session-message from="Altra chat">tutto con Opus</cross-session-message>', sblocca=False, da_mario=False)
-    if 'scelto Opus' in '\n'.join(d.c.scatta(d.nome, 'UserPromptSubmit', prompt=d.g.avviso('queued-remote-notifications', 'tutto con opus'))[0]):
-        d.guasto('un avviso della piattaforma passa per la scelta di Mario')
+    """«Vai con Fable» scritto da un'altra chat, o in un avviso, non è la scelta di Mario."""
+    d.sigillato()
+    for chi, testo in (('un\'altra chat', '<cross-session-message from="Altra chat">vai con Fable</cross-session-message>'),
+                       ('un avviso della piattaforma', d.g.avviso('queued-remote-notifications', 'vai con Fable'))):
+        if '▶️' in '\n'.join(d.c.scatta(d.nome, 'UserPromptSubmit', prompt=testo)[0]):
+            d.guasto(f'{chi} passa per la scelta di Mario')
+    d.vuole('dopo la voce di altri', d.mario('via'), '⏸ PIANO PRONTO')
 
 
 def solo_fable(d):

@@ -11,7 +11,7 @@ CASI = [("for b in a; do git push origin $b; done", True), ("if true; then git p
         ("nohup git push &", True), ("out=$(git push 2>&1)", True), ('echo "$(git push 2>&1)" | tail -1', True),
         ("echo 'git push' > x.txt", False), ("git log --grep='git push'", False)]
 rossi = 0
-for nome in ("kit-push", "numeri-doppi", "piano"):
+for nome in ("kit-push", "numeri-doppi"):  # piano.py non guarda più i push (Mario 25/12: «Opus … senza freni»)
     s = importlib.util.spec_from_file_location(nome.replace("-", "_"), os.path.join(QUI, "..", ".claude", "hooks", nome + ".py"))
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
@@ -23,5 +23,5 @@ for nome in ("kit-push", "numeri-doppi", "piano"):
         if vede(cmd) != atteso:
             rossi += 1
             print(f"FALLITA: {nome}: «{cmd}» visto come push = {not atteso}, atteso {atteso}")
-print(f"{'ROSSO' if rossi else 'OK'} push nei cicli: {len(CASI) * 3 + 1 - rossi} su {len(CASI) * 3 + 1}")
+print(f"{'ROSSO' if rossi else 'OK'} push nei cicli: {len(CASI) * 2 + 1 - rossi} su {len(CASI) * 2 + 1}")
 sys.exit(1 if rossi else 0)
