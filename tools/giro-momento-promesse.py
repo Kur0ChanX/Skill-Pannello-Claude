@@ -7,7 +7,6 @@ import os
 import re
 import subprocess
 import sys
-import zoneinfo
 
 spec = importlib.util.spec_from_file_location('giro_lavoro', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'giro-momento-lavoro.py'))
 lavoro = importlib.util.module_from_spec(spec)
@@ -25,9 +24,10 @@ class Chat(lavoro.Chat):
         return r.returncode, (r.stdout + r.stderr).strip()
 
     def manda(self, testo, minuti_fa):
-        """Mario ha scritto `testo` tot minuti fa. → l'ora «GG/MM HH:MM» che gli ha dato l'archivio."""
+        """Mario ha scritto `testo` tot minuti fa. → l'ora «GG/MM HH:MM» che gli ha dato l'archivio. Il conto si fa sull'ora di
+        Greenwich: tolto dall'orologio a muro, la notte del cambio «un'ora fa» diventava «adesso» (giro del 28/03/2027 finto)."""
         self.mario(testo, esito=False)
-        quando = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')) - datetime.timedelta(minutes=minuti_fa)
+        quando = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=minuti_fa)).astimezone(self.g.ROMA)
         while f'{quando:%d/%m %H:%M}' in (self.g.leggi(self.c.copia, FARE) or ''):  # il Da fare è quello vero: un'ora già nominata lì varrebbe come voce
             quando -= datetime.timedelta(minutes=1)
         archivio = self.g.leggi(self.c.copia, ARCHIVIO) or ''

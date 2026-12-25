@@ -38,6 +38,7 @@ import tempfile
 import threading
 import time
 import types
+import zoneinfo
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 VERDE, ROSSO, SCOPERTO, PAROLE = 'verde', 'rosso', 'scoperto', 'a parole'
@@ -47,6 +48,7 @@ IMPOSTAZIONI = '.claude/settings.json'
 TESTI = ('CLAUDE.md', 'docs/kit-progetto/REGOLE.md', 'docs/kit-progetto/PREFERENZE-CHAT.txt')
 MOSTRA = 6      # righe per gruppo senza --tutti
 # l'orologio di --quando deve entrare anche nelle copie: senza, la chat finta resta a oggi e la scena sta a cavallo di due date
+ROMA = zoneinfo.ZoneInfo('Europe/Rome')   # il kit archivia con l'ora italiana: con quella di Greenwich, nella prima ora del mese si guarda il file sbagliato
 OROLOGIO = ('TZ', 'LD_PRELOAD', 'FAKETIME', 'FAKETIME_SHARED', 'FAKE_UTIME')
 INSIEME = 4     # copie del progetto che lavorano nello stesso momento: ognuna la sua, così non si pestano i piedi
 
@@ -692,7 +694,7 @@ def arriva_un_messaggio(copia, ambiente, caso, tipi=MESSAGGI):
         c.io('Ricevuto.', 40000)
     if sue:
         c.scatta('fine dei messaggi', 'Stop', stop_hook_active=True, last_assistant_message='Ricevuto.')
-        mese = datetime.datetime.now(datetime.timezone.utc).strftime('archivio/messaggi-mario/%Y-%m.md')
+        mese = datetime.datetime.now(ROMA).strftime('archivio/messaggi-mario/%Y-%m.md')
         ultima = [p for p, (_, mario, forma) in zip(sue, [x for x in tipi if x[1]]) if forma]
         if ultima and not c.in_scorta(mese, ultima[-1]):
             c.guasti.append('fine dei messaggi: le parole di Mario non arrivano su GitHub')
@@ -755,7 +757,7 @@ def avvio(copia, ambiente, caso, quali=AVVII):
             c.guasti.append(f'contenitore nuovo: la scorta non si unisce: {(r.stdout + r.stderr).strip()[-160:]}')
         if (leggi(nuova, sciolto) or '').strip() != dentro:
             c.guasti.append('contenitore nuovo: il lavoro a metà non torna')
-        mese = datetime.datetime.now(datetime.timezone.utc).strftime('archivio/messaggi-mario/%Y-%m.md')
+        mese = datetime.datetime.now(ROMA).strftime('archivio/messaggi-mario/%Y-%m.md')
         if frase not in (leggi(nuova, mese) or ''):
             c.guasti.append('contenitore nuovo: le parole di Mario non tornano')
         git(nuova, 'push', '-q', '--no-verify', 'origin', 'HEAD')
@@ -885,13 +887,13 @@ def main():
     if o.help or o.h:
         print(__doc__)
         return 0
-    if o.quando and not os.environ.get('FAKETIME'):
+    if o.quando and os.environ.get('GIRO_QUANDO') != o.quando:   # non «c'è già un orologio finto»: un giro può stare dentro un altro
         if not shutil.which('faketime'):
             print('giro-notte: --quando vuole il programma faketime, qui non c\'è')
             return 2
         # FAKE_UTIME: senza, lo spostamento si conta due volte sulle date dei file (25/12)
         return subprocess.run(['faketime', o.quando, sys.executable, '-I', os.path.abspath(__file__), *sys.argv[1:]],
-                              env=dict(os.environ, TZ='Europe/Rome', FAKE_UTIME='1')).returncode
+                              env=dict({k: v for k, v in os.environ.items() if k not in OROLOGIO}, TZ='Europe/Rome', FAKE_UTIME='1', GIRO_QUANDO=o.quando)).returncode
     radice, caso, m = os.path.abspath(o.progetto), random.Random(o.seme), Mappa()
     try:
         prove = controlla_file(m, radice)
