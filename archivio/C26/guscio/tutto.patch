@@ -742,18 +742,61 @@ index 00000000..55a2ae8d
 +if __name__ == '__main__':
 +    main()
 diff --git a/tools/classe-cambio.py b/tools/classe-cambio.py
-index afb1d935..1eaa53d6 100644
+index afb1d935..890bb634 100644
 --- a/tools/classe-cambio.py
 +++ b/tools/classe-cambio.py
-@@ -77,7 +77,7 @@ PROGRAMMI = chiavi('tools/' + n for n in ('classe-cambio.py', 'pubblica-kit.py',
+@@ -66,6 +66,7 @@ REGOLE = KP + 'REGOLE.md'
+ ELENCO, FUORI = 'casa/elenco.txt', 'casa/fuori-dal-kit.txt'
+ # nomi ESATTI: sono eccezioni verso «non conta»
+ SERVIZIO = frozenset((KP + 'VERSIONE', REGOLE, KP + 'MANIFESTO.json', KP + 'IMPRONTE.txt', 'casa/pubblicata.json'))
++PACCHI = re.compile(r'unico/(kit-\d+-[0-9a-f]{8}\.tgz|(stabile|prova)\.json)')  # il kit unico, salvato dal robot col puntatore (C26)
+ SETTE = frozenset('docs/' + n for n in ('DA-FARE.md', 'ERRORI.md', 'CHI-FA-COSA.md',
+                                         'STORIA-REGOLE.md', 'ACCOUNT.md', 'GUIDE-GIUSTE.md'))
+ PROVA_NUOVA = re.compile(r'tools/test-[A-Za-z0-9_.-]+\.(py|mjs)')  # V1: solo lettere, cifre e . _ - del nostro alfabeto
+@@ -77,7 +78,7 @@ PROGRAMMI = chiavi('tools/' + n for n in ('classe-cambio.py', 'pubblica-kit.py',
                                            'test-file-del-si.py'))  # il giudice del file del sì (collaudo-2, K8.1)
  PROVE_CASA = chiavi(f'tools/test-{n}.{e}' for n in ('classe-cambio', 'pubblica-kit', 'manifesto-kit', 'installa-kit')
                      for e in ('py', 'mjs'))
 -CARTELLE = ('.github', 'casa', '.claude/hooks', '.claude/agents', '.claude/skills', 'docs/kit-progetto',
-+CARTELLE = ('.github', 'casa', '.claude/hooks', '.claude/kit', '.claude/agents', '.claude/skills', 'docs/kit-progetto',
++CARTELLE = ('.github', 'casa', 'unico', '.claude/hooks', '.claude/kit', '.claude/agents', '.claude/skills', 'docs/kit-progetto',
              '.claude/rules', '.claude/commands')  # le ultime due oggi non ci sono: Claude le carica da solo, come le skill
  IMPOSTAZIONI = chiavi(('.claude/settings.json', '.claude/settings.local.json'))
  PREFERENZE = chiavi((KP + 'PREFERENZE-CHAT.txt', 'docs/PREFERENZE-CLAUDE.md'))
+@@ -284,7 +285,7 @@ class Giro:
+                 (prima_v, resto_v), (prima_n, resto_n) = taglia(leggi(genitori[0], REGOLE)), taglia(leggi(sha, REGOLE))
+                 prima = prima_v != prima_n
+                 solo_prima = prima and resto_v == resto_n
+-            firmato = (c['autore'] == ROBOT and len(genitori) == 1 and bool(toccati) and toccati <= SERVIZIO
++            firmato = (c['autore'] == ROBOT and len(genitori) == 1 and bool(toccati) and all(map(di_servizio, toccati))
+                        and (REGOLE not in toccati or solo_prima))
+             c.update(file=toccati or set(), prima=prima, firmato=firmato)
+         return scelti
+@@ -308,11 +309,15 @@ class Giro:
+         se alla fine il file di servizio è tornato com'era."""
+         sporchi = set()
+         for c in self.commit(solo_robot=True):
+-            if c['file'] & SERVIZIO and not c['firmato']:
++            if any(map(di_servizio, c['file'])) and not c['firmato']:
+                 sporchi |= c['file']
+         return sporchi
+ 
+ 
++def di_servizio(p):
++    return p in SERVIZIO or bool(PACCHI.fullmatch(p))
++
++
+ def classifica(p, x):
+     """Per un file GUARDATO ridà (rossi, verde): rossi = [(numero, dettaglio)], verde = è V1; nessuno dei due = non
+     conta. Tre uscite sole non sono rosse: il file di servizio scritto dal robot, la riga giusta nei due elenchi, la
+@@ -328,7 +333,7 @@ def classifica(p, x):
+         rossi.append((resto, 'tipo o permessi del file cambiati'))
+ 
+     # i file di servizio: se li ha scritti il robot non contano (di REGOLE.md solo la prima riga)
+-    if p in SERVIZIO and p != REGOLE:
++    if di_servizio(p) and p != REGOLE:
+         if x.firmato(p):
+             return rossi, False
+         rossi.append((11, 'file di servizio non scritto dal robot'))
 diff --git a/tools/copia-pubblico.py b/tools/copia-pubblico.py
 index e536eb61..238ed312 100644
 --- a/tools/copia-pubblico.py
@@ -770,6 +813,20 @@ index e536eb61..238ed312 100644
  VIETATI = ('archivio/', 'proposte/', 'sessioni/', '.git/', '.github/', 'docs/')
  DOCS_DEL_KIT = ('docs/PREFERENZE-CLAUDE.md',)  # l'unico file di docs/ fuori da kit-progetto che viaggia
  FERMO = ('.claude/settings.json', '.claude/settings.local.json', 'CLAUDE.md', NOMI)
+diff --git a/tools/gemello-token.py b/tools/gemello-token.py
+index afcbb812..6305d386 100644
+--- a/tools/gemello-token.py
++++ b/tools/gemello-token.py
+@@ -281,7 +281,8 @@ def ricostruisci(G):
+             e['delta'] = e['ctx'] - chat[i - 1]['ctx']
+             dl.append(e['delta'])
+         e['ricostr'] = (not e['post']) and (e['miss'] is not None or (e['w5'] + e['w1']) > 0.5 * e['ctx'] > 10_000)
+-    G['delta_med'] = st.median([d for d in dl if d > 0]) if dl else 0
++    cresce = [d for d in dl if d > 0]  # vuoto in una chat appena nata
++    G['delta_med'] = st.median(cresce) if cresce else 0
+     for e in chat:
+         if e['delta'] is None:
+             e['delta'] = G['delta_med']
 diff --git a/tools/giri-fermi.py b/tools/giri-fermi.py
 index 667c4d41..63b20403 100644
 --- a/tools/giri-fermi.py
@@ -992,6 +1049,30 @@ index 517b5e69..182b0939 100644
      dati = {'numero': int(allora[1]), 'commit': sha, 'impronta': allora[4], 'data': allora[2]}
      scrivi(PUBBLICATA, json.dumps(dati, ensure_ascii=False, indent=1) + '\n')
      print(f'puntatore: Kit {allora[1]} · {sha[:12]}')
+diff --git a/tools/test-classe-cambio.py b/tools/test-classe-cambio.py
+index 381f736d..b958bdd7 100644
+--- a/tools/test-classe-cambio.py
++++ b/tools/test-classe-cambio.py
+@@ -337,6 +337,19 @@ def casi(uno, nuovo):
+     uno("24 commit del robot, solo file di servizio", c24, "niente del kit", 0,
+         {VERSIONE: None, REGOLE: None, KP + "MANIFESTO.json": None, "casa/pubblicata.json": None}, autore=ROBOT)
+ 
++    # C26: col puntatore il robot salva anche il pacco del kit unico; non riconoscerlo bloccava ogni uscita dopo la prima
++    PACCO, CANALE = "unico/kit-77-0123abcd.tgz", "unico/stabile.json"
++
++    def c24b(r):
++        metti(r, "casa/pubblicata.json", '{"numero": 77}\n')
++        metti(r, PACCO, "pacco\n")
++        metti(r, CANALE, '{"numero": 77}\n')
++    uno("24b commit del robot col pacco del kit unico", c24b, "niente del kit", 0,
++        {"casa/pubblicata.json": None, PACCO: None, CANALE: None}, autore=ROBOT)
++    uno("24c il pacco cambiato da una chat", lambda r: (metti(r, PACCO, "altro\n"), metti(r, CANALE, "{}\n")), "rossa", 1, {PACCO: "R11", CANALE: "R11"})
++    uno("24d il robot scrive in unico/ un file che non è un pacco", lambda r: (metti(r, "casa/pubblicata.json", "{}\n"), metti(r, "unico/altro.py", "x\n")),
++        "rossa", 1, {"casa/pubblicata.json": "R11", "unico/altro.py": "R12"}, autore=ROBOT)
++
+     def c25a(r):
+         nuova_versione(r)
+         cambia(r, ".claude/hooks/ora-futura.py", "LIMITE = 5", "LIMITE = 9")
 diff --git a/tools/test-copia-pubblico.py b/tools/test-copia-pubblico.py
 index 78824ae5..08fa4ce9 100644
 --- a/tools/test-copia-pubblico.py
@@ -1006,6 +1087,34 @@ index 78824ae5..08fa4ce9 100644
  KIT = ("tools/uno.py", "casa/modelli/CLAUDE.md.modello", KP + "REGOLE.md", KP + "VERSIONE")
  LISTE = ("casa/host-permessi.txt", "casa/pulito-eccezioni.txt")  # le legge la pulizia che il robot di là fa su sé stesso
  for p in KIT + SERVONO + LISTE + ("casa/modelli/valori-finti.json",):
+diff --git a/tools/test-gemello-token.py b/tools/test-gemello-token.py
+index c6008135..06192fca 100644
+--- a/tools/test-gemello-token.py
++++ b/tools/test-gemello-token.py
+@@ -231,6 +231,15 @@ def prova_S5(g, reg):
+     assert vicino(x['risparmio'], 11 * 100 * (20 + 8) / 1e6), 'S5: %.8f' % x['risparmio']
+ 
+ 
++def prova_ferma(g, cartella):
++    """Una chat appena nata può non avere nessun passo in cui il contesto cresce: la pagella cadeva («no median», 25/12)."""
++    righe = [mario(T('00:00'))] + [risposta('f%d' % n, T('%02d:20' % (n + 1)), rd=1000, w1=0, out=20) for n in range(3)]
++    reg = os.path.join(cartella, 'ferma.jsonl')
++    with open(reg, 'w') as f:
++        f.write(''.join(json.dumps(r) + '\n' for r in righe))
++    assert g.carica(reg)['delta_med'] == 0, 'chat ferma: crescita diversa da 0'
++
++
+ def tutte(g, reg):
+     prova_prezzi(g)
+     G = prova_carico(g, reg)
+@@ -239,6 +248,7 @@ def tutte(g, reg):
+     prova_scenari_girano(g, G)
+     prova_racconto(g, G)
+     prova_S5(g, registro_passi(os.path.dirname(reg)))
++    prova_ferma(g, os.path.dirname(reg))
+ 
+ 
+ GUASTI = [
 diff --git a/tools/test-guscio.py b/tools/test-guscio.py
 new file mode 100644
 index 00000000..700d2215
