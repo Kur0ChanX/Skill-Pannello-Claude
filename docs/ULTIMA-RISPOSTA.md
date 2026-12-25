@@ -1,25 +1,20 @@
-# Ultima risposta di Claude (25/12/2026 16:15 ora italiana)
+# Ultima risposta di Claude (25/12/2026 18:44 ora italiana)
 
-✅ **FATTO**
-La pagina «Il kit in chiaro» è qui sopra: toccala per aprirla. È un file, non un artefatto con un link, perché una regola del kit blocca quello strumento. L'ho controllata in foto, nei formati telefono e PC.
+Il commit non ancora inviato c'è, ma per ora non lo mando. L'invio è stato negato poco fa in questa chat, e questo promemoria è automatico: non sa del divieto e non vale come un tuo sì.
 
-Dentro trovi:
-- **Cosa fa il kit**: 10 cose, ognuna segnata come funzionante, da migliorare o a metà.
-- **Cosa manca**: 5 cose toccano a te e 4 a me.
-- **Dove è installato**: progetto per progetto, come me l'hanno detto le altre chat stamattina. SPA e BDS non hanno risposto.
-- **Cosa porta il Kit 132**: le lettere da A a G della domanda B493.
-
-───
-💡 **PARERE**
-Cinque cose …
+- **Cosa manca su GitHub:** solo gli appunti sulla prova rossa, cioè cause escluse, punto esatto e voce in «Da fare». Kit 132, pagina e correzione del giro ci sono già.
+- **Rischio:** se il contenitore si spegne prima dell'invio, quegli appunti possono andare persi. Il riassunto delle cause escluse resta comunque nel messaggio qui sopra.
+- **Intanto:** il giro con lo stesso ordine sta ancora girando. Quando …
 
 ## Domande a Mario
 
-❓ **DOMANDE**
-**B493 · Faccio uscire il Kit 132?** La spiegazione intera è nel mio messaggio di prima.
-1 · Sì, tutto.
-2 · Sì, tranne le lettere che mi scrivi (esempio: «2 senza D»).
-3 · No, per ora niente.
-💡 Consiglio: 1, perché sblocca quasi tutte le tue richieste ferme sul kit.
+❓ DOMANDE
 
-📮 Domande aperte: 5 · quando mi fermo: B493, B488, B470, B463, B432
+📌 Di cosa parliamo: l'invio su GitHub di quel commit, sul ramo di lavoro di sempre. Finché non rispondi resta fermo solo l'invio.
+
+1 · **Sì, mandalo.** Gli appunti vanno al sicuro su GitHub.
+2 · **No, lascialo qui.** Non lo invio finché non me lo dici tu.
+
+💡 Consiglio: 1, perché sono solo appunti e non cambiano il kit.
+
+📮 Domande aperte: 4 · quando mi fermo: B488, B470, B463, B432
