@@ -104,14 +104,14 @@ with tempfile.TemporaryDirectory() as tmp:
                            'uguale  tools/test-rossa.py\nuguale  tools/test-ballerina.py\n',
         'tools/nuovo.py': 'print("nato ieri")\n', 'tools/storto.py': 'def (:\n',
         'tools/test-rossa.py': 'print("male"); raise SystemExit(1)\n',
-        'tools/test-ballerina.py': 'import os,sys\nf=os.path.join(os.environ["HOME"],"visto")\nc=os.path.exists(f)\nopen(f,"w").close()\nsys.exit(0 if c else 1)\n',
+        'tools/test-ballerina.py': 'import os,sys\nf=os.path.join(os.environ["HOME"],"visto")\nc=os.path.exists(f)\nopen(f,"w").close()\nprint("verde" if c else "FALLITA:\\nmancava il file")\nsys.exit(0 if c else 1)\n',
         '.claude/skills/una/SKILL.md': '---\nname: una\ndescription: prova\n---\n- vedi skill `sparita`\n',
         'docs/DA-FARE.md': '- C1 cosa 👁 Lo vedi: chat\n- C2 altra 👁 Lo vedi: chat\n',
         'docs/ERRORI.md': '- **E1** con la prova\n- **E2** senza niente\n'})
     esce, t = gira(d, '--prove')
     for cosa, forma in (('file senza prova = scoperto', r'⚫ Scoperti · file \(1\)\n- tools/nuovo\.py'), ('file sparito', r'tools/perso\.py → c\'è'),
                         ('file che non si legge', r'tools/storto\.py → si legge: SyntaxError'), ('prova rossa', r'test-rossa\.py → gira: rossa 3 volte: male'),
-                        ('prova che cambia esito', r'test-ballerina\.py → gira: instabile: verde al tentativo 2'),
+                        ('prova che cambia esito', r'test-ballerina\.py → gira: instabile: verde al tentativo 2 · la prima volta: FALLITA: mancava il file'),
                         ('hook caduto anche se «|| true» lo nasconde', r'uno-hook\.py · sempre → messaggi finti: normale: esce 1.*caduto'),
                         ('divieto aggirabile', r'Bash\(kill \*\) → \d+ modi di scriverlo: \d+ passano: cd /tmp && kill 123'),
                         ('rimando rotto', r'una/SKILL\.md:5 → rimandi: skill che non c\'è: sparita'), ('promessa che il controllo non vede', r'viste 1 su 2'),

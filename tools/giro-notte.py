@@ -831,15 +831,17 @@ def lancia_prove(m, prove, copie, caso, tempo=900):
     caso.shuffle(ordine)
 
     def prova(n, copia, ambiente):
+        prima = ''   # il motivo della prima rossa: la seconda volta è verde e non lo direbbe più nessuno (25/12, due prove senza causa)
         for giro in range(3):   # parte C 6: sempre rossa = guasto, a volte = instabile
             try:
                 r = subprocess.run([sys.executable, '-I', os.path.join('tools', n)], stdin=subprocess.DEVNULL, capture_output=True,
                                    text=True, timeout=tempo, cwd=copia, env={k: v for k, v in ambiente.items() if k != 'CLAUDE_PROJECT_DIR'})
-                buona, coda = r.returncode == 0, (r.stdout + r.stderr).strip()[-200:]
+                buona, coda = r.returncode == 0, (r.stdout + r.stderr).strip()[-600:]
             except subprocess.TimeoutExpired:
                 buona, coda = False, f'oltre {tempo} s'
             if buona:
-                return '' if not giro else f'instabile: verde al tentativo {giro + 1}'
+                return '' if not giro else f'instabile: verde al tentativo {giro + 1} · la prima volta: {prima}'
+            prima = prima or ' '.join(coda.split())
         return 'rossa 3 volte: ' + coda
     for n, guasto in zip(ordine, insieme(copie, ordine, prova)):
         m.esito('file', 'tools/' + n, ROSSO if guasto else VERDE, 'gira', guasto)
