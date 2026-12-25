@@ -1,7 +1,5 @@
-# Ultima risposta di Claude (25/12/2026 05:29 ora italiana)
+# Ultima risposta di Claude (25/12/2026 11:57 ora italiana)
 
-I 23 commit restano fuori dal ramo per lo stesso motivo: col push uscirebbe il Kit 131, che è ancora rosso. Aspetto il tuo «riprendi» per correggerlo.
+Conflitti fra le regole: 13 su 19 erano già corretti, gli ultimi 6 sono pronti in una copia con le prove verdi. Aspettano un tuo sì, che ti chiedo quando mi fermo. Ora prendo la voce delle prove da aggiungere.
 
-👉 **Pronti in Tavola:** vuoi togliere il pensiero fisso su «medium»? Ti consiglio di sì, così vale sempre quello che scegli tu. Se sei d'accordo, scrivi «togli il pensiero fisso» nella [chat Pronti in Tavola](https://claude.ai/code/[segreto tolto dalla scorta]).
-
-📮 Domande aperte: 4 · nel messaggio delle 05:23: B470, B463, B432 · nel messaggio delle 05:28: B488
+📮 Domande aperte: 7 · quando mi fermo: B492, B490, B489, B488, B470, B463, B432
