@@ -1,31 +1,26 @@
-# Ultima risposta di Claude (25/12/2026 04:11 ora italiana)
+# Ultima risposta di Claude (25/12/2026 04:42 ora italiana)
 
-✅ FATTO
-- **Kit 130: tutte le prove verdi, 114 su 114.** Manca solo il tuo sì, domanda in fondo.
-- **Studio del «kit leggero» partito.** La tua direzione è scritta nel piano: resta solo ciò che Claude non sa fare di suo.
-- **Primo passaggio fatto** sulle 58 regole che ogni chat legge sempre:
+NON è su GitHub perché il controllo `piano.py` blocca l'invio: i salvataggi fermi sono ora 19, e si sbloccano se qui scrivi `tutto con Opus`. Intanto ho riordinato le 28 richieste in coda: ognuna ora dice quale tua risposta aspetta. Da solo non ho altro da fare, quindi mi fermo.
 
-| Cosa sono | Quante |
-|---|---|
-| Restano: gusti, scelte e fatti tuoi | 29 |
-| Ripetono le tue Preferenze | 14 |
-| Ripetono un controllo che le fa già rispettare | 10 |
-| Claude le fa già da solo | 4 |
-| Fuori posto | 1 |
-
-È una classificazione fatta leggendo, non ancora provata.
+⚠️ Aspettano te: 5, comprese le due qui sotto
+- B463 · secondo giro di prova in RVC, è in questa chat
+- B470 · regola di GitHub sul ramo `main`, è in questa chat
 
 ───
-💡 PARERE
-Sul …
+👉 DA FARE TU
+
+🔁 **B432 · Kit in EdilCannas e Pronti in Tavola**
+A cosa serve: sapere se i due progetti si aggiornano da soli. Sono nell'altro account …
 
 ## Domande a Mario
 
 ❓ DOMANDE
-**DOMANDA B486**
-📌 Di cosa parliamo: il Kit 130, provato per intero. Porta quattro cose: via il pannello Sessioni; domande sempre coi numeri 1, 2, 3; regola «semplice, adattabile, da software professionale» per ogni progetto; le chat leggono da sole le tue risposte e si scrivono meno.
-In ogni progetto la chat ti chiederà un sì, perché cambia anche la protezione delle chiavi.
-Pubblico il Kit 130 su GitHub per tutti i tuoi progetti?
-1 · Sì, esce adesso (consiglio)
-2 · No, aspetta: dimmi cosa togliere
-💡 Consiglio: la 1, perché chiude anche il buco delle chiavi salvate per sbaglio.
+
+**DOMANDA B487** · 🔁 te la ripropongo
+📌 Di cosa parliamo: hai deciso che motore e pensiero li scegli solo tu. Nel kit c'è una riga che fissa il pensiero su «Medio» e può vincere sul pulsante dell'app. Per toglierla serve un Kit 131, piccolo. Il limite della settimana è al 99 e riparte lunedì 28/12 alle 19:00.
+
+Quando faccio il Kit 131?
+1 · Lunedì dopo le 19:00, col limite ripartito (consiglio)
+2 · Adesso, sapendo che può fermarsi a metà
+
+💡 Consiglio: la 1, perché un kit lasciato a metà è peggio di tre giorni di attesa.
