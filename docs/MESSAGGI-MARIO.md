@@ -2,21 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 03:27 · 01WTjqUtM4X1
-Hai altre domande da fare che non sono state fatte per testare il kit da mandare nella sessione prova?
-
-## 2026-12-25 03:33 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-25 03:35 · 01WTjqUtM4X1
-476 2
-
-## 2026-12-25 03:38 · 01WTjqUtM4X1
-(foto o file senza parole)
-
-## 2026-12-25 03:41 · 01WTjqUtM4X1
-Valuta tutte le foto che ti ho dato delle chat e controlla se, a parte le risposte, che forse hai controllato solo le risposte, se ci sono doppioni, se ci sono testi doppi, se ci sono testi troppo lunghi, se ci sono cose che non ci devono essere, ecco, non solo le risposte.
-
 ## 2026-12-25 03:46 · 01WTjqUtM4X1
 metti in coda la risposta
 
@@ -121,3 +106,18 @@ il file del kit è un Listone che va studiato tipo libro troppo impegnativo e po
 
 ## 2026-12-25 22:44 · 01WTjqUtM4X1
 B496 si
+
+## 2026-12-25 22:45 · 01WTjqUtM4X1
+ho cliccato per sbaglio rimanfa
+
+## 2026-12-25 22:45 · 01WTjqUtM4X1
+spero di aver consentito
+
+## 2026-12-25 22:52 · 01WTjqUtM4X1
+sì, metti il link fisso alla pagina del kit
+
+## 2026-12-25 22:53 · 01WTjqUtM4X1
+non mettere limiti di uscita nel kit
+
+## 2026-12-25 22:55 · 01WTjqUtM4X1
+attenzione a domande con lo stesso numero  inventati qualcosa per evitare poi togli dalla radice le risposte tipo 21 22 23 24 o 31 31 33 34 ecc solo 123 e 4
