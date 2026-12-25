@@ -454,5 +454,14 @@
    "Quiz di memoria solo quando serve",
    "Meno falsi allarmi"
   ]
+ ],
+ "133": [
+  "25/12",
+  "corretto",
+  "Messaggi che si chiudono prima",
+  [
+   "Nelle chat lunghe i controlli leggono solo la fine, non tutta la chat",
+   "Il controllo del «fatto» riconosce anche le prove scritte per node, come in Jona"
+  ]
  ]
 }

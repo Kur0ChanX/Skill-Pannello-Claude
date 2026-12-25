@@ -1089,28 +1089,15 @@
   ]
  },
  "arrivo": {
-  "n": 133,
-  "stato": "Ha il tuo sì. Esce appena il giro completo delle prove è verde.",
+  "n": 134,
+  "stato": "In preparazione: la correzione si prova prima in una copia.",
   "cambia": [
    [
-    "Messaggi che si chiudono prima",
-    "Nelle chat lunghe i controlli leggono solo la fine, non tutta la chat."
-   ],
-   [
-    "Un falso allarme in meno",
-    "In Jona il controllo del «fatto» riconosce anche le prove che oggi non vede."
+    "Domande che non si confondono",
+    "Risposte solo 1, 2, 3 o 4, e un numero da solo vale per una domanda sola."
    ]
   ],
-  "dopo": {
-   "n": 134,
-   "stato": "In preparazione: la correzione si prova prima in una copia.",
-   "cambia": [
-    [
-     "Domande che non si confondono",
-     "Risposte solo 1, 2, 3 o 4, e un numero da solo vale per una domanda sola."
-    ]
-   ]
-  }
+  "dopo": null
  },
  "regole": [
   {

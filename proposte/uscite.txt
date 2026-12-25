@@ -2,10 +2,9 @@
 Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 
 ## Da parte
-- 25/12/2026 22:46 · il controllo del «fatto» riconosce anche le prove del progetto scritte per node
-- 25/12/2026 22:46 · nelle chat lunghe la fine dei messaggi è più veloce: i controlli leggono solo la fine della chat, non tutta
 
 ## Uscite
+- 25/12/2026 23:13 · UTILE: nelle chat lunghe i messaggi si chiudono prima, e un falso allarme in meno sul «fatto» · nelle chat lunghe la fine dei messaggi è più veloce: i controlli leggono solo la fine della chat, non tutta; il controllo del «fatto» riconosce anche le prove del progetto scritte per node
 - 25/12/2026 17:23 · UTILE: messaggi più corti e senza doppioni, meno falsi allarmi, consumi confrontati ogni settimana · una domanda che hai già letto oggi torna in una riga, e gli elenchi uguali non si ripetono; se scrivi mentre la chat lavora, il messaggio va in coda; domande divise meglio, con le parole importanti in grassetto; corrette le ultime sei regole che si contraddicevano; la pagella del lunedì confronta i consumi con la settimana prima; quiz di memoria solo quando cambia il programma che passa la memoria; meno falsi allarmi
 - 25/12/2026 04:52 · UTILE: Il pensiero scelto nell'app vale davvero, niente più riga «Motore» in fondo, domande sempre col codice · motore e pensiero li sceglie solo Mario: il kit non fissa più il pensiero e non scrive più la riga «Motore»; con Fable la chat fa le cose difficili, si ferma e dice «ora metti Opus»; con Opus nessun freno; aiutanti solo se li chiede Mario; ogni permesso è una domanda col codice
 - 25/12/2026 04:15 · UTILE: Domande sempre coi numeri, meno messaggi fra le chat, chiavi salvate per sbaglio fermate dalla guardia · via il pannello Sessioni; domande sempre coi numeri 1, 2, 3; regola «semplice, adattabile, da software professionale» per ogni progetto; le chat leggono da sole le risposte di Mario e si scrivono meno; chiuso il buco delle chiavi salvate per sbaglio; le prove non si fermano più solo perché il computer è occupato; il giro verde dice se il kit esce
