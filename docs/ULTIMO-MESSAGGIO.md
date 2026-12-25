@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 12:06 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 16:11 ora italiana)
 
-scusa mandalo tu non devo fare da postino io
+mi fai un artefatto per avere chiaro cosa fa il kit cosa ci manca in modo semplice chiaro
