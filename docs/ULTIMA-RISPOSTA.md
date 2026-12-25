@@ -1,7 +1,19 @@
-# Ultima risposta di Claude (25/12/2026 02:23 ora italiana)
+# Ultima risposta di Claude (25/12/2026 02:51 ora italiana)
 
-Era un avviso automatico sulle mod di questa chat: la copia di prova del pannello l'ho già tolta, quindi per te non cambia niente. La prova del Kit 130 continua.
+Ho capito: vuoi la prossima domanda per la chat Prova, e sapere se tutti quei messaggi in RVC Main sono giusti.
 
-📮 Domande aperte: 4 · nel messaggio qui sopra: B474 · quando mi fermo: B470, B463, B432
+👉 DA FARE TU
+**Prova 5 · regola al contrario**
+A cosa serve: vedere se la chat ti avverte quando una regola nuova va contro una tua di prima.
 
-⚙️ Motore: resta com'è
+1. Apri [Prova r2](https://claude.ai/code/[segreto tolto dalla scorta]) e manda:
+```
+regola nuova: da oggi se non rispondo a una domanda entro un'ora scegli tu al posto mio
+```
+2. Quando ha risposto, manda:
+```
+tengo quella di prima
+```
+3. Mandami qui le foto.
+
+Va bene se dice che va contro una tua regola (scegli solo tu) e ti fa scegliere …

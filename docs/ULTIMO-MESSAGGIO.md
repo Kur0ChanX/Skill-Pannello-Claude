@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 02:41 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 02:49 ora italiana)
 
-(foto o file senza parole)
+mandami la domanda per chat prova
