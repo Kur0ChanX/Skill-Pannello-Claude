@@ -18,7 +18,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 25/12 · 📒 Casa del Kit r112 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
+- 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 C20-c, regola di GitHub su `main`: Mario ha detto sì (25/12 01:15 «470 21»), passi dati alle 01:19 · aspetto il suo «fatto», poi la rileggo con `gh api`
 - 24/12 · 📒 Casa del Kit r94 · 📮 B463 · 👉 C24, secondo giro di prova in RVC: A-E e prove 2-9 riuscite, J saltata (esiti e foto nel rapporto). Data il 25/12 la prova S «cambio idea a metà» (va bene con ogni kit). Restano H e I col 130 in RVC (`archivio/C24/rapporti/78-serie-2.md`), con foto qui; K e F per ultime
 - 23/12 · 🧩 📗 Casa del Kit r56 · 📮 B432 · 👉 C17 (K20): SPA FATTA il 23/12 (riga incollata, kit a metà: 53 file); EdilCannas e Pronti in Tavola: riga incollata da Mario il 24/12 (detto alle 09:21); EdilCannas: Mario ha risposto 1 e 1, passo 5 fatto (foto 24/12 09:56), aspetta un suo messaggio («vai») per il passo 6 e un altro circa 10 minuti dopo; può rifare la domanda, perché il sì era per il Kit 125 e ora esce il 126 (stessa guardia): 1 · leggere cosa rispondono le due chat e dirmelo: chiusa quando tutte e due dicono «aggiornamento da solo acceso: sì» (altro account, da qui non si leggono)
