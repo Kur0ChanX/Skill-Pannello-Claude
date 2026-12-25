@@ -19,6 +19,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 25/12 · 📒 Casa del Kit r121 · 📮 B498 · ❓ C26, Da dove devono prendere il kit tutte le chat, senza installarlo? 1 · Nello script d'avvio dell'ambiente: incolli un testo una volta per ogni ambiente, poi le c (consiglio) · 2 · Come plugin del tuo account: lo accendi una volta per account. 👍 Meno passi per te. 👎 Non  · 3 · Dentro ogni progetto, con un ultimo aggiornamento: nessun passo tuo. 👍 Il più semplice. 👎  · 4 · Lascio tutto com'è oggi
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 regola di GitHub su `main`: Mario ha detto sì (25/12 01:15 «470 21»), passi dati alle 01:19 · aspetto il suo «fatto», poi la rileggo con `gh api`
 - 24/12 · 📒 Casa del Kit r94 · 📮 B463 · 👉 C24, secondo giro di prova in RVC: A-E e prove 2-9 riuscite, J saltata (esiti e foto nel rapporto). Data il 25/12 la prova S «cambio idea a metà» (va bene con ogni kit). Restano H e I col 130 in RVC (`archivio/C24/rapporti/78-serie-2.md`), con foto qui; K e F per ultime

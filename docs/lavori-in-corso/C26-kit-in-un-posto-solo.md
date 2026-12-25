@@ -32,11 +32,12 @@ Esce un kit → tutte le chat di tutti i progetti e dei due account lo usano da 
 - Differenze per progetto (`progetto.json`, `zone-codice.txt`): restano nel progetto.
 
 ## Coda
-- [ ] 1 (a metà: mancano hook dei plugin e aggiornamento da solo) · Guide ufficiali di oggi (hook, plugin nel cloud, script d'avvio, impostazioni utente) con la data.
-- [ ] 2 · Misura di quanto costa oggi un aggiornamento in un progetto: minuti, token, commit, domande.
-- [ ] 3 · Prova di ogni strada in una copia, con un progetto finto: kit nuovo, kit rotto, senza rete, due chat insieme.
-- [ ] 4 · Confronto a Mario: 2-3 strade, pro e contro, una consigliata; poi il suo sì.
-- PROSSIMO PASSO: dopo il Kit 134 (C24-yo), il punto 1.
+- [x] 1 · Guide ufficiali di oggi (hook, plugin nel cloud, script d'avvio, impostazioni utente) con la data.
+- [x] 2 (224-237 s a progetto; token non misurati) · Misura di quanto costa oggi un aggiornamento in un progetto: minuti, token, commit, domande.
+- [x] 3 (in locale, kit finti) · Prova di ogni strada in una copia, con un progetto finto: kit nuovo, kit rotto, senza rete, due chat insieme.
+- [ ] 4 · Confronto a Mario: domanda B498 (scritta il 25/12, in `docs/domande/B498.txt`); aspetta la sua scelta.
+- [ ] 5 · Con la scelta: tappe 1-5 del rapporto (guscio vero in casa, ambiente di prova, un progetto canarino, ultimo kit normale, via le copie).
 
 ## Diario
 - 25/12 23:19 · AIUTANTE Opus partito il 25/12 (Mario 23:19 «Aggiungi agente opus 5.6 per aiutarti in quello che vuoi»): punti 1, 2 e 3 della coda in una copia, rapporto scratchpad/c26-rapporto.md. PROSSIMO PASSO: leggere il rapporto, controllare le prove, poi il confronto a Mario (punto 4).
+- 25/12 23:28 · RAPPORTO DELL'AIUTANTE: `archivio/C26/rapporti/01-kit-in-un-posto-solo.md` (letto da me; ricontrollato: in ~/.claude/settings.json di questa chat c'è dal 18/12 un controllo messo fuori dal progetto). Strada consigliata: guscio nello script d'avvio dell'ambiente, col guscio nel progetto come rete; il plugin dell'account resta per i fili dei Projects. Da non dimenticare quando si costruisce: guscio rotto = Bash fermo ovunque; puntatore vecchio fino a 5 minuti; regole in due pezzi (tetto 10.000 caratteri); 24 `tools/…` citati nelle guide; canali prova e stabile; mai codeload. Niente file del kit cambiato. PROSSIMO PASSO: la scelta di Mario sulla B498; intanto niente codice.

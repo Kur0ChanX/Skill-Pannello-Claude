@@ -11,6 +11,24 @@
  },
  "aspetta": [
   {
+   "t": "Scegli dove mettere il kit unico",
+   "r": "Per non installarlo più nei progetti.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Esce un kit e tutte le chat lo usano, senza installazioni."
+    ],
+    [
+     "Come si fa",
+     "Scrivi «B498» nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG): la domanda torna intera, con quattro scelte."
+    ]
+   ],
+   "voci": [
+    "B498"
+   ]
+  },
+  {
    "t": "Rispondi a Parigi in tasca",
    "r": "Le basta un numero: 1, 2 o 3.",
    "s": "te",
@@ -764,7 +782,7 @@
       ],
       [
        "A che punto",
-       "Lette le guide ufficiali di oggi. Un aiutante prova le strade in una copia, poi scegli tu."
+       "Provato in una copia: funziona, anche a chat aperta. Manca la tua scelta (B498), poi una prova dal vivo."
       ],
       [
        "Il rischio",
@@ -1389,7 +1407,7 @@
   [
    "Il kit in un posto solo",
    "Oggi ogni progetto ha la sua copia e la deve aggiornare: si paga due volte.",
-   "Un aiutante sta provando le strade in una copia"
+   "Provato in una copia, aspetta la tua scelta (B498)"
   ],
   [
    "Alleggerire il kit",

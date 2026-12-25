@@ -1,0 +1,8 @@
+❓ DOMANDE
+DOMANDA B498 · Da dove devono prendere il kit tutte le chat, senza installarlo?
+📌 Di cosa parliamo: oggi ogni progetto ha la sua copia del kit e la aggiorna da sé, circa 4 minuti ogni volta. L'aiutante ha provato in una copia un programmino che non cambia quasi mai: scarica il kit nuovo e lo fa partire, anche in una chat già aperta. Manca da scegliere dove metterlo, poi si prova dal vivo con un progetto solo.
+1 · Nello script d'avvio dell'ambiente: incolli un testo una volta per ogni ambiente, poi le chat nuove prendono il kit da sole. 👍 Un controllo messo così funziona già in questa chat. 👎 Un ambiente senza quel testo resta scoperto
+2 · Come plugin del tuo account: lo accendi una volta per account. 👍 Meno passi per te. 👎 Non è provato che i controlli partano
+3 · Dentro ogni progetto, con un ultimo aggiornamento: nessun passo tuo. 👍 Il più semplice. 👎 Spento nelle chat con due progetti e in quelle dei Projects
+4 · Lascio tutto com'è oggi
+💡 Consiglio: la 1, perché è l'unica con una prova dal vivo; la 3 resta come rete se un ambiente è scoperto.
