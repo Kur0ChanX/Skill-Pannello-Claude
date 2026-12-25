@@ -103,6 +103,7 @@ In più: una cosa in un posto solo (DOPPIONE), e ciò che vale per un solo tipo 
 - Aiutante per S2 (un `cercatore`, lavoro meccanico): proposto in chat il 25/12; senza la sua parola lo faccio io a pezzi.
 ### Diario dell'esecuzione
 - Passi 💎 a Opus, scelto da Mario 25/12 04:44: «tutto con Opus»
+- 25/12 05:23 · MISURE DI FABLE prima della fermata (registro di questa chat, dal 18/12, 9210 chiamate, 1162 $ a listino): contesto medio 217k; dopo ogni riassunto si riparte da 103k (mediana, 111 riassunti) e alla 25a chiamata si è già a 183k; dentro quei 103k: skill già invocate, istruzioni, uscite degli hook d'avvio e riassunto. Turni aperti da sveglie 41 % del costo, da Mario 36 %, da notifiche di comandi 22 %. Riti puri (solo registri, git, titoli) 18 % delle chiamate e del costo; 424 chiamate con un solo rito di piattaforma = 35 $. Pensiero NON finito e fermato da Mario: S3 resta aperto, si riprende solo col suo «riprendi».
 ### Strade scartate
 - Taglio netto subito: se qualcosa peggiora non si sa quale taglio è stato.
 - Due controlli nuovi sui messaggi a lavoro aperto (proposti e ritirati il 25/12): regole in più su una cosa che la piattaforma fa già.
