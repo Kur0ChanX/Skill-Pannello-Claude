@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Prova di tools/giro-notte.py (C21): un progetto finto coi guasti messi apposta. Il giro deve trovarli tutti, non inventarne
 # e non toccare niente fuori dalle sue copie. Uso: python3 -I tools/test-giro-notte.py · 0 = verde, 1 = rosso.
+import contextlib
 import importlib.util
 import json
 import os
@@ -160,6 +161,29 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         except OSError as e:
             detto = str(e)
         controlla('non riuscita' in detto and 'no changes added' in detto, f'un file cambiato e non aggiunto deve restare un guasto: «{detto}»')
+
+# C21: ogni momento parte da una copia pulita. Sulla stessa copia il file finto spinto da «fine turno» restava lì e faceva
+# diventare rossi quelli dopo (domande, titoli, salvataggio, uscita del kit: primo giro intero, 25/12)
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    progetto(os.path.join(tmp, 'suo'))
+    viste = []
+
+    def sporca(copia, ambiente, caso):
+        viste.append((copia, os.path.isfile(os.path.join(copia, 'sporco.txt')), git(copia, 'log', '--format=%s', '@{u}').strip()))
+        scrivi(copia, 'sporco.txt', 'x')
+        for c in (['add', '-A'], ['commit', '-q', '-m', 'sporco'], ['push', '-q', 'origin', 'HEAD']):
+            subprocess.run(['git', '-C', copia, *c], env=ambiente, capture_output=True)
+        return []
+    veri, giro.MOMENTI, argomenti = giro.MOMENTI, {'uno': sporca, 'due': sporca}, sys.argv
+    sys.argv = ['giro-notte.py', '--progetto', os.path.join(tmp, 'suo'), '--seme', '7', '--rapporto', os.path.join(tmp, 'r.txt')]
+    try:
+        with open(os.devnull, 'w') as zitto, contextlib.redirect_stdout(zitto):
+            giro.main()
+    finally:
+        giro.MOMENTI, sys.argv = veri, argomenti
+    controlla(len(viste) == 2, f'i due momenti finti non sono girati: {viste}')
+    controlla(all(not s and storia == 'prova' for _, s, storia in viste), f'un momento trova i resti di quello prima: {viste}')
+    controlla(not any(os.path.exists(c) for c, *_ in viste), 'le copie dei momenti restano sul disco')
 
 # i posti di lavoro sono di tutti i giri del computer (E99): chi arriva dopo aspetta, anche da un altro processo
 nome = f'giro-prova-{os.getpid()}'
