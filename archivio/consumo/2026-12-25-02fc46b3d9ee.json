@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-25",
-"turni": 67,
-"peso": 21759420,
-"uscita": 793735,
+"turni": 68,
+"peso": 22032313,
+"uscita": 802440,
 "contesto_max": 300292,
 "anomalie": [
 "26k token scritti in un turno",
@@ -14,19 +14,19 @@
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 1,
-"strumenti": 905,
+"strumenti": 919,
 "motori": {
-"opus": 20847786,
+"opus": 21120679,
 "fable": 911634
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-1265,
-130947512,
-3287887,
+1288,
+132138186,
+3376109,
 0,
-728382
+737087
 ],
 "fable": [
 31,
@@ -36,10 +36,10 @@
 65353
 ]
 },
-"costo": 74.0292,
-"costo_fredde": 15.2106,
-"memoria_scaduta": 18,
-"ricreati": 1753017,
+"costo": 75.1473,
+"costo_fredde": 15.7517,
+"memoria_scaduta": 19,
+"ricreati": 1820653,
 "fredde": [
 [
 111,
@@ -130,13 +130,18 @@
 102,
 0,
 0
+],
+[
+104,
+0,
+0
 ]
 ],
 "blocchi": {
 "Stop · errore": 1,
 "Stop 17 · There are 3 unpushed commit(s)": 1,
 "Stop 16 · There are 16 unpushed commit(s)": 1,
-"Stop 14 · Modo «da solo» acceso fino": 2,
+"Stop 14 · Modo «da solo» acceso fino": 3,
 "Stop 16 · There are 13 unpushed commit(s)": 1,
 "Stop 16 · There are 15 unpushed commit(s)": 1,
 "Stop 16 · There are 17 unpushed commit(s)": 1,
@@ -158,7 +163,8 @@
 "Stop 6 · tempo scaduto": 1,
 "Stop 16 · There are 1 unpushed commit(s)": 1,
 "Stop 16 · There are 5 unpushed commit(s)": 1,
-"Stop 16 · There are 8 unpushed commit(s)": 1
+"Stop 16 · There are 8 unpushed commit(s)": 1,
+"Stop 16 · There are 9 unpushed commit(s)": 1
 },
 "esempi_blocchi": {
 "Stop · errore": [
@@ -172,7 +178,8 @@
 ],
 "Stop 14 · Modo «da solo» acceso fino": [
 "04:40 · Modo «da solo» acceso fino alle 16:20 (Mario: «continua un agente»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 22/12 · «“risolvi",
-"05:22 · Modo «da solo» acceso fino alle 16:20 (Mario: «continua un agente»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 25/12 · «487 2» ·"
+"05:22 · Modo «da solo» acceso fino alle 16:20 (Mario: «continua un agente»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da solo, piano: 25/12 · «487 2» ·",
+"20:47 · Modo «da solo» acceso fino alle 06:26 (Mario: «continua da solo e trova la causa della prova ross»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «d"
 ],
 "Stop 16 · There are 13 unpushed commit(s)": [
 "04:56 · There are 13 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
@@ -242,6 +249,9 @@
 ],
 "Stop 16 · There are 8 unpushed commit(s)": [
 "20:27 · There are 8 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
+],
+"Stop 16 · There are 9 unpushed commit(s)": [
+"20:47 · There are 9 unpushed commit(s) on branch 'claude/kit-ramo-definitivo'. Please push these changes to the remote repository."
 ]
 },
 "avvio": {
