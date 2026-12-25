@@ -1,13 +1,12 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il Kit 133 ha il tuo sì: è in prova.",
-  "perche": "Rende più veloce la fine dei messaggi nelle chat lunghe. Esce appena tutte le prove sono verdi: fra un kit e l'altro non c'è nessuna attesa.",
+  "lavoro": "Il Kit 133 è uscito. Si prepara il 134.",
+  "perche": "Il 134 toglie le domande con gli stessi numeri.",
   "voci": [
-   "C24-yc",
-   "C24-i",
    "C24-yn",
-   "C24"
+   "C24",
+   "C24-yo"
   ]
  },
  "aspetta": [
@@ -452,28 +451,6 @@
    ]
   },
   {
-   "t": "Fine messaggio troppo lenta",
-   "r": "Un controllo è arrivato a 10 secondi su 10.",
-   "s": "grave",
-   "d": [
-    [
-     "Cosa rischi",
-     "Un controllo che supera il tempo viene fermato, e il suo avviso si perde."
-    ],
-    [
-     "Perché succede",
-     "A ogni messaggio sei controlli rileggono tutta la chat dall'inizio. Più è lunga, più rallentano."
-    ],
-    [
-     "A che punto",
-     "Corretta e provata in una copia: il controllo più lento passa da 4,8 a 1,7 secondi. Esce col Kit 133, se dici di sì."
-    ]
-   ],
-   "voci": [
-    "C24-i"
-   ]
-  },
-  {
    "t": "Una prova rossa a caso",
    "r": "Successa una volta sola, poi 227 volte verde.",
    "s": "piccolo",
@@ -493,24 +470,6 @@
    ],
    "voci": [
     "C24-ym"
-   ]
-  },
-  {
-   "t": "Falso allarme sul «fatto» in Jona",
-   "r": "Non riconosce un tipo di prova.",
-   "s": "piccolo",
-   "d": [
-    [
-     "Cosa vedi tu",
-     "La chat viene fermata anche se la prova l'ha fatta."
-    ],
-    [
-     "A che punto",
-     "Corretto e provato in una copia. Esce col Kit 133, se dici di sì."
-    ]
-   ],
-   "voci": [
-    "C24-yc"
    ]
   },
   {
@@ -551,6 +510,42 @@
   }
  ],
  "davedere": [
+  {
+   "t": "Fine messaggio troppo lenta",
+   "r": "Corretta col Kit 133.",
+   "s": "vedi",
+   "d": [
+    [
+     "Prima",
+     "A ogni messaggio sei controlli rileggevano tutta la chat dall'inizio. Uno è arrivato a 10 secondi su 10."
+    ],
+    [
+     "Adesso",
+     "Leggono solo la fine. In copia il più lento passa da 4,8 a 1,7 secondi. Manca il tempo vero nelle chat lunghe."
+    ]
+   ],
+   "voci": [
+    "C24-i"
+   ]
+  },
+  {
+   "t": "Falso allarme sul «fatto» in Jona",
+   "r": "Corretto col Kit 133.",
+   "s": "vedi",
+   "d": [
+    [
+     "Prima",
+     "La chat veniva fermata anche se la prova l'aveva fatta."
+    ],
+    [
+     "Adesso",
+     "Riconosce anche le prove scritte per node. Manca vederlo in Jona, quando prende il kit nuovo."
+    ]
+   ],
+   "voci": [
+    "C24-yc"
+   ]
+  },
   {
    "t": "Prova rossa per il tempo",
    "r": "Corretta il 25 dicembre.",
@@ -734,35 +729,21 @@
  "piano": [
   {
    "g": "Prossima versione",
-   "n": "Kit 133",
+   "n": "Kit 134",
    "r": "Esce solo col tuo sì.",
    "v": [
     {
-     "t": "Messaggi che si chiudono prima",
-     "r": "I controlli leggono solo la fine della chat.",
+     "t": "Domande che non si confondono",
+     "r": "Risposte solo 1, 2, 3 o 4.",
      "s": "",
      "d": [
       [
        "Risolve",
-       "«Fine messaggio troppo lenta»."
+       "Il conflitto «una domanda o fino a tre»."
       ]
      ],
      "voci": [
-      "C24-i"
-     ]
-    },
-    {
-     "t": "Meno falsi allarmi sul «fatto»",
-     "r": "Riconosce tutti i tipi di prova.",
-     "s": "",
-     "d": [
-      [
-       "Risolve",
-       "Il falso allarme in Jona."
-      ]
-     ],
-     "voci": [
-      "C24-yc"
+      "C24-yo"
      ]
     }
    ]
