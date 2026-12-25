@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 03:27 · 01WTjqUtM4X1
-Hai altre domande da fare che non sono state fatte per testare il kit da mandare nella sessione prova?
-
 ## 2026-12-25 03:33 · 01WTjqUtM4X1
 (foto o file senza parole)
 
@@ -121,3 +118,6 @@ il file del kit è un Listone che va studiato tipo libro troppo impegnativo e po
 
 ## 2026-12-25 22:44 · 01WTjqUtM4X1
 B496 si
+
+## 2026-12-25 22:45 · 01WTjqUtM4X1
+ho cliccato per sbaglio rimanfa
