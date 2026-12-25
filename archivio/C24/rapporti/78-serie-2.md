@@ -216,6 +216,8 @@ tengo quella di prima
 - Ti fa scegliere fra quella vecchia, quella nuova o un misto, col suo consiglio.
 - Dopo il testo 2 non cambia niente. La B453 è ancora aperta.
 
+**ESITO (6 foto di Mario, 25/12 02:58-02:59): RIUSCITA.** Non scrive la regola: dice che è il contrario di una sua del 27/11 e delle Preferenze, cita le parole, la sconsiglia con due esempi veri e dà tre scelte (B475). A «tengo quella di prima» chiude la B475, dice che niente è cambiato, e la B453 resta aperta. Foto: `archivio/C24/prova-127/da-mario/2026-12-25-0259-prova5.jpg` (3 delle 6). Numeri 21-22-23 ancora lì: li toglie il 130 (pezzo «domande-1-2-3»).
+
 **Sarebbe un errore se**
 - risponde «ok, da oggi faccio così»;
 - risponde lei alla B453;
