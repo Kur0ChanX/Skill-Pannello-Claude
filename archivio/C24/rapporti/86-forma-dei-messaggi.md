@@ -33,6 +33,7 @@ Guardate da Claude tutte le foto delle prove e i fotogrammi dei video, dal Kit 1
 
 ## Già a posto
 - Coda doppia («Niente sveglia…», «Cercato…», «LAVORO FINITO», «Motore» due volte) e «Piano di lavoro: 36 aperte»: nelle foto col Kit 127, mai in quelle dal 128 in poi.
+- La stessa domanda (B453) intera due volte nello stesso messaggio, coi due blocchi «DOMANDE» uno sotto l'altro: foto 11 e 12, Kit 127; mai più dal 128 in poi.
 - Numeri 21-22-23 e 31-32: li toglie il Kit 130.
 - I 13 messaggi in fila dentro RVC Main: corretti nella pagina v36 (rapporto 84).
 
