@@ -980,5 +980,442 @@
   "C16": "contenitore: i pezzi aperti sono C16-b, C16-d",
   "C14": "diventata C25",
   "C6": "icone e pagina del pannello: il pannello non c'è più"
- }
+ },
+ "capire": {
+  "inbreve": "Claude da solo dimentica, corre e a volte dice «fatto» senza provare. Il kit è un insieme di regole e piccoli programmi che lo tengono in riga: ricorda, controlla e salva al posto tuo.",
+  "pezzi": [
+   [
+    "regole",
+    "Regole",
+    "Un foglio che Claude legge a ogni avvio. Dice come parlarti e come lavorare."
+   ],
+   [
+    "controlli",
+    "Controlli",
+    "Piccoli programmi che partono da soli (**hook**). Fermano uno sbaglio prima che succeda."
+   ],
+   [
+    "guide",
+    "Guide",
+    "Istruzioni lunghe (**skill**) lette solo quando servono, per esempio prima di pubblicare un'app."
+   ],
+   [
+    "prove",
+    "Prove",
+    "Programmi che controllano il kit stesso. Se una è rossa, il kit non esce."
+   ]
+  ],
+  "giornata": [
+   [
+    "Apri la chat",
+    "Il kit carica le regole, guarda se c'è una versione nuova e ritrova il punto dove eravate."
+   ],
+   [
+    "Scrivi",
+    "La tua richiesta finisce in un registro. Resta aperta finché non c'è una prova che è fatta."
+   ],
+   [
+    "Claude lavora",
+    "Prima di ogni comando passa una guardia: quelli pericolosi non partono. Intanto una copia di scorta va su GitHub."
+   ],
+   [
+    "Claude finisce",
+    "Niente «fatto» senza prova. Un messaggio solo, con le domande in fondo. Il titolo diventa giallo se tocca a te."
+   ],
+   [
+    "La chat è piena",
+    "Si riassume da sola e continua. Non devi mai aprirne una nuova."
+   ]
+  ],
+  "nasce": [
+   [
+    "Un problema o una tua idea",
+    "Si cerca la causa vera, mai una pezza."
+   ],
+   [
+    "La copia",
+    "La correzione si scrive in una copia, il kit vero non si tocca."
+   ],
+   [
+    "Le prove",
+    "Girano tutte. Una rossa ferma tutto."
+   ],
+   [
+    "Il tuo sì",
+    "Ogni cambio di regole o controlli lo decidi tu."
+   ],
+   [
+    "L'uscita",
+    "Un robot dà il numero nuovo e lo mette nel progetto pubblico, senza i tuoi dati."
+   ],
+   [
+    "I progetti",
+    "Ogni chat lo prende da sola, lo prova e torna indietro se qualcosa non va."
+   ]
+  ],
+  "parole": [
+   [
+    "Token",
+    "I pezzetti di testo che Claude legge e scrive. Consumano il tuo limite della settimana."
+   ],
+   [
+    "Hook",
+    "Un programmino che parte da solo in un momento preciso, per esempio quando Claude finisce un messaggio."
+   ],
+   [
+    "Skill",
+    "Una guida che Claude apre solo quando serve quel lavoro."
+   ],
+   [
+    "Commit",
+    "Un salvataggio con data e descrizione. Si può sempre tornare a quello prima."
+   ],
+   [
+    "Push",
+    "L'invio dei salvataggi su GitHub."
+   ],
+   [
+    "Ramo",
+    "Una linea di lavoro separata: il sito vero non cambia finché non la unisci."
+   ],
+   [
+    "Giro completo",
+    "Tutte le prove, una dopo l'altra. Per il kit durano circa 17 minuti."
+   ],
+   [
+    "Compattazione",
+    "Il riassunto automatico che accorcia una chat piena."
+   ]
+  ]
+ },
+ "arrivo": {
+  "n": 133,
+  "stato": "Ha il tuo sì. Esce appena il giro completo delle prove è verde.",
+  "cambia": [
+   [
+    "Messaggi che si chiudono prima",
+    "Nelle chat lunghe i controlli leggono solo la fine, non tutta la chat."
+   ],
+   [
+    "Un falso allarme in meno",
+    "In Jona il controllo del «fatto» riconosce anche le prove che oggi non vede."
+   ]
+  ],
+  "dopo": {
+   "n": 134,
+   "stato": "In preparazione. Prima di uscire ti chiedo il sì.",
+   "cambia": [
+    [
+     "Domande che non si confondono",
+     "Risposte solo 1, 2, 3 o 4, e un numero da solo vale per una domanda sola."
+    ]
+   ]
+  }
+ },
+ "regole": [
+  {
+   "g": "Come ti parlo",
+   "v": [
+    [
+     "Italiano semplice, frasi corte",
+     "Leggi dal telefono e stai imparando.",
+     "un programma"
+    ],
+    [
+     "La risposta sta nell'ultimo messaggio",
+     "Quello che scrivo mentre lavoro resta nascosto in mezzo.",
+     "un programma"
+    ],
+    [
+     "Niente cose dette due volte",
+     "Ogni ripetizione consuma token e ti confonde.",
+     "un programma"
+    ],
+    [
+     "Prima «a cosa serve», poi il link",
+     "Così sai perché te lo chiedo e dove andare.",
+     "un programma"
+    ],
+    [
+     "I termini tecnici si spiegano",
+     "La prima volta in grassetto, con un esempio.",
+     "la legge Claude"
+    ]
+   ]
+  },
+  {
+   "g": "Cosa decidi tu",
+   "v": [
+    [
+     "Aspetto, gusti, soldi, dati veri",
+     "Sono scelte tue: Claude si ferma e aspetta.",
+     "la legge Claude"
+    ],
+    [
+     "Scelte numerate col mio consiglio",
+     "Rispondi con un numero solo.",
+     "un programma"
+    ],
+    [
+     "Una domanda aperta non si perde",
+     "Resta in lista finché rispondi, anche se cambia la chat.",
+     "un programma"
+    ],
+    [
+     "Motore e pensiero li scegli tu",
+     "Il kit non li tocca e non dà consigli.",
+     "la legge Claude"
+    ],
+    [
+     "Aiutanti solo se li chiedi",
+     "Consumano molto.",
+     "la legge Claude"
+    ],
+    [
+     "Il già deciso non si richiede",
+     "Prima si cerca nei documenti.",
+     "la legge Claude"
+    ]
+   ]
+  },
+  {
+   "g": "Lavoro fatto bene",
+   "v": [
+    [
+     "Niente «fatto» senza prova",
+     "Prima si prova come farebbe una persona vera.",
+     "un programma"
+    ],
+    [
+     "La causa vera, mai pezze",
+     "Un errore curato a metà torna.",
+     "la legge Claude"
+    ],
+    [
+     "Occhio critico prima del codice",
+     "Cosa manca, cosa si rompe, due persone insieme, senza rete.",
+     "la legge Claude"
+    ],
+    [
+     "Un lavoro alla volta",
+     "Si finisce, si prova, si salva. Poi il prossimo.",
+     "la legge Claude"
+    ],
+    [
+     "Due tentativi, poi strada nuova",
+     "Insistere sulla stessa via spreca tempo e token.",
+     "la legge Claude"
+    ],
+    [
+     "Le promesse si scrivono",
+     "Si chiudono solo con la prova.",
+     "un programma"
+    ],
+    [
+     "La grafica si misura",
+     "Allineamenti col righello di un programma, non a occhio.",
+     "la legge Claude"
+    ]
+   ]
+  },
+  {
+   "g": "Sicurezza",
+   "v": [
+    [
+     "Comandi pericolosi vietati",
+     "Cancellare in massa o riscrivere la storia dei salvataggi.",
+     "un programma"
+    ],
+    [
+     "Chiavi e password mai in chat né nei file",
+     "Il modulo sicuro le tiene fuori.",
+     "un programma"
+    ],
+    [
+     "Nessuno resta fuori da un'app",
+     "Chi perde il telefono rientra col suo profilo.",
+     "la legge Claude"
+    ],
+    [
+     "Ogni progetto i suoi limiti",
+     "Il lavoro del kit non consuma mai quelli di un cliente.",
+     "la legge Claude"
+    ]
+   ]
+  },
+  {
+   "g": "Salvataggi e chat",
+   "v": [
+    [
+     "Tutto su GitHub dopo ogni pezzo",
+     "Il computer della chat si può spegnere in ogni momento.",
+     "un programma"
+    ],
+    [
+     "La chat resta sempre la stessa",
+     "Niente passaggi di consegne né testi da copiare.",
+     "un programma"
+    ],
+    [
+     "Titolo con icona e colore",
+     "Verde lavora, giallo aspetta te.",
+     "un programma"
+    ],
+    [
+     "Si pubblica solo con tutto verde",
+     "In stagione serve anche il tuo sì.",
+     "la legge Claude"
+    ],
+    [
+     "Due chat non si pestano i piedi",
+     "Ognuna scrive su cosa lavora.",
+     "la legge Claude"
+    ]
+   ]
+  },
+  {
+   "g": "Risparmio",
+   "v": [
+    [
+     "File e risposte corti",
+     "Ciò che si rilegge a ogni messaggio pesa ogni volta.",
+     "un programma"
+    ],
+    [
+     "Avviso se si sprecano token",
+     "Una riga a te, e si cambia modo.",
+     "un programma"
+    ],
+    [
+     "Prezzi e versioni si cercano sul web",
+     "Con la data, mai a memoria.",
+     "la legge Claude"
+    ]
+   ]
+  }
+ ],
+ "conflitti": {
+  "aperti": [
+   [
+    "Una domanda alla volta o fino a tre?",
+    "Le tue Preferenze dicono una alla volta, le regole del kit fino a tre.",
+    "Da qui nascono due domande con gli stessi numeri. Si corregge col Kit 134."
+   ]
+  ],
+  "risolti": [
+   [
+    "In stagione: pubblico da solo o aspetto?",
+    "Una guida diceva «da solo», un'altra «aspetta il sì».",
+    "Aspetto il tuo sì. Le urgenze partono subito."
+   ],
+   [
+    "Titolo giallo o verde con una domanda aperta?",
+    "Due regole diverse.",
+    "Giallo solo se la chat si ferma ad aspettarti."
+   ],
+   [
+    "Video anche dove niente si muove",
+    "Bastava la parola «video» in una domanda per pretenderne uno.",
+    "Si chiede solo se qualcosa si muove davvero."
+   ],
+   [
+    "Leggo «ATTENZIONE»: mi fermo o faccio?",
+    "Una regola diceva di fermarsi, l'avviso diceva cosa fare.",
+    "Faccio quello che dice. Mi fermo solo se dice «non lavorare»."
+   ],
+   [
+    "Due giri di prove per una correzione",
+    "Due guide ne facevano partire uno a testa.",
+    "Un giro solo."
+   ],
+   [
+    "La parola «ultracode»",
+    "Accendeva due cose diverse.",
+    "Adesso ne accende una."
+   ],
+   [
+    "Kit nuovo: lo aggiorno o aspetto?",
+    "Le Preferenze dicevano «aggiornalo», il controllo «non fare niente».",
+    "Arriva da solo."
+   ]
+  ],
+  "quanti": 19
+ },
+ "errori": [
+  [
+   "«Fatto» detto senza prova",
+   "Il controllo guardava i file sbagliati.",
+   "Ora guarda tutti i programmi, e una prova lo verifica.",
+   "E106"
+  ],
+  [
+   "Kit col sì, ma mai uscito",
+   "Mancava l'ordine di uscita e nessuno lo diceva.",
+   "Il giro verde dice da solo se il kit esce.",
+   "E98"
+  ],
+  [
+   "Kit a metà in un progetto",
+   "Bastava un file mancante per chiudere le chat.",
+   "Si installa tutto insieme, e se si interrompe riprova.",
+   "E95"
+  ],
+  [
+   "Lavoro rimandato a «domani»",
+   "Un limite di 12 ore messo da me. Oggi l'ho ripetuto per errore.",
+   "Nessun orario: esce appena è pronto.",
+   "E93"
+  ],
+  [
+   "Limite finito in 13 minuti",
+   "22 aiutanti lanciati senza stimare il costo.",
+   "Aiutanti solo se li chiedi, col conto prima.",
+   "E13"
+  ],
+  [
+   "Pannello vuoto sul tuo PC",
+   "Le prove leggevano i pezzi, non lo schermo.",
+   "Grafica nuova solo dopo una foto dall'app vera.",
+   "E104"
+  ],
+  [
+   "Prova rossa a caso",
+   "Tempo fisso, troppo corto a computer occupato.",
+   "Si ferma solo se è bloccata.",
+   "E107"
+  ],
+  [
+   "Colpa data a Google senza prova",
+   "Istruzioni scritte a memoria.",
+   "Prima si legge la guida ufficiale.",
+   "E65"
+  ]
+ ],
+ "consigli": [
+  [
+   "Una domanda per messaggio",
+   "Toglie alla radice i numeri 21 e 31 e gli equivoci.",
+   "In lavorazione, Kit 134"
+  ],
+  [
+   "Alleggerire il kit",
+   "Ripartire dopo un riassunto costa circa 104 mila token. Togliere ciò che Claude ormai sa fare da solo.",
+   "Fermo: aspetta il tuo «riprendi»"
+  ],
+  [
+   "Meno uscite, più grosse",
+   "Dal 21 al 25 dicembre sono uscite 50 versioni. Ogni aggiornamento fa lavorare tutte le chat: conviene unire le correzioni piccole.",
+   "Consiglio, non un limite"
+  ],
+  [
+   "Una settimana senza regole nuove",
+   "Serve a misurare se il kit aiuta davvero. La pagella del 28 dicembre dà i primi numeri.",
+   "Da decidere insieme"
+  ],
+  [
+   "Progetto del kit privato",
+   "Oggi i diari di lavoro sono in un progetto pubblico, coi nomi coperti.",
+   "Ti preparo i passi"
+  ]
+ ]
 }
