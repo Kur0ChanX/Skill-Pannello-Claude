@@ -1,7 +1,7 @@
 ---
 name: cercatore
 description: "Lavoro meccanico per la chat principale: cercare in file e registri, misurare, raccogliere dati, far girare prove. Torna con fatti e fonti, senza giudizi. Mai ricerche sul web né studi (Mario 20/12): quelle le fa l'analista col motore e il livello della chat. Per analisi, revisioni o piani: analista."
-model: sonnet
+model: opus
 disallowedTools: mcp__claude-code-remote
 omitClaudeMd: true
 effort: medium

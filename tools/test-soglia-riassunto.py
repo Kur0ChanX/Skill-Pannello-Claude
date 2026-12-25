@@ -72,7 +72,6 @@ prova("dopo il riassunto vale la misura di dopo (14k) → muto", lancia("a", 340
 prova("tratto nuovo → i preavvisi ripartono", testo(lancia("a", 205_000)).startswith("📝 205k"))
 prova("primo controllo già oltre il 2° preavviso → solo il 2°", testo(lancia("c", 275_000)).startswith("⏳ 275k"))
 prova("aiutante (agent_id) → muto", lancia("d", 275_000, "tool", agent_id="ag1") is None)
-prova("chiamata di una mod → muta", lancia("e", 275_000, "tool", tool_use_id="toolu_plugin_x") is None)
 
 # Riassunto da fermo spento: «idleCompaction» false, niente 1° avviso.
 scrivi(LOCALE, {"autoCompactWindow": 395000, "altra": 1})

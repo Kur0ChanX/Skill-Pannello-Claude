@@ -55,6 +55,7 @@ BUONA = """✅ FATTO
 
 ───
 ❓ DOMANDE
+DOMANDA B77
 📌 Di cosa parliamo: la striscia gialla in alto nella chat quando il server gratuito ha finito le scritture del giorno.
 Che testo vuoi nella striscia (foto qui sopra)?
 1 · «…partono alle 09:00» · 2 · «…fino alle 09:00: partono da soli»
@@ -66,11 +67,14 @@ La patch C200 entra nella v68 (E143)."""
 
 # Messaggi senza domande: sempre zitto.
 passa("✅ FATTO\n- C200 nel ramo, E143 rispettata, #263 chiusa.", "niente domande: le sigle nel resoconto vanno bene")
+blocca(BUONA.replace("DOMANDA B77\n", ""), "domanda senza il codice B (Mario 25/12)", "manca il codice")
+blocca("La riga resta da inviare. Aspetto il tuo sì.\n\n❓ Posso inviare su GitHub la riga del diario? **1** sì (consigliato) · **2** no, mi fermo qui",
+       "permesso chiesto a mano, senza codice né contesto (foto di JONA, 25/12)", "manca il codice")
 passa(BUONA, "domanda col contesto, scelte e versione v67: va bene; sigle dopo «───» non contano")
 passa(BUONA.replace("📌 Di cosa parliamo:", "📌 Di cosa parliamo (v67):"), "la versione dell'app (v67) va bene")
 passa("Confronta il blocco `❓ DOMANDE` delle regole.", "«❓» in mezzo alla riga (citato) non è un blocco")
 passa("```\n❓ DOMANDE\n1 · C200\n```\nFatto.", "«❓» dentro un blocco di codice non conta")
-passa("❓ DOMANDE\n📌 Di cosa parliamo: cancellare le prove vecchie.\nConfermi? 1 · Sì · 2 · No", "conferma «1 · Sì · 2 · No»")
+passa("❓ DOMANDE\nDOMANDA B77\n📌 Di cosa parliamo: cancellare le prove vecchie.\nConfermi? 1 · Sì · 2 · No", "conferma «1 · Sì · 2 · No»")
 # Mario 23/12 (B433 = 1): «Sempre 1, 2, 3 in ogni domanda», anche nella seconda e nella terza dello stesso messaggio
 PRIMA_D, SECONDA_D = "DOMANDA B70\n📌 Di cosa parliamo: il bottone in alto.\n1 · Verde\n2 · Blu\n", "DOMANDA B71\n📌 Di cosa parliamo: la barra di sotto.\n1 · Si nasconde\n2 · Resta\n"
 passa("❓ DOMANDE\n" + SECONDA_D, "la seconda domanda, sola nel suo messaggio")
@@ -114,15 +118,15 @@ c, err = stop(BUONA.replace("Consiglio la 2", "Io consiglio la 2"), tieni=True)
 controlla(c == 2 and "ripetuta" in err, "stessa domanda (riscritta) senza Mario in mezzo: blocca", f"{c} {err}")
 c, err = stop("✅ FATTO\n- Aspetto la tua risposta.", tieni=True)
 controlla(c == 0 and not err, "senza la domanda: passa", f"{c} {err}")
-c, err = stop("❓ DOMANDE\n📌 Di cosa parliamo: il colore del tasto Salva nella scheda camere.\n1 · Verde · 2 · Blu",
+c, err = stop("❓ DOMANDE\nDOMANDA B901\n📌 Di cosa parliamo: il colore del tasto Salva nella scheda camere.\n1 · Verde · 2 · Blu",
               tieni=True)
 controlla(c == 0 and not err, "domanda diversa: passa", f"{c} {err}")
 # 23/12: domanda nuova con sotto le vecchie in breve, e quelle c'erano già nel blocco di prima: non è ripetuta
 BREVI = "".join(f"\n**🔁 ANCORA APERTA · B{n} · la pagina delle camere e il suo tasto in alto**\n- 1 · Mettile tutte nel giro di domani\n- 2 · Solo quella del primo piano\n" for n in (3, 4, 5))
-stop("❓ DOMANDE\n📌 Di cosa parliamo: la foto in cima.\n1 · Grande · 2 · Piccola\n" + BREVI, tieni=True)
-c, err = stop("❓ DOMANDE\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina.\n1 · Campanella · 2 · Voce\n" + BREVI, tieni=True)
+stop("❓ DOMANDE\nDOMANDA B903\n📌 Di cosa parliamo: la foto in cima.\n1 · Grande · 2 · Piccola\n" + BREVI, tieni=True)
+c, err = stop("❓ DOMANDE\nDOMANDA B902\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina.\n1 · Campanella · 2 · Voce\n" + BREVI, tieni=True)
 controlla(c == 0 and not err, "domanda nuova con le vecchie in breve: passa", f"{c} {err}")
-c, err = stop("❓ DOMANDE\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina.\n1 · Campanella · 2 · Voce", tieni=True)
+c, err = stop("❓ DOMANDE\nDOMANDA B902\n📌 Di cosa parliamo: il suono quando arriva un ordine nuovo in cucina.\n1 · Campanella · 2 · Voce", tieni=True)
 controlla(c == 2 and "ripetuta" in err, "la stessa rifatta senza le vecchie sotto: blocca", f"{c} {err}")
 c, err = stop(BUONA, tieni=True)
 controlla(c == 2 and "ripetuta" in err, "torna la prima, con un'altra in mezzo: Mario ce l'ha già (C24-n), blocca", err)
@@ -234,7 +238,7 @@ def stop_media(messaggio, voci, attivo=False, sessione="session_scorte", remoto=
     return r.returncode, r.stderr
 
 
-MOSSA = "❓ DOMANDE\n📌 Di cosa parliamo: lo sblocco con l'impronta, con l'onda verde.\n1 · Va bene · 2 · Cambi"
+MOSSA = "❓ DOMANDE\nDOMANDA B77\n📌 Di cosa parliamo: lo sblocco con l'impronta, con l'onda verde.\n1 · Va bene · 2 · Cambi"
 c, err = stop_media(MOSSA, [("mario", "mandami un video")])
 controlla(c == 2 and "E247" in err and "video" in err, "cosa che si muove senza video nel turno: blocca", f"{c} {err}")
 c, err = stop_media(MOSSA, [("mario", "ok"), ("file", ["archivio/C359/sblocco.mp4"])])
@@ -277,13 +281,13 @@ controlla(c == 0 and not err, "cloud: sessione fuori dalla tabella = niente cate
 open(os.path.join(TMP, "archivio", "c1", "logo.png"), "w").write("x")
 with open(os.path.join(TMP, "docs", "DA-FARE.md"), "w") as f:
     f.write("# Da fare\n## 0. Aspetta Mario\n- 09/11 · 💛 Scorte 70 → 71 · colori del logo (`archivio/c1/logo.png`): 1 · 2.\n\n## 1. Altro\n")
-c, err = stop_media("❓ DOMANDE\n📌 Di cosa parliamo: colori del logo (Scorte 71).\n1 · Va bene · 2 · No", [("mario", "?")])
+c, err = stop_media("❓ DOMANDE\nDOMANDA B77\n📌 Di cosa parliamo: colori del logo (Scorte 71).\n1 · Va bene · 2 · No", [("mario", "?")])
 controlla(c == 2 and "archivio/c1/logo.png" in err, "riga «Scorte 70 → 71» richiesta di nuovo col numero nuovo: foto da rimandare", f"{c} {err}")
 c, err = stop_media("✅ FATTO\n- Avvio.\n───\n⚠️ Aspettano te: 1 · colori del logo (Scorte 70 → 71)", [("mario", "[AVVIO]")])
 controlla(c == 0 and not err, "solo la riga corta «⚠️ Aspettano te» in fondo: passa (la foto va con la domanda intera)", f"{c} {err}")
 # Rodato dal vivo (10/11, Risparmio 10 → 11): blocco «❓» seguito SENZA «───» dalla riga corta che nomina un video:
 # la riga corta non fa parte del blocco (niente «manda un video», niente sigle, niente foto da rimandare).
-FERMA_E_CORTA = ("❓ DOMANDE\n📌 Di cosa parliamo: la regola dei file vecchi, il controllo è pronto.\n"
+FERMA_E_CORTA = ("❓ DOMANDE\nDOMANDA B77\n📌 Di cosa parliamo: la regola dei file vecchi, il controllo è pronto.\n"
                  "1 · Accendi (consiglio) · 2 · Resta spento\n⚠️ Aspettano te: 1 · video del logo C464 (Principale 471)")
 c, err = stop_media(FERMA_E_CORTA, [("mario", "?")])
 controlla(c == 0 and not err, "domanda ferma + riga corta che dice «video» senza «───»: passa", f"{c} {err}")
@@ -532,7 +536,7 @@ mario_riscrive()
 c, err = stop_rip(FATTO)
 controlla(c == 2 and "B90" in err, "C16 t7: Mario scrive di nuovo: la riproposta torna", f"{c} {err}")
 mario_riscrive()
-c, err = stop_rip(BUONA, attivo=True)
+c, err = stop_rip(BUONA.replace("DOMANDA B77\n", ""), attivo=True)  # senza numero, come prima del 25/12
 controlla(c == 0 and not err, "C16 t7: domanda nuova riscritta dopo un altro blocco (secondo giro): passa", f"{c} {err}")
 c, err = stop_rip(FATTO)
 controlla(c == 2 and "B90" in err, "C24-n: … ma la vecchia Mario non l'ha ancora letta: torna", f"{c} {err}")

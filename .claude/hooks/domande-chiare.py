@@ -239,6 +239,8 @@ def difetti(testo):
         out.append('manca la riga «📌 Di cosa parliamo:» (cos\'è, dove si vede, perché serve adesso)')
     if not all(map(con_scelte, [x for n, _, x in pezzi(b) if n] or [b])):  # ognuna le sue: quelle dell'altra non bastano
         out.append('mancano le scelte numerate «1 · … · 2 · …»')
+    if os.environ.get('DOMANDA_SOLA') != '1' and not NUMERO_DOMANDA.search(b):  # Mario 25/12, foto di JONA
+        out.append('manca il codice «DOMANDA B<n>» (anche per un permesso: la prepara tools/domanda.py)')
     sigle = sorted(set(SIGLE.findall(b)))
     if sigle:
         out.append('sigle da dire a parole: ' + ', '.join(sigle[:6]))
