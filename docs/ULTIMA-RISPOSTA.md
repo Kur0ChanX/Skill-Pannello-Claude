@@ -1,5 +1,11 @@
-# Ultima risposta di Claude (25/12/2026 12:54 ora italiana)
+# Ultima risposta di Claude (25/12/2026 14:12 ora italiana)
 
-**Capodanno:** le 19 prove rosse erano colpa dell'orologio finto, non del kit. Con l'orologio corretto le prime 7 sono verdi al 1° gennaio, le altre 12 stanno girando.
+**Capodanno è a posto:** in una copia con l'orologio al 1° gennaio, tutte le 114 prove del kit sono verdi. Non ho provato il passaggio della mezzanotte a chat aperta.
 
-📮 Domande aperte: 6 · nel messaggio delle 11:53: B490 · nel messaggio delle 05:23: B463, B432 · nel messaggio delle 05:28: B488 · nel messaggio delle 11:03: B470 · quando mi fermo: B492
+**Le 7 scene rosse** del giro intero:
+- Sei erano errori del giro stesso, corretti.
+- Una era un guasto vero, mio. Stanotte, togliendo il pannello «Sessioni», ho spento senza accorgermene il controllo che mi impedisce di dirti «fatto» senza una prova. È successo solo in questo progetto, dalle 03:15. L'ho riacceso.
+
+Rifatte una per una, ora sono tutte verdi. Sta girando un secondo giro intero per conferma.
+
+📮 Domande aperte: 6 …
