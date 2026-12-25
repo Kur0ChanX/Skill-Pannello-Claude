@@ -2,10 +2,9 @@
 Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 
 ## Da parte
-- 25/12/2026 23:28 · una domanda che hai già letto non cambia più le sue scelte: se cambiano, prende un numero nuovo
-- 25/12/2026 23:28 · in ogni messaggio una sola domanda ha le scelte, e sono solo 1, 2, 3 o 4: un numero da solo vale per quella, le altre domande aperte si leggono scrivendo il loro nome
 
 ## Uscite
+- 26/12/2026 00:01 · UTILE: le domande non si confondono più: una sola con le scelte 1, 2, 3 o 4 in ogni messaggio · in ogni messaggio una sola domanda ha le scelte, e sono solo 1, 2, 3 o 4: un numero da solo vale per quella, le altre domande aperte si leggono scrivendo il loro nome; una domanda che hai già letto non cambia più le sue scelte: se cambiano, prende un numero nuovo
 - 25/12/2026 23:13 · UTILE: nelle chat lunghe i messaggi si chiudono prima, e un falso allarme in meno sul «fatto» · nelle chat lunghe la fine dei messaggi è più veloce: i controlli leggono solo la fine della chat, non tutta; il controllo del «fatto» riconosce anche le prove del progetto scritte per node
 - 25/12/2026 17:23 · UTILE: messaggi più corti e senza doppioni, meno falsi allarmi, consumi confrontati ogni settimana · una domanda che hai già letto oggi torna in una riga, e gli elenchi uguali non si ripetono; se scrivi mentre la chat lavora, il messaggio va in coda; domande divise meglio, con le parole importanti in grassetto; corrette le ultime sei regole che si contraddicevano; la pagella del lunedì confronta i consumi con la settimana prima; quiz di memoria solo quando cambia il programma che passa la memoria; meno falsi allarmi
 - 25/12/2026 04:52 · UTILE: Il pensiero scelto nell'app vale davvero, niente più riga «Motore» in fondo, domande sempre col codice · motore e pensiero li sceglie solo Mario: il kit non fissa più il pensiero e non scrive più la riga «Motore»; con Fable la chat fa le cose difficili, si ferma e dice «ora metti Opus»; con Opus nessun freno; aiutanti solo se li chiede Mario; ogni permesso è una domanda col codice

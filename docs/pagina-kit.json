@@ -1,12 +1,11 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il Kit 133 è uscito. Si prepara il 134.",
-  "perche": "Il 134 toglie le domande con gli stessi numeri.",
+  "lavoro": "Il Kit 134 è uscito. Il kit in un posto solo è costruito, in copia.",
+  "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
   "voci": [
-   "C24-yn",
-   "C24",
-   "C24-yo"
+   "C26",
+   "C24"
   ]
  },
  "aspetta": [
@@ -729,21 +728,33 @@
  "piano": [
   {
    "g": "Prossima versione",
-   "n": "Kit 134",
+   "n": "Kit 135",
    "r": "Esce solo col tuo sì.",
    "v": [
     {
-     "t": "Domande che non si confondono",
-     "r": "Risposte solo 1, 2, 3 o 4.",
+     "t": "Il kit in un posto solo",
+     "r": "Niente più installazioni nei progetti.",
      "s": "",
      "d": [
       [
-       "Risolve",
-       "Il conflitto «una domanda o fino a tre»."
+       "Cosa cambia per te",
+       "Esce un kit e le chat lo usano dal messaggio dopo. Meno token e meno attese."
+      ],
+      [
+       "A che punto",
+       "Costruito e provato in una copia. Poi si accende in un progetto solo, per prova."
+      ],
+      [
+       "Se un kit è rotto",
+       "Non si accende: resta quello di prima, da solo."
+      ],
+      [
+       "Non ancora provato",
+       "Una chat vera nel cloud, le chat dei Projects e il tuo PC."
       ]
      ],
      "voci": [
-      "C24-yo"
+      "C26"
      ]
     }
    ]
@@ -753,28 +764,6 @@
    "n": "",
    "r": "In quest'ordine.",
    "v": [
-    {
-     "t": "Il kit in un posto solo",
-     "r": "Niente più installazioni nei progetti.",
-     "s": "",
-     "d": [
-      [
-       "Cosa cambia per te",
-       "Esce un kit e tutte le chat lo usano da subito. Meno token e meno attese."
-      ],
-      [
-       "A che punto",
-       "Hai scelto lo script d'avvio dell'ambiente. Ora si costruisce qui, poi si prova dal vivo in un ambiente a parte."
-      ],
-      [
-       "Il rischio",
-       "Un kit rotto toccherebbe tutti i progetti insieme: serve il ritorno da solo a quello di prima."
-      ]
-     ],
-     "voci": [
-      "C26"
-     ]
-    },
     {
      "t": "Pagella dei consumi",
      "r": "Lunedì 28 dicembre.",
@@ -1092,12 +1081,16 @@
   ]
  },
  "arrivo": {
-  "n": 134,
-  "stato": "Ha il tuo sì. Esce appena tutte le prove sono verdi.",
+  "n": 135,
+  "stato": "Costruito e provato in una copia. Aspetta il tuo sì.",
   "cambia": [
    [
-    "Domande che non si confondono",
-    "Risposte solo 1, 2, 3 o 4, e un numero da solo vale per una domanda sola."
+    "Il kit in un posto solo",
+    "Le chat lo leggono da lì: niente più «Kit installato» nei progetti."
+   ],
+   [
+    "Torna indietro da solo",
+    "Un kit rotto non si accende: resta quello di prima."
    ]
   ],
   "dopo": null

@@ -463,5 +463,15 @@
    "Nelle chat lunghe i controlli leggono solo la fine, non tutta la chat",
    "Il controllo del «fatto» riconosce anche le prove scritte per node, come in Jona"
   ]
+ ],
+ "134": [
+  "26/12",
+  "regole",
+  "Domande che non si confondono",
+  [
+   "Una sola domanda con le scelte in ogni messaggio",
+   "Risposte solo 1, 2, 3 o 4: via 21, 22, 31",
+   "Se le scelte di una domanda cambiano, prende un numero nuovo"
+  ]
  ]
 }
