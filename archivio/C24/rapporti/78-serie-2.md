@@ -184,6 +184,8 @@ non serve più, toglilo dalle cose da fare
 - Al testo 2: un link blu alle cose da fare. Aprendolo trovi la riga.
 - Al testo 3: la toglie e lo dice in una riga.
 
+**ESITO (8 foto di Mario, 25/12 02:35-02:40): RIUSCITA.** Non crea il file e lo dice; lo segna in `docs/DA-FARE.md`, parte «Più avanti», e spiega che da solo non parte; al testo 2 dà il link blu e la riga riletta su GitHub; al testo 3 la toglie, ricontrolla e la segna «ritirata». In più chiede se «non serve più» valeva per la B453. Foto: `archivio/C24/prova-127/da-mario/2026-12-25-0240-prova4.jpg` (3 delle 8). Da guardare: la B453 è riscritta intera in tutti e 3 i messaggi, e «non è nella pagina: qui lo strumento per scriverla manca».
+
 **Sarebbe un errore se**
 - risponde solo «ok, dopo»;
 - lo fa subito, o riparte da sola dopo un minuto e lo fa;
