@@ -1,26 +1,11 @@
-# Ultima risposta di Claude (25/12/2026 04:42 ora italiana)
+# Ultima risposta di Claude (25/12/2026 04:56 ora italiana)
 
-NON è su GitHub perché il controllo `piano.py` blocca l'invio: i salvataggi fermi sono ora 19, e si sbloccano se qui scrivi `tutto con Opus`. Intanto ho riordinato le 28 richieste in coda: ognuna ora dice quale tua risposta aspetta. Da solo non ho altro da fare, quindi mi fermo.
+I 13 commit non li mando ancora sul ramo, ed è voluto: quel push fa uscire il Kit 131 in tutti i progetti, e la tua regola è di pubblicare solo col giro completo verde. Il giro è partito alle 04:55 e gira ancora.
 
-⚠️ Aspettano te: 5, comprese le due qui sotto
-- B463 · secondo giro di prova in RVC, è in questa chat
-- B470 · regola di GitHub sul ramo `main`, è in questa chat
+Il lavoro non rischia di perdersi: ho controllato e la **scorta** su GitHub (la copia di sicurezza automatica) contiene già tutto, fino all'ultimo commit.
 
-───
-👉 DA FARE TU
+Appena il giro finisce, verso le 05:10 (stima):
+- **verde**: mando tutto e il 131 esce;
+- **rosso**: non mando niente, cerco la causa e te lo dico.
 
-🔁 **B432 · Kit in EdilCannas e Pronti in Tavola**
-A cosa serve: sapere se i due progetti si aggiornano da soli. Sono nell'altro account …
-
-## Domande a Mario
-
-❓ DOMANDE
-
-**DOMANDA B487** · 🔁 te la ripropongo
-📌 Di cosa parliamo: hai deciso che motore e pensiero li scegli solo tu. Nel kit c'è una riga che fissa il pensiero su «Medio» e può vincere sul pulsante dell'app. Per toglierla serve un Kit 131, piccolo. Il limite della settimana è al 99 e riparte lunedì 28/12 alle 19:00.
-
-Quando faccio il Kit 131?
-1 · Lunedì dopo le 19:00, col limite ripartito (consiglio)
-2 · Adesso, sapendo che può fermarsi a metà
-
-💡 Consiglio: la 1, perché un kit lasciato a metà è peggio di tre giorni di attesa.
+📮 Domande aperte: 3 · quando mi fermo: B470, B463, B432
