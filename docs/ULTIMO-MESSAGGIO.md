@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (25/12/2026 23:04 ora italiana)
+# Ultimo messaggio di Mario (25/12/2026 23:16 ora italiana)
 
-SPA Main: Kit 131 installato per intero (commit b2864f5d), guardia compresa. Aggiornamento automatico acceso. Il Kit 132 non è ancora installato: lo prende da solo, dalle 17:56 del 25/12. Niente la ferma.
+Poi metti in coda che ti chiedo una cosa difficile da fare. Ho il problema che ogni volta che esce un aggiornamento poi lo devo installare in tutti i progetti. Non c'è un contenitore dove tutti leggono da quel contenitore e non c'è bisogno che installano nulla. Se si installa il kit tutti lo prendono in automatico senza bisogno di installare, perché consuma doppiamente token, perché creare il kit e poi tutti lo devono installare, che quindi se escono più kit tutti devono installare i nuovi aggiornamenti prima di lavorare, e poi il tempo che si perde anche.
