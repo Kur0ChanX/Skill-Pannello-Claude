@@ -1,178 +1,45 @@
 <!doctype html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Il kit in chiaro</title>
-<style>
-  :root {
-    --fondo: #e9eef2; --foglio: #f8fafb; --testo: #14232e; --tenue: #4c606e; --riga: #cbd6de;
-    --blu: #0f5c8c; --blu-chiaro: #dbe9f2;
-    --ok: #1c7a4b; --meta: #a05a00; --fermo: #6b7a85;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --fondo: #0f1920; --foglio: #17242d; --testo: #e6eef3; --tenue: #a3b5c1; --riga: #2c3e4a;
-      --blu: #7cc0e8; --blu-chiaro: #1d3645;
-      --ok: #5fcb93; --meta: #f0ad4e; --fermo: #93a4b0;
-      color-scheme: dark;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--fondo); color: var(--testo);
-    font: 17px/1.5 "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
-    padding-bottom: 56px;
-  }
-  .pagina { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-  header { padding: 40px 0 28px; }
-  h1 { font-size: clamp(34px, 7vw, 54px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 14px; font-weight: 700; }
-  h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 6px; text-wrap: balance; }
-  h3 { font-size: 18px; line-height: 1.3; margin: 0; }
-  p { margin: 0; max-width: 62ch; }
-  header p { font-size: 19px; }
-  .data { color: var(--tenue); font-size: 15px; margin-top: 12px; }
-  section { background: var(--foglio); border-radius: 14px; padding: 26px 24px; margin-bottom: 18px; }
-  .sotto { color: var(--tenue); margin-bottom: 18px; }
-  ul, ol { list-style: none; margin: 0; padding: 0; }
-
-  .fa { display: grid; grid-template-columns: 1fr; }
-  .fa li { padding: 15px 0; border-top: 1px solid var(--riga); }
-  .fa p { color: var(--tenue); margin-top: 3px; }
-  .stato { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; margin-top: 7px; }
-  .stato::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
-  .ok { color: var(--ok); } .meta { color: var(--meta); } .fermo { color: var(--fermo); }
-
-  .prima { background: var(--blu-chiaro); }
-  .prima ol { counter-reset: passo; }
-  .prima li { counter-increment: passo; display: grid; grid-template-columns: 34px 1fr; gap: 0 12px; padding: 14px 0; border-top: 1px solid var(--riga); }
-  .prima li::before { content: counter(passo); grid-row: span 2; font-size: 24px; font-weight: 700; line-height: 1.1; color: var(--blu); font-variant-numeric: tabular-nums; }
-  .prima li p { grid-column: 2; }
-  a { color: var(--blu); text-underline-offset: 3px; }
-  a:focus-visible { outline: 3px solid var(--blu); outline-offset: 3px; border-radius: 3px; }
-
-  .voci li { padding: 13px 0; border-top: 1px solid var(--riga); }
-  .voci p { color: var(--tenue); }
-
-  .lettere li { display: grid; grid-template-columns: 34px 1fr; gap: 0 12px; padding: 13px 0; border-top: 1px solid var(--riga); }
-  .lettere b { font-size: 20px; line-height: 1.25; color: var(--blu); }
-  .lettere p { grid-column: 2; color: var(--tenue); }
-
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 11px 0; border-top: 1px solid var(--riga); vertical-align: baseline; }
-  th { font-weight: 600; }
-  th[scope=row] { padding-right: 12px; }
-  thead th { font-size: 14px; color: var(--tenue); border-top: 0; padding-top: 0; }
-  td:nth-child(2) { font-variant-numeric: tabular-nums; width: 74px; }
-  td:last-child { width: 44%; }
-  td .stato { margin-top: 0; align-items: baseline; }
-
-  summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary h2 { margin: 0; }
-  summary span { color: var(--blu); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-  details[open] summary { margin-bottom: 6px; }
-  details[open] summary span { display: none; }
-  summary:focus-visible { outline: 3px solid var(--blu); outline-offset: 6px; border-radius: 4px; }
-
-  @media (min-width: 780px) {
-    section { padding: 32px 34px; }
-    .fa { grid-template-columns: 1fr 1fr; column-gap: 40px; }
-    .due { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .due section { margin-bottom: 18px; }
-  }
-</style>
-</head>
-<body>
-<div class="pagina">
-  <header>
-    <h1>Il kit in chiaro</h1>
-    <p>Il kit è l'insieme di regole e controlli che fa lavorare Claude allo stesso modo in tutti i tuoi progetti. Dentro ci sono 41 controlli automatici, 14 guide di lavoro e 114 prove.</p>
-    <p class="data">Situazione del 25 dicembre 2026, ore 16:10. Ultima versione uscita: Kit 131.</p>
-  </header>
-
-  <section>
-    <h2>Cosa fa oggi</h2>
-    <p class="sotto">Ogni riga è una cosa che vedi tu, non il programma che c'è sotto.</p>
-    <ul class="fa">
-      <li><h3>Non perde il lavoro</h3><p>Mentre lavora mette una copia su GitHub. Se il suo computer si spegne, riparte dal punto giusto.</p><span class="stato ok">Funziona</span></li>
-      <li><h3>Non perde il filo</h3><p>Quando la chat è piena si riassume da sola e continua. Resta sempre la stessa chat.</p><span class="stato ok">Funziona</span></li>
-      <li><h3>Non dice «fatto» senza prova</h3><p>Se ha cambiato il codice e non l'ha provato, un controllo lo ferma prima che ti scriva.</p><span class="stato ok">Funziona</span></li>
-      <li><h3>Blocca i comandi pericolosi</h3><p>Cancellazioni in massa, storia riscritta, chiavi e password dentro i file: non passano.</p><span class="stato ok">Funziona</span></li>
-      <li><h3>Pubblica solo se è tutto verde</h3><p>Prima passano tutte le prove, poi l'app si aggiorna.</p><span class="stato ok">Funziona</span></li>
-      <li><h3>Segna le tue richieste</h3><p>Ogni tuo messaggio ha un esito scritto. Finora: 131 fatte, 54 ancora aperte.</p><span class="stato meta">Da migliorare: alcune righe sono vecchie</span></li>
-      <li><h3>Ti fa domande con le scelte</h3><p>Numerate, col consiglio. Tu rispondi con un numero.</p><span class="stato meta">Da migliorare: troppi doppioni</span></li>
-      <li><h3>Tiene d'occhio i consumi</h3><p>Avvisa quando una chat sta sprecando token (i «gettoni» che consumano il tuo limite).</p><span class="stato meta">Da migliorare: manca il confronto fra settimane</span></li>
-      <li><h3>Prova se stesso</h3><p>Una chat finta vive una giornata intera dentro una copia e si guarda cosa si rompe.</p><span class="stato meta">A metà: per ora lo lancio io, non parte da solo di notte</span></li>
-      <li><h3>Si aggiorna da solo</h3><p>Dal Kit 131 in poi ogni progetto prende la versione nuova da solo. Ti chiede un sì solo per i file più delicati.</p><span class="stato meta">A metà: diversi progetti sono ancora indietro</span></li>
-    </ul>
-  </section>
-
-  <section class="prima">
-    <h2>Cosa manca: tocca a te</h2>
-    <p class="sotto">La prima è la più importante: sblocca quasi tutto il resto.</p>
-    <ol>
-      <li><h3>Rispondi alla domanda sul Kit 132</h3><p>È la B493, nella chat Casa del Kit. Basta un numero: 1, 2 o 3.</p></li>
-      <li><h3>Dai il sì in quattro chat</h3><p>RVC, Jona, EdilCannas e Parigi in tasca aspettano il tuo sì per finire di installare il kit. Le trovi in <a href="https://claude.ai/code">claude.ai/code</a>.</p></li>
-      <li><h3>Togli la chiave vecchia da Disneyland</h3><p>Blocca l'arrivo del kit nuovo. Quando vuoi farlo scrivimi «Disneyland» e ti do i passi.</p></li>
-      <li><h3>Chiudi la regola su GitHub</h3><p>Protegge il ramo principale del kit. Hai detto sì alle 01:15: se l'hai già messa, scrivimi «fatto». La pagina è <a href="https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules">Rules su GitHub</a>.</p></li>
-      <li><h3>Manda gli ultimi messaggi di prova in RVC</h3><p>Ne restano due principali. Servono a vedere se il kit regge nel lavoro vero. Scrivimi «prove» e te li ridò.</p></li>
-    </ol>
-  </section>
-
-  <div class="due">
-    <section>
-      <h2>Cosa manca: tocca a me</h2>
-      <p class="sotto">Vado avanti senza aspettarti.</p>
-      <ul class="voci">
-        <li><h3>Preparare il Kit 132</h3><p>Tutti i pezzi pronti e provati in una copia. Al tuo sì, esce.</p></li>
-        <li><h3>Risentire SPA e BDS</h3><p>Non hanno risposto quando ho mandato il kit nuovo.</p></li>
-        <li><h3>Pulire l'elenco delle richieste</h3><p>Alcune sono segnate «aspetta te» ma credo siano già risolte.</p></li>
-        <li><h3>Giro di notte sul tuo PC</h3><p>Prima il progetto del kit va reso privato: ti preparo i passi.</p></li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Dove è installato</h2>
-      <p class="sotto">Come l'hanno detto le altre chat stamattina.</p>
-      <table>
-        <thead><tr><th scope="col">Progetto</th><th scope="col">Kit</th><th scope="col">Stato</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Pronti in Tavola</th><td>130</td><td><span class="stato ok">A posto</span></td></tr>
-          <tr><th scope="row">Stato Avanzamento</th><td>130</td><td><span class="stato ok">A posto</span></td></tr>
-          <tr><th scope="row">RVC</th><td>129</td><td><span class="stato meta">Aspetta il tuo sì</span></td></tr>
-          <tr><th scope="row">Jona</th><td>129</td><td><span class="stato meta">Aspetta il tuo sì</span></td></tr>
-          <tr><th scope="row">EdilCannas</th><td>129</td><td><span class="stato meta">Aspetta il tuo sì</span></td></tr>
-          <tr><th scope="row">Disneyland</th><td>76</td><td><span class="stato meta">Chiave da togliere</span></td></tr>
-          <tr><th scope="row">Parigi in tasca</th><td>76</td><td><span class="stato meta">Aspetta il tuo sì</span></td></tr>
-          <tr><th scope="row">SPA</th><td>?</td><td><span class="stato fermo">Non risponde</span></td></tr>
-          <tr><th scope="row">BDS</th><td>?</td><td><span class="stato fermo">Non risponde</span></td></tr>
-        </tbody>
-      </table>
-    </section>
-  </div>
-
-  <section>
-    <details>
-    <summary><h2>Cosa porta il Kit 132</h2><span>Tocca per aprire</span></summary>
-    <p class="sotto">Le lettere sono quelle della domanda B493: puoi toglierne una scrivendo, per esempio, «2 senza D».</p>
-    <ul class="lettere">
-      <li><b>A</b><h3>Messaggi senza doppioni</h3><p>Una domanda vecchia la rivedi intera una volta al giorno, poi solo una riga.</p></li>
-      <li><b>B</b><h3>Puoi scrivere mentre lavoro</h3><p>Il tuo messaggio va in coda e il lavoro non si interrompe.</p></li>
-      <li><b>C</b><h3>Domande più chiare da vedere</h3><p>Divise bene, con le parole importanti in grassetto.</p></li>
-      <li><b>D</b><h3>Regole che non si contraddicono più</h3><p>Una chat lasciata da sola ti propone le funzioni nuove, non le fa. Cambiano due regole bloccate: gli avvisi all'avvio e il titolo giallo.</p></li>
-      <li><b>E</b><h3>Consumi sotto controllo</h3><p>Ogni lunedì sai se salgono o scendono. Via gli strumenti mai usati.</p></li>
-      <li><b>F</b><h3>Quiz di memoria solo quando serve</h3><p>Quando cambia il programma che passa la memoria, non ogni giorno.</p></li>
-      <li><b>G</b><h3>Meno falsi allarmi</h3><p>Spenti quelli sugli errori già in calo e sui giri di GitHub dati per fermi.</p></li>
-    </ul>
-    </details>
-  </section>
-
-  <section>
-    <h2>Fermo perché l'hai deciso tu</h2>
-    <p><strong>Kit leggero.</strong> Togliere dal kit tutto quello che Claude sa già fare da solo. Tre pezzi fatti, tre da fare. Riparte quando scrivi «riprendi».</p>
-  </section>
-</div>
-</body>
-</html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Il kit in chiaro</title><style>
+:root{--fondo:#e9eef2;--foglio:#f8fafb;--testo:#14232e;--tenue:#4c606e;--riga:#cbd6de;--blu:#0f5c8c;--blu-chiaro:#dbe9f2;--ok:#1c7a4b;--meta:#975400;--fermo:#5f6f7b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--fondo:#0f1920;--foglio:#17242d;--testo:#e6eef3;--tenue:#a3b5c1;--riga:#2c3e4a;--blu:#7cc0e8;--blu-chiaro:#1d3645;--ok:#5fcb93;--meta:#f0ad4e;--fermo:#9fb0bc;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--testo);font:17px/1.5 "Avenir Next",Avenir,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;padding-bottom:56px}
+.pagina{max-width:760px;margin:0 auto;padding:0 16px}
+header{padding:36px 4px 24px}
+h1{font-size:clamp(34px,8vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:25px;line-height:1.2;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+p{margin:0}header p{font-size:19px}
+header .data,.sotto{color:var(--tenue)}header .data{font-size:15px;margin-top:12px}
+button{margin-top:18px;font:inherit;font-weight:600;color:var(--blu);background:none;border:1.5px solid var(--blu);border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer}
+section{background:var(--foglio);border-radius:14px;padding:24px 20px 10px;margin-bottom:16px}
+section.prima{background:var(--blu-chiaro)}
+.sotto{margin-bottom:14px}
+ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--riga)}
+summary{display:flex;align-items:flex-start;gap:12px;padding:14px 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.testa{flex:1;min-width:0;display:block}.testa strong{display:block;font-size:18px;line-height:1.3}
+.riga{display:block;color:var(--tenue)}
+.segno{width:22px;flex:none;font-size:20px;line-height:1.2;color:var(--blu)}
+.stato{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;margin-top:5px}
+.stato::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.ok{color:var(--ok)}.meta{color:var(--meta)}.fermo{color:var(--fermo)}
+.freccia{flex:none;width:10px;height:10px;margin:7px 4px 0 0;border-right:2.5px solid var(--blu);border-bottom:2.5px solid var(--blu);transform:rotate(45deg);transition:transform .18s}
+details[open] .freccia{transform:translateY(5px) rotate(225deg)}
+dl{margin:0 0 18px;padding:2px 0 2px 14px;border-left:3px solid var(--blu)}
+dt{font-size:14px;font-weight:700;color:var(--blu)}dd{margin:0 0 12px;max-width:62ch}dd:last-child{margin-bottom:0}
+a{color:var(--blu);font-weight:600;text-underline-offset:3px}
+summary:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--blu);outline-offset:3px;border-radius:6px}
+@media (min-width:700px){section{padding:30px 32px 14px}}
+@media (prefers-reduced-motion:reduce){.freccia{transition:none}}
+</style></head>
+<body><div class="pagina">
+<header><h1>Il kit in chiaro</h1><p>Il kit è l'insieme di regole e controlli che fa lavorare Claude allo stesso modo in tutti i tuoi progetti. Tocca una riga per vedere i dettagli.</p><p class="data">Situazione del 25 dicembre 2026, ore 16:35. Ultima versione uscita: Kit 131.</p><button type="button">Apri tutto</button></header>
+<section class=prima><h2>Cosa manca: tocca a te</h2><p class="sotto">In ordine: le prime due sono chat ferme che aspettano solo te.</p><ul><li><details><summary><b class="segno">1</b><span class="testa"><strong>Rispondi a Parigi in tasca</strong><span class="riga">Aspetta un numero: 1, 2 o 3.</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>A cosa serve</dt><dd>È ferma al Kit 76: senza risposta non prende nessuna delle correzioni nuove.</dd><dt>Come si fa</dt><dd>Apri <a href="https://claude.ai/code/session_01WTjqUuQ1QSLtauWfhATxLe" target="_blank" rel="noopener">la chat di Parigi in tasca</a> e rispondi alla domanda in fondo.</dd></dl></details></li><li><details><summary><b class="segno">2</b><span class="testa"><strong>Sblocca EdilCannas</strong><span class="riga">È ferma su un permesso da approvare.</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>A cosa serve</dt><dd>Sta controllando il kit scaricato e aspetta il permesso di lanciare un comando. Finché non rispondi resta ferma.</dd><dt>Come si fa</dt><dd>Apri <a href="https://claude.ai/code/session_01WTjqUtH2BKCcFUjVEamSaA" target="_blank" rel="noopener">la chat di EdilCannas</a>, leggi il comando nel riquadro e scegli se approvarlo. Se non ti convince, mandami la foto.</dd></dl></details></li><li><details><summary><b class="segno">3</b><span class="testa"><strong>Dai il sì in RVC e in Jona</strong><span class="riga">Il kit chiede l'ok per i file delicati.</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>A cosa serve</dt><dd>Finisce di installare il kit nel progetto. In RVC riguarda la guardia che blocca i comandi pericolosi.</dd><dt>Come si fa</dt><dd>Apri <a href="https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG" target="_blank" rel="noopener">RVC Main</a> e rispondi alla B487. Poi apri <a href="https://claude.ai/code/session_01WTjqUu6yDpB9YoZBkWUzez" target="_blank" rel="noopener">Jona Main</a> e rispondi alla B66.</dd></dl></details></li><li><details><summary><b class="segno">4</b><span class="testa"><strong>Togli la chiave vecchia da Disneyland</strong><span class="riga">Blocca l'arrivo del kit nuovo.</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>A cosa serve</dt><dd>La chiave vecchia manda il progetto a cercare il kit con un accesso che non va più bene.</dd><dt>Come si fa</dt><dd>Apri <a href="https://claude.ai/code/session_01WTjqUtN2ZoLeC6itKWoqCh" target="_blank" rel="noopener">la chat di Disneyland</a>: i passi sono nella sua domanda B73. Quando hai finito scrivi «fatto» lì.</dd></dl></details></li><li><details><summary><b class="segno">5</b><span class="testa"><strong>Chiudi la regola su GitHub</strong><span class="riga">Protegge il ramo principale del kit.</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>A cosa serve</dt><dd>Il 24 dicembre un'altra chat ha scritto per sbaglio sul ramo principale. Con la regola non può più succedere.</dd><dt>Come si fa</dt><dd>I passi te li ho dati stanotte alle 01:19. Se l'hai già messa scrivimi «fatto» e la controllo io. La pagina è <a href="https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules" target="_blank" rel="noopener">Rules su GitHub</a>.</dd></dl></details></li><li><details><summary><b class="segno">6</b><span class="testa"><strong>Manda le ultime prove in RVC</strong><span class="riga">Ne restano due principali.</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>A cosa serve</dt><dd>Si vede se il kit regge nel lavoro vero, non solo nelle prove automatiche.</dd><dt>Come si fa</dt><dd>Scrivimi «prove» nella chat Casa del Kit e ti ridò i due messaggi pronti da copiare.</dd></dl></details></li></ul></section>
+<section><h2>Cosa manca: tocca a me</h2><p class="sotto">Vado avanti senza aspettarti.</p><ul><li><details><summary><span class="testa"><strong>Far uscire il Kit 132</strong><span class="riga">Hai detto sì alle 16:17: ci sto lavorando.</span><span class="stato meta">In corso</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>A che punto</dt><dd>Scritti in una copia: A, D, F e G. Da scrivere: B, C ed E.</dd><dt>Poi</dt><dd>Giro completo delle prove. Se è tutto verde esce, sennò correggo e rifaccio il giro.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Risentire SPA e BDS</strong><span class="riga">Non hanno risposto sul kit nuovo.</span><span class="stato meta">Da fare</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Cosa faccio</dt><dd>Riscrivo io alle due chat e ti dico solo il risultato.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Pulire l'elenco delle richieste</strong><span class="riga">Via le righe già risolte.</span><span class="stato meta">Da fare</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Cosa faccio</dt><dd>Controllo una per una le righe «aspetta te» e chiudo quelle che hanno già la prova.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Giro di notte sul tuo PC</strong><span class="riga">Le prove del kit partono da sole.</span><span class="stato fermo">Dopo</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Cosa serve prima</dt><dd>Il progetto del kit va reso privato. Oggi è pubblico e non è sicuro collegarci il tuo PC.</dd><dt>Cosa faccio</dt><dd>Ti preparo i passi quando il Kit 132 è uscito.</dd></dl></details></li></ul></section>
+<section><h2>Cosa porta il Kit 132</h2><p class="sotto">I sette pezzi a cui hai detto sì.</p><ul><li><details><summary><b class="segno">A</b><span class="testa"><strong>Messaggi senza doppioni</strong><span class="riga">Le domande vecchie non riempiono più la chat.</span><span class="stato ok">Scritto, da provare</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Prima</dt><dd>La stessa domanda di 10 righe tornava intera in ogni messaggio, con l'elenco «Aspettano te» uguale.</dd><dt>Dopo</dt><dd>Intera una volta al giorno, poi una riga col numero e le scelte. Un elenco uguale non si ripete.</dd></dl></details></li><li><details><summary><b class="segno">B</b><span class="testa"><strong>Puoi scrivere mentre lavoro</strong><span class="riga">Il tuo messaggio va in coda.</span><span class="stato meta">Da scrivere</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Prima</dt><dd>Troppe regole su cosa fare se scrivi a metà lavoro: a volte Claude si interrompeva.</dd><dt>Dopo</dt><dd>Una regola sola: finisce il pezzo che ha in mano, poi fa quello che hai scritto.</dd></dl></details></li><li><details><summary><b class="segno">C</b><span class="testa"><strong>Domande più chiare da vedere</strong><span class="riga">Divise bene, con le parole importanti in grassetto.</span><span class="stato meta">Da scrivere</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Prima</dt><dd>Un paragrafo lungo, tutto uguale.</dd><dt>Dopo</dt><dd>Una idea per riga e le parole chiave in grassetto.</dd></dl></details></li><li><details><summary><b class="segno">D</b><span class="testa"><strong>Regole che non si contraddicono</strong><span class="riga">Corrette le ultime sei.</span><span class="stato ok">Scritto, da provare</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Prima</dt><dd>Due regole dicevano cose opposte, e Claude ne seguiva una a caso.</dd><dt>Dopo</dt><dd>Per esempio: una chat lasciata da sola ti propone le funzioni nuove, non le fa. Cambiano anche due regole bloccate: gli avvisi all'avvio e il titolo giallo.</dd></dl></details></li><li><details><summary><b class="segno">E</b><span class="testa"><strong>Consumi sotto controllo</strong><span class="riga">Ogni lunedì sai se salgono o scendono.</span><span class="stato meta">Da scrivere</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Prima</dt><dd>Si vedeva solo il giorno in cui una chat spendeva troppo.</dd><dt>Dopo</dt><dd>Il confronto con la settimana prima. In più via gli strumenti mai usati, che ogni chat si porta dietro.</dd></dl></details></li><li><details><summary><b class="segno">F</b><span class="testa"><strong>Quiz di memoria solo quando serve</strong><span class="riga">Non più ogni giorno.</span><span class="stato ok">Scritto, da provare</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Cos'è</dt><dd>Poche domande a Claude dopo un riassunto, per vedere se ricorda bene.</dd><dt>Dopo</dt><dd>Si rifà solo quando cambia il programma che passa la memoria.</dd></dl></details></li><li><details><summary><b class="segno">G</b><span class="testa"><strong>Meno falsi allarmi</strong><span class="riga">Spenti gli avvisi che non servono.</span><span class="stato ok">Scritto, da provare</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Prima</dt><dd>Avvisava per errori che stavano già sparendo, e dava per fermi giri di GitHub già finiti.</dd><dt>Dopo</dt><dd>Se l'errore è in calo tace. Prima di dire «fermo» controlla due volte.</dd></dl></details></li></ul></section>
+<section><h2>Cosa fa oggi</h2><p class="sotto">Cinque cose funzionano bene, cinque vanno migliorate.</p><ul><li><details><summary><span class="testa"><strong>Non perde il lavoro</strong><span class="riga">Salva una copia su GitHub mentre lavora.</span><span class="stato ok">Funziona</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Come funziona</dt><dd>Dopo ogni pezzo finito Claude salva su GitHub. In più, durante il lavoro, un controllo mette da parte una copia di scorta senza che tu lo veda.</dd><dt>Esempio</dt><dd>Oggi il computer di questa chat si è riavviato più volte: i file sono rimasti tutti.</dd><dt>Limite</dt><dd>Un comando che sta girando in quel momento si perde e va rilanciato.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Non perde il filo</strong><span class="riga">La chat piena si riassume da sola e continua.</span><span class="stato ok">Funziona</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Come funziona</dt><dd>Quando la chat diventa troppo lunga, Claude ne fa un riassunto. Un programma gli rimette accanto le tue ultime parole esatte, le decisioni e il punto preciso del lavoro.</dd><dt>Esempio</dt><dd>Questa chat si è riassunta 115 volte ed è sempre la stessa.</dd><dt>Limite</dt><dd>Un dettaglio piccolo può sparire dal riassunto: Claude deve cercarlo, non inventarlo.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Non dice «fatto» senza prova</strong><span class="riga">Se il codice non è provato, lo ferma.</span><span class="stato ok">Funziona</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Come funziona</dt><dd>Se Claude cambia il codice e non lancia una prova, un controllo lo ferma prima che ti scriva «fatto».</dd><dt>Esempio</dt><dd>In questo progetto era rimasto spento per sbaglio dalle 03:15 di stanotte. Trovato dal giro di prova e riacceso.</dd><dt>Cosa migliora</dt><dd>Col Kit 132 riconosce anche il giro completo delle prove: oggi a volte lo ferma a torto.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Blocca i comandi pericolosi</strong><span class="riga">Niente cancellazioni in massa né storia riscritta.</span><span class="stato ok">Funziona</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Come funziona</dt><dd>Una guardia legge ogni comando prima che parta. Quelli della lista vietata non partono, neanche nascosti dentro un comando più lungo.</dd><dt>Esempio</dt><dd>Cancellare una cartella intera, riscrivere la storia su GitHub, spegnere programmi non suoi.</dd><dt>Limite</dt><dd>Ferma quello che conosce. Per questo le cose rischiose te le chiede comunque.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Pubblica solo se è tutto verde</strong><span class="riga">Prima le prove, poi l'app si aggiorna.</span><span class="stato ok">Funziona</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Come funziona</dt><dd>Prima di pubblicare parte un giro completo delle prove. Con una sola prova rossa non esce niente: si corregge e si rifà.</dd><dt>Esempio</dt><dd>Il Kit 131 al primo giro aveva 7 prove rosse su 114. È uscito solo quando erano verdi tutte.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Segna le tue richieste</strong><span class="riga">Ogni tuo messaggio ha un esito scritto.</span><span class="stato meta">Da migliorare</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Come funziona</dt><dd>Ogni richiesta finisce in un registro: fatta, a metà, in coda o in attesa di te. «Fatta» vale solo con una prova.</dd><dt>Cosa manca</dt><dd>Alcune righe dicono «aspetta te» ma credo siano già risolte: le sto ricontrollando.</dd><dt>Come la usi</dt><dd>Scrivi «aperte» in una chat e ti dà l'elenco di quel progetto.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Ti fa domande con le scelte</strong><span class="riga">Numerate, col consiglio.</span><span class="stato meta">Da migliorare</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Come funziona</dt><dd>Ogni domanda ha un codice, una spiegazione, le scelte numerate e il mio consiglio. Rispondi con un numero.</dd><dt>Cosa manca</dt><dd>Le domande vecchie tornavano intere a ogni messaggio e riempivano la chat.</dd><dt>Cosa cambia</dt><dd>Col Kit 132 la domanda è intera una volta al giorno, poi diventa una riga.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Tiene d'occhio i consumi</strong><span class="riga">Avvisa se una chat spreca token.</span><span class="stato meta">Da migliorare</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Cosa sono i token</dt><dd>I pezzetti di testo che Claude legge e scrive. Consumano il tuo limite della settimana.</dd><dt>Come funziona</dt><dd>Un controllo conta quanto spende ogni chat e avvisa quando è molto più del solito.</dd><dt>Cosa manca</dt><dd>Il confronto fra una settimana e l'altra. Arriva col Kit 132.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Prova se stesso</strong><span class="riga">Una chat finta vive una giornata intera.</span><span class="stato meta">A metà</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Come funziona</dt><dd>In una copia del progetto una chat finta riceve messaggi, fa domande, si riassume e pubblica. Si guarda cosa si rompe.</dd><dt>Esempio</dt><dd>Oggi ha provato anche Capodanno e il cambio dell'ora: 449 prove verdi e 2 rosse, corrette.</dd><dt>Cosa manca</dt><dd>Parte solo quando la lancio io. Deve partire da sola di notte sul tuo PC.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Si aggiorna da solo</strong><span class="riga">Il kit nuovo arriva senza che tu faccia niente.</span><span class="stato meta">A metà</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Come funziona</dt><dd>Ogni progetto controlla se c'è un kit nuovo, lo installa e lancia le prove. Se una è rossa torna a quello di prima.</dd><dt>Quando ti chiede</dt><dd>Solo per i file più delicati, per esempio la guardia: lì serve il tuo sì.</dd><dt>Cosa manca</dt><dd>Diversi progetti sono indietro: li trovi più sotto.</dd></dl></details></li></ul></section>
+<section><h2>Dove è installato</h2><p class="sotto">Come l'hanno detto le altre chat.</p><ul><li><details><summary><span class="testa"><strong>Pronti in Tavola</strong><span class="riga">Kit 130</span><span class="stato ok">A posto</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Situazione</dt><dd>Ha installato il Kit 130 stamattina. Il 131 deve arrivare da solo.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Stato Avanzamento</strong><span class="riga">Kit 130</span><span class="stato ok">A posto</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Situazione</dt><dd>Ha installato il Kit 130 stamattina. Il 131 deve arrivare da solo.</dd></dl></details></li><li><details><summary><span class="testa"><strong>RVC</strong><span class="riga">Kit 129</span><span class="stato meta">Aspetta il tuo sì</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Cosa aspetta</dt><dd>La risposta alla B487, in <a href="https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG" target="_blank" rel="noopener">RVC Main</a>.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Jona</strong><span class="riga">Kit 129</span><span class="stato meta">Aspetta il tuo sì</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Cosa aspetta</dt><dd>La risposta alla B66, in <a href="https://claude.ai/code/session_01WTjqUu6yDpB9YoZBkWUzez" target="_blank" rel="noopener">Jona Main</a>.</dd></dl></details></li><li><details><summary><span class="testa"><strong>EdilCannas</strong><span class="riga">Kit 129</span><span class="stato meta">Aspetta un permesso</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Cosa aspetta</dt><dd>Un permesso da approvare, in <a href="https://claude.ai/code/session_01WTjqUtH2BKCcFUjVEamSaA" target="_blank" rel="noopener">questa chat</a>.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Disneyland</strong><span class="riga">Kit 76</span><span class="stato meta">Chiave da togliere</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Cosa aspetta</dt><dd>La chiave vecchia tolta: i passi sono in <a href="https://claude.ai/code/session_01WTjqUtN2ZoLeC6itKWoqCh" target="_blank" rel="noopener">questa chat</a>.</dd></dl></details></li><li><details><summary><span class="testa"><strong>Parigi in tasca</strong><span class="riga">Kit 76</span><span class="stato meta">Aspetta il tuo sì</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Cosa aspetta</dt><dd>Un numero, 1, 2 o 3, in <a href="https://claude.ai/code/session_01WTjqUuQ1QSLtauWfhATxLe" target="_blank" rel="noopener">questa chat</a>.</dd></dl></details></li><li><details><summary><span class="testa"><strong>SPA</strong><span class="riga">Non si sa</span><span class="stato fermo">Non risponde</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Situazione</dt><dd>Le ho scritto stamattina e non ha risposto. Le riscrivo io.</dd></dl></details></li><li><details><summary><span class="testa"><strong>BDS</strong><span class="riga">Non si sa</span><span class="stato fermo">Non risponde</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>Situazione</dt><dd>Le ho scritto stamattina e non ha risposto. Le riscrivo io.</dd></dl></details></li></ul></section>
+<section><h2>Fermo perché l'hai deciso tu</h2><p class="sotto">Riparte quando scrivi «riprendi».</p><ul><li><details><summary><span class="testa"><strong>Kit leggero</strong><span class="riga">Togliere quello che Claude sa già fare da solo.</span><span class="stato fermo">Fermo</span></span><i class="freccia" aria-hidden="true"></i></summary><dl><dt>A cosa serve</dt><dd>Meno regole da leggere: ogni chat parte più leggera e più lucida.</dd><dt>A che punto</dt><dd>Tre pezzi fatti, tre da fare.</dd></dl></details></li></ul></section>
+</div><script>const b=document.querySelector("button"),d=[...document.querySelectorAll("details")];
+const nome=()=>{b.textContent=d.every(x=>x.open)?"Chiudi tutto":"Apri tutto"};
+b.onclick=()=>{const apri=!d.every(x=>x.open);d.forEach(x=>x.open=apri);nome()};d.forEach(x=>x.addEventListener("toggle",nome));</script></body></html>
