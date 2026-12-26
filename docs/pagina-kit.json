@@ -511,24 +511,6 @@
  ],
  "davedere": [
   {
-   "t": "Fine messaggio troppo lenta",
-   "r": "Corretta col Kit 133.",
-   "s": "vedi",
-   "d": [
-    [
-     "Prima",
-     "A ogni messaggio sei controlli rileggevano tutta la chat dall'inizio. Uno è arrivato a 10 secondi su 10."
-    ],
-    [
-     "Adesso",
-     "Leggono solo la fine. In copia il più lento passa da 4,8 a 1,7 secondi. Manca il tempo vero nelle chat lunghe."
-    ]
-   ],
-   "voci": [
-    "C24-i"
-   ]
-  },
-  {
    "t": "Falso allarme sul «fatto» in Jona",
    "r": "Corretto col Kit 133.",
    "s": "vedi",
