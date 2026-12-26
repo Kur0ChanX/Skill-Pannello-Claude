@@ -40,7 +40,7 @@ import time
 KP = "docs/kit-progetto"
 VERSIONE, INSTALLATO, DA_UNIRE, ESITO_KIT, FERMO = (f"{KP}/VERSIONE", f"{KP}/INSTALLATO.txt", f"{KP}/DA-UNIRE.txt",
                                                     f"{KP}/ESITO-KIT.txt", f"{KP}/KIT-FERMO.txt")
-DUE_ORE, LUCCHETTO_VIVO = 7200, 900
+DUE_ORE, LUCCHETTO_VIVO, GIORNO = 7200, 900, 86400
 LENTE_MAX = 3  # volte che lo stesso kit può finire il tempo, o morire a metà, prima di fermarsi qui
 TETTI = {"totale": 540, "attesa": 30, "serve": 20, "versione": 10, "fetch": 30, "installa": 120, "prove": 400, "una": 240,
          "rilancio": 60, "commit": 5,
@@ -236,6 +236,21 @@ class Lavoro:
         testa = (leggi(self.git_dir, "HEAD") or "").strip()
         return testa[len("ref: refs/heads/"):] if testa.startswith("ref: refs/heads/") else None
 
+    def kit_fermo(self):
+        """C29 (Mario 26/12 16:05): la domanda del kit si diceva una volta sola; persa quella, un progetto è rimasto indietro di 6
+        versioni e nessuno l'ha saputo. Finché DA-UNIRE.txt c'è, dal giorno dopo la chat lo sente una volta al giorno."""
+        nato = self.git("log", "-1", "--diff-filter=A", "--format=%ct", "--", DA_UNIRE)[1].strip()
+        giorni = int((self.ora() - int(nato)) // GIORNO) if nato.isdigit() else 0
+        if giorni < 1:
+            return
+        righe = [r.strip() for r in (leggi(self.base, DA_UNIRE) or "").splitlines() if r.strip() and not r.startswith("#")]
+        suoi = [r.split(" · ")[0].strip() for r in righe if r.endswith("· sì di Mario")]
+        self.dire(f"fermo:{nato}:{giorni}", (
+            f"KIT FERMO DA {giorni} GIORN{'O' if giorni == 1 else 'I'}: questo progetto non riceve più le correzioni ({len(righe)} file in {DA_UNIRE}). "
+            + (f"Aspettano il sì di Mario: {', '.join(suoi)}. Diglielo ADESSO, nel prossimo messaggio: cosa cambia in quei file, a parole "
+               "semplici, e la domanda sì o no; e la riga in «## 0. Aspetta Mario» di docs/DA-FARE.md, se non c'è già. " if suoi else "")
+            + ("Gli altri li unisci tu, oggi." if len(suoi) < len(righe) else "")).strip())
+
     def repo_a_posto(self):
         """Senza rete e senza lanciare git: ramo di lavoro, niente a metà, indice libero."""
         ramo, voluto = self.ramo(), (leggi(self.base, ".claude", "ramo-di-lavoro.txt") or "").strip()
@@ -408,6 +423,7 @@ class Lavoro:
             if uscita == 10 and "aspetta la chat" in testo:
                 self.stato["aspetta"] = "da unire"
                 self.salva()
+                self.kit_fermo()
             return self.chiudi()
         uscita, testo = self.py("scarica-kit.py", "--versione", tetto="versione")
         n, imp = numero_impronta(testo.splitlines()[-1] if uscita == 0 and testo else "")

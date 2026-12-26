@@ -366,6 +366,22 @@ with tempfile.TemporaryDirectory() as BASE:
               and "b.txt" in nel_commit(d) and detto(d).count("pronto, NON installato") == 1 and "installato da solo" in detto(d),
               "caso 6: tolto DA-UNIRE.txt → si installa senza aspettare le 2 ore", (n, detto(d)))
 
+    # 6a · C29 (Mario 26/12): il kit che aspetta non resta muto: dal giorno dopo una riga al giorno, finché DA-UNIRE.txt c'è
+    d = progetto("c6a", cambi={"a.txt": "a1\nriga del progetto\n"})
+    data = {"GIT_COMMITTER_DATE": f"{T0} +0000", "GIT_AUTHOR_DATE": f"{T0} +0000"}
+    lavora(d, "due", T0, extra=data)
+    lavora(d, "due", T0 + 5 * ORA)
+    controlla("KIT FERMO" not in detto(d), "caso 6a: il primo giorno basta la domanda", detto(d))
+    with open(os.path.join(d, *DA_UNIRE.split("/")), "a", encoding="utf-8") as f:
+        f.write(".claude/settings.json · sì di Mario\n")
+    lavora(d, "due", T0 + 26 * ORA)
+    lavora(d, "due", T0 + 29 * ORA)
+    controlla(detto(d).count("KIT FERMO DA 1 GIORNO: ") == 1 and "(2 file in" in detto(d) and "Gli altri li unisci tu" in detto(d)
+              and "Aspettano il sì di Mario: .claude/settings.json. Diglielo ADESSO" in detto(d),
+              "caso 6a: il giorno dopo lo ridice, una volta, coi file che aspettano Mario", detto(d))
+    lavora(d, "due", T0 + 24 * 6 * ORA + 9)
+    controlla(detto(d).count("KIT FERMO DA") == 2 and "KIT FERMO DA 6 GIORNI" in detto(d), "caso 6a: dopo 6 giorni lo dice ancora", detto(d))
+
     # 6b · unito un file preso da un modello ma coi segnaposto → non installa e dice quali; riempiti → installa al turno dopo
     d = progetto("c6b", cambi={"a.txt": "a1\nriga del progetto\n"})
     lavora(d, "due", T0)
