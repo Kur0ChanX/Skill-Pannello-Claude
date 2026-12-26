@@ -1,0 +1,14 @@
+{
+  "dal": "26/12/2026",
+  "restano": [
+    ".claude/hooks/scorta.py",
+    "tools/archivio-messaggi.py",
+    "tools/pulisci-scorte.py"
+  ],
+  "visti": {
+    ".github/workflows/pulisci-scorte.yml": "6e97610c0da11cf2",
+    ".mcp.json": "fce4dbd6f3476e6b",
+    "CLAUDE.md": "2a3a4c46312a9e16",
+    "docs/ERRORI.md": "8be6e0d8eb34dbfe"
+  }
+}

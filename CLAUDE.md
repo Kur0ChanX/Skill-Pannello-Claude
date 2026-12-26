@@ -1,5 +1,6 @@
 # Progetto Finto 🧪 · regole del progetto
 @docs/kit-progetto/REGOLE.md
+Se `docs/kit-progetto/REGOLE.md` manca (chat dei Projects o con più progetti): `python3 -I .claude/kit/guscio.py SessionStart </dev/null` dalla cartella di questo progetto, poi leggila.
 
 Sopra il kit (uguale in tutti i progetti, versione in `docs/kit-progetto/VERSIONE`); qui solo il progetto, che nei dettagli vince. Tetto: ~1.000 token (lo controlla l'hook `kit-check.py`).
 - Repo `finto-owner/finto-repo`, ramo unico **`claude/ramo-finto`** (`.claude/ramo-di-lavoro.txt`). Titoli `🧪 <colore> <Nome> r<N> · <cosa fa>` (es. «🧪 🟢 Main r12 · scegli fornitore», con la sigla del progetto davanti a «Main»; catene in `docs/CHI-FA-COSA.md`; REGOLE.md «Titoli»). Altri progetti di Mario: Altro Finto 🧱 (progetto indipendente: «nessuno», e non nominarli mai).
