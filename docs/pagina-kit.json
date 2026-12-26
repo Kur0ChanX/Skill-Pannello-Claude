@@ -618,24 +618,6 @@
    "r": "Un progetto alla volta.",
    "v": [
     {
-     "t": "I lavori lasciati a metà non si perdono",
-     "r": "Uscito col Kit 136.",
-     "s": "",
-     "d": [
-      [
-       "Cosa cambia per te",
-       "Se dai un lavoro nuovo mentre la chat ne fa un altro, il vecchio torna in testa da solo."
-      ],
-      [
-       "A che punto",
-       "Uscito. Ora la chat rifà una per una le voci che si erano fermate."
-      ]
-     ],
-     "voci": [
-      "C28"
-     ]
-    },
-    {
      "t": "I quattro guasti visti da RVC",
      "r": "Tre corretti. Resta il kit vecchio in RVC.",
      "s": "",
