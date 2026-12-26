@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 04:45 · 01WTjqUtM4X1
-Domande sono corte e senza numero.
-
 ## 2026-12-25 05:00 · 01WTjqUtM4X1
 ragiona profondamente in modo smart e intelligente su tutto il kit per ottimizzarlo al massimo, per migliorarlo al massimo. E poi passiamo a Opus per il lavoro facile
 
@@ -127,3 +124,6 @@ A cosa serve: vedere il kit nuovo in una chat vera, senza rischiare nessun proge
 
 ## 2026-12-26 11:33 · 01WTjqUtM4X1
 b501 1
+
+## 2026-12-26 12:07 · 01WTjqUtM4X1
+Ancora ci sono vecchi problemi, guarda il pannello.

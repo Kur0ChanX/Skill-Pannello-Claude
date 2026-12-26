@@ -1,7 +1,7 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il Kit 134 è uscito. Il kit in un posto solo è finito, in copia: tutte le prove verdi.",
+  "lavoro": "Il Kit 135 è uscito. Adesso si accende il kit in un posto solo in Pronti in Tavola, il primo progetto vero.",
   "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
   "voci": [
    "C26",
@@ -9,7 +9,25 @@
   ]
  },
  "aspetta": [
-  {"t": "Togli gli ultimi resti delle regole sul motore", "r": "Domanda B502 nella chat Casa del Kit.", "s": "te", "d": [["A cosa serve", "Le chat smettono di darti consigli o scelte sul motore: lo scegli solo tu."], ["Come si fa", "Apri la chat Casa del Kit e scrivi B502 col numero. Consiglio la 2."]], "voci": ["B502", "C25"]},
+  {
+   "t": "Togli gli ultimi resti delle regole sul motore",
+   "r": "Domanda B502 nella chat Casa del Kit.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Le chat smettono di darti consigli o scelte sul motore: lo scegli solo tu."
+    ],
+    [
+     "Come si fa",
+     "Apri la chat Casa del Kit e scrivi B502 col numero. Consiglio la 2."
+    ]
+   ],
+   "voci": [
+    "B502",
+    "C25"
+   ]
+  },
   {
    "t": "Rispondi a Parigi in tasca",
    "r": "Le basta un numero: 1, 2 o 3.",
@@ -670,13 +688,13 @@
  ],
  "piano": [
   {
-   "g": "Prossima versione",
-   "n": "Kit 135",
-   "r": "Esce solo col tuo sì.",
+   "g": "In corso",
+   "n": "",
+   "r": "Un progetto alla volta.",
    "v": [
     {
      "t": "Il kit in un posto solo",
-     "r": "Niente più installazioni nei progetti.",
+     "r": "Prima Pronti in Tavola, poi gli altri.",
      "s": "",
      "d": [
       [
@@ -685,15 +703,15 @@
       ],
       [
        "A che punto",
-       "Finito e provato in una copia. Prima una chat di prova, poi si accende in un progetto solo."
+       "Provato il 26 dicembre in due chat vere: si accende, si aggiorna, torna indietro. Il programma è nel Kit 135."
       ],
       [
        "Se un kit è rotto",
-       "Non si accende: resta quello di prima. Una chat nuova parte da una riserva salvata nel progetto."
+       "Non si accende: resta quello di prima. Provato con un kit rotto apposta."
       ],
       [
        "Non ancora provato",
-       "Una chat vera nel cloud, le chat dei Projects e il tuo PC."
+       "Un progetto vero, le chat dei Projects e il tuo PC."
       ]
      ],
      "voci": [
@@ -1024,16 +1042,12 @@
   ]
  },
  "arrivo": {
-  "n": 135,
-  "stato": "Finito e provato in una copia. Aspetta la tua scelta (B499).",
+  "n": 136,
+  "stato": "Aspetta la tua scelta (B502): esce solo col tuo sì.",
   "cambia": [
    [
-    "Il kit in un posto solo",
-    "Le chat lo leggono da lì: niente più «Kit installato» nei progetti."
-   ],
-   [
-    "Torna indietro da solo",
-    "Un kit rotto non si accende: resta quello di prima."
+    "Via gli ultimi resti sul motore",
+    "Le chat non ti danno più consigli o scelte sul motore: lo scegli solo tu."
    ]
   ],
   "dopo": null
@@ -1325,7 +1339,7 @@
   [
    "Il kit in un posto solo",
    "Oggi ogni progetto ha la sua copia e la deve aggiornare: si paga due volte.",
-   "Finito in copia. Aspetta la tua scelta (B499)"
+   "Uscito col Kit 135. Si accende un progetto alla volta"
   ],
   [
    "Alleggerire il kit",
