@@ -10,6 +10,25 @@
  },
  "aspetta": [
   {
+   "t": "Il vecchio pannello Sessioni sui computer",
+   "r": "Domanda B503 nella chat Casa del Kit.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Sul portatile è ancora aperto e mostra domande già chiuse: decidi se toglierlo del tutto."
+    ],
+    [
+     "Come si fa",
+     "Apri la chat Casa del Kit e scrivi B503 col numero. Consiglio la 1."
+    ]
+   ],
+   "voci": [
+    "B503",
+    "C20-d"
+   ]
+  },
+  {
    "t": "Togli gli ultimi resti delle regole sul motore",
    "r": "Domanda B502 nella chat Casa del Kit.",
    "s": "te",
