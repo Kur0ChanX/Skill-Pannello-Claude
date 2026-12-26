@@ -4,7 +4,7 @@ radice i suoi file d'appoggio `.merge_file_XXXXXX`: tre, uno con tutto l'archivi
 Causa: il limite ferma git con un segnale che non gli lascia togliere i suoi file; nessun hook li conosceva.
 Correzione: all'avvio una riga in `.git/info/exclude` (git e scorta non li vedono più) e via quelli di oltre 10 minuti; i nuovi restano,
 possono essere di un'unione in corso.
-Prova: `tools/test-avvio-check.py`, 3 controlli nuovi: rossi col programma di prima, verdi con questo (26/12 22:12).
+Prova: `tools/test-avvio-check.py`, 3 controlli nuovi: rossi col programma di prima, verdi con questo (26/12 22:02).
 
 diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
 index c323cbcb..ca0d7cb2 100644
