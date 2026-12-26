@@ -9,7 +9,6 @@
   ]
  },
  "aspetta": [
-  {"t": "Le due chat di prova le apro io?", "r": "Così tu non fai nessun passo a mano.", "s": "te", "d": [["A cosa serve", "È l'unica prova che manca: vedere il kit nuovo in una chat vera, senza rischiare un progetto."], ["Cosa mi serve", "Un tuo sì in chat, perché un nostro controllo oggi vieta di aprire chat su un ramo di prova."]], "voci": ["B501", "C26"]},
   {
    "t": "Rispondi a Parigi in tasca",
    "r": "Le basta un numero: 1, 2 o 3.",
