@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 16:11 · 01WTjqUtM4X1
-mi fai un artefatto per avere chiaro cosa fa il kit cosa ci manca in modo semplice chiaro
-
 ## 2026-12-25 16:17 · 01WTjqUtM4X1
 sì, fai uscire tutto il kit 132
 
@@ -131,3 +128,6 @@ sì, accendi il kit unico
 
 ## 2026-12-26 19:07 · 01WTjqUtM4X1
 sì, fai uscire il Kit 136 con tutto
+
+## 2026-12-26 19:15 · 01WTjqUtM4X1
+Cioè, ma dopo che faccio un plugin è veramente così difficile toglierlo? Cioè, non riusciamo a eliminarlo, ma perché? È sempre qui. Cioè, mi mette paura adesso metterti impostazioni perché poi devo spendere 400 euro per togliere un plugin.
