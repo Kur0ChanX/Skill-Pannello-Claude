@@ -37,6 +37,8 @@ Copioni in `casa-c/`: `esp1.py`-`esp5.py` senza patch, `esp1b.py`-`esp3b.py` con
 - **D8 · NON corretto · fili dei Projects e chat con più progetti.** Lì gli hook del progetto non partono (guida `code.claude.com/docs/en/cloud-environments`, letta il 26/12/2026). In un clone appena fatto mancano REGOLE.md e strumenti (visto: `regole False`, `lavoro MANCA`); oggi le copie ci sono. Proposta: non passare un progetto usato così, oppure mettere il guscio nello script d'avvio dell'ambiente.
 
 ## Prova nel cloud: passi esatti
+> **Superato il 26/12 dalla chat principale:** le istruzioni stanno ora nel ramo di prova (`PROVA.md`, le scrive `prepara-prova-cloud.py`); Mario scrive solo «parti», «avanti», «seconda». C'è la riserva (la chat nuova col kit rotto parte da GIRASOLE) e il ritiro usa `"indietro": true` (`fase-5.json`). Sequenza intera provata in locale con `simula-prova-cloud.py` (serve `lab.py` accanto). I passi 1-3 qui sotto valgono ancora; dal 4 in poi vale `PROVA.md`.
+
 **Idea:** un ramo `claude/prova-kit-unico` in questo repo, con dentro un progetto finto già passato, 4 pacchi in `unico/` e il file `.claude/kit/fonte-di-prova`, che dice al guscio di leggere da lì. Il canale `prova` non serve: starebbe nella cartella pubblica di tutti. Raw legge questo repo senza chiave (visto: 200). Preparazione e fasi 1-6 PROVATE in locale con `file://`; niente è stato spinto.
 
 1. **Mario** dice sì al ramo nuovo. **La chat principale** mette la patch e la salva in una copia (senza patch il passo 7 fallisce).
