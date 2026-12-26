@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 16:06 · 01WTjqUtM4X1
-cosa ti manca per chiudere mancano diverse cose che ti ho richiesto
-
 ## 2026-12-25 16:11 · 01WTjqUtM4X1
 mi fai un artefatto per avere chiaro cosa fa il kit cosa ci manca in modo semplice chiaro
 
@@ -131,3 +128,6 @@ Mi raccomando, una cosa importantissima che sto riscontrando, e ho sempre la pau
 
 ## 2026-12-26 16:28 · 01WTjqUtM4X1
 sì, accendi il kit unico
+
+## 2026-12-26 19:07 · 01WTjqUtM4X1
+sì, fai uscire il Kit 136 con tutto
