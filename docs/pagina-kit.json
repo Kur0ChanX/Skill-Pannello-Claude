@@ -10,22 +10,22 @@
  },
  "aspetta": [
   {
-   "t": "Il vecchio pannello Sessioni sui computer",
-   "r": "Domanda B503 nella chat Casa del Kit.",
+   "t": "La pagina nuova delle domande",
+   "r": "Domanda B504 nella chat Casa del Kit.",
    "s": "te",
    "d": [
     [
      "A cosa serve",
-     "Sul portatile è ancora aperto e mostra domande già chiuse: decidi se toglierlo del tutto."
+     "Sul telefono si apre subito sulla domanda più urgente, sul computer vedi elenco e domanda insieme."
     ],
     [
      "Come si fa",
-     "Apri la chat Casa del Kit e scrivi B503 col numero. Consiglio la 1."
+     "Apri la chat Casa del Kit, guarda le 4 foto e scrivi B504 col numero. Consiglio la 1."
     ]
    ],
    "voci": [
-    "B503",
-    "C20-d"
+    "B504",
+    "C27"
    ]
   },
   {
@@ -711,6 +711,38 @@
    "n": "",
    "r": "Un progetto alla volta.",
    "v": [
+    {
+     "t": "La pagina delle domande rifatta",
+     "r": "Pronta, aspetta il tuo sì.",
+     "s": "",
+     "d": [
+      [
+       "Cosa cambia per te",
+       "Una domanda alla volta, dalla più urgente. Si legge bene da telefono e da computer."
+      ],
+      [
+       "A che punto",
+       "Disegnata con le tue domande vere e provata su una copia. Quella online non è ancora cambiata."
+      ]
+     ],
+     "voci": [
+      "C27"
+     ]
+    },
+    {
+     "t": "Via il pannello Sessioni",
+     "r": "Tolto dal negozio, mancano i due computer.",
+     "s": "",
+     "d": [
+      [
+       "A che punto",
+       "Il negozio dei plugin è vuoto. Le chat del portatile e del PC di casa hanno ricevuto cosa fare."
+      ]
+     ],
+     "voci": [
+      "C20-d"
+     ]
+    },
     {
      "t": "Il kit in un posto solo",
      "r": "Prima Pronti in Tavola, poi gli altri.",

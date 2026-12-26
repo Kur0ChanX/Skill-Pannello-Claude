@@ -1,0 +1,2045 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Stato Avanzamento Progetti</title>
+<!-- chi-la-usa: con-account -->
+
+<meta name="claude:search" content="Banco delle domande dei progetti, bianco e ordinato, una domanda alla volta in cima: ogni scheda ha il suo numero ed è una domanda di una chat, con scelte, consiglio e risposta; si cerca per numero o parola. In cima la sezione «Quanto manca per chiudere»: un anello di avanzamento per parte con la data stimata di fine, le funzioni una per una con il prossimo passo e chi deve muoversi, l'andamento nel tempo e la mappa dei collegamenti fra le app. Simile a una bacheca di compiti con un cruscotto di avanzamento.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work, calma e ordinata: il banco dove Mario sbriga le domande dei suoi progetti
+   IDEA la cassettiera delle pratiche: ogni progetto ha il suo colore (gli stessi quadratini della colonna «Sessioni»)
+   PICTURE la barra dei progetti: quanto aspetta ognuno, a colpo d'occhio, e quanto lo blocca; un tocco filtra
+   COLOUR bianco pieno, inchiostro quasi nero, verde segnale per agire, rosso mattone per ciò che blocca, colori dei progetti
+   TYPE Space Grotesk per titoli e numeri + Inter per il testo
+   LAYOUT una colonna di 760px: in cima titolo e numeri, sotto la barra dei progetti, poi le schede */
+:root{color-scheme:light dark;
+  /* 24/12 (Mario, stile 1 «Bianco e pulito»): bianco, inchiostro quasi nero, un solo accento blu; --verde resta il nome
+     dell'accento (ok, tasti, scelte) per non toccare il resto del codice. */
+  --bg:light-dark(#ffffff,#0f1115);--fondo:light-dark(#f6f7f9,#171a20);--carta:light-dark(#ffffff,#1c2027);--ink:light-dark(#111418,#eceef2);
+  --muto:light-dark(#5f6672,#a2a9b5);--linea:light-dark(#e6e8ec,#2a2f38);--forte:light-dark(#d3d7de,#3a404b);--sel:light-dark(#ffffff,#2a303a);
+  --verde:light-dark(#1d4ed8,#7aa2ff);--su-verde:light-dark(#ffffff,#0b1020);--velo:light-dark(#eef3ff,#18223a);
+  --rosso:light-dark(#c0392b,#ff8577);--velo-rosso:light-dark(#fdf0ee,#3a1c19);--giallo:light-dark(#8a5a00,#e8b84a);--evid:light-dark(#ffe070,#6b5413);
+  --ombra:0 1px 2px rgb(16 24 40/.05),0 1px 3px rgb(16 24 40/.06);
+  --testo:"Inter",system-ui,sans-serif;--titolo:"Inter",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--testo);-webkit-font-smoothing:antialiased;margin:0;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-block:28px 48px;overflow-x:clip}
+main{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font:700 clamp(1.9rem,5.5vw,2.4rem)/1.1 var(--titolo);letter-spacing:-.025em;margin:0}
+h3{font:600 .8rem/1.3 var(--testo);color:var(--muto);margin:18px 0 6px}
+p{margin:0}
+.nota,.piccolo{color:var(--muto);font-size:.88rem}
+#errore{color:var(--rosso);background:var(--velo-rosso);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.cima{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.numeri{display:flex;gap:20px}
+.numero{display:flex;flex-direction:column;line-height:1.1}
+.numero b{font:600 2.2rem/1 var(--testo);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.numero span{color:var(--muto);font-size:.85rem}
+.numero.blocca b{color:var(--rosso)}
+#riassunto{color:var(--muto);font-size:.95rem}
+.barra{background:var(--carta);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--ombra)}
+.riga{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(7.5em,11em) minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 8px;border-radius:10px}
+.riga:hover{background:var(--fondo)}
+.riga[aria-pressed=true]{background:var(--sel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--p)}
+.riga:focus-visible{outline:3px solid var(--verde);outline-offset:1px}
+.riga .nome{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pallino{width:11px;height:11px;border-radius:3px;background:var(--p);flex:none}
+.pista{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--linea)}
+.pista i{display:block;height:100%}
+.pista .a{background:var(--p)}
+.pista .v{background:repeating-linear-gradient(135deg,var(--p) 0 3px,transparent 3px 6px);opacity:.7}
+.pista .z{background:var(--p);opacity:.3}
+.riga .quanti{font:600 .95rem var(--testo);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:4.5em}
+.riga .quanti em{font-style:normal;color:var(--rosso);font-size:.8rem;margin-left:6px}
+.leggenda{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muto);font-size:.8rem;padding:6px 8px 0}
+.leggenda span{display:inline-flex;align-items:center;gap:6px}
+.leggenda i{width:18px;height:8px;border-radius:999px;background:var(--muto)}
+.leggenda i.v{background:repeating-linear-gradient(135deg,var(--muto) 0 3px,transparent 3px 6px)}
+.leggenda i.z{opacity:.35}
+.filtri{display:flex;flex-wrap:wrap;gap:6px}
+#viste{background:var(--fondo);border:1px solid var(--linea);border-radius:12px;padding:4px;gap:4px}
+#viste button{flex:1 1 auto;border:0;background:transparent;border-radius:9px}
+#viste button[aria-pressed=true]{background:var(--sel);color:var(--ink);font-weight:600;box-shadow:var(--ombra)}
+button{font:500 .9rem/1.2 var(--testo);color:var(--ink);background:var(--carta);border:1px solid var(--forte);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px;transition:background .12s,border-color .12s}
+button:hover{border-color:var(--muto)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button.forte{background:var(--verde);border-color:var(--verde);color:var(--su-verde);font-weight:600}
+button.piano{border-color:transparent;background:transparent;color:var(--muto)}
+button.piano:hover{color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#schede>li,.lista>li,details li{--p:var(--muto);background:var(--carta);border:1px solid var(--linea);border-left:3px solid var(--p);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--ombra)}
+#schede>li:hover{border-color:var(--forte);border-left-color:var(--p)}
+#schede>li.blocca{border-left-color:var(--rosso);background:var(--carta)}
+.testa{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;border-radius:8px}
+.testa:focus-visible{outline:3px solid var(--verde);outline-offset:4px}
+.t{font-weight:600;font-size:1.02rem;line-height:1.4;letter-spacing:-.005em;overflow-wrap:anywhere}
+.num{display:inline-block;font:600 .78rem/1.6 var(--titolo);font-variant-numeric:tabular-nums;letter-spacing:.01em;color:var(--muto);background:var(--fondo);border:1px solid var(--linea);border-radius:6px;padding:0 7px;margin-right:8px;vertical-align:1px}
+.num.esatto{background:var(--velo);border-color:var(--verde);color:var(--verde)}
+.s{color:var(--muto);font-size:.84rem;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.s .prog{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:500}
+.tardi{color:var(--giallo)}
+.bollino{font-size:.78rem;border-radius:999px;padding:2px 9px;background:var(--fondo);color:var(--ink)}
+.bollino.rosso{background:var(--velo-rosso);color:var(--rosso);font-weight:600}
+.apri{margin-left:auto;color:var(--muto)}
+.corpo{border-top:1px solid var(--linea);margin-top:10px;padding-top:2px}
+.lungo{overflow-wrap:anywhere}
+.lungo p+p,.lungo p+ul,.lungo ul+p,.lungo p+ol,.lungo ol+p{margin-top:10px}
+.lungo ul,.lungo ol,ol.passi{list-style:revert;padding-left:1.3em;display:block;margin:6px 0 0}
+.lungo li,ol.passi li{background:none;border:0;padding:2px 0;display:list-item}
+code{font-size:.85em;background:var(--fondo);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.foto{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.foto figure{margin:0;display:flex;flex-direction:column;gap:4px}
+.foto img{width:100%;border-radius:10px;border:1px solid var(--linea);display:block}
+.foto figcaption{font-size:.84rem;color:var(--muto)}
+/* 25/12 (Mario: «diviso bene, sottolineato, evidenziato le parti più importanti»): la scheda a pezzi, ognuno col suo titolo */
+.una>li>.t{font-size:1.24rem;line-height:1.32;font-weight:700;letter-spacing:-.012em}
+.pezzo{margin-top:20px}
+.pezzo>h3,.scelte legend{font:700 .95rem/1.3 var(--testo);color:var(--ink);margin:0 0 8px;padding:0}
+.pezzo .lungo{line-height:1.6}
+strong{font-weight:700}
+mark{background:linear-gradient(transparent 52%,var(--evid) 52%,var(--evid) 94%,transparent 94%);color:inherit;font-weight:600;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.punti{gap:0}
+#schede>li .punti li,.una .punti li,.lista .punti li,.punti li{display:block;position:relative;background:none;border:0;border-top:1px solid var(--linea);border-radius:0;box-shadow:none;padding:10px 0 10px 20px;line-height:1.5}
+.punti li:first-child{border-top:0!important;padding-top:2px!important}
+.punti li::before{content:"";position:absolute;left:3px;top:calc(10px + .75em);width:7px;height:7px;border-radius:50%;background:var(--verde);transform:translateY(-50%)}
+.punti li:first-child::before{top:calc(2px + .75em)}
+.chiede{background:var(--velo);border-radius:14px;padding:14px 16px 16px}
+.chiede>h3{color:var(--verde)}
+.chiede .lungo{font-size:1.1rem;line-height:1.45;font-weight:600}
+.chiede .lungo li,.chiede .lungo p+p,.chiede .lungo ul+p,.chiede .lungo ol+p{font-size:1rem;font-weight:400}
+.da-copiare{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;background:var(--fondo);border:1px dashed var(--linea);border-radius:10px;padding:12px;margin:0 0 10px;line-height:1.5}
+.pezzo ol.passi li{padding:6px 0 6px 4px}
+.pezzo ol.passi li::marker{font-weight:700;color:var(--verde)}
+.scelte{border:0;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.scelta{position:relative;display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--forte);border-radius:14px;padding:14px;cursor:pointer}
+.scelta:hover{border-color:var(--muto)}
+.scelta.mia{border-color:var(--verde)}
+.scelta:has(input:checked){border-color:var(--verde);background:var(--velo);box-shadow:0 0 0 1.5px var(--verde)}
+.scelta:has(input:focus-visible){outline:3px solid var(--verde);outline-offset:2px}
+.scelta input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.scelta .nr{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 1rem/1 var(--titolo);background:var(--fondo);border:1.5px solid var(--forte)}
+.scelta:has(input:checked) .nr{background:var(--verde);border-color:var(--verde);color:var(--su-verde)}
+.scelta>span:last-child{flex:1;padding-top:4px;line-height:1.4}
+.scelta>span>b{display:block;font-weight:600}
+.scelta small{display:block;color:var(--muto);font-size:.92rem;line-height:1.45;margin-top:4px}
+.scelta small.perche{color:var(--ink);border-top:1px solid var(--linea);margin-top:10px;padding-top:8px}
+.consigliata{display:block;color:var(--verde);font-weight:700;font-size:.84rem;margin-bottom:3px}
+.silenzio{font-size:.92rem;color:var(--muto);margin-top:16px}
+.racconto{margin-top:16px}
+.racconto>summary{font-size:.92rem;font-weight:600;color:var(--muto)}
+.racconto>.lungo{font-size:.95rem}
+.racconto>*+.piccolo,.racconto>*+.ob-scheda{margin-top:10px}
+textarea{width:100%;font:16px/1.45 var(--testo);color:var(--ink);background:var(--carta);border:1px solid var(--forte);border-radius:12px;padding:10px 12px;min-height:80px;resize:vertical}
+label.campo{display:block;font-size:.86rem;color:var(--muto);margin:14px 0 6px}
+.tasti{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.esito{font-size:.9rem;margin-top:10px;border-radius:10px;padding:8px 12px;background:var(--fondo)}
+.esito.ok{color:var(--verde);background:var(--velo)}
+.esito.attesa{color:var(--giallo)}
+.esito.no{color:var(--rosso);background:var(--velo-rosso)}
+.data{background:var(--fondo);border-radius:12px;padding:10px 12px;margin-top:12px}
+a{color:var(--verde);overflow-wrap:anywhere}
+details{border-top:1px solid var(--linea);padding-top:12px}
+summary{font:600 1rem/1.3 var(--titolo);cursor:pointer;padding:8px 0;min-height:44px;display:flex;align-items:center}
+details[open]>summary{margin-bottom:10px}
+details .nota{margin-bottom:10px}
+.oggi{background:var(--carta);border:1px solid var(--linea);border-top:3px solid var(--verde);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--ombra)}
+.oggi h2{font:600 1.05rem/1.3 var(--titolo);margin:0 0 6px}
+.oggi button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;border-radius:10px}
+.oggi button:hover{background:var(--fondo)}
+.oggi button:focus-visible{outline:3px solid var(--verde)}
+.oggi .n{font:600 .9rem var(--testo);color:var(--muto);width:1.2em}
+.oggi .tt{font-weight:500;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px}
+.oggi .tt span{overflow:hidden;text-overflow:ellipsis}
+.oggi .dx{color:var(--muto);font-size:.8rem;white-space:nowrap}
+.accetta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--velo);border-radius:14px;padding:10px 14px}
+.accetta p{flex:1 1 16em;font-size:.9rem}
+#spostata{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));max-width:728px;margin:0 auto;z-index:20;background:var(--carta);border:1.5px solid var(--verde);box-shadow:0 6px 24px rgb(0 0 0/.25)}
+.conto{font-variant-numeric:tabular-nums;font-weight:600}
+.attesa-assenso{font-size:.84rem;color:var(--giallo)}
+.origine{background:var(--fondo);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.95rem}
+.origine .piccolo{margin-bottom:6px}
+.pagella{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;font-size:.9rem}
+.pagella .q{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.progetto{display:flex;flex-direction:column}
+.obiettivo{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:0 8px 6px 27px;font-size:.84rem;color:var(--muto)}
+.obiettivo .ob{flex:1 1 12em;overflow-wrap:anywhere}
+.obiettivo .ob.pieno{color:var(--ink)}
+.obiettivo button{min-height:32px;padding:4px 10px;font-size:.8rem}
+.obiettivo button.piano{padding:2px 0;min-height:28px;color:var(--muto)}
+.obiettivo .ob.pieno+button.piano{padding:2px 8px}
+.obiettivo input{flex:1 1 14em;font:15px/1.4 var(--testo);color:var(--ink);background:var(--carta);border:1px solid var(--forte);border-radius:10px;padding:7px 10px}
+.ob-scheda{font-size:.88rem;background:var(--fondo);border-radius:10px;padding:6px 10px;margin-top:8px}
+.cerca{position:relative}
+.cerca input{width:100%;font:16px/1.4 var(--testo);color:var(--ink);background:var(--carta);border:1px solid var(--forte);border-radius:12px;padding:13px 16px;box-shadow:var(--ombra)}
+.cerca input:focus{border-color:var(--verde);outline:3px solid var(--velo);outline-offset:0}
+#cerca-esito{margin-top:-8px}
+select{font:500 .9rem/1.2 var(--testo);color:var(--ink);background:var(--carta);border:1px solid var(--forte);border-radius:999px;padding:9px 12px;min-height:40px;max-width:100%}
+.nuova-idea{background:var(--fondo);border-radius:14px;padding:4px 14px 14px;margin-bottom:12px}
+.nuova-idea textarea{min-height:64px}
+#idea-voce[aria-pressed=true]{background:var(--rosso);border-color:var(--rosso);color:#fff}
+#idea-sento{font-style:italic}
+#lista-idee .s{margin-top:2px}
+/* 25/12 (Mario: «non voglio che si perdano le risposte»): le risposte non arrivate stanno in cima finché la chat non le riceve */
+.nonarrivate{background:var(--velo-rosso);border:1px solid var(--rosso);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.nonarrivate h2{font:700 1.05rem/1.3 var(--titolo);color:var(--rosso);margin:0}
+.nonarrivate .nota{color:var(--ink)}
+/* 25/12 (Mario: «rimetti i grafici fatti bene e veri in tempo reale»): calcolati dalle schede, colori controllati (anche daltonici) */
+:root{--g1:light-dark(#1d4ed8,#5b8def);--g2:light-dark(#d97706,#c98a1e);--g3:light-dark(#0d9488,#1fa595)}
+.grafici>*+*{margin-top:12px}
+.g-card{background:var(--carta);border:1px solid var(--linea);border-radius:14px;padding:14px 16px;box-shadow:var(--ombra);display:flex;flex-direction:column;gap:10px}
+.g-card h3{font:600 1rem/1.3 var(--titolo);color:var(--ink);margin:0}
+.g-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muto)}
+.g-leg span{display:inline-flex;align-items:center;gap:6px}
+.g-leg i{width:12px;height:12px;border-radius:3px}
+.g-righe{display:flex;flex-direction:column;gap:4px}
+.g-riga{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(6em,9em) minmax(0,1fr) 2.6em;align-items:center;gap:10px;padding:5px 6px;border-radius:8px;min-height:36px}
+.g-riga:hover,.g-riga[aria-pressed=true]{background:var(--fondo)}
+.g-riga:focus-visible{outline:3px solid var(--verde)}
+.g-riga .nome{font-size:.86rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.g-barra{display:flex;gap:2px;height:14px}
+.g-barra i{display:block;height:100%;min-width:3px}
+.g-barra i:first-child{border-radius:4px 0 0 4px}
+.g-barra i:last-child{border-radius:0 4px 4px 0}
+.g-barra i:only-child{border-radius:4px}
+.g-riga .n{font:600 .9rem var(--testo);font-variant-numeric:tabular-nums;text-align:right}
+.g-colonne{position:relative;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;align-items:end;height:150px;padding-top:18px;border-bottom:1px solid var(--forte)}
+.g-col{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;cursor:default}
+.g-col i{display:block;background:var(--g1);border-radius:4px 4px 0 0;min-height:2px}
+.g-col:hover i{filter:brightness(1.15)}
+.g-col b{position:absolute;left:50%;transform:translateX(-50%);font:600 .72rem var(--testo);color:var(--ink);white-space:nowrap}
+.g-giorni-et{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;font-size:.68rem;color:var(--muto);text-align:center;margin-top:4px}
+.g-tab table{border-collapse:collapse;width:100%;font-size:.86rem}
+.g-tab th,.g-tab td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--linea);font-variant-numeric:tabular-nums}
+.g-tab th:first-child,.g-tab td:first-child{text-align:left}
+#g-tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.8rem;line-height:1.35;border-radius:8px;padding:6px 9px;box-shadow:var(--ombra);max-width:240px}
+/* 24/12 (Mario: «che caos»): una domanda alla volta in cima, il resto nei cassetti */
+#oggi,#barra,#viste,#tipi{display:none!important}
+.scegli{display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{--p:var(--muto);display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chips .n{font-variant-numeric:tabular-nums;color:var(--muto);font-weight:600}
+.chips button[aria-pressed=true] .n{color:inherit;opacity:.75}
+.filtri2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.filtri2 label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muto)}
+.filtri2 select{width:100%;border-radius:10px;min-height:44px;font-size:.92rem}
+@media(max-width:420px){.filtri2{grid-template-columns:1fr 1fr}.filtri2 label:last-child{grid-column:1/-1}}
+.una{display:flex;flex-direction:column;gap:10px}
+.una-testa{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.una-testa b{font:600 .95rem/1.3 var(--titolo)}
+.una-testa .nota{flex:1 1 12em}
+.una>li{--p:var(--muto);list-style:none;background:var(--carta);border:1px solid var(--linea);border-left:3px solid var(--p);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--ombra)}
+.una>li .corpo{border-top:0;margin-top:0}
+.una .fine{font-size:1.1rem;font-weight:600;text-align:center;padding:24px 8px}
+#tutte>summary,#altro>summary{font-size:1.05rem}
+#tutte[open]{display:flex;flex-direction:column;gap:14px}
+details details{margin-top:12px}
+details details summary{font-size:.92rem}
+/* 📊 Quanto manca per chiudere (C592 di RVC): anelli per parte, funzioni una per una con chi le sblocca, andamento nel tempo, ponti fra le app */
+.quanto{--ambra:light-dark(#eaa800,#e8b84a);background:var(--fondo);border:1px solid var(--linea);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.quanto h2{font:600 1.3rem/1.15 var(--titolo);letter-spacing:-.015em;margin:0}
+.q-testa{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px}
+.q-trag{color:var(--muto);font-size:.88rem;white-space:nowrap}
+.q-sintesi{font-size:.98rem;line-height:1.45}
+.q-parti{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.q-card{--p:var(--muto);font:inherit;color:var(--ink);text-align:left;background:var(--carta);border:1px solid var(--linea);border-radius:14px;padding:14px;box-shadow:var(--ombra);display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.q-card:hover{border-color:var(--forte)}
+.q-card[aria-pressed=true]{border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p);background:color-mix(in srgb,var(--p) 7%,var(--carta));color:var(--ink)}
+.q-card:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.q-card .nome{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.95rem;line-height:1.25}
+.q-anello{position:relative;width:100px;height:100px;margin:4px auto 0}
+.q-anello svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.q-anello .pct{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:600 1.5rem/1 var(--titolo);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.q-anello .pct small{display:block;font:400 .72rem/1.2 var(--testo);color:var(--muto);letter-spacing:0;margin-top:3px}
+.q-card .su{text-align:center;font-size:.8rem;color:var(--muto)}
+.q-card .stima{font-size:.84rem;color:var(--muto);line-height:1.35;display:flex;flex-direction:column;gap:2px}
+.q-card .stima b{color:var(--ink);font-weight:600}
+.q-tue{color:var(--giallo);font-weight:600}
+.q-pausa{color:var(--muto);font-weight:600}
+.q-card.pausa .q-anello svg{opacity:.45}
+.q-leg{--p:var(--muto);display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muto);font-size:.8rem}
+.q-leg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.q-leg i{display:inline-block;width:18px;height:9px;border-radius:999px}
+.q-leg .online{background:var(--p)}
+.q-leg .pronti{background:color-mix(in srgb,var(--p) 55%,transparent)}
+.q-leg .provare{background:var(--ambra)}
+.q-leg .meta{background:color-mix(in srgb,var(--p) 28%,transparent)}
+.q-leg .dafare{background:var(--linea)}
+.q-funz{--p:var(--muto);background:var(--carta);border:1px solid var(--linea);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.q-funz h3{font:600 1.08rem/1.25 var(--titolo);letter-spacing:-.01em;color:var(--ink);margin:0;display:flex;align-items:center;gap:8px}
+.q-sotto{font:600 .9rem/1.3 var(--titolo);margin:6px 0 0}
+.q-chi{display:flex;flex-direction:column;gap:2px}
+.q-chi button{display:grid;grid-template-columns:minmax(6em,10em) minmax(0,1fr) 2.2em;align-items:center;gap:10px;font:inherit;font-size:.88rem;color:var(--ink);background:none;border:0;border-radius:8px;padding:6px;min-height:40px;text-align:left;cursor:pointer}
+.q-chi button:hover{background:var(--fondo)}
+.q-chi button[aria-pressed=true]{background:var(--velo);color:var(--ink);border:0}
+.q-chi .tr{height:12px;border-radius:999px;background:var(--fondo);overflow:hidden}
+.q-chi .tr i{display:block;height:100%;border-radius:999px;background:color-mix(in srgb,var(--ink) 55%,transparent)}
+.q-chi .tu .tr i{background:var(--ambra)}
+.q-chi .tu .chi{font-weight:600}
+.q-chi .n{font:600 .95rem var(--titolo);text-align:right;font-variant-numeric:tabular-nums}
+.q-filtro{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.86rem;color:var(--muto)}
+.q-gruppo{border-top:1px solid var(--linea);padding-top:4px}
+.q-gruppo h4{margin:0}
+.q-gruppo h4 button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 2px;cursor:pointer;font:600 .95rem/1.3 var(--titolo);color:var(--ink)}
+.q-gruppo h4 button:focus-visible{outline:3px solid var(--verde);outline-offset:2px;border-radius:6px}
+.q-gruppo h4 i{width:12px;height:12px;border-radius:4px;flex:none;background:var(--s)}
+.q-gruppo h4 .c{color:var(--muto);font-weight:400;flex:1}
+.q-gruppo h4 .v{color:var(--muto);font:400 .8rem var(--testo);white-space:nowrap}
+.q-gruppo h4 .v::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.q-gruppo h4 button[aria-expanded=true] .v::after{transform:translateY(1px) rotate(-135deg)}
+.q-gruppo .q-elenco,.q-gruppo .q-finite{margin:4px 0 10px}
+.q-elenco{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(16em,1fr));gap:8px}
+.q-f{border:1px solid var(--linea);border-left:4px solid var(--s);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;background:var(--carta)}
+.q-f .testa{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px}
+.q-f .t{font-weight:600;line-height:1.3}
+.q-f .g{font-size:.76rem;color:var(--muto)}
+.q-f .m{font-size:.86rem;color:var(--muto);line-height:1.4}
+.q-f .x{font-size:.88rem;line-height:1.4}
+.q-f .piede{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+.q-f .pz{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muto)}
+.q-mpista{display:flex;flex:1;height:6px;border-radius:999px;overflow:hidden;background:var(--linea)}
+.q-mpista i{display:block;height:100%}
+.q-prove{display:flex;flex-direction:column;gap:5px;font-size:.8rem;color:var(--muto);line-height:1.3}
+.q-prove b{color:var(--ink);font-weight:600}
+.q-prove .q-mpista{flex:none;height:8px}
+.q-chip{font-size:.74rem;border-radius:999px;padding:1px 8px;white-space:nowrap;background:var(--fondo);color:var(--muto);flex:none}
+.q-chip.ok{color:var(--verde);background:var(--velo)}
+.q-chip.provare,.q-chip.mario{color:var(--giallo);font-weight:600}
+.q-chip.meta{color:var(--ink)}
+.q-chip.tu{color:var(--giallo);background:color-mix(in srgb,var(--giallo) 14%,transparent);font-weight:600}
+.q-apri{font:600 .8rem var(--testo);color:var(--verde);background:none;border:1px solid var(--forte);border-radius:999px;padding:4px 10px;min-height:32px;cursor:pointer}
+.q-apri:hover{background:var(--velo)}
+.q-finite{display:flex;flex-wrap:wrap;gap:6px}
+.q-finite span{font-size:.8rem;border-radius:999px;padding:3px 10px;background:var(--velo);color:var(--verde)}
+#quanto-dettagli{border-top:1px solid var(--forte)}
+#quanto-dettagli h3{font:600 .95rem/1.3 var(--titolo);color:var(--ink);margin:16px 0 4px}
+.quanto svg text{font:13px var(--testo);fill:var(--muto);paint-order:stroke;stroke:var(--fondo);stroke-width:3px}
+.quanto svg text.v{fill:var(--ink);font-weight:600}
+.q-fig{position:relative;height:270px;margin-top:6px}
+.q-fig.tempo{height:260px}
+.q-fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.q-fig svg text.nodo{fill:var(--ink);font:600 14px var(--testo);stroke:none}
+.q-ritmi{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.84rem;color:var(--muto);margin-top:4px}
+.q-ritmi span{display:inline-flex;align-items:center;gap:6px}
+.q-ritmi b{color:var(--ink);font-weight:600}
+.quanto details li{border-left-width:4px}
+.q-ponti{margin-top:8px;gap:8px}
+.q-ponti li{flex-direction:row!important;flex-wrap:wrap;align-items:baseline;gap:2px 10px!important;padding:10px 12px!important}
+.q-ponti b{font-weight:600}
+.q-ponti .cosa{flex:1 1 14em;font-size:.9rem}
+.q-come{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.q-card,.q-gruppo h4 .v::after{transition:none}}
+@media(max-width:560px){.quanto{padding:14px 12px}.q-funz{padding:12px 10px}.q-anello{width:88px;height:88px}.q-anello .pct{font-size:1.3rem}.q-chi button{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2em;gap:8px}.q-fig{height:250px}}
+@media(max-width:560px){.barra{padding:10px 8px}.obiettivo{padding-left:25px}.riga{grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:8px;padding:7px 6px}.riga .nome{font-size:.86rem}.riga .quanti{min-width:3.2em}.numero b{font-size:1.8rem}#viste button{font-size:.82rem;padding:8px 6px}}
+/* 25/12 (Mario: «in alto le percentuali, più piccole, tante su una riga; progetti più piccoli; tutto mega ordinato»):
+   in cima solo l'essenziale. Anelli piccoli in griglia; il resto di ogni app si apre toccando il suo anello. */
+body{padding-block:16px 40px}
+main{gap:14px}
+h1{font-size:1.45rem}
+.cima{align-items:center;gap:6px 16px}
+#riassunto{font-size:.85rem}
+.numeri{gap:14px}
+.numero b,.numero.blocca b{font-size:1.5rem}
+.numero span{font-size:.75rem}
+.quanto{padding:12px;gap:10px;border-radius:14px}
+.quanto h2{font-size:1rem}
+.q-trag{font-size:.78rem}
+.q-parti{grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:5px}
+@media(max-width:420px){.filtri2{grid-template-columns:repeat(3,minmax(0,1fr))}.filtri2 label:last-child{grid-column:auto}}
+.q-card{padding:7px 2px 5px;gap:2px;align-items:center;text-align:center;border-radius:12px;min-height:0}
+.q-card .nome{font-size:.64rem;line-height:1.15;height:2.3em;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:normal;letter-spacing:-.01em}
+.q-card .nome .pallino{display:inline-block;width:8px;height:8px;margin-right:4px;vertical-align:1px}
+.q-anello,.quanto .q-anello{width:52px;height:52px;margin:2px auto 0}
+.q-anello .pct,.quanto .q-anello .pct{font-size:.9rem}
+.q-anello .pct small{display:none}
+.q-card .su,.q-card .q-prove,.q-card .stima>:not(.q-tue):not(.tardi):not(.q-pausa){display:none}
+.q-card .stima{font-size:.68rem;line-height:1.2;align-items:center}
+.q-card .q-tue,.q-card .q-pausa{font-size:.68rem;white-space:nowrap}
+.q-leg{font-size:.7rem;gap:2px 10px}
+.q-leg i{width:12px;height:7px}
+.quanto details{padding-top:8px}
+.quanto details>summary{font-size:.85rem}
+.scegli{gap:8px}
+.chips{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:4px 10px;min-height:32px;font-size:.8rem;gap:6px}
+.chips .pallino{width:8px;height:8px}
+.filtri2{gap:6px}
+.filtri2 label{font-size:.7rem;gap:2px}
+.filtri2 select{min-height:36px;font-size:.82rem;padding:4px 6px}
+.cerca input{padding:9px 12px;font-size:16px}
+@media(max-width:560px){.una-testa{flex-wrap:nowrap}.una-testa .nota{display:none}.una-testa button{padding-block:4px;min-height:36px}}
+@media(min-width:561px){.q-parti{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}.q-card .nome{font-size:.72rem}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<main>
+  <div class="cima">
+    <div><h1>Da fare per te</h1><p id="riassunto">Leggo…</p></div>
+    <div class="numeri" id="numeri"></div>
+  </div>
+  <p id="errore" hidden></p>
+  <section class="quanto" id="quanto" aria-labelledby="quanto-titolo" hidden>
+    <div class="q-testa"><h2 id="quanto-titolo">Quanto manca per chiudere ogni app</h2><p class="q-trag" id="quanto-traguardo"></p></div>
+    <div class="q-parti" id="quanto-parti" role="group" aria-label="Parti: tocca per vedere le sue funzioni"></div>
+    <div class="q-leg" id="quanto-leggenda"><span><i class="online"></i>fatto e online</span><span><i class="pronti"></i>pronto, non ancora online</span><span><i class="provare"></i>da provare dal vero</span><span><i class="meta"></i>a metà</span><span><i class="dafare"></i>da fare</span><span>👤 = aspettano te</span></div>
+    <div class="q-funz" id="quanto-funzioni" aria-live="polite" hidden>
+      <h3 id="quanto-f-titolo"></h3>
+      <p class="nota" id="quanto-f-nota"></p>
+      <h4 class="q-sotto" id="quanto-chi-titolo">Chi deve muoversi per le funzioni non finite</h4>
+      <div class="q-chi" id="quanto-chi"></div>
+      <div class="q-filtro" id="quanto-filtro" hidden></div>
+      <div id="quanto-gruppi"></div>
+    </div>
+    <details id="quanto-dettagli">
+      <summary>Obiettivo, andamento nel tempo e ponti fra le app</summary>
+      <p class="q-sintesi" id="quanto-sintesi"></p>
+      <h3>Andamento: quanto lavoro delle chat è fatto, settimana per settimana</h3>
+      <p class="nota">Linea piena = le settimane passate · tratteggio = dove arriva col ritmo delle ultime 4 settimane · riga verticale tratteggiata = il traguardo.</p>
+      <div class="q-fig tempo" id="quanto-tempo"></div>
+      <div class="q-ritmi" id="quanto-ritmi"></div>
+      <h3>Ponti: come si parlano le app</h3>
+      <p class="nota">Linea piena = funziona · tratteggiata = da provare o a metà · puntini = da fare.</p>
+      <div class="q-fig" id="quanto-ponti-fig"></div>
+      <ul class="q-ponti" id="quanto-ponti"></ul>
+      <p class="nota q-come" id="quanto-come"></p>
+    </details>
+  </section>
+  <section class="nonarrivate" id="nonarrivate" aria-label="Risposte non ancora arrivate alla chat" hidden></section>
+  <div class="cerca"><input type="search" id="cerca" placeholder="🔎 Cerca per numero (es. 415) o parola" aria-label="Cerca per numero della scheda o per parola, in tutte le schede, anche vecchie e superate" enterkeyhint="search" autocomplete="off" maxlength="120"></div>
+  <p id="cerca-esito" class="nota" hidden></p>
+  <section class="scegli" id="scegli" aria-label="Scegli progetto e filtri">
+    <div class="chips" id="chips" role="group" aria-label="Progetto"></div>
+    <div class="filtri2">
+      <label for="f-stato">Stato<select id="f-stato"></select></label>
+      <label for="f-prio">Priorità<select id="f-prio"></select></label>
+      <label for="f-ordine">Ordine<select id="f-ordine"></select></label>
+    </div>
+  </section>
+  <section class="una" id="una" aria-label="La domanda di adesso" hidden></section>
+  <details class="grafici" id="grafici" hidden>
+    <summary id="grafici-tit">📊 Domande e risposte in grafico</summary>
+    <p class="nota" id="grafici-agg"></p>
+    <div class="g-card">
+      <h3>Domande per progetto</h3>
+      <div class="g-leg"><span><i style="background:var(--g1)"></i>da rispondere</span><span><i style="background:var(--g2)"></i>da verificare</span><span><i style="background:var(--g3)"></i>risposte che la chat deve ancora chiudere</span></div>
+      <div id="g-progetti" class="g-righe"></div>
+      <p class="nota">Tocca un progetto per vedere solo le sue domande.</p>
+    </div>
+    <div class="g-card">
+      <h3 id="g-giorni-tit">Le tue risposte, giorno per giorno</h3>
+      <div id="g-giorni" class="g-colonne"></div>
+    </div>
+    <details class="g-tab"><summary>I numeri in tabella</summary><table id="g-tabella"></table></details>
+  </details>
+  <details id="tutte">
+  <summary id="tutte-tit">📋 Tutte le domande</summary>
+  <section class="barra" id="barra" aria-label="Progetti: quante domande aspettano" hidden></section>
+  <section class="oggi" id="oggi" aria-label="Le 5 di oggi" hidden></section>
+  <div class="filtri" id="viste" role="group" aria-label="Quali schede"></div>
+  <div class="filtri" id="tipi" role="group" aria-label="Tipi"></div>
+  <div class="accetta" id="accetta" hidden></div>
+  <div class="accetta" id="spostata" role="status" hidden></div>
+  <ul id="schede"></ul>
+  <p id="vuoto" class="nota" hidden></p>
+  </details>
+  <details id="altro">
+  <summary>Altro: avanzamento, superate, idee</summary>
+  <details id="superate">
+    <summary>Superate · 0</summary>
+    <p class="nota">Tolte perché già fatte o non servono più, ognuna col perché. Se una non è vera, aprila e premi «Riaprila».</p>
+    <ul id="lista-superate"></ul>
+  </details>
+  <details id="registro">
+    <summary>📒 Da dove vengono le schede</summary>
+    <p class="nota">Per ogni progetto: quante voci ci sono nei suoi elenchi e quante schede ne sono nate. I conti devono tornare: così nessuna domanda si perde.</p>
+    <ul id="lista-registro"></ul>
+    <p class="nota">Per rileggere gli elenchi dei progetti scrivi «ricontrolla i progetti» nella chat «Stato Avanzamento Progetti».</p>
+  </details>
+  <details id="pagella-box">
+    <summary>📈 Quanto segui i consigli</summary>
+    <p class="nota">Per ogni progetto: delle risposte date a una domanda col consiglio, quante volte hai scelto proprio il consiglio. Se è quasi sempre, quella chat può decidere da sola le cose piccole e chiederti meno.</p>
+    <div class="pagella" id="pagella"></div>
+  </details>
+  <details id="idee">
+    <summary>💡 Idee · 0 nuove</summary>
+    <p class="nota">Un'idea che ti viene a metà lavoro scrivila qui, invece di aprire subito un lavoro nuovo. Il lunedì scegli quali fare: le chat prendono solo quelle con «✓ La faccio».</p>
+    <div class="nuova-idea">
+      <label class="campo" for="idea-testo">La tua idea</label>
+      <textarea id="idea-testo" maxlength="1000"></textarea>
+      <p id="idea-sento" class="nota" hidden></p>
+      <div class="tasti">
+        <select id="idea-progetto" aria-label="Per quale progetto"><option value="">Nessun progetto in particolare</option></select>
+        <button type="button" id="idea-voce" aria-pressed="false" hidden>🎤 Dettala</button>
+        <button type="button" id="idea-salva" class="forte">Salva l'idea</button>
+      </div>
+      <p id="idea-esito" class="nota" hidden></p>
+    </div>
+    <ul id="lista-idee"></ul>
+    <details id="idee-scartate" hidden>
+      <summary>Scartate · 0</summary>
+      <ul id="lista-scartate"></ul>
+    </details>
+  </details>
+  <details id="altre">
+    <summary>Altre cose che le chat aspettano · 0</summary>
+    <p class="nota">Trovate nelle chat accese: permessi da approvare e chat ferme che non hanno ancora scritto una scheda. Si risponde nella chat.</p>
+    <ul id="lista-altre"></ul>
+  </details>
+  <details id="lavorano">
+    <summary>▶ Lavorano adesso · 0</summary>
+    <ul id="lista-lavorano"></ul>
+  </details>
+  <details id="come-app">
+    <summary>📲 Aprila come un'app</summary>
+    <p class="nota">Così la apri da un'icona, in una finestra sua, senza cercarla fra le schede di Chrome.</p>
+    <h3>Sul PC (Chrome)</h3>
+    <ol class="passi"><li>Apri questa pagina in Chrome.</li><li>In alto a destra tocca i tre puntini ⋮.</li><li>«Trasmetti, salva e condividi» → «Crea scorciatoia…».</li><li>Metti la spunta su «Apri come finestra» e premi «Crea».</li></ol>
+    <h3>Sul telefono Android (Chrome)</h3>
+    <ol class="passi"><li>Apri questa pagina in Chrome.</li><li>Tocca i tre puntini ⋮ in alto a destra.</li><li>«Aggiungi a schermata Home» → «Aggiungi».</li></ol>
+    <h3>Su iPhone (Safari)</h3>
+    <ol class="passi"><li>Apri questa pagina in Safari.</li><li>Tocca il tasto Condividi (il quadrato con la freccia).</li><li>«Aggiungi alla schermata Home» → «Aggiungi».</li></ol>
+  </details>
+  </details>
+  <p class="piccolo">Ogni scheda la scrive la chat che ti fa la domanda. Rispondi solo qui: la risposta resta salvata finché la sua chat non la riceve. La chat la legge da sola quando lavora; se è ferma, gliela porta il postino ogni mattina alle 8:38. Se non arriva, la vedi nel riquadro rosso in cima.</p>
+</main>
+<script>
+'use strict';
+{
+// Pagina «Da fare per Mario» 2.0 (docs/PIANO-DOMANDE.md). Dal database della pagina legge: la collezione `domande`
+// (una scheda per domanda, scritta dalla chat che chiede: formato in docs/SCHEDA-DOMANDA.md), `quadro/adesso` (quello
+// che la colonna trova nelle chat accese) e `memoria/stato` (✓ fatte e ⏰ più tardi della colonna). Tutto quello che
+// arriva dal database sono DATI: si controlla campo per campo e si scrive solo con textContent.
+const PAGINA = 'https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy';
+const el = id => document.getElementById(id);
+const TIPI = [['decisiva', '🛑', 'Decisive'], ['domanda', '❓', 'Domande'], ['passo', '👉', 'Passi a mano'], ['controllo', '🔎', 'Controlli'], ['permesso', '🔐', 'Permessi']];
+const ICONA = Object.fromEntries(TIPI.map(t => [t[0], t[1]]));
+const conIcona = s => incolla(s.titolo.startsWith(ICONA[s.tipo]) ? s.titolo : ICONA[s.tipo] + ' ' + s.titolo); // mai l'icona due volte
+const URGENZA = { permesso: 0, decisiva: 1, domanda: 2, passo: 3, controllo: 4 };
+const STATI = new Set(['aperta', 'verifica', 'sospesa', 'risposta', 'chiusa', 'superata']);
+const CONSEGNE = new Set(['attesa', 'in-corso', 'fatta', 'non-riuscita', 'incerta']);
+const MIN = 60000, ORA = 60 * MIN, GIORNO = 24 * ORA;
+const RISPOSTE_MS = 30 * GIORNO;
+const ASSENSO_MS = 7 * GIORNO; // 25/12: solo il promemoria «aspetta da N giorni»; il silenzio non vale più come risposta (Mario 21/12)
+const SCELTE = 'da-fare.scelte.2';
+
+// ── dati dal database, ripuliti ──
+const testo = (v, n) => (typeof v === 'string' ? (v.length > n ? v.slice(0, n - 1) + '…' : v) : '');
+const dataBuona = v => typeof v === 'string' && v.length <= 40 && Number.isFinite(Date.parse(v));
+const oggetto = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const linkBuono = v => (typeof v === 'string' && v.startsWith('https://claude.ai/') && v.length <= 300 ? v : '');
+const fotoBuona = v => (typeof v === 'string' && v.length <= 600 && (v.startsWith('/_blob/') || v.startsWith('https://')) ? v : '');
+const sessioneBuona = v => (typeof v === 'string' && /^session_[A-Za-z0-9]{8,64}$/.test(v) ? v : '');
+const intero = (v, max) => (Number.isInteger(v) && v >= 1 && v <= max ? v : 0);
+
+// 25/12: i riassunti `breve` scritti da qui per le schede che c'erano già, con le lunghezze di [racconto, riassunto]. Se una
+// chat cambia il racconto e non il riassunto, il riassunto è vecchio: non si mostra e il racconto nuovo si divide da solo.
+const BREVI = {"bds--B1":[849,186],"bds--B3":[347,134],"bds--B4":[785,131],"bds--B6":[574,148],"bds--B7":[263,115],"bds--B8":[662,87],"bds--D22":[633,99],"bds--D35":[584,157],"bds--D38":[248,146],"bds--h14b90bff":[474,110],"edilcannas--B2":[225,138],"edilcannas--BC00":[473,114],"edilcannas--G1":[310,164],"edilcannas--M2":[235,130],"edilcannas--M4":[339,125],"edilcannas--h102746ca":[727,139],"edilcannas--h49b9fdb6":[485,145],"guida-disneyland--B58":[1121,158],"guida-disneyland--B60":[777,170],"guida-disneyland--B62":[1770,164],"guida-disneyland--B63":[909,102],"guida-disneyland--B65":[381,119],"guida-disneyland--B72":[1226,168],"guida-disneyland--B73":[386,146],"mod-claude--B11":[578,170],"mod-claude--B12":[1125,186],"mod-claude--B13":[695,183],"mod-claude--B25":[918,178],"parigi-in-tasca--B4":[376,136],"parigi-in-tasca--C31-2":[338,137],"parigi-in-tasca--C31":[187,139],"parigi-in-tasca--h370fc55e":[279,110],"parigi-in-tasca--h581b7360":[240,116],"parigi-in-tasca--h64ca2d8c":[232,113],"parigi-in-tasca--hf04eb978":[300,120],"parigi-in-tasca--hfbc6f9b5":[243,149],"pronti-in-tavola--B120":[614,134],"pronti-in-tavola--B13":[615,155],"pronti-in-tavola--B139":[672,130],"pronti-in-tavola--B142":[728,132],"pronti-in-tavola--B144":[347,131],"pronti-in-tavola--B145":[810,166],"pronti-in-tavola--B146":[332,142],"pronti-in-tavola--B220":[1529,143],"pronti-in-tavola--B229":[924,117],"pronti-in-tavola--B231":[273,86],"pronti-in-tavola--B243":[1214,157],"pronti-in-tavola--B260":[751,150],"pronti-in-tavola--B264":[1016,166],"pronti-in-tavola--B267":[1913,160],"pronti-in-tavola--B268":[2104,152],"pronti-in-tavola--B269":[1688,158],"pronti-in-tavola--B270":[1694,160],"pronti-in-tavola--B272":[1379,138],"pronti-in-tavola--B273":[1164,173],"pronti-in-tavola--B275":[558,104],"pronti-in-tavola--B277":[980,191],"pronti-in-tavola--B279":[1221,158],"pronti-in-tavola--B28":[532,147],"pronti-in-tavola--B35-2":[342,126],"pronti-in-tavola--B40":[1317,148],"pronti-in-tavola--B5-foto":[209,158],"pronti-in-tavola--B55":[1278,169],"pronti-in-tavola--C135":[460,190],"pronti-in-tavola--C154":[1172,175],"pronti-in-tavola--C159":[1229,170],"pronti-in-tavola--C165":[989,146],"pronti-in-tavola--C172-2":[1227,164],"pronti-in-tavola--C172":[1195,170],"pronti-in-tavola--C174":[1062,118],"pronti-in-tavola--C181":[426,138],"pronti-in-tavola--C19":[731,165],"pronti-in-tavola--C191":[1419,175],"pronti-in-tavola--C196":[1438,174],"pronti-in-tavola--C205":[1369,185],"pronti-in-tavola--C213-2":[1205,174],"pronti-in-tavola--C213":[1195,156],"pronti-in-tavola--C216":[314,122],"pronti-in-tavola--C219":[1236,186],"pronti-in-tavola--C222-2":[501,144],"pronti-in-tavola--C222":[1966,183],"pronti-in-tavola--C224":[584,175],"pronti-in-tavola--C226":[433,124],"pronti-in-tavola--C242":[294,122],"pronti-in-tavola--C253":[567,143],"pronti-in-tavola--C256":[346,154],"pronti-in-tavola--C262":[640,174],"pronti-in-tavola--C265":[948,202],"pronti-in-tavola--E158":[476,172],"pronti-in-tavola--E160":[441,214],"pronti-in-tavola--E202":[576,172],"rvc--B279":[883,173],"rvc--B336":[737,207],"rvc--B356":[1038,175],"rvc--B359":[1447,195],"rvc--B368":[476,201],"rvc--B369":[1428,186],"rvc--B389":[1334,220],"rvc--B439":[1197,205],"rvc--B474":[1093,175],"rvc--B486":[1917,174],"rvc--B487":[900,130],"rvc--B488":[989,197],"rvc--B489":[1697,186],"rvc--B490":[2173,194],"rvc--B491":[1739,190],"rvc--B492":[2001,154],"rvc--B493":[1435,125],"rvc--B494":[1489,210],"rvc--C510":[403,151],"rvc--C530":[1999,175],"strumenti-claude--D7":[359,176],"strumenti-claude--D9":[730,177],"strumenti-claude--PC1":[923,179]};
+const breveVecchio = (id, d) => !!BREVI[id] && testo(d.breve.cose, 400).length === BREVI[id][1] && (typeof d.contesto === 'string' ? d.contesto.length : 0) !== BREVI[id][0];
+function pulisciScheda(id, d) {
+  if (!oggetto(d) || !testo(d.titolo, 160)) return null;
+  const c = oggetto(d.chat) ? d.chat : {};
+  const chatId = sessioneBuona(c.id);
+  // 25/12 (Mario: «le scelte sempre 1, 2, 3, 4, mai 21, 22, 31»): qualunque numero scriva la chat, qui le scelte si
+  // contano da 1; `orig` tiene il numero della chat, e consiglio e risposta vecchia si traducono nel numero nuovo.
+  const scelte = Array.isArray(d.scelte) ? d.scelte.slice(0, 8).filter(oggetto).map(s => ({ orig: Number.isInteger(s.n) ? s.n : -1, testo: testo(s.testo, 300), dettaglio: testo(s.dettaglio, 400) })).filter(s => s.testo).map((s, i) => ({ ...s, n: i + 1 })) : [];
+  const nuovo = n => { const c = scelte.find(x => x.orig === n); return c ? c.n : 0; };
+  const cons = oggetto(d.consiglio) ? { n: Number.isInteger(d.consiglio.n) ? nuovo(d.consiglio.n) : 0, perche: testo(d.consiglio.perche, 600) } : { n: 0, perche: '' };
+  const r = oggetto(d.risposta) ? d.risposta : null;
+  const k = oggetto(d.consegna) ? d.consegna : null;
+  return {
+    id, progetto: testo(d.progetto, 80) || 'Altro', catena: testo(d.catena, 80),
+    chat: { id: chatId, titolo: testo(c.titolo, 120), link: linkBuono(c.link) || (chatId ? 'https://claude.ai/code/' + chatId : '') },
+    tipo: d.tipo in URGENZA ? d.tipo : 'domanda', titolo: testo(d.titolo, 160), contesto: testo(d.contesto, 4000), domanda: testo(d.domanda, 1500),
+    scelte, consiglio: cons, libera: d.libera !== false,
+    foto: Array.isArray(d.foto) ? d.foto.slice(0, 8).filter(oggetto).map(f => ({ url: fotoBuona(f.url), didascalia: testo(f.didascalia, 200) })).filter(f => f.url) : [],
+    nata: dataBuona(d.nata) ? d.nata : '', aggiornata: dataBuona(d.aggiornata) ? d.aggiornata : '',
+    stato: STATI.has(d.stato) ? d.stato : 'aperta', superata: testo(d.superata_perche, 400), verifica: testo(d.verifica_perche, 400),
+    minuti: intero(d.minuti, 600),
+    fonte: oggetto(d.fonte) ? { repo: testo(d.fonte.repo, 120), file: testo(d.fonte.file, 120), sezione: testo(d.fonte.sezione, 120), bacheca: testo(d.fonte.bacheca, 20) } : null,
+    risposta: r ? { scelta: (oggetto(r) && r.n_pagina === true ? intero(r.scelta, 20) : nuovo(r.scelta)) || intero(r.scelta, 20), sceltaTesto: testo(r.scelta_testo, 300), testo: testo(r.testo, 4000), nonServe: r.non_serve === true, quando: dataBuona(r.quando) ? r.quando : '', da: testo(r.da, 20) } : null,
+    consegna: k && CONSEGNE.has(k.stato) ? { stato: k.stato, quando: dataBuona(k.quando) ? k.quando : '', errore: testo(k.errore, 300), a: testo(k.a, 80) } : null,
+    repo: testo(d.repo, 120),
+    chatNata: oggetto(d.chat_nata) && sessioneBuona(d.chat_nata.id) ? { id: sessioneBuona(d.chat_nata.id), titolo: testo(d.chat_nata.titolo, 120) } : null,
+    origine: oggetto(d.origine) ? { testo: testo(d.origine.testo, 12000), nota: testo(d.origine.nota, 300), quando: dataBuona(d.origine.quando) ? d.origine.quando : '', chat: testo(d.origine.chat, 120), cerca: testo(d.origine.cerca, 120) } : null,
+    origineChiesto: dataBuona(d.origine_chiesto) ? d.origine_chiesto : '',
+    pausa: oggetto(d.pausa) && dataBuona(d.pausa.dal) ? d.pausa.dal : '',
+    priorita: intero(d.priorita, 3) || 2, blocca: testo(d.blocca, 300), cambia: testo(d.cambia, 300),
+    breve: oggetto(d.breve) && !breveVecchio(id, d) && (testo(d.breve.cose, 400) || Array.isArray(d.breve.punti)) ? { cose: testo(d.breve.cose, 400), punti: Array.isArray(d.breve.punti) ? d.breve.punti.slice(0, 6).map(x => testo(x, 300)).filter(Boolean) : [], silenzio: testo(d.breve.silenzio, 240), copia: testo(d.breve.copia, 1500) } : null,
+    passi: Array.isArray(d.passi) ? d.passi.slice(0, 15).map(x => testo(x, 400)).filter(Boolean) : [],
+  };
+}
+function pulisciRiga(c) {
+  if (!oggetto(c) || typeof c.k !== 'string' || !c.k || c.k.length > 400 || !(c.tipo in URGENZA)) return null;
+  return { k: c.k, tipo: c.tipo, titolo: testo(c.titolo, 200) || '(senza titolo)', testo: testo(c.testo, 1200), progetto: testo(c.progetto, 80) || 'Altro', chat: testo(c.chat, 80), link: linkBuono(c.link), quando: dataBuona(c.quando) ? c.quando : '' };
+}
+function pulisciQuadro(v) {
+  if (!oggetto(v)) return null;
+  const righe = x => (Array.isArray(x) ? x.slice(0, 200).map(pulisciRiga).filter(Boolean) : []);
+  const lavorano = Array.isArray(v.lavorano) ? v.lavorano.slice(0, 40).filter(oggetto).map(x => ({ titolo: testo(x.titolo, 200) || '(senza titolo)', link: linkBuono(x.link), progetto: testo(x.progetto, 80) })) : [];
+  return { aggiornato: dataBuona(v.aggiornato) ? v.aggiornato : '', cose: [...righe(v.cose), ...righe(v.perse)], lavorano };
+}
+const mappaDate = v => (oggetto(v) ? Object.fromEntries(Object.entries(v).filter(([k, d]) => typeof k === 'string' && k.length <= 400 && dataBuona(d))) : {});
+const pulisciMemoria = v => (oggetto(v) ? { ...v, fatte: mappaDate(v.fatte), dopo: mappaDate(v.dopo), tolte: mappaDate(v.tolte) } : { fatte: {}, dopo: {}, tolte: {}, fissate: [] });
+const fatta = (m, k) => !!m.fatte[k] && !(m.tolte[k] && Date.parse(m.tolte[k]) >= Date.parse(m.fatte[k]));
+const rimandata = (m, k, ora) => !!m.dopo[k] && !m.tolte[k] && Date.parse(m.dopo[k]) > ora;
+
+// Colore di ogni progetto: la stessa regola della colonna «Sessioni» (colore() in sessioni/hooks/register.tsx).
+const norma = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+// Ogni progetto un colore suo, senza doppioni (Mario 04/12: tre arancioni uguali confondevano). I primi quattro sono
+// quelli della colonna; gli altri progetti nuovi prendono un colore libero dalla riserva.
+const TINTE = { verde: '#2fa86a', giallo: '#e2a900', blu: '#3b7be0', marrone: '#a0714b', viola: '#8b5cf6', arancio: '#f07a1a', rosso: '#e0483e', rosa: '#e85d9e', acqua: '#14a8a0', ciano: '#3fb6e8', oliva: '#8a9a2b', grigio: '#8a9590', nero: '#55605b' };
+const COLORI = { rvc: 'verde', prontiintavola: 'giallo', disneylandparisguida: 'blu', jonaordini: 'marrone', bds: 'viola', parigiintasca: 'arancio', spasensorial: 'rosa', edilcannas: 'rosso', strumenticlaude: 'acqua' };
+const ALTRI_COLORI = ['ciano', 'oliva', 'grigio'];
+function colore(progetto) {
+  const n = norma(progetto);
+  if (COLORI[n]) return TINTE[COLORI[n]];
+  if (!n || progetto === 'Altro') return TINTE.nero;
+  let h = 0;
+  for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return TINTE[ALTRI_COLORI[h % ALTRI_COLORI.length]];
+}
+const NOMI = { 'strumenti-claude': 'Strumenti' };
+const nome = p => NOMI[p] || p;
+
+// Testo delle schede: paragrafi, elenchi («• », «- », «1. »), **grassetto**, ==evidenziato==, `codice` e link https, sempre con textContent.
+const incolla = t => t.replace(/(\p{Extended_Pictographic}\uFE0F?) (?=\S)/gu, '$1\u00a0'); // un'emoji non resta da sola a fine riga
+const nudo = t => t.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/==([^=]+)==/g, '$1'); // lo stesso testo senza segni
+function inline(dove, riga) {
+  for (const pezzo of incolla(riga).split(/(\*\*[^*]+\*\*|==[^=]+==|`[^`]+`|https:\/\/[^\s<>«»()]+[^\s<>«»().,;:!?])/)) {
+    if (!pezzo) continue;
+    if (pezzo.startsWith('**') && pezzo.endsWith('**') && pezzo.length > 4) dove.append(nodo('strong', '', pezzo.slice(2, -2)));
+    else if (pezzo.startsWith('==') && pezzo.endsWith('==') && pezzo.length > 4) dove.append(nodo('mark', '', pezzo.slice(2, -2)));
+    else if (/^https:\/\/\S+$/.test(pezzo)) dove.append(collegamento(pezzo.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''), pezzo));
+    else if (pezzo.startsWith('`') && pezzo.endsWith('`') && pezzo.length > 2) dove.append(nodo('code', '', pezzo.slice(1, -1)));
+    else dove.append(document.createTextNode(pezzo));
+  }
+}
+function formatta(testo, classe) {
+  const box = nodo('div', 'lungo' + (classe ? ' ' + classe : ''));
+  for (const blocco of testo.split(/\n\s*\n/)) {
+    const righe = blocco.split('\n').map(x => x.trim()).filter(Boolean);
+    if (!righe.length) continue;
+    const elenco = righe.every(x => /^([•\-–]|\d{1,2}[.)])\s+/.test(x)) || (righe.length > 1 && righe.slice(1).every(x => /^([•\-–]|\d{1,2}[.)])\s+/.test(x)));
+    if (elenco) {
+      const testa = /^([•\-–]|\d{1,2}[.)])\s+/.test(righe[0]) ? null : righe.shift();
+      if (testa) { const p = nodo('p'); inline(p, testa); box.append(p); }
+      const ol = /^\d/.test(righe[0]) ? nodo('ol') : nodo('ul');
+      for (const x of righe) { const li = nodo('li'); inline(li, x.replace(/^([•\-–]|\d{1,2}[.)])\s+/, '')); ol.append(li); }
+      box.append(ol);
+    } else { const p = nodo('p'); righe.forEach((x, i) => { if (i) p.append(nodo('br')); inline(p, x); }); box.append(p); }
+  }
+  return box;
+}
+
+// 25/12 (Mario: «non un testo di un libro tutto appiccicato, voglio diviso bene»): una scheda si legge a pezzi. Se la chat
+// ha scritto la parte `breve` si usa quella; se no il racconto si divide qui, senza cambiare una parola: per le etichette
+// che le chat scrivono già («Perché adesso: …»), per i passi «1) … 2) …» e ogni due frasi.
+const ETICHETTE = [[/^(?:che cos'è|cos'è|di cosa parliamo)$/i, '📌 Di cosa parliamo'], [/^perché (?:adesso|te lo chiedo|serve)$/i, '⏰ Perché adesso'],
+  [/^(?:com'era|prima|il difetto|il problema)$/i, '⚠️ Il problema'], [/^(?:come ci siamo arrivati|cosa è successo)$/i, '🧭 Come ci siamo arrivati'],
+  [/^(?:com'è adesso|cosa ho fatto[^:]*|la strada che consiglio|cosa cambia|cosa vuol dire)$/i, '']];
+function arieggia(par) {
+  const passi = par.split(/\s(?=\d{1,2}\)\s)/);
+  const primo = passi.findIndex(x => /^1\)\s/.test(x));
+  if (primo >= 0 && passi.length - primo >= 2 && passi.slice(primo).every((x, i) => x.startsWith((i + 1) + ')'))) return [passi.slice(0, primo).join(' '), passi.slice(primo).join('\n')].filter(Boolean);
+  if (par.length < 240 || par.includes('\n')) return [par];
+  const righe = []; let ora = '', frasi = 0;
+  for (const f of par.replace(/([.!?][»)]?)\s+(?=[A-ZÀÈÉÌÒÙ«])/g, '$1\u0000').split('\u0000')) {
+    ora += (ora ? ' ' : '') + f; frasi++;
+    const aperto = (ora.match(/\*\*/g) || []).length % 2 || (ora.match(/==/g) || []).length % 2 || (ora.match(/«/g) || []).length > (ora.match(/»/g) || []).length;
+    if (!aperto && (frasi >= 2 || ora.length > 180)) { righe.push(ora); ora = ''; frasi = 0; }
+  }
+  if (ora) righe.push(ora);
+  return righe;
+}
+function dividi(contesto) {
+  const pezzi = []; let silenzio = '';
+  for (const par of contesto.split(/\n\s*\n|\n(?=[A-ZÈ][^\n:.]{3,40}:\s)/).map(x => x.trim()).filter(Boolean)) {
+    const m = /^([A-ZÈ][^\n:.]{3,60}):\s+([\s\S]+)$/.exec(par);
+    if (m && /^se non rispondi$/i.test(m[1])) { silenzio = m[2]; continue; }
+    const e = m && ETICHETTE.find(([re]) => re.test(m[1]));
+    if (e) pezzi.push({ tit: e[1] || '👀 ' + m[1], righe: arieggia(m[2][0].toUpperCase() + m[2].slice(1)) });
+    else if (pezzi.length) pezzi[pezzi.length - 1].righe.push(...arieggia(par));
+    else pezzi.push({ tit: '📌 Di cosa parliamo', righe: arieggia(par) });
+  }
+  return { pezzi, silenzio };
+}
+
+// ── stato della pagina ──
+const stato = {
+  schede: [], schedeLette: false, quadro: null, mem: pulisciMemoria(null), registro: [],
+  aperte: new Set(), racconti: new Set(), bozze: new Map(), invii: new Map(), avvisi: new Map(), // invii: id → esito mentre salva/manda (tasti fermi); avvisi: id → richiamo (tasti attivi)
+  saltate: new Set(), errore: '', daRidisegnare: false, accetto: null,
+  obiettivi: new Map(), modifica: '', bozzaOb: '', idee: [], trova: '', ideeAperte: false, // versione 9 (docs/PIANO-DOMANDE.md)
+};
+// ── versione 9: obiettivo della settimana, idee, cerca ──
+const chiaveOb = p => p.replace(/[^A-Za-z0-9_\-~:@+]/g, '_').slice(0, 200) || 'altro';
+const STATI_IDEA = ['nuova', 'scelta', 'scartata'];
+function pulisciIdea(id, d) {
+  if (!oggetto(d) || !testo(d.testo, 1000) || !/^[A-Za-z0-9_\-~:@+]{1,200}$/.test(id)) return null;
+  return { id, testo: testo(d.testo, 1000), progetto: testo(d.progetto, 80), nata: dataBuona(d.nata) ? d.nata : '', aggiornata: dataBuona(d.aggiornata) ? d.aggiornata : '', stato: STATI_IDEA.includes(d.stato) ? d.stato : 'nuova', da: d.da === 'chat' ? 'chat' : 'pagina' };
+}
+const piega = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const indice = new WeakMap();
+function testoDi(s) {
+  let t = indice.get(s);
+  if (t === undefined) {
+    const r = s.risposta;
+    t = piega([s.id, s.progetto, nome(s.progetto), s.titolo, s.contesto, nudo([s.domanda, ...s.passi, ...(s.breve ? [s.breve.cose, ...s.breve.punti, s.breve.copia] : [])].join('\n')), s.blocca, s.cambia, s.superata, s.verifica,
+      ...s.scelte.map(c => c.testo + ' ' + c.dettaglio), r ? r.sceltaTesto + ' ' + r.testo : '', s.origine ? s.origine.testo : '', s.chat.titolo].join('\n'));
+    indice.set(s, t);
+  }
+  return t;
+}
+const parole = () => piega(stato.trova).split(/\s+/).filter(Boolean);
+// 24/12 (Mario: «ogni domanda un numero e la ricerca per numero»): il numero è la parte dopo «--» dell'id (B415, C547,
+// D8…); per le schede col codice lungo vale il numero della Bacheca vecchia, se c'è. Senza numero: niente bollino.
+const numeroDi = s => { const c = s.id.split('--')[1] || ''; return /^[A-Z]{1,3}\d{1,4}(-\d{1,2})?$/.test(c) ? c : (s.fonte && /^[A-Z]{1,3}\d{1,4}$/.test(s.fonte.bacheca) ? s.fonte.bacheca : ''); };
+// Cerca un numero: «415», «b415» o «B415-2». Con le sole cifre vale ogni lettera (B415, C415).
+const comeNumero = q => { const m = /^([a-z]{0,3})(\d{1,4})(-\d{1,2})?$/i.exec(q.trim()); return m ? { lettere: m[1].toUpperCase(), cifre: m[2], resto: m[3] || '' } : null; };
+const numeroGiusto = (s, n) => { const c = numeroDi(s); const m = /^([A-Z]{1,3})(\d{1,4})(-\d{1,2})?$/.exec(c); return !!m && m[2] === n.cifre && (!n.lettere || m[1] === n.lettere) && (!n.resto || (m[3] || '') === n.resto); };
+const trovata = (t, ws) => ws.every(w => t.includes(w));
+const NOME_STATO = { aperta: 'da rispondere', verifica: 'da verificare', sospesa: 'in sospeso', risposta: 'risposta data', chiusa: 'chiusa', superata: 'superata' };
+const RANGO = { aperta: 0, verifica: 1, sospesa: 2, risposta: 3, chiusa: 4, superata: 5 };
+let scelte = { vista: 'aperte', progetto: '', tipo: '', prio: '', ordine: 'importanza' };
+try {
+  const s = JSON.parse(localStorage.getItem(SCELTE) || 'null');
+  if (oggetto(s)) {
+    if (['aperte', 'verifica', 'sospese', 'risposte'].includes(s.vista)) scelte.vista = s.vista;
+    if (typeof s.progetto === 'string' && s.progetto.length <= 80) scelte.progetto = s.progetto;
+    // 24/12: il filtro «tipo» non ha più un bottone visibile: non si ricarica, sennò filtra di nascosto.
+    if (['', '1', '2', '3'].includes(s.prio)) scelte.prio = s.prio;
+    if (['importanza', 'numero', 'vecchie', 'nuove'].includes(s.ordine)) scelte.ordine = s.ordine;
+  }
+} catch (e) { /* senza memoria del browser: scelte di sempre */ }
+function scegli(cambio) {
+  scelte = { ...scelte, ...cambio };
+  try { localStorage.setItem(SCELTE, JSON.stringify(scelte)); } catch (e) { /* vale fino alla chiusura */ }
+  disegna(true);
+}
+const bozza = id => stato.bozze.get(id) || { scelta: 0, testo: '' };
+
+// ── disegno (solo DOM e textContent) ──
+function fa(ms, ora) {
+  const m = Math.floor((ora - ms) / MIN);
+  if (m < 1) return 'adesso';
+  if (m < 60) return m + ' min fa';
+  if (m < 1440) { const h = Math.floor(m / 60); return h + (h === 1 ? ' ora fa' : ' ore fa'); }
+  const g = Math.floor(m / 1440);
+  return g === 1 ? 'ieri' : g + ' giorni fa';
+}
+function nodo(tag, classe, scritta) {
+  const n = document.createElement(tag);
+  if (classe) n.className = classe;
+  if (scritta !== undefined) n.textContent = scritta;
+  return n;
+}
+function tasto(scritta, premuto, fai, classe) {
+  const b = nodo('button', classe || '', scritta);
+  b.type = 'button';
+  if (premuto !== null) b.setAttribute('aria-pressed', String(premuto));
+  b.addEventListener('click', fai);
+  return b;
+}
+function collegamento(scritta, href, classe) {
+  const a = nodo('a', classe || '', scritta);
+  a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  return a;
+}
+const vistaDi = s => (s.stato === 'aperta' ? 'aperte' : s.stato === 'verifica' ? 'verifica' : s.stato === 'sospesa' ? 'sospese' : s.stato === 'risposta' || s.stato === 'chiusa' ? 'risposte' : '');
+const recenteRisposta = (s, ora) => !(ora - Date.parse((s.risposta && s.risposta.quando) || s.aggiornata || s.nata) > RISPOSTE_MS);
+const ordine = vista => (a, b) => (vista === 'risposte'
+  ? ((b.risposta && b.risposta.quando) || b.aggiornata).localeCompare((a.risposta && a.risposta.quando) || a.aggiornata)
+  : a.priorita - b.priorita || URGENZA[a.tipo] - URGENZA[b.tipo] || (a.nata || '').localeCompare(b.nata || ''));
+
+const dimenticata = s => s.stato === 'risposta' && !!s.consegna && s.consegna.stato === 'fatta' && Date.now() - Date.parse(s.consegna.quando || s.aggiornata) > GIORNO;
+function esitoConsegna(s) {
+  const k = s.consegna;
+  if (s.stato === 'chiusa') return ['ok', '✅ Chiusa dalla chat' + (s.aggiornata ? ' (' + fa(Date.parse(s.aggiornata), Date.now()) + ')' : '') + ': non te la chiederà più.'];
+  if (!k) return ['attesa', '⏳ Risposta salvata: non ancora mandata alla chat.'];
+  const alle = k.quando ? ' (' + fa(Date.parse(k.quando), Date.now()) + ')' : '';
+  if (k.stato === 'fatta' && dimenticata(s)) return ['no', '⚠️ Arrivata alla chat' + (k.a ? ' «' + k.a + '»' : '') + alle + ', ma non l\'ha ancora chiusa.'];
+  if (k.stato === 'fatta') return ['ok', '📮 Arrivata alla chat' + (k.a ? ' «' + k.a + '»' : '') + alle + '. Aspetto che la chiuda.'];
+  if (k.stato === 'attesa' || k.stato === 'in-corso') return Date.now() - Date.parse(k.quando || s.aggiornata) > ORA
+    ? ['attesa', '⏳ In posta' + alle + ': la chat la legge da sola quando lavora; se è ferma, gliela porta il postino domattina alle 8:38. Non devi fare niente.']
+    : ['attesa', '📮 Salvata' + alle + ': la chat la legge da sola quando lavora; se è ferma, gliela porta il postino domattina alle 8:38.'];
+  if (k.stato === 'incerta') return ['attesa', '❔ Forse è arrivata' + alle + ': guarda nella chat prima di riprovare. ' + k.errore];
+  return ['no', '✗ Non arrivata alla chat' + alle + '. ' + k.errore];
+}
+
+function corpoScheda(s, li) {
+  const corpo = nodo('div', 'corpo');
+  if (s.stato === 'verifica' && s.verifica) corpo.append(nodo('p', 'esito attesa', '🕳 Perché è qui: ' + s.verifica));
+  if (s.stato === 'superata' && s.superata) corpo.append(nodo('p', 'esito ok', 'Superata: ' + s.superata));
+  // 25/12: dopo 7 giorni solo un promemoria; la scelta resta tua (mai il consiglio applicato da solo).
+  if (s.stato === 'aperta' && Number.isFinite(Date.parse(s.nata)) && Date.now() - Date.parse(s.nata) > ASSENSO_MS) {
+    corpo.append(nodo('p', 'attesa-assenso', '⏰ Aspetta da ' + Math.floor((Date.now() - Date.parse(s.nata)) / GIORNO) + ' giorni: la chat è ferma finché non scegli tu.'));
+  }
+  if (s.blocca) corpo.append(nodo('p', 'esito no', '🧱 Finché non rispondi: ' + s.blocca));
+  const diviso = s.breve ? null : dividi(s.contesto);
+  const pezzo = (tit, ...dentro) => { const x = nodo('section', 'pezzo'); x.append(nodo('h3', '', tit), ...dentro); corpo.append(x); return x; };
+  if (s.breve) {
+    if (s.breve.cose) pezzo('📌 Di cosa parliamo', formatta(s.breve.cose));
+    if (s.breve.punti.length) { const ul = nodo('ul', 'punti'); for (const x of s.breve.punti) { const v = nodo('li'); inline(v, x); ul.append(v); } pezzo('👀 Cosa devi sapere', ul); }
+  } else for (const z of diviso.pezzi) pezzo(z.tit, formatta(z.righe.join('\n\n')));
+  if (s.foto.length) {
+    const g = nodo('div', 'foto');
+    for (const f of s.foto) {
+      const fig = nodo('figure');
+      const a = collegamento('', f.url);
+      const img = nodo('img'); img.src = f.url; img.alt = f.didascalia || 'Foto della scheda'; img.loading = 'lazy';
+      a.append(img); fig.append(a);
+      if (f.didascalia) fig.append(nodo('figcaption', '', f.didascalia));
+      g.append(fig);
+    }
+    corpo.append(g);
+  }
+  if (s.domanda) pezzo(s.tipo === 'passo' ? '👉 Cosa ti chiedo di fare' : s.tipo === 'controllo' ? '🔎 Cosa guardare' : '❓ La domanda', formatta(s.domanda)).classList.add('chiede');
+  if (s.breve && s.breve.copia) { // un messaggio da girare o del codice da incollare: intero, con un tasto solo
+    const t = nodo('div', 'da-copiare', s.breve.copia);
+    pezzo('📋 Testo da copiare', t, tasto('📋 Copia il testo', null, async e => {
+      const b = e.currentTarget;
+      try { await navigator.clipboard.writeText(s.breve.copia); b.textContent = '✓ Copiato'; }
+      catch (x) { getSelection().selectAllChildren(t); b.textContent = 'Tieni premuto sul testo e tocca «Copia»'; }
+    }));
+  }
+  if (s.passi.length) { const ol = nodo('ol', 'passi'); for (const x of s.passi) { const v = nodo('li'); inline(v, x); ol.append(v); } pezzo('👣 Passo per passo', ol); }
+  if (s.cambia) pezzo('✨ Cosa cambia dopo', formatta(s.cambia));
+  const b = bozza(s.id);
+  const puoRispondere = s.stato === 'aperta' || s.stato === 'sospesa' || s.stato === 'verifica';
+  if (puoRispondere) {
+    if (s.scelte.length) {
+      const fs = nodo('fieldset', 'scelte');
+      fs.append(nodo('legend', '', '👇 Scegli una risposta'));
+      for (const c of s.scelte) {
+        const mia = s.consiglio.n === c.n;
+        const lab = nodo('label', 'scelta' + (mia ? ' mia' : ''));
+        const r = nodo('input'); r.type = 'radio'; r.name = 'scelta-' + s.id; r.value = String(c.n); r.checked = b.scelta === c.n;
+        r.addEventListener('change', () => stato.bozze.set(s.id, { ...bozza(s.id), scelta: c.n }));
+        const span = nodo('span');
+        if (mia) span.append(nodo('span', 'consigliata', '👍 Ti consiglio questa'));
+        span.append(nodo('b', '', incolla(nudo(c.testo))));
+        if (c.dettaglio) { const x = nodo('small'); inline(x, c.dettaglio); span.append(x); }
+        if (mia && s.consiglio.perche) { const x = nodo('small', 'perche'); x.append(nodo('b', '', 'Perché: ')); inline(x, s.consiglio.perche); span.append(x); }
+        const nr = nodo('span', 'nr', String(c.n)); nr.setAttribute('aria-hidden', 'true');
+        r.setAttribute('aria-label', c.n + '. ' + nudo(c.testo));
+        lab.append(r, nr, span);
+        fs.append(lab);
+      }
+      corpo.append(fs);
+    }
+    if (s.libera || !s.scelte.length) {
+      const idt = 'libera-' + s.id;
+      const lab = nodo('label', 'campo', s.scelte.length ? 'Oppure scrivi tu (anche insieme a una scelta)' : 'Vuoi aggiungere qualcosa? (facoltativo)');
+      lab.htmlFor = idt;
+      const ta = nodo('textarea'); ta.id = idt; ta.value = b.testo;
+      ta.addEventListener('input', () => stato.bozze.set(s.id, { ...bozza(s.id), testo: ta.value }));
+      corpo.append(lab, ta);
+    }
+    const t = nodo('div', 'tasti');
+    const occupato = stato.invii.has(s.id);
+    const principale = s.scelte.length ? 'Invia risposta' : s.tipo === 'controllo' ? 'Ho guardato: invia' : 'Fatto: invia';
+    t.append(tasto(principale, null, () => rispondi(s, 'invia'), 'forte'));
+    if (s.stato === 'verifica') t.append(tasto('Vale ancora: tienila', null, () => (cambia(s, { stato: 'aperta' }, 'La metto fra quelle da rispondere…'), spostata(s.id, '«' + s.titolo.slice(0, 60) + '» ora è in «Da rispondere».', 'aperte'))));
+    if (s.stato === 'aperta' || s.stato === 'verifica') t.append(tasto('Rispondo dopo', null, () => sospendi(s)));
+    t.append(tasto(s.stato === 'verifica' ? 'Già fatta o non serve più' : 'Non serve più', null, () => rispondi(s, 'nonserve'), 'piano'));
+    for (const x of t.querySelectorAll('button')) x.disabled = occupato;
+    corpo.append(t);
+    if (occupato) corpo.append(nodo('p', 'esito attesa', stato.invii.get(s.id)));
+    else if (stato.avvisi.has(s.id)) corpo.append(nodo('p', 'esito no', stato.avvisi.get(s.id)));
+  } else if (s.risposta) {
+    const r = s.risposta;
+    const d = nodo('div', 'data');
+    d.append(nodo('p', 'piccolo', 'La tua risposta' + (r.quando ? ', ' + fa(Date.parse(r.quando), Date.now()) : '') + (r.da === 'chat' ? ' (in chat)' : r.da === 'tutti' ? ' (con «Accetta tutti i consigli»)' : '')));
+    if (r.da === 'silenzio') d.append(nodo('p', '', '⏰ Nessuna risposta in 7 giorni: è valso il consiglio.'));
+    if (r.nonServe) d.append(nodo('p', '', 'Non serve più.'));
+    if (r.scelta) d.append(nodo('p', '', 'Scelta ' + r.scelta + (r.sceltaTesto ? ': ' + r.sceltaTesto : '')));
+    if (r.testo) d.append(formatta(r.testo));
+    if (!r.nonServe && !r.scelta && !r.testo) d.append(nodo('p', '', 'Fatto.'));
+    corpo.append(d);
+    const [classe, scritta] = stato.invii.has(s.id) ? ['attesa', stato.invii.get(s.id)] : esitoConsegna(s);
+    corpo.append(nodo('p', 'esito ' + classe, scritta));
+    const ferma = s.consegna && (s.consegna.stato === 'attesa' || s.consegna.stato === 'in-corso') && Date.now() - Date.parse(s.consegna.quando || s.aggiornata) > ORA;
+    if (s.stato === 'risposta' && !stato.invii.has(s.id) && ferma) { const t = nodo('div', 'tasti'); t.append(tasto('Copia il messaggio', null, e => copia(s, e.currentTarget), 'piano')); corpo.append(t); }
+    else if (s.stato === 'risposta' && !stato.invii.has(s.id) && (!s.consegna || s.consegna.stato === 'non-riuscita' || s.consegna.stato === 'incerta' || dimenticata(s))) {
+      const t = nodo('div', 'tasti');
+      t.append(tasto(dimenticata(s) ? 'Ricordaglielo' : 'Riprova a mandarla', null, () => manda(s), 'forte'));
+      t.append(tasto('Copia il messaggio', null, e => copia(s, e.currentTarget), 'piano'));
+      corpo.append(t);
+    }
+  }
+  // In fondo e chiuso quello che serve solo a chi vuole di più: racconto intero, messaggio d'origine, obiettivo, provenienza.
+  const silenzio = s.breve ? s.breve.silenzio : diviso.silenzio;
+  if (silenzio && puoRispondere) { const p = nodo('p', 'silenzio'); p.append(nodo('b', '', '⏸ Se non rispondi: ')); inline(p, silenzio); corpo.append(p); }
+  const piu = nodo('details', 'racconto'); piu.append(nodo('summary', '', s.breve ? '📖 Il racconto completo' : '📖 Da dove viene'));
+  if (s.breve && s.contesto) piu.append(formatta(s.contesto));
+  const orig = boxOrigine(s); if (orig) piu.append(orig);
+  const ob = stato.obiettivi.get(s.progetto);
+  if (ob && ob.testo) piu.append(nodo('p', 'ob-scheda', '🎯 Obiettivo della settimana di ' + nome(s.progetto) + ': ' + ob.testo));
+  if (s.fonte) piu.append(nodo('p', 'piccolo', 'Da dove viene: ' + [s.progetto, s.fonte.file, s.fonte.sezione, s.fonte.bacheca ? 'Bacheca ' + s.fonte.bacheca : ''].filter(Boolean).join(' › ')));
+  if (piu.childElementCount > 1) { piu.open = stato.racconti.has(s.id); piu.addEventListener('toggle', () => { if (piu.open) stato.racconti.add(s.id); else stato.racconti.delete(s.id); }); corpo.append(piu); }
+  if (s.stato === 'superata') { const t = nodo('div', 'tasti'); t.append(tasto('↺ Non è vero: riaprila', null, () => cambia(s, { stato: 'aperta', superata_perche: '' }, 'La riapro…'))); corpo.append(t); }
+  const piede = nodo('div', 'tasti');
+  if (s.chat.link) piede.append(collegamento(incolla('Apri la chat' + (s.chat.titolo ? ' «' + s.chat.titolo + '»' : '')), s.chat.link));
+  corpo.append(piede);
+  li.append(corpo);
+}
+
+function scheda(s, ora) {
+  const li = nodo('li', s.priorita === 1 && vistaDi(s) !== 'risposte' && s.stato !== 'superata' ? 'blocca' : '');
+  li.style.setProperty('--p', colore(s.progetto));
+  li.dataset.id = s.id;
+  const aperta = stato.aperte.has(s.id);
+  const testa = nodo('button', 'testa');
+  testa.type = 'button';
+  testa.setAttribute('aria-expanded', String(aperta));
+  testa.addEventListener('click', () => { if (aperta) stato.aperte.delete(s.id); else stato.aperte.add(s.id); disegna(true); });
+  const tt = nodo('span', 't');
+  const num = numeroDi(s);
+  if (num) { const n = comeNumero(stato.trova); tt.append(nodo('span', 'num' + (n && numeroGiusto(s, n) ? ' esatto' : ''), num)); }
+  tt.append(document.createTextNode(conIcona(s)));
+  testa.append(tt);
+  const meta = nodo('span', 's');
+  const prog = nodo('span', 'prog'); prog.append(nodo('span', 'pallino'), document.createTextNode(nome(s.progetto)));
+  meta.append(prog);
+  if (s.priorita === 1 && li.className === 'blocca') meta.append(nodo('span', 'bollino rosso', '🧱 blocca'));
+  if (s.chat.titolo || s.catena) meta.append(nodo('span', '', s.chat.titolo || s.catena));
+  if (s.minuti) meta.append(nodo('span', '', '⏱ ' + s.minuti + ' min'));
+  const q = Date.parse(s.nata);
+  if (s.pausa && s.stato === 'sospesa') meta.append(nodo('span', 'bollino', '⏸ progetto in pausa'));
+  if (Number.isFinite(q)) meta.append(nodo('span', s.stato === 'aperta' && ora - q > 2 * GIORNO ? 'tardi' : '', 'chiesta ' + fa(q, ora)));
+  if (s.scelte.length && s.consiglio.n && (s.stato === 'aperta' || s.stato === 'sospesa')) meta.append(nodo('span', 'bollino', 'consiglio: ' + s.consiglio.n));
+  if (stato.trova) meta.append(nodo('span', 'bollino', NOME_STATO[s.stato]));
+  else if (vistaDi(s) === 'risposte') meta.append(nodo('span', 'bollino', esitoConsegna(s)[1].split(':')[0].split('.')[0]));
+  meta.append(nodo('span', 'apri', aperta ? '▴' : '▾'));
+  testa.append(meta);
+  li.append(testa);
+  if (aperta) corpoScheda(s, li);
+  return li;
+}
+
+// Mentre scrivi in una casella non si ridisegna (perderesti il punto dove scrivi): lo si fa appena esci.
+const staScrivendo = () => { const a = document.activeElement; return !!a && ((a.tagName === 'TEXTAREA' && (el('schede').contains(a) || el('una').contains(a))) || a.id === 'ob-input'); };
+document.addEventListener('focusout', () => setTimeout(() => { if (stato.daRidisegnare && !staScrivendo()) disegna(true); }, 0));
+
+function disegna(forza) {
+  if (!forza && staScrivendo()) { stato.daRidisegnare = true; return; }
+  stato.daRidisegnare = false;
+  const ora = Date.now();
+  const tutte = stato.schede;
+  const perVista = { aperte: [], verifica: [], sospese: [], risposte: [] };
+  for (const s of tutte) { const v = vistaDi(s); if (v && (v !== 'risposte' || recenteRisposta(s, ora))) perVista[v].push(s); }
+  const decisive = perVista.aperte.filter(s => s.tipo === 'decisiva').length;
+  const attive = [...perVista.aperte, ...perVista.verifica, ...perVista.sospese];
+  const bloccano = attive.filter(s => s.priorita === 1).length;
+  el('riassunto').textContent = !stato.schedeLette ? 'Leggo…'
+    : perVista.aperte.length ? 'Le domande dei tuoi progetti, dalla più urgente.' + (decisive ? ' ' + decisive + (decisive === 1 ? ' è decisiva' : ' sono decisive') + '.' : '')
+      : 'Nessuna domanda ti aspetta.';
+  const nuoveIdee = stato.idee.filter(i => i.stato === 'nuova');
+  const lunedi = new Date(ora).getDay() === 1;
+  if (stato.schedeLette && lunedi && nuoveIdee.length) el('riassunto').textContent += ' È lunedì: ' + (nuoveIdee.length === 1 ? 'hai 1 idea' : 'hai ' + nuoveIdee.length + ' idee') + ' da scegliere (💡 in fondo).';
+  // 25/12: una risposta conta come arrivata solo se la chat l'ha ricevuta (consegna «fatta») e poi chiusa entro un giorno.
+  // Altrimenti resta qui, in cima, finché non arriva: una domanda risposta non sparisce mai senza che la chat lo sappia.
+  const ferma = s => !!s.consegna && (s.consegna.stato === 'attesa' || s.consegna.stato === 'in-corso') && ora - Date.parse(s.consegna.quando || s.aggiornata) > 2 * ORA;
+  const nonArrivate = tutte.filter(s => s.stato === 'risposta' && (!s.consegna || s.consegna.stato === 'non-riuscita' || s.consegna.stato === 'incerta' || ferma(s) || dimenticata(s)))
+    .sort((a, b) => ((a.risposta && a.risposta.quando) || '').localeCompare((b.risposta && b.risposta.quando) || ''));
+  const na = el('nonarrivate');
+  na.hidden = !stato.schedeLette || !nonArrivate.length || !!stato.trova;
+  if (!na.hidden) {
+    const lista = nodo('ul');
+    lista.append(...nonArrivate.map(s => scheda(s, ora)));
+    na.replaceChildren(nodo('h2', '', '⚠️ ' + (nonArrivate.length === 1 ? '1 risposta non è ancora arrivata alla chat' : nonArrivate.length + ' risposte non sono ancora arrivate alla chat')),
+      nodo('p', 'nota', 'Restano qui finché la chat non le riceve e le chiude: nessuna si perde. Aprine una per «Riprova a mandarla» o «Copia il messaggio».'), lista);
+  }
+  const numero = (n, scritta, classe) => { const d = nodo('div', 'numero' + (classe ? ' ' + classe : '')); d.append(nodo('b', '', String(n)), nodo('span', '', scritta)); return d; };
+  el('numeri').replaceChildren(...(stato.schedeLette ? [numero(perVista.aperte.length, 'ti aspettano'), ...(nonArrivate.length ? [numero(nonArrivate.length, 'non arrivate', 'blocca')] : []), ...(bloccano ? [numero(bloccano, 'bloccano', 'blocca')] : [])] : []));
+  graficiVeri(tutte, ora, perVista);
+  el('errore').textContent = stato.errore;
+  el('errore').hidden = !stato.errore;
+
+  el('viste').replaceChildren(
+    tasto('Da rispondere · ' + perVista.aperte.length, scelte.vista === 'aperte', () => scegli({ vista: 'aperte' })),
+    tasto('Da verificare · ' + perVista.verifica.length, scelte.vista === 'verifica', () => scegli({ vista: 'verifica' })),
+    tasto('In sospeso · ' + perVista.sospese.length, scelte.vista === 'sospese', () => scegli({ vista: 'sospese' })),
+    tasto('Risposte date · ' + perVista.risposte.length, scelte.vista === 'risposte', () => scegli({ vista: 'risposte' })),
+  );
+  const base = perVista[scelte.vista];
+  const progetti = [...new Set(base.map(s => s.progetto))].sort((a, b) => a.localeCompare(b));
+  const scelto = scelte.progetto && (attive.some(s => s.progetto === scelte.progetto) || progetti.includes(scelte.progetto) || stato.registro.some(r => r.progetto === scelte.progetto) || stato.obiettivi.has(scelte.progetto)) ? scelte.progetto : '';
+  const delProgetto = s => !scelto || s.progetto === scelto;
+  const delTipo = () => true; // 24/12: niente filtri invisibili (Mario: «non vedo tantissime domande»)
+  // La barra dei progetti: per ognuno quante aspettano (pieno), da verificare (righe), in sospeso (chiaro); tocca per filtrare.
+  const nomi = [...new Set([...attive.map(s => s.progetto), ...stato.registro.map(r => r.progetto), ...stato.obiettivi.keys()].filter(Boolean))];
+  const conti = nomi.map(p => { const m = attive.filter(s => s.progetto === p); return { p, a: m.filter(s => s.stato === 'aperta').length, v: m.filter(s => s.stato === 'verifica').length, z: m.filter(s => s.stato === 'sospesa').length, b: m.filter(s => s.priorita === 1).length, n: m.length }; })
+    .sort((x, y) => y.b - x.b || y.a - x.a || y.n - x.n);
+  const massimo = Math.max(1, ...conti.map(c => c.n));
+  const barra = el('barra');
+  barra.hidden = !conti.length;
+  barra.replaceChildren(...conti.map(c => {
+    const b = tasto('', scelte.progetto === c.p, () => scegli({ progetto: scelte.progetto === c.p ? '' : c.p }), 'riga');
+    b.style.setProperty('--p', colore(c.p));
+    b.setAttribute('aria-label', nome(c.p) + ': ' + c.a + ' da rispondere, ' + c.v + ' da verificare, ' + c.z + ' in sospeso' + (c.b ? ', ' + c.b + ' bloccano' : ''));
+    const n = nodo('span', 'nome'); n.append(nodo('span', 'pallino'), document.createTextNode(nome(c.p)));
+    const pista = nodo('span', 'pista');
+    for (const [k, q] of [['a', c.a], ['v', c.v], ['z', c.z]]) if (q) { const i = nodo('i', k); i.style.width = (q / massimo * 100) + '%'; pista.append(i); }
+    const quanti = nodo('span', 'quanti', String(c.n));
+    if (c.b) quanti.append(nodo('em', '', '🧱 ' + c.b));
+    b.append(n, pista, quanti);
+    const blocco = nodo('div', 'progetto');
+    blocco.style.setProperty('--p', colore(c.p));
+    blocco.append(b);
+    return blocco;
+  }), (() => { const l = nodo('div', 'leggenda'); for (const [k, s] of [['', 'da rispondere'], ['v', 'da verificare'], ['z', 'in sospeso']]) { const x = nodo('span'); x.append(nodo('i', k), document.createTextNode(s)); l.append(x); } l.append(nodo('span', '', 'Tocca un progetto per vedere solo le sue.')); return l; })());
+  const perT = base.filter(delProgetto);
+  const elT = el('tipi');
+  elT.replaceChildren(...TIPI.filter(([t]) => perT.some(s => s.tipo === t) || scelte.tipo === t)
+    .map(([t, i, nome]) => tasto(i + ' ' + nome + ' · ' + perT.filter(s => s.tipo === t).length, scelte.tipo === t, () => scegli({ tipo: scelte.tipo === t ? '' : t }))));
+  elT.hidden = (elT.childElementCount < 2 && !scelte.tipo) || !!stato.trova;
+  el('viste').hidden = !!stato.trova;
+
+  // «Le 5 di oggi»: quelle che sbloccano di più (🧱, poi 🛑, poi con un consiglio pronto, poi le più vecchie).
+  const peso = s => (s.priorita === 1 ? 0 : 10) + (s.tipo === 'decisiva' ? 0 : 3) + (s.consiglio.n ? 0 : 1);
+  const cinque = perVista.aperte.slice().sort((a, b) => peso(a) - peso(b) || (a.nata || '').localeCompare(b.nata || '')).slice(0, 5);
+  const oggi = el('oggi');
+  oggi.hidden = cinque.length < 2 || !!stato.trova;
+  oggi.replaceChildren(nodo('h2', '', 'Le 5 di oggi'), ...cinque.map((s, i) => {
+    const b = tasto('', null, () => vaiA(s));
+    b.removeAttribute('aria-pressed');
+    const tt = nodo('span', 'tt'); const pal = nodo('span', 'pallino'); pal.style.setProperty('--p', colore(s.progetto));
+    tt.append(pal, nodo('span', '', (s.priorita === 1 ? '🧱 ' : '') + conIcona(s)));
+    b.append(nodo('span', 'n', String(i + 1)), tt, nodo('span', 'dx', nome(s.progetto)));
+    return b;
+  }));
+  // 24/12 · Una domanda alla volta: la più importante (🧱, poi 🛑, poi col consiglio, poi la più vecchia), già aperta.
+  // 24/12 (Mario: «fammi scegliere prima il progetto, coi filtri per priorità, numero, stato»): chips dei progetti,
+  // tre menu (stato, priorità, ordine); la domanda di adesso e la lista sotto seguono la scelta.
+  const delPrio = s => !scelte.prio || String(s.priorita) === scelte.prio;
+  const cifre = s => { const m = /(\d+)/.exec(numeroDi(s)); return m ? Number(m[1]) : 1e9; };
+  const ORD = { importanza: (a, b) => peso(a) - peso(b) || (a.nata || '').localeCompare(b.nata || ''), numero: (a, b) => cifre(a) - cifre(b) || numeroDi(a).localeCompare(numeroDi(b)),
+    vecchie: (a, b) => (a.nata || '').localeCompare(b.nata || ''), nuove: (a, b) => (b.nata || '').localeCompare(a.nata || '') };
+  const filtrate = base.filter(s => delProgetto(s) && delTipo(s) && delPrio(s)).sort(scelte.vista === 'risposte' && scelte.ordine === 'importanza' ? ordine('risposte') : ORD[scelte.ordine]);
+  const perProgetto = new Map();
+  for (const s of base.filter(delPrio)) perProgetto.set(s.progetto, (perProgetto.get(s.progetto) || 0) + 1);
+  const chip = (p, n) => { const b = tasto('', (p || '') === (scelto || ''), () => scegli({ progetto: p }), ''); if (p) { b.style.setProperty('--p', colore(p)); b.append(nodo('span', 'pallino')); } b.append(document.createTextNode(p ? nome(p) : 'Tutti i progetti'), nodo('span', 'n', String(n))); return b; };
+  el('chips').replaceChildren(chip('', [...perProgetto.values()].reduce((x, y) => x + y, 0)), ...[...perProgetto].sort((a, b) => b[1] - a[1] || nome(a[0]).localeCompare(nome(b[0]))).map(([p, n]) => chip(p, n)));
+  const menu = (id, voci, val, chiave) => { const sel = el(id); const firma = JSON.stringify(voci); if (sel.dataset.firma !== firma) { sel.replaceChildren(...voci.map(([v, t]) => { const o = nodo('option', '', t); o.value = v; return o; })); sel.dataset.firma = firma; sel.onchange = () => scegli({ [chiave]: sel.value }); } sel.value = val; };
+  menu('f-stato', [['aperte', 'Da rispondere · ' + perVista.aperte.length], ['verifica', 'Da verificare · ' + perVista.verifica.length], ['sospese', 'In sospeso · ' + perVista.sospese.length], ['risposte', 'Risposte date · ' + perVista.risposte.length]], scelte.vista, 'vista');
+  menu('f-prio', [['', 'Tutte'], ['1', '🧱 Bloccano'], ['2', 'Normali'], ['3', 'Poco urgenti']], scelte.prio, 'prio');
+  menu('f-ordine', [['importanza', 'Più importanti prima'], ['numero', 'Per numero'], ['vecchie', 'Più vecchie prima'], ['nuove', 'Più nuove prima']], scelte.ordine, 'ordine');
+  el('scegli').hidden = !stato.schedeLette || !!stato.trova;
+  const fila = scelte.vista === 'risposte' ? [] : filtrate;
+  const restano = fila.filter(s => !stato.saltate.has(s.id));
+  const ora1 = restano[0] || fila[0];
+  const una = el('una');
+  una.hidden = !stato.schedeLette || !!stato.trova;
+  if (!una.hidden) {
+    if (!ora1) una.replaceChildren(nodo('p', 'fine', scelte.vista === 'risposte' ? '' : 'Niente qui con questi filtri. 🎉'));
+    else {
+      const testa1 = nodo('div', 'una-testa');
+      testa1.append(nodo('b', '', 'Domanda ' + (fila.indexOf(ora1) + 1) + ' di ' + fila.length + (scelto ? ' · ' + nome(scelto) : '')), nodo('span', 'nota', 'Rispondi, e arriva la prossima.'));
+      if (fila.length > 1) testa1.append(tasto('Salta →', null, () => { stato.saltate.add(ora1.id); if (fila.every(s => stato.saltate.has(s.id))) stato.saltate.clear(); disegna(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 'piano'));
+      const li = nodo('li', ora1.priorita === 1 ? 'blocca' : '');
+      li.style.setProperty('--p', colore(ora1.progetto));
+      const tt1 = nodo('span', 't');
+      const n1 = numeroDi(ora1);
+      if (n1) tt1.append(nodo('span', 'num', n1));
+      tt1.append(document.createTextNode(conIcona(ora1)));
+      const m1 = nodo('span', 's');
+      const pr1 = nodo('span', 'prog'); pr1.append(nodo('span', 'pallino'), document.createTextNode(nome(ora1.progetto)));
+      m1.append(pr1);
+      if (ora1.minuti) m1.append(nodo('span', '', '⏱ ' + ora1.minuti + ' min'));
+      li.append(tt1, m1);
+      corpoScheda(ora1, li);
+      una.replaceChildren(testa1, li);
+    }
+  }
+  el('tutte-tit').textContent = (scelte.vista === 'risposte' ? '📋 Risposte date' : '📋 Le altre') + ' · ' + Math.max(0, filtrate.length - (ora1 && fila.includes(ora1) ? 1 : 0));
+  // 25/12 (Mario: «tieni chiusa la tendina»): «Le altre» resta chiusa; si apre da sola solo cercando.
+  // «Accetta tutti i consigli» del progetto scelto (non le 🛑, che decidi una per una).
+  const acc = el('accetta');
+  const daAccettare = scelto ? perVista.aperte.concat(perVista.sospese).filter(s => s.progetto === scelto && s.tipo !== 'decisiva' && s.consiglio.n && s.scelte.some(c => c.n === s.consiglio.n) && !stato.invii.has(s.id)) : [];
+  if (stato.accetto) {
+    const sec = Math.max(0, Math.ceil((stato.accetto.quando - Date.now()) / 1000));
+    acc.hidden = false;
+    acc.replaceChildren(nodo('p', '', 'Rispondo col consiglio a ' + stato.accetto.lista.length + ' domande di ' + nome(stato.accetto.progetto) + ' fra '), nodo('span', 'conto', sec + ' s'), tasto('Annulla', null, annullaAccetta, 'forte'));
+  } else {
+    acc.hidden = daAccettare.length < 2 || !!stato.trova;
+    acc.replaceChildren(nodo('p', '', daAccettare.length + ' domande di ' + nome(scelto) + ' hanno un consiglio pronto (le 🛑 no: quelle una per una).'), tasto('✓ Accetta tutti i consigli', null, () => accetta(scelto, daAccettare), 'forte'));
+  }
+  // Una scheda che lascia la vista dice dove è andata (Mario 04/12: «ho perso la domanda»).
+  const sp = el('spostata'), av = stato.spostata;
+  sp.hidden = !av || Date.now() > av.fino;
+  if (!sp.hidden) sp.replaceChildren(nodo('p', '', av.testo), tasto('Vedila', null, () => { const id = av.id; stato.spostata = null; scelte = { ...scelte, vista: av.vista, progetto: '', tipo: '' }; if (id) stato.aperte.add(id); disegna(true); const n = id && [...el('schede').children].find(li => li.dataset.id === id); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 'forte'));
+  // Pagella dei consigli.
+  const conConsiglio = tutte.filter(s => s.risposta && s.consiglio.n && (s.stato === 'risposta' || s.stato === 'chiusa') && s.risposta.da !== 'silenzio');
+  const perProg = [...new Set(conConsiglio.map(s => s.progetto))].map(p => { const m = conConsiglio.filter(s => s.progetto === p); return { p, n: m.length, si: m.filter(s => s.risposta.scelta === s.consiglio.n).length }; }).sort((a, b) => b.n - a.n);
+  el('pagella').replaceChildren(...(perProg.length ? perProg.flatMap(x => {
+    const nm = nodo('span', 'prog'); const pal = nodo('span', 'pallino'); pal.style.setProperty('--p', colore(x.p)); nm.append(pal, document.createTextNode(' ' + nome(x.p)));
+    return [nm, nodo('span', 'q', x.si + ' su ' + x.n), nodo('span', 'q', Math.round(x.si / x.n * 100) + '%')];
+  }) : [nodo('span', 'nota', 'Ancora nessuna risposta a una domanda col consiglio.')]));
+  // 25/12 (C16-b; Mario 21/12: «scelgo solo io», il silenzio non è un sì): niente più risposta automatica dopo 7 giorni.
+
+  // Cerca: in TUTTE le schede (anche risposte vecchie, chiuse e superate), il progetto scelto resta valido.
+  const ws = parole();
+  if (ws.length) el('tutte').open = true; // cercando, la lista si apre da sola
+  // 09/12 (Mario: «cerco B290 e non la trovo»): se nel progetto scelto non c'è niente, si cerca in tutti e lo si dice.
+  const nelScelto = ws.length && scelto ? tutte.filter(s => delProgetto(s) && trovata(testoDi(s), ws)).length : 0;
+  const ovunque = !!(ws.length && scelto && !nelScelto);
+  const qNum = ws.length ? comeNumero(stato.trova) : null;
+  const esatti = qNum ? tutte.filter(s => numeroGiusto(s, qNum)) : [];
+  const lista = ws.length
+    ? [...esatti.sort((a, b) => nome(a.progetto).localeCompare(nome(b.progetto)) || RANGO[a.stato] - RANGO[b.stato]),
+      ...tutte.filter(s => !esatti.includes(s) && (ovunque || delProgetto(s)) && trovata(testoDi(s), ws)).sort((a, b) => RANGO[a.stato] - RANGO[b.stato] || (b.aggiornata || b.nata || '').localeCompare(a.aggiornata || a.nata || ''))].slice(0, 200)
+    : filtrate.filter(s => s !== ora1);
+  el('schede').replaceChildren(...lista.map(s => scheda(s, ora)));
+  const ideeTrovate = ws.length ? stato.idee.filter(i => (!scelto || i.progetto === scelto) && trovata(piega(i.testo + ' ' + i.progetto + ' ' + nome(i.progetto)), ws)).length : 0;
+  const esCerca = el('cerca-esito');
+  esCerca.hidden = !ws.length;
+  esCerca.textContent = !ws.length ? '' : (esatti.length ? '🔢 ' + (esatti.length === 1 ? 'La scheda numero ' + numeroDi(esatti[0]) + ' (' + nome(esatti[0].progetto) + ') è la prima'
+      : esatti.length + ' schede col numero ' + stato.trova.trim().toUpperCase() + ', in cima: ' + [...new Set(esatti.map(s => nome(s.progetto)))].join(', ')) + '. Sotto: ' : '') + (lista.length ? (lista.length === 1 ? '1 scheda' : lista.length + ' schede') + ' con «' + stato.trova.trim() + '»' : 'Nessuna scheda con «' + stato.trova.trim() + '»')
+    + (ovunque ? (lista.length ? ': in ' + nome(scelto) + ' niente, queste sono degli altri progetti' : ', in nessun progetto') : scelto ? ', solo in ' + nome(scelto) : ', in tutte: anche risposte vecchie e superate') + (ideeTrovate ? ' · ' + ideeTrovate + (ideeTrovate === 1 ? ' idea' : ' idee') + ' in «💡 Idee»' : '') + '. Esc per tornare.';
+  const vuoto = el('vuoto');
+  vuoto.hidden = lista.length > 0 || !stato.schedeLette || ws.length > 0;
+  vuoto.textContent = base.length ? 'Niente con questi filtri.'
+    : scelte.vista === 'aperte' ? (tutte.length ? 'Niente ti aspetta. 🎉' : 'Qui compaiono le domande delle tue chat, una scheda per domanda, spiegata da capo.')
+      : scelte.vista === 'verifica' ? 'Niente da verificare.' : scelte.vista === 'sospese' ? 'Niente in sospeso. «Rispondo dopo» mette qui una scheda.' : 'Nessuna risposta negli ultimi 30 giorni.';
+
+  const superate = tutte.filter(s => s.stato === 'superata').sort((a, b) => a.progetto.localeCompare(b.progetto));
+  el('superate').querySelector('summary').textContent = 'Superate · ' + superate.length;
+  el('lista-superate').replaceChildren(...superate.map(s => scheda(s, ora)));
+  el('lista-registro').replaceChildren(...stato.registro.map(r => {
+    const li = nodo('li');
+    li.style.setProperty('--p', colore(r.progetto));
+    const mie = tutte.filter(s => s.progetto === r.progetto);
+    const conta = st => mie.filter(s => s.stato === st).length;
+    li.append(nodo('div', 't', r.progetto));
+    for (const f of r.fonti) li.append(nodo('div', 's', f.nome + ': ' + f.conta));
+    li.append(nodo('div', 's', 'Schede adesso: ' + conta('aperta') + ' da rispondere · ' + conta('verifica') + ' da verificare · ' + conta('sospesa') + ' in sospeso · ' + (conta('risposta') + conta('chiusa')) + ' risposte · ' + conta('superata') + ' superate'));
+    const attese = r.schede.aperte + r.schede.da_verificare + r.schede.superate;
+    const ok = mie.length >= attese;
+    li.append(nodo('div', 's ' + (ok ? '' : 'tardi'), (ok ? '✓ Ci sono tutte: ' : '⚠️ Ne mancano: ') + mie.length + ' schede su ' + attese + ' voci lette il ' + (r.letto ? new Date(r.letto).toLocaleDateString('it-IT') : '?')));
+    return li;
+  }));
+  // Altre cose dalla colonna: senza quelle delle chat che hanno già schede aperte (sono le stesse domande), tranne i permessi.
+  const conScheda = new Set(tutte.filter(s => s.stato === 'aperta' || s.stato === 'sospesa').map(s => s.chat.link).filter(Boolean));
+  const m = stato.mem;
+  // 25/12: il quadro lo scriveva il pannello, che non c'è più: più vecchio di 2 ore non si mostra (mai dati vecchi come veri).
+  const quadro = stato.quadro && ora - Date.parse(stato.quadro.aggiornato) < 2 * ORA ? stato.quadro : null;
+  el('altre').hidden = el('lavorano').hidden = !quadro;
+  const altre = (quadro ? quadro.cose : []).filter(c => !fatta(m, c.k) && !rimandata(m, c.k, ora) && (c.tipo === 'permesso' || !conScheda.has(c.link)))
+    .sort((a, b) => URGENZA[a.tipo] - URGENZA[b.tipo] || b.quando.localeCompare(a.quando));
+  el('altre').querySelector('summary').textContent = 'Altre cose che le chat aspettano · ' + altre.length;
+  el('lista-altre').replaceChildren(...altre.map(c => {
+    const li = nodo('li');
+    li.append(nodo('div', 't', ICONA[c.tipo] + ' ' + c.titolo));
+    const s = nodo('div', 's');
+    s.append(nodo('span', '', c.progetto));
+    if (c.link) s.append(collegamento(c.chat || 'Apri la chat', c.link));
+    if (c.quando) s.append(nodo('span', '', fa(Date.parse(c.quando), ora)));
+    li.append(s);
+    if (c.testo && c.testo !== c.titolo) li.append(nodo('p', 'lungo piccolo', c.testo));
+    const t = nodo('div', 'tasti');
+    t.append(tasto('✓ fatto', null, () => segna(c.k), 'piano'));
+    li.append(t);
+    return li;
+  }));
+  disegnaIdee(ora, ws, scelto, nomi);
+  disegnaQuanto(ora);
+  const lavorano = quadro ? quadro.lavorano : [];
+  el('lavorano').querySelector('summary').textContent = '▶ Lavorano adesso · ' + lavorano.length;
+  el('lista-lavorano').replaceChildren(...lavorano.map(x => {
+    const li = nodo('li');
+    li.append(x.link ? collegamento(x.titolo, x.link, 't') : nodo('div', 't', x.titolo));
+    if (x.progetto) li.append(nodo('div', 's', x.progetto));
+    return li;
+  }));
+}
+
+// ── 📊 grafici veri (25/12): tutto calcolato in diretta dalle schede; si ridisegnano a ogni cambio del database ──
+const tip = (() => { const t = nodo('div'); t.id = 'g-tip'; t.hidden = true; t.setAttribute('role', 'tooltip'); document.body.append(t); return t; })();
+function conTip(n, testo) {
+  n.setAttribute('aria-label', testo);
+  const mostra = e => { tip.textContent = testo; tip.hidden = false; const x = Math.min(window.innerWidth - 250, (e.clientX || 0) + 12); tip.style.left = Math.max(8, x) + 'px'; tip.style.top = ((e.clientY || 0) + 14) + 'px'; };
+  n.addEventListener('pointermove', mostra); n.addEventListener('pointerenter', mostra);
+  n.addEventListener('pointerleave', () => { tip.hidden = true; });
+  return n;
+}
+function graficiVeri(tutte, ora, perVista) {
+  const sez = el('grafici');
+  sez.hidden = !stato.schedeLette || !tutte.length || !!stato.trova;
+  if (sez.hidden) return;
+  el('grafici-agg').textContent = 'Aggiornati adesso, dalle ' + tutte.length + ' schede';
+  // A. Domande per progetto: da rispondere (aperte + in sospeso), da verificare, risposte che la chat deve chiudere.
+  const conti = new Map();
+  for (const s of tutte) {
+    if (s.pausa && s.stato === 'sospesa') continue; // progetto in pausa: non aspetta nessuno
+    const k = s.stato === 'aperta' || s.stato === 'sospesa' ? 0 : s.stato === 'verifica' ? 1 : s.stato === 'risposta' ? 2 : -1;
+    if (k < 0) continue;
+    const c = conti.get(s.progetto) || [0, 0, 0]; c[k]++; conti.set(s.progetto, c);
+  }
+  const righe = [...conti].map(([p, c]) => ({ p, c, t: c[0] + c[1] + c[2] })).sort((a, b) => b.t - a.t || nome(a.p).localeCompare(nome(b.p)));
+  const max = Math.max(1, ...righe.map(r => r.t));
+  const NOMI_G = ['da rispondere', 'da verificare', 'la chat deve ancora chiudere'];
+  el('g-progetti').replaceChildren(...righe.map(r => {
+    const b = tasto('', scelte.progetto === r.p, () => { scegli({ progetto: scelte.progetto === r.p ? '' : r.p, vista: 'aperte' }); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 'g-riga');
+    const n = nodo('span', 'nome'); const pal = nodo('span', 'pallino'); pal.style.setProperty('--p', colore(r.p)); n.append(pal, document.createTextNode(nome(r.p)));
+    const barra = nodo('span', 'g-barra'); barra.setAttribute('data-allinea', 'libero'); /* pezzi di una barra sola: vicini apposta */
+    r.c.forEach((q, i) => { if (!q) return; const seg = nodo('i'); seg.style.width = (q / max * 100) + '%'; seg.style.background = 'var(--g' + (i + 1) + ')'; barra.append(conTip(seg, nome(r.p) + ': ' + q + ' ' + NOMI_G[i])); });
+    b.setAttribute('aria-label', nome(r.p) + ': ' + r.c.map((q, i) => q + ' ' + NOMI_G[i]).join(', '));
+    b.append(n, barra, nodo('span', 'n', String(r.t)));
+    return b;
+  }));
+  // B. Le tue risposte negli ultimi 14 giorni (solo le tue: mai quelle del silenzio).
+  const giorni = [];
+  const chiave = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); // il giorno dell'orologio di chi guarda (ora italiana)
+  for (let i = 13; i >= 0; i--) { const d = new Date(ora - i * GIORNO); giorni.push({ k: chiave(d), d, n: 0 }); }
+  const idx = new Map(giorni.map((g, i) => [g.k, i]));
+  for (const s of tutte) {
+    const r = s.risposta; if (!r || !r.quando || r.da === 'silenzio') continue;
+    const k = chiave(new Date(r.quando)); if (idx.has(k)) giorni[idx.get(k)].n++;
+  }
+  const tot = giorni.reduce((a, g) => a + g.n, 0), gmax = Math.max(1, ...giorni.map(g => g.n));
+  const pici = giorni.reduce((a, g, i) => (g.n > giorni[a].n ? i : a), 0);
+  el('g-giorni-tit').textContent = 'Le tue risposte, giorno per giorno · ' + tot + ' in 14 giorni';
+  const colonne = giorni.map((g, i) => {
+    const c = nodo('div', 'g-col'); const bar = nodo('i'); bar.style.height = (g.n / gmax * 100) + '%';
+    c.append(bar);
+    if (g.n && (i === pici || i === 13)) { const v = nodo('b', '', String(g.n)); v.style.bottom = 'calc(' + (g.n / gmax * 100) + '% + 2px)'; c.append(v); }
+    return conTip(c, g.d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'numeric' }) + ': ' + (g.n === 1 ? '1 risposta' : g.n + ' risposte'));
+  });
+  const et = nodo('div', 'g-giorni-et');
+  et.append(...giorni.map((g, i) => nodo('span', '', i % 2 === 1 || i === 13 ? (i === 13 ? 'oggi' : String(g.d.getDate())) : '')));
+  const box = el('g-giorni'); box.replaceChildren(...colonne); if (box.nextElementSibling && box.nextElementSibling.className === 'g-giorni-et') box.nextElementSibling.replaceWith(et); else box.after(et);
+  // C. La tabella: gli stessi numeri, per chi preferisce leggerli.
+  const tab = el('g-tabella');
+  const th = nodo('tr'); for (const x of ['Progetto', 'Da rispondere', 'Da verificare', 'La chat deve chiudere', 'Totale']) th.append(nodo('th', '', x));
+  tab.replaceChildren(th, ...righe.map(r => { const tr = nodo('tr'); tr.append(nodo('td', '', nome(r.p)), ...r.c.map(q => nodo('td', '', String(q))), nodo('td', '', String(r.t))); return tr; }));
+}
+
+// ── risposte: una scrittura alla volta ──
+let db = null;
+let coda = Promise.resolve();
+const inCoda = f => (coda = coda.then(f).catch(() => undefined));
+const adesso = () => new Date().toISOString();
+
+function messaggio(s) {
+  const r = s.risposta || {};
+  const righe = ['📮 Risposta di Mario dalla pagina «Da fare» (scheda domande/' + s.id + ')', '«' + s.titolo + '»'];
+  if (r.nonServe) righe.push('Mario dice: non serve più.');
+  if (r.scelta) righe.push('Scelta ' + r.scelta + (r.sceltaTesto ? ': ' + r.sceltaTesto : ''));
+  if (r.testo) righe.push('Parole di Mario: ' + r.testo);
+  if (!r.nonServe && !r.scelta && !r.testo) righe.push('Mario: fatto.');
+  righe.push('', 'Mario ha già risposto: non chiederglielo più, in nessun posto.');
+  righe.push('1. Fai il lavoro.');
+  righe.push('2. Togli la domanda dagli altri posti' + (s.fonte && s.fonte.file ? ': ' + s.fonte.file + ' › ' + s.fonte.sezione + (s.fonte.bacheca ? ', Bacheca ' + s.fonte.bacheca : '') : '') + ', «Aspettano te», Atlante.');
+  righe.push('3. Chiudi la scheda: ArtifactData update su ' + PAGINA + ', collection "domande", doc_id "' + s.id + '", stato "' + (r.nonServe ? 'superata' : 'chiusa') + '", aggiornata = adesso.');
+  righe.push('Se serve altro a Mario: una scheda NUOVA (docs/SCHEDA-DOMANDA.md), mai riscrivere questa.');
+  return righe.join('\n');
+}
+
+function rispondi(s, come) {
+  const b = bozza(s.id);
+  const libero = (b.testo || '').trim();
+  const scelta = s.scelte.find(c => c.n === b.scelta);
+  if (come === 'invia' && s.scelte.length && !scelta && !libero) {
+    stato.avvisi.set(s.id, 'Scegli una risposta o scrivila tu.');
+    disegna(true);
+    setTimeout(() => { stato.avvisi.delete(s.id); disegna(); }, 4000);
+    return;
+  }
+  const risposta = { scelta: come === 'invia' && scelta ? scelta.n : 0, n_pagina: true, scelta_chat: come === 'invia' && scelta ? scelta.orig : -1, scelta_testo: come === 'invia' && scelta ? nudo(scelta.testo) : '', testo: libero, non_serve: come === 'nonserve', quando: adesso(), da: 'pagina' };
+  stato.invii.set(s.id, '⏳ Salvo la risposta…');
+  disegna(true);
+  inCoda(async () => {
+    try {
+      await db.doc('domande/' + s.id).update({ stato: 'risposta', risposta, aggiornata: adesso(), consegna: { stato: 'attesa', quando: adesso(), errore: '' } });
+    } catch (e) {
+      stato.invii.delete(s.id);
+      stato.errore = 'Non sono riuscito a salvare la risposta: riprova fra poco.';
+      disegna(true);
+      return;
+    }
+    stato.bozze.delete(s.id);
+    spostata(s.id, '✓ Risposta salvata: «' + s.titolo.slice(0, 60) + '» ora è in «Risposte date».', 'risposte');
+    s.risposta = { scelta: risposta.scelta, sceltaTesto: risposta.scelta_testo, testo: risposta.testo, nonServe: risposta.non_serve, quando: risposta.quando, da: 'pagina' };
+    await consegna(s);
+  });
+}
+let spostataTic = null;
+function spostata(id, testo, vista) {
+  stato.spostata = { id, testo, vista, fino: Date.now() + 15000 };
+  clearTimeout(spostataTic);
+  spostataTic = setTimeout(() => { stato.spostata = null; disegna(); }, 15100);
+}
+const manda = s => { stato.invii.set(s.id, '⏳ La metto in posta…'); disegna(true); inCoda(() => consegna(s)); };
+
+// 25/12 (13 messaggi di fila a RVC Main, uno per scheda, dai pannelli vecchi ancora accesi): la pagina NON scrive più
+// richieste in `richieste/`. La risposta resta nella scheda («consegna: attesa»): la legge la chat da sola o la porta il
+// postino del mattino, UN messaggio per chat con tutte le sue schede.
+async function inPosta(lista, testoMessaggio) {
+  const ora = adesso();
+  void testoMessaggio;
+  try {
+    for (const s of lista) await db.doc('domande/' + s.id).update({ consegna: { stato: 'attesa', quando: ora, errore: '' } });
+  } catch (e) {
+    for (const s of lista) { try { await db.doc('domande/' + s.id).update({ consegna: { stato: 'non-riuscita', quando: ora, errore: 'Non sono riuscito a metterla in posta (rete?): «Riprova» o «Copia il messaggio».' } }); } catch (x) { /* resta com'era */ } }
+  }
+}
+const consegna = s => inPosta([s], messaggio(s)).then(() => { stato.invii.delete(s.id); disegna(true); });
+// Vai a una scheda dalle «5 di oggi».
+function vaiA(s) {
+  scelte = { ...scelte, vista: 'aperte', progetto: '', tipo: '' };
+  stato.aperte.add(s.id);
+  disegna(true);
+  const n = [...el('schede').children].find(li => li.dataset.id === s.id);
+  if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+// Risposte a più schede insieme: un messaggio solo per ogni chat (meno risvegli, meno token).
+async function rispondiInsieme(lista, da) {
+  const ora = adesso();
+  for (const s of lista) {
+    const c = s.scelte.find(x => x.n === s.consiglio.n);
+    const risposta = { scelta: c.n, n_pagina: true, scelta_chat: c.orig, scelta_testo: nudo(c.testo), testo: '', non_serve: false, quando: ora, da };
+    try { await db.doc('domande/' + s.id).update({ stato: 'risposta', risposta, aggiornata: ora, consegna: { stato: 'attesa', quando: ora, errore: '' } }); }
+    catch (e) { continue; }
+    s.stato = 'risposta';
+    s.risposta = { scelta: c.n, sceltaTesto: c.testo, testo: '', nonServe: false, quando: ora, da };
+  }
+  const gruppi = new Map();
+  for (const s of lista.filter(x => x.stato === 'risposta')) { const k = (s.catena || '') + '|' + ((s.fonte && s.fonte.repo) || s.repo || '') + '|' + s.chat.id; gruppi.set(k, [...(gruppi.get(k) || []), s]); }
+  for (const g of gruppi.values()) {
+    const testa = '✓ Mario accetta tutti i consigli di queste domande.';
+    await inPosta(g, testa + '\n\n' + g.map(messaggio).join('\n\n────────\n\n'));
+  }
+  const fatte = lista.filter(x => x.stato === 'risposta').length;
+  if (fatte) spostata('', fatte + (fatte === 1 ? ' risposta salvata: è' : ' risposte salvate: sono') + ' in «Risposte date».', 'risposte');
+  disegna(true);
+}
+let tic = null;
+function accetta(progetto, lista) {
+  if (!lista.length || stato.accetto) return;
+  stato.accetto = { progetto, lista: lista.slice(), quando: Date.now() + 10000 };
+  for (const s of lista) stato.invii.set(s.id, '⏳ Fra poco: vale il consiglio…');
+  disegna(true);
+  tic = setInterval(() => {
+    if (!stato.accetto) return;
+    if (Date.now() >= stato.accetto.quando) { const l = stato.accetto.lista; stato.accetto = null; clearInterval(tic); inCoda(async () => { await rispondiInsieme(l, 'tutti'); for (const s of l) stato.invii.delete(s.id); disegna(true); }); }
+    disegna(true);
+  }, 1000);
+}
+function annullaAccetta() {
+  if (!stato.accetto) return;
+  for (const s of stato.accetto.lista) stato.invii.delete(s.id);
+  stato.accetto = null; clearInterval(tic); disegna(true);
+}
+// Il messaggio d'origine: se è già nella scheda si mostra. La richiesta «Mostrami il messaggio originale» la portava il
+// pannello «Sessioni», tolto il 25/12: aspettava per sempre. Al suo posto il link alla chat dov'è nata la domanda.
+function boxOrigine(s) {
+  const testoVero = s.origine && s.origine.testo;
+  const altra = s.chatNata && s.chatNata.id !== s.chat.id;
+  if (!testoVero && !altra) return null;
+  const box = nodo('div', 'origine');
+  if (testoVero) box.append(nodo('p', 'piccolo', '📜 Il messaggio originale' + (s.origine.chat ? ' in «' + s.origine.chat + '»' : '') + (s.origine.quando ? ', ' + new Date(s.origine.quando).toLocaleString('it-IT', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '')), formatta(s.origine.testo));
+  if (altra) box.append(collegamento(incolla('📜 Apri la chat dov\'è nata' + (s.chatNata.titolo ? ': «' + s.chatNata.titolo + '»' : '')), 'https://claude.ai/code/' + s.chatNata.id, 'piccolo'));
+  return box;
+}
+function cambia(s, campi, scritta) {
+  stato.invii.set(s.id, '⏳ ' + scritta);
+  disegna(true);
+  inCoda(async () => {
+    try { await db.doc('domande/' + s.id).update({ ...campi, aggiornata: adesso() }); }
+    catch (e) { stato.errore = 'Non sono riuscito a salvare: riprova fra poco.'; }
+    stato.invii.delete(s.id);
+    disegna(true);
+  });
+}
+function sospendi(s) {
+  stato.invii.set(s.id, '⏳ Metto in sospeso…');
+  stato.aperte.delete(s.id);
+  disegna(true);
+  inCoda(async () => {
+    try { await db.doc('domande/' + s.id).update({ stato: 'sospesa', sospesa_il: adesso(), aggiornata: adesso() }); spostata(s.id, '«' + s.titolo.slice(0, 60) + '» ora è in «In sospeso».', 'sospese'); }
+    catch (e) { stato.errore = 'Non sono riuscito a metterla in sospeso: riprova fra poco.'; }
+    stato.invii.delete(s.id);
+    disegna(true);
+  });
+}
+// «✓ fatto» su una cosa trovata dalla colonna: va in `memoria/stato` (le stesse regole e gli stessi tetti della colonna,
+// register.tsx). L'API della pagina non ha scritture condizionate: si rilegge subito prima e si scrive solo se cambia.
+const sospese = new Set();
+function segna(k) {
+  sospese.add(k);
+  stato.mem = { ...stato.mem, fatte: { ...stato.mem.fatte, [k]: adesso() } }; // sparisce subito
+  disegna(true);
+  inCoda(async () => {
+    try {
+      const ref = db.doc('memoria/stato');
+      const snap = await ref.get();
+      const m = pulisciMemoria(snap.exists ? snap.data() : null);
+      const fatte = Object.fromEntries(Object.entries({ ...m.fatte, [k]: adesso() }).sort((a, b) => b[1].localeCompare(a[1])).slice(0, 400));
+      const tolte = { ...m.tolte }; delete tolte[k];
+      await ref.set({ ...m, fatte, tolte, agg: adesso() });
+    } catch (e) { stato.errore = 'Non sono riuscito a salvare «fatto»: riprova fra poco.'; disegna(true); }
+    sospese.delete(k);
+  });
+}
+async function copia(s, b) {
+  try { await navigator.clipboard.writeText(messaggio(s)); b.textContent = '✓ Copiato: incollalo nella chat'; }
+  catch (e) { b.textContent = 'Non riesco a copiare: apri la chat e scrivi la risposta'; }
+}
+
+// ── 🎯 obiettivo della settimana (una riga per progetto, sotto la barra) ──
+const tieniFuoco = b => { b.addEventListener('mousedown', e => e.preventDefault()); return b; }; // il clic non toglie il fuoco alla casella
+function rigaObiettivo(p, ora) {
+  const box = nodo('div', 'obiettivo');
+  const o = stato.obiettivi.get(p);
+  if (stato.modifica === p) {
+    const i = nodo('input'); i.id = 'ob-input'; i.type = 'text'; i.maxLength = 200; i.value = stato.bozzaOb; i.enterKeyHint = 'done';
+    i.placeholder = 'L\'obiettivo di questa settimana';
+    i.setAttribute('aria-label', 'Obiettivo della settimana di ' + nome(p));
+    i.addEventListener('input', () => { stato.bozzaOb = i.value; });
+    i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); salvaOb(p); } else if (e.key === 'Escape') { e.preventDefault(); annullaOb(); } });
+    box.append(i, tieniFuoco(tasto('Salva', null, () => salvaOb(p), 'forte')), tieniFuoco(tasto('Annulla', null, annullaOb, 'piano')));
+    return box;
+  }
+  const pieno = !!(o && o.testo);
+  if (pieno) box.append(nodo('span', 'ob pieno', '🎯 ' + o.testo));
+  if (pieno && o.aggiornato && ora - Date.parse(o.aggiornato) > 7 * GIORNO) box.append(nodo('span', 'tardi', 'scritto ' + fa(Date.parse(o.aggiornato), ora) + ': vale ancora?'));
+  if (!pieno && !db) return box;
+  if (db) {
+    const b = tasto(pieno ? '✏️' : '🎯 Scrivi l\'obiettivo della settimana', null, () => { stato.modifica = p; stato.bozzaOb = pieno ? o.testo : ''; disegna(true); const i = el('ob-input'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 'piano');
+    b.setAttribute('aria-label', (pieno ? 'Cambia' : 'Scrivi') + ' l\'obiettivo di ' + nome(p));
+    box.append(b);
+  }
+  return box;
+}
+function annullaOb() { stato.modifica = ''; stato.bozzaOb = ''; disegna(true); }
+function salvaOb(p) {
+  const t = stato.bozzaOb.trim().slice(0, 200);
+  const prima = stato.obiettivi.get(p);
+  stato.modifica = ''; stato.bozzaOb = '';
+  stato.obiettivi.set(p, { testo: t, aggiornato: adesso() }); // si vede subito
+  disegna(true);
+  inCoda(async () => {
+    try { await db.doc('obiettivi/' + chiaveOb(p)).set({ progetto: p, testo: t, aggiornato: adesso() }); }
+    catch (e) {
+      if (prima) stato.obiettivi.set(p, prima); else stato.obiettivi.delete(p);
+      stato.modifica = p; stato.bozzaOb = t;
+      stato.errore = 'Non sono riuscito a salvare l\'obiettivo di ' + nome(p) + ': riprova fra poco.';
+      disegna(true);
+    }
+  });
+}
+
+// ── 💡 cassetta delle idee ──
+let voce = null, inAscolto = false;
+function disegnaIdee(ora, ws, scelto, progetti) {
+  const sel = el('idea-progetto');
+  const voci = [...new Set([...progetti, ...stato.idee.map(i => i.progetto)].filter(Boolean))].sort((a, b) => nome(a).localeCompare(nome(b)));
+  const firma = voci.join('|');
+  if (sel.dataset.firma !== firma) {
+    const prima = sel.value;
+    sel.replaceChildren(nodo('option', '', 'Nessun progetto in particolare'), ...voci.map(p => { const o = nodo('option', '', nome(p)); o.value = p; return o; }));
+    sel.firstChild.value = '';
+    sel.value = voci.includes(prima) ? prima : '';
+    sel.dataset.firma = firma;
+  }
+  const filtra = i => !ws.length || ((!scelto || i.progetto === scelto) && trovata(piega(i.testo + ' ' + i.progetto + ' ' + nome(i.progetto)), ws));
+  const recenti = (a, b) => (b.aggiornata || b.nata).localeCompare(a.aggiornata || a.nata);
+  const nuove = stato.idee.filter(i => i.stato === 'nuova');
+  const vive = stato.idee.filter(i => i.stato !== 'scartata' && filtra(i)).sort((a, b) => (a.stato === 'nuova' ? 0 : 1) - (b.stato === 'nuova' ? 0 : 1) || recenti(a, b));
+  const scartate = stato.idee.filter(i => i.stato === 'scartata' && filtra(i)).sort(recenti);
+  el('idee').querySelector('summary').textContent = '💡 Idee · ' + nuove.length + (nuove.length === 1 ? ' nuova' : ' nuove') + (() => { const n = stato.idee.filter(i => i.stato === 'scelta').length; return n ? ' · ' + n + (n === 1 ? ' scelta' : ' scelte') : ''; })();
+  el('lista-idee').replaceChildren(...vive.map(i => idea(i, ora)));
+  const box = el('idee-scartate');
+  box.hidden = !scartate.length;
+  box.querySelector('summary').textContent = 'Scartate · ' + scartate.length;
+  el('lista-scartate').replaceChildren(...scartate.map(i => idea(i, ora)));
+  if (!stato.ideeAperte && stato.schedeLette && new Date(ora).getDay() === 1 && nuove.length) { stato.ideeAperte = true; el('idee').open = true; }
+  if (ws.length && (vive.length || scartate.length)) el('idee').open = true;
+  for (const b of [el('idea-salva'), el('idea-voce')]) b.disabled = !db;
+}
+function idea(i, ora) {
+  const li = nodo('li');
+  li.style.setProperty('--p', i.progetto ? colore(i.progetto) : 'var(--muto)');
+  li.append(formatta(i.testo));
+  const s = nodo('div', 's');
+  if (i.progetto) { const pr = nodo('span', 'prog'); pr.append(nodo('span', 'pallino'), document.createTextNode(nome(i.progetto))); s.append(pr); }
+  if (i.nata) s.append(nodo('span', '', (i.da === 'chat' ? 'proposta da una chat ' : 'scritta ') + fa(Date.parse(i.nata), ora)));
+  if (i.stato === 'scelta') s.append(nodo('span', 'bollino', '✓ scelta: la chat del progetto la prende'));
+  li.append(s);
+  const t = nodo('div', 'tasti');
+  const occupato = stato.invii.has('idea-' + i.id);
+  if (i.stato === 'nuova') t.append(tasto('✓ La faccio', null, () => cambiaIdea(i, 'scelta'), 'forte'), tasto('✗ Scarta', null, () => cambiaIdea(i, 'scartata'), 'piano'));
+  else t.append(tasto(i.stato === 'scelta' ? '↺ Torna fra le nuove' : '↺ Rimetti', null, () => cambiaIdea(i, 'nuova'), 'piano'));
+  for (const x of t.querySelectorAll('button')) x.disabled = occupato || !db;
+  li.append(t);
+  return li;
+}
+function cambiaIdea(i, nuovo) {
+  const prima = i.stato;
+  i.stato = nuovo; stato.invii.set('idea-' + i.id, '');
+  disegna(true);
+  inCoda(async () => {
+    try { await db.doc('idee/' + i.id).update({ stato: nuovo, aggiornata: adesso() }); }
+    catch (e) { i.stato = prima; stato.errore = 'Non sono riuscito a salvare la scelta dell\'idea: riprova fra poco.'; }
+    stato.invii.delete('idea-' + i.id);
+    disegna(true);
+  });
+}
+const avvisoIdea = t => { const p = el('idea-esito'); p.textContent = t; p.hidden = !t; };
+el('idea-salva').addEventListener('click', () => {
+  const ta = el('idea-testo');
+  const t = ta.value.trim().slice(0, 1000);
+  if (!t) { avvisoIdea('Scrivi prima l\'idea.'); ta.focus(); return; }
+  if (!db) return;
+  const b = el('idea-salva');
+  b.disabled = true; avvisoIdea('⏳ La salvo…');
+  inCoda(async () => {
+    if (inAscolto && voce) { try { await voce.stop(); } catch (e) { /* già ferma */ } }
+    const finale = ta.value.trim().slice(0, 1000) || t;
+    try {
+      await db.collection('idee').add({ testo: finale, progetto: el('idea-progetto').value, nata: adesso(), aggiornata: adesso(), stato: 'nuova', da: 'pagina' });
+      ta.value = '';
+      avvisoIdea('✓ Salvata. La trovi qui sotto; il lunedì scegli se farla.');
+    } catch (e) { avvisoIdea('✗ Non salvata (rete?): il testo è ancora qui, riprova fra poco.'); }
+    b.disabled = false;
+  });
+});
+// 🎤 Dettatura: c'è solo dove la piattaforma la dà (Chrome, app desktop); se no resta la tastiera.
+el('idea-voce').addEventListener('click', () => {
+  if (!voce) return;
+  if (inAscolto) { voce.stop().catch(() => undefined); return; }
+  avvisoIdea('');
+  voce.start().catch(e => {
+    const c = e && e.code;
+    if (c === 'not_granted' || c === 'unavailable') { el('idea-voce').hidden = true; avvisoIdea('La dettatura qui non c\'è: scrivi pure.'); }
+    else if (c !== 'stopped') avvisoIdea('La dettatura non è partita: riprova o scrivi.');
+  });
+});
+async function preparaVoce() {
+  try { voce = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('dictation') : null; } catch (e) { voce = null; }
+  if (!voce) return;
+  const b = el('idea-voce'), sento = el('idea-sento'), ta = el('idea-testo');
+  b.hidden = false;
+  voce.onPartial(({ text }) => { sento.textContent = '🎤 ' + text; sento.hidden = !text; });
+  voce.onFinal(({ text }) => { if (!text) return; const v = ta.value; ta.value = (v && !/\s$/.test(v) ? v + ' ' : v) + text.trim(); sento.hidden = true; });
+  voce.onState(({ state, reason }) => {
+    inAscolto = state === 'starting' || state === 'listening' || state === 'finishing';
+    b.setAttribute('aria-pressed', String(inAscolto));
+    b.textContent = inAscolto ? '■ Ferma' : '🎤 Dettala';
+    if (!inAscolto) sento.hidden = true;
+    if (reason === 'not_granted' || reason === 'unavailable') b.hidden = true;
+  });
+}
+
+// ── 📊 Quanto manca per chiudere (C592 di RVC, Mario 10/12; parte 2: quali funzioni, come si sbloccano) ──
+// Dati nella collezione `avanzamento`: un documento per parte (`rvc`, `concierge`, `spa`, `jona`, …), più `ponti` e
+// `traguardo`. Li scrivono le chat con ArtifactData (formato in docs/lavori-in-corso/C592-quanto-manca.md di RVC).
+// Ogni parte può avere `funzioni`: [{nome, gruppo, s, manca, prossimo, chi, scheda («B12» o «B12, B13»), pezzi}], una per funzione;
+// senza `pezzi` della parte la pagina li conta dalle funzioni, salvo `contaFunzioni: false` (es. Jona: solo il ponte, non l'app).
+// La stima la calcola la pagina: lavoro delle chat (a metà + da fare) ÷ pezzi chiusi a settimana nelle ultime 4.
+const PEZZI = [['online', 'fatto e online'], ['pronti', 'pronto, non ancora online'], ['provare', 'da provare dal vero'], ['meta', 'a metà'], ['dafare', 'da fare']];
+const STATO_MANCA = { meta: 'a metà', provare: 'da provare', dafare: 'da fare', mario: 'aspetta te' };
+const STATO_PONTE = { ok: 'funziona', provare: 'da provare', meta: 'a metà', dafare: 'da fare' };
+const STATI_F = ['online', 'pronti', 'provare', 'meta', 'dafare', 'scelta'];
+const ORDINE_F = ['scelta', 'provare', 'meta', 'dafare', 'pronti'];
+const GRUPPO_F = { scelta: 'Ferme: aspettano te', provare: 'Fatte: resta la prova dal vero', meta: 'A metà: ci lavora una chat', dafare: 'Ancora da fare', pronti: 'Pronte, non ancora online' };
+const COL_S = { online: 'var(--p)', pronti: 'color-mix(in srgb,var(--p) 55%,transparent)', provare: 'var(--ambra)', meta: 'color-mix(in srgb,var(--p) 28%,transparent)', dafare: 'var(--linea)', scelta: 'var(--rosso)' };
+const SETTIMANA = 7 * GIORNO;
+const zeroPiu = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max ? v : 0);
+const giornoBuono = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v));
+const aMezzodi = g => Date.parse(g + 'T12:00:00'); // le date senza ora si leggono come UTC: a mezzogiorno non cambiano giorno
+const idBuono = v => typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v);
+const contaPezzi = o => Object.fromEntries(PEZZI.map(([k]) => [k, zeroPiu(o[k], 5000)]));
+stato.av = { parti: [], ponti: [], traguardo: null, firma: '' };
+stato.qParte = '';
+stato.qMostra = false; // 25/12: le funzioni di un'app si vedono solo dopo aver toccato il suo anello
+stato.qChi = '';
+stato.qAperti = new Set(['scelta']); // gruppi aperti: all'inizio solo «Aspettano una tua scelta»
+try { stato.qParte = localStorage.getItem('da-fare.quanto-parte') || ''; } catch (e) { /* solo comodità */ }
+function pulisciFunzione(f) {
+  return {
+    nome: testo(f.nome, 60), gruppo: testo(f.gruppo, 40), s: STATI_F.includes(f.s) ? f.s : 'dafare',
+    manca: testo(f.manca, 200), prossimo: testo(f.prossimo, 200), chi: testo(f.chi, 40),
+    // 21/12: anche C547, M16… e l'id intero («rvc--B306»), non solo «B…».
+    schede: typeof f.scheda === 'string' ? [...new Set(f.scheda.match(/(?:\b[a-z0-9-]{1,60}--)?\b[A-Z]{1,2}\d{1,4}(?:-\d{1,2})?\b/g) || [])].slice(0, 6) : [],
+    pezzi: oggetto(f.pezzi) ? contaPezzi(f.pezzi) : null,
+  };
+}
+function pulisciParte(id, d) {
+  if (!idBuono(id) || !oggetto(d) || !testo(d.nome, 40)) return null;
+  const progetto = testo(d.progetto, 80) || testo(d.nome, 40);
+  const funzioni = Array.isArray(d.funzioni) ? d.funzioni.slice(0, 80).filter(oggetto).map(pulisciFunzione).filter(f => f.nome) : [];
+  let pezzi = oggetto(d.pezzi) ? { ...contaPezzi(d.pezzi), scelte: zeroPiu(d.pezzi.scelte, 5000) } : null;
+  if (!pezzi && funzioni.length && d.contaFunzioni !== false) { // senza conti a parte, li conta la pagina dalle funzioni (una ferma su una scelta = a metà + una scelta)
+    pezzi = { online: 0, pronti: 0, provare: 0, meta: 0, dafare: 0, scelte: 0 };
+    for (const f of funzioni) { if (f.s === 'scelta') { pezzi.meta++; pezzi.scelte++; } else pezzi[f.s]++; }
+  }
+  const daFunzioni = !oggetto(d.pezzi) && funzioni.length > 0 && d.contaFunzioni !== false;
+  return {
+    daFunzioni, pausa: oggetto(d.pausa) && dataBuona(d.pausa.dal) ? d.pausa.dal : '', // 25/12: progetto fermo finché Mario non lo riapre
+    id, nome: testo(d.nome, 40), progetto, col: typeof d.colore === 'string' && TINTE[d.colore] ? TINTE[d.colore] : colore(progetto),
+    ordine: zeroPiu(d.ordine, 99), unita: testo(d.unita, 20) || 'pezzi', fonte: testo(d.fonte, 240), nota: testo(d.nota, 400),
+    sicurezza: ['alta', 'media', 'bassa'].includes(d.sicurezza) ? d.sicurezza : '', aggiornato: dataBuona(d.aggiornato) ? d.aggiornato : '', da: testo(d.da, 60),
+    pezzi, funzioni,
+    manca: Array.isArray(d.manca) ? d.manca.slice(0, 15).filter(oggetto).map(m => ({ t: testo(m.t, 160), s: m.s in STATO_MANCA ? m.s : 'dafare' })).filter(m => m.t) : [],
+    settimane: Array.isArray(d.settimane) ? d.settimane.slice(-26).filter(x => oggetto(x) && giornoBuono(x.lun)).map(x => ({ lun: x.lun, chiusi: zeroPiu(x.chiusi, 5000) })).sort((a, b) => a.lun.localeCompare(b.lun)) : [],
+  };
+}
+function leggiAvanzamento(docs) {
+  const parti = [], dati = new Map();
+  for (const d of docs) dati.set(d.id, d.data());
+  for (const [id, v] of dati) if (id !== 'ponti' && id !== 'traguardo') { const p = pulisciParte(id, v); if (p) parti.push(p); }
+  parti.sort((a, b) => a.ordine - b.ordine || a.nome.localeCompare(b.nome));
+  const pv = dati.get('ponti');
+  const ponti = oggetto(pv) && Array.isArray(pv.elenco) ? pv.elenco.slice(0, 20).filter(x => oggetto(x) && idBuono(x.da) && idBuono(x.a) && x.da !== x.a)
+    .map(x => ({ da: x.da, a: x.a, cosa: testo(x.cosa, 160), nota: testo(x.nota, 200), s: x.s in STATO_PONTE ? x.s : 'dafare' })) : [];
+  const tv = dati.get('traguardo');
+  const traguardo = oggetto(tv) && giornoBuono(tv.data) ? { data: tv.data, testo: testo(tv.testo, 200), sintesi: testo(tv.sintesi, 400), aggiornato: dataBuona(tv.aggiornato) ? tv.aggiornato : '' } : null;
+  stato.av = { parti, ponti, traguardo, firma: '' };
+}
+function stima(p, ora) {
+  const z = p.pezzi;
+  if (!z) return null;
+  const tot = PEZZI.reduce((s, [k]) => s + z[k], 0);
+  const chat = z.meta + z.dafare;
+  const tue = z.provare - z0(z.provaChat) + z.scelte;
+  const ultime = p.settimane.slice(-4).map(x => x.chiusi);
+  const v = ultime.length ? ultime.reduce((s, x) => s + x, 0) / ultime.length : 0;
+  const giu = ultime.slice().sort((a, b) => b - a);
+  const vAlto = giu.length ? (giu[0] + (giu[1] ?? giu[0])) / 2 : 0;
+  const vBasso = giu.length >= 2 ? Math.max((giu[giu.length - 1] + giu[giu.length - 2]) / 2, v / 2) : v / 2;
+  const t = stato.av.traguardo;
+  const settFine = t ? Math.max(0, (aMezzodi(t.data) - ora) / SETTIMANA) : 0;
+  return { tot, chat, tue, fatti: z.online + z0(z.pronti) + z0(z.provare), v, vAlto, vBasso, debole: p.settimane.length < 3, settFine, serve: settFine > 0.5 ? chat / settFine : 0,
+    w: v > 0 ? chat / v : Infinity, wPresto: vAlto > 0 ? chat / vAlto : Infinity, wTardi: vBasso > 0 ? chat / vBasso : Infinity };
+}
+const z0 = n => n || 0;
+// Grafico secondario (Mario 21/12): delle cose fatte, quante sono già provate (da Mario o da Claude, Mario 22/12) e quante aspettano la prova.
+function graficoProve(z) {
+  const fatte = z0(z.online) + z0(z.provare) + z0(z.pronti);
+  if (!fatte) return null;
+  const box = nodo('span', 'q-prove');
+  const t = nodo('span', '');
+  t.append(nodo('b', '', 'Provate: ' + z0(z.online) + ' su ' + fatte), document.createTextNode(' · ' + z0(z.provare) + ' da provare' + (z.pronti ? ' · ' + z.pronti + ' da pubblicare' : '')));
+  const pista = nodo('span', 'q-mpista');
+  pista.setAttribute('role', 'img');
+  pista.setAttribute('data-allinea', 'libero'); // pezzi di una barra sola: attaccati apposta
+  pista.setAttribute('aria-label', 'Provate ' + z0(z.online) + ', da provare ' + z0(z.provare) + ', da pubblicare ' + z0(z.pronti));
+  for (const [k, q] of [['online', z0(z.online)], ['provare', z0(z.provare)], ['pronti', z0(z.pronti)]]) if (q) { const i = nodo('i'); i.style.width = (q / fatte * 100) + '%'; i.style.background = COL_S[k]; pista.append(i); }
+  box.append(t, pista);
+  return box;
+}
+const unDec = n => (n >= 10 ? String(Math.round(n)) : String(Math.round(n * 10) / 10).replace('.', ','));
+const unitaDi = (n, u) => (n === 1 ? ({ funzioni: 'funzione', pezzi: 'pezzo', passi: 'passo' })[u] || u : u); // 25/12: «1 funzione», non «1 funzioni»
+const giornoMese = ms => new Date(ms).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+const fraSett = (w, ora) => (w < 1 ? 'entro questa settimana' : giornoMese(ora + w * SETTIMANA));
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function sv(tag, attr, scritta) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attr || {})) n.setAttribute(k, String(v));
+  if (scritta !== undefined) n.textContent = scritta;
+  return n;
+}
+// Anello: un arco per stato (online, pronti, da provare, a metà); il resto del giro è il «da fare».
+function anello(p, s) {
+  const box = nodo('div', 'q-anello');
+  const R = 42, C = 2 * Math.PI * R, spesso = 11;
+  const svg = sv('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' });
+  svg.append(sv('circle', { cx: 50, cy: 50, r: R, fill: 'none', 'stroke-width': spesso, style: 'stroke:var(--linea)' + (s && s.tot ? '' : ';stroke-dasharray:3 5') }));
+  if (s && s.tot) {
+    const archi = ['online', 'pronti', 'provare', 'meta'].filter(k => p.pezzi[k]);
+    const buco = archi.length > 1 || p.pezzi.dafare ? 1.6 : 0;
+    let da = 0;
+    for (const k of archi) {
+      const l = p.pezzi[k] / s.tot * C, vis = Math.max(1.2, l - buco);
+      svg.append(sv('circle', { cx: 50, cy: 50, r: R, fill: 'none', 'stroke-width': spesso, 'stroke-dasharray': vis + ' ' + (C - vis), 'stroke-dashoffset': -da, style: 'stroke:' + COL_S[k] }));
+      da += l;
+    }
+  }
+  const pct = nodo('div', 'pct', s && s.tot ? Math.round(s.fatti / s.tot * 100) + '%' : '—');
+  pct.append(nodo('small', '', s && s.tot ? 'fatto' : 'senza numeri'));
+  box.append(svg, pct);
+  return box;
+}
+function cartaParte(p, ora) {
+  const s = stima(p, ora);
+  const b = nodo('button', 'q-card');
+  b.type = 'button';
+  b.style.setProperty('--p', p.col);
+  b.setAttribute('aria-pressed', String(stato.qMostra && p.id === stato.qParte));
+  b.setAttribute('aria-expanded', String(stato.qMostra && p.id === stato.qParte));
+  b.setAttribute('aria-controls', 'quanto-funzioni');
+  const n = nodo('span', 'nome'); n.append(nodo('span', 'pallino'), document.createTextNode(p.nome));
+  b.append(n, anello(p, s));
+  const sotto = nodo('span', 'stima');
+  if (p.pausa) { // niente «numeri vecchi», niente «aspettano te», niente data di fine: è ferma perché l'ha deciso Mario
+    b.classList.add('pausa');
+    b.setAttribute('aria-label', p.nome + ': in pausa dal ' + giornoMese(Date.parse(p.pausa)) + (s && s.tot ? ', ' + s.fatti + ' su ' + s.tot + ' ' + unitaDi(s.tot, p.unita) : '') + '. Tocca per vedere le funzioni.');
+    sotto.append(nodo('span', 'q-pausa', '⏸ pausa'));
+  } else if (s && s.tot) {
+    b.setAttribute('aria-label', p.nome + ': ' + PEZZI.map(([k, t]) => p.pezzi[k] + ' ' + t).join(', ') + ' su ' + s.tot + ' ' + p.unita + '. Tocca per vedere le funzioni.');
+    b.append(nodo('span', 'su', s.fatti + ' su ' + s.tot + ' ' + unitaDi(s.tot, p.unita)));
+    const prove = graficoProve(p.pezzi);
+    if (prove) b.append(prove);
+    if (!s.chat) sotto.append(nodo('b', '', 'Il lavoro delle chat è finito'));
+    else if (!p.settimane.length) sotto.append(nodo('b', '', s.chat + ' ' + unitaDi(s.chat, p.unita) + ' da costruire'), nodo('span', '', 'data stimata dalla 3ª settimana di conti'));
+    else if (!s.v) sotto.append(nodo('b', '', 'Ferma da 4 settimane'), nodo('span', '', s.chat + ' ' + unitaDi(s.chat, p.unita) + ' a metà o da fare'));
+    else sotto.append(nodo('b', '', 'Chiude ' + (s.w < 1 ? 'entro questa settimana' : 'verso il ' + giornoMese(ora + s.w * SETTIMANA))),
+      nodo('span', '', s.w < 1 ? s.chat + ' ' + unitaDi(s.chat, p.unita) + ' da finire' : 'fra il ' + fraSett(s.wPresto, ora) + ' e il ' + (Number.isFinite(s.wTardi) ? fraSett(s.wTardi, ora) : '?') + (s.debole ? ' · stima debole' : '')));
+    if (s.tue) { const q = nodo('span', 'q-tue', '👤 ' + s.tue); q.title = s.tue + ' aspettano te'; sotto.append(q); }
+  } else {
+    b.setAttribute('aria-label', p.nome + ': numeri ancora da scrivere. Tocca per vedere cosa manca.');
+    sotto.append(nodo('b', '', 'Numeri da scrivere'), nodo('span', '', 'tocca per vedere cosa manca'));
+  }
+  if (!p.pausa && p.aggiornato && ora - Date.parse(p.aggiornato) > 7 * GIORNO) sotto.append(nodo('span', 'tardi', 'numeri ' + fa(Date.parse(p.aggiornato), ora) + ': vecchi'));
+  b.append(sotto);
+  b.addEventListener('click', () => {
+    stato.qMostra = !(stato.qMostra && stato.qParte === p.id); // tocca di nuovo lo stesso anello: si chiude
+    stato.qParte = p.id; stato.qChi = '';
+    try { localStorage.setItem('da-fare.quanto-parte', p.id); } catch (e) { /* solo comodità */ }
+    stato.av.firma = '';
+    stato.qAppena = stato.qMostra;
+    disegnaQuanto(Date.now());
+  });
+  return b;
+}
+// Chi deve muoversi: «Mario» diventa «Tu» (la pagina la legge Mario).
+const chiDi = f => (f.chi ? f.chi.replace(/\bMario\b/g, 'Tu') : 'Da decidere');
+const eTu = c => /\bTu\b/.test(c);
+// 21/12 (Mario: «risposte in attesa già date e alcune domande non si aprono»): il codice di una funzione si cerca fra
+// le schede vere (id «progetto--B12», o il numero della Bacheca vecchia in `fonte.bacheca`). Se tutte le sue schede sono
+// chiuse o hanno la risposta, la funzione non chiede più niente a Mario: tocca alla chat.
+const FINITE = new Set(['risposta', 'chiusa', 'superata']);
+function trovaScheda(codice, progetto) {
+  const intero = codice.includes('--');
+  const tutte = stato.schede.filter(s => (intero ? s.id === codice : s.id.split('--')[1] === codice || (!!s.fonte && s.fonte.bacheca === codice)));
+  if (tutte.length < 2) return tutte[0] || null;
+  const mie = tutte.filter(s => norma(s.progetto) === norma(progetto));
+  return (mie.length ? mie : tutte).slice().sort((a, b) => RANGO[a.stato] - RANGO[b.stato] || (b.aggiornata || '').localeCompare(a.aggiornata || ''))[0];
+}
+function conSchede(f, progetto) {
+  const sch = f.schede.map(c => ({ c: c.includes('--') ? c.split('--')[1] : c, s: trovaScheda(c, progetto) }));
+  const risolta = sch.length > 0 && sch.every(x => x.s && FINITE.has(x.s.stato));
+  if (!risolta) return { ...f, sch, risolta };
+  // 22/12 (Mario: «è scesa al 40%»): chiudere una scheda non fa MAI scendere il conto. Prove 🔎 chiuse = funzione provata (online);
+  // scelta già data su una cosa fatta = resta fatta, tocca alla chat (non conta fra «aspettano te»).
+  const provata = f.s === 'provare' && sch.every(x => x.s.tipo === 'controllo' && x.s.stato === 'chiusa');
+  return { ...f, sch, risolta, provata, s: provata ? 'online' : f.s === 'scelta' ? 'meta' : f.s, chi: 'La chat' };
+}
+function contaDaFunzioni(funzioni) {
+  const z = { online: 0, pronti: 0, provare: 0, meta: 0, dafare: 0, scelte: 0, provaChat: 0 };
+  for (const f of funzioni) { if (f.s === 'scelta') { z.meta++; z.scelte++; } else z[f.s]++; if (f.s === 'provare' && (f.risolta || (f.chi && !/\b(Mario|Tu)\b/.test(f.chi)))) z.provaChat++; } // 25/12 (Jona): una prova che tocca ad altri o rimandata non «aspetta te»
+  return z;
+}
+function apriScheda(s) {
+  const c = el('cerca');
+  c.value = s.id;
+  stato.trova = s.id;
+  stato.aperte.add(s.id);
+  disegna(true);
+  const n = [...el('schede').children].find(li => li.dataset.id === s.id);
+  (n || c).scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function cartaFunzione(f, unita) {
+  const li = nodo('li', 'q-f');
+  li.style.setProperty('--s', COL_S[f.s]);
+  const testa = nodo('div', 'testa'), c = chiDi(f);
+  testa.append(nodo('span', 't', f.nome), nodo('span', 'q-chip' + (eTu(c) ? ' tu' : ''), (eTu(c) ? '👤 ' : '') + c));
+  li.append(testa);
+  if (f.gruppo) li.append(nodo('span', 'g', f.gruppo));
+  if (f.pezzi) {
+    const tot = PEZZI.reduce((a, [k]) => a + f.pezzi[k], 0);
+    if (tot) {
+      const riga = nodo('span', 'pz'), pista = nodo('span', 'q-mpista');
+      for (const k of ['online', 'pronti', 'provare', 'meta']) if (f.pezzi[k]) { const i = nodo('i'); i.style.width = (f.pezzi[k] / tot * 100) + '%'; i.style.background = COL_S[k]; pista.append(i); }
+      riga.append(pista, document.createTextNode(f.pezzi.online + ' su ' + tot + ' ' + unita + ' online'));
+      li.append(riga);
+    }
+  }
+  if (f.risolta) li.append(nodo('p', 'x', '✓ Hai risposto: tocca alla chat.'));
+  else {
+    if (f.manca) li.append(nodo('p', 'm', 'Manca: ' + f.manca));
+    if (f.prossimo) { const x = nodo('p', 'x'); x.append(nodo('b', '', 'Prossimo passo: '), document.createTextNode(f.prossimo)); li.append(x); }
+  }
+  const sch = f.sch || [];
+  if (sch.length) {
+    const piede = nodo('div', 'piede');
+    for (const { c, s } of sch) {
+      if (!s) { piede.append(nodo('span', 'q-chip', c + ': scheda non trovata')); continue; }
+      if (s.stato === 'chiusa' || s.stato === 'superata') { piede.append(nodo('span', 'q-chip ok', c + ' ✓ già chiusa')); continue; }
+      const scritta = (sch.length === 1 ? 'Apri la scheda ' : '') + c + (s.stato === 'risposta' ? ' · hai risposto' : '');
+      const a = nodo('button', 'q-apri', scritta);
+      a.type = 'button'; a.setAttribute('aria-label', 'Apri la scheda ' + c); a.addEventListener('click', () => apriScheda(s));
+      piede.append(a);
+    }
+    if (sch.length > 1) piede.prepend(nodo('span', 'g', 'Schede:'));
+    li.append(piede);
+  }
+  return li;
+}
+function disegnaFunzioni(av) {
+  const box = el('quanto-funzioni');
+  const p = av.parti.find(x => x.id === stato.qParte) || av.parti[0];
+  box.style.setProperty('--p', p.col);
+  const tit = el('quanto-f-titolo');
+  tit.replaceChildren(nodo('span', 'pallino'), document.createTextNode('Le funzioni di ' + p.nome));
+  // Senza elenco delle funzioni (es. Jona, altro repo): le righe corte di «manca».
+  const lista = (p.funzioni.length ? p.funzioni : p.manca.map(m => ({ nome: m.t, gruppo: '', s: m.s === 'mario' ? 'scelta' : m.s, manca: '', prossimo: '', chi: m.s === 'mario' || m.s === 'provare' ? 'Mario' : '', schede: [], pezzi: null })))
+    .map(f => conSchede(f, p.progetto));
+  el('quanto-f-nota').textContent = p.pausa ? '⏸ In pausa dal ' + giornoMese(Date.parse(p.pausa)) + ': le chat non ci lavorano e non ti chiedono niente. Le domande sono in «In sospeso». Per ripartire scrivimi in chat «riapri ' + p.nome + '».' : (p.funzioni.length ? '' : (p.nota ? p.nota + ' ' : '') + 'Elenco corto: le funzioni una per una le scrive la chat di ' + p.nome + '. ')
+    + 'Tocca una parte qui sopra per cambiare. Per far ripartire una chat ferma scrivimi in chat «riprendi» e il suo nome: la riapro io.';
+  const aperte = lista.filter(f => f.s !== 'online');
+  const conta = new Map();
+  for (const f of aperte) { const c = chiDi(f); conta.set(c, (conta.get(c) || 0) + 1); }
+  const righe = [...conta].sort((a, b) => eTu(b[0]) - eTu(a[0]) || b[1] - a[1] || a[0].localeCompare(b[0]));
+  if (stato.qChi && !conta.has(stato.qChi)) stato.qChi = '';
+  const max = Math.max(1, ...righe.map(r => r[1]));
+  el('quanto-chi-titolo').hidden = !righe.length;
+  el('quanto-chi').replaceChildren(...righe.map(([c, n]) => {
+    const b = nodo('button', eTu(c) ? 'tu' : '');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(stato.qChi === c));
+    b.setAttribute('aria-label', c + ': ' + n + (n === 1 ? ' funzione' : ' funzioni') + '. Tocca per vedere solo queste.');
+    const tr = nodo('span', 'tr'), i = nodo('i'); i.style.width = (n / max * 100) + '%'; tr.append(i);
+    b.append(nodo('span', 'chi', c), tr, nodo('span', 'n', String(n)));
+    b.addEventListener('click', () => { stato.qChi = stato.qChi === c ? '' : c; stato.av.firma = ''; disegnaQuanto(Date.now()); });
+    return b;
+  }));
+  const filtro = el('quanto-filtro');
+  filtro.hidden = !stato.qChi;
+  if (stato.qChi) {
+    const x = nodo('button', 'q-apri', 'Mostra tutte'); x.type = 'button';
+    x.addEventListener('click', () => { stato.qChi = ''; stato.av.firma = ''; disegnaQuanto(Date.now()); });
+    filtro.replaceChildren(nodo('span', '', 'Vedi solo: ' + stato.qChi), x);
+  }
+  // Un gruppo per stato; si apre e si chiude toccando l'intestazione. Col filtro su «chi» sono tutti aperti (l'elenco è già corto).
+  const gruppo = (k, n, corpo) => {
+    const g = nodo('section', 'q-gruppo');
+    g.style.setProperty('--s', COL_S[k]);
+    const aperto = !!stato.qChi || stato.qAperti.has(k);
+    const b = nodo('button'); b.type = 'button';
+    b.setAttribute('aria-expanded', String(aperto));
+    b.append(nodo('i'), document.createTextNode((k === 'online' ? 'Finite e online' : GRUPPO_F[k]) + ' '), nodo('span', 'c', '· ' + n), nodo('span', 'v', aperto ? 'chiudi' : 'apri'));
+    b.addEventListener('click', () => { if (stato.qAperti.has(k)) stato.qAperti.delete(k); else stato.qAperti.add(k); stato.av.firma = ''; disegnaQuanto(Date.now()); });
+    const h = nodo('h4'); h.append(b); g.append(h);
+    if (aperto) g.append(corpo());
+    return g;
+  };
+  const gruppi = [];
+  for (const k of ORDINE_F) {
+    const qui = aperte.filter(f => f.s === k && (!stato.qChi || chiDi(f) === stato.qChi));
+    if (!qui.length) continue;
+    gruppi.push(gruppo(k, qui.length, () => { const ul = nodo('ul', 'q-elenco'); ul.append(...qui.map(f => cartaFunzione(f, p.unita))); return ul; }));
+  }
+  const finite = lista.filter(f => f.s === 'online');
+  if (finite.length && !stato.qChi) gruppi.push(gruppo('online', finite.length, () => { const d = nodo('div', 'q-finite'); d.append(...finite.map(f => nodo('span', '', f.nome))); return d; }));
+  if (!gruppi.length) gruppi.push(nodo('p', 'nota', 'Niente da mostrare per questa parte.'));
+  el('quanto-gruppi').replaceChildren(...gruppi);
+}
+function disegnaQuanto(ora) {
+  const av = stato.av, sez = el('quanto');
+  sez.hidden = !av.parti.length || !!stato.trova;
+  if (sez.hidden) return;
+  if (!av.parti.some(p => p.id === stato.qParte)) stato.qParte = av.parti[0].id;
+  // 21/12: i conti fatti dalle funzioni tengono conto delle schede già risposte (non «aspettano te» se hai risposto).
+  for (const p of av.parti) if (p.daFunzioni) p.pezzi = contaDaFunzioni(p.funzioni.map(f => conSchede(f, p.progetto)));
+  const firma = JSON.stringify([av.parti, av.ponti, av.traguardo, new Date(ora).toDateString(), stato.qParte, stato.qMostra, stato.qChi, stato.giroSchede]);
+  if (firma === av.firma) return;
+  av.firma = firma;
+  const t = av.traguardo;
+  const tr = el('quanto-traguardo');
+  if (t) {
+    const sett = Math.max(0, Math.round((aMezzodi(t.data) - ora) / SETTIMANA));
+    tr.textContent = 'Traguardo: ' + new Date(aMezzodi(t.data)).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }) + ' · fra ' + sett + (sett === 1 ? ' settimana' : ' settimane');
+  } else tr.textContent = '';
+  const stime = av.parti.filter(p => !p.pausa).map(p => [p, stima(p, ora)]).filter(x => x[1]);
+  const tue = stime.reduce((s, x) => s + x[1].tue, 0);
+  el('quanto-sintesi').textContent = t && t.sintesi ? t.sintesi : tue ? 'Il lavoro delle chat va avanti; ' + tue + ' pezzi aspettano una tua prova o una tua scelta.' : 'Avanzamento delle parti, dalla più grande.';
+  el('quanto-parti').replaceChildren(...av.parti.map(p => cartaParte(p, ora)));
+  el('quanto-funzioni').hidden = !stato.qMostra;
+  disegnaFunzioni(av);
+  if (stato.qMostra && stato.qAppena) { stato.qAppena = false; el('quanto-funzioni').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  // Ritmo in parole sotto il grafico dell'andamento (il grafico lo fa disegnaGrafici, che sa quanto è largo il riquadro).
+  el('quanto-ritmi').replaceChildren(...stime.map(([p, s]) => {
+    const x = nodo('span'); x.style.setProperty('--p', p.col);
+    x.append(nodo('span', 'pallino'), nodo('b', '', p.nome), document.createTextNode(!p.settimane.length ? ' conti settimanali da questa settimana'
+      : ' ' + unDec(s.v) + ' ' + p.unita + ' a settimana' + (s.serve ? ' · ne servono ' + unDec(s.serve) : '')));
+    return x;
+  }));
+  const parteDi = id => av.parti.find(p => p.id === id);
+  el('quanto-ponti').replaceChildren(...av.ponti.map(x => {
+    const li = nodo('li');
+    const a = parteDi(x.da), b = parteDi(x.a);
+    li.style.setProperty('--p', a ? a.col : 'var(--muto)');
+    li.append(nodo('b', '', (a ? a.nome : x.da) + ' ↔ ' + (b ? b.nome : x.a)));
+    const cosa = nodo('span', 'cosa', x.cosa + (x.nota ? ' · ' + x.nota : ''));
+    li.append(cosa, nodo('span', 'q-chip ' + x.s, STATO_PONTE[x.s]));
+    return li;
+  }));
+  el('quanto-ponti-fig').hidden = !av.ponti.length;
+  el('quanto-come').textContent = 'Come si legge: ogni parte conta i suoi pezzi (' + av.parti.filter(p => p.pezzi).map(p => p.nome + ': ' + p.unita).join(', ') + '). '
+    + 'L\'anello mostra quanto è online; la data viene dal ritmo delle ultime 4 settimane e vale solo per il lavoro delle chat (a metà + da fare); prove e scelte che aspettano te sono a parte, perché dipendono da quando le fai. '
+    + (t && t.testo ? 'Traguardo: ' + t.testo + '. ' : '')
+    + 'Numeri aggiornati: ' + av.parti.map(p => p.nome + ' ' + (p.aggiornato ? new Date(p.aggiornato).toLocaleDateString('it-IT', { day: 'numeric', month: 'numeric' }) : '?') + (p.da ? ' (' + p.da.replace(/^(\p{Extended_Pictographic}\uFE0F?) /u, '$1\u00a0') + ')' : '') + (p.sicurezza ? ', affidabilità ' + p.sicurezza : '')).join(' · ') + '.';
+  disegnaGrafici();
+}
+const LINEA_PONTE = { ok: ['var(--verde)', ''], provare: ['var(--giallo)', '7 5'], meta: ['var(--giallo)', '3 5'], dafare: ['var(--muto)', '1 6'] };
+// Andamento: per ogni parte la quota di lavoro delle chat già fatta (online + pronti + da provare), settimana per settimana,
+// ricostruita all'indietro dai pezzi chiusi; poi il tratteggio fino al 100 % col ritmo delle ultime 4 settimane.
+function disegnaTempo(av, ora) {
+  const box = el('quanto-tempo');
+  const W = box.clientWidth, H = box.clientHeight;
+  if (!W || !H) return;
+  const serie = av.parti.filter(p => !p.pausa).map(p => [p, stima(p, ora)]).filter(([, s]) => s && s.tot).map(([p, s]) => {
+    let fatto = s.tot - s.chat;
+    const punti = [{ x: ora, y: fatto / s.tot }];
+    for (let i = p.settimane.length - 1; i >= 0; i--) { fatto = Math.max(0, fatto - p.settimane[i].chiusi); punti.unshift({ x: aMezzodi(p.settimane[i].lun), y: fatto / s.tot }); }
+    const fine = s.chat && Number.isFinite(s.w) ? ora + s.w * SETTIMANA : (s.chat ? 0 : ora);
+    return { p, s, punti, fine };
+  });
+  if (!serie.length) { box.replaceChildren(); return; }
+  const t = av.traguardo, trag = t ? aMezzodi(t.data) : 0;
+  const x0 = Math.min(ora - 6 * SETTIMANA, ...serie.map(r => r.punti[0].x));
+  const x1 = Math.max(trag || 0, ora + 3 * SETTIMANA, ...serie.map(r => Math.min(r.fine, (trag || ora) + 8 * SETTIMANA)));
+  const m = { t: 16, b: 24, l: 40, r: 14 };
+  const X = v => m.l + (W - m.l - m.r) * (v - x0) / (x1 - x0);
+  const Y = v => m.t + (H - m.t - m.b) * (1 - v);
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Andamento del lavoro delle chat: ' + serie.map(r => r.p.nome + ' ' + Math.round(r.punti[r.punti.length - 1].y * 100) + '%').join(', ') });
+  for (const v of [0, 0.5, 1]) {
+    svg.append(sv('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), style: 'stroke:var(--linea)' }));
+    svg.append(sv('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, Math.round(v * 100) + '%'));
+  }
+  // Un'etichetta per mese (a gennaio anche l'anno); sotto i 520 px un mese sì e uno no.
+  const d = new Date(x0); d.setDate(1); d.setMonth(d.getMonth() + 1); d.setHours(12, 0, 0, 0);
+  let k = 0;
+  for (; d.getTime() < x1; d.setMonth(d.getMonth() + 1), k++) {
+    if (W < 520 && k % 2) continue;
+    const xx = X(d.getTime());
+    svg.append(sv('line', { x1: xx, x2: xx, y1: H - m.b, y2: H - m.b + 4, style: 'stroke:var(--forte)' }));
+    svg.append(sv('text', { x: xx, y: H - 6, 'text-anchor': 'middle' }, d.toLocaleDateString('it-IT', d.getMonth() === 0 ? { month: 'short', year: '2-digit' } : { month: 'short' })));
+  }
+  const xo = X(ora);
+  svg.append(sv('line', { x1: xo, x2: xo, y1: m.t - 4, y2: H - m.b, style: 'stroke:var(--forte)' }));
+  svg.append(sv('text', { x: xo, y: H - m.b - 6, 'text-anchor': 'end', dx: -4 }, 'oggi'));
+  if (trag) {
+    const xt = X(trag);
+    svg.append(sv('line', { x1: xt, x2: xt, y1: m.t - 4, y2: H - m.b, 'stroke-dasharray': '5 4', style: 'stroke:var(--ink)' }));
+    svg.append(sv('text', { x: xt, y: H - m.b - 6, 'text-anchor': 'end', dx: -4, class: 'v' }, 'traguardo'));
+  }
+  const etichette = [];
+  for (const r of serie) {
+    const col = r.p.col, pts = r.punti;
+    if (pts.length > 1) {
+      const linea = pts.map((q, i) => (i ? 'L' : 'M') + X(q.x).toFixed(1) + ' ' + Y(q.y).toFixed(1)).join(' ');
+      svg.append(sv('path', { d: linea + ' L' + X(ora).toFixed(1) + ' ' + Y(0) + ' L' + X(pts[0].x).toFixed(1) + ' ' + Y(0) + ' Z', style: 'fill:' + col + ';fill-opacity:.1;stroke:none' }));
+      svg.append(sv('path', { d: linea, fill: 'none', 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', style: 'stroke:' + col }));
+    }
+    const ult = pts[pts.length - 1];
+    if (r.fine > ora) {
+      const xf = Math.min(X(r.fine), W - m.r);
+      const yf = X(r.fine) > W - m.r ? Y(ult.y + (1 - ult.y) * (W - m.r - X(ora)) / (X(r.fine) - X(ora))) : Y(1);
+      svg.append(sv('line', { x1: X(ora), y1: Y(ult.y), x2: xf, y2: yf, 'stroke-width': 2, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round', style: 'stroke:' + col }));
+      if (X(r.fine) <= W - m.r) { svg.append(sv('circle', { cx: xf, cy: yf, r: 4, style: 'fill:var(--fondo);stroke-width:2;stroke:' + col })); etichette.push({ x: xf, y: yf, t: giornoMese(r.fine) }); }
+    }
+    svg.append(sv('circle', { cx: X(ora), cy: Y(ult.y), r: 4.5, style: 'fill:' + col }));
+  }
+  // Date di fine accanto ai loro punti (a sinistra se il punto è vicino al bordo), una sotto l'altra se cadono vicine.
+  etichette.sort((a, b) => a.x - b.x);
+  let ultimaX = -Infinity, scende = 0;
+  for (const e of etichette) {
+    scende = e.x - ultimaX < 50 ? scende + 15 : 0;
+    ultimaX = e.x;
+    const dx = e.x > W - m.r - 56 ? -8 : 8;
+    svg.append(sv('text', { x: e.x + dx, y: e.y + 4 + scende, 'text-anchor': dx < 0 ? 'end' : 'start', class: 'v' }, e.t));
+  }
+  box.replaceChildren(svg);
+}
+function disegnaGrafici() {
+  const av = stato.av;
+  if (el('quanto').hidden || !el('quanto-dettagli').open) return;
+  const ora = Date.now();
+  disegnaTempo(av, ora);
+  const box = el('quanto-ponti-fig');
+  const W = box.clientWidth, H = box.clientHeight;
+  if (!W || !H || !av.ponti.length) return;
+  const ids = [...new Set(av.ponti.flatMap(x => [x.da, x.a]))];
+  const nomeDi = id => { const p = av.parti.find(x => x.id === id); return p ? p.nome : id; };
+  const colDi = id => { const p = av.parti.find(x => x.id === id); return p ? p.col : 'var(--muto)'; };
+  const nw = Math.min(118, Math.max(84, W * 0.26)), nh = 38;
+  const rx = W / 2 - nw / 2 - 4, ry = H / 2 - nh / 2 - 4;
+  const pos = new Map(ids.map((id, i) => { const a = Math.PI + i * 2 * Math.PI / ids.length; return [id, { x: W / 2 + rx * Math.cos(a), y: H / 2 + ry * Math.sin(a) }]; }));
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Ponti fra le app: ' + av.ponti.map(x => nomeDi(x.da) + ' e ' + nomeDi(x.a) + ' ' + STATO_PONTE[x.s]).join('; ') });
+  for (const x of av.ponti) {
+    const a = pos.get(x.da), b = pos.get(x.a), [col, trat] = LINEA_PONTE[x.s];
+    svg.append(sv('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: col, 'stroke-width': x.s === 'ok' ? 3 : 2.5, 'stroke-linecap': 'round', ...(trat ? { 'stroke-dasharray': trat } : {}) }));
+  }
+  for (const x of av.ponti) {
+    const a = pos.get(x.da), b = pos.get(x.a);
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + (Math.abs(a.y - b.y) < 4 ? -8 : 4);
+    svg.append(sv('text', { x: mx, y: my, 'text-anchor': 'middle', class: 'v' }, STATO_PONTE[x.s]));
+  }
+  for (const id of ids) {
+    const q = pos.get(id);
+    svg.append(sv('rect', { x: q.x - nw / 2, y: q.y - nh / 2, width: nw, height: nh, rx: 11, fill: 'var(--carta)', stroke: colDi(id), 'stroke-width': 2.5 }));
+    svg.append(sv('text', { x: q.x, y: q.y + 5, 'text-anchor': 'middle', class: 'nodo' }, nomeDi(id)));
+  }
+  box.replaceChildren(svg);
+}
+el('quanto-dettagli').addEventListener('toggle', () => {
+  try { localStorage.setItem('da-fare.quanto-aperto', el('quanto-dettagli').open ? '1' : ''); } catch (e) { /* solo comodità */ }
+  disegnaGrafici();
+});
+try { if (localStorage.getItem('da-fare.quanto-aperto') === '1') el('quanto-dettagli').open = true; } catch (e) { /* chiuso */ }
+const osservaQuanto = new ResizeObserver(() => disegnaGrafici());
+osservaQuanto.observe(el('quanto-dettagli'));
+
+// ── 🔎 cerca ──
+el('cerca').addEventListener('input', e => { stato.trova = e.target.value.slice(0, 120); disegna(true); });
+el('cerca').addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.value) { e.preventDefault(); e.target.value = ''; stato.trova = ''; disegna(true); } });
+
+// ── avvio: una sottoscrizione per documento o collezione, una volta sola ──
+preparaVoce();
+(async () => {
+  disegna(true);
+  try { db = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) {
+    stato.schedeLette = true;
+    stato.errore = 'Apri questa pagina con il tuo account per vedere le schede.';
+    disegna(true);
+    return;
+  }
+  const nonLeggo = 'Non riesco a leggere adesso: quello che vedi potrebbe essere vecchio.';
+  const fermo = setTimeout(() => { stato.schedeLette = true; stato.errore = nonLeggo; disegna(); }, 10000);
+  db.collection('domande').limit(1000).onSnapshot(snap => {
+    if (!snap.metadata || !snap.metadata.fromCache) { clearTimeout(fermo); if (stato.errore === nonLeggo) stato.errore = ''; }
+    stato.schedeLette = true;
+    stato.schede = snap.docs.map(d => pulisciScheda(d.id, d.data())).filter(Boolean);
+    stato.giroSchede = (stato.giroSchede || 0) + 1; // «Quanto manca» si ridisegna quando cambia lo stato di una scheda
+    disegna();
+  }, () => { clearTimeout(fermo); stato.schedeLette = true; stato.errore = 'Non riesco a leggere le schede: riapri la pagina fra poco.'; disegna(); });
+  db.collection('registro').limit(100).onSnapshot(snap => {
+    stato.registro = snap.docs.map(d => d.data()).filter(oggetto).map(r => ({ progetto: testo(r.progetto, 80), letto: dataBuona(r.letto) ? r.letto : '',
+      fonti: Array.isArray(r.fonti) ? r.fonti.slice(0, 12).filter(oggetto).map(f => ({ nome: testo(f.nome, 120), conta: Number.isInteger(f.conta) ? f.conta : 0 })) : [],
+      schede: oggetto(r.schede) ? { aperte: intero(r.schede.aperte, 5000) , da_verificare: intero(r.schede.da_verificare, 5000), superate: intero(r.schede.superate, 5000) } : { aperte: 0, da_verificare: 0, superate: 0 } }))
+      .filter(r => r.progetto).sort((a, b) => a.progetto.localeCompare(b.progetto));
+    disegna();
+  }, () => undefined);
+  db.doc('quadro/adesso').onSnapshot(snap => { stato.quadro = snap.exists ? pulisciQuadro(snap.data()) : null; disegna(); }, () => undefined);
+  db.doc('memoria/stato').onSnapshot(snap => { stato.mem = pulisciMemoria(snap.exists ? snap.data() : null); disegna(); }, () => undefined);
+  db.collection('obiettivi').limit(100).onSnapshot(snap => {
+    stato.obiettivi = new Map(snap.docs.map(d => d.data()).filter(o => oggetto(o) && testo(o.progetto, 80)).map(o => [testo(o.progetto, 80), { testo: testo(o.testo, 200), aggiornato: dataBuona(o.aggiornato) ? o.aggiornato : '' }]));
+    disegna();
+  }, () => undefined);
+  db.collection('idee').limit(500).onSnapshot(snap => { stato.idee = snap.docs.map(d => pulisciIdea(d.id, d.data())).filter(Boolean); disegna(); }, () => undefined);
+  db.collection('avanzamento').limit(50).onSnapshot(snap => { leggiAvanzamento(snap.docs); disegna(); }, () => undefined);
+  disegna(true);
+  setInterval(disegna, MIN);
+})();
+}
+</script>
+
+</body></html>
