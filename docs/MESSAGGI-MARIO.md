@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 05:00 · 01WTjqUtM4X1
-ragiona profondamente in modo smart e intelligente su tutto il kit per ottimizzarlo al massimo, per migliorarlo al massimo. E poi passiamo a Opus per il lavoro facile
-
 ## 2026-12-25 05:15 · 01WTjqUtM4X1
 Manda a tutti un segnale di installare il kit 130. Devi farlo al meglio e installare completamente.
 
@@ -127,3 +124,6 @@ b501 1
 
 ## 2026-12-26 12:07 · 01WTjqUtM4X1
 Ancora ci sono vecchi problemi, guarda il pannello.
+
+## 2026-12-26 13:02 · 01WTjqUtM4X1
+b503 Sì, toglili tutti da tutti i computer e dal negozio e potenziamo al massimo l'artefatto che fa le domande, quindi stato, avanzamento progetti. Potenziamolo quello e rendiamolo veramente utile per il mio aiuto. In modo molto chiaro, che si veda bene sia da smartphone in modo chiaro e sia da computer. Userò sempre quello. Sempre se me lo fai fatto molto molto bene, con cura, con massima cura e attenzione.
