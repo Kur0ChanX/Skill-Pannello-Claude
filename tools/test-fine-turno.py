@@ -137,7 +137,7 @@ controlla("SVEGLIA (send_later, delay_minutes 1): «da solo, piano:" in out and 
           and "📒" not in out.split("Aspettano te")[0] and "DOMANDA B5" not in out,
           "domanda nuova con una voce libera nel piano: prima il lavoro, titolo verde e sveglia", out + err)
 controlla("--cercato" not in out and "richieste.py riga … aspetta" in out, "… e se quella voce non si può fare dice come scriverlo nel piano", out + err)
-open(PIANO, "w", encoding="utf-8").write("2026-12-13 09:10 · 01AAAAAAAAAA · 1/1 · aspetta · «scegli il colore» · B9\n")
+open(PIANO, "w", encoding="utf-8").write("2026-12-13 09:10 · 01AAAAAAAAAA · 1/1 · aspetta · «scegli il colore» · B5\n")
 salva()
 # C24-zj (prova di Mario in RVC, 24/12 13:59): qui diceva insieme «metti la sveglia» e «ecco le domande intere», e dopo il messaggio lo Stop faceva
 # scrivere a Mario «Niente sveglia… Cercato… LAVORO FINITO». Adesso prima del messaggio una cosa sola: c'è altro lavoro? La risposta va al programma
@@ -159,6 +159,11 @@ json.dump(ACCESO, open(SOLO, "w"))
 c, out, err = lancia("--domanda", "B9", chat=CHAT)
 controlla("SVEGLIA" not in out and "🔁 B5 · " in out and "B9 DOPO" not in out, "domanda nuova e piano senza voci libere: si aspetta Mario", out + err)
 aspetta()
+salva()
+c, out, err = lancia(chat=CHAT)
+controlla(c == 1 and "SVEGLIA (send_later" in out and "«scegli il colore» · a metà: B5 ha già la risposta" in out,
+          "E109 (Mario 26/12 «se ne deve accorgere»): risposta data alla B5, il lavoro che l'aspettava riparte da solo", out + err)
+open(PIANO, "w", encoding="utf-8").write("2026-12-13 09:10 · 01AAAAAAAAAA · 1/1 · niente · «scegli il colore» · scelto il blu\n")
 salva()
 c, out, err = lancia("--cercato", DOVE, chat=CHAT)
 controlla("Ho finito quello che potevo fare da solo" in out, "finito tutto e nessuna domanda aperta: la riga che dice a Mario perché si ferma", out + err)

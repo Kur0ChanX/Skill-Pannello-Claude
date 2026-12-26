@@ -4,6 +4,7 @@ Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 ## Da parte
 
 ## Uscite
+- 26/12/2026 16:10 · UTILE: Un lavoro iniziato non resta più fermo in silenzio perché ne hai chiesto un altro · I lavori rimasti a metà tornano in testa da soli: quando rispondi a una domanda, o quando un'altra chat è ferma da 3 ore
 - 26/12/2026 12:01 · UTILE: il kit in un posto solo è pronto da accendere, un progetto alla volta · un progetto può leggere il kit da un posto solo: ogni chat prende da sola quello nuovo, senza installazioni; se è rotto o manca la rete resta quello buono; la regola su Gemini usa i nomi di oggi: solo il livello di mezzo (Helium), e si controlla che un'app non sia finita sul Lite; la pagella dei consumi non cade più in una chat appena nata; una chat che non può ripartire da sola te lo dice
 - 26/12/2026 00:01 · UTILE: le domande non si confondono più: una sola con le scelte 1, 2, 3 o 4 in ogni messaggio · in ogni messaggio una sola domanda ha le scelte, e sono solo 1, 2, 3 o 4: un numero da solo vale per quella, le altre domande aperte si leggono scrivendo il loro nome; una domanda che hai già letto non cambia più le sue scelte: se cambiano, prende un numero nuovo
 - 25/12/2026 23:13 · UTILE: nelle chat lunghe i messaggi si chiudono prima, e un falso allarme in meno sul «fatto» · nelle chat lunghe la fine dei messaggi è più veloce: i controlli leggono solo la fine della chat, non tutta; il controllo del «fatto» riconosce anche le prove del progetto scritte per node
