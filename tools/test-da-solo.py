@@ -558,12 +558,16 @@ conta("9 sguardo", "J · sveglia con l'orario già passata: chiede", messa(c, AL
 c = Chat(); c.mario(ON)
 conta("9 sguardo", "J · sveglia rifiutata dalla piattaforma: chiede", messa(c, ALLE, None, err=True).stop(3) is True)
 # C24-zt (RVC, 23-24/12): in una chat nata da troppe chat in fila la sveglia è rifiutata sempre: mai chiederla di nuovo
-for err in (True, False):  # non si sa se la piattaforma lo segna come errore: vale in tutti e due i casi
+# C24-yr (Casa del Kit, 25/12 20:48): la chat che può svegliare solo un dispositivo fidato riceve «salvata, ma non parte»: è un no come l'altro
+MAI = ('{"fire_at":"2026-12-23T10:24:00Z","trigger_id":"trig_1","wake_warning":"This is saved, but it won\'t run, because reminders and schedules '
+       'can\'t wake a session that only the user\'s trusted devices can use."}')
+for err, no in ((True, "cannot create trigger: session is at lineage depth 8 (limit 8)"),  # non si sa se la piattaforma lo segna
+                (False, "cannot create trigger: session is at lineage depth 8 (limit 8)"), (False, MAI)):  # come errore: vale sempre
     c = Chat(); c.mario(ON)
     c.aggiungi(dict(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="s1"), timestamp=ora(2)),
-               dict(RISULTATO("s1", "cannot create trigger: session is at lineage depth 8 (limit 8)", err), timestamp=ora(2)), riga("claude", "Pezzo fatto."))
-    conta("9 sguardo", f"zt · sveglia impossibile (errore: {err}): non ferma la fine del turno", c.stop(3) is False)
-    conta("9 sguardo", f"zt · sveglia impossibile (errore: {err}): la chat non riparte da sola, le domande a Mario escono", c.riparte(3) is False)
+               dict(RISULTATO("s1", no, err), timestamp=ora(2)), riga("claude", "Pezzo fatto."))
+    conta("9 sguardo", f"zt · sveglia impossibile ({no[:22]}, errore: {err}): non ferma la fine del turno", c.stop(3) is False)
+    conta("9 sguardo", f"zt · sveglia impossibile ({no[:22]}, errore: {err}): la chat non riparte da sola, le domande a Mario escono", c.riparte(3) is False)
     nota = detto_a(c, "vai avanti", 20)
     conta("9 sguardo", f"zt · al messaggio dopo la nota non chiede la sveglia (errore: {err})", "send_later" not in nota and (not nota or "la piattaforma la rifiuta" in nota))
     c.righe.append(riga("mario", "vai avanti", ts=ora(20), n=c.aumenta())); c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", "Altro pezzo fatto."))

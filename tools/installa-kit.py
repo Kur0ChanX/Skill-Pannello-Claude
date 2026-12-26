@@ -664,6 +664,9 @@ def annulla(base, perche, riprova=False):
 def main(argv):
     try:
         base = progetto()
+        if os.path.isfile(os.path.join(base, ".claude", "kit-unico.json")):  # C26: i file del kit sono collegamenti
+            print("no: questo progetto usa il kit unico, si aggiorna da solo (niente da installare)")
+            return 6
         if argv == ["--serve"]:
             return serve(base)
         if argv == ["--annulla", "--riprova"]:

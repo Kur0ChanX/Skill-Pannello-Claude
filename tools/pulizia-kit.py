@@ -43,6 +43,12 @@ def main():
             continue
         testi[rel] = testo
         (storia if STORIA.search(rel) else vivi).append(testo)
+    if os.path.isfile(os.path.join(RADICE, ".claude/kit-unico.json")):  # C26: i file del kit unico sono fuori da git, ma citano quelli del progetto
+        noti = set(tutti)
+        for r in (leggi("docs/kit-progetto/INSTALLATO.txt")[1] or "").splitlines():
+            rel = r.split("  ", 2)[-1]
+            if rel not in noti and not FUORI.search(rel):
+                vivi.append(leggi(rel)[1] or "")
     vivo, vecchio = "\n".join(vivi), "\n".join(storia)
 
     righe, impronte = [], {}

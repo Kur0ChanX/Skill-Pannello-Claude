@@ -258,6 +258,15 @@ def puntatore(commit):
     if not vivo or not allora or allora[1] != vivo[1]:
         print(f'puntatore: rifiutato: a {commit} VERSIONE non dice il Kit {vivo[1] if vivo else "?"}')
         return 1
+    # C26: insieme al puntatore nasce il pacco del kit unico, letto da tutti i progetti; restano gli ultimi 3, perché un
+    # puntatore può essere in memoria per 5 minuti. Un kit che non supera la sua prova lampo non esce.
+    if os.path.isfile(os.path.join(RADICE, 'casa', 'guscio', 'impacchetta.py')):
+        r = subprocess.run([sys.executable, '-I', os.path.join(RADICE, 'casa', 'guscio', 'impacchetta.py'), 'unico', '--tieni', '3'],
+                           cwd=RADICE, capture_output=True, text=True, timeout=300)
+        if r.returncode:
+            print('puntatore: rifiutato: ' + (r.stderr or r.stdout).strip()[-400:])
+            return 1
+        git('add', 'unico')
     dati = {'numero': int(allora[1]), 'commit': sha, 'impronta': allora[4], 'data': allora[2]}
     scrivi(PUBBLICATA, json.dumps(dati, ensure_ascii=False, indent=1) + '\n')
     print(f'puntatore: Kit {allora[1]} · {sha[:12]}')

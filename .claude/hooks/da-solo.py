@@ -112,7 +112,8 @@ SVEGLIA_NOMI = ("mcp__claude-code-remote__send_later",)
 SVEGLIA_VIA = "mcp__claude-code-remote__delete_trigger"
 # C24-zt (NZXT r33 e Concierge r52 di RVC, 23-24/12): una chat nata da troppe chat in fila («lineage depth 8 (limit 8)») non può mettersi
 # sveglie, la piattaforma le rifiuta sempre. Visto il rifiuto, in quella chat la sveglia non si chiede più.
-RIFIUTO = re.compile(r"lineage[ _]depth", re.I)
+# C24-yr: anche «salvata, ma non parte»: la chat che può svegliare solo un dispositivo fidato di Mario (`wake_warning`).
+RIFIUTO = re.compile(r"lineage[ _]depth|wake_warning.{0,60}won.t run", re.I)
 SENZA_SVEGLIA = ("in questa chat la sveglia non si può mettere (la piattaforma la rifiuta): lavora nello stesso turno finché c'è lavoro libero, "
                  "poi a Mario una riga: per farmi continuare scrivi «vai avanti»")
 SFONDO_NOMI = ("Workflow", "Monitor")

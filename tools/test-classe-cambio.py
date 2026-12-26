@@ -337,6 +337,19 @@ def casi(uno, nuovo):
     uno("24 commit del robot, solo file di servizio", c24, "niente del kit", 0,
         {VERSIONE: None, REGOLE: None, KP + "MANIFESTO.json": None, "casa/pubblicata.json": None}, autore=ROBOT)
 
+    # C26: col puntatore il robot salva anche il pacco del kit unico; non riconoscerlo bloccava ogni uscita dopo la prima
+    PACCO, CANALE = "unico/kit-77-0123abcd.tgz", "unico/stabile.json"
+
+    def c24b(r):
+        metti(r, "casa/pubblicata.json", '{"numero": 77}\n')
+        metti(r, PACCO, "pacco\n")
+        metti(r, CANALE, '{"numero": 77}\n')
+    uno("24b commit del robot col pacco del kit unico", c24b, "niente del kit", 0,
+        {"casa/pubblicata.json": None, PACCO: None, CANALE: None}, autore=ROBOT)
+    uno("24c il pacco cambiato da una chat", lambda r: (metti(r, PACCO, "altro\n"), metti(r, CANALE, "{}\n")), "rossa", 1, {PACCO: "R11", CANALE: "R11"})
+    uno("24d il robot scrive in unico/ un file che non è un pacco", lambda r: (metti(r, "casa/pubblicata.json", "{}\n"), metti(r, "unico/altro.py", "x\n")),
+        "rossa", 1, {"casa/pubblicata.json": "R11", "unico/altro.py": "R12"}, autore=ROBOT)
+
     def c25a(r):
         nuova_versione(r)
         cambia(r, ".claude/hooks/ora-futura.py", "LIMITE = 5", "LIMITE = 9")

@@ -15,7 +15,7 @@ description: "Usala ogni volta che Mario dà o cambia una regola sul modo di lav
    - **Contraddice** una regola che c'è: non scrivo niente. Domanda a Mario con scelte numerate e il mio consiglio: «1 · tengo quella di prima (testo, dove) · 2 · tengo la nuova (testo) · 3 · le unisco (testo)». Una regola 🔒 resta finché Mario non dà il consenso esplicito.
    - **Spreca token o peggiora il lavoro** (anche se l'ha chiesta Mario): lo dico col perché (stima di token, tempo o rischio) e propongo una versione migliore: «1 · la tua · 2 · la mia». Scrivo quella scelta.
    - **Nuova e senza problemi**: vado al punto 1.
-4. **File, elenco o registro nuovo** (anche senza regola, E207): prima `ls docs/` e `grep -ril <argomento> docs/ .claude/`: un file o una voce che fa già quel lavoro c'è? → scrivo lì, una cosa in un posto solo. L'hook `file-nuovi.py` ferma una volta ogni file nuovo in `docs/`.
+4. **File, elenco o registro nuovo** (anche senza regola, E207): prima `ls docs/` e `grep -Ril <argomento> docs/ .claude/`: un file o una voce che fa già quel lavoro c'è? → scrivo lì, una cosa in un posto solo. L'hook `file-nuovi.py` ferma una volta ogni file nuovo in `docs/`.
 
 ## 1. Classifico (un posto solo)
 | La regola… | Livello | Dove |

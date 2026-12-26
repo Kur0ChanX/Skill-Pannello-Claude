@@ -231,6 +231,15 @@ def prova_S5(g, reg):
     assert vicino(x['risparmio'], 11 * 100 * (20 + 8) / 1e6), 'S5: %.8f' % x['risparmio']
 
 
+def prova_ferma(g, cartella):
+    """Una chat appena nata può non avere nessun passo in cui il contesto cresce: la pagella cadeva («no median», 25/12)."""
+    righe = [mario(T('00:00'))] + [risposta('f%d' % n, T('%02d:20' % (n + 1)), rd=1000, w1=0, out=20) for n in range(3)]
+    reg = os.path.join(cartella, 'ferma.jsonl')
+    with open(reg, 'w') as f:
+        f.write(''.join(json.dumps(r) + '\n' for r in righe))
+    assert g.carica(reg)['delta_med'] == 0, 'chat ferma: crescita diversa da 0'
+
+
 def tutte(g, reg):
     prova_prezzi(g)
     G = prova_carico(g, reg)
@@ -239,6 +248,7 @@ def tutte(g, reg):
     prova_scenari_girano(g, G)
     prova_racconto(g, G)
     prova_S5(g, registro_passi(os.path.dirname(reg)))
+    prova_ferma(g, os.path.dirname(reg))
 
 
 GUASTI = [

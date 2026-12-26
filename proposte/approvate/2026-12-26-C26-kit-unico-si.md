@@ -1,0 +1,30 @@
+# Kit 135: il kit in un posto solo (B499 = 1: prima la chat di prova nel cloud, poi il 135) e le due correzioni piccole.
+Sì di Mario 26/12/2026 11:23: «499 1»
+- .claude/hooks/da-solo.py
+- .claude/hooks/kit-check.py
+- .claude/kit/guscio.py
+- .claude/skills/nuova-funzione/SKILL.md
+- .claude/skills/nuova-regola/SKILL.md
+- .github/workflows/manda-kit.yml
+- casa/elenco.txt
+- casa/fuori-dal-kit.txt
+- casa/guscio/attiva.py
+- casa/guscio/impacchetta.py
+- tools/classe-cambio.py
+- tools/controlli-rotti.py
+- tools/copia-pubblico.py
+- tools/gemello-token.py
+- tools/giri-fermi.py
+- tools/installa-kit.py
+- tools/manifesto-kit.py
+- tools/passa-al-kit-unico.py
+- tools/prevolo.py
+- tools/pubblica-kit.py
+- tools/pulizia-kit.py
+- tools/registro.py
+- tools/test-classe-cambio.py
+- tools/test-copia-pubblico.py
+- tools/test-da-solo.py
+- tools/test-gemello-token.py
+- tools/test-guscio.py
+- tools/test-robot-kit.py

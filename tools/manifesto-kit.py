@@ -41,7 +41,7 @@ VALORI = 'casa/modelli/valori-finti.json'
 KP = 'docs/kit-progetto/'
 MANIFESTO = KP + 'MANIFESTO.json'
 FUORI_CONTO = frozenset((KP + 'VERSIONE', KP + 'IMPRONTE.txt', MANIFESTO))  # dentro hanno l'impronta: fuori dal conto
-GUARDATE = ('.claude/hooks', '.claude/skills', '.claude/agents', 'tools', '.github/workflows')
+GUARDATE = ('.claude/hooks', '.claude/kit', '.claude/skills', '.claude/agents', 'tools', '.github/workflows')
 INTOCCABILI = ('.claude/hooks/guardia.py', '.claude/settings.json')  # tolti.txt non li toglie mai, e niente sotto .github/
 CARICATI = ('claude.md', 'claude.local.md', 'skill.md')  # nomi che Claude Code carica da solo come istruzioni
 # Uguali ai NOMI di .claude/hooks/kit-aggiorna.py (la prova lo controlla).

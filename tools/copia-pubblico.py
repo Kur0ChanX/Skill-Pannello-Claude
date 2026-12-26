@@ -25,9 +25,10 @@ MANIFESTO, REGOLE, NOMI = KP + 'MANIFESTO.json', KP + 'REGOLE.md', 'casa/nomi-pr
 ELENCHI = ('casa/elenco.txt', 'casa/fuori-dal-kit.txt', 'casa/tolti.txt', 'casa/modelli/valori-finti.json',
            'casa/host-permessi.txt', 'casa/pulito-eccezioni.txt')  # le ultime due: la pulizia (test-kit-pulito.py) che il robot di là fa su sé stesso
 ROBOT = ('tools/manifesto-kit.py', 'tools/test-manifesto-kit.py', 'tools/test-kit-pulito.py', 'tools/pubblica-kit.py',
+         'casa/guscio/attiva.py', 'casa/guscio/impacchetta.py',  # fanno il pacco del kit unico (C26)
          'tools/classe-cambio.py')  # l'ultimo lo legge test-manifesto-kit.py (caso 23)
 DI_LA = (KP + 'VERSIONE', MANIFESTO, KP + 'IMPRONTE.txt', 'casa/pubblicata.json', 'casa/esito.json', 'README.md', 'LICENSE', '.gitignore')
-DI_LA_CARTELLE = ('.git/', '.github/')
+DI_LA_CARTELLE = ('.git/', '.github/', 'unico/')  # unico/: i pacchi del kit unico, li fa il robot di là (C26)
 VIETATI = ('archivio/', 'proposte/', 'sessioni/', '.git/', '.github/', 'docs/')
 DOCS_DEL_KIT = ('docs/PREFERENZE-CLAUDE.md',)  # l'unico file di docs/ fuori da kit-progetto che viaggia
 FERMO = ('.claude/settings.json', '.claude/settings.local.json', 'CLAUDE.md', NOMI)

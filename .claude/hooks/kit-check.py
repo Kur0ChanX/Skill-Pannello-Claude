@@ -81,6 +81,8 @@ def coda(base, data_fonte):
 def controlla_casa(base, qui, impronta_qui=None):
     """C17 K11: il kit della casa pubblica (tools/scarica-kit.py --versione) contro quello di qui. Nella casa stessa
     (c'è casa/elenco.txt) la fonte non si legge: si guarda solo che nessun file sia fuori dai due elenchi."""
+    if os.path.isfile(os.path.join(base, ".claude", "kit-unico.json")):
+        return ""  # C26: il kit sta nel contenitore unico e si cambia da solo (guscio.py): qui niente da installare
     if os.path.exists(os.path.join(base, "casa", "elenco.txt")):
         mk = os.path.join(base, "tools", "manifesto-kit.py")
         if not os.path.exists(mk):

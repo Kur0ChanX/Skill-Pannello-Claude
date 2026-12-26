@@ -59,3 +59,4 @@ tools/test-giro-uscita.py
 tools/test-prove-nel-finto.py
 tools/pagina-kit.py
 tools/test-pagina-kit.py
+tools/test-guscio.py

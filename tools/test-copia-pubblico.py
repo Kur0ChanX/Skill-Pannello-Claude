@@ -56,7 +56,8 @@ def tutto(d):
 for d in (CASA, LA):
     os.makedirs(d)
     git(d, "init", "-q", "-b", "main")
-SERVONO = ("tools/manifesto-kit.py", "tools/test-manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py", "tools/classe-cambio.py")
+SERVONO = ("tools/manifesto-kit.py", "tools/test-manifesto-kit.py", "tools/test-kit-pulito.py", "tools/pubblica-kit.py", "tools/classe-cambio.py",
+           "casa/guscio/attiva.py", "casa/guscio/impacchetta.py")
 KIT = ("tools/uno.py", "casa/modelli/CLAUDE.md.modello", KP + "REGOLE.md", KP + "VERSIONE")
 LISTE = ("casa/host-permessi.txt", "casa/pulito-eccezioni.txt")  # le legge la pulizia che il robot di là fa su sé stesso
 for p in KIT + SERVONO + LISTE + ("casa/modelli/valori-finti.json",):

@@ -12,6 +12,7 @@ Prova: python3 -I tools/test-controlli-rotti.py
 """
 import collections, json, os, re, sys
 
+KIT_UNICO = os.path.join(os.path.expanduser('~'), '.kit-ynoy', 'corrente')
 LOG, VISTI, TETTO = 'hook-guasti.log', 'hook-guasti-visti.log', 200_000
 
 
@@ -22,7 +23,11 @@ def nominati(progetto):
             testo = f.read()
     except OSError:
         return []
-    comandi = [h.get('command', '') for gruppi in (json.loads(testo).get('hooks') or {}).values() for g in gruppi for h in g.get('hooks', [])]
+    tabelle = [json.loads(testo)]
+    if os.path.isfile(os.path.join(progetto, '.claude', 'kit-unico.json')):  # C26: i controlli del kit stanno nella tabella del kit unico
+        with open(os.path.join(KIT_UNICO, 'unico', 'impostazioni.json'), encoding='utf-8') as f:
+            tabelle.append(json.load(f))
+    comandi = [h.get('command', '') for t in tabelle for gruppi in (t.get('hooks') or {}).values() for g in gruppi for h in g.get('hooks', [])]
     return sorted({n for c in comandi for n in re.findall(r'\.claude/hooks/([\w.-]+\.py)', c)})
 
 
@@ -31,6 +36,8 @@ def rotti(progetto, visti=False):
     fuori = []
     try:
         nomi = nominati(progetto)
+    except OSError:
+        return ['il kit unico non c\'è (~/.kit-ynoy/corrente): i controlli del kit non lavorano']
     except ValueError as e:
         return [f'.claude/settings.json non si legge ({e}): nessun controllo lavora']
     for n in nomi:

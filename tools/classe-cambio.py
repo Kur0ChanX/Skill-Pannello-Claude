@@ -66,6 +66,7 @@ REGOLE = KP + 'REGOLE.md'
 ELENCO, FUORI = 'casa/elenco.txt', 'casa/fuori-dal-kit.txt'
 # nomi ESATTI: sono eccezioni verso «non conta»
 SERVIZIO = frozenset((KP + 'VERSIONE', REGOLE, KP + 'MANIFESTO.json', KP + 'IMPRONTE.txt', 'casa/pubblicata.json'))
+PACCHI = re.compile(r'unico/(kit-\d+-[0-9a-f]{8}\.tgz|(stabile|prova)\.json)')  # il kit unico, salvato dal robot col puntatore (C26)
 SETTE = frozenset('docs/' + n for n in ('DA-FARE.md', 'ERRORI.md', 'CHI-FA-COSA.md',
                                         'STORIA-REGOLE.md', 'ACCOUNT.md', 'GUIDE-GIUSTE.md'))
 PROVA_NUOVA = re.compile(r'tools/test-[A-Za-z0-9_.-]+\.(py|mjs)')  # V1: solo lettere, cifre e . _ - del nostro alfabeto
@@ -77,7 +78,7 @@ PROGRAMMI = chiavi('tools/' + n for n in ('classe-cambio.py', 'pubblica-kit.py',
                                           'test-file-del-si.py'))  # il giudice del file del sì (collaudo-2, K8.1)
 PROVE_CASA = chiavi(f'tools/test-{n}.{e}' for n in ('classe-cambio', 'pubblica-kit', 'manifesto-kit', 'installa-kit')
                     for e in ('py', 'mjs'))
-CARTELLE = ('.github', 'casa', '.claude/hooks', '.claude/agents', '.claude/skills', 'docs/kit-progetto',
+CARTELLE = ('.github', 'casa', 'unico', '.claude/hooks', '.claude/kit', '.claude/agents', '.claude/skills', 'docs/kit-progetto',
             '.claude/rules', '.claude/commands')  # le ultime due oggi non ci sono: Claude le carica da solo, come le skill
 IMPOSTAZIONI = chiavi(('.claude/settings.json', '.claude/settings.local.json'))
 PREFERENZE = chiavi((KP + 'PREFERENZE-CHAT.txt', 'docs/PREFERENZE-CLAUDE.md'))
@@ -284,7 +285,7 @@ class Giro:
                 (prima_v, resto_v), (prima_n, resto_n) = taglia(leggi(genitori[0], REGOLE)), taglia(leggi(sha, REGOLE))
                 prima = prima_v != prima_n
                 solo_prima = prima and resto_v == resto_n
-            firmato = (c['autore'] == ROBOT and len(genitori) == 1 and bool(toccati) and toccati <= SERVIZIO
+            firmato = (c['autore'] == ROBOT and len(genitori) == 1 and bool(toccati) and all(map(di_servizio, toccati))
                        and (REGOLE not in toccati or solo_prima))
             c.update(file=toccati or set(), prima=prima, firmato=firmato)
         return scelti
@@ -308,9 +309,13 @@ class Giro:
         se alla fine il file di servizio è tornato com'era."""
         sporchi = set()
         for c in self.commit(solo_robot=True):
-            if c['file'] & SERVIZIO and not c['firmato']:
+            if any(map(di_servizio, c['file'])) and not c['firmato']:
                 sporchi |= c['file']
         return sporchi
+
+
+def di_servizio(p):
+    return p in SERVIZIO or bool(PACCHI.fullmatch(p))
 
 
 def classifica(p, x):
@@ -328,7 +333,7 @@ def classifica(p, x):
         rossi.append((resto, 'tipo o permessi del file cambiati'))
 
     # i file di servizio: se li ha scritti il robot non contano (di REGOLE.md solo la prima riga)
-    if p in SERVIZIO and p != REGOLE:
+    if di_servizio(p) and p != REGOLE:
         if x.firmato(p):
             return rossi, False
         rossi.append((11, 'file di servizio non scritto dal robot'))

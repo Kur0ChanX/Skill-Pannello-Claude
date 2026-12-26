@@ -89,10 +89,23 @@ def progetto():
             "flussi_github": len(glob.glob(os.path.join(P, ".github/workflows/*.y*ml")))}
 
 
+def ganci():
+    """{evento: gruppi} dei controlli accesi qui; C26: col kit unico quelli del kit stanno nella sua tabella, non nel progetto."""
+    out = {ev: list(g) for ev, g in (json.loads(leggi(".claude/settings.json") or "{}").get("hooks") or {}).items()}
+    if os.path.isfile(os.path.join(P, ".claude/kit-unico.json")):
+        try:
+            with open(os.path.expanduser("~/.kit-ynoy/corrente/unico/impostazioni.json"), encoding="utf-8") as f:
+                for ev, g in json.load(f)["hooks"].items():
+                    out.setdefault(ev, []).extend(x for x in g if x not in out[ev])
+        except (OSError, ValueError, KeyError):
+            pass
+    return out
+
+
 def kit():
     eventi = {}
     try:
-        for ev, gruppi in (json.loads(leggi(".claude/settings.json") or "{}").get("hooks") or {}).items():
+        for ev, gruppi in ganci().items():
             eventi[ev] = sum(len(g.get("hooks", [])) for g in gruppi)
     except Exception:
         eventi = {"errore": 1}
@@ -110,7 +123,7 @@ def kit():
         interruttori = []
     try:
         fine_turno = [(re.findall(r"([a-z0-9-]+)\.(?:py|sh)", x.get("command", "")) or ["?"])[-1]
-                      for g in json.loads(leggi(".claude/settings.json") or "{}").get("hooks", {}).get("Stop", [])
+                      for g in ganci().get("Stop", [])
                       for x in g.get("hooks", [])]
     except Exception:
         fine_turno = []
@@ -441,7 +454,7 @@ SENZA_NUMERO = {'Modo «da solo»': 'da-solo.py'}
 def nomi_fine_turno():
     try:
         return [(re.findall(r'[\w\-]+\.(?:py|sh|js)', h.get('command', '')) or ['?'])[0]
-                for g in json.loads(leggi('.claude/settings.json') or '{}').get('hooks', {}).get('Stop', [])
+                for g in ganci().get('Stop', [])
                 for h in g.get('hooks', [])]
     except Exception:
         return []
@@ -1353,7 +1366,7 @@ def peso_kit():
     righe = lambda t: t.count('\n')
     prova = lambda n: n.startswith(('test-', 'giro-'))
     try:
-        voci = sum(len(g.get('hooks', [])) for gruppi in json.loads(leggi('.claude/settings.json'))['hooks'].values() for g in gruppi)
+        voci = sum(len(g.get('hooks', [])) for gruppi in ganci().values() for g in gruppi) or None
     except (ValueError, KeyError, TypeError, AttributeError):
         voci = None
     programmi = [somma('tools', m, righe, lambda n: not prova(n)) for m in ('*.py', '*.mjs')]

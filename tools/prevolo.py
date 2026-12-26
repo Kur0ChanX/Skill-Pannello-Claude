@@ -77,9 +77,12 @@ class Scaduto(BaseException):
 def hook_dello_stop(progetto):
     """→ [(nome, argomenti)] degli hook dell'evento Stop di .claude/settings.json, in ordine. Errore se illeggibile."""
     with open(os.path.join(progetto, '.claude', 'settings.json'), encoding='utf-8') as f:
-        impostazioni = json.load(f)
+        gruppi = list((json.load(f).get('hooks') or {}).get('Stop') or [])
+    if os.path.isfile(os.path.join(progetto, '.claude', 'kit-unico.json')):  # C26: i controlli del kit stanno nel kit unico; se manca, errore: mai «tutto bene · 0 controlli»
+        with open(os.path.join(os.path.expanduser('~'), '.kit-ynoy', 'corrente', 'unico', 'impostazioni.json'), encoding='utf-8') as f:
+            gruppi += json.load(f)['hooks'].get('Stop') or []
     out = []
-    for gruppo in (impostazioni.get('hooks') or {}).get('Stop') or []:
+    for gruppo in gruppi:
         for h in gruppo.get('hooks') or []:
             comando = str(h.get('command') or '')
             m = HOOK.search(comando)

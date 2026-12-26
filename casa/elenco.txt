@@ -48,6 +48,7 @@ uguale  .claude/hooks/turno-breve.py
 uguale  .claude/hooks/uscite-corte.py
 uguale  .claude/hooks/workflow-mario.py
 uguale  .claude/hooks/workflow-motore.py
+uguale  .claude/kit/guscio.py
 solo-se-manca  .claude/riassunto.json
 modello  .claude/settings.json
 uguale  .claude/skills/cambio-account/SKILL.md
@@ -100,6 +101,7 @@ uguale  tools/installa-kit.py
 uguale  tools/lavoro.py
 uguale  tools/numero-scheda.py
 uguale  tools/pacco.py
+uguale  tools/passa-al-kit-unico.py
 uguale  tools/prevolo.py
 uguale  tools/pulisci-scorte.py
 uguale  tools/pulizia-kit.py

@@ -18,6 +18,7 @@ on:
       - '.claude/agents/**'
       - '.claude/conta-minuti.py'
       - '.claude/hooks/**'
+      - '.claude/kit/**'
       - '.claude/skills/**'
       - '.gitattributes'
       - '.mcp.json'

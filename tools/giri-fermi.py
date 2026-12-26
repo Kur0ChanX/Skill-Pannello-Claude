@@ -391,7 +391,7 @@ def in_rete(attesi, adesso, tutti=False):
 def strumento_pc(radice=None):
     """C511 p.23: lo strumento che sa com'è la macchina di casa, da `.claude/progetto.json` «pc_dei_giri» (percorso dentro
     il progetto, es. "tools/giro-partito.py"). Senza impostazione, file rotto o percorso fuori dal progetto: None."""
-    radice = pathlib.Path(radice or pathlib.Path(__file__).resolve().parent.parent).resolve()
+    radice = pathlib.Path(radice or pathlib.Path(__file__).absolute().parent.parent).resolve()
     try:
         nome = json.loads((radice / '.claude' / 'progetto.json').read_text(encoding='utf-8')).get('pc_dei_giri')
     except (OSError, ValueError, AttributeError):

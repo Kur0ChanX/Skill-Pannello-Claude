@@ -281,7 +281,8 @@ def ricostruisci(G):
             e['delta'] = e['ctx'] - chat[i - 1]['ctx']
             dl.append(e['delta'])
         e['ricostr'] = (not e['post']) and (e['miss'] is not None or (e['w5'] + e['w1']) > 0.5 * e['ctx'] > 10_000)
-    G['delta_med'] = st.median([d for d in dl if d > 0]) if dl else 0
+    cresce = [d for d in dl if d > 0]  # vuoto in una chat appena nata
+    G['delta_med'] = st.median(cresce) if cresce else 0
     for e in chat:
         if e['delta'] is None:
             e['delta'] = G['delta_med']
