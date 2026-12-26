@@ -1,0 +1,56 @@
+{
+"account": "108763",
+"sessione": "d361e02d7469",
+"giorno": "2026-12-26",
+"turni": 4,
+"peso": 264995,
+"uscita": 8479,
+"contesto_max": 171391,
+"anomalie": [],
+"remota": "01WTjqUvno8Y",
+"aiutanti": 0,
+"strumenti": 15,
+"motori": {
+"opus": 264995
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+29,
+1691703,
+42721,
+0,
+8479
+]
+},
+"costo": 0.8498,
+"avvio": {
+"peso": 88664,
+"costo": 0.3703308,
+"chiamate": 6,
+"contesto": 69932,
+"grezzi": [
+12,
+375034,
+30227,
+0,
+2673
+]
+},
+"blocchi": {
+"Stop 21 · Il turno finisce con una": 1,
+"Stop 24 · 📮 1 righe di oggi": 1,
+"Stop 31 · There are untracked files in": 1
+},
+"esempi_blocchi": {
+"Stop 21 · Il turno finisce con una": [
+"12:50 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi ad aspettare Ma"
+],
+"Stop 24 · 📮 1 righe di oggi": [
+"12:58 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «📒 ProvaDue r1 · ❓ archiviare questa chat di prova? (consigli») (C572, Kit 75): per ognuna la scheda nella pagina «Stato Avanzament"
+],
+"Stop 31 · There are untracked files in": [
+"12:58 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
+]
+}
+}
