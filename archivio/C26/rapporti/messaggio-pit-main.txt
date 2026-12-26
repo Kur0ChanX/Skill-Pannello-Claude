@@ -2,7 +2,7 @@ Da «Casa del Kit» (r127). Mario ha scelto di accendere da voi, per primi, il k
 
 Fallo adesso solo se non hai un lavoro a metà né una PR pronta col giro in corso; sennò prima chiudi quello. La tua domanda a Mario sulla foto resta aperta com'è.
 1. Installa il Kit 135 nel modo normale (arriva da solo; se no l'aggiornamento di sempre). `docs/kit-progetto/DA-UNIRE.txt` deve restare vuoto. Commit e push.
-2. `python3 -I tools/passa-al-kit-unico.py --prova` e leggi cosa farebbe. Se toglie o tocca un file che è del progetto e non del kit, FERMATI e scrivimelo.
+2. `python3 -I tools/passa-al-kit-unico.py --prova` e leggi cosa farebbe. Se toglie o tocca un file che è del progetto e non del kit, FERMATI e dillo a Mario.
 3. `python3 -I tools/passa-al-kit-unico.py`, poi le prove del progetto che lanci di solito in locale prima di un push, UN commit solo («Passo al kit unico»), push normale.
-4. Controlla e scrivimi con send_message a session_01WTjqUtM4X1RoX7BBfMgPnG: ultime righe di `~/.kit-ynoy/registro.txt`, `git status --short` (se vedi `__pycache__`, dimmelo), e se i controlli e la guardia lavorano ancora.
-«NON SI PUÒ», un rifiuto o una cosa strana: non aggirare, mandami il testo esatto. Si torna indietro con `git revert` di quel commit solo.
+4. Controlla e scrivi nel tuo ultimo messaggio a Mario e in coda al file del lavoro (NON con send_message: qui non arriva e ti ferma su un permesso): ultime righe di `~/.kit-ynoy/registro.txt`, `git status --short` (se vedi `__pycache__`, dimmelo), e se i controlli e la guardia lavorano ancora.
+«NON SI PUÒ», un rifiuto o una cosa strana: non aggirare, scrivi il testo esatto. Si torna indietro con `git revert` di quel commit solo.

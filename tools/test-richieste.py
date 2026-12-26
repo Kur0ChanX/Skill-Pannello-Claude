@@ -134,7 +134,7 @@ controlla(any("10:02" in x for x in r("campione")[1].splitlines()[:3]), "campion
 
 # Mario 22/12 00:26 e 00:30: ogni richiesta resta in sospeso finché non è fatta (in coda, a metà, in attesa di lui), in una
 # coda con le priorità; «tu che te le spunti quando hai fatto, ti recuperi quelle che ancora non hai fatto»
-scrivi("docs/DA-FARE.md", "# Da fare\n- 21/12 10:08 · logo\n- 21/12 10:05 · resto del pulsante\n- 21/12 10:04 · le altre due\n- 19/12 09:00 · vecchia\n")
+scrivi("docs/DA-FARE.md", "# Da fare\n- 21/12 10:08 · logo\n- 21/12 10:05 · resto del pulsante\n- 21/12 10:04 · le altre due\n- 19/12 09:00 · vecchia\n## 0. Aspetta Mario\n- 21/12 · 📮 B381 · il colore\n")
 c, u = r("riga", "21/12 10:05", "metà", "lascia perdere il pulsante")
 controlla(c == 1 and "prova della parte fatta" in u, "a metà senza la prova della parte fatta: rifiutata", u)
 controlla(r("riga", "21/12 10:05", "metà", "lascia perdere il pulsante", "app.md «Il tasto nuovo»")[0] == 0, "a metà: prova della parte fatta, il resto in Da fare")
@@ -172,7 +172,7 @@ controlla(c == 0 and "logo" in u, "numero oltre il blocco letto: la coda di ades
 scrivi("app.md", "Tutto cambiato.\n")
 controlla("1. 21/12 · «lascia perdere il pulsante» · a metà" not in r("conto")[1] and r("verifica")[0] == 1, "la parte fatta si rompe: verifica lo dice")
 # --- la prossima da fare da solo (Mario 22/12 01:42) e le voci ferme perché ne aspettano un'altra ---
-scrivi("docs/DA-FARE.md", "- logo. 📋 20/12 09:01\n- colori. 📋 20/12 09:02\n- font. 📋 20/12 09:03\n- scelta. 📋 20/12 09:04\n- altra. 📋 20/12 09:05\n")
+scrivi("docs/DA-FARE.md", "- logo. 📋 20/12 09:01\n- colori. 📋 20/12 09:02\n- font. 📋 20/12 09:03\n- scelta. 📋 20/12 09:04\n- altra. 📋 20/12 09:05\n## 0. Aspetta Mario\n- 20/12 · 📮 B12 · la scelta\n")
 scrivi("archivio/messaggi-mario/2026-12.md", "# Archivio\n" + "".join(
     f"\n## 2026-12-20 09:0{i} · {s}\nmessaggio {i}\n> Rispondeva a: niente\n" for i, s in ((1, IO), (2, IO), (3, IO), (4, IO), (5, ALTRA))))
 shutil.rmtree(os.path.join(P, "docs", "richieste"))
@@ -198,6 +198,41 @@ controlla(r("riga", "20/12 09:02", "dopo", "cambia i colori", "20/12 09:01")[0] 
 controlla(r("riga", "20/12 09:02", "dopo", "cambia i colori", "20/12 23:59")[0] == 1, "aspetta una voce che non c'è: rifiutata")
 scrivi("docs/richieste/2026-12-" + IO + ".md", open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), encoding="utf-8").read() + f"2026-12-20 09:02 · {IO} · 1/1 · niente · «cambia i colori» · non serve più · v9\n")
 controlla(r("prossima")[1] == "20/12 · «metti il logo» · in coda", "chiusa l'altra, la voce torna libera da sola", r("prossima"))
+
+
+# --- E-riprende (Mario 26/12 15:38: «inizi una cosa, te ne dico un'altra e quella vecchia la lasci ferma»): il kit unico era
+# «aspetta B499», Mario aveva risposto alle 11:23 e la voce dormiva ancora. Dorme solo ciò che ha qualcosa che lo sveglia.
+AF = "- logo. 📋 20/12 09:01\n- colori. 📋 20/12 09:02\n- font. 📋 20/12 09:03\n- scelta. 📋 20/12 09:04\n- altra. 📋 20/12 09:05\n## 0. Aspetta Mario\n%s## Lavori\n- dopo la B12 si fa il resto\n"
+CHAT = "session_01CCCCCCCCCC"
+shutil.rmtree(os.path.join(P, "docs", "richieste"))
+scrivi("docs/DA-FARE.md", AF % "- 20/12 · 📮 B12 · la scelta (era con la B13)\n")
+controlla(r("riga", "20/12 09:04", "aspetta", "la scelta", "p1 B12, poi il resto")[0] == 0 and r("prossima") == (0, ""), "domanda aperta: la voce dorme", r("prossima"))
+scrivi("docs/DA-FARE.md", AF % "- 21/12 · 📮 B14 · un'altra cosa, nata dalla B12\n")
+controlla(r("prossima") == (0, "20/12 · «la scelta» · a metà: B12 ha già la risposta"), "Mario ha risposto (via la riga 📮): il lavoro si sveglia da solo", r("prossima"))
+controlla("1. 20/12 · «la scelta» · a metà: B12 ha già la risposta · urgente" in r("conto")[1] and "in attesa di te" not in r("conto")[1], "… e a Mario non risulta più in attesa di lui", r("conto")[1])
+for falsa in ("B12", "un suo messaggio in chat", "permesso nella chat Jona"):
+    c, u = r("riga", "20/12 09:01", "aspetta", "metti il logo", falsa)
+    controlla(c == 1 and "nessuno la sveglia" in u, f"si scrive solo con una sveglia vera: «{falsa}» rifiutata", u)
+controlla(r("riga", "20/12 09:01", "aspetta", "metti il logo", f"p1 chat Jona {CHAT}: il permesso")[0] == 0, "aspetta un'altra chat: si scrive col suo indirizzo")
+b = r("conto", ora="2026-12-22 00:59")[1]
+controlla("1 in attesa di un'altra chat" in b and "«metti il logo» · in attesa di un'altra chat: chat Jona" in b and CHAT not in b, "Mario legge che aspetta una chat, non lui", b)
+controlla("metti il logo" in r("prossima", ora="2026-12-22 01:01")[1] and "riguarda" in r("prossima", ora="2026-12-22 01:01")[1], "dopo 3 ore torna in cima: va riguardata", r("prossima", ora="2026-12-22 01:01"))
+controlla(r("riga", "20/12 09:01", "aspetta", "metti il logo", f"p1 chat Jona {CHAT}: il permesso", ora="2026-12-22 01:02")[0] == 0
+          and "metti il logo" not in r("prossima", ora="2026-12-22 03:00")[1], "riguardata: altre 3 ore")
+f = open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), encoding="utf-8").read()
+controlla(f.count(" · vista ") == 1 and " · vista 2026-12-22 01:02" in f, "l'ora la mette il programma, una sola", f)
+controlla(r("riga", "20/12 09:02", "aspetta", "cambia i colori", "la pagella, fino al 28/12")[0] == 0 and "cambia i colori" not in r("prossima", ora="2026-12-27 23:59")[1]
+          and "1 con una data" in r("conto")[1], "con una data dorme fino a quel giorno", r("conto")[1])
+controlla("«cambia i colori» · a metà: è arrivato il 28/12" in r("conto", ora="2026-12-28 00:01")[1], "… e quel giorno si sveglia", r("conto", ora="2026-12-28 00:01")[1])
+controlla(r("riga", "20/12 09:03", "aspetta", "il font", "fino al 03/01")[0] == 0 and "«il font» · con una data" in r("conto", ora="2026-12-31 10:00")[1]
+          and "«il font» · a metà" in r("conto", ora="2027-01-03 00:01")[1], "data dell'anno dopo")
+scrivi(f"docs/richieste/2026-12-{IO}.md", f"2026-12-20 09:04 · {IO} · 1/1 · aspetta · «la scelta» · p2 · il suo parere sulla pagina\n")
+controlla("a metà: nessuno la sveglia" in r("prossima")[1], "riga vecchia senza sveglia: torna in cima, si riscrive una volta", r("prossima"))
+scrivi(f"docs/richieste/2026-12-{IO}.md", f"2026-12-20 09:03 · {IO} · 1/1 · aspetta · «il font» · p2 · il suo parere\n2026-12-20 09:04 · {IO} · 1/1 · aspetta · «la scelta» · p2 · B12\n")
+controlla("«la scelta» · a metà: B12" in r("prossima")[1], "prima quella a cui Mario ha già risposto, anche se è più nuova", r("prossima"))
+scrivi(f"docs/richieste/2026-12-{IO}.md", f"2026-12-20 09:04 · {IO} · 1/1 · aspetta · «la scelta» · p2 · B12\n")
+scrivi("docs/DA-FARE.md", "- scelta. 📋 20/12 09:04\n")
+controlla(r("prossima") == (0, "") and "in attesa di te: B12" in r("conto")[1], "progetto senza «Aspetta Mario»: non si giudica", r("conto")[1])
 
 
 def comandi_git():

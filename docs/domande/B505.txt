@@ -1,0 +1,8 @@
+👉 DA FARE TU
+B505 · Sblocca Pronti in Tavola
+A cosa serve: è il primo progetto che userà il kit in un posto solo. È ferma perché chiede il tuo permesso a ogni passo.
+1. Apri PIT Main: https://claude.ai/code/session_01WTjqUxePfiTjYzc5774DzF
+2. C'è una richiesta di permesso (cambiare il titolo della chat): accettala.
+3. Accanto al riquadro dove scrivi c'è la scelta della modalità: metti «Auto». Così non ti chiede più ogni passo.
+4. Scrivi: sì, accendi il kit unico
+Cosa devi vedere: la chat lavora da sola e alla fine ti dice com'è andata. Poi torna qui e scrivi: 505 fatto
