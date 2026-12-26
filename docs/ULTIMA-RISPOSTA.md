@@ -1,22 +1,21 @@
-# Ultima risposta di Claude (26/12/2026 12:12 ora italiana)
+# Ultima risposta di Claude (26/12/2026 13:17 ora italiana)
 
-Ho capito: il pannello «Sessioni» doveva sparire, e invece sul portatile è ancora lì con cose vecchie.
+Ho capito: via il pannello «Sessioni» dappertutto, e la pagina delle domande diventa il tuo posto unico, chiara da telefono e da computer.
 
 ✅ FATTO
-- **Trovato perché c'è ancora.** La pulizia del kit lo toglie solo nelle chat del cloud: sui tuoi computer non è mai passata.
-- **È un errore mio.** Il 25/12 mi avevi già chiesto «perché c'è ancora?» e l'ho segnata come fatta senza guardare un computer. Ora è riaperta.
-- **Resta anche nel negozio dei plugin** (la pagina pubblica da cui si installa).
-- **Kit 135 uscito**, controllato da fuori. Ho scritto a PIT Main di accenderlo in Pronti in Tavola: non ha ancora risposto.
-- …
+- **Pagina nuova pronta, non ancora online.** L'ho disegnata con le tue domande vere: sono le 4 foto qui sopra.
+  - **Telefono:** si apre sulla domanda più urgente. In basso ci sono quattro linguette: Adesso, Elenco, Le app, Altro.
+  - **Computer:** progetti a sinistra, elenco al centro, domanda aperta a destra. Rispondi anche coi tasti 1-4 e Invio.
+- **Conto corretto: 55 cose da decidere, non 96.** Le altre 41 sono controlli vecchi che spettano …
 
 ## Domande a Mario
 
 ❓ DOMANDE
-**DOMANDA B503 · Tolgo il pannello «Sessioni» anche dai tuoi computer?**
-📌 Di cosa parliamo: è la colonna a destra nella tua foto, con le 29 cose «Da fare per te». Nessuno la corregge più.
+**DOMANDA B504 🛑 · Metto online la pagina «Da fare per te» nuova?**
+📌 Di cosa parliamo: è la pagina «Stato Avanzamento Progetti», dove rispondi alle domande di tutte le tue app. Finché non rispondi resta quella di oggi.
 
-1 · **Sì, via da tutti e due i computer e dal negozio.** 👍 Non torna più. 👎 Per ritrovare le domande restano il «❓» nei titoli e l'elenco in fondo ai messaggi
-2 · **Via solo da questo portatile.** 👍 Sull'altro computer decidi dopo. 👎 Dal negozio può tornare
-3 · **Lo tengo, e correggi l'elenco.** 👍 Tutte le chat in un posto solo. 👎 È un lavoro lungo, e dal telefono il pannello non si apre
+1 · **Sì, mettila online così.** 👍 La usi subito. 👎 I primi giorni devi ritrovare le cose: gli anelli stanno in «Le app»
+2 · **Sì, ma prima cambia qualcosa.** 👍 Esce già come la vuoi. 👎 Un giro di foto in più: scrivimi cosa cambiare
+3 · **No, tieni quella di oggi.** 👍 Non cambia niente. 👎 Sul telefono la domanda resta sotto una schermata di altre cose
 
-💡 …
+💡 Consiglio: …

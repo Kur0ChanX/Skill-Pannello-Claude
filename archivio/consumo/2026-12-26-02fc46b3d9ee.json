@@ -2,30 +2,32 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-26",
-"turni": 20,
-"peso": 10148001,
-"uscita": 347035,
+"turni": 21,
+"peso": 10824747,
+"uscita": 373230,
 "contesto_max": 293623,
 "anomalie": [
-"stesso comando 4+ volte (ReadNotifications): giro a vuoto"
+"stesso comando 4+ volte (ReadNotifications): giro a vuoto",
+"avvio pesante: 217k token dopo le letture d'avvio (tetto 130k)",
+"26k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 3,
-"strumenti": 483,
+"strumenti": 523,
 "motori": {
-"opus": 10148001
+"opus": 10824747
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-644,
-64535423,
-1566913,
+687,
+69083450,
+1639653,
 0,
-347035
+373230
 ]
 },
-"costo": 32.3857,
+"costo": 34.4013,
 "costo_fredde": 5.7493,
 "memoria_scaduta": 7,
 "ricreati": 718661,
@@ -72,6 +74,19 @@
 "esempi_blocchi": {
 "Stop 14 · Modo «da solo» acceso fino": [
 "01:50 · Modo «da solo» acceso fino alle 12:11 (Mario: «continua da solo e finisci il programmino del kit»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da"
+]
+},
+"avvio": {
+"peso": 676746,
+"costo": 2.0155974,
+"chiamate": 22,
+"contesto": 217019,
+"grezzi": [
+43,
+4548027,
+72740,
+0,
+26195
 ]
 }
 }
