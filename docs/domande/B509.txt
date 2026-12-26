@@ -1,0 +1,7 @@
+❓ DOMANDE
+DOMANDA B509 · Regola nuova: tutto quello che aggiungo deve potersi togliere in un colpo?
+📌 Di cosa parliamo: il pannello «Sessioni» era in quattro posti: il tuo account, il kit, lo script d'avvio di RVC e le chat già aperte. Per questo toglierlo da uno non bastava. Con la regola, ogni cosa nuova sta in un posto solo e, prima di metterla, Claude prova anche a toglierla.
+1 · Sì, per tutto: plugin, impostazioni e programmi, in ogni progetto. 👍 Se una cosa non ti piace, sparisce subito. 👎 Ogni aggiunta costa qualche minuto in più
+2 · Sì, ma solo per i plugin
+3 · No, va bene com'è adesso
+💡 Consiglio: la 1, perché il guaio non era il plugin: era averlo messo in giro senza scrivere come si toglie.

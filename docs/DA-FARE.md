@@ -17,6 +17,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 26/12 · 📒 Casa del Kit r133 · 📮 B509 · ❓ Regola nuova: tutto quello che aggiungo deve potersi togliere in un colpo? 1 · Sì, per tutto: plugin, impostazioni e programmi, in ogni progetto. 👍 Se una cosa non ti pi (consiglio) · 2 · Sì, ma solo per i plugin · 3 · No, va bene com'è adesso
 - 26/12 · 📒 Casa del Kit r130 · 📮 B506 · 👉 C20-d, dopo il sì in RVC: aprire una chat di RVC dal portatile e dire se la colonna «Sessioni» è sparita
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 regola di GitHub su `main`: Mario ha detto sì (25/12 01:15 «470 21»), passi dati alle 01:19 · aspetto il suo «fatto», poi la rileggo con `gh api`
