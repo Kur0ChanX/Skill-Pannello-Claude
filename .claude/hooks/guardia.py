@@ -445,7 +445,7 @@ def controlla_bash(cmd):
     if re.search(INIZIO + r"(?:npx\s+)?playwright\s+install\b", cmd):
         esito("deny", "mai «playwright install»: Chromium è già in /opt/pw-browsers (WebKit nel contenitore non c'è).")
     if re.search(r"(?:^|[\s;&|(])(?:export\s+)?CLAUDE_CODE_EFFORT_LEVEL=", cmd):
-        esito("deny", "mai la variabile CLAUDE_CODE_EFFORT_LEVEL: l'impegno va in .claude/settings.json (\"effortLevel\").")
+        esito("deny", "mai la variabile CLAUDE_CODE_EFFORT_LEVEL: l'impegno lo sceglie Mario dal selettore.")
 
 
 # C469 B1 (G6–G9): difese del progetto. Voce: {"id", "schema" (regex Python), "messaggio", "strumento" (Bash · WebFetch),

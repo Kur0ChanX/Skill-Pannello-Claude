@@ -10,8 +10,14 @@ import subprocess
 spec = importlib.util.spec_from_file_location('giro_domande', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'giro-momento-domande.py'))
 domande = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(domande)
-MOTORE, RINOMINA = domande.MOTORE, 'mcp__claude-code-remote__set_session_title'
+RINOMINA = 'mcp__claude-code-remote__set_session_title'
 SVEGLIA = ('mcp__claude-code-remote__send_later', {'delay_minutes': 5, 'message': 'continua'}, '{"trigger_id":"trig_01Giro"}')
+
+
+def riserva(copia):
+    """Il motore di riserva lo dice `controlla-nuova-sessione.py`: scritto anche qui restava alla versione vecchia."""
+    with open(os.path.join(copia, '.claude', 'hooks', 'controlla-nuova-sessione.py'), encoding='utf-8') as f:
+        return re.search(r"^MOTORE = '([\w.-]+)'", f.read(), re.M).group(1)
 
 
 class Chat(domande.Domanda):
@@ -21,7 +27,7 @@ class Chat(domande.Domanda):
         def di_git(*x):
             return subprocess.run(['git', *x], cwd=c.copia, env=c.ambiente, capture_output=True, text=True).stdout.strip()
         entrata = {'title': titolo, 'source_url': di_git('remote', 'get-url', 'origin'), 'source_revision': di_git('branch', '--show-current'),
-                   'model': 'claude-opus-5-5', 'effort': 'high'} if strumento.endswith('create_session') else {'session_id': 'session_' + (sessione or c.sid), 'title': titolo}
+                   'model': riserva(c.copia), 'effort': 'high'} if strumento.endswith('create_session') else {'session_id': 'session_' + (sessione or c.sid), 'title': titolo}
         dati, arriva = dict(c.dati, hook_event_name='PreToolUse', tool_name=strumento, tool_input=entrata), titolo
         for x in json.loads(g.leggi(c.copia, g.IMPOSTAZIONI))['hooks'].get('PreToolUse', []):
             if x.get('matcher') not in (None, '', '*') and not re.fullmatch(x['matcher'], strumento):
@@ -120,7 +126,7 @@ def lungo(d):
 def lavora(d):
     """Tanti turni di lavoro senza domande: il titolo non si tocca mai e nessuno lo chiede."""
     for x in ('Ho guardato la pagina.', 'Ho letto i colori.', 'Ho guardato il menu.'):
-        d.passa('turno di lavoro', d.finisce(x + MOTORE))
+        d.passa('turno di lavoro', d.finisce(x))
         d.senza_note('turno di lavoro', d.macchina())
 
 
@@ -130,10 +136,10 @@ def continua(d):
     verde = d.nuovo_titolo.replace('📒', '📗')
     d.passa_titolo(verde)
     d.c.io('Intanto vado avanti.', 50000, SVEGLIA)
-    d.passa('domanda e sveglia, titolo verde', d.finisce(f'Continuo da solo.\n\n───\n{blocco}{MOTORE}', verde))
+    d.passa('domanda e sveglia, titolo verde', d.finisce(f'Continuo da solo.\n\n───\n{blocco}', verde))
     d.senza_note('domanda e sveglia, titolo verde', d.macchina())
     fondo, _ = d.fondo()
-    fermate = d.finisce(f'Mi fermo qui.\n\n{fondo}{MOTORE}')
+    fermate = d.finisce(f'Mi fermo qui.\n\n{fondo}')
     note = d.macchina()
     if '📒' not in ''.join(fermate.values()) + note:
         d.guasto(f'la chat si ferma con una domanda aperta e il titolo verde, nessuno dice di metterlo giallo ({list(fermate)})')
@@ -148,11 +154,11 @@ def giallo(d):
     if not re.search(r'"sessionTitle": "🧩 📗|TITOLO GIALLO', r.stdout):  # lo mette verde l'aggancio, o lo dice alla chat
         d.guasto(f'Mario risponde e il titolo resta giallo: {r.stdout[:200]}')
     d.togli(n)
-    fermate = d.finisce(f'Uso il verde.{MOTORE}', d.titolo.replace('📒', '📗'))
+    fermate = d.finisce('Uso il verde.', d.titolo.replace('📒', '📗'))
     note = d.mario('grazie')
     if '❓' not in ''.join(fermate.values()) + note:
         d.guasto('risposta data e il titolo ha ancora il ❓: nessuno lo dice')
-    d.passa('titolo pulito', d.finisce(f'Prego.{MOTORE}', d.verde))
+    d.passa('titolo pulito', d.finisce('Prego.', d.verde))
     d.senza_note('titolo pulito', d.macchina())
 
 
@@ -179,7 +185,7 @@ def chiusa(d):
     d.mario('chiudi la chat')
     rosso = f'🧩 📕 {c.nome} r{c.r0} · bottone fatto'
     d.passa_titolo(rosso)
-    d.passa('chat chiusa', d.finisce(f'Chiudo qui.\n\n{d.fondo()[0]}{MOTORE}', rosso))
+    d.passa('chat chiusa', d.finisce(f'Chiudo qui.\n\n{d.fondo()[0]}', rosso))
     testi = d.macchina()
     if 'TITOLO GIALLO' in testi:
         d.guasto('chat chiusa: chiede ancora di cambiare il titolo')

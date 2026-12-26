@@ -35,6 +35,7 @@ def negato(out):
 
 c, out = lancia(agente(subagent_type="general-purpose"))
 controlla(c == 0 and negato(out) and "cercatore" in out and "analista" in out, "generico senza motore → fermato, dice cosa usare", out)
+controlla("onnet" not in out and "fable-opus" not in out, "il messaggio non consiglia motori tolti (Mario 25/12)", out)
 c, out = lancia(agente())
 controlla(negato(out), "senza tipo (= generico) e senza motore → fermato", out)
 c, out = lancia(agente(subagent_type="claude"))

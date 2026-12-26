@@ -573,7 +573,7 @@ def compattazione(copia, ambiente, caso, volte=(1, 2)):
 
 # alla fermata la domanda ancora aperta sta intera, con le sue scelte (Mario 24/12: «457 1»): il solo titolo non basta
 VECCHIA = ('\n\n───\n❓ DOMANDE\nDOMANDA B9001 · 🔁 te la ripropongo\nDi che colore vuoi il bottone?\n📌 Di cosa parliamo: il bottone della pagina di prova.\n'
-           '1 · Verde.\n2 · Blu.\n💡 Consiglio: la 1, perché si vede meglio.\n\n⚙️ Motore: resta com\'è')
+           '1 · Verde.\n2 · Blu.\n💡 Consiglio: la 1, perché si vede meglio.')
 FATTO = '✅ **FATTO**\nIl bottone adesso è verde.'
 PROVA = ('Bash', {'command': 'python3 -I tools/test-bottone.py'})
 # (nome, chi se ne accorge, come: FERMA il turno o NOTA al messaggio dopo, cosa dice, messaggio finale)

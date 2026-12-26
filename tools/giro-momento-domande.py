@@ -12,7 +12,6 @@ import sys
 CASI = ('nasce e si risponde', 'senza la sua riga', 'Mario parla d\'altro', 'la chat riparte da sola', 'solo il codice', 'la lista «aperte»',
         'tolta senza risposta', 'due domande', 'due in fondo', 'lavora e poi si ferma', 'nata dopo la fermata', 'più di tre', 'non finisce mai',
         'finale fermato', 'da solo e finito', 'sveglia tolta', 'due, col nome', 'codice di un\'altra')
-MOTORE = '\n\n⚙️ Motore: resta com\'è'
 BARRA = ('❓ DOMANDE\nDOMANDA\n📌 Di cosa parliamo: la barra di sotto, coi cinque tasti che apri col pollice. Sul telefono piccolo oggi copre '
          'l\'ultima riga della lista.\n\n1 · Si nasconde quando scorri in giù.\n2 · Resta sempre, ma più bassa.\n\n💡 Consiglio: la 1, perché vedi una riga in più.\n')
 
@@ -143,7 +142,7 @@ class Domanda:
         n, blocco = self.chiede(cosa)
         self.vuole('la riga in «Aspetta Mario»', self.riga(n), cosa, self.c.nome, '1 · Verde', '(consiglio)')
         self.vuole('il titolo', self.nuovo_titolo, '📒', '❓')
-        self.passa('domanda nuova giusta', self.finisce(f'Ho guardato i colori della pagina.\n\n───\n{blocco}{MOTORE}', self.nuovo_titolo))
+        self.passa('domanda nuova giusta', self.finisce(f'Ho guardato i colori della pagina.\n\n───\n{blocco}', self.nuovo_titolo))
         return n
 
 
@@ -155,13 +154,13 @@ def nasce(d):
     fondo, titolo = d.fondo()
     if f'B{n}' in fondo:
         d.guasto(f'risposta data, ma il fondo la chiede ancora: {fondo[:160]}')
-    d.passa('dopo la risposta', d.finisce(f'Uso il verde.\n\n{fondo}{MOTORE}', titolo or d.verde))
+    d.passa('dopo la risposta', d.finisce(f'Uso il verde.\n\n{fondo}', titolo or d.verde))
     d.senza_note('dopo la risposta', d.mario('grazie'))
 
 
 def senza_riga(d):
     fermate = d.finisce('Ho guardato i colori.\n\n───\n❓ DOMANDE\n**DOMANDA B9002** (non è nella pagina «Da fare»: rispondi qui in chat)\n📌 Di cosa '
-                        f'parliamo: il colore della barra.\n\n1 · Verde.\n2 · Blu.\n\n💡 Consiglio: la 1, perché si legge meglio.{MOTORE}')
+                        'parliamo: il colore della barra.\n\n1 · Verde.\n2 · Blu.\n\n💡 Consiglio: la 1, perché si legge meglio.')
     if 'titolo-giallo' not in fermate:
         d.guasto(f'una domanda senza la sua riga passa: si perderebbe ({list(fermate)})')
 
@@ -169,12 +168,12 @@ def senza_riga(d):
 def altro(d):
     n = d.fatta('il colore del bottone')
     d.mario('Intanto metti la foto nuova in alto')
-    fermate = d.finisce(f'Ho messo la foto.{MOTORE}')
+    fermate = d.finisce('Ho messo la foto.')
     d.vuole('Mario parla d\'altro e la domanda resta indietro', fermate.get('domande-chiare', ''), f'B{n}')
     d.mario('E togli il bordo')
     fondo, titolo = d.fondo()
     d.vuole('il fondo la ripropone', fondo, f'B{n}', 'colore del bottone', 'Verde', 'Blu')
-    d.passa('col fondo di fine-turno.py', d.finisce(f'Ho tolto il bordo.\n\n{fondo}{MOTORE}', titolo))
+    d.passa('col fondo di fine-turno.py', d.finisce(f'Ho tolto il bordo.\n\n{fondo}', titolo))
     d.senza_note('col fondo di fine-turno.py', d.mario('ok'))
 
 
@@ -183,24 +182,24 @@ def riparte(d):
     n = d.fatta('il colore del bottone')
     d.macchina()
     d.una_riga('dopo una fermata', d.fondo()[0], 'nel messaggio delle', f'B{n}')
-    d.passa('con la riga sola', d.finisce(f'L\'altra chat ha finito il suo pezzo.\n\n{d.fondo()[0]}{MOTORE}'))
+    d.passa('con la riga sola', d.finisce(f'L\'altra chat ha finito il suo pezzo.\n\n{d.fondo()[0]}'))
     d.senza_note('con la riga sola', d.macchina())
 
 
 def lavora(d):
     """Mario 24/12, B457 = 1: mentre la chat lavora una riga col numero; le domande intere una volta sola, nel messaggio in cui si ferma."""
     n, blocco = d.chiede('il colore del bottone')
-    d.passa('domanda nuova con un aiutante al lavoro', d.finisce(f'Ho lanciato un aiutante.\n\n───\n{blocco}{MOTORE}', d.nuovo_titolo, aiutante='toolu_giro1'))
+    d.passa('domanda nuova con un aiutante al lavoro', d.finisce(f'Ho lanciato un aiutante.\n\n───\n{blocco}', d.nuovo_titolo, aiutante='toolu_giro1'))
     d.macchina()
     d.una_riga('mentre lavora', d.fondo()[0], f'quando mi fermo: B{n}')
     cronaca = '\n'.join(f'- Pezzo {k}: ho rifatto la prova numero {k} e ho scritto il risultato nel diario del lavoro.' for k in range(1, 6))
-    d.passa('cronaca mentre lavora', d.finisce(f'✅ FATTO\n{cronaca}\n\n{d.fondo()[0]}{MOTORE}'))
+    d.passa('cronaca mentre lavora', d.finisce(f'✅ FATTO\n{cronaca}\n\n{d.fondo()[0]}'))
     d.vuole('la cronaca mentre lavora', d.macchina(), 'cronaca')
-    d.passa('una riga mentre lavora', d.finisce(f'Un pezzo in più è pronto, vado avanti.\n\n{d.fondo()[0]}{MOTORE}'))
+    d.passa('una riga mentre lavora', d.finisce(f'Un pezzo in più è pronto, vado avanti.\n\n{d.fondo()[0]}'))
     d.senza_note('una riga mentre lavora', d.macchina(finito='toolu_giro1'))
     fondo, titolo = d.fondo()
     d.vuole('alla fermata la domanda intera', fondo, f'DOMANDA B{n}', '📌 Di cosa parliamo', '1 · Verde come il marchio.', '2 · Blu scuro.', '💡 Consiglio')
-    d.passa('alla fermata', d.finisce(f'Mi fermo: l\'aiutante ha finito.\n\n{fondo}{MOTORE}', titolo))
+    d.passa('alla fermata', d.finisce(f'Mi fermo: l\'aiutante ha finito.\n\n{fondo}', titolo))
     d.senza_note('alla fermata', d.macchina())
     d.una_riga('svegliata dopo la fermata', d.fondo()[0], 'nel messaggio delle', f'B{n}')
 
@@ -210,7 +209,7 @@ def codice(d):
     for come in (f'B{n}', f'b {n}?', f'domanda b{n}'):
         d.vuole(f'Mario scrive solo «{come}»', d.mario(come, esito=False), 'colore del bottone', 'Verde come il marchio', 'Blu scuro', 'si legge meglio')
         fermate = d.finisce('Eccola.\n\n───\n❓ DOMANDE\n**DOMANDA B' + n + '** (non è nella pagina «Da fare»: rispondi qui in chat)\n📌 Di cosa parliamo: '
-                            f'il colore del bottone, quello in alto nella pagina.\n\n1 · Verde come il marchio.\n2 · Blu scuro.\n\n💡 Consiglio: la 1, perché si legge meglio al sole.{MOTORE}')
+                            'il colore del bottone, quello in alto nella pagina.\n\n1 · Verde come il marchio.\n2 · Blu scuro.\n\n💡 Consiglio: la 1, perché si legge meglio al sole.')
         d.passa(f'rifatta dopo «{come}»', fermate)
 
 
@@ -225,14 +224,14 @@ def codice_altra(d):
     testi = d.mario('b9077', esito=False)
     d.vuole('Mario scrive il numero di un\'altra chat', testi, 'la foto in testa al sito', 'Il mare', 'Il giardino')
     m = re.search(r'copiato così com\'è[^\n]*\n\n(.*?)(?=\n\nPrima del testo|\Z)', testi, re.S)
-    d.passa('la risposta come la chiede il controllo', d.finisce((m[1] if m else testi).strip() + MOTORE))
+    d.passa('la risposta come la chiede il controllo', d.finisce((m[1] if m else testi).strip()))
 
 
 def lista(d):
     n = d.fatta('il colore del bottone')
     for come in ('aperte', 'Le cose aperte?'):
         d.vuole(f'Mario scrive «{come}»', d.mario(come, esito=False), f'B{n}', 'colore del bottone')
-        d.finisce(f'Aspetta te la B{n}, il colore del bottone.{MOTORE}')
+        d.finisce(f'Aspetta te la B{n}, il colore del bottone.')
 
 
 def sparita(d):
@@ -266,7 +265,7 @@ def due_in_fondo(d):
     prima = d.fatta('il colore del bottone')
     d.macchina()  # Mario non ha scritto: la domanda dopo è nuova lo stesso (falso «Domanda ripetuta» del 23/12)
     seconda, blocco = d.chiede('la barra di sotto', BARRA)
-    d.passa('domanda nuova dopo una già fatta', d.finisce(f'Ho guardato la barra.\n\n───\n{blocco}{MOTORE}', d.nuovo_titolo))
+    d.passa('domanda nuova dopo una già fatta', d.finisce(f'Ho guardato la barra.\n\n───\n{blocco}', d.nuovo_titolo))
     d.senza_note('domanda nuova dopo una già fatta', d.macchina())
     d.una_riga('due domande', d.fondo()[0], prima, seconda, 'Domande aperte: 2')
 
@@ -276,11 +275,11 @@ def nata_dopo(d):
     prima = d.fatta('il colore del bottone')
     d.macchina()
     seconda, _ = d.chiede('la barra di sotto', BARRA)
-    d.passa('una riga col «🔁» mentre un aiutante lavora', d.finisce(f'🔁 Rilancio la prova rossa.{MOTORE}', d.nuovo_titolo, aiutante='toolu_giro2'))
+    d.passa('una riga col «🔁» mentre un aiutante lavora', d.finisce('🔁 Rilancio la prova rossa.', d.nuovo_titolo, aiutante='toolu_giro2'))
     d.macchina(finito='toolu_giro2')
     fondo, titolo = d.fondo()
     d.intera('alla fermata dopo', fondo, [seconda], [prima])
-    fermate = d.finisce(f'L\'aiutante ha finito, mi fermo qui.{MOTORE}', titolo)
+    fermate = d.finisce('L\'aiutante ha finito, mi fermo qui.', titolo)
     d.vuole('senza il fondo lo Stop la chiede', fermate.get('domande-chiare', ''), f'DOMANDA B{seconda}')
 
 
@@ -299,7 +298,7 @@ def piu_di_tre(d):
     dette = intere + [n for n in tutte if re.search(rf'(?m)^🔁 B{n} · ', fondo)]
     if (len(intere), len(dette)) != (1, 3):
         d.guasto(f'alla fermata le domande intere sono {len(intere)} e le nominate {len(dette) - len(intere)}, non 1 e 2')
-    d.finisce(f'Ho messo la foto.\n\n{fondo}{MOTORE}', titolo)
+    d.finisce(f'Ho messo la foto.\n\n{fondo}', titolo)
     d.macchina()
     d.una_riga('più di tre', d.fondo()[0], 'Domande aperte: 5', *(f'B{n}' for n in tutte))
     detto, _, altre = d.fondo()[0].partition('scrivi «aperte»')
@@ -315,7 +314,7 @@ def non_finisce(d):
     d.mario('Intanto metti la foto nuova in alto')
     d.sfondo('toolu_srv', 'Bash', {'command': 'npm run dev', 'run_in_background': True}, 'Command running in background with ID: bsrv1')
     d.chiesta('con un server acceso', d.fondo()[0], n)
-    fermate = d.finisce(f'Ho messo la foto.{MOTORE}', background_tasks=acceso)
+    fermate = d.finisce('Ho messo la foto.', background_tasks=acceso)
     d.chiesta('con un server acceso lo Stop la chiede', fermate.get('domande-chiare', ''), n)
     d.mario('Intanto guarda la PR ogni ora')
     fra = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=60)).isoformat()
@@ -328,11 +327,11 @@ def fermato(d):
     non si riscrive. Scritta a metà turno invece non è una fermata: torna intera (scene 10 e 11)."""
     n, blocco = d.chiede('il colore del bottone')
     prova = ('Bash', {'command': 'python3 -I tools/test-bottone.py'}, 'ok 3 prove verdi')
-    d.finisce(f'Ho guardato i colori.\n\n───\n{blocco}{MOTORE}', d.nuovo_titolo)
+    d.finisce(f'Ho guardato i colori.\n\n───\n{blocco}', d.nuovo_titolo)
     d.c.io('Lancio la prova.', 50000, prova)
     d.intera('dopo una domanda scritta a metà turno', d.fondo()[0], [n])
     d.mario('Intanto metti la foto nuova in alto')
-    d.finisce(f'Ho messo la foto.\n\n───\n{blocco}{MOTORE}')
+    d.finisce(f'Ho messo la foto.\n\n───\n{blocco}')
     d.c.riga(type='user', isMeta=True, message={'role': 'user', 'content': 'Stop hook feedback:\nmanca una prova'})
     d.c.io('Lancio la prova.', 50000, prova)
     d.una_riga('dopo un finale fermato', d.fondo()[0], f'B{n}')
@@ -350,7 +349,7 @@ def finito(d):
     fondo, titolo = d.fondo('--cercato', 'piano, Da fare, prove mancanti: resta solo lavoro che aspetta la risposta di Mario')
     d.chiesta('cercato, la chat si ferma', fondo, n)
     d.chiesta('lavoro finito senza la domanda', d.finisce('Ho finito.').get('domande-chiare', ''), n)
-    d.passa('col fondo di fine-turno.py', d.finisce(f'Le prove sono verdi.\n\n{fondo}{MOTORE}', titolo))
+    d.passa('col fondo di fine-turno.py', d.finisce(f'Le prove sono verdi.\n\n{fondo}', titolo))
 
 
 def sveglia_tolta(d):
@@ -365,14 +364,14 @@ def sveglia_tolta(d):
     d.sfondo('toolu_via', 'mcp__claude-code-remote__delete_trigger', {'trigger_id': 't6'}, 'ok')
     fondo, titolo = d.fondo('--cercato', 'piano, Da fare, prove mancanti: resta solo lavoro che aspetta la risposta di Mario')
     d.chiesta('tolta la sveglia, rilanciato', fondo, n)
-    d.passa('un messaggio solo', d.finisce(f'Le prove sono verdi.\n\n{fondo}{MOTORE}', titolo))
+    d.passa('un messaggio solo', d.finisce(f'Le prove sono verdi.\n\n{fondo}', titolo))
 
 
 def col_nome(d):
     """La prima domanda nata mentre la chat lavora, la seconda alla fermata: le scelte 1 e 2 le ha una sola, l'altra è nominata, e la riga in
     fondo dice per quale vale il numero (Mario 25/12). Risposta la prima, l'altra torna intera."""
     prima, _ = d.chiede('il colore del bottone')
-    d.passa('il lavoro va avanti', d.finisce(f'Ho lanciato un aiutante.{MOTORE}', d.nuovo_titolo, aiutante='toolu_giro3'))
+    d.passa('il lavoro va avanti', d.finisce('Ho lanciato un aiutante.', d.nuovo_titolo, aiutante='toolu_giro3'))
     d.macchina(finito='toolu_giro3')
     seconda, blocco = d.chiede('la barra di sotto', BARRA)
     fondo = d.strumento('fine-turno', '--domanda', f'B{seconda}').split('FONDO', 1)[-1].split('\n', 1)[-1].strip()
@@ -381,7 +380,7 @@ def col_nome(d):
     if numeri != ['1', '2']:
         d.guasto(f'due domande nello stesso messaggio: le scelte 1 e 2 sono di una sola, qui {numeri}')
     d.vuole('come si risponde', fondo, f'🔁 B{prima} · ', f'vale per la B{seconda}.', f'«B{prima}»')
-    d.passa('due domande insieme', d.finisce(f'Mi fermo.\n\n───\n{blocco}\n\n{fondo}{MOTORE}', d.nuovo_titolo))
+    d.passa('due domande insieme', d.finisce(f'Mi fermo.\n\n───\n{blocco}\n\n{fondo}', d.nuovo_titolo))
     d.senza_note('due domande insieme', d.macchina())
     d.mario('1')
     d.togli(seconda)

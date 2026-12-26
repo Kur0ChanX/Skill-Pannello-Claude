@@ -758,7 +758,7 @@ def controlla_scorta(mia=""):
     vecchie = 0
     da_guardare = []
     # C450 (kit 35.4, proposta 8): se questa sessione è scritta in docs/CHI-FA-COSA.md, si guardano solo le scorte della
-    # sua catena (le altre non si uniscono comunque, E97): una riga le conta; le elenca la Bacheca del mattino.
+    # sua catena (le altre non si uniscono comunque, E97): una riga le conta; le elenca il «📊 Quadro» del mattino.
     catena = catena_di(CWD or os.getcwd(), mia)
     mie = set(catena["ids"]) | {mia} if catena else None
     altre_catene = 0  # C450: scorte di altre catene (nome diverso da «altre» di C455, che è l'elenco delle altre sessioni)
@@ -842,7 +842,7 @@ def controlla_scorta(mia=""):
         avvisi.insert(0, chiusa)
     if altre_catene:
         avvisi.append(f"Scorte di altre catene non guardate: {altre_catene} (la tua catena «{catena['nome']}» è in docs/CHI-FA-COSA.md; "
-                      "non si uniscono, E97; le elenca la Bacheca del mattino).")
+                      "non si uniscono, E97; le elenca il «📊 Quadro» del mattino).")
     if vecchie:
         avvisi.append(f"Scorte di sessioni ferme da più di {SCORTE_GIORNI} giorni non guardate: {vecchie} (le guarda il giro notturno «Pulisci le scorte»).")
     # C469 L5 (kit 38.31): niente pulizia delle scorte all'avvio (dal contenitore GitHub la rifiuta): la fa ogni notte «Pulisci le scorte».
