@@ -1,6 +1,6 @@
 ❓ DOMANDE
 DOMANDA B499 · Come facciamo partire il kit in un posto solo?
-📌 Di cosa parliamo: il programmino è finito e in una copia funziona. Dove è acceso, la chat prende da sola il kit nuovo e non installa più niente; se il kit è rotto o manca la rete, usa quello di prima. Manca solo la prova in una chat vera nel cloud. Dove non lo accendo non cambia niente, e si torna indietro con un salvataggio.
+📌 Di cosa parliamo: il programmino è finito e in una copia funziona. Dove è acceso, la chat prende da sola il kit nuovo e non installa più niente; se il kit è rotto o manca la rete, usa quello di prima. Manca solo la prova in una chat vera nel cloud. Dove non lo accendo non cambia niente, e si torna indietro con un salvataggio. Nel 135 entrano anche due correzioni piccole: la pagella dei consumi non cade più nelle chat appena nate, e una chat che non può ripartire da sola te lo dice, invece di restare ferma in silenzio.
 1 · Prima una chat di prova vuota: preparo io un ramo a parte in questo progetto, tu apri due chat e scrivi una parola alla volta (circa 30 minuti, quasi tutta attesa). Se va bene esce il Kit 135 e lo accendo in Pronti in Tavola, a chat ferma. 👍 Un guasto lo vedo io, nessun progetto si ferma. 👎 Un passaggio in più per te
 2 · Subito nel Kit 135, acceso solo in Pronti in Tavola. 👍 Arriva prima. 👎 Se nel cloud va diverso, si ferma quella chat
 3 · Nel Kit 135, ma spento dappertutto: lo accendi più avanti
