@@ -1,35 +1,14 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il Kit 136 è pronto ma fermo: aspetta la tua risposta B508. Il kit in un posto solo si accende prima in Pronti in Tavola.",
-  "perche": "Così i lavori lasciati a metà non si perdono più, e un kit nuovo arriva a tutti senza installarlo.",
+  "lavoro": "Il Kit 136 è uscito. Adesso si accende il kit in un posto solo in Pronti in Tavola, il primo progetto vero.",
+  "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
   "voci": [
-   "C28",
-   "C29",
-   "C26"
+   "C26",
+   "C29"
   ]
  },
  "aspetta": [
-  {
-   "t": "Fai uscire il Kit 136",
-   "r": "Domanda B508 nella chat Casa del Kit.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Porta in tutti i progetti i lavori che non si dimenticano e le correzioni chieste da RVC."
-    ],
-    [
-     "Come si fa",
-     "Apri la [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) e scrivi «508 1» o «508 2». Consiglio la 1."
-    ]
-   ],
-   "voci": [
-    "B508",
-    "C28",
-    "C29"
-   ]
-  },
   {
    "t": "Togli il pannello dallo script d'avvio di RVC",
    "r": "Dal computer, 3 minuti. Domanda B507.",
@@ -715,7 +694,7 @@
    "v": [
     {
      "t": "I lavori lasciati a metà non si perdono",
-     "r": "Pronto, esce col Kit 136.",
+     "r": "Uscito col Kit 136.",
      "s": "",
      "d": [
       [
@@ -724,7 +703,7 @@
       ],
       [
        "A che punto",
-       "Provato. Aspetta la tua risposta B508."
+       "Uscito. Ora la chat rifà una per una le voci che si erano fermate."
       ]
      ],
      "voci": [
@@ -733,7 +712,7 @@
     },
     {
      "t": "I quattro guasti visti da RVC",
-     "r": "Tre corretti, uno da controllare.",
+     "r": "Tre corretti col Kit 136, uno da controllare.",
      "s": "",
      "d": [
       [
@@ -1132,24 +1111,12 @@
   ]
  },
  "arrivo": {
-  "n": 136,
-  "stato": "Aspetta la tua scelta (B508): esce solo col tuo sì.",
+  "n": 137,
+  "stato": "Aspetta la tua scelta (B502): esce solo col tuo sì.",
   "cambia": [
    [
-    "I lavori lasciati a metà tornano in testa",
-    "Un lavoro resta fermo solo se c'è qualcosa che lo risveglia: una tua risposta, un'altra chat o una data."
-   ],
-   [
-    "Un progetto col kit fermo te lo ridice ogni giorno",
-    "Prima lo diceva una volta e poi taceva."
-   ],
-   [
-    "Il pannello Sessioni rimasto in giro si vede",
-    "La chat lo toglie dal progetto, o ti dice come toglierlo dallo script d'avvio."
-   ],
-   [
-    "Fine turno più leggero",
-    "I controlli non caricano più tutto il registro della chat."
+    "Via gli ultimi resti sul motore",
+    "Le chat non ti danno più consigli o scelte sul motore: lo scegli solo tu."
    ]
   ],
   "dopo": null
