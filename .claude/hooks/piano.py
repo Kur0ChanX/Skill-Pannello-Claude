@@ -27,10 +27,6 @@ import subprocess
 import sys
 import time
 
-SILENZIO = 'aspetta'  # a piano pronto, Mario muto per MINUTI: 'opus' (sessione nuova) · 'aspetta' · 'fable' (esegue Fable)
-# 'aspetta' fisso dal kit 56 (B123, Mario 27/11 «togli la regola che scegli tu»): il silenzio non sceglie mai il motore.
-MINUTI = 20
-
 APERTE = ('diario', 'per fable', 'collaudo')
 SIGILLO = re.compile(r'^Sigillo: ([0-9a-f]{12})\b')
 SEZIONI = ('parole di mario', 'già deciso', 'non toccare', 'pensieri difficili', 'dritte', 'passi', 'domande per mario',
@@ -453,26 +449,17 @@ def fermo_a_piano_pronto(dati, chi, t):
         return '\n'.join(testi)
     file = st.get('file') or 'del lavoro'
     # Collaudo C487 (B2): le stesse guardie di «tutto con opus» (testo corto, niente domanda), sennò
-    # «se vai con Fable quanto costa?» spegneva il fermo contro la risposta 2 («aspetta me sempre»).
-    if (len(t) <= 120 and any(k in t for k in SCELTA_FABLE) and ('?' not in t or ORDINE_POI_DOMANDA.match(t))) \
-            or re.fullmatch(r'(?:la )?2\.?', t.strip()):
+    # «se vai con Fable quanto costa?» spegneva il fermo. Un «2» da solo non sceglie più Fable: le scelte numerate sul motore
+    # non ci sono più (Mario 25/12), quel «2» risponde a un'altra domanda. Il silenzio non sceglie mai (B123, 27/11).
+    if len(t) <= 120 and any(k in t for k in SCELTA_FABLE) and ('?' not in t or ORDINE_POI_DOMANDA.match(t)):
         st['scelta'] = 'fable'
         scrivi_json(percorso, st)
         testi.append('▶️ PIANO (C487): Mario ha scelto Fable per eseguire. Scrivi nel Diario «Motore dell\'esecuzione: '
                      f'Fable, scelto da Mario {ora_italiana()}» ed esegui dal primo passo aperto.')
-    elif time.time() - float(st.get('quando') or 0) >= MINUTI * 60 and SILENZIO in ('opus', 'fable'):
-        st['scelta'] = 'silenzio'
-        scrivi_json(percorso, st)
-        if SILENZIO == 'opus':
-            testi.append(f'⏰ PIANO PRONTO (C487): {MINUTI} minuti senza risposta di Mario. Se sei ancora Fable e non ha '
-                         'scelto: passa a Opus col cambio di motore (skill fable-opus) e riparti dal primo passo aperto.')
-        else:
-            testi.append(f'⏰ PIANO PRONTO (C487): {MINUTI} minuti senza risposta di Mario: esegui tu con Fable dal primo '
-                         'passo aperto e dillo a Mario.')
     else:
-        testi.append(f'⏸ PIANO PRONTO (C487): il piano {file} è sigillato e Mario non ha ancora scelto il motore. Sei ancora '
-                     'Fable: NON eseguire tu i passi. Se Mario chiede altro, rispondi a quello. Se dice «via» o simile: una '
-                     'riga, «Sono ancora Fable: 1 · passo a Opus e riscrivo «via» (risparmi) · 2 · vai con Fable».')
+        testi.append(f'⏸ PIANO PRONTO (C487): il piano {file} è sigillato e la parte di Fable è finita: NON eseguire tu i passi. '
+                     'Se Mario chiede altro, rispondi a quello. Se dice «via» o simile: una riga, «🛑 Ora metti Opus e scrivimi '
+                     '«via»», senza scelte né consigli sul motore. Continui tu solo se Mario scrive «vai con Fable».')
     return '\n'.join(testi)
 
 

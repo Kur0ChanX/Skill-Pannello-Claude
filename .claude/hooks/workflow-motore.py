@@ -250,8 +250,8 @@ def main():
         elenco += '; e altre %d' % (len(buchi) - 6)
     cosa = []
     if fable:
-        cosa.append("`model` (la chat è su Fable: senza, ogni aiutante eredita Fable; 'sonnet' per il lavoro meccanico, "
-                    "'opus' per giudizio e verifiche, 'fable' solo per un pensatore della skill fable-opus)")
+        cosa.append("`model` (la chat è su Fable: senza, ogni aiutante eredita Fable; di norma 'opus', un altro solo se lo "
+                    "dice Mario)")
     if massimo:
         cosa.append("`effort` (la chat è a «max»: senza, ogni aiutante va a «max»; di solito 'high', 'max' solo apposta)")
     return esci(dict(permissionDecision='deny', permissionDecisionReason=(

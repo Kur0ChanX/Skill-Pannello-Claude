@@ -5,7 +5,7 @@ Una sessione aperta con `create_session` deve nascere col repository e col motor
 - `source_url` presente e uguale al repo del progetto (E296: senza, nasce vuota, senza codice né hook);
 - `source_revision` = il ramo di `.claude/ramo-di-lavoro.txt` (se il file c'è);
 - `model` = il motore di QUESTA sessione (C474, Mario 10/11 13:19: la nuova continua con lo stesso motore e impegno),
-  letto dal registro; se ignoto claude-opus-5-5 (E295);
+  letto dal registro; se ignoto l'ultimo Opus, `MOTORE` (E295);
 - `effort` = l'impegno di questa sessione (C474); senza, solo se il testo d'avvio dice «impegno rifiutato (C474)»
   (la piattaforma ha rifiutato il campo: la nuova chiede a Mario di metterlo dal selettore);
 - nel testo d'avvio mai la parola «ultra code» scritta attaccata (C483, Mario 12/11 ~20:10): in un messaggio accende da
@@ -18,7 +18,7 @@ import os
 import re
 import sys
 
-MOTORE = 'claude-opus-5-5'
+MOTORE = 'claude-opus-5-6'  # solo di riserva: Mario vuole sempre l'ultima versione, e di norma vale quella della chat
 STRUMENTO = re.compile(r'(?:^|__)create_session$')
 SEGNO_SENZA_IMPEGNO = 'impegno rifiutato (C474)'
 PAROLA_ULTRA = re.compile(r'ultra\s*code', re.I)  # C483
@@ -107,8 +107,9 @@ def problemi(entrata, progetto, mio_motore='', mio_impegno=''):
         if not testo.lstrip().startswith(SEGNO_PROPOSTA):
             uscita.append(f'da un altro progetto sulla casa parte solo una proposta: il testo d\'avvio comincia con '
                           f'«{SEGNO_PROPOSTA}»')
-        if motore != MOTORE:
-            uscita.append(f'model deve essere «{MOTORE}» (motore base della postina, mai Fable), non «{motore or "vuoto"}»')
+        base = mio_motore if 'opus' in mio_motore else MOTORE  # l'Opus della chat: così la versione non resta indietro
+        if motore != base:
+            uscita.append(f'model deve essere «{base}» (motore base della postina, mai Fable), non «{motore or "vuoto"}»')
         impegno = str(entrata.get('effort') or '').strip()
         if impegno != 'low' and not (not impegno and SEGNO_SENZA_IMPEGNO in testo):
             uscita.append(f'effort deve essere «low» (la postina scrive la proposta e chiude), non «{impegno or "vuoto"}»')

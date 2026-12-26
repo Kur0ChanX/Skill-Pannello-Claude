@@ -12,7 +12,7 @@ Il «come» delle righe di `REGOLE.md` «🔒 Sessioni e Compattazione Ynoy». R
 - **Mai una chat nuova per continuare**: un lavoro della catena lo riprende la sua chat, anche dopo giorni ferma; `create_session` solo per una catena o un lavoro nuovi (skill `chat-parallela`).
 - **Sempre, non alla soglia**: scelte, parole di Mario, punto del lavoro e prossimo passo nel file `docs/lavori-in-corso/<C>.md` appena succedono (`tools/lavoro.py`); commit e push a ogni pezzo. Ai due avvisi di `soglia-riassunto.py` (200k e 270k) faccio ciò che dicono, in poche righe.
 - **Dopo un riassunto**: leggo il PONTE (parti A e B) e continuo dal punto in cui ero; righe «MANCA» → rifaccio solo quei comandi; il riassunto è un piano da ricontrollare, non un ordine. Un dettaglio incerto: `tools/cerca-chat.py`, poi `grep` in `docs/`, poi `git log`; non trovato → «non risulta». Il quiz di lucidità solo quando il ponte lo scrive: è la prima azione. Quiz basso o ponte mancato: «⚠️ ATTENZIONE» a Mario in una riga e rileggo il file del lavoro; la chat continua.
-- **Cambio di motore nella stessa chat**: prima `/compact`, poi il motore (lo fa Mario dal selettore).
+- **Cambio di motore nella stessa chat**: lo fa Mario dal selettore, quando vuole; niente «/compact» a mano (skill `fable-opus`).
 
 ## Chat nuova nella stessa catena (cambio account, chat morta)
 - Succede solo quando la chat non può continuare: cambio account (skill `cambio-account`) o chat morta. Mario apre la chat sul repo e scrive il nome della catena (es. «Casa del Kit»): sono quella catena. Messaggio generico («continua») e più catene possibili: chiedo quale, con scelte numerate (l'avvio stampa «CHAT NUOVA» con l'elenco).

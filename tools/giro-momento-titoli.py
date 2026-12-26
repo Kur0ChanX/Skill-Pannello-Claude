@@ -14,6 +14,12 @@ MOTORE, RINOMINA = domande.MOTORE, 'mcp__claude-code-remote__set_session_title'
 SVEGLIA = ('mcp__claude-code-remote__send_later', {'delay_minutes': 5, 'message': 'continua'}, '{"trigger_id":"trig_01Giro"}')
 
 
+def riserva(copia):
+    """Il motore di riserva lo dice `controlla-nuova-sessione.py`: scritto anche qui restava alla versione vecchia."""
+    with open(os.path.join(copia, '.claude', 'hooks', 'controlla-nuova-sessione.py'), encoding='utf-8') as f:
+        return re.search(r"^MOTORE = '([\w.-]+)'", f.read(), re.M).group(1)
+
+
 class Chat(domande.Domanda):
     def chiama(self, titolo, strumento=RINOMINA, sessione=None):
         """La chat chiede un titolo. → (titolo che arriva davvero, '' se negato; perché è negato)."""
@@ -21,7 +27,7 @@ class Chat(domande.Domanda):
         def di_git(*x):
             return subprocess.run(['git', *x], cwd=c.copia, env=c.ambiente, capture_output=True, text=True).stdout.strip()
         entrata = {'title': titolo, 'source_url': di_git('remote', 'get-url', 'origin'), 'source_revision': di_git('branch', '--show-current'),
-                   'model': 'claude-opus-5-5', 'effort': 'high'} if strumento.endswith('create_session') else {'session_id': 'session_' + (sessione or c.sid), 'title': titolo}
+                   'model': riserva(c.copia), 'effort': 'high'} if strumento.endswith('create_session') else {'session_id': 'session_' + (sessione or c.sid), 'title': titolo}
         dati, arriva = dict(c.dati, hook_event_name='PreToolUse', tool_name=strumento, tool_input=entrata), titolo
         for x in json.loads(g.leggi(c.copia, g.IMPOSTAZIONI))['hooks'].get('PreToolUse', []):
             if x.get('matcher') not in (None, '', '*') and not re.fullmatch(x['matcher'], strumento):
