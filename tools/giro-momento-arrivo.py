@@ -285,7 +285,8 @@ class Progetto:
     def parte(self, ore=3, tetti=''):
         """La chat finisce un turno: l'hook comincia, e intanto la scena va avanti."""
         comando = self.aggancio('Stop').replace('--lavora', '--lavora ' + shlex.join(self.argomenti(ore, tetti)), 1)
-        return subprocess.Popen(['sh', '-c', comando], cwd=self.d, env=self.ambiente, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        ambiente = dict(self.ambiente, GIT_COMMITTER_DATE=f'{self.ora} +0000')  # C29: i commit dell'hook hanno la sua stessa ora finta
+        return subprocess.Popen(['sh', '-c', comando], cwd=self.d, env=ambiente, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def messaggio(self):
         """Mario scrive: → quello che l'hook dice alla chat."""

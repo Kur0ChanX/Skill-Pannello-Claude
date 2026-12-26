@@ -68,7 +68,7 @@ def lancia(lavoro):
 def main():
     with open(os.path.join(QUI, '.claude', 'settings.json'), encoding='utf-8') as f:
         ganci = json.load(f)['hooks']
-    with tempfile.TemporaryDirectory() as base:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as base:  # un controllo può lasciare un git in sottofondo
         progetto, casa, registro = f'{base}/progetto', f'{base}/casa', f'{base}/{ID}.jsonl'
         os.mkdir(casa)
         shutil.copytree(QUI, progetto, symlinks=True, ignore=lambda c, n: [

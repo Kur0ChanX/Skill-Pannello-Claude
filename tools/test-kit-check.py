@@ -144,7 +144,7 @@ try:
         g = riga(cartella, **nube)
         controlla(g.startswith("ATTENZIONE guardia dell'ambiente") and "non è riuscito" not in g,
                   "C569: settings.json illeggibile o storto " + repr(rotto) + " → avviso, mai errore", g)
-    shutil.rmtree(conf)
+    shutil.rmtree(conf, ignore_errors=True)
 
     scrivi(cartella, "docs/kit-progetto/REGOLE.md", "# Regole di lavoro · kit 22.2 · 22/10/2026\n")
     u = riga(cartella)
@@ -292,7 +292,7 @@ try:
         u = casa()
         controlla(u.count("Kit della fonte: non raggiungibile") == 1 and "ATTENZIONE" not in u and "chiave" not in u
                   and "modulo" not in u, "K11 caso 4: casa spenta: una riga corta, senza chiave né modulo", u)
-        shutil.rmtree(fonte)
+        shutil.rmtree(fonte, ignore_errors=True)
     # C17 K11 caso 8: nella casa (c'è casa/elenco.txt) niente fonte; un hook fuori dai due elenchi → una riga «CASA»
     if os.path.exists(os.path.join(QUI, "manifesto-kit.py")):
         nella = tempfile.mkdtemp(prefix="casa-finta-")
@@ -325,7 +325,7 @@ try:
         u = riga(nella)
         controlla("CASA: 1 file fuori dai due elenchi" in u and "CASA: il manifesto non torna" in u and "tools/manca.py" in u,
                   "K11.2: file fuori E altro errore → tutte e due le righe", u)
-        shutil.rmtree(nella)
+        shutil.rmtree(nella, ignore_errors=True)
     # C570 (Concierge 51, 03/12), rifatto il 21/12 per la Compattazione Ynoy: la compattazione automatica deve scattare
     # almeno 30k dopo l'ultimo preavviso del riassunto (soglia-riassunto.py: 270k di base, «preavvisi» di riassunto.json)
     base_c = riga(cartella)
@@ -411,7 +411,7 @@ try:
               and "python3 -I tools/test-guardia.py" in g, "C469 B2: una voce rotta → la riga con «1»", g)
     os.remove(os.path.join(cartella, ".claude/progetto.json"))
 finally:
-    shutil.rmtree(cartella)
+    shutil.rmtree(cartella, ignore_errors=True)
 
 # 14/12 (C6 voce 5): due funzioni con lo stesso nome nello stesso file → vale l'ultima e l'altra sparisce in silenzio
 # (spreco-token.py: una «ora_italiana» nuova copriva la vecchia e rompeva il conto dei blocchi). Nessun nome doppio.
