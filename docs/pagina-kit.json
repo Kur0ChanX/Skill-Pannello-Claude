@@ -451,28 +451,6 @@
    ]
   },
   {
-   "t": "Una prova rossa a caso",
-   "r": "Successa una volta sola, poi 227 volte verde.",
-   "s": "piccolo",
-   "d": [
-    [
-     "Cosa rischi",
-     "Un'uscita buona del kit può fermarsi per niente, e si rifà il giro."
-    ],
-    [
-     "Cosa so",
-     "Non è il computer occupato, non è l'ora, non è la memoria, non sono le altre prove."
-    ],
-    [
-     "A che punto",
-     "Se ricapita, adesso il motivo resta scritto."
-    ]
-   ],
-   "voci": [
-    "C24-ym"
-   ]
-  },
-  {
    "t": "Il titolo della chat cambia troppo",
    "r": "Più di 90 volte in un giorno.",
    "s": "piccolo",
@@ -526,24 +504,6 @@
    ],
    "voci": [
     "C24-yc"
-   ]
-  },
-  {
-   "t": "Prova rossa per il tempo",
-   "r": "Corretta il 25 dicembre.",
-   "s": "vedi",
-   "d": [
-    [
-     "Prima",
-     "170 secondi fissi: a computer occupato una prova buona diventava rossa."
-    ],
-    [
-     "Adesso",
-     "Si ferma solo se è bloccata, non se è lenta. Provata a computer carico."
-    ]
-   ],
-   "voci": [
-    "C24-ym"
    ]
   },
   {
