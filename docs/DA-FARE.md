@@ -17,7 +17,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 26/12 · 🟡 Casa del Kit r126 · 👉 C26: aprire la chat di prova sul ramo `claude/prova-kit-unico` e scrivere «parti» (B499 = 1, Mario 26/12 «499 1»); poi «avanti» quando lo chiede, e la seconda chat con «seconda». Si chiude con gli `esito-*.json` letti da me.
+- 26/12 · 📒 Casa del Kit r127 · 📮 B501 · C26, le due chat di prova del kit in un posto solo: le apro io allentando per una volta il controllo sulle chat nuove? (Mario 26/12: i passi a mano «non lo voglio fare, cerchiamo un'altra soluzione») · testo in `docs/domande/B501.txt`
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 regola di GitHub su `main`: Mario ha detto sì (25/12 01:15 «470 21»), passi dati alle 01:19 · aspetto il suo «fatto», poi la rileggo con `gh api`
 - 24/12 · 📒 Casa del Kit r94 · 📮 B463 · 👉 C24, secondo giro di prova in RVC: A-E e prove 2-9 riuscite, J saltata (esiti e foto nel rapporto). Data il 25/12 la prova S «cambio idea a metà» (va bene con ogni kit). Restano H e I col 130 in RVC (`archivio/C24/rapporti/78-serie-2.md`), con foto qui; K e F per ultime
