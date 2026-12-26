@@ -1,15 +1,15 @@
-# Ultima risposta di Claude (26/12/2026 11:26 ora italiana)
+# Ultima risposta di Claude (26/12/2026 11:57 ora italiana)
 
-Ho capito: B499 = 1, prima la chat di prova vuota. È pronta: tocca a te aprirla.
+✅ FATTO
+**La prova del kit in un posto solo è riuscita: 6 passaggi su 6**, in chat vere nel cloud.
 
-👉 DA FARE TU
-**A cosa serve**: vedere il kit nuovo in una chat vera, senza rischiare nessun progetto. Circa 30 minuti (stima), quasi tutta attesa.
-1. Apri questo link nel browser, non nell'app: [apri la chat di prova](https://claude.ai/code?prompt=parti%20%C2%B7%20hai%20il%20mio%20permesso%20di%20salvare%20sul%20ramo%20claude/prova-kit-unico&repositories=Kur0ChanX/Skill-Pannello-Claude). Progetto e frase sono già scritti.
-2. Sotto la casella, accanto al nome del progetto, c'è il **ramo** (la copia del progetto …
+| Passaggio | Cosa è successo |
+|---|---|
+| Chat nuova | prende il kit da sola, la guardia blocca il comando vietato |
+| Esce un kit nuovo | la chat lo prende a metà lavoro, senza installare niente |
+| Esce un kit rotto | lo rifiuta, resta su quello buono e avvisa |
+| Esce quello corretto | lo prende da sola |
+| Ritiro un kit | torna da sola a quello di prima |
+| Torno al sistema vecchio | file identici a prima |
 
-## Domande a Mario
-
-❓ DOMANDE
-DOMANDA B500 · Aggiorno la regola su Gemini coi nomi nuovi?
-📌 Di cosa parliamo: il 21/12 hai deciso «solo Flash, mai Pro né Lite». Google ha cambiato i nomi: il livello di mezzo, quello che vuoi tu, oggi si chiama **Helium**; quelli alti Carbon e Neon; il Lite c'è ancora. In più, dal 1° dicembre un'app rimasta al vecchio nome «Gemini 2.5 Flash» riceve il Lite senza nessun avviso: proprio quello che non vuoi per foto e audio.
-1 · Sì, nel prossimo kit: stessa tua scelta coi nomi di oggi, e le chat controllano che l'app non sia finita sul Lite. 👍 Nessuna app lavora male di nascosto. 👎 …
+Le due chat di prova hanno finito: puoi archiviarle quando vuoi, oppure …
