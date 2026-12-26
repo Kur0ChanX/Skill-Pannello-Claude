@@ -1,0 +1,40 @@
+{
+"account": "108763",
+"sessione": "89a9ae4fd614",
+"giorno": "2026-12-26",
+"turni": 6,
+"peso": 374546,
+"uscita": 12555,
+"contesto_max": 90373,
+"anomalie": [],
+"remota": "01WTjqUwReSL",
+"aiutanti": 0,
+"strumenti": 25,
+"motori": {
+"opus": 374546
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+55,
+2015624,
+88124,
+0,
+12555
+]
+},
+"costo": 1.3595,
+"avvio": {
+"peso": 159623,
+"costo": 0.7592601999999999,
+"chiamate": 8,
+"contesto": 71819,
+"grezzi": [
+15,
+473421,
+71817,
+0,
+4499
+]
+}
+}
