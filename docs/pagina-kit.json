@@ -1,7 +1,7 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il Kit 136 è uscito. Adesso si accende il kit in un posto solo in Pronti in Tavola, il primo progetto vero.",
+  "lavoro": "Il Kit 137 è uscito. Adesso si accende il kit in un posto solo in Pronti in Tavola, il primo progetto vero.",
   "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
   "voci": [
    "C26",
@@ -10,60 +10,22 @@
  },
  "aspetta": [
   {
-   "t": "Togli il pannello dallo script d'avvio di RVC",
-   "r": "Dal computer, 3 minuti. Domanda B507.",
+   "t": "Guarda se il pannello è sparito",
+   "r": "Dopo il tuo sì in RVC. Domanda B506.",
    "s": "te",
    "d": [
     [
      "A cosa serve",
-     "Quel testo rimette il pannello Sessioni a ogni chat nuova."
+     "Una chat accesa tiene il pannello finché non riparte: solo dal tuo computer si vede quando sparisce."
     ],
     [
      "Come si fa",
-     "I passi sono nella scheda B507 e nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG)."
-    ]
-   ],
-   "voci": [
-    "B507",
-    "C29"
-   ]
-  },
-  {
-   "t": "Guarda se il pannello è sparito dal portatile",
-   "r": "Chiudi e riapri Claude. Domanda B506.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Solo dal tuo portatile si vede se la colonna Sessioni c'è ancora."
-    ],
-    [
-     "Come si fa",
-     "Chiudi e riapri Claude, poi scrivi nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) «506 sparita» o «506 c'è»."
+     "Dopo il sì in RVC apri una chat di RVC, poi scrivi nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) «506 sparita» o «506 c'è»."
     ]
    ],
    "voci": [
     "B506",
     "C20-d"
-   ]
-  },
-  {
-   "t": "Togli gli ultimi resti delle regole sul motore",
-   "r": "Domanda B502 nella chat Casa del Kit.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Le chat smettono di darti consigli o scelte sul motore: lo scegli solo tu."
-    ],
-    [
-     "Come si fa",
-     "Apri la chat Casa del Kit e scrivi B502 col numero. Consiglio la 2."
-    ]
-   ],
-   "voci": [
-    "B502",
-    "C25"
    ]
   },
   {
@@ -85,54 +47,17 @@
    ]
   },
   {
-   "t": "Sblocca EdilCannas",
-   "r": "È ferma su un permesso da approvare.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Finché non rispondi resta ferma, e il kit lì non si finisce di installare."
-    ],
-    [
-     "Come si fa",
-     "Apri [la chat di EdilCannas](https://claude.ai/code/session_01WTjqUtH2BKCcFUjVEamSaA), leggi il riquadro e scegli. Se non ti convince, mandami la foto."
-    ]
-   ],
-   "voci": [
-    "C24-xa",
-    "B432"
-   ]
-  },
-  {
    "t": "Dai il sì in RVC",
-   "r": "Il kit chiede l'ok per un file delicato.",
+   "r": "Toglie il pannello Sessioni e la riga «Motore».",
    "s": "te",
    "d": [
     [
      "A cosa serve",
-     "È la guardia che blocca i comandi pericolosi: senza il tuo sì resta quella vecchia."
+     "RVC è ferma al Kit 129: da lì vengono il pannello e la riga «Motore» in fondo ai messaggi."
     ],
     [
      "Come si fa",
-     "Apri [RVC Main](https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG) e rispondi alla domanda B487."
-    ]
-   ],
-   "voci": [
-    "C24-xa"
-   ]
-  },
-  {
-   "t": "Dai il sì in Jona",
-   "r": "Stessa cosa di RVC.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Finisce di installare il kit in Jona Ordini."
-    ],
-    [
-     "Come si fa",
-     "Apri [Jona Main](https://claude.ai/code/session_01WTjqUu6yDpB9YoZBkWUzez) e rispondi alla domanda B66."
+     "Apri [RVC Main](https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG). Se c'è un permesso in attesa, leggilo e scegli. Poi scrivi «sì, aggiorna al Kit 137, guardia compresa»."
     ]
    ],
    "voci": [
@@ -219,15 +144,15 @@
   [
    "Pronti in Tavola",
    "130",
-   "ok",
-   "Il 132 deve arrivare da solo",
-   "25/12"
+   "te",
+   "Aspetta un tuo 1 o 2",
+   "26/12"
   ],
   [
    "Stato Avanzamento",
    "130",
    "ok",
-   "Il 132 deve arrivare da solo",
+   "Il kit nuovo arriva da solo",
    "25/12"
   ],
   [
@@ -235,42 +160,42 @@
    "129",
    "te",
    "Aspetta il tuo sì",
-   "25/12"
+   "26/12"
   ],
   [
    "Jona Ordini",
-   "129",
-   "te",
-   "Aspetta il tuo sì",
-   "25/12"
+   "134",
+   "ok",
+   "Il 137 ti chiederà un sì",
+   "26/12"
   ],
   [
    "EdilCannas",
    "129",
-   "te",
-   "Aspetta un permesso",
-   "25/12"
+   "ok",
+   "In pausa, l'hai deciso tu",
+   "26/12"
   ],
   [
    "Guida Disneyland",
    "76",
    "te",
    "Chiave da togliere",
-   "25/12"
+   "26/12"
   ],
   [
    "Parigi in tasca",
    "76",
    "te",
    "Aspetta un numero",
-   "25/12"
+   "26/12"
   ],
   [
    "SPA Sensorial",
    "131",
    "ok",
-   "Il 132 deve arrivare da solo",
-   "25/12"
+   "Il kit nuovo arriva da solo",
+   "26/12"
   ],
   [
    "BDS",
@@ -712,7 +637,7 @@
     },
     {
      "t": "I quattro guasti visti da RVC",
-     "r": "Tre corretti col Kit 136, uno da controllare.",
+     "r": "Tre corretti. Resta il kit vecchio in RVC.",
      "s": "",
      "d": [
       [
@@ -720,8 +645,8 @@
        "Memoria a fine turno, progetto fermo in silenzio, pannello Sessioni rimasto in giro."
       ],
       [
-       "Da controllare",
-       "Quali progetti sono ancora sotto il Kit 130: lo dirà la loro chat."
+       "Da fare",
+       "RVC è al Kit 129 e aspetta il tuo sì. Disneyland e Parigi in tasca sono al 76."
       ]
      ],
      "voci": [
@@ -748,12 +673,12 @@
     },
     {
      "t": "Via il pannello Sessioni",
-     "r": "Manca la prova sul portatile.",
+     "r": "Resta solo nelle chat di RVC.",
      "s": "",
      "d": [
       [
        "A che punto",
-       "Tolto dal negozio e, dice la chat del PC di casa, da 10 ambienti. Sul portatile chiudi e riapri Claude."
+       "Tolto dal negozio, dal tuo account e dallo script d'avvio di RVC. Nelle chat di RVC lo toglie il kit nuovo, dopo il tuo sì."
       ]
      ],
      "voci": [
@@ -1110,17 +1035,7 @@
    ]
   ]
  },
- "arrivo": {
-  "n": 137,
-  "stato": "Aspetta la tua scelta (B502): esce solo col tuo sì.",
-  "cambia": [
-   [
-    "Via gli ultimi resti sul motore",
-    "Le chat non ti danno più consigli o scelte sul motore: lo scegli solo tu."
-   ]
-  ],
-  "dopo": null
- },
+ "arrivo": null,
  "regole": [
   {
    "g": "Come ti parlo",
