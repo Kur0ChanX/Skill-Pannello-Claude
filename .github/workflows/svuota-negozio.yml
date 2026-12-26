@@ -1,0 +1,57 @@
+# Toglie il pannello «Sessioni» dal negozio pubblico (il ramo `main` di kit-ynoy). B503 = 1, Mario 26/12/2026.
+# Il negozio resta, vuoto, con `forceRemoveDeletedPlugins`: un computer che lo rilegge toglie da solo il pannello
+# (code.claude.com/docs/en/plugins/host-marketplace, letta il 26/12/2026). Lavoro di una volta: fatto, questo file si toglie.
+name: Svuota il negozio
+
+on:
+  push:
+    branches:
+      - claude/kit-ramo-definitivo
+    paths:
+      - '.github/workflows/svuota-negozio.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: svuota-negozio
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  svuota:
+    if: vars.KIT_PUBBLICO != ''
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.KIT_PUBBLICO }}
+          token: ${{ secrets.KIT_PUBBLICO_TOKEN }}
+          ref: main
+          path: la
+          fetch-depth: 0
+
+      - name: Via il pannello, negozio vuoto
+        run: |
+          git -C la rm -r -q --ignore-unmatch sessioni
+          python3 -I - <<'P'
+          import json
+          p = 'la/.claude-plugin/marketplace.json'
+          d = json.load(open(p, encoding='utf-8'))
+          altri = [x for x in d['plugins'] if x.get('name') != 'sessioni']
+          assert not altri, f'nel negozio c\'è altro: {altri}'
+          d['plugins'] = []
+          d['forceRemoveDeletedPlugins'] = True
+          with open(p, 'w', encoding='utf-8') as f:
+              f.write(json.dumps(d, ensure_ascii=False, indent=2) + '\n')
+          P
+          git -C la add -A
+          if git -C la diff --cached --quiet; then echo "Già vuoto." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git -C la -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Via il pannello Sessioni (Mario 26/12)" -m "Dalla casa $GITHUB_SHA"
+          git -C la push -q origin HEAD:main || { echo "::error::Negozio NON svuotato: push rifiutato."; exit 1; }
+          echo "Negozio svuotato." >> "$GITHUB_STEP_SUMMARY"

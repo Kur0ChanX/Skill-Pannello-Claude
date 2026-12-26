@@ -18,6 +18,7 @@ tools/test-pubblica-kit.py
 tools/copia-pubblico.py
 tools/test-copia-pubblico.py
 .github/workflows/manda-kit.yml
+.github/workflows/svuota-negozio.yml
 tools/test-robot-kit.py
 tools/uscita-kit.py
 tools/test-uscita-kit.py
