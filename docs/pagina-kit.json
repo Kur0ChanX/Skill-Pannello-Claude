@@ -9,6 +9,7 @@
   ]
  },
  "aspetta": [
+  {"t": "Togli gli ultimi resti delle regole sul motore", "r": "Domanda B502 nella chat Casa del Kit.", "s": "te", "d": [["A cosa serve", "Le chat smettono di darti consigli o scelte sul motore: lo scegli solo tu."], ["Come si fa", "Apri la chat Casa del Kit e scrivi B502 col numero. Consiglio la 2."]], "voci": ["B502", "C25"]},
   {
    "t": "Rispondi a Parigi in tasca",
    "r": "Le basta un numero: 1, 2 o 3.",

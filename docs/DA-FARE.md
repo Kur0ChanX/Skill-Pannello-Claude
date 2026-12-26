@@ -17,6 +17,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 26/12 · 📒 Casa del Kit r127 · 📮 B502 · C25, la proposta dal PC che toglie gli ultimi resti delle regole sul motore (116 prove su 116 verdi in copia): la metto nel Kit 136? · testo in `docs/domande/B502.txt`
 - 26/12 · 📒 Casa del Kit r127 · 👉 C23, RVC Main ferma dal 26/12 02:05 su un permesso di Sentry: aprirla, leggere e rispondere sì o no (https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG); si chiude da sola quando RVC risponde alla domanda su Gemini
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 regola di GitHub su `main`: Mario ha detto sì (25/12 01:15 «470 21»), passi dati alle 01:19 · aspetto il suo «fatto», poi la rileggo con `gh api`
