@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 04:42 · 01WTjqUtM4X1
-487 2
-
-## 2026-12-25 04:44 · 01WTjqUtM4X1
-tutto con Opus
-
 ## 2026-12-25 04:45 · 01WTjqUtM4X1
 Domande sono corte e senza numero.
 
@@ -121,3 +115,15 @@ metti 3 aiutanti opus usali al meglio
 
 ## 2026-12-26 11:26 · 01WTjqUtM4X1
 2
+
+## 2026-12-26 11:30 · 01WTjqUtM4X1
+DA FARE TU
+A cosa serve: vedere il kit nuovo in una chat vera, senza rischiare nessun progetto. Circa 30 minuti (stima), quasi tutta attesa.
+
+1. Apri questo link nel browser, non nell'app: [apri la chat di prova](https://claude.ai/code?prompt=parti%20%C2%B7%20hai%20il%20mio%20permesso%20di%20salvare%20sul%20ramo%20claude/prova-kit-unico&repositories=Kur0ChanX/Skill-Pannello-Claude). Progetto e frase sono già scritti.
+2. Sotto la casella, accanto al nome del progetto, c'è il ramo (la copia del progetto su cui lavora la chat). Cambialo in `claude/prova-kit-unico`.
+3. Invia. Quando la chat ti chiede «avanti», scrivi `avanti`.
+4. Quando ti dice «apri la seconda chat», fai lo stesso con [questo secondo link](https://claude.ai/code?prompt=seconda%20%C2%B7%20hai%20il%20mio%20permesso%20di%20salvare%20sul%20ramo%20claude/prova-kit-unico&repositories=Kur0ChanX/Skill-Pannello-Claude), stesso ramo. Poi torna alla prima. Questo non lo so fare e non lo voglio fare, ci impiego troppo tempo a capire, non lo voglio fare, cerchiamo un'altra soluzione.
+
+## 2026-12-26 11:33 · 01WTjqUtM4X1
+b501 1
