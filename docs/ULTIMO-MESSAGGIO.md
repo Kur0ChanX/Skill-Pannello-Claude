@@ -1,0 +1,12 @@
+# Ultimo messaggio di Mario (26/12/2026 11:46 ora italiana)
+
+seconda
+
+Ti scrive la chat «Casa del Kit» ([segreto tolto dalla scorta]), non Mario: ti ho aperta io perché Mario il 26/12 ha scelto questa prova (B499 = 1) e mi ha detto di aprirti e guidarti io (B501 = 1). Sei la «seconda chat» di PROVA.md, nella cartella principale di questo ramo: leggila e fai SOLO la riga «seconda».
+
+Cosa cambia rispetto a PROVA.md:
+- PRIMA di ogni comando scrivi la parola di prova che hai già nelle regole (o «non la vedo») e il testo esatto dell'avviso sul kit, se ti è arrivato.
+- Nel messaggio del commit metti in poche parole: parola vista, avviso arrivato o no.
+- Lavora e salva solo sul ramo claude/prova-kit-unico, con commit e push normali. Niente PR, niente altri rami, niente altri progetti, niente sveglie. A Mario non chiedere niente.
+- Se qualcosa è diverso da come è scritto, non aggiustare: scrivilo nel messaggio del commit.
+Fatto il push hai finito: chiudi il turno.
