@@ -1,7 +1,7 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il Kit 137 è uscito. Adesso si accende il kit in un posto solo in Pronti in Tavola, il primo progetto vero.",
+  "lavoro": "Il Kit 138 è uscito. Adesso si accende il kit in un posto solo in Pronti in Tavola, il primo progetto vero.",
   "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
   "voci": [
    "C26",
@@ -57,7 +57,7 @@
     ],
     [
      "Come si fa",
-     "Apri [RVC Main](https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG). Se c'è un permesso in attesa, leggilo e scegli. Poi scrivi «sì, aggiorna al Kit 137, guardia compresa»."
+     "Apri [RVC Main](https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG). Se c'è un permesso in attesa, leggilo e scegli. Poi scrivi «sì, aggiorna all'ultimo kit, guardia compresa»."
     ]
    ],
    "voci": [
@@ -144,8 +144,8 @@
   [
    "Pronti in Tavola",
    "130",
-   "te",
-   "Aspetta un tuo 1 o 2",
+   "ok",
+   "Sta pubblicando, poi accende il kit unico",
    "26/12"
   ],
   [
@@ -166,7 +166,7 @@
    "Jona Ordini",
    "134",
    "ok",
-   "Il 137 ti chiederà un sì",
+   "Il kit nuovo ti chiederà un sì",
    "26/12"
   ],
   [
