@@ -1,14 +1,73 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il Kit 135 è uscito. Adesso si accende il kit in un posto solo in Pronti in Tavola, il primo progetto vero.",
-  "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
+  "lavoro": "Il Kit 136 è pronto ma fermo: aspetta la tua risposta B508. Il kit in un posto solo si accende prima in Pronti in Tavola.",
+  "perche": "Così i lavori lasciati a metà non si perdono più, e un kit nuovo arriva a tutti senza installarlo.",
   "voci": [
-   "C26",
-   "C24"
+   "C28",
+   "C29",
+   "C26"
   ]
  },
  "aspetta": [
+  {
+   "t": "Fai uscire il Kit 136",
+   "r": "Domanda B508 nella chat Casa del Kit.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Porta in tutti i progetti i lavori che non si dimenticano e le correzioni chieste da RVC."
+    ],
+    [
+     "Come si fa",
+     "Apri la [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) e scrivi «508 1» o «508 2». Consiglio la 1."
+    ]
+   ],
+   "voci": [
+    "B508",
+    "C28",
+    "C29"
+   ]
+  },
+  {
+   "t": "Togli il pannello dallo script d'avvio di RVC",
+   "r": "Dal computer, 3 minuti. Domanda B507.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Quel testo rimette il pannello Sessioni a ogni chat nuova."
+    ],
+    [
+     "Come si fa",
+     "I passi sono nella scheda B507 e nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG)."
+    ]
+   ],
+   "voci": [
+    "B507",
+    "C29"
+   ]
+  },
+  {
+   "t": "Guarda se il pannello è sparito dal portatile",
+   "r": "Chiudi e riapri Claude. Domanda B506.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Solo dal tuo portatile si vede se la colonna Sessioni c'è ancora."
+    ],
+    [
+     "Come si fa",
+     "Chiudi e riapri Claude, poi scrivi nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) «506 sparita» o «506 c'è»."
+    ]
+   ],
+   "voci": [
+    "B506",
+    "C20-d"
+   ]
+  },
   {
    "t": "Togli gli ultimi resti delle regole sul motore",
    "r": "Domanda B502 nella chat Casa del Kit.",
@@ -329,9 +388,7 @@
        "Controlla file, messaggi e salvataggi automatici."
       ]
      ],
-     "voci": [
-      "C24-zs"
-     ]
+     "voci": []
     },
     {
      "t": "Niente «fatto» senza prova",
@@ -600,42 +657,6 @@
    ]
   },
   {
-   "t": "Installazione troppo lenta",
-   "r": "Corretto col Kit 130.",
-   "s": "vedi",
-   "d": [
-    [
-     "Prima",
-     "222 secondi su 300: a computer occupato non bastavano."
-    ],
-    [
-     "Adesso",
-     "138 secondi, con le prove lanciate a gruppi."
-    ]
-   ],
-   "voci": [
-    "C24-zy"
-   ]
-  },
-  {
-   "t": "Prove rosse a computer occupato",
-   "r": "Corretto col Kit 130.",
-   "s": "vedi",
-   "d": [
-    [
-     "Prima",
-     "Un altro lavoro pesante bastava a farle fallire."
-    ],
-    [
-     "Adesso",
-     "Provato di proposito con la macchina carica."
-    ]
-   ],
-   "voci": [
-    "C24-d"
-   ]
-  },
-  {
    "t": "Il silenzio preso per un sì",
    "r": "Corretto nella pagina delle domande.",
    "s": "vedi",
@@ -692,6 +713,42 @@
    "n": "",
    "r": "Un progetto alla volta.",
    "v": [
+    {
+     "t": "I lavori lasciati a metà non si perdono",
+     "r": "Pronto, esce col Kit 136.",
+     "s": "",
+     "d": [
+      [
+       "Cosa cambia per te",
+       "Se dai un lavoro nuovo mentre la chat ne fa un altro, il vecchio torna in testa da solo."
+      ],
+      [
+       "A che punto",
+       "Provato. Aspetta la tua risposta B508."
+      ]
+     ],
+     "voci": [
+      "C28"
+     ]
+    },
+    {
+     "t": "I quattro guasti visti da RVC",
+     "r": "Tre corretti, uno da controllare.",
+     "s": "",
+     "d": [
+      [
+       "Corretti",
+       "Memoria a fine turno, progetto fermo in silenzio, pannello Sessioni rimasto in giro."
+      ],
+      [
+       "Da controllare",
+       "Quali progetti sono ancora sotto il Kit 130: lo dirà la loro chat."
+      ]
+     ],
+     "voci": [
+      "C29"
+     ]
+    },
     {
      "t": "La pagina delle domande rifatta",
      "r": "Online dal 26 dicembre.",
@@ -954,7 +1011,8 @@
   ]
  },
  "non_arrivate": [
-  "23/12/2026 09:41"
+  "23/12/2026 09:41",
+  "26/12/2026 16:10"
  ],
  "taciute": {
   "C17": "contenitore: i pezzi aperti sono C17-e, C17-f, C21",
@@ -1075,11 +1133,23 @@
  },
  "arrivo": {
   "n": 136,
-  "stato": "Aspetta la tua scelta (B502): esce solo col tuo sì.",
+  "stato": "Aspetta la tua scelta (B508): esce solo col tuo sì.",
   "cambia": [
    [
-    "Via gli ultimi resti sul motore",
-    "Le chat non ti danno più consigli o scelte sul motore: lo scegli solo tu."
+    "I lavori lasciati a metà tornano in testa",
+    "Un lavoro resta fermo solo se c'è qualcosa che lo risveglia: una tua risposta, un'altra chat o una data."
+   ],
+   [
+    "Un progetto col kit fermo te lo ridice ogni giorno",
+    "Prima lo diceva una volta e poi taceva."
+   ],
+   [
+    "Il pannello Sessioni rimasto in giro si vede",
+    "La chat lo toglie dal progetto, o ti dice come toglierlo dallo script d'avvio."
+   ],
+   [
+    "Fine turno più leggero",
+    "I controlli non caricano più tutto il registro della chat."
    ]
   ],
   "dopo": null
