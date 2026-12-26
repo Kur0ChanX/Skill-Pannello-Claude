@@ -120,24 +120,6 @@
     "C24-q",
     "C24-zq"
    ]
-  },
-  {
-   "t": "Carica il plugin di prova",
-   "r": "Solo dal computer, senza fretta.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Per sapere se il kit può viaggiare come plugin. Non ferma nessun lavoro."
-    ],
-    [
-     "Come si fa",
-     "Quando sei al PC scrivimi «passi B25»: ti ridò il file e i passi per [la pagina dei plugin](https://claude.ai/customize/plugins)."
-    ]
-   ],
-   "voci": [
-    "B25"
-   ]
   }
  ],
  "progetti": [
