@@ -1,0 +1,21 @@
+diff --git a/.claude/hooks/guardia.py b/.claude/hooks/guardia.py
+index db65a5b..a7b843e 100644
+--- a/.claude/hooks/guardia.py
++++ b/.claude/hooks/guardia.py
+@@ -448 +448 @@
+-        esito("deny", "mai la variabile CLAUDE_CODE_EFFORT_LEVEL: l'impegno va in .claude/settings.json (\"effortLevel\").")
++        esito("deny", "mai la variabile CLAUDE_CODE_EFFORT_LEVEL: l'impegno lo sceglie Mario dal selettore.")
+diff --git a/.claude/skills/compattazione/SKILL.md b/.claude/skills/compattazione/SKILL.md
+index ac8d4d6..ab2470a 100644
+--- a/.claude/skills/compattazione/SKILL.md
++++ b/.claude/skills/compattazione/SKILL.md
+@@ -15 +15 @@
+-- **Cambio di motore nella stessa chat**: prima `/compact`, poi il motore (lo fa Mario dal selettore).
++- **Cambio di motore nella stessa chat**: lo fa Mario dal selettore, quando vuole; niente «/compact» a mano (skill `fable-opus`).
+diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
+index db65a5b..a7b843e 100644
+--- a/kit/hooks/guardia.py
++++ b/kit/hooks/guardia.py
+@@ -448 +448 @@
+-        esito("deny", "mai la variabile CLAUDE_CODE_EFFORT_LEVEL: l'impegno va in .claude/settings.json (\"effortLevel\").")
++        esito("deny", "mai la variabile CLAUDE_CODE_EFFORT_LEVEL: l'impegno lo sceglie Mario dal selettore.")

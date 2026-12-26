@@ -9,7 +9,7 @@
   ]
  },
  "aspetta": [
-  {"t": "Scegli come parte il kit in un posto solo", "r": "Domanda B499 nella chat Casa del Kit.", "s": "te", "d": [["A cosa serve", "Il programmino è pronto. Manca la prova in una chat vera, e la strada la scegli tu."], ["Come si fa", "Apri la chat Casa del Kit e rispondi col numero. Consiglio la 1: prima una chat di prova vuota."]], "voci": ["B499", "C26"]},
+  {"t": "Apri la chat di prova del kit", "r": "Hai scelto la strada 1: prima una chat vuota.", "s": "te", "d": [["A cosa serve", "È l'unica prova che manca: vedere il kit nuovo in una chat vera, senza rischiare un progetto."], ["Come si fa", "I passi sono nella chat Casa del Kit. Si apre una chat sul ramo claude/prova-kit-unico e si scrive «parti»."]], "voci": ["C26"]},
   {"t": "Aggiorna la regola su Gemini", "r": "Domanda B500 nella chat Casa del Kit.", "s": "te", "d": [["A cosa serve", "Google ha cambiato i nomi dei motori: un'app rimasta a un nome vecchio può lavorare col Lite senza avviso."], ["Come si fa", "Apri la chat Casa del Kit e scrivi B500 col numero. Consiglio la 2."]], "voci": ["B500", "C23"]},
   {
    "t": "Rispondi a Parigi in tasca",

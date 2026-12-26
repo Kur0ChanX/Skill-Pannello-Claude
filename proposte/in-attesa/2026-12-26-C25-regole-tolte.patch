@@ -1,0 +1,208 @@
+diff --git a/.claude/hooks/aiutanti.py b/.claude/hooks/aiutanti.py
+index de4bf1d..f37460d 100644
+--- a/.claude/hooks/aiutanti.py
++++ b/.claude/hooks/aiutanti.py
+@@ -6 +6 @@
+-caro): circa un terzo della spesa. Ora ci sono `.claude/agents/cercatore.md` (Sonnet) e `analista.md` (Opus).
++caro): circa un terzo della spesa. Ora ci sono `.claude/agents/cercatore.md` e `analista.md`, tutti e due Opus (Mario 25/12).
+@@ -9,2 +9,2 @@
+-Passano: ogni altro tipo (`cercatore`, `analista`, `fork`, `Explore`…) e un `model` scritto apposta (anche `fable`,
+-skill fable-opus). Il pensiero della chat principale non cambia: cambia solo chi fa il lavoro meccanico.
++Passano: ogni altro tipo (`cercatore`, `analista`, `fork`, `Explore`…) e un `model` scritto apposta. Il pensiero della
++chat principale non cambia: cambia solo chi fa il lavoro meccanico.
+@@ -13 +13 @@
+-Parallel Search, «ricerca sul web»…) con motore leggero (Sonnet, Haiku, anche `cercatore` senza `model`) o con pensiero
++Parallel Search, «ricerca sul web»…) con motore leggero (Sonnet, Haiku) o con pensiero
+@@ -26,4 +26,3 @@
+-          'un terzo della spesa). Usa `cercatore` (Sonnet: cercare, leggere, misurare, raccogliere dati, far girare '
+-          'prove) o `analista` (Opus: rapporti con giudizio, revisioni, verifiche); per un lavoro che chiede un motore '
+-          'preciso scrivi `model` (Fable solo col piano della skill fable-opus). Se nell\'elenco non ci sono, scrivi '
+-          '`model`.')
++          'un terzo della spesa). Aiutanti solo se li ha chiesti Mario, e Opus salvo suo ordine: usa `cercatore` (cercare, '
++          'leggere, misurare, raccogliere dati, far girare prove) o `analista` (rapporti con giudizio, revisioni, '
++          'verifiche). Se nell\'elenco non ci sono, scrivi `model: "opus"`.')
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index ee61ae1..b17971f 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -743 +743 @@
+-    # sua catena (le altre non si uniscono comunque, E97): una riga le conta; le elenca la Bacheca del mattino.
++    # sua catena (le altre non si uniscono comunque, E97): una riga le conta; le elenca il «📊 Quadro» del mattino.
+@@ -827 +827 @@
+-                      "non si uniscono, E97; le elenca la Bacheca del mattino).")
++                      "non si uniscono, E97; le elenca il «📊 Quadro» del mattino).")
+diff --git a/.claude/hooks/controlla-nuova-sessione.py b/.claude/hooks/controlla-nuova-sessione.py
+index f2aaa16..fdadd87 100644
+--- a/.claude/hooks/controlla-nuova-sessione.py
++++ b/.claude/hooks/controlla-nuova-sessione.py
+@@ -8 +8 @@
+-  letto dal registro; se ignoto claude-opus-5-5 (E295);
++  letto dal registro; se ignoto l'ultimo Opus, `MOTORE` (E295);
+@@ -21 +21 @@
+-MOTORE = 'claude-opus-5-5'
++MOTORE = 'claude-opus-5-6'  # solo di riserva: Mario vuole sempre l'ultima versione, e di norma vale quella della chat
+@@ -110,2 +110,3 @@
+-        if motore != MOTORE:
+-            uscita.append(f'model deve essere «{MOTORE}» (motore base della postina, mai Fable), non «{motore or "vuoto"}»')
++        base = mio_motore if 'opus' in mio_motore else MOTORE  # l'Opus della chat: così la versione non resta indietro
++        if motore != base:
++            uscita.append(f'model deve essere «{base}» (motore base della postina, mai Fable), non «{motore or "vuoto"}»')
+diff --git a/.claude/hooks/piano.py b/.claude/hooks/piano.py
+index a26efa0..aea919d 100644
+--- a/.claude/hooks/piano.py
++++ b/.claude/hooks/piano.py
+@@ -30,4 +29,0 @@
+-SILENZIO = 'aspetta'  # a piano pronto, Mario muto per MINUTI: 'opus' (sessione nuova) · 'aspetta' · 'fable' (esegue Fable)
+-# 'aspetta' fisso dal kit 56 (B123, Mario 27/11 «togli la regola che scegli tu»): il silenzio non sceglie mai il motore.
+-MINUTI = 20
+-
+@@ -456,3 +452,3 @@
+-    # «se vai con Fable quanto costa?» spegneva il fermo contro la risposta 2 («aspetta me sempre»).
+-    if (len(t) <= 120 and any(k in t for k in SCELTA_FABLE) and ('?' not in t or ORDINE_POI_DOMANDA.match(t))) \
+-            or re.fullmatch(r'(?:la )?2\.?', t.strip()):
++    # «se vai con Fable quanto costa?» spegneva il fermo. Un «2» da solo non sceglie più Fable: le scelte numerate sul motore
++    # non ci sono più (Mario 25/12), quel «2» risponde a un'altra domanda. Il silenzio non sceglie mai (B123, 27/11).
++    if len(t) <= 120 and any(k in t for k in SCELTA_FABLE) and ('?' not in t or ORDINE_POI_DOMANDA.match(t)):
+@@ -463,9 +458,0 @@
+-    elif time.time() - float(st.get('quando') or 0) >= MINUTI * 60 and SILENZIO in ('opus', 'fable'):
+-        st['scelta'] = 'silenzio'
+-        scrivi_json(percorso, st)
+-        if SILENZIO == 'opus':
+-            testi.append(f'⏰ PIANO PRONTO (C487): {MINUTI} minuti senza risposta di Mario. Se sei ancora Fable e non ha '
+-                         'scelto: passa a Opus col cambio di motore (skill fable-opus) e riparti dal primo passo aperto.')
+-        else:
+-            testi.append(f'⏰ PIANO PRONTO (C487): {MINUTI} minuti senza risposta di Mario: esegui tu con Fable dal primo '
+-                         'passo aperto e dillo a Mario.')
+@@ -473,3 +460,3 @@
+-        testi.append(f'⏸ PIANO PRONTO (C487): il piano {file} è sigillato e Mario non ha ancora scelto il motore. Sei ancora '
+-                     'Fable: NON eseguire tu i passi. Se Mario chiede altro, rispondi a quello. Se dice «via» o simile: una '
+-                     'riga, «Sono ancora Fable: 1 · passo a Opus e riscrivo «via» (risparmi) · 2 · vai con Fable».')
++        testi.append(f'⏸ PIANO PRONTO (C487): il piano {file} è sigillato e la parte di Fable è finita: NON eseguire tu i passi. '
++                     'Se Mario chiede altro, rispondi a quello. Se dice «via» o simile: una riga, «🛑 Ora metti Opus e scrivimi '
++                     '«via»», senza scelte né consigli sul motore. Continui tu solo se Mario scrive «vai con Fable».')
+diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
+index bbb7280..037add1 100644
+--- a/.claude/hooks/spreco-token.py
++++ b/.claude/hooks/spreco-token.py
+@@ -46 +45,0 @@
+-AIUTANTI_FABLE = 6        # con Fable, tempo 1 di «Fable pensa, Opus esegue» (Mario 09/11 alla Codice 4 «aiutanti Fable come consiglio»)
+@@ -310 +309 @@
+-    if c['aiutanti'] > (AIUTANTI_FABLE if c['motore'] == 'fable' else AIUTANTI):
++    if c['aiutanti'] > AIUTANTI:
+diff --git a/.claude/hooks/workflow-motore.py b/.claude/hooks/workflow-motore.py
+index a596639..46df8ef 100644
+--- a/.claude/hooks/workflow-motore.py
++++ b/.claude/hooks/workflow-motore.py
+@@ -253,2 +253,2 @@
+-        cosa.append("`model` (la chat è su Fable: senza, ogni aiutante eredita Fable; 'sonnet' per il lavoro meccanico, "
+-                    "'opus' per giudizio e verifiche, 'fable' solo per un pensatore della skill fable-opus)")
++        cosa.append("`model` (la chat è su Fable: senza, ogni aiutante eredita Fable; di norma 'opus', un altro solo se lo "
++                    "dice Mario)")
+diff --git a/.claude/skills/chat-parallela/SKILL.md b/.claude/skills/chat-parallela/SKILL.md
+index f069591..ec84984 100644
+--- a/.claude/skills/chat-parallela/SKILL.md
++++ b/.claude/skills/chat-parallela/SKILL.md
+@@ -53 +53 @@
+-- Agente dedicato (`.claude/agents/`): `cercatore` (Opus, senza le regole del progetto: cercare in file e registri, misurare, prove; mai ricerche sul web) o `analista` (Opus: giudizi, revisioni); mai `general-purpose` senza `model` (lo ferma l'hook `aiutanti.py`; Fable solo col piano → skill `fable-opus`), rapporto corto, ognuno i suoi file, poi le prove delle parti cambiate; vicino alla soglia niente aiutanti lunghi.
++- Agente dedicato (`.claude/agents/`): `cercatore` (Opus, senza le regole del progetto: cercare in file e registri, misurare, prove; mai ricerche sul web) o `analista` (Opus: giudizi, revisioni); mai `general-purpose` senza `model` (lo ferma l'hook `aiutanti.py`), rapporto corto, ognuno i suoi file, poi le prove delle parti cambiate; vicino alla soglia niente aiutanti lunghi.
+diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
+index 9bb6f89..1c67f64 100644
+--- a/.claude/skills/domande/SKILL.md
++++ b/.claude/skills/domande/SKILL.md
+@@ -109 +109 @@
+-- Ogni mattina il «📊 Quadro» (la 📥 Bacheca del mattino, un posto solo, E263): tabella con lavori aperti, voci «👁 Lo vedi», 🔴, chiusi ieri, e la differenza dal giorno prima.
++- Ogni mattina il «📊 Quadro» (un posto solo, E263): tabella con lavori aperti, voci «👁 Lo vedi», 🔴, chiusi ieri, e la differenza dal giorno prima.
+diff --git a/tools/giro-momento-titoli.py b/tools/giro-momento-titoli.py
+index 83ffeca..aa5c828 100644
+--- a/tools/giro-momento-titoli.py
++++ b/tools/giro-momento-titoli.py
+@@ -16,0 +17,6 @@
++def riserva(copia):
++    """Il motore di riserva lo dice `controlla-nuova-sessione.py`: scritto anche qui restava alla versione vecchia."""
++    with open(os.path.join(copia, '.claude', 'hooks', 'controlla-nuova-sessione.py'), encoding='utf-8') as f:
++        return re.search(r"^MOTORE = '([\w.-]+)'", f.read(), re.M).group(1)
++
++
+@@ -24 +30 @@
+-                   'model': 'claude-opus-5-5', 'effort': 'high'} if strumento.endswith('create_session') else {'session_id': 'session_' + (sessione or c.sid), 'title': titolo}
++                   'model': riserva(c.copia), 'effort': 'high'} if strumento.endswith('create_session') else {'session_id': 'session_' + (sessione or c.sid), 'title': titolo}
+diff --git a/tools/test-aiutanti.py b/tools/test-aiutanti.py
+index 0081f94..ef2c0d5 100644
+--- a/tools/test-aiutanti.py
++++ b/tools/test-aiutanti.py
+@@ -37,0 +38 @@
++controlla("onnet" not in out and "fable-opus" not in out, "il messaggio non consiglia motori tolti (Mario 25/12)", out)
+diff --git a/tools/test-controlla-nuova-sessione.py b/tools/test-controlla-nuova-sessione.py
+index a2cc14f..8429bc7 100644
+--- a/tools/test-controlla-nuova-sessione.py
++++ b/tools/test-controlla-nuova-sessione.py
+@@ -41 +41 @@
+-    giusta = {'source_url': URL, 'source_revision': RAMO, 'model': 'claude-opus-5-5', 'effort': 'medium', 'prompt': '[AVVIO] …'}
++    giusta = {'source_url': URL, 'source_revision': RAMO, 'model': 'claude-opus-5-6', 'effort': 'medium', 'prompt': '[AVVIO] …'}
+@@ -54,2 +54,2 @@
+-    prova('C474: Opus Extra → Opus Extra', dict(giusta, effort='xhigh'), True, d, registro=('claude-opus-5-5', 'xhigh'))
+-    prova('C474: Opus Extra → Opus Medio', giusta, False, d, registro=('claude-opus-5-5', 'xhigh'))
++    prova('C474: Opus Extra → Opus Extra', dict(giusta, effort='xhigh'), True, d, registro=('claude-opus-5-6', 'xhigh'))
++    prova('C474: Opus Extra → Opus Medio', giusta, False, d, registro=('claude-opus-5-6', 'xhigh'))
+@@ -58 +58 @@
+-    prova('C474: motore col suffisso [1m] nel registro', giusta, True, d, registro=('claude-opus-5-5[1m]', 'medium'))
++    prova('C474: motore col suffisso [1m] nel registro', giusta, True, d, registro=('claude-opus-5-6[1m]', 'medium'))
+@@ -62 +62 @@
+-    opus = ('claude-opus-5-5', 'medium')
++    opus = ('claude-opus-5-6', 'medium')
+@@ -74 +74 @@
+-    postina = {'source_url': CASA, 'source_revision': 'claude/kit-ramo-definitivo', 'model': 'claude-opus-5-5',
++    postina = {'source_url': CASA, 'source_revision': 'claude/kit-ramo-definitivo', 'model': 'claude-opus-5-6',
+@@ -76,0 +77,3 @@
++    prova('postina: segue l\'Opus di questa chat, anche più nuovo della riserva', dict(postina, model='claude-opus-9-9'), True, d,
++          registro=('claude-opus-9-9', 'medium'))
++    prova('postina da una chat con Fable: resta Opus', postina, True, d, registro=('claude-fable-5-2', 'medium'))
+diff --git a/tools/test-piano.py b/tools/test-piano.py
+index a286fc9..89d1f0f 100644
+--- a/tools/test-piano.py
++++ b/tools/test-piano.py
+@@ -331,0 +332,2 @@
++        controlla('«🛑 Ora metti Opus' in out and 'risparmi' not in out and '1 ·' not in out and '2 ·' not in out,
++                  '12. solo «🛑 Ora metti Opus»: niente scelte né consigli sul motore (Mario 25/12)')
+@@ -336 +338,2 @@
+-            controlla('ha scelto Fable' in hook(p, 'inizio', dice(fable, due)), f'12. «{due}»: ha scelto Fable')
++            controlla(hook(p, 'inizio', dice(fable, due)).startswith('⏸ PIANO PRONTO'),
++                      f'12. «{due}» risponde a un\'altra domanda: non sceglie il motore (Mario 25/12)')
+@@ -340 +343 @@
+-        # Collaudo C487 (B2): «vai con Fable» dentro una domanda non è una scelta (risposta 2: «aspetta me sempre»).
++        # Collaudo C487 (B2): «vai con Fable» dentro una domanda non è una scelta.
+@@ -359 +362 @@
+-        # 14. Silenzio di Mario oltre MINUTI: secondo SILENZIO.
++        # 14. Il silenzio di Mario non sceglie mai il motore (B123, 27/11), né subito né dopo ore.
+@@ -361,11 +364,5 @@
+-        for valore, atteso, una_volta in (('opus', 'passa a Opus', True), ('fable', 'esegui tu con Fable', True),
+-                                          ('aspetta', '⏸ PIANO PRONTO', False)):
+-            mm = modulo()
+-            mm.SILENZIO = valore
+-            pronto_di_nuovo(time.time() - 21 * 60)
+-            out = mm.inizio(dice(fable, 'come va?'))
+-            controlla(atteso in out and (valore == 'aspetta' or '20 minuti senza risposta' in out), f'14. silenzio «{valore}» ({out[:80]})')
+-            dopo = mm.inizio(dice(fable, 'e poi?'))
+-            controlla((dopo == '') == una_volta, f'14. silenzio «{valore}»: una volta sola = {una_volta}')
+-        pronto_di_nuovo(time.time() - 5 * 60)
+-        controlla(modulo().inizio(dice(fable, 'come va?')).startswith('⏸'), '14. prima dei 20 minuti: PIANO PRONTO')
++        for minuti in (5, 21, 600):
++            pronto_di_nuovo(time.time() - minuti * 60)
++            for frase in ('come va?', 'e poi?'):
++                out = modulo().inizio(dice(fable, frase))
++                controlla(out.startswith('⏸ PIANO PRONTO'), f'14. {minuti} minuti di silenzio, «{frase}»: PIANO PRONTO ({out[:80]})')
+diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
+index e33ce5b..f66a0ef 100644
+--- a/tools/test-spreco-token.py
++++ b/tools/test-spreco-token.py
+@@ -354,3 +354,4 @@
+-# Aiutanti: 5 con Fable (tempo 1) muti, 5 con Opus avviso (tetto 6 e 3).
+-for mot, sess, atteso in (("claude-fable-5-1", "ag1", False), ("claude-opus-5-5", "ag2", True)):
+-    v = [utente("pensa")] + [claude(f"g{i}", 60_000 + i, strumento="Agent", motore=mot) for i in range(5)]
++# Aiutanti: 5 in un turno = avviso con ogni motore; 3 muti (il tetto più largo per Fable è via con «tempo 1», Mario 25/12).
++for mot, sess, quanti, atteso in (("claude-fable-5-2", "ag1", 5, True), ("claude-opus-5-6", "ag2", 5, True),
++                                  ("claude-fable-5-2", "ag3", 3, False)):
++    v = [utente("pensa")] + [claude(f"g{i}", 60_000 + i, strumento="Agent", motore=mot) for i in range(quanti)]
+@@ -359 +360 @@
+-    controlla(("5 aiutanti" in out) == atteso, f"aiutanti: 5 con {mot.split('-')[1]} " + ("avviso" if atteso else "muti"), out)
++    controlla((f"{quanti} aiutanti" in out) == atteso, f"aiutanti: {quanti} con {mot.split('-')[1]} " + ("avviso" if atteso else "muti"), out)
