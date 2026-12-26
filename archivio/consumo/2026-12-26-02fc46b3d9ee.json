@@ -2,30 +2,32 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-26",
-"turni": 20,
-"peso": 10148001,
-"uscita": 347035,
+"turni": 22,
+"peso": 11270366,
+"uscita": 389048,
 "contesto_max": 293623,
 "anomalie": [
-"stesso comando 4+ volte (ReadNotifications): giro a vuoto"
+"stesso comando 4+ volte (ReadNotifications): giro a vuoto",
+"avvio pesante: 217k token dopo le letture d'avvio (tetto 130k)",
+"26k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 3,
-"strumenti": 483,
+"strumenti": 542,
 "motori": {
-"opus": 10148001
+"opus": 11270366
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-644,
-64535423,
-1566913,
+711,
+72280833,
+1677066,
 0,
-347035
+389048
 ]
 },
-"costo": 32.3857,
+"costo": 35.6565,
 "costo_fredde": 5.7493,
 "memoria_scaduta": 7,
 "ricreati": 718661,
@@ -67,11 +69,28 @@
 ]
 ],
 "blocchi": {
-"Stop 14 · Modo «da solo» acceso fino": 1
+"Stop 14 · Modo «da solo» acceso fino": 1,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 1
 },
 "esempi_blocchi": {
 "Stop 14 · Modo «da solo» acceso fino": [
 "01:50 · Modo «da solo» acceso fino alle 12:11 (Mario: «continua da solo e finisci il programmino del kit»), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da"
+],
+"Stop 6 · Cose rimaste indietro (C16; Mario": [
+"15:37 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+]
+},
+"avvio": {
+"peso": 676746,
+"costo": 2.0155974,
+"chiamate": 22,
+"contesto": 217019,
+"grezzi": [
+43,
+4548027,
+72740,
+0,
+26195
 ]
 }
 }
