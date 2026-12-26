@@ -4,6 +4,7 @@ Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 ## Da parte
 
 ## Uscite
+- 26/12/2026 22:21 · UTILE: Un plugin o un'impostazione che non piace si toglie subito, da un posto solo · Regola nuova: ogni cosa aggiunta sta in un posto solo e si toglie in un colpo; l'elenco delle cose fuori dal progetto sta nella rubrica degli account
 - 26/12/2026 19:49 · UTILE: Le chat non danno più consigli né scelte sul motore: lo sceglie solo Mario; un «2» da solo non accende più Fable · Via gli ultimi resti delle regole sul motore: piano.py, aiutanti, avvio, guardia (una frase) e skill compattazione
 - 26/12/2026 19:08 · UTILE: I lavori lasciati a metà tornano in testa da soli, e un progetto col kit fermo te lo ridice ogni giorno · Anche in una chat senza titolo recente i controlli di fine turno restano leggeri: 29 MB invece di 223; Se il pannello Sessioni è rimasto in un progetto o nello script d'avvio di un ambiente, la chat se ne accorge e lo toglie, o ti dice come; Se il kit di un progetto aspetta il tuo sì, la chat te lo ridice ogni giorno finché non rispondi: niente più progetti fermi in silenzio; Quando una prova è rossa si legge subito perché, anche da fuori
 - 26/12/2026 16:10 · UTILE: Un lavoro iniziato non resta più fermo in silenzio perché ne hai chiesto un altro · I lavori rimasti a metà tornano in testa da soli: quando rispondi a una domanda, o quando un'altra chat è ferma da 3 ore
