@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 05:15 · 01WTjqUtM4X1
-Manda a tutti un segnale di installare il kit 130. Devi farlo al meglio e installare completamente.
-
-## 2026-12-25 05:18 · 01WTjqUtM4X1
-Manda a tutti un segnale di installare il kit 130. Devi farlo al meglio e installare completamente.
-
-## 2026-12-25 10:53 · 01WTjqUtM4X1
-riprendi il kit 131
-
 ## 2026-12-25 11:03 · 01WTjqUtM4X1
 Ricordati di guardare questo completo studiarlo accuratamente con intelligenza per capire se stiamo andando bene non pezze ma correzioni dalla radice senza conflitti o problemi
 
@@ -127,3 +118,12 @@ Ancora ci sono vecchi problemi, guarda il pannello.
 
 ## 2026-12-26 13:02 · 01WTjqUtM4X1
 b503 Sì, toglili tutti da tutti i computer e dal negozio e potenziamo al massimo l'artefatto che fa le domande, quindi stato, avanzamento progetti. Potenziamolo quello e rendiamolo veramente utile per il mio aiuto. In modo molto chiaro, che si veda bene sia da smartphone in modo chiaro e sia da computer. Userò sempre quello. Sempre se me lo fai fatto molto molto bene, con cura, con massima cura e attenzione.
+
+## 2026-12-26 15:33 · 01WTjqUtM4X1
+504 1
+
+## 2026-12-26 15:38 · 01WTjqUtM4X1
+fatto il lavoro che il kit è un ambiente dove leggono tutti, non c'è bisogno di aggiornare in ogni singola sessione, o l'hai lasciato a metà come tutte le cose che fai, che lasci a metà e non va assolutamente bene? Lasci a metà e prosegui con l'altro che ti detto e ti dico in chat, fai sempre così. Inizi una cosa, te ne dico un'altra e quella vecchia la lasci ferma. Non va assolutamente bene.
+
+## 2026-12-26 15:39 · 01WTjqUtM4X1
+Perché ti piace lavorare male. Cioè, non capisco il perché. Perché lasci le cose a metà? È un grosso problema, cioè non va bene che continui a lavorare in questo modo. È il tuo più grosso problema che non vuoi risolvere. Metti solo le pezze. Adesso riprendi la cosa che hai lasciato a metà perché te l'ho detto io, e in una prossima sessione, un altro tipo di lavoro, si ripresenta il problema. Tu metti solo pezze e non va assolutamente bene.

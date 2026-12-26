@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (26/12/2026 13:02 ora italiana)
+# Ultimo messaggio di Mario (26/12/2026 15:39 ora italiana)
 
-b503 Sì, toglili tutti da tutti i computer e dal negozio e potenziamo al massimo l'artefatto che fa le domande, quindi stato, avanzamento progetti. Potenziamolo quello e rendiamolo veramente utile per il mio aiuto. In modo molto chiaro, che si veda bene sia da smartphone in modo chiaro e sia da computer. Userò sempre quello. Sempre se me lo fai fatto molto molto bene, con cura, con massima cura e attenzione.
+Perché ti piace lavorare male. Cioè, non capisco il perché. Perché lasci le cose a metà? È un grosso problema, cioè non va bene che continui a lavorare in questo modo. È il tuo più grosso problema che non vuoi risolvere. Metti solo le pezze. Adesso riprendi la cosa che hai lasciato a metà perché te l'ho detto io, e in una prossima sessione, un altro tipo di lavoro, si ripresenta il problema. Tu metti solo pezze e non va assolutamente bene.

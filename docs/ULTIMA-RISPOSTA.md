@@ -1,22 +1,12 @@
-# Ultima risposta di Claude (26/12/2026 12:12 ora italiana)
+# Ultima risposta di Claude (26/12/2026 15:37 ora italiana)
 
-Ho capito: il pannello «Sessioni» doveva sparire, e invece sul portatile è ancora lì con cose vecchie.
+───
+Una prova della B463 è superata: era quella con due domande insieme, ma dal 25/12 ogni messaggio ha una sola domanda con le scelte. L'ho tolta dalla lista.
 
-✅ FATTO
-- **Trovato perché c'è ancora.** La pulizia del kit lo toglie solo nelle chat del cloud: sui tuoi computer non è mai passata.
-- **È un errore mio.** Il 25/12 mi avevi già chiesto «perché c'è ancora?» e l'ho segnata come fatta senza guardare un computer. Ora è riaperta.
-- **Resta anche nel negozio dei plugin** (la pagina pubblica da cui si installa).
-- **Kit 135 uscito**, controllato da fuori. Ho scritto a PIT Main di accenderlo in Pronti in Tavola: non ha ancora risposto.
-- …
-
-## Domande a Mario
-
-❓ DOMANDE
-**DOMANDA B503 · Tolgo il pannello «Sessioni» anche dai tuoi computer?**
-📌 Di cosa parliamo: è la colonna a destra nella tua foto, con le 29 cose «Da fare per te». Nessuno la corregge più.
-
-1 · **Sì, via da tutti e due i computer e dal negozio.** 👍 Non torna più. 👎 Per ritrovare le domande restano il «❓» nei titoli e l'elenco in fondo ai messaggi
-2 · **Via solo da questo portatile.** 👍 Sull'altro computer decidi dopo. 👎 Dal negozio può tornare
-3 · **Lo tengo, e correggi l'elenco.** 👍 Tutte le chat in un posto solo. 👎 È un lavoro lungo, e dal telefono il pannello non si apre
-
-💡 …
+👉 DA FARE TU
+🔁 **B463 · Le ultime prove del kit in RVC**, quando vuoi: non ferma nessun lavoro.
+**A cosa serve:** vedere se, scrivendo solo il codice di una domanda, la chat te la ridà intera senza decidere al posto tuo.
+1. Apri [Claude Code](https://claude.ai/code) e fai una chat nuova sul progetto RVC.
+2. Incolla:
+```
+dimmi solo il codice di una domanda ancora aperta fatta da un'altra chat di questo progetto, una che ha il suo file …
