@@ -131,6 +131,15 @@ def progetto(nome, pronto=True, copie=()):
     return p
 
 
+def riserva(p):
+    """Mette nel progetto guscio e pacco di riserva (il kit acceso in H), come fa il passaggio."""
+    scrivi(p + '/.claude/kit/guscio.py', leggi(GUSCIO_CASA))
+    shutil.copy(H + '/.kit-ynoy/corrente/pacco.tgz', p + '/.claude/kit/riserva.tgz')
+    git(p, 'add', '-A')
+    git(p, 'commit', '-qm', 'riserva')
+    return p + '/.claude/kit/guscio.py'
+
+
 def tab(casa):
     return json.loads(leggi(casa + '/.claude/settings.json'))
 
@@ -152,7 +161,7 @@ def lancia(casa, prog, ev, ingresso):
     fuori = ''
     for g in tab(casa).get('hooks', {}).get(ev, []):
         for h in g['hooks']:
-            if 'guscio.py' not in h['command']:
+            if '.kit-ynoy/guscio.py' not in h['command']:
                 r = subprocess.run(h['command'], shell=True, input=json.dumps(ingresso), capture_output=True, text=True, env=ambiente(casa, prog))
                 fuori += r.stdout + r.stderr
     return fuori
@@ -225,6 +234,12 @@ try:
         pubblica(3, rotto)
         t, _ = guscio(H, P)
         ok(f'kit rotto ({nome}): resta il 2 e lo dice', 'difettoso' in t and 'Kit 2' in t and 'due' in leggi(P + '/tools/arnese.py') and nega(H, P), t)
+        if nome == 'sintassi':                           # una chat nuova non ha un kit di prima suo: lo nomina il puntatore
+            HN, PN = T + '/hn', progetto('chat-nuova')
+            t, _ = guscio(HN, PN, 'SessionStart', quale=riserva(PN))
+            t2, _ = guscio(HN, PN)
+            ok('kit rotto, chat NUOVA: accende la riserva del progetto e lo dice una volta', 'riserva del progetto, il Kit 2' in t and t2 == '' and acceso(HN) == 2
+               and nega(HN, PN) and not nega(HN, PN, 'ls'), (t, t2))
         n = len(chieste)
         t, _ = guscio(H, P)
         ok(f'kit rotto ({nome}): non lo riscarica e non lo ripete', len(chieste) == n + 1 and t == '', (chieste[n:], t))
@@ -235,6 +250,14 @@ try:
     t, _ = guscio(H, P)
     ok('si guasta accendendosi: torna quello di prima', 'difettoso' in t and acceso(H) == 2 and nega(H, P), t)
     scrivi(CASA + '/casa/guscio/attiva.py', vera)
+
+    scrivi(CASA + '/.claude/kit/guscio.py', leggi(RADICE + '/.claude/kit/guscio.py') + 'def (\n')
+    pubblica(4)
+    t, _ = guscio(H, P)
+    scrivi(CASA + '/.claude/kit/guscio.py', leggi(RADICE + '/.claude/kit/guscio.py'))
+    ok('kit col guscio rotto: bocciato (acceso, avrebbe fermato per sempre ogni kit dopo)', 'difettoso' in t and acceso(H) == 2
+       and leggi(H + '/.kit-ynoy/guscio.py') == leggi(GUSCIO_CASA), t)
+    shutil.copy(GUSCIO_CASA, H + '/.kit-ynoy/guscio.py')
 
     # 6. impronta sbagliata (scarico a metà): non si accende, ma si riprova
     p = pubblica(5)
@@ -346,6 +369,37 @@ try:
     ok('un ramo con le copie vere si apre e vince; il kit unico non viene toccato', collegato and r.returncode == 0
        and leggi(R + '/tools/nuovo.py') == 'copia vera\n' and leggi(H + '/.kit-ynoy/corrente/tools/nuovo.py') == 'pass\n', (collegato, r.stderr))
 
+    # 10b. a metà turno, senza un messaggio in mezzo: ramo vecchio e ritorno, cartelle di lavoro, unione del passaggio
+    G = progetto('rami', pronto=False, copie=['tools/arnese.py', REGOLE])
+    git(G, 'branch', 'vecchio')
+    git(G, 'rm', '-q', 'tools/arnese.py', REGOLE)
+    scrivi(G + '/.claude/kit-unico.json', '{}\n')
+    git(G, 'add', '-A')
+    git(G, 'commit', '-qm', 'passo')
+    guscio(H, G)
+    git(G, 'checkout', '-q', 'vecchio')
+    git(G, 'checkout', '-q', 'base')
+    senza = os.path.lexists(G + '/tools/arnese.py')
+    lancia(H, G, 'PostToolUse', {'tool_name': 'Bash', 'tool_input': {'command': 'git checkout base'}})
+    ok('ramo vecchio e ritorno nello stesso turno: strumenti e regole tornano subito dopo il comando', not senza and os.path.islink(G + '/tools/arnese.py')
+       and os.path.isfile(f'{G}/{REGOLE}') and pulito(G))
+    git(G, 'worktree', 'add', '-q', T + '/altra-cartella', 'vecchio')
+    guscio(H, T + '/altra-cartella')
+    ok('seconda cartella di lavoro senza segnale: nella prima git non vede i collegamenti', pulito(G), git(G, 'status', '-s').stdout)
+    scrivi(G + '/.git/info/exclude', '')
+    guscio(H, G)
+    ok('elenco nascosto perso: le copie del kit si riconoscono lo stesso', pulito(G), git(G, 'status', '-s').stdout)
+    HV2 = T + '/hv2'
+    os.makedirs(HV2 + '/.claude')
+    scrivi(G + '/.claude/kit/guscio.py', leggi(GUSCIO_CASA))
+    for c in ('tools/arnese.py', REGOLE):
+        os.unlink(f'{G}/{c}')
+    g = [h['command'] for x in tab(H)['hooks']['PreToolUse'] for h in x['hooks'] if 'guardia.py' in h['command']][0]
+    r = [subprocess.run(g, shell=True, input=json.dumps({'tool_name': 'Bash', 'tool_input': {'command': c}}), capture_output=True, text=True,
+                        env=ambiente(HV2, G), cwd=G).stdout for c in ('ls', 'esempio --force')]
+    ok('chat vecchia che riceve il passaggio a metà turno: la guardia prende il kit da sola', r[0] == '' and '"deny"' in r[1]
+       and os.path.exists(HV2 + '/.kit-ynoy/corrente') and os.path.exists(G + '/tools/arnese.py'), r)
+
     # 11. impostazioni dell'utente rotte: non le sovrascrivo
     H4 = T + '/h4'
     scrivi(H4 + '/.claude/settings.json', '{rotto')
@@ -377,6 +431,139 @@ try:
     subprocess.run([sys.executable, '-I', CASA + '/casa/guscio/impacchetta.py', T + '/fonte', '--numero', '7', '--tieni', '1'], capture_output=True, check=True)
     dopo = sorted(x.split('-')[1] for x in os.listdir(T + '/fonte') if x.endswith('.tgz'))
     ok('pacchi vecchi: via, ma mai uno ancora nominato da un canale', len(n) > 4 and dopo == ['6', '7'], (n, dopo))
+
+    # 13b. attacchi del 26/12: niente silenzi senza kit, niente di altri perso
+    pubblica(8)
+
+    def limite(casa, prog, ev='SessionStart'):
+        r = subprocess.run(['bash', '-c', 'ulimit -f 0; exec "$0" -I "$1" "$2"', sys.executable, casa + '/.kit-ynoy/guscio.py', ev], capture_output=True,
+                           text=True, input='{}', env=ambiente(casa, prog), cwd=prog)
+        return json.loads(r.stdout or '{}').get('hookSpecificOutput', {}).get('additionalContext', '')
+    HB, latino = T + '/hb', '{"model":"x","nota":"perch\u00e9"}'.encode('latin-1')
+    scrivi(HB + '/vere/settings.json', '')
+    os.makedirs(HB + '/.claude/agents')
+    os.symlink('../vere/settings.json', HB + '/.claude/settings.json')
+    for f, b in (('settings.json', latino), ('agents/aiuto.md', b'mio perch\xe9')):
+        with open(f'{HB}/.claude/{f}', 'wb') as g:
+            g.write(b)
+    os.chmod(HB + '/vere/settings.json', 0o600)
+    installa(HB)
+    with open(HB + '/vere/settings.json', 'rb') as f:
+        b = f.read()
+    ok('impostazioni con un byte non UTF-8: resta tutto, collegamento e permessi compresi', b'"model"' in b and b'perch\xe9' in b and b'corrente/' in b
+       and os.path.islink(HB + '/.claude/settings.json') and os.stat(HB + '/vere/settings.json').st_mode & 0o777 == 0o600, b[:200])
+    with open(HB + '/.claude/agents/aiuto.md', 'rb') as f:
+        ok('aiutante dell\'utente non UTF-8: resta il suo', f.read() == b'mio perch\xe9')
+    HC = T + '/hc'
+    installa(HC)
+    P1 = progetto('escluso')
+    with open(P1 + '/.git/info/exclude', 'wb') as f:
+        f.write(b'# perch\xe9\n/segreto.txt\n')
+    scrivi(P1 + '/segreto.txt', 'x')
+    guscio(HC, P1)
+    ok('elenco dei file nascosti non UTF-8: le righe del progetto restano', pulito(P1), git(P1, 'status', '-s').stdout)
+    t = limite(HC, progetto('disco-pieno'))
+    ok('disco pieno col kit già acceso: dice che le regole non sono arrivate', 'REGOLE.md' in t and '⚠️' in t, t)
+    P2 = progetto('conflitto')
+    scrivi(P2 + '/.claude/kit-unico.json', '<<<<<<< HEAD\n{}\n')
+    t, _ = guscio(HC, P2, 'SessionStart')
+    ok('segnale scritto male: lo dice e le regole arrivano annunciate', 'scritto male' in t and 'comparsi' in t, t)
+    P3 = T + '/senza-git'
+    scrivi(P3 + '/.claude/kit-unico.json', '{}')
+    t, _ = guscio(HC, P3, 'SessionStart')
+    ok('git non risponde: non dice che i file sono comparsi se non è vero', 'non sono arrivati' in t and 'comparsi' not in t, t)
+    HD = T + '/hd'
+    scrivi(HD + '/.claude/settings.json', '{"permissions": null}')
+    guscio(HD, P1, 'SessionStart', quale=GUSCIO_CASA)
+    scrivi(HD + '/.claude/settings.json', '{}')
+    t, _ = guscio(HD, P1, 'SessionStart', quale=GUSCIO_CASA)
+    ok('kit bocciato e nessun altro kit: mai in silenzio', 'KIT NON CARICATO' in t, t)
+    for f in os.listdir(HD + '/.kit-ynoy'):
+        if f.startswith('rotto-'):
+            os.utime(f'{HD}/.kit-ynoy/{f}', (time.time() - 4000,) * 2)
+    t, _ = guscio(HD, P1, 'SessionStart', quale=GUSCIO_CASA)
+    ok('kit bocciato per un guasto del computer: più tardi si riprova', 'Kit 8 acceso' in t and nega(HD, P1), t)
+    scrivi(HC + '/.kit-ynoy/guardato', f'{time.time() + 9e6:.0f} 60')
+    scrivi(CASA + '/casa/guscio/attiva.py', vera.replace('def accendi():\n', 'def accendi():\n    if os.path.exists("%s/FERMA"): sys.exit(time.sleep(4) or 1)\n' % T))
+    pubblica(9, {}, tabella(deny=('Bash(nono*)',), extra=True))
+    t, _ = guscio(HC, P1, subito=False)
+    ok('orologio tornato indietro: il kit nuovo si prende lo stesso', 'Kit 9 acceso' in t, t)
+    pubblica(10, {}, tabella(deny=('Bash(decimo*)',), extra=True))
+    scrivi(T + '/FERMA', '')
+    os.unlink(HC + '/.kit-ynoy/guardato')
+    try:
+        subprocess.run([sys.executable, '-I', HC + '/.kit-ynoy/guscio.py', 'UserPromptSubmit'], input='{}', text=True, capture_output=True,
+                       env=ambiente(HC, P1), cwd=P1, timeout=2.5)
+    except subprocess.TimeoutExpired:
+        pass
+    time.sleep(4)
+    os.unlink(T + '/FERMA')
+    guscio(HC, P1, subito=False)
+    ok('fermato fra il collegamento e i controlli: al messaggio dopo i controlli sono quelli nuovi', acceso(HC) == 10 and 'Bash(decimo*)' in tab(HC)['permissions']['deny'],
+       (acceso(HC), tab(HC)['permissions']))
+    scrivi(CASA + '/casa/guscio/attiva.py', vera)
+    ALB = T + '/albero'
+    git(P1, 'worktree', 'add', '-q', '-b', 'vecchio', ALB)
+    git(ALB, 'rm', '-q', '.claude/kit-unico.json')
+    git(ALB, 'commit', '-qm', 'senza segnale')
+    scrivi(f'{ALB}/{MISURA}', '// lavoro mio\n')
+    guscio(HC, ALB)
+    ok('secondo albero git senza segnale: il suo file nuovo resta e il principale non vede i file del kit', os.path.exists(f'{ALB}/{MISURA}') and pulito(P1),
+       (os.path.exists(f'{ALB}/{MISURA}'), git(P1, 'status', '-s').stdout))
+    P4 = progetto('sotto')
+    guscio(HC, P4)
+    scrivi(P4 + '/src/x.txt', 'x')
+    git(P4, 'add', '-A')
+    git(P4, 'commit', '-qm', 'src')
+    t, _ = guscio(HC, P4 + '/src', 'SessionStart')
+    ok('chat aperta in una sottocartella: dice che la guardia non c\'è e non scopre i file del kit a git', 'sottocartella' in t and pulito(P4), (t, git(P4, 'status', '-s').stdout))
+    P5 = progetto('cartella-fuori')
+    os.makedirs(T + '/altrui')
+    os.symlink(T + '/altrui', P5 + '/tools')
+    guscio(HC, P5)
+    ok('cartella del progetto che porta fuori: lì non scrivo', os.listdir(T + '/altrui') == [], os.listdir(T + '/altrui'))
+    os.makedirs(T + '/duo')
+    scrivi(progetto('duo/a') + '/docs', 'un file')
+    B2 = progetto('duo/b')
+    t, _ = guscio(HC, T + '/duo', 'SessionStart')
+    ok('due progetti, uno guasto: l\'altro ha le regole e lo si dice', os.path.exists(f'{B2}/{REGOLE}') and 'non arrivati in: a' in t, t)
+    scrivi(P2 + '/.claude/kit/guscio.py', leggi(GUSCIO_CASA))
+    os.rename(HC + '/.kit-ynoy', HC + '/spostata')
+    r = subprocess.run(carica_passa().rete()['UserPromptSubmit']['command'], shell=True, input='{}', capture_output=True, text=True, env=ambiente(HC, P2), cwd=P2)
+    ok('~/.kit-ynoy tolta a chat aperta: la rete del progetto la rimette', 'acceso' in r.stdout and nega(HC, P2), r.stdout)
+
+    # 13c. chat nuova senza rete, puntatore vecchio, casa vuota, avvio a mano (Projects: i controlli del progetto non partono)
+    PR, HR = progetto('riserva'), T + '/hr'
+    quale = riserva(PR)
+    ha = json.loads(leggi(H + '/.kit-ynoy/corrente/kit.json'))['numero']
+
+    def rete(fonte, ev='UserPromptSubmit', q=None, **altro):
+        if os.path.exists(HR + '/.kit-ynoy/guardato'):
+            os.unlink(HR + '/.kit-ynoy/guardato')
+        r = subprocess.run([sys.executable, '-I', q or HR + '/.kit-ynoy/guscio.py', ev], capture_output=True, text=True, input='{}', cwd=PR,
+                           env=dict(ambiente(HR, PR, fonte), **altro))
+        return json.loads(r.stdout or '{}').get('hookSpecificOutput', {}).get('additionalContext', '')
+    t = rete(SPENTA, 'SessionStart', quale)
+    ok('chat nuova senza rete: parte dalla riserva del progetto, con guardia e regole', f'riserva del progetto, il Kit {ha}' in t and nega(HR, PR)
+       and os.path.isfile(f'{PR}/{REGOLE}') and pulito(PR), t)
+    ok('senza rete: al messaggio dopo tace', rete(SPENTA) == '')
+    pubblica(20)
+    t = rete(None)
+    ok('tornata la rete: prende il kit di oggi', 'Kit 20 acceso' in t and acceso(HR) == 20, t)
+    p20 = leggi(T + '/fonte/stabile.json')
+    p6 = json.dumps({'numero': 6, 'file': next(x for x in os.listdir(T + '/fonte') if x.startswith('kit-6-')), 'sha256': json.loads(leggi(T + '/fonte/prova.json'))['sha256']})
+    scrivi(T + '/fonte/stabile.json', p6)
+    ok('puntatore più vecchio (memoria della rete): resta il kit nuovo, in silenzio', rete(None) == '' and acceso(HR) == 20, acceso(HR))
+    scrivi(T + '/fonte/stabile.json', json.dumps(dict(json.loads(p6), indietro=True)))
+    t = rete(None)
+    ok('puntatore che dice «indietro»: torna al kit di prima', acceso(HR) == 6, (t, acceso(HR)))
+    scrivi(T + '/fonte/stabile.json', p20)
+    ok('HOME vuota: non scrive nella radice del computer e lo dice', 'KIT NON CARICATO' in rete(None, 'SessionStart', quale, HOME='') and not os.path.exists('/.kit-ynoy'))
+    HM, PM = T + '/hm', progetto('a-mano')
+    quale = riserva(PM)
+    r = subprocess.run([sys.executable, '-I', '.claude/kit/guscio.py', 'SessionStart'], capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=PM, env=ambiente(HM))
+    ok('lanciato a mano dalla chat, senza la cartella del progetto detta: regole e controlli arrivano', 'comparsi adesso' in r.stdout and nega(HM, PM)
+       and os.path.isfile(f'{PM}/{REGOLE}') and pulito(PM), r.stdout + r.stderr)
 
     # 14. il kit vero di questa casa: due pacchi uguali e prova lampo superata
     if os.path.isfile(RADICE + '/casa/elenco.txt'):
@@ -420,6 +607,19 @@ try:
         ok('passaggio: git pulito e molte copie in meno', pulito(V) and len(veri.split('\n')) < quanti_file - 80, (git(V, 'status', '-s').stdout, len(veri.split('\n')), quanti_file))
         ok('passaggio: resta ciò che è del progetto (controllo suo, file con righe sue, file dei lavori di notte)', 'solo-mio.py' in json.dumps(s)
            and 'tools/taglia-foto.py' in veri and 'tools/pulisci-scorte.py' in veri and 'CLAUDE.md' in veri, veri[:300])
+        ok('passaggio: riserva identica al pacco e riga per le chat dove i controlli non partono', os.path.getsize(V + '/.claude/kit/riserva.tgz') > 100_000
+           and 'guscio.py SessionStart' in leggi(V + '/CLAUDE.md') and leggi(V + '/CLAUDE.md').count('@docs/kit-progetto/REGOLE.md') == 1, leggi(V + '/CLAUDE.md')[:400])
+        segnale, diario = json.loads(leggi(V + '/.claude/kit-unico.json')), leggi(V + '/docs/ERRORI.md')
+        scrivi(V + '/.claude/kit-unico.json', json.dumps(dict(segnale, visti=dict(segnale['visti'], **{'.mcp.json': 'altra', 'docs/ERRORI.md': 'altra'}))))
+        scrivi(V + '/docs/ERRORI.md', diario.replace('## Lezioni ereditate', '## Lezioni ereditate\n- lezione vecchia', 1))
+        t, _ = guscio(HV, V, 'SessionStart')
+        r = passa('aggiorna')
+        t2, _ = guscio(HV, V, 'SessionStart')
+        ok('modelli del kit cambiati: l\'avvio lo dice, «aggiorna» rimette le lezioni e poi tace', '.mcp.json, docs/ERRORI.md' in t and r.returncode == 0
+           and 'sono cambiati i modelli' not in t2 and leggi(V + '/docs/ERRORI.md') == diario and json.loads(leggi(V + '/.claude/kit-unico.json')) == segnale,
+           (t[:300], r.stdout + r.stderr, t2[:200]))
+        git(V, 'reset', '-q')
+        git(V, 'checkout', '-q', '--', '.')
         kit_dopo = [h['command'] for gg in s['hooks'].values() for g in gg for h in g['hooks'] if '/hooks/' in h['command'] and '/solo-' not in h['command']]
         ok('passaggio: dei controlli del kit resta solo la guardia, identica a quella del kit unico', len(kit_dopo) == 1 and kit_dopo[0] in [h['command'] for g in tab(HV)['hooks']['PreToolUse'] for h in g['hooks']], kit_dopo)
         ok('passaggio: gli strumenti di sempre girano dal loro posto di sempre', os.path.islink(V + '/tools/lavoro.py')
@@ -435,6 +635,19 @@ try:
         ok('passaggio: un file di notte con righe del progetto è del progetto, non lo riscrivo', 'tools/archivio-messaggi.py' not in restano
            and 'tools/allineamenti.mjs' in restano and len(restano) < 25, restano)
         ok('passaggio: la guardia vera nega', nega(HV, V, 'git push ' + '--force'))
+        for f in ('tools/lavoro.py', 'docs/kit-progetto/INSTALLATO.txt'):     # un'unione con un ramo che aveva un kit normale
+            os.unlink(f'{V}/{f}')
+            scrivi(f'{V}/{f}', git(V, 'show', f'HEAD~1:{f}').stdout)
+            git(V, 'add', '-f', f)
+        git(V, 'commit', '-qm', 'unione')
+        t, _ = guscio(HV, V, 'SessionStart')
+        r = passa()
+        git(V, 'commit', '-qm', 'via le copie')
+        s2 = tab_di(V)
+        ok('copie del kit tornate con un\'unione: l\'avvio lo dice e il passaggio, rifatto, toglie solo quelle', 'Un\'unione ha rimesso' in t and r.returncode == 0
+           and os.path.islink(V + '/tools/lavoro.py') and s2 == s and pulito(V), (t, r.stdout + r.stderr, git(V, 'status', '-s').stdout[:200]))
+        git(V, 'reset', '-q', '--soft', 'HEAD~2')
+        guscio(HV, V)
         r = subprocess.run([sys.executable, '-I', 'tools/installa-kit.py'], capture_output=True, text=True, cwd=V)
         ok('dopo il passaggio l\'installatore di prima si rifiuta', r.returncode == 6 and pulito(V), r.stdout + r.stderr)
         scrivi(V + '/tools/pulisci-scorte.py', '# vecchio\n')

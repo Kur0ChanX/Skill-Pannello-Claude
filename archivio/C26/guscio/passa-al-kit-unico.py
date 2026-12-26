@@ -3,16 +3,21 @@
 
     python3 -I tools/passa-al-kit-unico.py --prova    dice cosa farebbe, non tocca niente
     python3 -I tools/passa-al-kit-unico.py            lo fa; il commit lo fa la chat (uno solo)
+    python3 -I tools/passa-al-kit-unico.py aggiorna   dopo: rinfresca la riserva e i modelli visti, quando il guscio lo chiede
 Tornare indietro: `git revert` di quel commit.
 
 Cosa cambia: via le copie del kit identiche a quelle installate; restano i file con righe del progetto (vincono loro) e quelli
 usati dai lavori automatici di .github/workflows; dalle impostazioni via i controlli del kit (li porta il kit unico), restano
-quelli del progetto; entrano `.claude/kit-unico.json` (il segnale) e tre righe che accendono il guscio e la guardia.
+quelli del progetto; entrano `.claude/kit-unico.json` (il segnale), `.claude/kit/riserva.tgz` (il pacco per quando la rete non
+va), una riga in CLAUDE.md e tre righe che accendono il guscio e la guardia.
 Uscite: 0 fatto (o si può fare) · 1 non si può, e dice perché · niente a metà: si controlla tutto prima di toccare."""
-import ast, hashlib, json, os, re, subprocess, sys, time
+import ast, hashlib, json, os, re, shutil, subprocess, sys, time
 
 SEGNALE, GUSCIO, INSTALLATO = '.claude/kit-unico.json', '.claude/kit/guscio.py', 'docs/kit-progetto/INSTALLATO.txt'
 IMPOSTAZIONI = '.claude/settings.json'
+RISERVA = '.claude/kit/riserva.tgz'
+RIGA = ('Se `docs/kit-progetto/REGOLE.md` manca (chat dei Projects o con più progetti): `python3 -I .claude/kit/guscio.py SessionStart </dev/null` '
+        'dalla cartella di questo progetto, poi leggila.')
 DEL_KIT = re.compile(r'\.claude/hooks/([\w-]+\.py)')
 
 
@@ -37,7 +42,7 @@ def fermo(perche):
 def rete():
     """Le righe del progetto: accendono il guscio dove le impostazioni dell'utente non lo hanno (o non lo hanno più)."""
     return {ev: {'type': 'command', 'timeout': t, 'command':
-                 f'grep -qs kit-ynoy/guscio.py "$HOME/.claude/settings.json" || python3 -I "$CLAUDE_PROJECT_DIR/{GUSCIO}" {ev} 2>/dev/null || true'}
+                 f'[ -f "$HOME/.kit-ynoy/guscio.py" ] && grep -qs kit-ynoy/guscio.py "$HOME/.claude/settings.json" || python3 -I "$CLAUDE_PROJECT_DIR/{GUSCIO}" {ev} 2>/dev/null || true'}
             for ev, t in (('SessionStart', 60), ('UserPromptSubmit', 30))}
 
 
@@ -72,11 +77,49 @@ def servono(kit, tracciati):
     return trovati
 
 
+def metti(p, testo):
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(testo)
+
+
+def scorte(corrente, segnale):
+    """Le cose che servono quando il contenitore unico non c'è: il pacco di riserva (una chat nuova senza rete parte da lì), la riga
+    di CLAUDE.md per le chat dove i controlli del progetto non partono, e i modelli visti oggi (il guscio avvisa quando cambiano)."""
+    shutil.copyfile(os.path.join(corrente, 'pacco.tgz'), RISERVA)
+    regole = leggi('CLAUDE.md')
+    if regole and RIGA not in regole:
+        capo = '@docs/kit-progetto/REGOLE.md\n'
+        metti('CLAUDE.md', regole.replace(capo, capo + RIGA + '\n', 1) if capo in regole else RIGA + '\n' + regole)
+    segnale['visti'] = json.loads(leggi(os.path.join(corrente, 'unico/propri.json')) or '{}')
+    metti(SEGNALE, json.dumps(segnale, ensure_ascii=False, indent=2) + '\n')
+    git('add', '-f', '--', RISERVA, SEGNALE, *(['CLAUDE.md'] if regole else []))
+
+
+def aggiorna():
+    """Nel progetto già passato: riserva e modelli di oggi, lezioni ereditate al loro posto."""
+    corrente = os.path.join(os.path.expanduser('~'), '.kit-ynoy', 'corrente')
+    if not os.path.exists(SEGNALE) or not os.path.isfile(os.path.join(corrente, 'pacco.tgz')):
+        fermo('qui il kit unico non è acceso')
+    diario, lezioni = leggi('docs/ERRORI.md'), leggi(os.path.join(corrente, 'unico/propri/docs/ERRORI.md'))
+    if diario and lezioni:
+        import importlib.util
+        m = importlib.util.spec_from_file_location('installa', os.path.join(corrente, 'tools/installa-kit.py'))
+        installa = importlib.util.module_from_spec(m)
+        m.loader.exec_module(installa)
+        if installa.con_ereditate(diario, lezioni) != diario:
+            metti('docs/ERRORI.md', installa.con_ereditate(diario, lezioni))
+            git('add', '--', 'docs/ERRORI.md')
+    scorte(corrente, json.loads(leggi(SEGNALE) or '{}'))
+    print('FATTO: riserva e modelli di oggi. Adesso un commit.')
+    return 0
+
+
 def main(prova):
     os.chdir(git('rev-parse', '--show-toplevel') or fermo('non sono in un progetto git'))
     if os.path.exists('casa/elenco.txt'):
         fermo('questa è la casa del kit: lavora coi suoi file')
-    if os.path.exists(SEGNALE):
+    gia = os.path.exists(SEGNALE)                    # già passato, ma un'unione ha rimesso delle copie: tolgo solo quelle
+    if gia and not git('ls-files', '--', INSTALLATO):
         fermo('il progetto usa già il kit unico')
     if git('status', '--porcelain'):
         fermo('ci sono modifiche non salvate: prima un commit')
@@ -116,11 +159,11 @@ def main(prova):
             tolti += len(g.get('hooks', [])) - len(resta)
             if resta:
                 ganci.setdefault(ev, []).append(dict(g, hooks=resta))
-    for ev, h in rete().items():
+    for ev, h in {} if gia else rete().items():
         ganci.setdefault(ev, []).insert(0, {'hooks': [h]})
     # la guardia sta anche qui, con lo stesso identico comando del kit unico: vale dal primo istante, e Claude Code
     # lancia una volta sola due comandi uguali
-    if not prova:
+    if not prova and not gia:
         for g in json.loads(leggi(os.path.join(casa, 'corrente/unico/impostazioni.json')))['hooks'].get('PreToolUse', []):
             if any('/guardia.py' in h['command'] for h in g['hooks']):
                 guardia = g
@@ -138,11 +181,13 @@ def main(prova):
         return 0
     if git('rm', '-q', '--', *via) is None:
         fermo('git non è riuscito a togliere le copie: niente è cambiato')
-    s['hooks'] = ganci
-    for p, d in ((IMPOSTAZIONI, s), (SEGNALE, {'dal': time.strftime('%d/%m/%Y'), 'restano': notte})):
-        with open(p, 'w', encoding='utf-8') as f:
-            f.write(json.dumps(d, ensure_ascii=False, indent=2) + '\n')
-    git('add', '--', IMPOSTAZIONI, SEGNALE)
+    segnale = json.loads(leggi(SEGNALE) or '{}')
+    notte = sorted(set(notte) | set(segnale.get('restano', [])))
+    if not gia:
+        s['hooks'] = ganci
+    metti(IMPOSTAZIONI, json.dumps(s, ensure_ascii=False, indent=2) + '\n')
+    git('add', '--', IMPOSTAZIONI)
+    scorte(os.path.join(casa, 'corrente'), dict(segnale, dal=segnale.get('dal') or time.strftime('%d/%m/%Y'), restano=notte))
     r = subprocess.run([sys.executable, '-I', os.path.join(casa, 'corrente', 'attiva.py'), 'evento', 'UserPromptSubmit', 'dopo', 'uguale'],
                        capture_output=True, text=True, env=dict(os.environ, CLAUDE_PROJECT_DIR=os.getcwd()))
     if r.returncode or not os.path.exists('docs/kit-progetto/REGOLE.md'):
@@ -153,4 +198,7 @@ def main(prova):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['aggiorna']:
+        os.chdir(git('rev-parse', '--show-toplevel') or fermo('non sono in un progetto git'))
+        sys.exit(aggiorna())
     sys.exit(main('--prova' in sys.argv[1:]))

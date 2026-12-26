@@ -22,6 +22,14 @@ UNICO = '"$HOME/.kit-ynoy/corrente/.claude/hooks/'
 SOLO_PRONTI = f'[ -f "$CLAUDE_PROJECT_DIR/{SEGNALE}" ] || exit 0; '
 # la guardia vale anche in una chat con più progetti (lì la cartella della chat è quella che li contiene)
 QUI_O_SOTTO = f'ls "$CLAUDE_PROJECT_DIR/{SEGNALE}" "$CLAUDE_PROJECT_DIR"/*/{SEGNALE} 2>/dev/null | grep -q . || exit 0; '
+# il passaggio può arrivare con un «git pull» a metà turno, dove il kit unico non c'è ancora: la guardia lo prende, sennò negherebbe tutto
+PRENDILO = '[ -e "$HOME/.kit-ynoy/corrente" ] || python3 -I "$CLAUDE_PROJECT_DIR/.claude/kit/guscio.py" UserPromptSubmit </dev/null >/dev/null 2>&1; '
+# file che ogni progetto tiene suoi: il pacco porta il modello, e il progetto viene avvisato quando cambia
+PROPRI = {'.mcp.json': '.mcp.json', 'CLAUDE.md': 'casa/modelli/CLAUDE.md.modello', 'docs/ERRORI.md': 'casa/modelli/docs/ERRORI.md',
+          '.github/workflows/pulisci-scorte.yml': 'casa/modelli/.github/workflows/pulisci-scorte.yml.modello'}
+# un «git checkout» o un'unione tolgono i collegamenti fino al messaggio dopo: tornano subito dopo il comando
+RIMETTI = {'matcher': 'Bash', 'hooks': [{'type': 'command', 'timeout': 20, 'command': SOLO_PRONTI + '[ ! -e "$CLAUDE_PROJECT_DIR/docs/kit-progetto/REGOLE.md" ] '
+           '|| exit 0; python3 -I "$HOME/.kit-ynoy/corrente/attiva.py" evento PostToolUse dopo uguale >/dev/null 2>&1 || true'}]}
 
 
 def leggi(p):
@@ -46,9 +54,10 @@ def impostazioni():
                     continue
                 if PROGETTO not in h['command']:
                     sys.exit(f'comando senza percorso del kit in {ev}: {h["command"][:120]}')
-                buoni.append(dict(h, command=(QUI_O_SOTTO if '/guardia.py"' in h['command'] else SOLO_PRONTI) + h['command'].replace(PROGETTO, UNICO)))
+                buoni.append(dict(h, command=(QUI_O_SOTTO + PRENDILO if '/guardia.py"' in h['command'] else SOLO_PRONTI) + h['command'].replace(PROGETTO, UNICO)))
             if buoni:
                 ganci.setdefault(ev, []).append(dict(g, hooks=buoni))
+    ganci.setdefault('PostToolUse', []).insert(0, RIMETTI)
     altre = {k: v for k, v in s.items() if k in ('autoCompactWindow', 'skillOverrides', 'deniedMcpServers')}
     return {'hooks': ganci, 'deny': s['permissions'].get('deny', []), 'altre': altre}
 
@@ -60,6 +69,9 @@ def pacco(numero):
     file[INSTALLATO] = ''.join(f'{h}  {h}  {p}\n' for h, p in righe).encode()
     file['attiva.py'] = leggi('casa/guscio/attiva.py')
     file['unico/guscio.py'] = leggi(GUSCIO)
+    propri = {p: leggi(m) for p, m in PROPRI.items() if os.path.isfile(os.path.join(RADICE, m))}
+    file.update({'unico/propri/' + p: b for p, b in propri.items()})
+    file['unico/propri.json'] = json.dumps({p: hashlib.sha256(b).hexdigest()[:16] for p, b in sorted(propri.items())}).encode()
     file['kit.json'] = json.dumps({'numero': numero}).encode()
     file['unico/collegamenti.json'] = json.dumps(sorted(collegati), ensure_ascii=False, indent=0).encode()
     file['unico/impostazioni.json'] = json.dumps(impostazioni(), ensure_ascii=False, indent=0).encode()
