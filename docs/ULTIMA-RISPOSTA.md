@@ -1,12 +1,20 @@
-# Ultima risposta di Claude (26/12/2026 16:30 ora italiana)
+# Ultima risposta di Claude (26/12/2026 16:59 ora italiana)
 
-Ho capito: via libera al kit unico su Pronti in Tavola. L'hai scritto qui, quindi la tua risposta alla chat PIT Main l'ho portata io: non devi riscriverla.
+Il Kit 136 è sempre fermo sulla B508. Nel frattempo:
 
-**Com'è messa PIT Main:** alle 16:30 era ferma. Sul kit non vedo ancora né un sì né un no: dalla mia chat vedo solo che ti chiede se pubblicare la riga per la chat dei clienti. Rispondile lì, il kit lo ricontrollo io.
+- **Chiusi 6 lavori già finiti**, rimasti segnati come aperti. Per ognuno ho controllato che la correzione ci sia davvero, quasi sempre nel kit pubblico.
+- **[Pagina «Il kit»](https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT) aggiornata:** dice che il 136 aspetta te e cosa porterà.
+- **La prova rossa del 136:** ho escluso altre due cause possibili. Quella vera non l'ho ancora trovata.
 
-───
-✅ FATTO: i punti segnalati da RVC
-| Punto | Causa | Adesso |
-|---|---|---|
-| **Memoria a fine turno** | alcuni controlli caricavano quasi tutto il registro della chat | misurati 37 controlli: 29 MB al massimo |
-| …
+⚠️ Da qui non riparto da solo: in questa chat le sveglie si salvano ma non partono. Riprendo quando mi scrivi.
+
+## Domande a Mario
+
+❓ DOMANDE
+**B508 · Cosa metto nel Kit 136?**
+1. **Tutto, anche il motivo delle prove rosse (consiglio).**
+2. **Tutto tranne quel pezzo.**
+
+📮 Altre domande aperte: B507, B506, B502, B488, B470, B463. Per leggerle scrivi «aperte».
+
+Faccio uscire il Kit 136 in tutti i progetti, compreso il pezzo che scrive il motivo delle prove rosse?
