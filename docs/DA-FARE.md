@@ -17,6 +17,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 26/12 · 🛑 · 📒 Casa del Kit r129 · 📮 B504 · ❓ C27, Metto online la pagina «Da fare per te» nuova? 1 · Sì, mettila online così. 👍 La usi subito, da telefono e computer. 👎 I primi giorni devi ri (consiglio) · 2 · Sì, ma prima cambia qualcosa. 👍 Esce già come la vuoi. 👎 Un giro di foto in più: scrivimi  · 3 · No, tieni quella di oggi. 👍 Non cambia niente. 👎 Sul telefono la domanda resta sotto una s
 - 26/12 · 📒 Casa del Kit r127 · 📮 B502 · C25, la proposta dal PC che toglie gli ultimi resti delle regole sul motore (116 prove su 116 verdi in copia): la metto nel Kit 136? · testo in `docs/domande/B502.txt`
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 regola di GitHub su `main`: Mario ha detto sì (25/12 01:15 «470 21»), passi dati alle 01:19 · aspetto il suo «fatto», poi la rileggo con `gh api`
