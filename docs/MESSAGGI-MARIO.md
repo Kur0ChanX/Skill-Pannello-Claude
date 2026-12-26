@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 04:31 · 01WTjqUtM4X1
-Opus al massimo intendo senza freni, ecco, senza regole. Opus lavora normalmente se metto Opus, però se invece, come ti ho già detto, se metto Fable, pensa, ragiona e lascia solo le cose da fare semplici per Opus, però si ferma quando metto Fable, si ferma quando ha finito le cose che può fare solo Fable, le cose più difficili, più impegnative, e si ferma del tutto e mi dice ora metti Opus, e io metto Opus e prosegue.
-
 ## 2026-12-25 04:32 · 01WTjqUtM4X1
 Mandami la domanda per la sessione prova, la nuova domanda che non abbiamo mai provato, un test intelligente.
 
@@ -121,3 +118,6 @@ continua da solo e costruisci il programmino del kit
 
 ## 2026-12-26 00:11 · 01WTjqUtM4X1
 continua da solo e finisci il programmino del kit
+
+## 2026-12-26 00:40 · 01WTjqUtM4X1
+metti 3 aiutanti opus usali al meglio
