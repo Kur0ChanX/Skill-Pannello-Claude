@@ -99,6 +99,10 @@ def controlla_file(m, radice):
     cartella = os.path.join(radice, 'tools')
     prove = {n: leggi(radice, 'tools/' + n) or '' for n in sorted(os.listdir(cartella))
              if n.startswith('test-') and n.endswith('.py')} if os.path.isdir(cartella) else {}
+    for n, t in prove.items():  # una scena (giro-momento-X.py) la prova test-giro-X.py, e con lei gli strumenti che la scena lancia
+        scena = n.replace('test-giro-', 'giro-momento-')
+        if scena != n and 'MOMENTI' in t and leggi(radice, 'tools/' + scena):
+            prove[n] = f'{t}\n{scena}\n' + leggi(radice, 'tools/' + scena)
     for nome in nomi:
         m.pezzo('file', nome)
         testo = leggi(radice, nome)

@@ -101,7 +101,10 @@ with tempfile.TemporaryDirectory() as tmp:
     d = os.path.join(tmp, 'rotto')
     progetto(d, regola=r'^kill', hook='import sys\nsys.stdin.read()\nraise ValueError("caduto")\n', **{
         'casa/elenco.txt': 'uguale  tools/uno.py\nuguale  tools/nuovo.py\nuguale  tools/perso.py\nuguale  tools/storto.py\nuguale  tools/test-uno.py\n'
-                           'uguale  tools/test-rossa.py\nuguale  tools/test-ballerina.py\n',
+                           'uguale  tools/test-rossa.py\nuguale  tools/test-ballerina.py\n'
+                           'uguale  tools/giro-momento-sola.py\nuguale  tools/giro-momento-vista.py\nuguale  tools/usato.py\nuguale  tools/test-giro-vista.py\n',
+        'tools/giro-momento-sola.py': 'print("scena senza prova")\n', 'tools/usato.py': 'print(1)\n',
+        'tools/giro-momento-vista.py': 'LANCIA = "tools/usato.py"\n', 'tools/test-giro-vista.py': 'MOMENTI = {"la vista": 1}\nMOMENTI["la vista"]\n',
         'tools/nuovo.py': 'print("nato ieri")\n', 'tools/storto.py': 'def (:\n',
         'tools/test-rossa.py': 'print("male"); raise SystemExit(1)\n',
         'tools/test-ballerina.py': 'import os,sys\nf=os.path.join(os.environ["HOME"],"visto")\nc=os.path.exists(f)\nopen(f,"w").close()\nprint("verde" if c else "FALLITA:\\nmancava il file")\nsys.exit(0 if c else 1)\n',
@@ -109,7 +112,7 @@ with tempfile.TemporaryDirectory() as tmp:
         'docs/DA-FARE.md': '- C1 cosa 👁 Lo vedi: chat\n- C2 altra 👁 Lo vedi: chat\n',
         'docs/ERRORI.md': '- **E1** con la prova\n- **E2** senza niente\n'})
     esce, t = gira(d, '--prove')
-    for cosa, forma in (('file senza prova = scoperto', r'⚫ Scoperti · file \(1\)\n- tools/nuovo\.py'), ('file sparito', r'tools/perso\.py → c\'è'),
+    for cosa, forma in (('file senza prova = scoperto', r'⚫ Scoperti · file \(2\)\n- tools/nuovo\.py\n- tools/giro-momento-sola\.py\n'), ('file sparito', r'tools/perso\.py → c\'è'),
                         ('file che non si legge', r'tools/storto\.py → si legge: SyntaxError'), ('prova rossa', r'test-rossa\.py → gira: rossa 3 volte: male'),
                         ('prova che cambia esito', r'test-ballerina\.py → gira: instabile: verde al tentativo 2 · la prima volta: FALLITA: mancava il file'),
                         ('hook caduto anche se «|| true» lo nasconde', r'uno-hook\.py · sempre → messaggi finti: normale: esce 1.*caduto'),
