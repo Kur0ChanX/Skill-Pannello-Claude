@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Prova di tools/uscita-kit.py (Mario 22/12/2026: uscite del kit a gruppi): un pezzo finito resta da parte, il gruppo esce
 # solo se chiesto e se porta una cosa utile, mai con un orologio, e un invio fallito si riprova. Repo finto.
+import json
 import os
 import subprocess
 import sys
@@ -110,6 +111,21 @@ with tempfile.TemporaryDirectory() as d:  # E98 (23/12): il sì c'era, l'ordine 
     controlla(p()[0] == 0 and p()[1].startswith('ESCE'), 'pronto: con «esci» esce', p()[1])
     scrivi(casa, 'tools/pubblica-kit.py', "print('attesa: sì non ancora nell\\'archivio')\nraise SystemExit(3)\n")
     controlla(p()[0] == 1 and 'attesa' in p()[1], 'pronto: sì in attesa = NON ESCE', p()[1])
+    # C29 (26/12): il rosso di là si legge, e vale solo per l'ultima copia mandata
+    def e(*a):
+        r = subprocess.run([sys.executable, '-I', qui, 'esito', *a, la], cwd=casa, capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+    def scrive_il_robot(**k):
+        scrivi(la, 'casa/esito.json', json.dumps(k))
+        g(la, 'add', '-A'), g(la, 'commit', '-q', '-m', 'Esito')
+    controlla(e()[0] == 3 and 'IN CORSO' in e()[1], 'esito: il robot non ha ancora scritto', e()[1])
+    scrive_il_robot(esito='rosso', commit=g(la, 'rev-parse', 'HEAD'), motivo='ROSSA test-x.py · esce 1 · FALLITA: il bordo ', giro='https://x')
+    controlla(e()[0] == 1 and e()[1].startswith('ROSSO: ROSSA test-x.py · esce 1 · FALLITA: il bordo · copia di '), 'esito: rosso col perché', e()[1])
+    g(la, 'commit', '-q', '--allow-empty', '-m', 'File del kit\n\nDalla casa ' + g(casa, 'rev-parse', 'HEAD'))
+    controlla(e('--aspetta', '0')[0] == 3, 'esito: il rosso di una copia vecchia non vale più', e()[1])
+    scrive_il_robot(esito='verde', numero=8, commit=g(la, 'rev-parse', 'HEAD'), giro='https://x')
+    controlla(e()[0] == 0 and e()[1].startswith('USCITO: Kit 8 · '), 'esito: uscito', e()[1])
     controlla(p(os.path.join(d, 'niente'))[0] == 1 and 'NON SO' in p(os.path.join(d, 'niente'))[1], 'pronto: di là non risponde')
 
 print('Uscite del kit: ' + ('TUTTO VERDE' if not rossi else f'{rossi} ROSSI'))

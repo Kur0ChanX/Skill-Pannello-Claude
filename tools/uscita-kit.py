@@ -10,15 +10,19 @@ cosa utile a chi usa il kit, detta con `--utile`. Mai un orologio. I ritocchi pi
   python3 -I tools/uscita-kit.py stato                                          cosa è da parte
   python3 -I tools/uscita-kit.py pronto                                         dopo il commit e prima del push: esce davvero? (E98)
       Fa da solo le tre domande del robot: ultima copia mandata, sì di Mario, uscita chiesta. 0 = «ESCE» · 1 = «NON ESCE: perché»
+  python3 -I tools/uscita-kit.py esito [--aspetta MINUTI]                       dopo il push: di là è uscito? (C29)
+      Legge ciò che ha scritto il robot di là: 0 «USCITO: Kit N» · 1 «ROSSO: perché» · 3 «IN CORSO». Con --aspetta riguarda ogni 20 s
   python3 -I tools/uscita-kit.py decidi --da COMMIT     per il robot (.github/workflows/manda-kit.yml): COMMIT = ultima copia
       mandata. Uscita 0 «esce: …» · 3 «da parte: …» · 1 «ferma: …». Conta solo le righe scritte, mai l'orologio.
 Il file è proposte/uscite.txt e non viaggia. Prova: python3 -I tools/test-uscita-kit.py"""
 import datetime
+import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
 
 FILE = 'proposte/uscite.txt'
 PUBBLICO, RAMO = 'https://github.com/Kur0ChanX/kit-ynoy', 'claude/kit-ramo-definitivo'
@@ -94,6 +98,27 @@ def pronto(pubblico):
         f'NON ESCE: il sì c\'è, l\'uscita no ({detto}): `aggiungi`, poi `esci --utile` · {di_la}', 1)
 
 
+def esito(pubblico):
+    """C29 (26/12): il Kit 136 era rosso di là da 20 minuti e qui si aspettava solo il numero. L'esito vale se nessuna copia nostra
+    è arrivata dopo il suo `commit`. → (riga, uscita)"""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as la:
+        if git('clone', '-q', '--bare', '--depth', '50', '-b', RAMO, pubblico, la)[0]:
+            return 'NON SO: il repo pubblico non risponde, riprova', 1
+        copia = git('-C', la, 'log', '-1', '--format=%H', '--grep=^Dalla casa [0-9a-f]\\{40\\}$')[1].strip()
+        da = re.search(r'(?m)^Dalla casa ([0-9a-f]{40})$', git('-C', la, 'log', '-1', '--format=%B', copia)[1]) if copia else None
+        try:
+            e = json.loads(git('-C', la, 'show', f'{RAMO}:casa/esito.json')[1])
+        except ValueError:
+            e = {}
+        vale = bool(copia and e.get('commit')) and git('-C', la, 'merge-base', '--is-ancestor', copia, str(e['commit']))[0] == 0
+    di_chi = f'copia di {da[1][:7]}' if da else 'nessuna copia nostra'
+    if not vale:
+        return f'IN CORSO: il robot di là non ha ancora scritto l\'esito · {di_chi}', 3
+    if e.get('esito') == 'verde':
+        return f'USCITO: Kit {e.get("numero")} · {di_chi}', 0
+    return f'ROSSO: {str(e.get("motivo")).strip()} · {di_chi} · {e.get("giro")}', 1
+
+
 def scrivi_riga(testo, sezione, riga):
     """La riga in testa alla sezione."""
     assert testo.count(f'\n{sezione}\n') == 1, f'{FILE}: manca «{sezione}»'
@@ -107,6 +132,15 @@ def main(argv):
         return uscita
     if argv[:1] == ['pronto'] and len(argv) <= 2:
         detto, uscita = pronto(argv[1] if len(argv) == 2 else PUBBLICO)
+        print(detto)
+        return uscita
+    if argv[:1] == ['esito'] and (len(argv) <= 2 or argv[1] == '--aspetta' and len(argv) <= 4 and argv[2].isdigit()):
+        aspetta = argv[1:2] == ['--aspetta'] and len(argv) > 2
+        dove, fine = (argv[3:] if aspetta else argv[1:]) or [PUBBLICO], time.monotonic() + (60 * int(argv[2]) if aspetta else 0)
+        detto, uscita = esito(dove[0])
+        while (uscita == 3 or detto.startswith('NON SO')) and time.monotonic() < fine:
+            time.sleep(20)
+            detto, uscita = esito(dove[0])
         print(detto)
         return uscita
     testo, t = leggi(), adesso()

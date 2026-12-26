@@ -388,7 +388,9 @@ def main():
     if impronta:
         strumento(os.path.dirname(cartella), "prove", impronta, str(len(prove)), str(len(prove) - len(esiti) + len(rosse)))
     for nome, e in rosse:
-        print(f"ROSSA {nome} · {e['perche']}")
+        # C29 (26/12): il robot che pubblica il kit manda alla casa solo questa riga: ci va anche il perché
+        detta = next((r.strip() for r in e["coda"] if r.strip().startswith(("FALLITA", "ROSSA"))), "")
+        print(f"ROSSA {nome} · {e['perche']}" + (f" · {detta[:240]}" if detta else ""))
         for riga in e["coda"]:
             print("    " + riga)
     for r in sorted({r for e in esiti.values() if not e["rossa"] for r in e["avvisi"]}):

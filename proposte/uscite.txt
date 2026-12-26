@@ -2,6 +2,7 @@
 Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 
 ## Da parte
+- 26/12/2026 16:40 · Quando una prova è rossa si legge subito perché, anche da fuori
 - 26/12/2026 16:27 · Se il kit di un progetto aspetta il tuo sì, la chat te lo ridice ogni giorno finché non rispondi: niente più progetti fermi in silenzio
 - 26/12/2026 16:25 · Se il pannello Sessioni è rimasto in un progetto o nello script d'avvio di un ambiente, la chat se ne accorge e lo toglie, o ti dice come
 - 26/12/2026 16:22 · Anche in una chat senza titolo recente i controlli di fine turno restano leggeri: 29 MB invece di 223
