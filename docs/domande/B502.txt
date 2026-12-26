@@ -1,7 +1,7 @@
 ❓ DOMANDE
 DOMANDA B502 · Togliamo gli ultimi resti delle regole vecchie sul motore?
-📌 Di cosa parliamo: dalla chat del tuo PC hai detto che restava «rumore» su regole già tolte. Ho provato in una copia la correzione arrivata da lì: 116 prove su 116 verdi. Le chat non ti danno più consigli né scelte sul motore, un «2» da solo non accende più Fable per sbaglio, e gli aiutanti sono sempre Opus. Cambia anche una frase della guardia (il controllo che blocca i comandi pericolosi), senza togliere nessun divieto.
+📌 Di cosa parliamo: dalla chat del tuo PC hai detto che restava «rumore» su regole già tolte. Ho provato in una copia la correzione arrivata da lì: 116 prove su 116 verdi. Le chat non ti danno più consigli né scelte sul motore, un «2» da solo non accende più Fable per sbaglio, e gli aiutanti sono sempre Opus. Tocca anche due cose bloccate 🔒, e per quelle serve il tuo sì: nella Compattazione Ynoy sparisce «scrivi /compact prima di cambiare motore»; nella guardia (il controllo che blocca i comandi pericolosi) cambia una frase, nessun divieto tolto.
 1 · Sì, nel Kit 136, subito dopo il 135. 👍 Sparisce il rumore e il 135, già provato, non cambia. 👎 Un'uscita in più; per la guardia ogni progetto ti chiederà un sì
-2 · Sì, ma senza la frase della guardia. 👍 Nessun sì in più nei progetti. 👎 Resta una frase vecchia, che si legge quasi mai
+2 · Sì, compresa la riga della Compattazione, ma senza la frase della guardia. 👍 Nessun sì in più nei progetti. 👎 Resta una frase vecchia, che si legge quasi mai
 3 · No, resta com'è
 💡 Consiglio: la 2, perché quella frase non cambia cosa fa la guardia e non vale un sì in ogni progetto. La correggo la prossima volta che la guardia cambia davvero.
