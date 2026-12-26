@@ -137,7 +137,7 @@ controlla("SVEGLIA (send_later, delay_minutes 1): «da solo, piano:" in out and 
           and "📒" not in out.split("Aspettano te")[0] and "DOMANDA B5" not in out,
           "domanda nuova con una voce libera nel piano: prima il lavoro, titolo verde e sveglia", out + err)
 controlla("--cercato" not in out and "richieste.py riga … aspetta" in out, "… e se quella voce non si può fare dice come scriverlo nel piano", out + err)
-open(PIANO, "w", encoding="utf-8").write("2026-12-13 09:10 · 01AAAAAAAAAA · 1/1 · aspetta · «scegli il colore» · B9\n")
+open(PIANO, "w", encoding="utf-8").write("2026-12-13 09:10 · 01AAAAAAAAAA · 1/1 · aspetta · «scegli il colore» · B5\n")
 salva()
 # C24-zj (prova di Mario in RVC, 24/12 13:59): qui diceva insieme «metti la sveglia» e «ecco le domande intere», e dopo il messaggio lo Stop faceva
 # scrivere a Mario «Niente sveglia… Cercato… LAVORO FINITO». Adesso prima del messaggio una cosa sola: c'è altro lavoro? La risposta va al programma
