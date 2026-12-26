@@ -1,0 +1,3 @@
+RIFIUTATO (26/12/2026, un solo tentativo). Testo esatto del rifiuto:
+
+PreToolUse:Bash hook error: Guardia: «[skip ci]» nel messaggio del commit (F04): non serve (i workflow su push hanno già i percorsi, un commit di soli documenti non fa partire niente) e fa danno (nello squash GitHub lo incolla e main non pubblica, E132). Rifai il commit senza «[skip ci]».
