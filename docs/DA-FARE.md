@@ -17,7 +17,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 26/12 · 📒 Casa del Kit r130 · 📮 B505 · 👉 C26, il kit in un posto solo: in PIT Main mettere la modalità su «Auto» e scrivere «sì, accendi il kit unico» (è ferma su un permesso per ogni passo)
+- 26/12 · 📒 Casa del Kit r131 · 📮 B507 · 👉 C29, dal computer: togliere il pezzo «Pannello Sessioni» dallo script d'avvio dell'ambiente di RVC (menu dell'ambiente → Edit → Setup script)
 - 26/12 · 📒 Casa del Kit r130 · 📮 B506 · 👉 C20, sul portatile: chiudere e riaprire Claude e dire se la colonna «Sessioni» è sparita
 - 26/12 · 📒 Casa del Kit r127 · 📮 B502 · C25, la proposta dal PC che toglie gli ultimi resti delle regole sul motore (116 prove su 116 verdi in copia): la metto nel Kit 136? · testo in `docs/domande/B502.txt`
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
