@@ -61,3 +61,4 @@ tools/test-prove-nel-finto.py
 tools/pagina-kit.py
 tools/test-pagina-kit.py
 tools/test-guscio.py
+tools/test-memoria-controlli.py

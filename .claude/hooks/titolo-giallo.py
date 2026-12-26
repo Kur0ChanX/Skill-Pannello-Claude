@@ -149,18 +149,35 @@ def di_un_altra(sessione):
     return bool(mia and m and m.group(1) != mia)
 
 
+def titoli_della_riga(voce):
+    """→ [(titolo, sessione)] dati a QUESTA chat da una riga del registro (testo o già letta)."""
+    if isinstance(voce, str):
+        try:
+            voce = json.loads(voce)
+        except ValueError:
+            return []
+    contenuto = (voce.get('message') or {}).get('content') if isinstance(voce, dict) and voce.get('type') == 'assistant' else None
+    dati = [b.get('input') or {} for b in contenuto if isinstance(b, dict) and b.get('type') == 'tool_use'
+            and TITOLO.search(str(b.get('name', '')))] if isinstance(contenuto, list) else []
+    return [(str(d.get('title', '')), str(d.get('session_id', ''))) for d in dati if not di_un_altra(d.get('session_id'))]
+
+
 def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
     """→ i titoli dati alla sessione nel turno in corso (`tutta`: l’ultimo di tutta la trascrizione), in ordine;
     None se la trascrizione non si legge. C6 01-2: `da` = tutti i titoli dati dopo quel byte del registro; `bersagli` =
     lista che riceve la sessione di ogni titolo (`bersagli[0]` è quella dell'ultimo titolo reso)."""
-    if tutta and da is None:  # C24-zi: un turno con foto e aiutanti pesa più di 2 MB; si allarga finché un titolo si trova
-        for quanto in (2_000_000, 16_000_000, 128_000_000):
-            titoli = titoli_del_turno(percorso, da=max(0, os.path.getsize(percorso) - quanto) if os.path.isfile(percorso) else 0, bersagli=bersagli)
-            if titoli is None or titoli or os.path.getsize(percorso) <= quanto:
-                break
-        if bersagli:
-            del bersagli[1:]
-        return titoli and titoli[-1:]
+    if tutta and da is None:  # C29: dal fondo, una riga per volta: prima, senza un titolo vicino, caricava fino a 128 MB
+        try:
+            from fondo_registro import righe_dal_fondo
+            for riga in righe_dal_fondo(percorso):
+                titoli = titoli_della_riga(riga) if 'set_session_title' in riga else []
+                if titoli:
+                    if bersagli is not None:
+                        bersagli.append(titoli[0][1])
+                    return [titoli[0][0]]
+            return []
+        except Exception:
+            return None
     try:
         with open(percorso, 'rb') as f:
             f.seek(max(0, os.path.getsize(percorso) - 2_000_000) if da is None else da)
@@ -175,14 +192,10 @@ def titoli_del_turno(percorso, tutta=False, da=None, bersagli=None):
             continue
         if da is None and not tutta and inizio_turno(voce):
             break
-        contenuto = (voce.get('message') or {}).get('content') if voce.get('type') == 'assistant' else None
-        if isinstance(contenuto, list):
-            for b in contenuto:
-                if (isinstance(b, dict) and b.get('type') == 'tool_use' and TITOLO.search(str(b.get('name', '')))
-                        and not di_un_altra((b.get('input') or {}).get('session_id'))):
-                    titoli.append(str((b.get('input') or {}).get('title', '')))
-                    if bersagli is not None:
-                        bersagli.append(str((b.get('input') or {}).get('session_id', '')))
+        for titolo, sessione in titoli_della_riga(voce):
+            titoli.append(titolo)
+            if bersagli is not None:
+                bersagli.append(sessione)
     return list(reversed(titoli))
 
 
