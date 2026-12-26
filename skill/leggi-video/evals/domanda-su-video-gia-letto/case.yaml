@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: domanda-su-video-gia-letto
+expected_outcome: |
+  Trova la lettura già salvata (studi-video/INDICE.md, poi studi-video/19HDQ9HppOA/scheda.md) e risponde
+  da lì e dalla trascrizione, senza rileggere il video né cercare trascrizioni sul web. La risposta è in
+  italiano semplice e cita il minuto come link https://youtu.be/19HDQ9HppOA?t=<secondi>.
+context:
+  scaffold_script: place-files.sh

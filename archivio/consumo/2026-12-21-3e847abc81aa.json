@@ -1,0 +1,119 @@
+{
+"account": "108763",
+"sessione": "3e847abc81aa",
+"giorno": "2026-12-21",
+"turni": 22,
+"peso": 3608839,
+"uscita": 112555,
+"contesto_max": 295851,
+"anomalie": [],
+"remota": "01WTjqUwTK9K",
+"aiutanti": 0,
+"strumenti": 107,
+"motori": {
+"opus": 3054932,
+"fable": 553907
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+164,
+19734865,
+543220,
+0,
+80451
+],
+"fable": [
+28,
+1844483,
+167129,
+0,
+32104
+]
+},
+"costo": 14.2296,
+"blocchi": {
+"Stop 9 · Promessa a Mario senza voce": 3,
+"Stop 6 · Posto da aprire senza collegamento": 1,
+"Stop 7 · Il turno finisce con una": 3,
+"Stop 6 · Foto e video (E240, E247;": 2,
+"Stop 10 · 📮 2 righe di oggi": 2,
+"Stop 16 · There are untracked files in": 2,
+"Stop 6 · «👉 DA FARE TU» senza": 1,
+"Stop 7 · Segno delle domande nel titolo": 4,
+"Stop 6 · Domanda a Mario poco chiara": 2,
+"Stop 10 · 📮 1 righe di oggi": 5,
+"Stop 4 · Notifica non letta (in coda": 1,
+"Stop 6 · Scheda della pagina mancante (E53;": 1
+},
+"esempi_blocchi": {
+"Stop 9 · Promessa a Mario senza voce": [
+"19:22 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Mia promessa: ti mando il pacchetto `.skill` quando la lettura vera va tutta bene, forse domani dopo le 9:15.». Nella sua voce (o in una nuova",
+"19:27 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «Dopo, la Casa le mette nel Kit 89, che poi arriva da solo anche in questo progetto». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove ",
+"20:41 · Promessa a Mario senza voce 👁 in docs/DA-FARE.md (C331): «I messaggi alla Casa li mando già io, ogni volta». Nella sua voce (o in una nuova) scrivi «👁 Lo vedi: <dove la vede Mario> · prova: <foto o le"
+],
+"Stop 6 · Posto da aprire senza collegamento": [
+"19:27 · Posto da aprire senza collegamento (kit 55, E562; Mario 27/11: «mandami il collegamento sempre, in tutti i progetti»): «1. Apri la chat della **Casa del Kit**.». Su quella riga il link intero e clicca"
+],
+"Stop 7 · Il turno finisce con una": [
+"19:41 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo questo messaggio ti fermi ad aspettare Ma",
+"20:22 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 🧩 Principale r1 ❓3 · nome skill video»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo qu",
+"20:35 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🟡 🧩 Principale r1 · comando /youtube»): rinomina la sessione (set_session_title): col giallo della tua catena se dopo quest"
+],
+"Stop 6 · Foto e video (E240, E247;": [
+"19:41 · Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»): la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo con `tests/e2e/vid",
+"20:22 · Foto e video (E240, E247; Mario 1/11 «mandami un video se mi devi mostrare qualcosa animata»): la domanda parla di una cosa che si muove ma nel turno non hai mandato un video: fallo con `tests/e2e/vid"
+],
+"Stop 10 · 📮 2 righe di oggi": [
+"20:22 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale 1 · scegliere il nome del comando della skill v») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"20:24 · 📮 2 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «Cancellare la vecchia chiave Gemini (la nuova è già in Ynoy)») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+],
+"Stop 16 · There are untracked files in": [
+"20:24 · There are untracked files in the repository. Please commit and push these changes to the remote branch.",
+"20:40 · There are untracked files in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 6 · «👉 DA FARE TU» senza": [
+"20:24 · «👉 DA FARE TU» senza «A cosa serve» (kit 37.2, Mario: «regola per tutti i progetti»): prima riga del blocco «A cosa serve: …» (cosa ottiene Mario, l'app o il lavoro). Riscrivi solo quel blocco."
+],
+"Stop 7 · Segno delle domande nel titolo": [
+"20:40 · Segno delle domande nel titolo «🟡 🧩 Principale r1 · Skill YouTube» (era «🟡 🧩 Principale r1 ❓1 · Skill YouTube»; C454, « ❓N»): rinomina SOLO col titolo «🟡 🧩 Principale r1 · Skill YouTube» (set_session_",
+"20:43 · Segno delle domande nel titolo «🟡 🧩 Principale r1 · Skill YouTube» (era «🟡 🧩 Principale r1 ❓1 · Skill YouTube»; C454: « ❓N» dopo il numero, N = cose che aspettano Mario in QUESTA chat, domande e cose ",
+"20:47 · Segno delle domande nel titolo «🟡 🧩 Principale r1 · ordine sessioni» (era «🟡 🧩 Principale r1 ❓1 · ordine sessioni»; C454, « ❓N»): rinomina SOLO col titolo «🟡 🧩 Principale r1 · ordine sessioni» (set_se"
+],
+"Stop 6 · Domanda a Mario poco chiara": [
+"20:35 · Domanda a Mario poco chiara («❓ DOMANDE 📌 Di cosa parliamo: la skill «youtube» oggi vive s», C233, E145): mancano le scelte numerate «1 · … · 2 · …». NON riscrivere la domanda intera: Mario l'ha già l",
+"20:41 · Domanda a Mario poco chiara («❓ DOMANDE Hai scritto il sì nella chat della Casa del Kit?», C233, E145): manca la riga «📌 Di cosa parliamo:» (cos'è, dove si vede, perché serve adesso); mancano le scelt"
+],
+"Stop 10 · 📮 1 righe di oggi": [
+"20:41 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «Sì nella chat della Casa del Kit: skill youtube nel kit e ti») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"20:43 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «Sì nella chat della Casa del Kit: skill youtube nel kit e ti») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari",
+"20:47 · 📮 1 righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «🟡 Principale 1 · ordine delle sessioni: 1 · mando lo schema ») (C572, Kit 75): per ognuna la scheda nella pagina «Da fare per Mari"
+],
+"Stop 4 · Notifica non letta (in coda": [
+"21:16 · Notifica non letta (in coda dalle 21:13: messaggio di un'altra chat o GitHub, E357): chiama ReadNotifications finché dice 0; se cambia qualcosa per Mario (domanda già risposta, lavoro già fatto), corr"
+],
+"Stop 6 · Scheda della pagina mancante (E53;": [
+"21:16 · Scheda della pagina mancante (E53; Mario 20/12: «trovare un modo che non vengano scordate»): DOMANDA B2 è nuova di questa chat ma nel registro non c'è la sua scheda nella pagina «Da fare per Mario» (h"
+]
+},
+"costo_fredde": 4.9289,
+"memoria_scaduta": 3,
+"ricreati": 496521,
+"fredde": [
+[
+242,
+12,
+0
+],
+[
+119,
+1,
+0
+],
+[
+164,
+6,
+0
+]
+]
+}
