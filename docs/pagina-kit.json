@@ -10,24 +10,6 @@
  },
  "aspetta": [
   {
-   "t": "Scegli se ogni aggiunta si deve poter togliere in un colpo",
-   "r": "Domanda B509, un numero.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Così un plugin o un'impostazione che non ti piace sparisce subito, da un posto solo."
-    ],
-    [
-     "Come si fa",
-     "Scrivi 1, 2 o 3 nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG). Consiglio la 1."
-    ]
-   ],
-   "voci": [
-    "B509"
-   ]
-  },
-  {
    "t": "Guarda se il pannello è sparito",
    "r": "Dopo il tuo sì in RVC. Domanda B506.",
    "s": "te",
@@ -1157,6 +1139,11 @@
      "La grafica si misura",
      "Allineamenti col righello di un programma, non a occhio.",
      "la legge Claude"
+    ],
+    [
+     "Ogni aggiunta si toglie in un colpo",
+     "Un plugin che non ti piace sparisce subito, da un posto solo.",
+     "la legge Claude"
     ]
    ]
   },
@@ -1364,5 +1351,5 @@
    "Ti preparo i passi"
   ]
  ],
- "regole_viste": "ae7adf5d7e"
+ "regole_viste": "3380fccbc0"
 }
