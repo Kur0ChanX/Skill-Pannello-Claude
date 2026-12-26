@@ -112,6 +112,8 @@ def esito(pubblico):
             e = {}
         vale = bool(copia and e.get('commit')) and git('-C', la, 'merge-base', '--is-ancestor', copia, str(e['commit']))[0] == 0
     di_chi = f'copia di {da[1][:7]}' if da else 'nessuna copia nostra'
+    if da and decidi(da[1])[1] == 0:  # un'uscita chiesta dopo quella copia: l'esito che c'è di là è di prima
+        return f'IN CORSO: la copia nuova è ancora per strada (push fatto?) · di là c\'è la {di_chi}', 3
     if not vale:
         return f'IN CORSO: il robot di là non ha ancora scritto l\'esito · {di_chi}', 3
     if e.get('esito') == 'verde':

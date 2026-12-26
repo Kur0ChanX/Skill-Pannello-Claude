@@ -119,10 +119,18 @@ with tempfile.TemporaryDirectory() as d:  # E98 (23/12): il sì c'era, l'ordine 
     def scrive_il_robot(**k):
         scrivi(la, 'casa/esito.json', json.dumps(k))
         g(la, 'add', '-A'), g(la, 'commit', '-q', '-m', 'Esito')
+
+    def copia_di_la():
+        g(casa, 'add', '-A'), g(casa, 'commit', '-q', '-m', 'uscita')
+        g(la, 'commit', '-q', '--allow-empty', '-m', 'File del kit\n\nDalla casa ' + g(casa, 'rev-parse', 'HEAD'))
+    copia_di_la()
     controlla(e()[0] == 3 and 'IN CORSO' in e()[1], 'esito: il robot non ha ancora scritto', e()[1])
     scrive_il_robot(esito='rosso', commit=g(la, 'rev-parse', 'HEAD'), motivo='ROSSA test-x.py · esce 1 · FALLITA: il bordo ', giro='https://x')
     controlla(e()[0] == 1 and e()[1].startswith('ROSSO: ROSSA test-x.py · esce 1 · FALLITA: il bordo · copia di '), 'esito: rosso col perché', e()[1])
-    g(la, 'commit', '-q', '--allow-empty', '-m', 'File del kit\n\nDalla casa ' + g(casa, 'rev-parse', 'HEAD'))
+    # 26/12 19:10: push appena fatto, copia nuova ancora per strada: il rosso di prima non è l'esito di questa uscita
+    scrivi(casa, 'proposte/uscite.txt', vuoto + '- 23/12/2026 12:00 · UTILE: riprova · cosa\n- 23/12/2026 11:00 · UTILE: serve · cosa\n')
+    controlla(e()[0] == 3 and 'per strada' in e()[1], "esito: uscita chiesta e non ancora arrivata di là = IN CORSO", e()[1])
+    copia_di_la()
     controlla(e('--aspetta', '0')[0] == 3, 'esito: il rosso di una copia vecchia non vale più', e()[1])
     scrive_il_robot(esito='verde', numero=8, commit=g(la, 'rev-parse', 'HEAD'), giro='https://x')
     controlla(e()[0] == 0 and e()[1].startswith('USCITO: Kit 8 · '), 'esito: uscito', e()[1])
