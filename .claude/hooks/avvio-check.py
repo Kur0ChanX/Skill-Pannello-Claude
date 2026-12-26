@@ -487,21 +487,39 @@ def mod_in_prova(dati):
             "turno carica la skill `plugin-authoring` (strumento Skill, nient'altro): a fine turno si accendono. Non ricopiarle.")
 
 
-def via_pannello(casa=None):
+def via_pannello(casa=None, progetto=None):
     """Mario 25/12/2026 «474 toglilo tutto dal kit»: il pannello Sessioni non c'è più. La copia messa dal kit di prima, o dallo
     script d'avvio di un ambiente, in `~/.claude/skills/sessioni` si toglie da sola, in silenzio: solo nel cloud e solo se è
     davvero lui (il nome nel manifesto e dentro solo le sue cartelle; un collegamento o un file in più: non si tocca).
-    Il motore legge quella cartella solo quando parte: la colonna sparisce dal riavvio dopo."""
+    Il motore legge quella cartella solo quando parte: la colonna sparisce dal riavvio dopo.
+    C29 (Mario 26/12 16:05, «vede ancora il pannello»): le due copie che da qui non si tolgono si dicono: quella salvata nel
+    progetto (la toglie la chat) e quella che lo script d'avvio rimette in ogni chat nuova (la toglie solo Mario); quella
+    dello script si riconosce perché non ha `pubblicata.json`, che scriveva solo il kit di prima."""
     if os.environ.get("CLAUDE_CODE_REMOTE") != "true":
         return ""
     import shutil
+    dire = []
+    nel_progetto = os.path.join(progetto or CWD or os.getcwd(), ".claude", "skills", "sessioni", ".claude-plugin", "plugin.json")
+    try:
+        with open(nel_progetto, encoding="utf-8") as f:
+            if json.load(f).get("name") == "sessioni":
+                dire.append("PANNELLO SESSIONI NEL PROGETTO: Mario lo vuole via da ovunque (26/12). Toglilo adesso: "
+                            "`git rm -r -q .claude/skills/sessioni`, poi commit e push.")
+    except (OSError, ValueError, AttributeError):
+        pass
     conf = os.path.join(casa or os.path.expanduser("~"), ".claude")
     copia = os.path.join(conf, "skills", "sessioni")
     try:
         with open(os.path.join(copia, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
             suo = json.load(f).get("name") == "sessioni"
         if suo and not os.path.islink(copia) and set(os.listdir(copia)) <= {".claude-plugin", "hooks", "types", "pubblicata.json"}:
+            dallo_script = not os.path.exists(os.path.join(copia, "pubblicata.json"))
             shutil.rmtree(copia)
+            if dallo_script:
+                dire.append("PANNELLO SESSIONI RIMESSO DALLO SCRIPT D'AVVIO di questo ambiente: qui l'ho tolto, ma torna in ogni "
+                            "chat nuova finché Mario non cambia lo script. Se non c'è già in «Aspetta Mario», chiediglielo coi "
+                            "passi: menu dell'ambiente nella barra del titolo della chat → Edit → Setup script → cancellare da "
+                            "«# ── Pannello «Sessioni»» a «# ── Pannello «Sessioni» · fine ──» → salvare.")
     except (OSError, ValueError, AttributeError):
         pass
     for segno in (".pannello-vecchio-dal", ".riquadro-sessioni-tentativo", ".riquadro-sessioni-controllo"):
@@ -509,7 +527,7 @@ def via_pannello(casa=None):
             os.remove(os.path.join(conf, segno))
         except OSError:
             pass
-    return ""
+    return "\n".join(dire)
 
 FILE_MSG = {"principale": "docs/ULTIMO-MESSAGGIO.md", "parallela": "docs/ULTIMO-MESSAGGIO-PARALLELA.md"}
 

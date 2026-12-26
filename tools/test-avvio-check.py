@@ -904,6 +904,22 @@ for caso, remoto, nome, in_piu, collegata, resta in (
 with tempfile.TemporaryDirectory() as casa:
     os.environ["CLAUDE_CODE_REMOTE"] = "true"
     controlla(pv.via_pannello(casa) == "" and not os.listdir(casa), "B474: niente pannello → silenzio, niente di nuovo sul disco")
+# C29 (Mario 26/12 16:05): le copie che da qui non si tolgono si dicono: quella dello script d'avvio e quella nel progetto
+for caso, remoto, dove, nome, attesa in (
+        ("copia dello script d'avvio → via, e lo dice", "true", "casa", "sessioni", "SCRIPT D'AVVIO"),
+        ("copia nel progetto → la dice e non la tocca", "true", "progetto", "sessioni", "git rm -r -q .claude/skills/sessioni"),
+        ("nel progetto un'altra mod → muto", "true", "progetto", "altro", ""),
+        ("fuori dal cloud → muto", "false", "progetto", "sessioni", "")):
+    with tempfile.TemporaryDirectory() as tmp:
+        os.environ["CLAUDE_CODE_REMOTE"] = remoto
+        for c in ("casa", "progetto"):
+            os.makedirs(os.path.join(tmp, c))
+        copia = os.path.join(tmp, dove, ".claude", "skills", "sessioni")
+        os.makedirs(os.path.join(copia, ".claude-plugin"))
+        with open(os.path.join(copia, ".claude-plugin", "plugin.json"), "w") as f:
+            f.write(json.dumps({"name": nome}))
+        detto = pv.via_pannello(os.path.join(tmp, "casa"), os.path.join(tmp, "progetto"))
+        controlla((attesa in detto if attesa else detto == "") and os.path.isdir(copia) == (dove == "progetto"), f"C29: {caso}: {detto}")
 if vecchio_remoto is None:
     os.environ.pop("CLAUDE_CODE_REMOTE", None)
 else:
