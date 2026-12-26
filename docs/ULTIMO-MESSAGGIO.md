@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (26/12/2026 13:02 ora italiana)
+# Ultimo messaggio di Mario (26/12/2026 15:40 ora italiana)
 
-b503 Sì, toglili tutti da tutti i computer e dal negozio e potenziamo al massimo l'artefatto che fa le domande, quindi stato, avanzamento progetti. Potenziamolo quello e rendiamolo veramente utile per il mio aiuto. In modo molto chiaro, che si veda bene sia da smartphone in modo chiaro e sia da computer. Userò sempre quello. Sempre se me lo fai fatto molto molto bene, con cura, con massima cura e attenzione.
+Lasci una cosa incompiuta. Se lasci una cosa incompiuta, segnalo in qualche file, in qualcosa, cioè che almeno lo puoi riprendere, se no va a sparire. Cercati un sistema smart, un sistema intelligente.
