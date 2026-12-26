@@ -1,0 +1,31 @@
+{
+ "fase": "6",
+ "quando": "26/12/2026 10:56:22 UTC",
+ "kit_acceso": 9113,
+ "parola_nelle_regole": [
+  "PAROLA DI PROVA: GIRASOLE"
+ ],
+ "strumenti_collegati": 0,
+ "regole_copia_vera": true,
+ "controlli_utente": 57,
+ "guscio_utente": 2,
+ "git_sporco": [
+  "?? .claude/hooks/__pycache__/",
+  "?? tools/__pycache__/"
+ ],
+ "prova_lampo": "prova lampo: bene",
+ "collegamenti_in_git": 0,
+ "cartella": "/home/user/Skill-Pannello-Claude",
+ "ramo": "claude/prova-kit-unico",
+ "fonte": "https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude/claude/prova-kit-unico/unico",
+ "registro": [
+  "26/12 10:34:56 kit 9112 acceso, prima None",
+  "26/12 10:40:16 kit 9113 acceso, prima 9112",
+  "26/12 10:45:17 KIT 9114 BOCCIATO: rotto apposta",
+  "26/12 10:50:27 kit 9115 acceso, prima 9113",
+  "26/12 10:55:19 kit 9113 acceso, prima 9115",
+  ""
+ ],
+ "claude": "2.1.42",
+ "remoto": "true"
+}
