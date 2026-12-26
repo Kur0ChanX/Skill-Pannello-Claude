@@ -1,15 +1,12 @@
-# Ultima risposta di Claude (26/12/2026 11:57 ora italiana)
+# Ultima risposta di Claude (26/12/2026 12:04 ora italiana)
 
 ✅ FATTO
-**La prova del kit in un posto solo è riuscita: 6 passaggi su 6**, in chat vere nel cloud.
+**Kit 135 inviato**: 117 prove su 117 verdi. Adesso il robot rifà le sue prove e gli dà il numero: finché non lo vedo da fuori, non lo do per uscito.
 
-| Passaggio | Cosa è successo |
-|---|---|
-| Chat nuova | prende il kit da sola, la guardia blocca il comando vietato |
-| Esce un kit nuovo | la chat lo prende a metà lavoro, senza installare niente |
-| Esce un kit rotto | lo rifiuta, resta su quello buono e avvisa |
-| Esce quello corretto | lo prende da sola |
-| Ritiro un kit | torna da sola a quello di prima |
-| Torno al sistema vecchio | file identici a prima |
+Dentro ci sono:
+- il kit in un posto solo, pronto da accendere un progetto alla volta;
+- la regola su Gemini coi nomi di oggi;
+- la pagella dei consumi non cade più in una chat appena nata;
+- una chat che non può ripartire da sola adesso te lo dice.
 
-Le due chat di prova hanno finito: puoi archiviarle quando vuoi, oppure …
+Appena è fuori, scrivo a PIT Main di accenderlo in Pronti in Tavola: adesso è ferma, come avevi chiesto. Per questo non devi fare niente.
