@@ -1,3 +1,3 @@
-# Ultima risposta di Claude (26/12/2026 01:04 ora italiana)
+# Ultima risposta di Claude (26/12/2026 01:26 ora italiana)
 
-Due aiutanti su tre hanno finito: hanno trovato 18 difetti, alcuni gravi. Sono quasi tutti corretti nella copia e le prove del programmino sono verdi. Il più importante: con la rete ferma o un kit rotto, una chat nuova restava senza regole e coi comandi bloccati; ora parte da una riserva salvata nel progetto. Aspetto il terzo, poi faccio il giro completo.
+Tutti e tre gli aiutanti hanno finito: il terzo ha trovato 6 guasti che non davano nessun avviso, ora corretti. Sulla copia corretta, 64 controlli e strumenti del kit danno lo stesso risultato di oggi. La prova nel cloud è pronta e in locale riesce tutta. È in corso il giro completo; quando finisce ti dico l'esito e, se è verde, ti faccio la domanda per partire.
