@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 16:21 · 01WTjqUtM4X1
-continua a migliorarlo da solo e migliora anche l'artefatto se clicco mi deve far vedere i dettagli
-
 ## 2026-12-25 17:41 · 01WTjqUtM4X1
 sì, fai uscire tutto il kit 132
 
@@ -131,3 +128,6 @@ Cioè, ma dopo che faccio un plugin è veramente così difficile toglierlo? Cio�
 
 ## 2026-12-26 19:16 · 01WTjqUtM4X1
 1
+
+## 2026-12-26 21:52 · 01WTjqUtM4X1
+B509 1 se non ha compromessi o malus

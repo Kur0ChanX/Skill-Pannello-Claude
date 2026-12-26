@@ -1,24 +1,25 @@
-# Ultima risposta di Claude (26/12/2026 19:15 ora italiana)
+# Ultima risposta di Claude (26/12/2026 19:58 ora italiana)
 
-**Il Kit 136 è uscito alle 19:14**, con tutte le prove verdi. RVC, Jona ed EdilCannas però lo ricevono solo dopo il tuo sì nella loro chat.
+Ho capito: vuoi sapere perché il pannello «Sessioni» è ancora lì, e col tuo «1» vuoi via le frasi vecchie sul motore.
 
-───
-✅ FATTO: cosa cambia
-- **Lavori lasciati a metà:** tornano in testa da soli. Un lavoro resta fermo solo se aspetta te, un'altra chat o una data.
-- **Progetto col kit fermo:** la chat te lo ridice ogni giorno, non più una volta sola.
-- **Pannello «Sessioni»:** se ne resta una copia, la chat la toglie o ti dice come fare.
-- **Fine turno:** i controlli sono più leggeri nelle chat lunghe.
-- **Prova rossa:** ora dice subito il motivo.
+**No, togliere un plugin non è difficile: di solito è un clic.** Qui lo è stato per colpa mia: l'avevo messo in quattro posti invece di uno, senza scrivere come si toglieva.
 
-La prova che aveva …
+| Dove stava | Adesso |
+|---|---|
+| Il tuo account | Tolto |
+| Lo script d'avvio di RVC (i comandi che partono prima di ogni chat) | Tolto |
+| Il kit | Tolto dal Kit 130 in poi |
+| Le chat di RVC | **C'è ancora** |
+
+La tua foto è della chat Dov'è, che è di RVC. RVC è ferma al Kit 129: da lì vengono il …
 
 ## Domande a Mario
 
-❓ DOMANDA B502 · Togliamo gli ultimi resti delle regole vecchie sul motore?
-📌 Di cosa parliamo: il motore è il modello di Claude che risponde, e lo scegli solo tu. Nel kit restano frasi vecchie che ne parlano ancora. Una sta nella Compattazione, che è bloccata 🔒, quindi serve il tuo sì.
+❓ DOMANDA B509 · Regola nuova: tutto quello che aggiungo deve potersi togliere in un colpo?
+📌 Di cosa parliamo: hai scritto che ti fa paura mettere impostazioni nuove. Con questa regola ogni cosa nuova sta in un posto solo e, prima di metterla, provo anche a toglierla.
 
-1 · Sì, tutto. Cambia anche una frase della **guardia** (il controllo che ferma i comandi pericolosi), e ogni progetto ti chiederà un altro sì.
-2 · Sì, ma senza toccare la guardia (consiglio). Resta una frase vecchia che non cambia niente.
-3 · No, resta com'è.
+1 · Sì, per tutto: plugin, impostazioni e programmi, in ogni progetto (consiglio). 👍 Se una cosa non ti piace, sparisce subito. 👎 Ogni aggiunta costa qualche minuto in più.
+2 · Sì, ma solo per i plugin.
+3 · No, va bene com'è adesso.
 
-📮 Altre domande aperte: B507, B506, B488, B470, …
+💡 Consiglio la 1, perché il guaio non era il plugin: era averlo messo in giro senza scrivere …
