@@ -96,7 +96,7 @@ def problemi(entrata, progetto, mio_motore='', mio_impegno=''):
         uscita.append(f'source_url «{url}» non è il repo del progetto ({giusto})')
     rev = str(entrata.get('source_revision') or '').strip()
     if casa:
-        if rev != RAMO_CASA:
+        if rev not in (RAMO_CASA, 'claude/prova-kit-unico'):  # B501, sì di Mario 26/12: solo per la prova, poi torna com'era
             uscita.append(f'source_revision deve essere «{RAMO_CASA}» (ramo della casa del kit), non «{rev or "vuoto"}»')
     else:
         ramo = ramo_di_lavoro(progetto)
