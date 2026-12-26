@@ -151,3 +151,4 @@
 - 26/12 · C24-zy · L'installazione del kit con poco margine di tempo. 👁 Visto da Claude: 26/12 · le 30 righe della patch «kit-arriva» sono nel codice uscito col Kit 130 (commit 84b2747c).
 - 26/12 · C21-d · Il modello delle regole per i progetti nuovi nominava un programma che non c'è più. 👁 Visto da Claude: 26/12 · `casa/modelli/CLAUDE.md.modello` non nomina più quel programma e ha i titoli nuovi; `test-giro-nascita.py`: 25 controlli verdi.
 - 26/12 · C24-yr · Chat ferma in silenzio se la sveglia non può partire. 👁 Visto da Claude: 26/12 16:58 · in questa chat la sveglia messa è tornata «salvata, ma non parte» e `tools/fine-turno.py` non l'ha più contata né richiesta: ha dato il messaggio di chi si ferma, con le domande. Codice (`wake_warning`) nel Kit 135 pubblico.
+- 26/12 · ❗ · 📒 Casa del Kit r132 · 📮 B508 · C29, il Kit 136 esce con dentro anche il motivo delle prove rosse? · ✅ Mario 26/12 19:07: «sì, fai uscire il Kit 136 con tutto»
