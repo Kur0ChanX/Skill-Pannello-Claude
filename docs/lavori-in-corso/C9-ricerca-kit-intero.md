@@ -713,3 +713,5 @@ Sezioni dello Stato: §1 = «Già deciso» e pensieri · §2 = tutti i passi coi
 ### Collaudo di Fable (verdetto, parola per parola)
 
 PUNTO ESATTO (22/12 03:21): Niente di libero per Opus qui. Resta K26 di C17 (tappe 3-5 della fusione, 💎 Fable, da finire entro il 31/12) e le voci «👁 Lo vedi» di C9 in docs/DA-FARE.md.
+
+Da `docs/DA-FARE.md`, tolto il 26/12 per farla corta: 🤖 blocco falso sui 🔎 vuoti (C9-2-6), si chiude quando non torna un blocco uguale · «da solo»: entro 2 minuti riparte (in questa chat no: la sveglia si salva ma non parte, 25/12 20:48) · «🧠 Strade a confronto» → «🧠 Piano di lavoro pronto», con le domande e la scheda.
