@@ -43,6 +43,13 @@ def elenco():
                   and (not re.match(r'tools/test-', p) or p in PROVE_CHE_SERVONO) and os.path.basename(p) not in INUTILI and p not in RESTANO)
 
 
+def quale(nome):
+    """K = il file da far girare: quello del kit, o quello del progetto se è un file suo (non un collegamento, e non una delle copie
+    tenute pari per GitHub, scritte in «restano» del segnale)."""
+    return (f'K={PROGETTO}{nome}"; {{ [ -f "$K" ] && [ ! -L "$K" ] && ! grep -qs "hooks/{nome}" "$CLAUDE_PROJECT_DIR/{SEGNALE}"; }} '
+            f'|| K={UNICO}{nome}"; ')
+
+
 def impostazioni():
     s = json.loads(leggi('casa/modelli/.claude/settings.json.modello'))
     ganci = {}
@@ -54,12 +61,21 @@ def impostazioni():
                     continue
                 if PROGETTO not in h['command']:
                     sys.exit(f'comando senza percorso del kit in {ev}: {h["command"][:120]}')
-                buoni.append(dict(h, command=(QUI_O_SOTTO + PRENDILO if '/guardia.py"' in h['command'] else SOLO_PRONTI) + h['command'].replace(PROGETTO, UNICO)))
+                nome = re.search(re.escape(PROGETTO) + r'([\w-]+\.py)"', h['command']).group(1)
+                buoni.append(dict(h, command=(QUI_O_SOTTO + PRENDILO if nome == 'guardia.py' else SOLO_PRONTI) + quale(nome)
+                                  + h['command'].replace(f'{PROGETTO}{nome}"', '"$K"')))
             if buoni:
                 ganci.setdefault(ev, []).append(dict(g, hooks=buoni))
     ganci.setdefault('PostToolUse', []).insert(0, RIMETTI)
     altre = {k: v for k, v in s.items() if k in ('autoCompactWindow', 'skillOverrides', 'deniedMcpServers')}
     return {'hooks': ganci, 'deny': s['permissions'].get('deny', []), 'altre': altre}
+
+
+def data_finta(b):
+    """Una data del 1970 presa dal contenuto: sempre la stessa per lo stesso file (il pacco resta uguale al byte), diversa se cambia.
+    Python riconosce un `.pyc` vecchio da data e peso: con la data «0» per tutti, un kit nuovo con un file cambiato ma lungo uguale
+    faceva girare quello di prima (tools/__pycache__ nel progetto)."""
+    return 2 + int(hashlib.sha256(b).hexdigest()[:6], 16)
 
 
 def pacco(numero):
@@ -79,7 +95,7 @@ def pacco(numero):
     with tarfile.open(fileobj=grezzo, mode='w', format=tarfile.PAX_FORMAT) as t:
         for p in sorted(file):
             i = tarfile.TarInfo(p)
-            i.size, i.mode, i.mtime = len(file[p]), 0o644, 0
+            i.size, i.mode, i.mtime = len(file[p]), 0o644, data_finta(file[p])
             t.addfile(i, io.BytesIO(file[p]))
     fuori = io.BytesIO()
     with gzip.GzipFile(fileobj=fuori, mode='wb', mtime=0, compresslevel=9) as z:

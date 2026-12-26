@@ -186,9 +186,9 @@ def salvate_qui(progetto, c):
 
 
 def toccato(p):
-    """I file del kit hanno la data a zero: una data vera vuol dire che qualcuno lo ha cambiato."""
+    """I file del kit hanno una data finta del 1970 (impacchetta.py): una data vera vuol dire che qualcuno lo ha cambiato."""
     try:
-        return os.stat(p).st_mtime > 1
+        return os.stat(p).st_mtime > 100_000_000
     except OSError:
         return False
 
