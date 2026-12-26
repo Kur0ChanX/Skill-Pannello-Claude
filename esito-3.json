@@ -1,0 +1,26 @@
+{
+ "fase": "3",
+ "quando": "26/12/2026 10:45:45 UTC",
+ "kit_acceso": 9113,
+ "parola_nelle_regole": [
+  "PAROLA DI PROVA: LANTERNA"
+ ],
+ "strumenti_collegati": 25,
+ "regole_copia_vera": true,
+ "controlli_utente": 57,
+ "guscio_utente": 2,
+ "git_sporco": [],
+ "prova_lampo": "prova lampo: bene",
+ "collegamenti_in_git": 0,
+ "cartella": "/home/user/Skill-Pannello-Claude",
+ "ramo": "claude/prova-kit-unico",
+ "fonte": "https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude/claude/prova-kit-unico/unico",
+ "registro": [
+  "26/12 10:34:56 kit 9112 acceso, prima None",
+  "26/12 10:40:16 kit 9113 acceso, prima 9112",
+  "26/12 10:45:17 KIT 9114 BOCCIATO: rotto apposta",
+  ""
+ ],
+ "claude": "2.1.42",
+ "remoto": "true"
+}
