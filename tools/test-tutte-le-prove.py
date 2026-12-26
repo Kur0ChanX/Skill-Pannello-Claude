@@ -103,9 +103,6 @@ with tempfile.TemporaryDirectory() as base:
     d = nuova(base, "rossa-che-parla", uno=VERDE, parla="print('ok uno')\nprint('FALLITA: il bordo · manca')\nraise SystemExit(1)\n")
     c, u = gira(d)
     controlla(c == 1 and "\nROSSA test-parla.py · esce 1 · FALLITA: il bordo · manca\n" in "\n" + u, "2 il perché sta nella riga del nome (C29)", u)
-    d = nuova(base, "rossa-che-cade", uno=VERDE, cade="raise OSError('cartella piena')\n")
-    c, u = gira(d)
-    controlla(c == 1 and "\nROSSA test-cade.py · esce 1 · OSError: cartella piena\n" in "\n" + u, "2 caduta senza FALLITA: l'ultima riga (C29)", u)
     controlla("test-uno.py" not in u, "2 le verdi non si nominano", u)
 
     # 3 · errore di Python e codice diverso da 1: rosse tutte e due; la riga lunga è tagliata

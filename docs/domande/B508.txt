@@ -1,0 +1,7 @@
+B508 · Il Kit 136 esce con dentro anche il pezzo «una prova rossa dice il perché»?
+
+A cosa serve: far arrivare nei progetti il Kit 136 (lavori dimenticati e punti di RVC). Da qui dipende l'uscita.
+Contesto: il 136 si era fermato e il robot non diceva il motivo. Ho cambiato il programma che lancia le prove, che va in tutti i progetti: adesso scrive anche il perché. Quel programma si cambia solo col sì di Mario, e il sì non c'era: Claude aveva usato una sua frase che parlava dei lavori dimenticati.
+
+1 · Sì, esce con quel pezzo (consiglio): se una prova si rompe si sa subito perché. Chi usa le app non vede niente di diverso.
+2 · Esce senza: Claude toglie il pezzo e manda il resto.

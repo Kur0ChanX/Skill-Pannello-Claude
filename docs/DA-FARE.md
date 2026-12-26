@@ -17,6 +17,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 26/12 · 📒 Casa del Kit r132 · 📮 B508 · 🛑 C29: il Kit 136 esce con dentro anche il pezzo «una prova rossa dice il perché»? · testo in `docs/domande/B508.txt`
 - 26/12 · 📒 Casa del Kit r131 · 📮 B507 · 👉 C29, dal computer: togliere il pezzo «Pannello Sessioni» dallo script d'avvio dell'ambiente di RVC (menu dell'ambiente → Edit → Setup script)
 - 26/12 · 📒 Casa del Kit r130 · 📮 B506 · 👉 C20, sul portatile: chiudere e riaprire Claude e dire se la colonna «Sessioni» è sparita
 - 26/12 · 📒 Casa del Kit r127 · 📮 B502 · C25, la proposta dal PC che toglie gli ultimi resti delle regole sul motore (116 prove su 116 verdi in copia): la metto nel Kit 136? · testo in `docs/domande/B502.txt`
