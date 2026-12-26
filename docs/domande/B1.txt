@@ -1,0 +1,6 @@
+❓ DOMANDE
+DOMANDA B1 · Porto io la proposta nella Casa del Kit?
+📌 Di cosa parliamo: è un file nuovo con la correzione del blocco e i due punti della prova. L'ho già scritto, ma sta nel ramo di prova. Per farlo arrivare devo salvarlo nel ramo della Casa del Kit, dove oggi non ho il permesso di scrivere. Così tu non copi niente.
+1 · Sì, salva lì solo quel file. 👍 La Casa del Kit lo trova da sola quando riprende. 👎 Nessun rischio per il kit: è un testo, non cambia codice
+2 · No, lascialo nel ramo di prova. 👎 La Casa del Kit non lo vede da sola
+💡 Consiglio: la 1, perché è la strada già decisa nel kit e non passa da te.
