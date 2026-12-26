@@ -1,7 +1,7 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il Kit 134 è uscito. Il kit in un posto solo è costruito, in copia.",
+  "lavoro": "Il Kit 134 è uscito. Il kit in un posto solo è finito, in copia: tutte le prove verdi.",
   "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
   "voci": [
    "C26",
@@ -9,6 +9,7 @@
   ]
  },
  "aspetta": [
+  {"t": "Scegli come parte il kit in un posto solo", "r": "Domanda B499 nella chat Casa del Kit.", "s": "te", "d": [["A cosa serve", "Il programmino è pronto. Manca la prova in una chat vera, e la strada la scegli tu."], ["Come si fa", "Apri la chat Casa del Kit e rispondi col numero. Consiglio la 1: prima una chat di prova vuota."]], "voci": ["B499", "C26"]},
   {
    "t": "Rispondi a Parigi in tasca",
    "r": "Le basta un numero: 1, 2 o 3.",
@@ -742,11 +743,11 @@
       ],
       [
        "A che punto",
-       "Costruito e provato in una copia. Poi si accende in un progetto solo, per prova."
+       "Finito e provato in una copia. Prima una chat di prova, poi si accende in un progetto solo."
       ],
       [
        "Se un kit è rotto",
-       "Non si accende: resta quello di prima, da solo."
+       "Non si accende: resta quello di prima. Una chat nuova parte da una riserva salvata nel progetto."
       ],
       [
        "Non ancora provato",
@@ -1082,7 +1083,7 @@
  },
  "arrivo": {
   "n": 135,
-  "stato": "Costruito e provato in una copia. Aspetta il tuo sì.",
+  "stato": "Finito e provato in una copia. Aspetta la tua scelta (B499).",
   "cambia": [
    [
     "Il kit in un posto solo",
@@ -1377,12 +1378,12 @@
   [
    "Una domanda per messaggio",
    "Toglie alla radice i numeri 21 e 31 e gli equivoci.",
-   "In lavorazione, Kit 134"
+   "Fatto col Kit 134"
   ],
   [
    "Il kit in un posto solo",
    "Oggi ogni progetto ha la sua copia e la deve aggiornare: si paga due volte.",
-   "Strada scelta: script d'avvio. In costruzione dopo il Kit 134"
+   "Finito in copia. Aspetta la tua scelta (B499)"
   ],
   [
    "Alleggerire il kit",
