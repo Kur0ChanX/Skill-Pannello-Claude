@@ -347,13 +347,17 @@ def controlla_testi(m, radice):
 
 
 def controlla_errori(m, radice, prove):
-    """Parte C 4: ogni errore vero diventa una prova fissa. Coperto se una prova porta la sua sigla o la riga nomina la difesa."""
+    """Parte C 4: ogni errore vero diventa una prova fissa. Coperto se una prova porta la sua sigla o la riga nomina la difesa
+    (un controllo, o uno strumento che ha la sua prova). Difesa scritta ma affidata solo a Claude: «a parole», come le regole."""
     presenti = set(prove) | set(os.listdir(os.path.join(radice, '.claude', 'hooks'))) if os.path.isdir(os.path.join(radice, '.claude', 'hooks')) else set(prove)
+    presenti |= {n[len('test-'):] for n in prove}
     for sigla, riga in re.findall(r'(?m)^- \*\*(E\d+)\*\*(.*)$', leggi(radice, 'docs/ERRORI.md') or ''):
         con = [n for n, t in prove.items() if re.search(rf'\b{sigla}\b', t)] or sorted(programmi_nominati(riga) & presenti)
         m.pezzo('errore', sigla)
         if con:
             m.esito('errore', sigla, VERDE, 'ha la difesa', ', '.join(con[:2]))
+        elif 'Difesa' in riga:
+            m.esito('errore', sigla, PAROLE, 'solo Claude', riga.split('Difesa', 1)[1][:90])
 
 
 def controlla_promesse(m, copia, ambiente):
