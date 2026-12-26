@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (26/12/2026 13:02 ora italiana)
+# Ultimo messaggio di Mario (26/12/2026 15:38 ora italiana)
 
-b503 Sì, toglili tutti da tutti i computer e dal negozio e potenziamo al massimo l'artefatto che fa le domande, quindi stato, avanzamento progetti. Potenziamolo quello e rendiamolo veramente utile per il mio aiuto. In modo molto chiaro, che si veda bene sia da smartphone in modo chiaro e sia da computer. Userò sempre quello. Sempre se me lo fai fatto molto molto bene, con cura, con massima cura e attenzione.
+fatto il lavoro che il kit è un ambiente dove leggono tutti, non c'è bisogno di aggiornare in ogni singola sessione, o l'hai lasciato a metà come tutte le cose che fai, che lasci a metà e non va assolutamente bene? Lasci a metà e prosegui con l'altro che ti detto e ti dico in chat, fai sempre così. Inizi una cosa, te ne dico un'altra e quella vecchia la lasci ferma. Non va assolutamente bene.
