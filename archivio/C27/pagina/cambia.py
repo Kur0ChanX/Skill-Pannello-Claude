@@ -127,6 +127,8 @@ c("el('quanto-parti').replaceChildren(...av.parti.map(p => cartaParte(p, ora)));
     if (n) sc.append(tasto(n === 1 ? '1 domanda per te →' : n + ' domande per te →', null, () => { scelte = { ...scelte, vista: 'aperte', progetto: p.progetto, tipo: '', prio: '' }; stato.fissa = ''; mostra('adesso'); }, 'q-dom'));
     return sc;
   }));""")
+i=t.index('<meta name="claude:search" content="'); j=t.index('">',i)
+t=t[:i]+'<meta name="claude:search" content="Le domande di tutti i progetti in un posto solo. «Adesso»: una domanda alla volta, dalla più urgente, con scelte e consiglio. «Elenco»: tutte, si cercano per numero o parola. «Le app»: quanto manca per chiudere ogni app, un anello per app con la data dei numeri. «Altro»: idee, superate, andamento. Sul computer elenco e domanda affiancati.'+t[j:]
 css=open('disposizione.css',encoding='utf-8').read()
 c("</style>\n<link rel=\"stylesheet\"",css+"</style>\n<link rel=\"stylesheet\"")
 open(d+'nuova.html','w',encoding='utf-8').write(t); print('scritta',len(t))

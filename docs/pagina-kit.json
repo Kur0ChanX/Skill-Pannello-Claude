@@ -10,25 +10,6 @@
  },
  "aspetta": [
   {
-   "t": "La pagina nuova delle domande",
-   "r": "Domanda B504 nella chat Casa del Kit.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Sul telefono si apre subito sulla domanda più urgente, sul computer vedi elenco e domanda insieme."
-    ],
-    [
-     "Come si fa",
-     "Apri la chat Casa del Kit, guarda le 4 foto e scrivi B504 col numero. Consiglio la 1."
-    ]
-   ],
-   "voci": [
-    "B504",
-    "C27"
-   ]
-  },
-  {
    "t": "Togli gli ultimi resti delle regole sul motore",
    "r": "Domanda B502 nella chat Casa del Kit.",
    "s": "te",
@@ -713,7 +694,7 @@
    "v": [
     {
      "t": "La pagina delle domande rifatta",
-     "r": "Pronta, aspetta il tuo sì.",
+     "r": "Online dal 26 dicembre.",
      "s": "",
      "d": [
       [
@@ -722,7 +703,7 @@
       ],
       [
        "A che punto",
-       "Disegnata con le tue domande vere e provata su una copia. Quella online non è ancora cambiata."
+       "È online: [aprila qui](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy). Resta da ripulire le domande vecchie degli altri progetti."
       ]
      ],
      "voci": [
@@ -731,12 +712,12 @@
     },
     {
      "t": "Via il pannello Sessioni",
-     "r": "Tolto dal negozio, mancano i due computer.",
+     "r": "Manca la prova sul portatile.",
      "s": "",
      "d": [
       [
        "A che punto",
-       "Il negozio dei plugin è vuoto. Le chat del portatile e del PC di casa hanno ricevuto cosa fare."
+       "Tolto dal negozio e, dice la chat del PC di casa, da 10 ambienti. Sul portatile chiudi e riapri Claude."
       ]
      ],
      "voci": [
