@@ -110,8 +110,9 @@ def ora_futura(d):
     """Un'ora scritta a stima in un documento, dopo il commit: avviso. L'ora giusta: niente."""
     adesso, comando = orologio(d), {'command': 'git add -A && git commit -q -m "C900: diario"'}
     dopo = adesso + datetime.timedelta(minutes=40)
-    doppia = bool(adesso.fold) and dopo.hour == adesso.hour  # notte del cambio di ottobre: quell'ora c'è già stata un'ora fa, il controllo tace apposta
-    for quando, atteso in ((dopo, not doppia), (adesso - datetime.timedelta(minutes=3), False)):
+    if adesso.fold and dopo.hour == adesso.hour:  # notte del cambio di ottobre: quell'ora c'è già stata, il controllo tace apposta
+        dopo += datetime.timedelta(hours=1)
+    for quando, atteso in ((dopo, True), (adesso - datetime.timedelta(minutes=3), False)):
         d.c.scrivi(d.c.lavoro, f'# C900\n\n- {quando:%d/%m %H:%M} · fatto {d.c.parola()}\n')
         d.git('add', '-A')
         d.prepara('commit', '-q', '-m', 'C900: diario')
