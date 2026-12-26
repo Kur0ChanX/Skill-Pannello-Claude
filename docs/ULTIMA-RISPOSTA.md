@@ -1,22 +1,10 @@
-# Ultima risposta di Claude (26/12/2026 12:12 ora italiana)
-
-Ho capito: il pannello «Sessioni» doveva sparire, e invece sul portatile è ancora lì con cose vecchie.
+# Ultima risposta di Claude (26/12/2026 15:37 ora italiana)
 
 ✅ FATTO
-- **Trovato perché c'è ancora.** La pulizia del kit lo toglie solo nelle chat del cloud: sui tuoi computer non è mai passata.
-- **È un errore mio.** Il 25/12 mi avevi già chiesto «perché c'è ancora?» e l'ho segnata come fatta senza guardare un computer. Ora è riaperta.
-- **Resta anche nel negozio dei plugin** (la pagina pubblica da cui si installa).
-- **Kit 135 uscito**, controllato da fuori. Ho scritto a PIT Main di accenderlo in Pronti in Tavola: non ha ancora risposto.
-- …
+**La [pagina nuova](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy) è online** e si apre sulla domanda più urgente. Adesso conta 56 cose da decidere: 16 fermano un lavoro.
 
-## Domande a Mario
-
-❓ DOMANDE
-**DOMANDA B503 · Tolgo il pannello «Sessioni» anche dai tuoi computer?**
-📌 Di cosa parliamo: è la colonna a destra nella tua foto, con le 29 cose «Da fare per te». Nessuno la corregge più.
-
-1 · **Sì, via da tutti e due i computer e dal negozio.** 👍 Non torna più. 👎 Per ritrovare le domande restano il «❓» nei titoli e l'elenco in fondo ai messaggi
-2 · **Via solo da questo portatile.** 👍 Sull'altro computer decidi dopo. 👎 Dal negozio può tornare
-3 · **Lo tengo, e correggi l'elenco.** 👍 Tutte le chat in un posto solo. 👎 È un lavoro lungo, e dal telefono il pannello non si apre
-
-💡 …
+───
+👉 DA FARE TU
+A cosa serve: sono le due cose che da qui non posso vedere.
+1. **Dal telefono:** apri la [pagina nuova](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy) e rispondi alla **B502**: tocca il progetto «Mod Claude», è la prima. Cosa devi vedere: la tua scelta diventa blu e, dopo «Invia risposta», arriva la domanda dopo. Se qualcosa si vede male, mandami la foto.
+2. **Dal portatile:** chiudi e …
