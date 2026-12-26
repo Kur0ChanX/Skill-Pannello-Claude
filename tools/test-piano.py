@@ -329,15 +329,18 @@ def prova():
         pronto_di_nuovo()
         out = hook(p, 'inizio', dice(fable, 'via'))
         controlla(out.startswith('⏸ PIANO PRONTO') and rel in out, f'12. Fable + «via»: PIANO PRONTO ({out[:80]})')
+        controlla('«🛑 Ora metti Opus' in out and 'risparmi' not in out and '1 ·' not in out and '2 ·' not in out,
+                  '12. solo «🛑 Ora metti Opus»: niente scelte né consigli sul motore (Mario 25/12)')
         controlla('ha scelto Fable' in hook(p, 'inizio', dice(fable, 'ok, vai con Fable')), '12. «vai con Fable»: ha scelto Fable')
         controlla(hook(p, 'inizio', dice(fable, 'e adesso?')) == '', '12. dopo la scelta: muto')
         for due in ('2', '2.', 'la 2'):
             pronto_di_nuovo()
-            controlla('ha scelto Fable' in hook(p, 'inizio', dice(fable, due)), f'12. «{due}»: ha scelto Fable')
+            controlla(hook(p, 'inizio', dice(fable, due)).startswith('⏸ PIANO PRONTO'),
+                      f'12. «{due}» risponde a un\'altra domanda: non sceglie il motore (Mario 25/12)')
         pronto_di_nuovo()
         girato = '<cross-session-message from="x">vai con Fable</cross-session-message>'
         controlla(hook(p, 'inizio', dice(fable, girato)).startswith('⏸ PIANO PRONTO'), '12. «vai con Fable» girato: resta PIANO PRONTO')
-        # Collaudo C487 (B2): «vai con Fable» dentro una domanda non è una scelta (risposta 2: «aspetta me sempre»).
+        # Collaudo C487 (B2): «vai con Fable» dentro una domanda non è una scelta.
         pronto_di_nuovo()
         controlla(hook(p, 'inizio', dice(fable, 'se vai con Fable quanto costa di più?')).startswith('⏸ PIANO PRONTO'),
                   '12. «se vai con Fable quanto costa?»: resta PIANO PRONTO (B2)')
@@ -356,19 +359,13 @@ def prova():
         out = hook(p, 'inizio', dice(fable, 'via'))
         controlla(out.startswith('OPUS ACCESO dopo Fable') and 'anche i 💎' in out and not os.path.exists(stato_pronto), f'13. cambio a Opus dal menu: prosegue senza freni, stato tolto ({out[:80]})')
         os.remove(os.path.join(p, '.git', f'fermo-fable-{ID}.json'))
-        # 14. Silenzio di Mario oltre MINUTI: secondo SILENZIO.
+        # 14. Il silenzio di Mario non sceglie mai il motore (B123, 27/11), né subito né dopo ore.
         os.environ['CLAUDE_PROJECT_DIR'] = p
-        for valore, atteso, una_volta in (('opus', 'passa a Opus', True), ('fable', 'esegui tu con Fable', True),
-                                          ('aspetta', '⏸ PIANO PRONTO', False)):
-            mm = modulo()
-            mm.SILENZIO = valore
-            pronto_di_nuovo(time.time() - 21 * 60)
-            out = mm.inizio(dice(fable, 'come va?'))
-            controlla(atteso in out and (valore == 'aspetta' or '20 minuti senza risposta' in out), f'14. silenzio «{valore}» ({out[:80]})')
-            dopo = mm.inizio(dice(fable, 'e poi?'))
-            controlla((dopo == '') == una_volta, f'14. silenzio «{valore}»: una volta sola = {una_volta}')
-        pronto_di_nuovo(time.time() - 5 * 60)
-        controlla(modulo().inizio(dice(fable, 'come va?')).startswith('⏸'), '14. prima dei 20 minuti: PIANO PRONTO')
+        for minuti in (5, 21, 600):
+            pronto_di_nuovo(time.time() - minuti * 60)
+            for frase in ('come va?', 'e poi?'):
+                out = modulo().inizio(dice(fable, frase))
+                controlla(out.startswith('⏸ PIANO PRONTO'), f'14. {minuti} minuti di silenzio, «{frase}»: PIANO PRONTO ({out[:80]})')
         os.remove(stato_pronto)
 
         # Hook con dati storti o vuoti: muti, uscita 0.

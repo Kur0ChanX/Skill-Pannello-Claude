@@ -11,7 +11,6 @@ import time
 spec = importlib.util.spec_from_file_location('giro_domande', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'giro-momento-domande.py'))
 domande = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(domande)
-MOTORE = domande.MOTORE
 
 
 class Chat(domande.Domanda):
@@ -144,7 +143,7 @@ def subito_dopo(d):
     uno, due = d.c.parola(), d.c.parola()
     d.scrive('docs/lavori-in-corso/uno.md', uno)
     d.scrive('docs/lavori-in-corso/due.md', due)
-    d.passa('fine turno', d.finisce(f'Ho scritto due pagine di appunti.{MOTORE}'))
+    d.passa('fine turno', d.finisce('Ho scritto due pagine di appunti.'))
     d.arriva('fine turno', 'docs/lavori-in-corso/uno.md', uno)
     d.arriva('fine turno', 'docs/lavori-in-corso/due.md', due)
 
@@ -168,7 +167,7 @@ def spinge(d):
 def rifiutata(d):
     """Un'altra chat ha spinto sullo stesso ramo: il push è rifiutato, si unisce e non si perde niente di nessuna delle due."""
     c, mia, sua = d.c, d.c.parola(), d.c.parola()
-    d.finisce(f'Ho guardato la pagina.{MOTORE}')
+    d.finisce('Ho guardato la pagina.')
     c.scrivi('docs/lavori-in-corso/C901-mio.md', mia)
     d.git('add', '-A')
     d.prepara('commit', '-q', '-m', 'C901: mio')
@@ -197,14 +196,14 @@ def due_computer(d):
     """La stessa chat viva su due computer: la scorta di uno non copre mai quella dell'altro, e la chat lo sa."""
     c, prima, dopo = d.c, d.c.parola(), d.c.parola()
     d.scrive('docs/lavori-in-corso/vecchio.md', prima)
-    d.passa('il primo computer', d.finisce(f'Ho scritto gli appunti.{MOTORE}'))
+    d.passa('il primo computer', d.finisce('Ho scritto gli appunti.'))
     d.arriva('il primo computer', 'docs/lavori-in-corso/vecchio.md', prima)
     d.tutto_partito()
     d.contenitore()
     d.scrive('docs/lavori-in-corso/nuovo.md', dopo)
     testi = d.mario('Adesso guarda il menu')
     d.vuole('il secondo computer', testi, 'SCORTA FERMA', 'git merge')
-    d.passa('il secondo computer', d.finisce(f'Ho scritto altri appunti.{MOTORE}'))
+    d.passa('il secondo computer', d.finisce('Ho scritto altri appunti.'))
     fine = time.monotonic() + d.g.ATTESA_SCORTA
     while d.su_github('docs/lavori-in-corso/nuovo.md', 0) != dopo and time.monotonic() < fine:
         time.sleep(0.3)
@@ -227,7 +226,7 @@ def senza_rete(d):
     d.git('remote', 'set-url', 'origin', 'http://127.0.0.1:9/niente.git')
     d.passati(200)
     d.scrive('docs/lavori-in-corso/senza-rete.md', dentro)
-    d.passa('senza rete', d.finisce(f'Ho scritto gli appunti.{MOTORE}'))
+    d.passa('senza rete', d.finisce('Ho scritto gli appunti.'))
     d.vuole('senza rete', d.lavoro('salvato'), 'NON SALVATO', 'non risponde')
     d.git('remote', 'set-url', 'origin', origine)
     d.macchina()
@@ -244,7 +243,7 @@ def github_rifiuta(d):
     os.chmod(gancio, 0o755)
     try:
         d.scrive('docs/lavori-in-corso/rifiutato.md', d.c.parola())
-        d.finisce(f'Ho scritto gli appunti.{MOTORE}')
+        d.finisce('Ho scritto gli appunti.')
         time.sleep(3)
         testi = ''.join(d.macchina() + '\n' for _ in range(2))
         time.sleep(3)
@@ -263,7 +262,7 @@ def chiavi(d):
     for rel, testo in file.items():
         d.c.scrivi(rel, testo)
     d.c.scrivi('docs/lavori-in-corso/buono.md', 'appunti')
-    d.finisce(f'Ho guardato la pagina.{MOTORE}')
+    d.finisce('Ho guardato la pagina.')
     d.arriva('gli altri file', 'docs/lavori-in-corso/buono.md', 'appunti')
     usciti = [rel for rel in file if segreto in d.su_github(rel, 0)]
     for rel in file:
@@ -313,7 +312,7 @@ def perso(d):
     c.scrivi(strano, nuovo)
     with open(os.path.join(c.copia, 'docs/lavori-in-corso/foto.bin'), 'wb') as f:
         f.write(bytes(range(256)) * 40)
-    d.passa('prima di morire', d.finisce(f'Ho cambiato gli appunti.{MOTORE}'))
+    d.passa('prima di morire', d.finisce('Ho cambiato gli appunti.'))
     d.arriva('prima di morire', strano, nuovo)
     vecchia = d.contenitore()
     d.unisce(d.avvio())

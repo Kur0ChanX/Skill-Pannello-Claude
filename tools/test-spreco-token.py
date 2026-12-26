@@ -351,12 +351,13 @@ controlla("strumenti_nuovi" not in tot, "B2 caso 3: senza elenco → il guardian
 PJ = os.path.join(TMP, ".claude", "progetto.json")
 os.makedirs(os.path.join(TMP, ".claude"), exist_ok=True)
 
-# Aiutanti: 5 con Fable (tempo 1) muti, 5 con Opus avviso (tetto 6 e 3).
-for mot, sess, atteso in (("claude-fable-5-1", "ag1", False), ("claude-opus-5-5", "ag2", True)):
-    v = [utente("pensa")] + [claude(f"g{i}", 60_000 + i, strumento="Agent", motore=mot) for i in range(5)]
+# Aiutanti: 5 in un turno = avviso con ogni motore; 3 muti (il tetto più largo per Fable è via con «tempo 1», Mario 25/12).
+for mot, sess, quanti, atteso in (("claude-fable-5-2", "ag1", 5, True), ("claude-opus-5-6", "ag2", 5, True),
+                                  ("claude-fable-5-2", "ag3", 3, False)):
+    v = [utente("pensa")] + [claude(f"g{i}", 60_000 + i, strumento="Agent", motore=mot) for i in range(quanti)]
     lancia("fine", v, sessione=sess)
     out = lancia("inizio", sessione=sess)[1]
-    controlla(("5 aiutanti" in out) == atteso, f"aiutanti: 5 con {mot.split('-')[1]} " + ("avviso" if atteso else "muti"), out)
+    controlla((f"{quanti} aiutanti" in out) == atteso, f"aiutanti: {quanti} con {mot.split('-')[1]} " + ("avviso" if atteso else "muti"), out)
 # C469 B3: uscita enorme detta subito (al massimo 2 per turno), piccola muta.
 lancia("inizio", sessione="u1")
 grande = {"stdout": "x" * 50_000, "stderr": ""}

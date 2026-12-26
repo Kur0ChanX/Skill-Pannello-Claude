@@ -43,7 +43,6 @@ AVVIO_CHIAMATE = 12
 USCITA_TURNO = 25_000     # token scritti da Claude in un turno
 USCITA_DA_SOLO = 100_000  # lo stesso col modo «da solo» acceso: Mario ha chiesto turni lunghi (C19, 22/12: 27 avvisi in un giorno)
 AIUTANTI = 3              # aiutanti (Agent) lanciati in un turno
-AIUTANTI_FABLE = 6        # con Fable, tempo 1 di «Fable pensa, Opus esegue» (Mario 09/11 alla Codice 4 «aiutanti Fable come consiglio»)
 SCADUTA = 50_000          # C455: una chiamata che riscrive più di tanto nella memoria veloce = memoria scaduta (~1 ora di
                           # silenzio): il contesto intero si riscrive a ×2 l'ingresso invece di essere letto a ×0,05 (C497; il `peso` lo conta ancora 1,25). Solo contata nel totale, mai detta.
 CONTO_ACCOUNT = 1.6       # ieri contro la media dei giorni prima, per account (servono almeno 3 giorni)
@@ -307,7 +306,7 @@ def anomalie(c, da_solo=False):
         a.append(f"un turno ha aggiunto {crescita // 1000}k token al contesto")
     if c['uscita'] > (USCITA_DA_SOLO if da_solo else USCITA_TURNO):
         a.append(f"{c['uscita'] // 1000}k token scritti in un turno")
-    if c['aiutanti'] > (AIUTANTI_FABLE if c['motore'] == 'fable' else AIUTANTI):
+    if c['aiutanti'] > AIUTANTI:
         a.append(f"{c['aiutanti']} aiutanti in un turno")
     return a
 

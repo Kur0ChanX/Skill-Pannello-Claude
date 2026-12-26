@@ -1,0 +1,22 @@
+# Kit 137: via tutti i resti delle regole tolte sul motore, riga della Compattazione 🔒 e frase della guardia comprese (C25, B502 = 1).
+Sì di Mario 26/12/2026 19:16: «1»
+- .claude/hooks/aiutanti.py
+- .claude/hooks/avvio-check.py
+- .claude/hooks/controlla-nuova-sessione.py
+- .claude/hooks/guardia.py
+- .claude/hooks/piano.py
+- .claude/hooks/spreco-token.py
+- .claude/hooks/workflow-motore.py
+- .claude/skills/chat-parallela/SKILL.md
+- .claude/skills/compattazione/SKILL.md
+- .claude/skills/domande/SKILL.md
+- kit/hooks/guardia.py
+- tools/giro-momento-account.py
+- tools/giro-momento-domande.py
+- tools/giro-momento-salvataggio.py
+- tools/giro-momento-titoli.py
+- tools/giro-notte.py
+- tools/test-aiutanti.py
+- tools/test-controlla-nuova-sessione.py
+- tools/test-piano.py
+- tools/test-spreco-token.py

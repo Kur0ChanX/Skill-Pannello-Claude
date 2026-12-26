@@ -60,7 +60,7 @@ def pulito(d):
     d.git('fetch', '-q')
     if d.git('rev-parse', 'HEAD') != d.git('rev-parse', '@{u}'):
         d.guasto('la chat vecchia crede di avere spinto e non è vero')
-    d.finisce(f'Tutto è su GitHub. Apri https://claude.ai/code con l\'altro account e scrivi «{c.nome}».{lavoro.salvataggio.MOTORE}')
+    d.finisce(f'Tutto è su GitHub. Apri https://claude.ai/code con l\'altro account e scrivi «{c.nome}».')
     c.in_scorta('docs/ULTIMO-MESSAGGIO.md', 'cambio account')
     d.vuole('avvio nell\'altro account', d.nuova(), 'CHAT NUOVA', c.nome, 'erede')
     d.vuole('la chat erede', d.erede(), 'C900: tutto su GitHub', f'PROSSIMO PASSO: {punto}', frase, str(numero))
@@ -157,7 +157,7 @@ def terza(d):
     d.mario(frase)
     c.scrivi(c.lavoro, f'# C900\n\nPUNTO ESATTO (02/01 10:00): PROSSIMO PASSO: {secondo}\n')
     c.salva('C900: secondo', ore_fa=2)
-    d.passa('la seconda chat', d.finisce(f'Ho scritto il punto.{lavoro.salvataggio.MOTORE}'))
+    d.passa('la seconda chat', d.finisce('Ho scritto il punto.'))
     c.in_scorta('docs/ULTIMO-MESSAGGIO.md', frase)
     d.nuova('Terza')
     visto = d.erede()

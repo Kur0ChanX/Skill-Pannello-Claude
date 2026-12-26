@@ -3,14 +3,14 @@
 
 La regola c'era (skill chat-parallela «Aiutanti»: aiutante dedicato col motore leggero, mai `general-purpose`), ma
 mancavano gli aiutanti dedicati: misura 12-14/12, 22 aiutanti su 22 generici, 15 col motore della chat (Fable, il più
-caro): circa un terzo della spesa. Ora ci sono `.claude/agents/cercatore.md` (Sonnet) e `analista.md` (Opus).
+caro): circa un terzo della spesa. Ora ci sono `.claude/agents/cercatore.md` e `analista.md`, tutti e due Opus (Mario 25/12).
 
 PreToolUse su `Agent`: tipo generico (`general-purpose`, `claude` o nessuno) SENZA `model` → nega e dice cosa usare.
-Passano: ogni altro tipo (`cercatore`, `analista`, `fork`, `Explore`…) e un `model` scritto apposta (anche `fable`,
-skill fable-opus). Il pensiero della chat principale non cambia: cambia solo chi fa il lavoro meccanico.
+Passano: ogni altro tipo (`cercatore`, `analista`, `fork`, `Explore`…) e un `model` scritto apposta. Il pensiero della
+chat principale non cambia: cambia solo chi fa il lavoro meccanico.
 Ricerche sul web e studi (20/12, Mario: «immaginati uno studio con fable o opus max … e la base della ricerca la fa sonnet
 medio dai non esiste è un problema»): un aiutante il cui brief usa strumenti o parole del web (web_search, WebFetch,
-Parallel Search, «ricerca sul web»…) con motore leggero (Sonnet, Haiku, anche `cercatore` senza `model`) o con pensiero
+Parallel Search, «ricerca sul web»…) con motore leggero (Sonnet, Haiku) o con pensiero
 basso, medio o non scelto → nega. Passano `fork` (motore della chat) e Opus o Fable con `effort` alto, extra o max;
 un motore sotto quello della chat (Opus con la chat su Fable; motore letto dal registro `transcript_path`) o non
 scelto (Explore, Plan… senza `model`) → nega.
@@ -23,10 +23,9 @@ import sys
 
 GENERICI = {'', 'general-purpose', 'claude'}
 MOTIVO = ('Aiutante generico senza motore scelto: prenderebbe quello della chat (12-14/12: 15 aiutanti su 22 con Fable, '
-          'un terzo della spesa). Usa `cercatore` (Sonnet: cercare, leggere, misurare, raccogliere dati, far girare '
-          'prove) o `analista` (Opus: rapporti con giudizio, revisioni, verifiche); per un lavoro che chiede un motore '
-          'preciso scrivi `model` (Fable solo col piano della skill fable-opus). Se nell\'elenco non ci sono, scrivi '
-          '`model`.')
+          'un terzo della spesa). Aiutanti solo se li ha chiesti Mario, e Opus salvo suo ordine: usa `cercatore` (cercare, '
+          'leggere, misurare, raccogliere dati, far girare prove) o `analista` (rapporti con giudizio, revisioni, '
+          'verifiche). Se nell\'elenco non ci sono, scrivi `model: "opus"`.')
 
 RICERCA = re.compile(r'web_search|web_fetch|WebSearch|WebFetch|Parallel[_ ]?Search|ricerc\w*\s+(?:sul\s+|su\s+|nel\s+)?web\b'
                      r'|\bsul\s+web\b', re.I)

@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as d:
         f.write('[core]\n\tbare = false\n[remote "origin"]\n\turl = http://proxy@127.0.0.1:9/git/Esempio-Owner/Progetto\n')
     with open(os.path.join(d, '.claude', 'ramo-di-lavoro.txt'), 'w', encoding='utf-8') as f:
         f.write(RAMO + '\n')
-    giusta = {'source_url': URL, 'source_revision': RAMO, 'model': 'claude-opus-5-5', 'effort': 'medium', 'prompt': '[AVVIO] …'}
+    giusta = {'source_url': URL, 'source_revision': RAMO, 'model': 'claude-opus-5-6', 'effort': 'medium', 'prompt': '[AVVIO] …'}
     prova('tutto giusto', giusta, True, d)
     prova('url con .git e maiuscole diverse', dict(giusta, source_url=URL.lower() + '.git'), True, d)
     prova('senza source_url (E296)', {k: v for k, v in giusta.items() if k != 'source_url'}, False, d)
@@ -51,15 +51,15 @@ with tempfile.TemporaryDirectory() as d:
     senza_effort = {k: v for k, v in giusta.items() if k != 'effort'}
     prova('C474: senza effort', senza_effort, False, d)
     prova('C474: senza effort ma «impegno rifiutato (C474)»', dict(senza_effort, prompt='[AVVIO] impegno rifiutato (C474)'), True, d)
-    prova('C474: Opus Extra → Opus Extra', dict(giusta, effort='xhigh'), True, d, registro=('claude-opus-5-5', 'xhigh'))
-    prova('C474: Opus Extra → Opus Medio', giusta, False, d, registro=('claude-opus-5-5', 'xhigh'))
+    prova('C474: Opus Extra → Opus Extra', dict(giusta, effort='xhigh'), True, d, registro=('claude-opus-5-6', 'xhigh'))
+    prova('C474: Opus Extra → Opus Medio', giusta, False, d, registro=('claude-opus-5-6', 'xhigh'))
     prova('C474: Fable Medio → Fable Medio', dict(giusta, model='claude-fable-5-2'), True, d, registro=('claude-fable-5-2', 'medium'))
     prova('C474: Fable Medio → Opus Medio', giusta, False, d, registro=('claude-fable-5-2', 'medium'))
-    prova('C474: motore col suffisso [1m] nel registro', giusta, True, d, registro=('claude-opus-5-5[1m]', 'medium'))
+    prova('C474: motore col suffisso [1m] nel registro', giusta, True, d, registro=('claude-opus-5-6[1m]', 'medium'))
     prova('altro strumento: silenzio', {}, True, d, strumento='mcp__claude-code-remote__set_session_title')
     # C483 (Mario 12/11 ~20:10): la parola nel testo d'avvio accende da sola i copioni nella sessione nuova → mai, neanche
     # se qui Mario li ha accesi (niente eredità: caso per caso).
-    opus = ('claude-opus-5-5', 'medium')
+    opus = ('claude-opus-5-6', 'medium')
     for testo in ('[AVVIO] 🚀 ULTRACODE (C483): copioni permessi … Sessione #2', '[AVVIO] Sessione #2 … ultracode acceso',
                   '[AVVIO] Sessione #2 … Ultra Code'):
         prova(f'C483: parola nel testo d\'avvio «{testo[-20:]}»', dict(giusta, prompt=testo), False, d, registro=opus,
@@ -71,9 +71,12 @@ with tempfile.TemporaryDirectory() as d:
     # C17 K14 (Mario 18/12, D1 lettera c e GD 28): sulla casa del kit si può aprire una sessione; da un altro progetto
     # solo la «postina»: testo che comincia col segno, ramo della casa, motore base, impegno basso.
     CASA = 'https://github.com/Kur0ChanX/Skill-Pannello-Claude'
-    postina = {'source_url': CASA, 'source_revision': 'claude/kit-ramo-definitivo', 'model': 'claude-opus-5-5',
+    postina = {'source_url': CASA, 'source_revision': 'claude/kit-ramo-definitivo', 'model': 'claude-opus-5-6',
                'effort': 'low', 'prompt': '📮 PROPOSTA PER IL KIT · da Progetto: …'}
     prova('K14: postina giusta da un progetto (qui impegno medio)', postina, True, d, registro=opus)
+    prova('postina: segue l\'Opus di questa chat, anche più nuovo della riserva', dict(postina, model='claude-opus-9-9'), True, d,
+          registro=('claude-opus-9-9', 'medium'))
+    prova('postina da una chat con Fable: resta Opus', postina, True, d, registro=('claude-fable-5-2', 'medium'))
     prova('K14: postina senza il segno in testa', dict(postina, prompt='[AVVIO] 📮 PROPOSTA PER IL KIT …'), False, d)
     prova('K14: postina col ramo del progetto', dict(postina, source_revision=RAMO), False, d)
     prova('K14: postina con Fable', dict(postina, model='claude-fable-5-2'), False, d)
