@@ -7,3 +7,4 @@ Mario, 26/12 16:05, ha incollato un messaggio di RVC Main e ha scritto «in coda
 4. **Memoria.** Misurato il 25/12 in RVC: a fine turno 5 controlli caricano tutto il registro della chat (639 MB), fino a 6 GB l'uno, 11 processi uccisi dal sistema. Cura proposta: leggere solo la coda del file.
 
 ## Diario
+- 26/12 16:17 · PUNTO 4, MEMORIA: misurato qui con lo stesso registro vero (386 MB, sola lettura, scratchpad/misura-mem.py). Codice del 25/12 all'una di notte (8d1bb381): domande-chiare.py 4027 MB, titolo-giallo.py 3493 MB, da-solo.py 3491 MB. Codice di adesso: 29, 30 e 29 MB; gli altri di fine turno mai oltre 30. Guasto vero, già tolto; RVC lo aveva perché era ferma al 129. Manca: quale prova lo tiene fuori, e i controlli degli altri momenti.
