@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 04:32 · 01WTjqUtM4X1
-Mandami la domanda per la sessione prova, la nuova domanda che non abbiamo mai provato, un test intelligente.
-
 ## 2026-12-25 04:37 · 01WTjqUtM4X1
 Ma perché c'è ancora il plugin pannello sessioni? C'è ancora della spazzatura forse nel kit?
 
@@ -121,3 +118,6 @@ continua da solo e finisci il programmino del kit
 
 ## 2026-12-26 00:40 · 01WTjqUtM4X1
 metti 3 aiutanti opus usali al meglio
+
+## 2026-12-26 11:23 · 01WTjqUtM4X1
+499 1
