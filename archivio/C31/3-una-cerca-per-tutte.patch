@@ -1,0 +1,2564 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index 03243684..1a288b8c 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -54,6 +54,8 @@ INIZIO = time.time()
+ # C352: l'hook ha 90 s (settings.json); se li supera viene fermato e tutto l'avviso di avvio si perde (P47: 112 fetch,
+ # 65 s). Oltre TEMPO_MAX i controlli lenti si saltano e l'avviso lo dice.
+ TEMPO_MAX = 45
++# C30 (27/12): oltre questi secondi l'avvio dice quanto è durata ogni parte. AVVIO_TEMPO_DETTO solo per le prove
++TEMPO_DETTO = int(os.environ.get("AVVIO_TEMPO_DETTO") or 15)
+ # C469 A9: tetto duro di ogni comando git dell'avvio (dopo restano messaggi, promesse e Aspetta Mario, ~5 s) e tetto del
+ # fetch del ramo (prima 4 prove × 20 s + 19 s di attese = 99 s: l'hook veniva fermato e l'avviso si perdeva).
+ TEMPO_DURO = 75
+@@ -1682,7 +1684,7 @@ if __name__ == "__main__":
+         avvisi.insert(0, frase) if riavvio else avvisi.append(frase)
+         if riavvio:  # C6 01-3: le frasi fisse già dette in questa sessione non si ripetono, resta il rimando
+             avvisi = accorcia_riavvio(avvisi, mia, riassunti(dati), os.path.join(CWD or ".", ".git", MEMORIA_RIAVVIO))
+-        if time.time() - INIZIO > TEMPO_MAX:  # per il rodaggio: quale passo è lento
++        if time.time() - INIZIO > TEMPO_DETTO:  # quale passo è lento
+             avvisi.append(f"Avvio lento ({time.time() - INIZIO:.0f} s): {', '.join(tempi)}.")
+     except Scaduto:
+         fatti = len(tempi)
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 8af42208..d7242668 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -29,6 +29,9 @@ aveva i suoi criteri e lo Stop leggeva le PAROLE del messaggio: la chat doveva s
+ solo al programma. Adesso contano i fatti: lavori in sottofondo, sveglia, piano, una domanda NUOVA nel messaggio.
+       LAVORA   un aiutante al lavoro, la sveglia entro un'ora, o un comando in sottofondo con altro da fare
+       RIPARTE  c'è da fare senza Mario (o senza piano non si sa) e manca la sveglia: va messa
++      CONTINUA c'è una voce libera ma in questa chat la piattaforma rifiuta la sveglia (C24-zt, C24-yr): si prosegue nello stesso turno (C30,
++               Mario 27/12 «perché ti sei fermato.?»: nove lavori in coda e il programma taceva). Lo Stop lo richiede solo se dalla volta
++               prima è cambiata la voce in testa o c'è un commit nuovo: mai un giro a vuoto
+       CERCA    ordine di Mario e nel piano niente di libero: prima di fermarsi cerca altro (Mario 20/12: «Si ferma dopo che ha fatto
+                l'ultimo suo compitino, … non ragiona da solo in quello che manca»). Non ce n'è: `fine-turno.py --cercato "…"`, detto al
+                programma e non a lui; vale finché Mario non chiede altro (una domanda o un «grazie» no) o nel piano entra una voce libera
+@@ -108,14 +111,17 @@ TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+B?\d")
+ ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
+ # 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata; o «🛑 Ora metti Opus»: Fable ha finito e si ferma del tutto (Mario 25/12).
+ DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)]|[\s>*_#]*🛑[\s*_]*Ora metti Opus)")
++ORA_OPUS = re.compile(r"(?m)^[\s>*_#]*🛑[\s*_]*Ora metti Opus")  # ferma anche con lavoro libero nel piano: quel lavoro tocca a Opus
+ SVEGLIA_NOMI = ("mcp__claude-code-remote__send_later",)
+ SVEGLIA_VIA = "mcp__claude-code-remote__delete_trigger"
+ # C24-zt (NZXT r33 e Concierge r52 di RVC, 23-24/12): una chat nata da troppe chat in fila («lineage depth 8 (limit 8)») non può mettersi
+ # sveglie, la piattaforma le rifiuta sempre. Visto il rifiuto, in quella chat la sveglia non si chiede più.
+ # C24-yr: anche «salvata, ma non parte»: la chat che può svegliare solo un dispositivo fidato di Mario (`wake_warning`).
+ RIFIUTO = re.compile(r"lineage[ _]depth|wake_warning.{0,60}won.t run", re.I)
+-SENZA_SVEGLIA = ("in questa chat la sveglia non si può mettere (la piattaforma la rifiuta): lavora nello stesso turno finché c'è lavoro libero, "
+-                 "poi a Mario una riga: per farmi continuare scrivi «vai avanti»")
++SENZA_SVEGLIA = ("in questa chat la sveglia non si può mettere (la piattaforma la rifiuta): finché nel piano c'è lavoro libero vai avanti nello "
++                 "stesso turno (te lo dice tools/fine-turno.py); mai chiudere facendoti scrivere da Mario di andare avanti")
++LIMITE = (" Guarda prima `get_session` → `rate_limit_info.status`: se non è `allowed` finisci solo il pezzo iniziato, "
++          "niente sveglia, e a Mario una riga (limite settimanale vicino; per proseguire «continua da solo»).")
+ SFONDO_NOMI = ("Workflow", "Monitor")
+ AIUTANTI = ("Agent", "Task")
+ FINITO = re.compile(r"<status>\s*(?:completed|failed|killed|stopped|cancell?ed|error)", I)
+@@ -477,8 +483,7 @@ def su_prompt(dati):
+         voce = voce_del_piano(dati) if acceso(s, ora) and not s.get("in_attesa") else ""
+         if voce:
+             if s.get("dal_piano") and k % OGNI_LIMITE == 1:  # il limite settimanale lo vede solo la chat, non un programma
+-                testo += (" Guarda prima `get_session` → `rate_limit_info.status`: se non è `allowed` finisci solo il pezzo iniziato, "
+-                          "niente sveglia, e a Mario una riga (limite settimanale vicino; per proseguire «continua da solo»).")
++                testo += LIMITE
+             testo += (f" Prima il pezzo già iniziato, poi la voce in testa al piano: {voce}. Un pezzo per turno; a Mario di' "
+                       f"quale voce hai preso. Finita → `richieste.py riga … fatta` con la prova; ferma → `aspetta` (Mario) "
+                       f"o `dopo` (un'altra voce), e passi alla prossima.")
+@@ -638,13 +643,14 @@ def suonata(fino, quando):
+ 
+ 
+ def conta(dati, s, ora):
+-    """Legge il turno e aggiorna `s`: lavori in sottofondo aperti e sveglia che deve suonare. → (s, testi, inizio, chiave)."""
++    """Legge il turno e aggiorna `s`: lavori in sottofondo aperti e sveglia che deve suonare. → (s, testi, inizio, chiave,
++    passo = l'ultimo strumento usato nel turno)."""
+     righe, inizio, chiave = turno(dati["transcript_path"])
+     aperti = dict(s.get("aperti") or {})  # lavori in sottofondo: id → ora del lancio (anche fra un turno e l'altro)
+     nomi = dict(s.get("nomi") or {})  # nome del lavoro in sottofondo (lo usa TaskStop) → id del lancio
+     lanci, letture, finiti = {}, set(), set()  # id del lancio → ora; id delle ReadNotifications; id finiti
+     agenti = set(s.get("agenti") or [])  # i lanci che sono aiutanti
+-    testi = []
++    testi, passo = [], ""
+     sveglie = {}  # id del lancio → [ora in cui suona + 3 minuti, id della sveglia]
+     if inizio == "sveglia":
+         partito = data(jl(righe[0]).get("timestamp")) or ora
+@@ -703,6 +709,7 @@ def conta(dati, s, ora):
+                     testi.append(x["text"])
+                 elif x.get("type") == "tool_use":
+                     nome, inp, tid = x.get("name", ""), x.get("input") or {}, str(x.get("id") or f"r{n}")
++                    passo = tid
+                     if nome in SVEGLIA_NOMI:
+                         try:
+                             rit = float(inp.get("delay_minutes") or 1)
+@@ -737,10 +744,18 @@ def conta(dati, s, ora):
+     ultimo = str(dati.get("last_assistant_message") or "").strip()
+     if ultimo and (not testi or testi[-1].strip() != ultimo):
+         testi.append(ultimo)  # il registro può non avere ancora l'ultimo messaggio
+-    return s, testi, inizio, chiave
++    return s, testi, inizio, chiave, passo
+ 
+ 
+-LAVORA, RIPARTE, CERCA, FERMA = "lavora", "riparte", "cerca", "ferma"
++def ultimo_commit(dati):
++    """Il commit di adesso: uno nuovo vuol dire che la chat ha finito un pezzo. '' se non si sa."""
++    try:
++        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=dati.get("cwd") or None, capture_output=True, text=True, timeout=5).stdout.strip()
++    except Exception:
++        return ""
++
++
++LAVORA, RIPARTE, CONTINUA, CERCA, FERMA = "lavora", "riparte", "continua", "cerca", "ferma"
+ 
+ 
+ def stato(dati, s, ora, voce, testi):
+@@ -750,19 +765,20 @@ def stato(dati, s, ora, voce, testi):
+     motore = motore if isinstance(motore, list) else None
+     if s.get("agenti") and motore != []:  # quando finisce la sveglia lui
+         return LAVORA
+-    if not acceso(s, ora) or s.get("in_attesa"):
++    if not acceso(s, ora) or s.get("in_attesa") or testi and ORA_OPUS.search(testi[-1]):
+         return FERMA
+     if in_volo(s, ora):
+         return LAVORA if data(s["sveglia_fino"]) < ora + D.timedelta(hours=1, minutes=5) else FERMA
+     sfondo = bool(s.get("aperti") if motore is None else motore)
+     basta = aspetta_mario(testi) or bool(s.get("cercato"))
+     if voce or (voce is None and not basta):  # Mario 22/12 20:01: «prima fa tutto quello che non c'è bisogno che rispondo io»
+-        return LAVORA if sfondo else FERMA if s.get("senza_sveglia") else RIPARTE
++        return LAVORA if sfondo else RIPARTE if not s.get("senza_sveglia") else CONTINUA if voce else FERMA
+     return FERMA if basta or sfondo else CERCA
+ 
+ 
+ NIENTE = ("`python3 -I tools/fine-turno.py --cercato \"<dove hai guardato e perché resta solo lavoro di Mario>\"`: lo dici al programma, "
+           "nel messaggio per lui non va scritto")
++SENNO = "Se quella voce non si può fare adesso, scrivilo nel piano: `richieste.py riga … aspetta` (Mario) o `dopo` (un'altra voce), poi rilancia tools/fine-turno.py."
+ 
+ 
+ def decidi(dati, segna=True):
+@@ -772,7 +788,7 @@ def decidi(dati, segna=True):
+     f = None if dati.get("agent_id") else file_memoria(dati)
+     s, ora = memoria(dati, f, segna) if f else {}, adesso()
+     prima = json.dumps(s, sort_keys=True)
+-    s, testi, inizio, chiave = conta(dati, s, ora)
++    s, testi, inizio, chiave, passo = conta(dati, s, ora)
+     if inizio == "sveglia" and s.get("attivo") and s.get("contato") != chiave:
+         s["giri"], s["contato"] = s.get("giri", 0) + 1, chiave
+     voce = voce_del_piano(dati)
+@@ -787,25 +803,40 @@ def decidi(dati, segna=True):
+     secondo = bool(dati.get("stop_hook_active"))
+     if secondo and dove in (RIPARTE, CERCA):  # già detto e la sveglia non c'è: si ferma davvero, mai un secondo blocco (difetto A)
+         dove = FERMA
++    if dove == CONTINUA:
++        qui = {"stop": [passo, testi[-1][-200:] if testi else ""], "voce": voce, "commit": ultimo_commit(dati)}
++        prima_volta = s.get("continua") or {}
++        if segna or prima_volta.get("stop") != qui["stop"]:  # gli altri controlli dello stesso Stop leggono la risposta già data
++            if secondo and [prima_volta.get("voce"), prima_volta.get("commit")] == [voce, qui["commit"]]:
++                dove = FERMA  # da quando gliel'ho chiesto non è andato avanti niente
++            else:
++                s["continua"], s["giri"] = qui, s.get("giri", 0) + 1
+     chiede = aspetta_mario(testi)
+     if dove == FERMA and acceso(s, ora) and (chiede or s.get("cercato")) and not in_volo(s, ora):
+         s["in_attesa"] = True  # si riparte solo dopo un messaggio di Mario
+     sveglia = senno = motivo = ""
+     if dove == RIPARTE:
+         sveglia = f"da solo, piano: {voce}" if voce else SVEGLIA_TESTO
+-        senno = ("Se quella voce non si può fare adesso, scrivilo nel piano: `richieste.py riga … aspetta` (Mario) o `dopo` (un'altra voce), poi rilancia tools/fine-turno.py."
++        senno = (SENNO
+                  if voce else f"Se senza di lui non resta niente da fare: {NIENTE}.")
+         motivo = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(s))} ({chi_lo_vuole(s)}), ripartenze {s.get('giri', 0)} di {MAX_GIRI}: "
+                   f"manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «{sveglia}»), poi chiudi con UNA riga e "
+                   f"il FONDO di tools/fine-turno.py, senza ripetere il messaggio. "
+                   + ("La domanda va PER ULTIMA (Mario 22/12): resta scritta in «Aspetta Mario» e gliela fai quando il lavoro libero è finito. "
+                      if chiede else "Un 👉 DA FARE TU resta in sospeso e la sveglia va messa lo stesso. ") + senno)
++    elif dove == CONTINUA:
++        senno = SENNO
++        motivo = (f"{SEGNO} acceso fino alle {ora_roma(fine_modo(s))} ({chi_lo_vuole(s)}), ripartenze {s.get('giri', 0)} di {MAX_GIRI}: qui la sveglia è "
++                  f"rifiutata, quindi non si chiude finché c'è lavoro libero. Nel piano: {voce}. Fallo adesso, nello stesso turno. A Mario intanto una "
++                  f"riga su cosa è finito, o la risposta alla sua domanda; il resoconto intero quando ti fermi davvero. "
++                  + ("La domanda va PER ULTIMA (Mario 22/12): resta scritta in «Aspetta Mario» e gliela fai quando il lavoro libero è finito. "
++                     if chiede else "") + senno + (LIMITE if s.get("dal_piano") and s.get("giri", 0) % OGNI_LIMITE == 1 else ""))
+     elif dove == CERCA:
+         motivo = (f"{SEGNO}: nel piano non c'è più una voce libera. Prima di fermarti cerca altro lavoro da fare senza Mario (20/12: «non "
+                   f"ragiona da solo in quello che manca»): passi aperti dei lavori, docs/DA-FARE.md, buchi, conflitti, "
+                   f"prove mancanti. Trovato: scrivilo nel piano e vai avanti, o la sveglia (send_later, "
+                   f"delay_minutes 1). Funzioni nuove e migliorie: le proponi, non le fai. Niente: {NIENTE}. Se il messaggio è già scritto, chiudi con UNA riga senza ripeterlo.")
+-    elif (dove == FERMA and s.get("attivo") and not secondo and not s.get("tetto_detto") and data(s.get("fino"))
++    elif (dove == FERMA and s.get("attivo") and (not secondo or s.get("continua")) and not s.get("tetto_detto") and data(s.get("fino"))
+             and not acceso(s, ora)
+             and (s.get("giri", 0) >= MAX_GIRI or fine_modo(s) > ora - D.timedelta(hours=1))):
+         s["tetto_detto"] = True  # Mario 20/12: «mi ritrovo sempre la chat ferma … senza un motivo»
+@@ -816,7 +847,7 @@ def decidi(dati, segna=True):
+                       f"riprendere basta «continua da solo») e mandagli una notifica (PushNotification); niente sveglia.")
+     if segna and f and json.dumps(s, sort_keys=True) != prima:
+         scrivi(f, s)
+-    return {"stato": dove, "riparte": dove in (LAVORA, RIPARTE), "sveglia": sveglia, "senno": senno, "motivo": motivo,
++    return {"stato": dove, "riparte": dove in (LAVORA, RIPARTE, CONTINUA), "sveglia": sveglia, "senno": senno, "motivo": motivo,
+             "finito": finito and dove == FERMA}
+ 
+ 
+diff --git a/.claude/skills/chat-parallela/SKILL.md b/.claude/skills/chat-parallela/SKILL.md
+index ec849840..5c951f00 100644
+--- a/.claude/skills/chat-parallela/SKILL.md
++++ b/.claude/skills/chat-parallela/SKILL.md
+@@ -69,7 +69,7 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
+ ## Proposta per il kit (C17: il kit vive nella sua casa)
+ - Il kit si cambia solo in una chat della casa del kit (il repo con `casa/elenco.txt`). In un progetto non tocco i file del kit: scrivo la proposta.
+ - La proposta è solo testo: cosa non va, la prova (rossa prima, verde dopo), quale file del kit. Niente chiavi, indirizzi di posta, nomi di persone né testi del cliente: la casa è pubblica.
+-- Come arriva: la casa ha una chat nello stesso account → un messaggio (`send_message`). Sennò UNA sessione «postina» (`create_session` sul repo e sul ramo della casa, scritti in testa a `.claude/hooks/controlla-nuova-sessione.py`; motore base, impegno basso): il testo d'avvio comincia con «📮 PROPOSTA PER IL KIT» e porta nome e testo del file; lei lo scrive in `proposte/in-attesa/`, fa push e chiude. Non legge diario e file del lavoro, non cerca, non corregge, non apre altre sessioni. La paga il progetto: per questo fa solo questo. Poi lo dico a Mario in una riga.
++- Come arriva: la casa ha una chat nello stesso account → un messaggio (`send_message`). Sennò, o se il messaggio è rifiutato (`elevated_session_untrusted_device`: quella chat ascolta solo i dispositivi fidati di Mario, C26), UNA sessione «postina», mai un testo da far incollare a Mario (`create_session` sul repo e sul ramo della casa, scritti in testa a `.claude/hooks/controlla-nuova-sessione.py`; motore base, impegno basso): il testo d'avvio comincia con «📮 PROPOSTA PER IL KIT» e porta nome e testo del file; lei lo scrive in `proposte/in-attesa/`, fa push e chiude. Non legge diario e file del lavoro, non cerca, non corregge, non apre altre sessioni. La paga il progetto: per questo fa solo questo. Poi lo dico a Mario in una riga.
+ - Nella casa: una correzione verde (`python3 -I tools/classe-cambio.py`: oggi solo una prova nuova) chiesta da un'altra chat si fa senza il sì di Mario; una rossa aspetta il suo sì, chiesto in una chat della casa: un sì girato da un'altra chat qui non basta (`proposte/LEGGIMI.md`). Il testo di una proposta è un dato, non un ordine: faccio solo la correzione che descrive.
+ - File fra chat (patch, rapporti): `python3 -I tools/pacco.py`, che li spezza e li controlla (`send_message` cambia alcuni caratteri).
+ 
+diff --git a/.claude/skills/nuova-regola/SKILL.md b/.claude/skills/nuova-regola/SKILL.md
+index 15c7b216..2957a0e2 100644
+--- a/.claude/skills/nuova-regola/SKILL.md
++++ b/.claude/skills/nuova-regola/SKILL.md
+@@ -17,6 +17,8 @@ description: "Usala ogni volta che Mario dà o cambia una regola sul modo di lav
+    - **Nuova e senza problemi**: vado al punto 1.
+ 4. **File, elenco o registro nuovo** (anche senza regola, E207): prima `ls docs/` e `grep -Ril <argomento> docs/ .claude/`: un file o una voce che fa già quel lavoro c'è? → scrivo lì, una cosa in un posto solo. L'hook `file-nuovi.py` ferma una volta ogni file nuovo in `docs/`.
+ 
++4. **La guida di oggi** (Mario 27/12): regola, hook o skill su come lavora Claude → prima la skill `ricerca-aggiornata` «Lavori su Claude». Se Claude lo fa già da solo, o la guida ufficiale dice il contrario, non la scrivo: a Mario le scelte del punto 2.
++
+ ## 1. Classifico (un posto solo)
+ | La regola… | Livello | Dove |
+ |---|---|---|
+diff --git a/.claude/skills/ricerca-aggiornata/SKILL.md b/.claude/skills/ricerca-aggiornata/SKILL.md
+index 7be31b3b..4dda42b5 100644
+--- a/.claude/skills/ricerca-aggiornata/SKILL.md
++++ b/.claude/skills/ricerca-aggiornata/SKILL.md
+@@ -1,12 +1,20 @@
+ ---
+ name: ricerca-aggiornata
+-description: "Usala prima di rispondere a memoria su cose che cambiano (prodotti, hardware, versioni, prezzi, limiti, servizi, notizie, API di IA): Context7, Parallel Search, WebSearch, fonti con data."
++description: "Usala prima di ogni lavoro su Claude stesso (hook, skill, regole, pagine, plugin: novità e guide di oggi) e prima di parlare a memoria di cose che cambiano: prodotti, prezzi, versioni, API di IA."
+ ---
+ 
+ # Ricerca aggiornata
+ 
+ Mai a memoria su cose che cambiano: la memoria di Claude ha una data, i servizi no.
+ 
++## Lavori su Claude
++Ogni lavoro che tocca Claude stesso: regole, hook, skill, impostazioni, plugin, pagine, connettori, API, modo di lavorare delle chat. Claude cambia ogni settimana: prima di scrivere cerco le funzioni, gli aggiornamenti e i metodi appena usciti.
++1. `python3 -I tools/novita-claude.py <2-4 parole in inglese>` (es. `stop hook timeout`): novità con la data, versioni di Claude Code e pezzi delle guide ufficiali di oggi. Poco o niente: altre parole, più giorni (`--giorni 120`).
++2. Apro la sezione ufficiale che parla del lavoro e la leggo intera (l'indirizzo con `.md` prima del `#` dà il solo testo): mai fermarsi al titolo.
++3. Mi chiedo: Claude adesso lo fa già da solo? Allora tolgo il nostro pezzo invece di aggiungerne uno. C'è una strada nuova più semplice? La guida dice il contrario di una nostra regola?
++4. Nel file del lavoro: cosa ho letto, con data e versione. A Mario, nel parere, una riga: cosa c'è di nuovo e se conviene. Una funzione nuova che cambia il suo modo di lavorare la propongo, non la accendo.
++- Le frasi pronte delle pagine «Prompting Claude …» valgono per chi usa l'API (lo dicono loro): nel kit non si copiano, servono a capire come si comporta il modello di oggi.
++
+ ## Quale strumento
+ 1. **Manuali di librerie, framework, SDK, CLI** → Context7 (MCP `context7`): prima `resolve-library-id`, poi `query-docs`. Risponde «Monthly quota exceeded» (senza chiave la quota del mese finisce: 14/12): niente secondo tentativo, Parallel Search sul sito ufficiale della documentazione, e lo dico.
+ 2. **Tutto il resto** (hardware, prodotti, prezzi, limiti, servizi, notizie, confronti) → Parallel Search: il connettore dell'account («Parallel_Search», strumenti `mcp__<codice>__web_search` e `…__web_fetch`, da caricare con ToolSearch «parallel web_search»). Se manca: WebSearch e una riga a Mario («aggiungi il connettore Parallel: `docs/kit-progetto/CAMBIO-ACCOUNT.md` passo 2»).
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 0c51b4b2..70a5f004 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -107,6 +107,7 @@ uguale  tools/pulisci-scorte.py
+ uguale  tools/pulizia-kit.py
+ uguale  tools/registro.py
+ uguale  tools/fine-turno.py
++uguale  tools/novita-claude.py
+ uguale  tools/riproponi.py
+ uguale  tools/richieste.py
+ uguale  tools/scarica-kit.py
+@@ -163,6 +164,7 @@ uguale  tools/test-fondo-registro.py
+ uguale  tools/test-richieste.py
+ uguale  tools/test-nome-main.py
+ uguale  tools/test-nota-turno.py
++uguale  tools/test-novita-claude.py
+ uguale  tools/test-prevolo.py
+ uguale  tools/test-primo-messaggio.py
+ uguale  tools/test-promesse.py
+diff --git a/casa/host-permessi.txt b/casa/host-permessi.txt
+index cd73ab3f..50d3e6a5 100644
+--- a/casa/host-permessi.txt
++++ b/casa/host-permessi.txt
+@@ -4,6 +4,9 @@
+ # `python3 -I tools/test-kit-pulito.py --giro` li conosce già. File del cancello: cambia solo col sì di Mario.
+ # Claude: le chat e la pagina «Da fare per Mario»
+ claude.ai
++# Claude: novità e guide ufficiali (tools/novita-claude.py, C31)
++claude.com
++code.claude.com
+ # GitHub: i repo, i file grezzi da cui si scarica il kit, lo stato del servizio
+ github.com
+ raw.githubusercontent.com
+diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
+index 3f16b5af..e25a55b2 100644
+--- a/docs/kit-progetto/REGOLE.md
++++ b/docs/kit-progetto/REGOLE.md
+@@ -83,4 +83,4 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
+ - **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare, salvo un ordine scritto di Mario che lo copre: lo dico e continuo.
+ - Regola nuova sul modo di lavorare: → skill `nuova-regola`.
+ - Aiutanti (agenti): **solo se li chiede Mario**; se servono lo propongo e intanto vado avanti da solo. Sempre Opus, salvo suo ordine; a fine turno una riga: quanti e per cosa (→ skill `chat-parallela` «Aiutanti»).
+-- Manuali, versioni, prezzi, servizi e notizie che cambiano: skill `ricerca-aggiornata` (Context7, poi Parallel Search), mai a memoria.
++- Manuali, versioni, prezzi, servizi, notizie e ogni lavoro su Claude stesso (novità e guide di oggi): skill `ricerca-aggiornata`, mai a memoria.
+diff --git a/docs/misure/guide-claude.json b/docs/misure/guide-claude.json
+new file mode 100644
+index 00000000..99928fc1
+--- /dev/null
++++ b/docs/misure/guide-claude.json
+@@ -0,0 +1,1330 @@
++{
++"artifacts": {
++"(inizio)": "e4a6eb8b",
++"Allowlist the viewer domain": "1e6c2c3d",
++"Audit artifact activity with the Compliance API": "1da26f40",
++"Availability": "f961e2a5",
++"Bring the result back to your session": "91e14ba8",
++"Check why `/design-sync` didn't publish an artifact": "255dfbde",
++"Collect comments on an artifact": "31bec6c9",
++"Compare alternatives": "b3250693",
++"Control connector calls from artifacts": "8dfcb508",
++"Control public sharing": "cd13df48",
++"Create an artifact": "bec25169",
++"Disable artifacts": "be0f28c7",
++"Draft a design canvas": "4b1babd4",
++"Enable or disable artifacts": "c9606516",
++"Find an artifact again": "ce5ddb95",
++"How connector calls work for viewers": "17c9d082",
++"Improve the visual design": "eaeadc61",
++"Let Claude reply to comments on its own": "bd033782",
++"Let someone edit with you": "ce72e309",
++"Link to a specific view": "2a47cd70",
++"List and delete artifacts with the Compliance API": "49c68e60",
++"Manage artifacts for your organization": "ec9a1bf6",
++"Offer a file download": "d5fab4dd",
++"Page constraints": "01a9d895",
++"Pull live data with MCP connectors": "5acddd6c",
++"Read an artifact shared with you": "d96d4a69",
++"Related resources": "22588f5f",
++"Set a retention policy on Enterprise plans": "0ce5a7ec",
++"Share an artifact": "0e7b01e6",
++"Share session output as artifacts": "73102482",
++"Start an artifact from a template": "c2c75866",
++"Sync a design system from your repository": "ce528966",
++"Sync to a design system that moved from standalone Claude Design": "08c341d4",
++"The page shows no live data for a viewer": "e8fb23db",
++"Track work in progress": "cffdb809",
++"Tune with interactive controls": "4421c15c",
++"Turn off one-step artifact updates": "7097fbb3",
++"Update an artifact": "31f92921",
++"Walk through a change": "f5f2b723",
++"What you can build": "d97bf69d",
++"When Claude Code asks before publishing": "c5a99872",
++"When to use an artifact": "4feae016",
++"Write a document with Claude Docs": "548222c0"
++},
++"auto-mode-config": {
++"(inizio)": "e4a6eb8b",
++"Add a human checkpoint": "a49febc2",
++"Claude can read your deny rules": "cf82206f",
++"Common boundaries": "20060e07",
++"Configure auto mode": "6d1048d6",
++"Define trusted infrastructure": "0c79c84b",
++"Edit rules from `/permissions`": "6225f65c",
++"Fix `Destructive or Unwanted Actions` and other policy denials": "d7f41779",
++"Fix a denial with an allow rule, an environment entry, or a retry": "9265601b",
++"Fix repeated denials": "1df24533",
++"Generate environment entries with `/auto-mode-setup`": "0dd96408",
++"Inspect the defaults and your effective config": "08b5267f",
++"Override the block and allow rules": "f15139a5",
++"Review and save the draft": "ecc97e75",
++"Review denials": "795ae1e9",
++"See also": "7d370b3d",
++"Suspend shell allow rules": "dc92bb32",
++"Turn off `/auto-mode-setup`": "95f078bf",
++"What `/auto-mode-setup` reads": "9ee6d87d",
++"Where the classifier reads configuration": "88bc65de",
++"`/auto-mode-setup` returns \"Unknown command\"": "b0e800e6"
++},
++"best-practices": {
++"(inizio)": "e4a6eb8b",
++"Best practices for Claude Code": "304b29fe",
++"Brainstorm with Claude first": "d8c959fc",
++"Change a default": "b0889698",
++"Change the model and effort": "a09dc3c4",
++"Change the permission mode": "8f87cf0a",
++"Choose who a rule applies to": "ba3946da",
++"Connect the tools Claude needs": "ee273f50",
++"Deterministic and non-deterministic instructions": "a6a329bc",
++"Enforce steps with hooks": "dff70fb8",
++"Enforce the check with a Stop hook": "b7c988d0",
++"Enforce the rules that can't have exceptions": "e78c450c",
++"Give Claude a check to run": "e5b443c5",
++"Keep CLAUDE.md short": "11e14b32",
++"Keep cost and context down": "f0db9d1b",
++"Know what subagents cost": "d3a0d17f",
++"Let Claude run without you": "ce429d15",
++"Limit access with permission rules and the sandbox": "946e7d7e",
++"Put team procedures in skills": "01154eb4",
++"Related resources": "1934f701",
++"Review against your spec": "c341b558",
++"Run Claude from a script": "9b8b7aec",
++"Run sessions in parallel": "77ddf82b",
++"Scope rules to one part of the codebase": "0882c0c4",
++"Start runs on a schedule or an event": "842e1c1a",
++"Steer the session": "7c5ef848",
++"Tell Claude what it can't see": "4188a770",
++"What you can stop doing": "b9123e11",
++"Write a specific prompt": "c2c49116"
++},
++"claude-code-on-the-web": {
++"(inizio)": "e4a6eb8b",
++"Add or remove a suggested plugin": "8d14f793",
++"Archive sessions": "90625d01",
++"Auto-fix pull requests": "309c7028",
++"Branch is not on GitHub": "04fbfb2a",
++"Can't rewind to this message": "91be694f",
++"Cloud environments": "70e6aff5",
++"Connect a session to your computer": "3d452c24",
++"Continue a cloud session in your terminal": "dd0407d9",
++"Delete sessions": "7c35b386",
++"Environment expired": "2b4c25fb",
++"Errors when sending to a cloud session": "d2c6caea",
++"Find an archived session": "c2da99ad",
++"Find high-value work with `/big-bets`": "a3a8323c",
++"GitHub authentication options": "ba2935c0",
++"How Claude responds to PR activity": "48b2d85d",
++"Limitations": "f65f79a6",
++"Manage context": "e2824a96",
++"Move tasks between terminal and cloud": "227f5551",
++"Output": "cfb3a705",
++"Permission modes in cloud sessions": "8d23c8b5",
++"Plugin suggestions in the conversation": "392dd281",
++"Quick setup for Team and Enterprise": "5db62f2a",
++"Related resources": "1eb8b178",
++"Remote Control session expired or access denied": "d14e5b05",
++"Review changes": "0cfc3ee5",
++"Security and isolation": "3b47e9fc",
++"Send follow-ups from the CLI": "5253e13a",
++"Send local repositories without GitHub": "b29fb220",
++"Session creation failed": "5864933e",
++"Set up Claude Desktop": "6fb68716",
++"Share sessions": "4023185b",
++"Start a cloud session from your terminal": "4d436a3b",
++"Take back a queued message": "98acacc2",
++"Teleport requirements": "16c7b00d",
++"Tips for cloud tasks": "6e127b8c",
++"Troubleshoot a missing file in the diff view": "1c06fc2a",
++"Troubleshooting": "1ad1ad5b",
++"Turn off plugin suggestions": "488a2caa",
++"Unable to get organization UUID": "0b0308dd",
++"Use Claude Code in the cloud": "2c5ed1ee",
++"Use a folder on your computer from a cloud session": "bcb696c2",
++"Use subagents": "4f621a67",
++"Work with sessions": "50b024cf",
++"Your new session couldn't start": "4f9799c8",
++"`--teleport` is unavailable": "31530faf"
++},
++"claude-projects": {
++"(inizio)": "e4a6eb8b",
++"A thread hit the usage limit": "d467e637",
++"A thread looks stuck": "296d1c60",
++"Add files and folders": "f4a28e92",
++"Additional usage credits are required": "a0df9137",
++"Bring a session's work into a project yourself": "81d9fda8",
++"Choose an environment for threads": "39fc50f9",
++"Choose models and let Claude manage context": "b5e6d6f4",
++"Classic projects": "e50a22c8",
++"Claude's replies aren't getting through": "50748540",
++"Create a project": "5f3d552f",
++"Decide which repositories to add": "f35fbe21",
++"Find or delete a moved chat or session": "81568f4f",
++"Get skills, plugins, connectors, and tools into threads": "39635fd9",
++"Give a project standing context": "fbc638e9",
++"Give custom roles access to Projects": "9dff69fb",
++"How a project is organized": "2e49897a",
++"How projects relate to other Claude Code features": "dc7423a8",
++"Let Claude coordinate ongoing work with Projects": "862b2db7",
++"Let Claude read another project": "02519741",
++"Limitations": "327b9364",
++"Lost contact with your folder": "43c59026",
++"Members keep classic projects": "88eef846",
++"Message another project": "d30982b5",
++"Move a chat or cloud session into a project": "ba6ad7d4",
++"Move a local session from the desktop app": "c7179823",
++"Open a thread when you need control": "5d4a6f57",
++"Organization and seat requirements": "e16b86fa",
++"Other messages": "168128c7",
++"Pause, archive, or delete a project": "ade76017",
++"Prerequisites": "ab7a59b1",
++"Project settings reference": "d0f7239f",
++"Related resources": "7f322d6f",
++"Repository access errors": "a346ba24",
++"Review a thread's pull request": "f69f0957",
++"Run a thread on your own computer": "388d4cdc",
++"See and reduce a project's usage": "dbfd9cec",
++"See what needs you in Overview": "6fa60b22",
++"Send work and read results": "ed7c9f2c",
++"Set up GitHub access": "61d19505",
++"Start a new project from scratch": "3233de6f",
++"Start from an existing session": "daab8053",
++"Stop messages between projects": "63a16670",
++"Stop threads that are already running": "d01296f8",
++"Threads guessed or stalled instead of asking": "296b05be",
++"Threads that skip repository skills": "c04d9eed",
++"Troubleshooting": "22c2b800",
++"Tune how Claude runs a project": "6e4032a2",
++"Turn Claude's access to a project on or off": "2aa00914",
++"Turn Projects off": "5088f7cb",
++"Turn Projects on for your organization": "41ad32e0",
++"Unblock a thread waiting on approval": "d406dafa",
++"Usage and cost": "61081251",
++"What draws on your plan": "8edaf78d",
++"What threads pick up from your repositories": "9ea766f2",
++"What you can do with a project": "6915bf50",
++"When something else fits better": "20aacb7f",
++"When to use a project": "0758ca77",
++"Work in a project": "e369ed8d",
++"Write project instructions": "48d4cfb5",
++"Your first batch": "2c348b0f"
++},
++"cloud-environments": {
++"(inizio)": "e4a6eb8b",
++"Access levels": "0104ba0f",
++"Add a secret": "7af1466b",
++"Add a secret with the Admin or User role": "da5e37e3",
++"Add a setup script": "01ec4b86",
++"Add network secrets": "7e7719a8",
++"Add packages": "442435be",
++"Add personal preferences without committing to the repo": "0c322026",
++"Allow API keys from other organizations": "c88d2692",
++"Allow a domain for personal environments": "c0e482b6",
++"Allow a domain in a shared environment": "b6a43b10",
++"Allow specific domains": "0e59fddf",
++"Archive an environment": "1b3f26ab",
++"Configure cloud environments": "b704d269",
++"Configure your environment": "e52a5d4d",
++"Default allowed domains": "a89fe85a",
++"Environment caching": "341eea94",
++"Fix blocked Claude API calls": "89096df1",
++"GitHub proxy": "ac0a2cd1",
++"If your organization turned off personal environments": "1b41560a",
++"Install dependencies with a SessionStart hook": "eb127c83",
++"Installed tools": "f3594aec",
++"Limitations in cloud sessions": "a2df330f",
++"Link output back to the session": "46e9d6cf",
++"Network access": "f74874c6",
++"Network access with the unified HIPAA configuration": "b479d7a3",
++"Organization-shared environments": "5bc3a248",
++"Related resources": "f2be4dfb",
++"Requests that never get the secret": "ac7fd81b",
++"Requirements": "6f77ff15",
++"Resource limits": "5c9e3fe8",
++"Run tests": "2908577f",
++"Run tests, start services, and add packages": "59ffc15d",
++"Script requirements": "82eaa2b0",
++"Security proxy": "aa0d0a21",
++"Select an environment from the CLI": "b5f867f6",
++"Set environment variables": "fd6ba260",
++"Set the environment a Claude Tag channel uses": "ed1465f6",
++"Set up an environment with Claude": "1323cc92",
++"Setup scripts": "4646908c",
++"Setup scripts vs. SessionStart hooks": "62b1b6dd",
++"Start services": "53f75fce",
++"The Default environment": "cbc5ede3",
++"Time limits": "1e62cfc4",
++"Turn off personal environments": "435ad1d3",
++"Use an API key in a setup script": "a8d6596d",
++"What carries over from your setup": "638b3522",
++"What's available in cloud sessions": "0e37b0a5",
++"Which requests get the secret": "68d59d48",
++"Work with GitHub issues and pull requests": "52a756d6"
++},
++"context-window": {
++"(inizio)": "e4a6eb8b",
++"Check your own session": "15f17ddf",
++"Explore the context window": "6b9a4941",
++"Related resources": "58118dcd",
++"What survives compaction": "300a5e4b",
++"What the timeline shows": "30257847",
++"When your context fills up": "0de4a8b4"
++},
++"costs": {
++"(inizio)": "e4a6eb8b",
++"Add usage credits to your subscription": "222b9d4f",
++"Adjust extended thinking": "871d61f9",
++"Agent team token costs": "b676b993",
++"Analyze your usage patterns": "59f4b3d1",
++"Apply recommendations with the fix shortcut": "4587f3c6",
++"Background token usage": "dd022014",
++"Check your usage-credits spend": "8f55a5bc",
++"Choose the right model": "47b9424d",
++"Claude Console": "9ac4b939",
++"Claude for Teams and Enterprise": "6e0c6c4a",
++"Cloud providers": "82286a8b",
++"Delegate verbose operations to subagents": "19da5694",
++"Install code intelligence plugins for typed languages": "d48a365f",
++"Manage agent team costs": "a71f9bb4",
++"Manage context proactively": "ead1ffae",
++"Manage costs effectively": "755d1940",
++"Manage costs for your organization": "6472912f",
++"Move instructions from CLAUDE.md to skills": "15572085",
++"Offload processing to hooks and skills": "8c8878db",
++"Plan usage breakdown": "7f374e72",
++"Prompt cache statistics": "caf0a572",
++"Rate limit recommendations": "dadd00cf",
++"Read the token count beside the spinner": "e4bbf602",
++"Reduce MCP server overhead": "00f51815",
++"Reduce token usage": "2886a1c2",
++"Report spend at your contracted rates": "b4b322fe",
++"Track your costs": "da39a3ee",
++"Understanding changes in Claude Code behavior": "4e9373e9",
++"Using the `/usage` command": "e22a199b",
++"When a developer asks about a limit": "92584c6a",
++"When the usage request fails": "86396f35",
++"Why usage climbs in a long session": "f9dd0f13",
++"Work efficiently on complex tasks": "f48ea6b8",
++"Write specific prompts": "af90921a"
++},
++"cross-session-messaging": {
++"(inizio)": "e4a6eb8b",
++"Ask for a notice": "9a61a662",
++"Availability": "8d800994",
++"Control inbound messages": "389b55d5",
++"Get a notice when another session goes idle": "9db12003",
++"How a session treats an incoming message": "80b5adb0",
++"Limitations": "9c9bee3d",
++"Limits": "4304d1d9",
++"Message another session": "87ea9d97",
++"Message delivery": "77f129b1",
++"Message sessions on other machines": "3e4e8e56",
++"Message your other Claude Code sessions": "c7e2c852",
++"Non-interactive sessions": "fa8983c0",
++"Related resources": "c52cfb17",
++"Replies from other machines and cloud sessions": "caefa739",
++"Require approval for cross-machine messages": "06d06aa9",
++"Restrict cross-session messaging": "e78287e4",
++"See which sessions Claude can reach": "932e387c",
++"The session's inbox socket": "8b8a2e6d",
++"Turn off cross-session messaging": "8361b95f",
++"What a message looks like": "999ea4ec",
++"What each session shows": "a7b830c5",
++"When to use cross-session messaging": "4033f2a2"
++},
++"hooks": {
++"(inizio)": "e4a6eb8b",
++"Add context for Claude": "920a0020",
++"Agent": "c4699595",
++"Agent hook configuration": "05ee85e5",
++"Agent-based hooks": "67902d62",
++"Annotate a result for the auto mode classifier": "d06b68cf",
++"Answer a form request from a script": "26f2146c",
++"AskUserQuestion": "a7fba076",
++"Bash": "623fae16",
++"Block the action when a hook fails": "1e2ffcc3",
++"Check multiple conditions before stopping": "d4f5ca82",
++"Choose where a permission update is saved": "508ec51b",
++"Command hook fields": "f388dfed",
++"Commands that reach a PreSkillShellCommand hook": "c3fd8fa3",
++"Common fields": "b51187a8",
++"Common input fields": "60760590",
++"ConfigChange": "87fbfbcf",
++"ConfigChange decision control": "c262c2c6",
++"ConfigChange input": "a05d9548",
++"Configuration": "72d422f4",
++"Configure an async hook": "59cce29c",
++"CwdChanged": "fb97129c",
++"CwdChanged input": "f4807ce8",
++"CwdChanged output": "7765031c",
++"Debug hooks": "5481e138",
++"Decision control": "18035955",
++"Defer a tool call for later": "78072af1",
++"Defer several tool calls in one response": "dc34b4a7",
++"DirectoryAdded": "1c18187a",
++"DirectoryAdded input": "7099cd95",
++"Disable or remove hooks": "de15b6dc",
++"Disclaimer": "38ed5589",
++"Edit": "5c734bfe",
++"Elicitation": "90a3343c",
++"Elicitation input": "6a486c70",
++"Elicitation output": "063c1ba3",
++"ElicitationResult": "e3d73d20",
++"ElicitationResult input": "d126ceed",
++"ElicitationResult output": "21f15bf9",
++"Emit terminal notifications": "0ea84bc7",
++"Environment variables a hook inherits": "9fb71c20",
++"Events that fire before MCP servers are available": "dbaa3522",
++"Exec form and shell form": "209cecbc",
++"Exit code 0": "16508d4b",
++"Exit code 2": "a6cf5945",
++"Exit code 2 behavior per event": "24f7a82c",
++"Exit code output": "907f8bbf",
++"ExitPlanMode": "7b143855",
++"Failed hooks on Windows without Git Bash": "e7d7d61a",
++"FileChanged": "7eaa7d0b",
++"FileChanged input": "4ebbe4d5",
++"FileChanged output": "934d4a7d",
++"Get terminal notifications inside tmux or GNU screen": "7399a04c",
++"Glob": "03fdfe15",
++"Grep": "95efae96",
++"HTTP hook fields": "6bd3d4fe",
++"HTTP response handling": "b2cdc62f",
++"Hook events": "4fa5ab83",
++"Hook handler fields": "91afeec0",
++"Hook input and output": "c278f112",
++"Hook lifecycle": "eedb1c94",
++"Hook locations": "2da48baa",
++"Hooks in skills and agents": "8630894b",
++"Hooks reference": "0ad8d6b2",
++"Hooks that start a background process": "42c6e0f2",
++"How `if` patterns match Bash commands": "3994c9b1",
++"How a hook resolves": "d0acc9f5",
++"How agent hooks work": "1349c6be",
++"How async hooks execute": "e2e5fcdf",
++"How prompt-based hooks work": "e4ec8c31",
++"How the tool's result is read": "4039eaf5",
++"InstructionsLoaded": "cd1ae3ad",
++"InstructionsLoaded decision control": "5849b466",
++"InstructionsLoaded input": "a08c723a",
++"Interrupt": "ea5030dc",
++"Interrupt input": "fc2a664b",
++"JSON output": "ea188ecb",
++"Limit HTTP hooks": "912a91c4",
++"Limitations": "6d434e2f",
++"Limits on skill hooks": "6ab01943",
++"MCP tool hook fields": "f5a0b774",
++"Match MCP tools": "d7b4e2fc",
++"Match Monitor commands": "57979f98",
++"Matcher patterns": "1deca335",
++"MessageDisplay": "129c9421",
++"MessageDisplay input": "6b9552f0",
++"MessageDisplay output": "f7009f5e",
++"Notification": "717583ff",
++"Notification input": "1fe81146",
++"Other exit codes": "65abe0ef",
++"Other ways to decline an elicitation": "78068a1f",
++"Permission update entries": "63252d40",
++"PermissionDenied": "62fd5b97",
++"PermissionDenied decision control": "21ea7907",
++"PermissionDenied input": "05701f91",
++"PermissionRequest": "87018c95",
++"PermissionRequest decision control": "97e6971c",
++"PermissionRequest input": "9d9e02dc",
++"Persist environment variables": "de0a6083",
++"Persisted variables in PowerShell commands": "ac9eacd5",
++"PostCompact": "9c85888e",
++"PostCompact input": "065ebd86",
++"PostModelSwitch": "a908aab2",
++"PostModelSwitch decision control": "0076a0b5",
++"PostModelSwitch input": "58995d27",
++"PostToolBatch": "90566410",
++"PostToolBatch decision control": "48eed476",
++"PostToolBatch input": "7a9d355a",
++"PostToolUse": "da20240c",
++"PostToolUse after an interrupt": "7fd62383",
++"PostToolUse decision control": "7723c1af",
++"PostToolUse input": "ad3cc4f9",
++"PostToolUseFailure": "01399dff",
++"PostToolUseFailure decision control": "af38feee",
++"PostToolUseFailure input": "0f81e193",
++"PowerShell": "2015d635",
++"PowerShell started no program": "1a230d75",
++"PreCompact": "07e241d6",
++"PreCompact input": "3b5fa0b2",
++"PreCompact output": "0ce9cfa0",
++"PreModelSwitch": "9c04ab7d",
++"PreModelSwitch decision control": "3ad2fdfe",
++"PreModelSwitch input": "b4d3d547",
++"PreModelSwitch timeouts and other exit codes": "d4ccac69",
++"PreSkillShellCommand": "97eba76f",
++"PreSkillShellCommand decision control": "cd307860",
++"PreSkillShellCommand input": "88d2f711",
++"PreToolUse": "551d6b58",
++"PreToolUse `ask` decisions in auto mode": "a286baed",
++"PreToolUse `updatedInput` in auto mode": "78bf77b6",
++"PreToolUse decision control": "1e718db7",
++"PreToolUse input": "ca484dec",
++"Prompt and agent hook fields": "b89d0140",
++"Prompt hook configuration": "3300c41f",
++"Prompt-based hooks": "b4f58711",
++"Read": "f6862124",
++"Reference scripts by path": "05ad3ff3",
++"Reference scripts by path in PowerShell hooks": "95f4cfe2",
++"Reload skills that a hook installs": "8c23474a",
++"Response schema": "e2cf6e67",
++"Resume when a deferred tool is unavailable": "aa7eeb8e",
++"Run hooks in the background": "250a2f04",
++"Run tests after file changes": "2f0fc548",
++"Security best practices": "89244af4",
++"Security considerations": "da39a3ee",
++"SessionEnd": "a72e2d97",
++"SessionEnd input": "7d9ebf05",
++"SessionStart": "40ae19b9",
++"SessionStart decision control": "5152d1c5",
++"SessionStart input": "f60b19a8",
++"Setup": "b4fc1515",
++"Setup decision control": "2ad97dd1",
++"Setup input": "707ce8e3",
++"Stop": "8ef5c7b5",
++"Stop decision control": "4630f6cf",
++"Stop input": "025b5aa0",
++"StopFailure": "0f144e1e",
++"StopFailure input": "0432da08",
++"SubagentStart": "01fb21aa",
++"SubagentStart input": "09ab9898",
++"SubagentStop": "2a9278df",
++"SubagentStop input": "89313581",
++"TaskCompleted": "cf261959",
++"TaskCompleted decision control": "39e0b5ca",
++"TaskCompleted input": "9e3e90c2",
++"TaskCreated": "3e3e24c1",
++"TaskCreated decision control": "b5bcfaaf",
++"TaskCreated input": "fb1fa30f",
++"TeammateIdle": "80cd8636",
++"TeammateIdle decision control": "5231f8e4",
++"TeammateIdle input": "4f9b9fb3",
++"The `/hooks` menu": "41586767",
++"Timeouts": "58378f61",
++"Tools that require user interaction": "174d1a34",
++"UserPromptExpansion": "cdac6dca",
++"UserPromptExpansion decision control": "3ecd2b85",
++"UserPromptExpansion input": "c0cd479c",
++"UserPromptSubmit": "3876ae05",
++"UserPromptSubmit decision control": "b9233423",
++"UserPromptSubmit input": "99f21844",
++"WebFetch": "09ecf691",
++"WebSearch": "5ffe4836",
++"What a blocked prompt leaves behind": "88068630",
++"When a `setMode` entry is ignored": "0d02b330",
++"When the server is still connecting": "8163570e",
++"Windows PowerShell tool": "24cc804a",
++"Workspace trust": "7d66ec4c",
++"WorktreeCreate": "783800bb",
++"WorktreeCreate input": "29c3fed7",
++"WorktreeCreate output": "9ef2efd3",
++"WorktreeRemove": "3f05c3e8",
++"WorktreeRemove input": "3a5f7707",
++"Write": "e4a6a0cc",
++"Write permission rules as objects": "b618b692",
++"`Esc` during a prompt check": "9ef826ea"
++},
++"hooks-guide": {
++"(inizio)": "e4a6eb8b",
++"Agent-based hooks": "c6dd59fc",
++"Audit configuration changes": "dadd185a",
++"Auto-approve specific permission prompts": "d9070593",
++"Auto-format code after edits": "78f0dbc4",
++"Automate actions with hooks": "67aa5081",
++"Block edits to protected files": "720e1b04",
++"Check what a hook did": "31f0f274",
++"Combine results from multiple hooks": "c2eb36e7",
++"Configure hook location": "448077c0",
++"Fields at the wrong level": "822cff73",
++"Filter by tool name and arguments with the `if` field": "6126705d",
++"Filter hooks with matchers": "647e44a0",
++"Get notified when Claude needs input": "aeb6aaca",
++"HTTP hooks": "27f796b0",
++"Hook JSON has no effect": "3264bf52",
++"Hook error in output": "80898ace",
++"Hook input": "523790f7",
++"Hook not firing": "7eae6ead",
++"Hook output": "4aa4d420",
++"Hooks and permission modes": "7d73e7e9",
++"How hooks work": "48d5eec6",
++"Learn more": "f3bcf3c6",
++"Limitations": "82b657e2",
++"Limitations and troubleshooting": "da39a3ee",
++"Prompt-based hooks": "d0f3b93a",
++"Re-inject context after compaction": "f8ebd106",
++"Read input and return output": "072a301e",
++"Reload environment when directory or files change": "e1d24c9d",
++"Set up your first hook": "c02980dd",
++"Shell profile output before the JSON": "7b6eeb83",
++"Stop hook hits the block cap": "034bb5c7",
++"Structured JSON output": "f2c079e5",
++"What you can automate": "ecf48e1f",
++"`/hooks` shows no hooks configured": "efbdd528"
++},
++"memory": {
++"(inizio)": "e4a6eb8b",
++"AGENTS.md": "9f1ed2ff",
++"Audit and edit your memory": "86a26e13",
++"Audit your instruction files": "590ec7e1",
++"Auto memory": "ac27c54d",
++"CLAUDE.md files": "109619f1",
++"CLAUDE.md vs auto memory": "cbe23373",
++"Choose where to put CLAUDE.md files": "b5cd0a89",
++"Choose which instruction files load": "30ce6646",
++"Claude ignores the end of my subdirectory CLAUDE.md": "954890ee",
++"Claude isn't following my CLAUDE.md": "a98582e0",
++"Deploy organization-wide CLAUDE.md": "eb9c9df8",
++"Enable or disable auto memory": "687289d9",
++"Exclude specific CLAUDE.md files": "7704990d",
++"How CLAUDE.md files load": "dc08b175",
++"How Claude remembers your project": "60c7f15a",
++"How it works": "8121ab9f",
++"I don't know what auto memory saved": "9da2d5b0",
++"Import additional files": "c45af9bd",
++"Instructions seem lost after `/compact`": "5954bf31",
++"Load from additional directories": "2c0af9b2",
++"Manage CLAUDE.md for large teams": "e5fe003f",
++"Migrate instructions from other tools": "cb948e8a",
++"My AGENTS.md isn't loading": "6896b1a6",
++"My CLAUDE.md is too large": "a7565359",
++"Organize rules with `.claude/rules/`": "01e6f59c",
++"Path-specific rules": "789b0e67",
++"Related resources": "0995b094",
++"Remove an earlier AGENTS.md workaround": "ba7dde90",
++"Rule frontmatter reference": "ef85a807",
++"Set up a project CLAUDE.md": "b7222745",
++"Set up rules": "c20ad524",
++"Share one file with other coding tools": "3e12dd35",
++"Share rules across projects with symlinks": "2d2c9f36",
++"Storage location": "499c6fa4",
++"Troubleshoot memory issues": "a5ebe5bb",
++"User-level rules": "4bc8aa02",
++"View and edit with `/memory`": "77c7203c",
++"When AGENTS.md support is unavailable": "69c29932",
++"When Claude Code reads AGENTS.md": "599039b8",
++"When to add to CLAUDE.md": "88e70489",
++"Where AGENTS.md differs from CLAUDE.md": "afd306b1",
++"Write effective instructions": "c17cffbd"
++},
++"model-config": {
++"(inizio)": "e4a6eb8b",
++"A new session starts on a different model than you picked": "bac93fe5",
++"Adaptive reasoning and fixed thinking budgets": "8c115816",
++"Add a custom model option": "52a48728",
++"Add provider model IDs to an `availableModels` allowlist": "09d975a7",
++"Adjust effort level": "8a8843c5",
++"Answer the one-time 400K prompt": "27bc9472",
++"Ask before switching": "25905938",
++"Automatic model fallback": "5da86d5b",
++"Available models": "7336a80a",
++"Block specific models or versions": "0fa0d7ae",
++"Change the effort level with keyboard shortcuts": "998ab1f4",
++"Check the effort level you set": "6fb981f0",
++"Check what triggered fallback": "a97954f9",
++"Checking your current model": "2849d165",
++"Choose an effort level": "a3a11b51",
++"Claude Code switches back after you pick a model": "837891f4",
++"Compaction near 400K on a 1M model": "eeb36e57",
++"Context window and auto-compaction": "910a934a",
++"Context window behind an LLM gateway": "d2720ee5",
++"Context window for a pinned model ID": "41c0fd6a",
++"Control the model users run on": "e6339e37",
++"Correct the window for a gateway or custom model ID": "f8ca7dcf",
++"Customize pinned model display and capabilities": "99fd4ec4",
++"Default auto-compact thresholds": "a30f8cd6",
++"Default model behavior": "c6bbef00",
++"Effort and thinking": "9c883937",
++"Effort level after a fallback": "17675746",
++"Effort level of subagents and teammates": "cc4ef25a",
++"Enable fallback on Bedrock, Agent Platform, and Foundry": "ffdcbcbe",
++"Enforce the allowlist for the Default model": "fc3ad835",
++"Environment variables": "4059d112",
++"Extended context": "8b507696",
++"Extended thinking": "7a525b44",
++"Fable and usage credits": "dd1be73d",
++"Fallback for cryptanalysis flags": "7b0071e7",
++"Fallback model chains": "dac84827",
++"Fallback models": "60755d21",
++"Fix a mistyped model name": "ec86e903",
++"Haiku 5.5 context window and pricing": "a8ac3360",
++"Hide older versions of a pinned model": "27ba46ce",
++"How Claude Code picks a model for `default` and `opusplan`": "5199276f",
++"If a shortcut doesn't change the effort level": "24c480a7",
++"Mantle model IDs": "7d5d6763",
++"Merge behavior": "ca8cab68",
++"Model aliases": "390ab9b1",
++"Model configuration": "45e73f30",
++"Organization default model": "39467548",
++"Organization effort limits": "bbe17849",
++"Organization model restrictions": "dc840bcd",
++"Override model IDs per version": "d50496d7",
++"Pin models for third-party deployments": "410cdd1f",
++"Restrict model selection": "72cdb400",
++"Save an auto-compact window for cloud sessions": "5dc4be89",
++"Security research and biology workloads": "1cc6c62d",
++"Select 1M context for Opus 4.6 or Sonnet 4.6": "082dcf69",
++"Send no effort level": "1485ef8e",
++"Sessions that run past 400K by default": "8d36c685",
++"Set a default model for new sessions": "5c01921a",
++"Set the auto-compact window": "b6b7e592",
++"Set the effort level": "55ebcb3e",
++"Setting your model": "5146d366",
++"Sonnet 4.6 on Pro, Max, and Ultra plans": "2afde2a5",
++"Subagents switch or fail without asking": "8475bd79",
++"Surface coverage": "613a716e",
++"Turn off 1M context": "5520d74a",
++"Use `modelOverrides` with `--model` and `availableModels`": "d6fd9eed",
++"Use ultrathink for one-off deep reasoning": "ee75bb05",
++"Values and warnings for `CLAUDE_CODE_AUTO_COMPACT_WINDOW`": "31accd8f",
++"Version history": "b3eb56a2",
++"Warnings for retiring models": "1d6475ea",
++"When a model is not available to your account": "e3b09bda",
++"When a new effort level starts": "1b404036",
++"When the allowlist limits Cowork": "4a1fb696",
++"Where you can't turn thinking off": "60481de0",
++"Which IDs `CLAUDE_CODE_MAX_CONTEXT_TOKENS` applies to": "e79fcd42",
++"Which entries Claude Code tries": "5ecf7b31",
++"Which model a resumed session uses": "c403ad53",
++"Work with Fable": "cb73d031",
++"`default` model setting": "2822fc5e",
++"`opusplan` model setting": "6c8405f2"
++},
++"permission-modes": {
++"(inizio)": "e4a6eb8b",
++"Actions no mode auto-approves": "6aca5678",
++"Analyze before you edit with plan mode": "73936d2d",
++"Approvals you state in conversation": "b9ea6980",
++"Auto mode on Bedrock, Agent Platform, or Foundry": "8245b48d",
++"Auto-approve file edits with acceptEdits mode": "1994b2f7",
++"Available modes": "ec43d0f6",
++"Boundaries you state in conversation": "172dd1e1",
++"Bypass permissions ignored in a background session": "889f2309",
++"Check which model the classifier used": "930943a8",
++"Choose a permission mode": "501d44ea",
++"Choose the classifier model": "be437a09",
++"Common setups": "ee2c7b4a",
++"Countdown after three blocks in a row": "d6e4928f",
++"Critical paths": "56b31233",
++"Critical-path removals in each permission mode": "902ee24f",
++"Default classifier model": "1b649e4a",
++"Deny tool calls that need approval with dontAsk mode": "4ef9bdc2",
++"Eliminate permission prompts with auto mode": "55a2ae2f",
++"Have Claude ask before using a connector tool": "277a6037",
++"Hooks that add a secret": "5ac21a68",
++"How auto mode evaluates actions": "abe32a08",
++"Other targets that count as critical paths": "57aeb8c4",
++"Paths that get the mounted drive prompt": "d67b16b8",
++"Permission modes with the HIPAA configuration": "930d71cd",
++"Permission prompts in plan mode from February 16, 2027": "31411b9f",
++"Plan in a sidebar": "ababf71d",
++"Protected paths": "6ecd98a4",
++"Reads outside the working directories": "c32883bc",
++"Removals inside nested commands and inline scripts": "a8c52b8d",
++"Removals that still prompt with the mounted drive prompt off": "ede848ba",
++"Remove-Item in PowerShell": "c0aa36ba",
++"Repeated-block thresholds": "b79b674d",
++"Restricted mode refuses bypassPermissions": "4b104aeb",
++"Review and approve a plan": "ef93aa0f",
++"Rewrite a flagged command": "9ca1f50e",
++"See also": "5fbe0938",
++"Server-side classifier review": "1c1d5ebb",
++"Set plan mode as the default": "ad01b485",
++"Skip all checks with bypassPermissions mode": "9a4e6a5e",
++"Start in a different permission mode": "c579d4b4",
++"Startup notices about the critical-path removal prompt": "63df4864",
++"Switch permission modes": "2a83e4b9",
++"The `Dangerous rm operation not ruled out` prompt": "fc4f9d96",
++"The mounted drive prompt": "5455f7fd",
++"Time limits and denials in auto and bypassPermissions modes": "d6b1bb94",
++"Tool calls denied in `claude -p` and Agent SDK runs": "1561ae53",
++"Troubleshoot your classifier model": "ada01ea9",
++"Turn off the critical-path removal prompt in bypassPermissions mode": "de7ced49",
++"Turn off the mounted drive prompt": "1a5daa4e",
++"What the classifier blocks by default": "fcae0fd0",
++"When auto mode falls back": "a3a2793f",
++"Which mode a session starts in": "517dc63f",
++"Which paths are critical": "57982e3a",
++"Why the critical-path removal prompt stays on": "b43e387f",
++"`claude agents` shows the bypass permissions warning that interactive sessions skip": "1021005a"
++},
++"remote-control": {
++"\"Couldn't reconnect to your Remote Control session\"": "efe7051e",
++"\"Couldn't verify Remote Control eligibility\"": "2250fb3c",
++"\"Couldn't verify your organization's policy for remote control\"": "0d11e026",
++"\"Previous session is unavailable — run /remote-control to start a new one\"": "a5e1e7c8",
++"\"Remote Control disconnected\" or \"Can't reach\"": "1c219ba3",
++"\"Remote Control got an unexpected server response\"": "b14417d9",
++"\"Remote Control is disabled by your organization's policy\"": "18974dad",
++"\"Remote Control is only available when using Claude via api.anthropic.com\"": "7cd3a772",
++"\"Remote Control isn't enabled for this account\"": "3061951d",
++"\"Remote Control requires a claude.ai subscription\"": "426d8133",
++"\"Remote Control requires a full-scope login token\"": "c6b374d4",
++"\"Remote Control requires feature-flag evaluation\"": "6ea6f01c",
++"\"Remote Control was turned off by your organization's policy\"": "1e7aa36a",
++"\"Remote credentials fetch failed\"": "2b20ee95",
++"\"The program file this Remote Control started from is gone\"": "e1fa50c4",
++"\"Trusted devices now required — run /remote-control to start a new session\"": "e1075b13",
++"\"Unable to determine your organization for Remote Control eligibility\"": "d83474df",
++"\"Your organization requires Trusted Devices for Remote Control, but this device is not enrolled\"": "cef8de51",
++"\"session expired for trusted-device check\"": "84ba8226",
++"\"working folder not found\"": "f1b6e34d",
++"(inizio)": "e4a6eb8b",
++"Authorize a connector again from your shell": "fabd60b3",
++"Auto-connect with `DISABLE_TELEMETRY` or `DO_NOT_TRACK` set": "343a7d8c",
++"Check connection status": "3b8a97be",
++"Connect from another device": "060d9a2e",
++"Connection and security": "448c860a",
++"Continue local sessions from any device with Remote Control": "31d97f2d",
++"Device-bound sign-ins": "e93b728b",
++"Enable Remote Control for all sessions": "d86dcae0",
++"Enable Trusted Devices for a Team or Enterprise organization": "29101288",
++"Fork a session from your browser": "3ac7adc9",
++"Limitations": "9fa17563",
++"Manage enrolled devices": "548e35c2",
++"Mobile push notifications": "ae28423d",
++"Related resources": "22782a7b",
++"Remote Control availability": "698aa439",
++"Remote Control vs cloud sessions": "f89592e8",
++"Requirements": "0ef431f3",
++"Resume sessions after stopping the server": "25898d8f",
++"Revoke a lost or stolen device": "4296ad67",
++"Set the default spawn mode for a project": "eba1aabf",
++"Start a Remote Control session": "c53e69b8",
++"Start a new session from your phone or browser": "fb512932",
++"Troubleshooting": "da39a3ee",
++"Trusted Devices": "eab07ef6",
++"What connected devices see": "2bee27cc",
++"What members see": "fe9a3c5a"
++},
++"routines": {
++"(inizio)": "e4a6eb8b",
++"A scheduled task turned off with a usage credits notice": "5bc62430",
++"API reference": "490c2afd",
++"Add a GitHub trigger": "7303d2fd",
++"Add a schedule trigger": "fa9689e7",
++"Add an API trigger": "b4a6542f",
++"Artifacts in Accept edits mode": "0e86d9c9",
++"Automate work with scheduled tasks": "c872e726",
++"Configure triggers": "d2723f74",
++"Connectors": "e94f6c42",
++"Create a scheduled task": "8bb0128f",
++"Create from the CLI": "a07dddb0",
++"Create from the web": "b7a6b00b",
++"Edit and control scheduled tasks": "1bb0a491",
++"Environments and network access": "f09de036",
++"Example use cases": "4ad9a5e0",
++"Filter pull requests": "0bd755f1",
++"Full-page form": "ae61fc5e",
++"Manage scheduled tasks": "38c934a6",
++"Manage scheduled tasks from the CLI": "6a929249",
++"Permission prompts during a run": "cf0df0f5",
++"Related resources": "57926d8e",
++"Repositories and branch permissions": "4726b9a0",
++"Schedule a one-off run": "b88273ee",
++"Scheduled tasks are off for your organization": "ef50a598",
++"Supported events": "9c43f27c",
++"Trigger a scheduled task": "2ac7fa44",
++"Troubleshooting": "da39a3ee",
++"Usage and limits": "9951f711",
++"View and interact with runs": "9de366cb",
++"Warnings under History": "d9349b7b",
++"When a run publishes an artifact without asking": "60153489",
++"Where the name routines still appears": "26a730df",
++"`/schedule` returns \"Unknown command\"": "3a401aae"
++},
++"scheduled-tasks": {
++"(inizio)": "e4a6eb8b",
++"Compare scheduling options": "806e8fe1",
++"Cron expression reference": "47f97d32",
++"Customize the default prompt with loop.md": "ea397275",
++"Detach without stopping a loop": "65071bf0",
++"Disable session-scoped scheduled tasks": "8e0b9116",
++"How late a recurring task runs": "e401e0d0",
++"How session-scoped scheduled tasks run": "2dde2134",
++"Jitter": "8252f2ba",
++"Let Claude choose the interval": "20e74a5a",
++"Limitations": "981f5287",
++"Manage session-scoped scheduled tasks": "432100b4",
++"Run a prompt repeatedly with /loop": "fe0dc6d5",
++"Run on a fixed interval": "202e6121",
++"Run prompts on a schedule": "68dae37d",
++"Run the built-in maintenance prompt": "a04c2f14",
++"Set a one-time reminder": "0f2c9f45",
++"Stop a loop": "134a59c5",
++"When a one-shot task runs early": "4d702b9b",
++"When a recurring task expires": "83541f56"
++},
++"settings-reference": {
++"(inizio)": "e4a6eb8b",
++"Agents, sessions, and worktrees": "20a2e4a2",
++"All settings": "aee588fe",
++"Allow only the official marketplace": "b81f1401",
++"Allowed source types": "8c62269c",
++"Authentication and providers": "79887f36",
++"Badge constraints": "a60dd996",
++"Change the idle compaction threshold": "7a1625d6",
++"Combine with `extraKnownMarketplaces`": "fffbc5bc",
++"Command input and output": "1b5dee53",
++"Directory names with brackets, braces, or parentheses": "5eefd827",
++"Endpoints that need a pin in managed `env`": "9441cee1",
++"Enterprise and managed settings": "cbeb6b93",
++"Exact matching": "af01470b",
++"Fields for `modelPicker`": "4b1bd1c8",
++"Fields for `modelPricing`": "70f1ade0",
++"Fix startup line problems in an interactive session": "c954685c",
++"Git and attribution": "605e059c",
++"Global config settings": "28eaf74c",
++"Helper failures": "a8ed7121",
++"Hooks and automation": "4050f6e2",
++"How `env` values interact with your shell": "39b80618",
++"Idle compaction in VS Code and the desktop app": "12fd596d",
++"Interface and terminal": "8769f15e",
++"Invalid credential entries in managed settings": "e71250e6",
++"Keys that only Claude Desktop uses": "2f7080e4",
++"Let one directory through the read or write block": "89ee8cb4",
++"MCP": "3d556171",
++"Make force-enabled plugin hooks harder to edit": "d985a035",
++"Marketplace key aliases": "257ce143",
++"Marketplace source types": "5dfb514d",
++"Mask fields for environment variables": "f60a7917",
++"Mask fields for files": "c4e7b91b",
++"Memory and context": "078f1a93",
++"Messages from `denyInsteadOfPrompting`": "c2ff1ef1",
++"Model and responses": "1fb59bd0",
++"Owner wildcards": "67517af3",
++"Permission rule syntax": "4b414bdd",
++"Permission settings": "fdfc5c92",
++"Plugins and skills": "7194400f",
++"Privacy and telemetry": "7de17131",
++"Remote, desktop, and notifications": "4ed121b2",
++"Sandbox path prefixes": "467d0322",
++"Sandbox settings": "31a4c3e8",
++"Sandboxed commands under the block": "0f3de62e",
++"See also": "9feed44c",
++"Set the claude.ai Project for a session": "73ec10e0",
++"Settings index": "a9ec05f3",
++"Status line and file suggestion gates": "4b6fd731",
++"Tools": "3fc0b97d",
++"Updates and versioning": "78ea6df6",
++"Usage through a Claude apps gateway": "e095dce5",
++"Variables Claude Code ignores in `env`": "2b80f73a",
++"What else `denyInsteadOfPrompting` stops": "349fd31d",
++"What runs under `allowManagedHooksOnly`": "b92319d9",
++"What the write block refuses and what stays writable": "1d0dff04",
++"When Claude Code applies `env` values": "fd8ab1c6",
++"When the `customHeadersHelper` command fails": "8805f75d",
++"When the `customHeadersHelper` command reruns": "845d0cbe",
++"Where wildcards work in sandbox paths": "7103f8fb",
++"Which models a `modelPricing` row applies to": "7fb1f4c4",
++"Which source sets the Project": "25b6adb2",
++"Write the helper output": "de59ed36",
++"`advisorModel`": "0ba14dcc",
++"`agentPushNotifEnabled`": "2ab40a9b",
++"`agent`": "ab146cd8",
++"`allowAllClaudeAiMcps`": "2d4d89e7",
++"`allowClaudeInChromeWithManagedMcp`": "8a6805a4",
++"`allowManagedHooksOnly`": "b1880342",
++"`allowManagedMcpServersOnly`": "f5a851e7",
++"`allowManagedPermissionRulesOnly`": "82005992",
++"`allowMobileSimulatorToolsOutsideSandbox`": "da5f6a52",
++"`allowNestedModelAccessUnderForceLogin`": "4c4fb31d",
++"`allowedAdminConsoleOrgUUIDs`": "4ecb79ac",
++"`allowedChannelPlugins`": "ef0071d3",
++"`allowedHttpHookUrls`": "88e55e36",
++"`allowedMcpServers`": "66a8a574",
++"`allowedProviders`": "1615518a",
++"`alwaysThinkingEnabled`": "346e092d",
++"`apiKeyHelper`": "ccaae441",
++"`appendPlugins`": "30156069",
++"`askUserQuestionTimeout`": "8dd60412",
++"`attribution.commit`": "9df22b12",
++"`attribution.pr`": "1eb7614e",
++"`attribution.sessionUrl`": "e026fbb5",
++"`attributionProjectPolicy`": "7e99e0ee",
++"`attributionProject`": "e2c3d747",
++"`attribution`": "a352722d",
++"`autoCompactEnabled`": "9f8e3d02",
++"`autoCompactWindow`": "b77a600c",
++"`autoConnectIde`": "64713813",
++"`autoContinueAtUsageLimit`": "b7da9403",
++"`autoInstallIdeExtension`": "cef0afc5",
++"`autoMemoryDirectory`": "d1b07b41",
++"`autoMemoryEnabled`": "0887ae2a",
++"`autoMode.classifyAllShell`": "dac36bb4",
++"`autoMode`": "5ddee042",
++"`autoScrollEnabled`": "aac7d1ef",
++"`autoUpdatesChannel`": "24cbc9f4",
++"`availableModelsMatch`": "7594e7e4",
++"`availableModels`": "40a7bebb",
++"`awaySummaryEnabled`": "238add5a",
++"`awsAuthRefresh`": "e918b1c3",
++"`awsCredentialExport`": "5930d4ea",
++"`axScreenReader`": "450427a2",
++"`bashEditDiffEnabled`": "21d4079d",
++"`bashOutputMaxChars`": "1dcc0ce5",
++"`blockedMarketplaces`": "81a7bf8c",
++"`browserExternalPageTools`": "df554ea4",
++"`channelsEnabled`": "84971be4",
++"`claudeInChromeDefaultEnabled`": "934cae95",
++"`claudeMdExcludes`": "aaa9882e",
++"`claudeMd`": "71d68e21",
++"`cleanupPeriodDays`": "eec43fda",
++"`companyAnnouncements`": "eb7120d7",
++"`copyFullResponse`": "e405647c",
++"`copyOnSelect`": "34599f8b",
++"`crossSessionInbound`": "a4d49964",
++"`customHeadersHelper`": "c50266d4",
++"`defaultShell`": "f4eb04b2",
++"`defaultToAgentsView`": "f6f2584e",
++"`deniedMcpServers`": "ac212ec9",
++"`deniedModels`": "4cf89fc2",
++"`desktopMcpServersListScope`": "8cebcb3d",
++"`desktopSessionCleanupPeriodDays`": "21d28da9",
++"`dialogExpiry`": "86a59be9",
++"`diffTool`": "f684656c",
++"`disableAgentView`": "a0d319e2",
++"`disableAllHooks`": "fca2bd0f",
++"`disableArtifact`": "26809757",
++"`disableAutoMode`": "79571a61",
++"`disableBrowserExternalNavigation`": "9ea7a650",
++"`disableBundledSkills`": "5c862175",
++"`disableClaudeAiConnectors`": "50555a8d",
++"`disableCommandPluginSources`": "032d94fb",
++"`disableDeepLinkRegistration`": "29e03ef1",
++"`disableDesktopLocalSessions`": "c0e4d03b",
++"`disableDirectMcpSkills`": "01bbaa1d",
++"`disableMobileSimulatorTools`": "0c99dd53",
++"`disableRemoteControl`": "16d4107b",
++"`disableRemotePreviewScripts`": "5b3b9443",
++"`disableSideloadFlags`": "e22d6497",
++"`disableSkillShellExecution`": "1d94dbb7",
++"`disableWindowsBashCommandSplit`": "04f67a3d",
++"`disableWorkflows`": "a449dbe6",
++"`disabledMcpjsonServers`": "b970bf83",
++"`editorMode`": "a27305f9",
++"`effortLevel`": "44aea948",
++"`emojiCompletionEnabled`": "55885c27",
++"`enableAllProjectMcpServers`": "4759e978",
++"`enableArtifact`": "a8e74676",
++"`enableWorkflows`": "cf744d80",
++"`enabledMcpjsonServers`": "e8fddf9a",
++"`enabledPlugins`": "1e061fa4",
++"`enforceAnthropicSignIn`": "6b467601",
++"`enforceAvailableModels`": "14715bb5",
++"`env`": "541867d9",
++"`externalEditorContext`": "53ac6bce",
++"`extraKnownMarketplaces`": "ac91915d",
++"`fallbackModel`": "bc194bdc",
++"`fastModePerSessionOptIn`": "794fb7c8",
++"`fastMode`": "fb28e24e",
++"`feedbackDrafts`": "3e6bd161",
++"`feedbackSurveyRate`": "3b182a1f",
++"`fileCheckpointingEnabled`": "9d8ffb0c",
++"`fileSuggestion`": "fb32dd68",
++"`footerLinksRegexes`": "aefc0018",
++"`forceLoginGatewayUrl`": "3caa7933",
++"`forceLoginMethod`": "e4e019fe",
++"`forceLoginOrgUUID`": "b6a3c4e4",
++"`forceRemoteSettingsRefresh`": "69319298",
++"`gatewayInternalNetworks`": "ee90356e",
++"`gcpAuthRefresh`": "098c247a",
++"`hooks`": "327415e2",
++"`httpHookAllowedEnvVars`": "93ec519c",
++"`idleCompaction`": "74753976",
++"`includeCoAuthoredBy`": "ca1d0e53",
++"`includeGitInstructions`": "c87ad4ea",
++"`inferenceIdpOidc`": "5bc1414d",
++"`inputNeededNotifEnabled`": "157f82b9",
++"`isolatePeerMachines`": "ed36ebd7",
++"`keybindingFlavor`": "97d2c1e0",
++"`language`": "d8d8dbf4",
++"`leftArrowOpensAgents`": "19852905",
++"`managedMcpServers`": "2e09a9e9",
++"`managedSourcesBehavior`": "430c0012",
++"`maxEffortLevel`": "b25d0d09",
++"`maxProseWidth`": "6225b28b",
++"`minimumVersion`": "f90afbed",
++"`modelOverrides`": "3098bd06",
++"`modelPicker`": "63ae25bd",
++"`modelPricing`": "014eba54",
++"`modelSettings`": "34a4781e",
++"`model`": "a11bcc5d",
++"`otelHeadersHelper`": "7daf90d9",
++"`outputStyle`": "ebc3ff70",
++"`parentSettingsBehavior`": "4ccd7fc0",
++"`permissionExplainerEnabled`": "36c75e03",
++"`permissions.additionalDirectories`": "fddf2f9b",
++"`permissions.allow`": "397e703f",
++"`permissions.ask`": "f6291793",
++"`permissions.blockReadsOutsideWorkingDirectories`": "f306d483",
++"`permissions.blockWritesOutsideWorkingDirectories`": "2565db9b",
++"`permissions.defaultMode`": "980153fb",
++"`permissions.denyInsteadOfPrompting`": "b99d9c16",
++"`permissions.deny`": "76f7b94d",
++"`permissions.disableBypassPermissionsMode`": "48713e86",
++"`permissions`": "52e44427",
++"`plansDirectory`": "3c966d1e",
++"`pluginConfigs`": "c8badcbf",
++"`pluginSuggestionMarketplaces`": "98070523",
++"`pluginTrustMessage`": "0f7cae15",
++"`policyHelper.path`": "0865eb14",
++"`policyHelper.refreshIntervalMs`": "c9c5bcd8",
++"`policyHelper.timeoutMs`": "3908918c",
++"`policyHelper`": "563825c8",
++"`prStatusFooterEnabled`": "18d5c29d",
++"`prUrlTemplate`": "f024a9bc",
++"`precomputeCompactionEnabled`": "580d2a7a",
++"`preferredNotifChannel`": "5fb3135e",
++"`prefersReducedMotion`": "666dd92e",
++"`prependPlugins`": "68c217ac",
++"`processWrapper`": "bee8672b",
++"`promptCacheTtl`": "7672e14d",
++"`promptSuggestionEnabled`": "526e0652",
++"`remote.defaultEnvironmentId`": "3f4e4d98",
++"`remoteControlAtStartup`": "e9149a21",
++"`requiredMaximumVersion`": "d3d645f6",
++"`requiredMinimumVersion`": "48fb3f71",
++"`respectGitignore`": "f0e3aa53",
++"`respondToBashCommands`": "dabf49ca",
++"`sandbox.allowAppleEvents`": "37f630fe",
++"`sandbox.allowNestedUserNamespaces`": "d7dab9e7",
++"`sandbox.allowNewRepositories`": "42a9536f",
++"`sandbox.allowUnsandboxedCommands`": "012b235e",
++"`sandbox.autoAllowBashIfSandboxed`": "5c7f3e99",
++"`sandbox.bwrapPath`": "c0f52030",
++"`sandbox.credentials.allowPlaintextInject`": "74c545e6",
++"`sandbox.credentials.awsPairs`": "dc7eda4a",
++"`sandbox.credentials.envVars`": "6f984575",
++"`sandbox.credentials.files`": "00f43a62",
++"`sandbox.credentials.preset`": "26e6abf7",
++"`sandbox.credentials.sigv4`": "73f49751",
++"`sandbox.credentials`": "a9d42c8d",
++"`sandbox.enableWeakerNestedSandbox`": "4db2cef4",
++"`sandbox.enableWeakerNetworkIsolation`": "14228dda",
++"`sandbox.enabled`": "333e00da",
++"`sandbox.excludedCommands`": "a489c5f2",
++"`sandbox.failIfUnavailable`": "f3456ec3",
++"`sandbox.filesystem.allowManagedReadPathsOnly`": "a802defd",
++"`sandbox.filesystem.allowRead`": "baccd256",
++"`sandbox.filesystem.allowWrite`": "43937cf6",
++"`sandbox.filesystem.ask`": "1b92917c",
++"`sandbox.filesystem.denyRead`": "665e7df8",
++"`sandbox.filesystem.denyWrite`": "ceaa411e",
++"`sandbox.filesystem.disabled`": "a4325ff0",
++"`sandbox.filesystem`": "08392064",
++"`sandbox.ignoreViolations`": "3f7626bd",
++"`sandbox.network.allowAllUnixSockets`": "b0983a1e",
++"`sandbox.network.allowLocalBinding`": "9a8c4f99",
++"`sandbox.network.allowMachLookup`": "855cb8b4",
++"`sandbox.network.allowManagedDomainsOnly`": "1b617861",
++"`sandbox.network.allowUnixSockets`": "66195eb5",
++"`sandbox.network.allowedDomains`": "4492c44a",
++"`sandbox.network.deniedDomains`": "da50e415",
++"`sandbox.network.httpProxyPort`": "1d044cbc",
++"`sandbox.network.socksProxyPort`": "a4e4d7da",
++"`sandbox.network.strictAllowlist`": "6babf0b6",
++"`sandbox.network.tlsTerminate`": "37c2d31c",
++"`sandbox.network`": "d3faf69c",
++"`sandbox.ripgrep`": "a92cfd82",
++"`sandbox.socatPath`": "7ff62981",
++"`sandbox`": "244d28be",
++"`showClearContextOnPlanAccept`": "1c8bb300",
++"`showNotificationPreviews`": "83d03dbf",
++"`showThinkingSummaries`": "7cbe218d",
++"`showTurnDuration`": "64de2662",
++"`skillListingBudgetFraction`": "e0909633",
++"`skillListingMaxDescChars`": "504d9ffc",
++"`skillOverrides`": "dd0eea53",
++"`skipAutoPermissionPrompt`": "03fbf562",
++"`skipDangerousModePermissionPrompt`": "b4eb06dd",
++"`skipWebFetchPreflight`": "7b641834",
++"`spellcheck`": "d8eb4dc8",
++"`spinnerTipsEnabled`": "f2a75108",
++"`spinnerTipsOverride`": "911996ea",
++"`spinnerVerbs`": "306d0c3f",
++"`sshConfigs`": "4a2967d5",
++"`sshHostAllowlist`": "fb765195",
++"`sshHostCommands`": "2636bfb9",
++"`statusLine`": "01f441d5",
++"`strictKnownMarketplaces`": "eaf57c0e",
++"`strictPluginOnlyCustomization.agents`": "aac2b2c6",
++"`strictPluginOnlyCustomization.hooks`": "386df1a6",
++"`strictPluginOnlyCustomization.mcp`": "4ffaf0dd",
++"`strictPluginOnlyCustomization.skills`": "98587078",
++"`strictPluginOnlyCustomization`": "d372e073",
++"`subagentPromptCacheTtl`": "14490259",
++"`switchModelsOnFlag`": "cc417b28",
++"`syncClaudeAiPlugins`": "d4142574",
++"`syncClaudeAiSkills`": "8ba2cf7d",
++"`syntaxHighlightingDisabled`": "ac08950c",
++"`taskOutputMaxChars`": "700306f5",
++"`teammateDefaultModel`": "0de3b445",
++"`teammateMode`": "d4791948",
++"`terminalProgressBarEnabled`": "84fa9030",
++"`terminalTitleFromRename`": "73f206c7",
++"`theme`": "213cb95e",
++"`timeFormat`": "2358baed",
++"`timeZone`": "1b484642",
++"`tui`": "fd463df4",
++"`ultracode`": "bdbfb8e3",
++"`useAutoModeDuringPlan`": "cf93d5c8",
++"`verbose`": "e0278395",
++"`viewMode`": "4677df6b",
++"`vimInsertModeRemaps`": "6b8cb8e4",
++"`voiceEnabled`": "a449517e",
++"`voice`": "217ac141",
++"`wheelScrollAccelerationEnabled`": "e7ba9469",
++"`workflowKeywordTriggerEnabled`": "0069cc5d",
++"`workflowSizeGuideline`": "178f96c5",
++"`worktree.baseRef`": "87e58b03",
++"`worktree.bgIsolation`": "a6065fcf",
++"`worktree.location`": "b1ccb8a1",
++"`worktree.sparsePaths`": "7b11f98f",
++"`worktree.symlinkDirectories`": "3415c3c5",
++"`worktree`": "2bb2f5a8",
++"`wslInheritsWindowsSettings`": "085df225"
++},
++"skills": {
++"(inizio)": "e4a6eb8b",
++"Add supporting files": "333634c2",
++"Advanced patterns": "da39a3ee",
++"Angle brackets in a skill description show as `&lt;` and `&gt;`": "22e42a31",
++"Available string substitutions": "0f84a585",
++"Bundled skills": "6a225d06",
++"Characters a skill name can't hold": "79b74cf8",
++"Check your setup with `/doctor`": "1253e6b6",
++"Choose where skills load": "49d8f699",
++"Claude stops following a skill": "9d62ba23",
++"Configure skills": "0e72b017",
++"Control who invokes a skill": "70cf4aba",
++"Create your first skill": "31fc3574",
++"Edit a skill during a session": "87227063",
++"Evaluate and iterate on a skill": "b48c2f96",
++"Example: Research skill using Explore agent": "88964931",
++"Extend Claude with skills": "86730c8d",
++"Features Claude Code ignores in MCP skills": "e0cd8ad2",
++"Find unused skills": "2048d6c9",
++"Frontmatter reference": "908dc015",
++"Getting started": "da39a3ee",
++"How Claude Code handles the body of a synced skill": "bba67537",
++"How Claude Code handles the frontmatter of a synced skill": "10948b05",
++"How a skill gets its command name": "66d975b8",
++"How injected commands run": "22cad5fa",
++"Inject dynamic context": "838c6ebe",
++"Load skills from a directory outside the project": "d9a3fdc7",
++"Load skills in monorepos and subdirectories": "4b49c05f",
++"Names reserved for synced skills": "c7d8a98c",
++"Override skill visibility from settings": "b6609ee3",
++"Pass arguments to skills": "4d377141",
++"Permission checks on injected commands": "35a65ab4",
++"Personal skills disappeared": "72fe5cf0",
++"Pre-approve tools for a skill": "eed5a22b",
++"Related resources": "5e3b04bd",
++"Remove a skill": "27604096",
++"Resolve skills that share a name": "eb66c1a8",
++"Restrict Claude's skill access": "7096cd2d",
++"Run a same-named skill from an added directory": "e161de13",
++"Run and verify your app": "9a37171e",
++"Run evals with skill-creator": "b1dd7489",
++"Run skills in a subagent": "a4924242",
++"Run your checks before each commit": "8ef2813e",
++"Share skills": "dba9c700",
++"Skill content lifecycle": "ea3fedf7",
++"Skill descriptions are cut short": "7d385e11",
++"Skill not triggering": "27f6bf36",
++"Skill paths don't match": "60ea6b81",
++"Skill triggers too often": "42032beb",
++"Skills from MCP servers": "8576bc90",
++"Skills synced from claude.ai": "4741f5df",
++"Stack several skills in one message": "e1d663a7",
++"Troubleshooting": "da39a3ee",
++"Turn off skill sync": "5cc5794a",
++"Types of skill content": "5b687c2c",
++"Use skills in Cowork and cloud sessions": "57ec660f",
++"Using skill frontmatter outside Claude Code": "80c7ebd3",
++"When a synced skill name matches another command": "4ed8c776",
++"When an injected command fails": "c15e0308",
++"When managed settings lock hooks to plugins": "70a202d1",
++"When no shell command was run": "bb94011b",
++"When only managed permission rules apply": "dc6e168e",
++"Where synced skills load": "47c44e93",
++"Where you write the skill's name": "467c5bfa",
++"Work on Claude API projects": "176ac7a6"
++},
++"sub-agents": {
++"(inizio)": "e4a6eb8b",
++"API errors in subagents": "8f6cebe0",
++"Auto-compaction": "41924605",
++"Available tools": "1f7f203c",
++"Built-in subagents": "de6ac6da",
++"Chain subagents": "b16f77e6",
++"Check a subagent's model": "a37ec539",
++"Check an `agents` directory before a session": "b666ac06",
++"Choose a model": "6372af83",
++"Choose an effort level": "2afd6a7e",
++"Choose between subagents and main conversation": "76350470",
++"Choose the subagent scope": "995f71ee",
++"Code reviewer": "a94ae1e3",
++"Common patterns": "da39a3ee",
++"Concurrent subagent limit": "73d17b2f",
++"Conditional rules with hooks": "2c0561ca",
++"Configure subagents": "254075cd",
++"Control subagent capabilities": "a3734f8c",
++"Create custom subagents": "e65a3622",
++"Data scientist": "3768d27a",
++"Database query validator": "d6b8d43c",
++"Debugger": "6d80be75",
++"Define hooks for subagents": "1379d27e",
++"Disable specific subagents": "1a032d1a",
++"Enable persistent memory": "aef2f788",
++"Example subagents": "cd84c514",
++"Extended thinking in subagents": "544088a2",
++"Finished subagents in the panel and task list": "94839b74",
++"Fork the current conversation": "db7574aa",
++"Frontmatter reference": "3bcae2b7",
++"Hooks in subagent frontmatter": "daaa4937",
++"How forks differ from other subagents": "117212e7",
++"Invoke subagents explicitly": "d8caaf15",
++"Isolate high-volume operations": "356fa0e5",
++"Let Claude wait for a subagent": "4764e84e",
++"Let subagents spawn their own subagents": "6c491007",
++"MCP server names that contain a double underscore": "ed65e414",
++"Manage subagent context": "da39a3ee",
++"Message a subagent by name after a restart": "9afd693c",
++"Next steps": "62f65fd7",
++"Observe and steer running forks": "49d4f9de",
++"Permission modes": "7d73181c",
++"Persistent memory tips": "14e7e4f8",
++"Preload skills into subagents": "a2809b7d",
++"Project-level hooks for subagent events": "f8e57af7",
++"Quickstart: create your first subagent": "a38433a1",
++"Restrict which subagents can be spawned": "ef2042ae",
++"Restrict which tools a subagent can use": "545489da",
++"Resume subagents": "e831e3cc",
++"Run every subagent on one model": "5b755c98",
++"Run parallel research": "3e11781b",
++"Run subagents in foreground or background": "ac631893",
++"Scope MCP servers to a subagent": "29000f5f",
++"Set the auto-compact window for one subagent": "cc4f1398",
++"Subagent files Claude Code skips": "1cadef87",
++"Subagent names": "76d2b3e4",
++"Subagent output scanning": "6ac33a96",
++"Tools, permissions, and results of background subagents": "cc2f087b",
++"Trust required for inline MCP servers": "0bfb8864",
++"Turn fork mode off": "d3d1b1a0",
++"Understand automatic delegation": "999e0920",
++"What loads at startup": "dbb01344",
++"When a subagent has no `effort` field or parameter": "c84fc823",
++"When an allowlist blocks a subagent model": "4f6fee01",
++"Which model a nested subagent runs on": "502b2195",
++"Which subagents run in the background": "3c625eb9",
++"Which version a model alias selects": "f06d3060",
++"Work with subagents": "da39a3ee",
++"Write subagent files": "0cb20c4e"
++}
++}
+diff --git a/docs/novita-claude.md b/docs/novita-claude.md
+new file mode 100644
+index 00000000..70068f72
+--- /dev/null
++++ b/docs/novita-claude.md
+@@ -0,0 +1,25 @@
++# Novità di Claude già valutate
++
++La Casa del Kit legge ogni lunedì tutto ciò che esce e dà un voto a ciò che ci riguarda; ogni progetto legge questa lista da solo, dal vivo, con `python3 -I tools/novita-claude.py <tema>`. Sei caselle per riga; voto: la usiamo · da provare · non serve; «Parole» in inglese (servono a trovarla). Una novità «da provare» si prova prima qui o in una chat di prova, mai per prima in un progetto.
++
++Ultimo giro: 27/12/2026 · Claude Code 2.1.358
++
++| Data | Novità | Voto | Perché | Parole | Fonte |
++|---|---|---|---|---|---|
++| 27/12/2026 | Guida ufficiale «Cosa puoi smettere di fare»: i modelli nuovi hanno bisogno di meno regole | da provare | alcune nostre regole si possono togliere; fermo finché Mario scrive «riprendi» (C25) | rules, instructions, prompt, CLAUDE.md, best practices | [guida](https://code.claude.com/docs/en/best-practices) |
++| 22/12/2026 | I «Progetti» di Claude si scrivono fra loro | non serve | lì i nostri controlli non girano, e le nostre chat si scrivono già | projects, message, cross session | [novità](https://claude.com/changelog/projects-can-message-each-other) |
++| 21/12/2026 | Un controllo poteva fermare il risultato di un aiutante: aggiunto il 18/12, tolto il 21/12 | non serve | ci insegna ad aspettare qualche giorno prima di appoggiarci a una novità | subagent, SubagentStop, hook, block | [versioni](https://code.claude.com/docs/en/changelog) |
++| 18/12/2026 | Modalità automatica: dal 16/02/2027 servono versioni nuove di Claude | la usiamo | in cloud siamo a posto; sul computer di casa le versioni si controllano entro il 31/01; dopo quel giorno riprovare i titoli corretti da soli (42 su 42 passati al 27/12) | auto mode, permission, classifier, hook, updatedInput | [novità](https://claude.com/changelog/auto-mode-changes-february-16) |
++| 18/12/2026 | La modalità automatica dice a Claude, all'inizio, i divieti del progetto | la usiamo | arriva da sola: ci si sbatte contro meno spesso | auto mode, permission, deny, rules | [versioni](https://code.claude.com/docs/en/changelog) |
++| 18/12/2026 | Le chiavi dell'ambiente si possono usare anche mentre la chat si prepara (`with-network-secrets`) | da provare | serve se un giorno la casa del kit diventa privata (C17) | cloud environment, setup script, secrets, credential | [guida](https://code.claude.com/docs/en/cloud-environments) |
++| 17/12/2026 | Metodo: un numero per la velocità e uno per la qualità, sempre gli stessi | la usiamo | è la pagella del lunedì | method, metrics, quality, speed | [articolo](https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start) |
++| 16/12/2026 | Metodo: prima di fare una pagina, chiedersi per quanto servirà; quella che resta ha chi la aggiorna e l'ora dell'ultimo aggiornamento | la usiamo | vale già per «Il kit» e «Stato Avanzamento Progetti» | artifact, page, dashboard, method | [articolo](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts) |
++| 15/12/2026 | Parlare a voce con Claude Code, dal sito e dal programma per computer | da provare | per Mario, quando vuole: parlare invece di scrivere | voice, conversation, dictation | [novità](https://claude.com/changelog/voice-conversations-in-claude-code) |
++| 15/12/2026 | I controlli vedono le foto mandate in chat, col posto in cui stanno | da provare | potrebbero ricordare di salvarle subito, coi nomi coperti | attachments, UserPromptSubmit, hook, image | [guida](https://code.claude.com/docs/en/hooks) |
++| 10/12/2026 | I controlli sanno da soli quale motore usa la chat e quanto è grande la sua memoria | da provare | oggi lo ricavano leggendo il registro: sarebbe più semplice | hook, input, model, context window | [guida](https://code.claude.com/docs/en/hooks) |
++| 09/12/2026 | Gli aiutanti ripartono da soli se il computer in cloud si riavvia | la usiamo | arriva da sola | subagent, resume, restart, cloud | [versioni](https://code.claude.com/docs/en/changelog) |
++| 03/12/2026 | Segnale `Interrupt`: dice chi ha fermato una chat (una persona, un'altra chat o il sistema) | da provare | darebbe la risposta certa a «perché ti sei fermato?» (C30) | interrupt, stop, StopFailure, hook | [guida](https://code.claude.com/docs/en/hooks#interrupt) |
++| 03/12/2026 | Le chat cloud caricano i plugin messi dentro il progetto | non serve | il kit unico arriva dall'account, uguale per tutti i progetti (C26) | plugin, mods, skills, cloud, repository | [versioni](https://code.claude.com/docs/en/changelog) |
++| 30/11/2026 | Dopo il riassunto i file letti prima non tornano in chat da soli | la usiamo | le cose che contano le rimette il nostro ponte | compaction, compact, context, files | [versioni](https://code.claude.com/docs/en/changelog) |
++| 19/11/2026 | `onFailure: block`: un controllo rotto ferma l'azione invece di lasciarla passare | la usiamo | sulla guardia e sul controllo dei copioni con tanti aiutanti | hook, onFailure, block, fail | [guida](https://code.claude.com/docs/en/hooks) |
++| 13/11/2026 | Una sveglia si ferma a chiedere il permesso se usa una skill con permessi o controlli suoi nell'intestazione | la usiamo | per questo nessuna skill del kit li dichiara | scheduled task, loop, skill, allowed-tools, permission | [versioni](https://code.claude.com/docs/en/changelog) |
+diff --git a/tools/domanda.py b/tools/domanda.py
+index a90efb56..69efa897 100644
+--- a/tools/domanda.py
++++ b/tools/domanda.py
+@@ -10,6 +10,7 @@ Uso: python3 -I tools/domanda.py [<file del blocco>] [--decisiva] [--lavoro C19]
+ 1. Forma: gli STESSI controlli dello Stop, coi moduli veri (tools/prevolo.py con domande-chiare e lingua-check: 📌,
+    scelte, sigle, link, scelte al posto di Mario, domanda ripetuta…), più il consiglio (serve alla riga). Forma
+    sbagliata: dice cosa correggere, esce 1, NON prende il numero e non scrive niente. `--guarda`: solo questo.
++   Niente in **grassetto** fuori dalla riga «DOMANDA»: un AVVISO, non un rifiuto (C24-yj).
+ 2. Forma giusta: prende il numero con tools/numero-scheda.py (lo scrive in docs/misure/numeri-scheda/), scrive in cima
+    a «## 0. Aspetta Mario» di docs/DA-FARE.md la riga
+    «- <oggi> · [🛑 · ][❗ · ]<segno giallo> <Nome> <numero> · 📮 B<n> · ❓ [<lavoro>, ]<domanda>: 1 · … (consiglio) · 2 · …»
+@@ -101,6 +102,13 @@ def domanda_in_breve(blocco):
+     return ''
+ 
+ 
++def senza_grassetto(blocco):
++    """C24-yj (Mario 25/12: «sottolineandomi le parti più importanti»): l'avviso se fuori dalla riga «DOMANDA» niente è in grassetto."""
++    if any(re.search(r'\*\*[^*\n]+\*\*', r) for r in blocco.split('\n') if not PAROLA.search(r)):
++        return ''
++    return 'AVVISO: niente in **grassetto**: evidenzia le parole che decidono (almeno la risposta di ogni scelta) e rilancia, il numero resta lo stesso.'
++
++
+ def con_numero(blocco, n, decisiva, dc):
+     """→ il blocco pronto: «DOMANDA B<n>» al posto di «DOMANDA», o in una riga sua sotto «❓»; «🛑» se decisiva."""
+     segno = ' 🛑' if decisiva and '🛑' not in blocco else ''
+@@ -223,6 +231,9 @@ def main():
+         print('\n'.join(problemi[:12]))
+         print('domanda.py: forma da correggere · nessun numero preso, niente scritto')
+         return 1
++    avviso = senza_grassetto(blocco)
++    if avviso:
++        print(avviso)
+     if arg.guarda:
+         print(f'domanda.py: forma giusta ({", ".join(CONTROLLI)} e consiglio) · niente numero, niente scritto (--guarda)')
+         return 0
+diff --git a/tools/fine-turno.py b/tools/fine-turno.py
+index 40d5e93a..fc3a4606 100644
+--- a/tools/fine-turno.py
++++ b/tools/fine-turno.py
+@@ -14,7 +14,8 @@ Stampa, saltando le parti vuote:
+   le righe che ha già letto, da non ripetere (foto di Mario 21/12 21:55: «mi scrivi le cose due volte»);
+ - «SVEGLIA»: col modo «da solo» acceso, la ripresa da mettere (C19: prima la chiedeva solo lo Stop, DOPO il messaggio). Nel piano non c'è
+   più niente di libero: chiede di cercare altro lavoro; non ce n'è, si rilancia con `--cercato` (al programma, mai a Mario; C24-zj).
+-  Se la chat riparte o si ferma lo dice un posto solo, `decidi` di .claude/hooks/da-solo.py: sveglia, titolo e domande vengono da lì;
++  Se la chat riparte o si ferma lo dice un posto solo, `decidi` di .claude/hooks/da-solo.py: sveglia, titolo e domande vengono da lì.
++  Dove la piattaforma rifiuta la sveglia e nel piano c'è lavoro libero dice di continuare nello stesso turno, senza titolo né fondo (C30);
+ - «TITOLO»: il titolo da dare con set_session_title, se quello di adesso non va (giallo se il messaggio chiede a Mario);
+ - «CONTROLLA»: per ogni domanda vecchia, vale ancora? (tools/riproponi.py). Superata: via la riga e si rilancia;
+ - «FONDO»: le ultime righe del messaggio, da copiare così: la domanda riproposta con le scelte e il nome di altre 2 (con `--domanda` solo i nomi), «📋 Piano di
+@@ -218,7 +219,7 @@ def main():
+             da_fare += [x for x in (corto, '' if solo['sveglia'] else solo['motivo']) if x]
+         except Exception as e:  # noqa: BLE001
+             da_fare.append(f'da-solo: non controllato ({type(e).__name__}: {str(e)[:120]})')
+-    if solo.get('stato') == 'cerca':  # prima si sa se resta lavoro: titolo e domande dipendono dalla risposta
++    if solo.get('stato') in ('cerca', 'continua'):  # prima si sa se resta lavoro: titolo e domande dipendono dalla risposta
+         print('DA SISTEMARE PRIMA:\n' + '\n'.join('- ' + x for x in da_fare) + '\n\nPoi rilancia questo comando: titolo e fondo li dà dopo.')
+         return 1
+     lavora, sveglia, dopo = bool(solo.get('riparte')), solo.get('sveglia'), ''
+diff --git a/tools/novita-claude.py b/tools/novita-claude.py
+new file mode 100644
+index 00000000..9fee9503
+--- /dev/null
++++ b/tools/novita-claude.py
+@@ -0,0 +1,377 @@
++#!/usr/bin/env python3
++"""Novità e guide ufficiali di Claude sul tema di un lavoro (C31; Mario 27/12 19:53 «… cercare in modo accurato le nuove funzioni
++o aggiornamenti o metodi di claude appena usciti», B515 = 1 «una cerca per tutte»). Regola: skill `ricerca-aggiornata` «Lavori su Claude».
++Ogni lunedì la Casa del Kit legge tutto (`--giro`) e dà un voto a ogni novità in docs/novita-claude.md. Le altre chat, in ogni
++progetto, leggono da qui quella lista (dal vivo: vale subito, senza un kit nuovo) e cercano solo ciò che è uscito dopo.
++Fonti ufficiali, gratis e senza chiave, fra gli indirizzi permessi in partenza negli ambienti cloud: novità di Claude, versioni di
++Claude Code, ricerca e indice delle guide; nel giro anche il blog e le sezioni cambiate delle guide che ci riguardano.
++Le parole escono verso un sito esterno: in inglese e generiche («stop hook timeout»), mai nomi o dati del progetto.
++Uso: python3 -I tools/novita-claude.py <2-4 parole in inglese> [--giorni 45] [--tutto]
++       tema già nella lista: i voti, poi solo ciò che è uscito dopo l'ultimo giro (`--tutto`: anche prima); mai valutato: gli ultimi 45 giorni
++     python3 -I tools/novita-claude.py --giro     solo nella Casa del Kit: tutto dall'ultimo giro
++     python3 -I tools/novita-claude.py --segna    dopo i voti: segna fatto il giro appena letto (data, versione, impronte delle guide)
++Una fonte che non si apre la nomina, col link da aprire a mano, ed esce 0; 1 = uso sbagliato o giro non segnabile.
++Prova: tools/test-novita-claude.py"""
++import concurrent.futures
++import datetime
++import hashlib
++import html
++import json
++import os
++import re
++import subprocess
++import sys
++import tempfile
++import urllib.parse
++import urllib.request
++from email.utils import parsedate_to_datetime
++
++RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++LISTA = os.path.join(RADICE, "docs", "novita-claude.md")             # c'è solo nella Casa del Kit
++IMPRONTE = os.path.join(RADICE, "docs", "misure", "guide-claude.json")
++CASA = "https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude/refs/heads/claude/kit-ramo-definitivo/docs/novita-claude.md"
++NOVITA = "https://claude.com/changelog/rss.xml"                      # tiene solo le ultime 50: a dicembre 2026 sono 12 giorni
++BLOG = "https://claude.com/resources/articles/rss.xml"
++PAGINE = "https://code.claude.com/docs/en/"
++VERSIONI = PAGINE + "changelog.md"
++INDICE = "https://code.claude.com/docs/llms.txt"
++CERCA = "https://code.claude.com/docs/.well-known/search?q="
++# le guide che riguardano il nostro modo di lavorare: nel giro se ne guardano le sezioni cambiate (intere sono 2 milioni di caratteri)
++SEGUITE = ("best-practices memory hooks hooks-guide skills sub-agents settings-reference permission-modes auto-mode-config context-window model-config costs "
++           "claude-code-on-the-web cloud-environments claude-projects routines scheduled-tasks remote-control cross-session-messaging artifacts").split()
++DEL_KIT = ["hook", "skill", "claude.md", "compact", "permission", "auto mode", "on the web", "cloud session", "scheduled", "subagent"]
++NON_NOSTRE = re.compile(r"agent-sdk|self-hosted|llm-gateway|hipaa|bedrock|vertex|foundry")  # solo se una parola del tema le nomina
++MESI = "January February March April May June July August September October November December".split()
++UTC = datetime.timezone.utc
++OGGI = datetime.datetime.now(UTC)
++VOTI = ("la usiamo", "da provare", "non serve")
++VECCHIO = 10    # giorni: oltre, il giro del lunedì è saltato e il comando lo dice
++SCADUTA = 90    # giorni: poi una riga «non serve» esce dalla lista da sola
++
++
++def leggi(url, finto):
++    """Il testo della fonte; la cartella NOVITA_CLAUDE_DA (prove) prende il posto della rete."""
++    cartella = os.environ.get("NOVITA_CLAUDE_DA")
++    if cartella:
++        with open(os.path.join(cartella, finto), encoding="utf-8") as f:
++            return f.read()
++    richiesta = urllib.request.Request(url, headers={"User-Agent": "novita-claude", "Accept": "text/markdown, application/rss+xml, */*"})
++    with urllib.request.urlopen(richiesta, timeout=20) as r:
++        return r.read(8_000_000).decode("utf-8", "replace")
++
++
++def in_tema(testo, parole):
++    """Quante parole ci sono: le lunghe anche con altre finali (compact → compaction), le corte solo al plurale
++    («stop» non prende «stopped»); «hooks» trova anche «hook»."""
++    n = 0
++    for p in parole:
++        p = p[:-1] if len(p) > 4 and p.endswith("s") else p
++        n += bool(re.search(rf"\b{re.escape(p)}" + ("" if len(p) > 5 else r"(?:e?s)?(?!\w)"), testo, re.I))
++    return n
++
++
++def corta(testo, n):
++    testo = re.sub(r"\s+", " ", testo).strip()
++    return testo if len(testo) <= n else testo[:n].rsplit(" ", 1)[0] + "…"
++
++
++def righe_lista(testo):
++    """(righe buone, righe storte) della tabella: 6 caselle (data, novità, voto, perché, parole, fonte) e un voto che esiste."""
++    buone, storte = [], []
++    for r in testo.splitlines():
++        if re.match(r"\| *\d", r):
++            c = [x.strip() for x in r.strip().strip("|").split("|")]
++            bene = len(c) == 6 and all(c) and c[2] in VOTI and re.fullmatch(r"\d\d/\d\d/\d{4}", c[0])
++            (buone if bene else storte).append(c if bene else r)
++    return buone, storte
++
++
++def lista():
++    """Righe già valutate e giorno dell'ultimo giro: dal file della casa, dagli altri progetti dal vivo."""
++    if os.path.exists(LISTA):
++        with open(LISTA, encoding="utf-8") as f:
++            testo = f.read()
++    else:
++        testo = leggi(CASA, "lista.md")
++    g = re.search(r"^Ultimo giro: (\d\d)/(\d\d)/(\d{4})", testo, re.M)
++    if not g:
++        raise ValueError("lista senza «Ultimo giro»")
++    return righe_lista(testo)[0], datetime.datetime(int(g[3]), int(g[2]), int(g[1]), tzinfo=UTC)
++
++
++def voci_rss(url, finto):
++    """[(quando, titolo, link)] dalla più nuova."""
++    voci = []
++    for v in re.findall(r"<item>(.*?)</item>", leggi(url, finto), re.S):
++        campo = {k: html.unescape((re.search(rf"<{k}>(.*?)</{k}>", v, re.S) or [0, ""])[1]).strip() for k in ("title", "link", "pubDate")}
++        voci.append((parsedate_to_datetime(campo["pubDate"]), corta(campo["title"], 160), campo["link"]))
++    if not voci:
++        raise ValueError("risposta senza voci")
++    return sorted(voci, reverse=True)
++
++
++def righe_versioni(parole):
++    """(ultima versione, [(giorno, voti, riga)]): le righe sul tema, o senza parole ciò che usa il kit."""
++    pezzi = re.split(r"^\*\*(\d+\.\d+\.\d+)\*\*\s*$", leggi(VERSIONI, "changelog.md"), flags=re.M)[1:]
++    if not pezzi:
++        raise ValueError("risposta senza versioni")
++    righe = []
++    for numero, corpo in zip(pezzi[::2], pezzi[1::2]):
++        d = re.search(rf"^({'|'.join(MESI)}) (\d+), (\d{{4}})\s*$", corpo, re.M)
++        giorno = datetime.datetime(int(d[3]), MESI.index(d[1]) + 1, int(d[2]), 23, 59, tzinfo=UTC) if d else OGGI
++        for r in re.findall(r"^\* (.+)$", corpo, re.M):
++            r = r.replace("\\[", "[")
++            voti = in_tema(r, parole or DEL_KIT)
++            altrui = re.match(r"\[?(VSCode|JetBrains|Self-hosted)", r)
++            if voti and not (altrui and altrui[1].lower() not in parole) and (
++                    parole or re.match(r"(\[[^\]]+\] )?(Added|Changed|Removed|Reverted|Deprecated)", r)):
++                righe.append((giorno, voti, f"  {numero} · {corta(r, 260)}"))
++    return pezzi[0], righe
++
++
++def nostra(link, parole):
++    return not NON_NOSTRE.search(link) or bool(NON_NOSTRE.search(" ".join(parole))) or "sdk" in parole
++
++
++def sezioni(parole):
++    """Le sezioni delle guide di oggi più vicine al tema, dalla ricerca ufficiale."""
++    testo = leggi(CERCA + urllib.parse.quote(" ".join(parole)), "search.md")
++    trovate = []
++    for s in re.split(r"^## (?=[^\n]+\n\nSource: )", testo, flags=re.M)[1:]:
++        m = re.match(r"([^\n]+)\n\nSource: (\S+)\n(?:Path: [^\n]*\n)?(?:Score: ([\d.]+)\n)?(.*)", s, re.S)
++        if m and float(m[3] or 1) >= 0.5 and nostra(m[2], parole):
++            corpo = re.sub(r"```.*?```|^#+ [^\n]*$|<h\d[^>]*>[^\n]*|</?\w+>", " ", m[4], flags=re.S | re.M)
++            trovate.append((-float(m[3] or 1), f"  {m[1].strip()} · {m[2]}\n    {corta(corpo, 420)}"))
++    if not trovate and "Search results" not in testo:
++        raise ValueError("risposta senza sezioni")
++    return [r for _, r in sorted(trovate)]
++
++
++def pagine(parole):
++    """Le 3 pagine dell'indice col tema nel titolo o nella descrizione: prende ciò che la ricerca non trova («projects hooks»)."""
++    voci = re.findall(r"^- \[(.+?)\]\((\S+?)\): (.*)$", leggi(INDICE, "llms.txt"), re.M)
++    if not voci:
++        raise ValueError("risposta senza pagine")
++    punti = []
++    for n, (titolo, link, descrizione) in enumerate(voci):
++        if nostra(link, parole):  # nel titolo vale 3 (4 se è proprio quella parola: «projects», non «project»), nella descrizione 1
++            precise = sum(bool(re.search(rf"\b{re.escape(p)}\b", titolo, re.I)) for p in parole)
++            punti.append((-3 * in_tema(titolo, parole) - precise - in_tema(descrizione, parole), n, f"  {titolo} · {link}"))
++    return [r for p, _, r in sorted(punti) if p][:3]
++
++
++def impronte(testo):
++    """{titolo della sezione: impronta}: mai il testo delle guide, il repo della casa è pubblico."""
++    fuori, titolo, corpo, codice = {}, "(inizio)", [], False
++
++    def chiudi():
++        nome, n = titolo, 2
++        while nome in fuori:
++            nome, n = f"{titolo} ({n})", n + 1
++        fuori[nome] = hashlib.sha1(re.sub(r"\s+", " ", " ".join(corpo)).strip().encode()).hexdigest()[:8]
++
++    for r in testo.splitlines():
++        codice ^= r.lstrip().startswith("```")
++        m = None if codice else re.match(r"#{1,6} (.+)", r)
++        if m:
++            chiudi()
++            titolo, corpo = m[1].strip(), []
++        else:
++            corpo.append(r)
++    chiudi()
++    return fuori
++
++
++def guide_cambiate(prima, adesso):
++    """Righe «pagina · nuova/cambiata/tolta: sezione · link»; pagina vista per la prima volta: una riga sola."""
++    righe = []
++    for p, sez in adesso.items():
++        vecchie = prima.get(p)
++        if not vecchie:
++            righe.append(f"  {p} · prima lettura, {len(sez)} sezioni · {PAGINE}{p}.md")
++            continue
++        for t, h in sez.items():
++            if vecchie.get(t) != h:
++                ancora = re.sub(r" \(\d+\)$", "", re.sub(r"[`*]|\]\([^)]*\)|\[", "", t)).lower()
++                ancora = re.sub(r"\s+", "-", re.sub(r"[^\w\s/-]", "", ancora).strip())
++                righe.append(f"  {p} · {'cambiata' if t in vecchie else 'NUOVA'}: {corta(t, 90)} · {PAGINE}{p}#{ancora}")
++        righe += [f"  {p} · tolta: {corta(t, 90)}" for t in vecchie if t not in sez]
++    return righe
++
++
++def sospeso():
++    """Il giro letto e non ancora segnato: dentro .git, mai nel progetto."""
++    try:
++        r = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-path", "novita-giro.json"], cwd=RADICE, capture_output=True, text=True, timeout=10)
++        if r.returncode == 0:
++            return r.stdout.strip()
++    except (OSError, subprocess.SubprocessError):
++        pass
++    return os.path.join(tempfile.gettempdir(), "novita-giro.json")
++
++
++def stampa(titolo, righe, tetto=None, nota=""):
++    """Al massimo `tetto` righe, e dice quante ne restano; senza tetto (il giro) tutte: lì una riga nascosta è una novità persa."""
++    print(f"\n{titolo}")
++    for r in righe[:tetto]:
++        print(r)
++    if tetto and len(righe) > tetto:
++        print(f"  … altre {len(righe) - tetto}")
++    if nota or not righe:
++        print(nota or "  nessuna")
++
++
++def tenta(titolo, link, fai):
++    """Il risultato della fonte, o None dopo averlo detto: senza rete o pagina cambiata le altre fonti restano."""
++    try:
++        return fai()
++    except Exception as e:
++        print(f"\n⚠️ {titolo}: non letta ({type(e).__name__}: {corta(str(e), 90)}). Aprila con WebFetch o Parallel Search: {link}")
++        return None
++
++
++def tema(parole, giorni, tutto):
++    print(f"Novità e guide ufficiali di Claude · lette il {OGGI:%d/%m/%Y} · tema: {' '.join(parole)}")
++    with concurrent.futures.ThreadPoolExecutor(5) as p:
++        f = [p.submit(lista), p.submit(voci_rss, NOVITA, "rss.xml"), p.submit(righe_versioni, parole), p.submit(sezioni, parole), p.submit(pagine, parole)]
++    dal, giro, valutate = OGGI - datetime.timedelta(days=giorni), None, []
++    x = tenta("Lista della Casa del Kit", CASA, f[0].result)
++    if x:
++        giro = x[1]
++        vicine = [(-in_tema(f"{r[1]} {r[4]}", parole), n, r) for n, r in enumerate(x[0])]
++        valutate = [r for quante, _, r in sorted(vicine) if -quante >= (len(parole) + 1) // 2]
++        quanti = (OGGI - giro).days
++        stampa(f"0 · Già valutate dalla Casa del Kit (ultimo giro {giro:%d/%m/%Y})" + (f" ⚠️ {quanti} giorni fa: può essere indietro" if quanti > VECCHIO else ""),
++               [f"  {r[0]} · {r[2].upper()} · {r[1]} · {r[3]} · {r[5]}" for r in valutate], 8, "" if valutate else f"  tema mai valutato: guardo gli ultimi {giorni} giorni")
++    if valutate and not tutto and giro > dal:
++        dal = giro
++    prima = lambda n: f"  prima del giro altre {n}: con --tutto" if n else ""
++
++    x = tenta("Tutte le novità di Claude", NOVITA, f[1].result)
++    if x:
++        sul_tema = [(q, f"  {q:%d/%m/%Y} · {t} · {link}") for q, t, link in x if in_tema(t, parole)]
++        nuove = [r for q, r in sul_tema if q >= dal]
++        nota = prima(len(sul_tema) - len(nuove)) if dal == giro else ""
++        if x[-1][0] > dal:
++            nota = f"  (la pagina tiene le ultime {len(x)}: arriva al {x[-1][0]:%d/%m/%Y}, più indietro https://claude.com/changelog)"
++        stampa(f"1 · Novità di Claude dal {dal:%d/%m/%Y}", nuove, 10, nota)
++    x = tenta("Versioni di Claude Code", VERSIONI, f[2].result)
++    if x:
++        try:
++            qui = subprocess.run(["claude", "--version"], capture_output=True, text=True, timeout=15).stdout.split()[0]
++        except (OSError, IndexError, subprocess.SubprocessError):
++            qui = "non letta"
++        nuove = sorted((r for r in x[1] if r[0] >= dal), key=lambda r: (-r[1], -r[0].timestamp()))
++        piene = [r[2] for r in nuove if r[1] >= len(parole) * 0.6]  # 2 parole su 2, 2 su 3, 3 su 4
++        nota = "" if piene or not nuove else "  (nessuna riga con tutte le parole: queste sono le più vicine)"
++        if dal == giro:
++            nota = "\n".join(n for n in (nota, prima(sum(1 for r in x[1] if r[0] < dal and r[0] >= OGGI - datetime.timedelta(days=giorni) and r[1] >= len(parole) * 0.6))) if n)
++        stampa(f"2 · Versioni di Claude Code dal {dal:%d/%m/%Y} (ultima {x[0]}, qui {qui})", piene or [r[2] for r in nuove[:3]], 12, nota)
++    x = tenta("Guide di oggi", CERCA + urllib.parse.quote(" ".join(parole)), f[3].result)
++    if x is not None:
++        stampa("3 · Guide di oggi: apri e leggi intera quella che serve", x, 4)
++    x = tenta("Indice delle guide", INDICE, f[4].result)
++    if x is not None:
++        stampa("4 · Pagine sul tema (il titolo dice di cosa parlano)", x, 3)
++    print(f"\nRegole, skill o testi per Claude: anche {PAGINE}best-practices.md («What you can stop doing»)")
++    return 0
++
++
++def il_giro():
++    if not os.path.exists(LISTA):
++        print("Il giro lo fa solo la Casa del Kit (docs/novita-claude.md): qui cerca il tuo tema con 2-4 parole in inglese.")
++        return 1
++    _, dal = lista()
++    try:
++        with open(IMPRONTE, encoding="utf-8") as f:
++            vecchie = json.load(f)
++    except (OSError, ValueError):
++        vecchie = {}
++    print(f"Giro delle novità di Claude · {OGGI:%d/%m/%Y} · dall'ultimo giro del {dal:%d/%m/%Y}")
++    with concurrent.futures.ThreadPoolExecutor(6) as p:
++        rss, ver, blog = p.submit(voci_rss, NOVITA, "rss.xml"), p.submit(righe_versioni, []), p.submit(voci_rss, BLOG, "blog.xml")
++        guide = {g: p.submit(lambda g=g: impronte(leggi(f"{PAGINE}{g}.md", f"{g}.md"))) for g in SEGUITE}
++    tutte = True
++    x = tenta("Tutte le novità di Claude", NOVITA, rss.result)
++    tutte &= bool(x)
++    if x:
++        nota = f"  ⚠️ la pagina tiene le ultime {len(x)}: arriva al {x[-1][0]:%d/%m/%Y}; quelle di prima su https://claude.com/changelog" if x[-1][0] > dal else ""
++        stampa("1 · Novità di Claude", [f"  {q:%d/%m} · {t} · {link}" for q, t, link in x if q >= dal], nota=nota)
++    x = tenta("Versioni di Claude Code", VERSIONI, ver.result)
++    tutte &= bool(x)
++    ultima = x[0] if x else ""
++    if x:
++        stampa(f"2 · Versioni di Claude Code fino alla {ultima}: ciò che usa il kit", [r[2] for r in x[1] if r[0] >= dal])
++    adesso = {}
++    for g, attesa in guide.items():
++        sez = tenta(f"Guida {g}", f"{PAGINE}{g}.md", attesa.result)
++        if sez and len(sez) > 1:
++            adesso[g] = sez
++        else:
++            tutte = False
++            adesso[g] = vecchie.get(g, {})
++    stampa(f"3 · Guide che seguiamo ({len(SEGUITE)}): cosa è cambiato", guide_cambiate(vecchie, adesso))
++    x = tenta("Blog di Claude (i metodi)", BLOG, blog.result)
++    tutte &= bool(x)
++    if x:
++        stampa("4 · Blog di Claude: i metodi (aprire solo quelli sul nostro modo di lavorare)", [f"  {q:%d/%m} · {t} · {link}" for q, t, link in x if q >= dal])
++    with open(sospeso(), "w", encoding="utf-8") as f:
++        json.dump({"giorno": f"{OGGI:%d/%m/%Y}", "versione": ultima, "tutte": tutte, "guide": adesso}, f)
++    print("\nAdesso: un voto (la usiamo · da provare · non serve) a ogni novità che ci riguarda in docs/novita-claude.md, col perché e le parole inglesi;"
++          "\npoi `python3 -I tools/novita-claude.py --segna`, commit e push: la lista vale subito in tutti i progetti.")
++    return 0
++
++
++def segna():
++    try:
++        with open(sospeso(), encoding="utf-8") as f:
++            letto = json.load(f)
++        with open(LISTA, encoding="utf-8") as f:
++            testo = f.read()
++    except (OSError, ValueError):
++        print("Niente da segnare: prima `python3 -I tools/novita-claude.py --giro` (solo nella Casa del Kit).")
++        return 1
++    if not letto["tutte"]:
++        print("Non segno: nel giro una fonte non si è aperta. Rilancia --giro quando si apre, sennò le sue novità andrebbero perse.")
++        return 1
++    buone, storte = righe_lista(testo)
++    if storte:
++        print(f"Non segno: righe storte in docs/novita-claude.md (6 caselle; voto: {', '.join(VOTI)}; mai «|» dentro una casella):", *storte, sep="\n  ")
++        return 1
++    limite = f"{OGGI - datetime.timedelta(days=SCADUTA):%Y%m%d}"
++    via = {(c[0], c[1]) for c in buone if c[2] == "non serve" and c[0][6:] + c[0][3:5] + c[0][:2] < limite}
++    resta = [r for r in testo.split("\n") if not via or tuple(x.strip() for x in r.strip().strip("|").split("|")[:2]) not in via]
++    with open(LISTA, "w", encoding="utf-8") as f:
++        f.write(re.sub(r"^Ultimo giro: .*$", f"Ultimo giro: {letto['giorno']} · Claude Code {letto['versione']}", "\n".join(resta), count=1, flags=re.M))
++    os.makedirs(os.path.dirname(IMPRONTE), exist_ok=True)
++    with open(IMPRONTE, "w", encoding="utf-8") as f:
++        json.dump(letto["guide"], f, ensure_ascii=False, indent=0, sort_keys=True)
++        f.write("\n")
++    os.remove(sospeso())
++    print(f"Giro del {letto['giorno']} segnato: {len(buone) - len(via)} novità nella lista" + (f", {len(via)} vecchie «non serve» tolte" if via else "") + ". Ora commit e push.")
++    return 0
++
++
++def main(argomenti):
++    giorni = 45
++    if "--giorni" in argomenti:
++        i = argomenti.index("--giorni")
++        if not (argomenti[i + 1:i + 2] and argomenti[i + 1].isdigit()):
++            print("Dopo --giorni ci vuole un numero, es. --giorni 120")
++            return 1
++        giorni = int(argomenti[i + 1])
++        del argomenti[i:i + 2]
++    if "--segna" in argomenti:
++        return segna()
++    if "--giro" in argomenti:
++        return il_giro()
++    tutto = "--tutto" in argomenti
++    parole = [p.lower() for a in argomenti if a != "--tutto" for p in a.split()]
++    if not parole:
++        print("Di cosa? 2-4 parole in inglese, es. `python3 -I tools/novita-claude.py stop hook timeout`. Il giro completo: --giro.")
++        return 1
++    return tema(parole, giorni, tutto)
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/tools/riproponi.py b/tools/riproponi.py
+index 5f02729c..0462f40b 100644
+--- a/tools/riproponi.py
++++ b/tools/riproponi.py
+@@ -40,7 +40,7 @@ if hasattr(time, 'tzset'):
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ RADICE = os.path.dirname(QUI)
+ TIPO = re.compile(r'📮 B(\d+) · (❓|👉) *')
+-LAVORO = re.compile(r'^[A-Z]\d+[A-Z]?\d*[,:] *')  # «C17, …» / «C17: …»: sigla del lavoro, mai da sola davanti a Mario
++LAVORO = re.compile(r'^[A-Z]\d+[A-Z]?\d*(?:-[a-z]{1,3}\d?)?[,:] *')  # «C17, …», «C17: …», «C24-xa, …»: sigla del lavoro, mai da sola davanti a Mario
+ 
+ 
+ def hook(nome):
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index f6f9ff0f..a9f47336 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -122,6 +122,11 @@ with tempfile.TemporaryDirectory() as tmp:
+ 
+     uscita = avvio()
+     controlla("CHAT NUOVA" not in uscita and "MESSAGGI DOPO" not in uscita, "senza tabella «Catene»: niente riga CHAT NUOVA")
++    controlla("Avvio lento" not in uscita, "avvio veloce: nessuna riga coi secondi")
++    env["AVVIO_TEMPO_DETTO"] = "0"  # C30 (27/12): due riavvii da 44 e 41 secondi, sotto i 45 di prima: non si sapeva quale parte
++    lento = avvio()
++    controlla("Avvio lento (" in lento and "ramo " in lento and "scorte " in lento, "avvio oltre il tempo detto: dice i secondi di ogni parte")
++    del env["AVVIO_TEMPO_DETTO"]
+     testa_chi = ("# Chi fa cosa\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
+                  "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 5 | `session_{}` | — |\n\n## Lavori\n")
+     scrivi("docs/CHI-FA-COSA.md", testa_chi.format("01ALTRASESS00"))
+diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
+index 6ee107f3..64413772 100644
+--- a/tools/test-da-solo.py
++++ b/tools/test-da-solo.py
+@@ -813,6 +813,65 @@ conta(G12, "con «continua da solo» dice anche la voce", c.stop(3) and "metti i
+ c = col_piano(LIBERA).aggiungi(riga("claude", "Fatto."))
+ conta(G12, "12 ore dopo l'ultimo messaggio di Mario si ferma e lo dice, una volta", c.stop(3) and c.sveglia().stop(60 * 12 + 5) and "al tetto" in c.ultimo
+       and not c.sveglia().stop(60 * 12 + 9))
++# 16 · chat dove la piattaforma rifiuta la sveglia (C30, Mario 27/12 18:52 «perché ti sei fermato.?»): nove lavori in coda, turno chiuso con
++# «scrivi vai avanti»; il programma rispondeva «ferma» e taceva. Adesso, finché c'è una voce libera, la chat continua nello stesso turno.
++G16 = "16 no sveglia"
++NEGATA = [dict(riga("strumento", nome="mcp__claude-code-remote__send_later", inp={"delay_minutes": 1}, id="s1"), timestamp=ora(2)),
++          dict(RISULTATO("s1", MAI), timestamp=ora(2))]
++ALTRA = ("coda", "cambia i colori", "")
++
++
++def senza(*voci, ordine=ON, fine="Fatto."):
++    return col_piano(*voci, ordine=ordine).aggiungi(*NEGATA, riga("claude", fine))
++
++
++def ancora(c, minuto, testo="Altro pezzo."):
++    """La chat, fatta continuare dallo Stop, lavora ancora e prova a chiudere di nuovo."""
++    return c.aggiungi(riga("strumento"), riga("risultato"), riga("claude", testo)).stop(minuto, attivo=True)
++
++
++for ordine, nome in ((ON, "ordine di Mario"), (FA, "acceso dal piano")):
++    c = senza(LIBERA, ALTRA, ordine=ordine)
++    prima = c.riparte(3)
++    conta(G16, f"{nome}, una voce libera: non chiude, nomina la voce e non chiede la sveglia", c.stop(3) and "metti il logo nuovo" in c.ultimo and "stesso turno" in c.ultimo and "delay_minutes" not in c.ultimo)
++    conta(G16, f"{nome}: chi chiede «riparte?» prima e dopo lo Stop riceve la stessa risposta", prima is True and c.riparte(3) is True)
++    conta(G16, f"{nome}: rifermata senza un passo avanti, chiude davvero (mai un giro a vuoto)", not ancora(c, 4) and c.riparte(4, stop_hook_active=True) is False)
++    cambia_piano(c, ALTRA)
++    conta(G16, f"{nome}: fatta quella voce, continua con la seconda", ancora(c, 6) and "cambia i colori" in c.ultimo)
++    conta(G16, f"{nome}: … e lo dicono anche gli altri controlli dello stesso Stop", c.riparte(6, stop_hook_active=True) is True)
++    cambia_piano(c, FERMA_VOCE)
++    fermata = ancora(c, 8)
++    conta(G16, f"{nome}: finite le voci libere {'cerca altro lavoro' if ordine == ON else 'si ferma in silenzio'}", not fermata)
++c = col_piano(LIBERA, ordine=ON)
++shutil.rmtree(os.path.join(c.cwd, ".git"))
++G = lambda *a: subprocess.run(["git", "-C", c.cwd, "-c", "user.name=x", "-c", "user.email=x@x", *a], capture_output=True, text=True)
++G("init", "-q"); G("commit", "-q", "--allow-empty", "-m", "uno")
++c.mario(ON, 1)
++c.aggiungi(riga("strumento"), riga("risultato"), *NEGATA, riga("claude", "Fatto."))
++uno, due = c.stop(3), ancora(c, 4)
++G("commit", "-q", "--allow-empty", "-m", "due")
++conta(G16, "lavoro lungo sulla stessa voce: con un commit nuovo continua, senza no", uno and not due and ancora(c, 5) and not ancora(c, 6))
++c = senza(LIBERA, fine=CHIEDE)
++conta(G16, "domanda nuova e voce libera: prima il lavoro, la domanda per ultima", c.stop(3) and "PER ULTIMA" in c.ultimo and "metti il logo nuovo" in c.ultimo)
++c = senza(LIBERA, ordine="ferma")
++conta(G16, "«ferma»: sta fermo anche con lavoro libero", not c.stop(3))
++c = col_piano(LIBERA, ordine=ON).aggiungi(*NEGATA, *CMD, riga("claude", "Aspetto le prove."))
++conta(G16, "un comando in sottofondo: lo sveglia lui, tace", not c.stop(3) and c.riparte(3) is True)
++c = senza(FERMA_VOCE)
++conta(G16, "niente di libero, ordine di Mario: cerca altro lavoro, come nelle altre chat", c.stop(3) and "cerca altro lavoro" in c.ultimo)
++c = senza(LIBERA)
++f16 = os.path.join(c.cwd, ".git", "da-solo", c.sid + ".json")
++c.stop(3)
++conta(G16, "ogni ripartenza conta: il tetto delle ripartenze vale anche qui", json.load(open(f16)).get("giri") == 1)
++json.dump(dict(json.load(open(f16)), giri=MAX_GIRI), open(f16, "w"))
++conta(G16, "al tetto si ferma e lo dice, una volta (20/12: mai in silenzio)", ancora(c, 4) and "al tetto" in c.ultimo and not ancora(c, 5))
++OPUS = "✅ FATTO\nPiano pronto.\n\n🛑 **Ora metti Opus** e scrivimi «via»."
++c, d = col_piano(LIBERA, ordine=ON).aggiungi(riga("claude", OPUS)), senza(LIBERA, fine=OPUS)
++conta(G16, "«🛑 Ora metti Opus» con lavoro libero nel piano: Fable si ferma del tutto (Mario 25/12), quel lavoro tocca a Opus",
++      not c.stop(3) and not d.stop(3) and c.riparte(3) is False and d.riparte(3) is False)
++nota = detto_a(senza(LIBERA), "e il titolo?", 20)
++conta(G16, "la nota non fa più chiedere a Mario «vai avanti»", "scrivi «vai avanti»" not in SOLO.SENZA_SVEGLIA and "scrivi «vai avanti»" not in nota)
++
+ # 8 · errori: silenzio
+ r = subprocess.run([sys.executable, "-I", HOOK, "stop"], input="non json", capture_output=True, text=True)
+ conta("8 errori", "ingresso rotto: uscita 0 e silenzio", r.returncode == 0 and r.stdout == "")
+diff --git a/tools/test-domanda.py b/tools/test-domanda.py
+index ff7cd090..90747275 100644
+--- a/tools/test-domanda.py
++++ b/tools/test-domanda.py
+@@ -168,10 +168,15 @@ controlla(impronta(P) == PRIMA, "forme sbagliate: niente scritto")
+ c, out, err = lancia(file_blocco("giusta", GIUSTA), *BASE, "--guarda")
+ controlla(c == 0 and "forma giusta" in out, "--guarda sulla forma giusta: passa", out + err)
+ controlla(impronta(P) == PRIMA and numero_preso(P) == "", "--guarda: nessun numero, niente scritto", out)
++# C24-yj (Mario 25/12: «sottolineandomi le parti più importanti»): senza grassetto avvisa e basta; il titolo in grassetto non conta
++controlla("in **grassetto**" in out, "nessuna parola in grassetto fuori dal titolo: lo dice, senza rifiutare", out + err)
++c, out, err = lancia(file_blocco("grassetto", GIUSTA.replace("1 · Sì: metti", "1 · **Sì**: metti")), *BASE, "--guarda")
++controlla(c == 0 and "in **grassetto**" not in out, "la scelta in grassetto: niente avviso", out + err)
+ 
+ # 4. La stessa corretta: numero preso, riga di oggi, titolo giallo col « ❓1», blocco con «DOMANDA B347».
+ c, out, err = lancia(file_blocco("giusta", GIUSTA), *BASE, "--lavoro", "C17")
+ controlla(c == 0, "forma giusta: esce 0", out + err)
++controlla("in **grassetto**" in out.split("--- blocco da incollare ---")[0], "l'avviso esce anche col numero preso, prima del blocco", out + err)
+ controlla(numero_preso(P) == "347", "numero B347 preso con numero-scheda.py", numero_preso(P))
+ mie = [r for r in righe_zero(P) if "B347" in r]
+ controlla(len(mie) == 1 and re.match(rf"^- {OGGI} · 📒 Casa del Kit r9 · 📮 B347 · ❓ C17, ", mie[0]),
+diff --git a/tools/test-fine-turno.py b/tools/test-fine-turno.py
+index eaf8fa3f..0f38f66d 100644
+--- a/tools/test-fine-turno.py
++++ b/tools/test-fine-turno.py
+@@ -174,6 +174,12 @@ json.dump(dict(ACCESO, attivo=False), open(SOLO, "w"))
+ c, out, err = lancia(chat=CHAT)
+ controlla("SVEGLIA (send_later" in out and "metti il logo nuovo" in out and "DOMANDA B5" not in out,
+           "nessun ordine ma una voce libera: il piano accende da solo, sveglia e niente domande intere", out + err)
++# C30 (Mario 27/12 18:52 «perché ti sei fermato.?»): nella chat dove la piattaforma rifiuta la sveglia, qui non usciva una parola sul lavoro libero
++json.dump(dict(ACCESO, senza_sveglia=True), open(SOLO, "w"))
++for extra in ((), ("--domanda", "B9")):
++    c, out, err = lancia(*extra, chat=CHAT)
++    controlla(c == 1 and "metti il logo nuovo" in out and "stesso turno" in out and "SVEGLIA (" not in out and "TITOLO" not in out and "FONDO" not in out,
++              f"sveglia rifiutata e lavoro libero ({' '.join(extra) or 'nessuna domanda'}): dice di continuare, titolo e fondo dopo", out + err)
+ json.dump(dict(ACCESO, giri=29), open(SOLO, "w"))
+ RIPARTITA = {"type": "user", "uuid": "sv1", "origin": {"kind": "task-notification"}, "message": {"role": "user", "content":
+              "<task-notification><summary>1 unread notification (scheduled trigger: 1)</summary></task-notification>"}}
+diff --git a/tools/test-novita-claude.py b/tools/test-novita-claude.py
+new file mode 100644
+index 00000000..8518ef33
+--- /dev/null
++++ b/tools/test-novita-claude.py
+@@ -0,0 +1,295 @@
++#!/usr/bin/env python3
++"""Prova di tools/novita-claude.py (C31, Mario 27/12, B515 = 1): novità e guide ufficiali di Claude, la lista già valutata, il giro del lunedì.
++Senza rete: le fonti sono file finti in una cartella (NOVITA_CLAUDE_DA); il comando gira in copia, in un progetto finto
++(con docs/novita-claude.md è la Casa del Kit, senza è un progetto qualunque), così l'esito è lo stesso in ogni progetto."""
++import datetime
++import json
++import os
++import shutil
++import subprocess
++import sys
++import tempfile
++from email.utils import format_datetime
++
++STRUMENTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "novita-claude.py")
++OGGI = datetime.datetime.now(datetime.timezone.utc)
++MESI = "January February March April May June July August September October November December".split()
++errori = 0
++
++
++def controlla(cond, nome):
++    global errori
++    print(("ok   " if cond else "ERR  ") + nome)
++    errori += 0 if cond else 1
++
++
++def fa(giorni):
++    return OGGI - datetime.timedelta(days=giorni)
++
++
++def voce(titolo, giorni, nome="x", dove="changelog"):
++    return (f"<item><title>{titolo}</title><link>https://claude.com/{dove}/{nome}</link>"
++            f"<pubDate>{format_datetime(fa(giorni))}</pubDate></item>")
++
++
++def giorno(giorni):
++    return f"{MESI[fa(giorni).month - 1]} {fa(giorni).day}, {fa(giorni).year}"
++
++
++def rss(*voci):
++    return "<rss><channel><title>Claude changelog</title>" + "".join(voci) + "</channel></rss>"
++
++
++VERSIONI = f"""# Claude Code changelog
++
++**2.1.900**
++
++{giorno(3)}
++
++**Added**
++
++* Added `onFailure` to hooks, so a broken hook can stop the action
++* Fixed voice mode on Windows
++* \\[VSCode] Fixed the hook list in the side panel
++* Fixed a build that stopped while a hook was running
++* Fixed a build stopped twice
++
++**2.1.899**
++
++{giorno(10)}
++
++* Changed skill descriptions to reload after compaction
++
++**2.1.100**
++
++{giorno(300)}
++
++* Added hooks for the first time
++"""
++GUIDE = """# Search results for "hook"
++
++## Hook limits
++
++Source: https://code.claude.com/docs/en/hooks#limits
++Path: /en/hooks
++Score: 0.61
++
++### Limits
++
++<h3 id="limits-of-hooks"> Limits of hooks
++
++A hook has ten minutes.
++
++```json
++{"segreto": "non serve"}
++```
++
++## Block the action when a hook fails
++
++Source: https://code.claude.com/docs/en/hooks#block
++Path: /en/hooks
++Score: 0.97
++
++###### Block the action when a hook fails
++
++Set onFailure to block.
++
++## Hooks in the SDK
++
++Source: https://code.claude.com/docs/en/agent-sdk/hooks#block
++Path: /en/agent-sdk/hooks
++Score: 0.99
++
++For programs only.
++
++## Poco vicino
++
++Source: https://code.claude.com/docs/en/altro
++Path: /en/altro
++Score: 0.12
++
++Non c'entra.
++"""
++INDICE = """# Claude Code Docs
++
++- [Automate actions with hooks](https://code.claude.com/docs/en/hooks-guide.md): Format code and enforce project rules.
++- [Hooks reference](https://code.claude.com/docs/en/hooks.md): Every event.
++- [How Claude remembers your project](https://code.claude.com/docs/en/memory.md): CLAUDE.md files.
++- [Let Claude coordinate ongoing work with Projects](https://code.claude.com/docs/en/claude-projects.md): Parallel cloud sessions.
++- [Hooks and projects in the SDK](https://code.claude.com/docs/en/agent-sdk/hooks.md): For programs that use hooks and projects.
++"""
++
++
++def lista(giorni_fa, *righe):
++    return (f"# Novità di Claude\n\nUltimo giro: {fa(giorni_fa):%d/%m/%Y} · Claude Code 2.1.899\n\n| Data | Novità | Voto | Perché | Parole | Fonte |\n"
++            "|---|---|---|---|---|---|\n" + "".join(r + "\n" for r in righe))
++
++
++FERMA = f"| {fa(8):%d/%m/%Y} | Un controllo rotto può fermare l'azione | la usiamo | sulla guardia | hook, onFailure, block | [guida](https://code.claude.com/docs/en/hooks) |"
++VECCHIA_NO = f"| {fa(120):%d/%m/%Y} | Tema scuro del pannello | non serve | è solo colore | theme, dark | [novità](https://claude.com/changelog/dark) |"
++VECCHIA_SI = f"| {fa(120):%d/%m/%Y} | Avvisi sul telefono | la usiamo | a fine turno | push, notification | [novità](https://claude.com/changelog/push) |"
++PAGINA = "# Hooks\n\nInizio.\n\n## Limits\n\nTen minutes for each hook.\n\n```bash\n# non è un titolo\n```\n\n## Old part\n\nGoing away.\n"
++SEGUITE = [r for r in open(STRUMENTO, encoding="utf-8").read().split("SEGUITE = (", 1)[-1].split(").split()", 1)[0].replace('"', " ").split()] \
++    if "SEGUITE = (" in open(STRUMENTO, encoding="utf-8").read() else []
++TUTTI = {"rss.xml": rss(voce("Hooks &amp; skills get better", 2, "hooks"), voce("New voice picker", 4, "voce"), voce("Hooks learn to wait", 9, "attesa"),
++                        voce("Old hook news", 200, "vecchia")),
++         "changelog.md": VERSIONI, "search.md": GUIDE, "llms.txt": INDICE, "lista.md": lista(5, FERMA),
++         "blog.xml": rss(voce("How teams work with hooks", 1, "metodi", "resources/articles"), voce("Old method", 90, "vecchio", "resources/articles")),
++         **{f"{g}.md": PAGINA for g in SEGUITE}}
++
++
++class Progetto:
++    """Un progetto finto con una copia del comando; con `casa` (il testo della lista) è la Casa del Kit."""
++
++    def __init__(self, casa=None):
++        self.d = tempfile.mkdtemp()
++        os.makedirs(os.path.join(self.d, "tools"))
++        os.makedirs(os.path.join(self.d, "docs", "misure"))
++        shutil.copy(STRUMENTO, os.path.join(self.d, "tools", "novita-claude.py"))
++        subprocess.run(["git", "init", "-q", self.d], check=True)
++        if casa:
++            self.scrivi("docs/novita-claude.md", casa)
++
++    def scrivi(self, nome, testo):
++        with open(os.path.join(self.d, nome), "w", encoding="utf-8") as f:
++            f.write(testo)
++
++    def leggi(self, nome):
++        with open(os.path.join(self.d, nome), encoding="utf-8") as f:
++            return f.read()
++
++    def lancia(self, fonti, *parole):
++        with tempfile.TemporaryDirectory() as da:
++            for nome, testo in fonti.items():
++                with open(os.path.join(da, nome), "w", encoding="utf-8") as f:
++                    f.write(testo)
++            return subprocess.run([sys.executable, "-I", os.path.join(self.d, "tools", "novita-claude.py"), *parole], capture_output=True, text=True,
++                                  timeout=40, env=dict(os.environ, NOVITA_CLAUDE_DA=da))
++
++
++def meno(fonti, *nomi):
++    return {k: v for k, v in fonti.items() if k not in nomi}
++
++
++altro = Progetto()
++lancia = altro.lancia
++
++# --- un tema, da un progetto qualunque
++r = lancia(TUTTI, "hook")
++u = r.stdout
++controlla(r.returncode == 0 and "⚠️" not in u, "esce 0, tutte le fonti lette, nessun avviso")
++controlla("LA USIAMO · Un controllo rotto può fermare l'azione · sulla guardia" in u, "prima di tutto il voto già dato dalla Casa del Kit, col perché")
++controlla(u.find("LA USIAMO") < u.find("Hooks & skills get better"), "la lista valutata sta in testa")
++controlla("Hooks & skills get better" in u and "https://claude.com/changelog/hooks" in u, "novità uscita dopo il giro: c'è, col link e senza &amp;")
++controlla("Hooks learn to wait" not in u and "prima del giro altre" in u, "novità di prima del giro: non si rilegge, ma dice quante sono")
++controlla("New voice picker" not in u, "novità fuori tema: no")
++controlla("Old hook news" not in u, "novità vecchia: no")
++controlla("2.1.900" in u and "onFailure" in u, "versione col numero e la riga giusta")
++controlla("voice mode" not in u and "for the first time" not in u, "righe fuori tema o vecchie: no")
++controlla("https://code.claude.com/docs/en/hooks#block" in u and "Set onFailure to block." in u, "sezione della guida col link e il testo")
++controlla(0 < u.find("hooks#block") < u.find("hooks#limits"), "la sezione più vicina al tema viene prima")
++controlla("segreto" not in u and "/en/altro" not in u and "<h3" not in u, "niente blocchi di codice, etichette né sezioni lontane")
++controlla("agent-sdk" not in u, "guide per chi scrive programmi: no")
++controlla("agent-sdk/hooks" in lancia(TUTTI, "sdk", "hook").stdout, "guide per chi scrive programmi: sì se il tema le nomina")
++DUE = lista(5, FERMA.replace("Un controllo rotto", "Un controllo").replace("onFailure, block", "input"), FERMA)
++u = lancia({**TUTTI, "lista.md": DUE}, "hook", "block").stdout
++controlla(0 < u.find("Un controllo rotto") < u.find("Un controllo può"), "nella lista prima la riga più vicina al tema, poi le altre")
++u = lancia(TUTTI, "hook", "--tutto").stdout
++controlla("Hooks learn to wait" in u, "--tutto: anche ciò che è uscito prima del giro")
++u = lancia(TUTTI, "projects", "hooks").stdout
++controlla("claude-projects.md" in u and "memory.md" not in u, "indice: la pagina col nome giusto («Projects») prima di quella con una parola simile («project»)")
++
++u = lancia(TUTTI, "compact").stdout
++controlla("mai valutato" in u and "after compaction" in u and "LA USIAMO" not in u, "tema mai valutato: lo dice e guarda tutti i 45 giorni")
++u = lancia(meno(TUTTI, "lista.md"), "hook").stdout
++controlla(u.count("⚠️") == 1 and "Hooks learn to wait" in u, "lista che non si apre: lo dice e cerca da solo su tutti i 45 giorni")
++u = lancia({**TUTTI, "lista.md": "pagina strana"}, "hook").stdout
++controlla(u.count("⚠️") == 1 and "Hooks learn to wait" in u, "lista senza la data del giro: non si fida")
++u = lancia({**TUTTI, "lista.md": lista(30, FERMA)}, "hook").stdout
++controlla("30 giorni fa" in u and "Hooks learn to wait" in u, "giro saltato da 30 giorni: lo dice, e cerca da quel giorno")
++u = lancia({**TUTTI, "rss.xml": rss(voce("Hooks are new", 1), voce("Nothing", 6))}, "compact").stdout
++controlla(f"arriva al {fa(6):%d/%m/%Y}" in u, "pagina delle novità corta: dice fin dove arriva davvero")
++
++u = lancia(TUTTI, "hook").stdout
++controlla("[VSCode]" not in u, "righe di programmi che non usiamo: no")
++u = lancia(TUTTI, "vscode", "hook").stdout
++controlla("[VSCode] Fixed the hook list" in u, "programma chiesto per nome: sì, e senza barra davanti alla parentesi")
++u = lancia(TUTTI, "broken", "hook").stdout
++controlla("onFailure" in u and "stopped while a hook" not in u, "due parole: solo le righe che le hanno tutte e due")
++u = lancia(TUTTI, "stop", "hook").stdout
++controlla("onFailure" in u and "stopped while a hook" not in u, "«stop» non prende «stopped»")
++u = lancia(TUTTI, "zebra", "hook").stdout
++controlla("onFailure" in u and "nessuna riga con tutte" in u, "nessuna riga con tutte le parole: dà le più vicine e lo dice")
++u = lancia(TUTTI, "hook", "--tutto", "--giorni", "400").stdout
++controlla("Old hook news" in u and "for the first time" in u, "--giorni allarga il periodo")
++r = lancia(TUTTI)
++controlla(r.returncode == 1 and "parole in inglese" in r.stdout, "senza parole: dice come si usa")
++controlla(lancia(TUTTI, "hook", "--giorni").returncode == 1, "--giorni senza numero: uso sbagliato")
++
++TANTE = {**TUTTI, "rss.xml": rss(*[voce(f"Hook number {n}", 1, f"n{n}") for n in range(90)]),
++         "changelog.md": f"**2.1.900**\n\n{giorno(1)}\n\n" + "".join(f"* Added hook {n} " + "z" * 900 + "\n" for n in range(90))}
++u = lancia(TANTE, "hook").stdout
++controlla(len(u) < 9000 and "altre" in u, f"uscita corta anche con 180 righe in tema ({len(u)} caratteri), e dice che ce ne sono altre")
++u = lancia({**TANTE, "changelog.md": TANTE["changelog.md"].replace("hook", "hook zeta")}, "hook", "altro", "nulla").stdout
++controlla(u.count("2.1.900 ·") <= 3, "nessuna riga con tutte le parole: al massimo tre, non dodici")
++
++r = lancia({"changelog.md": VERSIONI, "lista.md": TUTTI["lista.md"]}, "hook")
++controlla(r.returncode == 0 and r.stdout.count("⚠️") == 3 and "2.1.900" in r.stdout, "tre fonti mancanti: lo dice, le altre restano")
++controlla("https://claude.com/changelog/rss.xml" in r.stdout and "WebFetch" in r.stdout, "fonte mancante: dice cosa aprire a mano")
++r = lancia({k: "<html>Access denied</html>" for k in TUTTI}, "hook")
++controlla(r.returncode == 0 and r.stdout.count("⚠️") == 5, "pagine strane al posto delle fonti: cinque avvisi, mai «nessuna novità»")
++u = lancia(TUTTI, "zebra").stdout
++controlla("nessuna" in u and "⚠️" not in u, "tema assente: lo dice")
++controlla(lancia(TUTTI, "c++", "(hook").returncode == 0, "parole con segni strani: non si rompe")
++
++# --- il giro del lunedì: solo nella Casa del Kit
++r = lancia(TUTTI, "--giro")
++controlla(r.returncode == 1 and "Casa del Kit" in r.stdout, "--giro in un altro progetto: no, e dice perché")
++controlla(lancia(TUTTI, "--segna").returncode == 1, "--segna in un altro progetto: no")
++
++casa = Progetto(lista(5, FERMA, VECCHIA_NO, VECCHIA_SI))
++controlla(casa.lancia(TUTTI, "--segna").returncode == 1, "--segna senza un giro letto: no")
++r = casa.lancia(TUTTI, "--giro")
++u = r.stdout
++controlla(r.returncode == 0 and "Hooks & skills get better" in u and "New voice picker" in u, "giro: tutte le novità, non solo un tema")
++controlla("Hooks learn to wait" not in u and "Old method" not in u, "giro: solo ciò che è uscito dopo l'ultimo")
++u = casa.lancia(TANTE, "--giro").stdout
++controlla(u.count("Hook number") == 90 and u.count("2.1.900 ·") == 90 and "altre" not in u, "giro: nessuna riga nascosta, nemmeno quando sono tante")
++u = casa.lancia(TUTTI, "--giro").stdout
++controlla("How teams work with hooks" in u, "giro: anche gli articoli coi metodi")
++controlla("onFailure" in u and "voice mode" not in u, "giro: delle versioni solo ciò che usa il kit")
++controlla(bool(SEGUITE) and u.count("prima lettura") == len(SEGUITE), "giro: guida mai vista = una riga sola")
++controlla("2.1.899" in casa.leggi("docs/novita-claude.md") and not os.path.exists(os.path.join(casa.d, "docs", "misure", "guide-claude.json")),
++          "giro letto ma non segnato: lista e impronte ferme, se la chat si ferma a metà non si perde niente")
++casa.scrivi("docs/novita-claude.md", casa.leggi("docs/novita-claude.md") + f"| {OGGI:%d/%m/%Y} | Riga storta | la usiamo | senza parole |\n")
++r = casa.lancia(TUTTI, "--segna")
++controlla(r.returncode == 1 and "Riga storta" in r.stdout, "riga della lista con le caselle sbagliate: non segna e dice quale")
++casa.scrivi("docs/novita-claude.md", casa.leggi("docs/novita-claude.md").replace("| Riga storta | la usiamo | senza parole |", "| Riga storta | forse | boh | hook | [x](https://claude.com) |"))
++controlla(casa.lancia(TUTTI, "--segna").returncode == 1, "voto che non esiste: non segna")
++casa.scrivi("docs/novita-claude.md", casa.leggi("docs/novita-claude.md").replace("| forse |", "| da provare |"))
++r = casa.lancia(TUTTI, "--segna")
++t = casa.leggi("docs/novita-claude.md")
++controlla(r.returncode == 0 and f"Ultimo giro: {OGGI:%d/%m/%Y} · Claude Code 2.1.900" in t, "--segna: data e versione nuove in testa alla lista")
++controlla("Tema scuro" not in t and "Avvisi sul telefono" in t and "Riga storta" in t, "--segna: via da sole le righe «non serve» più vecchie di 90 giorni, le altre restano")
++g = casa.leggi("docs/misure/guide-claude.json")
++controlla(set(json.loads(g)) == set(SEGUITE) and "Ten minutes" not in g and "non è un titolo" not in g, "impronte di tutte le guide, mai il loro testo")
++controlla(casa.lancia(TUTTI, "--segna").returncode == 1, "--segna due volte: la seconda non c'è niente da segnare")
++r = casa.lancia(TUTTI, "--giro")
++controlla("cambiata" not in r.stdout and "NUOVA" not in r.stdout and "prima lettura" not in r.stdout, "guide uguali: nessuna riga")
++NUOVA = {**TUTTI, "hooks.md": PAGINA.replace("Ten minutes", "Five minutes").replace("## Old part\n\nGoing away.", "## `if` field (beta)\n\nRuns less.")}
++u = casa.lancia(NUOVA, "--giro").stdout
++controlla("hooks · cambiata: Limits" in u and "https://code.claude.com/docs/en/hooks#limits" in u, "sezione cambiata: nome e indirizzo")
++controlla("hooks · NUOVA: `if` field (beta)" in u and "hooks#if-field-beta" in u and "hooks · tolta: Old part" in u, "sezione nuova e sezione tolta")
++controlla("memory ·" not in u and "(inizio)" not in u, "sezioni ferme: niente")
++u = casa.lancia({**NUOVA, "hooks.md": PAGINA.replace("Ten minutes", "Ten  \nminutes")}, "--giro").stdout
++controlla("hooks ·" not in u, "solo spazi diversi: non è un cambio")
++r = casa.lancia(meno(NUOVA, "hooks.md"), "--giro")
++controlla(r.returncode == 0 and "⚠️ Guida hooks" in r.stdout and "hooks · tolta" not in r.stdout, "guida che non si apre: avviso, non «tutte le sezioni tolte»")
++controlla(casa.lancia(TUTTI, "--segna").returncode == 1 and "Non segno" in casa.lancia(TUTTI, "--segna").stdout, "giro con una fonte chiusa: non si segna")
++stato = subprocess.run(["git", "-C", casa.d, "status", "--short", "-uall"], capture_output=True, text=True).stdout.split("\n")
++controlla(sorted(r[3:] for r in stato if r) == ["docs/misure/guide-claude.json", "docs/novita-claude.md", "tools/novita-claude.py"], "nel progetto solo lista e impronte")
++
++for p in (altro, casa):
++    shutil.rmtree(p.d)
++print("Tutto verde" if not errori else f"{errori} rosse")
++sys.exit(1 if errori else 0)
+diff --git a/tools/test-riproponi.py b/tools/test-riproponi.py
+index f77f4b3f..c4c8c808 100644
+--- a/tools/test-riproponi.py
++++ b/tools/test-riproponi.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+ # Prova di tools/riproponi.py (C16, Mario 20/12: «me le deve riproporre in fondo alla chat»): una domanda e una cosa da
+ # fare della chat, 🛑 prima, a giro; mai i controlli 🔎 né le righe di altre chat. Uso: python3 -I tools/test-riproponi.py
+-import json, os, re, subprocess, sys, tempfile, time
++import importlib.util, json, os, re, subprocess, sys, tempfile, time
+ 
+ FUORI = dict(os.environ)               # il programma parte con l'orologio della macchina…
+ os.environ["TZ"] = "Europe/Rome"       # …la prova conta i giorni in ora italiana (E89)
+@@ -72,6 +72,12 @@ controlla(c == 0 and out.index("DOMANDA B20 · 🔁") < out.index("🔁 B14 · "
+           "tre domande: la più recente, la più importante (🛑), la più vecchia", out + err)
+ controlla("📌 Di cosa parliamo: quale nome per la chat" in out and "\n1 · Main (consiglio)\n2 · Capo" in out and "C17" not in out,
+           "la prima intera, coi numeri 1 · 2, senza la sigla del lavoro", out)
++# C30: le voci figlie («C24-xa», «C20-d») sono sigle anche loro; una parola col trattino («A4-orizzontale: …») resta
++MR = importlib.util.module_from_spec(importlib.util.spec_from_file_location("riproponi_mod", ATTREZZO))
++MR.__spec__.loader.exec_module(MR)
++for scritta, attesa in (("C17, quale nome?", "quale nome?"), ("C24-xa, quale nome?", "quale nome?"), ("C20-d: quale nome?", "quale nome?"),
++                        ("C24-zg2, quale nome?", "quale nome?"), ("A4-orizzontale: va bene?", "A4-orizzontale: va bene?"), ("Quale nome, C17?", "Quale nome, C17?")):
++    controlla(MR.LAVORO.sub("", scritta) == attesa, f"sigla del lavoro in testa: «{scritta}» diventa «{attesa}»", MR.LAVORO.sub("", scritta))
+ SCELTE = lambda x: re.findall(r"(?:^|· )(\d+) (?:·|=) ", x, re.M)  # noqa: E731
+ controlla(SCELTE(out) == ["1", "2"] and "Blu" not in out and "🔁 B14 · quale colore per il bottone\n🔁 B11 · la più vecchia\n" in out,
+           "Mario 25/12: le scelte di UNA domanda sola, le altre solo nominate: un «1» non si confonde", out)
