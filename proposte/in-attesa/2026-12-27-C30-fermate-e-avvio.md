@@ -15,5 +15,10 @@ Dalla casa del kit, 27/12/2026. Parole di Mario 27/12 18:52: «perché ti sei fe
 ## 3. Messaggio rifiutato fra chat
 - Skill `chat-parallela`, «Proposta per il kit»: se la chat della casa rifiuta il messaggio si apre la «postina», mai un testo da far incollare a Mario (punto 1b di `2026-12-26-C26-messaggi-alla-casa.md`; il resto di quella proposta aspetta).
 
+## 4. Domande scritte male
+- **Successo** (misura: 41 messaggi finali dal Kit 132 al 27/12): 4 domande su 8 senza niente in grassetto, due sigle interne («C24-xa», «C20-d») davanti a Mario.
+- **Radice**: `domanda.py` diceva «forma giusta» anche senza grassetto, contro la skill `domande`; `riproponi.py` toglie dalla riga le sigle «C17», non quelle col trattino.
+- **Correzione**: un avviso, mai un rifiuto, se niente è in grassetto; tolte anche le sigle col trattino.
+
 ## Prova
-`test-da-solo.py`, `test-fine-turno.py`, `test-avvio-check.py`: rosse prima, verdi dopo. Codice intero: `archivio/C30/1-fermate.patch`.
+`test-da-solo.py`, `test-fine-turno.py`, `test-avvio-check.py`, `test-domanda.py`, `test-riproponi.py`: rosse prima, verdi dopo. Codice intero: `archivio/C30/1-fermate.patch`.

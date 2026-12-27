@@ -1,33 +1,15 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il Kit 140 è uscito. Adesso si accende il kit in un posto solo in Pronti in Tavola, il primo progetto vero.",
-  "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
+  "lavoro": "Il kit in un posto solo è acceso in Pronti in Tavola. Adesso tocca a SPA. Intanto correggo le chat che si fermano col lavoro in coda.",
+  "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo, e una chat non resta ferma senza motivo.",
   "voci": [
    "C26",
-   "C29"
+   "C29",
+   "C30"
   ]
  },
  "aspetta": [
-  {
-   "t": "Sblocca Pronti in Tavola",
-   "r": "Un permesso da accettare. Domanda B511.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "È il primo progetto dove accendo il kit automatico: senza quel permesso resta ferma."
-    ],
-    [
-     "Come si fa",
-     "Apri [Pronti in Tavola](https://claude.ai/code/session_01WTjqUxePfiTjYzc5774DzF) e approva il permesso «Set session title» (cambiare il titolo)."
-    ]
-   ],
-   "voci": [
-    "B511",
-    "C26"
-   ]
-  },
   {
    "t": "Guarda se il pannello è sparito",
    "r": "Dopo il tuo sì in RVC. Domanda B506.",
@@ -144,10 +126,10 @@
  "progetti": [
   [
    "Pronti in Tavola",
-   "130",
+   "140",
    "ok",
-   "Sta pubblicando, poi accende il kit unico",
-   "26/12"
+   "Kit unico acceso: niente da installare",
+   "27/12"
   ],
   [
    "Stato Avanzamento",
@@ -195,8 +177,8 @@
    "SPA Sensorial",
    "131",
    "ok",
-   "Il kit nuovo arriva da solo",
-   "26/12"
+   "Ha i passi per il kit unico",
+   "27/12"
   ],
   [
    "BDS",
@@ -344,6 +326,18 @@
      ]
     },
     {
+     "t": "Scrivi quando vuoi",
+     "r": "Finisce il pezzo in mano, poi fa quello che hai scritto.",
+     "s": "ok",
+     "d": [
+      [
+       "In pratica",
+       "Visto dal vivo il 26 dicembre: due messaggi arrivati durante un lavoro, fatti subito dopo, in ordine."
+      ]
+     ],
+     "voci": []
+    },
+    {
      "t": "Tiene d'occhio i consumi",
      "r": "Avvisa se una chat spreca il tuo limite.",
      "s": "ok",
@@ -408,6 +402,24 @@
   }
  ],
  "problemi": [
+  {
+   "t": "La chat si ferma col lavoro in coda",
+   "r": "Correzione pronta, aspetta il tuo sì.",
+   "s": "grave",
+   "d": [
+    [
+     "Cosa succede",
+     "Finito un lavoro, la chat scriveva «scrivi vai avanti» anche con altri lavori liberi."
+    ],
+    [
+     "Perché",
+     "In certe chat Claude rifiuta la sveglia, e il programma si fermava senza dirlo."
+    ]
+   ],
+   "voci": [
+    "C30"
+   ]
+  },
   {
    "t": "Ripartire dopo un riassunto costa",
    "r": "Circa 104 mila token ogni volta.",
@@ -501,28 +513,8 @@
     ]
    ],
    "voci": [
-    "C24-yd",
     "C24-n",
     "C19-f"
-   ]
-  },
-  {
-   "t": "Scrivere mentre la chat lavora",
-   "r": "Corretto col Kit 132.",
-   "s": "vedi",
-   "d": [
-    [
-     "Prima",
-     "A volte Claude si interrompeva a metà."
-    ],
-    [
-     "Come lo vedi",
-     "Finisce il pezzo in mano, poi fa quello che hai scritto."
-    ]
-   ],
-   "voci": [
-    "C24-yf",
-    "C19-e"
    ]
   },
   {
@@ -674,20 +666,16 @@
      "s": "",
      "d": [
       [
-       "Cosa cambia per te",
-       "Esce un kit e le chat lo usano dal messaggio dopo. Meno token e meno attese."
-      ],
-      [
        "A che punto",
-       "Provato il 26 dicembre in due chat vere: si accende, si aggiorna, torna indietro. Il programma è nel Kit 135."
+       "Acceso in Pronti in Tavola il 27 dicembre: 150 copie vecchie tolte. SPA ha i passi, poi gli altri."
       ],
       [
        "Se un kit è rotto",
-       "Non si accende: resta quello di prima. Provato con un kit rotto apposta."
+       "Non si accende: resta quello di prima, o la copia di riserva. Provato con un kit rotto apposta, anche su un computer vuoto."
       ],
       [
        "Non ancora provato",
-       "Un progetto vero, le chat dei Projects e il tuo PC."
+       "Le chat dei Projects e il tuo PC."
       ]
      ],
      "voci": [
@@ -1311,7 +1299,7 @@
   [
    "Il kit in un posto solo",
    "Oggi ogni progetto ha la sua copia e la deve aggiornare: si paga due volte.",
-   "Uscito col Kit 135. Si accende un progetto alla volta"
+   "Acceso in Pronti in Tavola. Si accende un progetto alla volta"
   ],
   [
    "Alleggerire il kit",
