@@ -1,5 +1,5 @@
 diff --git a/.claude/hooks/cancello-fatto.py b/.claude/hooks/cancello-fatto.py
-index 75048e99..df1905cb 100644
+index 75048e99..34fb3740 100644
 --- a/.claude/hooks/cancello-fatto.py
 +++ b/.claude/hooks/cancello-fatto.py
 @@ -29,6 +29,29 @@ FUORI = ('docs/', 'archivio/', '.claude/', 'node_modules/', 'dist/', '.git/')
@@ -41,6 +41,16 @@ index 75048e99..df1905cb 100644
                              usi[b.get('id')] = [nome, None]
                      elif b.get('type') == 'text' and b.get('text', '').strip():
                          finale.append(b['text'])
+@@ -291,7 +314,8 @@ def main():
+     if prova >= modifica or not AFFERMA.search(finale) or ONESTO.search(finale) or prova_in_corso():
+         return 0
+     print(f'Cancello del «fatto»: {file_mod} è cambiato dopo l\'ultima prova riuscita. Prima di dire fatto, '
+-          'funziona o verde lancia la prova della parte cambiata; se non si può, scrivi a Mario «non provato» e perché (una riga: non riscrivere il messaggio).',
++          'funziona o verde lancia la prova della parte cambiata; se non si può, scrivi a Mario «non provato» e perché (una riga: non riscrivere il messaggio). '
++          'L\'hai già lanciata, ed è una prova propria di questo progetto? Il suo comando va in .claude/progetto.json › "prove" (es. "node gioco/test/*.js").',
+           file=sys.stderr)
+     return 2
+ 
 diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
 index 46abff0d..b37a758d 100644
 --- a/.claude/hooks/nota-turno.py
@@ -191,10 +201,18 @@ index c60adc87..2da441d1 100644
      return sorted(fuori, key=lambda x: (x[1] == 3,) + x)  # in fondo quelle che aspettano Mario o un'altra voce
  
 diff --git a/tools/test-cancello-fatto.py b/tools/test-cancello-fatto.py
-index f2c4f820..5cdad37c 100644
+index f2c4f820..db60b3df 100644
 --- a/tools/test-cancello-fatto.py
 +++ b/tools/test-cancello-fatto.py
-@@ -334,6 +334,25 @@ try:
+@@ -78,6 +78,7 @@ try:
+     t = Transcript(); t.modifica(100, "app/a.js"); t.finale("✅ FATTO\nAggiunto il tasto.")
+     codice, err = t.esito()
+     controlla(codice == 2 and "app/a.js" in err and "Cancello" in err and "non riscrivere" in err, "codice cambiato, nessuna prova, «fatto» = blocco", err)
++    controlla(".claude/progetto.json" in err and '"prove"' in err, "K142: il blocco dice dove elencare le prove proprie del progetto", err)
+ 
+     controlla(t.esito(attivo=True)[0] == 0, "secondo giro (stop_hook_active) = silenzio")
+ 
+@@ -334,6 +335,25 @@ try:
          t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
          c, err = t.esito()
          controlla(c == atteso, f"prova per node: «{comando}» → {atteso}", f"{c} {err}")
