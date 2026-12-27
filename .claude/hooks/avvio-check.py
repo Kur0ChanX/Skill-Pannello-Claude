@@ -71,6 +71,8 @@ if os.environ.get("AVVIO_A_MANO") == "1":
     TEMPO_MAX, TEMPO_DURO, TEMPO_HOOK = TEMPO_MAX * 5, TEMPO_DURO * 5, TEMPO_HOOK * 5
 if sys.argv[1:] == ["--ramo"]:  # C24-zd: a mano, dopo un avvio senza GitHub: un fetch lungo invece di tanti corti
     FETCH, TETTO_RIPARA, TEMPO_DURO = 100, 110, 115
+if sys.argv[1:] == ["--altri-rami"]:  # in sottofondo, dopo l'avvio: nessuno aspetta, ma un tetto c'è
+    TEMPO_DURO = 600
 FASE = {"ora": ""}
 DA_RIFARE = "ramo-da-rifare"  # C24-zd: in .git, resta finché il ramo di lavoro non è arrivato; lo ricorda nota-turno.py a ogni messaggio
 CORTO = {"ramo": ""}  # C24-zd: ramo scaricato coi soli ultimi commit
@@ -613,6 +615,32 @@ def driver_scorta():
     ok("config", "merge.archivio.driver", 'python3 -I .claude/hooks/scorta.py unisci-archivio %O %A %B')
     # E325: .claude/settings.json unito chiave per chiave, sempre valido (un conflitto lì spegneva i divieti)
     ok("config", "merge.impostazioni.driver", 'python3 -I tools/unisci-json.py %O %A %B')
+    scarti_unione()
+
+
+def scarti_unione():
+    """Un `git merge-tree` fermato dal limite di tempo lascia in radice i suoi file d'appoggio (26/12: tre, uno con tutto
+    l'archivio dei messaggi, e la scorta li ha mandati su GitHub). Git non li vede più; quelli di oltre 10 minuti si tolgono:
+    i più nuovi possono essere di un'unione ancora in corso."""
+    try:
+        radice, riga = CWD or ".", "/.merge_file_??????"
+        esclusi = os.path.join(radice, git("rev-parse", "--git-path", "info/exclude"))
+        try:
+            with open(esclusi, encoding="utf-8", errors="surrogateescape") as f:
+                testo = f.read()
+        except OSError:
+            testo = ""
+        if riga not in testo.splitlines():
+            os.makedirs(os.path.dirname(esclusi), exist_ok=True)
+            with open(esclusi, "a", encoding="utf-8") as f:
+                f.write(("" if not testo or testo.endswith("\n") else "\n") + riga + "\n")
+        for nome in os.listdir(radice):
+            file = os.path.join(radice, nome)
+            if re.fullmatch(r"\.merge_file_[A-Za-z0-9]{6}", nome) and time.time() - os.path.getmtime(file) > 600 and \
+                    not git("ls-files", "--", nome):
+                os.unlink(file)
+    except OSError:
+        pass
 
 
 ATTRIBUTI = (  # C511 p.25: senza queste righe in .gitattributes i driver qui sopra non si usano mai (visto in un altro progetto il 18/11)
@@ -691,13 +719,62 @@ def scrivi_elenco(righe):
 # C511 p.11 (collaudo): anche le pagine pubblicate e i rami dei bot, che non sono lavoro di una chat
 ALTRI_FUORI = re.compile(r"^(?:main|master|gh-pages|scorta-.*|scorta/.*|vecchio-.*|dependabot/.*|renovate/.*|gh-readonly-queue/.*|versione-.*)$")
 ALTRI_GIORNI = 7
+ALTRI_VISTI = "altri-rami.json"  # in .git: {ramo di lavoro: {altro ramo: [commit, giudizio]}}; tolto, si rifà da solo
+ALTRI_ATTESA = 20  # secondi in tutto che l'avvio aspetta per i giudizi nuovi; il resto in sottofondo (`--altri-rami`)
+SOSPESI = []  # altri rami da finire di giudicare in sottofondo
 
 
-def altri_rami():
+def giudizi_altri(ramo, nuovi=None):
+    """I giudizi già dati sugli altri rami: li legge, o li scrive. Prima ogni riavvio rifaceva l'unione di prova con rami fermi da giorni:
+    52-67 secondi su 78 per una risposta sempre uguale (misura del 25 e 26/12), e fermata dal limite passava per «lavoro nuovo»."""
+    file = os.path.join(CWD or ".", ".git", ALTRI_VISTI)
+    try:
+        with open(file, encoding="utf-8") as f:
+            tutti = json.load(f)
+    except (OSError, ValueError):
+        tutti = {}
+    tutti = tutti if isinstance(tutti, dict) else {}
+    if nuovi is None:
+        voci = tutti.get(ramo)
+        return {n: g for n, g in voci.items() if isinstance(g, list) and len(g) == 2} if isinstance(voci, dict) else {}
+    tutti[ramo] = nuovi
+    try:
+        with open(f"{file}.{os.getpid()}", "w", encoding="utf-8") as f:
+            json.dump(tutti, f, ensure_ascii=False)
+        os.replace(f"{file}.{os.getpid()}", file)
+    except OSError:
+        pass
+    return nuovi
+
+
+def giudica_ramo(rif, fine):
+    """«nuovo», «vecchia» o «niente»; vuoto se il tempo finisce prima della risposta: un «nuovo» arrivato al limite non è un giudizio."""
+    quando = git("log", "-1", "--format=%ct", rif)
+    if not quando.isdigit():
+        return ""
+    if int(quando) < time.time() - ALTRI_GIORNI * 86400 or ok("merge-base", "--is-ancestor", rif, "HEAD"):
+        return "niente"
+    t0 = time.time()
+    esito = lavoro_della_scorta(rif, scadenza=fine)
+    return "" if esito == "nuovo" and time.time() - t0 >= min(60, fine - t0) - 0.5 else esito
+
+
+def giudica_dietro():
+    """I rami rimasti si giudicano in sottofondo: la chat non aspetta, l'esito lo legge l'avvio dopo."""
+    if SOSPESI:
+        try:
+            subprocess.Popen([sys.executable, "-I", os.path.abspath(__file__), "--altri-rami"], cwd=CWD, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError:
+            pass
+
+
+def altri_rami(dietro=False):
     # C511 p.14 (Mario 18/11): oltre alle scorte, i rami di lavoro di ALTRE chat (una parallela su un altro ramo non si
     # vedeva e il suo lavoro si rifaceva). Ultimo commit negli ultimi ALTRI_GIORNI giorni, non nel ramo, lavoro vero (merge
     # simulato come le scorte) → una riga; prima di unire la regola p.24 (skill `chat-parallela` «Altri rami»).
-    # Costo misurato nel progetto fonte il 18/11: ls-remote 0,6 s + un fetch di 6 rami 2,3 s.
+    # Un ramo fermo non si rigiudica: il nostro va solo avanti, «niente» e «vecchia» restano. «nuovo» si ridice subito (se intanto è stato
+    # unito si vede) e si riguarda in sottofondo. dietro=True: è il sottofondo.
     ramo = git("symbolic-ref", "-q", "--short", "HEAD")
     if not ramo:
         return ""
@@ -716,26 +793,38 @@ def altri_rami():
     if not voci:
         return ""
     pronte = scarica(voci)
-    limite = time.time() - ALTRI_GIORNI * 86400
-    trovati, saltati = [], 0
+    visti, nuovi, trovati = giudizi_altri(ramo), {}, []
+    fine = time.time() + min(TEMPO_DURO if dietro else ALTRI_ATTESA, resto() - 5)
+    SOSPESI.clear()
     for v in voci:
-        nome = v["nome"]
+        nome, rif = v["nome"], f"origin/{v['nome']}"
         if nome not in pronte:
             continue
-        if resto() < 5:
-            saltati += 1
-            continue
-        quando = git("log", "-1", "--format=%ct", f"origin/{nome}")
-        if not quando.isdigit() or int(quando) < limite or ok("merge-base", "--is-ancestor", f"origin/{nome}", "HEAD"):
-            continue
-        if lavoro_della_scorta(f"origin/{nome}", scadenza=INIZIO + TEMPO_DURO) == "nuovo":
-            trovati.append(f"origin/{nome}")
+        noto = visti[nome][1] if nome in visti and visti[nome][0] == v["sha"] else ""
+        esito = noto
+        if noto == "nuovo" and not dietro:
+            if run("merge-base", "--is-ancestor", rif, "HEAD", timeout=3)[0] == 0:
+                esito = "niente"
+            else:
+                SOSPESI.append(nome)
+        elif noto not in ("niente", "vecchia"):
+            esito = giudica_ramo(rif, fine) if time.time() < fine - 1 else ""
+            if not esito:
+                SOSPESI.append(nome)
+                esito = noto
+        if esito:
+            nuovi[nome] = [v["sha"], esito]
+        if esito == "nuovo":
+            trovati.append(rif)
+    giudizi_altri(ramo, nuovi)
     testo = ""
     if trovati:
         testo = (f"ALTRI RAMI con lavoro non nel ramo (ultimi {ALTRI_GIORNI} giorni): {', '.join(trovati[:5])}"
                  + (f" e altri {len(trovati) - 5}" if len(trovati) > 5 else "") + ". Prima di unire: skill chat-parallela «Altri rami» (C511 p.24 e p.16).")
-    if saltati:
-        testo += f" Altri rami non guardati per il tempo: {saltati}."
+    da_finire = [n for n in SOSPESI if f"origin/{n}" not in trovati]
+    if da_finire:
+        testo += (f" Altri rami ancora da guardare: {', '.join(da_finire[:5])}{' e altri' if len(da_finire) > 5 else ''}. Finisce in sottofondo, "
+                  "l'esito esce al prossimo avvio.")
     return testo.strip()
 
 
@@ -1469,6 +1558,13 @@ if __name__ == "__main__":
         allunga()
         print(esito + ("" if esito.startswith("ATTENZIONE") else " Rileggi CLAUDE.md e docs/kit-progetto/REGOLE.md: possono essere cambiati."))
         sys.exit(1 if esito.startswith("ATTENZIONE") else 0)
+    if sys.argv[1:] == ["--altri-rami"]:  # lo lancia `giudica_dietro`: al massimo 3 giri, poi ci riprova l'avvio dopo
+        for _ in range(3):
+            altri_rami(dietro=True)
+            if not SOSPESI:
+                break
+            time.sleep(10)
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "--tutte":  # B358: tutte le cose di Mario aperte, o di un lavoro (--tutte C17)
         uscita = tutte_aperte(sys.argv[2] if len(sys.argv) > 2 else "")
         print(uscita)
@@ -1526,6 +1622,7 @@ if __name__ == "__main__":
         avvisi.append(manca_ramo())
         if not CORTO["ramo"]:
             avvisi.append(fase("altri rami", altri_rami))  # C511 p.14
+            giudica_dietro()
         avvisi.append(fase("chat nuova", da_riprendere, mia))  # 21/12: sessione fuori da «## Catene» → riga «CHAT NUOVA»
         # C469 fase 2 (rapporto 14 voce 6): riavvio del contenitore = scorta di questa sessione già su GitHub, o «resume».
         # La conversazione c'è ancora: solo i dati di adesso, via le frasi fisse (~900 token a ogni riavvio).

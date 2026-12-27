@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 17:41 · 01WTjqUtM4X1
-sì, fai uscire tutto il kit 132
-
-## 2026-12-25 17:41 · 01WTjqUtM4X1
-continua a migliorarlo da solo e migliora anche l'artefatto se clicco mi deve far vedere i dettagli
-
 ## 2026-12-25 18:26 · 01WTjqUtM4X1
 continua da solo e trova la causa della prova rossa
 
@@ -131,3 +125,9 @@ Cioè, ma dopo che faccio un plugin è veramente così difficile toglierlo? Cio�
 
 ## 2026-12-26 21:52 · 01WTjqUtM4X1
 B509 1 se non ha compromessi o malus
+
+## 2026-12-27 11:50 · 01WTjqUtM4X1
+510 1
+
+## 2026-12-27 11:50 · 01WTjqUtM4X1
+Poi perché devo dire al RVC main di aggiornare il kit? Non dovrebbe farlo in automatico. Non abbiamo creato il modo che tutti lo prendono automaticamente senza che va installato in ogni singola sessione. L'abbiamo fatto, no?
