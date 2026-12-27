@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (27/12/2026 19:21 ora italiana)
+# Ultimo messaggio di Mario (27/12/2026 19:49 ora italiana)
 
-ma non doveva prendere sempre il file aggiornato le sessioni senza installare sempre la versione nuova ogni volta?
+Cerca sempre le regole aggionate per migliorare il modo di lavorare su Claude
