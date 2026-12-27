@@ -119,6 +119,21 @@ index 5c951f00..5007a2f6 100644
  
  ## Proposta per il kit (C17: il kit vive nella sua casa)
  - Il kit si cambia solo in una chat della casa del kit (il repo con `casa/elenco.txt`). In un progetto non tocco i file del kit: scrivo la proposta.
+diff --git a/tools/lavoro.py b/tools/lavoro.py
+index 2c250410..aec6cfb7 100644
+--- a/tools/lavoro.py
++++ b/tools/lavoro.py
+@@ -177,6 +177,10 @@ def lavora(c, testo_riga, testo_punto):
+                     detto.append(f'nota: {len(mano)} righe con «PUNTO ESATTO» scritte a mano restano (righe {", ".join(mano[:3])})')
+             if len(testo_punto) > PONTE:
+                 detto.append(f'nota: punto di {len(testo_punto)} caratteri, il ponte dopo il riassunto ne mostra ~900')
++        else:  # C32: un punto di giorni prima sotto un diario nuovo fa rifare lavoro già fatto
++            quando = next((r[14:25] for r in reversed(righe) if PUNTO.match(r)), ora)
++            if quando[:5] != ora[:5]:
++                detto.append(f'nota: il punto esatto resta quello del {quando}; non vale più? Rilancia con «punto»')
+         nuovo = a_capo.join(righe) + a_capo
+         if nuovo != testo:
+             scrivi(percorso, nuovo)
 diff --git a/tools/novita-claude.py b/tools/novita-claude.py
 index 9fee9503..495bcb15 100644
 --- a/tools/novita-claude.py
@@ -232,6 +247,26 @@ index f0c2b16b..83f1e990 100644
  
      # 5. kit rotto: sintassi, guardia che non nega, guasto mentre si accende
      for nome, rotto in (('sintassi', {'tools/nuovo.py': 'def (\n'}), ('guardia addormentata', {'tools/nuovo.py': 'pass\n', '.claude/hooks/guardia.py': 'pass\n'})):
+diff --git a/tools/test-lavoro.py b/tools/test-lavoro.py
+index c0b63db1..c34bbf33 100644
+--- a/tools/test-lavoro.py
++++ b/tools/test-lavoro.py
+@@ -164,6 +164,15 @@ u, o, e, t = caso({'C7-prova.md': '# C7\n## Piano x\nSigillo: 0123456789ab · Fa
+                    '### Passi\n- [ ] 🧠 P1 a\n'}, 'punto', 'C7', 'x')
+ controlla(u == 1 and 'sigill' in e and t.endswith('- [ ] 🧠 P1 a\n'), 'punto: file che finisce dentro un piano sigillato → errore, file uguale')
+ 
++# C32: diario nuovo sopra un punto di giorni prima: lo dice (28/12: 4 file su 18 col punto vecchio, e un lavoro già fatto rimesso in programma)
++VECCHIO = '# C7\n## Diario\n- 16/12 10:00 · a\n\nPUNTO ESATTO (%s): fare la b\n'
++u, o, e, t = caso({'C7-prova.md': VECCHIO % '16/12 10:00'}, 'riga', 'C7', 'fatta la b')
++controlla(u == 0 and 'il punto esatto resta quello del 16/12 10:00' in o and t.endswith('PUNTO ESATTO (16/12 10:00): fare la b\n'), f'riga senza punto, punto di un altro giorno: lo dice, il file non cambia · {o}')
++u, o, e, t = caso({'C7-prova.md': VECCHIO % '19/12 09:00'}, 'riga', 'C7', 'fatta la b')
++controlla(u == 0 and 'il punto esatto resta' not in o, 'punto di oggi: niente nota a ogni riga')
++u, o, e, t = caso({'C7-prova.md': VECCHIO % '16/12 10:00'}, 'riga', 'C7', 'fatta la b', '--punto', 'fare la c')
++controlla(u == 0 and 'il punto esatto resta' not in o, 'riga e punto insieme: niente nota')
++
+ # ---------- file trovato dal prefisso ----------
+ F = {'C1-a.md': '# C1\n', 'C10-b.md': '# C10\n', 'C7-x.md': '# x\n', 'C7-y.md': '# y\n'}
+ u, o, e, t = caso(F, 'riga', 'C1', 'n', nome='C1-a.md')
 diff --git a/tools/test-nota-turno.py b/tools/test-nota-turno.py
 index 6b5d8a17..41342557 100644
 --- a/tools/test-nota-turno.py
