@@ -63,7 +63,7 @@
     ]
    ],
    "voci": [
-    "C24-xa"
+    "C26"
    ]
   },
   {
@@ -81,7 +81,7 @@
     ]
    ],
    "voci": [
-    "C24-xa"
+    "C26"
    ]
   },
   {
@@ -99,7 +99,7 @@
     ]
    ],
    "voci": [
-    "C24-xa",
+    "C26",
     "B488"
    ]
   },
@@ -409,12 +409,11 @@
       ],
       [
        "Cosa manca",
-       "Cinque progetti sono fermi su una tua risposta: li trovi in Adesso."
+       "Quattro progetti sono fermi su una tua risposta: li trovi in Adesso."
       ]
      ],
      "voci": [
-      "C10-k",
-      "C17-f"
+      "C26"
      ]
     }
    ]
