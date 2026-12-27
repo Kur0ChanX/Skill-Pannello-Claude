@@ -41,6 +41,75 @@ index 75048e99..df1905cb 100644
                              usi[b.get('id')] = [nome, None]
                      elif b.get('type') == 'text' and b.get('text', '').strip():
                          finale.append(b['text'])
+diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
+index 46abff0d..c17dedf6 100644
+--- a/.claude/hooks/nota-turno.py
++++ b/.claude/hooks/nota-turno.py
+@@ -89,6 +89,9 @@ CODA = 3_000_000  # byte del registro da leggere, dalla fine
+ MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session|agent-message|wake\b)|\[SYSTEM NOTIFICATION|Another Claude session|'
+                       r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded)')
+ FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n\s*[-•*][ \t].*$)*', re.M)
++# C32: le domande in fondo le fa riscrivere tools/fine-turno.py (una uscita mentre la chat lavorava Mario non l'ha vista): se una è di troppo
++# lo dice domande-chiare.py, un posto solo
++DOMANDE = re.compile(r'^[\s>*_#]*❓[\s*_]*DOMANDE\b.*?(?=^\s*───|\Z)', re.M | re.S)
+ 
+ 
+ def finali(registro):
+@@ -162,9 +165,9 @@ def lavora_ancora(dati):
+ 
+ 
+ def righe_piene(testo):
+-    """→ le righe che dicono qualcosa (30 lettere o più), senza segni e senza il fondo («Aspettano te», «Domande aperte»)."""
++    """→ le righe che dicono qualcosa (30 lettere o più), senza segni, senza il fondo («Aspettano te», «Domande aperte») e senza le domande."""
+     out = []
+-    for r in FONDO.sub('', testo).split('\n'):
++    for r in DOMANDE.sub('', FONDO.sub('', testo)).split('\n'):
+         r = ' '.join(re.sub(r'[*_`>#|]', ' ', r).split()).lstrip('-•· ')
+         if len(r) >= 30 and not r.startswith(('⚙️', '🧠', '🔁', '📌', '📮')):
+             out.append(r)
+diff --git a/.claude/kit/guscio.py b/.claude/kit/guscio.py
+index 3e714c10..1788da4b 100644
+--- a/.claude/kit/guscio.py
++++ b/.claude/kit/guscio.py
+@@ -207,6 +207,17 @@ SENZA = ('⚠️ KIT NON CARICATO: non riesco a prendere il kit dal contenitore
+          'del kit sono spenti: niente comandi che cancellano o riscrivono, e dillo subito a Mario in una riga.')
+ 
+ 
++def mi_usa():
++    """La chat è in un progetto col segnale del kit unico, o in una cartella che ne contiene uno. Gli altri lavorano con le loro copie:
++    «kit acceso, le regole sono cambiate» lì è falso (C32, seconda chat di prova del 26/12)."""
++    qui = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
++    try:
++        dentro = [d.path for d in os.scandir(qui) if d.is_dir()]
++    except OSError:
++        dentro = []
++    return any(os.path.isfile(os.path.join(c, '.claude/kit-unico.json')) for c in [qui, *dentro])
++
++
+ def butta(cartella):
+     if cartella and os.path.dirname(os.path.realpath(cartella)) == os.path.realpath(CASA) and '/kit-' in cartella:
+         import shutil
+@@ -258,7 +269,7 @@ def main(ev):
+     except Exception as e:                           # disco pieno: il kit che c'è serve lo stesso
+         nota('prendi:', type(e).__name__, e)
+         novita, frase = False, '' if kit() else SENZA
+-    dire = [frase]
++    dire = [frase if frase and mi_usa() else '']
+     # impostazioni azzerate da fuori, o accensione interrotta a metà: rimetto i controlli
+     if kit() and ('.kit-ynoy/corrente/' not in leggi(IMPOSTAZIONI) or leggi(ACCESO) != kit().get('sha256')):
+         r = python(os.path.join(COR, 'attiva.py'), 'accendi')
+diff --git a/.claude/skills/chat-parallela/SKILL.md b/.claude/skills/chat-parallela/SKILL.md
+index 5c951f00..5007a2f6 100644
+--- a/.claude/skills/chat-parallela/SKILL.md
++++ b/.claude/skills/chat-parallela/SKILL.md
+@@ -65,6 +65,7 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
+ - Leggere un altro progetto di Mario (es. per copiare una soluzione): solo con l'ok scritto di Mario in chat. `add_repo` con `access: "read"` (con `push` la guardia lo nega), clone sparso in `/home/user/ponte/<repo>` (`git clone --filter=blob:none --sparse`, poi `git sparse-checkout set <cartelle>`), mai dentro il progetto.
+ - Niente push, niente commit, niente file scritti là: si legge e basta. Quello che serve si riscrive qui, nel proprio progetto.
+ - Con 2 o più repo nella sessione gli hook non partono (guardia compresa): finito il ponte lo dico a Mario, e il lavoro vero lo fa una sessione col SOLO repo del progetto.
++- **Mai legare una chat di lavoro ai computer di Mario** (C32): se un rifiuto dice che questa chat non può raggiungere le altre sessioni o un computer, il permesso che chiede (`confirm_repository_trust`) vale per sempre, e dopo la chat non riceve più i messaggi delle altre e nessuna sveglia la fa ripartire (la casa del kit, dal 25/12). Lo chiede solo una chat «ponte» aperta apposta, che poi si butta: parla col PC e lascia il risultato su GitHub.
+ 
+ ## Proposta per il kit (C17: il kit vive nella sua casa)
+ - Il kit si cambia solo in una chat della casa del kit (il repo con `casa/elenco.txt`). In un progetto non tocco i file del kit: scrivo la proposta.
 diff --git a/tools/novita-claude.py b/tools/novita-claude.py
 index 9fee9503..495bcb15 100644
 --- a/tools/novita-claude.py
@@ -127,6 +196,54 @@ index f2c4f820..5cdad37c 100644
  finally:
      shutil.rmtree(cartella)
  
+diff --git a/tools/test-guscio.py b/tools/test-guscio.py
+index f0c2b16b..83f1e990 100644
+--- a/tools/test-guscio.py
++++ b/tools/test-guscio.py
+@@ -219,6 +219,9 @@ try:
+     ok('stesso kit: guarda solo il puntatore, tace, tabella uguale', len(chieste) == n + 1 and t == '' and json.dumps(tab(H)) == prima, (chieste[n:], t))
+ 
+     # 4. kit nuovo a chat aperta
++    HS, HM = T + '/hs', T + '/hm'
++    installa(HS), installa(HM)
++    progetto('madre/dentro')
+     pubblica(2, {'tools/arnese.py': 'print("arnese due")\n', 'tools/nuovo.py': 'pass\n', REGOLE: 'regole due\n'}, tabella(deny=('Bash(secondo*)',), extra=True))
+     t, _ = guscio(H, P)
+     ok('kit nuovo: lo dice e dice di rileggere le regole', 'Kit 2 acceso' in t and 'rileggi' in t, t)
+@@ -228,6 +231,12 @@ try:
+     ok('kit nuovo: tabella e divieti cambiati, quelli non miei restano', 'Stop' in s['hooks'] and 'Bash(secondo*)' in s['permissions']['deny']
+        and 'Bash(primo*)' not in s['permissions']['deny'] and 'Bash(suo)' in s['permissions']['deny'] and 'echo suo' in json.dumps(s), s['permissions'])
+     ok('kit nuovo: nessun controllo doppio', quanti(H, 'corrente/.claude/hooks/guardia.py') == 1)
++    t, _ = guscio(HS, N, 'SessionStart')
++    ok('C32: kit nuovo in un progetto senza segnale (lavora con le sue copie): si accende e tace, le sue regole non sono cambiate', acceso(HS) == 2 and t == '', t)
++    t, _ = guscio(HM, T + '/madre', 'SessionStart')
++    ok('C32: chat nella cartella che contiene un progetto pronto: lo dice', 'Kit 2 acceso' in t and 'rileggi' in t, t)
++    t, _ = guscio(T + '/hvuota', N, 'SessionStart', quale=GUSCIO_CASA)
++    ok('C32: progetto senza segnale, kit preso adesso: niente frase', acceso(T + '/hvuota') == 2 and t == '', t)
+ 
+     # 5. kit rotto: sintassi, guardia che non nega, guasto mentre si accende
+     for nome, rotto in (('sintassi', {'tools/nuovo.py': 'def (\n'}), ('guardia addormentata', {'tools/nuovo.py': 'pass\n', '.claude/hooks/guardia.py': 'pass\n'})):
+diff --git a/tools/test-nota-turno.py b/tools/test-nota-turno.py
+index 6b5d8a17..9dc2bb6d 100644
+--- a/tools/test-nota-turno.py
++++ b/tools/test-nota-turno.py
+@@ -104,6 +104,16 @@ controlla(c == 0 and not err and "doppione" in open(NOTE).read() and "già letto
+ os.remove(NOTE)
+ c, out, err = lancia("nota-turno", "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri.", "stop", extra=[*detto, SVEGLIA])
+ controlla(c == 0 and not os.path.exists(NOTE), "svegliata e dice solo il nuovo: niente nota", err)
++# C32 (E93 di Magic Cross): una domanda uscita in un messaggio di lavoro la fa riscrivere il fondo di fine-turno.py: le sue righe non sono un doppione
++CHIEDE = ("\n\n───\n❓ DOMANDE\nDOMANDA B9 · Di che colore facciamo il pulsante della stampa?\n📌 Di cosa parliamo: il pulsante in fondo alla pagina.\n"
++          "1 · **Blu, come gli altri.** 👍 Si riconosce subito fra gli altri pulsanti\n2 · **Rosso acceso.** 👍 Si vede da lontano, anche al sole\n"
++          "💡 Consiglio la 1: chi lo usa oggi sa già dove toccare.")
++lavoro = [{"type": "assistant", "message": {"content": [{"type": "text", "text": "Ho finito il primo pezzo." + CHIEDE}]}}]
++c, out, err = lancia("nota-turno", "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri." + CHIEDE, "stop", extra=[*lavoro, SVEGLIA])
++controlla(c == 0 and not os.path.exists(NOTE), "C32: la domanda riscritta dal fondo non è un doppione", os.path.exists(NOTE) and open(NOTE).read())
++c, out, err = lancia("nota-turno", UNO + CHIEDE, "stop", extra=[*detto, SVEGLIA])
++controlla(os.path.exists(NOTE) and "doppione" in open(NOTE).read(), "C32: righe ripetute FUORI dalla domanda: doppione come prima", err)
++os.remove(NOTE)
+ c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, MARIO])
+ controlla(not os.path.exists(NOTE), "Mario ha scritto in mezzo: ripetere si può", err)
+ c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, SVEGLIA, META])
 diff --git a/tools/test-novita-claude.py b/tools/test-novita-claude.py
 index 8518ef33..ee949bd4 100644
 --- a/tools/test-novita-claude.py
