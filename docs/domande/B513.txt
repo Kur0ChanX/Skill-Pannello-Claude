@@ -1,10 +1,13 @@
 ❓ DOMANDE
-DOMANDA B513 · Metto nel kit la correzione perché le chat non si fermino più col lavoro in coda?
-📌 Di cosa parliamo: il kit è l'insieme di regole e programmi che guida tutte le tue chat. Uno di quei programmi, finito un lavoro, decide se la chat **riparte da sola** o **si ferma**. In questa chat Claude non mi lascia mettere la sveglia, e lui mi fermava **con 9 lavori in coda, senza dirlo**.
-Dentro ci sono anche tre cose piccole: se l'avvio è lento dice quale parte; se una chat rifiuta un messaggio non ti faccio incollare niente; le domande arrivano con le parole importanti evidenziate.
+DOMANDA B513 · Metto nel kit le due cose pronte di oggi?
+📌 Di cosa parliamo: il kit è l'insieme di regole e programmi che guida tutte le tue chat. Le due cose, già provate:
+- **Ogni sessione, prima di un lavoro su Claude, cerca novità e guide ufficiali di quel giorno** con un comando solo. È la tua richiesta di stasera.
+- **Le chat non si fermano più col lavoro in coda.** In questa chat Claude non mi lascia mettere la sveglia, e un nostro programma mi fermava **con 9 lavori in coda, senza dirlo**.
 
-1 · **Sì, esce subito in tutti i progetti.** 👍 La chat prende da sola il lavoro dopo. 👎 Un kit in più da far arrivare.
-2 · **Sì, ma insieme alle prossime correzioni.** 👍 Un aggiornamento solo. 👎 Intanto può fermarsi ancora.
+Con loro, quattro cose piccole: se l'avvio è lento dice quale parte; se una chat rifiuta un messaggio non ti faccio incollare niente; le domande arrivano con le parole importanti evidenziate; due siti ufficiali di Claude entrano nell'elenco di quelli permessi.
+
+1 · **Sì, esce subito in tutti i progetti.** 👍 Tutte le sessioni cercano le novità e vanno avanti da sole. 👎 Un kit in più da far arrivare.
+2 · **Sì, ma insieme alle prossime correzioni.** 👍 Un aggiornamento solo. 👎 Intanto lo faccio solo io, qui.
 3 · **No**, lascia com'è adesso.
 
-💡 Consiglio la 1, perché è quello che ti è appena successo.
+💡 Consiglio la 1: me l'hai chiesto tu stasera, e così vale subito per tutti.
