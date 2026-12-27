@@ -63,6 +63,19 @@ with tempfile.TemporaryDirectory() as tmp:
     controlla(not os.path.exists(os.path.join(repo, ".git", "avvio-in-corso")), "segno «avvio-in-corso» tolto")
     controlla(git(repo, "config", "--get", "merge.scorta.driver") == "python3 -I .claude/hooks/scorta.py unisci-scorta %O %A %B",
               "driver della scorta detto lo stesso (C469 D1: vince la data più nuova, E623)")
+    # scarti di un'unione di prova fermata a metà (26/12): vecchi via, nuovi nascosti a git, mai due righe uguali
+    vecchio, nuovo = os.path.join(repo, ".merge_file_aB3xYz"), os.path.join(repo, ".merge_file_Qq1Ww2")
+    for f in (vecchio, nuovo):
+        with open(f, "w") as x:
+            x.write("archivio")
+    os.utime(vecchio, (time.time() - 3600,) * 2)
+    subprocess.run([sys.executable, "-I", HOOK], cwd=repo, input="{}", env=env, capture_output=True, text=True, timeout=60)
+    with open(os.path.join(repo, ".git", "info", "exclude"), encoding="utf-8") as f:
+        righe_escluse = f.read().splitlines()
+    controlla(not os.path.exists(vecchio) and os.path.exists(nuovo), "scarto di un'unione: il vecchio tolto, il nuovo lasciato")
+    controlla(".merge_file_" not in git(repo, "status", "--porcelain"), "scarto di un'unione: git non lo vede, la scorta non lo salva")
+    controlla(righe_escluse.count("/.merge_file_??????") == 1, "scarto di un'unione: una riga sola in info/exclude, anche al secondo avvio")
+    os.unlink(nuovo)
     # collaudo E2: kit a metà, avvio-check.py nuovo accanto a uno scorta.py di prima (senza unisci-scorta) → resta «cp %B %A»
     vecchia = os.path.join(tmp, "hook-vecchi")
     os.makedirs(vecchia)
@@ -133,6 +146,86 @@ with tempfile.TemporaryDirectory() as tmp:
               and "chat-vecchia" not in uscita and "origin/main" not in uscita
               and "gh-pages" not in uscita and "renovate" not in uscita and "skill chat-parallela «Altri rami»" in uscita,
               "C511 p.14: il ramo recente di un'altra chat si vede; main e il ramo vecchio no: " + uscita[:300])
+
+# 26/12: un ramo fermo non si rigiudica a ogni riavvio (erano 52-67 secondi su 78, per una risposta sempre uguale), e il tempo finito a
+# metà non è «lavoro nuovo»
+with tempfile.TemporaryDirectory() as tmp:
+    git(tmp, "init", "-q", "--bare", "origin.git")
+    repo = os.path.join(tmp, "repo")
+    os.makedirs(os.path.join(repo, "docs"))
+    git(repo, "init", "-q", "-b", "claude/prova")
+    git(repo, "config", "user.email", "prova@example.com")
+    git(repo, "config", "user.name", "prova")
+    git(repo, "remote", "add", "origin", os.path.join(tmp, "origin.git"))
+    traccia, memoria = os.path.join(tmp, "traccia"), os.path.join(repo, ".git", "altri-rami.json")
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=repo, CLAUDE_CODE_REMOTE_SESSION_ID="session_01PRINCIPALE0", AVVIO_TEMPO_HOOK="60",
+               GIT_TRACE=traccia)
+
+    def salva(ramo, file, testo):
+        with open(os.path.join(repo, "docs", file), "w", encoding="utf-8") as f:
+            f.write(testo)
+        git(repo, "add", "-A")
+        git(repo, "commit", "-q", "-m", file)
+        git(repo, "push", "-q", "origin", ramo)
+
+    def unioni():
+        with open(traccia, encoding="utf-8", errors="replace") as f:
+            return sum("built-in: git merge-tree" in riga for riga in f)
+
+    def avvio_contato():
+        open(traccia, "w").close()
+        r = subprocess.run([sys.executable, "-I", HOOK], cwd=repo, input="{}", env=env, capture_output=True, text=True, timeout=120)
+        return r.stdout, unioni()
+
+    def giudizi():
+        try:
+            with open(memoria, encoding="utf-8") as f:
+                return {n: g[1] for n, g in json.load(f)["claude/prova"].items()}
+        except (OSError, ValueError, KeyError):
+            return {}
+
+    salva("claude/prova", "a.md", "uno\n")
+    git(repo, "checkout", "-q", "-b", "claude/ferma")
+    salva("claude/ferma", "a.md", "due\n")
+    git(repo, "checkout", "-q", "claude/prova")
+    salva("claude/prova", "a.md", "tre\n")  # le stesse righe, cambiate dopo: il ramo fermo è «vecchia»
+    uno, prime = avvio_contato()
+    due, seconde = avvio_contato()
+    controlla(prime >= 1 and "ALTRI RAMI" not in uno, f"ramo fermo: il primo avvio lo giudica ({prime} unioni di prova) e tace")
+    controlla(seconde == 0 and "ALTRI RAMI" not in due, f"ramo fermo: il secondo avvio non lo rigiudica ({seconde} unioni di prova)")
+    git(repo, "checkout", "-q", "-b", "claude/nuova")
+    salva("claude/nuova", "b.md", "lavoro\n")
+    git(repo, "checkout", "-q", "claude/prova")
+    tre, terze = avvio_contato()
+    controlla("origin/claude/nuova" in tre and "claude/ferma" not in tre and terze == 1, f"ramo nuovo: si vede subito, e si giudica solo lui ({terze})")
+    quattro, _ = avvio_contato()
+    controlla("ALTRI RAMI con lavoro non nel ramo" in quattro and "origin/claude/nuova" in quattro, "ramo nuovo: si ridice anche all'avvio dopo")
+    for _ in range(100):  # intanto il sottofondo lo riguarda: finito quello, la cartella si può togliere
+        if unioni():
+            break
+        time.sleep(0.1)
+    controlla(unioni() == 1, "ramo nuovo: lo riguarda il sottofondo, non l'avvio")
+    time.sleep(1)
+    git(repo, "merge", "-q", "--no-edit", "claude/nuova")
+    cinque, _ = avvio_contato()
+    controlla("ALTRI RAMI" not in cinque and giudizi().get("claude/nuova") == "niente", "ramo unito: l'avviso sparisce al primo avvio")
+    # tempo finito a metà: mai «lavoro nuovo», lo finisce il sottofondo; la memoria rotta non ferma niente
+    with open(memoria, "w") as f:
+        f.write("rotta{")
+    finto = os.path.join(tmp, "bin")
+    os.makedirs(finto)
+    with open(os.path.join(finto, "git"), "w") as f:
+        f.write(f'#!/bin/sh\ncase "$*" in *merge-tree*) sleep 4;; esac\nexec {shutil.which("git")} "$@"\n')
+    os.chmod(os.path.join(finto, "git"), 0o755)
+    r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u; s = u.spec_from_file_location('a', " + repr(HOOK) + "); "
+                        "m = u.module_from_spec(s); s.loader.exec_module(m); m.ALTRI_ATTESA = 2; print(m.altri_rami())"], cwd=repo,
+                       env=dict(env, PATH=finto + os.pathsep + env["PATH"]), capture_output=True, text=True, timeout=60)
+    controlla("ancora da guardare: claude/ferma" in r.stdout and "ALTRI RAMI" not in r.stdout and "claude/ferma" not in giudizi(),
+              "tempo finito a metà: «ancora da guardare», mai «lavoro nuovo»: " + (r.stdout.strip() or r.stderr[-200:]))
+    subprocess.run([sys.executable, "-I", HOOK, "--altri-rami"], cwd=repo, env=env, capture_output=True, text=True, timeout=60)
+    sei, seste = avvio_contato()
+    controlla(giudizi().get("claude/ferma") == "vecchia" and seste == 0 and "rami" not in sei.split("RIAVVIO")[0].lower(),
+              f"il sottofondo finisce il giudizio, l'avvio dopo lo legge e basta ({seste} unioni di prova)")
 
 # E330 (rifatto 13/11, Giri 61): fetch fallito = file vecchi → niente 🛑 né «Aspetta Mario», una riga per rileggerle
 with tempfile.TemporaryDirectory() as tmp:

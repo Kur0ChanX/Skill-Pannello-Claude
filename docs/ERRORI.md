@@ -54,3 +54,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E112** (26/12) RVC ferma 6 versioni in silenzio: il kit chiedeva il sì una volta e poi taceva. Difesa: `kit_fermo` in `kit-aggiorna.py`, una riga al giorno finché c'è `DA-UNIRE.txt`.
 - **E113** (26/12) Tre «da fare tu» già superati dati a Mario (script di RVC già pulito, EdilCannas in pausa, Jona già aggiornata): li leggevo in file di giorni prima. Difesa: prima di un passo a mano guardo lo stato vero (`get_session`, una chat di prova per l'ambiente).
 - **E114** (26/12) Ogni riavvio aspettava 58-80 s: l'avvio rifaceva lo stesso confronto con rami fermi, e il tempo finito passava per risposta. Difesa: un controllo lento ricorda l'esito; tempo finito = «non so» (proposta `casa-avvio-lento`, aspetta il sì).
+- **E115** (25/12) 22 blocchi «unpushed commit»: un push faceva uscire il kit, quindi i commit restavano in locale. Difesa: `uscita-kit.py esci` solo a giro verde.
