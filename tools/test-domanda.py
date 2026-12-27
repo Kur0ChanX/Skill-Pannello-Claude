@@ -168,10 +168,15 @@ controlla(impronta(P) == PRIMA, "forme sbagliate: niente scritto")
 c, out, err = lancia(file_blocco("giusta", GIUSTA), *BASE, "--guarda")
 controlla(c == 0 and "forma giusta" in out, "--guarda sulla forma giusta: passa", out + err)
 controlla(impronta(P) == PRIMA and numero_preso(P) == "", "--guarda: nessun numero, niente scritto", out)
+# C24-yj (Mario 25/12: «sottolineandomi le parti più importanti»): senza grassetto avvisa e basta; il titolo in grassetto non conta
+controlla("in **grassetto**" in out, "nessuna parola in grassetto fuori dal titolo: lo dice, senza rifiutare", out + err)
+c, out, err = lancia(file_blocco("grassetto", GIUSTA.replace("1 · Sì: metti", "1 · **Sì**: metti")), *BASE, "--guarda")
+controlla(c == 0 and "in **grassetto**" not in out, "la scelta in grassetto: niente avviso", out + err)
 
 # 4. La stessa corretta: numero preso, riga di oggi, titolo giallo col « ❓1», blocco con «DOMANDA B347».
 c, out, err = lancia(file_blocco("giusta", GIUSTA), *BASE, "--lavoro", "C17")
 controlla(c == 0, "forma giusta: esce 0", out + err)
+controlla("in **grassetto**" in out.split("--- blocco da incollare ---")[0], "l'avviso esce anche col numero preso, prima del blocco", out + err)
 controlla(numero_preso(P) == "347", "numero B347 preso con numero-scheda.py", numero_preso(P))
 mie = [r for r in righe_zero(P) if "B347" in r]
 controlla(len(mie) == 1 and re.match(rf"^- {OGGI} · 📒 Casa del Kit r9 · 📮 B347 · ❓ C17, ", mie[0]),

@@ -174,6 +174,12 @@ json.dump(dict(ACCESO, attivo=False), open(SOLO, "w"))
 c, out, err = lancia(chat=CHAT)
 controlla("SVEGLIA (send_later" in out and "metti il logo nuovo" in out and "DOMANDA B5" not in out,
           "nessun ordine ma una voce libera: il piano accende da solo, sveglia e niente domande intere", out + err)
+# C30 (Mario 27/12 18:52 «perché ti sei fermato.?»): nella chat dove la piattaforma rifiuta la sveglia, qui non usciva una parola sul lavoro libero
+json.dump(dict(ACCESO, senza_sveglia=True), open(SOLO, "w"))
+for extra in ((), ("--domanda", "B9")):
+    c, out, err = lancia(*extra, chat=CHAT)
+    controlla(c == 1 and "metti il logo nuovo" in out and "stesso turno" in out and "SVEGLIA (" not in out and "TITOLO" not in out and "FONDO" not in out,
+              f"sveglia rifiutata e lavoro libero ({' '.join(extra) or 'nessuna domanda'}): dice di continuare, titolo e fondo dopo", out + err)
 json.dump(dict(ACCESO, giri=29), open(SOLO, "w"))
 RIPARTITA = {"type": "user", "uuid": "sv1", "origin": {"kind": "task-notification"}, "message": {"role": "user", "content":
              "<task-notification><summary>1 unread notification (scheduled trigger: 1)</summary></task-notification>"}}

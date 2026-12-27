@@ -11,26 +11,6 @@
  },
  "aspetta": [
   {
-   "t": "Scegli la regola sulle novità di Claude",
-   "r": "Un numero: 1, 2 o 3. Domanda B515.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Con la regola migliorata una chat legge le novità per tutte, una volta a settimana. Insieme esce la correzione delle chat che si fermano."
-    ],
-    [
-     "Come si fa",
-     "Rispondi «515 1» nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG), o tocca la scelta nella pagina [Stato Avanzamento Progetti](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)."
-    ]
-   ],
-   "voci": [
-    "B515",
-    "C30",
-    "C31"
-   ]
-  },
-  {
    "t": "Riapri Casa del Kit in una chat nuova?",
    "r": "Un sì o un no. Domanda B514.",
    "s": "te",
@@ -1206,6 +1186,11 @@
      "Prezzi e versioni si cercano sul web",
      "Con la data, mai a memoria.",
      "la legge Claude"
+    ],
+    [
+     "Prima di un lavoro su Claude, le novità di oggi",
+     "Claude cambia ogni settimana. Una chat legge per tutte, ogni lunedì, e le altre partono da lì.",
+     "la legge Claude"
     ]
    ]
   }
@@ -1338,5 +1323,5 @@
    "Ti preparo i passi"
   ]
  ],
- "regole_viste": "3380fccbc0"
+ "regole_viste": "90f3bd36c9"
 }

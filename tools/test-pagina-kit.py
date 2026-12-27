@@ -62,6 +62,22 @@ prova('tutte le versioni, anche l\'uscita non ancora scritta', all(f'<span class
 prova('le versioni che mancano si dicono, non si inventano', 'Le prime 119 sono nate' in h and '<span class="n">119</span>' not in h)
 prova('una regola su due è controllata', '<b>1</b> le controlla un programma' in h)
 
+# C31: la lista dei voti sulle novità di Claude, visibile a Mario
+LISTA = """Ultimo giro: 28/12/2026 · Claude Code 2.1.358
+
+| Data | Novità | Voto | Perché | Parole | Fonte |
+|---|---|---|---|---|---|
+| 18/12/2026 | Segnale `Interrupt` <b>x</b> | da provare | dice chi ferma (C30) | stopword, hook | [guida](https://code.claude.com/docs/en/hooks) |
+| 03/12/2026 | Controllo rotto | la usiamo | sulla guardia | fail | [versioni](https://code.claude.com/docs/en/changelog) |
+| 03/12/2026 | Riga storta | boh |
+"""
+n_ = pk.novita(LISTA)
+prova('novità di Claude: voti divisi, data del giro in parole', 'Ultima lettura: 28 dicembre.' in n_ and n_.index('Da provare') < n_.index('Segnale Interrupt') < n_.index('Le usiamo') < n_.index('Controllo rotto'))
+prova('novità di Claude: link vivo, testo protetto', 'href="https://code.claude.com/docs/en/hooks"' in n_ and '<b>x' not in n_)
+prova('novità di Claude: niente codici, apici né parole inglesi; la riga storta non esce', not any(s in n_ for s in ('C30', '`', 'stopword', 'Riga storta')))
+prova('novità di Claude: lista vuota, nessuna sezione', pk.novita('Ultimo giro: 28/12/2026') == '' and 'Novità di Claude' not in h)
+prova('novità di Claude: sta nella pagina', 'Segnale Interrupt' in pk.pagina(dict(base, novita=LISTA), VERSIONI, e, {'regole': 7}, datetime.datetime(2027, 1, 3, 9, 5), '{{CORPO}}'))
+
 with tempfile.TemporaryDirectory() as finta:
     os.makedirs(os.path.join(finta, 'docs/kit-progetto'))
     def regole(testo):
@@ -89,6 +105,8 @@ else:
     guai = pk.vecchia(vera, pk.leggi(pk.RADICE, 'docs/DA-FARE.md')) + pk.mancanti(json.loads(pk.leggi(pk.RADICE, 'docs/pagina-kit-versioni.json')), elenco, pk.RADICE, vera)
     prova('la pagina vera è in pari con Da fare, versioni e regole', guai == [], '; '.join(guai) + ' → docs/pagina-kit.json, poi tools/pagina-kit.py')
     n = elenco[0][0]
+    prova('la pagina vera ha le novità di Claude dell\'ultimo giro', pk.novita(pk.leggi(pk.RADICE, 'docs/novita-claude.md')) in pk.leggi(pk.RADICE, 'docs/pagina-kit.html'),
+          'python3 -I tools/pagina-kit.py')
     prova('la pagina vera ha l\'ultimo kit', f'Kit {n} · uscito' in pk.leggi(pk.RADICE, 'docs/pagina-kit.html'), f'manca il {n}: python3 -I tools/pagina-kit.py')
 print(f'ERRORI: {rosse}')
 sys.exit(1 if rosse else 0)
