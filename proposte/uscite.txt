@@ -4,6 +4,7 @@ Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 ## Da parte
 
 ## Uscite
+- 27/12/2026 17:53 · URGENTE: Mario lo vuole subito (B512 = 1, 27/12): una cosa rimandata o programmata poteva sparire al riassunto · al riassunto non si perde ciò che è in coda, scritto o programmato, e la coda compare anche a computer appena riacceso
 - 27/12/2026 12:22 · URGENTE: Una chat rimasta ferma aspettava un minuto prima di rispondere: ora riparte prima · Una chat rimasta ferma riparte prima: l'avvio non rifà il confronto coi rami fermi già giudicati
 - 26/12/2026 22:21 · UTILE: Un plugin o un'impostazione che non piace si toglie subito, da un posto solo · Regola nuova: ogni cosa aggiunta sta in un posto solo e si toglie in un colpo; l'elenco delle cose fuori dal progetto sta nella rubrica degli account
 - 26/12/2026 19:49 · UTILE: Le chat non danno più consigli né scelte sul motore: lo sceglie solo Mario; un «2» da solo non accende più Fable · Via gli ultimi resti delle regole sul motore: piano.py, aiutanti, avvio, guardia (una frase) e skill compattazione
