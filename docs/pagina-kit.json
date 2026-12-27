@@ -10,6 +10,25 @@
  },
  "aspetta": [
   {
+   "t": "Riassunto senza perdite",
+   "r": "Dimmi se metto la correzione. Domanda B512.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Quando una chat si riassume, una cosa rimandata non deve sparire."
+    ],
+    [
+     "Come si fa",
+     "Rispondi 1, 2 o 3 in chat, oppure nella pagina [Stato Avanzamento Progetti](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)."
+    ]
+   ],
+   "voci": [
+    "B512",
+    "C29"
+   ]
+  },
+  {
    "t": "Sblocca Pronti in Tavola",
    "r": "Un permesso da accettare. Domanda B511.",
    "s": "te",
