@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (27/12/2026 19:49 ora italiana)
+# Ultimo messaggio di Mario (27/12/2026 19:53 ora italiana)
 
-Cerca sempre le regole aggionate per migliorare il modo di lavorare su Claude
+se le sessioni fanno qualche compito di claude ecc fagli cercare in moto accurato le nuove funzioni o aggiornamenti o metodi di claude appena usciti
