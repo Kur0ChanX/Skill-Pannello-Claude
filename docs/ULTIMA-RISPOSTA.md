@@ -1,14 +1,24 @@
-# Ultima risposta di Claude (27/12/2026 14:48 ora italiana)
+# Ultima risposta di Claude (27/12/2026 16:19 ora italiana)
 
-«510 1» l'avevo già preso alle 11:50: **il Kit 139 è uscito alle 12:27**, per la 510 non devi fare altro.
-
-Ho capito: confermi la correzione delle chat lente. Se quella domanda ti ricompare da qualche parte, mandami la foto.
+Ho capito: quando una chat si riassume non deve perdersi niente di ciò che è in coda, scritto o programmato.
 
 ───
 ✅ FATTO
-- Ho misurato il primo riavvio vero: **44 secondi** (stamattina oltre 80). Ti avevo scritto «pochi secondi»: sbagliato, avevo misurato a computer già acceso.
-- Causa trovata e provata: il computer appena riacceso legge i file lentissimo la prima volta. Gli stessi file: 21 secondi la prima, un attimo la seconda.
+- Il riassunto è scattato proprio mentre ci lavoravo: ho ripreso dal punto scritto, col tuo messaggio intero. Ho controllato la lista delle tue richieste: nessuna persa.
+- Ho trovato 2 buchi, leggendo il codice del kit:
+  1. l'avviso prima del riassunto vieta di lanciare aiutanti, ma non dice di scrivere quello rimandato (il caso di RVC);
+  2. il **ponte** (il programma che rimette in chat le cose dopo il riassunto) non elenca le sveglie programmate né i lavori con più …
 
-───
-💡 PARERE
-Si scende ancora facendo leggere …
+## Domande a Mario
+
+❓ DOMANDE
+DOMANDA B512 · al riassunto non si perde niente
+📌 A cosa serve: che niente di rimandato o programmato sparisca quando una chat si riassume.
+
+1 · Sì, falla uscire subito in tutti i progetti (consiglio). 👍 Il rischio si chiude adesso. 👎 Un kit in più da far arrivare.
+2 · Sì, ma insieme alle prossime correzioni. 👍 Un aggiornamento solo. 👎 Intanto il rischio resta.
+3 · No, lascia com'è adesso.
+
+💡 Consiglio la 1, perché è proprio il rischio che hai segnalato.
+
+Metto nel kit di tutti i progetti la correzione all'avviso e al ponte del riassunto, e alla lista della coda al riavvio: quale …
