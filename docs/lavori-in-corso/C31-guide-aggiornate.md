@@ -19,6 +19,24 @@ Col messaggio delle 19:53: vale per TUTTE le sessioni di tutti i progetti, quind
 2. Tabella: cosa dice la guida · cosa fa il kit · uguale, diverso, manca · cosa conviene.
 3. Regola: un passo in `nuova-regola` (prima di scrivere una regola si guarda la guida di oggi; se dice altro lo dico a Mario) e una riga nella pagella del lunedì (novità di Claude Code dall'ultima volta). È un cambio di skill: serve il sì di Mario, nella B513 o nella domanda dopo.
 
+## Confronto del 27/12/2026 (guide ufficiali lette oggi ↔ kit misurato oggi)
+| # | La guida di oggi | Il kit | Cosa conviene |
+|---|---|---|---|
+| 1 | Una regola senza eccezioni va in un programma, non a parole più forti | già così: guardia e controlli | niente |
+| 2 | «Se hai hook per cose che sono solo preferenze, toglili e lascia decidere Claude» | 59 hook accesi, 15 a ogni fine turno | è la C25-b, ferma dal 25/12 finché Mario scrive «riprendi»: la guida le dà ragione, riproporla |
+| 3 | Skill corte e cose importanti in cima: dopo un riassunto tornano solo i primi 5.000 token | `domande` 42.752 caratteri, le altre sotto 18.000 | dividerla: la parte di ogni giorno corta, i casi rari in un file letto solo se serve (dentro C25-b) |
+| 4 | Parole gridate (maiuscole, IMPORTANTE) fanno esagerare i modelli di oggi | 4 in REGOLE, 20 in `domande` | toglierle quando si divide `domande` |
+| 5 | CLAUDE.md sotto 200 righe | 105 righe con REGOLE | niente |
+| 6 | Il riassunto automatico di serie ora scatta verso 367.000 token | il nostro a circa 300.000 | resta il nostro: scatta prima, costa meno |
+| 7 | Una chat nuova per ogni lavoro diverso costa meno | la chat resta sempre la stessa (🔒 Mario) | resta; detto a Mario che la guida dice il contrario |
+| 8 | Il modello di oggi si ferma per prudenza più del necessario; le frasi pronte valgono solo per chi usa l'API | è successo qui il 27/12 | la C30 toglie una causa; frasi pronte non copiate |
+| 9 | Sulla grafica fa il minimo, se non si chiede di più | nessuna riga nel kit | una riga in `nuova-funzione` al prossimo lavoro grafico, con la prova prima e dopo |
+| 10 | Progetti di Claude: dal 22/12 si scrivono fra loro | scartati il 15/12 perché lì gli hook del progetto non girano | riletto oggi: non girano ancora, restano scartati |
+| 11 | `with-network-secrets` negli script d'avvio (2.1.353) | kit privato fermo al passo 9 (C17-e) | può scaricare il kit privato senza chiavi in chat: da provare lì |
+| 12 | Dal 16/02/2027 la modalità automatica vuole Claude Code 2.1.345 e Claude Desktop 19.9903.1 o più nuovi | cloud 2.1.358, niente nel kit la spegne | il PC di casa di Mario va aggiornato prima |
+
+Fonti: code.claude.com/docs/en/ best-practices, memory, hooks, skills, context-window, model-config, claude-projects, cloud-environments, changelog; platform.claude.com «Prompting Claude Opus 5.6»; claude.com/changelog.
+
 ## Diario
 - 27/12 19:53 · LETTE OGGI, scaricate con curl in <scratchpad>/guide-27-12 (code.claude.com/docs/en/<pagina>.md e platform.claude.com si scaricano senza limiti: niente Context7): best-practices intera, prompting-claude-opus-5-6 intera, pezzi di memory, hooks, skills, context-window, model-config; registro delle novità dalla 2.1.347 alla 2.1.358 (24/12/2026; la volta prima ero arrivata alla 2.1.346, 14/12). Primi confronti: onFailure=block sulla guardia c'è già; REGOLE+CLAUDE 105 righe (la guida dice sotto 200); la skill domande è lunga 42.752 caratteri e dopo un riassunto se ne riattaccano solo i primi 5.000 token; 59 hook accesi, 15 a ogni fine turno (la guida: «se hai hook per cose che sono solo preferenze, toglili»: è la C25-b, ferma finché Mario scrive «riprendi»); le frasi pronte della pagina per il modello NON vanno copiate nel kit (lo dice la pagina stessa: valgono per chi usa l'API).
 - 27/12 19:56 · FATTO in w-due (non ancora nel kit, serve il sì di Mario): tools/novita-claude.py con la sua prova (26 controlli; prima rossa, poi verde; la prova dal vero ha trovato due difetti che quella finta non vedeva: testo delle guide vuoto, «stop» che prendeva «stopped»). Tre fonti ufficiali gratis e senza chiave, tutte fra gli indirizzi permessi in partenza nel cloud: claude.com/changelog/rss.xml (tutte le novità, con data), changelog di Claude Code, ricerca nelle guide (code.claude.com/docs/.well-known/search). Meno di un secondo, meno di 5.000 caratteri. Regola in tre posti: ricerca-aggiornata «Lavori su Claude» (4 passi), nuova-regola §0 punto 4, REGOLE ultima riga. NIENTE hook nuovo: la guida dice di togliere quelli sulle preferenze, si parte dal gradino più basso.
