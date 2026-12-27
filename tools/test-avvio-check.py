@@ -1364,6 +1364,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:  # qualche 
 with tempfile.TemporaryDirectory() as tmp:
     os.makedirs(os.path.join(tmp, "tools"))
     os.makedirs(os.path.join(tmp, ".claude", "hooks"))
+    os.makedirs(os.path.join(tmp, ".git"))  # B512: la copia del piano sta in .git
     vecchio, av.CWD = av.CWD, tmp
     controlla(av.piano_di_lavoro("01PROVA00000") == "", "C16: progetto senza registro → silenzio")
     for f in ("tools/richieste.py", ".claude/hooks/scorta.py"):
@@ -1385,6 +1386,12 @@ with tempfile.TemporaryDirectory() as tmp:
               and "senza esito: 1" in r, "C16: la testa della coda e i messaggi senza esito: " + r)
     r = av.piano_di_lavoro("01PROVA00000", riavvio=True)
     controlla("1 aperte" in r and "tasto verde" not in r, "C16: al riavvio solo i numeri: " + r)
+    # B512 (27/12): a computer appena riacceso il piano andava in tempo scaduto: al riavvio si usa la copia, senza ricalcolare
+    open(os.path.join(tmp, "tools", "richieste.py"), "w").write("import subprocess\nraise subprocess.TimeoutExpired('git', 30)\n")
+    r = av.piano_di_lavoro("01PROVA00000", riavvio=True)
+    controlla("1 aperte" in r and "non letto" not in r and "copia" in r, "B512: al riavvio la copia salvata, senza ricalcolare: " + r)
+    r = av.piano_di_lavoro("01PROVA00000")
+    controlla("1 aperte" in r and "non letto" in r and "TimeoutExpired" in r, "B512: tempo scaduto all'avvio → lo dice e mostra la copia: " + r)
     open(os.path.join(tmp, "tools", "richieste.py"), "w").write("raise ValueError\n")
     controlla("non letto" in av.piano_di_lavoro("01PROVA00000"), "C16: registro rotto → l'avvio lo dice e va avanti")
     av.CWD = vecchio
