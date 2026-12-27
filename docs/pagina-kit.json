@@ -462,24 +462,6 @@
    ]
   },
   {
-   "t": "Il titolo della chat cambia troppo",
-   "r": "Più di 90 volte in un giorno.",
-   "s": "piccolo",
-   "d": [
-    [
-     "Cosa vedi tu",
-     "Nell'elenco il titolo si muove di continuo."
-    ],
-    [
-     "A che punto",
-     "Più di metà dei cambi tocca solo il segno o il numero: sono quelli da togliere."
-    ]
-   ],
-   "voci": [
-    "C19-g"
-   ]
-  },
-  {
    "t": "Un numero scritto da solo",
    "r": "«21» senza altro può non essere capito.",
    "s": "piccolo",
