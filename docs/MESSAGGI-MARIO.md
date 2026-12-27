@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 18:26 · 01WTjqUtM4X1
-continua da solo e trova la causa della prova rossa
-
 ## 2026-12-25 18:48 · 01WTjqUtM4X1
 il file del kit è un Listone che va studiato tipo libro troppo impegnativo e poco chiaro... mi serve ordinato e studiato bene per la mia lettura dal cellulare un artefatto aggiornabile visivo bene a sezioni e deve restare aggiornato nel kit di lavoro che fai e cosa fa' il kit e cosa è stato risolto cosa e le da risolvere fix pianificati problemi ecc ecc però studiato bene
 
@@ -131,3 +128,6 @@ B509 1 se non ha compromessi o malus
 
 ## 2026-12-27 11:50 · 01WTjqUtM4X1
 Poi perché devo dire al RVC main di aggiornare il kit? Non dovrebbe farlo in automatico. Non abbiamo creato il modo che tutti lo prendono automaticamente senza che va installato in ogni singola sessione. L'abbiamo fatto, no?
+
+## 2026-12-27 14:44 · 01WTjqUtM4X1
+510 1
