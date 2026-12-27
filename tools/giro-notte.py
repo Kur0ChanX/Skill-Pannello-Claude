@@ -146,6 +146,26 @@ def non_si_legge(nome, testo):
 
 # ---------- la copia: niente di quello che gira qui tocca il progetto vero, la rete o la cartella dell'utente
 
+def senza_vita_vera(copia, ambiente):
+    """Le scene partono senza i messaggi, le richieste e le domande veri (C30, 27/12): bastava un messaggio senza esito che passava le 24 ore
+    e il giro era rosso senza un cambio di codice. Tutti e tre insieme: domande senza le loro risposte sembrano perse. Salvato anche
+    nell'origine della copia."""
+    for cartella, tiene in (('archivio/messaggi-mario', r'\.md$'), ('docs/richieste', r'^(?:giro-passato\.md|inizio-.*)$'),
+                            ('docs/domande', r'^(?!B\d+\.txt$)')):
+        piena = os.path.join(copia, cartella)
+        for nome in sorted(os.listdir(piena)) if os.path.isdir(piena) else []:
+            if not re.search(tiene, nome):
+                os.remove(os.path.join(piena, nome))
+            elif cartella.startswith('archivio'):
+                testa = re.split(r'(?m)^(?=## )', leggi(copia, f'{cartella}/{nome}') or '')[0]
+                with open(os.path.join(piena, nome), 'w', encoding='utf-8') as f:
+                    f.write(testa)
+    for c in (['add', '-A'], ['commit', '-q', '--allow-empty', '-m', 'Giro: archivio vuoto'], ['push', '-q', 'origin', 'HEAD']):
+        r = subprocess.run(['git', '-C', copia, *c], capture_output=True, text=True, timeout=120, env=ambiente)
+        if r.returncode:
+            raise SystemExit(f'giro-notte: copia non svuotata: {r.stderr.strip()[-200:]}')
+
+
 def fai_copie(radice, dove, quante=INSIEME):
     """→ [(copia, ambiente)]. L'origine delle copie è un'altra copia: anche un push resta qui dentro. Conta l'ultimo commit:
     ciò che non è salvato non entra nel giro."""
@@ -173,6 +193,8 @@ def fai_copie(radice, dove, quante=INSIEME):
             r = subprocess.run(c, capture_output=True, text=True, timeout=300, env=ambiente)
             if r.returncode:
                 raise SystemExit(f'giro-notte: copia non riuscita: {r.stderr.strip()[-200:]}')
+        if not n:
+            senza_vita_vera(copia, ambiente)  # le altre copie nascono da questa origine
         with open(os.path.join(copia, '.git', 'giro-registro.jsonl'), 'w', encoding='utf-8') as f:
             for chi, cosa in (('user', 'aggiungi il bottone'), ('assistant', 'Fatto il bottone.')):
                 f.write(json.dumps({'type': chi, 'timestamp': '2026-01-01T10:00:00Z', 'message': {
