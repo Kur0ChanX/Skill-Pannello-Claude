@@ -11,7 +11,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 27/12 · 🛑 · 📒 Casa del Kit r144 · 📮 B514 · ❓ C30, Riapriamo «Casa del Kit» in una chat nuova, così torna a ripartire da sola? 1 · Sì, appena esce il Kit 141. 👍 Riparte da sola e riceve i messaggi delle altre chat. 👎 Un p (consiglio) · 2 · No, resta questa. 👍 Niente da fare. 👎 Ogni volta che si ferma devi scriverle tu
+- 27/12 · 🛑 · 📒 Casa del Kit r147 · 📮 B514 · ❓ C30, Riapriamo «Casa del Kit» in una chat nuova, così torna a ripartire da sola? 1 · Sì, apro la chat nuova. 👍 Riparte da sola e riceve i messaggi delle altre chat. 👎 Un p (consiglio) · 2 · No, resta questa. 👍 Niente da fare. 👎 Ogni volta che si ferma devi scriverle tu
 - 26/12 · 📒 Casa del Kit r144 · 📮 B506 · 👉 C29: in [RVC Main](https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG) scrivere «487 1, e accendi il kit unico quando te lo dice Casa del Kit» (risponde alla B487 di RVC, porta il kit nuovo); poi dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C26, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): aggiungere «richiesta di modifica obbligatoria» (tuo sì del 25/12 01:15, passi nella scheda) · 27/12: c'è solo il blocco di cancellazione e riscrittura
