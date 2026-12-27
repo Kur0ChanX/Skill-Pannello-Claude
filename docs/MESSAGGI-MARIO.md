@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 22:56 · 01WTjqUtM4X1
-chiedi aiuto aiutante opus 5.6
-
 ## 2026-12-25 22:58 · 01WTjqUtM4X1
 veramente sono uscite 130+ versioni poi vorrei una pagina molto diversa che mi faccia capire il kit come funziona in modo semplice cosa è stato fatto in quella versione quali regole ci sono nel kit quali problemi conflitti ed nuovi consigli o correzioni ecc ecc ecc per avere un quadro chiaro della conoscenza del kit molto semplice ordinato semplice e chiaro
 
@@ -137,3 +134,6 @@ Ogni sessione, prima di un lavoro su Claude, cerca novità e guide ufficiali di 
 
 
 Cosa ne pensi di questa regola? Valutala. Lo si può migliorare, ottimizzare, modificare.
+
+## 2026-12-27 23:37 · 01WTjqUtM4X1
+1 migliorata
