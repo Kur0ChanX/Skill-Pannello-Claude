@@ -527,5 +527,15 @@
    "Se un controllo non fa in tempo lo finisce dopo, senza risposte sbagliate",
    "Un controllo interrotto non lascia più file di troppo su GitHub"
   ]
+ ],
+ "140": [
+  "27/12",
+  "corretto",
+  "Al riassunto non si perde niente",
+  [
+   "Prima di riassumersi la chat scrive anche ciò che ha rimandato",
+   "Dopo il riassunto restano elencate sveglie e aiutanti ancora aperti",
+   "A computer appena riacceso la lista della coda compare subito"
+  ]
  ]
 }

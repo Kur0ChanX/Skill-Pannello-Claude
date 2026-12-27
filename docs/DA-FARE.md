@@ -17,7 +17,6 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 27/12 · 📒 Casa del Kit r138 · 📮 B512 · ❓ C29 (27/12 16:11), Metto nel kit la correzione perché al riassunto non si perda niente? 1 · Sì, falla uscire subito in tutti i progetti (consiglio) · 2 · Sì, insieme alle prossime correzioni · 3 · No, lascia com’è adesso
 - 27/12 · 📒 Casa del Kit r137 · 📮 B511 · 👉 C26: in Pronti in Tavola approvare il permesso «Set session title»: poi accende il kit unico
 - 26/12 · 📒 Casa del Kit r137 · 📮 B506 · 👉 C20-d: in RVC Main scrivere «sì, aggiorna all'ultimo kit, guardia compresa» (porta anche la ripartenza veloce, C29); poi dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland

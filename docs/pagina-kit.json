@@ -1,7 +1,7 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il Kit 138 è uscito. Adesso si accende il kit in un posto solo in Pronti in Tavola, il primo progetto vero.",
+  "lavoro": "Il Kit 140 è uscito. Adesso si accende il kit in un posto solo in Pronti in Tavola, il primo progetto vero.",
   "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
   "voci": [
    "C26",
@@ -9,25 +9,6 @@
   ]
  },
  "aspetta": [
-  {
-   "t": "Riassunto senza perdite",
-   "r": "Dimmi se metto la correzione. Domanda B512.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Quando una chat si riassume, una cosa rimandata non deve sparire."
-    ],
-    [
-     "Come si fa",
-     "Rispondi 1, 2 o 3 in chat, oppure nella pagina [Stato Avanzamento Progetti](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)."
-    ]
-   ],
-   "voci": [
-    "B512",
-    "C29"
-   ]
-  },
   {
    "t": "Sblocca Pronti in Tavola",
    "r": "Un permesso da accettare. Domanda B511.",

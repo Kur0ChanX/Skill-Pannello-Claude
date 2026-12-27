@@ -1,4 +1,5 @@
 # Da fare · voci finite
+- 27/12 · 📮 B512 = 1 (Mario 17:15 «512 1»): al riassunto non si perde ciò che è in coda, scritto o programmato · uscito col Kit 140.
 - 27/12 · 📮 B510 = 1, 27/12 (Mario 11:50 «510 1»): correzione dei riavvii lenti applicata col file del sì. · B505 = sì, 26/12 (Mario 16:28 «sì, accendi il kit unico», portato a PIT Main; il lavoro continua in C26)
 - 26/12 · C28 CHIUSA (📋 Mario 26/12 15:39, 15:40, 15:41 «se ne deve accorgere»; storia: E109): nel Kit 136 dal 26/12 19:14. Prova: `richieste.py piano` del 26/12 alle 22:58, 37 richieste aperte e nessuna «nessuno la sveglia»: ognuna è in coda, a metà, o ha una domanda, una chat da riguardare ogni 3 ore o una data; 324 esiti ricontrollati, 0 caduti
 - 26/12 · Aspetta Mario scremate · B25 SUPERATA («caricare dal computer il plugin di prova», del 16/12): (1) il pannello «Sessioni» era un plugin del suo account e si vedeva nelle chat in cloud, la risposta c'è già (`docs/lavori-in-corso/C29-guasti-da-rvc.md`, le 4 copie); (2) il kit viaggia col kit unico, C26; (3) Mario 26/12 13:02 «toglili tutti da tutti i computer e dal negozio». Con lei esce K28, la seconda guardia dentro un plugin dell'account
