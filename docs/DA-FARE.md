@@ -17,7 +17,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 26/12 · 📒 Casa del Kit r130 · 📮 B506 · 👉 C20-d, dopo il sì in RVC: aprire una chat di RVC dal portatile e dire se la colonna «Sessioni» è sparita
+- 26/12 · 📒 Casa del Kit r137 · 📮 B506 · 👉 C20-d: in RVC Main scrivere «sì, aggiorna all'ultimo kit, guardia compresa» (porta anche la ripartenza veloce, C29); poi dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 regola di GitHub su `main`: Mario ha detto sì (25/12 01:15 «470 21»), passi dati alle 01:19 · riletta con `gh api` il 26/12 alle 22:54: non ancora accesa, aspetto il suo «fatto»
 - 24/12 · 📒 Casa del Kit r94 · 📮 B463 · 👉 C24, secondo giro di prova in RVC, quando vuole: resta la I «un codice da solo» col Kit 135, poi S, K e F (testi ed esiti in `archivio/C24/rapporti/78-serie-2.md`). H tolta il 26/12: provava due domande insieme, ma dal 25/12 la regola è una sola domanda con le scelte per messaggio
