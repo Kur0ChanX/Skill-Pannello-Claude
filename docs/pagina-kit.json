@@ -210,66 +210,6 @@
  "fa": [
   {
    "g": "Memoria",
-   "r": "Leggo le guide ufficiali di oggi e le confronto col kit.",
-   "v": [
-    {
-     "t": "Salva il lavoro",
-     "r": "Una copia su GitHub dopo ogni pezzo finito.",
-     "s": "ok",
-     "d": [
-      [
-       "In pratica",
-       "Anche durante il lavoro un controllo mette da parte una copia di scorta."
-      ],
-      [
-       "Limite",
-       "Un comando che gira in quel momento si perde e va rilanciato."
-      ]
-     ],
-     "voci": []
-    },
-    {
-     "t": "Continua sempre la stessa chat",
-     "r": "Quando è piena si riassume da sola.",
-     "s": "ok",
-     "d": [
-      [
-       "In pratica",
-       "Dopo il riassunto un programma le rimette accanto le tue ultime parole esatte e il punto preciso."
-      ],
-      [
-       "Limite",
-       "Un dettaglio piccolo può sparire: Claude deve cercarlo, non inventarlo."
-      ]
-     ],
-     "voci": []
-    },
-    {
-     "t": "Tiene il conto delle tue richieste",
-     "r": "Ogni messaggio ha un esito scritto.",
-     "s": "meta",
-     "d": [
-      [
-       "In pratica",
-       "Fatta, a metà, in coda o in attesa di te. Scrivi «aperte» in una chat e vedi l'elenco."
-      ],
-      [
-       "Cosa manca",
-       "Alcune righe vecchie dicono ancora «aspetta te» anche se sono risolte."
-      ]
-     ],
-     "voci": [
-      "C16-d"
-     ]
-    }
-   ],
-   "t": "Regole confrontate con le guide di Claude",
-   "voci": [
-    "C31"
-   ]
-  },
-  {
-   "g": "Memoria",
    "r": "Non perde il lavoro né il filo.",
    "v": [
     {
@@ -474,6 +414,24 @@
      ],
      "voci": [
       "C26"
+     ]
+    },
+    {
+     "t": "Cerca le novità di Claude",
+     "r": "Legge le guide ufficiali di oggi prima di toccare una regola.",
+     "s": "meta",
+     "d": [
+      [
+       "In pratica",
+       "Un comando legge tre fonti ufficiali: le novità con la data, le versioni di Claude Code e le guide."
+      ],
+      [
+       "Cosa manca",
+       "Adesso lo fa solo la chat Casa del Kit. Col tuo sì alla B513 lo fanno tutte le sessioni."
+      ]
+     ],
+     "voci": [
+      "C31"
      ]
     }
    ]
