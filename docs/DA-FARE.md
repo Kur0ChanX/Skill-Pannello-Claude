@@ -17,6 +17,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 27/12 · 📒 Casa del Kit r141 · 📮 B513 · ❓ C30, Metto nel kit la correzione perché le chat non si fermino più col lavoro in coda? 1 · Sì, esce subito in tutti i progetti. 👍 La chat prende da sola il lavoro dopo. 👎 Un kit in  (consiglio) · 2 · Sì, ma insieme alle prossime correzioni. 👍 Un aggiornamento solo. 👎 Intanto può fermarsi a · 3 · No , lascia com'è adesso
 - 26/12 · 📒 Casa del Kit r137 · 📮 B506 · 👉 C20-d: in RVC Main scrivere «sì, aggiorna all'ultimo kit, guardia compresa» (porta anche la ripartenza veloce, C29); poi dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): aggiungere «richiesta di modifica obbligatoria» (tuo sì del 25/12 01:15, passi nella scheda) · 27/12: c'è solo il blocco di cancellazione e riscrittura
