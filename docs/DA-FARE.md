@@ -17,6 +17,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 27/12 · 📒 Casa del Kit r137 · 📮 B511 · 👉 C26: in Pronti in Tavola approvare il permesso «Set session title»: poi accende il kit unico
 - 26/12 · 📒 Casa del Kit r137 · 📮 B506 · 👉 C20-d: in RVC Main scrivere «sì, aggiorna all'ultimo kit, guardia compresa» (porta anche la ripartenza veloce, C29); poi dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C24-xa, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 regola di GitHub su `main`: Mario ha detto sì (25/12 01:15 «470 21»), passi dati alle 01:19 · riletta con `gh api` il 26/12 alle 22:54: non ancora accesa, aspetto il suo «fatto»

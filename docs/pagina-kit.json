@@ -10,6 +10,25 @@
  },
  "aspetta": [
   {
+   "t": "Sblocca Pronti in Tavola",
+   "r": "Un permesso da accettare. Domanda B511.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "È il primo progetto dove accendo il kit automatico: senza quel permesso resta ferma."
+    ],
+    [
+     "Come si fa",
+     "Apri [Pronti in Tavola](https://claude.ai/code/session_01WTjqUxePfiTjYzc5774DzF) e approva il permesso «Set session title» (cambiare il titolo)."
+    ]
+   ],
+   "voci": [
+    "B511",
+    "C26"
+   ]
+  },
+  {
    "t": "Guarda se il pannello è sparito",
    "r": "Dopo il tuo sì in RVC. Domanda B506.",
    "s": "te",
