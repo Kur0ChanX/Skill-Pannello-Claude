@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Prova di tools/riproponi.py (C16, Mario 20/12: «me le deve riproporre in fondo alla chat»): una domanda e una cosa da
 # fare della chat, 🛑 prima, a giro; mai i controlli 🔎 né le righe di altre chat. Uso: python3 -I tools/test-riproponi.py
-import json, os, re, subprocess, sys, tempfile, time
+import importlib.util, json, os, re, subprocess, sys, tempfile, time
 
 FUORI = dict(os.environ)               # il programma parte con l'orologio della macchina…
 os.environ["TZ"] = "Europe/Rome"       # …la prova conta i giorni in ora italiana (E89)
@@ -72,6 +72,12 @@ controlla(c == 0 and out.index("DOMANDA B20 · 🔁") < out.index("🔁 B14 · "
           "tre domande: la più recente, la più importante (🛑), la più vecchia", out + err)
 controlla("📌 Di cosa parliamo: quale nome per la chat" in out and "\n1 · Main (consiglio)\n2 · Capo" in out and "C17" not in out,
           "la prima intera, coi numeri 1 · 2, senza la sigla del lavoro", out)
+# C30: le voci figlie («C24-xa», «C20-d») sono sigle anche loro; una parola col trattino («A4-orizzontale: …») resta
+MR = importlib.util.module_from_spec(importlib.util.spec_from_file_location("riproponi_mod", ATTREZZO))
+MR.__spec__.loader.exec_module(MR)
+for scritta, attesa in (("C17, quale nome?", "quale nome?"), ("C24-xa, quale nome?", "quale nome?"), ("C20-d: quale nome?", "quale nome?"),
+                        ("C24-zg2, quale nome?", "quale nome?"), ("A4-orizzontale: va bene?", "A4-orizzontale: va bene?"), ("Quale nome, C17?", "Quale nome, C17?")):
+    controlla(MR.LAVORO.sub("", scritta) == attesa, f"sigla del lavoro in testa: «{scritta}» diventa «{attesa}»", MR.LAVORO.sub("", scritta))
 SCELTE = lambda x: re.findall(r"(?:^|· )(\d+) (?:·|=) ", x, re.M)  # noqa: E731
 controlla(SCELTE(out) == ["1", "2"] and "Blu" not in out and "🔁 B14 · quale colore per il bottone\n🔁 B11 · la più vecchia\n" in out,
           "Mario 25/12: le scelte di UNA domanda sola, le altre solo nominate: un «1» non si confonde", out)

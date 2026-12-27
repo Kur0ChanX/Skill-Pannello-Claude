@@ -54,6 +54,8 @@ INIZIO = time.time()
 # C352: l'hook ha 90 s (settings.json); se li supera viene fermato e tutto l'avviso di avvio si perde (P47: 112 fetch,
 # 65 s). Oltre TEMPO_MAX i controlli lenti si saltano e l'avviso lo dice.
 TEMPO_MAX = 45
+# C30 (27/12): oltre questi secondi l'avvio dice quanto è durata ogni parte. AVVIO_TEMPO_DETTO solo per le prove
+TEMPO_DETTO = int(os.environ.get("AVVIO_TEMPO_DETTO") or 15)
 # C469 A9: tetto duro di ogni comando git dell'avvio (dopo restano messaggi, promesse e Aspetta Mario, ~5 s) e tetto del
 # fetch del ramo (prima 4 prove × 20 s + 19 s di attese = 99 s: l'hook veniva fermato e l'avviso si perdeva).
 TEMPO_DURO = 75
@@ -1253,7 +1255,8 @@ PAGELLA = "pagella-settimana.json"  # in .git/: la settimana ISO dell'ultimo «�
 
 def pagella_settimana():
     """C19 T5 P2: la prima volta in una settimana ISO nuova (ora italiana, come F38) → la riga che NOMINA la pagella;
-    non la lancia (l'avvio ha un tetto di tempo). Senza .git/ o senza tools/registro.py (il kit vive anche in progetti
+    non la lancia (l'avvio ha un tetto di tempo). Nella Casa del Kit (c'è docs/novita-claude.md) nomina anche il giro delle
+    novità di Claude, che lei legge per tutti i progetti (C31, B515). Senza .git/ o senza tools/registro.py (il kit vive anche in progetti
     che non ce l'hanno): '' e niente segnato. Segno non scritto → '' (sennò tornerebbe a ogni avvio)."""
     cartella = os.path.join(CWD or ".", ".git")
     if not os.path.isdir(cartella) or not os.path.isfile(os.path.join(CWD or ".", "tools", "registro.py")):
@@ -1271,7 +1274,10 @@ def pagella_settimana():
             json.dump({"settimana": settimana}, f)
     except OSError:
         return ""
-    return "📊 Pagella della settimana: python3 -I tools/registro.py pagella"
+    giro = ("\n📰 Novità di Claude della settimana, le leggi tu per tutti i progetti: python3 -I tools/novita-claude.py --giro, poi i voti in "
+            "docs/novita-claude.md e --segna (skill ricerca-aggiornata «Il giro del lunedì»)")
+    casa = os.path.isfile(os.path.join(CWD or ".", "docs", "novita-claude.md"))
+    return "📊 Pagella della settimana: python3 -I tools/registro.py pagella" + (giro if casa else "")
 
 
 def freno():
@@ -1682,7 +1688,7 @@ if __name__ == "__main__":
         avvisi.insert(0, frase) if riavvio else avvisi.append(frase)
         if riavvio:  # C6 01-3: le frasi fisse già dette in questa sessione non si ripetono, resta il rimando
             avvisi = accorcia_riavvio(avvisi, mia, riassunti(dati), os.path.join(CWD or ".", ".git", MEMORIA_RIAVVIO))
-        if time.time() - INIZIO > TEMPO_MAX:  # per il rodaggio: quale passo è lento
+        if time.time() - INIZIO > TEMPO_DETTO:  # quale passo è lento
             avvisi.append(f"Avvio lento ({time.time() - INIZIO:.0f} s): {', '.join(tempi)}.")
     except Scaduto:
         fatti = len(tempi)

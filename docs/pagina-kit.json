@@ -1,35 +1,14 @@
 {
  "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il kit in un posto solo è acceso in Pronti in Tavola. Adesso tocca a SPA. Intanto correggo le chat che si fermano col lavoro in coda.",
-  "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo, e una chat non resta ferma senza motivo.",
+  "lavoro": "Il kit in un posto solo è acceso in Pronti in Tavola. Adesso tocca a SPA.",
+  "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
   "voci": [
    "C26",
-   "C29",
-   "C30"
+   "C29"
   ]
  },
  "aspetta": [
-  {
-   "t": "Scegli la regola sulle novità di Claude",
-   "r": "Un numero: 1, 2 o 3. Domanda B515.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Con la regola migliorata una chat legge le novità per tutte, una volta a settimana. Insieme esce la correzione delle chat che si fermano."
-    ],
-    [
-     "Come si fa",
-     "Rispondi «515 1» nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG), o tocca la scelta nella pagina [Stato Avanzamento Progetti](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)."
-    ]
-   ],
-   "voci": [
-    "B515",
-    "C30",
-    "C31"
-   ]
-  },
   {
    "t": "Riapri Casa del Kit in una chat nuova?",
    "r": "Un sì o un no. Domanda B514.",
@@ -477,24 +456,6 @@
  ],
  "problemi": [
   {
-   "t": "La chat si ferma col lavoro in coda",
-   "r": "Correzione pronta, aspetta il tuo sì.",
-   "s": "grave",
-   "d": [
-    [
-     "Cosa succede",
-     "Finito un lavoro, la chat scriveva «scrivi vai avanti» anche con altri lavori liberi."
-    ],
-    [
-     "Perché",
-     "In certe chat Claude rifiuta la sveglia, e il programma si fermava senza dirlo."
-    ]
-   ],
-   "voci": [
-    "C30"
-   ]
-  },
-  {
    "t": "Ripartire dopo un riassunto costa",
    "r": "Circa 104 mila token ogni volta.",
    "s": "grave",
@@ -536,6 +497,24 @@
   }
  ],
  "davedere": [
+  {
+   "t": "La chat si ferma col lavoro in coda",
+   "r": "Corretto col Kit 141.",
+   "s": "vedi",
+   "d": [
+    [
+     "Prima",
+     "Finito un lavoro scriveva «scrivi vai avanti» anche con altri lavori liberi."
+    ],
+    [
+     "Come lo vedi",
+     "Finito un lavoro, la chat comincia da sola il successivo."
+    ]
+   ],
+   "voci": [
+    "C30"
+   ]
+  },
   {
    "t": "Domande e messaggi doppi",
    "r": "Corretto col Kit 132.",
@@ -1206,6 +1185,11 @@
      "Prezzi e versioni si cercano sul web",
      "Con la data, mai a memoria.",
      "la legge Claude"
+    ],
+    [
+     "Prima di un lavoro su Claude, le novità di oggi",
+     "Claude cambia ogni settimana. Una chat legge per tutte, ogni lunedì, e le altre partono da lì.",
+     "la legge Claude"
     ]
    ]
   }
@@ -1338,5 +1322,5 @@
    "Ti preparo i passi"
   ]
  ],
- "regole_viste": "3380fccbc0"
+ "regole_viste": "dd694d35de"
 }

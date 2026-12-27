@@ -537,5 +537,16 @@
    "Dopo il riassunto restano elencate sveglie e aiutanti ancora aperti",
    "A computer appena riacceso la lista della coda compare subito"
   ]
+ ],
+ "141": [
+  "28/12",
+  "nuovo",
+  "Una chat legge le novità di Claude per tutte",
+  [
+   "Ogni lunedì questa chat legge tutto ciò che esce e dà un voto a ogni novità",
+   "Prima di un lavoro su Claude ogni chat parte da quella lista e dalle guide di oggi",
+   "Finito un lavoro la chat prende da sola il prossimo: non si ferma più con la coda piena",
+   "Se l'avvio è lento dice quale parte"
+  ]
  ]
 }

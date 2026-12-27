@@ -40,7 +40,7 @@ if hasattr(time, 'tzset'):
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(QUI)
 TIPO = re.compile(r'📮 B(\d+) · (❓|👉) *')
-LAVORO = re.compile(r'^[A-Z]\d+[A-Z]?\d*[,:] *')  # «C17, …» / «C17: …»: sigla del lavoro, mai da sola davanti a Mario
+LAVORO = re.compile(r'^[A-Z]\d+[A-Z]?\d*(?:-[a-z]{1,3}\d?)?[,:] *')  # «C17, …», «C17: …», «C24-xa, …»: sigla del lavoro, mai da sola davanti a Mario
 
 
 def hook(nome):
