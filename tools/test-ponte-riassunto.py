@@ -1531,6 +1531,29 @@ if os.path.exists('/proc/self/io'):
     fino = time.time() + 20
     while time.time() < fino and subprocess.run(['pgrep', '-f', f'costruisci {d}'], capture_output=True).returncode == 0:
         time.sleep(0.1)
+# B512 (Mario 27/12): al riassunto non si perde ciò che è programmato o lanciato nei tratti di PRIMA: sveglie e copioni passano
+# di riassunto in riassunto nello stato salvato; le sveglie suonate, annullate o rifiutate no
+RIS = lambda m, i, testo, errore=False: {'type': 'user', 'timestamp': T(m), 'message': {'content': [
+    {'type': 'tool_result', 'tool_use_id': i, 'content': testo, **({'is_error': True} if errore else {})}]}}
+SV = lambda m, i, minuti, nome: CHB(m, i, 'mcp__claude-code-remote__send_later', {'delay_minutes': minuti, 'name': nome, 'message': 'x'})
+s1 = [CONF('10:00'), U('10:01', 'vai'),
+      CHB('10:02', 'wf1', 'Workflow', {'script': "export const meta = { name: 'COPIONE APERTO' }"}),
+      SV('10:03', 'sv1', 600, 'SVEGLIA CHE ASPETTA'), SV('10:04', 'sv2', 1, 'SVEGLIA SUONATA'),
+      SV('10:05', 'sv3', 600, 'SVEGLIA ANNULLATA'), RIS('10:05', 'sv3', '{"trigger_id":"trig_abc123"}'),
+      SV('10:06', 'sv4', 600, 'SVEGLIA RIFIUTATA'), RIS('10:06', 'sv4', 'no', True),
+      CHB('10:07', 'del', 'mcp__claude-code-remote__delete_trigger', {'trigger_id': 'trig_abc123'}),
+      IO('10:08', 'primo'), CONF('10:20')]
+s2 = [U('10:21', 'avanti'), IO('10:22', 'secondo'), CONF('10:30')]
+s3 = [U('10:31', 'ancora'), IO('10:32', 'terzo'), CONF('10:59')]
+for corpo in (s1, s1 + s2, s1 + s2 + s3):
+    scrivi('sveglie.jsonl', corpo)
+    lancia('prima', ING('sveglie.jsonl'))
+    u = testo_di(lancia('dopo', ING('sveglie.jsonl'))[1]).split('\n\nPONTE DEL RIASSUNTO n.')[0]
+controlla(leggi_p('sveglie.jsonl').get('ripresa'), 'B512: il terzo giro riparte dallo stato salvato (senno la prova non prova il riporto)')
+controlla('COPIONE APERTO' in u and 'SVEGLIA CHE ASPETTA' in u and 'sveglia' in u,
+          f'B512: copione e sveglia di due tratti prima ancora elencati: {u[u.find("IN SOSPESO"):][:400]!r}')
+controlla(not any(x in u for x in ('SVEGLIA SUONATA', 'SVEGLIA ANNULLATA', 'SVEGLIA RIFIUTATA')),
+          'B512: suonate, annullate e rifiutate non si elencano')
 shutil.rmtree(o)
 shutil.rmtree(c.parent)
 shutil.rmtree(d)
