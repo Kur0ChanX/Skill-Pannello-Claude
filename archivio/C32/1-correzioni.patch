@@ -42,7 +42,7 @@ index 75048e99..df1905cb 100644
                      elif b.get('type') == 'text' and b.get('text', '').strip():
                          finale.append(b['text'])
 diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
-index 46abff0d..c17dedf6 100644
+index 46abff0d..b37a758d 100644
 --- a/.claude/hooks/nota-turno.py
 +++ b/.claude/hooks/nota-turno.py
 @@ -89,6 +89,9 @@ CODA = 3_000_000  # byte del registro da leggere, dalla fine
@@ -67,6 +67,15 @@ index 46abff0d..c17dedf6 100644
          r = ' '.join(re.sub(r'[*_`>#|]', ' ', r).split()).lstrip('-•· ')
          if len(r) >= 30 and not r.startswith(('⚙️', '🧠', '🔁', '📌', '📮')):
              out.append(r)
+@@ -206,7 +209,7 @@ def stop(dati):
+               'finito, senza conti che cambiano); dettagli e numeri nel diario del lavoro, il riassunto nel messaggio in cui ti fermi.',
+               str(dati.get('session_id') or ''))
+     doppie = ripetute(testo, prima)
+-    if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo))):
++    if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo)) and not DOMANDE.search(testo)):  # con una domanda il messaggio serve
+         ferma('doppione', f'Hai ripetuto a Mario {len(doppie)} righe che aveva già letto senza aver scritto in mezzo («'
+               + '» · «'.join(r[:60] for r in doppie[:3]) + '»). Prima del messaggio: tools/fine-turno.py, parte «GIÀ DETTO»; '
+               'solo il nuovo, e se non c\'è niente di nuovo per lui una riga.', str(dati.get('session_id') or ''))
 diff --git a/.claude/kit/guscio.py b/.claude/kit/guscio.py
 index 3e714c10..1788da4b 100644
 --- a/.claude/kit/guscio.py
@@ -224,10 +233,10 @@ index f0c2b16b..83f1e990 100644
      # 5. kit rotto: sintassi, guardia che non nega, guasto mentre si accende
      for nome, rotto in (('sintassi', {'tools/nuovo.py': 'def (\n'}), ('guardia addormentata', {'tools/nuovo.py': 'pass\n', '.claude/hooks/guardia.py': 'pass\n'})):
 diff --git a/tools/test-nota-turno.py b/tools/test-nota-turno.py
-index 6b5d8a17..9dc2bb6d 100644
+index 6b5d8a17..41342557 100644
 --- a/tools/test-nota-turno.py
 +++ b/tools/test-nota-turno.py
-@@ -104,6 +104,16 @@ controlla(c == 0 and not err and "doppione" in open(NOTE).read() and "già letto
+@@ -104,6 +104,18 @@ controlla(c == 0 and not err and "doppione" in open(NOTE).read() and "già letto
  os.remove(NOTE)
  c, out, err = lancia("nota-turno", "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri.", "stop", extra=[*detto, SVEGLIA])
  controlla(c == 0 and not os.path.exists(NOTE), "svegliata e dice solo il nuovo: niente nota", err)
@@ -241,6 +250,8 @@ index 6b5d8a17..9dc2bb6d 100644
 +c, out, err = lancia("nota-turno", UNO + CHIEDE, "stop", extra=[*detto, SVEGLIA])
 +controlla(os.path.exists(NOTE) and "doppione" in open(NOTE).read(), "C32: righe ripetute FUORI dalla domanda: doppione come prima", err)
 +os.remove(NOTE)
++c, out, err = lancia("nota-turno", "- La stampa delle camere ora esce in ordine di piano." + CHIEDE, "stop", extra=[*detto, SVEGLIA])
++controlla(not os.path.exists(NOTE), "C32: una riga già detta e una domanda nuova: il messaggio serve, niente nota", os.path.exists(NOTE) and open(NOTE).read())
  c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, MARIO])
  controlla(not os.path.exists(NOTE), "Mario ha scritto in mezzo: ripetere si può", err)
  c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, SVEGLIA, META])
