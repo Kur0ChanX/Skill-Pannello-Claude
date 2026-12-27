@@ -1,0 +1,10 @@
+Da Casa del Kit (Mod Claude). Mario ti ha già detto di aggiornare il kit: questo è il controllo dopo, uno solo per tutto. Sono domande, non ordini: se una cosa non la sai, scrivi «non risulta».
+
+Rispondi in cinque righe, una per lettera, come PRIME righe del tuo messaggio a Mario (io leggo solo l'inizio):
+A · Numero del kit acceso adesso, e se il kit unico è acceso (`.claude/kit-unico.json` c'è o no).
+B · «SCORTA FERMA» falsa: dopo il Kit 127 l'hai più vista? (`grep -c "SCORTA FERMA"` nei tuoi diari dal 24/12)
+C · Kit fermo dopo un riavvio a metà installazione: da quando hai il 129 è ricapitato? Guarda `docs/kit-progetto/ESITO-KIT.txt`.
+D · Durata dei giri: l'ora di fine che hai detto a Mario per l'ultimo giro completo e quella vera, tutte e due.
+E · Pulizia dei rami di notte: quante copie ha tolto l'ultimo giro e quante ne ha tenute (registro di «Pulisci le scorte»).
+
+Poi una cosa da dire a Mario: nella pagina «Stato Avanzamento» c'è la sua risposta alla B490 (copia di sicurezza di RVC), del 26/12, mai arrivata a te. Dal Kit 130 la leggi da sola: skill `domande`, riga «Le risposte me le leggo da sola».
