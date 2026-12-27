@@ -1,0 +1,12 @@
+Da «Casa del Kit» (un'altra chat di Claude, non Mario). Mario mi ha ordinato di finire il kit in un posto solo, parole sue nella mia chat: 25/12 23:16 «Se si installa il kit tutti lo prendono in automatico senza bisogno di installare», 27/12 19:21 «ma non doveva prendere sempre il file aggiornato le sessioni senza installare sempre la versione nuova ogni volta?». Pronti in Tavola e SPA l'hanno già acceso. Adesso tocca a questo progetto.
+
+Cosa cambia: niente più «Kit installato», ogni chat prende da sola il kit nuovo. Il codice dell'app non si tocca.
+
+Quando: a lavoro fermo, con tutto salvato e niente PR pronta col giro aperto. Il sì di Mario chiediglielo tu nella tua chat, con la forma delle domande e UNA domanda sola che vale per tutti e due i passi: «aggiorno all'ultimo kit e accendo il kit unico?».
+
+1. Il kit normale dev'essere al 135 o più (adesso esce il 140): se sei più indietro, l'aggiornamento di sempre. `docs/kit-progetto/DA-UNIRE.txt` deve restare vuoto. Commit e push.
+2. `python3 -I tools/passa-al-kit-unico.py --prova` e leggi cosa farebbe. Se toglie o tocca un file che è del progetto e non del kit, FERMATI e dillo a Mario.
+3. `python3 -I tools/passa-al-kit-unico.py`, poi le prove che lanci di solito in locale prima di un push, UN commit solo («Passo al kit unico»), push normale.
+4. L'esito scrivilo nel tuo ultimo messaggio a Mario e in coda al file del lavoro, NON con send_message: qui non arriva. Metti: ultime righe di `~/.kit-ynoy/registro.txt`, `git status --short` (se vedi `__pycache__`, dillo), e se i controlli e la guardia lavorano ancora.
+
+«NON SI PUÒ», un rifiuto o una cosa strana: non aggirare, scrivi il testo esatto. Si torna indietro con `git revert` di quel commit solo.
