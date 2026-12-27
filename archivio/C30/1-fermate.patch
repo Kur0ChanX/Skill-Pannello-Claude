@@ -1,3 +1,25 @@
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index 03243684..1a288b8c 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -54,6 +54,8 @@ INIZIO = time.time()
+ # C352: l'hook ha 90 s (settings.json); se li supera viene fermato e tutto l'avviso di avvio si perde (P47: 112 fetch,
+ # 65 s). Oltre TEMPO_MAX i controlli lenti si saltano e l'avviso lo dice.
+ TEMPO_MAX = 45
++# C30 (27/12): oltre questi secondi l'avvio dice quanto è durata ogni parte. AVVIO_TEMPO_DETTO solo per le prove
++TEMPO_DETTO = int(os.environ.get("AVVIO_TEMPO_DETTO") or 15)
+ # C469 A9: tetto duro di ogni comando git dell'avvio (dopo restano messaggi, promesse e Aspetta Mario, ~5 s) e tetto del
+ # fetch del ramo (prima 4 prove × 20 s + 19 s di attese = 99 s: l'hook veniva fermato e l'avviso si perdeva).
+ TEMPO_DURO = 75
+@@ -1682,7 +1684,7 @@ if __name__ == "__main__":
+         avvisi.insert(0, frase) if riavvio else avvisi.append(frase)
+         if riavvio:  # C6 01-3: le frasi fisse già dette in questa sessione non si ripetono, resta il rimando
+             avvisi = accorcia_riavvio(avvisi, mia, riassunti(dati), os.path.join(CWD or ".", ".git", MEMORIA_RIAVVIO))
+-        if time.time() - INIZIO > TEMPO_MAX:  # per il rodaggio: quale passo è lento
++        if time.time() - INIZIO > TEMPO_DETTO:  # quale passo è lento
+             avvisi.append(f"Avvio lento ({time.time() - INIZIO:.0f} s): {', '.join(tempi)}.")
+     except Scaduto:
+         fatti = len(tempi)
 diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
 index 8af42208..d7242668 100644
 --- a/.claude/hooks/da-solo.py
@@ -195,6 +217,22 @@ index 40d5e93a..fc3a4606 100644
          print('DA SISTEMARE PRIMA:\n' + '\n'.join('- ' + x for x in da_fare) + '\n\nPoi rilancia questo comando: titolo e fondo li dà dopo.')
          return 1
      lavora, sveglia, dopo = bool(solo.get('riparte')), solo.get('sveglia'), ''
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index f6f9ff0f..a9f47336 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -122,6 +122,11 @@ with tempfile.TemporaryDirectory() as tmp:
+ 
+     uscita = avvio()
+     controlla("CHAT NUOVA" not in uscita and "MESSAGGI DOPO" not in uscita, "senza tabella «Catene»: niente riga CHAT NUOVA")
++    controlla("Avvio lento" not in uscita, "avvio veloce: nessuna riga coi secondi")
++    env["AVVIO_TEMPO_DETTO"] = "0"  # C30 (27/12): due riavvii da 44 e 41 secondi, sotto i 45 di prima: non si sapeva quale parte
++    lento = avvio()
++    controlla("Avvio lento (" in lento and "ramo " in lento and "scorte " in lento, "avvio oltre il tempo detto: dice i secondi di ogni parte")
++    del env["AVVIO_TEMPO_DETTO"]
+     testa_chi = ("# Chi fa cosa\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
+                  "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 5 | `session_{}` | — |\n\n## Lavori\n")
+     scrivi("docs/CHI-FA-COSA.md", testa_chi.format("01ALTRASESS00"))
 diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
 index 6ee107f3..64413772 100644
 --- a/tools/test-da-solo.py

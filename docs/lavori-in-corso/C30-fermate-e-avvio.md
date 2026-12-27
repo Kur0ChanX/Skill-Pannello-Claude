@@ -35,5 +35,7 @@ Nessun aiutante, nessun comando in sottofondo, nessuna sveglia. Rimandato da alt
 
 ## Diario
 - 27/12 19:03 · Fermate corrette nella copia (scratchpad/w-fermate): test-da-solo e test-fine-turno rossi prima, verdi dopo.
+- 27/12 19:07 · Copie delle prove senza messaggi veri: codice in tools/giro-notte.py, test-giro-notte e test-giro-momenti verdi; test-giro-titoli e test-giro-domande durano oltre 110 s, non ancora viste.
+- 27/12 19:12 · Passo 2 fatto nella copia: secondi di ogni parte oltre i 15 s (test-avvio-check rossa prima, verde dopo); patch rifatta. Copie delle prove: via anche docs/domande vere (senza, la scena «tolta senza risposta» era rossa); notte, momenti, domande, titoli verdi. APERTO IN SOTTOFONDO: <scratchpad>/giri-prove.sh, tutte le altre test-giro-*.py, 4 alla volta, esiti in <scratchpad>/tg-*.txt.
 
-PUNTO ESATTO (27/12 19:03): PROSSIMO PASSO: avvio lento. Misurare quali parti di avvio-check.py e kit-check.py leggono il disco al riavvio, correggere nella stessa copia, patch in archivio/C30/. Poi prove su dati veri, poi UNA domanda a Mario (B513) per l'uscita.
+PUNTO ESATTO (27/12 19:12): PROSSIMO PASSO: letti gli esiti delle test-giro (uscita 0 tutte) → commit di tools/giro-notte.py e tools/test-giro-notte.py, push; poi giro completo NELLA COPIA w-fermate (python3 -I tools/tutte-le-prove.py), poi i passi 4 e 5 dell'ordine qui sopra.
