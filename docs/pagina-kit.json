@@ -11,13 +11,13 @@
  },
  "aspetta": [
   {
-   "t": "Fai uscire la correzione delle fermate",
+   "t": "Fai uscire le due cose pronte di oggi",
    "r": "Un sì o un no. Domanda B513.",
    "s": "te",
    "d": [
     [
      "A cosa serve",
-     "Una chat con altri lavori in coda non si ferma più: prende da sola quello dopo."
+     "Ogni sessione cerca le novità di Claude prima di lavorarci. E una chat con altri lavori in coda non si ferma più."
     ],
     [
      "Come si fa",
@@ -26,7 +26,45 @@
    ],
    "voci": [
     "B513",
+    "C30",
+    "C31"
+   ]
+  },
+  {
+   "t": "Riapri Casa del Kit in una chat nuova?",
+   "r": "Un sì o un no. Domanda B514.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Questa chat, una volta ferma, riparte solo se le scrivi tu. Una chat nuova riparte da sola."
+    ],
+    [
+     "Come si fa",
+     "Rispondi «514 1» o «514 2» nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG), o tocca la scelta nella pagina [Stato Avanzamento Progetti](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)."
+    ]
+   ],
+   "voci": [
+    "B514",
     "C30"
+   ]
+  },
+  {
+   "t": "Rispondi in SPA e in Jona",
+   "r": "Una domanda sul kit in ogni chat.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Accendono il kit unico: ogni chat prende da sola il kit nuovo, senza installare niente."
+    ],
+    [
+     "Come si fa",
+     "Apri [SPA Main](https://claude.ai/code/session_01WTjqUtv8bk9sEHsJWJxsWX), domanda B70, e [JONA Main](https://claude.ai/code/session_01WTjqUu6yDpB9YoZBkWUzez): rispondi alla domanda in fondo."
+    ]
+   ],
+   "voci": [
+    "C26"
    ]
   },
   {
@@ -77,7 +115,7 @@
     ],
     [
      "Come si fa",
-     "Apri [RVC Main](https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG). Se c'è un permesso in attesa, leggilo e scegli. Poi scrivi «sì, aggiorna all'ultimo kit, guardia compresa»."
+     "Apri [RVC Main](https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG) e scrivi: «487 1, e accendi il kit unico quando te lo dice Casa del Kit»."
     ]
    ],
    "voci": [
