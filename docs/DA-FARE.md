@@ -12,6 +12,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 27/12 · 🛑 · 📒 Casa del Kit r144 · 📮 B514 · ❓ C30, Riapriamo «Casa del Kit» in una chat nuova, così torna a ripartire da sola? 1 · Sì, appena esce il Kit 141. 👍 Riparte da sola e riceve i messaggi delle altre chat. 👎 Un p (consiglio) · 2 · No, resta questa. 👍 Niente da fare. 👎 Ogni volta che si ferma devi scriverle tu
 - 27/12 · 📒 Casa del Kit r144 · 📮 B513 · ❓ C31 e C30, Metto nel kit le due cose pronte di oggi (ogni sessione cerca le novità di Claude; le chat non si fermano più col lavoro in coda)? 1 · Sì, esce subito in tutti i progetti (consiglio) · 2 · Sì, ma insieme alle prossime correzioni · 3 · No, lascia com'è adesso
 - 26/12 · 📒 Casa del Kit r144 · 📮 B506 · 👉 C29: in [RVC Main](https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG) scrivere «487 1, e accendi il kit unico quando te lo dice Casa del Kit» (risponde alla B487 di RVC, porta il kit nuovo); poi dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C26, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
