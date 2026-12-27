@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 22:44 · 01WTjqUtM4X1
-B496 si
-
 ## 2026-12-25 22:45 · 01WTjqUtM4X1
 ho cliccato per sbaglio rimanfa
 
@@ -134,3 +131,6 @@ chat rvc L'aiutante è partito circa 10 minuti dopo la tua richiesta. La chat st
 
 
 attenzione alla compattazione che si perda qualcosa in coda o scritto o programmato
+
+## 2026-12-27 17:15 · 01WTjqUtM4X1
+512 1
