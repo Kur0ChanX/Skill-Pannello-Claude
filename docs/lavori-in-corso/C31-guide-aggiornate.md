@@ -4,6 +4,8 @@
 
 **Mario 27/12 19:53 (parole intere):** «se le sessioni fanno qualche compito di claude ecc fagli cercare in moto accurato le nuove funzioni o aggiornamenti o metodi di claude appena usciti»
 
+**Mario 27/12 20:23 (parole intere; la prima frase è la mia, che lui riporta):** «Ogni sessione, prima di un lavoro su Claude, cerca novità e guide ufficiali di quel giorno con un comando solo. È la tua richiesta di stasera. Cosa ne pensi di questa regola? Valutala. Lo si può migliorare, ottimizzare, modificare.»
+
 ## Come l'ho capito
 Le regole del kit nascono dai nostri errori e da quello che ricordo. Lui vuole che siano sempre confrontate con ciò che dicono oggi le guide di Claude: prima di cambiare una regola, e a scadenza fissa.
 
