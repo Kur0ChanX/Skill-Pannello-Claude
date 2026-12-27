@@ -42,7 +42,7 @@ index 75048e99..df1905cb 100644
                      elif b.get('type') == 'text' and b.get('text', '').strip():
                          finale.append(b['text'])
 diff --git a/tools/novita-claude.py b/tools/novita-claude.py
-index 9fee9503..e5463646 100644
+index 9fee9503..495bcb15 100644
 --- a/tools/novita-claude.py
 +++ b/tools/novita-claude.py
 @@ -43,7 +43,20 @@ DEL_KIT = ["hook", "skill", "claude.md", "compact", "permission", "auto mode", "
@@ -67,6 +67,15 @@ index 9fee9503..e5463646 100644
  VOTI = ("la usiamo", "da provare", "non serve")
  VECCHIO = 10    # giorni: oltre, il giro del lunedì è saltato e il comando lo dice
  SCADUTA = 90    # giorni: poi una riga «non serve» esce dalla lista da sola
+@@ -240,7 +253,7 @@ def tema(parole, giorni, tutto):
+         giro = x[1]
+         vicine = [(-in_tema(f"{r[1]} {r[4]}", parole), n, r) for n, r in enumerate(x[0])]
+         valutate = [r for quante, _, r in sorted(vicine) if -quante >= (len(parole) + 1) // 2]
+-        quanti = (OGGI - giro).days
++        quanti = (OGGI.date() - giro.date()).days
+         stampa(f"0 · Già valutate dalla Casa del Kit (ultimo giro {giro:%d/%m/%Y})" + (f" ⚠️ {quanti} giorni fa: può essere indietro" if quanti > VECCHIO else ""),
+                [f"  {r[0]} · {r[2].upper()} · {r[1]} · {r[3]} · {r[5]}" for r in valutate], 8, "" if valutate else f"  tema mai valutato: guardo gli ultimi {giorni} giorni")
+     if valutate and not tutto and giro > dal:
 diff --git a/tools/richieste.py b/tools/richieste.py
 index c60adc87..2da441d1 100644
 --- a/tools/richieste.py
