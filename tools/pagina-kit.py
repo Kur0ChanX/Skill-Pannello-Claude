@@ -7,6 +7,7 @@ Uso: python3 -I tools/pagina-kit.py            scrive la pagina e dice cosa è v
 import datetime
 import hashlib
 import html
+import importlib.util
 import json
 import os
 import re
@@ -175,6 +176,25 @@ def coppie(righe, nomi):
         f'<li><b>{testo(r[0])}</b><dl>' + ''.join(f'<dt>{n}</dt><dd>{testo(x)}</dd>' for n, x in zip(nomi, r[1:])) + '</dl></li>' for r in righe) + '</ul>'
 
 
+def novita(testo_lista):
+    """La sezione «Novità di Claude» dalla lista dei voti (docs/novita-claude.md, C31); le righe le legge tools/novita-claude.py,
+    padrone di quella tabella. Le parole inglesi, i codici delle voci e gli apici del codice restano nel file."""
+    spec = importlib.util.spec_from_file_location('novita_claude', os.path.join(RADICE, 'tools', 'novita-claude.py'))
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    righe = modulo.righe_lista(testo_lista)[0]
+    giro = re.search(r'^Ultimo giro: (\d\d/\d\d/\d{4})', testo_lista, re.M)
+    if not righe or not giro:
+        return ''
+    pulita = lambda t: re.sub(r' \(C\d+[\w-]*\)', '', t).replace('`', '')
+    def schede(voto):
+        mie = [(pulita(n), pulita(perche), f'{data(quando + " ").split(",")[0]} · {fonte}') for quando, n, v, perche, _, fonte in righe if v == voto]
+        return coppie(mie, ('Per noi', 'Uscita')) if mie else '<p class="nota">Nessuna.</p>'
+    dentro = (f'<h3>Da provare</h3>{schede("da provare")}<details class="apri"><summary>Quelle che usiamo e quelle che non servono</summary>'
+              f'<h3>Le usiamo</h3>{schede("la usiamo")}<h3>Non servono</h3>{schede("non serve")}</details>')
+    return gruppo('Novità di Claude', f'Ogni lunedì una chat legge tutto ciò che esce, per tutti i progetti. Ultima lettura: {data(giro[1] + " ").split(",")[0]}.', dentro, len(righe))
+
+
 def pagina(dati, versioni, elenco, numeri, ora, modello):
     ultima, quando = elenco[0][0], elenco[0][1]
     tutte_ = storia(versioni, elenco)
@@ -217,6 +237,7 @@ def pagina(dati, versioni, elenco, numeri, ora, modello):
                 + gruppo('Corretti, da vedere', 'Provati. Manca vederli nelle chat vere.', lista(dati['davedere'], False), len(dati['davedere'])))
     progetti = ''.join(f'<li class="{s}"><b>{testo(p)}</b><span>{testo(d)}</span><i>{"non si sa" if v == "?" else "Kit " + testo(v)}</i></li>' for p, v, s, d, _ in dati['progetti'])
     consigli = (gruppo('I miei consigli', 'Cosa farei io, dal più utile.', coppie(dati['consigli'], ('Perché', 'Stato')))
+                + novita(dati.get('novita', ''))
                 + gruppo('Aspetta te', 'Tocca per i passi.', lista(dati['aspetta']), len(dati['aspetta']))
                 + ''.join(gruppo('Piano: ' + g['g'][:1].lower() + g['g'][1:], g['r'], lista(g['v'])) for g in dati['piano'] if g['n'] != f'Kit {a["n"] if a else 0}')
                 + gruppo('Dove è arrivato', f'Controllo del {dati["progetti"][0][4]}.', f'<ul class="progetti">{progetti}</ul>'))
@@ -235,6 +256,7 @@ def main():
     guai = vecchia(dati, leggi(RADICE, 'docs/DA-FARE.md')) + mancanti(versioni, elenco, RADICE, dati)
     if sys.argv[1:] != ['controlla']:
         ora = datetime.datetime.now(ZoneInfo('Europe/Rome'))
+        dati['novita'] = leggi(RADICE, 'docs/novita-claude.md')
         fatta = pagina(dati, versioni, elenco, conti(RADICE), ora, leggi(RADICE, 'docs/pagina-kit.modello.html'))
         with open(os.path.join(RADICE, 'docs/pagina-kit.html'), 'w', encoding='utf-8') as f:
             f.write(fatta)

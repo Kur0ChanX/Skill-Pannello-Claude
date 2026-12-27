@@ -83,4 +83,4 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
 - **Spreco di token** (account, sessione, turno): all'avviso dell'hook `spreco-token.py` (muto finché va tutto bene; cosa controlla: in testa all'hook) una riga a Mario in «⚠️ ATTENZIONE» e cambio subito modo di lavorare, salvo un ordine scritto di Mario che lo copre: lo dico e continuo.
 - Regola nuova sul modo di lavorare: → skill `nuova-regola`.
 - Aiutanti (agenti): **solo se li chiede Mario**; se servono lo propongo e intanto vado avanti da solo. Sempre Opus, salvo suo ordine; a fine turno una riga: quanti e per cosa (→ skill `chat-parallela` «Aiutanti»).
-- Manuali, versioni, prezzi, servizi e notizie che cambiano: skill `ricerca-aggiornata` (Context7, poi Parallel Search), mai a memoria.
+- Manuali, versioni, prezzi, servizi, notizie e ogni lavoro nuovo su Claude stesso (novità e guide di oggi): skill `ricerca-aggiornata`, mai a memoria.

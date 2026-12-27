@@ -4,6 +4,9 @@
 # `python3 -I tools/test-kit-pulito.py --giro` li conosce già. File del cancello: cambia solo col sì di Mario.
 # Claude: le chat e la pagina «Da fare per Mario»
 claude.ai
+# Claude: novità e guide ufficiali (tools/novita-claude.py, C31)
+claude.com
+code.claude.com
 # GitHub: i repo, i file grezzi da cui si scarica il kit, lo stato del servizio
 github.com
 raw.githubusercontent.com

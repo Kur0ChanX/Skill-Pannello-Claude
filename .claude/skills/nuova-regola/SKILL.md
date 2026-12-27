@@ -16,6 +16,7 @@ description: "Usala ogni volta che Mario dà o cambia una regola sul modo di lav
    - **Spreca token o peggiora il lavoro** (anche se l'ha chiesta Mario): lo dico col perché (stima di token, tempo o rischio) e propongo una versione migliore: «1 · la tua · 2 · la mia». Scrivo quella scelta.
    - **Nuova e senza problemi**: vado al punto 1.
 4. **File, elenco o registro nuovo** (anche senza regola, E207): prima `ls docs/` e `grep -Ril <argomento> docs/ .claude/`: un file o una voce che fa già quel lavoro c'è? → scrivo lì, una cosa in un posto solo. L'hook `file-nuovi.py` ferma una volta ogni file nuovo in `docs/`.
+5. **La guida di oggi** (Mario 27/12): regola, hook o skill nuova su come lavora Claude → prima la skill `ricerca-aggiornata` «Lavori su Claude». Se Claude lo fa già da solo, o la guida ufficiale dice il contrario, non la scrivo: a Mario le scelte del punto 2.
 
 ## 1. Classifico (un posto solo)
 | La regola… | Livello | Dove |

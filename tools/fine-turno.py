@@ -14,7 +14,8 @@ Stampa, saltando le parti vuote:
   le righe che ha già letto, da non ripetere (foto di Mario 21/12 21:55: «mi scrivi le cose due volte»);
 - «SVEGLIA»: col modo «da solo» acceso, la ripresa da mettere (C19: prima la chiedeva solo lo Stop, DOPO il messaggio). Nel piano non c'è
   più niente di libero: chiede di cercare altro lavoro; non ce n'è, si rilancia con `--cercato` (al programma, mai a Mario; C24-zj).
-  Se la chat riparte o si ferma lo dice un posto solo, `decidi` di .claude/hooks/da-solo.py: sveglia, titolo e domande vengono da lì;
+  Se la chat riparte o si ferma lo dice un posto solo, `decidi` di .claude/hooks/da-solo.py: sveglia, titolo e domande vengono da lì.
+  Dove la piattaforma rifiuta la sveglia e nel piano c'è lavoro libero dice di continuare nello stesso turno, senza titolo né fondo (C30);
 - «TITOLO»: il titolo da dare con set_session_title, se quello di adesso non va (giallo se il messaggio chiede a Mario);
 - «CONTROLLA»: per ogni domanda vecchia, vale ancora? (tools/riproponi.py). Superata: via la riga e si rilancia;
 - «FONDO»: le ultime righe del messaggio, da copiare così: la domanda riproposta con le scelte e il nome di altre 2 (con `--domanda` solo i nomi), «📋 Piano di
@@ -218,7 +219,7 @@ def main():
             da_fare += [x for x in (corto, '' if solo['sveglia'] else solo['motivo']) if x]
         except Exception as e:  # noqa: BLE001
             da_fare.append(f'da-solo: non controllato ({type(e).__name__}: {str(e)[:120]})')
-    if solo.get('stato') == 'cerca':  # prima si sa se resta lavoro: titolo e domande dipendono dalla risposta
+    if solo.get('stato') in ('cerca', 'continua'):  # prima si sa se resta lavoro: titolo e domande dipendono dalla risposta
         print('DA SISTEMARE PRIMA:\n' + '\n'.join('- ' + x for x in da_fare) + '\n\nPoi rilancia questo comando: titolo e fondo li dà dopo.')
         return 1
     lavora, sveglia, dopo = bool(solo.get('riparte')), solo.get('sveglia'), ''
