@@ -223,6 +223,23 @@ with tempfile.TemporaryDirectory() as tmp:
     else:
         controlla(esce == 2 and 'faketime' in testo, f'senza faketime --quando deve dirlo: {esce} {testo[-200:]}')
 
+# C21, modo c (Mario 23/12 «deve coprire proprio tutto il kit»): un numero detto a parole in una regola e quello che il programma
+# usa davvero devono essere uguali. Diversi, o rimasto da una parte sola: rosso. Sparito da tutte e due: la regola non c'è più.
+REGOLA, PROGRAMMA = ('docs/kit-progetto/REGOLE.md', '- via le scorte, quelle di oltre {} giorni\n'), ('tools/pulisci-scorte.py', '# scorte\nGIORNI = {}  # Mario\n')
+for caso, detto, vero, atteso, parole in (('uguali', 30, 30, giro.VERDE, ''), ('diversi', 30, 31, giro.ROSSO, '30.*31'), ('solo a parole', 30, None, giro.ROSSO, 'pulisci-scorte'),
+                                          ('solo nel programma', None, 30, giro.ROSSO, 'REGOLE'), ('da nessuna parte', None, None, None, '')):
+    with tempfile.TemporaryDirectory() as tmp:
+        for (nome, forma), numero in ((REGOLA, detto), (PROGRAMMA, vero)):
+            scrivi(tmp, nome, forma.format(numero) if numero else 'niente\n')
+        m = giro.Mappa()
+        giro.controlla_numeri(m, tmp)
+        esiti = [(e, d) for (tipo, _), voci in m.pezzi.items() if tipo == 'numero' for e, _, d in voci]
+        controlla([e for e, _ in esiti] == ([atteso] if atteso else []) and all(re.search(parole, d) for _, d in esiti), f'numeri {caso}: {esiti}')
+m = giro.Mappa()
+giro.controlla_numeri(m, RADICE)      # nella casa vera: ogni coppia si trova ancora, e dice lo stesso numero
+storti = [f'{nome}: {d}' for (_, nome), voci in m.pezzi.items() for e, _, d in voci if e != giro.VERDE]
+controlla(len(m.pezzi) == len(giro.NUMERI) and not storti, f'numeri delle regole contro i programmi, {len(m.pezzi)} su {len(giro.NUMERI)}: {storti}')
+
 # i posti di lavoro sono di tutti i giri del computer (E99): chi arriva dopo aspetta, anche da un altro processo
 nome = f'giro-prova-{os.getpid()}'
 PRENDI = ('import importlib.util as u, sys, time\ns = u.spec_from_file_location("g", sys.argv[1]); g = u.module_from_spec(s); s.loader.exec_module(g)\n'
