@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 22:52 · 01WTjqUtM4X1
-sì, metti il link fisso alla pagina del kit
-
 ## 2026-12-25 22:53 · 01WTjqUtM4X1
 non mettere limiti di uscita nel kit
 
@@ -134,3 +131,6 @@ perché ti sei fermato.?
 
 ## 2026-12-27 19:21 · 01WTjqUtM4X1
 ma non doveva prendere sempre il file aggiornato le sessioni senza installare sempre la versione nuova ogni volta?
+
+## 2026-12-27 19:49 · 01WTjqUtM4X1
+Cerca sempre le regole aggionate per migliorare il modo di lavorare su Claude
