@@ -186,8 +186,24 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     finally:
         giro.MOMENTI, sys.argv = veri, argomenti
     controlla(len(viste) == 2, f'i due momenti finti non sono girati: {viste}')
-    controlla(all(not s and storia == 'prova' for _, s, storia in viste), f'un momento trova i resti di quello prima: {viste}')
+    controlla(all(not s and storia == 'Giro: archivio vuoto\nprova' for _, s, storia in viste), f'un momento trova i resti di quello prima: {viste}')
     controlla(not any(os.path.exists(c) for c, *_ in viste), 'le copie dei momenti restano sul disco')
+
+# C30 (27/12): il giro diventava rosso da solo quando un messaggio vero dell'archivio, senza esito, passava le 24 ore. Le copie nascono senza la vita
+# vera del progetto: messaggi e richieste vuoti, il resto uguale, anche nell'origine e nelle copie dopo la prima.
+with tempfile.TemporaryDirectory(prefix='giro-vita-') as tmp:
+    suo = os.path.join(tmp, 'suo')
+    progetto(suo, **{'archivio/messaggi-mario/2026-12.md': '# Archivio dei messaggi\n\nNon si modifica a mano.\n\n## 2026-12-26 10:00 · 01AAAA\nTi scrive un\'altra chat\n',
+                     'docs/richieste/2026-12-01AAAA.md': '2026-12-26 09:00 · 01AAAA · 1/1 · coda · «metti il logo» · p1\n',
+                     'docs/richieste/giro-passato.md': '26/12 · carte · visto\n'})
+    for n, (copia, ambiente) in enumerate(giro.fai_copie(suo, tmp, 2)):
+        testo = lambda nome: open(os.path.join(copia, nome), encoding='utf-8').read() if os.path.exists(os.path.join(copia, nome)) else None
+        controlla(testo('archivio/messaggi-mario/2026-12.md') == '# Archivio dei messaggi\n\nNon si modifica a mano.\n\n'
+                  and testo('docs/richieste/2026-12-01AAAA.md') is None and testo('docs/richieste/giro-passato.md') is not None,
+                  f'la copia {n + 1} porta dietro i messaggi e le richieste veri')
+        g = lambda *x: subprocess.run(['git', '-C', copia, *x], capture_output=True, text=True, env=ambiente).stdout.strip()
+        controlla(not g('status', '--porcelain') and g('rev-parse', 'HEAD') == g('rev-parse', '@{u}'), f'la copia {n + 1} non è salvata e pari alla sua origine')
+    controlla("Ti scrive un'altra chat" in open(os.path.join(suo, 'archivio/messaggi-mario/2026-12.md'), encoding='utf-8').read(), 'toccato il progetto vero')
 
 # C21, modo «nel tempo»: --quando fa girare tutto in quella data, anche dentro le copie e nelle date dei file (25/12: l'orologio
 # finto non entrava nelle chat finte, e senza FAKE_UTIME i file nascevano una settimana più avanti: 19 rosse false)

@@ -35,5 +35,6 @@ Nessun aiutante, nessun comando in sottofondo, nessuna sveglia. Rimandato da alt
 
 ## Diario
 - 27/12 19:03 · Fermate corrette nella copia (scratchpad/w-fermate): test-da-solo e test-fine-turno rossi prima, verdi dopo.
+- 27/12 19:07 · Copie delle prove senza messaggi veri: codice in tools/giro-notte.py, test-giro-notte e test-giro-momenti verdi; test-giro-titoli e test-giro-domande durano oltre 110 s, non ancora viste.
 
-PUNTO ESATTO (27/12 19:03): PROSSIMO PASSO: avvio lento. Misurare quali parti di avvio-check.py e kit-check.py leggono il disco al riavvio, correggere nella stessa copia, patch in archivio/C30/. Poi prove su dati veri, poi UNA domanda a Mario (B513) per l'uscita.
+PUNTO ESATTO (27/12 19:07): PROSSIMO PASSO: lanciare in sottofondo tutte le tools/test-giro-*.py (4 alla volta, senza tetto corto), verdi → commit di tools/giro-notte.py e tools/test-giro-notte.py e push; poi il passo 2 dell'ordine qui sopra.
