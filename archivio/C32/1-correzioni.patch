@@ -41,6 +41,32 @@ index 75048e99..df1905cb 100644
                              usi[b.get('id')] = [nome, None]
                      elif b.get('type') == 'text' and b.get('text', '').strip():
                          finale.append(b['text'])
+diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
+index 46abff0d..c17dedf6 100644
+--- a/.claude/hooks/nota-turno.py
++++ b/.claude/hooks/nota-turno.py
+@@ -89,6 +89,9 @@ CODA = 3_000_000  # byte del registro da leggere, dalla fine
+ MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session|agent-message|wake\b)|\[SYSTEM NOTIFICATION|Another Claude session|'
+                       r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded)')
+ FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n\s*[-•*][ \t].*$)*', re.M)
++# C32: le domande in fondo le fa riscrivere tools/fine-turno.py (una uscita mentre la chat lavorava Mario non l'ha vista): se una è di troppo
++# lo dice domande-chiare.py, un posto solo
++DOMANDE = re.compile(r'^[\s>*_#]*❓[\s*_]*DOMANDE\b.*?(?=^\s*───|\Z)', re.M | re.S)
+ 
+ 
+ def finali(registro):
+@@ -162,9 +165,9 @@ def lavora_ancora(dati):
+ 
+ 
+ def righe_piene(testo):
+-    """→ le righe che dicono qualcosa (30 lettere o più), senza segni e senza il fondo («Aspettano te», «Domande aperte»)."""
++    """→ le righe che dicono qualcosa (30 lettere o più), senza segni, senza il fondo («Aspettano te», «Domande aperte») e senza le domande."""
+     out = []
+-    for r in FONDO.sub('', testo).split('\n'):
++    for r in DOMANDE.sub('', FONDO.sub('', testo)).split('\n'):
+         r = ' '.join(re.sub(r'[*_`>#|]', ' ', r).split()).lstrip('-•· ')
+         if len(r) >= 30 and not r.startswith(('⚙️', '🧠', '🔁', '📌', '📮')):
+             out.append(r)
 diff --git a/tools/novita-claude.py b/tools/novita-claude.py
 index 9fee9503..495bcb15 100644
 --- a/tools/novita-claude.py
@@ -127,6 +153,27 @@ index f2c4f820..5cdad37c 100644
  finally:
      shutil.rmtree(cartella)
  
+diff --git a/tools/test-nota-turno.py b/tools/test-nota-turno.py
+index 6b5d8a17..9dc2bb6d 100644
+--- a/tools/test-nota-turno.py
++++ b/tools/test-nota-turno.py
+@@ -104,6 +104,16 @@ controlla(c == 0 and not err and "doppione" in open(NOTE).read() and "già letto
+ os.remove(NOTE)
+ c, out, err = lancia("nota-turno", "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri.", "stop", extra=[*detto, SVEGLIA])
+ controlla(c == 0 and not os.path.exists(NOTE), "svegliata e dice solo il nuovo: niente nota", err)
++# C32 (E93 di Magic Cross): una domanda uscita in un messaggio di lavoro la fa riscrivere il fondo di fine-turno.py: le sue righe non sono un doppione
++CHIEDE = ("\n\n───\n❓ DOMANDE\nDOMANDA B9 · Di che colore facciamo il pulsante della stampa?\n📌 Di cosa parliamo: il pulsante in fondo alla pagina.\n"
++          "1 · **Blu, come gli altri.** 👍 Si riconosce subito fra gli altri pulsanti\n2 · **Rosso acceso.** 👍 Si vede da lontano, anche al sole\n"
++          "💡 Consiglio la 1: chi lo usa oggi sa già dove toccare.")
++lavoro = [{"type": "assistant", "message": {"content": [{"type": "text", "text": "Ho finito il primo pezzo." + CHIEDE}]}}]
++c, out, err = lancia("nota-turno", "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri." + CHIEDE, "stop", extra=[*lavoro, SVEGLIA])
++controlla(c == 0 and not os.path.exists(NOTE), "C32: la domanda riscritta dal fondo non è un doppione", os.path.exists(NOTE) and open(NOTE).read())
++c, out, err = lancia("nota-turno", UNO + CHIEDE, "stop", extra=[*detto, SVEGLIA])
++controlla(os.path.exists(NOTE) and "doppione" in open(NOTE).read(), "C32: righe ripetute FUORI dalla domanda: doppione come prima", err)
++os.remove(NOTE)
+ c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, MARIO])
+ controlla(not os.path.exists(NOTE), "Mario ha scritto in mezzo: ripetere si può", err)
+ c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, SVEGLIA, META])
 diff --git a/tools/test-novita-claude.py b/tools/test-novita-claude.py
 index 8518ef33..ee949bd4 100644
 --- a/tools/test-novita-claude.py
