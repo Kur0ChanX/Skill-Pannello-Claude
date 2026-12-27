@@ -61,6 +61,8 @@ prova("1° avviso una volta sola", lancia("a", 210_000) is None)
 o = lancia("a", 272_000, "tool")
 prova("270k (anche dentro un turno) → 2° avviso", testo(o).startswith("⏳ 272k") and o["hookSpecificOutput"]["hookEventName"] == "PostToolUse")
 prova("2° avviso: dice fra quanto parte (300k − 270k)", "fra circa 30k token" in testo(o))
+prova("B512: 2° avviso chiede di scrivere ciò che è rimandato e le sveglie", "rimand" in testo(o) and "sveglie" in testo(o)
+      and "fallo dopo" in testo(o))
 prova("2° avviso una volta sola", lancia("a", 280_000) is None)
 prova("oltre la soglia (325k) → una riga, la chat continua, niente /compact",
       "partirà da solo" in testo(lancia("a", 330_000)) and "/compact" not in testo(lancia("b", 330_000)))
