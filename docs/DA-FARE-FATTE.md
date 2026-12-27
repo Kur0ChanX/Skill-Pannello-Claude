@@ -1,4 +1,9 @@
 # Da fare · voci finite
+- 27/12 · C10 unita alla C25: i numeri «prima» (riti, fermate a fine turno) li dà la pagella della settimana; la fusione è diventata la casa del kit. Testo intero di prima: `archivio/C17/voci-unite-27-12.md`.
+- 27/12 · C14 unita alla C25, che resta aperta: «il kit che impara da solo» è la pagella di ogni settimana. Testo intero di prima: `archivio/C17/voci-unite-27-12.md`.
+- 27/12 · C17-g unita alla C17, che resta aperta: dei passi rimasti resta solo K29. Testo intero di prima: `archivio/C17/voci-unite-27-12.md`.
+- 27/12 · C19 CHIUSA (revisione del kit completo) · 👁 Visto da Claude: 27/12 · archivio/C19/check-generale · difetti corretti uno per uno coi conti prima e dopo (C19-b, più sotto, 23/12); il trasloco è fatto, la casa pubblica da sola dal Kit 83 (21/12 09:48); resta solo «Private», che è la C17-e. Testo intero di prima: `archivio/C17/voci-unite-27-12.md`.
+- 27/12 · C6 CHIUSA perché superata (kit al massimo) · 👁 Visto da Claude: 27/12 · commit 84b2747c · i due pezzi rimasti (icone e pagina) erano del pannello Sessioni, uscito dal kit il 25/12. Testo intero di prima: `archivio/C17/voci-unite-27-12.md`.
 - 27/12 · C24-g unita alla C29, che resta aperta: aspetta solo una risposta di RVC (domanda B di `archivio/C29/messaggio-rvc-dopo-il-kit.txt`). Testo intero di prima: `archivio/C29/voci-unite-27-12.md`.
 - 27/12 · C24-zw unita alla C29, che resta aperta: aspetta solo una risposta di RVC (domanda C di `archivio/C29/messaggio-rvc-dopo-il-kit.txt`). Testo intero di prima: `archivio/C29/voci-unite-27-12.md`.
 - 27/12 · C17-m unita alla C29, che resta aperta: aspetta solo una risposta di RVC (domanda D di `archivio/C29/messaggio-rvc-dopo-il-kit.txt`). Testo intero di prima: `archivio/C29/voci-unite-27-12.md`.
