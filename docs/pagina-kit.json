@@ -11,21 +11,21 @@
  },
  "aspetta": [
   {
-   "t": "Fai uscire le due cose pronte di oggi",
-   "r": "Un sì o un no. Domanda B513.",
+   "t": "Scegli la regola sulle novità di Claude",
+   "r": "Un numero: 1, 2 o 3. Domanda B515.",
    "s": "te",
    "d": [
     [
      "A cosa serve",
-     "Ogni sessione cerca le novità di Claude prima di lavorarci. E una chat con altri lavori in coda non si ferma più."
+     "Con la regola migliorata una chat legge le novità per tutte, una volta a settimana. Insieme esce la correzione delle chat che si fermano."
     ],
     [
      "Come si fa",
-     "Rispondi «513 1» nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG), o tocca la scelta nella pagina [Stato Avanzamento Progetti](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)."
+     "Rispondi «515 1» nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG), o tocca la scelta nella pagina [Stato Avanzamento Progetti](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)."
     ]
    ],
    "voci": [
-    "B513",
+    "B515",
     "C30",
     "C31"
    ]
@@ -465,7 +465,7 @@
       ],
       [
        "Cosa manca",
-       "Adesso lo fa solo la chat Casa del Kit. Col tuo sì alla B513 lo fanno tutte le sessioni."
+       "Adesso lo fa solo la chat Casa del Kit. Con la tua risposta alla B515 lo fanno tutte le sessioni."
       ]
      ],
      "voci": [

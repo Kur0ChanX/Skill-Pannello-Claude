@@ -1,0 +1,10 @@
+❓ DOMANDE
+DOMANDA B515 · Quale regola metto nel kit per le novità di Claude?
+📌 Di cosa parliamo: il kit è l'insieme di regole e programmi che guida tutte le tue chat. Questa domanda **prende il posto della B513**, perché la regola è cambiata dopo la tua domanda.
+Insieme alla regola esce la correzione già provata: **le chat non si fermano più col lavoro in coda**. E quattro cose piccole: l'avvio lento dice quale parte; niente testi da incollare se una chat rifiuta un messaggio; parole importanti evidenziate nelle domande; due siti ufficiali di Claude fra quelli permessi.
+
+1 · **Migliorata: una cerca per tutte.** 👍 Niente riletture, niente novità perse, e la lista la vedi anche tu. 👎 Esce dopo: devo ancora scriverla e provarla (stima: un'ora).
+2 · **Com'è adesso: ogni chat cerca da sola.** 👍 Esce subito. 👎 Restano le riletture e le novità perse.
+3 · **Nessuna regola**, esce solo la correzione delle fermate. 👍 Una regola in meno. 👎 Le novità le cerca solo questa chat.
+
+💡 Consiglio la 1: costa meno a ogni chat e non si perde niente.

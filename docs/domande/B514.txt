@@ -2,7 +2,7 @@
 DOMANDA B514 🛑 · Riapriamo «Casa del Kit» in una chat nuova, così torna a ripartire da sola?
 📌 Di cosa parliamo: questa è la chat che lavora al kit. Il 25/12 alle 12:06 le hai dato il permesso di scrivere alle chat del tuo PC. Da quel momento Claude la lega ai tuoi dispositivi, **per sempre**: nessuna sveglia la fa ripartire, e le altre chat non possono scriverle. È la causa vera di «perché ti sei fermato?».
 
-La correzione della B513 la fa andare avanti finché sta lavorando. Una volta ferma, però, **riparte solo se le scrivi tu**.
+La correzione della B515 la fa andare avanti finché sta lavorando. Una volta ferma, però, **riparte solo se le scrivi tu**.
 
 Come si farebbe: apri una chat nuova su questo progetto e scrivi solo «Casa del Kit». Il lavoro è tutto su GitHub, quindi riprende da lì. Questa resta leggibile. Te lo chiedo perché la tua regola bloccata 🔒 dice che la chat resta sempre la stessa.
 
