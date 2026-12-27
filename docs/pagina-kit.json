@@ -11,6 +11,25 @@
  },
  "aspetta": [
   {
+   "t": "Fai uscire la correzione delle fermate",
+   "r": "Un sì o un no. Domanda B513.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Una chat con altri lavori in coda non si ferma più: prende da sola quello dopo."
+    ],
+    [
+     "Come si fa",
+     "Rispondi «513 1» nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG), o tocca la scelta nella pagina [Stato Avanzamento Progetti](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)."
+    ]
+   ],
+   "voci": [
+    "B513",
+    "C30"
+   ]
+  },
+  {
    "t": "Guarda se il pannello è sparito",
    "r": "Dopo il tuo sì in RVC. Domanda B506.",
    "s": "te",
