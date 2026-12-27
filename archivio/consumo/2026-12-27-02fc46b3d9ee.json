@@ -2,31 +2,31 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-27",
-"turni": 4,
-"peso": 3889500,
-"uscita": 149513,
-"contesto_max": 284192,
+"turni": 5,
+"peso": 4273176,
+"uscita": 156645,
+"contesto_max": 285311,
 "anomalie": [
 "stesso comando 4+ volte (mcp__claude-code-remote__get_s): giro a vuoto",
 "86k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 0,
-"strumenti": 145,
+"strumenti": 156,
 "motori": {
-"sonnet": 3889500
+"sonnet": 4273176
 },
 "bilancia": 2,
 "grezzi": {
 "sonnet": [
-257,
-22713563,
-696257,
+280,
+26078360,
+705468,
 0,
-149513
+156645
 ]
 },
-"costo": 6.552,
+"costo": 6.9967,
 "costo_fredde": 1.8848,
 "memoria_scaduta": 3,
 "ricreati": 471176,
