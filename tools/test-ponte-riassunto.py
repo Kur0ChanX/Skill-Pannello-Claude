@@ -1531,6 +1531,33 @@ if os.path.exists('/proc/self/io'):
     fino = time.time() + 20
     while time.time() < fino and subprocess.run(['pgrep', '-f', f'costruisci {d}'], capture_output=True).returncode == 0:
         time.sleep(0.1)
+# B512 (Mario 27/12): al riassunto non si perde ciò che è programmato o lanciato nei tratti di PRIMA: sveglie e copioni passano
+# di riassunto in riassunto nello stato salvato; le sveglie suonate, annullate o rifiutate no
+RIS = lambda m, i, testo, errore=False: {'type': 'user', 'timestamp': T(m), 'message': {'content': [
+    {'type': 'tool_result', 'tool_use_id': i, 'content': testo, **({'is_error': True} if errore else {})}]}}
+LONTANO = {'at': '2099-01-01T09:00:00[Europe/Rome]'}  # `a` è l'ora vera: le date delle prove sono nel passato
+SV = lambda m, i, ora, nome: CHB(m, i, 'mcp__claude-code-remote__send_later', {**ora, 'name': nome, 'message': 'x'})
+s1 = [CONF('10:00'), U('10:01', 'vai'),
+      CHB('10:02', 'wf1', 'Workflow', {'script': "export const meta = { name: 'COPIONE APERTO' }"}),
+      SV('10:03', 'sv1', LONTANO, 'SVEGLIA CHE ASPETTA'), SV('10:04', 'sv2', {'delay_minutes': 1}, 'SVEGLIA SUONATA'),
+      SV('10:05', 'sv3', LONTANO, 'SVEGLIA ANNULLATA'), RIS('10:05', 'sv3', '{"trigger_id":"trig_abc123"}'),
+      SV('10:06', 'sv4', LONTANO, 'SVEGLIA RIFIUTATA'), RIS('10:06', 'sv4', 'no', True),
+      CHB('10:07', 'del', 'mcp__claude-code-remote__delete_trigger', {'trigger_id': 'trig_abc123'}),
+      IO('10:08', 'primo'), CONF('10:20')]
+s2 = [U('10:21', 'avanti'), IO('10:22', 'secondo'), CONF('10:30')]
+s3 = [U('10:31', 'ancora'), IO('10:32', 'terzo'), CONF('10:59')]
+fatte = []
+for tratto, confine in ((s1[:-1], s1[-1]), (s2[:-1], s2[-1]), (s3[:-1], s3[-1])):  # `prima` gira col confine non ancora scritto
+    scrivi('sveglie.jsonl', fatte + tratto)
+    lancia('prima', ING('sveglie.jsonl'))
+    fatte += tratto + [confine]
+    scrivi('sveglie.jsonl', fatte)
+    u = testo_di(lancia('dopo', ING('sveglie.jsonl'))[1]).split('\n\nPONTE DEL RIASSUNTO n.')[0]
+controlla(leggi_p('sveglie').get('ripresa'), 'B512: il terzo giro riparte dallo stato salvato (senno la prova non prova il riporto)')
+controlla('COPIONE APERTO' in u and 'SVEGLIA CHE ASPETTA' in u and 'sveglia' in u,
+          f'B512: copione e sveglia di due tratti prima ancora elencati: {u[u.find("IN SOSPESO"):][:400]!r}')
+controlla(not any(x in u for x in ('SVEGLIA SUONATA', 'SVEGLIA ANNULLATA', 'SVEGLIA RIFIUTATA')),
+          'B512: suonate, annullate e rifiutate non si elencano')
 shutil.rmtree(o)
 shutil.rmtree(c.parent)
 shutil.rmtree(d)

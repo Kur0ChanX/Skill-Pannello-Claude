@@ -341,36 +341,96 @@ VUOTO = {'da': None, 'a': None, 'n': '?', 'utente': [], 'utente_tratto': [], 'fi
          'nota': None, 'scritti': [], 'letti': [], 'scritti_tratto': [], 'letti_tratto': [], 'chiamate': 0, 'catena': '', 'indice': '', 'sospesi': []}
 
 
-def in_sospeso(cc, percorso, da, a):
-    """C575 B3: chiamate in sottofondo del tratto (Bash con run_in_background; Agent salvo run_in_background false)
-    senza un avviso task-notification che porti il loro id: le ultime 5, [ora, strumento, descrizione]."""
-    lanciati, visti = [], set()
-    for r in cc.righe(percorso, copie=True):
+SVEGLIE = ('send_later', 'create_trigger', 'ScheduleWakeup', 'CronCreate')
+MORTI_DOPO = dt.timedelta(hours=12)  # in sottofondo senza avviso da tanto: finito senza dirlo, o caduto col contenitore
+
+
+def quando(testo):
+    """Un'ora ISO (del registro o di una sveglia) come datetime col fuso; None se non si legge."""
+    try:
+        m = re.fullmatch(r'(.+?)\[(.+)\]', testo)  # «2026-04-20T09:00:00[Europe/Rome]»
+        if m:
+            import zoneinfo
+            return dt.datetime.fromisoformat(m[1]).replace(tzinfo=zoneinfo.ZoneInfo(m[2]))
+        x = dt.datetime.fromisoformat(testo.replace('Z', '+00:00'))
+        return x if x.tzinfo else x.replace(tzinfo=dt.timezone.utc)
+    except Exception:  # noqa: BLE001 (ora scritta in altro modo, o macchina senza fusi: la sveglia resta in lista)
+        return None
+
+
+def suona(nata, inp):
+    """Quando suona una sveglia a colpo singolo, in ISO UTC; '' = ripetuta o ora che non si legge."""
+    try:
+        attesa = dt.timedelta(minutes=float(inp.get('delay_minutes') or 0), seconds=float(inp.get('delaySeconds') or 0))
+        t = quando(nata) + attesa if attesa else quando(str(inp.get('at') or inp.get('run_once_at') or ''))
+        return t.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if t else ''
+    except Exception:  # noqa: BLE001
+        return ''
+
+
+def aperti(cc, righe, prima):
+    """C575 B3 + B512 (Mario 27/12: al riassunto non si perde ciò che è programmato): ciò che è lanciato o programmato e non
+    chiuso, riportato di riassunto in riassunto (`prima` = la lista fino alle righe di prima). In sottofondo (Bash, Agent,
+    Task, Workflow): chiuso dal suo avviso task-notification. Sveglie: via se annullate o rifiutate (le suonate le toglie
+    in_sospeso). Voce: [nata, id della chiamata, strumento, descrizione, suona ('' = ripetuta), risposta dello strumento]."""
+    voci = {v[1]: list(v) for v in prima}
+    for _, r in righe:
         q, c = r.get('timestamp', ''), (r.get('message') or {}).get('content')
         if r.get('type') == 'assistant' and isinstance(c, list):
-            if (da and q <= da) or (a and q > a):
-                continue
             for b in c:
                 if not (isinstance(b, dict) and b.get('type') == 'tool_use'):
                     continue
                 inp = b.get('input') if isinstance(b.get('input'), dict) else {}
-                fuori = inp.get('run_in_background') is True if b.get('name') == 'Bash' else \
-                    b.get('name') in ('Agent', 'Task') and inp.get('run_in_background') is not False
-                if fuori:
-                    lanciati.append([cc.ora(q), b.get('id'), b.get('name'), str(inp.get('description') or inp.get('command') or '')[:40]])
+                nome = str(b.get('name'))
+                corto = nome.rsplit('__', 1)[-1]
+                if corto in ('delete_trigger', 'CronDelete') or corto == 'update_trigger' and inp.get('enabled') is False:
+                    via = str(inp.get('trigger_id') or inp.get('id') or '')
+                    voci = {i: v for i, v in voci.items() if not (via and via in v[5])}
+                elif corto in SVEGLIE:
+                    desc = inp.get('name') or inp.get('message') or inp.get('reason') or inp.get('prompt') or ''
+                    voci[b.get('id')] = [q, b.get('id'), 'sveglia', str(desc)[:40], suona(q, inp), '']
+                elif (nome == 'Bash' and inp.get('run_in_background') is True) or nome == 'Workflow' \
+                        or nome in ('Agent', 'Task') and inp.get('run_in_background') is not False:
+                    copione = re.search(r'name:\s*[\'"]([^\'"]+)', str(inp.get('script') or ''))
+                    desc = inp.get('description') or inp.get('command') or inp.get('name') or \
+                        (copione[1] if copione else inp.get('scriptPath')) or ''
+                    voci[b.get('id')] = [q, b.get('id'), nome, str(desc)[:40], '', '']
         elif r.get('type') in ('user', 'attachment'):
+            for b in c if isinstance(c, list) else []:
+                if isinstance(b, dict) and b.get('type') == 'tool_result' and voci.get(b.get('tool_use_id'), [''] * 3)[2] == 'sveglia':
+                    if b.get('is_error'):
+                        del voci[b['tool_use_id']]
+                    else:
+                        voci[b['tool_use_id']][5] = str(cc.testo_di(b.get('content')))[:300]
             at = r.get('attachment') if isinstance(r.get('attachment'), dict) else {}
             testo = cc.testo_di(c) if r.get('type') == 'user' else cc.testo_di(at.get('prompt'))
             if '<tool-use-id>' in testo:
-                visti.update(re.findall(r'<tool-use-id>\s*(\S+?)\s*</tool-use-id>', testo))
-    return [[q, nome, desc] for q, i, nome, desc in lanciati if i not in visti][-5:]
+                for i in re.findall(r'<tool-use-id>\s*(\S+?)\s*</tool-use-id>', testo):
+                    voci.pop(i, None)
+    return list(voci.values())
+
+
+def in_sospeso(cc, voci, da, a):
+    """Da `aperti`, all'ora `a` del riassunto: le ultime 5 cose in sottofondo (lanciate non oltre 12 ore prima del tratto
+    `da`) e le ultime 3 sveglie non ancora suonate, [ora, strumento, descrizione]."""
+    fine, inizio = a and quando(a) or dt.datetime.now(dt.timezone.utc), da and quando(da)
+    lanciati, sveglie = [], []
+    for q, _, nome, desc, scade, _ in sorted(voci):
+        if a and q > a:
+            continue
+        if nome == 'sveglia':
+            if not (scade and quando(scade) <= fine):
+                sveglie.append([cc.ora(q), nome, desc + (f' · suona {cc.ora(scade)}' if scade else ' · ripetuta')])
+        elif not (inizio and quando(q) and inizio - quando(q) > MORTI_DOPO):
+            lanciati.append([cc.ora(q), nome, desc])
+    return lanciati[-5:] + sveglie[-3:]
 
 
 # C24 F4: il registro si allunga soltanto e rileggerlo tutto a ogni riassunto cresce in linea (212 MB: 5-8 s, 636: 13-23, tetto
 # 30). `prima` salva in ponte-pronto.json, voce «ripresa», le somme di tutte le righe PRIMA del tratto e il byte dove comincia;
 # il giro dopo riparte da lì. Una sola cosa che non torna → lettura intera. Cambia una regola che riempie le somme
 # (file_della_chat, dal_titolo, pezzi o VOCE di cerca-chat)? FORMATO su di 1.
-FORMATO = 1
+FORMATO = 2  # 2 = B512: la lista «aperti»
 PESO_IMPRONTA = 64 * 1024
 
 
@@ -410,6 +470,10 @@ def somma(cc, righe, base):
     s['utente'] = ((base.get('utente') or []) + [[q, t] for _, q, k, t in pz if k == 'Mario'])[-3:]
     s['titolo'] = dal_titolo(pz, base.get('titolo') or '')
     s['confini'] = (base.get('confini') or []) + [r.get('timestamp') for _, r in righe if 'compactMetadata' in r]
+    try:
+        s['aperti'] = aperti(cc, righe, base.get('aperti') or [])
+    except Exception:  # noqa: BLE001 (una riga strana non ferma il ponte: resta la lista di prima)
+        s['aperti'] = base.get('aperti') or []
     return s
 
 
@@ -606,7 +670,7 @@ def riparti(cc, percorso, p, sessione=None):
     b = p.get('ripresa')
     try:
         if not (isinstance(b, dict) and b['formato'] == FORMATO and b['dir'] == DIR and sessione in (None, p['sessione'])
-                and all(isinstance(b[c], list) for c in ('scritti', 'letti', 'codici', 'voci_b', 'utente', 'confini'))
+                and all(isinstance(b[c], list) for c in ('scritti', 'letti', 'codici', 'voci_b', 'utente', 'confini', 'aperti'))
                 and isinstance(b['mario'], dict) and isinstance(b['titolo'], str) and isinstance(b['da'], str)
                 and os.path.getsize(percorso) >= b['punto'] and impronta(percorso, b['punto']) == b['impronta']
                 and b['storia'] in (None, segno_storia(cc, percorso))
@@ -654,7 +718,7 @@ def dal_registro(cc, percorso, da, a, base=None, solo_coda=False):
     except Exception:
         ind = ''
     try:
-        sospesi = in_sospeso(cc, percorso, da, a)
+        sospesi = in_sospeso(cc, tutta['aperti'], da, a)
     except Exception:
         sospesi = []
     ultimo = tutta['mario'].get(hashlib.sha1(tutta['utente'][-1][1].encode('utf-8', 'surrogatepass')).hexdigest()) if tutta['utente'] else None
@@ -1292,8 +1356,9 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
     if p['nota']:
         altre.append((2, 21, f'MIA ULTIMA NOTA DOPO (lavoro in corso, {p["nota"][0]}):\n{p["nota"][1].strip()}', 700))
     if p.get('sospesi'):  # C575 B3
-        altre.append((1, 22, 'IN SOSPESO (lanciati e senza esito visto): finiti? Controlla prima di rilanciare.\n' +
-                      '\n'.join(f'- {q} · {nome} · {desc}' for q, nome, desc in p['sospesi']), 600))
+        sveglia = ' Le sveglie devono ancora suonare: non rimetterle.' if any(n == 'sveglia' for _, n, _ in p['sospesi']) else ''
+        altre.append((1, 22, f'IN SOSPESO (lanciati e senza esito visto): finiti? Controlla prima di rilanciare.{sveglia}\n' +
+                      '\n'.join(f'- {q} · {nome} · {desc}' for q, nome, desc in p['sospesi']), 800))
 
     da_a = f'{cc.ora(p["da"]) if p.get("da") else "inizio"}→{cc.ora(p.get("fino") or p.get("a") or adesso())}'
     testa = (f'PONTE DEL RIASSUNTO n. {p.get("n", "?")} · parte A di 2 · {cc.ora(adesso())} · tratto {da_a}: testo ESATTO '
