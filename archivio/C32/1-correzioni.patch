@@ -1,3 +1,72 @@
+diff --git a/.claude/hooks/cancello-fatto.py b/.claude/hooks/cancello-fatto.py
+index 75048e99..df1905cb 100644
+--- a/.claude/hooks/cancello-fatto.py
++++ b/.claude/hooks/cancello-fatto.py
+@@ -29,6 +29,29 @@ FUORI = ('docs/', 'archivio/', '.claude/', 'node_modules/', 'dist/', '.git/')
+ STRUMENTI_SCRITTURA = ('Edit', 'Write', 'MultiEdit', 'NotebookEdit')
+ PROVA = re.compile(r'\b(vitest|playwright\s+test|pytest|node\s+--test|npm\s+(run\s+)?(test|prove[\w:-]*)\b|npm\s+t\b'
+                    r'|emulators:exec|claude\s+plugin\s+test|tools/(?:test-[\w-]+\.(?:py|[cm]?js)\b|tutte-le-prove\.py)|go\s+test|cargo\s+test)')
++PROGETTO = {}  # {cartella: regola} di «prove_mie»
++
++
++def prove_mie():
++    """K142 (E92 di Magic Cross): le prove proprie di un progetto contano come le altre. `.claude/progetto.json` › "prove": comandi interi,
++    `*` = un pezzo senza spazi (es. "node gioco/test/*.js"). Senza elenco, o scritto male: come prima."""
++    dove = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
++    if dove not in PROGETTO:
++        try:
++            with open(os.path.join(dove, '.claude', 'progetto.json'), encoding='utf-8') as f:
++                voci = json.load(f).get('prove') or []
++            voci = [r'\s+'.join(re.escape(x).replace(r'\*', r'[^\s;&|]*') for x in v.split()) for v in voci if isinstance(v, str) and len(v.split()) > 1]
++        except (OSError, ValueError, AttributeError, TypeError):
++            voci = []
++        PROGETTO[dove] = re.compile(r'(?:^|[;&|(]\s*)(?:' + '|'.join(voci) + r')(?=\s|$|[;&|)])', re.M) if voci else None
++    return PROGETTO[dove]
++
++
++def prova(comando):
++    mie = prove_mie()
++    return bool(PROVA.search(comando) or (mie and mie.search(comando)))
++
++
+ PROVA_ACCANTO = re.compile(r'(^|/)(test[-_][^/]+|[^/]+[._-](test|spec)\.\w+)$')
+ FALLITA = re.compile(r'\b\d+\s+failed\b|\bFAILED\b|\bFALLITA\b|Tests?\s+\d+\s+failed|\bfailures?:\s*[1-9]|\bverd[ei] · [1-9]\d* ross[ae]\b', re.I)
+ ZERO_FALLITE = re.compile(r'\b0\s+failed\b', re.I)  # «0 failed» = riuscita (C469 fase 2, rapporto 14 voce 16)
+@@ -194,7 +217,7 @@ def leggi_transcript(percorso, progetto, scelte):
+                         nome, entrata = b.get('name'), b.get('input') or {}
+                         if nome in STRUMENTI_SCRITTURA:  # in sospeso solo ciò che conta, fino al suo risultato
+                             usi[b.get('id')] = [nome, entrata.get('file_path') or entrata.get('notebook_path')]
+-                        elif nome == 'Bash' and PROVA.search(entrata.get('command') or ''):
++                        elif nome == 'Bash' and prova(entrata.get('command') or ''):
+                             usi[b.get('id')] = [nome, None]
+                     elif b.get('type') == 'text' and b.get('text', '').strip():
+                         finale.append(b['text'])
+diff --git a/tools/novita-claude.py b/tools/novita-claude.py
+index 9fee9503..e5463646 100644
+--- a/tools/novita-claude.py
++++ b/tools/novita-claude.py
+@@ -43,7 +43,20 @@ DEL_KIT = ["hook", "skill", "claude.md", "compact", "permission", "auto mode", "
+ NON_NOSTRE = re.compile(r"agent-sdk|self-hosted|llm-gateway|hipaa|bedrock|vertex|foundry")  # solo se una parola del tema le nomina
+ MESI = "January February March April May June July August September October November December".split()
+ UTC = datetime.timezone.utc
+-OGGI = datetime.datetime.now(UTC)
++
++
++def adesso():
++    """L'ora italiana: dopo mezzanotte a Greenwich è ancora il giorno prima (C32). `NOVITA_CLAUDE_ORA`: solo per la prova."""
++    finta = os.environ.get("NOVITA_CLAUDE_ORA")
++    ora = datetime.datetime.fromisoformat(finta) if finta else datetime.datetime.now(UTC)
++    try:
++        from zoneinfo import ZoneInfo
++        return ora.astimezone(ZoneInfo("Europe/Rome"))
++    except Exception:  # noqa: BLE001  (senza la banca dei fusi, es. Windows: l'ora del computer)
++        return ora.astimezone()
++
++
++OGGI = adesso()
+ VOTI = ("la usiamo", "da provare", "non serve")
+ VECCHIO = 10    # giorni: oltre, il giro del lunedì è saltato e il comando lo dice
+ SCADUTA = 90    # giorni: poi una riga «non serve» esce dalla lista da sola
 diff --git a/tools/richieste.py b/tools/richieste.py
 index c60adc87..2da441d1 100644
 --- a/tools/richieste.py
@@ -19,6 +88,71 @@ index c60adc87..2da441d1 100644
              fuori.add((1, 0, q, parole, 'rotta', ''))
      return sorted(fuori, key=lambda x: (x[1] == 3,) + x)  # in fondo quelle che aspettano Mario o un'altra voce
  
+diff --git a/tools/test-cancello-fatto.py b/tools/test-cancello-fatto.py
+index f2c4f820..5cdad37c 100644
+--- a/tools/test-cancello-fatto.py
++++ b/tools/test-cancello-fatto.py
+@@ -334,6 +334,25 @@ try:
+         t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
+         c, err = t.esito()
+         controlla(c == atteso, f"prova per node: «{comando}» → {atteso}", f"{c} {err}")
++    # K142 (E92 di Magic Cross): le prove proprie del progetto, elencate in .claude/progetto.json › "prove"
++    PJ = os.path.join(progetto, ".claude", "progetto.json")
++    os.makedirs(os.path.dirname(PJ), exist_ok=True)
++    prima = open(PJ, encoding="utf-8").read() if os.path.exists(PJ) else None
++    ELENCO = '{"prove": ["node gioco/test/*.js", "python3 gioco/tools/test-*.py", "bash", 7]}'
++    for testo, comando, atteso in ((ELENCO, "node gioco/test/parole.js", 0), (ELENCO, "cd gioco && python3 gioco/tools/test-dizionario.py --tutto", 0),
++                                   (ELENCO, "cat gioco/test/parole.js", 2), (ELENCO, "node gioco/altro.js", 2), (ELENCO, "bash gioco/avvia.sh", 2),
++                                   (ELENCO, "echo node gioco/test/parole.js", 2), ('{"prove": []}', "node gioco/test/parole.js", 2),
++                                   ("{rotto", "node gioco/test/parole.js", 2), ("[]", "node gioco/test/parole.js", 2), (ELENCO, "npx vitest run", 0)):
++        with open(PJ, "w", encoding="utf-8") as f:
++            f.write(testo)
++        t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
++        c, err = t.esito()
++        controlla(c == atteso, f"prove del progetto: {testo[:12]}… «{comando}» → {atteso}", f"{c} {err}")
++    if prima is None:
++        os.remove(PJ)
++    else:
++        with open(PJ, "w", encoding="utf-8") as f:
++            f.write(prima)
+ finally:
+     shutil.rmtree(cartella)
+ 
+diff --git a/tools/test-novita-claude.py b/tools/test-novita-claude.py
+index 8518ef33..ee949bd4 100644
+--- a/tools/test-novita-claude.py
++++ b/tools/test-novita-claude.py
+@@ -2,6 +2,7 @@
+ """Prova di tools/novita-claude.py (C31, Mario 27/12, B515 = 1): novità e guide ufficiali di Claude, la lista già valutata, il giro del lunedì.
+ Senza rete: le fonti sono file finti in una cartella (NOVITA_CLAUDE_DA); il comando gira in copia, in un progetto finto
+ (con docs/novita-claude.md è la Casa del Kit, senza è un progetto qualunque), così l'esito è lo stesso in ogni progetto."""
++import zoneinfo
+ import datetime
+ import json
+ import os
+@@ -12,7 +13,7 @@ import tempfile
+ from email.utils import format_datetime
+ 
+ STRUMENTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "novita-claude.py")
+-OGGI = datetime.datetime.now(datetime.timezone.utc)
++OGGI = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome"))
+ MESI = "January February March April May June July August September October November December".split()
+ errori = 0
+ 
+@@ -289,6 +290,13 @@ controlla(casa.lancia(TUTTI, "--segna").returncode == 1 and "Non segno" in casa.
+ stato = subprocess.run(["git", "-C", casa.d, "status", "--short", "-uall"], capture_output=True, text=True).stdout.split("\n")
+ controlla(sorted(r[3:] for r in stato if r) == ["docs/misure/guide-claude.json", "docs/novita-claude.md", "tools/novita-claude.py"], "nel progetto solo lista e impronte")
+ 
++# C32: dopo mezzanotte in Italia a Greenwich è ancora il giorno prima (visto il 28/12 alle 00:21, d'estate vale fino alle 2)
++for ora, giorno in (("2026-12-27T23:21:00+00:00", "28/12/2026"), ("2026-12-27T22:59:00+00:00", "27/12/2026"), ("2027-07-01T22:30:00+00:00", "02/07/2027")):
++    os.environ["NOVITA_CLAUDE_ORA"] = ora
++    r = casa.lancia(TUTTI, "hook")
++    controlla(f"lette il {giorno}" in r.stdout, f"ora italiana: {ora[:16]} a Greenwich è il {giorno}")
++del os.environ["NOVITA_CLAUDE_ORA"]
++
+ for p in (altro, casa):
+     shutil.rmtree(p.d)
+ print("Tutto verde" if not errori else f"{errori} rosse")
 diff --git a/tools/test-richieste.py b/tools/test-richieste.py
 index 6a28cdd2..527b2c42 100644
 --- a/tools/test-richieste.py
