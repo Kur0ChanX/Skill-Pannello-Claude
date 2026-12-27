@@ -2,19 +2,21 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-27",
-"turni": 6,
-"peso": 4593091,
-"uscita": 165672,
-"contesto_max": 296646,
+"turni": 7,
+"peso": 6692278,
+"uscita": 248374,
+"contesto_max": 297211,
 "anomalie": [
 "stesso comando 4+ volte (mcp__claude-code-remote__get_s): giro a vuoto",
-"86k token scritti in un turno"
+"86k token scritti in un turno",
+"avvio pesante: 143k token dopo le letture d'avvio (tetto 130k)"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 0,
-"strumenti": 166,
+"strumenti": 272,
 "motori": {
-"sonnet": 4593091
+"sonnet": 4593091,
+"opus": 2099187
 },
 "bilancia": 2,
 "grezzi": {
@@ -24,9 +26,16 @@
 716436,
 0,
 165672
+],
+"opus": [
+123,
+13603937,
+260128,
+0,
+82702
 ]
 },
-"costo": 7.3919,
+"costo": 13.8482,
 "costo_fredde": 1.8848,
 "memoria_scaduta": 3,
 "ricreati": 471176,
@@ -53,6 +62,19 @@
 "esempi_blocchi": {
 "Stop 16 · There are uncommitted changes in": [
 "17:31 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+]
+},
+"avvio": {
+"peso": 2099187,
+"costo": 6.456343400000001,
+"chiamate": 66,
+"contesto": 143578,
+"grezzi": [
+123,
+13603937,
+260128,
+0,
+82702
 ]
 }
 }
