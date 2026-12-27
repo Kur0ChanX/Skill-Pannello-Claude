@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (26/12/2026 21:52 ora italiana)
+# Ultimo messaggio di Mario (27/12/2026 11:50 ora italiana)
 
-B509 1 se non ha compromessi o malus
+Poi perché devo dire al RVC main di aggiornare il kit? Non dovrebbe farlo in automatico. Non abbiamo creato il modo che tutti lo prendono automaticamente senza che va installato in ogni singola sessione. L'abbiamo fatto, no?
