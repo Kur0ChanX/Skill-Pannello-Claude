@@ -10,24 +10,6 @@
  },
  "aspetta": [
   {
-   "t": "Scegli se far ripartire prima le chat",
-   "r": "Domanda B510: basta un numero.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Quando riscrivi a una chat rimasta ferma aspetti circa un minuto. Con la correzione aspetti molto meno: una quindicina di secondi, è una stima."
-    ],
-    [
-     "Come si fa",
-     "Scrivi «B510 1» (sì, subito), «B510 2» (sì, con le prossime correzioni) o «B510 3» (no) nella chat Casa del Kit."
-    ]
-   ],
-   "voci": [
-    "B510"
-   ]
-  },
-  {
    "t": "Guarda se il pannello è sparito",
    "r": "Dopo il tuo sì in RVC. Domanda B506.",
    "s": "te",

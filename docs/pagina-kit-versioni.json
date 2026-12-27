@@ -517,5 +517,15 @@
    "Prima di mettere una cosa provo anche a toglierla",
    "Le cose messe fuori dal progetto stanno in un elenco, con scritto come si tolgono"
   ]
+ ],
+ "139": [
+  "27/12",
+  "corretto",
+  "Una chat rimasta ferma riparte prima",
+  [
+   "Quando le riscrivi non rifà i controlli sui lavori delle altre chat che sono ferme",
+   "Se un controllo non fa in tempo lo finisce dopo, senza risposte sbagliate",
+   "Un controllo interrotto non lascia più file di troppo su GitHub"
+  ]
  ]
 }
