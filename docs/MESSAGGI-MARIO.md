@@ -3,9 +3,6 @@
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
 ## 2026-12-25 22:45 · 01WTjqUtM4X1
-ho cliccato per sbaglio rimanfa
-
-## 2026-12-25 22:45 · 01WTjqUtM4X1
 spero di aver consentito
 
 ## 2026-12-25 22:52 · 01WTjqUtM4X1
@@ -134,3 +131,6 @@ attenzione alla compattazione che si perda qualcosa in coda o scritto o programm
 
 ## 2026-12-27 17:15 · 01WTjqUtM4X1
 512 1
+
+## 2026-12-27 18:52 · 01WTjqUtM4X1
+perché ti sei fermato.?
