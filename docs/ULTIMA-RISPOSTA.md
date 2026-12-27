@@ -1,20 +1,14 @@
-# Ultima risposta di Claude (26/12/2026 23:00 ora italiana)
+# Ultima risposta di Claude (27/12/2026 14:48 ora italiana)
 
-Ho capito: la regola «ogni aggiunta si toglie in un colpo» la vuoi, ma solo se non ha svantaggi.
+«510 1» l'avevo già preso alle 11:50: **il Kit 139 è uscito alle 12:27**, per la 510 non devi fare altro.
 
-**Ne ho trovato uno solo, piccolo, e l'ho accesa.** Quando metto una cosa fuori dal progetto (per esempio un plugin nel tuo account) impiego qualche minuto in più, perché provo anche a toglierla. Se non ti va bene dimmelo: si annulla anche la regola.
+Ho capito: confermi la correzione delle chat lente. Se quella domanda ti ricompare da qualche parte, mandami la foto.
 
-| Svantaggio cercato | Com'è andata |
-|---|---|
-| Più token in ogni chat | No: ho accorciato altre righe |
-| Lavoro più lento nel progetto | No: lì basta annullare |
-| Più domande a te | Solo se una cosa la puoi togliere solo tu: te lo dico prima | …
+───
+✅ FATTO
+- Ho misurato il primo riavvio vero: **44 secondi** (stamattina oltre 80). Ti avevo scritto «pochi secondi»: sbagliato, avevo misurato a computer già acceso.
+- Causa trovata e provata: il computer appena riacceso legge i file lentissimo la prima volta. Gli stessi file: 21 secondi la prima, un attimo la seconda.
 
-## Domande a Mario
-
-❓ DOMANDE
-DOMANDA B510 · Metto nel kit la correzione che fa ripartire prima le chat?
-📌 Di cosa parliamo: quando riscrivi a una chat rimasta ferma, il suo computer si riaccende e fa dei controlli prima di risponderti. Oggi aspetti circa un minuto, a volte di più: ogni volta riguarda da capo i lavori delle altre chat, anche se sono fermi da giorni. Con la correzione li guarda una volta sola e se lo ricorda.
-
-1 · Sì, falla uscire subito in tutti i progetti (consiglio). 👍 La chat riparte in una quindicina di secondi (stima). 👎 Un kit in più da far arrivare.
-2 · Sì, ma falla uscire insieme alle …
+───
+💡 PARERE
+Si scende ancora facendo leggere …

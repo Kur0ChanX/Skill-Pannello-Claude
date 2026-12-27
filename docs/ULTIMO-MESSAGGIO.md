@@ -1,3 +1,6 @@
-# Ultimo messaggio di Mario (27/12/2026 11:50 ora italiana)
+# Ultimo messaggio di Mario (27/12/2026 16:11 ora italiana)
 
-Poi perché devo dire al RVC main di aggiornare il kit? Non dovrebbe farlo in automatico. Non abbiamo creato il modo che tutti lo prendono automaticamente senza che va installato in ogni singola sessione. L'abbiamo fatto, no?
+chat rvc L'aiutante è partito circa 10 minuti dopo la tua richiesta. La chat stava per riassumersi e un aiutante lanciato in quel momento si sarebbe perso.
+
+
+attenzione alla compattazione che si perda qualcosa in coda o scritto o programmato
