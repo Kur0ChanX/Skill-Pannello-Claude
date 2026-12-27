@@ -12,7 +12,11 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json e lancia python3 -I tools/pagina-kit.py (C24-yn) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+<<<<<<< HEAD
 - 27/12 · 📒 Casa del Kit r145 · 📮 B515 · ❓ C31 e C30, Quale regola metto nel kit per le novità di Claude (con lei esce la correzione delle fermate)? 1 · Migliorata: una cerca per tutte (consiglio) · 2 · Com'è adesso: ogni chat cerca da sola · 3 · Nessuna regola, solo la correzione delle fermate
+=======
+- 27/12 · 📒 Casa del Kit r145 · 📮 B515 · ❓ C31, Quale regola metto nel kit per le novità di Claude? 1 · Migliorata: una cerca per tutte. 👍 Niente riletture, niente novità perse, e la lista la ve (consiglio) · 2 · Com'è adesso: ogni chat cerca da sola. 👍 Esce subito. 👎 Restano le riletture e le novità p · 3 · Nessuna regola , esce solo la correzione delle fermate. 👍 Una regola in meno. 👎 Le novità 
+>>>>>>> refs/scorta-principale-20261218-01WTjqUtM4X1/claude/kit-ramo-definitivo
 - 27/12 · 🛑 · 📒 Casa del Kit r144 · 📮 B514 · ❓ C30, Riapriamo «Casa del Kit» in una chat nuova, così torna a ripartire da sola? 1 · Sì, appena esce il Kit 141. 👍 Riparte da sola e riceve i messaggi delle altre chat. 👎 Un p (consiglio) · 2 · No, resta questa. 👍 Niente da fare. 👎 Ogni volta che si ferma devi scriverle tu
 - 26/12 · 📒 Casa del Kit r144 · 📮 B506 · 👉 C29: in [RVC Main](https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG) scrivere «487 1, e accendi il kit unico quando te lo dice Casa del Kit» (risponde alla B487 di RVC, porta il kit nuovo); poi dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C26, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
